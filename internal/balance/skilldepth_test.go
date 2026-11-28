@@ -57,12 +57,14 @@ func TestPoolPlayerTTK(t *testing.T) {
 		raws   rawschema.Raws
 		table  string
 		danger int
+		wantOk bool
 	}{
 		{
 			name:   "敵テーブルが無いとfalse",
 			raws:   rawschema.Raws{},
 			table:  "nonexistent",
 			danger: 1,
+			wantOk: false,
 		},
 		{
 			name: "危険度に該当する行が無いとfalse",
@@ -73,6 +75,7 @@ func TestPoolPlayerTTK(t *testing.T) {
 			},
 			table:  "table",
 			danger: 1,
+			wantOk: false,
 		},
 		{
 			name: "行が指すメンバーが存在しないとfalse",
@@ -83,14 +86,33 @@ func TestPoolPlayerTTK(t *testing.T) {
 			},
 			table:  "table",
 			danger: 1,
+			wantOk: false,
+		},
+		{
+			// 上の2ケースと同じ MinDanger/MaxDanger で、行が指すメンバーが存在する場合に true になることを固定する。
+			// これにより上の2ケースが本当に「行が選ばれたあとの」分岐を通っていることを保証する。
+			name: "行が指すメンバーが存在するとtrue",
+			raws: rawschema.Raws{
+				Members: &[]rawschema.Member{{Id: "slime", Name: "Slime"}},
+				EnemyTables: &[]rawschema.EnemyTable{{Id: "table", Entries: []rawschema.EnemyTableEntry{
+					{Id: "slime", MinDanger: 1, MaxDanger: 10, Weight: 1},
+				}}},
+			},
+			table:  "table",
+			danger: 1,
+			wantOk: true,
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			ttk, ok := poolPlayerTTK(tt.raws, player, weapon, tt.table, tt.danger, consts.PercentBase)
-			assert.False(t, ok)
-			assert.Zero(t, ttk)
+			assert.Equal(t, tt.wantOk, ok)
+			if tt.wantOk {
+				assert.Positive(t, ttk)
+			} else {
+				assert.Zero(t, ttk)
+			}
 		})
 	}
 }
