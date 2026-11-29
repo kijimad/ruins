@@ -115,6 +115,7 @@ func TestEnemySpawnerSystem_倒された巣の敵の分を次に足す時に足�
 			victim = q.Entity()
 		}
 	}
+	require.NotEqual(t, ecs.Entity{}, victim)
 	world.Components.Dead.Add(victim, &gc.Dead{})
 	require.Equal(t, spawnerCap(world, spawner)-1, nestCount(world, spawner))
 	query.GetGameTime(world).TotalTurns = world.Components.EnemySpawner.Get(spawner).NextSpawn

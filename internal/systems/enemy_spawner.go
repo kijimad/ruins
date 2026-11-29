@@ -35,10 +35,10 @@ const (
 	spawnerFallbackGap consts.Tile = 20
 	// spawnerTries はスポナーを置くマスを探す回数
 	spawnerTries = 200
-	// spawnerBase と spawnerPerDanger は、襲撃1回ぶんの累計の上限を危険度から決める
+	// spawnerBase と spawnerPerDanger は、巣にいられる敵の数の上限を危険度から決める
 	spawnerBase      = 12
 	spawnerPerDanger = 3
-	// spawnerMaxCap は累計の上限の上限
+	// spawnerMaxCap は巣にいられる敵の数の上限の最大
 	spawnerMaxCap = 60
 	// spawnerInitialShare は、現れる時に置く最初の敵を上限の何分の1にするか
 	spawnerInitialShare = 3
