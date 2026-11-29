@@ -2,6 +2,7 @@ package aiinput
 
 import (
 	"github.com/kijimaD/ruins/internal/activity"
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/geometry"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -31,23 +32,27 @@ const (
 )
 
 // stepIntoTerritory は from から、縄張りの中心 origin から consts.TerritorialRadius 以内のマスへ向かう最短の道の、最初の
-// 一歩を探す。縄張りの外で相手を見失った敵だけが使うので、手番ごとの地図を作らず、幅優先で探す。探す範囲は origin を中心に、
-// from までの距離に縄張りの半径を足した四角に絞る。
+// 一歩を探す。縄張りの外で相手を見失った敵だけが使うので、手番ごとの地図を作らず、幅優先で探す。
 //
-// 道は壁だけを見て探す。ほかのキャラクターに塞がれるのは一時のことなので、最初の一歩が塞がれていれば待つ。壁に閉ざされて
-// 道が無い時だけ territoryLost を返す。探すマスが territoryMaxVisit を超えたら、道の有無を決めずに、中心との距離が縮む
+// 道は壁だけを見て探し、扉は閉じていても通れるマスに数える。ほかのキャラクターや閉じた扉に塞がれるのは一時のことなので、
+// 最初の一歩が塞がれていれば待つ。壁に閉ざされて道が無い時だけ territoryLost を返す。探すマスが territoryMaxVisit を超えたら、道の有無を決めずに、中心との距離が縮む
 // 一歩へ進む
 func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], territoryStep) {
 	si := query.GetSpatialIndex(world)
 	if si == nil {
 		return consts.Coord[consts.Tile]{}, territoryWait
 	}
-	limit := geometry.ChebyshevDistance(from, origin) + int(consts.TerritorialRadius)
+	doors := map[consts.Coord[consts.Tile]]bool{}
+	dq := query.ActiveFilter2[gc.Door, gc.GridElement](world).Query()
+	for dq.Next() {
+		_, g := dq.Get()
+		doors[g.Coord] = true
+	}
 	open := func(c consts.Coord[consts.Tile]) bool {
 		if c.X < 0 || c.Y < 0 || c.X >= si.MapWidth || c.Y >= si.MapHeight {
 			return false
 		}
-		return geometry.ChebyshevDistance(c, origin) <= limit && !si.IsBlocked(c)
+		return !si.IsBlocked(c) || doors[c]
 	}
 	first := map[consts.Coord[consts.Tile]]consts.Coord[consts.Tile]{from: from}
 	queue := []consts.Coord[consts.Tile]{from}

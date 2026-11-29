@@ -607,6 +607,34 @@ func TestPlanTerritorialAction_遠くまで追った敵も縄張りへ向かう(
 	assert.Equal(t, rawschema.Territorial, solo.Movement)
 }
 
+func TestPlanTerritorialAction_閉じた扉の向こうの縄張りへは扉の前で待つ(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	solo := &gc.SoloAI{
+		CombatDefault: rawschema.Attack,
+		CombatCurrent: rawschema.Attack,
+		Movement:      rawschema.Territorial,
+		ViewDistance:  5,
+	}
+	solo.Origin = consts.Coord[consts.Tile]{X: 10, Y: 10}
+	entity := setupTestAI(t, world, 19, 10, solo)
+	_, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 18, Y: 10}, gc.DoorOrientationVertical)
+	require.NoError(t, err)
+	si := query.GetSpatialIndex(world)
+	si.Built, si.MapWidth, si.MapHeight = true, 30, 30
+	si.Characters = map[gc.GridElement]ecs.Entity{}
+	// 縄張りとの間を壁で仕切り、扉のマスだけを閉じた扉にする
+	si.Blocked = map[gc.GridElement]bool{}
+	for y := range consts.Tile(30) {
+		si.Blocked[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 18, Y: y}}] = true
+	}
+
+	behavior := newSoloPlanner(newTestRNG()).planTerritorialAction(world, entity, solo, world.Components.GridElement.Get(entity))
+
+	assert.Equal(t, gc.BehaviorWait, behavior.BehaviorName)
+	assert.Equal(t, rawschema.Territorial, solo.Movement, "閉じた扉は一時の塞がりなので縄張りの敵のまま")
+}
+
 func TestPlanTerritorialAction_縄張りへ戻る道が無ければうろつく敵になる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
