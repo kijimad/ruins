@@ -475,16 +475,6 @@ func TestSerializationManager_GetSaveFileTimestamp(t *testing.T) {
 		require.ErrorAs(t, err, &syntaxErr)
 	})
 
-	t.Run("世界の本体が壊れていても見出しは読める", func(t *testing.T) {
-		t.Parallel()
-		// 世界の本体の欄に着いたら止めるので、その先が途中で切れていても見出しは読める
-		raw := `{"timestamp":"2026-01-02T03:04:05Z","playTime":5000000000,"playerName":"a","world":{"broken`
-		require.NoError(t, manager.storeSaveJSON("truncated_world", []byte(raw)))
-		h, err := manager.readSaveHeader("truncated_world")
-		require.NoError(t, err)
-		assert.Equal(t, saveHeader{Timestamp: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), PlayTime: 5 * time.Second, PlayerName: "a"}, h)
-	})
-
 	t.Run("JSONのオブジェクトでなければエラー", func(t *testing.T) {
 		t.Parallel()
 		require.NoError(t, manager.storeSaveJSON("array_json", []byte("[]")))
@@ -627,4 +617,37 @@ func TestSaveEnvelope_世界の本体は最後の欄に書く(t *testing.T) {
 		require.NoError(t, dec.Decode(&skip))
 	}
 	assert.Equal(t, []string{"version", "timestamp", "playTime", "checksum", "playerName", "world"}, keys)
+}
+
+// TestSerializationManager_readSaveHeader は、見出しが世界の本体の欄で読むのをやめ、その先を展開しないことを確かめる
+func TestSerializationManager_readSaveHeader(t *testing.T) {
+	t.Parallel()
+
+	manager, err := NewSerializationManager(WithSaveDir(t.TempDir()))
+	require.NoError(t, err)
+
+	t.Run("世界の本体のJSONが途中で切れていても見出しは読める", func(t *testing.T) {
+		t.Parallel()
+		raw := `{"timestamp":"2026-01-02T03:04:05Z","playTime":5000000000,"playerName":"a","world":{"broken`
+		require.NoError(t, manager.storeSaveJSON("truncated_world", []byte(raw)))
+		h, err := manager.readSaveHeader("truncated_world")
+		require.NoError(t, err)
+		assert.Equal(t, saveHeader{Timestamp: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), PlayTime: 5 * time.Second, PlayerName: "a"}, h)
+	})
+
+	t.Run("圧縮データが途中で切れても見出しは読め、丸ごとの読み込みは失敗する", func(t *testing.T) {
+		t.Parallel()
+		// 書き込み途中で切れたセーブを模す。一覧には出るが、読み込めない
+		require.NoError(t, manager.SaveWorld(testutil.InitTestWorld(t), "whole"))
+		full, err := manager.readSaveHeader("whole")
+		require.NoError(t, err)
+		data, err := manager.loadDataImpl("whole")
+		require.NoError(t, err)
+		require.NoError(t, manager.saveDataImpl("cut", data[:len(data)/2]))
+
+		cut, err := manager.readSaveHeader("cut")
+		require.NoError(t, err)
+		assert.Equal(t, full, cut, "見出しは切る前と同じ")
+		assert.Error(t, manager.LoadWorld(testutil.InitTestWorld(t), "cut"), "丸ごとの読み込みは失敗する")
+	})
 }

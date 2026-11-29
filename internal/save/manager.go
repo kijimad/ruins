@@ -1,8 +1,6 @@
 package save
 
 import (
-	"bytes"
-	"compress/gzip"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -219,9 +217,9 @@ func (sm *SerializationManager) readSaveHeader(slotName string) (saveHeader, err
 	if err != nil {
 		return saveHeader{}, err
 	}
-	gr, err := gzip.NewReader(bytes.NewReader(data))
+	gr, err := gunzipReader(data)
 	if err != nil {
-		return saveHeader{}, fmt.Errorf("failed to init gzip reader: %w", err)
+		return saveHeader{}, err
 	}
 	defer func() { _ = gr.Close() }()
 	dec := json.NewDecoder(gr)
