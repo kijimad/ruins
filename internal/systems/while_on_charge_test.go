@@ -91,7 +91,7 @@ func TestWhileOnChargeSystem_束で床に置いた松明はどれも減る(t *te
 	torches := query.StackMembers(world, torch)
 	require.Len(t, torches, 3)
 
-	lifecycle.MoveStackToField(world, torch, consts.Coord[consts.Tile]{X: 6, Y: 5}, player)
+	lifecycle.MoveUnitsToField(world, torch, 1, consts.Coord[consts.Tile]{X: 6, Y: 5}, player)
 	require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
 
 	for _, e := range torches {

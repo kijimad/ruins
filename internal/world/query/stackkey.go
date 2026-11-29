@@ -142,6 +142,13 @@ func StackMembers(world w.World, entity ecs.Entity) []ecs.Entity {
 	}
 }
 
+// StackUnits は entity と同一スタックのうち、初出順で count 個を返す。count が束の数を超えれば束の全部を返し、
+// 0以下なら空を返す。束から何個を動かすかはこの切り出しだけで決まる
+func StackUnits(world w.World, entity ecs.Entity, count int) []ecs.Entity {
+	members := StackMembers(world, entity)
+	return members[:min(max(count, 0), len(members))]
+}
+
 // sameStackOnField は床の同じタイルにある同一スタックのエンティティを返す。床アイテムは
 // 所有者を持たず位置で束ねるため、同座標かつ同キーのものを数える。
 func sameStackOnField(world w.World, grid *gc.GridElement, key StackKey) []ecs.Entity {

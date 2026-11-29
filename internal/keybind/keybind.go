@@ -53,7 +53,8 @@ type Binding struct {
 // 左右キーはページ送り、Tab キーはタブ切替に固定し、全メニューで意味を揃える。
 // 長い一覧は上下でカーソルがページ境界を越えても自動でページが繰られる。
 // 全行の条件が互いに素なので、行の順序に意味は無い。
-// Shift+Tab は Tab の逆向きなので Label を持たせずヒントに出さない
+// Shift+Tab は Tab の逆向きなので Label を持たせずヒントに出さない。
+// Enter は Shift 無しに限り、Shift+Enter を数を選べるメニューの MenuSelectAmount へ空ける
 var MenuCommon = []Binding{
 	{Key: ebiten.KeyArrowLeft, Press: PressRepeat, Action: inputmapper.ActionMenuLeft, Label: "Page"},
 	{Key: ebiten.KeyArrowRight, Press: PressRepeat, Action: inputmapper.ActionMenuRight, Label: "Page"},
@@ -61,9 +62,15 @@ var MenuCommon = []Binding{
 	{Key: ebiten.KeyArrowDown, Press: PressRepeat, Action: inputmapper.ActionMenuDown, Label: "Select"},
 	{Key: ebiten.KeyTab, Shift: ShiftRequired, Press: PressJust, Action: inputmapper.ActionMenuTabPrev},
 	{Key: ebiten.KeyTab, Shift: ShiftForbidden, Press: PressJust, Action: inputmapper.ActionMenuTabNext, Label: "Tab"},
-	{Key: ebiten.KeyEnter, Press: PressJust, Action: inputmapper.ActionMenuSelect, Label: "Confirm"},
+	{Key: ebiten.KeyEnter, Shift: ShiftForbidden, Press: PressJust, Action: inputmapper.ActionMenuSelect, Label: "Confirm"},
 	{Key: ebiten.KeySlash, Shift: ShiftRequired, Press: PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
 	{Key: ebiten.KeyEscape, Press: PressJust, Action: inputmapper.ActionMenuCancel, Label: "Back"},
+}
+
+// MenuSelectAmount は束から動かす個数を選んで決めるキー。数を選べるメニューだけが自分の表に足す。
+// MenuCommon に入れると、数を扱わないメニューにも知らない操作が届く
+var MenuSelectAmount = []Binding{
+	{Key: ebiten.KeyEnter, Shift: ShiftRequired, Press: PressJust, Action: inputmapper.ActionMenuSelectAmount, Label: "Choose amount"},
 }
 
 // ReadInput は1フレームぶんの入力を Action として読む。world が入力供給源を

@@ -85,19 +85,22 @@ func KeyTokens(b Binding) []string {
 	if b.Key == ebiten.KeySlash && b.Shift == ShiftRequired {
 		return []string{consts.IconQuestion}
 	}
-	// 数字キーは数字グリフで表す
-	if b.Key >= ebiten.KeyDigit0 && b.Key <= ebiten.KeyDigit9 {
-		return []string{string(consts.IconKeyDigitBase + rune(b.Key-ebiten.KeyDigit0))}
+	// Shift 併用は Shift 記号の前置で表す
+	if b.Shift == ShiftRequired {
+		return append([]string{consts.IconKeyShift}, keyTokens(b.Key)...)
 	}
-	// 英字キーは英字グリフで表す。Shift 併用は Shift 記号の前置で表す
-	if b.Key >= ebiten.KeyA && b.Key <= ebiten.KeyZ {
-		keycap := string(consts.IconKeyAlphaBase + rune(b.Key-ebiten.KeyA))
-		if b.Shift == ShiftRequired {
-			return []string{consts.IconKeyShift, keycap}
-		}
-		return []string{keycap}
+	return keyTokens(b.Key)
+}
+
+// keyTokens は Shift を除いたキー1つの表記を返す。数字キーは数字グリフで、英字キーは英字グリフで表す
+func keyTokens(key ebiten.Key) []string {
+	if key >= ebiten.KeyDigit0 && key <= ebiten.KeyDigit9 {
+		return []string{string(consts.IconKeyDigitBase + rune(key-ebiten.KeyDigit0))}
 	}
-	switch b.Key {
+	if key >= ebiten.KeyA && key <= ebiten.KeyZ {
+		return []string{string(consts.IconKeyAlphaBase + rune(key-ebiten.KeyA))}
+	}
+	switch key {
 	case ebiten.KeyArrowLeft:
 		return []string{consts.IconArrowLeft}
 	case ebiten.KeyArrowRight:
@@ -118,7 +121,7 @@ func KeyTokens(b Binding) []string {
 		return []string{consts.IconKeyDot}
 	default:
 		// 専用表記の無いキーは内部名をそのまま出す
-		return []string{b.Key.String()}
+		return []string{key.String()}
 	}
 }
 

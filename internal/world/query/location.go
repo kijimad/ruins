@@ -74,6 +74,23 @@ func CanAddStackToStorage(world w.World, storage ecs.Entity, items []ecs.Entity)
 	return wc.Current+total <= wc.Max
 }
 
+// StorableCount は items の先頭から何個まで収納に追加できるかを、合計重量で数えて返す。
+// 束から個数を選んで入れるときの上限に使う
+func StorableCount(world w.World, storage ecs.Entity, items []ecs.Entity) int {
+	if !world.Components.WeightCapacity.Has(storage) {
+		return 0
+	}
+	wc := world.Components.WeightCapacity.Get(storage)
+	total := wc.Current
+	for i, it := range items {
+		total += GetEntityWeight(world, it)
+		if total > wc.Max {
+			return i
+		}
+	}
+	return len(items)
+}
+
 // RemainsAt は coord にある跡を返す。無ければ false
 func RemainsAt(world w.World, coord consts.Coord[consts.Tile]) (ecs.Entity, bool) {
 	q := ActiveFilter2[gc.GridElement, gc.Remains](world).Query()

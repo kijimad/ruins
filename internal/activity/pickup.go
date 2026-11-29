@@ -42,11 +42,11 @@ func NewPickupTileActivity(world w.World, tile consts.Coord[consts.Tile]) *gc.Ac
 	return comp
 }
 
-// NewPickupStackActivity は target と同一スタックのエンティティをまとめて拾う拾得アクティビティを組む。
-// 一覧の1行はスタック代表なので、代表と束ねられた全個体を Targets に確定させ、表示の個数と拾う個数を揃える。
-func NewPickupStackActivity(world w.World, target ecs.Entity) *gc.Activity {
+// NewPickupStackActivity は target と同一スタックから count 個を拾う拾得アクティビティを組む。
+// 一覧の1行はスタック代表なので、束から count 個を Targets に確定させる。束を丸ごと拾うときは束の数を渡す
+func NewPickupStackActivity(world w.World, target ecs.Entity, count int) *gc.Activity {
 	comp := NewActivity(gc.BehaviorPickup, 0)
-	comp.Params = &gc.PickupParams{Targets: query.StackMembers(world, target)}
+	comp.Params = &gc.PickupParams{Targets: query.StackUnits(world, target, count)}
 	return comp
 }
 
@@ -118,8 +118,8 @@ func (pb *PickupBehavior) performPickup(comp *gc.Activity, actor ecs.Entity, wor
 	total := 0
 	var errs []error
 	for _, stack := range query.GroupStacks(world, pickable) {
-		// 表示名と個数は移動前に確定する。移動後はスタックが割れて個数が変わるため先に数えておく
-		formattedName := query.FormatItemName(world, stack.Rep)
+		// 個数は床の束でなく拾う数で出す。一部だけ拾うと床の束の数とずれる
+		formattedName := query.FormatNameCount(query.GetEntityName(stack.Rep, world), stack.Count)
 		moved, err := lifecycle.MoveMembersToBackpack(world, stack.Members, actor)
 		if err != nil {
 			errs = append(errs, err)

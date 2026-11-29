@@ -170,19 +170,24 @@ func GetSameTileManualActions(world w.World) []InteractionAction {
 // startPickup は足元と周囲8タイルから拾う。アイテム1つだけならそのまま拾い、それ以外は拾うメニューを開く
 func startPickup(world w.World) (es.Transition[w.World], error) {
 	actions := nearbyPickupActions(world)
-	switch {
-	case len(actions) == 0:
-		gamelog.New(query.GetGameLog(world)).
-			Markup(query.T(world, "There is nothing to pick up nearby.")).
-			Log()
-		return es.Transition[w.World]{Type: es.TransNone}, nil
-	case len(actions) == 1 && actions[0].Interaction == gc.InteractionItem:
+	if len(actions) == 1 && actions[0].Interaction == gc.InteractionItem {
 		player, err := query.GetPlayerEntity(world)
 		if err != nil {
 			return es.Transition[w.World]{Type: es.TransNone}, err
 		}
 		_, err = activity.ExecuteInteraction(player, actions[0].Target, actions[0].Interaction, world)
 		return es.Transition[w.World]{Type: es.TransNone}, err
+	}
+	return startPickupMenu(world)
+}
+
+// startPickupMenu は足元と周囲8タイルから拾うメニューを、アイテム1つだけでも開く。束から個数を選んで拾うときに使う
+func startPickupMenu(world w.World) (es.Transition[w.World], error) {
+	if len(nearbyPickupActions(world)) == 0 {
+		gamelog.New(query.GetGameLog(world)).
+			Markup(query.T(world, "There is nothing to pick up nearby.")).
+			Log()
+		return es.Transition[w.World]{Type: es.TransNone}, nil
 	}
 	return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{
 		func() (es.State[w.World], error) {
@@ -191,12 +196,13 @@ func startPickup(world w.World) (es.Transition[w.World], error) {
 	}}, nil
 }
 
-// pickupChoices は拾うメニューの選択肢を返す。収納を選ぶとメニューを閉じ、まだ探していなければ探し始める
+// pickupChoices は拾うメニューの選択肢を返す。収納を選ぶとメニューを閉じ、まだ探していなければ探し始める。
+// 床の品物の行は束から個数を選んで拾える
 func pickupChoices(world w.World) (string, []Choice) {
 	actions := nearbyPickupActions(world)
 	choices := make([]Choice, 0, len(actions))
 	for _, a := range actions {
-		choices = append(choices, Choice{Label: a.Label, Run: func(world w.World) (es.Transition[w.World], error) {
+		choice := Choice{Label: a.Label, Run: func(world w.World) (es.Transition[w.World], error) {
 			player, err := query.GetPlayerEntity(world)
 			if err != nil {
 				return es.Transition[w.World]{}, err
@@ -212,13 +218,32 @@ func pickupChoices(world w.World) (string, []Choice) {
 				}
 				return es.Transition[w.World]{Type: es.TransNone}, nil
 			}
-			if len(nearbyPickupActions(world)) == 0 {
-				return es.Transition[w.World]{Type: es.TransPop}, nil
+			return afterPickup(world), nil
+		}}
+		if a.Interaction == gc.InteractionItem {
+			choice.Units = query.GetEntityCount(world, a.Target)
+			choice.RunUnits = func(world w.World, count int) (es.Transition[w.World], error) {
+				player, err := query.GetPlayerEntity(world)
+				if err != nil {
+					return es.Transition[w.World]{}, err
+				}
+				if _, err := activity.Execute(activity.NewPickupStackActivity(world, a.Target, count), player, world); err != nil {
+					return es.Transition[w.World]{}, err
+				}
+				return afterPickup(world), nil
 			}
-			return es.Transition[w.World]{Type: es.TransNone}, nil
-		}})
+		}
+		choices = append(choices, choice)
 	}
 	return "", choices
+}
+
+// afterPickup は拾ったあとの拾うメニューの遷移を返す。近くに拾う物が残っていればメニューに留まり、無ければ閉じる
+func afterPickup(world w.World) es.Transition[w.World] {
+	if len(nearbyPickupActions(world)) == 0 {
+		return es.Transition[w.World]{Type: es.TransPop}
+	}
+	return es.Transition[w.World]{Type: es.TransNone}
 }
 
 // nearbyPickupActions は足元と周囲8タイルの収納と、タイルごとにスタックで束ねた床のアイテムを行にする

@@ -257,6 +257,23 @@ func TestBackpackStacks_収集と整列と束ねを1口で行う(t *testing.T) {
 	assert.Equal(t, 2, stacks[1].Count, "同一スタックは束ねられる")
 }
 
+func TestStackUnits_束から初出順で個数を切り出す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	owner := world.ECS.NewEntity()
+	members := make([]ecs.Entity, 3)
+	for i := range members {
+		members[i] = world.ECS.NewEntity()
+		world.Components.RawID.Add(members[i], &gc.RawID{ID: "zebra"})
+		world.Components.LocationInBackpack.Add(members[i], &gc.LocationInBackpack{Owner: owner})
+	}
+
+	assert.Equal(t, members[:2], StackUnits(world, members[0], 2))
+	assert.Equal(t, members, StackUnits(world, members[0], 5), "束の数を超えれば束の全部")
+	assert.Empty(t, StackUnits(world, members[0], 0), "0なら空")
+}
+
 // TestStorageStacks_収集と整列と束ねを1口で行う は BackpackStacks の収納版であることを固定する。
 func TestStorageStacks_収集と整列と束ねを1口で行う(t *testing.T) {
 	t.Parallel()

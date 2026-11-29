@@ -198,6 +198,23 @@ func TestCanAddStackToStorage(t *testing.T) {
 	})
 }
 
+func TestStorableCount_束の先頭から収納に入る個数を返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	storage := world.ECS.NewEntity()
+	world.Components.WeightCapacity.Add(storage, &gc.WeightCapacity{Current: consts.MustParseWeight("5 kg"), Max: consts.MustParseWeight("10 kg")})
+	items := make([]ecs.Entity, 4)
+	for i := range items {
+		items[i] = world.ECS.NewEntity()
+		world.Components.Weight.Add(items[i], &gc.Weight{Milligram: consts.MustParseWeight("2 kg")})
+	}
+
+	// 残量5kgに1個2kgは2個まで入る
+	assert.Equal(t, 2, query.StorableCount(world, storage, items))
+	assert.Equal(t, 1, query.StorableCount(world, storage, items[:1]), "束が上限より少なければ束の全部")
+	assert.Equal(t, 0, query.StorableCount(world, world.ECS.NewEntity(), items), "WeightCapacityが無ければ入らない")
+}
+
 func TestRemainsAt(t *testing.T) {
 	t.Parallel()
 

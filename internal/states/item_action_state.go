@@ -55,6 +55,9 @@ type itemVerb struct {
 	Action inputmapper.ActionID
 	Accept func(world w.World, entity ecs.Entity) bool
 	Exec   func(world w.World, entity ecs.Entity) (es.Transition[w.World], error)
+	// ExecUnits は束から選んだ個数で動詞を適用する。品物の場所を移す動詞だけが持ち、Shift+Enter で数を選ぶ窓を開く。
+	// nil の動詞では Shift+Enter も Enter と同じに動く
+	ExecUnits func(world w.World, entity ecs.Entity, count int) (es.Transition[w.World], error)
 }
 
 // verbList は表示順に並べた動詞タブの一覧。タブ順を兼ねる。内容は定数なのでパッケージ変数で1度だけ構築する。
@@ -78,7 +81,10 @@ var verbList = []itemVerb{
 		Action:  inputmapper.ActionVerbPlace,
 		// 装着アイテムは設備画面からのみ装着する。素で落とすと展開空間外に設備が残るので落とさせない
 		Accept: func(world w.World, entity ecs.Entity) bool { return !world.Components.Deployable.Has(entity) },
-		Exec:   execPlace,
+		Exec: func(world w.World, entity ecs.Entity) (es.Transition[w.World], error) {
+			return execPlace(world, entity, query.GetEntityCount(world, entity))
+		},
+		ExecUnits: execPlace,
 	},
 	{
 		ID:      verbConsume,
@@ -148,14 +154,14 @@ func execDisassemble(world w.World, entity ecs.Entity) (es.Transition[w.World], 
 	return es.Transition[w.World]{Type: es.TransPop}, nil
 }
 
-// execPlace は選択アイテムをプレイヤーの足元に置いてダンジョンへ戻る。置く位置は指定しない
-func execPlace(world w.World, entity ecs.Entity) (es.Transition[w.World], error) {
+// execPlace は選択アイテムの束から count 個をプレイヤーの足元に置いてダンジョンへ戻る。置く位置は指定しない
+func execPlace(world w.World, entity ecs.Entity, count int) (es.Transition[w.World], error) {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return es.Transition[w.World]{}, err
 	}
 	dest := gc.GridElement{Coord: world.Components.GridElement.Get(player).Coord}
-	if _, err := activity.Execute(activity.NewDropActivity(entity, dest), player, world); err != nil {
+	if _, err := activity.Execute(activity.NewDropActivity(entity, dest, count), player, world); err != nil {
 		return es.Transition[w.World]{}, err
 	}
 	return es.Transition[w.World]{Type: es.TransPop}, nil
@@ -248,6 +254,7 @@ type ItemActionState struct {
 	es.BaseState[w.World]
 	initialVerb verbID         // 開いた直後に表示する動詞タブ
 	detail      overlay.Detail // 詳細モーダル。overlay として Screen に登録する
+	amount      overlay.Amount // 束から動かす個数を選ぶ窓。overlay として Screen に登録する
 	screen      *menuloop.Screen[ItemActionProps]
 }
 
@@ -264,7 +271,7 @@ func NewItemActionState(initial verbID) es.StateFactory[w.World] {
 // OnStart はステートが開始される際に呼ばれる
 func (st *ItemActionState) OnStart(_ w.World) error {
 	st.detail = overlay.NewEntityDetail(st.selectedEntity)
-	st.screen = menuloop.NewScreen[ItemActionProps](st, &st.detail)
+	st.screen = menuloop.NewScreen[ItemActionProps](st, &st.detail, &st.amount)
 	return nil
 }
 
@@ -283,7 +290,7 @@ func (st *ItemActionState) Draw(_ w.World, screen *ebiten.Image) error {
 // 動詞の追加で列挙は要らない。Shift 無しの x は動詞でなく詳細モーダルを開く。
 // Shift+x の調べるとキーを共有するので、詳細の束縛を先頭に置く。verbList は定数なので1度だけ組む
 var itemActionBindings = func() []keybind.Binding {
-	bindings := slices.Clone(detailOpenBindings)
+	bindings := slices.Concat(detailOpenBindings, keybind.MenuSelectAmount)
 	for _, v := range verbList {
 		bindings = append(bindings, keybind.Binding{Key: v.Key, Shift: v.Shift, Action: v.Action})
 	}
@@ -305,6 +312,8 @@ func (st *ItemActionState) DoAction(world w.World, action inputmapper.ActionID) 
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	case inputmapper.ActionMenuSelect:
 		return st.executeSelected(world)
+	case inputmapper.ActionMenuSelectAmount:
+		return st.executeSelectedUnits(world)
 	default:
 		// 動詞の直達キーは対応タブへジャンプする。verbList から導くので動詞追加で列挙は要らない
 		if v, ok := verbByAction(action); ok {
@@ -338,6 +347,30 @@ func (st *ItemActionState) executeSelected(world w.World) (es.Transition[w.World
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	}
 	return verb.Exec(world, tab.Items[cursor.ItemIndex].Entity)
+}
+
+// executeSelectedUnits は選択中の束から動かす個数を選ぶ窓を開き、選んだ数で現在の動詞を適用する。
+// 数を選べない動詞と1個だけの束は、選ぶものが無いので executeSelected と同じに動く
+func (st *ItemActionState) executeSelectedUnits(world w.World) (es.Transition[w.World], error) {
+	cursor := st.screen.Selection()
+	props := st.screen.Props()
+	if cursor.TabIndex >= len(verbList) || cursor.ItemIndex >= len(props.Tabs[cursor.TabIndex].Items) {
+		return es.Transition[w.World]{Type: es.TransNone}, nil
+	}
+	verb := verbList[cursor.TabIndex]
+	row := props.Tabs[cursor.TabIndex].Items[cursor.ItemIndex]
+	if verb.ExecUnits == nil || row.Count < 2 {
+		return st.executeSelected(world)
+	}
+	st.amount.Open(query.GetEntityName(row.Entity, world), row.Count, nil, func(world w.World, count int) error {
+		tr, err := verb.ExecUnits(world, row.Entity, count)
+		if err != nil {
+			return err
+		}
+		st.SetTransition(tr)
+		return nil
+	})
+	return es.Transition[w.World]{Type: es.TransNone}, nil
 }
 
 // ================

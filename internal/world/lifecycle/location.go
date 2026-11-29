@@ -2,7 +2,6 @@ package lifecycle
 
 import (
 	"errors"
-	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -22,42 +21,28 @@ func MoveToBackpack(world w.World, entity ecs.Entity, owner ecs.Entity) error {
 	return nil
 }
 
-// TransferUnits は item が属するスタックのうち count 個を recipient のバックパックへ移す。
-// count が0以下、または在庫数以上ならスタックを丸ごと移す。1個1エンティティなので、
-// 同一スタックのエンティティを count 個選んで移すだけでよい。生成や分割は不要。
-func TransferUnits(world w.World, item ecs.Entity, recipient ecs.Entity, count int) error {
-	members := query.StackMembers(world, item)
-	move := count
-	if count <= 0 || count >= len(members) {
-		move = len(members)
-	}
-	if _, err := MoveMembersToBackpack(world, members[:move], recipient); err != nil {
-		return fmt.Errorf("failed to transfer unit: %w", err)
-	}
-	return nil
-}
-
-// MoveStackToBackpack は rep と同一スタックを丸ごとバックパックへ移す。移せた個数を返す。
+// MoveUnitsToBackpack は rep と同一スタックのうち count 個をバックパックへ移す。移せた個数を返す。
+// 束を丸ごと移すときは束の数を渡す。1個1エンティティなので、束から count 個の実体を選んで移すだけでよい。
 // 同一スタックの実体は呼び出し時点の世界から束ね直す。前フレームの一覧から実体列を持ち越すと
 // 消えた実体が混ざりうるため、呼び出し側は代表だけを渡す
-func MoveStackToBackpack(world w.World, rep ecs.Entity, owner ecs.Entity) (int, error) {
-	return MoveMembersToBackpack(world, query.StackMembers(world, rep), owner)
+func MoveUnitsToBackpack(world w.World, rep ecs.Entity, count int, owner ecs.Entity) (int, error) {
+	return MoveMembersToBackpack(world, query.StackUnits(world, rep, count), owner)
 }
 
-// MoveStackToStorage は rep と同一スタックを丸ごと収納へ移す。移せた個数を返す。
+// MoveUnitsToStorage は rep と同一スタックのうち count 個を収納へ移す。移せた個数を返す。
 // 容量判定は呼び出し側が事前に行う
-func MoveStackToStorage(world w.World, rep ecs.Entity, storage ecs.Entity) (int, error) {
-	return MoveMembersToStorage(world, query.StackMembers(world, rep), storage)
+func MoveUnitsToStorage(world w.World, rep ecs.Entity, count int, storage ecs.Entity) (int, error) {
+	return MoveMembersToStorage(world, query.StackUnits(world, rep, count), storage)
 }
 
-// MoveStackToField は rep と同一スタックを丸ごと指定タイルへ落とす。移した個数を返す
-func MoveStackToField(world w.World, rep ecs.Entity, coord consts.Coord[consts.Tile], previousOwner ecs.Entity) int {
-	return MoveMembersToField(world, query.StackMembers(world, rep), coord, previousOwner)
+// MoveUnitsToField は rep と同一スタックのうち count 個を指定タイルへ落とす。移した個数を返す
+func MoveUnitsToField(world w.World, rep ecs.Entity, count int, coord consts.Coord[consts.Tile], previousOwner ecs.Entity) int {
+	return MoveMembersToField(world, query.StackUnits(world, rep, count), coord, previousOwner)
 }
 
 // MoveMembersToBackpack は members を全てバックパックへ移す。移せた個数を返す。
-// スタック丸ごとの移動は MoveStackTo* が代表から束ねて委譲する。実体列を直接受けるこの層は、
-// 部分移動や、スタックに限らない一括移動が使う。移動先の詳細だけをここに集約する。
+// 束からの移動は MoveUnitsTo* が代表から切り出して委譲する。実体列を直接受けるこの層は、
+// スタックに限らない一括移動や、移した実体を戻す巻き戻しが使う。移動先の詳細だけをここに集約する。
 func MoveMembersToBackpack(world w.World, members []ecs.Entity, owner ecs.Entity) (int, error) {
 	moved := 0
 	var errs []error

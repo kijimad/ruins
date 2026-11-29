@@ -105,50 +105,38 @@ func TestMovePlayerToPosition(t *testing.T) {
 	})
 }
 
-func TestTransferUnits(t *testing.T) {
+func TestMoveUnitsToBackpack(t *testing.T) {
 	t.Parallel()
 
-	t.Run("countが0以下ならスタック全体をrecipientのバックパックへ移す", func(t *testing.T) {
+	t.Run("束の数より少なければ指定数だけrecipientへ移す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		owner := world.ECS.NewEntity()
 		recipient := world.ECS.NewEntity()
 		item := putOwnerBackpackStack(world, owner, "scrap_iron", 5)
 
-		err := TransferUnits(world, item, recipient, 0)
-		require.NoError(t, err)
-
-		assert.Equal(t, 0, ownerBackpackCount(world, owner), "owner 側は空になる")
-		assert.Equal(t, 5, ownerBackpackCount(world, recipient), "recipient 側へ全部移る")
-	})
-
-	t.Run("countが所持数以上ならスタック全体をrecipientのバックパックへ移す", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		owner := world.ECS.NewEntity()
-		recipient := world.ECS.NewEntity()
-		item := putOwnerBackpackStack(world, owner, "scrap_iron", 5)
-
-		err := TransferUnits(world, item, recipient, 10)
-		require.NoError(t, err)
-
-		assert.Equal(t, 0, ownerBackpackCount(world, owner))
-		assert.Equal(t, 5, ownerBackpackCount(world, recipient))
-	})
-
-	t.Run("countが所持数未満なら指定数だけrecipientへ移す", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		owner := world.ECS.NewEntity()
-		recipient := world.ECS.NewEntity()
-		item := putOwnerBackpackStack(world, owner, "scrap_iron", 5)
-
-		err := TransferUnits(world, item, recipient, 2)
+		moved, err := MoveUnitsToBackpack(world, item, 2, recipient)
 		require.NoError(t, err)
 
 		// 1個1エンティティなので、同一スタックのうち2個だけ recipient へ移り、残り3個は owner に残る
+		assert.Equal(t, 2, moved)
 		assert.Equal(t, 3, ownerBackpackCount(world, owner), "owner に残る")
 		assert.Equal(t, 2, ownerBackpackCount(world, recipient), "recipient へ移る")
+	})
+
+	t.Run("束の数を超えれば束を丸ごとrecipientへ移す", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		owner := world.ECS.NewEntity()
+		recipient := world.ECS.NewEntity()
+		item := putOwnerBackpackStack(world, owner, "scrap_iron", 5)
+
+		moved, err := MoveUnitsToBackpack(world, item, 10, recipient)
+		require.NoError(t, err)
+
+		assert.Equal(t, 5, moved)
+		assert.Equal(t, 0, ownerBackpackCount(world, owner))
+		assert.Equal(t, 5, ownerBackpackCount(world, recipient))
 	})
 }
 
@@ -194,7 +182,7 @@ func TestMoveToEquip(t *testing.T) {
 		require.NoError(t, MoveToBackpack(world, torch, owner))
 		assert.True(t, query.LightLit(world, owner, torch), "背負っても照らす")
 
-		MoveStackToField(world, torch, consts.Coord[consts.Tile]{X: 3, Y: 4}, owner)
+		MoveUnitsToField(world, torch, 1, consts.Coord[consts.Tile]{X: 3, Y: 4}, owner)
 		assert.True(t, query.LightLit(world, owner, torch), "床に戻すとまた照らす")
 	})
 

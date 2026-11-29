@@ -2,6 +2,7 @@ package states
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -36,6 +37,7 @@ type StorageMenuState struct {
 	es.BaseState[w.World]
 	storageEntity ecs.Entity
 	detail        overlay.Detail // 詳細モーダル。overlay として Screen に登録する
+	amount        overlay.Amount // 束から出し入れする個数を選ぶ窓。overlay として Screen に登録する
 	screen        *menuloop.Screen[StorageProps]
 }
 
@@ -47,7 +49,7 @@ var _ menuloop.KeyBindings = &StorageMenuState{}
 // OnStart はステートが開始される際に呼ばれる
 func (st *StorageMenuState) OnStart(_ w.World) error {
 	st.detail = overlay.NewEntityDetail(st.selectedEntity)
-	st.screen = menuloop.NewScreen[StorageProps](st, &st.detail)
+	st.screen = menuloop.NewScreen[StorageProps](st, &st.detail, &st.amount)
 	return nil
 }
 
@@ -66,9 +68,9 @@ func (st *StorageMenuState) Draw(_ w.World, screen *ebiten.Image) error {
 	return nil
 }
 
-// KeyBindings は x の詳細表示を共通入力に足す
+// KeyBindings は x の詳細表示と、個数を選んで出し入れする Shift+Enter を共通入力に足す
 func (st *StorageMenuState) KeyBindings() []keybind.Binding {
-	return detailOpenBindings
+	return slices.Concat(detailOpenBindings, keybind.MenuSelectAmount)
 }
 
 // DoAction はActionを実行する
@@ -80,6 +82,10 @@ func (st *StorageMenuState) DoAction(world w.World, action inputmapper.ActionID)
 		st.detail.Open(world)
 	case inputmapper.ActionMenuSelect:
 		if err := st.executeTransfer(world); err != nil {
+			return es.Transition[w.World]{}, err
+		}
+	case inputmapper.ActionMenuSelectAmount:
+		if err := st.executeTransferUnits(world); err != nil {
 			return es.Transition[w.World]{}, err
 		}
 	default:
@@ -147,42 +153,71 @@ func (st *StorageMenuState) toStorageItemData(world w.World, stacks []query.Stac
 // アクション実行
 // ================
 
-func (st *StorageMenuState) executeTransfer(world w.World) error {
+// selectedRow は現在カーソルが当たっているタブと行を返す
+func (st *StorageMenuState) selectedRow() (tabID, itemRowData, bool) {
 	props := st.screen.Props()
 	cursor := st.screen.Selection()
-	tabIndex := cursor.TabIndex
-	itemIndex := cursor.ItemIndex
+	if cursor.TabIndex >= len(props.Tabs) {
+		return "", itemRowData{}, false
+	}
+	tab := props.Tabs[cursor.TabIndex]
+	if cursor.ItemIndex >= len(tab.Items) {
+		return "", itemRowData{}, false
+	}
+	return tab.ID, tab.Items[cursor.ItemIndex], true
+}
 
-	if tabIndex >= len(props.Tabs) {
+// executeTransfer は選択中の束を丸ごと出し入れする。入れる側は束が丸ごと入らなければ何もしない
+func (st *StorageMenuState) executeTransfer(world w.World) error {
+	id, row, ok := st.selectedRow()
+	if !ok {
 		return nil
 	}
-	tab := props.Tabs[tabIndex]
-	if len(tab.Items) == 0 || itemIndex >= len(tab.Items) {
+	if id == tabIDStore && !query.CanAddStackToStorage(world, st.storageEntity, query.StackMembers(world, row.Entity)) {
 		return nil
 	}
+	return st.transfer(world, id, row.Entity, row.Count)
+}
 
-	item := tab.Items[itemIndex]
+// executeTransferUnits は選択中の束から出し入れする個数を選ぶ窓を開く。入れる側の上限は収納に入りきる数にする。
+// 1個しか動かせないときは選ぶものが無いので、そのまま動かす
+func (st *StorageMenuState) executeTransferUnits(world w.World) error {
+	id, row, ok := st.selectedRow()
+	if !ok {
+		return nil
+	}
+	limit := row.Count
+	if id == tabIDStore {
+		limit = query.StorableCount(world, st.storageEntity, query.StackMembers(world, row.Entity))
+	}
+	switch {
+	case limit < 1:
+		return nil
+	case limit == 1:
+		return st.transfer(world, id, row.Entity, 1)
+	}
+	st.amount.Open(query.GetEntityName(row.Entity, world), limit, nil, func(world w.World, count int) error {
+		return st.transfer(world, id, row.Entity, count)
+	})
+	return nil
+}
 
-	switch tab.ID {
+// transfer は rep の束から count 個を、取り出すタブならバックパックへ、入れるタブなら収納へ移す。容量判定は呼び出し側が済ませる
+func (st *StorageMenuState) transfer(world w.World, id tabID, rep ecs.Entity, count int) error {
+	switch id {
 	case tabIDRetrieve:
 		playerEntity, err := query.GetPlayerEntity(world)
 		if err != nil {
 			return err
 		}
-		if _, err := lifecycle.MoveStackToBackpack(world, item.Entity, playerEntity); err != nil {
+		if _, err := lifecycle.MoveUnitsToBackpack(world, rep, count, playerEntity); err != nil {
 			return err
 		}
 	case tabIDStore:
-		// 容量判定が束の合計重量を要するため、ここだけ実体列を先に束ねて可否を見てから移す
-		members := query.StackMembers(world, item.Entity)
-		if !query.CanAddStackToStorage(world, st.storageEntity, members) {
-			return nil
-		}
-		if _, err := lifecycle.MoveMembersToStorage(world, members, st.storageEntity); err != nil {
+		if _, err := lifecycle.MoveUnitsToStorage(world, rep, count, st.storageEntity); err != nil {
 			return err
 		}
 	}
-
 	return nil
 }
 

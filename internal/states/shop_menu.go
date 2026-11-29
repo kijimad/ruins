@@ -2,6 +2,7 @@ package states
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -28,6 +29,7 @@ type ShopMenuState struct {
 	es.BaseState[w.World]
 	merchant ecs.Entity     // 品揃えを LocationInStorage で持つ商人。売買の相手
 	detail   overlay.Detail // 詳細モーダル。overlay として Screen に登録する
+	amount   overlay.Amount // 束から売り買いする個数を選ぶ窓。overlay として Screen に登録する
 	screen   *menuloop.Screen[ShopProps]
 }
 
@@ -46,7 +48,7 @@ func (st *ShopMenuState) OnStart(_ w.World) error {
 		it, ok := st.selectedShopItem()
 		return it.Entity, ok
 	})
-	st.screen = menuloop.NewScreen[ShopProps](st, &st.detail)
+	st.screen = menuloop.NewScreen[ShopProps](st, &st.detail, &st.amount)
 	return nil
 }
 
@@ -65,9 +67,9 @@ func (st *ShopMenuState) Draw(_ w.World, screen *ebiten.Image) error {
 	return nil
 }
 
-// KeyBindings は x の詳細表示を共通入力に足す
+// KeyBindings は x の詳細表示と、個数を選んで売り買いする Shift+Enter を共通入力に足す
 func (st *ShopMenuState) KeyBindings() []keybind.Binding {
-	return detailOpenBindings
+	return slices.Concat(detailOpenBindings, keybind.MenuSelectAmount)
 }
 
 // DoAction はActionを実行する
@@ -79,6 +81,10 @@ func (st *ShopMenuState) DoAction(world w.World, action inputmapper.ActionID) (e
 		st.detail.Open(world)
 	case inputmapper.ActionMenuSelect:
 		if err := st.buySellSelected(world); err != nil {
+			return es.Transition[w.World]{}, err
+		}
+	case inputmapper.ActionMenuSelectAmount:
+		if err := st.buySellSelectedUnits(world); err != nil {
 			return es.Transition[w.World]{}, err
 		}
 	default:
@@ -140,14 +146,13 @@ func (st *ShopMenuState) Menu(props ShopProps) menuloop.MenuConfig {
 }
 
 // createBuyItems は商人の在庫アイテムを買いタブへ並べる。同一スタックは1行に束ね、
-// 額はスタック個数分の合計にする。購入はスタック丸ごとなので、表示額と支払額が一致する
+// 額はスタック個数分の合計にする。Enter の購入はスタック丸ごとなので、表示額と支払額が一致する
 func (st *ShopMenuState) createBuyItems(world w.World, player ecs.Entity, currency consts.Currency) []shopItemData {
 	stacks := query.StorageStacks(world, st.merchant)
 	items := make([]shopItemData, 0, len(stacks))
 
 	for _, stack := range stacks {
-		// BuyPrice は価値×スタック個数で既に全量の額を返す
-		total := query.BuyPrice(world, player, stack.Rep)
+		total := query.BuyPrice(world, player, stack.Rep, stack.Count)
 		items = append(items, shopItemData{
 			Entity:   stack.Rep,
 			Count:    stack.Count,
@@ -166,11 +171,10 @@ func (st *ShopMenuState) createSellItems(world w.World, player ecs.Entity) []sho
 	stacks := query.BackpackStacks(world, player)
 	items := make([]shopItemData, 0, len(stacks))
 	for _, stack := range stacks {
-		// SellPrice は価値×スタック個数で既に全量の額を返す
 		items = append(items, shopItemData{
 			Entity: stack.Rep,
 			Count:  stack.Count,
-			Price:  query.SellPrice(world, player, stack.Rep),
+			Price:  query.SellPrice(world, player, stack.Rep, stack.Count),
 			IsBuy:  false,
 		})
 	}
@@ -182,36 +186,80 @@ func (st *ShopMenuState) createSellItems(world w.World, player ecs.Entity) []sho
 // Window
 // ================
 
-// buySellSelected は現在カーソルが当たっている行を、買いタブなら購入・雇用、売りタブなら売却する。
-// 決定で即実行し、途中のアクション選択は挟まない。購入・雇用は所持金が足りなければ何もしない
+// buySellSelected は現在カーソルが当たっている行を丸ごと、買いタブなら購入し、売りタブなら売却する。
+// 決定で即実行し、途中のアクション選択は挟まない。購入は所持金が足りなければ何もしない
 func (st *ShopMenuState) buySellSelected(world w.World) error {
 	item, ok := st.selectedShopItem()
-	if !ok {
+	// 選択が古く実体が消えていれば何もしない。dead entity への Has/移動は panic するため先に守る
+	if !ok || !world.ECS.Alive(item.Entity) {
 		return nil
 	}
+	if item.IsBuy && st.affordableUnits(world, item) < item.Count {
+		return nil
+	}
+	return st.trade(world, item, item.Count)
+}
+
+// buySellSelectedUnits は現在カーソルが当たっている行から売り買いする個数を選ぶ窓を開く。
+// 買う側の上限は所持金で払える数にし、選んだ数の額を窓に添える。1個しか動かせないときはそのまま売り買いする
+func (st *ShopMenuState) buySellSelectedUnits(world w.World) error {
+	item, ok := st.selectedShopItem()
+	if !ok || !world.ECS.Alive(item.Entity) {
+		return nil
+	}
+	limit := item.Count
 	if item.IsBuy {
-		canAfford := false
-		query.Player(world, func(p ecs.Entity) { canAfford = query.GetCurrency(world, p) >= item.Price })
-		if !canAfford {
-			return nil
+		limit = st.affordableUnits(world, item)
+	}
+	switch {
+	case limit < 1:
+		return nil
+	case limit == 1:
+		return st.trade(world, item, 1)
+	}
+	note := func(world w.World, count int) string {
+		var price consts.Currency
+		query.Player(world, func(p ecs.Entity) {
+			if item.IsBuy {
+				price = query.BuyPrice(world, p, item.Entity, count)
+			} else {
+				price = query.SellPrice(world, p, item.Entity, count)
+			}
+		})
+		return query.T(world, "Price %s", price.String())
+	}
+	st.amount.Open(query.GetEntityName(item.Entity, world), limit, note, func(world w.World, count int) error {
+		return st.trade(world, item, count)
+	})
+	return nil
+}
+
+// affordableUnits は買いタブの行から、所持金で払える個数を返す。値段は丸めを含むので、束の数から1つずつ減らして確かめる
+func (st *ShopMenuState) affordableUnits(world w.World, item shopItemData) int {
+	affordable := 0
+	query.Player(world, func(p ecs.Entity) {
+		currency := query.GetCurrency(world, p)
+		for n := item.Count; n > 0; n-- {
+			if query.BuyPrice(world, p, item.Entity, n) <= currency {
+				affordable = n
+				return
+			}
 		}
-		// 選択が古く実体が消えていれば何もしない。dead entity への Has/移動は panic するため先に守る
-		if !world.ECS.Alive(item.Entity) {
-			return nil
-		}
-		var err error
-		query.Player(world, func(p ecs.Entity) { err = gameaction.BuyStock(world, p, item.Entity) })
+	})
+	return affordable
+}
+
+// trade は行の束から count 個を、買いタブなら購入し、売りタブなら売却する
+func (st *ShopMenuState) trade(world w.World, item shopItemData, count int) error {
+	var err error
+	if item.IsBuy {
+		query.Player(world, func(p ecs.Entity) { err = gameaction.BuyStock(world, p, item.Entity, count) })
 		if err != nil {
 			return fmt.Errorf("failed to buy: %w", err)
 		}
 		return nil
 	}
-	// 選択が古く実体が消えていれば何もしない。dead entity への移動は panic するため先に守る
-	if !world.ECS.Alive(item.Entity) {
-		return nil
-	}
-	var err error
-	query.Player(world, func(p ecs.Entity) { err = gameaction.SellStock(world, p, st.merchant, item.Entity) })
+	query.Player(world, func(p ecs.Entity) { err = gameaction.SellStock(world, p, st.merchant, item.Entity, count) })
 	if err != nil {
 		return fmt.Errorf("failed to sell: %w", err)
 	}

@@ -36,7 +36,7 @@ func TestPlacedItemBindsToCurrentStage(t *testing.T) {
 	// バックパックのアイテムを実際の設置経路 DropBehavior で足元へ置く
 	item, err := lifecycle.SpawnBackpackItem(world, "wooden_sword", 1)
 	require.NoError(t, err)
-	dropComp := activity.NewDropActivity(item, gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 6, Y: 6}})
+	dropComp := activity.NewDropActivity(item, gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 6, Y: 6}}, 1)
 	_, err = activity.Execute(dropComp, player, world)
 	require.NoError(t, err)
 

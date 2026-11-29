@@ -28,7 +28,7 @@ func TestDropBehavior_Validate(t *testing.T) {
 
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 1},
 		}
 
 		da := &DropBehavior{}
@@ -63,7 +63,7 @@ func TestDropBehavior_Validate(t *testing.T) {
 		item := world.ECS.NewEntity()
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 1},
 		}
 
 		da := &DropBehavior{}
@@ -102,13 +102,12 @@ func TestNewDropActivity(t *testing.T) {
 	require.NoError(t, err)
 
 	dest := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 4}}
-	comp := NewDropActivity(item, dest)
+	comp := NewDropActivity(item, dest, query.GetEntityCount(world, item))
 
 	assert.Equal(t, gc.BehaviorDrop, comp.BehaviorName)
 	params, ok := comp.Params.(*gc.PlaceParams)
 	require.True(t, ok, "PlaceParamsが設定されるべき")
-	assert.Equal(t, item, params.Target)
-	assert.Equal(t, dest, params.Destination)
+	assert.Equal(t, &gc.PlaceParams{Target: item, Destination: dest, Count: 1}, params)
 }
 
 func TestDropBehavior_Info(t *testing.T) {
@@ -144,7 +143,7 @@ func TestDropBehavior_performDrop(t *testing.T) {
 
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 1},
 		}
 
 		da := &DropBehavior{}
@@ -181,7 +180,7 @@ func TestDropBehavior_performDrop(t *testing.T) {
 
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: rep, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}},
+			Params:       &gc.PlaceParams{Target: rep, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 3},
 		}
 
 		da := &DropBehavior{}
@@ -200,6 +199,28 @@ func TestDropBehavior_performDrop(t *testing.T) {
 		recent := store.GetRecent(1)
 		require.Len(t, recent, 1)
 		assert.Contains(t, recent[0], "3", "ログに落とした個数が出る")
+	})
+
+	t.Run("束から個数を選んで落とすと残りはバックパックに残る", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		require.NoError(t, err)
+		rep, err := lifecycle.SpawnBackpackItem(world, "wooden_sword", 5)
+		require.NoError(t, err)
+
+		comp := &gc.Activity{
+			BehaviorName: gc.BehaviorDrop,
+			Params:       &gc.PlaceParams{Target: rep, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 2},
+		}
+		require.NoError(t, (&DropBehavior{}).performDrop(comp, player, world))
+
+		assert.Len(t, query.PickablesAt(world, consts.Coord[consts.Tile]{X: 10, Y: 10}), 2, "床に2個出る")
+		left, ok := query.FindStackInInventory(world, "wooden_sword")
+		require.True(t, ok)
+		assert.Equal(t, 3, query.GetEntityCount(world, left), "バックパックに3個残る")
+		assert.Equal(t, []string{query.T(world, "Dropped %s.", query.FormatNameCount(query.GetEntityName(rep, world), 2))}, query.GetGameLog(world).GetRecent(1), "ログは落とした2個を出す")
 	})
 
 	t.Run("パラメータがない場合はエラー", func(t *testing.T) {
@@ -236,7 +257,7 @@ func TestDropBehavior_DoTurn(t *testing.T) {
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
 			State:        gc.ActivityStateRunning,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 1},
 		}
 
 		da := &DropBehavior{}
@@ -283,7 +304,7 @@ func TestDropBehavior_performDrop_AdjacentTile(t *testing.T) {
 		// プレイヤーの右隣にドロップ
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}}},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}}, Count: 1},
 		}
 
 		da := &DropBehavior{}
@@ -310,7 +331,7 @@ func TestDropBehavior_performDrop_AdjacentTile(t *testing.T) {
 		// 右下斜めにドロップ
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 11}}},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 11}}, Count: 1},
 		}
 
 		da := &DropBehavior{}
@@ -344,7 +365,7 @@ func TestDropBehavior_FixtureDerivedItem(t *testing.T) {
 		// ドロップ実行
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: prop, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}}},
+			Params:       &gc.PlaceParams{Target: prop, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}}, Count: 1},
 		}
 
 		da := &DropBehavior{}
@@ -391,7 +412,7 @@ func TestPickupAndDropRoundTrip(t *testing.T) {
 		dropComp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
 			State:        gc.ActivityStateRunning,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 9, Y: 9}}},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 9, Y: 9}}, Count: 1},
 		}
 
 		da := &DropBehavior{}

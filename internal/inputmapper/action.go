@@ -41,11 +41,13 @@ const (
 
 // アイテム系アクション
 const (
-	ActionPickup  ActionID = "pickup"
-	ActionDrop    ActionID = "drop"
-	ActionUseItem ActionID = "use_item"
-	ActionEquip   ActionID = "equip"
-	ActionUnequip ActionID = "unequip"
+	ActionPickup ActionID = "pickup"
+	// ActionPickupMenu は近くの品物が1つでも拾うメニューを開く。数を選んで拾うときに使う
+	ActionPickupMenu ActionID = "pickup_menu"
+	ActionDrop       ActionID = "drop"
+	ActionUseItem    ActionID = "use_item"
+	ActionEquip      ActionID = "equip"
+	ActionUnequip    ActionID = "unequip"
 )
 
 // 動詞タブ画面を対応タブで開くアクション。ダンジョン・各メニューから直達する
@@ -86,14 +88,16 @@ const (
 
 // メニュー操作アクション
 const (
-	ActionMenuUp      ActionID = "menu_up"
-	ActionMenuDown    ActionID = "menu_down"
-	ActionMenuLeft    ActionID = "menu_left"
-	ActionMenuRight   ActionID = "menu_right"
-	ActionMenuSelect  ActionID = "menu_select"
-	ActionMenuCancel  ActionID = "menu_cancel"
-	ActionMenuTabNext ActionID = "menu_tab_next"
-	ActionMenuTabPrev ActionID = "menu_tab_prev"
+	ActionMenuUp     ActionID = "menu_up"
+	ActionMenuDown   ActionID = "menu_down"
+	ActionMenuLeft   ActionID = "menu_left"
+	ActionMenuRight  ActionID = "menu_right"
+	ActionMenuSelect ActionID = "menu_select"
+	// ActionMenuSelectAmount は束から動かす個数を選んで決める
+	ActionMenuSelectAmount ActionID = "menu_select_amount"
+	ActionMenuCancel       ActionID = "menu_cancel"
+	ActionMenuTabNext      ActionID = "menu_tab_next"
+	ActionMenuTabPrev      ActionID = "menu_tab_prev"
 	// 対象切替。画面内で複数の対象を前後に切り替える汎用アクション
 	ActionMenuSubjectPrev ActionID = "menu_subject_prev"
 	ActionMenuSubjectNext ActionID = "menu_subject_next"

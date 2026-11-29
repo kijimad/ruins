@@ -229,6 +229,22 @@ var goldenCases = []struct {
 			{action: inputmapper.ActionVerbConsume, shot: true}, // 食べるタブへ跳んだ画
 		},
 	},
+	// ItemAction_Amount は ItemAction の置くタブで、2個以上の束の行から置く個数を選ぶ窓を開き、1つ減らした画を固定する
+	{
+		name: "ItemAction_Amount",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			if _, err := lifecycle.SpawnBackpackItem(world, "healing_potion", 3); err != nil {
+				return nil, err
+			}
+			return []es.State[w.World]{&gs.ItemActionState{}}, nil
+		},
+		steps: []replayStep{
+			{action: inputmapper.ActionMenuTabNext},
+			{action: inputmapper.ActionMenuDown},
+			{action: inputmapper.ActionMenuSelectAmount},
+			{action: inputmapper.ActionMenuLeft, shot: true},
+		},
+	},
 	// Character は人物画面の全タブを撮る。装備は編集タブ、以降は読み取り専用の情報タブ。
 	// スキルはページ送りとカテゴリ見出しを含む
 	{
