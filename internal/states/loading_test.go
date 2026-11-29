@@ -16,8 +16,8 @@ func TestLoadingState_裏の処理が終わるまで使用中で読み込み中�
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	release := make(chan struct{})
-	want := es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{NewMainMenuState}}
-	st, err := NewLoadingState(func(w.World) (es.Transition[w.World], error) {
+	want := &MainMenuState{}
+	st, err := NewLoadingState(func(w.World) (es.State[w.World], error) {
 		<-release
 		return want, nil
 	})()
@@ -40,7 +40,11 @@ func TestLoadingState_裏の処理が終わるまで使用中で読み込み中�
 		return err != nil || got.Type != es.TransNone
 	}, 5*time.Second, time.Millisecond)
 	require.NoError(t, err)
-	assert.Equal(t, []any{es.TransSwitch, false}, []any{got.Type, busy.WorldBusy()}, "処理が終わると処理の遷移へ進み、使用中が解ける")
+	assert.Equal(t, []any{es.TransSwitch, false}, []any{got.Type, busy.WorldBusy()}, "処理が終わると次のステートへ切り替え、使用中が解ける")
+	require.Len(t, got.NewStateFuncs, 1)
+	next, err := got.NewStateFuncs[0]()
+	require.NoError(t, err)
+	assert.Same(t, want, next, "処理が返したステート")
 }
 
 func TestDungeonState_地上を先に始めていればOnStartで作り直さない(t *testing.T) {

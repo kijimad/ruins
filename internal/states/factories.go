@@ -103,27 +103,6 @@ func newGameOverworld(world w.World) *DungeonState {
 	return ds
 }
 
-// newGameLoadingState は読み込み中の画面の裏で新規ゲームを始める。重い地上の生成だけを裏で先に済ませ、
-// ステートの OnStart は表で呼ばせる。OnStart は帯ドライバが既にあれば生成を飛ばす
-func newGameLoadingState() es.StateFactory[w.World] {
-	return NewLoadingState(func(world w.World) (es.Transition[w.World], error) {
-		ds := newGameOverworld(world)
-		if err := ds.startOverworld(world); err != nil {
-			return es.Transition[w.World]{}, err
-		}
-		return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{func() (es.State[w.World], error) { return ds, nil }}}, nil
-	})
-}
-
-// ContinueLoadingState は読み込み中の画面の裏で、最新のセーブから続きを始める。
-// セーブが無いときと読めないときは ContinueOrMainMenu のとおりメインメニューへ進む
-func ContinueLoadingState(saveManager *save.SerializationManager) es.StateFactory[w.World] {
-	return NewLoadingState(func(world w.World) (es.Transition[w.World], error) {
-		next := ContinueOrMainMenu(world, saveManager)
-		return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{func() (es.State[w.World], error) { return next, nil }}}, nil
-	})
-}
-
 // NewMainMenuState は新しいMainMenuStateインスタンスを作成するファクトリー関数
 func NewMainMenuState() (es.State[w.World], error) {
 	return &MainMenuState{}, nil
@@ -237,18 +216,7 @@ func loadSlotChoice(world w.World, saveManager *save.SerializationManager, slotN
 	}
 	label, value := formatSaveSlotLabel(world, saveManager, slotName)
 	return Choice{Label: label, Value: value, Indent: 1, Run: func(_ w.World) (es.Transition[w.World], error) {
-		// 読み込みは重いので、画面を読み込み中の画面だけに入れ替えてから裏で読む
-		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{NewLoadingState(func(world w.World) (es.Transition[w.World], error) {
-			if err := saveManager.LoadWorld(world, slotName); err != nil {
-				// ロード失敗はアプリ全体を落とさない。RestoreWorldFromJSON の probe 検証で本番ワールドは
-				// 無傷なので、エラーはログに残し、起動時の続きと同じく読めなかったことを知らせるメインメニューへ戻る。
-				// ゲームループへ返すと main の log.Fatal まで波及してプロセスごと落ちてしまう
-				logger.New(logger.CategorySave).Error("failed to load save", "slot", slotName, "error", err.Error())
-				return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{NewMainMenuAfterLoadFailure}}, nil
-			}
-			// 復元済みの現在地から再生成せずに復帰する
-			return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newResumeStateFactory(world)}}, nil
-		})}}, nil
+		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{loadSlotLoadingState(saveManager, slotName)}}, nil
 	}}
 }
 
