@@ -69,7 +69,7 @@ func (sys *Render3DSystem) collectDecorations(world w.World, quads []r3quad, pro
 }
 
 // itemMarkerTiles はマーカーを出すマスを返す。対象は「中身のある収納」か「異なる品種が2つ以上重なったマス」。
-// 荒らされて空の収納は、探す前でも出さない。漁る候補を中身のある収納に絞る。
+// 空の収納には出さず、手に入る物がある合図にそろえる。
 // 同種スタックは1スプライトと個数表示で見えて隠れないので出さず、異なる品種が重なって下が隠れたマスだけを指す。
 // 品種数はスタック同一性で束ねたスタック数として導出する。within は調べるマスを絞る述語。
 func itemMarkerTiles(world w.World, within func(consts.Coord[consts.Tile]) bool) map[consts.Coord[consts.Tile]]bool {

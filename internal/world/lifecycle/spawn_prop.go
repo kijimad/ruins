@@ -13,8 +13,8 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// StripEmptyStorage は中身の無い収納から収納の相互作用を外し、ただの置物にする。生成で中身が入らなかった収納に使う。
-// 他の相互作用は残し、残りが無ければ Interactable ごと外す
+// StripEmptyStorage は中身の無い収納から収納の相互作用を外し、ただの置物にする。生成の時だけ呼ぶ。プレイヤーの収納に
+// 呼ぶと、空のときに開けなくなる。他の相互作用は残し、残りが無ければ Interactable ごと外す
 func StripEmptyStorage(world w.World, e ecs.Entity) {
 	if !world.Components.Interactable.Has(e) || query.HasStorageItems(world, e) {
 		return
