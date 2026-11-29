@@ -25,7 +25,7 @@ var fogShader = sync.OnceValues(func() (*ebiten.Shader, error) {
 })
 
 // sceneFog は視界の端の霧。プレイヤーから start までは霧が無く、end で霧の色だけになる。
-// 視界の外は何も描かないので、背景を霧の色で塗って続ける
+// 霧は描いたマスにだけかかる。まだ見ていないマスは描かないので、背景のまま残る
 type sceneFog struct {
 	enabled    bool
 	color      [3]float64
