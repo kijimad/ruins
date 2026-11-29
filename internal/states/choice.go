@@ -36,7 +36,7 @@ type ChoiceProps struct {
 	Choices []Choice
 }
 
-// ChoiceMenuState は本文と選択肢だけの単純メニュー。ダンジョンメニュー・デバッグメニュー・
+// ChoiceMenuState は本文と選択肢だけの単純メニュー。ダンジョンメニュー・
 // 交流メニュー・言語選択のように「選んで実行する」画面を1つの実装で担う。
 // 選択肢は provide で毎フレーム解決するため、静的な画面は固定の選択肢を返せばよい
 type ChoiceMenuState struct {

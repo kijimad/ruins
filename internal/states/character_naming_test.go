@@ -260,3 +260,48 @@ func TestNewCharacterNamingState(t *testing.T) {
 	_, ok := state.(*CharacterNamingState)
 	assert.True(t, ok, "CharacterNamingState型である")
 }
+
+func TestAppendText(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name        string
+		current     string
+		typed       string
+		maxLen      int
+		reserved    string
+		want        string
+		wantChanged bool
+	}{
+		{"打った文字を後ろに足す", "sp", "awn", 40, "", "spawn", true},
+		{"予約した文字と改行は足さない", "", "dog?\n", 40, searchReservedChars, "dog", true},
+		{"予約した文字だけなら変わらない", "dog", "?", 40, searchReservedChars, "dog", false},
+		{"最大の文字数で止める", "abc", "def", 4, "", "abcd", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			got, changed := appendText(tt.current, []rune(tt.typed), tt.maxLen, tt.reserved)
+			assert.Equal(t, tt.want, got)
+			assert.Equal(t, tt.wantChanged, changed)
+		})
+	}
+}
+
+func TestTrimLastRune(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		text string
+		want string
+	}{
+		{"末尾の1文字を消す", "dog", "do"},
+		{"マルチバイトの文字も1文字として消す", "野良犬", "野良"},
+		{"空なら空のまま", "", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, trimLastRune(tt.text))
+		})
+	}
+}
