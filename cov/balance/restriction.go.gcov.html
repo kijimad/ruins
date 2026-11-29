@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryLo">74.4&nbsp;%</td>
+            <td class="headerCovTableEntryMed">88.4&nbsp;%</td>
             <td class="headerCovTableEntry">43</td>
-            <td class="headerCovTableEntry">32</td>
+            <td class="headerCovTableEntry">38</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-29 00:57:12</td>
+            <td class="headerValue">2026-11-29 01:03:47</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -86,19 +86,19 @@
 <span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :         danger := int(query.DangerLevelForDay(day))</span></span>
 <span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 :         player, err := LoadCombatantFromMember(master, BaselinePlayer)</span></span>
 <span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L27"><span class="lineNum">      27</span> <span class="tlaUNC">           0 :                 return nil, 0, err</span></span>
-<span id="L28"><span class="lineNum">      28</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :                 return nil, 0, err</span></span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         bare, err := LoadWeaponFromBodyAttack(master, raw.BareHands)</span></span>
 <span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L31"><span class="lineNum">      31</span> <span class="tlaUNC">           0 :                 return nil, 0, err</span></span>
-<span id="L32"><span class="lineNum">      32</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :                 return nil, 0, err</span></span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :         baseDeath, _, ok, err := PoolCombatRisk(master, player, bare, enemyTableName, danger, consts.PercentBase)</span></span>
 <span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :                 return nil, 0, err</span></span>
 <span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaUNC">           0 :                 return nil, 0, nil</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :                 return nil, 0, nil</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L40"><span class="lineNum">      40</span>              : </span>
 <span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         items := raw.PtrSlice(master.Items)</span></span>
 <span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         values := make([]ElementValue, 0, len(items))</span></span>

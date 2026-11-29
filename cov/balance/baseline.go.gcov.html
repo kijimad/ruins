@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">87.8&nbsp;%</td>
+            <td class="headerCovTableEntryMed">88.6&nbsp;%</td>
             <td class="headerCovTableEntry">491</td>
-            <td class="headerCovTableEntry">431</td>
+            <td class="headerCovTableEntry">435</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-29 00:57:12</td>
+            <td class="headerValue">2026-11-29 01:03:47</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -713,8 +713,8 @@
 <span id="L651"><span class="lineNum">     651</span>              : // median は xs の中央値を返す</span>
 <span id="L652"><span class="lineNum">     652</span>              : func median(xs []float64) float64 {</span>
 <span id="L653"><span class="lineNum">     653</span> <span class="tlaGNC">           1 :         if len(xs) == 0 {</span></span>
-<span id="L654"><span class="lineNum">     654</span> <span class="tlaUNC">           0 :                 return 0</span></span>
-<span id="L655"><span class="lineNum">     655</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L654"><span class="lineNum">     654</span> <span class="tlaGNC">           1 :                 return 0</span></span>
+<span id="L655"><span class="lineNum">     655</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L656"><span class="lineNum">     656</span> <span class="tlaGNC">           1 :         xs = slices.Clone(xs)</span></span>
 <span id="L657"><span class="lineNum">     657</span> <span class="tlaGNC">           1 :         slices.Sort(xs)</span></span>
 <span id="L658"><span class="lineNum">     658</span> <span class="tlaGNC">           1 :         n := len(xs)</span></span>
@@ -727,8 +727,8 @@
 <span id="L665"><span class="lineNum">     665</span>              : // rangeText は xs の最小と最大を「最小〜最大」で返す</span>
 <span id="L666"><span class="lineNum">     666</span>              : func rangeText(xs []float64) string {</span>
 <span id="L667"><span class="lineNum">     667</span> <span class="tlaGNC">           1 :         if len(xs) == 0 {</span></span>
-<span id="L668"><span class="lineNum">     668</span> <span class="tlaUNC">           0 :                 return &quot;-&quot;</span></span>
-<span id="L669"><span class="lineNum">     669</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L668"><span class="lineNum">     668</span> <span class="tlaGNC">           1 :                 return &quot;-&quot;</span></span>
+<span id="L669"><span class="lineNum">     669</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L670"><span class="lineNum">     670</span> <span class="tlaGNC">           1 :         return fmt.Sprintf(&quot;%.1f〜%.1f&quot;, slices.Min(xs), slices.Max(xs))</span></span>
 <span id="L671"><span class="lineNum">     671</span>              : }</span>
         </pre>
