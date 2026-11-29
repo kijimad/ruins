@@ -264,22 +264,25 @@ func TestNewCharacterNamingState(t *testing.T) {
 func TestAppendText(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		current  string
-		typed    string
-		maxLen   int
-		reserved string
-		want     string
+		name        string
+		current     string
+		typed       string
+		maxLen      int
+		reserved    string
+		want        string
+		wantChanged bool
 	}{
-		{"打った文字を後ろに足す", "sp", "awn", 40, "", "spawn"},
-		{"予約した文字と改行は足さない", "", "dog?\n", 40, searchReservedChars, "dog"},
-		{"最大の文字数で止める", "abc", "def", 4, "", "abcd"},
+		{"打った文字を後ろに足す", "sp", "awn", 40, "", "spawn", true},
+		{"予約した文字と改行は足さない", "", "dog?\n", 40, searchReservedChars, "dog", true},
+		{"予約した文字だけなら変わらない", "dog", "?", 40, searchReservedChars, "dog", false},
+		{"最大の文字数で止める", "abc", "def", 4, "", "abcd", true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			got, _ := appendText(tt.current, []rune(tt.typed), tt.maxLen, tt.reserved)
+			got, changed := appendText(tt.current, []rune(tt.typed), tt.maxLen, tt.reserved)
 			assert.Equal(t, tt.want, got)
+			assert.Equal(t, tt.wantChanged, changed)
 		})
 	}
 }
