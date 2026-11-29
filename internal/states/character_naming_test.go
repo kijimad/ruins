@@ -272,7 +272,7 @@ func TestAppendText(t *testing.T) {
 		want     string
 	}{
 		{"打った文字を後ろに足す", "sp", "awn", 40, "", "spawn"},
-		{"予約した文字と改行は足さない", "", "dog?\n", 40, searchHelpRune, "dog"},
+		{"予約した文字と改行は足さない", "", "dog?\n", 40, searchReservedChars, "dog"},
 		{"最大の文字数で止める", "abc", "def", 4, "", "abcd"},
 	}
 	for _, tt := range tests {

@@ -24,8 +24,8 @@ const (
 	searchQueryMaxLength = 40
 )
 
-// searchHelpRune はヘルプを開くキーが打つ文字。どの画面でもヘルプの意味に予約するので、検索の文字に入れない
-const searchHelpRune = "?"
+// searchReservedChars は検索の文字に入れない文字の集合。ヘルプを開くキーが打つ ? は、どの画面でもヘルプの意味に予約する
+const searchReservedChars = "?"
 
 // searchKeys は検索メニューの操作のキー束縛。文字になるキーは検索の文字に回すので、文字にならないキーと、
 // どの画面でもヘルプを開く ? だけを使う
@@ -85,7 +85,7 @@ func (st *SearchMenuState) Update(world w.World) (es.Transition[w.World], error)
 			return tr, err
 		}
 	}
-	st.query, _ = readTextInput(st.query, searchQueryMaxLength, searchHelpRune)
+	st.query, _ = readTextInput(st.query, searchQueryMaxLength, searchReservedChars)
 	queryChanged := st.query != st.mount.GetProps().Query
 
 	st.matches = filterChoices(st.provide(world), st.query)
