@@ -70,18 +70,22 @@ func (f sceneFog) amount(p render3d.Vec) float64 {
 	return smoothstep(f.start, f.end, math.Hypot(p.X-f.cx, p.Z-f.cz))
 }
 
-// clip は霧の筒より外のマスを描かない判定にする。外のマスは霧の濃さが1で霧の色だけになり、何も伝えない。
-// 筒が立たない方向では、描くと黒い背景の上に霧の色の板が浮く
+// outside は c のマスが霧の筒より外にあるかを返す。外のマスは霧の濃さが1で霧の色だけになり何も伝えず、
+// 描くと筒が立たない方向や筒の透明な上部で、霧の色の板として浮く。地上で描く物はこれで外を落とす
+func (f sceneFog) outside(c consts.Coord[consts.Tile]) bool {
+	return f.enabled && math.Hypot(float64(c.X)+0.5-f.cx, float64(c.Y)+0.5-f.cz) > f.end+fogWallOutset
+}
+
+// clip は霧の筒より外のマスを描かない判定にする。見えるマスは中心が視界の半径以内なので落ちない
 func (f sceneFog) clip(t tintFunc) tintFunc {
 	if !f.enabled {
 		return t
 	}
 	return func(g *gc.GridElement) ([3]float64, bool, bool) {
-		tint, drawable, visible := t(g)
-		if math.Hypot(float64(g.X)+0.5-f.cx, float64(g.Y)+0.5-f.cz) > f.end+fogWallOutset {
-			return tint, false, false
+		if f.outside(g.Coord) {
+			return [3]float64{}, false, false
 		}
-		return tint, drawable, visible
+		return t(g)
 	}
 }
 

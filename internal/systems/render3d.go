@@ -59,15 +59,15 @@ type r3quad struct {
 	silhouette bool
 }
 
-// keepsSilhouette は見えているときだけ描く立つ物の形か。省いた形はカメラを向く立て板。
+// keepsSilhouette は見えているときだけ描く立つ物の形か。形を省いた空の値はカメラを向く立て板。
 func keepsSilhouette(shape rawschema.SpriteShape) bool {
 	switch shape {
-	case rawschema.Facing:
+	case "", rawschema.Facing:
 		return true
 	case rawschema.Flat, rawschema.Inset, rawschema.Linked:
 		return false
 	}
-	return true
+	return false
 }
 
 // markRemembered は積んだクアッドを記憶のマスのものにする。
@@ -227,7 +227,7 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 	// 状態従属の装飾もクアッドとして積み、深度ソートで手前の壁に隠させる
 	quads = sys.collectDecorations(world, quads, projector)
 	// 展開中キューブの野営エリアを囲むレーザー壁も状態従属の装飾として積む
-	quads = sys.collectDeployField(world, quads, projector)
+	quads = sys.collectDeployField(world, quads, projector, fog)
 	sortQuadsByDepth(quads[back:], projector.Depth)
 	// 戻り値は sys.quads と同一スライス。emit がそのまま辿り、次フレームは [:0] で容量を使い回す
 	sys.quads = quads
@@ -247,14 +247,14 @@ const (
 // collectDeployField は展開中キューブの野営エリアを囲む青いレーザー壁を積む。エリアはキューブ中心の
 // 縦横別半径 CubeDeployBaseRange の矩形。隣がエリア外の辺にだけ縦面を張り、外周だけを描く。
 // エネルギー幕なので明るさに依らず一定の青で光らせ、visTint は掛けない。
-func (sys *Render3DSystem) collectDeployField(world w.World, quads []r3quad, projector render3d.Projector) []r3quad {
+func (sys *Render3DSystem) collectDeployField(world w.World, quads []r3quad, projector render3d.Projector, fog sceneFog) []r3quad {
 	area := deployFieldArea(world)
 	if len(area) == 0 {
 		return quads
 	}
 	h := deployFieldHeight
 	for tile := range area {
-		if !projector.TileOnScreen(tile, h) {
+		if !projector.TileOnScreen(tile, h) || fog.outside(tile) {
 			continue
 		}
 		fx, fz := float64(tile.X), float64(tile.Y)

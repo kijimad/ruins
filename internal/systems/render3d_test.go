@@ -210,7 +210,7 @@ func TestCollectDeployField(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		sys := &Render3DSystem{}
 
-		quads := sys.collectDeployField(world, nil, projector)
+		quads := sys.collectDeployField(world, nil, projector, sceneFog{})
 
 		assert.Empty(t, quads, "野営エリアが無いので何も積まない")
 	})
@@ -223,7 +223,7 @@ func TestCollectDeployField(t *testing.T) {
 		require.True(t, lifecycle.DeployCube(world, cube), "野営の展開に成功する")
 		sys := &Render3DSystem{}
 
-		quads := sys.collectDeployField(world, nil, projector)
+		quads := sys.collectDeployField(world, nil, projector, sceneFog{})
 
 		require.NotEmpty(t, quads, "外周タイルにレーザー壁が積まれる")
 		for _, q := range quads {
@@ -242,9 +242,23 @@ func TestCollectDeployField(t *testing.T) {
 		require.True(t, lifecycle.DeployCube(world, cube), "野営の展開に成功する")
 		sys := &Render3DSystem{}
 
-		quads := sys.collectDeployField(world, nil, projector)
+		quads := sys.collectDeployField(world, nil, projector, sceneFog{})
 
 		assert.Empty(t, quads, "画面に掛からないタイルはTileOnScreenで落ちる")
+	})
+
+	t.Run("霧の筒より外の野営エリアは積まない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		cube, err := lifecycle.SpawnCube(world, center)
+		require.NoError(t, err)
+		require.True(t, lifecycle.DeployCube(world, cube), "野営の展開に成功する")
+		sys := &Render3DSystem{}
+		// 霧の中心を野営から20マス離し、筒の半径を4にする
+		fog := sceneFog{enabled: true, cx: float64(center.X) + 20.5, cz: float64(center.Y) + 0.5, start: 2.8, end: 4}
+
+		require.NotEmpty(t, sys.collectDeployField(world, nil, projector, sceneFog{}), "前提: 霧が無ければ積む")
+		assert.Empty(t, sys.collectDeployField(world, nil, projector, fog))
 	})
 }
 
