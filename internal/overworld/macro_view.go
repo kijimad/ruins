@@ -38,7 +38,7 @@ func FullBandRange(northIndex, cols, rows consts.Chunk) MacroRange {
 }
 
 // PlayerCenteredRange はプレイヤーの絶対チャンク行を中心に、南北へ radius チャンクぶんの表示範囲を組む。
-// 横は帯全体を見せる。HUD の右上地図が近傍だけを大きく描くために使う。
+// 横は帯全体を見せる。地図がプレイヤーを中心に南北を切り出すために使う。
 func PlayerCenteredRange(centerRow, cols consts.Chunk, radius int) MacroRange {
 	return MacroRange{
 		OriginX: 0,
