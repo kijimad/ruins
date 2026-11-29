@@ -688,7 +688,7 @@ func TestCloserStep(t *testing.T) {
 				si.Blocked[gc.GridElement{Coord: c}] = true
 			}
 
-			at, got := closerStep(world, entity, from, origin)
+			at, got := closerStep(world, si, entity, from, origin)
 
 			assert.Equal(t, tt.want, got)
 			assert.Equal(t, tt.wantAt, at)
@@ -706,7 +706,7 @@ func TestCloserStep_横に遠い位置で東と北東が壁ならもう1つ距�
 	si.Characters = map[gc.GridElement]ecs.Entity{}
 	si.Blocked = map[gc.GridElement]bool{{Coord: consts.Coord[consts.Tile]{X: 51, Y: 50}}: true, {Coord: consts.Coord[consts.Tile]{X: 51, Y: 49}}: true}
 
-	at, got := closerStep(world, entity, from, consts.Coord[consts.Tile]{X: 90, Y: 40})
+	at, got := closerStep(world, si, entity, from, consts.Coord[consts.Tile]{X: 90, Y: 40})
 
 	assert.Equal(t, territoryMove, got)
 	assert.Equal(t, consts.Coord[consts.Tile]{X: 51, Y: 51}, at, "横の差が大きい時は、縦の差が増える南東でもチェビシェフ距離が縮む")
@@ -727,7 +727,7 @@ func TestCloserStep_近づくマスをほかのキャラクターが塞いでい
 		si.Characters[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: 49}}] = other
 	}
 
-	_, got := closerStep(world, entity, from, consts.Coord[consts.Tile]{X: 50, Y: 10})
+	_, got := closerStep(world, si, entity, from, consts.Coord[consts.Tile]{X: 50, Y: 10})
 
 	assert.Equal(t, territoryWait, got)
 }
@@ -745,7 +745,7 @@ func TestCloserStep_中心の真南で北の3マスが壁なら道を失う(t *t
 		si.Blocked[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: 49}}] = true
 	}
 
-	_, got := closerStep(world, entity, from, consts.Coord[consts.Tile]{X: 50, Y: 10})
+	_, got := closerStep(world, si, entity, from, consts.Coord[consts.Tile]{X: 50, Y: 10})
 
 	assert.Equal(t, territoryLost, got, "縦か横に並んだ位置では、横へずれる一歩は中心から離れるので選ばない")
 }
@@ -760,7 +760,7 @@ func TestCloserStep_近づくマスが地図の外なら道を失う(t *testing.
 	si.Characters = map[gc.GridElement]ecs.Entity{}
 	si.Blocked = map[gc.GridElement]bool{}
 
-	_, got := closerStep(world, entity, from, consts.Coord[consts.Tile]{X: 5, Y: -20})
+	_, got := closerStep(world, si, entity, from, consts.Coord[consts.Tile]{X: 5, Y: -20})
 
 	assert.Equal(t, territoryLost, got, "地図の外を塞がりに数えて待ち続けない")
 }

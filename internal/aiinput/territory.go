@@ -2,6 +2,7 @@ package aiinput
 
 import (
 	"github.com/kijimaD/ruins/internal/activity"
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/geometry"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -43,16 +44,13 @@ func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coor
 		return consts.Coord[consts.Tile]{}, territoryWait
 	}
 	open := func(c consts.Coord[consts.Tile]) bool {
-		if c.X < 0 || c.Y < 0 || c.X >= si.MapWidth || c.Y >= si.MapHeight {
-			return false
-		}
-		return !si.IsBlocked(c)
+		return inMap(si, c) && !si.IsBlocked(c)
 	}
 	first := map[consts.Coord[consts.Tile]]consts.Coord[consts.Tile]{from: from}
 	queue := []consts.Coord[consts.Tile]{from}
 	for len(queue) > 0 {
 		if len(first) > territoryMaxVisit {
-			return closerStep(world, mover, from, origin)
+			return closerStep(world, si, mover, from, origin)
 		}
 		cur := queue[0]
 		queue = queue[1:]
@@ -89,8 +87,7 @@ func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coor
 // 待ち続けると、手番ごとに上限までのマスを探し直すことになる。どちらの一歩も、チェビシェフ距離と縦横の差の和の組を前より
 // 小さくするので、この一歩だけで歩き続ける間は同じマスを行き来しない。幅優先で道が見つかる手番と入れ替わる所では、この
 // 保証は効かない。中心と縦か横に並んだ位置では滑る一歩が無いので、近づく3マスが壁なら道を失う
-func closerStep(world w.World, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], territoryStep) {
-	si := query.GetSpatialIndex(world)
+func closerStep(world w.World, si *gc.SpatialIndex, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], territoryStep) {
 	d := geometry.ChebyshevDistance(from, origin)
 	dx, dy := geometry.Abs(origin.X-from.X), geometry.Abs(origin.Y-from.Y)
 	closer := func(next consts.Coord[consts.Tile]) bool {
@@ -105,7 +102,7 @@ func closerStep(world w.World, mover ecs.Entity, from, origin consts.Coord[const
 		for _, dir := range territoryDirs {
 			next := from.Add(dir)
 			// 地図の外は壁と同じに数える。塞がりに数えると、待ち続けて手番ごとに探し直す
-			if !toward(next) || next.X < 0 || next.Y < 0 || next.X >= si.MapWidth || next.Y >= si.MapHeight || si.IsBlocked(next) {
+			if !toward(next) || !inMap(si, next) || si.IsBlocked(next) {
 				continue
 			}
 			// 斜めは、縦横の隣の2マスがどちらも塞がっていれば抜けない。壁と同じく長く続く塞がりに数える
@@ -119,4 +116,9 @@ func closerStep(world w.World, mover ecs.Entity, from, origin consts.Coord[const
 		}
 	}
 	return consts.Coord[consts.Tile]{}, result
+}
+
+// inMap は c が空間の索引の地図の中かを返す
+func inMap(si *gc.SpatialIndex, c consts.Coord[consts.Tile]) bool {
+	return c.X >= 0 && c.Y >= 0 && c.X < si.MapWidth && c.Y < si.MapHeight
 }
