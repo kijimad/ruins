@@ -28,7 +28,7 @@ type DistanceMap struct {
 	buckets [DistanceMapObstacleCost + 1][]int32
 }
 
-// CubeDistanceMap はキューブからの距離の地図を保持するシングルトン。キューブが無ければプレイヤーを的にする
+// CubeDistanceMap はキューブからの距離の地図を保持するシングルトン
 type CubeDistanceMap struct {
 	DistanceMap
 }
