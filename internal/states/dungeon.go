@@ -51,7 +51,7 @@ type DungeonState struct {
 	// three は3D表示の状態と操作。3D固有のものは dungeon3D に隔離する
 	three dungeon3D
 
-	// showOpening は newGameOverworldState が config.SkipOpening から決める。初回 Update で重ねた後は false にし、再入では出さない
+	// showOpening は newGameOverworld が config.SkipOpening から決める。初回 Update で重ねた後は false にし、再入では出さない
 	showOpening bool
 }
 
@@ -72,13 +72,17 @@ func (st DungeonState) isSeamless() bool {
 // 帯形状は Driver の Start がオーバーワールドの StageField の SeamlessBand から読み取って再構築する。
 func NewOverworldState(planner mapplanner.PlannerType, definition *dungeon.OverworldDefinition, params *overworld.NewGameParams) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
-		return &DungeonState{
-			// overworldDefinition を持たせることで OnStart が帯モードへ分岐する
-			DefinitionName:      definition.Name(),
-			planner:             planner,
-			newGame:             params,
-			overworldDefinition: definition,
-		}, nil
+		return newOverworldState(planner, definition, params), nil
+	}
+}
+
+// newOverworldState はオーバーワールド探索ステートを作る。overworldDefinition を持たせることで OnStart が帯モードへ分岐する
+func newOverworldState(planner mapplanner.PlannerType, definition *dungeon.OverworldDefinition, params *overworld.NewGameParams) *DungeonState {
+	return &DungeonState{
+		DefinitionName:      definition.Name(),
+		planner:             planner,
+		newGame:             params,
+		overworldDefinition: definition,
 	}
 }
 
@@ -108,20 +112,12 @@ func (st *DungeonState) OnStart(world w.World) error {
 	// オーバーワールドと通常ダンジョンで同じ扱いにするため、分岐前のここで立てる。
 	query.GetVisionState(world).RequestUpdate()
 
-	// Seamless なオーバーワールドは帯ドライバを構成して委譲する。帯固有のロジックは
-	// overworld.Driver に閉じ込め、DungeonState はここで開始を委譲するだけにする
+	// Seamless なオーバーワールドは帯ドライバを構成して委譲する。読み込み中の画面の裏で先に始めたときは driver が既にある
 	if st.isSeamless() {
-		st.driver = overworld.NewDriver(st.planner, st.overworldDefinition, st.newGame)
-		if err := st.driver.Start(world); err != nil {
-			return err
+		if st.driver != nil {
+			return nil
 		}
-		// 新規開始直後に最初の復帰点を作る。ロード復帰では newGame が nil なので保存しない
-		if st.newGame != nil {
-			if err := autoSave(world, nil); err != nil {
-				return err
-			}
-		}
-		return nil
+		return st.startOverworld(world)
 	}
 
 	// 進入先の遺跡定義名を決める。State に明示指定があればそれを使い、無ければ現ステージ、
@@ -166,6 +162,22 @@ func (st *DungeonState) OnStart(world w.World) error {
 	}
 	lifecycle.SpawnSplashText(world, titleText)
 
+	return nil
+}
+
+// startOverworld は帯ドライバを構成して地上を始める。帯固有のロジックは overworld.Driver に閉じ込め、
+// DungeonState は開始を委譲するだけにする。新規ゲームでは地上の生成が重いので、読み込み中の画面の裏で OnStart より先に呼ぶ
+func (st *DungeonState) startOverworld(world w.World) error {
+	st.driver = overworld.NewDriver(st.planner, st.overworldDefinition, st.newGame)
+	if err := st.driver.Start(world); err != nil {
+		return err
+	}
+	// 新規開始直後に最初の復帰点を作る。ロード復帰では newGame が nil なので保存しない
+	if st.newGame != nil {
+		if err := autoSave(world, nil); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 

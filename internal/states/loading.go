@@ -26,7 +26,7 @@ type loadResult struct {
 }
 
 // LoadingState は重い処理を裏のゴルーチンで回し、その間は読み込み中の文字の後ろで点を動かす。処理が終わると、
-// 処理が返す遷移へ進む。処理の間は WorldBusy が真になり、表の流れは世界に触れない
+// 処理が返す遷移へ進む。処理の間は WorldBusy が真になり、ゲームループは世界に触れない
 type LoadingState struct {
 	es.BaseState[w.World]
 	prepare func(world w.World) (es.Transition[w.World], error)
@@ -37,10 +37,7 @@ type LoadingState struct {
 	frames  int
 }
 
-var _ es.WorldBusy = &LoadingState{}
-
-// NewLoadingState は prepare を裏で回すステートを作る。次のステートの OnStart が重いときは、prepare の中で
-// OnStart まで済ませ、Started を立てた遷移を返す
+// NewLoadingState は prepare を裏で回すステートを作る。prepare は世界に触れてよく、処理が終わると返した遷移へ進む
 func NewLoadingState(prepare func(world w.World) (es.Transition[w.World], error)) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return &LoadingState{prepare: prepare}, nil

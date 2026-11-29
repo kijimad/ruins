@@ -23,7 +23,7 @@ func TestLoadingState_裏の処理が終わるまで使用中で読み込み中�
 	})()
 	require.NoError(t, err)
 	require.NoError(t, st.OnStart(world))
-	busy, ok := st.(es.WorldBusy)
+	busy, ok := st.(interface{ WorldBusy() bool })
 	require.True(t, ok)
 
 	first, err := st.Update(world)
@@ -62,4 +62,16 @@ func TestLoadingState_裏の処理のpanicは表の流れで起こし直す(t *t
 			time.Sleep(time.Millisecond)
 		}
 	})
+}
+
+func TestDungeonState_地上を先に始めていればOnStartで作り直さない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	ds := newGameOverworld(world)
+	require.NoError(t, ds.startOverworld(world))
+	started := ds.driver
+
+	require.NoError(t, ds.OnStart(world))
+
+	assert.Same(t, started, ds.driver, "裏で始めた帯ドライバをそのまま使う")
 }

@@ -96,13 +96,19 @@ func (game *MainGame) Update() error {
 	return nil
 }
 
+// worldBusyState は、裏のゴルーチンで世界に触れている間に WorldBusy が真を返すステート。読み込み中の画面が満たす。
+// 世界は並行して触ると壊れるので、その間ゲームループは世界に触れる処理を止め、そのステートだけを描く
+type worldBusyState interface {
+	WorldBusy() bool
+}
+
 // worldBusy は一番上のステートが裏のゴルーチンで世界に触れているかを返す
 func (game *MainGame) worldBusy() bool {
 	states := game.StateMachine.GetStates()
 	if len(states) == 0 {
 		return false
 	}
-	b, ok := states[len(states)-1].(es.WorldBusy)
+	b, ok := states[len(states)-1].(worldBusyState)
 	return ok && b.WorldBusy()
 }
 

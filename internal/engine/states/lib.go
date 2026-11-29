@@ -28,9 +28,6 @@ const (
 type Transition[T any] struct {
 	Type          TransType
 	NewStateFuncs []StateFactory[T]
-	// Started は NewStateFuncs のステートが OnStart を済ませていることを表す。状態機械は OnStart を呼ばない。
-	// 重い OnStart を読み込み中の画面の裏で先に済ませたステートを渡すときに使う
-	Started bool
 }
 
 // State はゲームステートのジェネリックインターフェース
@@ -47,13 +44,6 @@ type State[T any] interface {
 	Update(world T) (Transition[T], error)
 	// 描画
 	Draw(world T, screen *ebiten.Image) error
-}
-
-// WorldBusy は、裏のゴルーチンが世界に触れている間のステートが満たすオプショナルインターフェース。
-// ゲームループは一番上のステートが使用中と答える間、世界に触れる処理を止め、そのステートだけを描く。
-// 世界は並行して触ると壊れる前提で、裏の処理と表の流れが同時に触れないようにする
-type WorldBusy interface {
-	WorldBusy() bool
 }
 
 // ActionHandler はActionベースの入力処理を行うステートのためのオプショナルインターフェース
@@ -195,7 +185,7 @@ func (sm *StateMachine[T]) push(world T, newStates []State[T]) error {
 	}
 
 	for _, state := range newStates[:len(newStates)-1] {
-		if err := sm.start(world, state); err != nil {
+		if err := state.OnStart(world); err != nil {
 			return err
 		}
 		if err := state.OnPause(world); err != nil {
@@ -204,7 +194,7 @@ func (sm *StateMachine[T]) push(world T, newStates []State[T]) error {
 	}
 
 	activeState := newStates[len(newStates)-1]
-	if err := sm.start(world, activeState); err != nil {
+	if err := activeState.OnStart(world); err != nil {
 		return err
 	}
 
@@ -225,7 +215,7 @@ func (sm *StateMachine[T]) switchState(world T, newStates []State[T]) error {
 		if err := currentState.OnStop(world); err != nil {
 			return err
 		}
-		if err := sm.start(world, newState); err != nil {
+		if err := newState.OnStart(world); err != nil {
 			return err
 		}
 		sm.states[len(sm.states)-1] = newState
@@ -245,7 +235,7 @@ func (sm *StateMachine[T]) replace(world T, newStates []State[T]) error {
 
 	if len(newStates) > 0 {
 		for _, state := range newStates[:len(newStates)-1] {
-			if err := sm.start(world, state); err != nil {
+			if err := state.OnStart(world); err != nil {
 				return err
 			}
 			if err := state.OnPause(world); err != nil {
@@ -253,20 +243,12 @@ func (sm *StateMachine[T]) replace(world T, newStates []State[T]) error {
 			}
 		}
 		activeState := newStates[len(newStates)-1]
-		if err := sm.start(world, activeState); err != nil {
+		if err := activeState.OnStart(world); err != nil {
 			return err
 		}
 	}
 	sm.states = newStates
 	return nil
-}
-
-// start は新しいステートの OnStart を呼ぶ。遷移が OnStart 済みのステートを渡すときは呼ばない
-func (sm *StateMachine[T]) start(world T, s State[T]) error {
-	if sm.lastTransition.Started {
-		return nil
-	}
-	return s.OnStart(world)
 }
 
 // quit はすべてのステートを削除して終了する

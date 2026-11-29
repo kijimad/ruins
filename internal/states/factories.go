@@ -91,42 +91,27 @@ func NewDungeonState(depth int, opts ...DungeonStateOption) es.StateFactory[w.Wo
 	}
 }
 
-// newGameOverworldState は新規ゲーム開始用のオーバーワールド探索ステートを返す。
+// newGameOverworld は新規ゲーム開始用のオーバーワールド探索ステートを作る。
 // 街を含むオーバーワールドを RunSeed から決定的生成し、プレイヤーは街から始まる。
 // キャラ作成・デモ・デバッグ開始で共通に使い、開始点を1箇所に集約する。RunSeed は都度引く。
 // 帯形状はマスタ DungeonOverworld が持つので、プレイ固有の RunSeed だけを渡す。
-func newGameOverworldState(world w.World) es.StateFactory[w.World] {
-	base := NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
+func newGameOverworld(world w.World) *DungeonState {
+	ds := newOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
 		RunSeed: world.Resources.Config.RNG.Uint64(),
 	})
-	return func() (es.State[w.World], error) {
-		state, err := base()
-		if err != nil {
-			return nil, err
-		}
-		if ds, ok := state.(*DungeonState); ok {
-			ds.showOpening = !world.Resources.Config.SkipOpening
-		}
-		return state, nil
-	}
+	ds.showOpening = !world.Resources.Config.SkipOpening
+	return ds
 }
 
-// newGameLoadingState は読み込み中の画面の裏で新規ゲームを始める。地上の生成は新規ゲームのステートの OnStart にあるので、
-// 裏で OnStart まで済ませ、状態機械にもう一度呼ばせない
+// newGameLoadingState は読み込み中の画面の裏で新規ゲームを始める。重い地上の生成だけを裏で先に済ませ、
+// ステートの OnStart は表で呼ばせる。OnStart は帯ドライバが既にあれば生成を飛ばす
 func newGameLoadingState() es.StateFactory[w.World] {
 	return NewLoadingState(func(world w.World) (es.Transition[w.World], error) {
-		state, err := newGameOverworldState(world)()
-		if err != nil {
+		ds := newGameOverworld(world)
+		if err := ds.startOverworld(world); err != nil {
 			return es.Transition[w.World]{}, err
 		}
-		if err := state.OnStart(world); err != nil {
-			return es.Transition[w.World]{}, err
-		}
-		return es.Transition[w.World]{
-			Type:          es.TransSwitch,
-			NewStateFuncs: []es.StateFactory[w.World]{func() (es.State[w.World], error) { return state, nil }},
-			Started:       true,
-		}, nil
+		return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{func() (es.State[w.World], error) { return ds, nil }}}, nil
 	})
 }
 
