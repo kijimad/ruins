@@ -137,7 +137,7 @@ func (st *SearchMenuState) cursor() int {
 	return ms.ItemIndex
 }
 
-// view は検索の文字列を題に、絞り込んだ選択肢を一覧にして組む
+// view は検索の文字列をプロンプトとキャレットで挟んで題にし、絞り込んだ選択肢を一覧にして組む
 func (st *SearchMenuState) view(world w.World, props searchProps) uicore.Drawable {
 	res := world.Resources.UIResources
 	rows := make([]menuframe.Row, len(props.Labels))
@@ -146,7 +146,7 @@ func (st *SearchMenuState) view(world w.World, props searchProps) uicore.Drawabl
 	}
 	opts := menuframe.ListOpts{ItemsPerPage: st.pageSize, EmptyText: query.T(world, "No matches")}
 	list, pager := menuframe.RenderList(st.cursor(), rows, styled.Cols(styled.Name()), opts, res)
-	title := query.T(world, "Filter") + ": " + props.Query
+	title := "> " + props.Query + "|"
 	return menuframe.PanelScreen(world, res, title, list, keybind.HelpHint(world), pager)
 }
 
