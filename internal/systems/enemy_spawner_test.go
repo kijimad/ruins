@@ -37,7 +37,7 @@ func TestEnemySpawnerSystem_現れる夜明けに的の北の荒れ地のチャ�
 	assert.GreaterOrEqual(t, north, spawnerMinChunks, "北へ5チャンク以上離す")
 	assert.LessOrEqual(t, north, spawnerMaxChunks, "北へ7チャンクまで")
 	assert.True(t, overworld.IsWastelandChunk(world, consts.Chunk(at.X/24), consts.Chunk(at.Y/24)), "荒れ地のチャンクに置く")
-	assert.Equal(t, []consts.Tile{12, 11}, []consts.Tile{at.X % 24, at.Y % 24}, "巣の建物の絵をチャンクの中央にそろえる")
+	assert.Equal(t, []consts.Tile{12, 13}, []consts.Tile{at.X % 24, at.Y % 24}, "巣の建物の絵をチャンクの中央にそろえる")
 	for _, d := range []consts.Coord[consts.Tile]{{X: -1, Y: -1}, {Y: -1}, {X: 1, Y: -1}, {X: -1}, {X: 1}, {X: -1, Y: 1}, {Y: 1}, {X: 1, Y: 1}} {
 		c := at.Add(d)
 		assert.False(t, query.GetSpatialIndex(world).IsBlocked(c), "周りの8マスは通れる: %v", c)
