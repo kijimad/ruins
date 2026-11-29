@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/kijimaD/ruins/assets"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -899,10 +900,20 @@ func sortQuadsByDepth(quads []r3quad, depth func(render3d.Vec) float64) {
 	})
 }
 
+// sceneShader は3Dの場面を描くシェーダを返す。頂点の Custom1 が1なら記憶のマスとしてセピアに染め、Custom0 の濃さで霧の色へ寄せる。
+// Ebiten は1回の描画に1つのシェーダしか使えないので、頂点の値で効き目を切り替えて1つにまとめる
+var sceneShader = sync.OnceValues(func() (*ebiten.Shader, error) {
+	src, err := assets.FS.ReadFile("file/shaders/scene.kage")
+	if err != nil {
+		return nil, fmt.Errorf("read scene shader: %w", err)
+	}
+	return ebiten.NewShader(src)
+})
+
 // emit はクアッドを奥行き順の添字で辿り、アトラスが変わる境目でバッチに分けて描く。
 // 頂点ごとに霧の濃さと記憶の印を持たせ、シェーダで記憶をセピアに染めてから霧の色へ寄せる。頂点バッファはフレーム間で使い回す。
 func (sys *Render3DSystem) emit(screen *ebiten.Image, quads []r3quad, projector render3d.Projector, fog sceneFog) error {
-	shader, err := fogShader()
+	shader, err := sceneShader()
 	if err != nil {
 		return err
 	}

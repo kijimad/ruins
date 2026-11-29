@@ -1,12 +1,8 @@
 package systems
 
 import (
-	"fmt"
 	"math"
-	"sync"
 
-	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/kijimaD/ruins/assets"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/render3d"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -32,15 +28,6 @@ const silhouetteFogMax = 0.7
 
 // fogStartRatio は視界の半径のうち霧がかかり始める割合。ここから半径の端に向けて霧が濃くなる
 const fogStartRatio = 0.7
-
-// fogShader は記憶のマスをセピアに染め、頂点ごとの霧の濃さで色を霧の色へ寄せるシェーダを返す。
-var fogShader = sync.OnceValues(func() (*ebiten.Shader, error) {
-	src, err := assets.FS.ReadFile("file/shaders/fog.kage")
-	if err != nil {
-		return nil, fmt.Errorf("read fog shader: %w", err)
-	}
-	return ebiten.NewShader(src)
-})
 
 // sceneFog は視界の端の霧。プレイヤーから start までは霧が無く、end で霧の色だけになる。
 // 霧は描いたマスにだけかかる。まだ見ていないマスは描かないので、背景のまま残る
