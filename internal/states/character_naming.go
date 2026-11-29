@@ -92,7 +92,7 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 	}
 
 	// 文字入力を名前へ取り込む
-	if newName, changed := readTextInput(props.CurrentName); changed {
+	if newName, changed := readTextInput(props.CurrentName, nameMaxLength); changed {
 		st.mount.SetProps(namingProps{
 			CurrentName:  newName,
 			ErrorMessage: props.ErrorMessage,
@@ -115,16 +115,16 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 	return st.ConsumeTransition(), nil
 }
 
-// readTextInput は今フレームの文字入力と Backspace を名前へ反映する。
-// 印字文字は AppendInputChars で受け取り、最大長までを追記する。Backspace は末尾1文字を消す
-func readTextInput(current string) (string, bool) {
+// readTextInput は今フレームの文字入力と Backspace を current へ反映する。
+// 印字文字は AppendInputChars で受け取り、maxLen 文字までを追記する。Backspace は末尾1文字を消す
+func readTextInput(current string, maxLen int) (string, bool) {
 	name := current
 	changed := false
 	for _, r := range ebiten.AppendInputChars(nil) {
 		if r == '\n' || r == '\r' || r == '\t' {
 			continue
 		}
-		if utf8.RuneCountInString(name) >= nameMaxLength {
+		if utf8.RuneCountInString(name) >= maxLen {
 			break
 		}
 		name += string(r)

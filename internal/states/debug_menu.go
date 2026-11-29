@@ -22,13 +22,13 @@ import (
 // debugTownLayout はデバッグの町の間取りの行の id。入るたびに作り直すため間取りを指して入る
 const debugTownLayout = "debug_town"
 
-// NewDebugMenuState はデバッグメニューを選択メニューとして作る
+// NewDebugMenuState はデバッグメニューを、打った文字で絞り込める検索メニューとして作る
 func NewDebugMenuState() (es.State[w.World], error) {
-	return NewChoiceMenu(debugMenuChoices), nil
+	return NewSearchMenu(debugMenuChoices), nil
 }
 
 // debugMenuChoices はデバッグメニューの選択肢を返す。開発用のスポーンやメッセージ確認をまとめる
-func debugMenuChoices(world w.World) (string, []Choice) {
+func debugMenuChoices(world w.World) []Choice {
 	choices := []Choice{
 		{Label: "Spawn healing potion (inventory)", Run: popAfter(func(world w.World) error {
 			_, err := lifecycle.SpawnBackpackItem(world, "healing_potion", 1)
@@ -173,7 +173,7 @@ func debugMenuChoices(world w.World) (string, []Choice) {
 			return es.Transition[w.World]{Type: es.TransPop}, nil
 		}},
 	)
-	return "", choices
+	return choices
 }
 
 // debugInflictConditions はデバッグでプレイヤーへ raw の不調をまとめて付ける。量から導出する不調は付けられない

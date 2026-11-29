@@ -6740,6 +6740,12 @@ msgstr "%sを探すのを中断した"
 msgid "Search"
 msgstr "探す"
 
+msgid "Filter"
+msgstr "絞り込み"
+
+msgid "No matches"
+msgstr "一致する項目が無い"
+
 msgid "Search a container"
 msgstr "収納を探す"
 

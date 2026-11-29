@@ -1,0 +1,87 @@
+package states
+
+import (
+	"testing"
+
+	"github.com/hajimehoshi/ebiten/v2"
+	es "github.com/kijimaD/ruins/internal/engine/states"
+	"github.com/kijimaD/ruins/internal/inputmapper"
+	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestFilterChoices(t *testing.T) {
+	t.Parallel()
+	choices := []Choice{
+		{Label: "Spawns", Header: true},
+		{Label: "Spawn enemy: stray dog (territorial)"},
+		{Label: "Spawn prop: hearth"},
+		{Label: "Advance season"},
+	}
+	labels := func(cs []Choice) []string {
+		out := make([]string, 0, len(cs))
+		for _, c := range cs {
+			out = append(out, c.Label)
+		}
+		return out
+	}
+	tests := []struct {
+		name  string
+		query string
+		want  []string
+	}{
+		{"空なら見出しの外の全てを返す", "", []string{"Spawn enemy: stray dog (territorial)", "Spawn prop: hearth", "Advance season"}},
+		{"大文字と小文字を区別しない", "SPAWN", []string{"Spawn enemy: stray dog (territorial)", "Spawn prop: hearth"}},
+		{"空白で区切った語を全て含む行だけを返す", "spawn dog", []string{"Spawn enemy: stray dog (territorial)"}},
+		{"一致しなければ空", "turret", []string{}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, labels(filterChoices(choices, tt.query)))
+		})
+	}
+}
+
+func TestSearchKeys_文字にならないキーだけを使う(t *testing.T) {
+	t.Parallel()
+	nonText := map[ebiten.Key]bool{
+		ebiten.KeyArrowLeft: true, ebiten.KeyArrowRight: true, ebiten.KeyArrowUp: true, ebiten.KeyArrowDown: true,
+		ebiten.KeyEnter: true, ebiten.KeyEscape: true,
+	}
+	for _, b := range searchKeys {
+		assert.True(t, nonText[b.Key], "文字になるキーを操作に使わない: %v", b.Key)
+	}
+}
+
+func TestSearchMenuState_絞り込んだ行の先頭を選んで実行する(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	var ran []string
+	run := func(label string) func(w.World) (es.Transition[w.World], error) {
+		return func(w.World) (es.Transition[w.World], error) {
+			ran = append(ran, label)
+			return es.Transition[w.World]{Type: es.TransPop}, nil
+		}
+	}
+	st := NewSearchMenu(func(w.World) []Choice {
+		return []Choice{
+			{Label: "Spawn prop: hearth", Run: run("hearth")},
+			{Label: "Spawn enemy: stray dog", Run: run("dog")},
+		}
+	})
+	require.NoError(t, st.OnStart(world))
+	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+	st.query = "dog"
+	_, err := st.Update(world)
+	require.NoError(t, err)
+
+	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuSelect, true }
+	tr, err := st.Update(world)
+
+	require.NoError(t, err)
+	assert.Equal(t, es.TransPop, tr.Type)
+	assert.Equal(t, []string{"dog"}, ran)
+}
