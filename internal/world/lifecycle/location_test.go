@@ -424,7 +424,7 @@ func TestEnsureMarker_死亡エンティティには何もしない(t *testing.T
 
 	require.NotPanics(t, func() {
 		EnsureMarker(world, world.Components.WeightDirty, e, &gc.WeightDirty{})
-	}, "死亡エンティティへの付与はArkがパニックするため早期returnで吸収する")
+	}, "死亡エンティティへの問い合わせはArkがパニックするため早期returnで吸収する")
 }
 
 func TestRemoveItem(t *testing.T) {
