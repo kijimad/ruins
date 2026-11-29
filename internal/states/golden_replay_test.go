@@ -122,6 +122,23 @@ func (s indoorOverworldState) OnStart(world w.World) error {
 
 var errNoIndoorTile = errors.New("no indoor tile in the band")
 
+// fogOverworldState は地上を始めてから、カメラを寝かせて天候を決める。視界の端の霧と霧の筒が画面に入る
+type fogOverworldState struct {
+	*gs.DungeonState
+	weather gc.WeatherKind
+}
+
+// OnStart は地上を始めてから、カメラを寝かせて天候を決める
+func (s fogOverworldState) OnStart(world w.World) error {
+	if err := s.DungeonState.OnStart(world); err != nil {
+		return err
+	}
+	query.GetPlayerCamera(world).Pitch = 0.35
+	query.GetWeather(world).Current = s.weather
+	query.GetVisionState(world).RequestUpdate()
+	return nil
+}
+
 // goldenCases は TestGolden が撮る場面の一覧。build は fixture の error をそのまま返し、サブテストで require する。
 // *testing.T を取らないことで golangci-lint の thelper の誤検知を避ける
 var goldenCases = []struct {
@@ -538,6 +555,40 @@ var goldenCases = []struct {
 				return nil, fmt.Errorf("unexpected state type %T", states[0])
 			}
 			return []es.State[w.World]{remainsOverworldState{ds}}, nil
+		},
+		steps: []replayStep{{shot: true}},
+	},
+	// Overworld_Fog_<天候> はカメラを寝かせた昼の地上を撮る。視界の端の地面が白い霧へ溶け、その外に霧の筒が立つ。
+	// 道の先の建物の陰の方向には筒が立たない。吹雪は視界が狭まり、霧と筒も近づく。地図は霧の端まで地面が続く広さにする
+	{
+		name: "Overworld_Fog_Clear",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			s, err := gs.NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3), &overworld.NewGameParams{})()
+			if err != nil {
+				return nil, err
+			}
+			ds, ok := s.(*gs.DungeonState)
+			if !ok {
+				return nil, fmt.Errorf("unexpected state type %T", s)
+			}
+			query.GetGameTime(world).TotalTurns = 625
+			return []es.State[w.World]{fogOverworldState{ds, gc.WeatherClear}}, nil
+		},
+		steps: []replayStep{{shot: true}},
+	},
+	{
+		name: "Overworld_Fog_Blizzard",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			s, err := gs.NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3), &overworld.NewGameParams{})()
+			if err != nil {
+				return nil, err
+			}
+			ds, ok := s.(*gs.DungeonState)
+			if !ok {
+				return nil, fmt.Errorf("unexpected state type %T", s)
+			}
+			query.GetGameTime(world).TotalTurns = 625
+			return []es.State[w.World]{fogOverworldState{ds, gc.WeatherBlizzard}}, nil
 		},
 		steps: []replayStep{{shot: true}},
 	},
