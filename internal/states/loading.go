@@ -11,8 +11,12 @@ import (
 	"github.com/kijimaD/ruins/internal/world/query"
 )
 
-// loadingSpinnerFrames はスピナーを1つ進めるまでに描く回数。描いた回数で進め、時計に頼らないので golden が揺れない
-const loadingSpinnerFrames = 5
+const (
+	// loadingDotsMax は読み込み中の文字の後ろに足す点の最多の数。0 から順に増やし、最多の次は 0 に戻る
+	loadingDotsMax = 3
+	// loadingDotFrames は点を1つ増やすまでに描く回数。描いた回数で進め、時計に頼らないので golden が揺れない
+	loadingDotFrames = 20
+)
 
 // loadResult は裏の処理の結果。処理の中の panic は表の流れで起こし直し、クラッシュの記録に載せる
 type loadResult struct {
@@ -21,7 +25,7 @@ type loadResult struct {
 	panicked any
 }
 
-// LoadingState は重い処理を裏のゴルーチンで回し、その間は読み込み中の文字とスピナーを描く。処理が終わると、
+// LoadingState は重い処理を裏のゴルーチンで回し、その間は読み込み中の文字の後ろで点を動かす。処理が終わると、
 // 処理が返す遷移へ進む。処理の間は WorldBusy が真になり、表の流れは世界に触れない
 type LoadingState struct {
 	es.BaseState[w.World]
@@ -51,7 +55,7 @@ func (st *LoadingState) OnResume(_ w.World) error { return nil }
 
 // OnStart は描く文字とフォントを取っておく。裏の処理は、起動の手順が世界に触れ終えたあとの最初の更新で始める
 func (st *LoadingState) OnStart(world w.World) error {
-	st.label = query.T(world, "Loading...")
+	st.label = query.T(world, "Loading")
 	st.face = world.Resources.UIResources.Text.BodyFace
 	return nil
 }
@@ -89,10 +93,11 @@ func (st *LoadingState) Update(world w.World) (es.Transition[w.World], error) {
 	}
 }
 
-// Draw は読み込み中の文字とスピナーを画面の中央に描く。裏の処理の間に呼ばれるので世界には触れない
+// Draw は読み込み中の文字を画面の中央に描き、後ろの点の数を増やしていく。裏の処理の間に呼ばれるので世界には触れない
 func (st *LoadingState) Draw(_ w.World, screen *ebiten.Image) error {
 	screen.Fill(theme.ScreenBackground)
-	menuframe.WaitingScreen(st.label, st.frames/loadingSpinnerFrames, st.face, theme.TextPrimary, screen.Bounds()).Draw(uicore.NewEbitenCanvas(screen))
+	dots := (st.frames/loadingDotFrames + 1) % (loadingDotsMax + 1)
+	menuframe.WaitingLine(st.label, dots, st.face, theme.TextPrimary, screen.Bounds()).Draw(uicore.NewEbitenCanvas(screen))
 	st.frames++
 	return nil
 }
