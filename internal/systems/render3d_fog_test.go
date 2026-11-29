@@ -127,36 +127,6 @@ func TestSceneFogCollectBank_カメラが筒の外なら奥側の板だけを立
 	}
 }
 
-func TestSceneFogCollectBank_霧の端に立つ板は筒と床の輪より後に描く(t *testing.T) {
-	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
-	fog := sceneFog{enabled: true, cx: 25.5, cz: 25.5, start: 8.4, end: 12}
-	// 視界の半径の内側すれすれに、立て板を北向きに立てる
-	board := r3quad{p: [4]render3d.Vec{
-		render3d.At(25.05, render3d.BillboardHeight, 13.7), render3d.At(25.95, render3d.BillboardHeight, 13.7),
-		render3d.At(25.95, 0, 13.7), render3d.At(25.05, 0, 13.7),
-	}}
-	quads := fog.collectBank([]r3quad{board}, projector, func(consts.Coord[consts.Tile]) bool { return true })
-
-	sortQuadsByDepth(quads, projector.Depth)
-
-	last := -1
-	boardAt := -1
-	for i, q := range quads {
-		if q.atlas == nil {
-			boardAt = i
-			continue
-		}
-		mid := render3d.Scale(render3d.Add(q.p[0], q.p[1]), 0.5)
-		if math.Abs(mid.X-25.5) < 0.5 && mid.Z < 25.5 {
-			last = max(last, i)
-		}
-	}
-	require.NotEqual(t, -1, last, "前提: 立て板の真北に床の輪と筒の板がある")
-	assert.Greater(t, boardAt, last)
-}
-
 func TestKeepsSilhouette_見えているときだけ描く立つ物の形(t *testing.T) {
 	t.Parallel()
 	got := map[rawschema.SpriteShape]bool{"": keepsSilhouette("")}
@@ -217,34 +187,4 @@ func TestSceneFogCollectBank_視界が霧の端まで届く方向にだけ積む
 	}
 	assert.Equal(t, fogWallSegments/2, floors)
 	assert.Empty(t, fog.collectBank(nil, projector, func(consts.Coord[consts.Tile]) bool { return false }), "見えていなければ何も積まない")
-}
-
-func TestSceneFogCollectBank_手前側の床の輪の上に立つ板は輪より後に描く(t *testing.T) {
-	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
-	fog := sceneFog{enabled: true, cx: 25.5, cz: 25.5, start: 8.4, end: 12}
-	// カメラのいる南側で、床の輪の帯の上に立て板を立てる
-	board := r3quad{p: [4]render3d.Vec{
-		render3d.At(25.05, render3d.BillboardHeight, 37), render3d.At(25.95, render3d.BillboardHeight, 37),
-		render3d.At(25.95, 0, 37), render3d.At(25.05, 0, 37),
-	}}
-	quads := fog.collectBank([]r3quad{board}, projector, func(consts.Coord[consts.Tile]) bool { return true })
-
-	sortQuadsByDepth(quads, projector.Depth)
-
-	last := -1
-	boardAt := -1
-	for i := range quads {
-		if quads[i].atlas == nil {
-			boardAt = i
-			continue
-		}
-		mid := render3d.Scale(render3d.Add(quads[i].p[0], quads[i].p[1]), 0.5)
-		if quads[i].alpha == opaque && math.Abs(mid.X-25.5) < 0.5 && mid.Z > 25.5 {
-			last = max(last, i)
-		}
-	}
-	require.NotEqual(t, -1, last, "前提: 立て板の真下に床の輪の板がある")
-	assert.Greater(t, boardAt, last)
 }

@@ -55,9 +55,6 @@ type r3quad struct {
 	depth int
 	// remembered は記憶のマスから積んだか。色を抜いてセピアで染める
 	remembered bool
-	// keyAtFarEdge は並べ替えの奥行きを、p[0] と p[1] の辺と p[2] と p[3] の辺の中点のうち、カメラから遠い方で測るか。
-	// 霧の筒と床の輪だけが使う。重心で測ると、その上や内側に立つ物より手前と判定され、後に描かれて覆ってしまう
-	keyAtFarEdge bool
 	// silhouette は霧の中でも輪郭を残すか。見えているときだけ描く立つ物に付け、見えている敵が霧に消えないようにする
 	silhouette bool
 }
@@ -216,18 +213,21 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 	}
 
 	visTint := sys.visTintFunc(world)
-	// 前フレームのバッファを [:0] で使い回す。追記で伸びた容量を最後に持ち越す
+	// 前フレームのバッファを [:0] で使い回す。追記で伸びた容量を最後に持ち越す。
+	// 霧は場面の一番奥にあるので先頭に積み、並べ替えずに最初に描く
+	quads := fog.collectBank(sys.quads[:0], projector, func(c consts.Coord[consts.Tile]) bool {
+		_, _, visible := visTint(&gc.GridElement{Coord: c})
+		return visible
+	})
+	back := len(quads)
 	walls := render3d.BoxTileSet(world)
-	quads := sys.collectTiles(world, sys.quads[:0], projector, visTint, walls)
+	quads = sys.collectTiles(world, quads, projector, visTint, walls)
 	quads = sys.collectBillboards(world, quads, projector, visTint, walls, closedInsets(world), posesAt(world), linkedAt(world))
 	// 状態従属の装飾もクアッドとして積み、深度ソートで手前の壁に隠させる
 	quads = sys.collectDecorations(world, quads, projector)
 	// 展開中キューブの野営エリアを囲むレーザー壁も状態従属の装飾として積む
 	quads = sys.collectDeployField(world, quads, projector)
-	quads = fog.collectBank(quads, projector, func(c consts.Coord[consts.Tile]) bool {
-		_, _, visible := visTint(&gc.GridElement{Coord: c})
-		return visible
-	})
+	sortQuadsByDepth(quads[back:], projector.Depth)
 	// 戻り値は sys.quads と同一スライス。emit がそのまま辿り、次フレームは [:0] で容量を使い回す
 	sys.quads = quads
 	return quads, projector, fog, nil
@@ -880,10 +880,6 @@ func (sys *Render3DSystem) addSlab(out *[]r3quad, projector render3d.Projector, 
 func sortQuadsByDepth(quads []r3quad, depth func(render3d.Vec) float64) {
 	for i := range quads {
 		q := &quads[i]
-		if q.keyAtFarEdge {
-			q.key = min(depth(render3d.Scale(render3d.Add(q.p[0], q.p[1]), 0.5)), depth(render3d.Scale(render3d.Add(q.p[2], q.p[3]), 0.5)))
-			continue
-		}
 		c := render3d.Vec{}
 		for _, p := range q.p {
 			c = render3d.Add(c, p)
@@ -910,14 +906,13 @@ var sceneShader = sync.OnceValues(func() (*ebiten.Shader, error) {
 	return ebiten.NewShader(src)
 })
 
-// emit はクアッドを奥行き順の添字で辿り、アトラスが変わる境目でバッチに分けて描く。
+// emit は buildScene が並べた順にクアッドを辿り、アトラスが変わる境目でバッチに分けて描く。
 // 頂点ごとに霧の濃さと記憶の印を持たせ、シェーダで記憶をセピアに染めてから霧の色へ寄せる。頂点バッファはフレーム間で使い回す。
 func (sys *Render3DSystem) emit(screen *ebiten.Image, quads []r3quad, projector render3d.Projector, fog sceneFog) error {
 	shader, err := sceneShader()
 	if err != nil {
 		return err
 	}
-	sortQuadsByDepth(quads, projector.Depth)
 	if sys.shaderOp.Uniforms == nil {
 		sys.shaderOp.Uniforms = map[string]any{"Sepia": sepiaUniform}
 	}

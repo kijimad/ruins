@@ -72,7 +72,7 @@ func (f sceneFog) amount(p render3d.Vec) float64 {
 // collectBank は霧の端に霧の床の輪と、上の開いた霧の筒を積む。地面の端の霧から立ち上がり、視界の外の背景を下から隠す。
 // 視界が霧の端まで届く方向にだけ積む。板ごとに霧の端の1マス内側のマスが見えているかを seen で確かめ、壁の陰や地図の外には立てない。
 // 見えるマスは中心が視界の半径以内なので、遮る物が無ければそのマスは必ず見えている。
-// 床の輪と筒はカメラから遠い方の辺で並べ、その上や内側に立つ物を必ず後に描く。筒は内側の面がカメラを向く板だけを積む。吹雪で筒が狭まりカメラが筒の外に出ても、手前の板が場面を隠さない
+// 床の輪と筒は場面より先に描く。半径の内側の物は霧より手前にあり、外の物は霧の濃さが1で霧と同じ色なので、前後を比べなくてよい。筒は内側の面がカメラを向く板だけを積む。吹雪で筒が狭まりカメラが筒の外に出ても、手前の板が場面を隠さない
 func (f sceneFog) collectBank(quads []r3quad, projector render3d.Projector, seen func(consts.Coord[consts.Tile]) bool) []r3quad {
 	if !f.enabled {
 		return quads
@@ -88,22 +88,20 @@ func (f sceneFog) collectBank(quads []r3quad, projector render3d.Projector, seen
 			continue
 		}
 		quads = append(quads, r3quad{
-			p:            [4]render3d.Vec{at(i, inner, 0), at(i+1, inner, 0), at(i+1, outer, 0), at(i, outer, 0)},
-			atlas:        whitePixel(),
-			col:          f.color,
-			alpha:        opaque,
-			keyAtFarEdge: true,
+			p:     [4]render3d.Vec{at(i, inner, 0), at(i+1, inner, 0), at(i+1, outer, 0), at(i, outer, 0)},
+			atlas: whitePixel(),
+			col:   f.color,
+			alpha: opaque,
 		})
 		p := [4]render3d.Vec{at(i, outer, fogWallHeight), at(i+1, outer, fogWallHeight), at(i+1, outer, 0), at(i, outer, 0)}
 		if !projector.FacesCamera(p) {
 			continue
 		}
 		quads = append(quads, r3quad{
-			p:            p,
-			atlas:        whitePixel(),
-			col:          f.color,
-			alpha:        [4]float64{0, 0, 1, 1},
-			keyAtFarEdge: true,
+			p:     p,
+			atlas: whitePixel(),
+			col:   f.color,
+			alpha: [4]float64{0, 0, 1, 1},
 		})
 	}
 	return quads
