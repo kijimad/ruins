@@ -28,7 +28,7 @@ func TestSpawnEnemySpawner_暦から次に足す時と最初の襲撃の時を�
 	}, *world.Components.EnemySpawner.Get(spawner))
 }
 
-func TestSpawnNestEnemy_縄張りの中心をスポナーのマスにして累計に数える(t *testing.T) {
+func TestSpawnNestEnemy_縄張りの中心をスポナーのマスにする(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	at := consts.Coord[consts.Tile]{X: 5, Y: 5}
@@ -41,5 +41,4 @@ func TestSpawnNestEnemy_縄張りの中心をスポナーのマスにして累�
 	solo := world.Components.SoloAI.Get(enemy)
 	assert.Equal(t, rawschema.Territorial, solo.Movement)
 	assert.Equal(t, at, solo.Origin)
-	assert.Equal(t, 1, world.Components.EnemySpawner.Get(spawner).Spawned)
 }

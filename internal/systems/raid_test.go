@@ -75,7 +75,7 @@ func TestRaidSystem_次の襲撃のターンちょうどに巣の範囲の敵を
 	for _, g := range guards {
 		assert.Equal(t, rawschema.Territorial, world.Components.SoloAI.Get(g).Movement, "スポナーに近い巣の敵は守りとして残る")
 	}
-	assert.Equal(t, len(guards)+2, sp.Spawned, "累計は、残した守りと、範囲の外にいて襲撃に出なかった巣の敵の数にする。うろつく敵になった巣の敵も数え、倒れた巣の敵は数えない")
+	assert.Equal(t, len(guards)+2, nestCount(world, spawner), "巣に残るのは、守りと範囲の外の巣の敵。うろつく巣の敵も数え、倒れた巣の敵と襲撃に出た敵は数えない")
 	assert.Equal(t, raid+query.SpawnerRaidEvery, sp.NextRaid, "次の襲撃は5日後")
 	assert.False(t, world.Components.Sleeping.Has(player), "襲撃で目を覚ます")
 	assert.Contains(t, logTexts(world), "They are coming out of the dark.")

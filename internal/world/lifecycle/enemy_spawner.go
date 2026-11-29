@@ -37,7 +37,7 @@ func AttachEnemySpawner(world w.World, e ecs.Entity, appear consts.Turn) {
 	})
 }
 
-// SpawnNestEnemy はスポナーの巣の敵 name を pos に湧かせ、累計に数える。縄張りの中心はスポナーのマスにする
+// SpawnNestEnemy はスポナーの巣の敵 name を pos に湧かせる。縄張りの中心はスポナーのマスにする
 func SpawnNestEnemy(world w.World, spawner ecs.Entity, pos consts.Coord[consts.Tile], name string) (ecs.Entity, error) {
 	enemy, err := SpawnEnemy(world, pos, name)
 	if err != nil {
@@ -46,6 +46,5 @@ func SpawnNestEnemy(world w.World, spawner ecs.Entity, pos consts.Coord[consts.T
 	solo := world.Components.SoloAI.Get(enemy)
 	solo.Movement = rawschema.Territorial
 	solo.Origin = world.Components.GridElement.Get(spawner).Coord
-	world.Components.EnemySpawner.Get(spawner).Spawned++
 	return enemy, nil
 }

@@ -10,6 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/geometry"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -78,7 +79,7 @@ func (sys *EnemySpawnerSystem) Update(world w.World) error {
 		due = append(due, q.Entity())
 	}
 	for _, spawner := range due {
-		if world.Components.EnemySpawner.Get(spawner).Spawned >= spawnerCap(world, spawner) {
+		if nestCount(world, spawner) >= spawnerCap(world, spawner) {
 			continue
 		}
 		if err := addNestEnemies(world, spawner, 1); err != nil {
@@ -318,7 +319,22 @@ func addNestEnemies(world w.World, spawner ecs.Entity, count int) error {
 	return nil
 }
 
-// spawnerCap はスポナーが襲撃1回ぶんに足せる累計の上限を返す
+// nestCount はスポナー spawner の巣にいる敵の数を返す。縄張りの中心がスポナーのマスで、生きていて、まだ襲撃に出ていない敵を
+// 数える。倒された敵の分は、次に足す時に足し直す
+func nestCount(world w.World, spawner ecs.Entity) int {
+	center := world.Components.GridElement.Get(spawner).Coord
+	n := 0
+	q := query.ActiveFilter2[gc.SoloAI, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
+	for q.Next() {
+		solo, _ := q.Get()
+		if solo.Movement != rawschema.Converge && solo.Origin == center && query.IsEnemy(world, q.Entity()) {
+			n++
+		}
+	}
+	return n
+}
+
+// spawnerCap はスポナーの巣にいられる敵の数の上限を、スポナーの位置の危険度から返す
 func spawnerCap(world w.World, spawner ecs.Entity) int {
 	danger := nestDanger(world, world.Components.GridElement.Get(spawner).Coord)
 	return min(spawnerBase+spawnerPerDanger*int(danger), spawnerMaxCap)

@@ -53,7 +53,7 @@ func TestEnemySpawnerSystem_現れる夜明けに的の北に巣の建物とス�
 
 	sp := world.Components.EnemySpawner.Get(spawner)
 	initial := max(1, spawnerCap(world, spawner)/spawnerInitialShare)
-	assert.Equal(t, initial, sp.Spawned, "最初の敵も累計に数える")
+	assert.Equal(t, initial, nestCount(world, spawner))
 	assert.Equal(t, query.FirstRaidTurn(spawnerAppearTurn), sp.NextRaid)
 	nest := 0
 	q := ecs.NewFilter2[gc.SoloAI, gc.GridElement](world.ECS).Query()
@@ -86,13 +86,42 @@ func TestEnemySpawnerSystem_次に足す時に1体足し上限で止まる(t *te
 
 	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
 	sp := world.Components.EnemySpawner.Get(spawner)
-	assert.Equal(t, 1, sp.Spawned)
+	assert.Equal(t, 1, nestCount(world, spawner))
 	assert.Equal(t, turn+lifecycle.SpawnerAddEvery, sp.NextSpawn)
 
-	sp.Spawned = spawnerCap(world, spawner)
+	require.NoError(t, addNestEnemies(world, spawner, spawnerCap(world, spawner)-1))
+	require.Equal(t, spawnerCap(world, spawner), nestCount(world, spawner))
 	query.GetGameTime(world).TotalTurns = sp.NextSpawn
 	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
-	assert.Equal(t, spawnerCap(world, spawner), world.Components.EnemySpawner.Get(spawner).Spawned, "上限に達したら足さない")
+	assert.Equal(t, spawnerCap(world, spawner), nestCount(world, spawner), "巣の敵が上限まで生きていれば足さない")
+}
+
+func TestEnemySpawnerSystem_倒された巣の敵の分を次に足す時に足し直す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	require.NoError(t, drv.Start(world))
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	at, ok := findSpawnerTile(world, world.Components.GridElement.Get(player).Coord)
+	require.True(t, ok)
+	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
+	require.NoError(t, err)
+	require.NoError(t, addNestEnemies(world, spawner, spawnerCap(world, spawner)))
+	var victim ecs.Entity
+	q := ecs.NewFilter1[gc.SoloAI](world.ECS).Query()
+	for q.Next() {
+		if q.Get().Origin == at {
+			victim = q.Entity()
+		}
+	}
+	world.Components.Dead.Add(victim, &gc.Dead{})
+	require.Equal(t, spawnerCap(world, spawner)-1, nestCount(world, spawner))
+	query.GetGameTime(world).TotalTurns = world.Components.EnemySpawner.Get(spawner).NextSpawn
+
+	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
+
+	assert.Equal(t, spawnerCap(world, spawner), nestCount(world, spawner), "生きている数が上限を下回れば足す。スポナーを壊さない限り巣は埋め戻る")
 }
 
 func TestEnemySpawnerSystem_過ぎた足す時は1回だけ足して今より後へ進める(t *testing.T) {
@@ -113,7 +142,7 @@ func TestEnemySpawnerSystem_過ぎた足す時は1回だけ足して今より後
 	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
 
 	sp := world.Components.EnemySpawner.Get(spawner)
-	assert.Equal(t, 1, sp.Spawned)
+	assert.Equal(t, 1, nestCount(world, spawner))
 	assert.Equal(t, turn+lifecycle.SpawnerAddEvery, sp.NextSpawn)
 }
 

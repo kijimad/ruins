@@ -68,9 +68,9 @@ func (sys *RaidSystem) Update(world w.World) error {
 	return nil
 }
 
-// sendRaid はスポナーの範囲の中の巣の敵を襲撃に出し、次の襲撃の時を進める。巣の敵は縄張りの中心がスポナーのマスの敵で、
-// スポナーに近い縄張りの巣の敵を上限の spawnerGuardShare 分の1まで守りとして残す。累計は、残した守りと範囲の外の巣の
-// 敵の数にする。出した数を返す
+// sendRaid はスポナーの範囲の中の巣の敵を襲撃に出し、次の襲撃の時を進める。スポナーに近い縄張りの巣の敵を、上限の
+// spawnerGuardShare 分の1まで守りとして残す。出した数を返す。巣の敵は縄張りの中心がスポナーのマスの敵で、普通の敵は
+// 湧いた位置を縄張りの中心にし、スポナーのマスには湧かないので混ざらない
 func sendRaid(world w.World, spawner ecs.Entity) int {
 	sp := world.Components.EnemySpawner.Get(spawner)
 	center := world.Components.GridElement.Get(spawner).Coord
@@ -80,20 +80,15 @@ func sendRaid(world w.World, spawner ecs.Entity) int {
 		dist int
 	}
 	var inside []member
-	kept := 0
 	q := query.ActiveFilter2[gc.SoloAI, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		solo, g := q.Get()
-		// うろつく敵になった巣の敵も累計に数える
 		if solo.Movement == rawschema.Converge || solo.Origin != center || !query.IsEnemy(world, q.Entity()) {
 			continue
 		}
-		d := geometry.ChebyshevDistance(center, g.Coord)
-		if d > int(sp.Radius) {
-			kept++
-			continue
+		if d := geometry.ChebyshevDistance(center, g.Coord); d <= int(sp.Radius) {
+			inside = append(inside, member{solo, d})
 		}
-		inside = append(inside, member{solo, d})
 	}
 	slices.SortStableFunc(inside, func(a, b member) int { return cmp.Compare(a.dist, b.dist) })
 	guards := spawnerCap(world, spawner) / spawnerGuardShare
@@ -101,12 +96,10 @@ func sendRaid(world w.World, spawner ecs.Entity) int {
 	for _, m := range inside {
 		if guards > 0 && m.solo.Movement == rawschema.Territorial {
 			guards--
-			kept++
 			continue
 		}
 		m.solo.Movement = rawschema.Converge
 		sent++
 	}
-	sp.Spawned = kept
 	return sent
 }

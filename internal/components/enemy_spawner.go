@@ -10,6 +10,4 @@ type EnemySpawner struct {
 	NextSpawn consts.Turn
 	// NextRaid は次に襲撃に来る経過ターン
 	NextRaid consts.Turn
-	// Spawned は現れてから、または襲撃してから足した敵の数の累計。上限に達したら足さない
-	Spawned int
 }
