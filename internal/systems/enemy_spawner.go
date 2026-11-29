@@ -120,27 +120,32 @@ func appearSpawner(world w.World, turn consts.Turn) error {
 	return nil
 }
 
-// placeNest は的から北に巣の建物の絵を置き、絵の中の置物をスポナーにする。置ける区画が無ければ false を返す
+// placeNest は的から北の荒れ地のチャンクに、巣の建物の絵をチャンクの中央にそろえて置き、絵の中の置物をスポナーにする。
+// 置けるチャンクが無ければ false を返す
 func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn) (ecs.Entity, bool, error) {
+	sb := query.GetSeamlessBand(world)
+	if sb == nil || sb.ChunkH <= 0 {
+		return ecs.Entity{}, false, nil
+	}
 	rng := world.Resources.Config.RNG
 	seed := rng.Uint64()
-	size, anchor, err := overworld.FacilityAnchor(nestFacility, seed, nestSpawnerProp)
+	size, err := overworld.FacilitySize(nestFacility, seed)
 	if err != nil {
 		return ecs.Entity{}, false, err
 	}
 	width, height := size.X, size.Y
 	filled := filledContainers(world)
 	at := entitiesByTile(world)
-	for range spawnerTries {
-		c, ok := northTile(world, center)
-		if !ok {
-			return ecs.Entity{}, false, nil
-		}
-		ox, oy := c.X-anchor.X, c.Y-anchor.Y
+	chunks := nestChunks(world, center)
+	rng.Shuffle(len(chunks), func(i, j int) { chunks[i], chunks[j] = chunks[j], chunks[i] })
+	for _, ch := range chunks {
+		ox := ch.X.Tiles(sb.ChunkW) + (sb.ChunkW-width)/2
+		oy := ch.Y.Tiles(sb.ChunkH) + (sb.ChunkH-height)/2
 		if !isNestSite(world, at, ox, oy, width, height, filled) {
 			continue
 		}
-		if err := overworld.PlaceFacilityAt(world, nestFacility, ox, oy, nestDanger(world, c), seed); err != nil {
+		mid := consts.Coord[consts.Tile]{X: ox + width/2, Y: oy + height/2}
+		if err := overworld.PlaceFacilityAt(world, nestFacility, ox, oy, nestDanger(world, mid), seed); err != nil {
 			return ecs.Entity{}, false, err
 		}
 		spawner, ok := findPlacedSpawner(world, ox, oy, width, height)
@@ -151,6 +156,27 @@ func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn
 		return spawner, true, nil
 	}
 	return ecs.Entity{}, false, nil
+}
+
+// nestChunks は中心 center から北へ spawnerMinChunks から spawnerMaxChunks チャンクの間の、荒れ地のチャンクを帯ローカルの
+// チャンク座標で返す。北に余地が無ければ帯の北の端の行から選ぶ
+func nestChunks(world w.World, center consts.Coord[consts.Tile]) []consts.Coord[consts.Chunk] {
+	sb := query.GetSeamlessBand(world)
+	row := consts.Chunk(int(center.Y) / int(sb.ChunkH))
+	col := consts.Chunk(int(center.X) / int(sb.ChunkW))
+	lo, hi := max(row-spawnerMaxChunks, 0), row-spawnerMinChunks
+	if hi < lo {
+		lo, hi = 0, 0
+	}
+	var out []consts.Coord[consts.Chunk]
+	for r := lo; r <= hi; r++ {
+		for c := max(col-spawnerSideChunks, 0); c <= min(col+spawnerSideChunks, sb.Cols-1); c++ {
+			if overworld.IsWastelandChunk(world, c, r) {
+				out = append(out, consts.Coord[consts.Chunk]{X: c, Y: r})
+			}
+		}
+	}
+	return out
 }
 
 // isNestSite は区画に巣の建物を置けるかを返す。通れない地形、扉、キャラクター、床のアイテム、中身の入った収納のある区画と、

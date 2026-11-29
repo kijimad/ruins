@@ -13,21 +13,23 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// FacilityAnchor は施設 fac の絵の大きさと、置物 prop の絵の中の位置を返す
-func FacilityAnchor(fac string, seed uint64, prop string) (size, at consts.Coord[consts.Tile], err error) {
+// FacilitySize は施設 fac の絵の幅と高さを返す
+func FacilitySize(fac string, seed uint64) (consts.Coord[consts.Tile], error) {
 	cells, err := facilityCells(fac, seed)
 	if err != nil {
-		return size, at, err
+		return consts.Coord[consts.Tile]{}, err
 	}
-	size = consts.Coord[consts.Tile]{X: consts.Tile(len(cells[0])), Y: consts.Tile(len(cells))}
-	for y, row := range cells {
-		for x, cell := range row {
-			if cell.Prop == prop {
-				return size, consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}, nil
-			}
-		}
+	return consts.Coord[consts.Tile]{X: consts.Tile(len(cells[0])), Y: consts.Tile(len(cells))}, nil
+}
+
+// IsWastelandChunk は帯ローカルのチャンク (col, row) が荒れ地かを返す
+func IsWastelandChunk(world w.World, col, row consts.Chunk) bool {
+	sb := query.GetSeamlessBand(world)
+	if sb == nil {
+		return false
 	}
-	return size, at, fmt.Errorf("facility %q prop %q: %w", fac, prop, errFacilityNoAnchor)
+	c := consts.Coord[consts.Chunk]{X: col, Y: row - sb.NorthIndex}
+	return chunkTypeAt(world.Resources.RawMaster, sb.RunSeed, c, sb.Cols, spawnRowOf(world)) == chunkWasteland
 }
 
 // PlaceFacilityAt は帯ができた後に、施設 fac の絵を (ox, oy) を左上として置く。区画の中の実体は消し、下地を残すマスには

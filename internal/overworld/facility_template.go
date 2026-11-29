@@ -25,8 +25,6 @@ var (
 	errFacilityGroundNotEarth = errors.New("facility ground cell is not on an earth tile")
 	// errFacilityOverPlayer は、帯ができた後に置く施設の区画にプレイヤーかキューブがいることを表す
 	errFacilityOverPlayer = errors.New("facility rect contains the player or the cube")
-	// errFacilityNoAnchor は、施設の絵に狙った置物が無いことを表す
-	errFacilityNoAnchor = errors.New("facility has no anchor prop")
 )
 
 // planFacility は施設 fac の絵を1枚選んで展開する。絵は入口を北に向けて描いてあり、rng で半々に左へ90度回して入口を西の街路へ向ける。左右の反転も半々で選ぶ

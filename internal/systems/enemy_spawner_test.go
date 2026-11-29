@@ -19,7 +19,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestEnemySpawnerSystem_現れる夜明けに的の北に巣の建物とスポナーと最初の敵を置き北に現れたと知らせる(t *testing.T) {
+func TestEnemySpawnerSystem_現れる夜明けに的の北の荒れ地のチャンクに巣の建物とスポナーと最初の敵を置き北に現れたと知らせる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 15), &overworld.NewGameParams{RunSeed: 42})
@@ -33,9 +33,11 @@ func TestEnemySpawnerSystem_現れる夜明けに的の北に巣の建物とス�
 	require.Len(t, spawners, 1)
 	spawner := spawners[0]
 	at := world.Components.GridElement.Get(spawner).Coord
-	north := int(center.Y - at.Y)
-	assert.GreaterOrEqual(t, north, spawnerMinChunks*24, "北へ5チャンク以上離す")
-	assert.LessOrEqual(t, north, spawnerMaxChunks*24, "北へ7チャンクまで")
+	north := int(center.Y)/24 - int(at.Y)/24
+	assert.GreaterOrEqual(t, north, spawnerMinChunks, "北へ5チャンク以上離す")
+	assert.LessOrEqual(t, north, spawnerMaxChunks, "北へ7チャンクまで")
+	assert.True(t, overworld.IsWastelandChunk(world, consts.Chunk(at.X/24), consts.Chunk(at.Y/24)), "荒れ地のチャンクに置く")
+	assert.Equal(t, []consts.Tile{12, 11}, []consts.Tile{at.X % 24, at.Y % 24}, "巣の建物の絵をチャンクの中央にそろえる")
 	for _, d := range []consts.Coord[consts.Tile]{{X: -1, Y: -1}, {Y: -1}, {X: 1, Y: -1}, {X: -1}, {X: 1}, {X: -1, Y: 1}, {Y: 1}, {X: 1, Y: 1}} {
 		c := at.Add(d)
 		assert.False(t, query.GetSpatialIndex(world).IsBlocked(c), "周りの8マスは通れる: %v", c)

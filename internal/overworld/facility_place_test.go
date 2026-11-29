@@ -1,7 +1,6 @@
 package overworld
 
 import (
-	"slices"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -24,7 +23,7 @@ func TestPlaceFacilityAt_巣の絵を置き区画の中の置物を消す(t *tes
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
 	at := world.Components.GridElement.Get(player).Add(consts.Coord[consts.Tile]{X: -10, Y: -40})
-	size, anchor, err := FacilityAnchor("nest", 1, "enemy_spawner")
+	size, err := FacilitySize("nest", 1)
 	require.NoError(t, err)
 	width, height := size.X, size.Y
 	old, err := lifecycle.SpawnProp(world, "barrel", at.X+1, at.Y+1)
@@ -42,10 +41,6 @@ func TestPlaceFacilityAt_巣の絵を置き区画の中の置物を消す(t *tes
 		}
 	}
 	assert.Equal(t, map[string]int{"enemy_spawner": 1, "ammo_crate": 3, "medicine_cabinet": 1}, got, "スポナーと報酬の収納が置かれる")
-	spawnerAt := at.Add(anchor)
-	assert.True(t, slices.ContainsFunc(query.GetEntitiesAt(world, spawnerAt.X, spawnerAt.Y), func(e ecs.Entity) bool {
-		return world.Components.RawID.Has(e) && world.Components.RawID.Get(e).ID == "enemy_spawner"
-	}), "スポナーは絵の中の位置に置かれる")
 }
 
 func TestPlaceFacilityAt_プレイヤーのいる区画には置かない(t *testing.T) {
