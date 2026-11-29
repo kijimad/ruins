@@ -1,6 +1,7 @@
 package save
 
 import (
+	"bytes"
 	"encoding/json"
 	"io/fs"
 	"os"
@@ -473,6 +474,13 @@ func TestSerializationManager_GetSaveFileTimestamp(t *testing.T) {
 		var syntaxErr *json.SyntaxError
 		require.ErrorAs(t, err, &syntaxErr)
 	})
+
+	t.Run("JSONのオブジェクトでなければエラー", func(t *testing.T) {
+		t.Parallel()
+		require.NoError(t, manager.storeSaveJSON("array_json", []byte("[]")))
+		_, err := manager.GetSaveFileTimestamp("array_json")
+		require.ErrorIs(t, err, errSaveNotObject)
+	})
 }
 
 // TestSerializationManager_AutoSave_保存に失敗するとエラー は、セーブディレクトリが失われた状態で
@@ -587,4 +595,68 @@ func TestRestoreWorldFromJSON_PreservesWorldOnFailure(t *testing.T) {
 		}
 	}
 	assert.True(t, survived, "ロード失敗時も現行ワールドは破壊されず保持される")
+}
+
+// TestSaveEnvelope_世界の本体は最後の欄に書く は、見出しを読むときに世界の本体の欄で読むのをやめる前提を固定する
+func TestSaveEnvelope_世界の本体は最後の欄に書く(t *testing.T) {
+	t.Parallel()
+	data, err := json.Marshal(saveEnvelope{World: json.RawMessage(`{}`)})
+	require.NoError(t, err)
+
+	dec := json.NewDecoder(bytes.NewReader(data))
+	_, err = dec.Token()
+	require.NoError(t, err)
+	var keys []string
+	for dec.More() {
+		tok, err := dec.Token()
+		require.NoError(t, err)
+		key, ok := tok.(string)
+		require.True(t, ok, "欄の名前は文字列")
+		keys = append(keys, key)
+		var skip json.RawMessage
+		require.NoError(t, dec.Decode(&skip))
+	}
+	assert.Equal(t, []string{"version", "timestamp", "playTime", "checksum", "playerName", "world"}, keys)
+}
+
+// TestSerializationManager_readSaveHeader は、見出しが世界の本体の欄で読むのをやめ、その先を展開しないことを確かめる
+func TestSerializationManager_readSaveHeader(t *testing.T) {
+	t.Parallel()
+
+	manager, err := NewSerializationManager(WithSaveDir(t.TempDir()))
+	require.NoError(t, err)
+
+	t.Run("世界の本体のJSONが途中で切れていても見出しは読める", func(t *testing.T) {
+		t.Parallel()
+		raw := `{"timestamp":"2026-01-02T03:04:05Z","playTime":5000000000,"playerName":"a","world":{"broken`
+		require.NoError(t, manager.storeSaveJSON("truncated_world", []byte(raw)))
+		h, err := manager.readSaveHeader("truncated_world")
+		require.NoError(t, err)
+		assert.Equal(t, saveHeader{Timestamp: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), PlayTime: 5 * time.Second, PlayerName: "a"}, h)
+	})
+
+	t.Run("世界の本体の欄が無くても見出しは読める", func(t *testing.T) {
+		t.Parallel()
+		require.NoError(t, manager.storeSaveJSON("no_world", []byte(`{"playTime":1000000000,"playerName":"b"}`)))
+		h, err := manager.readSaveHeader("no_world")
+		require.NoError(t, err)
+		assert.Equal(t, saveHeader{PlayTime: time.Second, PlayerName: "b"}, h)
+	})
+
+	t.Run("圧縮データが途中で切れても見出しは読め、丸ごとの読み込みは失敗する", func(t *testing.T) {
+		t.Parallel()
+		// 書き込み途中で切れたセーブを模す。一覧には出るが、読み込めない。gzip の末尾の CRC32 と元の大きさの8バイトだけを落とすので、
+		// 圧縮された本体は残り、世界の大きさによらず見出しは読める
+		require.NoError(t, manager.SaveWorld(testutil.InitTestWorld(t), "whole"))
+		full, err := manager.readSaveHeader("whole")
+		require.NoError(t, err)
+		data, err := manager.loadDataImpl("whole")
+		require.NoError(t, err)
+		require.NoError(t, manager.saveDataImpl("cut", data[:len(data)-8]))
+
+		cut, err := manager.readSaveHeader("cut")
+		require.NoError(t, err)
+		assert.Equal(t, full, cut, "見出しは切る前と同じ")
+		assert.Error(t, manager.LoadWorld(testutil.InitTestWorld(t), "cut"), "丸ごとの読み込みは失敗する")
+	})
 }

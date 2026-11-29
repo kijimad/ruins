@@ -24,11 +24,20 @@ func gzipBytes(data []byte) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-// gunzipBytes は gzipBytes の逆変換を行う。
-func gunzipBytes(data []byte) ([]byte, error) {
+// gunzipReader は gzipBytes で圧縮したバイト列を、読んだ分だけ展開する読み手にする。呼び出し側が閉じる
+func gunzipReader(data []byte) (io.ReadCloser, error) {
 	gr, err := gzip.NewReader(bytes.NewReader(data))
 	if err != nil {
 		return nil, fmt.Errorf("failed to init gzip reader: %w", err)
+	}
+	return gr, nil
+}
+
+// gunzipBytes は gzipBytes の逆変換を行う。
+func gunzipBytes(data []byte) ([]byte, error) {
+	gr, err := gunzipReader(data)
+	if err != nil {
+		return nil, err
 	}
 	defer func() { _ = gr.Close() }()
 	out, err := io.ReadAll(gr)

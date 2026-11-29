@@ -31,6 +31,8 @@ var (
 	errUnsupportedVersion = errors.New("unsupported save data version")
 	// errPlayerNameNotFound はセーブデータにプレイヤー名が無いときに返す
 	errPlayerNameNotFound = errors.New("player name not found in save data")
+	// errSaveNotObject はセーブデータの先頭が JSON のオブジェクトでないときに返す
+	errSaveNotObject = errors.New("save data is not a JSON object")
 	// errAutoSave はオートセーブの保存に失敗したときに返す
 	errAutoSave = errors.New("failed to auto save")
 	// errNoSingleton は復元データにシングルトンが無いときに返す
@@ -103,8 +105,8 @@ func (sm *SerializationManager) storeSaveJSON(slotName string, jsonData []byte) 
 	return sm.saveDataImpl(slotName, compressed)
 }
 
-// loadSaveJSON はスロットから読み込み圧縮を解いてJSONバイト列を返す。メタ情報だけを読む
-// 抽出処理もこれを通し、圧縮の有無を呼び出し側が気にせず済むようにする。
+// loadSaveJSON はスロットから読み込み圧縮を解いてJSONバイト列を返す。セーブを丸ごと読むときに使う。
+// 見出しだけを読むときは readSaveHeader が圧縮を解きながら先頭だけを読む。
 func (sm *SerializationManager) loadSaveJSON(slotName string) ([]byte, error) {
 	data, err := sm.loadDataImpl(slotName)
 	if err != nil {
@@ -201,20 +203,66 @@ func (sm *SerializationManager) SaveFileExists(slotName string) bool {
 	return sm.saveFileExistsImpl(slotName)
 }
 
-// GetSaveFileTimestamp はセーブファイルのタイムスタンプを取得する。
-// セーブデータ全体をデシリアライズせず、タイムスタンプだけを抽出する。
+// saveHeader はセーブの見出し。saveEnvelope のうち世界の本体より前に書かれる欄を持つ
+type saveHeader struct {
+	Timestamp  time.Time
+	PlayTime   time.Duration
+	PlayerName string
+}
+
+// readSaveHeader はセーブの見出しを読む。gzip を展開しながら先頭から読み、世界の本体の欄に着いたら止める。
+// saveEnvelope は世界の本体を最後に書くので、一覧を出すたびにセーブを丸ごと展開しない
+func (sm *SerializationManager) readSaveHeader(slotName string) (saveHeader, error) {
+	data, err := sm.loadDataImpl(slotName)
+	if err != nil {
+		return saveHeader{}, err
+	}
+	gr, err := gunzipReader(data)
+	if err != nil {
+		return saveHeader{}, err
+	}
+	defer func() { _ = gr.Close() }()
+	dec := json.NewDecoder(gr)
+	tok, err := dec.Token()
+	if err != nil {
+		return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
+	}
+	if tok != json.Delim('{') {
+		return saveHeader{}, fmt.Errorf("failed to parse save data: %w", errSaveNotObject)
+	}
+	var h saveHeader
+	for dec.More() {
+		tok, err := dec.Token()
+		if err != nil {
+			return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
+		}
+		switch tok {
+		case "timestamp":
+			err = dec.Decode(&h.Timestamp)
+		case "playTime":
+			err = dec.Decode(&h.PlayTime)
+		case "playerName":
+			err = dec.Decode(&h.PlayerName)
+		case "world":
+			return h, nil
+		default:
+			var skip json.RawMessage
+			err = dec.Decode(&skip)
+		}
+		if err != nil {
+			return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
+		}
+	}
+	return h, nil
+}
+
+// GetSaveFileTimestamp はセーブファイルのタイムスタンプを取得する。見出しだけを読む
 func (sm *SerializationManager) GetSaveFileTimestamp(slotName string) (time.Time, error) {
-	data, err := sm.loadSaveJSON(slotName)
+	h, err := sm.readSaveHeader(slotName)
 	if err != nil {
 		return time.Time{}, err
 	}
-	var partial struct {
-		Timestamp time.Time `json:"timestamp"`
-	}
-	if err := json.Unmarshal(data, &partial); err != nil {
-		return time.Time{}, fmt.Errorf("failed to parse save data: %w", err)
-	}
-	return partial.Timestamp, nil
+	return h.Timestamp, nil
 }
 
 // ListSaves はセーブデータの一覧を新しい順に返す
@@ -290,40 +338,26 @@ func (sm *SerializationManager) rotateAutoSaves() error {
 	return nil
 }
 
-// GetSavePlayerName はセーブデータからプレイヤー名を取得する。
-// セーブデータ全体をデシリアライズせず、envelopeのメタ情報だけを読む。
+// GetSavePlayerName はセーブデータからプレイヤー名を取得する。見出しだけを読む
 func (sm *SerializationManager) GetSavePlayerName(slotName string) (string, error) {
-	data, err := sm.loadSaveJSON(slotName)
+	h, err := sm.readSaveHeader(slotName)
 	if err != nil {
 		return "", err
 	}
-	var partial struct {
-		PlayerName string `json:"playerName"`
-	}
-	if err := json.Unmarshal(data, &partial); err != nil {
-		return "", fmt.Errorf("failed to parse save data: %w", err)
-	}
-	if partial.PlayerName == "" {
+	if h.PlayerName == "" {
 		return "", errPlayerNameNotFound
 	}
-	return partial.PlayerName, nil
+	return h.PlayerName, nil
 }
 
-// GetSavePlayTime はセーブデータから累積プレイ実時間を取得する。
-// セーブデータ全体をデシリアライズせず、envelopeのメタ情報だけを読む。0は新規開始直後の正常値なので
-// エラー扱いにしない。
+// GetSavePlayTime はセーブデータから累積プレイ実時間を取得する。見出しだけを読む。
+// 0は新規開始直後の正常値なのでエラー扱いにしない
 func (sm *SerializationManager) GetSavePlayTime(slotName string) (time.Duration, error) {
-	data, err := sm.loadSaveJSON(slotName)
+	h, err := sm.readSaveHeader(slotName)
 	if err != nil {
 		return 0, err
 	}
-	var partial struct {
-		PlayTime time.Duration `json:"playTime"`
-	}
-	if err := json.Unmarshal(data, &partial); err != nil {
-		return 0, fmt.Errorf("failed to parse save data: %w", err)
-	}
-	return partial.PlayTime, nil
+	return h.PlayTime, nil
 }
 
 // validateChecksum はセーブデータのチェックサムを検証する
