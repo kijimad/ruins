@@ -70,7 +70,7 @@ func (sys *RaidSystem) Update(world w.World) error {
 }
 
 // sendRaid はスポナー spawner の範囲の中にいる巣の敵を襲撃に出し、次の襲撃の時を進める。巣の敵は、縄張りの中心が
-// スポナーのマスの縄張りの敵で、範囲の近くにいる動かない敵や見回りの敵は出さない。スポナーに近い巣の敵を、上限の
+// スポナーのマスの、まだ襲撃に出ていない敵で、範囲の近くにいる動かない敵や見回りの敵は出さない。スポナーに近い巣の敵を、上限の
 // spawnerGuardShare 分の1まで守りとして残す。襲撃の時に巣の外で待ち、群れが出払った後のスポナーを壊す手を塞ぐ。
 // 累計は、残した守りと、範囲の外にいて襲撃に出なかった巣の敵の数にする。0に戻すと、残った巣の敵の分だけ次の襲撃で
 // 上限を超える。出した数を返す
@@ -84,10 +84,11 @@ func sendRaid(world w.World, spawner ecs.Entity) int {
 	}
 	var inside []member
 	kept := 0
-	q := query.ActiveFilter2[gc.SoloAI, gc.GridElement](world).Query()
+	q := query.ActiveFilter2[gc.SoloAI, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		solo, g := q.Get()
-		if solo.Movement != rawschema.Territorial || solo.Origin != center || !query.IsEnemy(world, q.Entity()) {
+		// 縄張りへ戻る道を失ってうろつく敵になった巣の敵も数える。数えないと、生きているのに累計から抜けて上限を超えて足される
+		if solo.Movement == rawschema.Converge || solo.Origin != center || !query.IsEnemy(world, q.Entity()) {
 			continue
 		}
 		d := geometry.ChebyshevDistance(center, g.Coord)

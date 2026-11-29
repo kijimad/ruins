@@ -67,6 +67,24 @@ func TestFirstRaidTurn(t *testing.T) {
 	assert.Equal(t, dayTurn(12, 1000), query.FirstRaidTurn(dayTurn(5, 0))+query.SpawnerRaidEvery, "2回目の襲撃も5で割って2余る日の夜になる")
 }
 
+func TestSameDay(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		a, b consts.Turn
+		want bool
+	}{
+		{"同じ日の夜明けと夜", dayTurn(7, 0), dayTurn(7, 1000), true},
+		{"前の日の最後のターンと夜明け", dayTurn(6, gc.TurnsPerDay-1), dayTurn(7, 0), false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, query.SameDay(tt.a, tt.b))
+		})
+	}
+}
+
 func TestNextRaidTurn(t *testing.T) {
 	t.Parallel()
 	at := func(x, y int) consts.Coord[consts.Tile] {

@@ -133,6 +133,7 @@ func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn
 	}
 	width, height := size.X, size.Y
 	filled := filledContainers(world)
+	at := entitiesByTile(world)
 	for range spawnerTries {
 		c, ok := northTile(world, center)
 		if !ok {
@@ -140,7 +141,7 @@ func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn
 		}
 		// スポナーが引いたマスに来るように絵の左上を決める
 		ox, oy := c.X-anchor.X, c.Y-anchor.Y
-		if !isNestSite(world, ox, oy, width, height, filled) {
+		if !isNestSite(world, at, ox, oy, width, height, filled) {
 			continue
 		}
 		if err := overworld.PlaceFacilityAt(world, nestFacility, ox, oy, nestDanger(world, c), seed); err != nil {
@@ -158,10 +159,14 @@ func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn
 
 // isNestSite は (ox, oy) を左上とする幅 width、高さ height の区画に、巣の建物を置けるかを返す。帯の中に収まり、通れない
 // 地形のタイルも扉もキャラクターも、床のアイテムも、中身の入った収納 filled も無く、ほかのスポナーから nestSpacing 以上
-// 離れている区画だけを選ぶ。既にある建物を壊さず、湧いた敵を消さず、プレイヤーが置いていった物を黙って消さないため
-func isNestSite(world w.World, ox, oy, width, height consts.Tile, filled map[ecs.Entity]bool) bool {
+// 離れている区画だけを選ぶ。既にある建物を壊さず、湧いた敵を消さず、プレイヤーが置いていった物を黙って消さないため。
+// マスごとの実体は at から引く。安い検査を先に回し、マスを調べるのは最後にする
+func isNestSite(world w.World, at map[consts.Coord[consts.Tile]][]ecs.Entity, ox, oy, width, height consts.Tile, filled map[ecs.Entity]bool) bool {
 	si := query.GetSpatialIndex(world)
 	if si == nil || ox < 1 || oy < 1 || ox+width > si.MapWidth-1 || oy+height > si.MapHeight-1 {
+		return false
+	}
+	if !farFromSpawners(world, consts.Coord[consts.Tile]{X: ox + width/2, Y: oy + height/2}) {
 		return false
 	}
 	for y := oy; y < oy+height; y++ {
@@ -170,7 +175,7 @@ func isNestSite(world w.World, ox, oy, width, height consts.Tile, filled map[ecs
 			if _, ok := si.CharacterAt(c); ok {
 				return false
 			}
-			for _, e := range query.GetEntitiesAt(world, x, y) {
+			for _, e := range at[c] {
 				if world.Components.Door.Has(e) || world.Components.Item.Has(e) || filled[e] {
 					return false
 				}
@@ -180,7 +185,19 @@ func isNestSite(world w.World, ox, oy, width, height consts.Tile, filled map[ecs
 			}
 		}
 	}
-	return farFromSpawners(world, consts.Coord[consts.Tile]{X: ox + width/2, Y: oy + height/2})
+	return true
+}
+
+// entitiesByTile は現ステージの位置を持つ実体を、マスごとにまとめて返す。区画を何度も試す時に、マスごとの全件走査を
+// 繰り返さないよう、1回だけ集める
+func entitiesByTile(world w.World) map[consts.Coord[consts.Tile]][]ecs.Entity {
+	out := map[consts.Coord[consts.Tile]][]ecs.Entity{}
+	q := query.ActiveFilter1[gc.GridElement](world).Query()
+	for q.Next() {
+		c := q.Get().Coord
+		out[c] = append(out[c], q.Entity())
+	}
+	return out
 }
 
 // filledContainers は中身の入った収納の実体の集合を返す

@@ -187,14 +187,14 @@ func TestIsNestSite(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: 60, TileHeight: 60}))
 			tt.setup(t, world)
-			assert.Equal(t, tt.want, isNestSite(world, 10, 10, size, size, filledContainers(world)))
+			assert.Equal(t, tt.want, isNestSite(world, entitiesByTile(world), 10, 10, size, size, filledContainers(world)))
 		})
 	}
 
 	t.Run("帯の端からはみ出せば置かない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: 60, TileHeight: 60}))
-		assert.False(t, isNestSite(world, 45, 10, size, size, filledContainers(world)))
+		assert.False(t, isNestSite(world, entitiesByTile(world), 45, 10, size, size, filledContainers(world)))
 	})
 }
 
