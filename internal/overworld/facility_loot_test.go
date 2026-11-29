@@ -2,6 +2,7 @@ package overworld
 
 import (
 	"math/rand/v2"
+	"slices"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -93,7 +94,7 @@ func TestPopulateStorageLoot_表の無い収納家具はエラー(t *testing.T) 
 	require.Error(t, populateStorageLoot(world, closet, "closet", "", "house", rand.New(rand.NewPCG(1, 0x4))))
 }
 
-func TestPopulateStorageLoot_施設の荒らされ率で空のまま残す(t *testing.T) {
+func TestPopulateStorageLoot_施設の荒らされ率で空の棚を開けない置物にする(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name      string
@@ -112,7 +113,7 @@ func TestPopulateStorageLoot_施設の荒らされ率で空のまま残す(t *te
 			world := testutil.InitTestWorld(t)
 			rng := rand.New(rand.NewPCG(1, 0x4))
 			const n = 400
-			empty := 0
+			empty, closed := 0, 0
 			for i := range n {
 				ent, err := lifecycle.SpawnProp(world, "goods_shelf", consts.Tile(i), 0)
 				require.NoError(t, err)
@@ -120,8 +121,12 @@ func TestPopulateStorageLoot_施設の荒らされ率で空のまま残す(t *te
 				if len(query.GetStorageItems(world, ent)) == 0 {
 					empty++
 				}
+				if !slices.Contains(world.Components.Interactable.Get(ent).Interactions, gc.InteractionStorage) {
+					closed++
+				}
 			}
 			assert.InDelta(t, tt.wantEmpty, empty*100/n, 6, "空の割合が施設の荒らされ率に近い")
+			assert.Equal(t, empty, closed, "空の棚だけが開けない置物になる")
 		})
 	}
 }

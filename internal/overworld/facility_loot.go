@@ -47,7 +47,7 @@ func spawnFacilityBeing(world w.World, fac string, danger consts.Danger, pos con
 }
 
 // populateStorageLoot は収納家具に、パレットが書いた戦利品表 tableID から件数ぶん引いて入れる。施設 fac の
-// 荒らされ率で空のまま残す。収納家具なのに表が無ければ error を返す。
+// 荒らされ率に当たるか何も引けなければ、開けない置物にする。収納家具なのに表が無ければ error を返す。
 func populateStorageLoot(world w.World, entity ecs.Entity, propName, tableID, fac string, rng *rand.Rand) error {
 	propRaw, err := raw.GetProp(world.Resources.RawMaster, propName)
 	if err != nil {
@@ -64,6 +64,7 @@ func populateStorageLoot(world w.World, entity ecs.Entity, propName, tableID, fa
 		return err
 	}
 	if rng.IntN(100) < looted {
+		lifecycle.StripEmptyStorage(world, entity)
 		return nil
 	}
 	itemTable, err := raw.GetItemTable(world.Resources.RawMaster, tableID)
@@ -97,5 +98,6 @@ func populateStorageLoot(world w.World, entity ecs.Entity, propName, tableID, fa
 			}
 		}
 	}
+	lifecycle.StripEmptyStorage(world, entity)
 	return nil
 }

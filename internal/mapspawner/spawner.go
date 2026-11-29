@@ -268,7 +268,7 @@ func detectPropDoorOrientation(metaPlan *mapplanner.MetaPlan, x, y int) gc.DoorO
 	return gc.DoorOrientationHorizontal
 }
 
-// populateStorageLoot は収納propにルートテーブルからアイテムを格納する
+// populateStorageLoot は収納propにルートテーブルからアイテムを格納する。何も入らなければ開けない置物にする
 func populateStorageLoot(world w.World, metaPlan *mapplanner.MetaPlan, storageEntity ecs.Entity, propRaw rawschema.Prop) error {
 	tableName := *propRaw.Storage.LootTableId
 	itemTable, err := raw.GetItemTable(*metaPlan.RawMaster, tableName)
@@ -301,6 +301,7 @@ func populateStorageLoot(world w.World, metaPlan *mapplanner.MetaPlan, storageEn
 			}
 		}
 	}
+	lifecycle.StripEmptyStorage(world, storageEntity)
 
 	return nil
 }
