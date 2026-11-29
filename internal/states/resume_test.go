@@ -146,6 +146,32 @@ func TestMainMenuState_Update_読めなかった知らせを最初に一度だ�
 	assert.Equal(t, es.TransNone, tr.Type, "知らせは一度だけ")
 }
 
+func TestLoadSlotChoice_読めるセーブは読み込み中の画面のあとその地点から続きを始める(t *testing.T) {
+	t.Parallel()
+
+	saveManager, err := save.NewSerializationManager(save.WithSaveDir(t.TempDir()))
+	require.NoError(t, err)
+	require.NoError(t, saveManager.SaveWorld(testutil.InitTestWorld(t), "slot1"))
+
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	tr, err := loadSlotChoice(world, saveManager, "slot1").Run(world)
+	require.NoError(t, err)
+	require.Equal(t, es.TransReplace, tr.Type, "画面を読み込み中の画面だけに入れ替える")
+	require.Len(t, tr.NewStateFuncs, 1)
+	loading, err := tr.NewStateFuncs[0]()
+	require.NoError(t, err)
+	require.NoError(t, loading.Draw(world, ebiten.NewImage(960, 720)))
+
+	tr, err = loading.Update(world)
+	require.NoError(t, err)
+	require.Equal(t, es.TransSwitch, tr.Type)
+	require.Len(t, tr.NewStateFuncs, 1)
+	state, err := tr.NewStateFuncs[0]()
+	require.NoError(t, err)
+	_, isDungeon := state.(*DungeonState)
+	assert.True(t, isDungeon, "読んだ地点から続きを始める")
+}
+
 func TestLoadSlotChoice_読めないセーブは読み込み中の画面のあと知らせ付きのメインメニューへ進む(t *testing.T) {
 	t.Parallel()
 
