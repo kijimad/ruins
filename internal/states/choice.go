@@ -188,7 +188,8 @@ func popAfter(fn func(w.World) error) func(w.World) (es.Transition[w.World], err
 	}
 }
 
-// stayAfter は fn を実行してメニューに留まる Choice.Run を返す。敵やPropの連続スポーンに使う
+// stayAfter は fn を実行してメニューに留まる Choice.Run を返す。敵やPropの連続スポーンに使う。
+// ステート遷移を求める fn には使わない。求めはメニューを閉じてから処理されるので、続けて求めるとエラーになる
 func stayAfter(fn func(w.World) error) func(w.World) (es.Transition[w.World], error) {
 	return func(world w.World) (es.Transition[w.World], error) {
 		return es.Transition[w.World]{Type: es.TransNone}, fn(world)

@@ -85,43 +85,45 @@ func KeyTokens(b Binding) []string {
 	if b.Key == ebiten.KeySlash && b.Shift == ShiftRequired {
 		return []string{consts.IconQuestion}
 	}
-	// Shift 併用は Shift 記号の前置で表す
+	keycap := keyToken(b.Key)
 	if b.Shift == ShiftRequired {
-		return append([]string{consts.IconKeyShift}, keyTokens(b.Key)...)
+		return []string{consts.IconKeyShift, keycap}
 	}
-	return keyTokens(b.Key)
+	return []string{keycap}
 }
 
-// keyTokens は Shift を除いたキー1つの表記を返す。数字キーは数字グリフで、英字キーは英字グリフで表す
-func keyTokens(key ebiten.Key) []string {
+// keyToken は1つのキーのキーキャップの表記を返す
+func keyToken(key ebiten.Key) string {
+	// 数字キーは数字グリフで表す
 	if key >= ebiten.KeyDigit0 && key <= ebiten.KeyDigit9 {
-		return []string{string(consts.IconKeyDigitBase + rune(key-ebiten.KeyDigit0))}
+		return string(consts.IconKeyDigitBase + rune(key-ebiten.KeyDigit0))
 	}
+	// 英字キーは英字グリフで表す
 	if key >= ebiten.KeyA && key <= ebiten.KeyZ {
-		return []string{string(consts.IconKeyAlphaBase + rune(key-ebiten.KeyA))}
+		return string(consts.IconKeyAlphaBase + rune(key-ebiten.KeyA))
 	}
 	switch key {
 	case ebiten.KeyArrowLeft:
-		return []string{consts.IconArrowLeft}
+		return consts.IconArrowLeft
 	case ebiten.KeyArrowRight:
-		return []string{consts.IconArrowRight}
+		return consts.IconArrowRight
 	case ebiten.KeyArrowUp:
-		return []string{consts.IconArrowUp}
+		return consts.IconArrowUp
 	case ebiten.KeyArrowDown:
-		return []string{consts.IconArrowDown}
+		return consts.IconArrowDown
 	case ebiten.KeyEnter:
-		return []string{consts.IconKeyEnter}
+		return consts.IconKeyEnter
 	case ebiten.KeyEscape:
-		return []string{consts.IconKeyEsc}
+		return consts.IconKeyEsc
 	case ebiten.KeySpace:
-		return []string{consts.IconKeySpace}
+		return consts.IconKeySpace
 	case ebiten.KeyTab:
-		return []string{consts.IconKeyTab}
+		return consts.IconKeyTab
 	case ebiten.KeyPeriod:
-		return []string{consts.IconKeyDot}
+		return consts.IconKeyDot
 	default:
 		// 専用表記の無いキーは内部名をそのまま出す
-		return []string{key.String()}
+		return key.String()
 	}
 }
 

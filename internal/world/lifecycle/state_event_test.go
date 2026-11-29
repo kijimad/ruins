@@ -59,3 +59,15 @@ func TestRequestStateChange(t *testing.T) {
 		assert.IsType(t, gc.WarpDescend{}, req.Payload)
 	})
 }
+
+func TestHasStateChangeRequest_求めてから処理するまでだけ真(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	assert.False(t, HasStateChangeRequest(world), "求めが無ければ偽")
+
+	require.NoError(t, RequestStateChange(world, gc.WarpDescendEvent()))
+	assert.True(t, HasStateChangeRequest(world), "求めた後は真")
+
+	ConsumeStateChange(world)
+	assert.False(t, HasStateChangeRequest(world), "処理した後は偽")
+}

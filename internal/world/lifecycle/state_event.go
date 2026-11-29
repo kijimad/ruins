@@ -29,6 +29,14 @@ func RequestStateChange(world w.World, event gc.StateChangeRequest) error {
 	return nil
 }
 
+// HasStateChangeRequest はまだ処理されていないステート遷移リクエストがあるかを返す
+func HasStateChangeRequest(world w.World) bool {
+	q := ecs.NewFilter1[gc.StateChangeRequest](world.ECS).Query()
+	found := q.Count() > 0
+	q.Close()
+	return found
+}
+
 // ConsumeStateChange はステート遷移イベントを読み取り、エンティティを削除する。
 // イベントが無い場合は nil を返す
 func ConsumeStateChange(world w.World) *gc.StateChangeRequest {
