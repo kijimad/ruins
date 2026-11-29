@@ -47,7 +47,7 @@ func TestSampleOf(t *testing.T) {
 		assert.InDelta(t, 0.25, s.brightness, 1e-9)
 		assert.True(t, drawable)
 		assert.False(t, visible)
-		assert.Equal(t, [3]float64{1, 0.8, 0.55}, s.color, "記憶は光源色を持たず記憶の色味")
+		assert.Equal(t, [3]float64{1, 1, 1}, s.color, "記憶は光源色を持たない。セピアはシェーダで染める")
 	})
 
 	t.Run("未探索は描画しない", func(t *testing.T) {
@@ -297,6 +297,7 @@ func TestCollectBillboards_視界の外では跡を描かず床の模様は描�
 
 	require.Len(t, quads, 1, "記憶しているマスには床の模様だけを描く")
 	assert.Equal(t, rawschema.SpriteDepthDecal.Rank(), quads[0].depth)
+	assert.True(t, quads[0].remembered, "記憶のマスの模様はセピアに染める")
 }
 
 func TestSnowLayer_道は行の解けやすさの分だけ薄く積もる(t *testing.T) {
@@ -604,6 +605,7 @@ func TestCollectBillboards_記憶エリアの開いた扉は閉じた形で描�
 	// 閉じた形は開口部の真ん中に東西に立つ板で、z は厚みの範囲に収まる
 	require.NotEmpty(t, quads)
 	for _, q := range quads {
+		assert.True(t, q.remembered, "記憶のマスの扉は全部の面をセピアに染める")
 		for _, v := range q.p {
 			assert.GreaterOrEqual(t, v.Z, float64(center.Y)+0.5-insetThickness/2-1e-9)
 			assert.LessOrEqual(t, v.Z, float64(center.Y)+0.5+insetThickness/2+1e-9)

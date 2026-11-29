@@ -51,6 +51,15 @@ type r3quad struct {
 	key   float64
 	// depth は画家ソートの副キー。quad は元エンティティを持たないので、立て板を作るときにSpriteRender.Depth をここへ焼き込む
 	depth int
+	// remembered は記憶のマスから積んだか。色を抜いてセピアで染める
+	remembered bool
+}
+
+// markRemembered は積んだクアッドを記憶のマスのものにする。
+func markRemembered(quads []r3quad) {
+	for i := range quads {
+		quads[i].remembered = true
+	}
 }
 
 // dayOverbright* はタイルが受ける環境光が強いほどタイルの明るさを乗算の天井 1.0 超へ持ち上げる帯。
@@ -278,7 +287,7 @@ func (sys *Render3DSystem) addFieldWall(out *[]r3quad, p0, p1, p2, p3 render3d.V
 	})
 }
 
-// rememberedColor は記憶タイルの乗算色。暗いだけの見えているタイルと明るさが同じでも、色味で記憶だと分ける
+// rememberedColor は記憶タイルを染めるセピアの色。色を抜いた明るさに掛け、暗いだけの見えているタイルと明るさが同じでも記憶だと分ける
 var rememberedColor = [3]float64{1, 0.8, 0.55}
 
 // selfMinBrightness は自分の姿の明るさの下限。真っ暗でも自分の居場所を見失わない
@@ -309,7 +318,7 @@ func sampleOf(info TileRenderInfo) (s lightSample, drawable, visible bool) {
 	case TileRenderVisible:
 		return lightSample{1 - float64(v.Darkness), normalizeLight(v.LightColor)}, true, true
 	case TileRenderRemembered:
-		return lightSample{1 - float64(v.Darkness), rememberedColor}, true, false
+		return lightSample{1 - float64(v.Darkness), [3]float64{1, 1, 1}}, true, false
 	default:
 		return lightSample{}, false, false
 	}
@@ -361,15 +370,19 @@ func (sys *Render3DSystem) collectTiles(world w.World, quads []r3quad, projector
 		if !ok {
 			continue
 		}
-		tint, vok, _ := visTint(g)
+		tint, vok, vis := visTint(g)
 		if !vok {
 			continue
 		}
+		start := len(quads)
 		if render3d.IsBoxTileEntity(world, e) {
 			sys.addWall(&quads, walls, g.Coord, fx, fz, atlas, ux, uy, uw, uh, tint)
 		} else {
 			sys.addQuad(&quads, render3d.At(fx, 0, fz), render3d.At(fx+1, 0, fz), render3d.At(fx+1, 0, fz+1), render3d.At(fx, 0, fz+1), atlas, ux, uy, uw, uh, tint)
 			snow.add(&quads, world, e, g.Coord, tint)
+		}
+		if !vis {
+			markRemembered(quads[start:])
 		}
 	}
 	return quads
@@ -458,34 +471,19 @@ func (sys *Render3DSystem) addWall(out *[]r3quad, walls map[consts.Coord[consts.
 // linked は描けるマスの linked の隣へ中心から伸ばす格子の板にする
 func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc, walls, insets map[consts.Coord[consts.Tile]]bool, poses map[consts.Coord[consts.Tile]]gc.Pose, linked map[consts.Coord[consts.Tile]]bool) []r3quad {
 	right := projector.Right()
-	objQ := query.ActiveFilter2[gc.SpriteRender, gc.GridElement](world).Without(ecs.C[gc.Tile]()).Query()
-	for objQ.Next() {
-		e := objQ.Entity()
-		g := world.Components.GridElement.Get(e)
+	// addObject は1つの物のクアッドを積む。どの形で抜けても、呼ぶ側が積んだ分にまとめて記憶の印を付けられる
+	addObject := func(quads []r3quad, e ecs.Entity, g *gc.GridElement, sr *gc.SpriteRender, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64, vis bool) []r3quad {
 		fx, fz := float64(g.X), float64(g.Y)
-		// 立て板は上へ伸びるので天面 BillboardHeight まで含めて画面掛かりを判定する
-		if !projector.TileOnScreen(g.Coord, render3d.BillboardHeight) {
-			continue
-		}
-		sr := world.Components.SpriteRender.Get(e)
-		atlas, ux, uy, uw, uh, ok := sys.spriteRect(world, sr)
-		if !ok {
-			continue
-		}
-		tint, vok, vis := visTint(g)
-		if !vok {
-			continue
-		}
 		if sr.Shape == rawschema.Flat {
 			// 地面に寝かせるものは床と同じく記憶エリアにも描く。ただし跡はプレイ中に増えるので、視界の外で増えた
 			// 跡を見せないよう、見えているタイルにだけ描く
 			if !vis && world.Components.Remains.Has(e) {
-				continue
+				return quads
 			}
 			// 奥行きが床と同値になるので、副キーの描画順で床の後に段の順に描く
 			sys.addQuad(&quads, render3d.At(fx, 0, fz), render3d.At(fx+1, 0, fz), render3d.At(fx+1, 0, fz+1), render3d.At(fx, 0, fz+1), atlas, ux, uy, uw, uh, tint)
 			quads[len(quads)-1].depth = sr.Depth.Rank()
-			continue
+			return quads
 		}
 		if sr.Shape == rawschema.Linked {
 			// 壁と同じく動かない仕切りなので、記憶エリアにも描く。まだ見ていないマスの柵の在りかを板の伸び方で明かさないよう、
@@ -501,21 +499,21 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 				sys.addLinkedSpan(&quads, g.Coord, s, atlas, ux, uy, uw, uh, tint)
 				quads[len(quads)-1].depth = sr.Depth.Rank()
 			}
-			continue
+			return quads
 		}
 		if sr.Shape == rawschema.Inset {
 			// 壁と同じく記憶エリアにも描く。視界の外の開け閉めを見せないよう、記憶エリアでは閉じた形にする
 			if !vis || !world.Components.Passage.Has(e) || !world.Components.Passage.Get(e).Passable {
 				sys.addSlab(&quads, projector, insetFaces(g.Coord, insetConnections(walls, insets, g.Coord)), atlas, ux, uy, uw, uh, tint)
-				continue
+				return quads
 			}
 			// 開いた扉は蝶番のある壁の側へ寄せるので、隣の閉じた扉とはつながらない
 			sys.addSlab(&quads, projector, openInsetFaces(g.Coord, insetConnections(walls, nil, g.Coord)), atlas, ux, uy, uw, uh, tint)
-			continue
+			return quads
 		}
 		// 動体は今見えているタイルにだけ描く。フォグ内や記憶エリアの敵・アイテムは位置を見せない
 		if !vis {
-			continue
+			return quads
 		}
 		if world.Components.Player.Has(e) {
 			tint = withSelfMinBrightness(tint)
@@ -526,7 +524,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 				return v && projector.TileOnScreen(n, render3d.BillboardHeight)
 			}
 			sys.addSlab(&quads, projector, facingFaces(g.Coord, f, poses, drawn), atlas, ux, uy, uw, uh, tint)
-			continue
+			return quads
 		}
 		base := render3d.At(fx+0.5, 0, fz+0.5)
 		const bw = 0.45
@@ -540,6 +538,30 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 		depth := sr.Depth.Rank()
 		sys.addQuad(&quads, tl, tr, b1, b0, atlas, ux, uy, uw, uh, tint)
 		quads[len(quads)-1].depth = depth
+		return quads
+	}
+	objQ := query.ActiveFilter2[gc.SpriteRender, gc.GridElement](world).Without(ecs.C[gc.Tile]()).Query()
+	for objQ.Next() {
+		e := objQ.Entity()
+		g := world.Components.GridElement.Get(e)
+		// 立て板は上へ伸びるので天面 BillboardHeight まで含めて画面掛かりを判定する
+		if !projector.TileOnScreen(g.Coord, render3d.BillboardHeight) {
+			continue
+		}
+		sr := world.Components.SpriteRender.Get(e)
+		atlas, ux, uy, uw, uh, ok := sys.spriteRect(world, sr)
+		if !ok {
+			continue
+		}
+		tint, vok, vis := visTint(g)
+		if !vok {
+			continue
+		}
+		start := len(quads)
+		quads = addObject(quads, e, g, sr, atlas, ux, uy, uw, uh, tint, vis)
+		if !vis {
+			markRemembered(quads[start:])
+		}
 	}
 	return quads
 }
@@ -844,14 +866,17 @@ func sortQuadsByDepth(quads []r3quad, depth func(render3d.Vec) float64) {
 }
 
 // emit はクアッドを奥行き順の添字で辿り、アトラスが変わる境目でバッチに分けて描く。
-// 頂点ごとに霧の濃さを持たせ、霧のシェーダで色を霧の色へ寄せる。頂点バッファはフレーム間で使い回す。
+// 頂点ごとに霧の濃さと記憶の印を持たせ、シェーダで記憶をセピアに染めてから霧の色へ寄せる。頂点バッファはフレーム間で使い回す。
 func (sys *Render3DSystem) emit(screen *ebiten.Image, quads []r3quad, projector render3d.Projector, fog sceneFog) error {
 	shader, err := fogShader()
 	if err != nil {
 		return err
 	}
 	sortQuadsByDepth(quads, projector.Depth)
-	uniforms := map[string]any{"FogColor": []float32{float32(fog.color[0]), float32(fog.color[1]), float32(fog.color[2])}}
+	uniforms := map[string]any{
+		"FogColor": []float32{float32(fog.color[0]), float32(fog.color[1]), float32(fog.color[2])},
+		"Sepia":    []float32{float32(rememberedColor[0]), float32(rememberedColor[1]), float32(rememberedColor[2])},
+	}
 
 	verts := sys.verts[:0]
 	inds := sys.inds[:0]
@@ -897,12 +922,17 @@ func (sys *Render3DSystem) emitQuad(verts *[]ebiten.Vertex, inds *[]uint16, q *r
 	}
 	b := uint16(len(*verts))
 	cr, cg, cb, ca := float32(q.col[0]), float32(q.col[1]), float32(q.col[2]), float32(q.alpha)
+	var sepia float32
+	if q.remembered {
+		sepia = 1
+	}
 	for k := range 4 {
 		*verts = append(*verts, ebiten.Vertex{
 			DstX: float32(sp[k].X), DstY: float32(sp[k].Y),
 			SrcX: float32(q.uv[k][0]), SrcY: float32(q.uv[k][1]),
 			ColorR: cr, ColorG: cg, ColorB: cb, ColorA: ca,
 			Custom0: float32(fog.amount(q.p[k])),
+			Custom1: sepia,
 		})
 	}
 	*inds = append(*inds, b, b+1, b+2, b, b+2, b+3)

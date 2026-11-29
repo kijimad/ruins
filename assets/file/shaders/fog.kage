@@ -5,7 +5,12 @@ package main
 // FogColor は霧の色。頂点の custom.x が霧の濃さで、0 で元の色、1 で霧の色だけになる
 var FogColor vec3
 
+// Sepia は記憶のマスを染める色。頂点の custom.y が 1 なら、色を抜いた明るさにこの色を掛ける
+var Sepia vec3
+
 func Fragment(dstPos vec4, srcPos vec2, color vec4, custom vec4) vec4 {
 	c := imageSrc0UnsafeAt(srcPos) * vec4(color.rgb*color.a, color.a)
-	return vec4(mix(c.rgb, FogColor*c.a, custom.x), c.a)
+	luma := dot(c.rgb, vec3(0.299, 0.587, 0.114))
+	rgb := mix(c.rgb, luma*Sepia, custom.y)
+	return vec4(mix(rgb, FogColor*c.a, custom.x), c.a)
 }

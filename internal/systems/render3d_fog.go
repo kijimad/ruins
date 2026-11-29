@@ -15,7 +15,7 @@ import (
 // fogStartRatio は視界の半径のうち霧がかかり始める割合。ここから半径の端に向けて霧が濃くなる
 const fogStartRatio = 0.7
 
-// fogShader は頂点ごとの霧の濃さで色を霧の色へ寄せるシェーダを返す。
+// fogShader は記憶のマスをセピアに染め、頂点ごとの霧の濃さで色を霧の色へ寄せるシェーダを返す。
 var fogShader = sync.OnceValues(func() (*ebiten.Shader, error) {
 	src, err := assets.FS.ReadFile("file/shaders/fog.kage")
 	if err != nil {
