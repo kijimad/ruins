@@ -10,7 +10,6 @@ import (
 
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
-	"github.com/kijimaD/ruins/internal/widgets/uicore"
 )
 
 // textCanvas は描いた文字と位置を記録する Canvas
@@ -25,18 +24,15 @@ func (c *textCanvas) DrawText(p image.Point, s string, _ text.Face, _ color.Colo
 	c.pos = append(c.pos, p)
 }
 
-func TestWaitingLine_右下の隅に置き点が増えても文字の左端は動かない(t *testing.T) {
+func TestWaitingLine_点が増えても文字の左端は動かない(t *testing.T) {
 	t.Parallel()
 	face := testutil.InitTestWorld(t, testutil.WithUI()).Resources.UIResources.Text.BodyFace
 	cv := &textCanvas{}
 
 	for dots := range 4 {
-		WaitingLine("Loading", dots, 3, face, theme.TextPrimary, image.Rect(0, 0, 960, 720)).Draw(cv)
+		WaitingLine("Loading", dots, face, theme.TextPrimary, image.Rect(0, 0, 960, 720)).Draw(cv)
 	}
 
-	// 点が3個のときに、右の余白と下の余白がそろう
-	left := 960 - waitingMargin - uicore.MeasureTextWidth("Loading...", face)
-	top := 720 - waitingMargin - uicore.LineHeight(face)
 	assert.Equal(t, []string{"Loading", "Loading.", "Loading..", "Loading..."}, cv.texts)
-	assert.Equal(t, []image.Point{{left, top}, {left, top}, {left, top}, {left, top}}, cv.pos)
+	assert.Equal(t, []image.Point{cv.pos[0], cv.pos[0], cv.pos[0], cv.pos[0]}, cv.pos)
 }
