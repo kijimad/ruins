@@ -120,14 +120,18 @@ func TestSearchMenuState_DoAction(t *testing.T) {
 		name     string
 		query    string
 		disabled bool
+		runType  es.TransType
 		action   inputmapper.ActionID
 		want     es.TransType
 		wantRan  bool
 	}{
-		{"Esc で閉じる", "", false, inputmapper.ActionMenuCancel, es.TransPop, false},
-		{"? でキー一覧のヘルプを開く", "", false, inputmapper.ActionOpenKeyHelp, es.TransPush, false},
-		{"カーソルの行が使えなければ選んでも実行しない", "", true, inputmapper.ActionMenuSelect, es.TransNone, false},
-		{"一致する行が無ければ選んでも何もしない", "turret", false, inputmapper.ActionMenuSelect, es.TransNone, false},
+		{"Esc で閉じる", "", false, es.TransPop, inputmapper.ActionMenuCancel, es.TransPop, false},
+		{"? でキー一覧のヘルプを開く", "", false, es.TransPop, inputmapper.ActionOpenKeyHelp, es.TransPush, false},
+		{"選ぶと実行して行の遷移で閉じる", "", false, es.TransPop, inputmapper.ActionMenuSelect, es.TransPop, true},
+		{"Shift と選ぶと実行しても閉じない", "", false, es.TransPop, inputmapper.ActionMenuSelectStay, es.TransNone, true},
+		{"Shift と選んでも別の画面へ進む遷移は進む", "", false, es.TransPush, inputmapper.ActionMenuSelectStay, es.TransPush, true},
+		{"カーソルの行が使えなければ選んでも実行しない", "", true, es.TransPop, inputmapper.ActionMenuSelect, es.TransNone, false},
+		{"一致する行が無ければ選んでも何もしない", "turret", false, es.TransPop, inputmapper.ActionMenuSelect, es.TransNone, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -137,7 +141,7 @@ func TestSearchMenuState_DoAction(t *testing.T) {
 			st := NewSearchMenu(func(w.World) []Choice {
 				return []Choice{{Label: "Spawn prop: door", Run: func(w.World) (es.Transition[w.World], error) {
 					ran = true
-					return es.Transition[w.World]{Type: es.TransPop}, nil
+					return es.Transition[w.World]{Type: tt.runType}, nil
 				}}}
 			})
 			require.NoError(t, st.OnStart(world))

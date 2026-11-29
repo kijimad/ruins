@@ -95,6 +95,9 @@ msgstr "日本語"
 msgid "Confirm"
 msgstr "決定"
 
+msgid "Confirm and stay"
+msgstr "続けて実行"
+
 msgid "Name"
 msgstr "名前"
 
