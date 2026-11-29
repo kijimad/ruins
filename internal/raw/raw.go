@@ -876,6 +876,10 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	entitySpec.HeatSource = toGCHeatSource(propRaw.HeatSource)
 	entitySpec.Bedding = toGCBedding(propRaw.Bedding)
 
+	if propRaw.EnemySpawner != nil {
+		entitySpec.EnemySpawner = &gc.EnemySpawner{}
+	}
+
 	if propRaw.WarpNextTrigger != nil {
 		interactions = append(interactions, gc.InteractionPortalNext)
 	}

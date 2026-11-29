@@ -867,6 +867,9 @@ func ElementValues() []Element {
 	return []Element{ElementNONE, ElementFIRE, ElementTHUNDER, ElementCHILL, ElementPHOTON}
 }
 
+// EnemySpawnerRaw 巣の敵を呼び続けるスポナー
+type EnemySpawnerRaw = map[string]interface{}
+
 // EnemyTable 敵テーブル
 type EnemyTable struct {
 	Entries []EnemyTableEntry `json:"entries"`
@@ -2022,6 +2025,8 @@ type Prop struct {
 	Disassembly *Disassembly `json:"disassembly,omitempty"`
 
 	Door *DoorRaw `json:"door,omitempty"`
+
+	EnemySpawner *EnemySpawnerRaw `json:"enemySpawner,omitempty"`
 
 	HeatSource *HeatSource `json:"heatSource,omitempty"`
 

@@ -132,10 +132,19 @@ func debugMenuChoices(world w.World) (string, []Choice) {
 			query.GetVisionState(world).RequestUpdate()
 			return nil
 		})},
-		Choice{Label: "Advance to raid night", Run: popAfter(func(world w.World) error {
-			// 次の襲撃の最初の波のターンへ置く。1手動いたターンの終わりで波が湧く。明るさのため視界も求める
+		Choice{Label: "Advance to spawner appearance", Run: popAfter(func(world w.World) error {
+			// 次にスポナーが現れる夜明けへ置く。明るさのため視界も求める
 			gt := query.GetGameTime(world)
-			gt.TotalTurns = query.NextRaidWaveTurn(gt.TotalTurns)
+			gt.TotalTurns = query.NextSpawnerAppearTurn(gt.TotalTurns)
+			query.GetVisionState(world).RequestUpdate()
+			return nil
+		})},
+		Choice{Label: "Advance to raid night", Run: popAfter(func(world w.World) error {
+			// 帯の中のスポナーの一番近い襲撃のターンへ置く。明るさのため視界も求める
+			gt := query.GetGameTime(world)
+			if next, ok := query.NextRaidTurn(world, gt.TotalTurns); ok {
+				gt.TotalTurns = next
+			}
 			query.GetVisionState(world).RequestUpdate()
 			return nil
 		})},

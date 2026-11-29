@@ -82,6 +82,7 @@ func (b *Band) ShiftNorth(world w.World, gen ChunkGen) error {
 	RemoveEntitiesInYRange(world, b.southRowTop(), b.rows.Tiles(b.chunkH), KeepPlayer(world))
 	// 2. リベース。全エンティティを南へ chunkH ずらしてプレイヤーを中央へ戻す
 	TranslateAllEntities(world, 0, b.chunkH)
+	ReleaseTerritoriesOutside(world, b.Height())
 	// 3. 座標キー Map を追従させる。
 	b.rebaseCoordMaps(world, b.chunkH)
 	// 4. northIndex 前進 → 新しい北端の行を全列生成・配置する。北端の絶対チャンク Y は負へ伸びる

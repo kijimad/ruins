@@ -3894,8 +3894,8 @@
   name = "None"
 
 [[enemyTables]]
-  id = "raid"
-  name = "襲撃"
+  id = "nest"
+  name = "巣"
 
   [[enemyTables.entries]]
     id = "stray_dog"
@@ -4381,6 +4381,12 @@
 [[facilities]]
   enemyTable = "ruins_area"
   id = "crash_site"
+  zones = []
+
+[[facilities]]
+  enemyTable = "nest"
+  id = "nest"
+  lootedChance = 0
   zones = []
 
 [[facilities]]
@@ -18694,6 +18700,17 @@
     r = 180
 
 [[mapGlyphs]]
+  glyph = "&"
+  id = "nest"
+  name = "Nest"
+  order = 37
+  [mapGlyphs.color]
+    a = 255
+    b = 60
+    g = 40
+    r = 200
+
+[[mapGlyphs]]
   glyph = "*"
   id = "crash_site"
   name = "Crash Site"
@@ -21920,6 +21937,28 @@
   [props.spriteRender]
     depth = "floor"
     spriteKey = "sofa"
+    spriteSheetName = "field"
+
+[[props]]
+  animKeys = ["warp_next_0", "warp_next_1", "warp_next_2", "warp_next_3", "warp_next_4", "warp_next_5", "warp_next_6", "warp_next_7", "warp_next_8", "warp_next_9", "warp_next_10", "warp_next_11", "warp_next_12", "warp_next_13", "warp_next_14", "warp_next_15"]
+  description = "A swirling gate that keeps calling enemies through it"
+  hp = 300
+  id = "enemy_spawner"
+  name = "Spawner"
+  remainsId = "stone_rubble"
+  seeThrough = true
+  [props.enemySpawner]
+  [props.lightSource]
+    radius = 2
+    [props.lightSource.color]
+      a = 200
+      b = 80
+      g = 60
+      r = 220
+  [props.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "warp_next_0"
     spriteSheetName = "field"
 
 [[props]]

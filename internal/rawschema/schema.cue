@@ -735,6 +735,9 @@ import (
 // 攻撃属性
 #Element: "NONE" | "FIRE" | "THUNDER" | "CHILL" | "PHOTON" @rawgen(prefix)
 
+// 巣の敵を呼び続けるスポナー
+#EnemySpawnerRaw: {}
+
 // 敵テーブル
 #EnemyTable: {
 	id!:   #EntityID
@@ -1392,6 +1395,7 @@ import (
 	heatSource?:      #HeatSource
 	bedding?:         #Bedding
 	door?:            #DoorRaw
+	enemySpawner?:    #EnemySpawnerRaw
 	warpNextTrigger?: #WarpNextTriggerRaw
 	warpPrevTrigger?: #WarpPrevTriggerRaw
 	storage?:         #StorageRaw

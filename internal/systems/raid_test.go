@@ -7,7 +7,6 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
-	"github.com/kijimaD/ruins/internal/geometry"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -20,238 +19,255 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// firstWaveTurn は7日目の最初の波の経過ターン
-const firstWaveTurn = 6*gc.TurnsPerDay + 1000
+// spawnerAppearTurn は5日目の夜明けの経過ターン
+const spawnerAppearTurn = 4 * gc.TurnsPerDay
 
-func TestRaidWaveSize(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name  string
-		total int
-		want  []int
-	}{
-		{"割り切れる", 6, []int{2, 2, 2}},
-		{"余りは後の波に回す", 8, []int{2, 3, 3}},
-		{"余り1は最後の波", 10, []int{3, 3, 4}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			got := make([]int, 0, query.RaidWaveCount)
-			for i := range query.RaidWaveCount {
-				got = append(got, raidWaveSize(tt.total, i))
-			}
-			assert.Equal(t, tt.want, got)
-		})
-	}
-}
-
-func TestRaidNightSize(t *testing.T) {
-	t.Parallel()
-	assert.Equal(t, 15, raidNightSize(1))
-	assert.Equal(t, raidMaxPerNight, raidNightSize(41), "北の奥でも上限を超えない")
-}
-
-func TestRaidSystem_波のターンに展開中のキューブを囲んで襲撃の敵を湧かせ寝ているプレイヤーを起こす(t *testing.T) {
+func TestRaidSystem_次の襲撃のターンちょうどに巣の範囲の敵を襲撃に出し寝ているプレイヤーを起こす(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
-	cube, ok := query.ActiveCube(world)
-	require.True(t, ok)
-	world.Components.Deployed.Add(cube, &gc.Deployed{})
-	center := world.Components.GridElement.Get(cube).Coord
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
+	at := world.Components.GridElement.Get(player).Add(consts.Coord[consts.Tile]{Y: -20})
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", at.X, at.Y)
+	require.NoError(t, err)
+	guards := make([]ecs.Entity, 0, spawnerCap(world, spawner)/spawnerGuardShare)
+	for i := range spawnerCap(world, spawner) / spawnerGuardShare {
+		g, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 1, Y: consts.Tile(i) - 1}), "stray_dog")
+		require.NoError(t, err)
+		guards = append(guards, g)
+	}
+	inside, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 5}), "stray_dog")
+	require.NoError(t, err)
+	outside, err := lifecycle.SpawnEnemy(world, at.Add(consts.Coord[consts.Tile]{X: 12}), "stray_dog")
+	require.NoError(t, err)
+	stranger, err := lifecycle.SpawnEnemy(world, at.Add(consts.Coord[consts.Tile]{X: -3}), "stray_dog")
+	require.NoError(t, err)
+	world.Components.SoloAI.Get(stranger).Movement = rawschema.Stationary
+	away, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{Y: 12}), "stray_dog")
+	require.NoError(t, err)
+	wanderer, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{Y: 14}), "stray_dog")
+	require.NoError(t, err)
+	world.Components.SoloAI.Get(wanderer).Movement = rawschema.Wander
+	lost, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: -1, Y: 1}), "stray_dog")
+	require.NoError(t, err)
+	world.Components.SoloAI.Get(lost).Movement = rawschema.Wander
+	fallen, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: -1}), "stray_dog")
+	require.NoError(t, err)
+	world.Components.Dead.Add(fallen, &gc.Dead{})
 	world.Components.Activity.Add(player, activity.NewSleepActivity())
 	world.Components.Sleeping.Add(player, &gc.Sleeping{})
-	query.GetGameTime(world).TotalTurns = firstWaveTurn
+	raid := query.FirstRaidTurn(spawnerAppearTurn)
+	next, ok := query.NextRaidTurn(world, 0)
+	require.True(t, ok)
+	require.Equal(t, raid, next, "デバッグの飛び先は次の襲撃のターンちょうど")
+	query.GetGameTime(world).TotalTurns = next
 
 	require.NoError(t, (&RaidSystem{}).Update(world))
 
-	raiders := raiderTiles(world)
-	assert.Len(t, raiders, raidWaveSize(raidNightSize(raidDanger(world, center)), 0))
-	for _, c := range raiders {
-		d := geometry.ChebyshevDistance(center, c)
-		assert.True(t, d >= int(raidSpawnMin) && d <= int(raidSpawnMax), "輪の上に湧く: %v は %d 離れている", c, d)
+	assert.Equal(t, rawschema.Converge, world.Components.SoloAI.Get(inside).Movement, "守りより遠い巣の範囲の敵は襲撃に出る")
+	assert.NotEqual(t, rawschema.Converge, world.Components.SoloAI.Get(outside).Movement, "範囲の外の敵は出ない")
+	assert.Equal(t, rawschema.Stationary, world.Components.SoloAI.Get(stranger).Movement, "範囲の中でも巣の敵でなければ出ない")
+	sp := world.Components.EnemySpawner.Get(spawner)
+	assert.Equal(t, rawschema.Territorial, world.Components.SoloAI.Get(away).Movement, "範囲の外にいる巣の敵は出ない")
+	assert.Equal(t, rawschema.Converge, world.Components.SoloAI.Get(lost).Movement, "範囲の中でうろつく巣の敵は、近くても守りにせず襲撃に出す")
+	for _, g := range guards {
+		assert.Equal(t, rawschema.Territorial, world.Components.SoloAI.Get(g).Movement, "スポナーに近い巣の敵は守りとして残る")
 	}
-	assert.False(t, world.Components.Sleeping.Has(player), "波で目を覚ます")
-	assert.Contains(t, logTexts(world), "They are coming out of the dark.", "波が来たことをログで知らせる")
+	assert.Equal(t, len(guards)+2, nestCount(world, spawner), "巣に残るのは、守りと範囲の外の巣の敵。うろつく巣の敵も数え、倒れた巣の敵と襲撃に出た敵は数えない")
+	assert.Equal(t, raid+query.SpawnerRaidEvery, sp.NextRaid, "次の襲撃は5日後")
+	assert.False(t, world.Components.Sleeping.Has(player), "襲撃で目を覚ます")
+	assert.Contains(t, logTexts(world), "They are coming out of the dark.")
 }
 
-func TestRaidSystem_寝ていなければ行動を止めない(t *testing.T) {
+func TestRaidSystem_次の襲撃のターンを過ぎていたら襲撃せず次の周期へ進める(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	world.Components.Activity.Add(player, activity.NewActivity(gc.BehaviorRest, 10))
-	query.GetGameTime(world).TotalTurns = firstWaveTurn
+	at := world.Components.GridElement.Get(player).Add(consts.Coord[consts.Tile]{Y: -20})
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", at.X, at.Y)
+	require.NoError(t, err)
+	for i := range spawnerCap(world, spawner) / spawnerGuardShare {
+		_, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 1, Y: consts.Tile(i) - 1}), "stray_dog")
+		require.NoError(t, err)
+	}
+	enemy, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 5}), "stray_dog")
+	require.NoError(t, err)
+	raid := query.FirstRaidTurn(spawnerAppearTurn)
+	query.GetGameTime(world).TotalTurns = raid + 1
 
 	require.NoError(t, (&RaidSystem{}).Update(world))
 
-	require.NotEmpty(t, raiderTiles(world))
-	assert.True(t, world.Components.Activity.Has(player), "眠り以外の行動は続く")
+	assert.Equal(t, rawschema.Territorial, world.Components.SoloAI.Get(enemy).Movement, "過ぎた襲撃は起こさない")
+	assert.Equal(t, raid+query.SpawnerRaidEvery, world.Components.EnemySpawner.Get(spawner).NextRaid, "次の周期の襲撃の時へ進める")
+
+	query.GetGameTime(world).TotalTurns = raid + query.SpawnerRaidEvery
+	require.NoError(t, (&RaidSystem{}).Update(world))
+	assert.Equal(t, rawschema.Converge, world.Components.SoloAI.Get(enemy).Movement, "次の周期には襲撃に来る")
 }
 
-func TestRaidSystem_キューブが無ければプレイヤーを囲んで湧かせる(t *testing.T) {
+func TestRaidSystem_同じターンに壊れたスポナーは襲撃に出さない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
-	cube, ok := query.ActiveCube(world)
-	require.True(t, ok)
-	world.ECS.RemoveEntity(cube)
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	center := world.Components.GridElement.Get(player).Coord
-	query.GetGameTime(world).TotalTurns = firstWaveTurn
+	at := world.Components.GridElement.Get(player).Add(consts.Coord[consts.Tile]{Y: -20})
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", at.X, at.Y)
+	require.NoError(t, err)
+	enemy, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 3}), "stray_dog")
+	require.NoError(t, err)
+	world.Components.Dead.Add(spawner, &gc.Dead{})
+	query.GetGameTime(world).TotalTurns = query.FirstRaidTurn(spawnerAppearTurn)
 
 	require.NoError(t, (&RaidSystem{}).Update(world))
 
-	raiders := raiderTiles(world)
-	require.NotEmpty(t, raiders)
-	for _, c := range raiders {
-		d := geometry.ChebyshevDistance(center, c)
-		assert.True(t, d >= int(raidSpawnMin) && d <= int(raidSpawnMax), "プレイヤーを囲む輪に湧く: %v は %d 離れている", c, d)
-	}
+	assert.Equal(t, rawschema.Territorial, world.Components.SoloAI.Get(enemy).Movement)
+	assert.Empty(t, logTexts(world))
 }
 
-func TestRaidSystem_畳んだキューブも囲んで湧かせる(t *testing.T) {
+func TestRaidSystem_スポナーが2つなら2つとも襲撃に来る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
-	cube, ok := query.ActiveCube(world)
-	require.True(t, ok)
-	require.False(t, world.Components.Deployed.Has(cube), "前提: 開始時のキューブは畳んである")
-	center := world.Components.GridElement.Get(cube).Coord
-	query.GetGameTime(world).TotalTurns = firstWaveTurn
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	base := world.Components.GridElement.Get(player).Coord
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+	first, err := lifecycle.SpawnProp(world, "enemy_spawner", base.X-15, base.Y-20)
+	require.NoError(t, err)
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn + query.SpawnerRaidEvery
+	second, err := lifecycle.SpawnProp(world, "enemy_spawner", base.X+15, base.Y-20)
+	require.NoError(t, err)
+	for i := range spawnerCap(world, first) / spawnerGuardShare {
+		_, err := lifecycle.SpawnNestEnemy(world, first, world.Components.GridElement.Get(first).Add(consts.Coord[consts.Tile]{X: 1, Y: consts.Tile(i) - 1}), "stray_dog")
+		require.NoError(t, err)
+	}
+	for i := range spawnerCap(world, second) / spawnerGuardShare {
+		_, err := lifecycle.SpawnNestEnemy(world, second, world.Components.GridElement.Get(second).Add(consts.Coord[consts.Tile]{X: 1, Y: consts.Tile(i) - 1}), "stray_dog")
+		require.NoError(t, err)
+	}
+	a, err := lifecycle.SpawnNestEnemy(world, first, base.Add(consts.Coord[consts.Tile]{X: -10, Y: -20}), "stray_dog")
+	require.NoError(t, err)
+	b, err := lifecycle.SpawnNestEnemy(world, second, base.Add(consts.Coord[consts.Tile]{X: 10, Y: -20}), "stray_dog")
+	require.NoError(t, err)
+	// 1つ目の最初の襲撃を飛ばして2回目に合わせる。2つ目の最初の襲撃と同じ日になる
+	query.GetGameTime(world).TotalTurns = query.FirstRaidTurn(spawnerAppearTurn) + 1
+	require.NoError(t, (&RaidSystem{}).Update(world))
+	query.GetGameTime(world).TotalTurns = query.FirstRaidTurn(spawnerAppearTurn + query.SpawnerRaidEvery)
 
 	require.NoError(t, (&RaidSystem{}).Update(world))
 
-	raiders := raiderTiles(world)
-	require.NotEmpty(t, raiders)
-	for _, c := range raiders {
-		d := geometry.ChebyshevDistance(center, c)
-		assert.True(t, d >= int(raidSpawnMin) && d <= int(raidSpawnMax), "畳んだキューブを囲む輪に湧く: %v は %d 離れている", c, d)
-	}
+	assert.Equal(t, rawschema.Converge, world.Components.SoloAI.Get(a).Movement)
+	assert.Equal(t, rawschema.Converge, world.Components.SoloAI.Get(b).Movement)
 }
 
-func TestRaidSystem_地上にいなければ予告だけする(t *testing.T) {
+func TestRaidSystem_襲撃の日の夜明けにスポナーがあれば予告する(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	require.NoError(t, drv.Start(world))
+	raidDawn := 6 * gc.TurnsPerDay
+
+	query.GetGameTime(world).TotalTurns = raidDawn
+	require.NoError(t, (&RaidSystem{}).Update(world))
+	assert.Empty(t, logTexts(world), "スポナーが無ければ予告しない")
+
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+	spawnerAt := world.Components.GridElement.Get(player).Add(consts.Coord[consts.Tile]{Y: -20})
+	_, err = lifecycle.SpawnProp(world, "enemy_spawner", spawnerAt.X, spawnerAt.Y)
+	require.NoError(t, err)
+	query.GetGameTime(world).TotalTurns = raidDawn
+	require.NoError(t, (&RaidSystem{}).Update(world))
+	assert.Equal(t, []string{"Something is gathering in the snow. They will come tonight."}, logTexts(world))
+}
+
+func TestRaidSystem_地上にいなければ何もしない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 25, Y: 25}, "ash")
 	require.NoError(t, err)
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", 10, 10)
+	require.NoError(t, err)
+	enemy, err := lifecycle.SpawnNestEnemy(world, spawner, consts.Coord[consts.Tile]{X: 12, Y: 10}, "stray_dog")
+	require.NoError(t, err)
 
 	query.GetGameTime(world).TotalTurns = 6 * gc.TurnsPerDay
 	require.NoError(t, (&RaidSystem{}).Update(world))
-	assert.Equal(t, []string{"Something is gathering in the snow. They will come tonight."}, logTexts(world), "予告は地上の外でも出す")
-
-	raider, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 30, Y: 30}, "stray_dog")
-	require.NoError(t, err)
-	world.Components.SoloAI.Get(raider).Movement = rawschema.Converge
-
-	query.GetGameTime(world).TotalTurns = firstWaveTurn
+	query.GetGameTime(world).TotalTurns = query.FirstRaidTurn(spawnerAppearTurn)
 	require.NoError(t, (&RaidSystem{}).Update(world))
-	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 30, Y: 30}}, raiderTiles(world), "地上の外では波を湧かせない")
+
+	assert.Empty(t, logTexts(world), "予告も出さない")
+	assert.Equal(t, rawschema.Territorial, world.Components.SoloAI.Get(enemy).Movement, "襲撃にも出さない")
 }
 
-func TestRaidSystem_視界の中には湧かせず輪を外へ広げる(t *testing.T) {
+func TestRaidSystem_夜が明けても襲撃に出た敵は襲撃の動きのまま残る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
-	cube, ok := query.ActiveCube(world)
-	require.True(t, ok)
-	world.Components.Deployed.Add(cube, &gc.Deployed{})
-	center := world.Components.GridElement.Get(cube).Coord
-	const seen = 30
-	visible := query.GetVisionState(world).VisibleTiles
-	for y := center.Y - seen; y <= center.Y+seen; y++ {
-		for x := center.X - seen; x <= center.X+seen; x++ {
-			visible[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}}] = true
-		}
-	}
-	query.GetGameTime(world).TotalTurns = firstWaveTurn
-
-	require.NoError(t, (&RaidSystem{}).Update(world))
-
-	raiders := raiderTiles(world)
-	require.NotEmpty(t, raiders)
-	for _, c := range raiders {
-		assert.Greater(t, geometry.ChebyshevDistance(center, c), seen, "見えている所には湧かない: %v", c)
-	}
-}
-
-func TestRaidSystem_キューブから離れたプレイヤーのそばには湧かせない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
-	require.NoError(t, drv.Start(world))
-	cube, ok := query.ActiveCube(world)
-	require.True(t, ok)
-	center := world.Components.GridElement.Get(cube).Coord
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	playerAt := center.Add(consts.Coord[consts.Tile]{X: 20})
-	world.Components.GridElement.Get(player).Coord = playerAt
-	query.InvalidateSpatialIndex(world)
-	// 最初の輪のうちプレイヤーから離れたマスを全て見えている扱いにし、残りをプレイヤーの近くのマスだけにする
-	visible := query.GetVisionState(world).VisibleTiles
-	for y := center.Y - raidSpawnMax; y <= center.Y+raidSpawnMax; y++ {
-		for x := center.X - raidSpawnMax; x <= center.X+raidSpawnMax; x++ {
-			c := consts.Coord[consts.Tile]{X: x, Y: y}
-			if geometry.ChebyshevDistance(c, playerAt) >= int(raidPlayerMin) {
-				visible[gc.GridElement{Coord: c}] = true
-			}
-		}
+	at := world.Components.GridElement.Get(player).Add(consts.Coord[consts.Tile]{Y: -20})
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", at.X, at.Y)
+	require.NoError(t, err)
+	for i := range spawnerCap(world, spawner) / spawnerGuardShare {
+		_, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 1, Y: consts.Tile(i) - 1}), "stray_dog")
+		require.NoError(t, err)
 	}
-	query.GetGameTime(world).TotalTurns = firstWaveTurn
-
+	enemy, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 5}), "stray_dog")
+	require.NoError(t, err)
+	query.GetGameTime(world).TotalTurns = query.FirstRaidTurn(spawnerAppearTurn)
 	require.NoError(t, (&RaidSystem{}).Update(world))
-
-	raiders := raiderTiles(world)
-	require.NotEmpty(t, raiders)
-	for _, c := range raiders {
-		assert.GreaterOrEqual(t, geometry.ChebyshevDistance(playerAt, c), int(raidPlayerMin), "プレイヤーの近くには湧かない: %v", c)
-	}
-}
-
-func TestRaidSystem_夜が明けても湧いた敵は襲撃の動きのまま残る(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
-	require.NoError(t, drv.Start(world))
-	cube, ok := query.ActiveCube(world)
-	require.True(t, ok)
-	world.Components.Deployed.Add(cube, &gc.Deployed{})
-	query.GetGameTime(world).TotalTurns = firstWaveTurn
-	require.NoError(t, (&RaidSystem{}).Update(world))
-	spawned := raiderTiles(world)
-	require.NotEmpty(t, spawned)
 
 	query.GetGameTime(world).TotalTurns = 7 * gc.TurnsPerDay
 	require.NoError(t, (&RaidSystem{}).Update(world))
 
-	assert.Equal(t, spawned, raiderTiles(world))
+	assert.Equal(t, rawschema.Converge, world.Components.SoloAI.Get(enemy).Movement)
 }
 
-func TestRunTurnEndSystems_登録したRaidSystemが波を湧かせる(t *testing.T) {
+func TestRunTurnEndSystems_登録したスポナーと襲撃のシステムが働く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
-	query.GetGameTime(world).TotalTurns = firstWaveTurn
 	updaters, _ := InitializeSystems(world)
-	name := (&RaidSystem{}).String()
-	sys, ok := updaters[name].(*RaidSystem)
-	require.True(t, ok, "InitializeSystems に登録する")
-	world.Updaters = map[string]w.Updater{name: sys}
+	world.Updaters = map[string]w.Updater{}
+	for _, name := range []string{(&EnemySpawnerSystem{}).String(), (&RaidSystem{}).String()} {
+		sys, ok := updaters[name]
+		require.True(t, ok, "InitializeSystems に %s を登録する", name)
+		world.Updaters[name] = sys
+	}
 
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
 	require.NoError(t, runTurnEndSystems(world))
-	assert.NotEmpty(t, raiderTiles(world))
+	require.NotEmpty(t, spawnerEntities(world), "スポナーが現れる")
+
+	query.GetGameTime(world).TotalTurns = query.FirstRaidTurn(spawnerAppearTurn)
+	require.NoError(t, runTurnEndSystems(world))
+	assert.NotEmpty(t, raiderTiles(world), "襲撃に来る")
+}
+
+func spawnerEntities(world w.World) []ecs.Entity {
+	var out []ecs.Entity
+	q := ecs.NewFilter1[gc.EnemySpawner](world.ECS).Query()
+	for q.Next() {
+		out = append(out, q.Entity())
+	}
+	return out
 }
 
 func raiderTiles(world w.World) []consts.Coord[consts.Tile] {

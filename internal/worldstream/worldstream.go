@@ -3,6 +3,7 @@ package worldstream
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -10,7 +11,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// TranslateAllEntities は GridElement を持つ全エンティティの位置を dx,dy タイル平行移動する。
+// TranslateAllEntities は GridElement を持つ全エンティティの位置と、SoloAI の縄張りの中心 Origin を dx,dy タイル平行移動する。
 //
 // 帯シフト時のリベースの原子操作。リベースはプレイヤーを帯の中央へ戻し、帯ローカル座標を有界に保つ。
 // バックパック/装備アイテムは GridElement を持たないため対象外で、クエリで自然に除外される。
@@ -22,6 +23,24 @@ func TranslateAllEntities(world w.World, dx, dy consts.Tile) {
 		grid := world.Components.GridElement.Get(q.Entity())
 		grid.X += dx
 		grid.Y += dy
+	}
+	aq := query.ActiveFilter1[gc.SoloAI](world).Query()
+	for aq.Next() {
+		solo := aq.Get()
+		solo.Origin.X += dx
+		solo.Origin.Y += dy
+	}
+}
+
+// ReleaseTerritoriesOutside は縄張りの中心が帯の外へ出た縄張りの敵を、うろつく敵にする。流れたスポナーの巣の敵が帯の端で
+// 立ち尽くさないようにする
+func ReleaseTerritoriesOutside(world w.World, height consts.Tile) {
+	q := query.ActiveFilter1[gc.SoloAI](world).Query()
+	for q.Next() {
+		solo := q.Get()
+		if solo.Movement == rawschema.Territorial && (solo.Origin.Y < 0 || solo.Origin.Y >= height) {
+			solo.Movement = rawschema.Wander
+		}
 	}
 }
 

@@ -58,6 +58,9 @@ func InitializeSystems(world w.World) (map[string]w.Updater, map[string]w.Render
 	deployedFuelSystem := &DeployedFuelSystem{}
 	updaters[deployedFuelSystem.String()] = deployedFuelSystem
 
+	enemySpawnerSystem := &EnemySpawnerSystem{}
+	updaters[enemySpawnerSystem.String()] = enemySpawnerSystem
+
 	raidSystem := &RaidSystem{}
 	updaters[raidSystem.String()] = raidSystem
 

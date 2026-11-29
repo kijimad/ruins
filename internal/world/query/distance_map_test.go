@@ -38,6 +38,29 @@ func TestBuildDistanceMap(t *testing.T) {
 		assert.False(t, ok, "壁の向こうは届かない")
 	})
 
+	t.Run("スポナーは HP を持っていても壁として数え、群れは回り道を下る", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		si := GetSpatialIndex(world)
+		si.Built, si.MapWidth, si.MapHeight = true, 3, 2
+		si.Blocked = map[gc.GridElement]bool{{Coord: at(1, 0)}: true}
+		si.Characters = map[gc.GridElement]ecs.Entity{}
+		spawner := world.ECS.NewEntity()
+		world.Components.Prop.Add(spawner, &gc.Prop{})
+		world.Components.HP.Add(spawner, &gc.HP{})
+		world.Components.EnemySpawner.Add(spawner, &gc.EnemySpawner{})
+		world.Components.GridElement.Add(spawner, &gc.GridElement{Coord: at(1, 0)})
+
+		m := &gc.DistanceMap{}
+		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)}, cubeRule)
+		_, ok := m.Dist(at(1, 0))
+		assert.False(t, ok, "スポナーのマスは道に入らない")
+		d, ok := m.Dist(at(2, 0))
+		require.True(t, ok)
+		assert.Equal(t, int32(2), d, "下の段を回り道して着く")
+		assert.Equal(t, []consts.Coord[consts.Tile]{at(1, 1)}, m.Steps(at(2, 0), nil), "スポナーの奥から下る一歩は回り道の側")
+	})
+
 	t.Run("襲撃の敵の規則では、狙うプレイヤー側のマスは軽く、敵同士と中立のマスは重い", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)

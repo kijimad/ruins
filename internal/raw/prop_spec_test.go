@@ -115,6 +115,45 @@ Depth = "decal"
 	assert.Contains(t, entitySpec.Interactable.Interactions, gc.InteractionPortalNext)
 }
 
+func TestNewPropSpec_スポナーの欄がある置物だけスポナーになる(t *testing.T) {
+	t.Parallel()
+	str := `
+[[Props]]
+Name = "スポナー"
+id = "スポナー"
+Description = "敵を呼ぶ"
+SeeThrough = true
+
+[Props.SpriteRender]
+SpriteSheetName = "field"
+SpriteKey = "warp_next"
+Depth = "decal"
+
+[Props.EnemySpawner]
+
+[[Props]]
+Name = "岩"
+id = "岩"
+Description = "ただの岩"
+SeeThrough = true
+
+[Props.SpriteRender]
+SpriteSheetName = "field"
+SpriteKey = "rock"
+Depth = "decal"
+`
+	raws, err := DecodeRaws(str)
+	require.NoError(t, err)
+
+	spawner, err := NewPropSpec(raws, "スポナー")
+	require.NoError(t, err)
+	rock, err := NewPropSpec(raws, "岩")
+	require.NoError(t, err)
+
+	assert.Equal(t, &gc.EnemySpawner{}, spawner.EnemySpawner, "暦は置く時に決める")
+	assert.Nil(t, rock.EnemySpawner)
+}
+
 func TestNewPropSpec_収納の重量表記が不正だとエラー(t *testing.T) {
 	t.Parallel()
 	str := `
