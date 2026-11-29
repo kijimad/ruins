@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/save"
@@ -152,10 +153,18 @@ func TestLoadSlotChoice_読めないセーブはロードのメニューの上�
 	require.NoError(t, saveManager.SaveWorld(testutil.InitTestWorld(t), "slot1"))
 	tamperSaves(t, dir)
 
-	world := testutil.InitTestWorld(t)
+	world := testutil.InitTestWorld(t, testutil.WithUI())
 	tr, err := loadSlotChoice(world, saveManager, "slot1").Run(world)
 	require.NoError(t, err)
-	require.Equal(t, es.TransPush, tr.Type)
+	require.Equal(t, es.TransPush, tr.Type, "ロードのメニューの上に読み込み中の画面を重ねる")
+	require.Len(t, tr.NewStateFuncs, 1)
+	loading, err := tr.NewStateFuncs[0]()
+	require.NoError(t, err)
+	require.NoError(t, loading.Draw(world, ebiten.NewImage(960, 720)))
+
+	tr, err = loading.Update(world)
+	require.NoError(t, err)
+	require.Equal(t, es.TransSwitch, tr.Type, "読み込み中の画面を知らせに替える")
 	require.Len(t, tr.NewStateFuncs, 1)
 	state, err := tr.NewStateFuncs[0]()
 	require.NoError(t, err)

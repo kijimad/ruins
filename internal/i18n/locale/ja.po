@@ -6865,3 +6865,6 @@ msgstr "襲撃で目が覚めた"
 
 msgid "Something has taken root to the north. A swarm may come from it."
 msgstr "北に何かが根を下ろした。そこから群れが襲ってくるかもしれない"
+
+msgid "Loading..."
+msgstr "読み込み中…"
