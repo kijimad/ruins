@@ -8,6 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -58,4 +59,22 @@ func TestPlaceFacilityAt_プレイヤーのいる区画には置かない(t *tes
 	err = PlaceFacilityAt(world, "nest", at.X, at.Y, consts.MinDanger, 1)
 
 	require.ErrorIs(t, err, errFacilityOverPlayer)
+}
+
+func TestKeepGroundTiles_下地のマスに今あるタイルを置き直す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnTile(world, "snow", 0, 0, nil)
+	require.NoError(t, err)
+	cells := [][]maptemplate.MapCell{{
+		{Terrain: maptemplate.GroundTerrain},
+		{Terrain: maptemplate.GroundTerrain},
+		{Terrain: "wall_rubble_1"},
+	}}
+
+	got := keepGroundTiles(world, (&tileIndex{world: world, loX: 0, hiX: 3}).get(), cells, 0, 0)
+
+	assert.Equal(t, []string{"snow", groundFallbackTile, "wall_rubble_1"}, []string{got[0][0].Terrain, got[0][1].Terrain, got[0][2].Terrain},
+		"今あるタイルを残し、無ければ土にし、下地でないマスは絵のタイルのまま")
+	assert.Equal(t, maptemplate.GroundTerrain, cells[0][0].Terrain, "読み込んだ絵は書き換えない")
 }
