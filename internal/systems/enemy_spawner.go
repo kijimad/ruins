@@ -2,6 +2,7 @@ package systems
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -22,7 +23,7 @@ const (
 	nestEnemyTable = "nest"
 	// nestFacility は巣の建物の絵の施設の id
 	nestFacility = "nest"
-	// enemySpawnerProp は開けた地面に置くスポナーの置物の id
+	// enemySpawnerProp はスポナーの置物の id
 	enemySpawnerProp = "enemy_spawner"
 	// nestSpacing は巣どうしを離すチェビシェフ距離
 	nestSpacing consts.Tile = 30
@@ -46,8 +47,8 @@ const (
 	spawnerGuardShare = 4
 )
 
-// errNestWithoutSpawner は巣の建物の絵にスポナーが無いことを表す
-var errNestWithoutSpawner = errors.New("nest facility has no enemy spawner")
+// errNestWithoutSpawner は施設の絵にスポナーが無いことを表す
+var errNestWithoutSpawner = errors.New("facility has no enemy spawner")
 
 // EnemySpawnerSystem はスポナーを出し、スポナーが敵を足す。地上が現ステージのときだけ働く
 type EnemySpawnerSystem struct{}
@@ -153,7 +154,7 @@ func placeNest(world w.World, center consts.Coord[consts.Tile]) (ecs.Entity, boo
 		}
 		spawner, ok := findPlacedSpawner(world, ox, oy, width, height)
 		if !ok {
-			return ecs.Entity{}, false, errNestWithoutSpawner
+			return ecs.Entity{}, false, fmt.Errorf("%w: %s", errNestWithoutSpawner, nestFacility)
 		}
 		return spawner, true, nil
 	}
