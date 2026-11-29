@@ -661,6 +661,41 @@ func TestPlanTerritorialAction_遠くで壁に向かい探しきれず近づく�
 	assert.Equal(t, rawschema.Wander, solo.Movement, "壁の前で待ち続けて毎手番探し直さない")
 }
 
+func TestCloserStep(t *testing.T) {
+	t.Parallel()
+	from := consts.Coord[consts.Tile]{X: 50, Y: 50}
+	origin := consts.Coord[consts.Tile]{X: 90, Y: 10}
+	tests := []struct {
+		name    string
+		blocked []consts.Coord[consts.Tile]
+		want    territoryStep
+		wantAt  consts.Coord[consts.Tile]
+	}{
+		{"真っすぐ近づく北東へ進む", nil, territoryMove, consts.Coord[consts.Tile]{X: 51, Y: 49}},
+		{"北東が壁なら縦か横へ滑る", []consts.Coord[consts.Tile]{{X: 51, Y: 49}}, territoryMove, consts.Coord[consts.Tile]{X: 50, Y: 49}},
+		{"北と東が壁で北東の角を抜けられなければ道を失う", []consts.Coord[consts.Tile]{{X: 50, Y: 49}, {X: 51, Y: 50}}, territoryLost, consts.Coord[consts.Tile]{}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			entity := setupTestAI(t, world, int(from.X), int(from.Y), &gc.SoloAI{Movement: rawschema.Territorial})
+			si := query.GetSpatialIndex(world)
+			si.Built, si.MapWidth, si.MapHeight = true, 120, 120
+			si.Characters = map[gc.GridElement]ecs.Entity{}
+			si.Blocked = map[gc.GridElement]bool{}
+			for _, c := range tt.blocked {
+				si.Blocked[gc.GridElement{Coord: c}] = true
+			}
+
+			at, got := closerStep(world, entity, from, origin)
+
+			assert.Equal(t, tt.want, got)
+			assert.Equal(t, tt.wantAt, at)
+		})
+	}
+}
+
 func TestPlanTerritorialAction_縄張りへ戻る道が無ければうろつく敵になる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

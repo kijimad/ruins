@@ -82,22 +82,38 @@ func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coor
 	return consts.Coord[consts.Tile]{}, territoryLost
 }
 
-// closerStep は from の隣のうち、中心 origin とのチェビシェフ距離が縮むマスへ進む。縮むマスがほかのキャラクターに
-// 塞がれているだけなら待つ。縮むマスが全て壁か閉じた扉なら、探すマスの上限の中で道を見つけられず、近づく一歩も無いので、
-// 道を失ったとみなす。待ち続けると、手番ごとに上限までのマスを探し直すことになる
+// closerStep は from の隣のうち、中心 origin へ近づくマスへ進む。チェビシェフ距離が縮むマスを先に、縮まなくても中心との
+// 縦か横の差の片方が縮み、もう片方が増えないマスを次に試す。斜めの位置で、真っすぐ近づく1マスが壁でも、縦か横へ滑って
+// 回り込めるようにする。近づくマスがほかのキャラクターに塞がれているだけなら待つ。近づくマスが全て壁か閉じた扉か、
+// 斜めの角を抜けられないマスなら、探すマスの上限の中で道を見つけられず、近づく一歩も無いので、道を失ったとみなす。
+// 待ち続けると、手番ごとに上限までのマスを探し直すことになる
 func closerStep(world w.World, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], territoryStep) {
 	si := query.GetSpatialIndex(world)
 	d := geometry.ChebyshevDistance(from, origin)
+	dx, dy := geometry.Abs(origin.X-from.X), geometry.Abs(origin.Y-from.Y)
+	closer := func(next consts.Coord[consts.Tile]) bool {
+		return geometry.ChebyshevDistance(next, origin) < d
+	}
+	slides := func(next consts.Coord[consts.Tile]) bool {
+		nx, ny := geometry.Abs(origin.X-next.X), geometry.Abs(origin.Y-next.Y)
+		return (nx < dx && ny <= dy) || (ny < dy && nx <= dx)
+	}
 	result := territoryLost
-	for _, dir := range territoryDirs {
-		next := from.Add(dir)
-		if geometry.ChebyshevDistance(next, origin) >= d || si.IsBlocked(next) {
-			continue
+	for _, toward := range []func(consts.Coord[consts.Tile]) bool{closer, slides} {
+		for _, dir := range territoryDirs {
+			next := from.Add(dir)
+			if !toward(next) || si.IsBlocked(next) {
+				continue
+			}
+			// 斜めは、縦横の隣の2マスがどちらも塞がっていれば抜けない。壁と同じく長く続く塞がりに数える
+			if dir.X != 0 && dir.Y != 0 && si.IsBlocked(from.Add(consts.Coord[consts.Tile]{X: dir.X})) && si.IsBlocked(from.Add(consts.Coord[consts.Tile]{Y: dir.Y})) {
+				continue
+			}
+			if activity.CanMoveTo(world, next, from, mover) {
+				return next, territoryMove
+			}
+			result = territoryWait
 		}
-		if activity.CanMoveTo(world, next, from, mover) {
-			return next, territoryMove
-		}
-		result = territoryWait
 	}
 	return consts.Coord[consts.Tile]{}, result
 }
