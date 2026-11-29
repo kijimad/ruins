@@ -26,7 +26,7 @@ const (
 	territoryMove territoryStep = "move"
 	// territoryWait はその手番は待つ。最初の一歩をほかのキャラクターが塞いでいる
 	territoryWait territoryStep = "wait"
-	// territoryLost は壁に閉ざされて縄張りへ戻る道が無い
+	// territoryLost は壁か閉じた扉に閉ざされて縄張りへ戻る道が無い
 	territoryLost territoryStep = "lost"
 )
 
