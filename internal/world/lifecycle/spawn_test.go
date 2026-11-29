@@ -3,6 +3,10 @@ package lifecycle
 import (
 	"testing"
 
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"github.com/kijimaD/ruins/internal/resources"
+	"golang.org/x/image/font/basicfont"
+
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -595,26 +599,41 @@ func TestSpawnStorageItem_countが0以下だとエラーになる(t *testing.T) 
 
 func TestSpawnSplashText_画面中央にスプラッシュ効果を生成する(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	world.Resources.SetScreenDimensions(800, 600)
-
-	SpawnSplashText(world, "はじまり")
-
-	var found *gc.SplashTextEffect
-	entityCount := 0
-	q := ecs.NewFilter1[gc.VisualEffects](world.ECS).Query()
-	for q.Next() {
-		entityCount++
-		effects := world.Components.VisualEffects.Get(q.Entity()).Effects
-		for _, effect := range effects {
-			if e, ok := effect.(*gc.SplashTextEffect); ok {
-				found = e
-			}
-		}
+	face := text.NewGoXFace(basicfont.Face7x13)
+	tests := []struct {
+		name     string
+		textRes  *resources.TextResources
+		wantFace text.Face
+	}{
+		{name: "フォントが無いとフェイス無しで生成する", textRes: nil, wantFace: nil},
+		{name: "フォントがあればスプラッシュのフェイスを使う", textRes: &resources.TextResources{SplashFontFace: face}, wantFace: face},
 	}
-	require.Equal(t, 1, entityCount, "専用エンティティを1つだけ生成する")
-	require.NotNil(t, found, "エフェクトエンティティが生成される")
-	assert.Equal(t, "はじまり", found.Text, "指定した文字列を表示する")
-	assert.Equal(t, gc.NewSplashTextEffect("はじまり", nil, 800, 600).Offset, found.Offset, "画面サイズに応じたオフセットになる")
-	assert.Nil(t, found.Face, "フォント未ロードの環境でもnilで生成できる")
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			world.Resources.SetScreenDimensions(800, 600)
+			world.Resources.UIResources.Text = tt.textRes
+
+			SpawnSplashText(world, "はじまり")
+
+			var found *gc.SplashTextEffect
+			entityCount := 0
+			q := ecs.NewFilter1[gc.VisualEffects](world.ECS).Query()
+			for q.Next() {
+				entityCount++
+				effects := world.Components.VisualEffects.Get(q.Entity()).Effects
+				for _, effect := range effects {
+					if e, ok := effect.(*gc.SplashTextEffect); ok {
+						found = e
+					}
+				}
+			}
+			require.Equal(t, 1, entityCount, "専用エンティティを1つだけ生成する")
+			require.NotNil(t, found, "エフェクトエンティティが生成される")
+			assert.Equal(t, "はじまり", found.Text)
+			assert.Equal(t, consts.Coord[float64]{X: 400, Y: 240}, found.Offset)
+			assert.Equal(t, tt.wantFace, found.Face)
+		})
+	}
 }
