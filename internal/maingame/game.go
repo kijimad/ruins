@@ -73,12 +73,15 @@ func (game *MainGame) Update() error {
 	region := trace.StartRegion(context.Background(), "Update")
 	defer region.End()
 
-	game.tickPlayTime()
+	// 裏で世界に触れている間は、世界に触れる処理を止め、一番上のステートの更新だけを回す
+	if !game.worldBusy() {
+		game.tickPlayTime()
 
-	// デバッグ表示をトグルする
-	if ebiten.IsKeyPressed(ebiten.KeyShift) && inpututil.IsKeyJustPressed(ebiten.KeyTab) {
-		// パフォーマンスモニターは攻略に関係ないのでトグルできてよい
-		game.World.Resources.Config.ShowMonitor = !game.World.Resources.Config.ShowMonitor
+		// デバッグ表示をトグルする
+		if ebiten.IsKeyPressed(ebiten.KeyShift) && inpututil.IsKeyJustPressed(ebiten.KeyTab) {
+			// パフォーマンスモニターは攻略に関係ないのでトグルできてよい
+			game.World.Resources.Config.ShowMonitor = !game.World.Resources.Config.ShowMonitor
+		}
 	}
 
 	if err := game.StateMachine.Update(game.World); err != nil {
@@ -91,6 +94,16 @@ func (game *MainGame) Update() error {
 	}
 
 	return nil
+}
+
+// worldBusy は一番上のステートが裏のゴルーチンで世界に触れているかを返す
+func (game *MainGame) worldBusy() bool {
+	states := game.StateMachine.GetStates()
+	if len(states) == 0 {
+		return false
+	}
+	b, ok := states[len(states)-1].(es.WorldBusy)
+	return ok && b.WorldBusy()
 }
 
 // tickPlayTime はラン進行中だけ累積プレイ実時間を進める。プレイヤー不在のメインメニューは数えない。
@@ -108,10 +121,16 @@ func (game *MainGame) Draw(screen *ebiten.Image) {
 	region := trace.StartRegion(context.Background(), "Draw")
 	defer region.End()
 
-	game.renderer.Draw(screen, game.StateMachine.GetStates(), game.World)
+	states := game.StateMachine.GetStates()
+	busy := game.worldBusy()
+	// 裏で世界に触れている間は、下に積まれたステートが世界を読まないよう、一番上だけを描く
+	if busy {
+		states = states[len(states)-1:]
+	}
+	game.renderer.Draw(screen, states, game.World)
 
 	// パフォーマンスモニターは最前面のデバッグ表示なので、ポスト処理の外で screen へ直に描く。
-	if game.World.Resources.Config.ShowMonitor {
+	if !busy && game.World.Resources.Config.ShowMonitor {
 		ebitenutil.DebugPrint(screen, getPerformanceInfo())
 	}
 }

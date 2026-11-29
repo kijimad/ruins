@@ -9,6 +9,8 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	gs "github.com/kijimaD/ruins/internal/states"
+	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -88,4 +90,50 @@ func TestGetPerformanceInfo_GC実施後は経過時間を表示する(t *testing
 		info,
 	)
 	assert.NotContains(t, info, "N/A", "直前にGCしているのでLastGCはN/Aにならない")
+}
+
+// busyState は WorldBusy を満たす試験用のステート
+type busyState struct {
+	es.BaseState[w.World]
+	busy bool
+}
+
+func (s *busyState) OnStart(w.World) error  { return nil }
+func (s *busyState) OnStop(w.World) error   { return nil }
+func (s *busyState) OnPause(w.World) error  { return nil }
+func (s *busyState) OnResume(w.World) error { return nil }
+func (s *busyState) Update(w.World) (es.Transition[w.World], error) {
+	return es.Transition[w.World]{Type: es.TransNone}, nil
+}
+func (s *busyState) Draw(w.World, *ebiten.Image) error { return nil }
+func (s *busyState) WorldBusy() bool                   { return s.busy }
+
+// plainState は WorldBusy を満たさない試験用のステート
+type plainState struct {
+	es.BaseState[w.World]
+}
+
+func (s *plainState) OnStart(w.World) error  { return nil }
+func (s *plainState) OnStop(w.World) error   { return nil }
+func (s *plainState) OnPause(w.World) error  { return nil }
+func (s *plainState) OnResume(w.World) error { return nil }
+func (s *plainState) Update(w.World) (es.Transition[w.World], error) {
+	return es.Transition[w.World]{Type: es.TransNone}, nil
+}
+func (s *plainState) Draw(w.World, *ebiten.Image) error { return nil }
+
+func TestMainGame_worldBusy_一番上のステートが使用中と答えるときだけ真(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	got := map[string]bool{}
+	for name, s := range map[string]es.State[w.World]{
+		"使用中":          &busyState{busy: true},
+		"使用中でない":       &busyState{busy: false},
+		"使用中を答えないステート": &plainState{},
+	} {
+		sm, err := es.Init(s, world)
+		require.NoError(t, err)
+		got[name] = (&MainGame{World: world, StateMachine: sm}).worldBusy()
+	}
+	assert.Equal(t, map[string]bool{"使用中": true, "使用中でない": false, "使用中を答えないステート": false}, got)
 }

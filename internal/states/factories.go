@@ -111,15 +111,26 @@ func newGameOverworldState(world w.World) es.StateFactory[w.World] {
 	}
 }
 
-// newGameLoadingState は読み込み中の画面を出してから新規ゲームを始める。地上の生成は新規ゲームのステートの OnStart で
-// 行われ、読み込み中の画面の間に済む
+// newGameLoadingState は読み込み中の画面の裏で新規ゲームを始める。地上の生成は新規ゲームのステートの OnStart にあるので、
+// 裏で OnStart まで済ませ、状態機械にもう一度呼ばせない
 func newGameLoadingState() es.StateFactory[w.World] {
 	return NewLoadingState(func(world w.World) (es.Transition[w.World], error) {
-		return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newGameOverworldState(world)}}, nil
+		state, err := newGameOverworldState(world)()
+		if err != nil {
+			return es.Transition[w.World]{}, err
+		}
+		if err := state.OnStart(world); err != nil {
+			return es.Transition[w.World]{}, err
+		}
+		return es.Transition[w.World]{
+			Type:          es.TransSwitch,
+			NewStateFuncs: []es.StateFactory[w.World]{func() (es.State[w.World], error) { return state, nil }},
+			Started:       true,
+		}, nil
 	})
 }
 
-// ContinueLoadingState は読み込み中の画面を出してから、最新のセーブから続きを始める。
+// ContinueLoadingState は読み込み中の画面の裏で、最新のセーブから続きを始める。
 // セーブが無いときと読めないときは ContinueOrMainMenu のとおりメインメニューへ進む
 func ContinueLoadingState(saveManager *save.SerializationManager) es.StateFactory[w.World] {
 	return NewLoadingState(func(world w.World) (es.Transition[w.World], error) {

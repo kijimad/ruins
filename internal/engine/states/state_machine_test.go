@@ -451,3 +451,21 @@ func TestStateMachineTransitions(t *testing.T) {
 		assert.False(t, top.onPauseCalled)
 	})
 }
+
+func TestStateMachine_OnStart済みの遷移では新しいステートのOnStartを呼ばない(t *testing.T) {
+	t.Parallel()
+	for _, typ := range []TransType{TransPush, TransSwitch, TransReplace} {
+		world := TestWorld{Name: "TestWorld"}
+		initial := &TestState{name: "Initial"}
+		sm, err := Init[TestWorld](initial, world)
+		require.NoError(t, err)
+		started := &TestState{name: "Started"}
+		sm.lastTransition = Transition[TestWorld]{Type: typ, NewStateFuncs: []StateFactory[TestWorld]{func() (State[TestWorld], error) { return started, nil }}, Started: true}
+
+		require.NoError(t, sm.Update(world))
+
+		assert.Equal(t, started, sm.GetCurrentState(), "遷移の種類 %d", typ)
+		assert.False(t, started.onStartCalled, "遷移の種類 %d", typ)
+		assert.True(t, initial.onPauseCalled || initial.onStopCalled, "前のステートは止めるか一時停止する。遷移の種類 %d", typ)
+	}
+}

@@ -7,8 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
-	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/save"
@@ -160,9 +160,12 @@ func TestLoadSlotChoice_読めないセーブはロードのメニューの上�
 	require.Len(t, tr.NewStateFuncs, 1)
 	loading, err := tr.NewStateFuncs[0]()
 	require.NoError(t, err)
-	require.NoError(t, loading.Draw(world, ebiten.NewImage(960, 720)))
+	require.NoError(t, loading.OnStart(world))
 
-	tr, err = loading.Update(world)
+	require.Eventually(t, func() bool {
+		tr, err = loading.Update(world)
+		return err != nil || tr.Type != es.TransNone
+	}, 5*time.Second, time.Millisecond, "裏の読み込みが終わるまで更新を回す")
 	require.NoError(t, err)
 	require.Equal(t, es.TransSwitch, tr.Type, "読み込み中の画面を知らせに替える")
 	require.Len(t, tr.NewStateFuncs, 1)
