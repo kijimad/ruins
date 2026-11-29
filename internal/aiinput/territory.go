@@ -86,7 +86,8 @@ func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coor
 // 縦か横の差の片方が縮み、もう片方が増えないマスを次に試す。斜めの位置で、真っすぐ近づく1マスが壁でも、縦か横へ滑って
 // 回り込めるようにする。近づくマスがほかのキャラクターに塞がれているだけなら待つ。近づくマスが全て壁か閉じた扉か、
 // 斜めの角を抜けられないマスなら、探すマスの上限の中で道を見つけられず、近づく一歩も無いので、道を失ったとみなす。
-// 待ち続けると、手番ごとに上限までのマスを探し直すことになる
+// 待ち続けると、手番ごとに上限までのマスを探し直すことになる。どちらの一歩も、チェビシェフ距離と縦横の差の和の組を前より
+// 小さくするので、同じマスを行き来しない。中心と縦か横に並んだ位置では滑る一歩が無いので、近づく3マスが壁なら道を失う
 func closerStep(world w.World, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], territoryStep) {
 	si := query.GetSpatialIndex(world)
 	d := geometry.ChebyshevDistance(from, origin)

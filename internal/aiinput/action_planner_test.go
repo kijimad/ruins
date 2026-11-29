@@ -696,6 +696,44 @@ func TestCloserStep(t *testing.T) {
 	}
 }
 
+func TestCloserStep_近づくマスをほかのキャラクターが塞いでいるだけなら待つ(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	from := consts.Coord[consts.Tile]{X: 50, Y: 50}
+	entity := setupTestAI(t, world, int(from.X), int(from.Y), &gc.SoloAI{Movement: rawschema.Territorial})
+	si := query.GetSpatialIndex(world)
+	si.Built, si.MapWidth, si.MapHeight = true, 120, 120
+	si.Blocked = map[gc.GridElement]bool{}
+	other := world.ECS.NewEntity()
+	si.Characters = map[gc.GridElement]ecs.Entity{}
+	// 真北の中心へ近づく北西、北、北東の3マスをほかの敵が塞ぐ
+	for _, x := range []consts.Tile{49, 50, 51} {
+		si.Characters[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: 49}}] = other
+	}
+
+	_, got := closerStep(world, entity, from, consts.Coord[consts.Tile]{X: 50, Y: 10})
+
+	assert.Equal(t, territoryWait, got)
+}
+
+func TestCloserStep_中心の真南で北の3マスが壁なら道を失う(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	from := consts.Coord[consts.Tile]{X: 50, Y: 50}
+	entity := setupTestAI(t, world, int(from.X), int(from.Y), &gc.SoloAI{Movement: rawschema.Territorial})
+	si := query.GetSpatialIndex(world)
+	si.Built, si.MapWidth, si.MapHeight = true, 120, 120
+	si.Characters = map[gc.GridElement]ecs.Entity{}
+	si.Blocked = map[gc.GridElement]bool{}
+	for _, x := range []consts.Tile{49, 50, 51} {
+		si.Blocked[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: 49}}] = true
+	}
+
+	_, got := closerStep(world, entity, from, consts.Coord[consts.Tile]{X: 50, Y: 10})
+
+	assert.Equal(t, territoryLost, got, "縦か横に並んだ位置では、横へずれる一歩は中心から離れるので選ばない")
+}
+
 func TestPlanTerritorialAction_縄張りへ戻る道が無ければうろつく敵になる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
