@@ -6,6 +6,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
+	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/stretchr/testify/assert"
@@ -45,14 +46,41 @@ func TestFilterChoices(t *testing.T) {
 	}
 }
 
-func TestSearchKeys_文字にならないキーだけを使う(t *testing.T) {
+func TestSearchKeys_文字にならないキーとヘルプだけを使う(t *testing.T) {
 	t.Parallel()
 	nonText := map[ebiten.Key]bool{
 		ebiten.KeyArrowLeft: true, ebiten.KeyArrowRight: true, ebiten.KeyArrowUp: true, ebiten.KeyArrowDown: true,
 		ebiten.KeyEnter: true, ebiten.KeyEscape: true,
 	}
 	for _, b := range searchKeys {
+		if b.Action == inputmapper.ActionOpenKeyHelp {
+			assert.Equal(t, keybind.Binding{Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"}, b, "ヘルプはほかのメニューと同じ ? で開く")
+			continue
+		}
 		assert.True(t, nonText[b.Key], "文字になるキーを操作に使わない: %v", b.Key)
+	}
+}
+
+func TestAppendText(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name     string
+		current  string
+		typed    string
+		maxLen   int
+		reserved string
+		want     string
+	}{
+		{"打った文字を後ろに足す", "sp", "awn", 40, "", "spawn"},
+		{"予約した文字と改行は足さない", "", "dog?\n", 40, searchHelpRune, "dog"},
+		{"最大の文字数で止める", "abc", "def", 4, "", "abcd"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			got, _ := appendText(tt.current, []rune(tt.typed), tt.maxLen, tt.reserved)
+			assert.Equal(t, tt.want, got)
+		})
 	}
 }
 

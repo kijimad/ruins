@@ -2,6 +2,7 @@ package states
 
 import (
 	"fmt"
+	"strings"
 	"time"
 	"unicode/utf8"
 
@@ -92,7 +93,7 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 	}
 
 	// 文字入力を名前へ取り込む
-	if newName, changed := readTextInput(props.CurrentName, nameMaxLength); changed {
+	if newName, changed := readTextInput(props.CurrentName, nameMaxLength, ""); changed {
 		st.mount.SetProps(namingProps{
 			CurrentName:  newName,
 			ErrorMessage: props.ErrorMessage,
@@ -115,27 +116,32 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 	return st.ConsumeTransition(), nil
 }
 
-// readTextInput は今フレームの文字入力と Backspace を current へ反映する。
-// 印字文字は AppendInputChars で受け取り、maxLen 文字までを追記する。Backspace は末尾1文字を消す
-func readTextInput(current string, maxLen int) (string, bool) {
-	name := current
+// readTextInput は今フレームの文字入力と Backspace を current へ反映する
+func readTextInput(current string, maxLen int, reserved string) (string, bool) {
+	text, changed := appendText(current, ebiten.AppendInputChars(nil), maxLen, reserved)
+	if input.GetSharedKeyboardInput().IsKeyPressedWithRepeat(ebiten.KeyBackspace) && text != "" {
+		runes := []rune(text)
+		text = string(runes[:len(runes)-1])
+		changed = true
+	}
+	return text, changed
+}
+
+// appendText は打った文字 typed を current へ maxLen 文字まで足す。改行とタブと reserved に含む文字は足さない
+func appendText(current string, typed []rune, maxLen int, reserved string) (string, bool) {
+	text := current
 	changed := false
-	for _, r := range ebiten.AppendInputChars(nil) {
-		if r == '\n' || r == '\r' || r == '\t' {
+	for _, r := range typed {
+		if r == '\n' || r == '\r' || r == '\t' || strings.ContainsRune(reserved, r) {
 			continue
 		}
-		if utf8.RuneCountInString(name) >= maxLen {
+		if utf8.RuneCountInString(text) >= maxLen {
 			break
 		}
-		name += string(r)
+		text += string(r)
 		changed = true
 	}
-	if input.GetSharedKeyboardInput().IsKeyPressedWithRepeat(ebiten.KeyBackspace) && name != "" {
-		runes := []rune(name)
-		name = string(runes[:len(runes)-1])
-		changed = true
-	}
-	return name, changed
+	return text, changed
 }
 
 // Draw はスクリーンに描画する

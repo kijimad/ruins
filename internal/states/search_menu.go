@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/hooks"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
+	"github.com/kijimaD/ruins/internal/menuloop"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -23,13 +24,18 @@ const (
 	searchQueryMaxLength = 40
 )
 
-// searchKeys は検索メニューの操作のキー束縛。文字になるキーは全て検索の文字に回すので、文字にならないキーだけを使う
+// searchHelpRune はヘルプを開くキーが打つ文字。どの画面でもヘルプの意味に予約するので、検索の文字に入れない
+const searchHelpRune = "?"
+
+// searchKeys は検索メニューの操作のキー束縛。文字になるキーは検索の文字に回すので、文字にならないキーと、
+// どの画面でもヘルプを開く ? だけを使う
 var searchKeys = []keybind.Binding{
 	{Key: ebiten.KeyArrowLeft, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuLeft, Label: "Page"},
 	{Key: ebiten.KeyArrowRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuRight, Label: "Page"},
 	{Key: ebiten.KeyArrowUp, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuUp, Label: "Select"},
 	{Key: ebiten.KeyArrowDown, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuDown, Label: "Select"},
 	{Key: ebiten.KeyEnter, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect, Label: "Confirm"},
+	{Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
 	{Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel, Label: "Back"},
 }
 
@@ -42,8 +48,9 @@ type searchProps struct {
 
 // SearchMenuState は打った文字で選択肢を絞り込み、選んで実行する画面。
 //
-// 文字になるキーは全て検索の文字に回し、操作は searchKeys の文字にならないキーだけで行う。こうして文字の入力と
-// 操作のキーが重ならないようにする。文字は名前入力と同じく ebiten.AppendInputChars を直に読むので、再生では流し込めない
+// 文字になるキーは検索の文字に回し、操作は searchKeys の文字にならないキーで行う。こうして文字の入力と操作のキーが
+// 重ならないようにする。どの画面でもヘルプを開く ? だけは例外で、検索の文字に入れない。
+// 文字は名前入力と同じく ebiten.AppendInputChars を直に読むので、再生では流し込めない
 type SearchMenuState struct {
 	es.BaseState[w.World]
 	provide  func(world w.World) []Choice
@@ -76,7 +83,7 @@ func (st *SearchMenuState) Update(world w.World) (es.Transition[w.World], error)
 			return tr, err
 		}
 	}
-	q, typed := readTextInput(st.query, searchQueryMaxLength)
+	q, typed := readTextInput(st.query, searchQueryMaxLength, searchHelpRune)
 	st.query = q
 
 	st.matches = filterChoices(st.provide(world), st.query)
@@ -111,6 +118,8 @@ func (st *SearchMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 	switch action {
 	case inputmapper.ActionMenuCancel:
 		return es.Transition[w.World]{Type: es.TransPop}, nil
+	case inputmapper.ActionOpenKeyHelp:
+		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(searchKeys)}}, nil
 	case inputmapper.ActionMenuSelect:
 		i := st.cursor()
 		if i < 0 || i >= len(st.matches) || st.matches[i].Disabled || st.matches[i].Run == nil {
@@ -138,7 +147,7 @@ func (st *SearchMenuState) view(world w.World, props searchProps) uicore.Drawabl
 	opts := menuframe.ListOpts{ItemsPerPage: st.pageSize, EmptyText: query.T(world, "No matches")}
 	list, pager := menuframe.RenderList(st.cursor(), rows, styled.Cols(styled.Name()), opts, res)
 	title := query.T(world, "Filter") + ": " + props.Query
-	return menuframe.PanelScreen(world, res, title, list, keybind.NavHint(world, searchKeys), pager)
+	return menuframe.PanelScreen(world, res, title, list, keybind.HelpHint(world), pager)
 }
 
 // filterChoices は q を空白で区切った語を、大文字と小文字を区別せず全て含むラベルの選択肢を返す。見出しは返さない
