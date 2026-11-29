@@ -106,6 +106,7 @@ func TestFacilityCellFree_プレイヤー以外のキャラがいるマスには
 	t.Parallel()
 	world, cube := deployedCubeWithPlayer(t)
 	coord := consts.Coord[consts.Tile]{X: 11, Y: 10}
+	require.True(t, FacilityCellFree(world, cube, coord), "敵を出す前は空いているはず")
 
 	_, err := SpawnEnemy(world, coord, "fireball")
 	require.NoError(t, err)

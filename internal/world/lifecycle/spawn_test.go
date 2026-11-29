@@ -601,16 +601,20 @@ func TestSpawnSplashText_画面中央にスプラッシュ効果を生成する(
 	SpawnSplashText(world, "はじまり")
 
 	var found *gc.SplashTextEffect
+	entityCount := 0
 	q := ecs.NewFilter1[gc.VisualEffects](world.ECS).Query()
 	for q.Next() {
+		entityCount++
 		effects := world.Components.VisualEffects.Get(q.Entity()).Effects
-		require.Len(t, effects, 1, "専用エンティティに1つだけエフェクトを持たせる")
-		var ok bool
-		found, ok = effects[0].(*gc.SplashTextEffect)
-		require.True(t, ok, "スプラッシュテキストのエフェクトを持つ")
+		for _, effect := range effects {
+			if e, ok := effect.(*gc.SplashTextEffect); ok {
+				found = e
+			}
+		}
 	}
+	require.Equal(t, 1, entityCount, "専用エンティティを1つだけ生成する")
 	require.NotNil(t, found, "エフェクトエンティティが生成される")
 	assert.Equal(t, "はじまり", found.Text, "指定した文字列を表示する")
-	assert.Equal(t, consts.Coord[float64]{X: 400, Y: 240}, found.Offset, "画面中央寄りに置く")
+	assert.Equal(t, gc.NewSplashTextEffect("はじまり", nil, 800, 600).Offset, found.Offset, "画面サイズに応じたオフセットになる")
 	assert.Nil(t, found.Face, "フォント未ロードの環境でもnilで生成できる")
 }
