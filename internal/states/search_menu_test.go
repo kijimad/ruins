@@ -113,3 +113,65 @@ func TestSearchMenuState_絞り込んだ行の先頭を選んで実行する(t *
 	assert.Equal(t, es.TransPop, tr.Type)
 	assert.Equal(t, []string{"dog"}, ran)
 }
+
+func TestSearchMenuState_文字が変わるとカーソルを先頭へ戻す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	st := NewSearchMenu(func(w.World) []Choice {
+		return []Choice{{Label: "Spawn prop: hearth"}, {Label: "Spawn enemy: rat"}, {Label: "Spawn enemy: stray dog"}}
+	})
+	require.NoError(t, st.OnStart(world))
+	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+	_, err := st.Update(world)
+	require.NoError(t, err)
+	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuDown, true }
+	_, err = st.Update(world)
+	require.NoError(t, err)
+	require.Equal(t, 1, st.cursor())
+
+	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+	st.query = "enemy"
+	_, err = st.Update(world)
+
+	require.NoError(t, err)
+	assert.Equal(t, 0, st.cursor())
+}
+
+func TestSearchMenuState_DoAction(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name    string
+		query   string
+		action  inputmapper.ActionID
+		want    es.TransType
+		wantRan bool
+	}{
+		{"Esc で閉じる", "", inputmapper.ActionMenuCancel, es.TransPop, false},
+		{"使えない行は選んでも実行しない", "locked", inputmapper.ActionMenuSelect, es.TransNone, false},
+		{"一致する行が無ければ選んでも何もしない", "turret", inputmapper.ActionMenuSelect, es.TransNone, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t, testutil.WithUI())
+			ran := false
+			st := NewSearchMenu(func(w.World) []Choice {
+				return []Choice{{Label: "Spawn prop: locked door", Disabled: true, Run: func(w.World) (es.Transition[w.World], error) {
+					ran = true
+					return es.Transition[w.World]{Type: es.TransPop}, nil
+				}}}
+			})
+			require.NoError(t, st.OnStart(world))
+			world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+			st.query = tt.query
+			_, err := st.Update(world)
+			require.NoError(t, err)
+
+			tr, err := st.DoAction(world, tt.action)
+
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, tr.Type)
+			assert.Equal(t, tt.wantRan, ran)
+		})
+	}
+}

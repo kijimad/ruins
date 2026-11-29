@@ -63,7 +63,8 @@ type SearchMenuState struct {
 
 var _ es.State[w.World] = &SearchMenuState{}
 
-// NewSearchMenu は選択肢を返す provide を受け取り検索メニューを作る。選択肢は毎フレーム provide で解決する
+// NewSearchMenu は選択肢を返す provide を受け取り検索メニューを作る。選択肢は毎フレーム provide で解決する。
+// 絞り込んだ一覧に見出しは出さないので、provide の見出しの行は使われない
 func NewSearchMenu(provide func(world w.World) []Choice) *SearchMenuState {
 	return &SearchMenuState{provide: provide}
 }
@@ -83,8 +84,8 @@ func (st *SearchMenuState) Update(world w.World) (es.Transition[w.World], error)
 			return tr, err
 		}
 	}
-	q, typed := readTextInput(st.query, searchQueryMaxLength, searchHelpRune)
-	st.query = q
+	st.query, _ = readTextInput(st.query, searchQueryMaxLength, searchHelpRune)
+	queryChanged := st.query != st.mount.GetProps().Query
 
 	st.matches = filterChoices(st.provide(world), st.query)
 	props := searchProps{Query: st.query, Labels: make([]string, len(st.matches)), Disabled: make([]bool, len(st.matches))}
@@ -94,7 +95,7 @@ func (st *SearchMenuState) Update(world w.World) (es.Transition[w.World], error)
 	}
 	st.mount.SetProps(props)
 	cfg := hooks.TabMenuConfig{TabCount: 1, ItemCounts: []int{len(st.matches)}, ItemsPerPage: st.pageSize, Skips: [][]bool{props.Disabled}}
-	if typed {
+	if queryChanged {
 		hooks.SetTab(st.mount.Store(), searchMenuKey, cfg, 0)
 	}
 	hooks.UseTabMenu(st.mount.Store(), searchMenuKey, cfg)
