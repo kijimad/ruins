@@ -55,9 +55,9 @@ type r3quad struct {
 	depth int
 	// remembered は記憶のマスから積んだか。色を抜いてセピアで染める
 	remembered bool
-	// keyAtEdge は並べ替えの奥行きを p[2] と p[3] の辺の中点で測るか。霧の筒と床の輪だけが使い、その辺は内側の物と接する辺にする。
-	// 重心で測ると内側の物より手前と判定され、後に描かれて覆ってしまう
-	keyAtEdge bool
+	// keyAtFarEdge は並べ替えの奥行きを、p[0] と p[1] の辺と p[2] と p[3] の辺の中点のうち、カメラから遠い方で測るか。
+	// 霧の筒と床の輪だけが使う。重心で測ると、その上や内側に立つ物より手前と判定され、後に描かれて覆ってしまう
+	keyAtFarEdge bool
 	// silhouette は霧の中でも輪郭を残すか。見えているときだけ描く立つ物に付け、見えている敵が霧に消えないようにする
 	silhouette bool
 }
@@ -880,8 +880,8 @@ func (sys *Render3DSystem) addSlab(out *[]r3quad, projector render3d.Projector, 
 func sortQuadsByDepth(quads []r3quad, depth func(render3d.Vec) float64) {
 	for i := range quads {
 		q := &quads[i]
-		if q.keyAtEdge {
-			q.key = depth(render3d.Scale(render3d.Add(q.p[2], q.p[3]), 0.5))
+		if q.keyAtFarEdge {
+			q.key = min(depth(render3d.Scale(render3d.Add(q.p[0], q.p[1]), 0.5)), depth(render3d.Scale(render3d.Add(q.p[2], q.p[3]), 0.5)))
 			continue
 		}
 		c := render3d.Vec{}
@@ -970,16 +970,16 @@ func (sys *Render3DSystem) emitQuad(verts *[]ebiten.Vertex, inds *[]uint16, q *r
 	if q.remembered {
 		sepia = 1
 	}
-	fogAt := fog.amount
+	fogMax := 1.0
 	if q.silhouette {
-		fogAt = func(p render3d.Vec) float64 { return min(fog.amount(p), silhouetteFogMax) }
+		fogMax = silhouetteFogMax
 	}
 	for k := range 4 {
 		*verts = append(*verts, ebiten.Vertex{
 			DstX: float32(sp[k].X), DstY: float32(sp[k].Y),
 			SrcX: float32(q.uv[k][0]), SrcY: float32(q.uv[k][1]),
 			ColorR: cr, ColorG: cg, ColorB: cb, ColorA: float32(q.alpha[k]),
-			Custom0: float32(fogAt(q.p[k])),
+			Custom0: float32(min(fog.amount(q.p[k]), fogMax)),
 			Custom1: sepia,
 		})
 	}
