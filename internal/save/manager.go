@@ -107,8 +107,8 @@ func (sm *SerializationManager) storeSaveJSON(slotName string, jsonData []byte) 
 	return sm.saveDataImpl(slotName, compressed)
 }
 
-// loadSaveJSON はスロットから読み込み圧縮を解いてJSONバイト列を返す。メタ情報だけを読む
-// 抽出処理もこれを通し、圧縮の有無を呼び出し側が気にせず済むようにする。
+// loadSaveJSON はスロットから読み込み圧縮を解いてJSONバイト列を返す。セーブを丸ごと読むときに使う。
+// 見出しだけを読むときは readSaveHeader が圧縮を解きながら先頭だけを読む。
 func (sm *SerializationManager) loadSaveJSON(slotName string) ([]byte, error) {
 	data, err := sm.loadDataImpl(slotName)
 	if err != nil {

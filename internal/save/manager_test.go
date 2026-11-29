@@ -475,6 +475,16 @@ func TestSerializationManager_GetSaveFileTimestamp(t *testing.T) {
 		require.ErrorAs(t, err, &syntaxErr)
 	})
 
+	t.Run("世界の本体が壊れていても見出しは読める", func(t *testing.T) {
+		t.Parallel()
+		// 世界の本体の欄に着いたら止めるので、その先が途中で切れていても見出しは読める
+		raw := `{"timestamp":"2026-01-02T03:04:05Z","playTime":5000000000,"playerName":"a","world":{"broken`
+		require.NoError(t, manager.storeSaveJSON("truncated_world", []byte(raw)))
+		h, err := manager.readSaveHeader("truncated_world")
+		require.NoError(t, err)
+		assert.Equal(t, saveHeader{Timestamp: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), PlayTime: 5 * time.Second, PlayerName: "a"}, h)
+	})
+
 	t.Run("JSONのオブジェクトでなければエラー", func(t *testing.T) {
 		t.Parallel()
 		require.NoError(t, manager.storeSaveJSON("array_json", []byte("[]")))
