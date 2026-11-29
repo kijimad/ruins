@@ -423,7 +423,7 @@
 				
 				<option value="file183">github.com/kijimaD/ruins/internal/mapplanner/warp_portal_planner.go (100.0%)</option>
 				
-				<option value="file184">github.com/kijimaD/ruins/internal/mapspawner/spawner.go (90.8%)</option>
+				<option value="file184">github.com/kijimaD/ruins/internal/mapspawner/spawner.go (90.9%)</option>
 				
 				<option value="file185">github.com/kijimaD/ruins/internal/maptemplate/palette.go (95.5%)</option>
 				
@@ -453,7 +453,7 @@
 				
 				<option value="file198">github.com/kijimaD/ruins/internal/overworld/driver.go (84.8%)</option>
 				
-				<option value="file199">github.com/kijimaD/ruins/internal/overworld/facility_loot.go (83.3%)</option>
+				<option value="file199">github.com/kijimaD/ruins/internal/overworld/facility_loot.go (83.9%)</option>
 				
 				<option value="file200">github.com/kijimaD/ruins/internal/overworld/facility_template.go (90.2%)</option>
 				
@@ -815,7 +815,7 @@
 				
 				<option value="file379">github.com/kijimaD/ruins/internal/world/lifecycle/spawn.go (84.3%)</option>
 				
-				<option value="file380">github.com/kijimaD/ruins/internal/world/lifecycle/spawn_prop.go (88.9%)</option>
+				<option value="file380">github.com/kijimaD/ruins/internal/world/lifecycle/spawn_prop.go (89.9%)</option>
 				
 				<option value="file381">github.com/kijimaD/ruins/internal/world/lifecycle/state_event.go (100.0%)</option>
 				
@@ -13559,7 +13559,8 @@ type Interactable struct {
 }
 
 // Searched は探し終えた収納を示すマーカー。世界に生成された収納は持たずに生まれ、探し終えると付く。
-// プレイヤーが置く設備の収納は最初から持つ
+// プレイヤーが置く設備の収納は最初から持つ。生成で空になった収納は収納にしないので、探していない収納は中身を持つ。
+// 探す手間は中身の有無を隠すためでなく、時間を使う手間として置く
 type Searched struct{}
 
 // InteractionConfig は相互作用の設定
@@ -24081,7 +24082,7 @@ func detectPropDoorOrientation(metaPlan *mapplanner.MetaPlan, x, y int) gc.DoorO
         <span class="cov8" title="1">return gc.DoorOrientationHorizontal</span>
 }
 
-// populateStorageLoot は収納propにルートテーブルからアイテムを格納する
+// populateStorageLoot は収納propにルートテーブルからアイテムを格納する。何も入らなければ開けない置物にする
 func populateStorageLoot(world w.World, metaPlan *mapplanner.MetaPlan, storageEntity ecs.Entity, propRaw rawschema.Prop) error {
         <span class="cov8" title="1">tableName := *propRaw.Storage.LootTableId
         itemTable, err := raw.GetItemTable(*metaPlan.RawMaster, tableName)
@@ -24114,7 +24115,8 @@ func populateStorageLoot(world w.World, metaPlan *mapplanner.MetaPlan, storageEn
 </span>                        }
                 }
         }
-
+        <span class="cov8" title="1">lifecycle.StripEmptyStorage(world, storageEntity)
+</span>
         <span class="cov8" title="1">return nil</span>
 }
 </pre>
@@ -27460,7 +27462,7 @@ func spawnFacilityBeing(world w.World, fac string, danger consts.Danger, pos con
 }
 
 // populateStorageLoot は収納家具に、パレットが書いた戦利品表 tableID から件数ぶん引いて入れる。施設 fac の
-// 荒らされ率で空のまま残す。収納家具なのに表が無ければ error を返す。
+// 荒らされ率に当たるか何も引けなければ、開けない置物にする。収納家具なのに表が無ければ error を返す。
 func populateStorageLoot(world w.World, entity ecs.Entity, propName, tableID, fac string, rng *rand.Rand) error {
         <span class="cov8" title="1">propRaw, err := raw.GetProp(world.Resources.RawMaster, propName)
         if err != nil </span>{
@@ -27477,7 +27479,8 @@ func populateStorageLoot(world w.World, entity ecs.Entity, propName, tableID, fa
                 <span class="cov8" title="1">return err
 </span>        }
         <span class="cov8" title="1">if rng.IntN(100) &lt; looted </span>{
-                <span class="cov8" title="1">return nil
+                <span class="cov8" title="1">lifecycle.StripEmptyStorage(world, entity)
+                return nil
 </span>        }
         <span class="cov8" title="1">itemTable, err := raw.GetItemTable(world.Resources.RawMaster, tableID)
         if err != nil </span>{
@@ -27510,7 +27513,8 @@ func populateStorageLoot(world w.World, entity ecs.Entity, propName, tableID, fa
 </span>                        }
                 }
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov8" title="1">lifecycle.StripEmptyStorage(world, entity)
+        return nil</span>
 }
 </pre>
 		
@@ -48142,8 +48146,8 @@ func (sys *Render3DSystem) collectDecorations(world w.World, quads []r3quad, pro
         <span class="cov8" title="1">return quads</span>
 }
 
-// itemMarkerTiles はマーカーを出すマスを返す。対象は「まだ探していないか中身のある収納」か「異なる品種が2つ以上重なったマス」。
-// まだ探していない収納は、探すまで中身の有無を見せないよう中身に関係なく出す。
+// itemMarkerTiles はマーカーを出すマスを返す。対象は「中身のある収納」か「異なる品種が2つ以上重なったマス」。
+// 空の収納には出さず、手に入る物がある合図にそろえる。
 // 同種スタックは1スプライトと個数表示で見えて隠れないので出さず、異なる品種が重なって下が隠れたマスだけを指す。
 // 品種数はスタック同一性で束ねたスタック数として導出する。within は調べるマスを絞る述語。
 func itemMarkerTiles(world w.World, within func(consts.Coord[consts.Tile]) bool) map[consts.Coord[consts.Tile]]bool {
@@ -48175,7 +48179,7 @@ func itemMarkerTiles(world w.World, within func(consts.Coord[consts.Tile]) bool)
                 <span class="cov8" title="1">if !slices.Contains(world.Components.Interactable.Get(e).Interactions, gc.InteractionStorage) </span>{
                         <span class="cov8" title="1">continue</span>
                 }
-                <span class="cov8" title="1">if !world.Components.Searched.Has(e) || query.HasStorageItems(world, e) </span>{
+                <span class="cov8" title="1">if query.HasStorageItems(world, e) </span>{
                         <span class="cov8" title="1">markers[c] = true
 </span>                }
         }
@@ -60135,6 +60139,7 @@ func SpawnSplashText(world w.World, textStr string) {
 
 import (
         "errors"
+        "slices"
 
         gc "github.com/kijimaD/ruins/internal/components"
         "github.com/kijimaD/ruins/internal/consts"
@@ -60144,6 +60149,21 @@ import (
         "github.com/kijimaD/ruins/internal/world/query"
         "github.com/mlange-42/ark/ecs"
 )
+
+// StripEmptyStorage は中身の無い収納から収納の相互作用を外し、ただの置物にする。生成の時だけ呼ぶ。プレイヤーの収納に
+// 呼ぶと、空のときに開けなくなる。他の相互作用は残し、残りが無ければ Interactable ごと外す
+func StripEmptyStorage(world w.World, e ecs.Entity) {
+        <span class="cov8" title="1">if !world.Components.Interactable.Has(e) || query.HasStorageItems(world, e) </span>{
+                <span class="cov8" title="1">return
+</span>        }
+        <span class="cov8" title="1">ia := world.Components.Interactable.Get(e)
+        rest := slices.DeleteFunc(slices.Clone(ia.Interactions), func(k gc.InteractionKind) bool </span>{ <span class="cov8" title="1">return k == gc.InteractionStorage }</span>)
+        <span class="cov8" title="1">if len(rest) == 0 </span>{
+                <span class="cov8" title="1">world.Components.Interactable.Remove(e)
+                return
+</span>        }
+        <span class="cov8" title="1">ia.Interactions = rest</span>
+}
 
 // ErrNotDoor は扉でないエンティティを開閉しようとしたときに返す
 var ErrNotDoor = errors.New("entity is not a door")
