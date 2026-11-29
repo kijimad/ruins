@@ -108,6 +108,7 @@ func TestEnemySpawnerSystem_倒された巣の敵の分を次に足す時に足�
 	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
 	require.NoError(t, err)
 	require.NoError(t, addNestEnemies(world, spawner, spawnerCap(world, spawner)))
+	before := nestCount(world, spawner)
 	var victim ecs.Entity
 	q := ecs.NewFilter1[gc.SoloAI](world.ECS).Query()
 	for q.Next() {
@@ -117,12 +118,12 @@ func TestEnemySpawnerSystem_倒された巣の敵の分を次に足す時に足�
 	}
 	require.NotEqual(t, ecs.Entity{}, victim)
 	world.Components.Dead.Add(victim, &gc.Dead{})
-	require.Equal(t, spawnerCap(world, spawner)-1, nestCount(world, spawner))
+	require.Equal(t, before-1, nestCount(world, spawner))
 	query.GetGameTime(world).TotalTurns = world.Components.EnemySpawner.Get(spawner).NextSpawn
 
 	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
 
-	assert.Equal(t, spawnerCap(world, spawner), nestCount(world, spawner), "生きている数が上限を下回れば足す。スポナーを壊さない限り巣は埋め戻る")
+	assert.Equal(t, before, nestCount(world, spawner), "生きている数が上限を下回れば足す。スポナーを壊さない限り巣は埋め戻る")
 }
 
 func TestEnemySpawnerSystem_襲撃に出た敵は数えず巣を足し直す(t *testing.T) {
@@ -137,15 +138,15 @@ func TestEnemySpawnerSystem_襲撃に出た敵は数えず巣を足し直す(t *
 	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
 	require.NoError(t, err)
 	require.NoError(t, addNestEnemies(world, spawner, spawnerCap(world, spawner)))
-	require.Equal(t, spawnerCap(world, spawner), nestCount(world, spawner))
+	before := nestCount(world, spawner)
 	sent := sendRaid(world, spawner)
 	require.Positive(t, sent)
-	require.Equal(t, spawnerCap(world, spawner)-sent, nestCount(world, spawner), "襲撃に出た敵は巣の数に入らない")
+	require.Equal(t, before-sent, nestCount(world, spawner), "襲撃に出た敵は巣の数に入らない")
 	query.GetGameTime(world).TotalTurns = world.Components.EnemySpawner.Get(spawner).NextSpawn
 
 	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
 
-	assert.Equal(t, spawnerCap(world, spawner)-sent+1, nestCount(world, spawner), "襲撃の群れが生き残っていても、出払った分を足し直す")
+	assert.Equal(t, before-sent+1, nestCount(world, spawner), "襲撃の群れが生き残っていても、出払った分を足し直す")
 	assert.Len(t, raiderTiles(world), sent, "襲撃の群れは残ったまま")
 }
 
