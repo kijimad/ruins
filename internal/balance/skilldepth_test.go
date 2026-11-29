@@ -78,6 +78,18 @@ func TestPoolPlayerTTK(t *testing.T) {
 			wantOk: false,
 		},
 		{
+			name: "行の重みがすべて0だとfalse",
+			raws: rawschema.Raws{
+				Members: &[]rawschema.Member{{Id: "slime", Name: "Slime"}},
+				EnemyTables: &[]rawschema.EnemyTable{{Id: "table", Entries: []rawschema.EnemyTableEntry{
+					{Id: "slime", MinDanger: 1, MaxDanger: 10, Weight: 0},
+				}}},
+			},
+			table:  "table",
+			danger: 1,
+			wantOk: false,
+		},
+		{
 			name: "行が指すメンバーが存在しないとfalse",
 			raws: rawschema.Raws{
 				EnemyTables: &[]rawschema.EnemyTable{{Id: "table", Entries: []rawschema.EnemyTableEntry{

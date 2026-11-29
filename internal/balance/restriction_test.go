@@ -40,7 +40,7 @@ func TestWeaponRestrictionValues_必須な武器ほど劣化量が大きい(t *t
 
 func TestWeaponRestrictionValues_プレイヤーが見つからないとエラー(t *testing.T) {
 	t.Parallel()
-	_, _, err := WeaponRestrictionValues(rawschema.Raws{}, "table", 20)
+	_, _, err := WeaponRestrictionValues(rawschema.Raws{}, "table", 1)
 	var notFound raw.KeyNotFoundError
 	require.ErrorAs(t, err, &notFound)
 	assert.Equal(t, raw.KeyNotFoundError{Key: BaselinePlayer, Collection: "Members"}, notFound)
@@ -51,7 +51,7 @@ func TestWeaponRestrictionValues_素手の攻撃が無いとエラー(t *testing
 	raws := rawschema.Raws{
 		Members: &[]rawschema.Member{{Id: BaselinePlayer, Name: "Ash"}},
 	}
-	_, _, err := WeaponRestrictionValues(raws, "table", 20)
+	_, _, err := WeaponRestrictionValues(raws, "table", 1)
 	var notFound raw.KeyNotFoundError
 	require.ErrorAs(t, err, &notFound)
 	assert.Equal(t, raw.KeyNotFoundError{Key: raw.BareHands, Collection: "BodyAttacks"}, notFound)
