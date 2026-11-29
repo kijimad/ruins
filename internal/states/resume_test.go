@@ -80,7 +80,7 @@ func TestResumeFromLatestSave_手動が最新なら手動を読む(t *testing.T)
 		"手動が最新なら自動でなく手動を読む")
 }
 
-func TestContinueOrMainMenu(t *testing.T) {
+func TestNewContinueState(t *testing.T) {
 	t.Parallel()
 
 	t.Run("読めるセーブがあれば続きから始める", func(t *testing.T) {
@@ -89,7 +89,9 @@ func TestContinueOrMainMenu(t *testing.T) {
 		require.NoError(t, err)
 		require.NoError(t, saveManager.AutoSave(testutil.InitTestWorld(t)))
 
-		_, isDungeon := ContinueOrMainMenu(testutil.InitTestWorld(t), saveManager).(*DungeonState)
+		state, err := NewContinueState(testutil.InitTestWorld(t), saveManager)()
+		require.NoError(t, err)
+		_, isDungeon := state.(*DungeonState)
 		assert.True(t, isDungeon)
 	})
 
@@ -98,9 +100,9 @@ func TestContinueOrMainMenu(t *testing.T) {
 		saveManager, err := save.NewSerializationManager(save.WithSaveDir(t.TempDir()))
 		require.NoError(t, err)
 
-		menu, ok := ContinueOrMainMenu(testutil.InitTestWorld(t), saveManager).(*MainMenuState)
-		require.True(t, ok)
-		assert.False(t, menu.loadFailed)
+		state, err := NewContinueState(testutil.InitTestWorld(t), saveManager)()
+		require.NoError(t, err)
+		assert.Equal(t, &MainMenuState{}, state)
 	})
 
 	t.Run("読めないセーブなら知らせを出すメインメニューから始める", func(t *testing.T) {
@@ -115,9 +117,9 @@ func TestContinueOrMainMenu(t *testing.T) {
 		require.Error(t, err)
 		require.NotErrorIs(t, err, ErrNoContinuePoint)
 
-		menu, ok := ContinueOrMainMenu(testutil.InitTestWorld(t), saveManager).(*MainMenuState)
-		require.True(t, ok)
-		assert.True(t, menu.loadFailed)
+		state, err := NewContinueState(testutil.InitTestWorld(t), saveManager)()
+		require.NoError(t, err)
+		assert.Equal(t, &MainMenuState{loadFailed: true}, state)
 	})
 }
 

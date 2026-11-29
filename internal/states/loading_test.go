@@ -18,13 +18,18 @@ func TestLoadingState_読み込み中の画面を描いてから次のステー�
 	st, err := NewLoadingState(func() (es.State[w.World], error) { return want, nil })()
 	require.NoError(t, err)
 
-	before, err := st.Update(world)
-	require.NoError(t, err)
+	// Ebiten は1フレームに更新を何回か呼ぶことがある。描く前は何回呼んでも切り替えない
+	before := make([]es.TransType, 0, 3)
+	for range 3 {
+		tr, err := st.Update(world)
+		require.NoError(t, err)
+		before = append(before, tr.Type)
+	}
 	require.NoError(t, st.Draw(world, ebiten.NewImage(960, 720)))
 	after, err := st.Update(world)
 	require.NoError(t, err)
 
-	assert.Equal(t, es.TransNone, before.Type, "描く前は切り替えない")
+	assert.Equal(t, []es.TransType{es.TransNone, es.TransNone, es.TransNone}, before, "描く前は切り替えない")
 	assert.Equal(t, es.TransSwitch, after.Type, "描いたあとの更新で次のステートへ切り替える")
 	require.Len(t, after.NewStateFuncs, 1)
 	next, err := after.NewStateFuncs[0]()

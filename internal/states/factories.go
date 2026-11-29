@@ -111,11 +111,20 @@ func newGameOverworldState(world w.World) es.StateFactory[w.World] {
 	}
 }
 
-// ContinueState は最新のセーブから続きを始めるステートの作り方。セーブの読み込みは重いので、
-// NewLoadingState に渡して読み込み中の画面のあとで作る。セーブが無いときと読めないときは ContinueOrMainMenu のとおり
-func ContinueState(world w.World, saveManager *save.SerializationManager) es.StateFactory[w.World] {
+// NewContinueState は最新のセーブから続きを始めるステートの作り方。セーブが無いときはメインメニューを、
+// 読めないときは読めなかったことを知らせるメインメニューを作る。セーブの読み込みは重いので、
+// NewLoadingState に渡して読み込み中の画面のあとで作る
+func NewContinueState(world w.World, saveManager *save.SerializationManager) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
-		return ContinueOrMainMenu(world, saveManager), nil
+		state, err := ResumeFromLatestSave(world, saveManager)
+		if err != nil {
+			if errors.Is(err, ErrNoContinuePoint) {
+				return &MainMenuState{}, nil
+			}
+			logger.New(logger.CategorySave).Error("failed to continue from the latest save", "error", err.Error())
+			return &MainMenuState{loadFailed: true}, nil
+		}
+		return state, nil
 	}
 }
 
@@ -289,20 +298,6 @@ func ResumeFromLatestSave(world w.World, saveManager *save.SerializationManager)
 		return nil, fmt.Errorf("continue: build resume state: %w", err)
 	}
 	return state, nil
-}
-
-// ContinueOrMainMenu は最新のセーブから続きを始めるステートを返す。セーブが無いときはメインメニューを、
-// 読めないときは読めなかったことを知らせるメインメニューを返す
-func ContinueOrMainMenu(world w.World, saveManager *save.SerializationManager) es.State[w.World] {
-	state, err := ResumeFromLatestSave(world, saveManager)
-	if err != nil {
-		if errors.Is(err, ErrNoContinuePoint) {
-			return &MainMenuState{}
-		}
-		logger.New(logger.CategorySave).Error("failed to continue from the latest save", "error", err.Error())
-		return &MainMenuState{loadFailed: true}
-	}
-	return state
 }
 
 // formatSaveSlotLabel はスロット行の左ラベルと、値のプレイ時間を返す。時間が無ければ value は空。値は右寄せ列で描く。
