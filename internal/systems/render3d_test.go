@@ -316,6 +316,26 @@ func TestSnowLayer_道は行の解けやすさの分だけ薄く積もる(t *tes
 	assert.InDelta(t, float64(100-*row.SnowMeltPercent)/100, layer.amount(world, tile, consts.Coord[consts.Tile]{X: 3, Y: 3}), 1e-9)
 }
 
+func TestSnowLayer_水面には積もらない(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	query.GetGameTime(world).TotalTurns = 24*1500 + 500
+	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
+	query.EnsureSeamlessBand(world)
+	layer := (&Render3DSystem{}).newSnowLayer(world)
+
+	names := []string{"water_shallow", "water_deep"}
+	amounts := make([]float64, 0, len(names))
+	for i, name := range names {
+		x := consts.Tile(3 + i)
+		tile, err := lifecycle.SpawnTile(world, name, x, 3, nil)
+		require.NoError(t, err)
+		amounts = append(amounts, layer.amount(world, tile, consts.Coord[consts.Tile]{X: x, Y: 3}))
+	}
+	assert.Equal(t, []float64{0, 0}, amounts)
+}
+
 func TestSnowLayer_屋根の無い通れる地面にだけ量を重ねる(t *testing.T) {
 	t.Parallel()
 

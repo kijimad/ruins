@@ -24269,6 +24269,7 @@
   id = "water_shallow"
   name = "Shallow Water"
   seeThrough = true
+  snowMeltPercent = 100
   water = true
   [tiles.passable]
     cost = 100
@@ -24282,6 +24283,7 @@
   id = "water_deep"
   name = "Deep Water"
   seeThrough = true
+  snowMeltPercent = 100
   water = true
   [tiles.passable]
     cost = 300
