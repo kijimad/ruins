@@ -116,17 +116,18 @@ func extractMacroMapData(world w.World) hud.MacroMapData {
 		Width:      consts.MacroMapWidth,
 		Height:     consts.MacroMapHeight,
 		MinGlyphPx: consts.MacroMapMinGlyphPx,
+		CellPx:     consts.MacroMapCellPx,
 	}
 	sb := query.GetSeamlessBand(world)
 	if sb == nil || !sb.Active {
 		return hud.MacroMapData{HasBand: false, Config: config, Screen: screen}
 	}
-	// 近傍だけを大きく見せる。プレイヤーの絶対チャンク行を中心に表示範囲を取る。プレイヤー不在時は帯全体
+	// プレイヤーの絶対チャンク行を中心に、パネルに収まるだけの行を見せる。プレイヤー不在時は帯全体
 	playerTile, hasPlayer := query.PlayerBandTile(world)
 	area := overworld.FullBandRange(sb.NorthIndex, sb.Cols, sb.Rows)
 	if hasPlayer {
 		centerRow := sb.AbsChunkRow(playerTile.Y)
-		area = overworld.PlayerCenteredRange(centerRow, sb.Cols, consts.MacroMapChunkRadius)
+		area = overworld.PlayerCenteredRange(centerRow, sb.Cols, hud.MacroMapRadius(config, int(sb.Cols)))
 	}
 	// 徐々に開くフォグ。探索済みチャンクだけを開放する。表示範囲・モデル・フォグは全画面図と共有する
 	view := overworld.BuildMacroView(

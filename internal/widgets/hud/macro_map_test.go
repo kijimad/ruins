@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/loader"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -29,7 +30,7 @@ func TestMacroMap_Draw_無効なら何も描かない(t *testing.T) {
 	cv := &fakeCanvas{}
 
 	m.Draw(cv, MacroMapData{
-		Config: MacroMapConfig{Width: 150, Height: 150},
+		Config: MacroMapConfig{Width: 150, Height: 150, CellPx: 10},
 		Screen: ScreenDimensions{Width: 1024, Height: 768},
 	})
 
@@ -45,7 +46,7 @@ func TestMacroMap_Draw_帯がなければ地図を出さない(t *testing.T) {
 
 	m.Draw(cv, MacroMapData{
 		HasBand: false,
-		Config:  MacroMapConfig{Width: 150, Height: 150},
+		Config:  MacroMapConfig{Width: 150, Height: 150, CellPx: 10},
 		Screen:  ScreenDimensions{Width: 1024, Height: 768},
 	})
 
@@ -61,7 +62,7 @@ func TestMacroMap_Draw_サイズ0なら背景パネルを描かない(t *testing
 
 	m.Draw(cv, MacroMapData{
 		HasBand: true,
-		Config:  MacroMapConfig{Width: 0, Height: 0},
+		Config:  MacroMapConfig{Width: 0, Height: 0, CellPx: 10},
 		Screen:  ScreenDimensions{Width: 1024, Height: 768},
 	})
 
@@ -83,7 +84,7 @@ func TestMacroMap_Draw_開放セルを塗り未開放は伏せる(t *testing.T) 
 	m.Draw(cv, MacroMapData{
 		HasBand: true,
 		View:    view,
-		Config:  MacroMapConfig{Width: 150, Height: 150, MinGlyphPx: 999},
+		Config:  MacroMapConfig{Width: 150, Height: 150, MinGlyphPx: 999, CellPx: 10},
 		Screen:  ScreenDimensions{Width: 1024, Height: 768},
 	})
 
@@ -104,7 +105,7 @@ func TestMacroMap_Draw_現在地は三角ポインタで描く(t *testing.T) {
 		HasBand:      true,
 		View:         view,
 		PlayerFacing: 0,
-		Config:       MacroMapConfig{Width: 150, Height: 150, MinGlyphPx: 999},
+		Config:       MacroMapConfig{Width: 150, Height: 150, MinGlyphPx: 999, CellPx: 10},
 		Screen:       ScreenDimensions{Width: 1024, Height: 768},
 	})
 
@@ -230,7 +231,7 @@ func TestMacroMap_Draw_キューブがいれば地図の下に名前とHPと燃�
 	m.Draw(cv, MacroMapData{
 		HasBand: true,
 		View:    overworld.MacroView{Cells: [][]overworld.MacroCell{{{Glyph: '.', Discovered: false}}}},
-		Config:  MacroMapConfig{Width: 150, Height: 150, MinGlyphPx: 999},
+		Config:  MacroMapConfig{Width: 150, Height: 150, MinGlyphPx: 999, CellPx: 10},
 		Screen:  ScreenDimensions{Width: 1024, Height: 768},
 		Cube:    CubeStatusData{Visible: true, Name: "Cube", HPRatio: 0.75, FuelRatio: 0.5},
 	})
@@ -255,10 +256,52 @@ func TestMacroMap_Draw_キューブがいなければ欄を出さない(t *testi
 	m.Draw(cv, MacroMapData{
 		HasBand: true,
 		View:    overworld.MacroView{Cells: [][]overworld.MacroCell{{{Glyph: '.', Discovered: false}}}},
-		Config:  MacroMapConfig{Width: 150, Height: 150, MinGlyphPx: 999},
+		Config:  MacroMapConfig{Width: 150, Height: 150, MinGlyphPx: 999, CellPx: 10},
 		Screen:  ScreenDimensions{Width: 1024, Height: 768},
 	})
 
 	assert.Empty(t, cv.tintedRects)
 	assert.Empty(t, cv.texts)
+}
+
+func TestMacroMap_Draw_セルは等倍で描きパネルの中央に置く(t *testing.T) {
+	t.Parallel()
+	const screenW, panelW = 1024, 150
+	panelMinX := screenW - theme.Space4 - panelW
+	tests := []struct {
+		name       string
+		cols, rows int
+		wantCell   int
+		wantOffX   int
+	}{
+		{"列が少なくても引き伸ばさず中央に置く", 3, 1, 10, (panelW - 30) / 2},
+		{"15列は等倍でパネルの幅いっぱい", 15, 1, 10, 0},
+		{"幅に収まらない30列は縮める", 30, 1, 5, 0},
+		{"高さに収まらない行数は縮める", 3, 30, 5, (panelW - 15) / 2},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			cells := make([][]overworld.MacroCell, tt.rows)
+			for y := range cells {
+				cells[y] = make([]overworld.MacroCell, tt.cols)
+				for x := range cells[y] {
+					cells[y][x] = overworld.MacroCell{Glyph: '.', Discovered: true}
+				}
+			}
+			cv := &fakeCanvas{}
+
+			newTestMacroMap(t).Draw(cv, MacroMapData{
+				HasBand: true,
+				View:    overworld.MacroView{Cells: cells},
+				Config:  MacroMapConfig{Width: panelW, Height: 150, MinGlyphPx: 999, CellPx: 10},
+				Screen:  ScreenDimensions{Width: screenW, Height: 768},
+			})
+
+			require.Len(t, cv.fillRects, tt.cols*tt.rows)
+			first := cv.fillRects[0]
+			assert.Equal(t, tt.wantCell, first.Dx())
+			assert.Equal(t, tt.wantOffX, first.Min.X-panelMinX)
+		})
+	}
 }
