@@ -118,6 +118,12 @@ func (g nestGrid) step(from, d consts.Coord[consts.Tile]) bool {
 
 // reach は starts から avoid を通らずに歩いて、隣に着ける置物の位置を返す
 func (g nestGrid) reach(starts []consts.Coord[consts.Tile], avoid func(consts.Coord[consts.Tile]) bool) map[consts.Coord[consts.Tile]]bool {
+	touched, _ := g.walk(starts, avoid)
+	return touched
+}
+
+// walk は starts から avoid を通らずに歩いて、隣に着ける置物の位置と、歩けたマスを返す
+func (g nestGrid) walk(starts []consts.Coord[consts.Tile], avoid func(consts.Coord[consts.Tile]) bool) (map[consts.Coord[consts.Tile]]bool, map[consts.Coord[consts.Tile]]bool) {
 	seen := map[consts.Coord[consts.Tile]]bool{}
 	for _, s := range starts {
 		seen[s] = true
@@ -138,7 +144,7 @@ func (g nestGrid) reach(starts []consts.Coord[consts.Tile], avoid func(consts.Co
 			}
 		}
 	}
-	return touched
+	return touched, seen
 }
 
 // TestNestFacility_入口は1つでスポナーと報酬を奥で守る は、スポナーの縦横の隣がクレーターである前提で、スポナーの部屋を
@@ -174,10 +180,21 @@ func TestNestFacility_入口は1つでスポナーと報酬を奥で守る(t *te
 	for _, l := range loot {
 		assert.True(t, all[l] && !bypass[l], "報酬には、スポナーの部屋を通らないと着かない: %v", l)
 	}
+	// 報酬の小部屋の出入口は、スポナーの部屋を避けて歩けない床に隣り合うクレーター
+	_, open := g.walk(entrances, crater)
+	doorways := map[bool]int{}
 	for y, row := range cells {
 		for x := range row {
 			at := consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
-			assert.False(t, geometry.ChebyshevDistance(at, spawner) <= int(consts.TerritorialRadius) && g.outside(at), "縄張りは囲いの内側に収まる: %v", at)
+			inTerritory := geometry.ChebyshevDistance(at, spawner) <= int(consts.TerritorialRadius)
+			assert.False(t, inTerritory && g.outside(at), "縄張りは囲いの内側に収まる: %v", at)
+			if inTerritory && crater(at) && slices.ContainsFunc(nestSides, func(d consts.Coord[consts.Tile]) bool {
+				n := at.Add(d)
+				return g.walkable(n) && !crater(n) && !open[n]
+			}) {
+				doorways[at.X < spawner.X]++
+			}
 		}
 	}
+	assert.Equal(t, map[bool]int{true: 1, false: 1}, doorways, "縄張りに入る報酬の小部屋の出入口は左右に1つずつ")
 }
