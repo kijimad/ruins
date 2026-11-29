@@ -237,17 +237,17 @@ func loadSlotChoice(world w.World, saveManager *save.SerializationManager, slotN
 	}
 	label, value := formatSaveSlotLabel(world, saveManager, slotName)
 	return Choice{Label: label, Value: value, Indent: 1, Run: func(_ w.World) (es.Transition[w.World], error) {
-		// 読み込みは重いので、ロードのメニューの上に読み込み中の画面を重ねてから読む
-		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewLoadingState(func(world w.World) (es.Transition[w.World], error) {
+		// 読み込みは重いので、画面を読み込み中の画面だけに入れ替えてから裏で読む
+		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{NewLoadingState(func(world w.World) (es.Transition[w.World], error) {
 			if err := saveManager.LoadWorld(world, slotName); err != nil {
 				// ロード失敗はアプリ全体を落とさない。RestoreWorldFromJSON の probe 検証で本番ワールドは
-				// 無傷なので、エラーはログに残し、読み込み中の画面を知らせに替えてロードのメニューの上に重ねる。
+				// 無傷なので、エラーはログに残し、起動時の続きと同じく読めなかったことを知らせるメインメニューへ戻る。
 				// ゲームループへ返すと main の log.Fatal まで波及してプロセスごと落ちてしまう
 				logger.New(logger.CategorySave).Error("failed to load save", "slot", slotName, "error", err.Error())
-				return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newLoadFailedMessageState}}, nil
+				return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{NewMainMenuAfterLoadFailure}}, nil
 			}
 			// 復元済みの現在地から再生成せずに復帰する
-			return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{newResumeStateFactory(world)}}, nil
+			return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newResumeStateFactory(world)}}, nil
 		})}}, nil
 	}}
 }

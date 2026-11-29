@@ -144,7 +144,7 @@ func TestMainMenuState_Update_読めなかった知らせを最初に一度だ�
 	assert.Equal(t, es.TransNone, tr.Type, "知らせは一度だけ")
 }
 
-func TestLoadSlotChoice_読めないセーブはロードのメニューの上に知らせを重ねる(t *testing.T) {
+func TestLoadSlotChoice_読めないセーブは読み込み中の画面から知らせ付きのメインメニューへ進む(t *testing.T) {
 	t.Parallel()
 
 	dir := t.TempDir()
@@ -156,7 +156,7 @@ func TestLoadSlotChoice_読めないセーブはロードのメニューの上�
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	tr, err := loadSlotChoice(world, saveManager, "slot1").Run(world)
 	require.NoError(t, err)
-	require.Equal(t, es.TransPush, tr.Type, "ロードのメニューの上に読み込み中の画面を重ねる")
+	require.Equal(t, es.TransReplace, tr.Type, "画面を読み込み中の画面だけに入れ替える")
 	require.Len(t, tr.NewStateFuncs, 1)
 	loading, err := tr.NewStateFuncs[0]()
 	require.NoError(t, err)
@@ -167,11 +167,11 @@ func TestLoadSlotChoice_読めないセーブはロードのメニューの上�
 		return err != nil || tr.Type != es.TransNone
 	}, 5*time.Second, time.Millisecond, "裏の読み込みが終わるまで更新を回す")
 	require.NoError(t, err)
-	require.Equal(t, es.TransSwitch, tr.Type, "読み込み中の画面を知らせに替える")
+	require.Equal(t, es.TransSwitch, tr.Type)
 	require.Len(t, tr.NewStateFuncs, 1)
 	state, err := tr.NewStateFuncs[0]()
 	require.NoError(t, err)
-	assert.IsType(t, &MessageState{}, state)
+	assert.Equal(t, &MainMenuState{loadFailed: true}, state, "読めなかったことを知らせるメインメニュー")
 }
 
 // tamperSaves は dir の全てのセーブの版を書き換え、チェックサムを合わなくして読めなくする

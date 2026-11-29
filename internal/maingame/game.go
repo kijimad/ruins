@@ -73,15 +73,12 @@ func (game *MainGame) Update() error {
 	region := trace.StartRegion(context.Background(), "Update")
 	defer region.End()
 
-	// 裏で世界に触れている間は、世界に触れる処理を止め、一番上のステートの更新だけを回す
-	if !game.worldBusy() {
-		game.tickPlayTime()
+	game.tickPlayTime()
 
-		// デバッグ表示をトグルする
-		if ebiten.IsKeyPressed(ebiten.KeyShift) && inpututil.IsKeyJustPressed(ebiten.KeyTab) {
-			// パフォーマンスモニターは攻略に関係ないのでトグルできてよい
-			game.World.Resources.Config.ShowMonitor = !game.World.Resources.Config.ShowMonitor
-		}
+	// デバッグ表示をトグルする
+	if ebiten.IsKeyPressed(ebiten.KeyShift) && inpututil.IsKeyJustPressed(ebiten.KeyTab) {
+		// パフォーマンスモニターは攻略に関係ないのでトグルできてよい
+		game.World.Resources.Config.ShowMonitor = !game.World.Resources.Config.ShowMonitor
 	}
 
 	if err := game.StateMachine.Update(game.World); err != nil {
@@ -96,8 +93,7 @@ func (game *MainGame) Update() error {
 	return nil
 }
 
-// worldBusyState は、裏のゴルーチンで世界に触れている間に WorldBusy が真を返すステート。読み込み中の画面が満たす。
-// 世界は並行して触ると壊れるので、その間ゲームループは世界に触れる処理を止め、そのステートだけを描く
+// worldBusyState は、裏のゴルーチンで世界に触れている間に WorldBusy が真を返すステート。読み込み中の画面が満たす
 type worldBusyState interface {
 	WorldBusy() bool
 }
@@ -113,7 +109,11 @@ func (game *MainGame) worldBusy() bool {
 }
 
 // tickPlayTime はラン進行中だけ累積プレイ実時間を進める。プレイヤー不在のメインメニューは数えない。
+// プレイヤーを引くので世界を読む。裏のゴルーチンで世界に触れている間は、並行して触らないよう数えない
 func (game *MainGame) tickPlayTime() {
+	if game.worldBusy() {
+		return
+	}
 	if _, err := query.GetPlayerEntity(game.World); err != nil {
 		return
 	}
@@ -127,16 +127,10 @@ func (game *MainGame) Draw(screen *ebiten.Image) {
 	region := trace.StartRegion(context.Background(), "Draw")
 	defer region.End()
 
-	states := game.StateMachine.GetStates()
-	busy := game.worldBusy()
-	// 裏で世界に触れている間は、下に積まれたステートが世界を読まないよう、一番上だけを描く
-	if busy {
-		states = states[len(states)-1:]
-	}
-	game.renderer.Draw(screen, states, game.World)
+	game.renderer.Draw(screen, game.StateMachine.GetStates(), game.World)
 
 	// パフォーマンスモニターは最前面のデバッグ表示なので、ポスト処理の外で screen へ直に描く。
-	if !busy && game.World.Resources.Config.ShowMonitor {
+	if game.World.Resources.Config.ShowMonitor {
 		ebitenutil.DebugPrint(screen, getPerformanceInfo())
 	}
 }

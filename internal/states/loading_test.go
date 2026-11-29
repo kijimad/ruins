@@ -43,27 +43,6 @@ func TestLoadingState_裏の処理が終わるまで使用中で読み込み中�
 	assert.Equal(t, []any{es.TransSwitch, false}, []any{got.Type, busy.WorldBusy()}, "処理が終わると処理の遷移へ進み、使用中が解ける")
 }
 
-func TestLoadingState_裏の処理のpanicは表の流れで起こし直す(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t, testutil.WithUI())
-	st, err := NewLoadingState(func(w.World) (es.Transition[w.World], error) {
-		panic("boom")
-	})()
-	require.NoError(t, err)
-	require.NoError(t, st.OnStart(world))
-	_, err = st.Update(world)
-	require.NoError(t, err)
-
-	assert.PanicsWithValue(t, "boom", func() {
-		for {
-			if _, err := st.Update(world); err != nil {
-				return
-			}
-			time.Sleep(time.Millisecond)
-		}
-	})
-}
-
 func TestDungeonState_地上を先に始めていればOnStartで作り直さない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

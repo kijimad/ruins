@@ -3,6 +3,7 @@ package states
 import (
 	"github.com/hajimehoshi/ebiten/v2"
 	text "github.com/hajimehoshi/ebiten/v2/text/v2"
+	"github.com/kijimaD/ruins/internal/crashreport"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
@@ -18,15 +19,15 @@ const (
 	loadingDotFrames = 20
 )
 
-// loadResult は裏の処理の結果。処理の中の panic は表の流れで起こし直し、クラッシュの記録に載せる
+// loadResult は裏の処理の結果
 type loadResult struct {
-	trans    es.Transition[w.World]
-	err      error
-	panicked any
+	trans es.Transition[w.World]
+	err   error
 }
 
 // LoadingState は重い処理を裏のゴルーチンで回し、その間は読み込み中の文字の後ろで点を動かす。処理が終わると、
-// 処理が返す遷移へ進む。処理の間は WorldBusy が真になり、ゲームループは世界に触れない
+// 処理が返す遷移へ進む。処理の間は WorldBusy が真になり、ゲームループはプレイ時間を数えない。
+// 読み込み中の画面はいつも画面の積み重ねの唯一の状態として置き、下に世界を読む画面を残さない
 type LoadingState struct {
 	es.BaseState[w.World]
 	prepare func(world w.World) (es.Transition[w.World], error)
@@ -69,21 +70,16 @@ func (st *LoadingState) Update(world w.World) (es.Transition[w.World], error) {
 		st.done = make(chan loadResult, 1)
 		st.busy = true
 		go func() {
-			var r loadResult
-			defer func() {
-				r.panicked = recover()
-				st.done <- r
-			}()
-			r.trans, r.err = st.prepare(world)
+			// recover は同じゴルーチンの panic だけを捕らえるので、裏のゴルーチンにもクラッシュの記録を置く
+			defer crashreport.Guard()
+			trans, err := st.prepare(world)
+			st.done <- loadResult{trans: trans, err: err}
 		}()
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	}
 	select {
 	case r := <-st.done:
 		st.busy = false
-		if r.panicked != nil {
-			panic(r.panicked)
-		}
 		return r.trans, r.err
 	default:
 		return es.Transition[w.World]{Type: es.TransNone}, nil
