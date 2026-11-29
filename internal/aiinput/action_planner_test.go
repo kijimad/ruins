@@ -696,6 +696,22 @@ func TestCloserStep(t *testing.T) {
 	}
 }
 
+func TestCloserStep_横に遠い位置で東と北東が壁ならもう1つ距離の縮む南東へ進む(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	from := consts.Coord[consts.Tile]{X: 50, Y: 50}
+	entity := setupTestAI(t, world, int(from.X), int(from.Y), &gc.SoloAI{Movement: rawschema.Territorial})
+	si := query.GetSpatialIndex(world)
+	si.Built, si.MapWidth, si.MapHeight = true, 120, 120
+	si.Characters = map[gc.GridElement]ecs.Entity{}
+	si.Blocked = map[gc.GridElement]bool{{Coord: consts.Coord[consts.Tile]{X: 51, Y: 50}}: true, {Coord: consts.Coord[consts.Tile]{X: 51, Y: 49}}: true}
+
+	at, got := closerStep(world, entity, from, consts.Coord[consts.Tile]{X: 90, Y: 40})
+
+	assert.Equal(t, territoryMove, got)
+	assert.Equal(t, consts.Coord[consts.Tile]{X: 51, Y: 51}, at, "横の差が大きい時は、縦の差が増える南東でもチェビシェフ距離が縮む")
+}
+
 func TestCloserStep_近づくマスをほかのキャラクターが塞いでいるだけなら待つ(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
