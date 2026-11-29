@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryLo">71.2&nbsp;%</td>
+            <td class="headerCovTableEntryLo">74.6&nbsp;%</td>
             <td class="headerCovTableEntry">59</td>
-            <td class="headerCovTableEntry">42</td>
+            <td class="headerCovTableEntry">44</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-29 15:35:27</td>
+            <td class="headerValue">2026-11-29 23:58:39</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -202,24 +202,25 @@
 <span id="L140"><span class="lineNum">     140</span>              : // popAfter は fn を実行して閉じる Choice.Run を返す</span>
 <span id="L141"><span class="lineNum">     141</span>              : func popAfter(fn func(w.World) error) func(w.World) (es.Transition[w.World], error) {</span>
 <span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 :         return func(world w.World) (es.Transition[w.World], error) {</span></span>
-<span id="L143"><span class="lineNum">     143</span> <span class="tlaUNC">           0 :                 if err := fn(world); err != nil {</span></span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">           1 :                 if err := fn(world); err != nil {</span></span>
 <span id="L144"><span class="lineNum">     144</span> <span class="tlaUNC">           0 :                         return es.Transition[w.World]{}, err</span></span>
 <span id="L145"><span class="lineNum">     145</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L146"><span class="lineNum">     146</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransPop}, nil</span></span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransPop}, nil</span></span>
 <span id="L147"><span class="lineNum">     147</span>              :         }</span>
 <span id="L148"><span class="lineNum">     148</span>              : }</span>
 <span id="L149"><span class="lineNum">     149</span>              : </span>
-<span id="L150"><span class="lineNum">     150</span>              : // stayAfter は fn を実行してメニューに留まる Choice.Run を返す。敵やPropの連続スポーンに使う</span>
-<span id="L151"><span class="lineNum">     151</span>              : func stayAfter(fn func(w.World) error) func(w.World) (es.Transition[w.World], error) {</span>
-<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">           1 :         return func(world w.World) (es.Transition[w.World], error) {</span></span>
-<span id="L153"><span class="lineNum">     153</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransNone}, fn(world)</span></span>
-<span id="L154"><span class="lineNum">     154</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L155"><span class="lineNum">     155</span>              : }</span>
-<span id="L156"><span class="lineNum">     156</span>              : </span>
-<span id="L157"><span class="lineNum">     157</span>              : // pushMessage は指定メッセージ画面を push する Choice.Run を返す</span>
-<span id="L158"><span class="lineNum">     158</span>              : func pushMessage(md *messagedata.MessageData) func(w.World) (es.Transition[w.World], error) {</span>
-<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">           1 :         return pushChoice(func() (es.State[w.World], error) { return NewMessageState(md) })</span></span>
-<span id="L160"><span class="lineNum">     160</span>              : }</span>
+<span id="L150"><span class="lineNum">     150</span>              : // stayAfter は fn を実行してメニューに留まる Choice.Run を返す。敵やPropの連続スポーンに使う。</span>
+<span id="L151"><span class="lineNum">     151</span>              : // ステート遷移を求める fn には使わない。求めはメニューを閉じてから処理されるので、続けて求めるとエラーになる</span>
+<span id="L152"><span class="lineNum">     152</span>              : func stayAfter(fn func(w.World) error) func(w.World) (es.Transition[w.World], error) {</span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">           1 :         return func(world w.World) (es.Transition[w.World], error) {</span></span>
+<span id="L154"><span class="lineNum">     154</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransNone}, fn(world)</span></span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L156"><span class="lineNum">     156</span>              : }</span>
+<span id="L157"><span class="lineNum">     157</span>              : </span>
+<span id="L158"><span class="lineNum">     158</span>              : // pushMessage は指定メッセージ画面を push する Choice.Run を返す</span>
+<span id="L159"><span class="lineNum">     159</span>              : func pushMessage(md *messagedata.MessageData) func(w.World) (es.Transition[w.World], error) {</span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">           1 :         return pushChoice(func() (es.State[w.World], error) { return NewMessageState(md) })</span></span>
+<span id="L161"><span class="lineNum">     161</span>              : }</span>
         </pre>
               </td>
             </tr>

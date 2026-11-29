@@ -351,7 +351,7 @@
 				
 				<option value="file147">github.com/kijimaD/ruins/internal/input/mock_keyboard.go (100.0%)</option>
 				
-				<option value="file148">github.com/kijimaD/ruins/internal/keybind/hint.go (98.1%)</option>
+				<option value="file148">github.com/kijimaD/ruins/internal/keybind/hint.go (98.2%)</option>
 				
 				<option value="file149">github.com/kijimaD/ruins/internal/keybind/keybind.go (100.0%)</option>
 				
@@ -565,7 +565,7 @@
 				
 				<option value="file254">github.com/kijimaD/ruins/internal/states/character_view.go (100.0%)</option>
 				
-				<option value="file255">github.com/kijimaD/ruins/internal/states/choice.go (74.5%)</option>
+				<option value="file255">github.com/kijimaD/ruins/internal/states/choice.go (78.7%)</option>
 				
 				<option value="file256">github.com/kijimaD/ruins/internal/states/component_debug_state.go (84.4%)</option>
 				
@@ -621,7 +621,7 @@
 				
 				<option value="file282">github.com/kijimaD/ruins/internal/states/run_stats_state.go (81.8%)</option>
 				
-				<option value="file283">github.com/kijimaD/ruins/internal/states/search_menu.go (98.3%)</option>
+				<option value="file283">github.com/kijimaD/ruins/internal/states/search_menu.go (98.4%)</option>
 				
 				<option value="file284">github.com/kijimaD/ruins/internal/states/settings_menu.go (76.8%)</option>
 				
@@ -19269,40 +19269,45 @@ func KeyTokens(b Binding) []string {
         <span class="cov8" title="1">if b.Key == ebiten.KeySlash &amp;&amp; b.Shift == ShiftRequired </span>{
                 <span class="cov8" title="1">return []string{consts.IconQuestion}
 </span>        }
-        // 数字キーは数字グリフで表す
-        <span class="cov8" title="1">if b.Key &gt;= ebiten.KeyDigit0 &amp;&amp; b.Key &lt;= ebiten.KeyDigit9 </span>{
-                <span class="cov8" title="1">return []string{string(consts.IconKeyDigitBase + rune(b.Key-ebiten.KeyDigit0))}
+        <span class="cov8" title="1">keycap := keyToken(b.Key)
+        if b.Shift == ShiftRequired </span>{
+                <span class="cov8" title="1">return []string{consts.IconKeyShift, keycap}
 </span>        }
-        // 英字キーは英字グリフで表す。Shift 併用は Shift 記号の前置で表す
-        <span class="cov8" title="1">if b.Key &gt;= ebiten.KeyA &amp;&amp; b.Key &lt;= ebiten.KeyZ </span>{
-                <span class="cov8" title="1">keycap := string(consts.IconKeyAlphaBase + rune(b.Key-ebiten.KeyA))
-                if b.Shift == ShiftRequired </span>{
-                        <span class="cov8" title="1">return []string{consts.IconKeyShift, keycap}
-</span>                }
-                <span class="cov8" title="1">return []string{keycap}</span>
-        }
-        <span class="cov8" title="1">switch b.Key </span>{
+        <span class="cov8" title="1">return []string{keycap}</span>
+}
+
+// keyToken は1つのキーのキーキャップの表記を返す
+func keyToken(key ebiten.Key) string {
+        // 数字キーは数字グリフで表す
+        <span class="cov8" title="1">if key &gt;= ebiten.KeyDigit0 &amp;&amp; key &lt;= ebiten.KeyDigit9 </span>{
+                <span class="cov8" title="1">return string(consts.IconKeyDigitBase + rune(key-ebiten.KeyDigit0))
+</span>        }
+        // 英字キーは英字グリフで表す
+        <span class="cov8" title="1">if key &gt;= ebiten.KeyA &amp;&amp; key &lt;= ebiten.KeyZ </span>{
+                <span class="cov8" title="1">return string(consts.IconKeyAlphaBase + rune(key-ebiten.KeyA))
+</span>        }
+        <span class="cov8" title="1">switch key </span>{
         case ebiten.KeyArrowLeft:
-                <span class="cov8" title="1">return []string{consts.IconArrowLeft}</span>
+                <span class="cov8" title="1">return consts.IconArrowLeft</span>
         case ebiten.KeyArrowRight:
-                <span class="cov8" title="1">return []string{consts.IconArrowRight}</span>
+                <span class="cov8" title="1">return consts.IconArrowRight</span>
         case ebiten.KeyArrowUp:
-                <span class="cov8" title="1">return []string{consts.IconArrowUp}</span>
+                <span class="cov8" title="1">return consts.IconArrowUp</span>
         case ebiten.KeyArrowDown:
-                <span class="cov8" title="1">return []string{consts.IconArrowDown}</span>
+                <span class="cov8" title="1">return consts.IconArrowDown</span>
         case ebiten.KeyEnter:
-                <span class="cov8" title="1">return []string{consts.IconKeyEnter}</span>
+                <span class="cov8" title="1">return consts.IconKeyEnter</span>
         case ebiten.KeyEscape:
-                <span class="cov8" title="1">return []string{consts.IconKeyEsc}</span>
+                <span class="cov8" title="1">return consts.IconKeyEsc</span>
         case ebiten.KeySpace:
-                <span class="cov8" title="1">return []string{consts.IconKeySpace}</span>
+                <span class="cov8" title="1">return consts.IconKeySpace</span>
         case ebiten.KeyTab:
-                <span class="cov8" title="1">return []string{consts.IconKeyTab}</span>
+                <span class="cov8" title="1">return consts.IconKeyTab</span>
         case ebiten.KeyPeriod:
-                <span class="cov8" title="1">return []string{consts.IconKeyDot}</span>
+                <span class="cov8" title="1">return consts.IconKeyDot</span>
         default:
                 // 専用表記の無いキーは内部名をそのまま出す
-                <span class="cov0" title="0">return []string{b.Key.String()}</span>
+                <span class="cov0" title="0">return key.String()</span>
         }
 }
 
@@ -40539,14 +40544,15 @@ func pushChoice(factory es.StateFactory[w.World]) func(w.World) (es.Transition[w
 // popAfter は fn を実行して閉じる Choice.Run を返す
 func popAfter(fn func(w.World) error) func(w.World) (es.Transition[w.World], error) {
         <span class="cov8" title="1">return func(world w.World) (es.Transition[w.World], error) </span>{
-                <span class="cov0" title="0">if err := fn(world); err != nil </span>{
+                <span class="cov8" title="1">if err := fn(world); err != nil </span>{
                         <span class="cov0" title="0">return es.Transition[w.World]{}, err
 </span>                }
-                <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPop}, nil</span>
+                <span class="cov8" title="1">return es.Transition[w.World]{Type: es.TransPop}, nil</span>
         }
 }
 
-// stayAfter は fn を実行してメニューに留まる Choice.Run を返す。敵やPropの連続スポーンに使う
+// stayAfter は fn を実行してメニューに留まる Choice.Run を返す。敵やPropの連続スポーンに使う。
+// ステート遷移を求める fn には使わない。求めはメニューを閉じてから処理されるので、続けて求めるとエラーになる
 func stayAfter(fn func(w.World) error) func(w.World) (es.Transition[w.World], error) {
         <span class="cov8" title="1">return func(world w.World) (es.Transition[w.World], error) </span>{
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransNone}, fn(world)
@@ -46690,6 +46696,7 @@ import (
         "github.com/kijimaD/ruins/internal/widgets/styled"
         "github.com/kijimaD/ruins/internal/widgets/uicore"
         w "github.com/kijimaD/ruins/internal/world"
+        "github.com/kijimaD/ruins/internal/world/lifecycle"
         "github.com/kijimaD/ruins/internal/world/query"
 )
 
@@ -46699,6 +46706,9 @@ const (
         // searchQueryMaxLength は検索の文字列の最大の文字数
         searchQueryMaxLength = 40
 )
+
+// actionSelectStay は検索メニューで、選んだ項目を実行し、画面を閉じずに留まる操作
+const actionSelectStay inputmapper.ActionID = "menu_select_stay"
 
 // searchReservedChars は検索の文字に入れない文字の集合。ヘルプを開くキーが打つ ? は、どの画面でもヘルプの意味に予約する
 const searchReservedChars = "?"
@@ -46710,7 +46720,8 @@ var searchKeys = keybind.MustMerge([]keybind.Binding{
         {Key: ebiten.KeyArrowRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuRight, Label: "Page"},
         {Key: ebiten.KeyArrowUp, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuUp, Label: "Select"},
         {Key: ebiten.KeyArrowDown, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuDown, Label: "Select"},
-        {Key: ebiten.KeyEnter, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect, Label: "Confirm"},
+        {Key: ebiten.KeyEnter, Shift: keybind.ShiftForbidden, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect, Label: "Confirm"},
+        {Key: ebiten.KeyEnter, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: actionSelectStay, Label: "Confirm and stay"},
         {Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
         {Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel, Label: "Back"},
 })
@@ -46799,14 +46810,27 @@ func (st *SearchMenuState) DoAction(world w.World, action inputmapper.ActionID) 
         case inputmapper.ActionOpenKeyHelp:
                 <span class="cov8" title="1">return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(searchKeys)}}, nil</span>
         case inputmapper.ActionMenuSelect:
-                <span class="cov8" title="1">i := st.cursor()
-                if i &lt; 0 || i &gt;= len(st.matches) || st.matches[i].Disabled || st.matches[i].Run == nil </span>{
-                        <span class="cov8" title="1">return es.Transition[w.World]{Type: es.TransNone}, nil
+                <span class="cov8" title="1">return st.runCursor(world)</span>
+        case actionSelectStay:
+                // 閉じる遷移だけを打ち消す。別の画面へ進む遷移はそのまま進む。未処理のステート遷移の求めがあれば、
+                // 閉じないと求めが処理されず、次の求めが重なってエラーになるので閉じる
+                <span class="cov8" title="1">tr, err := st.runCursor(world)
+                if err == nil &amp;&amp; tr.Type == es.TransPop &amp;&amp; !lifecycle.HasStateChangeRequest(world) </span>{
+                        <span class="cov8" title="1">tr = es.Transition[w.World]{Type: es.TransNone}
 </span>                }
-                <span class="cov8" title="1">return st.matches[i].Run(world)</span>
+                <span class="cov8" title="1">return tr, err</span>
         default:
                 <span class="cov0" title="0">return es.Transition[w.World]{}, fmt.Errorf("searchMenu: unsupported action: %s", action)</span>
         }
+}
+
+// runCursor はカーソルの行の Run を呼び、その遷移を返す。使えない行や一致が無い時は何もしない
+func (st *SearchMenuState) runCursor(world w.World) (es.Transition[w.World], error) {
+        <span class="cov8" title="1">i := st.cursor()
+        if i &lt; 0 || i &gt;= len(st.matches) || st.matches[i].Disabled || st.matches[i].Run == nil </span>{
+                <span class="cov8" title="1">return es.Transition[w.World]{Type: es.TransNone}, nil
+</span>        }
+        <span class="cov8" title="1">return st.matches[i].Run(world)</span>
 }
 
 // cursor は画面に見えているカーソルの行を返す
@@ -61588,6 +61612,14 @@ func RequestStateChange(world w.World, event gc.StateChangeRequest) error {
         world.Components.StateChangeRequest.Add(entity, &amp;event)
         return nil</span>
 }
+
+// HasStateChangeRequest はまだ処理されていないステート遷移リクエストがあるかを返す
+func HasStateChangeRequest(world w.World) bool {
+        <span class="cov8" title="1">q := ecs.NewFilter1[gc.StateChangeRequest](world.ECS).Query()
+        found := q.Count() &gt; 0
+        q.Close()
+        return found
+</span>}
 
 // ConsumeStateChange はステート遷移イベントを読み取り、エンティティを削除する。
 // イベントが無い場合は nil を返す
