@@ -93,11 +93,11 @@ func (st *LoadingState) Update(world w.World) (es.Transition[w.World], error) {
 	}
 }
 
-// Draw は読み込み中の文字を画面の中央に描き、後ろの点の数を増やしていく。裏の処理の間に呼ばれるので世界には触れない
+// Draw は読み込み中の文字を画面の右下に描き、後ろの点の数を増やしていく。裏の処理の間に呼ばれるので世界には触れない
 func (st *LoadingState) Draw(_ w.World, screen *ebiten.Image) error {
 	screen.Fill(theme.ScreenBackground)
 	dots := (st.frames/loadingDotFrames + 1) % (loadingDotsMax + 1)
-	menuframe.WaitingLine(st.label, dots, st.face, theme.TextPrimary, screen.Bounds()).Draw(uicore.NewEbitenCanvas(screen))
+	menuframe.WaitingLine(st.label, dots, loadingDotsMax, st.face, theme.TextPrimary, screen.Bounds()).Draw(uicore.NewEbitenCanvas(screen))
 	st.frames++
 	return nil
 }
