@@ -80,15 +80,25 @@ func TestNextRaidTurn(t *testing.T) {
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnEnemySpawner(world, at(9, 9), dayTurn(5, 0))
 		require.NoError(t, err)
-		next, ok := query.NextRaidTurn(world)
+		next, ok := query.NextRaidTurn(world, 0)
 		require.True(t, ok)
 		assert.Equal(t, dayTurn(7, 1000), next)
+	})
+
+	t.Run("次の襲撃の時が過ぎていれば今より後の周期の時を返す", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		_, err := lifecycle.SpawnEnemySpawner(world, at(5, 5), dayTurn(5, 0))
+		require.NoError(t, err)
+		next, ok := query.NextRaidTurn(world, dayTurn(8, 0))
+		require.True(t, ok)
+		assert.Equal(t, dayTurn(12, 1000), next)
 	})
 
 	t.Run("スポナーが無ければ偽", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, ok := query.NextRaidTurn(world)
+		_, ok := query.NextRaidTurn(world, 0)
 		assert.False(t, ok)
 	})
 }

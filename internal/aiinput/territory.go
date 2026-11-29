@@ -16,15 +16,19 @@ var territoryDirs = [...]consts.Coord[consts.Tile]{
 	{X: -1, Y: -1}, {X: 1, Y: -1}, {X: -1, Y: 1}, {X: 1, Y: 1},
 }
 
+// territoryReturnLimit は縄張りへ戻る道を探す四角の、縄張りの中心からの半径の上限
+const territoryReturnLimit = 32
+
 // stepIntoTerritory は from から、縄張りの中心 origin から consts.TerritorialRadius 以内のマスへ向かう最短の道の、最初の
-// 一歩を返す。幅優先で探し、探す範囲は origin を中心に、from までの距離に縄張りの半径を足した四角に絞る。縄張りの外で
-// 相手を見失った敵だけが使うので、手番ごとの地図を作らない。道が無ければ false を返す
+// 一歩を返す。幅優先で探し、探す範囲は origin を中心に、from までの距離に縄張りの半径を足した四角に絞り、
+// territoryReturnLimit を超えない。縄張りの外で相手を見失った敵だけが使うので、手番ごとの地図を作らない。道が無ければ
+// false を返す
 func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], bool) {
 	si := query.GetSpatialIndex(world)
 	if si == nil {
 		return consts.Coord[consts.Tile]{}, false
 	}
-	limit := geometry.ChebyshevDistance(from, origin) + int(consts.TerritorialRadius)
+	limit := min(geometry.ChebyshevDistance(from, origin)+int(consts.TerritorialRadius), territoryReturnLimit)
 	open := func(c consts.Coord[consts.Tile]) bool {
 		if c.X < 0 || c.Y < 0 || c.X >= si.MapWidth || c.Y >= si.MapHeight {
 			return false

@@ -12,12 +12,15 @@ import (
 // enemySpawnerProp はスポナーの置物の raw の行
 const enemySpawnerProp = "enemy_spawner"
 
+// SpawnerAddEvery はスポナーが敵を1体足す間合いのターン数。1時間帯にあたる
+const SpawnerAddEvery consts.Turn = 250
+
 // enemySpawnerSpread は、縄張りの半径に足して巣の範囲にする広がり。縄張りの端で湧いた敵と、縄張りの外から戻る途中の敵も
 // 範囲に入れる
 const enemySpawnerSpread consts.Tile = 2
 
-// SpawnEnemySpawner は経過ターン appear に現れるスポナーを pos に置く。最初の襲撃の時は暦から決め、敵は足さない。次に足す時は
-// 現れたターンにするので、呼ぶ側が最初の敵を置いた後に進める
+// SpawnEnemySpawner は経過ターン appear に現れるスポナーを pos に置く。最初の襲撃の時は暦から決め、次に足す時は現れてから
+// SpawnerAddEvery 後にする。敵は足さない
 func SpawnEnemySpawner(world w.World, pos consts.Coord[consts.Tile], appear consts.Turn) (ecs.Entity, error) {
 	e, err := SpawnProp(world, enemySpawnerProp, pos.X, pos.Y)
 	if err != nil {
@@ -25,7 +28,7 @@ func SpawnEnemySpawner(world w.World, pos consts.Coord[consts.Tile], appear cons
 	}
 	world.Components.EnemySpawner.Add(e, &gc.EnemySpawner{
 		Radius:    consts.TerritorialRadius + enemySpawnerSpread,
-		NextSpawn: appear,
+		NextSpawn: appear + SpawnerAddEvery,
 		NextRaid:  query.FirstRaidTurn(appear),
 	})
 	return e, nil

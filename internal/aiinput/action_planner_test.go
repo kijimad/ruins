@@ -553,6 +553,31 @@ func TestPlanTerritorialAction_縄張りの外では壁を回って縄張りへ�
 	assert.True(t, arrived, "壁を回って縄張りへ戻る")
 }
 
+func TestPlanTerritorialAction_縄張りへ戻る道が無ければうろつく敵になる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	solo := &gc.SoloAI{
+		CombatDefault: rawschema.Attack,
+		CombatCurrent: rawschema.Attack,
+		Movement:      rawschema.Territorial,
+		ViewDistance:  5,
+	}
+	solo.Origin = consts.Coord[consts.Tile]{X: 10, Y: 10}
+	entity := setupTestAI(t, world, 22, 10, solo)
+	si := query.GetSpatialIndex(world)
+	si.Built, si.MapWidth, si.MapHeight = true, 30, 30
+	si.Characters = map[gc.GridElement]ecs.Entity{}
+	si.Blocked = map[gc.GridElement]bool{}
+	for y := range consts.Tile(30) {
+		si.Blocked[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 18, Y: y}}] = true
+	}
+
+	behavior := newSoloPlanner(newTestRNG()).planTerritorialAction(world, entity, solo, world.Components.GridElement.Get(entity))
+
+	assert.Equal(t, gc.BehaviorWait, behavior.BehaviorName)
+	assert.Equal(t, rawschema.Wander, solo.Movement, "毎手番探し直さない")
+}
+
 func TestPlanWanderAction(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

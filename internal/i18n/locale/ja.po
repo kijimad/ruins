@@ -2061,6 +2061,9 @@ msgstr "石柱"
 msgid "Spawner"
 msgstr "スポナー"
 
+msgid "A pillar that keeps calling enemies around it"
+msgstr "周りに敵を呼び寄せ続ける柱"
+
 msgid "Tall Lamp"
 msgstr "背の高いランプ"
 

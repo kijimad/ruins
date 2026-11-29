@@ -45,15 +45,19 @@ func SameDay(a, b consts.Turn) bool {
 	return da == db
 }
 
-// NextRaidTurn は帯の中のスポナーのうち、一番近い次の襲撃の経過ターンを返す。スポナーが無ければ false を返す
-func NextRaidTurn(world w.World) (consts.Turn, bool) {
+// NextRaidTurn は帯の中のスポナーのうち、経過ターン turn 以後で一番近い襲撃の経過ターンを返す。スポナーが持つ次の襲撃の時が
+// 過ぎていれば、襲撃の間隔ずつ進めた時を返す。スポナーが無ければ false を返す
+func NextRaidTurn(world w.World, turn consts.Turn) (consts.Turn, bool) {
 	var next consts.Turn
 	found := false
 	q := ActiveFilter1[gc.EnemySpawner](world).Query()
 	for q.Next() {
-		sp := q.Get()
-		if !found || sp.NextRaid < next {
-			next, found = sp.NextRaid, true
+		at := q.Get().NextRaid
+		for at < turn {
+			at += SpawnerRaidEvery
+		}
+		if !found || at < next {
+			next, found = at, true
 		}
 	}
 	return next, found

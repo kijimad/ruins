@@ -142,7 +142,7 @@ func debugMenuChoices(world w.World) (string, []Choice) {
 		Choice{Label: "Advance to raid night", Run: popAfter(func(world w.World) error {
 			// 帯の中のスポナーのうち、一番近い次の襲撃のターンへ置く。1手動いたターンの終わりで襲撃に来る。スポナーが無ければ何もしない
 			gt := query.GetGameTime(world)
-			if next, ok := query.NextRaidTurn(world); ok {
+			if next, ok := query.NextRaidTurn(world, gt.TotalTurns); ok {
 				gt.TotalTurns = next
 			}
 			query.GetVisionState(world).RequestUpdate()

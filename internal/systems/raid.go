@@ -69,8 +69,8 @@ func (sys *RaidSystem) Update(world w.World) error {
 	return nil
 }
 
-// sendRaid はスポナー spawner の範囲の中にいる敵の陣営の実体を全て襲撃に出し、累計を0に戻して次の襲撃の時を進める。
-// 出した数を返す
+// sendRaid はスポナー spawner の範囲の中にいる巣の敵を全て襲撃に出し、累計を0に戻して次の襲撃の時を進める。巣の敵は、
+// 縄張りの中心がスポナーのマスの縄張りの敵で、範囲の近くにいる動かない敵や見回りの敵は出さない。出した数を返す
 func sendRaid(world w.World, spawner ecs.Entity) int {
 	sp := world.Components.EnemySpawner.Get(spawner)
 	center := world.Components.GridElement.Get(spawner).Coord
@@ -80,7 +80,8 @@ func sendRaid(world w.World, spawner ecs.Entity) int {
 	q := query.ActiveFilter2[gc.SoloAI, gc.GridElement](world).Query()
 	for q.Next() {
 		solo, g := q.Get()
-		if !query.IsEnemy(world, q.Entity()) || geometry.ChebyshevDistance(center, g.Coord) > int(sp.Radius) {
+		if solo.Movement != rawschema.Territorial || solo.Origin != center || !query.IsEnemy(world, q.Entity()) ||
+			geometry.ChebyshevDistance(center, g.Coord) > int(sp.Radius) {
 			continue
 		}
 		solo.Movement = rawschema.Converge

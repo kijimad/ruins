@@ -21,7 +21,7 @@ func GetCubeDistanceMap(world w.World) *gc.DistanceMap {
 }
 
 // InvalidateDistanceMaps はキューブとプレイヤーからの距離の地図を無効化する。空間の索引と違い、物が動くたびには呼ばず、敵の
-// 手番の初めと波を湧かせる前にだけ呼ぶ。手番の間は古い地図を全員で下る
+// 手番の初めにだけ呼ぶ。手番の間は古い地図を全員で下る
 func InvalidateDistanceMaps(world w.World) {
 	if m := GetSingleton[gc.CubeDistanceMap](world, world.Components.CubeDistanceMap); m != nil {
 		m.Built = false

@@ -24,8 +24,6 @@ const (
 	spawnerSideChunks = 2
 	// spawnerTries はスポナーを置くマスを探す回数
 	spawnerTries = 200
-	// spawnerAddEvery はスポナーが敵を1体足す間合いのターン数。1時間帯にあたる
-	spawnerAddEvery consts.Turn = 250
 	// spawnerBase と spawnerPerDanger は、襲撃1回ぶんの累計の上限を危険度から決める
 	spawnerBase      = 12
 	spawnerPerDanger = 3
@@ -65,7 +63,7 @@ func (sys *EnemySpawnerSystem) Update(world w.World) error {
 		}
 		// 過ぎた分をまとめて足すと上限まで一度に埋まるので、1回だけ足して次に足す時を今より後へ進める
 		for sp.NextSpawn <= turn {
-			sp.NextSpawn += spawnerAddEvery
+			sp.NextSpawn += lifecycle.SpawnerAddEvery
 		}
 		due = append(due, q.Entity())
 	}
@@ -99,7 +97,6 @@ func appearSpawner(world w.World, turn consts.Turn) error {
 	if err := addNestEnemies(world, spawner, initial); err != nil {
 		return err
 	}
-	world.Components.EnemySpawner.Get(spawner).NextSpawn = turn + spawnerAddEvery
 	gamelog.New(query.GetGameLog(world)).
 		Markup(gamelog.Tag("system", spawnerDirectionMessage(world, center, pos))).
 		Log()
@@ -118,7 +115,7 @@ func findSpawnerTile(world w.World, center consts.Coord[consts.Tile]) (consts.Co
 	lo := max(center.Y-spawnerMaxChunks*sb.ChunkH, 1)
 	hi := center.Y - spawnerMinChunks*sb.ChunkH
 	if hi < lo {
-		lo, hi = 1, min(sb.ChunkH, center.Y-1)
+		lo, hi = 1, min(sb.ChunkH-1, center.Y-1)
 	}
 	left := max(center.X-spawnerSideChunks*sb.ChunkW, 1)
 	right := min(center.X+spawnerSideChunks*sb.ChunkW, si.MapWidth-2)

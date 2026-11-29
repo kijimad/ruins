@@ -80,7 +80,7 @@ func TestEnemySpawnerSystem_次に足す時に1体足し上限で止まる(t *te
 	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
 	sp := world.Components.EnemySpawner.Get(spawner)
 	assert.Equal(t, 1, sp.Spawned)
-	assert.Equal(t, turn+spawnerAddEvery, sp.NextSpawn)
+	assert.Equal(t, turn+lifecycle.SpawnerAddEvery, sp.NextSpawn)
 
 	sp.Spawned = spawnerCap(world, spawner)
 	query.GetGameTime(world).TotalTurns = sp.NextSpawn
@@ -99,7 +99,7 @@ func TestEnemySpawnerSystem_過ぎた足す時は1回だけ足して今より後
 	require.True(t, ok)
 	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
 	require.NoError(t, err)
-	turn := spawnerAppearTurn + 1 + 3*spawnerAddEvery
+	turn := spawnerAppearTurn + 1 + 3*lifecycle.SpawnerAddEvery
 	world.Components.EnemySpawner.Get(spawner).NextSpawn = spawnerAppearTurn + 1
 	query.GetGameTime(world).TotalTurns = turn
 
@@ -107,7 +107,7 @@ func TestEnemySpawnerSystem_過ぎた足す時は1回だけ足して今より後
 
 	sp := world.Components.EnemySpawner.Get(spawner)
 	assert.Equal(t, 1, sp.Spawned)
-	assert.Equal(t, turn+spawnerAddEvery, sp.NextSpawn)
+	assert.Equal(t, turn+lifecycle.SpawnerAddEvery, sp.NextSpawn)
 }
 
 func TestEnemySpawnerSystem_地上にいなければ現れない(t *testing.T) {
