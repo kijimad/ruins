@@ -10,8 +10,9 @@ import (
 	"github.com/kijimaD/ruins/internal/world/query"
 )
 
-// fogWallSegments は霧の筒を何枚の縦長の板で囲むか。描画は四角形の奥行き順なので、細かく分けて前後の誤りを小さくする
-const fogWallSegments = 96
+// fogWallSegmentWidth は霧の筒を囲む縦長の板1枚の、霧の端での幅。単位はタイル幅。
+// 板ごとに視線が届くかを確かめるので、1マスより細くして、細い戸口からの視線でも見えている所にだけ立てる
+const fogWallSegmentWidth = 0.75
 
 // fogWallHeight は霧の筒の高さ。単位はタイル幅。下は霧の色で不透明、上へ行くほど透明になる
 const fogWallHeight = 8.0
@@ -70,13 +71,13 @@ func (f sceneFog) amount(p render3d.Vec) float64 {
 	return smoothstep(f.start, f.end, math.Hypot(p.X-f.cx, p.Z-f.cz))
 }
 
-// outside は c のマスが霧の筒より外にあるかを返す。外のマスは霧の濃さが1で霧の色だけになり何も伝えず、
-// 描くと筒が立たない方向や筒の透明な上部で、霧の色の板として浮く。地上で描く物はこれで外を落とす
+// outside は c のマスの中心が霧の端より外にあるかを返す。霧の端は視界の半径なので、外のマスは今見えることが無い。
+// 外の記憶のマスを描くと、霧の床の輪の上や、筒が立たない方向の黒い背景の上に浮く。地上で描く物はこれで外を落とす
 func (f sceneFog) outside(c consts.Coord[consts.Tile]) bool {
-	return f.enabled && math.Hypot(float64(c.X)+0.5-f.cx, float64(c.Y)+0.5-f.cz) > f.end+fogWallOutset
+	return f.enabled && math.Hypot(float64(c.X)+0.5-f.cx, float64(c.Y)+0.5-f.cz) > f.end
 }
 
-// clip は霧の筒より外のマスを描かない判定にする。見えるマスは中心が視界の半径以内なので落ちない
+// clip は霧の端より外のマスを描かない判定にする。見えるマスは中心が視界の半径以内なので落ちない
 func (f sceneFog) clip(t tintFunc) tintFunc {
 	if !f.enabled {
 		return t
@@ -97,14 +98,15 @@ func (f sceneFog) collectBank(quads []r3quad, projector render3d.Projector, seen
 	if !f.enabled {
 		return quads
 	}
+	segments := int(math.Ceil(2 * math.Pi * f.end / fogWallSegmentWidth))
 	at := func(i int, radius, y float64) render3d.Vec {
-		a := 2 * math.Pi * float64(i) / fogWallSegments
+		a := 2 * math.Pi * float64(i) / float64(segments)
 		return render3d.At(f.cx+radius*math.Cos(a), y, f.cz+radius*math.Sin(a))
 	}
 	inner, outer := f.end-fogFloorInset, f.end+fogWallOutset
 	// 床の輪を全部積んでから筒を積み、筒の半透明な部分の上に隣の床が重ならないようにする
-	var seenAt [fogWallSegments]bool
-	for i := range fogWallSegments {
+	seenAt := make([]bool, segments)
+	for i := range segments {
 		mid := render3d.Scale(render3d.Add(at(i, inner, 0), at(i+1, inner, 0)), 0.5)
 		seenAt[i] = seen(consts.Coord[consts.Tile]{X: consts.Tile(math.Floor(mid.X)), Y: consts.Tile(math.Floor(mid.Z))})
 		if !seenAt[i] {
@@ -117,7 +119,7 @@ func (f sceneFog) collectBank(quads []r3quad, projector render3d.Projector, seen
 			alpha: opaque,
 		})
 	}
-	for i := range fogWallSegments {
+	for i := range segments {
 		p := [4]render3d.Vec{at(i, outer, fogWallHeight), at(i+1, outer, fogWallHeight), at(i+1, outer, 0), at(i, outer, 0)}
 		if !seenAt[i] || !projector.FacesCamera(p) {
 			continue

@@ -87,8 +87,9 @@ func TestSceneFogCollectBank_霧の端に床の輪と下が不透明な筒を積
 		}
 	}
 
-	require.Len(t, floor, fogWallSegments)
-	require.Len(t, wall, fogWallSegments, "カメラが筒の内側なら全部の板の内側が見える")
+	// 霧の端40の円周を幅0.75の板で囲むと336枚になる
+	require.Len(t, floor, 336)
+	require.Len(t, wall, 336, "カメラが筒の内側なら全部の板の内側が見える")
 	for i := range floor {
 		q := &floor[i]
 		assert.Equal(t, opaque, q.alpha)
@@ -119,9 +120,9 @@ func TestSceneFogCollectBank_カメラが筒の外なら奥側の板だけを立
 		}
 	}
 
-	assert.Len(t, floor, fogWallSegments, "床の輪は地面なので全部積む")
+	assert.Len(t, floor, 26, "床の輪は地面なので全部積む。霧の端3の円周を幅0.75の板で囲むと26枚")
 	require.NotEmpty(t, wall)
-	assert.Less(t, len(wall), fogWallSegments, "手前の板は場面を隠すので積まない")
+	assert.Less(t, len(wall), 26, "手前の板は場面を隠すので積まない")
 	for i := range wall {
 		assert.True(t, projector.FacesCamera(wall[i].p), "内側の面がカメラを向く板だけ")
 	}
@@ -153,7 +154,8 @@ func TestEmitQuad_頂点に霧の濃さと記憶の印と透明さを載せる(t
 	var verts []ebiten.Vertex
 	var inds []uint16
 
-	sys.emitQuad(&verts, &inds, &r3quad{p: far, alpha: [4]float64{0, 0, 1, 1}, remembered: true}, project, fog)
+	sys.emitQuad(&verts, &inds, &r3quad{p: far, alpha: [4]float64{0, 0, 1, 1}}, project, fog)
+	sys.emitQuad(&verts, &inds, &r3quad{p: far, alpha: opaque, remembered: true}, project, fog)
 	sys.emitQuad(&verts, &inds, &r3quad{p: far, alpha: opaque, silhouette: true}, project, fog)
 
 	type vert struct{ a, fog, sepia float32 }
@@ -162,7 +164,8 @@ func TestEmitQuad_頂点に霧の濃さと記憶の印と透明さを載せる(t
 		got[i] = vert{v.ColorA, v.Custom0, v.Custom1}
 	}
 	assert.Equal(t, []vert{
-		{0, 1, 1}, {0, 1, 1}, {1, 1, 1}, {1, 1, 1},
+		{0, 1, 0}, {0, 1, 0}, {1, 1, 0}, {1, 1, 0},
+		{1, 0, 1}, {1, 0, 1}, {1, 0, 1}, {1, 0, 1},
 		{1, silhouetteFogMax, 0}, {1, silhouetteFogMax, 0}, {1, silhouetteFogMax, 0}, {1, silhouetteFogMax, 0},
 	}, got)
 }
@@ -185,7 +188,7 @@ func TestSceneFogCollectBank_視界が霧の端まで届く方向にだけ積む
 			floors++
 		}
 	}
-	assert.Equal(t, fogWallSegments/2, floors)
+	assert.Equal(t, 166, floors, "336枚のうち、霧の端の1マス内側が北のマスに落ちる板")
 	assert.Empty(t, fog.collectBank(nil, projector, func(consts.Coord[consts.Tile]) bool { return false }), "見えていなければ何も積まない")
 }
 
@@ -229,7 +232,7 @@ func TestSceneFogClip_霧の筒より外のマスは描かない(t *testing.T) {
 		_, drawable, _ := clipped(&gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: 0}})
 		got[x] = drawable
 	}
-	assert.Equal(t, map[consts.Tile]bool{0: true, 40: true, 41: false}, got, "中心が筒の40.75以内なら描く")
+	assert.Equal(t, map[consts.Tile]bool{0: true, 40: true, 41: false}, got, "中心が霧の端の40以内なら描く")
 	_, drawable, _ := sceneFog{}.clip(all)(&gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 100, Y: 0}})
 	assert.True(t, drawable, "霧が無ければ遠くも描く")
 }

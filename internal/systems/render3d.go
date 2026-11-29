@@ -966,8 +966,12 @@ func (sys *Render3DSystem) emitQuad(verts *[]ebiten.Vertex, inds *[]uint16, q *r
 	if q.remembered {
 		sepia = 1
 	}
+	// 記憶のマスは今見えていないので霧もかけず、セピアだけにする
 	fogMax := 1.0
-	if q.silhouette {
+	switch {
+	case q.remembered:
+		fogMax = 0
+	case q.silhouette:
 		fogMax = silhouetteFogMax
 	}
 	for k := range 4 {
