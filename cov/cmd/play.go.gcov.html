@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-29 15:32:17</td>
+            <td class="headerValue">2026-11-29 15:35:27</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -206,8 +206,8 @@
 <span id="L144"><span class="lineNum">     144</span> <span class="tlaUNC">           0 :         })</span></span>
 <span id="L145"><span class="lineNum">     145</span>              : }</span>
 <span id="L146"><span class="lineNum">     146</span>              : </span>
-<span id="L147"><span class="lineNum">     147</span>              : // initialPlayState は起動時の開始ステートを決める。継続でセーブを読めればその地点から、無いときと読めないときは</span>
-<span id="L148"><span class="lineNum">     148</span>              : // メインメニューから始める</span>
+<span id="L147"><span class="lineNum">     147</span>              : // initialPlayState は起動時の開始ステートを決める。継続なら読み込み中の画面を出してからセーブを読み、</span>
+<span id="L148"><span class="lineNum">     148</span>              : // 読めればその地点から、無いときと読めないときはメインメニューから始める</span>
 <span id="L149"><span class="lineNum">     149</span>              : func initialPlayState(world w.World, cfg *config.Config) (es.State[w.World], error) {</span>
 <span id="L150"><span class="lineNum">     150</span> <span class="tlaUNC">           0 :         if cfg.Continue &amp;&amp; cfg.SaveLoadEnabled {</span></span>
 <span id="L151"><span class="lineNum">     151</span> <span class="tlaUNC">           0 :                 saveManager, err := save.NewSerializationManager()</span></span>
@@ -215,7 +215,7 @@
 <span id="L153"><span class="lineNum">     153</span> <span class="tlaUNC">           0 :                         logger.New(logger.CategorySave).Error(&quot;failed to prepare the save directory&quot;, &quot;error&quot;, err.Error())</span></span>
 <span id="L154"><span class="lineNum">     154</span> <span class="tlaUNC">           0 :                         return gs.NewMainMenuAfterLoadFailure()</span></span>
 <span id="L155"><span class="lineNum">     155</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L156"><span class="lineNum">     156</span> <span class="tlaUNC">           0 :                 return gs.ContinueOrMainMenu(world, saveManager), nil</span></span>
+<span id="L156"><span class="lineNum">     156</span> <span class="tlaUNC">           0 :                 return gs.NewLoadingState(gs.NewContinueState(world, saveManager))()</span></span>
 <span id="L157"><span class="lineNum">     157</span>              :         }</span>
 <span id="L158"><span class="lineNum">     158</span> <span class="tlaUNC">           0 :         return &amp;gs.MainMenuState{}, nil</span></span>
 <span id="L159"><span class="lineNum">     159</span>              : }</span>
