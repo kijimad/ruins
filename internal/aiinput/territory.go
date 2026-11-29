@@ -35,7 +35,8 @@ const (
 //
 // 道は壁と閉じた扉を避けて探す。敵は扉を開けないので、閉じた扉は壁と同じく長く続く塞がりに数える。ほかのキャラクターに
 // 塞がれるのは一時のことなので、最初の一歩が塞がれていれば待つ。道が無い時だけ territoryLost を返す。探すマスが
-// territoryMaxVisit を超えたら、道の有無を決めずに、中心との距離が縮む一歩へ進む
+// territoryMaxVisit を超えたら、道の有無を決めずに、中心との距離が縮む一歩へ進む。縮む一歩も壁か閉じた扉に塞がれて
+// いれば、道を失ったとみなす
 func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], territoryStep) {
 	si := query.GetSpatialIndex(world)
 	if si == nil {
@@ -81,14 +82,22 @@ func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coor
 	return consts.Coord[consts.Tile]{}, territoryLost
 }
 
-// closerStep は from の隣のうち、中心 origin とのチェビシェフ距離が縮み、移れる最初のマスへ進む。無ければ待つ
+// closerStep は from の隣のうち、中心 origin とのチェビシェフ距離が縮むマスへ進む。縮むマスがほかのキャラクターに
+// 塞がれているだけなら待つ。縮むマスが全て壁か閉じた扉なら、探すマスの上限の中で道を見つけられず、近づく一歩も無いので、
+// 道を失ったとみなす。待ち続けると、手番ごとに上限までのマスを探し直すことになる
 func closerStep(world w.World, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], territoryStep) {
+	si := query.GetSpatialIndex(world)
 	d := geometry.ChebyshevDistance(from, origin)
+	result := territoryLost
 	for _, dir := range territoryDirs {
 		next := from.Add(dir)
-		if geometry.ChebyshevDistance(next, origin) < d && activity.CanMoveTo(world, next, from, mover) {
+		if geometry.ChebyshevDistance(next, origin) >= d || si.IsBlocked(next) {
+			continue
+		}
+		if activity.CanMoveTo(world, next, from, mover) {
 			return next, territoryMove
 		}
+		result = territoryWait
 	}
-	return consts.Coord[consts.Tile]{}, territoryWait
+	return consts.Coord[consts.Tile]{}, result
 }
