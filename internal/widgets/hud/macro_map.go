@@ -55,6 +55,13 @@ func (m *MacroMap) Draw(cv uicore.Canvas, data MacroMapData) {
 	drawFlexItems(cv, items)
 }
 
+// MacroMapRadius は、帯の cols 列をパネルの幅に収めたセル辺で、パネルの高さに収まるプレイヤー南北のチャンク数を返す。
+// 全画面の地図と同じく、地図を置く場所いっぱいに見せる
+func MacroMapRadius(cfg MacroMapConfig, cols int) int {
+	cellPx := max(cfg.Width/max(cols, 1), 1)
+	return max((cfg.Height/cellPx-1)/2, 0)
+}
+
 // cubeStatusItems は地図の下へ積む、キューブの名前と、地図と同じ幅の HP ゲージと燃料ゲージを返す。
 // 左上のプレイヤーの欄と同じく HP を上に置く
 func (m *MacroMap) cubeStatusItems(cube CubeStatusData, width int) []uicore.FlexItem {
@@ -94,14 +101,8 @@ func (m *macroPanelWidget) Draw(cv uicore.Canvas) {
 
 	rows := len(m.data.View.Cells)
 	cols := len(m.data.View.Cells[0])
-	// 帯全体がパネルに収まるようセル辺を決める。縦横で小さいほうに合わせて正方セルにする
-	cellPx := m.rect.Dx() / cols
-	if h := m.rect.Dy() / rows; h < cellPx {
-		cellPx = h
-	}
-	if cellPx < 1 {
-		cellPx = 1
-	}
+	// 表示範囲がパネルに収まるようセル辺を決める。縦横で小さいほうに合わせて正方セルにする
+	cellPx := max(min(m.rect.Dx()/cols, m.rect.Dy()/rows), 1)
 	// 地図をパネル内で中央寄せする余白
 	offX := m.rect.Min.X + (m.rect.Dx()-cellPx*cols)/2
 	offY := m.rect.Min.Y + (m.rect.Dy()-cellPx*rows)/2

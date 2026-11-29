@@ -45,3 +45,23 @@ func TestScreenDimensions(t *testing.T) {
 	assert.Equal(t, 1920, dimensions.Width)
 	assert.Equal(t, 1080, dimensions.Height)
 }
+
+func TestMacroMapRadius(t *testing.T) {
+	t.Parallel()
+	cfg := MacroMapConfig{Width: 150, Height: 150}
+	tests := []struct {
+		name string
+		cols int
+		want int
+	}{
+		{"15列なら10pxのセルで15行が収まる", 15, 7},
+		{"3列なら50pxのセルで3行が収まる", 3, 1},
+		{"1列ならパネルの高さに1行だけ", 1, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, MacroMapRadius(cfg, tt.cols))
+		})
+	}
+}
