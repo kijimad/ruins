@@ -50,6 +50,9 @@ func TestRaidSystem_次の襲撃のターンちょうどに巣の範囲の敵を
 	wanderer, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{Y: 14}), "stray_dog")
 	require.NoError(t, err)
 	world.Components.SoloAI.Get(wanderer).Movement = rawschema.Wander
+	lost, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: -1, Y: 1}), "stray_dog")
+	require.NoError(t, err)
+	world.Components.SoloAI.Get(lost).Movement = rawschema.Wander
 	fallen, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: -1}), "stray_dog")
 	require.NoError(t, err)
 	world.Components.Dead.Add(fallen, &gc.Dead{})
@@ -68,6 +71,7 @@ func TestRaidSystem_次の襲撃のターンちょうどに巣の範囲の敵を
 	assert.Equal(t, rawschema.Stationary, world.Components.SoloAI.Get(stranger).Movement, "範囲の中でも巣の敵でなければ出ない")
 	sp := world.Components.EnemySpawner.Get(spawner)
 	assert.Equal(t, rawschema.Territorial, world.Components.SoloAI.Get(away).Movement, "範囲の外にいる巣の敵は出ない")
+	assert.Equal(t, rawschema.Converge, world.Components.SoloAI.Get(lost).Movement, "範囲の中でうろつく巣の敵は、近くても守りにせず襲撃に出す")
 	for _, g := range guards {
 		assert.Equal(t, rawschema.Territorial, world.Components.SoloAI.Get(g).Movement, "スポナーに近い巣の敵は守りとして残る")
 	}
