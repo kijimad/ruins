@@ -117,7 +117,7 @@ func appearSpawner(world w.World, turn consts.Turn) error {
 		return err
 	}
 	gamelog.New(query.GetGameLog(world)).
-		Markup(gamelog.Tag("system", query.T(world, "Something has taken root to the north. It will send them in two nights."))).
+		Markup(gamelog.Tag("system", query.T(world, "Something has taken root to the north. A swarm may come from it."))).
 		Log()
 	return nil
 }

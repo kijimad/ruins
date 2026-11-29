@@ -66,7 +66,7 @@ func TestEnemySpawnerSystem_現れる夜明けに的の北に巣の建物とス�
 		assert.LessOrEqual(t, geometry.ChebyshevDistance(at, g.Coord), int(consts.TerritorialRadius), "縄張りの中に湧く")
 	}
 	assert.Equal(t, initial, nest)
-	assert.Equal(t, []string{"Something has taken root to the north. It will send them in two nights."}, logTexts(world))
+	assert.Equal(t, []string{"Something has taken root to the north. A swarm may come from it."}, logTexts(world))
 }
 
 func TestEnemySpawnerSystem_次に足す時に1体足し上限で止まる(t *testing.T) {

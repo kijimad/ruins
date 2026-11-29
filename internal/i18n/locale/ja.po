@@ -6863,5 +6863,5 @@ msgstr "闇の中から群れがやって来る"
 msgid "woke up to the raid"
 msgstr "襲撃で目が覚めた"
 
-msgid "Something has taken root to the north. It will send them in two nights."
-msgstr "北に何かが根を下ろした。2晩後に群れを送り出す"
+msgid "Something has taken root to the north. A swarm may come from it."
+msgstr "北に何かが根を下ろした。そこから群れが襲ってくるかもしれない"
