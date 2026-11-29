@@ -3,6 +3,7 @@ package systems
 import (
 	"math"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/render3d"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -69,6 +70,21 @@ func (f sceneFog) amount(p render3d.Vec) float64 {
 	return smoothstep(f.start, f.end, math.Hypot(p.X-f.cx, p.Z-f.cz))
 }
 
+// clip は霧の筒より外のマスを描かない判定にする。外のマスは霧の濃さが1で霧の色だけになり、何も伝えない。
+// 筒が立たない方向では、描くと黒い背景の上に霧の色の板が浮く
+func (f sceneFog) clip(t tintFunc) tintFunc {
+	if !f.enabled {
+		return t
+	}
+	return func(g *gc.GridElement) ([3]float64, bool, bool) {
+		tint, drawable, visible := t(g)
+		if math.Hypot(float64(g.X)+0.5-f.cx, float64(g.Y)+0.5-f.cz) > f.end+fogWallOutset {
+			return tint, false, false
+		}
+		return tint, drawable, visible
+	}
+}
+
 // collectBank は霧の端に霧の床の輪と、上の開いた霧の筒を積む。地面の端の霧から立ち上がり、視界の外の背景を下から隠す。
 // 視界が霧の端まで届く方向にだけ積む。板ごとに霧の端の1マス内側のマスが見えているかを seen で確かめ、壁の陰や地図の外には立てない。
 // 見えるマスは中心が視界の半径以内なので、遮る物が無ければそのマスは必ず見えている。
@@ -82,9 +98,12 @@ func (f sceneFog) collectBank(quads []r3quad, projector render3d.Projector, seen
 		return render3d.At(f.cx+radius*math.Cos(a), y, f.cz+radius*math.Sin(a))
 	}
 	inner, outer := f.end-fogFloorInset, f.end+fogWallOutset
+	// 床の輪を全部積んでから筒を積み、筒の半透明な部分の上に隣の床が重ならないようにする
+	var seenAt [fogWallSegments]bool
 	for i := range fogWallSegments {
 		mid := render3d.Scale(render3d.Add(at(i, inner, 0), at(i+1, inner, 0)), 0.5)
-		if !seen(consts.Coord[consts.Tile]{X: consts.Tile(math.Floor(mid.X)), Y: consts.Tile(math.Floor(mid.Z))}) {
+		seenAt[i] = seen(consts.Coord[consts.Tile]{X: consts.Tile(math.Floor(mid.X)), Y: consts.Tile(math.Floor(mid.Z))})
+		if !seenAt[i] {
 			continue
 		}
 		quads = append(quads, r3quad{
@@ -93,8 +112,10 @@ func (f sceneFog) collectBank(quads []r3quad, projector render3d.Projector, seen
 			col:   f.color,
 			alpha: opaque,
 		})
+	}
+	for i := range fogWallSegments {
 		p := [4]render3d.Vec{at(i, outer, fogWallHeight), at(i+1, outer, fogWallHeight), at(i+1, outer, 0), at(i, outer, 0)}
-		if !projector.FacesCamera(p) {
+		if !seenAt[i] || !projector.FacesCamera(p) {
 			continue
 		}
 		quads = append(quads, r3quad{

@@ -188,3 +188,48 @@ func TestSceneFogCollectBank_視界が霧の端まで届く方向にだけ積む
 	assert.Equal(t, fogWallSegments/2, floors)
 	assert.Empty(t, fog.collectBank(nil, projector, func(consts.Coord[consts.Tile]) bool { return false }), "見えていなければ何も積まない")
 }
+
+func TestBuildScene_霧の床の輪と筒は並べ替えず先頭に残す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	world.Resources.SetScreenDimensions(960, 720)
+	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	_, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
+	query.EnsureSeamlessBand(world)
+	query.GetGameTime(world).TotalTurns = 625
+	visible := map[gc.GridElement]bool{}
+	for dy := consts.Tile(-40); dy <= 40; dy++ {
+		for dx := consts.Tile(-40); dx <= 40; dx++ {
+			if dx*dx+dy*dy <= 39*39 {
+				visible[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: center.X + dx, Y: center.Y + dy}}] = true
+			}
+		}
+	}
+	query.GetVisionState(world).VisibleTiles = visible
+
+	quads, projector, fog, err := (&Render3DSystem{UseFOV: true}).buildScene(world)
+	require.NoError(t, err)
+
+	bank := fog.collectBank(nil, projector, func(c consts.Coord[consts.Tile]) bool { return visible[gc.GridElement{Coord: c}] })
+	require.NotEmpty(t, bank)
+	require.GreaterOrEqual(t, len(quads), len(bank))
+	assert.Equal(t, bank, quads[:len(bank)], "霧は積んだ順のまま最初に描く")
+}
+
+func TestSceneFogClip_霧の筒より外のマスは描かない(t *testing.T) {
+	t.Parallel()
+	fog := sceneFog{enabled: true, cx: 0.5, cz: 0.5, start: 28, end: 40}
+	all := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, false }
+	clipped := fog.clip(all)
+
+	got := map[consts.Tile]bool{}
+	for _, x := range []consts.Tile{0, 40, 41} {
+		_, drawable, _ := clipped(&gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: 0}})
+		got[x] = drawable
+	}
+	assert.Equal(t, map[consts.Tile]bool{0: true, 40: true, 41: false}, got, "中心が筒の40.75以内なら描く")
+	_, drawable, _ := sceneFog{}.clip(all)(&gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 100, Y: 0}})
+	assert.True(t, drawable, "霧が無ければ遠くも描く")
+}

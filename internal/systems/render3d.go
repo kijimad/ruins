@@ -220,6 +220,7 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 		return visible
 	})
 	back := len(quads)
+	visTint = fog.clip(visTint)
 	walls := render3d.BoxTileSet(world)
 	quads = sys.collectTiles(world, quads, projector, visTint, walls)
 	quads = sys.collectBillboards(world, quads, projector, visTint, walls, closedInsets(world), posesAt(world), linkedAt(world))
