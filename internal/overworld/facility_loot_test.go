@@ -94,7 +94,7 @@ func TestPopulateStorageLoot_表の無い収納家具はエラー(t *testing.T) 
 	require.Error(t, populateStorageLoot(world, closet, "closet", "", "house", rand.New(rand.NewPCG(1, 0x4))))
 }
 
-func TestPopulateStorageLoot_施設の荒らされ率で空のまま残す(t *testing.T) {
+func TestPopulateStorageLoot_施設の荒らされ率で空の棚を開けない置物にする(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name      string
