@@ -125,6 +125,30 @@ func TestEnemySpawnerSystem_倒された巣の敵の分を次に足す時に足�
 	assert.Equal(t, spawnerCap(world, spawner), nestCount(world, spawner), "生きている数が上限を下回れば足す。スポナーを壊さない限り巣は埋め戻る")
 }
 
+func TestEnemySpawnerSystem_襲撃に出た敵は数えず巣を足し直す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	require.NoError(t, drv.Start(world))
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	at, ok := findSpawnerTile(world, world.Components.GridElement.Get(player).Coord)
+	require.True(t, ok)
+	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
+	require.NoError(t, err)
+	require.NoError(t, addNestEnemies(world, spawner, spawnerCap(world, spawner)))
+	require.Equal(t, spawnerCap(world, spawner), nestCount(world, spawner))
+	sent := sendRaid(world, spawner)
+	require.Positive(t, sent)
+	require.Equal(t, spawnerCap(world, spawner)-sent, nestCount(world, spawner), "襲撃に出た敵は巣の数に入らない")
+	query.GetGameTime(world).TotalTurns = world.Components.EnemySpawner.Get(spawner).NextSpawn
+
+	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
+
+	assert.Equal(t, spawnerCap(world, spawner)-sent+1, nestCount(world, spawner), "襲撃の群れが生き残っていても、出払った分を足し直す")
+	assert.Len(t, raiderTiles(world), sent, "襲撃の群れは残ったまま")
+}
+
 func TestEnemySpawnerSystem_過ぎた足す時は1回だけ足して今より後へ進める(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
