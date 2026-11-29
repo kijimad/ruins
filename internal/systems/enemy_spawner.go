@@ -247,7 +247,7 @@ func farFromSpawners(world w.World, c consts.Coord[consts.Tile]) bool {
 
 // findPlacedSpawner は区画の中のスポナーを返す
 func findPlacedSpawner(world w.World, ox, oy, width, height consts.Tile) (ecs.Entity, bool) {
-	q := query.ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Query()
+	q := query.ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		_, g := q.Get()
 		if g.X >= ox && g.X < ox+width && g.Y >= oy && g.Y < oy+height {
