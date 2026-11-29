@@ -64,7 +64,7 @@ func debugMenuChoices(world w.World) []Choice {
 			return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewRunClearState}}, nil
 		}},
 		{Label: "Start overworld", Run: func(world w.World) (es.Transition[w.World], error) {
-			return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{newGameOverworldState(world)}}, nil
+			return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{NewLoadingState(newGameOverworldState(world))}}, nil
 		}},
 	}
 

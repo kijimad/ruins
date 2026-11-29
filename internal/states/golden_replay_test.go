@@ -513,6 +513,15 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
+	// Loading は重い処理の前に出す読み込み中の画面を固定する。描いた最初のフレームを撮る
+	{
+		name: "Loading",
+		build: func(w.World) ([]es.State[w.World], error) {
+			st, err := gs.NewLoadingState(gs.NewMainMenuState)()
+			return []es.State[w.World]{st}, err
+		},
+		steps: []replayStep{{shot: true}},
+	},
 	// Overworld は新規ゲーム開始直後のオーバーワールド実画面を固定する。
 	{
 		name: "Overworld",

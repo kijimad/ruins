@@ -111,6 +111,23 @@ func newGameOverworldState(world w.World) es.StateFactory[w.World] {
 	}
 }
 
+// NewContinueState は最新のセーブから続きを始めるステートの作り方。セーブが無いときはメインメニューを、
+// 読めないときは読めなかったことを知らせるメインメニューを作る。セーブの読み込みは重いので、
+// NewLoadingState に渡して読み込み中の画面のあとで作る
+func NewContinueState(world w.World, saveManager *save.SerializationManager) es.StateFactory[w.World] {
+	return func() (es.State[w.World], error) {
+		state, err := ResumeFromLatestSave(world, saveManager)
+		if err != nil {
+			if errors.Is(err, ErrNoContinuePoint) {
+				return &MainMenuState{}, nil
+			}
+			logger.New(logger.CategorySave).Error("failed to continue from the latest save", "error", err.Error())
+			return &MainMenuState{loadFailed: true}, nil
+		}
+		return state, nil
+	}
+}
+
 // NewMainMenuState は新しいMainMenuStateインスタンスを作成するファクトリー関数
 func NewMainMenuState() (es.State[w.World], error) {
 	return &MainMenuState{}, nil
@@ -224,16 +241,25 @@ func loadSlotChoice(world w.World, saveManager *save.SerializationManager, slotN
 	}
 	label, value := formatSaveSlotLabel(world, saveManager, slotName)
 	return Choice{Label: label, Value: value, Indent: 1, Run: func(world w.World) (es.Transition[w.World], error) {
+		// 読み込み中の画面は次のステートへ切り替わるだけなので、下にロードのメニューを残さないよう画面を入れ替える
+		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{NewLoadingState(loadSlotState(world, saveManager, slotName))}}, nil
+	}}
+}
+
+// loadSlotState はロードのメニューで選んだセーブを読み、その地点から続きを始めるステートの作り方。
+// セーブの読み込みは重いので、NewLoadingState に渡して読み込み中の画面のあとで作る
+func loadSlotState(world w.World, saveManager *save.SerializationManager, slotName string) es.StateFactory[w.World] {
+	return func() (es.State[w.World], error) {
 		if err := saveManager.LoadWorld(world, slotName); err != nil {
 			// ロード失敗はアプリ全体を落とさない。RestoreWorldFromJSON の probe 検証で本番ワールドは
-			// 無傷なので、エラーはログに残し、ロードのメニューの上に知らせを重ねる。ゲームループへ返すと
-			// main の log.Fatal まで波及してプロセスごと落ちてしまう
+			// 無傷なので、エラーはログに残し、起動時の続きと同じく読めなかったことを知らせるメインメニューへ戻る。
+			// ゲームループへ返すと main の log.Fatal まで波及してプロセスごと落ちてしまう
 			logger.New(logger.CategorySave).Error("failed to load save", "slot", slotName, "error", err.Error())
-			return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{newLoadFailedMessageState}}, nil
+			return NewMainMenuAfterLoadFailure()
 		}
 		// 復元済みの現在地から再生成せずに復帰する
-		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{newResumeStateFactory(world)}}, nil
-	}}
+		return newResumeStateFactory(world)()
+	}
 }
 
 // newResumeStateFactory はロード復元時の復帰先ステートを保存内容から選ぶ。
@@ -272,20 +298,6 @@ func ResumeFromLatestSave(world w.World, saveManager *save.SerializationManager)
 		return nil, fmt.Errorf("continue: build resume state: %w", err)
 	}
 	return state, nil
-}
-
-// ContinueOrMainMenu は最新のセーブから続きを始めるステートを返す。セーブが無いときはメインメニューを、
-// 読めないときは読めなかったことを知らせるメインメニューを返す
-func ContinueOrMainMenu(world w.World, saveManager *save.SerializationManager) es.State[w.World] {
-	state, err := ResumeFromLatestSave(world, saveManager)
-	if err != nil {
-		if errors.Is(err, ErrNoContinuePoint) {
-			return &MainMenuState{}
-		}
-		logger.New(logger.CategorySave).Error("failed to continue from the latest save", "error", err.Error())
-		return &MainMenuState{loadFailed: true}
-	}
-	return state
 }
 
 // formatSaveSlotLabel はスロット行の左ラベルと、値のプレイ時間を返す。時間が無ければ value は空。値は右寄せ列で描く。
