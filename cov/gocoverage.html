@@ -723,7 +723,7 @@
 				
 				<option value="file333">github.com/kijimaD/ruins/internal/widgets/hud/infopanel.go (100.0%)</option>
 				
-				<option value="file334">github.com/kijimaD/ruins/internal/widgets/hud/macro_map.go (89.2%)</option>
+				<option value="file334">github.com/kijimaD/ruins/internal/widgets/hud/macro_map.go (94.3%)</option>
 				
 				<option value="file335">github.com/kijimaD/ruins/internal/widgets/hud/map_grid.go (96.6%)</option>
 				
@@ -16039,8 +16039,8 @@ const (
         MacroMapHeight = 150
         // MacroMapMinGlyphPx はセル辺がこのpx以上のとき種別記号を重ねる閾値。下回れば地形色セルのみ
         MacroMapMinGlyphPx = 10
-        // MacroMapChunkRadius は右上マクロ地図がプレイヤーの左右へ見せるチャンク数。近傍だけを大きく描く
-        MacroMapChunkRadius = 3
+        // MacroMapCellPx は右上マクロ地図の1チャンクのセル辺。帯がパネルの幅に収まらない時だけ縮める
+        MacroMapCellPx = 10
 )
 
 const (
@@ -28623,7 +28623,7 @@ func FullBandRange(northIndex, cols, rows consts.Chunk) MacroRange {
 }
 
 // PlayerCenteredRange はプレイヤーの絶対チャンク行を中心に、南北へ radius チャンクぶんの表示範囲を組む。
-// 横は帯全体を見せる。HUD の右上地図が近傍だけを大きく描くために使う。
+// 横は帯全体を見せる。地図がプレイヤーを中心に南北を切り出すために使う。
 func PlayerCenteredRange(centerRow, cols consts.Chunk, radius int) MacroRange {
         <span class="cov8" title="1">return MacroRange{
                 OriginX: 0,
@@ -49571,17 +49571,18 @@ func extractMacroMapData(world w.World) hud.MacroMapData {
                 Width:      consts.MacroMapWidth,
                 Height:     consts.MacroMapHeight,
                 MinGlyphPx: consts.MacroMapMinGlyphPx,
+                CellPx:     consts.MacroMapCellPx,
 </span>        }
         <span class="cov8" title="1">sb := query.GetSeamlessBand(world)
         if sb == nil || !sb.Active </span>{
                 <span class="cov8" title="1">return hud.MacroMapData{HasBand: false, Config: config, Screen: screen}
 </span>        }
-        // 近傍だけを大きく見せる。プレイヤーの絶対チャンク行を中心に表示範囲を取る。プレイヤー不在時は帯全体
+        // プレイヤーの絶対チャンク行を中心に、パネルに収まるだけの行を見せる。プレイヤー不在時は帯全体
         <span class="cov8" title="1">playerTile, hasPlayer := query.PlayerBandTile(world)
         area := overworld.FullBandRange(sb.NorthIndex, sb.Cols, sb.Rows)
         if hasPlayer </span>{
                 <span class="cov8" title="1">centerRow := sb.AbsChunkRow(playerTile.Y)
-                area = overworld.PlayerCenteredRange(centerRow, sb.Cols, consts.MacroMapChunkRadius)
+                area = overworld.PlayerCenteredRange(centerRow, sb.Cols, hud.MacroMapRadius(config, int(sb.Cols)))
 </span>        }
         // 徐々に開くフォグ。探索済みチャンクだけを開放する。表示範囲・モデル・フォグは全画面図と共有する
         <span class="cov8" title="1">view := overworld.BuildMacroView(
@@ -55388,6 +55389,16 @@ func (m *MacroMap) Draw(cv uicore.Canvas, data MacroMapData) {
         drawFlexItems(cv, items)</span>
 }
 
+// MacroMapRadius はセル辺 macroCellPx で、パネルの高さに収まるプレイヤー南北のチャンク数を返す
+func MacroMapRadius(cfg MacroMapConfig, cols int) int {
+        <span class="cov8" title="1">return max((cfg.Height/macroCellPx(cfg, cols)-1)/2, 0)
+</span>}
+
+// macroCellPx は帯の cols 列を描くセル辺を返す。cfg.CellPx を等倍とし、帯がパネルの幅に収まらない時だけ縮める
+func macroCellPx(cfg MacroMapConfig, cols int) int {
+        <span class="cov8" title="1">return max(min(cfg.CellPx, cfg.Width/max(cols, 1)), 1)
+</span>}
+
 // cubeStatusItems は地図の下へ積む、キューブの名前と、地図と同じ幅の HP ゲージと燃料ゲージを返す。
 // 左上のプレイヤーの欄と同じく HP を上に置く
 func (m *MacroMap) cubeStatusItems(cube CubeStatusData, width int) []uicore.FlexItem {
@@ -55427,15 +55438,8 @@ func (m *macroPanelWidget) Draw(cv uicore.Canvas) {
 </span>
         <span class="cov8" title="1">rows := len(m.data.View.Cells)
         cols := len(m.data.View.Cells[0])
-</span>        // 帯全体がパネルに収まるようセル辺を決める。縦横で小さいほうに合わせて正方セルにする
-        <span class="cov8" title="1">cellPx := m.rect.Dx() / cols
-        if h := m.rect.Dy() / rows; h &lt; cellPx </span>{
-                <span class="cov0" title="0">cellPx = h
-</span>        }
-        <span class="cov8" title="1">if cellPx &lt; 1 </span>{
-                <span class="cov0" title="0">cellPx = 1
-</span>        }
-        // 地図をパネル内で中央寄せする余白
+        cellPx := max(min(macroCellPx(m.data.Config, cols), m.rect.Dx()/cols, m.rect.Dy()/rows), 1)
+</span>        // 地図をパネル内で中央寄せする余白
         <span class="cov8" title="1">offX := m.rect.Min.X + (m.rect.Dx()-cellPx*cols)/2
         offY := m.rect.Min.Y + (m.rect.Dy()-cellPx*rows)/2
 </span>
@@ -55447,8 +55451,8 @@ func (m *macroPanelWidget) Draw(cv uicore.Canvas) {
                 MinGlyphPx:   m.data.Config.MinGlyphPx,
                 GlyphFace:    m.face,
                 PlayerFacing: m.data.PlayerFacing,
-        })</span>
-}
+        })
+</span>}
 
 // Children は uicore.Widget を満たす。子は持たない。
 func (m *macroPanelWidget) Children() []uicore.Widget { <span class="cov0" title="0">return nil }</span>
