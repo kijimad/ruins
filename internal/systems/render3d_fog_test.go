@@ -1,6 +1,7 @@
 package systems
 
 import (
+	"math"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -59,7 +60,39 @@ func TestFogOf_地上では日照の色で天候の視界の端に霧をかけ�
 			cx:      5.5,
 			cz:      7.5,
 			start:   tc.radius * fogStartRatio,
-			end:     tc.radius,
+			end:     tc.radius - fogEndInset,
 		}, fog)
+	}
+}
+
+func TestSceneFogCollectWall_霧の端に下が不透明な筒を立てる(t *testing.T) {
+	t.Parallel()
+	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	fog := sceneFog{enabled: true, color: [3]float64{0.9, 0.9, 0.9}, cx: 25.5, cz: 25.5, start: 27.3, end: 39}
+
+	quads := fog.collectWall(nil, projector)
+
+	require.Len(t, quads, fogWallSegments, "カメラが筒の内側なら全部の板の内側が見える")
+	for _, q := range quads {
+		assert.Equal(t, [4]float64{0, 0, 1, 1}, q.alpha, "上は透明、下は不透明")
+		assert.Equal(t, [4]float64{fogWallHeight, fogWallHeight, 0, 0}, [4]float64{q.p[0].Y, q.p[1].Y, q.p[2].Y, q.p[3].Y})
+		assert.InDelta(t, 39, math.Hypot(q.p[3].X-25.5, q.p[3].Z-25.5), 1e-9, "霧の端に立てる")
+	}
+	assert.Empty(t, sceneFog{}.collectWall(nil, projector), "霧が無ければ筒も無い")
+}
+
+func TestSceneFogCollectWall_カメラが筒の外なら奥側の板だけを立てる(t *testing.T) {
+	t.Parallel()
+	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	fog := sceneFog{enabled: true, cx: 25.5, cz: 25.5, start: 2.1, end: 3}
+
+	quads := fog.collectWall(nil, projector)
+
+	require.NotEmpty(t, quads)
+	assert.Less(t, len(quads), fogWallSegments, "手前の板は場面を隠すので積まない")
+	for _, q := range quads {
+		assert.True(t, projector.FacesCamera(q.p), "内側の面がカメラを向く板だけ")
 	}
 }

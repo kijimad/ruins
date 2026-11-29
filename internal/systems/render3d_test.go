@@ -228,7 +228,7 @@ func TestCollectDeployField(t *testing.T) {
 		require.NotEmpty(t, quads, "外周タイルにレーザー壁が積まれる")
 		for _, q := range quads {
 			assert.Equal(t, deployFieldColor, q.col, "レーザー壁は固定の青で光る")
-			assert.InDelta(t, deployFieldAlpha, q.alpha, 1e-9, "エネルギー幕なので半透明")
+			assert.Equal(t, [4]float64{deployFieldAlpha, deployFieldAlpha, deployFieldAlpha, deployFieldAlpha}, q.alpha, "エネルギー幕なので半透明")
 		}
 	})
 

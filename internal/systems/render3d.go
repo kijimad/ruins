@@ -49,7 +49,7 @@ type r3quad struct {
 	uv    [4][2]float64
 	atlas *ebiten.Image
 	col   [3]float64 // 頂点色の乗算。テクスチャ面は灰色の減光、フラット面は平均色
-	alpha float64    // 頂点アルファ。既定は不透明の1。霜など半透明の重ねだけ1未満にする
+	alpha [4]float64 // 頂点ごとのアルファ。既定は不透明の1。霜など半透明の重ねだけ1未満にする
 	key   float64
 	// depth は画家ソートの副キー。quad は元エンティティを持たないので、立て板を作るときにSpriteRender.Depth をここへ焼き込む
 	depth int
@@ -103,13 +103,16 @@ func scaleCol(c [3]float64, s float64) [3]float64 {
 	return [3]float64{c[0] * s, c[1] * s, c[2] * s}
 }
 
+// opaque は4頂点とも不透明のアルファ
+var opaque = [4]float64{1, 1, 1, 1}
+
 func (sys *Render3DSystem) addQuad(out *[]r3quad, p0, p1, p2, p3 render3d.Vec, atlas *ebiten.Image, x, y, ww, hh float64, col [3]float64) {
 	*out = append(*out, r3quad{
 		p:     [4]render3d.Vec{p0, p1, p2, p3},
 		uv:    [4][2]float64{{x, y}, {x + ww, y}, {x + ww, y + hh}, {x, y + hh}},
 		atlas: atlas,
 		col:   col,
-		alpha: 1,
+		alpha: opaque,
 	})
 }
 
@@ -122,7 +125,7 @@ func (sys *Render3DSystem) addFlatQuad(out *[]r3quad, p0, p1, p2, p3 render3d.Ve
 		uv:    [4][2]float64{{0, 0}, {0, 0}, {0, 0}, {0, 0}},
 		atlas: whitePixel(),
 		col:   [3]float64{c[0] * col[0], c[1] * col[1], c[2] * col[2]},
-		alpha: 1,
+		alpha: opaque,
 	})
 }
 
@@ -186,6 +189,8 @@ func (sys *Render3DSystem) Draw(world w.World, screen *ebiten.Image) error {
 	if err != nil {
 		return err
 	}
+	quads = fog.collectWall(quads, projector)
+	sys.quads = quads
 	return sys.emit(screen, quads, projector, fog)
 }
 
@@ -277,7 +282,7 @@ func (sys *Render3DSystem) addFieldWall(out *[]r3quad, p0, p1, p2, p3 render3d.V
 		uv:    [4][2]float64{{0, 0}, {0, 0}, {0, 0}, {0, 0}},
 		atlas: whitePixel(),
 		col:   deployFieldColor,
-		alpha: deployFieldAlpha,
+		alpha: [4]float64{deployFieldAlpha, deployFieldAlpha, deployFieldAlpha, deployFieldAlpha},
 	})
 }
 
@@ -445,7 +450,7 @@ func (l *snowLayer) add(out *[]r3quad, world w.World, e ecs.Entity, c consts.Coo
 	fx, fz := float64(c.X), float64(c.Y)
 	l.sys.addQuad(out, render3d.At(fx, 0, fz), render3d.At(fx+1, 0, fz), render3d.At(fx+1, 0, fz+1), render3d.At(fx, 0, fz+1), l.atlas, l.ux, l.uy, l.uw, l.uh, tint)
 	q := &(*out)[len(*out)-1]
-	q.alpha = a
+	q.alpha = [4]float64{a, a, a, a}
 	q.depth = rawschema.SpriteDepthSnow.Rank()
 }
 
@@ -922,7 +927,7 @@ func (sys *Render3DSystem) emitQuad(verts *[]ebiten.Vertex, inds *[]uint16, q *r
 		sp[k] = screenPos
 	}
 	b := uint16(len(*verts))
-	cr, cg, cb, ca := float32(q.col[0]), float32(q.col[1]), float32(q.col[2]), float32(q.alpha)
+	cr, cg, cb := float32(q.col[0]), float32(q.col[1]), float32(q.col[2])
 	var sepia float32
 	if q.remembered {
 		sepia = 1
@@ -931,7 +936,7 @@ func (sys *Render3DSystem) emitQuad(verts *[]ebiten.Vertex, inds *[]uint16, q *r
 		*verts = append(*verts, ebiten.Vertex{
 			DstX: float32(sp[k].X), DstY: float32(sp[k].Y),
 			SrcX: float32(q.uv[k][0]), SrcY: float32(q.uv[k][1]),
-			ColorR: cr, ColorG: cg, ColorB: cb, ColorA: ca,
+			ColorR: cr, ColorG: cg, ColorB: cb, ColorA: float32(q.alpha[k]),
 			Custom0: float32(fog.amount(q.p[k])),
 			Custom1: sepia,
 		})
