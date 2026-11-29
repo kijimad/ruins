@@ -189,3 +189,44 @@ func TestOpenDoor_扉を開け閉めしても床の囲われは変わらない(t
 	require.NoError(t, lifecycle.CloseDoor(world, door))
 	assert.Equal(t, want, shelters(), "閉じても変わらない")
 }
+
+func TestStripEmptyStorage(t *testing.T) {
+	t.Parallel()
+
+	t.Run("空の収納は収納の相互作用だけを外す", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		closet, err := lifecycle.SpawnProp(world, "closet", 0, 0)
+		require.NoError(t, err)
+		require.Equal(t, []gc.InteractionKind{gc.InteractionMelee, gc.InteractionStorage}, world.Components.Interactable.Get(closet).Interactions, "前提: 押入れは殴れる収納")
+
+		lifecycle.StripEmptyStorage(world, closet)
+
+		assert.Equal(t, []gc.InteractionKind{gc.InteractionMelee}, world.Components.Interactable.Get(closet).Interactions)
+	})
+
+	t.Run("中身のある収納は残す", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		closet, err := lifecycle.SpawnProp(world, "closet", 0, 0)
+		require.NoError(t, err)
+		_, err = lifecycle.SpawnStorageItem(world, "healing_potion", 1, closet)
+		require.NoError(t, err)
+
+		lifecycle.StripEmptyStorage(world, closet)
+
+		assert.Equal(t, []gc.InteractionKind{gc.InteractionMelee, gc.InteractionStorage}, world.Components.Interactable.Get(closet).Interactions)
+	})
+
+	t.Run("収納の相互作用しか無ければ Interactable ごと外す", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		closet, err := lifecycle.SpawnProp(world, "closet", 0, 0)
+		require.NoError(t, err)
+		world.Components.Interactable.Get(closet).Interactions = []gc.InteractionKind{gc.InteractionStorage}
+
+		lifecycle.StripEmptyStorage(world, closet)
+
+		assert.False(t, world.Components.Interactable.Has(closet))
+	})
+}

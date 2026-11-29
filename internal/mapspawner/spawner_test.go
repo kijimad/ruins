@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -263,6 +264,27 @@ func TestPopulateStorageLoot_危険度がテーブル範囲外ならアイテム
 		count++
 	}
 	assert.Equal(t, 0, count, "危険度が範囲外なら何も収納されない")
+}
+
+func TestPopulateStorageLoot_何も入らなければ開けない置物にする(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	raws := newTestLootRaws()
+	plan := newTestSpawnPlan(world)
+	plan.RawMaster = &raws
+	plan.RNG = rand.New(rand.NewPCG(1, 1))
+	plan.Danger = 99 // エントリのMaxDanger(5)を超え、何も引けない
+
+	propRaw := rawschema.Prop{
+		Storage: &rawschema.StorageRaw{LootTableId: new("test_item_table")},
+	}
+	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 0, 0)
+	require.NoError(t, err)
+	require.Equal(t, []gc.InteractionKind{gc.InteractionMelee, gc.InteractionStorage}, world.Components.Interactable.Get(crate).Interactions, "前提: 木箱は殴れる収納")
+
+	require.NoError(t, populateStorageLoot(world, plan, crate, propRaw))
+	assert.Equal(t, []gc.InteractionKind{gc.InteractionMelee}, world.Components.Interactable.Get(crate).Interactions)
 }
 
 func TestPopulateStorageLoot_アイテム生成に失敗したらエラー(t *testing.T) {

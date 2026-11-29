@@ -2,6 +2,7 @@ package lifecycle
 
 import (
 	"errors"
+	"slices"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -11,6 +12,21 @@ import (
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
+
+// StripEmptyStorage は中身の無い収納から収納の相互作用を外し、ただの置物にする。生成で中身が入らなかった収納に使う。
+// 他の相互作用は残し、残りが無ければ Interactable ごと外す
+func StripEmptyStorage(world w.World, e ecs.Entity) {
+	if !world.Components.Interactable.Has(e) || query.HasStorageItems(world, e) {
+		return
+	}
+	ia := world.Components.Interactable.Get(e)
+	rest := slices.DeleteFunc(slices.Clone(ia.Interactions), func(k gc.InteractionKind) bool { return k == gc.InteractionStorage })
+	if len(rest) == 0 {
+		world.Components.Interactable.Remove(e)
+		return
+	}
+	ia.Interactions = rest
+}
 
 // ErrNotDoor は扉でないエンティティを開閉しようとしたときに返す
 var ErrNotDoor = errors.New("entity is not a door")
