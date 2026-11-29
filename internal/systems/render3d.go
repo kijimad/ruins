@@ -223,7 +223,10 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 	quads = sys.collectDecorations(world, quads, projector)
 	// 展開中キューブの野営エリアを囲むレーザー壁も状態従属の装飾として積む
 	quads = sys.collectDeployField(world, quads, projector)
-	quads = fog.collectBank(quads, projector)
+	quads = fog.collectBank(quads, projector, func(c consts.Coord[consts.Tile]) bool {
+		_, _, visible := visTint(&gc.GridElement{Coord: c})
+		return visible
+	})
 	// 戻り値は sys.quads と同一スライス。emit がそのまま辿り、次フレームは [:0] で容量を使い回す
 	sys.quads = quads
 	return quads, projector, fog, nil

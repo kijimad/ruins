@@ -78,7 +78,7 @@ func TestSceneFogCollectBank_霧の端に床の輪と下が不透明な筒を積
 	fog := sceneFog{enabled: true, color: [3]float64{0.9, 0.9, 0.9}, cx: 25.5, cz: 25.5, start: 28, end: 40}
 
 	var floor, wall []r3quad
-	quads := fog.collectBank(nil, projector)
+	quads := fog.collectBank(nil, projector, func(consts.Coord[consts.Tile]) bool { return true })
 	for i := range quads {
 		if quads[i].alpha == [4]float64{0, 0, 1, 1} {
 			wall = append(wall, quads[i])
@@ -100,7 +100,7 @@ func TestSceneFogCollectBank_霧の端に床の輪と下が不透明な筒を積
 		assert.Equal(t, [4]float64{fogWallHeight, fogWallHeight, 0, 0}, [4]float64{q.p[0].Y, q.p[1].Y, q.p[2].Y, q.p[3].Y})
 		assert.InDelta(t, 40+fogWallOutset, math.Hypot(q.p[3].X-25.5, q.p[3].Z-25.5), 1e-9, "見えるマスの角より外に立てる")
 	}
-	assert.Empty(t, sceneFog{}.collectBank(nil, projector), "霧が無ければ何も積まない")
+	assert.Empty(t, sceneFog{}.collectBank(nil, projector, func(consts.Coord[consts.Tile]) bool { return true }), "霧が無ければ何も積まない")
 }
 
 func TestSceneFogCollectBank_カメラが筒の外なら奥側の板だけを立てる(t *testing.T) {
@@ -110,7 +110,7 @@ func TestSceneFogCollectBank_カメラが筒の外なら奥側の板だけを立
 	fog := sceneFog{enabled: true, cx: 25.5, cz: 25.5, start: 2.1, end: 3}
 
 	var floor, wall []r3quad
-	quads := fog.collectBank(nil, projector)
+	quads := fog.collectBank(nil, projector, func(consts.Coord[consts.Tile]) bool { return true })
 	for i := range quads {
 		if quads[i].alpha == [4]float64{0, 0, 1, 1} {
 			wall = append(wall, quads[i])
@@ -137,7 +137,7 @@ func TestSceneFogCollectBank_霧の端に立つ板は筒と床の輪より後に
 		render3d.At(25.05, render3d.BillboardHeight, 13.7), render3d.At(25.95, render3d.BillboardHeight, 13.7),
 		render3d.At(25.95, 0, 13.7), render3d.At(25.05, 0, 13.7),
 	}}
-	quads := fog.collectBank([]r3quad{board}, projector)
+	quads := fog.collectBank([]r3quad{board}, projector, func(consts.Coord[consts.Tile]) bool { return true })
 
 	sortQuadsByDepth(quads, projector.Depth)
 
@@ -195,4 +195,26 @@ func TestEmitQuad_頂点に霧の濃さと記憶の印と透明さを載せる(t
 		{0, 1, 1}, {0, 1, 1}, {1, 1, 1}, {1, 1, 1},
 		{1, silhouetteFogMax, 0}, {1, silhouetteFogMax, 0}, {1, silhouetteFogMax, 0}, {1, silhouetteFogMax, 0},
 	}, got)
+}
+
+func TestSceneFogCollectBank_視界が霧の端まで届く方向にだけ積む(t *testing.T) {
+	t.Parallel()
+	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	fog := sceneFog{enabled: true, cx: 25.5, cz: 25.5, start: 28, end: 40}
+	// 北の半分だけが見えている。南は壁の陰か地図の外
+	north := func(c consts.Coord[consts.Tile]) bool { return c.Y < center.Y }
+
+	quads := fog.collectBank(nil, projector, north)
+
+	var floors int
+	for i := range quads {
+		mid := render3d.Scale(render3d.Add(quads[i].p[0], quads[i].p[1]), 0.5)
+		assert.Less(t, mid.Z, 25.5, "北にだけ積む")
+		if quads[i].alpha == opaque {
+			floors++
+		}
+	}
+	assert.Equal(t, fogWallSegments/2, floors)
+	assert.Empty(t, fog.collectBank(nil, projector, func(consts.Coord[consts.Tile]) bool { return false }), "見えていなければ何も積まない")
 }

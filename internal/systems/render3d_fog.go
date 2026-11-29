@@ -7,6 +7,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/assets"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/render3d"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -82,8 +83,10 @@ func (f sceneFog) amount(p render3d.Vec) float64 {
 }
 
 // collectBank は霧の端に霧の床の輪と、上の開いた霧の筒を積む。地面の端の霧から立ち上がり、視界の外の背景を下から隠す。
+// 視界が霧の端まで届く方向にだけ積む。板ごとに霧の端の1マス内側のマスが見えているかを seen で確かめ、壁の陰や地図の外には立てない。
+// 見えるマスは中心が視界の半径以内なので、遮る物が無ければそのマスは必ず見えている。
 // 床の輪と筒は筒の根元の奥行きで並べ、その内側の物を必ず後に描く。筒は内側の面がカメラを向く板だけを積む。吹雪で筒が狭まりカメラが筒の外に出ても、手前の板が場面を隠さない
-func (f sceneFog) collectBank(quads []r3quad, projector render3d.Projector) []r3quad {
+func (f sceneFog) collectBank(quads []r3quad, projector render3d.Projector, seen func(consts.Coord[consts.Tile]) bool) []r3quad {
 	if !f.enabled {
 		return quads
 	}
@@ -93,6 +96,10 @@ func (f sceneFog) collectBank(quads []r3quad, projector render3d.Projector) []r3
 	}
 	inner, outer := f.end-fogFloorInset, f.end+fogWallOutset
 	for i := range fogWallSegments {
+		mid := render3d.Scale(render3d.Add(at(i, inner, 0), at(i+1, inner, 0)), 0.5)
+		if !seen(consts.Coord[consts.Tile]{X: consts.Tile(math.Floor(mid.X)), Y: consts.Tile(math.Floor(mid.Z))}) {
+			continue
+		}
 		quads = append(quads, r3quad{
 			p:         [4]render3d.Vec{at(i, inner, 0), at(i+1, inner, 0), at(i+1, outer, 0), at(i, outer, 0)},
 			atlas:     whitePixel(),
