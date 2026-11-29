@@ -537,11 +537,11 @@
 				
 				<option value="file240">github.com/kijimaD/ruins/internal/resources/ui.go (73.1%)</option>
 				
-				<option value="file241">github.com/kijimaD/ruins/internal/save/compress.go (83.3%)</option>
+				<option value="file241">github.com/kijimaD/ruins/internal/save/compress.go (86.4%)</option>
 				
 				<option value="file242">github.com/kijimaD/ruins/internal/save/desktop.go (91.4%)</option>
 				
-				<option value="file243">github.com/kijimaD/ruins/internal/save/manager.go (88.2%)</option>
+				<option value="file243">github.com/kijimaD/ruins/internal/save/manager.go (89.8%)</option>
 				
 				<option value="file244">github.com/kijimaD/ruins/internal/save/serde.go (97.1%)</option>
 				
@@ -653,7 +653,7 @@
 				
 				<option value="file298">github.com/kijimaD/ruins/internal/systems/deployed_fuel.go (100.0%)</option>
 				
-				<option value="file299">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.3%)</option>
+				<option value="file299">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.8%)</option>
 				
 				<option value="file300">github.com/kijimaD/ruins/internal/systems/fatigue.go (100.0%)</option>
 				
@@ -37724,11 +37724,20 @@ func gzipBytes(data []byte) ([]byte, error) {
         <span class="cov8" title="1">return buf.Bytes(), nil</span>
 }
 
-// gunzipBytes は gzipBytes の逆変換を行う。
-func gunzipBytes(data []byte) ([]byte, error) {
+// gunzipReader は gzipBytes で圧縮したバイト列を、読んだ分だけ展開する読み手にする。呼び出し側が閉じる
+func gunzipReader(data []byte) (io.ReadCloser, error) {
         <span class="cov8" title="1">gr, err := gzip.NewReader(bytes.NewReader(data))
         if err != nil </span>{
                 <span class="cov8" title="1">return nil, fmt.Errorf("failed to init gzip reader: %w", err)
+</span>        }
+        <span class="cov8" title="1">return gr, nil</span>
+}
+
+// gunzipBytes は gzipBytes の逆変換を行う。
+func gunzipBytes(data []byte) ([]byte, error) {
+        <span class="cov8" title="1">gr, err := gunzipReader(data)
+        if err != nil </span>{
+                <span class="cov8" title="1">return nil, err
 </span>        }
         <span class="cov8" title="1">defer func() </span>{ <span class="cov8" title="1">_ = gr.Close() }</span>()
         <span class="cov8" title="1">out, err := io.ReadAll(gr)
@@ -37861,6 +37870,8 @@ var (
         errUnsupportedVersion = errors.New("unsupported save data version")
         // errPlayerNameNotFound はセーブデータにプレイヤー名が無いときに返す
         errPlayerNameNotFound = errors.New("player name not found in save data")
+        // errSaveNotObject はセーブデータの先頭が JSON のオブジェクトでないときに返す
+        errSaveNotObject = errors.New("save data is not a JSON object")
         // errAutoSave はオートセーブの保存に失敗したときに返す
         errAutoSave = errors.New("failed to auto save")
         // errNoSingleton は復元データにシングルトンが無いときに返す
@@ -37933,8 +37944,8 @@ func (sm *SerializationManager) storeSaveJSON(slotName string, jsonData []byte) 
         <span class="cov8" title="1">return sm.saveDataImpl(slotName, compressed)</span>
 }
 
-// loadSaveJSON はスロットから読み込み圧縮を解いてJSONバイト列を返す。メタ情報だけを読む
-// 抽出処理もこれを通し、圧縮の有無を呼び出し側が気にせず済むようにする。
+// loadSaveJSON はスロットから読み込み圧縮を解いてJSONバイト列を返す。セーブを丸ごと読むときに使う。
+// 見出しだけを読むときは readSaveHeader が圧縮を解きながら先頭だけを読む。
 func (sm *SerializationManager) loadSaveJSON(slotName string) ([]byte, error) {
         <span class="cov8" title="1">data, err := sm.loadDataImpl(slotName)
         if err != nil </span>{
@@ -38021,7 +38032,7 @@ func restoreInto(world w.World, worldJSON []byte, playTime time.Duration) error 
 func (sm *SerializationManager) LoadWorld(world w.World, slotName string) error {
         <span class="cov8" title="1">jsonData, err := sm.LoadWorldJSON(slotName)
         if err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov8" title="1">return err
 </span>        }
         <span class="cov8" title="1">return sm.RestoreWorldFromJSON(world, jsonData)</span>
 }
@@ -38031,20 +38042,66 @@ func (sm *SerializationManager) SaveFileExists(slotName string) bool {
         <span class="cov8" title="1">return sm.saveFileExistsImpl(slotName)
 </span>}
 
-// GetSaveFileTimestamp はセーブファイルのタイムスタンプを取得する。
-// セーブデータ全体をデシリアライズせず、タイムスタンプだけを抽出する。
+// saveHeader はセーブの見出し。saveEnvelope のうち世界の本体より前に書かれる欄を持つ
+type saveHeader struct {
+        Timestamp  time.Time
+        PlayTime   time.Duration
+        PlayerName string
+}
+
+// readSaveHeader はセーブの見出しを読む。gzip を展開しながら先頭から読み、世界の本体の欄に着いたら止める。
+// saveEnvelope は世界の本体を最後に書くので、一覧を出すたびにセーブを丸ごと展開しない
+func (sm *SerializationManager) readSaveHeader(slotName string) (saveHeader, error) {
+        <span class="cov8" title="1">data, err := sm.loadDataImpl(slotName)
+        if err != nil </span>{
+                <span class="cov8" title="1">return saveHeader{}, err
+</span>        }
+        <span class="cov8" title="1">gr, err := gunzipReader(data)
+        if err != nil </span>{
+                <span class="cov0" title="0">return saveHeader{}, err
+</span>        }
+        <span class="cov8" title="1">defer func() </span>{ <span class="cov8" title="1">_ = gr.Close() }</span>()
+        <span class="cov8" title="1">dec := json.NewDecoder(gr)
+        tok, err := dec.Token()
+        if err != nil </span>{
+                <span class="cov8" title="1">return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
+</span>        }
+        <span class="cov8" title="1">if tok != json.Delim('{') </span>{
+                <span class="cov8" title="1">return saveHeader{}, fmt.Errorf("failed to parse save data: %w", errSaveNotObject)
+</span>        }
+        <span class="cov8" title="1">var h saveHeader
+        for dec.More() </span>{
+                <span class="cov8" title="1">tok, err := dec.Token()
+                if err != nil </span>{
+                        <span class="cov0" title="0">return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
+</span>                }
+                <span class="cov8" title="1">switch tok </span>{
+                case "timestamp":
+                        <span class="cov8" title="1">err = dec.Decode(&amp;h.Timestamp)</span>
+                case "playTime":
+                        <span class="cov8" title="1">err = dec.Decode(&amp;h.PlayTime)</span>
+                case "playerName":
+                        <span class="cov8" title="1">err = dec.Decode(&amp;h.PlayerName)</span>
+                case "world":
+                        <span class="cov8" title="1">return h, nil</span>
+                default:
+                        <span class="cov8" title="1">var skip json.RawMessage
+                        err = dec.Decode(&amp;skip)</span>
+                }
+                <span class="cov8" title="1">if err != nil </span>{
+                        <span class="cov0" title="0">return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
+</span>                }
+        }
+        <span class="cov8" title="1">return h, nil</span>
+}
+
+// GetSaveFileTimestamp はセーブファイルのタイムスタンプを取得する。見出しだけを読む
 func (sm *SerializationManager) GetSaveFileTimestamp(slotName string) (time.Time, error) {
-        <span class="cov8" title="1">data, err := sm.loadSaveJSON(slotName)
+        <span class="cov8" title="1">h, err := sm.readSaveHeader(slotName)
         if err != nil </span>{
                 <span class="cov8" title="1">return time.Time{}, err
 </span>        }
-        <span class="cov8" title="1">var partial struct {
-                Timestamp time.Time `json:"timestamp"`
-</span>        }
-        <span class="cov8" title="1">if err := json.Unmarshal(data, &amp;partial); err != nil </span>{
-                <span class="cov8" title="1">return time.Time{}, fmt.Errorf("failed to parse save data: %w", err)
-</span>        }
-        <span class="cov8" title="1">return partial.Timestamp, nil</span>
+        <span class="cov8" title="1">return h.Timestamp, nil</span>
 }
 
 // ListSaves はセーブデータの一覧を新しい順に返す
@@ -38120,40 +38177,26 @@ func (sm *SerializationManager) rotateAutoSaves() error {
         <span class="cov8" title="1">return nil</span>
 }
 
-// GetSavePlayerName はセーブデータからプレイヤー名を取得する。
-// セーブデータ全体をデシリアライズせず、envelopeのメタ情報だけを読む。
+// GetSavePlayerName はセーブデータからプレイヤー名を取得する。見出しだけを読む
 func (sm *SerializationManager) GetSavePlayerName(slotName string) (string, error) {
-        <span class="cov8" title="1">data, err := sm.loadSaveJSON(slotName)
+        <span class="cov8" title="1">h, err := sm.readSaveHeader(slotName)
         if err != nil </span>{
                 <span class="cov8" title="1">return "", err
 </span>        }
-        <span class="cov8" title="1">var partial struct {
-                PlayerName string `json:"playerName"`
-</span>        }
-        <span class="cov8" title="1">if err := json.Unmarshal(data, &amp;partial); err != nil </span>{
-                <span class="cov0" title="0">return "", fmt.Errorf("failed to parse save data: %w", err)
-</span>        }
-        <span class="cov8" title="1">if partial.PlayerName == "" </span>{
+        <span class="cov8" title="1">if h.PlayerName == "" </span>{
                 <span class="cov8" title="1">return "", errPlayerNameNotFound
 </span>        }
-        <span class="cov8" title="1">return partial.PlayerName, nil</span>
+        <span class="cov8" title="1">return h.PlayerName, nil</span>
 }
 
-// GetSavePlayTime はセーブデータから累積プレイ実時間を取得する。
-// セーブデータ全体をデシリアライズせず、envelopeのメタ情報だけを読む。0は新規開始直後の正常値なので
-// エラー扱いにしない。
+// GetSavePlayTime はセーブデータから累積プレイ実時間を取得する。見出しだけを読む。
+// 0は新規開始直後の正常値なのでエラー扱いにしない
 func (sm *SerializationManager) GetSavePlayTime(slotName string) (time.Duration, error) {
-        <span class="cov8" title="1">data, err := sm.loadSaveJSON(slotName)
+        <span class="cov8" title="1">h, err := sm.readSaveHeader(slotName)
         if err != nil </span>{
                 <span class="cov0" title="0">return 0, err
 </span>        }
-        <span class="cov8" title="1">var partial struct {
-                PlayTime time.Duration `json:"playTime"`
-</span>        }
-        <span class="cov8" title="1">if err := json.Unmarshal(data, &amp;partial); err != nil </span>{
-                <span class="cov0" title="0">return 0, fmt.Errorf("failed to parse save data: %w", err)
-</span>        }
-        <span class="cov8" title="1">return partial.PlayTime, nil</span>
+        <span class="cov8" title="1">return h.PlayTime, nil</span>
 }
 
 // validateChecksum はセーブデータのチェックサムを検証する
@@ -48880,7 +48923,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
                         if !activity.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov8" title="1">return false
+                                <span class="cov0" title="0">return false
 </span>                        }
                 }
         }
