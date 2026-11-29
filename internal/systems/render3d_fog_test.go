@@ -221,7 +221,7 @@ func TestBuildScene_霧の床の輪と筒は並べ替えず先頭に残す(t *te
 	assert.Equal(t, bank, quads[:len(bank)], "霧は積んだ順のまま最初に描く")
 }
 
-func TestSceneFogClip_霧の筒より外のマスは描かない(t *testing.T) {
+func TestSceneFogClip_霧の端より外のマスは描かない(t *testing.T) {
 	t.Parallel()
 	fog := sceneFog{enabled: true, cx: 0.5, cz: 0.5, start: 28, end: 40}
 	all := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, false }
@@ -235,4 +235,10 @@ func TestSceneFogClip_霧の筒より外のマスは描かない(t *testing.T) {
 	assert.Equal(t, map[consts.Tile]bool{0: true, 40: true, 41: false}, got, "中心が霧の端の40以内なら描く")
 	_, drawable, _ := sceneFog{}.clip(all)(&gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 100, Y: 0}})
 	assert.True(t, drawable, "霧が無ければ遠くも描く")
+}
+
+func TestFogWallOutset_見えるマスの角より外に筒を立てる(t *testing.T) {
+	t.Parallel()
+	// 見えるマスは中心が霧の端以内で、角は最大で中心から対角の半分だけ外へ出る。筒がそれより内側だと、見えている物が隠れ、根元に隙間が残る
+	assert.Greater(t, fogWallOutset, math.Sqrt2/2)
 }
