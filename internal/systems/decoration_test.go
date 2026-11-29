@@ -51,11 +51,25 @@ func TestItemMarkerTiles(t *testing.T) {
 		require.False(t, markers[c])
 	})
 
-	t.Run("まだ探していない収納のマスには、空でも出す", func(t *testing.T) {
+	t.Run("まだ探していない空の収納のマスには出さない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		c := consts.Coord[consts.Tile]{X: 4, Y: 4}
 		closet, err := lifecycle.SpawnProp(world, "closet", c.X, c.Y)
+		require.NoError(t, err)
+		require.False(t, world.Components.Searched.Has(closet))
+
+		markers := itemMarkerTiles(world, all)
+		require.False(t, markers[c])
+	})
+
+	t.Run("まだ探していない中身のある収納のマスには出す", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		c := consts.Coord[consts.Tile]{X: 4, Y: 4}
+		closet, err := lifecycle.SpawnProp(world, "closet", c.X, c.Y)
+		require.NoError(t, err)
+		_, err = lifecycle.SpawnStorageItem(world, "healing_potion", 1, closet)
 		require.NoError(t, err)
 		require.False(t, world.Components.Searched.Has(closet))
 

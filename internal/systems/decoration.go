@@ -68,8 +68,8 @@ func (sys *Render3DSystem) collectDecorations(world w.World, quads []r3quad, pro
 	return quads
 }
 
-// itemMarkerTiles はマーカーを出すマスを返す。対象は「まだ探していないか中身のある収納」か「異なる品種が2つ以上重なったマス」。
-// まだ探していない収納は、探すまで中身の有無を見せないよう中身に関係なく出す。
+// itemMarkerTiles はマーカーを出すマスを返す。対象は「中身のある収納」か「異なる品種が2つ以上重なったマス」。
+// 荒らされて空の収納は、探す前でも出さない。漁る候補を中身のある収納に絞る。
 // 同種スタックは1スプライトと個数表示で見えて隠れないので出さず、異なる品種が重なって下が隠れたマスだけを指す。
 // 品種数はスタック同一性で束ねたスタック数として導出する。within は調べるマスを絞る述語。
 func itemMarkerTiles(world w.World, within func(consts.Coord[consts.Tile]) bool) map[consts.Coord[consts.Tile]]bool {
@@ -101,7 +101,7 @@ func itemMarkerTiles(world w.World, within func(consts.Coord[consts.Tile]) bool)
 		if !slices.Contains(world.Components.Interactable.Get(e).Interactions, gc.InteractionStorage) {
 			continue
 		}
-		if !world.Components.Searched.Has(e) || query.HasStorageItems(world, e) {
+		if query.HasStorageItems(world, e) {
 			markers[c] = true
 		}
 	}
