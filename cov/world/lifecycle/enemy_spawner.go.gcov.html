@@ -1,0 +1,111 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - coverage.lcov - world/lifecycle/enemy_spawner.go</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory world/lifecycle">world/lifecycle</a> - enemy_spawner.go</td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">coverage.lcov</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryMed">83.3&nbsp;%</td>
+            <td class="headerCovTableEntry">12</td>
+            <td class="headerCovTableEntry">10</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-29 10:49:38</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">-</td>
+            <td class="headerCovTableEntry">0</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : package lifecycle</span>
+<span id="L2"><span class="lineNum">       2</span>              : </span>
+<span id="L3"><span class="lineNum">       3</span>              : import (</span>
+<span id="L4"><span class="lineNum">       4</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
+<span id="L5"><span class="lineNum">       5</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
+<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
+<span id="L7"><span class="lineNum">       7</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
+<span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/world/query&quot;</span>
+<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
+<span id="L10"><span class="lineNum">      10</span>              : )</span>
+<span id="L11"><span class="lineNum">      11</span>              : </span>
+<span id="L12"><span class="lineNum">      12</span>              : // SpawnerAddEvery はスポナーが敵を1体足す間合いのターン数</span>
+<span id="L13"><span class="lineNum">      13</span>              : const SpawnerAddEvery consts.Turn = 250</span>
+<span id="L14"><span class="lineNum">      14</span>              : </span>
+<span id="L15"><span class="lineNum">      15</span>              : // enemySpawnerSpread は縄張りの半径に足して巣の範囲にする余白。縄張りから少し出た巣の敵も襲撃に拾う</span>
+<span id="L16"><span class="lineNum">      16</span>              : const enemySpawnerSpread consts.Tile = 2</span>
+<span id="L17"><span class="lineNum">      17</span>              : </span>
+<span id="L18"><span class="lineNum">      18</span>              : // scheduleEnemySpawner は経過ターン appear に現れたスポナーの範囲と、次に敵を足す時と最初の襲撃の時を決める</span>
+<span id="L19"><span class="lineNum">      19</span>              : func scheduleEnemySpawner(sp *gc.EnemySpawner, appear consts.Turn) {</span>
+<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :         sp.Radius = consts.TerritorialRadius + enemySpawnerSpread</span></span>
+<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 :         sp.NextSpawn = appear + SpawnerAddEvery</span></span>
+<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         sp.NextRaid = query.FirstRaidTurn(appear)</span></span>
+<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L24"><span class="lineNum">      24</span>              : </span>
+<span id="L25"><span class="lineNum">      25</span>              : // SpawnNestEnemy はスポナーの巣の敵 name を pos に湧かせる。縄張りの中心はスポナーのマスにする</span>
+<span id="L26"><span class="lineNum">      26</span>              : func SpawnNestEnemy(world w.World, spawner ecs.Entity, pos consts.Coord[consts.Tile], name string) (ecs.Entity, error) {</span>
+<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :         enemy, err := SpawnEnemy(world, pos, name)</span></span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaUNC">           0 :                 return gc.InvalidEntity, err</span></span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         solo := world.Components.SoloAI.Get(enemy)</span></span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :         solo.Movement = rawschema.Territorial</span></span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :         solo.Origin = world.Components.GridElement.Get(spawner).Coord</span></span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         return enemy, nil</span></span>
+<span id="L35"><span class="lineNum">      35</span>              : }</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com//linux-test-project/lcov" target="_parent">LCOV version 2.0-1</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>
