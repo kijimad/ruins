@@ -34,9 +34,8 @@ type Render3DSystem struct {
 	quads []r3quad
 	verts []ebiten.Vertex
 	inds  []uint16
-	// shaderOp はシェーダの描画の設定。Uniforms の FogColor は fogColor を指し、毎フレーム fogColor だけ書き換える
+	// shaderOp はシェーダの描画の設定。Uniforms の FogColor だけ毎フレーム書き換える
 	shaderOp ebiten.DrawTrianglesShaderOptions
-	fogColor [3]float32
 }
 
 // String は w.Renderer を満たす。
@@ -55,6 +54,9 @@ type r3quad struct {
 	depth int
 	// remembered は記憶のマスから積んだか。色を抜いてセピアで染める
 	remembered bool
+	// keyAtBase は並べ替えの奥行きを下の2頂点 p[2] と p[3] で測るか。地面に立つ高い板の重心は根元より手前と判定され、
+	// 内側の物より後に描かれて覆ってしまうので、根元で測る
+	keyAtBase bool
 }
 
 // markRemembered は積んだクアッドを記憶のマスのものにする。
@@ -856,11 +858,16 @@ func (sys *Render3DSystem) addSlab(out *[]r3quad, projector render3d.Projector, 
 // ランダムアクセスになりキャッシュミスで却って遅くなるため採らない。
 func sortQuadsByDepth(quads []r3quad, depth func(render3d.Vec) float64) {
 	for i := range quads {
+		q := &quads[i]
+		if q.keyAtBase {
+			q.key = depth(render3d.Scale(render3d.Add(q.p[2], q.p[3]), 0.5))
+			continue
+		}
 		c := render3d.Vec{}
-		for _, p := range quads[i].p {
+		for _, p := range q.p {
 			c = render3d.Add(c, p)
 		}
-		quads[i].key = depth(render3d.Scale(c, 0.25))
+		q.key = depth(render3d.Scale(c, 0.25))
 	}
 	// 奥行きが同値のときは depth で割る。同一タイルの立て板はここで前後が確定する。
 	// 大きい depth を後に描いて手前にし、プレイヤーを足元のアイテムより必ず上へ出す
@@ -881,9 +888,9 @@ func (sys *Render3DSystem) emit(screen *ebiten.Image, quads []r3quad, projector 
 	}
 	sortQuadsByDepth(quads, projector.Depth)
 	if sys.shaderOp.Uniforms == nil {
-		sys.shaderOp.Uniforms = map[string]any{"FogColor": sys.fogColor[:], "Sepia": sepiaUniform}
+		sys.shaderOp.Uniforms = map[string]any{"Sepia": sepiaUniform}
 	}
-	sys.fogColor = [3]float32{float32(fog.color[0]), float32(fog.color[1]), float32(fog.color[2])}
+	sys.shaderOp.Uniforms["FogColor"] = []float32{float32(fog.color[0]), float32(fog.color[1]), float32(fog.color[2])}
 
 	verts := sys.verts[:0]
 	inds := sys.inds[:0]

@@ -96,3 +96,33 @@ func TestSceneFogCollectWall_カメラが筒の外なら奥側の板だけを立
 		assert.True(t, projector.FacesCamera(q.p), "内側の面がカメラを向く板だけ")
 	}
 }
+
+func TestSceneFogCollectWall_筒の内側に立つ板は筒より後に描く(t *testing.T) {
+	t.Parallel()
+	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	fog := sceneFog{enabled: true, cx: 25.5, cz: 25.5, start: 8.4, end: 11}
+	// 奥側の筒の1マス内側に、立て板を北向きに立てる
+	board := r3quad{p: [4]render3d.Vec{
+		render3d.At(25.05, render3d.BillboardHeight, 15.5), render3d.At(25.95, render3d.BillboardHeight, 15.5),
+		render3d.At(25.95, 0, 15.5), render3d.At(25.05, 0, 15.5),
+	}}
+	quads := fog.collectWall([]r3quad{board}, projector)
+
+	sortQuadsByDepth(quads, projector.Depth)
+
+	far := -1
+	boardAt := -1
+	for i, q := range quads {
+		if q.alpha != [4]float64{0, 0, 1, 1} {
+			boardAt = i
+			continue
+		}
+		mid := render3d.Scale(render3d.Add(q.p[2], q.p[3]), 0.5)
+		if math.Abs(mid.X-25.5) < 0.5 && mid.Z < 25.5 {
+			far = i
+		}
+	}
+	require.NotEqual(t, -1, far, "前提: 立て板の真北に筒の板がある")
+	assert.Greater(t, boardAt, far)
+}

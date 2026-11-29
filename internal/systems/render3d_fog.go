@@ -90,10 +90,11 @@ func (f sceneFog) collectWall(quads []r3quad, projector render3d.Projector) []r3
 			continue
 		}
 		quads = append(quads, r3quad{
-			p:     p,
-			atlas: whitePixel(),
-			col:   f.color,
-			alpha: [4]float64{0, 0, 1, 1},
+			p:         p,
+			atlas:     whitePixel(),
+			col:       f.color,
+			alpha:     [4]float64{0, 0, 1, 1},
+			keyAtBase: true,
 		})
 	}
 	return quads
