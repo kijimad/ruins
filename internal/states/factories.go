@@ -111,21 +111,12 @@ func newGameOverworldState(world w.World) es.StateFactory[w.World] {
 	}
 }
 
-// newGameLoadingState は読み込み中の画面を出してから新規ゲームを始める。地上の生成は新規ゲームのステートの OnStart で
-// 行われ、読み込み中の画面の間に済む
-func newGameLoadingState() es.StateFactory[w.World] {
-	return NewLoadingState(func(world w.World) (es.Transition[w.World], error) {
-		return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newGameOverworldState(world)}}, nil
-	})
-}
-
-// ContinueLoadingState は読み込み中の画面を出してから、最新のセーブから続きを始める。
-// セーブが無いときと読めないときは ContinueOrMainMenu のとおりメインメニューへ進む
-func ContinueLoadingState(saveManager *save.SerializationManager) es.StateFactory[w.World] {
-	return NewLoadingState(func(world w.World) (es.Transition[w.World], error) {
-		next := ContinueOrMainMenu(world, saveManager)
-		return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{func() (es.State[w.World], error) { return next, nil }}}, nil
-	})
+// ContinueState は最新のセーブから続きを始めるステートの作り方。セーブの読み込みは重いので、
+// NewLoadingState に渡して読み込み中の画面のあとで作る。セーブが無いときと読めないときは ContinueOrMainMenu のとおり
+func ContinueState(world w.World, saveManager *save.SerializationManager) es.StateFactory[w.World] {
+	return func() (es.State[w.World], error) {
+		return ContinueOrMainMenu(world, saveManager), nil
+	}
 }
 
 // NewMainMenuState は新しいMainMenuStateインスタンスを作成するファクトリー関数
@@ -240,20 +231,26 @@ func loadSlotChoice(world w.World, saveManager *save.SerializationManager, slotN
 		return emptySlotChoice()
 	}
 	label, value := formatSaveSlotLabel(world, saveManager, slotName)
-	return Choice{Label: label, Value: value, Indent: 1, Run: func(_ w.World) (es.Transition[w.World], error) {
-		// 読み込みは重いので、ロードのメニューの上に読み込み中の画面を重ねてから読む
-		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewLoadingState(func(world w.World) (es.Transition[w.World], error) {
-			if err := saveManager.LoadWorld(world, slotName); err != nil {
-				// ロード失敗はアプリ全体を落とさない。RestoreWorldFromJSON の probe 検証で本番ワールドは
-				// 無傷なので、エラーはログに残し、読み込み中の画面を知らせに替えてロードのメニューの上に重ねる。
-				// ゲームループへ返すと main の log.Fatal まで波及してプロセスごと落ちてしまう
-				logger.New(logger.CategorySave).Error("failed to load save", "slot", slotName, "error", err.Error())
-				return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newLoadFailedMessageState}}, nil
-			}
-			// 復元済みの現在地から再生成せずに復帰する
-			return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{newResumeStateFactory(world)}}, nil
-		})}}, nil
+	return Choice{Label: label, Value: value, Indent: 1, Run: func(world w.World) (es.Transition[w.World], error) {
+		// 読み込み中の画面は次のステートへ切り替わるだけなので、下にロードのメニューを残さないよう画面を入れ替える
+		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{NewLoadingState(loadSlotState(world, saveManager, slotName))}}, nil
 	}}
+}
+
+// loadSlotState はロードのメニューで選んだセーブを読み、その地点から続きを始めるステートの作り方。
+// セーブの読み込みは重いので、NewLoadingState に渡して読み込み中の画面のあとで作る
+func loadSlotState(world w.World, saveManager *save.SerializationManager, slotName string) es.StateFactory[w.World] {
+	return func() (es.State[w.World], error) {
+		if err := saveManager.LoadWorld(world, slotName); err != nil {
+			// ロード失敗はアプリ全体を落とさない。RestoreWorldFromJSON の probe 検証で本番ワールドは
+			// 無傷なので、エラーはログに残し、起動時の続きと同じく読めなかったことを知らせるメインメニューへ戻る。
+			// ゲームループへ返すと main の log.Fatal まで波及してプロセスごと落ちてしまう
+			logger.New(logger.CategorySave).Error("failed to load save", "slot", slotName, "error", err.Error())
+			return NewMainMenuAfterLoadFailure()
+		}
+		// 復元済みの現在地から再生成せずに復帰する
+		return newResumeStateFactory(world)()
+	}
 }
 
 // newResumeStateFactory はロード復元時の復帰先ステートを保存内容から選ぶ。

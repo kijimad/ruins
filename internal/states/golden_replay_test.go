@@ -513,13 +513,11 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
-	// Loading は重い処理の前に出す読み込み中の画面を固定する。処理は次へ進まない遷移を返し、画面に留める
+	// Loading は重い処理の前に出す読み込み中の画面を固定する。描いた最初のフレームを撮る
 	{
 		name: "Loading",
 		build: func(w.World) ([]es.State[w.World], error) {
-			st, err := gs.NewLoadingState(func(w.World) (es.Transition[w.World], error) {
-				return es.Transition[w.World]{Type: es.TransNone}, nil
-			})()
+			st, err := gs.NewLoadingState(gs.NewMainMenuState)()
 			return []es.State[w.World]{st}, err
 		},
 		steps: []replayStep{{shot: true}},

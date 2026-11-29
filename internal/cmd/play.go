@@ -110,7 +110,7 @@ func runPlay(_ context.Context, _ *cli.Command) error {
 		return err
 	}
 
-	initialState, err := initialPlayState(cfg)
+	initialState, err := initialPlayState(world, cfg)
 	if err != nil {
 		return err
 	}
@@ -146,14 +146,14 @@ func runPlay(_ context.Context, _ *cli.Command) error {
 
 // initialPlayState は起動時の開始ステートを決める。継続なら読み込み中の画面を出してからセーブを読み、
 // 読めればその地点から、無いときと読めないときはメインメニューから始める
-func initialPlayState(cfg *config.Config) (es.State[w.World], error) {
+func initialPlayState(world w.World, cfg *config.Config) (es.State[w.World], error) {
 	if cfg.Continue && cfg.SaveLoadEnabled {
 		saveManager, err := save.NewSerializationManager()
 		if err != nil {
 			logger.New(logger.CategorySave).Error("failed to prepare the save directory", "error", err.Error())
 			return gs.NewMainMenuAfterLoadFailure()
 		}
-		return gs.ContinueLoadingState(saveManager)()
+		return gs.NewLoadingState(gs.ContinueState(world, saveManager))()
 	}
 	return &gs.MainMenuState{}, nil
 }
