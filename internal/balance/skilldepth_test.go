@@ -114,3 +114,30 @@ func TestPoolPlayerTTK(t *testing.T) {
 		})
 	}
 }
+
+func TestPoolPlayerTTK_重みで平均する(t *testing.T) {
+	t.Parallel()
+	player := CombatantStats{HP: 80, Strength: 5, Sensation: 5, Dexterity: 5, Agility: 5, Defense: 3}
+	weapon := WeaponStats{Damage: 10, Accuracy: 90}
+	raws := rawschema.Raws{
+		Members: &[]rawschema.Member{
+			{Id: "slime", Name: "Slime", Abilities: rawschema.Abilities{Vitality: 1}},
+			{Id: "golem", Name: "Golem", Abilities: rawschema.Abilities{Vitality: 20, Defense: 5}},
+		},
+		EnemyTables: &[]rawschema.EnemyTable{{Id: "table", Entries: []rawschema.EnemyTableEntry{
+			{Id: "slime", MinDanger: 1, MaxDanger: 10, Weight: 1},
+			{Id: "golem", MinDanger: 1, MaxDanger: 10, Weight: 3},
+		}}},
+	}
+	slime, err := LoadCombatantFromMember(raws, "slime")
+	require.NoError(t, err)
+	golem, err := LoadCombatantFromMember(raws, "golem")
+	require.NoError(t, err)
+	slimeTTK := ExpectedTTKWithSkill(player, slime, weapon, consts.PercentBase)
+	golemTTK := ExpectedTTKWithSkill(player, golem, weapon, consts.PercentBase)
+	require.NotEqual(t, slimeTTK, golemTTK)
+
+	ttk, ok := poolPlayerTTK(raws, player, weapon, "table", 1, consts.PercentBase)
+	require.True(t, ok)
+	assert.InDelta(t, (slimeTTK+3*golemTTK)/4, ttk, 1e-9)
+}
