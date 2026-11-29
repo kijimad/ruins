@@ -287,8 +287,9 @@ func (sys *Render3DSystem) addFieldWall(out *[]r3quad, p0, p1, p2, p3 render3d.V
 	})
 }
 
-// rememberedColor は記憶タイルを染めるセピアの色。色を抜いた明るさに掛け、暗いだけの見えているタイルと明るさが同じでも記憶だと分ける
-var rememberedColor = [3]float64{1, 0.8, 0.55}
+// rememberedColor は記憶タイルを染めるセピアの色。色を抜いた明るさに掛け、暗いだけの見えているタイルと明るさが同じでも記憶だと分ける。
+// 記憶の明るさは視界の側で低く抑えてあるので、成分を1より大きくして持ち上げる。夜の暗さは変えない
+var rememberedColor = [3]float64{2.4, 1.92, 1.32}
 
 // selfMinBrightness は自分の姿の明るさの下限。真っ暗でも自分の居場所を見失わない
 const selfMinBrightness = 0.6
