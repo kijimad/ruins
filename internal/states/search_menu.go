@@ -29,7 +29,7 @@ const searchHelpRune = "?"
 
 // searchKeys は検索メニューの操作のキー束縛。文字になるキーは検索の文字に回すので、文字にならないキーと、
 // どの画面でもヘルプを開く ? だけを使う
-var searchKeys = []keybind.Binding{
+var searchKeys = keybind.MustMerge([]keybind.Binding{
 	{Key: ebiten.KeyArrowLeft, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuLeft, Label: "Page"},
 	{Key: ebiten.KeyArrowRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuRight, Label: "Page"},
 	{Key: ebiten.KeyArrowUp, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuUp, Label: "Select"},
@@ -37,7 +37,7 @@ var searchKeys = []keybind.Binding{
 	{Key: ebiten.KeyEnter, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect, Label: "Confirm"},
 	{Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
 	{Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel, Label: "Back"},
-}
+})
 
 // searchProps は検索メニューの表示スナップショット。関数を持つ選択肢は state に置き、ここには表示する値だけを置く
 type searchProps struct {
@@ -78,6 +78,7 @@ func (st *SearchMenuState) OnStart(world w.World) error {
 
 // Update は操作と文字の入力を読み、絞り込んだ選択肢で画面を組み直す
 func (st *SearchMenuState) Update(world w.World) (es.Transition[w.World], error) {
+	// 操作は文字より先に読む。選ぶ行を、前のフレームに画面に見えていた一覧から決めるため
 	if action, ok := keybind.ReadInput(world, searchKeys); ok && !st.mount.DispatchNav(action) {
 		tr, err := st.DoAction(world, action)
 		if err != nil || tr.Type != es.TransNone {

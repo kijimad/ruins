@@ -120,11 +120,19 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 func readTextInput(current string, maxLen int, reserved string) (string, bool) {
 	text, changed := appendText(current, ebiten.AppendInputChars(nil), maxLen, reserved)
 	if input.GetSharedKeyboardInput().IsKeyPressedWithRepeat(ebiten.KeyBackspace) && text != "" {
-		runes := []rune(text)
-		text = string(runes[:len(runes)-1])
+		text = trimLastRune(text)
 		changed = true
 	}
 	return text, changed
+}
+
+// trimLastRune は text の末尾の1文字を消す。マルチバイトの文字も1文字として消す
+func trimLastRune(text string) string {
+	runes := []rune(text)
+	if len(runes) == 0 {
+		return text
+	}
+	return string(runes[:len(runes)-1])
 }
 
 // appendText は打った文字 typed を current へ maxLen 文字まで足す。改行とタブと reserved に含む文字は足さない

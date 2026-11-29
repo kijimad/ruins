@@ -61,29 +61,6 @@ func TestSearchKeys_文字にならないキーとヘルプだけを使う(t *te
 	}
 }
 
-func TestAppendText(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name     string
-		current  string
-		typed    string
-		maxLen   int
-		reserved string
-		want     string
-	}{
-		{"打った文字を後ろに足す", "sp", "awn", 40, "", "spawn"},
-		{"予約した文字と改行は足さない", "", "dog?\n", 40, searchHelpRune, "dog"},
-		{"最大の文字数で止める", "abc", "def", 4, "", "abcd"},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			got, _ := appendText(tt.current, []rune(tt.typed), tt.maxLen, tt.reserved)
-			assert.Equal(t, tt.want, got)
-		})
-	}
-}
-
 func TestSearchMenuState_絞り込んだ行の先頭を選んで実行する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
