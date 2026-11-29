@@ -14,6 +14,7 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
 
@@ -23,6 +24,9 @@ const (
 	// searchQueryMaxLength は検索の文字列の最大の文字数
 	searchQueryMaxLength = 40
 )
+
+// actionSelectStay は検索メニューで、選んだ項目を実行し、画面を閉じずに留まる操作
+const actionSelectStay inputmapper.ActionID = "menu_select_stay"
 
 // searchReservedChars は検索の文字に入れない文字の集合。ヘルプを開くキーが打つ ? は、どの画面でもヘルプの意味に予約する
 const searchReservedChars = "?"
@@ -34,7 +38,8 @@ var searchKeys = keybind.MustMerge([]keybind.Binding{
 	{Key: ebiten.KeyArrowRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuRight, Label: "Page"},
 	{Key: ebiten.KeyArrowUp, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuUp, Label: "Select"},
 	{Key: ebiten.KeyArrowDown, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuDown, Label: "Select"},
-	{Key: ebiten.KeyEnter, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect, Label: "Confirm"},
+	{Key: ebiten.KeyEnter, Shift: keybind.ShiftForbidden, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect, Label: "Confirm"},
+	{Key: ebiten.KeyEnter, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: actionSelectStay, Label: "Confirm and stay"},
 	{Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
 	{Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel, Label: "Back"},
 })
@@ -123,14 +128,27 @@ func (st *SearchMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 	case inputmapper.ActionOpenKeyHelp:
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(searchKeys)}}, nil
 	case inputmapper.ActionMenuSelect:
-		i := st.cursor()
-		if i < 0 || i >= len(st.matches) || st.matches[i].Disabled || st.matches[i].Run == nil {
-			return es.Transition[w.World]{Type: es.TransNone}, nil
+		return st.runCursor(world)
+	case actionSelectStay:
+		// 閉じる遷移だけを打ち消す。別の画面へ進む遷移はそのまま進む。未処理のステート遷移の求めがあれば、
+		// 閉じないと求めが処理されず、次の求めが重なってエラーになるので閉じる
+		tr, err := st.runCursor(world)
+		if err == nil && tr.Type == es.TransPop && !lifecycle.HasStateChangeRequest(world) {
+			tr = es.Transition[w.World]{Type: es.TransNone}
 		}
-		return st.matches[i].Run(world)
+		return tr, err
 	default:
 		return es.Transition[w.World]{}, fmt.Errorf("searchMenu: unsupported action: %s", action)
 	}
+}
+
+// runCursor はカーソルの行の Run を呼び、その遷移を返す。使えない行や一致が無い時は何もしない
+func (st *SearchMenuState) runCursor(world w.World) (es.Transition[w.World], error) {
+	i := st.cursor()
+	if i < 0 || i >= len(st.matches) || st.matches[i].Disabled || st.matches[i].Run == nil {
+		return es.Transition[w.World]{Type: es.TransNone}, nil
+	}
+	return st.matches[i].Run(world)
 }
 
 // cursor は画面に見えているカーソルの行を返す
