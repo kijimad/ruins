@@ -34,9 +34,7 @@ func (sys *RaidSystem) Update(world w.World) error {
 	for q.Next() {
 		sp, _ := q.Get()
 		// 判断を止めている間に過ぎた襲撃は起こさない。予告していない襲撃を、地上へ戻った直後に起こさないように
-		for sp.NextRaid < turn {
-			sp.NextRaid += query.SpawnerRaidEvery
-		}
+		sp.NextRaid = query.AdvancePast(sp.NextRaid, turn)
 		if sp.NextRaid == turn {
 			raiding = append(raiding, q.Entity())
 		}
@@ -69,24 +67,28 @@ func (sys *RaidSystem) Update(world w.World) error {
 	return nil
 }
 
-// sendRaid はスポナー spawner の範囲の中にいる巣の敵を全て襲撃に出し、累計を0に戻して次の襲撃の時を進める。巣の敵は、
-// 縄張りの中心がスポナーのマスの縄張りの敵で、範囲の近くにいる動かない敵や見回りの敵は出さない。出した数を返す
+// sendRaid はスポナー spawner の範囲の中にいる巣の敵を全て襲撃に出し、次の襲撃の時を進める。巣の敵は、縄張りの中心が
+// スポナーのマスの縄張りの敵で、範囲の近くにいる動かない敵や見回りの敵は出さない。累計は、範囲の外にいて襲撃に出なかった
+// 巣の敵の数にする。0に戻すと、残った巣の敵の分だけ次の襲撃で上限を超える。出した数を返す
 func sendRaid(world w.World, spawner ecs.Entity) int {
 	sp := world.Components.EnemySpawner.Get(spawner)
 	center := world.Components.GridElement.Get(spawner).Coord
-	sp.Spawned = 0
 	sp.NextRaid += query.SpawnerRaidEvery
-	sent := 0
+	sent, kept := 0, 0
 	q := query.ActiveFilter2[gc.SoloAI, gc.GridElement](world).Query()
 	for q.Next() {
 		solo, g := q.Get()
-		if solo.Movement != rawschema.Territorial || solo.Origin != center || !query.IsEnemy(world, q.Entity()) ||
-			geometry.ChebyshevDistance(center, g.Coord) > int(sp.Radius) {
+		if solo.Movement != rawschema.Territorial || solo.Origin != center || !query.IsEnemy(world, q.Entity()) {
+			continue
+		}
+		if geometry.ChebyshevDistance(center, g.Coord) > int(sp.Radius) {
+			kept++
 			continue
 		}
 		solo.Movement = rawschema.Converge
 		sent++
 	}
+	sp.Spawned = kept
 	return sent
 }
 

@@ -11,7 +11,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// TranslateAllEntities は GridElement を持つ全エンティティの位置を dx,dy タイル平行移動する。
+// TranslateAllEntities は GridElement を持つ全エンティティの位置と、SoloAI の縄張りや見回りの中心 Origin を dx,dy タイル平行移動する。
 //
 // 帯シフト時のリベースの原子操作。リベースはプレイヤーを帯の中央へ戻し、帯ローカル座標を有界に保つ。
 // バックパック/装備アイテムは GridElement を持たないため対象外で、クエリで自然に除外される。

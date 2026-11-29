@@ -6862,9 +6862,3 @@ msgstr "襲撃で目が覚めた"
 
 msgid "Something has taken root to the north. It will send them in two nights."
 msgstr "北に何かが根を下ろした。2晩後に群れを送り出す"
-
-msgid "Something has taken root to the northeast. It will send them in two nights."
-msgstr "北東に何かが根を下ろした。2晩後に群れを送り出す"
-
-msgid "Something has taken root to the northwest. It will send them in two nights."
-msgstr "北西に何かが根を下ろした。2晩後に群れを送り出す"

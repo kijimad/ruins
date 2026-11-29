@@ -39,6 +39,8 @@ func TestRaidSystem_次の襲撃のターンちょうどに巣の範囲の敵を
 	stranger, err := lifecycle.SpawnEnemy(world, at.Add(consts.Coord[consts.Tile]{X: -3}), "stray_dog")
 	require.NoError(t, err)
 	world.Components.SoloAI.Get(stranger).Movement = rawschema.Stationary
+	away, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{Y: 12}), "stray_dog")
+	require.NoError(t, err)
 	world.Components.Activity.Add(player, activity.NewSleepActivity())
 	world.Components.Sleeping.Add(player, &gc.Sleeping{})
 	raid := query.FirstRaidTurn(spawnerAppearTurn)
@@ -53,7 +55,8 @@ func TestRaidSystem_次の襲撃のターンちょうどに巣の範囲の敵を
 	assert.NotEqual(t, rawschema.Converge, world.Components.SoloAI.Get(outside).Movement, "範囲の外の敵は出ない")
 	assert.Equal(t, rawschema.Stationary, world.Components.SoloAI.Get(stranger).Movement, "範囲の中でも巣の敵でなければ出ない")
 	sp := world.Components.EnemySpawner.Get(spawner)
-	assert.Equal(t, 0, sp.Spawned, "累計を0に戻す")
+	assert.Equal(t, rawschema.Territorial, world.Components.SoloAI.Get(away).Movement, "範囲の外にいる巣の敵は出ない")
+	assert.Equal(t, 1, sp.Spawned, "累計は、襲撃に出なかった巣の敵の数にする")
 	assert.Equal(t, raid+query.SpawnerRaidEvery, sp.NextRaid, "次の襲撃は5日後")
 	assert.False(t, world.Components.Sleeping.Has(player), "襲撃で目を覚ます")
 	assert.Contains(t, logTexts(world), "They are coming out of the dark.")

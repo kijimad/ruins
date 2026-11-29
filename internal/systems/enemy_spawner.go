@@ -5,7 +5,6 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
-	"github.com/kijimaD/ruins/internal/geometry"
 	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -20,8 +19,10 @@ const (
 	// 着くまでに支度する手数を残す。北に置くのは、北へ発って逃げる時にスポナーを帯の外へ流すまでの距離を長くするため
 	spawnerMinChunks = 5
 	spawnerMaxChunks = 7
-	// spawnerSideChunks は、的から東西へずらしてよいチャンク数
+	// spawnerSideChunks は、的から東西へずらしてよいチャンク数。北へは5チャンク以上離すので、知らせる方角はいつも北になる
 	spawnerSideChunks = 2
+	// spawnerFallbackGap は、帯が小さく北の端の1チャンクから探す時に、的から離すタイル数。スポナーと最初の敵を目の前に置かない
+	spawnerFallbackGap consts.Tile = 20
 	// spawnerTries はスポナーを置くマスを探す回数
 	spawnerTries = 200
 	// spawnerBase と spawnerPerDanger は、襲撃1回ぶんの累計の上限を危険度から決める
@@ -34,7 +35,7 @@ const (
 )
 
 // EnemySpawnerSystem はスポナーを出し、スポナーが敵を足す。スポナーの現れる夜明けに、的から北へ離れた開けた地面に
-// スポナーと最初の敵を置き、方角を知らせる。帯の中のスポナーは、次に足す時を迎えるたびに上限まで敵を1体ずつ足す。
+// スポナーと最初の敵を置き、北に現れたと知らせる。帯の中のスポナーは、次に足す時を迎えるたびに上限まで敵を1体ずつ足す。
 // どれも地上が現ステージのときだけ働かせる
 type EnemySpawnerSystem struct{}
 
@@ -78,7 +79,7 @@ func (sys *EnemySpawnerSystem) Update(world w.World) error {
 	return nil
 }
 
-// appearSpawner は的から北へ離れた開けた地面にスポナーと最初の敵を置き、方角を知らせる。置けるマスが無ければ何もしない
+// appearSpawner は的から北へ離れた開けた地面にスポナーと最初の敵を置き、北に現れたと知らせる。置けるマスが無ければ何もしない
 func appearSpawner(world w.World, turn consts.Turn) error {
 	targets := query.RaidTargets(world)
 	if len(targets) == 0 {
@@ -98,13 +99,13 @@ func appearSpawner(world w.World, turn consts.Turn) error {
 		return err
 	}
 	gamelog.New(query.GetGameLog(world)).
-		Markup(gamelog.Tag("system", spawnerDirectionMessage(world, center, pos))).
+		Markup(gamelog.Tag("system", query.T(world, "Something has taken root to the north. It will send them in two nights."))).
 		Log()
 	return nil
 }
 
 // findSpawnerTile は中心 center から北へ spawnerMinChunks から spawnerMaxChunks チャンクの間で、スポナーを置ける開けた
-// 地面を探す。帯が小さく北にその余地が無い時は、帯の北の端の1チャンクから探す。スポナーは通れないので、周りの8マスも
+// 地面を探す。帯が小さく北にその余地が無い時は、帯の北の端の1チャンクのうち、中心から spawnerFallbackGap 以上北から探す。スポナーは通れないので、周りの8マスも
 // 空いている所にだけ置き、通路を塞がない
 func findSpawnerTile(world w.World, center consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], bool) {
 	si := query.GetSpatialIndex(world)
@@ -115,7 +116,7 @@ func findSpawnerTile(world w.World, center consts.Coord[consts.Tile]) (consts.Co
 	lo := max(center.Y-spawnerMaxChunks*sb.ChunkH, 1)
 	hi := center.Y - spawnerMinChunks*sb.ChunkH
 	if hi < lo {
-		lo, hi = 1, min(sb.ChunkH-1, center.Y-1)
+		lo, hi = 1, min(sb.ChunkH-1, center.Y-spawnerFallbackGap)
 	}
 	left := max(center.X-spawnerSideChunks*sb.ChunkW, 1)
 	right := min(center.X+spawnerSideChunks*sb.ChunkW, si.MapWidth-2)
@@ -190,19 +191,4 @@ func addNestEnemies(world w.World, spawner ecs.Entity, count int) error {
 func spawnerCap(world w.World, spawner ecs.Entity) int {
 	danger := raidDanger(world, world.Components.GridElement.Get(spawner).Coord)
 	return min(spawnerBase+spawnerPerDanger*int(danger), spawnerMaxCap)
-}
-
-// spawnerDirectionMessage は中心 center から見たスポナーの位置 at の方角を知らせる文を返す。スポナーは北に置くので、北、
-// 北東、北西のどれかになる
-func spawnerDirectionMessage(world w.World, center, at consts.Coord[consts.Tile]) string {
-	dx := int(at.X - center.X)
-	dy := int(center.Y - at.Y)
-	switch {
-	case geometry.Abs(dx)*2 < dy:
-		return query.T(world, "Something has taken root to the north. It will send them in two nights.")
-	case dx > 0:
-		return query.T(world, "Something has taken root to the northeast. It will send them in two nights.")
-	default:
-		return query.T(world, "Something has taken root to the northwest. It will send them in two nights.")
-	}
 }

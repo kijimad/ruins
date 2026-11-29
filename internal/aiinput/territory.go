@@ -2,7 +2,6 @@ package aiinput
 
 import (
 	"github.com/kijimaD/ruins/internal/activity"
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/geometry"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -16,36 +15,46 @@ var territoryDirs = [...]consts.Coord[consts.Tile]{
 	{X: -1, Y: -1}, {X: 1, Y: -1}, {X: -1, Y: 1}, {X: 1, Y: 1},
 }
 
-// territoryReturnLimit は縄張りへ戻る道を探す四角の、縄張りの中心からの半径の上限
-const territoryReturnLimit = 32
+// territoryMaxVisit は縄張りへ戻る道を探すマスの数の上限。遠くまで追った敵でも1回の探索の重さを抑える
+const territoryMaxVisit = 4096
+
+// territoryStep は縄張りへ戻る一歩を探した結果
+type territoryStep string
+
+const (
+	// territoryMove は返した一歩へ進む
+	territoryMove territoryStep = "move"
+	// territoryWait はその手番は待つ。最初の一歩をほかのキャラクターが塞いでいる
+	territoryWait territoryStep = "wait"
+	// territoryLost は壁に閉ざされて縄張りへ戻る道が無い
+	territoryLost territoryStep = "lost"
+)
 
 // stepIntoTerritory は from から、縄張りの中心 origin から consts.TerritorialRadius 以内のマスへ向かう最短の道の、最初の
-// 一歩を返す。幅優先で探し、探す範囲は origin を中心に、from までの距離に縄張りの半径を足した四角に絞り、
-// territoryReturnLimit を超えない。縄張りの外で相手を見失った敵だけが使うので、手番ごとの地図を作らない。道が無ければ
-// false を返す
-func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], bool) {
+// 一歩を探す。縄張りの外で相手を見失った敵だけが使うので、手番ごとの地図を作らず、幅優先で探す。探す範囲は origin を中心に、
+// from までの距離に縄張りの半径を足した四角に絞る。
+//
+// 道は壁だけを見て探す。ほかのキャラクターに塞がれるのは一時のことなので、最初の一歩が塞がれていれば待つ。壁に閉ざされて
+// 道が無い時だけ territoryLost を返す。探すマスが territoryMaxVisit を超えたら、道の有無を決めずに、中心との距離が縮む
+// 一歩へ進む
+func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], territoryStep) {
 	si := query.GetSpatialIndex(world)
 	if si == nil {
-		return consts.Coord[consts.Tile]{}, false
+		return consts.Coord[consts.Tile]{}, territoryWait
 	}
-	limit := min(geometry.ChebyshevDistance(from, origin)+int(consts.TerritorialRadius), territoryReturnLimit)
+	limit := geometry.ChebyshevDistance(from, origin) + int(consts.TerritorialRadius)
 	open := func(c consts.Coord[consts.Tile]) bool {
 		if c.X < 0 || c.Y < 0 || c.X >= si.MapWidth || c.Y >= si.MapHeight {
 			return false
 		}
-		if geometry.ChebyshevDistance(c, origin) > limit {
-			return false
-		}
-		key := gc.GridElement{Coord: c}
-		if si.Blocked[key] {
-			return false
-		}
-		_, occupied := si.Characters[key]
-		return !occupied
+		return geometry.ChebyshevDistance(c, origin) <= limit && !si.IsBlocked(c)
 	}
 	first := map[consts.Coord[consts.Tile]]consts.Coord[consts.Tile]{from: from}
 	queue := []consts.Coord[consts.Tile]{from}
 	for len(queue) > 0 {
+		if len(first) > territoryMaxVisit {
+			return closerStep(world, mover, from, origin)
+		}
 		cur := queue[0]
 		queue = queue[1:]
 		for _, d := range territoryDirs {
@@ -63,10 +72,25 @@ func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coor
 			}
 			first[next] = step
 			if geometry.ChebyshevDistance(next, origin) <= int(consts.TerritorialRadius) {
-				return step, activity.CanMoveTo(world, step, from, mover)
+				if activity.CanMoveTo(world, step, from, mover) {
+					return step, territoryMove
+				}
+				return consts.Coord[consts.Tile]{}, territoryWait
 			}
 			queue = append(queue, next)
 		}
 	}
-	return consts.Coord[consts.Tile]{}, false
+	return consts.Coord[consts.Tile]{}, territoryLost
+}
+
+// closerStep は from の隣のうち、中心 origin とのチェビシェフ距離が縮み、移れる最初のマスへ進む。無ければ待つ
+func closerStep(world w.World, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], territoryStep) {
+	d := geometry.ChebyshevDistance(from, origin)
+	for _, dir := range territoryDirs {
+		next := from.Add(dir)
+		if geometry.ChebyshevDistance(next, origin) < d && activity.CanMoveTo(world, next, from, mover) {
+			return next, territoryMove
+		}
+	}
+	return consts.Coord[consts.Tile]{}, territoryWait
 }

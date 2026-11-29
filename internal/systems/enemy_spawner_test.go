@@ -55,11 +55,7 @@ func TestEnemySpawnerSystem_現れる夜明けに的の北の開けた地面に�
 		assert.LessOrEqual(t, geometry.ChebyshevDistance(at, g.Coord), int(consts.TerritorialRadius), "縄張りの中に湧く")
 	}
 	assert.Equal(t, initial, nest)
-	assert.Contains(t, []string{
-		"Something has taken root to the north. It will send them in two nights.",
-		"Something has taken root to the northeast. It will send them in two nights.",
-		"Something has taken root to the northwest. It will send them in two nights.",
-	}, logTexts(world)[0])
+	assert.Equal(t, []string{"Something has taken root to the north. It will send them in two nights."}, logTexts(world))
 }
 
 func TestEnemySpawnerSystem_次に足す時に1体足し上限で止まる(t *testing.T) {
@@ -133,5 +129,6 @@ func TestFindSpawnerTile_帯が小さく北に余地が無ければ北の端の1
 	at, ok := findSpawnerTile(world, world.Components.GridElement.Get(player).Coord)
 
 	require.True(t, ok)
-	assert.Less(t, at.Y, consts.Tile(24))
+	assert.Less(t, at.Y, consts.Tile(24), "北の端の1チャンクに置く")
+	assert.GreaterOrEqual(t, int(world.Components.GridElement.Get(player).Y-at.Y), int(spawnerFallbackGap), "的の目の前には置かない")
 }

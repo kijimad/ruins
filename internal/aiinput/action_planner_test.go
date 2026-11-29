@@ -553,6 +553,60 @@ func TestPlanTerritorialAction_縄張りの外では壁を回って縄張りへ�
 	assert.True(t, arrived, "壁を回って縄張りへ戻る")
 }
 
+func TestPlanTerritorialAction_通路をほかの敵が塞いでいても縄張りの敵のまま待つ(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	solo := &gc.SoloAI{
+		CombatDefault: rawschema.Attack,
+		CombatCurrent: rawschema.Attack,
+		Movement:      rawschema.Territorial,
+		ViewDistance:  5,
+	}
+	solo.Origin = consts.Coord[consts.Tile]{X: 10, Y: 10}
+	entity := setupTestAI(t, world, 22, 10, solo)
+	si := query.GetSpatialIndex(world)
+	si.Built, si.MapWidth, si.MapHeight = true, 30, 30
+	si.Blocked = map[gc.GridElement]bool{}
+	// 1マスの通路だけを残して仕切り、その通路の入口にほかの敵を立たせる
+	for y := range consts.Tile(30) {
+		for x := consts.Tile(16); x <= 21; x++ {
+			if y != 10 {
+				si.Blocked[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}}] = true
+			}
+		}
+	}
+	other := world.ECS.NewEntity()
+	si.Characters = map[gc.GridElement]ecs.Entity{{Coord: consts.Coord[consts.Tile]{X: 21, Y: 10}}: other}
+
+	behavior := newSoloPlanner(newTestRNG()).planTerritorialAction(world, entity, solo, world.Components.GridElement.Get(entity))
+
+	assert.Equal(t, gc.BehaviorWait, behavior.BehaviorName)
+	assert.Equal(t, rawschema.Territorial, solo.Movement, "塞がれたのは一時のことなので縄張りの敵のまま")
+}
+
+func TestPlanTerritorialAction_遠くまで追った敵も縄張りへ向かう(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	solo := &gc.SoloAI{
+		CombatDefault: rawschema.Attack,
+		CombatCurrent: rawschema.Attack,
+		Movement:      rawschema.Territorial,
+		ViewDistance:  5,
+	}
+	solo.Origin = consts.Coord[consts.Tile]{X: 10, Y: 10}
+	entity := setupTestAI(t, world, 110, 10, solo)
+	si := query.GetSpatialIndex(world)
+	si.Built, si.MapWidth, si.MapHeight = true, 120, 120
+	si.Blocked = map[gc.GridElement]bool{}
+	si.Characters = map[gc.GridElement]ecs.Entity{}
+
+	behavior := newSoloPlanner(newTestRNG()).planTerritorialAction(world, entity, solo, world.Components.GridElement.Get(entity))
+
+	require.Equal(t, gc.BehaviorMove, behavior.BehaviorName)
+	assert.Less(t, geometry.ChebyshevDistance(activityParams[*gc.MoveParams](t, behavior).Destination.Coord, solo.Origin), 100, "縄張りへ近づく")
+	assert.Equal(t, rawschema.Territorial, solo.Movement)
+}
+
 func TestPlanTerritorialAction_縄張りへ戻る道が無ければうろつく敵になる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

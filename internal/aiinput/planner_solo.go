@@ -350,16 +350,21 @@ func (rp *soloPlanner) planPatrolAction(world w.World, aiEntity ecs.Entity, solo
 }
 
 // planTerritorialAction は縄張りの中を歩く。追って縄張りの外へ出たまま相手を見失ったら、道を探して縄張りへ戻る。距離が縮む
-// 一歩だけを選ぶと、建物の中では壁の前で止まる。戻る道が無ければうろつく敵になり、毎手番探し直さない
+// 一歩だけを選ぶと、建物の中では壁の前で止まる。壁に閉ざされて戻る道が無ければうろつく敵になり、毎手番探し直さない
 func (rp *soloPlanner) planTerritorialAction(world w.World, aiEntity ecs.Entity, solo *gc.SoloAI, grid *gc.GridElement) *gc.Activity {
 	from := grid.Coord
 	if geometry.ChebyshevDistance(from, solo.Origin) > int(consts.TerritorialRadius) {
-		next, ok := stepIntoTerritory(world, aiEntity, from, solo.Origin)
-		if !ok {
+		next, result := stepIntoTerritory(world, aiEntity, from, solo.Origin)
+		switch result {
+		case territoryMove:
+			return moveAction(next)
+		case territoryWait:
+			return waitAction()
+		case territoryLost:
 			solo.Movement = rawschema.Wander
 			return waitAction()
 		}
-		return moveAction(next)
+		panic("unknown territoryStep: " + string(result))
 	}
 
 	for _, d := range shuffledEightDirections(rp.rng) {

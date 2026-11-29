@@ -38,6 +38,15 @@ func FirstRaidTurn(appear consts.Turn) consts.Turn {
 	return consts.Turn(day-1+spawnerFirstRaidDays)*gc.TurnsPerDay + raidStartTurn
 }
 
+// AdvancePast は経過ターン at が turn より前なら、turn 以後になるまで SpawnerRaidEvery ずつ進めて返す。過ぎた襲撃の時を
+// 次の周期の時にそろえる
+func AdvancePast(at, turn consts.Turn) consts.Turn {
+	for at < turn {
+		at += SpawnerRaidEvery
+	}
+	return at
+}
+
 // SameDay は経過ターン a と b が同じ日かを返す
 func SameDay(a, b consts.Turn) bool {
 	da, _ := dayAndOffset(a)
@@ -52,10 +61,7 @@ func NextRaidTurn(world w.World, turn consts.Turn) (consts.Turn, bool) {
 	found := false
 	q := ActiveFilter1[gc.EnemySpawner](world).Query()
 	for q.Next() {
-		at := q.Get().NextRaid
-		for at < turn {
-			at += SpawnerRaidEvery
-		}
+		at := AdvancePast(q.Get().NextRaid, turn)
 		if !found || at < next {
 			next, found = at, true
 		}
