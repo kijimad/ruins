@@ -750,6 +750,21 @@ func TestCloserStep_中心の真南で北の3マスが壁なら道を失う(t *t
 	assert.Equal(t, territoryLost, got, "縦か横に並んだ位置では、横へずれる一歩は中心から離れるので選ばない")
 }
 
+func TestCloserStep_近づくマスが地図の外なら道を失う(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	from := consts.Coord[consts.Tile]{X: 5, Y: 0}
+	entity := setupTestAI(t, world, int(from.X), int(from.Y), &gc.SoloAI{Movement: rawschema.Territorial})
+	si := query.GetSpatialIndex(world)
+	si.Built, si.MapWidth, si.MapHeight = true, 10, 10
+	si.Characters = map[gc.GridElement]ecs.Entity{}
+	si.Blocked = map[gc.GridElement]bool{}
+
+	_, got := closerStep(world, entity, from, consts.Coord[consts.Tile]{X: 5, Y: -20})
+
+	assert.Equal(t, territoryLost, got, "地図の外を塞がりに数えて待ち続けない")
+}
+
 func TestPlanTerritorialAction_縄張りへ戻る道が無ければうろつく敵になる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

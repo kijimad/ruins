@@ -104,7 +104,8 @@ func closerStep(world w.World, mover ecs.Entity, from, origin consts.Coord[const
 	for _, toward := range []func(consts.Coord[consts.Tile]) bool{closer, slides} {
 		for _, dir := range territoryDirs {
 			next := from.Add(dir)
-			if !toward(next) || si.IsBlocked(next) {
+			// 地図の外は壁と同じに数える。塞がりに数えると、待ち続けて手番ごとに探し直す
+			if !toward(next) || next.X < 0 || next.Y < 0 || next.X >= si.MapWidth || next.Y >= si.MapHeight || si.IsBlocked(next) {
 				continue
 			}
 			// 斜めは、縦横の隣の2マスがどちらも塞がっていれば抜けない。壁と同じく長く続く塞がりに数える
