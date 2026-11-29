@@ -574,3 +574,43 @@ func TestSpawnTile(t *testing.T) {
 		assert.Equal(t, "Tiles", keyErr.Collection)
 	})
 }
+
+func TestGiveStartingGear_存在しないmemberはエラーになる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	owner := world.ECS.NewEntity()
+
+	err := giveStartingGear(world, owner, "存在しないmember")
+	require.ErrorIs(t, err, raw.NewKeyNotFoundError("存在しないmember", "Members"))
+}
+
+func TestSpawnStorageItem_countが0以下だとエラーになる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	storage := world.ECS.NewEntity()
+
+	_, err := SpawnStorageItem(world, "wooden_sword", 0, storage)
+	require.ErrorIs(t, err, errNonPositiveCount)
+}
+
+func TestSpawnSplashText_画面中央にスプラッシュ効果を生成する(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	world.Resources.SetScreenDimensions(800, 600)
+
+	SpawnSplashText(world, "はじまり")
+
+	var found *gc.SplashTextEffect
+	q := ecs.NewFilter1[gc.VisualEffects](world.ECS).Query()
+	for q.Next() {
+		effects := world.Components.VisualEffects.Get(q.Entity()).Effects
+		require.Len(t, effects, 1, "専用エンティティに1つだけエフェクトを持たせる")
+		var ok bool
+		found, ok = effects[0].(*gc.SplashTextEffect)
+		require.True(t, ok, "スプラッシュテキストのエフェクトを持つ")
+	}
+	require.NotNil(t, found, "エフェクトエンティティが生成される")
+	assert.Equal(t, "はじまり", found.Text, "指定した文字列を表示する")
+	assert.Equal(t, consts.Coord[float64]{X: 400, Y: 240}, found.Offset, "画面中央寄りに置く")
+	assert.Nil(t, found.Face, "フォント未ロードの環境でもnilで生成できる")
+}

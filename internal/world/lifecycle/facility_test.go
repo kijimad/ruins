@@ -94,6 +94,26 @@ func TestPlaceFacility_塞がったマスには装着しない(t *testing.T) {
 	assert.True(t, world.Components.LocationInBackpack.Has(item), "装着できなければバックパックに残る")
 }
 
+func TestFacilityCellFree_キューブ自身のマスには装着できない(t *testing.T) {
+	t.Parallel()
+	world, cube := deployedCubeWithPlayer(t)
+	coord := world.Components.GridElement.Get(cube).Coord
+
+	assert.False(t, FacilityCellFree(world, cube, coord), "自身のマスは装着先にしない")
+}
+
+func TestFacilityCellFree_プレイヤー以外のキャラがいるマスには装着できない(t *testing.T) {
+	t.Parallel()
+	world, cube := deployedCubeWithPlayer(t)
+	coord := consts.Coord[consts.Tile]{X: 11, Y: 10}
+
+	_, err := SpawnEnemy(world, coord, "fireball")
+	require.NoError(t, err)
+	query.InvalidateSpatialIndex(world)
+
+	assert.False(t, FacilityCellFree(world, cube, coord), "プレイヤー以外のキャラがいるマスは障害物")
+}
+
 func TestFacilityCellFree_退避中ステージのpropは障害物にしない(t *testing.T) {
 	t.Parallel()
 	world, cube := deployedCubeWithPlayer(t)

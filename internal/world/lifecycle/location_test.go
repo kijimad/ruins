@@ -416,6 +416,17 @@ func TestRemoveOwnedEntities(t *testing.T) {
 	})
 }
 
+func TestEnsureMarker_死亡エンティティには何もしない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	e := world.ECS.NewEntity()
+	world.ECS.RemoveEntity(e)
+
+	require.NotPanics(t, func() {
+		EnsureMarker(world, world.Components.WeightDirty, e, &gc.WeightDirty{})
+	}, "死亡エンティティへの付与はArkがパニックするため早期returnで吸収する")
+}
+
 func TestRemoveItem(t *testing.T) {
 	t.Parallel()
 
