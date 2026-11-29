@@ -18,7 +18,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestEnemySpawnerSystem_現れる夜明けに的の北の開けた地面にスポナーと最初の敵を置き方角を知らせる(t *testing.T) {
+func TestEnemySpawnerSystem_現れる夜明けに的の北に巣の建物とスポナーと最初の敵を置き北に現れたと知らせる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 15), &overworld.NewGameParams{RunSeed: 42})
@@ -39,6 +39,16 @@ func TestEnemySpawnerSystem_現れる夜明けに的の北の開けた地面に�
 		c := at.Add(d)
 		assert.False(t, query.GetSpatialIndex(world).IsBlocked(c), "周りの8マスは通れる: %v", c)
 	}
+
+	crates := 0
+	pq := ecs.NewFilter3[gc.Prop, gc.RawID, gc.GridElement](world.ECS).Query()
+	for pq.Next() {
+		_, id, g := pq.Get()
+		if id.ID == "ammo_crate" && geometry.ChebyshevDistance(at, g.Coord) <= 10 {
+			crates++
+		}
+	}
+	assert.Equal(t, 3, crates, "巣の建物ごと置き、報酬の箱がスポナーの周りにある")
 
 	sp := world.Components.EnemySpawner.Get(spawner)
 	initial := max(1, spawnerCap(world, spawner)/spawnerInitialShare)

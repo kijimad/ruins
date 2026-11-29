@@ -87,6 +87,27 @@ func TestRaidSystem_次の襲撃のターンを過ぎていたら襲撃せず次
 	assert.Equal(t, rawschema.Converge, world.Components.SoloAI.Get(enemy).Movement, "次の周期には襲撃に来る")
 }
 
+func TestRaidSystem_同じターンに壊れたスポナーは襲撃に出さない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	require.NoError(t, drv.Start(world))
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	at := world.Components.GridElement.Get(player).Add(consts.Coord[consts.Tile]{Y: -20})
+	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
+	require.NoError(t, err)
+	enemy, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 3}), "stray_dog")
+	require.NoError(t, err)
+	world.Components.Dead.Add(spawner, &gc.Dead{})
+	query.GetGameTime(world).TotalTurns = query.FirstRaidTurn(spawnerAppearTurn)
+
+	require.NoError(t, (&RaidSystem{}).Update(world))
+
+	assert.Equal(t, rawschema.Territorial, world.Components.SoloAI.Get(enemy).Movement)
+	assert.Empty(t, logTexts(world))
+}
+
 func TestRaidSystem_スポナーが2つなら2つとも襲撃に来る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

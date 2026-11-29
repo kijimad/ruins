@@ -4,6 +4,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/mlange-42/ark/ecs"
 )
 
 // spawnerEveryDays はスポナーが現れる間隔と、2回目からの襲撃の間隔の日数。この倍数の日の夜明けに現れる。2つを同じ値に
@@ -59,7 +60,7 @@ func SameDay(a, b consts.Turn) bool {
 func NextRaidTurn(world w.World, turn consts.Turn) (consts.Turn, bool) {
 	var next consts.Turn
 	found := false
-	q := ActiveFilter1[gc.EnemySpawner](world).Query()
+	q := ActiveFilter1[gc.EnemySpawner](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		at := AdvancePast(q.Get().NextRaid, turn)
 		if !found || at < next {

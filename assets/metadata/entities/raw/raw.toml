@@ -4384,6 +4384,12 @@
   zones = []
 
 [[facilities]]
+  enemyTable = "nest"
+  id = "nest"
+  lootedChance = 0
+  zones = []
+
+[[facilities]]
   enemyTable = "ruins_area"
   id = "lakeside_plaza"
   lootedChance = 30
@@ -18694,6 +18700,17 @@
     r = 180
 
 [[mapGlyphs]]
+  glyph = "&"
+  id = "nest"
+  name = "Nest"
+  order = 37
+  [mapGlyphs.color]
+    a = 255
+    b = 60
+    g = 40
+    r = 200
+
+[[mapGlyphs]]
   glyph = "*"
   id = "crash_site"
   name = "Crash Site"
@@ -21924,7 +21941,7 @@
 
 [[props]]
   description = "A pillar that keeps calling enemies around it"
-  hp = 80
+  hp = 300
   id = "enemy_spawner"
   name = "Spawner"
   remainsId = "stone_rubble"

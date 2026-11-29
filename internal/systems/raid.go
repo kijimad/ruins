@@ -3,7 +3,6 @@ package systems
 import (
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/geometry"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -30,7 +29,7 @@ func (sys *RaidSystem) Update(world w.World) error {
 	turn := query.GetGameTime(world).TotalTurns
 	var raiding []ecs.Entity
 	warn := false
-	q := query.ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Query()
+	q := query.ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		sp, _ := q.Get()
 		// 判断を止めている間に過ぎた襲撃は起こさない。予告していない襲撃を、地上へ戻った直後に起こさないように
@@ -90,13 +89,4 @@ func sendRaid(world w.World, spawner ecs.Entity) int {
 	}
 	sp.Spawned = kept
 	return sent
-}
-
-// raidDanger は位置 at の北の深さから危険度を返す
-func raidDanger(world w.World, at consts.Coord[consts.Tile]) consts.Danger {
-	sb := query.GetSeamlessBand(world)
-	if sb == nil || sb.ChunkH <= 0 {
-		return consts.MinDanger
-	}
-	return query.DangerLevelForDepth(consts.NorthDepth(sb.SpawnChunkY(), sb.AbsChunkRow(at.Y)))
 }

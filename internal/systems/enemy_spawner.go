@@ -1,10 +1,14 @@
 package systems
 
 import (
+	"fmt"
+
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
+	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -15,6 +19,12 @@ import (
 const (
 	// nestEnemyTable は巣の敵の種類を引く raw の敵の表。1マスに1体ずつ湧かせるので、表の pack は見ない
 	nestEnemyTable = "nest"
+	// nestFacility は巣の建物の絵の施設の id
+	nestFacility = "nest"
+	// nestSpawnerProp は巣の建物の絵の中で、スポナーにする置物の id
+	nestSpawnerProp = "enemy_spawner"
+	// nestSpacing は巣どうしを離すチェビシェフ距離。巣の建物の区画と縄張りが重ならない
+	nestSpacing consts.Tile = 30
 	// spawnerMinChunks と spawnerMaxChunks は、的から北へスポナーを置く距離のチャンク数。最小は、襲撃の群れが拠点へ
 	// 着くまでに支度する手数を残す。北に置くのは、北へ発って逃げる時にスポナーを帯の外へ流すまでの距離を長くするため
 	spawnerMinChunks = 5
@@ -56,7 +66,7 @@ func (sys *EnemySpawnerSystem) Update(world w.World) error {
 		}
 	}
 	var due []ecs.Entity
-	q := query.ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Query()
+	q := query.ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		sp, _ := q.Get()
 		if sp.NextSpawn > turn {
@@ -86,13 +96,19 @@ func appearSpawner(world w.World, turn consts.Turn) error {
 		return nil
 	}
 	center := targets[0]
-	pos, ok := findSpawnerTile(world, center)
-	if !ok {
-		return nil
-	}
-	spawner, err := lifecycle.SpawnEnemySpawner(world, pos, turn)
+	spawner, ok, err := placeNest(world, center, turn)
 	if err != nil {
 		return err
+	}
+	if !ok {
+		pos, ok := findSpawnerTile(world, center)
+		if !ok {
+			return nil
+		}
+		spawner, err = lifecycle.SpawnEnemySpawner(world, pos, turn)
+		if err != nil {
+			return err
+		}
 	}
 	initial := max(1, spawnerCap(world, spawner)/spawnerInitialShare)
 	if err := addNestEnemies(world, spawner, initial); err != nil {
@@ -104,10 +120,112 @@ func appearSpawner(world w.World, turn consts.Turn) error {
 	return nil
 }
 
-// findSpawnerTile は中心 center から北へ spawnerMinChunks から spawnerMaxChunks チャンクの間で、スポナーを置ける開けた
-// 地面を探す。帯が小さく北にその余地が無い時は、帯の北の端の1チャンクのうち、中心から spawnerFallbackGap 以上北から探す。スポナーは通れないので、周りの8マスも
-// 空いている所にだけ置き、通路を塞がない
+// placeNest は中心 center から北の区域に、巣の建物の絵を1枚置き、絵の中のスポナーの置物をスポナーにする。建物の壁や扉、
+// キャラクター、ほかのスポナーの巣に重ならない区画が見つからなければ、置かずに false を返す
+func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn) (ecs.Entity, bool, error) {
+	rng := world.Resources.Config.RNG
+	seed := rng.Uint64()
+	size, anchor, err := overworld.FacilityAnchor(nestFacility, seed, nestSpawnerProp)
+	if err != nil {
+		return ecs.Entity{}, false, err
+	}
+	width, height := size.X, size.Y
+	for range spawnerTries {
+		c, ok := northTile(world, center)
+		if !ok {
+			return ecs.Entity{}, false, nil
+		}
+		// スポナーが引いたマスに来るように絵の左上を決める
+		ox, oy := c.X-anchor.X, c.Y-anchor.Y
+		if !isNestSite(world, ox, oy, width, height) {
+			continue
+		}
+		if err := overworld.PlaceFacilityAt(world, nestFacility, ox, oy, nestDanger(world, c), seed); err != nil {
+			return ecs.Entity{}, false, err
+		}
+		spawner, ok := findPlacedSpawner(world, ox, oy, width, height)
+		if !ok {
+			return ecs.Entity{}, false, fmt.Errorf("nest facility has no %s prop", nestSpawnerProp)
+		}
+		lifecycle.AttachEnemySpawner(world, spawner, turn)
+		return spawner, true, nil
+	}
+	return ecs.Entity{}, false, nil
+}
+
+// isNestSite は (ox, oy) を左上とする幅 width、高さ height の区画に、巣の建物を置けるかを返す。帯の中に収まり、通れない
+// 地形のタイルも扉もキャラクターも無く、ほかのスポナーから nestSpacing 以上離れている区画だけを選ぶ。既にある建物を
+// 壊さず、湧いた敵を消さないため
+func isNestSite(world w.World, ox, oy, width, height consts.Tile) bool {
+	si := query.GetSpatialIndex(world)
+	if si == nil || ox < 1 || oy < 1 || ox+width > si.MapWidth-1 || oy+height > si.MapHeight-1 {
+		return false
+	}
+	for y := oy; y < oy+height; y++ {
+		for x := ox; x < ox+width; x++ {
+			c := consts.Coord[consts.Tile]{X: x, Y: y}
+			if _, ok := si.CharacterAt(c); ok {
+				return false
+			}
+			for _, e := range query.GetEntitiesAt(world, x, y) {
+				if world.Components.Door.Has(e) {
+					return false
+				}
+				if world.Components.Tile.Has(e) && world.Components.Passage.Has(e) && !world.Components.Passage.Get(e).Passable {
+					return false
+				}
+			}
+		}
+	}
+	return farFromSpawners(world, consts.Coord[consts.Tile]{X: ox + width/2, Y: oy + height/2})
+}
+
+// farFromSpawners は c が帯の中のどのスポナーからも nestSpacing 以上離れているかを返す。巣が重なると、湧かせるマスを
+// 取り合い、1つの大きな巣に見える
+func farFromSpawners(world w.World, c consts.Coord[consts.Tile]) bool {
+	q := query.ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
+	for q.Next() {
+		_, g := q.Get()
+		if geometry.ChebyshevDistance(c, g.Coord) < int(nestSpacing) {
+			q.Close()
+			return false
+		}
+	}
+	return true
+}
+
+// findPlacedSpawner は区画の中で、まだスポナーになっていないスポナーの置物を返す
+func findPlacedSpawner(world w.World, ox, oy, width, height consts.Tile) (ecs.Entity, bool) {
+	q := query.ActiveFilter3[gc.Prop, gc.RawID, gc.GridElement](world).Without(ecs.C[gc.EnemySpawner]()).Query()
+	for q.Next() {
+		_, id, g := q.Get()
+		if id.ID == nestSpawnerProp && g.X >= ox && g.X < ox+width && g.Y >= oy && g.Y < oy+height {
+			e := q.Entity()
+			q.Close()
+			return e, true
+		}
+	}
+	return ecs.Entity{}, false
+}
+
+// findSpawnerTile は中心 center から北で、スポナーを1つだけ置ける開けた地面を探す。巣の建物を置ける区画が無い時に使う。
+// スポナーは通れないので、周りの8マスも空いている所にだけ置き、通路を塞がない
 func findSpawnerTile(world w.World, center consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], bool) {
+	for range spawnerTries {
+		c, ok := northTile(world, center)
+		if !ok {
+			return consts.Coord[consts.Tile]{}, false
+		}
+		if isOpenGround(world, c) && farFromSpawners(world, c) {
+			return c, true
+		}
+	}
+	return consts.Coord[consts.Tile]{}, false
+}
+
+// northTile は中心 center から北へ spawnerMinChunks から spawnerMaxChunks チャンクの間のマスを1つ引く。帯が小さく北に
+// その余地が無い時は、帯の北の端の1チャンクのうち、中心から spawnerFallbackGap 以上北から引く
+func northTile(world w.World, center consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], bool) {
 	si := query.GetSpatialIndex(world)
 	sb := query.GetSeamlessBand(world)
 	if si == nil || sb == nil || sb.ChunkH <= 0 {
@@ -124,16 +242,10 @@ func findSpawnerTile(world w.World, center consts.Coord[consts.Tile]) (consts.Co
 		return consts.Coord[consts.Tile]{}, false
 	}
 	rng := world.Resources.Config.RNG
-	for range spawnerTries {
-		c := consts.Coord[consts.Tile]{
-			X: left + consts.Tile(rng.IntN(int(right-left)+1)),
-			Y: lo + consts.Tile(rng.IntN(int(hi-lo)+1)),
-		}
-		if isOpenGround(world, c) {
-			return c, true
-		}
-	}
-	return consts.Coord[consts.Tile]{}, false
+	return consts.Coord[consts.Tile]{
+		X: left + consts.Tile(rng.IntN(int(right-left)+1)),
+		Y: lo + consts.Tile(rng.IntN(int(hi-lo)+1)),
+	}, true
 }
 
 // isOpenGround は c とその周りの8マスが全て、通れて誰もいないかを返す
@@ -157,7 +269,7 @@ func addNestEnemies(world w.World, spawner ecs.Entity, count int) error {
 	if err != nil {
 		return err
 	}
-	danger := raidDanger(world, center)
+	danger := nestDanger(world, center)
 	rng := world.Resources.Config.RNG
 	r := int(consts.TerritorialRadius)
 	for range count {
@@ -189,6 +301,15 @@ func addNestEnemies(world w.World, spawner ecs.Entity, count int) error {
 
 // spawnerCap はスポナー spawner が襲撃1回ぶんに足せる累計の上限を、スポナーの位置の危険度から返す
 func spawnerCap(world w.World, spawner ecs.Entity) int {
-	danger := raidDanger(world, world.Components.GridElement.Get(spawner).Coord)
+	danger := nestDanger(world, world.Components.GridElement.Get(spawner).Coord)
 	return min(spawnerBase+spawnerPerDanger*int(danger), spawnerMaxCap)
+}
+
+// nestDanger は位置 at の北の深さから危険度を返す
+func nestDanger(world w.World, at consts.Coord[consts.Tile]) consts.Danger {
+	sb := query.GetSeamlessBand(world)
+	if sb == nil || sb.ChunkH <= 0 {
+		return consts.MinDanger
+	}
+	return query.DangerLevelForDepth(consts.NorthDepth(sb.SpawnChunkY(), sb.AbsChunkRow(at.Y)))
 }

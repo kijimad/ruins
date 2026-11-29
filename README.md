@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 | status | Document | Progress | tags |
 |---|---|---|---|
 | in-progress | [拠点を置いて遠征を繰り返し、乗り切って北へ発つ](docs/design/261125003808.md) | 3/7 | gamedesign, combat, worldgen, movement |
-| in-progress | [5日ごとに拠点の北にスポナーが現れ、壊すまで5日ごとに巣の敵が襲撃に来る](docs/design/261129011448.md) | 8/10 | gamedesign, combat, worldgen |
+| in-progress | [5日ごとに拠点の北にスポナーが現れ、壊すまで5日ごとに巣の敵が襲撃に来る](docs/design/261129011448.md) | 9/10 | gamedesign, combat, worldgen |
 
 
 ## References

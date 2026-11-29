@@ -1,0 +1,28 @@
+[palette]
+id = "nest"
+description = "巣"
+
+[palette.terrain]
+"," = "dirt_tundra"
+"#" = "wall_rubble_1"
+"." = "scorched_ground"
+"~" = "crater_ground"
+
+[palette.props."S"]
+tile = "crater_ground"
+id = "enemy_spawner"
+
+[palette.props."a"]
+tile = "scorched_ground"
+id = "ammo_crate"
+lootTable = "ammo_crate"
+
+[palette.props."A"]
+tile = "scorched_ground"
+id = "ammo_crate"
+lootTable = "military_armory"
+
+[palette.props."K"]
+tile = "scorched_ground"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
