@@ -89,8 +89,6 @@ func TestPoolPlayerTTK(t *testing.T) {
 			wantOk: false,
 		},
 		{
-			// 上の2ケースと同じ MinDanger/MaxDanger で、行が指すメンバーが存在する場合に true になることを固定する。
-			// これにより上の2ケースが本当に「行が選ばれたあとの」分岐を通っていることを保証する。
 			name: "行が指すメンバーが存在するとtrue",
 			raws: rawschema.Raws{
 				Members: &[]rawschema.Member{{Id: "slime", Name: "Slime"}},
