@@ -607,7 +607,7 @@ func TestPlanTerritorialAction_遠くまで追った敵も縄張りへ向かう(
 	assert.Equal(t, rawschema.Territorial, solo.Movement)
 }
 
-func TestPlanTerritorialAction_閉じた扉の向こうの縄張りへは扉の前で待つ(t *testing.T) {
+func TestPlanTerritorialAction_閉じた扉の向こうの縄張りへは戻れずうろつく敵になる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	solo := &gc.SoloAI{
@@ -632,7 +632,7 @@ func TestPlanTerritorialAction_閉じた扉の向こうの縄張りへは扉の�
 	behavior := newSoloPlanner(newTestRNG()).planTerritorialAction(world, entity, solo, world.Components.GridElement.Get(entity))
 
 	assert.Equal(t, gc.BehaviorWait, behavior.BehaviorName)
-	assert.Equal(t, rawschema.Territorial, solo.Movement, "閉じた扉は一時の塞がりなので縄張りの敵のまま")
+	assert.Equal(t, rawschema.Wander, solo.Movement, "敵は扉を開けないので、閉じた扉の前で立ち尽くさずうろつく敵になる")
 }
 
 func TestPlanTerritorialAction_縄張りへ戻る道が無ければうろつく敵になる(t *testing.T) {
