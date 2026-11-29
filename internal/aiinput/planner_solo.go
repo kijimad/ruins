@@ -17,9 +17,6 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// territorialRadius はTerritorial移動パターンでスポーン地点から離れられる最大距離を定義する
-const territorialRadius consts.Tile = 5
-
 // followStartDistance は休んでいる随伴者が追いかけ始めるプレイヤーとのチェビシェフ距離
 const followStartDistance = 4
 
@@ -352,15 +349,23 @@ func (rp *soloPlanner) planPatrolAction(world w.World, aiEntity ecs.Entity, solo
 	return waitAction()
 }
 
+// planTerritorialAction は縄張りの中を歩く。追って縄張りの外へ出たまま相手を見失ったら、道を探して縄張りへ戻る。距離が縮む
+// 一歩だけを選ぶと、建物の中では壁の前で止まる
 func (rp *soloPlanner) planTerritorialAction(world w.World, aiEntity ecs.Entity, solo *gc.SoloAI, grid *gc.GridElement) *gc.Activity {
 	from := grid.Coord
+	if geometry.ChebyshevDistance(from, solo.Origin) > int(consts.TerritorialRadius) {
+		if next, ok := stepIntoTerritory(world, aiEntity, from, solo.Origin); ok {
+			return moveAction(next)
+		}
+		return waitAction()
+	}
 
 	for _, d := range shuffledEightDirections(rp.rng) {
 		dest := from.Add(d)
 
 		dx := geometry.Abs(dest.X - solo.Origin.X)
 		dy := geometry.Abs(dest.Y - solo.Origin.Y)
-		if dx > territorialRadius || dy > territorialRadius {
+		if dx > consts.TerritorialRadius || dy > consts.TerritorialRadius {
 			continue
 		}
 

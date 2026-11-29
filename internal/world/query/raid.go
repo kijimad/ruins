@@ -6,39 +6,57 @@ import (
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
-// raidEveryDays は襲撃の間隔の日数。この倍数の日の夜に襲撃が来る
-const raidEveryDays = 7
+// spawnerEveryDays はスポナーが現れる間隔と、2回目からの襲撃の間隔の日数。この倍数の日の夜明けに現れる。2つを同じ値に
+// するので、どのスポナーも同じ日に襲撃に来る
+const spawnerEveryDays = 5
 
-// raidWaveTurns は襲撃の夜に波が来る、その日の中のターン。夜の始まりから小休止を挟んで来る
-var raidWaveTurns = [...]consts.Turn{1000, 1150, 1300}
+// spawnerFirstRaidDays はスポナーが現れてから最初の襲撃までの日数
+const spawnerFirstRaidDays = 2
 
-// RaidWaveCount は1晩の波の数
-const RaidWaveCount = len(raidWaveTurns)
+// raidStartTurn は襲撃の日の中のターン。夜の始まり
+const raidStartTurn consts.Turn = 1000
 
-// RaidWarnsAt は経過ターン turn がちょうど襲撃の日の夜明けかを返す
-func RaidWarnsAt(turn consts.Turn) bool {
+// SpawnerRaidEvery はスポナーが2回目からの襲撃に来る間隔のターン数
+const SpawnerRaidEvery = consts.Turn(spawnerEveryDays) * gc.TurnsPerDay
+
+// SpawnerAppearsAt は経過ターン turn がちょうどスポナーの現れる夜明けのターンかを返す
+func SpawnerAppearsAt(turn consts.Turn) bool {
 	day, offset := dayAndOffset(turn)
-	return offset == 0 && isRaidDay(day)
+	return offset == 0 && day%spawnerEveryDays == 0
 }
 
-// RaidWaveAt は経過ターン turn がちょうど襲撃の波の来るターンなら、0から数えた波の番号と true を返す
-func RaidWaveAt(turn consts.Turn) (int, bool) {
-	day, offset := dayAndOffset(turn)
-	if !isRaidDay(day) {
-		return 0, false
-	}
-	for i, t := range raidWaveTurns {
-		if offset == t {
-			return i, true
+// NextSpawnerAppearTurn は経過ターン turn より後で、最初にスポナーが現れる経過ターンを返す
+func NextSpawnerAppearTurn(turn consts.Turn) consts.Turn {
+	day, _ := dayAndOffset(turn)
+	next := (day/spawnerEveryDays + 1) * spawnerEveryDays
+	return consts.Turn(next-1) * gc.TurnsPerDay
+}
+
+// FirstRaidTurn は経過ターン appear に現れたスポナーが、最初の襲撃に来る経過ターンを返す
+func FirstRaidTurn(appear consts.Turn) consts.Turn {
+	day, _ := dayAndOffset(appear)
+	return consts.Turn(day-1+spawnerFirstRaidDays)*gc.TurnsPerDay + raidStartTurn
+}
+
+// SameDay は経過ターン a と b が同じ日かを返す
+func SameDay(a, b consts.Turn) bool {
+	da, _ := dayAndOffset(a)
+	db, _ := dayAndOffset(b)
+	return da == db
+}
+
+// NextRaidTurn は帯の中のスポナーのうち、一番近い次の襲撃の経過ターンを返す。スポナーが無ければ false を返す
+func NextRaidTurn(world w.World) (consts.Turn, bool) {
+	var next consts.Turn
+	found := false
+	q := ActiveFilter1[gc.EnemySpawner](world).Query()
+	for q.Next() {
+		sp := q.Get()
+		if !found || sp.NextRaid < next {
+			next, found = sp.NextRaid, true
 		}
 	}
-	return 0, false
-}
-
-// daysUntilRaid は今日を含めず、次の襲撃の夜まであと何日かを返す。今日が襲撃の日なら0
-func daysUntilRaid(turn consts.Turn) int {
-	day, _ := dayAndOffset(turn)
-	return (raidEveryDays - day%raidEveryDays) % raidEveryDays
+	return next, found
 }
 
 // RaidTargets は襲撃の敵が狙う的の位置を返す。現ステージのキューブで、展開しているかに関わらない。畳んだまま夜を
@@ -60,23 +78,7 @@ func RaidTargets(world w.World) []consts.Coord[consts.Tile] {
 	return []consts.Coord[consts.Tile]{world.Components.GridElement.Get(player).Coord}
 }
 
-// NextRaidWaveTurn は経過ターン turn から数えて、次の襲撃の最初の波が来る経過ターンを返す。
-// 今日が襲撃の日で、turn が最初の波のターンちょうどかそれより前なら、今日の最初の波を返す。波はターンの終わりに
-// 湧くので、ちょうどのターンはまだ湧いていない
-func NextRaidWaveTurn(turn consts.Turn) consts.Turn {
-	day, offset := dayAndOffset(turn)
-	raidDay := day + daysUntilRaid(turn)
-	if raidDay == day && offset > raidWaveTurns[0] {
-		raidDay += raidEveryDays
-	}
-	return consts.Turn(raidDay-1)*gc.TurnsPerDay + raidWaveTurns[0]
-}
-
 // dayAndOffset は経過ターンを、1から数える日付とその日の中のターンに分ける
 func dayAndOffset(turn consts.Turn) (int, consts.Turn) {
 	return int(turn/gc.TurnsPerDay) + 1, turn % gc.TurnsPerDay
-}
-
-func isRaidDay(day int) bool {
-	return day%raidEveryDays == 0
 }

@@ -3894,8 +3894,8 @@
   name = "None"
 
 [[enemyTables]]
-  id = "raid"
-  name = "襲撃"
+  id = "nest"
+  name = "巣"
 
   [[enemyTables.entries]]
     id = "stray_dog"
@@ -21920,6 +21920,18 @@
   [props.spriteRender]
     depth = "floor"
     spriteKey = "sofa"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "A pillar that keeps calling enemies around it"
+  hp = 80
+  id = "enemy_spawner"
+  name = "Spawner"
+  remainsId = "stone_rubble"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "stone_pillar"
     spriteSheetName = "field"
 
 [[props]]

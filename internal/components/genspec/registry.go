@@ -56,6 +56,7 @@ var Registry = []Def{
 	{Field: "Remains"},         // 敵や物が消えた跡の装飾であることを示す
 	{Field: "Decor"},           // 草や土の模様のような地面の飾りであることを示す
 	{Field: "Cube"},            // 移動拠点キューブであることを示す
+	{Field: "EnemySpawner"},    // 敵を足し続ける置物の、巣の範囲と次に足す時と次の襲撃の時を保持する
 	{Field: "Deployed"},        // キューブが展開中であることを示す。展開中は随伴しない。保存する
 	{Field: "LightSource"},     // 光源であることを表す
 	{Field: "Charge"},          // 使って減る残量を保持する。保存する

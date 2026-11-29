@@ -1,0 +1,137 @@
+package systems
+
+import (
+	"testing"
+
+	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/overworld"
+	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/mlange-42/ark/ecs"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestEnemySpawnerSystem_現れる夜明けに的の北の開けた地面にスポナーと最初の敵を置き方角を知らせる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 15), &overworld.NewGameParams{RunSeed: 42})
+	require.NoError(t, drv.Start(world))
+	center := query.RaidTargets(world)[0]
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+
+	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
+
+	spawners := spawnerEntities(world)
+	require.Len(t, spawners, 1)
+	spawner := spawners[0]
+	at := world.Components.GridElement.Get(spawner).Coord
+	north := int(center.Y - at.Y)
+	assert.GreaterOrEqual(t, north, spawnerMinChunks*24, "北へ5チャンク以上離す")
+	assert.LessOrEqual(t, north, spawnerMaxChunks*24, "北へ7チャンクまで")
+	for _, d := range []consts.Coord[consts.Tile]{{X: -1, Y: -1}, {Y: -1}, {X: 1, Y: -1}, {X: -1}, {X: 1}, {X: -1, Y: 1}, {Y: 1}, {X: 1, Y: 1}} {
+		c := at.Add(d)
+		assert.False(t, query.GetSpatialIndex(world).IsBlocked(c), "周りの8マスは通れる: %v", c)
+	}
+
+	sp := world.Components.EnemySpawner.Get(spawner)
+	initial := max(1, spawnerCap(world, spawner)/spawnerInitialShare)
+	assert.Equal(t, initial, sp.Spawned, "最初の敵も累計に数える")
+	assert.Equal(t, query.FirstRaidTurn(spawnerAppearTurn), sp.NextRaid)
+	nest := 0
+	q := ecs.NewFilter2[gc.SoloAI, gc.GridElement](world.ECS).Query()
+	for q.Next() {
+		solo, g := q.Get()
+		if solo.Movement != rawschema.Territorial || solo.Origin != at {
+			continue
+		}
+		nest++
+		assert.LessOrEqual(t, geometry.ChebyshevDistance(at, g.Coord), int(consts.TerritorialRadius), "縄張りの中に湧く")
+	}
+	assert.Equal(t, initial, nest)
+	assert.Contains(t, []string{
+		"Something has taken root to the north. It will send them in two nights.",
+		"Something has taken root to the northeast. It will send them in two nights.",
+		"Something has taken root to the northwest. It will send them in two nights.",
+	}, logTexts(world)[0])
+}
+
+func TestEnemySpawnerSystem_次に足す時に1体足し上限で止まる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	require.NoError(t, drv.Start(world))
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	at, ok := findSpawnerTile(world, world.Components.GridElement.Get(player).Coord)
+	require.True(t, ok)
+	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
+	require.NoError(t, err)
+	turn := spawnerAppearTurn + 1
+	world.Components.EnemySpawner.Get(spawner).NextSpawn = turn
+	query.GetGameTime(world).TotalTurns = turn
+
+	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
+	sp := world.Components.EnemySpawner.Get(spawner)
+	assert.Equal(t, 1, sp.Spawned)
+	assert.Equal(t, turn+spawnerAddEvery, sp.NextSpawn)
+
+	sp.Spawned = spawnerCap(world, spawner)
+	query.GetGameTime(world).TotalTurns = sp.NextSpawn
+	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
+	assert.Equal(t, spawnerCap(world, spawner), world.Components.EnemySpawner.Get(spawner).Spawned, "上限に達したら足さない")
+}
+
+func TestEnemySpawnerSystem_過ぎた足す時は1回だけ足して今より後へ進める(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	require.NoError(t, drv.Start(world))
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	at, ok := findSpawnerTile(world, world.Components.GridElement.Get(player).Coord)
+	require.True(t, ok)
+	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
+	require.NoError(t, err)
+	turn := spawnerAppearTurn + 1 + 3*spawnerAddEvery
+	world.Components.EnemySpawner.Get(spawner).NextSpawn = spawnerAppearTurn + 1
+	query.GetGameTime(world).TotalTurns = turn
+
+	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
+
+	sp := world.Components.EnemySpawner.Get(spawner)
+	assert.Equal(t, 1, sp.Spawned)
+	assert.Equal(t, turn+spawnerAddEvery, sp.NextSpawn)
+}
+
+func TestEnemySpawnerSystem_地上にいなければ現れない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 25, Y: 25}, "ash")
+	require.NoError(t, err)
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+
+	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
+
+	assert.Empty(t, spawnerEntities(world))
+}
+
+func TestFindSpawnerTile_帯が小さく北に余地が無ければ北の端の1チャンクに置く(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	require.NoError(t, drv.Start(world))
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+
+	at, ok := findSpawnerTile(world, world.Components.GridElement.Get(player).Coord)
+
+	require.True(t, ok)
+	assert.Less(t, at.Y, consts.Tile(24))
+}

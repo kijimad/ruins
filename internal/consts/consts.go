@@ -89,6 +89,8 @@ const (
 const (
 	// AIVisionDistance はAIエンティティの視界距離（タイル単位）
 	AIVisionDistance Tile = 5
+	// TerritorialRadius は動き方が縄張りの敵が、縄張りの中心から離れて歩ける最大のチェビシェフ距離
+	TerritorialRadius Tile = 5
 )
 
 // ========== タイル名 ==========

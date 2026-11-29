@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/worldstream"
@@ -32,6 +33,31 @@ func TestTranslateAllEntities(t *testing.T) {
 	eg := world.Components.GridElement.Get(enemy)
 	assert.Equal(t, consts.Tile(15), eg.X, "敵X も同じ dx で移動する")
 	assert.Equal(t, consts.Tile(17), eg.Y, "敵Y も同じ dy で移動する")
+	assert.Equal(t, consts.Coord[consts.Tile]{X: 15, Y: 17}, world.Components.SoloAI.Get(enemy).Origin, "縄張りの中心も同じだけずれる")
+}
+
+func TestReleaseTerritoriesOutside(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: consts.Tile(100), TileHeight: consts.Tile(60)}))
+	inside, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 20, Y: 40}, "fireball")
+	require.NoError(t, err)
+	outside, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 20, Y: 50}, "fireball")
+	require.NoError(t, err)
+	patrol, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 30, Y: 50}, "fireball")
+	require.NoError(t, err)
+	world.Components.SoloAI.Get(inside).Movement = rawschema.Territorial
+	world.Components.SoloAI.Get(outside).Movement = rawschema.Territorial
+	world.Components.SoloAI.Get(outside).Origin.Y = 60
+	world.Components.SoloAI.Get(patrol).Movement = rawschema.Patrol
+	world.Components.SoloAI.Get(patrol).Origin.Y = 60
+
+	worldstream.ReleaseTerritoriesOutside(world, 60)
+
+	assert.Equal(t, []rawschema.MovementPatternType{rawschema.Territorial, rawschema.Wander, rawschema.Patrol}, []rawschema.MovementPatternType{
+		world.Components.SoloAI.Get(inside).Movement,
+		world.Components.SoloAI.Get(outside).Movement,
+		world.Components.SoloAI.Get(patrol).Movement,
+	}, "縄張りの中心が帯の外へ出た縄張りの敵だけ、うろつく敵になる")
 }
 
 func TestRemoveEntitiesInYRange(t *testing.T) {

@@ -6,11 +6,13 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/geometry"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -472,8 +474,8 @@ func TestPlanTerritorialAction_StaysInRange(t *testing.T) {
 		if dy < 0 {
 			dy = -dy
 		}
-		assert.LessOrEqual(t, dx, territorialRadius, "iteration %d: X within range", i)
-		assert.LessOrEqual(t, dy, territorialRadius, "iteration %d: Y within range", i)
+		assert.LessOrEqual(t, dx, consts.TerritorialRadius, "iteration %d: X within range", i)
+		assert.LessOrEqual(t, dy, consts.TerritorialRadius, "iteration %d: Y within range", i)
 	}
 }
 
@@ -509,10 +511,46 @@ func TestPlanTerritorialAction_AtBoundary(t *testing.T) {
 			if dy < 0 {
 				dy = -dy
 			}
-			assert.LessOrEqual(t, dx, territorialRadius, "iter %d: destination X within range", i)
-			assert.LessOrEqual(t, dy, territorialRadius, "iter %d: destination Y within range", i)
+			assert.LessOrEqual(t, dx, consts.TerritorialRadius, "iter %d: destination X within range", i)
+			assert.LessOrEqual(t, dy, consts.TerritorialRadius, "iter %d: destination Y within range", i)
 		}
 	}
+}
+
+func TestPlanTerritorialAction_縄張りの外では壁を回って縄張りへ戻る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	solo := &gc.SoloAI{
+		CombatDefault: rawschema.Attack,
+		CombatCurrent: rawschema.Attack,
+		Movement:      rawschema.Territorial,
+		ViewDistance:  5,
+	}
+	solo.Origin = consts.Coord[consts.Tile]{X: 10, Y: 10}
+	entity := setupTestAI(t, world, 22, 10, solo)
+	si := query.GetSpatialIndex(world)
+	si.Built, si.MapWidth, si.MapHeight = true, 30, 30
+	si.Characters = map[gc.GridElement]ecs.Entity{}
+	// 縄張りとの間を、南の端だけ開けた縦の壁で仕切る
+	si.Blocked = map[gc.GridElement]bool{}
+	for y := range consts.Tile(18) {
+		si.Blocked[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 18, Y: y}}] = true
+	}
+
+	rp := newSoloPlanner(newTestRNG())
+	grid := world.Components.GridElement.Get(entity)
+	arrived := false
+	for range 40 {
+		behavior := rp.planTerritorialAction(world, entity, solo, grid)
+		require.Equal(t, gc.BehaviorMove, behavior.BehaviorName, "壁の前で止まらない: %v", grid.Coord)
+		grid.Coord = activityParams[*gc.MoveParams](t, behavior).Destination.Coord
+		require.False(t, si.IsBlocked(grid.Coord))
+		if geometry.ChebyshevDistance(grid.Coord, solo.Origin) <= int(consts.TerritorialRadius) {
+			arrived = true
+			break
+		}
+	}
+	assert.True(t, arrived, "壁を回って縄張りへ戻る")
 }
 
 func TestPlanWanderAction(t *testing.T) {

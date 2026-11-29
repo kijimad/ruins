@@ -4,6 +4,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/mlange-42/ark/ecs"
 )
 
 // GetCubeDistanceMap はシングルトンから、RaidTargets の的のキューブからの距離の地図を取得する。未構築なら作る。手番の外で引くと
@@ -50,7 +51,8 @@ func GetPlayerDistanceMap(world w.World) *gc.DistanceMap {
 // distanceRule は距離の地図の重みの規則。重みを Spread の前提の 1 か gc.DistanceMapObstacleCost か通れないかに閉じるため、
 // 数でなく真偽で選ぶ
 type distanceRule struct {
-	// breakProps なら HP を持つ通れない置物のマスを重み gc.DistanceMapObstacleCost で通れるものにする
+	// breakProps なら HP を持つ通れない置物のマスを重み gc.DistanceMapObstacleCost で通れるものにする。スポナーは HP を
+	// 持っていても通れないままにする。地図の道にスポナーが入らないので、襲撃の群れはスポナーを殴らずに回り道を下る
 	breakProps bool
 	// avoidAllies なら FactionAlly のプレイヤー側のマスも重み gc.DistanceMapObstacleCost にし、偽なら重み1にする
 	avoidAllies bool
@@ -85,7 +87,7 @@ func buildDistanceMap(world w.World, m *gc.DistanceMap, targets []consts.Coord[c
 		m.Blocked[i] = true
 	}
 	if rule.breakProps {
-		q := ActiveFilter3[gc.Prop, gc.HP, gc.GridElement](world).Query()
+		q := ActiveFilter3[gc.Prop, gc.HP, gc.GridElement](world).Without(ecs.C[gc.EnemySpawner]()).Query()
 		for q.Next() {
 			_, _, g := q.Get()
 			if m.InBounds(g.Coord) && m.Blocked[m.Index(g.Coord)] {

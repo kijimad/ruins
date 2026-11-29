@@ -337,6 +337,32 @@ func TestSerde_PassageとVisibilityが往復する(t *testing.T) {
 	}, got)
 }
 
+func TestSerde_EnemySpawnerが往復する(t *testing.T) {
+	t.Parallel()
+	testDir := t.TempDir()
+	manager, err := NewSerializationManager(WithSaveDir(testDir))
+	require.NoError(t, err)
+
+	world := testutil.InitTestWorld(t)
+	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	spawner, err := lifecycle.SpawnEnemySpawner(world, consts.Coord[consts.Tile]{X: 3, Y: 3}, 4*gc.TurnsPerDay)
+	require.NoError(t, err)
+	want := gc.EnemySpawner{Radius: 7, NextSpawn: 6250, NextRaid: 10000, Spawned: 4}
+	*world.Components.EnemySpawner.Get(spawner) = want
+
+	require.NoError(t, manager.SaveWorld(world, "spawner"))
+	newWorld := testutil.InitTestWorld(t)
+	require.NoError(t, manager.LoadWorld(newWorld, "spawner"))
+
+	var got []gc.EnemySpawner
+	q := ecs.NewFilter1[gc.EnemySpawner](newWorld.ECS).Query()
+	for q.Next() {
+		got = append(got, *q.Get())
+	}
+	assert.Equal(t, []gc.EnemySpawner{want}, got)
+}
+
 // TestSerde_Perishableが往復する は腐敗食の鮮度がセーブ・ロードで保たれることを検証する。
 // RotAccrued と RotUpdatedTurn が失われると復元後に鮮度が狂うため、往復で保たれる必要がある。
 func TestSerde_Perishableが往復する(t *testing.T) {

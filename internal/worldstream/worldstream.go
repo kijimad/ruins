@@ -3,6 +3,7 @@ package worldstream
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -22,6 +23,26 @@ func TranslateAllEntities(world w.World, dx, dy consts.Tile) {
 		grid := world.Components.GridElement.Get(q.Entity())
 		grid.X += dx
 		grid.Y += dy
+	}
+	// 縄張りの中心も座標なので、実体と同じだけずらす
+	aq := query.ActiveFilter1[gc.SoloAI](world).Query()
+	for aq.Next() {
+		solo := aq.Get()
+		solo.Origin.X += dx
+		solo.Origin.Y += dy
+	}
+}
+
+// ReleaseTerritoriesOutside は縄張りの中心が帯の外、すなわち Y が [0, height) の外へ出た縄張りの敵を、うろつく敵にする。
+// スポナーが帯の外へ流れた後に帯へ残った巣の敵が、帯の端へ寄って立ち尽くさないようにする。スポナーが消えたかを別に
+// 覚えずに、中心が帯の外かで導く
+func ReleaseTerritoriesOutside(world w.World, height consts.Tile) {
+	q := query.ActiveFilter1[gc.SoloAI](world).Query()
+	for q.Next() {
+		solo := q.Get()
+		if solo.Movement == rawschema.Territorial && (solo.Origin.Y < 0 || solo.Origin.Y >= height) {
+			solo.Movement = rawschema.Wander
+		}
 	}
 }
 
