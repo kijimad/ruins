@@ -14,6 +14,7 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
 
@@ -129,9 +130,10 @@ func (st *SearchMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 	case inputmapper.ActionMenuSelect:
 		return st.runCursor(world)
 	case actionSelectStay:
-		// 閉じる遷移だけを打ち消す。別の画面へ進む遷移はそのまま進む
+		// 閉じる遷移だけを打ち消す。別の画面へ進む遷移はそのまま進む。ステート遷移を求めた行は、閉じないと
+		// 求めが処理されず、次の求めが重なってエラーになるので閉じる
 		tr, err := st.runCursor(world)
-		if err == nil && tr.Type == es.TransPop {
+		if err == nil && tr.Type == es.TransPop && !lifecycle.HasStateChangeRequest(world) {
 			tr = es.Transition[w.World]{Type: es.TransNone}
 		}
 		return tr, err

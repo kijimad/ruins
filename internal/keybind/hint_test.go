@@ -82,4 +82,6 @@ func TestKeyLabel_キーキャップ表記(t *testing.T) {
 
 	assert.Equal(t, consts.IconKeyDot, KeyLabel(Binding{Key: ebiten.KeyPeriod}), "記号キーも記号グリフで表す")
 	assert.Equal(t, consts.IconKeySpace, KeyLabel(Binding{Key: ebiten.KeySpace}), "Spaceはキーキャップグリフで表す")
+	assert.Equal(t, consts.IconKeyShift+consts.IconKeyEnter, KeyLabel(Binding{Key: ebiten.KeyEnter, Shift: ShiftRequired}), "英字でないキーも Shift 併用は Shift 記号を前置する")
+	assert.Equal(t, consts.IconKeyShift+consts.IconKeyTab, KeyLabel(Binding{Key: ebiten.KeyTab, Shift: ShiftRequired}), "Shift と Tab も Shift 記号を前置する")
 }

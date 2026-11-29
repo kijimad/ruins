@@ -4,11 +4,14 @@ import (
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/dungeon"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -117,13 +120,13 @@ func TestSearchMenuState_文字が変わるとカーソルを先頭へ戻す(t *
 func TestSearchMenuState_DoAction(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		query    string
-		disabled bool
-		runType  es.TransType
-		action   inputmapper.ActionID
-		want     es.TransType
-		wantRan  bool
+		name        string
+		query       string
+		disabled    bool
+		choiceTrans es.TransType
+		action      inputmapper.ActionID
+		want        es.TransType
+		wantRan     bool
 	}{
 		{"Esc で閉じる", "", false, es.TransPop, inputmapper.ActionMenuCancel, es.TransPop, false},
 		{"? でキー一覧のヘルプを開く", "", false, es.TransPop, inputmapper.ActionOpenKeyHelp, es.TransPush, false},
@@ -141,7 +144,7 @@ func TestSearchMenuState_DoAction(t *testing.T) {
 			st := NewSearchMenu(func(w.World) []Choice {
 				return []Choice{{Label: "Spawn prop: door", Run: func(w.World) (es.Transition[w.World], error) {
 					ran = true
-					return es.Transition[w.World]{Type: tt.runType}, nil
+					return es.Transition[w.World]{Type: tt.choiceTrans}, nil
 				}}}
 			})
 			require.NoError(t, st.OnStart(world))
@@ -161,4 +164,24 @@ func TestSearchMenuState_DoAction(t *testing.T) {
 			assert.Equal(t, tt.wantRan, ran)
 		})
 	}
+}
+
+func TestSearchMenuState_ステート遷移を求めた行はShiftと選んでも閉じる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	st := NewSearchMenu(func(w.World) []Choice {
+		return []Choice{{Label: "Generate debug stage", Run: popAfter(func(world w.World) error {
+			return lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugTownID, debugTownLayout))
+		})}}
+	})
+	require.NoError(t, st.OnStart(world))
+	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+	_, err := st.Update(world)
+	require.NoError(t, err)
+
+	tr, err := st.DoAction(world, actionSelectStay)
+
+	require.NoError(t, err)
+	assert.Equal(t, es.TransPop, tr.Type, "閉じないと求めが処理されず、次の求めが重なってエラーになる")
+	assert.True(t, lifecycle.HasStateChangeRequest(world))
 }
