@@ -225,3 +225,27 @@ func TestPlanFollowAction_展開したキューブが塞ぐと遠くても回り
 	require.True(t, ok, "待たずに動く")
 	assert.Equal(t, consts.Coord[consts.Tile]{X: 8, Y: 6}, p.Destination.Coord)
 }
+
+func TestPlanFollowAction_地図を作った後に斜めの角が塞がれると燃料を払わず待つ(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 9, Y: 9})
+	require.NoError(t, err)
+	solo := world.Components.SoloAI.Get(cube)
+	solo.SubState = gc.AIStateDriving
+	world.Components.Charge.Get(cube).Current = 100
+	query.GetPlayerDistanceMap(world)
+	// 一番近い隣は斜めの (8,8) だけで、その縦横の隣を塞ぐ
+	for _, at := range []consts.Coord[consts.Tile]{{X: 8, Y: 9}, {X: 9, Y: 8}} {
+		_, err = lifecycle.SpawnProp(world, "barrel", at.X, at.Y)
+		require.NoError(t, err)
+	}
+
+	rp := newSoloPlanner(newTestRNG())
+	act := rp.planFollowAction(world, cube, solo, world.Components.GridElement.Get(cube))
+
+	require.NotNil(t, act)
+	assert.Equal(t, []any{gc.BehaviorWait, consts.Heat(100)}, []any{act.BehaviorName, query.CubeFuelTotal(world, cube)})
+}
