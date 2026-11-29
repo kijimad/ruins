@@ -28,7 +28,7 @@ func TestBuildScene_世界描画と重ねる側が同じ投影を使う(t *testi
 	camera.Pitch = 0.9
 
 	sys := &Render3DSystem{UseFOV: false}
-	_, projector, err := sys.buildScene(world)
+	_, projector, _, err := sys.buildScene(world)
 	require.NoError(t, err)
 
 	fromWorld, err := render3d.WorldProjector(world)

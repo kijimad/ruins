@@ -47,7 +47,7 @@ func TestSampleOf(t *testing.T) {
 		assert.InDelta(t, 0.25, s.brightness, 1e-9)
 		assert.True(t, drawable)
 		assert.False(t, visible)
-		assert.Equal(t, [3]float64{1, 0.8, 0.55}, s.color, "記憶は光源色を持たず記憶の色味")
+		assert.Equal(t, [3]float64{1, 1, 1}, s.color, "記憶は光源色を持たない。セピアはシェーダで染める")
 	})
 
 	t.Run("未探索は描画しない", func(t *testing.T) {
@@ -210,7 +210,7 @@ func TestCollectDeployField(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		sys := &Render3DSystem{}
 
-		quads := sys.collectDeployField(world, nil, projector)
+		quads := sys.collectDeployField(world, nil, projector, sceneFog{})
 
 		assert.Empty(t, quads, "野営エリアが無いので何も積まない")
 	})
@@ -223,12 +223,12 @@ func TestCollectDeployField(t *testing.T) {
 		require.True(t, lifecycle.DeployCube(world, cube), "野営の展開に成功する")
 		sys := &Render3DSystem{}
 
-		quads := sys.collectDeployField(world, nil, projector)
+		quads := sys.collectDeployField(world, nil, projector, sceneFog{})
 
 		require.NotEmpty(t, quads, "外周タイルにレーザー壁が積まれる")
 		for _, q := range quads {
 			assert.Equal(t, deployFieldColor, q.col, "レーザー壁は固定の青で光る")
-			assert.InDelta(t, deployFieldAlpha, q.alpha, 1e-9, "エネルギー幕なので半透明")
+			assert.Equal(t, [4]float64{deployFieldAlpha, deployFieldAlpha, deployFieldAlpha, deployFieldAlpha}, q.alpha, "エネルギー幕なので半透明")
 		}
 	})
 
@@ -242,9 +242,23 @@ func TestCollectDeployField(t *testing.T) {
 		require.True(t, lifecycle.DeployCube(world, cube), "野営の展開に成功する")
 		sys := &Render3DSystem{}
 
-		quads := sys.collectDeployField(world, nil, projector)
+		quads := sys.collectDeployField(world, nil, projector, sceneFog{})
 
 		assert.Empty(t, quads, "画面に掛からないタイルはTileOnScreenで落ちる")
+	})
+
+	t.Run("霧の筒より外の野営エリアは積まない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		cube, err := lifecycle.SpawnCube(world, center)
+		require.NoError(t, err)
+		require.True(t, lifecycle.DeployCube(world, cube), "野営の展開に成功する")
+		sys := &Render3DSystem{}
+		// 霧の中心を野営から20マス離し、筒の半径を4にする
+		fog := sceneFog{enabled: true, cx: float64(center.X) + 20.5, cz: float64(center.Y) + 0.5, start: 2.8, end: 4}
+
+		require.NotEmpty(t, sys.collectDeployField(world, nil, projector, sceneFog{}), "前提: 霧が無ければ積む")
+		assert.Empty(t, sys.collectDeployField(world, nil, projector, fog))
 	})
 }
 
@@ -297,6 +311,7 @@ func TestCollectBillboards_視界の外では跡を描かず床の模様は描�
 
 	require.Len(t, quads, 1, "記憶しているマスには床の模様だけを描く")
 	assert.Equal(t, rawschema.SpriteDepthDecal.Rank(), quads[0].depth)
+	assert.True(t, quads[0].remembered, "記憶のマスの模様はセピアに染める")
 }
 
 func TestSnowLayer_道は行の解けやすさの分だけ薄く積もる(t *testing.T) {
@@ -604,6 +619,7 @@ func TestCollectBillboards_記憶エリアの開いた扉は閉じた形で描�
 	// 閉じた形は開口部の真ん中に東西に立つ板で、z は厚みの範囲に収まる
 	require.NotEmpty(t, quads)
 	for _, q := range quads {
+		assert.True(t, q.remembered, "記憶のマスの扉は全部の面をセピアに染める")
 		for _, v := range q.p {
 			assert.GreaterOrEqual(t, v.Z, float64(center.Y)+0.5-insetThickness/2-1e-9)
 			assert.LessOrEqual(t, v.Z, float64(center.Y)+0.5+insetThickness/2+1e-9)

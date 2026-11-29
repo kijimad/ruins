@@ -49,7 +49,7 @@ func overworldAtTurn(turns consts.Turn) func(world w.World) ([]es.State[w.World]
 	return func(world w.World) ([]es.State[w.World], error) {
 		s, err := gs.NewOverworldState(
 			mapplanner.PlannerTypeOverworldField,
-			dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 20, 3, 1),
+			dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3),
 			&overworld.NewGameParams{},
 		)()
 		if gt := query.GetGameTime(world); gt != nil {
@@ -121,6 +121,20 @@ func (s indoorOverworldState) OnStart(world w.World) error {
 }
 
 var errNoIndoorTile = errors.New("no indoor tile in the band")
+
+// tiltedOverworldState は地上を始めてから、カメラを地平線の近くまで寝かせる
+type tiltedOverworldState struct {
+	*gs.DungeonState
+}
+
+// OnStart は地上を始めてから、カメラを寝かせる
+func (s tiltedOverworldState) OnStart(world w.World) error {
+	if err := s.DungeonState.OnStart(world); err != nil {
+		return err
+	}
+	query.GetPlayerCamera(world).Pitch = 0.35
+	return nil
+}
 
 // goldenCases は TestGolden が撮る場面の一覧。build は fixture の error をそのまま返し、サブテストで require する。
 // *testing.T を取らないことで golangci-lint の thelper の誤検知を避ける
@@ -505,7 +519,7 @@ var goldenCases = []struct {
 		build: func(w.World) ([]es.State[w.World], error) {
 			s, err := gs.NewOverworldState(
 				mapplanner.PlannerTypeOverworldField,
-				dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 20, 3, 1),
+				dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3),
 				&overworld.NewGameParams{},
 			)()
 			return []es.State[w.World]{s}, err
@@ -521,6 +535,23 @@ var goldenCases = []struct {
 	{name: "Overworld_4_Night", build: overworldAtTurn(1125), steps: []replayStep{{shot: true}}},    // 夜の中心。寒色で暗い
 	{name: "Overworld_5_Midnight", build: overworldAtTurn(1375), steps: []replayStep{{shot: true}}}, // 深夜の中心。最も暗い
 	{name: "Overworld_6_Dawn", build: overworldAtTurn(125), steps: []replayStep{{shot: true}}},      // 夜明けの中心。次の朝へ続く
+	// Overworld_Tilted は Overworld_2_Day のカメラだけを地平線の近くまで寝かせて撮る。普段の視界の端で地面が白い霧へ溶け、
+	// 視界が届く方向にだけ霧の筒が立つ。道の先の建物の陰の方向には筒が立たない
+	{
+		name: "Overworld_Tilted",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			states, err := overworldAtTurn(625)(world)
+			if err != nil {
+				return nil, err
+			}
+			ds, ok := states[0].(*gs.DungeonState)
+			if !ok {
+				return nil, fmt.Errorf("unexpected state type %T", states[0])
+			}
+			return []es.State[w.World]{tiltedOverworldState{ds}}, nil
+		},
+		steps: []replayStep{{shot: true}},
+	},
 	// Overworld_Snowfall は秋の終わりの17日目の昼を撮る。その日の平均気温が0℃で、屋根の無い土の地面の半分がまだらに雪に覆われる
 	{name: "Overworld_Snowfall", build: overworldAtTurn(16*1500 + 625), steps: []replayStep{{shot: true}}},
 	// Overworld_Winter は冬の底の25日目の昼を撮る。屋根の無い土の地面の全てが雪に覆われる

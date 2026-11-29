@@ -1,0 +1,19 @@
+//kage:unit pixels
+
+package main
+
+// 3Dの場面を描く。頂点の値で効き目を切り替え、custom.y が1なら記憶のマスとしてセピアに染め、custom.x の濃さで霧の色へ寄せる
+
+// FogColor は霧の色。頂点の custom.x が霧の濃さで、0 で元の色、1 で霧の色だけになる
+var FogColor vec3
+
+// Sepia は記憶のマスを染める色。頂点の custom.y が 1 なら、色を抜いた明るさにこの色を掛ける
+var Sepia vec3
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4, custom vec4) vec4 {
+	c := imageSrc0UnsafeAt(srcPos) * vec4(color.rgb*color.a, color.a)
+	luma := dot(c.rgb, vec3(0.299, 0.587, 0.114))
+	// セピアは1を超える倍率で明るさを持ち上げるので、乗算済みアルファの色が不透明度を超えないよう抑える
+	rgb := mix(c.rgb, min(luma*Sepia, vec3(c.a)), custom.y)
+	return vec4(mix(rgb, FogColor*c.a, custom.x), c.a)
+}
