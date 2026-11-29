@@ -13,12 +13,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestSpawnEnemySpawner_暦から次に足す時と最初の襲撃の時を決める(t *testing.T) {
+func TestSpawnProp_スポナーは置いた時の暦から次に足す時と最初の襲撃の時を決める(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	appear := 4 * gc.TurnsPerDay
+	query.GetGameTime(world).TotalTurns = appear
 
-	spawner, err := lifecycle.SpawnEnemySpawner(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, appear)
+	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", 5, 5)
 
 	require.NoError(t, err)
 	assert.Equal(t, gc.EnemySpawner{
@@ -32,7 +33,7 @@ func TestSpawnNestEnemy_縄張りの中心をスポナーのマスにする(t *t
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	at := consts.Coord[consts.Tile]{X: 5, Y: 5}
-	spawner, err := lifecycle.SpawnEnemySpawner(world, at, 0)
+	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", at.X, at.Y)
 	require.NoError(t, err)
 
 	enemy, err := lifecycle.SpawnNestEnemy(world, spawner, consts.Coord[consts.Tile]{X: 8, Y: 5}, "stray_dog")

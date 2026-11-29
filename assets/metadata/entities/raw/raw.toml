@@ -21947,6 +21947,7 @@
   name = "Spawner"
   remainsId = "stone_rubble"
   seeThrough = true
+  [props.enemySpawner]
   [props.lightSource]
     radius = 2
     [props.lightSource.color]

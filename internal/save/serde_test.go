@@ -346,7 +346,8 @@ func TestSerde_EnemySpawnerが往復する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	spawner, err := lifecycle.SpawnEnemySpawner(world, consts.Coord[consts.Tile]{X: 3, Y: 3}, 4*gc.TurnsPerDay)
+	query.GetGameTime(world).TotalTurns = 4 * gc.TurnsPerDay
+	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", 3, 3)
 	require.NoError(t, err)
 	want := gc.EnemySpawner{Radius: 7, NextSpawn: 6250, NextRaid: 10000}
 	*world.Components.EnemySpawner.Get(spawner) = want

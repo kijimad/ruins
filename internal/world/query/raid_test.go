@@ -87,16 +87,15 @@ func TestSameDay(t *testing.T) {
 
 func TestNextRaidTurn(t *testing.T) {
 	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
-	}
 
 	t.Run("一番近いスポナーの襲撃の時を返す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnEnemySpawner(world, at(5, 5), dayTurn(10, 0))
+		query.GetGameTime(world).TotalTurns = dayTurn(10, 0)
+		_, err := lifecycle.SpawnProp(world, "enemy_spawner", 5, 5)
 		require.NoError(t, err)
-		_, err = lifecycle.SpawnEnemySpawner(world, at(9, 9), dayTurn(5, 0))
+		query.GetGameTime(world).TotalTurns = dayTurn(5, 0)
+		_, err = lifecycle.SpawnProp(world, "enemy_spawner", 9, 9)
 		require.NoError(t, err)
 		next, ok := query.NextRaidTurn(world, 0)
 		require.True(t, ok)
@@ -106,7 +105,8 @@ func TestNextRaidTurn(t *testing.T) {
 	t.Run("次の襲撃の時が過ぎていれば今より後の周期の時を返す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnEnemySpawner(world, at(5, 5), dayTurn(5, 0))
+		query.GetGameTime(world).TotalTurns = dayTurn(5, 0)
+		_, err := lifecycle.SpawnProp(world, "enemy_spawner", 5, 5)
 		require.NoError(t, err)
 		next, ok := query.NextRaidTurn(world, dayTurn(8, 0))
 		require.True(t, ok)

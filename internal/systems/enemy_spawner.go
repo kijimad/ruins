@@ -1,7 +1,7 @@
 package systems
 
 import (
-	"fmt"
+	"errors"
 
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -22,8 +22,8 @@ const (
 	nestEnemyTable = "nest"
 	// nestFacility は巣の建物の絵の施設の id
 	nestFacility = "nest"
-	// nestSpawnerProp は巣の建物の絵の中で、スポナーにする置物の id
-	nestSpawnerProp = "enemy_spawner"
+	// enemySpawnerProp は開けた地面に置くスポナーの置物の id
+	enemySpawnerProp = "enemy_spawner"
 	// nestSpacing は巣どうしを離すチェビシェフ距離
 	nestSpacing consts.Tile = 30
 	// spawnerMinChunks と spawnerMaxChunks は、的から北へスポナーを置く距離のチャンク数
@@ -46,6 +46,9 @@ const (
 	spawnerGuardShare = 4
 )
 
+// errNestWithoutSpawner は巣の建物の絵にスポナーが無いことを表す
+var errNestWithoutSpawner = errors.New("nest facility has no enemy spawner")
+
 // EnemySpawnerSystem はスポナーを出し、スポナーが敵を足す。地上が現ステージのときだけ働く
 type EnemySpawnerSystem struct{}
 
@@ -61,7 +64,7 @@ func (sys *EnemySpawnerSystem) Update(world w.World) error {
 	}
 	turn := query.GetGameTime(world).TotalTurns
 	if query.SpawnerAppearsAt(turn) {
-		if err := appearSpawner(world, turn); err != nil {
+		if err := appearSpawner(world); err != nil {
 			return err
 		}
 	}
@@ -90,13 +93,13 @@ func (sys *EnemySpawnerSystem) Update(world w.World) error {
 }
 
 // appearSpawner は的から北にスポナーと最初の敵を置いて知らせる。巣の建物を置けなければ開けた地面にスポナーだけを置く
-func appearSpawner(world w.World, turn consts.Turn) error {
+func appearSpawner(world w.World) error {
 	targets := query.RaidTargets(world)
 	if len(targets) == 0 {
 		return nil
 	}
 	center := targets[0]
-	spawner, ok, err := placeNest(world, center, turn)
+	spawner, ok, err := placeNest(world, center)
 	if err != nil {
 		return err
 	}
@@ -105,7 +108,7 @@ func appearSpawner(world w.World, turn consts.Turn) error {
 		if !ok {
 			return nil
 		}
-		spawner, err = lifecycle.SpawnEnemySpawner(world, pos, turn)
+		spawner, err = lifecycle.SpawnProp(world, enemySpawnerProp, pos.X, pos.Y)
 		if err != nil {
 			return err
 		}
@@ -120,9 +123,9 @@ func appearSpawner(world w.World, turn consts.Turn) error {
 	return nil
 }
 
-// placeNest は的から北の荒れ地のチャンクに、巣の建物の絵をチャンクの中央にそろえて置き、絵の中の置物をスポナーにする。
+// placeNest は的から北の荒れ地のチャンクに、巣の建物の絵をチャンクの中央にそろえて置き、絵の中のスポナーを返す。
 // 置けるチャンクが無ければ false を返す
-func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn) (ecs.Entity, bool, error) {
+func placeNest(world w.World, center consts.Coord[consts.Tile]) (ecs.Entity, bool, error) {
 	sb := query.GetSeamlessBand(world)
 	if sb == nil || sb.ChunkH <= 0 {
 		return ecs.Entity{}, false, nil
@@ -150,9 +153,8 @@ func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn
 		}
 		spawner, ok := findPlacedSpawner(world, ox, oy, width, height)
 		if !ok {
-			return ecs.Entity{}, false, fmt.Errorf("nest facility has no %s prop", nestSpawnerProp)
+			return ecs.Entity{}, false, errNestWithoutSpawner
 		}
-		lifecycle.AttachEnemySpawner(world, spawner, turn)
 		return spawner, true, nil
 	}
 	return ecs.Entity{}, false, nil
@@ -242,12 +244,12 @@ func farFromSpawners(world w.World, c consts.Coord[consts.Tile]) bool {
 	return true
 }
 
-// findPlacedSpawner は区画の中で、まだスポナーになっていないスポナーの置物を返す
+// findPlacedSpawner は区画の中のスポナーを返す
 func findPlacedSpawner(world w.World, ox, oy, width, height consts.Tile) (ecs.Entity, bool) {
-	q := query.ActiveFilter3[gc.Prop, gc.RawID, gc.GridElement](world).Without(ecs.C[gc.EnemySpawner]()).Query()
+	q := query.ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Query()
 	for q.Next() {
-		_, id, g := q.Get()
-		if id.ID == nestSpawnerProp && g.X >= ox && g.X < ox+width && g.Y >= oy && g.Y < oy+height {
+		_, g := q.Get()
+		if g.X >= ox && g.X < ox+width && g.Y >= oy && g.Y < oy+height {
 			e := q.Entity()
 			q.Close()
 			return e, true

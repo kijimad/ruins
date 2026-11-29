@@ -80,7 +80,8 @@ func TestEnemySpawnerSystem_次に足す時に1体足し上限で止まる(t *te
 	require.NoError(t, err)
 	at, ok := findSpawnerTile(world, world.Components.GridElement.Get(player).Coord)
 	require.True(t, ok)
-	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", at.X, at.Y)
 	require.NoError(t, err)
 	turn := spawnerAppearTurn + 1
 	world.Components.EnemySpawner.Get(spawner).NextSpawn = turn
@@ -107,7 +108,8 @@ func TestEnemySpawnerSystem_倒された巣の敵の分を次に足す時に足�
 	require.NoError(t, err)
 	at, ok := findSpawnerTile(world, world.Components.GridElement.Get(player).Coord)
 	require.True(t, ok)
-	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", at.X, at.Y)
 	require.NoError(t, err)
 	require.NoError(t, addNestEnemies(world, spawner, spawnerCap(world, spawner)))
 	before := nestCount(world, spawner)
@@ -137,7 +139,8 @@ func TestEnemySpawnerSystem_襲撃に出た敵は数えず巣を足し直す(t *
 	require.NoError(t, err)
 	at, ok := findSpawnerTile(world, world.Components.GridElement.Get(player).Coord)
 	require.True(t, ok)
-	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", at.X, at.Y)
 	require.NoError(t, err)
 	require.NoError(t, addNestEnemies(world, spawner, spawnerCap(world, spawner)))
 	before := nestCount(world, spawner)
@@ -161,7 +164,8 @@ func TestEnemySpawnerSystem_過ぎた足す時は1回だけ足して今より後
 	require.NoError(t, err)
 	at, ok := findSpawnerTile(world, world.Components.GridElement.Get(player).Coord)
 	require.True(t, ok)
-	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", at.X, at.Y)
 	require.NoError(t, err)
 	turn := spawnerAppearTurn + 1 + 3*lifecycle.SpawnerAddEvery
 	world.Components.EnemySpawner.Get(spawner).NextSpawn = spawnerAppearTurn + 1
@@ -240,7 +244,8 @@ func TestIsNestSite(t *testing.T) {
 		}, false},
 		{"ほかのスポナーが近ければ置かない", func(t *testing.T, world w.World) {
 			t.Helper()
-			_, err := lifecycle.SpawnEnemySpawner(world, at(40, 20), 0)
+			query.GetGameTime(world).TotalTurns = 0
+			_, err := lifecycle.SpawnProp(world, "enemy_spawner", 40, 20)
 			require.NoError(t, err)
 		}, false},
 	}

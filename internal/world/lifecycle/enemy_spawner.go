@@ -9,32 +9,17 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// enemySpawnerProp はスポナーの置物の raw の行
-const enemySpawnerProp = "enemy_spawner"
-
 // SpawnerAddEvery はスポナーが敵を1体足す間合いのターン数
 const SpawnerAddEvery consts.Turn = 250
 
-// enemySpawnerSpread は縄張りの半径に足して巣の範囲にする広がり
+// enemySpawnerSpread は縄張りの半径に足して巣の範囲にする余白。縄張りから少し出た巣の敵も襲撃に拾う
 const enemySpawnerSpread consts.Tile = 2
 
-// SpawnEnemySpawner は経過ターン appear に現れるスポナーを pos に置く。敵は足さない
-func SpawnEnemySpawner(world w.World, pos consts.Coord[consts.Tile], appear consts.Turn) (ecs.Entity, error) {
-	e, err := SpawnProp(world, enemySpawnerProp, pos.X, pos.Y)
-	if err != nil {
-		return gc.InvalidEntity, err
-	}
-	AttachEnemySpawner(world, e, appear)
-	return e, nil
-}
-
-// AttachEnemySpawner は置物 e を、経過ターン appear に現れたスポナーにする
-func AttachEnemySpawner(world w.World, e ecs.Entity, appear consts.Turn) {
-	world.Components.EnemySpawner.Add(e, &gc.EnemySpawner{
-		Radius:    consts.TerritorialRadius + enemySpawnerSpread,
-		NextSpawn: appear + SpawnerAddEvery,
-		NextRaid:  query.FirstRaidTurn(appear),
-	})
+// scheduleEnemySpawner は経過ターン appear に現れたスポナーの範囲と、次に敵を足す時と最初の襲撃の時を決める
+func scheduleEnemySpawner(sp *gc.EnemySpawner, appear consts.Turn) {
+	sp.Radius = consts.TerritorialRadius + enemySpawnerSpread
+	sp.NextSpawn = appear + SpawnerAddEvery
+	sp.NextRaid = query.FirstRaidTurn(appear)
 }
 
 // SpawnNestEnemy はスポナーの巣の敵 name を pos に湧かせる。縄張りの中心はスポナーのマスにする

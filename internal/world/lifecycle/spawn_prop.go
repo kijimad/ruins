@@ -78,6 +78,9 @@ func SpawnProp(world w.World, propName string, x consts.Tile, y consts.Tile) (ec
 
 	entitySpec.GridElement = &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}}
 	entitySpec.LocationOnField = &gc.LocationOnField{}
+	if entitySpec.EnemySpawner != nil {
+		scheduleEnemySpawner(entitySpec.EnemySpawner, query.GetGameTime(world).TotalTurns)
+	}
 
 	e := world.Components.AddEntity(world.ECS, &entitySpec)
 	query.InvalidateSpatialIndex(world)
