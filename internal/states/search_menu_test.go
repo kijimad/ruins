@@ -128,8 +128,8 @@ func TestSearchMenuState_DoAction(t *testing.T) {
 		{"Esc で閉じる", "", false, es.TransPop, inputmapper.ActionMenuCancel, es.TransPop, false},
 		{"? でキー一覧のヘルプを開く", "", false, es.TransPop, inputmapper.ActionOpenKeyHelp, es.TransPush, false},
 		{"選ぶと実行して行の遷移で閉じる", "", false, es.TransPop, inputmapper.ActionMenuSelect, es.TransPop, true},
-		{"Shift と選ぶと実行しても閉じない", "", false, es.TransPop, inputmapper.ActionMenuSelectStay, es.TransNone, true},
-		{"Shift と選んでも別の画面へ進む遷移は進む", "", false, es.TransPush, inputmapper.ActionMenuSelectStay, es.TransPush, true},
+		{"Shift と選ぶと実行しても閉じない", "", false, es.TransPop, actionSelectStay, es.TransNone, true},
+		{"Shift と選んでも別の画面へ進む遷移は進む", "", false, es.TransPush, actionSelectStay, es.TransPush, true},
 		{"カーソルの行が使えなければ選んでも実行しない", "", true, es.TransPop, inputmapper.ActionMenuSelect, es.TransNone, false},
 		{"一致する行が無ければ選んでも何もしない", "turret", false, es.TransPop, inputmapper.ActionMenuSelect, es.TransNone, false},
 	}

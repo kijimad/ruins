@@ -24,6 +24,9 @@ const (
 	searchQueryMaxLength = 40
 )
 
+// actionSelectStay は検索メニューで、選んだ項目を実行し、画面を閉じずに留まる操作
+const actionSelectStay inputmapper.ActionID = "menu_select_stay"
+
 // searchReservedChars は検索の文字に入れない文字の集合。ヘルプを開くキーが打つ ? は、どの画面でもヘルプの意味に予約する
 const searchReservedChars = "?"
 
@@ -35,7 +38,7 @@ var searchKeys = keybind.MustMerge([]keybind.Binding{
 	{Key: ebiten.KeyArrowUp, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuUp, Label: "Select"},
 	{Key: ebiten.KeyArrowDown, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuDown, Label: "Select"},
 	{Key: ebiten.KeyEnter, Shift: keybind.ShiftForbidden, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect, Label: "Confirm"},
-	{Key: ebiten.KeyEnter, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelectStay, Label: "Confirm and stay"},
+	{Key: ebiten.KeyEnter, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: actionSelectStay, Label: "Confirm and stay"},
 	{Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
 	{Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel, Label: "Back"},
 })
@@ -125,7 +128,7 @@ func (st *SearchMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(searchKeys)}}, nil
 	case inputmapper.ActionMenuSelect:
 		return st.runCursor(world)
-	case inputmapper.ActionMenuSelectStay:
+	case actionSelectStay:
 		// 閉じる遷移だけを打ち消す。別の画面へ進む遷移はそのまま進む
 		tr, err := st.runCursor(world)
 		if err == nil && tr.Type == es.TransPop {

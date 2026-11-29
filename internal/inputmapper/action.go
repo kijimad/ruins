@@ -86,16 +86,14 @@ const (
 
 // メニュー操作アクション
 const (
-	ActionMenuUp     ActionID = "menu_up"
-	ActionMenuDown   ActionID = "menu_down"
-	ActionMenuLeft   ActionID = "menu_left"
-	ActionMenuRight  ActionID = "menu_right"
-	ActionMenuSelect ActionID = "menu_select"
-	// ActionMenuSelectStay は選んだ項目を実行し、画面を閉じずに留まる
-	ActionMenuSelectStay ActionID = "menu_select_stay"
-	ActionMenuCancel     ActionID = "menu_cancel"
-	ActionMenuTabNext    ActionID = "menu_tab_next"
-	ActionMenuTabPrev    ActionID = "menu_tab_prev"
+	ActionMenuUp      ActionID = "menu_up"
+	ActionMenuDown    ActionID = "menu_down"
+	ActionMenuLeft    ActionID = "menu_left"
+	ActionMenuRight   ActionID = "menu_right"
+	ActionMenuSelect  ActionID = "menu_select"
+	ActionMenuCancel  ActionID = "menu_cancel"
+	ActionMenuTabNext ActionID = "menu_tab_next"
+	ActionMenuTabPrev ActionID = "menu_tab_prev"
 	// 対象切替。画面内で複数の対象を前後に切り替える汎用アクション
 	ActionMenuSubjectPrev ActionID = "menu_subject_prev"
 	ActionMenuSubjectNext ActionID = "menu_subject_next"
