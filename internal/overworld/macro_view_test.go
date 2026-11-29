@@ -122,6 +122,20 @@ func TestBuildMacroView_プレイヤー不在なら現在地なし(t *testing.T)
 	assert.Nil(t, view.PlayerCell, "プレイヤー不在なら現在地なし")
 }
 
+func TestMacroView_MarkNests_スポナーのあるチャンクを巣の記号にして開放する(t *testing.T) {
+	t.Parallel()
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	area := MacroRange{OriginX: 0, OriginY: 0, Cols: 3, Rows: 2}
+	view := BuildMacroView(raws, 1, 0, 0, 10, 10, area, consts.Coord[consts.Tile]{}, false, nil, nil)
+	before := view.Cells[0][0]
+
+	view.MarkNests(raws, 0, 10, 10, area, []consts.Coord[consts.Tile]{{X: 25, Y: 15}, {X: 99, Y: 99}})
+
+	got := view.Cells[1][2]
+	assert.Equal(t, []any{'&', true, true}, []any{got.Glyph, got.HasColor, got.Discovered}, "スポナーのチャンクは巣の記号で開放する")
+	assert.Equal(t, before, view.Cells[0][0], "ほかのチャンクは変えない")
+}
+
 func TestMacroView_Legend_開放済みのチャンクに出ている記号だけを凡例の順に返す(t *testing.T) {
 	t.Parallel()
 

@@ -11,6 +11,9 @@ import (
 // 全画面の俯瞰図も HUD の右上地図も、この同じモデルを各自の基盤で描く。ピクセルの描き方は
 // 共有せず、どのチャンクに何が立ちマーカーが表示範囲のどこに来るかというモデルだけを共有する。
 
+// nestGlyphID は俯瞰図で巣の記号を引く mapGlyphs の id
+const nestGlyphID = "nest"
+
 // MacroMargin は帯の南北へ足す余白チャンク数。北はこの先の地形を先読みし、南は通った地形を見返せる。
 // 全画面図も HUD もこの余白ぶん広い表示範囲を描く。
 const MacroMargin consts.Chunk = 6
@@ -105,19 +108,8 @@ func BuildMacroView(
 		}
 	}
 
-	// toCell は帯ローカルなタイル座標を表示範囲ローカルのチャンクセルへ移す。表示範囲外なら ok=false。
-	// chunkW/chunkH は帯の1チャンクのタイル寸法で、帯が有効なら必ず正なのでゼロ除算しない。
-	// X は有界なので絶対チャンク列はタイルを幅で割るだけ。Y は北進ぶん負へずらした絶対チャンク行。
-	// 帯ローカルの t は非負なので素の整数除算で足り、負座標用の FloorDiv は要らない
 	toCell := func(t consts.Coord[consts.Tile]) (consts.Coord[consts.Chunk], bool) {
-		worldCol := consts.Chunk(int(t.X) / int(chunkW))
-		worldRow := consts.Chunk(int(t.Y)/int(chunkH)) - northIndex
-		col := worldCol - area.OriginX
-		row := worldRow - area.OriginY
-		if col >= 0 && col < cols && row >= 0 && row < rows {
-			return consts.Coord[consts.Chunk]{X: col, Y: row}, true
-		}
-		return consts.Coord[consts.Chunk]{}, false
+		return macroCellOf(t, northIndex, chunkW, chunkH, area)
 	}
 
 	view := MacroView{Cells: cells}
@@ -134,6 +126,35 @@ func BuildMacroView(
 		}
 	}
 	return view
+}
+
+// macroCellOf は帯ローカルなタイル座標 t を、表示範囲 area のローカルのチャンクセルへ移す。表示範囲外なら false を返す。
+// chunkW と chunkH は帯の1チャンクのタイル寸法で、帯が有効なら必ず正なのでゼロ除算しない。X は有界なので絶対チャンク列は
+// タイルを幅で割るだけ。Y は北進ぶん負へずらした絶対チャンク行。帯ローカルの t は非負なので素の整数除算で足りる
+func macroCellOf(t consts.Coord[consts.Tile], northIndex consts.Chunk, chunkW, chunkH consts.Tile, area MacroRange) (consts.Coord[consts.Chunk], bool) {
+	col := consts.Chunk(int(t.X)/int(chunkW)) - area.OriginX
+	row := consts.Chunk(int(t.Y)/int(chunkH)) - northIndex - area.OriginY
+	if col >= 0 && col < max(area.Cols, 1) && row >= 0 && row < max(area.Rows, 1) {
+		return consts.Coord[consts.Chunk]{X: col, Y: row}, true
+	}
+	return consts.Coord[consts.Chunk]{}, false
+}
+
+// MarkNests は表示範囲の中で、スポナーのあるチャンクの記号を巣の記号に置き換えて開放する。巣は帯ができた後に現れるので、
+// 位置から決める記号の格子には出ない。まだ行っていない北のチャンクでも、巣の場所を探さずに分かるようにする
+func (v *MacroView) MarkNests(raws rawschema.Raws, northIndex consts.Chunk, chunkW, chunkH consts.Tile, area MacroRange, nestTiles []consts.Coord[consts.Tile]) {
+	g, ok := glyphByID(raws, nestGlyphID)
+	if !ok {
+		return
+	}
+	for _, t := range nestTiles {
+		c, ok := macroCellOf(t, northIndex, chunkW, chunkH, area)
+		if !ok {
+			continue
+		}
+		cell := &v.Cells[c.Y][c.X]
+		cell.Glyph, cell.Color, cell.HasColor, cell.Discovered = g.Label, g.Color, true, true
+	}
 }
 
 // Legend は表示範囲の開放済みのチャンクに出ている記号を、凡例の順に返す。未開放のチャンクの記号は伏せる

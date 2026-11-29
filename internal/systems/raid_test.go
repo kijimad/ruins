@@ -32,7 +32,13 @@ func TestRaidSystem_次の襲撃のターンちょうどに巣の範囲の敵を
 	at := world.Components.GridElement.Get(player).Add(consts.Coord[consts.Tile]{Y: -20})
 	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
 	require.NoError(t, err)
-	inside, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 3}), "stray_dog")
+	guards := make([]ecs.Entity, 0, spawnerCap(world, spawner)/spawnerGuardShare)
+	for i := range spawnerCap(world, spawner) / spawnerGuardShare {
+		g, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 1, Y: consts.Tile(i) - 1}), "stray_dog")
+		require.NoError(t, err)
+		guards = append(guards, g)
+	}
+	inside, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 5}), "stray_dog")
 	require.NoError(t, err)
 	outside, err := lifecycle.SpawnEnemy(world, at.Add(consts.Coord[consts.Tile]{X: 12}), "stray_dog")
 	require.NoError(t, err)
@@ -51,12 +57,15 @@ func TestRaidSystem_次の襲撃のターンちょうどに巣の範囲の敵を
 
 	require.NoError(t, (&RaidSystem{}).Update(world))
 
-	assert.Equal(t, rawschema.Converge, world.Components.SoloAI.Get(inside).Movement, "巣の範囲の敵は襲撃に出る")
+	assert.Equal(t, rawschema.Converge, world.Components.SoloAI.Get(inside).Movement, "守りより遠い巣の範囲の敵は襲撃に出る")
 	assert.NotEqual(t, rawschema.Converge, world.Components.SoloAI.Get(outside).Movement, "範囲の外の敵は出ない")
 	assert.Equal(t, rawschema.Stationary, world.Components.SoloAI.Get(stranger).Movement, "範囲の中でも巣の敵でなければ出ない")
 	sp := world.Components.EnemySpawner.Get(spawner)
 	assert.Equal(t, rawschema.Territorial, world.Components.SoloAI.Get(away).Movement, "範囲の外にいる巣の敵は出ない")
-	assert.Equal(t, 1, sp.Spawned, "累計は、襲撃に出なかった巣の敵の数にする")
+	for _, g := range guards {
+		assert.Equal(t, rawschema.Territorial, world.Components.SoloAI.Get(g).Movement, "スポナーに近い巣の敵は守りとして残る")
+	}
+	assert.Equal(t, len(guards)+1, sp.Spawned, "累計は、残した守りと範囲の外にいて襲撃に出なかった巣の敵の数にする")
 	assert.Equal(t, raid+query.SpawnerRaidEvery, sp.NextRaid, "次の襲撃は5日後")
 	assert.False(t, world.Components.Sleeping.Has(player), "襲撃で目を覚ます")
 	assert.Contains(t, logTexts(world), "They are coming out of the dark.")
@@ -72,7 +81,11 @@ func TestRaidSystem_次の襲撃のターンを過ぎていたら襲撃せず次
 	at := world.Components.GridElement.Get(player).Add(consts.Coord[consts.Tile]{Y: -20})
 	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 3}), "stray_dog")
+	for i := range spawnerCap(world, spawner) / spawnerGuardShare {
+		_, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 1, Y: consts.Tile(i) - 1}), "stray_dog")
+		require.NoError(t, err)
+	}
+	enemy, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 5}), "stray_dog")
 	require.NoError(t, err)
 	raid := query.FirstRaidTurn(spawnerAppearTurn)
 	query.GetGameTime(world).TotalTurns = raid + 1
@@ -120,9 +133,17 @@ func TestRaidSystem_スポナーが2つなら2つとも襲撃に来る(t *testin
 	require.NoError(t, err)
 	second, err := lifecycle.SpawnEnemySpawner(world, base.Add(consts.Coord[consts.Tile]{X: 15, Y: -20}), spawnerAppearTurn+query.SpawnerRaidEvery)
 	require.NoError(t, err)
-	a, err := lifecycle.SpawnNestEnemy(world, first, base.Add(consts.Coord[consts.Tile]{X: -12, Y: -20}), "stray_dog")
+	for i := range spawnerCap(world, first) / spawnerGuardShare {
+		_, err := lifecycle.SpawnNestEnemy(world, first, world.Components.GridElement.Get(first).Add(consts.Coord[consts.Tile]{X: 1, Y: consts.Tile(i) - 1}), "stray_dog")
+		require.NoError(t, err)
+	}
+	for i := range spawnerCap(world, second) / spawnerGuardShare {
+		_, err := lifecycle.SpawnNestEnemy(world, second, world.Components.GridElement.Get(second).Add(consts.Coord[consts.Tile]{X: 1, Y: consts.Tile(i) - 1}), "stray_dog")
+		require.NoError(t, err)
+	}
+	a, err := lifecycle.SpawnNestEnemy(world, first, base.Add(consts.Coord[consts.Tile]{X: -10, Y: -20}), "stray_dog")
 	require.NoError(t, err)
-	b, err := lifecycle.SpawnNestEnemy(world, second, base.Add(consts.Coord[consts.Tile]{X: 12, Y: -20}), "stray_dog")
+	b, err := lifecycle.SpawnNestEnemy(world, second, base.Add(consts.Coord[consts.Tile]{X: 10, Y: -20}), "stray_dog")
 	require.NoError(t, err)
 	// 1つ目の最初の襲撃を飛ばして2回目に合わせる。2つ目の最初の襲撃と同じ日になる
 	query.GetGameTime(world).TotalTurns = query.FirstRaidTurn(spawnerAppearTurn) + 1
@@ -183,7 +204,11 @@ func TestRaidSystem_夜が明けても襲撃に出た敵は襲撃の動きのま
 	at := world.Components.GridElement.Get(player).Add(consts.Coord[consts.Tile]{Y: -20})
 	spawner, err := lifecycle.SpawnEnemySpawner(world, at, spawnerAppearTurn)
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 3}), "stray_dog")
+	for i := range spawnerCap(world, spawner) / spawnerGuardShare {
+		_, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 1, Y: consts.Tile(i) - 1}), "stray_dog")
+		require.NoError(t, err)
+	}
+	enemy, err := lifecycle.SpawnNestEnemy(world, spawner, at.Add(consts.Coord[consts.Tile]{X: 5}), "stray_dog")
 	require.NoError(t, err)
 	query.GetGameTime(world).TotalTurns = query.FirstRaidTurn(spawnerAppearTurn)
 	require.NoError(t, (&RaidSystem{}).Update(world))

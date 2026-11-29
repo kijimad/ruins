@@ -39,6 +39,17 @@ func FirstRaidTurn(appear consts.Turn) consts.Turn {
 	return consts.Turn(day-1+spawnerFirstRaidDays)*gc.TurnsPerDay + raidStartTurn
 }
 
+// SpawnerTiles は帯の中の壊れていないスポナーの位置を返す
+func SpawnerTiles(world w.World) []consts.Coord[consts.Tile] {
+	var out []consts.Coord[consts.Tile]
+	q := ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
+	for q.Next() {
+		_, g := q.Get()
+		out = append(out, g.Coord)
+	}
+	return out
+}
+
 // AdvancePast は経過ターン at が turn より前なら、turn 以後になるまで SpawnerRaidEvery ずつ進めて返す。過ぎた襲撃の時を
 // 次の周期の時にそろえる
 func AdvancePast(at, turn consts.Turn) consts.Turn {

@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -141,4 +142,89 @@ func TestFindSpawnerTile_帯が小さく北に余地が無ければ北の端の1
 	require.True(t, ok)
 	assert.Less(t, at.Y, consts.Tile(24), "北の端の1チャンクに置く")
 	assert.GreaterOrEqual(t, int(world.Components.GridElement.Get(player).Y-at.Y), int(spawnerFallbackGap), "的の目の前には置かない")
+}
+
+func TestIsNestSite(t *testing.T) {
+	t.Parallel()
+	const size = 20
+	at := func(x, y int) consts.Coord[consts.Tile] {
+		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+	}
+	tests := []struct {
+		name  string
+		setup func(t *testing.T, world w.World)
+		want  bool
+	}{
+		{"開けた所なら置ける", func(*testing.T, w.World) {}, true},
+		{"扉があれば置かない", func(t *testing.T, world w.World) {
+			t.Helper()
+			_, err := lifecycle.SpawnDoor(world, at(15, 15), gc.DoorOrientationHorizontal)
+			require.NoError(t, err)
+		}, false},
+		{"通れない地形のタイルがあれば置かない", func(t *testing.T, world w.World) {
+			t.Helper()
+			_, err := lifecycle.SpawnTile(world, "wall_rubble_1", 15, 15, nil)
+			require.NoError(t, err)
+		}, false},
+		{"キャラクターがいれば置かない", func(t *testing.T, world w.World) {
+			t.Helper()
+			_, err := lifecycle.SpawnEnemy(world, at(15, 15), "stray_dog")
+			require.NoError(t, err)
+		}, false},
+		{"床のアイテムがあれば置かない", func(t *testing.T, world w.World) {
+			t.Helper()
+			_, err := lifecycle.SpawnFieldItem(world, "wooden_sword", 15, 15, 1)
+			require.NoError(t, err)
+		}, false},
+		{"ほかのスポナーが近ければ置かない", func(t *testing.T, world w.World) {
+			t.Helper()
+			_, err := lifecycle.SpawnEnemySpawner(world, at(40, 20), 0)
+			require.NoError(t, err)
+		}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: 60, TileHeight: 60}))
+			tt.setup(t, world)
+			assert.Equal(t, tt.want, isNestSite(world, 10, 10, size, size, filledContainers(world)))
+		})
+	}
+
+	t.Run("帯の端からはみ出せば置かない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: 60, TileHeight: 60}))
+		assert.False(t, isNestSite(world, 45, 10, size, size, filledContainers(world)))
+	})
+}
+
+func TestEnemySpawnerSystem_巣の建物を置ける区画が無ければ開けた地面にスポナーだけを置く(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 15), &overworld.NewGameParams{RunSeed: 42})
+	require.NoError(t, drv.Start(world))
+	center := query.RaidTargets(world)[0]
+	// 北の帯に床のアイテムを細かく撒き、どの区画にも巣の建物を置けなくする。アイテムは通れるので開けた地面は残る
+	for y := center.Y - 8*24; y < center.Y-4*24; y += 6 {
+		for x := consts.Tile(0); x < 5*24; x += 6 {
+			if y > 0 {
+				_, err := lifecycle.SpawnFieldItem(world, "wooden_sword", x, y, 1)
+				require.NoError(t, err)
+			}
+		}
+	}
+	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
+
+	require.NoError(t, (&EnemySpawnerSystem{}).Update(world))
+
+	spawners := spawnerEntities(world)
+	require.Len(t, spawners, 1)
+	crates := 0
+	q := ecs.NewFilter1[gc.RawID](world.ECS).Query()
+	for q.Next() {
+		if q.Get().ID == "ammo_crate" {
+			crates++
+		}
+	}
+	assert.Equal(t, 0, crates, "巣の建物は置かない")
 }

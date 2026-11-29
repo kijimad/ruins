@@ -42,6 +42,8 @@ const (
 	spawnerMaxCap = 60
 	// spawnerInitialShare は、現れる時に置く最初の敵を上限の何分の1にするか
 	spawnerInitialShare = 3
+	// spawnerGuardShare は、襲撃の時にスポナーの守りとして残す巣の敵を上限の何分の1にするか
+	spawnerGuardShare = 4
 )
 
 // EnemySpawnerSystem はスポナーを出し、スポナーが敵を足す。スポナーの現れる夜明けに、的から北へ離れた開けた地面に
@@ -130,6 +132,7 @@ func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn
 		return ecs.Entity{}, false, err
 	}
 	width, height := size.X, size.Y
+	filled := filledContainers(world)
 	for range spawnerTries {
 		c, ok := northTile(world, center)
 		if !ok {
@@ -137,7 +140,7 @@ func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn
 		}
 		// スポナーが引いたマスに来るように絵の左上を決める
 		ox, oy := c.X-anchor.X, c.Y-anchor.Y
-		if !isNestSite(world, ox, oy, width, height) {
+		if !isNestSite(world, ox, oy, width, height, filled) {
 			continue
 		}
 		if err := overworld.PlaceFacilityAt(world, nestFacility, ox, oy, nestDanger(world, c), seed); err != nil {
@@ -154,9 +157,9 @@ func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn
 }
 
 // isNestSite は (ox, oy) を左上とする幅 width、高さ height の区画に、巣の建物を置けるかを返す。帯の中に収まり、通れない
-// 地形のタイルも扉もキャラクターも無く、ほかのスポナーから nestSpacing 以上離れている区画だけを選ぶ。既にある建物を
-// 壊さず、湧いた敵を消さないため
-func isNestSite(world w.World, ox, oy, width, height consts.Tile) bool {
+// 地形のタイルも扉もキャラクターも、床のアイテムも、中身の入った収納 filled も無く、ほかのスポナーから nestSpacing 以上
+// 離れている区画だけを選ぶ。既にある建物を壊さず、湧いた敵を消さず、プレイヤーが置いていった物を黙って消さないため
+func isNestSite(world w.World, ox, oy, width, height consts.Tile, filled map[ecs.Entity]bool) bool {
 	si := query.GetSpatialIndex(world)
 	if si == nil || ox < 1 || oy < 1 || ox+width > si.MapWidth-1 || oy+height > si.MapHeight-1 {
 		return false
@@ -168,7 +171,7 @@ func isNestSite(world w.World, ox, oy, width, height consts.Tile) bool {
 				return false
 			}
 			for _, e := range query.GetEntitiesAt(world, x, y) {
-				if world.Components.Door.Has(e) {
+				if world.Components.Door.Has(e) || world.Components.Item.Has(e) || filled[e] {
 					return false
 				}
 				if world.Components.Tile.Has(e) && world.Components.Passage.Has(e) && !world.Components.Passage.Get(e).Passable {
@@ -178,6 +181,16 @@ func isNestSite(world w.World, ox, oy, width, height consts.Tile) bool {
 		}
 	}
 	return farFromSpawners(world, consts.Coord[consts.Tile]{X: ox + width/2, Y: oy + height/2})
+}
+
+// filledContainers は中身の入った収納の実体の集合を返す
+func filledContainers(world w.World) map[ecs.Entity]bool {
+	out := map[ecs.Entity]bool{}
+	q := ecs.NewFilter1[gc.LocationInStorage](world.ECS).Query()
+	for q.Next() {
+		out[q.Get().Owner] = true
+	}
+	return out
 }
 
 // farFromSpawners は c が帯の中のどのスポナーからも nestSpacing 以上離れているかを返す。巣が重なると、湧かせるマスを

@@ -3,7 +3,7 @@ id = "nest"
 description = "巣"
 
 [palette.terrain]
-"," = "dirt_tundra"
+"," = "ground"
 "#" = "wall_rubble_1"
 "." = "scorched_ground"
 "~" = "crater_ground"

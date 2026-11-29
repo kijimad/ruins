@@ -27,8 +27,6 @@ var (
 	errFacilityOverPlayer = errors.New("facility rect contains the player or the cube")
 	// errFacilityNoAnchor は、施設の絵に狙った置物が無いことを表す
 	errFacilityNoAnchor = errors.New("facility has no anchor prop")
-	// errFacilityGroundCell は、帯ができた後に置く施設の絵に下地を残すマスがあることを表す
-	errFacilityGroundCell = errors.New("facility placed at runtime has a ground cell")
 )
 
 // planFacility は施設 fac の絵を1枚選んで展開する。絵は入口を北に向けて描いてあり、rng で半々に左へ90度回して入口を西の街路へ向ける。左右の反転も半々で選ぶ

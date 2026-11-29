@@ -97,6 +97,7 @@ func (st *OverworldMapState) OnStart(world w.World) error {
 		world.Resources.RawMaster, sb.RunSeed, sb.NorthIndex, sb.SpawnChunkY(), sb.ChunkW, sb.ChunkH,
 		area, playerTile, hasPlayer, query.CubeTiles(world), query.DiscoveredChunks(world, sb),
 	)
+	st.view.MarkNests(world.Resources.RawMaster, sb.NorthIndex, sb.ChunkW, sb.ChunkH, area, query.SpawnerTiles(world))
 
 	// カメラ不在時は北を既定にする
 	st.facing = 0
