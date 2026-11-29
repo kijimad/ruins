@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"math"
 	"sort"
 	"sync"
 
@@ -170,8 +171,19 @@ func (sys *Render3DSystem) Draw(world w.World, screen *ebiten.Image) error {
 	if err != nil {
 		return err
 	}
-	sys.emit(screen, quads, projector)
-	return nil
+	fog, err := sys.fogOf(world)
+	if err != nil {
+		return err
+	}
+	if fog.enabled {
+		screen.Fill(color.RGBA{R: colorByte(fog.color[0]), G: colorByte(fog.color[1]), B: colorByte(fog.color[2]), A: 0xff})
+	}
+	return sys.emit(screen, quads, projector, fog)
+}
+
+// colorByte は 0..1 の色の成分を 0..255 へ写す。
+func colorByte(v float64) uint8 {
+	return uint8(math.Round(min(max(v, 0), 1) * 0xff))
 }
 
 // buildScene は投影とクアッド列を組み立てる。Draw の幾何を1箇所に集約する。
@@ -832,9 +844,14 @@ func sortQuadsByDepth(quads []r3quad, depth func(render3d.Vec) float64) {
 }
 
 // emit はクアッドを奥行き順の添字で辿り、アトラスが変わる境目でバッチに分けて描く。
-// 頂点バッファはフレーム間で使い回す。
-func (sys *Render3DSystem) emit(screen *ebiten.Image, quads []r3quad, projector render3d.Projector) {
+// 頂点ごとに霧の濃さを持たせ、霧のシェーダで色を霧の色へ寄せる。頂点バッファはフレーム間で使い回す。
+func (sys *Render3DSystem) emit(screen *ebiten.Image, quads []r3quad, projector render3d.Projector, fog sceneFog) error {
+	shader, err := fogShader()
+	if err != nil {
+		return err
+	}
 	sortQuadsByDepth(quads, projector.Depth)
+	uniforms := map[string]any{"FogColor": []float32{float32(fog.color[0]), float32(fog.color[1]), float32(fog.color[2])}}
 
 	verts := sys.verts[:0]
 	inds := sys.inds[:0]
@@ -843,7 +860,9 @@ func (sys *Render3DSystem) emit(screen *ebiten.Image, quads []r3quad, projector 
 		if len(inds) == 0 || curAtlas == nil {
 			return
 		}
-		screen.DrawTriangles(verts, inds, curAtlas, &ebiten.DrawTrianglesOptions{})
+		op := &ebiten.DrawTrianglesShaderOptions{Uniforms: uniforms}
+		op.Images[0] = curAtlas
+		screen.DrawTrianglesShader(verts, inds, shader, op)
 		verts = verts[:0]
 		inds = inds[:0]
 	}
@@ -855,18 +874,19 @@ func (sys *Render3DSystem) emit(screen *ebiten.Image, quads []r3quad, projector 
 			flush()
 			curAtlas = q.atlas
 		}
-		sys.emitQuad(&verts, &inds, q, projector.Point)
+		sys.emitQuad(&verts, &inds, q, projector.Point, fog)
 	}
 	flush()
 	sys.verts = verts
 	sys.inds = inds
+	return nil
 }
 
 // maxVertsPerBatch は1回の DrawTriangles へ積む頂点数の上限。インデックスが uint16 なので 65535 まで。
 const maxVertsPerBatch = 65535
 
 // emitQuad は1クアッドを三角形2枚として頂点バッファへ積む。画面外の頂点があれば捨てる。
-func (sys *Render3DSystem) emitQuad(verts *[]ebiten.Vertex, inds *[]uint16, q *r3quad, project func(render3d.Vec) (consts.Coord[consts.ScreenPixel], bool)) {
+func (sys *Render3DSystem) emitQuad(verts *[]ebiten.Vertex, inds *[]uint16, q *r3quad, project func(render3d.Vec) (consts.Coord[consts.ScreenPixel], bool), fog sceneFog) {
 	var sp [4]consts.Coord[consts.ScreenPixel]
 	for k, p := range q.p {
 		screenPos, ok := project(p)
@@ -882,6 +902,7 @@ func (sys *Render3DSystem) emitQuad(verts *[]ebiten.Vertex, inds *[]uint16, q *r
 			DstX: float32(sp[k].X), DstY: float32(sp[k].Y),
 			SrcX: float32(q.uv[k][0]), SrcY: float32(q.uv[k][1]),
 			ColorR: cr, ColorG: cg, ColorB: cb, ColorA: ca,
+			Custom0: float32(fog.amount(q.p[k])),
 		})
 	}
 	*inds = append(*inds, b, b+1, b+2, b, b+2, b+3)

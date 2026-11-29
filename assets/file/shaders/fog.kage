@@ -1,0 +1,11 @@
+//kage:unit pixels
+
+package main
+
+// FogColor は霧の色。頂点の custom.x が霧の濃さで、0 で元の色、1 で霧の色だけになる
+var FogColor vec3
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4, custom vec4) vec4 {
+	c := imageSrc0UnsafeAt(srcPos) * vec4(color.rgb*color.a, color.a)
+	return vec4(mix(c.rgb, FogColor*c.a, custom.x), c.a)
+}
