@@ -35,8 +35,6 @@ type Render3DSystem struct {
 	quads []r3quad
 	verts []ebiten.Vertex
 	inds  []uint16
-	// shaderOp はシェーダの描画の設定。Uniforms の FogColor だけ毎フレーム書き換える
-	shaderOp ebiten.DrawTrianglesShaderOptions
 }
 
 // String は w.Renderer を満たす。
@@ -312,9 +310,6 @@ const rememberedBrightness = 0.6
 // 記憶の明るさは視界の側で 1-DarknessRemembered に抑えてあり、夜の暗さを変えないよう描く側で割り戻して持ち上げる。
 // 明るさの上限が1未満なので、乗算済みアルファの色が不透明度を超えない
 var rememberedColor = scaleCol([3]float64{1, 0.8, 0.55}, rememberedBrightness/(1-float64(DarknessRemembered)))
-
-// sepiaUniform はシェーダへ渡す rememberedColor
-var sepiaUniform = []float32{float32(rememberedColor[0]), float32(rememberedColor[1]), float32(rememberedColor[2])}
 
 // selfMinBrightness は自分の姿の明るさの下限。真っ暗でも自分の居場所を見失わない
 const selfMinBrightness = 0.6
@@ -914,10 +909,10 @@ func (sys *Render3DSystem) emit(screen *ebiten.Image, quads []r3quad, projector 
 	if err != nil {
 		return err
 	}
-	if sys.shaderOp.Uniforms == nil {
-		sys.shaderOp.Uniforms = map[string]any{"Sepia": sepiaUniform}
-	}
-	sys.shaderOp.Uniforms["FogColor"] = []float32{float32(fog.color[0]), float32(fog.color[1]), float32(fog.color[2])}
+	op := &ebiten.DrawTrianglesShaderOptions{Uniforms: map[string]any{
+		"FogColor": []float32{float32(fog.color[0]), float32(fog.color[1]), float32(fog.color[2])},
+		"Sepia":    []float32{float32(rememberedColor[0]), float32(rememberedColor[1]), float32(rememberedColor[2])},
+	}}
 
 	verts := sys.verts[:0]
 	inds := sys.inds[:0]
@@ -926,8 +921,8 @@ func (sys *Render3DSystem) emit(screen *ebiten.Image, quads []r3quad, projector 
 		if len(inds) == 0 || curAtlas == nil {
 			return
 		}
-		sys.shaderOp.Images[0] = curAtlas
-		screen.DrawTrianglesShader(verts, inds, shader, &sys.shaderOp)
+		op.Images[0] = curAtlas
+		screen.DrawTrianglesShader(verts, inds, shader, op)
 		verts = verts[:0]
 		inds = inds[:0]
 	}
