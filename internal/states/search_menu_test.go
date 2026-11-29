@@ -57,7 +57,7 @@ func TestSearchKeys_文字にならないキーとヘルプだけを使う(t *te
 			assert.Equal(t, keybind.Binding{Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"}, b, "ヘルプはほかのメニューと同じ ? で開く")
 			continue
 		}
-		assert.True(t, nonText[b.Key], "文字になるキーを操作に使わない: %v", b.Key)
+		assert.True(t, nonText[b.Key], "文字になるキーを操作に使わない。文字にならないキーなら nonText に足す: %v", b.Key)
 	}
 }
 
@@ -117,15 +117,17 @@ func TestSearchMenuState_文字が変わるとカーソルを先頭へ戻す(t *
 func TestSearchMenuState_DoAction(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name    string
-		query   string
-		action  inputmapper.ActionID
-		want    es.TransType
-		wantRan bool
+		name     string
+		query    string
+		disabled bool
+		action   inputmapper.ActionID
+		want     es.TransType
+		wantRan  bool
 	}{
-		{"Esc で閉じる", "", inputmapper.ActionMenuCancel, es.TransPop, false},
-		{"使えない行は選んでも実行しない", "locked", inputmapper.ActionMenuSelect, es.TransNone, false},
-		{"一致する行が無ければ選んでも何もしない", "turret", inputmapper.ActionMenuSelect, es.TransNone, false},
+		{"Esc で閉じる", "", false, inputmapper.ActionMenuCancel, es.TransPop, false},
+		{"? でキー一覧のヘルプを開く", "", false, inputmapper.ActionOpenKeyHelp, es.TransPush, false},
+		{"カーソルの行が使えなければ選んでも実行しない", "", true, inputmapper.ActionMenuSelect, es.TransNone, false},
+		{"一致する行が無ければ選んでも何もしない", "turret", false, inputmapper.ActionMenuSelect, es.TransNone, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -133,7 +135,7 @@ func TestSearchMenuState_DoAction(t *testing.T) {
 			world := testutil.InitTestWorld(t, testutil.WithUI())
 			ran := false
 			st := NewSearchMenu(func(w.World) []Choice {
-				return []Choice{{Label: "Spawn prop: locked door", Disabled: true, Run: func(w.World) (es.Transition[w.World], error) {
+				return []Choice{{Label: "Spawn prop: door", Run: func(w.World) (es.Transition[w.World], error) {
 					ran = true
 					return es.Transition[w.World]{Type: es.TransPop}, nil
 				}}}
@@ -143,6 +145,10 @@ func TestSearchMenuState_DoAction(t *testing.T) {
 			st.query = tt.query
 			_, err := st.Update(world)
 			require.NoError(t, err)
+			if tt.disabled {
+				require.Equal(t, 0, st.cursor())
+				st.matches[0].Disabled = true
+			}
 
 			tr, err := st.DoAction(world, tt.action)
 

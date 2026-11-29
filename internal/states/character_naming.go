@@ -116,7 +116,7 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 	return st.ConsumeTransition(), nil
 }
 
-// readTextInput は今フレームの文字入力と Backspace を current へ反映する
+// readTextInput は今フレームの文字入力と Backspace を current へ反映する。reserved に含むどの文字も足さない
 func readTextInput(current string, maxLen int, reserved string) (string, bool) {
 	text, changed := appendText(current, ebiten.AppendInputChars(nil), maxLen, reserved)
 	if input.GetSharedKeyboardInput().IsKeyPressedWithRepeat(ebiten.KeyBackspace) && text != "" {
