@@ -13,9 +13,6 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// groundFallbackTile は下地を残すマスにタイルが無い時に置くタイル
-const groundFallbackTile = "dirt_tundra"
-
 // FacilityAnchor は施設 fac の絵の大きさと、置物 prop の絵の中の位置を返す
 func FacilityAnchor(fac string, seed uint64, prop string) (size, at consts.Coord[consts.Tile], err error) {
 	cells, err := facilityCells(fac, seed)
@@ -88,7 +85,6 @@ func keepGroundTiles(world w.World, tiles map[gc.GridElement]ecs.Entity, cells [
 			if cell.Terrain != maptemplate.GroundTerrain {
 				continue
 			}
-			out[y][x].Terrain = groundFallbackTile
 			e, ok := tiles[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: ox + consts.Tile(x), Y: oy + consts.Tile(y)}}]
 			if ok && world.ECS.Alive(e) && world.Components.RawID.Has(e) {
 				out[y][x].Terrain = world.Components.RawID.Get(e).ID

@@ -74,7 +74,7 @@ func TestKeepGroundTiles_下地のマスに今あるタイルを置き直す(t *
 
 	got := keepGroundTiles(world, (&tileIndex{world: world, loX: 0, hiX: 3}).get(), cells, 0, 0)
 
-	assert.Equal(t, []string{"snow", groundFallbackTile, "wall_rubble_1"}, []string{got[0][0].Terrain, got[0][1].Terrain, got[0][2].Terrain},
-		"今あるタイルを残し、無ければ土にし、下地でないマスは絵のタイルのまま")
+	assert.Equal(t, []string{"snow", maptemplate.GroundTerrain, "wall_rubble_1"}, []string{got[0][0].Terrain, got[0][1].Terrain, got[0][2].Terrain},
+		"今あるタイルを置き直し、タイルが無いマスは下地のまま、下地でないマスは絵のタイルのまま")
 	assert.Equal(t, maptemplate.GroundTerrain, cells[0][0].Terrain, "読み込んだ絵は書き換えない")
 }
