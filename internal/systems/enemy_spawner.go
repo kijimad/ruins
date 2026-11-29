@@ -159,14 +159,14 @@ func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn
 }
 
 // nestChunks は中心 center から北へ spawnerMinChunks から spawnerMaxChunks チャンクの間の、荒れ地のチャンクを帯ローカルの
-// チャンク座標で返す。北に余地が無ければ帯の北の端の行から選ぶ
+// チャンク座標で返す。北に余地が無ければ返さず、開けた地面に置く道筋に任せる
 func nestChunks(world w.World, center consts.Coord[consts.Tile]) []consts.Coord[consts.Chunk] {
 	sb := query.GetSeamlessBand(world)
 	row := consts.Chunk(int(center.Y) / int(sb.ChunkH))
 	col := consts.Chunk(int(center.X) / int(sb.ChunkW))
 	lo, hi := max(row-spawnerMaxChunks, 0), row-spawnerMinChunks
 	if hi < lo {
-		lo, hi = 0, 0
+		return nil
 	}
 	var out []consts.Coord[consts.Chunk]
 	for r := lo; r <= hi; r++ {

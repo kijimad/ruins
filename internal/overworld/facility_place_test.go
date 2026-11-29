@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -77,83 +78,106 @@ func TestKeepGroundTiles_下地のマスに今あるタイルを置き直す(t *
 	assert.Equal(t, maptemplate.GroundTerrain, cells[0][0].Terrain, "読み込んだ絵は書き換えない")
 }
 
-func TestNestFacility_入口は1つでスポナーと報酬を奥で守る(t *testing.T) {
-	t.Parallel()
-	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	cells, err := facilityCells("nest", 1)
-	require.NoError(t, err)
-	type cell = consts.Coord[consts.Tile]
-	in := func(c cell) bool { return c.Y >= 0 && int(c.Y) < len(cells) && c.X >= 0 && int(c.X) < len(cells[c.Y]) }
-	outside := func(c cell) bool { return in(c) && cells[c.Y][c.X].Terrain == maptemplate.GroundTerrain }
-	walkable := func(c cell) bool {
-		if !in(c) || outside(c) || cells[c.Y][c.X].Prop != "" {
-			return false
-		}
-		tile, err := raw.GetTile(raws, cells[c.Y][c.X].Terrain)
-		require.NoError(t, err)
-		return tile.Passable != nil
+// nestGrid は巣の絵のマスを、ゲームと同じく8方向で、縦横の隣がどちらも塞がった斜めは抜けない決まりで歩く
+type nestGrid struct {
+	t     *testing.T
+	raws  rawschema.Raws
+	cells [][]maptemplate.MapCell
+}
+
+var (
+	nestSides = []consts.Coord[consts.Tile]{{X: 0, Y: -1}, {X: 0, Y: 1}, {X: -1, Y: 0}, {X: 1, Y: 0}}
+	nestDirs  = append([]consts.Coord[consts.Tile]{{X: -1, Y: -1}, {X: 1, Y: -1}, {X: -1, Y: 1}, {X: 1, Y: 1}}, nestSides...)
+)
+
+func (g nestGrid) in(c consts.Coord[consts.Tile]) bool {
+	return c.Y >= 0 && int(c.Y) < len(g.cells) && c.X >= 0 && int(c.X) < len(g.cells[c.Y])
+}
+
+func (g nestGrid) at(c consts.Coord[consts.Tile]) maptemplate.MapCell { return g.cells[c.Y][c.X] }
+
+func (g nestGrid) outside(c consts.Coord[consts.Tile]) bool {
+	return g.in(c) && g.at(c).Terrain == maptemplate.GroundTerrain
+}
+
+func (g nestGrid) walkable(c consts.Coord[consts.Tile]) bool {
+	if !g.in(c) || g.outside(c) || g.at(c).Prop != "" {
+		return false
 	}
-	dirs := []cell{{X: 0, Y: -1}, {X: 0, Y: 1}, {X: -1, Y: 0}, {X: 1, Y: 0}}
-	var spawner cell
-	var loot, entrances []cell
-	for y, row := range cells {
-		for x, c := range row {
-			at := cell{X: consts.Tile(x), Y: consts.Tile(y)}
-			switch c.Prop {
-			case "enemy_spawner":
-				spawner = at
-			case "ammo_crate", "medicine_cabinet":
-				loot = append(loot, at)
-			}
-			if walkable(at) && slices.ContainsFunc(dirs, func(d cell) bool { return outside(at.Add(d)) }) {
-				entrances = append(entrances, at)
-			}
-		}
+	tile, err := raw.GetTile(g.raws, g.at(c).Terrain)
+	require.NoError(g.t, err)
+	return tile.Passable != nil
+}
+
+func (g nestGrid) step(from, d consts.Coord[consts.Tile]) bool {
+	if d.X != 0 && d.Y != 0 && !g.walkable(from.Add(consts.Coord[consts.Tile]{X: d.X})) && !g.walkable(from.Add(consts.Coord[consts.Tile]{Y: d.Y})) {
+		return false
 	}
-	// reach は入口から、avoid を通らずに歩いて隣に着ける置物の位置を返す
-	reach := func(avoid func(cell) bool) map[cell]bool {
-		seen := map[cell]bool{}
-		queue := append([]cell{}, entrances...)
-		for _, e := range entrances {
-			seen[e] = true
-		}
-		touched := map[cell]bool{}
-		for len(queue) > 0 {
-			cur := queue[0]
-			queue = queue[1:]
-			for _, d := range dirs {
-				next := cur.Add(d)
-				if in(next) && cells[next.Y][next.X].Prop != "" {
-					touched[next] = true
-				}
-				if seen[next] || !walkable(next) || avoid(next) {
-					continue
-				}
+	return g.walkable(from.Add(d))
+}
+
+// reach は starts から avoid を通らずに歩いて、隣に着ける置物の位置を返す
+func (g nestGrid) reach(starts []consts.Coord[consts.Tile], avoid func(consts.Coord[consts.Tile]) bool) map[consts.Coord[consts.Tile]]bool {
+	seen := map[consts.Coord[consts.Tile]]bool{}
+	for _, s := range starts {
+		seen[s] = true
+	}
+	queue := append([]consts.Coord[consts.Tile]{}, starts...)
+	touched := map[consts.Coord[consts.Tile]]bool{}
+	for len(queue) > 0 {
+		cur := queue[0]
+		queue = queue[1:]
+		for _, d := range nestDirs {
+			next := cur.Add(d)
+			if g.in(next) && g.at(next).Prop != "" {
+				touched[next] = true
+			}
+			if !seen[next] && g.step(cur, d) && !avoid(next) {
 				seen[next] = true
 				queue = append(queue, next)
 			}
 		}
-		return touched
 	}
-	crater := func(c cell) bool { return cells[c.Y][c.X].Terrain == "crater_ground" }
+	return touched
+}
 
-	assert.Equal(t, []cell{{X: 2, Y: 3}, {X: 3, Y: 3}}, entrances, "入口は1つだけ")
-	all := reach(func(cell) bool { return false })
-	assert.True(t, all[spawner], "入口からスポナーへ着ける")
-	for _, l := range loot {
-		assert.True(t, all[l], "入口から報酬へ着ける: %v", l)
+// TestNestFacility_入口は1つでスポナーと報酬を奥で守る は、スポナーの縦横の隣がクレーターである前提で、スポナーの部屋を
+// 避けて歩いた時にスポナーにも報酬にも着かないことを確かめる
+func TestNestFacility_入口は1つでスポナーと報酬を奥で守る(t *testing.T) {
+	t.Parallel()
+	cells, err := facilityCells("nest", 1)
+	require.NoError(t, err)
+	g := nestGrid{t: t, raws: testutil.InitTestWorld(t).Resources.RawMaster, cells: cells}
+	var spawner consts.Coord[consts.Tile]
+	var loot, entrances []consts.Coord[consts.Tile]
+	for y, row := range cells {
+		for x, c := range row {
+			at := consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+			if c.Prop == "enemy_spawner" {
+				spawner = at
+			} else if c.Prop != "" {
+				loot = append(loot, at)
+			}
+			if g.walkable(at) && slices.ContainsFunc(nestDirs, func(d consts.Coord[consts.Tile]) bool { return g.outside(at.Add(d)) }) {
+				entrances = append(entrances, at)
+			}
+		}
 	}
-	bypass := reach(crater)
-	assert.False(t, bypass[spawner], "スポナーの部屋を通らないとスポナーに着かない")
+	require.NotEmpty(t, entrances)
+	crater := func(c consts.Coord[consts.Tile]) bool { return g.at(c).Terrain == "crater_ground" }
+	all := g.reach(entrances, func(consts.Coord[consts.Tile]) bool { return false })
+	bypass := g.reach(entrances, crater)
+
+	assert.Len(t, entrances, 2, "入口は2マスの1か所だけ")
+	assert.Equal(t, entrances[0].Add(consts.Coord[consts.Tile]{X: 1}), entrances[1], "入口のマスは並んで1つの塊になる")
+	assert.True(t, all[spawner] && !bypass[spawner], "スポナーには、スポナーの部屋を通らないと着かない")
 	for _, l := range loot {
-		assert.False(t, bypass[l], "スポナーの部屋を通らないと報酬に着かない: %v", l)
+		assert.True(t, all[l] && !bypass[l], "報酬には、スポナーの部屋を通らないと着かない: %v", l)
 	}
 	for y, row := range cells {
 		for x := range row {
-			at := cell{X: consts.Tile(x), Y: consts.Tile(y)}
-			if geometry.ChebyshevDistance(at, spawner) <= int(consts.TerritorialRadius) {
-				assert.False(t, outside(at), "縄張りは囲いの内側に収まる: %v", at)
-			}
+			at := consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+			assert.False(t, geometry.ChebyshevDistance(at, spawner) <= int(consts.TerritorialRadius) && g.outside(at), "縄張りは囲いの内側に収まる: %v", at)
 		}
 	}
 }
