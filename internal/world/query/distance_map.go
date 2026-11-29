@@ -51,8 +51,8 @@ func GetPlayerDistanceMap(world w.World) *gc.DistanceMap {
 // distanceRule は距離の地図の重みの規則。重みを Spread の前提の 1 か gc.DistanceMapObstacleCost か通れないかに閉じるため、
 // 数でなく真偽で選ぶ
 type distanceRule struct {
-	// breakProps なら HP を持つ通れない置物のマスを重み gc.DistanceMapObstacleCost で通れるものにする。スポナーは HP を
-	// 持っていても通れないままにする。地図の道にスポナーが入らないので、襲撃の群れはスポナーを殴らずに回り道を下る
+	// breakProps なら HP を持つ通れない置物のマスを重み gc.DistanceMapObstacleCost で通れるものにする。スポナーは通れない
+	// ままにし、群れが殴らずに回り道を下るようにする
 	breakProps bool
 	// avoidAllies なら FactionAlly のプレイヤー側のマスも重み gc.DistanceMapObstacleCost にし、偽なら重み1にする
 	avoidAllies bool

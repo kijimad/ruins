@@ -17,21 +17,20 @@ import (
 )
 
 const (
-	// nestEnemyTable は巣の敵の種類を引く raw の敵の表。1マスに1体ずつ湧かせるので、表の pack は見ない
+	// nestEnemyTable は巣の敵の種類を引く raw の敵の表
 	nestEnemyTable = "nest"
 	// nestFacility は巣の建物の絵の施設の id
 	nestFacility = "nest"
 	// nestSpawnerProp は巣の建物の絵の中で、スポナーにする置物の id
 	nestSpawnerProp = "enemy_spawner"
-	// nestSpacing は巣どうしを離すチェビシェフ距離。巣の建物の区画と縄張りが重ならない
+	// nestSpacing は巣どうしを離すチェビシェフ距離
 	nestSpacing consts.Tile = 30
-	// spawnerMinChunks と spawnerMaxChunks は、的から北へスポナーを置く距離のチャンク数。最小は、襲撃の群れが拠点へ
-	// 着くまでに支度する手数を残す。北に置くのは、北へ発って逃げる時にスポナーを帯の外へ流すまでの距離を長くするため
+	// spawnerMinChunks と spawnerMaxChunks は、的から北へスポナーを置く距離のチャンク数
 	spawnerMinChunks = 5
 	spawnerMaxChunks = 7
-	// spawnerSideChunks は、的から東西へずらしてよいチャンク数。北へは5チャンク以上離すので、知らせる方角はいつも北になる
+	// spawnerSideChunks は、的から東西へずらしてよいチャンク数
 	spawnerSideChunks = 2
-	// spawnerFallbackGap は、帯が小さく北の端の1チャンクから探す時に、的から離すタイル数。スポナーと最初の敵を目の前に置かない
+	// spawnerFallbackGap は、帯が小さく北に余地が無い時に的から離すタイル数
 	spawnerFallbackGap consts.Tile = 20
 	// spawnerTries はスポナーを置くマスを探す回数
 	spawnerTries = 200
@@ -46,9 +45,7 @@ const (
 	spawnerGuardShare = 4
 )
 
-// EnemySpawnerSystem はスポナーを出し、スポナーが敵を足す。スポナーの現れる夜明けに、的から北へ離れた開けた地面に
-// スポナーと最初の敵を置き、北に現れたと知らせる。帯の中のスポナーは、次に足す時を迎えるたびに上限まで敵を1体ずつ足す。
-// どれも地上が現ステージのときだけ働かせる
+// EnemySpawnerSystem はスポナーを出し、スポナーが敵を足す。地上が現ステージのときだけ働く
 type EnemySpawnerSystem struct{}
 
 // String はシステム名を返す
@@ -74,7 +71,7 @@ func (sys *EnemySpawnerSystem) Update(world w.World) error {
 		if sp.NextSpawn > turn {
 			continue
 		}
-		// 過ぎた分をまとめて足すと上限まで一度に埋まるので、1回だけ足して次に足す時を今より後へ進める
+		// まとめて足すと上限まで一度に埋まるので、過ぎた分は1回だけ足す
 		for sp.NextSpawn <= turn {
 			sp.NextSpawn += lifecycle.SpawnerAddEvery
 		}
@@ -91,7 +88,7 @@ func (sys *EnemySpawnerSystem) Update(world w.World) error {
 	return nil
 }
 
-// appearSpawner は的から北へ離れた開けた地面にスポナーと最初の敵を置き、北に現れたと知らせる。置けるマスが無ければ何もしない
+// appearSpawner は的から北にスポナーと最初の敵を置いて知らせる。巣の建物を置けなければ開けた地面にスポナーだけを置く
 func appearSpawner(world w.World, turn consts.Turn) error {
 	targets := query.RaidTargets(world)
 	if len(targets) == 0 {
@@ -122,8 +119,7 @@ func appearSpawner(world w.World, turn consts.Turn) error {
 	return nil
 }
 
-// placeNest は中心 center から北の区域に、巣の建物の絵を1枚置き、絵の中のスポナーの置物をスポナーにする。建物の壁や扉、
-// キャラクター、ほかのスポナーの巣に重ならない区画が見つからなければ、置かずに false を返す
+// placeNest は的から北に巣の建物の絵を置き、絵の中の置物をスポナーにする。置ける区画が無ければ false を返す
 func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn) (ecs.Entity, bool, error) {
 	rng := world.Resources.Config.RNG
 	seed := rng.Uint64()
@@ -139,7 +135,6 @@ func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn
 		if !ok {
 			return ecs.Entity{}, false, nil
 		}
-		// スポナーが引いたマスに来るように絵の左上を決める
 		ox, oy := c.X-anchor.X, c.Y-anchor.Y
 		if !isNestSite(world, at, ox, oy, width, height, filled) {
 			continue
@@ -157,10 +152,8 @@ func placeNest(world w.World, center consts.Coord[consts.Tile], turn consts.Turn
 	return ecs.Entity{}, false, nil
 }
 
-// isNestSite は (ox, oy) を左上とする幅 width、高さ height の区画に、巣の建物を置けるかを返す。帯の中に収まり、通れない
-// 地形のタイルも扉もキャラクターも、床のアイテムも、中身の入った収納 filled も無く、ほかのスポナーから nestSpacing 以上
-// 離れている区画だけを選ぶ。既にある建物を壊さず、湧いた敵を消さず、プレイヤーが置いていった物を黙って消さないため。
-// マスごとの実体は at から引く。安い検査を先に回し、マスを調べるのは最後にする
+// isNestSite は区画に巣の建物を置けるかを返す。通れない地形、扉、キャラクター、床のアイテム、中身の入った収納のある区画と、
+// ほかのスポナーに近い区画には置かない
 func isNestSite(world w.World, at map[consts.Coord[consts.Tile]][]ecs.Entity, ox, oy, width, height consts.Tile, filled map[ecs.Entity]bool) bool {
 	si := query.GetSpatialIndex(world)
 	if si == nil || ox < 1 || oy < 1 || ox+width > si.MapWidth-1 || oy+height > si.MapHeight-1 {
@@ -188,8 +181,7 @@ func isNestSite(world w.World, at map[consts.Coord[consts.Tile]][]ecs.Entity, ox
 	return true
 }
 
-// entitiesByTile は現ステージの位置を持つ実体を、マスごとにまとめて返す。区画を何度も試す時に、マスごとの全件走査を
-// 繰り返さないよう、1回だけ集める
+// entitiesByTile は位置を持つ実体をマスごとにまとめて返す
 func entitiesByTile(world w.World) map[consts.Coord[consts.Tile]][]ecs.Entity {
 	out := map[consts.Coord[consts.Tile]][]ecs.Entity{}
 	q := query.ActiveFilter1[gc.GridElement](world).Query()
@@ -210,8 +202,7 @@ func filledContainers(world w.World) map[ecs.Entity]bool {
 	return out
 }
 
-// farFromSpawners は c が帯の中のどのスポナーからも nestSpacing 以上離れているかを返す。巣が重なると、湧かせるマスを
-// 取り合い、1つの大きな巣に見える
+// farFromSpawners は c がどのスポナーからも nestSpacing 以上離れているかを返す
 func farFromSpawners(world w.World, c consts.Coord[consts.Tile]) bool {
 	q := query.ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
@@ -238,8 +229,7 @@ func findPlacedSpawner(world w.World, ox, oy, width, height consts.Tile) (ecs.En
 	return ecs.Entity{}, false
 }
 
-// findSpawnerTile は中心 center から北で、スポナーを1つだけ置ける開けた地面を探す。巣の建物を置ける区画が無い時に使う。
-// スポナーは通れないので、周りの8マスも空いている所にだけ置き、通路を塞がない
+// findSpawnerTile は的から北で、周りの8マスも空いた開けた地面を探す
 func findSpawnerTile(world w.World, center consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], bool) {
 	for range spawnerTries {
 		c, ok := northTile(world, center)
@@ -253,8 +243,8 @@ func findSpawnerTile(world w.World, center consts.Coord[consts.Tile]) (consts.Co
 	return consts.Coord[consts.Tile]{}, false
 }
 
-// northTile は中心 center から北へ spawnerMinChunks から spawnerMaxChunks チャンクの間のマスを1つ引く。帯が小さく北に
-// その余地が無い時は、帯の北の端の1チャンクのうち、中心から spawnerFallbackGap 以上北から引く
+// northTile は中心 center から北へ spawnerMinChunks から spawnerMaxChunks チャンクの間のマスを1つ引く。北に余地が無ければ
+// 帯の北の端の1チャンクから引く
 func northTile(world w.World, center consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], bool) {
 	si := query.GetSpatialIndex(world)
 	sb := query.GetSeamlessBand(world)
@@ -291,8 +281,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
 	return true
 }
 
-// addNestEnemies はスポナー spawner の縄張りの中の空いたマスに、巣の敵を count 体まで湧かせる。空いたマスが足りなければ
-// 湧かせられた分だけにする
+// addNestEnemies はスポナーの縄張りの空いたマスに、巣の敵を count 体まで湧かせる
 func addNestEnemies(world w.World, spawner ecs.Entity, count int) error {
 	center := world.Components.GridElement.Get(spawner).Coord
 	table, err := raw.GetEnemyTable(world.Resources.RawMaster, nestEnemyTable)
@@ -329,7 +318,7 @@ func addNestEnemies(world w.World, spawner ecs.Entity, count int) error {
 	return nil
 }
 
-// spawnerCap はスポナー spawner が襲撃1回ぶんに足せる累計の上限を、スポナーの位置の危険度から返す
+// spawnerCap はスポナーが襲撃1回ぶんに足せる累計の上限を返す
 func spawnerCap(world w.World, spawner ecs.Entity) int {
 	danger := nestDanger(world, world.Components.GridElement.Get(spawner).Coord)
 	return min(spawnerBase+spawnerPerDanger*int(danger), spawnerMaxCap)

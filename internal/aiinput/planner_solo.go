@@ -349,8 +349,7 @@ func (rp *soloPlanner) planPatrolAction(world w.World, aiEntity ecs.Entity, solo
 	return waitAction()
 }
 
-// planTerritorialAction は縄張りの中を歩く。追って縄張りの外へ出たまま相手を見失ったら、道を探して縄張りへ戻る。距離が縮む
-// 一歩だけを選ぶと、建物の中では壁の前で止まる。壁か閉じた扉に閉ざされて戻る道が無ければうろつく敵になり、毎手番探し直さない
+// planTerritorialAction は縄張りの中を歩く。縄張りの外で相手を見失ったら、道を探して縄張りへ戻る
 func (rp *soloPlanner) planTerritorialAction(world w.World, aiEntity ecs.Entity, solo *gc.SoloAI, grid *gc.GridElement) *gc.Activity {
 	from := grid.Coord
 	if geometry.ChebyshevDistance(from, solo.Origin) > int(consts.TerritorialRadius) {

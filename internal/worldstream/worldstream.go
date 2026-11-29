@@ -24,7 +24,6 @@ func TranslateAllEntities(world w.World, dx, dy consts.Tile) {
 		grid.X += dx
 		grid.Y += dy
 	}
-	// 縄張りの中心も座標なので、実体と同じだけずらす
 	aq := query.ActiveFilter1[gc.SoloAI](world).Query()
 	for aq.Next() {
 		solo := aq.Get()
@@ -33,9 +32,8 @@ func TranslateAllEntities(world w.World, dx, dy consts.Tile) {
 	}
 }
 
-// ReleaseTerritoriesOutside は縄張りの中心が帯の外、すなわち Y が [0, height) の外へ出た縄張りの敵を、うろつく敵にする。
-// スポナーが帯の外へ流れた後に帯へ残った巣の敵が、帯の端へ寄って立ち尽くさないようにする。スポナーが消えたかを別に
-// 覚えずに、中心が帯の外かで導く
+// ReleaseTerritoriesOutside は縄張りの中心が帯の外へ出た縄張りの敵を、うろつく敵にする。流れたスポナーの巣の敵が帯の端で
+// 立ち尽くさないようにする
 func ReleaseTerritoriesOutside(world w.World, height consts.Tile) {
 	q := query.ActiveFilter1[gc.SoloAI](world).Query()
 	for q.Next() {

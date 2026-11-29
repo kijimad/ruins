@@ -13,11 +13,10 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// groundFallbackTile は、帯ができた後に置く絵の下地を残すマスに、今あるタイルが無い時に置くタイル
+// groundFallbackTile は下地を残すマスにタイルが無い時に置くタイル
 const groundFallbackTile = "dirt_tundra"
 
-// FacilityAnchor は施設 fac の絵を seed で引いた時の幅と高さと、置物 prop の絵の中の位置を返す。絵を置く左上を、その
-// 置物が狙ったマスに来るように決めるのに使う。絵に prop が無ければ errFacilityNoAnchor を返す
+// FacilityAnchor は施設 fac の絵の大きさと、置物 prop の絵の中の位置を返す
 func FacilityAnchor(fac string, seed uint64, prop string) (size, at consts.Coord[consts.Tile], err error) {
 	cells, err := facilityCells(fac, seed)
 	if err != nil {
@@ -34,9 +33,8 @@ func FacilityAnchor(fac string, seed uint64, prop string) (size, at consts.Coord
 	return size, at, fmt.Errorf("facility %q prop %q: %w", fac, prop, errFacilityNoAnchor)
 }
 
-// PlaceFacilityAt は帯ができた後に、施設 fac の絵を1枚、帯の (ox, oy) を左上として置く。区画の中の置物、アイテム、
-// 飾り、キャラクターは先に消し、地形のタイルは絵のタイルに置き換える。絵の下地を残すマスは、今あるタイルをそのまま
-// 残すので、建物の周りが土地の地面になじむ。プレイヤーとキューブがいる区画には置かない
+// PlaceFacilityAt は帯ができた後に、施設 fac の絵を (ox, oy) を左上として置く。区画の中の実体は消し、下地を残すマスには
+// 今あるタイルを置き直す。区画にプレイヤーかキューブがいればエラーを返す
 func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger consts.Danger, seed uint64) error {
 	cells, err := facilityCells(fac, seed)
 	if err != nil {
@@ -80,9 +78,7 @@ func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger const
 	return nil
 }
 
-// keepGroundTiles は絵 cells の下地を残すマスを、(ox, oy) を左上とする区画に今あるタイルで描き直した写しを返す。帯の
-// 生成では土の地面の上にだけ置くので下地をそのまま使えるが、帯ができた後は雪や道の上にも置くので、今あるタイルを
-// 置き直す。タイルが無いマスは groundFallbackTile にする
+// keepGroundTiles は cells の下地を残すマスを、区画に今あるタイルで描き直した写しを返す
 func keepGroundTiles(world w.World, tiles map[gc.GridElement]ecs.Entity, cells [][]maptemplate.MapCell, ox, oy consts.Tile) [][]maptemplate.MapCell {
 	out := make([][]maptemplate.MapCell, len(cells))
 	for y, row := range cells {

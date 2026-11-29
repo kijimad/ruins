@@ -128,9 +128,7 @@ func BuildMacroView(
 	return view
 }
 
-// macroCellOf は帯ローカルなタイル座標 t を、表示範囲 area のローカルのチャンクセルへ移す。表示範囲外なら false を返す。
-// chunkW と chunkH は帯の1チャンクのタイル寸法で、帯が有効なら必ず正なのでゼロ除算しない。X は有界なので絶対チャンク列は
-// タイルを幅で割るだけ。Y は北進ぶん負へずらした絶対チャンク行。帯ローカルの t は非負なので素の整数除算で足りる
+// macroCellOf は帯ローカルなタイル座標 t を、表示範囲 area のローカルのチャンクセルへ移す。表示範囲外なら false を返す
 func macroCellOf(t consts.Coord[consts.Tile], northIndex consts.Chunk, chunkW, chunkH consts.Tile, area MacroRange) (consts.Coord[consts.Chunk], bool) {
 	col := consts.Chunk(int(t.X)/int(chunkW)) - area.OriginX
 	row := consts.Chunk(int(t.Y)/int(chunkH)) - northIndex - area.OriginY
@@ -140,8 +138,7 @@ func macroCellOf(t consts.Coord[consts.Tile], northIndex consts.Chunk, chunkW, c
 	return consts.Coord[consts.Chunk]{}, false
 }
 
-// MarkNests は表示範囲の中で、スポナーのあるチャンクの記号を巣の記号に置き換えて開放する。巣は帯ができた後に現れるので、
-// 位置から決める記号の格子には出ない。まだ行っていない北のチャンクでも、巣の場所を探さずに分かるようにする
+// MarkNests はスポナーのあるチャンクを巣の記号にして開放する。巣は帯ができた後に現れるので、位置から決める記号の格子には出ない
 func (v *MacroView) MarkNests(raws rawschema.Raws, northIndex consts.Chunk, chunkW, chunkH consts.Tile, area MacroRange, nestTiles []consts.Coord[consts.Tile]) {
 	g, ok := glyphByID(raws, nestGlyphID)
 	if !ok {

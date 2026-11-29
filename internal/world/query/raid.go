@@ -7,8 +7,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// spawnerEveryDays はスポナーが現れる間隔と、2回目からの襲撃の間隔の日数。この倍数の日の夜明けに現れる。2つを同じ値に
-// するので、どのスポナーも同じ日に襲撃に来る
+// spawnerEveryDays はスポナーが現れる間隔と、2回目からの襲撃の間隔の日数
 const spawnerEveryDays = 5
 
 // spawnerFirstRaidDays はスポナーが現れてから最初の襲撃までの日数
@@ -50,8 +49,7 @@ func SpawnerTiles(world w.World) []consts.Coord[consts.Tile] {
 	return out
 }
 
-// AdvancePast は経過ターン at が turn より前なら、turn 以後になるまで SpawnerRaidEvery ずつ進めて返す。過ぎた襲撃の時を
-// 次の周期の時にそろえる
+// AdvancePast は at が turn より前なら、turn 以後になるまで SpawnerRaidEvery ずつ進めて返す
 func AdvancePast(at, turn consts.Turn) consts.Turn {
 	for at < turn {
 		at += SpawnerRaidEvery
@@ -66,8 +64,7 @@ func SameDay(a, b consts.Turn) bool {
 	return da == db
 }
 
-// NextRaidTurn は帯の中のスポナーのうち、経過ターン turn 以後で一番近い襲撃の経過ターンを返す。スポナーが持つ次の襲撃の時が
-// 過ぎていれば、襲撃の間隔ずつ進めた時を返す。スポナーが無ければ false を返す
+// NextRaidTurn は帯の中のスポナーのうち、turn 以後で一番近い襲撃の経過ターンを返す。スポナーが無ければ false を返す
 func NextRaidTurn(world w.World, turn consts.Turn) (consts.Turn, bool) {
 	var next consts.Turn
 	found := false

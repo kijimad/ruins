@@ -14,9 +14,8 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// RaidSystem はスポナーの襲撃を進める。襲撃の日の夜明けに予告し、スポナーが持つ次の襲撃のターンちょうどに、巣の範囲の敵の
-// 動き方を rawschema.Converge にして拠点へ向かわせる。湧かせ直さず、巣にいる敵をそのまま出す。襲撃に出た敵は夜が明けても
-// 倒されるまで拠点を狙い続ける。どれも地上が現ステージのときだけ働かせる
+// RaidSystem はスポナーの襲撃を進める。襲撃の日の夜明けに予告し、次の襲撃のターンちょうどに巣の敵を襲撃に出す。地上が
+// 現ステージのときだけ働く
 type RaidSystem struct{}
 
 // String はシステム名を返す
@@ -35,7 +34,7 @@ func (sys *RaidSystem) Update(world w.World) error {
 	q := query.ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		sp, _ := q.Get()
-		// 判断を止めている間に過ぎた襲撃は起こさない。予告していない襲撃を、地上へ戻った直後に起こさないように
+		// 過ぎた襲撃は予告していないので起こさない
 		sp.NextRaid = query.AdvancePast(sp.NextRaid, turn)
 		if sp.NextRaid == turn {
 			raiding = append(raiding, q.Entity())
@@ -62,19 +61,16 @@ func (sys *RaidSystem) Update(world w.World) error {
 	gamelog.New(query.GetGameLog(world)).
 		Markup(gamelog.Tag("system", query.T(world, "They are coming out of the dark."))).
 		Log()
-	// 眠りは近くに敵が見えると覚めるが、巣は遠いので、寄ってからでは支度の時間が無い。眠り以外の作業は止めない
+	// 眠りは敵が見えてから覚めるので、遠い巣から来る群れには間に合わない。眠り以外の作業は止めない
 	if player, err := query.GetPlayerEntity(world); err == nil && world.Components.Sleeping.Has(player) {
 		activity.CancelActivity(player, "woke up to the raid", world)
 	}
 	return nil
 }
 
-// sendRaid はスポナー spawner の範囲の中にいる巣の敵を襲撃に出し、次の襲撃の時を進める。巣の敵は、縄張りの中心が
-// スポナーのマスの、まだ襲撃に出ていない敵である。普通の敵は湧いた位置を縄張りの中心にし、スポナーのマスには湧かないので、
-// 範囲の近くにいる動かない敵や見回りの敵は巣の敵に入らない。スポナーに近い縄張りの巣の敵を、上限の
-// spawnerGuardShare 分の1まで守りとして残し、襲撃の時に巣の外で待ち、群れが出払った後のスポナーを壊す手を塞ぐ。道を
-// 失ってうろつく巣の敵はスポナーに留まらないので、守りにせず襲撃に出す。累計は、残した守りと、範囲の外にいて襲撃に
-// 出なかった巣の敵の数にする。0に戻すと、残った巣の敵の分だけ次の襲撃で上限を超える。出した数を返す
+// sendRaid はスポナーの範囲の中の巣の敵を襲撃に出し、次の襲撃の時を進める。巣の敵は縄張りの中心がスポナーのマスの敵で、
+// スポナーに近い縄張りの巣の敵を上限の spawnerGuardShare 分の1まで守りとして残す。累計は、残した守りと範囲の外の巣の
+// 敵の数にする。出した数を返す
 func sendRaid(world w.World, spawner ecs.Entity) int {
 	sp := world.Components.EnemySpawner.Get(spawner)
 	center := world.Components.GridElement.Get(spawner).Coord
@@ -88,7 +84,7 @@ func sendRaid(world w.World, spawner ecs.Entity) int {
 	q := query.ActiveFilter2[gc.SoloAI, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		solo, g := q.Get()
-		// 縄張りへ戻る道を失ってうろつく敵になった巣の敵も数える。数えないと、生きているのに累計から抜けて上限を超えて足される
+		// うろつく敵になった巣の敵も累計に数える
 		if solo.Movement == rawschema.Converge || solo.Origin != center || !query.IsEnemy(world, q.Entity()) {
 			continue
 		}
