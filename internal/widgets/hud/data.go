@@ -63,6 +63,7 @@ type CubeStatusData struct {
 type MacroMapConfig struct {
 	Width, Height int // パネルのピクセル寸法
 	MinGlyphPx    int // セル辺がこのpx以上のときだけ glyph を描く。下回れば地形色セルのみで見せる
+	CellPx        int // 1チャンクのセル辺。帯がパネルの幅に収まらない時だけ縮め、引き伸ばさない
 }
 
 // ScreenDimensions は画面サイズ

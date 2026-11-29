@@ -116,6 +116,7 @@ func extractMacroMapData(world w.World) hud.MacroMapData {
 		Width:      consts.MacroMapWidth,
 		Height:     consts.MacroMapHeight,
 		MinGlyphPx: consts.MacroMapMinGlyphPx,
+		CellPx:     consts.MacroMapCellPx,
 	}
 	sb := query.GetSeamlessBand(world)
 	if sb == nil || !sb.Active {

@@ -58,8 +58,8 @@ func TestExtractMacroMapData_オーバーワールドは近傍をフォグ付き
 
 	assert.True(t, data.HasBand, "オーバーワールドでは帯がある")
 	require.NotEmpty(t, data.View.Cells, "窓のセルが並ぶ")
-	// 3列の帯はセルが50pxになり、150pxのパネルに3行が収まる
-	assert.Len(t, data.View.Cells, 3, "プレイヤー中心にパネルに収まるだけの行を見せる")
+	// セルは等倍の10pxなので、150pxのパネルに15行が収まる
+	assert.Len(t, data.View.Cells, 15, "プレイヤー中心にパネルに収まるだけの行を見せる")
 
 	var discovered, hidden int
 	for _, row := range data.View.Cells {

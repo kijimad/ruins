@@ -48,15 +48,15 @@ func TestScreenDimensions(t *testing.T) {
 
 func TestMacroMapRadius(t *testing.T) {
 	t.Parallel()
-	cfg := MacroMapConfig{Width: 150, Height: 150}
+	cfg := MacroMapConfig{Width: 150, Height: 150, CellPx: 10}
 	tests := []struct {
 		name string
 		cols int
 		want int
 	}{
-		{"15列なら10pxのセルで15行が収まる", 15, 7},
-		{"3列なら50pxのセルで3行が収まる", 3, 1},
-		{"1列ならパネルの高さに1行だけ", 1, 0},
+		{"15列なら等倍の10pxで15行が収まる", 15, 7},
+		{"列が少なくても引き伸ばさず、等倍の10pxで15行", 3, 7},
+		{"幅に収まらない30列は5pxに縮め、30行が収まる", 30, 14},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -72,6 +72,8 @@ const (
 	MacroMapHeight = 150
 	// MacroMapMinGlyphPx はセル辺がこのpx以上のとき種別記号を重ねる閾値。下回れば地形色セルのみ
 	MacroMapMinGlyphPx = 10
+	// MacroMapCellPx は右上マクロ地図の1チャンクのセル辺。帯がパネルの幅に収まらない時だけ縮める
+	MacroMapCellPx = 10
 )
 
 const (
