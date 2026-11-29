@@ -104,7 +104,7 @@ func (m *macroPanelWidget) Draw(cv uicore.Canvas) {
 
 	rows := len(m.data.View.Cells)
 	cols := len(m.data.View.Cells[0])
-	cellPx := max(min(macroCellPx(m.data.Config, cols), m.rect.Dy()/rows), 1)
+	cellPx := max(min(macroCellPx(m.data.Config, cols), m.rect.Dx()/cols, m.rect.Dy()/rows), 1)
 	// 地図をパネル内で中央寄せする余白
 	offX := m.rect.Min.X + (m.rect.Dx()-cellPx*cols)/2
 	offY := m.rect.Min.Y + (m.rect.Dy()-cellPx*rows)/2
