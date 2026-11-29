@@ -93,27 +93,8 @@ func (game *MainGame) Update() error {
 	return nil
 }
 
-// worldBusyState は、裏のゴルーチンで世界に触れている間に WorldBusy が真を返すステート。読み込み中の画面が満たす
-type worldBusyState interface {
-	WorldBusy() bool
-}
-
-// worldBusy は一番上のステートが裏のゴルーチンで世界に触れているかを返す
-func (game *MainGame) worldBusy() bool {
-	states := game.StateMachine.GetStates()
-	if len(states) == 0 {
-		return false
-	}
-	b, ok := states[len(states)-1].(worldBusyState)
-	return ok && b.WorldBusy()
-}
-
 // tickPlayTime はラン進行中だけ累積プレイ実時間を進める。プレイヤー不在のメインメニューは数えない。
-// プレイヤーを引くので世界を読む。裏のゴルーチンで世界に触れている間は、並行して触らないよう数えない
 func (game *MainGame) tickPlayTime() {
-	if game.worldBusy() {
-		return
-	}
 	if _, err := query.GetPlayerEntity(game.World); err != nil {
 		return
 	}

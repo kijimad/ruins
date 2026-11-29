@@ -91,16 +91,41 @@ func NewDungeonState(depth int, opts ...DungeonStateOption) es.StateFactory[w.Wo
 	}
 }
 
-// newGameOverworld は新規ゲーム開始用のオーバーワールド探索ステートを作る。
+// newGameOverworldState は新規ゲーム開始用のオーバーワールド探索ステートを返す。
 // 街を含むオーバーワールドを RunSeed から決定的生成し、プレイヤーは街から始まる。
 // キャラ作成・デモ・デバッグ開始で共通に使い、開始点を1箇所に集約する。RunSeed は都度引く。
 // 帯形状はマスタ DungeonOverworld が持つので、プレイ固有の RunSeed だけを渡す。
-func newGameOverworld(world w.World) *DungeonState {
-	ds := newOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
+func newGameOverworldState(world w.World) es.StateFactory[w.World] {
+	base := NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
 		RunSeed: world.Resources.Config.RNG.Uint64(),
 	})
-	ds.showOpening = !world.Resources.Config.SkipOpening
-	return ds
+	return func() (es.State[w.World], error) {
+		state, err := base()
+		if err != nil {
+			return nil, err
+		}
+		if ds, ok := state.(*DungeonState); ok {
+			ds.showOpening = !world.Resources.Config.SkipOpening
+		}
+		return state, nil
+	}
+}
+
+// newGameLoadingState は読み込み中の画面を出してから新規ゲームを始める。地上の生成は新規ゲームのステートの OnStart で
+// 行われ、読み込み中の画面の間に済む
+func newGameLoadingState() es.StateFactory[w.World] {
+	return NewLoadingState(func(world w.World) (es.Transition[w.World], error) {
+		return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newGameOverworldState(world)}}, nil
+	})
+}
+
+// ContinueLoadingState は読み込み中の画面を出してから、最新のセーブから続きを始める。
+// セーブが無いときと読めないときは ContinueOrMainMenu のとおりメインメニューへ進む
+func ContinueLoadingState(saveManager *save.SerializationManager) es.StateFactory[w.World] {
+	return NewLoadingState(func(world w.World) (es.Transition[w.World], error) {
+		next := ContinueOrMainMenu(world, saveManager)
+		return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{func() (es.State[w.World], error) { return next, nil }}}, nil
+	})
 }
 
 // NewMainMenuState は新しいMainMenuStateインスタンスを作成するファクトリー関数
@@ -216,7 +241,18 @@ func loadSlotChoice(world w.World, saveManager *save.SerializationManager, slotN
 	}
 	label, value := formatSaveSlotLabel(world, saveManager, slotName)
 	return Choice{Label: label, Value: value, Indent: 1, Run: func(_ w.World) (es.Transition[w.World], error) {
-		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{loadSlotLoadingState(saveManager, slotName)}}, nil
+		// 読み込みは重いので、ロードのメニューの上に読み込み中の画面を重ねてから読む
+		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewLoadingState(func(world w.World) (es.Transition[w.World], error) {
+			if err := saveManager.LoadWorld(world, slotName); err != nil {
+				// ロード失敗はアプリ全体を落とさない。RestoreWorldFromJSON の probe 検証で本番ワールドは
+				// 無傷なので、エラーはログに残し、読み込み中の画面を知らせに替えてロードのメニューの上に重ねる。
+				// ゲームループへ返すと main の log.Fatal まで波及してプロセスごと落ちてしまう
+				logger.New(logger.CategorySave).Error("failed to load save", "slot", slotName, "error", err.Error())
+				return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newLoadFailedMessageState}}, nil
+			}
+			// 復元済みの現在地から再生成せずに復帰する
+			return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{newResumeStateFactory(world)}}, nil
+		})}}, nil
 	}}
 }
 

@@ -7,8 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-	"time"
 
+	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/save"
@@ -144,7 +144,7 @@ func TestMainMenuState_Update_読めなかった知らせを最初に一度だ�
 	assert.Equal(t, es.TransNone, tr.Type, "知らせは一度だけ")
 }
 
-func TestLoadSlotChoice_読めないセーブは読み込み中の画面から知らせ付きのメインメニューへ進む(t *testing.T) {
+func TestLoadSlotChoice_読めないセーブはロードのメニューの上に知らせを重ねる(t *testing.T) {
 	t.Parallel()
 
 	dir := t.TempDir()
@@ -156,22 +156,19 @@ func TestLoadSlotChoice_読めないセーブは読み込み中の画面から�
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	tr, err := loadSlotChoice(world, saveManager, "slot1").Run(world)
 	require.NoError(t, err)
-	require.Equal(t, es.TransReplace, tr.Type, "画面を読み込み中の画面だけに入れ替える")
+	require.Equal(t, es.TransPush, tr.Type, "ロードのメニューの上に読み込み中の画面を重ねる")
 	require.Len(t, tr.NewStateFuncs, 1)
 	loading, err := tr.NewStateFuncs[0]()
 	require.NoError(t, err)
-	require.NoError(t, loading.OnStart(world))
+	require.NoError(t, loading.Draw(world, ebiten.NewImage(960, 720)))
 
-	require.Eventually(t, func() bool {
-		tr, err = loading.Update(world)
-		return err != nil || tr.Type != es.TransNone
-	}, 5*time.Second, time.Millisecond, "裏の読み込みが終わるまで更新を回す")
+	tr, err = loading.Update(world)
 	require.NoError(t, err)
-	require.Equal(t, es.TransSwitch, tr.Type)
+	require.Equal(t, es.TransSwitch, tr.Type, "読み込み中の画面を知らせに替える")
 	require.Len(t, tr.NewStateFuncs, 1)
 	state, err := tr.NewStateFuncs[0]()
 	require.NoError(t, err)
-	assert.Equal(t, &MainMenuState{loadFailed: true}, state, "読めなかったことを知らせるメインメニュー")
+	assert.IsType(t, &MessageState{}, state)
 }
 
 // tamperSaves は dir の全てのセーブの版を書き換え、チェックサムを合わなくして読めなくする
