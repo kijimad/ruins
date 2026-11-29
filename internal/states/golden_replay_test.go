@@ -49,7 +49,7 @@ func overworldAtTurn(turns consts.Turn) func(world w.World) ([]es.State[w.World]
 	return func(world w.World) ([]es.State[w.World], error) {
 		s, err := gs.NewOverworldState(
 			mapplanner.PlannerTypeOverworldField,
-			dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 20, 3, 1),
+			dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3),
 			&overworld.NewGameParams{},
 		)()
 		if gt := query.GetGameTime(world); gt != nil {
@@ -122,20 +122,17 @@ func (s indoorOverworldState) OnStart(world w.World) error {
 
 var errNoIndoorTile = errors.New("no indoor tile in the band")
 
-// fogOverworldState は地上を始めてから、カメラを寝かせて天候を決める。視界の端の霧と霧の筒が画面に入る
-type fogOverworldState struct {
+// tiltedOverworldState は地上を始めてから、カメラを地平線の近くまで寝かせる
+type tiltedOverworldState struct {
 	*gs.DungeonState
-	weather gc.WeatherKind
 }
 
-// OnStart は地上を始めてから、カメラを寝かせて天候を決める
-func (s fogOverworldState) OnStart(world w.World) error {
+// OnStart は地上を始めてから、カメラを寝かせる
+func (s tiltedOverworldState) OnStart(world w.World) error {
 	if err := s.DungeonState.OnStart(world); err != nil {
 		return err
 	}
 	query.GetPlayerCamera(world).Pitch = 0.35
-	query.GetWeather(world).Current = s.weather
-	query.GetVisionState(world).RequestUpdate()
 	return nil
 }
 
@@ -522,7 +519,7 @@ var goldenCases = []struct {
 		build: func(w.World) ([]es.State[w.World], error) {
 			s, err := gs.NewOverworldState(
 				mapplanner.PlannerTypeOverworldField,
-				dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 20, 3, 1),
+				dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3),
 				&overworld.NewGameParams{},
 			)()
 			return []es.State[w.World]{s}, err
@@ -538,6 +535,23 @@ var goldenCases = []struct {
 	{name: "Overworld_4_Night", build: overworldAtTurn(1125), steps: []replayStep{{shot: true}}},    // 夜の中心。寒色で暗い
 	{name: "Overworld_5_Midnight", build: overworldAtTurn(1375), steps: []replayStep{{shot: true}}}, // 深夜の中心。最も暗い
 	{name: "Overworld_6_Dawn", build: overworldAtTurn(125), steps: []replayStep{{shot: true}}},      // 夜明けの中心。次の朝へ続く
+	// Overworld_Tilted は Overworld_2_Day のカメラだけを地平線の近くまで寝かせて撮る。普段の視界の端で地面が白い霧へ溶け、
+	// 視界が届く方向にだけ霧の筒が立つ。道の先の建物の陰の方向には筒が立たない
+	{
+		name: "Overworld_Tilted",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			states, err := overworldAtTurn(625)(world)
+			if err != nil {
+				return nil, err
+			}
+			ds, ok := states[0].(*gs.DungeonState)
+			if !ok {
+				return nil, fmt.Errorf("unexpected state type %T", states[0])
+			}
+			return []es.State[w.World]{tiltedOverworldState{ds}}, nil
+		},
+		steps: []replayStep{{shot: true}},
+	},
 	// Overworld_Snowfall は秋の終わりの17日目の昼を撮る。その日の平均気温が0℃で、屋根の無い土の地面の半分がまだらに雪に覆われる
 	{name: "Overworld_Snowfall", build: overworldAtTurn(16*1500 + 625), steps: []replayStep{{shot: true}}},
 	// Overworld_Winter は冬の底の25日目の昼を撮る。屋根の無い土の地面の全てが雪に覆われる
@@ -555,40 +569,6 @@ var goldenCases = []struct {
 				return nil, fmt.Errorf("unexpected state type %T", states[0])
 			}
 			return []es.State[w.World]{remainsOverworldState{ds}}, nil
-		},
-		steps: []replayStep{{shot: true}},
-	},
-	// Overworld_Fog_<天候> はカメラを寝かせた昼の地上を撮る。視界の端の地面が白い霧へ溶け、その外に霧の筒が立つ。
-	// 道の先の建物の陰の方向には筒が立たない。吹雪は視界が狭まり、霧と筒も近づく。地図は霧の端まで地面が続く広さにする
-	{
-		name: "Overworld_Fog_Clear",
-		build: func(world w.World) ([]es.State[w.World], error) {
-			s, err := gs.NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3), &overworld.NewGameParams{})()
-			if err != nil {
-				return nil, err
-			}
-			ds, ok := s.(*gs.DungeonState)
-			if !ok {
-				return nil, fmt.Errorf("unexpected state type %T", s)
-			}
-			query.GetGameTime(world).TotalTurns = 625
-			return []es.State[w.World]{fogOverworldState{ds, gc.WeatherClear}}, nil
-		},
-		steps: []replayStep{{shot: true}},
-	},
-	{
-		name: "Overworld_Fog_Blizzard",
-		build: func(world w.World) ([]es.State[w.World], error) {
-			s, err := gs.NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3), &overworld.NewGameParams{})()
-			if err != nil {
-				return nil, err
-			}
-			ds, ok := s.(*gs.DungeonState)
-			if !ok {
-				return nil, fmt.Errorf("unexpected state type %T", s)
-			}
-			query.GetGameTime(world).TotalTurns = 625
-			return []es.State[w.World]{fogOverworldState{ds, gc.WeatherBlizzard}}, nil
 		},
 		steps: []replayStep{{shot: true}},
 	},
