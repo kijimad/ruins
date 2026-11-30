@@ -62,7 +62,7 @@ type ChoiceMenuState struct {
 var _ es.State[w.World] = &ChoiceMenuState{}
 var _ menuloop.KeyBindings = &ChoiceMenuState{}
 
-// NewChoiceMenu は選択肢を返す provide を受け取り選択メニューを作る
+// NewChoiceMenu は選択肢を返す provide を受け取り選択メニューを作る。provide は開いた時と毎フレーム呼ぶので副作用を持たない
 func NewChoiceMenu(provide func(world w.World) (string, []Choice)) *ChoiceMenuState {
 	return &ChoiceMenuState{provide: provide}
 }

@@ -103,7 +103,7 @@ var detailKeys = keybind.MustMerge([]keybind.Binding{
 	{Key: ebiten.KeyArrowLeft, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuLeft, Label: "Page"},
 	{Key: ebiten.KeyArrowRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuRight, Label: "Page"},
 	{Key: ebiten.KeyTab, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionMenuTabPrev},
-	{Key: ebiten.KeyTab, Shift: keybind.ShiftForbidden, Press: keybind.PressJust, Action: inputmapper.ActionMenuTabNext},
+	{Key: ebiten.KeyTab, Shift: keybind.ShiftForbidden, Press: keybind.PressJust, Action: inputmapper.ActionMenuTabNext, Label: "Page"},
 	{Key: ebiten.KeyEnter, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect, Label: "Close"},
 	{Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
 	{Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel, Label: "Back"},

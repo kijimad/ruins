@@ -6,10 +6,12 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/inputmapper"
+	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/widgets/entityspec"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -279,4 +281,18 @@ func TestDetailRenderOverlay_複数件で中身が無ければnilを返す(t *te
 	got := d.RenderOverlay(w.World{}, image.Rect(0, 0, 100, 100))
 
 	assert.Nil(t, got)
+}
+
+func TestDetail_KeyBindings_キー一覧はページ送りと閉じる操作を並べる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	d := NewDetail(func(_ w.World) (DetailContent, bool) { return DetailContent{}, false })
+
+	entries := keybind.HintEntries(world, d.KeyBindings())
+	labels := make([]string, 0, len(entries))
+	for _, e := range entries {
+		labels = append(labels, e.Label)
+	}
+
+	assert.Equal(t, []string{query.T(world, "Page"), query.T(world, "Close"), query.T(world, "Help"), query.T(world, "Back")}, labels)
 }

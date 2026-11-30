@@ -76,7 +76,10 @@ type testOverlay struct {
 
 func (o *testOverlay) Active() bool { return o.active }
 
-func (o *testOverlay) KeyBindings() []keybind.Binding { return keybind.MenuCommon }
+// testOverlayKeys は testOverlay の束縛表。画面の表と区別できるよう Esc の1行だけにする
+var testOverlayKeys = []keybind.Binding{{Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel, Label: "Back"}}
+
+func (o *testOverlay) KeyBindings() []keybind.Binding { return testOverlayKeys }
 
 func (o *testOverlay) HandleAction(_ w.World, action inputmapper.ActionID) error {
 	o.handled = append(o.handled, action)
@@ -257,7 +260,7 @@ func TestScreen_Update_overlay(t *testing.T) {
 		require.NoError(t, err)
 		help, ok := st.(*KeyHelpState)
 		require.True(t, ok)
-		assert.Equal(t, keybind.MenuCommon, help.table)
+		assert.Equal(t, testOverlayKeys, help.table, "画面の表でなく overlay の表で組む")
 		assert.Empty(t, ov.handled)
 	})
 
