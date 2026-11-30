@@ -4,12 +4,13 @@ import (
 	"fmt"
 	"image"
 
+	"github.com/hajimehoshi/ebiten/v2"
+
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
-	"github.com/kijimaD/ruins/internal/world/query"
 )
 
 var (
@@ -17,14 +18,22 @@ var (
 	_ ScreenRenderer = (*Amount)(nil)
 )
 
-// amountStepLarge は上下で増減する個数の幅
+// amountStepLarge は上下で増減する個数の幅。amountKeys のラベルと合わせる
 const amountStepLarge = 10
 
-// amountKeys は窓で読むキー。窓を開いた Shift+Enter でも決められる
-var amountKeys = keybind.MustMerge(keybind.MenuSelectAmount, keybind.MenuCommon)
+// amountKeys は窓で読むキー。Enter は Shift を問わず、窓を開いた Shift+Enter のままでも決められる
+var amountKeys = keybind.MustMerge([]keybind.Binding{
+	{Key: ebiten.KeyArrowLeft, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuLeft, Label: "Decrease by 1"},
+	{Key: ebiten.KeyArrowRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuRight, Label: "Increase by 1"},
+	{Key: ebiten.KeyArrowDown, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuDown, Label: "Decrease by 10"},
+	{Key: ebiten.KeyArrowUp, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuUp, Label: "Increase by 10"},
+	{Key: ebiten.KeyEnter, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect, Label: "Confirm"},
+	{Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
+	{Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel, Label: "Back"},
+})
 
 // Amount は束から動かす個数を選ぶ小窓。開いたときは上限の limit 個を選んでいて、
-// 左右で1ずつ、上下で amountStepLarge ずつ増減する。Enter か Shift+Enter で confirm を呼んで閉じ、Esc で何もせず閉じる。
+// 左右で1ずつ、上下で amountStepLarge ずつ増減する。Enter で confirm を呼んで閉じ、Esc で何もせず閉じる。
 // 何を動かすかと上限は呼び出し側が決め、この窓は数を選ぶことだけを担う
 type Amount struct {
 	active  bool
@@ -47,19 +56,18 @@ func (a *Amount) Open(title string, limit int, note func(world w.World, count in
 // Active は窓を表示中かを返す
 func (a *Amount) Active() bool { return a.active }
 
-// HandleInput は表示中のキー入力を処理する。決めたときは confirm のエラーを返す
-func (a *Amount) HandleInput(world w.World) error {
+// KeyBindings は窓で読むキーを返す
+func (a *Amount) KeyBindings() []keybind.Binding { return amountKeys }
+
+// HandleAction は表示中に読んだ操作を処理する。決めたときは confirm のエラーを返す
+func (a *Amount) HandleAction(world w.World, action inputmapper.ActionID) error {
 	if !a.active {
-		return nil
-	}
-	action, ok := keybind.ReadInput(world, amountKeys)
-	if !ok {
 		return nil
 	}
 	switch action {
 	case inputmapper.ActionMenuCancel:
 		a.active = false
-	case inputmapper.ActionMenuSelect, inputmapper.ActionMenuSelectAmount:
+	case inputmapper.ActionMenuSelect:
 		a.active = false
 		return a.confirm(world, a.count)
 	case inputmapper.ActionMenuLeft:
@@ -88,7 +96,6 @@ func (a *Amount) RenderOverlay(world w.World, rect image.Rectangle) uicore.Drawa
 	}
 	res := world.Resources.UIResources
 	face := res.Text.BodyFace
-	smallFace := res.Text.SmallFace
 	rowH := uicore.LineHeight(face)
 
 	items := []uicore.Widget{
@@ -96,9 +103,8 @@ func (a *Amount) RenderOverlay(world w.World, rect image.Rectangle) uicore.Drawa
 		uicore.NewText(fmt.Sprintf("< %d / %d >", a.count, a.limit), face, theme.TextPrimary),
 	}
 	if a.note != nil {
-		items = append(items, uicore.NewText(a.note(world, a.count), smallFace, theme.TextSecondary))
+		items = append(items, uicore.NewText(a.note(world, a.count), res.Text.SmallFace, theme.TextSecondary))
 	}
-	items = append(items, uicore.NewText(query.T(world, "Left/Right: %d  Up/Down: %d", 1, amountStepLarge), smallFace, theme.TextSecondary))
 
 	pad := theme.Space7
 	width := rect.Dx() / 2

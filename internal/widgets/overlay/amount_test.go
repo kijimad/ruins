@@ -5,7 +5,10 @@ import (
 	"image"
 	"testing"
 
+	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/inputmapper"
+	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -13,7 +16,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestAmount_HandleInput_増減して選んだ数で決める(t *testing.T) {
+func TestAmount_HandleAction_増減して選んだ数で決める(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -24,19 +27,12 @@ func TestAmount_HandleInput_増減して選んだ数で決める(t *testing.T) {
 		{name: "開いたときは上限を選んでいる", actions: []inputmapper.ActionID{inputmapper.ActionMenuSelect}, want: []int{25}},
 		{name: "左右で1ずつ増減し上限を超えない", actions: []inputmapper.ActionID{inputmapper.ActionMenuRight, inputmapper.ActionMenuLeft, inputmapper.ActionMenuLeft, inputmapper.ActionMenuSelect}, want: []int{23}},
 		{name: "上下で10ずつ増減し1を下回らない", actions: []inputmapper.ActionID{inputmapper.ActionMenuDown, inputmapper.ActionMenuDown, inputmapper.ActionMenuDown, inputmapper.ActionMenuUp, inputmapper.ActionMenuSelect}, want: []int{11}},
-		{name: "開いたときと同じ Shift+Enter でも決める", actions: []inputmapper.ActionID{inputmapper.ActionMenuLeft, inputmapper.ActionMenuSelectAmount}, want: []int{24}},
 		{name: "やめると決めない", actions: []inputmapper.ActionID{inputmapper.ActionMenuLeft, inputmapper.ActionMenuCancel}, want: nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			actions := tt.actions
-			world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
-				a := actions[0]
-				actions = actions[1:]
-				return a, true
-			}
 			var got []int
 			var a Amount
 			a.Open("Scrap", 25, nil, func(_ w.World, count int) error {
@@ -44,8 +40,8 @@ func TestAmount_HandleInput_増減して選んだ数で決める(t *testing.T) {
 				return nil
 			})
 
-			for range tt.actions {
-				require.NoError(t, a.HandleInput(world))
+			for _, action := range tt.actions {
+				require.NoError(t, a.HandleAction(world, action))
 			}
 
 			assert.Equal(t, tt.want, got)
@@ -73,5 +69,29 @@ func TestAmount_RenderOverlay_名前と数と添える一行を出す(t *testing
 
 	require.NotNil(t, tree)
 	labels := uicore.CollectLabels(uicore.Placeable([]uicore.Drawable{tree})[0])
-	assert.Equal(t, []string{"Scrap", "< 5 / 5 >", "Price 15", "Left/Right: 1  Up/Down: 10"}, labels)
+	assert.Equal(t, []string{"Scrap", "< 5 / 5 >", "Price 15"}, labels)
+}
+
+func TestAmount_KeyBindings_EnterはShiftの有無を問わず決める(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name  string
+		shift bool
+	}{
+		{name: "Enter", shift: false},
+		{name: "窓を開いたのと同じ Shift+Enter", shift: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			ki := input.NewMockKeyboardInput()
+			ki.SetKeyPressed(ebiten.KeyShift, tt.shift)
+			ki.SimulateEnterPressRelease()
+
+			got, ok := keybind.Convert(ki, (&Amount{}).KeyBindings())
+
+			require.True(t, ok)
+			assert.Equal(t, inputmapper.ActionMenuSelect, got)
+		})
+	}
 }

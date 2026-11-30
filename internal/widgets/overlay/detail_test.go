@@ -54,7 +54,7 @@ func TestDetailOpen_開くと先頭ページに戻る(t *testing.T) {
 	assert.Equal(t, 0, d.page, "開くと先頭ページに戻る")
 }
 
-func TestDetailHandleInput_非表示のときは何もしない(t *testing.T) {
+func TestDetailHandleAction_非表示のときは何もしない(t *testing.T) {
 	t.Parallel()
 	called := false
 	d := NewDetail(func(_ w.World) (DetailContent, bool) {
@@ -62,90 +62,71 @@ func TestDetailHandleInput_非表示のときは何もしない(t *testing.T) {
 		return DetailContent{}, false
 	})
 
-	err := d.HandleInput(w.World{})
+	err := d.HandleAction(w.World{}, inputmapper.ActionMenuCancel)
 
 	require.NoError(t, err)
 	assert.False(t, called, "非表示のときprovideは呼ばれない")
 	assert.False(t, d.Active())
 }
 
-func TestDetailHandleInput_キャンセルで閉じる(t *testing.T) {
+func TestDetailHandleAction_キャンセルで閉じる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuCancel, true }
 	d := NewDetail(func(_ w.World) (DetailContent, bool) { return DetailContent{Name: "回復薬"}, true })
 	d.Open(world)
 
-	err := d.HandleInput(world)
+	err := d.HandleAction(world, inputmapper.ActionMenuCancel)
 
 	require.NoError(t, err)
 	assert.False(t, d.Active(), "キャンセルで閉じる")
 }
 
-func TestDetailHandleInput_決定で閉じる(t *testing.T) {
+func TestDetailHandleAction_決定で閉じる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuSelect, true }
 	d := NewDetail(func(_ w.World) (DetailContent, bool) { return DetailContent{Name: "回復薬"}, true })
 	d.Open(world)
 
-	err := d.HandleInput(world)
+	err := d.HandleAction(world, inputmapper.ActionMenuSelect)
 
 	require.NoError(t, err)
 	assert.False(t, d.Active(), "決定で閉じる")
 }
 
-func TestDetailHandleInput_入力が無ければ開いたまま(t *testing.T) {
+func TestDetailHandleAction_未対応アクションは何もしない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
 	d := NewDetail(func(_ w.World) (DetailContent, bool) { return DetailContent{Name: "回復薬"}, true })
 	d.Open(world)
 
-	err := d.HandleInput(world)
-
-	require.NoError(t, err)
-	assert.True(t, d.Active(), "入力が無ければ開いたまま")
-	assert.Equal(t, 0, d.page)
-}
-
-func TestDetailHandleInput_未対応アクションは何もしない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return inputmapper.ActionWait, true }
-	d := NewDetail(func(_ w.World) (DetailContent, bool) { return DetailContent{Name: "回復薬"}, true })
-	d.Open(world)
-
-	err := d.HandleInput(world)
+	err := d.HandleAction(world, inputmapper.ActionWait)
 
 	require.NoError(t, err)
 	assert.True(t, d.Active(), "未対応アクションでは閉じない")
 	assert.Equal(t, 0, d.page, "未対応アクションではページも動かない")
 }
 
-// TestDetailHandleInput_ページ送りは境界で止まる は、複数ページある詳細で左右アクションが
+// TestDetailHandleAction_ページ送りは境界で止まる は、複数ページある詳細で左右アクションが
 // 先頭・末尾ページを超えて送られないことを固定する。detailRowsPerPage を1つ超える行数で2ページにする。
-func TestDetailHandleInput_ページ送りは境界で止まる(t *testing.T) {
+func TestDetailHandleAction_ページ送りは境界で止まる(t *testing.T) {
 	t.Parallel()
 	rows := make([]entityspec.SpecRow, detailRowsPerPage+1)
 	world := testutil.InitTestWorld(t)
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuTabNext, true }
 	d := NewDetail(func(_ w.World) (DetailContent, bool) {
 		return DetailContent{Name: "回復薬", Rows: rows}, true
 	})
 	d.Open(world)
 
-	require.NoError(t, d.HandleInput(world))
+	require.NoError(t, d.HandleAction(world, inputmapper.ActionMenuTabNext))
 	assert.Equal(t, 1, d.page, "次ページへ進む")
 
-	require.NoError(t, d.HandleInput(world))
+	require.NoError(t, d.HandleAction(world, inputmapper.ActionMenuTabNext))
 	assert.Equal(t, 1, d.page, "末尾ページを超えない")
 
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuTabPrev, true }
-	require.NoError(t, d.HandleInput(world))
+	require.NoError(t, d.HandleAction(world, inputmapper.ActionMenuTabPrev))
 	assert.Equal(t, 0, d.page, "前ページへ戻る")
 
-	require.NoError(t, d.HandleInput(world))
+	require.NoError(t, d.HandleAction(world, inputmapper.ActionMenuTabPrev))
 	assert.Equal(t, 0, d.page, "先頭ページを下回らない")
 }
 

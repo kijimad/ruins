@@ -3,6 +3,8 @@ package overlay
 import (
 	"image"
 
+	"github.com/hajimehoshi/ebiten/v2"
+
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/widgets/entityspec"
@@ -96,17 +98,25 @@ func (d *Detail) Open(world w.World) {
 	d.page = 0
 }
 
-// HandleInput は表示中のキー入力を処理する。ページ数は provide の内容から自身で算出する。
+// detailKeys は詳細モーダルで読むキー。Tab と Shift+Tab も左右と同じくページを繰る
+var detailKeys = keybind.MustMerge([]keybind.Binding{
+	{Key: ebiten.KeyArrowLeft, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuLeft, Label: "Page"},
+	{Key: ebiten.KeyArrowRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuRight, Label: "Page"},
+	{Key: ebiten.KeyTab, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionMenuTabPrev},
+	{Key: ebiten.KeyTab, Shift: keybind.ShiftForbidden, Press: keybind.PressJust, Action: inputmapper.ActionMenuTabNext},
+	{Key: ebiten.KeyEnter, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect, Label: "Close"},
+	{Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
+	{Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel, Label: "Back"},
+})
+
+// KeyBindings は詳細モーダルで読むキーを返す
+func (d *Detail) KeyBindings() []keybind.Binding { return detailKeys }
+
+// HandleAction は表示中に読んだ操作を処理する。ページ数は provide の内容から自身で算出する。
 // 表示中でなければ何もしない。
 // error は Layer の契約に合わせた戻り値で、詳細モーダルでは常に nil
-func (d *Detail) HandleInput(world w.World) error {
+func (d *Detail) HandleAction(world w.World, action inputmapper.ActionID) error {
 	if !d.active {
-		return nil
-	}
-	// メニューと同じ入力供給源から読む。再生ドライバが差した Action もここに届くので、
-	// overlay 表示中も本番フローのまま駆動できる
-	action, ok := keybind.ReadInput(world, keybind.MenuCommon)
-	if !ok {
 		return nil
 	}
 	total := 1

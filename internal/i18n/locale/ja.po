@@ -6887,5 +6887,14 @@ msgstr "買値 %s"
 msgid "Sell price %s"
 msgstr "売値 %s"
 
-msgid "Left/Right: %d  Up/Down: %d"
-msgstr "左右で%dずつ、上下で%dずつ"
+msgid "Decrease by 1"
+msgstr "1減らす"
+
+msgid "Increase by 1"
+msgstr "1増やす"
+
+msgid "Decrease by 10"
+msgstr "10減らす"
+
+msgid "Increase by 10"
+msgstr "10増やす"

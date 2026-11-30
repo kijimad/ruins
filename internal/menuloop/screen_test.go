@@ -7,6 +7,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
+	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
@@ -66,18 +67,20 @@ func (m *flexModel) ViewUI(_ w.World, _ int, _ Selection, _ resources.UIResource
 	return uicore.NewGroup()
 }
 
-// testOverlay は overlay.Layer のテストダブル。Active・HandleInput の呼び出しを観測する
+// testOverlay は overlay.Layer のテストダブル。受け取った操作を観測する
 type testOverlay struct {
-	active           bool
-	handleInputErr   error
-	handleInputCalls int
+	active    bool
+	handleErr error
+	handled   []inputmapper.ActionID
 }
 
 func (o *testOverlay) Active() bool { return o.active }
 
-func (o *testOverlay) HandleInput(_ w.World) error {
-	o.handleInputCalls++
-	return o.handleInputErr
+func (o *testOverlay) KeyBindings() []keybind.Binding { return keybind.MenuCommon }
+
+func (o *testOverlay) HandleAction(_ w.World, action inputmapper.ActionID) error {
+	o.handled = append(o.handled, action)
+	return o.handleErr
 }
 
 var _ overlay.Layer = (*testOverlay)(nil)
@@ -205,33 +208,73 @@ func TestScreen_activeOverlay(t *testing.T) {
 func TestScreen_Update_overlay(t *testing.T) {
 	t.Parallel()
 
-	t.Run("ActiveならHandleInputを呼びDoActionを呼ばない", func(t *testing.T) {
+	t.Run("Activeなら読んだ操作をoverlayに渡しDoActionを呼ばない", func(t *testing.T) {
 		t.Parallel()
 		model := &flexModel{menu: MenuConfig{Key: "ovupdate"}}
 		ov := &testOverlay{active: true}
 		screen := NewScreen[int](model, ov)
-		world := w.World{Resources: &resources.Resources{}}
+		world := w.World{Resources: &resources.Resources{
+			InputSource: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuLeft, true },
+		}}
 
 		_, err := screen.Update(world)
 		require.NoError(t, err)
 
-		assert.Equal(t, 1, ov.handleInputCalls)
+		assert.Equal(t, []inputmapper.ActionID{inputmapper.ActionMenuLeft}, ov.handled)
 		assert.Equal(t, 0, model.doActionCalls)
 	})
 
-	t.Run("HandleInputがエラーを返せばUpdateもエラーを返す", func(t *testing.T) {
+	t.Run("入力が無ければoverlayに何も渡さない", func(t *testing.T) {
+		t.Parallel()
+		model := &flexModel{menu: MenuConfig{Key: "ovnoinput"}}
+		ov := &testOverlay{active: true}
+		screen := NewScreen[int](model, ov)
+		world := w.World{Resources: &resources.Resources{
+			InputSource: func() (inputmapper.ActionID, bool) { return "", false },
+		}}
+
+		_, err := screen.Update(world)
+		require.NoError(t, err)
+
+		assert.Empty(t, ov.handled)
+	})
+
+	t.Run("ヘルプはoverlayに渡さずoverlayの表でキー一覧を重ねる", func(t *testing.T) {
+		t.Parallel()
+		model := &flexModel{menu: MenuConfig{Key: "ovhelp"}}
+		ov := &testOverlay{active: true}
+		screen := NewScreen[int](model, ov)
+		world := w.World{Resources: &resources.Resources{
+			InputSource: func() (inputmapper.ActionID, bool) { return inputmapper.ActionOpenKeyHelp, true },
+		}}
+
+		tr, err := screen.Update(world)
+		require.NoError(t, err)
+
+		assert.Equal(t, es.TransPush, tr.Type)
+		require.Len(t, tr.NewStateFuncs, 1)
+		st, err := tr.NewStateFuncs[0]()
+		require.NoError(t, err)
+		help, ok := st.(*KeyHelpState)
+		require.True(t, ok)
+		assert.Equal(t, keybind.MenuCommon, help.table)
+		assert.Empty(t, ov.handled)
+	})
+
+	t.Run("overlayがエラーを返せばUpdateもエラーを返す", func(t *testing.T) {
 		t.Parallel()
 		wantErr := errors.New("overlay input failed")
 		model := &flexModel{menu: MenuConfig{Key: "ovupdateerr"}}
-		ov := &testOverlay{active: true, handleInputErr: wantErr}
+		ov := &testOverlay{active: true, handleErr: wantErr}
 		screen := NewScreen[int](model, ov)
-		world := w.World{Resources: &resources.Resources{}}
+		world := w.World{Resources: &resources.Resources{
+			InputSource: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuSelect, true },
+		}}
 
-		var err error
-		_, err = screen.Update(world)
+		_, err := screen.Update(world)
 
 		require.ErrorIs(t, err, wantErr)
-		assert.Equal(t, 1, ov.handleInputCalls, "HandleInput は呼ばれてからエラーが伝播する")
+		assert.Equal(t, []inputmapper.ActionID{inputmapper.ActionMenuSelect}, ov.handled)
 	})
 }
 
