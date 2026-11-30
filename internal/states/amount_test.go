@@ -173,6 +173,35 @@ func TestShopMenuState_ShiftEnterの上限は払える数(t *testing.T) {
 	assert.Equal(t, consts.Currency(0), query.GetCurrency(world, player))
 }
 
+func TestShopMenuState_買値が0円ならShiftEnterの上限は束の数(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	require.NoError(t, err)
+	// 交渉Lv60 で買値倍率が負になり、0円として扱う
+	world.Components.Skills.Get(player).Get("negotiation").Value = 60
+	world.Components.Wallet.Get(player).Currency = 0
+	merchant := world.ECS.NewEntity()
+	_, err = lifecycle.SpawnStorageItem(world, "wooden_sword", 5, merchant)
+	require.NoError(t, err)
+
+	st := &ShopMenuState{merchant: merchant}
+	require.NoError(t, st.OnStart(world))
+	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuSelectAmount, inputmapper.ActionMenuSelect}
+	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+		a := actions[0]
+		actions = actions[1:]
+		return a, a != ""
+	}
+	for range 3 {
+		_, err = st.screen.Update(world)
+		require.NoError(t, err)
+	}
+
+	got, ok := query.FindStackInInventory(world, "wooden_sword")
+	require.True(t, ok)
+	assert.Equal(t, 5, query.GetEntityCount(world, got), "上限の束の数を買う")
+}
 func TestPickupMenuState_ShiftEnterで束から選んだ数だけ拾う(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())

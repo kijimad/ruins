@@ -36,6 +36,7 @@ func BuyPrice(world w.World, player ecs.Entity, entity ecs.Entity, count int) co
 
 // SellPrice はプレイヤーが entity を count 個売るときの、交渉スキルの売値倍率込みの売却価格を返す。
 // base は価値と個数の積。店頭の表示価格と取引価格をこの1関数で揃える。店頭の表示には束の数を渡す。
+// 買値と違いまとめて切り捨てる。分けて売るとプレイヤーが損をするだけで、安い品もまとめれば値が付く。
 // 無価値な品は素直に 0 を返す。売却自体は他の品と同様に可能で、対価が 0 になるだけ
 func SellPrice(world w.World, player ecs.Entity, entity ecs.Entity, count int) consts.Currency {
 	base := GetItemValue(world, entity) * count
