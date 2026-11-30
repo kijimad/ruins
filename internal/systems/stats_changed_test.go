@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/formula"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 
@@ -76,82 +77,30 @@ func TestStatsChangedSystem_持っている光源をプレイヤーへ転写す�
 	assert.False(t, world.Components.LightSource.Get(player).Enabled, "手放すと消灯する")
 }
 
-func TestMaxHP(t *testing.T) {
+func TestStatsChangedSystem_装備が無ければスポーン時と同じHP上限になる(t *testing.T) {
 	t.Parallel()
-	t.Run("calculate max HP with base stats", func(t *testing.T) {
-		t.Parallel()
-		abils := &gc.Abilities{
-			Vitality: gc.Ability{
-				Base:     10,
-				Modifier: 0,
-				Total:    10,
-			},
-			Strength: gc.Ability{
-				Base:     5,
-				Modifier: 0,
-				Total:    5,
-			},
-			Sensation: gc.Ability{
-				Base:     3,
-				Modifier: 0,
-				Total:    3,
-			},
+	world := testutil.InitTestWorld(t)
+	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "fireball")
+	require.NoError(t, err)
+	var equipped []ecs.Entity
+	eq := ecs.NewFilter1[gc.LocationEquipped](world.ECS).Query()
+	for eq.Next() {
+		if eq.Get().Owner == enemy {
+			equipped = append(equipped, eq.Entity())
 		}
-		result := maxHP(abils)
-		// 30 + (10*8 + 5 + 3) = 30 + 88 = 118
-		expected := 118
-		assert.Equal(t, expected, result, "maxHPの計算が正しくない")
-	})
+	}
+	require.Empty(t, equipped)
+	abils := world.Components.Abilities.Get(enemy)
+	require.Positive(t, abils.Vitality.Total)
+	require.Positive(t, abils.Strength.Total)
+	require.Positive(t, abils.Sensation.Total)
+	spawned := world.Components.HP.Get(enemy).Max
 
-	t.Run("calculate max HP with level bonus", func(t *testing.T) {
-		t.Parallel()
-		abils := &gc.Abilities{
-			Vitality: gc.Ability{
-				Base:     10,
-				Modifier: 0,
-				Total:    10,
-			},
-			Strength: gc.Ability{
-				Base:     5,
-				Modifier: 0,
-				Total:    5,
-			},
-			Sensation: gc.Ability{
-				Base:     3,
-				Modifier: 0,
-				Total:    3,
-			},
-		}
-		result := maxHP(abils)
-		// 30 + (10*8 + 5 + 3) = 30 + 88 = 118
-		expected := 118
-		assert.Equal(t, expected, result, "レベルボーナス込みのmaxHPの計算が正しくない")
-	})
+	require.NoError(t, gc.Upsert(world.ECS, world.Components.StatsChanged, enemy, &gc.StatsChanged{}))
+	sys := &StatsChangedSystem{}
+	require.NoError(t, sys.Update(world))
 
-	t.Run("calculate max HP with high stats", func(t *testing.T) {
-		t.Parallel()
-		abils := &gc.Abilities{
-			Vitality: gc.Ability{
-				Base:     20,
-				Modifier: 5,
-				Total:    25,
-			},
-			Strength: gc.Ability{
-				Base:     15,
-				Modifier: 3,
-				Total:    18,
-			},
-			Sensation: gc.Ability{
-				Base:     10,
-				Modifier: 2,
-				Total:    12,
-			},
-		}
-		result := maxHP(abils)
-		// 30 + (25*8 + 18 + 12) = 30 + 230 = 260
-		expected := 260
-		assert.Equal(t, expected, result, "高ステータスでのmaxHPの計算が正しくない")
-	})
+	assert.Equal(t, spawned, world.Components.HP.Get(enemy).Max)
 }
 
 func TestStatsChangedAPRecalculation(t *testing.T) {
@@ -223,7 +172,7 @@ func TestStatsChangedAPRecalculation(t *testing.T) {
 		assert.Equal(t, initialAP, turnBased.AP.Max, "装備削除でAP.Maxが元に戻るべき")
 	})
 
-	t.Run("装備変更でHP/SPも再計算される", func(t *testing.T) {
+	t.Run("装備変更でHPも再計算される", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
@@ -240,9 +189,7 @@ func TestStatsChangedAPRecalculation(t *testing.T) {
 		}
 		world.Components.Abilities.Add(player, abils)
 
-		// 初期HPを計算式から算出
-		// maxHP: 30 + (体力*8 + 力 + 感覚) = 30 + (10*8 + 5 + 5) = 30 + 90 = 120
-		initialHP := maxHP(abils)
+		initialHP := formula.CalcHP(abils.Vitality.Total, abils.Strength.Total, abils.Sensation.Total)
 
 		world.Components.HP.Add(player, &gc.HP{Current: initialHP, Max: initialHP})
 		world.Components.WeightCapacity.Add(player, &gc.WeightCapacity{})
@@ -268,8 +215,6 @@ func TestStatsChangedAPRecalculation(t *testing.T) {
 		err := sys.Update(world)
 		require.NoError(t, err)
 
-		// HPが再計算されていることを確認
-		// 体力10→20で: HP = 30 + (20*8 + 5 + 5) = 200
 		hp := world.Components.HP.Get(player)
 		assert.Greater(t, hp.Max, initialHP, "装備追加でHP.Maxが増加するべき")
 	})
@@ -280,8 +225,8 @@ func TestStatsChangedSystem_同アーキタイプ複数体でHPを取り違え�
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	// 同一コンポーネント構成のエンティティを並べる。Skills を持つので Update が
-	// CharModifiers を Add し、アーキタイプ移動の構造変更が起きる。構造変更後に
+	// 同一コンポーネント構成のエンティティを並べる。WeightCapacity を持つので Update が
+	// WeightDirty を Add し、アーキタイプ移動の構造変更が起きる。構造変更後に
 	// abils を読むと別エンティティの値を拾いうるため、各自の Vitality で HP が
 	// 決まることを固定する
 	mk := func(vit int) ecs.Entity {
@@ -289,6 +234,7 @@ func TestStatsChangedSystem_同アーキタイプ複数体でHPを取り違え�
 		world.Components.Abilities.Add(e, &gc.Abilities{Vitality: gc.Ability{Base: vit, Total: vit}})
 		world.Components.Skills.Add(e, gc.NewSkills())
 		world.Components.HP.Add(e, &gc.HP{Current: 1, Max: 1})
+		world.Components.WeightCapacity.Add(e, &gc.WeightCapacity{})
 		world.Components.StatsChanged.Add(e, &gc.StatsChanged{})
 		return e
 	}
@@ -298,8 +244,8 @@ func TestStatsChangedSystem_同アーキタイプ複数体でHPを取り違え�
 	sys := &StatsChangedSystem{}
 	require.NoError(t, sys.Update(world))
 
-	assert.Equal(t, 30+10*8, world.Components.HP.Get(e1).Max, "e1 は自分の Vitality で HP が決まる")
-	assert.Equal(t, 30+20*8, world.Components.HP.Get(e2).Max, "e2 は自分の Vitality で HP が決まる")
+	assert.Equal(t, formula.CalcHP(10, 0, 0), world.Components.HP.Get(e1).Max, "e1 は自分の Vitality で HP が決まる")
+	assert.Equal(t, formula.CalcHP(20, 0, 0), world.Components.HP.Get(e2).Max, "e2 は自分の Vitality で HP が決まる")
 }
 
 func TestStatsChangedSystem_モジュールの着脱でキューブの燃料タンクの上限を計算し直す(t *testing.T) {
