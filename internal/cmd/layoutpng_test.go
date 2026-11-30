@@ -3,7 +3,6 @@ package cmd
 import (
 	"bytes"
 	"context"
-	"errors"
 	"image"
 	"image/color"
 	"image/png"
@@ -65,19 +64,11 @@ func hex(v uint8) string {
 	return string([]byte{digits[v>>4], digits[v&0xf]})
 }
 
-// errWriter は常に書き込みに失敗するio.Writer
-type errWriter struct{ err error }
-
-func (w errWriter) Write([]byte) (int, error) { return 0, w.err }
-
 func TestWriteLegend_書き込みに失敗すればエラーを返す(t *testing.T) {
 	t.Parallel()
 
 	cells := [][]maptemplate.MapCell{{{Terrain: "floor"}}}
-	wantErr := errors.New("write failed")
-
-	err := writeLegend(errWriter{err: wantErr}, cells)
-	require.ErrorIs(t, err, wantErr)
+	require.ErrorIs(t, writeLegend(failingWriter{}, cells), errBoom)
 }
 
 func TestRenderLayout_実データのレイアウトを展開して塗れる(t *testing.T) {
