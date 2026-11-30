@@ -69,7 +69,7 @@ func TestAmount_RenderOverlay_名前と数と添える一行を出す(t *testing
 
 	require.NotNil(t, tree)
 	labels := uicore.CollectLabels(uicore.Placeable([]uicore.Drawable{tree})[0])
-	assert.Equal(t, []string{"Scrap", "< 5 / 5 >", "Price 15"}, labels)
+	assert.Equal(t, []string{"Scrap", "< 5 / 5 >", "Price 15", keybind.HelpHint(world)}, labels)
 }
 
 func TestAmount_KeyBindings_EnterはShiftの有無を問わず決める(t *testing.T) {

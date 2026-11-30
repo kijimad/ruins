@@ -253,7 +253,7 @@ func TestPickupChoices_数を選ぶ窓の見出しは品物の名前(t *testing.
 	require.True(t, st.amount.Active())
 	tree := st.amount.RenderOverlay(world, image.Rect(0, 0, 400, 400))
 	labels := uicore.CollectLabels(uicore.Placeable([]uicore.Drawable{tree})[0])
-	assert.Equal(t, []string{query.GetEntityName(item, world), "< 5 / 5 >"}, labels)
+	assert.Equal(t, []string{query.GetEntityName(item, world), "< 5 / 5 >", keybind.HelpHint(world)}, labels)
 }
 
 func TestChoiceMenuState_KeyBindingsは個数を選べる行があるときだけShiftEnterを足す(t *testing.T) {

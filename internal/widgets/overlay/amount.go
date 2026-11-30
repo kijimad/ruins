@@ -105,6 +105,8 @@ func (a *Amount) RenderOverlay(world w.World, rect image.Rectangle) uicore.Drawa
 	if a.note != nil {
 		items = append(items, uicore.NewText(a.note(world, a.count), res.Text.SmallFace, theme.TextSecondary))
 	}
+	// 足元はほかのメニューと同じく、キー一覧ヘルプへの入口だけを出す
+	items = append(items, uicore.NewText(keybind.HelpHint(world), res.Text.SmallFace, theme.TextSecondary))
 
 	pad := theme.Space7
 	width := rect.Dx() / 2
