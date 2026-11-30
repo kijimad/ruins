@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| | No open documents | | |
+| draft | [キー入力の押し方の決まりをそろえる](docs/design/261130223121.md) | 1/4 | ui, refactor |
 
 
 ## References
