@@ -175,25 +175,21 @@ func (st *StorageMenuState) executeTransfer(world w.World) error {
 		return nil
 	}
 	if id == tabIDStore {
-		switch fits := query.StorableCount(world, st.storageEntity, query.StackMembers(world, row.Entity)); {
-		case fits < 1:
-			logNoRoom(world)
-			return nil
-		case fits < row.Count:
-			gamelog.New(query.GetGameLog(world)).
-				Markup(query.T(world, "Not all of it fits in the storage.")).
-				Log()
+		if fits := query.StorableCount(world, st.storageEntity, query.StackMembers(world, row.Entity)); fits < row.Count {
+			logStoreShortfall(world, fits)
 			return nil
 		}
 	}
 	return st.transfer(world, id, row.Entity, row.Count)
 }
 
-// logNoRoom は収納に入りきらないことをログに出す
-func logNoRoom(world w.World) {
-	gamelog.New(query.GetGameLog(world)).
-		Markup(query.T(world, "There is no room in the storage.")).
-		Log()
+// logStoreShortfall は束が収納に入りきらないことをログに出す。fits は入る個数で、0なら1個も入らないと出す
+func logStoreShortfall(world w.World, fits int) {
+	msg := query.T(world, "Not all of it fits in the storage.")
+	if fits < 1 {
+		msg = query.T(world, "There is no room in the storage.")
+	}
+	gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
 }
 
 // executeTransferUnits は選択中の束から出し入れする個数を選ぶ窓を開く。入れる側の上限は収納に入りきる数にする。
@@ -206,12 +202,12 @@ func (st *StorageMenuState) executeTransferUnits(world w.World) error {
 	limit := row.Count
 	if id == tabIDStore {
 		limit = query.StorableCount(world, st.storageEntity, query.StackMembers(world, row.Entity))
+		if limit < 1 {
+			logStoreShortfall(world, limit)
+			return nil
+		}
 	}
-	switch {
-	case limit < 1:
-		logNoRoom(world)
-		return nil
-	case limit == 1:
+	if limit == 1 {
 		return st.transfer(world, id, row.Entity, 1)
 	}
 	st.amount.Open(limit, nil, func(world w.World, count int) error {

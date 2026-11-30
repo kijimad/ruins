@@ -166,6 +166,12 @@ func TestStorableCount_束の先頭から収納に入る個数を返す(t *testi
 	assert.Equal(t, 2, query.StorableCount(world, storage, items))
 	assert.Equal(t, 1, query.StorableCount(world, storage, items[:1]), "束が上限より少なければ束の全部")
 	assert.Equal(t, 0, query.StorableCount(world, world.ECS.NewEntity(), items), "WeightCapacityが無ければ入らない")
+
+	over := world.ECS.NewEntity()
+	world.Components.WeightCapacity.Add(over, &gc.WeightCapacity{Current: consts.MustParseWeight("12 kg"), Max: consts.MustParseWeight("10 kg")})
+	weightless := world.ECS.NewEntity()
+	world.Components.Weight.Add(weightless, &gc.Weight{Milligram: 0})
+	assert.Equal(t, 0, query.StorableCount(world, over, []ecs.Entity{weightless}), "重さの上限を既に超えた収納には重さ0の品も入らない")
 }
 
 func TestRemainsAt(t *testing.T) {

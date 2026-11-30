@@ -135,6 +135,21 @@ func TestBuyPrice(t *testing.T) {
 		// 交渉Lv25: 買値倍率 = 100 + 25*(-2) = 50
 		assert.Equal(t, consts.Currency(100), BuyPrice(world, player, item, GetEntityCount(world, item)), "買値倍率50%で200が半額100")
 	})
+
+	t.Run("1個の値段を切り上げてから個数を掛ける", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		player := world.ECS.NewEntity()
+		skills := gc.NewSkills()
+		skills.Get("negotiation").Value = 5
+		world.Components.Skills.Add(player, skills)
+		item := world.ECS.NewEntity()
+		world.Components.Value.Add(item, &gc.Value{Value: 1})
+
+		// 交渉Lv5: 買値倍率 = 100 + 5*(-2) = 90。1個は 2*0.9=1.8 を切り上げて2
+		assert.Equal(t, consts.Currency(2), BuyPrice(world, player, item, 1))
+		assert.Equal(t, consts.Currency(20), BuyPrice(world, player, item, 10), "まとめ買いも1個ずつの買いと同じ額")
+	})
 }
 
 func TestGetItemValue(t *testing.T) {
