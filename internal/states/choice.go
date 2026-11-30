@@ -24,11 +24,9 @@ type Choice struct {
 	// Value はラベルに添える値。右寄せ列で描く。空なら列を作らない
 	Value string
 	Run   func(world w.World) (es.Transition[w.World], error)
-	// Units と RunUnits は束から個数を選べる行だけが持つ。Units は束の数で、2以上なら Shift+Enter で数を選ぶ窓を開き、
-	// 選んだ数で RunUnits を呼ぶ。持たない行では Shift+Enter も Enter と同じに動く
-	Units    int
-	RunUnits func(world w.World, count int) (es.Transition[w.World], error)
-	Header   bool
+	// Amount は束から個数を選べる行だけが持つ。nil の行では Shift+Enter も Enter と同じに動く
+	Amount *ChoiceAmount
+	Header bool
 	// Indent は menuframe.Row.Indent へ渡す字下げの段数
 	Indent int
 	// Disabled が真の項目は淡色で出し、カーソルは止まらず選べない。状態で使えない項目を消さずに見せる
@@ -39,6 +37,14 @@ type Choice struct {
 type ChoiceProps struct {
 	Title   string
 	Choices []Choice
+}
+
+// ChoiceAmount は選択肢の行で束から個数を選ぶための組。Limit が2以上なら Shift+Enter で Title の数を選ぶ窓を開き、
+// 選んだ数で Run を呼ぶ
+type ChoiceAmount struct {
+	Title string
+	Limit int
+	Run   func(world w.World, count int) (es.Transition[w.World], error)
 }
 
 // ChoiceMenuState は本文と選択肢だけの単純メニュー。ダンジョンメニュー・
@@ -97,14 +103,14 @@ func (st *ChoiceMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 		if !ok {
 			return es.Transition[w.World]{Type: es.TransNone}, nil
 		}
-		if c.RunUnits == nil || c.Units < 2 {
+		if c.Amount == nil || c.Amount.Limit < 2 {
 			if c.Run == nil {
 				return es.Transition[w.World]{Type: es.TransNone}, nil
 			}
 			return c.Run(world)
 		}
-		st.amount.Open(c.Label, c.Units, nil, func(world w.World, count int) error {
-			tr, err := c.RunUnits(world, count)
+		st.amount.Open(c.Amount.Title, c.Amount.Limit, nil, func(world w.World, count int) error {
+			tr, err := c.Amount.Run(world, count)
 			if err != nil {
 				return err
 			}

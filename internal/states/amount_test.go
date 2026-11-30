@@ -1,6 +1,7 @@
 package states
 
 import (
+	"image"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -11,6 +12,7 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -203,7 +205,7 @@ func TestChoiceMenuState_数を選ぶ関数の無い行はShiftEnterでRunを呼
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	ran := 0
 	st := NewChoiceMenu(func(_ w.World) (string, []Choice) {
-		return "Menu", []Choice{{Label: "Rest", Units: 5, Run: func(_ w.World) (es.Transition[w.World], error) {
+		return "Menu", []Choice{{Label: "Rest", Run: func(_ w.World) (es.Transition[w.World], error) {
 			ran++
 			return es.Transition[w.World]{Type: es.TransPop}, nil
 		}}}
@@ -225,4 +227,31 @@ func TestChoiceMenuState_数を選ぶ関数の無い行はShiftEnterでRunを呼
 	assert.Equal(t, 1, ran)
 	assert.Equal(t, es.TransPop, tr.Type)
 	assert.False(t, st.amount.Active(), "窓は開かない")
+}
+
+func TestPickupChoices_数を選ぶ窓の見出しは品物の名前(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	item, err := lifecycle.SpawnFieldItem(world, "healing_potion", 5, 5, 5)
+	require.NoError(t, err)
+
+	st := NewChoiceMenu(pickupChoices)
+	require.NoError(t, st.OnStart(world))
+	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuSelectAmount}
+	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+		a := actions[0]
+		actions = actions[1:]
+		return a, a != ""
+	}
+	for range 2 {
+		_, err = st.screen.Update(world)
+		require.NoError(t, err)
+	}
+
+	require.True(t, st.amount.Active())
+	tree := st.amount.RenderOverlay(world, image.Rect(0, 0, 400, 400))
+	labels := uicore.CollectLabels(uicore.Placeable([]uicore.Drawable{tree})[0])
+	assert.Equal(t, []string{query.GetEntityName(item, world), "< 5 / 5 >", query.T(world, "Left/Right: 1  Up/Down: 10")}, labels)
 }

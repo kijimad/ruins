@@ -221,16 +221,19 @@ func pickupChoices(world w.World) (string, []Choice) {
 			return afterPickup(world), nil
 		}}
 		if a.Interaction == gc.InteractionItem {
-			choice.Units = query.GetEntityCount(world, a.Target)
-			choice.RunUnits = func(world w.World, count int) (es.Transition[w.World], error) {
-				player, err := query.GetPlayerEntity(world)
-				if err != nil {
-					return es.Transition[w.World]{}, err
-				}
-				if _, err := activity.Execute(activity.NewPickupStackActivity(world, a.Target, count), player, world); err != nil {
-					return es.Transition[w.World]{}, err
-				}
-				return afterPickup(world), nil
+			choice.Amount = &ChoiceAmount{
+				Title: query.GetEntityName(a.Target, world),
+				Limit: query.GetEntityCount(world, a.Target),
+				Run: func(world w.World, count int) (es.Transition[w.World], error) {
+					player, err := query.GetPlayerEntity(world)
+					if err != nil {
+						return es.Transition[w.World]{}, err
+					}
+					if _, err := activity.Execute(activity.NewPickupStackActivity(world, a.Target, count), player, world); err != nil {
+						return es.Transition[w.World]{}, err
+					}
+					return afterPickup(world), nil
+				},
 			}
 		}
 		choices = append(choices, choice)

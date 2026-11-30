@@ -146,6 +146,27 @@ func TestBuyStock(t *testing.T) {
 		assert.Equal(t, 1000-expected, query.GetCurrency(world, player))
 	})
 
+	t.Run("束の数を超える個数を渡すと束の全部を買い代金も束の数の分になる", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		require.NoError(t, err)
+		world.Components.Wallet.Get(player).Currency = 1000
+		merchant := world.ECS.NewEntity()
+		rep, err := lifecycle.SpawnStorageItem(world, "wooden_sword", 3, merchant)
+		require.NoError(t, err)
+
+		expected := query.BuyPrice(world, player, rep, 3)
+		require.NoError(t, BuyStock(world, player, rep, 10))
+
+		assert.Empty(t, query.GetStorageItems(world, merchant), "在庫は空になる")
+		got, ok := query.FindStackInInventory(world, "wooden_sword")
+		require.True(t, ok)
+		assert.Equal(t, 3, query.GetEntityCount(world, got), "バックパックに3個入る")
+		assert.Equal(t, 1000-expected, query.GetCurrency(world, player))
+	})
+
 	t.Run("スタック全量の代金が払えなければ買えない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)

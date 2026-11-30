@@ -67,7 +67,7 @@ func CanAddStackToStorage(world w.World, storage ecs.Entity, items []ecs.Entity)
 }
 
 // StorableCount は items の先頭から何個まで収納に追加できるかを、合計重量で数えて返す。
-// 束から個数を選んで入れるときの上限に使う
+// 束から個数を選んで入れるときの上限に使う。重さの上限を持たない収納には入れられないので0を返す
 func StorableCount(world w.World, storage ecs.Entity, items []ecs.Entity) int {
 	if !world.Components.WeightCapacity.Has(storage) {
 		return 0
