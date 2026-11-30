@@ -657,7 +657,7 @@
 				
 				<option value="file300">github.com/kijimaD/ruins/internal/systems/deployed_fuel.go (100.0%)</option>
 				
-				<option value="file301">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.8%)</option>
+				<option value="file301">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.3%)</option>
 				
 				<option value="file302">github.com/kijimaD/ruins/internal/systems/fatigue.go (100.0%)</option>
 				
@@ -829,7 +829,7 @@
 				
 				<option value="file386">github.com/kijimaD/ruins/internal/world/lifecycle/remains.go (85.7%)</option>
 				
-				<option value="file387">github.com/kijimaD/ruins/internal/world/lifecycle/spawn.go (89.2%)</option>
+				<option value="file387">github.com/kijimaD/ruins/internal/world/lifecycle/spawn.go (88.7%)</option>
 				
 				<option value="file388">github.com/kijimaD/ruins/internal/world/lifecycle/spawn_prop.go (90.1%)</option>
 				
@@ -49216,7 +49216,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
                         if !activity.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov0" title="0">return false
+                                <span class="cov8" title="1">return false
 </span>                        }
                 }
         }
@@ -51956,6 +51956,7 @@ func isWall(world w.World, e ecs.Entity) bool {
 import (
         gc "github.com/kijimaD/ruins/internal/components"
         "github.com/kijimaD/ruins/internal/consts"
+        "github.com/kijimaD/ruins/internal/formula"
         w "github.com/kijimaD/ruins/internal/world"
 
         "github.com/kijimaD/ruins/internal/world/query"
@@ -51963,7 +51964,6 @@ import (
 )
 
 // StatsChangedSystem はステータス再計算のダーティフラグが立ったら、ステータス補正まわりを再計算する
-// TODO: 最大HP/SPの更新はここでやったほうがよさそう
 // TODO: マイナスにならないようにする
 type StatsChangedSystem struct{}
 
@@ -52073,7 +52073,7 @@ func updateCharacterStats(world w.World, entity ecs.Entity) {
         // abils ポインタが無効化される前に行う
         <span class="cov8" title="1">if world.Components.HP.Has(entity) </span>{
                 <span class="cov8" title="1">hp := world.Components.HP.Get(entity)
-                hp.Max = maxHP(abils)
+                hp.Max = formula.CalcHP(abils.Vitality.Total, abils.Strength.Total, abils.Sensation.Total)
                 hp.Current = min(hp.Max, hp.Current)
 </span>        }
 
@@ -52106,11 +52106,6 @@ func updateCubeFuelCapacity(world w.World, cube ecs.Entity) {
         <span class="cov8" title="1">tank := world.Components.Charge.Get(cube)
         tank.Max = int(query.CubeFuelCapacity(world, cube))
         tank.Current = min(tank.Current, tank.Max)
-</span>}
-
-// 30+(体力*8+力+感覚)
-func maxHP(abils *gc.Abilities) int {
-        <span class="cov8" title="1">return 30 + abils.Vitality.Total*8 + abils.Strength.Total + abils.Sensation.Total
 </span>}
 </pre>
 		
@@ -60980,7 +60975,7 @@ var (
 // initialPatrolDir はPatrol移動の初期方向をランダムに決定する。X軸方向で+1か-1を返す
 func initialPatrolDir() consts.Tile {
         <span class="cov8" title="1">if rand.IntN(2) == 0 </span>{
-                <span class="cov8" title="1">return 1
+                <span class="cov0" title="0">return 1
 </span>        }
         <span class="cov8" title="1">return -1</span>
 }
