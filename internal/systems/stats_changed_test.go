@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/formula"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 
@@ -76,82 +77,18 @@ func TestStatsChangedSystem_持っている光源をプレイヤーへ転写す�
 	assert.False(t, world.Components.LightSource.Get(player).Enabled, "手放すと消灯する")
 }
 
-func TestMaxHP(t *testing.T) {
+func TestStatsChangedSystem_装備が無ければスポーン時と同じHP上限になる(t *testing.T) {
 	t.Parallel()
-	t.Run("calculate max HP with base stats", func(t *testing.T) {
-		t.Parallel()
-		abils := &gc.Abilities{
-			Vitality: gc.Ability{
-				Base:     10,
-				Modifier: 0,
-				Total:    10,
-			},
-			Strength: gc.Ability{
-				Base:     5,
-				Modifier: 0,
-				Total:    5,
-			},
-			Sensation: gc.Ability{
-				Base:     3,
-				Modifier: 0,
-				Total:    3,
-			},
-		}
-		result := maxHP(abils)
-		// 30 + (10*8 + 5 + 3) = 30 + 88 = 118
-		expected := 118
-		assert.Equal(t, expected, result, "maxHPの計算が正しくない")
-	})
+	world := testutil.InitTestWorld(t)
+	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "fireball")
+	require.NoError(t, err)
+	spawned := world.Components.HP.Get(enemy).Max
 
-	t.Run("calculate max HP with level bonus", func(t *testing.T) {
-		t.Parallel()
-		abils := &gc.Abilities{
-			Vitality: gc.Ability{
-				Base:     10,
-				Modifier: 0,
-				Total:    10,
-			},
-			Strength: gc.Ability{
-				Base:     5,
-				Modifier: 0,
-				Total:    5,
-			},
-			Sensation: gc.Ability{
-				Base:     3,
-				Modifier: 0,
-				Total:    3,
-			},
-		}
-		result := maxHP(abils)
-		// 30 + (10*8 + 5 + 3) = 30 + 88 = 118
-		expected := 118
-		assert.Equal(t, expected, result, "レベルボーナス込みのmaxHPの計算が正しくない")
-	})
+	world.Components.StatsChanged.Add(enemy, &gc.StatsChanged{})
+	sys := &StatsChangedSystem{}
+	require.NoError(t, sys.Update(world))
 
-	t.Run("calculate max HP with high stats", func(t *testing.T) {
-		t.Parallel()
-		abils := &gc.Abilities{
-			Vitality: gc.Ability{
-				Base:     20,
-				Modifier: 5,
-				Total:    25,
-			},
-			Strength: gc.Ability{
-				Base:     15,
-				Modifier: 3,
-				Total:    18,
-			},
-			Sensation: gc.Ability{
-				Base:     10,
-				Modifier: 2,
-				Total:    12,
-			},
-		}
-		result := maxHP(abils)
-		// 30 + (25*8 + 18 + 12) = 30 + 230 = 260
-		expected := 260
-		assert.Equal(t, expected, result, "高ステータスでのmaxHPの計算が正しくない")
-	})
+	assert.Equal(t, spawned, world.Components.HP.Get(enemy).Max)
 }
 
 func TestStatsChangedAPRecalculation(t *testing.T) {
@@ -240,9 +177,7 @@ func TestStatsChangedAPRecalculation(t *testing.T) {
 		}
 		world.Components.Abilities.Add(player, abils)
 
-		// 初期HPを計算式から算出
-		// maxHP: 30 + (体力*8 + 力 + 感覚) = 30 + (10*8 + 5 + 5) = 30 + 90 = 120
-		initialHP := maxHP(abils)
+		initialHP := formula.CalcHP(abils.Vitality.Total, abils.Strength.Total, abils.Sensation.Total)
 
 		world.Components.HP.Add(player, &gc.HP{Current: initialHP, Max: initialHP})
 		world.Components.WeightCapacity.Add(player, &gc.WeightCapacity{})

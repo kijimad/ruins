@@ -3,6 +3,7 @@ package systems
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/formula"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -10,7 +11,6 @@ import (
 )
 
 // StatsChangedSystem はステータス再計算のダーティフラグが立ったら、ステータス補正まわりを再計算する
-// TODO: 最大HP/SPの更新はここでやったほうがよさそう
 // TODO: マイナスにならないようにする
 type StatsChangedSystem struct{}
 
@@ -120,7 +120,7 @@ func updateCharacterStats(world w.World, entity ecs.Entity) {
 	// abils ポインタが無効化される前に行う
 	if world.Components.HP.Has(entity) {
 		hp := world.Components.HP.Get(entity)
-		hp.Max = maxHP(abils)
+		hp.Max = formula.CalcHP(abils.Vitality.Total, abils.Strength.Total, abils.Sensation.Total)
 		hp.Current = min(hp.Max, hp.Current)
 	}
 
@@ -153,9 +153,4 @@ func updateCubeFuelCapacity(world w.World, cube ecs.Entity) {
 	tank := world.Components.Charge.Get(cube)
 	tank.Max = int(query.CubeFuelCapacity(world, cube))
 	tank.Current = min(tank.Current, tank.Max)
-}
-
-// 30+(体力*8+力+感覚)
-func maxHP(abils *gc.Abilities) int {
-	return 30 + abils.Vitality.Total*8 + abils.Strength.Total + abils.Sensation.Total
 }
