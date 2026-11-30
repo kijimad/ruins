@@ -9,7 +9,7 @@ type MockKeyboardInput struct {
 	pressedKeys           map[ebiten.Key]bool
 	justPressedKeys       map[ebiten.Key]bool
 	pressedWithRepeatKeys map[ebiten.Key]bool
-	enter                 enterSession
+	previousEnterSession  bool // 前回のEnterキーセッション状態
 }
 
 // NewMockKeyboardInput はモックキーボード入力を作成する
@@ -18,6 +18,7 @@ func NewMockKeyboardInput() *MockKeyboardInput {
 		pressedKeys:           make(map[ebiten.Key]bool),
 		justPressedKeys:       make(map[ebiten.Key]bool),
 		pressedWithRepeatKeys: make(map[ebiten.Key]bool),
+		previousEnterSession:  false,
 	}
 }
 
@@ -56,21 +57,33 @@ func (m *MockKeyboardInput) Reset() {
 	m.pressedKeys = make(map[ebiten.Key]bool)
 	m.justPressedKeys = make(map[ebiten.Key]bool)
 	m.pressedWithRepeatKeys = make(map[ebiten.Key]bool)
-	m.enter = enterSession{}
+	m.previousEnterSession = false
 }
 
-// EnterReleased はモック用の押下-押上ワンセット検出。押下中にShiftが押されたかも返す
-func (m *MockKeyboardInput) EnterReleased() (released, shifted bool) {
-	return m.enter.step(m.pressedKeys[ebiten.KeyEnter], m.pressedKeys[ebiten.KeyShift])
+// IsEnterJustPressedOnce はモック用の押下-押上ワンセット検出
+func (m *MockKeyboardInput) IsEnterJustPressedOnce() bool {
+	// 現在のEnterキーセッション状態を取得
+	currentlyInSession := m.pressedKeys[ebiten.KeyEnter]
+	wasInSession := m.previousEnterSession
+
+	// セッション状態を更新
+	m.previousEnterSession = currentlyInSession
+
+	// セッション終了時（押下から押上への遷移）のみtrueを返す
+	if wasInSession && !currentlyInSession {
+		return true
+	}
+
+	return false
 }
 
 // SimulateEnterPressRelease はテスト用にEnterキーの押下-押上をシミュレートする
 func (m *MockKeyboardInput) SimulateEnterPressRelease() {
 	// セッション開始（押下状態に設定）
 	m.SetKeyPressed(ebiten.KeyEnter, true)
-	m.EnterReleased() // セッション状態を更新
+	m.IsEnterJustPressedOnce() // セッション状態を更新
 
 	// セッション終了（押上状態に設定）
 	m.SetKeyPressed(ebiten.KeyEnter, false)
-	// この時点でEnterReleased()が released を返すはず（1セット完了）
+	// この時点でIsEnterJustPressedOnce()がtrueを返すはず（1セット完了）
 }

@@ -164,7 +164,7 @@ func (st *CharacterNamingState) Draw(_ w.World, screen *ebiten.Image) error {
 // HandleInput はキー入力をActionに変換する
 func (st *CharacterNamingState) HandleInput(_ *config.Config) (inputmapper.ActionID, bool) {
 	keyboardInput := input.GetSharedKeyboardInput()
-	if released, _ := keyboardInput.EnterReleased(); released {
+	if keyboardInput.IsEnterJustPressedOnce() {
 		return inputmapper.ActionMenuSelect, true
 	}
 	if keyboardInput.IsKeyJustPressed(ebiten.KeyEscape) {

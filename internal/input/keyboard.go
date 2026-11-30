@@ -26,34 +26,16 @@ type keyRepeatState struct {
 type KeyboardInput interface {
 	IsKeyJustPressed(key ebiten.Key) bool
 	IsKeyPressed(key ebiten.Key) bool
-	EnterReleased() (released, shifted bool)    // Enterキーが押下-押上のワンセットで押されたかと、その押下中にShiftが押されたか
+	IsEnterJustPressedOnce() bool               // Enterキーが押下-押上のワンセットで押されたかどうか
 	IsKeyPressedWithRepeat(key ebiten.Key) bool // キーリピート機能付きの押下判定
 }
 
 // sharedKeyboardInput はシングルトンのキーボード入力実装。
 // キー状態をインスタンスフィールドとして保持する
 type sharedKeyboardInput struct {
-	enter           enterSession                   // Enterキーの押下セッション
-	keyRepeatStates map[ebiten.Key]*keyRepeatState // キーリピート状態
-	mu              sync.Mutex
-}
-
-// enterSession は Enter の押下押上の1セットと、その押下中に Shift が押されたかを追う。
-// 本物の入力とモックが同じ遷移を通るよう、キーの状態を受け取る純粋な遷移にする
-type enterSession struct {
-	pressed bool // 前に見た時に Enter が押されていたか
-	shift   bool // 今か直近の押下中に Shift が押されたか
-}
-
-// step は今のフレームの Enter と Shift の押下を受けて状態を進める。
-// 押下から押上に移った時だけ released を返し、shifted はその押下中のどこかで Shift が押されたかを返す
-func (e *enterSession) step(enterDown, shiftDown bool) (released, shifted bool) {
-	if enterDown {
-		e.shift = (e.pressed && e.shift) || shiftDown
-	}
-	released = e.pressed && !enterDown
-	e.pressed = enterDown
-	return released, e.shift
+	enterPressSession bool                           // Enterキーの押下セッション状態
+	keyRepeatStates   map[ebiten.Key]*keyRepeatState // キーリピート状態
+	mu                sync.Mutex
 }
 
 var (
@@ -79,14 +61,18 @@ func (s *sharedKeyboardInput) IsKeyPressed(key ebiten.Key) bool {
 	return ebiten.IsKeyPressed(key)
 }
 
-// EnterReleased はEnterキーが押下-押上のワンセットで押されたかと、その押下中のどこかでShiftが押されていたかを返す。
-// Enter は離した時に発火するので、離す前にShiftを離しても押していた間の意図で判定できる。
-// shifted は released が true の時だけ意味を持つ
-func (s *sharedKeyboardInput) EnterReleased() (released, shifted bool) {
+// IsEnterJustPressedOnce はEnterキーが押下-押上のワンセットで押されたかどうかを返す
+func (s *sharedKeyboardInput) IsEnterJustPressedOnce() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	return s.enter.step(ebiten.IsKeyPressed(ebiten.KeyEnter), ebiten.IsKeyPressed(ebiten.KeyShift))
+	currentlyPressed := ebiten.IsKeyPressed(ebiten.KeyEnter)
+	wasInSession := s.enterPressSession
+
+	s.enterPressSession = currentlyPressed
+
+	// セッション終了時（押下から押上への遷移）のみtrueを返す
+	return wasInSession && !currentlyPressed
 }
 
 // IsKeyPressedWithRepeat はキーリピート機能付きの押下判定を行う
