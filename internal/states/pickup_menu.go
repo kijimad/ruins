@@ -73,7 +73,6 @@ func (st *PickupMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 		if !ok {
 			return es.Transition[w.World]{Type: es.TransNone}, nil
 		}
-		// 収納の行と1個だけの束は選ぶ数が無いので、Enter と同じに動く
 		limit := query.GetEntityCount(world, row.Target)
 		if row.Interaction != gc.InteractionItem || limit < 2 {
 			return pickup(world, row)

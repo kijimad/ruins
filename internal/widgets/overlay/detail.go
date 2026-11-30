@@ -98,7 +98,7 @@ func (d *Detail) Open(world w.World) {
 	d.page = 0
 }
 
-// detailKeys は詳細モーダルで読むキー。Tab と Shift+Tab も左右と同じくページを繰る
+// detailKeys は詳細モーダルで読むキー
 var detailKeys = keybind.MustMerge([]keybind.Binding{
 	{Key: ebiten.KeyArrowLeft, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuLeft, Label: "Page"},
 	{Key: ebiten.KeyArrowRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuRight, Label: "Page"},

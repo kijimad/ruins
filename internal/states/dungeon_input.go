@@ -38,7 +38,6 @@ var dungeonBindings = []keybind.Binding{
 	{Key: ebiten.KeyF, Action: inputmapper.ActionShoot, Label: "Shoot"},
 	{Key: ebiten.KeyS, Action: inputmapper.ActionAttack, Label: "Attack"},
 	{Key: ebiten.KeyG, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionPickup, Label: "Pick up"},
-	// 品物が1つでも拾うメニューを開く。束から数を選ぶときはメニューで Shift+Enter を押す
 	{Key: ebiten.KeyG, Shift: keybind.ShiftRequired, Action: inputmapper.ActionPickupMenu, Label: "Pickup menu"},
 	// 動詞タブ画面への直達。調べる X は Shift+x で区別する
 	{Key: ebiten.KeyX, Shift: keybind.ShiftRequired, Action: inputmapper.ActionVerbExamine, Label: "Inspect"},

@@ -33,8 +33,7 @@ var amountKeys = keybind.MustMerge([]keybind.Binding{
 	{Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel, Label: "Back"},
 })
 
-// Amount は束から動かす個数を選ぶ小窓。開いたときは上限の limit 個を選んでいて、
-// 左右で1ずつ、上下で amountStepLarge ずつ増減する。Enter で confirm を呼んで閉じ、Esc で何もせず閉じる。
+// Amount は束から動かす個数を選ぶ小窓。開いたときは上限の limit 個を選んでいる。
 // 何を動かすかと上限は呼び出し側が決め、この窓は数を選ぶことだけを担う
 type Amount struct {
 	active  bool
@@ -104,7 +103,6 @@ func (a *Amount) RenderOverlay(world w.World, rect image.Rectangle) uicore.Drawa
 	if a.note != nil {
 		items = append(items, uicore.NewText(a.note(world, a.count), res.Text.SmallFace, theme.TextSecondary))
 	}
-	// 足元はほかのメニューと同じく、キー一覧ヘルプへの入口だけを出す
 	items = append(items, uicore.NewText(keybind.HelpHint(world), res.Text.SmallFace, theme.TextSecondary))
 
 	pad := theme.Space7

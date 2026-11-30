@@ -22,7 +22,7 @@ func MoveToBackpack(world w.World, entity ecs.Entity, owner ecs.Entity) error {
 }
 
 // MoveUnitsToBackpack は rep と同一スタックのうち count 個をバックパックへ移す。移せた個数を返す。
-// 束を丸ごと移すときは束の数を渡す。1個1エンティティなので、束から count 個の実体を選んで移すだけでよい。
+// 束を丸ごと移すときは束の数を渡す
 // 同一スタックの実体は呼び出し時点の世界から束ね直す。前フレームの一覧から実体列を持ち越すと
 // 消えた実体が混ざりうるため、呼び出し側は代表だけを渡す
 func MoveUnitsToBackpack(world w.World, rep ecs.Entity, count int, owner ecs.Entity) (int, error) {

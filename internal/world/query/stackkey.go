@@ -143,7 +143,7 @@ func StackMembers(world w.World, entity ecs.Entity) []ecs.Entity {
 }
 
 // StackUnits は entity と同一スタックのうち、初出順で count 個を返す。count が束の数を超えれば束の全部を返し、
-// 0以下なら空を返す。束から何個を動かすかはこの切り出しだけで決まる。返す実体に entity 自身が含まれるとは限らない
+// 0以下なら空を返す。返す実体に entity 自身が含まれるとは限らない
 func StackUnits(world w.World, entity ecs.Entity, count int) []ecs.Entity {
 	members := StackMembers(world, entity)
 	return members[:min(max(count, 0), len(members))]
