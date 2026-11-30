@@ -82,6 +82,14 @@ func TestStatsChangedSystem_装備が無ければスポーン時と同じHP上�
 	world := testutil.InitTestWorld(t)
 	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "fireball")
 	require.NoError(t, err)
+	var equipped []ecs.Entity
+	eq := ecs.NewFilter1[gc.LocationEquipped](world.ECS).Query()
+	for eq.Next() {
+		if eq.Get().Owner == enemy {
+			equipped = append(equipped, eq.Entity())
+		}
+	}
+	require.Empty(t, equipped)
 	abils := world.Components.Abilities.Get(enemy)
 	require.Positive(t, abils.Vitality.Total)
 	require.Positive(t, abils.Strength.Total)
