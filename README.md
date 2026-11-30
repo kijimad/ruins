@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| | No open documents | | |
+| draft | [コード監査: HP上限計算式の重複 2026-11-30](docs/design/261130001313.md) | 0/2 | combat |
 
 
 ## References
