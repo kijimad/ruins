@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">78.0&nbsp;%</td>
+            <td class="headerCovTableEntryMed">83.9&nbsp;%</td>
             <td class="headerCovTableEntry">273</td>
-            <td class="headerCovTableEntry">213</td>
+            <td class="headerCovTableEntry">229</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-29 23:58:39</td>
+            <td class="headerValue">2026-11-30 12:08:24</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -152,8 +152,8 @@
 <span id="L90"><span class="lineNum">      90</span>              : func giveStartingGear(world w.World, owner ecs.Entity, name string) error {</span>
 <span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">           1 :         member, err := raw.FindMember(world.Resources.RawMaster, name)</span></span>
 <span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L93"><span class="lineNum">      93</span> <span class="tlaUNC">           0 :                 return err</span></span>
-<span id="L94"><span class="lineNum">      94</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">           1 :                 return err</span></span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 :         for _, equip := range raw.PtrSlice(member.StartingEquips) {</span></span>
 <span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">           1 :                 item, err := spawnItemBase(world, equip.Name)</span></span>
 <span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
@@ -367,8 +367,8 @@
 <span id="L305"><span class="lineNum">     305</span>              : func SpawnStorageItem(world w.World, itemName string, count int, storage ecs.Entity) (ecs.Entity, error) {</span>
 <span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :         items, err := spawnStorageItems(world, itemName, count, storage)</span></span>
 <span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L308"><span class="lineNum">     308</span> <span class="tlaUNC">           0 :                 return gc.InvalidEntity, err</span></span>
-<span id="L309"><span class="lineNum">     309</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">           1 :                 return gc.InvalidEntity, err</span></span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">           1 :         return items[len(items)-1], nil</span></span>
 <span id="L311"><span class="lineNum">     311</span>              : }</span>
 <span id="L312"><span class="lineNum">     312</span>              : </span>
@@ -385,8 +385,8 @@
 <span id="L323"><span class="lineNum">     323</span>              : // spawnStorageItems は収納内にアイテムを count 個生成し、作った物をすべて返す</span>
 <span id="L324"><span class="lineNum">     324</span>              : func spawnStorageItems(world w.World, itemName string, count int, storage ecs.Entity) ([]ecs.Entity, error) {</span>
 <span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 :         if count &lt;= 0 {</span></span>
-<span id="L326"><span class="lineNum">     326</span> <span class="tlaUNC">           0 :                 return nil, fmt.Errorf(&quot;%w: %d&quot;, errNonPositiveCount, count)</span></span>
-<span id="L327"><span class="lineNum">     327</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L326"><span class="lineNum">     326</span> <span class="tlaGNC">           1 :                 return nil, fmt.Errorf(&quot;%w: %d&quot;, errNonPositiveCount, count)</span></span>
+<span id="L327"><span class="lineNum">     327</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">           1 :         items := make([]ecs.Entity, 0, count)</span></span>
 <span id="L329"><span class="lineNum">     329</span> <span class="tlaGNC">           1 :         for range count {</span></span>
 <span id="L330"><span class="lineNum">     330</span> <span class="tlaGNC">           1 :                 item, err := spawnItemBase(world, itemName)</span></span>
@@ -474,16 +474,16 @@
 <span id="L412"><span class="lineNum">     412</span>              : // 場面の節目を大書きで知らせる演出に使う。face はフォント未ロードの環境では nil のまま作り、</span>
 <span id="L413"><span class="lineNum">     413</span>              : // 描画しない環境でも生成できるようにする</span>
 <span id="L414"><span class="lineNum">     414</span>              : func SpawnSplashText(world w.World, textStr string) {</span>
-<span id="L415"><span class="lineNum">     415</span> <span class="tlaUNC">           0 :         screenW, screenH := world.Resources.GetScreenDimensions()</span></span>
-<span id="L416"><span class="lineNum">     416</span> <span class="tlaUNC">           0 :         var face text.Face</span></span>
-<span id="L417"><span class="lineNum">     417</span> <span class="tlaUNC">           0 :         if tr := world.Resources.UIResources.Text; tr != nil {</span></span>
-<span id="L418"><span class="lineNum">     418</span> <span class="tlaUNC">           0 :                 face = tr.SplashFontFace</span></span>
-<span id="L419"><span class="lineNum">     419</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L420"><span class="lineNum">     420</span> <span class="tlaUNC">           0 :         effect := gc.NewSplashTextEffect(textStr, face, screenW, screenH)</span></span>
-<span id="L421"><span class="lineNum">     421</span> <span class="tlaUNC">           0 :         effectEntity := world.ECS.NewEntity()</span></span>
-<span id="L422"><span class="lineNum">     422</span> <span class="tlaUNC">           0 :         world.Components.VisualEffects.Add(effectEntity, &amp;gc.VisualEffects{</span></span>
-<span id="L423"><span class="lineNum">     423</span> <span class="tlaUNC">           0 :                 Effects: []gc.VisualEffect{effect},</span></span>
-<span id="L424"><span class="lineNum">     424</span> <span class="tlaUNC">           0 :         })</span></span>
+<span id="L415"><span class="lineNum">     415</span> <span class="tlaGNC">           1 :         screenW, screenH := world.Resources.GetScreenDimensions()</span></span>
+<span id="L416"><span class="lineNum">     416</span> <span class="tlaGNC">           1 :         var face text.Face</span></span>
+<span id="L417"><span class="lineNum">     417</span> <span class="tlaGNC">           1 :         if tr := world.Resources.UIResources.Text; tr != nil {</span></span>
+<span id="L418"><span class="lineNum">     418</span> <span class="tlaGNC">           1 :                 face = tr.SplashFontFace</span></span>
+<span id="L419"><span class="lineNum">     419</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L420"><span class="lineNum">     420</span> <span class="tlaGNC">           1 :         effect := gc.NewSplashTextEffect(textStr, face, screenW, screenH)</span></span>
+<span id="L421"><span class="lineNum">     421</span> <span class="tlaGNC">           1 :         effectEntity := world.ECS.NewEntity()</span></span>
+<span id="L422"><span class="lineNum">     422</span> <span class="tlaGNC">           1 :         world.Components.VisualEffects.Add(effectEntity, &amp;gc.VisualEffects{</span></span>
+<span id="L423"><span class="lineNum">     423</span> <span class="tlaGNC">           1 :                 Effects: []gc.VisualEffect{effect},</span></span>
+<span id="L424"><span class="lineNum">     424</span> <span class="tlaGNC">           1 :         })</span></span>
 <span id="L425"><span class="lineNum">     425</span>              : }</span>
         </pre>
               </td>

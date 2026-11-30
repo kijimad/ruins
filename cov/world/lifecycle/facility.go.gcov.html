@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">82.4&nbsp;%</td>
+            <td class="headerCovTableEntryHi">90.2&nbsp;%</td>
             <td class="headerCovTableEntry">51</td>
-            <td class="headerCovTableEntry">42</td>
+            <td class="headerCovTableEntry">46</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-29 23:58:39</td>
+            <td class="headerValue">2026-11-30 12:08:24</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -78,8 +78,8 @@
 <span id="L16"><span class="lineNum">      16</span>              : // 最終ガードが同じ判定を共有する。</span>
 <span id="L17"><span class="lineNum">      17</span>              : func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]) bool {</span>
 <span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">           1 :         if world.Components.GridElement.Get(cube).Coord == coord {</span></span>
-<span id="L19"><span class="lineNum">      19</span> <span class="tlaUNC">           0 :                 return false</span></span>
-<span id="L20"><span class="lineNum">      20</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 :                 return false</span></span>
+<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L21"><span class="lineNum">      21</span>              :         // 空間索引が未構築なら nil。その間は空きなし扱いで装着を拒否し、安全側に倒す</span>
 <span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         si := query.GetSpatialIndex(world)</span></span>
 <span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :         if si == nil {</span></span>
@@ -91,8 +91,8 @@
 <span id="L29"><span class="lineNum">      29</span>              :         // 取得失敗時は InvalidEntity になるが実キャラと一致しないので、誰も除外しないだけで安全側に倒れる</span>
 <span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         player, _ := query.GetPlayerEntity(world)</span></span>
 <span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         if e, ok := si.CharacterAt(coord); ok &amp;&amp; e != player {</span></span>
-<span id="L32"><span class="lineNum">      32</span> <span class="tlaUNC">           0 :                 return false</span></span>
-<span id="L33"><span class="lineNum">      33</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :                 return false</span></span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L34"><span class="lineNum">      34</span>              :         // 空間索引は prop・アイテムを持たないので LocationOnField を走査する</span>
 <span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         q := query.ActiveFilter1[gc.LocationOnField](world).Query()</span></span>
 <span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :         defer q.Close()</span></span>

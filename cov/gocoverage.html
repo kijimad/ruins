@@ -815,7 +815,7 @@
 				
 				<option value="file379">github.com/kijimaD/ruins/internal/world/lifecycle/enemy_spawner.go (90.0%)</option>
 				
-				<option value="file380">github.com/kijimaD/ruins/internal/world/lifecycle/facility.go (87.8%)</option>
+				<option value="file380">github.com/kijimaD/ruins/internal/world/lifecycle/facility.go (92.7%)</option>
 				
 				<option value="file381">github.com/kijimaD/ruins/internal/world/lifecycle/fire.go (100.0%)</option>
 				
@@ -823,13 +823,13 @@
 				
 				<option value="file383">github.com/kijimaD/ruins/internal/world/lifecycle/inventory.go (89.4%)</option>
 				
-				<option value="file384">github.com/kijimaD/ruins/internal/world/lifecycle/location.go (95.7%)</option>
+				<option value="file384">github.com/kijimaD/ruins/internal/world/lifecycle/location.go (96.3%)</option>
 				
-				<option value="file385">github.com/kijimaD/ruins/internal/world/lifecycle/merchant.go (71.4%)</option>
+				<option value="file385">github.com/kijimaD/ruins/internal/world/lifecycle/merchant.go (85.7%)</option>
 				
 				<option value="file386">github.com/kijimaD/ruins/internal/world/lifecycle/remains.go (85.7%)</option>
 				
-				<option value="file387">github.com/kijimaD/ruins/internal/world/lifecycle/spawn.go (84.3%)</option>
+				<option value="file387">github.com/kijimaD/ruins/internal/world/lifecycle/spawn.go (89.2%)</option>
 				
 				<option value="file388">github.com/kijimaD/ruins/internal/world/lifecycle/spawn_prop.go (90.1%)</option>
 				
@@ -60308,7 +60308,7 @@ import (
 // 最終ガードが同じ判定を共有する。
 func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]) bool {
         <span class="cov8" title="1">if world.Components.GridElement.Get(cube).Coord == coord </span>{
-                <span class="cov0" title="0">return false
+                <span class="cov8" title="1">return false
 </span>        }
         // 空間索引が未構築なら nil。その間は空きなし扱いで装着を拒否し、安全側に倒す
         <span class="cov8" title="1">si := query.GetSpatialIndex(world)
@@ -60321,7 +60321,7 @@ func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.
         // 取得失敗時は InvalidEntity になるが実キャラと一致しないので、誰も除外しないだけで安全側に倒れる
         <span class="cov8" title="1">player, _ := query.GetPlayerEntity(world)
         if e, ok := si.CharacterAt(coord); ok &amp;&amp; e != player </span>{
-                <span class="cov0" title="0">return false
+                <span class="cov8" title="1">return false
 </span>        }
         // 空間索引は prop・アイテムを持たないので LocationOnField を走査する
         <span class="cov8" title="1">q := query.ActiveFilter1[gc.LocationOnField](world).Query()
@@ -60725,7 +60725,7 @@ func UnequipAll(world w.World, playerEntity ecs.Entity) error {
 // Arkは死亡エンティティへの付与と二重付与でパニックするため、ここで吸収する
 func EnsureMarker[T any](world w.World, comp *ecs.Map[T], entity ecs.Entity, data *T) {
         <span class="cov8" title="1">if !world.ECS.Alive(entity) </span>{
-                <span class="cov0" title="0">return
+                <span class="cov8" title="1">return
 </span>        }
         <span class="cov8" title="1">if !comp.Has(entity) </span>{
                 <span class="cov8" title="1">comp.Add(entity, data)
@@ -60908,7 +60908,7 @@ import (
 func PopulateStock(world w.World, owner ecs.Entity, name string) error {
         <span class="cov8" title="1">member, err := raw.FindMember(world.Resources.RawMaster, name)
         if err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov8" title="1">return err
 </span>        }
         <span class="cov8" title="1">for _, item := range raw.PtrSlice(member.Stock) </span>{
                 <span class="cov8" title="1">if _, err := SpawnStorageItem(world, item.Name, item.Count, owner); err != nil </span>{
@@ -61037,7 +61037,7 @@ func SpawnPlayer(world w.World, pos consts.Coord[consts.Tile], name string) (ecs
 func giveStartingGear(world w.World, owner ecs.Entity, name string) error {
         <span class="cov8" title="1">member, err := raw.FindMember(world.Resources.RawMaster, name)
         if err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov8" title="1">return err
 </span>        }
         <span class="cov8" title="1">for _, equip := range raw.PtrSlice(member.StartingEquips) </span>{
                 <span class="cov8" title="1">item, err := spawnItemBase(world, equip.Name)
@@ -61252,7 +61252,7 @@ func setMaxStats(world w.World, entity ecs.Entity) error {
 func SpawnStorageItem(world w.World, itemName string, count int, storage ecs.Entity) (ecs.Entity, error) {
         <span class="cov8" title="1">items, err := spawnStorageItems(world, itemName, count, storage)
         if err != nil </span>{
-                <span class="cov0" title="0">return gc.InvalidEntity, err
+                <span class="cov8" title="1">return gc.InvalidEntity, err
 </span>        }
         <span class="cov8" title="1">return items[len(items)-1], nil</span>
 }
@@ -61270,7 +61270,7 @@ func SpawnStorageLoot(world w.World, itemName string, count int, storage ecs.Ent
 // spawnStorageItems は収納内にアイテムを count 個生成し、作った物をすべて返す
 func spawnStorageItems(world w.World, itemName string, count int, storage ecs.Entity) ([]ecs.Entity, error) {
         <span class="cov8" title="1">if count &lt;= 0 </span>{
-                <span class="cov0" title="0">return nil, fmt.Errorf("%w: %d", errNonPositiveCount, count)
+                <span class="cov8" title="1">return nil, fmt.Errorf("%w: %d", errNonPositiveCount, count)
 </span>        }
         <span class="cov8" title="1">items := make([]ecs.Entity, 0, count)
         for range count </span>{
@@ -61359,12 +61359,12 @@ func SpawnVisualEffect(target ecs.Entity, effect gc.VisualEffect, world w.World)
 // 場面の節目を大書きで知らせる演出に使う。face はフォント未ロードの環境では nil のまま作り、
 // 描画しない環境でも生成できるようにする
 func SpawnSplashText(world w.World, textStr string) {
-        <span class="cov0" title="0">screenW, screenH := world.Resources.GetScreenDimensions()
+        <span class="cov8" title="1">screenW, screenH := world.Resources.GetScreenDimensions()
         var face text.Face
         if tr := world.Resources.UIResources.Text; tr != nil </span>{
-                <span class="cov0" title="0">face = tr.SplashFontFace
+                <span class="cov8" title="1">face = tr.SplashFontFace
 </span>        }
-        <span class="cov0" title="0">effect := gc.NewSplashTextEffect(textStr, face, screenW, screenH)
+        <span class="cov8" title="1">effect := gc.NewSplashTextEffect(textStr, face, screenW, screenH)
         effectEntity := world.ECS.NewEntity()
         world.Components.VisualEffects.Add(effectEntity, &amp;gc.VisualEffects{
                 Effects: []gc.VisualEffect{effect},
