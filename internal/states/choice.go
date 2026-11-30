@@ -55,7 +55,7 @@ type ChoiceMenuState struct {
 	es.BaseState[w.World]
 	provide func(world w.World) (title string, choices []Choice)
 	amount  overlay.Amount // 束から動かす個数を選ぶ窓。overlay として Screen に登録する
-	// keys は Screen を組む時に足す入力。開いた時に個数を選べる行があれば Shift+Enter を足す
+	// keys は Screen を組む時に足す入力。開いた時に2個以上から個数を選べる行があれば Shift+Enter を足す
 	keys   []keybind.Binding
 	screen *menuloop.Screen[ChoiceProps]
 }
@@ -70,7 +70,7 @@ func NewChoiceMenu(provide func(world w.World) (string, []Choice)) *ChoiceMenuSt
 
 // OnStart はステートが開始される際に呼ばれる
 func (st *ChoiceMenuState) OnStart(world w.World) error {
-	if _, choices := st.provide(world); slices.ContainsFunc(choices, func(c Choice) bool { return c.Amount != nil }) {
+	if _, choices := st.provide(world); slices.ContainsFunc(choices, func(c Choice) bool { return c.Amount != nil && c.Amount.Limit >= 2 }) {
 		st.keys = keybind.MenuSelectAmount
 	}
 	st.screen = menuloop.NewScreen[ChoiceProps](st, &st.amount)

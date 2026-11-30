@@ -114,7 +114,7 @@ func TestSharedKeyboardInput_IsKeyJustPressed_未押下ならfalseを返す(t *t
 func TestSharedKeyboardInput_EnterReleased_未押下が続く間はfalseを返す(t *testing.T) {
 	t.Parallel()
 
-	// GetSharedKeyboardInput()のシングルトンは他のテストとenterPressSessionを共有するため、
+	// GetSharedKeyboardInput()のシングルトンは他のテストとEnterの押下セッションを共有するため、
 	// 独立したインスタンスを直接生成して他テストの実行順序に依存しないようにする
 	keyboard := &sharedKeyboardInput{keyRepeatStates: make(map[ebiten.Key]*keyRepeatState)}
 
@@ -132,4 +132,34 @@ func TestSharedKeyboardInput_IsKeyPressedWithRepeat_未押下ならfalseを返�
 	keyboard := GetSharedKeyboardInput()
 
 	assert.False(t, keyboard.IsKeyPressedWithRepeat(ebiten.KeyC), "テスト環境では実際のキー入力が発生しないため常にfalse")
+}
+
+func TestEnterSession_step_押上で発火し押していた間のShiftを返す(t *testing.T) {
+	t.Parallel()
+
+	type frame struct{ enter, shift bool }
+	tests := []struct {
+		name        string
+		frames      []frame
+		wantRelease bool
+		wantShift   bool
+	}{
+		{name: "Shiftを先に離しても押していた間のShiftを返す", frames: []frame{{true, true}, {true, false}, {false, false}}, wantRelease: true, wantShift: true},
+		{name: "押下の途中で足したShiftも返す", frames: []frame{{true, false}, {true, true}, {false, true}}, wantRelease: true, wantShift: true},
+		{name: "Shiftを押さなければShiftを返さない", frames: []frame{{true, false}, {false, false}}, wantRelease: true, wantShift: false},
+		{name: "前の押下のShiftを次の押下に持ち越さない", frames: []frame{{true, true}, {false, false}, {true, false}, {false, false}}, wantRelease: true, wantShift: false},
+		{name: "押下中は発火しない", frames: []frame{{true, true}, {true, true}}, wantRelease: false, wantShift: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			var e enterSession
+			var released, shifted bool
+			for _, f := range tt.frames {
+				released, shifted = e.step(f.enter, f.shift)
+			}
+			assert.Equal(t, tt.wantRelease, released)
+			assert.Equal(t, tt.wantShift, shifted)
+		})
+	}
 }

@@ -266,6 +266,7 @@ func TestChoiceMenuState_KeyBindingsは個数を選べる行があるときだ�
 	}{
 		{name: "個数を選べる行がある", choices: []Choice{{Label: "Rest", Run: run}, {Label: "Potion", Run: run, Amount: &ChoiceAmount{Title: "Potion", Limit: 3}}}, want: keybind.MenuSelectAmount},
 		{name: "個数を選べる行が無い", choices: []Choice{{Label: "Rest", Run: run}}, want: nil},
+		{name: "個数を選べる行がどれも1個", choices: []Choice{{Label: "Potion", Run: run, Amount: &ChoiceAmount{Title: "Potion", Limit: 1}}}, want: nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
