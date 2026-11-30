@@ -171,7 +171,7 @@ func TestShopMenuState_ShiftEnterの上限は払える数(t *testing.T) {
 	assert.Equal(t, consts.Currency(0), query.GetCurrency(world, player))
 }
 
-func TestPickupChoices_ShiftEnterで束から選んだ数だけ拾う(t *testing.T) {
+func TestPickupMenuState_ShiftEnterで束から選んだ数だけ拾う(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -179,7 +179,7 @@ func TestPickupChoices_ShiftEnterで束から選んだ数だけ拾う(t *testing
 	_, err = lifecycle.SpawnFieldItem(world, "healing_potion", 5, 5, 5)
 	require.NoError(t, err)
 
-	st := NewChoiceMenu(pickupChoices)
+	st := &PickupMenuState{}
 	require.NoError(t, st.OnStart(world))
 	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuSelectAmount, inputmapper.ActionMenuLeft, inputmapper.ActionMenuLeft, inputmapper.ActionMenuSelect}
 	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
@@ -200,16 +200,15 @@ func TestPickupChoices_ShiftEnterで束から選んだ数だけ拾う(t *testing
 	assert.Equal(t, 3, query.GetEntityCount(world, got), "3個拾う")
 }
 
-func TestChoiceMenuState_数を選ぶ関数の無い行はShiftEnterでRunを呼ぶ(t *testing.T) {
+func TestPickupMenuState_1個の束はShiftEnterでも窓を開かずに拾う(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	ran := 0
-	st := NewChoiceMenu(func(_ w.World) (string, []Choice) {
-		return "Menu", []Choice{{Label: "Rest", Run: func(_ w.World) (es.Transition[w.World], error) {
-			ran++
-			return es.Transition[w.World]{Type: es.TransPop}, nil
-		}}}
-	})
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnFieldItem(world, "healing_potion", 5, 5, 1)
+	require.NoError(t, err)
+
+	st := &PickupMenuState{}
 	require.NoError(t, st.OnStart(world))
 	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuSelectAmount}
 	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
@@ -218,18 +217,17 @@ func TestChoiceMenuState_数を選ぶ関数の無い行はShiftEnterでRunを呼
 		return a, a != ""
 	}
 	var tr es.Transition[w.World]
-	var err error
 	for range 2 {
 		tr, err = st.screen.Update(world)
 		require.NoError(t, err)
 	}
 
-	assert.Equal(t, 1, ran)
-	assert.Equal(t, es.TransPop, tr.Type)
 	assert.False(t, st.amount.Active(), "窓は開かない")
+	assert.Equal(t, es.TransPop, tr.Type, "拾う物が無くなったので閉じる")
+	assert.Empty(t, query.PickablesAt(world, consts.Coord[consts.Tile]{X: 5, Y: 5}))
 }
 
-func TestPickupChoices_数を選ぶ窓は数と矢印とヘルプへの入口だけを出す(t *testing.T) {
+func TestPickupMenuState_数を選ぶ窓は数と矢印とヘルプへの入口だけを出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -237,7 +235,7 @@ func TestPickupChoices_数を選ぶ窓は数と矢印とヘルプへの入口だ
 	_, err = lifecycle.SpawnFieldItem(world, "healing_potion", 5, 5, 5)
 	require.NoError(t, err)
 
-	st := NewChoiceMenu(pickupChoices)
+	st := &PickupMenuState{}
 	require.NoError(t, st.OnStart(world))
 	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuSelectAmount}
 	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
@@ -254,29 +252,4 @@ func TestPickupChoices_数を選ぶ窓は数と矢印とヘルプへの入口だ
 	tree := st.amount.RenderOverlay(world, image.Rect(0, 0, 400, 400))
 	labels := uicore.CollectLabels(uicore.Placeable([]uicore.Drawable{tree})[0])
 	assert.Equal(t, []string{"< 5 / 5 >", keybind.HelpHint(world)}, labels)
-}
-
-func TestChoiceMenuState_KeyBindingsは個数を選べる行があるときだけShiftEnterを足す(t *testing.T) {
-	t.Parallel()
-	run := func(_ w.World) (es.Transition[w.World], error) { return es.Transition[w.World]{}, nil }
-	tests := []struct {
-		name    string
-		choices []Choice
-		want    []keybind.Binding
-	}{
-		{name: "個数を選べる行がある", choices: []Choice{{Label: "Rest", Run: run}, {Label: "Potion", Run: run, Amount: &ChoiceAmount{Limit: 3}}}, want: keybind.MenuSelectAmount},
-		{name: "個数を選べる行が無い", choices: []Choice{{Label: "Rest", Run: run}}, want: nil},
-		{name: "個数を選べる行がどれも1個", choices: []Choice{{Label: "Potion", Run: run, Amount: &ChoiceAmount{Limit: 1}}}, want: nil},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			world := testutil.InitTestWorld(t, testutil.WithUI())
-			st := NewChoiceMenu(func(_ w.World) (string, []Choice) { return "Menu", tt.choices })
-
-			require.NoError(t, st.OnStart(world))
-
-			assert.Equal(t, tt.want, st.KeyBindings())
-		})
-	}
 }

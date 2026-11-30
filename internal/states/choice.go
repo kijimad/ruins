@@ -2,7 +2,6 @@ package states
 
 import (
 	"fmt"
-	"slices"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	es "github.com/kijimaD/ruins/internal/engine/states"
@@ -12,7 +11,6 @@ import (
 	"github.com/kijimaD/ruins/internal/messagedata"
 	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
-	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -23,10 +21,8 @@ import (
 type Choice struct {
 	Label string
 	// Value はラベルに添える値。右寄せ列で描く。空なら列を作らない
-	Value string
-	Run   func(world w.World) (es.Transition[w.World], error)
-	// Amount は束から個数を選べる行だけが持つ。nil の行では Shift+Enter も Enter と同じに動く
-	Amount *ChoiceAmount
+	Value  string
+	Run    func(world w.World) (es.Transition[w.World], error)
 	Header bool
 	// Indent は menuframe.Row.Indent へ渡す字下げの段数
 	Indent int
@@ -40,45 +36,26 @@ type ChoiceProps struct {
 	Choices []Choice
 }
 
-// ChoiceAmount は選択肢の行で束から個数を選ぶための組。Limit が2以上なら Shift+Enter で数を選ぶ窓を開き、
-// 選んだ数で Run を呼ぶ
-type ChoiceAmount struct {
-	Limit int
-	Run   func(world w.World, count int) (es.Transition[w.World], error)
-}
-
 // ChoiceMenuState は本文と選択肢だけの単純メニュー。ダンジョンメニュー・
 // 交流メニュー・言語選択のように「選んで実行する」画面を1つの実装で担う。
 // 選択肢は provide で毎フレーム解決するため、静的な画面は固定の選択肢を返せばよい
 type ChoiceMenuState struct {
 	es.BaseState[w.World]
 	provide func(world w.World) (title string, choices []Choice)
-	amount  overlay.Amount // 束から動かす個数を選ぶ窓。overlay として Screen に登録する
-	// keys は Screen を組む時に足す入力。開いた時に2個以上から個数を選べる行があれば Shift+Enter を足す
-	keys   []keybind.Binding
-	screen *menuloop.Screen[ChoiceProps]
+	screen  *menuloop.Screen[ChoiceProps]
 }
 
 var _ es.State[w.World] = &ChoiceMenuState{}
-var _ menuloop.KeyBindings = &ChoiceMenuState{}
 
-// NewChoiceMenu は選択肢を返す provide を受け取り選択メニューを作る。provide は開いた時と毎フレーム呼ぶので副作用を持たない
+// NewChoiceMenu は選択肢を返す provide を受け取り選択メニューを作る
 func NewChoiceMenu(provide func(world w.World) (string, []Choice)) *ChoiceMenuState {
 	return &ChoiceMenuState{provide: provide}
 }
 
 // OnStart はステートが開始される際に呼ばれる
-func (st *ChoiceMenuState) OnStart(world w.World) error {
-	if _, choices := st.provide(world); slices.ContainsFunc(choices, func(c Choice) bool { return c.Amount != nil && c.Amount.Limit >= 2 }) {
-		st.keys = keybind.MenuSelectAmount
-	}
-	st.screen = menuloop.NewScreen[ChoiceProps](st, &st.amount)
+func (st *ChoiceMenuState) OnStart(_ w.World) error {
+	st.screen = menuloop.NewScreen[ChoiceProps](st)
 	return nil
-}
-
-// KeyBindings は共通入力に足す入力を返す。個数を選べる行の無いメニューでは、ヘルプに効かない操作を出さないよう何も足さない
-func (st *ChoiceMenuState) KeyBindings() []keybind.Binding {
-	return st.keys
 }
 
 // Update はゲームステートの更新処理を行う
@@ -98,44 +75,15 @@ func (st *ChoiceMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 	case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
 		return es.Transition[w.World]{Type: es.TransPop}, nil
 	case inputmapper.ActionMenuSelect:
-		c, ok := st.selectedChoice()
-		if !ok || c.Run == nil {
+		choices := st.screen.Props().Choices
+		i := st.screen.Selection().ItemIndex
+		if i < 0 || i >= len(choices) || choices[i].Header || choices[i].Disabled || choices[i].Run == nil {
 			return es.Transition[w.World]{Type: es.TransNone}, nil
 		}
-		return c.Run(world)
-	case inputmapper.ActionMenuSelectAmount:
-		c, ok := st.selectedChoice()
-		if !ok {
-			return es.Transition[w.World]{Type: es.TransNone}, nil
-		}
-		if c.Amount == nil || c.Amount.Limit < 2 {
-			if c.Run == nil {
-				return es.Transition[w.World]{Type: es.TransNone}, nil
-			}
-			return c.Run(world)
-		}
-		st.amount.Open(c.Amount.Limit, nil, func(world w.World, count int) error {
-			tr, err := c.Amount.Run(world, count)
-			if err != nil {
-				return err
-			}
-			st.SetTransition(tr)
-			return nil
-		})
-		return es.Transition[w.World]{Type: es.TransNone}, nil
+		return choices[i].Run(world)
 	default:
 		return es.Transition[w.World]{}, fmt.Errorf("choiceMenu: unsupported action: %s", action)
 	}
-}
-
-// selectedChoice はカーソルが当たっている、選べる行を返す。見出しと選べない行は ok=false
-func (st *ChoiceMenuState) selectedChoice() (Choice, bool) {
-	choices := st.screen.Props().Choices
-	i := st.screen.Selection().ItemIndex
-	if i < 0 || i >= len(choices) || choices[i].Header || choices[i].Disabled {
-		return Choice{}, false
-	}
-	return choices[i], true
 }
 
 // Fetch は現在の選択肢を表示スナップショットへ射影する
