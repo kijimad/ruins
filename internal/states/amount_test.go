@@ -255,3 +255,27 @@ func TestPickupChoices_数を選ぶ窓の見出しは品物の名前(t *testing.
 	labels := uicore.CollectLabels(uicore.Placeable([]uicore.Drawable{tree})[0])
 	assert.Equal(t, []string{query.GetEntityName(item, world), "< 5 / 5 >", "Left/Right: 1  Up/Down: 10"}, labels)
 }
+
+func TestChoiceMenuState_KeyBindingsは個数を選べる行があるときだけShiftEnterを足す(t *testing.T) {
+	t.Parallel()
+	run := func(_ w.World) (es.Transition[w.World], error) { return es.Transition[w.World]{}, nil }
+	tests := []struct {
+		name    string
+		choices []Choice
+		want    []keybind.Binding
+	}{
+		{name: "個数を選べる行がある", choices: []Choice{{Label: "Rest", Run: run}, {Label: "Potion", Run: run, Amount: &ChoiceAmount{Title: "Potion", Limit: 3}}}, want: keybind.MenuSelectAmount},
+		{name: "個数を選べる行が無い", choices: []Choice{{Label: "Rest", Run: run}}, want: nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t, testutil.WithUI())
+			st := NewChoiceMenu(func(_ w.World) (string, []Choice) { return "Menu", tt.choices })
+
+			require.NoError(t, st.OnStart(world))
+
+			assert.Equal(t, tt.want, st.KeyBindings())
+		})
+	}
+}

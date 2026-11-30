@@ -2,6 +2,7 @@ package states
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	es "github.com/kijimaD/ruins/internal/engine/states"
@@ -54,7 +55,9 @@ type ChoiceMenuState struct {
 	es.BaseState[w.World]
 	provide func(world w.World) (title string, choices []Choice)
 	amount  overlay.Amount // 束から動かす個数を選ぶ窓。overlay として Screen に登録する
-	screen  *menuloop.Screen[ChoiceProps]
+	// keys は Screen を組む時に足す入力。開いた時に個数を選べる行があれば Shift+Enter を足す
+	keys   []keybind.Binding
+	screen *menuloop.Screen[ChoiceProps]
 }
 
 var _ es.State[w.World] = &ChoiceMenuState{}
@@ -66,14 +69,17 @@ func NewChoiceMenu(provide func(world w.World) (string, []Choice)) *ChoiceMenuSt
 }
 
 // OnStart はステートが開始される際に呼ばれる
-func (st *ChoiceMenuState) OnStart(_ w.World) error {
+func (st *ChoiceMenuState) OnStart(world w.World) error {
+	if _, choices := st.provide(world); slices.ContainsFunc(choices, func(c Choice) bool { return c.Amount != nil }) {
+		st.keys = keybind.MenuSelectAmount
+	}
 	st.screen = menuloop.NewScreen[ChoiceProps](st, &st.amount)
 	return nil
 }
 
-// KeyBindings は個数を選んで実行する Shift+Enter を共通入力に足す
+// KeyBindings は共通入力に足す入力を返す。個数を選べる行の無いメニューでは、ヘルプに効かない操作を出さないよう何も足さない
 func (st *ChoiceMenuState) KeyBindings() []keybind.Binding {
-	return keybind.MenuSelectAmount
+	return st.keys
 }
 
 // Update はゲームステートの更新処理を行う

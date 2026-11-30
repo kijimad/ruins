@@ -63,7 +63,8 @@ func (s *sharedKeyboardInput) IsKeyPressed(key ebiten.Key) bool {
 }
 
 // EnterReleased はEnterキーが押下-押上のワンセットで押されたかと、その押下中のどこかでShiftが押されていたかを返す。
-// Enter は離した時に発火するので、離す前にShiftを離しても押していた間の意図で判定できる
+// Enter は離した時に発火するので、離す前にShiftを離しても押していた間の意図で判定できる。
+// shifted は released が true の時だけ意味を持つ
 func (s *sharedKeyboardInput) EnterReleased() (released, shifted bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
