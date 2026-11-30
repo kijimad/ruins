@@ -3,15 +3,18 @@ package lifecycle
 import (
 	"testing"
 
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/image/font/basicfont"
 )
 
 // breadID はテストで多用する腐敗食の同定キー
@@ -573,4 +576,63 @@ func TestSpawnTile(t *testing.T) {
 		assert.Equal(t, "存在しないタイル", keyErr.Key)
 		assert.Equal(t, "Tiles", keyErr.Collection)
 	})
+}
+
+func TestGiveStartingGear_存在しないmemberはエラーになる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	owner := world.ECS.NewEntity()
+
+	err := giveStartingGear(world, owner, "存在しないmember")
+	require.ErrorIs(t, err, raw.NewKeyNotFoundError("存在しないmember", "Members"))
+}
+
+func TestSpawnStorageItem_countが0以下だとエラーになる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	storage := world.ECS.NewEntity()
+
+	_, err := SpawnStorageItem(world, "wooden_sword", 0, storage)
+	require.ErrorIs(t, err, errNonPositiveCount)
+}
+
+func TestSpawnSplashText_画面中央にスプラッシュ効果を生成する(t *testing.T) {
+	t.Parallel()
+	face := text.NewGoXFace(basicfont.Face7x13)
+	tests := []struct {
+		name     string
+		textRes  *resources.TextResources
+		wantFace text.Face
+	}{
+		{name: "フォントが無いとフェイス無しで生成する", textRes: nil, wantFace: nil},
+		{name: "フォントがあればスプラッシュのフェイスを使う", textRes: &resources.TextResources{SplashFontFace: face}, wantFace: face},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			world.Resources.SetScreenDimensions(800, 600)
+			world.Resources.UIResources.Text = tt.textRes
+
+			SpawnSplashText(world, "はじまり")
+
+			var found *gc.SplashTextEffect
+			entityCount := 0
+			q := ecs.NewFilter1[gc.VisualEffects](world.ECS).Query()
+			for q.Next() {
+				entityCount++
+				effects := world.Components.VisualEffects.Get(q.Entity()).Effects
+				for _, effect := range effects {
+					if e, ok := effect.(*gc.SplashTextEffect); ok {
+						found = e
+					}
+				}
+			}
+			require.Equal(t, 1, entityCount, "専用エンティティを1つだけ生成する")
+			require.NotNil(t, found, "エフェクトエンティティが生成される")
+			assert.Equal(t, "はじまり", found.Text)
+			assert.Equal(t, consts.Coord[float64]{X: 400, Y: 240}, found.Offset)
+			assert.Equal(t, tt.wantFace, found.Face)
+		})
+	}
 }
