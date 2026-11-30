@@ -20,8 +20,11 @@ var (
 // amountStepLarge は上下で増減する個数の幅
 const amountStepLarge = 10
 
+// amountKeys は窓で読むキー。窓を開いた Shift+Enter でも決められる
+var amountKeys = keybind.MustMerge(keybind.MenuSelectAmount, keybind.MenuCommon)
+
 // Amount は束から動かす個数を選ぶ小窓。開いたときは上限の limit 個を選んでいて、
-// 左右で1ずつ、上下で amountStepLarge ずつ増減する。Enter で confirm を呼んで閉じ、Esc で何もせず閉じる。
+// 左右で1ずつ、上下で amountStepLarge ずつ増減する。Enter か Shift+Enter で confirm を呼んで閉じ、Esc で何もせず閉じる。
 // 何を動かすかと上限は呼び出し側が決め、この窓は数を選ぶことだけを担う
 type Amount struct {
 	active  bool
@@ -49,14 +52,14 @@ func (a *Amount) HandleInput(world w.World) error {
 	if !a.active {
 		return nil
 	}
-	action, ok := keybind.ReadInput(world, keybind.MenuCommon)
+	action, ok := keybind.ReadInput(world, amountKeys)
 	if !ok {
 		return nil
 	}
 	switch action {
 	case inputmapper.ActionMenuCancel:
 		a.active = false
-	case inputmapper.ActionMenuSelect:
+	case inputmapper.ActionMenuSelect, inputmapper.ActionMenuSelectAmount:
 		a.active = false
 		return a.confirm(world, a.count)
 	case inputmapper.ActionMenuLeft:

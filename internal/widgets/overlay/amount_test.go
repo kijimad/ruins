@@ -25,6 +25,7 @@ func TestAmount_HandleInput_増減して選んだ数で決める(t *testing.T) {
 		{name: "開いたときは上限を選んでいる", actions: []inputmapper.ActionID{inputmapper.ActionMenuSelect}, want: []int{25}},
 		{name: "左右で1ずつ増減し上限を超えない", actions: []inputmapper.ActionID{inputmapper.ActionMenuRight, inputmapper.ActionMenuLeft, inputmapper.ActionMenuLeft, inputmapper.ActionMenuSelect}, want: []int{23}},
 		{name: "上下で10ずつ増減し1を下回らない", actions: []inputmapper.ActionID{inputmapper.ActionMenuDown, inputmapper.ActionMenuDown, inputmapper.ActionMenuDown, inputmapper.ActionMenuUp, inputmapper.ActionMenuSelect}, want: []int{11}},
+		{name: "開いたときと同じ Shift+Enter でも決める", actions: []inputmapper.ActionID{inputmapper.ActionMenuLeft, inputmapper.ActionMenuSelectAmount}, want: []int{24}},
 		{name: "やめると決めない", actions: []inputmapper.ActionID{inputmapper.ActionMenuLeft, inputmapper.ActionMenuCancel}, want: nil},
 	}
 	for _, tt := range tests {
