@@ -37,7 +37,8 @@ var dungeonBindings = []keybind.Binding{
 	{Key: ebiten.KeyN, Action: inputmapper.ActionOpenOverworldMap, Label: "Map"},
 	{Key: ebiten.KeyF, Action: inputmapper.ActionShoot, Label: "Shoot"},
 	{Key: ebiten.KeyS, Action: inputmapper.ActionAttack, Label: "Attack"},
-	{Key: ebiten.KeyG, Action: inputmapper.ActionPickup, Label: "Pick up"},
+	{Key: ebiten.KeyG, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionPickup, Label: "Pick up"},
+	{Key: ebiten.KeyG, Shift: keybind.ShiftRequired, Action: inputmapper.ActionPickupMenu, Label: "Pickup menu"},
 	// 動詞タブ画面への直達。調べる X は Shift+x で区別する
 	{Key: ebiten.KeyX, Shift: keybind.ShiftRequired, Action: inputmapper.ActionVerbExamine, Label: "Inspect"},
 	{Key: ebiten.KeyD, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionVerbPlace, Label: "Drop"},
@@ -156,6 +157,8 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 		return startDirectionAction(world, attackAction(world))
 	case inputmapper.ActionPickup:
 		return startPickup(world)
+	case inputmapper.ActionPickupMenu:
+		return startPickupMenu(world)
 	case inputmapper.ActionSleep:
 		return st.handleSleep(world)
 	case inputmapper.ActionVerbExamine, inputmapper.ActionVerbPlace, inputmapper.ActionVerbConsume, inputmapper.ActionVerbRead, inputmapper.ActionVerbUse, inputmapper.ActionVerbDisassemble, inputmapper.ActionVerbThrow:
@@ -308,7 +311,7 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 	case gc.OpenStorage:
 		// 収納を開ける経路は拾うメニューだけなので、その上に重ねて閉じると一覧へ戻す
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{
-			func() (es.State[w.World], error) { return NewChoiceMenu(pickupChoices), nil },
+			func() (es.State[w.World], error) { return &PickupMenuState{}, nil },
 			func() (es.State[w.World], error) { return NewStorageMenuState(p.StorageEntity) },
 		}}, nil
 	case gc.OpenFeedFuel:

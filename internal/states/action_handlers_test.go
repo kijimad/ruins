@@ -688,7 +688,7 @@ func TestStartPickup(t *testing.T) {
 	})
 }
 
-func TestPickupChoices(t *testing.T) {
+func TestPickup(t *testing.T) {
 	t.Parallel()
 
 	t.Run("アイテムを拾っても残りがあれば閉じず、最後の1つで閉じる", func(t *testing.T) {
@@ -701,15 +701,15 @@ func TestPickupChoices(t *testing.T) {
 		second, err := lifecycle.SpawnFieldItem(world, "bread", 10, 9, 1)
 		require.NoError(t, err)
 
-		_, choices := pickupChoices(world)
-		require.Len(t, choices, 2)
-		trans, err := choices[0].Run(world)
+		rows := nearbyPickupActions(world)
+		require.Len(t, rows, 2)
+		trans, err := pickup(world, rows[0])
 		require.NoError(t, err)
 		assert.Equal(t, es.TransNone, trans.Type)
 
-		_, choices = pickupChoices(world)
-		require.Len(t, choices, 1)
-		trans, err = choices[0].Run(world)
+		rows = nearbyPickupActions(world)
+		require.Len(t, rows, 1)
+		trans, err = pickup(world, rows[0])
 		require.NoError(t, err)
 		assert.Equal(t, es.TransPop, trans.Type)
 
@@ -726,9 +726,9 @@ func TestPickupChoices(t *testing.T) {
 		require.NoError(t, err)
 		world.Components.Searched.Add(crate, &gc.Searched{})
 
-		_, choices := pickupChoices(world)
-		require.Len(t, choices, 1)
-		trans, err := choices[0].Run(world)
+		rows := nearbyPickupActions(world)
+		require.Len(t, rows, 1)
+		trans, err := pickup(world, rows[0])
 		require.NoError(t, err)
 
 		assert.Equal(t, es.TransPop, trans.Type)
@@ -745,10 +745,10 @@ func TestPickupChoices(t *testing.T) {
 		_, err = lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 		require.NoError(t, err)
 
-		_, choices := pickupChoices(world)
-		require.Len(t, choices, 1)
-		assert.Equal(t, "Search Wooden Crate (up)", choices[0].Label)
-		trans, err := choices[0].Run(world)
+		rows := nearbyPickupActions(world)
+		require.Len(t, rows, 1)
+		assert.Equal(t, "Search Wooden Crate (up)", rows[0].Label)
+		trans, err := pickup(world, rows[0])
 		require.NoError(t, err)
 
 		assert.Equal(t, es.TransPop, trans.Type)
@@ -877,13 +877,13 @@ func TestHandleStateChangeRequest_収納は拾うメニューの上に開く(t *
 	require.Len(t, trans.NewStateFuncs, 2)
 	pickup, err := trans.NewStateFuncs[0]()
 	require.NoError(t, err)
-	assert.IsType(t, &ChoiceMenuState{}, pickup)
+	assert.IsType(t, &PickupMenuState{}, pickup)
 	storage, err := trans.NewStateFuncs[1]()
 	require.NoError(t, err)
 	assert.IsType(t, &StorageMenuState{}, storage)
 }
 
-func TestPickupChoices_敵が近くて探せない収納を選ぶと一覧に残る(t *testing.T) {
+func TestPickup_敵が近くて探せない収納を選ぶと一覧に残る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
@@ -893,9 +893,9 @@ func TestPickupChoices_敵が近くて探せない収納を選ぶと一覧に残
 	_, err = lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
 	require.NoError(t, err)
 
-	_, choices := pickupChoices(world)
-	require.Len(t, choices, 1)
-	trans, err := choices[0].Run(world)
+	rows := nearbyPickupActions(world)
+	require.Len(t, rows, 1)
+	trans, err := pickup(world, rows[0])
 	require.NoError(t, err)
 
 	assert.Equal(t, es.TransNone, trans.Type)

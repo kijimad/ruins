@@ -70,7 +70,7 @@ func TestStatsChangedSystem_持っている光源をプレイヤーへ転写す�
 
 	for _, stack := range query.BackpackStacks(world, player) {
 		if world.Components.LightSource.Has(stack.Rep) {
-			lifecycle.MoveStackToField(world, stack.Rep, consts.Coord[consts.Tile]{X: 5, Y: 5}, player)
+			lifecycle.MoveUnitsToField(world, stack.Rep, stack.Count, consts.Coord[consts.Tile]{X: 5, Y: 5}, player)
 		}
 	}
 	require.NoError(t, sys.Update(world))

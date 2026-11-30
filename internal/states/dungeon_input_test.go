@@ -39,6 +39,23 @@ func TestDungeonState_DoAction_拾得は継続アクティビティ中に中断�
 	assert.True(t, query.HasActivity(world, player), "拾得は継続アクティビティを中断しない")
 }
 
+func TestDungeonState_DoAction_ShiftGは品物が1つでも拾うメニューを開く(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	query.GetTurnState(world).Phase = gc.TurnPhasePlayer
+	_, err = lifecycle.SpawnFieldItem(world, "healing_potion", 5, 5, 3)
+	require.NoError(t, err)
+	st := &DungeonState{}
+
+	tr, err := st.DoAction(world, inputmapper.ActionPickupMenu)
+	require.NoError(t, err)
+
+	assert.Equal(t, es.TransPush, tr.Type, "すぐ拾わずにメニューを開く")
+	assert.Len(t, query.PickablesAt(world, consts.Coord[consts.Tile]{X: 5, Y: 5}), 3, "まだ拾わない")
+}
+
 func TestDungeonState_DoAction_数字キーで手持ち欄を選び装備中の武器名を出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

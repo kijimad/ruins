@@ -180,10 +180,11 @@ type SearchParams struct {
 
 func (*SearchParams) isActivityParams() {}
 
-// PlaceParams は対象と操作先を取るアクションのパラメータ。ドロップ・押し引きが使う。
+// PlaceParams は対象と操作先を取るアクションのパラメータ。ドロップが使う。
 type PlaceParams struct {
-	Target      ecs.Entity  // 操作対象のエンティティ
+	Target      ecs.Entity  // 操作対象のエンティティ。束の代表
 	Destination GridElement // 操作先タイル
+	Count       int         // 束から動かす個数
 }
 
 func (*PlaceParams) isActivityParams() {}

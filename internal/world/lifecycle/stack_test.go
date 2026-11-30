@@ -98,14 +98,14 @@ func TestMoveStack_スタックを丸ごと移動先へ運ぶ(t *testing.T) {
 	require.Equal(t, 3, query.GetEntityCount(world, rep), "最初はバックパックに3個")
 
 	// バックパック -> フィールド。全個体に GridElement が付き、同タイルの1スタックになる
-	moved := MoveStackToField(world, rep, consts.Coord[consts.Tile]{X: 5, Y: 5}, player)
+	moved := MoveUnitsToField(world, rep, 3, consts.Coord[consts.Tile]{X: 5, Y: 5}, player)
 	assert.Equal(t, 3, moved, "3個とも落とす")
 	assert.Equal(t, 3, query.GetEntityCount(world, rep), "床でも同種3個のスタック")
 	assert.True(t, world.Components.LocationOnField.Has(rep))
 	assert.True(t, world.Components.GridElement.Has(rep))
 
 	// フィールド -> バックパック
-	n, err := MoveStackToBackpack(world, rep, player)
+	n, err := MoveUnitsToBackpack(world, rep, 3, player)
 	require.NoError(t, err)
 	assert.Equal(t, 3, n)
 	assert.Equal(t, 3, query.GetEntityCount(world, rep))
@@ -114,7 +114,7 @@ func TestMoveStack_スタックを丸ごと移動先へ運ぶ(t *testing.T) {
 
 	// バックパック -> 収納
 	storage := world.ECS.NewEntity()
-	n, err = MoveStackToStorage(world, rep, storage)
+	n, err = MoveUnitsToStorage(world, rep, 3, storage)
 	require.NoError(t, err)
 	assert.Equal(t, 3, n)
 	assert.Equal(t, 3, query.GetEntityCount(world, rep))

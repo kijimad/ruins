@@ -28,7 +28,7 @@ func TestBuyStock_スタッカブルな品でも個別エンティティとし�
 	item, err := lifecycle.SpawnStorageItem(world, "wooden_stick", 1, merchant)
 	require.NoError(t, err)
 
-	require.NoError(t, BuyStock(world, player, item))
+	require.NoError(t, BuyStock(world, player, item, query.GetEntityCount(world, item)))
 
 	// 1個1エンティティなので、買った分が個別エンティティとして増える。統合はしない
 	stackQuery := ecs.NewFilter1[gc.Name](world.ECS).Query()
@@ -55,10 +55,10 @@ func TestBuyStock_交渉スキルで買値が変わる(t *testing.T) {
 	item, err := lifecycle.SpawnStorageItem(world, "wooden_sword", 1, merchant)
 	require.NoError(t, err)
 
-	expected := query.BuyPrice(world, player, item)
+	expected := query.BuyPrice(world, player, item, query.GetEntityCount(world, item))
 	assert.Less(t, expected, query.CalculateBuyPrice(woodenSwordValue), "交渉スキルで基準価格より安くなる")
 
-	require.NoError(t, BuyStock(world, player, item))
+	require.NoError(t, BuyStock(world, player, item, query.GetEntityCount(world, item)))
 
 	assert.Equal(t, 1000-expected, query.GetCurrency(world, player), "表示価格と同額が引かれる")
 }
@@ -78,7 +78,7 @@ func TestSellStock_価値0のアイテムは対価0で売れる(t *testing.T) {
 	world.Components.Name.Add(item, &gc.Name{Name: "Scrap"})
 	world.Components.RawID.Add(item, &gc.RawID{ID: "scrap"})
 
-	require.NoError(t, SellStock(world, player, merchant, item), "価値0でも売却は成功する")
+	require.NoError(t, SellStock(world, player, merchant, item, query.GetEntityCount(world, item)), "価値0でも売却は成功する")
 
 	currency := query.GetCurrency(world, player)
 	assert.Equal(t, consts.Currency(0), currency, "無価値な品の対価は0で通貨は増えない")
@@ -105,10 +105,10 @@ func TestSellStock_交渉スキルで売値が変わる(t *testing.T) {
 	// 実アイテムは必ず RawID を持つ。収納内スタック統合はこれで同名を引く
 	world.Components.RawID.Add(item, &gc.RawID{ID: "test_item"})
 
-	expected := query.SellPrice(world, player, item)
+	expected := query.SellPrice(world, player, item, query.GetEntityCount(world, item))
 	assert.Greater(t, expected, query.CalculateSellPrice(100), "交渉スキルで基準価格より高く売れる")
 
-	require.NoError(t, SellStock(world, player, merchant, item))
+	require.NoError(t, SellStock(world, player, merchant, item, query.GetEntityCount(world, item)))
 
 	assert.Equal(t, expected, query.GetCurrency(world, player), "表示価格と同額を得る")
 
@@ -134,7 +134,7 @@ func TestBuyStock_通貨消費に失敗すると購入できない(t *testing.T)
 	world.Components.RawID.Add(item, &gc.RawID{ID: "scrap"})
 	world.Components.LocationInStorage.Add(item, &gc.LocationInStorage{Owner: merchant})
 
-	err = BuyStock(world, player, item)
+	err = BuyStock(world, player, item, query.GetEntityCount(world, item))
 	require.ErrorIs(t, err, errConsumeCurrency)
 
 	// Wallet を剥がしたので通貨の増減は引けない。在庫に残ったままで購入が巻き戻ったことを確かめる
@@ -158,7 +158,7 @@ func TestSellStock_通貨付与に失敗すると実体をバックパックへ�
 	// Wallet が無いと AddCurrency が失敗し、ロールバック経路に入る
 	world.Components.Wallet.Remove(player)
 
-	err = SellStock(world, player, merchant, item)
+	err = SellStock(world, player, merchant, item, query.GetEntityCount(world, item))
 	require.ErrorIs(t, err, errAddCurrency)
 
 	// ロールバックで実体が手元へ戻り、商人の在庫には並ばない

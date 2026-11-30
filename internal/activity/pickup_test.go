@@ -174,7 +174,7 @@ func TestPickupBehavior_DoTurn_Target(t *testing.T) {
 		require.NoError(t, err)
 
 		// item1 のスタックだけを対象にする。別品種の item2 は別スタックなので残る
-		comp := NewPickupStackActivity(world, item1)
+		comp := NewPickupStackActivity(world, item1, query.GetEntityCount(world, item1))
 
 		pa := &PickupBehavior{}
 		err = pa.DoTurn(comp, player, world)
@@ -204,7 +204,7 @@ func TestNewPickupStackActivity_同一スタックをまとめて拾う(t *testi
 	require.NoError(t, err)
 	require.Equal(t, 3, query.GetEntityCount(world, rep), "拾う前は床に3個")
 
-	comp := NewPickupStackActivity(world, rep)
+	comp := NewPickupStackActivity(world, rep, query.GetEntityCount(world, rep))
 	pa := &PickupBehavior{}
 	require.NoError(t, pa.DoTurn(comp, player, world))
 	assert.Equal(t, gc.ActivityStateCompleted, comp.State)
@@ -213,6 +213,25 @@ func TestNewPickupStackActivity_同一スタックをまとめて拾う(t *testi
 	assert.Equal(t, 3, query.GetEntityCount(world, rep), "3個ともバックパックのスタックになる")
 	assert.True(t, world.Components.LocationInBackpack.Has(rep))
 	assert.Empty(t, query.PickablesAt(world, consts.Coord[consts.Tile]{X: 10, Y: 10}), "床に拾える物は残らない")
+}
+
+func TestNewPickupStackActivity_束から個数を選んで拾う(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	rep, err := lifecycle.SpawnFieldItem(world, "wooden_sword", 10, 10, 5)
+	require.NoError(t, err)
+
+	comp := NewPickupStackActivity(world, rep, 2)
+	require.NoError(t, (&PickupBehavior{}).DoTurn(comp, player, world))
+
+	assert.Len(t, query.PickablesAt(world, consts.Coord[consts.Tile]{X: 10, Y: 10}), 3, "床に3個残る")
+	got, ok := query.FindStackInInventory(world, "wooden_sword")
+	require.True(t, ok)
+	assert.Equal(t, 2, query.GetEntityCount(world, got), "バックパックに2個入る")
+	assert.Equal(t, []string{query.T(world, "%s picked up %s.", query.GetEntityName(player, world), query.FormatNameCount(query.GetEntityName(rep, world), 2))}, query.GetGameLog(world).GetRecent(1), "ログは拾った2個を出す")
 }
 
 func TestPickupBehavior_Validate_Target(t *testing.T) {
@@ -228,7 +247,7 @@ func TestPickupBehavior_Validate_Target(t *testing.T) {
 		item, err := lifecycle.SpawnFieldItem(world, "wooden_sword", 10, 10, 1)
 		require.NoError(t, err)
 
-		comp := NewPickupStackActivity(world, item)
+		comp := NewPickupStackActivity(world, item, query.GetEntityCount(world, item))
 
 		pa := &PickupBehavior{}
 		err = pa.Validate(comp, player, world)
@@ -250,7 +269,7 @@ func TestPickupBehavior_Validate_Target(t *testing.T) {
 		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
 		world.Components.LocationOnField.Add(prop, &gc.LocationOnField{})
 
-		comp := NewPickupStackActivity(world, prop)
+		comp := NewPickupStackActivity(world, prop, query.GetEntityCount(world, prop))
 
 		pa := &PickupBehavior{}
 		err = pa.Validate(comp, player, world)

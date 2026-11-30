@@ -123,7 +123,7 @@ func executeTalk(actor ecs.Entity, npcEntity ecs.Entity, world w.World) (*Action
 }
 
 func executeItem(actor ecs.Entity, target ecs.Entity, world w.World) (*ActionResult, error) {
-	return Execute(NewPickupStackActivity(world, target), actor, world)
+	return Execute(NewPickupStackActivity(world, target, query.GetEntityCount(world, target)), actor, world)
 }
 
 // executeIgnite は隣接タイルの燃焼物に火をつける。target はそのタイルにある燃料の代表。

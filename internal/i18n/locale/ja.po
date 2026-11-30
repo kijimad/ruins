@@ -6874,3 +6874,33 @@ msgstr "北に何かが根を下ろした。そこから群れが襲ってくる
 
 msgid "Loading..."
 msgstr "読み込み中…"
+
+msgid "Choose amount"
+msgstr "数を選ぶ"
+
+msgid "Pickup menu"
+msgstr "拾うメニュー"
+
+msgid "Buy price %s"
+msgstr "買値 %s"
+
+msgid "Sell price %s"
+msgstr "売値 %s"
+
+msgid "Decrease by 1"
+msgstr "1減らす"
+
+msgid "Increase by 1"
+msgstr "1増やす"
+
+msgid "Decrease by 10"
+msgstr "10減らす"
+
+msgid "Increase by 10"
+msgstr "10増やす"
+
+msgid "There is no room in the storage."
+msgstr "収納に入りきらない。"
+
+msgid "Not all of it fits in the storage."
+msgstr "丸ごとは収納に入りきらない。"

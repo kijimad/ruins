@@ -60,18 +60,21 @@ func CanAddToStorage(world w.World, storage ecs.Entity, item ecs.Entity) bool {
 	return wc.Current+GetEntityWeight(world, item) <= wc.Max
 }
 
-// CanAddStackToStorage は items をまとめて収納に追加できるか、合計重量で判定する。
-// スタック丸ごとの移動可否を1回で判定するために使う。
-func CanAddStackToStorage(world w.World, storage ecs.Entity, items []ecs.Entity) bool {
+// StorableCount は items の先頭から何個まで収納に追加できるかを、合計重量で数えて返す。
+// 束から個数を選んで入れるときの上限に使い、items には同じ束の実体を渡す。重さの上限を持たない収納には入れられないので0を返す
+func StorableCount(world w.World, storage ecs.Entity, items []ecs.Entity) int {
 	if !world.Components.WeightCapacity.Has(storage) {
-		return false
-	}
-	var total consts.Milligram
-	for _, it := range items {
-		total += GetEntityWeight(world, it)
+		return 0
 	}
 	wc := world.Components.WeightCapacity.Get(storage)
-	return wc.Current+total <= wc.Max
+	total := wc.Current
+	for i, it := range items {
+		total += GetEntityWeight(world, it)
+		if total > wc.Max {
+			return i
+		}
+	}
+	return len(items)
 }
 
 // RemainsAt は coord にある跡を返す。無ければ false

@@ -63,7 +63,7 @@ func TestSellPrice(t *testing.T) {
 		item := world.ECS.NewEntity()
 		world.Components.Value.Add(item, &gc.Value{Value: 0})
 
-		assert.Equal(t, consts.Currency(0), SellPrice(world, player, item), "無価値な品の対価は0")
+		assert.Equal(t, consts.Currency(0), SellPrice(world, player, item, GetEntityCount(world, item)), "無価値な品の対価は0")
 	})
 
 	t.Run("倍率なしは価値の半分", func(t *testing.T) {
@@ -73,7 +73,7 @@ func TestSellPrice(t *testing.T) {
 		item := world.ECS.NewEntity()
 		world.Components.Value.Add(item, &gc.Value{Value: 100})
 
-		assert.Equal(t, consts.Currency(50), SellPrice(world, player, item), "CalculateSellPrice(100)=50")
+		assert.Equal(t, consts.Currency(50), SellPrice(world, player, item, GetEntityCount(world, item)), "CalculateSellPrice(100)=50")
 	})
 
 	t.Run("交渉スキルの売値倍率が乗る", func(t *testing.T) {
@@ -87,7 +87,7 @@ func TestSellPrice(t *testing.T) {
 		world.Components.Value.Add(item, &gc.Value{Value: 100})
 
 		// 交渉Lv50: 売値倍率 = 100 + 50*2 = 200
-		assert.Equal(t, consts.Currency(100), SellPrice(world, player, item), "売値倍率200%で50が倍額100")
+		assert.Equal(t, consts.Currency(100), SellPrice(world, player, item, GetEntityCount(world, item)), "売値倍率200%で50が倍額100")
 	})
 
 	t.Run("個数分だけ価値が乗る", func(t *testing.T) {
@@ -104,7 +104,7 @@ func TestSellPrice(t *testing.T) {
 			item = e
 		}
 
-		assert.Equal(t, consts.Currency(150), SellPrice(world, player, item), "価値100×3個の半分")
+		assert.Equal(t, consts.Currency(150), SellPrice(world, player, item, GetEntityCount(world, item)), "価値100×3個の半分")
 	})
 }
 
@@ -119,7 +119,7 @@ func TestBuyPrice(t *testing.T) {
 		item := world.ECS.NewEntity()
 		world.Components.Value.Add(item, &gc.Value{Value: 100})
 
-		assert.Equal(t, consts.Currency(200), BuyPrice(world, player, item), "CalculateBuyPrice(100)=200")
+		assert.Equal(t, consts.Currency(200), BuyPrice(world, player, item, GetEntityCount(world, item)), "CalculateBuyPrice(100)=200")
 	})
 
 	t.Run("交渉スキルの買値倍率が乗る", func(t *testing.T) {
@@ -133,7 +133,37 @@ func TestBuyPrice(t *testing.T) {
 		world.Components.Value.Add(item, &gc.Value{Value: 100})
 
 		// 交渉Lv25: 買値倍率 = 100 + 25*(-2) = 50
-		assert.Equal(t, consts.Currency(100), BuyPrice(world, player, item), "買値倍率50%で200が半額100")
+		assert.Equal(t, consts.Currency(100), BuyPrice(world, player, item, GetEntityCount(world, item)), "買値倍率50%で200が半額100")
+	})
+
+	t.Run("1個の値段を切り上げてから個数を掛ける", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		player := world.ECS.NewEntity()
+		skills := gc.NewSkills()
+		skills.Get("negotiation").Value = 5
+		world.Components.Skills.Add(player, skills)
+		item := world.ECS.NewEntity()
+		world.Components.Value.Add(item, &gc.Value{Value: 1})
+
+		// 交渉Lv5: 買値倍率 = 100 + 5*(-2) = 90。1個は 2*0.9=1.8 を切り上げて2
+		assert.Equal(t, consts.Currency(2), BuyPrice(world, player, item, 1))
+		assert.Equal(t, consts.Currency(2), BuyPrice(world, world.ECS.NewEntity(), item, 1), "倍率なしで割り切れる2は2のまま")
+		assert.Equal(t, consts.Currency(20), BuyPrice(world, player, item, 10), "まとめ買いも1個ずつの買いと同じ額")
+	})
+
+	t.Run("負の倍率は0とみなす", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		player := world.ECS.NewEntity()
+		skills := gc.NewSkills()
+		skills.Get("negotiation").Value = 60
+		world.Components.Skills.Add(player, skills)
+		item := world.ECS.NewEntity()
+		world.Components.Value.Add(item, &gc.Value{Value: 100})
+
+		// 交渉Lv60: 買値倍率 = 100 + 60*(-2) = -20
+		assert.Equal(t, consts.Currency(0), BuyPrice(world, player, item, 3))
 	})
 }
 

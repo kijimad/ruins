@@ -23,19 +23,23 @@ func CalculateSellPrice(baseValue int) consts.Currency {
 	return consts.Currency(float64(baseValue) * SellPriceMultiplier)
 }
 
-// BuyPrice はプレイヤーが entity を買うときの、交渉スキルの買値倍率込みの購入価格を返す。
-// base は価値と個数の積。店頭の表示価格と取引価格をこの1関数で揃える
-func BuyPrice(world w.World, player ecs.Entity, entity ecs.Entity) consts.Currency {
-	base := GetItemValue(world, entity) * GetEntityCount(world, entity)
-	price := CalculateBuyPrice(base)
-	return consts.Currency(ProficiencyValue(world, player, rawschema.ProficiencyIdBuyPrice).ApplyInt(int(price)))
+// BuyPrice はプレイヤーが entity を count 個買うときの、交渉スキルの買値倍率込みの購入価格を返す。
+// 店頭の表示価格と取引価格をこの1関数で揃える。店頭の表示には束の数を渡す。
+// 1個の値段を倍率込みで切り上げてから個数を掛ける。まとめ買いと1個ずつの買いで額が揃い、端数で安く買えない。
+// 倍率は0未満を0とみなす。負の倍率では整数の割り算が0の側へ丸まり、切り上げにならない
+func BuyPrice(world w.World, player ecs.Entity, entity ecs.Entity, count int) consts.Currency {
+	price := int(CalculateBuyPrice(GetItemValue(world, entity)))
+	pct := max(int(ProficiencyValue(world, player, rawschema.ProficiencyIdBuyPrice)), 0)
+	base := int(consts.PercentBase)
+	return consts.Currency((price*pct + base - 1) / base * count)
 }
 
-// SellPrice はプレイヤーが entity を売るときの、交渉スキルの売値倍率込みの売却価格を返す。
-// base は価値と個数の積。店頭の表示価格と取引価格をこの1関数で揃える。
+// SellPrice はプレイヤーが entity を count 個売るときの、交渉スキルの売値倍率込みの売却価格を返す。
+// 店頭の表示価格と取引価格をこの1関数で揃える。店頭の表示には束の数を渡す。
+// 買値と違いまとめて切り捨てる。分けて売るとプレイヤーが損をするだけで、安い品もまとめれば値が付く。
 // 無価値な品は素直に 0 を返す。売却自体は他の品と同様に可能で、対価が 0 になるだけ
-func SellPrice(world w.World, player ecs.Entity, entity ecs.Entity) consts.Currency {
-	base := GetItemValue(world, entity) * GetEntityCount(world, entity)
+func SellPrice(world w.World, player ecs.Entity, entity ecs.Entity, count int) consts.Currency {
+	base := GetItemValue(world, entity) * count
 	price := CalculateSellPrice(base)
 	return consts.Currency(ProficiencyValue(world, player, rawschema.ProficiencyIdSellPrice).ApplyInt(int(price)))
 }

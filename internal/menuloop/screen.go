@@ -130,10 +130,15 @@ func (s *Screen[P]) dispatch(world w.World, action inputmapper.ActionID) (es.Tra
 	if action == inputmapper.ActionOpenKeyHelp {
 		// ? のキー一覧ヘルプは全メニュー共通なので Screen が吸い、
 		// この画面の合成済みの表から一覧を組んで push する
-		return es.Transition[w.World]{Type: es.TransPush,
-			NewStateFuncs: []es.StateFactory[w.World]{NewKeyHelpState(s.table)}}, nil
+		return keyHelpTransition(s.table), nil
 	}
 	return s.model.DoAction(world, action)
+}
+
+// keyHelpTransition は table のキー一覧ヘルプを重ねる遷移を返す
+func keyHelpTransition(table []keybind.Binding) es.Transition[w.World] {
+	return es.Transition[w.World]{Type: es.TransPush,
+		NewStateFuncs: []es.StateFactory[w.World]{NewKeyHelpState(table)}}
 }
 
 // Update はメニュー1フレームを進める。入力ゲート、Fetch/SetProps、
@@ -141,14 +146,17 @@ func (s *Screen[P]) dispatch(world w.World, action inputmapper.ActionID) (es.Tra
 func (s *Screen[P]) Update(world w.World) (es.Transition[w.World], error) {
 	m := s.model
 
-	// 入力ゲート。Active な最上位 overlay が専有し、無ければ通常入力を dispatch の連鎖へ流す。
+	// 入力ゲート。Active な最上位 overlay があればその表で、無ければ画面の表で1度だけ読む。
 	// overlay が絡んだフレームは内容が入力で変わりうるので後段で必ず dirty にする
-	// 入力ゲート。Active な最上位 overlay が入力を専有し、無ければ通常入力を dispatch の連鎖へ流す。
-	// overlay と Screen が同一フレームで二度読まないよう、どちらか一方だけが読む
 	ovBefore := s.activeOverlay()
 	if ovBefore != nil {
-		if err := ovBefore.HandleInput(world); err != nil {
-			return es.Transition[w.World]{}, err
+		if action, ok := keybind.ReadInput(world, ovBefore.KeyBindings()); ok {
+			if action == inputmapper.ActionOpenKeyHelp {
+				return keyHelpTransition(ovBefore.KeyBindings()), nil
+			}
+			if err := ovBefore.HandleAction(world, action); err != nil {
+				return es.Transition[w.World]{}, err
+			}
 		}
 	} else if action, ok := keybind.ReadInput(world, s.table); ok {
 		if tr, err := s.dispatch(world, action); err != nil {

@@ -6,7 +6,6 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
-	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -152,50 +151,27 @@ func TestCanAddToStorage_WeightCapacityが無ければ追加できない(t *test
 	assert.False(t, query.CanAddToStorage(world, storage, item))
 }
 
-// TestCanAddStackToStorage は束の合計重量で追加可否を判定することを固定する。
-// 個々には収まる品でも、束の合計が容量を超えるなら丸ごと拒否する
-func TestCanAddStackToStorage(t *testing.T) {
+func TestStorableCount_束の先頭から収納に入る個数を返す(t *testing.T) {
 	t.Parallel()
-
-	newStorage := func(world w.World, current, capMax string) ecs.Entity {
-		storage := world.ECS.NewEntity()
-		world.Components.WeightCapacity.Add(storage, &gc.WeightCapacity{
-			Current: consts.MustParseWeight(current),
-			Max:     consts.MustParseWeight(capMax),
-		})
-		return storage
-	}
-	newItems := func(world w.World, each string, count int) []ecs.Entity {
-		items := make([]ecs.Entity, count)
-		for i := range count {
-			e := world.ECS.NewEntity()
-			world.Components.Weight.Add(e, &gc.Weight{Milligram: consts.MustParseWeight(each)})
-			items[i] = e
-		}
-		return items
+	world := testutil.InitTestWorld(t)
+	storage := world.ECS.NewEntity()
+	world.Components.WeightCapacity.Add(storage, &gc.WeightCapacity{Current: consts.MustParseWeight("5 kg"), Max: consts.MustParseWeight("10 kg")})
+	items := make([]ecs.Entity, 4)
+	for i := range items {
+		items[i] = world.ECS.NewEntity()
+		world.Components.Weight.Add(items[i], &gc.Weight{Milligram: consts.MustParseWeight("2 kg")})
 	}
 
-	t.Run("合計が残量ちょうどなら追加できる", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		storage := newStorage(world, "4 kg", "10 kg")
-		assert.True(t, query.CanAddStackToStorage(world, storage, newItems(world, "2 kg", 3)))
-	})
+	// 残量5kgに1個2kgは2個まで入る
+	assert.Equal(t, 2, query.StorableCount(world, storage, items))
+	assert.Equal(t, 1, query.StorableCount(world, storage, items[:1]), "束が上限より少なければ束の全部")
+	assert.Equal(t, 0, query.StorableCount(world, world.ECS.NewEntity(), items), "WeightCapacityが無ければ入らない")
 
-	t.Run("合計が残量を超えるなら丸ごと拒否する", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		storage := newStorage(world, "5 kg", "10 kg")
-		// 1個2kgは個々には収まるが、3個の合計6kgは残量5kgを超える
-		assert.False(t, query.CanAddStackToStorage(world, storage, newItems(world, "2 kg", 3)))
-	})
-
-	t.Run("WeightCapacityが無ければ追加できない", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		storage := world.ECS.NewEntity()
-		assert.False(t, query.CanAddStackToStorage(world, storage, newItems(world, "1 kg", 1)))
-	})
+	over := world.ECS.NewEntity()
+	world.Components.WeightCapacity.Add(over, &gc.WeightCapacity{Current: consts.MustParseWeight("12 kg"), Max: consts.MustParseWeight("10 kg")})
+	weightless := world.ECS.NewEntity()
+	world.Components.Weight.Add(weightless, &gc.Weight{Milligram: 0})
+	assert.Equal(t, 0, query.StorableCount(world, over, []ecs.Entity{weightless}), "重さの上限を既に超えた収納には重さ0の品も入らない")
 }
 
 func TestRemainsAt(t *testing.T) {

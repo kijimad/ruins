@@ -33,10 +33,11 @@ func (db *DropBehavior) Name() gc.BehaviorName {
 	return gc.BehaviorDrop
 }
 
-// NewDropActivity は対象アイテムと落とす先を指定してドロップアクティビティを組む。
-func NewDropActivity(target ecs.Entity, destination gc.GridElement) *gc.Activity {
+// NewDropActivity は対象アイテムの束から count 個を落とす先を指定してドロップアクティビティを組む。
+// 束を丸ごと落とすときは束の数を渡す
+func NewDropActivity(target ecs.Entity, destination gc.GridElement, count int) *gc.Activity {
 	comp := NewActivity(gc.BehaviorDrop, 0)
-	comp.Params = &gc.PlaceParams{Target: target, Destination: destination}
+	comp.Params = &gc.PlaceParams{Target: target, Destination: destination, Count: count}
 	return comp
 }
 
@@ -45,6 +46,10 @@ func (db *DropBehavior) Validate(comp *gc.Activity, _ ecs.Entity, world w.World)
 	p, ok := comp.Params.(*gc.PlaceParams)
 	if !ok {
 		return ErrParamsTypeMismatch
+	}
+
+	if p.Count < 1 {
+		return ErrPlaceCountInvalid
 	}
 
 	target := p.Target
@@ -104,10 +109,10 @@ func (db *DropBehavior) performDrop(comp *gc.Activity, actor ecs.Entity, world w
 	}
 
 	target := p.Target
-	// 名前は移動前に確定する。移動後はスタックが割れて個数が変わるため、先に数えておく
-	formattedName := query.FormatItemName(world, target)
-
-	lifecycle.MoveStackToField(world, target, targetTile, actor)
+	// 名前は移動前に確定する。移動後は実体の位置が変わり、名前を引く範囲がずれる
+	name := query.GetEntityName(target, world)
+	moved := lifecycle.MoveUnitsToField(world, target, p.Count, targetTile, actor)
+	formattedName := query.FormatNameCount(name, moved)
 
 	gamelog.New(query.GetGameLog(world)).
 		Markup(query.T(world, "Dropped %s.", gamelog.Tag("item", formattedName))).
