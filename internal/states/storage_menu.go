@@ -7,6 +7,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
+	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
@@ -174,9 +175,17 @@ func (st *StorageMenuState) executeTransfer(world w.World) error {
 		return nil
 	}
 	if id == tabIDStore && !query.CanAddStackToStorage(world, st.storageEntity, query.StackMembers(world, row.Entity)) {
+		logNoRoom(world)
 		return nil
 	}
 	return st.transfer(world, id, row.Entity, row.Count)
+}
+
+// logNoRoom は収納に入りきらないことをログに出す
+func logNoRoom(world w.World) {
+	gamelog.New(query.GetGameLog(world)).
+		Markup(query.T(world, "There is no room in the storage.")).
+		Log()
 }
 
 // executeTransferUnits は選択中の束から出し入れする個数を選ぶ窓を開く。入れる側の上限は収納に入りきる数にする。
@@ -192,6 +201,7 @@ func (st *StorageMenuState) executeTransferUnits(world w.World) error {
 	}
 	switch {
 	case limit < 1:
+		logNoRoom(world)
 		return nil
 	case limit == 1:
 		return st.transfer(world, id, row.Entity, 1)

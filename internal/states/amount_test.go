@@ -105,9 +105,10 @@ func TestStorageMenuState_ShiftEnterで1個しか入らなければ窓を開か�
 		name   string
 		fits   int
 		stored int
+		log    []string
 	}{
-		{name: "1個ぶん入るならそのまま1個入れる", fits: 1, stored: 1},
-		{name: "1個も入らなければ何もしない", fits: 0, stored: 0},
+		{name: "1個ぶん入るならそのまま1個入れる", fits: 1, stored: 1, log: []string{}},
+		{name: "1個も入らなければ入りきらないとログに出す", fits: 0, stored: 0, log: []string{"There is no room in the storage."}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -136,6 +137,7 @@ func TestStorageMenuState_ShiftEnterで1個しか入らなければ窓を開か�
 
 			assert.False(t, st.amount.Active(), "窓は開かない")
 			assert.Len(t, query.GetStorageItems(world, storage), tt.stored)
+			assert.Equal(t, tt.log, query.GetGameLog(world).GetHistory())
 		})
 	}
 }
@@ -252,4 +254,34 @@ func TestPickupMenuState_数を選ぶ窓は数と矢印とヘルプへの入口�
 	tree := st.amount.RenderOverlay(world, image.Rect(0, 0, 400, 400))
 	labels := uicore.CollectLabels(uicore.Placeable([]uicore.Drawable{tree})[0])
 	assert.Equal(t, []string{consts.IconArrowLeft + " 5 / 5 " + consts.IconArrowRight, keybind.HelpHint(world)}, labels)
+}
+
+func TestPickupMenuState_収納の行はShiftEnterでもEnterと同じく開く(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
+	require.NoError(t, err)
+	world.Components.Searched.Add(crate, &gc.Searched{})
+
+	st := &PickupMenuState{}
+	require.NoError(t, st.OnStart(world))
+	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuSelectAmount}
+	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+		a := actions[0]
+		actions = actions[1:]
+		return a, a != ""
+	}
+	var tr es.Transition[w.World]
+	for range 2 {
+		tr, err = st.screen.Update(world)
+		require.NoError(t, err)
+	}
+
+	assert.False(t, st.amount.Active(), "窓は開かない")
+	assert.Equal(t, es.TransPop, tr.Type)
+	req := lifecycle.ConsumeStateChange(world)
+	require.NotNil(t, req)
+	assert.Equal(t, gc.OpenStorage{StorageEntity: crate}, req.Payload)
 }

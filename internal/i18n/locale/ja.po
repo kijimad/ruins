@@ -6898,3 +6898,6 @@ msgstr "10減らす"
 
 msgid "Increase by 10"
 msgstr "10増やす"
+
+msgid "There is no room in the storage."
+msgstr "収納に入りきらない。"
