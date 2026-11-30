@@ -5,6 +5,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -285,4 +286,34 @@ func TestSellStock(t *testing.T) {
 		_, found := query.FindStackInInventory(world, "wooden_sword")
 		assert.False(t, found)
 	})
+}
+
+func TestBuySellStock_個数が1未満なら何も動かさずエラーを返す(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name  string
+		trade func(world w.World, player, merchant, item ecs.Entity) error
+	}{
+		{name: "買う", trade: func(world w.World, player, _, item ecs.Entity) error { return BuyStock(world, player, item, 0) }},
+		{name: "売る", trade: func(world w.World, player, merchant, item ecs.Entity) error {
+			return SellStock(world, player, merchant, item, 0)
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+			require.NoError(t, err)
+			world.Components.Wallet.Get(player).Currency = 1000
+			merchant := world.ECS.NewEntity()
+			item, err := lifecycle.SpawnStorageItem(world, "wooden_sword", 3, merchant)
+			require.NoError(t, err)
+
+			require.ErrorIs(t, tt.trade(world, player, merchant, item), errTradeCountInvalid)
+
+			assert.Len(t, query.GetStorageItems(world, merchant), 3, "在庫は3個のまま")
+			assert.Equal(t, consts.Currency(1000), query.GetCurrency(world, player))
+		})
+	}
 }

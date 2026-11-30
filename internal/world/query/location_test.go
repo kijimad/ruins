@@ -190,6 +190,13 @@ func TestCanAddStackToStorage(t *testing.T) {
 		assert.False(t, query.CanAddStackToStorage(world, storage, newItems(world, "2 kg", 3)))
 	})
 
+	t.Run("空の束は重さの上限を超えた収納にも追加できる", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		storage := newStorage(world, "12 kg", "10 kg")
+		assert.True(t, query.CanAddStackToStorage(world, storage, nil))
+	})
+
 	t.Run("WeightCapacityが無ければ追加できない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
