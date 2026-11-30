@@ -228,7 +228,7 @@ func (st *ShopMenuState) buySellSelectedUnits(world w.World) error {
 		})
 		return note
 	}
-	st.amount.Open(query.GetEntityName(item.Entity, world), limit, note, func(world w.World, count int) error {
+	st.amount.Open(limit, note, func(world w.World, count int) error {
 		return st.trade(world, item, count)
 	})
 	return nil

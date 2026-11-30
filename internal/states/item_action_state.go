@@ -362,7 +362,7 @@ func (st *ItemActionState) executeSelectedUnits(world w.World) (es.Transition[w.
 	if verb.ExecUnits == nil || row.Count < 2 {
 		return st.executeSelected(world)
 	}
-	st.amount.Open(query.GetEntityName(row.Entity, world), row.Count, nil, func(world w.World, count int) error {
+	st.amount.Open(row.Count, nil, func(world w.World, count int) error {
 		tr, err := verb.ExecUnits(world, row.Entity, count)
 		if err != nil {
 			return err

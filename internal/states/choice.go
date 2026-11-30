@@ -40,10 +40,9 @@ type ChoiceProps struct {
 	Choices []Choice
 }
 
-// ChoiceAmount は選択肢の行で束から個数を選ぶための組。Limit が2以上なら Shift+Enter で Title の数を選ぶ窓を開き、
+// ChoiceAmount は選択肢の行で束から個数を選ぶための組。Limit が2以上なら Shift+Enter で数を選ぶ窓を開き、
 // 選んだ数で Run を呼ぶ
 type ChoiceAmount struct {
-	Title string
 	Limit int
 	Run   func(world w.World, count int) (es.Transition[w.World], error)
 }
@@ -115,7 +114,7 @@ func (st *ChoiceMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 			}
 			return c.Run(world)
 		}
-		st.amount.Open(c.Amount.Title, c.Amount.Limit, nil, func(world w.World, count int) error {
+		st.amount.Open(c.Amount.Limit, nil, func(world w.World, count int) error {
 			tr, err := c.Amount.Run(world, count)
 			if err != nil {
 				return err

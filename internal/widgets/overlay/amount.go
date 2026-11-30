@@ -37,20 +37,19 @@ var amountKeys = keybind.MustMerge([]keybind.Binding{
 // 何を動かすかと上限は呼び出し側が決め、この窓は数を選ぶことだけを担う
 type Amount struct {
 	active  bool
-	title   string
 	count   int
 	limit   int
 	note    func(world w.World, count int) string
 	confirm func(world w.World, count int) error
 }
 
-// Open は title の個数を1から limit の範囲で選ぶ窓を、limit 個を選んだ状態で開く。limit が1未満なら開かない。
+// Open は個数を1から limit の範囲で選ぶ窓を、limit 個を選んだ状態で開く。limit が1未満なら開かない。
 // note は選んだ数に応じて添える一行を返す。値段などに使い、nil なら出さない
-func (a *Amount) Open(title string, limit int, note func(world w.World, count int) string, confirm func(world w.World, count int) error) {
+func (a *Amount) Open(limit int, note func(world w.World, count int) string, confirm func(world w.World, count int) error) {
 	if limit < 1 {
 		return
 	}
-	*a = Amount{active: true, title: title, count: limit, limit: limit, note: note, confirm: confirm}
+	*a = Amount{active: true, count: limit, limit: limit, note: note, confirm: confirm}
 }
 
 // Active は窓を表示中かを返す
@@ -99,7 +98,6 @@ func (a *Amount) RenderOverlay(world w.World, rect image.Rectangle) uicore.Drawa
 	rowH := uicore.LineHeight(face)
 
 	items := []uicore.Widget{
-		uicore.NewText(a.title, face, theme.TextPrimary),
 		uicore.NewText(fmt.Sprintf("< %d / %d >", a.count, a.limit), face, theme.TextPrimary),
 	}
 	if a.note != nil {

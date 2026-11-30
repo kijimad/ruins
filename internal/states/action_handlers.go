@@ -222,7 +222,6 @@ func pickupChoices(world w.World) (string, []Choice) {
 		}}
 		if a.Interaction == gc.InteractionItem {
 			choice.Amount = &ChoiceAmount{
-				Title: query.GetEntityName(a.Target, world),
 				Limit: query.GetEntityCount(world, a.Target),
 				Run: func(world w.World, count int) (es.Transition[w.World], error) {
 					player, err := query.GetPlayerEntity(world)

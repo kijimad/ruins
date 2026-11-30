@@ -35,7 +35,7 @@ func TestAmount_HandleAction_増減して選んだ数で決める(t *testing.T) 
 			world := testutil.InitTestWorld(t)
 			var got []int
 			var a Amount
-			a.Open("Scrap", 25, nil, func(_ w.World, count int) error {
+			a.Open(25, nil, func(_ w.World, count int) error {
 				got = append(got, count)
 				return nil
 			})
@@ -54,7 +54,7 @@ func TestAmount_Open_上限が1未満なら開かない(t *testing.T) {
 	t.Parallel()
 	var a Amount
 
-	a.Open("Scrap", 0, nil, func(_ w.World, _ int) error { return nil })
+	a.Open(0, nil, func(_ w.World, _ int) error { return nil })
 
 	assert.False(t, a.Active())
 }
@@ -63,13 +63,13 @@ func TestAmount_RenderOverlay_名前と数と添える一行を出す(t *testing
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	var a Amount
-	a.Open("Scrap", 5, func(_ w.World, count int) string { return fmt.Sprintf("Price %d", count*3) }, func(_ w.World, _ int) error { return nil })
+	a.Open(5, func(_ w.World, count int) string { return fmt.Sprintf("Price %d", count*3) }, func(_ w.World, _ int) error { return nil })
 
 	tree := a.RenderOverlay(world, image.Rect(0, 0, 400, 400))
 
 	require.NotNil(t, tree)
 	labels := uicore.CollectLabels(uicore.Placeable([]uicore.Drawable{tree})[0])
-	assert.Equal(t, []string{"Scrap", "< 5 / 5 >", "Price 15", keybind.HelpHint(world)}, labels)
+	assert.Equal(t, []string{"< 5 / 5 >", "Price 15", keybind.HelpHint(world)}, labels)
 }
 
 func TestAmount_KeyBindings_EnterはShiftの有無を問わず決める(t *testing.T) {

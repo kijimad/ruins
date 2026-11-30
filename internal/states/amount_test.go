@@ -229,12 +229,12 @@ func TestChoiceMenuState_数を選ぶ関数の無い行はShiftEnterでRunを呼
 	assert.False(t, st.amount.Active(), "窓は開かない")
 }
 
-func TestPickupChoices_数を選ぶ窓の見出しは品物の名前(t *testing.T) {
+func TestPickupChoices_数を選ぶ窓は数と矢印とヘルプへの入口だけを出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	item, err := lifecycle.SpawnFieldItem(world, "healing_potion", 5, 5, 5)
+	_, err = lifecycle.SpawnFieldItem(world, "healing_potion", 5, 5, 5)
 	require.NoError(t, err)
 
 	st := NewChoiceMenu(pickupChoices)
@@ -253,7 +253,7 @@ func TestPickupChoices_数を選ぶ窓の見出しは品物の名前(t *testing.
 	require.True(t, st.amount.Active())
 	tree := st.amount.RenderOverlay(world, image.Rect(0, 0, 400, 400))
 	labels := uicore.CollectLabels(uicore.Placeable([]uicore.Drawable{tree})[0])
-	assert.Equal(t, []string{query.GetEntityName(item, world), "< 5 / 5 >", keybind.HelpHint(world)}, labels)
+	assert.Equal(t, []string{"< 5 / 5 >", keybind.HelpHint(world)}, labels)
 }
 
 func TestChoiceMenuState_KeyBindingsは個数を選べる行があるときだけShiftEnterを足す(t *testing.T) {
@@ -264,9 +264,9 @@ func TestChoiceMenuState_KeyBindingsは個数を選べる行があるときだ�
 		choices []Choice
 		want    []keybind.Binding
 	}{
-		{name: "個数を選べる行がある", choices: []Choice{{Label: "Rest", Run: run}, {Label: "Potion", Run: run, Amount: &ChoiceAmount{Title: "Potion", Limit: 3}}}, want: keybind.MenuSelectAmount},
+		{name: "個数を選べる行がある", choices: []Choice{{Label: "Rest", Run: run}, {Label: "Potion", Run: run, Amount: &ChoiceAmount{Limit: 3}}}, want: keybind.MenuSelectAmount},
 		{name: "個数を選べる行が無い", choices: []Choice{{Label: "Rest", Run: run}}, want: nil},
-		{name: "個数を選べる行がどれも1個", choices: []Choice{{Label: "Potion", Run: run, Amount: &ChoiceAmount{Title: "Potion", Limit: 1}}}, want: nil},
+		{name: "個数を選べる行がどれも1個", choices: []Choice{{Label: "Potion", Run: run, Amount: &ChoiceAmount{Limit: 1}}}, want: nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

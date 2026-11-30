@@ -196,7 +196,7 @@ func (st *StorageMenuState) executeTransferUnits(world w.World) error {
 	case limit == 1:
 		return st.transfer(world, id, row.Entity, 1)
 	}
-	st.amount.Open(query.GetEntityName(row.Entity, world), limit, nil, func(world w.World, count int) error {
+	st.amount.Open(limit, nil, func(world w.World, count int) error {
 		return st.transfer(world, id, row.Entity, count)
 	})
 	return nil
