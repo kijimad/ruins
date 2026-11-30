@@ -94,7 +94,7 @@ func TestPlaceFacility_塞がったマスには装着しない(t *testing.T) {
 	assert.True(t, world.Components.LocationInBackpack.Has(item), "装着できなければバックパックに残る")
 }
 
-func TestFacilityCellFree_キューブ自身のマスには装着できない(t *testing.T) {
+func TestFacilityCellFree_キューブ自身のマスは空きとみなさない(t *testing.T) {
 	t.Parallel()
 	world, cube := deployedCubeWithPlayer(t)
 	coord := world.Components.GridElement.Get(cube).Coord
