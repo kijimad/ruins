@@ -181,7 +181,7 @@ func startPickup(world w.World) (es.Transition[w.World], error) {
 	return startPickupMenu(world)
 }
 
-// startPickupMenu は足元と周囲8タイルから拾うメニューを、アイテム1つだけでも開く。束から個数を選んで拾うときに使う
+// startPickupMenu は足元と周囲8タイルの品物を並べた拾うメニューを、品物が1つでも開く。拾える物が無ければログを出して開かない
 func startPickupMenu(world w.World) (es.Transition[w.World], error) {
 	if len(nearbyPickupActions(world)) == 0 {
 		gamelog.New(query.GetGameLog(world)).

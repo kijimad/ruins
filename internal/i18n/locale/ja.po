@@ -6878,8 +6878,8 @@ msgstr "読み込み中…"
 msgid "Choose amount"
 msgstr "数を選ぶ"
 
-msgid "Pick up some"
-msgstr "数を選んで拾う"
+msgid "Pickup menu"
+msgstr "拾うメニュー"
 
 msgid "Buy price %s"
 msgstr "買値 %s"

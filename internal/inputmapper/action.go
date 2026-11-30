@@ -41,8 +41,9 @@ const (
 
 // アイテム系アクション
 const (
+	// ActionPickup は近くの品物を拾う。品物が1つならすぐ束を丸ごと拾い、複数なら拾うメニューを開く
 	ActionPickup ActionID = "pickup"
-	// ActionPickupMenu は近くの品物が1つでも拾うメニューを開く。数を選んで拾うときに使う
+	// ActionPickupMenu は近くの品物を並べた拾うメニューを開く。行ごとに Enter で丸ごと、Shift+Enter で数を選んで拾う
 	ActionPickupMenu ActionID = "pickup_menu"
 	ActionDrop       ActionID = "drop"
 	ActionUseItem    ActionID = "use_item"
