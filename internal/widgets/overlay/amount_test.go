@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
@@ -69,7 +70,7 @@ func TestAmount_RenderOverlay_名前と数と添える一行を出す(t *testing
 
 	require.NotNil(t, tree)
 	labels := uicore.CollectLabels(uicore.Placeable([]uicore.Drawable{tree})[0])
-	assert.Equal(t, []string{"< 5 / 5 >", "Price 15", keybind.HelpHint(world)}, labels)
+	assert.Equal(t, []string{consts.IconArrowLeft + " 5 / 5 " + consts.IconArrowRight, "Price 15", keybind.HelpHint(world)}, labels)
 }
 
 func TestAmount_KeyBindings_EnterはShiftの有無を問わず決める(t *testing.T) {

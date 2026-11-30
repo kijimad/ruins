@@ -6,6 +6,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
@@ -98,7 +99,7 @@ func (a *Amount) RenderOverlay(world w.World, rect image.Rectangle) uicore.Drawa
 	rowH := uicore.LineHeight(face)
 
 	items := []uicore.Widget{
-		uicore.NewText(fmt.Sprintf("< %d / %d >", a.count, a.limit), face, theme.TextPrimary),
+		uicore.NewText(fmt.Sprintf("%s %d / %d %s", consts.IconArrowLeft, a.count, a.limit, consts.IconArrowRight), face, theme.TextPrimary),
 	}
 	if a.note != nil {
 		items = append(items, uicore.NewText(a.note(world, a.count), res.Text.SmallFace, theme.TextSecondary))

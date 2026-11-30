@@ -251,5 +251,5 @@ func TestPickupMenuState_数を選ぶ窓は数と矢印とヘルプへの入口�
 	require.True(t, st.amount.Active())
 	tree := st.amount.RenderOverlay(world, image.Rect(0, 0, 400, 400))
 	labels := uicore.CollectLabels(uicore.Placeable([]uicore.Drawable{tree})[0])
-	assert.Equal(t, []string{"< 5 / 5 >", keybind.HelpHint(world)}, labels)
+	assert.Equal(t, []string{consts.IconArrowLeft + " 5 / 5 " + consts.IconArrowRight, keybind.HelpHint(world)}, labels)
 }
