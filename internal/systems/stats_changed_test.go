@@ -82,9 +82,13 @@ func TestStatsChangedSystem_装備が無ければスポーン時と同じHP上�
 	world := testutil.InitTestWorld(t)
 	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "fireball")
 	require.NoError(t, err)
+	abils := world.Components.Abilities.Get(enemy)
+	require.Positive(t, abils.Vitality.Total)
+	require.Positive(t, abils.Strength.Total)
+	require.Positive(t, abils.Sensation.Total)
 	spawned := world.Components.HP.Get(enemy).Max
 
-	world.Components.StatsChanged.Add(enemy, &gc.StatsChanged{})
+	require.NoError(t, gc.Upsert(world.ECS, world.Components.StatsChanged, enemy, &gc.StatsChanged{}))
 	sys := &StatsChangedSystem{}
 	require.NoError(t, sys.Update(world))
 
@@ -160,7 +164,7 @@ func TestStatsChangedAPRecalculation(t *testing.T) {
 		assert.Equal(t, initialAP, turnBased.AP.Max, "装備削除でAP.Maxが元に戻るべき")
 	})
 
-	t.Run("装備変更でHP/SPも再計算される", func(t *testing.T) {
+	t.Run("装備変更でHPも再計算される", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
@@ -203,8 +207,6 @@ func TestStatsChangedAPRecalculation(t *testing.T) {
 		err := sys.Update(world)
 		require.NoError(t, err)
 
-		// HPが再計算されていることを確認
-		// 体力10→20で: HP = 30 + (20*8 + 5 + 5) = 200
 		hp := world.Components.HP.Get(player)
 		assert.Greater(t, hp.Max, initialHP, "装備追加でHP.Maxが増加するべき")
 	})
