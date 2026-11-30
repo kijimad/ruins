@@ -174,9 +174,17 @@ func (st *StorageMenuState) executeTransfer(world w.World) error {
 	if !ok {
 		return nil
 	}
-	if id == tabIDStore && !query.CanAddStackToStorage(world, st.storageEntity, query.StackMembers(world, row.Entity)) {
-		logNoRoom(world)
-		return nil
+	if id == tabIDStore {
+		switch fits := query.StorableCount(world, st.storageEntity, query.StackMembers(world, row.Entity)); {
+		case fits < 1:
+			logNoRoom(world)
+			return nil
+		case fits < row.Count:
+			gamelog.New(query.GetGameLog(world)).
+				Markup(query.T(world, "Not all of it fits in the storage.")).
+				Log()
+			return nil
+		}
 	}
 	return st.transfer(world, id, row.Entity, row.Count)
 }

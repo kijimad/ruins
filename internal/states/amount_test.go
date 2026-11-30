@@ -285,3 +285,31 @@ func TestPickupMenuState_収納の行はShiftEnterでもEnterと同じく開く(
 	require.NotNil(t, req)
 	assert.Equal(t, gc.OpenStorage{StorageEntity: crate}, req.Payload)
 }
+
+func TestStorageMenuState_Enterで束が丸ごと入らなければ入れずにログを出す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	require.NoError(t, err)
+	rep, err := lifecycle.SpawnBackpackItem(world, "healing_potion", 5)
+	require.NoError(t, err)
+	storage := world.ECS.NewEntity()
+	world.Components.WeightCapacity.Add(storage, &gc.WeightCapacity{Max: query.GetEntityWeight(world, rep) * 3})
+
+	st := &StorageMenuState{storageEntity: storage}
+	require.NoError(t, st.OnStart(world))
+	// 入れるタブの持ち物は包帯・回復薬・添え木の順に並ぶので、回復薬の行へ1つ下げる
+	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuTabNext, inputmapper.ActionMenuDown, inputmapper.ActionMenuSelect}
+	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+		a := actions[0]
+		actions = actions[1:]
+		return a, a != ""
+	}
+	for range 4 {
+		_, err = st.screen.Update(world)
+		require.NoError(t, err)
+	}
+
+	assert.Empty(t, query.GetStorageItems(world, storage), "丸ごとは入らないので入れない")
+	assert.Equal(t, []string{"Not all of it fits in the storage."}, query.GetGameLog(world).GetHistory())
+}

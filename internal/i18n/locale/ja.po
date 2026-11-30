@@ -6901,3 +6901,6 @@ msgstr "10増やす"
 
 msgid "There is no room in the storage."
 msgstr "収納に入りきらない。"
+
+msgid "Not all of it fits in the storage."
+msgstr "丸ごとは収納に入りきらない。"
