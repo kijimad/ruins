@@ -171,8 +171,8 @@ github.com/vanng822/css v1.0.1/go.mod h1:tcnB1voG49QhCrwq1W0w5hhGasvOg+VQp9i9H1r
 github.com/vanng822/go-premailer v1.20.2 h1:vKs4VdtfXDqL7IXC2pkiBObc1bXM9bYH3Wa+wYw2DnI=
 github.com/vanng822/go-premailer v1.20.2/go.mod h1:RAxbRFp6M/B171gsKu8dsyq+Y5NGsUUvYfg+WQWusbE=
 github.com/vanng822/r2router v0.0.0-20150523112421-1023140a4f30/go.mod h1:1BVq8p2jVr55Ost2PkZWDrG86PiJ/0lxqcXoAcGxvWU=
-github.com/yohamta/furex/v2 v2.6.1 h1:cI9F3vlvQW8dSkGOezTPZiAGZg2UIHiPi/4cpbS+mqU=
-github.com/yohamta/furex/v2 v2.6.1/go.mod h1:U0I41v08K3wKWa0X88IVuprGLeCxsPoEpdV+IyF/fJQ=
+github.com/yohamta/furex/v2 v2.7.0 h1:G557v4JLgZMQifp5L0T0umHgI/5DW9WjGLydInMLfYY=
+github.com/yohamta/furex/v2 v2.7.0/go.mod h1:U0I41v08K3wKWa0X88IVuprGLeCxsPoEpdV+IyF/fJQ=
 github.com/zimmski/osutil v1.6.1 h1:YkOE1KOIWH/BjFwYdjNH3VEsNXmL4FxCzYPW5GkhTkE=
 github.com/zimmski/osutil v1.6.1/go.mod h1:ZKmKdiH2j5/sitEaLd4UOU3BA1o1dEXg8smRBxgT1W4=
 go.yaml.in/yaml/v3 v3.0.4/go.mod h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg=
