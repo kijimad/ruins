@@ -94,25 +94,33 @@ func (a *Amount) RenderOverlay(world w.World, rect image.Rectangle) uicore.Drawa
 		return nil
 	}
 	res := world.Resources.UIResources
-	face := res.Text.BodyFace
-	rowH := uicore.LineHeight(face)
+	smallH := uicore.LineHeight(res.Text.SmallFace)
 
-	items := []uicore.Widget{
-		uicore.NewText(fmt.Sprintf("< %d / %d >", a.count, a.limit), face, theme.TextPrimary),
-	}
+	// 数は見出しの大きさで中央に出す
+	count := uicore.NewText(fmt.Sprintf("< %d / %d >", a.count, a.limit), res.Text.TitleFontFace, theme.TextPrimary)
+	count.Align = uicore.AlignCenter
+	items := []uicore.Widget{count}
+	heights := []int{uicore.LineHeight(res.Text.TitleFontFace)}
 	if a.note != nil {
-		items = append(items, uicore.NewText(a.note(world, a.count), res.Text.SmallFace, theme.TextSecondary))
+		note := uicore.NewText(a.note(world, a.count), res.Text.SmallFace, theme.TextSecondary)
+		note.Align = uicore.AlignCenter
+		items = append(items, note)
+		heights = append(heights, smallH)
 	}
 	// 足元はほかのメニューと同じく、キー一覧ヘルプへの入口だけを出す
 	items = append(items, uicore.NewText(keybind.HelpHint(world), res.Text.SmallFace, theme.TextSecondary))
+	heights = append(heights, smallH)
 
 	pad := theme.Space7
 	width := rect.Dx() / 2
-	height := rowH*len(items) + pad*2
+	height := pad * 2
+	for _, h := range heights {
+		height += h
+	}
 	center := image.Pt(rect.Min.X+rect.Dx()/2, rect.Min.Y+rect.Dy()/2)
 	box := image.Rect(center.X-width/2, center.Y-height/2, center.X+width/2, center.Y+height/2)
 
-	panel := uicore.VBox(rowH, items...).SetPadding(pad)
+	panel := uicore.Column(heights, items...).SetPadding(pad)
 	panel.SetStyle(uicore.BoxStyle{Fill: theme.PanelBackground, Border: theme.PanelHighlight, BorderWidth: 1, Radius: theme.CornerRadius})
 	panel.Layout(box)
 	return panel
