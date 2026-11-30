@@ -97,6 +97,47 @@ func TestStorageMenuState_ShiftEnterの上限は収納に入る数(t *testing.T)
 	assert.Equal(t, 2, query.GetEntityCount(world, left), "バックパックに2個残る")
 }
 
+func TestStorageMenuState_ShiftEnterで1個しか入らなければ窓を開かずに入れる(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		fits   int
+		stored int
+	}{
+		{name: "1個ぶん入るならそのまま1個入れる", fits: 1, stored: 1},
+		{name: "1個も入らなければ何もしない", fits: 0, stored: 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t, testutil.WithUI())
+			_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+			require.NoError(t, err)
+			rep, err := lifecycle.SpawnBackpackItem(world, "healing_potion", 5)
+			require.NoError(t, err)
+			storage := world.ECS.NewEntity()
+			world.Components.WeightCapacity.Add(storage, &gc.WeightCapacity{Max: query.GetEntityWeight(world, rep) * consts.Milligram(tt.fits)})
+
+			st := &StorageMenuState{storageEntity: storage}
+			require.NoError(t, st.OnStart(world))
+			// 入れるタブの持ち物は包帯・回復薬・添え木の順に並ぶので、回復薬の行へ1つ下げる
+			actions := []inputmapper.ActionID{"", inputmapper.ActionMenuTabNext, inputmapper.ActionMenuDown, inputmapper.ActionMenuSelectAmount}
+			world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+				a := actions[0]
+				actions = actions[1:]
+				return a, a != ""
+			}
+			for range 4 {
+				_, err = st.screen.Update(world)
+				require.NoError(t, err)
+			}
+
+			assert.False(t, st.amount.Active(), "窓は開かない")
+			assert.Len(t, query.GetStorageItems(world, storage), tt.stored)
+		})
+	}
+}
+
 func TestShopMenuState_ShiftEnterの上限は払える数(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
@@ -155,4 +196,33 @@ func TestPickupChoices_ShiftEnterで束から選んだ数だけ拾う(t *testing
 	got, ok := query.FindStackInInventory(world, "healing_potion")
 	require.True(t, ok)
 	assert.Equal(t, 3, query.GetEntityCount(world, got), "3個拾う")
+}
+
+func TestChoiceMenuState_数を選ぶ関数の無い行はShiftEnterでRunを呼ぶ(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	ran := 0
+	st := NewChoiceMenu(func(_ w.World) (string, []Choice) {
+		return "Menu", []Choice{{Label: "Rest", Units: 5, Run: func(_ w.World) (es.Transition[w.World], error) {
+			ran++
+			return es.Transition[w.World]{Type: es.TransPop}, nil
+		}}}
+	})
+	require.NoError(t, st.OnStart(world))
+	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuSelectAmount}
+	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+		a := actions[0]
+		actions = actions[1:]
+		return a, a != ""
+	}
+	var tr es.Transition[w.World]
+	var err error
+	for range 2 {
+		tr, err = st.screen.Update(world)
+		require.NoError(t, err)
+	}
+
+	assert.Equal(t, 1, ran)
+	assert.Equal(t, es.TransPop, tr.Type)
+	assert.False(t, st.amount.Active(), "窓は開かない")
 }

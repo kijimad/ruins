@@ -27,6 +27,9 @@ var (
 	// errItemNoEffect はアイテムが行動の組の効果を持たないことを示す。タブの判定と食い違う構築ミスのシステムエラー
 	errItemNoEffect = errors.New("item has no effect")
 
+	// ErrPlaceCountInvalid は置く個数が1未満であることを示す。構築ミスのシステムエラー
+	ErrPlaceCountInvalid = errors.New("place count is less than 1")
+
 	// 攻撃関連エラー
 	ErrAttackTargetInvalid = errors.New("attack target is invalid")
 	ErrAttackerDead        = errors.New("attacker is dead")

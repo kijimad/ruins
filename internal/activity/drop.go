@@ -48,6 +48,10 @@ func (db *DropBehavior) Validate(comp *gc.Activity, _ ecs.Entity, world w.World)
 		return ErrParamsTypeMismatch
 	}
 
+	if p.Count < 1 {
+		return ErrPlaceCountInvalid
+	}
+
 	target := p.Target
 
 	// Targetがバックパック内にあることを確認する

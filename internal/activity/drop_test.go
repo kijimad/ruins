@@ -73,6 +73,25 @@ func TestDropBehavior_Validate(t *testing.T) {
 		require.NotErrorAs(t, err, &ve)
 	})
 
+	t.Run("置く個数が1未満の場合は構築ミスのエラー", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		require.NoError(t, err)
+		item, err := lifecycle.SpawnBackpackItem(world, "wooden_sword", 1)
+		require.NoError(t, err)
+
+		comp := &gc.Activity{
+			BehaviorName: gc.BehaviorDrop,
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}},
+		}
+
+		da := &DropBehavior{}
+		err = da.Validate(comp, player, world)
+		require.ErrorIs(t, err, ErrPlaceCountInvalid)
+	})
+
 	t.Run("パラメータがない場合はエラー", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)

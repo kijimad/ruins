@@ -118,8 +118,8 @@ func (pb *PickupBehavior) performPickup(comp *gc.Activity, actor ecs.Entity, wor
 	total := 0
 	var errs []error
 	for _, stack := range query.GroupStacks(world, pickable) {
-		// 個数は床の束でなく拾う数で出す。一部だけ拾うと床の束の数とずれる
-		formattedName := query.FormatNameCount(query.GetEntityName(stack.Rep, world), stack.Count)
+		// 名前は移動前に確定する。個数は床の束でなく実際に拾った数で出す
+		name := query.GetEntityName(stack.Rep, world)
 		moved, err := lifecycle.MoveMembersToBackpack(world, stack.Members, actor)
 		if err != nil {
 			errs = append(errs, err)
@@ -130,7 +130,7 @@ func (pb *PickupBehavior) performPickup(comp *gc.Activity, actor ecs.Entity, wor
 		gamelog.New(query.GetGameLog(world)).
 			Markup(query.T(world, "%s picked up %s.",
 				query.NameMarkup(actor, actorName, world),
-				gamelog.Tag("item", formattedName))).
+				gamelog.Tag("item", query.FormatNameCount(name, moved)))).
 			Log()
 		total += moved
 	}
