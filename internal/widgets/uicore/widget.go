@@ -376,11 +376,6 @@ func VBox(rowH int, children ...Widget) *Container {
 	return &Container{dir: Vertical, sizes: sizes, children: children}
 }
 
-// Column は子を縦に並べる。rowHeights は各行の高さ。全行が同じ高さなら VBox を使う
-func Column(rowHeights []int, children ...Widget) *Container {
-	return &Container{dir: Vertical, sizes: rowHeights, children: children}
-}
-
 // Row は子を横に並べる。colWidths は各列の幅。
 func Row(colWidths []int, cells ...Widget) *Container {
 	return &Container{dir: Horizontal, sizes: colWidths, children: cells}

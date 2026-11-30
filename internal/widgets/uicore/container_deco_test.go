@@ -68,19 +68,3 @@ func TestContainer_Row_0幅の列は余り幅を均等に吸収する(t *testing
 	assert.Equal(t, 50, cv.fills[0].Dx(), "1列目は余り幅を均等に吸収する")
 	assert.Equal(t, 50, cv.fills[1].Dx(), "2列目も同様に吸収する")
 }
-
-func TestColumn_行ごとの高さで縦に並べる(t *testing.T) {
-	t.Parallel()
-	top := uicore.VBox(0)
-	top.SetStyle(uicore.BoxStyle{Fill: color.White})
-	bottom := uicore.VBox(0)
-	bottom.SetStyle(uicore.BoxStyle{Fill: color.White})
-	col := uicore.Column([]int{30, 10}, top, bottom)
-
-	col.Layout(image.Rect(0, 0, 100, 100))
-	cv := &recordCanvas{}
-	col.Draw(cv)
-
-	require.Len(t, cv.fills, 2)
-	assert.Equal(t, []image.Rectangle{image.Rect(0, 0, 100, 30), image.Rect(0, 30, 100, 40)}, []image.Rectangle{cv.fills[0], cv.fills[1]})
-}
