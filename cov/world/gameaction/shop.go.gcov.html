@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryLo">68.0&nbsp;%</td>
+            <td class="headerCovTableEntryMed">75.8&nbsp;%</td>
+            <td class="headerCovTableEntry">33</td>
             <td class="headerCovTableEntry">25</td>
-            <td class="headerCovTableEntry">17</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-30 13:18:36</td>
+            <td class="headerValue">2026-11-30 16:44:47</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -77,53 +77,62 @@
 <span id="L15"><span class="lineNum">      15</span>              :         errConsumeCurrency = errors.New(&quot;failed to consume currency&quot;)</span>
 <span id="L16"><span class="lineNum">      16</span>              :         // errAddCurrency は売却代金の付与に失敗し、品を手元へ戻したときに返す</span>
 <span id="L17"><span class="lineNum">      17</span>              :         errAddCurrency = errors.New(&quot;failed to add currency&quot;)</span>
-<span id="L18"><span class="lineNum">      18</span>              : )</span>
-<span id="L19"><span class="lineNum">      19</span>              : </span>
-<span id="L20"><span class="lineNum">      20</span>              : // BuyStock はプレイヤーが商人の在庫アイテムを買う。一覧の1行はスタック代表なので、</span>
-<span id="L21"><span class="lineNum">      21</span>              : // 同一スタックを丸ごと買い、代金は個数×単価にする。実体を商人の収納からバックパックへ移す。</span>
-<span id="L22"><span class="lineNum">      22</span>              : // 通貨が足りなければ何もせずエラーを返す</span>
-<span id="L23"><span class="lineNum">      23</span>              : func BuyStock(world w.World, player ecs.Entity, item ecs.Entity) error {</span>
-<span id="L24"><span class="lineNum">      24</span>              :         // BuyPrice は価値×スタック個数で全量の額を返す。移動もスタック丸ごとで、額と個数が揃う</span>
-<span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 :         price := query.BuyPrice(world, player, item)</span></span>
-<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :         if !query.HasCurrency(world, player, price) {</span></span>
-<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;not enough currency: need %d, have %d&quot;, price, query.GetCurrency(world, player))</span></span>
-<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         if !query.ConsumeCurrency(world, player, price) {</span></span>
-<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :                 return errConsumeCurrency</span></span>
-<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L33"><span class="lineNum">      33</span>              : </span>
-<span id="L34"><span class="lineNum">      34</span>              :         // 実体をバックパックへ移す。移送に失敗したら通貨を返して整合を保つ</span>
-<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         if _, err := lifecycle.MoveStackToBackpack(world, item, player); err != nil {</span></span>
-<span id="L36"><span class="lineNum">      36</span> <span class="tlaUNC">           0 :                 if refundErr := query.AddCurrency(world, player, price); refundErr != nil {</span></span>
-<span id="L37"><span class="lineNum">      37</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;move failed and refund also failed: %w (refund error: %w)&quot;, err, refundErr)</span></span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;failed to move items to backpack: %w&quot;, err)</span></span>
-<span id="L40"><span class="lineNum">      40</span>              :         }</span>
-<span id="L41"><span class="lineNum">      41</span>              : </span>
-<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L43"><span class="lineNum">      43</span>              : }</span>
-<span id="L44"><span class="lineNum">      44</span>              : </span>
-<span id="L45"><span class="lineNum">      45</span>              : // SellStock はプレイヤーが持ち物を商人へ売る。一覧の1行はスタック代表なので、</span>
-<span id="L46"><span class="lineNum">      46</span>              : // 同一スタックを丸ごと売り、代金は個数×単価で受け取る。実体は商人の収納へ移り店頭に並ぶ</span>
-<span id="L47"><span class="lineNum">      47</span>              : func SellStock(world w.World, player ecs.Entity, merchant ecs.Entity, item ecs.Entity) error {</span>
-<span id="L48"><span class="lineNum">      48</span>              :         // SellPrice は価値×スタック個数で全量の額を返す。額は移動前に確定する。移動後は</span>
-<span id="L49"><span class="lineNum">      49</span>              :         // スタックの位置が変わり個数の数え上げ範囲がずれるため、先に出しておく</span>
-<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :         price := query.SellPrice(world, player, item)</span></span>
-<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :         if _, err := lifecycle.MoveStackToStorage(world, item, merchant); err != nil {</span></span>
-<span id="L53"><span class="lineNum">      53</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;failed to move items to merchant storage: %w&quot;, err)</span></span>
-<span id="L54"><span class="lineNum">      54</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L55"><span class="lineNum">      55</span>              :         // 代金の付与に失敗したら実体を手元へ戻し、品も金も失わないようにする。BuyStock の返金と対称</span>
-<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :         if err := query.AddCurrency(world, player, price); err != nil {</span></span>
-<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :                 if _, rbErr := lifecycle.MoveStackToBackpack(world, item, player); rbErr != nil {</span></span>
-<span id="L58"><span class="lineNum">      58</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;payment failed and item rollback also failed: %w (rollback error: %w)&quot;, err, rbErr)</span></span>
-<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: %w&quot;, errAddCurrency, err)</span></span>
-<span id="L61"><span class="lineNum">      61</span>              :         }</span>
-<span id="L62"><span class="lineNum">      62</span>              : </span>
-<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L64"><span class="lineNum">      64</span>              : }</span>
+<span id="L18"><span class="lineNum">      18</span>              :         // errTradeCountInvalid は売り買いする個数が1未満であることを示す。構築ミスのシステムエラー</span>
+<span id="L19"><span class="lineNum">      19</span>              :         errTradeCountInvalid = errors.New(&quot;trade count is less than 1&quot;)</span>
+<span id="L20"><span class="lineNum">      20</span>              : )</span>
+<span id="L21"><span class="lineNum">      21</span>              : </span>
+<span id="L22"><span class="lineNum">      22</span>              : // BuyStock はプレイヤーが商人の在庫アイテムを count 個買う。一覧の1行はスタック代表なので、</span>
+<span id="L23"><span class="lineNum">      23</span>              : // 同一スタックから count 個を買い、代金は個数×単価にする。実体を商人の収納からバックパックへ移す。</span>
+<span id="L24"><span class="lineNum">      24</span>              : // 通貨が足りなければ何もせずエラーを返す</span>
+<span id="L25"><span class="lineNum">      25</span>              : func BuyStock(world w.World, player ecs.Entity, item ecs.Entity, count int) error {</span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         if count &lt; 1 {</span></span>
+<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :                 return errTradeCountInvalid</span></span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L29"><span class="lineNum">      29</span>              :         // 額と移す個数を揃えるため、先に束から移す実体を切り出し、その数で値段を出す</span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         units := query.StackUnits(world, item, count)</span></span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         price := query.BuyPrice(world, player, item, len(units))</span></span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :         if !query.HasCurrency(world, player, price) {</span></span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;not enough currency: need %d, have %d&quot;, price, query.GetCurrency(world, player))</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :         if !query.ConsumeCurrency(world, player, price) {</span></span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :                 return errConsumeCurrency</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L39"><span class="lineNum">      39</span>              : </span>
+<span id="L40"><span class="lineNum">      40</span>              :         // 実体をバックパックへ移す。移送に失敗したら通貨を返して整合を保つ</span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         if _, err := lifecycle.MoveMembersToBackpack(world, units, player); err != nil {</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaUNC">           0 :                 if refundErr := query.AddCurrency(world, player, price); refundErr != nil {</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;move failed and refund also failed: %w (refund error: %w)&quot;, err, refundErr)</span></span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;failed to move items to backpack: %w&quot;, err)</span></span>
+<span id="L46"><span class="lineNum">      46</span>              :         }</span>
+<span id="L47"><span class="lineNum">      47</span>              : </span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L49"><span class="lineNum">      49</span>              : }</span>
+<span id="L50"><span class="lineNum">      50</span>              : </span>
+<span id="L51"><span class="lineNum">      51</span>              : // SellStock はプレイヤーが持ち物を商人へ count 個売る。一覧の1行はスタック代表なので、</span>
+<span id="L52"><span class="lineNum">      52</span>              : // 同一スタックから count 個を売り、代金は個数×単価で受け取る。実体は商人の収納へ移り店頭に並ぶ</span>
+<span id="L53"><span class="lineNum">      53</span>              : func SellStock(world w.World, player ecs.Entity, merchant ecs.Entity, item ecs.Entity, count int) error {</span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :         if count &lt; 1 {</span></span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :                 return errTradeCountInvalid</span></span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L57"><span class="lineNum">      57</span>              :         // 移す実体と額は移動前に確定する。移動後は位置が変わり、束の数え上げ範囲がずれる</span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :         units := query.StackUnits(world, item, count)</span></span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 :         price := query.SellPrice(world, player, item, len(units))</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :         if _, err := lifecycle.MoveMembersToStorage(world, units, merchant); err != nil {</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;failed to move items to merchant storage: %w&quot;, err)</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L64"><span class="lineNum">      64</span>              :         // 代金の付与に失敗したら移した実体を手元へ戻し、品も金も失わないようにする。BuyStock の返金と対称</span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :         if err := query.AddCurrency(world, player, price); err != nil {</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :                 if _, rbErr := lifecycle.MoveMembersToBackpack(world, units, player); rbErr != nil {</span></span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;payment failed and item rollback also failed: %w (rollback error: %w)&quot;, err, rbErr)</span></span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: %w&quot;, errAddCurrency, err)</span></span>
+<span id="L70"><span class="lineNum">      70</span>              :         }</span>
+<span id="L71"><span class="lineNum">      71</span>              : </span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L73"><span class="lineNum">      73</span>              : }</span>
         </pre>
               </td>
             </tr>

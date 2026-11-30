@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-30 13:18:36</td>
+            <td class="headerValue">2026-11-30 16:44:47</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -104,11 +104,11 @@
 <span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         return comp</span></span>
 <span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L44"><span class="lineNum">      44</span>              : </span>
-<span id="L45"><span class="lineNum">      45</span>              : // NewPickupStackActivity は target と同一スタックのエンティティをまとめて拾う拾得アクティビティを組む。</span>
-<span id="L46"><span class="lineNum">      46</span>              : // 一覧の1行はスタック代表なので、代表と束ねられた全個体を Targets に確定させ、表示の個数と拾う個数を揃える。</span>
-<span id="L47"><span class="lineNum">      47</span>              : func NewPickupStackActivity(world w.World, target ecs.Entity) *gc.Activity {</span>
+<span id="L45"><span class="lineNum">      45</span>              : // NewPickupStackActivity は target と同一スタックから count 個を拾う拾得アクティビティを組む。</span>
+<span id="L46"><span class="lineNum">      46</span>              : // 一覧の1行はスタック代表なので、束から count 個を Targets に確定させる。束を丸ごと拾うときは束の数を渡す</span>
+<span id="L47"><span class="lineNum">      47</span>              : func NewPickupStackActivity(world w.World, target ecs.Entity, count int) *gc.Activity {</span>
 <span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         comp := NewActivity(gc.BehaviorPickup, 0)</span></span>
-<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         comp.Params = &amp;gc.PickupParams{Targets: query.StackMembers(world, target)}</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         comp.Params = &amp;gc.PickupParams{Targets: query.StackUnits(world, target, count)}</span></span>
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :         return comp</span></span>
 <span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L52"><span class="lineNum">      52</span>              : </span>
@@ -180,8 +180,8 @@
 <span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">           1 :         total := 0</span></span>
 <span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :         var errs []error</span></span>
 <span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         for _, stack := range query.GroupStacks(world, pickable) {</span></span>
-<span id="L121"><span class="lineNum">     121</span>              :                 // 表示名と個数は移動前に確定する。移動後はスタックが割れて個数が変わるため先に数えておく</span>
-<span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 :                 formattedName := query.FormatItemName(world, stack.Rep)</span></span>
+<span id="L121"><span class="lineNum">     121</span>              :                 // 名前は移動前に確定する。個数は床の束でなく実際に拾った数で出す</span>
+<span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 :                 name := query.GetEntityName(stack.Rep, world)</span></span>
 <span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">           1 :                 moved, err := lifecycle.MoveMembersToBackpack(world, stack.Members, actor)</span></span>
 <span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
 <span id="L125"><span class="lineNum">     125</span> <span class="tlaUNC">           0 :                         errs = append(errs, err)</span></span>
@@ -192,7 +192,7 @@
 <span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">           1 :                 gamelog.New(query.GetGameLog(world)).</span></span>
 <span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :                         Markup(query.T(world, &quot;%s picked up %s.&quot;,</span></span>
 <span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">           1 :                                 query.NameMarkup(actor, actorName, world),</span></span>
-<span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">           1 :                                 gamelog.Tag(&quot;item&quot;, formattedName))).</span></span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">           1 :                                 gamelog.Tag(&quot;item&quot;, query.FormatNameCount(name, moved)))).</span></span>
 <span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">           1 :                         Log()</span></span>
 <span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">           1 :                 total += moved</span></span>
 <span id="L136"><span class="lineNum">     136</span>              :         }</span>

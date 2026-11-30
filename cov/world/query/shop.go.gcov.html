@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
-            <td class="headerCovTableEntry">21</td>
-            <td class="headerCovTableEntry">21</td>
+            <td class="headerCovTableEntry">22</td>
+            <td class="headerCovTableEntry">22</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-30 13:18:36</td>
+            <td class="headerValue">2026-11-30 16:44:47</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -85,35 +85,39 @@
 <span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :         return consts.Currency(float64(baseValue) * SellPriceMultiplier)</span></span>
 <span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L25"><span class="lineNum">      25</span>              : </span>
-<span id="L26"><span class="lineNum">      26</span>              : // BuyPrice はプレイヤーが entity を買うときの、交渉スキルの買値倍率込みの購入価格を返す。</span>
-<span id="L27"><span class="lineNum">      27</span>              : // base は価値と個数の積。店頭の表示価格と取引価格をこの1関数で揃える</span>
-<span id="L28"><span class="lineNum">      28</span>              : func BuyPrice(world w.World, player ecs.Entity, entity ecs.Entity) consts.Currency {</span>
-<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         base := GetItemValue(world, entity) * GetEntityCount(world, entity)</span></span>
-<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         price := CalculateBuyPrice(base)</span></span>
-<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         return consts.Currency(ProficiencyValue(world, player, rawschema.ProficiencyIdBuyPrice).ApplyInt(int(price)))</span></span>
-<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L33"><span class="lineNum">      33</span>              : </span>
-<span id="L34"><span class="lineNum">      34</span>              : // SellPrice はプレイヤーが entity を売るときの、交渉スキルの売値倍率込みの売却価格を返す。</span>
-<span id="L35"><span class="lineNum">      35</span>              : // base は価値と個数の積。店頭の表示価格と取引価格をこの1関数で揃える。</span>
-<span id="L36"><span class="lineNum">      36</span>              : // 無価値な品は素直に 0 を返す。売却自体は他の品と同様に可能で、対価が 0 になるだけ</span>
-<span id="L37"><span class="lineNum">      37</span>              : func SellPrice(world w.World, player ecs.Entity, entity ecs.Entity) consts.Currency {</span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         base := GetItemValue(world, entity) * GetEntityCount(world, entity)</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         price := CalculateSellPrice(base)</span></span>
-<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         return consts.Currency(ProficiencyValue(world, player, rawschema.ProficiencyIdSellPrice).ApplyInt(int(price)))</span></span>
-<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L42"><span class="lineNum">      42</span>              : </span>
-<span id="L43"><span class="lineNum">      43</span>              : // GetItemValue はアイテムの基本価値を取得する。燃料の行の物は残量の割合を掛け、空の燃料は価値0になる</span>
-<span id="L44"><span class="lineNum">      44</span>              : func GetItemValue(world w.World, entity ecs.Entity) int {</span>
-<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         if !world.Components.Value.Has(entity) {</span></span>
-<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :                 return 0</span></span>
-<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         value := world.Components.Value.Get(entity).Value</span></span>
-<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         if _, fuel := FuelKindOf(world, entity); fuel {</span></span>
-<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :                 charge := world.Components.Charge.Get(entity)</span></span>
-<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :                 return value * charge.Current / charge.Max</span></span>
-<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :         return value</span></span>
-<span id="L54"><span class="lineNum">      54</span>              : }</span>
+<span id="L26"><span class="lineNum">      26</span>              : // BuyPrice はプレイヤーが entity を count 個買うときの、交渉スキルの買値倍率込みの購入価格を返す。</span>
+<span id="L27"><span class="lineNum">      27</span>              : // 店頭の表示価格と取引価格をこの1関数で揃える。店頭の表示には束の数を渡す。</span>
+<span id="L28"><span class="lineNum">      28</span>              : // 1個の値段を倍率込みで切り上げてから個数を掛ける。まとめ買いと1個ずつの買いで額が揃い、端数で安く買えない。</span>
+<span id="L29"><span class="lineNum">      29</span>              : // 倍率は0未満を0とみなす。負の倍率では整数の割り算が0の側へ丸まり、切り上げにならない</span>
+<span id="L30"><span class="lineNum">      30</span>              : func BuyPrice(world w.World, player ecs.Entity, entity ecs.Entity, count int) consts.Currency {</span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         price := int(CalculateBuyPrice(GetItemValue(world, entity)))</span></span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :         pct := max(int(ProficiencyValue(world, player, rawschema.ProficiencyIdBuyPrice)), 0)</span></span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :         base := int(consts.PercentBase)</span></span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         return consts.Currency((price*pct + base - 1) / base * count)</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L36"><span class="lineNum">      36</span>              : </span>
+<span id="L37"><span class="lineNum">      37</span>              : // SellPrice はプレイヤーが entity を count 個売るときの、交渉スキルの売値倍率込みの売却価格を返す。</span>
+<span id="L38"><span class="lineNum">      38</span>              : // 店頭の表示価格と取引価格をこの1関数で揃える。店頭の表示には束の数を渡す。</span>
+<span id="L39"><span class="lineNum">      39</span>              : // 買値と違いまとめて切り捨てる。分けて売るとプレイヤーが損をするだけで、安い品もまとめれば値が付く。</span>
+<span id="L40"><span class="lineNum">      40</span>              : // 無価値な品は素直に 0 を返す。売却自体は他の品と同様に可能で、対価が 0 になるだけ</span>
+<span id="L41"><span class="lineNum">      41</span>              : func SellPrice(world w.World, player ecs.Entity, entity ecs.Entity, count int) consts.Currency {</span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         base := GetItemValue(world, entity) * count</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         price := CalculateSellPrice(base)</span></span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         return consts.Currency(ProficiencyValue(world, player, rawschema.ProficiencyIdSellPrice).ApplyInt(int(price)))</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L46"><span class="lineNum">      46</span>              : </span>
+<span id="L47"><span class="lineNum">      47</span>              : // GetItemValue はアイテムの基本価値を取得する。燃料の行の物は残量の割合を掛け、空の燃料は価値0になる</span>
+<span id="L48"><span class="lineNum">      48</span>              : func GetItemValue(world w.World, entity ecs.Entity) int {</span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         if !world.Components.Value.Has(entity) {</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :                 return 0</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :         value := world.Components.Value.Get(entity).Value</span></span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :         if _, fuel := FuelKindOf(world, entity); fuel {</span></span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :                 charge := world.Components.Charge.Get(entity)</span></span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :                 return value * charge.Current / charge.Max</span></span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :         return value</span></span>
+<span id="L58"><span class="lineNum">      58</span>              : }</span>
         </pre>
               </td>
             </tr>
