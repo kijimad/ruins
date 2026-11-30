@@ -183,3 +183,17 @@ func TestGenReadme_設計ドキュメント読み込みに失敗すればエラ�
 		imgDir, filepath.Join(base, "nonexistent-design"))
 	require.ErrorIs(t, err, os.ErrNotExist)
 }
+
+func TestGenReadme_出力先が無ければエラーを返す(t *testing.T) {
+	t.Parallel()
+	base := t.TempDir()
+	tmplPath := filepath.Join(base, "README.tmpl.md")
+	require.NoError(t, os.WriteFile(tmplPath, []byte("<!-- VRT_IMAGES -->\n<!-- DESIGN_STATUS -->"), 0o644))
+	imgDir := filepath.Join(base, "img")
+	require.NoError(t, os.MkdirAll(imgDir, 0o755))
+	designDir := filepath.Join(base, "design")
+	require.NoError(t, os.MkdirAll(designDir, 0o755))
+
+	err := genReadme(io.Discard, tmplPath, filepath.Join(base, "no-such-dir", "README.md"), imgDir, designDir)
+	require.ErrorIs(t, err, os.ErrNotExist)
+}

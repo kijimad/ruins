@@ -3,9 +3,11 @@ package cmd
 import (
 	"bytes"
 	"context"
+	"errors"
 	"image"
 	"image/color"
 	"image/png"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
@@ -63,6 +65,21 @@ func hex(v uint8) string {
 	return string([]byte{digits[v>>4], digits[v&0xf]})
 }
 
+// errWriter は常に書き込みに失敗するio.Writer
+type errWriter struct{ err error }
+
+func (w errWriter) Write([]byte) (int, error) { return 0, w.err }
+
+func TestWriteLegend_書き込みに失敗すればエラーを返す(t *testing.T) {
+	t.Parallel()
+
+	cells := [][]maptemplate.MapCell{{{Terrain: "floor"}}}
+	wantErr := errors.New("write failed")
+
+	err := writeLegend(errWriter{err: wantErr}, cells)
+	require.ErrorIs(t, err, wantErr)
+}
+
 func TestRenderLayout_実データのレイアウトを展開して塗れる(t *testing.T) {
 	t.Parallel()
 
@@ -95,6 +112,15 @@ func TestRunLayoutPNG_テンプレート名がないとエラー(t *testing.T) {
 
 	err := layoutPNGApp().Run(context.Background(), []string{"layoutpng"})
 	require.ErrorIs(t, err, errNoLayoutArg)
+}
+
+func TestRunLayoutPNG_出力先が無いとエラー(t *testing.T) {
+	t.Parallel()
+
+	outPath := filepath.Join(t.TempDir(), "no-such-dir", "out.png")
+	app := layoutPNGApp()
+	err := app.Run(context.Background(), []string{"layoutpng", "--out", outPath, "10x10_small_room"})
+	require.ErrorIs(t, err, fs.ErrNotExist)
 }
 
 func TestRunLayoutPNG_実データのレイアウトをPNGと凡例に書き出す(t *testing.T) {
