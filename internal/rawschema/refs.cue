@@ -52,35 +52,35 @@ trailSteps?:       _
 gladeSteps?:       _
 simpleSteps?:      _
 
-_itemIDs: {if items != _|_ for x in items {(x.id): true}}
-_bodyAttackIDs: {if bodyAttacks != _|_ for x in bodyAttacks {(x.id): true}}
-_meleeItemIDs: {if items != _|_ for x in items if x.melee != _|_ {(x.id): true}}
-_fuelKindIDs: {if fuelKinds != _|_ for x in fuelKinds {(x.id): true}}
+_itemIDs:         {if items != _|_ for x in items {(x.id): true}}
+_bodyAttackIDs:   {if bodyAttacks != _|_ for x in bodyAttacks {(x.id): true}}
+_meleeItemIDs:    {if items != _|_ for x in items if x.melee != _|_ {(x.id): true}}
+_fuelKindIDs:     {if fuelKinds != _|_ for x in fuelKinds {(x.id): true}}
 _toolCategoryIDs: {if toolCategories != _|_ for x in toolCategories {(x.id): true}}
-_ammoKindIDs: {if ammoKinds != _|_ for x in ammoKinds {(x.id): true}}
-_zoneIDs: {if zones != _|_ for x in zones {(x.id): true}}
-_mapGlyphIDs: {if mapGlyphs != _|_ for x in mapGlyphs {(x.id): true}}
-_scatterZoneIDs: {if scatterZones != _|_ for x in scatterZones {(x.id): true}}
-_materialIDs: {if materials != _|_ for x in materials {(x.id): true}}
-_foliageIDs: {if foliageEffects != _|_ for x in foliageEffects {(x.id): true}}
-_memberIDs: {if members != _|_ for x in members {(x.id): true}}
+_ammoKindIDs:     {if ammoKinds != _|_ for x in ammoKinds {(x.id): true}}
+_zoneIDs:         {if zones != _|_ for x in zones {(x.id): true}}
+_mapGlyphIDs:     {if mapGlyphs != _|_ for x in mapGlyphs {(x.id): true}}
+_scatterZoneIDs:  {if scatterZones != _|_ for x in scatterZones {(x.id): true}}
+_materialIDs:     {if materials != _|_ for x in materials {(x.id): true}}
+_foliageIDs:      {if foliageEffects != _|_ for x in foliageEffects {(x.id): true}}
+_memberIDs:       {if members != _|_ for x in members {(x.id): true}}
 _commandTableIDs: {if commandTables != _|_ for x in commandTables {(x.id): true}}
-_dropTableIDs: {if dropTables != _|_ for x in dropTables {(x.id): true}}
-_itemTableIDs: {if itemTables != _|_ for x in itemTables {(x.id): true}}
-_enemyTableIDs: {if enemyTables != _|_ for x in enemyTables {(x.id): true}}
-_facilityIDs: {if facilities != _|_ for x in facilities {(x.id): true}}
-_tileIDs: {if tiles != _|_ for x in tiles {(x.id): true}}
-_propIDs: {if props != _|_ for x in props {(x.id): true}}
-_remainsIDs: {if remains != _|_ for x in remains {(x.id): true}}
-_decorIDs: {if decors != _|_ for x in decors {(x.id): true}}
-_conditionIDs: {if conditions != _|_ for x in conditions {(x.id): true}}
+_dropTableIDs:    {if dropTables != _|_ for x in dropTables {(x.id): true}}
+_itemTableIDs:    {if itemTables != _|_ for x in itemTables {(x.id): true}}
+_enemyTableIDs:   {if enemyTables != _|_ for x in enemyTables {(x.id): true}}
+_facilityIDs:     {if facilities != _|_ for x in facilities {(x.id): true}}
+_tileIDs:         {if tiles != _|_ for x in tiles {(x.id): true}}
+_propIDs:         {if props != _|_ for x in props {(x.id): true}}
+_remainsIDs:      {if remains != _|_ for x in remains {(x.id): true}}
+_decorIDs:        {if decors != _|_ for x in decors {(x.id): true}}
+_conditionIDs:    {if conditions != _|_ for x in conditions {(x.id): true}}
 
 // 攻撃種別が命中で負わせる怪我
-_injuryIDs: {if attackTypes != _|_ for x in attackTypes {(x.injury): true}}
-_bodyPartIDs: {if bodyParts != _|_ for x in bodyParts {(x.id): true}}
-_skillIDs: {if skills != _|_ for x in skills {(x.id): true}}
+_injuryIDs:        {if attackTypes != _|_ for x in attackTypes {(x.injury): true}}
+_bodyPartIDs:      {if bodyParts != _|_ for x in bodyParts {(x.id): true}}
+_skillIDs:         {if skills != _|_ for x in skills {(x.id): true}}
 _skillCategoryIDs: {if skillCategories != _|_ for x in skillCategories {(x.id): true}}
-_dialogueIDs: {if dialogues != _|_ for x in dialogues {(x.id): true}}
+_dialogueIDs:      {if dialogues != _|_ for x in dialogues {(x.id): true}}
 
 _layoutIDs: {if layouts != _|_ for x in layouts {(x.id): true}}
 

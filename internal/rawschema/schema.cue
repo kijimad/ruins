@@ -138,8 +138,8 @@ import (
 
 // コマンドテーブル
 #CommandTable: {
-	id!:   #EntityID
-	name!: #EntityName
+	id!:      #EntityID
+	name!:    #EntityName
 	entries!: [...#CommandTableEntry]
 }
 
@@ -208,9 +208,7 @@ import (
 #ConditionTimerRate: int & >=1 & <=100
 
 // 不調の id。Go の ConditionType 定数の値と同じ
-#ConditionTypeName: string & strings.MinRunes(
-			1) & strings.MaxRunes(
-			50) & =~"^[a-z][a-z0-9_]*$"
+#ConditionTypeName: string & strings.MinRunes(1) & strings.MaxRunes(50) & =~"^[a-z][a-z0-9_]*$"
 
 // 消費可能アイテムの設定
 #Consumable: {
@@ -250,13 +248,12 @@ import (
 
 // NPC の会話。member の dialog の messageKey が id を指す。ページの順に1ページずつ見せる
 #Dialogue: {
-	id!: #MessageKey
+	id!:    #MessageKey
 	pages!: [...#DialoguePage] & [_, ...]
 }
 
 // 会話の1ページ。英語の msgid で、表示のとき query.T で訳す。<keyword> などのマークアップを含められる
-#DialoguePage: string & strings.MinRunes(
-		1)
+#DialoguePage: string & strings.MinRunes(1)
 
 // ダイス表記の個数指定。固定値も 1d1 のように書く。consts.ParseDice でパースする
 #Dice: string & =~"^[1-9][0-9]*d[1-9][0-9]*([+-][0-9]+)?$"
@@ -268,8 +265,8 @@ import (
 		toolCategory_ref: _toolCategoryIDs[toolCategory] @rawgen(-)
 	}
 	toolRequired?: #DisassemblyToolRequired
-	yields!: [...#DisassemblyYield]
-	bonus?: [...#DisassemblyBonus]
+	yields!:       [...#DisassemblyYield]
+	bonus?:        [...#DisassemblyBonus]
 }
 
 // 分解のボーナス産出。minSkill か minGrade の少なくとも一方を指定する。両方指定した場合は両方を満たす必要がある
@@ -580,7 +577,7 @@ import (
 	start!:    #EntityID
 	start_ref: _startIDs[start] @rawgen(-)
 	// 中の段の表の行の id
-	steps!: [...#EntityID]
+	steps!:    [...#EntityID]
 	steps_ref: [for x in steps {_stepIDs[x]}] @rawgen(-)
 }
 
@@ -740,8 +737,8 @@ import (
 
 // 敵テーブル
 #EnemyTable: {
-	id!:   #EntityID
-	name!: #EntityName
+	id!:      #EntityID
+	name!:    #EntityName
 	entries!: [...#EnemyTableEntry]
 }
 
@@ -759,18 +756,12 @@ import (
 }
 
 // 説明文
-#EntityDescription: string & strings.MinRunes(
-			1) & strings.MaxRunes(
-			200)
+#EntityDescription: string & strings.MinRunes(1) & strings.MaxRunes(200)
 
-#EntityID: string & strings.MinRunes(
-		1) & strings.MaxRunes(
-		50)
+#EntityID: string & strings.MinRunes(1) & strings.MaxRunes(50)
 
 // エンティティ名
-#EntityName: string & strings.MinRunes(
-		1) & strings.MaxRunes(
-		50)
+#EntityName: string & strings.MinRunes(1) & strings.MaxRunes(50)
 
 // テーブルエントリの重み。大きいほど選ばれやすい
 #EntryWeight: number & >=0
@@ -1014,9 +1005,7 @@ import (
 #IllnessChancePercent: int & >=0 & <=100
 
 // 画像ファイルパス
-#ImagePath: string & strings.MinRunes(
-		1) & strings.MaxRunes(
-		200) & =~"^[a-zA-Z0-9_/\\-]+\\.[a-zA-Z0-9]+$"
+#ImagePath: string & strings.MinRunes(1) & strings.MaxRunes(200) & =~"^[a-zA-Z0-9_/\\-]+\\.[a-zA-Z0-9]+$"
 
 // 耐寒性能
 #InsulationCold: int & >=-100 & <=100
@@ -1034,8 +1023,8 @@ import (
 	description!:     #EntityDescription
 	spriteSheetName!: #SpriteSheetName
 	spriteKey!:       #SpriteKey
-	animKeys?: [...#SpriteKey]
-	value!: #ItemValue
+	animKeys?:        [...#SpriteKey]
+	value!:           #ItemValue
 
 	// アイテム重量
 	weight?:            #Weight
@@ -1078,8 +1067,8 @@ import (
 
 	// 燃料は残量を持ち、燃料を受けない。空文字は燃料の種別の id にならないので、受ける種別を書くと落ちる
 	if refill != _|_ {
-		charge!: _ @rawgen(-)
-		charge: {acceptedFuel?: ""} @rawgen(-)
+		charge!: _                   @rawgen(-)
+		charge:  {acceptedFuel?: ""} @rawgen(-)
 	}
 
 	// 材質。可燃性と燃焼熱量を導く。可燃な材質のアイテムは地面に置いて着火したり火にくべて燃やせる
@@ -1111,8 +1100,8 @@ import (
 
 // アイテムコレクション。各エントリを chance の確率で独立に判定する。複数当選することもありうる
 #ItemCollection: {
-	id!:   #EntityID
-	name!: #EntityName
+	id!:      #EntityID
+	name!:    #EntityName
 	entries!: [...#ItemCollectionEntry]
 }
 
@@ -1134,8 +1123,8 @@ import (
 
 // アイテムグループ。エントリ群から weight の比で1つだけ選ぶ
 #ItemGroup: {
-	id!:   #EntityID
-	name!: #EntityName
+	id!:      #EntityID
+	name!:    #EntityName
 	entries!: [...#ItemGroupEntry]
 }
 
@@ -1151,8 +1140,8 @@ import (
 
 // アイテムテーブル
 #ItemTable: {
-	id!:   #EntityID
-	name!: #EntityName
+	id!:      #EntityID
+	name!:    #EntityName
 	entries!: [...#ItemTableEntry]
 }
 
@@ -1261,7 +1250,7 @@ import (
 	abilities!:       #Abilities
 	spriteSheetName!: #SpriteSheetName
 	spriteKey!:       #SpriteKey
-	animKeys?: [...#SpriteKey]
+	animKeys?:        [...#SpriteKey]
 	lightSource?:     #LightSource
 	factionType?:     #FactionMemberType
 	combatPolicy?:    #CombatPolicyType
@@ -1307,9 +1296,7 @@ import (
 }
 
 // メッセージリソースのキー
-#MessageKey: string & strings.MinRunes(
-		1) & strings.MaxRunes(
-		100) & =~"^[a-z][a-z0-9_]*$"
+#MessageKey: string & strings.MinRunes(1) & strings.MaxRunes(100) & =~"^[a-z][a-z0-9_]*$"
 
 // 非戦闘時の移動パターン。converge は距離の地図を下って的へ寄り集まる動きで、戦闘の状態遷移より先に効く
 #MovementPatternType: "random" | "patrol" | "wallHug" | "stationary" | "wander" | "territorial" | "swarm" | "follow" | "converge"
@@ -1341,9 +1328,9 @@ import (
 	name!:        #EntityName
 	description!: #EntityDescription
 	abilities!:   #Abilities
-	skills?: [...#ProfessionSkill]
-	items!: [...#ProfessionItem]
-	equips!: [...#ProfessionEquip]
+	skills?:      [...#ProfessionSkill]
+	items!:       [...#ProfessionItem]
+	equips!:      [...#ProfessionEquip]
 
 	// 開発用の職業か。立てると Debug の設定のときだけ選べる
 	debug?: bool
@@ -1383,7 +1370,7 @@ import (
 	name!:         #EntityName
 	description!:  #EntityDescription
 	spriteRender!: #SpriteRender
-	animKeys?: [...#SpriteKey]
+	animKeys?:     [...#SpriteKey]
 	// 省くと通れない
 	passable?: #Passable
 	// 偽か書き忘れだと見通せない
@@ -1463,111 +1450,111 @@ import (
 
 // ローデータ全体。TOMLファイルのルート構造を定義する
 #Raws: {
-	items?: [...#Item]
-	bodyAttacks?: [...#BodyAttack]
-	recipes?: [...#Recipe]
-	members?: [...#Member]
-	commandTables?: [...#CommandTable]
-	dropTables?: [...#DropTable]
-	itemGroups?: [...#ItemGroup]
-	itemCollections?: [...#ItemCollection]
-	itemTables?: [...#ItemTable]
-	enemyTables?: [...#EnemyTable]
-	facilities?: [...#Facility]
-	districts?: [...#District]
-	pointFeatures?: [...#PointFeature]
-	landmarks?: [...#Landmark]
-	remains?: [...#Remains]
-	decors?: [...#Decor]
-	crashSites?: [...#CrashSite]
-	scatterZones?: [...#ScatterZone]
-	mapGlyphs?: [...#MapGlyph]
-	spriteSheets?: [...#SpriteSheet]
-	tiles?: [...#Tile]
-	props?: [...#Prop]
-	professions?: [...#Profession]
-	conditions?: [...#Condition]
-	bodyParts?: [...#BodyPart]
-	fuelKinds?: [...#FuelKind]
-	skills?: [...#Skill]
-	skillCategories?: [...#SkillCategory]
-	attackTypes?: [...#AttackType]
-	weathers?: [...#Weather]
-	shelterEffects?: [...#ShelterEffect]
-	waterEffects?: [...#WaterEffect]
-	foliageEffects?: [...#Foliage]
-	hungerStages?: [...#HungerStage]
-	fatigueStages?: [...#FatigueStage]
-	freshnessStages?: [...#FreshnessStage]
-	materials?: [...#Material]
-	toolCategories?: [...#ToolCategory]
-	ammoKinds?: [...#AmmoKind]
-	zones?: [...#Zone]
-	timesOfDay?: [...#TimeOfDay]
-	seasons?: [...#Season]
-	dungeons?: [...#Dungeon]
-	layouts?: [...#Layout]
-	rectRoomStarts?: [...#RectRoomStart]
-	noiseStarts?: [...#NoiseStart]
-	buildingStarts?: [...#BuildingStart]
-	clearingStarts?: [...#ClearingStart]
-	templateStarts?: [...#TemplateStart]
-	simpleStarts?: [...#SimpleStart]
-	corridorSteps?: [...#CorridorStep]
-	doorSteps?: [...#DoorStep]
-	bigRoomSteps?: [...#BigRoomStep]
-	automataSteps?: [...#AutomataStep]
-	widenSteps?: [...#WidenStep]
+	items?:            [...#Item]
+	bodyAttacks?:      [...#BodyAttack]
+	recipes?:          [...#Recipe]
+	members?:          [...#Member]
+	commandTables?:    [...#CommandTable]
+	dropTables?:       [...#DropTable]
+	itemGroups?:       [...#ItemGroup]
+	itemCollections?:  [...#ItemCollection]
+	itemTables?:       [...#ItemTable]
+	enemyTables?:      [...#EnemyTable]
+	facilities?:       [...#Facility]
+	districts?:        [...#District]
+	pointFeatures?:    [...#PointFeature]
+	landmarks?:        [...#Landmark]
+	remains?:          [...#Remains]
+	decors?:           [...#Decor]
+	crashSites?:       [...#CrashSite]
+	scatterZones?:     [...#ScatterZone]
+	mapGlyphs?:        [...#MapGlyph]
+	spriteSheets?:     [...#SpriteSheet]
+	tiles?:            [...#Tile]
+	props?:            [...#Prop]
+	professions?:      [...#Profession]
+	conditions?:       [...#Condition]
+	bodyParts?:        [...#BodyPart]
+	fuelKinds?:        [...#FuelKind]
+	skills?:           [...#Skill]
+	skillCategories?:  [...#SkillCategory]
+	attackTypes?:      [...#AttackType]
+	weathers?:         [...#Weather]
+	shelterEffects?:   [...#ShelterEffect]
+	waterEffects?:     [...#WaterEffect]
+	foliageEffects?:   [...#Foliage]
+	hungerStages?:     [...#HungerStage]
+	fatigueStages?:    [...#FatigueStage]
+	freshnessStages?:  [...#FreshnessStage]
+	materials?:        [...#Material]
+	toolCategories?:   [...#ToolCategory]
+	ammoKinds?:        [...#AmmoKind]
+	zones?:            [...#Zone]
+	timesOfDay?:       [...#TimeOfDay]
+	seasons?:          [...#Season]
+	dungeons?:         [...#Dungeon]
+	layouts?:          [...#Layout]
+	rectRoomStarts?:   [...#RectRoomStart]
+	noiseStarts?:      [...#NoiseStart]
+	buildingStarts?:   [...#BuildingStart]
+	clearingStarts?:   [...#ClearingStart]
+	templateStarts?:   [...#TemplateStart]
+	simpleStarts?:     [...#SimpleStart]
+	corridorSteps?:    [...#CorridorStep]
+	doorSteps?:        [...#DoorStep]
+	bigRoomSteps?:     [...#BigRoomStep]
+	automataSteps?:    [...#AutomataStep]
+	widenSteps?:       [...#WidenStep]
 	scatterWallSteps?: [...#ScatterWallStep]
-	ruinedWallSteps?: [...#RuinedWallStep]
-	ruinedPathSteps?: [...#RuinedPathStep]
-	treeSteps?: [...#TreeStep]
-	trailSteps?: [...#TrailStep]
-	gladeSteps?: [...#GladeStep]
-	simpleSteps?: [...#SimpleStep]
-	settlements?: [...#Settlement]
-	dialogues?: [...#Dialogue]
-	road?: #Road
+	ruinedWallSteps?:  [...#RuinedWallStep]
+	ruinedPathSteps?:  [...#RuinedPathStep]
+	treeSteps?:        [...#TreeStep]
+	trailSteps?:       [...#TrailStep]
+	gladeSteps?:       [...#GladeStep]
+	simpleSteps?:      [...#SimpleStep]
+	settlements?:      [...#Settlement]
+	dialogues?:        [...#Dialogue]
+	road?:             #Road
 
 	// 計画区間の行数は集落のリージョンの行数で割り切れる。割り切れないと、境目をまたぐリージョンに両側の計画区間が集落を1つずつ置く
 	roadSpanRows_divisible: {if road != _|_ && pointFeatures != _|_ for f in pointFeatures if f.id == "settlement" {(f.id): 0 & mod(road.spanRows, f.spacing)}} @rawgen(-)
 
 	// id は表ごとに一意にする。重複すると同じ id に別の行番号が入り、値が食い違う
-	bodyAttackIds_unique: {if bodyAttacks != _|_ for i, x in bodyAttacks {(x.id): i}} @rawgen(-)
-	facilityIds_unique: {if facilities != _|_ for i, x in facilities {(x.id): i}} @rawgen(-)
-	fuelKindIds_unique: {if fuelKinds != _|_ for i, x in fuelKinds {(x.id): i}} @rawgen(-)
-	toolCategoryIds_unique: {if toolCategories != _|_ for i, x in toolCategories {(x.id): i}} @rawgen(-)
-	ammoKindIds_unique: {if ammoKinds != _|_ for i, x in ammoKinds {(x.id): i}} @rawgen(-)
-	zoneIds_unique: {if zones != _|_ for i, x in zones {(x.id): i}} @rawgen(-)
-	materialIds_unique: {if materials != _|_ for i, x in materials {(x.id): i}} @rawgen(-)
-	foliageEffectIds_unique: {if foliageEffects != _|_ for i, x in foliageEffects {(x.id): i}} @rawgen(-)
-	districtIds_unique: {if districts != _|_ for i, x in districts {(x.id): i}} @rawgen(-)
-	landmarkIds_unique: {if landmarks != _|_ for i, x in landmarks {(x.id): i}} @rawgen(-)
-	remainsIds_unique: {if remains != _|_ for i, x in remains {(x.id): i}} @rawgen(-)
-	decorIds_unique: {if decors != _|_ for i, x in decors {(x.id): i}} @rawgen(-)
-	scatterZoneIds_unique: {if scatterZones != _|_ for i, x in scatterZones {(x.id): i}} @rawgen(-)
-	mapGlyphIds_unique: {if mapGlyphs != _|_ for i, x in mapGlyphs {(x.id): i}} @rawgen(-)
-	settlementIds_unique: {if settlements != _|_ for i, x in settlements {(x.id): i}} @rawgen(-)
-	pointFeatureIds_unique: {if pointFeatures != _|_ for i, x in pointFeatures {(x.id): i}} @rawgen(-)
+	bodyAttackIds_unique:     {if bodyAttacks != _|_ for i, x in bodyAttacks {(x.id): i}}          @rawgen(-)
+	facilityIds_unique:       {if facilities != _|_ for i, x in facilities {(x.id): i}}            @rawgen(-)
+	fuelKindIds_unique:       {if fuelKinds != _|_ for i, x in fuelKinds {(x.id): i}}              @rawgen(-)
+	toolCategoryIds_unique:   {if toolCategories != _|_ for i, x in toolCategories {(x.id): i}}    @rawgen(-)
+	ammoKindIds_unique:       {if ammoKinds != _|_ for i, x in ammoKinds {(x.id): i}}              @rawgen(-)
+	zoneIds_unique:           {if zones != _|_ for i, x in zones {(x.id): i}}                      @rawgen(-)
+	materialIds_unique:       {if materials != _|_ for i, x in materials {(x.id): i}}              @rawgen(-)
+	foliageEffectIds_unique:  {if foliageEffects != _|_ for i, x in foliageEffects {(x.id): i}}    @rawgen(-)
+	districtIds_unique:       {if districts != _|_ for i, x in districts {(x.id): i}}              @rawgen(-)
+	landmarkIds_unique:       {if landmarks != _|_ for i, x in landmarks {(x.id): i}}              @rawgen(-)
+	remainsIds_unique:        {if remains != _|_ for i, x in remains {(x.id): i}}                  @rawgen(-)
+	decorIds_unique:          {if decors != _|_ for i, x in decors {(x.id): i}}                    @rawgen(-)
+	scatterZoneIds_unique:    {if scatterZones != _|_ for i, x in scatterZones {(x.id): i}}        @rawgen(-)
+	mapGlyphIds_unique:       {if mapGlyphs != _|_ for i, x in mapGlyphs {(x.id): i}}              @rawgen(-)
+	settlementIds_unique:     {if settlements != _|_ for i, x in settlements {(x.id): i}}          @rawgen(-)
+	pointFeatureIds_unique:   {if pointFeatures != _|_ for i, x in pointFeatures {(x.id): i}}      @rawgen(-)
 	pointFeatureSalts_unique: {if pointFeatures != _|_ for i, x in pointFeatures {"\(x.salt)": i}} @rawgen(-)
-	bodyPartIds_unique: {if bodyParts != _|_ for i, x in bodyParts {(x.id): i}} @rawgen(-)
-	conditionIds_unique: {if conditions != _|_ for i, x in conditions {(x.id): i}} @rawgen(-)
-	attackTypeIds_unique: {if attackTypes != _|_ for i, x in attackTypes {(x.id): i}} @rawgen(-)
-	skillIds_unique: {if skills != _|_ for i, x in skills {(x.id): i}} @rawgen(-)
-	skillCategoryIds_unique: {if skillCategories != _|_ for i, x in skillCategories {(x.id): i}} @rawgen(-)
-	dialogueIds_unique: {if dialogues != _|_ for i, x in dialogues {(x.id): i}} @rawgen(-)
-	dungeonIds_unique: {if dungeons != _|_ for i, x in dungeons {(x.id): i}} @rawgen(-)
-	itemIds_unique: {if items != _|_ for i, x in items {(x.id): i}} @rawgen(-)
-	recipeIds_unique: {if recipes != _|_ for i, x in recipes {(x.id): i}} @rawgen(-)
-	memberIds_unique: {if members != _|_ for i, x in members {(x.id): i}} @rawgen(-)
-	commandTableIds_unique: {if commandTables != _|_ for i, x in commandTables {(x.id): i}} @rawgen(-)
-	dropTableIds_unique: {if dropTables != _|_ for i, x in dropTables {(x.id): i}} @rawgen(-)
-	itemTableIds_unique: {if itemTables != _|_ for i, x in itemTables {(x.id): i}} @rawgen(-)
-	enemyTableIds_unique: {if enemyTables != _|_ for i, x in enemyTables {(x.id): i}} @rawgen(-)
-	crashSiteIds_unique: {if crashSites != _|_ for i, x in crashSites {(x.id): i}} @rawgen(-)
-	professionIds_unique: {if professions != _|_ for i, x in professions {(x.id): i}} @rawgen(-)
-	tileIds_unique: {if tiles != _|_ for i, x in tiles {(x.id): i}} @rawgen(-)
-	propIds_unique: {if props != _|_ for i, x in props {(x.id): i}} @rawgen(-)
+	bodyPartIds_unique:       {if bodyParts != _|_ for i, x in bodyParts {(x.id): i}}              @rawgen(-)
+	conditionIds_unique:      {if conditions != _|_ for i, x in conditions {(x.id): i}}            @rawgen(-)
+	attackTypeIds_unique:     {if attackTypes != _|_ for i, x in attackTypes {(x.id): i}}          @rawgen(-)
+	skillIds_unique:          {if skills != _|_ for i, x in skills {(x.id): i}}                    @rawgen(-)
+	skillCategoryIds_unique:  {if skillCategories != _|_ for i, x in skillCategories {(x.id): i}}  @rawgen(-)
+	dialogueIds_unique:       {if dialogues != _|_ for i, x in dialogues {(x.id): i}}              @rawgen(-)
+	dungeonIds_unique:        {if dungeons != _|_ for i, x in dungeons {(x.id): i}}                @rawgen(-)
+	itemIds_unique:           {if items != _|_ for i, x in items {(x.id): i}}                      @rawgen(-)
+	recipeIds_unique:         {if recipes != _|_ for i, x in recipes {(x.id): i}}                  @rawgen(-)
+	memberIds_unique:         {if members != _|_ for i, x in members {(x.id): i}}                  @rawgen(-)
+	commandTableIds_unique:   {if commandTables != _|_ for i, x in commandTables {(x.id): i}}      @rawgen(-)
+	dropTableIds_unique:      {if dropTables != _|_ for i, x in dropTables {(x.id): i}}            @rawgen(-)
+	itemTableIds_unique:      {if itemTables != _|_ for i, x in itemTables {(x.id): i}}            @rawgen(-)
+	enemyTableIds_unique:     {if enemyTables != _|_ for i, x in enemyTables {(x.id): i}}          @rawgen(-)
+	crashSiteIds_unique:      {if crashSites != _|_ for i, x in crashSites {(x.id): i}}            @rawgen(-)
+	professionIds_unique:     {if professions != _|_ for i, x in professions {(x.id): i}}          @rawgen(-)
+	tileIds_unique:           {if tiles != _|_ for i, x in tiles {(x.id): i}}                      @rawgen(-)
+	propIds_unique:           {if props != _|_ for i, x in props {(x.id): i}}                      @rawgen(-)
 
 	layoutIds_unique: {if layouts != _|_ for i, x in layouts {(x.id): i}} @rawgen(-)
 
@@ -1626,9 +1613,9 @@ import (
 
 // レシピ
 #Recipe: {
-	id!:    #EntityID
-	id_ref: _itemIDs[id] @rawgen(-)
-	name!:  #EntityName
+	id!:     #EntityID
+	id_ref:  _itemIDs[id] @rawgen(-)
+	name!:   #EntityName
 	inputs!: [...#RecipeInput]
 }
 
@@ -1647,9 +1634,9 @@ import (
 
 // 治療する性質。Treats に一致する不調から1つを治療済みにする。選び方は activity の remedyTarget に従う
 #Remedy: {
-	treats!: [...#ConditionTypeName]
+	treats!:    [...#ConditionTypeName]
 	treats_ref: [for x in treats {_conditionIDs[x]}] @rawgen(-)
-	potency!: #Potency
+	potency!:   #Potency
 }
 
 // 散布 prop 1種。ref の空文字は置かないことを表す
@@ -1658,8 +1645,8 @@ import (
 	if ref != "" {
 		ref_ref: _propIDs[ref] @rawgen(-)
 	}
-	weight!: int32 & >=1
-	big!:    bool
+	weight!:     int32 & >=1
+	big!:        bool
 	satellites?: [...#PropSpot]
 	if satellites != _|_ {
 		satellites_ref: [for x in satellites {_propIDs[x.name]}] @rawgen(-)
@@ -1679,12 +1666,12 @@ import (
 	// 屋外の戦利品を置くタイルの、チャンクの面積あたりの割合
 	lootDensity!:  #Chance
 	lootGroup!:    #EntityID
-	lootGroup_ref: _itemGroupIDs[lootGroup] @rawgen(-)
-	entries!: [...#ScatterEntry]
-	grass!: [...#GroundCoverEntry]
-	grass_ref: [for x in grass {_decorIDs[x.ref]}] @rawgen(-)
-	soil!: [...#GroundCoverEntry]
-	soil_ref: [for x in soil {_decorIDs[x.ref]}] @rawgen(-)
+	lootGroup_ref: _itemGroupIDs[lootGroup]            @rawgen(-)
+	entries!:      [...#ScatterEntry]
+	grass!:        [...#GroundCoverEntry]
+	grass_ref:     [for x in grass {_decorIDs[x.ref]}] @rawgen(-)
+	soil!:         [...#GroundCoverEntry]
+	soil_ref:      [for x in soil {_decorIDs[x.ref]}]  @rawgen(-)
 }
 
 // 季節の表示名と世界温度。春と秋は年の前半と後半の中点、夏は頂、冬は底の温度で、間を正弦波でつなぐ
@@ -1737,14 +1724,14 @@ import (
 
 // スキル。同じカテゴリのスキルは行の順に表示する
 #Skill: {
-	id!:          #SkillId
-	name!:        #EntityName
-	summary!:     #EntityDescription
-	gainedBy!:    #EntityDescription
-	effect!:      #EntityDescription
-	ability!:     #AbilityId
-	category!:    #SkillCategoryId
-	category_ref: _skillCategoryIDs[category] @rawgen(-)
+	id!:            #SkillId
+	name!:          #EntityName
+	summary!:       #EntityDescription
+	gainedBy!:      #EntityDescription
+	effect!:        #EntityDescription
+	ability!:       #AbilityId
+	category!:      #SkillCategoryId
+	category_ref:   _skillCategoryIDs[category] @rawgen(-)
 	proficiencies?: [...#SkillProficiency]
 }
 
@@ -1787,9 +1774,7 @@ import (
 #SpriteDepth: "floor" | "snow" | "remains" | "decal" | "rug" | "taller" | "item" | "player" @rawgen(prefix)
 
 // スプライトキー
-#SpriteKey: string & strings.MinRunes(
-		1) & strings.MaxRunes(
-		100) & =~"^[a-z][a-z0-9_]*$"
+#SpriteKey: string & strings.MinRunes(1) & strings.MaxRunes(100) & =~"^[a-z][a-z0-9_]*$"
 
 // スプライトレンダー設定
 #SpriteRender: {
@@ -1812,9 +1797,7 @@ import (
 }
 
 // スプライトシート名
-#SpriteSheetName: string & strings.MinRunes(
-			1) & strings.MaxRunes(
-			50) & =~"^[a-z][a-z0-9_]*$"
+#SpriteSheetName: string & strings.MinRunes(1) & strings.MaxRunes(50) & =~"^[a-z][a-z0-9_]*$"
 
 // ステージの基本気温。℃
 #StageBaseTemp: int & >=-100 & <=100
@@ -1913,9 +1896,9 @@ import (
 
 // 道具の性質。道具の分類とグレードを持つ
 #Tool: {
-	categories!: [...#ToolCategoryId]
+	categories!:    [...#ToolCategoryId]
 	categories_ref: [for x in categories {_toolCategoryIDs[x]}] @rawgen(-)
-	grade!: #ToolGrade
+	grade!:         #ToolGrade
 }
 
 // 道具の分類の表。合う道具で壊したときに伸ばすスキルを持ち、省くと伸びない。分類を足すときは raw にこの表の行を1つ足す
@@ -1971,7 +1954,7 @@ import (
 	severity!:      #WeatherSeverity
 	spellTurnsMin!: #SpellTurns
 	spellTurnsMax!: #SpellTurns
-	seasons!: [...#WeatherSeasonWeight]
+	seasons!:       [...#WeatherSeasonWeight]
 }
 
 // 天候の種類
