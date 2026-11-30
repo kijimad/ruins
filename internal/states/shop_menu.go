@@ -234,17 +234,16 @@ func (st *ShopMenuState) buySellSelectedUnits(world w.World) error {
 	return nil
 }
 
-// affordableUnits は買いタブの行から、所持金で払える個数を返す。値段は丸めを含むので、束の数から1つずつ減らして確かめる
+// affordableUnits は買いタブの行から、所持金で払える個数を返す。買値は個数に比例するので、1個の値段で所持金を割る
 func (st *ShopMenuState) affordableUnits(world w.World, item shopItemData) int {
 	affordable := 0
 	query.Player(world, func(p ecs.Entity) {
-		currency := query.GetCurrency(world, p)
-		for n := item.Count; n > 0; n-- {
-			if query.BuyPrice(world, p, item.Entity, n) <= currency {
-				affordable = n
-				return
-			}
+		unit := query.BuyPrice(world, p, item.Entity, 1)
+		if unit <= 0 {
+			affordable = item.Count
+			return
 		}
+		affordable = min(item.Count, int(query.GetCurrency(world, p)/unit))
 	})
 	return affordable
 }

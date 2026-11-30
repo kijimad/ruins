@@ -25,10 +25,11 @@ func CalculateSellPrice(baseValue int) consts.Currency {
 
 // BuyPrice はプレイヤーが entity を count 個買うときの、交渉スキルの買値倍率込みの購入価格を返す。
 // 店頭の表示価格と取引価格をこの1関数で揃える。店頭の表示には束の数を渡す。
-// 1個の値段を倍率込みで切り上げてから個数を掛ける。まとめ買いと1個ずつの買いで額が揃い、端数で安く買えない
+// 1個の値段を倍率込みで切り上げてから個数を掛ける。まとめ買いと1個ずつの買いで額が揃い、端数で安く買えない。
+// 倍率は0未満を0とみなし、切り上げの向きを保つ
 func BuyPrice(world w.World, player ecs.Entity, entity ecs.Entity, count int) consts.Currency {
 	price := int(CalculateBuyPrice(GetItemValue(world, entity)))
-	pct := int(ProficiencyValue(world, player, rawschema.ProficiencyIdBuyPrice))
+	pct := max(int(ProficiencyValue(world, player, rawschema.ProficiencyIdBuyPrice)), 0)
 	base := int(consts.PercentBase)
 	return consts.Currency((price*pct + base - 1) / base * count)
 }

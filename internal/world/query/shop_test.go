@@ -150,6 +150,20 @@ func TestBuyPrice(t *testing.T) {
 		assert.Equal(t, consts.Currency(2), BuyPrice(world, player, item, 1))
 		assert.Equal(t, consts.Currency(20), BuyPrice(world, player, item, 10), "まとめ買いも1個ずつの買いと同じ額")
 	})
+
+	t.Run("負の倍率は0とみなす", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		player := world.ECS.NewEntity()
+		skills := gc.NewSkills()
+		skills.Get("negotiation").Value = 60
+		world.Components.Skills.Add(player, skills)
+		item := world.ECS.NewEntity()
+		world.Components.Value.Add(item, &gc.Value{Value: 100})
+
+		// 交渉Lv60: 買値倍率 = 100 + 60*(-2) = -20
+		assert.Equal(t, consts.Currency(0), BuyPrice(world, player, item, 3))
+	})
 }
 
 func TestGetItemValue(t *testing.T) {
