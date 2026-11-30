@@ -148,6 +148,7 @@ func TestBuyPrice(t *testing.T) {
 
 		// 交渉Lv5: 買値倍率 = 100 + 5*(-2) = 90。1個は 2*0.9=1.8 を切り上げて2
 		assert.Equal(t, consts.Currency(2), BuyPrice(world, player, item, 1))
+		assert.Equal(t, consts.Currency(2), BuyPrice(world, world.ECS.NewEntity(), item, 1), "倍率なしで割り切れる2は2のまま")
 		assert.Equal(t, consts.Currency(20), BuyPrice(world, player, item, 10), "まとめ買いも1個ずつの買いと同じ額")
 	})
 
