@@ -34,3 +34,13 @@ func TestPopulateStock_在庫にアイテムを積む(t *testing.T) {
 	assert.Len(t, query.GetStorageItems(world, merchant), total, "1個1エンティティで行の総個数だけ積む")
 	assert.Len(t, query.StorageStacks(world, merchant), kinds, "1品種1スタックに束ねられる")
 }
+
+func TestPopulateStock_存在しないmemberはエラーになる(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	owner := world.ECS.NewEntity()
+
+	err := PopulateStock(world, owner, "存在しないmember")
+	require.ErrorIs(t, err, raw.NewKeyNotFoundError("存在しないmember", "Members"))
+}
