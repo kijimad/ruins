@@ -9,6 +9,7 @@ package keybind
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/kijimaD/ruins/internal/i18n"
 
@@ -86,14 +87,24 @@ func ReadInput(world w.World, table []Binding) (inputmapper.ActionID, bool) {
 
 // Convert はキー入力を Action に変換する。本番の入力経路。
 // 表の行は条件が互いに素になるよう MustMerge が検証済みなので、評価順に意味は無い。
-// Shift 条件を押下判定より先に見て、リピート判定の副作用を条件外の行で起こさない
+// Shift 条件を押下判定より先に見て、リピート判定の副作用を条件外の行で起こさない。
+// Enter は押下押上のワンセットで離した時に発火するので、表に Enter があれば毎回1度だけ読み、
+// Shift 条件は離した時でなく押していた間の Shift で判定する。Shift を先に離しても押した時の意図で選ぶ
 func Convert(ki input.KeyboardInput, table []Binding) (inputmapper.ActionID, bool) {
 	shift := ki.IsKeyPressed(ebiten.KeyShift)
+	var enterReleased, enterShift bool
+	if slices.ContainsFunc(table, func(b Binding) bool { return b.Key == ebiten.KeyEnter }) {
+		enterReleased = ki.IsEnterJustPressedOnce()
+		enterShift = ki.IsEnterShifted()
+	}
 	for _, b := range table {
-		if b.Shift == ShiftRequired && !shift {
+		if b.Key == ebiten.KeyEnter {
+			if enterReleased && shiftMatches(b.Shift, enterShift) {
+				return b.Action, true
+			}
 			continue
 		}
-		if b.Shift == ShiftForbidden && shift {
+		if !shiftMatches(b.Shift, shift) {
 			continue
 		}
 		if !pressed(ki, b) {
@@ -102,6 +113,19 @@ func Convert(ki input.KeyboardInput, table []Binding) (inputmapper.ActionID, boo
 		return b.Action, true
 	}
 	return "", false
+}
+
+// shiftMatches は Shift の押下が行の Shift 条件を満たすかを返す
+func shiftMatches(cond ShiftMode, shift bool) bool {
+	switch cond {
+	case ShiftRequired:
+		return shift
+	case ShiftForbidden:
+		return !shift
+	case ShiftAny:
+		return true
+	}
+	panic(fmt.Sprintf("keybind: unknown shift mode: %d", cond))
 }
 
 // MustMerge は束縛表の断片を1枚に合成する。条件が重なる行の組があれば panic で拒否し、
@@ -139,14 +163,10 @@ func validate(table []Binding) error {
 	return nil
 }
 
-// pressed は Binding の押下モードに応じたキー判定を返す。
-// Enter は押下押上のワンセット検出というデバイス層の癖を持つため、ここでだけ特別に扱う
+// pressed は Binding の押下モードに応じたキー判定を返す。Enter は Convert が別に扱う
 func pressed(ki input.KeyboardInput, b Binding) bool {
 	if b.Press == PressRepeat {
 		return ki.IsKeyPressedWithRepeat(b.Key)
-	}
-	if b.Key == ebiten.KeyEnter {
-		return ki.IsEnterJustPressedOnce()
 	}
 	return ki.IsKeyJustPressed(b.Key)
 }

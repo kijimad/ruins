@@ -227,3 +227,35 @@ func TestConvertKeys_押下モード(t *testing.T) {
 		assert.Equal(t, inputmapper.ActionMenuSelect, action)
 	})
 }
+
+func TestConvert_EnterのShift条件は押していた間のShiftで判定する(t *testing.T) {
+	t.Parallel()
+	table := MustMerge(MenuSelectAmount, MenuCommon)
+
+	tests := []struct {
+		name string
+		// steps は1フレームごとの Shift と Enter の押下。各フレームで Convert を呼ぶ
+		steps []struct{ shift, enter bool }
+		want  inputmapper.ActionID
+	}{
+		{name: "Shiftを先に離しても数を選ぶ", steps: []struct{ shift, enter bool }{{true, true}, {false, true}, {false, false}}, want: inputmapper.ActionMenuSelectAmount},
+		{name: "Enterを押した後にShiftを足しても数を選ぶ", steps: []struct{ shift, enter bool }{{false, true}, {true, true}, {true, false}}, want: inputmapper.ActionMenuSelectAmount},
+		{name: "Shiftを押さなければ決める", steps: []struct{ shift, enter bool }{{false, true}, {false, false}}, want: inputmapper.ActionMenuSelect},
+		{name: "前のEnterのShiftを次のEnterに持ち越さない", steps: []struct{ shift, enter bool }{{true, true}, {false, false}, {false, true}, {false, false}}, want: inputmapper.ActionMenuSelect},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			ki := input.NewMockKeyboardInput()
+			var got inputmapper.ActionID
+			for _, st := range tt.steps {
+				ki.SetKeyPressed(ebiten.KeyShift, st.shift)
+				ki.SetKeyPressed(ebiten.KeyEnter, st.enter)
+				if a, ok := Convert(ki, table); ok {
+					got = a
+				}
+			}
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}

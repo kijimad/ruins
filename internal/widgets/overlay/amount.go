@@ -98,7 +98,7 @@ func (a *Amount) RenderOverlay(world w.World, rect image.Rectangle) uicore.Drawa
 	if a.note != nil {
 		items = append(items, uicore.NewText(a.note(world, a.count), smallFace, theme.TextSecondary))
 	}
-	items = append(items, uicore.NewText(query.T(world, "Left/Right: 1  Up/Down: 10"), smallFace, theme.TextSecondary))
+	items = append(items, uicore.NewText(query.T(world, "Left/Right: %d  Up/Down: %d", 1, amountStepLarge), smallFace, theme.TextSecondary))
 
 	pad := theme.Space7
 	width := rect.Dx() / 2

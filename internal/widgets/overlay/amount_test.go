@@ -9,7 +9,6 @@ import (
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
-	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -74,5 +73,5 @@ func TestAmount_RenderOverlay_名前と数と添える一行を出す(t *testing
 
 	require.NotNil(t, tree)
 	labels := uicore.CollectLabels(uicore.Placeable([]uicore.Drawable{tree})[0])
-	assert.Equal(t, []string{"Scrap", "< 5 / 5 >", "Price 15", query.T(world, "Left/Right: 1  Up/Down: 10")}, labels)
+	assert.Equal(t, []string{"Scrap", "< 5 / 5 >", "Price 15", "Left/Right: 1  Up/Down: 10"}, labels)
 }

@@ -218,15 +218,15 @@ func (st *ShopMenuState) buySellSelectedUnits(world w.World) error {
 		return st.trade(world, item, 1)
 	}
 	note := func(world w.World, count int) string {
-		var price consts.Currency
+		var note string
 		query.Player(world, func(p ecs.Entity) {
 			if item.IsBuy {
-				price = query.BuyPrice(world, p, item.Entity, count)
+				note = query.T(world, "Buy price %s", query.BuyPrice(world, p, item.Entity, count).String())
 			} else {
-				price = query.SellPrice(world, p, item.Entity, count)
+				note = query.T(world, "Sell price %s", query.SellPrice(world, p, item.Entity, count).String())
 			}
 		})
-		return query.T(world, "Price %s", price.String())
+		return note
 	}
 	st.amount.Open(query.GetEntityName(item.Entity, world), limit, note, func(world w.World, count int) error {
 		return st.trade(world, item, count)

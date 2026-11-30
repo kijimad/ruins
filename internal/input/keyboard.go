@@ -27,6 +27,7 @@ type KeyboardInput interface {
 	IsKeyJustPressed(key ebiten.Key) bool
 	IsKeyPressed(key ebiten.Key) bool
 	IsEnterJustPressedOnce() bool               // Enterキーが押下-押上のワンセットで押されたかどうか
+	IsEnterShifted() bool                       // 直近のEnterの押下中にShiftが押されていたか
 	IsKeyPressedWithRepeat(key ebiten.Key) bool // キーリピート機能付きの押下判定
 }
 
@@ -34,6 +35,7 @@ type KeyboardInput interface {
 // キー状態をインスタンスフィールドとして保持する
 type sharedKeyboardInput struct {
 	enterPressSession bool                           // Enterキーの押下セッション状態
+	enterShift        bool                           // Enterキーの押下セッション中にShiftが押されたか
 	keyRepeatStates   map[ebiten.Key]*keyRepeatState // キーリピート状態
 	mu                sync.Mutex
 }
@@ -68,11 +70,22 @@ func (s *sharedKeyboardInput) IsEnterJustPressedOnce() bool {
 
 	currentlyPressed := ebiten.IsKeyPressed(ebiten.KeyEnter)
 	wasInSession := s.enterPressSession
+	if currentlyPressed {
+		s.enterShift = (wasInSession && s.enterShift) || ebiten.IsKeyPressed(ebiten.KeyShift)
+	}
 
 	s.enterPressSession = currentlyPressed
 
 	// セッション終了時（押下から押上への遷移）のみtrueを返す
 	return wasInSession && !currentlyPressed
+}
+
+// IsEnterShifted は直近のEnterの押下セッションのどこかでShiftが押されていたかを返す。
+// Enter は離した時に発火するので、離す前にShiftを離しても押していた間の意図で判定できる
+func (s *sharedKeyboardInput) IsEnterShifted() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.enterShift
 }
 
 // IsKeyPressedWithRepeat はキーリピート機能付きの押下判定を行う
