@@ -26,8 +26,7 @@ type keyRepeatState struct {
 type KeyboardInput interface {
 	IsKeyJustPressed(key ebiten.Key) bool
 	IsKeyPressed(key ebiten.Key) bool
-	IsEnterJustPressedOnce() bool               // Enterキーが押下-押上のワンセットで押されたかどうか
-	IsEnterShifted() bool                       // 直近のEnterの押下中にShiftが押されていたか
+	EnterReleased() (released, shifted bool)    // Enterキーが押下-押上のワンセットで押されたかと、その押下中にShiftが押されたか
 	IsKeyPressedWithRepeat(key ebiten.Key) bool // キーリピート機能付きの押下判定
 }
 
@@ -63,8 +62,9 @@ func (s *sharedKeyboardInput) IsKeyPressed(key ebiten.Key) bool {
 	return ebiten.IsKeyPressed(key)
 }
 
-// IsEnterJustPressedOnce はEnterキーが押下-押上のワンセットで押されたかどうかを返す
-func (s *sharedKeyboardInput) IsEnterJustPressedOnce() bool {
+// EnterReleased はEnterキーが押下-押上のワンセットで押されたかと、その押下中のどこかでShiftが押されていたかを返す。
+// Enter は離した時に発火するので、離す前にShiftを離しても押していた間の意図で判定できる
+func (s *sharedKeyboardInput) EnterReleased() (released, shifted bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -76,16 +76,8 @@ func (s *sharedKeyboardInput) IsEnterJustPressedOnce() bool {
 
 	s.enterPressSession = currentlyPressed
 
-	// セッション終了時（押下から押上への遷移）のみtrueを返す
-	return wasInSession && !currentlyPressed
-}
-
-// IsEnterShifted は直近のEnterの押下セッションのどこかでShiftが押されていたかを返す。
-// Enter は離した時に発火するので、離す前にShiftを離しても押していた間の意図で判定できる
-func (s *sharedKeyboardInput) IsEnterShifted() bool {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.enterShift
+	// セッション終了時（押下から押上への遷移）のみ released を返す
+	return wasInSession && !currentlyPressed, s.enterShift
 }
 
 // IsKeyPressedWithRepeat はキーリピート機能付きの押下判定を行う

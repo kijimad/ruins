@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/resources"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // TestReadInput は本番と再生で唯一分岐する点の挙動を固定する。world が供給源を持つなら
@@ -258,4 +259,20 @@ func TestConvert_EnterのShift条件は押していた間のShiftで判定する
 			assert.Equal(t, tt.want, got)
 		})
 	}
+}
+
+func TestConvert_ShiftAnyのEnterはShiftを押していても発火する(t *testing.T) {
+	t.Parallel()
+	table := MustMerge([]Binding{{Key: ebiten.KeyEnter, Shift: ShiftAny, Press: PressJust, Action: inputmapper.ActionMenuSelect}})
+	ki := input.NewMockKeyboardInput()
+	ki.SetKeyPressed(ebiten.KeyShift, true)
+	ki.SetKeyPressed(ebiten.KeyEnter, true)
+	_, ok := Convert(ki, table)
+	require.False(t, ok, "押しただけでは発火しない")
+
+	ki.SetKeyPressed(ebiten.KeyEnter, false)
+	got, ok := Convert(ki, table)
+
+	require.True(t, ok)
+	assert.Equal(t, inputmapper.ActionMenuSelect, got)
 }

@@ -45,7 +45,7 @@ const (
 type Binding struct {
 	Key    ebiten.Key
 	Shift  ShiftMode
-	Press  PressMode
+	Press  PressMode // Enter では使わない。Enter は押下押上のワンセットでだけ発火する
 	Action inputmapper.ActionID
 	Label  i18n.Msgid // ヒント表示。空なら隠しキーとしてヒントに出さない
 }
@@ -94,8 +94,7 @@ func Convert(ki input.KeyboardInput, table []Binding) (inputmapper.ActionID, boo
 	shift := ki.IsKeyPressed(ebiten.KeyShift)
 	var enterReleased, enterShift bool
 	if slices.ContainsFunc(table, func(b Binding) bool { return b.Key == ebiten.KeyEnter }) {
-		enterReleased = ki.IsEnterJustPressedOnce()
-		enterShift = ki.IsEnterShifted()
+		enterReleased, enterShift = ki.EnterReleased()
 	}
 	for _, b := range table {
 		if b.Key == ebiten.KeyEnter {
