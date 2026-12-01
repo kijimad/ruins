@@ -1,92 +1,155 @@
 package lintrule_test
 
 import (
+	"go/parser"
+	"go/token"
 	"os"
 	"path/filepath"
-	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gopkg.in/yaml.v3"
 )
 
-// baseLayerLists は base_layer_guard の一覧を、リポジトリ相対のパッケージの集合で返す。
-// files は glob から、allow は末尾が $ の行と / の行から別々に取り出す。3つが同じ集合なら、
-// 層に入れたパッケージはどれも検査され、層の中から互いに import できる
-func baseLayerLists(config []byte, module string) (files, exact, sub []string, err error) {
-	var cfg golangciConfig
-	if err := yaml.Unmarshal(config, &cfg); err != nil {
-		return nil, nil, nil, err
-	}
-	rule := cfg.Linters.Settings.Depguard.Rules["base_layer_guard"]
-
-	for _, pattern := range rule.Files {
-		if strings.HasPrefix(pattern, "!") || strings.HasPrefix(pattern, "$") {
-			continue
-		}
-		files = append(files, strings.TrimSuffix(strings.TrimPrefix(pattern, "**/"), "/**"))
-	}
-	for _, pkg := range rule.Allow {
-		rel, ok := strings.CutPrefix(pkg, module+"/")
-		if !ok {
-			continue
-		}
-		if p, ok := strings.CutSuffix(rel, "$"); ok {
-			exact = append(exact, p)
-		} else if p, ok := strings.CutSuffix(rel, "/"); ok {
-			sub = append(sub, p)
-		} else {
-			// 末尾の無い行は名前の続くパッケージまで許すので、どちらの集合にも入れず不一致にする
-			sub = append(sub, rel+" の末尾が $ でも / でもない")
-		}
-	}
-	slices.Sort(files)
-	slices.Sort(exact)
-	slices.Sort(sub)
-
-	return files, exact, sub, nil
+// baseLayer はゲームを知らない基盤の層に入れるパッケージ。下のパッケージも層に入る。
+// 層の中のパッケージは、標準ライブラリと baseLayerExternal と層の中のパッケージだけを import する。
+// 設計は docs/design/261130211014.md
+var baseLayer = []string{
+	"internal/engine",
+	"internal/input",
+	"internal/inputmapper",
+	"internal/hooks",
+	"internal/logger",
+	"internal/widgets/uicore",
+	"internal/widgets/theme",
+	"internal/widgets/styled",
+	"internal/widgets/pagination",
 }
 
-func TestBaseLayerLists_filesとallowが同じパッケージを並べる(t *testing.T) {
+// baseLayerExternal は基盤の層が import してよい外のモジュール。下のパッケージも許す
+var baseLayerExternal = []string{
+	"github.com/hajimehoshi/ebiten/v2",
+	"github.com/mlange-42/ark/ecs",
+	"github.com/yohamta/furex/v2",
+	"github.com/go-text/typesetting",
+}
+
+// baseLayerViolations は層の中のテスト以外のファイルから、層の外への import を file:line で列挙する。
+// 層のディレクトリが無い、または Go のファイルを1つも持たないときも列挙し、
+// 名前の誤りで検査が黙って空になるのを防ぐ
+func baseLayerViolations(root, module string, layer, external []string) ([]string, error) {
+	allowed := func(path string) bool {
+		first, _, _ := strings.Cut(path, "/")
+		if !strings.Contains(first, ".") {
+			return true
+		}
+		for _, p := range external {
+			if path == p || strings.HasPrefix(path, p+"/") {
+				return true
+			}
+		}
+		for _, p := range layer {
+			pkg := module + "/" + p
+			if path == pkg || strings.HasPrefix(path, pkg+"/") {
+				return true
+			}
+		}
+
+		return false
+	}
+
+	fset := token.NewFileSet()
+	var found []string
+	for _, dir := range layer {
+		abs := filepath.Join(root, filepath.FromSlash(dir))
+		if _, err := os.Stat(abs); err != nil {
+			found = append(found, dir+": ディレクトリが無い")
+
+			continue
+		}
+		files := 0
+		err := filepath.WalkDir(abs, func(path string, d os.DirEntry, walkErr error) error {
+			if walkErr != nil {
+				return walkErr
+			}
+			if d.IsDir() && d.Name() == "testdata" {
+				return filepath.SkipDir
+			}
+			if d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+				return nil
+			}
+			files++
+			f, err := parser.ParseFile(fset, path, nil, parser.ImportsOnly)
+			if err != nil {
+				return err
+			}
+			for _, spec := range f.Imports {
+				imp, err := strconv.Unquote(spec.Path.Value)
+				if err != nil {
+					return err
+				}
+				if allowed(imp) {
+					continue
+				}
+				pos := fset.Position(spec.Pos())
+				rel, err := filepath.Rel(root, pos.Filename)
+				if err != nil {
+					return err
+				}
+				found = append(found, filepath.ToSlash(rel)+":"+strconv.Itoa(pos.Line)+": "+imp)
+			}
+
+			return nil
+		})
+		if err != nil {
+			return nil, err
+		}
+		if files == 0 {
+			found = append(found, dir+": Go のファイルが無い")
+		}
+	}
+
+	return found, nil
+}
+
+func TestBaseLayerViolations_基盤の層は層の外をimportしない(t *testing.T) {
 	t.Parallel()
 
 	root := moduleRoot(t)
-	config, err := os.ReadFile(filepath.Join(root, ".golangci.yml"))
+	found, err := baseLayerViolations(root, modulePath(t, root), baseLayer, baseLayerExternal)
 	require.NoError(t, err)
-
-	files, exact, sub, err := baseLayerLists(config, modulePath(t, root))
-	require.NoError(t, err)
-	require.NotEmpty(t, files, "base_layer_guard が見つからない")
-	assert.Equal(t, files, exact, "files にあって allow の $ の行に無い、またはその逆のパッケージがある")
-	assert.Equal(t, files, sub, "files にあって allow の / の行に無い、またはその逆のパッケージがある")
+	assert.Empty(t, found, "基盤の層がゲームの側や許していない外のモジュールを import している")
 }
 
-func TestBaseLayerLists_一覧を取り出す(t *testing.T) {
+func TestBaseLayerViolations_層の外へのimportと無い層を列挙する(t *testing.T) {
 	t.Parallel()
 
-	config := []byte(`
-linters:
-  settings:
-    depguard:
-      rules:
-        base_layer_guard:
-          files:
-            - "**/internal/logger/**"
-            - "**/internal/input/**"
-            - "!$test"
-          allow:
-            - "$gostd"
-            - "github.com/hajimehoshi/ebiten/v2"
-            - "github.com/kijimaD/ruins/internal/input$"
-            - "github.com/kijimaD/ruins/internal/input/"
-            - "github.com/kijimaD/ruins/internal/hooks"
-`)
+	root := t.TempDir()
+	dir := filepath.Join(root, "internal", "base")
+	require.NoError(t, os.MkdirAll(dir, 0o755))
+	src := `package base
 
-	files, exact, sub, err := baseLayerLists(config, "github.com/kijimaD/ruins")
+import (
+	"fmt"
+
+	"example.com/game/internal/base/sub"
+	"example.com/game/internal/world"
+	"github.com/hajimehoshi/ebiten/v2/vector"
+	"github.com/other/lib"
+)
+`
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "a.go"), []byte(src), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "a_test.go"), []byte("package base\n\nimport _ \"example.com/game/internal/world\"\n"), 0o600))
+
+	found, err := baseLayerViolations(root, "example.com/game",
+		[]string{"internal/base", "internal/missing"},
+		[]string{"github.com/hajimehoshi/ebiten/v2"})
 	require.NoError(t, err)
-	assert.Equal(t, []string{"internal/input", "internal/logger"}, files)
-	assert.Equal(t, []string{"internal/input"}, exact)
-	assert.Equal(t, []string{"internal/hooks の末尾が $ でも / でもない", "internal/input"}, sub)
+	assert.Equal(t, []string{
+		"internal/base/a.go:7: example.com/game/internal/world",
+		"internal/base/a.go:9: github.com/other/lib",
+		"internal/missing: ディレクトリが無い",
+	}, found)
 }
