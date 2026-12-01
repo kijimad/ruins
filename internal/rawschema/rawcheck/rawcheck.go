@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path"
+	"reflect"
 	"slices"
 	"strings"
 	"sync"
@@ -113,6 +114,7 @@ func Validate(raws rawschema.Raws) error {
 	if err != nil {
 		return err
 	}
+	fillEmptyTables(&raws)
 	b, err := json.Marshal(raws)
 	if err != nil {
 		return err
@@ -126,6 +128,20 @@ func Validate(raws rawschema.Raws) error {
 		return toError(err)
 	}
 	return nil
+}
+
+// fillEmptyTables は省いた表を空の配列にする。CUE の索引は表がある前提で組み、行の違反が
+// 存在の判定を偽にして、ほかの行を指す参照まで落とすのを防ぐ。
+func fillEmptyTables(raws *rawschema.Raws) {
+	v := reflect.ValueOf(raws).Elem()
+	for _, f := range v.Fields() {
+		if f.Kind() != reflect.Pointer || !f.IsNil() || f.Type().Elem().Kind() != reflect.Slice {
+			continue
+		}
+		empty := reflect.New(f.Type().Elem())
+		empty.Elem().Set(reflect.MakeSlice(f.Type().Elem(), 0, 0))
+		f.Set(empty)
+	}
 }
 
 func toError(err error) error {
