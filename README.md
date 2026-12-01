@@ -115,7 +115,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 | status | Document | Progress | tags |
 |---|---|---|---|
 | draft | [ゲームを知らない基盤の層を決め、depguard で依存の向きを固定する](docs/design/261130211014.md) | 0/12 | refactor, ci |
-| draft | [キー入力の押し方の決まりをそろえる](docs/design/261130223121.md) | 1/8 | ui, refactor |
+| draft | [キー入力の押し方の決まりをそろえる](docs/design/261130223121.md) | 1/9 | ui, refactor |
 
 
 ## References
