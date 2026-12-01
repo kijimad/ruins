@@ -6,6 +6,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
@@ -63,6 +64,13 @@ func hex(v uint8) string {
 	return string([]byte{digits[v>>4], digits[v&0xf]})
 }
 
+func TestWriteLegend_書き込みに失敗すればエラーを返す(t *testing.T) {
+	t.Parallel()
+
+	cells := [][]maptemplate.MapCell{{{Terrain: "floor"}}}
+	require.ErrorIs(t, writeLegend(failingWriter{}, cells), errBoom)
+}
+
 func TestRenderLayout_実データのレイアウトを展開して塗れる(t *testing.T) {
 	t.Parallel()
 
@@ -95,6 +103,15 @@ func TestRunLayoutPNG_テンプレート名がないとエラー(t *testing.T) {
 
 	err := layoutPNGApp().Run(context.Background(), []string{"layoutpng"})
 	require.ErrorIs(t, err, errNoLayoutArg)
+}
+
+func TestRunLayoutPNG_出力先が無いとエラー(t *testing.T) {
+	t.Parallel()
+
+	outPath := filepath.Join(t.TempDir(), "no-such-dir", "out.png")
+	app := layoutPNGApp()
+	err := app.Run(context.Background(), []string{"layoutpng", "--out", outPath, "10x10_small_room"})
+	require.ErrorIs(t, err, fs.ErrNotExist)
 }
 
 func TestRunLayoutPNG_実データのレイアウトをPNGと凡例に書き出す(t *testing.T) {
