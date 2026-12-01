@@ -91,9 +91,9 @@ func ReadInput(world w.World, table []Binding) (inputmapper.ActionID, bool) {
 	return Convert(world.Resources.Keyboard, table)
 }
 
-// ReadKeys は入力供給源を見ずにキーボードから読む。
+// ReadKeyboard は入力供給源を見ずにキーボードから読む。
 // 再生で流し込めない文字の入力と一緒に読む、決める・戻る・消す操作のためだけに使う
-func ReadKeys(world w.World, table []Binding) (inputmapper.ActionID, bool) {
+func ReadKeyboard(world w.World, table []Binding) (inputmapper.ActionID, bool) {
 	return Convert(world.Resources.Keyboard, table)
 }
 

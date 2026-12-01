@@ -7,6 +7,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	es "github.com/kijimaD/ruins/internal/engine/states"
+	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -61,6 +62,27 @@ func TestSearchKeys_文字にならないキーとヘルプだけを使う(t *te
 			continue
 		}
 		assert.True(t, nonText[b.Key], "文字になるキーを操作に使わない。文字にならないキーなら nonText に足す: %v", b.Key)
+	}
+}
+
+func TestSearchKeys_EnterとShift付きのEnterを分ける(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		kb   input.MockKeyboard
+		want inputmapper.ActionID
+	}{
+		{"Enterで選んで閉じる", input.MockKeyboard{ebiten.KeyEnter: 1}, inputmapper.ActionMenuSelect},
+		{"Shift+Enterで選んで留まる", input.MockKeyboard{ebiten.KeyEnter: 1, ebiten.KeyShiftLeft: 1}, actionSelectStay},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			got, ok := keybind.Convert(tt.kb, searchKeys)
+
+			require.True(t, ok)
+			assert.Equal(t, tt.want, got)
+		})
 	}
 }
 

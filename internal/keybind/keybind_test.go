@@ -132,15 +132,15 @@ func TestConvertKeys(t *testing.T) {
 	})
 }
 
-// TestReadKeys は入力供給源があってもキーボードから読むことを固定する
-func TestReadKeys(t *testing.T) {
+// TestReadKeyboard は入力供給源があってもキーボードから読むことを固定する
+func TestReadKeyboard(t *testing.T) {
 	t.Parallel()
 	world := w.World{Resources: &resources.Resources{
 		InputSource: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuCancel, true },
 		Keyboard:    input.MockKeyboard{ebiten.KeyEnter: 1},
 	}}
 
-	action, ok := ReadKeys(world, MenuCommon)
+	action, ok := ReadKeyboard(world, MenuCommon)
 
 	assert.True(t, ok)
 	assert.Equal(t, inputmapper.ActionMenuSelect, action)

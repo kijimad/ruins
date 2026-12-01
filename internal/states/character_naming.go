@@ -113,7 +113,7 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 	}
 
 	// 入力処理
-	if action, ok := keybind.ReadKeys(world, namingKeys); ok {
+	if action, ok := keybind.ReadKeyboard(world, namingKeys); ok {
 		if transition, err := st.DoAction(world, action); err != nil {
 			return es.Transition[w.World]{}, err
 		} else if transition.Type != es.TransNone {
@@ -131,7 +131,7 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 // readTextInput は今フレームの文字入力と Backspace を current へ反映する。reserved に含むどの文字も足さない
 func readTextInput(world w.World, current string, maxLen int, reserved string) (string, bool) {
 	text, changed := appendText(current, ebiten.AppendInputChars(nil), maxLen, reserved)
-	if _, ok := keybind.ReadKeys(world, textEditKeys); ok && text != "" {
+	if _, ok := keybind.ReadKeyboard(world, textEditKeys); ok && text != "" {
 		text = trimLastRune(text)
 		changed = true
 	}
