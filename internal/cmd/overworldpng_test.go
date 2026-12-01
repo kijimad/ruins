@@ -6,6 +6,7 @@ import (
 	"image"
 	"image/draw"
 	"image/png"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
@@ -61,6 +62,15 @@ func imageRGBA(img image.Image) *image.RGBA {
 	out := image.NewRGBA(img.Bounds())
 	draw.Draw(out, out.Bounds(), img, img.Bounds().Min, draw.Src)
 	return out
+}
+
+func TestRunOverworldPNG_出力先が無いとエラー(t *testing.T) {
+	t.Parallel()
+
+	out := filepath.Join(t.TempDir(), "no-such-dir", "out.png")
+	app := overworldPNGApp()
+	err := app.Run(context.Background(), []string{"overworldpng", "--north", "1", "--south", "0", "--tile-px", "2", "--out", out})
+	require.ErrorIs(t, err, fs.ErrNotExist)
 }
 
 func TestRunOverworldPNG_範囲の外の引数はエラー(t *testing.T) {

@@ -65,6 +65,18 @@ func TestWritePNG_作成できないパスはエラー(t *testing.T) {
 	require.ErrorIs(t, err, fs.ErrNotExist)
 }
 
+func TestWritePNG_エンコードできない画像はエラー(t *testing.T) {
+	t.Parallel()
+
+	// PNGは幅か高さが0の画像を拒否する。png.Encodeが失敗する数少ない経路。
+	img := image.NewNRGBA(image.Rect(0, 0, 0, 0))
+	path := filepath.Join(t.TempDir(), "out.png")
+
+	err := writePNG(path, img)
+	var fe png.FormatError
+	require.ErrorAs(t, err, &fe)
+}
+
 // cutSpriteApp は runCutSprite を Action に持つ単体の cli.Command を返す。
 // パッケージ変数 CmdCutSprite を直接 Run すると実行ごとの状態が共有されるため、テストごとに新規に作る。
 func cutSpriteApp() *cli.Command {
