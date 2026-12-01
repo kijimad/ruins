@@ -41,15 +41,16 @@ raw のデータの形・値の制約・行の間の参照は `internal/rawschem
 
 ## 参照と重複
 
-- 参照先の表ごとに `refs.cue` へ索引を置く。`_itemIDs: {if items != _|_ for x in items {(x.id): true}}`。表を省いたデータでも索引が空になるよう `if items != _|_` で囲み、`items?: _` を最上位に宣言する。
+- 参照先の表ごとに `refs.cue` へ索引を置く。`_itemIDs: {for x in items {(x.id): true}}`。`items?: _` を最上位に宣言する。
+  - `rawcheck.Validate` が省いた表を空の配列にして渡すので、表の有無は確かめない。`if items != _|_` で囲むと、どこかの行に違反があるだけで偽になり、索引が空になってほかの行を指す参照まで落ちる。
 - 参照する側は通常フィールド `<field>_ref` で索引を引き、`@rawgen(-)` で Go から外す。無い id は undefined field で落ちる。
   - 任意フィールドは `if f != _|_ { f_ref: _xIDs[f] @rawgen(-) }`。
   - 配列は `parts_ref: [for x in parts {_bodyPartIDs[x]}] @rawgen(-)`。
 - 検査は必ず通常フィールドに置く。隠しフィールド `_x` の失敗は検証で報告されない。
 - 選択肢は `or()` の選言でなく索引の参照で引く。選言は実データで桁違いに遅い。
-- 既定値の `*[] | _` は Go の `Unify` で落ちるので使わない。省略の判定は `if x != _|_` で書く。
+- 既定値の `*[] | _` は Go の `Unify` で落ちるので使わない。行の中の任意フィールドの省略は `if x != _|_` で判定する。
 - 表が自分自身を参照する索引は、表の定義の中に置くと評価が循環する。`#Raws` の通常フィールドに置く。`tileSpawns_ref` が例。
-- id の重複は `#Raws` に `<x>Ids_unique: {if xs != _|_ for i, x in xs {(x.id): i}} @rawgen(-)` を置く。同じ id に別の添字が入り、値の衝突で落ちる。
+- id の重複は `#Raws` に `<x>Ids_unique: {for i, x in xs {(x.id): i}} @rawgen(-)` を置く。同じ id に別の添字が入り、値の衝突で落ちる。
 - 複数の表の集計や件数など CUE で素直に書けない規則は Go の `raw.validateRules` に置く。
 
 ## 検証とテスト

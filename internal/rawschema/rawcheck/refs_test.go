@@ -288,10 +288,18 @@ func TestValidate_idが重複すると重複のidの位置で返す(t *testing.T
 		}, "proficiencyIds_unique.sword_damage"},
 		{"会話", func(r *rawschema.Raws) { *r.Dialogues = append(*r.Dialogues, (*r.Dialogues)[0]) }, "dialogueIds_unique.greeting"},
 		{"ダンジョン", func(r *rawschema.Raws) { *r.Dungeons = append(*r.Dungeons, (*r.Dungeons)[0]) }, "dungeonIds_unique.forest"},
-		{"アイテムグループとアイテムコレクション", func(r *rawschema.Raws) { (*r.ItemCollections)[0].Id = "junk" }, "itemGroupIds_unique.junk"},
+		{"アイテムグループとアイテムコレクション", func(r *rawschema.Raws) {
+			c := (*r.ItemCollections)[0]
+			c.Id = "junk"
+			*r.ItemCollections = append(*r.ItemCollections, c)
+		}, "itemGroupIds_unique.junk"},
 		{"間取り", func(r *rawschema.Raws) { *r.Layouts = append(*r.Layouts, (*r.Layouts)[0]) }, "layoutIds_unique.cave"},
 		{"最初の段が表をまたぐ", func(r *rawschema.Raws) { (*r.TemplateStarts)[0].Id = "noise" }, "startIds_unique.noise"},
-		{"中の段が表をまたぐ", func(r *rawschema.Raws) { (*r.TrailSteps)[0].Id = "widen" }, "stepIds_unique.widen"},
+		{"中の段が表をまたぐ", func(r *rawschema.Raws) {
+			s := (*r.TrailSteps)[0]
+			s.Id = "widen"
+			*r.TrailSteps = append(*r.TrailSteps, s)
+		}, "stepIds_unique.widen"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

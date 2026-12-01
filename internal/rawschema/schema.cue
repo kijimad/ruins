@@ -1517,94 +1517,94 @@ import (
 	road?:             #Road
 
 	// 計画区間の行数は集落のリージョンの行数で割り切れる。割り切れないと、境目をまたぐリージョンに両側の計画区間が集落を1つずつ置く
-	roadSpanRows_divisible: {if road != _|_ && pointFeatures != _|_ for f in pointFeatures if f.id == "settlement" {(f.id): 0 & mod(road.spanRows, f.spacing)}} @rawgen(-)
+	roadSpanRows_divisible: {if road != _|_ for f in pointFeatures if f.id == "settlement" {(f.id): 0 & mod(road.spanRows, f.spacing)}} @rawgen(-)
 
 	// id は表ごとに一意にする。重複すると同じ id に別の行番号が入り、値が食い違う
-	bodyAttackIds_unique:     {if bodyAttacks != _|_ for i, x in bodyAttacks {(x.id): i}}          @rawgen(-)
-	facilityIds_unique:       {if facilities != _|_ for i, x in facilities {(x.id): i}}            @rawgen(-)
-	fuelKindIds_unique:       {if fuelKinds != _|_ for i, x in fuelKinds {(x.id): i}}              @rawgen(-)
-	toolCategoryIds_unique:   {if toolCategories != _|_ for i, x in toolCategories {(x.id): i}}    @rawgen(-)
-	ammoKindIds_unique:       {if ammoKinds != _|_ for i, x in ammoKinds {(x.id): i}}              @rawgen(-)
-	zoneIds_unique:           {if zones != _|_ for i, x in zones {(x.id): i}}                      @rawgen(-)
-	materialIds_unique:       {if materials != _|_ for i, x in materials {(x.id): i}}              @rawgen(-)
-	foliageEffectIds_unique:  {if foliageEffects != _|_ for i, x in foliageEffects {(x.id): i}}    @rawgen(-)
-	districtIds_unique:       {if districts != _|_ for i, x in districts {(x.id): i}}              @rawgen(-)
-	landmarkIds_unique:       {if landmarks != _|_ for i, x in landmarks {(x.id): i}}              @rawgen(-)
-	remainsIds_unique:        {if remains != _|_ for i, x in remains {(x.id): i}}                  @rawgen(-)
-	decorIds_unique:          {if decors != _|_ for i, x in decors {(x.id): i}}                    @rawgen(-)
-	scatterZoneIds_unique:    {if scatterZones != _|_ for i, x in scatterZones {(x.id): i}}        @rawgen(-)
-	mapGlyphIds_unique:       {if mapGlyphs != _|_ for i, x in mapGlyphs {(x.id): i}}              @rawgen(-)
-	settlementIds_unique:     {if settlements != _|_ for i, x in settlements {(x.id): i}}          @rawgen(-)
-	pointFeatureIds_unique:   {if pointFeatures != _|_ for i, x in pointFeatures {(x.id): i}}      @rawgen(-)
-	pointFeatureSalts_unique: {if pointFeatures != _|_ for i, x in pointFeatures {"\(x.salt)": i}} @rawgen(-)
-	bodyPartIds_unique:       {if bodyParts != _|_ for i, x in bodyParts {(x.id): i}}              @rawgen(-)
-	conditionIds_unique:      {if conditions != _|_ for i, x in conditions {(x.id): i}}            @rawgen(-)
-	attackTypeIds_unique:     {if attackTypes != _|_ for i, x in attackTypes {(x.id): i}}          @rawgen(-)
-	skillIds_unique:          {if skills != _|_ for i, x in skills {(x.id): i}}                    @rawgen(-)
-	skillCategoryIds_unique:  {if skillCategories != _|_ for i, x in skillCategories {(x.id): i}}  @rawgen(-)
-	dialogueIds_unique:       {if dialogues != _|_ for i, x in dialogues {(x.id): i}}              @rawgen(-)
-	dungeonIds_unique:        {if dungeons != _|_ for i, x in dungeons {(x.id): i}}                @rawgen(-)
-	itemIds_unique:           {if items != _|_ for i, x in items {(x.id): i}}                      @rawgen(-)
-	recipeIds_unique:         {if recipes != _|_ for i, x in recipes {(x.id): i}}                  @rawgen(-)
-	memberIds_unique:         {if members != _|_ for i, x in members {(x.id): i}}                  @rawgen(-)
-	commandTableIds_unique:   {if commandTables != _|_ for i, x in commandTables {(x.id): i}}      @rawgen(-)
-	dropTableIds_unique:      {if dropTables != _|_ for i, x in dropTables {(x.id): i}}            @rawgen(-)
-	itemTableIds_unique:      {if itemTables != _|_ for i, x in itemTables {(x.id): i}}            @rawgen(-)
-	enemyTableIds_unique:     {if enemyTables != _|_ for i, x in enemyTables {(x.id): i}}          @rawgen(-)
-	crashSiteIds_unique:      {if crashSites != _|_ for i, x in crashSites {(x.id): i}}            @rawgen(-)
-	professionIds_unique:     {if professions != _|_ for i, x in professions {(x.id): i}}          @rawgen(-)
-	tileIds_unique:           {if tiles != _|_ for i, x in tiles {(x.id): i}}                      @rawgen(-)
-	propIds_unique:           {if props != _|_ for i, x in props {(x.id): i}}                      @rawgen(-)
+	bodyAttackIds_unique:     {for i, x in bodyAttacks {(x.id): i}}        @rawgen(-)
+	facilityIds_unique:       {for i, x in facilities {(x.id): i}}         @rawgen(-)
+	fuelKindIds_unique:       {for i, x in fuelKinds {(x.id): i}}          @rawgen(-)
+	toolCategoryIds_unique:   {for i, x in toolCategories {(x.id): i}}     @rawgen(-)
+	ammoKindIds_unique:       {for i, x in ammoKinds {(x.id): i}}          @rawgen(-)
+	zoneIds_unique:           {for i, x in zones {(x.id): i}}              @rawgen(-)
+	materialIds_unique:       {for i, x in materials {(x.id): i}}          @rawgen(-)
+	foliageEffectIds_unique:  {for i, x in foliageEffects {(x.id): i}}     @rawgen(-)
+	districtIds_unique:       {for i, x in districts {(x.id): i}}          @rawgen(-)
+	landmarkIds_unique:       {for i, x in landmarks {(x.id): i}}          @rawgen(-)
+	remainsIds_unique:        {for i, x in remains {(x.id): i}}            @rawgen(-)
+	decorIds_unique:          {for i, x in decors {(x.id): i}}             @rawgen(-)
+	scatterZoneIds_unique:    {for i, x in scatterZones {(x.id): i}}       @rawgen(-)
+	mapGlyphIds_unique:       {for i, x in mapGlyphs {(x.id): i}}          @rawgen(-)
+	settlementIds_unique:     {for i, x in settlements {(x.id): i}}        @rawgen(-)
+	pointFeatureIds_unique:   {for i, x in pointFeatures {(x.id): i}}      @rawgen(-)
+	pointFeatureSalts_unique: {for i, x in pointFeatures {"\(x.salt)": i}} @rawgen(-)
+	bodyPartIds_unique:       {for i, x in bodyParts {(x.id): i}}          @rawgen(-)
+	conditionIds_unique:      {for i, x in conditions {(x.id): i}}         @rawgen(-)
+	attackTypeIds_unique:     {for i, x in attackTypes {(x.id): i}}        @rawgen(-)
+	skillIds_unique:          {for i, x in skills {(x.id): i}}             @rawgen(-)
+	skillCategoryIds_unique:  {for i, x in skillCategories {(x.id): i}}    @rawgen(-)
+	dialogueIds_unique:       {for i, x in dialogues {(x.id): i}}          @rawgen(-)
+	dungeonIds_unique:        {for i, x in dungeons {(x.id): i}}           @rawgen(-)
+	itemIds_unique:           {for i, x in items {(x.id): i}}              @rawgen(-)
+	recipeIds_unique:         {for i, x in recipes {(x.id): i}}            @rawgen(-)
+	memberIds_unique:         {for i, x in members {(x.id): i}}            @rawgen(-)
+	commandTableIds_unique:   {for i, x in commandTables {(x.id): i}}      @rawgen(-)
+	dropTableIds_unique:      {for i, x in dropTables {(x.id): i}}         @rawgen(-)
+	itemTableIds_unique:      {for i, x in itemTables {(x.id): i}}         @rawgen(-)
+	enemyTableIds_unique:     {for i, x in enemyTables {(x.id): i}}        @rawgen(-)
+	crashSiteIds_unique:      {for i, x in crashSites {(x.id): i}}         @rawgen(-)
+	professionIds_unique:     {for i, x in professions {(x.id): i}}        @rawgen(-)
+	tileIds_unique:           {for i, x in tiles {(x.id): i}}              @rawgen(-)
+	propIds_unique:           {for i, x in props {(x.id): i}}              @rawgen(-)
 
-	layoutIds_unique: {if layouts != _|_ for i, x in layouts {(x.id): i}} @rawgen(-)
+	layoutIds_unique: {for i, x in layouts {(x.id): i}} @rawgen(-)
 
 	// 最初の段の id は表をまたいで一意にする
 	startIds_unique: {
-		if rectRoomStarts != _|_ for i, x in rectRoomStarts {(x.id): "rectRoomStarts.\(i)"}
-		if noiseStarts != _|_ for i, x in noiseStarts {(x.id): "noiseStarts.\(i)"}
-		if buildingStarts != _|_ for i, x in buildingStarts {(x.id): "buildingStarts.\(i)"}
-		if clearingStarts != _|_ for i, x in clearingStarts {(x.id): "clearingStarts.\(i)"}
-		if templateStarts != _|_ for i, x in templateStarts {(x.id): "templateStarts.\(i)"}
-		if simpleStarts != _|_ for i, x in simpleStarts {(x.id): "simpleStarts.\(i)"}
+		for i, x in rectRoomStarts {(x.id): "rectRoomStarts.\(i)"}
+		for i, x in noiseStarts {(x.id): "noiseStarts.\(i)"}
+		for i, x in buildingStarts {(x.id): "buildingStarts.\(i)"}
+		for i, x in clearingStarts {(x.id): "clearingStarts.\(i)"}
+		for i, x in templateStarts {(x.id): "templateStarts.\(i)"}
+		for i, x in simpleStarts {(x.id): "simpleStarts.\(i)"}
 	} @rawgen(-)
 
 	// 中の段の id は表をまたいで一意にする
 	stepIds_unique: {
-		if corridorSteps != _|_ for i, x in corridorSteps {(x.id): "corridorSteps.\(i)"}
-		if doorSteps != _|_ for i, x in doorSteps {(x.id): "doorSteps.\(i)"}
-		if bigRoomSteps != _|_ for i, x in bigRoomSteps {(x.id): "bigRoomSteps.\(i)"}
-		if automataSteps != _|_ for i, x in automataSteps {(x.id): "automataSteps.\(i)"}
-		if widenSteps != _|_ for i, x in widenSteps {(x.id): "widenSteps.\(i)"}
-		if scatterWallSteps != _|_ for i, x in scatterWallSteps {(x.id): "scatterWallSteps.\(i)"}
-		if ruinedWallSteps != _|_ for i, x in ruinedWallSteps {(x.id): "ruinedWallSteps.\(i)"}
-		if ruinedPathSteps != _|_ for i, x in ruinedPathSteps {(x.id): "ruinedPathSteps.\(i)"}
-		if treeSteps != _|_ for i, x in treeSteps {(x.id): "treeSteps.\(i)"}
-		if trailSteps != _|_ for i, x in trailSteps {(x.id): "trailSteps.\(i)"}
-		if gladeSteps != _|_ for i, x in gladeSteps {(x.id): "gladeSteps.\(i)"}
-		if simpleSteps != _|_ for i, x in simpleSteps {(x.id): "simpleSteps.\(i)"}
+		for i, x in corridorSteps {(x.id): "corridorSteps.\(i)"}
+		for i, x in doorSteps {(x.id): "doorSteps.\(i)"}
+		for i, x in bigRoomSteps {(x.id): "bigRoomSteps.\(i)"}
+		for i, x in automataSteps {(x.id): "automataSteps.\(i)"}
+		for i, x in widenSteps {(x.id): "widenSteps.\(i)"}
+		for i, x in scatterWallSteps {(x.id): "scatterWallSteps.\(i)"}
+		for i, x in ruinedWallSteps {(x.id): "ruinedWallSteps.\(i)"}
+		for i, x in ruinedPathSteps {(x.id): "ruinedPathSteps.\(i)"}
+		for i, x in treeSteps {(x.id): "treeSteps.\(i)"}
+		for i, x in trailSteps {(x.id): "trailSteps.\(i)"}
+		for i, x in gladeSteps {(x.id): "gladeSteps.\(i)"}
+		for i, x in simpleSteps {(x.id): "simpleSteps.\(i)"}
 	} @rawgen(-)
 
 	// アイテムグループとアイテムコレクションは同じ id の空間で参照される
 	itemGroupIds_unique: {
-		if itemGroups != _|_ for i, x in itemGroups {(x.id): "itemGroups.\(i)"}
-		if itemCollections != _|_ for i, x in itemCollections {(x.id): "itemCollections.\(i)"}
+		for i, x in itemGroups {(x.id): "itemGroups.\(i)"}
+		for i, x in itemCollections {(x.id): "itemCollections.\(i)"}
 	} @rawgen(-)
 
 	// タイルの生成の仕様は同じ表のタイルを指す。#TileSpawn の中で索引を引くと、索引が tiles 自身の評価を待って
 	// 循環し、実在するタイルも見つからない。表の外で引く
 	tileSpawns_ref: {
-		if tiles != _|_ for x in tiles if x.spawn.tile != _|_ {(x.id): _tileIDs[x.spawn.tile]}
+		for x in tiles if x.spawn.tile != _|_ {(x.id): _tileIDs[x.spawn.tile]}
 	} @rawgen(-)
 
 	// アイテムの材質は材質の表を指し、材質の分解はアイテムを指す。アイテムの中で材質の索引を引くと、2つの索引が
 	// 互いの評価を待って循環し、実在するアイテムも見つからない。表の外で引く
 	itemMaterials_ref: {
-		if items != _|_ for x in items if x.material != _|_ {(x.id): _materialIDs[x.material]}
+		for x in items if x.material != _|_ {(x.id): _materialIDs[x.material]}
 	} @rawgen(-)
 
 	// 熟練の効果倍率の id はスキルをまたいで一意にする
 	proficiencyIds_unique: {
-		if skills != _|_ for i, s in skills if s.proficiencies != _|_ for j, x in s.proficiencies {(x.id): "skills.\(i).proficiencies.\(j)"}
+		for i, s in skills if s.proficiencies != _|_ for j, x in s.proficiencies {(x.id): "skills.\(i).proficiencies.\(j)"}
 	} @rawgen(-)
 }
 
