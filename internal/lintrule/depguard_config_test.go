@@ -89,7 +89,7 @@ func bareAllowPaths(config []byte, module string) ([]string, error) {
 	var bare []string
 	for name, rule := range cfg.Linters.Settings.Depguard.Rules {
 		for _, pkg := range rule.Allow {
-			if strings.HasPrefix(pkg, module) && !strings.HasSuffix(pkg, "$") && !strings.HasSuffix(pkg, "/") {
+			if strings.HasPrefix(pkg, module+"/") && !strings.HasSuffix(pkg, "$") && !strings.HasSuffix(pkg, "/") {
 				bare = append(bare, name+": "+pkg)
 			}
 		}
