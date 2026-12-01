@@ -14,6 +14,8 @@ type Keyboard interface {
 // EbitenKeyboard は Ebiten が毎フレーム数える押している間のフレーム数を返す
 type EbitenKeyboard struct{}
 
+var _ Keyboard = EbitenKeyboard{}
+
 // PressDuration はキーを押している間のフレーム数を返す。
 // 左右どちらにも当たる ebiten.KeyShift のようなキーには常に0を返すので、左右のキーで問う
 func (EbitenKeyboard) PressDuration(key ebiten.Key) int {
