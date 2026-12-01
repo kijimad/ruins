@@ -161,7 +161,8 @@ linters:
           allow:
             - "$gostd"
             - "github.com/hajimehoshi/ebiten/v2"
-            - "github.com/kijimaD/ruins/internal/widgets/theme"
+            - "github.com/kijimaD/ruins/internal/widgets/theme$"
+            - "github.com/kijimaD/ruins/internal/widgets/theme/"
         ui_core_guard:
           list-mode: strict
           files:
@@ -216,9 +217,49 @@ linters:
             - "$gostd"
             - "github.com/hajimehoshi/ebiten/v2"
             - "github.com/mlange-42/ark/ecs"
-            - "github.com/kijimaD/ruins/internal/config"
-            - "github.com/kijimaD/ruins/internal/inputmapper"
-            - "github.com/kijimaD/ruins/internal/engine"
+            - "github.com/kijimaD/ruins/internal/inputmapper$"
+            - "github.com/kijimaD/ruins/internal/inputmapper/"
+            - "github.com/kijimaD/ruins/internal/engine$"
+            - "github.com/kijimaD/ruins/internal/engine/"
+        # ゲームを知らない基盤の層。層の中のパッケージは層の外の ruins のパッケージを import しない。
+        # files と allow の一覧が同じことは internal/lintrule のテストが確かめる。設計は docs/design/261130211014.md
+        base_layer_guard:
+          list-mode: strict
+          files:
+            - "**/internal/engine/**"
+            - "**/internal/input/**"
+            - "**/internal/inputmapper/**"
+            - "**/internal/hooks/**"
+            - "**/internal/logger/**"
+            - "**/internal/widgets/uicore/**"
+            - "**/internal/widgets/theme/**"
+            - "**/internal/widgets/styled/**"
+            - "**/internal/widgets/pagination/**"
+            - "!$test"
+          allow:
+            - "$gostd"
+            - "github.com/hajimehoshi/ebiten/v2"
+            - "github.com/mlange-42/ark/ecs"
+            - "github.com/yohamta/furex"
+            - "github.com/go-text/typesetting"
+            - "github.com/kijimaD/ruins/internal/engine$"
+            - "github.com/kijimaD/ruins/internal/engine/"
+            - "github.com/kijimaD/ruins/internal/input$"
+            - "github.com/kijimaD/ruins/internal/input/"
+            - "github.com/kijimaD/ruins/internal/inputmapper$"
+            - "github.com/kijimaD/ruins/internal/inputmapper/"
+            - "github.com/kijimaD/ruins/internal/hooks$"
+            - "github.com/kijimaD/ruins/internal/hooks/"
+            - "github.com/kijimaD/ruins/internal/logger$"
+            - "github.com/kijimaD/ruins/internal/logger/"
+            - "github.com/kijimaD/ruins/internal/widgets/uicore$"
+            - "github.com/kijimaD/ruins/internal/widgets/uicore/"
+            - "github.com/kijimaD/ruins/internal/widgets/theme$"
+            - "github.com/kijimaD/ruins/internal/widgets/theme/"
+            - "github.com/kijimaD/ruins/internal/widgets/styled$"
+            - "github.com/kijimaD/ruins/internal/widgets/styled/"
+            - "github.com/kijimaD/ruins/internal/widgets/pagination$"
+            - "github.com/kijimaD/ruins/internal/widgets/pagination/"
         # geometry は純粋アルゴリズム。ドメインに依存させない
         geometry_guard:
           list-mode: strict
@@ -227,7 +268,8 @@ linters:
             - "!$test"
           allow:
             - "$gostd"
-            - "github.com/kijimaD/ruins/internal/consts"
+            - "github.com/kijimaD/ruins/internal/consts$"
+            - "github.com/kijimaD/ruins/internal/consts/"
         # consts は最下層の単位・座標型。ドメインに依存させない
         consts_guard:
           list-mode: strict
@@ -236,7 +278,8 @@ linters:
             - "!$test"
           allow:
             - "$gostd"
-            - "github.com/kijimaD/ruins/internal/consts"
+            - "github.com/kijimaD/ruins/internal/consts$"
+            - "github.com/kijimaD/ruins/internal/consts/"
         # formula はゲーム計算ロジック。純粋に保ちドメインに依存させない
         formula_guard:
           list-mode: strict
@@ -278,4 +321,5 @@ linters:
             - "!$test"
           allow:
             - "$gostd"
-            - "github.com/kijimaD/ruins/internal/consts"
+            - "github.com/kijimaD/ruins/internal/consts$"
+            - "github.com/kijimaD/ruins/internal/consts/"

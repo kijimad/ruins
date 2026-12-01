@@ -52,7 +52,7 @@ type MenuConfig struct {
 }
 
 // Model はメニュー1画面が Screen に対して満たす契約。UI 機構は持たず純粋な部品を提供する。
-// DoAction・ConsumeTransition は既存の ActionHandler・BaseState をそのまま使う。メニュー入力は
+// ConsumeTransition は BaseState をそのまま使う。メニュー入力は
 // Screen が ReadInput で扱い、独自キーが要る state は KeyBindings の表で宣言する。
 // カーソル移動系は Screen が吸うので、DoAction には画面の意味を持つ Action だけが届く
 type Model[P any] interface {
