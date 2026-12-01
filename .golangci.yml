@@ -217,8 +217,6 @@ linters:
             - "$gostd"
             - "github.com/hajimehoshi/ebiten/v2"
             - "github.com/mlange-42/ark/ecs"
-            - "github.com/kijimaD/ruins/internal/inputmapper$"
-            - "github.com/kijimaD/ruins/internal/inputmapper/"
             - "github.com/kijimaD/ruins/internal/engine$"
             - "github.com/kijimaD/ruins/internal/engine/"
         # geometry は純粋アルゴリズム。ドメインに依存させない

@@ -38,7 +38,7 @@ var baseLayerExternal = []string{
 
 // baseLayerViolations は層の中のテスト以外のファイルから、層の外への import を file:line で列挙する。
 // 層のディレクトリが無い、または Go のファイルを1つも持たないときも列挙し、
-// 名前の誤りで検査が黙って空になるのを防ぐ
+// 名前の誤りで検査が黙って空になるのを防ぐ。import 先の最初の要素に . が無ければ標準ライブラリとみなす
 func baseLayerViolations(root, module string, layer, external []string) ([]string, error) {
 	allowed := func(path string) bool {
 		first, _, _ := strings.Cut(path, "/")
@@ -123,7 +123,7 @@ func TestBaseLayerViolations_基盤の層は層の外をimportしない(t *testi
 	assert.Empty(t, found, "基盤の層がゲームの側や許していない外のモジュールを import している")
 }
 
-func TestBaseLayerViolations_層の外へのimportと無い層を列挙する(t *testing.T) {
+func TestBaseLayerViolations_層の外へのimportと無い層と空の層を列挙する(t *testing.T) {
 	t.Parallel()
 
 	root := t.TempDir()
@@ -142,14 +142,18 @@ import (
 `
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "a.go"), []byte(src), 0o600))
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "a_test.go"), []byte("package base\n\nimport _ \"example.com/game/internal/world\"\n"), 0o600))
+	require.NoError(t, os.MkdirAll(filepath.Join(dir, "testdata"), 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "testdata", "x.go"), []byte("package x\n\nimport _ \"example.com/game/internal/world\"\n"), 0o600))
+	require.NoError(t, os.MkdirAll(filepath.Join(root, "internal", "empty"), 0o755))
 
 	found, err := baseLayerViolations(root, "example.com/game",
-		[]string{"internal/base", "internal/missing"},
+		[]string{"internal/base", "internal/missing", "internal/empty"},
 		[]string{"github.com/hajimehoshi/ebiten/v2"})
 	require.NoError(t, err)
 	assert.Equal(t, []string{
 		"internal/base/a.go:7: example.com/game/internal/world",
 		"internal/base/a.go:9: github.com/other/lib",
 		"internal/missing: ディレクトリが無い",
+		"internal/empty: Go のファイルが無い",
 	}, found)
 }

@@ -3,6 +3,7 @@ package lintrule_test
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -72,6 +73,8 @@ func staleDepguardPaths(config []byte, module string, exists func(string) bool) 
 		}
 	}
 
+	slices.Sort(stale)
+
 	return stale, nil
 }
 
@@ -91,6 +94,8 @@ func bareAllowPaths(config []byte, module string) ([]string, error) {
 			}
 		}
 	}
+
+	slices.Sort(bare)
 
 	return bare, nil
 }
