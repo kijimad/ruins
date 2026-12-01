@@ -577,3 +577,102 @@ func TestValidateLakeFacilityFootprints_湖の区域の地区の施設は主の�
 	}})
 	require.ErrorIs(t, err, errLakeFacilityNotSingleChunk)
 }
+
+func TestValidateMapGlyphReferences(t *testing.T) {
+	t.Parallel()
+
+	t.Run("地図記号が無ければ何もしない", func(t *testing.T) {
+		t.Parallel()
+		require.NoError(t, validateMapGlyphReferences(rawschema.Raws{}))
+	})
+
+	t.Run("施設・ランドマーク・集落の記号が揃っていれば通る", func(t *testing.T) {
+		t.Parallel()
+		raws := rawschema.Raws{
+			MapGlyphs: &[]rawschema.MapGlyph{
+				{Id: "hospital", Glyph: "H"},
+				{Id: "tower", Glyph: "T"},
+				{Id: "village", Glyph: "V"},
+			},
+			Facilities:  &[]rawschema.Facility{{Id: "hospital"}},
+			Landmarks:   &[]rawschema.Landmark{{Id: "tower"}},
+			Settlements: &[]rawschema.Settlement{{Id: "village"}},
+		}
+		require.NoError(t, validateMapGlyphReferences(raws))
+	})
+
+	t.Run("記号が2文字以上はエラー", func(t *testing.T) {
+		t.Parallel()
+		raws := rawschema.Raws{MapGlyphs: &[]rawschema.MapGlyph{{Id: "hospital", Glyph: "HH"}}}
+		require.ErrorIs(t, validateMapGlyphReferences(raws), errMapGlyphNotSingleRune)
+	})
+
+	t.Run("同じ記号を2つの行が使うとエラー", func(t *testing.T) {
+		t.Parallel()
+		raws := rawschema.Raws{MapGlyphs: &[]rawschema.MapGlyph{
+			{Id: "hospital", Glyph: "H"},
+			{Id: "harbor", Glyph: "H"},
+		}}
+		require.ErrorIs(t, validateMapGlyphReferences(raws), errMapGlyphDuplicate)
+	})
+
+	t.Run("施設に記号が無いとエラー", func(t *testing.T) {
+		t.Parallel()
+		raws := rawschema.Raws{
+			MapGlyphs:  &[]rawschema.MapGlyph{{Id: "tower", Glyph: "T"}},
+			Facilities: &[]rawschema.Facility{{Id: "hospital"}},
+		}
+		require.ErrorIs(t, validateMapGlyphReferences(raws), errMapGlyphMissing)
+	})
+
+	t.Run("ランドマークに記号が無いとエラー", func(t *testing.T) {
+		t.Parallel()
+		raws := rawschema.Raws{
+			MapGlyphs: &[]rawschema.MapGlyph{{Id: "hospital", Glyph: "H"}},
+			Landmarks: &[]rawschema.Landmark{{Id: "tower"}},
+		}
+		require.ErrorIs(t, validateMapGlyphReferences(raws), errMapGlyphMissing)
+	})
+
+	t.Run("集落に記号が無いとエラー", func(t *testing.T) {
+		t.Parallel()
+		raws := rawschema.Raws{
+			MapGlyphs:   &[]rawschema.MapGlyph{{Id: "hospital", Glyph: "H"}},
+			Settlements: &[]rawschema.Settlement{{Id: "village"}},
+		}
+		require.ErrorIs(t, validateMapGlyphReferences(raws), errMapGlyphMissing)
+	})
+}
+
+func TestValidateNeedStages(t *testing.T) {
+	t.Parallel()
+
+	t.Run("生理値の段階が無ければ何もしない", func(t *testing.T) {
+		t.Parallel()
+		require.NoError(t, validateNeedStages(rawschema.Raws{}))
+	})
+
+	t.Run("空腹は0から始まる段階があれば通る", func(t *testing.T) {
+		t.Parallel()
+		raws := rawschema.Raws{HungerStages: &[]rawschema.HungerStage{{From: 0}, {From: 50}}}
+		require.NoError(t, validateNeedStages(raws))
+	})
+
+	t.Run("空腹に0から始まる段階が無ければエラー", func(t *testing.T) {
+		t.Parallel()
+		raws := rawschema.Raws{HungerStages: &[]rawschema.HungerStage{{From: 25}, {From: 50}}}
+		require.ErrorIs(t, validateNeedStages(raws), errNeedStageNoZero)
+	})
+
+	t.Run("疲労に0から始まる段階が無ければエラー", func(t *testing.T) {
+		t.Parallel()
+		raws := rawschema.Raws{FatigueStages: &[]rawschema.FatigueStage{{From: 30}}}
+		require.ErrorIs(t, validateNeedStages(raws), errNeedStageNoZero)
+	})
+
+	t.Run("鮮度に0から始まる段階が無ければエラー", func(t *testing.T) {
+		t.Parallel()
+		raws := rawschema.Raws{FreshnessStages: &[]rawschema.FreshnessStage{{From: 1}}}
+		require.ErrorIs(t, validateNeedStages(raws), errNeedStageNoZero)
+	})
+}

@@ -1354,6 +1354,41 @@ func TestGetRemains_無い跡の行はエラー(t *testing.T) {
 	assert.ErrorIs(t, err, KeyNotFoundError{Key: "no_such_remains", Collection: "Remains"})
 }
 
+func TestNewRemainsSpec_無い跡の行はエラー(t *testing.T) {
+	t.Parallel()
+
+	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+	_, err = NewRemainsSpec(raws, "no_such_remains", consts.Coord[consts.Tile]{})
+	assert.ErrorIs(t, err, KeyNotFoundError{Key: "no_such_remains", Collection: "Remains"})
+}
+
+func TestNewRemainsSpec_座標から決定的に形を選ぶ(t *testing.T) {
+	t.Parallel()
+
+	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+	remains, err := GetRemains(raws, "red_blood_stain")
+	require.NoError(t, err)
+	require.NotEmpty(t, remains.SpriteKeys, "複数の形を持つ跡であることが前提")
+
+	coord := consts.Coord[consts.Tile]{X: 3, Y: 7}
+	spec1, err := NewRemainsSpec(raws, "red_blood_stain", coord)
+	require.NoError(t, err)
+	spec2, err := NewRemainsSpec(raws, "red_blood_stain", coord)
+	require.NoError(t, err)
+	assert.Equal(t, spec1.SpriteRender.SpriteKey, spec2.SpriteRender.SpriteKey, "同じ座標からは乱数を使わず常に同じ形を選ぶ")
+	assert.Contains(t, remains.SpriteKeys, spec1.SpriteRender.SpriteKey, "選ぶ形は跡の行に登録された候補の中から")
+
+	assert.Equal(t, &gc.Remains{}, spec1.Remains)
+	assert.Equal(t, rawschema.SpriteDepthRemains, spec1.SpriteRender.Depth)
+	assert.Equal(t, i18n.Msgid(remains.Name), spec1.Name.Name)
+
+	other, err := NewRemainsSpec(raws, "red_blood_stain", consts.Coord[consts.Tile]{X: 99, Y: 41})
+	require.NoError(t, err)
+	assert.Contains(t, remains.SpriteKeys, other.SpriteRender.SpriteKey, "別の座標でも候補の中から選ぶ")
+}
+
 func TestFindThrow(t *testing.T) {
 	t.Parallel()
 	fire := rawschema.ElementFIRE
