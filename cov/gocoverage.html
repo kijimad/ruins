@@ -111,7 +111,7 @@
 				
 				<option value="file27">github.com/kijimaD/ruins/internal/aiinput/errors.go (100.0%)</option>
 				
-				<option value="file28">github.com/kijimaD/ruins/internal/aiinput/planner.go (91.0%)</option>
+				<option value="file28">github.com/kijimaD/ruins/internal/aiinput/planner.go (89.6%)</option>
 				
 				<option value="file29">github.com/kijimaD/ruins/internal/aiinput/planner_solo.go (94.3%)</option>
 				
@@ -513,7 +513,7 @@
 				
 				<option value="file228">github.com/kijimaD/ruins/internal/rawschema/randint.go (100.0%)</option>
 				
-				<option value="file229">github.com/kijimaD/ruins/internal/rawschema/rawcheck/rawcheck.go (78.6%)</option>
+				<option value="file229">github.com/kijimaD/ruins/internal/rawschema/rawcheck/rawcheck.go (81.2%)</option>
 				
 				<option value="file230">github.com/kijimaD/ruins/internal/rawschema/sprite_depth.go (100.0%)</option>
 				
@@ -659,7 +659,7 @@
 				
 				<option value="file301">github.com/kijimaD/ruins/internal/systems/deployed_fuel.go (100.0%)</option>
 				
-				<option value="file302">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.3%)</option>
+				<option value="file302">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.8%)</option>
 				
 				<option value="file303">github.com/kijimaD/ruins/internal/systems/fatigue.go (100.0%)</option>
 				
@@ -6100,7 +6100,7 @@ func calculateMoveCandidates(delta consts.Coord[consts.Tile]) []consts.Coord[con
         case dy != 0:
                 <span class="cov8" title="1">moveY := consts.Tile(1)
                 if dy &lt; 0 </span>{
-                        <span class="cov8" title="1">moveY = -1
+                        <span class="cov0" title="0">moveY = -1
 </span>                }
                 <span class="cov8" title="1">candidates = append(candidates, consts.Coord[consts.Tile]{X: 0, Y: moveY})
                 candidates = append(candidates, consts.Coord[consts.Tile]{X: 1, Y: 0})
@@ -36655,6 +36655,7 @@ import (
         "fmt"
         "io/fs"
         "path"
+        "reflect"
         "slices"
         "strings"
         "sync"
@@ -36746,7 +36747,8 @@ func Validate(raws rawschema.Raws) error {
         if err != nil </span>{
                 <span class="cov0" title="0">return err
 </span>        }
-        <span class="cov8" title="1">b, err := json.Marshal(raws)
+        <span class="cov8" title="1">fillEmptyTables(&amp;raws)
+        b, err := json.Marshal(raws)
         if err != nil </span>{
                 <span class="cov0" title="0">return err
 </span>        }
@@ -36759,6 +36761,20 @@ func Validate(raws rawschema.Raws) error {
                 <span class="cov8" title="1">return toError(err)
 </span>        }
         <span class="cov8" title="1">return nil</span>
+}
+
+// fillEmptyTables は省いた表を空の配列にする。CUE の索引は表がある前提で組み、行の違反が
+// 存在の判定を偽にして、ほかの行を指す参照まで落とすのを防ぐ。
+func fillEmptyTables(raws *rawschema.Raws) {
+        <span class="cov8" title="1">v := reflect.ValueOf(raws).Elem()
+        for _, f := range v.Fields() </span>{
+                <span class="cov8" title="1">if f.Kind() != reflect.Pointer || !f.IsNil() || f.Type().Elem().Kind() != reflect.Slice </span>{
+                        <span class="cov8" title="1">continue</span>
+                }
+                <span class="cov8" title="1">empty := reflect.New(f.Type().Elem())
+                empty.Elem().Set(reflect.MakeSlice(f.Type().Elem(), 0, 0))
+                f.Set(empty)</span>
+        }
 }
 
 func toError(err error) error {
@@ -49516,7 +49532,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
                         if !activity.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov8" title="1">return false
+                                <span class="cov0" title="0">return false
 </span>                        }
                 }
         }
