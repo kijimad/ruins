@@ -1370,7 +1370,7 @@ func TestNewRemainsSpec_座標から決定的に形を選ぶ(t *testing.T) {
 	require.NoError(t, err)
 	remains, err := GetRemains(raws, "red_blood_stain")
 	require.NoError(t, err)
-	require.NotEmpty(t, remains.SpriteKeys, "複数の形を持つ跡であることが前提")
+	require.Greater(t, len(remains.SpriteKeys), 1, "複数の形を持つ跡であることが前提")
 
 	coord := consts.Coord[consts.Tile]{X: 3, Y: 7}
 	spec1, err := NewRemainsSpec(raws, "red_blood_stain", coord)
@@ -1378,15 +1378,19 @@ func TestNewRemainsSpec_座標から決定的に形を選ぶ(t *testing.T) {
 	spec2, err := NewRemainsSpec(raws, "red_blood_stain", coord)
 	require.NoError(t, err)
 	assert.Equal(t, spec1.SpriteRender.SpriteKey, spec2.SpriteRender.SpriteKey, "同じ座標からは乱数を使わず常に同じ形を選ぶ")
-	assert.Contains(t, remains.SpriteKeys, spec1.SpriteRender.SpriteKey, "選ぶ形は跡の行に登録された候補の中から")
 
 	assert.Equal(t, &gc.Remains{}, spec1.Remains)
 	assert.Equal(t, rawschema.SpriteDepthRemains, spec1.SpriteRender.Depth)
 	assert.Equal(t, i18n.Msgid(remains.Name), spec1.Name.Name)
 
-	other, err := NewRemainsSpec(raws, "red_blood_stain", consts.Coord[consts.Tile]{X: 99, Y: 41})
-	require.NoError(t, err)
-	assert.Contains(t, remains.SpriteKeys, other.SpriteRender.SpriteKey, "別の座標でも候補の中から選ぶ")
+	picked := map[string]struct{}{}
+	for x := range 16 {
+		spec, err := NewRemainsSpec(raws, "red_blood_stain", consts.Coord[consts.Tile]{X: consts.Tile(x), Y: 7})
+		require.NoError(t, err)
+		assert.Contains(t, remains.SpriteKeys, spec.SpriteRender.SpriteKey, "選ぶ形は跡の行に登録された候補の中から")
+		picked[spec.SpriteRender.SpriteKey] = struct{}{}
+	}
+	assert.Greater(t, len(picked), 1, "座標によって違う形を選ぶ")
 }
 
 func TestFindThrow(t *testing.T) {
