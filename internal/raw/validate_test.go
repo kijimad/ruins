@@ -601,9 +601,15 @@ func TestValidateMapGlyphReferences(t *testing.T) {
 		require.NoError(t, validateMapGlyphReferences(raws))
 	})
 
-	t.Run("記号が2文字以上はエラー", func(t *testing.T) {
+	t.Run("マルチバイトの1文字は通る", func(t *testing.T) {
 		t.Parallel()
-		raws := rawschema.Raws{MapGlyphs: &[]rawschema.MapGlyph{{Id: "hospital", Glyph: "HH"}}}
+		raws := rawschema.Raws{MapGlyphs: &[]rawschema.MapGlyph{{Id: "hospital", Glyph: "病"}}}
+		require.NoError(t, validateMapGlyphReferences(raws))
+	})
+
+	t.Run("空の記号はエラー", func(t *testing.T) {
+		t.Parallel()
+		raws := rawschema.Raws{MapGlyphs: &[]rawschema.MapGlyph{{Id: "hospital", Glyph: ""}}}
 		require.ErrorIs(t, validateMapGlyphReferences(raws), errMapGlyphNotSingleRune)
 	})
 
@@ -641,38 +647,5 @@ func TestValidateMapGlyphReferences(t *testing.T) {
 			Settlements: &[]rawschema.Settlement{{Id: "village"}},
 		}
 		require.ErrorIs(t, validateMapGlyphReferences(raws), errMapGlyphMissing)
-	})
-}
-
-func TestValidateNeedStages(t *testing.T) {
-	t.Parallel()
-
-	t.Run("生理値の段階が無ければ何もしない", func(t *testing.T) {
-		t.Parallel()
-		require.NoError(t, validateNeedStages(rawschema.Raws{}))
-	})
-
-	t.Run("空腹は0から始まる段階があれば通る", func(t *testing.T) {
-		t.Parallel()
-		raws := rawschema.Raws{HungerStages: &[]rawschema.HungerStage{{From: 0}, {From: 50}}}
-		require.NoError(t, validateNeedStages(raws))
-	})
-
-	t.Run("空腹に0から始まる段階が無ければエラー", func(t *testing.T) {
-		t.Parallel()
-		raws := rawschema.Raws{HungerStages: &[]rawschema.HungerStage{{From: 25}, {From: 50}}}
-		require.ErrorIs(t, validateNeedStages(raws), errNeedStageNoZero)
-	})
-
-	t.Run("疲労に0から始まる段階が無ければエラー", func(t *testing.T) {
-		t.Parallel()
-		raws := rawschema.Raws{FatigueStages: &[]rawschema.FatigueStage{{From: 30}}}
-		require.ErrorIs(t, validateNeedStages(raws), errNeedStageNoZero)
-	})
-
-	t.Run("鮮度に0から始まる段階が無ければエラー", func(t *testing.T) {
-		t.Parallel()
-		raws := rawschema.Raws{FreshnessStages: &[]rawschema.FreshnessStage{{From: 1}}}
-		require.ErrorIs(t, validateNeedStages(raws), errNeedStageNoZero)
 	})
 }

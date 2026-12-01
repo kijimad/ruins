@@ -1380,7 +1380,12 @@ func TestNewRemainsSpec_座標から決定的に形を選ぶ(t *testing.T) {
 	assert.Equal(t, spec1.SpriteRender.SpriteKey, spec2.SpriteRender.SpriteKey, "同じ座標からは乱数を使わず常に同じ形を選ぶ")
 
 	assert.Equal(t, &gc.Remains{}, spec1.Remains)
-	assert.Equal(t, rawschema.SpriteDepthRemains, spec1.SpriteRender.Depth)
+	assert.Equal(t, &gc.SpriteRender{
+		SpriteSheetName: remains.SpriteSheetName,
+		SpriteKey:       spec1.SpriteRender.SpriteKey,
+		Depth:           rawschema.SpriteDepthRemains,
+		Shape:           rawschema.Flat,
+	}, spec1.SpriteRender)
 	assert.Equal(t, i18n.Msgid(remains.Name), spec1.Name.Name)
 
 	picked := map[string]struct{}{}
