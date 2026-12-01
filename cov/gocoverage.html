@@ -171,7 +171,7 @@
 				
 				<option value="file57">github.com/kijimaD/ruins/internal/cmd/cmd.go (100.0%)</option>
 				
-				<option value="file58">github.com/kijimaD/ruins/internal/cmd/cutsprite.go (94.9%)</option>
+				<option value="file58">github.com/kijimaD/ruins/internal/cmd/cutsprite.go (100.0%)</option>
 				
 				<option value="file59">github.com/kijimaD/ruins/internal/cmd/designdoc.go (85.0%)</option>
 				
@@ -179,11 +179,11 @@
 				
 				<option value="file61">github.com/kijimaD/ruins/internal/cmd/gencomponents.go (80.0%)</option>
 				
-				<option value="file62">github.com/kijimaD/ruins/internal/cmd/genreadme.go (96.6%)</option>
+				<option value="file62">github.com/kijimaD/ruins/internal/cmd/genreadme.go (98.3%)</option>
 				
-				<option value="file63">github.com/kijimaD/ruins/internal/cmd/layoutpng.go (88.4%)</option>
+				<option value="file63">github.com/kijimaD/ruins/internal/cmd/layoutpng.go (93.0%)</option>
 				
-				<option value="file64">github.com/kijimaD/ruins/internal/cmd/overworldpng.go (79.5%)</option>
+				<option value="file64">github.com/kijimaD/ruins/internal/cmd/overworldpng.go (82.1%)</option>
 				
 				<option value="file65">github.com/kijimaD/ruins/internal/cmd/play.go (0.0%)</option>
 				
@@ -9906,7 +9906,7 @@ func writePNG(path string, img image.Image) error {
                 <span class="cov8" title="1">return err
 </span>        }
         <span class="cov8" title="1">if err := png.Encode(f, img); err != nil </span>{
-                <span class="cov0" title="0">_ = f.Close()
+                <span class="cov8" title="1">_ = f.Close()
                 return err
 </span>        }
         <span class="cov8" title="1">return f.Close()</span>
@@ -10278,7 +10278,7 @@ func genReadme(out io.Writer, templatePath, outputPath, imageDirPath, designDir 
         <span class="cov8" title="1">result := strings.Replace(string(tmpl), placeholder, table, 1)
         result = strings.Replace(result, designStatusPlacehldr, statusTable, 1)
         if err := os.WriteFile(outputPath, []byte(result), 0o644); err != nil </span>{
-                <span class="cov0" title="0">return fmt.Errorf("failed to write README.md: %w", err)
+                <span class="cov8" title="1">return fmt.Errorf("failed to write README.md: %w", err)
 </span>        }
 
         <span class="cov8" title="1">_, _ = fmt.Fprintf(out, "Generated %s from %s (%s)\n", outputPath, templatePath, imageDirPath)
@@ -10422,7 +10422,7 @@ func runLayoutPNG(_ context.Context, cmd *cli.Command) error {
                 <span class="cov0" title="0">return err
 </span>        }
         <span class="cov8" title="1">if err := writePNG(cmd.String(outFlag), renderLayout(cells, layoutCellSize)); err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov8" title="1">return err
 </span>        }
         <span class="cov8" title="1">return writeLegend(cmd.Writer, cells)</span>
 }
@@ -10478,7 +10478,7 @@ func writeLegend(w io.Writer, cells [][]maptemplate.MapCell) error {
         for _, n := range names </span>{
                 <span class="cov8" title="1">c := terrainColor(n)
                 if _, err := fmt.Fprintf(w, "#%02x%02x%02x %s\n", c.R, c.G, c.B, n); err != nil </span>{
-                        <span class="cov0" title="0">return err
+                        <span class="cov8" title="1">return err
 </span>                }
         }
         <span class="cov8" title="1">return nil</span>
@@ -10560,7 +10560,7 @@ func runOverworldPNG(_ context.Context, cmd *cli.Command) error {
 </span>        }
         <span class="cov8" title="1">out := cmd.String(outFlag)
         if err := writePNG(out, img); err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov8" title="1">return err
 </span>        }
         <span class="cov8" title="1">_, err = fmt.Fprintf(cmd.Writer, "seed: %d\nout: %s\n", seed, out)
         return err</span>
