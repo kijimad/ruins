@@ -6,6 +6,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	es "github.com/kijimaD/ruins/internal/engine/states"
+	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/resources"
@@ -93,7 +94,7 @@ func TestScreen_Props_更新後の値を返す(t *testing.T) {
 	t.Parallel()
 	model := &flexModel{props: 5, menu: MenuConfig{Key: "props"}}
 	screen := NewScreen[int](model)
-	world := w.World{Resources: &resources.Resources{}}
+	world := w.World{Resources: &resources.Resources{Keyboard: input.MockKeyboard{}}}
 
 	_, err := screen.Update(world)
 	require.NoError(t, err)
@@ -118,7 +119,7 @@ func TestScreen_SetTab(t *testing.T) {
 			t.Parallel()
 			model := &flexModel{menu: MenuConfig{Key: "settab", TabCount: 3, ItemCounts: []int{1, 1, 1}}}
 			screen := NewScreen[int](model)
-			world := w.World{Resources: &resources.Resources{}}
+			world := w.World{Resources: &resources.Resources{Keyboard: input.MockKeyboard{}}}
 
 			// UseTabMenu で初期状態を登録してから SetTab で動かし、
 			// 次の Update で選択位置に反映されたことを Selection 経由で確認する
@@ -172,7 +173,7 @@ func TestScreen_Draw(t *testing.T) {
 		t.Parallel()
 		model := &flexModel{menu: MenuConfig{Key: "draw2"}}
 		screen := NewScreen[int](model)
-		world := w.World{Resources: &resources.Resources{}}
+		world := w.World{Resources: &resources.Resources{Keyboard: input.MockKeyboard{}}}
 
 		_, err := screen.Update(world)
 		require.NoError(t, err)
@@ -336,7 +337,7 @@ func TestScreen_dirtyGateは変化時だけViewを組み直す(t *testing.T) {
 	t.Parallel()
 	model := &dirtyTestModel{props: 1}
 	screen := NewScreen[int](model)
-	world := w.World{Resources: &resources.Resources{}}
+	world := w.World{Resources: &resources.Resources{Keyboard: input.MockKeyboard{}}}
 
 	_, err := screen.Update(world)
 	require.NoError(t, err)

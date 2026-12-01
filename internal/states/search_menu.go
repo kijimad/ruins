@@ -90,7 +90,7 @@ func (st *SearchMenuState) Update(world w.World) (es.Transition[w.World], error)
 			return tr, err
 		}
 	}
-	st.query, _ = readTextInput(st.query, searchQueryMaxLength, searchReservedChars)
+	st.query, _ = readTextInput(world, st.query, searchQueryMaxLength, searchReservedChars)
 	queryChanged := st.query != st.mount.GetProps().Query
 
 	st.matches = filterChoices(st.provide(world), st.query)

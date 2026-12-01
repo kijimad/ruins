@@ -42,12 +42,12 @@ func TestReadInput(t *testing.T) {
 
 	t.Run("供給源が無ければキーボード経路になる", func(t *testing.T) {
 		t.Parallel()
-		world := w.World{Resources: &resources.Resources{}}
+		world := w.World{Resources: &resources.Resources{Keyboard: input.MockKeyboard{ebiten.KeyEscape: 1}}}
 
-		action, ok := ReadInput(world, nil)
+		action, ok := ReadInput(world, MenuCommon)
 
-		assert.False(t, ok, "本番経路。テストではキーが押されないので偽")
-		assert.Equal(t, inputmapper.ActionID(""), action)
+		assert.True(t, ok)
+		assert.Equal(t, inputmapper.ActionMenuCancel, action)
 	})
 }
 
@@ -59,40 +59,23 @@ func TestConvertKeys(t *testing.T) {
 	t.Run("共通キーの対応", func(t *testing.T) {
 		t.Parallel()
 		cases := []struct {
-			name  string
-			press func(ki *input.MockKeyboardInput)
-			want  inputmapper.ActionID
+			name string
+			kb   input.MockKeyboard
+			want inputmapper.ActionID
 		}{
-			{"Escapeでキャンセル", func(ki *input.MockKeyboardInput) {
-				ki.SetKeyJustPressed(ebiten.KeyEscape, true)
-			}, inputmapper.ActionMenuCancel},
-			{"左でページ前へ", func(ki *input.MockKeyboardInput) {
-				ki.SetKeyPressedWithRepeat(ebiten.KeyArrowLeft, true)
-			}, inputmapper.ActionMenuLeft},
-			{"右でページ次へ", func(ki *input.MockKeyboardInput) {
-				ki.SetKeyPressedWithRepeat(ebiten.KeyArrowRight, true)
-			}, inputmapper.ActionMenuRight},
-			{"上でカーソル上", func(ki *input.MockKeyboardInput) {
-				ki.SetKeyPressedWithRepeat(ebiten.KeyArrowUp, true)
-			}, inputmapper.ActionMenuUp},
-			{"下でカーソル下", func(ki *input.MockKeyboardInput) {
-				ki.SetKeyPressedWithRepeat(ebiten.KeyArrowDown, true)
-			}, inputmapper.ActionMenuDown},
-			{"Tabでタブ次へ", func(ki *input.MockKeyboardInput) {
-				ki.SetKeyJustPressed(ebiten.KeyTab, true)
-			}, inputmapper.ActionMenuTabNext},
-			{"Shift+Tabでタブ前へ", func(ki *input.MockKeyboardInput) {
-				ki.SetKeyJustPressed(ebiten.KeyTab, true)
-				ki.SetKeyPressed(ebiten.KeyShift, true)
-			}, inputmapper.ActionMenuTabPrev},
+			{"Escapeでキャンセル", input.MockKeyboard{ebiten.KeyEscape: 1}, inputmapper.ActionMenuCancel},
+			{"左でページ前へ", input.MockKeyboard{ebiten.KeyArrowLeft: 1}, inputmapper.ActionMenuLeft},
+			{"右でページ次へ", input.MockKeyboard{ebiten.KeyArrowRight: 1}, inputmapper.ActionMenuRight},
+			{"上でカーソル上", input.MockKeyboard{ebiten.KeyArrowUp: 1}, inputmapper.ActionMenuUp},
+			{"下でカーソル下", input.MockKeyboard{ebiten.KeyArrowDown: 1}, inputmapper.ActionMenuDown},
+			{"Tabでタブ次へ", input.MockKeyboard{ebiten.KeyTab: 1}, inputmapper.ActionMenuTabNext},
+			{"Shift+Tabでタブ前へ", input.MockKeyboard{ebiten.KeyTab: 1, ebiten.KeyShiftLeft: 1}, inputmapper.ActionMenuTabPrev},
+			{"Enterで決定", input.MockKeyboard{ebiten.KeyEnter: 1}, inputmapper.ActionMenuSelect},
 		}
 		for _, tc := range cases {
 			t.Run(tc.name, func(t *testing.T) {
 				t.Parallel()
-				ki := input.NewMockKeyboardInput()
-				tc.press(ki)
-
-				action, ok := Convert(ki, MenuCommon)
+				action, ok := Convert(tc.kb, MenuCommon)
 
 				assert.True(t, ok)
 				assert.Equal(t, tc.want, action)
@@ -102,7 +85,7 @@ func TestConvertKeys(t *testing.T) {
 
 	t.Run("キーが無ければ入力なし", func(t *testing.T) {
 		t.Parallel()
-		action, ok := Convert(input.NewMockKeyboardInput(), MenuCommon)
+		action, ok := Convert(input.MockKeyboard{}, MenuCommon)
 
 		assert.False(t, ok)
 		assert.Equal(t, inputmapper.ActionID(""), action)
@@ -116,32 +99,21 @@ func TestConvertKeys(t *testing.T) {
 			{Key: ebiten.KeyD, Shift: ShiftAny, Action: inputmapper.ActionVerbPlace},
 		}
 		cases := []struct {
-			name  string
-			press func(ki *input.MockKeyboardInput)
-			want  inputmapper.ActionID
+			name string
+			kb   input.MockKeyboard
+			want inputmapper.ActionID
 		}{
-			{"Shift無しのxは詳細", func(ki *input.MockKeyboardInput) {
-				ki.SetKeyJustPressed(ebiten.KeyX, true)
-			}, inputmapper.ActionOpenItemDetail},
-			{"Shift+xは調べる", func(ki *input.MockKeyboardInput) {
-				ki.SetKeyJustPressed(ebiten.KeyX, true)
-				ki.SetKeyPressed(ebiten.KeyShift, true)
-			}, inputmapper.ActionVerbExamine},
-			{"ShiftAnyはShift無しでも効く", func(ki *input.MockKeyboardInput) {
-				ki.SetKeyJustPressed(ebiten.KeyD, true)
-			}, inputmapper.ActionVerbPlace},
-			{"ShiftAnyはShift付きでも効く", func(ki *input.MockKeyboardInput) {
-				ki.SetKeyJustPressed(ebiten.KeyD, true)
-				ki.SetKeyPressed(ebiten.KeyShift, true)
-			}, inputmapper.ActionVerbPlace},
+			{"Shift無しのxは詳細", input.MockKeyboard{ebiten.KeyX: 1}, inputmapper.ActionOpenItemDetail},
+			{"左Shift+xは調べる", input.MockKeyboard{ebiten.KeyX: 1, ebiten.KeyShiftLeft: 1}, inputmapper.ActionVerbExamine},
+			{"右Shift+xは調べる", input.MockKeyboard{ebiten.KeyX: 1, ebiten.KeyShiftRight: 1}, inputmapper.ActionVerbExamine},
+			{"前から押したままのShiftも効く", input.MockKeyboard{ebiten.KeyX: 1, ebiten.KeyShiftLeft: 100}, inputmapper.ActionVerbExamine},
+			{"ShiftAnyはShift無しでも効く", input.MockKeyboard{ebiten.KeyD: 1}, inputmapper.ActionVerbPlace},
+			{"ShiftAnyはShift付きでも効く", input.MockKeyboard{ebiten.KeyD: 1, ebiten.KeyShiftLeft: 1}, inputmapper.ActionVerbPlace},
 		}
 		for _, tc := range cases {
 			t.Run(tc.name, func(t *testing.T) {
 				t.Parallel()
-				ki := input.NewMockKeyboardInput()
-				tc.press(ki)
-
-				action, ok := Convert(ki, bindings)
+				action, ok := Convert(tc.kb, bindings)
 
 				assert.True(t, ok)
 				assert.Equal(t, tc.want, action)
@@ -149,6 +121,29 @@ func TestConvertKeys(t *testing.T) {
 		}
 	})
 
+	t.Run("Shift+Enterは押したフレームのShiftで数を選ぶ", func(t *testing.T) {
+		t.Parallel()
+		table := MustMerge(MenuCommon, MenuSelectAmount)
+
+		action, ok := Convert(input.MockKeyboard{ebiten.KeyEnter: 1, ebiten.KeyShiftLeft: 5}, table)
+
+		assert.True(t, ok)
+		assert.Equal(t, inputmapper.ActionMenuSelectAmount, action)
+	})
+}
+
+// TestReadKeys は入力供給源があってもキーボードから読むことを固定する
+func TestReadKeys(t *testing.T) {
+	t.Parallel()
+	world := w.World{Resources: &resources.Resources{
+		InputSource: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuCancel, true },
+		Keyboard:    input.MockKeyboard{ebiten.KeyEnter: 1},
+	}}
+
+	action, ok := ReadKeys(world, MenuCommon)
+
+	assert.True(t, ok)
+	assert.Equal(t, inputmapper.ActionMenuSelect, action)
 }
 
 // TestMustMerge は表の合成が条件の重なりを構築時に拒否することを固定する。
@@ -185,45 +180,40 @@ func TestMustMerge(t *testing.T) {
 
 }
 
-// TestConvertKeys_押下モード は PressMode ごとのキー判定を固定する。
-// リピート行は押しっぱなしで発火し、既定の PressJust は押した瞬間だけ発火する
+// TestConvertKeys_押下モード は押している間のフレーム数ごとに発火するかを固定する。
+// PressJust は押したフレームだけ、PressRepeat は押したフレームと、30フレーム後から3フレームごとに発火する
 func TestConvertKeys_押下モード(t *testing.T) {
 	t.Parallel()
 
-	t.Run("PressRepeatは押しっぱなしで発火する", func(t *testing.T) {
-		t.Parallel()
-		ki := input.NewMockKeyboardInput()
-		ki.SetKeyPressedWithRepeat(ebiten.KeyH, true)
-		bindings := []Binding{{Key: ebiten.KeyH, Press: PressRepeat, Action: inputmapper.ActionMoveWest}}
+	fired := func(mode PressMode, frames []int) []int {
+		bindings := []Binding{{Key: ebiten.KeyH, Press: mode, Action: inputmapper.ActionMoveWest}}
+		var got []int
+		for _, d := range frames {
+			if _, ok := Convert(input.MockKeyboard{ebiten.KeyH: d}, bindings); ok {
+				got = append(got, d)
+			}
+		}
+		return got
+	}
+	frames := make([]int, 41)
+	for i := range frames {
+		frames[i] = i
+	}
 
-		action, ok := Convert(ki, bindings)
+	assert.Equal(t, []int{1}, fired(PressJust, frames))
+	assert.Equal(t, []int{1, 31, 34, 37, 40}, fired(PressRepeat, frames))
+}
 
-		assert.True(t, ok)
-		assert.Equal(t, inputmapper.ActionMoveWest, action)
-	})
+// TestConvertKeys_押したままのEnter は、決定で次のメニューが開いても押したままの Enter で次のメニューが決まらないことを固定する
+func TestConvertKeys_押したままのEnter(t *testing.T) {
+	t.Parallel()
 
-	t.Run("PressJustはリピート状態では発火しない", func(t *testing.T) {
-		t.Parallel()
-		ki := input.NewMockKeyboardInput()
-		ki.SetKeyPressedWithRepeat(ebiten.KeyH, true)
-		bindings := []Binding{{Key: ebiten.KeyH, Action: inputmapper.ActionMoveWest}}
+	var fired []int
+	for d := range 41 {
+		if _, ok := Convert(input.MockKeyboard{ebiten.KeyEnter: d}, MenuCommon); ok {
+			fired = append(fired, d)
+		}
+	}
 
-		_, ok := Convert(ki, bindings)
-
-		assert.False(t, ok, "既定の PressJust は JustPressed だけを見る")
-	})
-
-	t.Run("Enterは押下押上のワンセットで発火する", func(t *testing.T) {
-		t.Parallel()
-		ki := input.NewMockKeyboardInput()
-		// 押下したフレームでは発火せず、離したフレームで発火する
-		ki.SetKeyPressed(ebiten.KeyEnter, true)
-		_, ok := Convert(ki, MenuCommon)
-		assert.False(t, ok, "押下中はまだ発火しない")
-
-		ki.SetKeyPressed(ebiten.KeyEnter, false)
-		action, ok := Convert(ki, MenuCommon)
-		assert.True(t, ok, "押上で1度だけ発火する")
-		assert.Equal(t, inputmapper.ActionMenuSelect, action)
-	})
+	assert.Equal(t, []int{1}, fired, "押したフレームだけ決まる")
 }

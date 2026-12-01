@@ -24,16 +24,11 @@ func TestMenuSelectAmount_ShiftEnterは個数を選び素のEnterは決める(t 
 	t.Parallel()
 	table := keybind.MustMerge(keybind.MenuSelectAmount, keybind.MenuCommon)
 
-	enter := input.NewMockKeyboardInput()
-	enter.SimulateEnterPressRelease()
-	got, ok := keybind.Convert(enter, table)
+	got, ok := keybind.Convert(input.MockKeyboard{ebiten.KeyEnter: 1}, table)
 	require.True(t, ok)
 	assert.Equal(t, inputmapper.ActionMenuSelect, got)
 
-	shiftEnter := input.NewMockKeyboardInput()
-	shiftEnter.SetKeyPressed(ebiten.KeyShift, true)
-	shiftEnter.SimulateEnterPressRelease()
-	got, ok = keybind.Convert(shiftEnter, table)
+	got, ok = keybind.Convert(input.MockKeyboard{ebiten.KeyEnter: 1, ebiten.KeyShiftLeft: 1}, table)
 	require.True(t, ok)
 	assert.Equal(t, inputmapper.ActionMenuSelectAmount, got)
 }

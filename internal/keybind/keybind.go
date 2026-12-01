@@ -40,6 +40,13 @@ const (
 	PressRepeat
 )
 
+const (
+	// repeatDelay は押したフレームから最初に繰り返すまでのフレーム数。60TPS で500ミリ秒
+	repeatDelay = 30
+	// repeatInterval は繰り返しの間隔のフレーム数。60TPS で50ミリ秒
+	repeatInterval = 3
+)
+
 // Binding は1つのキー操作と Action の対応。表の順で評価する
 type Binding struct {
 	Key    ebiten.Key
@@ -81,14 +88,20 @@ func ReadInput(world w.World, table []Binding) (inputmapper.ActionID, bool) {
 	if src := world.Resources.InputSource; src != nil {
 		return src()
 	}
-	return Convert(input.GetSharedKeyboardInput(), table)
+	return Convert(world.Resources.Keyboard, table)
+}
+
+// ReadKeys は入力供給源を見ずにキーボードから読む。
+// 名前や検索の文字のように再生で流し込めない入力と、同じフレームに読む操作のためだけに使う
+func ReadKeys(world w.World, table []Binding) (inputmapper.ActionID, bool) {
+	return Convert(world.Resources.Keyboard, table)
 }
 
 // Convert はキー入力を Action に変換する。本番の入力経路。
-// 表の行は条件が互いに素になるよう MustMerge が検証済みなので、評価順に意味は無い。
-// Shift 条件を押下判定より先に見て、リピート判定の副作用を条件外の行で起こさない
-func Convert(ki input.KeyboardInput, table []Binding) (inputmapper.ActionID, bool) {
-	shift := ki.IsKeyPressed(ebiten.KeyShift)
+// 結果は押している間のフレーム数だけで決まり、呼ぶ回数や順序で変わらない。
+// 表の行は条件が互いに素になるよう MustMerge が検証済みなので、評価順に意味は無い
+func Convert(kb input.Keyboard, table []Binding) (inputmapper.ActionID, bool) {
+	shift := kb.PressDuration(ebiten.KeyShiftLeft) > 0 || kb.PressDuration(ebiten.KeyShiftRight) > 0
 	for _, b := range table {
 		if b.Shift == ShiftRequired && !shift {
 			continue
@@ -96,7 +109,7 @@ func Convert(ki input.KeyboardInput, table []Binding) (inputmapper.ActionID, boo
 		if b.Shift == ShiftForbidden && shift {
 			continue
 		}
-		if !pressed(ki, b) {
+		if !pressed(kb.PressDuration(b.Key), b.Press) {
 			continue
 		}
 		return b.Action, true
@@ -139,14 +152,14 @@ func validate(table []Binding) error {
 	return nil
 }
 
-// pressed は Binding の押下モードに応じたキー判定を返す。
-// Enter は押下押上のワンセット検出というデバイス層の癖を持つため、ここでだけ特別に扱う
-func pressed(ki input.KeyboardInput, b Binding) bool {
-	if b.Press == PressRepeat {
-		return ki.IsKeyPressedWithRepeat(b.Key)
+// pressed は押している間のフレーム数 d が押下モードで発火するフレームかを返す。
+// PressJust は押したフレームだけなので、押したまま次の画面が開いても次の画面では発火しない
+func pressed(d int, mode PressMode) bool {
+	switch mode {
+	case PressJust:
+		return d == 1
+	case PressRepeat:
+		return d == 1 || d > repeatDelay && (d-1-repeatDelay)%repeatInterval == 0
 	}
-	if b.Key == ebiten.KeyEnter {
-		return ki.IsEnterJustPressedOnce()
-	}
-	return ki.IsKeyJustPressed(b.Key)
+	panic(fmt.Sprintf("keybind: unknown press mode %d", mode))
 }
