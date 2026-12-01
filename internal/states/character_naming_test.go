@@ -4,12 +4,15 @@ import (
 	"testing"
 	"unicode/utf8"
 
+	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/hooks"
 	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/inputmapper"
+	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/testutil"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -302,6 +305,53 @@ func TestTrimLastRune(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			assert.Equal(t, tt.want, trimLastRune(tt.text))
+		})
+	}
+}
+
+func TestNamingKeys_Enterで決めEscで戻る(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		kb   input.MockKeyboard
+		want inputmapper.ActionID
+	}{
+		{"Enterで決める", input.MockKeyboard{ebiten.KeyEnter: 1}, inputmapper.ActionMenuSelect},
+		{"Escで戻る", input.MockKeyboard{ebiten.KeyEscape: 1}, inputmapper.ActionMenuCancel},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			got, ok := keybind.Convert(tt.kb, namingKeys)
+
+			require.True(t, ok)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func TestReadTextInput_Backspaceは繰り返しの決まりで末尾を消す(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name        string
+		frames      int
+		wantText    string
+		wantChanged bool
+	}{
+		{"押したフレームで消す", 1, "ab", true},
+		{"押したままの次のフレームでは消さない", 2, "abc", false},
+		{"押して30フレーム後から繰り返し消す", 31, "ab", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			world.Resources.Keyboard = input.MockKeyboard{ebiten.KeyBackspace: tt.frames}
+
+			text, changed := readTextInput(world, "abc", nameMaxLength, "")
+
+			assert.Equal(t, tt.wantText, text)
+			assert.Equal(t, tt.wantChanged, changed)
 		})
 	}
 }

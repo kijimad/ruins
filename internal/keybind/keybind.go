@@ -92,7 +92,7 @@ func ReadInput(world w.World, table []Binding) (inputmapper.ActionID, bool) {
 }
 
 // ReadKeys は入力供給源を見ずにキーボードから読む。
-// 名前や検索の文字のように再生で流し込めない入力と、同じフレームに読む操作のためだけに使う
+// 再生で流し込めない文字の入力と一緒に読む、決める・戻る・消す操作のためだけに使う
 func ReadKeys(world w.World, table []Binding) (inputmapper.ActionID, bool) {
 	return Convert(world.Resources.Keyboard, table)
 }

@@ -198,12 +198,10 @@ linters:
             - "!**/internal/input/**"
             - "!**/internal/keybind/**"
             - "!**/internal/resources/resources.go"
-            - "!**/internal/states/dungeon.go"
-            - "!**/internal/states/dungeon_3d.go"
             - "!**/internal/maingame/game.go"
           deny:
             - pkg: "github.com/kijimaD/ruins/internal/input$"
-              desc: キー読み取りは keybind の束縛表を通す。例外はテキストチャンネルとカメラのみ
+              desc: キー読み取りは keybind の束縛表を通す。例外はデバッグの表示の切り替えと、キーボードを world へ入れる resources のみ
             - pkg: "github.com/hajimehoshi/ebiten/v2/inpututil"
               desc: 生のキー状態 API はデバイス層 internal/input に閉じる
         # engine はゲーム基盤。ドメインに依存させない
