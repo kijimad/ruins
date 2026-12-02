@@ -70,7 +70,7 @@ func BenchmarkDungeonFrame(b *testing.B) {
 	}
 }
 
-// BenchmarkTurn は実ダンジョンで1ゲームターン全体の実時間を測る。InputSource に待機アクションを流し、
+// BenchmarkTurn は実ダンジョンで1ゲームターン全体の実時間を測る。Input.Source に待機アクションを流し、
 // 入力処理も TurnSystem も含む実フレーム sm.Update を、ターン番号が1つ進むまで回す。内部を直接いじらず
 // 実プレイと同じ経路でターンを進めるので、入力・行動・AI・ターン末を丸ごと計測できる。
 //
