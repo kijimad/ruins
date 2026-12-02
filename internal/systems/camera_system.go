@@ -1,7 +1,6 @@
 package systems
 
 import (
-	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -9,7 +8,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// CameraSystem はカメラの追従とズーム処理を行う
+// CameraSystem はカメラをプレイヤーの位置へ合わせる
 type CameraSystem struct{}
 
 // String はシステム名を返す
@@ -18,7 +17,7 @@ func (sys CameraSystem) String() string {
 	return "CameraSystem"
 }
 
-// Update はカメラの追従とズーム処理を行う
+// Update はカメラをプレイヤーの位置へ合わせる
 // w.Updater interfaceを実装
 func (sys *CameraSystem) Update(world w.World) error {
 	var playerGridElement *gc.GridElement
@@ -30,7 +29,6 @@ func (sys *CameraSystem) Update(world w.World) error {
 		playerGridElement = world.Components.GridElement.Get(entity)
 	}
 
-	// カメラのズーム処理と追従処理
 	camera := query.GetPlayerCamera(world)
 	if camera == nil {
 		return nil
@@ -43,29 +41,5 @@ func (sys *CameraSystem) Update(world w.World) error {
 
 	// カメラ位置を目標位置に即座にスナップする
 	camera.Pos = camera.Target
-
-	// ズーム率変更
-	// 参考: https://ebitengine.org/ja/examples/isometric.html
-	var scrollY float64
-	switch {
-	case ebiten.IsKeyPressed(ebiten.KeyPageDown):
-		scrollY = -0.25
-	case ebiten.IsKeyPressed(ebiten.KeyPageUp):
-		scrollY = 0.25
-	default:
-		_, scrollY = ebiten.Wheel()
-		if scrollY < -1 {
-			scrollY = -1
-		} else if scrollY > 1 {
-			scrollY = 1
-		}
-	}
-	camera.ScaleTo += scrollY * (camera.ScaleTo / 7)
-
-	// ズーム率の範囲制限
-	camera.ScaleTo = min(max(camera.ScaleTo, gc.CameraMinScale), gc.CameraMaxScale)
-
-	// ズームも滑らかに追従
-	camera.Scale = camera.ScaleTo
 	return nil
 }

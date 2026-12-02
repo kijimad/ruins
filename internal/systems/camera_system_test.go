@@ -23,8 +23,7 @@ func TestCameraSystem_SnapsToPlayerPosition(t *testing.T) {
 	// カメラの初期位置は原点
 	cameraEntity := world.ECS.NewEntity()
 	camera := &gc.Camera{
-		Scale:   1.0,
-		ScaleTo: 1.0,
+		Scale: 1.0,
 	}
 	world.Components.Camera.Add(cameraEntity, camera)
 
@@ -49,10 +48,9 @@ func TestCameraSystem_NoPlayer(t *testing.T) {
 	initialY := 200.0
 	cameraEntity := world.ECS.NewEntity()
 	camera := &gc.Camera{
-		Scale:   1.0,
-		ScaleTo: 1.0,
-		Pos:     consts.Coord[consts.WorldPixel]{X: consts.WorldPixel(initialX), Y: consts.WorldPixel(initialY)},
-		Target:  consts.Coord[consts.WorldPixel]{X: consts.WorldPixel(initialX), Y: consts.WorldPixel(initialY)},
+		Scale:  1.0,
+		Pos:    consts.Coord[consts.WorldPixel]{X: consts.WorldPixel(initialX), Y: consts.WorldPixel(initialY)},
+		Target: consts.Coord[consts.WorldPixel]{X: consts.WorldPixel(initialX), Y: consts.WorldPixel(initialY)},
 	}
 	world.Components.Camera.Add(cameraEntity, camera)
 
@@ -65,7 +63,7 @@ func TestCameraSystem_NoPlayer(t *testing.T) {
 }
 
 // TestCameraSystem_NoCamera はカメラエンティティが1つも無くてもUpdateがエラーなく早期returnすることを固定する。
-// ズーム処理の手前でnil判定しているので、カメラが見つからない間はプレイヤーがいても何も壊れない。
+// カメラが見つからない間は、プレイヤーがいても何も壊れない。
 func TestCameraSystem_NoCamera(t *testing.T) {
 	t.Parallel()
 
@@ -86,7 +84,7 @@ func TestCameraSystem_FollowsPlayerMovement(t *testing.T) {
 	require.NoError(t, err)
 
 	cameraEntity := world.ECS.NewEntity()
-	camera := &gc.Camera{Scale: 1.0, ScaleTo: 1.0}
+	camera := &gc.Camera{Scale: 1.0}
 	world.Components.Camera.Add(cameraEntity, camera)
 
 	sys := &CameraSystem{}

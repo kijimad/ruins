@@ -9,13 +9,14 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/kijimaD/ruins/assets"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/config"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/crashreport"
 	es "github.com/kijimaD/ruins/internal/engine/states"
+	"github.com/kijimaD/ruins/internal/inputmapper"
+	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/loader"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/screeneffect"
@@ -72,6 +73,23 @@ func (game *MainGame) Layout(_, _ int) (int, int) {
 	return consts.GameWidth, consts.GameHeight
 }
 
+// actionToggleMonitor はパフォーマンスモニターの表示を切り替える操作
+const actionToggleMonitor inputmapper.ActionID = "toggle_monitor"
+
+// globalKeys は画面によらず読むキー。画面の表と別に読むので MustMerge では重なりを止められない。
+// F キーは画面の外の表だけが使い、そのことは internal/lintrule のテストが確かめる
+var globalKeys = keybind.MustMerge([]keybind.Binding{
+	{Key: ebiten.KeyF3, Press: keybind.PressJust, Action: actionToggleMonitor},
+})
+
+// toggleMonitor は画面によらず読むキーでモニターの表示を切り替える。
+// モニターは再生で切り替えるものではないので、入力元は見ずにキーボードから読む
+func toggleMonitor(in keybind.Input, cfg *config.Config) {
+	if _, ok := keybind.Convert(in.Keyboard, globalKeys); ok {
+		cfg.ShowMonitor = !cfg.ShowMonitor
+	}
+}
+
 // Update はゲームの更新処理を行う
 func (game *MainGame) Update() error {
 	defer crashreport.Guard()
@@ -80,11 +98,7 @@ func (game *MainGame) Update() error {
 
 	game.tickPlayTime()
 
-	// デバッグ表示をトグルする
-	if ebiten.IsKeyPressed(ebiten.KeyShift) && inpututil.IsKeyJustPressed(ebiten.KeyTab) {
-		// パフォーマンスモニターは攻略に関係ないのでトグルできてよい
-		game.World.Resources.Config.ShowMonitor = !game.World.Resources.Config.ShowMonitor
-	}
+	toggleMonitor(game.World.Resources.Input, game.World.Resources.Config)
 
 	if err := game.StateMachine.Update(game.World); err != nil {
 		return err

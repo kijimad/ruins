@@ -8,6 +8,8 @@ import (
 	"github.com/kijimaD/ruins/internal/config"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
+	"github.com/kijimaD/ruins/internal/input"
+	"github.com/kijimaD/ruins/internal/keybind"
 	gs "github.com/kijimaD/ruins/internal/states"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -88,4 +90,28 @@ func TestGetPerformanceInfo_GC実施後は経過時間を表示する(t *testing
 		info,
 	)
 	assert.NotContains(t, info, "N/A", "直前にGCしているのでLastGCはN/Aにならない")
+}
+
+func TestToggleMonitor(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		kb   input.MockKeyboard
+		want bool
+	}{
+		{"F3を押した瞬間に切り替わる", input.MockKeyboard{ebiten.KeyF3: 1}, true},
+		{"F3を押し続けても切り替え直さない", input.MockKeyboard{ebiten.KeyF3: 2}, false},
+		{"メニューのタブを戻すShift+Tabでは切り替わらない", input.MockKeyboard{ebiten.KeyShiftLeft: 1, ebiten.KeyTab: 1}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			cfg := &config.Config{}
+
+			toggleMonitor(keybind.Input{Keyboard: tt.kb}, cfg)
+
+			assert.Equal(t, tt.want, cfg.ShowMonitor)
+		})
+	}
 }
