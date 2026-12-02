@@ -111,7 +111,7 @@
 				
 				<option value="file27">github.com/kijimaD/ruins/internal/aiinput/errors.go (100.0%)</option>
 				
-				<option value="file28">github.com/kijimaD/ruins/internal/aiinput/planner.go (89.6%)</option>
+				<option value="file28">github.com/kijimaD/ruins/internal/aiinput/planner.go (91.0%)</option>
 				
 				<option value="file29">github.com/kijimaD/ruins/internal/aiinput/planner_solo.go (94.3%)</option>
 				
@@ -659,7 +659,7 @@
 				
 				<option value="file301">github.com/kijimaD/ruins/internal/systems/deployed_fuel.go (100.0%)</option>
 				
-				<option value="file302">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.8%)</option>
+				<option value="file302">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.3%)</option>
 				
 				<option value="file303">github.com/kijimaD/ruins/internal/systems/fatigue.go (100.0%)</option>
 				
@@ -6100,7 +6100,7 @@ func calculateMoveCandidates(delta consts.Coord[consts.Tile]) []consts.Coord[con
         case dy != 0:
                 <span class="cov8" title="1">moveY := consts.Tile(1)
                 if dy &lt; 0 </span>{
-                        <span class="cov0" title="0">moveY = -1
+                        <span class="cov8" title="1">moveY = -1
 </span>                }
                 <span class="cov8" title="1">candidates = append(candidates, consts.Coord[consts.Tile]{X: 0, Y: moveY})
                 candidates = append(candidates, consts.Coord[consts.Tile]{X: 1, Y: 0})
@@ -17554,8 +17554,6 @@ type StateWithTransition[T any] interface {
 
 import (
         "github.com/hajimehoshi/ebiten/v2"
-        "github.com/kijimaD/ruins/internal/config"
-        "github.com/kijimaD/ruins/internal/inputmapper"
 )
 
 // TransType is a transition type
@@ -17596,17 +17594,6 @@ type State[T any] interface {
         Update(world T) (Transition[T], error)
         // 描画
         Draw(world T, screen *ebiten.Image) error
-}
-
-// ActionHandler はActionベースの入力処理を行うステートのためのオプショナルインターフェース
-//   - HandleInput でキー入力をActionIDに変換
-//   - DoAction でActionIDを受け取ってステート遷移を返す
-type ActionHandler[T any] interface {
-        // HandleInput はキー入力をActionIDに変換する
-        HandleInput(cfg *config.Config) (inputmapper.ActionID, bool)
-
-        // DoAction はActionを実行してステート遷移を返す
-        DoAction(world T, action inputmapper.ActionID) (Transition[T], error)
 }
 
 // StateFactory はステートを作成するファクトリー関数の型
@@ -25972,8 +25959,8 @@ type MenuConfig struct {
 }
 
 // Model はメニュー1画面が Screen に対して満たす契約。UI 機構は持たず純粋な部品を提供する。
-// DoAction・ConsumeTransition は既存の ActionHandler・BaseState をそのまま使う。メニュー入力は
-// Screen が ReadInput で扱い、独自キーが要る state は KeyBindings の表で宣言する。
+// ConsumeTransition は BaseState をそのまま使う。メニュー入力は Screen が ReadInput で扱い、
+// 独自キーが要る state は KeyBindings の表で宣言する。
 // カーソル移動系は Screen が吸うので、DoAction には画面の意味を持つ Action だけが届く
 type Model[P any] interface {
         ConsumeTransition() es.Transition[w.World]
@@ -39683,7 +39670,6 @@ import (
         "unicode/utf8"
 
         "github.com/hajimehoshi/ebiten/v2"
-        "github.com/kijimaD/ruins/internal/config"
         "github.com/kijimaD/ruins/internal/consts"
         es "github.com/kijimaD/ruins/internal/engine/states"
         "github.com/kijimaD/ruins/internal/hooks"
@@ -39723,7 +39709,6 @@ func NewCharacterNamingState() (es.State[w.World], error) {
 // State interface ================
 
 var _ es.State[w.World] = &amp;CharacterNamingState{}
-var _ es.ActionHandler[w.World] = &amp;CharacterNamingState{}
 
 // OnPause はステートが一時停止される際に呼ばれる
 func (st *CharacterNamingState) OnPause(_ w.World) error { <span class="cov0" title="0">return nil }</span>
@@ -39777,7 +39762,7 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 </span>        }
 
         // 入力処理
-        <span class="cov8" title="1">if action, ok := st.HandleInput(world.Resources.Config); ok </span>{
+        <span class="cov8" title="1">if action, ok := st.HandleInput(); ok </span>{
                 <span class="cov0" title="0">if transition, err := st.DoAction(world, action); err != nil </span>{
                         <span class="cov0" title="0">return es.Transition[w.World]{}, err
 </span>                } else <span class="cov0" title="0">if transition.Type != es.TransNone </span>{
@@ -39838,7 +39823,7 @@ func (st *CharacterNamingState) Draw(_ w.World, screen *ebiten.Image) error {
 }
 
 // HandleInput はキー入力をActionに変換する
-func (st *CharacterNamingState) HandleInput(_ *config.Config) (inputmapper.ActionID, bool) {
+func (st *CharacterNamingState) HandleInput() (inputmapper.ActionID, bool) {
         <span class="cov8" title="1">keyboardInput := input.GetSharedKeyboardInput()
         if keyboardInput.IsEnterJustPressedOnce() </span>{
                 <span class="cov0" title="0">return inputmapper.ActionMenuSelect, true
@@ -49532,7 +49517,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
                         if !activity.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov0" title="0">return false
+                                <span class="cov8" title="1">return false
 </span>                        }
                 }
         }
