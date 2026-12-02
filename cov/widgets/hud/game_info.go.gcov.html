@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:01:19</td>
+            <td class="headerValue">2026-12-02 14:38:08</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -191,9 +191,9 @@
 <span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">           1 :         var glyph string</span></span>
 <span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">           1 :         switch arrow.Direction {</span></span>
 <span id="L131"><span class="lineNum">     131</span>              :         case TempDirectionUp:</span>
-<span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">           1 :                 glyph = consts.IconArrowUp</span></span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">           1 :                 glyph = theme.IconArrowUp</span></span>
 <span id="L133"><span class="lineNum">     133</span>              :         case TempDirectionDown:</span>
-<span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">           1 :                 glyph = consts.IconArrowDown</span></span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">           1 :                 glyph = theme.IconArrowDown</span></span>
 <span id="L135"><span class="lineNum">     135</span>              :         }</span>
 <span id="L136"><span class="lineNum">     136</span>              :         // VCenter で体温ゲージの縦中心にそろえる</span>
 <span id="L137"><span class="lineNum">     137</span> <span class="tlaGNC">           1 :         return &amp;uicore.Text{Value: glyph, Face: info.bodyFace, Color: arrow.Color, OutlineColor: theme.HUDTextOutline, VCenter: true, Align: uicore.AlignCenter}</span></span>

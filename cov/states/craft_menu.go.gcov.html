@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:01:19</td>
+            <td class="headerValue">2026-12-02 14:38:08</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -129,11 +129,11 @@
 <span id="L67"><span class="lineNum">      67</span>              : // DoAction はActionを実行する</span>
 <span id="L68"><span class="lineNum">      68</span>              : func (st *CraftMenuState) DoAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {</span>
 <span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :         switch action {</span></span>
-<span id="L70"><span class="lineNum">      70</span>              :         case inputmapper.ActionOpenDebugMenu:</span>
+<span id="L70"><span class="lineNum">      70</span>              :         case ActionOpenDebugMenu:</span>
 <span id="L71"><span class="lineNum">      71</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewDebugMenuState}}, nil</span></span>
 <span id="L72"><span class="lineNum">      72</span>              :         case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:</span>
 <span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransPop}, nil</span></span>
-<span id="L74"><span class="lineNum">      74</span>              :         case inputmapper.ActionOpenItemDetail:</span>
+<span id="L74"><span class="lineNum">      74</span>              :         case ActionOpenItemDetail:</span>
 <span id="L75"><span class="lineNum">      75</span> <span class="tlaUNC">           0 :                 st.detail.Open(world)</span></span>
 <span id="L76"><span class="lineNum">      76</span>              :         case inputmapper.ActionMenuSelect:</span>
 <span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">           1 :                 if err := st.craftSelected(world); err != nil {</span></span>

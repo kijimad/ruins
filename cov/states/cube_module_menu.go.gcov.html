@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:01:19</td>
+            <td class="headerValue">2026-12-02 14:38:08</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -276,7 +276,7 @@
 <span id="L214"><span class="lineNum">     214</span> <span class="tlaUNC">           0 :         switch action {</span></span>
 <span id="L215"><span class="lineNum">     215</span>              :         case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:</span>
 <span id="L216"><span class="lineNum">     216</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransPop}, nil</span></span>
-<span id="L217"><span class="lineNum">     217</span>              :         case inputmapper.ActionOpenItemDetail:</span>
+<span id="L217"><span class="lineNum">     217</span>              :         case ActionOpenItemDetail:</span>
 <span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 :                 st.detail.Open(world)</span></span>
 <span id="L219"><span class="lineNum">     219</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
 <span id="L220"><span class="lineNum">     220</span>              :         case inputmapper.ActionMenuSelect:</span>

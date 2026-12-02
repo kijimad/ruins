@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:01:19</td>
+            <td class="headerValue">2026-12-02 14:38:08</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -254,7 +254,7 @@
 <span id="L192"><span class="lineNum">     192</span> <span class="tlaGNC">           1 :         switch action {</span></span>
 <span id="L193"><span class="lineNum">     193</span>              :         case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:</span>
 <span id="L194"><span class="lineNum">     194</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransPop}, nil</span></span>
-<span id="L195"><span class="lineNum">     195</span>              :         case inputmapper.ActionOpenItemDetail:</span>
+<span id="L195"><span class="lineNum">     195</span>              :         case ActionOpenItemDetail:</span>
 <span id="L196"><span class="lineNum">     196</span> <span class="tlaUNC">           0 :                 st.detail.Open(world)</span></span>
 <span id="L197"><span class="lineNum">     197</span>              :         case inputmapper.ActionMenuSelect:</span>
 <span id="L198"><span class="lineNum">     198</span>              :                 // 走査時の代表は消費されるので、次フレームの Fetch が新しい代表で一覧を組み直す</span>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:01:19</td>
+            <td class="headerValue">2026-12-02 14:38:08</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -156,7 +156,7 @@
 <span id="L94"><span class="lineNum">      94</span>              :         {Key: ebiten.KeyEscape, Action: inputmapper.ActionCloseMenu},</span>
 <span id="L95"><span class="lineNum">      95</span>              :         {Key: ebiten.KeyTab, Shift: keybind.ShiftRequired, Action: inputmapper.ActionMenuTabPrev},</span>
 <span id="L96"><span class="lineNum">      96</span>              :         {Key: ebiten.KeyTab, Action: inputmapper.ActionMenuTabNext},</span>
-<span id="L97"><span class="lineNum">      97</span>              :         {Key: ebiten.KeyEnter, Action: inputmapper.ActionShoot},</span>
+<span id="L97"><span class="lineNum">      97</span>              :         {Key: ebiten.KeyEnter, Action: ActionShoot},</span>
 <span id="L98"><span class="lineNum">      98</span>              : }</span>
 <span id="L99"><span class="lineNum">      99</span>              : </span>
 <span id="L100"><span class="lineNum">     100</span>              : // doAction はActionIDを実行する</span>
@@ -177,7 +177,7 @@
 <span id="L115"><span class="lineNum">     115</span> <span class="tlaUNC">           0 :                         st.updateTargetCache(world)</span></span>
 <span id="L116"><span class="lineNum">     116</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L117"><span class="lineNum">     117</span>              : </span>
-<span id="L118"><span class="lineNum">     118</span>              :         case inputmapper.ActionShoot:</span>
+<span id="L118"><span class="lineNum">     118</span>              :         case ActionShoot:</span>
 <span id="L119"><span class="lineNum">     119</span> <span class="tlaUNC">           0 :                 if len(st.enemies) &gt; 0 {</span></span>
 <span id="L120"><span class="lineNum">     120</span> <span class="tlaUNC">           0 :                         playerEntity, err := query.GetPlayerEntity(world)</span></span>
 <span id="L121"><span class="lineNum">     121</span> <span class="tlaUNC">           0 :                         if err != nil {</span></span>
@@ -347,7 +347,7 @@
 <span id="L285"><span class="lineNum">     285</span>              : type ShootMode struct{}</span>
 <span id="L286"><span class="lineNum">     286</span>              : </span>
 <span id="L287"><span class="lineNum">     287</span>              : // shootBindings は射撃の束縛。狙う画面の共通の束縛に、R のリロードを足す</span>
-<span id="L288"><span class="lineNum">     288</span>              : var shootBindings = append(slices.Clone(targetingBindings), keybind.Binding{Key: ebiten.KeyR, Action: inputmapper.ActionReload})</span>
+<span id="L288"><span class="lineNum">     288</span>              : var shootBindings = append(slices.Clone(targetingBindings), keybind.Binding{Key: ebiten.KeyR, Action: ActionReload})</span>
 <span id="L289"><span class="lineNum">     289</span>              : </span>
 <span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 : func (ShootMode) bindings() []keybind.Binding { return shootBindings }</span></span>
 <span id="L291"><span class="lineNum">     291</span>              : </span>
@@ -365,7 +365,7 @@
 <span id="L303"><span class="lineNum">     303</span> <span class="tlaUNC">           0 : }</span></span>
 <span id="L304"><span class="lineNum">     304</span>              : </span>
 <span id="L305"><span class="lineNum">     305</span>              : func (ShootMode) handle(world w.World, player ecs.Entity, action inputmapper.ActionID) (bool, error) {</span>
-<span id="L306"><span class="lineNum">     306</span> <span class="tlaUNC">           0 :         if action != inputmapper.ActionReload {</span></span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaUNC">           0 :         if action != ActionReload {</span></span>
 <span id="L307"><span class="lineNum">     307</span> <span class="tlaUNC">           0 :                 return false, nil</span></span>
 <span id="L308"><span class="lineNum">     308</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L309"><span class="lineNum">     309</span> <span class="tlaUNC">           0 :         _, err := activity.Execute(activity.NewReloadActivity(player, world), player, world)</span></span>

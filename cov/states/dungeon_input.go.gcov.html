@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:01:19</td>
+            <td class="headerValue">2026-12-02 14:38:08</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -92,42 +92,42 @@
 <span id="L30"><span class="lineNum">      30</span>              : // 全行の条件は互いに素で行順に意味は無い</span>
 <span id="L31"><span class="lineNum">      31</span>              : var dungeonBindings = []keybind.Binding{</span>
 <span id="L32"><span class="lineNum">      32</span>              :         // モーダル開閉</span>
-<span id="L33"><span class="lineNum">      33</span>              :         {Key: ebiten.KeyM, Action: inputmapper.ActionOpenDungeonMenu, Label: &quot;Menu&quot;},</span>
-<span id="L34"><span class="lineNum">      34</span>              :         {Key: ebiten.KeySpace, Action: inputmapper.ActionOpenInteractionMenu, Label: &quot;Interact&quot;},</span>
+<span id="L33"><span class="lineNum">      33</span>              :         {Key: ebiten.KeyM, Action: ActionOpenDungeonMenu, Label: &quot;Menu&quot;},</span>
+<span id="L34"><span class="lineNum">      34</span>              :         {Key: ebiten.KeySpace, Action: ActionOpenInteractionMenu, Label: &quot;Interact&quot;},</span>
 <span id="L35"><span class="lineNum">      35</span>              :         // 視界情報表示。調べる X すなわち Shift+x へ X を譲り、フィールド情報は L に置く</span>
-<span id="L36"><span class="lineNum">      36</span>              :         {Key: ebiten.KeyL, Action: inputmapper.ActionOpenFieldInfo, Label: &quot;Field info&quot;},</span>
-<span id="L37"><span class="lineNum">      37</span>              :         {Key: ebiten.KeyN, Action: inputmapper.ActionOpenOverworldMap, Label: &quot;Map&quot;},</span>
-<span id="L38"><span class="lineNum">      38</span>              :         {Key: ebiten.KeyF, Action: inputmapper.ActionShoot, Label: &quot;Shoot&quot;},</span>
-<span id="L39"><span class="lineNum">      39</span>              :         {Key: ebiten.KeyS, Action: inputmapper.ActionAttack, Label: &quot;Attack&quot;},</span>
-<span id="L40"><span class="lineNum">      40</span>              :         {Key: ebiten.KeyG, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionPickup, Label: &quot;Pick up&quot;},</span>
-<span id="L41"><span class="lineNum">      41</span>              :         {Key: ebiten.KeyG, Shift: keybind.ShiftRequired, Action: inputmapper.ActionPickupMenu, Label: &quot;Pickup menu&quot;},</span>
+<span id="L36"><span class="lineNum">      36</span>              :         {Key: ebiten.KeyL, Action: ActionOpenFieldInfo, Label: &quot;Field info&quot;},</span>
+<span id="L37"><span class="lineNum">      37</span>              :         {Key: ebiten.KeyN, Action: ActionOpenOverworldMap, Label: &quot;Map&quot;},</span>
+<span id="L38"><span class="lineNum">      38</span>              :         {Key: ebiten.KeyF, Action: ActionShoot, Label: &quot;Shoot&quot;},</span>
+<span id="L39"><span class="lineNum">      39</span>              :         {Key: ebiten.KeyS, Action: ActionAttack, Label: &quot;Attack&quot;},</span>
+<span id="L40"><span class="lineNum">      40</span>              :         {Key: ebiten.KeyG, Shift: keybind.ShiftForbidden, Action: ActionPickup, Label: &quot;Pick up&quot;},</span>
+<span id="L41"><span class="lineNum">      41</span>              :         {Key: ebiten.KeyG, Shift: keybind.ShiftRequired, Action: ActionPickupMenu, Label: &quot;Pickup menu&quot;},</span>
 <span id="L42"><span class="lineNum">      42</span>              :         // 動詞タブ画面への直達。調べる X は Shift+x で区別する</span>
-<span id="L43"><span class="lineNum">      43</span>              :         {Key: ebiten.KeyX, Shift: keybind.ShiftRequired, Action: inputmapper.ActionVerbExamine, Label: &quot;Inspect&quot;},</span>
-<span id="L44"><span class="lineNum">      44</span>              :         {Key: ebiten.KeyD, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionVerbPlace, Label: &quot;Drop&quot;},</span>
-<span id="L45"><span class="lineNum">      45</span>              :         {Key: ebiten.KeyD, Shift: keybind.ShiftRequired, Action: inputmapper.ActionVerbDisassemble, Label: &quot;Disassemble&quot;},</span>
-<span id="L46"><span class="lineNum">      46</span>              :         {Key: ebiten.KeyE, Action: inputmapper.ActionVerbConsume, Label: &quot;Eat&quot;},</span>
-<span id="L47"><span class="lineNum">      47</span>              :         {Key: ebiten.KeyR, Action: inputmapper.ActionVerbRead, Label: &quot;Read&quot;},</span>
-<span id="L48"><span class="lineNum">      48</span>              :         {Key: ebiten.KeyT, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionVerbUse, Label: &quot;Use&quot;},</span>
-<span id="L49"><span class="lineNum">      49</span>              :         {Key: ebiten.KeyT, Shift: keybind.ShiftRequired, Action: inputmapper.ActionVerbThrow, Label: &quot;Throw&quot;},</span>
-<span id="L50"><span class="lineNum">      50</span>              :         {Key: ebiten.KeyB, Action: inputmapper.ActionSleep, Label: &quot;Sleep&quot;},</span>
+<span id="L43"><span class="lineNum">      43</span>              :         {Key: ebiten.KeyX, Shift: keybind.ShiftRequired, Action: ActionVerbExamine, Label: &quot;Inspect&quot;},</span>
+<span id="L44"><span class="lineNum">      44</span>              :         {Key: ebiten.KeyD, Shift: keybind.ShiftForbidden, Action: ActionVerbPlace, Label: &quot;Drop&quot;},</span>
+<span id="L45"><span class="lineNum">      45</span>              :         {Key: ebiten.KeyD, Shift: keybind.ShiftRequired, Action: ActionVerbDisassemble, Label: &quot;Disassemble&quot;},</span>
+<span id="L46"><span class="lineNum">      46</span>              :         {Key: ebiten.KeyE, Action: ActionVerbConsume, Label: &quot;Eat&quot;},</span>
+<span id="L47"><span class="lineNum">      47</span>              :         {Key: ebiten.KeyR, Action: ActionVerbRead, Label: &quot;Read&quot;},</span>
+<span id="L48"><span class="lineNum">      48</span>              :         {Key: ebiten.KeyT, Shift: keybind.ShiftForbidden, Action: ActionVerbUse, Label: &quot;Use&quot;},</span>
+<span id="L49"><span class="lineNum">      49</span>              :         {Key: ebiten.KeyT, Shift: keybind.ShiftRequired, Action: ActionVerbThrow, Label: &quot;Throw&quot;},</span>
+<span id="L50"><span class="lineNum">      50</span>              :         {Key: ebiten.KeyB, Action: ActionSleep, Label: &quot;Sleep&quot;},</span>
 <span id="L51"><span class="lineNum">      51</span>              :         // 移動。WASD は動詞へ空けるため矢印キーのみを使う。斜めへは視点を回してから直進する</span>
-<span id="L52"><span class="lineNum">      52</span>              :         {Key: ebiten.KeyUp, Press: keybind.PressRepeat, Action: inputmapper.ActionMoveNorth, Label: &quot;Move&quot;},</span>
-<span id="L53"><span class="lineNum">      53</span>              :         {Key: ebiten.KeyDown, Press: keybind.PressRepeat, Action: inputmapper.ActionMoveSouth, Label: &quot;Move&quot;},</span>
-<span id="L54"><span class="lineNum">      54</span>              :         {Key: ebiten.KeyLeft, Press: keybind.PressRepeat, Action: inputmapper.ActionMoveWest, Label: &quot;Move&quot;},</span>
-<span id="L55"><span class="lineNum">      55</span>              :         {Key: ebiten.KeyRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMoveEast, Label: &quot;Move&quot;},</span>
+<span id="L52"><span class="lineNum">      52</span>              :         {Key: ebiten.KeyUp, Press: keybind.PressRepeat, Action: ActionMoveNorth, Label: &quot;Move&quot;},</span>
+<span id="L53"><span class="lineNum">      53</span>              :         {Key: ebiten.KeyDown, Press: keybind.PressRepeat, Action: ActionMoveSouth, Label: &quot;Move&quot;},</span>
+<span id="L54"><span class="lineNum">      54</span>              :         {Key: ebiten.KeyLeft, Press: keybind.PressRepeat, Action: ActionMoveWest, Label: &quot;Move&quot;},</span>
+<span id="L55"><span class="lineNum">      55</span>              :         {Key: ebiten.KeyRight, Press: keybind.PressRepeat, Action: ActionMoveEast, Label: &quot;Move&quot;},</span>
 <span id="L56"><span class="lineNum">      56</span>              :         // 視点回転。左の Z を反時計回り、右の C を時計回りにしてキーの左右と回る向きをそろえる。</span>
 <span id="L57"><span class="lineNum">      57</span>              :         // JIS でズレる記号は避ける</span>
-<span id="L58"><span class="lineNum">      58</span>              :         {Key: ebiten.KeyZ, Action: inputmapper.ActionRotateLeft, Label: &quot;Rotate&quot;},</span>
-<span id="L59"><span class="lineNum">      59</span>              :         {Key: ebiten.KeyC, Action: inputmapper.ActionRotateRight, Label: &quot;Rotate&quot;},</span>
+<span id="L58"><span class="lineNum">      58</span>              :         {Key: ebiten.KeyZ, Action: ActionRotateLeft, Label: &quot;Rotate&quot;},</span>
+<span id="L59"><span class="lineNum">      59</span>              :         {Key: ebiten.KeyC, Action: ActionRotateRight, Label: &quot;Rotate&quot;},</span>
 <span id="L60"><span class="lineNum">      60</span>              :         // 待機・足元の相互作用</span>
-<span id="L61"><span class="lineNum">      61</span>              :         {Key: ebiten.KeyPeriod, Press: keybind.PressRepeat, Action: inputmapper.ActionWait, Label: &quot;Wait&quot;},</span>
-<span id="L62"><span class="lineNum">      62</span>              :         {Key: ebiten.KeyEnter, Action: inputmapper.ActionInteract, Label: &quot;Use here&quot;},</span>
+<span id="L61"><span class="lineNum">      61</span>              :         {Key: ebiten.KeyPeriod, Press: keybind.PressRepeat, Action: ActionWait, Label: &quot;Wait&quot;},</span>
+<span id="L62"><span class="lineNum">      62</span>              :         {Key: ebiten.KeyEnter, Action: ActionInteract, Label: &quot;Use here&quot;},</span>
 <span id="L63"><span class="lineNum">      63</span>              :         // 手持ち欄の切り替え。同じラベルの連続行なのでヒントでは 12345 と連結される</span>
-<span id="L64"><span class="lineNum">      64</span>              :         {Key: ebiten.Key1, Action: inputmapper.ActionSwitchHandSlot1, Label: &quot;Hand slot&quot;},</span>
-<span id="L65"><span class="lineNum">      65</span>              :         {Key: ebiten.Key2, Action: inputmapper.ActionSwitchHandSlot2, Label: &quot;Hand slot&quot;},</span>
-<span id="L66"><span class="lineNum">      66</span>              :         {Key: ebiten.Key3, Action: inputmapper.ActionSwitchHandSlot3, Label: &quot;Hand slot&quot;},</span>
-<span id="L67"><span class="lineNum">      67</span>              :         {Key: ebiten.Key4, Action: inputmapper.ActionSwitchHandSlot4, Label: &quot;Hand slot&quot;},</span>
-<span id="L68"><span class="lineNum">      68</span>              :         {Key: ebiten.Key5, Action: inputmapper.ActionSwitchHandSlot5, Label: &quot;Hand slot&quot;},</span>
+<span id="L64"><span class="lineNum">      64</span>              :         {Key: ebiten.Key1, Action: ActionSwitchHandSlot1, Label: &quot;Hand slot&quot;},</span>
+<span id="L65"><span class="lineNum">      65</span>              :         {Key: ebiten.Key2, Action: ActionSwitchHandSlot2, Label: &quot;Hand slot&quot;},</span>
+<span id="L66"><span class="lineNum">      66</span>              :         {Key: ebiten.Key3, Action: ActionSwitchHandSlot3, Label: &quot;Hand slot&quot;},</span>
+<span id="L67"><span class="lineNum">      67</span>              :         {Key: ebiten.Key4, Action: ActionSwitchHandSlot4, Label: &quot;Hand slot&quot;},</span>
+<span id="L68"><span class="lineNum">      68</span>              :         {Key: ebiten.Key5, Action: ActionSwitchHandSlot5, Label: &quot;Hand slot&quot;},</span>
 <span id="L69"><span class="lineNum">      69</span>              :         // キー一覧ヘルプ</span>
 <span id="L70"><span class="lineNum">      70</span>              :         {Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Action: inputmapper.ActionOpenKeyHelp, Label: &quot;Help&quot;},</span>
 <span id="L71"><span class="lineNum">      71</span>              : }</span>
@@ -136,7 +136,7 @@
 <span id="L74"><span class="lineNum">      74</span>              : // Slash はキー一覧ヘルプの Shift+Slash とキーを共有するので Shift 無しに限定する。</span>
 <span id="L75"><span class="lineNum">      75</span>              : // 条件が重なれば MustMerge が構築時に拒否する</span>
 <span id="L76"><span class="lineNum">      76</span>              : var dungeonDebugBindings = []keybind.Binding{</span>
-<span id="L77"><span class="lineNum">      77</span>              :         {Key: ebiten.KeySlash, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionOpenDebugMenu},</span>
+<span id="L77"><span class="lineNum">      77</span>              :         {Key: ebiten.KeySlash, Shift: keybind.ShiftForbidden, Action: ActionOpenDebugMenu},</span>
 <span id="L78"><span class="lineNum">      78</span>              : }</span>
 <span id="L79"><span class="lineNum">      79</span>              : </span>
 <span id="L80"><span class="lineNum">      80</span>              : // dungeonTable と dungeonDebugTable は合成済みの束縛表。デバッグ設定で使う表ごと分け、</span>
@@ -166,9 +166,9 @@
 <span id="L104"><span class="lineNum">     104</span>              : func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {</span>
 <span id="L105"><span class="lineNum">     105</span>              :         // UI系アクションは常に実行可能</span>
 <span id="L106"><span class="lineNum">     106</span> <span class="tlaGNC">           1 :         switch action {</span></span>
-<span id="L107"><span class="lineNum">     107</span>              :         case inputmapper.ActionOpenDungeonMenu, inputmapper.ActionOpenDebugMenu, inputmapper.ActionOpenInventory, inputmapper.ActionOpenInteractionMenu, inputmapper.ActionOpenFieldInfo, inputmapper.ActionOpenOverworldMap, inputmapper.ActionOpenKeyHelp, inputmapper.ActionShoot,</span>
-<span id="L108"><span class="lineNum">     108</span>              :                 inputmapper.ActionVerbExamine, inputmapper.ActionVerbPlace, inputmapper.ActionVerbConsume, inputmapper.ActionVerbRead, inputmapper.ActionVerbUse, inputmapper.ActionVerbDisassemble, inputmapper.ActionVerbThrow,</span>
-<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">           1 :                 inputmapper.ActionRotateLeft, inputmapper.ActionRotateRight:</span></span>
+<span id="L107"><span class="lineNum">     107</span>              :         case ActionOpenDungeonMenu, ActionOpenDebugMenu, ActionOpenInventory, ActionOpenInteractionMenu, ActionOpenFieldInfo, ActionOpenOverworldMap, inputmapper.ActionOpenKeyHelp, ActionShoot,</span>
+<span id="L108"><span class="lineNum">     108</span>              :                 ActionVerbExamine, ActionVerbPlace, ActionVerbConsume, ActionVerbRead, ActionVerbUse, ActionVerbDisassemble, ActionVerbThrow,</span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">           1 :                 ActionRotateLeft, ActionRotateRight:</span></span>
 <span id="L110"><span class="lineNum">     110</span>              :                 // UI系と視点操作はターンを消費しないのでターンチェック不要</span>
 <span id="L111"><span class="lineNum">     111</span>              :         default:</span>
 <span id="L112"><span class="lineNum">     112</span>              :                 // ゲーム内アクション（移動、攻撃など）はターンチェックが必要</span>
@@ -183,18 +183,18 @@
 <span id="L121"><span class="lineNum">     121</span>              : </span>
 <span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 :         switch action {</span></span>
 <span id="L123"><span class="lineNum">     123</span>              :         // UI系アクション（ステート遷移）</span>
-<span id="L124"><span class="lineNum">     124</span>              :         case inputmapper.ActionOpenDungeonMenu:</span>
+<span id="L124"><span class="lineNum">     124</span>              :         case ActionOpenDungeonMenu:</span>
 <span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewDungeonMenuState}}, nil</span></span>
-<span id="L126"><span class="lineNum">     126</span>              :         case inputmapper.ActionOpenDebugMenu:</span>
+<span id="L126"><span class="lineNum">     126</span>              :         case ActionOpenDebugMenu:</span>
 <span id="L127"><span class="lineNum">     127</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewDebugMenuState}}, nil</span></span>
-<span id="L128"><span class="lineNum">     128</span>              :         case inputmapper.ActionOpenInventory:</span>
+<span id="L128"><span class="lineNum">     128</span>              :         case ActionOpenInventory:</span>
 <span id="L129"><span class="lineNum">     129</span>              :                 // 所持品は動詞タブ画面の調べるタブで一覧する</span>
 <span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewItemActionState(verbExamine)}}, nil</span></span>
-<span id="L131"><span class="lineNum">     131</span>              :         case inputmapper.ActionOpenInteractionMenu:</span>
+<span id="L131"><span class="lineNum">     131</span>              :         case ActionOpenInteractionMenu:</span>
 <span id="L132"><span class="lineNum">     132</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{</span></span>
 <span id="L133"><span class="lineNum">     133</span> <span class="tlaUNC">           0 :                         func() (es.State[w.World], error) { return NewInteractionMenuState(world) },</span></span>
 <span id="L134"><span class="lineNum">     134</span>              :                 }}, nil</span>
-<span id="L135"><span class="lineNum">     135</span>              :         case inputmapper.ActionOpenFieldInfo:</span>
+<span id="L135"><span class="lineNum">     135</span>              :         case ActionOpenFieldInfo:</span>
 <span id="L136"><span class="lineNum">     136</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{</span></span>
 <span id="L137"><span class="lineNum">     137</span> <span class="tlaUNC">           0 :                         func() (es.State[w.World], error) { return &amp;LookAroundState{}, nil },</span></span>
 <span id="L138"><span class="lineNum">     138</span>              :                 }}, nil</span>
@@ -202,7 +202,7 @@
 <span id="L140"><span class="lineNum">     140</span>              :                 // ダンジョン文脈のキー一覧を開く。表示は束縛表から導出する</span>
 <span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransPush,</span></span>
 <span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 :                         NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(dungeonTable)}}, nil</span></span>
-<span id="L143"><span class="lineNum">     143</span>              :         case inputmapper.ActionOpenOverworldMap:</span>
+<span id="L143"><span class="lineNum">     143</span>              :         case ActionOpenOverworldMap:</span>
 <span id="L144"><span class="lineNum">     144</span>              :                 // 地図は今まさにオーバーワールドにいるときだけ開く。ダンジョンやキューブ内部では</span>
 <span id="L145"><span class="lineNum">     145</span>              :                 // 帯が現ステージにないので無視する。State 属性の isSeamless でなく現ステージで判定する</span>
 <span id="L146"><span class="lineNum">     146</span> <span class="tlaUNC">           0 :                 if !query.IsOnOverworld(world) {</span></span>
@@ -211,19 +211,19 @@
 <span id="L149"><span class="lineNum">     149</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{</span></span>
 <span id="L150"><span class="lineNum">     150</span> <span class="tlaUNC">           0 :                         func() (es.State[w.World], error) { return &amp;OverworldMapState{}, nil },</span></span>
 <span id="L151"><span class="lineNum">     151</span>              :                 }}, nil</span>
-<span id="L152"><span class="lineNum">     152</span>              :         case inputmapper.ActionShoot:</span>
+<span id="L152"><span class="lineNum">     152</span>              :         case ActionShoot:</span>
 <span id="L153"><span class="lineNum">     153</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{</span></span>
 <span id="L154"><span class="lineNum">     154</span> <span class="tlaUNC">           0 :                         func() (es.State[w.World], error) { return NewTargetingState(ShootMode{}), nil },</span></span>
 <span id="L155"><span class="lineNum">     155</span>              :                 }}, nil</span>
-<span id="L156"><span class="lineNum">     156</span>              :         case inputmapper.ActionAttack:</span>
+<span id="L156"><span class="lineNum">     156</span>              :         case ActionAttack:</span>
 <span id="L157"><span class="lineNum">     157</span> <span class="tlaUNC">           0 :                 return startDirectionAction(world, attackAction(world))</span></span>
-<span id="L158"><span class="lineNum">     158</span>              :         case inputmapper.ActionPickup:</span>
+<span id="L158"><span class="lineNum">     158</span>              :         case ActionPickup:</span>
 <span id="L159"><span class="lineNum">     159</span> <span class="tlaUNC">           0 :                 return startPickup(world)</span></span>
-<span id="L160"><span class="lineNum">     160</span>              :         case inputmapper.ActionPickupMenu:</span>
+<span id="L160"><span class="lineNum">     160</span>              :         case ActionPickupMenu:</span>
 <span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">           1 :                 return startPickupMenu(world)</span></span>
-<span id="L162"><span class="lineNum">     162</span>              :         case inputmapper.ActionSleep:</span>
+<span id="L162"><span class="lineNum">     162</span>              :         case ActionSleep:</span>
 <span id="L163"><span class="lineNum">     163</span> <span class="tlaUNC">           0 :                 return st.handleSleep(world)</span></span>
-<span id="L164"><span class="lineNum">     164</span>              :         case inputmapper.ActionVerbExamine, inputmapper.ActionVerbPlace, inputmapper.ActionVerbConsume, inputmapper.ActionVerbRead, inputmapper.ActionVerbUse, inputmapper.ActionVerbDisassemble, inputmapper.ActionVerbThrow:</span>
+<span id="L164"><span class="lineNum">     164</span>              :         case ActionVerbExamine, ActionVerbPlace, ActionVerbConsume, ActionVerbRead, ActionVerbUse, ActionVerbDisassemble, ActionVerbThrow:</span>
 <span id="L165"><span class="lineNum">     165</span> <span class="tlaUNC">           0 :                 verb, ok := verbByAction(action)</span></span>
 <span id="L166"><span class="lineNum">     166</span> <span class="tlaUNC">           0 :                 if !ok {</span></span>
 <span id="L167"><span class="lineNum">     167</span> <span class="tlaUNC">           0 :                         return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
@@ -231,41 +231,41 @@
 <span id="L169"><span class="lineNum">     169</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewItemActionState(verb)}}, nil</span></span>
 <span id="L170"><span class="lineNum">     170</span>              : </span>
 <span id="L171"><span class="lineNum">     171</span>              :         // 移動系アクション</span>
-<span id="L172"><span class="lineNum">     172</span>              :         case inputmapper.ActionMoveNorth:</span>
+<span id="L172"><span class="lineNum">     172</span>              :         case ActionMoveNorth:</span>
 <span id="L173"><span class="lineNum">     173</span> <span class="tlaGNC">           1 :                 if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionUp)); err != nil {</span></span>
 <span id="L174"><span class="lineNum">     174</span> <span class="tlaUNC">           0 :                         return es.Transition[w.World]{Type: es.TransNone}, err</span></span>
 <span id="L175"><span class="lineNum">     175</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
-<span id="L177"><span class="lineNum">     177</span>              :         case inputmapper.ActionMoveSouth:</span>
+<span id="L177"><span class="lineNum">     177</span>              :         case ActionMoveSouth:</span>
 <span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">           1 :                 if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionDown)); err != nil {</span></span>
 <span id="L179"><span class="lineNum">     179</span> <span class="tlaUNC">           0 :                         return es.Transition[w.World]{Type: es.TransNone}, err</span></span>
 <span id="L180"><span class="lineNum">     180</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L181"><span class="lineNum">     181</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
-<span id="L182"><span class="lineNum">     182</span>              :         case inputmapper.ActionMoveEast:</span>
+<span id="L182"><span class="lineNum">     182</span>              :         case ActionMoveEast:</span>
 <span id="L183"><span class="lineNum">     183</span> <span class="tlaGNC">           1 :                 if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionRight)); err != nil {</span></span>
 <span id="L184"><span class="lineNum">     184</span> <span class="tlaUNC">           0 :                         return es.Transition[w.World]{Type: es.TransNone}, err</span></span>
 <span id="L185"><span class="lineNum">     185</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
-<span id="L187"><span class="lineNum">     187</span>              :         case inputmapper.ActionMoveWest:</span>
+<span id="L187"><span class="lineNum">     187</span>              :         case ActionMoveWest:</span>
 <span id="L188"><span class="lineNum">     188</span> <span class="tlaGNC">           1 :                 if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionLeft)); err != nil {</span></span>
 <span id="L189"><span class="lineNum">     189</span> <span class="tlaUNC">           0 :                         return es.Transition[w.World]{Type: es.TransNone}, err</span></span>
 <span id="L190"><span class="lineNum">     190</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L191"><span class="lineNum">     191</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
 <span id="L192"><span class="lineNum">     192</span>              :         // 視点回転。回してから直進すると斜めの world 方向へ動ける</span>
-<span id="L193"><span class="lineNum">     193</span>              :         case inputmapper.ActionRotateLeft:</span>
+<span id="L193"><span class="lineNum">     193</span>              :         case ActionRotateLeft:</span>
 <span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">           1 :                 st.three.rotate(world, 1)</span></span>
 <span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
-<span id="L196"><span class="lineNum">     196</span>              :         case inputmapper.ActionRotateRight:</span>
+<span id="L196"><span class="lineNum">     196</span>              :         case ActionRotateRight:</span>
 <span id="L197"><span class="lineNum">     197</span> <span class="tlaUNC">           0 :                 st.three.rotate(world, -1)</span></span>
 <span id="L198"><span class="lineNum">     198</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
-<span id="L199"><span class="lineNum">     199</span>              :         case inputmapper.ActionWait:</span>
+<span id="L199"><span class="lineNum">     199</span>              :         case ActionWait:</span>
 <span id="L200"><span class="lineNum">     200</span> <span class="tlaUNC">           0 :                 if err := activity.ExecuteWaitAction(world); err != nil {</span></span>
 <span id="L201"><span class="lineNum">     201</span> <span class="tlaUNC">           0 :                         return es.Transition[w.World]{Type: es.TransNone}, err</span></span>
 <span id="L202"><span class="lineNum">     202</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L203"><span class="lineNum">     203</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
 <span id="L204"><span class="lineNum">     204</span>              : </span>
 <span id="L205"><span class="lineNum">     205</span>              :         // 相互作用系アクション</span>
-<span id="L206"><span class="lineNum">     206</span>              :         case inputmapper.ActionInteract:</span>
+<span id="L206"><span class="lineNum">     206</span>              :         case ActionInteract:</span>
 <span id="L207"><span class="lineNum">     207</span> <span class="tlaUNC">           0 :                 actions := GetSameTileManualActions(world)</span></span>
 <span id="L208"><span class="lineNum">     208</span> <span class="tlaUNC">           0 :                 switch len(actions) {</span></span>
 <span id="L209"><span class="lineNum">     209</span> <span class="tlaUNC">           0 :                 case 0:</span></span>
@@ -286,19 +286,19 @@
 <span id="L224"><span class="lineNum">     224</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
 <span id="L225"><span class="lineNum">     225</span>              : </span>
 <span id="L226"><span class="lineNum">     226</span>              :         // 手持ち欄の切り替え系アクション</span>
-<span id="L227"><span class="lineNum">     227</span>              :         case inputmapper.ActionSwitchHandSlot1:</span>
+<span id="L227"><span class="lineNum">     227</span>              :         case ActionSwitchHandSlot1:</span>
 <span id="L228"><span class="lineNum">     228</span> <span class="tlaGNC">           1 :                 st.switchHandSlot(world, gc.SlotHand1)</span></span>
 <span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
-<span id="L230"><span class="lineNum">     230</span>              :         case inputmapper.ActionSwitchHandSlot2:</span>
+<span id="L230"><span class="lineNum">     230</span>              :         case ActionSwitchHandSlot2:</span>
 <span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">           1 :                 st.switchHandSlot(world, gc.SlotHand2)</span></span>
 <span id="L232"><span class="lineNum">     232</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
-<span id="L233"><span class="lineNum">     233</span>              :         case inputmapper.ActionSwitchHandSlot3:</span>
+<span id="L233"><span class="lineNum">     233</span>              :         case ActionSwitchHandSlot3:</span>
 <span id="L234"><span class="lineNum">     234</span> <span class="tlaUNC">           0 :                 st.switchHandSlot(world, gc.SlotHand3)</span></span>
 <span id="L235"><span class="lineNum">     235</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
-<span id="L236"><span class="lineNum">     236</span>              :         case inputmapper.ActionSwitchHandSlot4:</span>
+<span id="L236"><span class="lineNum">     236</span>              :         case ActionSwitchHandSlot4:</span>
 <span id="L237"><span class="lineNum">     237</span> <span class="tlaUNC">           0 :                 st.switchHandSlot(world, gc.SlotHand4)</span></span>
 <span id="L238"><span class="lineNum">     238</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
-<span id="L239"><span class="lineNum">     239</span>              :         case inputmapper.ActionSwitchHandSlot5:</span>
+<span id="L239"><span class="lineNum">     239</span>              :         case ActionSwitchHandSlot5:</span>
 <span id="L240"><span class="lineNum">     240</span> <span class="tlaUNC">           0 :                 st.switchHandSlot(world, gc.SlotHand5)</span></span>
 <span id="L241"><span class="lineNum">     241</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>
 <span id="L242"><span class="lineNum">     242</span>              : </span>

@@ -19013,8 +19013,8 @@ import (
         "strings"
 
         "github.com/hajimehoshi/ebiten/v2"
-        "github.com/kijimaD/ruins/internal/consts"
         "github.com/kijimaD/ruins/internal/inputmapper"
+        "github.com/kijimaD/ruins/internal/widgets/theme"
         w "github.com/kijimaD/ruins/internal/world"
         "github.com/kijimaD/ruins/internal/world/query"
 )
@@ -19092,11 +19092,11 @@ func HelpHint(world w.World) string {
 // フォント合成の倍率差でサイズが割れるのを防ぐ。キーキャップの箱は描画側が一律に敷く
 func KeyTokens(b Binding) []string {
         <span class="cov8" title="1">if b.Key == ebiten.KeySlash &amp;&amp; b.Shift == ShiftRequired </span>{
-                <span class="cov8" title="1">return []string{consts.IconQuestion}
+                <span class="cov8" title="1">return []string{theme.IconQuestion}
 </span>        }
         <span class="cov8" title="1">keycap := keyToken(b.Key)
         if b.Shift == ShiftRequired </span>{
-                <span class="cov8" title="1">return []string{consts.IconKeyShift, keycap}
+                <span class="cov8" title="1">return []string{theme.IconKeyShift, keycap}
 </span>        }
         <span class="cov8" title="1">return []string{keycap}</span>
 }
@@ -19105,31 +19105,31 @@ func KeyTokens(b Binding) []string {
 func keyToken(key ebiten.Key) string {
         // 数字キーは数字グリフで表す
         <span class="cov8" title="1">if key &gt;= ebiten.KeyDigit0 &amp;&amp; key &lt;= ebiten.KeyDigit9 </span>{
-                <span class="cov8" title="1">return string(consts.IconKeyDigitBase + rune(key-ebiten.KeyDigit0))
+                <span class="cov8" title="1">return string(theme.IconKeyDigitBase + rune(key-ebiten.KeyDigit0))
 </span>        }
         // 英字キーは英字グリフで表す
         <span class="cov8" title="1">if key &gt;= ebiten.KeyA &amp;&amp; key &lt;= ebiten.KeyZ </span>{
-                <span class="cov8" title="1">return string(consts.IconKeyAlphaBase + rune(key-ebiten.KeyA))
+                <span class="cov8" title="1">return string(theme.IconKeyAlphaBase + rune(key-ebiten.KeyA))
 </span>        }
         <span class="cov8" title="1">switch key </span>{
         case ebiten.KeyArrowLeft:
-                <span class="cov8" title="1">return consts.IconArrowLeft</span>
+                <span class="cov8" title="1">return theme.IconArrowLeft</span>
         case ebiten.KeyArrowRight:
-                <span class="cov8" title="1">return consts.IconArrowRight</span>
+                <span class="cov8" title="1">return theme.IconArrowRight</span>
         case ebiten.KeyArrowUp:
-                <span class="cov8" title="1">return consts.IconArrowUp</span>
+                <span class="cov8" title="1">return theme.IconArrowUp</span>
         case ebiten.KeyArrowDown:
-                <span class="cov8" title="1">return consts.IconArrowDown</span>
+                <span class="cov8" title="1">return theme.IconArrowDown</span>
         case ebiten.KeyEnter:
-                <span class="cov8" title="1">return consts.IconKeyEnter</span>
+                <span class="cov8" title="1">return theme.IconKeyEnter</span>
         case ebiten.KeyEscape:
-                <span class="cov8" title="1">return consts.IconKeyEsc</span>
+                <span class="cov8" title="1">return theme.IconKeyEsc</span>
         case ebiten.KeySpace:
-                <span class="cov8" title="1">return consts.IconKeySpace</span>
+                <span class="cov8" title="1">return theme.IconKeySpace</span>
         case ebiten.KeyTab:
-                <span class="cov8" title="1">return consts.IconKeyTab</span>
+                <span class="cov8" title="1">return theme.IconKeyTab</span>
         case ebiten.KeyPeriod:
-                <span class="cov8" title="1">return consts.IconKeyDot</span>
+                <span class="cov8" title="1">return theme.IconKeyDot</span>
         default:
                 // 専用表記の無いキーは内部名をそのまま出す
                 <span class="cov0" title="0">return key.String()</span>
@@ -39504,7 +39504,6 @@ import (
         "unicode/utf8"
 
         "github.com/hajimehoshi/ebiten/v2"
-        "github.com/kijimaD/ruins/internal/consts"
         es "github.com/kijimaD/ruins/internal/engine/states"
         "github.com/kijimaD/ruins/internal/hooks"
         "github.com/kijimaD/ruins/internal/inputmapper"
@@ -39756,7 +39755,7 @@ func (st *CharacterNamingState) buildUI(world w.World) uicore.Drawable {
 </span>        }
         <span class="cov8" title="1">content.VCenter = true
 </span>
-        <span class="cov8" title="1">hint := consts.IconKeyEnter + " " + query.T(world, "Confirm") + " / " + consts.IconKeyEsc + " " + query.T(world, "Back")
+        <span class="cov8" title="1">hint := theme.IconKeyEnter + " " + query.T(world, "Confirm") + " / " + theme.IconKeyEsc + " " + query.T(world, "Back")
         return menuframe.FormScreen(world, res, query.T(world, "Name"), content, props.ErrorMessage, hint)</span>
 }
 </pre>
@@ -39892,7 +39891,7 @@ func (st *CharacterState) DoAction(world w.World, action inputmapper.ActionID) (
         <span class="cov8" title="1">switch action </span>{
         case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPop}, nil</span>
-        case inputmapper.ActionOpenItemDetail:
+        case ActionOpenItemDetail:
                 <span class="cov0" title="0">st.detail.Open(world)
                 return es.Transition[w.World]{Type: es.TransNone}, nil</span>
         case inputmapper.ActionMenuSelect:
@@ -40605,11 +40604,11 @@ func (st *CraftMenuState) KeyBindings() []keybind.Binding {
 // DoAction はActionを実行する
 func (st *CraftMenuState) DoAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
         <span class="cov8" title="1">switch action </span>{
-        case inputmapper.ActionOpenDebugMenu:
+        case ActionOpenDebugMenu:
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewDebugMenuState}}, nil</span>
         case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
                 <span class="cov8" title="1">return es.Transition[w.World]{Type: es.TransPop}, nil</span>
-        case inputmapper.ActionOpenItemDetail:
+        case ActionOpenItemDetail:
                 <span class="cov0" title="0">st.detail.Open(world)</span>
         case inputmapper.ActionMenuSelect:
                 <span class="cov8" title="1">if err := st.craftSelected(world); err != nil </span>{
@@ -41564,7 +41563,7 @@ func (st *CubeModuleSelectState) DoAction(world w.World, action inputmapper.Acti
         <span class="cov0" title="0">switch action </span>{
         case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPop}, nil</span>
-        case inputmapper.ActionOpenItemDetail:
+        case ActionOpenItemDetail:
                 <span class="cov0" title="0">st.detail.Open(world)
                 return es.Transition[w.World]{Type: es.TransNone}, nil</span>
         case inputmapper.ActionMenuSelect:
@@ -42078,10 +42077,10 @@ func directionOptions(world w.World, a directionAction) ([]directionOption, erro
         <span class="cov8" title="1">origin := world.Components.GridElement.Get(player).Coord
         var options []directionOption
         for _, o := range []directionOption{
-                {action: inputmapper.ActionMoveNorth, tile: origin.Add(gc.RotateScreenDir(gc.DirectionUp, yaw).GetDelta())},
-                {action: inputmapper.ActionMoveSouth, tile: origin.Add(gc.RotateScreenDir(gc.DirectionDown, yaw).GetDelta())},
-                {action: inputmapper.ActionMoveWest, tile: origin.Add(gc.RotateScreenDir(gc.DirectionLeft, yaw).GetDelta())},
-                {action: inputmapper.ActionMoveEast, tile: origin.Add(gc.RotateScreenDir(gc.DirectionRight, yaw).GetDelta())},
+                {action: ActionMoveNorth, tile: origin.Add(gc.RotateScreenDir(gc.DirectionUp, yaw).GetDelta())},
+                {action: ActionMoveSouth, tile: origin.Add(gc.RotateScreenDir(gc.DirectionDown, yaw).GetDelta())},
+                {action: ActionMoveWest, tile: origin.Add(gc.RotateScreenDir(gc.DirectionLeft, yaw).GetDelta())},
+                {action: ActionMoveEast, tile: origin.Add(gc.RotateScreenDir(gc.DirectionRight, yaw).GetDelta())},
 </span>        } {
                 <span class="cov8" title="1">if a.accepts(world, o.tile) </span>{
                         <span class="cov8" title="1">options = append(options, o)
@@ -42114,10 +42113,10 @@ func (st *DirectionSelectState) OnStop(_ w.World) error { <span class="cov0" tit
 // directionSelectBindings は方向選択の束縛表
 var directionSelectBindings = []keybind.Binding{
         {Key: ebiten.KeyEscape, Action: inputmapper.ActionCloseMenu},
-        {Key: ebiten.KeyUp, Action: inputmapper.ActionMoveNorth},
-        {Key: ebiten.KeyDown, Action: inputmapper.ActionMoveSouth},
-        {Key: ebiten.KeyLeft, Action: inputmapper.ActionMoveWest},
-        {Key: ebiten.KeyRight, Action: inputmapper.ActionMoveEast},
+        {Key: ebiten.KeyUp, Action: ActionMoveNorth},
+        {Key: ebiten.KeyDown, Action: ActionMoveSouth},
+        {Key: ebiten.KeyLeft, Action: ActionMoveWest},
+        {Key: ebiten.KeyRight, Action: ActionMoveEast},
 }
 
 // Update はステートの更新処理
@@ -43054,42 +43053,42 @@ import (
 // 全行の条件は互いに素で行順に意味は無い
 var dungeonBindings = []keybind.Binding{
         // モーダル開閉
-        {Key: ebiten.KeyM, Action: inputmapper.ActionOpenDungeonMenu, Label: "Menu"},
-        {Key: ebiten.KeySpace, Action: inputmapper.ActionOpenInteractionMenu, Label: "Interact"},
+        {Key: ebiten.KeyM, Action: ActionOpenDungeonMenu, Label: "Menu"},
+        {Key: ebiten.KeySpace, Action: ActionOpenInteractionMenu, Label: "Interact"},
         // 視界情報表示。調べる X すなわち Shift+x へ X を譲り、フィールド情報は L に置く
-        {Key: ebiten.KeyL, Action: inputmapper.ActionOpenFieldInfo, Label: "Field info"},
-        {Key: ebiten.KeyN, Action: inputmapper.ActionOpenOverworldMap, Label: "Map"},
-        {Key: ebiten.KeyF, Action: inputmapper.ActionShoot, Label: "Shoot"},
-        {Key: ebiten.KeyS, Action: inputmapper.ActionAttack, Label: "Attack"},
-        {Key: ebiten.KeyG, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionPickup, Label: "Pick up"},
-        {Key: ebiten.KeyG, Shift: keybind.ShiftRequired, Action: inputmapper.ActionPickupMenu, Label: "Pickup menu"},
+        {Key: ebiten.KeyL, Action: ActionOpenFieldInfo, Label: "Field info"},
+        {Key: ebiten.KeyN, Action: ActionOpenOverworldMap, Label: "Map"},
+        {Key: ebiten.KeyF, Action: ActionShoot, Label: "Shoot"},
+        {Key: ebiten.KeyS, Action: ActionAttack, Label: "Attack"},
+        {Key: ebiten.KeyG, Shift: keybind.ShiftForbidden, Action: ActionPickup, Label: "Pick up"},
+        {Key: ebiten.KeyG, Shift: keybind.ShiftRequired, Action: ActionPickupMenu, Label: "Pickup menu"},
         // 動詞タブ画面への直達。調べる X は Shift+x で区別する
-        {Key: ebiten.KeyX, Shift: keybind.ShiftRequired, Action: inputmapper.ActionVerbExamine, Label: "Inspect"},
-        {Key: ebiten.KeyD, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionVerbPlace, Label: "Drop"},
-        {Key: ebiten.KeyD, Shift: keybind.ShiftRequired, Action: inputmapper.ActionVerbDisassemble, Label: "Disassemble"},
-        {Key: ebiten.KeyE, Action: inputmapper.ActionVerbConsume, Label: "Eat"},
-        {Key: ebiten.KeyR, Action: inputmapper.ActionVerbRead, Label: "Read"},
-        {Key: ebiten.KeyT, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionVerbUse, Label: "Use"},
-        {Key: ebiten.KeyT, Shift: keybind.ShiftRequired, Action: inputmapper.ActionVerbThrow, Label: "Throw"},
-        {Key: ebiten.KeyB, Action: inputmapper.ActionSleep, Label: "Sleep"},
+        {Key: ebiten.KeyX, Shift: keybind.ShiftRequired, Action: ActionVerbExamine, Label: "Inspect"},
+        {Key: ebiten.KeyD, Shift: keybind.ShiftForbidden, Action: ActionVerbPlace, Label: "Drop"},
+        {Key: ebiten.KeyD, Shift: keybind.ShiftRequired, Action: ActionVerbDisassemble, Label: "Disassemble"},
+        {Key: ebiten.KeyE, Action: ActionVerbConsume, Label: "Eat"},
+        {Key: ebiten.KeyR, Action: ActionVerbRead, Label: "Read"},
+        {Key: ebiten.KeyT, Shift: keybind.ShiftForbidden, Action: ActionVerbUse, Label: "Use"},
+        {Key: ebiten.KeyT, Shift: keybind.ShiftRequired, Action: ActionVerbThrow, Label: "Throw"},
+        {Key: ebiten.KeyB, Action: ActionSleep, Label: "Sleep"},
         // 移動。WASD は動詞へ空けるため矢印キーのみを使う。斜めへは視点を回してから直進する
-        {Key: ebiten.KeyUp, Press: keybind.PressRepeat, Action: inputmapper.ActionMoveNorth, Label: "Move"},
-        {Key: ebiten.KeyDown, Press: keybind.PressRepeat, Action: inputmapper.ActionMoveSouth, Label: "Move"},
-        {Key: ebiten.KeyLeft, Press: keybind.PressRepeat, Action: inputmapper.ActionMoveWest, Label: "Move"},
-        {Key: ebiten.KeyRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMoveEast, Label: "Move"},
+        {Key: ebiten.KeyUp, Press: keybind.PressRepeat, Action: ActionMoveNorth, Label: "Move"},
+        {Key: ebiten.KeyDown, Press: keybind.PressRepeat, Action: ActionMoveSouth, Label: "Move"},
+        {Key: ebiten.KeyLeft, Press: keybind.PressRepeat, Action: ActionMoveWest, Label: "Move"},
+        {Key: ebiten.KeyRight, Press: keybind.PressRepeat, Action: ActionMoveEast, Label: "Move"},
         // 視点回転。左の Z を反時計回り、右の C を時計回りにしてキーの左右と回る向きをそろえる。
         // JIS でズレる記号は避ける
-        {Key: ebiten.KeyZ, Action: inputmapper.ActionRotateLeft, Label: "Rotate"},
-        {Key: ebiten.KeyC, Action: inputmapper.ActionRotateRight, Label: "Rotate"},
+        {Key: ebiten.KeyZ, Action: ActionRotateLeft, Label: "Rotate"},
+        {Key: ebiten.KeyC, Action: ActionRotateRight, Label: "Rotate"},
         // 待機・足元の相互作用
-        {Key: ebiten.KeyPeriod, Press: keybind.PressRepeat, Action: inputmapper.ActionWait, Label: "Wait"},
-        {Key: ebiten.KeyEnter, Action: inputmapper.ActionInteract, Label: "Use here"},
+        {Key: ebiten.KeyPeriod, Press: keybind.PressRepeat, Action: ActionWait, Label: "Wait"},
+        {Key: ebiten.KeyEnter, Action: ActionInteract, Label: "Use here"},
         // 手持ち欄の切り替え。同じラベルの連続行なのでヒントでは 12345 と連結される
-        {Key: ebiten.Key1, Action: inputmapper.ActionSwitchHandSlot1, Label: "Hand slot"},
-        {Key: ebiten.Key2, Action: inputmapper.ActionSwitchHandSlot2, Label: "Hand slot"},
-        {Key: ebiten.Key3, Action: inputmapper.ActionSwitchHandSlot3, Label: "Hand slot"},
-        {Key: ebiten.Key4, Action: inputmapper.ActionSwitchHandSlot4, Label: "Hand slot"},
-        {Key: ebiten.Key5, Action: inputmapper.ActionSwitchHandSlot5, Label: "Hand slot"},
+        {Key: ebiten.Key1, Action: ActionSwitchHandSlot1, Label: "Hand slot"},
+        {Key: ebiten.Key2, Action: ActionSwitchHandSlot2, Label: "Hand slot"},
+        {Key: ebiten.Key3, Action: ActionSwitchHandSlot3, Label: "Hand slot"},
+        {Key: ebiten.Key4, Action: ActionSwitchHandSlot4, Label: "Hand slot"},
+        {Key: ebiten.Key5, Action: ActionSwitchHandSlot5, Label: "Hand slot"},
         // キー一覧ヘルプ
         {Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
 }
@@ -43098,7 +43097,7 @@ var dungeonBindings = []keybind.Binding{
 // Slash はキー一覧ヘルプの Shift+Slash とキーを共有するので Shift 無しに限定する。
 // 条件が重なれば MustMerge が構築時に拒否する
 var dungeonDebugBindings = []keybind.Binding{
-        {Key: ebiten.KeySlash, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionOpenDebugMenu},
+        {Key: ebiten.KeySlash, Shift: keybind.ShiftForbidden, Action: ActionOpenDebugMenu},
 }
 
 // dungeonTable と dungeonDebugTable は合成済みの束縛表。デバッグ設定で使う表ごと分け、
@@ -43128,9 +43127,9 @@ func (st *DungeonState) moveDir(world w.World, base gc.Direction) gc.Direction {
 func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
         // UI系アクションは常に実行可能
         <span class="cov8" title="1">switch action </span>{
-        case inputmapper.ActionOpenDungeonMenu, inputmapper.ActionOpenDebugMenu, inputmapper.ActionOpenInventory, inputmapper.ActionOpenInteractionMenu, inputmapper.ActionOpenFieldInfo, inputmapper.ActionOpenOverworldMap, inputmapper.ActionOpenKeyHelp, inputmapper.ActionShoot,
-                inputmapper.ActionVerbExamine, inputmapper.ActionVerbPlace, inputmapper.ActionVerbConsume, inputmapper.ActionVerbRead, inputmapper.ActionVerbUse, inputmapper.ActionVerbDisassemble, inputmapper.ActionVerbThrow,
-                inputmapper.ActionRotateLeft, inputmapper.ActionRotateRight:<span class="cov8" title="1"></span>
+        case ActionOpenDungeonMenu, ActionOpenDebugMenu, ActionOpenInventory, ActionOpenInteractionMenu, ActionOpenFieldInfo, ActionOpenOverworldMap, inputmapper.ActionOpenKeyHelp, ActionShoot,
+                ActionVerbExamine, ActionVerbPlace, ActionVerbConsume, ActionVerbRead, ActionVerbUse, ActionVerbDisassemble, ActionVerbThrow,
+                ActionRotateLeft, ActionRotateRight:<span class="cov8" title="1"></span>
                 // UI系と視点操作はターンを消費しないのでターンチェック不要
         default:
                 // ゲーム内アクション（移動、攻撃など）はターンチェックが必要
@@ -43145,18 +43144,18 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 
         <span class="cov8" title="1">switch action </span>{
         // UI系アクション（ステート遷移）
-        case inputmapper.ActionOpenDungeonMenu:
+        case ActionOpenDungeonMenu:
                 <span class="cov8" title="1">return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewDungeonMenuState}}, nil</span>
-        case inputmapper.ActionOpenDebugMenu:
+        case ActionOpenDebugMenu:
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewDebugMenuState}}, nil</span>
-        case inputmapper.ActionOpenInventory:
+        case ActionOpenInventory:
                 // 所持品は動詞タブ画面の調べるタブで一覧する
                 <span class="cov8" title="1">return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewItemActionState(verbExamine)}}, nil</span>
-        case inputmapper.ActionOpenInteractionMenu:
+        case ActionOpenInteractionMenu:
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{
                         func() (es.State[w.World], error) </span>{ <span class="cov0" title="0">return NewInteractionMenuState(world) }</span>,
                 }}, nil
-        case inputmapper.ActionOpenFieldInfo:
+        case ActionOpenFieldInfo:
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{
                         func() (es.State[w.World], error) </span>{ <span class="cov0" title="0">return &amp;LookAroundState{}, nil }</span>,
                 }}, nil
@@ -43164,7 +43163,7 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
                 // ダンジョン文脈のキー一覧を開く。表示は束縛表から導出する
                 <span class="cov8" title="1">return es.Transition[w.World]{Type: es.TransPush,
                         NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(dungeonTable)}}, nil</span>
-        case inputmapper.ActionOpenOverworldMap:
+        case ActionOpenOverworldMap:
                 // 地図は今まさにオーバーワールドにいるときだけ開く。ダンジョンやキューブ内部では
                 // 帯が現ステージにないので無視する。State 属性の isSeamless でなく現ステージで判定する
                 <span class="cov0" title="0">if !query.IsOnOverworld(world) </span>{
@@ -43173,19 +43172,19 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{
                         func() (es.State[w.World], error) </span>{ <span class="cov0" title="0">return &amp;OverworldMapState{}, nil }</span>,
                 }}, nil
-        case inputmapper.ActionShoot:
+        case ActionShoot:
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{
                         func() (es.State[w.World], error) </span>{ <span class="cov0" title="0">return NewTargetingState(ShootMode{}), nil }</span>,
                 }}, nil
-        case inputmapper.ActionAttack:
+        case ActionAttack:
                 <span class="cov0" title="0">return startDirectionAction(world, attackAction(world))</span>
-        case inputmapper.ActionPickup:
+        case ActionPickup:
                 <span class="cov0" title="0">return startPickup(world)</span>
-        case inputmapper.ActionPickupMenu:
+        case ActionPickupMenu:
                 <span class="cov8" title="1">return startPickupMenu(world)</span>
-        case inputmapper.ActionSleep:
+        case ActionSleep:
                 <span class="cov0" title="0">return st.handleSleep(world)</span>
-        case inputmapper.ActionVerbExamine, inputmapper.ActionVerbPlace, inputmapper.ActionVerbConsume, inputmapper.ActionVerbRead, inputmapper.ActionVerbUse, inputmapper.ActionVerbDisassemble, inputmapper.ActionVerbThrow:
+        case ActionVerbExamine, ActionVerbPlace, ActionVerbConsume, ActionVerbRead, ActionVerbUse, ActionVerbDisassemble, ActionVerbThrow:
                 <span class="cov0" title="0">verb, ok := verbByAction(action)
                 if !ok </span>{
                         <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransNone}, nil
@@ -43193,41 +43192,41 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewItemActionState(verb)}}, nil</span>
 
         // 移動系アクション
-        case inputmapper.ActionMoveNorth:
+        case ActionMoveNorth:
                 <span class="cov8" title="1">if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionUp)); err != nil </span>{
                         <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransNone}, err
 </span>                }
                 <span class="cov8" title="1">return es.Transition[w.World]{Type: es.TransNone}, nil</span>
-        case inputmapper.ActionMoveSouth:
+        case ActionMoveSouth:
                 <span class="cov8" title="1">if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionDown)); err != nil </span>{
                         <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransNone}, err
 </span>                }
                 <span class="cov8" title="1">return es.Transition[w.World]{Type: es.TransNone}, nil</span>
-        case inputmapper.ActionMoveEast:
+        case ActionMoveEast:
                 <span class="cov8" title="1">if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionRight)); err != nil </span>{
                         <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransNone}, err
 </span>                }
                 <span class="cov8" title="1">return es.Transition[w.World]{Type: es.TransNone}, nil</span>
-        case inputmapper.ActionMoveWest:
+        case ActionMoveWest:
                 <span class="cov8" title="1">if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionLeft)); err != nil </span>{
                         <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransNone}, err
 </span>                }
                 <span class="cov8" title="1">return es.Transition[w.World]{Type: es.TransNone}, nil</span>
         // 視点回転。回してから直進すると斜めの world 方向へ動ける
-        case inputmapper.ActionRotateLeft:
+        case ActionRotateLeft:
                 <span class="cov8" title="1">st.three.rotate(world, 1)
                 return es.Transition[w.World]{Type: es.TransNone}, nil</span>
-        case inputmapper.ActionRotateRight:
+        case ActionRotateRight:
                 <span class="cov0" title="0">st.three.rotate(world, -1)
                 return es.Transition[w.World]{Type: es.TransNone}, nil</span>
-        case inputmapper.ActionWait:
+        case ActionWait:
                 <span class="cov0" title="0">if err := activity.ExecuteWaitAction(world); err != nil </span>{
                         <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransNone}, err
 </span>                }
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransNone}, nil</span>
 
         // 相互作用系アクション
-        case inputmapper.ActionInteract:
+        case ActionInteract:
                 <span class="cov0" title="0">actions := GetSameTileManualActions(world)
                 switch len(actions) </span>{
                 case 0:<span class="cov0" title="0"></span>
@@ -43248,19 +43247,19 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransNone}, nil</span>
 
         // 手持ち欄の切り替え系アクション
-        case inputmapper.ActionSwitchHandSlot1:
+        case ActionSwitchHandSlot1:
                 <span class="cov8" title="1">st.switchHandSlot(world, gc.SlotHand1)
                 return es.Transition[w.World]{Type: es.TransNone}, nil</span>
-        case inputmapper.ActionSwitchHandSlot2:
+        case ActionSwitchHandSlot2:
                 <span class="cov8" title="1">st.switchHandSlot(world, gc.SlotHand2)
                 return es.Transition[w.World]{Type: es.TransNone}, nil</span>
-        case inputmapper.ActionSwitchHandSlot3:
+        case ActionSwitchHandSlot3:
                 <span class="cov0" title="0">st.switchHandSlot(world, gc.SlotHand3)
                 return es.Transition[w.World]{Type: es.TransNone}, nil</span>
-        case inputmapper.ActionSwitchHandSlot4:
+        case ActionSwitchHandSlot4:
                 <span class="cov0" title="0">st.switchHandSlot(world, gc.SlotHand4)
                 return es.Transition[w.World]{Type: es.TransNone}, nil</span>
-        case inputmapper.ActionSwitchHandSlot5:
+        case ActionSwitchHandSlot5:
                 <span class="cov0" title="0">st.switchHandSlot(world, gc.SlotHand5)
                 return es.Transition[w.World]{Type: es.TransNone}, nil</span>
 
@@ -43537,7 +43536,7 @@ func (st *EquipSelectState) DoAction(world w.World, action inputmapper.ActionID)
         <span class="cov8" title="1">switch action </span>{
         case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPop}, nil</span>
-        case inputmapper.ActionOpenItemDetail:
+        case ActionOpenItemDetail:
                 <span class="cov8" title="1">st.detail.Open(world)
                 return es.Transition[w.World]{Type: es.TransNone}, nil</span>
         case inputmapper.ActionMenuSelect:
@@ -44287,7 +44286,7 @@ func (st *FeedFuelMenuState) DoAction(world w.World, action inputmapper.ActionID
         <span class="cov8" title="1">switch action </span>{
         case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPop}, nil</span>
-        case inputmapper.ActionOpenItemDetail:
+        case ActionOpenItemDetail:
                 <span class="cov0" title="0">st.detail.Open(world)</span>
         case inputmapper.ActionMenuSelect:
                 // 走査時の代表は消費されるので、次フレームの Fetch が新しい代表で一覧を組み直す
@@ -44425,7 +44424,7 @@ var verbList = []itemVerb{
                 KeyHint: "X",
                 Key:     ebiten.KeyX,
                 Shift:   keybind.ShiftRequired,
-                Action:  inputmapper.ActionVerbExamine,
+                Action:  ActionVerbExamine,
                 Accept:  func(_ w.World, _ ecs.Entity) bool { <span class="cov8" title="1">return true }</span>,
                 Exec:    nil,
         },
@@ -44435,7 +44434,7 @@ var verbList = []itemVerb{
                 KeyHint: "d",
                 Key:     ebiten.KeyD,
                 Shift:   keybind.ShiftForbidden,
-                Action:  inputmapper.ActionVerbPlace,
+                Action:  ActionVerbPlace,
                 // 装着アイテムは設備画面からのみ装着する。素で落とすと展開空間外に設備が残るので落とさせない
                 Accept: func(world w.World, entity ecs.Entity) bool { <span class="cov8" title="1">return !world.Components.Deployable.Has(entity) }</span>,
                 Exec: func(world w.World, entity ecs.Entity) (es.Transition[w.World], error) {
@@ -44448,7 +44447,7 @@ var verbList = []itemVerb{
                 Label:   "Eat",
                 KeyHint: "e",
                 Key:     ebiten.KeyE,
-                Action:  inputmapper.ActionVerbConsume,
+                Action:  ActionVerbConsume,
                 Accept:  activity.CanEat,
                 Exec:    execEat,
         },
@@ -44457,7 +44456,7 @@ var verbList = []itemVerb{
                 Label:   "Read",
                 KeyHint: "r",
                 Key:     ebiten.KeyR,
-                Action:  inputmapper.ActionVerbRead,
+                Action:  ActionVerbRead,
                 Accept:  func(world w.World, entity ecs.Entity) bool { <span class="cov8" title="1">return world.Components.Book.Has(entity) }</span>,
                 Exec:    execRead,
         },
@@ -44467,7 +44466,7 @@ var verbList = []itemVerb{
                 KeyHint: "t",
                 Key:     ebiten.KeyT,
                 Shift:   keybind.ShiftForbidden,
-                Action:  inputmapper.ActionVerbUse,
+                Action:  ActionVerbUse,
                 Accept:  acceptUse,
                 Exec:    execUse,
         },
@@ -44477,7 +44476,7 @@ var verbList = []itemVerb{
                 KeyHint: "T",
                 Key:     ebiten.KeyT,
                 Shift:   keybind.ShiftRequired,
-                Action:  inputmapper.ActionVerbThrow,
+                Action:  ActionVerbThrow,
                 Accept:  query.CanThrow,
                 Exec:    execThrow,
         },
@@ -44487,7 +44486,7 @@ var verbList = []itemVerb{
                 KeyHint: "D",
                 Key:     ebiten.KeyD,
                 Shift:   keybind.ShiftRequired,
-                Action:  inputmapper.ActionVerbDisassemble,
+                Action:  ActionVerbDisassemble,
                 Accept:  acceptDisassemble,
                 Exec:    execDisassemble,
         },
@@ -44664,7 +44663,7 @@ func (st *ItemActionState) DoAction(world w.World, action inputmapper.ActionID) 
         <span class="cov8" title="1">switch action </span>{
         case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPop}, nil</span>
-        case inputmapper.ActionOpenItemDetail:
+        case ActionOpenItemDetail:
                 <span class="cov8" title="1">st.detail.Open(world)
                 return es.Transition[w.World]{Type: es.TransNone}, nil</span>
         case inputmapper.ActionMenuSelect:
@@ -45034,10 +45033,10 @@ func (st *LookAroundState) Update(world w.World) (es.Transition[w.World], error)
 // lookAroundBindings は見回しモードの束縛表。矢印でカーソルを動かし、Esc で閉じる
 var lookAroundBindings = []keybind.Binding{
         {Key: ebiten.KeyEscape, Action: inputmapper.ActionCloseMenu},
-        {Key: ebiten.KeyUp, Action: inputmapper.ActionMoveNorth},
-        {Key: ebiten.KeyDown, Action: inputmapper.ActionMoveSouth},
-        {Key: ebiten.KeyLeft, Action: inputmapper.ActionMoveWest},
-        {Key: ebiten.KeyRight, Action: inputmapper.ActionMoveEast},
+        {Key: ebiten.KeyUp, Action: ActionMoveNorth},
+        {Key: ebiten.KeyDown, Action: ActionMoveSouth},
+        {Key: ebiten.KeyLeft, Action: ActionMoveWest},
+        {Key: ebiten.KeyRight, Action: ActionMoveEast},
 }
 
 // doAction はActionIDを実行する
@@ -45045,13 +45044,13 @@ func (st *LookAroundState) doAction(world w.World, action inputmapper.ActionID) 
         <span class="cov8" title="1">switch action </span>{
         case inputmapper.ActionCloseMenu:
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPop}, nil</span>
-        case inputmapper.ActionMoveNorth:
+        case ActionMoveNorth:
                 <span class="cov8" title="1">st.moveCursor(world, gc.DirectionUp)</span>
-        case inputmapper.ActionMoveSouth:
+        case ActionMoveSouth:
                 <span class="cov0" title="0">st.moveCursor(world, gc.DirectionDown)</span>
-        case inputmapper.ActionMoveWest:
+        case ActionMoveWest:
                 <span class="cov0" title="0">st.moveCursor(world, gc.DirectionLeft)</span>
-        case inputmapper.ActionMoveEast:
+        case ActionMoveEast:
                 <span class="cov8" title="1">st.moveCursor(world, gc.DirectionRight)</span>
         default:
                 <span class="cov0" title="0">return es.Transition[w.World]{}, fmt.Errorf("unsupported action: %s", action)</span>
@@ -46376,7 +46375,7 @@ func (st *RefillMenuState) DoAction(world w.World, action inputmapper.ActionID) 
         <span class="cov8" title="1">switch action </span>{
         case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPop}, nil</span>
-        case inputmapper.ActionOpenItemDetail:
+        case ActionOpenItemDetail:
                 <span class="cov0" title="0">st.detail.Open(world)</span>
         case inputmapper.ActionMenuSelect:
                 <span class="cov8" title="1">tabIndex, row, ok := st.selected()
@@ -47212,7 +47211,7 @@ var targetingBindings = []keybind.Binding{
         {Key: ebiten.KeyEscape, Action: inputmapper.ActionCloseMenu},
         {Key: ebiten.KeyTab, Shift: keybind.ShiftRequired, Action: inputmapper.ActionMenuTabPrev},
         {Key: ebiten.KeyTab, Action: inputmapper.ActionMenuTabNext},
-        {Key: ebiten.KeyEnter, Action: inputmapper.ActionShoot},
+        {Key: ebiten.KeyEnter, Action: ActionShoot},
 }
 
 // doAction はActionIDを実行する
@@ -47233,7 +47232,7 @@ func (st *TargetingState) doAction(world w.World, action inputmapper.ActionID) (
                         st.updateTargetCache(world)
 </span>                }
 
-        case inputmapper.ActionShoot:
+        case ActionShoot:
                 <span class="cov0" title="0">if len(st.enemies) &gt; 0 </span>{
                         <span class="cov0" title="0">playerEntity, err := query.GetPlayerEntity(world)
                         if err != nil </span>{
@@ -47403,7 +47402,7 @@ func (st *TargetingState) drawTargetInfo(world w.World, target ecs.Entity, drawT
 type ShootMode struct{}
 
 // shootBindings は射撃の束縛。狙う画面の共通の束縛に、R のリロードを足す
-var shootBindings = append(slices.Clone(targetingBindings), keybind.Binding{Key: ebiten.KeyR, Action: inputmapper.ActionReload})
+var shootBindings = append(slices.Clone(targetingBindings), keybind.Binding{Key: ebiten.KeyR, Action: ActionReload})
 
 func (ShootMode) bindings() []keybind.Binding { <span class="cov8" title="1">return shootBindings }</span>
 
@@ -47421,7 +47420,7 @@ func (ShootMode) execute(world w.World, player, target ecs.Entity) error {
 </span>}
 
 func (ShootMode) handle(world w.World, player ecs.Entity, action inputmapper.ActionID) (bool, error) {
-        <span class="cov0" title="0">if action != inputmapper.ActionReload </span>{
+        <span class="cov0" title="0">if action != ActionReload </span>{
                 <span class="cov0" title="0">return false, nil
 </span>        }
         <span class="cov0" title="0">_, err := activity.Execute(activity.NewReloadActivity(player, world), player, world)
@@ -47540,7 +47539,7 @@ func (st *ShopMenuState) DoAction(world w.World, action inputmapper.ActionID) (e
         <span class="cov8" title="1">switch action </span>{
         case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
                 <span class="cov8" title="1">return es.Transition[w.World]{Type: es.TransPop}, nil</span>
-        case inputmapper.ActionOpenItemDetail:
+        case ActionOpenItemDetail:
                 <span class="cov0" title="0">st.detail.Open(world)</span>
         case inputmapper.ActionMenuSelect:
                 <span class="cov8" title="1">if err := st.buySellSelected(world); err != nil </span>{
@@ -47857,7 +47856,7 @@ func (st *StorageMenuState) DoAction(world w.World, action inputmapper.ActionID)
         <span class="cov8" title="1">switch action </span>{
         case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
                 <span class="cov0" title="0">return es.Transition[w.World]{Type: es.TransPop}, nil</span>
-        case inputmapper.ActionOpenItemDetail:
+        case ActionOpenItemDetail:
                 <span class="cov0" title="0">st.detail.Open(world)</span>
         case inputmapper.ActionMenuSelect:
                 <span class="cov8" title="1">if err := st.executeTransfer(world); err != nil </span>{
@@ -54319,6 +54318,7 @@ import (
         "github.com/kijimaD/ruins/internal/consts"
         "github.com/kijimaD/ruins/internal/raw"
         "github.com/kijimaD/ruins/internal/rawschema"
+        "github.com/kijimaD/ruins/internal/widgets/theme"
         w "github.com/kijimaD/ruins/internal/world"
         "github.com/mlange-42/ark/ecs"
 
@@ -54766,7 +54766,7 @@ func bookRows(world w.World, book *gc.Book) []SpecRow {
         if book.Skill != nil </span>{
                 <span class="cov8" title="1">rows = append(rows,
                         SpecRow{Label: query.T(world, "Skill"), Value: query.SkillName(world, book.Skill.TargetSkill)},
-                        SpecRow{Label: "Lv", Value: fmt.Sprintf("%d %s %d", book.Skill.RequiredLevel, consts.IconArrowRight, book.Skill.MaxLevel)},
+                        SpecRow{Label: "Lv", Value: fmt.Sprintf("%d %s %d", book.Skill.RequiredLevel, theme.IconArrowRight, book.Skill.MaxLevel)},
                 )
 </span>        }
         <span class="cov8" title="1">if book.Effort.Current &gt; 0 &amp;&amp; book.Effort.Max &gt; 0 </span>{
@@ -55248,9 +55248,9 @@ func (info *GameInfo) arrowWidget(arrow TemperatureArrow) uicore.Widget {
         <span class="cov8" title="1">var glyph string
         switch arrow.Direction </span>{
         case TempDirectionUp:
-                <span class="cov8" title="1">glyph = consts.IconArrowUp</span>
+                <span class="cov8" title="1">glyph = theme.IconArrowUp</span>
         case TempDirectionDown:
-                <span class="cov8" title="1">glyph = consts.IconArrowDown</span>
+                <span class="cov8" title="1">glyph = theme.IconArrowDown</span>
         }
         // VCenter で体温ゲージの縦中心にそろえる
         <span class="cov8" title="1">return &amp;uicore.Text{Value: glyph, Face: info.bodyFace, Color: arrow.Color, OutlineColor: theme.HUDTextOutline, VCenter: true, Align: uicore.AlignCenter}</span>
@@ -57958,7 +57958,6 @@ import (
 
         "github.com/hajimehoshi/ebiten/v2"
 
-        "github.com/kijimaD/ruins/internal/consts"
         "github.com/kijimaD/ruins/internal/inputmapper"
         "github.com/kijimaD/ruins/internal/keybind"
         "github.com/kijimaD/ruins/internal/widgets/theme"
@@ -58050,7 +58049,7 @@ func (a *Amount) RenderOverlay(world w.World, rect image.Rectangle) uicore.Drawa
         rowH := uicore.LineHeight(face)
 </span>
         <span class="cov8" title="1">items := []uicore.Widget{
-                uicore.NewText(fmt.Sprintf("%s %d / %d %s", consts.IconArrowLeft, a.count, a.limit, consts.IconArrowRight), face, theme.TextPrimary),
+                uicore.NewText(fmt.Sprintf("%s %d / %d %s", theme.IconArrowLeft, a.count, a.limit, theme.IconArrowRight), face, theme.TextPrimary),
 </span>        }
         <span class="cov8" title="1">if a.note != nil </span>{
                 <span class="cov8" title="1">items = append(items, uicore.NewText(a.note(world, a.count), res.Text.SmallFace, theme.TextSecondary))
