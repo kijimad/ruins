@@ -70,7 +70,7 @@ func BenchmarkDungeonFrame(b *testing.B) {
 	}
 }
 
-// BenchmarkTurn は実ダンジョンで1ゲームターン全体の実時間を測る。InputSource に待機アクションを流し、
+// BenchmarkTurn は実ダンジョンで1ゲームターン全体の実時間を測る。Input.Source に待機アクションを流し、
 // 入力処理も TurnSystem も含む実フレーム sm.Update を、ターン番号が1つ進むまで回す。内部を直接いじらず
 // 実プレイと同じ経路でターンを進めるので、入力・行動・AI・ターン末を丸ごと計測できる。
 //
@@ -82,7 +82,7 @@ func BenchmarkTurn(b *testing.B) {
 		sm, err := es.Init(&gs.DungeonState{Depth: 1, DefinitionName: dungeon.DebugID, BuilderType: bld.bt}, world)
 		require.NoError(b, err)
 		// 毎フレーム待機を供給し、プレイヤーが行動してターンが進むようにする
-		world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return gs.ActionWait, true }
+		world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return gs.ActionWait, true }
 		for range 5 {
 			require.NoError(b, sm.Update(world))
 		}
@@ -131,7 +131,7 @@ func BenchmarkRemains(b *testing.B) {
 		world := vrt.InitReplayWorld(b)
 		sm, err := es.Init(&gs.DungeonState{Depth: 1, DefinitionName: dungeon.DebugID, BuilderType: mapplanner.LayoutPlannerType("big_room")}, world)
 		require.NoError(b, err)
-		world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return gs.ActionWait, true }
+		world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return gs.ActionWait, true }
 		for range 5 {
 			require.NoError(b, sm.Update(world))
 		}

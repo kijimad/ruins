@@ -57,7 +57,7 @@ func (st *CubeFacilityMenuState) Update(world w.World) (es.Transition[w.World], 
 	if !world.Components.Deployed.Has(st.cube) {
 		return es.Transition[w.World]{Type: es.TransPop}, nil
 	}
-	if action, ok := keybind.ReadInput(world, cubeFacilityBindings); ok {
+	if action, ok := keybind.ReadInput(world.Resources.Input, cubeFacilityBindings); ok {
 		return st.doAction(world, action)
 	}
 	return st.ConsumeTransition(), nil
@@ -284,7 +284,7 @@ func (st *CubeFacilitySelectState) ViewUI(world w.World, props CubeFacilitySelec
 	}
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Icon(), styled.Name()),
 		menuframe.ListOpts{EmptyText: query.T(world, "No items to deploy")}, res)
-	return menuframe.PanelScreen(world, res, query.T(world, "Choose facility"), list, keybind.HelpHint(world), pager)
+	return menuframe.PanelScreen(world, res, query.T(world, "Choose facility"), list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // DoAction はActionを実行する。選択で装着して閉じる

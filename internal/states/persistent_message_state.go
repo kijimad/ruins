@@ -24,7 +24,7 @@ var persistentMessageBindings = []keybind.Binding{
 
 // Update はゲームステートの更新処理を行う
 func (st *PersistentMessageState) Update(world w.World) (es.Transition[w.World], error) {
-	if action, ok := keybind.ReadInput(world, persistentMessageBindings); ok && action == inputmapper.ActionCloseMenu {
+	if action, ok := keybind.ReadInput(world.Resources.Input, persistentMessageBindings); ok && action == inputmapper.ActionCloseMenu {
 		return es.Transition[w.World]{Type: es.TransPop}, nil
 	}
 

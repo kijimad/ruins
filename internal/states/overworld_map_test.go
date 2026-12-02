@@ -36,7 +36,7 @@ func TestOverworldMapState_キューブのチャンク位置を出す(t *testing
 func TestOverworldMapState_Update_ヘルプキーでキー一覧を開く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return inputmapper.ActionOpenKeyHelp, true }
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return inputmapper.ActionOpenKeyHelp, true }
 
 	st := &OverworldMapState{}
 	trans, err := st.Update(world)

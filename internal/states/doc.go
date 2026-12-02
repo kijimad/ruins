@@ -4,7 +4,7 @@
 //
 // キーボードの直読みはしない。キーと Action の対応は keybind.Binding の束縛表で宣言し、
 // 変換の実行と再生供給源の差し替えは keybind が一手に担う。こうすることで全 state が
-// world.Resources.InputSource から Action 列で駆動でき、キー対応の単体テストも
+// world.Resources.Input.Source から Action 列で駆動でき、キー対応の単体テストも
 // モックキーボードでまとめて書ける。例外はテキストチャンネルの CharacterNamingState だけで、
 // IME の変換途中状態は Action に還元できないためキーを直読みする。
 //
@@ -53,7 +53,7 @@
 //	}
 //
 //	func (st *YourState) Update(world w.World) (es.Transition[w.World], error) {
-//	    if action, ok := keybind.ReadInput(world, yourBindings); ok {
+//	    if action, ok := keybind.ReadInput(world.Resources.Input, yourBindings); ok {
 //	        if transition, err := st.DoAction(world, action); err != nil {
 //	            return es.Transition[w.World]{}, err
 //	        } else if transition.Type != es.TransNone {

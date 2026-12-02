@@ -119,7 +119,7 @@ func (st *PickupMenuState) ViewUI(world w.World, props PickupProps, cursor menul
 	}
 	perPage := menuframe.ListCapacity(world, false, true)
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Name()), menuframe.ListOpts{ItemsPerPage: perPage}, res)
-	return menuframe.PanelScreen(world, res, "", list, keybind.HelpHint(world), pager)
+	return menuframe.PanelScreen(world, res, "", list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // pickup は行を実行する。品物なら束を丸ごと拾い、収納なら探すか開く。

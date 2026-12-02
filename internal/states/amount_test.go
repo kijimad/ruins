@@ -46,7 +46,7 @@ func TestItemActionState_ShiftEnterで束から選んだ数だけ置く(t *testi
 	require.NoError(t, st.OnStart(world))
 	// 出現時の持ち物は包帯・回復薬・添え木の順に並ぶので、回復薬の行へ1つ下げる
 	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuDown, inputmapper.ActionMenuSelectAmount, inputmapper.ActionMenuLeft, inputmapper.ActionMenuSelect}
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) {
 		a := actions[0]
 		actions = actions[1:]
 		return a, a != ""
@@ -79,7 +79,7 @@ func TestStorageMenuState_ShiftEnterの上限は収納に入る数(t *testing.T)
 	require.NoError(t, st.OnStart(world))
 	// 入れるタブの持ち物は包帯・回復薬・添え木の順に並ぶので、回復薬の行へ1つ下げる
 	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuTabNext, inputmapper.ActionMenuDown, inputmapper.ActionMenuSelectAmount, inputmapper.ActionMenuRight, inputmapper.ActionMenuSelect}
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) {
 		a := actions[0]
 		actions = actions[1:]
 		return a, a != ""
@@ -121,7 +121,7 @@ func TestStorageMenuState_ShiftEnterで1個しか入らなければ窓を開か�
 			require.NoError(t, st.OnStart(world))
 			// 入れるタブの持ち物は包帯・回復薬・添え木の順に並ぶので、回復薬の行へ1つ下げる
 			actions := []inputmapper.ActionID{"", inputmapper.ActionMenuTabNext, inputmapper.ActionMenuDown, inputmapper.ActionMenuSelectAmount}
-			world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+			world.Resources.Input.Source = func() (inputmapper.ActionID, bool) {
 				a := actions[0]
 				actions = actions[1:]
 				return a, a != ""
@@ -152,7 +152,7 @@ func TestShopMenuState_ShiftEnterの上限は払える数(t *testing.T) {
 	st := &ShopMenuState{merchant: merchant}
 	require.NoError(t, st.OnStart(world))
 	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuSelectAmount, inputmapper.ActionMenuRight, inputmapper.ActionMenuSelect}
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) {
 		a := actions[0]
 		actions = actions[1:]
 		return a, a != ""
@@ -184,7 +184,7 @@ func TestShopMenuState_買値が0円ならShiftEnterの上限は束の数(t *tes
 	st := &ShopMenuState{merchant: merchant}
 	require.NoError(t, st.OnStart(world))
 	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuSelectAmount, inputmapper.ActionMenuSelect}
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) {
 		a := actions[0]
 		actions = actions[1:]
 		return a, a != ""
@@ -209,7 +209,7 @@ func TestPickupMenuState_ShiftEnterで束から選んだ数だけ拾う(t *testi
 	st := &PickupMenuState{}
 	require.NoError(t, st.OnStart(world))
 	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuSelectAmount, inputmapper.ActionMenuLeft, inputmapper.ActionMenuLeft, inputmapper.ActionMenuSelect}
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) {
 		a := actions[0]
 		actions = actions[1:]
 		return a, a != ""
@@ -238,7 +238,7 @@ func TestPickupMenuState_1個の束はShiftEnterでも窓を開かずに拾う(t
 	st := &PickupMenuState{}
 	require.NoError(t, st.OnStart(world))
 	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuSelectAmount}
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) {
 		a := actions[0]
 		actions = actions[1:]
 		return a, a != ""
@@ -265,7 +265,7 @@ func TestPickupMenuState_数を選ぶ窓は数と矢印とヘルプへの入口�
 	st := &PickupMenuState{}
 	require.NoError(t, st.OnStart(world))
 	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuSelectAmount}
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) {
 		a := actions[0]
 		actions = actions[1:]
 		return a, a != ""
@@ -278,7 +278,7 @@ func TestPickupMenuState_数を選ぶ窓は数と矢印とヘルプへの入口�
 	require.True(t, st.amount.Active())
 	tree := st.amount.RenderOverlay(world, image.Rect(0, 0, 400, 400))
 	labels := uicore.CollectLabels(uicore.Placeable([]uicore.Drawable{tree})[0])
-	assert.Equal(t, []string{theme.IconArrowLeft + " 5 / 5 " + theme.IconArrowRight, keybind.HelpHint(world)}, labels)
+	assert.Equal(t, []string{theme.IconArrowLeft + " 5 / 5 " + theme.IconArrowRight, keybind.HelpHint(query.Translator(world))}, labels)
 }
 
 func TestPickupMenuState_収納の行はShiftEnterでもEnterと同じく開く(t *testing.T) {
@@ -293,7 +293,7 @@ func TestPickupMenuState_収納の行はShiftEnterでもEnterと同じく開く(
 	st := &PickupMenuState{}
 	require.NoError(t, st.OnStart(world))
 	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuSelectAmount}
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) {
 		a := actions[0]
 		actions = actions[1:]
 		return a, a != ""
@@ -325,7 +325,7 @@ func TestStorageMenuState_Enterで束が丸ごと入らなければ入れずに�
 	require.NoError(t, st.OnStart(world))
 	// 入れるタブの持ち物は包帯・回復薬・添え木の順に並ぶので、回復薬の行へ1つ下げる
 	actions := []inputmapper.ActionID{"", inputmapper.ActionMenuTabNext, inputmapper.ActionMenuDown, inputmapper.ActionMenuSelect}
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) {
 		a := actions[0]
 		actions = actions[1:]
 		return a, a != ""

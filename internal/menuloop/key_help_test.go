@@ -115,7 +115,7 @@ func TestKeyHelpState_Update(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t, testutil.WithUI())
-			world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+			world.Resources.Input.Source = func() (inputmapper.ActionID, bool) {
 				return tt.action, tt.ok
 			}
 			st := &KeyHelpState{table: []keybind.Binding{{Key: ebiten.KeyEscape, Action: inputmapper.ActionMenuCancel, Label: "Back"}}}

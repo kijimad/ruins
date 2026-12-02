@@ -6,23 +6,19 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/inputmapper"
-	"github.com/kijimaD/ruins/internal/resources"
-	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/stretchr/testify/assert"
 )
 
-// TestReadInput は本番と再生で唯一分岐する点の挙動を固定する。world が供給源を持つなら
+// TestReadInput は本番と再生で唯一分岐する点の挙動を固定する。入力元が供給源を持つなら
 // そこから読み、持たないならキーボードから変換する
 func TestReadInput(t *testing.T) {
 	t.Parallel()
 
 	t.Run("供給源があればそこから読む", func(t *testing.T) {
 		t.Parallel()
-		world := w.World{Resources: &resources.Resources{
-			InputSource: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuSelect, true },
-		}}
+		in := Input{Source: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuSelect, true }}
 
-		action, ok := ReadInput(world, nil)
+		action, ok := ReadInput(in, nil)
 
 		assert.True(t, ok)
 		assert.Equal(t, inputmapper.ActionMenuSelect, action)
@@ -30,11 +26,9 @@ func TestReadInput(t *testing.T) {
 
 	t.Run("供給源が偽を返せば入力なしになる", func(t *testing.T) {
 		t.Parallel()
-		world := w.World{Resources: &resources.Resources{
-			InputSource: func() (inputmapper.ActionID, bool) { return "", false },
-		}}
+		in := Input{Source: func() (inputmapper.ActionID, bool) { return "", false }}
 
-		action, ok := ReadInput(world, nil)
+		action, ok := ReadInput(in, nil)
 
 		assert.False(t, ok, "供給源が尽きたフレームは入力なしとして扱う")
 		assert.Equal(t, inputmapper.ActionID(""), action)
@@ -42,9 +36,9 @@ func TestReadInput(t *testing.T) {
 
 	t.Run("供給源が無ければキーボード経路になる", func(t *testing.T) {
 		t.Parallel()
-		world := w.World{Resources: &resources.Resources{Keyboard: input.MockKeyboard{ebiten.KeyEscape: 1}}}
+		in := Input{Keyboard: input.MockKeyboard{ebiten.KeyEscape: 1}}
 
-		action, ok := ReadInput(world, MenuCommon)
+		action, ok := ReadInput(in, MenuCommon)
 
 		assert.True(t, ok)
 		assert.Equal(t, inputmapper.ActionMenuCancel, action)

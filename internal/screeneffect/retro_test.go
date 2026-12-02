@@ -8,18 +8,42 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// testShaderSrc は Apply が渡す uniform を受け取り、元の画素をそのまま返すシェーダ
+var testShaderSrc = []byte(`//kage:unit pixels
+
+package main
+
+var ScreenSize vec2
+
+func Fragment(dstPos vec4, srcPos vec2, color vec4) vec4 {
+	return imageSrc0At(srcPos)
+}
+`)
+
 func TestNewRetroFilter(t *testing.T) {
 	t.Parallel()
 
-	filter, err := NewRetroFilter()
-	require.NoError(t, err, "フィルタの作成に失敗")
-	require.NotNil(t, filter, "フィルタがnilではないこと")
+	t.Run("ソースをコンパイルしたシェーダを持つ", func(t *testing.T) {
+		t.Parallel()
+
+		filter, err := NewRetroFilter(testShaderSrc)
+		require.NoError(t, err)
+		assert.NotNil(t, filter.shader)
+	})
+
+	t.Run("コンパイルできないソースはエラーを返す", func(t *testing.T) {
+		t.Parallel()
+
+		filter, err := NewRetroFilter([]byte("package main\n\nfunc Fragment("))
+		require.Error(t, err)
+		assert.Nil(t, filter)
+	})
 }
 
 func TestRetroFilter_Apply(t *testing.T) {
 	t.Parallel()
 
-	filter, err := NewRetroFilter()
+	filter, err := NewRetroFilter(testShaderSrc)
 	require.NoError(t, err)
 
 	src := ebiten.NewImage(100, 100)
@@ -34,7 +58,7 @@ func TestRetroFilter_Apply(t *testing.T) {
 func TestPipeline_Apply(t *testing.T) {
 	t.Parallel()
 
-	filter, err := NewRetroFilter()
+	filter, err := NewRetroFilter(testShaderSrc)
 	require.NoError(t, err)
 
 	pipeline := NewPipeline(filter)
@@ -49,9 +73,9 @@ func TestPipeline_Apply(t *testing.T) {
 func TestPipeline_Apply_多段チェーン(t *testing.T) {
 	t.Parallel()
 
-	f1, err := NewRetroFilter()
+	f1, err := NewRetroFilter(testShaderSrc)
 	require.NoError(t, err)
-	f2, err := NewRetroFilter()
+	f2, err := NewRetroFilter(testShaderSrc)
 	require.NoError(t, err)
 
 	// 多段は中間バッファを ping-pong する。パニックせず適用できること。
@@ -91,37 +115,12 @@ func TestPipeline_Apply_nilレシーバは無処理(t *testing.T) {
 	}, "nil パイプラインの Apply はパニックしない")
 }
 
-func TestRetroFilter_initShader_既に設定済みなら読み込み直さない(t *testing.T) {
-	t.Parallel()
-
-	filter, err := NewRetroFilter()
-	require.NoError(t, err)
-	shader := filter.shader
-
-	err = filter.initShader()
-
-	require.NoError(t, err)
-	assert.Same(t, shader, filter.shader, "既存のシェーダーを上書きしないこと")
-}
-
-func TestRetroFilter_Apply_シェーダー未設定ならそのまま描画する(t *testing.T) {
-	t.Parallel()
-
-	filter := &RetroFilter{}
-	src := ebiten.NewImage(2, 2)
-	dst := ebiten.NewImage(2, 2)
-
-	assert.NotPanics(t, func() {
-		filter.Apply(dst, src)
-	}, "シェーダーが無いときは DrawImage による素通し描画になり、パニックしないこと")
-}
-
 func TestPipeline_ensureScratch_サイズが同じなら作り直さない(t *testing.T) {
 	t.Parallel()
 
-	f1, err := NewRetroFilter()
+	f1, err := NewRetroFilter(testShaderSrc)
 	require.NoError(t, err)
-	f2, err := NewRetroFilter()
+	f2, err := NewRetroFilter(testShaderSrc)
 	require.NoError(t, err)
 
 	pipeline := NewPipeline(f1, f2)
@@ -143,9 +142,9 @@ func TestPipeline_ensureScratch_サイズが同じなら作り直さない(t *te
 func TestPipeline_ensureScratch_サイズが変わったら作り直す(t *testing.T) {
 	t.Parallel()
 
-	f1, err := NewRetroFilter()
+	f1, err := NewRetroFilter(testShaderSrc)
 	require.NoError(t, err)
-	f2, err := NewRetroFilter()
+	f2, err := NewRetroFilter(testShaderSrc)
 	require.NoError(t, err)
 
 	pipeline := NewPipeline(f1, f2)

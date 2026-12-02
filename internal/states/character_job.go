@@ -172,7 +172,7 @@ func (st *CharacterJobState) ViewUI(world w.World, props JobMenuProps, cursor me
 	if itemIndex < len(props.Items) {
 		description = query.T(world, i18n.Msgid(props.Items[itemIndex].Profession.Description))
 	}
-	return menuframe.SplitScreen(world, res, query.T(world, "Profession"), list, detail, description, keybind.HelpHint(world))
+	return menuframe.SplitScreen(world, res, query.T(world, "Profession"), list, detail, description, keybind.HelpHint(query.Translator(world)))
 }
 
 // buildJobDetailRowsUI は装備・所持品・スキルの見出しと行を返す。

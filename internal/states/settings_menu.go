@@ -193,5 +193,5 @@ func (st *SettingsMenuState) ViewUI(world w.World, props SettingsMenuProps, curs
 		rows[i] = menuframe.Row{Cells: styled.TextCells(item.Label, item.Value)}
 	}
 	content, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Name(), styled.Num()), menuframe.ListOpts{}, res)
-	return menuframe.PanelScreen(world, res, query.T(world, "Settings"), content, keybind.HelpHint(world), pager)
+	return menuframe.PanelScreen(world, res, query.T(world, "Settings"), content, keybind.HelpHint(query.Translator(world)), pager)
 }

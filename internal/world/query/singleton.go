@@ -68,6 +68,11 @@ func T(world w.World, msgid i18n.Msgid, args ...any) string {
 	return world.Resources.I18N.Translate(lang, msgid, args...)
 }
 
+// Translator は msgid を現在の設定言語へ訳す関数を返す。差し込む値を持たない基盤の文言に使う
+func Translator(world w.World) func(msgid string) string {
+	return func(msgid string) string { return T(world, i18n.Msgid(msgid)) }
+}
+
 // stageFieldEntity は key に束縛された StageField エンティティを返す。
 // クエリ反復は途中 return するとワールドロックが残るため、最後まで回してから返す。
 func stageFieldEntity(world w.World, key gc.StageKey) (ecs.Entity, bool) {

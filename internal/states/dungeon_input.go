@@ -88,9 +88,9 @@ var (
 // 再生ドライバがメニューと同じ注入点でダンジョンも駆動できる
 func (st *DungeonState) readAction(world w.World) (inputmapper.ActionID, bool) {
 	if world.Resources.Config.Debug {
-		return keybind.ReadInput(world, dungeonDebugTable)
+		return keybind.ReadInput(world.Resources.Input, dungeonDebugTable)
 	}
-	return keybind.ReadInput(world, dungeonTable)
+	return keybind.ReadInput(world.Resources.Input, dungeonTable)
 }
 
 // moveDir は移動方向を3Dカメラの向きへ回して合わせる。
