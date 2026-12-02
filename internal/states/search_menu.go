@@ -159,7 +159,8 @@ func (st *SearchMenuState) cursor() int {
 
 // view は検索の文字列をプロンプトとキャレットで挟んで題にし、絞り込んだ選択肢を一覧にして組む
 func (st *SearchMenuState) view(world w.World, props searchProps) uicore.Drawable {
-	res := world.Resources.UIResources
+	f := frameOf(world)
+	res := f.UI
 	rows := make([]menuframe.Row, len(props.Labels))
 	for i, label := range props.Labels {
 		rows[i] = menuframe.Row{Cells: styled.TextCells(label), Disabled: props.Disabled[i]}
@@ -167,7 +168,7 @@ func (st *SearchMenuState) view(world w.World, props searchProps) uicore.Drawabl
 	opts := menuframe.ListOpts{ItemsPerPage: st.pageSize, EmptyText: query.T(world, "No matches")}
 	list, pager := menuframe.RenderList(st.cursor(), rows, styled.Cols(styled.Name()), opts, res)
 	title := "> " + props.Query + "|"
-	return menuframe.PanelScreen(frameOf(world), title, list, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.PanelScreen(f, title, list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // filterChoices は q を空白で区切った語を、大文字と小文字を区別せず全て含むラベルの選択肢を返す。見出しは返さない

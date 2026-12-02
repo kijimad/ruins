@@ -141,13 +141,13 @@ func (st *OverworldMapState) Draw(world w.World, screen *ebiten.Image) error {
 // buildBody は俯瞰図を他メニューと同じモーダルのパネルとして組む。格子・凡例・マーカーを
 // 1枚の画像へ描き、menuframe の PanelBG パネルへ収めて意匠を他モーダルへ揃える。
 func (st *OverworldMapState) buildBody(world w.World) uicore.Drawable {
-	res := world.Resources.UIResources
-	rect := menuframe.ModalRect(frameOf(world))
+	f := frameOf(world)
+	rect := menuframe.ModalRect(f)
 	area := menuframe.ImagePanelArea(rect)
 	img := ebiten.NewImage(max(area.Dx(), 1), max(area.Dy(), 1))
 	st.renderMap(world, img)
 
-	return menuframe.ImagePanel(res, rect, img, keybind.HelpHint(query.Translator(world)))
+	return menuframe.ImagePanel(f.UI, rect, img, keybind.HelpHint(query.Translator(world)))
 }
 
 // renderMap は俯瞰図の格子・マーカー・凡例を dst へ原点ローカルで描く。

@@ -123,7 +123,7 @@ func TestGolden_EquipSelect(t *testing.T) {
 	require.NoError(t, err)
 
 	props := EquipSelectProps{Items: []ecs.Entity{sword, gun}, SlotNumber: gc.SlotHand1}
-	tree := buildEquipSelectUI(world, props, 0, frameOf(world))
+	tree := buildEquipSelectUI(world, props, 0, envOf(world))
 	vrt.DrawFrame(consts.GameWidth, consts.GameHeight, func(screen *ebiten.Image) {
 		tree.Draw(uicore.NewEbitenCanvas(screen))
 	}).AssertGolden(t, "TestGolden_EquipSelect")

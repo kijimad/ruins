@@ -32,7 +32,8 @@ func TestEnvOf_worldの入力元と訳を渡す(t *testing.T) {
 	env := envOf(world)
 
 	action, ok := env.Input.Source()
-	assert.Equal(t, []any{inputmapper.ActionMenuSelect, true}, []any{action, ok})
+	assert.True(t, ok)
+	assert.Equal(t, inputmapper.ActionMenuSelect, action)
 	assert.Equal(t, frameOf(world), env.Frame)
 	assert.Equal(t, "キー一覧", env.KeyHelpTitle)
 	assert.Equal(t, "ヘルプ", env.Translate("Help"))
