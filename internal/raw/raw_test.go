@@ -1383,18 +1383,23 @@ func TestNewRemainsSpec_座標から決定的に形を選ぶ(t *testing.T) {
 	}, spec.SpriteRender)
 	assert.Equal(t, i18n.Msgid(remains.Name), spec.Name.Name)
 
-	picked := map[string]struct{}{}
-	for x := range 16 {
-		coord := consts.Coord[consts.Tile]{X: consts.Tile(x), Y: 7}
-		spec1, err := NewRemainsSpec(raws, "red_blood_stain", coord)
-		require.NoError(t, err)
-		spec2, err := NewRemainsSpec(raws, "red_blood_stain", coord)
-		require.NoError(t, err)
-		assert.Equal(t, spec1.SpriteRender.SpriteKey, spec2.SpriteRender.SpriteKey, "同じ座標からは乱数を使わず常に同じ形を選ぶ")
-		assert.Contains(t, remains.SpriteKeys, spec1.SpriteRender.SpriteKey, "選ぶ形は跡の行に登録された候補の中から")
-		picked[spec1.SpriteRender.SpriteKey] = struct{}{}
+	pickKeys := func(coord func(i int) consts.Coord[consts.Tile]) map[string]struct{} {
+		picked := map[string]struct{}{}
+		for i := range 16 {
+			spec1, err := NewRemainsSpec(raws, "red_blood_stain", coord(i))
+			require.NoError(t, err)
+			spec2, err := NewRemainsSpec(raws, "red_blood_stain", coord(i))
+			require.NoError(t, err)
+			assert.Equal(t, spec1.SpriteRender.SpriteKey, spec2.SpriteRender.SpriteKey, "同じ座標からは乱数を使わず常に同じ形を選ぶ")
+			assert.Contains(t, remains.SpriteKeys, spec1.SpriteRender.SpriteKey, "選ぶ形は跡の行に登録された候補の中から")
+			picked[spec1.SpriteRender.SpriteKey] = struct{}{}
+		}
+		return picked
 	}
-	assert.Greater(t, len(picked), 1, "座標によって違う形を選ぶ")
+	alongX := pickKeys(func(i int) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: consts.Tile(i), Y: 7} })
+	assert.Greater(t, len(alongX), 1, "X が変わると違う形を選ぶ")
+	alongY := pickKeys(func(i int) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: 3, Y: consts.Tile(i)} })
+	assert.Greater(t, len(alongY), 1, "Y が変わると違う形を選ぶ")
 }
 
 func TestFindThrow(t *testing.T) {
