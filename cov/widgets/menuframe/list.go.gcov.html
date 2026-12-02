@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 15:43:08</td>
+            <td class="headerValue">2026-12-02 16:38:54</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -69,11 +69,11 @@
 <span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/hajimehoshi/ebiten/v2&quot;</span>
 <span id="L8"><span class="lineNum">       8</span>              :         text &quot;github.com/hajimehoshi/ebiten/v2/text/v2&quot;</span>
 <span id="L9"><span class="lineNum">       9</span>              : </span>
-<span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/resources&quot;</span>
-<span id="L11"><span class="lineNum">      11</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/pagination&quot;</span>
-<span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/styled&quot;</span>
-<span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/theme&quot;</span>
-<span id="L14"><span class="lineNum">      14</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/uicore&quot;</span>
+<span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/pagination&quot;</span>
+<span id="L11"><span class="lineNum">      11</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/styled&quot;</span>
+<span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/theme&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/uicore&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/uiresource&quot;</span>
 <span id="L15"><span class="lineNum">      15</span>              : )</span>
 <span id="L16"><span class="lineNum">      16</span>              : </span>
 <span id="L17"><span class="lineNum">      17</span>              : // Row は一覧の1行。Cells は各列のセルで、アイコンと文字列が混ざってよい。</span>
@@ -106,7 +106,7 @@
 <span id="L44"><span class="lineNum">      44</span>              : // itemIndex に負値を渡すとどの行も選択されず、カーソルを持たない表になる。</span>
 <span id="L45"><span class="lineNum">      45</span>              : // 列幅は CSS Grid のトラックと同じ規則で解決する。Fit の列は全行の内容の実測から、</span>
 <span id="L46"><span class="lineNum">      46</span>              : // Grow の列は余り幅から決まり、表全体で列が揃う。呼び出し側は幅の数値を書かない。</span>
-<span id="L47"><span class="lineNum">      47</span>              : func RenderList(itemIndex int, rows []Row, cols []styled.Col, opts ListOpts, res resources.UIResources) ([]uicore.Drawable, string) {</span>
+<span id="L47"><span class="lineNum">      47</span>              : func RenderList(itemIndex int, rows []Row, cols []styled.Col, opts ListOpts, res uiresource.UIResources) ([]uicore.Drawable, string) {</span>
 <span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         face := res.Text.BodyFace</span></span>
 <span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         colWidths := resolveColWidths(cols, opts.HeaderRow, rows, face)</span></span>
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :         aligns := styled.Aligns(cols)</span></span>
@@ -218,7 +218,7 @@
 <span id="L156"><span class="lineNum">     156</span>              : </span>
 <span id="L157"><span class="lineNum">     157</span>              : // dataRow はデータ行を組む。選択中なら金色の選択バーを敷き文字色を選択色にする。無効行は淡色で描く。</span>
 <span id="L158"><span class="lineNum">     158</span>              : // アイコンセルは画像で描く。</span>
-<span id="L159"><span class="lineNum">     159</span>              : func dataRow(cells []styled.Cell, colWidths []int, aligns []styled.TextAlign, selected bool, disabled bool, face text.Face, res resources.UIResources, indent int) *uicore.Container {</span>
+<span id="L159"><span class="lineNum">     159</span>              : func dataRow(cells []styled.Cell, colWidths []int, aligns []styled.TextAlign, selected bool, disabled bool, face text.Face, res uiresource.UIResources, indent int) *uicore.Container {</span>
 <span id="L160"><span class="lineNum">     160</span>              :         // 非選択は暗く、選択は明るくして、カーソル位置を際立たせる。無効行はさらに淡くして選べないことを示す</span>
 <span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">           1 :         var textColor color.Color = theme.TextSecondary</span></span>
 <span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">           1 :         switch {</span></span>
@@ -289,13 +289,13 @@
 <span id="L227"><span class="lineNum">     227</span>              : </span>
 <span id="L228"><span class="lineNum">     228</span>              : // SelectionRow は中身を持たない1行ぶんの意匠を返す。選択中の強調と下端の区切り線だけを持ち、</span>
 <span id="L229"><span class="lineNum">     229</span>              : // 中身は呼び出し側が別に重ねる。行の内容を列で表せない一覧が、意匠だけを共有するのに使う。</span>
-<span id="L230"><span class="lineNum">     230</span>              : func SelectionRow(res resources.UIResources, selected bool) uicore.Widget {</span>
+<span id="L230"><span class="lineNum">     230</span>              : func SelectionRow(res uiresource.UIResources, selected bool) uicore.Widget {</span>
 <span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">           1 :         return rowChrome(uicore.Row(nil), res, selected)</span></span>
 <span id="L232"><span class="lineNum">     232</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L233"><span class="lineNum">     233</span>              : </span>
 <span id="L234"><span class="lineNum">     234</span>              : // rowChrome は一覧の1行に共通の意匠を着せる。選択中は金色のバーを敷き、下端に区切り線を引く。</span>
 <span id="L235"><span class="lineNum">     235</span>              : // この2つが一覧の行の見た目を決めるので、定義をここ1箇所に置く。</span>
-<span id="L236"><span class="lineNum">     236</span>              : func rowChrome(row *uicore.Container, res resources.UIResources, selected bool) *uicore.Container {</span>
+<span id="L236"><span class="lineNum">     236</span>              : func rowChrome(row *uicore.Container, res uiresource.UIResources, selected bool) *uicore.Container {</span>
 <span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">           1 :         if selected &amp;&amp; res.SelectionBar != nil {</span></span>
 <span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           1 :                 row.SetBackgroundNineSlice(res.SelectionBar.Image, res.SelectionBar.BX, res.SelectionBar.BY)</span></span>
 <span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">           1 :         }</span></span>

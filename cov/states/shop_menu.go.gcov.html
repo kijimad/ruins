@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">79.7&nbsp;%</td>
-            <td class="headerCovTableEntry">153</td>
-            <td class="headerCovTableEntry">122</td>
+            <td class="headerCovTableEntryMed">79.9&nbsp;%</td>
+            <td class="headerCovTableEntry">154</td>
+            <td class="headerCovTableEntry">123</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 15:43:08</td>
+            <td class="headerValue">2026-12-02 16:38:54</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -72,12 +72,12 @@
 <span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/inputmapper&quot;</span>
 <span id="L11"><span class="lineNum">      11</span>              :         &quot;github.com/kijimaD/ruins/internal/keybind&quot;</span>
 <span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/menuloop&quot;</span>
-<span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/kijimaD/ruins/internal/resources&quot;</span>
-<span id="L14"><span class="lineNum">      14</span>              :         gs &quot;github.com/kijimaD/ruins/internal/systems&quot;</span>
-<span id="L15"><span class="lineNum">      15</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/menuframe&quot;</span>
-<span id="L16"><span class="lineNum">      16</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/overlay&quot;</span>
-<span id="L17"><span class="lineNum">      17</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/styled&quot;</span>
-<span id="L18"><span class="lineNum">      18</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/uicore&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              :         gs &quot;github.com/kijimaD/ruins/internal/systems&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/menuframe&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/overlay&quot;</span>
+<span id="L16"><span class="lineNum">      16</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/styled&quot;</span>
+<span id="L17"><span class="lineNum">      17</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/uicore&quot;</span>
+<span id="L18"><span class="lineNum">      18</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/uiresource&quot;</span>
 <span id="L19"><span class="lineNum">      19</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
 <span id="L20"><span class="lineNum">      20</span>              : </span>
 <span id="L21"><span class="lineNum">      21</span>              :         &quot;github.com/kijimaD/ruins/internal/world/gameaction&quot;</span>
@@ -92,7 +92,7 @@
 <span id="L30"><span class="lineNum">      30</span>              :         merchant ecs.Entity     // 品揃えを LocationInStorage で持つ商人。売買の相手</span>
 <span id="L31"><span class="lineNum">      31</span>              :         detail   overlay.Detail // 詳細モーダル。overlay として Screen に登録する</span>
 <span id="L32"><span class="lineNum">      32</span>              :         amount   overlay.Amount // 束から売り買いする個数を選ぶ窓。overlay として Screen に登録する</span>
-<span id="L33"><span class="lineNum">      33</span>              :         screen   *menuloop.Screen[ShopProps]</span>
+<span id="L33"><span class="lineNum">      33</span>              :         screen   *menuloop.Screen[w.World, ShopProps]</span>
 <span id="L34"><span class="lineNum">      34</span>              : }</span>
 <span id="L35"><span class="lineNum">      35</span>              : </span>
 <span id="L36"><span class="lineNum">      36</span>              : // State interface ================</span>
@@ -110,7 +110,7 @@
 <span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :                 it, ok := st.selectedShopItem()</span></span>
 <span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :                 return it.Entity, ok</span></span>
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :         })</span></span>
-<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :         st.screen = menuloop.NewScreen[ShopProps](st, &amp;st.detail, &amp;st.amount)</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :         st.screen = menuloop.NewScreen[w.World, ShopProps](st, envOf, &amp;st.detail, &amp;st.amount)</span></span>
 <span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :         return nil</span></span>
 <span id="L53"><span class="lineNum">      53</span>              : }</span>
 <span id="L54"><span class="lineNum">      54</span>              : </span>
@@ -346,33 +346,34 @@
 <span id="L284"><span class="lineNum">     284</span>              : // ================</span>
 <span id="L285"><span class="lineNum">     285</span>              : </span>
 <span id="L286"><span class="lineNum">     286</span>              : // ViewUI は購入・売却タブとアイコン付き商品一覧を組む。</span>
-<span id="L287"><span class="lineNum">     287</span>              : func (st *ShopMenuState) ViewUI(world w.World, props ShopProps, cursor menuloop.Selection, res resources.UIResources) uicore.Drawable {</span>
-<span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">           1 :         labels := make([]string, len(props.Tabs))</span></span>
-<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">           1 :         for i, tab := range props.Tabs {</span></span>
-<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :                 labels[i] = tab.Label</span></span>
-<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :         content, pager := st.buildItemListUI(world, props.Tabs, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)</span></span>
-<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :         return menuframe.TabScreen(world, res, &quot;&quot;, labels, cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)</span></span>
-<span id="L294"><span class="lineNum">     294</span>              : }</span>
-<span id="L295"><span class="lineNum">     295</span>              : </span>
-<span id="L296"><span class="lineNum">     296</span>              : // buildItemListUI は行列とフッタ右端のページ表示を返す。</span>
-<span id="L297"><span class="lineNum">     297</span>              : func (st *ShopMenuState) buildItemListUI(world w.World, tabs []shopTabData, tabIndex, itemIndex, perPage int, res resources.UIResources) ([]uicore.Drawable, string) {</span>
-<span id="L298"><span class="lineNum">     298</span> <span class="tlaGNC">           1 :         if tabIndex &gt;= len(tabs) {</span></span>
-<span id="L299"><span class="lineNum">     299</span> <span class="tlaUNC">           0 :                 return nil, &quot;&quot;</span></span>
-<span id="L300"><span class="lineNum">     300</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">           1 :         currentTab := tabs[tabIndex]</span></span>
-<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 :         cols := itemMenuColumns(styled.Num(), styled.Num())</span></span>
-<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :         rows := make([]menuframe.Row, len(currentTab.Items))</span></span>
-<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :         for i, it := range currentTab.Items {</span></span>
-<span id="L305"><span class="lineNum">     305</span> <span class="tlaGNC">           1 :                 total := query.GetEntityWeight(world, it.Entity) * consts.Milligram(it.Count)</span></span>
-<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :                 rows[i] = itemMenuRow(world, it.Entity, it.Count, it.Price.String(), total.KgString())</span></span>
-<span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">           1 :         emptyText := query.T(world, &quot;No goods&quot;)</span></span>
-<span id="L309"><span class="lineNum">     309</span> <span class="tlaGNC">           1 :         if currentTab.ID == shopSellTabID {</span></span>
-<span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">           1 :                 emptyText = query.T(world, &quot;No items to sell&quot;)</span></span>
-<span id="L311"><span class="lineNum">     311</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L312"><span class="lineNum">     312</span> <span class="tlaGNC">           1 :         return menuframe.RenderList(itemIndex, rows, cols, menuframe.ListOpts{EmptyText: emptyText, ItemsPerPage: perPage}, res)</span></span>
-<span id="L313"><span class="lineNum">     313</span>              : }</span>
+<span id="L287"><span class="lineNum">     287</span>              : func (st *ShopMenuState) ViewUI(world w.World, env menuloop.Env, props ShopProps, cursor menuloop.Selection) uicore.Drawable {</span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">           1 :         res := env.Frame.UI</span></span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">           1 :         labels := make([]string, len(props.Tabs))</span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :         for i, tab := range props.Tabs {</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :                 labels[i] = tab.Label</span></span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :         content, pager := st.buildItemListUI(world, props.Tabs, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaGNC">           1 :         return menuframe.TabScreen(env.Frame, &quot;&quot;, labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)</span></span>
+<span id="L295"><span class="lineNum">     295</span>              : }</span>
+<span id="L296"><span class="lineNum">     296</span>              : </span>
+<span id="L297"><span class="lineNum">     297</span>              : // buildItemListUI は行列とフッタ右端のページ表示を返す。</span>
+<span id="L298"><span class="lineNum">     298</span>              : func (st *ShopMenuState) buildItemListUI(world w.World, tabs []shopTabData, tabIndex, itemIndex, perPage int, res uiresource.UIResources) ([]uicore.Drawable, string) {</span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaGNC">           1 :         if tabIndex &gt;= len(tabs) {</span></span>
+<span id="L300"><span class="lineNum">     300</span> <span class="tlaUNC">           0 :                 return nil, &quot;&quot;</span></span>
+<span id="L301"><span class="lineNum">     301</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 :         currentTab := tabs[tabIndex]</span></span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :         cols := itemMenuColumns(styled.Num(), styled.Num())</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :         rows := make([]menuframe.Row, len(currentTab.Items))</span></span>
+<span id="L305"><span class="lineNum">     305</span> <span class="tlaGNC">           1 :         for i, it := range currentTab.Items {</span></span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :                 total := query.GetEntityWeight(world, it.Entity) * consts.Milligram(it.Count)</span></span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 :                 rows[i] = itemMenuRow(world, it.Entity, it.Count, it.Price.String(), total.KgString())</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaGNC">           1 :         emptyText := query.T(world, &quot;No goods&quot;)</span></span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">           1 :         if currentTab.ID == shopSellTabID {</span></span>
+<span id="L311"><span class="lineNum">     311</span> <span class="tlaGNC">           1 :                 emptyText = query.T(world, &quot;No items to sell&quot;)</span></span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">           1 :         return menuframe.RenderList(itemIndex, rows, cols, menuframe.ListOpts{EmptyText: emptyText, ItemsPerPage: perPage}, res)</span></span>
+<span id="L314"><span class="lineNum">     314</span>              : }</span>
         </pre>
               </td>
             </tr>

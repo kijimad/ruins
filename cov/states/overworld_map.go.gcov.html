@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 15:43:08</td>
+            <td class="headerValue">2026-12-02 16:38:54</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -117,7 +117,7 @@
 <span id="L55"><span class="lineNum">      55</span>              : </span>
 <span id="L56"><span class="lineNum">      56</span>              : // modalInner はモーダルパネルの画像を置く矩形を返す。表示範囲の半径・セル寸法の算出とパネル画像の寸法で共有する。</span>
 <span id="L57"><span class="lineNum">      57</span>              : func (st *OverworldMapState) modalInner(world w.World) image.Rectangle {</span>
-<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :         return menuframe.ImagePanelArea(menuframe.ModalRect(world))</span></span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :         return menuframe.ImagePanelArea(menuframe.ModalRect(frameOf(world)))</span></span>
 <span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L60"><span class="lineNum">      60</span>              : </span>
 <span id="L61"><span class="lineNum">      61</span>              : // overworldMapCell は有界の cols 列がモーダル幅に収まるセル寸法を決める。左右の余白ぶんを足した</span>
@@ -184,7 +184,7 @@
 <span id="L122"><span class="lineNum">     122</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">           1 :         if ok &amp;&amp; action == inputmapper.ActionOpenKeyHelp {</span></span>
 <span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransPush,</span></span>
-<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           1 :                         NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(overworldMapBindings)}}, nil</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           1 :                         NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(overworldMapBindings, envOf)}}, nil</span></span>
 <span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">           1 :         return st.ConsumeTransition(), nil</span></span>
 <span id="L128"><span class="lineNum">     128</span>              : }</span>
@@ -203,13 +203,13 @@
 <span id="L141"><span class="lineNum">     141</span>              : // buildBody は俯瞰図を他メニューと同じモーダルのパネルとして組む。格子・凡例・マーカーを</span>
 <span id="L142"><span class="lineNum">     142</span>              : // 1枚の画像へ描き、menuframe の PanelBG パネルへ収めて意匠を他モーダルへ揃える。</span>
 <span id="L143"><span class="lineNum">     143</span>              : func (st *OverworldMapState) buildBody(world w.World) uicore.Drawable {</span>
-<span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">           1 :         res := world.Resources.UIResources</span></span>
-<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 :         rect := menuframe.ModalRect(world)</span></span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">           1 :         f := frameOf(world)</span></span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 :         rect := menuframe.ModalRect(f)</span></span>
 <span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">           1 :         area := menuframe.ImagePanelArea(rect)</span></span>
 <span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">           1 :         img := ebiten.NewImage(max(area.Dx(), 1), max(area.Dy(), 1))</span></span>
 <span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :         st.renderMap(world, img)</span></span>
 <span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">           1 :         return menuframe.ImagePanel(res, rect, img, keybind.HelpHint(query.Translator(world)))</span></span>
+<span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">           1 :         return menuframe.ImagePanel(f.UI, rect, img, keybind.HelpHint(query.Translator(world)))</span></span>
 <span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L152"><span class="lineNum">     152</span>              : </span>
 <span id="L153"><span class="lineNum">     153</span>              : // renderMap は俯瞰図の格子・マーカー・凡例を dst へ原点ローカルで描く。</span>

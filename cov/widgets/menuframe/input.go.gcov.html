@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 15:43:08</td>
+            <td class="headerValue">2026-12-02 16:38:54</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -65,9 +65,9 @@
 <span id="L3"><span class="lineNum">       3</span>              : import (</span>
 <span id="L4"><span class="lineNum">       4</span>              :         &quot;image&quot;</span>
 <span id="L5"><span class="lineNum">       5</span>              : </span>
-<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/resources&quot;</span>
-<span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/theme&quot;</span>
-<span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/uicore&quot;</span>
+<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/theme&quot;</span>
+<span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/uicore&quot;</span>
+<span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/uiresource&quot;</span>
 <span id="L9"><span class="lineNum">       9</span>              : )</span>
 <span id="L10"><span class="lineNum">      10</span>              : </span>
 <span id="L11"><span class="lineNum">      11</span>              : // inputBox は1行入力欄の箱。テクスチャ枠を全面に敷き、中身は左右に余白を取って同じ矩形へ載せる。</span>
@@ -80,7 +80,7 @@
 <span id="L18"><span class="lineNum">      18</span>              : </span>
 <span id="L19"><span class="lineNum">      19</span>              : // InputBox は1行入力欄の箱を組む。名前入力のように、テクスチャ枠の上へ入力中の文字列を</span>
 <span id="L20"><span class="lineNum">      20</span>              : // 載せる画面で使う。枠と余白の意匠は部品が持ち、置き場所は呼び出し側が Layout で決める。</span>
-<span id="L21"><span class="lineNum">      21</span>              : func InputBox(res resources.UIResources, body uicore.Widget) uicore.Widget {</span>
+<span id="L21"><span class="lineNum">      21</span>              : func InputBox(res uiresource.UIResources, body uicore.Widget) uicore.Widget {</span>
 <span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         return &amp;inputBox{</span></span>
 <span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :                 frame: uicore.NewNineSlice(res.InputBG.Image, res.InputBG.BX, res.InputBG.BY),</span></span>
 <span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :                 body:  body,</span></span>

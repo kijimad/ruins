@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryHi">98.7&nbsp;%</td>
+            <td class="headerCovTableEntry">78</td>
             <td class="headerCovTableEntry">77</td>
-            <td class="headerCovTableEntry">76</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 15:43:08</td>
+            <td class="headerValue">2026-12-02 16:38:54</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -139,7 +139,7 @@
 <span id="L77"><span class="lineNum">      77</span>              : // OnStart はステートが開始される際に呼ばれる</span>
 <span id="L78"><span class="lineNum">      78</span>              : func (st *SearchMenuState) OnStart(world w.World) error {</span>
 <span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :         st.mount = hooks.NewMount[searchProps]()</span></span>
-<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 :         st.pageSize = menuframe.ListCapacity(world, false, true)</span></span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 :         st.pageSize = menuframe.ListCapacity(frameOf(world), false, true)</span></span>
 <span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :         return nil</span></span>
 <span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L83"><span class="lineNum">      83</span>              : </span>
@@ -188,7 +188,7 @@
 <span id="L126"><span class="lineNum">     126</span>              :         case inputmapper.ActionMenuCancel:</span>
 <span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransPop}, nil</span></span>
 <span id="L128"><span class="lineNum">     128</span>              :         case inputmapper.ActionOpenKeyHelp:</span>
-<span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(searchKeys)}}, nil</span></span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(searchKeys, envOf)}}, nil</span></span>
 <span id="L130"><span class="lineNum">     130</span>              :         case inputmapper.ActionMenuSelect:</span>
 <span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :                 return st.runCursor(world)</span></span>
 <span id="L132"><span class="lineNum">     132</span>              :         case actionSelectStay:</span>
@@ -221,39 +221,40 @@
 <span id="L159"><span class="lineNum">     159</span>              : </span>
 <span id="L160"><span class="lineNum">     160</span>              : // view は検索の文字列をプロンプトとキャレットで挟んで題にし、絞り込んだ選択肢を一覧にして組む</span>
 <span id="L161"><span class="lineNum">     161</span>              : func (st *SearchMenuState) view(world w.World, props searchProps) uicore.Drawable {</span>
-<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">           1 :         res := world.Resources.UIResources</span></span>
-<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">           1 :         rows := make([]menuframe.Row, len(props.Labels))</span></span>
-<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           1 :         for i, label := range props.Labels {</span></span>
-<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :                 rows[i] = menuframe.Row{Cells: styled.TextCells(label), Disabled: props.Disabled[i]}</span></span>
-<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">           1 :         opts := menuframe.ListOpts{ItemsPerPage: st.pageSize, EmptyText: query.T(world, &quot;No matches&quot;)}</span></span>
-<span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">           1 :         list, pager := menuframe.RenderList(st.cursor(), rows, styled.Cols(styled.Name()), opts, res)</span></span>
-<span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">           1 :         title := &quot;&gt; &quot; + props.Query + &quot;|&quot;</span></span>
-<span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">           1 :         return menuframe.PanelScreen(world, res, title, list, keybind.HelpHint(query.Translator(world)), pager)</span></span>
-<span id="L171"><span class="lineNum">     171</span>              : }</span>
-<span id="L172"><span class="lineNum">     172</span>              : </span>
-<span id="L173"><span class="lineNum">     173</span>              : // filterChoices は q を空白で区切った語を、大文字と小文字を区別せず全て含むラベルの選択肢を返す。見出しは返さない</span>
-<span id="L174"><span class="lineNum">     174</span>              : func filterChoices(choices []Choice, q string) []Choice {</span>
-<span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">           1 :         words := strings.Fields(strings.ToLower(q))</span></span>
-<span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :         out := make([]Choice, 0, len(choices))</span></span>
-<span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">           1 :         for _, c := range choices {</span></span>
-<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">           1 :                 if c.Header {</span></span>
-<span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L180"><span class="lineNum">     180</span>              :                 }</span>
-<span id="L181"><span class="lineNum">     181</span> <span class="tlaGNC">           1 :                 label := strings.ToLower(c.Label)</span></span>
-<span id="L182"><span class="lineNum">     182</span> <span class="tlaGNC">           1 :                 matched := true</span></span>
-<span id="L183"><span class="lineNum">     183</span> <span class="tlaGNC">           1 :                 for _, word := range words {</span></span>
-<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">           1 :                         if !strings.Contains(label, word) {</span></span>
-<span id="L185"><span class="lineNum">     185</span> <span class="tlaGNC">           1 :                                 matched = false</span></span>
-<span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">           1 :                                 break</span></span>
-<span id="L187"><span class="lineNum">     187</span>              :                         }</span>
-<span id="L188"><span class="lineNum">     188</span>              :                 }</span>
-<span id="L189"><span class="lineNum">     189</span> <span class="tlaGNC">           1 :                 if matched {</span></span>
-<span id="L190"><span class="lineNum">     190</span> <span class="tlaGNC">           1 :                         out = append(out, c)</span></span>
-<span id="L191"><span class="lineNum">     191</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L192"><span class="lineNum">     192</span>              :         }</span>
-<span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">           1 :         return out</span></span>
-<span id="L194"><span class="lineNum">     194</span>              : }</span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">           1 :         f := frameOf(world)</span></span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">           1 :         res := f.UI</span></span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           1 :         rows := make([]menuframe.Row, len(props.Labels))</span></span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :         for i, label := range props.Labels {</span></span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :                 rows[i] = menuframe.Row{Cells: styled.TextCells(label), Disabled: props.Disabled[i]}</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">           1 :         opts := menuframe.ListOpts{ItemsPerPage: st.pageSize, EmptyText: query.T(world, &quot;No matches&quot;)}</span></span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">           1 :         list, pager := menuframe.RenderList(st.cursor(), rows, styled.Cols(styled.Name()), opts, res)</span></span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">           1 :         title := &quot;&gt; &quot; + props.Query + &quot;|&quot;</span></span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">           1 :         return menuframe.PanelScreen(f, title, list, keybind.HelpHint(query.Translator(world)), pager)</span></span>
+<span id="L172"><span class="lineNum">     172</span>              : }</span>
+<span id="L173"><span class="lineNum">     173</span>              : </span>
+<span id="L174"><span class="lineNum">     174</span>              : // filterChoices は q を空白で区切った語を、大文字と小文字を区別せず全て含むラベルの選択肢を返す。見出しは返さない</span>
+<span id="L175"><span class="lineNum">     175</span>              : func filterChoices(choices []Choice, q string) []Choice {</span>
+<span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :         words := strings.Fields(strings.ToLower(q))</span></span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">           1 :         out := make([]Choice, 0, len(choices))</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">           1 :         for _, c := range choices {</span></span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">           1 :                 if c.Header {</span></span>
+<span id="L180"><span class="lineNum">     180</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L181"><span class="lineNum">     181</span>              :                 }</span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaGNC">           1 :                 label := strings.ToLower(c.Label)</span></span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaGNC">           1 :                 matched := true</span></span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">           1 :                 for _, word := range words {</span></span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaGNC">           1 :                         if !strings.Contains(label, word) {</span></span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">           1 :                                 matched = false</span></span>
+<span id="L187"><span class="lineNum">     187</span> <span class="tlaGNC">           1 :                                 break</span></span>
+<span id="L188"><span class="lineNum">     188</span>              :                         }</span>
+<span id="L189"><span class="lineNum">     189</span>              :                 }</span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaGNC">           1 :                 if matched {</span></span>
+<span id="L191"><span class="lineNum">     191</span> <span class="tlaGNC">           1 :                         out = append(out, c)</span></span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L193"><span class="lineNum">     193</span>              :         }</span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">           1 :         return out</span></span>
+<span id="L195"><span class="lineNum">     195</span>              : }</span>
         </pre>
               </td>
             </tr>

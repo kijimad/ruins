@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 15:43:08</td>
+            <td class="headerValue">2026-12-02 16:38:54</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -201,7 +201,7 @@
 <span id="L139"><span class="lineNum">     139</span>              :         case inputmapper.ActionOpenKeyHelp:</span>
 <span id="L140"><span class="lineNum">     140</span>              :                 // ダンジョン文脈のキー一覧を開く。表示は束縛表から導出する</span>
 <span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransPush,</span></span>
-<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 :                         NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(dungeonTable)}}, nil</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 :                         NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(dungeonTable, envOf)}}, nil</span></span>
 <span id="L143"><span class="lineNum">     143</span>              :         case ActionOpenOverworldMap:</span>
 <span id="L144"><span class="lineNum">     144</span>              :                 // 地図は今まさにオーバーワールドにいるときだけ開く。ダンジョンやキューブ内部では</span>
 <span id="L145"><span class="lineNum">     145</span>              :                 // 帯が現ステージにないので無視する。State 属性の isSeamless でなく現ステージで判定する</span>

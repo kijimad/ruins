@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">80.5&nbsp;%</td>
-            <td class="headerCovTableEntry">118</td>
-            <td class="headerCovTableEntry">95</td>
+            <td class="headerCovTableEntryMed">80.7&nbsp;%</td>
+            <td class="headerCovTableEntry">119</td>
+            <td class="headerCovTableEntry">96</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 15:43:08</td>
+            <td class="headerValue">2026-12-02 16:38:54</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -307,22 +307,23 @@
 <span id="L245"><span class="lineNum">     245</span>              : // buildUI は名前入力画面を uicore のツリーとして組む。</span>
 <span id="L246"><span class="lineNum">     246</span>              : // タイトル・入力枠・エラー・ヒントを画面中央へ縦に並べる。入力枠には現在名とキャレットを描く</span>
 <span id="L247"><span class="lineNum">     247</span>              : func (st *CharacterNamingState) buildUI(world w.World) uicore.Drawable {</span>
-<span id="L248"><span class="lineNum">     248</span> <span class="tlaGNC">           1 :         res := world.Resources.UIResources</span></span>
-<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">           1 :         props := st.mount.GetProps()</span></span>
-<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L251"><span class="lineNum">     251</span>              :         // 入力枠の中身。空なら placeholder を薄色で、入力中は名前にキャレットを添える。</span>
-<span id="L252"><span class="lineNum">     252</span>              :         // 縦位置は VCenter で入力枠の中央へ合わせる</span>
-<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :         var content *uicore.Text</span></span>
-<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :         if props.CurrentName == &quot;&quot; {</span></span>
-<span id="L255"><span class="lineNum">     255</span> <span class="tlaUNC">           0 :                 content = uicore.NewText(query.T(world, &quot;Name&quot;), res.Text.BodyFace, theme.TextSecondary)</span></span>
-<span id="L256"><span class="lineNum">     256</span> <span class="tlaUNC">           0 :         } else {</span></span>
-<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">           1 :                 content = uicore.NewText(props.CurrentName+&quot;|&quot;, res.Text.BodyFace, theme.TextPrimary)</span></span>
-<span id="L258"><span class="lineNum">     258</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L259"><span class="lineNum">     259</span> <span class="tlaGNC">           1 :         content.VCenter = true</span></span>
-<span id="L260"><span class="lineNum">     260</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L261"><span class="lineNum">     261</span> <span class="tlaGNC">           1 :         hint := theme.IconKeyEnter + &quot; &quot; + query.T(world, &quot;Confirm&quot;) + &quot; / &quot; + theme.IconKeyEsc + &quot; &quot; + query.T(world, &quot;Back&quot;)</span></span>
-<span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">           1 :         return menuframe.FormScreen(world, res, query.T(world, &quot;Name&quot;), content, props.ErrorMessage, hint)</span></span>
-<span id="L263"><span class="lineNum">     263</span>              : }</span>
+<span id="L248"><span class="lineNum">     248</span> <span class="tlaGNC">           1 :         f := frameOf(world)</span></span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">           1 :         res := f.UI</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">           1 :         props := st.mount.GetProps()</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L252"><span class="lineNum">     252</span>              :         // 入力枠の中身。空なら placeholder を薄色で、入力中は名前にキャレットを添える。</span>
+<span id="L253"><span class="lineNum">     253</span>              :         // 縦位置は VCenter で入力枠の中央へ合わせる</span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :         var content *uicore.Text</span></span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaGNC">           1 :         if props.CurrentName == &quot;&quot; {</span></span>
+<span id="L256"><span class="lineNum">     256</span> <span class="tlaUNC">           0 :                 content = uicore.NewText(query.T(world, &quot;Name&quot;), res.Text.BodyFace, theme.TextSecondary)</span></span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaUNC">           0 :         } else {</span></span>
+<span id="L258"><span class="lineNum">     258</span> <span class="tlaGNC">           1 :                 content = uicore.NewText(props.CurrentName+&quot;|&quot;, res.Text.BodyFace, theme.TextPrimary)</span></span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L260"><span class="lineNum">     260</span> <span class="tlaGNC">           1 :         content.VCenter = true</span></span>
+<span id="L261"><span class="lineNum">     261</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">           1 :         hint := theme.IconKeyEnter + &quot; &quot; + query.T(world, &quot;Confirm&quot;) + &quot; / &quot; + theme.IconKeyEsc + &quot; &quot; + query.T(world, &quot;Back&quot;)</span></span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaGNC">           1 :         return menuframe.FormScreen(f, query.T(world, &quot;Name&quot;), content, props.ErrorMessage, hint)</span></span>
+<span id="L264"><span class="lineNum">     264</span>              : }</span>
         </pre>
               </td>
             </tr>
