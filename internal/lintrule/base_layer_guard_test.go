@@ -16,7 +16,6 @@ import (
 )
 
 // baseLayer はゲームを知らない基盤の層に入れるパッケージ。下のパッケージも層に入る。
-// 層の中のパッケージは、標準ライブラリと baseLayerExternal と層の中のパッケージだけを import する。
 // 設計は docs/design/261130211014.md
 var baseLayer = []string{
 	"internal/engine",
@@ -39,9 +38,8 @@ var baseLayerExternal = []string{
 	"github.com/go-text/typesetting",
 }
 
-// baseLayerViolations は層の中のテスト以外のファイルから、層の外への import を file:line で列挙する。
-// 層のディレクトリが無い、または Go のファイルを1つも持たないときも列挙し、
-// 名前の誤りで検査が黙って空になるのを防ぐ。import 先の最初の要素に . が無ければ標準ライブラリとみなす
+// baseLayerViolations は層の中のテスト以外のファイルから、層の外への import を列挙する。
+// 使えない層も列挙し、名前の誤りで検査が黙って空になるのを防ぐ
 func baseLayerViolations(root, module string, layer, external []string) ([]string, error) {
 	allowed := func(path string) bool {
 		first, _, _ := strings.Cut(path, "/")
