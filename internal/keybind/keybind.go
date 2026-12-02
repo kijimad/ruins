@@ -91,12 +91,6 @@ func ReadInput(world w.World, table []Binding) (inputmapper.ActionID, bool) {
 	return Convert(world.Resources.Keyboard, table)
 }
 
-// ReadKeyboard は入力供給源を見ずにキーボードから読む。
-// 再生で流し込めない文字の入力と一緒に読む、決める・戻る・消す操作のためだけに使う
-func ReadKeyboard(world w.World, table []Binding) (inputmapper.ActionID, bool) {
-	return Convert(world.Resources.Keyboard, table)
-}
-
 // Convert はキー入力を Action に変換する。本番の入力経路。
 // 表の行は条件が互いに素になるよう MustMerge が検証済みなので、評価順に意味は無い
 func Convert(kb input.Keyboard, table []Binding) (inputmapper.ActionID, bool) {

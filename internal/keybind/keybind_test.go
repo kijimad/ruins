@@ -132,20 +132,6 @@ func TestConvertKeys(t *testing.T) {
 	})
 }
 
-// TestReadKeyboard は入力供給源があってもキーボードから読むことを固定する
-func TestReadKeyboard(t *testing.T) {
-	t.Parallel()
-	world := w.World{Resources: &resources.Resources{
-		InputSource: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuCancel, true },
-		Keyboard:    input.MockKeyboard{ebiten.KeyEnter: 1},
-	}}
-
-	action, ok := ReadKeyboard(world, MenuCommon)
-
-	assert.True(t, ok)
-	assert.Equal(t, inputmapper.ActionMenuSelect, action)
-}
-
 // TestMustMerge は表の合成が条件の重なりを構築時に拒否することを固定する。
 // 実行時に表を重ねる階層を持たない代わりに、影で食う組はここで即死させる
 func TestMustMerge(t *testing.T) {
