@@ -1,6 +1,6 @@
 package theme
 
-// キーの操作の表示に使う Nerd Fonts のアイコン
+// キーや矢印の表示に使う Nerd Fonts のアイコン
 // https://www.nerdfonts.com/cheat-sheet
 const (
 	IconArrowLeft  = "\uf060"
