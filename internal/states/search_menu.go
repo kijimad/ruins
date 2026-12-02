@@ -48,6 +48,7 @@ var searchKeys = keybind.MustMerge([]keybind.Binding{
 type searchProps struct {
 	Query    string
 	Labels   []string
+	Headers  []bool
 	Disabled []bool
 }
 
@@ -69,7 +70,7 @@ type SearchMenuState struct {
 var _ es.State[w.World] = &SearchMenuState{}
 
 // NewSearchMenu は選択肢を返す provide を受け取り検索メニューを作る。選択肢は毎フレーム provide で解決する。
-// 絞り込んだ一覧はラベルだけを1列で描くので、見出しの行と、Value と Indent は使われない
+// 絞り込んだ一覧はラベルだけを1列で描くので、Value と Indent は使われない
 func NewSearchMenu(provide func(world w.World) []Choice) *SearchMenuState {
 	return &SearchMenuState{provide: provide}
 }
@@ -94,13 +95,16 @@ func (st *SearchMenuState) Update(world w.World) (es.Transition[w.World], error)
 	queryChanged := st.query != st.mount.GetProps().Query
 
 	st.matches = filterChoices(st.provide(world), st.query)
-	props := searchProps{Query: st.query, Labels: make([]string, len(st.matches)), Disabled: make([]bool, len(st.matches))}
+	props := searchProps{Query: st.query, Labels: make([]string, len(st.matches)), Headers: make([]bool, len(st.matches)), Disabled: make([]bool, len(st.matches))}
+	skips := make([]bool, len(st.matches))
 	for i, c := range st.matches {
 		props.Labels[i] = c.Label
+		props.Headers[i] = c.Header
 		props.Disabled[i] = c.Disabled
+		skips[i] = c.Header || c.Disabled
 	}
 	st.mount.SetProps(props)
-	cfg := hooks.TabMenuConfig{TabCount: 1, ItemCounts: []int{len(st.matches)}, ItemsPerPage: st.pageSize, Skips: [][]bool{props.Disabled}}
+	cfg := hooks.TabMenuConfig{TabCount: 1, ItemCounts: []int{len(st.matches)}, ItemsPerPage: st.pageSize, Skips: [][]bool{skips}}
 	if queryChanged {
 		hooks.SetTab(st.mount.Store(), searchMenuKey, cfg, 0)
 	}
@@ -145,7 +149,7 @@ func (st *SearchMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 // runCursor はカーソルの行の Run を呼び、その遷移を返す。使えない行や一致が無い時は何もしない
 func (st *SearchMenuState) runCursor(world w.World) (es.Transition[w.World], error) {
 	i := st.cursor()
-	if i < 0 || i >= len(st.matches) || st.matches[i].Disabled || st.matches[i].Run == nil {
+	if i < 0 || i >= len(st.matches) || st.matches[i].Header || st.matches[i].Disabled || st.matches[i].Run == nil {
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	}
 	return st.matches[i].Run(world)
@@ -162,7 +166,7 @@ func (st *SearchMenuState) view(world w.World, props searchProps) uicore.Drawabl
 	res := world.Resources.UIResources
 	rows := make([]menuframe.Row, len(props.Labels))
 	for i, label := range props.Labels {
-		rows[i] = menuframe.Row{Cells: styled.TextCells(label), Disabled: props.Disabled[i]}
+		rows[i] = menuframe.Row{Cells: styled.TextCells(label), Header: props.Headers[i], Disabled: props.Disabled[i]}
 	}
 	opts := menuframe.ListOpts{ItemsPerPage: st.pageSize, EmptyText: query.T(world, "No matches")}
 	list, pager := menuframe.RenderList(st.cursor(), rows, styled.Cols(styled.Name()), opts, res)
@@ -170,12 +174,15 @@ func (st *SearchMenuState) view(world w.World, props searchProps) uicore.Drawabl
 	return menuframe.PanelScreen(world, res, title, list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
-// filterChoices は q を空白で区切った語を、大文字と小文字を区別せず全て含むラベルの選択肢を返す。見出しは返さない
+// filterChoices は q を空白で区切った語を、大文字と小文字を区別せず全て含むラベルの選択肢を返す。
+// 見出しは次の見出しまでの選択肢をまとめ、その中に残る選択肢がある時だけ返す
 func filterChoices(choices []Choice, q string) []Choice {
 	words := strings.Fields(strings.ToLower(q))
 	out := make([]Choice, 0, len(choices))
-	for _, c := range choices {
+	header := -1
+	for i, c := range choices {
 		if c.Header {
+			header = i
 			continue
 		}
 		label := strings.ToLower(c.Label)
@@ -186,9 +193,14 @@ func filterChoices(choices []Choice, q string) []Choice {
 				break
 			}
 		}
-		if matched {
-			out = append(out, c)
+		if !matched {
+			continue
 		}
+		if header >= 0 {
+			out = append(out, choices[header])
+			header = -1
+		}
+		out = append(out, c)
 	}
 	return out
 }
