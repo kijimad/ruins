@@ -78,7 +78,8 @@ var MenuSelectAmount = []Binding{
 }
 
 // Input は1フレームぶんの入力を読む元。Source があればそこから読み、無ければ Keyboard から変換する。
-// 本番は Source を持たず、再生ドライバとテストだけが Action 列を返す Source を差す
+// 本番は Source を持たず、再生ドライバとテストだけが Action 列を返す Source を差す。
+// Source を持たない時は Keyboard を必ず入れる。どちらも nil だと ReadInput が panic する
 type Input struct {
 	Source   inputmapper.Source
 	Keyboard input.Keyboard
