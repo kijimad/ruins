@@ -5,9 +5,9 @@ import (
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -27,13 +27,13 @@ func TestNavHint(t *testing.T) {
 
 		got := NavHint(world, MustMerge(MenuCommon, detail))
 
-		want := consts.IconArrowLeft + consts.IconArrowRight + " Page   " +
-			consts.IconArrowUp + consts.IconArrowDown + " Select   " +
-			consts.IconKeyTab + " Tab   " +
-			consts.IconKeyEnter + " Confirm   " +
+		want := theme.IconArrowLeft + theme.IconArrowRight + " Page   " +
+			theme.IconArrowUp + theme.IconArrowDown + " Select   " +
+			theme.IconKeyTab + " Tab   " +
+			theme.IconKeyEnter + " Confirm   " +
 			"? Help   " +
-			string(consts.IconKeyAlphaBase+'x'-'a') + " Details   " +
-			consts.IconKeyEsc + " Back"
+			string(theme.IconKeyAlphaBase+'x'-'a') + " Details   " +
+			theme.IconKeyEsc + " Back"
 		assert.Equal(t, want, got)
 	})
 
@@ -45,7 +45,7 @@ func TestNavHint(t *testing.T) {
 			{Key: ebiten.KeyX, Shift: ShiftRequired, Action: inputmapper.ActionID("verb_examine"), Label: "Inspect"},
 		})
 
-		assert.Equal(t, consts.IconKeyShift+string(consts.IconKeyAlphaBase+'x'-'a')+" Inspect", got)
+		assert.Equal(t, theme.IconKeyShift+string(theme.IconKeyAlphaBase+'x'-'a')+" Inspect", got)
 	})
 }
 
@@ -76,12 +76,12 @@ func TestKeyLabel_キーキャップ表記(t *testing.T) {
 	require.Len(t, entries, 1, "同じラベルの連続行は1項目にまとまる")
 	var wantDigits strings.Builder
 	for n := rune(1); n <= 5; n++ {
-		wantDigits.WriteRune(consts.IconKeyDigitBase + n)
+		wantDigits.WriteRune(theme.IconKeyDigitBase + n)
 	}
 	assert.Equal(t, wantDigits.String(), entries[0].Keys, "数字は数字グリフで連結される")
 
-	assert.Equal(t, consts.IconKeyDot, KeyLabel(Binding{Key: ebiten.KeyPeriod}), "記号キーも記号グリフで表す")
-	assert.Equal(t, consts.IconKeySpace, KeyLabel(Binding{Key: ebiten.KeySpace}), "Spaceはキーキャップグリフで表す")
-	assert.Equal(t, consts.IconKeyShift+consts.IconKeyEnter, KeyLabel(Binding{Key: ebiten.KeyEnter, Shift: ShiftRequired}), "英字でないキーも Shift 併用は Shift 記号を前置する")
-	assert.Equal(t, consts.IconKeyShift+consts.IconKeyTab, KeyLabel(Binding{Key: ebiten.KeyTab, Shift: ShiftRequired}), "Shift と Tab も Shift 記号を前置する")
+	assert.Equal(t, theme.IconKeyDot, KeyLabel(Binding{Key: ebiten.KeyPeriod}), "記号キーも記号グリフで表す")
+	assert.Equal(t, theme.IconKeySpace, KeyLabel(Binding{Key: ebiten.KeySpace}), "Spaceはキーキャップグリフで表す")
+	assert.Equal(t, theme.IconKeyShift+theme.IconKeyEnter, KeyLabel(Binding{Key: ebiten.KeyEnter, Shift: ShiftRequired}), "英字でないキーも Shift 併用は Shift 記号を前置する")
+	assert.Equal(t, theme.IconKeyShift+theme.IconKeyTab, KeyLabel(Binding{Key: ebiten.KeyTab, Shift: ShiftRequired}), "Shift と Tab も Shift 記号を前置する")
 }

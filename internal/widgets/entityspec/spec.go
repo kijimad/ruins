@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 
@@ -456,7 +457,7 @@ func bookRows(world w.World, book *gc.Book) []SpecRow {
 	if book.Skill != nil {
 		rows = append(rows,
 			SpecRow{Label: query.T(world, "Skill"), Value: query.SkillName(world, book.Skill.TargetSkill)},
-			SpecRow{Label: "Lv", Value: fmt.Sprintf("%d %s %d", book.Skill.RequiredLevel, consts.IconArrowRight, book.Skill.MaxLevel)},
+			SpecRow{Label: "Lv", Value: fmt.Sprintf("%d %s %d", book.Skill.RequiredLevel, theme.IconArrowRight, book.Skill.MaxLevel)},
 		)
 	}
 	if book.Effort.Current > 0 && book.Effort.Max > 0 {

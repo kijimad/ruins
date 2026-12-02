@@ -4,8 +4,8 @@ import (
 	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/inputmapper"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -83,11 +83,11 @@ func HelpHint(world w.World) string {
 // フォント合成の倍率差でサイズが割れるのを防ぐ。キーキャップの箱は描画側が一律に敷く
 func KeyTokens(b Binding) []string {
 	if b.Key == ebiten.KeySlash && b.Shift == ShiftRequired {
-		return []string{consts.IconQuestion}
+		return []string{theme.IconQuestion}
 	}
 	keycap := keyToken(b.Key)
 	if b.Shift == ShiftRequired {
-		return []string{consts.IconKeyShift, keycap}
+		return []string{theme.IconKeyShift, keycap}
 	}
 	return []string{keycap}
 }
@@ -96,31 +96,31 @@ func KeyTokens(b Binding) []string {
 func keyToken(key ebiten.Key) string {
 	// 数字キーは数字グリフで表す
 	if key >= ebiten.KeyDigit0 && key <= ebiten.KeyDigit9 {
-		return string(consts.IconKeyDigitBase + rune(key-ebiten.KeyDigit0))
+		return string(theme.IconKeyDigitBase + rune(key-ebiten.KeyDigit0))
 	}
 	// 英字キーは英字グリフで表す
 	if key >= ebiten.KeyA && key <= ebiten.KeyZ {
-		return string(consts.IconKeyAlphaBase + rune(key-ebiten.KeyA))
+		return string(theme.IconKeyAlphaBase + rune(key-ebiten.KeyA))
 	}
 	switch key {
 	case ebiten.KeyArrowLeft:
-		return consts.IconArrowLeft
+		return theme.IconArrowLeft
 	case ebiten.KeyArrowRight:
-		return consts.IconArrowRight
+		return theme.IconArrowRight
 	case ebiten.KeyArrowUp:
-		return consts.IconArrowUp
+		return theme.IconArrowUp
 	case ebiten.KeyArrowDown:
-		return consts.IconArrowDown
+		return theme.IconArrowDown
 	case ebiten.KeyEnter:
-		return consts.IconKeyEnter
+		return theme.IconKeyEnter
 	case ebiten.KeyEscape:
-		return consts.IconKeyEsc
+		return theme.IconKeyEsc
 	case ebiten.KeySpace:
-		return consts.IconKeySpace
+		return theme.IconKeySpace
 	case ebiten.KeyTab:
-		return consts.IconKeyTab
+		return theme.IconKeyTab
 	case ebiten.KeyPeriod:
-		return consts.IconKeyDot
+		return theme.IconKeyDot
 	default:
 		// 専用表記の無いキーは内部名をそのまま出す
 		return key.String()

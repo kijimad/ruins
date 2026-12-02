@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| draft | [ゲームを知らない基盤の層を決め、テストで依存の向きを固定する](docs/design/261130211014.md) | 5/12 | refactor, ci |
+| draft | [ゲームを知らない基盤の層を決め、テストで依存の向きを固定する](docs/design/261130211014.md) | 6/12 | refactor, ci |
 
 
 ## References

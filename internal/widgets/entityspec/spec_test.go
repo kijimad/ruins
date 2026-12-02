@@ -10,6 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/vrt"
 	"github.com/kijimaD/ruins/internal/widgets/entityspec"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
@@ -246,7 +247,7 @@ func TestUpdateSpec_本はスキル情報と進捗を表示する(t *testing.T) 
 
 	assert.Equal(t, []string{
 		"Book", "Skill", query.SkillName(world, "sword"),
-		"Lv", "2 " + consts.IconArrowRight + " 5", "Progress", "30%",
+		"Lv", "2 " + theme.IconArrowRight + " 5", "Progress", "30%",
 	}, labels)
 }
 
