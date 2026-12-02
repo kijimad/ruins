@@ -3,10 +3,10 @@ package theme
 // キーの操作の表示に使う Nerd Fonts のアイコン
 // https://www.nerdfonts.com/cheat-sheet
 const (
-	IconArrowLeft  = ""
-	IconArrowRight = ""
-	IconArrowUp    = ""
-	IconArrowDown  = ""
+	IconArrowLeft  = "\uf060"
+	IconArrowRight = "\uf061"
+	IconArrowUp    = "\uf062"
+	IconArrowDown  = "\uf063"
 
 	IconKeyEnter = "\U000f0311" // md-keyboard_return
 	IconKeyEsc   = "\U000f12b7" // md-keyboard_esc
@@ -15,7 +15,7 @@ const (
 	IconKeyShift = "\U000f0636" // md-apple_keyboard_shift
 	IconKeyDot   = "\U000f09df" // md-circle_small。. キー
 
-	IconQuestion = ""
+	IconQuestion = "\uf128"
 )
 
 // キー一覧の箱に入れる文字グリフの基点。箱は描画側が自前で敷くため、中身は箱なしの
