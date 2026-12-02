@@ -57,6 +57,7 @@ func TestLightLit(t *testing.T) {
 		{name: "ほかの者のバックパックの灯りは照らさない", enabled: true, place: func(l, _, o ecs.Entity, world w.World) {
 			world.Components.LocationInBackpack.Add(l, &gc.LocationInBackpack{Owner: o})
 		}, want: false},
+		{name: "床にもバックパックにも装備にも無い灯りは照らさない", enabled: true, place: func(_, _, _ ecs.Entity, _ w.World) {}, want: false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
