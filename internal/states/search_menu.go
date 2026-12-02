@@ -71,7 +71,7 @@ type SearchMenuState struct {
 var _ es.State[w.World] = &SearchMenuState{}
 
 // NewSearchMenu は選択肢を返す provide を受け取り検索メニューを作る。選択肢は毎フレーム provide で解決する。
-// 絞り込んだ一覧はラベルだけを1列で描くので、Value と Indent は使われない。見出しの下の選択肢は1段下げて描く
+// 絞り込んだ一覧はラベルだけを描き、Value と Choice.Indent は使わない。字下げは見出しの下にあるかで決める
 func NewSearchMenu(provide func(world w.World) []Choice) *SearchMenuState {
 	return &SearchMenuState{provide: provide}
 }
