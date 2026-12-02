@@ -1374,6 +1374,7 @@ func TestNewRemainsSpec_座標から決定的に形を選ぶ(t *testing.T) {
 
 	spec, err := NewRemainsSpec(raws, "red_blood_stain", consts.Coord[consts.Tile]{X: 3, Y: 7})
 	require.NoError(t, err)
+	require.NotNil(t, spec.SpriteRender)
 	assert.Equal(t, gc.EntitySpec{
 		Name: &gc.Name{Name: i18n.Msgid(remains.Name)},
 		SpriteRender: &gc.SpriteRender{
