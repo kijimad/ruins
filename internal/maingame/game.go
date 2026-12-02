@@ -10,6 +10,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
+	"github.com/kijimaD/ruins/assets"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/config"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -51,7 +52,11 @@ func buildScreenFilters(disableScreenFilter bool) ([]screeneffect.Filter, error)
 		return nil, nil
 	}
 
-	retroFilter, err := screeneffect.NewRetroFilter()
+	shaderSrc, err := assets.FS.ReadFile("file/shaders/retro.kage")
+	if err != nil {
+		return nil, fmt.Errorf("failed to load shader file: %w", err)
+	}
+	retroFilter, err := screeneffect.NewRetroFilter(shaderSrc)
 	if err != nil {
 		return nil, fmt.Errorf("failed to initialize retro filter: %w", err)
 	}
