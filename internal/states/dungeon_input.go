@@ -139,7 +139,7 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 	case inputmapper.ActionOpenKeyHelp:
 		// ダンジョン文脈のキー一覧を開く。表示は束縛表から導出する
 		return es.Transition[w.World]{Type: es.TransPush,
-			NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(dungeonTable)}}, nil
+			NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(dungeonTable, envOf)}}, nil
 	case ActionOpenOverworldMap:
 		// 地図は今まさにオーバーワールドにいるときだけ開く。ダンジョンやキューブ内部では
 		// 帯が現ステージにないので無視する。State 属性の isSeamless でなく現ステージで判定する

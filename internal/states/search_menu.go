@@ -77,7 +77,7 @@ func NewSearchMenu(provide func(world w.World) []Choice) *SearchMenuState {
 // OnStart はステートが開始される際に呼ばれる
 func (st *SearchMenuState) OnStart(world w.World) error {
 	st.mount = hooks.NewMount[searchProps]()
-	st.pageSize = menuframe.ListCapacity(world, false, true)
+	st.pageSize = menuframe.ListCapacity(frameOf(world), false, true)
 	return nil
 }
 
@@ -126,7 +126,7 @@ func (st *SearchMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 	case inputmapper.ActionMenuCancel:
 		return es.Transition[w.World]{Type: es.TransPop}, nil
 	case inputmapper.ActionOpenKeyHelp:
-		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(searchKeys)}}, nil
+		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(searchKeys, envOf)}}, nil
 	case inputmapper.ActionMenuSelect:
 		return st.runCursor(world)
 	case actionSelectStay:
@@ -167,7 +167,7 @@ func (st *SearchMenuState) view(world w.World, props searchProps) uicore.Drawabl
 	opts := menuframe.ListOpts{ItemsPerPage: st.pageSize, EmptyText: query.T(world, "No matches")}
 	list, pager := menuframe.RenderList(st.cursor(), rows, styled.Cols(styled.Name()), opts, res)
 	title := "> " + props.Query + "|"
-	return menuframe.PanelScreen(world, res, title, list, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.PanelScreen(frameOf(world), title, list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // filterChoices は q を空白で区切った語を、大文字と小文字を区別せず全て含むラベルの選択肢を返す。見出しは返さない

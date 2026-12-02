@@ -4,9 +4,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
-	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -23,18 +21,14 @@ func TestLogTopY(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tt.want, logTopY(tt.screenHeight))
+			assert.Equal(t, tt.want, logTopY(Frame{Size: image.Pt(0, tt.screenHeight), MessageAreaHeight: 140}))
 		})
 	}
 }
 
 func TestWindowRect_横は画面中央で上端はMenuWindowTopに揃える(t *testing.T) {
 	t.Parallel()
-	world := w.World{Resources: &resources.Resources{
-		ScreenDimensions: resources.ScreenDimensions{Width: 960, Height: 720},
-	}}
-
-	got := WindowRect(world)
+	got := WindowRect(Frame{Size: image.Pt(960, 720)})
 
 	assert.Equal(t, image.Rect(280, theme.MenuWindowTop, 680, theme.MenuWindowTop+400), got)
 }

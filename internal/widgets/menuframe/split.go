@@ -7,7 +7,6 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	"github.com/kijimaD/ruins/internal/widgets/uiresource"
-	w "github.com/kijimaD/ruins/internal/world"
 )
 
 // 見出しと左右2枠を持つ全画面の寸法。画面はこれらを知らない
@@ -26,27 +25,28 @@ const (
 // SplitScreen は見出し・左の一覧・右の詳細枠・下の説明とヒントを持つ全画面を組む。
 // 左右の枠は上端をそろえ、下は説明の手前で止まる。寸法と余白は部品が持ち、
 // 画面は中身の widget と文言だけを渡す。
-func SplitScreen(world w.World, res uiresource.UIResources, title string, left, right uicore.Widget, description, hint string) uicore.Widget {
-	sd := world.Resources.ScreenDimensions
+func SplitScreen(f Frame, title string, left, right uicore.Widget, description, hint string) uicore.Widget {
+	res := f.UI
+	sd := f.Size
 
 	titleText := newCenteredText(title, res.Text.TitleFontFace, theme.TextPrimary)
-	titleText.Layout(image.Rect(0, splitTitleTop, sd.Width, splitTitleTop+splitTitleH))
+	titleText.Layout(image.Rect(0, splitTitleTop, sd.X, splitTitleTop+splitTitleH))
 
-	bodyBottom := sd.Height - splitFooterH
+	bodyBottom := sd.Y - splitFooterH
 	leftX := splitSideMargin
 	left.Layout(image.Rect(leftX, splitBodyTop, leftX+splitLeftW, bodyBottom))
-	right.Layout(image.Rect(leftX+splitLeftW+splitGutter, splitBodyTop, sd.Width-splitSideMargin, bodyBottom))
+	right.Layout(image.Rect(leftX+splitLeftW+splitGutter, splitBodyTop, sd.X-splitSideMargin, bodyBottom))
 
 	// 説明とヒントは下端から積み上げる
-	descTop := sd.Height - noteRowH*2 - splitLineGap - splitBottomMargin
+	descTop := sd.Y - noteRowH*2 - splitLineGap - splitBottomMargin
 	descText := newCenteredText(description, res.Text.SmallFace, theme.TextAccent)
-	descText.Layout(image.Rect(0, descTop, sd.Width, descTop+noteRowH))
+	descText.Layout(image.Rect(0, descTop, sd.X, descTop+noteRowH))
 	hintTop := descTop + noteRowH + splitLineGap
 	hintText := newCenteredText(hint, res.Text.SmallFace, theme.TextAccent)
-	hintText.Layout(image.Rect(0, hintTop, sd.Width, hintTop+noteRowH))
+	hintText.Layout(image.Rect(0, hintTop, sd.X, hintTop+noteRowH))
 
 	root := uicore.NewGroup(titleText, left, right, descText, hintText)
-	root.Layout(image.Rect(0, 0, sd.Width, sd.Height))
+	root.Layout(image.Rect(0, 0, sd.X, sd.Y))
 	return root
 }
 

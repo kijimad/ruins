@@ -10,6 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/menuloop"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -45,5 +46,5 @@ func TestOverworldMapState_Update_ヘルプキーでキー一覧を開く(t *tes
 	require.Len(t, trans.NewStateFuncs, 1)
 	pushed, err := trans.NewStateFuncs[0]()
 	require.NoError(t, err)
-	assert.IsType(t, &menuloop.KeyHelpState{}, pushed)
+	assert.IsType(t, &menuloop.KeyHelpState[w.World]{}, pushed)
 }

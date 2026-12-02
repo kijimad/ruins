@@ -263,7 +263,7 @@ type ItemActionState struct {
 	initialVerb verbID         // 開いた直後に表示する動詞タブ
 	detail      overlay.Detail // 詳細モーダル。overlay として Screen に登録する
 	amount      overlay.Amount // 束から動かす個数を選ぶ窓。overlay として Screen に登録する
-	screen      *menuloop.Screen[ItemActionProps]
+	screen      *menuloop.Screen[w.World, ItemActionProps]
 }
 
 var _ es.State[w.World] = &ItemActionState{}
@@ -279,7 +279,7 @@ func NewItemActionState(initial verbID) es.StateFactory[w.World] {
 // OnStart はステートが開始される際に呼ばれる
 func (st *ItemActionState) OnStart(_ w.World) error {
 	st.detail = overlay.NewEntityDetail(st.selectedEntity)
-	st.screen = menuloop.NewScreen[ItemActionProps](st, &st.detail, &st.amount)
+	st.screen = menuloop.NewScreen[w.World, ItemActionProps](st, envOf, &st.detail, &st.amount)
 	return nil
 }
 
@@ -451,7 +451,8 @@ func (st *ItemActionState) Menu(props ItemActionProps) menuloop.MenuConfig {
 }
 
 // ViewUI は動詞タブとアイコン付きアイテム一覧を組む。
-func (st *ItemActionState) ViewUI(world w.World, props ItemActionProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
+func (st *ItemActionState) ViewUI(world w.World, env menuloop.Env, props ItemActionProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	labels := make([]string, len(props.Tabs))
 	for i, tab := range props.Tabs {
 		if tab.Key != "" {
@@ -461,7 +462,7 @@ func (st *ItemActionState) ViewUI(world w.World, props ItemActionProps, cursor m
 		}
 	}
 	content, pager := st.buildItemListUI(world, props, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
-	return menuframe.TabScreen(world, res, "", labels, cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // buildItemListUI は行列とフッタ右端のページ表示を返す。

@@ -15,7 +15,6 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
-	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -27,7 +26,7 @@ import (
 type CubeModuleMenuState struct {
 	es.BaseState[w.World]
 	cube   ecs.Entity
-	screen *menuloop.Screen[CubeModuleMenuProps]
+	screen *menuloop.Screen[w.World, CubeModuleMenuProps]
 }
 
 var _ es.State[w.World] = &CubeModuleMenuState{}
@@ -44,7 +43,7 @@ func NewCubeModuleMenuState(cube ecs.Entity) (es.State[w.World], error) {
 
 // OnStart はステートが開始される際に呼ばれる
 func (st *CubeModuleMenuState) OnStart(_ w.World) error {
-	st.screen = menuloop.NewScreen[CubeModuleMenuProps](st)
+	st.screen = menuloop.NewScreen[w.World, CubeModuleMenuProps](st, envOf)
 	return nil
 }
 
@@ -89,7 +88,8 @@ func (st *CubeModuleMenuState) Menu(_ CubeModuleMenuProps) menuloop.MenuConfig {
 }
 
 // ViewUI はスロット一覧を中央パネルへ組む
-func (st *CubeModuleMenuState) ViewUI(world w.World, props CubeModuleMenuProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
+func (st *CubeModuleMenuState) ViewUI(world w.World, env menuloop.Env, props CubeModuleMenuProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	// スロット名を左、アイコンとアイテム名を右へ寄せる。間の伸縮スペーサで両者を離す
 	cols := styled.Cols(styled.Fit(), styled.Name(), styled.Icon(), styled.Fit())
 	rows := make([]menuframe.Row, consts.CubeModuleSlots)
@@ -104,7 +104,7 @@ func (st *CubeModuleMenuState) ViewUI(world w.World, props CubeModuleMenuProps, 
 		rows[i] = menuframe.Row{Cells: []styled.Cell{styled.TextCell(label), styled.TextCell(""), styled.IconCell(icon), styled.TextCell(name)}}
 	}
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, cols, menuframe.ListOpts{}, res)
-	return menuframe.PanelScreen(world, res, query.T(world, "Module"), list, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.PanelScreen(env.Frame, query.T(world, "Module"), list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // DoAction はActionを実行する。スロットを選ぶと候補選択へ進む
@@ -138,7 +138,7 @@ type CubeModuleSelectState struct {
 	slot      int         // 編集対象のスロット番号
 	installed *ecs.Entity // このスロットの装着中モジュール。空きなら nil
 	detail    overlay.Detail
-	screen    *menuloop.Screen[CubeModuleSelectProps]
+	screen    *menuloop.Screen[w.World, CubeModuleSelectProps]
 }
 
 var _ es.State[w.World] = &CubeModuleSelectState{}
@@ -160,7 +160,7 @@ func newCubeModuleSelectState(cube ecs.Entity, slot int, installed *ecs.Entity) 
 // OnStart はステートが開始される際に呼ばれる
 func (st *CubeModuleSelectState) OnStart(_ w.World) error {
 	st.detail = overlay.NewComparison(st.compareContents)
-	st.screen = menuloop.NewScreen[CubeModuleSelectProps](st, &st.detail)
+	st.screen = menuloop.NewScreen[w.World, CubeModuleSelectProps](st, envOf, &st.detail)
 	return nil
 }
 
@@ -196,7 +196,8 @@ func (st *CubeModuleSelectState) Menu(props CubeModuleSelectProps) menuloop.Menu
 }
 
 // ViewUI は候補一覧を中央パネルへ組む。装着済みなら先頭に「外す」が並ぶ
-func (st *CubeModuleSelectState) ViewUI(world w.World, props CubeModuleSelectProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
+func (st *CubeModuleSelectState) ViewUI(world w.World, env menuloop.Env, props CubeModuleSelectProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	var rows []menuframe.Row
 	if props.Installed != nil {
 		rows = append(rows, menuframe.Row{Cells: []styled.Cell{styled.IconCell(nil), styled.TextCell(query.T(world, "Remove"))}})
@@ -206,7 +207,7 @@ func (st *CubeModuleSelectState) ViewUI(world w.World, props CubeModuleSelectPro
 	}
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Icon(), styled.Name()),
 		menuframe.ListOpts{EmptyText: query.T(world, "No modules to install")}, res)
-	return menuframe.PanelScreen(world, res, query.T(world, "Choose module"), list, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.PanelScreen(env.Frame, query.T(world, "Choose module"), list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // DoAction はActionを実行する。選択で装着または外して閉じる

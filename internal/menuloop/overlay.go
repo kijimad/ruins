@@ -8,7 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 )
 
-// Layer はメニュー本体に重ねる小窓の共通契約。詳細モーダルやアクション窓が満たす。W はワールドの型で、menuloop は中身を知らずに渡す。
+// Layer はメニュー本体に重ねる小さな画面の共通契約。詳細モーダルやアクションの一覧が満たす。W はワールドの型で、menuloop は中身を知らずに渡す。
 // Active なら入力を専有し、閉じるまで下位の overlay とメニュー本体の操作を止める。
 // Screen は登録順を優先順位として、Active な最上位の表で入力を読んで操作を渡し、Active なものを重ねて描く。
 // ? のキー一覧ヘルプは Screen が受け取り、その overlay の表から組む。

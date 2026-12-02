@@ -1,6 +1,7 @@
 package menuframe
 
 import (
+	"image"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -34,7 +35,7 @@ func TestSplitScreen_見出し_左右_説明_ヒントの順に並べる(t *test
 	left := SplitList(-1, []Row{{Cells: styled.TextCells("左項目")}}, res)
 	right := uicore.NewText("詳細本文", res.Text.BodyFace, theme.TextPrimary)
 
-	root := SplitScreen(world, res, "見出し", left, right, "説明文", "ヒント文")
+	root := SplitScreen(Frame{UI: res, Size: image.Pt(world.Resources.ScreenDimensions.Width, world.Resources.ScreenDimensions.Height), MessageAreaHeight: 140}, "見出し", left, right, "説明文", "ヒント文")
 
 	assert.Equal(t, []string{"見出し", "左項目", "詳細本文", "説明文", "ヒント文"}, uicore.CollectLabels(root))
 }

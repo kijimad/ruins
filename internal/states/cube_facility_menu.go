@@ -14,7 +14,6 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
-	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -190,7 +189,7 @@ func (st *CubeFacilityMenuState) Draw(world w.World, screen *ebiten.Image) error
 	}
 	view.Content, view.Hint = st.cursorInfo(world, base.Add(st.cursor))
 
-	hud.DrawFacilityGrid(uicore.NewEbitenCanvas(screen), menuframe.WindowRect(world), world.Resources.UIResources.Text.BodyFace, view)
+	hud.DrawFacilityGrid(uicore.NewEbitenCanvas(screen), menuframe.WindowRect(frameOf(world)), world.Resources.UIResources.Text.BodyFace, view)
 	return nil
 }
 
@@ -227,7 +226,7 @@ type CubeFacilitySelectState struct {
 	es.BaseState[w.World]
 	cube   ecs.Entity
 	coord  consts.Coord[consts.Tile]
-	screen *menuloop.Screen[CubeFacilitySelectProps]
+	screen *menuloop.Screen[w.World, CubeFacilitySelectProps]
 }
 
 var _ es.State[w.World] = &CubeFacilitySelectState{}
@@ -246,7 +245,7 @@ func newCubeFacilitySelectState(cube ecs.Entity, coord consts.Coord[consts.Tile]
 
 // OnStart はステートが開始される際に呼ばれる
 func (st *CubeFacilitySelectState) OnStart(_ w.World) error {
-	st.screen = menuloop.NewScreen[CubeFacilitySelectProps](st)
+	st.screen = menuloop.NewScreen[w.World, CubeFacilitySelectProps](st, envOf)
 	return nil
 }
 
@@ -277,14 +276,15 @@ func (st *CubeFacilitySelectState) Menu(props CubeFacilitySelectProps) menuloop.
 }
 
 // ViewUI は候補一覧を中央パネルへ組む
-func (st *CubeFacilitySelectState) ViewUI(world w.World, props CubeFacilitySelectProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
+func (st *CubeFacilitySelectState) ViewUI(world w.World, env menuloop.Env, props CubeFacilitySelectProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	rows := make([]menuframe.Row, 0, len(props.Candidates))
 	for _, entity := range props.Candidates {
 		rows = append(rows, menuframe.Row{Cells: []styled.Cell{itemIconCell(world, entity), styled.TextCell(query.GetEntityName(entity, world))}})
 	}
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Icon(), styled.Name()),
 		menuframe.ListOpts{EmptyText: query.T(world, "No items to deploy")}, res)
-	return menuframe.PanelScreen(world, res, query.T(world, "Choose facility"), list, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.PanelScreen(env.Frame, query.T(world, "Choose facility"), list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // DoAction はActionを実行する。選択で装着して閉じる

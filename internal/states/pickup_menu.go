@@ -14,7 +14,6 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
-	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -24,7 +23,7 @@ import (
 type PickupMenuState struct {
 	es.BaseState[w.World]
 	amount overlay.Amount // 束から拾う個数を選ぶ窓。overlay として Screen に登録する
-	screen *menuloop.Screen[PickupProps]
+	screen *menuloop.Screen[w.World, PickupProps]
 }
 
 // PickupProps は拾うメニューの表示スナップショット
@@ -37,7 +36,7 @@ var _ menuloop.KeyBindings = &PickupMenuState{}
 
 // OnStart はステートが開始される際に呼ばれる
 func (st *PickupMenuState) OnStart(_ w.World) error {
-	st.screen = menuloop.NewScreen[PickupProps](st, &st.amount)
+	st.screen = menuloop.NewScreen[w.World, PickupProps](st, envOf, &st.amount)
 	return nil
 }
 
@@ -112,14 +111,15 @@ func (st *PickupMenuState) Menu(props PickupProps) menuloop.MenuConfig {
 }
 
 // ViewUI は行の一覧を中央パネルに uicore のツリーで組んで返す
-func (st *PickupMenuState) ViewUI(world w.World, props PickupProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
+func (st *PickupMenuState) ViewUI(world w.World, env menuloop.Env, props PickupProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	rows := make([]menuframe.Row, len(props.Rows))
 	for i, a := range props.Rows {
 		rows[i] = menuframe.Row{Cells: styled.TextCells(a.Label)}
 	}
-	perPage := menuframe.ListCapacity(world, false, true)
+	perPage := menuframe.ListCapacity(env.Frame, false, true)
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Name()), menuframe.ListOpts{ItemsPerPage: perPage}, res)
-	return menuframe.PanelScreen(world, res, "", list, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.PanelScreen(env.Frame, "", list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // pickup は行を実行する。品物なら束を丸ごと拾い、収納なら探すか開く。

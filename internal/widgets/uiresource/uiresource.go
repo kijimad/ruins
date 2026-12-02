@@ -12,7 +12,7 @@ type UIResources struct {
 	GradientLine *ebiten.Image
 	GaugeFill    *ebiten.Image
 
-	// 9スライスで描く UI テクスチャ。窓・タイトルバー・入力枠・選択バー・パネルの背景に使う。
+	// 9スライスで描く UI テクスチャ。ウィンドウ・タイトルバー・入力欄・選択バー・パネルの背景に使う。
 	// plain な *ebiten.Image なので外部ライブラリに依存しない
 	WindowBG     *NineSliceTex
 	PanelBG      *NineSliceTex

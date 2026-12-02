@@ -12,7 +12,6 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
-	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -22,7 +21,7 @@ import (
 type RefillMenuState struct {
 	es.BaseState[w.World]
 	detail overlay.Detail
-	screen *menuloop.Screen[RefillProps]
+	screen *menuloop.Screen[w.World, RefillProps]
 }
 
 var _ es.State[w.World] = &RefillMenuState{}
@@ -74,7 +73,7 @@ type refillRow struct {
 // OnStart はステートが開始される際に呼ばれる
 func (st *RefillMenuState) OnStart(_ w.World) error {
 	st.detail = overlay.NewEntityDetail(st.selectedEntity)
-	st.screen = menuloop.NewScreen[RefillProps](st, &st.detail)
+	st.screen = menuloop.NewScreen[w.World, RefillProps](st, envOf, &st.detail)
 	return nil
 }
 
@@ -149,7 +148,8 @@ func (st *RefillMenuState) Menu(props RefillProps) menuloop.MenuConfig {
 }
 
 // ViewUI はタブと、アイコンとゲージ付きの灯りの一覧を組む
-func (st *RefillMenuState) ViewUI(world w.World, props RefillProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
+func (st *RefillMenuState) ViewUI(world w.World, env menuloop.Env, props RefillProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	labels := make([]string, len(props.Tabs))
 	for i, tab := range props.Tabs {
 		labels[i] = tab.Label
@@ -165,7 +165,7 @@ func (st *RefillMenuState) ViewUI(world w.World, props RefillProps, cursor menul
 		}
 		content, pager = menuframe.RenderList(cursor.ItemIndex, rows, itemMenuColumns(), menuframe.ListOpts{EmptyText: query.T(world, "Nothing to refill"), ItemsPerPage: cursor.PageSize}, res)
 	}
-	return menuframe.TabScreen(world, res, "", labels, cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // selected は現在カーソルが当たっているタブの番号と行を返す

@@ -15,7 +15,6 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
-	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/gameaction"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -29,7 +28,7 @@ type FeedFuelMenuState struct {
 	es.BaseState[w.World]
 	sink   FuelSink
 	detail overlay.Detail
-	screen *menuloop.Screen[FeedFuelProps]
+	screen *menuloop.Screen[w.World, FeedFuelProps]
 }
 
 // FuelSink は給油メニューのくべ先。一覧に出す燃料と選んでくべる燃料は同じ accepts で決める。
@@ -167,7 +166,7 @@ type feedFuelRow struct {
 // OnStart はステートが開始される際に呼ばれる
 func (st *FeedFuelMenuState) OnStart(_ w.World) error {
 	st.detail = overlay.NewEntityDetail(st.selectedEntity)
-	st.screen = menuloop.NewScreen[FeedFuelProps](st, &st.detail)
+	st.screen = menuloop.NewScreen[w.World, FeedFuelProps](st, envOf, &st.detail)
 	return nil
 }
 
@@ -238,15 +237,16 @@ func (st *FeedFuelMenuState) Menu(props FeedFuelProps) menuloop.MenuConfig {
 
 // ViewUI は燃料一覧を収納やインベントリと同じ item-row 形式で組む。
 // アイコン・名前の共通先頭に、右寄せの増える量の列を足す
-func (st *FeedFuelMenuState) ViewUI(world w.World, props FeedFuelProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
+func (st *FeedFuelMenuState) ViewUI(world w.World, env menuloop.Env, props FeedFuelProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	cols := itemMenuColumns(styled.Num())
 	rows := make([]menuframe.Row, len(props.Rows))
 	for i, r := range props.Rows {
 		rows[i] = itemMenuRow(world, r.Entity, r.Count, r.Gain)
 	}
-	perPage := menuframe.ListCapacity(world, false, true)
+	perPage := menuframe.ListCapacity(env.Frame, false, true)
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, cols, menuframe.ListOpts{EmptyText: query.T(world, "No fuel to add"), ItemsPerPage: perPage}, res)
-	return menuframe.PanelScreen(world, res, props.Title, list, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.PanelScreen(env.Frame, props.Title, list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // selectedEntity は現在カーソルが当たっている燃料の代表エンティティを返す

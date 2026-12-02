@@ -20,7 +20,6 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
-	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/gameaction"
@@ -31,7 +30,7 @@ import (
 // CharacterJobState はキャラクター職業選択画面のステート
 type CharacterJobState struct {
 	es.BaseState[w.World]
-	screen     *menuloop.Screen[JobMenuProps]
+	screen     *menuloop.Screen[w.World, JobMenuProps]
 	playerName string // TODO: どうにかする。キャラメイクは複数のstateで構成され、前の決定事項を保持する必要がある...
 }
 
@@ -50,7 +49,7 @@ var _ es.State[w.World] = &CharacterJobState{}
 
 // OnStart はステート開始時の処理を行う
 func (st *CharacterJobState) OnStart(_ w.World) error {
-	st.screen = menuloop.NewScreen[JobMenuProps](st)
+	st.screen = menuloop.NewScreen[w.World, JobMenuProps](st, envOf)
 	return nil
 }
 
@@ -158,7 +157,8 @@ func (st *CharacterJobState) handleSelection(world w.World) (es.Transition[w.Wor
 // ================
 
 // ViewUI は見出し・左の職業一覧・右の詳細パネル・下の説明を左右2枠の画面へ載せる。
-func (st *CharacterJobState) ViewUI(world w.World, props JobMenuProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
+func (st *CharacterJobState) ViewUI(world w.World, env menuloop.Env, props JobMenuProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	itemIndex := cursor.ItemIndex
 
 	rows := make([]menuframe.Row, len(props.Items))
@@ -172,7 +172,7 @@ func (st *CharacterJobState) ViewUI(world w.World, props JobMenuProps, cursor me
 	if itemIndex < len(props.Items) {
 		description = query.T(world, i18n.Msgid(props.Items[itemIndex].Profession.Description))
 	}
-	return menuframe.SplitScreen(world, res, query.T(world, "Profession"), list, detail, description, keybind.HelpHint(query.Translator(world)))
+	return menuframe.SplitScreen(env.Frame, query.T(world, "Profession"), list, detail, description, keybind.HelpHint(query.Translator(world)))
 }
 
 // buildJobDetailRowsUI は装備・所持品・スキルの見出しと行を返す。

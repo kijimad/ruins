@@ -13,7 +13,6 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
-	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -22,7 +21,7 @@ import (
 // メインメニューから push される。現状は設定項目が無く、将来の設定（音量など）を追加する土台。
 type SettingsMenuState struct {
 	es.BaseState[w.World]
-	screen *menuloop.Screen[SettingsMenuProps]
+	screen *menuloop.Screen[w.World, SettingsMenuProps]
 }
 
 // State interface ================
@@ -31,7 +30,7 @@ var _ es.State[w.World] = &SettingsMenuState{}
 
 // OnStart はステート開始時の処理を行う。メインメニューの上に重なるためワールドは操作しない
 func (st *SettingsMenuState) OnStart(_ w.World) error {
-	st.screen = menuloop.NewScreen[SettingsMenuProps](st)
+	st.screen = menuloop.NewScreen[w.World, SettingsMenuProps](st, envOf)
 	return nil
 }
 
@@ -187,11 +186,12 @@ func applyLanguage(world w.World, code string) {
 // ================
 
 // ViewUI は設定項目の2列表を中央パネルに組む。
-func (st *SettingsMenuState) ViewUI(world w.World, props SettingsMenuProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
+func (st *SettingsMenuState) ViewUI(world w.World, env menuloop.Env, props SettingsMenuProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	rows := make([]menuframe.Row, len(props.Items))
 	for i, item := range props.Items {
 		rows[i] = menuframe.Row{Cells: styled.TextCells(item.Label, item.Value)}
 	}
 	content, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Name(), styled.Num()), menuframe.ListOpts{}, res)
-	return menuframe.PanelScreen(world, res, query.T(world, "Settings"), content, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.PanelScreen(env.Frame, query.T(world, "Settings"), content, keybind.HelpHint(query.Translator(world)), pager)
 }

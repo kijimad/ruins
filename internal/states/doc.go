@@ -12,11 +12,12 @@
 //
 // menuloop.Screen に乗せ、menuloop.Model を実装する。カーソル移動系は Screen が吸うので、
 // DoAction には画面の意味を持つ Action だけが届く。画面固有キーが要るときは
-// menuloop.KeyBindings で束縛表を返す。
+// menuloop.KeyBindings で束縛表を返す。Screen は menuloop.NewScreen[w.World, YourProps](st, envOf) で作る。
+// envOf は world から menuloop.Env を作る。ViewUI は配置と資源を env.Frame から読む。
 //
 //	type YourMenuState struct {
 //	    es.BaseState[w.World]
-//	    screen *menuloop.Screen[YourProps]
+//	    screen *menuloop.Screen[w.World, YourProps]
 //	}
 //
 //	var _ es.State[w.World] = &YourMenuState{}

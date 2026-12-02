@@ -14,7 +14,6 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
-	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -22,7 +21,7 @@ import (
 // MainMenuState はメインメニューのゲームステート
 type MainMenuState struct {
 	es.BaseState[w.World]
-	screen *menuloop.Screen[MainMenuProps]
+	screen *menuloop.Screen[w.World, MainMenuProps]
 	// loadFailed は、セーブを読めずにメインメニューへ戻ったことを表す。最初の更新で知らせのモーダルを重ねる
 	loadFailed bool
 }
@@ -39,7 +38,7 @@ var _ es.State[w.World] = &MainMenuState{}
 // OnStart はステート開始時の処理を行う。world には触れない。
 // 前のゲームの後片付けは新しいゲームを始める側が world.ResetForNewGame で行う
 func (st *MainMenuState) OnStart(_ w.World) error {
-	st.screen = menuloop.NewScreen[MainMenuProps](st)
+	st.screen = menuloop.NewScreen[w.World, MainMenuProps](st, envOf)
 	return nil
 }
 
@@ -146,7 +145,7 @@ func (st *MainMenuState) handleSelection(world w.World) (es.Transition[w.World],
 
 // ViewUI はメニューと版の注記をタイトル画面の枠へ載せる。パネル背景は付けず、
 // タイトル背景を透かす。Screen が本体を uicore で描く。
-func (st *MainMenuState) ViewUI(world w.World, props MainMenuProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
+func (st *MainMenuState) ViewUI(_ w.World, env menuloop.Env, props MainMenuProps, cursor menuloop.Selection) uicore.Drawable {
 	rows := make([]menuframe.Row, len(props.Items))
 	for i, item := range props.Items {
 		rows[i] = menuframe.Row{Cells: styled.TextCells(item.Label)}
@@ -164,5 +163,5 @@ func (st *MainMenuState) ViewUI(world w.World, props MainMenuProps, cursor menul
 		notes = append(notes, consts.AppDate)
 	}
 
-	return menuframe.TitleScreen(world, res, cursor.ItemIndex, rows, notes)
+	return menuframe.TitleScreen(env.Frame, cursor.ItemIndex, rows, notes)
 }

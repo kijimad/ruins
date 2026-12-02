@@ -13,7 +13,6 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
-	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -28,7 +27,7 @@ type EquipSelectState struct {
 	targetCharacter   ecs.Entity
 	previousEquipment *ecs.Entity // 装備中エンティティ。空きなら nil
 	detail            overlay.Detail
-	screen            *menuloop.Screen[EquipSelectProps]
+	screen            *menuloop.Screen[w.World, EquipSelectProps]
 }
 
 var _ es.State[w.World] = &EquipSelectState{}
@@ -56,7 +55,7 @@ func newEquipSelectState(slot equipItemData) es.StateFactory[w.World] {
 // OnStart はステートが開始される際に呼ばれる
 func (st *EquipSelectState) OnStart(_ w.World) error {
 	st.detail = overlay.NewComparison(st.compareContents)
-	st.screen = menuloop.NewScreen[EquipSelectProps](st, &st.detail)
+	st.screen = menuloop.NewScreen[w.World, EquipSelectProps](st, envOf, &st.detail)
 	return nil
 }
 
@@ -112,8 +111,8 @@ func (st *EquipSelectState) Menu(props EquipSelectProps) menuloop.MenuConfig {
 }
 
 // ViewUI は候補一覧を中央パネルへ組む
-func (st *EquipSelectState) ViewUI(world w.World, props EquipSelectProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
-	return buildEquipSelectUI(world, props, cursor.ItemIndex, res)
+func (st *EquipSelectState) ViewUI(world w.World, env menuloop.Env, props EquipSelectProps, cursor menuloop.Selection) uicore.Drawable {
+	return buildEquipSelectUI(world, props, cursor.ItemIndex, env.Frame)
 }
 
 // selection は現在カーソルが指す選択を返す
@@ -193,7 +192,7 @@ func applyEquipChoice(world w.World, choice equipChoice, slotNumber gc.Equipment
 }
 
 // buildEquipSelectUI はアイコン付きの候補一覧を中央パネルへ組む。装備済みなら先頭に「外す」が並ぶ
-func buildEquipSelectUI(world w.World, props EquipSelectProps, selectedIndex int, res uiresource.UIResources) uicore.Drawable {
+func buildEquipSelectUI(world w.World, props EquipSelectProps, selectedIndex int, frame menuframe.Frame) uicore.Drawable {
 	var rows []menuframe.Row
 	if props.PreviousEquipment != nil {
 		rows = append(rows, menuframe.Row{Cells: []styled.Cell{styled.IconCell(nil), styled.TextCell(query.T(world, "Unequip"))}})
@@ -202,6 +201,6 @@ func buildEquipSelectUI(world w.World, props EquipSelectProps, selectedIndex int
 		rows = append(rows, menuframe.Row{Cells: []styled.Cell{itemIconCell(world, entity), styled.TextCell(query.GetEntityName(entity, world))}})
 	}
 	list, pager := menuframe.RenderList(selectedIndex, rows, styled.Cols(styled.Icon(), styled.Name()),
-		menuframe.ListOpts{EmptyText: query.T(world, "Nothing to equip")}, res)
-	return menuframe.PanelScreen(world, res, query.T(world, "Choose equipment"), list, keybind.HelpHint(query.Translator(world)), pager)
+		menuframe.ListOpts{EmptyText: query.T(world, "Nothing to equip")}, frame.UI)
+	return menuframe.PanelScreen(frame, query.T(world, "Choose equipment"), list, keybind.HelpHint(query.Translator(world)), pager)
 }

@@ -9,7 +9,6 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	"github.com/kijimaD/ruins/internal/widgets/uiresource"
-	w "github.com/kijimaD/ruins/internal/world"
 )
 
 // PanelInner はパネル矩形の内側、すなわち標準の内側余白ぶん縮めた矩形を返す。パネルに収める
@@ -75,19 +74,20 @@ func footerRow(footer, pager string, res uiresource.UIResources) *uicore.Contain
 // 背景はパネルテクスチャを敷く。内容は RenderList が返す行をそのまま渡す。ページ表示は
 // フッタ行の右端に置く。上端固定により、項目数が違ってもタイトル・先頭項目が常に同じ位置に来る。
 // 選択メニュー choice や設定メニューなど、項目数相応に伸びるパネル画面で使う。
-func PanelScreen(world w.World, res uiresource.UIResources, title string, content []uicore.Drawable, footer, pager string) uicore.Widget {
-	return panelScreen(world, res, title, content, footer, pager, theme.MenuPanelRowH)
+func PanelScreen(f Frame, title string, content []uicore.Drawable, footer, pager string) uicore.Widget {
+	return panelScreen(f, title, content, footer, pager, theme.MenuPanelRowH)
 }
 
 // PanelScreenDense は PanelScreen の密行版。行間を空けるコマンドメニューと違い、
 // キー一覧のような表を詰まった行高で項目数相応の小さなパネルに収める。
 // 項目が多くてもログ領域に被らずに収まる。
-func PanelScreenDense(world w.World, res uiresource.UIResources, title string, content []uicore.Drawable, footer, pager string) uicore.Widget {
-	return panelScreen(world, res, title, content, footer, pager, theme.MenuTabRowH)
+func PanelScreenDense(f Frame, title string, content []uicore.Drawable, footer, pager string) uicore.Widget {
+	return panelScreen(f, title, content, footer, pager, theme.MenuTabRowH)
 }
 
 // panelScreen はパネル画面の実体。行高だけを密度の変種として受け取る。
-func panelScreen(world w.World, res uiresource.UIResources, title string, content []uicore.Drawable, footer, pager string, rowH int) uicore.Widget {
+func panelScreen(f Frame, title string, content []uicore.Drawable, footer, pager string, rowH int) uicore.Widget {
+	res := f.UI
 	face := res.Text.BodyFace
 	items := make([]uicore.FlexItem, 0, len(content)+3)
 	if title != "" {
@@ -106,7 +106,7 @@ func panelScreen(world w.World, res uiresource.UIResources, title string, conten
 	// パネルの開始位置がそろい、メニュー間でタイトル・先頭項目の位置がずれない
 	panelW := theme.MenuRowWidth + theme.MenuPad*2
 	panelH := len(items)*rowH + theme.MenuPad*2
-	crect := WindowRect(world)
+	crect := WindowRect(f)
 	x := crect.Min.X + (crect.Dx()-panelW)/2
 	y := crect.Min.Y
 	rect := image.Rect(x, y, x+panelW, y+panelH)
@@ -154,9 +154,10 @@ func tabSelCell(child uicore.Widget, selBar *uiresource.NineSliceTex) *uicore.Co
 // モーダルは中央固定枠 ModalRect いっぱいに広げる。タブ帯と一覧の間に一行の余白を空ける。
 // フッタは flex-grow のスペーサで常に下端へ固定し、内容の量によらずヘルプの位置がぶれない。
 // 容量の逆算や空行埋めは要らない。ページ表示はフッタ行の右端に置く。
-func TabScreen(world w.World, res uiresource.UIResources, header string, tabLabels []string, tabIndex int, content []uicore.Drawable, footer, pager string) uicore.Widget {
+func TabScreen(f Frame, header string, tabLabels []string, tabIndex int, content []uicore.Drawable, footer, pager string) uicore.Widget {
+	res := f.UI
 	face := res.Text.BodyFace
-	rect := ModalRect(world)
+	rect := ModalRect(f)
 	inner := image.Rect(rect.Min.X+theme.MenuPad, rect.Min.Y+theme.MenuPad, rect.Max.X-theme.MenuPad, rect.Max.Y-theme.MenuPad)
 
 	var items []uicore.FlexItem

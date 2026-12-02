@@ -1,6 +1,7 @@
 package menuloop
 
 import (
+	"image"
 	"os"
 	"testing"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/vrt"
+	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -66,12 +68,12 @@ func TestRenderKeycaps(t *testing.T) {
 func TestNewKeyHelpState_渡した表を保持したstateを返す(t *testing.T) {
 	t.Parallel()
 	table := []keybind.Binding{{Key: ebiten.KeyEnter, Label: "Confirm"}}
-	factory := NewKeyHelpState(table)
+	factory := NewKeyHelpState(table, func(struct{}) Env { return Env{} })
 
 	state, err := factory()
 
 	require.NoError(t, err)
-	st, ok := state.(*KeyHelpState)
+	st, ok := state.(*KeyHelpState[struct{}])
 	require.True(t, ok, "*KeyHelpStateを返す")
 	assert.Equal(t, table, st.table)
 }
@@ -90,9 +92,10 @@ func TestKeyHelpState_OnStart(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t, testutil.WithUI())
-			st := &KeyHelpState{table: tt.table}
+			env := Env{Frame: menuframe.Frame{UI: world.Resources.UIResources, Size: image.Pt(960, 720), MessageAreaHeight: 140}}
+			st := &KeyHelpState[struct{}]{table: tt.table, env: func(struct{}) Env { return env }}
 
-			require.NoError(t, st.OnStart(world))
+			require.NoError(t, st.OnStart(struct{}{}))
 
 			assert.NotNil(t, st.body)
 		})
@@ -115,13 +118,17 @@ func TestKeyHelpState_Update(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t, testutil.WithUI())
-			world.Resources.Input.Source = func() (inputmapper.ActionID, bool) {
-				return tt.action, tt.ok
+			env := Env{
+				Frame: menuframe.Frame{UI: world.Resources.UIResources, Size: image.Pt(960, 720), MessageAreaHeight: 140},
+				Input: keybind.Input{Source: func() (inputmapper.ActionID, bool) { return tt.action, tt.ok }},
 			}
-			st := &KeyHelpState{table: []keybind.Binding{{Key: ebiten.KeyEscape, Action: inputmapper.ActionMenuCancel, Label: "Back"}}}
-			require.NoError(t, st.OnStart(world))
+			st := &KeyHelpState[struct{}]{
+				table: []keybind.Binding{{Key: ebiten.KeyEscape, Action: inputmapper.ActionMenuCancel, Label: "Back"}},
+				env:   func(struct{}) Env { return env },
+			}
+			require.NoError(t, st.OnStart(struct{}{}))
 
-			trans, err := st.Update(world)
+			trans, err := st.Update(struct{}{})
 
 			require.NoError(t, err)
 			assert.Equal(t, tt.want, trans.Type)
@@ -132,8 +139,12 @@ func TestKeyHelpState_Update(t *testing.T) {
 func TestKeyHelpState_Draw_組んだ一覧を描く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	st := &KeyHelpState{table: []keybind.Binding{{Key: ebiten.KeyEscape, Action: inputmapper.ActionMenuCancel, Label: "Back"}}}
-	require.NoError(t, st.OnStart(world))
+	env := Env{Frame: menuframe.Frame{UI: world.Resources.UIResources, Size: image.Pt(960, 720), MessageAreaHeight: 140}}
+	st := &KeyHelpState[struct{}]{
+		table: []keybind.Binding{{Key: ebiten.KeyEscape, Action: inputmapper.ActionMenuCancel, Label: "Back"}},
+		env:   func(struct{}) Env { return env },
+	}
+	require.NoError(t, st.OnStart(struct{}{}))
 
-	require.NoError(t, st.Draw(world, ebiten.NewImage(10, 10)))
+	require.NoError(t, st.Draw(struct{}{}, ebiten.NewImage(10, 10)))
 }

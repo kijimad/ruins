@@ -259,5 +259,5 @@ func (st *CharacterNamingState) buildUI(world w.World) uicore.Drawable {
 	content.VCenter = true
 
 	hint := theme.IconKeyEnter + " " + query.T(world, "Confirm") + " / " + theme.IconKeyEsc + " " + query.T(world, "Back")
-	return menuframe.FormScreen(world, res, query.T(world, "Name"), content, props.ErrorMessage, hint)
+	return menuframe.FormScreen(frameOf(world), query.T(world, "Name"), content, props.ErrorMessage, hint)
 }

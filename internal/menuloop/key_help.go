@@ -12,26 +12,29 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	"github.com/kijimaD/ruins/internal/widgets/uiresource"
-	w "github.com/kijimaD/ruins/internal/world"
-	"github.com/kijimaD/ruins/internal/world/query"
 )
 
 // KeyHelpState は現在の文脈のキー束縛一覧を表示するステート。? でどの画面からも開ける。
 // 表示は開いた画面の束縛表から導出するので、キーを変えれば一覧が追随する。
 // メニュー画面では Screen の入力ゲートが ActionOpenKeyHelp を吸ってこれを push し、
-// メニュー外の画面は自分の DoAction から push する
-type KeyHelpState struct {
-	es.BaseState[w.World]
+// メニュー外の画面は自分の DoAction から push する。
+// 入力元は OnStart で Env から1度だけ読んで持つ。一覧を開いている間に入力元は替わらないので、
+// テストでも開いた後に差し替えない
+type KeyHelpState[W any] struct {
+	es.BaseState[W]
 	table []keybind.Binding
+	env   func(W) Env
+	input keybind.Input
 	body  uicore.Drawable
 }
 
-var _ es.State[w.World] = &KeyHelpState{}
+var _ es.State[struct{}] = &KeyHelpState[struct{}]{}
 
-// NewKeyHelpState は合成済みの表のキー一覧を表示するヘルプのファクトリを返す
-func NewKeyHelpState(table []keybind.Binding) es.StateFactory[w.World] {
-	return func() (es.State[w.World], error) {
-		return &KeyHelpState{table: table}, nil
+// NewKeyHelpState は合成済みの表のキー一覧を表示するヘルプのファクトリを返す。
+// env はワールドから Env を作る関数で、OnStart で1度だけ呼ぶ
+func NewKeyHelpState[W any](table []keybind.Binding, env func(W) Env) es.StateFactory[W] {
+	return func() (es.State[W], error) {
+		return &KeyHelpState[W]{table: table, env: env}, nil
 	}
 }
 
@@ -44,9 +47,11 @@ var keyHelpBindings = []keybind.Binding{
 // OnStart は一覧の UI を組む。束縛表は state の寿命の間変わらないので1度だけ組めばよい。
 // キーは1粒ずつ描き、箱を持たないグリフには白い箱を敷いて、全キーを白背景に黒グリフの
 // キーキャップで統一する。枠・行高・余白・行の意匠は menuframe の部品の既定に従う
-func (st *KeyHelpState) OnStart(world w.World) error {
-	res := world.Resources.UIResources
-	tr := query.Translator(world)
+func (st *KeyHelpState[W]) OnStart(world W) error {
+	env := st.env(world)
+	st.input = env.Input
+	res := env.Frame.UI
+	tr := env.Translate
 	entries := keybind.HintEntries(tr, st.table)
 	// 開いた画面の表に Esc の表示行が無ければ、ヘルプ自身の閉じ方を末尾に足す。
 	// メニューは共通表の Back 行が既にあり、ダンジョンのような表には無いので補う
@@ -63,7 +68,7 @@ func (st *KeyHelpState) OnStart(world w.World) error {
 	}
 	// カーソルは持たないので負のインデックスを渡す
 	list, pager := menuframe.RenderList(-1, rows, styled.Cols(styled.Fit(), styled.Desc()), menuframe.ListOpts{}, res)
-	st.body = menuframe.PanelScreenDense(world, res, query.T(world, "Key bindings"), list, "", pager)
+	st.body = menuframe.PanelScreenDense(env.Frame, env.KeyHelpTitle, list, "", pager)
 	return nil
 }
 
@@ -145,15 +150,15 @@ func fillRoundedRect(dst *ebiten.Image, x, y, w, h, r float32) {
 }
 
 // Update は閉じる入力だけを読む。ヘルプ表示中は時間を進めない
-func (st *KeyHelpState) Update(world w.World) (es.Transition[w.World], error) {
-	if action, ok := keybind.ReadInput(world.Resources.Input, keyHelpBindings); ok && action == inputmapper.ActionCloseMenu {
-		return es.Transition[w.World]{Type: es.TransPop}, nil
+func (st *KeyHelpState[W]) Update(_ W) (es.Transition[W], error) {
+	if action, ok := keybind.ReadInput(st.input, keyHelpBindings); ok && action == inputmapper.ActionCloseMenu {
+		return es.Transition[W]{Type: es.TransPop}, nil
 	}
 	return st.ConsumeTransition(), nil
 }
 
 // Draw は保持中の一覧を描く
-func (st *KeyHelpState) Draw(_ w.World, screen *ebiten.Image) error {
+func (st *KeyHelpState[W]) Draw(_ W, screen *ebiten.Image) error {
 	st.body.Draw(uicore.NewEbitenCanvas(screen))
 	return nil
 }
