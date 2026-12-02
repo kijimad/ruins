@@ -11,6 +11,7 @@ type Env struct {
 	Frame     menuframe.Frame
 	Translate keybind.Translator
 	Input     keybind.Input
-	// KeyHelpTitle はキーの一覧の見出し。訳した後の文字列
+	// KeyHelpTitle はキーの一覧の見出し。訳した後の文字列。
+	// ゲームの側が query.T のリテラルで訳して入れる。Translate で訳すと msgid の検査が拾わない
 	KeyHelpTitle string
 }

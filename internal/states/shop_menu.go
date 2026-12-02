@@ -291,7 +291,7 @@ func (st *ShopMenuState) ViewUI(world w.World, env menuloop.Env, props ShopProps
 		labels[i] = tab.Label
 	}
 	content, pager := st.buildItemListUI(world, props.Tabs, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
-	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
 }
 
 // buildItemListUI は行列とフッタ右端のページ表示を返す。

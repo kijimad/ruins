@@ -13,7 +13,6 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
-	"github.com/kijimaD/ruins/internal/world/query"
 )
 
 // Choice は選択メニューの1項目。Run が選択時の実行で、戻り値のステート遷移で
@@ -103,7 +102,7 @@ func (st *ChoiceMenuState) Menu(props ChoiceProps) menuloop.MenuConfig {
 
 // ViewUI は選択肢の一覧を中央パネルに uicore のツリーで組んで返す。
 // Screen はこれを EbitenCanvas で本体として描く。
-func (st *ChoiceMenuState) ViewUI(world w.World, env menuloop.Env, props ChoiceProps, cursor menuloop.Selection) uicore.Drawable {
+func (st *ChoiceMenuState) ViewUI(_ w.World, env menuloop.Env, props ChoiceProps, cursor menuloop.Selection) uicore.Drawable {
 	res := env.Frame.UI
 	// いずれかが Value を持つなら右寄せ列を足し、全行を2セルで揃える
 	hasValue := false
@@ -128,7 +127,7 @@ func (st *ChoiceMenuState) ViewUI(world w.World, env menuloop.Env, props ChoiceP
 	perPage := menuframe.ListCapacity(env.Frame, false, true)
 	// ページ表示はフッタ行の右端に出す。1ページのメニューは内容を上端から並べる。
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, cols, menuframe.ListOpts{ItemsPerPage: perPage}, res)
-	return menuframe.PanelScreen(env.Frame, props.Title, list, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.PanelScreen(env.Frame, props.Title, list, keybind.HelpHint(env.Translate), pager)
 }
 
 // pushChoice は指定ファクトリの state を push する Choice.Run を返す。選択メニューの共通部品

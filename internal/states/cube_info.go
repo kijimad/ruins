@@ -97,7 +97,7 @@ func (st *CubeInfoState) ViewUI(world w.World, env menuloop.Env, props CubeInfoP
 		tabIndex = 0
 	}
 	content, pager := buildStatsTableUI(world, props.Tabs[tabIndex].Items, cursor, res)
-	return menuframe.TabScreen(env.Frame, query.T(world, "Cube info"), labels, tabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.TabScreen(env.Frame, query.T(world, "Cube info"), labels, tabIndex, content, keybind.HelpHint(env.Translate), pager)
 }
 
 // cubeInfoItems はキューブの基本情報を表の行に組む。展開サイズ、収納の総重量、燃料残量。

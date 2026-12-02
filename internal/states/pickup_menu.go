@@ -111,7 +111,7 @@ func (st *PickupMenuState) Menu(props PickupProps) menuloop.MenuConfig {
 }
 
 // ViewUI は行の一覧を中央パネルに uicore のツリーで組んで返す
-func (st *PickupMenuState) ViewUI(world w.World, env menuloop.Env, props PickupProps, cursor menuloop.Selection) uicore.Drawable {
+func (st *PickupMenuState) ViewUI(_ w.World, env menuloop.Env, props PickupProps, cursor menuloop.Selection) uicore.Drawable {
 	res := env.Frame.UI
 	rows := make([]menuframe.Row, len(props.Rows))
 	for i, a := range props.Rows {
@@ -119,7 +119,7 @@ func (st *PickupMenuState) ViewUI(world w.World, env menuloop.Env, props PickupP
 	}
 	perPage := menuframe.ListCapacity(env.Frame, false, true)
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Name()), menuframe.ListOpts{ItemsPerPage: perPage}, res)
-	return menuframe.PanelScreen(env.Frame, "", list, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.PanelScreen(env.Frame, "", list, keybind.HelpHint(env.Translate), pager)
 }
 
 // pickup は行を実行する。品物なら束を丸ごと拾い、収納なら探すか開く。

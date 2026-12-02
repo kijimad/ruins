@@ -137,9 +137,9 @@ func (st *RunStatsState) ViewUI(world w.World, env menuloop.Env, props RunStatsP
 	}
 	content, pager := buildStatsTableUI(world, props.Tabs[tabIndex].Items, cursor, res)
 	if st.result {
-		return menuframe.PanelScreen(env.Frame, query.T(world, st.headerMsgid), content, keybind.HelpHint(query.Translator(world)), pager)
+		return menuframe.PanelScreen(env.Frame, query.T(world, st.headerMsgid), content, keybind.HelpHint(env.Translate), pager)
 	}
-	return menuframe.TabScreen(env.Frame, query.T(world, st.headerMsgid), labels, tabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.TabScreen(env.Frame, query.T(world, st.headerMsgid), labels, tabIndex, content, keybind.HelpHint(env.Translate), pager)
 }
 
 // buildStatsTableUI はラベル左・値右の2列表とフッタ右端のページ表示を返す。

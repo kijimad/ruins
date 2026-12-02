@@ -189,7 +189,8 @@ func (st *CubeFacilityMenuState) Draw(world w.World, screen *ebiten.Image) error
 	}
 	view.Content, view.Hint = st.cursorInfo(world, base.Add(st.cursor))
 
-	hud.DrawFacilityGrid(uicore.NewEbitenCanvas(screen), menuframe.WindowRect(frameOf(world)), world.Resources.UIResources.Text.BodyFace, view)
+	f := frameOf(world)
+	hud.DrawFacilityGrid(uicore.NewEbitenCanvas(screen), menuframe.WindowRect(f), f.UI.Text.BodyFace, view)
 	return nil
 }
 
@@ -284,7 +285,7 @@ func (st *CubeFacilitySelectState) ViewUI(world w.World, env menuloop.Env, props
 	}
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Icon(), styled.Name()),
 		menuframe.ListOpts{EmptyText: query.T(world, "No items to deploy")}, res)
-	return menuframe.PanelScreen(env.Frame, query.T(world, "Choose facility"), list, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.PanelScreen(env.Frame, query.T(world, "Choose facility"), list, keybind.HelpHint(env.Translate), pager)
 }
 
 // DoAction はActionを実行する。選択で装着して閉じる

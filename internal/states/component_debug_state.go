@@ -14,7 +14,6 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
-	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
 
@@ -118,7 +117,7 @@ func (st *ComponentDebugState) Menu(props ComponentDebugProps) menuloop.MenuConf
 // ================
 
 // ViewUI はコンポーネント数の2列表をタブ帯なしのモーダルに組む。
-func (st *ComponentDebugState) ViewUI(world w.World, env menuloop.Env, props ComponentDebugProps, cursor menuloop.Selection) uicore.Drawable {
+func (st *ComponentDebugState) ViewUI(_ w.World, env menuloop.Env, props ComponentDebugProps, cursor menuloop.Selection) uicore.Drawable {
 	res := env.Frame.UI
 	cols := styled.Cols(styled.Name(), styled.Num())
 	rows := make([]menuframe.Row, len(props.Items))
@@ -126,5 +125,5 @@ func (st *ComponentDebugState) ViewUI(world w.World, env menuloop.Env, props Com
 		rows[i] = menuframe.Row{Cells: styled.TextCells(it.Name, fmt.Sprintf("%d", it.Count))}
 	}
 	content, pager := menuframe.RenderList(cursor.ItemIndex, rows, cols, menuframe.ListOpts{ItemsPerPage: cursor.PageSize}, res)
-	return menuframe.TabScreen(env.Frame, fmt.Sprintf("Components total: %d", props.Total), nil, 0, content, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.TabScreen(env.Frame, fmt.Sprintf("Components total: %d", props.Total), nil, 0, content, keybind.HelpHint(env.Translate), pager)
 }

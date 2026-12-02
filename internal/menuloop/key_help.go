@@ -18,20 +18,18 @@ import (
 // 表示は開いた画面の束縛表から導出するので、キーを変えれば一覧が追随する。
 // メニュー画面では Screen の入力ゲートが ActionOpenKeyHelp を吸ってこれを push し、
 // メニュー外の画面は自分の DoAction から push する。
-// 入力元は OnStart で Env から1度だけ読んで持つ。一覧を開いている間に入力元は替わらないので、
-// テストでも開いた後に差し替えない
+// 一覧は OnStart で1度だけ組み、入力元は Screen と同じく毎フレーム Env から読む
 type KeyHelpState[W any] struct {
 	es.BaseState[W]
 	table []keybind.Binding
 	env   func(W) Env
-	input keybind.Input
 	body  uicore.Drawable
 }
 
 var _ es.State[struct{}] = &KeyHelpState[struct{}]{}
 
 // NewKeyHelpState は合成済みの表のキー一覧を表示するヘルプのファクトリを返す。
-// env はワールドから Env を作る関数で、OnStart で1度だけ呼ぶ
+// env はワールドから Env を作る関数で、OnStart と Update で呼ぶ
 func NewKeyHelpState[W any](table []keybind.Binding, env func(W) Env) es.StateFactory[W] {
 	return func() (es.State[W], error) {
 		return &KeyHelpState[W]{table: table, env: env}, nil
@@ -49,7 +47,6 @@ var keyHelpBindings = []keybind.Binding{
 // キーキャップで統一する。枠・行高・余白・行の意匠は menuframe の部品の既定に従う
 func (st *KeyHelpState[W]) OnStart(world W) error {
 	env := st.env(world)
-	st.input = env.Input
 	res := env.Frame.UI
 	tr := env.Translate
 	entries := keybind.HintEntries(tr, st.table)
@@ -150,8 +147,8 @@ func fillRoundedRect(dst *ebiten.Image, x, y, w, h, r float32) {
 }
 
 // Update は閉じる入力だけを読む。ヘルプ表示中は時間を進めない
-func (st *KeyHelpState[W]) Update(_ W) (es.Transition[W], error) {
-	if action, ok := keybind.ReadInput(st.input, keyHelpBindings); ok && action == inputmapper.ActionCloseMenu {
+func (st *KeyHelpState[W]) Update(world W) (es.Transition[W], error) {
+	if action, ok := keybind.ReadInput(st.env(world).Input, keyHelpBindings); ok && action == inputmapper.ActionCloseMenu {
 		return es.Transition[W]{Type: es.TransPop}, nil
 	}
 	return st.ConsumeTransition(), nil
