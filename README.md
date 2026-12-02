@@ -115,6 +115,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 | status | Document | Progress | tags |
 |---|---|---|---|
 | draft | [ゲームを知らない基盤の層を決め、テストで依存の向きを固定する](docs/design/261130211014.md) | 4/12 | refactor, ci |
+| draft | [束縛表を通らないキーの読み取りを無くす](docs/design/261202231511.md) | 0/5 | ui, refactor |
 
 
 ## References
