@@ -581,71 +581,79 @@ func TestValidateLakeFacilityFootprints_湖の区域の地区の施設は主の�
 func TestValidateMapGlyphReferences(t *testing.T) {
 	t.Parallel()
 
-	t.Run("地図記号が無ければ何もしない", func(t *testing.T) {
-		t.Parallel()
-		require.NoError(t, validateMapGlyphReferences(rawschema.Raws{}))
-	})
-
-	t.Run("施設・ランドマーク・集落の記号が揃っていれば通る", func(t *testing.T) {
-		t.Parallel()
-		raws := rawschema.Raws{
-			MapGlyphs: &[]rawschema.MapGlyph{
-				{Id: "hospital", Glyph: "H"},
-				{Id: "tower", Glyph: "T"},
-				{Id: "village", Glyph: "V"},
+	tests := []struct {
+		name    string
+		raws    rawschema.Raws
+		wantErr error
+	}{
+		{
+			name: "地図記号の表が無ければ施設があっても問わない",
+			raws: rawschema.Raws{Facilities: &[]rawschema.Facility{{Id: "hospital"}}},
+		},
+		{
+			name: "施設・ランドマーク・集落の記号が揃っていれば通る",
+			raws: rawschema.Raws{
+				MapGlyphs: &[]rawschema.MapGlyph{
+					{Id: "hospital", Glyph: "H"},
+					{Id: "tower", Glyph: "T"},
+					{Id: "village", Glyph: "V"},
+				},
+				Facilities:  &[]rawschema.Facility{{Id: "hospital"}},
+				Landmarks:   &[]rawschema.Landmark{{Id: "tower"}},
+				Settlements: &[]rawschema.Settlement{{Id: "village"}},
 			},
-			Facilities:  &[]rawschema.Facility{{Id: "hospital"}},
-			Landmarks:   &[]rawschema.Landmark{{Id: "tower"}},
-			Settlements: &[]rawschema.Settlement{{Id: "village"}},
-		}
-		require.NoError(t, validateMapGlyphReferences(raws))
-	})
-
-	t.Run("マルチバイトの1文字は通る", func(t *testing.T) {
-		t.Parallel()
-		raws := rawschema.Raws{MapGlyphs: &[]rawschema.MapGlyph{{Id: "hospital", Glyph: "病"}}}
-		require.NoError(t, validateMapGlyphReferences(raws))
-	})
-
-	t.Run("空の記号はエラー", func(t *testing.T) {
-		t.Parallel()
-		raws := rawschema.Raws{MapGlyphs: &[]rawschema.MapGlyph{{Id: "hospital", Glyph: ""}}}
-		require.ErrorIs(t, validateMapGlyphReferences(raws), errMapGlyphNotSingleRune)
-	})
-
-	t.Run("同じ記号を2つの行が使うとエラー", func(t *testing.T) {
-		t.Parallel()
-		raws := rawschema.Raws{MapGlyphs: &[]rawschema.MapGlyph{
-			{Id: "hospital", Glyph: "H"},
-			{Id: "harbor", Glyph: "H"},
-		}}
-		require.ErrorIs(t, validateMapGlyphReferences(raws), errMapGlyphDuplicate)
-	})
-
-	t.Run("施設に記号が無いとエラー", func(t *testing.T) {
-		t.Parallel()
-		raws := rawschema.Raws{
-			MapGlyphs:  &[]rawschema.MapGlyph{{Id: "tower", Glyph: "T"}},
-			Facilities: &[]rawschema.Facility{{Id: "hospital"}},
-		}
-		require.ErrorIs(t, validateMapGlyphReferences(raws), errMapGlyphMissing)
-	})
-
-	t.Run("ランドマークに記号が無いとエラー", func(t *testing.T) {
-		t.Parallel()
-		raws := rawschema.Raws{
-			MapGlyphs: &[]rawschema.MapGlyph{{Id: "hospital", Glyph: "H"}},
-			Landmarks: &[]rawschema.Landmark{{Id: "tower"}},
-		}
-		require.ErrorIs(t, validateMapGlyphReferences(raws), errMapGlyphMissing)
-	})
-
-	t.Run("集落に記号が無いとエラー", func(t *testing.T) {
-		t.Parallel()
-		raws := rawschema.Raws{
-			MapGlyphs:   &[]rawschema.MapGlyph{{Id: "hospital", Glyph: "H"}},
-			Settlements: &[]rawschema.Settlement{{Id: "village"}},
-		}
-		require.ErrorIs(t, validateMapGlyphReferences(raws), errMapGlyphMissing)
-	})
+		},
+		{
+			name: "マルチバイトの1文字は通る",
+			raws: rawschema.Raws{MapGlyphs: &[]rawschema.MapGlyph{{Id: "hospital", Glyph: "病"}}},
+		},
+		{
+			name:    "空の記号はエラー",
+			raws:    rawschema.Raws{MapGlyphs: &[]rawschema.MapGlyph{{Id: "hospital", Glyph: ""}}},
+			wantErr: errMapGlyphNotSingleRune,
+		},
+		{
+			name: "同じ記号を2つの行が使うとエラー",
+			raws: rawschema.Raws{MapGlyphs: &[]rawschema.MapGlyph{
+				{Id: "hospital", Glyph: "H"},
+				{Id: "harbor", Glyph: "H"},
+			}},
+			wantErr: errMapGlyphDuplicate,
+		},
+		{
+			name: "施設に記号が無いとエラー",
+			raws: rawschema.Raws{
+				MapGlyphs:  &[]rawschema.MapGlyph{{Id: "tower", Glyph: "T"}},
+				Facilities: &[]rawschema.Facility{{Id: "hospital"}},
+			},
+			wantErr: errMapGlyphMissing,
+		},
+		{
+			name: "ランドマークに記号が無いとエラー",
+			raws: rawschema.Raws{
+				MapGlyphs: &[]rawschema.MapGlyph{{Id: "hospital", Glyph: "H"}},
+				Landmarks: &[]rawschema.Landmark{{Id: "tower"}},
+			},
+			wantErr: errMapGlyphMissing,
+		},
+		{
+			name: "集落に記号が無いとエラー",
+			raws: rawschema.Raws{
+				MapGlyphs:   &[]rawschema.MapGlyph{{Id: "hospital", Glyph: "H"}},
+				Settlements: &[]rawschema.Settlement{{Id: "village"}},
+			},
+			wantErr: errMapGlyphMissing,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			err := validateMapGlyphReferences(tt.raws)
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+		})
+	}
 }
