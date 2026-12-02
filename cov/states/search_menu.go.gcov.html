@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 12:50:45</td>
+            <td class="headerValue">2026-12-02 14:01:19</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -152,7 +152,7 @@
 <span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">           1 :                         return tr, err</span></span>
 <span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L92"><span class="lineNum">      92</span>              :         }</span>
-<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">           1 :         st.query, _ = readTextInput(st.query, searchQueryMaxLength, searchReservedChars)</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">           1 :         st.query, _ = readTextInput(world, st.query, searchQueryMaxLength, searchReservedChars)</span></span>
 <span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">           1 :         queryChanged := st.query != st.mount.GetProps().Query</span></span>
 <span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">           1 :         st.matches = filterChoices(st.provide(world), st.query)</span></span>

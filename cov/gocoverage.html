@@ -347,13 +347,13 @@
 				
 				<option value="file145">github.com/kijimaD/ruins/internal/i18n/pseudo.go (88.0%)</option>
 				
-				<option value="file146">github.com/kijimaD/ruins/internal/input/keyboard.go (53.1%)</option>
+				<option value="file146">github.com/kijimaD/ruins/internal/input/keyboard.go (0.0%)</option>
 				
-				<option value="file147">github.com/kijimaD/ruins/internal/input/mock_keyboard.go (100.0%)</option>
+				<option value="file147">github.com/kijimaD/ruins/internal/input/mock_keyboard.go (0.0%)</option>
 				
 				<option value="file148">github.com/kijimaD/ruins/internal/keybind/hint.go (98.2%)</option>
 				
-				<option value="file149">github.com/kijimaD/ruins/internal/keybind/keybind.go (100.0%)</option>
+				<option value="file149">github.com/kijimaD/ruins/internal/keybind/keybind.go (96.9%)</option>
 				
 				<option value="file150">github.com/kijimaD/ruins/internal/lintrule/root.go (80.0%)</option>
 				
@@ -559,7 +559,7 @@
 				
 				<option value="file251">github.com/kijimaD/ruins/internal/states/character_job.go (63.2%)</option>
 				
-				<option value="file252">github.com/kijimaD/ruins/internal/states/character_naming.go (80.5%)</option>
+				<option value="file252">github.com/kijimaD/ruins/internal/states/character_naming.go (84.0%)</option>
 				
 				<option value="file253">github.com/kijimaD/ruins/internal/states/character_state.go (70.0%)</option>
 				
@@ -18971,124 +18971,25 @@ func formatVerbEnd(s string, start int) int {
 		<pre class="file" id="file146" style="display: none">package input
 
 import (
-        "sync"
-        "time"
-
         "github.com/hajimehoshi/ebiten/v2"
         "github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
-const (
-        // KeyRepeatInitialDelay はキーリピート開始までの遅延
-        KeyRepeatInitialDelay = 500 * time.Millisecond
-
-        // KeyRepeatInterval はキーリピートの間隔
-        KeyRepeatInterval = 50 * time.Millisecond
-)
-
-// keyRepeatState はキーリピート状態を管理する
-type keyRepeatState struct {
-        pressStartTime time.Time // キーが押され始めた時刻
-        lastRepeatTime time.Time // 最後にリピートした時刻
+// Keyboard はキーボードを読む装置
+type Keyboard interface {
+        // PressDuration はキーを押している間のフレーム数を返す。押していなければ0、押したフレームが1
+        PressDuration(key ebiten.Key) int
 }
 
-// KeyboardInput はキーボード入力を抽象化するインターフェース
-type KeyboardInput interface {
-        IsKeyJustPressed(key ebiten.Key) bool
-        IsKeyPressed(key ebiten.Key) bool
-        IsEnterJustPressedOnce() bool               // Enterキーが押下-押上のワンセットで押されたかどうか
-        IsKeyPressedWithRepeat(key ebiten.Key) bool // キーリピート機能付きの押下判定
-}
+// EbitenKeyboard は Ebiten が毎フレーム数える押している間のフレーム数を返す
+type EbitenKeyboard struct{}
 
-// sharedKeyboardInput はシングルトンのキーボード入力実装。
-// キー状態をインスタンスフィールドとして保持する
-type sharedKeyboardInput struct {
-        enterPressSession bool                           // Enterキーの押下セッション状態
-        keyRepeatStates   map[ebiten.Key]*keyRepeatState // キーリピート状態
-        mu                sync.Mutex
-}
+var _ Keyboard = EbitenKeyboard{}
 
-var (
-        keyboardInstance KeyboardInput
-        once             sync.Once
-)
-
-// GetSharedKeyboardInput は共有されるキーボード入力インスタンスを返す
-func GetSharedKeyboardInput() KeyboardInput {
-        <span class="cov8" title="1">once.Do(func() </span>{
-                <span class="cov8" title="1">keyboardInstance = &amp;sharedKeyboardInput{
-                        keyRepeatStates: make(map[ebiten.Key]*keyRepeatState),
-</span>                }
-        })
-        <span class="cov8" title="1">return keyboardInstance</span>
-}
-
-func (s *sharedKeyboardInput) IsKeyJustPressed(key ebiten.Key) bool {
-        <span class="cov8" title="1">return inpututil.IsKeyJustPressed(key)
+// PressDuration は左右どちらにも当たる ebiten.KeyShift のようなキーには常に0を返すので、左右のキーで問う
+func (EbitenKeyboard) PressDuration(key ebiten.Key) int {
+        <span class="cov0" title="0">return inpututil.KeyPressDuration(key)
 </span>}
-
-func (s *sharedKeyboardInput) IsKeyPressed(key ebiten.Key) bool {
-        <span class="cov8" title="1">return ebiten.IsKeyPressed(key)
-</span>}
-
-// IsEnterJustPressedOnce はEnterキーが押下-押上のワンセットで押されたかどうかを返す
-func (s *sharedKeyboardInput) IsEnterJustPressedOnce() bool {
-        <span class="cov8" title="1">s.mu.Lock()
-        defer s.mu.Unlock()
-</span>
-        <span class="cov8" title="1">currentlyPressed := ebiten.IsKeyPressed(ebiten.KeyEnter)
-        wasInSession := s.enterPressSession
-</span>
-        <span class="cov8" title="1">s.enterPressSession = currentlyPressed
-</span>
-        // セッション終了時（押下から押上への遷移）のみtrueを返す
-        <span class="cov8" title="1">return wasInSession &amp;&amp; !currentlyPressed
-</span>}
-
-// IsKeyPressedWithRepeat はキーリピート機能付きの押下判定を行う
-func (s *sharedKeyboardInput) IsKeyPressedWithRepeat(key ebiten.Key) bool {
-        <span class="cov8" title="1">s.mu.Lock()
-        defer s.mu.Unlock()
-</span>
-        // 初回押下
-        <span class="cov8" title="1">if inpututil.IsKeyJustPressed(key) </span>{
-                <span class="cov0" title="0">now := time.Now()
-                s.keyRepeatStates[key] = &amp;keyRepeatState{
-                        pressStartTime: now,
-                        lastRepeatTime: now,
-</span>                }
-                <span class="cov0" title="0">return true
-</span>        }
-
-        // キーが押され続けている場合
-        <span class="cov8" title="1">if ebiten.IsKeyPressed(key) </span>{
-                <span class="cov0" title="0">state, exists := s.keyRepeatStates[key]
-                if !exists </span>{
-                        <span class="cov0" title="0">return false
-</span>                }
-
-                <span class="cov0" title="0">now := time.Now()
-                pressDuration := now.Sub(state.pressStartTime)
-</span>
-                // 初回遅延未経過
-                <span class="cov0" title="0">if pressDuration &lt; KeyRepeatInitialDelay </span>{
-                        <span class="cov0" title="0">return false
-</span>                }
-
-                // リピート間隔チェック
-                <span class="cov0" title="0">timeSinceLastRepeat := now.Sub(state.lastRepeatTime)
-                if timeSinceLastRepeat &gt;= KeyRepeatInterval </span>{
-                        <span class="cov0" title="0">state.lastRepeatTime = now
-                        return true
-</span>                }
-
-                <span class="cov0" title="0">return false</span>
-        }
-
-        // キーが離された場合、状態をクリア
-        <span class="cov8" title="1">delete(s.keyRepeatStates, key)
-        return false</span>
-}
 </pre>
 		
 		<pre class="file" id="file147" style="display: none">package input
@@ -19097,89 +18998,13 @@ import (
         "github.com/hajimehoshi/ebiten/v2"
 )
 
-// MockKeyboardInput はテスト用のモックキーボード入力実装
-type MockKeyboardInput struct {
-        pressedKeys           map[ebiten.Key]bool
-        justPressedKeys       map[ebiten.Key]bool
-        pressedWithRepeatKeys map[ebiten.Key]bool
-        previousEnterSession  bool // 前回のEnterキーセッション状態
-}
+// MockKeyboard はキーごとの押している間のフレーム数を返すテスト用のキーボード
+type MockKeyboard map[ebiten.Key]int
 
-// NewMockKeyboardInput はモックキーボード入力を作成する
-func NewMockKeyboardInput() *MockKeyboardInput {
-        <span class="cov8" title="1">return &amp;MockKeyboardInput{
-                pressedKeys:           make(map[ebiten.Key]bool),
-                justPressedKeys:       make(map[ebiten.Key]bool),
-                pressedWithRepeatKeys: make(map[ebiten.Key]bool),
-                previousEnterSession:  false,
-</span>        }
-}
-
-// IsKeyPressed はキーが現在押されているかを返す
-func (m *MockKeyboardInput) IsKeyPressed(key ebiten.Key) bool {
-        <span class="cov8" title="1">return m.pressedKeys[key]
+// PressDuration は表に書いたフレーム数を返す
+func (m MockKeyboard) PressDuration(key ebiten.Key) int {
+        <span class="cov0" title="0">return m[key]
 </span>}
-
-// SetKeyPressed はテスト用にキーの状態を設定する
-func (m *MockKeyboardInput) SetKeyPressed(key ebiten.Key, pressed bool) {
-        <span class="cov8" title="1">m.pressedKeys[key] = pressed
-</span>}
-
-// IsKeyJustPressed はキーが今フレームで初めて押されたかを返す
-func (m *MockKeyboardInput) IsKeyJustPressed(key ebiten.Key) bool {
-        <span class="cov8" title="1">return m.justPressedKeys[key]
-</span>}
-
-// SetKeyJustPressed はテスト用にキーのJustPressed状態を設定する
-func (m *MockKeyboardInput) SetKeyJustPressed(key ebiten.Key, pressed bool) {
-        <span class="cov8" title="1">m.justPressedKeys[key] = pressed
-</span>}
-
-// IsKeyPressedWithRepeat はキーリピート付きの押下判定を返す
-func (m *MockKeyboardInput) IsKeyPressedWithRepeat(key ebiten.Key) bool {
-        <span class="cov8" title="1">return m.pressedWithRepeatKeys[key]
-</span>}
-
-// SetKeyPressedWithRepeat はテスト用にキーのリピート付き押下状態を設定する
-func (m *MockKeyboardInput) SetKeyPressedWithRepeat(key ebiten.Key, pressed bool) {
-        <span class="cov8" title="1">m.pressedWithRepeatKeys[key] = pressed
-</span>}
-
-// Reset は全てのキー状態をリセットする
-func (m *MockKeyboardInput) Reset() {
-        <span class="cov8" title="1">m.pressedKeys = make(map[ebiten.Key]bool)
-        m.justPressedKeys = make(map[ebiten.Key]bool)
-        m.pressedWithRepeatKeys = make(map[ebiten.Key]bool)
-        m.previousEnterSession = false
-</span>}
-
-// IsEnterJustPressedOnce はモック用の押下-押上ワンセット検出
-func (m *MockKeyboardInput) IsEnterJustPressedOnce() bool {
-        // 現在のEnterキーセッション状態を取得
-        <span class="cov8" title="1">currentlyInSession := m.pressedKeys[ebiten.KeyEnter]
-        wasInSession := m.previousEnterSession
-</span>
-        // セッション状態を更新
-        <span class="cov8" title="1">m.previousEnterSession = currentlyInSession
-</span>
-        // セッション終了時（押下から押上への遷移）のみtrueを返す
-        <span class="cov8" title="1">if wasInSession &amp;&amp; !currentlyInSession </span>{
-                <span class="cov8" title="1">return true
-</span>        }
-
-        <span class="cov8" title="1">return false</span>
-}
-
-// SimulateEnterPressRelease はテスト用にEnterキーの押下-押上をシミュレートする
-func (m *MockKeyboardInput) SimulateEnterPressRelease() {
-        // セッション開始（押下状態に設定）
-        <span class="cov8" title="1">m.SetKeyPressed(ebiten.KeyEnter, true)
-        m.IsEnterJustPressedOnce() // セッション状態を更新
-</span>
-        // セッション終了（押上状態に設定）
-        <span class="cov8" title="1">m.SetKeyPressed(ebiten.KeyEnter, false)
-</span>        // この時点でIsEnterJustPressedOnce()がtrueを返すはず（1セット完了）
-}
 </pre>
 		
 		<pre class="file" id="file148" style="display: none">package keybind
@@ -19364,6 +19189,13 @@ const (
         PressRepeat
 )
 
+const (
+        // repeatDelay は押したフレームから最初に繰り返すまでのフレーム数。60TPS で500ミリ秒
+        repeatDelay = 30
+        // repeatInterval は繰り返しの間隔のフレーム数。60TPS で50ミリ秒
+        repeatInterval = 3
+)
+
 // Binding は1つのキー操作と Action の対応。表の順で評価する
 type Binding struct {
         Key    ebiten.Key
@@ -19405,14 +19237,13 @@ func ReadInput(world w.World, table []Binding) (inputmapper.ActionID, bool) {
         <span class="cov8" title="1">if src := world.Resources.InputSource; src != nil </span>{
                 <span class="cov8" title="1">return src()
 </span>        }
-        <span class="cov8" title="1">return Convert(input.GetSharedKeyboardInput(), table)</span>
+        <span class="cov8" title="1">return Convert(world.Resources.Keyboard, table)</span>
 }
 
 // Convert はキー入力を Action に変換する。本番の入力経路。
-// 表の行は条件が互いに素になるよう MustMerge が検証済みなので、評価順に意味は無い。
-// Shift 条件を押下判定より先に見て、リピート判定の副作用を条件外の行で起こさない
-func Convert(ki input.KeyboardInput, table []Binding) (inputmapper.ActionID, bool) {
-        <span class="cov8" title="1">shift := ki.IsKeyPressed(ebiten.KeyShift)
+// 表の行は条件が互いに素になるよう MustMerge が検証済みなので、評価順に意味は無い
+func Convert(kb input.Keyboard, table []Binding) (inputmapper.ActionID, bool) {
+        <span class="cov8" title="1">shift := kb.PressDuration(ebiten.KeyShiftLeft) &gt; 0 || kb.PressDuration(ebiten.KeyShiftRight) &gt; 0
         for _, b := range table </span>{
                 <span class="cov8" title="1">if b.Shift == ShiftRequired &amp;&amp; !shift </span>{
                         <span class="cov8" title="1">continue</span>
@@ -19420,7 +19251,7 @@ func Convert(ki input.KeyboardInput, table []Binding) (inputmapper.ActionID, boo
                 <span class="cov8" title="1">if b.Shift == ShiftForbidden &amp;&amp; shift </span>{
                         <span class="cov8" title="1">continue</span>
                 }
-                <span class="cov8" title="1">if !pressed(ki, b) </span>{
+                <span class="cov8" title="1">if !pressed(kb.PressDuration(b.Key), b.Press) </span>{
                         <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">return b.Action, true</span>
@@ -19463,16 +19294,15 @@ func validate(table []Binding) error {
         <span class="cov8" title="1">return nil</span>
 }
 
-// pressed は Binding の押下モードに応じたキー判定を返す。
-// Enter は押下押上のワンセット検出というデバイス層の癖を持つため、ここでだけ特別に扱う
-func pressed(ki input.KeyboardInput, b Binding) bool {
-        <span class="cov8" title="1">if b.Press == PressRepeat </span>{
-                <span class="cov8" title="1">return ki.IsKeyPressedWithRepeat(b.Key)
-</span>        }
-        <span class="cov8" title="1">if b.Key == ebiten.KeyEnter </span>{
-                <span class="cov8" title="1">return ki.IsEnterJustPressedOnce()
-</span>        }
-        <span class="cov8" title="1">return ki.IsKeyJustPressed(b.Key)</span>
+// pressed は押している間のフレーム数 d が押下モードで発火するフレームかを返す
+func pressed(d int, mode PressMode) bool {
+        <span class="cov8" title="1">switch mode </span>{
+        case PressJust:
+                <span class="cov8" title="1">return d == 1</span>
+        case PressRepeat:
+                <span class="cov8" title="1">return d == 1 || d &gt; repeatDelay &amp;&amp; (d-1-repeatDelay)%repeatInterval == 0</span>
+        }
+        <span class="cov0" title="0">panic(fmt.Sprintf("keybind: unknown press mode %d", mode))</span>
 }
 </pre>
 		
@@ -37408,6 +37238,7 @@ import (
         "github.com/kijimaD/ruins/internal/components"
         "github.com/kijimaD/ruins/internal/config"
         "github.com/kijimaD/ruins/internal/i18n"
+        "github.com/kijimaD/ruins/internal/input"
         "github.com/kijimaD/ruins/internal/inputmapper"
         "github.com/kijimaD/ruins/internal/rawschema"
         "github.com/mlange-42/ark/ecs"
@@ -37436,6 +37267,8 @@ type Resources struct {
         // 再生ドライバだけが Action 列を返す供給源を差し、キー入力を経由せず本番フローを駆動する。
         // world 単位で持つことでグローバル可変状態を作らず、押し込んだ先の state にも同じ源が効く
         InputSource inputmapper.Source
+        // Keyboard は入力供給源が無い時に読むキーボード
+        Keyboard input.Keyboard
 }
 
 // ScreenDimensions contains current screen dimensions
@@ -37475,7 +37308,8 @@ func InitGameResources() *Resources {
                 UIResources:  UIResources{},
                 Sprites:      NewSpriteStore(),
                 // 全言語の訳を持つ不変マスタを常に持たせる。どのワールドでも res.I18N が非 nil になる。
-                I18N: i18n.NewCatalog(),
+                I18N:     i18n.NewCatalog(),
+                Keyboard: input.EbitenKeyboard{},
 </span>        }
 }
 </pre>
@@ -39673,8 +39507,8 @@ import (
         "github.com/kijimaD/ruins/internal/consts"
         es "github.com/kijimaD/ruins/internal/engine/states"
         "github.com/kijimaD/ruins/internal/hooks"
-        "github.com/kijimaD/ruins/internal/input"
         "github.com/kijimaD/ruins/internal/inputmapper"
+        "github.com/kijimaD/ruins/internal/keybind"
         "github.com/kijimaD/ruins/internal/widgets/menuframe"
         "github.com/kijimaD/ruins/internal/widgets/theme"
         "github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -39689,10 +39523,24 @@ const (
         errorDisplayTime = 2 * time.Second
 )
 
+// actionDeleteChar は文字の入力で末尾の1文字を消す操作
+const actionDeleteChar inputmapper.ActionID = "delete_char"
+
+// textEditKeys は文字の入力で読むキー
+var textEditKeys = keybind.MustMerge([]keybind.Binding{
+        {Key: ebiten.KeyBackspace, Press: keybind.PressRepeat, Action: actionDeleteChar},
+})
+
+// namingKeys は名前入力の画面で決める・戻るキー
+var namingKeys = keybind.MustMerge([]keybind.Binding{
+        {Key: ebiten.KeyEnter, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect},
+        {Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel},
+})
+
 // CharacterNamingState はキャラクター名前入力画面のステート。
 //
-// 入力はテキストチャンネルの例外で、束縛表と keybind.ReadInput を通さずキーを直読みする。
-// 文字入力は ebiten.AppendInputChars と Backspace を直読みして props の名前へ反映する。
+// 入力はテキストチャンネルの例外で、keybind.ReadInput の入力供給源を通さずキーボードから読む。
+// 文字入力は ebiten.AppendInputChars を直読みして props の名前へ反映する。
 // IME の変換途中状態やカーソル編集は離散的な Action の語彙に還元できないため、
 // Action チャンネルへは統一しない。再生が必要になれば文字列を別口で注入する
 type CharacterNamingState struct {
@@ -39754,7 +39602,7 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 </span>        }
 
         // 文字入力を名前へ取り込む
-        <span class="cov8" title="1">if newName, changed := readTextInput(props.CurrentName, nameMaxLength, ""); changed </span>{
+        <span class="cov8" title="1">if newName, changed := readTextInput(world, props.CurrentName, nameMaxLength, ""); changed </span>{
                 <span class="cov0" title="0">st.mount.SetProps(namingProps{
                         CurrentName:  newName,
                         ErrorMessage: props.ErrorMessage,
@@ -39762,7 +39610,7 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 </span>        }
 
         // 入力処理
-        <span class="cov8" title="1">if action, ok := st.HandleInput(); ok </span>{
+        <span class="cov8" title="1">if action, ok := keybind.Convert(world.Resources.Keyboard, namingKeys); ok </span>{
                 <span class="cov0" title="0">if transition, err := st.DoAction(world, action); err != nil </span>{
                         <span class="cov0" title="0">return es.Transition[w.World]{}, err
 </span>                } else <span class="cov0" title="0">if transition.Type != es.TransNone </span>{
@@ -39778,10 +39626,10 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 }
 
 // readTextInput は今フレームの文字入力と Backspace を current へ反映する。reserved に含むどの文字も足さない
-func readTextInput(current string, maxLen int, reserved string) (string, bool) {
+func readTextInput(world w.World, current string, maxLen int, reserved string) (string, bool) {
         <span class="cov8" title="1">text, changed := appendText(current, ebiten.AppendInputChars(nil), maxLen, reserved)
-        if input.GetSharedKeyboardInput().IsKeyPressedWithRepeat(ebiten.KeyBackspace) &amp;&amp; text != "" </span>{
-                <span class="cov0" title="0">text = trimLastRune(text)
+        if _, ok := keybind.Convert(world.Resources.Keyboard, textEditKeys); ok &amp;&amp; text != "" </span>{
+                <span class="cov8" title="1">text = trimLastRune(text)
                 changed = true
 </span>        }
         <span class="cov8" title="1">return text, changed</span>
@@ -39820,18 +39668,6 @@ func (st *CharacterNamingState) Draw(_ w.World, screen *ebiten.Image) error {
                 <span class="cov8" title="1">st.body.Draw(uicore.NewEbitenCanvas(screen))
 </span>        }
         <span class="cov8" title="1">return nil</span>
-}
-
-// HandleInput はキー入力をActionに変換する
-func (st *CharacterNamingState) HandleInput() (inputmapper.ActionID, bool) {
-        <span class="cov8" title="1">keyboardInput := input.GetSharedKeyboardInput()
-        if keyboardInput.IsEnterJustPressedOnce() </span>{
-                <span class="cov0" title="0">return inputmapper.ActionMenuSelect, true
-</span>        }
-        <span class="cov8" title="1">if keyboardInput.IsKeyJustPressed(ebiten.KeyEscape) </span>{
-                <span class="cov0" title="0">return inputmapper.ActionMenuCancel, true
-</span>        }
-        <span class="cov8" title="1">return "", false</span>
 }
 
 // DoAction はActionを実行する
@@ -46977,7 +46813,7 @@ func (st *SearchMenuState) Update(world w.World) (es.Transition[w.World], error)
                         <span class="cov8" title="1">return tr, err
 </span>                }
         }
-        <span class="cov8" title="1">st.query, _ = readTextInput(st.query, searchQueryMaxLength, searchReservedChars)
+        <span class="cov8" title="1">st.query, _ = readTextInput(world, st.query, searchQueryMaxLength, searchReservedChars)
         queryChanged := st.query != st.mount.GetProps().Query
 </span>
         <span class="cov8" title="1">st.matches = filterChoices(st.provide(world), st.query)
