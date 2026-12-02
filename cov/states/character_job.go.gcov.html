@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:38:08</td>
+            <td class="headerValue">2026-12-02 15:28:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -234,7 +234,7 @@
 <span id="L172"><span class="lineNum">     172</span> <span class="tlaGNC">           1 :         if itemIndex &lt; len(props.Items) {</span></span>
 <span id="L173"><span class="lineNum">     173</span> <span class="tlaGNC">           1 :                 description = query.T(world, i18n.Msgid(props.Items[itemIndex].Profession.Description))</span></span>
 <span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">           1 :         return menuframe.SplitScreen(world, res, query.T(world, &quot;Profession&quot;), list, detail, description, keybind.HelpHint(world))</span></span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">           1 :         return menuframe.SplitScreen(world, res, query.T(world, &quot;Profession&quot;), list, detail, description, keybind.HelpHint(query.Translator(world)))</span></span>
 <span id="L176"><span class="lineNum">     176</span>              : }</span>
 <span id="L177"><span class="lineNum">     177</span>              : </span>
 <span id="L178"><span class="lineNum">     178</span>              : // buildJobDetailRowsUI は装備・所持品・スキルの見出しと行を返す。</span>

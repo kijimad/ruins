@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:38:08</td>
+            <td class="headerValue">2026-12-02 15:28:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -181,7 +181,7 @@
 <span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         perPage := menuframe.ListCapacity(world, false, true)</span></span>
 <span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :         list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Name()), menuframe.ListOpts{ItemsPerPage: perPage}, res)</span></span>
-<span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 :         return menuframe.PanelScreen(world, res, &quot;&quot;, list, keybind.HelpHint(world), pager)</span></span>
+<span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 :         return menuframe.PanelScreen(world, res, &quot;&quot;, list, keybind.HelpHint(query.Translator(world)), pager)</span></span>
 <span id="L123"><span class="lineNum">     123</span>              : }</span>
 <span id="L124"><span class="lineNum">     124</span>              : </span>
 <span id="L125"><span class="lineNum">     125</span>              : // pickup は行を実行する。品物なら束を丸ごと拾い、収納なら探すか開く。</span>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:38:08</td>
+            <td class="headerValue">2026-12-02 15:28:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -198,9 +198,9 @@
 <span id="L136"><span class="lineNum">     136</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L137"><span class="lineNum">     137</span> <span class="tlaGNC">           1 :         content, pager := buildStatsTableUI(world, props.Tabs[tabIndex].Items, cursor, res)</span></span>
 <span id="L138"><span class="lineNum">     138</span> <span class="tlaGNC">           1 :         if st.result {</span></span>
-<span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">           1 :                 return menuframe.PanelScreen(world, res, query.T(world, st.headerMsgid), content, keybind.HelpHint(world), pager)</span></span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">           1 :                 return menuframe.PanelScreen(world, res, query.T(world, st.headerMsgid), content, keybind.HelpHint(query.Translator(world)), pager)</span></span>
 <span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :         return menuframe.TabScreen(world, res, query.T(world, st.headerMsgid), labels, tabIndex, content, keybind.HelpHint(world), pager)</span></span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :         return menuframe.TabScreen(world, res, query.T(world, st.headerMsgid), labels, tabIndex, content, keybind.HelpHint(query.Translator(world)), pager)</span></span>
 <span id="L142"><span class="lineNum">     142</span>              : }</span>
 <span id="L143"><span class="lineNum">     143</span>              : </span>
 <span id="L144"><span class="lineNum">     144</span>              : // buildStatsTableUI はラベル左・値右の2列表とフッタ右端のページ表示を返す。</span>

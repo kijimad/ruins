@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:38:08</td>
+            <td class="headerValue">2026-12-02 15:28:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -308,7 +308,7 @@
 <span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">           1 :         perPage := menuframe.ListCapacity(world, false, true)</span></span>
 <span id="L248"><span class="lineNum">     248</span> <span class="tlaGNC">           1 :         list, pager := menuframe.RenderList(cursor.ItemIndex, rows, cols, menuframe.ListOpts{EmptyText: query.T(world, &quot;No fuel to add&quot;), ItemsPerPage: perPage}, res)</span></span>
-<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">           1 :         return menuframe.PanelScreen(world, res, props.Title, list, keybind.HelpHint(world), pager)</span></span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">           1 :         return menuframe.PanelScreen(world, res, props.Title, list, keybind.HelpHint(query.Translator(world)), pager)</span></span>
 <span id="L250"><span class="lineNum">     250</span>              : }</span>
 <span id="L251"><span class="lineNum">     251</span>              : </span>
 <span id="L252"><span class="lineNum">     252</span>              : // selectedEntity は現在カーソルが当たっている燃料の代表エンティティを返す</span>

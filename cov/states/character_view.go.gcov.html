@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:38:08</td>
+            <td class="headerValue">2026-12-02 15:28:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -83,7 +83,7 @@
 <span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           2 :         } else if infoIdx := cursor.TabIndex - charFirstInfoTab; infoIdx &gt;= 0 &amp;&amp; infoIdx &lt; len(props.InfoTabs) {</span></span>
 <span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :                 content, pager = buildInfoTableUI(world, props.InfoTabs[infoIdx], cursor, res)</span></span>
 <span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :         return menuframe.TabScreen(world, res, props.TargetName, characterTabLabels(world), cursor.TabIndex, content, keybind.HelpHint(world), pager)</span></span>
+<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :         return menuframe.TabScreen(world, res, props.TargetName, characterTabLabels(world), cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)</span></span>
 <span id="L25"><span class="lineNum">      25</span>              : }</span>
 <span id="L26"><span class="lineNum">      26</span>              : </span>
 <span id="L27"><span class="lineNum">      27</span>              : // buildEquipListUI は装備4列とフッタ右端のページ表示を返す。</span>

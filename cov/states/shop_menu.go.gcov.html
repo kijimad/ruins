@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:38:08</td>
+            <td class="headerValue">2026-12-02 15:28:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -352,7 +352,7 @@
 <span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :                 labels[i] = tab.Label</span></span>
 <span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :         content, pager := st.buildItemListUI(world, props.Tabs, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)</span></span>
-<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :         return menuframe.TabScreen(world, res, &quot;&quot;, labels, cursor.TabIndex, content, keybind.HelpHint(world), pager)</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :         return menuframe.TabScreen(world, res, &quot;&quot;, labels, cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)</span></span>
 <span id="L294"><span class="lineNum">     294</span>              : }</span>
 <span id="L295"><span class="lineNum">     295</span>              : </span>
 <span id="L296"><span class="lineNum">     296</span>              : // buildItemListUI は行列とフッタ右端のページ表示を返す。</span>

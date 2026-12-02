@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:38:08</td>
+            <td class="headerValue">2026-12-02 15:28:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -279,7 +279,7 @@
 <span id="L217"><span class="lineNum">     217</span>              : // HandleInput はキーボード入力をActionに変換する。束縛表は設定の SkippableKeys から導出し、</span>
 <span id="L218"><span class="lineNum">     218</span>              : // 供給源があればそこから読むので再生ドライバでも駆動できる</span>
 <span id="L219"><span class="lineNum">     219</span>              : func (w *Window) HandleInput() (inputmapper.ActionID, bool) {</span>
-<span id="L220"><span class="lineNum">     220</span> <span class="tlaGNC">           1 :         return keybind.ReadInput(w.world, skipBindings(w.config.SkippableKeys))</span></span>
+<span id="L220"><span class="lineNum">     220</span> <span class="tlaGNC">           1 :         return keybind.ReadInput(w.world.Resources.Input, skipBindings(w.config.SkippableKeys))</span></span>
 <span id="L221"><span class="lineNum">     221</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L222"><span class="lineNum">     222</span>              : </span>
 <span id="L223"><span class="lineNum">     223</span>              : // skipBindings は読み飛ばしキーの一覧から束縛表を導出する。Enter だけは確定として区別する</span>
@@ -351,7 +351,7 @@
 <span id="L289"><span class="lineNum">     289</span>              : </span>
 <span id="L290"><span class="lineNum">     290</span>              : // handleChoiceInput はキー入力を hooks Store にディスパッチし、描画状態を同期する</span>
 <span id="L291"><span class="lineNum">     291</span>              : func (w *Window) handleChoiceInput() error {</span>
-<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :         action, ok := keybind.ReadInput(w.world, choiceBindings)</span></span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :         action, ok := keybind.ReadInput(w.world.Resources.Input, choiceBindings)</span></span>
 <span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
 <span id="L294"><span class="lineNum">     294</span> <span class="tlaGNC">           1 :                 return nil</span></span>
 <span id="L295"><span class="lineNum">     295</span> <span class="tlaGNC">           1 :         }</span></span>

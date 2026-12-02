@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:38:08</td>
+            <td class="headerValue">2026-12-02 15:28:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -126,7 +126,7 @@
 <span id="L64"><span class="lineNum">      64</span>              : func (st *LookAroundState) Update(world w.World) (es.Transition[w.World], error) {</span>
 <span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :         st.blinkCounter++</span></span>
 <span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :         if action, ok := keybind.ReadInput(world, lookAroundBindings); ok {</span></span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :         if action, ok := keybind.ReadInput(world.Resources.Input, lookAroundBindings); ok {</span></span>
 <span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :                 return st.doAction(world, action)</span></span>
 <span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L70"><span class="lineNum">      70</span>              : </span>

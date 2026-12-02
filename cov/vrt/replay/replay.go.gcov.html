@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:38:08</td>
+            <td class="headerValue">2026-12-02 15:28:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -110,7 +110,7 @@
 <span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         game, err := maingame.NewMainGame(world, sm)</span></span>
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :         require.NoError(t, err)</span></span>
-<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :         world.Resources.InputSource = actionSource(actions)</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :         world.Resources.Input.Source = actionSource(actions)</span></span>
 <span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :         for frame := range len(actions) + 1 {</span></span>
 <span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :                 if err := game.Update(); err != nil {</span></span>

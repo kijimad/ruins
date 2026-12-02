@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:38:08</td>
+            <td class="headerValue">2026-12-02 15:28:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -255,7 +255,7 @@
 <span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">           1 :                 rows[i] = menuframe.Row{Cells: styled.TextCells(item.Label, item.Value)}</span></span>
 <span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">           1 :         content, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Name(), styled.Num()), menuframe.ListOpts{}, res)</span></span>
-<span id="L196"><span class="lineNum">     196</span> <span class="tlaGNC">           1 :         return menuframe.PanelScreen(world, res, query.T(world, &quot;Settings&quot;), content, keybind.HelpHint(world), pager)</span></span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaGNC">           1 :         return menuframe.PanelScreen(world, res, query.T(world, &quot;Settings&quot;), content, keybind.HelpHint(query.Translator(world)), pager)</span></span>
 <span id="L197"><span class="lineNum">     197</span>              : }</span>
         </pre>
               </td>

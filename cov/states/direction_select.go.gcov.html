@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:38:08</td>
+            <td class="headerValue">2026-12-02 15:28:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -172,7 +172,7 @@
 <span id="L110"><span class="lineNum">     110</span>              : </span>
 <span id="L111"><span class="lineNum">     111</span>              : // Update はステートの更新処理</span>
 <span id="L112"><span class="lineNum">     112</span>              : func (st *DirectionSelectState) Update(world w.World) (es.Transition[w.World], error) {</span>
-<span id="L113"><span class="lineNum">     113</span> <span class="tlaUNC">           0 :         if action, ok := keybind.ReadInput(world, directionSelectBindings); ok {</span></span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaUNC">           0 :         if action, ok := keybind.ReadInput(world.Resources.Input, directionSelectBindings); ok {</span></span>
 <span id="L114"><span class="lineNum">     114</span> <span class="tlaUNC">           0 :                 return st.doAction(world, action)</span></span>
 <span id="L115"><span class="lineNum">     115</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L116"><span class="lineNum">     116</span> <span class="tlaUNC">           0 :         return st.ConsumeTransition(), nil</span></span>

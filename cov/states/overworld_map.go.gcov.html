@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:38:08</td>
+            <td class="headerValue">2026-12-02 15:28:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -178,7 +178,7 @@
 <span id="L116"><span class="lineNum">     116</span>              : </span>
 <span id="L117"><span class="lineNum">     117</span>              : // Update は閉じるかキー一覧ヘルプを開くだけ。マップ表示中は時間を進めない。</span>
 <span id="L118"><span class="lineNum">     118</span>              : func (st *OverworldMapState) Update(world w.World) (es.Transition[w.World], error) {</span>
-<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :         action, ok := keybind.ReadInput(world, overworldMapBindings)</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :         action, ok := keybind.ReadInput(world.Resources.Input, overworldMapBindings)</span></span>
 <span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         if ok &amp;&amp; action == inputmapper.ActionCloseMenu {</span></span>
 <span id="L121"><span class="lineNum">     121</span> <span class="tlaUNC">           0 :                 return es.Transition[w.World]{Type: es.TransPop}, nil</span></span>
 <span id="L122"><span class="lineNum">     122</span> <span class="tlaUNC">           0 :         }</span></span>
@@ -209,7 +209,7 @@
 <span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">           1 :         img := ebiten.NewImage(max(area.Dx(), 1), max(area.Dy(), 1))</span></span>
 <span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :         st.renderMap(world, img)</span></span>
 <span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">           1 :         return menuframe.ImagePanel(res, rect, img, keybind.HelpHint(world))</span></span>
+<span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">           1 :         return menuframe.ImagePanel(res, rect, img, keybind.HelpHint(query.Translator(world)))</span></span>
 <span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L152"><span class="lineNum">     152</span>              : </span>
 <span id="L153"><span class="lineNum">     153</span>              : // renderMap は俯瞰図の格子・マーカー・凡例を dst へ原点ローカルで描く。</span>

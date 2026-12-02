@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:38:08</td>
+            <td class="headerValue">2026-12-02 15:28:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -166,7 +166,7 @@
 <span id="L104"><span class="lineNum">     104</span> <span class="tlaUNC">           0 :                 rows[i] = menuframe.Row{Cells: []styled.Cell{styled.TextCell(label), styled.TextCell(&quot;&quot;), styled.IconCell(icon), styled.TextCell(name)}}</span></span>
 <span id="L105"><span class="lineNum">     105</span>              :         }</span>
 <span id="L106"><span class="lineNum">     106</span> <span class="tlaUNC">           0 :         list, pager := menuframe.RenderList(cursor.ItemIndex, rows, cols, menuframe.ListOpts{}, res)</span></span>
-<span id="L107"><span class="lineNum">     107</span> <span class="tlaUNC">           0 :         return menuframe.PanelScreen(world, res, query.T(world, &quot;Module&quot;), list, keybind.HelpHint(world), pager)</span></span>
+<span id="L107"><span class="lineNum">     107</span> <span class="tlaUNC">           0 :         return menuframe.PanelScreen(world, res, query.T(world, &quot;Module&quot;), list, keybind.HelpHint(query.Translator(world)), pager)</span></span>
 <span id="L108"><span class="lineNum">     108</span>              : }</span>
 <span id="L109"><span class="lineNum">     109</span>              : </span>
 <span id="L110"><span class="lineNum">     110</span>              : // DoAction はActionを実行する。スロットを選ぶと候補選択へ進む</span>
@@ -268,7 +268,7 @@
 <span id="L206"><span class="lineNum">     206</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L207"><span class="lineNum">     207</span> <span class="tlaUNC">           0 :         list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Icon(), styled.Name()),</span></span>
 <span id="L208"><span class="lineNum">     208</span> <span class="tlaUNC">           0 :                 menuframe.ListOpts{EmptyText: query.T(world, &quot;No modules to install&quot;)}, res)</span></span>
-<span id="L209"><span class="lineNum">     209</span> <span class="tlaUNC">           0 :         return menuframe.PanelScreen(world, res, query.T(world, &quot;Choose module&quot;), list, keybind.HelpHint(world), pager)</span></span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaUNC">           0 :         return menuframe.PanelScreen(world, res, query.T(world, &quot;Choose module&quot;), list, keybind.HelpHint(query.Translator(world)), pager)</span></span>
 <span id="L210"><span class="lineNum">     210</span>              : }</span>
 <span id="L211"><span class="lineNum">     211</span>              : </span>
 <span id="L212"><span class="lineNum">     212</span>              : // DoAction はActionを実行する。選択で装着または外して閉じる</span>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 14:38:08</td>
+            <td class="headerValue">2026-12-02 15:28:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -159,7 +159,7 @@
 <span id="L97"><span class="lineNum">      97</span> <span class="tlaUNC">           0 :                 tabIndex = 0</span></span>
 <span id="L98"><span class="lineNum">      98</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L99"><span class="lineNum">      99</span> <span class="tlaUNC">           0 :         content, pager := buildStatsTableUI(world, props.Tabs[tabIndex].Items, cursor, res)</span></span>
-<span id="L100"><span class="lineNum">     100</span> <span class="tlaUNC">           0 :         return menuframe.TabScreen(world, res, query.T(world, &quot;Cube info&quot;), labels, tabIndex, content, keybind.HelpHint(world), pager)</span></span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaUNC">           0 :         return menuframe.TabScreen(world, res, query.T(world, &quot;Cube info&quot;), labels, tabIndex, content, keybind.HelpHint(query.Translator(world)), pager)</span></span>
 <span id="L101"><span class="lineNum">     101</span>              : }</span>
 <span id="L102"><span class="lineNum">     102</span>              : </span>
 <span id="L103"><span class="lineNum">     103</span>              : // cubeInfoItems はキューブの基本情報を表の行に組む。展開サイズ、収納の総重量、燃料残量。</span>
