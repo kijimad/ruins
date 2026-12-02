@@ -3,6 +3,7 @@ package lintrule_test
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -72,7 +73,31 @@ func staleDepguardPaths(config []byte, module string, exists func(string) bool) 
 		}
 	}
 
+	slices.Sort(stale)
+
 	return stale, nil
+}
+
+// bareAllowPaths は allow のうち、自リポジトリのパッケージを末尾の $ も / も無しに書いた行を列挙する。
+// allow は前方一致で照合するので、末尾が無いと internal/input が internal/inputmapper まで許す
+func bareAllowPaths(config []byte, module string) ([]string, error) {
+	var cfg golangciConfig
+	if err := yaml.Unmarshal(config, &cfg); err != nil {
+		return nil, err
+	}
+
+	var bare []string
+	for name, rule := range cfg.Linters.Settings.Depguard.Rules {
+		for _, pkg := range rule.Allow {
+			if strings.HasPrefix(pkg, module+"/") && !strings.HasSuffix(pkg, "$") && !strings.HasSuffix(pkg, "/") {
+				bare = append(bare, name+": "+pkg)
+			}
+		}
+	}
+
+	slices.Sort(bare)
+
+	return bare, nil
 }
 
 // modulePath は go.mod の module 行からモジュールパスを読む
@@ -134,4 +159,38 @@ linters:
 		"typo_guard.files: !**/internal/widgets/uicoer/**",
 		"typo_guard.pkg: github.com/kijimaD/ruins/internal/widgets/uicoer$",
 	}, stale)
+}
+
+func TestBareAllowPaths_設定のallowは末尾を区切る(t *testing.T) {
+	t.Parallel()
+
+	root := moduleRoot(t)
+	config, err := os.ReadFile(filepath.Join(root, ".golangci.yml"))
+	require.NoError(t, err)
+
+	bare, err := bareAllowPaths(config, modulePath(t, root))
+	require.NoError(t, err)
+	assert.Empty(t, bare, "allow の自リポジトリのパッケージは pkg$ と pkg/ の2行で書く")
+}
+
+func TestBareAllowPaths_末尾の無い行を列挙する(t *testing.T) {
+	t.Parallel()
+
+	config := []byte(`
+linters:
+  settings:
+    depguard:
+      rules:
+        some_guard:
+          allow:
+            - "$gostd"
+            - "github.com/yohamta/furex"
+            - "github.com/kijimaD/ruins/internal/consts$"
+            - "github.com/kijimaD/ruins/internal/consts/"
+            - "github.com/kijimaD/ruins/internal/input"
+`)
+
+	bare, err := bareAllowPaths(config, "github.com/kijimaD/ruins")
+	require.NoError(t, err)
+	assert.Equal(t, []string{"some_guard: github.com/kijimaD/ruins/internal/input"}, bare)
 }
