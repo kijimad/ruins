@@ -115,18 +115,6 @@ func TestPipeline_Apply_nilレシーバは無処理(t *testing.T) {
 	}, "nil パイプラインの Apply はパニックしない")
 }
 
-func TestRetroFilter_Apply_シェーダー未設定ならそのまま描画する(t *testing.T) {
-	t.Parallel()
-
-	filter := &RetroFilter{}
-	src := ebiten.NewImage(2, 2)
-	dst := ebiten.NewImage(2, 2)
-
-	assert.NotPanics(t, func() {
-		filter.Apply(dst, src)
-	}, "シェーダーが無いときは DrawImage による素通し描画になり、パニックしないこと")
-}
-
 func TestPipeline_ensureScratch_サイズが同じなら作り直さない(t *testing.T) {
 	t.Parallel()
 

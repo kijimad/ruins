@@ -24,11 +24,6 @@ func NewRetroFilter(shaderSrc []byte) (*RetroFilter, error) {
 // Apply はFilterインターフェースの実装
 // ソース画像にエフェクトを適用して描画先に出力する
 func (f *RetroFilter) Apply(dst, src *ebiten.Image) {
-	if f.shader == nil {
-		dst.DrawImage(src, nil)
-		return
-	}
-
 	bounds := src.Bounds()
 	width := float32(bounds.Dx())
 	height := float32(bounds.Dy())
