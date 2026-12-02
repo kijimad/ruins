@@ -10,12 +10,12 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
-	"github.com/kijimaD/ruins/internal/resources"
 	gs "github.com/kijimaD/ruins/internal/systems"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/gameaction"
@@ -30,7 +30,7 @@ type ShopMenuState struct {
 	merchant ecs.Entity     // 品揃えを LocationInStorage で持つ商人。売買の相手
 	detail   overlay.Detail // 詳細モーダル。overlay として Screen に登録する
 	amount   overlay.Amount // 束から売り買いする個数を選ぶ窓。overlay として Screen に登録する
-	screen   *menuloop.Screen[ShopProps]
+	screen   *menuloop.Screen[w.World, ShopProps]
 }
 
 // State interface ================
@@ -48,7 +48,7 @@ func (st *ShopMenuState) OnStart(_ w.World) error {
 		it, ok := st.selectedShopItem()
 		return it.Entity, ok
 	})
-	st.screen = menuloop.NewScreen[ShopProps](st, &st.detail, &st.amount)
+	st.screen = menuloop.NewScreen[w.World, ShopProps](st, envOf, &st.detail, &st.amount)
 	return nil
 }
 
@@ -284,17 +284,18 @@ func (st *ShopMenuState) selectedShopItem() (shopItemData, bool) {
 // ================
 
 // ViewUI は購入・売却タブとアイコン付き商品一覧を組む。
-func (st *ShopMenuState) ViewUI(world w.World, props ShopProps, cursor menuloop.Selection, res resources.UIResources) uicore.Drawable {
+func (st *ShopMenuState) ViewUI(world w.World, env menuloop.Env, props ShopProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	labels := make([]string, len(props.Tabs))
 	for i, tab := range props.Tabs {
 		labels[i] = tab.Label
 	}
 	content, pager := st.buildItemListUI(world, props.Tabs, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
-	return menuframe.TabScreen(world, res, "", labels, cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
 }
 
 // buildItemListUI は行列とフッタ右端のページ表示を返す。
-func (st *ShopMenuState) buildItemListUI(world w.World, tabs []shopTabData, tabIndex, itemIndex, perPage int, res resources.UIResources) ([]uicore.Drawable, string) {
+func (st *ShopMenuState) buildItemListUI(world w.World, tabs []shopTabData, tabIndex, itemIndex, perPage int, res uiresource.UIResources) ([]uicore.Drawable, string) {
 	if tabIndex >= len(tabs) {
 		return nil, ""
 	}

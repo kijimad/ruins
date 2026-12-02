@@ -7,8 +7,8 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 )
 
 func TestPanelInner_内側余白ぶん矩形を縮める(t *testing.T) {
@@ -25,7 +25,7 @@ func TestPanelInner_内側余白ぶん矩形を縮める(t *testing.T) {
 func TestImagePanel_画像をパネル内側へ配置する(t *testing.T) {
 	t.Parallel()
 
-	res := resources.UIResources{Text: &resources.TextResources{}}
+	res := uiresource.UIResources{Text: &uiresource.TextResources{}}
 	img := ebiten.NewImage(10, 10)
 	rect := image.Rect(0, 0, 100, 60)
 

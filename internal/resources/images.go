@@ -8,6 +8,7 @@ import (
 	_ "image/png"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 )
 
 func newImageFromFile(path string) (*ebiten.Image, error) {
@@ -32,13 +33,13 @@ func newImageFromFile(path string) (*ebiten.Image, error) {
 
 // newNineSliceTex はテクスチャを読み込み、中央サイズから9スライスの分割幅を導いて返す。
 // 両端の幅は画像サイズと中央サイズの差を半分ずつに割り、端数は右下側へ寄せる
-func newNineSliceTex(path string, centerW, centerH int) (*NineSliceTex, error) {
+func newNineSliceTex(path string, centerW, centerH int) (*uiresource.NineSliceTex, error) {
 	img, err := newImageFromFile(path)
 	if err != nil {
 		return nil, err
 	}
 	w, h := img.Bounds().Dx(), img.Bounds().Dy()
-	return &NineSliceTex{
+	return &uiresource.NineSliceTex{
 		Image: img,
 		BX:    [3]int{(w - centerW) / 2, centerW, w - (w-centerW)/2 - centerW},
 		BY:    [3]int{(h - centerH) / 2, centerH, h - (h-centerH)/2 - centerH},

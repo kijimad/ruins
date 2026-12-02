@@ -245,7 +245,8 @@ func (st *CharacterNamingState) cancel(world w.World) es.Transition[w.World] {
 // buildUI は名前入力画面を uicore のツリーとして組む。
 // タイトル・入力枠・エラー・ヒントを画面中央へ縦に並べる。入力枠には現在名とキャレットを描く
 func (st *CharacterNamingState) buildUI(world w.World) uicore.Drawable {
-	res := world.Resources.UIResources
+	f := frameOf(world)
+	res := f.UI
 	props := st.mount.GetProps()
 
 	// 入力枠の中身。空なら placeholder を薄色で、入力中は名前にキャレットを添える。
@@ -259,5 +260,5 @@ func (st *CharacterNamingState) buildUI(world w.World) uicore.Drawable {
 	content.VCenter = true
 
 	hint := theme.IconKeyEnter + " " + query.T(world, "Confirm") + " / " + theme.IconKeyEsc + " " + query.T(world, "Back")
-	return menuframe.FormScreen(world, res, query.T(world, "Name"), content, props.ErrorMessage, hint)
+	return menuframe.FormScreen(f, query.T(world, "Name"), content, props.ErrorMessage, hint)
 }

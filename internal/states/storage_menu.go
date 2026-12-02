@@ -11,12 +11,12 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
-	"github.com/kijimaD/ruins/internal/resources"
 	gs "github.com/kijimaD/ruins/internal/systems"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -39,7 +39,7 @@ type StorageMenuState struct {
 	storageEntity ecs.Entity
 	detail        overlay.Detail // 詳細モーダル。overlay として Screen に登録する
 	amount        overlay.Amount // 束から出し入れする個数を選ぶ窓。overlay として Screen に登録する
-	screen        *menuloop.Screen[StorageProps]
+	screen        *menuloop.Screen[w.World, StorageProps]
 }
 
 // State interface ================
@@ -50,7 +50,7 @@ var _ menuloop.KeyBindings = &StorageMenuState{}
 // OnStart はステートが開始される際に呼ばれる
 func (st *StorageMenuState) OnStart(_ w.World) error {
 	st.detail = overlay.NewEntityDetail(st.selectedEntity)
-	st.screen = menuloop.NewScreen[StorageProps](st, &st.detail, &st.amount)
+	st.screen = menuloop.NewScreen[w.World, StorageProps](st, envOf, &st.detail, &st.amount)
 	return nil
 }
 
@@ -241,17 +241,18 @@ func (st *StorageMenuState) transfer(world w.World, id tabID, rep ecs.Entity, co
 
 // ViewUI はカテゴリタブとアイコン付きアイテム一覧を組む。
 // 詳細モーダルは ScreenRenderer として Screen が本体の上へ重ねる。
-func (st *StorageMenuState) ViewUI(world w.World, props StorageProps, cursor menuloop.Selection, res resources.UIResources) uicore.Drawable {
+func (st *StorageMenuState) ViewUI(world w.World, env menuloop.Env, props StorageProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	labels := make([]string, len(props.Tabs))
 	for i, tab := range props.Tabs {
 		labels[i] = tab.Label
 	}
 	content, pager := st.buildActiveListUI(world, props, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
-	return menuframe.TabScreen(world, res, "", labels, cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
 }
 
 // buildActiveListUI は行列とフッタ右端のページ表示を返す。
-func (st *StorageMenuState) buildActiveListUI(world w.World, props StorageProps, tabIndex, itemIndex, perPage int, res resources.UIResources) ([]uicore.Drawable, string) {
+func (st *StorageMenuState) buildActiveListUI(world w.World, props StorageProps, tabIndex, itemIndex, perPage int, res uiresource.UIResources) ([]uicore.Drawable, string) {
 	if tabIndex >= len(props.Tabs) {
 		return nil, ""
 	}

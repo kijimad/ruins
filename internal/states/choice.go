@@ -9,12 +9,10 @@ import (
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
 	"github.com/kijimaD/ruins/internal/messagedata"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
-	"github.com/kijimaD/ruins/internal/world/query"
 )
 
 // Choice は選択メニューの1項目。Run が選択時の実行で、戻り値のステート遷移で
@@ -43,7 +41,7 @@ type ChoiceProps struct {
 type ChoiceMenuState struct {
 	es.BaseState[w.World]
 	provide func(world w.World) (title string, choices []Choice)
-	screen  *menuloop.Screen[ChoiceProps]
+	screen  *menuloop.Screen[w.World, ChoiceProps]
 }
 
 var _ es.State[w.World] = &ChoiceMenuState{}
@@ -55,7 +53,7 @@ func NewChoiceMenu(provide func(world w.World) (string, []Choice)) *ChoiceMenuSt
 
 // OnStart はステートが開始される際に呼ばれる
 func (st *ChoiceMenuState) OnStart(_ w.World) error {
-	st.screen = menuloop.NewScreen[ChoiceProps](st)
+	st.screen = menuloop.NewScreen[w.World, ChoiceProps](st, envOf)
 	return nil
 }
 
@@ -104,7 +102,8 @@ func (st *ChoiceMenuState) Menu(props ChoiceProps) menuloop.MenuConfig {
 
 // ViewUI は選択肢の一覧を中央パネルに uicore のツリーで組んで返す。
 // Screen はこれを EbitenCanvas で本体として描く。
-func (st *ChoiceMenuState) ViewUI(world w.World, props ChoiceProps, cursor menuloop.Selection, res resources.UIResources) uicore.Drawable {
+func (st *ChoiceMenuState) ViewUI(_ w.World, env menuloop.Env, props ChoiceProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	// いずれかが Value を持つなら右寄せ列を足し、全行を2セルで揃える
 	hasValue := false
 	for _, c := range props.Choices {
@@ -125,10 +124,10 @@ func (st *ChoiceMenuState) ViewUI(world w.World, props ChoiceProps, cursor menul
 		}
 		rows[i] = menuframe.Row{Cells: cells, Header: c.Header, Indent: c.Indent, Disabled: c.Disabled}
 	}
-	perPage := menuframe.ListCapacity(world, false, true)
+	perPage := menuframe.ListCapacity(env.Frame, false, true)
 	// ページ表示はフッタ行の右端に出す。1ページのメニューは内容を上端から並べる。
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, cols, menuframe.ListOpts{ItemsPerPage: perPage}, res)
-	return menuframe.PanelScreen(world, res, props.Title, list, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.PanelScreen(env.Frame, props.Title, list, keybind.HelpHint(env.Translate), pager)
 }
 
 // pushChoice は指定ファクトリの state を push する Choice.Run を返す。選択メニューの共通部品

@@ -16,10 +16,10 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/loader"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/vrt"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 )
 
 func TestMain(m *testing.M) {
@@ -27,7 +27,7 @@ func TestMain(m *testing.M) {
 }
 
 // storyRes はカタログ用のフォントと素材を読む。world は要らないので loader から直に読む。
-func storyRes(t *testing.T) resources.UIResources {
+func storyRes(t *testing.T) uiresource.UIResources {
 	t.Helper()
 	res, err := loader.LoadUIResources()
 	require.NoError(t, err)

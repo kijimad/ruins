@@ -9,10 +9,10 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -395,7 +395,7 @@ func sourceLabel(world w.World, s gc.ProficiencySource) string {
 }
 
 // buildInfoTableUI は情報タブの表とフッタ右端のページ表示を返す。
-func buildInfoTableUI(world w.World, tab statusTabData, cursor menuloop.Selection, res resources.UIResources) ([]uicore.Drawable, string) {
+func buildInfoTableUI(world w.World, tab statusTabData, cursor menuloop.Selection, res uiresource.UIResources) ([]uicore.Drawable, string) {
 	hasModifier := tab.ID == tabAbilities
 	// 能力タブは 名前・値・修正値 の3列、他は 名前・値 の2列。値と修正値は右寄せ
 	cols := styled.Cols(styled.Name(), styled.Num())

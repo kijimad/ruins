@@ -12,8 +12,8 @@ import (
 	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -426,7 +426,7 @@ func TestDungeonState_OnStartResume_PreservesWorld(t *testing.T) {
 
 	// OnStart はタイトル演出でUIリソースを参照するため、空のTextResourcesを用意する。
 	// SplashFontFace は nil のままで良い（NewSplashTextEffect は face を保持するだけ）
-	world.Resources.UIResources.Text = &resources.TextResources{}
+	world.Resources.UIResources.Text = &uiresource.TextResources{}
 
 	// 復元済みワールドを模す。プレイヤーを既知の位置に置き、地形代わりの固定物を配置する
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")

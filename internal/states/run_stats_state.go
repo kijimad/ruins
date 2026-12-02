@@ -12,10 +12,10 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -34,7 +34,7 @@ type RunStatsState struct {
 	// 偽なら道中の統計画面で、統計と環境のタブを持ち、閉じると元の画面へ戻る
 	result   bool
 	playTime time.Duration
-	screen   *menuloop.Screen[RunStatsProps]
+	screen   *menuloop.Screen[w.World, RunStatsProps]
 }
 
 // RunStatsProps は統計画面の表示 props
@@ -68,7 +68,7 @@ func NewRunClearState() (es.State[w.World], error) {
 // OnStart は Screen を組み立てる。overlay は持たない読み取り専用画面
 func (st *RunStatsState) OnStart(world w.World) error {
 	st.playTime = query.GetPlayTime(world).Elapsed()
-	st.screen = menuloop.NewScreen[RunStatsProps](st)
+	st.screen = menuloop.NewScreen[w.World, RunStatsProps](st, envOf)
 	return nil
 }
 
@@ -125,7 +125,8 @@ func (st *RunStatsState) Menu(props RunStatsProps) menuloop.MenuConfig {
 }
 
 // ViewUI はステータス表を組む。結果画面はタブ帯なしの枠、道中の統計画面はタブ帯つきの枠に載せる
-func (st *RunStatsState) ViewUI(world w.World, props RunStatsProps, cursor menuloop.Selection, res resources.UIResources) uicore.Drawable {
+func (st *RunStatsState) ViewUI(world w.World, env menuloop.Env, props RunStatsProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	labels := make([]string, len(props.Tabs))
 	for i, tab := range props.Tabs {
 		labels[i] = tab.Label
@@ -136,13 +137,13 @@ func (st *RunStatsState) ViewUI(world w.World, props RunStatsProps, cursor menul
 	}
 	content, pager := buildStatsTableUI(world, props.Tabs[tabIndex].Items, cursor, res)
 	if st.result {
-		return menuframe.PanelScreen(world, res, query.T(world, st.headerMsgid), content, keybind.HelpHint(query.Translator(world)), pager)
+		return menuframe.PanelScreen(env.Frame, query.T(world, st.headerMsgid), content, keybind.HelpHint(env.Translate), pager)
 	}
-	return menuframe.TabScreen(world, res, query.T(world, st.headerMsgid), labels, tabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.TabScreen(env.Frame, query.T(world, st.headerMsgid), labels, tabIndex, content, keybind.HelpHint(env.Translate), pager)
 }
 
 // buildStatsTableUI はラベル左・値右の2列表とフッタ右端のページ表示を返す。
-func buildStatsTableUI(world w.World, items []statusItemData, cursor menuloop.Selection, res resources.UIResources) ([]uicore.Drawable, string) {
+func buildStatsTableUI(world w.World, items []statusItemData, cursor menuloop.Selection, res uiresource.UIResources) ([]uicore.Drawable, string) {
 	cols := styled.Cols(styled.Name(), styled.Num())
 	rows := make([]menuframe.Row, len(items))
 	for i, it := range items {

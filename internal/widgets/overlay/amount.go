@@ -14,11 +14,6 @@ import (
 	"github.com/kijimaD/ruins/internal/world/query"
 )
 
-var (
-	_ Layer          = (*Amount)(nil)
-	_ ScreenRenderer = (*Amount)(nil)
-)
-
 // amountStepLarge は上下で増減する個数の幅。amountKeys のラベルと合わせる
 const amountStepLarge = 10
 

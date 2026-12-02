@@ -10,7 +10,6 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -26,7 +25,7 @@ type CubeInfoState struct {
 	es.BaseState[w.World]
 
 	cube   ecs.Entity
-	screen *menuloop.Screen[CubeInfoProps]
+	screen *menuloop.Screen[w.World, CubeInfoProps]
 }
 
 // CubeInfoProps は情報画面の表示 props
@@ -43,7 +42,7 @@ func NewCubeInfoState(cube ecs.Entity) (es.State[w.World], error) {
 
 // OnStart は Screen を組む。overlay は持たない読み取り専用画面
 func (st *CubeInfoState) OnStart(_ w.World) error {
-	st.screen = menuloop.NewScreen[CubeInfoProps](st)
+	st.screen = menuloop.NewScreen[w.World, CubeInfoProps](st, envOf)
 	return nil
 }
 
@@ -87,7 +86,8 @@ func (st *CubeInfoState) Menu(props CubeInfoProps) menuloop.MenuConfig {
 }
 
 // ViewUI はタブ帯つきの情報表を組む
-func (st *CubeInfoState) ViewUI(world w.World, props CubeInfoProps, cursor menuloop.Selection, res resources.UIResources) uicore.Drawable {
+func (st *CubeInfoState) ViewUI(world w.World, env menuloop.Env, props CubeInfoProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	labels := make([]string, len(props.Tabs))
 	for i, tab := range props.Tabs {
 		labels[i] = tab.Label
@@ -97,7 +97,7 @@ func (st *CubeInfoState) ViewUI(world w.World, props CubeInfoProps, cursor menul
 		tabIndex = 0
 	}
 	content, pager := buildStatsTableUI(world, props.Tabs[tabIndex].Items, cursor, res)
-	return menuframe.TabScreen(world, res, query.T(world, "Cube info"), labels, tabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.TabScreen(env.Frame, query.T(world, "Cube info"), labels, tabIndex, content, keybind.HelpHint(env.Translate), pager)
 }
 
 // cubeInfoItems はキューブの基本情報を表の行に組む。展開サイズ、収納の総重量、燃料残量。

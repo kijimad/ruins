@@ -91,7 +91,7 @@ func characterTabLabels(world w.World) []string {
 type CharacterState struct {
 	es.BaseState[w.World]
 	detail overlay.Detail // 詳細モーダル。overlay として Screen に登録する
-	screen *menuloop.Screen[CharacterProps]
+	screen *menuloop.Screen[w.World, CharacterProps]
 }
 
 var _ es.State[w.World] = &CharacterState{}
@@ -100,7 +100,7 @@ var _ menuloop.KeyBindings = &CharacterState{}
 // OnStart はステートが開始される際に呼ばれる
 func (st *CharacterState) OnStart(_ w.World) error {
 	st.detail = overlay.NewDetail(st.detailContent)
-	st.screen = menuloop.NewScreen[CharacterProps](st, &st.detail)
+	st.screen = menuloop.NewScreen[w.World, CharacterProps](st, envOf, &st.detail)
 	return nil
 }
 

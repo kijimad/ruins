@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/resources"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 )
 
 const (
@@ -80,12 +81,12 @@ func LoadSpriteSheets(raws rawschema.Raws) (map[string]components.SpriteSheet, e
 
 // LoadUIResources はフォントを読み込んで UI リソースを初期化する。
 // フォント読み込みと font source 構築をまとめて1つのロック下で行う。
-func LoadUIResources() (resources.UIResources, error) {
+func LoadUIResources() (uiresource.UIResources, error) {
 	fontMu.Lock()
 	defer fontMu.Unlock()
 	fonts, err := loadFonts()
 	if err != nil {
-		return resources.UIResources{}, err
+		return uiresource.UIResources{}, err
 	}
 	fontSources := []*text.GoTextFaceSource{
 		fonts["dougenzaka"].FaceSource,

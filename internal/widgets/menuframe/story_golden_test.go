@@ -7,12 +7,12 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/vrt"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
@@ -28,7 +28,7 @@ func storyIcon() *ebiten.Image {
 }
 
 // storyRows はカタログ用の一覧。見出し・選択中・非選択・アイコン・右寄せ数値を1組に収める。
-func storyRows(res resources.UIResources) []uicore.Drawable {
+func storyRows(res uiresource.UIResources) []uicore.Drawable {
 	cols := styled.Cols(styled.Icon(), styled.Name(), styled.Num())
 	rows := []Row{
 		{Cells: styled.TextCells("Weapons", "", ""), Header: true},
@@ -125,7 +125,7 @@ func TestGolden_Story_PanelScreen(t *testing.T) {
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	res := world.Resources.UIResources
 	screenW, screenH := storyScreenSize(world)
-	panel := PanelScreen(world, res, "Settings", storyRows(res), "? Help", "2/5")
+	panel := PanelScreen(Frame{UI: res, Size: image.Pt(world.Resources.ScreenDimensions.Width, world.Resources.ScreenDimensions.Height), MessageAreaHeight: 140}, "Settings", storyRows(res), "? Help", "2/5")
 	drawWidget(t, "TestGolden_Story_PanelScreen", image.Pt(screenW, screenH), panel)
 }
 
@@ -134,7 +134,7 @@ func TestGolden_Story_PanelScreenDense(t *testing.T) {
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	res := world.Resources.UIResources
 	screenW, screenH := storyScreenSize(world)
-	panel := PanelScreenDense(world, res, "Key bindings", storyRows(res), "", "")
+	panel := PanelScreenDense(Frame{UI: res, Size: image.Pt(world.Resources.ScreenDimensions.Width, world.Resources.ScreenDimensions.Height), MessageAreaHeight: 140}, "Key bindings", storyRows(res), "", "")
 	drawWidget(t, "TestGolden_Story_PanelScreenDense", image.Pt(screenW, screenH), panel)
 }
 
@@ -143,7 +143,7 @@ func TestGolden_Story_TabScreen(t *testing.T) {
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	res := world.Resources.UIResources
 	screenW, screenH := storyScreenSize(world)
-	screen := TabScreen(world, res, "Ash", []string{"Equipment", "Skills", "Health"}, 1, storyRows(res), "? Help", "1/2")
+	screen := TabScreen(Frame{UI: res, Size: image.Pt(world.Resources.ScreenDimensions.Width, world.Resources.ScreenDimensions.Height), MessageAreaHeight: 140}, "Ash", []string{"Equipment", "Skills", "Health"}, 1, storyRows(res), "? Help", "1/2")
 	drawWidget(t, "TestGolden_Story_TabScreen", image.Pt(screenW, screenH), screen)
 }
 

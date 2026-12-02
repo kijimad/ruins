@@ -4,16 +4,16 @@ import (
 	"fmt"
 	"image"
 
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/entityspec"
 	"github.com/kijimaD/ruins/internal/widgets/pagination"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 )
 
 // buildPanelsUI は複数の詳細内容を rect 内へ等幅で横並びに組む。各枠は buildPanelUI と
 // 同じ組み方で、枠間は一定の間隔を空ける。
-func buildPanelsUI(res resources.UIResources, rect image.Rectangle, contents []DetailContent, page int) uicore.Widget {
+func buildPanelsUI(res uiresource.UIResources, rect image.Rectangle, contents []DetailContent, page int) uicore.Widget {
 	gap := theme.Space7
 	n := len(contents)
 	panelW := (rect.Dx() - gap*(n-1)) / n
@@ -32,7 +32,7 @@ func buildPanelsUI(res resources.UIResources, rect image.Rectangle, contents []D
 // 名前が空なら名前行を省き、説明が空なら説明行を省く。行が多いときは page でページ分割する。
 // 説明は名前の直下に全ページで出し、用途は最終ページにだけ出す。位置表示は1ページでも常に出す。page は範囲外なら内部でクランプする。
 // 背景はパネルテクスチャを rect 全体へ敷き、内容は上寄せにする。
-func buildPanelUI(res resources.UIResources, rect image.Rectangle, content DetailContent, page int) uicore.Widget {
+func buildPanelUI(res uiresource.UIResources, rect image.Rectangle, content DetailContent, page int) uicore.Widget {
 	face := res.Text.BodyFace
 	// 説明とページ番号は小さめのフェイスで補助色、名前と性能行は本文フェイスにする。
 	smallFace := res.Text.SmallFace

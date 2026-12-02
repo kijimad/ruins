@@ -8,8 +8,8 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
@@ -601,11 +601,11 @@ func TestSpawnSplashText_画面中央にスプラッシュ効果を生成する(
 	face := text.NewGoXFace(basicfont.Face7x13)
 	tests := []struct {
 		name     string
-		textRes  *resources.TextResources
+		textRes  *uiresource.TextResources
 		wantFace text.Face
 	}{
 		{name: "フォントが無いとフェイス無しで生成する", textRes: nil, wantFace: nil},
-		{name: "フォントがあればスプラッシュのフェイスを使う", textRes: &resources.TextResources{SplashFontFace: face}, wantFace: face},
+		{name: "フォントがあればスプラッシュのフェイスを使う", textRes: &uiresource.TextResources{SplashFontFace: face}, wantFace: face},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

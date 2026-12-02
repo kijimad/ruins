@@ -6,10 +6,9 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	text "github.com/hajimehoshi/ebiten/v2/text/v2"
 
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
-	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 )
 
 // PanelInner はパネル矩形の内側、すなわち標準の内側余白ぶん縮めた矩形を返す。パネルに収める
@@ -28,7 +27,7 @@ func ImagePanelArea(rect image.Rectangle) image.Rectangle {
 
 // ImagePanel は1枚の画像を PanelBG のパネルへ収めて返す。格子や図のように、リストの行に馴染ま
 // ない内容を他メニューと同じパネル意匠で見せる画面が使う。footer は TabScreen と同じ下端の行に置く。
-func ImagePanel(res resources.UIResources, rect image.Rectangle, img *ebiten.Image, footer string) uicore.Widget {
+func ImagePanel(res uiresource.UIResources, rect image.Rectangle, img *ebiten.Image, footer string) uicore.Widget {
 	bg := uicore.NewBox(theme.PanelBackground, theme.PanelHighlight, theme.CornerRadius)
 	bg.Layout(rect)
 	area := ImagePanelArea(rect)
@@ -46,21 +45,21 @@ func ImagePanel(res resources.UIResources, rect image.Rectangle, img *ebiten.Ima
 const noteRowH = 16
 
 // panelBackground はパネルの背景を敷く。
-func panelBackground(c *uicore.Container, _ resources.UIResources) *uicore.Container {
+func panelBackground(c *uicore.Container, _ uiresource.UIResources) *uicore.Container {
 	return c.SetStyle(uicore.BoxStyle{Fill: theme.PanelBackground, Border: theme.PanelHighlight, BorderWidth: 1, Radius: theme.CornerRadius})
 }
 
 // PanelBox はパネルテクスチャを敷いた縦積みの箱を返す。行高・余白・背景は標準の既定に従う。
 // TabScreen・PanelScreen に収まらない独自配置の画面が、意匠だけを部品へ合わせるのに使う。
 // 置き場所は呼び出し側が Layout で決める。
-func PanelBox(res resources.UIResources, content ...uicore.Drawable) uicore.Widget {
+func PanelBox(res uiresource.UIResources, content ...uicore.Drawable) uicore.Widget {
 	return panelBackground(uicore.Panel(uicore.BoxStyle{}, theme.MenuPanelRowH, uicore.Placeable(content)...), res).SetPadding(theme.MenuPad)
 }
 
 // footerRow はフッタ行を組む。左にヘルプ、右端にページ表示を並べる。
 // ヘルプ列を0幅で伸ばして余りを埋め、ページ表示を右へ寄せる。末尾に余白列を置いて右端を空ける。
 // pager が空ならページ表示は出ない。
-func footerRow(footer, pager string, res resources.UIResources) *uicore.Container {
+func footerRow(footer, pager string, res uiresource.UIResources) *uicore.Container {
 	face := res.Text.SmallFace
 	help := uicore.NewText(footer, face, theme.TextSecondary)
 	help.VCenter = true
@@ -75,19 +74,20 @@ func footerRow(footer, pager string, res resources.UIResources) *uicore.Containe
 // 背景はパネルテクスチャを敷く。内容は RenderList が返す行をそのまま渡す。ページ表示は
 // フッタ行の右端に置く。上端固定により、項目数が違ってもタイトル・先頭項目が常に同じ位置に来る。
 // 選択メニュー choice や設定メニューなど、項目数相応に伸びるパネル画面で使う。
-func PanelScreen(world w.World, res resources.UIResources, title string, content []uicore.Drawable, footer, pager string) uicore.Widget {
-	return panelScreen(world, res, title, content, footer, pager, theme.MenuPanelRowH)
+func PanelScreen(f Frame, title string, content []uicore.Drawable, footer, pager string) uicore.Widget {
+	return panelScreen(f, title, content, footer, pager, theme.MenuPanelRowH)
 }
 
 // PanelScreenDense は PanelScreen の密行版。行間を空けるコマンドメニューと違い、
 // キー一覧のような表を詰まった行高で項目数相応の小さなパネルに収める。
 // 項目が多くてもログ領域に被らずに収まる。
-func PanelScreenDense(world w.World, res resources.UIResources, title string, content []uicore.Drawable, footer, pager string) uicore.Widget {
-	return panelScreen(world, res, title, content, footer, pager, theme.MenuTabRowH)
+func PanelScreenDense(f Frame, title string, content []uicore.Drawable, footer, pager string) uicore.Widget {
+	return panelScreen(f, title, content, footer, pager, theme.MenuTabRowH)
 }
 
 // panelScreen はパネル画面の実体。行高だけを密度の変種として受け取る。
-func panelScreen(world w.World, res resources.UIResources, title string, content []uicore.Drawable, footer, pager string, rowH int) uicore.Widget {
+func panelScreen(f Frame, title string, content []uicore.Drawable, footer, pager string, rowH int) uicore.Widget {
+	res := f.UI
 	face := res.Text.BodyFace
 	items := make([]uicore.FlexItem, 0, len(content)+3)
 	if title != "" {
@@ -106,7 +106,7 @@ func panelScreen(world w.World, res resources.UIResources, title string, content
 	// パネルの開始位置がそろい、メニュー間でタイトル・先頭項目の位置がずれない
 	panelW := theme.MenuRowWidth + theme.MenuPad*2
 	panelH := len(items)*rowH + theme.MenuPad*2
-	crect := WindowRect(world)
+	crect := WindowRect(f)
 	x := crect.Min.X + (crect.Dx()-panelW)/2
 	y := crect.Min.Y
 	rect := image.Rect(x, y, x+panelW, y+panelH)
@@ -118,7 +118,7 @@ func panelScreen(world w.World, res resources.UIResources, title string, content
 
 // tabBar はタブ帯を組む。ラベルを等幅で横に並べ、選択中のタブは金色の選択バーを敷き主色で、
 // 他は補助色で描く。
-func tabBar(labels []string, selected int, totalWidth int, face text.Face, selBar *resources.NineSliceTex) *uicore.Container {
+func tabBar(labels []string, selected int, totalWidth int, face text.Face, selBar *uiresource.NineSliceTex) *uicore.Container {
 	n := len(labels)
 	widths := make([]int, n)
 	cells := make([]uicore.Widget, n)
@@ -142,7 +142,7 @@ func tabBar(labels []string, selected int, totalWidth int, face text.Face, selBa
 }
 
 // tabSelCell は子を金色の選択バーの上に置くセルを返す。選択タブの強調に使う。
-func tabSelCell(child uicore.Widget, selBar *resources.NineSliceTex) *uicore.Container {
+func tabSelCell(child uicore.Widget, selBar *uiresource.NineSliceTex) *uicore.Container {
 	cell := uicore.VBox(theme.MenuTabRowH, child)
 	if selBar != nil {
 		cell.SetBackgroundNineSlice(selBar.Image, selBar.BX, selBar.BY)
@@ -154,9 +154,10 @@ func tabSelCell(child uicore.Widget, selBar *resources.NineSliceTex) *uicore.Con
 // モーダルは中央固定枠 ModalRect いっぱいに広げる。タブ帯と一覧の間に一行の余白を空ける。
 // フッタは flex-grow のスペーサで常に下端へ固定し、内容の量によらずヘルプの位置がぶれない。
 // 容量の逆算や空行埋めは要らない。ページ表示はフッタ行の右端に置く。
-func TabScreen(world w.World, res resources.UIResources, header string, tabLabels []string, tabIndex int, content []uicore.Drawable, footer, pager string) uicore.Widget {
+func TabScreen(f Frame, header string, tabLabels []string, tabIndex int, content []uicore.Drawable, footer, pager string) uicore.Widget {
+	res := f.UI
 	face := res.Text.BodyFace
-	rect := ModalRect(world)
+	rect := ModalRect(f)
 	inner := image.Rect(rect.Min.X+theme.MenuPad, rect.Min.Y+theme.MenuPad, rect.Max.X-theme.MenuPad, rect.Max.Y-theme.MenuPad)
 
 	var items []uicore.FlexItem
@@ -185,7 +186,7 @@ func TabScreen(world w.World, res resources.UIResources, header string, tabLabel
 }
 
 // groupWithPanelBG はパネルの背景と、配置済みの flex 行を1つの Group に束ねる。
-func groupWithPanelBG(rect image.Rectangle, _ resources.UIResources, items []uicore.FlexItem) uicore.Widget {
+func groupWithPanelBG(rect image.Rectangle, _ uiresource.UIResources, items []uicore.FlexItem) uicore.Widget {
 	bg := uicore.NewBox(theme.PanelBackground, theme.PanelHighlight, theme.CornerRadius)
 	bg.Layout(rect)
 	children := make([]uicore.Widget, 0, len(items)+1)

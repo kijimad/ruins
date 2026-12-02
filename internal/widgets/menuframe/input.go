@@ -3,9 +3,9 @@ package menuframe
 import (
 	"image"
 
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 )
 
 // inputBox は1行入力欄の箱。テクスチャ枠を全面に敷き、中身は左右に余白を取って同じ矩形へ載せる。
@@ -18,7 +18,7 @@ type inputBox struct {
 
 // InputBox は1行入力欄の箱を組む。名前入力のように、テクスチャ枠の上へ入力中の文字列を
 // 載せる画面で使う。枠と余白の意匠は部品が持ち、置き場所は呼び出し側が Layout で決める。
-func InputBox(res resources.UIResources, body uicore.Widget) uicore.Widget {
+func InputBox(res uiresource.UIResources, body uicore.Widget) uicore.Widget {
 	return &inputBox{
 		frame: uicore.NewNineSlice(res.InputBG.Image, res.InputBG.BX, res.InputBG.BY),
 		body:  body,

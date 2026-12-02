@@ -55,7 +55,7 @@ const (
 
 // modalInner はモーダルパネルの画像を置く矩形を返す。表示範囲の半径・セル寸法の算出とパネル画像の寸法で共有する。
 func (st *OverworldMapState) modalInner(world w.World) image.Rectangle {
-	return menuframe.ImagePanelArea(menuframe.ModalRect(world))
+	return menuframe.ImagePanelArea(menuframe.ModalRect(frameOf(world)))
 }
 
 // overworldMapCell は有界の cols 列がモーダル幅に収まるセル寸法を決める。左右の余白ぶんを足した
@@ -122,7 +122,7 @@ func (st *OverworldMapState) Update(world w.World) (es.Transition[w.World], erro
 	}
 	if ok && action == inputmapper.ActionOpenKeyHelp {
 		return es.Transition[w.World]{Type: es.TransPush,
-			NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(overworldMapBindings)}}, nil
+			NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(overworldMapBindings, envOf)}}, nil
 	}
 	return st.ConsumeTransition(), nil
 }
@@ -141,13 +141,13 @@ func (st *OverworldMapState) Draw(world w.World, screen *ebiten.Image) error {
 // buildBody は俯瞰図を他メニューと同じモーダルのパネルとして組む。格子・凡例・マーカーを
 // 1枚の画像へ描き、menuframe の PanelBG パネルへ収めて意匠を他モーダルへ揃える。
 func (st *OverworldMapState) buildBody(world w.World) uicore.Drawable {
-	res := world.Resources.UIResources
-	rect := menuframe.ModalRect(world)
+	f := frameOf(world)
+	rect := menuframe.ModalRect(f)
 	area := menuframe.ImagePanelArea(rect)
 	img := ebiten.NewImage(max(area.Dx(), 1), max(area.Dy(), 1))
 	st.renderMap(world, img)
 
-	return menuframe.ImagePanel(res, rect, img, keybind.HelpHint(query.Translator(world)))
+	return menuframe.ImagePanel(f.UI, rect, img, keybind.HelpHint(query.Translator(world)))
 }
 
 // renderMap は俯瞰図の格子・マーカー・凡例を dst へ原点ローカルで描く。

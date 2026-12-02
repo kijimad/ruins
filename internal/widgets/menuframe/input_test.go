@@ -8,15 +8,15 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 )
 
 func TestInputBox_ChildrenとBoundsでWidgetの契約を満たす(t *testing.T) {
 	t.Parallel()
 
-	res := resources.UIResources{InputBG: &resources.NineSliceTex{Image: ebiten.NewImage(4, 4)}}
+	res := uiresource.UIResources{InputBG: &uiresource.NineSliceTex{Image: ebiten.NewImage(4, 4)}}
 	body := uicore.NewText("Ash", nil, theme.TextPrimary)
 
 	box := InputBox(res, body)

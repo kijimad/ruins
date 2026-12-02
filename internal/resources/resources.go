@@ -7,6 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	"github.com/mlange-42/ark/ecs"
 )
 
@@ -16,7 +17,7 @@ type Resources struct {
 	ScreenDimensions ScreenDimensions
 	SpriteSheets     map[string]components.SpriteSheet
 	Sprites          *SpriteStore // スプライトから解決した画像のキャッシュ。等倍と縮小の両方を持つ
-	UIResources      UIResources
+	UIResources      uiresource.UIResources
 	RawMaster        rawschema.Raws
 	ConditionDefs    components.ConditionDefs
 	SkillDefs        components.SkillDefs
@@ -69,7 +70,7 @@ func (r *Resources) InitializeResources() error {
 func InitGameResources() *Resources {
 	return &Resources{
 		SpriteSheets: map[string]components.SpriteSheet{},
-		UIResources:  UIResources{},
+		UIResources:  uiresource.UIResources{},
 		Sprites:      NewSpriteStore(),
 		// 全言語の訳を持つ不変マスタを常に持たせる。どのワールドでも res.I18N が非 nil になる。
 		I18N:  i18n.NewCatalog(),

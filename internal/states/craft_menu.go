@@ -11,13 +11,13 @@ import (
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
 	"github.com/kijimaD/ruins/internal/raw"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/entityspec"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/gameaction"
@@ -31,7 +31,7 @@ type CraftMenuState struct {
 	detail       overlay.Detail // レシピの性能・材料・説明を出す詳細モーダル。overlay として Screen に登録する
 	result       overlay.Detail // クラフト結果の詳細モーダル。overlay として Screen に登録する
 	resultEntity ecs.Entity     // 直近でクラフトしたアイテム
-	screen       *menuloop.Screen[CraftProps]
+	screen       *menuloop.Screen[w.World, CraftProps]
 }
 
 // State interface ================
@@ -44,7 +44,7 @@ func (st *CraftMenuState) OnStart(_ w.World) error {
 	st.detail = overlay.NewDetail(st.detailContent)
 	st.result = overlay.NewEntityDetail(func() (ecs.Entity, bool) { return st.resultEntity, true })
 	// result を先に登録する。クラフト結果が開いている間はそちらが入力を専有する
-	st.screen = menuloop.NewScreen[CraftProps](st, &st.result, &st.detail)
+	st.screen = menuloop.NewScreen[w.World, CraftProps](st, envOf, &st.result, &st.detail)
 	return nil
 }
 
@@ -231,17 +231,18 @@ func (st *CraftMenuState) selectedRecipe() (craftItemData, bool) {
 // ================
 
 // ViewUI はカテゴリタブとクラフト可否印つきレシピ一覧を組む。
-func (st *CraftMenuState) ViewUI(world w.World, props CraftProps, cursor menuloop.Selection, res resources.UIResources) uicore.Drawable {
+func (st *CraftMenuState) ViewUI(world w.World, env menuloop.Env, props CraftProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
 	labels := make([]string, len(props.Tabs))
 	for i, tab := range props.Tabs {
 		labels[i] = tab.Label
 	}
 	content, pager := st.buildItemListUI(world, props.Tabs, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
-	return menuframe.TabScreen(world, res, "", labels, cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
+	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
 }
 
 // buildItemListUI は行列とフッタ右端のページ表示を返す。
-func (st *CraftMenuState) buildItemListUI(world w.World, tabs []craftTabData, tabIndex, itemIndex, perPage int, res resources.UIResources) ([]uicore.Drawable, string) {
+func (st *CraftMenuState) buildItemListUI(world w.World, tabs []craftTabData, tabIndex, itemIndex, perPage int, res uiresource.UIResources) ([]uicore.Drawable, string) {
 	if tabIndex >= len(tabs) {
 		return nil, ""
 	}
