@@ -15,7 +15,6 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
-	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -85,7 +84,7 @@ type Screen[P any] struct {
 	table           []keybind.Binding
 	mount           *hooks.Mount[P]
 	bodyTree        uicore.Drawable // 本体のツリー。dirty なフレームだけ組み直す
-	overlays        []overlay.Layer
+	overlays        []Layer[w.World]
 	pendingOverlays []uicore.Drawable // ScreenRenderer な overlay の配置済みツリー。Draw で本体の上へ重ねる
 	lastSelection   Selection         // 直近フレームで確定したカーソル位置。DoAction から参照する
 	seeded          bool              // 初期タブへ寄せたか
@@ -94,7 +93,7 @@ type Screen[P any] struct {
 
 // NewScreen は model と overlay を束ねて Screen を作る。model には state 自身を渡す。overlay は
 // 優先順位順に、ポインタで渡し、state が保持する実体と同一を指す
-func NewScreen[P any](model Model[P], overlays ...overlay.Layer) *Screen[P] {
+func NewScreen[P any](model Model[P], overlays ...Layer[w.World]) *Screen[P] {
 	var frag []keybind.Binding
 	if kb, ok := model.(KeyBindings); ok {
 		frag = kb.KeyBindings()
@@ -111,7 +110,7 @@ func NewScreen[P any](model Model[P], overlays ...overlay.Layer) *Screen[P] {
 func (s *Screen[P]) Props() P { return s.mount.GetProps() }
 
 // activeOverlay は登録順で最初の Active な overlay を返す。無ければ nil
-func (s *Screen[P]) activeOverlay() overlay.Layer {
+func (s *Screen[P]) activeOverlay() Layer[w.World] {
 	for _, ov := range s.overlays {
 		if ov.Active() {
 			return ov
@@ -207,7 +206,7 @@ func (s *Screen[P]) Update(world w.World) (es.Transition[w.World], error) {
 			if !ov.Active() {
 				continue
 			}
-			if r, ok := ov.(overlay.ScreenRenderer); ok {
+			if r, ok := ov.(ScreenRenderer[w.World]); ok {
 				if tree := r.RenderOverlay(world, rect); tree != nil {
 					s.pendingOverlays = append(s.pendingOverlays, tree)
 				}

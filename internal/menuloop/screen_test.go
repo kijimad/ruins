@@ -12,7 +12,6 @@ import (
 	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
-	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -69,7 +68,7 @@ func (m *flexModel) ViewUI(_ w.World, _ int, _ Selection, _ uiresource.UIResourc
 	return uicore.NewGroup()
 }
 
-// testOverlay は overlay.Layer のテストダブル。受け取った操作を観測する
+// testOverlay は Layer のテストダブル。受け取った操作を観測する
 type testOverlay struct {
 	active    bool
 	handleErr error
@@ -88,7 +87,7 @@ func (o *testOverlay) HandleAction(_ w.World, action inputmapper.ActionID) error
 	return o.handleErr
 }
 
-var _ overlay.Layer = (*testOverlay)(nil)
+var _ Layer[w.World] = (*testOverlay)(nil)
 
 // TestScreen_Props_更新後の値を返す は Props が mount 経由の現在値を読めることを固定する
 func TestScreen_Props_更新後の値を返す(t *testing.T) {
