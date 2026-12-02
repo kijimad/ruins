@@ -4,6 +4,7 @@ import (
 	"github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/config"
 	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/mlange-42/ark/ecs"
@@ -32,6 +33,8 @@ type Resources struct {
 	// 再生ドライバだけが Action 列を返す供給源を差し、キー入力を経由せず本番フローを駆動する。
 	// world 単位で持つことでグローバル可変状態を作らず、押し込んだ先の state にも同じ源が効く
 	InputSource inputmapper.Source
+	// Keyboard は入力供給源が無い時に読むキーボード
+	Keyboard input.Keyboard
 }
 
 // ScreenDimensions contains current screen dimensions
@@ -71,6 +74,7 @@ func InitGameResources() *Resources {
 		UIResources:  UIResources{},
 		Sprites:      NewSpriteStore(),
 		// 全言語の訳を持つ不変マスタを常に持たせる。どのワールドでも res.I18N が非 nil になる。
-		I18N: i18n.NewCatalog(),
+		I18N:     i18n.NewCatalog(),
+		Keyboard: input.EbitenKeyboard{},
 	}
 }

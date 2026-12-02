@@ -546,43 +546,43 @@ func Test_choiceBindings(t *testing.T) {
 
 	tests := []struct {
 		name       string
-		setup      func(m *input.MockKeyboardInput)
+		kb         input.MockKeyboard
 		wantAction inputmapper.ActionID
 		wantOK     bool
 	}{
 		{
 			name:       "矢印上キーでメニュー上移動",
-			setup:      func(m *input.MockKeyboardInput) { m.SetKeyPressedWithRepeat(ebiten.KeyArrowUp, true) },
+			kb:         input.MockKeyboard{ebiten.KeyArrowUp: 1},
 			wantAction: inputmapper.ActionMenuUp,
 			wantOK:     true,
 		},
 		{
 			name:       "矢印下キーでメニュー下移動",
-			setup:      func(m *input.MockKeyboardInput) { m.SetKeyPressedWithRepeat(ebiten.KeyArrowDown, true) },
+			kb:         input.MockKeyboard{ebiten.KeyArrowDown: 1},
 			wantAction: inputmapper.ActionMenuDown,
 			wantOK:     true,
 		},
 		{
 			name:       "英字キーは移動しない",
-			setup:      func(m *input.MockKeyboardInput) { m.SetKeyPressedWithRepeat(ebiten.KeyW, true) },
+			kb:         input.MockKeyboard{ebiten.KeyW: 1},
 			wantAction: "",
 			wantOK:     false,
 		},
 		{
-			name:       "Enterの押下から押上のワンセットで選択",
-			setup:      func(m *input.MockKeyboardInput) { m.SimulateEnterPressRelease() },
+			name:       "Enterを押したフレームで選択",
+			kb:         input.MockKeyboard{ebiten.KeyEnter: 1},
 			wantAction: inputmapper.ActionMenuSelect,
 			wantOK:     true,
 		},
 		{
 			name:       "Escapeキーでキャンセル",
-			setup:      func(m *input.MockKeyboardInput) { m.SetKeyJustPressed(ebiten.KeyEscape, true) },
+			kb:         input.MockKeyboard{ebiten.KeyEscape: 1},
 			wantAction: inputmapper.ActionMenuCancel,
 			wantOK:     true,
 		},
 		{
 			name:       "何も入力が無ければ空を返す",
-			setup:      func(_ *input.MockKeyboardInput) {},
+			kb:         input.MockKeyboard{},
 			wantAction: "",
 			wantOK:     false,
 		},
@@ -592,10 +592,7 @@ func Test_choiceBindings(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			mock := input.NewMockKeyboardInput()
-			tt.setup(mock)
-
-			action, ok := keybind.Convert(mock, choiceBindings)
+			action, ok := keybind.Convert(tt.kb, choiceBindings)
 
 			assert.Equal(t, tt.wantAction, action)
 			assert.Equal(t, tt.wantOK, ok)

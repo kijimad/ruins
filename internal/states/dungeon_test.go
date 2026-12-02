@@ -249,8 +249,8 @@ func TestDungeonBindings_Cardinal(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			mock := input.NewMockKeyboardInput()
-			mock.SetKeyPressedWithRepeat(tt.key, true)
+			mock := input.MockKeyboard{}
+			mock[tt.key] = 1
 
 			action, ok := keybind.Convert(mock, dungeonTable)
 			assert.True(t, ok)
@@ -259,21 +259,21 @@ func TestDungeonBindings_Cardinal(t *testing.T) {
 	}
 }
 
-// TestDungeonBindings_WASDは移動しない は英字を動詞へ空けるためWASDが移動しないことを検証する
-func TestDungeonBindings_WASDは移動しない(t *testing.T) {
+// TestDungeonBindings_WASDは動詞のキー は英字を動詞へ空けるため、WASDが移動でなく動詞か何も無いことを固定する
+func TestDungeonBindings_WASDは動詞のキー(t *testing.T) {
 	t.Parallel()
 
-	keys := []ebiten.Key{ebiten.KeyW, ebiten.KeyA, ebiten.KeyS, ebiten.KeyD}
-	for _, key := range keys {
-		t.Run(key.String(), func(t *testing.T) {
-			t.Parallel()
-			mock := input.NewMockKeyboardInput()
-			mock.SetKeyPressedWithRepeat(key, true)
-
-			_, ok := keybind.Convert(mock, dungeonTable)
-			assert.False(t, ok, "WASDは移動しないべき")
-		})
+	got := map[string]inputmapper.ActionID{}
+	for _, key := range []ebiten.Key{ebiten.KeyW, ebiten.KeyA, ebiten.KeyS, ebiten.KeyD} {
+		if action, ok := keybind.Convert(input.MockKeyboard{key: 1}, dungeonTable); ok {
+			got[key.String()] = action
+		}
 	}
+
+	assert.Equal(t, map[string]inputmapper.ActionID{
+		"S": inputmapper.ActionAttack,
+		"D": inputmapper.ActionVerbPlace,
+	}, got)
 }
 
 // TestDungeonBindings_同時押しは片方だけ効く は2キー同時押しで1方向だけが返ることを検証する。
@@ -281,9 +281,9 @@ func TestDungeonBindings_WASDは移動しない(t *testing.T) {
 func TestDungeonBindings_同時押しは片方だけ効く(t *testing.T) {
 	t.Parallel()
 
-	mock := input.NewMockKeyboardInput()
-	mock.SetKeyPressedWithRepeat(ebiten.KeyUp, true)
-	mock.SetKeyPressedWithRepeat(ebiten.KeyLeft, true)
+	mock := input.MockKeyboard{}
+	mock[ebiten.KeyUp] = 1
+	mock[ebiten.KeyLeft] = 1
 
 	action, ok := keybind.Convert(mock, dungeonTable)
 	assert.True(t, ok)
@@ -308,8 +308,8 @@ func TestDungeonBindings_視点回転(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			mock := input.NewMockKeyboardInput()
-			mock.SetKeyJustPressed(tt.key, true)
+			mock := input.MockKeyboard{}
+			mock[tt.key] = 1
 
 			action, ok := keybind.Convert(mock, dungeonTable)
 			assert.True(t, ok)
@@ -457,9 +457,9 @@ func TestDungeonBindings_ヘルプとデバッグのSlash共有(t *testing.T) {
 
 	t.Run("Shift+Slashはデバッグ表があってもヘルプを開く", func(t *testing.T) {
 		t.Parallel()
-		mock := input.NewMockKeyboardInput()
-		mock.SetKeyPressed(ebiten.KeyShift, true)
-		mock.SetKeyJustPressed(ebiten.KeySlash, true)
+		mock := input.MockKeyboard{}
+		mock[ebiten.KeyShiftLeft] = 1
+		mock[ebiten.KeySlash] = 1
 
 		action, ok := keybind.Convert(mock, dungeonDebugTable)
 
@@ -469,8 +469,8 @@ func TestDungeonBindings_ヘルプとデバッグのSlash共有(t *testing.T) {
 
 	t.Run("Shift無しのSlashはデバッグメニューを開く", func(t *testing.T) {
 		t.Parallel()
-		mock := input.NewMockKeyboardInput()
-		mock.SetKeyJustPressed(ebiten.KeySlash, true)
+		mock := input.MockKeyboard{}
+		mock[ebiten.KeySlash] = 1
 
 		action, ok := keybind.Convert(mock, dungeonDebugTable)
 

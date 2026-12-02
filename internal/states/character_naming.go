@@ -10,8 +10,8 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/hooks"
-	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/inputmapper"
+	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -26,10 +26,24 @@ const (
 	errorDisplayTime = 2 * time.Second
 )
 
+// actionDeleteChar は文字の入力で末尾の1文字を消す操作
+const actionDeleteChar inputmapper.ActionID = "delete_char"
+
+// textEditKeys は文字の入力で読むキー
+var textEditKeys = keybind.MustMerge([]keybind.Binding{
+	{Key: ebiten.KeyBackspace, Press: keybind.PressRepeat, Action: actionDeleteChar},
+})
+
+// namingKeys は名前入力の画面で決める・戻るキー
+var namingKeys = keybind.MustMerge([]keybind.Binding{
+	{Key: ebiten.KeyEnter, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect},
+	{Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel},
+})
+
 // CharacterNamingState はキャラクター名前入力画面のステート。
 //
-// 入力はテキストチャンネルの例外で、束縛表と keybind.ReadInput を通さずキーを直読みする。
-// 文字入力は ebiten.AppendInputChars と Backspace を直読みして props の名前へ反映する。
+// 入力はテキストチャンネルの例外で、keybind.ReadInput の入力供給源を通さずキーボードから読む。
+// 文字入力は ebiten.AppendInputChars を直読みして props の名前へ反映する。
 // IME の変換途中状態やカーソル編集は離散的な Action の語彙に還元できないため、
 // Action チャンネルへは統一しない。再生が必要になれば文字列を別口で注入する
 type CharacterNamingState struct {
@@ -91,7 +105,7 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 	}
 
 	// 文字入力を名前へ取り込む
-	if newName, changed := readTextInput(props.CurrentName, nameMaxLength, ""); changed {
+	if newName, changed := readTextInput(world, props.CurrentName, nameMaxLength, ""); changed {
 		st.mount.SetProps(namingProps{
 			CurrentName:  newName,
 			ErrorMessage: props.ErrorMessage,
@@ -99,7 +113,7 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 	}
 
 	// 入力処理
-	if action, ok := st.HandleInput(); ok {
+	if action, ok := keybind.Convert(world.Resources.Keyboard, namingKeys); ok {
 		if transition, err := st.DoAction(world, action); err != nil {
 			return es.Transition[w.World]{}, err
 		} else if transition.Type != es.TransNone {
@@ -115,9 +129,9 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 }
 
 // readTextInput は今フレームの文字入力と Backspace を current へ反映する。reserved に含むどの文字も足さない
-func readTextInput(current string, maxLen int, reserved string) (string, bool) {
+func readTextInput(world w.World, current string, maxLen int, reserved string) (string, bool) {
 	text, changed := appendText(current, ebiten.AppendInputChars(nil), maxLen, reserved)
-	if input.GetSharedKeyboardInput().IsKeyPressedWithRepeat(ebiten.KeyBackspace) && text != "" {
+	if _, ok := keybind.Convert(world.Resources.Keyboard, textEditKeys); ok && text != "" {
 		text = trimLastRune(text)
 		changed = true
 	}
@@ -157,18 +171,6 @@ func (st *CharacterNamingState) Draw(_ w.World, screen *ebiten.Image) error {
 		st.body.Draw(uicore.NewEbitenCanvas(screen))
 	}
 	return nil
-}
-
-// HandleInput はキー入力をActionに変換する
-func (st *CharacterNamingState) HandleInput() (inputmapper.ActionID, bool) {
-	keyboardInput := input.GetSharedKeyboardInput()
-	if keyboardInput.IsEnterJustPressedOnce() {
-		return inputmapper.ActionMenuSelect, true
-	}
-	if keyboardInput.IsKeyJustPressed(ebiten.KeyEscape) {
-		return inputmapper.ActionMenuCancel, true
-	}
-	return "", false
 }
 
 // DoAction はActionを実行する

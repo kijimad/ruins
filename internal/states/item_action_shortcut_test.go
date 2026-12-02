@@ -24,10 +24,10 @@ func TestItemActionShortcut_文字キーが動詞Actionへ変換される(t *tes
 	for _, v := range verbList {
 		t.Run(string(v.ID), func(t *testing.T) {
 			t.Parallel()
-			mock := input.NewMockKeyboardInput()
-			mock.SetKeyJustPressed(v.Key, true)
+			mock := input.MockKeyboard{}
+			mock[v.Key] = 1
 			if v.Shift == keybind.ShiftRequired {
-				mock.SetKeyPressed(ebiten.KeyShift, true)
+				mock[ebiten.KeyShiftLeft] = 1
 			}
 			got, ok := keybind.Convert(mock, table)
 			require.True(t, ok, "%s のキーが Action へ変換される", v.ID)

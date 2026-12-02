@@ -76,20 +76,16 @@ func TestAmount_RenderOverlay_名前と数と添える一行を出す(t *testing
 func TestAmount_KeyBindings_EnterはShiftの有無を問わず決める(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name  string
-		shift bool
+		name string
+		kb   input.MockKeyboard
 	}{
-		{name: "Enter", shift: false},
-		{name: "窓を開いたのと同じ Shift+Enter", shift: true},
+		{name: "Enter", kb: input.MockKeyboard{ebiten.KeyEnter: 1}},
+		{name: "窓を開いたのと同じ Shift+Enter", kb: input.MockKeyboard{ebiten.KeyEnter: 1, ebiten.KeyShiftLeft: 1}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			ki := input.NewMockKeyboardInput()
-			ki.SetKeyPressed(ebiten.KeyShift, tt.shift)
-			ki.SimulateEnterPressRelease()
-
-			got, ok := keybind.Convert(ki, (&Amount{}).KeyBindings())
+			got, ok := keybind.Convert(tt.kb, (&Amount{}).KeyBindings())
 
 			require.True(t, ok)
 			assert.Equal(t, inputmapper.ActionMenuSelect, got)
