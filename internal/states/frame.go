@@ -6,8 +6,17 @@ import (
 	"github.com/kijimaD/ruins/internal/menuloop"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
+	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
+)
+
+// 重ねる部品が menuloop の overlay の契約を満たすことを確かめる。widgets は menuloop を import できないのでここに置く
+var (
+	_ menuloop.Layer[w.World]          = (*overlay.Detail)(nil)
+	_ menuloop.ScreenRenderer[w.World] = (*overlay.Detail)(nil)
+	_ menuloop.Layer[w.World]          = (*overlay.Amount)(nil)
+	_ menuloop.ScreenRenderer[w.World] = (*overlay.Amount)(nil)
 )
 
 // frameOf は world から menuframe に渡す値を作る。menuframe に渡すメッセージ欄の高さを読むのはここだけにする。

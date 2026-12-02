@@ -25,14 +25,6 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// 重ねる部品が menuloop の overlay の契約を満たすことを確かめる。widgets は menuloop を import できないのでここに置く
-var (
-	_ menuloop.Layer[w.World]          = (*overlay.Detail)(nil)
-	_ menuloop.ScreenRenderer[w.World] = (*overlay.Detail)(nil)
-	_ menuloop.Layer[w.World]          = (*overlay.Amount)(nil)
-	_ menuloop.ScreenRenderer[w.World] = (*overlay.Amount)(nil)
-)
-
 // verbID は動詞タブ1つを識別する
 type verbID string
 
