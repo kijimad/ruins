@@ -49,6 +49,7 @@ type searchProps struct {
 	Query    string
 	Labels   []string
 	Headers  []bool
+	Indents  []int
 	Disabled []bool
 }
 
@@ -70,7 +71,7 @@ type SearchMenuState struct {
 var _ es.State[w.World] = &SearchMenuState{}
 
 // NewSearchMenu は選択肢を返す provide を受け取り検索メニューを作る。選択肢は毎フレーム provide で解決する。
-// 絞り込んだ一覧はラベルだけを1列で描くので、Value と Indent は使われない
+// 絞り込んだ一覧はラベルだけを1列で描くので、Value と Indent は使われない。見出しの下の選択肢は1段下げて描く
 func NewSearchMenu(provide func(world w.World) []Choice) *SearchMenuState {
 	return &SearchMenuState{provide: provide}
 }
@@ -95,13 +96,19 @@ func (st *SearchMenuState) Update(world w.World) (es.Transition[w.World], error)
 	queryChanged := st.query != st.mount.GetProps().Query
 
 	st.matches = filterChoices(st.provide(world), st.query)
-	props := searchProps{Query: st.query, Labels: make([]string, len(st.matches)), Headers: make([]bool, len(st.matches)), Disabled: make([]bool, len(st.matches))}
+	props := searchProps{Query: st.query, Labels: make([]string, len(st.matches)), Headers: make([]bool, len(st.matches)), Indents: make([]int, len(st.matches)), Disabled: make([]bool, len(st.matches))}
 	skips := make([]bool, len(st.matches))
+	underHeader := false
 	for i, c := range st.matches {
 		props.Labels[i] = c.Label
 		props.Headers[i] = c.Header
 		props.Disabled[i] = c.Disabled
 		skips[i] = c.Header || c.Disabled
+		if c.Header {
+			underHeader = true
+		} else if underHeader {
+			props.Indents[i] = 1
+		}
 	}
 	st.mount.SetProps(props)
 	cfg := hooks.TabMenuConfig{TabCount: 1, ItemCounts: []int{len(st.matches)}, ItemsPerPage: st.pageSize, Skips: [][]bool{skips}}
@@ -166,7 +173,7 @@ func (st *SearchMenuState) view(world w.World, props searchProps) uicore.Drawabl
 	res := world.Resources.UIResources
 	rows := make([]menuframe.Row, len(props.Labels))
 	for i, label := range props.Labels {
-		rows[i] = menuframe.Row{Cells: styled.TextCells(label), Header: props.Headers[i], Disabled: props.Disabled[i]}
+		rows[i] = menuframe.Row{Cells: styled.TextCells(label), Header: props.Headers[i], Indent: props.Indents[i], Disabled: props.Disabled[i]}
 	}
 	opts := menuframe.ListOpts{ItemsPerPage: st.pageSize, EmptyText: query.T(world, "No matches")}
 	list, pager := menuframe.RenderList(st.cursor(), rows, styled.Cols(styled.Name()), opts, res)
