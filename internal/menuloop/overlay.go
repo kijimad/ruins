@@ -12,7 +12,7 @@ import (
 // Active なら入力を専有し、閉じるまで下位の overlay とメニュー本体の操作を止める。
 // Screen は登録順を優先順位として、Active な最上位の表で入力を読んで操作を渡し、Active なものを重ねて描く。
 // ? のキー一覧ヘルプは Screen が受け取り、その overlay の表から組む。
-// 描画の手段は overlay ごとに WindowRenderer か ScreenRenderer のどちらかで表す。
+// 描くのは ScreenRenderer も満たす overlay だけで、Screen が本体の上へ重ねる。
 type Layer[W any] interface {
 	// Active は overlay を表示中かを返す
 	Active() bool
