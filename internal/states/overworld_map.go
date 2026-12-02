@@ -116,7 +116,7 @@ var overworldMapBindings = []keybind.Binding{
 
 // Update は閉じるかキー一覧ヘルプを開くだけ。マップ表示中は時間を進めない。
 func (st *OverworldMapState) Update(world w.World) (es.Transition[w.World], error) {
-	action, ok := keybind.ReadInput(world, overworldMapBindings)
+	action, ok := keybind.ReadInput(world.Resources.Input, overworldMapBindings)
 	if ok && action == inputmapper.ActionCloseMenu {
 		return es.Transition[w.World]{Type: es.TransPop}, nil
 	}
@@ -147,7 +147,7 @@ func (st *OverworldMapState) buildBody(world w.World) uicore.Drawable {
 	img := ebiten.NewImage(max(area.Dx(), 1), max(area.Dy(), 1))
 	st.renderMap(world, img)
 
-	return menuframe.ImagePanel(res, rect, img, keybind.HelpHint(world))
+	return menuframe.ImagePanel(res, rect, img, keybind.HelpHint(query.Translator(world)))
 }
 
 // renderMap は俯瞰図の格子・マーカー・凡例を dst へ原点ローカルで描く。

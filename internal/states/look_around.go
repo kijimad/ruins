@@ -64,7 +64,7 @@ func (st *LookAroundState) OnStop(_ w.World) error { return nil }
 func (st *LookAroundState) Update(world w.World) (es.Transition[w.World], error) {
 	st.blinkCounter++
 
-	if action, ok := keybind.ReadInput(world, lookAroundBindings); ok {
+	if action, ok := keybind.ReadInput(world.Resources.Input, lookAroundBindings); ok {
 		return st.doAction(world, action)
 	}
 

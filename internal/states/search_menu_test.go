@@ -103,12 +103,12 @@ func TestSearchMenuState_絞り込んだ行の先頭を選んで実行する(t *
 		}
 	})
 	require.NoError(t, st.OnStart(world))
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return "", false }
 	st.query = "dog"
 	_, err := st.Update(world)
 	require.NoError(t, err)
 
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuSelect, true }
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuSelect, true }
 	tr, err := st.Update(world)
 
 	require.NoError(t, err)
@@ -123,15 +123,15 @@ func TestSearchMenuState_文字が変わるとカーソルを先頭へ戻す(t *
 		return []Choice{{Label: "Spawn prop: hearth"}, {Label: "Spawn enemy: rat"}, {Label: "Spawn enemy: stray dog"}}
 	})
 	require.NoError(t, st.OnStart(world))
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return "", false }
 	_, err := st.Update(world)
 	require.NoError(t, err)
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuDown, true }
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuDown, true }
 	_, err = st.Update(world)
 	require.NoError(t, err)
 	require.Equal(t, 1, st.cursor())
 
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return "", false }
 	st.query = "enemy"
 	_, err = st.Update(world)
 
@@ -170,7 +170,7 @@ func TestSearchMenuState_DoAction(t *testing.T) {
 				}}}
 			})
 			require.NoError(t, st.OnStart(world))
-			world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+			world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return "", false }
 			st.query = tt.query
 			_, err := st.Update(world)
 			require.NoError(t, err)
@@ -197,7 +197,7 @@ func TestSearchMenuState_ステート遷移を求めた行はShiftと選んで�
 		})}}
 	})
 	require.NoError(t, st.OnStart(world))
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return "", false }
 	_, err := st.Update(world)
 	require.NoError(t, err)
 

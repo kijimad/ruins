@@ -105,7 +105,7 @@ var cancelFuncs = map[string]bool{
 	"InterruptActivity": true,
 }
 
-// bindingLabels は n が keybind.Binding の表か値なら、直書きの Label を返す。Label は keybind.HintEntries が query.T で訳す。
+// bindingLabels は n が keybind.Binding の表か値なら、直書きの Label を返す。Label は keybind.HintEntries が呼ぶ側の Translator で訳す。
 func bindingLabels(n ast.Node) []string {
 	lit, ok := n.(*ast.CompositeLit)
 	if !ok {

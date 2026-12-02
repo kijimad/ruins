@@ -6,9 +6,10 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
-	w "github.com/kijimaD/ruins/internal/world"
-	"github.com/kijimaD/ruins/internal/world/query"
 )
+
+// Translator は msgid を表示の言語に訳す。基盤の文言は差し込む値を持たないので引数を取らない
+type Translator func(msgid string) string
 
 // HintEntry はキー表記とラベル訳の組。ヒント行とキー一覧ヘルプが共有する表示単位。
 // Keys は文字列文脈用の連結表記で、Tokens は粒のままの表記
@@ -20,8 +21,9 @@ type HintEntry struct {
 
 // HintEntries は束縛表から表示単位の一覧を導出する。表の順に並べ、Label が空の行は
 // 隠しキーとして出さない。連続する同じ Label の行はキー表記を連結して1項目にまとめる。
-// 隠しキーの行を挟んでも連続とみなすため、先に表示行だけへ絞ってからまとめる
-func HintEntries(world w.World, table []Binding) []HintEntry {
+// 隠しキーの行を挟んでも連続とみなすため、先に表示行だけへ絞ってからまとめる。
+// tr が nil なら msgid をそのまま出す
+func HintEntries(tr Translator, table []Binding) []HintEntry {
 	var labeled []Binding
 	for _, b := range table {
 		if b.Label != "" {
@@ -40,7 +42,7 @@ func HintEntries(world w.World, table []Binding) []HintEntry {
 			keys.WriteString(KeyLabel(labeled[j]))
 			tokens = append(tokens, KeyTokens(labeled[j])...)
 		}
-		entries = append(entries, HintEntry{Keys: keys.String(), Label: query.T(world, labeled[i].Label), Tokens: tokens})
+		entries = append(entries, HintEntry{Keys: keys.String(), Label: translate(tr, labeled[i].Label), Tokens: tokens})
 		i = j
 	}
 	return entries
@@ -49,7 +51,7 @@ func HintEntries(world w.World, table []Binding) []HintEntry {
 // NavHint は束縛表からキー操作ヒントの1行を組む。表を変えれば表示が追随し、
 // 挙動とヒントの二重管理をなくす。戻る操作は常に最後に置くため、
 // ActionMenuCancel と ActionCloseMenu の行だけ末尾へ回す
-func NavHint(world w.World, table []Binding) string {
+func NavHint(tr Translator, table []Binding) string {
 	var rows []Binding
 	var closes []Binding
 	for _, b := range table {
@@ -60,7 +62,7 @@ func NavHint(world w.World, table []Binding) string {
 		rows = append(rows, b)
 	}
 	parts := make([]string, 0, 8)
-	for _, e := range HintEntries(world, append(rows, closes...)) {
+	for _, e := range HintEntries(tr, append(rows, closes...)) {
 		parts = append(parts, e.Keys+" "+e.Label)
 	}
 	return strings.Join(parts, "   ")
@@ -68,14 +70,21 @@ func NavHint(world w.World, table []Binding) string {
 
 // HelpHint はキー一覧ヘルプへの入口だけを示すフッター文字列を組む。
 // 各画面の全キー列挙はヘルプ画面が担い、常設のフッターは入口の1項目に絞って画面を静かに保つ
-func HelpHint(world w.World) string {
+func HelpHint(tr Translator) string {
 	var rows []Binding
 	for _, b := range MenuCommon {
 		if b.Action == inputmapper.ActionOpenKeyHelp {
 			rows = append(rows, b)
 		}
 	}
-	return NavHint(world, rows)
+	return NavHint(tr, rows)
+}
+
+func translate(tr Translator, msgid string) string {
+	if tr == nil {
+		return msgid
+	}
+	return tr(msgid)
 }
 
 // KeyTokens は Binding のキー表記をトークン列で返す。Shift 併用は Shift 記号のトークンを前置する。

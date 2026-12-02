@@ -1,4 +1,4 @@
-// Package keybind はキーボード入力を Action へ変換し、再生時は world の供給源へ差し替える。
+// Package keybind はキーボード入力を Action へ変換し、再生時は入力元の供給源へ差し替える。
 // メニュー・overlay・フィールドの全文脈から使い、入力層の差し替え点を1つにする。
 // menuloop は overlay を import するため overlay から menuloop は呼べない。両者より下の
 // このパッケージに置くことで、循環せず入力経路を共有できる。
@@ -10,12 +10,9 @@ package keybind
 import (
 	"fmt"
 
-	"github.com/kijimaD/ruins/internal/i18n"
-
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/inputmapper"
-	w "github.com/kijimaD/ruins/internal/world"
 )
 
 // ShiftMode は Binding が Shift 押下をどう扱うかを表す
@@ -53,7 +50,7 @@ type Binding struct {
 	Shift  ShiftMode
 	Press  PressMode
 	Action inputmapper.ActionID
-	Label  i18n.Msgid // ヒント表示。空なら隠しキーとしてヒントに出さない
+	Label  string // ヒント表示の msgid。空なら隠しキーとしてヒントに出さない
 }
 
 // MenuCommon はメニュー共通のキー束縛。画面固有の断片と MustMerge で1枚に合成して使う。
@@ -80,15 +77,21 @@ var MenuSelectAmount = []Binding{
 	{Key: ebiten.KeyEnter, Shift: ShiftRequired, Press: PressJust, Action: inputmapper.ActionMenuSelectAmount, Label: "Choose amount"},
 }
 
-// ReadInput は1フレームぶんの入力を Action として読む。world が入力供給源を
-// 持つならそこから読み、持たない本番ではキーボードから変換する。
+// Input は1フレームぶんの入力を読む元。Source があればそこから読み、無ければ Keyboard から変換する。
+// 本番は Source を持たず、再生ドライバとテストだけが Action 列を返す Source を差す
+type Input struct {
+	Source   inputmapper.Source
+	Keyboard input.Keyboard
+}
+
+// ReadInput は1フレームぶんの入力を Action として読む。
 // ここで入れ替わるのはキー入力の有無だけで、後段の DoAction 以降は本番と完全に同じ経路を通る。
 // table は MustMerge 済みの1枚を渡す。実行時に表を重ねる階層は持たない
-func ReadInput(world w.World, table []Binding) (inputmapper.ActionID, bool) {
-	if src := world.Resources.InputSource; src != nil {
-		return src()
+func ReadInput(in Input, table []Binding) (inputmapper.ActionID, bool) {
+	if in.Source != nil {
+		return in.Source()
 	}
-	return Convert(world.Resources.Keyboard, table)
+	return Convert(in.Keyboard, table)
 }
 
 // Convert はキー入力を Action に変換する。本番の入力経路。

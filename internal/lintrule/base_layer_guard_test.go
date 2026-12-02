@@ -28,6 +28,7 @@ var baseLayer = []string{
 	"internal/widgets/styled",
 	"internal/widgets/pagination",
 	"internal/screeneffect",
+	"internal/keybind",
 }
 
 // baseLayerExternal は基盤の層が import してよい外のモジュール。下のパッケージも許す。

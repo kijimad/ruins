@@ -84,7 +84,7 @@ func (st *SearchMenuState) OnStart(world w.World) error {
 // Update は操作と文字の入力を読み、絞り込んだ選択肢で画面を組み直す
 func (st *SearchMenuState) Update(world w.World) (es.Transition[w.World], error) {
 	// 操作は文字より先に読む。選ぶ行を、前のフレームに画面に見えていた一覧から決めるため
-	if action, ok := keybind.ReadInput(world, searchKeys); ok && !st.mount.DispatchNav(action) {
+	if action, ok := keybind.ReadInput(world.Resources.Input, searchKeys); ok && !st.mount.DispatchNav(action) {
 		tr, err := st.DoAction(world, action)
 		if err != nil || tr.Type != es.TransNone {
 			return tr, err
@@ -167,7 +167,7 @@ func (st *SearchMenuState) view(world w.World, props searchProps) uicore.Drawabl
 	opts := menuframe.ListOpts{ItemsPerPage: st.pageSize, EmptyText: query.T(world, "No matches")}
 	list, pager := menuframe.RenderList(st.cursor(), rows, styled.Cols(styled.Name()), opts, res)
 	title := "> " + props.Query + "|"
-	return menuframe.PanelScreen(world, res, title, list, keybind.HelpHint(world), pager)
+	return menuframe.PanelScreen(world, res, title, list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // filterChoices は q を空白で区切った語を、大文字と小文字を区別せず全て含むラベルの選択肢を返す。見出しは返さない

@@ -14,6 +14,7 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/query"
 )
 
 // Choice は選択メニューの1項目。Run が選択時の実行で、戻り値のステート遷移で
@@ -127,7 +128,7 @@ func (st *ChoiceMenuState) ViewUI(world w.World, props ChoiceProps, cursor menul
 	perPage := menuframe.ListCapacity(world, false, true)
 	// ページ表示はフッタ行の右端に出す。1ページのメニューは内容を上端から並べる。
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, cols, menuframe.ListOpts{ItemsPerPage: perPage}, res)
-	return menuframe.PanelScreen(world, res, props.Title, list, keybind.HelpHint(world), pager)
+	return menuframe.PanelScreen(world, res, props.Title, list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // pushChoice は指定ファクトリの state を push する Choice.Run を返す。選択メニューの共通部品

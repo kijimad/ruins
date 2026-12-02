@@ -346,7 +346,7 @@ func TestReadTextInput_Backspaceは繰り返しの決まりで末尾を消す(t 
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			world.Resources.Keyboard = input.MockKeyboard{ebiten.KeyBackspace: tt.frames}
+			world.Resources.Input.Keyboard = input.MockKeyboard{ebiten.KeyBackspace: tt.frames}
 
 			text, changed := readTextInput(world, "abc", nameMaxLength, "")
 

@@ -288,7 +288,7 @@ func TestDetail_KeyBindings_キー一覧はページ送りと閉じる操作を�
 	world := testutil.InitTestWorld(t)
 	d := NewDetail(func(_ w.World) (DetailContent, bool) { return DetailContent{}, false })
 
-	entries := keybind.HintEntries(world, d.KeyBindings())
+	entries := keybind.HintEntries(query.Translator(world), d.KeyBindings())
 	labels := make([]string, 0, len(entries))
 	for _, e := range entries {
 		labels = append(labels, e.Label)

@@ -246,7 +246,7 @@ func (st *FeedFuelMenuState) ViewUI(world w.World, props FeedFuelProps, cursor m
 	}
 	perPage := menuframe.ListCapacity(world, false, true)
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, cols, menuframe.ListOpts{EmptyText: query.T(world, "No fuel to add"), ItemsPerPage: perPage}, res)
-	return menuframe.PanelScreen(world, res, props.Title, list, keybind.HelpHint(world), pager)
+	return menuframe.PanelScreen(world, res, props.Title, list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // selectedEntity は現在カーソルが当たっている燃料の代表エンティティを返す

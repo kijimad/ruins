@@ -165,7 +165,7 @@ func (st *RefillMenuState) ViewUI(world w.World, props RefillProps, cursor menul
 		}
 		content, pager = menuframe.RenderList(cursor.ItemIndex, rows, itemMenuColumns(), menuframe.ListOpts{EmptyText: query.T(world, "Nothing to refill"), ItemsPerPage: cursor.PageSize}, res)
 	}
-	return menuframe.TabScreen(world, res, "", labels, cursor.TabIndex, content, keybind.HelpHint(world), pager)
+	return menuframe.TabScreen(world, res, "", labels, cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // selected は現在カーソルが当たっているタブの番号と行を返す

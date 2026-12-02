@@ -247,7 +247,7 @@ func (st *StorageMenuState) ViewUI(world w.World, props StorageProps, cursor men
 		labels[i] = tab.Label
 	}
 	content, pager := st.buildActiveListUI(world, props, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
-	return menuframe.TabScreen(world, res, "", labels, cursor.TabIndex, content, keybind.HelpHint(world), pager)
+	return menuframe.TabScreen(world, res, "", labels, cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // buildActiveListUI は行列とフッタ右端のページ表示を返す。

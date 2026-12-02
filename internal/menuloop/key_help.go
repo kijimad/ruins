@@ -46,11 +46,11 @@ var keyHelpBindings = []keybind.Binding{
 // キーキャップで統一する。枠・行高・余白・行の意匠は menuframe の部品の既定に従う
 func (st *KeyHelpState) OnStart(world w.World) error {
 	res := world.Resources.UIResources
-	entries := keybind.HintEntries(world, st.table)
+	entries := keybind.HintEntries(query.Translator(world), st.table)
 	// 開いた画面の表に Esc の表示行が無ければ、ヘルプ自身の閉じ方を末尾に足す。
 	// メニューは共通表の Back 行が既にあり、ダンジョンのような表には無いので補う
 	if !hasEscapeLabel(st.table) {
-		entries = append(entries, keybind.HintEntries(world, keyHelpBindings)...)
+		entries = append(entries, keybind.HintEntries(query.Translator(world), keyHelpBindings)...)
 	}
 
 	rows := make([]menuframe.Row, len(entries))
@@ -145,7 +145,7 @@ func fillRoundedRect(dst *ebiten.Image, x, y, w, h, r float32) {
 
 // Update は閉じる入力だけを読む。ヘルプ表示中は時間を進めない
 func (st *KeyHelpState) Update(world w.World) (es.Transition[w.World], error) {
-	if action, ok := keybind.ReadInput(world, keyHelpBindings); ok && action == inputmapper.ActionCloseMenu {
+	if action, ok := keybind.ReadInput(world.Resources.Input, keyHelpBindings); ok && action == inputmapper.ActionCloseMenu {
 		return es.Transition[w.World]{Type: es.TransPop}, nil
 	}
 	return st.ConsumeTransition(), nil

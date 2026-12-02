@@ -104,7 +104,7 @@ func (st *CubeModuleMenuState) ViewUI(world w.World, props CubeModuleMenuProps, 
 		rows[i] = menuframe.Row{Cells: []styled.Cell{styled.TextCell(label), styled.TextCell(""), styled.IconCell(icon), styled.TextCell(name)}}
 	}
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, cols, menuframe.ListOpts{}, res)
-	return menuframe.PanelScreen(world, res, query.T(world, "Module"), list, keybind.HelpHint(world), pager)
+	return menuframe.PanelScreen(world, res, query.T(world, "Module"), list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // DoAction はActionを実行する。スロットを選ぶと候補選択へ進む
@@ -206,7 +206,7 @@ func (st *CubeModuleSelectState) ViewUI(world w.World, props CubeModuleSelectPro
 	}
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Icon(), styled.Name()),
 		menuframe.ListOpts{EmptyText: query.T(world, "No modules to install")}, res)
-	return menuframe.PanelScreen(world, res, query.T(world, "Choose module"), list, keybind.HelpHint(world), pager)
+	return menuframe.PanelScreen(world, res, query.T(world, "Choose module"), list, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // DoAction はActionを実行する。選択で装着または外して閉じる
