@@ -1354,6 +1354,57 @@ func TestGetRemains_無い跡の行はエラー(t *testing.T) {
 	assert.ErrorIs(t, err, KeyNotFoundError{Key: "no_such_remains", Collection: "Remains"})
 }
 
+func TestNewRemainsSpec_無い跡の行はエラー(t *testing.T) {
+	t.Parallel()
+
+	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+	_, err = NewRemainsSpec(raws, "no_such_remains", consts.Coord[consts.Tile]{})
+	assert.ErrorIs(t, err, KeyNotFoundError{Key: "no_such_remains", Collection: "Remains"})
+}
+
+func TestNewRemainsSpec_座標から決定的に形を選ぶ(t *testing.T) {
+	t.Parallel()
+
+	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+	remains, err := GetRemains(raws, "red_blood_stain")
+	require.NoError(t, err)
+	require.Greater(t, len(remains.SpriteKeys), 1, "複数の形を持つ跡であることが前提")
+
+	spec, err := NewRemainsSpec(raws, "red_blood_stain", consts.Coord[consts.Tile]{X: 3, Y: 7})
+	require.NoError(t, err)
+	require.NotNil(t, spec.SpriteRender)
+	assert.Equal(t, gc.EntitySpec{
+		Name: &gc.Name{Name: i18n.Msgid(remains.Name)},
+		SpriteRender: &gc.SpriteRender{
+			SpriteSheetName: remains.SpriteSheetName,
+			SpriteKey:       spec.SpriteRender.SpriteKey,
+			Depth:           rawschema.SpriteDepthRemains,
+			Shape:           rawschema.Flat,
+		},
+		Remains: &gc.Remains{},
+	}, spec)
+
+	pickKeys := func(coord func(i int) consts.Coord[consts.Tile]) map[string]struct{} {
+		picked := map[string]struct{}{}
+		for i := range 16 {
+			spec1, err := NewRemainsSpec(raws, "red_blood_stain", coord(i))
+			require.NoError(t, err)
+			spec2, err := NewRemainsSpec(raws, "red_blood_stain", coord(i))
+			require.NoError(t, err)
+			assert.Equal(t, spec1.SpriteRender.SpriteKey, spec2.SpriteRender.SpriteKey, "同じ座標からは乱数を使わず常に同じ形を選ぶ")
+			assert.Contains(t, remains.SpriteKeys, spec1.SpriteRender.SpriteKey, "選ぶ形は跡の行に登録された候補の中から")
+			picked[spec1.SpriteRender.SpriteKey] = struct{}{}
+		}
+		return picked
+	}
+	alongX := pickKeys(func(i int) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: consts.Tile(i), Y: 7} })
+	assert.Greater(t, len(alongX), 1, "X が変わると違う形を選ぶ")
+	alongY := pickKeys(func(i int) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: 3, Y: consts.Tile(i)} })
+	assert.Greater(t, len(alongY), 1, "Y が変わると違う形を選ぶ")
+}
+
 func TestFindThrow(t *testing.T) {
 	t.Parallel()
 	fire := rawschema.ElementFIRE

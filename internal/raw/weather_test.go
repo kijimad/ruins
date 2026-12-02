@@ -65,6 +65,13 @@ func TestValidateWeathersAndNeedStages(t *testing.T) {
 			wantErr: errSpellTurnsReversed,
 		},
 		{
+			name: "空腹の段階に割合0が無い",
+			mutate: func(r *rawschema.Raws) {
+				(*r.HungerStages)[3].From = 0.1
+			},
+			wantErr: errNeedStageNoZero,
+		},
+		{
 			name: "疲労の段階に割合0が無い",
 			mutate: func(r *rawschema.Raws) {
 				(*r.FatigueStages)[0].From = 0.1
