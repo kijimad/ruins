@@ -7,7 +7,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/hooks"
 	"github.com/kijimaD/ruins/internal/inputmapper"
@@ -259,6 +258,6 @@ func (st *CharacterNamingState) buildUI(world w.World) uicore.Drawable {
 	}
 	content.VCenter = true
 
-	hint := consts.IconKeyEnter + " " + query.T(world, "Confirm") + " / " + consts.IconKeyEsc + " " + query.T(world, "Back")
+	hint := theme.IconKeyEnter + " " + query.T(world, "Confirm") + " / " + theme.IconKeyEsc + " " + query.T(world, "Back")
 	return menuframe.FormScreen(world, res, query.T(world, "Name"), content, props.ErrorMessage, hint)
 }

@@ -129,9 +129,9 @@ func (info *GameInfo) arrowWidget(arrow TemperatureArrow) uicore.Widget {
 	var glyph string
 	switch arrow.Direction {
 	case TempDirectionUp:
-		glyph = consts.IconArrowUp
+		glyph = theme.IconArrowUp
 	case TempDirectionDown:
-		glyph = consts.IconArrowDown
+		glyph = theme.IconArrowDown
 	}
 	// VCenter で体温ゲージの縦中心にそろえる
 	return &uicore.Text{Value: glyph, Face: info.bodyFace, Color: arrow.Color, OutlineColor: theme.HUDTextOutline, VCenter: true, Align: uicore.AlignCenter}

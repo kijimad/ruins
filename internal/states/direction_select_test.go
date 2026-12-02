@@ -87,7 +87,7 @@ func TestDirectionSelectState_doAction(t *testing.T) {
 		require.NoError(t, err)
 		st := &DirectionSelectState{action: attackAction(world), options: options}
 
-		trans, err := st.doAction(world, inputmapper.ActionMoveNorth)
+		trans, err := st.doAction(world, ActionMoveNorth)
 		require.NoError(t, err)
 
 		assert.Equal(t, es.TransPop, trans.Type)
@@ -109,7 +109,7 @@ func TestDirectionSelectState_doAction(t *testing.T) {
 		require.NoError(t, err)
 		st := &DirectionSelectState{action: attackAction(world), options: options}
 
-		trans, err := st.doAction(world, inputmapper.ActionMoveEast)
+		trans, err := st.doAction(world, ActionMoveEast)
 		require.NoError(t, err)
 
 		assert.Equal(t, es.TransNone, trans.Type)

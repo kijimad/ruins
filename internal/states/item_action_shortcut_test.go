@@ -63,7 +63,7 @@ func TestItemActionShortcut_動詞Actionでタブへジャンプする(t *testin
 			return "", false
 		}
 		fired = true
-		return inputmapper.ActionVerbConsume, true
+		return ActionVerbConsume, true
 	}
 	_, err = st.screen.Update(world)
 	require.NoError(t, err)

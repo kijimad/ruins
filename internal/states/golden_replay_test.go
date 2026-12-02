@@ -226,7 +226,7 @@ var goldenCases = []struct {
 			return []es.State[w.World]{&gs.ItemActionState{}}, nil
 		},
 		steps: []replayStep{
-			{action: inputmapper.ActionVerbConsume, shot: true}, // 食べるタブへ跳んだ画
+			{action: gs.ActionVerbConsume, shot: true}, // 食べるタブへ跳んだ画
 		},
 	},
 	// ItemAction_Amount は ItemAction の置くタブで、2個以上の束の行から置く個数を選ぶ窓を開き、1つ減らした画を固定する
@@ -379,10 +379,10 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{
 			{shot: true},
-			{action: inputmapper.ActionMoveNorth},
-			{action: inputmapper.ActionMoveNorth},
-			{action: inputmapper.ActionMoveEast},
-			{action: inputmapper.ActionMoveEast, shot: true, suffix: "Away"},
+			{action: gs.ActionMoveNorth},
+			{action: gs.ActionMoveNorth},
+			{action: gs.ActionMoveEast},
+			{action: gs.ActionMoveEast, shot: true, suffix: "Away"},
 		},
 	},
 	{
@@ -704,8 +704,8 @@ var goldenCases = []struct {
 			}}, nil
 		},
 		steps: []replayStep{
-			{action: inputmapper.ActionOpenDungeonMenu}, // M でメニューを push する。反映は次フレーム
-			{shot: true}, // 押し込まれたメニューを撮る
+			{action: gs.ActionOpenDungeonMenu}, // M でメニューを push する。反映は次フレーム
+			{shot: true},                       // 押し込まれたメニューを撮る
 		},
 	},
 	// x で開く詳細モーダルの描画を固定する。個数とタイトルバーが無く、性能・性質と説明が
@@ -719,7 +719,7 @@ var goldenCases = []struct {
 			return []es.State[w.World]{&gs.ItemActionState{}}, nil
 		},
 		steps: []replayStep{
-			{action: inputmapper.ActionOpenItemDetail, shot: true}, // 調べるタブ先頭アイテムの詳細モーダルを開いた画を撮る
+			{action: gs.ActionOpenItemDetail, shot: true}, // 調べるタブ先頭アイテムの詳細モーダルを開いた画を撮る
 		},
 	},
 	// 装備選択ポップアップが実プレイ経路で開く state 遷移を固定する。装備タブで空の武器
@@ -758,7 +758,7 @@ var goldenCases = []struct {
 			{},                                     // push した装備選択メニューをシードさせる待ち手
 			{shot: true, suffix: "List"},           // 「外す」を先頭に置く候補一覧を撮る
 			{action: inputmapper.ActionMenuDown},   // 先頭「外す」から候補クレイモアへ
-			{action: inputmapper.ActionOpenItemDetail, shot: true, suffix: "Detail"}, // x で詳細を開き現装備との比較を撮る
+			{action: gs.ActionOpenItemDetail, shot: true, suffix: "Detail"}, // x で詳細を開き現装備との比較を撮る
 		},
 	},
 }

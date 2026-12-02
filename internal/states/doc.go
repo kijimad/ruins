@@ -49,7 +49,7 @@
 //
 //	var yourBindings = []keybind.Binding{
 //	    {Key: ebiten.KeyEscape, Action: inputmapper.ActionCloseMenu},
-//	    {Key: ebiten.KeyUp, Press: keybind.PressRepeat, Action: inputmapper.ActionMoveNorth},
+//	    {Key: ebiten.KeyUp, Press: keybind.PressRepeat, Action: ActionMoveNorth},
 //	}
 //
 //	func (st *YourState) Update(world w.World) (es.Transition[w.World], error) {
