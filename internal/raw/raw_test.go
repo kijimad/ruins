@@ -1374,14 +1374,16 @@ func TestNewRemainsSpec_座標から決定的に形を選ぶ(t *testing.T) {
 
 	spec, err := NewRemainsSpec(raws, "red_blood_stain", consts.Coord[consts.Tile]{X: 3, Y: 7})
 	require.NoError(t, err)
-	assert.Equal(t, &gc.Remains{}, spec.Remains)
-	assert.Equal(t, &gc.SpriteRender{
-		SpriteSheetName: remains.SpriteSheetName,
-		SpriteKey:       spec.SpriteRender.SpriteKey,
-		Depth:           rawschema.SpriteDepthRemains,
-		Shape:           rawschema.Flat,
-	}, spec.SpriteRender)
-	assert.Equal(t, i18n.Msgid(remains.Name), spec.Name.Name)
+	assert.Equal(t, gc.EntitySpec{
+		Name: &gc.Name{Name: i18n.Msgid(remains.Name)},
+		SpriteRender: &gc.SpriteRender{
+			SpriteSheetName: remains.SpriteSheetName,
+			SpriteKey:       spec.SpriteRender.SpriteKey,
+			Depth:           rawschema.SpriteDepthRemains,
+			Shape:           rawschema.Flat,
+		},
+		Remains: &gc.Remains{},
+	}, spec)
 
 	pickKeys := func(coord func(i int) consts.Coord[consts.Tile]) map[string]struct{} {
 		picked := map[string]struct{}{}
