@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryHi">96.2&nbsp;%</td>
+            <td class="headerCovTableEntryHi">97.6&nbsp;%</td>
             <td class="headerCovTableEntry">901</td>
-            <td class="headerCovTableEntry">867</td>
+            <td class="headerCovTableEntry">879</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 12:41:03</td>
+            <td class="headerValue">2026-12-02 12:48:29</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -876,23 +876,23 @@
 <span id="L814"><span class="lineNum">     814</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
 <span id="L815"><span class="lineNum">     815</span> <span class="tlaGNC">           1 :                 return rawschema.Remains{}, NewKeyNotFoundError(id, &quot;Remains&quot;)</span></span>
 <span id="L816"><span class="lineNum">     816</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L817"><span class="lineNum">     817</span> <span class="tlaUNC">           0 :         return r, nil</span></span>
+<span id="L817"><span class="lineNum">     817</span> <span class="tlaGNC">           1 :         return r, nil</span></span>
 <span id="L818"><span class="lineNum">     818</span>              : }</span>
 <span id="L819"><span class="lineNum">     819</span>              : </span>
 <span id="L820"><span class="lineNum">     820</span>              : // NewRemainsSpec は跡の行から、coord に置く跡の EntitySpec を組む。形は座標の撹拌で選び、ゲームの乱数を消費しない</span>
 <span id="L821"><span class="lineNum">     821</span>              : func NewRemainsSpec(raws rawschema.Raws, id string, coord consts.Coord[consts.Tile]) (gc.EntitySpec, error) {</span>
-<span id="L822"><span class="lineNum">     822</span> <span class="tlaUNC">           0 :         r, err := GetRemains(raws, id)</span></span>
-<span id="L823"><span class="lineNum">     823</span> <span class="tlaUNC">           0 :         if err != nil {</span></span>
-<span id="L824"><span class="lineNum">     824</span> <span class="tlaUNC">           0 :                 return gc.EntitySpec{}, err</span></span>
-<span id="L825"><span class="lineNum">     825</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L822"><span class="lineNum">     822</span> <span class="tlaGNC">           1 :         r, err := GetRemains(raws, id)</span></span>
+<span id="L823"><span class="lineNum">     823</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L824"><span class="lineNum">     824</span> <span class="tlaGNC">           1 :                 return gc.EntitySpec{}, err</span></span>
+<span id="L825"><span class="lineNum">     825</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L826"><span class="lineNum">     826</span>              :         // CUE が候補を1つ以上に縛る</span>
-<span id="L827"><span class="lineNum">     827</span> <span class="tlaUNC">           0 :         h := consts.Mix2D(0, coord.X, coord.Y)</span></span>
-<span id="L828"><span class="lineNum">     828</span> <span class="tlaUNC">           0 :         key := r.SpriteKeys[h%uint64(len(r.SpriteKeys))]</span></span>
-<span id="L829"><span class="lineNum">     829</span> <span class="tlaUNC">           0 :         return gc.EntitySpec{</span></span>
-<span id="L830"><span class="lineNum">     830</span> <span class="tlaUNC">           0 :                 Name:         &amp;gc.Name{Name: i18n.Msgid(r.Name)},</span></span>
-<span id="L831"><span class="lineNum">     831</span> <span class="tlaUNC">           0 :                 SpriteRender: &amp;gc.SpriteRender{SpriteSheetName: r.SpriteSheetName, SpriteKey: key, Depth: rawschema.SpriteDepthRemains, Shape: rawschema.Flat},</span></span>
-<span id="L832"><span class="lineNum">     832</span> <span class="tlaUNC">           0 :                 Remains:      &amp;gc.Remains{},</span></span>
-<span id="L833"><span class="lineNum">     833</span> <span class="tlaUNC">           0 :         }, nil</span></span>
+<span id="L827"><span class="lineNum">     827</span> <span class="tlaGNC">           1 :         h := consts.Mix2D(0, coord.X, coord.Y)</span></span>
+<span id="L828"><span class="lineNum">     828</span> <span class="tlaGNC">           1 :         key := r.SpriteKeys[h%uint64(len(r.SpriteKeys))]</span></span>
+<span id="L829"><span class="lineNum">     829</span> <span class="tlaGNC">           1 :         return gc.EntitySpec{</span></span>
+<span id="L830"><span class="lineNum">     830</span> <span class="tlaGNC">           1 :                 Name:         &amp;gc.Name{Name: i18n.Msgid(r.Name)},</span></span>
+<span id="L831"><span class="lineNum">     831</span> <span class="tlaGNC">           1 :                 SpriteRender: &amp;gc.SpriteRender{SpriteSheetName: r.SpriteSheetName, SpriteKey: key, Depth: rawschema.SpriteDepthRemains, Shape: rawschema.Flat},</span></span>
+<span id="L832"><span class="lineNum">     832</span> <span class="tlaGNC">           1 :                 Remains:      &amp;gc.Remains{},</span></span>
+<span id="L833"><span class="lineNum">     833</span> <span class="tlaGNC">           1 :         }, nil</span></span>
 <span id="L834"><span class="lineNum">     834</span>              : }</span>
 <span id="L835"><span class="lineNum">     835</span>              : </span>
 <span id="L836"><span class="lineNum">     836</span>              : // NewPropSpec は指定された名前の置物のEntitySpecを生成する</span>

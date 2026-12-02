@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryHi">97.3&nbsp;%</td>
+            <td class="headerCovTableEntryHi">99.1&nbsp;%</td>
             <td class="headerCovTableEntry">335</td>
-            <td class="headerCovTableEntry">326</td>
+            <td class="headerCovTableEntry">332</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 12:41:03</td>
+            <td class="headerValue">2026-12-02 12:48:29</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -363,8 +363,8 @@
 <span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;map glyph %q has glyph %q: %w&quot;, g.Id, g.Glyph, errMapGlyphNotSingleRune)</span></span>
 <span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :                 if other, ok := seen[g.Glyph]; ok {</span></span>
-<span id="L304"><span class="lineNum">     304</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;map glyph %q shares glyph %q with %q: %w&quot;, g.Id, g.Glyph, other, errMapGlyphDuplicate)</span></span>
-<span id="L305"><span class="lineNum">     305</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;map glyph %q shares glyph %q with %q: %w&quot;, g.Id, g.Glyph, other, errMapGlyphDuplicate)</span></span>
+<span id="L305"><span class="lineNum">     305</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :                 seen[g.Glyph] = g.Id</span></span>
 <span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 :                 ids[g.Id] = struct{}{}</span></span>
 <span id="L308"><span class="lineNum">     308</span>              :         }</span>
@@ -380,8 +380,8 @@
 <span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">           1 :         for _, o := range owners {</span></span>
 <span id="L319"><span class="lineNum">     319</span> <span class="tlaGNC">           1 :                 for _, id := range o.ids {</span></span>
 <span id="L320"><span class="lineNum">     320</span> <span class="tlaGNC">           1 :                         if _, ok := ids[id]; !ok {</span></span>
-<span id="L321"><span class="lineNum">     321</span> <span class="tlaUNC">           0 :                                 return fmt.Errorf(&quot;%s %q: %w&quot;, o.kind, id, errMapGlyphMissing)</span></span>
-<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 :                         }</span></span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">           1 :                                 return fmt.Errorf(&quot;%s %q: %w&quot;, o.kind, id, errMapGlyphMissing)</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">           1 :                         }</span></span>
 <span id="L323"><span class="lineNum">     323</span>              :                 }</span>
 <span id="L324"><span class="lineNum">     324</span>              :         }</span>
 <span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 :         return nil</span></span>
@@ -559,8 +559,8 @@
 <span id="L497"><span class="lineNum">     497</span>              : func validateNeedStages(raws rawschema.Raws) error {</span>
 <span id="L498"><span class="lineNum">     498</span> <span class="tlaGNC">           1 :         if hunger := PtrSlice(raws.HungerStages); len(hunger) &gt; 0 {</span></span>
 <span id="L499"><span class="lineNum">     499</span> <span class="tlaGNC">           2 :                 if !slices.ContainsFunc(hunger, func(h rawschema.HungerStage) bool { return h.From == 0 }) {</span></span>
-<span id="L500"><span class="lineNum">     500</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;hunger: %w&quot;, errNeedStageNoZero)</span></span>
-<span id="L501"><span class="lineNum">     501</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L500"><span class="lineNum">     500</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;hunger: %w&quot;, errNeedStageNoZero)</span></span>
+<span id="L501"><span class="lineNum">     501</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L502"><span class="lineNum">     502</span>              :         }</span>
 <span id="L503"><span class="lineNum">     503</span> <span class="tlaGNC">           1 :         if fatigue := PtrSlice(raws.FatigueStages); len(fatigue) &gt; 0 {</span></span>
 <span id="L504"><span class="lineNum">     504</span> <span class="tlaGNC">           2 :                 if !slices.ContainsFunc(fatigue, func(f rawschema.FatigueStage) bool { return f.From == 0 }) {</span></span>

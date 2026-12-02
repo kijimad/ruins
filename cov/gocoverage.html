@@ -111,7 +111,7 @@
 				
 				<option value="file27">github.com/kijimaD/ruins/internal/aiinput/errors.go (100.0%)</option>
 				
-				<option value="file28">github.com/kijimaD/ruins/internal/aiinput/planner.go (91.0%)</option>
+				<option value="file28">github.com/kijimaD/ruins/internal/aiinput/planner.go (89.6%)</option>
 				
 				<option value="file29">github.com/kijimaD/ruins/internal/aiinput/planner_solo.go (94.3%)</option>
 				
@@ -505,9 +505,9 @@
 				
 				<option value="file224">github.com/kijimaD/ruins/internal/raw/item_group.go (93.3%)</option>
 				
-				<option value="file225">github.com/kijimaD/ruins/internal/raw/raw.go (97.1%)</option>
+				<option value="file225">github.com/kijimaD/ruins/internal/raw/raw.go (98.2%)</option>
 				
-				<option value="file226">github.com/kijimaD/ruins/internal/raw/validate.go (98.1%)</option>
+				<option value="file226">github.com/kijimaD/ruins/internal/raw/validate.go (99.2%)</option>
 				
 				<option value="file227">github.com/kijimaD/ruins/internal/rawschema/models_gen.go (0.4%)</option>
 				
@@ -6100,7 +6100,7 @@ func calculateMoveCandidates(delta consts.Coord[consts.Tile]) []consts.Coord[con
         case dy != 0:
                 <span class="cov8" title="1">moveY := consts.Tile(1)
                 if dy &lt; 0 </span>{
-                        <span class="cov8" title="1">moveY = -1
+                        <span class="cov0" title="0">moveY = -1
 </span>                }
                 <span class="cov8" title="1">candidates = append(candidates, consts.Coord[consts.Tile]{X: 0, Y: moveY})
                 candidates = append(candidates, consts.Coord[consts.Tile]{X: 1, Y: 0})
@@ -32363,17 +32363,17 @@ func GetRemains(raws rawschema.Raws, id string) (rawschema.Remains, error) {
         <span class="cov8" title="1">if !ok </span>{
                 <span class="cov8" title="1">return rawschema.Remains{}, NewKeyNotFoundError(id, "Remains")
 </span>        }
-        <span class="cov0" title="0">return r, nil</span>
+        <span class="cov8" title="1">return r, nil</span>
 }
 
 // NewRemainsSpec は跡の行から、coord に置く跡の EntitySpec を組む。形は座標の撹拌で選び、ゲームの乱数を消費しない
 func NewRemainsSpec(raws rawschema.Raws, id string, coord consts.Coord[consts.Tile]) (gc.EntitySpec, error) {
-        <span class="cov0" title="0">r, err := GetRemains(raws, id)
+        <span class="cov8" title="1">r, err := GetRemains(raws, id)
         if err != nil </span>{
-                <span class="cov0" title="0">return gc.EntitySpec{}, err
+                <span class="cov8" title="1">return gc.EntitySpec{}, err
 </span>        }
         // CUE が候補を1つ以上に縛る
-        <span class="cov0" title="0">h := consts.Mix2D(0, coord.X, coord.Y)
+        <span class="cov8" title="1">h := consts.Mix2D(0, coord.X, coord.Y)
         key := r.SpriteKeys[h%uint64(len(r.SpriteKeys))]
         return gc.EntitySpec{
                 Name:         &amp;gc.Name{Name: i18n.Msgid(r.Name)},
@@ -33224,7 +33224,7 @@ func validateMapGlyphReferences(raws rawschema.Raws) error {
                         <span class="cov8" title="1">return fmt.Errorf("map glyph %q has glyph %q: %w", g.Id, g.Glyph, errMapGlyphNotSingleRune)
 </span>                }
                 <span class="cov8" title="1">if other, ok := seen[g.Glyph]; ok </span>{
-                        <span class="cov0" title="0">return fmt.Errorf("map glyph %q shares glyph %q with %q: %w", g.Id, g.Glyph, other, errMapGlyphDuplicate)
+                        <span class="cov8" title="1">return fmt.Errorf("map glyph %q shares glyph %q with %q: %w", g.Id, g.Glyph, other, errMapGlyphDuplicate)
 </span>                }
                 <span class="cov8" title="1">seen[g.Glyph] = g.Id
                 ids[g.Id] = struct{}{}</span>
@@ -33241,7 +33241,7 @@ func validateMapGlyphReferences(raws rawschema.Raws) error {
         <span class="cov8" title="1">for _, o := range owners </span>{
                 <span class="cov8" title="1">for _, id := range o.ids </span>{
                         <span class="cov8" title="1">if _, ok := ids[id]; !ok </span>{
-                                <span class="cov0" title="0">return fmt.Errorf("%s %q: %w", o.kind, id, errMapGlyphMissing)
+                                <span class="cov8" title="1">return fmt.Errorf("%s %q: %w", o.kind, id, errMapGlyphMissing)
 </span>                        }
                 }
         }
@@ -33420,7 +33420,7 @@ func validateGrounds(raws rawschema.Raws) error {
 func validateNeedStages(raws rawschema.Raws) error {
         <span class="cov8" title="1">if hunger := PtrSlice(raws.HungerStages); len(hunger) &gt; 0 </span>{
                 <span class="cov8" title="1">if !slices.ContainsFunc(hunger, func(h rawschema.HungerStage) bool </span>{ <span class="cov8" title="1">return h.From == 0 }</span>) {
-                        <span class="cov0" title="0">return fmt.Errorf("hunger: %w", errNeedStageNoZero)
+                        <span class="cov8" title="1">return fmt.Errorf("hunger: %w", errNeedStageNoZero)
 </span>                }
         }
         <span class="cov8" title="1">if fatigue := PtrSlice(raws.FatigueStages); len(fatigue) &gt; 0 </span>{
