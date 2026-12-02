@@ -18,7 +18,7 @@ func TestNavHint(t *testing.T) {
 	t.Parallel()
 
 	detail := []Binding{
-		{Key: ebiten.KeyX, Shift: ShiftForbidden, Action: inputmapper.ActionOpenItemDetail, Label: "Details"},
+		{Key: ebiten.KeyX, Shift: ShiftForbidden, Action: inputmapper.ActionID("open_item_detail"), Label: "Details"},
 	}
 
 	t.Run("表の順に並べ閉じる操作を末尾へ回す", func(t *testing.T) {
@@ -42,7 +42,7 @@ func TestNavHint(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		got := NavHint(world, []Binding{
-			{Key: ebiten.KeyX, Shift: ShiftRequired, Action: inputmapper.ActionVerbExamine, Label: "Inspect"},
+			{Key: ebiten.KeyX, Shift: ShiftRequired, Action: inputmapper.ActionID("verb_examine"), Label: "Inspect"},
 		})
 
 		assert.Equal(t, consts.IconKeyShift+string(consts.IconKeyAlphaBase+'x'-'a')+" Inspect", got)
@@ -66,11 +66,11 @@ func TestKeyLabel_キーキャップ表記(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 
 	handSlots := []Binding{
-		{Key: ebiten.Key1, Action: inputmapper.ActionSwitchHandSlot1, Label: "Hand slot"},
-		{Key: ebiten.Key2, Action: inputmapper.ActionSwitchHandSlot2, Label: "Hand slot"},
-		{Key: ebiten.Key3, Action: inputmapper.ActionSwitchHandSlot3, Label: "Hand slot"},
-		{Key: ebiten.Key4, Action: inputmapper.ActionSwitchHandSlot4, Label: "Hand slot"},
-		{Key: ebiten.Key5, Action: inputmapper.ActionSwitchHandSlot5, Label: "Hand slot"},
+		{Key: ebiten.Key1, Action: inputmapper.ActionID("switch_hand_slot_1"), Label: "Hand slot"},
+		{Key: ebiten.Key2, Action: inputmapper.ActionID("switch_hand_slot_2"), Label: "Hand slot"},
+		{Key: ebiten.Key3, Action: inputmapper.ActionID("switch_hand_slot_3"), Label: "Hand slot"},
+		{Key: ebiten.Key4, Action: inputmapper.ActionID("switch_hand_slot_4"), Label: "Hand slot"},
+		{Key: ebiten.Key5, Action: inputmapper.ActionID("switch_hand_slot_5"), Label: "Hand slot"},
 	}
 	entries := HintEntries(world, handSlots)
 	require.Len(t, entries, 1, "同じラベルの連続行は1項目にまとまる")

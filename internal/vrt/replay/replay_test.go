@@ -99,9 +99,9 @@ func TestPlayScenario_詳細モーダル表示中も駆動する(t *testing.T) {
 			return []es.State[w.World]{&states.MainMenuState{}, &states.ItemActionState{}}
 		},
 		[]inputmapper.ActionID{
-			inputmapper.ActionOpenItemDetail, // 調べるタブ先頭アイテムの詳細モーダルを開く
-			inputmapper.ActionMenuCancel,     // 表示中の詳細モーダルへ届き、閉じる
-			inputmapper.ActionMenuCancel,     // メニュー本体へ届き、ItemAction を Pop する
+			states.ActionOpenItemDetail,  // 調べるタブ先頭アイテムの詳細モーダルを開く
+			inputmapper.ActionMenuCancel, // 表示中の詳細モーダルへ届き、閉じる
+			inputmapper.ActionMenuCancel, // メニュー本体へ届き、ItemAction を Pop する
 		},
 		nil,
 	)
@@ -126,9 +126,9 @@ func TestPlayScenario_ダンジョンをAction列で駆動する(t *testing.T) {
 			}}
 		},
 		[]inputmapper.ActionID{
-			inputmapper.ActionOpenDungeonMenu, // ダンジョンメニューを push する
-			replay.NoInput,                    // 積まれたメニューのタブ登録を待つ
-			inputmapper.ActionMenuCancel,      // メニューを閉じて pop する
+			states.ActionOpenDungeonMenu, // ダンジョンメニューを push する
+			replay.NoInput,               // 積まれたメニューのタブ登録を待つ
+			inputmapper.ActionMenuCancel, // メニューを閉じて pop する
 		},
 		nil,
 	)

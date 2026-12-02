@@ -67,11 +67,11 @@ func (st *CraftMenuState) KeyBindings() []keybind.Binding {
 // DoAction はActionを実行する
 func (st *CraftMenuState) DoAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
 	switch action {
-	case inputmapper.ActionOpenDebugMenu:
+	case ActionOpenDebugMenu:
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewDebugMenuState}}, nil
 	case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
 		return es.Transition[w.World]{Type: es.TransPop}, nil
-	case inputmapper.ActionOpenItemDetail:
+	case ActionOpenItemDetail:
 		st.detail.Open(world)
 	case inputmapper.ActionMenuSelect:
 		if err := st.craftSelected(world); err != nil {

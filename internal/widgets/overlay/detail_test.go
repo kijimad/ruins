@@ -101,7 +101,7 @@ func TestDetailHandleAction_未対応アクションは何もしない(t *testin
 	d := NewDetail(func(_ w.World) (DetailContent, bool) { return DetailContent{Name: "回復薬"}, true })
 	d.Open(world)
 
-	err := d.HandleAction(world, inputmapper.ActionWait)
+	err := d.HandleAction(world, inputmapper.ActionID("wait"))
 
 	require.NoError(t, err)
 	assert.True(t, d.Active(), "未対応アクションでは閉じない")

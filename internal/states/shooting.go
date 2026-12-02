@@ -94,7 +94,7 @@ var targetingBindings = []keybind.Binding{
 	{Key: ebiten.KeyEscape, Action: inputmapper.ActionCloseMenu},
 	{Key: ebiten.KeyTab, Shift: keybind.ShiftRequired, Action: inputmapper.ActionMenuTabPrev},
 	{Key: ebiten.KeyTab, Action: inputmapper.ActionMenuTabNext},
-	{Key: ebiten.KeyEnter, Action: inputmapper.ActionShoot},
+	{Key: ebiten.KeyEnter, Action: ActionShoot},
 }
 
 // doAction はActionIDを実行する
@@ -115,7 +115,7 @@ func (st *TargetingState) doAction(world w.World, action inputmapper.ActionID) (
 			st.updateTargetCache(world)
 		}
 
-	case inputmapper.ActionShoot:
+	case ActionShoot:
 		if len(st.enemies) > 0 {
 			playerEntity, err := query.GetPlayerEntity(world)
 			if err != nil {
@@ -285,7 +285,7 @@ func (st *TargetingState) drawTargetInfo(world w.World, target ecs.Entity, drawT
 type ShootMode struct{}
 
 // shootBindings は射撃の束縛。狙う画面の共通の束縛に、R のリロードを足す
-var shootBindings = append(slices.Clone(targetingBindings), keybind.Binding{Key: ebiten.KeyR, Action: inputmapper.ActionReload})
+var shootBindings = append(slices.Clone(targetingBindings), keybind.Binding{Key: ebiten.KeyR, Action: ActionReload})
 
 func (ShootMode) bindings() []keybind.Binding { return shootBindings }
 
@@ -303,7 +303,7 @@ func (ShootMode) execute(world w.World, player, target ecs.Entity) error {
 }
 
 func (ShootMode) handle(world w.World, player ecs.Entity, action inputmapper.ActionID) (bool, error) {
-	if action != inputmapper.ActionReload {
+	if action != ActionReload {
 		return false, nil
 	}
 	_, err := activity.Execute(activity.NewReloadActivity(player, world), player, world)

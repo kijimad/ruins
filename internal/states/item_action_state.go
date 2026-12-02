@@ -68,7 +68,7 @@ var verbList = []itemVerb{
 		KeyHint: "X",
 		Key:     ebiten.KeyX,
 		Shift:   keybind.ShiftRequired,
-		Action:  inputmapper.ActionVerbExamine,
+		Action:  ActionVerbExamine,
 		Accept:  func(_ w.World, _ ecs.Entity) bool { return true },
 		Exec:    nil,
 	},
@@ -78,7 +78,7 @@ var verbList = []itemVerb{
 		KeyHint: "d",
 		Key:     ebiten.KeyD,
 		Shift:   keybind.ShiftForbidden,
-		Action:  inputmapper.ActionVerbPlace,
+		Action:  ActionVerbPlace,
 		// 装着アイテムは設備画面からのみ装着する。素で落とすと展開空間外に設備が残るので落とさせない
 		Accept: func(world w.World, entity ecs.Entity) bool { return !world.Components.Deployable.Has(entity) },
 		Exec: func(world w.World, entity ecs.Entity) (es.Transition[w.World], error) {
@@ -91,7 +91,7 @@ var verbList = []itemVerb{
 		Label:   "Eat",
 		KeyHint: "e",
 		Key:     ebiten.KeyE,
-		Action:  inputmapper.ActionVerbConsume,
+		Action:  ActionVerbConsume,
 		Accept:  activity.CanEat,
 		Exec:    execEat,
 	},
@@ -100,7 +100,7 @@ var verbList = []itemVerb{
 		Label:   "Read",
 		KeyHint: "r",
 		Key:     ebiten.KeyR,
-		Action:  inputmapper.ActionVerbRead,
+		Action:  ActionVerbRead,
 		Accept:  func(world w.World, entity ecs.Entity) bool { return world.Components.Book.Has(entity) },
 		Exec:    execRead,
 	},
@@ -110,7 +110,7 @@ var verbList = []itemVerb{
 		KeyHint: "t",
 		Key:     ebiten.KeyT,
 		Shift:   keybind.ShiftForbidden,
-		Action:  inputmapper.ActionVerbUse,
+		Action:  ActionVerbUse,
 		Accept:  acceptUse,
 		Exec:    execUse,
 	},
@@ -120,7 +120,7 @@ var verbList = []itemVerb{
 		KeyHint: "T",
 		Key:     ebiten.KeyT,
 		Shift:   keybind.ShiftRequired,
-		Action:  inputmapper.ActionVerbThrow,
+		Action:  ActionVerbThrow,
 		Accept:  query.CanThrow,
 		Exec:    execThrow,
 	},
@@ -130,7 +130,7 @@ var verbList = []itemVerb{
 		KeyHint: "D",
 		Key:     ebiten.KeyD,
 		Shift:   keybind.ShiftRequired,
-		Action:  inputmapper.ActionVerbDisassemble,
+		Action:  ActionVerbDisassemble,
 		Accept:  acceptDisassemble,
 		Exec:    execDisassemble,
 	},
@@ -307,7 +307,7 @@ func (st *ItemActionState) DoAction(world w.World, action inputmapper.ActionID) 
 	switch action {
 	case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
 		return es.Transition[w.World]{Type: es.TransPop}, nil
-	case inputmapper.ActionOpenItemDetail:
+	case ActionOpenItemDetail:
 		st.detail.Open(world)
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	case inputmapper.ActionMenuSelect:

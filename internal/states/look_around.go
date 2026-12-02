@@ -74,10 +74,10 @@ func (st *LookAroundState) Update(world w.World) (es.Transition[w.World], error)
 // lookAroundBindings は見回しモードの束縛表。矢印でカーソルを動かし、Esc で閉じる
 var lookAroundBindings = []keybind.Binding{
 	{Key: ebiten.KeyEscape, Action: inputmapper.ActionCloseMenu},
-	{Key: ebiten.KeyUp, Action: inputmapper.ActionMoveNorth},
-	{Key: ebiten.KeyDown, Action: inputmapper.ActionMoveSouth},
-	{Key: ebiten.KeyLeft, Action: inputmapper.ActionMoveWest},
-	{Key: ebiten.KeyRight, Action: inputmapper.ActionMoveEast},
+	{Key: ebiten.KeyUp, Action: ActionMoveNorth},
+	{Key: ebiten.KeyDown, Action: ActionMoveSouth},
+	{Key: ebiten.KeyLeft, Action: ActionMoveWest},
+	{Key: ebiten.KeyRight, Action: ActionMoveEast},
 }
 
 // doAction はActionIDを実行する
@@ -85,13 +85,13 @@ func (st *LookAroundState) doAction(world w.World, action inputmapper.ActionID) 
 	switch action {
 	case inputmapper.ActionCloseMenu:
 		return es.Transition[w.World]{Type: es.TransPop}, nil
-	case inputmapper.ActionMoveNorth:
+	case ActionMoveNorth:
 		st.moveCursor(world, gc.DirectionUp)
-	case inputmapper.ActionMoveSouth:
+	case ActionMoveSouth:
 		st.moveCursor(world, gc.DirectionDown)
-	case inputmapper.ActionMoveWest:
+	case ActionMoveWest:
 		st.moveCursor(world, gc.DirectionLeft)
-	case inputmapper.ActionMoveEast:
+	case ActionMoveEast:
 		st.moveCursor(world, gc.DirectionRight)
 	default:
 		return es.Transition[w.World]{}, fmt.Errorf("unsupported action: %s", action)

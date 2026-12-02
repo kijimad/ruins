@@ -6,7 +6,6 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
-	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -32,7 +31,7 @@ func TestDungeonState_DoAction_拾得は継続アクティビティ中に中断�
 	require.True(t, query.HasActivity(world, player), "前提: 継続アクティビティ中")
 
 	st := &DungeonState{}
-	tr, err := st.DoAction(world, inputmapper.ActionPickup)
+	tr, err := st.DoAction(world, ActionPickup)
 	require.NoError(t, err)
 
 	assert.Equal(t, es.TransNone, tr.Type)
@@ -49,7 +48,7 @@ func TestDungeonState_DoAction_ShiftGは品物が1つでも拾うメニューを
 	require.NoError(t, err)
 	st := &DungeonState{}
 
-	tr, err := st.DoAction(world, inputmapper.ActionPickupMenu)
+	tr, err := st.DoAction(world, ActionPickupMenu)
 	require.NoError(t, err)
 
 	assert.Equal(t, es.TransPush, tr.Type, "すぐ拾わずにメニューを開く")
@@ -63,12 +62,12 @@ func TestDungeonState_DoAction_数字キーで手持ち欄を選び装備中の�
 	require.NoError(t, err)
 	st := &DungeonState{}
 
-	_, err = st.DoAction(world, inputmapper.ActionSwitchHandSlot2)
+	_, err = st.DoAction(world, ActionSwitchHandSlot2)
 	require.NoError(t, err)
 	assert.Equal(t, gc.SlotHand2, query.GetHandSelection(world).Slot)
 	assert.Equal(t, []string{}, query.GetGameLog(world).GetHistory(), "空きスロットでは何も出さない")
 
-	_, err = st.DoAction(world, inputmapper.ActionSwitchHandSlot1)
+	_, err = st.DoAction(world, ActionSwitchHandSlot1)
 	require.NoError(t, err)
 	assert.Equal(t, gc.SlotHand1, query.GetHandSelection(world).Slot)
 	assert.Equal(t, []string{"Readied Torch."}, query.GetGameLog(world).GetHistory(), "初期装備の松明を構える")

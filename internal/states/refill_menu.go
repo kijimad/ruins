@@ -99,7 +99,7 @@ func (st *RefillMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 	switch action {
 	case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
 		return es.Transition[w.World]{Type: es.TransPop}, nil
-	case inputmapper.ActionOpenItemDetail:
+	case ActionOpenItemDetail:
 		st.detail.Open(world)
 	case inputmapper.ActionMenuSelect:
 		tabIndex, row, ok := st.selected()

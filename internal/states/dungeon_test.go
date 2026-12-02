@@ -40,14 +40,14 @@ func TestDoActionUIActions(t *testing.T) {
 	}{
 		{
 			name:           "ダンジョンメニューを開く",
-			action:         inputmapper.ActionOpenDungeonMenu,
+			action:         ActionOpenDungeonMenu,
 			expectedType:   es.TransPush,
 			shouldHaveFunc: true,
 			expectedState:  &ChoiceMenuState{},
 		},
 		{
 			name:           "所持品を開く",
-			action:         inputmapper.ActionOpenInventory,
+			action:         ActionOpenInventory,
 			expectedType:   es.TransPush,
 			shouldHaveFunc: true,
 			expectedState:  &ItemActionState{},
@@ -96,10 +96,10 @@ func TestDoActionMovementActions(t *testing.T) {
 		expectedDeltaX int
 		expectedDeltaY int
 	}{
-		{inputmapper.ActionMoveNorth, 0, -1},
-		{inputmapper.ActionMoveSouth, 0, 1},
-		{inputmapper.ActionMoveEast, 1, 0},
-		{inputmapper.ActionMoveWest, -1, 0},
+		{ActionMoveNorth, 0, -1},
+		{ActionMoveSouth, 0, 1},
+		{ActionMoveEast, 1, 0},
+		{ActionMoveWest, -1, 0},
 	}
 
 	for _, tt := range tests {
@@ -153,21 +153,21 @@ func TestDoActionTurnManagement(t *testing.T) {
 	}{
 		{
 			name:          "プレイヤーターン中のUI操作",
-			action:        inputmapper.ActionOpenDungeonMenu,
+			action:        ActionOpenDungeonMenu,
 			turnPhase:     gc.TurnPhasePlayer,
 			expectedTrans: es.TransPush,
 			isUIAction:    true,
 		},
 		{
 			name:          "AIターン中のUI操作",
-			action:        inputmapper.ActionOpenDungeonMenu,
+			action:        ActionOpenDungeonMenu,
 			turnPhase:     gc.TurnPhaseAI,
 			expectedTrans: es.TransPush,
 			isUIAction:    true,
 		},
 		{
 			name:             "プレイヤーターン中の移動",
-			action:           inputmapper.ActionMoveNorth,
+			action:           ActionMoveNorth,
 			turnPhase:        gc.TurnPhasePlayer,
 			expectedTrans:    es.TransNone,
 			isMoveAction:     true,
@@ -175,7 +175,7 @@ func TestDoActionTurnManagement(t *testing.T) {
 		},
 		{
 			name:             "AIターン中の移動（実行されない）",
-			action:           inputmapper.ActionMoveNorth,
+			action:           ActionMoveNorth,
 			turnPhase:        gc.TurnPhaseAI,
 			expectedTrans:    es.TransNone,
 			isMoveAction:     true,
@@ -240,10 +240,10 @@ func TestDungeonBindings_Cardinal(t *testing.T) {
 		key      ebiten.Key
 		expected inputmapper.ActionID
 	}{
-		{"上矢印", ebiten.KeyUp, inputmapper.ActionMoveNorth},
-		{"下矢印", ebiten.KeyDown, inputmapper.ActionMoveSouth},
-		{"左矢印", ebiten.KeyLeft, inputmapper.ActionMoveWest},
-		{"右矢印", ebiten.KeyRight, inputmapper.ActionMoveEast},
+		{"上矢印", ebiten.KeyUp, ActionMoveNorth},
+		{"下矢印", ebiten.KeyDown, ActionMoveSouth},
+		{"左矢印", ebiten.KeyLeft, ActionMoveWest},
+		{"右矢印", ebiten.KeyRight, ActionMoveEast},
 	}
 
 	for _, tt := range tests {
@@ -271,8 +271,8 @@ func TestDungeonBindings_WASDは動詞のキー(t *testing.T) {
 	}
 
 	assert.Equal(t, map[string]inputmapper.ActionID{
-		"S": inputmapper.ActionAttack,
-		"D": inputmapper.ActionVerbPlace,
+		"S": ActionAttack,
+		"D": ActionVerbPlace,
 	}, got)
 }
 
@@ -288,7 +288,7 @@ func TestDungeonBindings_同時押しは片方だけ効く(t *testing.T) {
 	action, ok := keybind.Convert(mock, dungeonTable)
 	assert.True(t, ok)
 	// 表で先にある方向、つまり上が返る
-	assert.Equal(t, inputmapper.ActionMoveNorth, action)
+	assert.Equal(t, ActionMoveNorth, action)
 }
 
 // TestDungeonBindings_視点回転 は Z/C が回転 Action に変換されることを検証する。
@@ -301,8 +301,8 @@ func TestDungeonBindings_視点回転(t *testing.T) {
 		key      ebiten.Key
 		expected inputmapper.ActionID
 	}{
-		{"Zで反時計回り", ebiten.KeyZ, inputmapper.ActionRotateLeft},
-		{"Cで時計回り", ebiten.KeyC, inputmapper.ActionRotateRight},
+		{"Zで反時計回り", ebiten.KeyZ, ActionRotateLeft},
+		{"Cで時計回り", ebiten.KeyC, ActionRotateRight},
 	}
 
 	for _, tt := range tests {
@@ -331,12 +331,12 @@ func TestDoActionRotate_回してから直進で斜めに動く(t *testing.T) {
 	state := &DungeonState{}
 
 	// 反時計回りに45度回す。回転はターンを消費しない
-	transition, err := state.DoAction(world, inputmapper.ActionRotateLeft)
+	transition, err := state.DoAction(world, ActionRotateLeft)
 	require.NoError(t, err)
 	assert.Equal(t, es.TransNone, transition.Type)
 
 	// 画面上方向への直進が、回したカメラでは world の左上へスナップする
-	_, err = state.DoAction(world, inputmapper.ActionMoveNorth)
+	_, err = state.DoAction(world, ActionMoveNorth)
 	require.NoError(t, err)
 
 	grid := world.Components.GridElement.Get(playerEntity)
@@ -368,7 +368,7 @@ func TestDoActionUIActionsAlwaysWork(t *testing.T) {
 			state := &DungeonState{}
 
 			// UI系アクションを実行
-			transition, err := state.DoAction(world, inputmapper.ActionOpenDungeonMenu)
+			transition, err := state.DoAction(world, ActionOpenDungeonMenu)
 			require.NoError(t, err, "DoActionがエラーを返しました")
 
 			// どのターンフェーズでもTransPushを返すべき
@@ -475,6 +475,6 @@ func TestDungeonBindings_ヘルプとデバッグのSlash共有(t *testing.T) {
 		action, ok := keybind.Convert(mock, dungeonDebugTable)
 
 		assert.True(t, ok)
-		assert.Equal(t, inputmapper.ActionOpenDebugMenu, action)
+		assert.Equal(t, ActionOpenDebugMenu, action)
 	})
 }

@@ -66,10 +66,10 @@ func directionOptions(world w.World, a directionAction) ([]directionOption, erro
 	origin := world.Components.GridElement.Get(player).Coord
 	var options []directionOption
 	for _, o := range []directionOption{
-		{action: inputmapper.ActionMoveNorth, tile: origin.Add(gc.RotateScreenDir(gc.DirectionUp, yaw).GetDelta())},
-		{action: inputmapper.ActionMoveSouth, tile: origin.Add(gc.RotateScreenDir(gc.DirectionDown, yaw).GetDelta())},
-		{action: inputmapper.ActionMoveWest, tile: origin.Add(gc.RotateScreenDir(gc.DirectionLeft, yaw).GetDelta())},
-		{action: inputmapper.ActionMoveEast, tile: origin.Add(gc.RotateScreenDir(gc.DirectionRight, yaw).GetDelta())},
+		{action: ActionMoveNorth, tile: origin.Add(gc.RotateScreenDir(gc.DirectionUp, yaw).GetDelta())},
+		{action: ActionMoveSouth, tile: origin.Add(gc.RotateScreenDir(gc.DirectionDown, yaw).GetDelta())},
+		{action: ActionMoveWest, tile: origin.Add(gc.RotateScreenDir(gc.DirectionLeft, yaw).GetDelta())},
+		{action: ActionMoveEast, tile: origin.Add(gc.RotateScreenDir(gc.DirectionRight, yaw).GetDelta())},
 	} {
 		if a.accepts(world, o.tile) {
 			options = append(options, o)
@@ -102,10 +102,10 @@ func (st *DirectionSelectState) OnStop(_ w.World) error { return nil }
 // directionSelectBindings は方向選択の束縛表
 var directionSelectBindings = []keybind.Binding{
 	{Key: ebiten.KeyEscape, Action: inputmapper.ActionCloseMenu},
-	{Key: ebiten.KeyUp, Action: inputmapper.ActionMoveNorth},
-	{Key: ebiten.KeyDown, Action: inputmapper.ActionMoveSouth},
-	{Key: ebiten.KeyLeft, Action: inputmapper.ActionMoveWest},
-	{Key: ebiten.KeyRight, Action: inputmapper.ActionMoveEast},
+	{Key: ebiten.KeyUp, Action: ActionMoveNorth},
+	{Key: ebiten.KeyDown, Action: ActionMoveSouth},
+	{Key: ebiten.KeyLeft, Action: ActionMoveWest},
+	{Key: ebiten.KeyRight, Action: ActionMoveEast},
 }
 
 // Update はステートの更新処理
