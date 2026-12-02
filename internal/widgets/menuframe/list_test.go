@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/testutil"
 
 	"github.com/stretchr/testify/assert"
@@ -13,6 +12,7 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 )
 
 // RenderList の検証はツリー構造で行う。CollectLabels は描画せず Value を集めるだけなので
@@ -28,7 +28,7 @@ func labelsOf(items []uicore.Drawable) []string {
 
 func TestRenderMenuListUI_Indentは行全体を字下げする(t *testing.T) {
 	t.Parallel()
-	res := resources.UIResources{Text: &resources.TextResources{}}
+	res := uiresource.UIResources{Text: &uiresource.TextResources{}}
 	cols := styled.Cols(styled.Name())
 
 	// itemIndex に負値を渡し選択を持たせず、字下げの有無だけを見る
@@ -48,7 +48,7 @@ func TestRenderMenuListUI_無効行も描画されラベルは残る(t *testing.
 		{Cells: styled.TextCells("有効")},
 		{Cells: styled.TextCells("無効"), Disabled: true},
 	}
-	items, _ := RenderList(-1, rows, styled.Cols(styled.Name()), ListOpts{ItemsPerPage: 10}, resources.UIResources{Text: &resources.TextResources{}})
+	items, _ := RenderList(-1, rows, styled.Cols(styled.Name()), ListOpts{ItemsPerPage: 10}, uiresource.UIResources{Text: &uiresource.TextResources{}})
 	assert.Equal(t, []string{"有効", "無効"}, labelsOf(items), "無効行も消えず淡色で描く")
 }
 
@@ -59,7 +59,7 @@ func TestRenderMenuListUI_単一ページは見出しと行を並べる(t *testi
 		{Cells: styled.TextCells("項目A")},
 		{Cells: styled.TextCells("項目B")},
 	}
-	items, _ := RenderList(1, rows, styled.Cols(styled.Name()), ListOpts{ItemsPerPage: 10}, resources.UIResources{Text: &resources.TextResources{}})
+	items, _ := RenderList(1, rows, styled.Cols(styled.Name()), ListOpts{ItemsPerPage: 10}, uiresource.UIResources{Text: &uiresource.TextResources{}})
 	labels := labelsOf(items)
 
 	assert.Equal(t, []string{"見出し", "項目A", "項目B"}, labels)
@@ -71,7 +71,7 @@ func TestRenderMenuListUI_多数行はページ送りし空行で高さを保つ
 	for i := range rows {
 		rows[i] = Row{Cells: styled.TextCells(fmt.Sprintf("Item %d", i+1))}
 	}
-	items, pager := RenderList(0, rows, styled.Cols(styled.Name()), ListOpts{ItemsPerPage: 10}, resources.UIResources{Text: &resources.TextResources{}})
+	items, pager := RenderList(0, rows, styled.Cols(styled.Name()), ListOpts{ItemsPerPage: 10}, uiresource.UIResources{Text: &uiresource.TextResources{}})
 	labels := labelsOf(items)
 
 	// 先頭ページの10件だけが出て、2ページ目の行は出ない
@@ -89,7 +89,7 @@ func TestRenderMenuListUI_最終ページの余りは空行で埋めて高さを
 		rows[i] = Row{Cells: styled.TextCells(fmt.Sprintf("Item %d", i+1))}
 	}
 	// itemIndex=22 は3ページ目に属し、3ページ目は Item21〜25 の5件しかない
-	items, pager := RenderList(22, rows, styled.Cols(styled.Name()), ListOpts{ItemsPerPage: 10}, resources.UIResources{Text: &resources.TextResources{}})
+	items, pager := RenderList(22, rows, styled.Cols(styled.Name()), ListOpts{ItemsPerPage: 10}, uiresource.UIResources{Text: &uiresource.TextResources{}})
 	labels := labelsOf(items)
 
 	assert.Equal(t, []string{
@@ -103,7 +103,7 @@ func TestRenderMenuListUI_列見出し行は各行のHeader行とは別に先頭
 	t.Parallel()
 	rows := []Row{{Cells: styled.TextCells("項目A")}}
 	opts := ListOpts{HeaderRow: []string{"名前"}, ItemsPerPage: 10}
-	items, _ := RenderList(-1, rows, styled.Cols(styled.Name()), opts, resources.UIResources{Text: &resources.TextResources{}})
+	items, _ := RenderList(-1, rows, styled.Cols(styled.Name()), opts, uiresource.UIResources{Text: &uiresource.TextResources{}})
 
 	assert.Equal(t, []string{"名前", "項目A"}, labelsOf(items), "opts.HeaderRowは表の先頭に一度だけ出る列見出し")
 }
@@ -111,14 +111,14 @@ func TestRenderMenuListUI_列見出し行は各行のHeader行とは別に先頭
 func TestRenderMenuListUI_行が無いときはEmptyTextを表示する(t *testing.T) {
 	t.Parallel()
 	opts := ListOpts{EmptyText: "アイテムがありません", ItemsPerPage: 10}
-	items, _ := RenderList(-1, nil, styled.Cols(styled.Name()), opts, resources.UIResources{Text: &resources.TextResources{}})
+	items, _ := RenderList(-1, nil, styled.Cols(styled.Name()), opts, uiresource.UIResources{Text: &uiresource.TextResources{}})
 
 	assert.Equal(t, []string{"アイテムがありません"}, labelsOf(items))
 }
 
 func TestRenderMenuListUI_行が無くEmptyText未指定なら何も出さない(t *testing.T) {
 	t.Parallel()
-	items, pager := RenderList(-1, nil, styled.Cols(styled.Name()), ListOpts{ItemsPerPage: 10}, resources.UIResources{Text: &resources.TextResources{}})
+	items, pager := RenderList(-1, nil, styled.Cols(styled.Name()), ListOpts{ItemsPerPage: 10}, uiresource.UIResources{Text: &uiresource.TextResources{}})
 
 	assert.Empty(t, items)
 	assert.Empty(t, pager)
@@ -126,7 +126,7 @@ func TestRenderMenuListUI_行が無くEmptyText未指定なら何も出さない
 
 func TestSelectionRow_中身を持たず意匠だけの行を返す(t *testing.T) {
 	t.Parallel()
-	res := resources.UIResources{Text: &resources.TextResources{}}
+	res := uiresource.UIResources{Text: &uiresource.TextResources{}}
 
 	row := SelectionRow(res, false)
 

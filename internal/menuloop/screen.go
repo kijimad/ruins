@@ -14,10 +14,10 @@ import (
 	"github.com/kijimaD/ruins/internal/hooks"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
@@ -63,7 +63,7 @@ type Model[P any] interface {
 	Fetch(world w.World) (P, error)
 	Menu(props P) MenuConfig
 	// ViewUI は props とカーソルから本体を uicore のツリーへ組み、画面へ配置済みで返す
-	ViewUI(world w.World, props P, cursor Selection, res resources.UIResources) uicore.Drawable
+	ViewUI(world w.World, props P, cursor Selection, res uiresource.UIResources) uicore.Drawable
 }
 
 // KeyBindings は共通キーに加える独自キーを持つ state が満たす任意契約。キーと Action の

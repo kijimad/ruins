@@ -11,7 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/loader"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/resources"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/stretchr/testify/require"
 )
@@ -153,9 +153,9 @@ var uiResPool sync.Pool
 
 // borrowUIResources はプールから UIResources を借り、テスト終了時に返す。
 // 空なら独立したフェイス一式を構築する
-func borrowUIResources(tb testing.TB) resources.UIResources {
+func borrowUIResources(tb testing.TB) uiresource.UIResources {
 	tb.Helper()
-	uir, ok := uiResPool.Get().(*resources.UIResources)
+	uir, ok := uiResPool.Get().(*uiresource.UIResources)
 	if !ok {
 		fresh, err := loader.LoadUIResources()
 		require.NoError(tb, err)

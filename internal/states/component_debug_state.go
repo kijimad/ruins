@@ -10,10 +10,10 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -119,7 +119,7 @@ func (st *ComponentDebugState) Menu(props ComponentDebugProps) menuloop.MenuConf
 // ================
 
 // ViewUI はコンポーネント数の2列表をタブ帯なしのモーダルに組む。
-func (st *ComponentDebugState) ViewUI(world w.World, props ComponentDebugProps, cursor menuloop.Selection, res resources.UIResources) uicore.Drawable {
+func (st *ComponentDebugState) ViewUI(world w.World, props ComponentDebugProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
 	cols := styled.Cols(styled.Name(), styled.Num())
 	rows := make([]menuframe.Row, len(props.Items))
 	for i, it := range props.Items {

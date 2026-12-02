@@ -5,17 +5,17 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 )
 
 func TestSplitList_一覧を単一ページの縦積みで返す(t *testing.T) {
 	t.Parallel()
 
-	res := resources.UIResources{Text: &resources.TextResources{}}
+	res := uiresource.UIResources{Text: &uiresource.TextResources{}}
 	rows := []Row{
 		{Cells: styled.TextCells("項目A")},
 		{Cells: styled.TextCells("項目B")},

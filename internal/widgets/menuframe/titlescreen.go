@@ -3,10 +3,10 @@ package menuframe
 import (
 	"image"
 
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
@@ -21,7 +21,7 @@ const (
 // TitleScreen は背景を透かすタイトル画面を組む。メニューを右下へ置き、その下に版などの注記を右寄せで積む。
 // 背景の左下に炎があるので、メニューは右へ寄せる。パネル背景は付けない。
 // 寸法と余白は部品が持ち、画面は項目と注記の文言だけを渡す。
-func TitleScreen(world w.World, res resources.UIResources, itemIndex int, rows []Row, notes []string) uicore.Widget {
+func TitleScreen(world w.World, res uiresource.UIResources, itemIndex int, rows []Row, notes []string) uicore.Widget {
 	sd := world.Resources.ScreenDimensions
 
 	// タイトル画面は単一ページ。ページ表示は使わないので捨てる

@@ -7,11 +7,11 @@ import (
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/vrt"
 	"github.com/kijimaD/ruins/internal/widgets/entityspec"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -70,8 +70,8 @@ func TestBuildPanelUI_説明はアイテム名の直下に全ページ表示す�
 		rows[i] = entityspec.SpecRow{Label: fmt.Sprintf("項目%02d", i), Value: fmt.Sprintf("%d", i)}
 	}
 
-	firstPage := buildPanelUI(resources.UIResources{Text: &resources.TextResources{}}, image.Rect(0, 0, 400, 400), DetailContent{Name: "名前", Desc: "説明文", Rows: rows}, 0)
-	lastPage := buildPanelUI(resources.UIResources{Text: &resources.TextResources{}}, image.Rect(0, 0, 400, 400), DetailContent{Name: "名前", Desc: "説明文", Rows: rows}, 1)
+	firstPage := buildPanelUI(uiresource.UIResources{Text: &uiresource.TextResources{}}, image.Rect(0, 0, 400, 400), DetailContent{Name: "名前", Desc: "説明文", Rows: rows}, 0)
+	lastPage := buildPanelUI(uiresource.UIResources{Text: &uiresource.TextResources{}}, image.Rect(0, 0, 400, 400), DetailContent{Name: "名前", Desc: "説明文", Rows: rows}, 1)
 
 	firstLabels := uicore.CollectLabels(firstPage)
 	lastLabels := uicore.CollectLabels(lastPage)
@@ -93,8 +93,8 @@ func TestBuildPanelUI_ページ番号は範囲外を先頭と末尾にクラン�
 		rows[i] = entityspec.SpecRow{Label: fmt.Sprintf("項目%02d", i), Value: fmt.Sprintf("%d", i)}
 	}
 
-	negative := buildPanelUI(resources.UIResources{Text: &resources.TextResources{}}, image.Rect(0, 0, 400, 400), DetailContent{Rows: rows}, -1)
-	overflow := buildPanelUI(resources.UIResources{Text: &resources.TextResources{}}, image.Rect(0, 0, 400, 400), DetailContent{Rows: rows}, 99)
+	negative := buildPanelUI(uiresource.UIResources{Text: &uiresource.TextResources{}}, image.Rect(0, 0, 400, 400), DetailContent{Rows: rows}, -1)
+	overflow := buildPanelUI(uiresource.UIResources{Text: &uiresource.TextResources{}}, image.Rect(0, 0, 400, 400), DetailContent{Rows: rows}, 99)
 
 	require.NotNil(t, negative)
 	require.NotNil(t, overflow)

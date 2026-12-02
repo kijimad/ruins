@@ -12,10 +12,10 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -125,7 +125,7 @@ func (st *RunStatsState) Menu(props RunStatsProps) menuloop.MenuConfig {
 }
 
 // ViewUI はステータス表を組む。結果画面はタブ帯なしの枠、道中の統計画面はタブ帯つきの枠に載せる
-func (st *RunStatsState) ViewUI(world w.World, props RunStatsProps, cursor menuloop.Selection, res resources.UIResources) uicore.Drawable {
+func (st *RunStatsState) ViewUI(world w.World, props RunStatsProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
 	labels := make([]string, len(props.Tabs))
 	for i, tab := range props.Tabs {
 		labels[i] = tab.Label
@@ -142,7 +142,7 @@ func (st *RunStatsState) ViewUI(world w.World, props RunStatsProps, cursor menul
 }
 
 // buildStatsTableUI はラベル左・値右の2列表とフッタ右端のページ表示を返す。
-func buildStatsTableUI(world w.World, items []statusItemData, cursor menuloop.Selection, res resources.UIResources) ([]uicore.Drawable, string) {
+func buildStatsTableUI(world w.World, items []statusItemData, cursor menuloop.Selection, res uiresource.UIResources) ([]uicore.Drawable, string) {
 	cols := styled.Cols(styled.Name(), styled.Num())
 	rows := make([]menuframe.Row, len(items))
 	for i, it := range items {

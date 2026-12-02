@@ -9,11 +9,11 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -112,7 +112,7 @@ func (st *EquipSelectState) Menu(props EquipSelectProps) menuloop.MenuConfig {
 }
 
 // ViewUI は候補一覧を中央パネルへ組む
-func (st *EquipSelectState) ViewUI(world w.World, props EquipSelectProps, cursor menuloop.Selection, res resources.UIResources) uicore.Drawable {
+func (st *EquipSelectState) ViewUI(world w.World, props EquipSelectProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
 	return buildEquipSelectUI(world, props, cursor.ItemIndex, res)
 }
 
@@ -193,7 +193,7 @@ func applyEquipChoice(world w.World, choice equipChoice, slotNumber gc.Equipment
 }
 
 // buildEquipSelectUI はアイコン付きの候補一覧を中央パネルへ組む。装備済みなら先頭に「外す」が並ぶ
-func buildEquipSelectUI(world w.World, props EquipSelectProps, selectedIndex int, res resources.UIResources) uicore.Drawable {
+func buildEquipSelectUI(world w.World, props EquipSelectProps, selectedIndex int, res uiresource.UIResources) uicore.Drawable {
 	var rows []menuframe.Row
 	if props.PreviousEquipment != nil {
 		rows = append(rows, menuframe.Row{Cells: []styled.Cell{styled.IconCell(nil), styled.TextCell(query.T(world, "Unequip"))}})

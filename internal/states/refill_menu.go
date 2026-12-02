@@ -9,10 +9,10 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -149,7 +149,7 @@ func (st *RefillMenuState) Menu(props RefillProps) menuloop.MenuConfig {
 }
 
 // ViewUI はタブと、アイコンとゲージ付きの灯りの一覧を組む
-func (st *RefillMenuState) ViewUI(world w.World, props RefillProps, cursor menuloop.Selection, res resources.UIResources) uicore.Drawable {
+func (st *RefillMenuState) ViewUI(world w.World, props RefillProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
 	labels := make([]string, len(props.Tabs))
 	for i, tab := range props.Tabs {
 		labels[i] = tab.Label

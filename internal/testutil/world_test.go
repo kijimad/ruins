@@ -45,7 +45,6 @@ func TestInitTestWorld(t *testing.T) {
 		t.Parallel()
 		world := InitTestWorld(t)
 
-		assert.Nil(t, world.Resources.UIResources.Fonts)
 		assert.Nil(t, world.Resources.UIResources.Text)
 	})
 
@@ -53,7 +52,6 @@ func TestInitTestWorld(t *testing.T) {
 		t.Parallel()
 		world := InitTestWorld(t, WithUI())
 
-		require.NotNil(t, world.Resources.UIResources.Fonts)
 		require.NotNil(t, world.Resources.UIResources.Text)
 		assert.NotNil(t, world.Resources.UIResources.Text.BodyFace)
 	})

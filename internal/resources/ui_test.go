@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -16,7 +17,6 @@ func TestNewUIResources_正常系でフォントと素材が構築される(t *t
 	ui, err := NewUIResources([]*text.GoTextFaceSource{src})
 
 	require.NoError(t, err)
-	assert.NotNil(t, ui.Fonts)
 	assert.NotNil(t, ui.GradientLine)
 	assert.NotNil(t, ui.GaugeFill)
 	assert.NotNil(t, ui.WindowBG)
@@ -38,5 +38,5 @@ func TestNewUIResources_フォントソースが空だとエラー(t *testing.T)
 	ui, err := NewUIResources(nil)
 
 	require.ErrorIs(t, err, errNoFontSource)
-	assert.Equal(t, UIResources{}, ui)
+	assert.Equal(t, uiresource.UIResources{}, ui)
 }

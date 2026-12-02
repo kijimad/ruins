@@ -14,6 +14,7 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -36,7 +37,7 @@ func (m *dirtyTestModel) Fetch(_ w.World) (int, error) { return m.props, nil }
 
 func (m *dirtyTestModel) Menu(_ int) MenuConfig { return MenuConfig{Key: "test", TabCount: 0} }
 
-func (m *dirtyTestModel) ViewUI(_ w.World, _ int, _ Selection, _ resources.UIResources) uicore.Drawable {
+func (m *dirtyTestModel) ViewUI(_ w.World, _ int, _ Selection, _ uiresource.UIResources) uicore.Drawable {
 	m.viewCount++
 	return uicore.NewGroup()
 }
@@ -64,7 +65,7 @@ func (m *flexModel) Fetch(_ w.World) (int, error) { return m.props, nil }
 
 func (m *flexModel) Menu(_ int) MenuConfig { return m.menu }
 
-func (m *flexModel) ViewUI(_ w.World, _ int, _ Selection, _ resources.UIResources) uicore.Drawable {
+func (m *flexModel) ViewUI(_ w.World, _ int, _ Selection, _ uiresource.UIResources) uicore.Drawable {
 	return uicore.NewGroup()
 }
 

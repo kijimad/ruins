@@ -97,7 +97,6 @@ func TestLoadUIResources_正常にUIリソースを構築できる(t *testing.T)
 	ui, err := LoadUIResources()
 
 	require.NoError(t, err)
-	assert.NotNil(t, ui.Fonts)
 	assert.NotNil(t, ui.GradientLine)
 	assert.NotNil(t, ui.GaugeFill)
 	assert.NotNil(t, ui.Text)

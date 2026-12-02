@@ -12,9 +12,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/kijimaD/ruins/internal/loader"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/vrt"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 )
 
 // TestMain はebitenの描画コンテキスト内で全テストを実行する。
@@ -36,7 +36,7 @@ var facePool = sync.Pool{New: func() any { return mustLoadResources() }}
 
 // mustLoadResources は独自フォントソースの UIResources を新しく作る。プールの補充に使う。
 // 読み込みの直列化は loader.LoadUIResources が内部で持つので、ここでは守らない。
-func mustLoadResources() *resources.UIResources {
+func mustLoadResources() *uiresource.UIResources {
 	res, err := loader.LoadUIResources()
 	if err != nil {
 		panic(err)
@@ -45,8 +45,8 @@ func mustLoadResources() *resources.UIResources {
 }
 
 // borrowRes はプールから独立フェイスを1つ借りる。ゴルーチンからも呼ぶので require でなく panic で確定する。
-func borrowRes() *resources.UIResources {
-	res, ok := facePool.Get().(*resources.UIResources)
+func borrowRes() *uiresource.UIResources {
+	res, ok := facePool.Get().(*uiresource.UIResources)
 	if !ok {
 		panic("facePool: 想定外の型")
 	}
@@ -69,7 +69,7 @@ func countOpaque(screen *ebiten.Image) int {
 }
 
 // buildRealPanel は実フォントで entityspec 相当のパネルを宣言的に組む。
-func buildRealPanel(res resources.UIResources) *uicore.Container {
+func buildRealPanel(res uiresource.UIResources) *uicore.Container {
 	face := res.Text.BodyFace
 	white := color.White
 	cols := []int{90, 90}
@@ -90,7 +90,7 @@ func buildRealPanel(res resources.UIResources) *uicore.Container {
 }
 
 // drawRealPanel は独自フェイスで1枚描き、不透明画素数を返す。
-func drawRealPanel(res resources.UIResources) int {
+func drawRealPanel(res uiresource.UIResources) int {
 	screen := ebiten.NewImage(220, 100)
 	cv := uicore.NewEbitenCanvas(screen)
 	panel := buildRealPanel(res)

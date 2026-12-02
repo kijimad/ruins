@@ -10,11 +10,11 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -112,7 +112,7 @@ func (st *PickupMenuState) Menu(props PickupProps) menuloop.MenuConfig {
 }
 
 // ViewUI は行の一覧を中央パネルに uicore のツリーで組んで返す
-func (st *PickupMenuState) ViewUI(world w.World, props PickupProps, cursor menuloop.Selection, res resources.UIResources) uicore.Drawable {
+func (st *PickupMenuState) ViewUI(world w.World, props PickupProps, cursor menuloop.Selection, res uiresource.UIResources) uicore.Drawable {
 	rows := make([]menuframe.Row, len(props.Rows))
 	for i, a := range props.Rows {
 		rows[i] = menuframe.Row{Cells: styled.TextCells(a.Label)}

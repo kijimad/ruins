@@ -7,12 +7,12 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/vrt"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
@@ -28,7 +28,7 @@ func storyIcon() *ebiten.Image {
 }
 
 // storyRows はカタログ用の一覧。見出し・選択中・非選択・アイコン・右寄せ数値を1組に収める。
-func storyRows(res resources.UIResources) []uicore.Drawable {
+func storyRows(res uiresource.UIResources) []uicore.Drawable {
 	cols := styled.Cols(styled.Icon(), styled.Name(), styled.Num())
 	rows := []Row{
 		{Cells: styled.TextCells("Weapons", "", ""), Header: true},

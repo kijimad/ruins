@@ -7,11 +7,11 @@ import (
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -80,7 +80,7 @@ func hasEscapeLabel(table []keybind.Binding) bool {
 // 中の表記を黒で描いてキーキャップに見せる。中身は全てアイコンフォントのグリフなので、
 // face 1つで描ける。
 // widget の入れ子で組むと preferred 幅の計算で潰れるため、画像にして寸法を確定させる
-func renderKeycaps(tokens []string, res resources.UIResources) *ebiten.Image {
+func renderKeycaps(tokens []string, res uiresource.UIResources) *ebiten.Image {
 	// 箱の高さは一覧アイコンの正方と同じにして、行内の見た目の粒を揃える
 	const height = theme.MenuIconW
 	// 箱内の左右余白とチップ間の間隔は最小間隔で統一する

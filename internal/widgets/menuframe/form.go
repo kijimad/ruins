@@ -6,9 +6,9 @@ import (
 
 	text "github.com/hajimehoshi/ebiten/v2/text/v2"
 
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
@@ -23,7 +23,7 @@ const (
 // FormScreen は1項目の入力画面を組む。見出し・入力欄・エラー・操作ヒントを画面中央の
 // 縦並びに置く。errText が空ならエラー行は高さを取らない。
 // 幅・行高・間隔は部品が持ち、画面は文言と入力欄の中身だけを渡す。
-func FormScreen(world w.World, res resources.UIResources, title string, body uicore.Widget, errText, hint string) uicore.Widget {
+func FormScreen(world w.World, res uiresource.UIResources, title string, body uicore.Widget, errText, hint string) uicore.Widget {
 	sd := world.Resources.ScreenDimensions
 
 	items := []uicore.FlexItem{

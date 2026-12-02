@@ -7,11 +7,11 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	text "github.com/hajimehoshi/ebiten/v2/text/v2"
 
-	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/kijimaD/ruins/internal/widgets/pagination"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
+	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 )
 
 // Row は一覧の1行。Cells は各列のセルで、アイコンと文字列が混ざってよい。
@@ -44,7 +44,7 @@ type ListOpts struct {
 // itemIndex に負値を渡すとどの行も選択されず、カーソルを持たない表になる。
 // 列幅は CSS Grid のトラックと同じ規則で解決する。Fit の列は全行の内容の実測から、
 // Grow の列は余り幅から決まり、表全体で列が揃う。呼び出し側は幅の数値を書かない。
-func RenderList(itemIndex int, rows []Row, cols []styled.Col, opts ListOpts, res resources.UIResources) ([]uicore.Drawable, string) {
+func RenderList(itemIndex int, rows []Row, cols []styled.Col, opts ListOpts, res uiresource.UIResources) ([]uicore.Drawable, string) {
 	face := res.Text.BodyFace
 	colWidths := resolveColWidths(cols, opts.HeaderRow, rows, face)
 	aligns := styled.Aligns(cols)
@@ -156,7 +156,7 @@ func headerRow(texts []string, colWidths []int, face text.Face, indent int) *uic
 
 // dataRow はデータ行を組む。選択中なら金色の選択バーを敷き文字色を選択色にする。無効行は淡色で描く。
 // アイコンセルは画像で描く。
-func dataRow(cells []styled.Cell, colWidths []int, aligns []styled.TextAlign, selected bool, disabled bool, face text.Face, res resources.UIResources, indent int) *uicore.Container {
+func dataRow(cells []styled.Cell, colWidths []int, aligns []styled.TextAlign, selected bool, disabled bool, face text.Face, res uiresource.UIResources, indent int) *uicore.Container {
 	// 非選択は暗く、選択は明るくして、カーソル位置を際立たせる。無効行はさらに淡くして選べないことを示す
 	var textColor color.Color = theme.TextSecondary
 	switch {
@@ -227,13 +227,13 @@ func (g *gaugedIcon) Children() []uicore.Widget { return []uicore.Widget{g.icon,
 
 // SelectionRow は中身を持たない1行ぶんの意匠を返す。選択中の強調と下端の区切り線だけを持ち、
 // 中身は呼び出し側が別に重ねる。行の内容を列で表せない一覧が、意匠だけを共有するのに使う。
-func SelectionRow(res resources.UIResources, selected bool) uicore.Widget {
+func SelectionRow(res uiresource.UIResources, selected bool) uicore.Widget {
 	return rowChrome(uicore.Row(nil), res, selected)
 }
 
 // rowChrome は一覧の1行に共通の意匠を着せる。選択中は金色のバーを敷き、下端に区切り線を引く。
 // この2つが一覧の行の見た目を決めるので、定義をここ1箇所に置く。
-func rowChrome(row *uicore.Container, res resources.UIResources, selected bool) *uicore.Container {
+func rowChrome(row *uicore.Container, res uiresource.UIResources, selected bool) *uicore.Container {
 	if selected && res.SelectionBar != nil {
 		row.SetBackgroundNineSlice(res.SelectionBar.Image, res.SelectionBar.BX, res.SelectionBar.BY)
 	}
