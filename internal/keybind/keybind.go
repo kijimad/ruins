@@ -98,7 +98,6 @@ func ReadKeyboard(world w.World, table []Binding) (inputmapper.ActionID, bool) {
 }
 
 // Convert はキー入力を Action に変換する。本番の入力経路。
-// 結果は押している間のフレーム数だけで決まり、呼ぶ回数や順序で変わらない。
 // 表の行は条件が互いに素になるよう MustMerge が検証済みなので、評価順に意味は無い
 func Convert(kb input.Keyboard, table []Binding) (inputmapper.ActionID, bool) {
 	shift := kb.PressDuration(ebiten.KeyShiftLeft) > 0 || kb.PressDuration(ebiten.KeyShiftRight) > 0
@@ -152,8 +151,7 @@ func validate(table []Binding) error {
 	return nil
 }
 
-// pressed は押している間のフレーム数 d が押下モードで発火するフレームかを返す。
-// PressJust は押したフレームだけなので、押したまま次の画面が開いても次の画面では発火しない
+// pressed は押している間のフレーム数 d が押下モードで発火するフレームかを返す
 func pressed(d int, mode PressMode) bool {
 	switch mode {
 	case PressJust:

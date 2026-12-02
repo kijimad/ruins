@@ -189,7 +189,7 @@ linters:
         # キー読み取り能力への import 許可制。読み取り API を持つパッケージを
         # 使える場所を列挙し、それ以外からは新旧問わず全シンボルを塞ぐ。
         # 入力を束縛表へ集約し、デバイス層とごく少数の例外だけが直接読む。テストは
-        # MockKeyboard を使うため除外する。resources は本物のキーボードを world へ入れるだけ
+        # MockKeyboard を使うため除外する
         keyboard_device_guard:
           list-mode: lax
           files:

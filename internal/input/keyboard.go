@@ -5,7 +5,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
-// Keyboard はキーの事実だけを出す。押し方や繰り返しの決まりは使う側が持つ
+// Keyboard はキーボードを読む装置
 type Keyboard interface {
 	// PressDuration はキーを押している間のフレーム数を返す。押していなければ0、押したフレームが1
 	PressDuration(key ebiten.Key) int
@@ -16,8 +16,7 @@ type EbitenKeyboard struct{}
 
 var _ Keyboard = EbitenKeyboard{}
 
-// PressDuration はキーを押している間のフレーム数を返す。
-// 左右どちらにも当たる ebiten.KeyShift のようなキーには常に0を返すので、左右のキーで問う
+// PressDuration は左右どちらにも当たる ebiten.KeyShift のようなキーには常に0を返すので、左右のキーで問う
 func (EbitenKeyboard) PressDuration(key ebiten.Key) int {
 	return inpututil.KeyPressDuration(key)
 }

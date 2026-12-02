@@ -69,7 +69,7 @@
 // 束縛表を渡して検証する。画面をまたぐ流れは vrt/replay.PlayScenario で Action 列から
 // 本番ループごと駆動する。
 //
-//	kb := input.MockKeyboard{ebiten.KeyUp: 1} // 押している間のフレーム数。押したフレームが1
+//	kb := input.MockKeyboard{ebiten.KeyUp: 1}
 //	action, ok := keybind.Convert(kb, yourBindings)
 //
 // ## 参考実装

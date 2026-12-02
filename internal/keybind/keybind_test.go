@@ -180,8 +180,7 @@ func TestMustMerge(t *testing.T) {
 
 }
 
-// TestConvertKeys_押下モード は押している間のフレーム数ごとに発火するかを固定する。
-// PressJust は押したフレームだけ、PressRepeat は押したフレームと、30フレーム後から3フレームごとに発火する
+// TestConvertKeys_押下モード は押している間のフレーム数ごとに発火するかを固定する
 func TestConvertKeys_押下モード(t *testing.T) {
 	t.Parallel()
 

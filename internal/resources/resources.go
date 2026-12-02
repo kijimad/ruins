@@ -33,7 +33,7 @@ type Resources struct {
 	// 再生ドライバだけが Action 列を返す供給源を差し、キー入力を経由せず本番フローを駆動する。
 	// world 単位で持つことでグローバル可変状態を作らず、押し込んだ先の state にも同じ源が効く
 	InputSource inputmapper.Source
-	// Keyboard は入力供給源が無い時に読むキーボード。テストはモックへ差し替える
+	// Keyboard は入力供給源が無い時に読むキーボード
 	Keyboard input.Keyboard
 }
 
