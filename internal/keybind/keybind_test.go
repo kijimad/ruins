@@ -94,21 +94,21 @@ func TestConvertKeys(t *testing.T) {
 	t.Run("束縛表のShift条件", func(t *testing.T) {
 		t.Parallel()
 		bindings := []Binding{
-			{Key: ebiten.KeyX, Shift: ShiftForbidden, Action: inputmapper.ActionOpenItemDetail},
-			{Key: ebiten.KeyX, Shift: ShiftRequired, Action: inputmapper.ActionVerbExamine},
-			{Key: ebiten.KeyD, Shift: ShiftAny, Action: inputmapper.ActionVerbPlace},
+			{Key: ebiten.KeyX, Shift: ShiftForbidden, Action: inputmapper.ActionID("open_item_detail")},
+			{Key: ebiten.KeyX, Shift: ShiftRequired, Action: inputmapper.ActionID("verb_examine")},
+			{Key: ebiten.KeyD, Shift: ShiftAny, Action: inputmapper.ActionID("verb_place")},
 		}
 		cases := []struct {
 			name string
 			kb   input.MockKeyboard
 			want inputmapper.ActionID
 		}{
-			{"Shift無しのxは詳細", input.MockKeyboard{ebiten.KeyX: 1}, inputmapper.ActionOpenItemDetail},
-			{"左Shift+xは調べる", input.MockKeyboard{ebiten.KeyX: 1, ebiten.KeyShiftLeft: 1}, inputmapper.ActionVerbExamine},
-			{"右Shift+xは調べる", input.MockKeyboard{ebiten.KeyX: 1, ebiten.KeyShiftRight: 1}, inputmapper.ActionVerbExamine},
-			{"前から押したままのShiftも効く", input.MockKeyboard{ebiten.KeyX: 1, ebiten.KeyShiftLeft: 100}, inputmapper.ActionVerbExamine},
-			{"ShiftAnyはShift無しでも効く", input.MockKeyboard{ebiten.KeyD: 1}, inputmapper.ActionVerbPlace},
-			{"ShiftAnyはShift付きでも効く", input.MockKeyboard{ebiten.KeyD: 1, ebiten.KeyShiftLeft: 1}, inputmapper.ActionVerbPlace},
+			{"Shift無しのxは詳細", input.MockKeyboard{ebiten.KeyX: 1}, inputmapper.ActionID("open_item_detail")},
+			{"左Shift+xは調べる", input.MockKeyboard{ebiten.KeyX: 1, ebiten.KeyShiftLeft: 1}, inputmapper.ActionID("verb_examine")},
+			{"右Shift+xは調べる", input.MockKeyboard{ebiten.KeyX: 1, ebiten.KeyShiftRight: 1}, inputmapper.ActionID("verb_examine")},
+			{"前から押したままのShiftも効く", input.MockKeyboard{ebiten.KeyX: 1, ebiten.KeyShiftLeft: 100}, inputmapper.ActionID("verb_examine")},
+			{"ShiftAnyはShift無しでも効く", input.MockKeyboard{ebiten.KeyD: 1}, inputmapper.ActionID("verb_place")},
+			{"ShiftAnyはShift付きでも効く", input.MockKeyboard{ebiten.KeyD: 1, ebiten.KeyShiftLeft: 1}, inputmapper.ActionID("verb_place")},
 		}
 		for _, tc := range cases {
 			t.Run(tc.name, func(t *testing.T) {
@@ -148,7 +148,7 @@ func TestMustMerge(t *testing.T) {
 	t.Run("ShiftAnyは条件付きの行とも重なる", func(t *testing.T) {
 		t.Parallel()
 		// デバッグ表の Slash が ShiftAny のままヘルプの Shift+Slash を影で食った実バグの形
-		debug := []Binding{{Key: ebiten.KeySlash, Action: inputmapper.ActionOpenDebugMenu}}
+		debug := []Binding{{Key: ebiten.KeySlash, Action: inputmapper.ActionID("open_debug_menu")}}
 		help := []Binding{{Key: ebiten.KeySlash, Shift: ShiftRequired, Action: inputmapper.ActionOpenKeyHelp}}
 
 		assert.Panics(t, func() { MustMerge(debug, help) })
@@ -156,7 +156,7 @@ func TestMustMerge(t *testing.T) {
 
 	t.Run("Shift条件が互いに素なら合成できる", func(t *testing.T) {
 		t.Parallel()
-		debug := []Binding{{Key: ebiten.KeySlash, Shift: ShiftForbidden, Action: inputmapper.ActionOpenDebugMenu}}
+		debug := []Binding{{Key: ebiten.KeySlash, Shift: ShiftForbidden, Action: inputmapper.ActionID("open_debug_menu")}}
 		help := []Binding{{Key: ebiten.KeySlash, Shift: ShiftRequired, Action: inputmapper.ActionOpenKeyHelp}}
 
 		table := MustMerge(debug, help)
@@ -171,7 +171,7 @@ func TestConvertKeys_押下モード(t *testing.T) {
 	t.Parallel()
 
 	fired := func(mode PressMode, frames []int) []int {
-		bindings := []Binding{{Key: ebiten.KeyH, Press: mode, Action: inputmapper.ActionMoveWest}}
+		bindings := []Binding{{Key: ebiten.KeyH, Press: mode, Action: inputmapper.ActionID("move_west")}}
 		var got []int
 		for _, d := range frames {
 			if _, ok := Convert(input.MockKeyboard{ebiten.KeyH: d}, bindings); ok {

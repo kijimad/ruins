@@ -30,42 +30,42 @@ import (
 // 全行の条件は互いに素で行順に意味は無い
 var dungeonBindings = []keybind.Binding{
 	// モーダル開閉
-	{Key: ebiten.KeyM, Action: inputmapper.ActionOpenDungeonMenu, Label: "Menu"},
-	{Key: ebiten.KeySpace, Action: inputmapper.ActionOpenInteractionMenu, Label: "Interact"},
+	{Key: ebiten.KeyM, Action: ActionOpenDungeonMenu, Label: "Menu"},
+	{Key: ebiten.KeySpace, Action: ActionOpenInteractionMenu, Label: "Interact"},
 	// 視界情報表示。調べる X すなわち Shift+x へ X を譲り、フィールド情報は L に置く
-	{Key: ebiten.KeyL, Action: inputmapper.ActionOpenFieldInfo, Label: "Field info"},
-	{Key: ebiten.KeyN, Action: inputmapper.ActionOpenOverworldMap, Label: "Map"},
-	{Key: ebiten.KeyF, Action: inputmapper.ActionShoot, Label: "Shoot"},
-	{Key: ebiten.KeyS, Action: inputmapper.ActionAttack, Label: "Attack"},
-	{Key: ebiten.KeyG, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionPickup, Label: "Pick up"},
-	{Key: ebiten.KeyG, Shift: keybind.ShiftRequired, Action: inputmapper.ActionPickupMenu, Label: "Pickup menu"},
+	{Key: ebiten.KeyL, Action: ActionOpenFieldInfo, Label: "Field info"},
+	{Key: ebiten.KeyN, Action: ActionOpenOverworldMap, Label: "Map"},
+	{Key: ebiten.KeyF, Action: ActionShoot, Label: "Shoot"},
+	{Key: ebiten.KeyS, Action: ActionAttack, Label: "Attack"},
+	{Key: ebiten.KeyG, Shift: keybind.ShiftForbidden, Action: ActionPickup, Label: "Pick up"},
+	{Key: ebiten.KeyG, Shift: keybind.ShiftRequired, Action: ActionPickupMenu, Label: "Pickup menu"},
 	// 動詞タブ画面への直達。調べる X は Shift+x で区別する
-	{Key: ebiten.KeyX, Shift: keybind.ShiftRequired, Action: inputmapper.ActionVerbExamine, Label: "Inspect"},
-	{Key: ebiten.KeyD, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionVerbPlace, Label: "Drop"},
-	{Key: ebiten.KeyD, Shift: keybind.ShiftRequired, Action: inputmapper.ActionVerbDisassemble, Label: "Disassemble"},
-	{Key: ebiten.KeyE, Action: inputmapper.ActionVerbConsume, Label: "Eat"},
-	{Key: ebiten.KeyR, Action: inputmapper.ActionVerbRead, Label: "Read"},
-	{Key: ebiten.KeyT, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionVerbUse, Label: "Use"},
-	{Key: ebiten.KeyT, Shift: keybind.ShiftRequired, Action: inputmapper.ActionVerbThrow, Label: "Throw"},
-	{Key: ebiten.KeyB, Action: inputmapper.ActionSleep, Label: "Sleep"},
+	{Key: ebiten.KeyX, Shift: keybind.ShiftRequired, Action: ActionVerbExamine, Label: "Inspect"},
+	{Key: ebiten.KeyD, Shift: keybind.ShiftForbidden, Action: ActionVerbPlace, Label: "Drop"},
+	{Key: ebiten.KeyD, Shift: keybind.ShiftRequired, Action: ActionVerbDisassemble, Label: "Disassemble"},
+	{Key: ebiten.KeyE, Action: ActionVerbConsume, Label: "Eat"},
+	{Key: ebiten.KeyR, Action: ActionVerbRead, Label: "Read"},
+	{Key: ebiten.KeyT, Shift: keybind.ShiftForbidden, Action: ActionVerbUse, Label: "Use"},
+	{Key: ebiten.KeyT, Shift: keybind.ShiftRequired, Action: ActionVerbThrow, Label: "Throw"},
+	{Key: ebiten.KeyB, Action: ActionSleep, Label: "Sleep"},
 	// 移動。WASD は動詞へ空けるため矢印キーのみを使う。斜めへは視点を回してから直進する
-	{Key: ebiten.KeyUp, Press: keybind.PressRepeat, Action: inputmapper.ActionMoveNorth, Label: "Move"},
-	{Key: ebiten.KeyDown, Press: keybind.PressRepeat, Action: inputmapper.ActionMoveSouth, Label: "Move"},
-	{Key: ebiten.KeyLeft, Press: keybind.PressRepeat, Action: inputmapper.ActionMoveWest, Label: "Move"},
-	{Key: ebiten.KeyRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMoveEast, Label: "Move"},
+	{Key: ebiten.KeyUp, Press: keybind.PressRepeat, Action: ActionMoveNorth, Label: "Move"},
+	{Key: ebiten.KeyDown, Press: keybind.PressRepeat, Action: ActionMoveSouth, Label: "Move"},
+	{Key: ebiten.KeyLeft, Press: keybind.PressRepeat, Action: ActionMoveWest, Label: "Move"},
+	{Key: ebiten.KeyRight, Press: keybind.PressRepeat, Action: ActionMoveEast, Label: "Move"},
 	// 視点回転。左の Z を反時計回り、右の C を時計回りにしてキーの左右と回る向きをそろえる。
 	// JIS でズレる記号は避ける
-	{Key: ebiten.KeyZ, Action: inputmapper.ActionRotateLeft, Label: "Rotate"},
-	{Key: ebiten.KeyC, Action: inputmapper.ActionRotateRight, Label: "Rotate"},
+	{Key: ebiten.KeyZ, Action: ActionRotateLeft, Label: "Rotate"},
+	{Key: ebiten.KeyC, Action: ActionRotateRight, Label: "Rotate"},
 	// 待機・足元の相互作用
-	{Key: ebiten.KeyPeriod, Press: keybind.PressRepeat, Action: inputmapper.ActionWait, Label: "Wait"},
-	{Key: ebiten.KeyEnter, Action: inputmapper.ActionInteract, Label: "Use here"},
+	{Key: ebiten.KeyPeriod, Press: keybind.PressRepeat, Action: ActionWait, Label: "Wait"},
+	{Key: ebiten.KeyEnter, Action: ActionInteract, Label: "Use here"},
 	// 手持ち欄の切り替え。同じラベルの連続行なのでヒントでは 12345 と連結される
-	{Key: ebiten.Key1, Action: inputmapper.ActionSwitchHandSlot1, Label: "Hand slot"},
-	{Key: ebiten.Key2, Action: inputmapper.ActionSwitchHandSlot2, Label: "Hand slot"},
-	{Key: ebiten.Key3, Action: inputmapper.ActionSwitchHandSlot3, Label: "Hand slot"},
-	{Key: ebiten.Key4, Action: inputmapper.ActionSwitchHandSlot4, Label: "Hand slot"},
-	{Key: ebiten.Key5, Action: inputmapper.ActionSwitchHandSlot5, Label: "Hand slot"},
+	{Key: ebiten.Key1, Action: ActionSwitchHandSlot1, Label: "Hand slot"},
+	{Key: ebiten.Key2, Action: ActionSwitchHandSlot2, Label: "Hand slot"},
+	{Key: ebiten.Key3, Action: ActionSwitchHandSlot3, Label: "Hand slot"},
+	{Key: ebiten.Key4, Action: ActionSwitchHandSlot4, Label: "Hand slot"},
+	{Key: ebiten.Key5, Action: ActionSwitchHandSlot5, Label: "Hand slot"},
 	// キー一覧ヘルプ
 	{Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
 }
@@ -74,7 +74,7 @@ var dungeonBindings = []keybind.Binding{
 // Slash はキー一覧ヘルプの Shift+Slash とキーを共有するので Shift 無しに限定する。
 // 条件が重なれば MustMerge が構築時に拒否する
 var dungeonDebugBindings = []keybind.Binding{
-	{Key: ebiten.KeySlash, Shift: keybind.ShiftForbidden, Action: inputmapper.ActionOpenDebugMenu},
+	{Key: ebiten.KeySlash, Shift: keybind.ShiftForbidden, Action: ActionOpenDebugMenu},
 }
 
 // dungeonTable と dungeonDebugTable は合成済みの束縛表。デバッグ設定で使う表ごと分け、
@@ -104,9 +104,9 @@ func (st *DungeonState) moveDir(world w.World, base gc.Direction) gc.Direction {
 func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
 	// UI系アクションは常に実行可能
 	switch action {
-	case inputmapper.ActionOpenDungeonMenu, inputmapper.ActionOpenDebugMenu, inputmapper.ActionOpenInventory, inputmapper.ActionOpenInteractionMenu, inputmapper.ActionOpenFieldInfo, inputmapper.ActionOpenOverworldMap, inputmapper.ActionOpenKeyHelp, inputmapper.ActionShoot,
-		inputmapper.ActionVerbExamine, inputmapper.ActionVerbPlace, inputmapper.ActionVerbConsume, inputmapper.ActionVerbRead, inputmapper.ActionVerbUse, inputmapper.ActionVerbDisassemble, inputmapper.ActionVerbThrow,
-		inputmapper.ActionRotateLeft, inputmapper.ActionRotateRight:
+	case ActionOpenDungeonMenu, ActionOpenDebugMenu, ActionOpenInventory, ActionOpenInteractionMenu, ActionOpenFieldInfo, ActionOpenOverworldMap, inputmapper.ActionOpenKeyHelp, ActionShoot,
+		ActionVerbExamine, ActionVerbPlace, ActionVerbConsume, ActionVerbRead, ActionVerbUse, ActionVerbDisassemble, ActionVerbThrow,
+		ActionRotateLeft, ActionRotateRight:
 		// UI系と視点操作はターンを消費しないのでターンチェック不要
 	default:
 		// ゲーム内アクション（移動、攻撃など）はターンチェックが必要
@@ -121,18 +121,18 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 
 	switch action {
 	// UI系アクション（ステート遷移）
-	case inputmapper.ActionOpenDungeonMenu:
+	case ActionOpenDungeonMenu:
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewDungeonMenuState}}, nil
-	case inputmapper.ActionOpenDebugMenu:
+	case ActionOpenDebugMenu:
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewDebugMenuState}}, nil
-	case inputmapper.ActionOpenInventory:
+	case ActionOpenInventory:
 		// 所持品は動詞タブ画面の調べるタブで一覧する
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewItemActionState(verbExamine)}}, nil
-	case inputmapper.ActionOpenInteractionMenu:
+	case ActionOpenInteractionMenu:
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{
 			func() (es.State[w.World], error) { return NewInteractionMenuState(world) },
 		}}, nil
-	case inputmapper.ActionOpenFieldInfo:
+	case ActionOpenFieldInfo:
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{
 			func() (es.State[w.World], error) { return &LookAroundState{}, nil },
 		}}, nil
@@ -140,7 +140,7 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 		// ダンジョン文脈のキー一覧を開く。表示は束縛表から導出する
 		return es.Transition[w.World]{Type: es.TransPush,
 			NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(dungeonTable)}}, nil
-	case inputmapper.ActionOpenOverworldMap:
+	case ActionOpenOverworldMap:
 		// 地図は今まさにオーバーワールドにいるときだけ開く。ダンジョンやキューブ内部では
 		// 帯が現ステージにないので無視する。State 属性の isSeamless でなく現ステージで判定する
 		if !query.IsOnOverworld(world) {
@@ -149,19 +149,19 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{
 			func() (es.State[w.World], error) { return &OverworldMapState{}, nil },
 		}}, nil
-	case inputmapper.ActionShoot:
+	case ActionShoot:
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{
 			func() (es.State[w.World], error) { return NewTargetingState(ShootMode{}), nil },
 		}}, nil
-	case inputmapper.ActionAttack:
+	case ActionAttack:
 		return startDirectionAction(world, attackAction(world))
-	case inputmapper.ActionPickup:
+	case ActionPickup:
 		return startPickup(world)
-	case inputmapper.ActionPickupMenu:
+	case ActionPickupMenu:
 		return startPickupMenu(world)
-	case inputmapper.ActionSleep:
+	case ActionSleep:
 		return st.handleSleep(world)
-	case inputmapper.ActionVerbExamine, inputmapper.ActionVerbPlace, inputmapper.ActionVerbConsume, inputmapper.ActionVerbRead, inputmapper.ActionVerbUse, inputmapper.ActionVerbDisassemble, inputmapper.ActionVerbThrow:
+	case ActionVerbExamine, ActionVerbPlace, ActionVerbConsume, ActionVerbRead, ActionVerbUse, ActionVerbDisassemble, ActionVerbThrow:
 		verb, ok := verbByAction(action)
 		if !ok {
 			return es.Transition[w.World]{Type: es.TransNone}, nil
@@ -169,41 +169,41 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewItemActionState(verb)}}, nil
 
 	// 移動系アクション
-	case inputmapper.ActionMoveNorth:
+	case ActionMoveNorth:
 		if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionUp)); err != nil {
 			return es.Transition[w.World]{Type: es.TransNone}, err
 		}
 		return es.Transition[w.World]{Type: es.TransNone}, nil
-	case inputmapper.ActionMoveSouth:
+	case ActionMoveSouth:
 		if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionDown)); err != nil {
 			return es.Transition[w.World]{Type: es.TransNone}, err
 		}
 		return es.Transition[w.World]{Type: es.TransNone}, nil
-	case inputmapper.ActionMoveEast:
+	case ActionMoveEast:
 		if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionRight)); err != nil {
 			return es.Transition[w.World]{Type: es.TransNone}, err
 		}
 		return es.Transition[w.World]{Type: es.TransNone}, nil
-	case inputmapper.ActionMoveWest:
+	case ActionMoveWest:
 		if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionLeft)); err != nil {
 			return es.Transition[w.World]{Type: es.TransNone}, err
 		}
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	// 視点回転。回してから直進すると斜めの world 方向へ動ける
-	case inputmapper.ActionRotateLeft:
+	case ActionRotateLeft:
 		st.three.rotate(world, 1)
 		return es.Transition[w.World]{Type: es.TransNone}, nil
-	case inputmapper.ActionRotateRight:
+	case ActionRotateRight:
 		st.three.rotate(world, -1)
 		return es.Transition[w.World]{Type: es.TransNone}, nil
-	case inputmapper.ActionWait:
+	case ActionWait:
 		if err := activity.ExecuteWaitAction(world); err != nil {
 			return es.Transition[w.World]{Type: es.TransNone}, err
 		}
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 
 	// 相互作用系アクション
-	case inputmapper.ActionInteract:
+	case ActionInteract:
 		actions := GetSameTileManualActions(world)
 		switch len(actions) {
 		case 0:
@@ -224,19 +224,19 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 
 	// 手持ち欄の切り替え系アクション
-	case inputmapper.ActionSwitchHandSlot1:
+	case ActionSwitchHandSlot1:
 		st.switchHandSlot(world, gc.SlotHand1)
 		return es.Transition[w.World]{Type: es.TransNone}, nil
-	case inputmapper.ActionSwitchHandSlot2:
+	case ActionSwitchHandSlot2:
 		st.switchHandSlot(world, gc.SlotHand2)
 		return es.Transition[w.World]{Type: es.TransNone}, nil
-	case inputmapper.ActionSwitchHandSlot3:
+	case ActionSwitchHandSlot3:
 		st.switchHandSlot(world, gc.SlotHand3)
 		return es.Transition[w.World]{Type: es.TransNone}, nil
-	case inputmapper.ActionSwitchHandSlot4:
+	case ActionSwitchHandSlot4:
 		st.switchHandSlot(world, gc.SlotHand4)
 		return es.Transition[w.World]{Type: es.TransNone}, nil
-	case inputmapper.ActionSwitchHandSlot5:
+	case ActionSwitchHandSlot5:
 		st.switchHandSlot(world, gc.SlotHand5)
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 

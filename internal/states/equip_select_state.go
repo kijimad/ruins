@@ -81,7 +81,7 @@ func (st *EquipSelectState) DoAction(world w.World, action inputmapper.ActionID)
 	switch action {
 	case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
 		return es.Transition[w.World]{Type: es.TransPop}, nil
-	case inputmapper.ActionOpenItemDetail:
+	case ActionOpenItemDetail:
 		st.detail.Open(world)
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	case inputmapper.ActionMenuSelect:

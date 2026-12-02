@@ -192,7 +192,7 @@ func (st *FeedFuelMenuState) DoAction(world w.World, action inputmapper.ActionID
 	switch action {
 	case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
 		return es.Transition[w.World]{Type: es.TransPop}, nil
-	case inputmapper.ActionOpenItemDetail:
+	case ActionOpenItemDetail:
 		st.detail.Open(world)
 	case inputmapper.ActionMenuSelect:
 		// 走査時の代表は消費されるので、次フレームの Fetch が新しい代表で一覧を組み直す

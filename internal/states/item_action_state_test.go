@@ -48,12 +48,12 @@ func TestVerbByAction_直達アクションを動詞へ対応づける(t *testin
 		want   verbID
 		ok     bool
 	}{
-		{"調べる", inputmapper.ActionVerbExamine, verbExamine, true},
-		{"置く", inputmapper.ActionVerbPlace, verbPlace, true},
-		{"食べる", inputmapper.ActionVerbConsume, verbConsume, true},
-		{"読む", inputmapper.ActionVerbRead, verbRead, true},
-		{"使う", inputmapper.ActionVerbUse, verbUse, true},
-		{"投げる", inputmapper.ActionVerbThrow, verbThrow, true},
+		{"調べる", ActionVerbExamine, verbExamine, true},
+		{"置く", ActionVerbPlace, verbPlace, true},
+		{"食べる", ActionVerbConsume, verbConsume, true},
+		{"読む", ActionVerbRead, verbRead, true},
+		{"使う", ActionVerbUse, verbUse, true},
+		{"投げる", ActionVerbThrow, verbThrow, true},
 		{"動詞でないアクションは対応なし", inputmapper.ActionMenuSelect, verbID(""), false},
 	}
 	for _, tt := range cases {

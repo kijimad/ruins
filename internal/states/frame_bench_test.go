@@ -82,7 +82,7 @@ func BenchmarkTurn(b *testing.B) {
 		sm, err := es.Init(&gs.DungeonState{Depth: 1, DefinitionName: dungeon.DebugID, BuilderType: bld.bt}, world)
 		require.NoError(b, err)
 		// 毎フレーム待機を供給し、プレイヤーが行動してターンが進むようにする
-		world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return inputmapper.ActionWait, true }
+		world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return gs.ActionWait, true }
 		for range 5 {
 			require.NoError(b, sm.Update(world))
 		}
@@ -131,7 +131,7 @@ func BenchmarkRemains(b *testing.B) {
 		world := vrt.InitReplayWorld(b)
 		sm, err := es.Init(&gs.DungeonState{Depth: 1, DefinitionName: dungeon.DebugID, BuilderType: mapplanner.LayoutPlannerType("big_room")}, world)
 		require.NoError(b, err)
-		world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return inputmapper.ActionWait, true }
+		world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return gs.ActionWait, true }
 		for range 5 {
 			require.NoError(b, sm.Update(world))
 		}

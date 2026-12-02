@@ -12,6 +12,7 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -277,7 +278,7 @@ func TestPickupMenuState_数を選ぶ窓は数と矢印とヘルプへの入口�
 	require.True(t, st.amount.Active())
 	tree := st.amount.RenderOverlay(world, image.Rect(0, 0, 400, 400))
 	labels := uicore.CollectLabels(uicore.Placeable([]uicore.Drawable{tree})[0])
-	assert.Equal(t, []string{consts.IconArrowLeft + " 5 / 5 " + consts.IconArrowRight, keybind.HelpHint(world)}, labels)
+	assert.Equal(t, []string{theme.IconArrowLeft + " 5 / 5 " + theme.IconArrowRight, keybind.HelpHint(world)}, labels)
 }
 
 func TestPickupMenuState_収納の行はShiftEnterでもEnterと同じく開く(t *testing.T) {
