@@ -161,7 +161,8 @@ linters:
           allow:
             - "$gostd"
             - "github.com/hajimehoshi/ebiten/v2"
-            - "github.com/kijimaD/ruins/internal/widgets/theme"
+            - "github.com/kijimaD/ruins/internal/widgets/theme$"
+            - "github.com/kijimaD/ruins/internal/widgets/theme/"
         ui_core_guard:
           list-mode: strict
           files:
@@ -216,9 +217,8 @@ linters:
             - "$gostd"
             - "github.com/hajimehoshi/ebiten/v2"
             - "github.com/mlange-42/ark/ecs"
-            - "github.com/kijimaD/ruins/internal/config"
-            - "github.com/kijimaD/ruins/internal/inputmapper"
-            - "github.com/kijimaD/ruins/internal/engine"
+            - "github.com/kijimaD/ruins/internal/engine$"
+            - "github.com/kijimaD/ruins/internal/engine/"
         # geometry は純粋アルゴリズム。ドメインに依存させない
         geometry_guard:
           list-mode: strict
@@ -227,7 +227,8 @@ linters:
             - "!$test"
           allow:
             - "$gostd"
-            - "github.com/kijimaD/ruins/internal/consts"
+            - "github.com/kijimaD/ruins/internal/consts$"
+            - "github.com/kijimaD/ruins/internal/consts/"
         # consts は最下層の単位・座標型。ドメインに依存させない
         consts_guard:
           list-mode: strict
@@ -236,7 +237,8 @@ linters:
             - "!$test"
           allow:
             - "$gostd"
-            - "github.com/kijimaD/ruins/internal/consts"
+            - "github.com/kijimaD/ruins/internal/consts$"
+            - "github.com/kijimaD/ruins/internal/consts/"
         # formula はゲーム計算ロジック。純粋に保ちドメインに依存させない
         formula_guard:
           list-mode: strict
@@ -278,4 +280,5 @@ linters:
             - "!$test"
           allow:
             - "$gostd"
-            - "github.com/kijimaD/ruins/internal/consts"
+            - "github.com/kijimaD/ruins/internal/consts$"
+            - "github.com/kijimaD/ruins/internal/consts/"

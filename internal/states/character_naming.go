@@ -7,7 +7,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/kijimaD/ruins/internal/config"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/hooks"
@@ -47,7 +46,6 @@ func NewCharacterNamingState() (es.State[w.World], error) {
 // State interface ================
 
 var _ es.State[w.World] = &CharacterNamingState{}
-var _ es.ActionHandler[w.World] = &CharacterNamingState{}
 
 // OnPause はステートが一時停止される際に呼ばれる
 func (st *CharacterNamingState) OnPause(_ w.World) error { return nil }
@@ -101,7 +99,7 @@ func (st *CharacterNamingState) Update(world w.World) (es.Transition[w.World], e
 	}
 
 	// 入力処理
-	if action, ok := st.HandleInput(world.Resources.Config); ok {
+	if action, ok := st.HandleInput(); ok {
 		if transition, err := st.DoAction(world, action); err != nil {
 			return es.Transition[w.World]{}, err
 		} else if transition.Type != es.TransNone {
@@ -162,7 +160,7 @@ func (st *CharacterNamingState) Draw(_ w.World, screen *ebiten.Image) error {
 }
 
 // HandleInput はキー入力をActionに変換する
-func (st *CharacterNamingState) HandleInput(_ *config.Config) (inputmapper.ActionID, bool) {
+func (st *CharacterNamingState) HandleInput() (inputmapper.ActionID, bool) {
 	keyboardInput := input.GetSharedKeyboardInput()
 	if keyboardInput.IsEnterJustPressedOnce() {
 		return inputmapper.ActionMenuSelect, true
