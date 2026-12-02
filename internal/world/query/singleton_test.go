@@ -181,3 +181,12 @@ func TestUpdateCharacterPositionInIndex_コンポーネントが無ければ何�
 		UpdateCharacterPositionInIndex(world, e, consts.Coord[consts.Tile]{X: 0, Y: 0}, consts.Coord[consts.Tile]{X: 1, Y: 0})
 	})
 }
+
+func TestTranslator_設定の言語へ訳す(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	GetUserSettings(world).Language = "ja"
+
+	assert.Equal(t, "ヘルプ", Translator(world)("Help"))
+}

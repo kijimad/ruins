@@ -94,7 +94,7 @@ func TestScreen_Props_更新後の値を返す(t *testing.T) {
 	t.Parallel()
 	model := &flexModel{props: 5, menu: MenuConfig{Key: "props"}}
 	screen := NewScreen[int](model)
-	world := w.World{Resources: &resources.Resources{Keyboard: input.MockKeyboard{}}}
+	world := w.World{Resources: &resources.Resources{Input: keybind.Input{Keyboard: input.MockKeyboard{}}}}
 
 	_, err := screen.Update(world)
 	require.NoError(t, err)
@@ -119,7 +119,7 @@ func TestScreen_SetTab(t *testing.T) {
 			t.Parallel()
 			model := &flexModel{menu: MenuConfig{Key: "settab", TabCount: 3, ItemCounts: []int{1, 1, 1}}}
 			screen := NewScreen[int](model)
-			world := w.World{Resources: &resources.Resources{Keyboard: input.MockKeyboard{}}}
+			world := w.World{Resources: &resources.Resources{Input: keybind.Input{Keyboard: input.MockKeyboard{}}}}
 
 			// UseTabMenu で初期状態を登録してから SetTab で動かし、
 			// 次の Update で選択位置に反映されたことを Selection 経由で確認する
@@ -173,7 +173,7 @@ func TestScreen_Draw(t *testing.T) {
 		t.Parallel()
 		model := &flexModel{menu: MenuConfig{Key: "draw2"}}
 		screen := NewScreen[int](model)
-		world := w.World{Resources: &resources.Resources{Keyboard: input.MockKeyboard{}}}
+		world := w.World{Resources: &resources.Resources{Input: keybind.Input{Keyboard: input.MockKeyboard{}}}}
 
 		_, err := screen.Update(world)
 		require.NoError(t, err)
@@ -218,7 +218,7 @@ func TestScreen_Update_overlay(t *testing.T) {
 		ov := &testOverlay{active: true}
 		screen := NewScreen[int](model, ov)
 		world := w.World{Resources: &resources.Resources{
-			InputSource: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuLeft, true },
+			Input: keybind.Input{Source: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuLeft, true }},
 		}}
 
 		_, err := screen.Update(world)
@@ -234,7 +234,7 @@ func TestScreen_Update_overlay(t *testing.T) {
 		ov := &testOverlay{active: true}
 		screen := NewScreen[int](model, ov)
 		world := w.World{Resources: &resources.Resources{
-			InputSource: func() (inputmapper.ActionID, bool) { return "", false },
+			Input: keybind.Input{Source: func() (inputmapper.ActionID, bool) { return "", false }},
 		}}
 
 		_, err := screen.Update(world)
@@ -249,7 +249,7 @@ func TestScreen_Update_overlay(t *testing.T) {
 		ov := &testOverlay{active: true}
 		screen := NewScreen[int](model, ov)
 		world := w.World{Resources: &resources.Resources{
-			InputSource: func() (inputmapper.ActionID, bool) { return inputmapper.ActionOpenKeyHelp, true },
+			Input: keybind.Input{Source: func() (inputmapper.ActionID, bool) { return inputmapper.ActionOpenKeyHelp, true }},
 		}}
 
 		tr, err := screen.Update(world)
@@ -272,7 +272,7 @@ func TestScreen_Update_overlay(t *testing.T) {
 		ov := &testOverlay{active: true, handleErr: wantErr}
 		screen := NewScreen[int](model, ov)
 		world := w.World{Resources: &resources.Resources{
-			InputSource: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuSelect, true },
+			Input: keybind.Input{Source: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuSelect, true }},
 		}}
 
 		_, err := screen.Update(world)
@@ -297,7 +297,7 @@ func TestScreen_Update_DoAction(t *testing.T) {
 		}
 		screen := NewScreen[int](model)
 		world := w.World{Resources: &resources.Resources{
-			InputSource: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuSelect, true },
+			Input: keybind.Input{Source: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuSelect, true }},
 		}}
 
 		var got es.Transition[w.World]
@@ -320,7 +320,7 @@ func TestScreen_Update_DoAction(t *testing.T) {
 		}
 		screen := NewScreen[int](model)
 		world := w.World{Resources: &resources.Resources{
-			InputSource: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuSelect, true },
+			Input: keybind.Input{Source: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuSelect, true }},
 		}}
 
 		var err error
@@ -337,7 +337,7 @@ func TestScreen_dirtyGateは変化時だけViewを組み直す(t *testing.T) {
 	t.Parallel()
 	model := &dirtyTestModel{props: 1}
 	screen := NewScreen[int](model)
-	world := w.World{Resources: &resources.Resources{Keyboard: input.MockKeyboard{}}}
+	world := w.World{Resources: &resources.Resources{Input: keybind.Input{Keyboard: input.MockKeyboard{}}}}
 
 	_, err := screen.Update(world)
 	require.NoError(t, err)
@@ -364,7 +364,7 @@ func TestScreen_Update_移動系はDispatchだけでDoActionを呼ばない(t *t
 	model := &flexModel{menu: MenuConfig{Key: "nav", TabCount: 1, ItemCounts: []int{3}}}
 	screen := NewScreen[int](model)
 	world := w.World{Resources: &resources.Resources{
-		InputSource: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuDown, true },
+		Input: keybind.Input{Source: func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuDown, true }},
 	}}
 
 	var err error
@@ -383,7 +383,7 @@ func TestScreen_Update_見出しつきの自動のページ行数で右キーが
 	perPage := menuframe.ListCapacity(world, true, true)
 	model := &flexModel{menu: MenuConfig{Key: "nav", TabCount: 2, ItemCounts: []int{perPage * 2, 1}, ItemsPerPage: ItemsPerPageAutoHeader}}
 	screen := NewScreen[int](model)
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuRight, true }
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuRight, true }
 
 	var err error
 	_, err = screen.Update(world)

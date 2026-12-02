@@ -48,7 +48,7 @@ func PlayScenario(
 
 	game, err := maingame.NewMainGame(world, sm)
 	require.NoError(t, err)
-	world.Resources.InputSource = actionSource(actions)
+	world.Resources.Input.Source = actionSource(actions)
 
 	for frame := range len(actions) + 1 {
 		if err := game.Update(); err != nil {

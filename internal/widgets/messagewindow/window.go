@@ -217,7 +217,7 @@ func (w *Window) hasMessage() bool {
 // HandleInput はキーボード入力をActionに変換する。束縛表は設定の SkippableKeys から導出し、
 // 供給源があればそこから読むので再生ドライバでも駆動できる
 func (w *Window) HandleInput() (inputmapper.ActionID, bool) {
-	return keybind.ReadInput(w.world, skipBindings(w.config.SkippableKeys))
+	return keybind.ReadInput(w.world.Resources.Input, skipBindings(w.config.SkippableKeys))
 }
 
 // skipBindings は読み飛ばしキーの一覧から束縛表を導出する。Enter だけは確定として区別する
@@ -289,7 +289,7 @@ func (w *Window) initChoiceMenu() {
 
 // handleChoiceInput はキー入力を hooks Store にディスパッチし、描画状態を同期する
 func (w *Window) handleChoiceInput() error {
-	action, ok := keybind.ReadInput(w.world, choiceBindings)
+	action, ok := keybind.ReadInput(w.world.Resources.Input, choiceBindings)
 	if !ok {
 		return nil
 	}

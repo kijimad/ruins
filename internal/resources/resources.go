@@ -5,7 +5,7 @@ import (
 	"github.com/kijimaD/ruins/internal/config"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/input"
-	"github.com/kijimaD/ruins/internal/inputmapper"
+	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -29,12 +29,10 @@ type Resources struct {
 	Config           *config.Config // 実行設定。起動時に注入する
 	SingletonEntity  ecs.Entity     // シングルトンエンティティIDキャッシュ
 
-	// InputSource は Action の入力供給源。nil なら本番どおりキーボードから変換する。
-	// 再生ドライバだけが Action 列を返す供給源を差し、キー入力を経由せず本番フローを駆動する。
+	// Input は1フレームぶんの入力を読む元。再生ドライバだけが Action 列を返す Source を差し、
+	// キー入力を経由せず本番フローを駆動する。
 	// world 単位で持つことでグローバル可変状態を作らず、押し込んだ先の state にも同じ源が効く
-	InputSource inputmapper.Source
-	// Keyboard は入力供給源が無い時に読むキーボード
-	Keyboard input.Keyboard
+	Input keybind.Input
 }
 
 // ScreenDimensions contains current screen dimensions
@@ -74,7 +72,7 @@ func InitGameResources() *Resources {
 		UIResources:  UIResources{},
 		Sprites:      NewSpriteStore(),
 		// 全言語の訳を持つ不変マスタを常に持たせる。どのワールドでも res.I18N が非 nil になる。
-		I18N:     i18n.NewCatalog(),
-		Keyboard: input.EbitenKeyboard{},
+		I18N:  i18n.NewCatalog(),
+		Input: keybind.Input{Keyboard: input.EbitenKeyboard{}},
 	}
 }

@@ -81,7 +81,7 @@ func (st *TargetingState) OnStop(_ w.World) error { return nil }
 func (st *TargetingState) Update(world w.World) (es.Transition[w.World], error) {
 	st.blinkCounter++
 
-	if action, ok := keybind.ReadInput(world, st.mode.bindings()); ok {
+	if action, ok := keybind.ReadInput(world.Resources.Input, st.mode.bindings()); ok {
 		return st.doAction(world, action)
 	}
 

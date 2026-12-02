@@ -150,7 +150,7 @@ func (s *Screen[P]) Update(world w.World) (es.Transition[w.World], error) {
 	// overlay が絡んだフレームは内容が入力で変わりうるので後段で必ず dirty にする
 	ovBefore := s.activeOverlay()
 	if ovBefore != nil {
-		if action, ok := keybind.ReadInput(world, ovBefore.KeyBindings()); ok {
+		if action, ok := keybind.ReadInput(world.Resources.Input, ovBefore.KeyBindings()); ok {
 			if action == inputmapper.ActionOpenKeyHelp {
 				return keyHelpTransition(ovBefore.KeyBindings()), nil
 			}
@@ -158,7 +158,7 @@ func (s *Screen[P]) Update(world w.World) (es.Transition[w.World], error) {
 				return es.Transition[w.World]{}, err
 			}
 		}
-	} else if action, ok := keybind.ReadInput(world, s.table); ok {
+	} else if action, ok := keybind.ReadInput(world.Resources.Input, s.table); ok {
 		if tr, err := s.dispatch(world, action); err != nil {
 			return es.Transition[w.World]{}, err
 		} else if tr.Type != es.TransNone {

@@ -203,5 +203,5 @@ func buildEquipSelectUI(world w.World, props EquipSelectProps, selectedIndex int
 	}
 	list, pager := menuframe.RenderList(selectedIndex, rows, styled.Cols(styled.Icon(), styled.Name()),
 		menuframe.ListOpts{EmptyText: query.T(world, "Nothing to equip")}, res)
-	return menuframe.PanelScreen(world, res, query.T(world, "Choose equipment"), list, keybind.HelpHint(world), pager)
+	return menuframe.PanelScreen(world, res, query.T(world, "Choose equipment"), list, keybind.HelpHint(query.Translator(world)), pager)
 }

@@ -110,7 +110,7 @@ var directionSelectBindings = []keybind.Binding{
 
 // Update はステートの更新処理
 func (st *DirectionSelectState) Update(world w.World) (es.Transition[w.World], error) {
-	if action, ok := keybind.ReadInput(world, directionSelectBindings); ok {
+	if action, ok := keybind.ReadInput(world.Resources.Input, directionSelectBindings); ok {
 		return st.doAction(world, action)
 	}
 	return st.ConsumeTransition(), nil

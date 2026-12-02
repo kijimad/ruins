@@ -453,7 +453,7 @@ func (st *ItemActionState) ViewUI(world w.World, props ItemActionProps, cursor m
 		}
 	}
 	content, pager := st.buildItemListUI(world, props, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
-	return menuframe.TabScreen(world, res, "", labels, cursor.TabIndex, content, keybind.HelpHint(world), pager)
+	return menuframe.TabScreen(world, res, "", labels, cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // buildItemListUI は行列とフッタ右端のページ表示を返す。

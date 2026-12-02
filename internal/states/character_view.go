@@ -21,7 +21,7 @@ func (st *CharacterState) ViewUI(world w.World, props CharacterProps, cursor men
 	} else if infoIdx := cursor.TabIndex - charFirstInfoTab; infoIdx >= 0 && infoIdx < len(props.InfoTabs) {
 		content, pager = buildInfoTableUI(world, props.InfoTabs[infoIdx], cursor, res)
 	}
-	return menuframe.TabScreen(world, res, props.TargetName, characterTabLabels(world), cursor.TabIndex, content, keybind.HelpHint(world), pager)
+	return menuframe.TabScreen(world, res, props.TargetName, characterTabLabels(world), cursor.TabIndex, content, keybind.HelpHint(query.Translator(world)), pager)
 }
 
 // buildEquipListUI は装備4列とフッタ右端のページ表示を返す。

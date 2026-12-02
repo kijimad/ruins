@@ -689,7 +689,7 @@ func TestWindow_Update(t *testing.T) {
 		t.Parallel()
 
 		world := testutil.InitTestWorld(t, testutil.WithUI())
-		world.Resources.InputSource = fixedInputSource("", false)
+		world.Resources.Input.Source = fixedInputSource("", false)
 		win := NewWindow(world, messagedata.NewSystemMessage("テスト"))
 
 		err := win.Update()
@@ -704,7 +704,7 @@ func TestWindow_Update(t *testing.T) {
 		t.Parallel()
 
 		world := testutil.InitTestWorld(t, testutil.WithUI())
-		world.Resources.InputSource = fixedInputSource(inputmapper.ActionConfirm, true)
+		world.Resources.Input.Source = fixedInputSource(inputmapper.ActionConfirm, true)
 		win := NewWindow(world, messagedata.NewSystemMessage("テスト"))
 
 		err := win.Update()
@@ -717,7 +717,7 @@ func TestWindow_Update(t *testing.T) {
 		t.Parallel()
 
 		world := testutil.InitTestWorld(t, testutil.WithUI())
-		world.Resources.InputSource = fixedInputSource("", false)
+		world.Resources.Input.Source = fixedInputSource("", false)
 		msg := messagedata.NewDialogMessage("どうする？", "NPC").WithChoice("はい", nil)
 		win := NewWindow(world, msg)
 
@@ -736,7 +736,7 @@ func TestWindow_Update(t *testing.T) {
 		msg := messagedata.NewDialogMessage("どうする？", "NPC").
 			WithChoice("はい", func(_ w.World) error { called0 = true; return nil }).
 			WithChoice("いいえ", func(_ w.World) error { called1 = true; return nil })
-		world.Resources.InputSource = sequenceInputSource(inputmapper.ActionMenuDown, inputmapper.ActionMenuSelect)
+		world.Resources.Input.Source = sequenceInputSource(inputmapper.ActionMenuDown, inputmapper.ActionMenuSelect)
 		win := NewWindow(world, msg)
 
 		require.NoError(t, win.Update())
@@ -758,7 +758,7 @@ func TestWindow_Update(t *testing.T) {
 		msg := messagedata.NewDialogMessage("どうする？", "NPC").
 			WithChoice("はい", func(_ w.World) error { called = true; return nil })
 		win := NewWindow(world, msg)
-		world.Resources.InputSource = fixedInputSource(inputmapper.ActionMenuCancel, true)
+		world.Resources.Input.Source = fixedInputSource(inputmapper.ActionMenuCancel, true)
 
 		require.NoError(t, win.Update())
 
@@ -804,7 +804,7 @@ func TestWindow_Draw(t *testing.T) {
 		t.Parallel()
 
 		world := testutil.InitTestWorld(t, testutil.WithUI())
-		world.Resources.InputSource = fixedInputSource("", false)
+		world.Resources.Input.Source = fixedInputSource("", false)
 		win := NewWindow(world, messagedata.NewSystemMessage("テスト"))
 		require.NoError(t, win.Update())
 

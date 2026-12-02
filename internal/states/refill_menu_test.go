@@ -102,7 +102,7 @@ func TestFeedFuelMenuState_灯りを満タンにしたら閉じる(t *testing.T)
 	world.Components.Charge.Get(lantern).Current = 0
 	_, err = lifecycle.SpawnBackpackItem(world, "lamp_oil", 2)
 	require.NoError(t, err)
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return "", false }
 	st := &FeedFuelMenuState{sink: LightFuelSink(world, lantern)}
 	require.NoError(t, st.OnStart(world))
 	_, err = st.Update(world)
@@ -260,7 +260,7 @@ func TestRefillMenuState_選べる灯りを選ぶと給油メニューへ進み�
 			oil, err := lifecycle.SpawnBackpackItem(world, "lamp_oil", 1)
 			require.NoError(t, err)
 			world.Components.Charge.Get(oil).Current = tt.fuel
-			world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+			world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return "", false }
 			st := &RefillMenuState{}
 			require.NoError(t, st.OnStart(world))
 			_, err = st.Update(world)
@@ -307,7 +307,7 @@ func TestRefillMenuState_上の灯りが選べなければ下の灯りにカー�
 	world.Components.Charge.Get(lantern).Current = 600
 	_, err = lifecycle.SpawnBackpackItem(world, "lamp_oil", 1)
 	require.NoError(t, err)
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return "", false }
 	st := &RefillMenuState{}
 	require.NoError(t, st.OnStart(world))
 	_, err = st.Update(world)
@@ -328,7 +328,7 @@ func TestRefillMenuState_すべての行が選べなくても詳細はカーソ�
 	require.NoError(t, err)
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return "", false }
 	st := &RefillMenuState{}
 	require.NoError(t, st.OnStart(world))
 	_, err = st.Update(world)

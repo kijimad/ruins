@@ -51,14 +51,14 @@ func TestItemActionShortcut_動詞Actionでタブへジャンプする(t *testin
 	require.NoError(t, st.OnStart(world))
 
 	// 初期タブを確定させる1フレーム
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) { return "", false }
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return "", false }
 	_, err = st.screen.Update(world)
 	require.NoError(t, err)
 	require.Equal(t, verbTabIndex(verbPlace), st.screen.Selection().TabIndex, "置くタブから始まる")
 
 	// 食べるの Action を1回流す
 	fired := false
-	world.Resources.InputSource = func() (inputmapper.ActionID, bool) {
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) {
 		if fired {
 			return "", false
 		}

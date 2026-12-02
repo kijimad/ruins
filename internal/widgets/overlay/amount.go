@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/query"
 )
 
 var (
@@ -102,7 +103,7 @@ func (a *Amount) RenderOverlay(world w.World, rect image.Rectangle) uicore.Drawa
 	if a.note != nil {
 		items = append(items, uicore.NewText(a.note(world, a.count), res.Text.SmallFace, theme.TextSecondary))
 	}
-	items = append(items, uicore.NewText(keybind.HelpHint(world), res.Text.SmallFace, theme.TextSecondary))
+	items = append(items, uicore.NewText(keybind.HelpHint(query.Translator(world)), res.Text.SmallFace, theme.TextSecondary))
 
 	pad := theme.Space7
 	width := rect.Dx() / 2
