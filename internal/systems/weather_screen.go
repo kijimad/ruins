@@ -53,9 +53,12 @@ var (
 func (sys *WeatherScreenSystem) Draw(world w.World, screen *ebiten.Image) error {
 	fall, flash := weatherAt(world)
 	// Draw は表示のフレームごとに呼ばれるので、描いた回数でなく Update の回数で進める。速さが画面のリフレッシュレートで変わらない
-	veil, step := veilAndStep(!world.Resources.Config.DisableAnimation, int(ebiten.Tick()), fall, flash)
+	bolt, step := boltAndStep(!world.Resources.Config.DisableAnimation, int(ebiten.Tick()), flash)
+	if fall.Count == 0 && fall.Veil == 0 && bolt == 0 {
+		return nil
+	}
 	b := screen.Bounds()
-	sys.quads = appendWeatherQuads(sys.quads[:0], fall, veil, step, weatherLight(world), float64(b.Dx()), float64(b.Dy()))
+	sys.quads = appendWeatherQuads(sys.quads[:0], fall, bolt, step, weatherLight(world), float64(b.Dx()), float64(b.Dy()))
 
 	verts := sys.verts[:0]
 	inds := sys.inds[:0]
@@ -75,13 +78,13 @@ func (sys *WeatherScreenSystem) Draw(world w.World, screen *ebiten.Image) error 
 	return nil
 }
 
-// veilAndStep は tick での幕の濃さと、粒を動かすフレームを返す。動かさない時は粒を止め、稲光も光らせない。
+// boltAndStep は tick での稲光の濃さと、粒を動かすフレームを返す。動かさない時は粒を止め、稲光も光らせない。
 // golden では光る時が raw の間隔で動き、絵が変わるため
-func veilAndStep(animate bool, tick int, fall gc.WeatherFall, flash gc.WeatherFlash) (veil float64, step int) {
+func boltAndStep(animate bool, tick int, flash gc.WeatherFlash) (bolt float64, step int) {
 	if !animate {
-		return fall.Veil, 0
+		return 0, 0
 	}
-	return min(1, fall.Veil+flashAmount(flash, tick)), tick - tick%fallStepFrames
+	return flashAmount(flash, tick), tick - tick%fallStepFrames
 }
 
 // weatherQuad は画面に塗る単色の四角
@@ -90,10 +93,14 @@ type weatherQuad struct {
 	c          [4]float32
 }
 
-// appendWeatherQuads は幕と粒の四角を out に積む。幕は画面全体を覆い、粒はその上に重ねる。色には light を掛ける
-func appendWeatherQuads(out []weatherQuad, fall gc.WeatherFall, veil float64, step int, light [3]float64, sw, sh float64) []weatherQuad {
-	if veil > 0 {
-		out = append(out, weatherQuad{0, 0, sw, sh, lit([4]float32{1, 1, 1, float32(veil)}, light)})
+// appendWeatherQuads は幕と稲光と粒の四角を out に積む。幕と稲光は画面全体を覆い、粒はその上に重ねる。
+// 幕と粒の色には light を掛ける。稲光は自ら光るので掛けない
+func appendWeatherQuads(out []weatherQuad, fall gc.WeatherFall, bolt float64, step int, light [3]float64, sw, sh float64) []weatherQuad {
+	if fall.Veil > 0 {
+		out = append(out, weatherQuad{0, 0, sw, sh, lit([4]float32{1, 1, 1, float32(fall.Veil)}, light)})
+	}
+	if bolt > 0 {
+		out = append(out, weatherQuad{0, 0, sw, sh, [4]float32{1, 1, 1, float32(bolt)}})
 	}
 	for i := range fall.Count {
 		x, y, k := fallPosition(i, step, fall, sw, sh)

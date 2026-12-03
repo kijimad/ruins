@@ -134,7 +134,15 @@ func TestAppendWeatherQuads(t *testing.T) {
 	t.Run("幕だけなら画面全体の白い四角を1枚積む", func(t *testing.T) {
 		t.Parallel()
 		assert.Equal(t, []weatherQuad{{0, 0, 100, 50, [4]float32{0.5, 0.25, 1, 0.5}}},
-			appendWeatherQuads(nil, gc.WeatherFall{}, 0.5, 0, [3]float64{0.5, 0.25, 1}, 100, 50))
+			appendWeatherQuads(nil, gc.WeatherFall{Veil: 0.5}, 0, 0, [3]float64{0.5, 0.25, 1}, 100, 50))
+	})
+
+	t.Run("稲光は暗い夜でも明るさを掛けない白い四角を幕の上に積む", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, []weatherQuad{
+			{0, 0, 100, 50, [4]float32{0.35, 0.35, 0.35, 0.25}},
+			{0, 0, 100, 50, [4]float32{1, 1, 1, 0.6}},
+		}, appendWeatherQuads(nil, gc.WeatherFall{Veil: 0.25}, 0.6, 0, [3]float64{0.35, 0.35, 0.35}, 100, 50))
 	})
 
 	t.Run("雪は格子に揃えた粒と右下の影を積む", func(t *testing.T) {
@@ -165,23 +173,21 @@ func TestAppendWeatherQuads(t *testing.T) {
 	})
 }
 
-func TestVeilAndStep(t *testing.T) {
+func TestBoltAndStep(t *testing.T) {
 	t.Parallel()
-	fall := gc.WeatherFall{Veil: 0.25}
 	flash := gc.WeatherFlash{Interval: 360, Strength: 0.6}
 	start := int(splitmix64(0) % uint64(flash.Interval-flickerTo))
 
 	t.Run("動かさない時は粒を止め稲光も光らせない", func(t *testing.T) {
 		t.Parallel()
-		veil, step := veilAndStep(false, start, fall, flash)
-		assert.Equal(t, []float64{0.25, 0}, []float64{veil, float64(step)})
+		bolt, step := boltAndStep(false, start, flash)
+		assert.Equal(t, []float64{0, 0}, []float64{bolt, float64(step)})
 	})
 
-	t.Run("動かす時は tick で稲光を幕に足し粒をコマ送りに進める", func(t *testing.T) {
+	t.Run("動かす時は tick で光り粒をコマ送りに進める", func(t *testing.T) {
 		t.Parallel()
-		veil, step := veilAndStep(true, start, fall, flash)
-		assert.InDelta(t, 0.85, veil, 1e-9)
-		assert.Equal(t, start-start%fallStepFrames, step)
+		bolt, step := boltAndStep(true, start, flash)
+		assert.Equal(t, []float64{0.6, float64(start - start%fallStepFrames)}, []float64{bolt, float64(step)})
 	})
 }
 
@@ -240,4 +246,14 @@ func TestWeatherScreenSystem_Draw(t *testing.T) {
 	assert.Greater(t, 4*len(sys.quads), maxVertsPerBatch)
 	// 1回に積めるのは maxVertsPerBatch に収まる四角の数まで。最後の回に残った分だけが頂点に残る
 	assert.Len(t, sys.verts, 4*(len(sys.quads)%(maxVertsPerBatch/4)))
+}
+
+func TestWeatherScreenSystem_Draw_何も描かない時は四角を組まない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	sys := &WeatherScreenSystem{}
+
+	require.NoError(t, sys.Draw(world, ebiten.NewImage(32, 32)))
+
+	assert.Empty(t, sys.quads)
 }
