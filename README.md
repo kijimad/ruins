@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| | No open documents | | |
+| draft | [日本の町の区域を足す](docs/design/261203221002.md) | 0/8 | worldgen, gamedesign |
 
 
 ## References
