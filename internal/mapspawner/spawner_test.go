@@ -209,7 +209,7 @@ func TestSpawnPortals_warp_nextの行が無いとエラー(t *testing.T) {
 // TestSpawnTile_PassableもSpawnも無いタイルはエラー は、spawn 仕様を持たないタイルの
 // うち Passable も無い枝を通すことを固定する。既存の TestSpawnAt_タイル生成エラーを
 // 伝播する は Passable 有りの枝だけを通すため、この分岐は別に用意する。枝ごとに
-// エラー文言のカテゴリ表記が変わるが、lintrule(ErrorStringContains) に従い文言では
+// エラー文言のカテゴリ表記が変わるが、lintrule の ErrorStringContains に従い文言では
 // 判定せず、同じ sentinel を返すことだけを固定する。
 func TestSpawnTile_PassableもSpawnも無いタイルはエラー(t *testing.T) {
 	t.Parallel()
@@ -226,7 +226,7 @@ func TestSpawnTile_PassableもSpawnも無いタイルはエラー(t *testing.T) 
 // dialog 行を持たない member の生成が失敗することを固定する。FindMember と
 // NewMemberSpec は同じ raw 行から faction を読むため、通常の raw.toml では起きない
 // 組み合わせを直接 RawMaster に仕込んで経路を通す。このエラーは sentinel を
-// 持たないため、lintrule(ErrorStringContains) に従い文言では判定せず、FactionNeutral
+// 持たないため、lintrule の ErrorStringContains に従い文言では判定せず、FactionNeutral
 // が確定している今回のデータでは他に失敗要因が無いことから、発生のみを確かめる。
 func TestSpawnNPCs_中立NPCが対話データを持たないとエラー(t *testing.T) {
 	t.Parallel()
