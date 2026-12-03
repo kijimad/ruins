@@ -85,6 +85,7 @@ func TestColorLiterals(t *testing.T) {
 		{"字面が違っても値がそろう恒等の配列は適合", `var tintColor = [3]float64{1, 1.0, 1}`, 0},
 		{"シフトを含む配列は値を求めず panic しない", `var warmTint = [3]float64{1 << 1, 0.8, 0.6}`, 0},
 		{"整数どうしの割り算は切り捨てて比べる", `var halfTint = [3]float64{1 / 2, 0.5, 0.5}`, 1},
+		{"浮動小数への変換の後の割り算は切り捨てない", `var tintColor = [3]float64{float64(1) / 2, 0, 0}`, 1},
 		{"符号を付けた要素の配列も違反", `var warmTint = [3]float64{-0.1, 0.8, 0.6}`, 1},
 		{"型の変換で包んだ要素の配列も違反", `var fogColor = [3]float32{float32(0.7), 0.8, 0.9}`, 1},
 		{"長さを ... で書いた配列も違反", `var rimColor = [...]float64{0.3, 0.6, 1.0}`, 1},
@@ -335,7 +336,12 @@ func constValue(e ast.Expr) (constant.Value, bool) {
 		if !ok || !conversionTypes[fn.Name] || len(e.Args) != 1 {
 			return nil, false
 		}
-		return constValue(e.Args[0])
+		v, ok := constValue(e.Args[0])
+		// 浮動小数への変換は Go と同じく浮動小数の値にし、後の割り算を切り捨てない
+		if ok && (fn.Name == "float32" || fn.Name == "float64") {
+			v = constant.ToFloat(v)
+		}
+		return v, ok
 	}
 	return nil, false
 }
