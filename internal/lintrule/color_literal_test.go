@@ -64,6 +64,10 @@ func TestColorLiterals(t *testing.T) {
 		{"欄の名前を付けた NRGBA は違反", `_ = color.NRGBA{R: 32, G: 32, B: 36, A: 255}`, 1},
 		{"不透明さだけ書いても違反", `_ = color.RGBA{A: 255}`, 1},
 		{"Gray も違反", `_ = color.Gray{Y: 128}`, 1},
+		{"型の変換で包んでも違反", `_ = color.RGBA{R: uint8(200), G: g, B: b, A: a}`, 1},
+		{"数の値どうしの式も違反", `_ = color.RGBA{R: 0x80 + 0x10, G: g, B: b, A: a}`, 1},
+		{"変数に数の値を足すのは適合", `_ = color.RGBA{R: r + 1, G: g, B: b, A: a}`, 0},
+		{"頂点の色を型の変換で包んでも違反", `_ = ebiten.Vertex{ColorR: float32(0.5), ColorG: g, ColorB: b}`, 1},
 		{"別の色に不透明さの値を足して組むのは違反", `_ = color.RGBA{c.R, c.G, c.B, 255}`, 1},
 		{"標準の白は違反", `_ = color.White`, 1},
 		{"標準の透明は違反", `img.Fill(color.Transparent)`, 1},
@@ -182,7 +186,7 @@ func hasVertexColorLit(elts []ast.Expr) bool {
 		if !ok || !vertexColorFields[key.Name] {
 			continue
 		}
-		if _, ok := kv.Value.(*ast.BasicLit); ok {
+		if isConstExpr(kv.Value) {
 			return true
 		}
 	}
@@ -205,9 +209,33 @@ func hasBasicLit(elts []ast.Expr) bool {
 		if kv, ok := e.(*ast.KeyValueExpr); ok {
 			e = kv.Value
 		}
-		if _, ok := e.(*ast.BasicLit); ok {
+		if isConstExpr(e) {
 			return true
 		}
+	}
+	return false
+}
+
+// conversionTypes は数の値を包む型の変換の名前
+var conversionTypes = map[string]bool{
+	"uint8": true, "uint16": true, "uint32": true, "int": true, "float32": true, "float64": true,
+}
+
+// isConstExpr は e が数の値だけでできた式かを返す。括弧、符号、数の値どうしの演算、型の変換はほどいて見る。
+// 定数の名前を経た値は見ない
+func isConstExpr(e ast.Expr) bool {
+	switch e := e.(type) {
+	case *ast.BasicLit:
+		return true
+	case *ast.ParenExpr:
+		return isConstExpr(e.X)
+	case *ast.UnaryExpr:
+		return isConstExpr(e.X)
+	case *ast.BinaryExpr:
+		return isConstExpr(e.X) && isConstExpr(e.Y)
+	case *ast.CallExpr:
+		fn, ok := e.Fun.(*ast.Ident)
+		return ok && conversionTypes[fn.Name] && len(e.Args) == 1 && isConstExpr(e.Args[0])
 	}
 	return false
 }

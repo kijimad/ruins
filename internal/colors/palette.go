@@ -8,7 +8,9 @@ func rgb(v uint64) color.RGBA {
 }
 
 // LerpColor は2色を t (0..1) で線形補間する。ゲージの塗りや気温表示の色を比率で連続に変えるのに使う。
+// t は 0..1 に収める。外れた t で uint8 が折り返し、別の色になるのを防ぐ
 func LerpColor(a, b color.RGBA, t float64) color.RGBA {
+	t = min(max(t, 0), 1)
 	lerp := func(x, y uint8) uint8 { return uint8(float64(x) + (float64(y)-float64(x))*t) }
 	return color.RGBA{lerp(a.R, b.R), lerp(a.G, b.G), lerp(a.B, b.B), 255}
 }
@@ -124,7 +126,9 @@ func PaletteNames() []string {
 	return names
 }
 
-// WithAlpha は c の不透明さを a にした色を返す。赤・緑・青は変えない
+// WithAlpha は c の不透明さを a にした色を返す。赤・緑・青は変えない。
+// color.RGBA は乗算済みの型だが、ここでは乗算しない。直書きしていた頃の色と同じ見え方を保つため。
+// 半透明の白はそのため白を足し込む見え方になる。乗算した色が要るなら別の関数を足す
 func WithAlpha(c color.RGBA, a uint8) color.RGBA {
 	c.A = a
 	return c

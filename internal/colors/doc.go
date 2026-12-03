@@ -6,5 +6,8 @@
 // raw の色はパレットの名前の小文字で引く。
 //
 // 依存を持たないので、どの層からも import できる。
-// このパッケージの外で色を値で書くことは、internal/lintrule の TestNoColorLiteral が落とす。
+// このパッケージの外で色を値で書くことは、internal/lintrule の TestNoColorLiteral が落とす。見るのは internal の下で、
+// 色の型を数の値で作ること、image/color の標準の色、ebiten.Vertex の色の欄に書いた値、色の名前の変数への浮動小数の配列である。
+// 数の値は括弧・符号・数の値どうしの演算・型の変換をほどいて見る。定数の名前を経た値は見ない。
+// 色の名前は color か colour を含むか、col で終わるか、tint を含む名前とする。
 package colors

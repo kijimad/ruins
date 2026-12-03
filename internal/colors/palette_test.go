@@ -76,6 +76,16 @@ func TestLerpColor(t *testing.T) {
 		assert.Equal(t, color.RGBA{R: 100, G: 200, B: 50, A: 255}, colors.LerpColor(a, b, 1))
 	})
 
+	t.Run("tが0より小さければaに収める", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, color.RGBA{R: 0, G: 0, B: 0, A: 255}, colors.LerpColor(a, b, -0.5))
+	})
+
+	t.Run("tが1より大きければbに収める", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, color.RGBA{R: 100, G: 200, B: 50, A: 255}, colors.LerpColor(a, b, 1.5))
+	})
+
 	t.Run("tが中間なら各チャンネルを線形補間する", func(t *testing.T) {
 		t.Parallel()
 		assert.Equal(t, color.RGBA{R: 50, G: 100, B: 25, A: 255}, colors.LerpColor(a, b, 0.5))
