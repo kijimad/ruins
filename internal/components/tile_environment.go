@@ -39,6 +39,11 @@ func (d TileEnvDefs) ShelteredWorldTemp(shelter rawschema.Shelter, worldTemp int
 	return def.AnchorTemp + (worldTemp-def.AnchorTemp)*def.InfluencePercent/100
 }
 
+// Covered は囲われが屋根に覆われているかを返す。表に無い囲われは覆われない
+func (d TileEnvDefs) Covered(shelter rawschema.Shelter) bool {
+	return d.Shelters[shelter].Covered
+}
+
 // ShelterName は囲われの度合いの表示名 msgid を返す。表に無ければ id をそのまま返す
 func (d TileEnvDefs) ShelterName(shelter rawschema.Shelter) i18n.Msgid {
 	if def, ok := d.Shelters[shelter]; ok {

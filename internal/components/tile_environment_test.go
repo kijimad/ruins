@@ -55,3 +55,23 @@ func TestTileEnvDefs_ShelteredWorldTemp(t *testing.T) {
 		"":                {-31, -10, -3, 10, 13, 25},
 	}, got, "屋内は 10 + (w-10)/2、半屋外は 10 + (w-10)*3/4、表に無い囲われは屋外と同じ")
 }
+
+func TestTileEnvDefs_Covered(t *testing.T) {
+	t.Parallel()
+
+	defs := TileEnvDefs{Shelters: map[rawschema.Shelter]ShelterDef{
+		rawschema.Outdoor: {Covered: false},
+		rawschema.Partial: {Covered: true},
+		rawschema.Indoor:  {Covered: true},
+	}}
+	got := map[rawschema.Shelter]bool{}
+	for _, s := range []rawschema.Shelter{rawschema.Outdoor, rawschema.Partial, rawschema.Indoor, ""} {
+		got[s] = defs.Covered(s)
+	}
+	assert.Equal(t, map[rawschema.Shelter]bool{
+		rawschema.Outdoor: false,
+		rawschema.Partial: true,
+		rawschema.Indoor:  true,
+		"":                false,
+	}, got, "表に無い囲われは覆われない")
+}

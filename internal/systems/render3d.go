@@ -437,7 +437,7 @@ func (l *snowLayer) amount(world w.World, e ecs.Entity, c consts.Coord[consts.Ti
 		return 0
 	}
 	env := world.Components.TileEnvironment.Get(e)
-	if world.Resources.TileEnvDefs.Shelters[env.Shelter].Covered {
+	if world.Resources.TileEnvDefs.Covered(env.Shelter) {
 		return 0
 	}
 	f, ok := l.fractions[c.Y]

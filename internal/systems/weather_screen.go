@@ -11,7 +11,7 @@ import (
 )
 
 // WeatherScreenSystem は今の天候で降る粒と、画面をかすませる幕と、稲光を画面の座標で描く。
-// 地上の外と、プレイヤーが屋根の下に立つ時は描かない
+// 地上の外と、プレイヤーが屋根の下に立つ時は描かない。frame は world.Renderers に登録したインスタンスが持つ
 type WeatherScreenSystem struct {
 	frame int // 描いたフレームの数。粒の位置と稲光の時はこれから導く
 	quads []weatherQuad
@@ -34,6 +34,8 @@ const (
 	// minFallScale と fallScaleRange は粒ごとの速さの倍率の幅。遠近の差に見せる
 	minFallScale   = 0.6
 	fallScaleRange = 0.8
+	// minFallLight は粒と幕の明るさの下限
+	minFallLight = 0.35
 	// nearFallScale より速い粒は手前に見えるので、2画素四方で描く
 	nearFallScale = 1.1
 	// flashFrames と flickerFrom と flickerTo は稲光の光り方。最初に強く光り、少し置いてもう1度弱く光る
@@ -53,7 +55,7 @@ func (sys *WeatherScreenSystem) Draw(world w.World, screen *ebiten.Image) error 
 	fall, flash := weatherAt(world)
 	veil, step := sys.advance(!world.Resources.Config.DisableAnimation, fall, flash)
 	b := screen.Bounds()
-	sys.quads = appendWeatherQuads(sys.quads[:0], fall, veil, step, float64(b.Dx()), float64(b.Dy()))
+	sys.quads = appendWeatherQuads(sys.quads[:0], fall, veil, step, weatherLight(world), float64(b.Dx()), float64(b.Dy()))
 
 	verts := sys.verts[:0]
 	inds := sys.inds[:0]
@@ -90,10 +92,10 @@ type weatherQuad struct {
 	c          [4]float32
 }
 
-// appendWeatherQuads は幕と粒の四角を out に積む。幕は画面全体を覆い、粒はその上に重ねる
-func appendWeatherQuads(out []weatherQuad, fall gc.WeatherFall, veil float64, step int, sw, sh float64) []weatherQuad {
+// appendWeatherQuads は幕と粒の四角を out に積む。幕は画面全体を覆い、粒はその上に重ねる。色には light を掛ける
+func appendWeatherQuads(out []weatherQuad, fall gc.WeatherFall, veil float64, step int, light [3]float64, sw, sh float64) []weatherQuad {
 	if veil > 0 {
-		out = append(out, weatherQuad{0, 0, sw, sh, [4]float32{1, 1, 1, float32(veil)}})
+		out = append(out, weatherQuad{0, 0, sw, sh, lit([4]float32{1, 1, 1, float32(veil)}, light)})
 	}
 	for i := range fall.Count {
 		x, y, k := fallPosition(i, step, fall, sw, sh)
@@ -106,19 +108,36 @@ func appendWeatherQuads(out []weatherQuad, fall gc.WeatherFall, veil float64, st
 			x, y = snapPixel(x), snapPixel(y)
 			// 明るい雪原でも見えるよう、右下に影を置く
 			out = append(out,
-				weatherQuad{x + fallPixel, y + fallPixel, s, s, flakeShadowColor},
-				weatherQuad{x, y, s, s, flakeColor})
+				weatherQuad{x + fallPixel, y + fallPixel, s, s, lit(flakeShadowColor, light)},
+				weatherQuad{x, y, s, s, lit(flakeColor, light)})
 		case rawschema.Streak:
 			// 斜めの筋も格子の上の階段にして、絵の画素と揃える
 			dx, dy := fall.Drift*k*streakFrames, fall.Speed*k*streakFrames
 			n := max(2, int(math.Hypot(dx, dy)/fallPixel))
 			for j := range n {
 				r := float64(j) / float64(n)
-				out = append(out, weatherQuad{snapPixel(x - dx*r), snapPixel(y - dy*r), fallPixel, fallPixel, streakColor})
+				out = append(out, weatherQuad{snapPixel(x - dx*r), snapPixel(y - dy*r), fallPixel, fallPixel, lit(streakColor, light)})
 			}
 		}
 	}
 	return out
+}
+
+// lit は色 c の赤・緑・青に light を掛ける。不透明さは変えない
+func lit(c [4]float32, light [3]float64) [4]float32 {
+	return [4]float32{c[0] * float32(light[0]), c[1] * float32(light[1]), c[2] * float32(light[2]), c[3]}
+}
+
+// weatherLight は粒と幕に掛ける明るさを返す。霧と同じく地上の日照と環境光の色を掛け、夜は暗くする。
+// 真夜中でも降っていることが分かるよう、minFallLight より暗くしない
+func weatherLight(world w.World) [3]float64 {
+	defs := world.Resources.CalendarDefs
+	gt := query.GetGameTime(world)
+	c := scaleCol(overworldAmbientColor(defs, gt), overworldDaylight(defs, gt))
+	for i := range c {
+		c[i] = max(c[i], minFallLight)
+	}
+	return c
 }
 
 // weatherAt はプレイヤーの足元に今降る粒と稲光を返す。地上の外か、屋根に覆われていれば何も描かない。
@@ -132,7 +151,7 @@ func weatherAt(world w.World) (gc.WeatherFall, gc.WeatherFlash) {
 		return gc.WeatherFall{}, gc.WeatherFlash{}
 	}
 	grid := world.Components.GridElement.Get(player)
-	if shelter, _ := query.TileEnvironmentAt(world, grid.X, grid.Y); world.Resources.TileEnvDefs.Shelters[shelter].Covered {
+	if shelter, _ := query.TileEnvironmentAt(world, grid.X, grid.Y); world.Resources.TileEnvDefs.Covered(shelter) {
 		return gc.WeatherFall{}, gc.WeatherFlash{}
 	}
 	def := world.Resources.WeatherDefs.Kinds[query.GetWeather(world).Current]

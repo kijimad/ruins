@@ -613,6 +613,15 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
+	// Overworld_Blizzard_Night は Overworld_4_Night の天候だけを吹雪にして撮る。粒と幕は霧と同じく夜の暗さを受ける
+	{
+		name: "Overworld_Blizzard_Night",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			query.GetWeather(world).Current = gc.WeatherBlizzard
+			return overworldAtTurn(1125)(world)
+		},
+		steps: []replayStep{{shot: true}},
+	},
 	// Overworld_Snowfall は秋の終わりの17日目の昼を撮る。その日の平均気温が0℃で、屋根の無い土の地面の半分がまだらに雪に覆われる
 	{name: "Overworld_Snowfall", build: overworldAtTurn(16*1500 + 625), steps: []replayStep{{shot: true}}},
 	// Overworld_Winter は冬の底の25日目の昼を撮る。屋根の無い土の地面の全てが雪に覆われる

@@ -128,13 +128,13 @@ func TestAppendWeatherQuads(t *testing.T) {
 
 	t.Run("降る粒も幕も無ければ何も積まない", func(t *testing.T) {
 		t.Parallel()
-		assert.Empty(t, appendWeatherQuads(nil, gc.WeatherFall{}, 0, 0, 100, 50))
+		assert.Empty(t, appendWeatherQuads(nil, gc.WeatherFall{}, 0, 0, [3]float64{1, 1, 1}, 100, 50))
 	})
 
 	t.Run("幕だけなら画面全体の白い四角を1枚積む", func(t *testing.T) {
 		t.Parallel()
-		assert.Equal(t, []weatherQuad{{0, 0, 100, 50, [4]float32{1, 1, 1, 0.5}}},
-			appendWeatherQuads(nil, gc.WeatherFall{}, 0.5, 0, 100, 50))
+		assert.Equal(t, []weatherQuad{{0, 0, 100, 50, [4]float32{0.5, 0.25, 1, 0.5}}},
+			appendWeatherQuads(nil, gc.WeatherFall{}, 0.5, 0, [3]float64{0.5, 0.25, 1}, 100, 50))
 	})
 
 	t.Run("雪は格子に揃えた粒と右下の影を積む", func(t *testing.T) {
@@ -149,7 +149,7 @@ func TestAppendWeatherQuads(t *testing.T) {
 		assert.Equal(t, []weatherQuad{
 			{x + fallPixel, y + fallPixel, size, size, flakeShadowColor},
 			{x, y, size, size, flakeColor},
-		}, appendWeatherQuads(nil, f, 0, 8, 100, 50))
+		}, appendWeatherQuads(nil, f, 0, 8, [3]float64{1, 1, 1}, 100, 50))
 	})
 
 	t.Run("雨は進む向きの逆へ格子の四角を階段に並べる", func(t *testing.T) {
@@ -161,7 +161,7 @@ func TestAppendWeatherQuads(t *testing.T) {
 		for j := range n {
 			want = append(want, weatherQuad{snapPixel(x), snapPixel(y - 10*k*streakFrames*float64(j)/float64(n)), fallPixel, fallPixel, streakColor})
 		}
-		assert.Equal(t, want, appendWeatherQuads(nil, f, 0, 0, 100, 50))
+		assert.Equal(t, want, appendWeatherQuads(nil, f, 0, 0, [3]float64{1, 1, 1}, 100, 50))
 	})
 }
 
@@ -197,4 +197,50 @@ func TestAppendQuad(t *testing.T) {
 	}
 	assert.Equal(t, []ebiten.Vertex{v(1, 2), v(4, 2), v(4, 6), v(1, 6)}, verts[4:])
 	assert.Equal(t, []uint16{4, 5, 6, 4, 6, 7}, inds)
+}
+
+func TestWeatherLight(t *testing.T) {
+	t.Parallel()
+
+	t.Run("昼は日照と環境光の色をそのまま掛ける", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		gt := query.GetGameTime(world)
+		gt.TotalTurns = 625
+		defs := world.Resources.CalendarDefs
+		want := scaleCol(overworldAmbientColor(defs, gt), overworldDaylight(defs, gt))
+		require.Greater(t, want[0], minFallLight, "昼の明るさは下限より明るい")
+		assert.Equal(t, want, weatherLight(world))
+	})
+
+	t.Run("真夜中は下限まで明るくする", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		query.GetGameTime(world).TotalTurns = 1375
+		assert.Equal(t, [3]float64{minFallLight, minFallLight, minFallLight}, weatherLight(world))
+	})
+}
+
+func TestLit(t *testing.T) {
+	t.Parallel()
+	assert.Equal(t, [4]float32{0.5, 0.25, 0.1, 0.8}, lit([4]float32{1, 0.5, 0.2, 0.8}, [3]float64{0.5, 0.5, 0.5}))
+}
+
+func TestWeatherScreenSystem_Draw(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	query.EnsureSeamlessBand(world)
+	query.GetWeather(world).Current = gc.WeatherThunderstorm
+	// 1回の DrawTriangles に収まらない数の四角を積み、分けて描く
+	world.Resources.WeatherDefs.Kinds[gc.WeatherThunderstorm].Fall = gc.WeatherFall{Shape: rawschema.Streak, Count: 2000, Speed: 50}
+	sys := &WeatherScreenSystem{}
+
+	require.NoError(t, sys.Draw(world, ebiten.NewImage(320, 240)))
+
+	assert.Equal(t, 1, sys.frame)
+	assert.Greater(t, 4*len(sys.quads), maxVertsPerBatch)
+	// 1回に積めるのは maxVertsPerBatch に収まる四角の数まで。最後の回に残った分だけが頂点に残る
+	assert.Len(t, sys.verts, 4*(len(sys.quads)%(maxVertsPerBatch/4)))
 }
