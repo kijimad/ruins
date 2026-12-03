@@ -4,11 +4,10 @@ import (
 	"fmt"
 	"image/color"
 
-	"github.com/kijimaD/ruins/internal/widgets/theme"
-
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 )
 
 // SplashTextEffect はダンジョン開始時などに画面中央にスプラッシュ表示するエフェクト。

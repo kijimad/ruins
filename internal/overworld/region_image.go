@@ -9,10 +9,9 @@ import (
 	"io/fs"
 	"slices"
 
-	"github.com/kijimaD/ruins/internal/widgets/theme"
-
 	"github.com/kijimaD/ruins/assets"
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	xdraw "golang.org/x/image/draw"

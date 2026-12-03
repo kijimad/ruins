@@ -67,8 +67,7 @@ type ActionCost = int
 // Agility 敏捷性。行動順に影響する
 type Agility = int
 
-// Ammo 環境光の色。明るさは daylight が持ち、ここは色味だけを表す
-// 弾薬設定
+// Ammo 弾薬設定
 type Ammo struct {
 	AccuracyBonus AccuracyBonus `json:"accuracyBonus"`
 
@@ -3103,6 +3102,7 @@ type TileTempModifier = int
 // TimeOfDay 時間帯の表示名、世界温度への加算、地上の日照の明るさと環境光の色。
 // 明るさと色は時間帯の中心の値で、間は隣の時間帯の値と線形に補間する
 type TimeOfDay struct {
+	// AmbientColor 環境光の色。明るさは daylight が持ち、ここは色味だけを表す
 	AmbientColor PaletteColor `json:"ambientColor"`
 
 	Daylight LightLevel `json:"daylight"`

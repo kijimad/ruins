@@ -4,9 +4,8 @@ import (
 	"image/color"
 	"strings"
 
-	"github.com/kijimaD/ruins/internal/widgets/theme"
-
 	"github.com/kijimaD/ruins/internal/gamelog"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 )
 
 // markupStyle はマークアップタグの前景色と背景色。背景色は keyword のみ持つ

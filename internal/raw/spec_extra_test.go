@@ -3,14 +3,12 @@ package raw
 import (
 	"testing"
 
-	"github.com/kijimaD/ruins/internal/widgets/theme"
-
-	"github.com/kijimaD/ruins/internal/i18n"
-	"github.com/kijimaD/ruins/internal/rawschema/rawcheck"
-
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/rawschema/rawcheck"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

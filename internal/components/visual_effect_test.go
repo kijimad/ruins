@@ -4,10 +4,9 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/kijimaD/ruins/internal/widgets/theme"
-
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

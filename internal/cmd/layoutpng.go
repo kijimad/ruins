@@ -11,9 +11,8 @@ import (
 	"io"
 	"sort"
 
-	"github.com/kijimaD/ruins/internal/widgets/theme"
-
 	"github.com/kijimaD/ruins/internal/maptemplate"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/urfave/cli/v3"
 )
 

@@ -62,6 +62,7 @@ func TestColorLiterals(t *testing.T) {
 		{"欄の名前を付けた NRGBA は違反", `_ = color.NRGBA{R: 32, G: 32, B: 36, A: 255}`, 1},
 		{"不透明さだけ書いても違反", `_ = color.RGBA{A: 255}`, 1},
 		{"Gray も違反", `_ = color.Gray{Y: 128}`, 1},
+		{"別の色に不透明さの値を足して組むのは違反", `_ = color.RGBA{c.R, c.G, c.B, 255}`, 1},
 		{"標準の白は違反", `_ = color.White`, 1},
 		{"標準の透明は違反", `img.Fill(color.Transparent)`, 1},
 		{"色の名前の浮動小数の配列は違反", `var fooColor = [3]float64{0.3, 0.6, 1.0}`, 1},

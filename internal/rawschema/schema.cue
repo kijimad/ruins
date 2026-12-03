@@ -30,7 +30,6 @@ import (
 // 敏捷性。行動順に影響する
 #Agility: int & >=-100 & <=100
 
-// 環境光の色。明るさは daylight が持ち、ここは色味だけを表す
 // 弾薬設定
 #Ammo: {
 	ammoTag?: #AmmoKindId
@@ -1868,6 +1867,7 @@ import (
 	name!:         #EntityName
 	tempModifier!: #TimeOfDayTempModifier
 	daylight!:     #LightLevel
+	// 環境光の色。明るさは daylight が持ち、ここは色味だけを表す
 	ambientColor!: #PaletteColor
 }
 

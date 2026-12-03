@@ -2,14 +2,12 @@ package systems
 
 import (
 	"image/color"
-
 	"math"
-
-	"github.com/kijimaD/ruins/internal/widgets/theme"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -110,7 +108,7 @@ func appendWeatherQuads(out []weatherQuad, fall gc.WeatherFall, bolt float64, st
 		out = append(out, weatherQuad{0, 0, sw, sh, lit(vertexColor(theme.WeatherVeil, float32(fall.Veil)), light)})
 	}
 	if bolt > 0 {
-		out = append(out, weatherQuad{0, 0, sw, sh, vertexColor(theme.WeatherVeil, float32(bolt))})
+		out = append(out, weatherQuad{0, 0, sw, sh, vertexColor(theme.WeatherBolt, float32(bolt))})
 	}
 	for i := range fall.Count {
 		x, y, k := fallPosition(i, step, fall, sw, sh)

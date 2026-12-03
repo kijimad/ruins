@@ -173,8 +173,10 @@ var (
 	WeatherFlakeShadow = Blue5
 	// WeatherStreak は雨の筋の色
 	WeatherStreak = Slate5
-	// WeatherVeil は吹雪の幕と稲光の色
+	// WeatherVeil は吹雪の幕の色
 	WeatherVeil = White
+	// WeatherBolt は稲光の色
+	WeatherBolt = White
 )
 
 // ========== メッセージの色 ==========

@@ -6,15 +6,13 @@ import (
 	"image/color"
 	"math/rand/v2"
 
-	"github.com/kijimaD/ruins/internal/widgets/theme"
-
-	"github.com/kijimaD/ruins/internal/i18n"
-
 	"github.com/BurntSushi/toml"
 	"github.com/kijimaD/ruins/assets"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 )
 
 // PtrSlice はrawschema.Rawsの*[]Tフィールドを安全にデリファレンスする
