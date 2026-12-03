@@ -34,6 +34,7 @@ func TestWeatherAt(t *testing.T) {
 		{name: "屋外の雨は雨の筋が降る", weather: gc.WeatherRain, want: drawn{Fall: gc.WeatherFall{Shape: rawschema.Streak, Count: 70, Speed: 9, Drift: 1.5, Veil: 0}}},
 		{name: "屋外の雷雨は斜めの筋と稲光", weather: gc.WeatherThunderstorm, want: drawn{Fall: gc.WeatherFall{Shape: rawschema.Streak, Count: 70, Speed: 14, Drift: 4, Veil: 0}, Flash: gc.WeatherFlash{Interval: 360, Strength: 0.6}}},
 		{name: "屋外の寒波は何も降らない", weather: gc.WeatherColdSnap, want: drawn{}},
+		{name: "屋外の晴れは何も降らない", weather: gc.WeatherClear, want: drawn{}},
 		{name: "屋内の雷雨は何も描かない", weather: gc.WeatherThunderstorm, shelter: new(rawschema.Indoor), want: drawn{}},
 		{name: "半屋外の雪は何も降らない", weather: gc.WeatherSnow, shelter: new(rawschema.Partial), want: drawn{}},
 		{name: "屋外と書いたマスの雪は雪の粒が降る", weather: gc.WeatherSnow, shelter: new(rawschema.Outdoor), want: snow},

@@ -151,6 +151,11 @@ func weatherAt(world w.World) (gc.WeatherFall, gc.WeatherFlash) {
 	if !query.IsOnOverworld(world) {
 		return gc.WeatherFall{}, gc.WeatherFlash{}
 	}
+	// 何も降らず光らない天候では、全タイルを走査する屋根の判定まで進まない
+	def := world.Resources.WeatherDefs.Kinds[query.GetWeather(world).Current]
+	if def.Fall.Count == 0 && def.Fall.Veil == 0 && def.Flash.Interval == 0 {
+		return gc.WeatherFall{}, gc.WeatherFlash{}
+	}
 	player, err := query.GetPlayerEntity(world)
 	if err != nil || !world.Components.GridElement.Has(player) {
 		return gc.WeatherFall{}, gc.WeatherFlash{}
@@ -159,7 +164,6 @@ func weatherAt(world w.World) (gc.WeatherFall, gc.WeatherFlash) {
 	if shelter, _ := query.TileEnvironmentAt(world, grid.X, grid.Y); world.Resources.TileEnvDefs.Covered(shelter) {
 		return gc.WeatherFall{}, gc.WeatherFlash{}
 	}
-	def := world.Resources.WeatherDefs.Kinds[query.GetWeather(world).Current]
 	return def.Fall, def.Flash
 }
 
