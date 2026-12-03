@@ -453,7 +453,7 @@ func ambientTempDisplayColor(temp int) color.RGBA {
 	case temp > query.ComfortableTempUpper:
 		return theme.HUDAmbientWarm
 	}
-	return theme.TextPrimary
+	return theme.HUDAmbientNeutral
 }
 
 // temperatureSteadyThreshold はこれ以下の変化量を一定とみなし、矢印を出さない境界
@@ -501,7 +501,7 @@ func temperatureDirectionColor(dir hud.TempDirection, delta float64) color.RGBA 
 	if dir == hud.TempDirectionUp {
 		return theme.LerpColor(theme.HUDAmbientWarm, theme.HUDAmbientHot, intensity)
 	}
-	return theme.LerpColor(theme.HUDAmbientCool, theme.HUDTempCold, intensity)
+	return theme.LerpColor(theme.HUDAmbientCool, theme.HUDAmbientCold, intensity)
 }
 
 // areaLabel は地上の現在地を「エリア名 / 建物名」で返す。建物が無ければエリア名だけ、地上でなければ空

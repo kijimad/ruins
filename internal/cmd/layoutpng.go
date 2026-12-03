@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"hash/fnv"
 	"image"
 	"image/color"
 	"image/draw"
@@ -58,10 +57,11 @@ func runLayoutPNG(_ context.Context, cmd *cli.Command) error {
 var (
 	propColor = color.NRGBA(theme.Gray2)
 	npcColor  = color.NRGBA(theme.Red3)
-	// terrainColors は地形を塗り分ける明るめの色。地形の名前のハッシュで選ぶ
+	// terrainColors は地形を塗り分ける明るめの色。1枚の図に出る地形へ名前の順に割り当てる
 	terrainColors = []color.RGBA{
-		theme.Gray6, theme.Tan4, theme.Olive4, theme.Green4, theme.Teal3, theme.Blue5,
-		theme.Indigo4, theme.Orange5, theme.Peach5, theme.Pink3, theme.Amber3, theme.Slate5,
+		theme.Gray6, theme.Tan4, theme.Olive4, theme.Green4, theme.Teal3, theme.Blue5, theme.Indigo4,
+		theme.Orange5, theme.Peach5, theme.Pink3, theme.Amber3, theme.Slate5, theme.Gray8, theme.Tan3,
+		theme.Olive3, theme.Cyan3, theme.Blue4, theme.Violet3, theme.Purple3, theme.Orange4, theme.Yellow3,
 	}
 )
 
@@ -72,10 +72,11 @@ func renderLayout(cells [][]maptemplate.MapCell, size int) *image.NRGBA {
 		width = max(width, len(row))
 	}
 	img := image.NewNRGBA(image.Rect(0, 0, width*size, len(cells)*size))
+	colors := terrainColorsOf(cells)
 	for y, row := range cells {
 		for x, c := range row {
 			r := image.Rect(x*size, y*size, (x+1)*size, (y+1)*size)
-			draw.Draw(img, r, image.NewUniform(terrainColor(c.Terrain)), image.Point{}, draw.Src)
+			draw.Draw(img, r, image.NewUniform(colors[c.Terrain]), image.Point{}, draw.Src)
 			if c.Prop != "" {
 				draw.Draw(img, r.Inset(size/4), image.NewUniform(propColor), image.Point{}, draw.Src)
 			}
@@ -87,15 +88,8 @@ func renderLayout(cells [][]maptemplate.MapCell, size int) *image.NRGBA {
 	return img
 }
 
-// terrainColor は地形の名前から決まる明るめの色を返す。同じ名前はいつも同じ色になる。
-func terrainColor(name string) color.NRGBA {
-	h := fnv.New32a()
-	_, _ = h.Write([]byte(name))
-	return color.NRGBA(terrainColors[h.Sum32()%uint32(len(terrainColors))])
-}
-
-// writeLegend は地形の名前と色の対応を、名前の順に書く。
-func writeLegend(w io.Writer, cells [][]maptemplate.MapCell) error {
+// terrainNames は図に出る地形の名前を、名前の順に返す
+func terrainNames(cells [][]maptemplate.MapCell) []string {
 	seen := map[string]bool{}
 	for _, row := range cells {
 		for _, c := range row {
@@ -107,8 +101,25 @@ func writeLegend(w io.Writer, cells [][]maptemplate.MapCell) error {
 		names = append(names, n)
 	}
 	sort.Strings(names)
-	for _, n := range names {
-		c := terrainColor(n)
+	return names
+}
+
+// terrainColorsOf は図に出る地形へ、名前の順に terrainColors の色を割り当てる。
+// 地形が terrainColors の数までなら色は重ならない。超えた分は先頭から使い回す
+func terrainColorsOf(cells [][]maptemplate.MapCell) map[string]color.NRGBA {
+	names := terrainNames(cells)
+	colors := make(map[string]color.NRGBA, len(names))
+	for i, n := range names {
+		colors[n] = color.NRGBA(terrainColors[i%len(terrainColors)])
+	}
+	return colors
+}
+
+// writeLegend は地形の名前と色の対応を、名前の順に書く。
+func writeLegend(w io.Writer, cells [][]maptemplate.MapCell) error {
+	colors := terrainColorsOf(cells)
+	for _, n := range terrainNames(cells) {
+		c := colors[n]
 		if _, err := fmt.Fprintf(w, "#%02x%02x%02x %s\n", c.R, c.G, c.B, n); err != nil {
 			return err
 		}

@@ -129,8 +129,12 @@ var (
 // ========== 気温と不調の色 ==========
 
 var (
+	// HUDAmbientNeutral は快適な気温の文字色
+	HUDAmbientNeutral = White
 	// HUDAmbientCool は涼しい気温の文字色
 	HUDAmbientCool = Blue5
+	// HUDAmbientCold は寒さが極まった気温の文字色。HUDAmbientCool からここへ寄る
+	HUDAmbientCold = Blue2
 	// HUDAmbientWarm は暖かい気温の文字色
 	HUDAmbientWarm = Orange4
 	// HUDAmbientHot は暑さが極まった気温の文字色。HUDAmbientWarm からここへ寄る

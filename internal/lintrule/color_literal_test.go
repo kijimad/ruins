@@ -59,6 +59,8 @@ func TestColorLiterals(t *testing.T) {
 		want int
 	}{
 		{"値を並べた RGBA は違反", `_ = color.RGBA{255, 0, 0, 255}`, 1},
+		{"別名で import しても違反", `_ = stdcolor.RGBA{255, 0, 0, 255}`, 1},
+		{"image/color でない color パッケージは適合", `_ = othercolor.RGBA{255, 0, 0, 255}`, 0},
 		{"欄の名前を付けた NRGBA は違反", `_ = color.NRGBA{R: 32, G: 32, B: 36, A: 255}`, 1},
 		{"不透明さだけ書いても違反", `_ = color.RGBA{A: 255}`, 1},
 		{"Gray も違反", `_ = color.Gray{Y: 128}`, 1},
@@ -77,7 +79,7 @@ func TestColorLiterals(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			src := "package p\nfunc f() {\n" + tt.body + "\n}\n"
+			src := "package p\nimport (\n\t\"image/color\"\n\tstdcolor \"image/color\"\n\tothercolor \"example.com/color\"\n)\nfunc f() {\n" + tt.body + "\n}\n"
 			f, err := parser.ParseFile(token.NewFileSet(), "x.go", src, 0)
 			require.NoError(t, err)
 			assert.Len(t, colorLiterals(f), tt.want)
@@ -99,15 +101,16 @@ var colorName = regexp.MustCompile(`(?i)col`)
 
 // colorLiterals はファイルの中で色を値で書いた箇所の位置を返す
 func colorLiterals(f *ast.File) []token.Pos {
+	pkgs := colorPkgNames(f)
 	var found []token.Pos
 	ast.Inspect(f, func(n ast.Node) bool {
 		switch n := n.(type) {
 		case *ast.CompositeLit:
-			if isColorPkgSelector(n.Type, colorTypes) && hasBasicLit(n.Elts) {
+			if isColorPkgSelector(n.Type, pkgs, colorTypes) && hasBasicLit(n.Elts) {
 				found = append(found, n.Pos())
 			}
 		case *ast.SelectorExpr:
-			if isColorPkgSelector(n, standardColors) {
+			if isColorPkgSelector(n, pkgs, standardColors) {
 				found = append(found, n.Pos())
 			}
 		case *ast.ValueSpec:
@@ -132,14 +135,30 @@ func colorLiterals(f *ast.File) []token.Pos {
 	return found
 }
 
-// isColorPkgSelector は e が color.<names のどれか> かを返す
-func isColorPkgSelector(e ast.Expr, names map[string]bool) bool {
+// colorPkgNames はファイルが image/color を呼ぶ名前を返す。別名で import しても拾う
+func colorPkgNames(f *ast.File) map[string]bool {
+	names := map[string]bool{}
+	for _, imp := range f.Imports {
+		if path, err := strconv.Unquote(imp.Path.Value); err != nil || path != "image/color" {
+			continue
+		}
+		if imp.Name != nil {
+			names[imp.Name.Name] = true
+		} else {
+			names["color"] = true
+		}
+	}
+	return names
+}
+
+// isColorPkgSelector は e が image/color の <names のどれか> かを返す
+func isColorPkgSelector(e ast.Expr, pkgs, names map[string]bool) bool {
 	sel, ok := e.(*ast.SelectorExpr)
 	if !ok {
 		return false
 	}
 	pkg, ok := sel.X.(*ast.Ident)
-	return ok && pkg.Name == "color" && names[sel.Sel.Name]
+	return ok && pkgs[pkg.Name] && names[sel.Sel.Name]
 }
 
 // hasBasicLit は要素に数の値を直に書いたものがあるかを返す。欄の名前を付けた書き方も見る
