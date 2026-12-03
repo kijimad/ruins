@@ -113,7 +113,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| draft | [区域が出る深さの範囲を raw の行で決める](docs/design/261203191634.md) | 0/4 | worldgen, gamedesign |
+| draft | [区域が出る深さの範囲を raw の行で決める](docs/design/261203191634.md) | 0/3 | worldgen, gamedesign |
 
 
 ## References
