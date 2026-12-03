@@ -20,9 +20,11 @@ import (
 func TestFilterChoices(t *testing.T) {
 	t.Parallel()
 	choices := []Choice{
+		{Label: "Close"},
 		{Label: "Spawns", Header: true},
 		{Label: "Spawn enemy: stray dog (territorial)"},
-		{Label: "Spawn prop: hearth"},
+		{Label: "Spawn prop: hearth", Disabled: true},
+		{Label: "Time", Header: true},
 		{Label: "Advance season"},
 	}
 	labels := func(cs []Choice) []string {
@@ -37,9 +39,12 @@ func TestFilterChoices(t *testing.T) {
 		query string
 		want  []string
 	}{
-		{"空なら見出しの外の全てを返す", "", []string{"Spawn enemy: stray dog (territorial)", "Spawn prop: hearth", "Advance season"}},
-		{"大文字と小文字を区別しない", "SPAWN", []string{"Spawn enemy: stray dog (territorial)", "Spawn prop: hearth"}},
-		{"空白で区切った語を全て含む行だけを返す", "spawn dog", []string{"Spawn enemy: stray dog (territorial)"}},
+		{"空なら見出しと全ての選択肢を返す", "", []string{"Close", "Spawns", "Spawn enemy: stray dog (territorial)", "Spawn prop: hearth", "Time", "Advance season"}},
+		{"大文字と小文字を区別しない", "SPAWN", []string{"Spawns", "Spawn enemy: stray dog (territorial)", "Spawn prop: hearth"}},
+		{"空白で区切った語を全て含む行と、その見出しだけを返す", "spawn dog", []string{"Spawns", "Spawn enemy: stray dog (territorial)"}},
+		{"見出しの名前では絞り込まない", "time", []string{}},
+		{"最初の見出しより前の選択肢は見出しを付けずに返す", "close", []string{"Close"}},
+		{"使えない選択肢も一致すれば見出しを付けて返す", "hearth", []string{"Spawns", "Spawn prop: hearth"}},
 		{"一致しなければ空", "turret", []string{}},
 	}
 	for _, tt := range tests {
@@ -114,6 +119,47 @@ func TestSearchMenuState_絞り込んだ行の先頭を選んで実行する(t *
 	require.NoError(t, err)
 	assert.Equal(t, es.TransPop, tr.Type)
 	assert.Equal(t, []string{"dog"}, ran)
+}
+
+func TestSearchMenuState_見出しを飛ばして先頭の選択肢を選ぶ(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	var ran []string
+	st := NewSearchMenu(func(w.World) []Choice {
+		return []Choice{
+			{Label: "Props", Header: true},
+			{Label: "Spawn prop: hearth", Run: func(w.World) (es.Transition[w.World], error) {
+				ran = append(ran, "hearth")
+				return es.Transition[w.World]{Type: es.TransPop}, nil
+			}},
+		}
+	})
+	require.NoError(t, st.OnStart(world))
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return "", false }
+	_, err := st.Update(world)
+	require.NoError(t, err)
+
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return inputmapper.ActionMenuSelect, true }
+	tr, err := st.Update(world)
+
+	require.NoError(t, err)
+	assert.Equal(t, es.TransPop, tr.Type)
+	assert.Equal(t, []string{"hearth"}, ran)
+}
+
+func TestSearchMenuState_見出しの下の選択肢を1段下げる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	st := NewSearchMenu(func(w.World) []Choice {
+		return []Choice{{Label: "Close"}, {Label: "Props", Header: true}, {Label: "Spawn prop: hearth"}}
+	})
+	require.NoError(t, st.OnStart(world))
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return "", false }
+
+	_, err := st.Update(world)
+
+	require.NoError(t, err)
+	assert.Equal(t, []int{0, 0, 1}, st.mount.GetProps().Indents)
 }
 
 func TestSearchMenuState_文字が変わるとカーソルを先頭へ戻す(t *testing.T) {
