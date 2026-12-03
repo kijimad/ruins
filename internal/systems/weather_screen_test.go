@@ -43,6 +43,7 @@ func TestWeatherAt(t *testing.T) {
 			at := consts.Coord[consts.Tile]{X: 5, Y: 5}
 			_, err := lifecycle.SpawnPlayer(world, at, "ash")
 			require.NoError(t, err)
+			query.EnsureSeamlessBand(world)
 			if tt.shelter != nil {
 				tile := world.ECS.NewEntity()
 				world.Components.GridElement.Add(tile, &gc.GridElement{Coord: at})
@@ -56,9 +57,22 @@ func TestWeatherAt(t *testing.T) {
 	}
 }
 
+func TestWeatherAt_遺跡の中は何も描かない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	query.GetWeather(world).Current = gc.WeatherThunderstorm
+
+	fall, flash := weatherAt(world)
+	assert.Equal(t, gc.WeatherFall{}, fall)
+	assert.Equal(t, gc.WeatherFlash{}, flash)
+}
+
 func TestWeatherAt_プレイヤーがいなければ何も描かない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	query.EnsureSeamlessBand(world)
 	query.GetWeather(world).Current = gc.WeatherSnow
 
 	fall, flash := weatherAt(world)

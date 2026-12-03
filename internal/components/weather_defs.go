@@ -13,8 +13,8 @@ type WeatherDef struct {
 	SpellTurnsMin int                // スペルの基準長の下限。ターン
 	SpellTurnsMax int                // スペルの基準長の上限。ターン
 	SeasonWeights [NumSeason]float64 // Season の並びごとの出やすさ
-	Fall          WeatherFall
-	Flash         WeatherFlash
+	Fall          WeatherFall        // 画面に降る粒
+	Flash         WeatherFlash       // 画面が白く光る稲光
 }
 
 // WeatherFall は天候で画面に降る粒。Count が0なら降らない

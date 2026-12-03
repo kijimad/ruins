@@ -11,7 +11,7 @@ import (
 )
 
 // WeatherScreenSystem は今の天候で降る粒と、画面をかすませる幕と、稲光を画面の座標で描く。
-// プレイヤーが屋根の下に立つ時は描かない
+// 地上の外と、プレイヤーが屋根の下に立つ時は描かない
 type WeatherScreenSystem struct {
 	frame int // 描いたフレームの数。粒の位置と稲光の時はこれから導く
 	verts []ebiten.Vertex
@@ -50,10 +50,12 @@ var (
 // Draw は w.Renderer を満たす
 func (sys *WeatherScreenSystem) Draw(world w.World, screen *ebiten.Image) error {
 	fall, flash := weatherAt(world)
+	veil := fall.Veil
+	// golden では稲光を光らせない。光る時が raw の間隔で動き、絵が変わるため
 	if !world.Resources.Config.DisableAnimation {
 		sys.frame++
+		veil = min(1, veil+flashAmount(flash, sys.frame))
 	}
-	veil := min(1, fall.Veil+flashAmount(flash, sys.frame))
 	if fall.Count == 0 && veil == 0 {
 		return nil
 	}
@@ -102,8 +104,12 @@ func (sys *WeatherScreenSystem) Draw(world w.World, screen *ebiten.Image) error 
 	return nil
 }
 
-// weatherAt はプレイヤーの足元に今降る粒と稲光を返す。屋根に覆われていれば何も描かない
+// weatherAt はプレイヤーの足元に今降る粒と稲光を返す。地上の外か、屋根に覆われていれば何も描かない。
+// 地上の外で描かないのは、視界の計算が地上の外で天候を効かせないことに揃えるため
 func weatherAt(world w.World) (gc.WeatherFall, gc.WeatherFlash) {
+	if !query.IsOnOverworld(world) {
+		return gc.WeatherFall{}, gc.WeatherFlash{}
+	}
 	player, err := query.GetPlayerEntity(world)
 	if err != nil || !world.Components.GridElement.Has(player) {
 		return gc.WeatherFall{}, gc.WeatherFlash{}
