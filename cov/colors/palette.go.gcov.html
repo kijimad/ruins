@@ -1,0 +1,223 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - coverage.lcov - colors/palette.go</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory colors">colors</a> - palette.go</td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">coverage.lcov</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryMed">77.3&nbsp;%</td>
+            <td class="headerCovTableEntry">22</td>
+            <td class="headerCovTableEntry">17</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-12-03 15:41:11</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">-</td>
+            <td class="headerCovTableEntry">0</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : package colors</span>
+<span id="L2"><span class="lineNum">       2</span>              : </span>
+<span id="L3"><span class="lineNum">       3</span>              : import (</span>
+<span id="L4"><span class="lineNum">       4</span>              :         &quot;image/color&quot;</span>
+<span id="L5"><span class="lineNum">       5</span>              :         &quot;math&quot;</span>
+<span id="L6"><span class="lineNum">       6</span>              : )</span>
+<span id="L7"><span class="lineNum">       7</span>              : </span>
+<span id="L8"><span class="lineNum">       8</span>              : // rgb は 0xRRGGBB から不透明な色を作る</span>
+<span id="L9"><span class="lineNum">       9</span>              : func rgb(v uint64) color.RGBA {</span>
+<span id="L10"><span class="lineNum">      10</span> <span class="tlaGNC">           1 :         return color.RGBA{R: uint8(v &gt;&gt; 16), G: uint8(v &gt;&gt; 8), B: uint8(v), A: 0xff}</span></span>
+<span id="L11"><span class="lineNum">      11</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L12"><span class="lineNum">      12</span>              : </span>
+<span id="L13"><span class="lineNum">      13</span>              : // LerpColor は2色を t で線形補間する。t は 0 で a、1 で b になり、不透明さも補間する。</span>
+<span id="L14"><span class="lineNum">      14</span>              : // ゲージの塗りや気温表示の色を比率で連続に変えるのに使う。</span>
+<span id="L15"><span class="lineNum">      15</span>              : // t は 0 から 1 に収め、NaN は 0 とみなす。外れた t で uint8 が折り返し、別の色になるのを防ぐ</span>
+<span id="L16"><span class="lineNum">      16</span>              : func LerpColor(a, b color.RGBA, t float64) color.RGBA {</span>
+<span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">           1 :         if math.IsNaN(t) {</span></span>
+<span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">           1 :                 t = 0</span></span>
+<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :         t = min(max(t, 0), 1)</span></span>
+<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           2 :         lerp := func(x, y uint8) uint8 { return uint8(float64(x) + (float64(y)-float64(x))*t) }</span></span>
+<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         return color.RGBA{lerp(a.R, b.R), lerp(a.G, b.G), lerp(a.B, b.B), lerp(a.A, b.A)}</span></span>
+<span id="L23"><span class="lineNum">      23</span>              : }</span>
+<span id="L24"><span class="lineNum">      24</span>              : </span>
+<span id="L25"><span class="lineNum">      25</span>              : // パレットはゲームで使う色の全て。ほかの色は、ここの色に不透明さを変えるか、2色の間を補間して作る。</span>
+<span id="L26"><span class="lineNum">      26</span>              : // 色相ごとに数字で明るさの段を付け、数字が小さいほど暗い。</span>
+<span id="L27"><span class="lineNum">      27</span>              : // raw は名前の小文字で色を引くので、色を足したら paletteNames にも足す</span>
+<span id="L28"><span class="lineNum">      28</span>              : var (</span>
+<span id="L29"><span class="lineNum">      29</span>              :         Black = rgb(0x000000)</span>
+<span id="L30"><span class="lineNum">      30</span>              :         Gray1 = rgb(0x141418)</span>
+<span id="L31"><span class="lineNum">      31</span>              :         Gray2 = rgb(0x222226)</span>
+<span id="L32"><span class="lineNum">      32</span>              :         Gray3 = rgb(0x3c3c42)</span>
+<span id="L33"><span class="lineNum">      33</span>              :         Gray4 = rgb(0x646468)</span>
+<span id="L34"><span class="lineNum">      34</span>              :         Gray5 = rgb(0x828286)</span>
+<span id="L35"><span class="lineNum">      35</span>              :         Gray6 = rgb(0xaaaaac)</span>
+<span id="L36"><span class="lineNum">      36</span>              :         Gray7 = rgb(0xc8c8ca)</span>
+<span id="L37"><span class="lineNum">      37</span>              :         Gray8 = rgb(0xe1e1e1)</span>
+<span id="L38"><span class="lineNum">      38</span>              :         Gray9 = rgb(0xf5f5f5)</span>
+<span id="L39"><span class="lineNum">      39</span>              :         White = rgb(0xffffff)</span>
+<span id="L40"><span class="lineNum">      40</span>              : </span>
+<span id="L41"><span class="lineNum">      41</span>              :         Slate1 = rgb(0x0e121e)</span>
+<span id="L42"><span class="lineNum">      42</span>              :         Slate2 = rgb(0x282e3c)</span>
+<span id="L43"><span class="lineNum">      43</span>              :         Slate3 = rgb(0x42586e)</span>
+<span id="L44"><span class="lineNum">      44</span>              :         Slate4 = rgb(0x646c82)</span>
+<span id="L45"><span class="lineNum">      45</span>              :         Slate5 = rgb(0xb4b8c8)</span>
+<span id="L46"><span class="lineNum">      46</span>              : </span>
+<span id="L47"><span class="lineNum">      47</span>              :         Red1 = rgb(0x5a1214)</span>
+<span id="L48"><span class="lineNum">      48</span>              :         Red2 = rgb(0xaa2832)</span>
+<span id="L49"><span class="lineNum">      49</span>              :         Red3 = rgb(0xeb322d)</span>
+<span id="L50"><span class="lineNum">      50</span>              :         Red4 = rgb(0xff5f5f)</span>
+<span id="L51"><span class="lineNum">      51</span>              : </span>
+<span id="L52"><span class="lineNum">      52</span>              :         Orange2 = rgb(0xaf6e3c)</span>
+<span id="L53"><span class="lineNum">      53</span>              :         Orange3 = rgb(0xff7d37)</span>
+<span id="L54"><span class="lineNum">      54</span>              :         Orange4 = rgb(0xffaa5a)</span>
+<span id="L55"><span class="lineNum">      55</span>              :         Orange5 = rgb(0xffcd91)</span>
+<span id="L56"><span class="lineNum">      56</span>              : </span>
+<span id="L57"><span class="lineNum">      57</span>              :         Amber2 = rgb(0xcda02d)</span>
+<span id="L58"><span class="lineNum">      58</span>              :         Amber3 = rgb(0xffc832)</span>
+<span id="L59"><span class="lineNum">      59</span>              : </span>
+<span id="L60"><span class="lineNum">      60</span>              :         Yellow3 = rgb(0xfff03c)</span>
+<span id="L61"><span class="lineNum">      61</span>              :         Yellow5 = rgb(0xfffae1)</span>
+<span id="L62"><span class="lineNum">      62</span>              : </span>
+<span id="L63"><span class="lineNum">      63</span>              :         Olive2 = rgb(0x6e8c46)</span>
+<span id="L64"><span class="lineNum">      64</span>              :         Olive3 = rgb(0x96a555)</span>
+<span id="L65"><span class="lineNum">      65</span>              :         Olive4 = rgb(0xc8c869)</span>
+<span id="L66"><span class="lineNum">      66</span>              : </span>
+<span id="L67"><span class="lineNum">      67</span>              :         Green1 = rgb(0x2e3b2e)</span>
+<span id="L68"><span class="lineNum">      68</span>              :         Green2 = rgb(0x288250)</span>
+<span id="L69"><span class="lineNum">      69</span>              :         Green3 = rgb(0x50e655)</span>
+<span id="L70"><span class="lineNum">      70</span>              :         Green4 = rgb(0x82cd78)</span>
+<span id="L71"><span class="lineNum">      71</span>              : </span>
+<span id="L72"><span class="lineNum">      72</span>              :         Teal3 = rgb(0x5ac8d7)</span>
+<span id="L73"><span class="lineNum">      73</span>              :         Cyan3 = rgb(0x46ebf5)</span>
+<span id="L74"><span class="lineNum">      74</span>              : </span>
+<span id="L75"><span class="lineNum">      75</span>              :         Blue2 = rgb(0x285ae6)</span>
+<span id="L76"><span class="lineNum">      76</span>              :         Blue3 = rgb(0x468cdc)</span>
+<span id="L77"><span class="lineNum">      77</span>              :         Blue4 = rgb(0x5fb4f5)</span>
+<span id="L78"><span class="lineNum">      78</span>              :         Blue5 = rgb(0x96c3ff)</span>
+<span id="L79"><span class="lineNum">      79</span>              : </span>
+<span id="L80"><span class="lineNum">      80</span>              :         Indigo3 = rgb(0x6e78c8)</span>
+<span id="L81"><span class="lineNum">      81</span>              :         Indigo4 = rgb(0x919bdc)</span>
+<span id="L82"><span class="lineNum">      82</span>              : </span>
+<span id="L83"><span class="lineNum">      83</span>              :         Violet3  = rgb(0x9673dc)</span>
+<span id="L84"><span class="lineNum">      84</span>              :         Purple2  = rgb(0x78288c)</span>
+<span id="L85"><span class="lineNum">      85</span>              :         Purple3  = rgb(0xbe6eff)</span>
+<span id="L86"><span class="lineNum">      86</span>              :         Magenta3 = rgb(0xf046dc)</span>
+<span id="L87"><span class="lineNum">      87</span>              : </span>
+<span id="L88"><span class="lineNum">      88</span>              :         Pink2  = rgb(0xd24678)</span>
+<span id="L89"><span class="lineNum">      89</span>              :         Pink3  = rgb(0xeb699b)</span>
+<span id="L90"><span class="lineNum">      90</span>              :         Peach5 = rgb(0xffcdb9)</span>
+<span id="L91"><span class="lineNum">      91</span>              : </span>
+<span id="L92"><span class="lineNum">      92</span>              :         Brown1 = rgb(0x14120f)</span>
+<span id="L93"><span class="lineNum">      93</span>              :         Brown2 = rgb(0x6e645a)</span>
+<span id="L94"><span class="lineNum">      94</span>              :         Tan3   = rgb(0xa0916e)</span>
+<span id="L95"><span class="lineNum">      95</span>              :         Tan4   = rgb(0xcdc1a5)</span>
+<span id="L96"><span class="lineNum">      96</span>              : )</span>
+<span id="L97"><span class="lineNum">      97</span>              : </span>
+<span id="L98"><span class="lineNum">      98</span>              : // paletteNames はパレットの色を raw で引く名前へ対応させる</span>
+<span id="L99"><span class="lineNum">      99</span>              : var paletteNames = map[string]color.RGBA{</span>
+<span id="L100"><span class="lineNum">     100</span>              :         &quot;black&quot;: Black, &quot;gray1&quot;: Gray1, &quot;gray2&quot;: Gray2, &quot;gray3&quot;: Gray3, &quot;gray4&quot;: Gray4, &quot;gray5&quot;: Gray5,</span>
+<span id="L101"><span class="lineNum">     101</span>              :         &quot;gray6&quot;: Gray6, &quot;gray7&quot;: Gray7, &quot;gray8&quot;: Gray8, &quot;gray9&quot;: Gray9, &quot;white&quot;: White,</span>
+<span id="L102"><span class="lineNum">     102</span>              :         &quot;slate1&quot;: Slate1, &quot;slate2&quot;: Slate2, &quot;slate3&quot;: Slate3, &quot;slate4&quot;: Slate4, &quot;slate5&quot;: Slate5,</span>
+<span id="L103"><span class="lineNum">     103</span>              :         &quot;red1&quot;: Red1, &quot;red2&quot;: Red2, &quot;red3&quot;: Red3, &quot;red4&quot;: Red4,</span>
+<span id="L104"><span class="lineNum">     104</span>              :         &quot;orange2&quot;: Orange2, &quot;orange3&quot;: Orange3, &quot;orange4&quot;: Orange4, &quot;orange5&quot;: Orange5,</span>
+<span id="L105"><span class="lineNum">     105</span>              :         &quot;amber2&quot;: Amber2, &quot;amber3&quot;: Amber3,</span>
+<span id="L106"><span class="lineNum">     106</span>              :         &quot;yellow3&quot;: Yellow3, &quot;yellow5&quot;: Yellow5,</span>
+<span id="L107"><span class="lineNum">     107</span>              :         &quot;olive2&quot;: Olive2, &quot;olive3&quot;: Olive3, &quot;olive4&quot;: Olive4,</span>
+<span id="L108"><span class="lineNum">     108</span>              :         &quot;green1&quot;: Green1, &quot;green2&quot;: Green2, &quot;green3&quot;: Green3, &quot;green4&quot;: Green4,</span>
+<span id="L109"><span class="lineNum">     109</span>              :         &quot;teal3&quot;: Teal3, &quot;cyan3&quot;: Cyan3,</span>
+<span id="L110"><span class="lineNum">     110</span>              :         &quot;blue2&quot;: Blue2, &quot;blue3&quot;: Blue3, &quot;blue4&quot;: Blue4, &quot;blue5&quot;: Blue5,</span>
+<span id="L111"><span class="lineNum">     111</span>              :         &quot;indigo3&quot;: Indigo3, &quot;indigo4&quot;: Indigo4,</span>
+<span id="L112"><span class="lineNum">     112</span>              :         &quot;violet3&quot;: Violet3, &quot;purple2&quot;: Purple2, &quot;purple3&quot;: Purple3, &quot;magenta3&quot;: Magenta3,</span>
+<span id="L113"><span class="lineNum">     113</span>              :         &quot;pink2&quot;: Pink2, &quot;pink3&quot;: Pink3, &quot;peach5&quot;: Peach5,</span>
+<span id="L114"><span class="lineNum">     114</span>              :         &quot;brown1&quot;: Brown1, &quot;brown2&quot;: Brown2, &quot;tan3&quot;: Tan3, &quot;tan4&quot;: Tan4,</span>
+<span id="L115"><span class="lineNum">     115</span>              : }</span>
+<span id="L116"><span class="lineNum">     116</span>              : </span>
+<span id="L117"><span class="lineNum">     117</span>              : // MustPaletteColor は名前のパレットの色を返す。無い名前は panic する。raw の色は CUE の列挙で縛り、</span>
+<span id="L118"><span class="lineNum">     118</span>              : // 列挙とパレットの名前がそろうことはテストで確かめるので、無い名前は作りの誤りになる</span>
+<span id="L119"><span class="lineNum">     119</span>              : func MustPaletteColor(name string) color.RGBA {</span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         c, ok := paletteNames[name]</span></span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 :                 panic(&quot;palette color not found: &quot; + name)</span></span>
+<span id="L123"><span class="lineNum">     123</span>              :         }</span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :         return c</span></span>
+<span id="L125"><span class="lineNum">     125</span>              : }</span>
+<span id="L126"><span class="lineNum">     126</span>              : </span>
+<span id="L127"><span class="lineNum">     127</span>              : // PaletteNames はパレットの色の名前を全て返す。順は決まっていない</span>
+<span id="L128"><span class="lineNum">     128</span>              : func PaletteNames() []string {</span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">           1 :         names := make([]string, 0, len(paletteNames))</span></span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">           1 :         for n := range paletteNames {</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :                 names = append(names, n)</span></span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">           1 :         return names</span></span>
+<span id="L134"><span class="lineNum">     134</span>              : }</span>
+<span id="L135"><span class="lineNum">     135</span>              : </span>
+<span id="L136"><span class="lineNum">     136</span>              : // WithAlpha は c の不透明さを a にした色を返す。赤・緑・青は変えない。</span>
+<span id="L137"><span class="lineNum">     137</span>              : // color.RGBA は乗算済みの型だが、ここでは乗算しない。直書きしていた頃の色と同じ見え方を保つため。</span>
+<span id="L138"><span class="lineNum">     138</span>              : // 半透明の白はそのため白を足し込む見え方になる。乗算した色が要るなら別の関数を足す</span>
+<span id="L139"><span class="lineNum">     139</span>              : func WithAlpha(c color.RGBA, a uint8) color.RGBA {</span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaUNC">           0 :         c.A = a</span></span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaUNC">           0 :         return c</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L143"><span class="lineNum">     143</span>              : </span>
+<span id="L144"><span class="lineNum">     144</span>              : // Float3 は c の赤・緑・青を 0..1 で返す。頂点の色や光の色に掛けるのに使う</span>
+<span id="L145"><span class="lineNum">     145</span>              : func Float3(c color.RGBA) [3]float64 {</span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaUNC">           0 :         return [3]float64{float64(c.R) / 255, float64(c.G) / 255, float64(c.B) / 255}</span></span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaUNC">           0 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com//linux-test-project/lcov" target="_parent">LCOV version 2.0-1</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

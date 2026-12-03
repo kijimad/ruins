@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-03 14:32:58</td>
+            <td class="headerValue">2026-12-03 15:41:11</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -66,11 +66,11 @@
 <span id="L4"><span class="lineNum">       4</span>              :         &quot;image/color&quot;</span>
 <span id="L5"><span class="lineNum">       5</span>              :         &quot;math&quot;</span>
 <span id="L6"><span class="lineNum">       6</span>              : </span>
-<span id="L7"><span class="lineNum">       7</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
-<span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
-<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/geometry&quot;</span>
-<span id="L10"><span class="lineNum">      10</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
-<span id="L11"><span class="lineNum">      11</span>              : </span>
+<span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/colors&quot;</span>
+<span id="L8"><span class="lineNum">       8</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
+<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
+<span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/geometry&quot;</span>
+<span id="L11"><span class="lineNum">      11</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
 <span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/world/query&quot;</span>
 <span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
 <span id="L14"><span class="lineNum">      14</span>              : )</span>
@@ -474,7 +474,7 @@
 <span id="L412"><span class="lineNum">     412</span>              : // resolve は溜めた明るさと色を LightInfo にまとめる。</span>
 <span id="L413"><span class="lineNum">     413</span>              : func (a lightAccum) resolve() gc.LightInfo {</span>
 <span id="L414"><span class="lineNum">     414</span> <span class="tlaGNC">           1 :         brightness := math.Max(0, math.Min(1, a.brightness))</span></span>
-<span id="L415"><span class="lineNum">     415</span> <span class="tlaGNC">           1 :         col := color.RGBA{A: 255}</span></span>
+<span id="L415"><span class="lineNum">     415</span> <span class="tlaGNC">           1 :         col := colors.Black</span></span>
 <span id="L416"><span class="lineNum">     416</span> <span class="tlaGNC">           1 :         if a.weight &gt; 0 {</span></span>
 <span id="L417"><span class="lineNum">     417</span> <span class="tlaGNC">           1 :                 col.R = uint8(math.Min(255, a.sumR/a.weight))</span></span>
 <span id="L418"><span class="lineNum">     418</span> <span class="tlaGNC">           1 :                 col.G = uint8(math.Min(255, a.sumG/a.weight))</span></span>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-03 14:32:58</td>
+            <td class="headerValue">2026-12-03 15:41:11</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -67,16 +67,16 @@
 <span id="L5"><span class="lineNum">       5</span>              :         &quot;image/color&quot;</span>
 <span id="L6"><span class="lineNum">       6</span>              :         &quot;math&quot;</span>
 <span id="L7"><span class="lineNum">       7</span>              : </span>
-<span id="L8"><span class="lineNum">       8</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
-<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
-<span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/gamelog&quot;</span>
-<span id="L11"><span class="lineNum">      11</span>              :         &quot;github.com/kijimaD/ruins/internal/overworld&quot;</span>
-<span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
-<span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/kijimaD/ruins/internal/render3d&quot;</span>
-<span id="L14"><span class="lineNum">      14</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/hud&quot;</span>
-<span id="L15"><span class="lineNum">      15</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/theme&quot;</span>
-<span id="L16"><span class="lineNum">      16</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
-<span id="L17"><span class="lineNum">      17</span>              : </span>
+<span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/colors&quot;</span>
+<span id="L9"><span class="lineNum">       9</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
+<span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
+<span id="L11"><span class="lineNum">      11</span>              :         &quot;github.com/kijimaD/ruins/internal/gamelog&quot;</span>
+<span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/overworld&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              :         &quot;github.com/kijimaD/ruins/internal/render3d&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/hud&quot;</span>
+<span id="L16"><span class="lineNum">      16</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/theme&quot;</span>
+<span id="L17"><span class="lineNum">      17</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
 <span id="L18"><span class="lineNum">      18</span>              :         &quot;github.com/kijimaD/ruins/internal/world/query&quot;</span>
 <span id="L19"><span class="lineNum">      19</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
 <span id="L20"><span class="lineNum">      20</span>              : )</span>
@@ -494,7 +494,7 @@
 <span id="L432"><span class="lineNum">     432</span> <span class="tlaGNC">           1 :                 if s.count &gt; 1 {</span></span>
 <span id="L433"><span class="lineNum">     433</span> <span class="tlaGNC">           1 :                         text += fmt.Sprintf(&quot; ×%d&quot;, s.count)</span></span>
 <span id="L434"><span class="lineNum">     434</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L435"><span class="lineNum">     435</span> <span class="tlaGNC">           1 :                 badges = append(badges, hud.StatusBadge{Text: text, Color: color.RGBA{200, 80, 70, 255}})</span></span>
+<span id="L435"><span class="lineNum">     435</span> <span class="tlaGNC">           1 :                 badges = append(badges, hud.StatusBadge{Text: text, Color: theme.HUDConditionBadge})</span></span>
 <span id="L436"><span class="lineNum">     436</span>              :         }</span>
 <span id="L437"><span class="lineNum">     437</span> <span class="tlaGNC">           1 :         return badges</span></span>
 <span id="L438"><span class="lineNum">     438</span>              : }</span>
@@ -512,11 +512,11 @@
 <span id="L450"><span class="lineNum">     450</span>              : func ambientTempDisplayColor(temp int) color.RGBA {</span>
 <span id="L451"><span class="lineNum">     451</span> <span class="tlaGNC">           1 :         switch {</span></span>
 <span id="L452"><span class="lineNum">     452</span>              :         case temp &lt; query.ComfortableTempLower:</span>
-<span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">           1 :                 return color.RGBA{150, 190, 255, 255}</span></span>
+<span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">           1 :                 return theme.HUDAmbientCool</span></span>
 <span id="L454"><span class="lineNum">     454</span>              :         case temp &gt; query.ComfortableTempUpper:</span>
-<span id="L455"><span class="lineNum">     455</span> <span class="tlaGNC">           1 :                 return color.RGBA{255, 170, 120, 255}</span></span>
+<span id="L455"><span class="lineNum">     455</span> <span class="tlaGNC">           1 :                 return theme.HUDAmbientWarm</span></span>
 <span id="L456"><span class="lineNum">     456</span>              :         }</span>
-<span id="L457"><span class="lineNum">     457</span> <span class="tlaGNC">           1 :         return color.RGBA{255, 255, 255, 255}</span></span>
+<span id="L457"><span class="lineNum">     457</span> <span class="tlaGNC">           1 :         return theme.HUDAmbientNeutral</span></span>
 <span id="L458"><span class="lineNum">     458</span>              : }</span>
 <span id="L459"><span class="lineNum">     459</span>              : </span>
 <span id="L460"><span class="lineNum">     460</span>              : // temperatureSteadyThreshold はこれ以下の変化量を一定とみなし、矢印を出さない境界</span>
@@ -531,7 +531,7 @@
 <span id="L469"><span class="lineNum">     469</span> <span class="tlaGNC">           1 :         hs := world.Components.HealthStatus.Get(entity)</span></span>
 <span id="L470"><span class="lineNum">     470</span> <span class="tlaGNC">           1 :         part := &amp;hs.Parts[gc.BodyPartWholeBody]</span></span>
 <span id="L471"><span class="lineNum">     471</span> <span class="tlaGNC">           1 :         if cold := part.GetCondition(world.Resources.ConditionDefs.ByOnset(rawschema.Cold)); cold != nil {</span></span>
-<span id="L472"><span class="lineNum">     472</span> <span class="tlaGNC">           1 :                 return hud.StatusBadge{Text: conditionLabel(world, cold.Type, cold.Severity), Color: color.RGBA{80, 140, 235, 255}}, true</span></span>
+<span id="L472"><span class="lineNum">     472</span> <span class="tlaGNC">           1 :                 return hud.StatusBadge{Text: conditionLabel(world, cold.Type, cold.Severity), Color: theme.HUDColdBadge}, true</span></span>
 <span id="L473"><span class="lineNum">     473</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L474"><span class="lineNum">     474</span> <span class="tlaGNC">           1 :         return hud.StatusBadge{}, false</span></span>
 <span id="L475"><span class="lineNum">     475</span>              : }</span>
@@ -562,9 +562,9 @@
 <span id="L500"><span class="lineNum">     500</span>              : func temperatureDirectionColor(dir hud.TempDirection, delta float64) color.RGBA {</span>
 <span id="L501"><span class="lineNum">     501</span> <span class="tlaGNC">           1 :         intensity := math.Min(math.Abs(delta)/temperatureIntensityMax, 1.0)</span></span>
 <span id="L502"><span class="lineNum">     502</span> <span class="tlaGNC">           1 :         if dir == hud.TempDirectionUp {</span></span>
-<span id="L503"><span class="lineNum">     503</span> <span class="tlaGNC">           1 :                 return theme.LerpColor(color.RGBA{255, 170, 120, 255}, color.RGBA{230, 50, 40, 255}, intensity)</span></span>
+<span id="L503"><span class="lineNum">     503</span> <span class="tlaGNC">           1 :                 return colors.LerpColor(theme.HUDAmbientWarm, theme.HUDAmbientHot, intensity)</span></span>
 <span id="L504"><span class="lineNum">     504</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L505"><span class="lineNum">     505</span> <span class="tlaGNC">           1 :         return theme.LerpColor(color.RGBA{150, 190, 255, 255}, color.RGBA{40, 90, 230, 255}, intensity)</span></span>
+<span id="L505"><span class="lineNum">     505</span> <span class="tlaGNC">           1 :         return colors.LerpColor(theme.HUDAmbientCool, theme.HUDAmbientCold, intensity)</span></span>
 <span id="L506"><span class="lineNum">     506</span>              : }</span>
 <span id="L507"><span class="lineNum">     507</span>              : </span>
 <span id="L508"><span class="lineNum">     508</span>              : // areaLabel は地上の現在地を「エリア名 / 建物名」で返す。建物が無ければエリア名だけ、地上でなければ空</span>
