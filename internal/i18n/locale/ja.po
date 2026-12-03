@@ -6923,7 +6923,6 @@ msgstr "丸ごとは収納に入りきらない。"
 msgid "Shopping Street"
 msgstr "商店街"
 
-
 msgid "School"
 msgstr "学校"
 
@@ -6947,11 +6946,6 @@ msgstr "本屋"
 
 msgid "Public Bath"
 msgstr "銭湯"
-
-
-
-
-
 
 msgid "Classroom Wing"
 msgstr "教室棟"
