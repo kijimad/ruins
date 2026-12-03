@@ -125,25 +125,29 @@ func TestDistrictAt_先の種類の区域と重なるか接する後の種類の
 func TestDistrictRegion_appears(t *testing.T) {
 	t.Parallel()
 
-	// 起点の行0から北へ6チャンクの行 -6 が北の端なので、危険度は3
+	// 起点の行0から北へ6チャンクの行 -6 が北の端なら危険度は3。起点より南の行は深さが0に丸められ、危険度は1
 	tests := []struct {
 		name     string
+		north    consts.Chunk
 		min, max *rawschema.DangerLevel
 		want     bool
 	}{
-		{"範囲を省けば出る", nil, nil, true},
-		{"下限ちょうどなら出る", new(3), nil, true},
-		{"下限に届かなければ出ない", new(4), nil, false},
-		{"上限ちょうどなら出る", nil, new(3), true},
-		{"上限を越えれば出ない", nil, new(2), false},
-		{"下限と上限の間なら出る", new(2), new(4), true},
+		{"範囲を省けば出る", -6, nil, nil, true},
+		{"下限ちょうどなら出る", -6, new(3), nil, true},
+		{"下限に届かなければ出ない", -6, new(4), nil, false},
+		{"上限ちょうどなら出る", -6, nil, new(3), true},
+		{"上限を越えれば出ない", -6, nil, new(2), false},
+		{"下限と上限の間なら出る", -6, new(2), new(4), true},
+		{"下限と上限を書いて上限を越えれば出ない", -6, new(1), new(2), false},
+		{"起点より南は危険度1なので下限2に届かない", 4, new(2), nil, false},
+		{"起点より南は危険度1なので下限1なら出る", 4, new(1), nil, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			r := districtRegion{
 				kind:   &rawschema.District{MinDanger: tt.min, MaxDanger: tt.max},
-				anchor: consts.Coord[consts.Chunk]{Y: -6},
+				anchor: consts.Coord[consts.Chunk]{Y: tt.north},
 				w:      2,
 				h:      2,
 			}

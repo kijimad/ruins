@@ -258,6 +258,27 @@ func TestValidate_危険度の下限と上限が同じなら通る(t *testing.T)
 	require.NoError(t, rawcheck.Validate(raws))
 }
 
+func TestValidate_区域の危険度の範囲は片方だけでも通る(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name     string
+		min, max *rawschema.DangerLevel
+	}{
+		{"下限だけ", new(3), nil},
+		{"上限だけ", nil, new(3)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			raws := makeRefRaws(func(r *rawschema.Raws) {
+				d := &(*r.Districts)[0]
+				d.MinDanger, d.MaxDanger = tt.min, tt.max
+			})
+			require.NoError(t, rawcheck.Validate(raws))
+		})
+	}
+}
+
 func TestValidate_危険度の範囲が逆転すると位置で返す(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
