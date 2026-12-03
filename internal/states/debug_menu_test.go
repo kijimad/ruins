@@ -1,10 +1,15 @@
 package states
 
 import (
+	"strings"
 	"testing"
 
+	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestDebugMenuChoices_見出しで分ける(t *testing.T) {
@@ -19,11 +24,31 @@ func TestDebugMenuChoices_見出しで分ける(t *testing.T) {
 			headers = append(headers, c.Label)
 		}
 	}
-	assert.Equal(t, []string{"Items", "Body", "Enemies", "Props", "Time", "Screens", "Messages", "Stages", "Debug"}, headers)
+	assert.Equal(t, []string{"Items", "Body", "Enemies", "Props", "Time", "Weather", "Screens", "Messages", "Stages", "Debug"}, headers)
 	assert.True(t, choices[0].Header, "どの選択肢もいずれかの見出しの下に入る")
 	for i, c := range choices {
 		if c.Header {
 			assert.Truef(t, i+1 < len(choices) && !choices[i+1].Header, "%s の下に選択肢が無い", c.Label)
 		}
 	}
+}
+
+func TestDebugMenuChoices_天候を切り替える(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	query.GetGameTime(world).TotalTurns = 1000
+
+	var labels []string
+	for _, c := range debugMenuChoices(world) {
+		if strings.HasPrefix(c.Label, "Set weather: ") {
+			labels = append(labels, c.Label)
+			if c.Label == "Set weather: Blizzard" {
+				_, err := c.Run(world)
+				require.NoError(t, err)
+			}
+		}
+	}
+
+	assert.Equal(t, []string{"Set weather: Clear", "Set weather: Cloudy", "Set weather: Rain", "Set weather: Snow", "Set weather: Blizzard", "Set weather: Cold snap"}, labels)
+	assert.Equal(t, gc.Weather{Current: gc.WeatherBlizzard, UntilTurn: consts.Turn(1000 + 900)}, *query.GetWeather(world))
 }

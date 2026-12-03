@@ -99,6 +99,21 @@ func debugMenuChoices(world w.World) []Choice {
 			query.GetGameTime(world).AdvanceToNextSeason()
 			return nil
 		})},
+	}
+	// 天候ごとに、その天候へ切り替えて1スペル分続ける選択肢を足す。視程が変わるので視界も求める
+	choices = append(choices, Choice{Label: "Weather", Header: true})
+	for k := range gc.NumWeatherKind {
+		kind := gc.WeatherKind(k)
+		def := world.Resources.WeatherDefs.Kinds[kind]
+		choices = append(choices, Choice{Label: "Set weather: " + string(def.Name), Run: popAfter(func(world w.World) error {
+			weather := query.GetWeather(world)
+			weather.Current = kind
+			weather.UntilTurn = query.GetGameTime(world).TotalTurns + consts.Turn(def.SpellTurnsMax)
+			query.GetVisionState(world).RequestUpdate()
+			return nil
+		})})
+	}
+	choices = append(choices, []Choice{
 		{Label: "Screens", Header: true},
 		{Label: "Game over", Run: pushChoice(NewGameOverMessageState)},
 		{Label: "Run result (death screen)", Run: func(world w.World) (es.Transition[w.World], error) {
@@ -141,7 +156,7 @@ func debugMenuChoices(world w.World) []Choice {
 		{Label: "Start overworld", Run: func(world w.World) (es.Transition[w.World], error) {
 			return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{NewLoadingState(newGameOverworldState(world))}}, nil
 		}},
-	}
+	}...)
 
 	// 絵を使わない間取りごとにデバッグ遺跡へ入る選択肢を平坦に追加する。マップ生成の見た目を試す用途。
 	// TransReplace ではなく TransPop でゲームへ戻し、DungeonState.Update が enterDungeonWith を指定プランナーで通す
