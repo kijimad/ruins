@@ -62,4 +62,18 @@ func TestPassCostAt(t *testing.T) {
 
 		assert.Equal(t, 0, query.PassCostAt(world, at))
 	})
+
+	t.Run("退避中のステージの地形は数えない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		floor := world.ECS.NewEntity()
+		world.Components.GridElement.Add(floor, &gc.GridElement{Coord: at})
+		world.Components.Passage.Add(floor, &gc.Passage{Passable: true, Cost: 2})
+		suspended := world.ECS.NewEntity()
+		world.Components.GridElement.Add(suspended, &gc.GridElement{Coord: at})
+		world.Components.Passage.Add(suspended, &gc.Passage{Passable: true, Cost: 3})
+		world.Components.Suspended.Add(suspended, &gc.Suspended{})
+
+		assert.Equal(t, 2, query.PassCostAt(world, at))
+	})
 }

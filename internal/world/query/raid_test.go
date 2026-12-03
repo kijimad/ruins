@@ -141,6 +141,18 @@ func TestSpawnerTiles(t *testing.T) {
 		assert.Equal(t, []consts.Coord[consts.Tile]{at(5, 5)}, got)
 	})
 
+	t.Run("退避中のステージのスポナーは除く", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		_, err := lifecycle.SpawnProp(world, "enemy_spawner", 5, 5)
+		require.NoError(t, err)
+		suspended, err := lifecycle.SpawnProp(world, "enemy_spawner", 9, 9)
+		require.NoError(t, err)
+		world.Components.Suspended.Add(suspended, &gc.Suspended{})
+
+		assert.Equal(t, []consts.Coord[consts.Tile]{at(5, 5)}, query.SpawnerTiles(world))
+	})
+
 	t.Run("スポナーが無ければ空", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
