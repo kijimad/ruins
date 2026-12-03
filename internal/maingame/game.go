@@ -15,8 +15,6 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/crashreport"
 	es "github.com/kijimaD/ruins/internal/engine/states"
-	"github.com/kijimaD/ruins/internal/inputmapper"
-	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/loader"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/screeneffect"
@@ -73,22 +71,6 @@ func (game *MainGame) Layout(_, _ int) (int, int) {
 	return consts.GameWidth, consts.GameHeight
 }
 
-// actionToggleMonitor はパフォーマンスモニターの表示を切り替える操作
-const actionToggleMonitor inputmapper.ActionID = "toggle_monitor"
-
-// globalKeys は画面によらず読むキー。F1 から F12 だけを使い、画面の表と重ならないことは internal/lintrule のテストが確かめる
-var globalKeys = keybind.MustMerge([]keybind.Binding{
-	{Key: ebiten.KeyF3, Press: keybind.PressJust, Action: actionToggleMonitor},
-})
-
-// toggleMonitor は画面によらず読むキーでモニターの表示を切り替える。
-// モニターは再生で切り替えるものではないので、入力元は見ずにキーボードから読む
-func toggleMonitor(in keybind.Input, cfg *config.Config) {
-	if _, ok := keybind.Convert(in.Keyboard, globalKeys); ok {
-		cfg.ShowMonitor = !cfg.ShowMonitor
-	}
-}
-
 // Update はゲームの更新処理を行う
 func (game *MainGame) Update() error {
 	defer crashreport.Guard()
@@ -96,8 +78,6 @@ func (game *MainGame) Update() error {
 	defer region.End()
 
 	game.tickPlayTime()
-
-	toggleMonitor(game.World.Resources.Input, game.World.Resources.Config)
 
 	if err := game.StateMachine.Update(game.World); err != nil {
 		return err

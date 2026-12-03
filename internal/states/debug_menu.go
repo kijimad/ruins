@@ -125,6 +125,10 @@ func debugMenuChoices(world w.World) []Choice {
 			world.Resources.Config.NoEncounter = !world.Resources.Config.NoEncounter
 			return nil
 		})},
+		Choice{Label: "Toggle performance monitor", Run: popAfter(func(world w.World) error {
+			world.Resources.Config.ShowMonitor = !world.Resources.Config.ShowMonitor
+			return nil
+		})},
 		Choice{Label: "Advance time of day", Run: popAfter(func(world w.World) error {
 			// 次の時間帯へ進める。色フィルタは Draw で毎回 GameTime から計算するので即反映されるが、
 			// 環境光は vision が移動時しか再計算しないので、明るさを更新するため視界を要求する
