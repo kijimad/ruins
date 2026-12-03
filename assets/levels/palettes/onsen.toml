@@ -1,0 +1,97 @@
+[palette]
+id = "onsen"
+description = "温泉街"
+
+[palette.terrain]
+"#" = "wall_wood_3"
+"," = "ground"
+"=" = "pavement"
+"." = "floor_wood"
+"t" = "floor_tatami"
+"~" = "floor_tile"
+
+[palette.props."+"]
+tile = "floor_wood"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_wood"
+id = "window"
+
+[palette.props."b"]
+tile = "floor_tile"
+id = "bathtub"
+
+[palette.props."s"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.props."T"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.props."B"]
+tile = "floor_tatami"
+id = "bed"
+
+[palette.props."a"]
+tile = "floor_tatami"
+id = "table"
+
+[palette.props."c"]
+tile = "floor_tatami"
+id = "closet"
+lootTable = "house_closet"
+
+[palette.props."r"]
+tile = "floor_wood"
+id = "reception_counter"
+
+[palette.props."G"]
+tile = "floor_wood"
+id = "goods_shelf"
+lootTable = "store_goods"
+
+[palette.props."R"]
+tile = "floor_wood"
+id = "register"
+lootTable = "store_goods"
+
+[palette.props."k"]
+tile = "floor_wood"
+id = "checkout_counter"
+
+[palette.props."K"]
+tile = "floor_wood"
+id = "kitchen_sink"
+
+[palette.props."f"]
+tile = "floor_wood"
+id = "refrigerator"
+lootTable = "pantry"
+
+[palette.props."L"]
+tile = "floor_wood"
+id = "locker"
+lootTable = "house_closet"
+
+[palette.props."h"]
+tile = "floor_wood"
+id = "chair"
+
+[palette.props."V"]
+tile = "pavement"
+id = "vending_machine"
+
+[palette.props."p"]
+tile = "ground"
+candidates = [{ id = "plant", weight = 1 }, { id = "bush", weight = 1 }]
+
+[palette.beings."z"]
+tile = "floor_wood"
+chance = 30
+
+[palette.items."o"]
+itemGroup = "food"
+tile = "floor_wood"
+chance = 50

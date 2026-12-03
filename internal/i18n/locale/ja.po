@@ -6919,3 +6919,84 @@ msgstr "収納に入りきらない。"
 
 msgid "Not all of it fits in the storage."
 msgstr "丸ごとは収納に入りきらない。"
+
+msgid "Shopping Street"
+msgstr "商店街"
+
+msgid "Shrine and Temple"
+msgstr "神社と寺"
+
+msgid "School"
+msgstr "学校"
+
+msgid "Station Front"
+msgstr "駅前"
+
+msgid "Hot Spring Town"
+msgstr "温泉街"
+
+msgid "Greengrocer"
+msgstr "八百屋"
+
+msgid "Pharmacy"
+msgstr "薬局"
+
+msgid "Cafe"
+msgstr "喫茶店"
+
+msgid "Bookstore"
+msgstr "本屋"
+
+msgid "Public Bath"
+msgstr "銭湯"
+
+msgid "Shrine Hall"
+msgstr "社殿"
+
+msgid "Temple Hall"
+msgstr "本堂"
+
+msgid "Shrine Office"
+msgstr "社務所"
+
+msgid "Approach Path"
+msgstr "参道"
+
+msgid "Graveyard"
+msgstr "墓地"
+
+msgid "Classroom Wing"
+msgstr "教室棟"
+
+msgid "Gymnasium"
+msgstr "体育館"
+
+msgid "Infirmary"
+msgstr "保健室"
+
+msgid "Schoolyard"
+msgstr "校庭"
+
+msgid "Club House"
+msgstr "部室棟"
+
+msgid "Station Building"
+msgstr "駅舎"
+
+msgid "Platform"
+msgstr "ホーム"
+
+msgid "Police Box"
+msgstr "交番"
+
+msgid "Bus Depot"
+msgstr "バスの営業所"
+
+msgid "Ryokan"
+msgstr "旅館"
+
+msgid "Minshuku"
+msgstr "民宿"
+
+msgid "Souvenir Shop"
+msgstr "土産物屋"

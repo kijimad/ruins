@@ -1718,6 +1718,133 @@
     w = 3
     weight = 1
 
+[[districts]]
+  id = "shopping_street"
+  landmark = "public_bath"
+  maxDanger = 20
+  name = "Shopping Street"
+  pattern = "rows"
+  separation = 2
+  spacing = 9
+  street = "pavement"
+  streetEnemies = "1d3"
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["arcade"]
+
+  [[districts.layers]]
+    zones = ["arcade"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 2
+    weight = 1
+
+  [[districts.sizes]]
+    h = 4
+    w = 2
+    weight = 1
+
+[[districts]]
+  id = "shrine_temple"
+  landmark = "shrine_hall"
+  name = "Shrine and Temple"
+  pattern = "rows"
+  separation = 2
+  spacing = 9
+  street = "dirt"
+  streetEnemies = "1d2"
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["shrine_approach"]
+
+  [[districts.layers]]
+    zones = ["shrine_precinct"]
+
+  [[districts.sizes]]
+    h = 2
+    w = 3
+    weight = 1
+
+[[districts]]
+  fence = "fence"
+  id = "school"
+  landmark = "classroom_wing"
+  maxDanger = 24
+  minDanger = 5
+  name = "School"
+  pattern = "rows"
+  separation = 2
+  spacing = 7
+  street = "pavement"
+  streetEnemies = "1d3"
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["school_gate"]
+
+  [[districts.layers]]
+    zones = ["school_grounds"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
+  [[districts.sizes]]
+    h = 3
+    w = 4
+    weight = 1
+
+[[districts]]
+  id = "station"
+  landmark = "station_building"
+  maxDanger = 31
+  minDanger = 12
+  name = "Station Front"
+  pattern = "rows"
+  separation = 2
+  spacing = 7
+  street = "pavement"
+  streetEnemies = "1d4"
+
+  [[districts.layers]]
+    zones = ["station_plaza"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["station_track"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
+[[districts]]
+  id = "onsen"
+  landmark = "ryokan"
+  minDanger = 20
+  name = "Hot Spring Town"
+  pattern = "rows"
+  separation = 2
+  spacing = 6
+  street = "pavement"
+  streetEnemies = "1d4"
+
+  [[districts.layers]]
+    zones = ["onsen_street"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["onsen_inns"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
 [[doorSteps]]
   chance = 0.8
   id = "doors"
@@ -3976,6 +4103,11 @@
     weight = 25
     zone = "residential"
 
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "station_plaza"
+
 [[facilities]]
   enemyTable = "office_enemies"
   id = "office"
@@ -4434,6 +4566,255 @@
     minSpan = 1
     weight = 1
     zone = "lake_shore"
+
+[[facilities]]
+  enemyTable = "store_enemies"
+  id = "greengrocer"
+  lootedChance = 40
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 3
+    zone = "arcade"
+
+[[facilities]]
+  enemyTable = "clinic_enemies"
+  id = "pharmacy"
+  lootedChance = 40
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "arcade"
+
+[[facilities]]
+  enemyTable = "store_enemies"
+  id = "cafe"
+  lootedChance = 40
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "arcade"
+
+[[facilities]]
+  enemyTable = "store_enemies"
+  id = "bookstore"
+  lootedChance = 30
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "arcade"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "public_bath"
+  lootedChance = 30
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "arcade"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "onsen_street"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "shrine_hall"
+  lootedChance = 20
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "shrine_precinct"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "temple_hall"
+  lootedChance = 20
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "shrine_precinct"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "shrine_office"
+  lootedChance = 30
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "shrine_precinct"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "approach_path"
+  lootedChance = 0
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "shrine_approach"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "graveyard"
+  lootedChance = 0
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "shrine_approach"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "classroom_wing"
+  interior = "rooms"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "school_grounds"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "gymnasium"
+  interior = "hall"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "school_grounds"
+
+[[facilities]]
+  enemyTable = "clinic_enemies"
+  id = "infirmary"
+  lootedChance = 40
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "school_grounds"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "schoolyard"
+  lootedChance = 0
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "school_gate"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "club_house"
+  lootedChance = 30
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "school_gate"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "station_building"
+  interior = "hall"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "station_track"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "platform"
+  lootedChance = 0
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "station_track"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "police_box"
+  lootedChance = 50
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "station_plaza"
+
+[[facilities]]
+  enemyTable = "depot_enemies"
+  id = "bus_depot"
+  lootedChance = 40
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "station_plaza"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "ryokan"
+  interior = "rooms"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "onsen_inns"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "minshuku"
+  lootedChance = 40
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "onsen_inns"
+
+[[facilities]]
+  enemyTable = "store_enemies"
+  id = "souvenir_shop"
+  lootedChance = 40
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "onsen_street"
 
 [[fatigueStages]]
   canSleep = false
@@ -18776,6 +19157,248 @@
     g = 170
     r = 90
 
+[[mapGlyphs]]
+  glyph = "g"
+  id = "greengrocer"
+  name = "Greengrocer"
+  order = 38
+  [mapGlyphs.color]
+    a = 255
+    b = 90
+    g = 190
+    r = 120
+
+[[mapGlyphs]]
+  glyph = "d"
+  id = "pharmacy"
+  name = "Pharmacy"
+  order = 39
+  [mapGlyphs.color]
+    a = 255
+    b = 190
+    g = 200
+    r = 120
+
+[[mapGlyphs]]
+  glyph = "k"
+  id = "cafe"
+  name = "Cafe"
+  order = 40
+  [mapGlyphs.color]
+    a = 255
+    b = 80
+    g = 120
+    r = 170
+
+[[mapGlyphs]]
+  glyph = "o"
+  id = "bookstore"
+  name = "Bookstore"
+  order = 41
+  [mapGlyphs.color]
+    a = 255
+    b = 110
+    g = 150
+    r = 190
+
+[[mapGlyphs]]
+  glyph = "H"
+  id = "public_bath"
+  name = "Public Bath"
+  order = 42
+  [mapGlyphs.color]
+    a = 255
+    b = 220
+    g = 160
+    r = 110
+
+[[mapGlyphs]]
+  glyph = "J"
+  id = "shrine_hall"
+  name = "Shrine Hall"
+  order = 43
+  [mapGlyphs.color]
+    a = 255
+    b = 60
+    g = 80
+    r = 220
+
+[[mapGlyphs]]
+  glyph = "e"
+  id = "temple_hall"
+  name = "Temple Hall"
+  order = 44
+  [mapGlyphs.color]
+    a = 255
+    b = 90
+    g = 130
+    r = 170
+
+[[mapGlyphs]]
+  glyph = "n"
+  id = "shrine_office"
+  name = "Shrine Office"
+  order = 45
+  [mapGlyphs.color]
+    a = 255
+    b = 130
+    g = 170
+    r = 200
+
+[[mapGlyphs]]
+  glyph = "i"
+  id = "approach_path"
+  name = "Approach Path"
+  order = 46
+  [mapGlyphs.color]
+    a = 255
+    b = 150
+    g = 170
+    r = 180
+
+[[mapGlyphs]]
+  glyph = "+"
+  id = "graveyard"
+  name = "Graveyard"
+  order = 47
+  [mapGlyphs.color]
+    a = 255
+    b = 155
+    g = 150
+    r = 150
+
+[[mapGlyphs]]
+  glyph = "V"
+  id = "classroom_wing"
+  name = "Classroom Wing"
+  order = 48
+  [mapGlyphs.color]
+    a = 255
+    b = 170
+    g = 200
+    r = 210
+
+[[mapGlyphs]]
+  glyph = "y"
+  id = "gymnasium"
+  name = "Gymnasium"
+  order = 49
+  [mapGlyphs.color]
+    a = 255
+    b = 120
+    g = 180
+    r = 200
+
+[[mapGlyphs]]
+  glyph = "a"
+  id = "infirmary"
+  name = "Infirmary"
+  order = 50
+  [mapGlyphs.color]
+    a = 255
+    b = 230
+    g = 230
+    r = 230
+
+[[mapGlyphs]]
+  glyph = "q"
+  id = "schoolyard"
+  name = "Schoolyard"
+  order = 51
+  [mapGlyphs.color]
+    a = 255
+    b = 110
+    g = 160
+    r = 200
+
+[[mapGlyphs]]
+  glyph = "u"
+  id = "club_house"
+  name = "Club House"
+  order = 52
+  [mapGlyphs.color]
+    a = 255
+    b = 140
+    g = 160
+    r = 170
+
+[[mapGlyphs]]
+  glyph = "s"
+  id = "station_building"
+  name = "Station Building"
+  order = 53
+  [mapGlyphs.color]
+    a = 255
+    b = 190
+    g = 170
+    r = 160
+
+[[mapGlyphs]]
+  glyph = "r"
+  id = "platform"
+  name = "Platform"
+  order = 54
+  [mapGlyphs.color]
+    a = 255
+    b = 170
+    g = 150
+    r = 140
+
+[[mapGlyphs]]
+  glyph = "j"
+  id = "police_box"
+  name = "Police Box"
+  order = 55
+  [mapGlyphs.color]
+    a = 255
+    b = 200
+    g = 120
+    r = 90
+
+[[mapGlyphs]]
+  glyph = "z"
+  id = "bus_depot"
+  name = "Bus Depot"
+  order = 56
+  [mapGlyphs.color]
+    a = 255
+    b = 120
+    g = 140
+    r = 120
+
+[[mapGlyphs]]
+  glyph = "v"
+  id = "ryokan"
+  name = "Ryokan"
+  order = 57
+  [mapGlyphs.color]
+    a = 255
+    b = 100
+    g = 140
+    r = 190
+
+[[mapGlyphs]]
+  glyph = "m"
+  id = "minshuku"
+  name = "Minshuku"
+  order = 58
+  [mapGlyphs.color]
+    a = 255
+    b = 110
+    g = 140
+    r = 170
+
+[[mapGlyphs]]
+  glyph = "$"
+  id = "souvenir_shop"
+  name = "Souvenir Shop"
+  order = 59
+  [mapGlyphs.color]
+    a = 255
+    b = 90
+    g = 170
+    r = 220
+
 [[materials]]
   heatPerKg = 200
   id = "wood"
@@ -25930,3 +26553,30 @@
 
 [[zones]]
   id = "lake_shore"
+
+[[zones]]
+  id = "arcade"
+
+[[zones]]
+  id = "shrine_approach"
+
+[[zones]]
+  id = "shrine_precinct"
+
+[[zones]]
+  id = "school_gate"
+
+[[zones]]
+  id = "school_grounds"
+
+[[zones]]
+  id = "station_plaza"
+
+[[zones]]
+  id = "station_track"
+
+[[zones]]
+  id = "onsen_street"
+
+[[zones]]
+  id = "onsen_inns"

@@ -1,0 +1,92 @@
+[palette]
+id = "station"
+description = "駅前"
+
+[palette.terrain]
+"#" = "wall_concrete_2"
+"," = "ground"
+"=" = "pavement"
+"." = "floor_concrete"
+"_" = "floor_linoleum"
+"~" = "floor_tile"
+":" = "cobble_slate"
+
+[palette.props."+"]
+tile = "floor_concrete"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_concrete"
+id = "window"
+
+[palette.props."g"]
+tile = "floor_concrete"
+id = "ticket_gate"
+
+[palette.props."e"]
+tile = "floor_concrete"
+id = "bench"
+
+[palette.props."n"]
+tile = "cobble_slate"
+id = "bench"
+
+[palette.props."V"]
+tile = "floor_concrete"
+id = "vending_machine"
+
+[palette.props."v"]
+tile = "cobble_slate"
+id = "vending_machine"
+
+[palette.props."r"]
+tile = "floor_concrete"
+id = "reception_counter"
+
+[palette.props."d"]
+tile = "floor_linoleum"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."h"]
+tile = "floor_linoleum"
+id = "chair"
+
+[palette.props."L"]
+tile = "floor_linoleum"
+id = "locker"
+lootTable = "house_closet"
+
+[palette.props."I"]
+tile = "floor_concrete"
+id = "iron_shelf"
+
+[palette.props."k"]
+tile = "floor_concrete"
+id = "wooden_crate"
+lootTable = "depot_storage"
+
+[palette.props."t"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.props."s"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.props."p"]
+tile = "ground"
+candidates = [{ id = "plant", weight = 1 }, { id = "bush", weight = 1 }]
+
+[palette.beings."z"]
+tile = "floor_concrete"
+chance = 30
+
+[palette.beings."y"]
+tile = "cobble_slate"
+chance = 30
+
+[palette.items."o"]
+itemGroup = "household_goods"
+tile = "floor_concrete"
+chance = 50

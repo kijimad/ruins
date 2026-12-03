@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/require"
 )
 
@@ -57,12 +58,8 @@ func TestRawTranslationCoverage(t *testing.T) {
 	for _, pr := range profs {
 		texts = append(texts, pr.Name, pr.Description)
 	}
-	for _, g := range glyphs {
-		texts = append(texts, g.Name)
-	}
-	for _, d := range districts {
-		texts = append(texts, d.Name)
-	}
+	texts = append(texts, rowNames(glyphs, func(g rawschema.MapGlyph) string { return g.Name })...)
+	texts = append(texts, rowNames(districts, func(d rawschema.District) string { return d.Name })...)
 	for _, c := range conds {
 		texts = append(texts, c.Name, c.Description)
 	}
@@ -130,4 +127,13 @@ func TestRawTranslationCoverage(t *testing.T) {
 	require.Empty(t, missing,
 		"表示される raw の name/description は英語原文で ja.po に訳を持つこと。未英語化か訳漏れ:\n%s",
 		strings.Join(missing, "\n"))
+}
+
+// rowNames は raw の表の行から、name で取り出した表示する文字列を集める
+func rowNames[T any](rows []T, name func(T) string) []string {
+	out := make([]string, 0, len(rows))
+	for _, r := range rows {
+		out = append(out, name(r))
+	}
+	return out
 }
