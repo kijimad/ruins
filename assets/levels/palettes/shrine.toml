@@ -1,6 +1,6 @@
 [palette]
 id = "shrine"
-description = "神社と寺"
+description = "神社や寺"
 
 [palette.terrain]
 "#" = "wall_wood_2"

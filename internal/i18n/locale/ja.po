@@ -6923,8 +6923,6 @@ msgstr "丸ごとは収納に入りきらない。"
 msgid "Shopping Street"
 msgstr "商店街"
 
-msgid "Shrine and Temple"
-msgstr "神社と寺"
 
 msgid "School"
 msgstr "学校"
@@ -6950,20 +6948,10 @@ msgstr "本屋"
 msgid "Public Bath"
 msgstr "銭湯"
 
-msgid "Shrine Hall"
-msgstr "社殿"
 
-msgid "Temple Hall"
-msgstr "本堂"
 
-msgid "Shrine Office"
-msgstr "社務所"
 
-msgid "Approach Path"
-msgstr "参道"
 
-msgid "Graveyard"
-msgstr "墓地"
 
 msgid "Classroom Wing"
 msgstr "教室棟"
@@ -7000,3 +6988,9 @@ msgstr "民宿"
 
 msgid "Souvenir Shop"
 msgstr "土産物屋"
+
+msgid "Shrine"
+msgstr "神社"
+
+msgid "Temple"
+msgstr "寺"
