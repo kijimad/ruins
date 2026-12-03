@@ -96,18 +96,20 @@ func TestToggleMonitor(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name string
-		kb   input.MockKeyboard
-		want bool
+		name  string
+		shown bool
+		kb    input.MockKeyboard
+		want  bool
 	}{
-		{"F3を押した瞬間に切り替わる", input.MockKeyboard{ebiten.KeyF3: 1}, true},
-		{"F3を押し続けても切り替え直さない", input.MockKeyboard{ebiten.KeyF3: 2}, false},
-		{"メニューのタブを戻すShift+Tabでは切り替わらない", input.MockKeyboard{ebiten.KeyShiftLeft: 1, ebiten.KeyTab: 1}, false},
+		{"F3を押した瞬間に表示する", false, input.MockKeyboard{ebiten.KeyF3: 1}, true},
+		{"表示中にF3を押した瞬間に消す", true, input.MockKeyboard{ebiten.KeyF3: 1}, false},
+		{"F3を押し続けても切り替え直さない", false, input.MockKeyboard{ebiten.KeyF3: 2}, false},
+		{"メニューのタブを戻すShift+Tabでは切り替わらない", false, input.MockKeyboard{ebiten.KeyShiftLeft: 1, ebiten.KeyTab: 1}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			cfg := &config.Config{}
+			cfg := &config.Config{ShowMonitor: tt.shown}
 
 			toggleMonitor(keybind.Input{Keyboard: tt.kb}, cfg)
 
