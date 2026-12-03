@@ -326,9 +326,10 @@ func constValue(e ast.Expr) (constant.Value, bool) {
 				return constant.BinaryOp(x, token.QUO_ASSIGN, y), true
 			}
 			return constant.BinaryOp(x, e.Op, y), true
+		default:
+			// シフトや比較は BinaryOp に渡すと panic するので、値を求めない
+			return nil, false
 		}
-		// シフトや比較は BinaryOp に渡すと panic するので、値を求めない
-		return nil, false
 	case *ast.CallExpr:
 		fn, ok := e.Fun.(*ast.Ident)
 		if !ok || !conversionTypes[fn.Name] || len(e.Args) != 1 {
