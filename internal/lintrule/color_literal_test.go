@@ -1,0 +1,182 @@
+package lintrule_test
+
+import (
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+// TestNoColorLiteral は色を値で直に書くことを禁止する。色は internal/widgets/theme のパレットとテーマの名前から引く。
+// 各所で値を書くと、同じつもりの色が少しずつずれる。theme の中と、テストと生成物は対象外。
+func TestNoColorLiteral(t *testing.T) {
+	t.Parallel()
+	root := moduleRoot(t)
+	themeDir := filepath.Join(root, "internal", "widgets", "theme") + string(filepath.Separator)
+	fset := token.NewFileSet()
+
+	var found []string
+	err := filepath.WalkDir(filepath.Join(root, "internal"), func(path string, d os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") || strings.HasSuffix(path, "_gen.go") || strings.HasPrefix(path, themeDir) {
+			return nil
+		}
+		f, perr := parser.ParseFile(fset, path, nil, 0)
+		// ビルドが通れば必ずパースできる。失敗は検査漏れになるのでハードエラーにする
+		require.NoError(t, perr, "パースできない: %s", path)
+		for _, pos := range colorLiterals(f) {
+			p := fset.Position(pos)
+			rel, relErr := filepath.Rel(root, p.Filename)
+			if relErr != nil {
+				rel = p.Filename
+			}
+			found = append(found, rel+":"+strconv.Itoa(p.Line))
+		}
+		return nil
+	})
+	require.NoError(t, err)
+
+	sort.Strings(found)
+	require.Empty(t, found, "色を値で書かない。internal/widgets/theme のパレットかテーマの名前を使う:\n%s", strings.Join(found, "\n"))
+}
+
+func TestColorLiterals(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		body string
+		want int
+	}{
+		{"値を並べた RGBA は違反", `_ = color.RGBA{255, 0, 0, 255}`, 1},
+		{"欄の名前を付けた NRGBA は違反", `_ = color.NRGBA{R: 32, G: 32, B: 36, A: 255}`, 1},
+		{"不透明さだけ書いても違反", `_ = color.RGBA{A: 255}`, 1},
+		{"Gray も違反", `_ = color.Gray{Y: 128}`, 1},
+		{"標準の白は違反", `_ = color.White`, 1},
+		{"標準の透明は違反", `img.Fill(color.Transparent)`, 1},
+		{"色の名前の浮動小数の配列は違反", `var fooColor = [3]float64{0.3, 0.6, 1.0}`, 1},
+		{"色の名前の浮動小数の配列を := で作っても違反", `streakCol := [4]float32{0.7, 0.78, 0.9, 0.6}`, 1},
+		{"空の RGBA は適合", `_ = color.RGBA{}`, 0},
+		{"別の色から組むのは適合", `_ = color.RGBA{c.R, c.G, c.B, alpha}`, 0},
+		{"テーマの名前は適合", `_ = theme.TextPrimary`, 0},
+		{"色を掛けない恒等の配列は適合", `var tintColor = [3]float64{1, 1, 1}`, 0},
+		{"色でない名前の配列は適合", `var alpha = [4]float64{0, 0, 1, 1}`, 0},
+		{"color の型を名指すだけは適合", `var c color.RGBA`, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			src := "package p\nfunc f() {\n" + tt.body + "\n}\n"
+			f, err := parser.ParseFile(token.NewFileSet(), "x.go", src, 0)
+			require.NoError(t, err)
+			assert.Len(t, colorLiterals(f), tt.want)
+		})
+	}
+}
+
+// colorTypes は image/color の色の型の名前
+var colorTypes = map[string]bool{
+	"RGBA": true, "NRGBA": true, "RGBA64": true, "NRGBA64": true, "Gray": true, "Gray16": true,
+	"Alpha": true, "Alpha16": true, "CMYK": true, "YCbCr": true, "NYCbCrA": true,
+}
+
+// standardColors は image/color の色の変数
+var standardColors = map[string]bool{"White": true, "Black": true, "Transparent": true, "Opaque": true}
+
+// colorName は色を持つ変数の名前の形
+var colorName = regexp.MustCompile(`(?i)col`)
+
+// colorLiterals はファイルの中で色を値で書いた箇所の位置を返す
+func colorLiterals(f *ast.File) []token.Pos {
+	var found []token.Pos
+	ast.Inspect(f, func(n ast.Node) bool {
+		switch n := n.(type) {
+		case *ast.CompositeLit:
+			if isColorPkgSelector(n.Type, colorTypes) && hasBasicLit(n.Elts) {
+				found = append(found, n.Pos())
+			}
+		case *ast.SelectorExpr:
+			if isColorPkgSelector(n, standardColors) {
+				found = append(found, n.Pos())
+			}
+		case *ast.ValueSpec:
+			for i, v := range n.Values {
+				if i < len(n.Names) && colorName.MatchString(n.Names[i].Name) && isConstFloatColor(v) {
+					found = append(found, v.Pos())
+				}
+			}
+		case *ast.AssignStmt:
+			for i, v := range n.Rhs {
+				if i >= len(n.Lhs) {
+					break
+				}
+				id, ok := n.Lhs[i].(*ast.Ident)
+				if ok && colorName.MatchString(id.Name) && isConstFloatColor(v) {
+					found = append(found, v.Pos())
+				}
+			}
+		}
+		return true
+	})
+	return found
+}
+
+// isColorPkgSelector は e が color.<names のどれか> かを返す
+func isColorPkgSelector(e ast.Expr, names map[string]bool) bool {
+	sel, ok := e.(*ast.SelectorExpr)
+	if !ok {
+		return false
+	}
+	pkg, ok := sel.X.(*ast.Ident)
+	return ok && pkg.Name == "color" && names[sel.Sel.Name]
+}
+
+// hasBasicLit は要素に数の値を直に書いたものがあるかを返す。欄の名前を付けた書き方も見る
+func hasBasicLit(elts []ast.Expr) bool {
+	for _, e := range elts {
+		if kv, ok := e.(*ast.KeyValueExpr); ok {
+			e = kv.Value
+		}
+		if _, ok := e.(*ast.BasicLit); ok {
+			return true
+		}
+	}
+	return false
+}
+
+// isConstFloatColor は e が浮動小数の3つか4つの配列で、全てを数の値で書き、値がそろっていないかを返す。
+// 全てが同じ値の配列は、色を掛けない恒等や灰色の初期値なので対象にしない
+func isConstFloatColor(e ast.Expr) bool {
+	lit, ok := e.(*ast.CompositeLit)
+	if !ok {
+		return false
+	}
+	at, ok := lit.Type.(*ast.ArrayType)
+	if !ok {
+		return false
+	}
+	size, ok := at.Len.(*ast.BasicLit)
+	elem, ok2 := at.Elt.(*ast.Ident)
+	if !ok || !ok2 || (size.Value != "3" && size.Value != "4") || (elem.Name != "float64" && elem.Name != "float32") {
+		return false
+	}
+	values := map[string]bool{}
+	for _, el := range lit.Elts {
+		b, ok := el.(*ast.BasicLit)
+		if !ok {
+			return false
+		}
+		values[b.Value] = true
+	}
+	return len(values) > 1
+}

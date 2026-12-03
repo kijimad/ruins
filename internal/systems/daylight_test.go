@@ -3,6 +3,8 @@ package systems
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/widgets/theme"
+
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -67,13 +69,14 @@ func TestOverworldAmbientColor_連続補間(t *testing.T) {
 	defs := calendarDefs(t)
 
 	// 夕の中心(turn 875)は夕の代表色そのもの
-	assert.Equal(t, [3]float64{1.0, 0.72, 0.52}, overworldAmbientColor(defs, &gc.GameTime{TotalTurns: 875}), "夕の中心は夕の色")
+	evening := theme.Float3(theme.Orange5)
+	assert.Equal(t, evening, overworldAmbientColor(defs, &gc.GameTime{TotalTurns: 875}), "夕の中心は夕の色")
 
 	// 夕の入り口(turn 750)は昼(無彩色)と夕の中間。まだ暖色寄りだが夕ほど濃くない
 	c := overworldAmbientColor(defs, &gc.GameTime{TotalTurns: 750})
 	assert.InDelta(t, (1.0+1.0)/2, c[0], 1e-9, "赤は昼と夕の中間")
-	assert.InDelta(t, (1.0+0.72)/2, c[1], 1e-9, "緑は昼と夕の中間")
-	assert.Greater(t, c[2], 0.52, "夕の入り口は夕の中心より青が残り色が薄い")
+	assert.InDelta(t, (1.0+evening[1])/2, c[1], 1e-9, "緑は昼と夕の中間")
+	assert.Greater(t, c[2], evening[2], "夕の入り口は夕の中心より青が残り色が薄い")
 }
 
 // TestOverworldDaylight_連続補間 は明るさが時間帯の境界で段差にならず、区間内で徐々に変わることを検証する。

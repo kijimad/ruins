@@ -6,6 +6,8 @@ import (
 	"image/color"
 	"math/rand/v2"
 
+	"github.com/kijimaD/ruins/internal/widgets/theme"
+
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	"github.com/BurntSushi/toml"
@@ -144,12 +146,7 @@ func toGCLightSource(ls *rawschema.LightSource) *gc.LightSource {
 	return &gc.LightSource{
 		Radius:  consts.Tile(ls.Radius),
 		Enabled: true,
-		Color: color.RGBA{
-			R: ls.Color.R,
-			G: ls.Color.G,
-			B: ls.Color.B,
-			A: ls.Color.A,
-		},
+		Color:   theme.MustPaletteColor(string(ls.Color)),
 	}
 }
 
@@ -1299,7 +1296,7 @@ func NewCalendarDefs(raws rawschema.Raws) gc.CalendarDefs {
 			Name:         i18n.Msgid(row.Name),
 			TempModifier: row.TempModifier,
 			Daylight:     row.Daylight,
-			AmbientColor: [3]float64{row.AmbientColor.R, row.AmbientColor.G, row.AmbientColor.B},
+			AmbientColor: theme.Float3(theme.MustPaletteColor(string(row.AmbientColor))),
 		}
 	}
 	for _, row := range PtrSlice(raws.Seasons) {
@@ -1325,12 +1322,12 @@ func NewMaterialDefs(raws rawschema.Raws) (gc.MaterialDefs, error) {
 	return defs, nil
 }
 
-// toRGBA は raw の色を color.RGBA にする。nil なら nil を返す
-func toRGBA(c *rawschema.RGBAColor) *color.RGBA {
+// toRGBA は raw の色の名前をパレットの色にする。nil なら nil を返す
+func toRGBA(c *rawschema.PaletteColor) *color.RGBA {
 	if c == nil {
 		return nil
 	}
-	return &color.RGBA{R: c.R, G: c.G, B: c.B, A: c.A}
+	return new(theme.MustPaletteColor(string(*c)))
 }
 
 // NewNeedDefs は raw の hungerStages、fatigueStages、freshnessStages から空腹と疲労と鮮度の段階の表を組み立てる

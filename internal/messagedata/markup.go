@@ -4,6 +4,8 @@ import (
 	"image/color"
 	"strings"
 
+	"github.com/kijimaD/ruins/internal/widgets/theme"
+
 	"github.com/kijimaD/ruins/internal/gamelog"
 )
 
@@ -18,7 +20,7 @@ func fg(c color.RGBA) markupStyle { return markupStyle{fg: &c} }
 // tagStyles はメッセージ用マークアップのタグをスタイルへ対応させる。
 // 前景色は gamelog と同じパレットで揃え、keyword だけ赤文字＋暗赤背景で強調する
 var tagStyles = map[string]markupStyle{
-	"keyword":  {fg: &color.RGBA{R: 255, G: 100, B: 100, A: 255}, bg: &color.RGBA{R: 80, G: 20, B: 20, A: 180}},
+	"keyword":  {fg: new(theme.MessageKeyword), bg: new(theme.MessageKeywordBg)},
 	"item":     fg(gamelog.ColorCyan),
 	"player":   fg(gamelog.ColorGreen),
 	"npc":      fg(gamelog.ColorYellow),

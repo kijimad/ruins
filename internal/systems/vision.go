@@ -4,6 +4,8 @@ import (
 	"image/color"
 	"math"
 
+	"github.com/kijimaD/ruins/internal/widgets/theme"
+
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/geometry"
@@ -412,7 +414,7 @@ func (a lightAccum) addSource(c color.RGBA, contrib float64) lightAccum {
 // resolve は溜めた明るさと色を LightInfo にまとめる。
 func (a lightAccum) resolve() gc.LightInfo {
 	brightness := math.Max(0, math.Min(1, a.brightness))
-	col := color.RGBA{A: 255}
+	col := theme.Black
 	if a.weight > 0 {
 		col.R = uint8(math.Min(255, a.sumR/a.weight))
 		col.G = uint8(math.Min(255, a.sumG/a.weight))

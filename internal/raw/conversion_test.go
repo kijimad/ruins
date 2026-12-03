@@ -1,8 +1,9 @@
 package raw
 
 import (
-	"image/color"
 	"testing"
+
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -168,8 +169,8 @@ func TestToGCLightSource(t *testing.T) {
 
 	t.Run("点いた光源にする", func(t *testing.T) {
 		t.Parallel()
-		ls := &rawschema.LightSource{Radius: 5, Color: rawschema.RGBAColor{R: 255, G: 128, B: 64, A: 200}}
-		assert.Equal(t, &gc.LightSource{Radius: 5, Color: color.RGBA{R: 255, G: 128, B: 64, A: 200}, Enabled: true}, toGCLightSource(ls))
+		ls := &rawschema.LightSource{Radius: 5, Color: rawschema.PaletteColorOrange4}
+		assert.Equal(t, &gc.LightSource{Radius: 5, Color: theme.Orange4, Enabled: true}, toGCLightSource(ls))
 	})
 }
 
@@ -213,4 +214,14 @@ func TestKeyNotFoundError(t *testing.T) {
 
 	err := NewKeyNotFoundError("sword", "items")
 	assert.Equal(t, "key not found: sword in items", err.Error())
+}
+
+func TestPaletteColor_CUEの列挙とパレットの名前がそろう(t *testing.T) {
+	t.Parallel()
+	values := rawschema.PaletteColorValues()
+	names := make([]string, 0, len(values))
+	for _, v := range values {
+		names = append(names, string(v))
+	}
+	assert.ElementsMatch(t, theme.PaletteNames(), names)
 }

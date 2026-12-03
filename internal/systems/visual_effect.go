@@ -4,6 +4,8 @@ import (
 	"image"
 	"image/color"
 
+	"github.com/kijimaD/ruins/internal/widgets/theme"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -128,7 +130,7 @@ func (sys *VisualEffectSystem) drawSplashText(world w.World, screen *ebiten.Imag
 
 	// フル不透明でバッファに描画する
 	textColor := effect.Color
-	outlineColor := color.RGBA{0, 0, 0, 255}
+	outlineColor := theme.HUDTextOutline
 
 	// グラデーション影を描画する。遠いレイヤーから順に描画して近いレイヤーで上書きする
 	shadowLayers := [...]struct {
@@ -146,7 +148,7 @@ func (sys *VisualEffectSystem) drawSplashText(world w.World, screen *ebiten.Imag
 		shadowOp.GeoM.Reset()
 		shadowOp.GeoM.Translate(x+layer.offset, y+layer.offset)
 		shadowOp.ColorScale.Reset()
-		shadowOp.ColorScale.ScaleWithColor(color.RGBA{0, 0, 0, layer.alpha})
+		shadowOp.ColorScale.ScaleWithColor(theme.WithAlpha(theme.Black, layer.alpha))
 		text.Draw(buf, effect.Text, effect.Face, shadowOp)
 	}
 
@@ -182,8 +184,8 @@ func (sys *VisualEffectSystem) drawDamageText(screen *ebiten.Image, projector re
 
 	// 透明度を適用した色
 	alpha := uint8(effect.Alpha * 255)
-	textColor := color.RGBA{effect.Color.R, effect.Color.G, effect.Color.B, alpha}
-	outlineColor := color.RGBA{0, 0, 0, alpha}
+	textColor := theme.WithAlpha(effect.Color, alpha)
+	outlineColor := theme.WithAlpha(theme.HUDTextOutline, alpha)
 
 	// アウトライン付きテキストを描画
 	hud.OutlinedText(uicore.NewEbitenCanvas(screen), effect.Text, face, image.Pt(int(x), int(y)), textColor, outlineColor)

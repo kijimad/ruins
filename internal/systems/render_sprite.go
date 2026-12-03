@@ -3,11 +3,12 @@ package systems
 import (
 	"cmp"
 	"fmt"
-	"image/color"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
+
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/colorm"
@@ -133,13 +134,13 @@ func initializeShadowImages() {
 		wallHeight := int(consts.TileSize / 2)
 		if wallWidth > 0 && wallHeight > 0 {
 			wallShadowImage = ebiten.NewImage(wallWidth, wallHeight)
-			wallShadowImage.Fill(color.RGBA{0, 0, 0, 80})
+			wallShadowImage.Fill(theme.WallShadow)
 		}
 		moverWidth := int(consts.TileSize - 6 - 2)
 		moverHeight := int(consts.TileSize / 2)
 		if moverWidth > 0 && moverHeight > 0 {
 			moverShadowImage = ebiten.NewImage(moverWidth, moverHeight)
-			moverShadowImage.Fill(color.RGBA{0, 0, 0, 120})
+			moverShadowImage.Fill(theme.MoverShadow)
 		}
 	})
 }

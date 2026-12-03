@@ -11,6 +11,8 @@ import (
 	"io"
 	"sort"
 
+	"github.com/kijimaD/ruins/internal/widgets/theme"
+
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/urfave/cli/v3"
 )
@@ -55,8 +57,13 @@ func runLayoutPNG(_ context.Context, cmd *cli.Command) error {
 }
 
 var (
-	propColor = color.NRGBA{R: 40, G: 40, B: 40, A: 255}
-	npcColor  = color.NRGBA{R: 220, G: 40, B: 40, A: 255}
+	propColor = color.NRGBA(theme.Gray2)
+	npcColor  = color.NRGBA(theme.Red3)
+	// terrainColors は地形を塗り分ける明るめの色。地形の名前のハッシュで選ぶ
+	terrainColors = []color.RGBA{
+		theme.Gray6, theme.Tan4, theme.Olive4, theme.Green4, theme.Teal3, theme.Blue5,
+		theme.Indigo4, theme.Orange5, theme.Peach5, theme.Pink3, theme.Amber3, theme.Slate5,
+	}
 )
 
 // renderLayout はマスを地形の色で塗る。設置物はマスの内側の四角、NPC はマスの中央の点で示す。
@@ -85,8 +92,7 @@ func renderLayout(cells [][]maptemplate.MapCell, size int) *image.NRGBA {
 func terrainColor(name string) color.NRGBA {
 	h := fnv.New32a()
 	_, _ = h.Write([]byte(name))
-	v := h.Sum32()
-	return color.NRGBA{R: 96 + uint8(v%128), G: 96 + uint8((v>>8)%128), B: 96 + uint8((v>>16)%128), A: 255}
+	return color.NRGBA(terrainColors[h.Sum32()%uint32(len(terrainColors))])
 }
 
 // writeLegend は地形の名前と色の対応を、名前の順に書く。

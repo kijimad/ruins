@@ -1,8 +1,9 @@
 package raw
 
 import (
-	"image/color"
 	"testing"
+
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/rawschema/rawcheck"
@@ -616,8 +617,7 @@ Description = "松明"
 
 [Items.LightSource]
 radius = 6
-[Items.LightSource.color]
-a = 255
+color = "black"
 
 [Items.Charge]
 max = 600
@@ -626,7 +626,7 @@ max = 600
 
 	spec, err := NewItemSpec(raws, "松明")
 	require.NoError(t, err)
-	assert.Equal(t, &gc.LightSource{Radius: 6, Color: color.RGBA{A: 255}, Enabled: true}, spec.LightSource)
+	assert.Equal(t, &gc.LightSource{Radius: 6, Color: theme.Black, Enabled: true}, spec.LightSource)
 	assert.Equal(t, &gc.Charge{Max: 600, Current: 600}, spec.Charge)
 }
 
@@ -764,12 +764,7 @@ Defense = 2
 
 [Members.LightSource]
 Radius = 4
-
-[Members.LightSource.Color]
-R = 255
-G = 200
-B = 50
-A = 255
+Color = "amber3"
 `
 	raws, err := DecodeRaws(str)
 	require.NoError(t, err)

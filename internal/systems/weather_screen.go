@@ -1,7 +1,11 @@
 package systems
 
 import (
+	"image/color"
+
 	"math"
+
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -44,10 +48,16 @@ const (
 )
 
 var (
-	flakeColor       = [4]float32{1, 1, 1, 0.9}
-	flakeShadowColor = [4]float32{0.35, 0.42, 0.55, 0.45}
-	streakColor      = [4]float32{0.7, 0.78, 0.9, 0.6}
+	flakeColor       = vertexColor(theme.WeatherFlake, 0.9)
+	flakeShadowColor = vertexColor(theme.WeatherFlakeShadow, 0.45)
+	streakColor      = vertexColor(theme.WeatherStreak, 0.6)
 )
+
+// vertexColor は c を不透明さ a の頂点の色にする
+func vertexColor(c color.RGBA, a float32) [4]float32 {
+	f := theme.Float3(c)
+	return [4]float32{float32(f[0]), float32(f[1]), float32(f[2]), a}
+}
 
 // Draw は w.Renderer を満たす
 func (sys *WeatherScreenSystem) Draw(world w.World, screen *ebiten.Image) error {
@@ -97,10 +107,10 @@ type weatherQuad struct {
 // 幕と粒の色には light を掛ける。稲光は自ら光るので掛けない
 func appendWeatherQuads(out []weatherQuad, fall gc.WeatherFall, bolt float64, step int, light [3]float64, sw, sh float64) []weatherQuad {
 	if fall.Veil > 0 {
-		out = append(out, weatherQuad{0, 0, sw, sh, lit([4]float32{1, 1, 1, float32(fall.Veil)}, light)})
+		out = append(out, weatherQuad{0, 0, sw, sh, lit(vertexColor(theme.WeatherVeil, float32(fall.Veil)), light)})
 	}
 	if bolt > 0 {
-		out = append(out, weatherQuad{0, 0, sw, sh, [4]float32{1, 1, 1, float32(bolt)}})
+		out = append(out, weatherQuad{0, 0, sw, sh, vertexColor(theme.WeatherVeil, float32(bolt))})
 	}
 	for i := range fall.Count {
 		x, y, k := fallPosition(i, step, fall, sw, sh)

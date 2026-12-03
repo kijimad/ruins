@@ -432,7 +432,7 @@ func conditionBadges(world w.World, hs *gc.HealthStatus) []hud.StatusBadge {
 		if s.count > 1 {
 			text += fmt.Sprintf(" ×%d", s.count)
 		}
-		badges = append(badges, hud.StatusBadge{Text: text, Color: color.RGBA{200, 80, 70, 255}})
+		badges = append(badges, hud.StatusBadge{Text: text, Color: theme.HUDConditionBadge})
 	}
 	return badges
 }
@@ -450,11 +450,11 @@ func conditionLabel(world w.World, ct gc.ConditionType, severity gc.Severity) st
 func ambientTempDisplayColor(temp int) color.RGBA {
 	switch {
 	case temp < query.ComfortableTempLower:
-		return color.RGBA{150, 190, 255, 255}
+		return theme.HUDAmbientCool
 	case temp > query.ComfortableTempUpper:
-		return color.RGBA{255, 170, 120, 255}
+		return theme.HUDAmbientWarm
 	}
-	return color.RGBA{255, 255, 255, 255}
+	return theme.TextPrimary
 }
 
 // temperatureSteadyThreshold はこれ以下の変化量を一定とみなし、矢印を出さない境界
@@ -469,7 +469,7 @@ func temperatureStateBadge(world w.World, entity ecs.Entity) (hud.StatusBadge, b
 	hs := world.Components.HealthStatus.Get(entity)
 	part := &hs.Parts[gc.BodyPartWholeBody]
 	if cold := part.GetCondition(world.Resources.ConditionDefs.ByOnset(rawschema.Cold)); cold != nil {
-		return hud.StatusBadge{Text: conditionLabel(world, cold.Type, cold.Severity), Color: color.RGBA{80, 140, 235, 255}}, true
+		return hud.StatusBadge{Text: conditionLabel(world, cold.Type, cold.Severity), Color: theme.HUDColdBadge}, true
 	}
 	return hud.StatusBadge{}, false
 }
@@ -500,9 +500,9 @@ func temperatureArrow(world w.World, entity ecs.Entity) hud.TemperatureArrow {
 func temperatureDirectionColor(dir hud.TempDirection, delta float64) color.RGBA {
 	intensity := math.Min(math.Abs(delta)/temperatureIntensityMax, 1.0)
 	if dir == hud.TempDirectionUp {
-		return theme.LerpColor(color.RGBA{255, 170, 120, 255}, color.RGBA{230, 50, 40, 255}, intensity)
+		return theme.LerpColor(theme.HUDAmbientWarm, theme.HUDAmbientHot, intensity)
 	}
-	return theme.LerpColor(color.RGBA{150, 190, 255, 255}, color.RGBA{40, 90, 230, 255}, intensity)
+	return theme.LerpColor(theme.HUDAmbientCool, theme.HUDTempCold, intensity)
 }
 
 // areaLabel は地上の現在地を「エリア名 / 建物名」で返す。建物が無ければエリア名だけ、地上でなければ空

@@ -2,7 +2,6 @@ package systems
 
 import (
 	"image"
-	"image/color"
 	"slices"
 	"sync"
 
@@ -128,7 +127,7 @@ func itemMarkerImage(face text.Face) *ebiten.Image {
 		const outline = 3
 		const pad = outline + 1
 		// 緑のアイテムとも黒縁で分離される蛍光緑にして目立たせる
-		markerColor := color.RGBA{R: 60, G: 255, B: 90, A: 255}
+		markerColor := theme.DecorationMarker
 		img := ebiten.NewImage(gw+pad*2, gh+pad*2)
 		cv := uicore.NewEbitenCanvas(img)
 		for dy := -outline; dy <= outline; dy++ {

@@ -3,7 +3,6 @@ package hud
 import (
 	"fmt"
 	"image"
-	"image/color"
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -105,6 +104,6 @@ func (overlay *DebugOverlay) drawVisionCircle(screen *ebiten.Image, centerX, cen
 	opt := &ebiten.DrawTrianglesOptions{}
 	// 1x1ピクセルの白い画像を作成
 	whiteImg := ebiten.NewImage(1, 1)
-	whiteImg.Fill(color.White)
+	whiteImg.Fill(theme.White)
 	screen.DrawTriangles(vertices, indices, whiteImg, opt)
 }

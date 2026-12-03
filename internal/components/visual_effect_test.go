@@ -4,6 +4,8 @@ import (
 	"image/color"
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/widgets/theme"
+
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
@@ -71,7 +73,7 @@ func TestNewDamageEffect(t *testing.T) {
 	effect := NewDamageEffect(42, rawschema.ElementNONE, consts.PercentBase)
 
 	assert.Equal(t, "42", effect.Text)
-	assert.Equal(t, color.RGBA{255, 80, 80, 255}, effect.Color)
+	assert.Equal(t, theme.ElementNone, effect.Color)
 	assert.Equal(t, -0.5, effect.VelocityY)
 	assert.Equal(t, 0.0, effect.Alpha)
 	assert.Equal(t, 800.0, effect.TotalMs)
@@ -88,13 +90,13 @@ func TestNewDamageEffect_属性の色と倍率の印(t *testing.T) {
 		wantText  string
 		wantColor color.RGBA
 	}{
-		{name: "無属性は赤い数字", element: rawschema.ElementNONE, mult: 100, wantText: "12", wantColor: color.RGBA{255, 80, 80, 255}},
-		{name: "火は橙", element: rawschema.ElementFIRE, mult: 100, wantText: "12", wantColor: color.RGBA{255, 150, 40, 255}},
-		{name: "雷は黄", element: rawschema.ElementTHUNDER, mult: 100, wantText: "12", wantColor: color.RGBA{255, 230, 60, 255}},
-		{name: "冷気は水色", element: rawschema.ElementCHILL, mult: 100, wantText: "12", wantColor: color.RGBA{120, 210, 255, 255}},
-		{name: "光は白", element: rawschema.ElementPHOTON, mult: 100, wantText: "12", wantColor: color.RGBA{255, 255, 230, 255}},
-		{name: "耐性で減ったら RESIST を添える", element: rawschema.ElementFIRE, mult: 85, wantText: "12 RESIST", wantColor: color.RGBA{255, 150, 40, 255}},
-		{name: "弱点で増えたら WEAK を添える", element: rawschema.ElementFIRE, mult: 120, wantText: "12 WEAK", wantColor: color.RGBA{255, 150, 40, 255}},
+		{name: "無属性は赤い数字", element: rawschema.ElementNONE, mult: 100, wantText: "12", wantColor: theme.ElementNone},
+		{name: "火は橙", element: rawschema.ElementFIRE, mult: 100, wantText: "12", wantColor: theme.ElementFire},
+		{name: "雷は黄", element: rawschema.ElementTHUNDER, mult: 100, wantText: "12", wantColor: theme.ElementThunder},
+		{name: "冷気は水色", element: rawschema.ElementCHILL, mult: 100, wantText: "12", wantColor: theme.ElementChill},
+		{name: "光は白", element: rawschema.ElementPHOTON, mult: 100, wantText: "12", wantColor: theme.ElementPhoton},
+		{name: "耐性で減ったら RESIST を添える", element: rawschema.ElementFIRE, mult: 85, wantText: "12 RESIST", wantColor: theme.ElementFire},
+		{name: "弱点で増えたら WEAK を添える", element: rawschema.ElementFIRE, mult: 120, wantText: "12 WEAK", wantColor: theme.ElementFire},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -111,7 +113,7 @@ func TestNewMissEffect(t *testing.T) {
 	effect := NewMissEffect()
 
 	assert.Equal(t, "MISS", effect.Text)
-	assert.Equal(t, color.RGBA{180, 180, 180, 255}, effect.Color)
+	assert.Equal(t, theme.DamageMiss, effect.Color)
 	assert.Equal(t, -0.3, effect.VelocityY)
 	assert.Equal(t, 600.0, effect.TotalMs)
 	assert.Equal(t, effect.TotalMs, effect.RemainingMs)
@@ -122,7 +124,7 @@ func TestNewHealEffect(t *testing.T) {
 	effect := NewHealEffect(25)
 
 	assert.Equal(t, "+25", effect.Text)
-	assert.Equal(t, color.RGBA{80, 255, 80, 255}, effect.Color)
+	assert.Equal(t, theme.DamageHeal, effect.Color)
 	assert.Equal(t, -0.5, effect.VelocityY)
 	assert.Equal(t, 800.0, effect.TotalMs)
 }
@@ -163,7 +165,7 @@ func TestNewSplashTextEffect(t *testing.T) {
 	assert.Equal(t, 240.0, effect.Offset.Y, "画面上部2/5")
 	assert.Equal(t, 560.0, effect.LineWidth, "画面幅の70%")
 	assert.Equal(t, 3200.0, effect.TotalMs)
-	assert.Equal(t, color.RGBA{255, 255, 255, 255}, effect.Color)
+	assert.Equal(t, theme.SplashText, effect.Color)
 }
 
 func TestVisualEffects_MultipleEffects(t *testing.T) {
@@ -190,5 +192,5 @@ func TestNewConditionDamageEffect(t *testing.T) {
 	effect := NewConditionDamageEffect(3)
 
 	assert.Equal(t, "3", effect.Text)
-	assert.Equal(t, color.RGBA{190, 110, 255, 255}, effect.Color)
+	assert.Equal(t, theme.DamageCondition, effect.Color)
 }

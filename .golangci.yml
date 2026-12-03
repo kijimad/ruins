@@ -287,3 +287,5 @@ linters:
             - "$gostd"
             - "github.com/kijimaD/ruins/internal/consts$"
             - "github.com/kijimaD/ruins/internal/consts/"
+            # ログの色をパレットから引く。theme は依存ゼロなので、gamelog の依存は増えない
+            - "github.com/kijimaD/ruins/internal/widgets/theme$"

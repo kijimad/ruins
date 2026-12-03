@@ -101,7 +101,7 @@ func TestValidate_携行光源を持つアイテムは残量と近接攻撃を�
 	raws := makeRefRaws(func(r *rawschema.Raws) {
 		*r.Items = append(*r.Items, rawschema.Item{
 			Id: "lamp", Name: "Lamp", Description: "Lamp", SpriteSheetName: "field", SpriteKey: "lamp",
-			LightSource: &rawschema.LightSource{Radius: 4, Color: rawschema.RGBAColor{A: 255}},
+			LightSource: &rawschema.LightSource{Radius: 4, Color: rawschema.PaletteColorWhite},
 		})
 	})
 	var ce *rawcheck.Error
@@ -155,7 +155,7 @@ func TestValidate_満たせる燃料の種別(t *testing.T) {
 	lamp := func() rawschema.Item {
 		return rawschema.Item{
 			Id: "lamp", Name: "Lamp", Description: "Lamp", SpriteSheetName: "field", SpriteKey: "lamp",
-			LightSource: &rawschema.LightSource{Radius: 4, Color: rawschema.RGBAColor{A: 255}},
+			LightSource: &rawschema.LightSource{Radius: 4, Color: rawschema.PaletteColorWhite},
 			Melee:       &melee,
 			Charge:      &rawschema.Charge{Max: 1500, AcceptedFuel: &oil},
 		}

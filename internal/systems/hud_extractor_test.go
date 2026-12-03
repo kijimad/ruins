@@ -1,8 +1,9 @@
 package systems
 
 import (
-	"image/color"
 	"testing"
+
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -508,7 +509,7 @@ func TestAmbientTempDisplayColor(t *testing.T) {
 
 	// RGBA 値そのものは固定しない。分岐の向き、寒色か暖色か白かだけを見る。
 	// 境界ちょうどの白は確定値なので直接比較する
-	white := color.RGBA{255, 255, 255, 255}
+	white := theme.TextPrimary
 
 	t.Run("快適帯の下限を下回ると寒色", func(t *testing.T) {
 		t.Parallel()
