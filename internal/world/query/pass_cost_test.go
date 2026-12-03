@@ -14,9 +14,12 @@ func TestPassCostAt(t *testing.T) {
 	t.Parallel()
 	at := consts.Coord[consts.Tile]{X: 3, Y: 3}
 
-	t.Run("空間インデックスが構築できなければ0", func(t *testing.T) {
+	t.Run("空間インデックスが構築できなければ地形があっても0", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{}))
+		floor := world.ECS.NewEntity()
+		world.Components.GridElement.Add(floor, &gc.GridElement{Coord: at})
+		world.Components.Passage.Add(floor, &gc.Passage{Passable: true, Cost: 2})
 		assert.Equal(t, 0, query.PassCostAt(world, at))
 	})
 
