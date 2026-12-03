@@ -37,8 +37,8 @@ const (
 	// minFallScale と fallScaleRange は粒ごとの速さの倍率の幅。遠近の差に見せる
 	minFallScale   = 0.6
 	fallScaleRange = 0.8
-	// minFallLight は粒と幕の明るさの下限
-	minFallLight = 0.35
+	// minFallLight は粒と幕の明るさの下限。夜に暗くしすぎると雪が灰色になり、灰に見える
+	minFallLight = 0.6
 	// nearFallScale より速い粒は手前に見えるので、2画素四方で描く
 	nearFallScale = 1.1
 	// flashFrames と flickerFrom と flickerTo は稲光の光り方。最初に強く光り、少し置いてもう1度弱く光る

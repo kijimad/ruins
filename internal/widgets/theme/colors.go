@@ -169,8 +169,8 @@ var (
 	Remembered = Orange5
 	// WeatherFlake は雪の粒の色
 	WeatherFlake = White
-	// WeatherFlakeShadow は雪の粒の右下に置く影の色
-	WeatherFlakeShadow = Slate4
+	// WeatherFlakeShadow は雪の粒の右下に置く縁の色。灰色にすると灰に見えるので、冷たい青にする
+	WeatherFlakeShadow = Blue5
 	// WeatherStreak は雨の筋の色
 	WeatherStreak = Slate5
 	// WeatherVeil は吹雪の幕と稲光の色
