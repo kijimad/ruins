@@ -113,7 +113,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| | No open documents | | |
+| draft | [危険な区域を序盤から出し、中を強くして道を通さない](docs/design/261203191634.md) | 0/6 | worldgen, gamedesign |
 
 
 ## References
