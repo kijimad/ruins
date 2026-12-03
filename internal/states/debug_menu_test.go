@@ -52,3 +52,13 @@ func TestDebugMenuChoices_天候を切り替える(t *testing.T) {
 	assert.Equal(t, []string{"Set weather: Clear", "Set weather: Cloudy", "Set weather: Rain", "Set weather: Thunderstorm", "Set weather: Snow", "Set weather: Blizzard", "Set weather: Cold snap"}, labels)
 	assert.Equal(t, gc.Weather{Current: gc.WeatherBlizzard, UntilTurn: consts.Turn(1000 + 900)}, *query.GetWeather(world))
 }
+
+func TestDebugToggleMonitor_モニターの表示を切り替える(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	require.NoError(t, debugToggleMonitor(world))
+	assert.True(t, world.Resources.Config.ShowMonitor)
+	require.NoError(t, debugToggleMonitor(world))
+	assert.False(t, world.Resources.Config.ShowMonitor)
+}

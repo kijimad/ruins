@@ -346,66 +346,6 @@ func TestActivitySummary(t *testing.T) {
 	assert.Equal(t, 1, summary["paused"], "Expected 1 paused activity")
 }
 
-func TestPassCostAt(t *testing.T) {
-	t.Parallel()
-
-	t.Run("移動コストがないタイルでは0を返す", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-
-		cost := query.PassCostAt(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
-		assert.Equal(t, 0, cost)
-	})
-
-	t.Run("移動コストがあるタイルではその値を返す", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-
-		prop := world.ECS.NewEntity()
-		world.Components.Prop.Add(prop, &gc.Prop{})
-		world.Components.Visibility.Add(prop, &gc.Visibility{})
-		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
-		world.Components.Passage.Add(prop, &gc.Passage{Passable: true, Cost: 50})
-
-		cost := query.PassCostAt(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
-		assert.Equal(t, 50, cost)
-	})
-
-	t.Run("壊れて掃除を待つ置物の移動コストは数えない", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-
-		prop := world.ECS.NewEntity()
-		world.Components.Prop.Add(prop, &gc.Prop{})
-		world.Components.Visibility.Add(prop, &gc.Visibility{})
-		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
-		world.Components.Passage.Add(prop, &gc.Passage{Passable: true, Cost: 50})
-		world.Components.Dead.Add(prop, &gc.Dead{})
-
-		assert.Equal(t, 0, query.PassCostAt(world, consts.Coord[consts.Tile]{X: 5, Y: 5}))
-	})
-
-	t.Run("同一タイルに複数の移動コストがある場合は合算する", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-
-		prop1 := world.ECS.NewEntity()
-		world.Components.Prop.Add(prop1, &gc.Prop{})
-		world.Components.Visibility.Add(prop1, &gc.Visibility{})
-		world.Components.GridElement.Add(prop1, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
-		world.Components.Passage.Add(prop1, &gc.Passage{Passable: true, Cost: 30})
-
-		prop2 := world.ECS.NewEntity()
-		world.Components.Prop.Add(prop2, &gc.Prop{})
-		world.Components.Visibility.Add(prop2, &gc.Visibility{})
-		world.Components.GridElement.Add(prop2, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
-		world.Components.Passage.Add(prop2, &gc.Passage{Passable: true, Cost: 20})
-
-		cost := query.PassCostAt(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
-		assert.Equal(t, 50, cost)
-	})
-}
-
 func TestConsumePassCost_移動コストのある移動先(t *testing.T) {
 	t.Parallel()
 

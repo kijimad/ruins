@@ -31,7 +31,7 @@ type Resources struct {
 	SingletonEntity  ecs.Entity     // シングルトンエンティティIDキャッシュ
 
 	// Input は1フレームぶんの入力を読む元。再生ドライバだけが Action 列を返す Source を差し、
-	// キー入力を経由せず本番フローを駆動する。
+	// キー入力を経由せず本番フローを駆動する。Keyboard は Source の有無によらず常に入れる。
 	// world 単位で持つことでグローバル可変状態を作らず、押し込んだ先の state にも同じ源が効く
 	Input keybind.Input
 }

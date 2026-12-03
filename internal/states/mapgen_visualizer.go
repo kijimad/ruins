@@ -134,7 +134,6 @@ func (st *MapGenVisualizerState) setupCamera(world w.World) {
 		entity := cameraQuery.Entity()
 		camera := world.Components.Camera.Get(entity)
 		camera.Scale = scale
-		camera.ScaleTo = scale
 		camera.Pos.X = consts.WorldPixel(centerX)
 		camera.Pos.Y = consts.WorldPixel(centerY)
 		camera.Target.X = consts.WorldPixel(centerX)

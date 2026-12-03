@@ -192,12 +192,19 @@ func debugMenuChoices(world w.World) []Choice {
 			world.Resources.Config.NoEncounter = !world.Resources.Config.NoEncounter
 			return nil
 		})},
+		Choice{Label: "Toggle performance monitor", Run: popAfter(debugToggleMonitor)},
 		Choice{Label: "Component list", Run: pushChoice(NewComponentDebugState)},
 		Choice{Label: "Close", Run: func(_ w.World) (es.Transition[w.World], error) {
 			return es.Transition[w.World]{Type: es.TransPop}, nil
 		}},
 	)
 	return choices
+}
+
+// debugToggleMonitor はパフォーマンスモニターの表示を切り替える
+func debugToggleMonitor(world w.World) error {
+	world.Resources.Config.ShowMonitor = !world.Resources.Config.ShowMonitor
+	return nil
 }
 
 // debugInflictConditions はデバッグでプレイヤーへ raw の不調をまとめて付ける。量から導出する不調は付けられない
