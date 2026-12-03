@@ -91,6 +91,22 @@ func TestNearestDistrictNorth_先の種類に重なって出ない区域しか�
 	assert.True(t, ok, "先の種類は見つかる")
 }
 
+func TestNearestDistrictNorth_出る範囲の外の浅い区域を飛ばす(t *testing.T) {
+	t.Parallel()
+
+	// 起点のすぐ北のリージョンは北の端が深さ7以内で危険度3以下なので、下限4の区域は必ず飛ばして探す
+	raws := rawschema.Raws{Districts: &[]rawschema.District{{
+		Id: "town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers,
+		Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}}, MinDanger: new(4),
+	}}}
+	d := districtsFrom(raws)[0]
+	for seed := range uint64(10) {
+		r, ok := nearestDistrictNorth(raws, d, seed, 0, 7, 0)
+		require.True(t, ok, "seed=%d", seed)
+		assert.GreaterOrEqual(t, query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y)), consts.Danger(4), "seed=%d", seed)
+	}
+}
+
 func TestNearestDistrictNorth_探索は危険度の上限の深さまで届く(t *testing.T) {
 	t.Parallel()
 
