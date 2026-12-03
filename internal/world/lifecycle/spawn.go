@@ -62,7 +62,7 @@ func SpawnPlayer(world w.World, pos consts.Coord[consts.Tile], name string) (ecs
 	entitySpec.GridElement = &gc.GridElement{Coord: pos}
 	center := consts.TileCenterToWorld(pos)
 	entitySpec.Camera = &gc.Camera{
-		Scale:  gc.CameraMinScale,
+		Scale:  gc.CameraDefaultScale,
 		Pos:    center,
 		Target: center,
 		Pitch:  gc.CameraDefaultPitch,

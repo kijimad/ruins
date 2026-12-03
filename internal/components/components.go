@@ -39,8 +39,8 @@ func addComp[T any](m *ecs.Map[T], entity ecs.Entity, v *T) {
 	}
 }
 
-// CameraMinScale は2D描画のズーム率の下限。カメラを作る時の初期値に使う
-const CameraMinScale = 0.8
+// CameraDefaultScale は2D描画のズーム率の初期値
+const CameraDefaultScale = 0.8
 
 // 3Dオービットカメラの既定値と可動域。見下ろし角と距離のクランプ、向きの巡回といった
 // カメラ操作の入力がこの範囲を参照する
