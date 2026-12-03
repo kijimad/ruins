@@ -267,7 +267,7 @@ func (st *LookAroundState) drawTileEnvironment(world w.World, entities []ecs.Ent
 			defs := world.Resources.TileEnvDefs
 			panel.Line(fmt.Sprintf("%s: %+d", query.T(world, "Temperature modifier"), defs.TempModifier(*temp)))
 			// Shelter は加算℃でなく世界温度の緩和度なので、数値でなく囲われの度合いの名前だけ示す
-			if defs.Shelters[temp.Shelter].Covered {
+			if defs.Covered(temp.Shelter) {
 				panel.Line("  " + query.ShelterName(world, temp.Shelter))
 			}
 			if v := defs.Water[temp.Water]; v != 0 {

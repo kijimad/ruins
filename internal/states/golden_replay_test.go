@@ -577,6 +577,51 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
+	// Overworld_Rain は Overworld_2_Day の天候だけを雨にして撮る。屋外に立つので画面に雨の筋が降る
+	{
+		name: "Overworld_Rain",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			query.GetWeather(world).Current = gc.WeatherRain
+			return overworldAtTurn(625)(world)
+		},
+		steps: []replayStep{{shot: true}},
+	},
+	// Overworld_Thunderstorm は Overworld_2_Day の天候だけを雷雨にして撮る。雨の筋が雨より強く斜めに降る
+	{
+		name: "Overworld_Thunderstorm",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			query.GetWeather(world).Current = gc.WeatherThunderstorm
+			return overworldAtTurn(625)(world)
+		},
+		steps: []replayStep{{shot: true}},
+	},
+	// Overworld_Snow は Overworld_2_Day の天候だけを雪にして撮る。屋外に立つので画面に雪の粒が降る
+	{
+		name: "Overworld_Snow",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			query.GetWeather(world).Current = gc.WeatherSnow
+			return overworldAtTurn(625)(world)
+		},
+		steps: []replayStep{{shot: true}},
+	},
+	// Overworld_Blizzard は Overworld_2_Day の天候だけを吹雪にして撮る。粒が多く横へ流れ、画面が白くかすむ
+	{
+		name: "Overworld_Blizzard",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			query.GetWeather(world).Current = gc.WeatherBlizzard
+			return overworldAtTurn(625)(world)
+		},
+		steps: []replayStep{{shot: true}},
+	},
+	// Overworld_Blizzard_Night は Overworld_4_Night の天候だけを吹雪にして撮る。粒と幕は霧と同じく夜の暗さを受ける
+	{
+		name: "Overworld_Blizzard_Night",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			query.GetWeather(world).Current = gc.WeatherBlizzard
+			return overworldAtTurn(1125)(world)
+		},
+		steps: []replayStep{{shot: true}},
+	},
 	// Overworld_Snowfall は秋の終わりの17日目の昼を撮る。その日の平均気温が0℃で、屋根の無い土の地面の半分がまだらに雪に覆われる
 	{name: "Overworld_Snowfall", build: overworldAtTurn(16*1500 + 625), steps: []replayStep{{shot: true}}},
 	// Overworld_Winter は冬の底の25日目の昼を撮る。屋根の無い土の地面の全てが雪に覆われる
