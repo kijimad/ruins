@@ -31,7 +31,8 @@ func TestRawTranslationCoverage(t *testing.T) {
 	freshness, materials := raw.PtrSlice(raws.FreshnessStages), raw.PtrSlice(raws.Materials)
 	timesOfDay, seasons, dungeons := raw.PtrSlice(raws.TimesOfDay), raw.PtrSlice(raws.Seasons), raw.PtrSlice(raws.Dungeons)
 	dialogues, remains, decors := raw.PtrSlice(raws.Dialogues), raw.PtrSlice(raws.Remains), raw.PtrSlice(raws.Decors)
-	texts := make([]string, 0, len(items)*2+len(bodyAttacks)+len(members)+len(props)+len(tiles)+len(profs)*2+len(glyphs)+len(conds)*2+len(parts)+len(skills)*4+len(skillCats)+len(hungers)+len(fatigues)+len(shelters)+len(weathers)+len(attacks)+len(freshness)+len(materials)+len(timesOfDay)+len(seasons)+len(dungeons)+len(dialogues)*2)
+	districts := raw.PtrSlice(raws.Districts)
+	texts := make([]string, 0, len(items)*2+len(bodyAttacks)+len(members)+len(props)+len(tiles)+len(profs)*2+len(glyphs)+len(districts)+len(conds)*2+len(parts)+len(skills)*4+len(skillCats)+len(hungers)+len(fatigues)+len(shelters)+len(weathers)+len(attacks)+len(freshness)+len(materials)+len(timesOfDay)+len(seasons)+len(dungeons)+len(dialogues)*2)
 	for _, it := range items {
 		texts = append(texts, it.Name, it.Description)
 	}
@@ -58,6 +59,9 @@ func TestRawTranslationCoverage(t *testing.T) {
 	}
 	for _, g := range glyphs {
 		texts = append(texts, g.Name)
+	}
+	for _, d := range districts {
+		texts = append(texts, d.Name)
 	}
 	for _, c := range conds {
 		texts = append(texts, c.Name, c.Description)

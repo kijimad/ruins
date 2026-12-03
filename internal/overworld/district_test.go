@@ -1,6 +1,7 @@
 package overworld
 
 import (
+	"slices"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -237,5 +238,89 @@ func TestDistricts_seed100個の全てで通信施設が起点から北へ90チ�
 			}
 		}
 		assert.True(t, found, "seed=%d", seed)
+	}
+}
+
+// dangerBandDepths は区域の種類 d が出る深さの範囲 [from, to) を、深さを0から増やしながら危険度を求めて返す。
+// 上限を持たない種類は from から limit チャンク先までにする
+func dangerBandDepths(d *rawschema.District, limit consts.Chunk) (from, to consts.Chunk) {
+	lower := consts.MinDanger
+	if d.MinDanger != nil {
+		lower = consts.Danger(*d.MinDanger)
+	}
+	for query.DangerLevelForDepth(from) < lower {
+		from++
+	}
+	to = from + limit
+	if d.MaxDanger != nil {
+		for end := from; end < to; end++ {
+			if query.DangerLevelForDepth(end) > consts.Danger(*d.MaxDanger) {
+				to = end
+				break
+			}
+		}
+	}
+	return from, to
+}
+
+func TestDistricts_どの種類も出る範囲の下限から北へ60チャンクの間に種の半分以上で出る(t *testing.T) {
+	t.Parallel()
+
+	const (
+		seeds  = 100
+		window = 60
+		// 帯が重なる種類どうしの消し合いを見込んだ仮の目標
+		wantRate = 0.5
+	)
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
+	ds := districtsFrom(raws)
+	for i, d := range ds {
+		from, to := dangerBandDepths(d.row, window)
+		spacing := consts.Chunk(d.row.Spacing)
+		hits := 0
+		for seed := range uint64(seeds) {
+			// 起点の行0より北は負の行で、深さ k の行は -k
+			for ry := consts.FloorDiv(-to, spacing) - 1; ry <= consts.FloorDiv(-from, spacing)+1; ry++ {
+				r := d.regionIn(seed, ry, cols)
+				depth := consts.NorthDepth(0, r.anchor.Y)
+				if depth >= from && depth < to && r.shows(ds[:i], seed, cols, 0) {
+					hits++
+					break
+				}
+			}
+		}
+		assert.GreaterOrEqual(t, float64(hits)/seeds, wantRate, "%s: %d/%d", d.row.Id, hits, seeds)
+	}
+}
+
+func TestDistrictAt_後ろの行の種類を足しても前の行の種類の区域は変わらない(t *testing.T) {
+	t.Parallel()
+
+	// 重なりの判定が前の行だけを見るので今の作りでは必ず通る。判定や行の順の決まりを変えたときに落ちる
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
+	all := raw.PtrSlice(raws.Districts)
+	for k := 1; k < len(all); k++ {
+		prefix := raws
+		rows := slices.Clone(all[:k])
+		prefix.Districts = &rows
+		for seed := range uint64(3) {
+			for y := consts.Chunk(-150); y < 5; y++ {
+				for x := range cols {
+					c := consts.Coord[consts.Chunk]{X: x, Y: y}
+					before, okBefore := districtAt(prefix, seed, c, cols, 0)
+					after, okAfter := districtAt(raws, seed, c, cols, 0)
+					if okBefore {
+						require.True(t, okAfter, "k=%d seed=%d %v", k, seed, c)
+						assert.Equal(t, [4]any{before.kind.Id, before.anchor, before.w, before.h}, [4]any{after.kind.Id, after.anchor, after.w, after.h}, "k=%d seed=%d %v", k, seed, c)
+						continue
+					}
+					if okAfter {
+						assert.False(t, slices.ContainsFunc(rows, func(d rawschema.District) bool { return d.Id == after.kind.Id }), "k=%d seed=%d %v: 足した種類だけが空いたチャンクに出る", k, seed, c)
+					}
+				}
+			}
+		}
 	}
 }

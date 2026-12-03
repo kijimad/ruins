@@ -91,13 +91,14 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 // nearestDistrictNorth は絶対チャンク行 playerRow より北にある種類 d の区域のうち、一番近いものを返す。
 // 種類の違う区域との重なりや、出る範囲の外にあって出ない区域は飛ばす
 func nearestDistrictNorth(raws rawschema.Raws, d district, runSeed uint64, playerRow, cols, spawnRow consts.Chunk) (districtRegion, bool) {
+	higher := higherThan(districtsFrom(raws), d)
 	start := consts.FloorDiv(playerRow, consts.Chunk(d.row.Spacing))
 	for i := range consts.Chunk(districtJumpSearch) {
 		r := d.regionIn(runSeed, start-i, cols)
 		if r.anchor.Y+r.h >= playerRow {
 			continue
 		}
-		if got, ok := districtAt(raws, runSeed, r.anchor, cols, spawnRow); ok && got == r {
+		if r.shows(higher, runSeed, cols, spawnRow) {
 			return r, true
 		}
 	}

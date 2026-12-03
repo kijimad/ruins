@@ -3,6 +3,7 @@ package overworld
 import (
 	"hash/fnv"
 	"math/rand/v2"
+	"slices"
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -86,14 +87,28 @@ func (d district) regionAt(runSeed uint64, c consts.Coord[consts.Chunk], cols co
 // spawnRow から決まる開始チャンクに重なるか接する区域も丸ごと出さない
 func districtAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (districtRegion, bool) {
 	ds := districtsFrom(raws)
-	spawn := spawnChunkOf(cols, spawnRow)
 	for i, d := range ds {
 		r, ok := d.regionAt(runSeed, c, cols)
-		if ok && r.appears(spawnRow) && r.distance(spawn) > 1 && !nearAny(r, ds[:i], runSeed, cols, spawnRow) {
+		if ok && r.shows(ds[:i], runSeed, cols, spawnRow) {
 			return r, true
 		}
 	}
 	return districtRegion{}, false
+}
+
+// shows は当選 r が区域として出るかを返す。higher は raw の行の順で r の種類より先にある種類。
+// 北の端の危険度が出る範囲に入り、開始チャンクに重ならず接せず、先の種類の区域と重ならず接しないときに出る
+func (r districtRegion) shows(higher []district, runSeed uint64, cols, spawnRow consts.Chunk) bool {
+	return r.appears(spawnRow) && r.distance(spawnChunkOf(cols, spawnRow)) > 1 && !nearAny(r, higher, runSeed, cols, spawnRow)
+}
+
+// higherThan は raw の行の順で種類 d より先にある種類を返す。d は ds から引いた種類
+func higherThan(ds []district, d district) []district {
+	i := slices.IndexFunc(ds, func(x district) bool { return x.row.Id == d.row.Id })
+	if i < 0 {
+		panic("district not in districts: " + d.row.Id)
+	}
+	return ds[:i]
 }
 
 // nearAny は区域 r が、種類 higher のどれかの区域と重なるか隙間なく接するかを返す。r と上下1行の行が属するリージョンだけを見る。

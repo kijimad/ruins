@@ -327,11 +327,11 @@ func outdoorZoneAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Ch
 			}
 		}
 	}
-	// 区域は Y 方向のリージョンに並ぶので region は c.Y から引く
+	// 区域は Y 方向のリージョンに並ぶので region は c.Y から引く。出る範囲の外の当選は区域にならないので数えない
 	for _, d := range districtsFrom(raws) {
 		ry := consts.FloorDiv(c.Y, consts.Chunk(d.row.Spacing))
 		for _, pr := range []consts.Chunk{ry - 1, ry, ry + 1} {
-			if d.regionIn(runSeed, pr, cols).distance(c) <= scatterRoadsideRange {
+			if r := d.regionIn(runSeed, pr, cols); r.appears(spawnRow) && r.distance(c) <= scatterRoadsideRange {
 				return zoneRoadside
 			}
 		}
