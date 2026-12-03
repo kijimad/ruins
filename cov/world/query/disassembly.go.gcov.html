@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">76.5&nbsp;%</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
             <td class="headerCovTableEntry">17</td>
-            <td class="headerCovTableEntry">13</td>
+            <td class="headerCovTableEntry">17</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-03 00:13:33</td>
+            <td class="headerValue">2026-12-03 09:50:12</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -73,8 +73,8 @@
 <span id="L11"><span class="lineNum">      11</span>              : // ItemDisassemblyYield は item を分解したときに戻る素材の id と個数を返す。分解できなければ ok は false</span>
 <span id="L12"><span class="lineNum">      12</span>              : func ItemDisassemblyYield(world w.World, item ecs.Entity) (id string, count int, ok bool) {</span>
 <span id="L13"><span class="lineNum">      13</span> <span class="tlaGNC">           1 :         if !world.ECS.Alive(item) || !world.Components.RawID.Has(item) || !world.Components.Material.Has(item) || !world.Components.Weight.Has(item) {</span></span>
-<span id="L14"><span class="lineNum">      14</span> <span class="tlaUNC">           0 :                 return &quot;&quot;, 0, false</span></span>
-<span id="L15"><span class="lineNum">      15</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L14"><span class="lineNum">      14</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, 0, false</span></span>
+<span id="L15"><span class="lineNum">      15</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">           1 :         return disassemblyYield(world,</span></span>
 <span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">           1 :                 world.Components.RawID.Get(item).ID,</span></span>
 <span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">           1 :                 world.Components.Material.Get(item).Kind,</span></span>
@@ -86,8 +86,8 @@
 <span id="L24"><span class="lineNum">      24</span>              : // SpecDisassemblyYield は生成前のアイテムの spec を分解したときに戻る素材の id と個数を返す。分解できなければ ok は false</span>
 <span id="L25"><span class="lineNum">      25</span>              : func SpecDisassemblyYield(world w.World, spec gc.EntitySpec) (id string, count int, ok bool) {</span>
 <span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         if spec.RawID == nil || spec.Material == nil || spec.Weight == nil {</span></span>
-<span id="L27"><span class="lineNum">      27</span> <span class="tlaUNC">           0 :                 return &quot;&quot;, 0, false</span></span>
-<span id="L28"><span class="lineNum">      28</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, 0, false</span></span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         return disassemblyYield(world, spec.RawID.ID, spec.Material.Kind, spec.Weight.Milligram, spec.Deployable != nil)</span></span>
 <span id="L30"><span class="lineNum">      30</span>              : }</span>
 <span id="L31"><span class="lineNum">      31</span>              : </span>

@@ -857,7 +857,7 @@
 				
 				<option value="file400">github.com/kijimaD/ruins/internal/world/query/danger.go (100.0%)</option>
 				
-				<option value="file401">github.com/kijimaD/ruins/internal/world/query/disassembly.go (77.8%)</option>
+				<option value="file401">github.com/kijimaD/ruins/internal/world/query/disassembly.go (100.0%)</option>
 				
 				<option value="file402">github.com/kijimaD/ruins/internal/world/query/distance_map.go (87.2%)</option>
 				
@@ -875,7 +875,7 @@
 				
 				<option value="file409">github.com/kijimaD/ruins/internal/world/query/inventory.go (100.0%)</option>
 				
-				<option value="file410">github.com/kijimaD/ruins/internal/world/query/light.go (93.3%)</option>
+				<option value="file410">github.com/kijimaD/ruins/internal/world/query/light.go (100.0%)</option>
 				
 				<option value="file411">github.com/kijimaD/ruins/internal/world/query/location.go (100.0%)</option>
 				
@@ -891,11 +891,11 @@
 				
 				<option value="file417">github.com/kijimaD/ruins/internal/world/query/query.go (100.0%)</option>
 				
-				<option value="file418">github.com/kijimaD/ruins/internal/world/query/raid.go (84.6%)</option>
+				<option value="file418">github.com/kijimaD/ruins/internal/world/query/raid.go (100.0%)</option>
 				
 				<option value="file419">github.com/kijimaD/ruins/internal/world/query/shop.go (100.0%)</option>
 				
-				<option value="file420">github.com/kijimaD/ruins/internal/world/query/singleton.go (96.4%)</option>
+				<option value="file420">github.com/kijimaD/ruins/internal/world/query/singleton.go (100.0%)</option>
 				
 				<option value="file421">github.com/kijimaD/ruins/internal/world/query/sort.go (100.0%)</option>
 				
@@ -62577,7 +62577,7 @@ import (
 // ItemDisassemblyYield は item を分解したときに戻る素材の id と個数を返す。分解できなければ ok は false
 func ItemDisassemblyYield(world w.World, item ecs.Entity) (id string, count int, ok bool) {
         <span class="cov8" title="1">if !world.ECS.Alive(item) || !world.Components.RawID.Has(item) || !world.Components.Material.Has(item) || !world.Components.Weight.Has(item) </span>{
-                <span class="cov0" title="0">return "", 0, false
+                <span class="cov8" title="1">return "", 0, false
 </span>        }
         <span class="cov8" title="1">return disassemblyYield(world,
                 world.Components.RawID.Get(item).ID,
@@ -62590,7 +62590,7 @@ func ItemDisassemblyYield(world w.World, item ecs.Entity) (id string, count int,
 // SpecDisassemblyYield は生成前のアイテムの spec を分解したときに戻る素材の id と個数を返す。分解できなければ ok は false
 func SpecDisassemblyYield(world w.World, spec gc.EntitySpec) (id string, count int, ok bool) {
         <span class="cov8" title="1">if spec.RawID == nil || spec.Material == nil || spec.Weight == nil </span>{
-                <span class="cov0" title="0">return "", 0, false
+                <span class="cov8" title="1">return "", 0, false
 </span>        }
         <span class="cov8" title="1">return disassemblyYield(world, spec.RawID.ID, spec.Material.Kind, spec.Weight.Milligram, spec.Deployable != nil)</span>
 }
@@ -63267,7 +63267,7 @@ func Carrier(world w.World, item ecs.Entity) (ecs.Entity, bool) {
         case world.Components.LocationEquipped.Has(item):
                 <span class="cov8" title="1">return world.Components.LocationEquipped.Get(item).Owner, true</span>
         }
-        <span class="cov0" title="0">return ecs.Entity{}, false</span>
+        <span class="cov8" title="1">return ecs.Entity{}, false</span>
 }
 </pre>
 		
@@ -63797,13 +63797,13 @@ func FirstRaidTurn(appear consts.Turn) consts.Turn {
 
 // SpawnerTiles は帯の中の壊れていないスポナーの位置を返す
 func SpawnerTiles(world w.World) []consts.Coord[consts.Tile] {
-        <span class="cov0" title="0">var out []consts.Coord[consts.Tile]
+        <span class="cov8" title="1">var out []consts.Coord[consts.Tile]
         q := ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
         for q.Next() </span>{
-                <span class="cov0" title="0">_, g := q.Get()
+                <span class="cov8" title="1">_, g := q.Get()
                 out = append(out, g.Coord)
 </span>        }
-        <span class="cov0" title="0">return out</span>
+        <span class="cov8" title="1">return out</span>
 }
 
 // AdvancePast は at が turn より前なら、turn 以後になるまで SpawnerRaidEvery ずつ進めて返す
@@ -64122,15 +64122,15 @@ func GetSpatialIndex(world w.World) *gc.SpatialIndex {
 func PassCostAt(world w.World, c consts.Coord[consts.Tile]) int {
         <span class="cov8" title="1">si := GetSpatialIndex(world)
         if si == nil </span>{
-                <span class="cov0" title="0">return 0
+                <span class="cov8" title="1">return 0
 </span>        }
         <span class="cov8" title="1">if si.PassCosts == nil </span>{
                 <span class="cov8" title="1">si.PassCosts = map[gc.GridElement]int{}
                 q := ActiveFilter2[gc.GridElement, gc.Passage](world).Without(ecs.C[gc.Dead]()).Query()
                 for q.Next() </span>{
-                        <span class="cov0" title="0">passage := world.Components.Passage.Get(q.Entity())
+                        <span class="cov8" title="1">passage := world.Components.Passage.Get(q.Entity())
                         if passage.Passable &amp;&amp; passage.Cost &gt; 0 </span>{
-                                <span class="cov0" title="0">si.PassCosts[*world.Components.GridElement.Get(q.Entity())] += passage.Cost
+                                <span class="cov8" title="1">si.PassCosts[*world.Components.GridElement.Get(q.Entity())] += passage.Cost
 </span>                        }
                 }
         }
