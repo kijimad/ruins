@@ -76,7 +76,7 @@ func (game *MainGame) Layout(_, _ int) (int, int) {
 // actionToggleMonitor はパフォーマンスモニターの表示を切り替える操作
 const actionToggleMonitor inputmapper.ActionID = "toggle_monitor"
 
-// globalKeys は画面によらず読むキー。F キーだけを使い、画面の表と重ならないことは internal/lintrule のテストが確かめる
+// globalKeys は画面によらず読むキー。F1 から F12 だけを使い、画面の表と重ならないことは internal/lintrule のテストが確かめる
 var globalKeys = keybind.MustMerge([]keybind.Binding{
 	{Key: ebiten.KeyF3, Press: keybind.PressJust, Action: actionToggleMonitor},
 })
