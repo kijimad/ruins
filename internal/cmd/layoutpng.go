@@ -10,8 +10,8 @@ import (
 	"io"
 	"sort"
 
+	"github.com/kijimaD/ruins/internal/colors"
 	"github.com/kijimaD/ruins/internal/maptemplate"
-	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/urfave/cli/v3"
 )
 
@@ -55,13 +55,13 @@ func runLayoutPNG(_ context.Context, cmd *cli.Command) error {
 }
 
 var (
-	propColor = color.NRGBA(theme.Gray2)
-	npcColor  = color.NRGBA(theme.Red3)
+	propColor = color.NRGBA(colors.Gray2)
+	npcColor  = color.NRGBA(colors.Red3)
 	// terrainColors は地形を塗り分ける明るめの色。1枚の図に出る地形へ名前の順に割り当てる
 	terrainColors = []color.RGBA{
-		theme.Gray6, theme.Tan4, theme.Olive4, theme.Green4, theme.Teal3, theme.Blue5, theme.Indigo4,
-		theme.Orange5, theme.Peach5, theme.Pink3, theme.Amber3, theme.Slate5, theme.Gray8, theme.Tan3,
-		theme.Olive3, theme.Cyan3, theme.Blue4, theme.Violet3, theme.Purple3, theme.Orange4, theme.Yellow3,
+		colors.Gray6, colors.Tan4, colors.Olive4, colors.Green4, colors.Teal3, colors.Blue5, colors.Indigo4,
+		colors.Orange5, colors.Peach5, colors.Pink3, colors.Amber3, colors.Slate5, colors.Gray8, colors.Tan3,
+		colors.Olive3, colors.Cyan3, colors.Blue4, colors.Violet3, colors.Purple3, colors.Orange4, colors.Yellow3,
 	}
 )
 

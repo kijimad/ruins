@@ -24,6 +24,7 @@ var baseLayer = []string{
 	"internal/hooks",
 	"internal/logger",
 	"internal/widgets/uicore",
+	"internal/colors",
 	"internal/widgets/theme",
 	"internal/widgets/styled",
 	"internal/widgets/pagination",

@@ -5,9 +5,9 @@ import (
 	"image/color"
 
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"github.com/kijimaD/ruins/internal/colors"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/widgets/theme"
 )
 
 // SplashTextEffect はダンジョン開始時などに画面中央にスプラッシュ表示するエフェクト。
@@ -52,7 +52,7 @@ func NewSplashTextEffect(textStr string, face text.Face, screenW, screenH int) *
 		TextProperties: TextProperties{
 			Offset: consts.Coord[float64]{X: float64(screenW) / 2, Y: float64(screenH) * 2 / 5},
 			Text:   textStr,
-			Color:  theme.SplashText,
+			Color:  splashTextColor,
 		},
 		Face:      face,
 		LineWidth: float64(screenW) * 0.7,
@@ -88,27 +88,49 @@ func NewDamageEffect(damage int, element rawschema.Element, elementMult consts.P
 	}
 }
 
+// 画面に浮かぶ文字の色
+var (
+	// splashTextColor は画面の中央に出す見出しの文字色
+	splashTextColor = colors.White
+	// damageMissColor は攻撃が外れた時の文字色
+	damageMissColor = colors.Gray6
+	// damageHealColor は回復量の文字色
+	damageHealColor = colors.Green3
+	// damageConditionColor は不調で削れた HP の文字色。攻撃のダメージと見分ける
+	damageConditionColor = colors.Purple3
+	// elementNoneColor は無属性のダメージの文字色
+	elementNoneColor = colors.Red4
+	// elementFireColor は炎属性のダメージの文字色
+	elementFireColor = colors.Orange4
+	// elementThunderColor は雷属性のダメージの文字色
+	elementThunderColor = colors.Yellow3
+	// elementChillColor は冷気属性のダメージの文字色
+	elementChillColor = colors.Blue5
+	// elementPhotonColor は光子属性のダメージの文字色
+	elementPhotonColor = colors.Yellow5
+)
+
 // elementDamageColor は属性ごとのダメージの数字の色を返す。無属性は赤
 func elementDamageColor(element rawschema.Element) color.RGBA {
 	switch element {
 	case rawschema.ElementNONE:
-		return theme.ElementNone
+		return elementNoneColor
 	case rawschema.ElementFIRE:
-		return theme.ElementFire
+		return elementFireColor
 	case rawschema.ElementTHUNDER:
-		return theme.ElementThunder
+		return elementThunderColor
 	case rawschema.ElementCHILL:
-		return theme.ElementChill
+		return elementChillColor
 	case rawschema.ElementPHOTON:
-		return theme.ElementPhoton
+		return elementPhotonColor
 	}
-	return theme.ElementNone
+	return elementNoneColor
 }
 
 // NewConditionDamageEffect は失血や低体温など不調で削れた HP の数字を、攻撃のダメージと見分けられる紫で浮かべる
 func NewConditionDamageEffect(damage int) *DamageTextEffect {
 	effect := NewDamageEffect(damage, rawschema.ElementNONE, consts.PercentBase)
-	effect.Color = theme.DamageCondition
+	effect.Color = damageConditionColor
 	return effect
 }
 
@@ -127,7 +149,7 @@ func NewMissEffect() *DamageTextEffect {
 		TextProperties: TextProperties{
 			Offset: consts.Coord[float64]{X: 0, Y: -8},
 			Text:   "MISS",
-			Color:  theme.DamageMiss,
+			Color:  damageMissColor,
 		},
 		VelocityY: -0.3,
 	}
@@ -148,7 +170,7 @@ func NewHealEffect(amount int) *DamageTextEffect {
 		TextProperties: TextProperties{
 			Offset: consts.Coord[float64]{X: 0, Y: -8},
 			Text:   fmt.Sprintf("+%d", amount),
-			Color:  theme.DamageHeal,
+			Color:  damageHealColor,
 		},
 		VelocityY: -0.5,
 	}

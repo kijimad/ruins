@@ -3,12 +3,12 @@ package raw
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/rawschema/rawcheck"
-	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -624,7 +624,7 @@ max = 600
 
 	spec, err := NewItemSpec(raws, "松明")
 	require.NoError(t, err)
-	assert.Equal(t, &gc.LightSource{Radius: 6, Color: theme.Black, Enabled: true}, spec.LightSource)
+	assert.Equal(t, &gc.LightSource{Radius: 6, Color: colors.Black, Enabled: true}, spec.LightSource)
 	assert.Equal(t, &gc.Charge{Max: 600, Current: 600}, spec.Charge)
 }
 

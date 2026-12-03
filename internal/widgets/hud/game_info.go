@@ -7,6 +7,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"github.com/kijimaD/ruins/internal/colors"
 	"github.com/kijimaD/ruins/internal/consts"
 	theme "github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -160,14 +161,14 @@ func healthGauge(gaugeFill *ebiten.Image, ratio float64) uicore.Widget {
 
 // fuelGauge はキューブの燃料ゲージを返す。満で琥珀、空へ近づくと赤へ寄る。
 func fuelGauge(gaugeFill *ebiten.Image, ratio float64) uicore.Widget {
-	fill := theme.LerpColor(theme.HUDFuelEmpty, theme.HUDFuelFull, ratio)
+	fill := colors.LerpColor(theme.HUDFuelEmpty, theme.HUDFuelFull, ratio)
 	return &uicore.Gauge{Fill: gaugeFill, Ratio: ratio, FillColor: fill, Border: theme.HUDGaugeBorder, Radius: gaugeCornerRadius}
 }
 
 // bodyTempFillColor は体温ゲージの塗り色を返す。平熱の白から、冷えるほど青へ寄る片方向
 func bodyTempFillColor(ratio float64) color.RGBA {
 	// 体温は片方向。0が平熱かつ上限で寒さ方向へ負に動くので、ratio=1 が平熱、下がるほど冷えの色へ寄る
-	return theme.LerpColor(theme.HUDTempNeutral, theme.HUDTempCold, 1-ratio)
+	return colors.LerpColor(theme.HUDTempNeutral, theme.HUDTempCold, 1-ratio)
 }
 
 // gaugeCornerRadius はゲージの角丸半径。細いゲージなのでパネルより控えめにする。

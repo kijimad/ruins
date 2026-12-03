@@ -6,11 +6,11 @@ import (
 	"image/draw"
 	"strconv"
 
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/mapplanner"
-	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"golang.org/x/image/font"
@@ -69,10 +69,10 @@ const (
 )
 
 var (
-	gridLineColor  = color.NRGBA(theme.WithAlpha(theme.White, 160))
-	gridLabelColor = color.NRGBA(theme.White)
-	gridLabelBack  = color.NRGBA(theme.WithAlpha(theme.Black, 200))
-	gridMarginBack = color.NRGBA(theme.Gray2)
+	gridLineColor  = color.NRGBA(colors.WithAlpha(colors.White, 160))
+	gridLabelColor = color.NRGBA(colors.White)
+	gridLabelBack  = color.NRGBA(colors.WithAlpha(colors.Black, 200))
+	gridMarginBack = color.NRGBA(colors.Gray2)
 )
 
 // withChunkGrid は地図 m の周りに余白を足し、チャンクの境目に線を引いて、チャンクごとに座標を書く。列は西から A, B, C、

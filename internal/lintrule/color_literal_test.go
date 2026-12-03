@@ -16,12 +16,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestNoColorLiteral は色を値で直に書くことを禁止する。色は internal/widgets/theme のパレットとテーマの名前から引く。
-// 各所で値を書くと、同じつもりの色が少しずつずれる。theme の中と、テストと生成物は対象外。
+// TestNoColorLiteral は色を値で直に書くことを禁止する。色は internal/colors のパレットの色か、それを指す用途の名前から引く。
+// 各所で値を書くと、同じつもりの色が少しずつずれる。internal/colors の中と、テストと生成物は対象外。
 func TestNoColorLiteral(t *testing.T) {
 	t.Parallel()
 	root := moduleRoot(t)
-	themeDir := filepath.Join(root, "internal", "widgets", "theme") + string(filepath.Separator)
+	colorsDir := filepath.Join(root, "internal", "colors") + string(filepath.Separator)
 	fset := token.NewFileSet()
 
 	var found []string
@@ -29,7 +29,7 @@ func TestNoColorLiteral(t *testing.T) {
 		if walkErr != nil {
 			return walkErr
 		}
-		if d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") || strings.HasSuffix(path, "_gen.go") || strings.HasPrefix(path, themeDir) {
+		if d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") || strings.HasSuffix(path, "_gen.go") || strings.HasPrefix(path, colorsDir) {
 			return nil
 		}
 		f, perr := parser.ParseFile(fset, path, nil, 0)
@@ -48,7 +48,7 @@ func TestNoColorLiteral(t *testing.T) {
 	require.NoError(t, err)
 
 	sort.Strings(found)
-	require.Empty(t, found, "色を値で書かない。internal/widgets/theme のパレットかテーマの名前を使う:\n%s", strings.Join(found, "\n"))
+	require.Empty(t, found, "色を値で書かない。internal/colors のパレットの色か、それを指す用途の名前を使う:\n%s", strings.Join(found, "\n"))
 }
 
 func TestColorLiterals(t *testing.T) {

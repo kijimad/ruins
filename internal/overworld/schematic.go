@@ -8,10 +8,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/kijimaD/ruins/internal/colors"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/widgets/theme"
 )
 
 // チャンクマップ表記は、1チャンク=1建物という縮尺に合わせ、各チャンクを「そこが何の種別の
@@ -41,7 +41,7 @@ const placeUnknownGlyph rune = '?'
 // toGlyphInfo は mapGlyphs 行を GlyphInfo へ変換する。
 func toGlyphInfo(mg rawschema.MapGlyph) GlyphInfo {
 	label, _ := utf8.DecodeRuneInString(mg.Glyph)
-	return GlyphInfo{Label: label, Name: mg.Name, Color: theme.MustPaletteColor(string(mg.Color))}
+	return GlyphInfo{Label: label, Name: mg.Name, Color: colors.MustPaletteColor(string(mg.Color))}
 }
 
 // glyphByID は種別 id から地図記号を引く。

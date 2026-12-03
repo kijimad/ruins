@@ -7,6 +7,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"github.com/kijimaD/ruins/internal/colors"
 	theme "github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -67,7 +68,7 @@ func (overlay *DebugOverlay) drawVisionCircle(screen *ebiten.Image, centerX, cen
 	circlePoints := 32
 	vertices := make([]ebiten.Vertex, 0, 1+circlePoints)
 	indices := make([]uint16, 0, circlePoints*3)
-	c := theme.Float3(theme.DebugVisionCircle)
+	c := colors.Float3(theme.DebugVisionCircle)
 	r, g, b := float32(c[0]), float32(c[1]), float32(c[2])
 
 	// 中心点
@@ -106,6 +107,6 @@ func (overlay *DebugOverlay) drawVisionCircle(screen *ebiten.Image, centerX, cen
 	opt := &ebiten.DrawTrianglesOptions{}
 	// 1x1ピクセルの白い画像を作成
 	whiteImg := ebiten.NewImage(1, 1)
-	whiteImg.Fill(theme.White)
+	whiteImg.Fill(colors.White)
 	screen.DrawTriangles(vertices, indices, whiteImg, opt)
 }

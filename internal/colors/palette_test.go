@@ -1,4 +1,4 @@
-package theme_test
+package colors_test
 
 import (
 	"go/ast"
@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kijimaD/ruins/internal/widgets/theme"
+	"github.com/kijimaD/ruins/internal/colors"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -48,14 +48,36 @@ func TestPaletteNames_パレットの変数を全て名前で引ける(t *testin
 	require.NotEmpty(t, vars)
 
 	got := map[string]color.RGBA{}
-	for _, name := range theme.PaletteNames() {
-		got[name] = theme.MustPaletteColor(name)
+	for _, name := range colors.PaletteNames() {
+		got[name] = colors.MustPaletteColor(name)
 	}
 	assert.Equal(t, vars, got)
 }
 
 func TestMustPaletteColor(t *testing.T) {
 	t.Parallel()
-	assert.Equal(t, theme.Red3, theme.MustPaletteColor("red3"))
-	assert.Panics(t, func() { theme.MustPaletteColor("crimson") })
+	assert.Equal(t, colors.Red3, colors.MustPaletteColor("red3"))
+	assert.Panics(t, func() { colors.MustPaletteColor("crimson") })
+}
+
+func TestLerpColor(t *testing.T) {
+	t.Parallel()
+
+	a := color.RGBA{R: 0, G: 0, B: 0, A: 100}
+	b := color.RGBA{R: 100, G: 200, B: 50, A: 50}
+
+	t.Run("tが0ならaをそのまま返すが不透明度は255になる", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, color.RGBA{R: 0, G: 0, B: 0, A: 255}, colors.LerpColor(a, b, 0))
+	})
+
+	t.Run("tが1ならbをそのまま返すが不透明度は255になる", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, color.RGBA{R: 100, G: 200, B: 50, A: 255}, colors.LerpColor(a, b, 1))
+	})
+
+	t.Run("tが中間なら各チャンネルを線形補間する", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, color.RGBA{R: 50, G: 100, B: 25, A: 255}, colors.LerpColor(a, b, 0.5))
+	})
 }

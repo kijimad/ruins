@@ -10,8 +10,8 @@ import (
 	"slices"
 
 	"github.com/kijimaD/ruins/assets"
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	xdraw "golang.org/x/image/draw"
@@ -21,7 +21,7 @@ import (
 const RegionSpritePx = 32
 
 // regionBackground は描くタイルの無いマスの色
-var regionBackground = theme.Brown1
+var regionBackground = colors.Brown1
 
 // RenderRegion は帯ローカルのタイルの矩形 area にあるタイルと置物を、1タイル tilePx 四方で1枚の画像に描く。
 // 各エンティティの SpriteRender が指すスプライトの PNG を assets から引き、Depth の順、同じ Depth は床、置物の順に重ねる。

@@ -5,9 +5,9 @@ import (
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -46,14 +46,20 @@ const (
 )
 
 var (
-	flakeColor       = vertexColor(theme.WeatherFlake, 0.9)
-	flakeShadowColor = vertexColor(theme.WeatherFlakeShadow, 0.45)
-	streakColor      = vertexColor(theme.WeatherStreak, 0.6)
+	// veilColor は吹雪の幕の色
+	veilColor = colors.White
+	// boltColor は稲光の色
+	boltColor = colors.White
+	// flakeColor と flakeShadowColor は雪の粒とその右下の縁。縁は灰色にすると灰に見えるので冷たい青にする
+	flakeColor       = vertexColor(colors.White, 0.9)
+	flakeShadowColor = vertexColor(colors.Blue5, 0.45)
+	// streakColor は雨の筋の色
+	streakColor = vertexColor(colors.Slate5, 0.6)
 )
 
 // vertexColor は c を不透明さ a の頂点の色にする
 func vertexColor(c color.RGBA, a float32) [4]float32 {
-	f := theme.Float3(c)
+	f := colors.Float3(c)
 	return [4]float32{float32(f[0]), float32(f[1]), float32(f[2]), a}
 }
 
@@ -105,10 +111,10 @@ type weatherQuad struct {
 // 幕と粒の色には light を掛ける。稲光は自ら光るので掛けない
 func appendWeatherQuads(out []weatherQuad, fall gc.WeatherFall, bolt float64, step int, light [3]float64, sw, sh float64) []weatherQuad {
 	if fall.Veil > 0 {
-		out = append(out, weatherQuad{0, 0, sw, sh, lit(vertexColor(theme.WeatherVeil, float32(fall.Veil)), light)})
+		out = append(out, weatherQuad{0, 0, sw, sh, lit(vertexColor(veilColor, float32(fall.Veil)), light)})
 	}
 	if bolt > 0 {
-		out = append(out, weatherQuad{0, 0, sw, sh, vertexColor(theme.WeatherBolt, float32(bolt))})
+		out = append(out, weatherQuad{0, 0, sw, sh, vertexColor(boltColor, float32(bolt))})
 	}
 	for i := range fall.Count {
 		x, y, k := fallPosition(i, step, fall, sw, sh)

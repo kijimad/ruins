@@ -6,6 +6,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/render3d"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
@@ -147,7 +148,7 @@ func (sys *VisualEffectSystem) drawSplashText(world w.World, screen *ebiten.Imag
 		shadowOp.GeoM.Reset()
 		shadowOp.GeoM.Translate(x+layer.offset, y+layer.offset)
 		shadowOp.ColorScale.Reset()
-		shadowOp.ColorScale.ScaleWithColor(theme.WithAlpha(theme.Black, layer.alpha))
+		shadowOp.ColorScale.ScaleWithColor(colors.WithAlpha(colors.Black, layer.alpha))
 		text.Draw(buf, effect.Text, effect.Face, shadowOp)
 	}
 
@@ -183,8 +184,8 @@ func (sys *VisualEffectSystem) drawDamageText(screen *ebiten.Image, projector re
 
 	// 透明度を適用した色
 	alpha := uint8(effect.Alpha * 255)
-	textColor := theme.WithAlpha(effect.Color, alpha)
-	outlineColor := theme.WithAlpha(theme.HUDTextOutline, alpha)
+	textColor := colors.WithAlpha(effect.Color, alpha)
+	outlineColor := colors.WithAlpha(theme.HUDTextOutline, alpha)
 
 	// アウトライン付きテキストを描画
 	hud.OutlinedText(uicore.NewEbitenCanvas(screen), effect.Text, face, image.Pt(int(x), int(y)), textColor, outlineColor)

@@ -3,11 +3,11 @@ package systems
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
-	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -68,7 +68,7 @@ func TestOverworldAmbientColor_連続補間(t *testing.T) {
 	defs := calendarDefs(t)
 
 	// 夕の中心(turn 875)は夕の代表色そのもの
-	evening := theme.Float3(theme.Orange5)
+	evening := colors.Float3(colors.Orange5)
 	assert.Equal(t, evening, overworldAmbientColor(defs, &gc.GameTime{TotalTurns: 875}), "夕の中心は夕の色")
 
 	// 夕の入り口(turn 750)は昼(無彩色)と夕の中間。まだ暖色寄りだが夕ほど濃くない

@@ -8,11 +8,11 @@ import (
 
 	"github.com/BurntSushi/toml"
 	"github.com/kijimaD/ruins/assets"
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/widgets/theme"
 )
 
 // PtrSlice はrawschema.Rawsの*[]Tフィールドを安全にデリファレンスする
@@ -144,7 +144,7 @@ func toGCLightSource(ls *rawschema.LightSource) *gc.LightSource {
 	return &gc.LightSource{
 		Radius:  consts.Tile(ls.Radius),
 		Enabled: true,
-		Color:   theme.MustPaletteColor(string(ls.Color)),
+		Color:   colors.MustPaletteColor(string(ls.Color)),
 	}
 }
 
@@ -1294,7 +1294,7 @@ func NewCalendarDefs(raws rawschema.Raws) gc.CalendarDefs {
 			Name:         i18n.Msgid(row.Name),
 			TempModifier: row.TempModifier,
 			Daylight:     row.Daylight,
-			AmbientColor: theme.Float3(theme.MustPaletteColor(string(row.AmbientColor))),
+			AmbientColor: colors.Float3(colors.MustPaletteColor(string(row.AmbientColor))),
 		}
 	}
 	for _, row := range PtrSlice(raws.Seasons) {
@@ -1325,7 +1325,7 @@ func toRGBA(c *rawschema.PaletteColor) *color.RGBA {
 	if c == nil {
 		return nil
 	}
-	return new(theme.MustPaletteColor(string(*c)))
+	return new(colors.MustPaletteColor(string(*c)))
 }
 
 // NewNeedDefs は raw の hungerStages、fatigueStages、freshnessStages から空腹と疲労と鮮度の段階の表を組み立てる

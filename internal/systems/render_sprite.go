@@ -11,10 +11,10 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/colorm"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -24,6 +24,13 @@ var (
 	wallShadowImage  *ebiten.Image // 壁が落とす影
 	moverShadowImage *ebiten.Image // 動く物体が落とす影
 	shadowImageOnce  sync.Once     // 影画像の初期化を1度だけにし、並列描画のデータレースを防ぐ
+)
+
+var (
+	// wallShadowColor は壁の足元に落とす影
+	wallShadowColor = colors.WithAlpha(colors.Black, 80)
+	// moverShadowColor は動く物の足元に落とす影
+	moverShadowColor = colors.WithAlpha(colors.Black, 120)
 )
 
 // 記憶タイルの退色パラメータ。彩度を大きく落として明度を少し下げ、記憶らしい見た目にする
@@ -132,13 +139,13 @@ func initializeShadowImages() {
 		wallHeight := int(consts.TileSize / 2)
 		if wallWidth > 0 && wallHeight > 0 {
 			wallShadowImage = ebiten.NewImage(wallWidth, wallHeight)
-			wallShadowImage.Fill(theme.WallShadow)
+			wallShadowImage.Fill(wallShadowColor)
 		}
 		moverWidth := int(consts.TileSize - 6 - 2)
 		moverHeight := int(consts.TileSize / 2)
 		if moverWidth > 0 && moverHeight > 0 {
 			moverShadowImage = ebiten.NewImage(moverWidth, moverHeight)
-			moverShadowImage.Fill(theme.MoverShadow)
+			moverShadowImage.Fill(moverShadowColor)
 		}
 	})
 }

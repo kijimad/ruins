@@ -7,6 +7,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	text "github.com/hajimehoshi/ebiten/v2/text/v2"
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/geometry"
@@ -17,6 +18,9 @@ import (
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
+
+// decorationMarkerColor は地面に置く印の色
+var decorationMarkerColor = colors.Green3
 
 // 状態従属・視点相対のヒントはここで毎フレーム導出して描く。プレイヤーの移動で出没するので
 // エンティティ化すると生成削除が絶えず視点状態が ECS に漏れるため、導出のまま扱う。イベントで生じて
@@ -127,7 +131,7 @@ func itemMarkerImage(face text.Face) *ebiten.Image {
 		const outline = 3
 		const pad = outline + 1
 		// 緑のアイテムとも黒縁で分離される蛍光緑にして目立たせる
-		markerColor := theme.DecorationMarker
+		markerColor := decorationMarkerColor
 		img := ebiten.NewImage(gw+pad*2, gh+pad*2)
 		cv := uicore.NewEbitenCanvas(img)
 		for dy := -outline; dy <= outline; dy++ {

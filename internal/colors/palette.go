@@ -1,6 +1,17 @@
-package theme
+package colors
 
 import "image/color"
+
+// rgb は 0xRRGGBB から不透明な色を作る
+func rgb(v uint64) color.RGBA {
+	return color.RGBA{R: uint8(v >> 16), G: uint8(v >> 8), B: uint8(v), A: 0xff}
+}
+
+// LerpColor は2色を t (0..1) で線形補間する。ゲージの塗りや気温表示の色を比率で連続に変えるのに使う。
+func LerpColor(a, b color.RGBA, t float64) color.RGBA {
+	lerp := func(x, y uint8) uint8 { return uint8(float64(x) + (float64(y)-float64(x))*t) }
+	return color.RGBA{lerp(a.R, b.R), lerp(a.G, b.G), lerp(a.B, b.B), 255}
+}
 
 // パレットはゲームで使う色の全て。ほかの色は、ここの色に不透明さを変えるか、2色の間を補間して作る。
 // 色相ごとに数字で明るさの段を付け、数字が小さいほど暗い。

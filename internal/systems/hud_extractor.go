@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"math"
 
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
@@ -499,9 +500,9 @@ func temperatureArrow(world w.World, entity ecs.Entity) hud.TemperatureArrow {
 func temperatureDirectionColor(dir hud.TempDirection, delta float64) color.RGBA {
 	intensity := math.Min(math.Abs(delta)/temperatureIntensityMax, 1.0)
 	if dir == hud.TempDirectionUp {
-		return theme.LerpColor(theme.HUDAmbientWarm, theme.HUDAmbientHot, intensity)
+		return colors.LerpColor(theme.HUDAmbientWarm, theme.HUDAmbientHot, intensity)
 	}
-	return theme.LerpColor(theme.HUDAmbientCool, theme.HUDAmbientCold, intensity)
+	return colors.LerpColor(theme.HUDAmbientCool, theme.HUDAmbientCold, intensity)
 }
 
 // areaLabel は地上の現在地を「エリア名 / 建物名」で返す。建物が無ければエリア名だけ、地上でなければ空
