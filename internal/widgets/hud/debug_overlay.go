@@ -67,6 +67,8 @@ func (overlay *DebugOverlay) drawVisionCircle(screen *ebiten.Image, centerX, cen
 	circlePoints := 32
 	vertices := make([]ebiten.Vertex, 0, 1+circlePoints)
 	indices := make([]uint16, 0, circlePoints*3)
+	c := theme.Float3(theme.DebugVisionCircle)
+	r, g, b := float32(c[0]), float32(c[1]), float32(c[2])
 
 	// 中心点
 	vertices = append(vertices, ebiten.Vertex{
@@ -74,9 +76,9 @@ func (overlay *DebugOverlay) drawVisionCircle(screen *ebiten.Image, centerX, cen
 		DstY:   centerY,
 		SrcX:   0,
 		SrcY:   0,
-		ColorR: 0.0,
-		ColorG: 1.0,
-		ColorB: 0.0,
+		ColorR: r,
+		ColorG: g,
+		ColorB: b,
 		ColorA: 0.3, // 半透明
 	})
 
@@ -91,9 +93,9 @@ func (overlay *DebugOverlay) drawVisionCircle(screen *ebiten.Image, centerX, cen
 			DstY:   y,
 			SrcX:   0,
 			SrcY:   0,
-			ColorR: 0.0,
-			ColorG: 1.0,
-			ColorB: 0.0,
+			ColorR: r,
+			ColorG: g,
+			ColorB: b,
 			ColorA: 0.3,
 		})
 

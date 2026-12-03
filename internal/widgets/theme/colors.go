@@ -165,6 +165,8 @@ var (
 	WallShadow = WithAlpha(Black, 80)
 	// MoverShadow は動く物の足元に落とす影
 	MoverShadow = WithAlpha(Black, 120)
+	// DebugVisionCircle はデバッグ表示で視界の範囲を示す円の色
+	DebugVisionCircle = Green3
 	// DecorationMarker は地面に置く印の色
 	DecorationMarker = Green3
 	// DeployField は展開中のキューブの野営エリアを囲む壁の色

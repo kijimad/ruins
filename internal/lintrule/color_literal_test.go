@@ -68,6 +68,10 @@ func TestColorLiterals(t *testing.T) {
 		{"標準の白は違反", `_ = color.White`, 1},
 		{"標準の透明は違反", `img.Fill(color.Transparent)`, 1},
 		{"色の名前の浮動小数の配列は違反", `var fooColor = [3]float64{0.3, 0.6, 1.0}`, 1},
+		{"tint の名前の浮動小数の配列も違反", `var warmTint = [3]float64{1, 0.8, 0.6}`, 1},
+		{"頂点の色の欄に値を書くと違反", `_ = ebiten.Vertex{DstX: x, ColorR: 0.0, ColorG: 1.0, ColorB: 0.0, ColorA: 0.3}`, 1},
+		{"頂点の不透明さだけ値で書くのは適合", `_ = ebiten.Vertex{DstX: x, ColorR: r, ColorG: g, ColorB: b, ColorA: 0.3}`, 0},
+		{"column の名前の配列は適合", `var column = [3]float64{0.3, 0.6, 1.0}`, 0},
 		{"色の名前の浮動小数の配列を := で作っても違反", `streakCol := [4]float32{0.7, 0.78, 0.9, 0.6}`, 1},
 		{"空の RGBA は適合", `_ = color.RGBA{}`, 0},
 		{"別の色から組むのは適合", `_ = color.RGBA{c.R, c.G, c.B, alpha}`, 0},
@@ -96,8 +100,11 @@ var colorTypes = map[string]bool{
 // standardColors は image/color の色の変数
 var standardColors = map[string]bool{"White": true, "Black": true, "Transparent": true, "Opaque": true}
 
-// colorName は色を持つ変数の名前の形
-var colorName = regexp.MustCompile(`(?i)col`)
+// colorName は色を持つ変数の名前の形。color と colour を含む名前、col で終わる名前、tint を含む名前
+var colorName = regexp.MustCompile(`(?i)(colou?r|col$|tint)`)
+
+// vertexColorFields は ebiten.Vertex の色の欄。不透明さの ColorA は色でないので見ない
+var vertexColorFields = map[string]bool{"ColorR": true, "ColorG": true, "ColorB": true}
 
 // colorLiterals はファイルの中で色を値で書いた箇所の位置を返す
 func colorLiterals(f *ast.File) []token.Pos {
@@ -107,6 +114,9 @@ func colorLiterals(f *ast.File) []token.Pos {
 		switch n := n.(type) {
 		case *ast.CompositeLit:
 			if isColorPkgSelector(n.Type, pkgs, colorTypes) && hasBasicLit(n.Elts) {
+				found = append(found, n.Pos())
+			}
+			if isVertex(n.Type) && hasVertexColorLit(n.Elts) {
 				found = append(found, n.Pos())
 			}
 		case *ast.SelectorExpr:
@@ -149,6 +159,34 @@ func colorPkgNames(f *ast.File) map[string]bool {
 		}
 	}
 	return names
+}
+
+// isVertex は e が ebiten.Vertex かを返す
+func isVertex(e ast.Expr) bool {
+	sel, ok := e.(*ast.SelectorExpr)
+	if !ok {
+		return false
+	}
+	pkg, ok := sel.X.(*ast.Ident)
+	return ok && pkg.Name == "ebiten" && sel.Sel.Name == "Vertex"
+}
+
+// hasVertexColorLit は頂点の色の欄に数の値を直に書いたものがあるかを返す
+func hasVertexColorLit(elts []ast.Expr) bool {
+	for _, e := range elts {
+		kv, ok := e.(*ast.KeyValueExpr)
+		if !ok {
+			continue
+		}
+		key, ok := kv.Key.(*ast.Ident)
+		if !ok || !vertexColorFields[key.Name] {
+			continue
+		}
+		if _, ok := kv.Value.(*ast.BasicLit); ok {
+			return true
+		}
+	}
+	return false
 }
 
 // isColorPkgSelector は e が image/color の <names のどれか> かを返す

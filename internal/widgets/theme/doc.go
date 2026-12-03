@@ -7,5 +7,6 @@
 // 色は2層に分ける。palette.go のパレットが色の値を持ち、colors.go のテーマの名前は用途を表してパレットの色を指す。
 // ゲームの色はこのパッケージの外で値を書かない。raw の色もパレットの名前で引く。
 // 直書きの禁止は internal/lintrule の TestNoColorLiteral が確かめる。見るのは internal の下で、色の型を数の値を直に書いて
-// 作ること、image/color の標準の色、名前に col を含む変数への色の浮動小数の配列だけである。定数や型の変換を経た値は見ない。
+// 作ること、image/color の標準の色、ebiten.Vertex の色の欄に書いた値、色の名前の変数への浮動小数の配列だけである。
+// 色の名前は color か colour を含むか、col で終わるか、tint を含む名前とする。定数や型の変換を経た値は見ない。
 package theme

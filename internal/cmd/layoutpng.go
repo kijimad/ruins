@@ -105,7 +105,8 @@ func terrainNames(cells [][]maptemplate.MapCell) []string {
 }
 
 // terrainColorsOf は図に出る地形へ、名前の順に terrainColors の色を割り当てる。
-// 地形が terrainColors の数までなら色は重ならない。超えた分は先頭から使い回す
+// 地形が terrainColors の数までなら色は重ならない。超えた分は先頭から使い回す。
+// 色は図に出る地形の組で決まるので、同じ地形でも図によって色が変わる。対応は図ごとの凡例で見る
 func terrainColorsOf(cells [][]maptemplate.MapCell) map[string]color.NRGBA {
 	names := terrainNames(cells)
 	colors := make(map[string]color.NRGBA, len(names))
