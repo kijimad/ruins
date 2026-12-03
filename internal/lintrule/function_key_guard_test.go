@@ -21,7 +21,8 @@ var functionKey = regexp.MustCompile(`^KeyF([1-9]|1[0-2])$`)
 
 // functionKeyUses は root の下のテスト以外のファイルから、ebiten の F キーを名指す箇所を file:line で列挙する。
 // allowedDir の下のファイルは数えない。画面の外の表は画面の表と別に読むので MustMerge で重なりを止められない。
-// そこで F キーは画面の外の表を持つ allowedDir だけが使い、画面の表が F キーを使わないことをここで確かめる
+// そこで F キーは画面の外の表を持つ allowedDir だけが使い、画面の表が F キーを使わないことをここで確かめる。
+// 画面の表は internal の下にだけ置くので、実際の検査は internal を root にする
 func functionKeyUses(root, allowedDir string) ([]string, error) {
 	fset := token.NewFileSet()
 	var found []string
@@ -136,10 +137,12 @@ var v = local{}.KeyF2
 	write("states/a_test.go", "package states\n\nimport \"github.com/hajimehoshi/ebiten/v2\"\n\nvar k = ebiten.KeyF4\n")
 	write("states/testdata/x.go", "package x\n\nimport \"github.com/hajimehoshi/ebiten/v2\"\n\nvar k = ebiten.KeyF4\n")
 	write("maingame/game.go", "package maingame\n\nimport \"github.com/hajimehoshi/ebiten/v2\"\n\nvar k = ebiten.KeyF3\n")
+	write("maingamex/a.go", "package maingamex\n\nimport \"github.com/hajimehoshi/ebiten/v2\"\n\nvar k = ebiten.KeyF6\n")
 
 	found, err := functionKeyUses(root, "maingame")
 	require.NoError(t, err)
 	assert.Equal(t, []string{
+		"maingamex/a.go:5: ebiten.KeyF6",
 		"states/a.go:9: ebiten.KeyF1",
 		"states/a.go:10: ebiten.KeyF12",
 		"states/b.go:5: eb.KeyF5",
