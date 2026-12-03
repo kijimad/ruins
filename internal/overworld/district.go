@@ -46,7 +46,8 @@ var (
 )
 
 // districtsFrom は raw の districts の行を、行の順に区域の種類にする。区域の行のスライスごとに一度だけ作って覚えるので、
-// 返した列は書き換えない。同じスライスの行をその場で書き換えると古い種類を引くので、raws を変えるときは区域の行を写してから変える
+// 返した列は書き換えない。種類は区域の行を指すので行の欄の書き換えは見えるが、id や行の数を変えると古い列を引く。
+// raws の区域の id や行の数を変えるときは、区域の行を写してから変える
 func districtsFrom(raws rawschema.Raws) []district {
 	if raws.Districts == nil {
 		return nil

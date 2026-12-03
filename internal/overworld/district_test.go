@@ -301,25 +301,23 @@ func TestDistrictAt_後ろの行の種類を足しても前の行の種類の区
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
 	all := raw.PtrSlice(raws.Districts)
+	const seed = 0
 	for k := 1; k < len(all); k++ {
 		prefix := raws
 		rows := slices.Clone(all[:k])
 		prefix.Districts = &rows
-		{
-			const seed = 0
-			for y := consts.Chunk(-150); y < 5; y++ {
-				for x := range cols {
-					c := consts.Coord[consts.Chunk]{X: x, Y: y}
-					before, okBefore := districtAt(prefix, seed, c, cols, 0)
-					after, okAfter := districtAt(raws, seed, c, cols, 0)
-					if okBefore {
-						require.True(t, okAfter, "k=%d seed=%d %v", k, seed, c)
-						assert.Equal(t, [4]any{before.kind.Id, before.anchor, before.w, before.h}, [4]any{after.kind.Id, after.anchor, after.w, after.h}, "k=%d seed=%d %v", k, seed, c)
-						continue
-					}
-					if okAfter {
-						assert.False(t, slices.ContainsFunc(rows, func(d rawschema.District) bool { return d.Id == after.kind.Id }), "k=%d seed=%d %v: 足した種類だけが空いたチャンクに出る", k, seed, c)
-					}
+		for y := consts.Chunk(-150); y < 5; y++ {
+			for x := range cols {
+				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				before, okBefore := districtAt(prefix, seed, c, cols, 0)
+				after, okAfter := districtAt(raws, seed, c, cols, 0)
+				if okBefore {
+					require.True(t, okAfter, "k=%d %v", k, c)
+					assert.Equal(t, [4]any{before.kind.Id, before.anchor, before.w, before.h}, [4]any{after.kind.Id, after.anchor, after.w, after.h}, "k=%d %v", k, c)
+					continue
+				}
+				if okAfter {
+					assert.False(t, slices.ContainsFunc(rows, func(d rawschema.District) bool { return d.Id == after.kind.Id }), "k=%d %v: 足した種類だけが空いたチャンクに出る", k, c)
 				}
 			}
 		}
