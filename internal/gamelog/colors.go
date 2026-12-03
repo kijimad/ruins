@@ -1,8 +1,6 @@
 package gamelog
 
-import (
-	"github.com/kijimaD/ruins/internal/colors"
-)
+import "github.com/kijimaD/ruins/internal/colors"
 
 // ゲームログで使う色。暗いログの背景の上で読めるよう、パレットの明るい段から選ぶ
 var (
