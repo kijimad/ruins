@@ -1115,7 +1115,7 @@ func FactionMemberTypeValues() []FactionMemberType {
 // FallCount 画面に出す粒の数
 type FallCount = int
 
-// FallDrift 粒が1フレームに横へ進む画素。正で右
+// FallDrift 粒がUpdate 1回に横へ進む画素。正で右
 type FallDrift = float64
 
 // FallShape 粒の形。flake は四角い雪の粒、streak は落ちる向きに伸びた雨の筋
@@ -1144,7 +1144,7 @@ func FallShapeValues() []FallShape {
 	return []FallShape{Flake, Streak}
 }
 
-// FallSpeed 粒が1フレームに下へ進む画素
+// FallSpeed 粒がUpdate 1回に下へ進む画素
 type FallSpeed = float64
 
 // FallVeil 画面全体を白くかすませる濃さ。0で何もしない
@@ -1228,7 +1228,7 @@ type Fire struct {
 // FireStarter 火種設定。所持していると隣接タイルの燃焼物に火をつけられる道具を表す
 type FireStarter = map[string]interface{}
 
-// FlashInterval 稲光の間隔。この数のフレームごとに1度、どこかで光る
+// FlashInterval 稲光の間隔。Update のこの回数ごとに1度、どこかで光る
 type FlashInterval = int
 
 // FlashStrength 稲光で画面を白くする濃さ

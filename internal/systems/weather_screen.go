@@ -11,9 +11,8 @@ import (
 )
 
 // WeatherScreenSystem は今の天候で降る粒と、画面をかすませる幕と、稲光を画面の座標で描く。
-// 地上の外と、プレイヤーが屋根の下に立つ時は描かない。frame は world.Renderers に登録したインスタンスが持つ
+// 地上の外と、プレイヤーが屋根の下に立つ時は描かない。粒の位置と稲光の時は Update の回数から導く
 type WeatherScreenSystem struct {
-	frame int // 描いたフレームの数。粒の位置と稲光の時はこれから導く
 	quads []weatherQuad
 	verts []ebiten.Vertex
 	inds  []uint16
@@ -27,7 +26,7 @@ func (sys WeatherScreenSystem) String() string {
 const (
 	// fallPixel は粒を置く格子の画素。絵の1画素に合わせ、粒をこの格子に揃えて描く
 	fallPixel = 2.0
-	// fallStepFrames は粒を動かす間隔。毎フレーム動かさず、コマ送りに見せる
+	// fallStepFrames は粒を動かす間隔。Update の回数で数え、毎回は動かさずコマ送りに見せる
 	fallStepFrames = 4
 	// streakFrames は雨の筋の長さ。何フレーム分の進みを1本に伸ばすか
 	streakFrames = 1.5
@@ -53,7 +52,8 @@ var (
 // Draw は w.Renderer を満たす
 func (sys *WeatherScreenSystem) Draw(world w.World, screen *ebiten.Image) error {
 	fall, flash := weatherAt(world)
-	veil, step := sys.advance(!world.Resources.Config.DisableAnimation, fall, flash)
+	// Draw は表示のフレームごとに呼ばれるので、描いた回数でなく Update の回数で進める。速さが画面のリフレッシュレートで変わらない
+	veil, step := veilAndStep(!world.Resources.Config.DisableAnimation, int(ebiten.Tick()), fall, flash)
 	b := screen.Bounds()
 	sys.quads = appendWeatherQuads(sys.quads[:0], fall, veil, step, weatherLight(world), float64(b.Dx()), float64(b.Dy()))
 
@@ -75,15 +75,13 @@ func (sys *WeatherScreenSystem) Draw(world w.World, screen *ebiten.Image) error 
 	return nil
 }
 
-// advance はフレームを1つ進め、幕の濃さと粒を動かすフレームを返す。動かさない時は進めず、稲光も光らせない。
+// veilAndStep は tick での幕の濃さと、粒を動かすフレームを返す。動かさない時は粒を止め、稲光も光らせない。
 // golden では光る時が raw の間隔で動き、絵が変わるため
-func (sys *WeatherScreenSystem) advance(animate bool, fall gc.WeatherFall, flash gc.WeatherFlash) (veil float64, step int) {
-	veil = fall.Veil
-	if animate {
-		sys.frame++
-		veil = min(1, veil+flashAmount(flash, sys.frame))
+func veilAndStep(animate bool, tick int, fall gc.WeatherFall, flash gc.WeatherFlash) (veil float64, step int) {
+	if !animate {
+		return fall.Veil, 0
 	}
-	return veil, sys.frame - sys.frame%fallStepFrames
+	return min(1, fall.Veil+flashAmount(flash, tick)), tick - tick%fallStepFrames
 }
 
 // weatherQuad は画面に塗る単色の四角

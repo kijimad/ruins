@@ -21,8 +21,8 @@ type WeatherDef struct {
 type WeatherFall struct {
 	Shape rawschema.FallShape
 	Count int
-	Speed float64 // 1フレームに下へ進む画素
-	Drift float64 // 1フレームに横へ進む画素。正で右
+	Speed float64 // Update 1回に下へ進む画素
+	Drift float64 // Update 1回に横へ進む画素。正で右
 	Veil  float64 // 画面全体を白くかすませる濃さ
 }
 
@@ -33,6 +33,6 @@ type WeatherDefs struct {
 
 // WeatherFlash は天候で画面が一瞬白く光る稲光。Interval が0なら光らない
 type WeatherFlash struct {
-	Interval int     // この数のフレームごとに1度光る
+	Interval int     // Update のこの回数ごとに1度光る
 	Strength float64 // 画面を白くする濃さ
 }

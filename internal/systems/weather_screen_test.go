@@ -165,23 +165,21 @@ func TestAppendWeatherQuads(t *testing.T) {
 	})
 }
 
-func TestWeatherScreenSystem_advance(t *testing.T) {
+func TestVeilAndStep(t *testing.T) {
 	t.Parallel()
 	fall := gc.WeatherFall{Veil: 0.25}
 	flash := gc.WeatherFlash{Interval: 360, Strength: 0.6}
 	start := int(splitmix64(0) % uint64(flash.Interval-flickerTo))
 
-	t.Run("動かさない時はフレームを進めず稲光も光らせない", func(t *testing.T) {
+	t.Run("動かさない時は粒を止め稲光も光らせない", func(t *testing.T) {
 		t.Parallel()
-		sys := &WeatherScreenSystem{frame: start}
-		veil, step := sys.advance(false, fall, flash)
-		assert.Equal(t, []float64{0.25, float64(start - start%fallStepFrames), float64(start)}, []float64{veil, float64(step), float64(sys.frame)})
+		veil, step := veilAndStep(false, start, fall, flash)
+		assert.Equal(t, []float64{0.25, 0}, []float64{veil, float64(step)})
 	})
 
-	t.Run("動かす時は進めたフレームで稲光を幕に足す", func(t *testing.T) {
+	t.Run("動かす時は tick で稲光を幕に足し粒をコマ送りに進める", func(t *testing.T) {
 		t.Parallel()
-		sys := &WeatherScreenSystem{frame: start - 1}
-		veil, step := sys.advance(true, fall, flash)
+		veil, step := veilAndStep(true, start, fall, flash)
 		assert.InDelta(t, 0.85, veil, 1e-9)
 		assert.Equal(t, start-start%fallStepFrames, step)
 	})
@@ -239,7 +237,6 @@ func TestWeatherScreenSystem_Draw(t *testing.T) {
 
 	require.NoError(t, sys.Draw(world, ebiten.NewImage(320, 240)))
 
-	assert.Equal(t, 1, sys.frame)
 	assert.Greater(t, 4*len(sys.quads), maxVertsPerBatch)
 	// 1回に積めるのは maxVertsPerBatch に収まる四角の数まで。最後の回に残った分だけが頂点に残る
 	assert.Len(t, sys.verts, 4*(len(sys.quads)%(maxVertsPerBatch/4)))
