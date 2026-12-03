@@ -1,9 +1,11 @@
 package systems
 
 import (
+	"image/color"
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -33,8 +35,8 @@ const (
 	// minFallScale と fallScaleRange は粒ごとの速さの倍率の幅。遠近の差に見せる
 	minFallScale   = 0.6
 	fallScaleRange = 0.8
-	// minFallLight は粒と幕の明るさの下限
-	minFallLight = 0.35
+	// minFallLight は粒と幕の明るさの下限。夜に暗くしすぎると雪が灰色になり、灰に見える
+	minFallLight = 0.6
 	// nearFallScale より速い粒は手前に見えるので、2画素四方で描く
 	nearFallScale = 1.1
 	// flashFrames と flickerFrom と flickerTo は稲光の光り方。最初に強く光り、少し置いてもう1度弱く光る
@@ -44,10 +46,22 @@ const (
 )
 
 var (
-	flakeColor       = [4]float32{1, 1, 1, 0.9}
-	flakeShadowColor = [4]float32{0.35, 0.42, 0.55, 0.45}
-	streakColor      = [4]float32{0.7, 0.78, 0.9, 0.6}
+	// veilColor は吹雪の幕の色
+	veilColor = colors.White
+	// boltColor は稲光の色
+	boltColor = colors.White
+	// flakeColor と flakeShadowColor は雪の粒とその右下の縁。縁は灰色にすると灰に見えるので冷たい青にする
+	flakeColor       = vertexColor(colors.White, 0.9)
+	flakeShadowColor = vertexColor(colors.Blue5, 0.45)
+	// streakColor は雨の筋の色
+	streakColor = vertexColor(colors.Slate5, 0.6)
 )
+
+// vertexColor は c を不透明さ a の頂点の色にする
+func vertexColor(c color.RGBA, a float32) [4]float32 {
+	f := colors.Float3(c)
+	return [4]float32{float32(f[0]), float32(f[1]), float32(f[2]), a}
+}
 
 // Draw は w.Renderer を満たす
 func (sys *WeatherScreenSystem) Draw(world w.World, screen *ebiten.Image) error {
@@ -97,10 +111,10 @@ type weatherQuad struct {
 // 幕と粒の色には light を掛ける。稲光は自ら光るので掛けない
 func appendWeatherQuads(out []weatherQuad, fall gc.WeatherFall, bolt float64, step int, light [3]float64, sw, sh float64) []weatherQuad {
 	if fall.Veil > 0 {
-		out = append(out, weatherQuad{0, 0, sw, sh, lit([4]float32{1, 1, 1, float32(fall.Veil)}, light)})
+		out = append(out, weatherQuad{0, 0, sw, sh, lit(vertexColor(veilColor, float32(fall.Veil)), light)})
 	}
 	if bolt > 0 {
-		out = append(out, weatherQuad{0, 0, sw, sh, [4]float32{1, 1, 1, float32(bolt)}})
+		out = append(out, weatherQuad{0, 0, sw, sh, vertexColor(boltColor, float32(bolt))})
 	}
 	for i := range fall.Count {
 		x, y, k := fallPosition(i, step, fall, sw, sh)

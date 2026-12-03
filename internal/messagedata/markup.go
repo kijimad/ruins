@@ -4,6 +4,7 @@ import (
 	"image/color"
 	"strings"
 
+	"github.com/kijimaD/ruins/internal/colors"
 	"github.com/kijimaD/ruins/internal/gamelog"
 )
 
@@ -15,10 +16,17 @@ type markupStyle struct {
 
 func fg(c color.RGBA) markupStyle { return markupStyle{fg: &c} }
 
+var (
+	// keywordColor はメッセージで強調する語の文字色
+	keywordColor = colors.Red4
+	// keywordBgColor はメッセージで強調する語の背景色
+	keywordBgColor = colors.WithAlpha(colors.Red1, 180)
+)
+
 // tagStyles はメッセージ用マークアップのタグをスタイルへ対応させる。
 // 前景色は gamelog と同じパレットで揃え、keyword だけ赤文字＋暗赤背景で強調する
 var tagStyles = map[string]markupStyle{
-	"keyword":  {fg: &color.RGBA{R: 255, G: 100, B: 100, A: 255}, bg: &color.RGBA{R: 80, G: 20, B: 20, A: 180}},
+	"keyword":  {fg: new(keywordColor), bg: new(keywordBgColor)},
 	"item":     fg(gamelog.ColorCyan),
 	"player":   fg(gamelog.ColorGreen),
 	"npc":      fg(gamelog.ColorYellow),

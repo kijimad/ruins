@@ -1,64 +1,50 @@
 package theme
 
-import "image/color"
+import (
+	"image/color"
 
-// ========== ヘルパー ==========
-
-// rgb はRGB値からcolor.RGBAを作成する
-func rgb(v uint64) color.RGBA {
-	return color.RGBA{
-		R: uint8((v >> 16) & 0xFF),
-		G: uint8((v >> 8) & 0xFF),
-		B: uint8(v & 0xFF),
-		A: 0xFF,
-	}
-}
-
-// LerpColor は2色を t (0..1) で線形補間する。ゲージの塗りや気温表示の色を比率で連続に変えるのに使う。
-func LerpColor(a, b color.RGBA, t float64) color.RGBA {
-	lerp := func(x, y uint8) uint8 { return uint8(float64(x) + (float64(y)-float64(x))*t) }
-	return color.RGBA{lerp(a.R, b.R), lerp(a.G, b.G), lerp(a.B, b.B), 255}
-}
+	"github.com/kijimaD/ruins/internal/colors"
+)
 
 // ========== テキスト色 ==========
 
 var (
 	// TextPrimary は見出し・タイトルに使う白色
-	TextPrimary = rgb(0xf5f5f5)
+	TextPrimary = colors.Gray9
 	// TextSecondary は補助テキストに使うグレー
-	TextSecondary = rgb(0xa9a9a9)
+	TextSecondary = colors.Gray6
 	// TextAccent はアクセントカラーとして使う緑色
-	TextAccent = rgb(0x9dd793)
+	TextAccent = colors.Green4
 	// TextSelected は選択中の項目に使う明るい白
-	TextSelected = color.RGBA{R: 255, G: 255, B: 240, A: 255}
+	TextSelected = colors.Yellow5
 	// TextDisabled は無効状態のテキスト色。非選択の行の TextSecondary より暗い灰色にして選べないことを示す
-	TextDisabled = rgb(0x6b6b6b)
+	TextDisabled = colors.Gray4
 )
 
 // ========== カーソル色 ==========
 
 var (
 	// CursorShoot は射撃モードのカーソル色。赤色
-	CursorShoot = color.RGBA{R: 255, G: 50, B: 50, A: 255}
+	CursorShoot = colors.Red3
 	// CursorLook は調査モードのカーソル色。白色
-	CursorLook = color.RGBA{R: 255, G: 255, B: 255, A: 255}
+	CursorLook = colors.White
 )
 
 // ========== パネル色 ==========
 
 var (
 	// PanelBackground はパネルの背景色
-	PanelBackground = color.RGBA{R: 12, G: 18, B: 30, A: 220}
+	PanelBackground = colors.WithAlpha(colors.Slate1, 220)
 	// PanelHighlight はパネル上辺のハイライト線
-	PanelHighlight = color.RGBA{R: 60, G: 75, B: 100, A: 180}
+	PanelHighlight = colors.WithAlpha(colors.Slate3, 180)
 	// PanelShadow はパネル下辺のシャドウ線
-	PanelShadow = color.RGBA{R: 0, G: 0, B: 10, A: 200}
+	PanelShadow = colors.WithAlpha(colors.Black, 200)
 	// RowDivider はリスト項目の下に敷く薄い白の区切り線
-	RowDivider = color.RGBA{R: 255, G: 255, B: 255, A: 80}
+	RowDivider = colors.WithAlpha(colors.White, 80)
 	// Overlay はモーダル背景の半透明黒
-	Overlay = color.RGBA{R: 0, G: 0, B: 0, A: 200}
+	Overlay = colors.WithAlpha(colors.Black, 200)
 	// ScreenBackground は画面クリア用の背景色
-	ScreenBackground = color.RGBA{R: 30, G: 30, B: 30, A: 255}
+	ScreenBackground = colors.Gray2
 	// Transparent は完全透明色。背景を敷かない箇所に使う
 	Transparent = color.NRGBA{}
 )
@@ -67,113 +53,126 @@ var (
 
 var (
 	// ListSelectedBg はリスト選択項目の背景色
-	ListSelectedBg = rgb(0x4b687a)
+	ListSelectedBg = colors.Slate3
 	// ListFocusedBg はリストフォーカス項目の背景色
-	ListFocusedBg = rgb(0x2a3944)
+	ListFocusedBg = colors.Slate2
 	// InputCaret はテキスト入力のカーソル色
-	InputCaret = rgb(0xe7c34b)
+	InputCaret = colors.Amber3
 )
 
 // ========== メッセージウィンドウ色 ==========
 
 var (
 	// WindowBackground はメッセージウィンドウの背景色
-	WindowBackground = color.RGBA{R: 20, G: 20, B: 30, A: 240}
+	WindowBackground = colors.WithAlpha(colors.Slate1, 240)
 	// WindowBorder はメッセージウィンドウの枠線色
-	WindowBorder = color.RGBA{R: 100, G: 100, B: 120, A: 255}
+	WindowBorder = colors.Slate4
 	// WindowActionBg はアクション領域の背景色
-	WindowActionBg = color.RGBA{R: 40, G: 40, B: 50, A: 255}
+	WindowActionBg = colors.Slate2
 	// WindowActionText はアクション領域のテキスト色
-	WindowActionText = color.RGBA{R: 180, G: 180, B: 200, A: 255}
+	WindowActionText = colors.Slate5
 	// ChoiceSelectedBg は選択肢の選択中背景色
-	ChoiceSelectedBg = color.NRGBA{R: 75, G: 104, B: 122, A: 100}
+	ChoiceSelectedBg = color.NRGBA(colors.WithAlpha(colors.Slate3, 100))
 )
 
 // ========== HUD色 ==========
 
 var (
 	// HUDSlotSelectedBorder は選択中スロットの枠線色
-	HUDSlotSelectedBorder = color.RGBA{R: 255, G: 255, B: 100, A: 255}
+	HUDSlotSelectedBorder = colors.Yellow3
 	// HUDSlotBorder は非選択スロットの枠線色
-	HUDSlotBorder = color.RGBA{R: 200, G: 200, B: 200, A: 255}
+	HUDSlotBorder = colors.Gray7
 	// HUDBadgeBg はバッジの背景色
-	HUDBadgeBg = color.RGBA{R: 100, G: 100, B: 100, A: 255}
+	HUDBadgeBg = colors.Gray4
 	// HUDGaugeBg はHPゲージの背景色
-	HUDGaugeBg = color.RGBA{R: 100, G: 0, B: 0, A: 255}
+	HUDGaugeBg = colors.Red1
 	// HUDGaugeBorder はHPゲージの白い枠線色
-	HUDGaugeBorder = color.RGBA{R: 220, G: 220, B: 220, A: 230}
+	HUDGaugeBorder = colors.WithAlpha(colors.Gray8, 230)
 	// HUDTempNeutral は体温ゲージの平熱の色。ここを基準に寒暖へ寄る
-	HUDTempNeutral = color.RGBA{R: 235, G: 235, B: 235, A: 255}
+	HUDTempNeutral = colors.Gray8
 	// HUDTempCold は体温ゲージの冷えきった色
-	HUDTempCold = color.RGBA{R: 40, G: 90, B: 230, A: 255}
+	HUDTempCold = colors.Blue2
 	// HUDHealthFull はHPが十分あるときのゲージの塗り色
-	HUDHealthFull = color.RGBA{R: 0, G: 255, B: 0, A: 255}
+	HUDHealthFull = colors.Green3
 	// HUDHealthHalf はHPが半分のときのゲージの塗り色。ここを境に緑と赤へ寄る
-	HUDHealthHalf = color.RGBA{R: 255, G: 255, B: 0, A: 255}
+	HUDHealthHalf = colors.Yellow3
 	// HUDHealthEmpty はHPが尽きかけたときのゲージの塗り色
-	HUDHealthEmpty = color.RGBA{R: 255, G: 0, B: 0, A: 255}
+	HUDHealthEmpty = colors.Red3
 	// HUDFuelFull は燃料が十分あるときの燃料ゲージの塗り色。琥珀
-	HUDFuelFull = color.RGBA{R: 255, G: 180, B: 40, A: 255}
+	HUDFuelFull = colors.Amber3
 	// HUDFuelEmpty は燃料が尽きかけたときの燃料ゲージの塗り色。赤
-	HUDFuelEmpty = color.RGBA{R: 255, G: 60, B: 40, A: 255}
+	HUDFuelEmpty = colors.Red3
 	// SpecLabel は spec パネルのラベルと見出しの色
-	SpecLabel = color.RGBA{R: 255, G: 255, B: 255, A: 255}
+	SpecLabel = colors.White
 	// HUDTextOutline はテキストのアウトライン色
-	HUDTextOutline = color.RGBA{R: 0, G: 0, B: 0, A: 255}
+	HUDTextOutline = colors.Black
 	// HUDWeightDanger は重量超過時のテキスト色
-	HUDWeightDanger = color.RGBA{R: 255, G: 50, B: 50, A: 255}
+	HUDWeightDanger = colors.Red3
 	// HUDWeightWarning は重量警告時のテキスト色
-	HUDWeightWarning = color.RGBA{R: 255, G: 200, B: 0, A: 255}
+	HUDWeightWarning = colors.Amber3
+)
+
+// ========== 気温と不調の色 ==========
+
+var (
+	// HUDAmbientNeutral は快適な気温の文字色
+	HUDAmbientNeutral = colors.White
+	// HUDAmbientCool は涼しい気温の文字色
+	HUDAmbientCool = colors.Blue5
+	// HUDAmbientCold は寒さが極まった気温の文字色。HUDAmbientCool からここへ寄る
+	HUDAmbientCold = colors.Blue2
+	// HUDAmbientWarm は暖かい気温の文字色
+	HUDAmbientWarm = colors.Orange4
+	// HUDAmbientHot は暑さが極まった気温の文字色。HUDAmbientWarm からここへ寄る
+	HUDAmbientHot = colors.Red3
+	// HUDColdBadge は冷えのバッジの色
+	HUDColdBadge = colors.Blue3
+	// HUDConditionBadge は不調のバッジの色
+	HUDConditionBadge = colors.Red2
+)
+
+// ========== デバッグ表示の色 ==========
+
+var (
+	// DebugVisionCircle はデバッグ表示で視界の範囲を示す円の色
+	DebugVisionCircle = colors.Green3
 )
 
 // ========== オーバーワールド俯瞰図色 ==========
 
 var (
 	// OverworldMapGlyphText はチャンクセルに重ねる種別記号の文字色
-	OverworldMapGlyphText = color.RGBA{R: 20, G: 20, B: 24, A: 255}
+	OverworldMapGlyphText = colors.Gray1
 	// OverworldMapCubeMarker は移動拠点キューブのチャンク位置を示すマーカー色。blue_cube に寄せた水色。
-	OverworldMapCubeMarker = color.RGBA{R: 90, G: 180, B: 255, A: 255}
+	OverworldMapCubeMarker = colors.Blue4
 	// OverworldMapCubeOutline はキューブアイコンの縁取り色。地形を塗りつぶさず、アイコンだけに
 	// 暗い縁を付けてどの地形色の上でも読めるようにする
-	OverworldMapCubeOutline = color.RGBA{R: 10, G: 12, B: 16, A: 255}
+	OverworldMapCubeOutline = colors.Gray1
 	// OverworldMapUnknownGlyph は色の割り当てが無い未知記号のフォールバック色
-	OverworldMapUnknownGlyph = color.RGBA{R: 90, G: 90, B: 90, A: 255}
+	OverworldMapUnknownGlyph = colors.Gray4
 	// OverworldMapRoad はチャンクを通る道の線分色。舗装路に寄せた明るい暖灰。暗緑の荒れ地の上でも
 	// 集落の黄の上でも読めるようにする
-	OverworldMapRoad = color.RGBA{R: 205, G: 193, B: 165, A: 255}
+	OverworldMapRoad = colors.Tan4
 	// OverworldMapMarkerFront は現在地マーカーの前方(針先)の色。向いている方向を示す。
 	// 赤は羅針盤の北と誤読されるため暖色の金にする。マーカーの向きは北でなくプレイヤーの向き
-	OverworldMapMarkerFront = rgb(0xffcf50)
+	OverworldMapMarkerFront = colors.Amber3
 	// OverworldMapMarkerBack は現在地マーカーの後方(尾)の色。前方の金に対し明るいシルバーで前後を分ける
-	OverworldMapMarkerBack = rgb(0xe6e6e6)
+	OverworldMapMarkerBack = colors.Gray8
 )
 
 // ========== ステータス色 ==========
 
 var (
 	// StatusSuccess は成功色
-	StatusSuccess = rgb(0x198754)
+	StatusSuccess = colors.Green2
 	// StatusDanger は危険色
-	StatusDanger = rgb(0xdc3545)
-)
-
-// ========== 属性色 ==========
-
-var (
-	// ElementFire は炎属性色
-	ElementFire = rgb(0xc44303)
-	// ElementThunder は雷属性色
-	ElementThunder = rgb(0x4169e1)
-	// ElementChill は冷気属性色
-	ElementChill = rgb(0x00ffff)
-	// ElementPhoton は光子属性色
-	ElementPhoton = rgb(0xffff00)
+	StatusDanger = colors.Red3
 )
 
 // HealthGaugeColor は HP のように減ると悪くなるゲージの塗り色を返す。半分を境に緑から黄、黄から赤へ寄る
 func HealthGaugeColor(ratio float64) color.RGBA {
 	if ratio > 0.5 {
-		return LerpColor(HUDHealthFull, HUDHealthHalf, (1.0-ratio)*2)
+		return colors.LerpColor(HUDHealthFull, HUDHealthHalf, (1.0-ratio)*2)
 	}
-	return LerpColor(HUDHealthEmpty, HUDHealthHalf, ratio*2)
+	return colors.LerpColor(HUDHealthEmpty, HUDHealthHalf, ratio*2)
 }

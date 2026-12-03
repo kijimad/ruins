@@ -67,15 +67,6 @@ type ActionCost = int
 // Agility 敏捷性。行動順に影響する
 type Agility = int
 
-// AmbientColor 環境光の色。明るさは daylight が持ち、ここは色味だけを表す
-type AmbientColor struct {
-	B LightLevel `json:"b"`
-
-	G LightLevel `json:"g"`
-
-	R LightLevel `json:"r"`
-}
-
 // Ammo 弾薬設定
 type Ammo struct {
 	AccuracyBonus AccuracyBonus `json:"accuracyBonus"`
@@ -314,9 +305,6 @@ type ClearingStart struct {
 
 	Id EntityID `json:"id"`
 }
-
-// ColorChannel RGBA色チャネル値 (0-255)
-type ColorChannel = uint8
 
 // CombatPolicyType 戦闘ポリシー。エンティティの戦闘時の行動方針を定義する。ignore は殴られると attack へ移り、passive は殴られても戦わない
 type CombatPolicyType string
@@ -1159,7 +1147,7 @@ type FallVeil = float64
 // FatigueStage 疲労の段階。疲労の割合が from 以上の段階のうち from が最大のものになる
 type FatigueStage struct {
 	// BadgeColor HUD に出すバッジの色。省くとバッジを出さない
-	BadgeColor *RGBAColor `json:"badgeColor,omitempty"`
+	BadgeColor *PaletteColor `json:"badgeColor,omitempty"`
 
 	// CanSleep この段階で眠れるか。疲れが足りない段階は眠れない
 	CanSleep bool `json:"canSleep"`
@@ -1408,7 +1396,7 @@ type HitPoints = int
 // HungerStage 空腹の段階。満腹度の割合が from 以上の段階のうち from が最大のものになる
 type HungerStage struct {
 	// BadgeColor HUD に出すバッジの色。省くとバッジを出さない
-	BadgeColor *RGBAColor `json:"badgeColor,omitempty"`
+	BadgeColor *PaletteColor `json:"badgeColor,omitempty"`
 
 	From NeedRatio `json:"from"`
 
@@ -1658,7 +1646,7 @@ type LightRadius = int
 
 // LightSource 光源設定
 type LightSource struct {
-	Color RGBAColor `json:"color"`
+	Color PaletteColor `json:"color"`
 
 	Radius LightRadius `json:"radius"`
 }
@@ -1671,7 +1659,7 @@ type MapGlyph struct {
 	// Chunk この記号で描く、持ち主の行を持たないチャンクの種類。施設と集落とランドマークの記号は持ち主の行の id で引くので省く
 	Chunk *GlyphChunk `json:"chunk,omitempty"`
 
-	Color RGBAColor `json:"color"`
+	Color PaletteColor `json:"color"`
 
 	Glyph string `json:"glyph"`
 
@@ -1840,6 +1828,188 @@ type NutritionAmount = int
 
 // NutritionPercent 食料から得る栄養の満額に対する割合。百分率
 type NutritionPercent = int
+
+// PaletteColor パレットの色の名前。色の値は Go の widgets/theme が持つ
+type PaletteColor string
+
+// Defines values for PaletteColor.
+const (
+	PaletteColorAmber2   PaletteColor = "amber2"
+	PaletteColorAmber3   PaletteColor = "amber3"
+	PaletteColorBlack    PaletteColor = "black"
+	PaletteColorBlue2    PaletteColor = "blue2"
+	PaletteColorBlue3    PaletteColor = "blue3"
+	PaletteColorBlue4    PaletteColor = "blue4"
+	PaletteColorBlue5    PaletteColor = "blue5"
+	PaletteColorBrown1   PaletteColor = "brown1"
+	PaletteColorBrown2   PaletteColor = "brown2"
+	PaletteColorCyan3    PaletteColor = "cyan3"
+	PaletteColorGray1    PaletteColor = "gray1"
+	PaletteColorGray2    PaletteColor = "gray2"
+	PaletteColorGray3    PaletteColor = "gray3"
+	PaletteColorGray4    PaletteColor = "gray4"
+	PaletteColorGray5    PaletteColor = "gray5"
+	PaletteColorGray6    PaletteColor = "gray6"
+	PaletteColorGray7    PaletteColor = "gray7"
+	PaletteColorGray8    PaletteColor = "gray8"
+	PaletteColorGray9    PaletteColor = "gray9"
+	PaletteColorGreen1   PaletteColor = "green1"
+	PaletteColorGreen2   PaletteColor = "green2"
+	PaletteColorGreen3   PaletteColor = "green3"
+	PaletteColorGreen4   PaletteColor = "green4"
+	PaletteColorIndigo3  PaletteColor = "indigo3"
+	PaletteColorIndigo4  PaletteColor = "indigo4"
+	PaletteColorMagenta3 PaletteColor = "magenta3"
+	PaletteColorOlive2   PaletteColor = "olive2"
+	PaletteColorOlive3   PaletteColor = "olive3"
+	PaletteColorOlive4   PaletteColor = "olive4"
+	PaletteColorOrange2  PaletteColor = "orange2"
+	PaletteColorOrange3  PaletteColor = "orange3"
+	PaletteColorOrange4  PaletteColor = "orange4"
+	PaletteColorOrange5  PaletteColor = "orange5"
+	PaletteColorPeach5   PaletteColor = "peach5"
+	PaletteColorPink2    PaletteColor = "pink2"
+	PaletteColorPink3    PaletteColor = "pink3"
+	PaletteColorPurple2  PaletteColor = "purple2"
+	PaletteColorPurple3  PaletteColor = "purple3"
+	PaletteColorRed1     PaletteColor = "red1"
+	PaletteColorRed2     PaletteColor = "red2"
+	PaletteColorRed3     PaletteColor = "red3"
+	PaletteColorRed4     PaletteColor = "red4"
+	PaletteColorSlate1   PaletteColor = "slate1"
+	PaletteColorSlate2   PaletteColor = "slate2"
+	PaletteColorSlate3   PaletteColor = "slate3"
+	PaletteColorSlate4   PaletteColor = "slate4"
+	PaletteColorSlate5   PaletteColor = "slate5"
+	PaletteColorTan3     PaletteColor = "tan3"
+	PaletteColorTan4     PaletteColor = "tan4"
+	PaletteColorTeal3    PaletteColor = "teal3"
+	PaletteColorViolet3  PaletteColor = "violet3"
+	PaletteColorWhite    PaletteColor = "white"
+	PaletteColorYellow3  PaletteColor = "yellow3"
+	PaletteColorYellow5  PaletteColor = "yellow5"
+)
+
+// Valid indicates whether the value is a known member of the PaletteColor enum.
+func (e PaletteColor) Valid() bool {
+	switch e {
+	case PaletteColorAmber2:
+		return true
+	case PaletteColorAmber3:
+		return true
+	case PaletteColorBlack:
+		return true
+	case PaletteColorBlue2:
+		return true
+	case PaletteColorBlue3:
+		return true
+	case PaletteColorBlue4:
+		return true
+	case PaletteColorBlue5:
+		return true
+	case PaletteColorBrown1:
+		return true
+	case PaletteColorBrown2:
+		return true
+	case PaletteColorCyan3:
+		return true
+	case PaletteColorGray1:
+		return true
+	case PaletteColorGray2:
+		return true
+	case PaletteColorGray3:
+		return true
+	case PaletteColorGray4:
+		return true
+	case PaletteColorGray5:
+		return true
+	case PaletteColorGray6:
+		return true
+	case PaletteColorGray7:
+		return true
+	case PaletteColorGray8:
+		return true
+	case PaletteColorGray9:
+		return true
+	case PaletteColorGreen1:
+		return true
+	case PaletteColorGreen2:
+		return true
+	case PaletteColorGreen3:
+		return true
+	case PaletteColorGreen4:
+		return true
+	case PaletteColorIndigo3:
+		return true
+	case PaletteColorIndigo4:
+		return true
+	case PaletteColorMagenta3:
+		return true
+	case PaletteColorOlive2:
+		return true
+	case PaletteColorOlive3:
+		return true
+	case PaletteColorOlive4:
+		return true
+	case PaletteColorOrange2:
+		return true
+	case PaletteColorOrange3:
+		return true
+	case PaletteColorOrange4:
+		return true
+	case PaletteColorOrange5:
+		return true
+	case PaletteColorPeach5:
+		return true
+	case PaletteColorPink2:
+		return true
+	case PaletteColorPink3:
+		return true
+	case PaletteColorPurple2:
+		return true
+	case PaletteColorPurple3:
+		return true
+	case PaletteColorRed1:
+		return true
+	case PaletteColorRed2:
+		return true
+	case PaletteColorRed3:
+		return true
+	case PaletteColorRed4:
+		return true
+	case PaletteColorSlate1:
+		return true
+	case PaletteColorSlate2:
+		return true
+	case PaletteColorSlate3:
+		return true
+	case PaletteColorSlate4:
+		return true
+	case PaletteColorSlate5:
+		return true
+	case PaletteColorTan3:
+		return true
+	case PaletteColorTan4:
+		return true
+	case PaletteColorTeal3:
+		return true
+	case PaletteColorViolet3:
+		return true
+	case PaletteColorWhite:
+		return true
+	case PaletteColorYellow3:
+		return true
+	case PaletteColorYellow5:
+		return true
+	default:
+		return false
+	}
+}
+
+// PaletteColorValues は PaletteColor の値を、スキーマに書いた順に返す。
+func PaletteColorValues() []PaletteColor {
+	return []PaletteColor{PaletteColorBlack, PaletteColorGray1, PaletteColorGray2, PaletteColorGray3, PaletteColorGray4, PaletteColorGray5, PaletteColorGray6, PaletteColorGray7, PaletteColorGray8, PaletteColorGray9, PaletteColorWhite, PaletteColorSlate1, PaletteColorSlate2, PaletteColorSlate3, PaletteColorSlate4, PaletteColorSlate5, PaletteColorRed1, PaletteColorRed2, PaletteColorRed3, PaletteColorRed4, PaletteColorOrange2, PaletteColorOrange3, PaletteColorOrange4, PaletteColorOrange5, PaletteColorAmber2, PaletteColorAmber3, PaletteColorYellow3, PaletteColorYellow5, PaletteColorOlive2, PaletteColorOlive3, PaletteColorOlive4, PaletteColorGreen1, PaletteColorGreen2, PaletteColorGreen3, PaletteColorGreen4, PaletteColorTeal3, PaletteColorCyan3, PaletteColorBlue2, PaletteColorBlue3, PaletteColorBlue4, PaletteColorBlue5, PaletteColorIndigo3, PaletteColorIndigo4, PaletteColorViolet3, PaletteColorPurple2, PaletteColorPurple3, PaletteColorMagenta3, PaletteColorPink2, PaletteColorPink3, PaletteColorPeach5, PaletteColorBrown1, PaletteColorBrown2, PaletteColorTan3, PaletteColorTan4}
+}
 
 // PassCost 上へ移るときに標準の移動に足す移動コスト
 type PassCost = int
@@ -2123,17 +2293,6 @@ type ProvidesHealing struct {
 	Ratio HealRatio `json:"ratio"`
 
 	ValueType HealingValueType `json:"valueType"`
-}
-
-// RGBAColor RGBA色
-type RGBAColor struct {
-	A ColorChannel `json:"a"`
-
-	B ColorChannel `json:"b"`
-
-	G ColorChannel `json:"g"`
-
-	R ColorChannel `json:"r"`
 }
 
 // RandInt 乱数で決める数。base に 0 以上 spread 未満の乱数を足す
@@ -2949,7 +3108,8 @@ type TileTempModifier = int
 // TimeOfDay 時間帯の表示名、世界温度への加算、地上の日照の明るさと環境光の色。
 // 明るさと色は時間帯の中心の値で、間は隣の時間帯の値と線形に補間する
 type TimeOfDay struct {
-	AmbientColor AmbientColor `json:"ambientColor"`
+	// AmbientColor 環境光の色。明るさは daylight が持ち、ここは色味だけを表す
+	AmbientColor PaletteColor `json:"ambientColor"`
 
 	Daylight LightLevel `json:"daylight"`
 

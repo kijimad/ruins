@@ -1,9 +1,9 @@
 package raw
 
 import (
-	"image/color"
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -134,16 +134,16 @@ func TestNewNeedDefs_実データ(t *testing.T) {
 
 	assert.Equal(t, gc.NeedDefs{
 		Hunger: []gc.HungerStage{
-			{Level: rawschema.HungerStageIdSatiated, Name: "Full", From: 0.95, ReachedLog: "%s is now full.", Badge: &color.RGBA{100, 200, 100, 255}},
+			{Level: rawschema.HungerStageIdSatiated, Name: "Full", From: 0.95, ReachedLog: "%s is now full.", Badge: new(colors.Green4)},
 			{Level: rawschema.HungerStageIdNormal, Name: "Normal", From: 0.66},
-			{Level: rawschema.HungerStageIdHungry, Name: "Hungry", From: 0.33, Condition: gc.SeverityMinor, Badge: &color.RGBA{255, 200, 0, 255}},
-			{Level: rawschema.HungerStageIdStarving, Name: "Starving", From: 0, Condition: gc.SeverityMedium, WakesSleeper: true, Badge: &color.RGBA{255, 50, 50, 255}},
+			{Level: rawschema.HungerStageIdHungry, Name: "Hungry", From: 0.33, Condition: gc.SeverityMinor, Badge: new(colors.Amber3)},
+			{Level: rawschema.HungerStageIdStarving, Name: "Starving", From: 0, Condition: gc.SeverityMedium, WakesSleeper: true, Badge: new(colors.Red3)},
 		},
 		Fatigue: []gc.FatigueStage{
 			{Level: rawschema.FatigueStageIdRested, Name: "Rested", From: 0},
 			{Level: rawschema.FatigueStageIdNormal, Name: "Normal", From: 0.3, CanSleep: true},
-			{Level: rawschema.FatigueStageIdTired, Name: "Tired", From: 0.5, Condition: gc.SeverityMinor, CanSleep: true, Badge: &color.RGBA{255, 200, 0, 255}},
-			{Level: rawschema.FatigueStageIdExhausted, Name: "Exhausted", From: 0.8, Condition: gc.SeverityMedium, CanSleep: true, Badge: &color.RGBA{255, 50, 50, 255}},
+			{Level: rawschema.FatigueStageIdTired, Name: "Tired", From: 0.5, Condition: gc.SeverityMinor, CanSleep: true, Badge: new(colors.Amber3)},
+			{Level: rawschema.FatigueStageIdExhausted, Name: "Exhausted", From: 0.8, Condition: gc.SeverityMedium, CanSleep: true, Badge: new(colors.Red3)},
 		},
 		Freshness: []gc.FreshnessDef{
 			{Level: rawschema.Fresh, From: 0, Name: "Fresh", NutritionPercent: 100, EatLog: "%s ate fresh %s."},
@@ -160,12 +160,12 @@ func TestNewCalendarDefs_実データ(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, gc.CalendarDefs{
 		TimesOfDay: [gc.NumTimeOfDay]gc.TimeOfDayDef{
-			gc.TimeDawn:     {Name: "Dawn", TempModifier: 0, Daylight: 0.15, AmbientColor: [3]float64{1.0, 0.80, 0.72}},
-			gc.TimeMorning:  {Name: "Morning", TempModifier: 5, Daylight: 0.72, AmbientColor: [3]float64{1.0, 0.96, 0.90}},
-			gc.TimeDay:      {Name: "Noon", TempModifier: 10, Daylight: 0.95, AmbientColor: [3]float64{1.0, 1.0, 1.0}},
-			gc.TimeEvening:  {Name: "Evening", TempModifier: 5, Daylight: 0.4, AmbientColor: [3]float64{1.0, 0.72, 0.52}},
-			gc.TimeNight:    {Name: "Night", TempModifier: -5, Daylight: 0.04, AmbientColor: [3]float64{0.55, 0.60, 0.85}},
-			gc.TimeMidnight: {Name: "Midnight", TempModifier: -10, Daylight: 0.03, AmbientColor: [3]float64{0.42, 0.48, 0.78}},
+			gc.TimeDawn:     {Name: "Dawn", TempModifier: 0, Daylight: 0.15, AmbientColor: colors.Float3(colors.Peach5)},
+			gc.TimeMorning:  {Name: "Morning", TempModifier: 5, Daylight: 0.72, AmbientColor: colors.Float3(colors.Yellow5)},
+			gc.TimeDay:      {Name: "Noon", TempModifier: 10, Daylight: 0.95, AmbientColor: colors.Float3(colors.White)},
+			gc.TimeEvening:  {Name: "Evening", TempModifier: 5, Daylight: 0.4, AmbientColor: colors.Float3(colors.Orange5)},
+			gc.TimeNight:    {Name: "Night", TempModifier: -5, Daylight: 0.04, AmbientColor: colors.Float3(colors.Indigo4)},
+			gc.TimeMidnight: {Name: "Midnight", TempModifier: -10, Daylight: 0.03, AmbientColor: colors.Float3(colors.Indigo3)},
 		},
 		Seasons: [gc.NumSeason]gc.SeasonDef{
 			gc.SeasonSpring: {Name: "Spring", Temp: 5},

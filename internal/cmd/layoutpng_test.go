@@ -26,11 +26,12 @@ func TestRenderLayout_地形と設置物とNPCを塗る(t *testing.T) {
 	}
 
 	img := renderLayout(cells, 8)
+	floor, wall := color.NRGBA(terrainColors[0]), color.NRGBA(terrainColors[1])
 
 	assert.Equal(t, image.Rect(0, 0, 16, 16), img.Bounds())
-	assert.Equal(t, terrainColor("floor"), img.NRGBAAt(0, 0))
-	assert.Equal(t, terrainColor("wall"), img.NRGBAAt(0, 8))
-	assert.Equal(t, terrainColor("floor"), img.NRGBAAt(8, 0), "設置物はマスの内側だけに描く")
+	assert.Equal(t, floor, img.NRGBAAt(0, 0))
+	assert.Equal(t, wall, img.NRGBAAt(0, 8))
+	assert.Equal(t, floor, img.NRGBAAt(8, 0), "設置物はマスの内側だけに描く")
 	assert.Equal(t, propColor, img.NRGBAAt(12, 4))
 	assert.Equal(t, npcColor, img.NRGBAAt(12, 12))
 }
@@ -38,13 +39,12 @@ func TestRenderLayout_地形と設置物とNPCを塗る(t *testing.T) {
 func TestRenderLayout_マスサイズに応じて境界が変わる(t *testing.T) {
 	t.Parallel()
 
-	require.NotEqual(t, terrainColor("floor"), terrainColor("wall"), "境界の両側を区別できる地形を選ぶ")
 	cells := [][]maptemplate.MapCell{{{Terrain: "floor"}, {Terrain: "wall"}}}
 	img := renderLayout(cells, 3)
 
 	assert.Equal(t, image.Rect(0, 0, 6, 3), img.Bounds())
-	assert.Equal(t, terrainColor("floor"), img.NRGBAAt(2, 0))
-	assert.Equal(t, terrainColor("wall"), img.NRGBAAt(3, 0))
+	assert.Equal(t, color.NRGBA(terrainColors[0]), img.NRGBAAt(2, 0))
+	assert.Equal(t, color.NRGBA(terrainColors[1]), img.NRGBAAt(3, 0))
 }
 
 func TestWriteLegend_地形の名前の順に色を書く(t *testing.T) {
@@ -54,7 +54,7 @@ func TestWriteLegend_地形の名前の順に色を書く(t *testing.T) {
 	var b bytes.Buffer
 	require.NoError(t, writeLegend(&b, cells))
 
-	f, w := terrainColor("floor"), terrainColor("wall")
+	f, w := terrainColors[0], terrainColors[1]
 	want := "#" + hex(f.R) + hex(f.G) + hex(f.B) + " floor\n#" + hex(w.R) + hex(w.G) + hex(w.B) + " wall\n"
 	assert.Equal(t, want, b.String())
 }
@@ -147,4 +147,21 @@ func TestRunLayoutPNG_実データのレイアウトをPNGと凡例に書き出�
 	var legend bytes.Buffer
 	require.NoError(t, writeLegend(&legend, wantCells))
 	assert.Equal(t, legend.String(), buf.String())
+}
+
+func TestTerrainColorsOf_図に出る地形の色は重ならない(t *testing.T) {
+	t.Parallel()
+
+	row := make([]maptemplate.MapCell, 0, len(terrainColors))
+	for i := range terrainColors {
+		row = append(row, maptemplate.MapCell{Terrain: string(rune('a' + i))})
+	}
+	colors := terrainColorsOf([][]maptemplate.MapCell{row})
+
+	seen := map[color.NRGBA]string{}
+	for name, c := range colors {
+		require.NotContains(t, seen, c, "%s と %s が同じ色", name, seen[c])
+		seen[c] = name
+	}
+	assert.Len(t, seen, len(terrainColors))
 }
