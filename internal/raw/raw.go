@@ -1222,12 +1222,13 @@ func NewSkillDefs(raws rawschema.Raws) (gc.SkillDefs, error) {
 // 表が enum の全値を持つことはテストで確かめる
 var (
 	weatherKinds = map[rawschema.WeatherId]gc.WeatherKind{
-		rawschema.Clear:    gc.WeatherClear,
-		rawschema.Cloudy:   gc.WeatherCloudy,
-		rawschema.Rain:     gc.WeatherRain,
-		rawschema.Snow:     gc.WeatherSnow,
-		rawschema.Blizzard: gc.WeatherBlizzard,
-		rawschema.ColdSnap: gc.WeatherColdSnap,
+		rawschema.Clear:        gc.WeatherClear,
+		rawschema.Cloudy:       gc.WeatherCloudy,
+		rawschema.Rain:         gc.WeatherRain,
+		rawschema.Thunderstorm: gc.WeatherThunderstorm,
+		rawschema.Snow:         gc.WeatherSnow,
+		rawschema.Blizzard:     gc.WeatherBlizzard,
+		rawschema.ColdSnap:     gc.WeatherColdSnap,
 	}
 	seasons = map[rawschema.SeasonId]gc.Season{
 		rawschema.Spring: gc.SeasonSpring,
@@ -1281,6 +1282,9 @@ func NewWeatherDefs(raws rawschema.Raws) gc.WeatherDefs {
 		}
 		if f := row.Fall; f != nil {
 			def.Fall = gc.WeatherFall{Shape: f.Shape, Count: f.Count, Speed: f.Speed, Drift: f.Drift, Veil: f.Veil}
+		}
+		if f := row.Flash; f != nil {
+			def.Flash = gc.WeatherFlash{Interval: f.Interval, Strength: f.Strength}
 		}
 		kinds[weatherKinds[row.Id]] = def
 	}

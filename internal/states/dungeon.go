@@ -293,7 +293,7 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 	// 時間帯の色は vision の環境光として per-tile に効く。全画面フィルタは松明で照らした
 	// タイルまで暗くするので掛けない。HUD レイヤは screen へ等倍で描き読みやすさを保つ
 	return drawRenderers(world, screen,
-		&gs.WeatherFallSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{})
+		&gs.WeatherScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{})
 }
 
 // drawRenderers は登録済みのレンダラを順に target へ描く。未登録のものは飛ばす。

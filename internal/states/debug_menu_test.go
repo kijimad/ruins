@@ -49,6 +49,6 @@ func TestDebugMenuChoices_天候を切り替える(t *testing.T) {
 		}
 	}
 
-	assert.Equal(t, []string{"Set weather: Clear", "Set weather: Cloudy", "Set weather: Rain", "Set weather: Snow", "Set weather: Blizzard", "Set weather: Cold snap"}, labels)
+	assert.Equal(t, []string{"Set weather: Clear", "Set weather: Cloudy", "Set weather: Rain", "Set weather: Thunderstorm", "Set weather: Snow", "Set weather: Blizzard", "Set weather: Cold snap"}, labels)
 	assert.Equal(t, gc.Weather{Current: gc.WeatherBlizzard, UntilTurn: consts.Turn(1000 + 900)}, *query.GetWeather(world))
 }

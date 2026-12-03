@@ -27,6 +27,8 @@ const (
 	WeatherCloudy
 	// WeatherRain は雨。氷点下でない降水。やや冷えて視程が落ちる。将来は水濡れを付ける
 	WeatherRain
+	// WeatherThunderstorm は雷雨。強い雨が斜めに降り、ときどき稲光が走る。雨より冷えて視程が落ちる
+	WeatherThunderstorm
 	// WeatherSnow は雪。やや寒く視程がやや落ちる
 	WeatherSnow
 	// WeatherBlizzard は吹雪。強い寒さと大幅な視程低下

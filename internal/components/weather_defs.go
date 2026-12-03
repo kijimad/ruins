@@ -14,6 +14,7 @@ type WeatherDef struct {
 	SpellTurnsMax int                // スペルの基準長の上限。ターン
 	SeasonWeights [NumSeason]float64 // Season の並びごとの出やすさ
 	Fall          WeatherFall
+	Flash         WeatherFlash
 }
 
 // WeatherFall は天候で画面に降る粒。Count が0なら降らない
@@ -28,4 +29,10 @@ type WeatherFall struct {
 // WeatherDefs は天候の種類ごとの定義の表。読み込み時に raw から1度だけ組み立て、以後は変えない
 type WeatherDefs struct {
 	Kinds [NumWeatherKind]WeatherDef
+}
+
+// WeatherFlash は天候で画面が一瞬白く光る稲光。Interval が0なら光らない
+type WeatherFlash struct {
+	Interval int     // この数のフレームごとに1度光る
+	Strength float64 // 画面を白くする濃さ
 }

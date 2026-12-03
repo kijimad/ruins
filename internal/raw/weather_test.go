@@ -16,7 +16,7 @@ func makeWeatherRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 	seasons := func() []rawschema.WeatherSeasonWeight {
 		return []rawschema.WeatherSeasonWeight{{Id: rawschema.Spring, Weight: 1}, {Id: rawschema.Summer, Weight: 1}, {Id: rawschema.Autumn, Weight: 1}, {Id: rawschema.Winter, Weight: 1}}
 	}
-	ids := []rawschema.WeatherId{rawschema.Clear, rawschema.Cloudy, rawschema.Rain, rawschema.Snow, rawschema.Blizzard, rawschema.ColdSnap}
+	ids := []rawschema.WeatherId{rawschema.Clear, rawschema.Cloudy, rawschema.Rain, rawschema.Thunderstorm, rawschema.Snow, rawschema.Blizzard, rawschema.ColdSnap}
 	weathers := make([]rawschema.Weather, 0, len(ids))
 	for _, id := range ids {
 		weathers = append(weathers, rawschema.Weather{Id: id, SpellTurnsMin: 100, SpellTurnsMax: 200, Seasons: seasons()})
@@ -115,12 +115,13 @@ func TestNewWeatherDefs_実データ(t *testing.T) {
 		got[gc.WeatherKind(k)] = defs.Kinds[gc.WeatherKind(k)]
 	}
 	assert.Equal(t, map[gc.WeatherKind]gc.WeatherDef{
-		gc.WeatherClear:    {Name: "Clear", Effect: gc.WeatherEffect{TempModifier: 2, VisionDelta: 0}, Severity: 0, SpellTurnsMin: 2250, SpellTurnsMax: 4500, SeasonWeights: [gc.NumSeason]float64{1.4, 1.8, 1.1, 0.6}},
-		gc.WeatherCloudy:   {Name: "Cloudy", Effect: gc.WeatherEffect{TempModifier: 0, VisionDelta: 0}, Severity: 0, SpellTurnsMin: 1500, SpellTurnsMax: 3000, SeasonWeights: [gc.NumSeason]float64{1.2, 1.0, 1.2, 0.9}},
-		gc.WeatherRain:     {Name: "Rain", Effect: gc.WeatherEffect{TempModifier: -2, VisionDelta: -6}, Severity: 0, SpellTurnsMin: 750, SpellTurnsMax: 2250, SeasonWeights: [gc.NumSeason]float64{0.9, 1.1, 0.8, 0.2}, Fall: gc.WeatherFall{Shape: rawschema.Streak, Count: 160, Speed: 9, Drift: 1.5, Veil: 0}},
-		gc.WeatherSnow:     {Name: "Snow", Effect: gc.WeatherEffect{TempModifier: -3, VisionDelta: -10}, Severity: 1, SpellTurnsMin: 1200, SpellTurnsMax: 2250, SeasonWeights: [gc.NumSeason]float64{0.8, 0.3, 1.0, 1.3}, Fall: gc.WeatherFall{Shape: rawschema.Flake, Count: 220, Speed: 1.2, Drift: 0.4, Veil: 0}},
-		gc.WeatherBlizzard: {Name: "Blizzard", Effect: gc.WeatherEffect{TempModifier: -8, VisionDelta: -28}, Severity: 2, SpellTurnsMin: 450, SpellTurnsMax: 900, SeasonWeights: [gc.NumSeason]float64{0.3, 0.1, 0.5, 1.2}, Fall: gc.WeatherFall{Shape: rawschema.Flake, Count: 500, Speed: 3.5, Drift: 5, Veil: 0.25}},
-		gc.WeatherColdSnap: {Name: "Cold snap", Effect: gc.WeatherEffect{TempModifier: -15, VisionDelta: 0}, Severity: 2, SpellTurnsMin: 1500, SpellTurnsMax: 3000, SeasonWeights: [gc.NumSeason]float64{0.1, 0.0, 0.2, 0.8}},
+		gc.WeatherClear:        {Name: "Clear", Effect: gc.WeatherEffect{TempModifier: 2, VisionDelta: 0}, Severity: 0, SpellTurnsMin: 2250, SpellTurnsMax: 4500, SeasonWeights: [gc.NumSeason]float64{1.4, 1.8, 1.1, 0.6}},
+		gc.WeatherCloudy:       {Name: "Cloudy", Effect: gc.WeatherEffect{TempModifier: 0, VisionDelta: 0}, Severity: 0, SpellTurnsMin: 1500, SpellTurnsMax: 3000, SeasonWeights: [gc.NumSeason]float64{1.2, 1.0, 1.2, 0.9}},
+		gc.WeatherRain:         {Name: "Rain", Effect: gc.WeatherEffect{TempModifier: -2, VisionDelta: -6}, Severity: 0, SpellTurnsMin: 750, SpellTurnsMax: 2250, SeasonWeights: [gc.NumSeason]float64{0.9, 1.1, 0.8, 0.2}, Fall: gc.WeatherFall{Shape: rawschema.Streak, Count: 70, Speed: 9, Drift: 1.5, Veil: 0}},
+		gc.WeatherThunderstorm: {Name: "Thunderstorm", Effect: gc.WeatherEffect{TempModifier: -4, VisionDelta: -14}, Severity: 0, SpellTurnsMin: 300, SpellTurnsMax: 900, SeasonWeights: [gc.NumSeason]float64{0.3, 0.6, 0.3, 0.0}, Fall: gc.WeatherFall{Shape: rawschema.Streak, Count: 70, Speed: 14, Drift: 4, Veil: 0}, Flash: gc.WeatherFlash{Interval: 360, Strength: 0.6}},
+		gc.WeatherSnow:         {Name: "Snow", Effect: gc.WeatherEffect{TempModifier: -3, VisionDelta: -10}, Severity: 1, SpellTurnsMin: 1200, SpellTurnsMax: 2250, SeasonWeights: [gc.NumSeason]float64{0.8, 0.3, 1.0, 1.3}, Fall: gc.WeatherFall{Shape: rawschema.Flake, Count: 90, Speed: 1.2, Drift: 0.4, Veil: 0}},
+		gc.WeatherBlizzard:     {Name: "Blizzard", Effect: gc.WeatherEffect{TempModifier: -8, VisionDelta: -28}, Severity: 2, SpellTurnsMin: 450, SpellTurnsMax: 900, SeasonWeights: [gc.NumSeason]float64{0.3, 0.1, 0.5, 1.2}, Fall: gc.WeatherFall{Shape: rawschema.Flake, Count: 220, Speed: 3.5, Drift: 5, Veil: 0.25}},
+		gc.WeatherColdSnap:     {Name: "Cold snap", Effect: gc.WeatherEffect{TempModifier: -15, VisionDelta: 0}, Severity: 2, SpellTurnsMin: 1500, SpellTurnsMax: 3000, SeasonWeights: [gc.NumSeason]float64{0.1, 0.0, 0.2, 0.8}},
 	}, got)
 }
 

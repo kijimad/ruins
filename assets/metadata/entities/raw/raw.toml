@@ -25692,7 +25692,7 @@
   tempModifier = -2
   visionDelta = -6
   [weathers.fall]
-    count = 160
+    count = 70
     drift = 1.5
     shape = "streak"
     speed = 9
@@ -25715,6 +25715,40 @@
     weight = 0.2
 
 [[weathers]]
+  id = "thunderstorm"
+  name = "Thunderstorm"
+  severity = 0
+  spellTurnsMax = 900
+  spellTurnsMin = 300
+  tempModifier = -4
+  visionDelta = -14
+  [weathers.fall]
+    count = 70
+    drift = 4
+    shape = "streak"
+    speed = 14
+    veil = 0
+  [weathers.flash]
+    interval = 360
+    strength = 0.6
+
+  [[weathers.seasons]]
+    id = "spring"
+    weight = 0.3
+
+  [[weathers.seasons]]
+    id = "summer"
+    weight = 0.6
+
+  [[weathers.seasons]]
+    id = "autumn"
+    weight = 0.3
+
+  [[weathers.seasons]]
+    id = "winter"
+    weight = 0.0
+
+[[weathers]]
   id = "snow"
   name = "Snow"
   severity = 1
@@ -25723,7 +25757,7 @@
   tempModifier = -3
   visionDelta = -10
   [weathers.fall]
-    count = 220
+    count = 90
     drift = 0.4
     shape = "flake"
     speed = 1.2
@@ -25754,7 +25788,7 @@
   tempModifier = -8
   visionDelta = -28
   [weathers.fall]
-    count = 500
+    count = 220
     drift = 5
     shape = "flake"
     speed = 3.5

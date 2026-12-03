@@ -577,6 +577,24 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
+	// Overworld_Rain は Overworld_2_Day の天候だけを雨にして撮る。屋外に立つので画面に雨の筋が降る
+	{
+		name: "Overworld_Rain",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			query.GetWeather(world).Current = gc.WeatherRain
+			return overworldAtTurn(625)(world)
+		},
+		steps: []replayStep{{shot: true}},
+	},
+	// Overworld_Thunderstorm は Overworld_2_Day の天候だけを雷雨にして撮る。雨の筋が雨より強く斜めに降る
+	{
+		name: "Overworld_Thunderstorm",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			query.GetWeather(world).Current = gc.WeatherThunderstorm
+			return overworldAtTurn(625)(world)
+		},
+		steps: []replayStep{{shot: true}},
+	},
 	// Overworld_Snow は Overworld_2_Day の天候だけを雪にして撮る。屋外に立つので画面に雪の粒が降る
 	{
 		name: "Overworld_Snow",

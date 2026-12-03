@@ -71,7 +71,7 @@ func InitializeSystems(world w.World) (map[string]w.Updater, map[string]w.Render
 	renderSpriteSystem := NewRenderSpriteSystem()
 	renderers[renderSpriteSystem.String()] = renderSpriteSystem
 
-	weatherFallSystem := &WeatherFallSystem{}
+	weatherFallSystem := &WeatherScreenSystem{}
 	renderers[weatherFallSystem.String()] = weatherFallSystem
 
 	// HUDRenderingSystem は Updater と Renderer の両方を実装

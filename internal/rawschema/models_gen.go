@@ -1228,6 +1228,12 @@ type Fire struct {
 // FireStarter 火種設定。所持していると隣接タイルの燃焼物に火をつけられる道具を表す
 type FireStarter = map[string]interface{}
 
+// FlashInterval 稲光の間隔。この数のフレームごとに1度、どこかで光る
+type FlashInterval = int
+
+// FlashStrength 稲光で画面を白くする濃さ
+type FlashStrength = float64
+
 // Foliage タイルの植生の表。raw の foliageEffects の行で、植生がタイルの気温に足す補正を持つ。植生を足すときは raw にこの表の行を1つ足す
 type Foliage struct {
 	Id FoliageId `json:"id"`
@@ -3087,6 +3093,8 @@ type Wearable struct {
 type Weather struct {
 	Fall *WeatherFall `json:"fall,omitempty"`
 
+	Flash *WeatherFlash `json:"flash,omitempty"`
+
 	Id WeatherId `json:"id"`
 
 	Name EntityName `json:"name"`
@@ -3117,17 +3125,25 @@ type WeatherFall struct {
 	Veil FallVeil `json:"veil"`
 }
 
+// WeatherFlash 天候で画面が一瞬白く光る稲光。無い天候は光らない
+type WeatherFlash struct {
+	Interval FlashInterval `json:"interval"`
+
+	Strength FlashStrength `json:"strength"`
+}
+
 // WeatherId 天候の種類
 type WeatherId string
 
 // Defines values for WeatherId.
 const (
-	Blizzard WeatherId = "blizzard"
-	Clear    WeatherId = "clear"
-	Cloudy   WeatherId = "cloudy"
-	ColdSnap WeatherId = "cold_snap"
-	Rain     WeatherId = "rain"
-	Snow     WeatherId = "snow"
+	Blizzard     WeatherId = "blizzard"
+	Clear        WeatherId = "clear"
+	Cloudy       WeatherId = "cloudy"
+	ColdSnap     WeatherId = "cold_snap"
+	Rain         WeatherId = "rain"
+	Snow         WeatherId = "snow"
+	Thunderstorm WeatherId = "thunderstorm"
 )
 
 // Valid indicates whether the value is a known member of the WeatherId enum.
@@ -3145,6 +3161,8 @@ func (e WeatherId) Valid() bool {
 		return true
 	case Snow:
 		return true
+	case Thunderstorm:
+		return true
 	default:
 		return false
 	}
@@ -3152,7 +3170,7 @@ func (e WeatherId) Valid() bool {
 
 // WeatherIdValues は WeatherId の値を、スキーマに書いた順に返す。
 func WeatherIdValues() []WeatherId {
-	return []WeatherId{Clear, Cloudy, Rain, Snow, Blizzard, ColdSnap}
+	return []WeatherId{Clear, Cloudy, Rain, Thunderstorm, Snow, Blizzard, ColdSnap}
 }
 
 // WeatherSeasonWeight 季節ごとの天候の出やすさ

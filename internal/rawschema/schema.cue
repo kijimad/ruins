@@ -1956,10 +1956,11 @@ import (
 	spellTurnsMax!: #SpellTurns
 	seasons!:       [...#WeatherSeasonWeight]
 	fall?:          #WeatherFall
+	flash?:         #WeatherFlash
 }
 
 // 天候の種類
-#WeatherId: "clear" | "cloudy" | "rain" | "snow" | "blizzard" | "cold_snap"
+#WeatherId: "clear" | "cloudy" | "rain" | "thunderstorm" | "snow" | "blizzard" | "cold_snap"
 
 // 季節ごとの天候の出やすさ
 #WeatherSeasonWeight: {
@@ -1984,6 +1985,18 @@ import (
 	drift!: #FallDrift
 	veil!:  #FallVeil
 }
+
+// 天候で画面が一瞬白く光る稲光。無い天候は光らない
+#WeatherFlash: {
+	interval!: #FlashInterval
+	strength!: #FlashStrength
+}
+
+// 稲光の間隔。この数のフレームごとに1度、どこかで光る
+#FlashInterval: int & >=60 & <=36000
+
+// 稲光で画面を白くする濃さ
+#FlashStrength: number & >0 & <=1
 
 // 粒の形。flake は四角い雪の粒、streak は落ちる向きに伸びた雨の筋
 #FallShape: "flake" | "streak"

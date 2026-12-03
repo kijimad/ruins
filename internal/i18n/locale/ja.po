@@ -917,6 +917,9 @@ msgstr "曇り"
 msgid "Rain"
 msgstr "雨"
 
+msgid "Thunderstorm"
+msgstr "雷雨"
+
 msgid "Snow"
 msgstr "雪"
 
