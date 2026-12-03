@@ -1,18 +1,25 @@
 package colors
 
-import "image/color"
+import (
+	"image/color"
+	"math"
+)
 
 // rgb は 0xRRGGBB から不透明な色を作る
 func rgb(v uint64) color.RGBA {
 	return color.RGBA{R: uint8(v >> 16), G: uint8(v >> 8), B: uint8(v), A: 0xff}
 }
 
-// LerpColor は2色を t (0..1) で線形補間する。ゲージの塗りや気温表示の色を比率で連続に変えるのに使う。
-// t は 0..1 に収める。外れた t で uint8 が折り返し、別の色になるのを防ぐ
+// LerpColor は2色を t で線形補間する。t は 0 で a、1 で b になり、不透明さも補間する。
+// ゲージの塗りや気温表示の色を比率で連続に変えるのに使う。
+// t は 0 から 1 に収め、NaN は 0 とみなす。外れた t で uint8 が折り返し、別の色になるのを防ぐ
 func LerpColor(a, b color.RGBA, t float64) color.RGBA {
+	if math.IsNaN(t) {
+		t = 0
+	}
 	t = min(max(t, 0), 1)
 	lerp := func(x, y uint8) uint8 { return uint8(float64(x) + (float64(y)-float64(x))*t) }
-	return color.RGBA{lerp(a.R, b.R), lerp(a.G, b.G), lerp(a.B, b.B), 255}
+	return color.RGBA{lerp(a.R, b.R), lerp(a.G, b.G), lerp(a.B, b.B), lerp(a.A, b.A)}
 }
 
 // パレットはゲームで使う色の全て。ほかの色は、ここの色に不透明さを変えるか、2色の間を補間して作る。

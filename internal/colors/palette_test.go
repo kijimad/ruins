@@ -5,6 +5,7 @@ import (
 	"go/parser"
 	"go/token"
 	"image/color"
+	"math"
 	"strconv"
 	"strings"
 	"testing"
@@ -66,28 +67,33 @@ func TestLerpColor(t *testing.T) {
 	a := color.RGBA{R: 0, G: 0, B: 0, A: 100}
 	b := color.RGBA{R: 100, G: 200, B: 50, A: 50}
 
-	t.Run("tが0ならaをそのまま返すが不透明度は255になる", func(t *testing.T) {
+	t.Run("tが0ならaをそのまま返す", func(t *testing.T) {
 		t.Parallel()
-		assert.Equal(t, color.RGBA{R: 0, G: 0, B: 0, A: 255}, colors.LerpColor(a, b, 0))
+		assert.Equal(t, a, colors.LerpColor(a, b, 0))
 	})
 
-	t.Run("tが1ならbをそのまま返すが不透明度は255になる", func(t *testing.T) {
+	t.Run("tが1ならbをそのまま返す", func(t *testing.T) {
 		t.Parallel()
-		assert.Equal(t, color.RGBA{R: 100, G: 200, B: 50, A: 255}, colors.LerpColor(a, b, 1))
+		assert.Equal(t, b, colors.LerpColor(a, b, 1))
 	})
 
 	t.Run("tが0より小さければaに収める", func(t *testing.T) {
 		t.Parallel()
-		assert.Equal(t, color.RGBA{R: 0, G: 0, B: 0, A: 255}, colors.LerpColor(a, b, -0.5))
+		assert.Equal(t, a, colors.LerpColor(a, b, -0.5))
 	})
 
 	t.Run("tが1より大きければbに収める", func(t *testing.T) {
 		t.Parallel()
-		assert.Equal(t, color.RGBA{R: 100, G: 200, B: 50, A: 255}, colors.LerpColor(a, b, 1.5))
+		assert.Equal(t, b, colors.LerpColor(a, b, 1.5))
 	})
 
-	t.Run("tが中間なら各チャンネルを線形補間する", func(t *testing.T) {
+	t.Run("tが中間なら不透明さも含めて各チャンネルを線形補間する", func(t *testing.T) {
 		t.Parallel()
-		assert.Equal(t, color.RGBA{R: 50, G: 100, B: 25, A: 255}, colors.LerpColor(a, b, 0.5))
+		assert.Equal(t, color.RGBA{R: 50, G: 100, B: 25, A: 75}, colors.LerpColor(a, b, 0.5))
+	})
+
+	t.Run("tがNaNならaを返す", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, a, colors.LerpColor(a, b, math.NaN()))
 	})
 }

@@ -2,6 +2,7 @@ package lintrule_test
 
 import (
 	"go/ast"
+	"go/constant"
 	"go/parser"
 	"go/token"
 	"os"
@@ -81,6 +82,12 @@ func TestColorLiterals(t *testing.T) {
 		{"別の色から組むのは適合", `_ = color.RGBA{c.R, c.G, c.B, alpha}`, 0},
 		{"テーマの名前は適合", `_ = theme.TextPrimary`, 0},
 		{"色を掛けない恒等の配列は適合", `var tintColor = [3]float64{1, 1, 1}`, 0},
+		{"字面が違っても値がそろう恒等の配列は適合", `var tintColor = [3]float64{1, 1.0, 1}`, 0},
+		{"符号を付けた要素の配列も違反", `var warmTint = [3]float64{-0.1, 0.8, 0.6}`, 1},
+		{"型の変換で包んだ要素の配列も違反", `var fogColor = [3]float32{float32(0.7), 0.8, 0.9}`, 1},
+		{"長さを ... で書いた配列も違反", `var rimColor = [...]float64{0.3, 0.6, 1.0}`, 1},
+		{"構造体の色の名前の欄に書いても違反", `_ = Light{Tint: [3]float64{1, 0.8, 0.6}}`, 1},
+		{"欄への代入も違反", `s.tintColor = [3]float64{1, 0.8, 0.6}`, 1},
 		{"色でない名前の配列は適合", `var alpha = [4]float64{0, 0, 1, 1}`, 0},
 		{"color の型を名指すだけは適合", `var c color.RGBA`, 0},
 	}
@@ -138,10 +145,13 @@ func colorLiterals(f *ast.File) []token.Pos {
 				if i >= len(n.Lhs) {
 					break
 				}
-				id, ok := n.Lhs[i].(*ast.Ident)
-				if ok && colorName.MatchString(id.Name) && isConstFloatColor(v) {
+				if name, ok := exprName(n.Lhs[i]); ok && colorName.MatchString(name) && isConstFloatColor(v) {
 					found = append(found, v.Pos())
 				}
+			}
+		case *ast.KeyValueExpr:
+			if key, ok := n.Key.(*ast.Ident); ok && colorName.MatchString(key.Name) && isConstFloatColor(n.Value) {
+				found = append(found, n.Value.Pos())
 			}
 		}
 		return true
@@ -244,25 +254,82 @@ func isConstExpr(e ast.Expr) bool {
 // 全てが同じ値の配列は、色を掛けない恒等や灰色の初期値なので対象にしない
 func isConstFloatColor(e ast.Expr) bool {
 	lit, ok := e.(*ast.CompositeLit)
-	if !ok {
+	if !ok || len(lit.Elts) < 3 || len(lit.Elts) > 4 {
 		return false
 	}
 	at, ok := lit.Type.(*ast.ArrayType)
 	if !ok {
 		return false
 	}
-	size, ok := at.Len.(*ast.BasicLit)
-	elem, ok2 := at.Elt.(*ast.Ident)
-	if !ok || !ok2 || (size.Value != "3" && size.Value != "4") || (elem.Name != "float64" && elem.Name != "float32") {
+	elem, ok := at.Elt.(*ast.Ident)
+	if !ok || (elem.Name != "float64" && elem.Name != "float32") {
 		return false
 	}
-	values := map[string]bool{}
+	// 長さは 3 か 4 を書くか、[...] で要素の数に任せる
+	switch n := at.Len.(type) {
+	case *ast.BasicLit:
+		if n.Value != "3" && n.Value != "4" {
+			return false
+		}
+	case *ast.Ellipsis:
+	default:
+		return false
+	}
+	var first constant.Value
+	differ := false
 	for _, el := range lit.Elts {
-		b, ok := el.(*ast.BasicLit)
+		v, ok := constValue(el)
 		if !ok {
 			return false
 		}
-		values[b.Value] = true
+		if first == nil {
+			first = v
+		} else if !constant.Compare(first, token.EQL, v) {
+			differ = true
+		}
 	}
-	return len(values) > 1
+	return differ
+}
+
+// constValue は数の値だけでできた式の値を返す。isConstExpr と同じく括弧・符号・演算・型の変換をほどく。
+// 値で比べるので、1 と 1.0 は同じ値になる
+func constValue(e ast.Expr) (constant.Value, bool) {
+	switch e := e.(type) {
+	case *ast.BasicLit:
+		v := constant.MakeFromLiteral(e.Value, e.Kind, 0)
+		return v, v.Kind() != constant.Unknown
+	case *ast.ParenExpr:
+		return constValue(e.X)
+	case *ast.UnaryExpr:
+		x, ok := constValue(e.X)
+		if !ok {
+			return nil, false
+		}
+		return constant.UnaryOp(e.Op, x, 0), true
+	case *ast.BinaryExpr:
+		x, okX := constValue(e.X)
+		y, okY := constValue(e.Y)
+		if !okX || !okY {
+			return nil, false
+		}
+		return constant.BinaryOp(x, e.Op, y), true
+	case *ast.CallExpr:
+		fn, ok := e.Fun.(*ast.Ident)
+		if !ok || !conversionTypes[fn.Name] || len(e.Args) != 1 {
+			return nil, false
+		}
+		return constValue(e.Args[0])
+	}
+	return nil, false
+}
+
+// exprName は代入の左辺の名前を返す。s.tintColor のようなセレクタは欄の名前を返す
+func exprName(e ast.Expr) (string, bool) {
+	switch e := e.(type) {
+	case *ast.Ident:
+		return e.Name, true
+	case *ast.SelectorExpr:
+		return e.Sel.Name, true
+	}
+	return "", false
 }
