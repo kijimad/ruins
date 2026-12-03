@@ -121,6 +121,45 @@ func TestNextRaidTurn(t *testing.T) {
 	})
 }
 
+func TestSpawnerTiles(t *testing.T) {
+	t.Parallel()
+	at := func(x, y int) consts.Coord[consts.Tile] {
+		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+	}
+
+	t.Run("壊れていないスポナーの位置を返し、壊れたスポナーは除く", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		_, err := lifecycle.SpawnProp(world, "enemy_spawner", 5, 5)
+		require.NoError(t, err)
+		broken, err := lifecycle.SpawnProp(world, "enemy_spawner", 9, 9)
+		require.NoError(t, err)
+		world.Components.Dead.Add(broken, &gc.Dead{})
+
+		got := query.SpawnerTiles(world)
+
+		assert.Equal(t, []consts.Coord[consts.Tile]{at(5, 5)}, got)
+	})
+
+	t.Run("退避中のステージのスポナーは除く", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		_, err := lifecycle.SpawnProp(world, "enemy_spawner", 5, 5)
+		require.NoError(t, err)
+		suspended, err := lifecycle.SpawnProp(world, "enemy_spawner", 9, 9)
+		require.NoError(t, err)
+		world.Components.Suspended.Add(suspended, &gc.Suspended{})
+
+		assert.Equal(t, []consts.Coord[consts.Tile]{at(5, 5)}, query.SpawnerTiles(world))
+	})
+
+	t.Run("スポナーが無ければ空", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		assert.Empty(t, query.SpawnerTiles(world))
+	})
+}
+
 func TestRaidTargets(t *testing.T) {
 	t.Parallel()
 	at := func(x, y int) consts.Coord[consts.Tile] {
