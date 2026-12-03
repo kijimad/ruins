@@ -449,7 +449,7 @@
 				
 				<option value="file196">github.com/kijimaD/ruins/internal/overworld/crash_site.go (81.8%)</option>
 				
-				<option value="file197">github.com/kijimaD/ruins/internal/overworld/district.go (97.8%)</option>
+				<option value="file197">github.com/kijimaD/ruins/internal/overworld/district.go (98.0%)</option>
 				
 				<option value="file198">github.com/kijimaD/ruins/internal/overworld/district_jump.go (92.2%)</option>
 				
@@ -661,7 +661,7 @@
 				
 				<option value="file302">github.com/kijimaD/ruins/internal/systems/deployed_fuel.go (100.0%)</option>
 				
-				<option value="file303">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.8%)</option>
+				<option value="file303">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.3%)</option>
 				
 				<option value="file304">github.com/kijimaD/ruins/internal/systems/fatigue.go (100.0%)</option>
 				
@@ -26998,7 +26998,8 @@ func (d district) regionAt(runSeed uint64, c consts.Coord[consts.Chunk], cols co
         return r, r.contains(c)
 </span>}
 
-// districtAt は c を含む区域を返す。種類の違う区域が重なるか隙間なく接すれば、raw の行の順で先の種類を残し、後の種類の区域は
+// districtAt は c を含む区域を返す。北の端の危険度が区域の種類の出る範囲の外にある区域は出さない。
+// 種類の違う区域が重なるか隙間なく接すれば、raw の行の順で先の種類を残し、後の種類の区域は
 // 丸ごと出さない。街路の途中に塀が刺さった半端な区域を作らず、区域の間に道が通る隙間を残すため。同じ理由で、開始の行
 // spawnRow から決まる開始チャンクに重なるか接する区域も丸ごと出さない
 func districtAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (districtRegion, bool) {
@@ -27006,24 +27007,35 @@ func districtAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk
         spawn := spawnChunkOf(cols, spawnRow)
         for i, d := range ds </span>{
                 <span class="cov8" title="1">r, ok := d.regionAt(runSeed, c, cols)
-                if ok &amp;&amp; r.distance(spawn) &gt; 1 &amp;&amp; !nearAny(r, ds[:i], runSeed, cols) </span>{
+                if ok &amp;&amp; r.appears(spawnRow) &amp;&amp; r.distance(spawn) &gt; 1 &amp;&amp; !nearAny(r, ds[:i], runSeed, cols, spawnRow) </span>{
                         <span class="cov8" title="1">return r, true
 </span>                }
         }
         <span class="cov8" title="1">return districtRegion{}, false</span>
 }
 
-// nearAny は区域 r が、種類 higher のどれかの区域と重なるか隙間なく接するかを返す。r と上下1行の行が属するリージョンだけを見る
-func nearAny(r districtRegion, higher []district, runSeed uint64, cols consts.Chunk) bool {
+// nearAny は区域 r が、種類 higher のどれかの区域と重なるか隙間なく接するかを返す。r と上下1行の行が属するリージョンだけを見る。
+// 出る範囲の外の区域は無いのと同じなので数えない。他の理由で出ない区域は数える。districtAt を呼び直すと判定が再帰になるため
+func nearAny(r districtRegion, higher []district, runSeed uint64, cols, spawnRow consts.Chunk) bool {
         <span class="cov8" title="1">for _, d := range higher </span>{
                 <span class="cov8" title="1">spacing := consts.Chunk(d.row.Spacing)
                 for ry := consts.FloorDiv(r.anchor.Y-1, spacing); ry &lt;= consts.FloorDiv(r.anchor.Y+r.h, spacing); ry++ </span>{
-                        <span class="cov8" title="1">if d.regionIn(runSeed, ry, cols).near(r) </span>{
+                        <span class="cov8" title="1">if o := d.regionIn(runSeed, ry, cols); o.appears(spawnRow) &amp;&amp; o.near(r) </span>{
                                 <span class="cov8" title="1">return true
 </span>                        }
                 }
         }
         <span class="cov8" title="1">return false</span>
+}
+
+// appears は区域が、北の端の危険度で区域の種類の出る範囲に入るかを返す。深さは起点の行 spawnRow から測る。
+// minDanger と maxDanger を省いた側は限りが無い
+func (r districtRegion) appears(spawnRow consts.Chunk) bool {
+        <span class="cov8" title="1">d := query.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y))
+        if r.kind.MinDanger != nil &amp;&amp; d &lt; consts.Danger(*r.kind.MinDanger) </span>{
+                <span class="cov8" title="1">return false
+</span>        }
+        <span class="cov8" title="1">return r.kind.MaxDanger == nil || d &lt;= consts.Danger(*r.kind.MaxDanger)</span>
 }
 
 // near は2つの区域が重なるか、斜めも含めて隣り合うかを返す。間に1チャンクの隙間があれば false
@@ -27153,7 +27165,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 }
 
 // nearestDistrictNorth は絶対チャンク行 playerRow より北にある種類 d の区域のうち、一番近いものを返す。
-// 種類の違う区域との重なりで出ない区域は飛ばす
+// 種類の違う区域との重なりや、出る範囲の外にあって出ない区域は飛ばす
 func nearestDistrictNorth(raws rawschema.Raws, d district, runSeed uint64, playerRow, cols, spawnRow consts.Chunk) (districtRegion, bool) {
         <span class="cov8" title="1">start := consts.FloorDiv(playerRow, consts.Chunk(d.row.Spacing))
         for i := range consts.Chunk(districtJumpSearch) </span>{
@@ -33962,6 +33974,12 @@ type District struct {
 
         // Layers 地区の層。プレイヤーが入ってくる側から順に並べる。rings は外から内へ、rows は南から北へ
         Layers []DistrictLayer `json:"layers"`
+
+        // MaxDanger 区域の北の端の危険度がこの値以下のときだけ区域を出す。省けば深い所まで出す。危険度は深さに応じて上限なく上がるので、100を書いても省いたのと同じにはならない
+        MaxDanger *DangerLevel `json:"maxDanger,omitempty"`
+
+        // MinDanger 区域の北の端の危険度がこの値以上のときだけ区域を出す。省けば浅い所から出す
+        MinDanger *DangerLevel `json:"minDanger,omitempty"`
 
         // Name 区域に入ったときと現在地に出す名前
         Name EntityName `json:"name"`
@@ -49463,7 +49481,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
                         if !activity.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov0" title="0">return false
+                                <span class="cov8" title="1">return false
 </span>                        }
                 }
         }
