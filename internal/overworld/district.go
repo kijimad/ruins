@@ -3,6 +3,7 @@ package overworld
 import (
 	"hash/fnv"
 	"math/rand/v2"
+	"sync"
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -36,8 +37,25 @@ func spawnRowOf(world w.World) consts.Chunk {
 	return sb.SpawnChunkY()
 }
 
-// districtsFrom は raw の districts の行を、行の順に区域の種類にする
+// districtsCacheLimit を超えて覚えたら全て忘れる。遊びの raw は1つなので、テストで多くの raw を作るときだけ効く
+const districtsCacheLimit = 512
+
+var (
+	districtsMu    sync.Mutex
+	districtsCache = map[*[]rawschema.District][]district{}
+)
+
+// districtsFrom は raw の districts の行を、行の順に区域の種類にする。区域の行のスライスごとに一度だけ作って覚えるので、
+// 返した列は書き換えない。同じスライスの行をその場で書き換えると古い種類を引くので、raws を変えるときは区域の行を写してから変える
 func districtsFrom(raws rawschema.Raws) []district {
+	if raws.Districts == nil {
+		return nil
+	}
+	districtsMu.Lock()
+	defer districtsMu.Unlock()
+	if out, ok := districtsCache[raws.Districts]; ok {
+		return out
+	}
 	rows := raw.PtrSlice(raws.Districts)
 	out := make([]district, len(rows))
 	for i := range rows {
@@ -45,6 +63,10 @@ func districtsFrom(raws rawschema.Raws) []district {
 		_, _ = h.Write([]byte(rows[i].Id))
 		out[i] = district{row: &rows[i], salt: districtSalt ^ h.Sum64()}
 	}
+	if len(districtsCache) >= districtsCacheLimit {
+		clear(districtsCache)
+	}
+	districtsCache[raws.Districts] = out
 	return out
 }
 

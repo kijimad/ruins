@@ -305,7 +305,8 @@ func TestDistrictAt_後ろの行の種類を足しても前の行の種類の区
 		prefix := raws
 		rows := slices.Clone(all[:k])
 		prefix.Districts = &rows
-		for seed := range uint64(1) {
+		{
+			const seed = 0
 			for y := consts.Chunk(-150); y < 5; y++ {
 				for x := range cols {
 					c := consts.Coord[consts.Chunk]{X: x, Y: y}
