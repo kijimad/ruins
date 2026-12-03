@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-03 09:51:38</td>
+            <td class="headerValue">2026-12-03 12:33:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -355,7 +355,7 @@
 <span id="L293"><span class="lineNum">     293</span>              :         // 時間帯の色は vision の環境光として per-tile に効く。全画面フィルタは松明で照らした</span>
 <span id="L294"><span class="lineNum">     294</span>              :         // タイルまで暗くするので掛けない。HUD レイヤは screen へ等倍で描き読みやすさを保つ</span>
 <span id="L295"><span class="lineNum">     295</span> <span class="tlaGNC">           1 :         return drawRenderers(world, screen,</span></span>
-<span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">           1 :                 &amp;gs.HUDRenderingSystem{}, &amp;gs.VisualEffectSystem{})</span></span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">           1 :                 &amp;gs.WeatherScreenSystem{}, &amp;gs.HUDRenderingSystem{}, &amp;gs.VisualEffectSystem{})</span></span>
 <span id="L297"><span class="lineNum">     297</span>              : }</span>
 <span id="L298"><span class="lineNum">     298</span>              : </span>
 <span id="L299"><span class="lineNum">     299</span>              : // drawRenderers は登録済みのレンダラを順に target へ描く。未登録のものは飛ばす。</span>

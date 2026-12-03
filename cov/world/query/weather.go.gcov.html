@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-03 09:51:38</td>
+            <td class="headerValue">2026-12-03 12:33:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -94,8 +94,8 @@
 <span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :         return 1.0 / float64(d)</span></span>
 <span id="L33"><span class="lineNum">      33</span>              : }</span>
 <span id="L34"><span class="lineNum">      34</span>              : </span>
-<span id="L35"><span class="lineNum">      35</span>              : // placeFactor は奥地ほど厳しい天候を厚くする係数を返す。severity0 の晴れ・曇り・雨は奥行きに反応せず、</span>
-<span id="L36"><span class="lineNum">      36</span>              : // 雪・吹雪・寒波だけが northDepth に応じて伸びる。北へ進むほど荒天が主役になる。</span>
+<span id="L35"><span class="lineNum">      35</span>              : // placeFactor は奥地ほど厳しい天候を厚くする係数を返す。severity が0の天候は奥行きに反応せず、</span>
+<span id="L36"><span class="lineNum">      36</span>              : // severity を持つ天候だけが northDepth に応じて伸びる。北へ進むほど荒天が主役になる。</span>
 <span id="L37"><span class="lineNum">      37</span>              : func placeFactor(defs gc.WeatherDefs, northDepth int, next gc.WeatherKind) float64 {</span>
 <span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         if northDepth &lt; 0 {</span></span>
 <span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                 northDepth = 0</span></span>
@@ -135,7 +135,7 @@
 <span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :         if hi &gt; lo {</span></span>
 <span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :                 turns += rng.IntN(hi - lo)</span></span>
 <span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L76"><span class="lineNum">      76</span>              :         // 厳しい天候は冬と奥地で長引く。severity0 の晴れ・曇り・雨は伸ばさない</span>
+<span id="L76"><span class="lineNum">      76</span>              :         // 厳しい天候は冬と奥地で長引く。severity が0の天候は伸ばさない</span>
 <span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">           1 :         if def.Severity &gt; 0 {</span></span>
 <span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :                 stretch := 1.0 + float64(northDepth)*harshSpellStretchPerChunk</span></span>
 <span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :                 if season == gc.SeasonWinter {</span></span>

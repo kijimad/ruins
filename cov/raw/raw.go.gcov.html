@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryHi">97.6&nbsp;%</td>
-            <td class="headerCovTableEntry">901</td>
-            <td class="headerCovTableEntry">879</td>
+            <td class="headerCovTableEntry">907</td>
+            <td class="headerCovTableEntry">885</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-03 09:51:38</td>
+            <td class="headerValue">2026-12-03 12:33:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -1284,154 +1284,161 @@
 <span id="L1222"><span class="lineNum">    1222</span>              : // 表が enum の全値を持つことはテストで確かめる</span>
 <span id="L1223"><span class="lineNum">    1223</span>              : var (</span>
 <span id="L1224"><span class="lineNum">    1224</span>              :         weatherKinds = map[rawschema.WeatherId]gc.WeatherKind{</span>
-<span id="L1225"><span class="lineNum">    1225</span>              :                 rawschema.Clear:    gc.WeatherClear,</span>
-<span id="L1226"><span class="lineNum">    1226</span>              :                 rawschema.Cloudy:   gc.WeatherCloudy,</span>
-<span id="L1227"><span class="lineNum">    1227</span>              :                 rawschema.Rain:     gc.WeatherRain,</span>
-<span id="L1228"><span class="lineNum">    1228</span>              :                 rawschema.Snow:     gc.WeatherSnow,</span>
-<span id="L1229"><span class="lineNum">    1229</span>              :                 rawschema.Blizzard: gc.WeatherBlizzard,</span>
-<span id="L1230"><span class="lineNum">    1230</span>              :                 rawschema.ColdSnap: gc.WeatherColdSnap,</span>
-<span id="L1231"><span class="lineNum">    1231</span>              :         }</span>
-<span id="L1232"><span class="lineNum">    1232</span>              :         seasons = map[rawschema.SeasonId]gc.Season{</span>
-<span id="L1233"><span class="lineNum">    1233</span>              :                 rawschema.Spring: gc.SeasonSpring,</span>
-<span id="L1234"><span class="lineNum">    1234</span>              :                 rawschema.Summer: gc.SeasonSummer,</span>
-<span id="L1235"><span class="lineNum">    1235</span>              :                 rawschema.Autumn: gc.SeasonAutumn,</span>
-<span id="L1236"><span class="lineNum">    1236</span>              :                 rawschema.Winter: gc.SeasonWinter,</span>
-<span id="L1237"><span class="lineNum">    1237</span>              :         }</span>
-<span id="L1238"><span class="lineNum">    1238</span>              :         timesOfDay = map[rawschema.TimeOfDayId]gc.TimeOfDay{</span>
-<span id="L1239"><span class="lineNum">    1239</span>              :                 rawschema.Dawn:     gc.TimeDawn,</span>
-<span id="L1240"><span class="lineNum">    1240</span>              :                 rawschema.Morning:  gc.TimeMorning,</span>
-<span id="L1241"><span class="lineNum">    1241</span>              :                 rawschema.Noon:     gc.TimeDay,</span>
-<span id="L1242"><span class="lineNum">    1242</span>              :                 rawschema.Evening:  gc.TimeEvening,</span>
-<span id="L1243"><span class="lineNum">    1243</span>              :                 rawschema.Night:    gc.TimeNight,</span>
-<span id="L1244"><span class="lineNum">    1244</span>              :                 rawschema.Midnight: gc.TimeMidnight,</span>
-<span id="L1245"><span class="lineNum">    1245</span>              :         }</span>
-<span id="L1246"><span class="lineNum">    1246</span>              :         severities = map[rawschema.ConditionSeverity]gc.Severity{</span>
-<span id="L1247"><span class="lineNum">    1247</span>              :                 rawschema.ConditionSeverityMinor:  gc.SeverityMinor,</span>
-<span id="L1248"><span class="lineNum">    1248</span>              :                 rawschema.ConditionSeverityMedium: gc.SeverityMedium,</span>
-<span id="L1249"><span class="lineNum">    1249</span>              :                 rawschema.ConditionSeveritySevere: gc.SeveritySevere,</span>
-<span id="L1250"><span class="lineNum">    1250</span>              :         }</span>
-<span id="L1251"><span class="lineNum">    1251</span>              : )</span>
-<span id="L1252"><span class="lineNum">    1252</span>              : </span>
-<span id="L1253"><span class="lineNum">    1253</span>              : // NewTileEnvDefs は raw の shelterEffects、waterEffects、foliageEffects から、囲われの受け方と、水と植生がタイルの気温に足す補正の表を組み立てる</span>
-<span id="L1254"><span class="lineNum">    1254</span>              : func NewTileEnvDefs(raws rawschema.Raws) gc.TileEnvDefs {</span>
-<span id="L1255"><span class="lineNum">    1255</span> <span class="tlaGNC">           1 :         defs := gc.TileEnvDefs{Shelters: map[rawschema.Shelter]gc.ShelterDef{}, Water: map[rawschema.WaterExposure]int{}, Foliage: map[rawschema.FoliageId]int{}}</span></span>
-<span id="L1256"><span class="lineNum">    1256</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.ShelterEffects) {</span></span>
-<span id="L1257"><span class="lineNum">    1257</span> <span class="tlaGNC">           1 :                 defs.Shelters[row.Id] = gc.ShelterDef{Name: i18n.Msgid(row.Name), AnchorTemp: row.AnchorTemp, InfluencePercent: row.InfluencePercent, Covered: row.Covered, DaylightPercent: row.DaylightPercent}</span></span>
-<span id="L1258"><span class="lineNum">    1258</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L1259"><span class="lineNum">    1259</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.WaterEffects) {</span></span>
-<span id="L1260"><span class="lineNum">    1260</span> <span class="tlaGNC">           1 :                 defs.Water[row.Id] = row.TempModifier</span></span>
-<span id="L1261"><span class="lineNum">    1261</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L1262"><span class="lineNum">    1262</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.FoliageEffects) {</span></span>
-<span id="L1263"><span class="lineNum">    1263</span> <span class="tlaGNC">           1 :                 defs.Foliage[row.Id] = row.TempModifier</span></span>
-<span id="L1264"><span class="lineNum">    1264</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L1265"><span class="lineNum">    1265</span> <span class="tlaGNC">           1 :         return defs</span></span>
-<span id="L1266"><span class="lineNum">    1266</span>              : }</span>
-<span id="L1267"><span class="lineNum">    1267</span>              : </span>
-<span id="L1268"><span class="lineNum">    1268</span>              : // NewWeatherDefs は raw の weathers から天候の定義の表を組み立てる。id と季節が列挙の値をそろえて持つことは、実データのテスト enum_rows_test.go で確かめる</span>
-<span id="L1269"><span class="lineNum">    1269</span>              : func NewWeatherDefs(raws rawschema.Raws) gc.WeatherDefs {</span>
-<span id="L1270"><span class="lineNum">    1270</span> <span class="tlaGNC">           1 :         var kinds [gc.NumWeatherKind]gc.WeatherDef</span></span>
-<span id="L1271"><span class="lineNum">    1271</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.Weathers) {</span></span>
-<span id="L1272"><span class="lineNum">    1272</span> <span class="tlaGNC">           1 :                 def := gc.WeatherDef{</span></span>
-<span id="L1273"><span class="lineNum">    1273</span> <span class="tlaGNC">           1 :                         Name:          i18n.Msgid(row.Name),</span></span>
-<span id="L1274"><span class="lineNum">    1274</span> <span class="tlaGNC">           1 :                         Effect:        gc.WeatherEffect{TempModifier: row.TempModifier, VisionDelta: row.VisionDelta},</span></span>
-<span id="L1275"><span class="lineNum">    1275</span> <span class="tlaGNC">           1 :                         Severity:      row.Severity,</span></span>
-<span id="L1276"><span class="lineNum">    1276</span> <span class="tlaGNC">           1 :                         SpellTurnsMin: row.SpellTurnsMin,</span></span>
-<span id="L1277"><span class="lineNum">    1277</span> <span class="tlaGNC">           1 :                         SpellTurnsMax: row.SpellTurnsMax,</span></span>
-<span id="L1278"><span class="lineNum">    1278</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L1279"><span class="lineNum">    1279</span> <span class="tlaGNC">           1 :                 for _, sw := range row.Seasons {</span></span>
-<span id="L1280"><span class="lineNum">    1280</span> <span class="tlaGNC">           1 :                         def.SeasonWeights[seasons[sw.Id]] = sw.Weight</span></span>
-<span id="L1281"><span class="lineNum">    1281</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L1282"><span class="lineNum">    1282</span> <span class="tlaGNC">           1 :                 kinds[weatherKinds[row.Id]] = def</span></span>
-<span id="L1283"><span class="lineNum">    1283</span>              :         }</span>
-<span id="L1284"><span class="lineNum">    1284</span> <span class="tlaGNC">           1 :         return gc.WeatherDefs{Kinds: kinds}</span></span>
-<span id="L1285"><span class="lineNum">    1285</span>              : }</span>
-<span id="L1286"><span class="lineNum">    1286</span>              : </span>
-<span id="L1287"><span class="lineNum">    1287</span>              : // NewCalendarDefs は raw の timesOfDay と seasons から時間帯と季節の表を組み立てる。id が列挙の値をそろえて持つことは、実データのテスト enum_rows_test.go で確かめる</span>
-<span id="L1288"><span class="lineNum">    1288</span>              : func NewCalendarDefs(raws rawschema.Raws) gc.CalendarDefs {</span>
-<span id="L1289"><span class="lineNum">    1289</span> <span class="tlaGNC">           1 :         var defs gc.CalendarDefs</span></span>
-<span id="L1290"><span class="lineNum">    1290</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.TimesOfDay) {</span></span>
-<span id="L1291"><span class="lineNum">    1291</span> <span class="tlaGNC">           1 :                 defs.TimesOfDay[timesOfDay[row.Id]] = gc.TimeOfDayDef{</span></span>
-<span id="L1292"><span class="lineNum">    1292</span> <span class="tlaGNC">           1 :                         Name:         i18n.Msgid(row.Name),</span></span>
-<span id="L1293"><span class="lineNum">    1293</span> <span class="tlaGNC">           1 :                         TempModifier: row.TempModifier,</span></span>
-<span id="L1294"><span class="lineNum">    1294</span> <span class="tlaGNC">           1 :                         Daylight:     row.Daylight,</span></span>
-<span id="L1295"><span class="lineNum">    1295</span> <span class="tlaGNC">           1 :                         AmbientColor: [3]float64{row.AmbientColor.R, row.AmbientColor.G, row.AmbientColor.B},</span></span>
-<span id="L1296"><span class="lineNum">    1296</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L1297"><span class="lineNum">    1297</span>              :         }</span>
-<span id="L1298"><span class="lineNum">    1298</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.Seasons) {</span></span>
-<span id="L1299"><span class="lineNum">    1299</span> <span class="tlaGNC">           1 :                 defs.Seasons[seasons[row.Id]] = gc.SeasonDef{Name: i18n.Msgid(row.Name), Temp: row.Temp}</span></span>
-<span id="L1300"><span class="lineNum">    1300</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L1301"><span class="lineNum">    1301</span> <span class="tlaGNC">           1 :         return defs</span></span>
-<span id="L1302"><span class="lineNum">    1302</span>              : }</span>
-<span id="L1303"><span class="lineNum">    1303</span>              : </span>
-<span id="L1304"><span class="lineNum">    1304</span>              : // NewMaterialDefs は raw の materials から材質の表示名と燃焼熱量と分解の戻し先の表を組み立てる</span>
-<span id="L1305"><span class="lineNum">    1305</span>              : func NewMaterialDefs(raws rawschema.Raws) (gc.MaterialDefs, error) {</span>
-<span id="L1306"><span class="lineNum">    1306</span> <span class="tlaGNC">           1 :         defs := make(gc.MaterialDefs, len(PtrSlice(raws.Materials)))</span></span>
-<span id="L1307"><span class="lineNum">    1307</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.Materials) {</span></span>
-<span id="L1308"><span class="lineNum">    1308</span> <span class="tlaGNC">           1 :                 def := gc.MaterialDef{Name: i18n.Msgid(row.Name), HeatPerKg: row.HeatPerKg}</span></span>
-<span id="L1309"><span class="lineNum">    1309</span> <span class="tlaGNC">           1 :                 if row.Disassembly != nil {</span></span>
-<span id="L1310"><span class="lineNum">    1310</span> <span class="tlaGNC">           1 :                         per, err := consts.ParseWeight(row.Disassembly.PerWeight)</span></span>
-<span id="L1311"><span class="lineNum">    1311</span> <span class="tlaGNC">           1 :                         if err != nil {</span></span>
-<span id="L1312"><span class="lineNum">    1312</span> <span class="tlaUNC">           0 :                                 return nil, fmt.Errorf(&quot;material %s: %w&quot;, row.Id, err)</span></span>
-<span id="L1313"><span class="lineNum">    1313</span> <span class="tlaUNC">           0 :                         }</span></span>
-<span id="L1314"><span class="lineNum">    1314</span> <span class="tlaGNC">           1 :                         def.Disassembly = &amp;gc.MaterialDisassembly{Item: row.Disassembly.Item, PerWeight: per}</span></span>
-<span id="L1315"><span class="lineNum">    1315</span>              :                 }</span>
-<span id="L1316"><span class="lineNum">    1316</span> <span class="tlaGNC">           1 :                 defs[row.Id] = def</span></span>
-<span id="L1317"><span class="lineNum">    1317</span>              :         }</span>
-<span id="L1318"><span class="lineNum">    1318</span> <span class="tlaGNC">           1 :         return defs, nil</span></span>
-<span id="L1319"><span class="lineNum">    1319</span>              : }</span>
-<span id="L1320"><span class="lineNum">    1320</span>              : </span>
-<span id="L1321"><span class="lineNum">    1321</span>              : // toRGBA は raw の色を color.RGBA にする。nil なら nil を返す</span>
-<span id="L1322"><span class="lineNum">    1322</span>              : func toRGBA(c *rawschema.RGBAColor) *color.RGBA {</span>
-<span id="L1323"><span class="lineNum">    1323</span> <span class="tlaGNC">           1 :         if c == nil {</span></span>
-<span id="L1324"><span class="lineNum">    1324</span> <span class="tlaGNC">           1 :                 return nil</span></span>
-<span id="L1325"><span class="lineNum">    1325</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L1326"><span class="lineNum">    1326</span> <span class="tlaGNC">           1 :         return &amp;color.RGBA{R: c.R, G: c.G, B: c.B, A: c.A}</span></span>
-<span id="L1327"><span class="lineNum">    1327</span>              : }</span>
-<span id="L1328"><span class="lineNum">    1328</span>              : </span>
-<span id="L1329"><span class="lineNum">    1329</span>              : // NewNeedDefs は raw の hungerStages、fatigueStages、freshnessStages から空腹と疲労と鮮度の段階の表を組み立てる</span>
-<span id="L1330"><span class="lineNum">    1330</span>              : func NewNeedDefs(raws rawschema.Raws) gc.NeedDefs {</span>
-<span id="L1331"><span class="lineNum">    1331</span> <span class="tlaGNC">           1 :         conditionOf := func(s *rawschema.ConditionSeverity) gc.Severity {</span></span>
-<span id="L1332"><span class="lineNum">    1332</span> <span class="tlaGNC">           1 :                 if s == nil {</span></span>
-<span id="L1333"><span class="lineNum">    1333</span> <span class="tlaGNC">           1 :                         return gc.SeverityNone</span></span>
-<span id="L1334"><span class="lineNum">    1334</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L1335"><span class="lineNum">    1335</span> <span class="tlaGNC">           1 :                 return severities[*s]</span></span>
-<span id="L1336"><span class="lineNum">    1336</span>              :         }</span>
-<span id="L1337"><span class="lineNum">    1337</span> <span class="tlaGNC">           1 :         hunger := make([]gc.HungerStage, 0, len(PtrSlice(raws.HungerStages)))</span></span>
-<span id="L1338"><span class="lineNum">    1338</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.HungerStages) {</span></span>
-<span id="L1339"><span class="lineNum">    1339</span> <span class="tlaGNC">           1 :                 hunger = append(hunger, gc.HungerStage{</span></span>
-<span id="L1340"><span class="lineNum">    1340</span> <span class="tlaGNC">           1 :                         Level: row.Id, Name: i18n.Msgid(row.Name), From: row.From, Condition: conditionOf(row.Severity),</span></span>
-<span id="L1341"><span class="lineNum">    1341</span> <span class="tlaGNC">           1 :                         ReachedLog: i18n.Msgid(deref(row.ReachedLog)), WakesSleeper: deref(row.WakesSleeper), Badge: toRGBA(row.BadgeColor),</span></span>
-<span id="L1342"><span class="lineNum">    1342</span> <span class="tlaGNC">           1 :                 })</span></span>
-<span id="L1343"><span class="lineNum">    1343</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L1344"><span class="lineNum">    1344</span> <span class="tlaGNC">           1 :         fatigue := make([]gc.FatigueStage, 0, len(PtrSlice(raws.FatigueStages)))</span></span>
-<span id="L1345"><span class="lineNum">    1345</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.FatigueStages) {</span></span>
-<span id="L1346"><span class="lineNum">    1346</span> <span class="tlaGNC">           1 :                 fatigue = append(fatigue, gc.FatigueStage{</span></span>
+<span id="L1225"><span class="lineNum">    1225</span>              :                 rawschema.Clear:        gc.WeatherClear,</span>
+<span id="L1226"><span class="lineNum">    1226</span>              :                 rawschema.Cloudy:       gc.WeatherCloudy,</span>
+<span id="L1227"><span class="lineNum">    1227</span>              :                 rawschema.Rain:         gc.WeatherRain,</span>
+<span id="L1228"><span class="lineNum">    1228</span>              :                 rawschema.Thunderstorm: gc.WeatherThunderstorm,</span>
+<span id="L1229"><span class="lineNum">    1229</span>              :                 rawschema.Snow:         gc.WeatherSnow,</span>
+<span id="L1230"><span class="lineNum">    1230</span>              :                 rawschema.Blizzard:     gc.WeatherBlizzard,</span>
+<span id="L1231"><span class="lineNum">    1231</span>              :                 rawschema.ColdSnap:     gc.WeatherColdSnap,</span>
+<span id="L1232"><span class="lineNum">    1232</span>              :         }</span>
+<span id="L1233"><span class="lineNum">    1233</span>              :         seasons = map[rawschema.SeasonId]gc.Season{</span>
+<span id="L1234"><span class="lineNum">    1234</span>              :                 rawschema.Spring: gc.SeasonSpring,</span>
+<span id="L1235"><span class="lineNum">    1235</span>              :                 rawschema.Summer: gc.SeasonSummer,</span>
+<span id="L1236"><span class="lineNum">    1236</span>              :                 rawschema.Autumn: gc.SeasonAutumn,</span>
+<span id="L1237"><span class="lineNum">    1237</span>              :                 rawschema.Winter: gc.SeasonWinter,</span>
+<span id="L1238"><span class="lineNum">    1238</span>              :         }</span>
+<span id="L1239"><span class="lineNum">    1239</span>              :         timesOfDay = map[rawschema.TimeOfDayId]gc.TimeOfDay{</span>
+<span id="L1240"><span class="lineNum">    1240</span>              :                 rawschema.Dawn:     gc.TimeDawn,</span>
+<span id="L1241"><span class="lineNum">    1241</span>              :                 rawschema.Morning:  gc.TimeMorning,</span>
+<span id="L1242"><span class="lineNum">    1242</span>              :                 rawschema.Noon:     gc.TimeDay,</span>
+<span id="L1243"><span class="lineNum">    1243</span>              :                 rawschema.Evening:  gc.TimeEvening,</span>
+<span id="L1244"><span class="lineNum">    1244</span>              :                 rawschema.Night:    gc.TimeNight,</span>
+<span id="L1245"><span class="lineNum">    1245</span>              :                 rawschema.Midnight: gc.TimeMidnight,</span>
+<span id="L1246"><span class="lineNum">    1246</span>              :         }</span>
+<span id="L1247"><span class="lineNum">    1247</span>              :         severities = map[rawschema.ConditionSeverity]gc.Severity{</span>
+<span id="L1248"><span class="lineNum">    1248</span>              :                 rawschema.ConditionSeverityMinor:  gc.SeverityMinor,</span>
+<span id="L1249"><span class="lineNum">    1249</span>              :                 rawschema.ConditionSeverityMedium: gc.SeverityMedium,</span>
+<span id="L1250"><span class="lineNum">    1250</span>              :                 rawschema.ConditionSeveritySevere: gc.SeveritySevere,</span>
+<span id="L1251"><span class="lineNum">    1251</span>              :         }</span>
+<span id="L1252"><span class="lineNum">    1252</span>              : )</span>
+<span id="L1253"><span class="lineNum">    1253</span>              : </span>
+<span id="L1254"><span class="lineNum">    1254</span>              : // NewTileEnvDefs は raw の shelterEffects、waterEffects、foliageEffects から、囲われの受け方と、水と植生がタイルの気温に足す補正の表を組み立てる</span>
+<span id="L1255"><span class="lineNum">    1255</span>              : func NewTileEnvDefs(raws rawschema.Raws) gc.TileEnvDefs {</span>
+<span id="L1256"><span class="lineNum">    1256</span> <span class="tlaGNC">           1 :         defs := gc.TileEnvDefs{Shelters: map[rawschema.Shelter]gc.ShelterDef{}, Water: map[rawschema.WaterExposure]int{}, Foliage: map[rawschema.FoliageId]int{}}</span></span>
+<span id="L1257"><span class="lineNum">    1257</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.ShelterEffects) {</span></span>
+<span id="L1258"><span class="lineNum">    1258</span> <span class="tlaGNC">           1 :                 defs.Shelters[row.Id] = gc.ShelterDef{Name: i18n.Msgid(row.Name), AnchorTemp: row.AnchorTemp, InfluencePercent: row.InfluencePercent, Covered: row.Covered, DaylightPercent: row.DaylightPercent}</span></span>
+<span id="L1259"><span class="lineNum">    1259</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L1260"><span class="lineNum">    1260</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.WaterEffects) {</span></span>
+<span id="L1261"><span class="lineNum">    1261</span> <span class="tlaGNC">           1 :                 defs.Water[row.Id] = row.TempModifier</span></span>
+<span id="L1262"><span class="lineNum">    1262</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L1263"><span class="lineNum">    1263</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.FoliageEffects) {</span></span>
+<span id="L1264"><span class="lineNum">    1264</span> <span class="tlaGNC">           1 :                 defs.Foliage[row.Id] = row.TempModifier</span></span>
+<span id="L1265"><span class="lineNum">    1265</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L1266"><span class="lineNum">    1266</span> <span class="tlaGNC">           1 :         return defs</span></span>
+<span id="L1267"><span class="lineNum">    1267</span>              : }</span>
+<span id="L1268"><span class="lineNum">    1268</span>              : </span>
+<span id="L1269"><span class="lineNum">    1269</span>              : // NewWeatherDefs は raw の weathers から天候の定義の表を組み立てる。id と季節が列挙の値をそろえて持つことは、実データのテスト enum_rows_test.go で確かめる</span>
+<span id="L1270"><span class="lineNum">    1270</span>              : func NewWeatherDefs(raws rawschema.Raws) gc.WeatherDefs {</span>
+<span id="L1271"><span class="lineNum">    1271</span> <span class="tlaGNC">           1 :         var kinds [gc.NumWeatherKind]gc.WeatherDef</span></span>
+<span id="L1272"><span class="lineNum">    1272</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.Weathers) {</span></span>
+<span id="L1273"><span class="lineNum">    1273</span> <span class="tlaGNC">           1 :                 def := gc.WeatherDef{</span></span>
+<span id="L1274"><span class="lineNum">    1274</span> <span class="tlaGNC">           1 :                         Name:          i18n.Msgid(row.Name),</span></span>
+<span id="L1275"><span class="lineNum">    1275</span> <span class="tlaGNC">           1 :                         Effect:        gc.WeatherEffect{TempModifier: row.TempModifier, VisionDelta: row.VisionDelta},</span></span>
+<span id="L1276"><span class="lineNum">    1276</span> <span class="tlaGNC">           1 :                         Severity:      row.Severity,</span></span>
+<span id="L1277"><span class="lineNum">    1277</span> <span class="tlaGNC">           1 :                         SpellTurnsMin: row.SpellTurnsMin,</span></span>
+<span id="L1278"><span class="lineNum">    1278</span> <span class="tlaGNC">           1 :                         SpellTurnsMax: row.SpellTurnsMax,</span></span>
+<span id="L1279"><span class="lineNum">    1279</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L1280"><span class="lineNum">    1280</span> <span class="tlaGNC">           1 :                 for _, sw := range row.Seasons {</span></span>
+<span id="L1281"><span class="lineNum">    1281</span> <span class="tlaGNC">           1 :                         def.SeasonWeights[seasons[sw.Id]] = sw.Weight</span></span>
+<span id="L1282"><span class="lineNum">    1282</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L1283"><span class="lineNum">    1283</span> <span class="tlaGNC">           1 :                 if f := row.Fall; f != nil {</span></span>
+<span id="L1284"><span class="lineNum">    1284</span> <span class="tlaGNC">           1 :                         def.Fall = gc.WeatherFall{Shape: f.Shape, Count: f.Count, Speed: f.Speed, Drift: f.Drift, Veil: f.Veil}</span></span>
+<span id="L1285"><span class="lineNum">    1285</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L1286"><span class="lineNum">    1286</span> <span class="tlaGNC">           1 :                 if f := row.Flash; f != nil {</span></span>
+<span id="L1287"><span class="lineNum">    1287</span> <span class="tlaGNC">           1 :                         def.Flash = gc.WeatherFlash{Interval: f.Interval, Strength: f.Strength}</span></span>
+<span id="L1288"><span class="lineNum">    1288</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L1289"><span class="lineNum">    1289</span> <span class="tlaGNC">           1 :                 kinds[weatherKinds[row.Id]] = def</span></span>
+<span id="L1290"><span class="lineNum">    1290</span>              :         }</span>
+<span id="L1291"><span class="lineNum">    1291</span> <span class="tlaGNC">           1 :         return gc.WeatherDefs{Kinds: kinds}</span></span>
+<span id="L1292"><span class="lineNum">    1292</span>              : }</span>
+<span id="L1293"><span class="lineNum">    1293</span>              : </span>
+<span id="L1294"><span class="lineNum">    1294</span>              : // NewCalendarDefs は raw の timesOfDay と seasons から時間帯と季節の表を組み立てる。id が列挙の値をそろえて持つことは、実データのテスト enum_rows_test.go で確かめる</span>
+<span id="L1295"><span class="lineNum">    1295</span>              : func NewCalendarDefs(raws rawschema.Raws) gc.CalendarDefs {</span>
+<span id="L1296"><span class="lineNum">    1296</span> <span class="tlaGNC">           1 :         var defs gc.CalendarDefs</span></span>
+<span id="L1297"><span class="lineNum">    1297</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.TimesOfDay) {</span></span>
+<span id="L1298"><span class="lineNum">    1298</span> <span class="tlaGNC">           1 :                 defs.TimesOfDay[timesOfDay[row.Id]] = gc.TimeOfDayDef{</span></span>
+<span id="L1299"><span class="lineNum">    1299</span> <span class="tlaGNC">           1 :                         Name:         i18n.Msgid(row.Name),</span></span>
+<span id="L1300"><span class="lineNum">    1300</span> <span class="tlaGNC">           1 :                         TempModifier: row.TempModifier,</span></span>
+<span id="L1301"><span class="lineNum">    1301</span> <span class="tlaGNC">           1 :                         Daylight:     row.Daylight,</span></span>
+<span id="L1302"><span class="lineNum">    1302</span> <span class="tlaGNC">           1 :                         AmbientColor: [3]float64{row.AmbientColor.R, row.AmbientColor.G, row.AmbientColor.B},</span></span>
+<span id="L1303"><span class="lineNum">    1303</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L1304"><span class="lineNum">    1304</span>              :         }</span>
+<span id="L1305"><span class="lineNum">    1305</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.Seasons) {</span></span>
+<span id="L1306"><span class="lineNum">    1306</span> <span class="tlaGNC">           1 :                 defs.Seasons[seasons[row.Id]] = gc.SeasonDef{Name: i18n.Msgid(row.Name), Temp: row.Temp}</span></span>
+<span id="L1307"><span class="lineNum">    1307</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L1308"><span class="lineNum">    1308</span> <span class="tlaGNC">           1 :         return defs</span></span>
+<span id="L1309"><span class="lineNum">    1309</span>              : }</span>
+<span id="L1310"><span class="lineNum">    1310</span>              : </span>
+<span id="L1311"><span class="lineNum">    1311</span>              : // NewMaterialDefs は raw の materials から材質の表示名と燃焼熱量と分解の戻し先の表を組み立てる</span>
+<span id="L1312"><span class="lineNum">    1312</span>              : func NewMaterialDefs(raws rawschema.Raws) (gc.MaterialDefs, error) {</span>
+<span id="L1313"><span class="lineNum">    1313</span> <span class="tlaGNC">           1 :         defs := make(gc.MaterialDefs, len(PtrSlice(raws.Materials)))</span></span>
+<span id="L1314"><span class="lineNum">    1314</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.Materials) {</span></span>
+<span id="L1315"><span class="lineNum">    1315</span> <span class="tlaGNC">           1 :                 def := gc.MaterialDef{Name: i18n.Msgid(row.Name), HeatPerKg: row.HeatPerKg}</span></span>
+<span id="L1316"><span class="lineNum">    1316</span> <span class="tlaGNC">           1 :                 if row.Disassembly != nil {</span></span>
+<span id="L1317"><span class="lineNum">    1317</span> <span class="tlaGNC">           1 :                         per, err := consts.ParseWeight(row.Disassembly.PerWeight)</span></span>
+<span id="L1318"><span class="lineNum">    1318</span> <span class="tlaGNC">           1 :                         if err != nil {</span></span>
+<span id="L1319"><span class="lineNum">    1319</span> <span class="tlaUNC">           0 :                                 return nil, fmt.Errorf(&quot;material %s: %w&quot;, row.Id, err)</span></span>
+<span id="L1320"><span class="lineNum">    1320</span> <span class="tlaUNC">           0 :                         }</span></span>
+<span id="L1321"><span class="lineNum">    1321</span> <span class="tlaGNC">           1 :                         def.Disassembly = &amp;gc.MaterialDisassembly{Item: row.Disassembly.Item, PerWeight: per}</span></span>
+<span id="L1322"><span class="lineNum">    1322</span>              :                 }</span>
+<span id="L1323"><span class="lineNum">    1323</span> <span class="tlaGNC">           1 :                 defs[row.Id] = def</span></span>
+<span id="L1324"><span class="lineNum">    1324</span>              :         }</span>
+<span id="L1325"><span class="lineNum">    1325</span> <span class="tlaGNC">           1 :         return defs, nil</span></span>
+<span id="L1326"><span class="lineNum">    1326</span>              : }</span>
+<span id="L1327"><span class="lineNum">    1327</span>              : </span>
+<span id="L1328"><span class="lineNum">    1328</span>              : // toRGBA は raw の色を color.RGBA にする。nil なら nil を返す</span>
+<span id="L1329"><span class="lineNum">    1329</span>              : func toRGBA(c *rawschema.RGBAColor) *color.RGBA {</span>
+<span id="L1330"><span class="lineNum">    1330</span> <span class="tlaGNC">           1 :         if c == nil {</span></span>
+<span id="L1331"><span class="lineNum">    1331</span> <span class="tlaGNC">           1 :                 return nil</span></span>
+<span id="L1332"><span class="lineNum">    1332</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L1333"><span class="lineNum">    1333</span> <span class="tlaGNC">           1 :         return &amp;color.RGBA{R: c.R, G: c.G, B: c.B, A: c.A}</span></span>
+<span id="L1334"><span class="lineNum">    1334</span>              : }</span>
+<span id="L1335"><span class="lineNum">    1335</span>              : </span>
+<span id="L1336"><span class="lineNum">    1336</span>              : // NewNeedDefs は raw の hungerStages、fatigueStages、freshnessStages から空腹と疲労と鮮度の段階の表を組み立てる</span>
+<span id="L1337"><span class="lineNum">    1337</span>              : func NewNeedDefs(raws rawschema.Raws) gc.NeedDefs {</span>
+<span id="L1338"><span class="lineNum">    1338</span> <span class="tlaGNC">           1 :         conditionOf := func(s *rawschema.ConditionSeverity) gc.Severity {</span></span>
+<span id="L1339"><span class="lineNum">    1339</span> <span class="tlaGNC">           1 :                 if s == nil {</span></span>
+<span id="L1340"><span class="lineNum">    1340</span> <span class="tlaGNC">           1 :                         return gc.SeverityNone</span></span>
+<span id="L1341"><span class="lineNum">    1341</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L1342"><span class="lineNum">    1342</span> <span class="tlaGNC">           1 :                 return severities[*s]</span></span>
+<span id="L1343"><span class="lineNum">    1343</span>              :         }</span>
+<span id="L1344"><span class="lineNum">    1344</span> <span class="tlaGNC">           1 :         hunger := make([]gc.HungerStage, 0, len(PtrSlice(raws.HungerStages)))</span></span>
+<span id="L1345"><span class="lineNum">    1345</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.HungerStages) {</span></span>
+<span id="L1346"><span class="lineNum">    1346</span> <span class="tlaGNC">           1 :                 hunger = append(hunger, gc.HungerStage{</span></span>
 <span id="L1347"><span class="lineNum">    1347</span> <span class="tlaGNC">           1 :                         Level: row.Id, Name: i18n.Msgid(row.Name), From: row.From, Condition: conditionOf(row.Severity),</span></span>
-<span id="L1348"><span class="lineNum">    1348</span> <span class="tlaGNC">           1 :                         CanSleep: row.CanSleep, Badge: toRGBA(row.BadgeColor),</span></span>
+<span id="L1348"><span class="lineNum">    1348</span> <span class="tlaGNC">           1 :                         ReachedLog: i18n.Msgid(deref(row.ReachedLog)), WakesSleeper: deref(row.WakesSleeper), Badge: toRGBA(row.BadgeColor),</span></span>
 <span id="L1349"><span class="lineNum">    1349</span> <span class="tlaGNC">           1 :                 })</span></span>
 <span id="L1350"><span class="lineNum">    1350</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L1351"><span class="lineNum">    1351</span> <span class="tlaGNC">           1 :         freshness := make([]gc.FreshnessDef, 0, len(PtrSlice(raws.FreshnessStages)))</span></span>
-<span id="L1352"><span class="lineNum">    1352</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.FreshnessStages) {</span></span>
-<span id="L1353"><span class="lineNum">    1353</span> <span class="tlaGNC">           1 :                 freshness = append(freshness, gc.FreshnessDef{</span></span>
-<span id="L1354"><span class="lineNum">    1354</span> <span class="tlaGNC">           1 :                         Level: row.Id, From: row.From,</span></span>
-<span id="L1355"><span class="lineNum">    1355</span> <span class="tlaGNC">           1 :                         Name: i18n.Msgid(row.Name), NutritionPercent: row.NutritionPercent, EatLog: i18n.Msgid(row.EatLog), Marker: row.Marker,</span></span>
-<span id="L1356"><span class="lineNum">    1356</span> <span class="tlaGNC">           1 :                         IllnessChancePercent: deref(row.IllnessChancePercent),</span></span>
-<span id="L1357"><span class="lineNum">    1357</span> <span class="tlaGNC">           1 :                 })</span></span>
-<span id="L1358"><span class="lineNum">    1358</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L1359"><span class="lineNum">    1359</span> <span class="tlaGNC">           1 :         return gc.NeedDefs{Hunger: hunger, Fatigue: fatigue, Freshness: freshness}</span></span>
-<span id="L1360"><span class="lineNum">    1360</span>              : }</span>
-<span id="L1361"><span class="lineNum">    1361</span>              : </span>
-<span id="L1362"><span class="lineNum">    1362</span>              : // toGCPassage は raw の通り方をコンポーネントに写す。通り方を省いた行は通れず、移動コストを持たない</span>
-<span id="L1363"><span class="lineNum">    1363</span>              : func toGCPassage(p *rawschema.Passable) *gc.Passage {</span>
-<span id="L1364"><span class="lineNum">    1364</span> <span class="tlaGNC">           1 :         if p == nil {</span></span>
-<span id="L1365"><span class="lineNum">    1365</span> <span class="tlaGNC">           1 :                 return &amp;gc.Passage{}</span></span>
-<span id="L1366"><span class="lineNum">    1366</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L1367"><span class="lineNum">    1367</span> <span class="tlaGNC">           1 :         passage := &amp;gc.Passage{Passable: true}</span></span>
-<span id="L1368"><span class="lineNum">    1368</span> <span class="tlaGNC">           1 :         if p.Cost != nil {</span></span>
-<span id="L1369"><span class="lineNum">    1369</span> <span class="tlaGNC">           1 :                 passage.Cost = *p.Cost</span></span>
-<span id="L1370"><span class="lineNum">    1370</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L1371"><span class="lineNum">    1371</span> <span class="tlaGNC">           1 :         return passage</span></span>
-<span id="L1372"><span class="lineNum">    1372</span>              : }</span>
+<span id="L1351"><span class="lineNum">    1351</span> <span class="tlaGNC">           1 :         fatigue := make([]gc.FatigueStage, 0, len(PtrSlice(raws.FatigueStages)))</span></span>
+<span id="L1352"><span class="lineNum">    1352</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.FatigueStages) {</span></span>
+<span id="L1353"><span class="lineNum">    1353</span> <span class="tlaGNC">           1 :                 fatigue = append(fatigue, gc.FatigueStage{</span></span>
+<span id="L1354"><span class="lineNum">    1354</span> <span class="tlaGNC">           1 :                         Level: row.Id, Name: i18n.Msgid(row.Name), From: row.From, Condition: conditionOf(row.Severity),</span></span>
+<span id="L1355"><span class="lineNum">    1355</span> <span class="tlaGNC">           1 :                         CanSleep: row.CanSleep, Badge: toRGBA(row.BadgeColor),</span></span>
+<span id="L1356"><span class="lineNum">    1356</span> <span class="tlaGNC">           1 :                 })</span></span>
+<span id="L1357"><span class="lineNum">    1357</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L1358"><span class="lineNum">    1358</span> <span class="tlaGNC">           1 :         freshness := make([]gc.FreshnessDef, 0, len(PtrSlice(raws.FreshnessStages)))</span></span>
+<span id="L1359"><span class="lineNum">    1359</span> <span class="tlaGNC">           1 :         for _, row := range PtrSlice(raws.FreshnessStages) {</span></span>
+<span id="L1360"><span class="lineNum">    1360</span> <span class="tlaGNC">           1 :                 freshness = append(freshness, gc.FreshnessDef{</span></span>
+<span id="L1361"><span class="lineNum">    1361</span> <span class="tlaGNC">           1 :                         Level: row.Id, From: row.From,</span></span>
+<span id="L1362"><span class="lineNum">    1362</span> <span class="tlaGNC">           1 :                         Name: i18n.Msgid(row.Name), NutritionPercent: row.NutritionPercent, EatLog: i18n.Msgid(row.EatLog), Marker: row.Marker,</span></span>
+<span id="L1363"><span class="lineNum">    1363</span> <span class="tlaGNC">           1 :                         IllnessChancePercent: deref(row.IllnessChancePercent),</span></span>
+<span id="L1364"><span class="lineNum">    1364</span> <span class="tlaGNC">           1 :                 })</span></span>
+<span id="L1365"><span class="lineNum">    1365</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L1366"><span class="lineNum">    1366</span> <span class="tlaGNC">           1 :         return gc.NeedDefs{Hunger: hunger, Fatigue: fatigue, Freshness: freshness}</span></span>
+<span id="L1367"><span class="lineNum">    1367</span>              : }</span>
+<span id="L1368"><span class="lineNum">    1368</span>              : </span>
+<span id="L1369"><span class="lineNum">    1369</span>              : // toGCPassage は raw の通り方をコンポーネントに写す。通り方を省いた行は通れず、移動コストを持たない</span>
+<span id="L1370"><span class="lineNum">    1370</span>              : func toGCPassage(p *rawschema.Passable) *gc.Passage {</span>
+<span id="L1371"><span class="lineNum">    1371</span> <span class="tlaGNC">           1 :         if p == nil {</span></span>
+<span id="L1372"><span class="lineNum">    1372</span> <span class="tlaGNC">           1 :                 return &amp;gc.Passage{}</span></span>
+<span id="L1373"><span class="lineNum">    1373</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L1374"><span class="lineNum">    1374</span> <span class="tlaGNC">           1 :         passage := &amp;gc.Passage{Passable: true}</span></span>
+<span id="L1375"><span class="lineNum">    1375</span> <span class="tlaGNC">           1 :         if p.Cost != nil {</span></span>
+<span id="L1376"><span class="lineNum">    1376</span> <span class="tlaGNC">           1 :                 passage.Cost = *p.Cost</span></span>
+<span id="L1377"><span class="lineNum">    1377</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L1378"><span class="lineNum">    1378</span> <span class="tlaGNC">           1 :         return passage</span></span>
+<span id="L1379"><span class="lineNum">    1379</span>              : }</span>
         </pre>
               </td>
             </tr>
