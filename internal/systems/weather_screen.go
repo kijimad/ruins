@@ -79,7 +79,7 @@ func (sys *WeatherScreenSystem) Draw(world w.World, screen *ebiten.Image) error 
 }
 
 // boltAndStep は tick での稲光の濃さと、粒を動かすフレームを返す。動かさない時は粒を止め、稲光も光らせない。
-// golden では光る時が raw の間隔で動き、絵が変わるため
+// 光らせると、golden の絵が raw の間隔しだいで変わるため
 func boltAndStep(animate bool, tick int, flash gc.WeatherFlash) (bolt float64, step int) {
 	if !animate {
 		return 0, 0
