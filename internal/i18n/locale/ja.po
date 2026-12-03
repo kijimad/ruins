@@ -2220,6 +2220,18 @@ msgstr "賽銭箱"
 msgid "Guardian Lion"
 msgstr "狛犬"
 
+msgid "Stone Lantern"
+msgstr "石灯籠"
+
+msgid "Gravestone"
+msgstr "墓石"
+
+msgid "Ticket Gate"
+msgstr "改札"
+
+msgid "Vaulting Box"
+msgstr "跳び箱"
+
 msgid "Ema Rack"
 msgstr "絵馬掛け"
 

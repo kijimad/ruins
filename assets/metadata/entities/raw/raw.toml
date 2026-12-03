@@ -22653,6 +22653,56 @@
     spriteSheetName = "field"
 
 [[props]]
+  description = "[dummy] 石灯籠。火袋に灯をともす石の灯り。参道や境内。実アート未実装の仮素材"
+  hp = 30
+  id = "stone_lantern"
+  name = "Stone Lantern"
+  remainsId = "stone_rubble"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "stone_lantern"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "[dummy] 墓石。台の上に立つ細長い石。墓地。実アート未実装の仮素材"
+  hp = 30
+  id = "gravestone"
+  name = "Gravestone"
+  remainsId = "stone_rubble"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "gravestone"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "[dummy] 改札。切符を通す腰の高さの機械。間を抜けて通れる。駅舎。実アート未実装の仮素材"
+  hp = 15
+  id = "ticket_gate"
+  name = "Ticket Gate"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.passable]
+    cost = 100
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "ticket_gate"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "[dummy] 跳び箱。木の段を積み、上に布を張った台。体育館や校庭。実アート未実装の仮素材"
+  hp = 20
+  id = "vaulting_box"
+  name = "Vaulting Box"
+  remainsId = "wood_splinters"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "vaulting_box"
+    spriteSheetName = "field"
+
+[[props]]
   description = "[dummy] 絵馬掛け。願い事を書く絵馬を吊るす棚。神社。実アート未実装の仮素材"
   hp = 15
   id = "ema_rack"
