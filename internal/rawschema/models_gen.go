@@ -1112,6 +1112,44 @@ func FactionMemberTypeValues() []FactionMemberType {
 	return []FactionMemberType{FactionNeutral}
 }
 
+// FallCount 画面に出す粒の数
+type FallCount = int
+
+// FallDrift 粒が1フレームに横へ進む画素。正で右
+type FallDrift = float64
+
+// FallShape 粒の形。flake は四角い雪の粒、streak は落ちる向きに伸びた雨の筋
+type FallShape string
+
+// Defines values for FallShape.
+const (
+	Flake  FallShape = "flake"
+	Streak FallShape = "streak"
+)
+
+// Valid indicates whether the value is a known member of the FallShape enum.
+func (e FallShape) Valid() bool {
+	switch e {
+	case Flake:
+		return true
+	case Streak:
+		return true
+	default:
+		return false
+	}
+}
+
+// FallShapeValues は FallShape の値を、スキーマに書いた順に返す。
+func FallShapeValues() []FallShape {
+	return []FallShape{Flake, Streak}
+}
+
+// FallSpeed 粒が1フレームに下へ進む画素
+type FallSpeed = float64
+
+// FallVeil 画面全体を白くかすませる濃さ。0で何もしない
+type FallVeil = float64
+
 // FatigueStage 疲労の段階。疲労の割合が from 以上の段階のうち from が最大のものになる
 type FatigueStage struct {
 	// BadgeColor HUD に出すバッジの色。省くとバッジを出さない
@@ -3047,6 +3085,8 @@ type Wearable struct {
 
 // Weather 天候。遷移の粘りの距離は行の順でなく Go の WeatherKind の並びに依る
 type Weather struct {
+	Fall *WeatherFall `json:"fall,omitempty"`
+
 	Id WeatherId `json:"id"`
 
 	Name EntityName `json:"name"`
@@ -3062,6 +3102,19 @@ type Weather struct {
 	TempModifier WeatherTempModifier `json:"tempModifier"`
 
 	VisionDelta WeatherVisionDelta `json:"visionDelta"`
+}
+
+// WeatherFall 天候で画面に降る粒。無い天候は何も降らない
+type WeatherFall struct {
+	Count FallCount `json:"count"`
+
+	Drift FallDrift `json:"drift"`
+
+	Shape FallShape `json:"shape"`
+
+	Speed FallSpeed `json:"speed"`
+
+	Veil FallVeil `json:"veil"`
 }
 
 // WeatherId 天候の種類

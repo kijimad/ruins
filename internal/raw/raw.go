@@ -1279,6 +1279,9 @@ func NewWeatherDefs(raws rawschema.Raws) gc.WeatherDefs {
 		for _, sw := range row.Seasons {
 			def.SeasonWeights[seasons[sw.Id]] = sw.Weight
 		}
+		if f := row.Fall; f != nil {
+			def.Fall = gc.WeatherFall{Shape: f.Shape, Count: f.Count, Speed: f.Speed, Drift: f.Drift, Veil: f.Veil}
+		}
 		kinds[weatherKinds[row.Id]] = def
 	}
 	return gc.WeatherDefs{Kinds: kinds}

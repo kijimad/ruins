@@ -1955,6 +1955,7 @@ import (
 	spellTurnsMin!: #SpellTurns
 	spellTurnsMax!: #SpellTurns
 	seasons!:       [...#WeatherSeasonWeight]
+	fall?:          #WeatherFall
 }
 
 // 天候の種類
@@ -1974,6 +1975,30 @@ import (
 
 // 天候による視程レンジへの加算。タイル。負で狭くなる
 #WeatherVisionDelta: int & >=-100 & <=100
+
+// 天候で画面に降る粒。無い天候は何も降らない
+#WeatherFall: {
+	shape!: #FallShape
+	count!: #FallCount
+	speed!: #FallSpeed
+	drift!: #FallDrift
+	veil!:  #FallVeil
+}
+
+// 粒の形。flake は四角い雪の粒、streak は落ちる向きに伸びた雨の筋
+#FallShape: "flake" | "streak"
+
+// 画面に出す粒の数
+#FallCount: int & >0 & <=2000
+
+// 粒が1フレームに下へ進む画素
+#FallSpeed: number & >0 & <=50
+
+// 粒が1フレームに横へ進む画素。正で右
+#FallDrift: number & >=-50 & <=50
+
+// 画面全体を白くかすませる濃さ。0で何もしない
+#FallVeil: number & >=0 & <=1
 
 // 重量。単位付き文字列で指定する。例: "500 g" "2 kg" "1 mg"
 #Weight: string & =~"^[0-9]+(\\.[0-9]+)? (mg|g|kg)$"
