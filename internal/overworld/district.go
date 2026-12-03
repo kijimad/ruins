@@ -54,7 +54,8 @@ func districtsFrom(raws rawschema.Raws) []district {
 	}
 	districtsMu.Lock()
 	defer districtsMu.Unlock()
-	if out, ok := districtsCache[raws.Districts]; ok {
+	// 行の数が変わったスライスは作り直す
+	if out, ok := districtsCache[raws.Districts]; ok && len(out) == len(*raws.Districts) {
 		return out
 	}
 	rows := raw.PtrSlice(raws.Districts)

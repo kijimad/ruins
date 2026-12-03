@@ -277,6 +277,7 @@ func TestDistricts_どの種類も出る範囲の下限から北へ60チャン�
 	ds := districtsFrom(raws)
 	for i, d := range ds {
 		from, to := dangerBandDepths(d.row, window)
+		require.Less(t, from, to, "%s: 出る深さの帯が空", d.row.Id)
 		spacing := consts.Chunk(d.row.Spacing)
 		hits := 0
 		for seed := range uint64(seeds) {

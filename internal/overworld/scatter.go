@@ -328,7 +328,7 @@ func outdoorZoneAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Ch
 		}
 	}
 	// 区域は Y 方向のリージョンに並ぶので region は c.Y から引く。出る範囲の外の当選は区域にならないので数えない。
-	// 開始チャンクとの距離や先の種類との重なりで出ない当選は数える
+	// 開始チャンクとの距離や先の種類との重なりで出ない当選は数える。重なりまで判定すると先の種類の当選を全て引くので重い
 	for _, d := range districtsFrom(raws) {
 		ry := consts.FloorDiv(c.Y, consts.Chunk(d.row.Spacing))
 		for _, pr := range []consts.Chunk{ry - 1, ry, ry + 1} {
