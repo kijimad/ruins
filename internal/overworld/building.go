@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/world/query"
 )
 
 // errRoomSizeMismatch は部屋の絵の大きさがチャンクから帯を引いた大きさと一致しないときに返す
@@ -35,7 +36,7 @@ type buildingLot struct {
 // 施設の大きさの候補を重みで引く。区画は同じ地区で未割り当てのチャンクだけに収まるまで小さくする。入口のチャンクが湖に接する区画は、その向きを持つ。
 // 施設の深さの足切りには、深さの起点の行 spawnRow から測った区域の北の端の危険度を使う。区域の中で足切りを揃えるため、チャンクごとには測らない
 func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtRegion, spawnRow consts.Chunk) []buildingLot {
-	danger := r.danger(spawnRow)
+	danger := query.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y))
 	facilities := map[string]rawschema.Facility{}
 	for _, f := range raw.PtrSlice(raws.Facilities) {
 		facilities[f.Id] = f

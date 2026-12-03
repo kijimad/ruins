@@ -110,14 +110,10 @@ func nearAny(r districtRegion, higher []district, runSeed uint64, cols, spawnRow
 	return false
 }
 
-// danger は区域の北の端の深さの危険度を返す。深さは起点の行 spawnRow から測る
-func (r districtRegion) danger(spawnRow consts.Chunk) consts.Danger {
-	return query.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y))
-}
-
-// appears は区域が、北の端の危険度で区域の種類の出る範囲に入るかを返す。minDanger と maxDanger を省いた側は限りが無い
+// appears は区域が、北の端の危険度で区域の種類の出る範囲に入るかを返す。深さは起点の行 spawnRow から測る。
+// minDanger と maxDanger を省いた側は限りが無い
 func (r districtRegion) appears(spawnRow consts.Chunk) bool {
-	d := r.danger(spawnRow)
+	d := query.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y))
 	if r.kind.MinDanger != nil && d < consts.Danger(*r.kind.MinDanger) {
 		return false
 	}

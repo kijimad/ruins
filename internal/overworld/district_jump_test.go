@@ -1,6 +1,8 @@
 package overworld
 
 import (
+	"cmp"
+	"slices"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -96,7 +98,10 @@ func TestNearestDistrictNorth_探索は危険度の上限の深さまで届く(t
 	const maxDanger consts.Danger = 100
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	for _, d := range districtsFrom(raws) {
-		depth := consts.Chunk(d.row.Spacing) * districtJumpSearch
+		// 起点の行から探すとき、一番北のリージョンで区域が一番南に置かれた深さが、探して届く一番浅い深さになる
+		minH := slices.MinFunc(d.row.Sizes, func(a, b rawschema.DistrictSize) int { return cmp.Compare(a.H, b.H) }).H
+		spacing := consts.Chunk(d.row.Spacing)
+		depth := (districtJumpSearch-1)*spacing - consts.Chunk(d.row.Spacing-d.row.Separation-minH)
 		assert.GreaterOrEqual(t, query.DangerLevelForDepth(depth), maxDanger, d.row.Id)
 	}
 }

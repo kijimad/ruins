@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -146,7 +147,6 @@ func TestDistrictRegion_appears(t *testing.T) {
 				w:      2,
 				h:      2,
 			}
-			require.Equal(t, consts.Danger(3), r.danger(0))
 			assert.Equal(t, tt.want, r.appears(0))
 		})
 	}
@@ -168,7 +168,7 @@ func TestDistrictAt_北の端の危険度が出る範囲の外の区域は出さ
 		for ry := consts.Chunk(-8); ry < 0; ry++ {
 			r := d.regionIn(seed, ry, cols)
 			_, ok := districtAt(raws, seed, r.anchor, cols, 0)
-			assert.Equal(t, r.danger(0) >= 4, ok, "seed=%d ry=%d", seed, ry)
+			assert.Equal(t, query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y)) >= 4, ok, "seed=%d ry=%d", seed, ry)
 			seen[ok] = true
 		}
 	}
