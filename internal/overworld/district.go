@@ -80,7 +80,8 @@ func (d district) regionAt(runSeed uint64, c consts.Coord[consts.Chunk], cols co
 	return r, r.contains(c)
 }
 
-// districtAt は c を含む区域を返す。種類の違う区域が重なるか隙間なく接すれば、raw の行の順で先の種類を残し、後の種類の区域は
+// districtAt は c を含む区域を返す。北の端の危険度が区域の種類の出る範囲の外にある区域は出さない。
+// 種類の違う区域が重なるか隙間なく接すれば、raw の行の順で先の種類を残し、後の種類の区域は
 // 丸ごと出さない。街路の途中に塀が刺さった半端な区域を作らず、区域の間に道が通る隙間を残すため。同じ理由で、開始の行
 // spawnRow から決まる開始チャンクに重なるか接する区域も丸ごと出さない
 func districtAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (districtRegion, bool) {
@@ -88,24 +89,39 @@ func districtAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk
 	spawn := spawnChunkOf(cols, spawnRow)
 	for i, d := range ds {
 		r, ok := d.regionAt(runSeed, c, cols)
-		if ok && r.distance(spawn) > 1 && !nearAny(r, ds[:i], runSeed, cols) {
+		if ok && r.appears(spawnRow) && r.distance(spawn) > 1 && !nearAny(r, ds[:i], runSeed, cols, spawnRow) {
 			return r, true
 		}
 	}
 	return districtRegion{}, false
 }
 
-// nearAny は区域 r が、種類 higher のどれかの区域と重なるか隙間なく接するかを返す。r と上下1行の行が属するリージョンだけを見る
-func nearAny(r districtRegion, higher []district, runSeed uint64, cols consts.Chunk) bool {
+// nearAny は区域 r が、種類 higher のどれかの区域と重なるか隙間なく接するかを返す。r と上下1行の行が属するリージョンだけを見る。
+// 出る範囲の外の区域は無いのと同じなので数えない。他の理由で出ない区域は数える。districtAt を呼び直すと判定が再帰になるため
+func nearAny(r districtRegion, higher []district, runSeed uint64, cols, spawnRow consts.Chunk) bool {
 	for _, d := range higher {
 		spacing := consts.Chunk(d.row.Spacing)
 		for ry := consts.FloorDiv(r.anchor.Y-1, spacing); ry <= consts.FloorDiv(r.anchor.Y+r.h, spacing); ry++ {
-			if d.regionIn(runSeed, ry, cols).near(r) {
+			if o := d.regionIn(runSeed, ry, cols); o.appears(spawnRow) && o.near(r) {
 				return true
 			}
 		}
 	}
 	return false
+}
+
+// danger は区域の北の端の深さの危険度を返す。深さは起点の行 spawnRow から測る
+func (r districtRegion) danger(spawnRow consts.Chunk) consts.Danger {
+	return query.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y))
+}
+
+// appears は区域が、北の端の危険度で区域の種類の出る範囲に入るかを返す。minDanger と maxDanger を省いた側は限りが無い
+func (r districtRegion) appears(spawnRow consts.Chunk) bool {
+	d := r.danger(spawnRow)
+	if r.kind.MinDanger != nil && d < consts.Danger(*r.kind.MinDanger) {
+		return false
+	}
+	return r.kind.MaxDanger == nil || d <= consts.Danger(*r.kind.MaxDanger)
 }
 
 // near は2つの区域が重なるか、斜めも含めて隣り合うかを返す。間に1チャンクの隙間があれば false

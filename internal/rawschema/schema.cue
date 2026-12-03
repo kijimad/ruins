@@ -370,6 +370,15 @@ import (
 	if landmark != _|_ {
 		landmark_ref: _facilityIDs[landmark] @rawgen(-)
 	}
+
+	// 区域の北の端の危険度がこの値以上のときだけ区域を出す。省けば浅い所から出す
+	minDanger?: #DangerLevel & >=1
+	// 区域の北の端の危険度がこの値以下のときだけ区域を出す。省けば深い所まで出す
+	maxDanger?: #DangerLevel & >=1
+	// minDanger があるときだけ maxDanger に下限を足す。逆転した行は maxDanger の位置で落ちる
+	if minDanger != _|_ {
+		maxDanger?: >=minDanger @rawgen(-)
+	}
 }
 
 // 区域でない地物の置き方。南北に spacing チャンクのリージョンごとに1つの当選を置き、隣のリージョンの当選と separation チャンク以上離す。

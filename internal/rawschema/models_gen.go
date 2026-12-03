@@ -636,6 +636,12 @@ type District struct {
 	// Layers 地区の層。プレイヤーが入ってくる側から順に並べる。rings は外から内へ、rows は南から北へ
 	Layers []DistrictLayer `json:"layers"`
 
+	// MaxDanger 区域の北の端の危険度がこの値以下のときだけ区域を出す。省けば深い所まで出す
+	MaxDanger *DangerLevel `json:"maxDanger,omitempty"`
+
+	// MinDanger 区域の北の端の危険度がこの値以上のときだけ区域を出す。省けば浅い所から出す
+	MinDanger *DangerLevel `json:"minDanger,omitempty"`
+
 	// Name 区域に入ったときと現在地に出す名前
 	Name EntityName `json:"name"`
 

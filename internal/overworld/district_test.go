@@ -121,6 +121,85 @@ func TestDistrictAt_先の種類の区域と重なるか接する後の種類の
 	}
 }
 
+func TestDistrictRegion_appears(t *testing.T) {
+	t.Parallel()
+
+	// 起点の行0から北へ6チャンクの行 -6 が北の端なので、危険度は3
+	tests := []struct {
+		name     string
+		min, max *rawschema.DangerLevel
+		want     bool
+	}{
+		{"範囲を省けば出る", nil, nil, true},
+		{"下限ちょうどなら出る", new(3), nil, true},
+		{"下限に届かなければ出ない", new(4), nil, false},
+		{"上限ちょうどなら出る", nil, new(3), true},
+		{"上限を越えれば出ない", nil, new(2), false},
+		{"下限と上限の間なら出る", new(2), new(4), true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			r := districtRegion{
+				kind:   &rawschema.District{MinDanger: tt.min, MaxDanger: tt.max},
+				anchor: consts.Coord[consts.Chunk]{Y: -6},
+				w:      2,
+				h:      2,
+			}
+			require.Equal(t, consts.Danger(3), r.danger(0))
+			assert.Equal(t, tt.want, r.appears(0))
+		})
+	}
+}
+
+func TestDistrictAt_北の端の危険度が出る範囲の外の区域は出さない(t *testing.T) {
+	t.Parallel()
+
+	raws := rawschema.Raws{Districts: &[]rawschema.District{{
+		Id: "town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers,
+		Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}}, MinDanger: new(4),
+	}}}
+	const cols consts.Chunk = 7
+	d := districtsFrom(raws)[0]
+
+	// 起点の行0の開始チャンクから離れた北のリージョンだけを見る。浅い区域と深い区域の両方が出てくる
+	seen := map[bool]bool{}
+	for seed := range uint64(20) {
+		for ry := consts.Chunk(-8); ry < 0; ry++ {
+			r := d.regionIn(seed, ry, cols)
+			_, ok := districtAt(raws, seed, r.anchor, cols, 0)
+			assert.Equal(t, r.danger(0) >= 4, ok, "seed=%d ry=%d", seed, ry)
+			seen[ok] = true
+		}
+	}
+	assert.Equal(t, map[bool]bool{true: true, false: true}, seen)
+}
+
+func TestDistrictAt_出る範囲の外の先の種類の区域は後の種類の区域を消さない(t *testing.T) {
+	t.Parallel()
+
+	// 研究所の敷地は帯の全幅で縦の範囲が広く、町と必ず重なる。起点より南の行は危険度1なので、研究所の敷地は出ない
+	raws := rawschema.Raws{Districts: &[]rawschema.District{
+		{Id: "lab_campus", Spacing: 9, Separation: 1, Pattern: rawschema.DistrictPatternRows, Layers: rowsLayers, Fence: new(rawschema.EntityID("fence")), Sizes: []rawschema.DistrictSize{{W: 7, H: 8, Weight: 1}}, MinDanger: new(2)},
+		{Id: "town", Spacing: 3, Separation: 1, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers, Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}}},
+	}}
+	const cols consts.Chunk = 7
+	town := districtsFrom(raws)[1]
+
+	for seed := range uint64(30) {
+		for y := range consts.Chunk(9) {
+			for x := range cols {
+				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				r, ok := districtAt(raws, seed, c, cols, farSpawnRow)
+				require.Equal(t, town.regionIn(seed, consts.FloorDiv(y, 3), cols).contains(c), ok, "seed=%d %v", seed, c)
+				if ok {
+					assert.Equal(t, "town", r.kind.Id)
+				}
+			}
+		}
+	}
+}
+
 func TestDistricts_全ての大きさは地上の列数より狭い(t *testing.T) {
 	t.Parallel()
 

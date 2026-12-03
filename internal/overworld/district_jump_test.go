@@ -88,3 +88,15 @@ func TestNearestDistrictNorth_先の種類に重なって出ない区域しか�
 	_, ok = nearestDistrictNorth(raws, ds[0], 1, 0, 2, farSpawnRow)
 	assert.True(t, ok, "先の種類は見つかる")
 }
+
+func TestNearestDistrictNorth_探索は危険度の上限の深さまで届く(t *testing.T) {
+	t.Parallel()
+
+	// 危険度の上限は raw のスキーマの #DangerLevel が決める。出る範囲の下限を持つ区域も、浅い所から探して見つかる
+	const maxDanger consts.Danger = 100
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	for _, d := range districtsFrom(raws) {
+		depth := consts.Chunk(d.row.Spacing) * districtJumpSearch
+		assert.GreaterOrEqual(t, query.DangerLevelForDepth(depth), maxDanger, d.row.Id)
+	}
+}
