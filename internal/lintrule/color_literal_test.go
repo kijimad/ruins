@@ -83,6 +83,8 @@ func TestColorLiterals(t *testing.T) {
 		{"テーマの名前は適合", `_ = theme.TextPrimary`, 0},
 		{"色を掛けない恒等の配列は適合", `var tintColor = [3]float64{1, 1, 1}`, 0},
 		{"字面が違っても値がそろう恒等の配列は適合", `var tintColor = [3]float64{1, 1.0, 1}`, 0},
+		{"シフトを含む配列は値を求めず panic しない", `var warmTint = [3]float64{1 << 1, 0.8, 0.6}`, 0},
+		{"整数どうしの割り算は切り捨てて比べる", `var halfTint = [3]float64{1 / 2, 0.5, 0.5}`, 1},
 		{"符号を付けた要素の配列も違反", `var warmTint = [3]float64{-0.1, 0.8, 0.6}`, 1},
 		{"型の変換で包んだ要素の配列も違反", `var fogColor = [3]float32{float32(0.7), 0.8, 0.9}`, 1},
 		{"長さを ... で書いた配列も違反", `var rimColor = [...]float64{0.3, 0.6, 1.0}`, 1},
@@ -312,7 +314,21 @@ func constValue(e ast.Expr) (constant.Value, bool) {
 		if !okX || !okY {
 			return nil, false
 		}
-		return constant.BinaryOp(x, e.Op, y), true
+		switch e.Op {
+		case token.ADD, token.SUB, token.MUL:
+			return constant.BinaryOp(x, e.Op, y), true
+		case token.QUO:
+			// 整数どうしの割り算は Go と同じく切り捨てる。BinaryOp は QUO_ASSIGN で切り捨てる
+			if x.Kind() == constant.Int && y.Kind() == constant.Int {
+				if constant.Sign(y) == 0 {
+					return nil, false
+				}
+				return constant.BinaryOp(x, token.QUO_ASSIGN, y), true
+			}
+			return constant.BinaryOp(x, e.Op, y), true
+		}
+		// シフトや比較は BinaryOp に渡すと panic するので、値を求めない
+		return nil, false
 	case *ast.CallExpr:
 		fn, ok := e.Fun.(*ast.Ident)
 		if !ok || !conversionTypes[fn.Name] || len(e.Args) != 1 {
