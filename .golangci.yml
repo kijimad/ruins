@@ -35,7 +35,7 @@ linters:
     - reassign       # 他パッケージの変数への再代入を検出
     - nolintlint     # nolintディレクティブに理由と対象linterの明示を強制
     - bidichk        # 不可視の危険なUnicode（トロイソース攻撃）を検出
-    - forbidigo      # t.Error/t.Fatal を禁止しtestifyの使用を強制する
+    - forbidigo      # t.Error/t.Fatal を禁止しtestifyの使用を強制する。生のキーの読み取りも止める
     - forcetypeassert # 未チェックの型アサーションを禁止する
     - gosmopolitan   # 文字列リテラルの日本語などを検出し、UIの源泉英語化を促す
     # - testpackage  # テストファイルの命名規約（テスト品質向上）
@@ -102,6 +102,9 @@ linters:
           msg: 手動の一時ディレクトリ生成は禁止。テストでは t.TempDir を使う。後片付け漏れと誤削除を防ぐ
         - pattern: '^ioutil\.TempDir$'
           msg: ioutil は非推奨。テストの一時ディレクトリは t.TempDir を使う
+        # ebiten 本体の関数は import の許可制で塞げないので、キーの状態を読む関数をここで止める
+        - pattern: '^ebiten\.IsKeyPressed$'
+          msg: キーは keybind の束縛表を通して読む
     exhaustive:
       check:
         - switch
@@ -206,10 +209,9 @@ linters:
           files:
             - "$all"
             - "!**/internal/input/**"
-            - "!**/internal/maingame/game.go"
           deny:
             - pkg: "github.com/hajimehoshi/ebiten/v2/inpututil"
-              desc: 生のキー状態 API はデバイス層 internal/input に閉じる。例外はデバッグの表示の切り替えのみ
+              desc: 生のキー状態 API はデバイス層 internal/input に閉じる
         # engine はゲーム基盤。ドメインに依存させない
         engine_guard:
           list-mode: strict

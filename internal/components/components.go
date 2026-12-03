@@ -39,11 +39,8 @@ func addComp[T any](m *ecs.Map[T], entity ecs.Entity, v *T) {
 	}
 }
 
-// 2D描画のズーム率の可動域。真上から見下ろすマップ生成ビジュアライザが使う
-const (
-	CameraMinScale = 0.8
-	CameraMaxScale = 10
-)
+// CameraDefaultScale は2D描画のズーム率の初期値
+const CameraDefaultScale = 0.8
 
 // 3Dオービットカメラの既定値と可動域。見下ろし角と距離のクランプ、向きの巡回といった
 // カメラ操作の入力がこの範囲を参照する
@@ -76,12 +73,11 @@ func (o Orient) Rotated(delta int) Orient {
 // Camera は視点を表すコンポーネント。真上から見下ろす2D描画と、ダンジョンのローポリ3D描画とで
 // 別々の座標系を1つに持つ。2Dはマップ生成ビジュアライザ、3Dはダンジョン本編が使う。
 type Camera struct {
-	// Scale/ScaleTo/Pos/Target は真上から見下ろす2D描画のカメラ。ズーム率とワールドピクセルの位置。
-	// 滑らかなズームと追従のため、実際値と目標値を別々に持つ
-	Scale   float64
-	ScaleTo float64
-	Pos     consts.Coord[consts.WorldPixel]
-	Target  consts.Coord[consts.WorldPixel]
+	// Scale/Pos/Target は真上から見下ろす2D描画のカメラ。ズーム率とワールドピクセルの位置。
+	// 追従のため、位置は実際値と目標値を別々に持つ
+	Scale  float64
+	Pos    consts.Coord[consts.WorldPixel]
+	Target consts.Coord[consts.WorldPixel]
 
 	// Orient は水平向き、Pitch は見下ろし角のラジアン、Dist は注視点からカメラまでのタイル数
 	Orient      Orient

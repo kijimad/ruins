@@ -9,7 +9,6 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/kijimaD/ruins/assets"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/config"
@@ -79,12 +78,6 @@ func (game *MainGame) Update() error {
 	defer region.End()
 
 	game.tickPlayTime()
-
-	// デバッグ表示をトグルする
-	if ebiten.IsKeyPressed(ebiten.KeyShift) && inpututil.IsKeyJustPressed(ebiten.KeyTab) {
-		// パフォーマンスモニターは攻略に関係ないのでトグルできてよい
-		game.World.Resources.Config.ShowMonitor = !game.World.Resources.Config.ShowMonitor
-	}
 
 	if err := game.StateMachine.Update(game.World); err != nil {
 		return err

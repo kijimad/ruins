@@ -5,6 +5,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestDebugMenuChoices_見出しで分ける(t *testing.T) {
@@ -26,4 +27,14 @@ func TestDebugMenuChoices_見出しで分ける(t *testing.T) {
 			assert.Truef(t, i+1 < len(choices) && !choices[i+1].Header, "%s の下に選択肢が無い", c.Label)
 		}
 	}
+}
+
+func TestDebugToggleMonitor_モニターの表示を切り替える(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	require.NoError(t, debugToggleMonitor(world))
+	assert.True(t, world.Resources.Config.ShowMonitor)
+	require.NoError(t, debugToggleMonitor(world))
+	assert.False(t, world.Resources.Config.ShowMonitor)
 }
