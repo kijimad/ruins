@@ -4,13 +4,13 @@ import (
 	"cmp"
 	"errors"
 	"image"
-	"image/color"
 	"image/draw"
 	"image/png"
 	"io/fs"
 	"slices"
 
 	"github.com/kijimaD/ruins/assets"
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -21,7 +21,7 @@ import (
 const RegionSpritePx = 32
 
 // regionBackground は描くタイルの無いマスの色
-var regionBackground = color.RGBA{R: 20, G: 18, B: 15, A: 255}
+var regionBackground = colors.Brown1
 
 // RenderRegion は帯ローカルのタイルの矩形 area にあるタイルと置物を、1タイル tilePx 四方で1枚の画像に描く。
 // 各エンティティの SpriteRender が指すスプライトの PNG を assets から引き、Depth の順、同じ Depth は床、置物の順に重ねる。

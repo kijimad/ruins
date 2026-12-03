@@ -77,7 +77,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			Grass: []rawschema.GroundCoverEntry{{Ref: "moss", Weight: 1}},
 			Soil:  []rawschema.GroundCoverEntry{{Ref: "moss", Weight: 1}},
 		}},
-		MapGlyphs: &[]rawschema.MapGlyph{{Id: "house", Glyph: "h", Name: "House"}},
+		MapGlyphs: &[]rawschema.MapGlyph{{Id: "house", Glyph: "h", Name: "House", Color: rawschema.PaletteColorGray6}},
 		Props: &[]rawschema.Prop{{
 			Id: "bed", Name: "Bed", Description: "Bed", SpriteRender: render("bed"),
 			Hp:          new(rawschema.HitPoints(1)),

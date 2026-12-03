@@ -1,7 +1,6 @@
 package messagedata
 
 import (
-	"image/color"
 	"strings"
 	"testing"
 
@@ -83,7 +82,7 @@ func TestTagStyle(t *testing.T) {
 		ok   bool
 	}{
 		{"意味タグは前景色だけを持つ", "item", fg(gamelog.ColorCyan), true},
-		{"keywordは前景色と背景色を持つ", "keyword", markupStyle{fg: &color.RGBA{R: 255, G: 100, B: 100, A: 255}, bg: &color.RGBA{R: 80, G: 20, B: 20, A: 180}}, true},
+		{"keywordは前景色と背景色を持つ", "keyword", markupStyle{fg: new(keywordColor), bg: new(keywordBgColor)}, true},
 		{"color_接頭辞は既知の色名を前景色にする", "color_red", fg(gamelog.ColorRed), true},
 		{"color_接頭辞でも未知の色名は解決しない", "color_unknown", markupStyle{}, false},
 		{"接頭辞の無い未知タグは解決しない", "unknown", markupStyle{}, false},

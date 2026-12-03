@@ -4829,28 +4829,20 @@
   name = "Normal"
 
 [[fatigueStages]]
+  badgeColor = "amber3"
   canSleep = true
   from = 0.5
   id = "tired"
   name = "Tired"
   severity = "minor"
-  [fatigueStages.badgeColor]
-    a = 255
-    b = 0
-    g = 200
-    r = 255
 
 [[fatigueStages]]
+  badgeColor = "red3"
   canSleep = true
   from = 0.8
   id = "exhausted"
   name = "Exhausted"
   severity = "medium"
-  [fatigueStages.badgeColor]
-    a = 255
-    b = 50
-    g = 50
-    r = 255
 
 [[foliageEffects]]
   id = "grass"
@@ -4898,15 +4890,11 @@
     spread = 4
 
 [[hungerStages]]
+  badgeColor = "green4"
   from = 0.95
   id = "satiated"
   name = "Full"
   reachedLog = "%s is now full."
-  [hungerStages.badgeColor]
-    a = 255
-    b = 100
-    g = 200
-    r = 100
 
 [[hungerStages]]
   from = 0.66
@@ -4914,27 +4902,19 @@
   name = "Normal"
 
 [[hungerStages]]
+  badgeColor = "amber3"
   from = 0.33
   id = "hungry"
   name = "Hungry"
   severity = "minor"
-  [hungerStages.badgeColor]
-    a = 255
-    b = 0
-    g = 200
-    r = 255
 
 [[hungerStages]]
+  badgeColor = "red3"
   from = 0.0
   id = "starving"
   name = "Starving"
   severity = "medium"
   wakesSleeper = true
-  [hungerStages.badgeColor]
-    a = 255
-    b = 50
-    g = 50
-    r = 255
 
 [[itemCollections]]
   id = "materials"
@@ -9319,12 +9299,8 @@
     max = 600
   [items.fireStarter]
   [items.lightSource]
+    color = "orange5"
     radius = 6
-    [items.lightSource.color]
-      a = 255
-      b = 130
-      g = 210
-      r = 255
   [items.melee]
     accuracy = 90
     attackCategory = "fist"
@@ -9348,12 +9324,8 @@
     acceptedFuel = "oil"
     max = 1500
   [items.lightSource]
+    color = "orange5"
     radius = 5
-    [items.lightSource.color]
-      a = 255
-      b = 130
-      g = 210
-      r = 255
   [items.melee]
     accuracy = 80
     attackCategory = "fist"
@@ -9378,12 +9350,8 @@
     acceptedFuel = "battery"
     max = 1000
   [items.lightSource]
+    color = "white"
     radius = 8
-    [items.lightSource.color]
-      a = 255
-      b = 255
-      g = 255
-      r = 255
   [items.melee]
     accuracy = 90
     attackCategory = "fist"
@@ -18762,400 +18730,256 @@
 
 [[mapGlyphs]]
   chunk = "wasteland"
+  color = "green1"
   glyph = "."
   id = "field"
   name = "Wasteland"
   order = 0
-  [mapGlyphs.color]
-    a = 255
-    b = 46
-    g = 59
-    r = 46
 
 [[mapGlyphs]]
+  color = "amber3"
   glyph = "T"
   id = "dwelling"
   name = "Dwelling"
   order = 1
-  [mapGlyphs.color]
-    a = 255
-    b = 74
-    g = 210
-    r = 255
 
 [[mapGlyphs]]
+  color = "amber2"
   glyph = "t"
   id = "farmstead"
   name = "Farmhouse"
   order = 2
-  [mapGlyphs.color]
-    a = 255
-    b = 58
-    g = 168
-    r = 208
 
 [[mapGlyphs]]
+  color = "tan3"
   glyph = "x"
   id = "abandoned_hut"
   name = "Abandoned Hut"
   order = 4
-  [mapGlyphs.color]
-    a = 255
-    b = 120
-    g = 140
-    r = 150
 
 [[mapGlyphs]]
+  color = "olive3"
   glyph = "f"
   id = "farmhouse"
   name = "Farmhouse"
   order = 5
-  [mapGlyphs.color]
-    a = 255
-    b = 80
-    g = 160
-    r = 150
 
 [[mapGlyphs]]
+  color = "gray6"
   glyph = "h"
   id = "house"
   name = "House"
   order = 8
-  [mapGlyphs.color]
-    a = 255
-    b = 166
-    g = 160
-    r = 154
 
 [[mapGlyphs]]
+  color = "blue3"
   glyph = "S"
   id = "store"
   name = "Shop"
   order = 9
-  [mapGlyphs.color]
-    a = 255
-    b = 226
-    g = 144
-    r = 74
 
 [[mapGlyphs]]
+  color = "teal3"
   glyph = "O"
   id = "office"
   name = "Office"
   order = 10
-  [mapGlyphs.color]
-    a = 255
-    b = 208
-    g = 200
-    r = 80
 
 [[mapGlyphs]]
+  color = "orange2"
   glyph = "D"
   id = "depot"
   name = "Warehouse"
   order = 11
-  [mapGlyphs.color]
-    a = 255
-    b = 58
-    g = 122
-    r = 176
 
 [[mapGlyphs]]
+  color = "amber2"
   glyph = "A"
   id = "antique"
   name = "Antique Shop"
   order = 12
-  [mapGlyphs.color]
-    a = 255
-    b = 23
-    g = 160
-    r = 212
 
 [[mapGlyphs]]
+  color = "pink3"
   glyph = "C"
   id = "clinic"
   name = "Clinic"
   order = 13
-  [mapGlyphs.color]
-    a = 255
-    b = 154
-    g = 106
-    r = 232
 
 [[mapGlyphs]]
+  color = "violet3"
   glyph = "L"
   id = "lab_experiment"
   name = "Laboratory"
   order = 14
-  [mapGlyphs.color]
-    a = 255
-    b = 208
-    g = 106
-    r = 160
 
 [[mapGlyphs]]
+  color = "indigo4"
   glyph = "B"
   id = "lab_admin"
   name = "Admin Block"
   order = 15
-  [mapGlyphs.color]
-    a = 255
-    b = 200
-    g = 150
-    r = 120
 
 [[mapGlyphs]]
+  color = "violet3"
   glyph = "E"
   id = "lab_lecture"
   name = "Lecture Hall"
   order = 16
-  [mapGlyphs.color]
-    a = 255
-    b = 210
-    g = 130
-    r = 140
 
 [[mapGlyphs]]
+  color = "pink2"
   glyph = "Q"
   id = "lab_quarantine"
   name = "Quarantine"
   order = 17
-  [mapGlyphs.color]
-    a = 255
-    b = 120
-    g = 70
-    r = 210
 
 [[mapGlyphs]]
+  color = "teal3"
   glyph = "M"
   id = "lab_main"
   name = "Main Lab"
   order = 18
-  [mapGlyphs.color]
-    a = 255
-    b = 210
-    g = 190
-    r = 100
 
 [[mapGlyphs]]
+  color = "olive3"
   glyph = "Y"
   id = "lab_yard"
   name = "Courtyard"
   order = 19
-  [mapGlyphs.color]
-    a = 255
-    b = 90
-    g = 180
-    r = 120
 
 [[mapGlyphs]]
+  color = "orange2"
   glyph = "G"
   id = "gunshop"
   name = "Gun Shop"
   order = 20
-  [mapGlyphs.color]
-    a = 255
-    b = 70
-    g = 110
-    r = 170
 
 [[mapGlyphs]]
+  color = "teal3"
   glyph = "R"
   id = "comms"
   name = "Comms Station"
   order = 21
-  [mapGlyphs.color]
-    a = 255
-    b = 230
-    g = 200
-    r = 120
 
 [[mapGlyphs]]
+  color = "olive3"
   glyph = "K"
   id = "military_checkpoint"
   name = "Checkpoint"
   order = 22
-  [mapGlyphs.color]
-    a = 255
-    b = 90
-    g = 160
-    r = 150
 
 [[mapGlyphs]]
+  color = "olive2"
   glyph = "W"
   id = "military_barracks"
   name = "Barracks"
   order = 23
-  [mapGlyphs.color]
-    a = 255
-    b = 70
-    g = 140
-    r = 110
 
 [[mapGlyphs]]
+  color = "tan3"
   glyph = "P"
   id = "military_yard"
   name = "Drill Yard"
   order = 24
-  [mapGlyphs.color]
-    a = 255
-    b = 100
-    g = 150
-    r = 170
 
 [[mapGlyphs]]
+  color = "orange2"
   glyph = "X"
   id = "military_armory"
   name = "Armory"
   order = 25
-  [mapGlyphs.color]
-    a = 255
-    b = 60
-    g = 90
-    r = 200
 
 [[mapGlyphs]]
+  color = "amber3"
   glyph = "U"
   id = "power_turbine"
   name = "Turbine Hall"
   order = 26
-  [mapGlyphs.color]
-    a = 255
-    b = 60
-    g = 200
-    r = 230
 
 [[mapGlyphs]]
+  color = "olive4"
   glyph = "N"
   id = "power_control"
   name = "Control Room"
   order = 27
-  [mapGlyphs.color]
-    a = 255
-    b = 90
-    g = 170
-    r = 200
 
 [[mapGlyphs]]
+  color = "brown2"
   glyph = "Z"
   id = "power_coalyard"
   name = "Coal Yard"
   order = 28
-  [mapGlyphs.color]
-    a = 255
-    b = 90
-    g = 100
-    r = 110
 
 [[mapGlyphs]]
+  color = "orange2"
   glyph = "b"
   id = "farm_barn"
   name = "Barn"
   order = 29
-  [mapGlyphs.color]
-    a = 255
-    b = 70
-    g = 110
-    r = 170
 
 [[mapGlyphs]]
+  color = "olive3"
   glyph = "\""
   id = "farm_field"
   name = "Field"
   order = 30
-  [mapGlyphs.color]
-    a = 255
-    b = 80
-    g = 190
-    r = 150
 
 [[mapGlyphs]]
+  color = "tan3"
   glyph = "p"
   id = "farm_pen"
   name = "Pen"
   order = 31
-  [mapGlyphs.color]
-    a = 255
-    b = 110
-    g = 160
-    r = 180
 
 [[mapGlyphs]]
+  color = "red2"
   glyph = "&"
   id = "nest"
   name = "Nest"
   order = 37
-  [mapGlyphs.color]
-    a = 255
-    b = 60
-    g = 40
-    r = 200
 
 [[mapGlyphs]]
+  color = "orange3"
   glyph = "*"
   id = "crash_site"
   name = "Crash Site"
   order = 3
-  [mapGlyphs.color]
-    a = 255
-    b = 60
-    g = 120
-    r = 255
 
 [[mapGlyphs]]
+  color = "blue3"
   glyph = "w"
   id = "lakeside_water"
   name = "Lake"
   order = 32
-  [mapGlyphs.color]
-    a = 255
-    b = 200
-    g = 120
-    r = 60
 
 [[mapGlyphs]]
+  color = "gray6"
   glyph = "l"
   id = "lakeside_plaza"
   name = "Lakeside Plaza"
   order = 33
-  [mapGlyphs.color]
-    a = 255
-    b = 170
-    g = 170
-    r = 170
 
 [[mapGlyphs]]
+  color = "amber2"
   glyph = "c"
   id = "campsite"
   name = "Campsite"
   order = 34
-  [mapGlyphs.color]
-    a = 255
-    b = 60
-    g = 140
-    r = 200
 
 [[mapGlyphs]]
+  color = "indigo4"
   glyph = "F"
   id = "fishing_hut"
   name = "Fishing Hut"
   order = 35
-  [mapGlyphs.color]
-    a = 255
-    b = 200
-    g = 160
-    r = 120
 
 [[mapGlyphs]]
+  color = "blue4"
   glyph = "I"
   id = "water_intake"
   name = "Water Intake"
   order = 36
-  [mapGlyphs.color]
-    a = 255
-    b = 230
-    g = 170
-    r = 90
 
 [[mapGlyphs]]
   glyph = "g"
@@ -19586,12 +19410,8 @@
     strength = 5
     vitality = 5
   [members.lightSource]
+    color = "amber3"
     radius = 4
-    [members.lightSource.color]
-      a = 255
-      b = 50
-      g = 200
-      r = 255
 
 [[members]]
   animKeys = ["slime_0", "slime_1"]
@@ -19744,12 +19564,8 @@
     strength = 4
     vitality = 5
   [members.lightSource]
+    color = "green3"
     radius = 4
-    [members.lightSource.color]
-      a = 255
-      b = 50
-      g = 255
-      r = 100
 
 [[members]]
   animKeys = ["merchant_0", "merchant_1"]
@@ -19771,12 +19587,8 @@
   [members.dialog]
     messageKey = "merchant_greeting"
   [members.lightSource]
+    color = "orange4"
     radius = 3
-    [members.lightSource.color]
-      a = 255
-      b = 100
-      g = 175
-      r = 255
 
   [[members.stock]]
     count = 1
@@ -19924,12 +19736,8 @@
     strength = 4
     vitality = 3
   [members.lightSource]
+    color = "amber2"
     radius = 3
-    [members.lightSource.color]
-      a = 255
-      b = 50
-      g = 180
-      r = 200
 
 [[members]]
   animKeys = ["dark_doctor_0", "dark_doctor_1"]
@@ -20102,12 +19910,8 @@
     strength = 4
     vitality = 5
   [members.lightSource]
+    color = "blue5"
     radius = 4
-    [members.lightSource.color]
-      a = 255
-      b = 255
-      g = 200
-      r = 150
 
 [[members]]
   animKeys = ["red_ball_0"]
@@ -20147,12 +19951,8 @@
     strength = 24
     vitality = 1
   [members.lightSource]
+    color = "orange3"
     radius = 6
-    [members.lightSource.color]
-      a = 255
-      b = 50
-      g = 100
-      r = 255
 
 [[members]]
   animKeys = ["fire_cat"]
@@ -20211,12 +20011,8 @@
     strength = 4
     vitality = 5
   [members.lightSource]
+    color = "olive4"
     radius = 4
-    [members.lightSource.color]
-      a = 255
-      b = 100
-      g = 200
-      r = 200
 
 [[members]]
   animKeys = ["golden_slime"]
@@ -20256,12 +20052,8 @@
     strength = 4
     vitality = 5
   [members.lightSource]
+    color = "amber3"
     radius = 4
-    [members.lightSource.color]
-      a = 255
-      b = 50
-      g = 200
-      r = 255
 
 [[members]]
   animKeys = ["dragon_head"]
@@ -20435,12 +20227,8 @@
     strength = 4
     vitality = 4
   [members.lightSource]
+    color = "orange3"
     radius = 4
-    [members.lightSource.color]
-      a = 255
-      b = 50
-      g = 100
-      r = 255
 
 [[members]]
   animKeys = ["redline_man"]
@@ -20480,12 +20268,8 @@
     strength = 3
     vitality = 3
   [members.lightSource]
+    color = "yellow3"
     radius = 4
-    [members.lightSource.color]
-      a = 255
-      b = 50
-      g = 255
-      r = 255
 
 [[members]]
   animKeys = ["canon_tank"]
@@ -20506,12 +20290,8 @@
     strength = 5
     vitality = 6
   [members.lightSource]
+    color = "amber3"
     radius = 5
-    [members.lightSource.color]
-      a = 255
-      b = 50
-      g = 200
-      r = 255
 
 [[members]]
   animKeys = ["ice_dog"]
@@ -21765,12 +21545,8 @@
     radius = 2
     warmth = 0.75
   [props.lightSource]
+    color = "orange4"
     radius = 5
-    [props.lightSource.color]
-      a = 255
-      b = 90
-      g = 180
-      r = 255
   [props.spriteRender]
     depth = "rug"
     spriteKey = "fire_0"
@@ -22236,12 +22012,8 @@
   remainsId = "metal_fragments"
   seeThrough = true
   [props.lightSource]
+    color = "orange5"
     radius = 4
-    [props.lightSource.color]
-      a = 255
-      b = 150
-      g = 200
-      r = 255
   [props.spriteRender]
     depth = "taller"
     spriteKey = "prop_lantern"
@@ -22572,12 +22344,8 @@
   seeThrough = true
   [props.enemySpawner]
   [props.lightSource]
+    color = "red3"
     radius = 2
-    [props.lightSource.color]
-      a = 200
-      b = 80
-      g = 60
-      r = 220
   [props.spriteRender]
     depth = "decal"
     shape = "flat"
@@ -22644,12 +22412,8 @@
   name = "Stairs Down"
   seeThrough = true
   [props.lightSource]
+    color = "blue4"
     radius = 2
-    [props.lightSource.color]
-      a = 200
-      b = 255
-      g = 200
-      r = 100
   [props.passable]
   [props.spriteRender]
     depth = "decal"
@@ -22666,12 +22430,8 @@
   name = "Stairs Up"
   seeThrough = true
   [props.lightSource]
+    color = "blue4"
     radius = 2
-    [props.lightSource.color]
-      a = 200
-      b = 255
-      g = 200
-      r = 100
   [props.passable]
   [props.spriteRender]
     depth = "decal"
@@ -23443,12 +23203,8 @@
   name = "Escape Exit"
   seeThrough = true
   [props.lightSource]
+    color = "blue4"
     radius = 2
-    [props.lightSource.color]
-      a = 200
-      b = 255
-      g = 200
-      r = 100
   [props.passable]
   [props.spriteRender]
     depth = "decal"
@@ -23553,12 +23309,8 @@
     radius = 2
     warmth = 0.6
   [props.lightSource]
+    color = "orange4"
     radius = 4
-    [props.lightSource.color]
-      a = 255
-      b = 80
-      g = 170
-      r = 255
   [props.spriteRender]
     depth = "taller"
     spriteKey = "dummy_brazier"
@@ -23572,12 +23324,8 @@
   remainsId = "metal_fragments"
   seeThrough = true
   [props.lightSource]
+    color = "yellow5"
     radius = 5
-    [props.lightSource.color]
-      a = 255
-      b = 200
-      g = 240
-      r = 255
   [props.passable]
   [props.spriteRender]
     depth = "taller"
@@ -23825,12 +23573,8 @@
     radius = 2
     warmth = 0.6
   [props.lightSource]
+    color = "orange4"
     radius = 4
-    [props.lightSource.color]
-      a = 255
-      b = 60
-      g = 150
-      r = 255
   [props.spriteRender]
     depth = "taller"
     spriteKey = "dummy_brazier"
@@ -26212,64 +25956,46 @@
     spriteSheetName = "tile"
 
 [[timesOfDay]]
+  ambientColor = "peach5"
   daylight = 0.15
   id = "dawn"
   name = "Dawn"
   tempModifier = 0
-  [timesOfDay.ambientColor]
-    b = 0.72
-    g = 0.8
-    r = 1.0
 
 [[timesOfDay]]
+  ambientColor = "yellow5"
   daylight = 0.72
   id = "morning"
   name = "Morning"
   tempModifier = 5
-  [timesOfDay.ambientColor]
-    b = 0.9
-    g = 0.96
-    r = 1.0
 
 [[timesOfDay]]
+  ambientColor = "white"
   daylight = 0.95
   id = "noon"
   name = "Noon"
   tempModifier = 10
-  [timesOfDay.ambientColor]
-    b = 1.0
-    g = 1.0
-    r = 1.0
 
 [[timesOfDay]]
+  ambientColor = "orange5"
   daylight = 0.4
   id = "evening"
   name = "Evening"
   tempModifier = 5
-  [timesOfDay.ambientColor]
-    b = 0.52
-    g = 0.72
-    r = 1.0
 
 [[timesOfDay]]
+  ambientColor = "indigo4"
   daylight = 0.04
   id = "night"
   name = "Night"
   tempModifier = -5
-  [timesOfDay.ambientColor]
-    b = 0.85
-    g = 0.6
-    r = 0.55
 
 [[timesOfDay]]
+  ambientColor = "indigo3"
   daylight = 0.03
   id = "midnight"
   name = "Midnight"
   tempModifier = -10
-  [timesOfDay.ambientColor]
-    b = 0.78
-    g = 0.48
-    r = 0.42
 
 [[toolCategories]]
   id = "prying"

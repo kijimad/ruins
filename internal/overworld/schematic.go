@@ -8,6 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/kijimaD/ruins/internal/colors"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -40,7 +41,7 @@ const placeUnknownGlyph rune = '?'
 // toGlyphInfo は mapGlyphs 行を GlyphInfo へ変換する。
 func toGlyphInfo(mg rawschema.MapGlyph) GlyphInfo {
 	label, _ := utf8.DecodeRuneInString(mg.Glyph)
-	return GlyphInfo{Label: label, Name: mg.Name, Color: color.RGBA{R: mg.Color.R, G: mg.Color.G, B: mg.Color.B, A: mg.Color.A}}
+	return GlyphInfo{Label: label, Name: mg.Name, Color: colors.MustPaletteColor(string(mg.Color))}
 }
 
 // glyphByID は種別 id から地図記号を引く。

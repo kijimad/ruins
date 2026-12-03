@@ -147,12 +147,21 @@ linters:
               desc: 部品は画面制御に依存しない
             - pkg: "github.com/kijimaD/ruins/internal/maingame"
               desc: 部品は組み立て層に依存しない
-        # UI の基盤層の依存辺を層図どおりに固定する。theme は依存ゼロ、styled は theme のみ。
+        # UI の基盤層の依存辺を層図どおりに固定する。theme は色の基盤 colors だけ、styled は theme のみ。
         # 層の全体像は internal/widgets/menuframe のパッケージコメントを参照
         ui_theme_guard:
           list-mode: strict
           files:
             - "**/internal/widgets/theme/**"
+            - "!$test"
+          allow:
+            - "$gostd"
+            - "github.com/kijimaD/ruins/internal/colors$"
+        # 色の値を持つ基盤。どの層からも import できるよう、依存を持たない
+        colors_guard:
+          list-mode: strict
+          files:
+            - "**/internal/colors/**"
             - "!$test"
           allow:
             - "$gostd"
@@ -287,3 +296,5 @@ linters:
             - "$gostd"
             - "github.com/kijimaD/ruins/internal/consts$"
             - "github.com/kijimaD/ruins/internal/consts/"
+            # ログの色をパレットから引く。colors は依存ゼロの基盤なので、gamelog の依存は増えない
+            - "github.com/kijimaD/ruins/internal/colors$"

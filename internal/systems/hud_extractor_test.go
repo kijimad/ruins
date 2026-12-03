@@ -1,7 +1,6 @@
 package systems
 
 import (
-	"image/color"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -12,11 +11,11 @@ import (
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
-	"github.com/mlange-42/ark/ecs"
-
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -508,7 +507,7 @@ func TestAmbientTempDisplayColor(t *testing.T) {
 
 	// RGBA 値そのものは固定しない。分岐の向き、寒色か暖色か白かだけを見る。
 	// 境界ちょうどの白は確定値なので直接比較する
-	white := color.RGBA{255, 255, 255, 255}
+	white := theme.HUDAmbientNeutral
 
 	t.Run("快適帯の下限を下回ると寒色", func(t *testing.T) {
 		t.Parallel()

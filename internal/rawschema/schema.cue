@@ -30,13 +30,6 @@ import (
 // 敏捷性。行動順に影響する
 #Agility: int & >=-100 & <=100
 
-// 環境光の色。明るさは daylight が持ち、ここは色味だけを表す
-#AmbientColor: {
-	r!: #LightLevel
-	g!: #LightLevel
-	b!: #LightLevel
-}
-
 // 弾薬設定
 #Ammo: {
 	ammoTag?: #AmmoKindId
@@ -122,9 +115,6 @@ import (
 	totalEffort!: #ReadingEffort
 	skill?:       #SkillBook
 }
-
-// RGBA色チャネル値 (0-255)
-#ColorChannel: int @rawgen(type=uint8)
 
 // 戦闘ポリシー。エンティティの戦闘時の行動方針を定義する。ignore は殴られると attack へ移り、passive は殴られても戦わない
 #CombatPolicyType: "attack" | "evade" | "ignore" | "passive"
@@ -849,7 +839,7 @@ import (
 	canSleep!: bool
 
 	// HUD に出すバッジの色。省くとバッジを出さない
-	badgeColor?: #RGBAColor
+	badgeColor?: #PaletteColor
 
 	// この段階で立つ過労の重症度。省くと立たない
 	severity?: #ConditionSeverity
@@ -1001,7 +991,7 @@ import (
 	wakesSleeper?: bool
 
 	// HUD に出すバッジの色。省くとバッジを出さない
-	badgeColor?: #RGBAColor
+	badgeColor?: #PaletteColor
 
 	// この段階で立つ栄養失調の重症度。省くと立たない
 	severity?: #ConditionSeverity
@@ -1195,7 +1185,7 @@ import (
 // 光源設定
 #LightSource: {
 	radius!: #LightRadius
-	color!:  #RGBAColor
+	color!:  #PaletteColor
 }
 
 // マガジン容量
@@ -1206,7 +1196,7 @@ import (
 	id!:    #EntityID
 	glyph!: string
 	name!:  string
-	color!: #RGBAColor
+	color!: #PaletteColor
 	order!: int32
 
 	// この記号で描く、持ち主の行を持たないチャンクの種類。施設と集落とランドマークの記号は持ち主の行の id で引くので省く
@@ -1440,13 +1430,8 @@ import (
 	spriteKeys!: [...#SpriteKey] & [_, ...]
 }
 
-// RGBA色
-#RGBAColor: {
-	r!: #ColorChannel
-	g!: #ColorChannel
-	b!: #ColorChannel
-	a!: #ColorChannel
-}
+// パレットの色の名前。色の値は Go の widgets/theme が持つ
+#PaletteColor: "black" | "gray1" | "gray2" | "gray3" | "gray4" | "gray5" | "gray6" | "gray7" | "gray8" | "gray9" | "white" | "slate1" | "slate2" | "slate3" | "slate4" | "slate5" | "red1" | "red2" | "red3" | "red4" | "orange2" | "orange3" | "orange4" | "orange5" | "amber2" | "amber3" | "yellow3" | "yellow5" | "olive2" | "olive3" | "olive4" | "green1" | "green2" | "green3" | "green4" | "teal3" | "cyan3" | "blue2" | "blue3" | "blue4" | "blue5" | "indigo3" | "indigo4" | "violet3" | "purple2" | "purple3" | "magenta3" | "pink2" | "pink3" | "peach5" | "brown1" | "brown2" | "tan3" | "tan4" @rawgen(prefix)
 
 // キューブ展開範囲の伸び幅。縦横を一律に広げるタイル数
 #RangeBonus: int & >=0 & <=20
@@ -1891,7 +1876,8 @@ import (
 	name!:         #EntityName
 	tempModifier!: #TimeOfDayTempModifier
 	daylight!:     #LightLevel
-	ambientColor!: #AmbientColor
+	// 環境光の色。明るさは daylight が持ち、ここは色味だけを表す
+	ambientColor!: #PaletteColor
 }
 
 // 時間帯。1日は夜明けで始まり、この順に巡る

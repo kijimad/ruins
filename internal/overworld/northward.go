@@ -6,6 +6,7 @@ import (
 	"image/draw"
 	"strconv"
 
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
@@ -68,10 +69,10 @@ const (
 )
 
 var (
-	gridLineColor  = color.NRGBA{R: 255, G: 255, B: 255, A: 160}
-	gridLabelColor = color.NRGBA{R: 255, G: 255, B: 255, A: 255}
-	gridLabelBack  = color.NRGBA{A: 200}
-	gridMarginBack = color.NRGBA{R: 32, G: 32, B: 36, A: 255}
+	gridLineColor  = color.NRGBA(colors.WithAlpha(colors.White, 160))
+	gridLabelColor = color.NRGBA(colors.White)
+	gridLabelBack  = color.NRGBA(colors.WithAlpha(colors.Black, 200))
+	gridMarginBack = color.NRGBA(colors.Gray2)
 )
 
 // withChunkGrid は地図 m の周りに余白を足し、チャンクの境目に線を引いて、チャンクごとに座標を書く。列は西から A, B, C、

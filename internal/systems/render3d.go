@@ -9,6 +9,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/assets"
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -156,7 +157,7 @@ var (
 func whitePixel() *ebiten.Image {
 	r3whiteOnce.Do(func() {
 		r3whiteImg = ebiten.NewImageWithOptions(image.Rect(0, 0, 1, 1), &ebiten.NewImageOptions{Unmanaged: true})
-		r3whiteImg.Fill(color.White)
+		r3whiteImg.Fill(colors.White)
 	})
 	return r3whiteImg
 }
@@ -233,7 +234,7 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 }
 
 // deployFieldColor は展開エリアを囲むレーザー壁の色。強化マスを思わせる青。
-var deployFieldColor = [3]float64{0.3, 0.6, 1.0}
+var deployFieldColor = colors.Float3(colors.Blue4)
 
 const (
 	// deployFieldAlpha は壁の半透明度。エネルギー幕らしく向こうが透ける
@@ -309,7 +310,7 @@ const rememberedBrightness = 0.6
 // rememberedColor は記憶タイルを染めるセピアの色。暗いだけの見えているタイルと明るさが同じでも記憶だと分ける。
 // 記憶の明るさは視界の側で 1-DarknessRemembered に抑えてあり、夜の暗さを変えないよう描く側で割り戻して持ち上げる。
 // 明るさの上限が1未満なので、乗算済みアルファの色が不透明度を超えない
-var rememberedColor = scaleCol([3]float64{1, 0.8, 0.55}, rememberedBrightness/(1-float64(DarknessRemembered)))
+var rememberedColor = scaleCol(colors.Float3(colors.Orange5), rememberedBrightness/(1-float64(DarknessRemembered)))
 
 // selfMinBrightness は自分の姿の明るさの下限。真っ暗でも自分の居場所を見失わない
 const selfMinBrightness = 0.6
