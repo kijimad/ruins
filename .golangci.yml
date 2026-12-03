@@ -104,7 +104,7 @@ linters:
           msg: ioutil は非推奨。テストの一時ディレクトリは t.TempDir を使う
         # ebiten 本体の関数は import の許可制で塞げないので、キーの状態を読む関数をここで止める
         - pattern: '^ebiten\.IsKeyPressed$'
-          msg: キーは keybind の束縛表を通して読む。生のキーの状態はデバイス層 internal/input に閉じる
+          msg: キーは keybind の束縛表を通して読む
     exhaustive:
       check:
         - switch
