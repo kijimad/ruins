@@ -3,6 +3,8 @@ package systems
 import (
 	"testing"
 
+	"github.com/hajimehoshi/ebiten/v2"
+
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -118,5 +120,81 @@ func TestSnapPixel(t *testing.T) {
 
 func TestWrap(t *testing.T) {
 	t.Parallel()
-	assert.Equal(t, []float64{3, 7, 0}, []float64{wrap(13, 10), wrap(-3, 10), wrap(20, 10)})
+	assert.Equal(t, []float64{3, 7, 0, 0}, []float64{wrap(13, 10), wrap(-3, 10), wrap(20, 10), wrap(-1e-20, 10)})
+}
+
+func TestAppendWeatherQuads(t *testing.T) {
+	t.Parallel()
+
+	t.Run("降る粒も幕も無ければ何も積まない", func(t *testing.T) {
+		t.Parallel()
+		assert.Empty(t, appendWeatherQuads(nil, gc.WeatherFall{}, 0, 0, 100, 50))
+	})
+
+	t.Run("幕だけなら画面全体の白い四角を1枚積む", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, []weatherQuad{{0, 0, 100, 50, [4]float32{1, 1, 1, 0.5}}},
+			appendWeatherQuads(nil, gc.WeatherFall{}, 0.5, 0, 100, 50))
+	})
+
+	t.Run("雪は格子に揃えた粒と右下の影を積む", func(t *testing.T) {
+		t.Parallel()
+		f := gc.WeatherFall{Shape: rawschema.Flake, Count: 1, Speed: 1, Drift: 1}
+		x, y, k := fallPosition(0, 8, f, 100, 50)
+		size := fallPixel
+		if k > nearFallScale {
+			size *= 2
+		}
+		x, y = snapPixel(x), snapPixel(y)
+		assert.Equal(t, []weatherQuad{
+			{x + fallPixel, y + fallPixel, size, size, flakeShadowColor},
+			{x, y, size, size, flakeColor},
+		}, appendWeatherQuads(nil, f, 0, 8, 100, 50))
+	})
+
+	t.Run("雨は進む向きの逆へ格子の四角を階段に並べる", func(t *testing.T) {
+		t.Parallel()
+		f := gc.WeatherFall{Shape: rawschema.Streak, Count: 1, Speed: 10, Drift: 0}
+		x, y, k := fallPosition(0, 0, f, 100, 50)
+		n := int(10 * k * streakFrames / fallPixel)
+		want := make([]weatherQuad, 0, n)
+		for j := range n {
+			want = append(want, weatherQuad{snapPixel(x), snapPixel(y - 10*k*streakFrames*float64(j)/float64(n)), fallPixel, fallPixel, streakColor})
+		}
+		assert.Equal(t, want, appendWeatherQuads(nil, f, 0, 0, 100, 50))
+	})
+}
+
+func TestWeatherScreenSystem_advance(t *testing.T) {
+	t.Parallel()
+	fall := gc.WeatherFall{Veil: 0.25}
+	flash := gc.WeatherFlash{Interval: 360, Strength: 0.6}
+	start := int(splitmix64(0) % uint64(flash.Interval-flickerTo))
+
+	t.Run("動かさない時はフレームを進めず稲光も光らせない", func(t *testing.T) {
+		t.Parallel()
+		sys := &WeatherScreenSystem{frame: start}
+		veil, step := sys.advance(false, fall, flash)
+		assert.Equal(t, []float64{0.25, float64(start - start%fallStepFrames), float64(start)}, []float64{veil, float64(step), float64(sys.frame)})
+	})
+
+	t.Run("動かす時は進めたフレームで稲光を幕に足す", func(t *testing.T) {
+		t.Parallel()
+		sys := &WeatherScreenSystem{frame: start - 1}
+		veil, step := sys.advance(true, fall, flash)
+		assert.InDelta(t, 0.85, veil, 1e-9)
+		assert.Equal(t, start-start%fallStepFrames, step)
+	})
+}
+
+func TestAppendQuad(t *testing.T) {
+	t.Parallel()
+	c := [4]float32{1, 0.5, 0.25, 1}
+	verts, inds := appendQuad(make([]ebiten.Vertex, 4), nil, weatherQuad{1, 2, 3, 4, c})
+
+	v := func(x, y float32) ebiten.Vertex {
+		return ebiten.Vertex{DstX: x, DstY: y, SrcX: 0.5, SrcY: 0.5, ColorR: 1, ColorG: 0.5, ColorB: 0.25, ColorA: 1}
+	}
+	assert.Equal(t, []ebiten.Vertex{v(1, 2), v(4, 2), v(4, 6), v(1, 6)}, verts[4:])
+	assert.Equal(t, []uint16{4, 5, 6, 4, 6, 7}, inds)
 }

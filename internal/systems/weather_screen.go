@@ -14,6 +14,7 @@ import (
 // 地上の外と、プレイヤーが屋根の下に立つ時は描かない
 type WeatherScreenSystem struct {
 	frame int // 描いたフレームの数。粒の位置と稲光の時はこれから導く
+	quads []weatherQuad
 	verts []ebiten.Vertex
 	inds  []uint16
 }
@@ -50,32 +51,50 @@ var (
 // Draw は w.Renderer を満たす
 func (sys *WeatherScreenSystem) Draw(world w.World, screen *ebiten.Image) error {
 	fall, flash := weatherAt(world)
-	veil := fall.Veil
-	// golden では稲光を光らせない。光る時が raw の間隔で動き、絵が変わるため
-	if !world.Resources.Config.DisableAnimation {
-		sys.frame++
-		veil = min(1, veil+flashAmount(flash, sys.frame))
-	}
-	if fall.Count == 0 && veil == 0 {
-		return nil
-	}
+	veil, step := sys.advance(!world.Resources.Config.DisableAnimation, fall, flash)
 	b := screen.Bounds()
-	sw, sh := float64(b.Dx()), float64(b.Dy())
+	sys.quads = appendWeatherQuads(sys.quads[:0], fall, veil, step, float64(b.Dx()), float64(b.Dy()))
 
 	verts := sys.verts[:0]
 	inds := sys.inds[:0]
-	// uint16 の頂点の番号の上限を跨ぐ前に描いて空ける
-	add := func(x, y, ww, hh float64, c [4]float32) {
+	for _, q := range sys.quads {
+		// uint16 の頂点の番号の上限を跨ぐ前に描いて空ける
 		if len(verts)+4 > maxVertsPerBatch {
 			screen.DrawTriangles(verts, inds, whitePixel(), nil)
 			verts, inds = verts[:0], inds[:0]
 		}
-		verts, inds = appendQuad(verts, inds, x, y, ww, hh, c)
+		verts, inds = appendQuad(verts, inds, q)
 	}
+	if len(inds) > 0 {
+		screen.DrawTriangles(verts, inds, whitePixel(), nil)
+	}
+	sys.verts = verts
+	sys.inds = inds
+	return nil
+}
+
+// advance はフレームを1つ進め、幕の濃さと粒を動かすフレームを返す。動かさない時は進めず、稲光も光らせない。
+// golden では光る時が raw の間隔で動き、絵が変わるため
+func (sys *WeatherScreenSystem) advance(animate bool, fall gc.WeatherFall, flash gc.WeatherFlash) (veil float64, step int) {
+	veil = fall.Veil
+	if animate {
+		sys.frame++
+		veil = min(1, veil+flashAmount(flash, sys.frame))
+	}
+	return veil, sys.frame - sys.frame%fallStepFrames
+}
+
+// weatherQuad は画面に塗る単色の四角
+type weatherQuad struct {
+	x, y, w, h float64
+	c          [4]float32
+}
+
+// appendWeatherQuads は幕と粒の四角を out に積む。幕は画面全体を覆い、粒はその上に重ねる
+func appendWeatherQuads(out []weatherQuad, fall gc.WeatherFall, veil float64, step int, sw, sh float64) []weatherQuad {
 	if veil > 0 {
-		add(0, 0, sw, sh, [4]float32{1, 1, 1, float32(veil)})
+		out = append(out, weatherQuad{0, 0, sw, sh, [4]float32{1, 1, 1, float32(veil)}})
 	}
-	step := sys.frame - sys.frame%fallStepFrames
 	for i := range fall.Count {
 		x, y, k := fallPosition(i, step, fall, sw, sh)
 		switch fall.Shape {
@@ -86,22 +105,20 @@ func (sys *WeatherScreenSystem) Draw(world w.World, screen *ebiten.Image) error 
 			}
 			x, y = snapPixel(x), snapPixel(y)
 			// 明るい雪原でも見えるよう、右下に影を置く
-			add(x+fallPixel, y+fallPixel, s, s, flakeShadowColor)
-			add(x, y, s, s, flakeColor)
+			out = append(out,
+				weatherQuad{x + fallPixel, y + fallPixel, s, s, flakeShadowColor},
+				weatherQuad{x, y, s, s, flakeColor})
 		case rawschema.Streak:
 			// 斜めの筋も格子の上の階段にして、絵の画素と揃える
 			dx, dy := fall.Drift*k*streakFrames, fall.Speed*k*streakFrames
 			n := max(2, int(math.Hypot(dx, dy)/fallPixel))
 			for j := range n {
 				r := float64(j) / float64(n)
-				add(snapPixel(x-dx*r), snapPixel(y-dy*r), fallPixel, fallPixel, streakColor)
+				out = append(out, weatherQuad{snapPixel(x - dx*r), snapPixel(y - dy*r), fallPixel, fallPixel, streakColor})
 			}
 		}
 	}
-	screen.DrawTriangles(verts, inds, whitePixel(), nil)
-	sys.verts = verts
-	sys.inds = inds
-	return nil
+	return out
 }
 
 // weatherAt はプレイヤーの足元に今降る粒と稲光を返す。地上の外か、屋根に覆われていれば何も描かない。
@@ -163,6 +180,10 @@ func wrap(v, size float64) float64 {
 	if v < 0 {
 		v += size
 	}
+	// 0 にごく近い負の数へ size を足すと、丸めで size ちょうどになる
+	if v >= size {
+		return 0
+	}
 	return v
 }
 
@@ -174,14 +195,14 @@ func splitmix64(x uint64) uint64 {
 	return x ^ x>>31
 }
 
-// appendQuad は左上 x, y から幅 ww と高さ hh の四角を単色で積む
-func appendQuad(verts []ebiten.Vertex, inds []uint16, x, y, ww, hh float64, c [4]float32) ([]ebiten.Vertex, []uint16) {
+// appendQuad は四角を三角形2枚の頂点として積む
+func appendQuad(verts []ebiten.Vertex, inds []uint16, q weatherQuad) ([]ebiten.Vertex, []uint16) {
 	b := uint16(len(verts))
-	for _, q := range [4][2]float64{{x, y}, {x + ww, y}, {x + ww, y + hh}, {x, y + hh}} {
+	for _, p := range [4][2]float64{{q.x, q.y}, {q.x + q.w, q.y}, {q.x + q.w, q.y + q.h}, {q.x, q.y + q.h}} {
 		verts = append(verts, ebiten.Vertex{
-			DstX: float32(q[0]), DstY: float32(q[1]),
+			DstX: float32(p[0]), DstY: float32(p[1]),
 			SrcX: 0.5, SrcY: 0.5,
-			ColorR: c[0], ColorG: c[1], ColorB: c[2], ColorA: c[3],
+			ColorR: q.c[0], ColorG: q.c[1], ColorB: q.c[2], ColorA: q.c[3],
 		})
 	}
 	return verts, append(inds, b, b+1, b+2, b, b+2, b+3)

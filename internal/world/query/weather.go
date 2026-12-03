@@ -32,8 +32,8 @@ func stickiness(current, next gc.WeatherKind) float64 {
 	return 1.0 / float64(d)
 }
 
-// placeFactor は奥地ほど厳しい天候を厚くする係数を返す。severity0 の晴れ・曇り・雨は奥行きに反応せず、
-// 雪・吹雪・寒波だけが northDepth に応じて伸びる。北へ進むほど荒天が主役になる。
+// placeFactor は奥地ほど厳しい天候を厚くする係数を返す。severity が0の天候は奥行きに反応せず、
+// severity を持つ天候だけが northDepth に応じて伸びる。北へ進むほど荒天が主役になる。
 func placeFactor(defs gc.WeatherDefs, northDepth int, next gc.WeatherKind) float64 {
 	if northDepth < 0 {
 		northDepth = 0
@@ -73,7 +73,7 @@ func RollSpellTurns(defs gc.WeatherDefs, kind gc.WeatherKind, season gc.Season, 
 	if hi > lo {
 		turns += rng.IntN(hi - lo)
 	}
-	// 厳しい天候は冬と奥地で長引く。severity0 の晴れ・曇り・雨は伸ばさない
+	// 厳しい天候は冬と奥地で長引く。severity が0の天候は伸ばさない
 	if def.Severity > 0 {
 		stretch := 1.0 + float64(northDepth)*harshSpellStretchPerChunk
 		if season == gc.SeasonWinter {
