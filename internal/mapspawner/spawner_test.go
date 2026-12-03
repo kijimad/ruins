@@ -156,6 +156,96 @@ func TestSpawnItems_有効なアイテムを生成する(t *testing.T) {
 	assert.True(t, found, "アイテムはオフセット込みの座標に生成される")
 }
 
+func TestSpawnDecors_未知の飾り名はエラー(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	plan := newTestSpawnPlan(world)
+	plan.Decors = []mapplanner.DecorSpec{
+		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しない飾り"},
+	}
+
+	err := spawnDecors(world, plan, 0, 0)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "存在しない飾り", Collection: "Decors"}, notFound)
+}
+
+// TestSpawnDoors_doorの行が無いとエラー は、扉の生成が RawMaster に door の
+// prop 行を要求することを固定する。SpawnDoor は world.Resources.RawMaster を直接見るため、
+// plan の RawMaster ではなく world 側を空にして失敗を起こす。
+func TestSpawnDoors_doorの行が無いとエラー(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster = rawschema.Raws{}
+	plan := newTestSpawnPlan(world)
+	plan.Doors = []mapplanner.DoorSpec{
+		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Orientation: gc.DoorOrientationHorizontal},
+	}
+
+	err := spawnDoors(world, plan, 0, 0)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "door", Collection: "Props"}, notFound)
+}
+
+// TestSpawnPortals_warp_nextの行が無いとエラー は、ポータルの生成が RawMaster に
+// warp_next の prop 行を要求することを固定する。SpawnDoor と同様に world 側を空にする。
+func TestSpawnPortals_warp_nextの行が無いとエラー(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster = rawschema.Raws{}
+	plan := newTestSpawnPlan(world)
+	plan.NextPortals = []consts.Coord[consts.Tile]{{X: 1, Y: 1}}
+
+	err := spawnPortals(world, plan, 0, 0)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "warp_next", Collection: "Props"}, notFound)
+}
+
+// TestSpawnTile_PassableもSpawnも無いタイルはエラー は、spawn 仕様を持たないタイルの
+// うち Passable も無い枝を通すことを固定する。既存の TestSpawnAt_タイル生成エラーを
+// 伝播する は Passable 有りの枝だけを通すため、この分岐は別に用意する。枝ごとに
+// エラー文言のカテゴリ表記が変わるが、lintrule(ErrorStringContains) に従い文言では
+// 判定せず、同じ sentinel を返すことだけを固定する。
+func TestSpawnTile_PassableもSpawnも無いタイルはエラー(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	plan := newTestSpawnPlan(world)
+	tile := rawschema.Tile{Id: "存在しないタイル"}
+
+	_, err := spawnTile(world, plan, tile, gc.TileIdx(0), 1, 1)
+	require.ErrorIs(t, err, errUnsupportedTile)
+}
+
+// TestSpawnNPCs_中立NPCが対話データを持たないとエラー は、FactionType が中立でも
+// dialog 行を持たない member の生成が失敗することを固定する。FindMember と
+// NewMemberSpec は同じ raw 行から faction を読むため、通常の raw.toml では起きない
+// 組み合わせを直接 RawMaster に仕込んで経路を通す。このエラーは sentinel を
+// 持たないため、lintrule(ErrorStringContains) に従い文言では判定せず、FactionNeutral
+// が確定している今回のデータでは他に失敗要因が無いことから、発生のみを確かめる。
+func TestSpawnNPCs_中立NPCが対話データを持たないとエラー(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster = rawschema.Raws{
+		Members: &[]rawschema.Member{
+			{Id: "no_dialog_neutral", FactionType: new(rawschema.FactionNeutral)},
+		},
+	}
+	plan := newTestSpawnPlan(world)
+	plan.NPCs = []mapplanner.NPCSpec{
+		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "no_dialog_neutral"},
+	}
+
+	err := spawnNPCs(world, plan, 0, 0)
+	require.Error(t, err)
+}
+
 func TestPopulateStorageLoot_未知のルートテーブルはエラー(t *testing.T) {
 	t.Parallel()
 
