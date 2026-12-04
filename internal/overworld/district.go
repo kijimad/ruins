@@ -75,10 +75,42 @@ func districtsFrom(raws rawschema.Raws) []district {
 	return out
 }
 
-// slotIn は枠 ry の区域を返す。大きさを重みで引き、区域が枠の縦の範囲
+// slotsCacheLimit を超えて覚えたら全て忘れる。地上で見る範囲の枠は数百ほどなので、テストで多くの種を引くときだけ効く
+const slotsCacheLimit = 1 << 16
+
+type slotKey struct {
+	row     *rawschema.District
+	runSeed uint64
+	ry      consts.Chunk
+	cols    consts.Chunk
+}
+
+var (
+	slotsMu    sync.Mutex
+	slotsCache = map[slotKey]districtSite{}
+)
+
+// slotIn は枠 ry の区域を返す。マクロ地図がチャンクごと・区域の種類ごとに毎フレーム引くので、引いた区域を覚える。
+// 区域は種類の行と種と枠と列の数だけで決まる
+func (d district) slotIn(runSeed uint64, ry, cols consts.Chunk) districtSite {
+	key := slotKey{row: d.row, runSeed: runSeed, ry: ry, cols: cols}
+	slotsMu.Lock()
+	defer slotsMu.Unlock()
+	if r, ok := slotsCache[key]; ok {
+		return r
+	}
+	r := d.drawSlot(runSeed, ry, cols)
+	if len(slotsCache) >= slotsCacheLimit {
+		clear(slotsCache)
+	}
+	slotsCache[key] = r
+	return r
+}
+
+// drawSlot は枠 ry の区域を引く。大きさを重みで引き、区域が枠の縦の範囲
 // [ry*spacing, (ry+1)*spacing - separation) に収まるよう位置を引く。区域が自分の枠から
 // はみ出さないので、チャンクを含む区域はそのチャンクの行が属する枠だけを見れば決まる
-func (d district) slotIn(runSeed uint64, ry, cols consts.Chunk) districtSite {
+func (d district) drawSlot(runSeed uint64, ry, cols consts.Chunk) districtSite {
 	rng := rand.New(rand.NewPCG(consts.Mix2D(runSeed^d.salt, ry, 0), 0))
 	i, ok := consts.Pick(rng, d.row.Sizes, func(s rawschema.DistrictSize) float64 { return float64(s.Weight) })
 	if !ok {

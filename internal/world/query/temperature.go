@@ -194,8 +194,9 @@ func NorthDepthChunks(world w.World, y consts.Tile) int {
 // latitudeCold は帯ローカル座標 y の緯度勾配の寒さ、すなわち世界温度から差し引く℃を返す。
 // 基礎的な寒さはステージの基本気温が担い、緯度勾配は北ほど寒い加算分だけを表す。行が属するリージョンの寒さの差も足す
 func latitudeCold(world w.World, y consts.Tile) int {
-	cold := latitudeColdForDepth(NorthDepthChunks(world, y))
-	if r := RegionAtRow(world, y); r != nil && r.ColdOffset != nil {
+	depth := NorthDepthChunks(world, y)
+	cold := latitudeColdForDepth(depth)
+	if r := regionAtDepth(world, depth); r != nil && r.ColdOffset != nil {
 		cold -= int(*r.ColdOffset)
 	}
 	return cold

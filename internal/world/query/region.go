@@ -109,11 +109,11 @@ func (p RegionPlan) FirstDangerWith(district string) (consts.Danger, bool) {
 // Empty はリージョンの表が無い raws から作った並びかを返す
 func (p RegionPlan) Empty() bool { return len(p.stages) == 0 }
 
-// RegionAtRow は world の帯で、帯ローカル座標 y の行が属するリージョンを返す。帯が無いか、リージョンの表が無ければ nil
-func RegionAtRow(world w.World, y consts.Tile) *rawschema.Region {
+// regionAtDepth は world の帯で、起点から北へ depth チャンクの行が属するリージョンを返す。帯が無いか、リージョンの表が無ければ nil
+func regionAtDepth(world w.World, depth int) *rawschema.Region {
 	sb := GetSeamlessBand(world)
 	if sb == nil {
 		return nil
 	}
-	return RegionsOf(world.Resources.RawMaster, sb.RunSeed).At(DangerLevelForDepth(consts.Chunk(NorthDepthChunks(world, y))))
+	return RegionsOf(world.Resources.RawMaster, sb.RunSeed).At(DangerLevelForDepth(consts.Chunk(depth)))
 }
