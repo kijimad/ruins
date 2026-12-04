@@ -9301,7 +9301,7 @@
   id = "hand_lantern"
   material = "metal"
   name = "Hand Lantern"
-  spriteKey = "dummy_floor_lamp"
+  spriteKey = "hand_lantern"
   spriteSheetName = "field"
   value = 60
   weight = "1500 g"
@@ -9353,7 +9353,7 @@
   id = "lamp_oil"
   material = "oil"
   name = "Lamp Oil"
-  spriteKey = "dummy_coolant_vial"
+  spriteKey = "lamp_oil"
   spriteSheetName = "field"
   value = 20
   weight = "500 g"
@@ -9367,7 +9367,7 @@
   id = "battery"
   material = "metal"
   name = "Battery"
-  spriteKey = "dummy_scrap_battery"
+  spriteKey = "battery"
   spriteSheetName = "field"
   value = 30
   weight = "50 g"
@@ -17902,7 +17902,7 @@
   description = "A blade crackling with lightning."
   id = "spark_blade"
   name = "Spark Blade"
-  spriteKey = "dummy_spark_blade"
+  spriteKey = "spark_blade"
   spriteSheetName = "field"
   value = 120
   weight = "1200 g"
@@ -17922,7 +17922,7 @@
   description = "A blade rimed with frost."
   id = "frost_edge"
   name = "Frost Edge"
-  spriteKey = "dummy_frost_edge"
+  spriteKey = "frost_edge"
   spriteSheetName = "field"
   value = 130
   weight = "1300 g"
@@ -17942,7 +17942,7 @@
   description = "A rod that focuses light into a beam."
   id = "prism_rod"
   name = "Prism Rod"
-  spriteKey = "dummy_prism_rod"
+  spriteKey = "prism_rod"
   spriteSheetName = "field"
   value = 140
   weight = "900 g"
@@ -17962,7 +17962,7 @@
   description = "todo: applies poison. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
   id = "toxin_barb"
   name = "Toxin Barb"
-  spriteKey = "dummy_toxin_barb"
+  spriteKey = "toxin_barb"
   spriteSheetName = "field"
   value = 90
   weight = "600 g"
@@ -17982,7 +17982,7 @@
   description = "todo: applies bleeding. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
   id = "bleed_claw"
   name = "Bleed Claw"
-  spriteKey = "dummy_bleed_claw"
+  spriteKey = "bleed_claw"
   spriteSheetName = "field"
   value = 100
   weight = "800 g"
@@ -18003,7 +18003,7 @@
   id = "dummy_ration"
   name = "Dummy Ration"
   providesNutrition = 200
-  spriteKey = "dummy_ration"
+  spriteKey = "ration"
   spriteSheetName = "field"
   value = 30
   weight = "400 g"
@@ -18015,7 +18015,7 @@
   description = "A spear humming with charge."
   id = "thunder_spear"
   name = "Thunder Spear"
-  spriteKey = "dummy_thunder_spear"
+  spriteKey = "thunder_spear"
   spriteSheetName = "field"
   value = 135
   weight = "1500 g"
@@ -18035,7 +18035,7 @@
   description = "A blade that glows with harsh light."
   id = "sun_blade"
   name = "Sun Blade"
-  spriteKey = "dummy_sun_blade"
+  spriteKey = "sun_blade"
   spriteSheetName = "field"
   value = 160
   weight = "1400 g"
@@ -18055,7 +18055,7 @@
   description = "An energy weapon that spits fire."
   id = "flame_gun"
   name = "Flame Gun"
-  spriteKey = "dummy_flame_gun"
+  spriteKey = "flame_gun"
   spriteSheetName = "field"
   value = 180
   weight = "2000 g"
@@ -18077,7 +18077,7 @@
   description = "A bow that looses freezing bolts."
   id = "frost_bolt"
   name = "Frost Bolt"
-  spriteKey = "dummy_frost_bolt"
+  spriteKey = "frost_bolt"
   spriteSheetName = "field"
   value = 150
   weight = "1600 g"
@@ -18099,7 +18099,7 @@
   description = "todo: applies paralysis. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
   id = "paralyze_rod"
   name = "Paralyze Rod"
-  spriteKey = "dummy_paralyze_rod"
+  spriteKey = "paralyze_rod"
   spriteSheetName = "field"
   value = 110
   weight = "900 g"
@@ -18119,7 +18119,7 @@
   description = "todo: applies weakening curse. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
   id = "curse_dagger"
   name = "Curse Dagger"
-  spriteKey = "dummy_curse_dagger"
+  spriteKey = "curse_dagger"
   spriteSheetName = "field"
   value = 120
   weight = "500 g"
@@ -18139,7 +18139,7 @@
   description = "A depleted battery worth a little when sold."
   id = "scrap_battery"
   name = "Scrap Battery"
-  spriteKey = "dummy_scrap_battery"
+  spriteKey = "scrap_battery"
   spriteSheetName = "field"
   value = 45
   weight = "700 g"
@@ -18148,7 +18148,7 @@
   description = "A placeholder medkit."
   id = "dummy_medkit"
   name = "Dummy Medkit"
-  spriteKey = "dummy_medkit"
+  spriteKey = "medkit"
   spriteSheetName = "field"
   value = 80
   weight = "300 g"
@@ -18164,7 +18164,7 @@
   description = "A heavy hammer wreathed in sparks."
   id = "storm_hammer"
   name = "Storm Hammer"
-  spriteKey = "dummy_storm_hammer"
+  spriteKey = "storm_hammer"
   spriteSheetName = "field"
   value = 170
   weight = "3000 g"
@@ -18187,7 +18187,7 @@
   description = "An axe of everlasting ice."
   id = "glacier_axe"
   name = "Glacier Axe"
-  spriteKey = "dummy_glacier_axe"
+  spriteKey = "glacier_axe"
   spriteSheetName = "field"
   value = 150
   weight = "2200 g"
@@ -18210,7 +18210,7 @@
   description = "A whip trailing embers."
   id = "ember_whip"
   name = "Ember Whip"
-  spriteKey = "dummy_ember_whip"
+  spriteKey = "ember_whip"
   spriteSheetName = "field"
   value = 140
   weight = "1100 g"
@@ -18230,7 +18230,7 @@
   description = "A bow that fires bolts of light."
   id = "radiant_bow"
   name = "Radiant Bow"
-  spriteKey = "dummy_radiant_bow"
+  spriteKey = "radiant_bow"
   spriteSheetName = "field"
   value = 175
   weight = "1500 g"
@@ -18252,7 +18252,7 @@
   description = "todo: applies sleep. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
   id = "drowsy_pipe"
   name = "Drowsy Pipe"
-  spriteKey = "dummy_drowsy_pipe"
+  spriteKey = "drowsy_pipe"
   spriteSheetName = "field"
   value = 95
   weight = "700 g"
@@ -18272,7 +18272,7 @@
   description = "todo: applies blindness. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
   id = "blind_powder"
   name = "Blind Powder"
-  spriteKey = "dummy_blind_powder"
+  spriteKey = "blind_powder"
   spriteSheetName = "field"
   value = 105
   weight = "300 g"
@@ -18292,7 +18292,7 @@
   description = "todo: applies slow. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
   id = "slow_net"
   name = "Slow Net"
-  spriteKey = "dummy_slow_net"
+  spriteKey = "slow_net"
   spriteSheetName = "field"
   value = 100
   weight = "1000 g"
@@ -18313,7 +18313,7 @@
   id = "energy_bar"
   name = "Energy Bar"
   providesNutrition = 260
-  spriteKey = "dummy_energy_bar"
+  spriteKey = "energy_bar"
   spriteSheetName = "field"
   value = 40
   weight = "200 g"
@@ -18325,7 +18325,7 @@
   description = "A rusted gear worth a little when sold."
   id = "rusted_gear"
   name = "Rusted Gear"
-  spriteKey = "dummy_rusted_gear"
+  spriteKey = "rusted_gear"
   spriteSheetName = "field"
   value = 55
   weight = "900 g"
@@ -18335,7 +18335,7 @@
   id = "pulse_baton"
   material = "metal"
   name = "Pulse Baton"
-  spriteKey = "dummy_pulse_baton"
+  spriteKey = "pulse_baton"
   spriteSheetName = "field"
   value = 150
   weight = "1.2 kg"
@@ -18356,7 +18356,7 @@
   id = "slag_cleaver"
   material = "metal"
   name = "Slag Cleaver"
-  spriteKey = "dummy_slag_cleaver"
+  spriteKey = "slag_cleaver"
   spriteSheetName = "field"
   value = 110
   weight = "2.4 kg"
@@ -18380,7 +18380,7 @@
   id = "ember_lash"
   material = "leather"
   name = "Ember Lash"
-  spriteKey = "dummy_ember_lash"
+  spriteKey = "ember_lash"
   spriteSheetName = "field"
   value = 140
   weight = "900 g"
@@ -18401,7 +18401,7 @@
   id = "alloy_plate"
   material = "metal"
   name = "Alloy Plate"
-  spriteKey = "dummy_alloy_plate"
+  spriteKey = "alloy_plate"
   spriteSheetName = "field"
   value = 40
   weight = "1.5 kg"
@@ -18411,7 +18411,7 @@
   id = "optic_lens"
   material = "glass"
   name = "Optic Lens"
-  spriteKey = "dummy_optic_lens"
+  spriteKey = "optic_lens"
   spriteSheetName = "field"
   value = 55
   weight = "200 g"
@@ -18421,7 +18421,7 @@
   id = "coolant_vial"
   material = "liquid"
   name = "Coolant Vial"
-  spriteKey = "dummy_coolant_vial"
+  spriteKey = "coolant_vial"
   spriteSheetName = "field"
   value = 35
   weight = "400 g"
@@ -18431,7 +18431,7 @@
   id = "field_dressing"
   material = "cloth"
   name = "Field Dressing"
-  spriteKey = "dummy_field_dressing"
+  spriteKey = "field_dressing"
   spriteSheetName = "field"
   value = 45
   weight = "80 g"
@@ -18448,7 +18448,7 @@
   id = "trauma_kit"
   material = "cloth"
   name = "Trauma Kit"
-  spriteKey = "dummy_trauma_kit"
+  spriteKey = "trauma_kit"
   spriteSheetName = "field"
   value = 170
   weight = "500 g"
@@ -18466,7 +18466,7 @@
   material = "food"
   name = "Ration Bar"
   providesNutrition = 90
-  spriteKey = "dummy_ration_bar"
+  spriteKey = "ration_bar"
   spriteSheetName = "field"
   stageLength = 2000
   value = 25
@@ -18480,7 +18480,7 @@
   id = "kevlar_vest"
   material = "cloth"
   name = "Kevlar Vest"
-  spriteKey = "dummy_kevlar_vest"
+  spriteKey = "kevlar_vest"
   spriteSheetName = "field"
   value = 180
   weight = "2 kg"
@@ -18497,7 +18497,7 @@
   id = "riot_helmet"
   material = "plastic"
   name = "Riot Helmet"
-  spriteKey = "dummy_riot_helmet"
+  spriteKey = "riot_helmet"
   spriteSheetName = "field"
   value = 130
   weight = "1.2 kg"
@@ -18515,7 +18515,7 @@
   material = "food"
   name = "Smoked Fish"
   providesNutrition = 100
-  spriteKey = "dummy_smoked_fish"
+  spriteKey = "smoked_fish"
   spriteSheetName = "field"
   stageLength = 1500
   value = 28
@@ -20501,7 +20501,7 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dummy_spark_wisp"]
+  animKeys = ["spark_wisp"]
   combatPolicy = "attack"
   commandTableId = "ct_spark_wisp"
   dropTableId = "bat"
@@ -20509,7 +20509,7 @@
   movementPattern = "wander"
   name = "Spark Wisp"
   remainsId = "scorch_mark"
-  spriteKey = "dummy_spark_wisp"
+  spriteKey = "spark_wisp"
   spriteSheetName = "field"
   [members.abilities]
     agility = 6
@@ -20520,7 +20520,7 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["dummy_frost_lurker"]
+  animKeys = ["frost_lurker"]
   combatPolicy = "attack"
   commandTableId = "ct_frost_lurker"
   dropTableId = "slime"
@@ -20528,7 +20528,7 @@
   movementPattern = "patrol"
   name = "Frost Lurker"
   remainsId = "blue_blood_stain"
-  spriteKey = "dummy_frost_lurker"
+  spriteKey = "frost_lurker"
   spriteSheetName = "field"
   [members.abilities]
     agility = 4
@@ -20539,7 +20539,7 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dummy_venom_crawler"]
+  animKeys = ["venom_crawler"]
   combatPolicy = "attack"
   commandTableId = "ct_venom_crawler"
   dropTableId = "slime"
@@ -20547,7 +20547,7 @@
   movementPattern = "wander"
   name = "Venom Crawler"
   remainsId = "green_blood_stain"
-  spriteKey = "dummy_venom_crawler"
+  spriteKey = "venom_crawler"
   spriteSheetName = "field"
   [members.abilities]
     agility = 4
@@ -20558,7 +20558,7 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dummy_bleeding_hound"]
+  animKeys = ["bleeding_hound"]
   combatPolicy = "attack"
   commandTableId = "ct_bleeding_hound"
   dropTableId = "rat"
@@ -20566,7 +20566,7 @@
   movementPattern = "patrol"
   name = "Bleeding Hound"
   remainsId = "red_blood_stain"
-  spriteKey = "dummy_bleeding_hound"
+  spriteKey = "bleeding_hound"
   spriteSheetName = "field"
   [members.abilities]
     agility = 5
@@ -20577,7 +20577,7 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dummy_prism_eye"]
+  animKeys = ["prism_eye"]
   combatPolicy = "attack"
   commandTableId = "ct_prism_eye"
   dropTableId = "slime"
@@ -20585,7 +20585,7 @@
   movementPattern = "stationary"
   name = "Prism Eye"
   remainsId = "blue_blood_stain"
-  spriteKey = "dummy_prism_eye"
+  spriteKey = "prism_eye"
   spriteSheetName = "field"
   [members.abilities]
     agility = 3
@@ -20596,7 +20596,7 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["dummy_static_mite"]
+  animKeys = ["static_mite"]
   combatPolicy = "attack"
   commandTableId = "ct_static_mite"
   dropTableId = "bat"
@@ -20604,7 +20604,7 @@
   movementPattern = "wander"
   name = "Static Mite"
   remainsId = "green_blood_stain"
-  spriteKey = "dummy_static_mite"
+  spriteKey = "static_mite"
   spriteSheetName = "field"
   [members.abilities]
     agility = 7
@@ -20615,7 +20615,7 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["dummy_chill_slime"]
+  animKeys = ["chill_slime"]
   combatPolicy = "attack"
   commandTableId = "ct_chill_slime"
   dropTableId = "slime"
@@ -20623,7 +20623,7 @@
   movementPattern = "random"
   name = "Chill Slime"
   remainsId = "slime_puddle"
-  spriteKey = "dummy_chill_slime"
+  spriteKey = "chill_slime"
   spriteSheetName = "field"
   [members.abilities]
     agility = 3
@@ -20634,7 +20634,7 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dummy_sunbug"]
+  animKeys = ["sunbug"]
   combatPolicy = "attack"
   commandTableId = "ct_sunbug"
   dropTableId = "bat"
@@ -20642,7 +20642,7 @@
   movementPattern = "wander"
   name = "Sunbug"
   remainsId = "green_blood_stain"
-  spriteKey = "dummy_sunbug"
+  spriteKey = "sunbug"
   spriteSheetName = "field"
   [members.abilities]
     agility = 6
@@ -20653,7 +20653,7 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["dummy_paralyzer"]
+  animKeys = ["paralyzer"]
   combatPolicy = "attack"
   commandTableId = "ct_paralyzer"
   dropTableId = "slime"
@@ -20661,7 +20661,7 @@
   movementPattern = "patrol"
   name = "Paralyzer"
   remainsId = "green_blood_stain"
-  spriteKey = "dummy_paralyzer"
+  spriteKey = "paralyzer"
   spriteSheetName = "field"
   [members.abilities]
     agility = 4
@@ -20672,7 +20672,7 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dummy_curse_wraith"]
+  animKeys = ["curse_wraith"]
   combatPolicy = "attack"
   commandTableId = "ct_curse_wraith"
   dropTableId = "slime"
@@ -20680,7 +20680,7 @@
   movementPattern = "wander"
   name = "Curse Wraith"
   remainsId = "ectoplasm"
-  spriteKey = "dummy_curse_wraith"
+  spriteKey = "curse_wraith"
   spriteSheetName = "field"
   [members.abilities]
     agility = 4
@@ -20691,7 +20691,7 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["dummy_storm_drake"]
+  animKeys = ["storm_drake"]
   combatPolicy = "attack"
   commandTableId = "ct_storm_drake"
   dropTableId = "slime"
@@ -20699,7 +20699,7 @@
   movementPattern = "patrol"
   name = "Storm Drake"
   remainsId = "red_blood_stain"
-  spriteKey = "dummy_storm_drake"
+  spriteKey = "storm_drake"
   spriteSheetName = "field"
   [members.abilities]
     agility = 5
@@ -20710,7 +20710,7 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["dummy_glacier_golem"]
+  animKeys = ["glacier_golem"]
   combatPolicy = "attack"
   commandTableId = "ct_glacier_golem"
   dropTableId = "slime"
@@ -20718,7 +20718,7 @@
   movementPattern = "stationary"
   name = "Glacier Golem"
   remainsId = "stone_rubble"
-  spriteKey = "dummy_glacier_golem"
+  spriteKey = "glacier_golem"
   spriteSheetName = "field"
   [members.abilities]
     agility = 2
@@ -20729,7 +20729,7 @@
     vitality = 4
 
 [[members]]
-  animKeys = ["dummy_ember_imp"]
+  animKeys = ["ember_imp"]
   combatPolicy = "attack"
   commandTableId = "ct_ember_imp"
   dropTableId = "bat"
@@ -20737,7 +20737,7 @@
   movementPattern = "wander"
   name = "Ember Imp"
   remainsId = "red_blood_stain"
-  spriteKey = "dummy_ember_imp"
+  spriteKey = "ember_imp"
   spriteSheetName = "field"
   [members.abilities]
     agility = 6
@@ -20748,7 +20748,7 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["dummy_dozer"]
+  animKeys = ["dozer"]
   combatPolicy = "attack"
   commandTableId = "ct_dozer"
   dropTableId = "slime"
@@ -20756,7 +20756,7 @@
   movementPattern = "random"
   name = "Dozer"
   remainsId = "oil_stain"
-  spriteKey = "dummy_dozer"
+  spriteKey = "dozer"
   spriteSheetName = "field"
   [members.abilities]
     agility = 3
@@ -20767,7 +20767,7 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dummy_blinder"]
+  animKeys = ["blinder"]
   combatPolicy = "attack"
   commandTableId = "ct_blinder"
   dropTableId = "bat"
@@ -20775,7 +20775,7 @@
   movementPattern = "wander"
   name = "Blinder"
   remainsId = "red_blood_stain"
-  spriteKey = "dummy_blinder"
+  spriteKey = "blinder"
   spriteSheetName = "field"
   [members.abilities]
     agility = 5
@@ -23569,7 +23569,7 @@
     radius = 4
   [props.spriteRender]
     depth = "taller"
-    spriteKey = "dummy_brazier"
+    spriteKey = "burning_wreck"
     spriteSheetName = "field"
 
 [[props]]
@@ -23594,7 +23594,7 @@
     cost = 40
   [props.spriteRender]
     depth = "rug"
-    spriteKey = "dummy_scrap_heap"
+    spriteKey = "wreck_debris"
     spriteSheetName = "field"
 
 [[props]]
