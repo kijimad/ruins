@@ -22181,7 +22181,7 @@
     spriteSheetName = "field"
   [props.storage]
     lootCount = "1d2"
-    lootTableId = "depot_storage"
+    lootTableId = "pantry"
     maxWeight = "20 kg"
 
 [[props]]
