@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-04 14:11:51</td>
+            <td class="headerValue">2026-12-04 14:48:06</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -237,7 +237,7 @@
 <span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">           1 :                 return gc.WeatherFall{}, gc.WeatherFlash{}</span></span>
 <span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">           1 :         grid := world.Components.GridElement.Get(player)</span></span>
-<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">           1 :         if shelter, _ := query.TileEnvironmentAt(world, grid.X, grid.Y); world.Resources.TileEnvDefs.Covered(shelter) {</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">           1 :         if env := query.TileEnvironmentAt(world, grid.X, grid.Y); world.Resources.TileEnvDefs.Covered(env.Shelter) {</span></span>
 <span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">           1 :                 return gc.WeatherFall{}, gc.WeatherFlash{}</span></span>
 <span id="L180"><span class="lineNum">     180</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L181"><span class="lineNum">     181</span> <span class="tlaGNC">           1 :         return def.Fall, def.Flash</span></span>
