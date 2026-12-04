@@ -41,11 +41,11 @@ itemGroup = "food"
 chance = 25
 repeat = [1, 2]
 
-[palette.props."x"]
+[palette.props."v"]
 tile = "floor_wood"
 id = "debris"
 
-[palette.props."y"]
+[palette.props."x"]
 tile = "floor_linoleum"
 id = "debris"
 
