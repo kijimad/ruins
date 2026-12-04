@@ -114,7 +114,10 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| | No open documents | | |
+| draft | [家具の絵の角度を斜め上からに揃える](docs/design/261204184550.md) | 0/4 | ui |
+| draft | [仮の絵の家具を本番の絵にする](docs/design/261204184551.md) | 0/4 | ui |
+| draft | [日本の暮らしの家具と散らかりの小物を足す](docs/design/261204184552.md) | 0/5 | worldgen, gamedesign |
+| draft | [部屋の中身を部品で組み、置くたびに揺らす](docs/design/261204184553.md) | 0/4 | worldgen |
 
 
 ## References
