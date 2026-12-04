@@ -223,12 +223,17 @@ func TestSpawnNPCs_中立NPCが対話データを持たないとエラー(t *tes
 			{Id: "no_dialog_neutral", FactionType: new(rawschema.FactionNeutral)},
 		},
 	}
+	spec, err := raw.NewMemberSpec(world.Resources.RawMaster, "no_dialog_neutral")
+	require.NoError(t, err)
+	require.NotNil(t, spec.FactionNeutral)
+	require.Nil(t, spec.Dialog)
+
 	plan := newTestSpawnPlan(world)
 	plan.NPCs = []mapplanner.NPCSpec{
 		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "no_dialog_neutral"},
 	}
 
-	err := spawnNPCs(world, plan, 0, 0)
+	err = spawnNPCs(world, plan, 0, 0)
 	require.Error(t, err)
 
 	var placed []ecs.Entity
