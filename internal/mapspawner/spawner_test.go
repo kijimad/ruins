@@ -156,6 +156,94 @@ func TestSpawnItems_有効なアイテムを生成する(t *testing.T) {
 	assert.True(t, found, "アイテムはオフセット込みの座標に生成される")
 }
 
+func TestSpawnDecors_未知の飾り名はエラー(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	plan := newTestSpawnPlan(world)
+	plan.Decors = []mapplanner.DecorSpec{
+		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しない飾り"},
+	}
+
+	err := spawnDecors(world, plan, 0, 0)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "存在しない飾り", Collection: "Decors"}, notFound)
+}
+
+// SpawnDoor は plan でなく world の RawMaster を見る
+func TestSpawnDoors_doorの行が無いとエラー(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster = rawschema.Raws{}
+	plan := newTestSpawnPlan(world)
+	plan.Doors = []mapplanner.DoorSpec{
+		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Orientation: gc.DoorOrientationHorizontal},
+	}
+
+	err := spawnDoors(world, plan, 0, 0)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "door", Collection: "Props"}, notFound)
+}
+
+func TestSpawnPortals_warp_nextの行が無いとエラー(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster = rawschema.Raws{}
+	plan := newTestSpawnPlan(world)
+	plan.NextPortals = []consts.Coord[consts.Tile]{{X: 1, Y: 1}}
+
+	err := spawnPortals(world, plan, 0, 0)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "warp_next", Collection: "Props"}, notFound)
+}
+
+func TestSpawnTile_PassableもSpawnも無いタイルはエラー(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	plan := newTestSpawnPlan(world)
+	tile := rawschema.Tile{Id: "存在しないタイル"}
+
+	_, err := spawnTile(world, plan, tile, gc.TileIdx(0), 1, 1)
+	require.ErrorIs(t, err, errUnsupportedTile)
+}
+
+// 対話データの検査は実体を作る前にあるので、実体が残らないことで失敗した段を見分ける
+func TestSpawnNPCs_中立NPCが対話データを持たないとエラー(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster = rawschema.Raws{
+		Members: &[]rawschema.Member{
+			{Id: "no_dialog_neutral", FactionType: new(rawschema.FactionNeutral)},
+		},
+	}
+	spec, err := raw.NewMemberSpec(world.Resources.RawMaster, "no_dialog_neutral")
+	require.NoError(t, err)
+	require.NotNil(t, spec.FactionNeutral)
+	require.Nil(t, spec.Dialog)
+
+	plan := newTestSpawnPlan(world)
+	plan.NPCs = []mapplanner.NPCSpec{
+		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "no_dialog_neutral"},
+	}
+
+	err = spawnNPCs(world, plan, 0, 0)
+	require.Error(t, err)
+
+	var placed []ecs.Entity
+	q := ecs.NewFilter1[gc.GridElement](world.ECS).Query()
+	for q.Next() {
+		placed = append(placed, q.Entity())
+	}
+	assert.Empty(t, placed)
+}
+
 func TestPopulateStorageLoot_未知のルートテーブルはエラー(t *testing.T) {
 	t.Parallel()
 

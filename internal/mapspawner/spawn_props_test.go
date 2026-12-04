@@ -142,6 +142,28 @@ func TestSpawnProps_収納propはルートテーブルからアイテムを収�
 	assert.Positive(t, count, "収納アイテムが1つ以上生成される")
 }
 
+// 実体は world の RawMaster で作り、収納の中身だけを plan の RawMaster で失敗させる
+func TestSpawnProps_収納アイテム生成の失敗を伝播する(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	plan := newTestSpawnPlan(world)
+	customRaws := rawschema.Raws{
+		Props: &[]rawschema.Prop{
+			{Id: "wooden_crate", Storage: &rawschema.StorageRaw{LootTableId: new("存在しないテーブル")}},
+		},
+	}
+	plan.RawMaster = &customRaws
+	plan.Props = []mapplanner.PropsSpec{
+		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "wooden_crate"},
+	}
+
+	err := spawnProps(world, plan, 0, 0)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "存在しないテーブル", Collection: "ItemTables"}, notFound)
+}
+
 func TestSpawnProps_棚の向きを地図を作るときに決めて付ける(t *testing.T) {
 	t.Parallel()
 
