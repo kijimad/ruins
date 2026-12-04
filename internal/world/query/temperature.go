@@ -230,7 +230,7 @@ const (
 
 // EffectiveInsulation は装備の断熱に濡れを効かせた値を返す。服は濡れの割合に比例して暖かさを失い、
 // 濡れた肌と服は熱を奪う。Wetness を持たない者は乾いているとみなす。
-// 負の断熱には暖かさを失う割合を掛けず、奪われる熱だけを足す
+// 負の断熱には暖かさを失う割合を掛けず、奪われる熱だけを足す。暑さへの強さ Heat には濡れを効かせない
 func EffectiveInsulation(world w.World, entity ecs.Entity) Insulation {
 	ins := CalculateEquippedInsulation(world, entity)
 	var ratio float64
