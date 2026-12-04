@@ -40,3 +40,19 @@ candidates = [{ id = "sofa", weight = 2 }, { id = "two_seat_sofa", weight = 1 }]
 itemGroup = "food"
 chance = 25
 repeat = [1, 2]
+
+[palette.props."v"]
+tile = "floor_wood"
+id = "debris"
+
+[palette.props."x"]
+tile = "floor_linoleum"
+id = "debris"
+
+[palette.decors."1"]
+tile = "floor_wood"
+id = "clothes_pile"
+
+[palette.decors."2"]
+tile = "floor_linoleum"
+id = "broken_dishes"
