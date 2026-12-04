@@ -85,7 +85,7 @@ func (sys *TemperatureSystem) Update(world w.World) error {
 }
 
 // bodyTempRate は現在地の環境が1ターンに動かす体温の変化量を返す。温まる向きが正。
-// Update の適用と HUD のトレンド矢印が同じこの関数を読む
+// 立っている所の気温を求めて bodyTempRateAt に渡す
 func bodyTempRate(world w.World, entity ecs.Entity) float64 {
 	if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) {
 		return 0
@@ -95,7 +95,17 @@ func bodyTempRate(world w.World, entity ecs.Entity) float64 {
 	if err != nil {
 		return 0
 	}
-	insulation := query.CalculateEquippedInsulation(world, entity)
+	return bodyTempRateAt(world, entity, ambientTemp)
+}
+
+// bodyTempRateAt は立っている所の気温 ambientTemp から、1ターンに動く体温の変化量を返す。温まる向きが正。
+// Update の適用と HUD のトレンド矢印が同じこの関数を読む。HUD は求めた気温を使い回してタイルの走査を減らす
+func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int) float64 {
+	if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) {
+		return 0
+	}
+	grid := world.Components.GridElement.Get(entity)
+	insulation := query.EffectiveInsulation(world, entity)
 	offset := world.Components.HealthStatus.Get(entity).BodyTempOffset
 
 	var rate float64

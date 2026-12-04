@@ -29,12 +29,23 @@ type FatigueStage struct {
 	Badge     *color.RGBA // HUD のバッジの色。nil ならバッジを出さない
 }
 
+// WetnessStage は濡れの段階1つの定義。raw の wetnessStages の1行から組み立てる
+type WetnessStage struct {
+	Level      rawschema.WetnessStageId
+	Name       i18n.Msgid  // 表示名
+	From       float64     // 濡れの割合がこれ以上の段階のうち From が最大のものになる。乾いた段階では使わない
+	Dry        bool        // 乾いた段階か。量がちょうど0のときだけこの段階になる
+	ReachedLog i18n.Msgid  // この段階に移ったときのログ。空なら出さない
+	Badge      *color.RGBA // HUD のバッジの色。nil ならバッジを出さない
+}
+
 // NeedDefs は空腹と疲労の段階の境目と、段階ごとに立つ不調と、鮮度の段階ごとの栄養の割合の表。
 // 読み込み時に raw から1度だけ組み立て、以後は変えない
 type NeedDefs struct {
 	Hunger    []HungerStage
 	Fatigue   []FatigueStage
 	Freshness []FreshnessDef
+	Wetness   []WetnessStage
 }
 
 // stageAt は割合 ratio が From 以上の段階のうち From が最大のものを返す。該当が無ければ ok=false
@@ -65,6 +76,23 @@ func (d NeedDefs) fatigueStage(ratio float64) FatigueStage {
 		return FatigueStage{Level: rawschema.FatigueStageIdRested}
 	}
 	return s
+}
+
+// WetnessStageAt は濡れの量と割合に当たる段階を返す。量が0なら乾いた段階、0より大きければ乾いた段階を除いて選ぶ。
+// 冷え方は割合が0より大きければ効くので、表示が乾いているのに冷えが残ることを起こさない。該当が無ければゼロ値
+func (d NeedDefs) WetnessStageAt(amount int, ratio float64) WetnessStage {
+	// HUD から毎フレーム呼ぶので、絞り込んだスライスを作らずに1回のループで選ぶ
+	var best WetnessStage
+	found := false
+	for _, s := range d.Wetness {
+		if s.Dry != (amount <= 0) || s.From > ratio {
+			continue
+		}
+		if !found || s.From > best.From {
+			best, found = s, true
+		}
+	}
+	return best
 }
 
 // HungerSeverity は空腹段階を栄養失調の不調の重症度へ写す。ok=false なら不調は立たない

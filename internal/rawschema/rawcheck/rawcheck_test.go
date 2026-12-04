@@ -374,3 +374,29 @@ func TestValidate_移動コストを0で書くと位置で返す(t *testing.T) {
 		})
 	}
 }
+
+func TestValidate_水の深さは水のタイルにだけ書ける(t *testing.T) {
+	t.Parallel()
+	raws := makeRefRaws(func(r *rawschema.Raws) {
+		(*r.Tiles)[0].Immersion = new(rawschema.NeedRatio(0.3))
+	})
+	var ce *rawcheck.Error
+	require.ErrorAs(t, rawcheck.Validate(raws), &ce)
+	assert.Equal(t, []string{"tiles.0.immersion_water"}, ce.Paths())
+
+	(*raws.Tiles)[0].Water = new(true)
+	require.NoError(t, rawcheck.Validate(raws), "水のタイルなら通る")
+}
+
+func TestValidate_乾いた段階のfromは0だけ(t *testing.T) {
+	t.Parallel()
+	raws := makeRefRaws(func(r *rawschema.Raws) {
+		r.WetnessStages = &[]rawschema.WetnessStage{{Id: rawschema.WetnessStageIdDry, Name: "Dry", From: 0.2, Dry: new(true)}}
+	})
+	var ce *rawcheck.Error
+	require.ErrorAs(t, rawcheck.Validate(raws), &ce)
+	assert.Equal(t, []string{"wetnessStages.0.dry_from"}, ce.Paths())
+
+	(*raws.WetnessStages)[0].From = 0
+	require.NoError(t, rawcheck.Validate(raws), "from が 0 なら通る")
+}

@@ -77,3 +77,25 @@ func TestNeedDefs_FreshnessOf(t *testing.T) {
 		assert.Equal(t, FreshnessDef{}, defs.FreshnessOf(rawschema.FreshnessStageId("unknown")))
 	})
 }
+
+func TestNeedDefs_WetnessStageAt(t *testing.T) {
+	t.Parallel()
+	defs := NeedDefs{Wetness: []WetnessStage{
+		{Level: rawschema.WetnessStageIdDry, Dry: true},
+		{Level: rawschema.WetnessStageIdDamp, From: 0},
+		{Level: rawschema.WetnessStageIdWet, From: 0.4},
+		{Level: rawschema.WetnessStageIdSoaked, From: 0.75},
+	}}
+	cases := []struct {
+		amount int
+		ratio  float64
+	}{{0, 0}, {1, 0.00001}, {39, 0.39}, {40, 0.4}, {75, 0.75}, {100, 1}}
+	got := make([]rawschema.WetnessStageId, 0, len(cases))
+	for _, c := range cases {
+		got = append(got, defs.WetnessStageAt(c.amount, c.ratio).Level)
+	}
+	assert.Equal(t, []rawschema.WetnessStageId{
+		rawschema.WetnessStageIdDry, rawschema.WetnessStageIdDamp, rawschema.WetnessStageIdDamp,
+		rawschema.WetnessStageIdWet, rawschema.WetnessStageIdSoaked, rawschema.WetnessStageIdSoaked,
+	}, got, "量が0のときだけ乾いていて、少しでも濡れていれば湿っている")
+}

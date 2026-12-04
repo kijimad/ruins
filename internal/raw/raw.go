@@ -579,6 +579,7 @@ func NewPlayerSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	entitySpec.Player = &gc.Player{}
 	entitySpec.Hunger = gc.NewHunger()
 	entitySpec.Fatigue = gc.NewFatigue()
+	entitySpec.Wetness = gc.NewWetness()
 	// 装備した灯りを StatsChangedSystem が写す入れ物。装備するまで消えている
 	entitySpec.LightSource = &gc.LightSource{}
 	entitySpec.SoloAI = nil
@@ -768,6 +769,7 @@ func TileEnvironmentOf(t rawschema.Tile) gc.TileEnvironment {
 	if t.SnowMeltPercent != nil {
 		env.SnowMeltPercent = *t.SnowMeltPercent
 	}
+	env.Immersion = deref(t.Immersion)
 	return env
 }
 
@@ -1264,13 +1266,17 @@ func NewTileEnvDefs(raws rawschema.Raws) gc.TileEnvDefs {
 // NewWeatherDefs は raw の weathers から天候の定義の表を組み立てる。id と季節が列挙の値をそろえて持つことは、実データのテスト enum_rows_test.go で確かめる
 func NewWeatherDefs(raws rawschema.Raws) gc.WeatherDefs {
 	var kinds [gc.NumWeatherKind]gc.WeatherDef
-	for _, row := range PtrSlice(raws.Weathers) {
+	weathers := PtrSlice(raws.Weathers)
+	for i := range weathers {
+		row := &weathers[i]
 		def := gc.WeatherDef{
 			Name:          i18n.Msgid(row.Name),
 			Effect:        gc.WeatherEffect{TempModifier: row.TempModifier, VisionDelta: row.VisionDelta},
 			Severity:      row.Severity,
 			SpellTurnsMin: row.SpellTurnsMin,
 			SpellTurnsMax: row.SpellTurnsMax,
+			Humidity:      row.Humidity,
+			Precipitation: deref(row.Precipitation),
 		}
 		for _, sw := range row.Seasons {
 			def.SeasonWeights[seasons[sw.Id]] = sw.Weight
@@ -1358,7 +1364,15 @@ func NewNeedDefs(raws rawschema.Raws) gc.NeedDefs {
 			IllnessChancePercent: deref(row.IllnessChancePercent),
 		})
 	}
-	return gc.NeedDefs{Hunger: hunger, Fatigue: fatigue, Freshness: freshness}
+	wetnessRows := PtrSlice(raws.WetnessStages)
+	wetness := make([]gc.WetnessStage, 0, len(wetnessRows))
+	for _, row := range wetnessRows {
+		wetness = append(wetness, gc.WetnessStage{
+			Level: row.Id, Name: i18n.Msgid(row.Name), From: row.From, Dry: deref(row.Dry),
+			ReachedLog: i18n.Msgid(deref(row.ReachedLog)), Badge: toRGBA(row.BadgeColor),
+		})
+	}
+	return gc.NeedDefs{Hunger: hunger, Fatigue: fatigue, Freshness: freshness, Wetness: wetness}
 }
 
 // toGCPassage は raw の通り方をコンポーネントに写す。通り方を省いた行は通れず、移動コストを持たない

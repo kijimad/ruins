@@ -40,6 +40,9 @@ func InitializeSystems(world w.World) (map[string]w.Updater, map[string]w.Render
 	areaEntrySystem := &AreaEntrySystem{}
 	updaters[areaEntrySystem.String()] = areaEntrySystem
 
+	wetnessSystem := &WetnessSystem{}
+	updaters[wetnessSystem.String()] = wetnessSystem
+
 	temperatureSystem := &TemperatureSystem{}
 	updaters[temperatureSystem.String()] = temperatureSystem
 
