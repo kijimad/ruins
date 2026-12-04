@@ -87,9 +87,9 @@ func TestTileEnvironmentAt(t *testing.T) {
 			Shelter: rawschema.Indoor,
 		})
 
-		shelter, modifier := query.TileEnvironmentAt(world, 5, 5)
-		assert.Equal(t, rawschema.Indoor, shelter)
-		assert.Equal(t, 0, modifier)
+		env := query.TileEnvironmentAt(world, 5, 5)
+		assert.Equal(t, gc.TileEnvironment{Shelter: rawschema.Indoor}, env)
+		assert.Equal(t, 0, world.Resources.TileEnvDefs.TempModifier(env))
 	})
 
 	t.Run("水と植生は加算℃として返る", func(t *testing.T) {
@@ -104,18 +104,18 @@ func TestTileEnvironmentAt(t *testing.T) {
 			Foliage: "forest",
 		})
 
-		shelter, modifier := query.TileEnvironmentAt(world, 5, 5)
-		assert.Equal(t, rawschema.Outdoor, shelter)
-		assert.Equal(t, -8, modifier)
+		env := query.TileEnvironmentAt(world, 5, 5)
+		assert.Equal(t, gc.TileEnvironment{Shelter: rawschema.Outdoor, Water: rawschema.Nearby, Foliage: "forest"}, env)
+		assert.Equal(t, -8, world.Resources.TileEnvDefs.TempModifier(env))
 	})
 
 	t.Run("タイルが存在しない場合は屋外かつ0を返す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		shelter, modifier := query.TileEnvironmentAt(world, 5, 5)
-		assert.Equal(t, rawschema.Outdoor, shelter)
-		assert.Equal(t, 0, modifier)
+		env := query.TileEnvironmentAt(world, 5, 5)
+		assert.Equal(t, gc.TileEnvironment{Shelter: rawschema.Outdoor}, env)
+		assert.Equal(t, 0, world.Resources.TileEnvDefs.TempModifier(env))
 	})
 }
 
@@ -496,4 +496,47 @@ func TestSnowRankAt_帯がずれても同じ場所は同じ順位になる(t *te
 	}
 	// 帯が1チャンク北へずれると、同じ絶対座標は帯ローカルで1チャンクぶん南に来る
 	assert.InDelta(t, rankAt(0, 15), rankAt(1, 45), 1e-12)
+}
+
+func TestEffectiveInsulation(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name     string
+		cold     int
+		wetness  *gc.Wetness
+		wantCold int
+	}{
+		{"濡れを持たない者は装備の断熱のまま", 20, nil, 20},
+		{"乾いていれば装備の断熱のまま", 20, &gc.Wetness{Max: 100, Current: 0}, 20},
+		{"わずかに濡れただけでは断熱は変わらない", 20, &gc.Wetness{Max: 100000, Current: 1}, 20},
+		{"半分濡れると round(20×0.7−2.5)", 20, &gc.Wetness{Max: 100, Current: 50}, 12},
+		{"全身が濡れきると round(20×0.4−5)", 20, &gc.Wetness{Max: 100, Current: 100}, 3},
+		{"薄着では気化の冷えで負になる", 2, &gc.Wetness{Max: 100, Current: 100}, -4},
+		{"負の断熱は濡れで減らさず気化の冷えだけ足す", -4, &gc.Wetness{Max: 100, Current: 100}, -9},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			owner := world.ECS.NewEntity()
+			if tt.wetness != nil {
+				world.Components.Wetness.Add(owner, tt.wetness)
+			}
+			item := world.ECS.NewEntity()
+			world.Components.LocationEquipped.Add(item, &gc.LocationEquipped{Owner: owner})
+			world.Components.Wearable.Add(item, &gc.Wearable{InsulationCold: tt.cold, InsulationHeat: 3})
+
+			assert.Equal(t, query.Insulation{Cold: tt.wantCold, Heat: 3}, query.EffectiveInsulation(world, owner))
+		})
+	}
+}
+
+func TestOutdoorTemperatureAt_気候に時間帯と天候を足す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	gt := query.GetGameTime(world)
+	tod := world.Resources.CalendarDefs.TimesOfDay[gt.GetTimeOfDay()].TempModifier
+	weather := world.Resources.WeatherDefs.Kinds[query.GetWeather(world).Current].Effect.TempModifier
+
+	assert.Equal(t, query.ClimateTemperatureAt(world, 5)+tod+weather, query.OutdoorTemperatureAt(world, 5))
 }

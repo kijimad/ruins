@@ -1393,6 +1393,9 @@ type HeatWarmth = float64
 // HitPoints 耐久値。削り切られると壊れる
 type HitPoints = int
 
+// Humidity 屋外の空気の相対湿度。0 から 1
+type Humidity = float64
+
 // HungerStage 空腹の段階。満腹度の割合が from 以上の段階のうち from が最大のものになる
 type HungerStage struct {
 	// BadgeColor HUD に出すバッジの色。省くとバッジを出さない
@@ -2065,6 +2068,9 @@ func PointFeatureKindValues() []PointFeatureKind {
 // Potency 治療の質。基準100の倍率。100が標準、150で回復1.5倍
 type Potency = int
 
+// Precipitation 1時間に降る水の量。mm。雪は解かした水の量。省くと降らない
+type Precipitation = float64
+
 // Profession 職業
 type Profession struct {
 	Abilities Abilities `json:"abilities"`
@@ -2438,6 +2444,8 @@ type Raws struct {
 	WaterEffects *[]WaterEffect `json:"waterEffects,omitempty"`
 
 	Weathers *[]Weather `json:"weathers,omitempty"`
+
+	WetnessStages *[]WetnessStage `json:"wetnessStages,omitempty"`
 
 	WidenSteps *[]WidenStep `json:"widenSteps,omitempty"`
 
@@ -3070,6 +3078,9 @@ type Tile struct {
 	// Id ground は施設のパレットで下地を残す地形の予約語なので、タイルの id に使わない
 	Id EntityID `json:"id"`
 
+	// Immersion このタイルに立つと、濡れの割合が少なくともこれになる。水の深さ。省くと濡れない
+	Immersion *NeedRatio `json:"immersion,omitempty"`
+
 	Name EntityName `json:"name"`
 
 	// Passable 省くと通れない
@@ -3261,9 +3272,13 @@ type Weather struct {
 
 	Flash *WeatherFlash `json:"flash,omitempty"`
 
+	Humidity Humidity `json:"humidity"`
+
 	Id WeatherId `json:"id"`
 
 	Name EntityName `json:"name"`
+
+	Precipitation *Precipitation `json:"precipitation,omitempty"`
 
 	Seasons []WeatherSeasonWeight `json:"seasons"`
 
@@ -3357,6 +3372,56 @@ type WeatherVisionDelta = int
 
 // Weight 重量。単位付き文字列で指定する。例: "500 g" "2 kg" "1 mg"
 type Weight = string
+
+// WetnessStage 濡れの段階。濡れの量が0なら dry の段階、0より大きければ dry でない段階のうち割合が from 以上で from が最大のものになる
+type WetnessStage struct {
+	// BadgeColor HUD に出すバッジの色。省くとバッジを出さない
+	BadgeColor *PaletteColor `json:"badgeColor,omitempty"`
+
+	// Dry 乾いた段階か。量がちょうど0のときだけこの段階になる。省くと濡れた段階
+	Dry *bool `json:"dry,omitempty"`
+
+	From NeedRatio `json:"from"`
+
+	Id WetnessStageId `json:"id"`
+
+	Name EntityName `json:"name"`
+
+	// ReachedLog この段階に移ったときのログの msgid。%s は濡れた者。省くと出さない
+	ReachedLog *EntityDescription `json:"reachedLog,omitempty"`
+}
+
+// WetnessStageId 濡れの段階
+type WetnessStageId string
+
+// Defines values for WetnessStageId.
+const (
+	WetnessStageIdDamp   WetnessStageId = "damp"
+	WetnessStageIdDry    WetnessStageId = "dry"
+	WetnessStageIdSoaked WetnessStageId = "soaked"
+	WetnessStageIdWet    WetnessStageId = "wet"
+)
+
+// Valid indicates whether the value is a known member of the WetnessStageId enum.
+func (e WetnessStageId) Valid() bool {
+	switch e {
+	case WetnessStageIdDamp:
+		return true
+	case WetnessStageIdDry:
+		return true
+	case WetnessStageIdSoaked:
+		return true
+	case WetnessStageIdWet:
+		return true
+	default:
+		return false
+	}
+}
+
+// WetnessStageIdValues は WetnessStageId の値を、スキーマに書いた順に返す。
+func WetnessStageIdValues() []WetnessStageId {
+	return []WetnessStageId{WetnessStageIdDry, WetnessStageIdDamp, WetnessStageIdWet, WetnessStageIdSoaked}
+}
 
 // WidenStep 床に2マス以上接する壁を床にして通路を広げる段
 type WidenStep struct {

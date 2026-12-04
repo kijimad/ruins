@@ -848,6 +848,29 @@ import (
 // 疲労の段階
 #FatigueStageId: "rested" | "normal" | "tired" | "exhausted" @rawgen(prefix)
 
+// 濡れの段階。濡れの量が0なら dry の段階、0より大きければ dry でない段階のうち割合が from 以上で from が最大のものになる
+#WetnessStage: {
+	id!:   #WetnessStageId
+	name!: #EntityName
+	from!: #NeedRatio
+
+	// 乾いた段階か。量がちょうど0のときだけこの段階になる。省くと濡れた段階
+	dry?: bool
+	if dry != _|_ if dry {
+		// 乾いた段階は量で選ぶので、from は意味を持たない
+		dry_from: from & 0 @rawgen(-)
+	}
+
+	// この段階に移ったときのログの msgid。%s は濡れた者。省くと出さない
+	reachedLog?: #EntityDescription
+
+	// HUD に出すバッジの色。省くとバッジを出さない
+	badgeColor?: #PaletteColor
+}
+
+// 濡れの段階
+#WetnessStageId: "dry" | "damp" | "wet" | "soaked" @rawgen(prefix)
+
 // 遠距離攻撃設定
 #Fire: {
 	accuracy!:       #Accuracy
@@ -1479,6 +1502,7 @@ import (
 	foliageEffects?:   [...#Foliage]
 	hungerStages?:     [...#HungerStage]
 	fatigueStages?:    [...#FatigueStage]
+	wetnessStages?:    [...#WetnessStage]
 	freshnessStages?:  [...#FreshnessStage]
 	materials?:        [...#Material]
 	toolCategories?:   [...#ToolCategory]
@@ -1835,6 +1859,13 @@ import (
 	// 水のタイル。上に立つと水中、隣に立つと水辺の気温の補正を受ける
 	water?: bool
 
+	// このタイルに立つと、濡れの割合が少なくともこれになる。水の深さ。省くと濡れない
+	immersion?: #NeedRatio
+	if immersion != _|_ {
+		// 水の深さは水のタイルにだけ意味がある
+		immersion_water: water & true @rawgen(-)
+	}
+
 	// 植生。省くと植生なし
 	foliage?: #FoliageId
 	if foliage != _|_ {
@@ -1952,7 +1983,15 @@ import (
 	seasons!:       [...#WeatherSeasonWeight]
 	fall?:          #WeatherFall
 	flash?:         #WeatherFlash
+	humidity!:      #Humidity
+	precipitation?: #Precipitation
 }
+
+// 屋外の空気の相対湿度。0 から 1
+#Humidity: number & >=0 & <=1
+
+// 1時間に降る水の量。mm。雪は解かした水の量。省くと降らない
+#Precipitation: number & >0 & <=100
 
 // 天候の種類
 #WeatherId: "clear" | "cloudy" | "rain" | "thunderstorm" | "snow" | "blizzard" | "cold_snap"

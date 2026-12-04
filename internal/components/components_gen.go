@@ -70,6 +70,7 @@ type EntitySpec struct {
 	Profession         *Profession
 	Hunger             *Hunger
 	Fatigue            *Fatigue
+	Wetness            *Wetness
 	Sleeping           *Sleeping
 	Bedding            *Bedding
 	Wallet             *Wallet
@@ -173,6 +174,7 @@ type Components struct {
 	Profession         *ecs.Map[Profession]
 	Hunger             *ecs.Map[Hunger]
 	Fatigue            *ecs.Map[Fatigue]
+	Wetness            *ecs.Map[Wetness]
 	Sleeping           *ecs.Map[Sleeping]
 	Bedding            *ecs.Map[Bedding]
 	Wallet             *ecs.Map[Wallet]
@@ -276,6 +278,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Profession = ecs.NewMap[Profession](world)
 	c.Hunger = ecs.NewMap[Hunger](world)
 	c.Fatigue = ecs.NewMap[Fatigue](world)
+	c.Wetness = ecs.NewMap[Wetness](world)
 	c.Sleeping = ecs.NewMap[Sleeping](world)
 	c.Bedding = ecs.NewMap[Bedding](world)
 	c.Wallet = ecs.NewMap[Wallet](world)
@@ -381,6 +384,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Profession, entity, spec.Profession)
 	addComp(c.Hunger, entity, spec.Hunger)
 	addComp(c.Fatigue, entity, spec.Fatigue)
+	addComp(c.Wetness, entity, spec.Wetness)
 	addComp(c.Sleeping, entity, spec.Sleeping)
 	addComp(c.Bedding, entity, spec.Bedding)
 	addComp(c.Wallet, entity, spec.Wallet)

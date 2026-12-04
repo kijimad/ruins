@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| draft | [雨や雪や水で濡れ、濡れるほど冷えやすくなる](docs/design/261204134902.md) | 0/8 | gamedesign, ecs |
+| | No open documents | | |
 
 
 ## References

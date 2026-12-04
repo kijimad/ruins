@@ -38,6 +38,7 @@ var (
 	errWeaponProficiencyOwner        = errors.New("weapon proficiency is owned by another skill")
 	errSpellTurnsReversed            = errors.New("weather spell turns min exceeds max")
 	errNeedStageNoZero               = errors.New("need stages have no stage from zero")
+	errWetnessDryCount               = errors.New("wetness stages must have exactly one dry stage")
 	errTableMissing                  = errors.New("table required by code is missing")
 	errGroundNotEarth                = errors.New("scatter zone ground is not an earth tile")
 	errBareHandsMissing              = errors.New("bare hands body attack is missing")
@@ -460,7 +461,9 @@ func rowIDs[R any, ID ~string](rows []R, id func(R) ID) []string {
 
 // validateWeathers は天候の行のスペルの下限が上限以下であることを検証する
 func validateWeathers(raws rawschema.Raws) error {
-	for _, w := range PtrSlice(raws.Weathers) {
+	weathers := PtrSlice(raws.Weathers)
+	for i := range weathers {
+		w := &weathers[i]
 		if w.SpellTurnsMin > w.SpellTurnsMax {
 			return fmt.Errorf("weather %q: %w", w.Id, errSpellTurnsReversed)
 		}
@@ -505,10 +508,39 @@ func validateNeedStages(raws rawschema.Raws) error {
 			return fmt.Errorf("fatigue: %w", errNeedStageNoZero)
 		}
 	}
+	if err := validateWetnessStages(PtrSlice(raws.WetnessStages)); err != nil {
+		return err
+	}
 	if freshness := PtrSlice(raws.FreshnessStages); len(freshness) > 0 {
 		if !slices.ContainsFunc(freshness, func(f rawschema.FreshnessStage) bool { return f.From == 0 }) {
 			return fmt.Errorf("freshness: %w", errNeedStageNoZero)
 		}
+	}
+	return nil
+}
+
+// validateWetnessStages は濡れの段階を検証する。乾いた段階の行がちょうど1つあり、乾いた段階を除いた行に from 0 の行があることを確かめる。
+// 無いと割合の小さい所がどの濡れた段階にも当たらず、「乾いた段階なら冷えは無い」が崩れる
+func validateWetnessStages(stages []rawschema.WetnessStage) error {
+	if len(stages) == 0 {
+		return nil
+	}
+	dry := 0
+	wetFromZero := false
+	for _, s := range stages {
+		if deref(s.Dry) {
+			dry++
+			continue
+		}
+		if s.From == 0 {
+			wetFromZero = true
+		}
+	}
+	if dry != 1 {
+		return fmt.Errorf("wetness: %w", errWetnessDryCount)
+	}
+	if !wetFromZero {
+		return fmt.Errorf("wetness: %w", errNeedStageNoZero)
 	}
 	return nil
 }

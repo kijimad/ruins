@@ -122,3 +122,17 @@ func TestDebugInflictConditions_部位を書いた不調は最初の部位にほ
 		"daze":           gc.BodyPartHead,
 	}, got)
 }
+
+func TestDebugSetWetness_濡らして乾かす(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	wetness := world.Components.Wetness.Get(player)
+
+	require.NoError(t, debugSetWetness(true)(world))
+	assert.Equal(t, wetness.Max, wetness.Current)
+	require.NoError(t, debugSetWetness(false)(world))
+	assert.Equal(t, 0, wetness.Current)
+}

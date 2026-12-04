@@ -12,6 +12,7 @@ type TileEnvironment struct {
 	Water           rawschema.WaterExposure // ゼロ値は水の影響なし
 	Foliage         rawschema.FoliageId     // ゼロ値は植生なし
 	SnowMeltPercent int                     // 積もる雪を減らす割合。ゼロ値は減らさない
+	Immersion       float64                 // 立つと濡れの割合が少なくともこれになる水の深さ。ゼロ値は濡れない
 }
 
 // ShelterDef は囲われの度合いごとの、世界温度の受け方と表示名。raw の shelterEffects の1行から組み立てる

@@ -236,6 +236,8 @@ func runTurnEndSystems(world w.World) error {
 		&AutoInteractionSystem{},
 		// 気温が天候を読むので TemperatureSystem より前に天候を進める
 		&WeatherSystem{},
+		// 濡れは天候で決まり体温に効くので、天候の後、体温の前に進める
+		&WetnessSystem{},
 		&TemperatureSystem{},
 		&HealthRegenSystem{},
 		&ConditionSystem{},
