@@ -115,7 +115,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 | status | Document | Progress | tags |
 |---|---|---|---|
 | draft | [日本の町の区域を足す](docs/design/261203221002.md) | 0/9 | worldgen, gamedesign |
-| draft | [雨や雪や水で濡れ、濡れるほど冷えやすくなる](docs/design/261204134902.md) | 0/7 | gamedesign, ecs |
+| draft | [雨や雪や水で濡れ、濡れるほど冷えやすくなる](docs/design/261204134902.md) | 0/8 | gamedesign, ecs |
 
 
 ## References
