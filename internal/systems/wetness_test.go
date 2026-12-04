@@ -203,3 +203,24 @@ func TestWetnessSystem_深い水に入ると一気に濡れて段階のログが
 	assert.Equal(t, rawschema.WetnessStageIdSoaked, wetness.Stage(world.Resources.NeedDefs).Level)
 	assert.Equal(t, before+1, query.GetGameLog(world).Count(), "乾いた状態から一気にずぶ濡れになっても、途中の段階のログは出さない")
 }
+
+func TestWetnessSystem_乾ききったときだけ乾いたログを出す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	query.GetUserSettings(world).Language = "en"
+	query.GetWeather(world).Current = gc.WeatherClear
+	query.GetGameTime(world).TotalTurns = 625
+	// 乾く気温でないと乾いた段階へ移らない
+	require.Positive(t, dryPerTurn(gc.WetnessMax, query.OutdoorTemperatureAt(world, 5), 0.4))
+	wetness := world.Components.Wetness.Get(player)
+	wetness.Current = 1
+	before := query.GetGameLog(world).Count()
+
+	require.NoError(t, (&WetnessSystem{}).Update(world))
+
+	assert.Equal(t, rawschema.WetnessStageIdDry, wetness.Stage(world.Resources.NeedDefs).Level)
+	require.Equal(t, before+1, query.GetGameLog(world).Count(), "乾ききったときはログを1回出す")
+	assert.Contains(t, query.GetGameLog(world).GetRecent(1)[0], "has dried off.")
+}
