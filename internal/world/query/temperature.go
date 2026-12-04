@@ -38,7 +38,7 @@ const sleepTemperatureMargin = 5
 // SleepableTemperatureRange は装備断熱込みの快適帯を margin ぶん広げた入眠可能な温度帯を返す。
 // この帯を外れると寒すぎ暑すぎで眠れず、火を焚くか屋内に入る必要がある
 func SleepableTemperatureRange(world w.World, entity ecs.Entity) (lower, upper int) {
-	cl, cu := comfortableRange(CalculateEquippedInsulation(world, entity))
+	cl, cu := comfortableRange(EffectiveInsulation(world, entity))
 	return cl - sleepTemperatureMargin, cu + sleepTemperatureMargin
 }
 
@@ -59,19 +59,30 @@ func AmbientTemperatureAt(world w.World, x, y consts.Tile) (int, error) {
 	if GetDungeon(world) == nil {
 		return 0, errors.New("dungeon resource is not set")
 	}
-	baseTemp := stageBaseTemperature(world)
+	return AmbientTemperatureWith(world, x, y, TileEnvironmentAt(world, x, y)), nil
+}
 
+// AmbientTemperatureWith はタイルの環境 env を受け取り、AmbientTemperatureAt と同じ周囲気温を返す。
+// 呼ぶ側がすでにタイルの環境を引いていれば、タイルの走査を省ける
+func AmbientTemperatureWith(world w.World, x, y consts.Tile, env gc.TileEnvironment) int {
+	// 天候の寒さも世界温度の一項なので、屋内は ShelteredWorldTemp で緩和される。末尾で引くと屋内外が同じだけ寒くなってしまう
+	return stageBaseTemperature(world) +
+		world.Resources.TileEnvDefs.ShelteredWorldTemp(env.Shelter, outdoorWorldTemperatureAt(world, y)) +
+		world.Resources.TileEnvDefs.TempModifier(env) +
+		ambientHeatAt(world, x, y)
+}
+
+// OutdoorTemperatureAt は屋外の気温を返す。ClimateTemperatureAt に時間帯と天候の補正を足した値で、
+// 囲われ・タイルの補正・熱源を含まない。立っている所の気温と比べて、暖めた分を測るのに使う
+func OutdoorTemperatureAt(world w.World, y consts.Tile) int {
+	return stageBaseTemperature(world) + outdoorWorldTemperatureAt(world, y)
+}
+
+// outdoorWorldTemperatureAt は屋外の世界温度を返す。その日の季節と緯度の分に、時間帯と天候を足す
+func outdoorWorldTemperatureAt(world w.World, y consts.Tile) int {
 	gt := GetGameTime(world)
-	// 屋外の世界温度。その日の季節と緯度の分に、時間帯と天候を足す。天候の寒さも worldTemp の一項なので
-	// 屋内は ShelteredWorldTemp で緩和される。末尾で引くと屋内外が同じだけ寒くなってしまう
-	worldTemp := climateWorldTemperatureAt(world, y) + world.Resources.CalendarDefs.TimesOfDay[gt.GetTimeOfDay()].TempModifier +
+	return climateWorldTemperatureAt(world, y) + world.Resources.CalendarDefs.TimesOfDay[gt.GetTimeOfDay()].TempModifier +
 		world.Resources.WeatherDefs.Kinds[GetWeather(world).Current].Effect.TempModifier
-	shelter, tileModifier := TileEnvironmentAt(world, x, y)
-
-	return baseTemp +
-		world.Resources.TileEnvDefs.ShelteredWorldTemp(shelter, worldTemp) +
-		tileModifier +
-		ambientHeatAt(world, x, y), nil
 }
 
 // ClimateTemperatureAt は屋外のその日の平均気温を返す。ステージの基本気温と季節と緯度の和で、
@@ -208,6 +219,34 @@ func ambientHeatAt(world w.World, x, y consts.Tile) int {
 	return int(math.Round(HeatSourceWarmthAt(world, x, y) * ambientHeatPerWarmth))
 }
 
+// 濡れが冷やす度合い。値は実プレイで調整する
+const (
+	// wetnessInsulationLoss は全身が濡れきったときに服の断熱が失われる割合
+	wetnessInsulationLoss = 0.6
+	// wetnessChillTemp は全身が濡れきった肌が気化で奪われる熱を、気温の低さに直した値。℃
+	wetnessChillTemp = 5.0
+)
+
+// EffectiveInsulation は装備の断熱に濡れを効かせた値を返す。服は濡れの割合に比例して暖かさを失い、
+// 濡れた肌は気化で冷える。Wetness を持たない者は乾いているとみなす。負の断熱は濡れで変えない
+func EffectiveInsulation(world w.World, entity ecs.Entity) Insulation {
+	ins := CalculateEquippedInsulation(world, entity)
+	var ratio float64
+	if world.Components.Wetness.Has(entity) {
+		ratio = world.Components.Wetness.Get(entity).Ratio()
+	}
+	if ratio == 0 {
+		return ins
+	}
+	cold := float64(ins.Cold)
+	if cold > 0 {
+		cold *= 1 - wetnessInsulationLoss*ratio
+	}
+	// 丸めは最後に1回だけ行い、項ごとの切り捨てで値がずれないようにする。負の値も寒い側へ丸める
+	ins.Cold = int(math.Floor(cold - wetnessChillTemp*ratio))
+	return ins
+}
+
 // CalculateEquippedInsulation はエンティティの装備から全身の断熱値を計算する。
 // 各装備部位の断熱値を合算して返す。
 func CalculateEquippedInsulation(world w.World, owner ecs.Entity) Insulation {
@@ -229,23 +268,21 @@ func CalculateEquippedInsulation(world w.World, owner ecs.Entity) Insulation {
 	return total
 }
 
-// TileEnvironmentAt は指定座標のタイル環境を返す。囲われの緩和度と、水・植生の加算℃
-func TileEnvironmentAt(world w.World, x, y consts.Tile) (rawschema.Shelter, int) {
-	shelter := rawschema.Outdoor
-	var modifier int
+// TileEnvironmentAt は指定座標のタイル環境を返す。タイルが無ければ屋外の環境を返す。
+// 気温の加算℃は TileEnvDefs.TempModifier で求める
+func TileEnvironmentAt(world w.World, x, y consts.Tile) gc.TileEnvironment {
+	env := gc.TileEnvironment{Shelter: rawschema.Outdoor}
 	tileTempQuery := ActiveFilter2[gc.GridElement, gc.TileEnvironment](world).Query()
 	for tileTempQuery.Next() {
 		entity := tileTempQuery.Entity()
 		grid := world.Components.GridElement.Get(entity)
 		if grid.X == x && grid.Y == y {
-			tileTemp := world.Components.TileEnvironment.Get(entity)
-			shelter = tileTemp.Shelter
-			modifier = world.Resources.TileEnvDefs.TempModifier(*tileTemp)
+			env = *world.Components.TileEnvironment.Get(entity)
 			tileTempQuery.Close()
 			break
 		}
 	}
-	return shelter, modifier
+	return env
 }
 
 // HeatSourceWarmthAt はタイル座標に届く全熱源の暖かさ合計を返す。

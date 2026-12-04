@@ -426,8 +426,11 @@ func TestExtractGameInfo_異常な体温オフセットでも割合を0から1�
 func TestTemperatureArrow_冷えると青の下向き(t *testing.T) {
 	t.Parallel()
 	world, e := newColdPlayer(t)
+	grid := world.Components.GridElement.Get(e)
+	temp, err := query.AmbientTemperatureAt(world, grid.X, grid.Y)
+	require.NoError(t, err)
 
-	arrow := temperatureArrow(world, e)
+	arrow := temperatureArrow(world, e, temp)
 	require.True(t, arrow.Visible, "体温状態があれば矢印を出す")
 	assert.Equal(t, hud.TempDirectionDown, arrow.Direction, "冷えるので下向き")
 	assert.Greater(t, arrow.Color.B, arrow.Color.R, "冷える向きは青が強い")
@@ -442,8 +445,11 @@ func TestTemperatureArrow_熱源のそばでは赤の上向き(t *testing.T) {
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnProp(world, "fire", 4, 5)
 	require.NoError(t, err)
+	grid := world.Components.GridElement.Get(e)
+	temp, err := query.AmbientTemperatureAt(world, grid.X, grid.Y)
+	require.NoError(t, err)
 
-	arrow := temperatureArrow(world, e)
+	arrow := temperatureArrow(world, e, temp)
 	require.True(t, arrow.Visible)
 	assert.Equal(t, hud.TempDirectionUp, arrow.Direction, "温まるので上向き")
 	assert.Greater(t, arrow.Color.R, arrow.Color.B, "温まる向きは赤が強い")
@@ -456,7 +462,7 @@ func TestTemperatureArrow_体温が変わらなければ出さない(t *testing.
 	world.Components.Player.Add(e, &gc.Player{})
 	world.Components.HealthStatus.Add(e, &gc.HealthStatus{})
 
-	assert.Equal(t, hud.TemperatureArrow{}, temperatureArrow(world, e))
+	assert.Equal(t, hud.TemperatureArrow{}, temperatureArrow(world, e, 20))
 }
 
 func TestTemperatureArrow_状態が無くても寒い環境なら早期警告を出す(t *testing.T) {
@@ -465,8 +471,10 @@ func TestTemperatureArrow_状態が無くても寒い環境なら早期警告を
 	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage("dead_forest", 1)
 	e, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
+	temp, err := query.AmbientTemperatureAt(world, 5, 5)
+	require.NoError(t, err)
 
-	arrow := temperatureArrow(world, e)
+	arrow := temperatureArrow(world, e, temp)
 	require.True(t, arrow.Visible, "環境が冷やす向きなら状態の確定前から矢印を出す")
 	assert.Equal(t, hud.TempDirectionDown, arrow.Direction, "冷える向き")
 }

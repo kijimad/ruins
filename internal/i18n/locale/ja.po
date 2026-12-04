@@ -6988,3 +6988,27 @@ msgstr "神社"
 
 msgid "Temple"
 msgstr "寺"
+
+msgid "Dry"
+msgstr "乾いている"
+
+msgid "Damp"
+msgstr "湿っている"
+
+msgid "Wet"
+msgstr "濡れている"
+
+msgid "Soaked"
+msgstr "ずぶ濡れ"
+
+msgid "%s has dried off."
+msgstr "%s は乾いた。"
+
+msgid "%s is getting damp."
+msgstr "%s は湿ってきた。"
+
+msgid "%s is wet."
+msgstr "%s は濡れた。"
+
+msgid "%s is soaked to the skin."
+msgstr "%s はずぶ濡れになった。"

@@ -58,22 +58,21 @@ func extractGameInfo(world w.World, messageAreaHeight int) hud.GameInfoData {
 		playerMaxHP = hp.Max
 		playerWeight = cw.Current
 		playerMaxWeight = cw.Max
-		tempArrow = temperatureArrow(world, entity)
 		if world.Components.HealthStatus.Has(entity) {
 			// セーブ由来のオフセットはクランプ幅の外でありうるので、割合を 0..1 に収める
 			offset := world.Components.HealthStatus.Get(entity).BodyTempOffset
 			bodyTempRatio = math.Max(0, math.Min(1, (offset-bodyTempMin)/(bodyTempMax-bodyTempMin)))
 			bodyTempVisible = true
 		}
-		if world.Components.GridElement.Has(entity) {
+		if world.Components.GridElement.Has(entity) && query.GetDungeon(world) != nil {
+			// タイルの環境を1回だけ引き、気温の表示と体温の矢印の両方に使う
 			grid := world.Components.GridElement.Get(entity)
-			if temp, err := query.AmbientTemperatureAt(world, grid.X, grid.Y); err == nil {
-				ambientTemp = temp
-				ambientTempVisible = true
-				ambientTempColor = ambientTempDisplayColor(temp)
-				shelter, _ := query.TileEnvironmentAt(world, grid.X, grid.Y)
-				ambientShelterLabel = query.ShelterName(world, shelter)
-			}
+			env := query.TileEnvironmentAt(world, grid.X, grid.Y)
+			ambientTemp = query.AmbientTemperatureWith(world, grid.X, grid.Y, env)
+			ambientTempVisible = true
+			ambientTempColor = ambientTempDisplayColor(ambientTemp)
+			ambientShelterLabel = query.ShelterName(world, env.Shelter)
+			tempArrow = temperatureArrow(world, entity, ambientTemp)
 		}
 	}
 
@@ -373,6 +372,17 @@ func extractStatusBadgesData(world w.World, messageAreaHeight int) hud.StatusBad
 		}
 	}
 
+	wetnessQuery := ecs.NewFilter2[gc.Player, gc.Wetness](world.ECS).Query()
+	for wetnessQuery.Next() {
+		entity := wetnessQuery.Entity()
+		if stage := world.Components.Wetness.Get(entity).Stage(world.Resources.NeedDefs); stage.Badge != nil {
+			badges = append(badges, hud.StatusBadge{
+				Text:  query.T(world, stage.Name),
+				Color: *stage.Badge,
+			})
+		}
+	}
+
 	// プレイヤーの体温バッジと不調バッジ。同じ Player+HealthStatus を1度だけ走査する。
 	// 低体温は体温バッジが担うので不調バッジには重複させない
 	healthQuery := ecs.NewFilter2[gc.Player, gc.HealthStatus](world.ECS).Query()
@@ -477,12 +487,12 @@ func temperatureStateBadge(world w.World, entity ecs.Entity) (hud.StatusBadge, b
 // temperatureArrow はプレイヤーの体温変化の矢印を返す。体温がほぼ変わらないときは出さない。
 // 温まると赤の上向き、冷えると青の下向き。色の濃さが変化の速さ。
 // 変化は実処理と同じ bodyTempRate を読むので、環境が変われば即座に反映される
-func temperatureArrow(world w.World, entity ecs.Entity) hud.TemperatureArrow {
+func temperatureArrow(world w.World, entity ecs.Entity, ambientTemp int) hud.TemperatureArrow {
 	if !world.Components.HealthStatus.Has(entity) {
 		return hud.TemperatureArrow{}
 	}
 
-	delta := bodyTempRate(world, entity)
+	delta := bodyTempRateAt(world, entity, ambientTemp)
 
 	var dir hud.TempDirection
 	switch {

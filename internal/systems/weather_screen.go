@@ -175,7 +175,7 @@ func weatherAt(world w.World) (gc.WeatherFall, gc.WeatherFlash) {
 		return gc.WeatherFall{}, gc.WeatherFlash{}
 	}
 	grid := world.Components.GridElement.Get(player)
-	if shelter, _ := query.TileEnvironmentAt(world, grid.X, grid.Y); world.Resources.TileEnvDefs.Covered(shelter) {
+	if env := query.TileEnvironmentAt(world, grid.X, grid.Y); world.Resources.TileEnvDefs.Covered(env.Shelter) {
 		return gc.WeatherFall{}, gc.WeatherFlash{}
 	}
 	return def.Fall, def.Flash

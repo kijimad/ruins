@@ -53,6 +53,8 @@ func debugMenuChoices(world w.World) []Choice {
 		{Label: "Treat all conditions", Run: popAfter(debugTreatAllConditions)},
 		{Label: "Exhaust fatigue", Run: popAfter(debugExhaustFatigue)},
 		{Label: "Starve hunger", Run: popAfter(debugStarveHunger)},
+		{Label: "Soak", Run: popAfter(debugSetWetness(true))},
+		{Label: "Dry off", Run: popAfter(debugSetWetness(false))},
 		{Label: "Damage self (-10 HP)", Run: popAfter(debugDamageSelf(10))},
 		{Label: "Toggle invincible", Run: popAfter(debugToggleInvincible)},
 		{Label: "Enemies", Header: true},
@@ -261,6 +263,26 @@ func debugStarveHunger(world w.World) error {
 	hunger := world.Components.Hunger.Get(player)
 	hunger.Current = 0
 	return nil
+}
+
+// debugSetWetness はデバッグでプレイヤーを全身が濡れきった状態か、乾いた状態にする。
+// 水の上では次のターンに水の深さまで戻る
+func debugSetWetness(soaked bool) func(w.World) error {
+	return func(world w.World) error {
+		player, err := query.GetPlayerEntity(world)
+		if err != nil {
+			return err
+		}
+		if !world.Components.Wetness.Has(player) {
+			return nil
+		}
+		wetness := world.Components.Wetness.Get(player)
+		wetness.Current = 0
+		if soaked {
+			wetness.Current = wetness.Max
+		}
+		return nil
+	}
 }
 
 // debugTreatAllConditions はデバッグでプレイヤーの全不調を治療済みにする。回復軌道の確認用。

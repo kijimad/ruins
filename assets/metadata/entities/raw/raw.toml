@@ -24562,6 +24562,7 @@
 [[tiles]]
   description = "膝ほどの浅い水。通れるが足を取られ、水の冷たさを受ける"
   id = "water_shallow"
+  immersion = 0.3
   name = "Shallow Water"
   seeThrough = true
   snowMeltPercent = 100
@@ -24576,6 +24577,7 @@
 [[tiles]]
   description = "胸まで浸かる深い水。渡れるが進みは遅く、水の冷たさを受ける"
   id = "water_deep"
+  immersion = 1
   name = "Deep Water"
   seeThrough = true
   snowMeltPercent = 100
@@ -25872,6 +25874,7 @@
   tempModifier = -10
 
 [[weathers]]
+  humidity = 0.4
   id = "clear"
   name = "Clear"
   severity = 0
@@ -25897,6 +25900,7 @@
     weight = 0.6
 
 [[weathers]]
+  humidity = 0.6
   id = "cloudy"
   name = "Cloudy"
   severity = 0
@@ -25922,8 +25926,10 @@
     weight = 0.9
 
 [[weathers]]
+  humidity = 0.95
   id = "rain"
   name = "Rain"
+  precipitation = 4
   severity = 0
   spellTurnsMax = 2250
   spellTurnsMin = 750
@@ -25953,8 +25959,10 @@
     weight = 0.2
 
 [[weathers]]
+  humidity = 1.0
   id = "thunderstorm"
   name = "Thunderstorm"
+  precipitation = 12
   severity = 0
   spellTurnsMax = 900
   spellTurnsMin = 300
@@ -25987,8 +25995,10 @@
     weight = 0.0
 
 [[weathers]]
+  humidity = 0.85
   id = "snow"
   name = "Snow"
+  precipitation = 1.5
   severity = 1
   spellTurnsMax = 2250
   spellTurnsMin = 1200
@@ -26018,8 +26028,10 @@
     weight = 1.3
 
 [[weathers]]
+  humidity = 0.9
   id = "blizzard"
   name = "Blizzard"
+  precipitation = 3
   severity = 2
   spellTurnsMax = 900
   spellTurnsMin = 450
@@ -26049,6 +26061,7 @@
     weight = 1.2
 
 [[weathers]]
+  humidity = 0.3
   id = "cold_snap"
   name = "Cold snap"
   severity = 2
@@ -26072,6 +26085,34 @@
   [[weathers.seasons]]
     id = "winter"
     weight = 0.8
+
+[[wetnessStages]]
+  dry = true
+  from = 0
+  id = "dry"
+  name = "Dry"
+  reachedLog = "%s has dried off."
+
+[[wetnessStages]]
+  badgeColor = "blue5"
+  from = 0
+  id = "damp"
+  name = "Damp"
+  reachedLog = "%s is getting damp."
+
+[[wetnessStages]]
+  badgeColor = "blue4"
+  from = 0.4
+  id = "wet"
+  name = "Wet"
+  reachedLog = "%s is wet."
+
+[[wetnessStages]]
+  badgeColor = "blue3"
+  from = 0.75
+  id = "soaked"
+  name = "Soaked"
+  reachedLog = "%s is soaked to the skin."
 
 [[widenSteps]]
   chance = 0.3

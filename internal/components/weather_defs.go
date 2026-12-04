@@ -15,6 +15,8 @@ type WeatherDef struct {
 	SeasonWeights [NumSeason]float64 // Season の並びごとの出やすさ
 	Fall          WeatherFall        // 画面に降る粒
 	Flash         WeatherFlash       // 画面が白く光る稲光
+	Humidity      float64            // 屋外の相対湿度
+	Precipitation float64            // 1時間に降る水の量。mm。雪は解かした水の量
 }
 
 // WeatherFall は天候で画面に降る粒。Count が0なら降らない

@@ -80,6 +80,7 @@ var Registry = []Def{
 	{Field: "Profession"},     // 選択した職業を保持する
 	{Field: "Hunger"},         // プレイヤーの空腹度を保持する
 	{Field: "Fatigue"},        // 蓄積した疲労を保持する
+	{Field: "Wetness"},        // 体の濡れの量を保持する
 	{Field: "Sleeping"},       // 睡眠中を表すマーカー
 	{Field: "Bedding"},        // 寝具の睡眠効率を保持する
 	{Field: "Wallet"},         // プレイヤーの資金を保持する
