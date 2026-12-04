@@ -1,0 +1,116 @@
+[[chunk]]
+name = "4x1_kitchen_set"
+weight = 3
+palettes = ["room_parts"]
+map = """
+KRPm
+"""
+
+[[chunk]]
+name = "4x1_kitchen_set"
+weight = 2
+palettes = ["room_parts"]
+map = """
+PKRm
+"""
+
+[[chunk]]
+name = "4x1_kitchen_set"
+weight = 2
+palettes = ["room_parts"]
+map = """
+RKmP
+"""
+
+[[chunk]]
+name = "4x1_kitchen_set"
+weight = 1
+palettes = ["room_parts"]
+map = """
+K2xP
+"""
+
+[[chunk]]
+name = "3x3_washitsu_set"
+weight = 3
+palettes = ["room_parts"]
+map = """
+:Z:
+ZtZ
+:Z:
+"""
+
+[[chunk]]
+name = "3x3_washitsu_set"
+weight = 2
+palettes = ["room_parts"]
+map = """
+Z:Z
+:t:
+Z:Z
+"""
+
+[[chunk]]
+name = "3x3_washitsu_set"
+weight = 2
+palettes = ["room_parts"]
+map = """
+F:F
+:::
+F:F
+"""
+
+[[chunk]]
+name = "3x3_washitsu_set"
+weight = 1
+palettes = ["room_parts"]
+map = """
+:Z1
+yt:
+::Z
+"""
+
+[[chunk]]
+name = "2x2_bath_set"
+weight = 3
+palettes = ["room_parts"]
+map = """
+Us
+~~
+"""
+
+[[chunk]]
+name = "2x2_bath_set"
+weight = 1
+palettes = ["room_parts"]
+map = """
+U~
+~~
+"""
+
+[[chunk]]
+name = "3x2_desk_set"
+weight = 2
+palettes = ["room_parts"]
+map = """
+Dh_
+___
+"""
+
+[[chunk]]
+name = "3x2_desk_set"
+weight = 2
+palettes = ["room_parts"]
+map = """
+_hD
+___
+"""
+
+[[chunk]]
+name = "3x2_desk_set"
+weight = 1
+palettes = ["room_parts"]
+map = """
+D_x
+h5_
+"""

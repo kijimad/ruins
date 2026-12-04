@@ -57,3 +57,23 @@ ___
 _th
 ___
 """
+
+[[chunk]]
+name = "3x3_house_bed_set"
+weight = 1
+palettes = ["house_parts"]
+map = """
+B1.
+x.c
+...
+"""
+
+[[chunk]]
+name = "3x3_house_dining_set"
+weight = 1
+palettes = ["house_parts"]
+map = """
+_y_
+h2_
+___
+"""

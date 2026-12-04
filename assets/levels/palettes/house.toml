@@ -39,7 +39,7 @@ candidates = [{ id = "buddhist_altar", weight = 1 }, { id = "household_shrine", 
 
 [palette.props."k"]
 tile = "floor_tatami"
-candidates = [{ id = "black_vase", weight = 1 }, { id = "clock", weight = 1 }, { id = "plant", weight = 1 }]
+candidates = [{ id = "black_vase", weight = 1 }, { id = "clock", weight = 1 }, { id = "plant", weight = 1 }, { id = "brazier", weight = 1 }, { id = "floor_lamp", weight = 1 }]
 
 [palette.props."t"]
 tile = "floor_tatami"
@@ -126,3 +126,15 @@ id = "clothes_pile"
 [palette.decors."2"]
 tile = "floor_linoleum"
 id = "broken_dishes"
+
+[palette.nested.Q]
+tile = "floor_linoleum"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.nested.J]
+tile = "floor_tatami"
+chunks = [{ name = "3x3_washitsu_set", weight = 1 }]
+
+[palette.nested.G]
+tile = "floor_tile"
+chunks = [{ name = "2x2_bath_set", weight = 1 }]
