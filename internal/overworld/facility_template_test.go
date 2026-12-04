@@ -474,6 +474,60 @@ func TestFacilityTemplates_置物の下の地形は置物より塞がない(t *t
 	assert.Empty(t, bad)
 }
 
+// TestFacilityTemplates_部品は通れる地形の上にだけ重ねる は施設の絵の部品の記号から部品の大きさの範囲が、記号のマスを除いて
+// 通れる地形の文字だけでできていることを確かめる。部品は範囲の地形も置物も上書きするので、壁や扉や家具にかかると絵が黙って壊れる
+func TestFacilityTemplates_部品は通れる地形の上にだけ重ねる(t *testing.T) {
+	t.Parallel()
+
+	rules := newCellRules(testutil.InitTestWorld(t).Resources.RawMaster)
+	loader, err := maptemplate.FacilityTemplates()
+	require.NoError(t, err)
+
+	var bad []string
+	for _, fac := range loader.Facilities() {
+		for _, name := range loader.FacilityChunkNames(fac) {
+			_, palette, _, err := loader.LoadTemplateByName(name, 1)
+			require.NoError(t, err)
+			chunks, err := loader.GetChunks(name)
+			require.NoError(t, err)
+			for _, chunk := range chunks {
+				lines := chunk.GetMapLines()
+				for y, line := range lines {
+					for x, ch := range []rune(line) {
+						entry, ok := palette.Nested[string(ch)]
+						if !ok {
+							continue
+						}
+						w, h := 1, 1
+						for _, ref := range entry.Chunks {
+							parts, err := loader.GetChunks(ref.Name)
+							if err != nil {
+								continue
+							}
+							for _, p := range parts {
+								w, h = max(w, p.Size.W), max(h, p.Size.H)
+							}
+						}
+						for dy := range h {
+							for dx := range w {
+								if dx == 0 && dy == 0 {
+									continue
+								}
+								under := string([]rune(lines[y+dy])[x+dx])
+								tile, isTerrain := palette.Terrain[under]
+								if !isTerrain || rules.blockedTile[tile] {
+									bad = append(bad, fmt.Sprintf("%s %q at %d,%d covers %q at %d,%d", name, ch, x, y, under, x+dx, y+dy))
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	assert.Empty(t, bad)
+}
+
 // TestFacilityTemplates_囲いの外の床は屋外で内は屋内 は1棟の絵で、区画の縁から壁と通行を塞ぐ置物を越えずにたどれる床が屋外のタイルを、
 // たどれない床が屋内のタイルを指すことを確かめる。部屋の絵は床が全て屋内のタイルを指すことを確かめる。屋内外はタイルの種類で決まるので、絵が置き場所に合うタイルを選ぶ必要がある
 func TestFacilityTemplates_囲いの外の床は屋外で内は屋内(t *testing.T) {

@@ -89,28 +89,43 @@ U~
 """
 
 [[chunk]]
-name = "3x2_desk_set"
+name = "2x2_bath_set_mirrored"
+weight = 3
+palettes = ["room_parts"]
+map = """
+~U
+~s
+"""
+
+[[chunk]]
+name = "2x2_bath_set_mirrored"
+weight = 1
+palettes = ["room_parts"]
+map = """
+~U
+~~
+"""
+
+[[chunk]]
+name = "3x1_desk_set"
 weight = 2
 palettes = ["room_parts"]
 map = """
 Dh_
-___
 """
 
 [[chunk]]
-name = "3x2_desk_set"
+name = "3x1_desk_set"
 weight = 2
 palettes = ["room_parts"]
 map = """
 _hD
-___
 """
 
 [[chunk]]
-name = "3x2_desk_set"
+name = "3x1_desk_set"
 weight = 1
 palettes = ["room_parts"]
 map = """
-D_x
-h5_
+Dx5
 """

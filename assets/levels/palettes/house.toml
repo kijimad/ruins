@@ -138,3 +138,7 @@ chunks = [{ name = "3x3_washitsu_set", weight = 1 }]
 [palette.nested.G]
 tile = "floor_tile"
 chunks = [{ name = "2x2_bath_set", weight = 1 }]
+
+[palette.nested.V]
+tile = "floor_tile"
+chunks = [{ name = "2x2_bath_set_mirrored", weight = 1 }]
