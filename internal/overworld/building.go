@@ -37,9 +37,11 @@ type buildingLot struct {
 // 施設の深さの足切りには、深さの起点の行 spawnRow から測った区域の北の端の危険度を使う。区域の中で足切りを揃えるため、チャンクごとには測らない
 func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow consts.Chunk) []buildingLot {
 	danger := query.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y))
-	facilities := map[string]rawschema.Facility{}
-	for _, f := range raw.PtrSlice(raws.Facilities) {
-		facilities[f.Id] = f
+	// マクロ地図がチャンクごとに毎フレーム呼ぶので、施設の行は写さずに指す
+	rows := raw.PtrSlice(raws.Facilities)
+	facilities := make(map[string]*rawschema.Facility, len(rows))
+	for i := range rows {
+		facilities[rows[i].Id] = &rows[i]
 	}
 	taken := map[consts.Coord[consts.Chunk]]bool{}
 	builds := r.buildSet()
@@ -76,8 +78,8 @@ func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow const
 		lots = append(lots, lot)
 	}
 	if f, ok := facilities[r.landmark()]; ok {
-		if anchor, w, h, ok := landmarkLot(r, f, fits); ok {
-			place(f, anchor, w, h)
+		if anchor, w, h, ok := landmarkLot(r, *f, fits); ok {
+			place(*f, anchor, w, h)
 		}
 	}
 	for y := range r.h {
@@ -90,7 +92,10 @@ func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow const
 			// 施設抽選は建物幾何と別の乱数ストリームにして、片方を変えても他方が動かないようにする。
 			// ストリーム識別子 0x1 は施設抽選、0x2 は建物幾何と敵配置。renderUrbanChunk と揃える
 			frng := rand.New(rand.NewPCG(consts.Mix2D(r.seed, x, y), 0x1))
-			f := facilities[rollFacilityInZone(frng, cat, z, r.span(), danger, r.landmark())]
+			var f rawschema.Facility
+			if fp := facilities[rollFacilityInZone(frng, cat, z, r.span(), danger, r.landmark())]; fp != nil {
+				f = *fp
+			}
 			fps := facilityFootprints(f)
 			i, _ := consts.Pick(frng, fps, func(fp rawschema.FacilityFootprint) float64 { return float64(fp.Weight) })
 			w, h := consts.Chunk(fps[i].W), consts.Chunk(fps[i].H)

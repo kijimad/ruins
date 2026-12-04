@@ -8,6 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -167,4 +168,12 @@ func TestLandmarkOrigins_縁から間を空けた位置だけを返す(t *testin
 		}
 	}
 	assert.Equal(t, want, got)
+}
+
+func TestLandmarkKindAt_リージョンの表が無ければ目印を置かない(t *testing.T) {
+	t.Parallel()
+
+	kind, ok := landmarkKindAt(rawschema.Raws{}, 1, consts.Coord[consts.Chunk]{X: 3, Y: -5}, 0)
+	assert.False(t, ok)
+	assert.Empty(t, kind)
 }
