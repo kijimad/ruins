@@ -38,7 +38,7 @@ var (
 )
 
 // RegionsOf は種 runSeed の挑戦のリージョンの並びを返す。寒さの計算からフレームごとに引かれるので、リージョンの行の
-// スライスと種ごとに一度だけ作って覚える。行の数か配列が変わったスライスは作り直す
+// スライスと種ごとに一度だけ作って覚える。行の数か配列が変わったスライスは作り直す。行の値のその場の書き換えは見ない
 func RegionsOf(raws rawschema.Raws, runSeed uint64) RegionPlan {
 	if raws.Regions == nil {
 		return RegionPlan{}

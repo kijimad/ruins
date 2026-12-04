@@ -65,7 +65,7 @@ func TestRegionsOf_同じ段の候補は種で引き分ける(t *testing.T) {
 	assert.Equal(t, map[string]bool{"city": true, "harbor": true}, seen)
 }
 
-func TestRegionsOf_同じスライスの中身を替えると作り直す(t *testing.T) {
+func TestRegionsOf_同じスライスの配列か行の数を替えると作り直す(t *testing.T) {
 	t.Parallel()
 
 	rows := &[]rawschema.Region{{Id: "old", MinDanger: 1, Weight: 1, Districts: []rawschema.EntityID{"town"}}}

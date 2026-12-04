@@ -62,7 +62,10 @@ func (wildernessLandmarkFeature) place(world w.World, runSeed uint64, c consts.C
 	seed := consts.Mix2D(runSeed^placementOf(world.Resources.RawMaster, rawschema.PointFeatureKindLandmark).Salt, c.X, c.Y)
 	// ストリーム 0 は絵と原点の抽選。spawnFacility が戦利品と敵に使う 0x4 と 0x5 と分ける
 	rng := rand.New(rand.NewPCG(seed, 0))
-	fac, _ := landmarkKindAt(world.Resources.RawMaster, runSeed, c, spawnRow)
+	fac, ok := landmarkKindAt(world.Resources.RawMaster, runSeed, c, spawnRow)
+	if !ok {
+		return nil
+	}
 	cells, err := planFacility(loader, fac, rng.Uint64(), rng)
 	if err != nil {
 		return fmt.Errorf("failed to plan landmark %q: %w", fac, err)
