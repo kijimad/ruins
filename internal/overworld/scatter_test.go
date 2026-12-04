@@ -384,3 +384,23 @@ func TestScatterCatalogFrom_地面を覆う草と土の実データ(t *testing.T
 		assert.InDelta(t, 0.03, cat.SoilDensity, 1e-12, z)
 	}
 }
+
+func TestOutdoorZoneAt_出る範囲の外の区域の当選の隣は道沿いにしない(t *testing.T) {
+	t.Parallel()
+
+	// 道の表を持たないので、道沿いになるのは区域の近くだけ。起点より南の行は危険度1
+	town := rawschema.District{
+		Id: "town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers,
+		Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}},
+	}
+	const cols consts.Chunk = 9
+	r := districtsFrom(rawschema.Raws{Districts: &[]rawschema.District{town}})[0].regionIn(scatterTestSeed, 2, cols)
+	c := consts.Coord[consts.Chunk]{X: r.anchor.X + r.w, Y: r.anchor.Y}
+	if c.X >= cols {
+		c.X = r.anchor.X - 1
+	}
+
+	assert.Equal(t, zoneRoadside, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}}, scatterTestSeed, c, cols, farSpawnRow))
+	town.MinDanger = new(2)
+	assert.Equal(t, zoneWild, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}}, scatterTestSeed, c, cols, farSpawnRow))
+}

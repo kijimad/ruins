@@ -1,0 +1,86 @@
+[palette]
+id = "shrine"
+description = "神社や寺"
+
+[palette.terrain]
+"#" = "wall_wood_2"
+"," = "grass_green"
+"=" = "dirt"
+"." = "floor_wood"
+"t" = "floor_tatami"
+"_" = "cobble_slate"
+
+[palette.props."+"]
+tile = "floor_wood"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_wood"
+id = "window"
+
+[palette.props."I"]
+tile = "cobble_slate"
+id = "torii_small"
+
+[palette.props."O"]
+tile = "floor_wood"
+id = "offering_box"
+
+[palette.props."K"]
+tile = "cobble_slate"
+id = "komainu"
+
+[palette.props."E"]
+tile = "grass_green"
+id = "ema_rack"
+
+[palette.props."N"]
+tile = "floor_tatami"
+id = "incense_burner"
+
+[palette.props."A"]
+tile = "floor_tatami"
+id = "buddhist_altar"
+
+[palette.props."L"]
+tile = "cobble_slate"
+id = "stone_lantern"
+
+[palette.props."g"]
+tile = "grass_green"
+id = "gravestone"
+
+[palette.props."T"]
+tile = "grass_green"
+candidates = [{ id = "tree_a", weight = 1 }, { id = "tree_b", weight = 1 }]
+
+[palette.props."d"]
+tile = "floor_wood"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."h"]
+tile = "floor_wood"
+id = "chair"
+
+[palette.props."c"]
+tile = "floor_wood"
+id = "closet"
+lootTable = "house_closet"
+
+[palette.props."S"]
+tile = "floor_tatami"
+id = "household_shrine"
+
+[palette.beings."z"]
+tile = "floor_wood"
+chance = 30
+
+[palette.beings."y"]
+tile = "grass_green"
+chance = 30
+
+[palette.items."o"]
+itemGroup = "household_goods"
+tile = "floor_wood"
+chance = 50

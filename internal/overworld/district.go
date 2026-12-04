@@ -3,6 +3,7 @@ package overworld
 import (
 	"hash/fnv"
 	"math/rand/v2"
+	"sync"
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -36,8 +37,27 @@ func spawnRowOf(world w.World) consts.Chunk {
 	return sb.SpawnChunkY()
 }
 
-// districtsFrom は raw の districts の行を、行の順に区域の種類にする
+// districtsCacheLimit を超えて覚えたら全て忘れる。遊びの raw は1つなので、テストで多くの raw を作るときだけ効く
+const districtsCacheLimit = 512
+
+var (
+	districtsMu    sync.Mutex
+	districtsCache = map[*[]rawschema.District][]district{}
+)
+
+// districtsFrom は raw の districts の行を、行の順に区域の種類にする。区域の行のスライスごとに一度だけ作って覚えるので、
+// 返した列は書き換えない。種類は区域の行を指すので行の欄の書き換えは見えるが、id を変えると古い salt の列を引く。
+// raws の区域の id を変えるときは、区域の行を写してから変える
 func districtsFrom(raws rawschema.Raws) []district {
+	if raws.Districts == nil {
+		return nil
+	}
+	districtsMu.Lock()
+	defer districtsMu.Unlock()
+	// 行の数か配列が変わったスライスは作り直す
+	if out, ok := districtsCache[raws.Districts]; ok && len(out) == len(*raws.Districts) && (len(out) == 0 || out[0].row == &(*raws.Districts)[0]) {
+		return out
+	}
 	rows := raw.PtrSlice(raws.Districts)
 	out := make([]district, len(rows))
 	for i := range rows {
@@ -45,6 +65,10 @@ func districtsFrom(raws rawschema.Raws) []district {
 		_, _ = h.Write([]byte(rows[i].Id))
 		out[i] = district{row: &rows[i], salt: districtSalt ^ h.Sum64()}
 	}
+	if len(districtsCache) >= districtsCacheLimit {
+		clear(districtsCache)
+	}
+	districtsCache[raws.Districts] = out
 	return out
 }
 
@@ -86,14 +110,19 @@ func (d district) regionAt(runSeed uint64, c consts.Coord[consts.Chunk], cols co
 // spawnRow から決まる開始チャンクに重なるか接する区域も丸ごと出さない
 func districtAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (districtRegion, bool) {
 	ds := districtsFrom(raws)
-	spawn := spawnChunkOf(cols, spawnRow)
 	for i, d := range ds {
 		r, ok := d.regionAt(runSeed, c, cols)
-		if ok && r.appears(spawnRow) && r.distance(spawn) > 1 && !nearAny(r, ds[:i], runSeed, cols, spawnRow) {
+		if ok && r.shows(ds[:i], runSeed, cols, spawnRow) {
 			return r, true
 		}
 	}
 	return districtRegion{}, false
+}
+
+// shows は当選 r が区域として出るかを返す。higher は raw の行の順で r の種類より先にある種類。
+// 北の端の危険度が出る範囲に入り、開始チャンクに重ならず接せず、先の種類の区域と重ならず接しないときに出る
+func (r districtRegion) shows(higher []district, runSeed uint64, cols, spawnRow consts.Chunk) bool {
+	return r.appears(spawnRow) && r.distance(spawnChunkOf(cols, spawnRow)) > 1 && !nearAny(r, higher, runSeed, cols, spawnRow)
 }
 
 // nearAny は区域 r が、種類 higher のどれかの区域と重なるか隙間なく接するかを返す。r と上下1行の行が属するリージョンだけを見る。

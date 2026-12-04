@@ -138,6 +138,54 @@ func TestSpawnAt_Props生成エラーを伝播する(t *testing.T) {
 	assert.Equal(t, gc.Level{}, level, "エラー時はゼロ値のLevelを返す")
 }
 
+func TestSpawnAt_地面の飾り生成エラーを伝播する(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	plan := newTestSpawnPlan(world)
+	plan.Decors = []mapplanner.DecorSpec{
+		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しない飾り"},
+	}
+
+	level, err := SpawnAt(world, plan, 0, 0)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "存在しない飾り", Collection: "Decors"}, notFound)
+	assert.Equal(t, gc.Level{}, level, "エラー時はゼロ値のLevelを返す")
+}
+
+func TestSpawnAt_扉生成エラーを伝播する(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster = rawschema.Raws{}
+	plan := newTestSpawnPlan(world)
+	plan.Doors = []mapplanner.DoorSpec{
+		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Orientation: gc.DoorOrientationHorizontal},
+	}
+
+	level, err := SpawnAt(world, plan, 0, 0)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "door", Collection: "Props"}, notFound)
+	assert.Equal(t, gc.Level{}, level, "エラー時はゼロ値のLevelを返す")
+}
+
+func TestSpawnAt_ポータル生成エラーを伝播する(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster = rawschema.Raws{}
+	plan := newTestSpawnPlan(world)
+	plan.NextPortals = []consts.Coord[consts.Tile]{{X: 1, Y: 1}}
+
+	level, err := SpawnAt(world, plan, 0, 0)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "warp_next", Collection: "Props"}, notFound)
+	assert.Equal(t, gc.Level{}, level, "エラー時はゼロ値のLevelを返す")
+}
+
 func TestSpawn_同じ種なら見つかる物の残量も同じになる(t *testing.T) {
 	t.Parallel()
 	charges := func(seed uint64) []int {

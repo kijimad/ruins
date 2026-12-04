@@ -113,14 +113,15 @@ func blockedChunk(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chu
 // districtsBetween は絶対チャンク行 top から bottom に掛かる区域を北から順に返す
 func districtsBetween(raws rawschema.Raws, runSeed uint64, top, bottom, cols, spawnRow consts.Chunk) []districtRegion {
 	var out []districtRegion
-	for _, d := range districtsFrom(raws) {
+	ds := districtsFrom(raws)
+	for i, d := range ds {
 		spacing := consts.Chunk(d.row.Spacing)
 		for ry := consts.FloorDiv(top, spacing) - 1; ry <= consts.FloorDiv(bottom, spacing); ry++ {
 			r := d.regionIn(runSeed, ry, cols)
 			if r.anchor.Y > bottom || r.anchor.Y+r.h-1 < top {
 				continue
 			}
-			if got, ok := districtAt(raws, runSeed, r.anchor, cols, spawnRow); ok && got == r {
+			if r.shows(ds[:i], runSeed, cols, spawnRow) {
 				out = append(out, r)
 			}
 		}
