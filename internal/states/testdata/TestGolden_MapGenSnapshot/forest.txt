@@ -709,7 +709,7 @@ npc: 27,36 poison_frog
 npc: 25,38 poison_frog
 npc: 25,37 poison_frog
 npc: 43,28 butterfly
-item: 23,38 dummy_ration x1
+item: 23,38 ration x1
 item: 23,36 round_meat x1
 item: 43,31 wooden_sword x1
 item: 18,25 screwdriver x1
@@ -838,7 +838,7 @@ npc: 27,36 poison_frog
 npc: 25,38 poison_frog
 npc: 25,37 poison_frog
 npc: 43,28 butterfly
-item: 23,38 dummy_ration x1
+item: 23,38 ration x1
 item: 23,36 round_meat x1
 item: 43,31 wooden_sword x1
 item: 18,25 screwdriver x1

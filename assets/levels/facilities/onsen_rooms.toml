@@ -10,13 +10,13 @@ map = """
 #tBttBtt#..#ttBttBt#
 #ttttttt#..#ttttttt#
 #tttattt+..+tttattt#
-#ttttttt#..#ttttttt#
+#t1ttttt#..#ttttttZ#
 #ttttttc#..#ctttttt#
 #ttttttt#..#ttttttt#
 #########..#########
 #~~~~~~~#..#ttttttt#
 #~bbbb~~#..#tBttBtt#
-#~bbbb~~#..#ttttttt#
+#~bbbb~~#..#ttttZtt#
 #~~~~~s~+..+tttattt#
 #~~~~~~~#..#ttttttt#
 #~~~~~~~#..#ttttttc#
@@ -35,7 +35,7 @@ weight = 100
 palettes = ["onsen"]
 map = """
 #########++#########
-#.......#..#ttttttt#
+#.......#..#tttt1tt#
 #.r..h..#..#ttBttBt#
 #.......#..#ttttttt#
 #.L.....+..+tttattt#
@@ -46,9 +46,9 @@ map = """
 #~~~~~~~#..........+
 #~bbbb~~+..........+
 #~bbbb~~####+#######
-#~~~~~s~#tttttttttt#
+#~~~~~s~#tZtttttttt#
 #~~~~~~~#ttBttBtttt#
-#~~~~~~~#tttattttct#
+#~~~~~~~#tttatZttct#
 #~~~~~~~#tttttttttt#
 #~~~~~~~#ttBttBtttt#
 #~~~~~~~#tttttttttt#

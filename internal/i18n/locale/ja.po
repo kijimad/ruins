@@ -2163,9 +2163,6 @@ msgstr "自動販売機"
 msgid "Shopping Basket"
 msgstr "買い物かご"
 
-msgid "Gondola Shelf"
-msgstr "陳列棚"
-
 msgid "Checkout Counter"
 msgstr "レジカウンター"
 
@@ -6107,8 +6104,8 @@ msgstr "毒牙"
 msgid "Bleed Claw"
 msgstr "出血の爪"
 
-msgid "Dummy Ration"
-msgstr "ダミー携行食"
+msgid "Ration"
+msgstr "携行食"
 
 msgid "Shock Bite"
 msgstr "電撃噛み"
@@ -6143,8 +6140,8 @@ msgstr "霜に覆われた刃。"
 msgid "A rod that focuses light into a beam."
 msgstr "光を束ねて放つ杖。"
 
-msgid "A bland placeholder ration."
-msgstr "味気ない仮の携行食。"
+msgid "A sealed ration pack that keeps for a long time."
+msgstr "封をした携行食。長く日持ちする。"
 
 msgid "todo: applies poison. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
 msgstr "todo: 毒を付与する攻撃。状態異常のスキーマが未実装のため、現状は無属性ダメージのみ。"
@@ -6176,8 +6173,8 @@ msgstr "呪いの短剣"
 msgid "Scrap Battery"
 msgstr "使用済み電池"
 
-msgid "Dummy Medkit"
-msgstr "ダミー救急箱"
+msgid "Medkit"
+msgstr "救急箱"
 
 msgid "Static Mite"
 msgstr "帯電ダニ"
@@ -6209,8 +6206,8 @@ msgstr "凍える矢を放つ弓。"
 msgid "A depleted battery worth a little when sold."
 msgstr "売れば少し値が付く使用済み電池。"
 
-msgid "A placeholder medkit."
-msgstr "仮の救急箱。"
+msgid "A small first aid kit. Bulkier than a dressing, but restores a little more HP."
+msgstr "小さな救急箱。応急包帯よりかさばるが、体力を少し多く戻す。"
 
 msgid "todo: applies paralysis. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
 msgstr "todo: 麻痺を付与する攻撃。状態異常のスキーマが未実装のため、現状は無属性ダメージのみ。"
@@ -6272,8 +6269,8 @@ msgstr "燠を引く鞭。"
 msgid "A bow that fires bolts of light."
 msgstr "光の矢を放つ弓。"
 
-msgid "A compact ration bar."
-msgstr "携帯用の栄養バー。"
+msgid "A high-calorie bar packed with nutrients. Small and light, yet more filling than a meal."
+msgstr "栄養を詰めた高カロリーのバー。小さく軽いが、食事より腹が満ちる。"
 
 msgid "A rusted gear worth a little when sold."
 msgstr "売れば少し値が付く錆びた歯車。"
@@ -6287,29 +6284,11 @@ msgstr "todo: 盲目を付与する攻撃。状態異常のスキーマが未実
 msgid "todo: applies slow. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
 msgstr "todo: 鈍足を付与する攻撃。状態異常のスキーマが未実装のため、現状は無属性ダメージのみ。"
 
-msgid "Supply Locker"
-msgstr "補給ロッカー"
-
-msgid "Ration Crate"
-msgstr "食料箱"
-
-msgid "Med Cabinet"
-msgstr "薬棚(仮)"
-
-msgid "Boulder"
-msgstr "大岩"
-
-msgid "Thicket"
-msgstr "茂み"
-
 msgid "Brazier"
 msgstr "火鉢"
 
 msgid "Floor Lamp"
 msgstr "床ランプ"
-
-msgid "Scrap Heap"
-msgstr "がらくたの山"
 
 msgid "Pulse Baton"
 msgstr "パルスバトン"
@@ -7012,3 +6991,63 @@ msgstr "%s は濡れた。"
 
 msgid "%s is soaked to the skin."
 msgstr "%s はずぶ濡れになった。"
+
+msgid "Low Table"
+msgstr "座卓"
+
+msgid "Floor Cushion"
+msgstr "座布団"
+
+msgid "Kotatsu"
+msgstr "こたつ"
+
+msgid "Closet Alcove"
+msgstr "押入れ"
+
+msgid "Tea Cabinet"
+msgstr "茶箪笥"
+
+msgid "Futon"
+msgstr "布団"
+
+msgid "Umbrella Stand"
+msgstr "傘立て"
+
+msgid "Noren"
+msgstr "暖簾"
+
+msgid "Mailbox"
+msgstr "郵便受け"
+
+msgid "Bicycle"
+msgstr "自転車"
+
+msgid "Garbage Bags"
+msgstr "ゴミ袋"
+
+msgid "Cardboard Box"
+msgstr "段ボール箱"
+
+msgid "Banner Flag"
+msgstr "のぼり"
+
+msgid "Paper Lantern"
+msgstr "提灯"
+
+msgid "Scattered Papers"
+msgstr "散らばった紙"
+
+msgid "Broken Dishes"
+msgstr "割れた皿"
+
+msgid "Fallen Books"
+msgstr "落ちた本"
+
+msgid "Clothes Pile"
+msgstr "脱ぎ散らかした服"
+
+msgid "Spilled Goods"
+msgstr "散らばった商品"
+
+msgid "Tansu"
+msgstr "和箪笥"
