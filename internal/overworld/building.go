@@ -92,10 +92,13 @@ func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow const
 			// 施設抽選は建物幾何と別の乱数ストリームにして、片方を変えても他方が動かないようにする。
 			// ストリーム識別子 0x1 は施設抽選、0x2 は建物幾何と敵配置。renderUrbanChunk と揃える
 			frng := rand.New(rand.NewPCG(consts.Mix2D(r.seed, x, y), 0x1))
-			var f rawschema.Facility
-			if fp := facilities[rollFacilityInZone(frng, cat, z, r.span(), danger, r.landmark())]; fp != nil {
-				f = *fp
+			id := rollFacilityInZone(frng, cat, z, r.span(), danger, r.landmark())
+			row, ok := facilities[id]
+			if !ok {
+				// 地区の表は施設の行から作るので、引いた施設は必ず行を持つ
+				panic("lotsOf: facility has no row: " + id)
 			}
+			f := *row
 			fps := facilityFootprints(f)
 			i, _ := consts.Pick(frng, fps, func(fp rawschema.FacilityFootprint) float64 { return float64(fp.Weight) })
 			w, h := consts.Chunk(fps[i].W), consts.Chunk(fps[i].H)
