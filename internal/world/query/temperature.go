@@ -242,8 +242,8 @@ func EffectiveInsulation(world w.World, entity ecs.Entity) Insulation {
 	if cold > 0 {
 		cold *= 1 - wetnessInsulationLoss*ratio
 	}
-	// 丸めは最後に1回だけ行い、項ごとの切り捨てで値がずれないようにする。負の値も寒い側へ丸める
-	ins.Cold = int(math.Floor(cold - wetnessChillTemp*ratio))
+	// 丸めは最後に1回だけ、最も近い整数へ行う。切り捨てると、わずかに濡れただけで断熱が1落ちる
+	ins.Cold = int(math.Round(cold - wetnessChillTemp*ratio))
 	return ins
 }
 

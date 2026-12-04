@@ -122,10 +122,51 @@ func TestWetnessSystem_地上の雨で濡れる(t *testing.T) {
 	query.EnsureSeamlessBand(world)
 	query.GetWeather(world).Current = gc.WeatherRain
 	query.GetGameTime(world).TotalTurns = 625
+	// 外気温が凍る気温より上でないと、降る物は解けずに濡らさない
+	require.Greater(t, query.OutdoorTemperatureAt(world, 5), wetnessFrozenTemp)
 
 	require.NoError(t, (&WetnessSystem{}).Update(world))
 
 	assert.Positive(t, world.Components.Wetness.Get(player).Current, "地上の屋根の無い所では雨で濡れる")
+}
+
+func TestWetnessSystem_屋根の下では降る物で濡れない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	at := consts.Coord[consts.Tile]{X: 5, Y: 5}
+	player, err := lifecycle.SpawnPlayer(world, at, "ash")
+	require.NoError(t, err)
+	query.EnsureSeamlessBand(world)
+	tile := world.ECS.NewEntity()
+	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: at})
+	world.Components.TileEnvironment.Add(tile, &gc.TileEnvironment{Shelter: rawschema.Indoor})
+	query.GetWeather(world).Current = gc.WeatherThunderstorm
+	query.GetGameTime(world).TotalTurns = 625
+	require.Greater(t, query.OutdoorTemperatureAt(world, 5), wetnessFrozenTemp)
+
+	require.NoError(t, (&WetnessSystem{}).Update(world))
+
+	assert.Equal(t, 0, world.Components.Wetness.Get(player).Current)
+}
+
+func TestWetnessSystem_乾いていく途中で段階が下がってもログを出さない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	query.GetWeather(world).Current = gc.WeatherClear
+	query.GetGameTime(world).TotalTurns = 625
+	// 乾く気温でないと段階が下がらない
+	require.Positive(t, dryPerTurn(gc.WetnessMax, query.OutdoorTemperatureAt(world, 5), 0.4))
+	wetness := world.Components.Wetness.Get(player)
+	// 濡れている段階の境目のすぐ上に置き、1ターン乾かして湿っている段階へ下げる
+	wetness.Current = int(0.4*float64(wetness.Max)) + 1
+	before := query.GetGameLog(world).Count()
+
+	require.NoError(t, (&WetnessSystem{}).Update(world))
+
+	assert.Equal(t, rawschema.WetnessStageIdDamp, wetness.Stage(world.Resources.NeedDefs).Level)
+	assert.Equal(t, before, query.GetGameLog(world).Count(), "途中の下がり方ではログを出さない")
 }
 
 func TestWetnessSystem_地上の外では降る物で濡れない(t *testing.T) {
@@ -134,6 +175,9 @@ func TestWetnessSystem_地上の外では降る物で濡れない(t *testing.T) 
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	query.GetWeather(world).Current = gc.WeatherThunderstorm
+	query.GetGameTime(world).TotalTurns = 625
+	// 外気温が凍る気温より上でも、地上の外なので濡れないことを確かめる
+	require.Greater(t, query.OutdoorTemperatureAt(world, 5), wetnessFrozenTemp)
 
 	require.NoError(t, (&WetnessSystem{}).Update(world))
 

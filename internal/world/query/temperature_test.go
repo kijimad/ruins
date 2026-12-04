@@ -508,9 +508,10 @@ func TestEffectiveInsulation(t *testing.T) {
 	}{
 		{"濡れを持たない者は装備の断熱のまま", 20, nil, 20},
 		{"乾いていれば装備の断熱のまま", 20, &gc.Wetness{Max: 100, Current: 0}, 20},
-		{"半分濡れると floor(20×0.7−2.5)", 20, &gc.Wetness{Max: 100, Current: 50}, 11},
-		{"全身が濡れきると floor(20×0.4−5)", 20, &gc.Wetness{Max: 100, Current: 100}, 3},
-		{"薄着では気化の冷えを寒い側へ丸める", 2, &gc.Wetness{Max: 100, Current: 100}, -5},
+		{"わずかに濡れただけでは断熱は変わらない", 20, &gc.Wetness{Max: 100000, Current: 1}, 20},
+		{"半分濡れると round(20×0.7−2.5)", 20, &gc.Wetness{Max: 100, Current: 50}, 12},
+		{"全身が濡れきると round(20×0.4−5)", 20, &gc.Wetness{Max: 100, Current: 100}, 3},
+		{"薄着では気化の冷えで負になる", 2, &gc.Wetness{Max: 100, Current: 100}, -4},
 		{"負の断熱は濡れで減らさず気化の冷えだけ足す", -4, &gc.Wetness{Max: 100, Current: 100}, -9},
 	}
 	for _, tt := range tests {

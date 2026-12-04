@@ -87,7 +87,7 @@ func (sys *TemperatureSystem) Update(world w.World) error {
 // bodyTempRate は現在地の環境が1ターンに動かす体温の変化量を返す。温まる向きが正。
 // 立っている所の気温を求めて bodyTempRateAt に渡す
 func bodyTempRate(world w.World, entity ecs.Entity) float64 {
-	if !world.Components.GridElement.Has(entity) {
+	if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) {
 		return 0
 	}
 	grid := world.Components.GridElement.Get(entity)
