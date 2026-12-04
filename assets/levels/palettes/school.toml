@@ -104,3 +104,11 @@ chance = 30
 itemGroup = "office_goods"
 tile = "floor_wood"
 chance = 50
+
+[palette.decors."5"]
+tile = "floor_wood"
+id = "scattered_papers"
+
+[palette.decors."3"]
+tile = "floor_wood"
+id = "fallen_books"

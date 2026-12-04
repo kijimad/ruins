@@ -114,6 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
+| draft | [雨や雪や水で濡れ、濡れるほど冷えやすくなる](docs/design/261204134902.md) | 0/8 | gamedesign, ecs |
 | draft | [家具の絵の角度を斜め上からに揃える](docs/design/261204184550.md) | 0/4 | ui |
 | draft | [仮の絵の家具を本番の絵にする](docs/design/261204184551.md) | 0/4 | ui |
 | draft | [日本の暮らしの家具と散らかりの小物を足す](docs/design/261204184552.md) | 0/5 | worldgen, gamedesign |

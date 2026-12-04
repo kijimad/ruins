@@ -1516,6 +1516,51 @@
     spriteKey = "soil_ice"
     spriteSheetName = "field"
 
+[[decors]]
+  id = "scattered_papers"
+  name = "Scattered Papers"
+  [decors.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "scattered_papers"
+    spriteSheetName = "field"
+
+[[decors]]
+  id = "broken_dishes"
+  name = "Broken Dishes"
+  [decors.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "broken_dishes"
+    spriteSheetName = "field"
+
+[[decors]]
+  id = "fallen_books"
+  name = "Fallen Books"
+  [decors.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "fallen_books"
+    spriteSheetName = "field"
+
+[[decors]]
+  id = "clothes_pile"
+  name = "Clothes Pile"
+  [decors.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "clothes_pile"
+    spriteSheetName = "field"
+
+[[decors]]
+  id = "spilled_goods"
+  name = "Spilled Goods"
+  [decors.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "spilled_goods"
+    spriteSheetName = "field"
+
 [[dialogues]]
   id = "old_soldier_greeting"
   pages = ["\"You, <keyword>ruins</keyword> of the <keyword>delver</keyword>..., right?\n\nEveryone strangely young who comes to this town from outside is like that.\nReckless and self-destructive,...\n\nthey carry some hopeless burden.\"", "\"You... I see, so your mother was <keyword>Hollow</keyword>..., huh.\n\nWhat an irredeemable world.\""]
@@ -6130,7 +6175,7 @@
     weight = 1.0
 
   [[itemGroups.entries]]
-    id = "dummy_medkit"
+    id = "medkit"
     pack = "1d1"
     weight = 2
 
@@ -6498,7 +6543,7 @@
     weight = 1.0
 
   [[itemGroups.entries]]
-    id = "dummy_ration"
+    id = "ration"
     pack = "1d2"
     weight = 3
 
@@ -8986,6 +9031,16 @@
     weight = 1
 
 [[itemTables]]
+  id = "mailbox_mail"
+  name = "郵便受けの中身"
+
+  [[itemTables.entries]]
+    id = "scrap_of_paper"
+    maxDanger = 30
+    minDanger = 1
+    weight = 1
+
+[[itemTables]]
   id = "office_storage"
   name = "事務所の物入れ"
 
@@ -9256,7 +9311,7 @@
   id = "hand_lantern"
   material = "metal"
   name = "Hand Lantern"
-  spriteKey = "dummy_floor_lamp"
+  spriteKey = "hand_lantern"
   spriteSheetName = "field"
   value = 60
   weight = "1500 g"
@@ -9308,7 +9363,7 @@
   id = "lamp_oil"
   material = "oil"
   name = "Lamp Oil"
-  spriteKey = "dummy_coolant_vial"
+  spriteKey = "lamp_oil"
   spriteSheetName = "field"
   value = 20
   weight = "500 g"
@@ -9322,7 +9377,7 @@
   id = "battery"
   material = "metal"
   name = "Battery"
-  spriteKey = "dummy_scrap_battery"
+  spriteKey = "battery"
   spriteSheetName = "field"
   value = 30
   weight = "50 g"
@@ -17857,7 +17912,7 @@
   description = "A blade crackling with lightning."
   id = "spark_blade"
   name = "Spark Blade"
-  spriteKey = "dummy_spark_blade"
+  spriteKey = "spark_blade"
   spriteSheetName = "field"
   value = 120
   weight = "1200 g"
@@ -17877,7 +17932,7 @@
   description = "A blade rimed with frost."
   id = "frost_edge"
   name = "Frost Edge"
-  spriteKey = "dummy_frost_edge"
+  spriteKey = "frost_edge"
   spriteSheetName = "field"
   value = 130
   weight = "1300 g"
@@ -17897,7 +17952,7 @@
   description = "A rod that focuses light into a beam."
   id = "prism_rod"
   name = "Prism Rod"
-  spriteKey = "dummy_prism_rod"
+  spriteKey = "prism_rod"
   spriteSheetName = "field"
   value = 140
   weight = "900 g"
@@ -17917,7 +17972,7 @@
   description = "todo: applies poison. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
   id = "toxin_barb"
   name = "Toxin Barb"
-  spriteKey = "dummy_toxin_barb"
+  spriteKey = "toxin_barb"
   spriteSheetName = "field"
   value = 90
   weight = "600 g"
@@ -17937,7 +17992,7 @@
   description = "todo: applies bleeding. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
   id = "bleed_claw"
   name = "Bleed Claw"
-  spriteKey = "dummy_bleed_claw"
+  spriteKey = "bleed_claw"
   spriteSheetName = "field"
   value = 100
   weight = "800 g"
@@ -17954,11 +18009,12 @@
     targetNum = "SINGLE"
 
 [[items]]
-  description = "A bland placeholder ration."
-  id = "dummy_ration"
-  name = "Dummy Ration"
+  description = "A sealed ration pack that keeps for a long time."
+  id = "ration"
+  material = "food"
+  name = "Ration"
   providesNutrition = 200
-  spriteKey = "dummy_ration"
+  spriteKey = "ration"
   spriteSheetName = "field"
   value = 30
   weight = "400 g"
@@ -17970,7 +18026,7 @@
   description = "A spear humming with charge."
   id = "thunder_spear"
   name = "Thunder Spear"
-  spriteKey = "dummy_thunder_spear"
+  spriteKey = "thunder_spear"
   spriteSheetName = "field"
   value = 135
   weight = "1500 g"
@@ -17990,7 +18046,7 @@
   description = "A blade that glows with harsh light."
   id = "sun_blade"
   name = "Sun Blade"
-  spriteKey = "dummy_sun_blade"
+  spriteKey = "sun_blade"
   spriteSheetName = "field"
   value = 160
   weight = "1400 g"
@@ -18010,7 +18066,7 @@
   description = "An energy weapon that spits fire."
   id = "flame_gun"
   name = "Flame Gun"
-  spriteKey = "dummy_flame_gun"
+  spriteKey = "flame_gun"
   spriteSheetName = "field"
   value = 180
   weight = "2000 g"
@@ -18032,7 +18088,7 @@
   description = "A bow that looses freezing bolts."
   id = "frost_bolt"
   name = "Frost Bolt"
-  spriteKey = "dummy_frost_bolt"
+  spriteKey = "frost_bolt"
   spriteSheetName = "field"
   value = 150
   weight = "1600 g"
@@ -18054,7 +18110,7 @@
   description = "todo: applies paralysis. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
   id = "paralyze_rod"
   name = "Paralyze Rod"
-  spriteKey = "dummy_paralyze_rod"
+  spriteKey = "paralyze_rod"
   spriteSheetName = "field"
   value = 110
   weight = "900 g"
@@ -18074,7 +18130,7 @@
   description = "todo: applies weakening curse. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
   id = "curse_dagger"
   name = "Curse Dagger"
-  spriteKey = "dummy_curse_dagger"
+  spriteKey = "curse_dagger"
   spriteSheetName = "field"
   value = 120
   weight = "500 g"
@@ -18094,16 +18150,17 @@
   description = "A depleted battery worth a little when sold."
   id = "scrap_battery"
   name = "Scrap Battery"
-  spriteKey = "dummy_scrap_battery"
+  spriteKey = "scrap_battery"
   spriteSheetName = "field"
   value = 45
   weight = "700 g"
 
 [[items]]
-  description = "A placeholder medkit."
-  id = "dummy_medkit"
-  name = "Dummy Medkit"
-  spriteKey = "dummy_medkit"
+  description = "A small first aid kit. Bulkier than a dressing, but restores a little more HP."
+  id = "medkit"
+  material = "cloth"
+  name = "Medkit"
+  spriteKey = "medkit"
   spriteSheetName = "field"
   value = 80
   weight = "300 g"
@@ -18119,7 +18176,7 @@
   description = "A heavy hammer wreathed in sparks."
   id = "storm_hammer"
   name = "Storm Hammer"
-  spriteKey = "dummy_storm_hammer"
+  spriteKey = "storm_hammer"
   spriteSheetName = "field"
   value = 170
   weight = "3000 g"
@@ -18142,7 +18199,7 @@
   description = "An axe of everlasting ice."
   id = "glacier_axe"
   name = "Glacier Axe"
-  spriteKey = "dummy_glacier_axe"
+  spriteKey = "glacier_axe"
   spriteSheetName = "field"
   value = 150
   weight = "2200 g"
@@ -18165,7 +18222,7 @@
   description = "A whip trailing embers."
   id = "ember_whip"
   name = "Ember Whip"
-  spriteKey = "dummy_ember_whip"
+  spriteKey = "ember_whip"
   spriteSheetName = "field"
   value = 140
   weight = "1100 g"
@@ -18185,7 +18242,7 @@
   description = "A bow that fires bolts of light."
   id = "radiant_bow"
   name = "Radiant Bow"
-  spriteKey = "dummy_radiant_bow"
+  spriteKey = "radiant_bow"
   spriteSheetName = "field"
   value = 175
   weight = "1500 g"
@@ -18207,7 +18264,7 @@
   description = "todo: applies sleep. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
   id = "drowsy_pipe"
   name = "Drowsy Pipe"
-  spriteKey = "dummy_drowsy_pipe"
+  spriteKey = "drowsy_pipe"
   spriteSheetName = "field"
   value = 95
   weight = "700 g"
@@ -18227,7 +18284,7 @@
   description = "todo: applies blindness. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
   id = "blind_powder"
   name = "Blind Powder"
-  spriteKey = "dummy_blind_powder"
+  spriteKey = "blind_powder"
   spriteSheetName = "field"
   value = 105
   weight = "300 g"
@@ -18247,7 +18304,7 @@
   description = "todo: applies slow. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
   id = "slow_net"
   name = "Slow Net"
-  spriteKey = "dummy_slow_net"
+  spriteKey = "slow_net"
   spriteSheetName = "field"
   value = 100
   weight = "1000 g"
@@ -18264,11 +18321,12 @@
     targetNum = "SINGLE"
 
 [[items]]
-  description = "A compact ration bar."
+  description = "A high-calorie bar packed with nutrients. Small and light, yet more filling than a meal."
   id = "energy_bar"
+  material = "food"
   name = "Energy Bar"
   providesNutrition = 260
-  spriteKey = "dummy_energy_bar"
+  spriteKey = "energy_bar"
   spriteSheetName = "field"
   value = 40
   weight = "200 g"
@@ -18280,7 +18338,7 @@
   description = "A rusted gear worth a little when sold."
   id = "rusted_gear"
   name = "Rusted Gear"
-  spriteKey = "dummy_rusted_gear"
+  spriteKey = "rusted_gear"
   spriteSheetName = "field"
   value = 55
   weight = "900 g"
@@ -18290,7 +18348,7 @@
   id = "pulse_baton"
   material = "metal"
   name = "Pulse Baton"
-  spriteKey = "dummy_pulse_baton"
+  spriteKey = "pulse_baton"
   spriteSheetName = "field"
   value = 150
   weight = "1.2 kg"
@@ -18311,7 +18369,7 @@
   id = "slag_cleaver"
   material = "metal"
   name = "Slag Cleaver"
-  spriteKey = "dummy_slag_cleaver"
+  spriteKey = "slag_cleaver"
   spriteSheetName = "field"
   value = 110
   weight = "2.4 kg"
@@ -18335,7 +18393,7 @@
   id = "ember_lash"
   material = "leather"
   name = "Ember Lash"
-  spriteKey = "dummy_ember_lash"
+  spriteKey = "ember_lash"
   spriteSheetName = "field"
   value = 140
   weight = "900 g"
@@ -18356,7 +18414,7 @@
   id = "alloy_plate"
   material = "metal"
   name = "Alloy Plate"
-  spriteKey = "dummy_alloy_plate"
+  spriteKey = "alloy_plate"
   spriteSheetName = "field"
   value = 40
   weight = "1.5 kg"
@@ -18366,7 +18424,7 @@
   id = "optic_lens"
   material = "glass"
   name = "Optic Lens"
-  spriteKey = "dummy_optic_lens"
+  spriteKey = "optic_lens"
   spriteSheetName = "field"
   value = 55
   weight = "200 g"
@@ -18376,7 +18434,7 @@
   id = "coolant_vial"
   material = "liquid"
   name = "Coolant Vial"
-  spriteKey = "dummy_coolant_vial"
+  spriteKey = "coolant_vial"
   spriteSheetName = "field"
   value = 35
   weight = "400 g"
@@ -18386,7 +18444,7 @@
   id = "field_dressing"
   material = "cloth"
   name = "Field Dressing"
-  spriteKey = "dummy_field_dressing"
+  spriteKey = "field_dressing"
   spriteSheetName = "field"
   value = 45
   weight = "80 g"
@@ -18403,7 +18461,7 @@
   id = "trauma_kit"
   material = "cloth"
   name = "Trauma Kit"
-  spriteKey = "dummy_trauma_kit"
+  spriteKey = "trauma_kit"
   spriteSheetName = "field"
   value = 170
   weight = "500 g"
@@ -18421,7 +18479,7 @@
   material = "food"
   name = "Ration Bar"
   providesNutrition = 90
-  spriteKey = "dummy_ration_bar"
+  spriteKey = "ration_bar"
   spriteSheetName = "field"
   stageLength = 2000
   value = 25
@@ -18435,7 +18493,7 @@
   id = "kevlar_vest"
   material = "cloth"
   name = "Kevlar Vest"
-  spriteKey = "dummy_kevlar_vest"
+  spriteKey = "kevlar_vest"
   spriteSheetName = "field"
   value = 180
   weight = "2 kg"
@@ -18452,7 +18510,7 @@
   id = "riot_helmet"
   material = "plastic"
   name = "Riot Helmet"
-  spriteKey = "dummy_riot_helmet"
+  spriteKey = "riot_helmet"
   spriteSheetName = "field"
   value = 130
   weight = "1.2 kg"
@@ -18470,7 +18528,7 @@
   material = "food"
   name = "Smoked Fish"
   providesNutrition = 100
-  spriteKey = "dummy_smoked_fish"
+  spriteKey = "smoked_fish"
   spriteSheetName = "field"
   stageLength = 1500
   value = 28
@@ -20456,7 +20514,7 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dummy_spark_wisp"]
+  animKeys = ["spark_wisp"]
   combatPolicy = "attack"
   commandTableId = "ct_spark_wisp"
   dropTableId = "bat"
@@ -20464,7 +20522,7 @@
   movementPattern = "wander"
   name = "Spark Wisp"
   remainsId = "scorch_mark"
-  spriteKey = "dummy_spark_wisp"
+  spriteKey = "spark_wisp"
   spriteSheetName = "field"
   [members.abilities]
     agility = 6
@@ -20475,7 +20533,7 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["dummy_frost_lurker"]
+  animKeys = ["frost_lurker"]
   combatPolicy = "attack"
   commandTableId = "ct_frost_lurker"
   dropTableId = "slime"
@@ -20483,7 +20541,7 @@
   movementPattern = "patrol"
   name = "Frost Lurker"
   remainsId = "blue_blood_stain"
-  spriteKey = "dummy_frost_lurker"
+  spriteKey = "frost_lurker"
   spriteSheetName = "field"
   [members.abilities]
     agility = 4
@@ -20494,7 +20552,7 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dummy_venom_crawler"]
+  animKeys = ["venom_crawler"]
   combatPolicy = "attack"
   commandTableId = "ct_venom_crawler"
   dropTableId = "slime"
@@ -20502,7 +20560,7 @@
   movementPattern = "wander"
   name = "Venom Crawler"
   remainsId = "green_blood_stain"
-  spriteKey = "dummy_venom_crawler"
+  spriteKey = "venom_crawler"
   spriteSheetName = "field"
   [members.abilities]
     agility = 4
@@ -20513,7 +20571,7 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dummy_bleeding_hound"]
+  animKeys = ["bleeding_hound"]
   combatPolicy = "attack"
   commandTableId = "ct_bleeding_hound"
   dropTableId = "rat"
@@ -20521,7 +20579,7 @@
   movementPattern = "patrol"
   name = "Bleeding Hound"
   remainsId = "red_blood_stain"
-  spriteKey = "dummy_bleeding_hound"
+  spriteKey = "bleeding_hound"
   spriteSheetName = "field"
   [members.abilities]
     agility = 5
@@ -20532,7 +20590,7 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dummy_prism_eye"]
+  animKeys = ["prism_eye"]
   combatPolicy = "attack"
   commandTableId = "ct_prism_eye"
   dropTableId = "slime"
@@ -20540,7 +20598,7 @@
   movementPattern = "stationary"
   name = "Prism Eye"
   remainsId = "blue_blood_stain"
-  spriteKey = "dummy_prism_eye"
+  spriteKey = "prism_eye"
   spriteSheetName = "field"
   [members.abilities]
     agility = 3
@@ -20551,7 +20609,7 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["dummy_static_mite"]
+  animKeys = ["static_mite"]
   combatPolicy = "attack"
   commandTableId = "ct_static_mite"
   dropTableId = "bat"
@@ -20559,7 +20617,7 @@
   movementPattern = "wander"
   name = "Static Mite"
   remainsId = "green_blood_stain"
-  spriteKey = "dummy_static_mite"
+  spriteKey = "static_mite"
   spriteSheetName = "field"
   [members.abilities]
     agility = 7
@@ -20570,7 +20628,7 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["dummy_chill_slime"]
+  animKeys = ["chill_slime"]
   combatPolicy = "attack"
   commandTableId = "ct_chill_slime"
   dropTableId = "slime"
@@ -20578,7 +20636,7 @@
   movementPattern = "random"
   name = "Chill Slime"
   remainsId = "slime_puddle"
-  spriteKey = "dummy_chill_slime"
+  spriteKey = "chill_slime"
   spriteSheetName = "field"
   [members.abilities]
     agility = 3
@@ -20589,7 +20647,7 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dummy_sunbug"]
+  animKeys = ["sunbug"]
   combatPolicy = "attack"
   commandTableId = "ct_sunbug"
   dropTableId = "bat"
@@ -20597,7 +20655,7 @@
   movementPattern = "wander"
   name = "Sunbug"
   remainsId = "green_blood_stain"
-  spriteKey = "dummy_sunbug"
+  spriteKey = "sunbug"
   spriteSheetName = "field"
   [members.abilities]
     agility = 6
@@ -20608,7 +20666,7 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["dummy_paralyzer"]
+  animKeys = ["paralyzer"]
   combatPolicy = "attack"
   commandTableId = "ct_paralyzer"
   dropTableId = "slime"
@@ -20616,7 +20674,7 @@
   movementPattern = "patrol"
   name = "Paralyzer"
   remainsId = "green_blood_stain"
-  spriteKey = "dummy_paralyzer"
+  spriteKey = "paralyzer"
   spriteSheetName = "field"
   [members.abilities]
     agility = 4
@@ -20627,7 +20685,7 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dummy_curse_wraith"]
+  animKeys = ["curse_wraith"]
   combatPolicy = "attack"
   commandTableId = "ct_curse_wraith"
   dropTableId = "slime"
@@ -20635,7 +20693,7 @@
   movementPattern = "wander"
   name = "Curse Wraith"
   remainsId = "ectoplasm"
-  spriteKey = "dummy_curse_wraith"
+  spriteKey = "curse_wraith"
   spriteSheetName = "field"
   [members.abilities]
     agility = 4
@@ -20646,7 +20704,7 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["dummy_storm_drake"]
+  animKeys = ["storm_drake"]
   combatPolicy = "attack"
   commandTableId = "ct_storm_drake"
   dropTableId = "slime"
@@ -20654,7 +20712,7 @@
   movementPattern = "patrol"
   name = "Storm Drake"
   remainsId = "red_blood_stain"
-  spriteKey = "dummy_storm_drake"
+  spriteKey = "storm_drake"
   spriteSheetName = "field"
   [members.abilities]
     agility = 5
@@ -20665,7 +20723,7 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["dummy_glacier_golem"]
+  animKeys = ["glacier_golem"]
   combatPolicy = "attack"
   commandTableId = "ct_glacier_golem"
   dropTableId = "slime"
@@ -20673,7 +20731,7 @@
   movementPattern = "stationary"
   name = "Glacier Golem"
   remainsId = "stone_rubble"
-  spriteKey = "dummy_glacier_golem"
+  spriteKey = "glacier_golem"
   spriteSheetName = "field"
   [members.abilities]
     agility = 2
@@ -20684,7 +20742,7 @@
     vitality = 4
 
 [[members]]
-  animKeys = ["dummy_ember_imp"]
+  animKeys = ["ember_imp"]
   combatPolicy = "attack"
   commandTableId = "ct_ember_imp"
   dropTableId = "bat"
@@ -20692,7 +20750,7 @@
   movementPattern = "wander"
   name = "Ember Imp"
   remainsId = "red_blood_stain"
-  spriteKey = "dummy_ember_imp"
+  spriteKey = "ember_imp"
   spriteSheetName = "field"
   [members.abilities]
     agility = 6
@@ -20703,7 +20761,7 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["dummy_dozer"]
+  animKeys = ["dozer"]
   combatPolicy = "attack"
   commandTableId = "ct_dozer"
   dropTableId = "slime"
@@ -20711,7 +20769,7 @@
   movementPattern = "random"
   name = "Dozer"
   remainsId = "oil_stain"
-  spriteKey = "dummy_dozer"
+  spriteKey = "dozer"
   spriteSheetName = "field"
   [members.abilities]
     agility = 3
@@ -20722,7 +20780,7 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dummy_blinder"]
+  animKeys = ["blinder"]
   combatPolicy = "attack"
   commandTableId = "ct_blinder"
   dropTableId = "bat"
@@ -20730,7 +20788,7 @@
   movementPattern = "wander"
   name = "Blinder"
   remainsId = "red_blood_stain"
-  spriteKey = "dummy_blinder"
+  spriteKey = "blinder"
   spriteSheetName = "field"
   [members.abilities]
     agility = 5
@@ -21948,6 +22006,232 @@
     spriteSheetName = "field"
 
 [[props]]
+  description = "低い木の座卓。畳の部屋で座って使う"
+  hp = 20
+  id = "low_table"
+  name = "Low Table"
+  remainsId = "wood_splinters"
+  seeThrough = true
+  [props.passable]
+    cost = 100
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "low_table"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "四角い座布団。畳の上に敷く"
+  hp = 5
+  id = "zabuton"
+  name = "Floor Cushion"
+  remainsId = "cloth_scraps"
+  seeThrough = true
+  [props.passable]
+    cost = 10
+  [props.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "zabuton"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "布団を掛けた低い机。冬の居間で足を温める"
+  hp = 20
+  id = "kotatsu"
+  name = "Kotatsu"
+  remainsId = "wood_splinters"
+  seeThrough = true
+  [props.passable]
+    cost = 100
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "kotatsu"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "襖の付いた押入れ。布団や衣類をしまう"
+  hp = 30
+  id = "oshiire"
+  name = "Closet Alcove"
+  remainsId = "wood_splinters"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "taller"
+    shape = "facing"
+    spriteKey = "oshiire"
+    spriteSheetName = "field"
+  [props.storage]
+    lootCount = "2d3"
+    lootTableId = "house_closet"
+    maxWeight = "40 kg"
+
+[[props]]
+  description = "金具の付いた木の箪笥。衣類をしまう"
+  hp = 30
+  id = "tansu"
+  name = "Tansu"
+  remainsId = "wood_splinters"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "tansu"
+    spriteSheetName = "field"
+  [props.storage]
+    lootCount = "2d3"
+    lootTableId = "house_closet"
+    maxWeight = "30 kg"
+
+[[props]]
+  description = "台所の木の茶箪笥。茶器や食器をしまう"
+  hp = 25
+  id = "chadansu"
+  name = "Tea Cabinet"
+  remainsId = "wood_splinters"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "taller"
+    shape = "facing"
+    spriteKey = "chadansu"
+    spriteSheetName = "field"
+  [props.storage]
+    lootCount = "1d3"
+    lootTableId = "house_kitchen"
+    maxWeight = "20 kg"
+
+[[props]]
+  description = "床に敷いた布団"
+  hp = 5
+  id = "futon"
+  name = "Futon"
+  remainsId = "cloth_scraps"
+  seeThrough = true
+  [props.passable]
+    cost = 10
+  [props.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "futon"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "傘を立てる筒。玄関や店の入口"
+  hp = 10
+  id = "umbrella_stand"
+  name = "Umbrella Stand"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "umbrella_stand"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "店の入口に掛ける布。くぐって通れるが向こうは見えない"
+  hp = 5
+  id = "noren"
+  name = "Noren"
+  remainsId = "cloth_scraps"
+  seeThrough = false
+  [props.passable]
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "noren"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "家の前の郵便受け。紙が残っていることがある"
+  hp = 15
+  id = "mailbox"
+  name = "Mailbox"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "mailbox"
+    spriteSheetName = "field"
+  [props.storage]
+    lootCount = "1d2"
+    lootTableId = "mailbox_mail"
+    maxWeight = "5 kg"
+
+[[props]]
+  description = "前かごの付いた自転車。倒れて錆びている"
+  hp = 15
+  id = "bicycle"
+  name = "Bicycle"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.passable]
+    cost = 150
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "bicycle"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "口を縛ったゴミ袋の山"
+  hp = 5
+  id = "garbage_bags"
+  name = "Garbage Bags"
+  remainsId = "cloth_scraps"
+  seeThrough = true
+  [props.passable]
+    cost = 150
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "garbage_bags"
+    spriteSheetName = "field"
+  [props.storage]
+    lootCount = "1d2"
+    lootTableId = "pantry"
+    maxWeight = "20 kg"
+
+[[props]]
+  description = "段ボール箱。中身が残っていることがある"
+  hp = 5
+  id = "cardboard_box"
+  name = "Cardboard Box"
+  remainsId = "cloth_scraps"
+  seeThrough = true
+  [props.passable]
+    cost = 100
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "cardboard_box"
+    spriteSheetName = "field"
+  [props.storage]
+    lootCount = "1d3"
+    lootTableId = "storage_box"
+    maxWeight = "15 kg"
+
+[[props]]
+  description = "店先に立てる縦長ののぼり"
+  hp = 8
+  id = "nobori"
+  name = "Banner Flag"
+  remainsId = "cloth_scraps"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "nobori"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "赤い提灯。中の灯りがまだともる"
+  hp = 8
+  id = "chochin"
+  name = "Paper Lantern"
+  remainsId = "cloth_scraps"
+  seeThrough = true
+  [props.lightSource]
+    color = "orange4"
+    radius = 3
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "chochin"
+    spriteSheetName = "field"
+
+[[props]]
   description = "白い電子レンジ。前面に扉と操作パネル。台所や給湯"
   hp = 20
   id = "microwave"
@@ -22000,7 +22284,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] ごろりと転がる岩。屋外散布の石。乗り越えられるよう通行可能にし移動コストで歩きにくさだけ表す。実アート未実装の仮素材"
+  description = "ごろりと転がる岩。屋外散布の石。乗り越えられるよう通行可能にし移動コストで歩きにくさだけ表す"
   hp = 60
   id = "rock"
   name = "Rock"
@@ -22577,7 +22861,7 @@
     maxWeight = "50 kg"
 
 [[props]]
-  description = "[dummy] 展示冷蔵ケース。飲料や惣菜を並べるオープン型の冷蔵陳列棚。コンビニ向け。実アート未実装の仮素材"
+  description = "展示冷蔵ケース。飲料や惣菜を並べるオープン型の冷蔵陳列棚。コンビニ向け"
   hp = 15
   id = "display_cooler"
   name = "Display Cooler"
@@ -22590,7 +22874,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 雑誌ラック。雑誌や新聞を立てて並べる棚。店舗や待合。実アート未実装の仮素材"
+  description = "雑誌ラック。雑誌や新聞を立てて並べる棚。店舗や待合"
   hp = 15
   id = "magazine_rack"
   name = "Magazine Rack"
@@ -22603,7 +22887,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 自動販売機。飲料などを売る箱型の機械。屋内外。実アート未実装の仮素材"
+  description = "自動販売機。飲料などを売る箱型の機械。屋内外"
   hp = 15
   id = "vending_machine"
   name = "Vending Machine"
@@ -22616,7 +22900,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 買い物カゴ。手提げの買い物用カゴ。店舗。実アート未実装の仮素材"
+  description = "買い物カゴ。手提げの買い物用カゴ。店舗"
   hp = 15
   id = "shopping_basket"
   name = "Shopping Basket"
@@ -22629,20 +22913,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] ゴンドラ什器。店舗中央に置く両面の陳列棚。コンビニやスーパー。実アート未実装の仮素材"
-  hp = 15
-  id = "gondola_shelf"
-  name = "Gondola Shelf"
-  remainsId = "metal_fragments"
-  seeThrough = true
-  [props.spriteRender]
-    depth = "floor"
-    shape = "facing"
-    spriteKey = "gondola_shelf"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "[dummy] レジカウンター。会計を行う横長のカウンター。店舗。実アート未実装の仮素材"
+  description = "レジカウンター。会計を行う横長のカウンター。店舗"
   hp = 15
   id = "checkout_counter"
   name = "Checkout Counter"
@@ -22656,7 +22927,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 診察台。患者を診る医療用ベッド。診療所。実アート未実装の仮素材"
+  description = "診察台。患者を診る医療用ベッド。診療所"
   hp = 15
   id = "exam_bed"
   name = "Exam Bed"
@@ -22670,7 +22941,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 点滴スタンド。点滴バッグを吊るす支柱。診療所。実アート未実装の仮素材"
+  description = "点滴スタンド。点滴バッグを吊るす支柱。診療所"
   hp = 15
   id = "iv_stand"
   name = "IV Stand"
@@ -22683,7 +22954,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 車椅子。移動用の車輪付き椅子。診療所。実アート未実装の仮素材"
+  description = "車椅子。移動用の車輪付き椅子。診療所"
   hp = 15
   id = "wheelchair"
   name = "Wheelchair"
@@ -22696,7 +22967,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] ストレッチャー。搬送用の車輪付き寝台。診療所。実アート未実装の仮素材"
+  description = "ストレッチャー。搬送用の車輪付き寝台。診療所"
   hp = 15
   id = "stretcher"
   name = "Stretcher"
@@ -22710,7 +22981,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 薬品キャビネット。薬や医療品を収める戸棚。診療所。実アート未実装の仮素材"
+  description = "薬品キャビネット。薬や医療品を収める戸棚。診療所"
   hp = 15
   id = "medicine_cabinet"
   name = "Medicine Cabinet"
@@ -22727,7 +22998,7 @@
     maxWeight = "30 kg"
 
 [[props]]
-  description = "[dummy] 受付カウンター。案内や受付の横長カウンター。診療所や施設。実アート未実装の仮素材"
+  description = "受付カウンター。案内や受付の横長カウンター。診療所や施設"
   hp = 15
   id = "reception_counter"
   name = "Reception Counter"
@@ -22741,7 +23012,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 医療モニタ。生体情報を表示する画面付き機器。診療所。実アート未実装の仮素材"
+  description = "医療モニタ。生体情報を表示する画面付き機器。診療所"
   hp = 15
   id = "medical_monitor"
   name = "Medical Monitor"
@@ -22753,7 +23024,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] パーティション。オフィスを仕切る間仕切り。事務所。実アート未実装の仮素材"
+  description = "パーティション。オフィスを仕切る間仕切り。事務所"
   hp = 15
   id = "cubicle_partition"
   name = "Cubicle Partition"
@@ -22765,7 +23036,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] サーバラック。サーバ機器を収める縦型ラック。事務所や機械室。実アート未実装の仮素材"
+  description = "サーバラック。サーバ機器を収める縦型ラック。事務所や機械室"
   hp = 15
   id = "server_rack"
   name = "Server Rack"
@@ -22778,7 +23049,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] プリンタ。印刷機。事務所。実アート未実装の仮素材"
+  description = "プリンタ。印刷機。事務所"
   hp = 15
   id = "printer"
   name = "Printer"
@@ -22790,7 +23061,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] ホワイトボード。書き込む白い掲示板。事務所や会議室。実アート未実装の仮素材"
+  description = "ホワイトボード。書き込む白い掲示板。事務所や会議室"
   hp = 15
   id = "whiteboard"
   name = "Whiteboard"
@@ -22802,7 +23073,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] ウォーターサーバー。冷水を供給する給水機。事務所や待合。実アート未実装の仮素材"
+  description = "ウォーターサーバー。冷水を供給する給水機。事務所や待合"
   hp = 15
   id = "water_cooler"
   name = "Water Cooler"
@@ -22814,7 +23085,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] パレット。荷を載せる荷役台。倉庫。実アート未実装の仮素材"
+  description = "パレット。荷を載せる荷役台。倉庫"
   hp = 15
   id = "pallet"
   name = "Pallet"
@@ -22827,7 +23098,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 保管ケージ。金網の保管檻。倉庫。実アート未実装の仮素材"
+  description = "保管ケージ。金網の保管檻。倉庫"
   hp = 15
   id = "cage"
   name = "Cage"
@@ -22839,7 +23110,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 小さな鳥居。神社の朱い門。祠や境内。実アート未実装の仮素材"
+  description = "小さな鳥居。神社の朱い門。祠や境内"
   hp = 15
   id = "torii_small"
   name = "Small Torii"
@@ -22851,7 +23122,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 賽銭箱。参拝の賽銭を入れる木箱。神社。実アート未実装の仮素材"
+  description = "賽銭箱。参拝の賽銭を入れる木箱。神社"
   hp = 15
   id = "offering_box"
   name = "Offering Box"
@@ -22863,7 +23134,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 狛犬。神社を守る石像の獣。境内。実アート未実装の仮素材"
+  description = "狛犬。神社を守る石像の獣。境内"
   hp = 15
   id = "komainu"
   name = "Guardian Lion"
@@ -22875,7 +23146,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 石灯籠。火袋に灯をともす石の灯り。参道や境内。実アート未実装の仮素材"
+  description = "石灯籠。火袋に灯をともす石の灯り。参道や境内"
   hp = 30
   id = "stone_lantern"
   name = "Stone Lantern"
@@ -22887,7 +23158,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 墓石。台の上に立つ細長い石。墓地。実アート未実装の仮素材"
+  description = "墓石。台の上に立つ細長い石。墓地"
   hp = 30
   id = "gravestone"
   name = "Gravestone"
@@ -22899,7 +23170,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 改札。切符を通す腰の高さの機械。間を抜けて通れる。駅舎。実アート未実装の仮素材"
+  description = "改札。切符を通す腰の高さの機械。間を抜けて通れる。駅舎"
   hp = 15
   id = "ticket_gate"
   name = "Ticket Gate"
@@ -22913,7 +23184,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 跳び箱。木の段を積み、上に布を張った台。体育館や校庭。実アート未実装の仮素材"
+  description = "跳び箱。木の段を積み、上に布を張った台。体育館や校庭"
   hp = 20
   id = "vaulting_box"
   name = "Vaulting Box"
@@ -22925,7 +23196,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 絵馬掛け。願い事を書く絵馬を吊るす棚。神社。実アート未実装の仮素材"
+  description = "絵馬掛け。願い事を書く絵馬を吊るす棚。神社"
   hp = 15
   id = "ema_rack"
   name = "Ema Rack"
@@ -22938,7 +23209,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 香炉。線香を焚く器。神社や仏閣。実アート未実装の仮素材"
+  description = "香炉。線香を焚く器。神社や仏閣"
   hp = 15
   id = "incense_burner"
   name = "Incense Burner"
@@ -23052,95 +23323,9 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 補給物資のロッカー。商品棚由来の loot が入る。実アート未実装の仮素材"
-  hp = 30
-  id = "dummy_supply_locker"
-  name = "Supply Locker"
-  remainsId = "metal_fragments"
-  seeThrough = false
-  [props.disassembly]
-    toolCategory = "prying"
-
-    [[props.disassembly.yields]]
-      count = "1d2"
-      id = "scrap_iron"
-  [props.spriteRender]
-    depth = "taller"
-    spriteKey = "dummy_supply_locker"
-    spriteSheetName = "field"
-  [props.storage]
-    lootCount = "2d3"
-    lootTableId = "store_shelf"
-    maxWeight = "50 kg"
-
-[[props]]
-  description = "[dummy] 食料の木箱。食料庫由来の loot が入る。実アート未実装の仮素材"
-  hp = 20
-  id = "dummy_ration_crate"
-  name = "Ration Crate"
-  remainsId = "wood_splinters"
-  seeThrough = true
-  [props.disassembly]
-    toolCategory = "prying"
-
-    [[props.disassembly.yields]]
-      count = "1d2"
-      id = "firewood"
-  [props.spriteRender]
-    depth = "taller"
-    spriteKey = "dummy_ration_crate"
-    spriteSheetName = "field"
-  [props.storage]
-    lootCount = "1d3"
-    lootTableId = "pantry"
-    maxWeight = "30 kg"
-
-[[props]]
-  description = "[dummy] 薬棚。回復品中心の loot が入る。実アート未実装の仮素材"
-  hp = 20
-  id = "dummy_med_cabinet"
-  name = "Med Cabinet"
-  remainsId = "metal_fragments"
-  seeThrough = true
-  [props.spriteRender]
-    depth = "taller"
-    spriteKey = "dummy_med_cabinet"
-    spriteSheetName = "field"
-  [props.storage]
-    lootCount = "1d2"
-    lootTableId = "medicine_shelf"
-    maxWeight = "20 kg"
-
-[[props]]
-  description = "[dummy] 通れない大岩。視線は通す。実アート未実装の仮素材"
-  hp = 80
-  id = "dummy_boulder"
-  name = "Boulder"
-  remainsId = "stone_rubble"
-  seeThrough = true
-  [props.spriteRender]
-    depth = "taller"
-    spriteKey = "dummy_boulder"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "[dummy] 生い茂る茂み。通れるが遅く、視線を遮る。実アート未実装の仮素材"
-  hp = 3
-  id = "dummy_thicket"
-  name = "Thicket"
-  remainsId = "plant_debris"
-  seeThrough = false
-  [props.passable]
-    cost = 60
-  [props.spriteRender]
-    depth = "rug"
-    spriteKey = "dummy_thicket"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "[dummy] 火鉢。暖と光を放つ。実アート未実装の仮素材"
+  description = "火鉢。暖と光を放つ"
   hp = 10
-  id = "dummy_brazier"
+  id = "brazier"
   name = "Brazier"
   remainsId = "metal_fragments"
   seeThrough = true
@@ -23152,13 +23337,13 @@
     radius = 4
   [props.spriteRender]
     depth = "taller"
-    spriteKey = "dummy_brazier"
+    spriteKey = "brazier"
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 床置きランプ。光を放つ。実アート未実装の仮素材"
+  description = "床置きランプ。光を放つ"
   hp = 5
-  id = "dummy_floor_lamp"
+  id = "floor_lamp"
   name = "Floor Lamp"
   remainsId = "metal_fragments"
   seeThrough = true
@@ -23168,27 +23353,7 @@
   [props.passable]
   [props.spriteRender]
     depth = "taller"
-    spriteKey = "dummy_floor_lamp"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "[dummy] がらくたの山。通れるが遅い。分解で素材。実アート未実装の仮素材"
-  hp = 10
-  id = "dummy_scrap_heap"
-  name = "Scrap Heap"
-  remainsId = "metal_fragments"
-  seeThrough = true
-  [props.disassembly]
-    toolCategory = "prying"
-
-    [[props.disassembly.yields]]
-      count = "1d3"
-      id = "scrap_iron"
-  [props.passable]
-    cost = 40
-  [props.spriteRender]
-    depth = "rug"
-    spriteKey = "dummy_scrap_heap"
+    spriteKey = "floor_lamp"
     spriteSheetName = "field"
 
 [[props]]
@@ -23272,7 +23437,7 @@
     maxWeight = "20 kg"
 
 [[props]]
-  description = "[dummy] 銃を立てて並べる銃架。実アート未実装の仮素材"
+  description = "銃を立てて並べる銃架"
   hp = 40
   id = "gun_rack"
   name = "Gun Rack"
@@ -23295,7 +23460,7 @@
     maxWeight = "60 kg"
 
 [[props]]
-  description = "[dummy] 弾薬を詰めた金属の箱。実アート未実装の仮素材"
+  description = "弾薬を詰めた金属の箱"
   hp = 30
   id = "ammo_crate"
   name = "Ammo Crate"
@@ -23319,7 +23484,7 @@
     maxWeight = "40 kg"
 
 [[props]]
-  description = "[dummy] 机に据えた無線機。引き出しに部品が残っている。実アート未実装の仮素材"
+  description = "机に据えた無線機。引き出しに部品が残っている"
   hp = 30
   id = "radio_console"
   name = "Radio Console"
@@ -23341,7 +23506,7 @@
     maxWeight = "20 kg"
 
 [[props]]
-  description = "[dummy] 鉄骨を組んだ無線塔。実アート未実装の仮素材"
+  description = "鉄骨を組んだ無線塔"
   hp = 80
   id = "radio_mast"
   name = "Radio Mast"
@@ -23353,7 +23518,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "[dummy] 計器とスイッチの並ぶ制御盤。実アート未実装の仮素材"
+  description = "計器とスイッチの並ぶ制御盤"
   hp = 40
   id = "control_panel"
   name = "Control Panel"
@@ -23375,7 +23540,7 @@
     maxWeight = "30 kg"
 
 [[props]]
-  description = "[dummy] 畝に並ぶ作物。実アート未実装の仮素材"
+  description = "畝に並ぶ作物"
   hp = 5
   id = "crop"
   name = "Crops"
@@ -23416,7 +23581,7 @@
     radius = 4
   [props.spriteRender]
     depth = "taller"
-    spriteKey = "dummy_brazier"
+    spriteKey = "burning_wreck"
     spriteSheetName = "field"
 
 [[props]]
@@ -23441,7 +23606,7 @@
     cost = 40
   [props.spriteRender]
     depth = "rug"
-    spriteKey = "dummy_scrap_heap"
+    spriteKey = "wreck_debris"
     spriteSheetName = "field"
 
 [[props]]
@@ -24658,14 +24823,14 @@
     spriteSheetName = "tile"
 
 [[tiles]]
-  description = "[dummy] コンクリート舗装。駐車場や中庭の屋外の地面。実アート未実装の仮素材"
+  description = "コンクリート舗装。駐車場や中庭の屋外の地面"
   id = "pavement"
   name = "Pavement"
   seeThrough = true
   [tiles.passable]
   [tiles.spriteRender]
     depth = "floor"
-    spriteKey = "floor_concrete"
+    spriteKey = "pavement"
     spriteSheetName = "tile"
 
 [[tiles]]
@@ -24734,7 +24899,7 @@
     spriteSheetName = "tile"
 
 [[tiles]]
-  description = "[dummy] リノリウム床。コンビニや病院の滑らかな樹脂床。実アート未実装の仮素材"
+  description = "リノリウム床。コンビニや病院の滑らかな樹脂床"
   id = "floor_linoleum"
   name = "Linoleum Floor"
   seeThrough = true
@@ -24746,7 +24911,7 @@
     spriteSheetName = "tile"
 
 [[tiles]]
-  description = "[dummy] タイル床。浴室や厨房の四角いタイルの床。実アート未実装の仮素材"
+  description = "タイル床。浴室や厨房の四角いタイルの床"
   id = "floor_tile"
   name = "Tile Floor"
   seeThrough = true
@@ -24758,7 +24923,7 @@
     spriteSheetName = "tile"
 
 [[tiles]]
-  description = "[dummy] コンクリート床。倉庫や地下の無機質な床。実アート未実装の仮素材"
+  description = "コンクリート床。倉庫や地下の無機質な床"
   id = "floor_concrete"
   name = "Concrete Floor"
   seeThrough = true
@@ -24770,7 +24935,7 @@
     spriteSheetName = "tile"
 
 [[tiles]]
-  description = "[dummy] フローリング床。民家やオフィスの木の床。実アート未実装の仮素材"
+  description = "フローリング床。民家やオフィスの木の床"
   id = "floor_wood"
   name = "Wooden Floor"
   seeThrough = true
@@ -24782,7 +24947,7 @@
     spriteSheetName = "tile"
 
 [[tiles]]
-  description = "[dummy] 畳。和室のい草の床。実アート未実装の仮素材"
+  description = "畳。和室のい草の床"
   id = "floor_tatami"
   name = "Tatami"
   seeThrough = true

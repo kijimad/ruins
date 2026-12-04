@@ -33,3 +33,5 @@ graphify-out/
 # Steam キーアートの墜落現場の試し描き
 docs/steam/background/crash-out/
 docs/steam/background/__pycache__/
+# API キーなど手元にだけ置く値
+.env

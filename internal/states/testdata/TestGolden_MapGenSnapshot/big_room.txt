@@ -562,11 +562,11 @@ npc: 42,26 poison_frog
 npc: 41,25 poison_frog
 npc: 31,20 poison_frog
 npc: 27,24 poison_frog
-item: 12,36 dummy_medkit x1
+item: 12,36 medkit x1
 item: 20,34 green_herb x1
 item: 42,3 green_herb x1
 item: 10,17 green_herb x1
-item: 46,35 dummy_medkit x1
+item: 46,35 medkit x1
 item: 9,49 shovel x1
 item: 6,33 green_herb x1
 item: 11,13 yellow_herb x1
@@ -688,11 +688,11 @@ npc: 42,26 poison_frog
 npc: 41,25 poison_frog
 npc: 31,20 poison_frog
 npc: 27,24 poison_frog
-item: 12,36 dummy_medkit x1
+item: 12,36 medkit x1
 item: 20,34 green_herb x1
 item: 42,3 green_herb x1
 item: 10,17 green_herb x1
-item: 46,35 dummy_medkit x1
+item: 46,35 medkit x1
 item: 9,49 shovel x1
 item: 6,33 green_herb x1
 item: 11,13 yellow_herb x1

@@ -8,7 +8,7 @@ description = "民家の部品"
 
 [palette.props."B"]
 tile = "floor_wood"
-id = "bed"
+candidates = [{ id = "bed", weight = 2 }, { id = "futon", weight = 1 }]
 
 [palette.props."c"]
 tile = "floor_wood"
