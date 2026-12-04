@@ -49,8 +49,8 @@ var (
 )
 
 // districtsFrom は raw の districts の行を、行の順に区域の種類にする。区域の行のスライスごとに一度だけ作って覚えるので、
-// 返した列は書き換えない。種類は区域の行を指すので行の欄の書き換えは見えるが、id を変えると古い salt の列を引く。
-// raws の区域の id を変えるときは、区域の行を写してから変える
+// 返した列は書き換えない。引いた枠の区域も覚えるので、行の欄のその場の書き換えは見ない。
+// raws の区域の行を変えるときは、区域の行を写してから変える
 func districtsFrom(raws rawschema.Raws) []district {
 	if raws.Districts == nil {
 		return nil
@@ -80,6 +80,7 @@ const slotsCacheLimit = 1 << 16
 
 type slotKey struct {
 	row     *rawschema.District
+	salt    uint64
 	runSeed uint64
 	ry      consts.Chunk
 	cols    consts.Chunk
@@ -93,7 +94,7 @@ var (
 // slotIn は枠 ry の区域を返す。マクロ地図がチャンクごと・区域の種類ごとに毎フレーム引くので、引いた区域を覚える。
 // 区域は種類の行と種と枠と列の数だけで決まる
 func (d district) slotIn(runSeed uint64, ry, cols consts.Chunk) districtSite {
-	key := slotKey{row: d.row, runSeed: runSeed, ry: ry, cols: cols}
+	key := slotKey{row: d.row, salt: d.salt, runSeed: runSeed, ry: ry, cols: cols}
 	slotsMu.Lock()
 	defer slotsMu.Unlock()
 	if r, ok := slotsCache[key]; ok {

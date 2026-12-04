@@ -385,3 +385,22 @@ func TestDistrictAt_後ろの行の種類を足しても前の行の種類の区
 		}
 	}
 }
+
+func TestDistrict_slotIn_覚えた枠は種類のずらしごとに引いた区域と同じ(t *testing.T) {
+	t.Parallel()
+
+	row := &rawschema.District{
+		Id: "town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers,
+		Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}, {W: 3, H: 3, Weight: 1}},
+	}
+	a := district{row: row, salt: 1}
+	b := district{row: row, salt: 2}
+	differs := false
+	for ry := range consts.Chunk(10) {
+		ra, rb := a.slotIn(7, ry, 9), b.slotIn(7, ry, 9)
+		assert.Equal(t, a.drawSlot(7, ry, 9), ra, "ry=%d", ry)
+		assert.Equal(t, b.drawSlot(7, ry, 9), rb, "ry=%d", ry)
+		differs = differs || ra != rb
+	}
+	assert.True(t, differs, "ずらしが違えば別の区域を引く")
+}
