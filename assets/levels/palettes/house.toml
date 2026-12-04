@@ -117,7 +117,7 @@ id = "zabuton"
 [palette.props."M"]
 tile = "ground"
 id = "mailbox"
-lootTable = "office_storage"
+lootTable = "mailbox_mail"
 
 [palette.decors."1"]
 tile = "floor_tatami"

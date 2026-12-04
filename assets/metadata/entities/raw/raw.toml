@@ -9031,6 +9031,16 @@
     weight = 1
 
 [[itemTables]]
+  id = "mailbox_mail"
+  name = "郵便受けの中身"
+
+  [[itemTables.entries]]
+    id = "scrap_of_paper"
+    maxDanger = 30
+    minDanger = 1
+    weight = 1
+
+[[itemTables]]
   id = "office_storage"
   name = "事務所の物入れ"
 
@@ -22139,7 +22149,7 @@
     spriteSheetName = "field"
   [props.storage]
     lootCount = "1d2"
-    lootTableId = "office_storage"
+    lootTableId = "mailbox_mail"
     maxWeight = "5 kg"
 
 [[props]]
