@@ -116,3 +116,7 @@ id = "zabuton"
 [palette.decors."1"]
 tile = "floor_tatami"
 id = "clothes_pile"
+
+[palette.nested.W]
+tile = "floor_tatami"
+chunks = [{ name = "3x3_washitsu_set", weight = 1 }]

@@ -94,3 +94,7 @@ chance = 50
 [palette.decors."5"]
 tile = "floor_linoleum"
 id = "scattered_papers"
+
+[palette.nested.Q]
+tile = "floor_linoleum"
+chunks = [{ name = "2x1_desk_set", weight = 1 }]

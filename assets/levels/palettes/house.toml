@@ -39,34 +39,12 @@ candidates = [{ id = "buddhist_altar", weight = 1 }, { id = "household_shrine", 
 
 [palette.props."k"]
 tile = "floor_tatami"
-candidates = [{ id = "black_vase", weight = 1 }, { id = "clock", weight = 1 }, { id = "plant", weight = 1 }]
-
-[palette.props."t"]
-tile = "floor_tatami"
-candidates = [{ id = "low_table", weight = 2 }, { id = "kotatsu", weight = 1 }, { id = "table", weight = 1 }]
+candidates = [{ id = "black_vase", weight = 1 }, { id = "clock", weight = 1 }, { id = "plant", weight = 1 }, { id = "brazier", weight = 1 }, { id = "floor_lamp", weight = 1 }]
 
 [palette.props."d"]
 tile = "floor_wood"
 candidates = [{ id = "dresser", weight = 1 }, { id = "drawer_chest", weight = 1 }, { id = "tansu", weight = 1 }]
 lootTable = "house_closet"
-
-[palette.props."K"]
-tile = "floor_linoleum"
-id = "kitchen_sink"
-
-[palette.props."R"]
-tile = "floor_linoleum"
-id = "refrigerator"
-lootTable = "house_kitchen"
-
-[palette.props."P"]
-tile = "floor_linoleum"
-candidates = [{ id = "dish_shelf", weight = 1 }, { id = "chadansu", weight = 1 }]
-lootTable = "house_kitchen"
-
-[palette.props."m"]
-tile = "floor_linoleum"
-candidates = [{ id = "microwave", weight = 1 }, { id = "coffee_maker", weight = 1 }]
 
 [palette.props."T"]
 tile = "floor_tile"
@@ -79,10 +57,6 @@ id = "sink"
 [palette.props."W"]
 tile = "floor_tile"
 candidates = [{ id = "washing_machine", weight = 2 }, { id = "washing_machine_full", weight = 1 }]
-
-[palette.props."U"]
-tile = "floor_tile"
-id = "bathtub"
 
 [palette.beings.z]
 tile = "floor_tatami"
@@ -101,15 +75,6 @@ tile = "floor_wood"
 candidates = [{ id = "wooden_crate", weight = 2 }, { id = "drawer_chest", weight = 1 }, { id = "cardboard_box", weight = 1 }]
 lootTable = "house_closet"
 
-[palette.items.t]
-itemGroup = "food"
-chance = 25
-repeat = [1, 2]
-
-[palette.items.K]
-itemGroup = "food"
-chance = 15
-
 [palette.props."Z"]
 tile = "floor_tatami"
 id = "zabuton"
@@ -119,10 +84,22 @@ tile = "ground"
 id = "mailbox"
 lootTable = "mailbox_mail"
 
-[palette.decors."1"]
-tile = "floor_tatami"
-id = "clothes_pile"
-
 [palette.decors."2"]
 tile = "floor_linoleum"
 id = "broken_dishes"
+
+[palette.nested.Q]
+tile = "floor_linoleum"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.nested.J]
+tile = "floor_tatami"
+chunks = [{ name = "3x3_washitsu_set", weight = 1 }]
+
+[palette.nested.G]
+tile = "floor_tile"
+chunks = [{ name = "2x2_bath_set", weight = 1 }]
+
+[palette.nested.V]
+tile = "floor_tile"
+chunks = [{ name = "2x2_bath_set_right", weight = 1 }]

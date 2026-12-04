@@ -1,0 +1,85 @@
+[palette]
+id = "room_parts"
+description = "部屋の部品"
+
+[palette.terrain]
+"." = "floor_wood"
+"_" = "floor_linoleum"
+":" = "floor_tatami"
+"~" = "floor_tile"
+
+[palette.props."K"]
+tile = "floor_linoleum"
+id = "kitchen_sink"
+
+[palette.props."R"]
+tile = "floor_linoleum"
+id = "refrigerator"
+lootTable = "house_kitchen"
+
+[palette.props."P"]
+tile = "floor_linoleum"
+candidates = [{ id = "dish_shelf", weight = 1 }, { id = "chadansu", weight = 1 }]
+lootTable = "house_kitchen"
+
+[palette.props."m"]
+tile = "floor_linoleum"
+candidates = [{ id = "microwave", weight = 1 }, { id = "coffee_maker", weight = 1 }]
+
+[palette.props."x"]
+tile = "floor_linoleum"
+id = "debris"
+
+[palette.props."t"]
+tile = "floor_tatami"
+candidates = [{ id = "low_table", weight = 2 }, { id = "kotatsu", weight = 1 }]
+
+[palette.props."Z"]
+tile = "floor_tatami"
+id = "zabuton"
+
+[palette.props."F"]
+tile = "floor_tatami"
+id = "futon"
+
+[palette.props."y"]
+tile = "floor_tatami"
+id = "debris"
+
+[palette.props."U"]
+tile = "floor_tile"
+id = "bathtub"
+
+[palette.props."s"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.props."D"]
+tile = "floor_linoleum"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."h"]
+tile = "floor_linoleum"
+id = "chair"
+
+[palette.decors."1"]
+tile = "floor_tatami"
+id = "clothes_pile"
+
+[palette.decors."2"]
+tile = "floor_linoleum"
+id = "broken_dishes"
+
+[palette.decors."5"]
+tile = "floor_linoleum"
+id = "scattered_papers"
+
+[palette.items.K]
+itemGroup = "food"
+chance = 15
+
+[palette.items.t]
+itemGroup = "food"
+chance = 25
+repeat = [1, 2]
