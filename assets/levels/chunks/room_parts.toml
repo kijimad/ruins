@@ -89,7 +89,7 @@ U~
 """
 
 [[chunk]]
-name = "2x2_bath_set_mirrored"
+name = "2x2_bath_set_right"
 weight = 3
 palettes = ["room_parts"]
 map = """
@@ -98,7 +98,7 @@ map = """
 """
 
 [[chunk]]
-name = "2x2_bath_set_mirrored"
+name = "2x2_bath_set_right"
 weight = 1
 palettes = ["room_parts"]
 map = """

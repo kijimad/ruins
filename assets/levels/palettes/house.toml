@@ -102,4 +102,4 @@ chunks = [{ name = "2x2_bath_set", weight = 1 }]
 
 [palette.nested.V]
 tile = "floor_tile"
-chunks = [{ name = "2x2_bath_set_mirrored", weight = 1 }]
+chunks = [{ name = "2x2_bath_set_right", weight = 1 }]
