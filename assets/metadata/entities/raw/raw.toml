@@ -22071,7 +22071,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "tansu"
     spriteSheetName = "field"
   [props.storage]
