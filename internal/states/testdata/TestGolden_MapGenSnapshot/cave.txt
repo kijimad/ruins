@@ -681,7 +681,7 @@ item: 10,34 smoked_fish x1
 item: 13,0 fried_chicken x1
 item: 39,21 salmon x1
 item: 3,24 cookie x1
-item: 45,3 dummy_medkit x1
+item: 45,3 medkit x1
 item: 38,23 winter_gloves x1
 
 label: PortalPlanner
@@ -808,6 +808,6 @@ item: 10,34 smoked_fish x1
 item: 13,0 fried_chicken x1
 item: 39,21 salmon x1
 item: 3,24 cookie x1
-item: 45,3 dummy_medkit x1
+item: 45,3 medkit x1
 item: 38,23 winter_gloves x1
 

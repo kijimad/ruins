@@ -6104,8 +6104,8 @@ msgstr "毒牙"
 msgid "Bleed Claw"
 msgstr "出血の爪"
 
-msgid "Dummy Ration"
-msgstr "ダミー携行食"
+msgid "Ration"
+msgstr "携行食"
 
 msgid "Shock Bite"
 msgstr "電撃噛み"
@@ -6140,8 +6140,8 @@ msgstr "霜に覆われた刃。"
 msgid "A rod that focuses light into a beam."
 msgstr "光を束ねて放つ杖。"
 
-msgid "A bland placeholder ration."
-msgstr "味気ない仮の携行食。"
+msgid "A sealed ration pack that keeps for a long time."
+msgstr "封をした携行食。長く日持ちする。"
 
 msgid "todo: applies poison. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
 msgstr "todo: 毒を付与する攻撃。状態異常のスキーマが未実装のため、現状は無属性ダメージのみ。"
@@ -6173,8 +6173,8 @@ msgstr "呪いの短剣"
 msgid "Scrap Battery"
 msgstr "使用済み電池"
 
-msgid "Dummy Medkit"
-msgstr "ダミー救急箱"
+msgid "Medkit"
+msgstr "救急箱"
 
 msgid "Static Mite"
 msgstr "帯電ダニ"
@@ -6206,8 +6206,8 @@ msgstr "凍える矢を放つ弓。"
 msgid "A depleted battery worth a little when sold."
 msgstr "売れば少し値が付く使用済み電池。"
 
-msgid "A placeholder medkit."
-msgstr "仮の救急箱。"
+msgid "A compact first aid kit that restores some HP."
+msgstr "小さな救急箱。体力をいくらか戻す。"
 
 msgid "todo: applies paralysis. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
 msgstr "todo: 麻痺を付与する攻撃。状態異常のスキーマが未実装のため、現状は無属性ダメージのみ。"

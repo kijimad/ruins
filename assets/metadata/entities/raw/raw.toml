@@ -6175,7 +6175,7 @@
     weight = 1.0
 
   [[itemGroups.entries]]
-    id = "dummy_medkit"
+    id = "medkit"
     pack = "1d1"
     weight = 2
 
@@ -6543,7 +6543,7 @@
     weight = 1.0
 
   [[itemGroups.entries]]
-    id = "dummy_ration"
+    id = "ration"
     pack = "1d2"
     weight = 3
 
@@ -18009,9 +18009,9 @@
     targetNum = "SINGLE"
 
 [[items]]
-  description = "A bland placeholder ration."
-  id = "dummy_ration"
-  name = "Dummy Ration"
+  description = "A sealed ration pack that keeps for a long time."
+  id = "ration"
+  name = "Ration"
   providesNutrition = 200
   spriteKey = "ration"
   spriteSheetName = "field"
@@ -18155,9 +18155,9 @@
   weight = "700 g"
 
 [[items]]
-  description = "A placeholder medkit."
-  id = "dummy_medkit"
-  name = "Dummy Medkit"
+  description = "A compact first aid kit that restores some HP."
+  id = "medkit"
+  name = "Medkit"
   spriteKey = "medkit"
   spriteSheetName = "field"
   value = 80

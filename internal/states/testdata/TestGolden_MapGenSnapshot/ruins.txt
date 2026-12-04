@@ -693,7 +693,7 @@ item: 13,18 prosciutto x1
 item: 42,30 healing_potion x1
 item: 43,26 green_herb x1
 item: 40,33 leather_gaiters x1
-item: 12,21 dummy_ration x2
+item: 12,21 ration x2
 
 label: PortalPlanner
 tiles:
@@ -818,5 +818,5 @@ item: 13,18 prosciutto x1
 item: 42,30 healing_potion x1
 item: 43,26 green_herb x1
 item: 40,33 leather_gaiters x1
-item: 12,21 dummy_ration x2
+item: 12,21 ration x2
 
