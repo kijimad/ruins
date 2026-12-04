@@ -34,3 +34,11 @@ func DangerLevelForDepth(chunksNorth consts.Chunk) consts.Danger {
 	}
 	return consts.MinDanger + consts.Danger(chunksNorth)/dangerChunksPerLevel
 }
+
+// MinDepthForDanger は危険度 d になる一番浅い北の深さを返す。DangerLevelForDepth の逆向き
+func MinDepthForDanger(d consts.Danger) consts.Chunk {
+	if d <= consts.MinDanger {
+		return 0
+	}
+	return consts.Chunk(d-consts.MinDanger) * dangerChunksPerLevel
+}

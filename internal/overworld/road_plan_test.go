@@ -443,3 +443,39 @@ func TestPlanSpan_記録しても計画は変わらず集落の段階の写し�
 		assert.Equal(t, plain.reserved, recorded.reserved, "seed=%d 記録しても計画は変わらない", seed)
 	}
 }
+
+func TestPlanAt_リージョンの表だけを替えると区域の出方と道の計画が変わる(t *testing.T) {
+	t.Parallel()
+
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	const cols consts.Chunk = 15
+	// 郊外に町が出る種とチャンクを探す
+	var seed uint64
+	var c consts.Coord[consts.Chunk]
+	found := false
+	for s := uint64(1); s < 200 && !found; s++ {
+		for y := consts.Chunk(-14); y < -2 && !found; y++ {
+			for x := range cols {
+				if r, ok := districtAt(raws, s, consts.Coord[consts.Chunk]{X: x, Y: y}, cols, 0); ok && r.kind.Id == "town" {
+					seed, c, found = s, consts.Coord[consts.Chunk]{X: x, Y: y}, true
+					break
+				}
+			}
+		}
+	}
+	require.True(t, found, "前提: 郊外に町が出る")
+
+	// 郊外から町を外したリージョンの表を、行を写して作る
+	regions := slices.Clone(*raws.Regions)
+	for i := range regions {
+		if regions[i].Id == "outskirts" {
+			regions[i].Districts = slices.DeleteFunc(slices.Clone(regions[i].Districts), func(id string) bool { return id == "town" })
+		}
+	}
+	without := raws
+	without.Regions = &regions
+
+	_, ok := districtAt(without, seed, c, cols, 0)
+	assert.False(t, ok, "郊外から町を外すと町は出ない")
+	assert.NotSame(t, planAt(raws, seed, c.Y, cols, 0), planAt(without, seed, c.Y, cols, 0), "リージョンの表が違えば覚えた計画を使い回さない")
+}

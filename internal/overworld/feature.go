@@ -7,29 +7,29 @@ import (
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
-// Placement はリージョン方式の配置ルール。世界を Y 方向 Spacing チャンク高の横帯リージョンに
-// 分け、リージョンごとに、地物を置く1チャンクを (seed, リージョン) から決定的に選ぶ。この選ばれた
+// Placement は枠の方式の配置ルール。世界を Y 方向 Spacing チャンク高の横帯の枠に
+// 分け、枠ごとに、地物を置く1チャンクを (seed, 枠) から決定的に選ぶ。この選ばれた
 // 1チャンクを「当選チャンク」と呼ぶ。抽選のメタファーだが乱数でなく座標の純関数で、実行のたびに
-// 同じチャンクが当たる。X は帯が有界なので分割せず、リージョンは帯の全列を覆う。よってリージョンは
-// 横 cols × 縦 Spacing チャンクの横帯で、そこにちょうど1つ地物が出る。「1リージョンに高々1つ」と
+// 同じチャンクが当たる。X は帯が有界なので分割せず、枠は帯の全列を覆う。よって枠は
+// 横 cols × 縦 Spacing チャンクの横帯で、そこにちょうど1つ地物が出る。「1つの枠に高々1つ」と
 // 最小間隔 Separation を O(1) で保証する。密な散布が要る地物が現れたら Scatter モードをここに拡張する。
 type Placement struct {
-	Spacing    consts.Chunk // リージョンの Y 高。おおよそ Spacing チャンクに1つ当選する
-	Separation consts.Chunk // 隣接リージョンの当選どうしが最低これだけ離れる。Spacing より小さいこと
+	Spacing    consts.Chunk // 枠の Y 高。おおよそ Spacing チャンクに1つ当選する
+	Separation consts.Chunk // 隣接する枠の当選どうしが最低これだけ離れる。Spacing より小さいこと
 	Salt       uint64       // 地物の種類ごとに相関を切る
 }
 
 // At は c がこの配置の当選チャンクかを返す。runSeed・座標・列数の純関数で、
 // 近傍のチャンクを生成せずに判定できる。
 //
-// Y はリージョンで割り、オフセットを [0, Spacing-Separation) から引く。X は帯が [0, cols) に
-// 有界なのでリージョンで割らず、帯の全列から当選列を1つ引く。こうしないと列数より大きい
-// オフセットを引いたリージョンの当選が帯の外へ落ち、列数の少ない帯に地物がほぼ出なくなる。
+// Y は枠で割り、オフセットを [0, Spacing-Separation) から引く。X は帯が [0, cols) に
+// 有界なので枠で割らず、帯の全列から当選列を1つ引く。こうしないと列数より大きい
+// オフセットを引いた枠の当選が帯の外へ落ち、列数の少ない帯に地物がほぼ出なくなる。
 func (p Placement) At(runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk) bool {
 	return c == p.WinnerOf(runSeed, consts.FloorDiv(c.Y, p.Spacing), cols)
 }
 
-// WinnerOf はリージョン ry の当選チャンク座標を返す。生成を伴わない純関数なので、
+// WinnerOf は枠 ry の当選チャンク座標を返す。生成を伴わない純関数なので、
 // 道の結線や情報サービスが近傍の地物位置を「生成せずに算出」する基盤になる。
 func (p Placement) WinnerOf(runSeed uint64, ry, cols consts.Chunk) consts.Coord[consts.Chunk] {
 	// Spacing <= Separation だと差が負になり uint64 キャストで巨大値へアンダーフローし、

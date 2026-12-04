@@ -8,6 +8,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/world/query"
 )
 
 // 地上を南北に計画区間へ分け、計画区間ごとに道と集落を一度に計画する。区域と墜落現場を先に置き、計画区間の境目の通り道・区域の門・
@@ -56,6 +57,7 @@ type planKey struct {
 	features   *[]rawschema.PointFeature
 	districts  *[]rawschema.District
 	facilities *[]rawschema.Facility
+	regions    *[]rawschema.Region
 	runSeed    uint64
 	cols       consts.Chunk
 	spawnRow   consts.Chunk
@@ -76,7 +78,7 @@ func planAt(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk)
 	if !ok {
 		return &roadPlan{}
 	}
-	key := planKey{road: raws.Road, features: raws.PointFeatures, districts: raws.Districts, facilities: raws.Facilities, runSeed: runSeed, cols: cols, spawnRow: spawnRow, span: consts.FloorDiv(y, consts.Chunk(road.SpanRows))}
+	key := planKey{road: raws.Road, features: raws.PointFeatures, districts: raws.Districts, facilities: raws.Facilities, regions: raws.Regions, runSeed: runSeed, cols: cols, spawnRow: spawnRow, span: consts.FloorDiv(y, consts.Chunk(road.SpanRows))}
 	planMu.Lock()
 	p, found := planCache[key]
 	planMu.Unlock()
@@ -111,22 +113,23 @@ func blockedChunk(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chu
 }
 
 // districtsBetween は絶対チャンク行 top から bottom に掛かる区域を北から順に返す
-func districtsBetween(raws rawschema.Raws, runSeed uint64, top, bottom, cols, spawnRow consts.Chunk) []districtRegion {
-	var out []districtRegion
+func districtsBetween(raws rawschema.Raws, runSeed uint64, top, bottom, cols, spawnRow consts.Chunk) []districtSite {
+	var out []districtSite
 	ds := districtsFrom(raws)
+	plan := query.RegionsOf(raws, runSeed)
 	for i, d := range ds {
 		spacing := consts.Chunk(d.row.Spacing)
 		for ry := consts.FloorDiv(top, spacing) - 1; ry <= consts.FloorDiv(bottom, spacing); ry++ {
-			r := d.regionIn(runSeed, ry, cols)
+			r := d.slotIn(runSeed, ry, cols)
 			if r.anchor.Y > bottom || r.anchor.Y+r.h-1 < top {
 				continue
 			}
-			if r.shows(ds[:i], runSeed, cols, spawnRow) {
+			if r.shows(ds[:i], plan, runSeed, cols, spawnRow) {
 				out = append(out, r)
 			}
 		}
 	}
-	slices.SortFunc(out, func(a, b districtRegion) int {
+	slices.SortFunc(out, func(a, b districtSite) int {
 		return cmp.Or(cmp.Compare(a.anchor.Y, b.anchor.Y), cmp.Compare(a.anchor.X, b.anchor.X))
 	})
 	return out
@@ -331,7 +334,7 @@ func connectNodes(plan *roadPlan, g spanGrid, start, nodes []planNode, rec *mapR
 	}
 }
 
-// placeSettlements は集落のリージョンごとに、道のチャンクに接する空いたチャンクから集落を1つ引き、道から集落の側へ出入り口を足す
+// placeSettlements は集落の枠ごとに、道のチャンクに接する空いたチャンクから集落を1つ引き、道から集落の側へ出入り口を足す
 func placeSettlements(raws rawschema.Raws, runSeed uint64, plan *roadPlan, g spanGrid) {
 	p := placementOf(raws, rawschema.PointFeatureKindSettlement)
 	for ry := consts.FloorDiv(g.top, p.Spacing); ry <= consts.FloorDiv(g.bottom, p.Spacing); ry++ {

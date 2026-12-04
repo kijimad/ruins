@@ -19,10 +19,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// lakeSeed は開始の行の近くに湖の区域が出る seed。区域の左上は (5, -12)
+// lakeSeed は開始の行の近くに湖の区域が出る seed。区域の左上は (5, -11)
 const lakeSeed = 12
 
-func TestDistrictRegion_waterAt_湖の区域は中心の層だけに湖を描く(t *testing.T) {
+func TestDistrictSite_waterAt_湖の区域は中心の層だけに湖を描く(t *testing.T) {
 	t.Parallel()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	r, ok := districtAt(raws, lakeSeed, consts.Coord[consts.Chunk]{X: 6, Y: -11}, 15, 0)
@@ -78,7 +78,7 @@ func TestGolden_Lakeside(t *testing.T) {
 	goldie.New(t, goldie.WithNameSuffix(".png")).Assert(t, t.Name(), buf.Bytes())
 }
 
-func TestDistrictRegion_builds_外の層は道の来る南の辺の中央に近いチャンクだけに施設を建てる(t *testing.T) {
+func TestDistrictSite_builds_外の層は道の来る南の辺の中央に近いチャンクだけに施設を建てる(t *testing.T) {
 	t.Parallel()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	r, ok := districtAt(raws, lakeSeed, consts.Coord[consts.Chunk]{X: 6, Y: -11}, 15, 0)
@@ -270,7 +270,7 @@ func TestChunkPlace_湖の区域は施設を建てない角を荒れ地に湖を
 	t.Parallel()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	cat := zoneCatalogFrom(raws)
-	anchor := consts.Coord[consts.Chunk]{X: 5, Y: -12}
+	anchor := consts.Coord[consts.Chunk]{X: 5, Y: -11}
 	got := map[string]rune{}
 	for name, l := range map[string]consts.Coord[consts.Chunk]{"角": {}, "湖": {X: 3, Y: 3}, "施設": {X: 3, Y: 6}} {
 		got[name] = chunkPlace(raws, cat, lakeSeed, anchor.Add(l), 15, 0)

@@ -155,7 +155,7 @@ func TestLotsOf_区域を同じ地区の中の区画で隙間なく埋める(t *
 	big := 0
 	for _, d := range ds {
 		for seed := range uint64(40) {
-			r := d.regionIn(seed, 0, 7)
+			r := d.slotIn(seed, 0, 7)
 			covered := map[consts.Coord[consts.Chunk]]int{}
 			for _, b := range lotsOf(raws, cat, r, 0) {
 				if b.w*b.h > 1 {
@@ -292,7 +292,7 @@ func TestLotsOf_主の施設は区域に1つだけ地区の真ん中へ一番大
 			continue
 		}
 		for seed := range uint64(40) {
-			r := d.regionIn(seed, 0, 7)
+			r := d.slotIn(seed, 0, 7)
 			var got []buildingLot
 			for _, b := range lotsOf(raws, cat, r, 0) {
 				if b.facility == *d.row.Landmark {
@@ -329,7 +329,7 @@ func TestFacilities_2チャンク以上になりうる施設は部屋の絵を�
 }
 
 // largestFittingFootprint は施設 fac の大きさの候補のうち、施設が建つ地区を囲む矩形に収まる一番大きい面積を返す
-func largestFittingFootprint(raws rawschema.Raws, r districtRegion, fac string) consts.Chunk {
+func largestFittingFootprint(raws rawschema.Raws, r districtSite, fac string) consts.Chunk {
 	f, _ := raw.GetFacility(raws, fac)
 	minC, maxC := consts.Coord[consts.Chunk]{X: r.w, Y: r.h}, consts.Coord[consts.Chunk]{X: -1, Y: -1}
 	for _, fz := range f.Zones {

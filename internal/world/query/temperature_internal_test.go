@@ -67,7 +67,7 @@ func TestLatitudeColdForDepth(t *testing.T) {
 	t.Run("奥へ進むほど単調に寒くなる", func(t *testing.T) {
 		t.Parallel()
 		prev := latitudeColdForDepth(0)
-		for d := 1; d <= latitudeColdMax/latitudeColdPerChunk; d++ {
+		for d := 1; d <= latitudeColdMax*latitudeColdChunksPerDegree; d++ {
 			cur := latitudeColdForDepth(d)
 			assert.GreaterOrEqual(t, cur, prev, "距離が増えれば寒さは減らない")
 			prev = cur
@@ -76,7 +76,7 @@ func TestLatitudeColdForDepth(t *testing.T) {
 
 	t.Run("十分奥では頭打ちになる", func(t *testing.T) {
 		t.Parallel()
-		depthCap := latitudeColdMax / latitudeColdPerChunk
+		depthCap := latitudeColdMax * latitudeColdChunksPerDegree
 		assert.Equal(t, latitudeColdMax, latitudeColdForDepth(depthCap), "上限に到達する")
 		assert.Equal(t, latitudeColdMax, latitudeColdForDepth(depthCap*10), "上限を超えて寒くならない")
 	})

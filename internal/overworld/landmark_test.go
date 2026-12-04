@@ -78,9 +78,11 @@ func TestLandmarks_全てのランドマークの施設が施設の絵を持つ(
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	loader, err := maptemplate.FacilityTemplates()
 	require.NoError(t, err)
-	for _, lm := range raw.PtrSlice(raws.Landmarks) {
-		_, _, err := loader.FacilityChunk(lm.Id, 1)
-		require.NoError(t, err, lm.Id)
+	for _, reg := range raw.PtrSlice(raws.Regions) {
+		for _, lm := range reg.Landmarks {
+			_, _, err := loader.FacilityChunk(lm.Landmark, 1)
+			require.NoError(t, err, lm.Landmark)
+		}
 	}
 }
 
@@ -93,13 +95,15 @@ func TestLandmarks_全ての絵が余白を空けてチャンクに収まる(t *
 	chunkW, chunkH, _, _ := dungeon.DungeonOverworld.BandShape()
 	// 絵は回転して置くので、幅と高さの大きい方が短い辺に収まる必要がある
 	limit := int(min(chunkW, chunkH) - 2*landmarkMargin)
-	for _, lm := range raw.PtrSlice(raws.Landmarks) {
-		names := loader.FacilityChunkNames(lm.Id)
-		require.NotEmpty(t, names, lm.Id)
-		for _, name := range names {
-			_, _, cells, err := loader.LoadTemplateByName(name, 1)
-			require.NoError(t, err, name)
-			assert.LessOrEqual(t, max(len(cells), len(cells[0])), limit, name)
+	for _, reg := range raw.PtrSlice(raws.Regions) {
+		for _, lm := range reg.Landmarks {
+			names := loader.FacilityChunkNames(lm.Landmark)
+			require.NotEmpty(t, names, lm.Landmark)
+			for _, name := range names {
+				_, _, cells, err := loader.LoadTemplateByName(name, 1)
+				require.NoError(t, err, name)
+				assert.LessOrEqual(t, max(len(cells), len(cells[0])), limit, name)
+			}
 		}
 	}
 }

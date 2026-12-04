@@ -247,7 +247,7 @@ func TestDriver_セーブ往復で帯状態が復元される(t *testing.T) {
 
 // TestNewChunkGen_集落は種別分類と一致し帯へ束縛される は、chunkTypeAt が集落と分類する
 // チャンクに集落の会話NPCが実際に spawn され、オーバーワールド帯へ束縛され相互作用を持つことを
-// 固定する。集落は Y 方向のリージョンに並ぶので、Y を走査して当選チャンクを探す。
+// 固定する。集落は Y 方向の枠に並ぶので、Y を走査して当選チャンクを探す。
 func TestNewChunkGen_集落は種別分類と一致し帯へ束縛される(t *testing.T) {
 	t.Parallel()
 

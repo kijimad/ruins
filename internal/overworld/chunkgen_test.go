@@ -142,25 +142,25 @@ func TestShiftNorth_実チャンク生成との統合(t *testing.T) {
 	}
 }
 
-// TestChunkType_集落はリージョンに1つまで は、集落が集落のリージョンごとに高々1つだけ
+// TestChunkType_集落は枠に1つまで は、集落が集落の枠ごとに高々1つだけ
 // 分類されることを固定する。集落のチャンクに施設を置くことは settlementFeature のテストが固定する。
-func TestChunkType_集落はリージョンに1つまで(t *testing.T) {
+func TestChunkType_集落は枠に1つまで(t *testing.T) {
 	t.Parallel()
 
-	const regionSpan = 5 // 集落の地物の Spacing
+	const slotSpan = 5 // 集落の地物の Spacing
 	const cols consts.Chunk = 9
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	counts := map[consts.Chunk]int{}
 	for y := consts.Chunk(-40); y < 40; y++ {
 		for x := range cols {
 			if overworld.IsSettlementChunk(raws, 123, consts.Coord[consts.Chunk]{X: x, Y: y}, cols) {
-				counts[consts.FloorDiv(y, regionSpan)]++
+				counts[consts.FloorDiv(y, slotSpan)]++
 			}
 		}
 	}
 	require.NotEmpty(t, counts, "前提: 集落がある")
 	for r, n := range counts {
-		assert.Equal(t, 1, n, "リージョン %d の集落", r)
+		assert.Equal(t, 1, n, "枠 %d の集落", r)
 	}
 }
 

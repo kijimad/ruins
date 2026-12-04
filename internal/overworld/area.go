@@ -38,7 +38,8 @@ func AreaAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], c
 	case chunkSettlement:
 		return Area{Name: glyphName(raws, settlementAt(raws, runSeed, c).Id)}
 	case chunkLandmark:
-		return Area{Name: glyphName(raws, landmarkKindAt(raws, runSeed, c))}
+		kind, _ := landmarkKindAt(raws, runSeed, c, spawnRow)
+		return Area{Name: glyphName(raws, kind)}
 	case chunkWasteland, chunkRoad:
 		return Area{Name: chunkGlyphName(raws, rawschema.Wasteland)}
 	}

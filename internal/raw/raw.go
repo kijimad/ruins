@@ -685,11 +685,6 @@ func FacilityLootedChance(raws rawschema.Raws, fac string) (int, error) {
 	return int(*f.LootedChance), nil
 }
 
-// GetLandmark は id のランドマーク宣言を返す。未登録は false。
-func GetLandmark(raws rawschema.Raws, id string) (rawschema.Landmark, bool) {
-	return FindByKey(raws.Landmarks, func(l rawschema.Landmark) string { return l.Id }, id)
-}
-
 // GetScatterZone は id の散布ゾーン宣言を返す。未登録は false。
 func GetScatterZone(raws rawschema.Raws, id string) (rawschema.ScatterZone, bool) {
 	return FindByKey(raws.ScatterZones, func(z rawschema.ScatterZone) string { return z.Id }, id)

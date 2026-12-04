@@ -467,8 +467,8 @@ func TestSnowFractionAt_春でも北へ進むほど雪の割合が増える(t *t
 		northIndex consts.Chunk
 		want       float64
 	}{
-		{"北へ4チャンクは1℃で35分の4", 4, 4.0 / 35},
-		{"北へ5チャンクは0℃で35分の5", 5, 5.0 / 35},
+		{"北へ4チャンクは3℃で35分の2", 4, 2.0 / 35},
+		{"北へ6チャンクは2℃で35分の3", 6, 3.0 / 35},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

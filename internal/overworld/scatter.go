@@ -148,7 +148,7 @@ func scatterCatalogForChunk(raws rawschema.Raws, runSeed uint64, c consts.Coord[
 	kind, r := classifyChunk(raws, runSeed, c, cols, spawnRow)
 	switch kind {
 	case chunkWasteland, chunkCrashSite, chunkRoad:
-		cat, err := scatterCatalogFrom(raws, outdoorZoneAt(raws, runSeed, c, cols, spawnRow))
+		cat, err := scatterCatalogFrom(raws, scatterZoneAt(raws, runSeed, c, cols, spawnRow))
 		return cat, err == nil, err
 	case chunkUrban:
 		l := r.local(c)
@@ -315,6 +315,20 @@ func pickScatterEntry(entries []scatterEntry, bigAllowed bool, h uint64) scatter
 	return entries[i]
 }
 
+// scatterZoneAt は荒れ地のチャンク c に撒く散布の行を返す。道沿いか奥地かを outdoorZoneAt で決め、チャンクの行が属する
+// リージョンの散布の行を引く。リージョンの表が無い raws では、道沿いと奥地の名前の行を引く
+func scatterZoneAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) outdoorZone {
+	zone := outdoorZoneAt(raws, runSeed, c, cols, spawnRow)
+	reg := query.RegionsOf(raws, runSeed).At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, c.Y)))
+	if reg == nil {
+		return zone
+	}
+	if zone == zoneRoadside {
+		return outdoorZone(reg.Roadside)
+	}
+	return outdoorZone(reg.Wild)
+}
+
 // outdoorZoneAt は wasteland チャンクのゾーンを返す。道・集落・区域の近傍を道沿いにし、それ以外を奥地にする。
 // 道と集落は計画区間の計画から生成せずに引く
 func outdoorZoneAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) outdoorZone {
@@ -327,12 +341,13 @@ func outdoorZoneAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Ch
 			}
 		}
 	}
-	// 区域は Y 方向のリージョンに並ぶので region は c.Y から引く。出る範囲の外の当選は区域にならないので数えない。
+	// 区域は Y 方向の枠に並ぶので枠は c.Y から引く。リージョンが出さない当選は区域にならないので数えない。
 	// 開始チャンクとの距離や先の種類との重なりで出ない当選は数える。重なりまで判定すると先の種類の当選を全て引くので重い
+	plan := query.RegionsOf(raws, runSeed)
 	for _, d := range districtsFrom(raws) {
 		ry := consts.FloorDiv(c.Y, consts.Chunk(d.row.Spacing))
 		for _, pr := range []consts.Chunk{ry - 1, ry, ry + 1} {
-			if r := d.regionIn(runSeed, pr, cols); r.appears(spawnRow) && r.distance(c) <= scatterRoadsideRange {
+			if r := d.slotIn(runSeed, pr, cols); r.appears(plan, runSeed, cols, spawnRow) && r.distance(c) <= scatterRoadsideRange {
 				return zoneRoadside
 			}
 		}

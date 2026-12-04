@@ -316,8 +316,8 @@ import (
 	weight!: #EntryWeight
 }
 
-// 区域の種類。複数のチャンクにまたがる施設の集まり。リージョンごとに大きさを重みで1つ選び、
-// 余った縦の範囲から位置を選ぶ。区域はリージョンの縦の範囲 spacing - separation からはみ出さない
+// 区域の種類。複数のチャンクにまたがる施設の集まり。枠ごとに大きさを重みで1つ選び、
+// 余った縦の範囲から位置を選ぶ。区域は枠の縦の範囲 spacing - separation からはみ出さない
 #District: {
 	// 区域の種類の id。行の順が優先で、重なった後の種類の区域は出さない
 	id!: #EntityID
@@ -325,11 +325,11 @@ import (
 	name!: #EntityName
 	// 当選の間隔。チャンク数
 	spacing!: int & >=1
-	// 隣のリージョンの区域との最小の空き。チャンク数。同じ種類の区域どうしも南北に接しないよう1以上にし、区域の外をひと続きに保つ
+	// 隣の枠の区域との最小の空き。チャンク数。同じ種類の区域どうしも南北に接しないよう1以上にし、区域の外をひと続きに保つ
 	separation!: int & >=1
 	// 大きさの候補。区域ごとに重みで1つ選ぶ
 	sizes!: [...#DistrictSize] & [_, ...]
-	// 区域の高さはリージョンの縦の範囲 spacing - separation に収まる。収まらないと位置を引く範囲が空になる
+	// 区域の高さは枠の縦の範囲 spacing - separation に収まる。収まらないと位置を引く範囲が空になる
 	sizes_fit: [for s in sizes {s.h & <=(spacing - separation)}] @rawgen(-)
 	// 地区の並べ方
 	pattern!: #DistrictPattern
@@ -361,24 +361,18 @@ import (
 		landmark_ref: _facilityIDs[landmark] @rawgen(-)
 	}
 
-	// 区域の北の端の危険度がこの値以上のときだけ区域を出す。省けば浅い所から出す
-	minDanger?: #DangerLevel & >=1
-	// 区域の北の端の危険度がこの値以下のときだけ区域を出す。省けば深い所まで出す。危険度は深さに応じて上限なく上がるので、100を書いても省いたのと同じにはならない
-	maxDanger?: #DangerLevel & >=1
-	// minDanger があるときだけ maxDanger に下限を足す。逆転した行は maxDanger の位置で落ちる
-	if minDanger != _|_ {
-		maxDanger?: >=minDanger @rawgen(-)
-	}
+	// 区域を挑戦の中で一度だけ出す。出す判定を通る当選のうち、一番南の1つだけを置く
+	once?: bool
 }
 
-// 区域でない地物の置き方。南北に spacing チャンクのリージョンごとに1つの当選を置き、隣のリージョンの当選と separation チャンク以上離す。
-// 集落は spacing をリージョンの行数にだけ使い、置く所は道の計画が決める
+// 区域でない地物の置き方。南北に spacing チャンクの枠ごとに1つの当選を置き、隣の枠の当選と separation チャンク以上離す。
+// 集落は spacing を枠の行数にだけ使い、置く所は道の計画が決める
 #PointFeature: {
 	// 地物の種類
 	id!: #PointFeatureKind
 	// 当選の間隔。チャンク数
 	spacing!: int & >=2
-	// 隣のリージョンの当選との最小の空き。チャンク数。集落では使わない
+	// 隣の枠の当選との最小の空き。チャンク数。集落では使わない
 	separation!: int & >=0 & <spacing
 	// 乱数の種を地物ごとにずらす値。行ごとに違う値にする。変えると同じ run の seed でも別の世界になる
 	salt!: int & >=1
@@ -395,7 +389,7 @@ import (
 	tile_ref: _tileIDs[tile] @rawgen(-)
 	// 道の幅。タイル数
 	width!: int & >=1
-	// 計画区間の行数。チャンク数。集落のリージョンの行数で割り切れる値にし、集落のリージョンが計画区間の境目をまたがないようにする
+	// 計画区間の行数。チャンク数。集落の枠の行数で割り切れる値にし、集落の枠が計画区間の境目をまたがないようにする
 	spanRows!: int & >=1
 }
 
@@ -1190,12 +1184,36 @@ import (
 	weight!: int32 & >=1
 }
 
-// 原野の点在ランドマーク1種。施設の絵で描く施設を、原野のランドマークの当選チャンクに置く
-#Landmark: {
-	// 原野に置く施設の id。地図の記号もこの id で引く
-	id!:    #EntityID
-	id_ref: _facilityIDs[id] @rawgen(-)
-	// 原野のランドマークの当選チャンクで、この施設を引く重み
+// 北への旅を危険度で区切った土地。出す区域・目印・散布・寒さを決める。危険度の範囲が同じ行は1つの段で、
+// 挑戦ごとに段から1つを重みで引く
+#Region: {
+	id!: #EntityID
+	// 受け持つ危険度の下端。区域の北の端とチャンクの北の端の危険度で比べる
+	minDanger!: #DangerLevel & >=1
+	// 受け持つ危険度の上端。省けば果てまで受け持つ
+	maxDanger?: #DangerLevel & >=minDanger
+	// 同じ段の行から1つを引くときの重み
+	weight!: int32 & >=1
+	// 出してよい区域。ここに無い区域は、このリージョンでは出ない
+	districts!:    [...#EntityID] & [_, ...]
+	districts_ref: [for d in districts {_districtIDs[d]}] @rawgen(-)
+	// 原野の目印と重み
+	landmarks!: [...#RegionLandmark] & [_, ...]
+	// 道から離れた野と道沿いの散布
+	wild!:        #EntityID
+	wild_ref:     _scatterZoneIDs[wild]     @rawgen(-)
+	roadside!:    #EntityID
+	roadside_ref: _scatterZoneIDs[roadside] @rawgen(-)
+	// 緯度の寒さに足す℃。同じ段の候補どうしで寒さに差をつけるときだけ使う。段どうしの北ほど寒い順は緯度の寒さが受け持つ
+	coldOffset?: int32 & <=0
+}
+
+// リージョンの原野に置く目印1種。施設の絵で描く施設を、目印の当選チャンクに置く
+#RegionLandmark: {
+	// 置く施設の id。地図の記号もこの id で引く
+	landmark!:    #EntityID
+	landmark_ref: _facilityIDs[landmark] @rawgen(-)
+	// 目印の当選チャンクで、この施設を引く重み
 	weight!: int32 & >=1
 }
 
@@ -1480,7 +1498,7 @@ import (
 	facilities?:       [...#Facility]
 	districts?:        [...#District]
 	pointFeatures?:    [...#PointFeature]
-	landmarks?:        [...#Landmark]
+	regions?:          [...#Region]
 	remains?:          [...#Remains]
 	decors?:           [...#Decor]
 	crashSites?:       [...#CrashSite]
@@ -1534,7 +1552,7 @@ import (
 	dialogues?:        [...#Dialogue]
 	road?:             #Road
 
-	// 計画区間の行数は集落のリージョンの行数で割り切れる。割り切れないと、境目をまたぐリージョンに両側の計画区間が集落を1つずつ置く
+	// 計画区間の行数は集落の枠の行数で割り切れる。割り切れないと、境目をまたぐ枠に両側の計画区間が集落を1つずつ置く
 	roadSpanRows_divisible: {if road != _|_ for f in pointFeatures if f.id == "settlement" {(f.id): 0 & mod(road.spanRows, f.spacing)}} @rawgen(-)
 
 	// id は表ごとに一意にする。重複すると同じ id に別の行番号が入り、値が食い違う
@@ -1547,7 +1565,7 @@ import (
 	materialIds_unique:       {for i, x in materials {(x.id): i}}          @rawgen(-)
 	foliageEffectIds_unique:  {for i, x in foliageEffects {(x.id): i}}     @rawgen(-)
 	districtIds_unique:       {for i, x in districts {(x.id): i}}          @rawgen(-)
-	landmarkIds_unique:       {for i, x in landmarks {(x.id): i}}          @rawgen(-)
+	regionIds_unique:         {for i, x in regions {(x.id): i}}            @rawgen(-)
 	remainsIds_unique:        {for i, x in remains {(x.id): i}}            @rawgen(-)
 	decorIds_unique:          {for i, x in decors {(x.id): i}}             @rawgen(-)
 	scatterZoneIds_unique:    {for i, x in scatterZones {(x.id): i}}       @rawgen(-)
@@ -1708,7 +1726,7 @@ import (
 // 感覚。命中率と回避率に影響する
 #Sensation: int & >=-100 & <=100
 
-// 道の脇に建つ集落1種。道の計画が集落のリージョンごとに道に接するチャンクを1つ選び、そこで weight の比で種類を選んで、
+// 道の脇に建つ集落1種。道の計画が集落の枠ごとに道に接するチャンクを1つ選び、そこで weight の比で種類を選んで、
 // チャンクの中央に施設 facility の絵を扉が道の側を向く向きで置く。id は地図の記号の id を兼ねる。行の順に重みを積む
 #Settlement: {
 	id!:          #EntityID

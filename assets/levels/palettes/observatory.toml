@@ -1,0 +1,127 @@
+[palette]
+id = "observatory"
+description = "北の果ての観測基地"
+
+[palette.terrain]
+"#" = "wall_concrete_3"
+"," = "ground"
+"=" = "pavement"
+"." = "floor_tile"
+"_" = "floor_concrete"
+"s" = "snow"
+
+[palette.props."+"]
+tile = "floor_tile"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_tile"
+id = "window"
+
+[palette.props."f"]
+tile = "ground"
+id = "fence"
+
+[palette.props."M"]
+tile = "ground"
+id = "radio_mast"
+
+[palette.props."I"]
+tile = "ground"
+id = "gauge_machine"
+
+[palette.props."Y"]
+tile = "ground"
+id = "generator_yellow"
+
+[palette.props."G"]
+tile = "floor_tile"
+id = "gauge_machine"
+
+[palette.props."g"]
+tile = "floor_tile"
+candidates = [{ id = "generator_green", weight = 1 }, { id = "generator_yellow", weight = 1 }]
+
+[palette.props."c"]
+tile = "floor_tile"
+id = "radio_console"
+lootTable = "power_control"
+
+[palette.props."C"]
+tile = "floor_tile"
+id = "control_panel"
+lootTable = "power_control"
+
+[palette.props."S"]
+tile = "floor_tile"
+id = "server_rack"
+
+[palette.props."k"]
+tile = "floor_tile"
+id = "desktop_pc"
+
+[palette.props."d"]
+tile = "floor_tile"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."h"]
+tile = "floor_tile"
+id = "chair"
+
+[palette.props."W"]
+tile = "floor_tile"
+id = "whiteboard"
+
+[palette.props."l"]
+tile = "floor_tile"
+id = "locker"
+lootTable = "house_closet"
+
+[palette.props."b"]
+tile = "floor_tile"
+id = "bed"
+
+[palette.props."t"]
+tile = "floor_tile"
+id = "table"
+
+[palette.props."K"]
+tile = "floor_tile"
+id = "kitchen_sink"
+
+[palette.props."R"]
+tile = "floor_tile"
+id = "refrigerator"
+lootTable = "pantry"
+
+[palette.props."F"]
+tile = "floor_tile"
+id = "brazier"
+
+[palette.props."n"]
+tile = "floor_tile"
+id = "sofa"
+
+[palette.props."x"]
+tile = "floor_concrete"
+id = "wooden_crate"
+lootTable = "depot_storage"
+
+[palette.props."X"]
+tile = "ground"
+id = "wooden_crate"
+lootTable = "depot_storage"
+
+[palette.items."o"]
+itemGroup = "electronic_parts"
+tile = "floor_tile"
+chance = 40
+
+[palette.beings."z"]
+tile = "floor_tile"
+chance = 35
+
+[palette.beings."y"]
+tile = "ground"
+chance = 35

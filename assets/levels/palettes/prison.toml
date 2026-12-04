@@ -1,0 +1,143 @@
+[palette]
+id = "prison"
+description = "刑務所"
+
+[palette.terrain]
+"#" = "wall_concrete_3"
+"," = "ground"
+"=" = "pavement"
+"." = "floor_concrete"
+"_" = "floor_linoleum"
+
+[palette.props."+"]
+tile = "floor_concrete"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_concrete"
+id = "window"
+
+[palette.props."F"]
+tile = "ground"
+id = "fence"
+
+[palette.props."G"]
+tile = "pavement"
+id = "fence"
+
+[palette.props."b"]
+tile = "floor_concrete"
+id = "bed"
+
+[palette.props."o"]
+tile = "floor_concrete"
+id = "toilet"
+
+[palette.props."i"]
+tile = "floor_concrete"
+id = "sink"
+
+[palette.props."d"]
+tile = "floor_concrete"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."h"]
+tile = "floor_concrete"
+id = "chair"
+
+[palette.props."p"]
+tile = "floor_concrete"
+id = "desktop_pc"
+
+[palette.props."L"]
+tile = "floor_concrete"
+id = "locker"
+lootTable = "military_locker"
+
+[palette.props."c"]
+tile = "floor_concrete"
+id = "closet"
+lootTable = "house_closet"
+
+[palette.props."A"]
+tile = "floor_concrete"
+id = "gun_rack"
+lootTable = "military_armory"
+
+[palette.props."a"]
+tile = "floor_concrete"
+id = "ammo_crate"
+lootTable = "ammo_crate"
+
+[palette.props."T"]
+tile = "floor_concrete"
+id = "table"
+
+[palette.props."k"]
+tile = "floor_concrete"
+id = "kitchen_sink"
+
+[palette.props."f"]
+tile = "floor_concrete"
+id = "refrigerator"
+lootTable = "pantry"
+
+[palette.props."D"]
+tile = "floor_concrete"
+id = "dish_shelf"
+lootTable = "house_kitchen"
+
+[palette.props."W"]
+tile = "floor_concrete"
+id = "washing_machine"
+
+[palette.props."l"]
+tile = "floor_concrete"
+id = "laundry"
+
+[palette.props."n"]
+tile = "ground"
+id = "bench"
+
+[palette.props."t"]
+tile = "ground"
+id = "table"
+
+[palette.props."V"]
+tile = "ground"
+id = "vaulting_box"
+
+[palette.props."q"]
+tile = "ground"
+id = "old_lamp"
+
+[palette.props."Q"]
+tile = "pavement"
+id = "old_lamp"
+
+[palette.props."B"]
+tile = "ground"
+candidates = [{ id = "red_drum", weight = 1 }, { id = "green_drum", weight = 2 }]
+
+[palette.props."S"]
+tile = "ground"
+id = "construction_sign"
+
+[palette.beings."z"]
+tile = "floor_concrete"
+chance = 35
+
+[palette.beings."y"]
+tile = "ground"
+chance = 35
+
+[palette.items."e"]
+itemGroup = "clothing"
+tile = "floor_concrete"
+chance = 40
+
+[palette.items."m"]
+itemGroup = "food"
+tile = "floor_concrete"
+chance = 40

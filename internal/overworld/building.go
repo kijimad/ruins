@@ -35,7 +35,7 @@ type buildingLot struct {
 // lotsOf は区域 r を建物の区画で埋める。左上のチャンクから順に、未割り当てのチャンクの地区で施設を引き、
 // 施設の大きさの候補を重みで引く。区画は同じ地区で未割り当てのチャンクだけに収まるまで小さくする。入口のチャンクが湖に接する区画は、その向きを持つ。
 // 施設の深さの足切りには、深さの起点の行 spawnRow から測った区域の北の端の危険度を使う。区域の中で足切りを揃えるため、チャンクごとには測らない
-func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtRegion, spawnRow consts.Chunk) []buildingLot {
+func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow consts.Chunk) []buildingLot {
 	danger := query.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y))
 	facilities := map[string]rawschema.Facility{}
 	for _, f := range raw.PtrSlice(raws.Facilities) {
@@ -109,7 +109,7 @@ func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtRegion, spawnRow con
 
 // landmarkLot は区域の主の施設 f を、施設が建つ地区の真ん中へ置く区画を返す。大きさは候補のうち一番大きい面積から順に、候補が無ければ 1×1 で、
 // 地区に収まるものを選ぶ。真ん中に建てられなければ、同じ順の大きさで真ん中に一番近い建てられる区画に置き、同じ近さなら北の、次に西の区画を選ぶ。区域の作りがその地区を割り振らないか、どの大きさの候補も入らなければ置かない
-func landmarkLot(r districtRegion, f rawschema.Facility, fits func(x, y, w, h consts.Chunk, z rawschema.ZoneId) bool) (consts.Coord[consts.Chunk], consts.Chunk, consts.Chunk, bool) {
+func landmarkLot(r districtSite, f rawschema.Facility, fits func(x, y, w, h consts.Chunk, z rawschema.ZoneId) bool) (consts.Coord[consts.Chunk], consts.Chunk, consts.Chunk, bool) {
 	for _, fz := range f.Zones {
 		var cells []consts.Coord[consts.Chunk]
 		for y := range r.h {
@@ -155,12 +155,12 @@ func landmarkLot(r districtRegion, f rawschema.Facility, fits func(x, y, w, h co
 }
 
 // builds は区域の中の座標 l に施設を建てるかを返す
-func (r districtRegion) builds(l consts.Coord[consts.Chunk]) bool {
+func (r districtSite) builds(l consts.Coord[consts.Chunk]) bool {
 	return r.buildSet()[l]
 }
 
 // buildSet は区域の中で施設を建てる座標の集合を返す。湖と、施設の数を絞った層で選ばれなかったチャンクは自然の地面にする。
-func (r districtRegion) buildSet() map[consts.Coord[consts.Chunk]]bool {
+func (r districtSite) buildSet() map[consts.Coord[consts.Chunk]]bool {
 	set := map[consts.Coord[consts.Chunk]]bool{}
 	chosen := map[int][]consts.Coord[consts.Chunk]{}
 	for y := range r.h {
@@ -187,7 +187,7 @@ func (r districtRegion) buildSet() map[consts.Coord[consts.Chunk]]bool {
 }
 
 // lotChunks は層 i のチャンクのうち、施設を建てる n チャンクを返す。道の来る南の辺の中央に近い順に選び、同じ近さなら区域の seed で並べる
-func (r districtRegion) lotChunks(i, n int) []consts.Coord[consts.Chunk] {
+func (r districtSite) lotChunks(i, n int) []consts.Coord[consts.Chunk] {
 	var cs []consts.Coord[consts.Chunk]
 	for y := range r.h {
 		for x := range r.w {

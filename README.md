@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| draft | [北へ順に並ぶリージョンを作り、最後まで遊ぶ区域と施設を揃える](docs/design/261205001849.md) | 0/13 | worldgen, gamedesign |
+| | No open documents | | |
 
 
 ## References

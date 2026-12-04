@@ -22,12 +22,12 @@ var (
 	}
 )
 
-func TestRealData_HasLandmarks(t *testing.T) {
+func TestRealData_HasRegions(t *testing.T) {
 	t.Parallel()
 
 	master, err := LoadFromFile("metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
-	require.NotEmpty(t, PtrSlice(master.Landmarks), "overworld 生成が要求するので実 raw.toml は landmarks を持つべき")
+	require.NotEmpty(t, PtrSlice(master.Regions), "区域・目印・散布を決めるので実 raw.toml は regions を持つべき")
 }
 
 func TestRealData_HasCrashSites(t *testing.T) {
@@ -406,7 +406,7 @@ func TestValidateDistricts(t *testing.T) {
 		return rawschema.Raws{Districts: &[]rawschema.District{{Id: "town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers, Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}, {W: 5, H: h, Weight: 1}}}}}
 	}
 	require.NoError(t, validateDistricts(district(5)), "高さが spacing - separation ちょうどなら収まる")
-	require.ErrorIs(t, validateDistricts(district(6)), errDistrictSizeOutOfRegion)
+	require.ErrorIs(t, validateDistricts(district(6)), errDistrictSizeOutOfSlot)
 
 	campus := func(h int) rawschema.Raws {
 		return rawschema.Raws{Districts: &[]rawschema.District{{Id: "lab_campus", Spacing: 30, Separation: 4, Pattern: rawschema.DistrictPatternRows, Layers: rowsLayers, Fence: new(rawschema.EntityID("fence")), Sizes: []rawschema.DistrictSize{{W: 7, H: h, Weight: 1}}}}}
@@ -459,7 +459,7 @@ func TestSchema_抽選重みは1以上(t *testing.T) {
 		wantPath string
 	}{
 		{"施設の地区重みが0", func(r *rawschema.Raws) { (*r.Facilities)[0].Zones[0].Weight = 0 }, "facilities.0.zones.0.weight"},
-		{"ランドマークの重みが0", func(r *rawschema.Raws) { (*r.Landmarks)[0].Weight = 0 }, "landmarks.0.weight"},
+		{"リージョンの目印の重みが0", func(r *rawschema.Raws) { (*r.Regions)[0].Landmarks[0].Weight = 0 }, "regions.0.landmarks.0.weight"},
 		{"散布 prop の重みが0", func(r *rawschema.Raws) { (*r.ScatterZones)[0].Entries[0].Weight = 0 }, "scatterZones.0.entries.0.weight"},
 	}
 	for _, c := range cases {
@@ -503,7 +503,7 @@ func TestValidateRules_各検証の失敗を伝播する(t *testing.T) {
 		{
 			name:    "区域の大きさがリージョンに収まらない",
 			raws:    rawschema.Raws{Districts: &[]rawschema.District{{Id: "town", Spacing: 3, Separation: 2, Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}}}}},
-			wantErr: errDistrictSizeOutOfRegion,
+			wantErr: errDistrictSizeOutOfSlot,
 		},
 		{
 			name:    "地図記号が1文字でない",
@@ -591,15 +591,13 @@ func TestValidateMapGlyphReferences(t *testing.T) {
 			raws: rawschema.Raws{Facilities: &[]rawschema.Facility{{Id: "hospital"}}},
 		},
 		{
-			name: "施設・ランドマーク・集落の記号が揃っていれば通る",
+			name: "施設・集落の記号が揃っていれば通る",
 			raws: rawschema.Raws{
 				MapGlyphs: &[]rawschema.MapGlyph{
 					{Id: "hospital", Glyph: "H"},
-					{Id: "tower", Glyph: "T"},
 					{Id: "village", Glyph: "V"},
 				},
 				Facilities:  &[]rawschema.Facility{{Id: "hospital"}},
-				Landmarks:   &[]rawschema.Landmark{{Id: "tower"}},
 				Settlements: &[]rawschema.Settlement{{Id: "village"}},
 			},
 		},
@@ -629,14 +627,6 @@ func TestValidateMapGlyphReferences(t *testing.T) {
 			wantErr: errMapGlyphMissing,
 		},
 		{
-			name: "ランドマークに記号が無いとエラー",
-			raws: rawschema.Raws{
-				MapGlyphs: &[]rawschema.MapGlyph{{Id: "hospital", Glyph: "H"}},
-				Landmarks: &[]rawschema.Landmark{{Id: "tower"}},
-			},
-			wantErr: errMapGlyphMissing,
-		},
-		{
 			name: "集落に記号が無いとエラー",
 			raws: rawschema.Raws{
 				MapGlyphs:   &[]rawschema.MapGlyph{{Id: "hospital", Glyph: "H"}},
@@ -649,6 +639,131 @@ func TestValidateMapGlyphReferences(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			err := validateMapGlyphReferences(tt.raws)
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+		})
+	}
+}
+
+func TestValidateRegions(t *testing.T) {
+	t.Parallel()
+
+	regions := func(rows ...rawschema.Region) *[]rawschema.Region { return &rows }
+	districts := func(ids ...rawschema.EntityID) *[]rawschema.District {
+		out := make([]rawschema.District, len(ids))
+		for i, id := range ids {
+			out[i] = rawschema.District{Id: id}
+		}
+		return &out
+	}
+	once := func(ds *[]rawschema.District) *[]rawschema.District {
+		(*ds)[0].Once = new(true)
+		return ds
+	}
+	tests := []struct {
+		name    string
+		raws    rawschema.Raws
+		wantErr error
+	}{
+		{
+			name: "リージョンの表が無ければ問わない",
+			raws: rawschema.Raws{Districts: districts("town")},
+		},
+		{
+			name: "段が危険度1から隙間なく続き、一番北の段だけ範囲を省けば通る",
+			raws: rawschema.Raws{
+				Districts: once(districts("launch", "town", "farm")),
+				Regions: regions(
+					rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.EntityID{"town"}},
+					rawschema.Region{Id: "b", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.EntityID{"farm"}},
+					rawschema.Region{Id: "c", MinDanger: 4, Districts: []rawschema.EntityID{"launch"}},
+				),
+			},
+		},
+		{
+			name: "危険度1から始まらなければエラー",
+			raws: rawschema.Raws{
+				Districts: districts("town"),
+				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 2, Districts: []rawschema.EntityID{"town"}}),
+			},
+			wantErr: errRegionStageGap,
+		},
+		{
+			name: "段の間に隙間があればエラー",
+			raws: rawschema.Raws{
+				Districts: districts("town"),
+				Regions: regions(
+					rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.EntityID{"town"}},
+					rawschema.Region{Id: "b", MinDanger: 5, Districts: []rawschema.EntityID{"town"}},
+				),
+			},
+			wantErr: errRegionStageGap,
+		},
+		{
+			name: "範囲が重なればエラー",
+			raws: rawschema.Raws{
+				Districts: districts("town"),
+				Regions: regions(
+					rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.EntityID{"town"}},
+					rawschema.Region{Id: "b", MinDanger: 3, Districts: []rawschema.EntityID{"town"}},
+				),
+			},
+			wantErr: errRegionStageGap,
+		},
+		{
+			name: "一番北の段が範囲を持てばエラー",
+			raws: rawschema.Raws{
+				Districts: districts("town"),
+				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.EntityID{"town"}}),
+			},
+			wantErr: errRegionStageOpen,
+		},
+		{
+			name: "どのリージョンにも入らない区域があればエラー",
+			raws: rawschema.Raws{
+				Districts: districts("town", "farm"),
+				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 1, Districts: []rawschema.EntityID{"town"}}),
+			},
+			wantErr: errDistrictWithoutRegion,
+		},
+		{
+			name: "一度だけ出る区域が先頭の行に無ければエラー",
+			raws: rawschema.Raws{
+				Districts: &[]rawschema.District{{Id: "town"}, {Id: "launch", Once: new(true)}},
+				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 1, Districts: []rawschema.EntityID{"town", "launch"}}),
+			},
+			wantErr: errOnceDistrict,
+		},
+		{
+			name: "一度だけ出る区域が一番北でない段にもあればエラー",
+			raws: rawschema.Raws{
+				Districts: once(districts("launch", "town")),
+				Regions: regions(
+					rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.EntityID{"town", "launch"}},
+					rawschema.Region{Id: "b", MinDanger: 4, Districts: []rawschema.EntityID{"launch"}},
+				),
+			},
+			wantErr: errOnceDistrict,
+		},
+		{
+			name: "一度だけ出る区域が一番北の段の片方のリージョンに無ければエラー",
+			raws: rawschema.Raws{
+				Districts: once(districts("launch", "town")),
+				Regions: regions(
+					rawschema.Region{Id: "a", MinDanger: 1, Districts: []rawschema.EntityID{"launch"}},
+					rawschema.Region{Id: "b", MinDanger: 1, Districts: []rawschema.EntityID{"town"}},
+				),
+			},
+			wantErr: errOnceDistrict,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			err := validateRegions(tt.raws)
 			if tt.wantErr == nil {
 				require.NoError(t, err)
 				return

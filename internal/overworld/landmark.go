@@ -6,23 +6,27 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/maptemplate"
-	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/query"
 )
 
-// 点在ランドマークは、集落や市街地の無い原野に小さな景色の変化を置く地物。raw の landmarks から
+// 点在ランドマークは、集落や市街地の無い原野に小さな景色の変化を置く地物。チャンクの行が属するリージョンの目印から
 // 出現重みで決定的に選び、探索の単調さを崩す。
 
-// landmarkKindAt は当選チャンクに置くランドマークの施設の id を出現重みで抽選する。
-func landmarkKindAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk]) string {
-	lms := raw.PtrSlice(raws.Landmarks)
-	i, ok := consts.Pick(consts.HashRoll(consts.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindLandmark).Salt, c.X, c.Y)), lms, func(l rawschema.Landmark) float64 { return float64(l.Weight) })
+// landmarkKindAt は当選チャンクに置くランドマークの施設の id を、行が属するリージョンの目印の重みで抽選する。
+// 行が属するリージョンが無ければ ok=false
+func landmarkKindAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], spawnRow consts.Chunk) (string, bool) {
+	reg := query.RegionsOf(raws, runSeed).At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, c.Y)))
+	if reg == nil {
+		return "", false
+	}
+	i, ok := consts.Pick(consts.HashRoll(consts.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindLandmark).Salt, c.X, c.Y)), reg.Landmarks, func(l rawschema.RegionLandmark) float64 { return float64(l.Weight) })
 	if !ok {
-		// スキーマの weight>=1 と TestRealData_HasLandmarks が候補の存在を保証する
+		// リージョンが目印を1つ以上持ち、重みが1以上であることを raw のスキーマが保証する
 		panic("landmarkKindAt: no landmark to pick")
 	}
-	return lms[i].Id
+	return reg.Landmarks[i].Landmark, true
 }
 
 // wildernessLandmarkFeature は自然の点在ランドマークの feature 実装。
@@ -58,7 +62,7 @@ func (wildernessLandmarkFeature) place(world w.World, runSeed uint64, c consts.C
 	seed := consts.Mix2D(runSeed^placementOf(world.Resources.RawMaster, rawschema.PointFeatureKindLandmark).Salt, c.X, c.Y)
 	// ストリーム 0 は絵と原点の抽選。spawnFacility が戦利品と敵に使う 0x4 と 0x5 と分ける
 	rng := rand.New(rand.NewPCG(seed, 0))
-	fac := landmarkKindAt(world.Resources.RawMaster, runSeed, c)
+	fac, _ := landmarkKindAt(world.Resources.RawMaster, runSeed, c, spawnRow)
 	cells, err := planFacility(loader, fac, rng.Uint64(), rng)
 	if err != nil {
 		return fmt.Errorf("failed to plan landmark %q: %w", fac, err)

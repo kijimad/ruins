@@ -13,10 +13,10 @@ func TestPlacementAt(t *testing.T) {
 
 	p := overworld.Placement{Spacing: 8, Separation: 2, Salt: 0x99}
 
-	// winners は cols 列・regions リージョン(Y方向)ぶんを走査し、当選チャンクを返す
-	winners := func(cols consts.Chunk, regions int) []consts.Coord[consts.Chunk] {
+	// winners は cols 列・slots 個の枠ぶんを走査し、当選チャンクを返す
+	winners := func(cols consts.Chunk, slots int) []consts.Coord[consts.Chunk] {
 		var got []consts.Coord[consts.Chunk]
-		for y := consts.Chunk(0); y < p.Spacing*consts.Chunk(regions); y++ {
+		for y := consts.Chunk(0); y < p.Spacing*consts.Chunk(slots); y++ {
 			for x := range cols {
 				c := consts.Coord[consts.Chunk]{X: x, Y: y}
 				if p.At(42, c, cols) {
@@ -27,12 +27,12 @@ func TestPlacementAt(t *testing.T) {
 		return got
 	}
 
-	t.Run("各リージョンにちょうど1つ当選する", func(t *testing.T) {
+	t.Run("各枠にちょうど1つ当選する", func(t *testing.T) {
 		t.Parallel()
 		got := winners(3, 10)
-		assert.Len(t, got, 10, "10リージョンで当選は10チャンク")
+		assert.Len(t, got, 10, "10の枠で当選は10チャンク")
 		for i, c := range got {
-			assert.Equal(t, consts.Chunk(i), c.Y/p.Spacing, "当選 %v は自リージョン内にある", c)
+			assert.Equal(t, consts.Chunk(i), c.Y/p.Spacing, "当選 %v は自分の枠の中にある", c)
 		}
 	})
 
@@ -48,7 +48,7 @@ func TestPlacementAt(t *testing.T) {
 	t.Run("列数1の帯でも当選が帯内に出る", func(t *testing.T) {
 		t.Parallel()
 		got := winners(1, 10)
-		assert.Len(t, got, 10, "列数1でも各リージョンに1つ当選する")
+		assert.Len(t, got, 10, "列数1でも各枠に1つ当選する")
 		for _, c := range got {
 			assert.Equal(t, consts.Chunk(0), c.X, "列数1では当選列は0になる")
 		}

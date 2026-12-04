@@ -1,0 +1,111 @@
+[[chunk]]
+name = "20x20_tank_farm_four"
+facility = "tank_farm"
+weight = 100
+palettes = ["oil_terminal"]
+map = """
+ffffffff==ffffffffff
+f==================f
+f=VVVV======VVVV===f
+f=VVVV==M===VVVV===f
+f=VVVV======VVVV===f
+f=VVVV======VVVV=o=f
+f======y===========f
+f==M=========M=====f
+f==================f
+f=VVVV======VVVV===f
+f=VVVV==M===VVVV===f
+f=VVVV======VVVV===f
+f=VVVV======VVVV===f
+f==================f
+f=OO=QQ===#######==f
+f=========#cc.LL#==f
+f=====U===+.....#==f
+f=========#Yh..X#==f
+f=========#######==f
+ffffffffffffffff==ff
+"""
+
+[[chunk]]
+name = "20x20_tank_farm_loading"
+facility = "tank_farm"
+weight = 100
+palettes = ["oil_terminal"]
+map = """
+====================
+=ffffffffffffffffff=
+=f================f=
+=f=VVVVV==VVVVV===f=
+=f=VVVVV==VVVVV===f=
+=f=VVVVV==VVVVV=o=f=
+=f=VVVVV==VVVVV===f=
+=f=VVVVV==VVVVV===f=
+=f================f=
+=f=M==M==M==M=====f=
+=f================f=
+=f=OOO=OOO==y=====f=
+=f================f=
+=f=QQ=jj==========f=
+=f================f=
+=f=U==============f=
+=f================f=
+=ffffffff==ffffffff=
+====================
+=====o=======o======
+"""
+
+[[chunk]]
+name = "20x20_pump_house_main"
+facility = "pump_house"
+weight = 100
+palettes = ["oil_terminal"]
+map = """
+====================
+==O=O===========o===
+=#####+######w#####=
+=#................#=
+=#.gg..gg..gg..gg.#=
+=#.gg..gg..gg..gg.#=
+=#................#=
+=#mm..mm..z..mm..L#=
+=#......u........L#=
+=#######+#####+####=
+=#cc.SS.....#k~~~t#=
+=#........Yh#~~~~~#=
+=#cc..E..Yh.#######=
+=#L...XX..........#=
+=####w#####+#######=
+====================
+====j=j=====Q=Q=====
+====================
+=====o========o=====
+====================
+"""
+
+[[chunk]]
+name = "20x20_pump_house_small"
+facility = "pump_house"
+weight = 100
+palettes = ["oil_terminal"]
+map = """
+====================
+====================
+==M===M===M===M=====
+====================
+===#######+#######==
+===#gg..gg...gg..#==
+===#gg..gg...gg..#==
+===w......z......w==
+===#mm.....u...LL#==
+===#####+####+####==
+===#ccYh...#X.XXL#==
+===#.......#.....#==
+===#cc.E...#XX..L#==
+===###############==
+====================
+==O=O=O=============
+====================
+,,,,,,,,,,,,,,,,,,,,
+,,q,,,,,,,b,,,,,,q,,
+,,,,,,,,,,,,,,,,,,,,
+"""

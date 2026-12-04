@@ -1,0 +1,108 @@
+[palette]
+id = "hospital_block"
+description = "病院"
+
+[palette.terrain]
+"#" = "wall_concrete_1"
+"," = "ground"
+"=" = "pavement"
+"." = "floor_linoleum"
+"~" = "floor_tile"
+"_" = "smooth_white"
+
+[palette.props."+"]
+tile = "floor_linoleum"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_linoleum"
+id = "window"
+
+[palette.props."Q"]
+tile = "floor_linoleum"
+id = "reception_counter"
+
+[palette.props."d"]
+tile = "floor_linoleum"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."h"]
+tile = "floor_linoleum"
+id = "chair"
+
+[palette.props."n"]
+tile = "floor_linoleum"
+id = "bench"
+
+[palette.props."b"]
+tile = "floor_linoleum"
+id = "bed"
+
+[palette.props."I"]
+tile = "floor_linoleum"
+id = "iv_stand"
+
+[palette.props."K"]
+tile = "floor_linoleum"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
+
+[palette.props."L"]
+tile = "floor_linoleum"
+id = "locker"
+lootTable = "house_closet"
+
+[palette.props."S"]
+tile = "floor_linoleum"
+id = "stretcher"
+
+[palette.props."W"]
+tile = "floor_linoleum"
+id = "wheelchair"
+
+[palette.props."P"]
+tile = "floor_linoleum"
+id = "plant"
+
+[palette.props."O"]
+tile = "smooth_white"
+id = "exam_bed"
+
+[palette.props."M"]
+tile = "smooth_white"
+id = "medical_monitor"
+
+[palette.props."i"]
+tile = "smooth_white"
+id = "iv_stand"
+
+[palette.props."k"]
+tile = "smooth_white"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
+
+[palette.props."T"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.props."s"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.props."V"]
+tile = "pavement"
+id = "vending_machine"
+
+[palette.props."p"]
+tile = "ground"
+candidates = [{ id = "plant", weight = 2 }, { id = "bush", weight = 1 }]
+
+[palette.items."o"]
+itemGroup = "healing_item"
+tile = "floor_linoleum"
+chance = 35
+
+[palette.beings."z"]
+tile = "floor_linoleum"
+chance = 30

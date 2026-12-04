@@ -28,11 +28,12 @@ func TestGlyphInfo_凡例の全記号に色が設定されている(t *testing.T
 // findUrbanChunk は市街地の建物チャンクになる seed と座標を探す。
 func findUrbanChunk(t *testing.T, raws rawschema.Raws, rows consts.Chunk) (uint64, consts.Coord[consts.Chunk]) {
 	t.Helper()
+	cat := zoneCatalogFrom(raws)
 	for s := uint64(1); s < 500; s++ {
 		for y := range rows {
 			for x := range consts.Chunk(12) {
 				c := consts.Coord[consts.Chunk]{X: x, Y: y}
-				if _, ok := districtAt(raws, s, c, rows, 0); ok {
+				if r, ok := districtAt(raws, s, c, rows, 0); ok && urbanFacilityAt(raws, cat, r, c, 0) != "" {
 					return s, c
 				}
 			}

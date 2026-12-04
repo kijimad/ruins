@@ -1,0 +1,198 @@
+[palette]
+id = "factory_zone"
+description = "工場地帯"
+
+[palette.terrain]
+"#" = "wall_concrete_3"
+"," = "ground"
+"=" = "pavement"
+"." = "floor_concrete"
+"_" = "floor_linoleum"
+"~" = "floor_tile"
+
+[palette.props."+"]
+tile = "floor_concrete"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_concrete"
+id = "window"
+
+[palette.props."U"]
+tile = "floor_concrete"
+id = "furnace"
+
+[palette.props."M"]
+tile = "floor_concrete"
+id = "gauge_machine"
+
+[palette.props."m"]
+tile = "floor_concrete"
+id = "mixer"
+
+[palette.props."g"]
+tile = "floor_concrete"
+candidates = [{ id = "generator_green", weight = 1 }, { id = "generator_yellow", weight = 1 }]
+
+[palette.props."c"]
+tile = "floor_concrete"
+id = "control_panel"
+lootTable = "power_control"
+
+[palette.props."E"]
+tile = "floor_concrete"
+id = "electric_locker"
+
+[palette.props."I"]
+tile = "floor_concrete"
+id = "iron_shelf"
+
+[palette.props."X"]
+tile = "floor_concrete"
+id = "wooden_crate"
+lootTable = "depot_storage"
+
+[palette.props."J"]
+tile = "floor_concrete"
+id = "drawer_chest"
+lootTable = "farm_barn"
+
+[palette.props."L"]
+tile = "floor_concrete"
+id = "locker"
+lootTable = "office_storage"
+
+[palette.props."Y"]
+tile = "floor_concrete"
+id = "work_desk"
+
+[palette.props."h"]
+tile = "floor_concrete"
+id = "chair"
+
+[palette.props."F"]
+tile = "floor_concrete"
+id = "forklift"
+
+[palette.props."p"]
+tile = "floor_concrete"
+id = "pallet"
+
+[palette.props."r"]
+tile = "floor_concrete"
+id = "rubble"
+
+[palette.props."B"]
+tile = "floor_concrete"
+candidates = [{ id = "red_drum", weight = 1 }, { id = "green_drum", weight = 1 }, { id = "white_barrel", weight = 1 }]
+
+[palette.props."P"]
+tile = "floor_concrete"
+id = "poison_barrel"
+
+[palette.props."D"]
+tile = "floor_linoleum"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."d"]
+tile = "floor_linoleum"
+id = "chair"
+
+[palette.props."l"]
+tile = "floor_linoleum"
+id = "locker"
+lootTable = "office_storage"
+
+[palette.props."n"]
+tile = "floor_linoleum"
+id = "bench"
+
+[palette.props."v"]
+tile = "floor_linoleum"
+id = "vending_machine"
+
+[palette.props."S"]
+tile = "floor_linoleum"
+id = "server_rack"
+
+[palette.props."G"]
+tile = "floor_linoleum"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
+
+[palette.props."K"]
+tile = "floor_linoleum"
+id = "kitchen_sink"
+
+[palette.props."a"]
+tile = "floor_linoleum"
+id = "table"
+
+[palette.props."t"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.props."k"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.props."O"]
+tile = "pavement"
+candidates = [{ id = "red_drum", weight = 1 }, { id = "green_drum", weight = 1 }]
+
+[palette.props."V"]
+tile = "pavement"
+id = "white_barrel"
+
+[palette.props."Q"]
+tile = "pavement"
+id = "wooden_crate"
+lootTable = "depot_storage"
+
+[palette.props."j"]
+tile = "pavement"
+id = "pallet"
+
+[palette.props."e"]
+tile = "pavement"
+id = "rubble"
+
+[palette.props."A"]
+tile = "pavement"
+id = "debris"
+
+[palette.props."f"]
+tile = "pavement"
+id = "fence"
+
+[palette.props."o"]
+tile = "pavement"
+id = "old_lamp"
+
+[palette.props."q"]
+tile = "ground"
+id = "rock"
+
+[palette.props."b"]
+tile = "ground"
+id = "bush_dry"
+
+[palette.items."i"]
+itemGroup = "industrial_materials"
+tile = "floor_concrete"
+chance = 40
+repeat = [1, 2]
+
+[palette.items."u"]
+itemGroup = "fuel"
+tile = "floor_concrete"
+chance = 40
+
+[palette.beings."z"]
+tile = "floor_concrete"
+chance = 35
+
+[palette.beings."y"]
+tile = "pavement"
+chance = 35

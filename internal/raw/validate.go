@@ -13,7 +13,7 @@ import (
 
 var (
 	errZoneNoBaseFacility            = errors.New("zone has no base facility")
-	errDistrictSizeOutOfRegion       = errors.New("district size does not fit in its region")
+	errDistrictSizeOutOfSlot         = errors.New("district size does not fit in its slot")
 	errDistrictTooShort              = errors.New("district is shorter than its layers")
 	errDistrictLayers                = errors.New("district layers do not fit its pattern")
 	errDistrictWaterLayer            = errors.New("district water layer is not the core of rings")
@@ -44,6 +44,10 @@ var (
 	errBareHandsMissing              = errors.New("bare hands body attack is missing")
 	errRemedyTooWeak                 = errors.New("remedy potency is too low to speed recovery")
 	errRemedyNotTendable             = errors.New("remedy treats a condition that does not recover after tending")
+	errRegionStageGap                = errors.New("region stages are not contiguous from danger 1")
+	errRegionStageOpen               = errors.New("only the northmost region stage may omit maxDanger")
+	errDistrictWithoutRegion         = errors.New("district is in no region")
+	errOnceDistrict                  = errors.New("once district is misplaced")
 )
 
 // validateRules は行の間の決まりのうち、CUE のスキーマで書かないものを検証する。
@@ -51,6 +55,7 @@ func validateRules(raws rawschema.Raws) error {
 	validators := []func(rawschema.Raws) error{
 		validateDisassemblies,
 		validateDistricts,
+		validateRegions,
 		validateZoneBaseFacilities,
 		validateLakeFacilityFootprints,
 		validateLandmarkMinDanger,
@@ -70,8 +75,8 @@ func validateRules(raws rawschema.Raws) error {
 	return nil
 }
 
-// validateDistricts は区域の層が並べ方に合い、全ての大きさの候補が自分のリージョンの縦の範囲 spacing - separation に収まることを検証する。
-// 区域がリージョンからはみ出すと、チャンクを含む区域を1つのリージョンだけ見て決められなくなる。
+// validateDistricts は区域の層が並べ方に合い、全ての大きさの候補が自分の枠の縦の範囲 spacing - separation に収まることを検証する。
+// 区域が枠からはみ出すと、チャンクを含む区域を1つの枠だけ見て決められなくなる。
 // rows の区域は、行の数を書いた層を並べたうえで残りの行を占める層に1行以上を残す
 func validateDistricts(raws rawschema.Raws) error {
 	districts := PtrSlice(raws.Districts)
@@ -86,7 +91,7 @@ func validateDistricts(raws rawschema.Raws) error {
 		}
 		for _, size := range d.Sizes {
 			if size.H > d.Spacing-d.Separation {
-				return fmt.Errorf("district %q size %dx%d, spacing %d, separation %d: %w", d.Id, size.W, size.H, d.Spacing, d.Separation, errDistrictSizeOutOfRegion)
+				return fmt.Errorf("district %q size %dx%d, spacing %d, separation %d: %w", d.Id, size.W, size.H, d.Spacing, d.Separation, errDistrictSizeOutOfSlot)
 			}
 			if d.Pattern == rawschema.DistrictPatternRows && size.H < fixed+1 {
 				return fmt.Errorf("district %q size %dx%d, layer rows %d: %w", d.Id, size.W, size.H, fixed, errDistrictTooShort)
@@ -313,7 +318,6 @@ func validateMapGlyphReferences(raws rawschema.Raws) error {
 		ids  []string
 	}{
 		{"facility", rowIDs(PtrSlice(raws.Facilities), func(f rawschema.Facility) string { return f.Id })},
-		{"landmark", rowIDs(PtrSlice(raws.Landmarks), func(l rawschema.Landmark) string { return l.Id })},
 		{"settlement", rowIDs(PtrSlice(raws.Settlements), func(s rawschema.Settlement) string { return s.Id })},
 	}
 	for _, o := range owners {
@@ -567,6 +571,97 @@ func validateFlatShapes(raws rawschema.Raws) error {
 	for i := range decors {
 		if err := check(decors[i].Id, decors[i].SpriteRender); err != nil {
 			return err
+		}
+	}
+	return nil
+}
+
+// RegionStage は危険度の範囲が同じリージョンの行の集まり。挑戦ごとにこの中から1つを引く
+type RegionStage struct {
+	MinDanger consts.Danger
+	// MaxDanger は nil なら果てまで受け持つ
+	MaxDanger *consts.Danger
+	Regions   []*rawschema.Region
+}
+
+// RegionStages はリージョンの行を、範囲が同じ行の段にまとめて南から順に返す
+func RegionStages(raws rawschema.Raws) []RegionStage {
+	var out []RegionStage
+	regions := PtrSlice(raws.Regions)
+	for i := range regions {
+		r := &regions[i]
+		lo := consts.Danger(r.MinDanger)
+		var hi *consts.Danger
+		if r.MaxDanger != nil {
+			v := consts.Danger(*r.MaxDanger)
+			hi = &v
+		}
+		j := slices.IndexFunc(out, func(st RegionStage) bool {
+			return st.MinDanger == lo && (st.MaxDanger == nil) == (hi == nil) && (hi == nil || *st.MaxDanger == *hi)
+		})
+		if j < 0 {
+			out = append(out, RegionStage{MinDanger: lo, MaxDanger: hi})
+			j = len(out) - 1
+		}
+		out[j].Regions = append(out[j].Regions, r)
+	}
+	slices.SortFunc(out, func(a, b RegionStage) int { return int(a.MinDanger - b.MinDanger) })
+	return out
+}
+
+// validateRegions はリージョンの段が危険度1から隙間なく続き、範囲を省いた段が一番北の1つだけで、どの区域もどれかの
+// リージョンに入ることを検証する。一度だけ出る区域は0か1つで、区域の行の先頭にあり、一番北の段の全てのリージョンに
+// 入り、ほかの段には入らない。先頭でないと先にある種類に消され、一番北の段の片方にしか無いと脱出の区域が無い挑戦が起きる
+func validateRegions(raws rawschema.Raws) error {
+	stages := RegionStages(raws)
+	if len(stages) == 0 {
+		return nil
+	}
+	next := consts.MinDanger
+	for i, st := range stages {
+		if st.MinDanger != next {
+			return fmt.Errorf("region stage from danger %d, want %d: %w", st.MinDanger, next, errRegionStageGap)
+		}
+		if st.MaxDanger == nil {
+			if i != len(stages)-1 {
+				return fmt.Errorf("region stage from danger %d: %w", st.MinDanger, errRegionStageOpen)
+			}
+			break
+		}
+		next = *st.MaxDanger + 1
+	}
+	if stages[len(stages)-1].MaxDanger != nil {
+		return fmt.Errorf("northmost region stage ends at danger %d: %w", *stages[len(stages)-1].MaxDanger, errRegionStageOpen)
+	}
+
+	districts := PtrSlice(raws.Districts)
+	for i := range districts {
+		d := &districts[i]
+		inStage := make([]bool, len(stages))
+		for si, st := range stages {
+			for _, r := range st.Regions {
+				if slices.Contains(r.Districts, d.Id) {
+					inStage[si] = true
+				}
+			}
+		}
+		if !slices.Contains(inStage, true) {
+			return fmt.Errorf("district %q: %w", d.Id, errDistrictWithoutRegion)
+		}
+		if d.Once == nil || !*d.Once {
+			continue
+		}
+		if i != 0 {
+			return fmt.Errorf("district %q is at row %d, want the first row: %w", d.Id, i, errOnceDistrict)
+		}
+		last := len(stages) - 1
+		if slices.Contains(inStage[:last], true) {
+			return fmt.Errorf("district %q is in a stage other than the northmost: %w", d.Id, errOnceDistrict)
+		}
+		for _, r := range stages[last].Regions {
+			if !slices.Contains(r.Districts, d.Id) {
+				return fmt.Errorf("district %q is not in northmost region %q: %w", d.Id, r.Id, errOnceDistrict)
+			}
 		}
 	}
 	return nil

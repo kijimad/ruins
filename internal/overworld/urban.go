@@ -66,7 +66,7 @@ func zoneCatalogFrom(raws rawschema.Raws) zoneCatalog {
 const zoneChoiceShift = 32
 
 // zoneAt は区域の中の座標 l の地区を返す。並べ方で層を決め、層の候補から区域の seed で1つ選ぶ。湖を描く層は地区を持たないので空を返し、施設を建てるチャンクだけで呼ぶ
-func (r districtRegion) zoneAt(l consts.Coord[consts.Chunk]) rawschema.ZoneId {
+func (r districtSite) zoneAt(l consts.Coord[consts.Chunk]) rawschema.ZoneId {
 	zones := raw.PtrSlice(r.kind.Layers[r.layerAt(l)].Zones)
 	if len(zones) == 0 {
 		return ""
@@ -75,7 +75,7 @@ func (r districtRegion) zoneAt(l consts.Coord[consts.Chunk]) rawschema.ZoneId {
 }
 
 // layerAt は区域の中の座標 l が属する層の添字を、区域の並べ方に従って返す
-func (r districtRegion) layerAt(l consts.Coord[consts.Chunk]) int {
+func (r districtSite) layerAt(l consts.Coord[consts.Chunk]) int {
 	switch r.kind.Pattern {
 	case rawschema.DistrictPatternRings:
 		if inCore(l.X, l.Y, r.w, r.h) {
@@ -140,7 +140,7 @@ func rollFacilityInZone(rng *rand.Rand, cat zoneCatalog, z rawschema.ZoneId, spa
 
 // urbanFacilityAt は区域 r の中のチャンク c の記号の id を返す。施設を建てるチャンクは施設 id で、地図表示と生成の両方が使う。
 // 湖を描くチャンクは水面の行が指す記号の id を、施設を建てない自然の地面のチャンクは空を返す
-func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtRegion, c consts.Coord[consts.Chunk], spawnRow consts.Chunk) string {
+func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtSite, c consts.Coord[consts.Chunk], spawnRow consts.Chunk) string {
 	if water := r.waterAt(r.local(c)); water != nil {
 		return water.Glyph
 	}
@@ -183,7 +183,7 @@ func (urbanFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.C
 
 // gateColumns は区域 r の北と南の門の絶対チャンク列を、区域を埋めた区画 lots から返す。塀の門と、道の計画が道をつなぐ所に使う。
 // 真ん中の列を覆う区画の西の端の列で、区画の西の帯は街路なので、門から区域の中の街路へ入れる
-func gateColumns(r districtRegion, lots []buildingLot) (north, south consts.Chunk) {
+func gateColumns(r districtSite, lots []buildingLot) (north, south consts.Chunk) {
 	column := func(y consts.Chunk) consts.Chunk {
 		l := consts.Coord[consts.Chunk]{X: r.w / 2, Y: y}
 		// 自然の地面は区画を持たないので真ん中の列を門にする
@@ -198,7 +198,7 @@ func gateColumns(r districtRegion, lots []buildingLot) (north, south consts.Chun
 // districtFence は区域の中のチャンク l に置く塀のマスを、チャンク内の座標で返す。塀は区域の外周を巡り、
 // 区域の中の列 northGate と southGate の北と南の端に、街路の幅だけ門を開ける。東と南の辺には街路が無いので、
 // 建物の区画の外側の1列に置く
-func districtFence(r districtRegion, l consts.Coord[consts.Chunk], chunkW, chunkH consts.Tile, northGate, southGate consts.Chunk) []consts.Coord[consts.Tile] {
+func districtFence(r districtSite, l consts.Coord[consts.Chunk], chunkW, chunkH consts.Tile, northGate, southGate consts.Chunk) []consts.Coord[consts.Tile] {
 	northOpen := l.X == northGate && l.Y == 0
 	southOpen := l.X == southGate && l.Y == r.h-1
 	var out []consts.Coord[consts.Tile]

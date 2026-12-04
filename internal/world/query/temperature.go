@@ -166,11 +166,12 @@ func SnowAmount(fraction, rank float64) float64 {
 }
 
 // 奥地ほど寒い緯度勾配のパラメータ。奥へ進んだチャンク距離が増えるほど世界温度を下げる。値は実プレイで調整する。
+// 北ほど寒い順は旅の終わりまで緯度が受け持つので、頭打ちは旅の終わりの深さに合わせる
 const (
-	// latitudeColdPerChunk は1チャンク奥へ進むごとに下がる℃
-	latitudeColdPerChunk = 1
+	// latitudeColdChunksPerDegree は1℃下がるまでに奥へ進むチャンク数
+	latitudeColdChunksPerDegree = 2
 	// latitudeColdMax は緯度勾配で下げる℃の上限。これ以上奥へ進んでも寒くならない
-	latitudeColdMax = 40
+	latitudeColdMax = 55
 )
 
 // NorthDepthChunks は帯ローカル座標 y が湧き位置から北へ何チャンク進んだかを返す。
@@ -191,9 +192,13 @@ func NorthDepthChunks(world w.World, y consts.Tile) int {
 }
 
 // latitudeCold は帯ローカル座標 y の緯度勾配の寒さ、すなわち世界温度から差し引く℃を返す。
-// 基礎的な寒さはステージの基本気温が担い、緯度勾配は北ほど寒い加算分だけを表す。
+// 基礎的な寒さはステージの基本気温が担い、緯度勾配は北ほど寒い加算分だけを表す。行が属するリージョンの寒さの差も足す
 func latitudeCold(world w.World, y consts.Tile) int {
-	return latitudeColdForDepth(NorthDepthChunks(world, y))
+	cold := latitudeColdForDepth(NorthDepthChunks(world, y))
+	if r := RegionAtRow(world, y); r != nil && r.ColdOffset != nil {
+		cold -= int(*r.ColdOffset)
+	}
+	return cold
 }
 
 // latitudeColdForDepth は湧き位置から奥へ進んだチャンク距離から差し引く℃を返す純粋計算。
@@ -202,7 +207,7 @@ func latitudeColdForDepth(chunksDeep int) int {
 	if chunksDeep <= 0 {
 		return 0
 	}
-	if cold := chunksDeep * latitudeColdPerChunk; cold < latitudeColdMax {
+	if cold := chunksDeep / latitudeColdChunksPerDegree; cold < latitudeColdMax {
 		return cold
 	}
 	return latitudeColdMax

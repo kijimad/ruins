@@ -1,0 +1,149 @@
+[palette]
+id = "dam"
+description = "ダム"
+
+[palette.terrain]
+"#" = "wall_concrete_2"
+"," = "ground"
+"=" = "pavement"
+"." = "floor_concrete"
+"_" = "floor_linoleum"
+"~" = "water_deep"
+"-" = "water_shallow"
+
+[palette.props."+"]
+tile = "floor_concrete"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_concrete"
+id = "window"
+
+[palette.props."D"]
+tile = "floor_linoleum"
+id = "door"
+
+[palette.props."W"]
+tile = "floor_linoleum"
+id = "window"
+
+[palette.props."F"]
+tile = "pavement"
+id = "fence"
+
+[palette.props."q"]
+tile = "pavement"
+id = "old_lamp"
+
+[palette.props."g"]
+tile = "floor_concrete"
+candidates = [{ id = "generator_green", weight = 1 }, { id = "generator_yellow", weight = 1 }]
+
+[palette.props."M"]
+tile = "floor_concrete"
+id = "gauge_machine"
+
+[palette.props."P"]
+tile = "floor_concrete"
+id = "control_panel"
+lootTable = "power_control"
+
+[palette.props."E"]
+tile = "floor_concrete"
+id = "electric_locker"
+
+[palette.props."L"]
+tile = "floor_concrete"
+id = "locker"
+lootTable = "depot_storage"
+
+[palette.props."x"]
+tile = "floor_concrete"
+id = "wooden_crate"
+lootTable = "power_fuel"
+
+[palette.props."S"]
+tile = "floor_linoleum"
+id = "server_rack"
+
+[palette.props."C"]
+tile = "floor_linoleum"
+id = "control_panel"
+lootTable = "power_control"
+
+[palette.props."d"]
+tile = "floor_linoleum"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."h"]
+tile = "floor_linoleum"
+id = "chair"
+
+[palette.props."p"]
+tile = "floor_linoleum"
+id = "desktop_pc"
+
+[palette.props."b"]
+tile = "floor_linoleum"
+id = "whiteboard"
+
+[palette.props."c"]
+tile = "floor_linoleum"
+id = "water_cooler"
+
+[palette.props."k"]
+tile = "floor_linoleum"
+id = "kitchen_sink"
+
+[palette.props."f"]
+tile = "floor_linoleum"
+id = "refrigerator"
+lootTable = "pantry"
+
+[palette.props."l"]
+tile = "floor_linoleum"
+id = "locker"
+lootTable = "house_closet"
+
+[palette.props."a"]
+tile = "floor_linoleum"
+id = "table"
+
+[palette.props."B"]
+tile = "ground"
+candidates = [{ id = "red_drum", weight = 1 }, { id = "green_drum", weight = 1 }, { id = "white_barrel", weight = 1 }]
+
+[palette.props."r"]
+tile = "ground"
+id = "rock"
+
+[palette.props."s"]
+tile = "ground"
+candidates = [{ id = "bush", weight = 1 }, { id = "bush_dry", weight = 1 }]
+
+[palette.beings."z"]
+tile = "floor_concrete"
+chance = 30
+
+[palette.beings."Z"]
+tile = "floor_linoleum"
+chance = 30
+
+[palette.beings."y"]
+tile = "pavement"
+chance = 30
+
+[palette.items."o"]
+itemGroup = "industrial_materials"
+tile = "floor_concrete"
+chance = 40
+
+[palette.items."O"]
+itemGroup = "office_goods"
+tile = "floor_linoleum"
+chance = 40
+
+[palette.decors."1"]
+tile = "floor_linoleum"
+id = "scattered_papers"

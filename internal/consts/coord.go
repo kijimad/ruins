@@ -53,7 +53,7 @@ func BandOriginY(northIndex Chunk, chunkH Tile) AbsTileY {
 }
 
 // FloorDiv は負の被除数でも床方向へ丸める整数除算。Go の / はゼロ方向へ丸めるので負側で境界が
-// 二重になるのを防ぐ。北側の負座標のチャンク割り・リージョン割りで query と overworld が共有する。
+// 二重になるのを防ぐ。北側の負座標のチャンク割り・枠割りで query と overworld が共有する。
 func FloorDiv[T ~int](a, b T) T {
 	q := a / b
 	if (a%b != 0) && ((a < 0) != (b < 0)) {
