@@ -24811,14 +24811,14 @@
     spriteSheetName = "tile"
 
 [[tiles]]
-  description = "[dummy] コンクリート舗装。駐車場や中庭の屋外の地面。実アート未実装の仮素材"
+  description = "コンクリート舗装。駐車場や中庭の屋外の地面"
   id = "pavement"
   name = "Pavement"
   seeThrough = true
   [tiles.passable]
   [tiles.spriteRender]
     depth = "floor"
-    spriteKey = "floor_concrete"
+    spriteKey = "pavement"
     spriteSheetName = "tile"
 
 [[tiles]]
@@ -24887,7 +24887,7 @@
     spriteSheetName = "tile"
 
 [[tiles]]
-  description = "[dummy] リノリウム床。コンビニや病院の滑らかな樹脂床。実アート未実装の仮素材"
+  description = "リノリウム床。コンビニや病院の滑らかな樹脂床"
   id = "floor_linoleum"
   name = "Linoleum Floor"
   seeThrough = true
@@ -24899,7 +24899,7 @@
     spriteSheetName = "tile"
 
 [[tiles]]
-  description = "[dummy] タイル床。浴室や厨房の四角いタイルの床。実アート未実装の仮素材"
+  description = "タイル床。浴室や厨房の四角いタイルの床"
   id = "floor_tile"
   name = "Tile Floor"
   seeThrough = true
@@ -24911,7 +24911,7 @@
     spriteSheetName = "tile"
 
 [[tiles]]
-  description = "[dummy] コンクリート床。倉庫や地下の無機質な床。実アート未実装の仮素材"
+  description = "コンクリート床。倉庫や地下の無機質な床"
   id = "floor_concrete"
   name = "Concrete Floor"
   seeThrough = true
@@ -24923,7 +24923,7 @@
     spriteSheetName = "tile"
 
 [[tiles]]
-  description = "[dummy] フローリング床。民家やオフィスの木の床。実アート未実装の仮素材"
+  description = "フローリング床。民家やオフィスの木の床"
   id = "floor_wood"
   name = "Wooden Floor"
   seeThrough = true
@@ -24935,7 +24935,7 @@
     spriteSheetName = "tile"
 
 [[tiles]]
-  description = "[dummy] 畳。和室のい草の床。実アート未実装の仮素材"
+  description = "畳。和室のい草の床"
   id = "floor_tatami"
   name = "Tatami"
   seeThrough = true
