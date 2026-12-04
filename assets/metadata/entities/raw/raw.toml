@@ -18011,6 +18011,7 @@
 [[items]]
   description = "A sealed ration pack that keeps for a long time."
   id = "ration"
+  material = "food"
   name = "Ration"
   providesNutrition = 200
   spriteKey = "ration"
@@ -18157,6 +18158,7 @@
 [[items]]
   description = "A compact first aid kit that restores some HP."
   id = "medkit"
+  material = "cloth"
   name = "Medkit"
   spriteKey = "medkit"
   spriteSheetName = "field"
@@ -18321,6 +18323,7 @@
 [[items]]
   description = "A compact ration bar."
   id = "energy_bar"
+  material = "food"
   name = "Energy Bar"
   providesNutrition = 260
   spriteKey = "energy_bar"
