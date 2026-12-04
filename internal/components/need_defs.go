@@ -81,14 +81,18 @@ func (d NeedDefs) fatigueStage(ratio float64) FatigueStage {
 // WetnessStageAt は濡れの量と割合に当たる段階を返す。量が0なら乾いた段階、0より大きければ乾いた段階を除いて選ぶ。
 // 冷え方は割合が0より大きければ効くので、表示が乾いているのに冷えが残ることを起こさない。該当が無ければゼロ値
 func (d NeedDefs) WetnessStageAt(amount int, ratio float64) WetnessStage {
-	stages := make([]WetnessStage, 0, len(d.Wetness))
+	// HUD から毎フレーム呼ぶので、絞り込んだスライスを作らずに1回のループで選ぶ
+	var best WetnessStage
+	found := false
 	for _, s := range d.Wetness {
-		if s.Dry == (amount <= 0) {
-			stages = append(stages, s)
+		if s.Dry != (amount <= 0) || s.From > ratio {
+			continue
+		}
+		if !found || s.From > best.From {
+			best, found = s, true
 		}
 	}
-	s, _ := stageAt(stages, func(s WetnessStage) float64 { return s.From }, ratio)
-	return s
+	return best
 }
 
 // HungerSeverity は空腹段階を栄養失調の不調の重症度へ写す。ok=false なら不調は立たない

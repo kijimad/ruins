@@ -68,6 +68,7 @@ func (sys *WetnessSystem) step(world w.World, entity ecs.Entity) {
 	if query.IsOnOverworld(world) && !world.Resources.TileEnvDefs.Covered(env.Shelter) {
 		gain = soakPerTurn(wetness.Max, weather.Precipitation, outdoorTemp)
 	}
+	// 遺跡の中も地上の天候の湿度を引く。遺跡は地上の横にあり、空気は外と同じとみなす
 	dry := dryPerTurn(wetness.Max, localTemp, localHumidity(weather.Humidity, outdoorTemp, localTemp))
 
 	before := wetness.Stage(world.Resources.NeedDefs)
