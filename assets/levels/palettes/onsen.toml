@@ -87,6 +87,11 @@ id = "vending_machine"
 tile = "ground"
 candidates = [{ id = "plant", weight = 1 }, { id = "bush", weight = 1 }]
 
+[palette.props."g"]
+tile = "pavement"
+id = "goods_shelf"
+lootTable = "store_goods"
+
 [palette.beings."z"]
 tile = "floor_wood"
 chance = 30

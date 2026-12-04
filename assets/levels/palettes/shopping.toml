@@ -8,6 +8,7 @@ description = "商店街"
 "=" = "pavement"
 "." = "floor_wood"
 "~" = "floor_tile"
+"t" = "floor_tatami"
 
 [palette.props."+"]
 tile = "floor_wood"
@@ -98,6 +99,24 @@ id = "vending_machine"
 [palette.props."p"]
 tile = "ground"
 candidates = [{ id = "plant", weight = 1 }, { id = "bush", weight = 1 }]
+
+[palette.props."g"]
+tile = "pavement"
+id = "goods_shelf"
+lootTable = "store_goods"
+
+[palette.props."x"]
+tile = "pavement"
+id = "wooden_crate"
+lootTable = "pantry"
+
+[palette.props."n"]
+tile = "pavement"
+id = "bench"
+
+[palette.props."S"]
+tile = "floor_wood"
+id = "sofa"
 
 [palette.beings."z"]
 tile = "floor_wood"
