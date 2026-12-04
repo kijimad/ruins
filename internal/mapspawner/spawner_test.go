@@ -226,8 +226,8 @@ func TestSpawnTile_PassableもSpawnも無いタイルはエラー(t *testing.T) 
 // dialog 行を持たない member の生成が失敗することを固定する。FindMember と
 // NewMemberSpec は同じ raw 行から faction を読むため、通常の raw.toml では起きない
 // 組み合わせを直接 RawMaster に仕込んで経路を通す。このエラーは sentinel を
-// 持たないため、lintrule の ErrorStringContains に従い文言では判定せず、FactionNeutral
-// が確定している今回のデータでは他に失敗要因が無いことから、発生のみを確かめる。
+// 持たないため、lintrule の ErrorStringContains に従い文言では判定しない。対話データの
+// 検査は実体を作る前にあるので、実体が1つも残らないことで、作った後の失敗と見分ける。
 func TestSpawnNPCs_中立NPCが対話データを持たないとエラー(t *testing.T) {
 	t.Parallel()
 
@@ -244,6 +244,13 @@ func TestSpawnNPCs_中立NPCが対話データを持たないとエラー(t *tes
 
 	err := spawnNPCs(world, plan, 0, 0)
 	require.Error(t, err)
+
+	var placed []ecs.Entity
+	q := ecs.NewFilter1[gc.GridElement](world.ECS).Query()
+	for q.Next() {
+		placed = append(placed, q.Entity())
+	}
+	assert.Empty(t, placed)
 }
 
 func TestPopulateStorageLoot_未知のルートテーブルはエラー(t *testing.T) {
