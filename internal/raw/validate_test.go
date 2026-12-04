@@ -738,6 +738,14 @@ func TestValidateRegions(t *testing.T) {
 			wantErr: errOnceDistrict,
 		},
 		{
+			name: "一度だけ出る区域が2つあればエラー",
+			raws: rawschema.Raws{
+				Districts: &[]rawschema.District{{Id: "launch", Once: new(true)}, {Id: "port", Once: new(true)}},
+				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 1, Districts: []rawschema.EntityID{"launch", "port"}}),
+			},
+			wantErr: errOnceDistrict,
+		},
+		{
 			name: "一度だけ出る区域が一番北でない段にもあればエラー",
 			raws: rawschema.Raws{
 				Districts: once(districts("launch", "town")),

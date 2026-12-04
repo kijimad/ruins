@@ -576,39 +576,6 @@ func validateFlatShapes(raws rawschema.Raws) error {
 	return nil
 }
 
-// RegionStage は危険度の範囲が同じリージョンの行の集まり。挑戦ごとにこの中から1つを引く
-type RegionStage struct {
-	MinDanger consts.Danger
-	// MaxDanger は nil なら果てまで受け持つ
-	MaxDanger *consts.Danger
-	Regions   []*rawschema.Region
-}
-
-// RegionStages はリージョンの行を、範囲が同じ行の段にまとめて南から順に返す
-func RegionStages(raws rawschema.Raws) []RegionStage {
-	var out []RegionStage
-	regions := PtrSlice(raws.Regions)
-	for i := range regions {
-		r := &regions[i]
-		lo := consts.Danger(r.MinDanger)
-		var hi *consts.Danger
-		if r.MaxDanger != nil {
-			v := consts.Danger(*r.MaxDanger)
-			hi = &v
-		}
-		j := slices.IndexFunc(out, func(st RegionStage) bool {
-			return st.MinDanger == lo && (st.MaxDanger == nil) == (hi == nil) && (hi == nil || *st.MaxDanger == *hi)
-		})
-		if j < 0 {
-			out = append(out, RegionStage{MinDanger: lo, MaxDanger: hi})
-			j = len(out) - 1
-		}
-		out[j].Regions = append(out[j].Regions, r)
-	}
-	slices.SortFunc(out, func(a, b RegionStage) int { return int(a.MinDanger - b.MinDanger) })
-	return out
-}
-
 // validateRegions はリージョンの段が危険度1から隙間なく続き、範囲を省いた段が一番北の1つだけで、どの区域もどれかの
 // リージョンに入ることを検証する。一度だけ出る区域は0か1つで、区域の行の先頭にあり、一番北の段の全てのリージョンに
 // 入り、ほかの段には入らない。先頭でないと先にある種類に消され、一番北の段の片方にしか無いと脱出の区域が無い挑戦が起きる
@@ -635,6 +602,15 @@ func validateRegions(raws rawschema.Raws) error {
 	}
 
 	districts := PtrSlice(raws.Districts)
+	onces := 0
+	for i := range districts {
+		if districts[i].Once != nil && *districts[i].Once {
+			onces++
+		}
+	}
+	if onces > 1 {
+		return fmt.Errorf("%d once districts, want at most 1: %w", onces, errOnceDistrict)
+	}
 	for i := range districts {
 		d := &districts[i]
 		inStage := make([]bool, len(stages))

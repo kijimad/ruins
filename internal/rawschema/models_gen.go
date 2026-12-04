@@ -627,7 +627,7 @@ type District struct {
 	// Name 区域に入ったときと現在地に出す名前
 	Name EntityName `json:"name"`
 
-	// Once 区域を挑戦の中で一度だけ出す。出す判定を通る当選のうち、一番南の1つだけを置く
+	// Once 区域を挑戦の中で一度だけ出す。区域を出すリージョンを引いた一番南の段の始まりの行を含む枠か、その1つ北の枠の当選だけを置く
 	Once *bool `json:"once,omitempty"`
 
 	// Pattern 地区の並べ方

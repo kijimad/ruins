@@ -163,6 +163,7 @@ func (r districtSite) appears(plan query.RegionPlan, runSeed uint64, cols, spawn
 // onceSite は一度だけ出る区域を置く当選を返す。区域を出すリージョンを引いた一番南の段の始まりの行 y0 を含む枠で、
 // 北の端が y0 より南なら1つ北の枠の当選を選ぶ。北の端は枠の中にしか置かれないので、1つ北の枠の当選は必ず y0 から北にあり、
 // 枠を2つ見れば決まる。一度だけ出る区域は区域の行の先頭にあり、ほかの区域に消されないことを raw の検証が保証する
+// リージョンの表が無い raws では、危険度1の段の始まり、つまり起点の行から探す
 func (d district) onceSite(plan query.RegionPlan, runSeed uint64, cols, spawnRow consts.Chunk) (districtSite, bool) {
 	lo := consts.MinDanger
 	if !plan.Empty() {
