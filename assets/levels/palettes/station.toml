@@ -63,7 +63,7 @@ id = "iron_shelf"
 
 [palette.props."k"]
 tile = "floor_concrete"
-id = "wooden_crate"
+candidates = [{ id = "wooden_crate", weight = 2 }, { id = "cardboard_box", weight = 1 }]
 lootTable = "depot_storage"
 
 [palette.props."t"]
@@ -76,7 +76,7 @@ id = "sink"
 
 [palette.props."p"]
 tile = "ground"
-candidates = [{ id = "plant", weight = 1 }, { id = "bush", weight = 1 }]
+candidates = [{ id = "plant", weight = 1 }, { id = "bush", weight = 1 }, { id = "bicycle", weight = 2 }]
 
 [palette.beings."z"]
 tile = "floor_concrete"
@@ -90,3 +90,7 @@ chance = 30
 itemGroup = "household_goods"
 tile = "floor_concrete"
 chance = 50
+
+[palette.decors."5"]
+tile = "floor_linoleum"
+id = "scattered_papers"

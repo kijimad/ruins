@@ -32,15 +32,15 @@ id = "toilet"
 
 [palette.props."B"]
 tile = "floor_tatami"
-id = "bed"
+candidates = [{ id = "futon", weight = 2 }, { id = "bed", weight = 1 }]
 
 [palette.props."a"]
 tile = "floor_tatami"
-id = "table"
+candidates = [{ id = "low_table", weight = 2 }, { id = "table", weight = 1 }]
 
 [palette.props."c"]
 tile = "floor_tatami"
-id = "closet"
+candidates = [{ id = "oshiire", weight = 2 }, { id = "closet", weight = 1 }]
 lootTable = "house_closet"
 
 [palette.props."r"]
@@ -100,3 +100,19 @@ chance = 30
 itemGroup = "food"
 tile = "floor_wood"
 chance = 50
+
+[palette.props."Y"]
+tile = "floor_wood"
+id = "noren"
+
+[palette.props."H"]
+tile = "pavement"
+id = "chochin"
+
+[palette.props."Z"]
+tile = "floor_tatami"
+id = "zabuton"
+
+[palette.decors."1"]
+tile = "floor_tatami"
+id = "clothes_pile"

@@ -2163,9 +2163,6 @@ msgstr "自動販売機"
 msgid "Shopping Basket"
 msgstr "買い物かご"
 
-msgid "Gondola Shelf"
-msgstr "陳列棚"
-
 msgid "Checkout Counter"
 msgstr "レジカウンター"
 
@@ -6287,29 +6284,11 @@ msgstr "todo: 盲目を付与する攻撃。状態異常のスキーマが未実
 msgid "todo: applies slow. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
 msgstr "todo: 鈍足を付与する攻撃。状態異常のスキーマが未実装のため、現状は無属性ダメージのみ。"
 
-msgid "Supply Locker"
-msgstr "補給ロッカー"
-
-msgid "Ration Crate"
-msgstr "食料箱"
-
-msgid "Med Cabinet"
-msgstr "薬棚(仮)"
-
-msgid "Boulder"
-msgstr "大岩"
-
-msgid "Thicket"
-msgstr "茂み"
-
 msgid "Brazier"
 msgstr "火鉢"
 
 msgid "Floor Lamp"
 msgstr "床ランプ"
-
-msgid "Scrap Heap"
-msgstr "がらくたの山"
 
 msgid "Pulse Baton"
 msgstr "パルスバトン"
@@ -6988,3 +6967,63 @@ msgstr "神社"
 
 msgid "Temple"
 msgstr "寺"
+
+msgid "Low Table"
+msgstr "座卓"
+
+msgid "Floor Cushion"
+msgstr "座布団"
+
+msgid "Kotatsu"
+msgstr "こたつ"
+
+msgid "Closet Alcove"
+msgstr "押入れ"
+
+msgid "Tea Cabinet"
+msgstr "茶箪笥"
+
+msgid "Futon"
+msgstr "布団"
+
+msgid "Umbrella Stand"
+msgstr "傘立て"
+
+msgid "Noren"
+msgstr "暖簾"
+
+msgid "Mailbox"
+msgstr "郵便受け"
+
+msgid "Bicycle"
+msgstr "自転車"
+
+msgid "Garbage Bags"
+msgstr "ゴミ袋"
+
+msgid "Cardboard Box"
+msgstr "段ボール箱"
+
+msgid "Banner Flag"
+msgstr "のぼり"
+
+msgid "Paper Lantern"
+msgstr "提灯"
+
+msgid "Scattered Papers"
+msgstr "散らばった紙"
+
+msgid "Broken Dishes"
+msgstr "割れた皿"
+
+msgid "Fallen Books"
+msgstr "落ちた本"
+
+msgid "Clothes Pile"
+msgstr "脱ぎ散らかした服"
+
+msgid "Spilled Goods"
+msgstr "散らばった商品"
+
+msgid "Tansu"
+msgstr "和箪笥"
