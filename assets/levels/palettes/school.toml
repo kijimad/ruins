@@ -1,0 +1,106 @@
+[palette]
+id = "school"
+description = "学校"
+
+[palette.terrain]
+"#" = "wall_concrete_1"
+"," = "ground"
+"=" = "pavement"
+"." = "floor_wood"
+"_" = "floor_linoleum"
+"~" = "floor_tile"
+":" = "dirt_orange"
+
+[palette.props."+"]
+tile = "floor_wood"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_wood"
+id = "window"
+
+[palette.props."d"]
+tile = "floor_wood"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."h"]
+tile = "floor_wood"
+id = "chair"
+
+[palette.props."W"]
+tile = "floor_wood"
+id = "whiteboard"
+
+[palette.props."B"]
+tile = "floor_wood"
+id = "bookshelf"
+lootTable = "office_storage"
+
+[palette.props."L"]
+tile = "floor_wood"
+id = "locker"
+lootTable = "house_closet"
+
+[palette.props."X"]
+tile = "floor_wood"
+id = "vaulting_box"
+
+[palette.props."x"]
+tile = "dirt_orange"
+id = "vaulting_box"
+
+[palette.props."e"]
+tile = "floor_wood"
+id = "bench"
+
+[palette.props."n"]
+tile = "dirt_orange"
+id = "bench"
+
+[palette.props."E"]
+tile = "floor_linoleum"
+id = "exam_bed"
+
+[palette.props."m"]
+tile = "floor_linoleum"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
+
+[palette.props."i"]
+tile = "floor_linoleum"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."j"]
+tile = "floor_linoleum"
+id = "chair"
+
+[palette.props."T"]
+tile = "ground"
+candidates = [{ id = "tree_a", weight = 1 }, { id = "tree_b", weight = 1 }]
+
+[palette.props."V"]
+tile = "pavement"
+id = "vending_machine"
+
+[palette.props."t"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.props."s"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.beings."z"]
+tile = "floor_wood"
+chance = 30
+
+[palette.beings."y"]
+tile = "dirt_orange"
+chance = 30
+
+[palette.items."o"]
+itemGroup = "office_goods"
+tile = "floor_wood"
+chance = 50

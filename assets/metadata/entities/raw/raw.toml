@@ -1718,6 +1718,111 @@
     w = 3
     weight = 1
 
+[[districts]]
+  id = "shopping_street"
+  landmark = "public_bath"
+  maxDanger = 20
+  name = "Shopping Street"
+  pattern = "rows"
+  separation = 2
+  spacing = 9
+  street = "pavement"
+  streetEnemies = "1d3"
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["arcade"]
+
+  [[districts.layers]]
+    zones = ["arcade"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 2
+    weight = 1
+
+  [[districts.sizes]]
+    h = 4
+    w = 2
+    weight = 1
+
+[[districts]]
+  fence = "fence"
+  id = "school"
+  landmark = "classroom_wing"
+  maxDanger = 24
+  minDanger = 5
+  name = "School"
+  pattern = "rows"
+  separation = 2
+  spacing = 7
+  street = "pavement"
+  streetEnemies = "1d3"
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["school_gate"]
+
+  [[districts.layers]]
+    zones = ["school_grounds"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
+  [[districts.sizes]]
+    h = 3
+    w = 4
+    weight = 1
+
+[[districts]]
+  id = "station"
+  landmark = "station_building"
+  maxDanger = 31
+  minDanger = 12
+  name = "Station Front"
+  pattern = "rows"
+  separation = 2
+  spacing = 7
+  street = "pavement"
+  streetEnemies = "1d4"
+
+  [[districts.layers]]
+    zones = ["station_plaza"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["station_track"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
+[[districts]]
+  id = "onsen"
+  landmark = "ryokan"
+  minDanger = 20
+  name = "Hot Spring Town"
+  pattern = "rows"
+  separation = 2
+  spacing = 6
+  street = "pavement"
+  streetEnemies = "1d4"
+
+  [[districts.layers]]
+    zones = ["onsen_street"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["onsen_inns"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
 [[doorSteps]]
   chance = 0.8
   id = "doors"
@@ -3976,6 +4081,11 @@
     weight = 25
     zone = "residential"
 
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "station_plaza"
+
 [[facilities]]
   enemyTable = "office_enemies"
   id = "office"
@@ -4434,6 +4544,217 @@
     minSpan = 1
     weight = 1
     zone = "lake_shore"
+
+[[facilities]]
+  enemyTable = "store_enemies"
+  id = "greengrocer"
+  lootedChance = 40
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 3
+    zone = "arcade"
+
+[[facilities]]
+  enemyTable = "clinic_enemies"
+  id = "pharmacy"
+  lootedChance = 40
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "arcade"
+
+[[facilities]]
+  enemyTable = "store_enemies"
+  id = "cafe"
+  lootedChance = 40
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "arcade"
+
+[[facilities]]
+  enemyTable = "store_enemies"
+  id = "bookstore"
+  lootedChance = 30
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "arcade"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "public_bath"
+  lootedChance = 30
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "arcade"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "onsen_street"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "shrine"
+  lootedChance = 20
+  zones = []
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "temple"
+  lootedChance = 20
+  zones = []
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "classroom_wing"
+  interior = "rooms"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "school_grounds"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "gymnasium"
+  interior = "hall"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "school_grounds"
+
+[[facilities]]
+  enemyTable = "clinic_enemies"
+  id = "infirmary"
+  lootedChance = 40
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "school_grounds"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "schoolyard"
+  lootedChance = 0
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "school_gate"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "club_house"
+  lootedChance = 30
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "school_gate"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "station_building"
+  interior = "hall"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "station_track"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "platform"
+  lootedChance = 0
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "station_track"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "police_box"
+  lootedChance = 50
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "station_plaza"
+
+[[facilities]]
+  enemyTable = "depot_enemies"
+  id = "bus_depot"
+  lootedChance = 40
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "station_plaza"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "ryokan"
+  interior = "rooms"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "onsen_inns"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "minshuku"
+  lootedChance = 40
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "onsen_inns"
+
+[[facilities]]
+  enemyTable = "store_enemies"
+  id = "souvenir_shop"
+  lootedChance = 40
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "onsen_street"
 
 [[fatigueStages]]
   canSleep = false
@@ -18266,6 +18587,14 @@
   id = "abandoned_hut"
   weight = 30
 
+[[landmarks]]
+  id = "shrine"
+  weight = 15
+
+[[landmarks]]
+  id = "temple"
+  weight = 15
+
 [[layouts]]
   id = "small_room"
   start = "rect_rooms"
@@ -18599,6 +18928,139 @@
   id = "water_intake"
   name = "Water Intake"
   order = 36
+
+[[mapGlyphs]]
+  color = "green3"
+  glyph = "g"
+  id = "greengrocer"
+  name = "Greengrocer"
+  order = 38
+
+[[mapGlyphs]]
+  color = "cyan3"
+  glyph = "d"
+  id = "pharmacy"
+  name = "Pharmacy"
+  order = 39
+
+[[mapGlyphs]]
+  color = "brown2"
+  glyph = "k"
+  id = "cafe"
+  name = "Cafe"
+  order = 40
+
+[[mapGlyphs]]
+  color = "tan4"
+  glyph = "o"
+  id = "bookstore"
+  name = "Bookstore"
+  order = 41
+
+[[mapGlyphs]]
+  color = "blue2"
+  glyph = "H"
+  id = "public_bath"
+  name = "Public Bath"
+  order = 42
+
+[[mapGlyphs]]
+  color = "red3"
+  glyph = "J"
+  id = "shrine"
+  name = "Shrine"
+  order = 43
+
+[[mapGlyphs]]
+  color = "brown1"
+  glyph = "e"
+  id = "temple"
+  name = "Temple"
+  order = 44
+
+[[mapGlyphs]]
+  color = "yellow3"
+  glyph = "V"
+  id = "classroom_wing"
+  name = "Classroom Wing"
+  order = 48
+
+[[mapGlyphs]]
+  color = "amber3"
+  glyph = "y"
+  id = "gymnasium"
+  name = "Gymnasium"
+  order = 49
+
+[[mapGlyphs]]
+  color = "gray8"
+  glyph = "a"
+  id = "infirmary"
+  name = "Infirmary"
+  order = 50
+
+[[mapGlyphs]]
+  color = "orange4"
+  glyph = "q"
+  id = "schoolyard"
+  name = "Schoolyard"
+  order = 51
+
+[[mapGlyphs]]
+  color = "slate3"
+  glyph = "u"
+  id = "club_house"
+  name = "Club House"
+  order = 52
+
+[[mapGlyphs]]
+  color = "slate4"
+  glyph = "s"
+  id = "station_building"
+  name = "Station Building"
+  order = 53
+
+[[mapGlyphs]]
+  color = "slate2"
+  glyph = "r"
+  id = "platform"
+  name = "Platform"
+  order = 54
+
+[[mapGlyphs]]
+  color = "blue5"
+  glyph = "j"
+  id = "police_box"
+  name = "Police Box"
+  order = 55
+
+[[mapGlyphs]]
+  color = "green4"
+  glyph = "z"
+  id = "bus_depot"
+  name = "Bus Depot"
+  order = 56
+
+[[mapGlyphs]]
+  color = "peach5"
+  glyph = "v"
+  id = "ryokan"
+  name = "Ryokan"
+  order = 57
+
+[[mapGlyphs]]
+  color = "tan3"
+  glyph = "m"
+  id = "minshuku"
+  name = "Minshuku"
+  order = 58
+
+[[mapGlyphs]]
+  color = "orange3"
+  glyph = "$"
+  id = "souvenir_shop"
+  name = "Souvenir Shop"
+  order = 59
 
 [[materials]]
   heatPerKg = 200
@@ -22413,6 +22875,56 @@
     spriteSheetName = "field"
 
 [[props]]
+  description = "[dummy] 石灯籠。火袋に灯をともす石の灯り。参道や境内。実アート未実装の仮素材"
+  hp = 30
+  id = "stone_lantern"
+  name = "Stone Lantern"
+  remainsId = "stone_rubble"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "stone_lantern"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "[dummy] 墓石。台の上に立つ細長い石。墓地。実アート未実装の仮素材"
+  hp = 30
+  id = "gravestone"
+  name = "Gravestone"
+  remainsId = "stone_rubble"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "gravestone"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "[dummy] 改札。切符を通す腰の高さの機械。間を抜けて通れる。駅舎。実アート未実装の仮素材"
+  hp = 15
+  id = "ticket_gate"
+  name = "Ticket Gate"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.passable]
+    cost = 100
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "ticket_gate"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "[dummy] 跳び箱。木の段を積み、上に布を張った台。体育館や校庭。実アート未実装の仮素材"
+  hp = 20
+  id = "vaulting_box"
+  name = "Vaulting Box"
+  remainsId = "wood_splinters"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "vaulting_box"
+    spriteSheetName = "field"
+
+[[props]]
   description = "[dummy] 絵馬掛け。願い事を書く絵馬を吊るす棚。神社。実アート未実装の仮素材"
   hp = 15
   id = "ema_rack"
@@ -25606,3 +26118,24 @@
 
 [[zones]]
   id = "lake_shore"
+
+[[zones]]
+  id = "arcade"
+
+[[zones]]
+  id = "school_gate"
+
+[[zones]]
+  id = "school_grounds"
+
+[[zones]]
+  id = "station_plaza"
+
+[[zones]]
+  id = "station_track"
+
+[[zones]]
+  id = "onsen_street"
+
+[[zones]]
+  id = "onsen_inns"

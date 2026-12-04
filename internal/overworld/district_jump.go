@@ -3,10 +3,10 @@ package overworld
 import (
 	"errors"
 	"fmt"
+	"slices"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -28,14 +28,9 @@ const districtJumpSearch = 100
 // キューブを1行北へ動かして中央の行に留める
 func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 	raws := world.Resources.RawMaster
-	var target *district
-	for _, d := range districtsFrom(raws) {
-		if d.row.Id == id {
-			target = &d
-			break
-		}
-	}
-	if target == nil {
+	ds := districtsFrom(raws)
+	i := slices.IndexFunc(ds, func(d district) bool { return d.row.Id == id })
+	if i < 0 {
 		return fmt.Errorf("%w: %q", errDistrictNotFound, id)
 	}
 
@@ -47,7 +42,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 	chunkH := sb.ChunkH
 	playerRow := sb.AbsChunkRow(world.Components.GridElement.Get(player).Y)
 
-	r, ok := nearestDistrictNorth(raws, *target, sb.RunSeed, playerRow, sb.Cols, sb.SpawnChunkY())
+	r, ok := nearestDistrictNorth(ds[:i], ds[i], sb.RunSeed, playerRow, sb.Cols, sb.SpawnChunkY())
 	if !ok {
 		return fmt.Errorf("%w: %q", errNoDistrictNorth, id)
 	}
@@ -89,15 +84,15 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 }
 
 // nearestDistrictNorth は絶対チャンク行 playerRow より北にある種類 d の区域のうち、一番近いものを返す。
-// 種類の違う区域との重なりや、出る範囲の外にあって出ない区域は飛ばす
-func nearestDistrictNorth(raws rawschema.Raws, d district, runSeed uint64, playerRow, cols, spawnRow consts.Chunk) (districtRegion, bool) {
+// 種類の違う区域との重なりや、出る範囲の外にあって出ない区域は飛ばす。higher は raw の行の順で d より先にある種類
+func nearestDistrictNorth(higher []district, d district, runSeed uint64, playerRow, cols, spawnRow consts.Chunk) (districtRegion, bool) {
 	start := consts.FloorDiv(playerRow, consts.Chunk(d.row.Spacing))
 	for i := range consts.Chunk(districtJumpSearch) {
 		r := d.regionIn(runSeed, start-i, cols)
 		if r.anchor.Y+r.h >= playerRow {
 			continue
 		}
-		if got, ok := districtAt(raws, runSeed, r.anchor, cols, spawnRow); ok && got == r {
+		if r.shows(higher, runSeed, cols, spawnRow) {
 			return r, true
 		}
 	}

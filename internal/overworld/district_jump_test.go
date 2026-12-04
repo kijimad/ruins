@@ -85,9 +85,9 @@ func TestNearestDistrictNorth_先の種類に重なって出ない区域しか�
 		{Id: "town", Spacing: 3, Separation: 0, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers, Sizes: []rawschema.DistrictSize{{W: 1, H: 1, Weight: 1}}},
 	}}
 	ds := districtsFrom(raws)
-	_, ok := nearestDistrictNorth(raws, ds[1], 1, 0, 2, farSpawnRow)
+	_, ok := nearestDistrictNorth(ds[:1], ds[1], 1, 0, 2, farSpawnRow)
 	assert.False(t, ok)
-	_, ok = nearestDistrictNorth(raws, ds[0], 1, 0, 2, farSpawnRow)
+	_, ok = nearestDistrictNorth(nil, ds[0], 1, 0, 2, farSpawnRow)
 	assert.True(t, ok, "先の種類は見つかる")
 }
 
@@ -101,7 +101,7 @@ func TestNearestDistrictNorth_出る範囲の外の浅い区域を飛ばす(t *t
 	}}}
 	d := districtsFrom(raws)[0]
 	for seed := range uint64(10) {
-		r, ok := nearestDistrictNorth(raws, d, seed, 0, 7, 0)
+		r, ok := nearestDistrictNorth(nil, d, seed, 0, 7, 0)
 		require.True(t, ok, "seed=%d", seed)
 		assert.GreaterOrEqual(t, query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y)), consts.Danger(4), "seed=%d", seed)
 	}
