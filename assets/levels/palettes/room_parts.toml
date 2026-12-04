@@ -74,3 +74,12 @@ id = "broken_dishes"
 [palette.decors."5"]
 tile = "floor_linoleum"
 id = "scattered_papers"
+
+[palette.items.K]
+itemGroup = "food"
+chance = 15
+
+[palette.items.t]
+itemGroup = "food"
+chance = 25
+repeat = [1, 2]
