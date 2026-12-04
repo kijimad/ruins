@@ -6206,8 +6206,8 @@ msgstr "凍える矢を放つ弓。"
 msgid "A depleted battery worth a little when sold."
 msgstr "売れば少し値が付く使用済み電池。"
 
-msgid "A compact first aid kit that restores some HP."
-msgstr "小さな救急箱。体力をいくらか戻す。"
+msgid "A small first aid kit for minor wounds. Restores some HP."
+msgstr "軽い傷を手当てする小さな救急箱。体力をいくらか戻す。"
 
 msgid "todo: applies paralysis. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."
 msgstr "todo: 麻痺を付与する攻撃。状態異常のスキーマが未実装のため、現状は無属性ダメージのみ。"
@@ -6269,8 +6269,8 @@ msgstr "燠を引く鞭。"
 msgid "A bow that fires bolts of light."
 msgstr "光の矢を放つ弓。"
 
-msgid "A compact ration bar."
-msgstr "携帯用の栄養バー。"
+msgid "A sweet bar of nuts and syrup. A quick snack rather than a meal."
+msgstr "木の実を蜜で固めた甘いバー。食事でなく手早い間食。"
 
 msgid "A rusted gear worth a little when sold."
 msgstr "売れば少し値が付く錆びた歯車。"
