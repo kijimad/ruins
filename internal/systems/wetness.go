@@ -71,8 +71,12 @@ func (sys *WetnessSystem) step(world w.World, entity ecs.Entity) {
 	// 遺跡の中も地上の天候の湿度を引く。遺跡は地上の横にあり、空気は外と同じとみなす
 	dry := dryPerTurn(wetness.Max, localTemp, localHumidity(weather.Humidity, outdoorTemp, localTemp))
 
+	next := nextWetness(wetness.Current, wetness.Max, gain, dry, env.Immersion)
+	if next == wetness.Current {
+		return
+	}
 	before := wetness.Stage(world.Resources.NeedDefs)
-	wetness.Current = nextWetness(wetness.Current, wetness.Max, gain, dry, env.Immersion)
+	wetness.Current = next
 	after := wetness.Stage(world.Resources.NeedDefs)
 	if after.Level != before.Level {
 		logWetnessChange(world, entity, before, after)

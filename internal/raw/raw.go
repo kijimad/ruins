@@ -1364,8 +1364,9 @@ func NewNeedDefs(raws rawschema.Raws) gc.NeedDefs {
 			IllnessChancePercent: deref(row.IllnessChancePercent),
 		})
 	}
-	wetness := make([]gc.WetnessStage, 0, len(PtrSlice(raws.WetnessStages)))
-	for _, row := range PtrSlice(raws.WetnessStages) {
+	wetnessRows := PtrSlice(raws.WetnessStages)
+	wetness := make([]gc.WetnessStage, 0, len(wetnessRows))
+	for _, row := range wetnessRows {
 		wetness = append(wetness, gc.WetnessStage{
 			Level: row.Id, Name: i18n.Msgid(row.Name), From: row.From, Dry: deref(row.Dry),
 			ReachedLog: i18n.Msgid(deref(row.ReachedLog)), Badge: toRGBA(row.BadgeColor),
