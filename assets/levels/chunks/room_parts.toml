@@ -107,25 +107,25 @@ map = """
 """
 
 [[chunk]]
-name = "3x1_desk_set"
+name = "2x1_desk_set"
 weight = 2
 palettes = ["room_parts"]
 map = """
-Dh_
+Dh
 """
 
 [[chunk]]
-name = "3x1_desk_set"
+name = "2x1_desk_set"
 weight = 2
 palettes = ["room_parts"]
 map = """
-_hD
+hD
 """
 
 [[chunk]]
-name = "3x1_desk_set"
+name = "2x1_desk_set"
 weight = 1
 palettes = ["room_parts"]
 map = """
-Dx5
+D5
 """

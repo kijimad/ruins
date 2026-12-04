@@ -500,10 +500,12 @@ func TestFacilityTemplates_部品は通れる地形の上にだけ重ねる(t *t
 						}
 						w, h := 1, 1
 						for _, ref := range entry.Chunks {
-							parts, err := loader.GetChunks(ref.Name)
-							if err != nil {
+							// null は何も置かない候補で、部品の絵を持たない
+							if ref.Name == "null" {
 								continue
 							}
+							parts, err := loader.GetChunks(ref.Name)
+							require.NoError(t, err, "%s %q", name, ch)
 							for _, p := range parts {
 								w, h = max(w, p.Size.W), max(h, p.Size.H)
 							}
@@ -511,6 +513,10 @@ func TestFacilityTemplates_部品は通れる地形の上にだけ重ねる(t *t
 						for dy := range h {
 							for dx := range w {
 								if dx == 0 && dy == 0 {
+									continue
+								}
+								if y+dy >= len(lines) || x+dx >= len([]rune(lines[y+dy])) {
+									bad = append(bad, fmt.Sprintf("%s %q at %d,%d overflows at %d,%d", name, ch, x, y, x+dx, y+dy))
 									continue
 								}
 								under := string([]rune(lines[y+dy])[x+dx])

@@ -97,4 +97,4 @@ id = "scattered_papers"
 
 [palette.nested.Q]
 tile = "floor_linoleum"
-chunks = [{ name = "3x1_desk_set", weight = 1 }]
+chunks = [{ name = "2x1_desk_set", weight = 1 }]
