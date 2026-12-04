@@ -3,6 +3,7 @@ package systems
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
@@ -578,4 +579,32 @@ func TestExtractCubeStatus_HPゲージはHPの割合(t *testing.T) {
 	got := extractCubeStatus(world)
 
 	assert.InDelta(t, 0.25, got.HPRatio, 1e-9)
+}
+
+func TestExtractStatusBadgesData_濡れのバッジ(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name    string
+		current int
+		want    []hud.StatusBadge
+	}{
+		{"乾いていればバッジを出さない", 0, nil},
+		{"全身が濡れきるとずぶ濡れのバッジを出す", gc.WetnessMax, []hud.StatusBadge{{Text: "Soaked", Color: colors.Blue3}}},
+		{"少しでも濡れれば湿っているのバッジを出す", 1, []hud.StatusBadge{{Text: "Damp", Color: colors.Blue5}}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			query.GetUserSettings(world).Language = "en"
+			world.Resources.SetScreenDimensions(640, 480)
+			player := world.ECS.NewEntity()
+			world.Components.Player.Add(player, &gc.Player{})
+			world.Components.Wetness.Add(player, &gc.Wetness{Max: gc.WetnessMax, Current: tt.current})
+
+			data := extractStatusBadgesData(world, hud.DefaultMessageAreaConfig.Height())
+
+			assert.Equal(t, tt.want, data.Badges)
+		})
+	}
 }

@@ -223,12 +223,14 @@ func ambientHeatAt(world w.World, x, y consts.Tile) int {
 const (
 	// wetnessInsulationLoss は全身が濡れきったときに服の断熱が失われる割合
 	wetnessInsulationLoss = 0.6
-	// wetnessChillTemp は全身が濡れきった肌が気化で奪われる熱を、気温の低さに直した値。℃
+	// wetnessChillTemp は全身が濡れきった肌と服が奪う熱を、気温の低さに直した値。℃。
+	// 濡れた服は熱を伝えやすいので、乾かない氷点下でも冷える
 	wetnessChillTemp = 5.0
 )
 
 // EffectiveInsulation は装備の断熱に濡れを効かせた値を返す。服は濡れの割合に比例して暖かさを失い、
-// 濡れた肌は気化で冷える。Wetness を持たない者は乾いているとみなす。負の断熱は濡れで変えない
+// 濡れた肌と服は熱を奪う。Wetness を持たない者は乾いているとみなす。
+// 負の断熱には暖かさを失う割合を掛けず、奪われる熱だけを足す
 func EffectiveInsulation(world w.World, entity ecs.Entity) Insulation {
 	ins := CalculateEquippedInsulation(world, entity)
 	var ratio float64
