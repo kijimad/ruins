@@ -18156,7 +18156,7 @@
   weight = "700 g"
 
 [[items]]
-  description = "A small first aid kit for minor wounds. Restores some HP."
+  description = "A small first aid kit. Bulkier than a dressing, but restores a little more HP."
   id = "medkit"
   material = "cloth"
   name = "Medkit"
@@ -18321,7 +18321,7 @@
     targetNum = "SINGLE"
 
 [[items]]
-  description = "A sweet bar of nuts and syrup. A quick snack rather than a meal."
+  description = "A dense, high-calorie bar. Small and light, yet more filling than a meal."
   id = "energy_bar"
   material = "food"
   name = "Energy Bar"
