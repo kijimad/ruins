@@ -49,7 +49,7 @@ var (
 )
 
 // districtsFrom は raw の districts の行を、行の順に区域の種類にする。区域の行のスライスごとに一度だけ作って覚えるので、
-// 返した列は書き換えない。引いた枠の区域も覚えるので、行の欄のその場の書き換えは見ない。
+// 返した列は書き換えない。引いた枠の区域も覚えるので、行の欄をその場で書き換えても、大きさと位置は書き換えを見ない。
 // raws の区域の行を変えるときは、区域の行を写してから変える
 func districtsFrom(raws rawschema.Raws) []district {
 	if raws.Districts == nil {
@@ -196,7 +196,8 @@ func (r districtSite) appears(plan query.RegionPlan, runSeed uint64, cols, spawn
 // onceSite は一度だけ出る区域を置く当選を返す。区域を出すリージョンを引いた一番南の段の始まりの行 y0 を含む枠で、
 // 北の端が y0 より南なら1つ北の枠の当選を選ぶ。北の端は枠の中にしか置かれないので、1つ北の枠の当選は必ず y0 から北にあり、
 // 枠を2つ見れば決まる。一度だけ出る区域は区域の行の先頭にあり、ほかの区域に消されないことを raw の検証が保証する
-// リージョンの表が無い raws では、危険度1の段の始まり、つまり起点の行から探す
+// リージョンの表が無い raws では、危険度1の段の始まり、つまり起点の行から探す。1つ北の枠の当選は段の上端を越えうるので、
+// 一度だけ出る区域を上限の無い一番北の段にだけ置く raw の検証が、ここで選ぶ当選が出ることの前提になる
 func (d district) onceSite(plan query.RegionPlan, runSeed uint64, cols, spawnRow consts.Chunk) (districtSite, bool) {
 	lo := consts.MinDanger
 	if !plan.Empty() {
