@@ -171,9 +171,7 @@ func TestSpawnDecors_未知の飾り名はエラー(t *testing.T) {
 	assert.Equal(t, raw.KeyNotFoundError{Key: "存在しない飾り", Collection: "Decors"}, notFound)
 }
 
-// TestSpawnDoors_doorの行が無いとエラー は、扉の生成が RawMaster に door の
-// prop 行を要求することを固定する。SpawnDoor は world.Resources.RawMaster を直接見るため、
-// plan の RawMaster ではなく world 側を空にして失敗を起こす。
+// SpawnDoor は plan でなく world の RawMaster を見る
 func TestSpawnDoors_doorの行が無いとエラー(t *testing.T) {
 	t.Parallel()
 
@@ -190,8 +188,6 @@ func TestSpawnDoors_doorの行が無いとエラー(t *testing.T) {
 	assert.Equal(t, raw.KeyNotFoundError{Key: "door", Collection: "Props"}, notFound)
 }
 
-// TestSpawnPortals_warp_nextの行が無いとエラー は、ポータルの生成が RawMaster に
-// warp_next の prop 行を要求することを固定する。SpawnDoor と同様に world 側を空にする。
 func TestSpawnPortals_warp_nextの行が無いとエラー(t *testing.T) {
 	t.Parallel()
 
@@ -206,11 +202,6 @@ func TestSpawnPortals_warp_nextの行が無いとエラー(t *testing.T) {
 	assert.Equal(t, raw.KeyNotFoundError{Key: "warp_next", Collection: "Props"}, notFound)
 }
 
-// TestSpawnTile_PassableもSpawnも無いタイルはエラー は、spawn 仕様を持たないタイルの
-// うち Passable も無い枝を通すことを固定する。既存の TestSpawnAt_タイル生成エラーを
-// 伝播する は Passable 有りの枝だけを通すため、この分岐は別に用意する。枝ごとに
-// エラー文言のカテゴリ表記が変わるが、lintrule の ErrorStringContains に従い文言では
-// 判定せず、同じ sentinel を返すことだけを固定する。
 func TestSpawnTile_PassableもSpawnも無いタイルはエラー(t *testing.T) {
 	t.Parallel()
 
@@ -222,12 +213,7 @@ func TestSpawnTile_PassableもSpawnも無いタイルはエラー(t *testing.T) 
 	require.ErrorIs(t, err, errUnsupportedTile)
 }
 
-// TestSpawnNPCs_中立NPCが対話データを持たないとエラー は、FactionType が中立でも
-// dialog 行を持たない member の生成が失敗することを固定する。FindMember と
-// NewMemberSpec は同じ raw 行から faction を読むため、通常の raw.toml では起きない
-// 組み合わせを直接 RawMaster に仕込んで経路を通す。このエラーは sentinel を
-// 持たないため、lintrule の ErrorStringContains に従い文言では判定しない。対話データの
-// 検査は実体を作る前にあるので、実体が1つも残らないことで、作った後の失敗と見分ける。
+// 対話データの検査は実体を作る前にあるので、実体が残らないことで失敗した段を見分ける
 func TestSpawnNPCs_中立NPCが対話データを持たないとエラー(t *testing.T) {
 	t.Parallel()
 

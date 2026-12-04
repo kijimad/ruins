@@ -138,8 +138,6 @@ func TestSpawnAt_Props生成エラーを伝播する(t *testing.T) {
 	assert.Equal(t, gc.Level{}, level, "エラー時はゼロ値のLevelを返す")
 }
 
-// TestSpawnAt_地面の飾り生成エラーを伝播する は spawnDecors のエラーが SpawnAt を
-// 打ち切り、呼び出し元へそのまま返ることを固定する。
 func TestSpawnAt_地面の飾り生成エラーを伝播する(t *testing.T) {
 	t.Parallel()
 
@@ -156,8 +154,6 @@ func TestSpawnAt_地面の飾り生成エラーを伝播する(t *testing.T) {
 	assert.Equal(t, gc.Level{}, level, "エラー時はゼロ値のLevelを返す")
 }
 
-// TestSpawnAt_扉生成エラーを伝播する は spawnDoors のエラーが SpawnAt を
-// 打ち切り、呼び出し元へそのまま返ることを固定する。
 func TestSpawnAt_扉生成エラーを伝播する(t *testing.T) {
 	t.Parallel()
 
@@ -175,8 +171,6 @@ func TestSpawnAt_扉生成エラーを伝播する(t *testing.T) {
 	assert.Equal(t, gc.Level{}, level, "エラー時はゼロ値のLevelを返す")
 }
 
-// TestSpawnAt_ポータル生成エラーを伝播する は spawnPortals のエラーが SpawnAt を
-// 打ち切り、呼び出し元へそのまま返ることを固定する。
 func TestSpawnAt_ポータル生成エラーを伝播する(t *testing.T) {
 	t.Parallel()
 
