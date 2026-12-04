@@ -18321,7 +18321,7 @@
     targetNum = "SINGLE"
 
 [[items]]
-  description = "A dense, high-calorie bar. Small and light, yet more filling than a meal."
+  description = "A high-calorie bar packed with nutrients. Small and light, yet more filling than a meal."
   id = "energy_bar"
   material = "food"
   name = "Energy Bar"
