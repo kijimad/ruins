@@ -404,3 +404,16 @@ func TestDistrict_slotIn_覚えた枠は種類のずらしごとに引いた区�
 	}
 	assert.True(t, differs, "ずらしが違えば別の区域を引く")
 }
+
+func TestDistrict_slotIn_実データの全区域で覚えた枠は引いた区域と同じ(t *testing.T) {
+	t.Parallel()
+
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	for _, d := range districtsFrom(raws) {
+		for seed := range uint64(3) {
+			for ry := consts.Chunk(-3); ry < 3; ry++ {
+				assert.Equal(t, d.drawSlot(seed, ry, 15), d.slotIn(seed, ry, 15), "%s seed=%d ry=%d", d.row.Id, seed, ry)
+			}
+		}
+	}
+}

@@ -75,8 +75,9 @@ func districtsFrom(raws rawschema.Raws) []district {
 	return out
 }
 
-// slotsCacheLimit を超えて覚えたら全て忘れる。地上で見る範囲の枠は数百ほどなので、テストで多くの種を引くときだけ効く
-const slotsCacheLimit = 1 << 16
+// slotsCacheLimit を超えて覚えたら全て忘れる。地上で見る範囲の枠は数百ほどなので、テストで多くの種を引くときだけ効く。
+// 鍵は区域の行を指すので、忘れるまでは作り直した raw の行も残る
+const slotsCacheLimit = 1 << 12
 
 type slotKey struct {
 	row     *rawschema.District
