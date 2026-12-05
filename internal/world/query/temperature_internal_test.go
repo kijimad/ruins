@@ -55,7 +55,7 @@ func TestSleepableTemperatureRange_装備なしは快適帯をmarginぶん広げ
 	assert.Equal(t, ComfortableTempUpper+sleepTemperatureMargin, upper)
 }
 
-// TestEquippedProtection は装備の走査が、耐寒と耐暑を足した値と全身の防水と防風を同時に返すことを固定する
+// TestEquippedProtection は装備の走査が、耐寒と耐暑を足した値と全身の防水と防風を同時に返し、別の者の装備は数えないことを固定する
 func TestEquippedProtection(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
@@ -68,6 +68,9 @@ func TestEquippedProtection(t *testing.T) {
 		world.Components.LocationEquipped.Add(item, &gc.LocationEquipped{Owner: owner})
 		world.Components.Wearable.Add(item, &wearable)
 	}
+	othersItem := world.ECS.NewEntity()
+	world.Components.LocationEquipped.Add(othersItem, &gc.LocationEquipped{Owner: world.ECS.NewEntity()})
+	world.Components.Wearable.Add(othersItem, &gc.Wearable{InsulationCold: 7, InsulationHeat: 7, WaterproofPercent: 7, WindproofPercent: 7})
 
 	ins, proof := equippedProtection(world, owner)
 
