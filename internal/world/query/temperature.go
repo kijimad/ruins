@@ -266,7 +266,8 @@ func EffectiveInsulation(world w.World, entity ecs.Entity, env gc.TileEnvironmen
 		cold *= 1 - wetnessInsulationLoss*ratio
 	}
 	wind := windChillPerSpeed * max(exposedWind(world, env)-windCalmSpeed, 0) * float64(100-proof.Wind) / 100
-	// 丸めは最後に1回だけ、最も近い整数へ行う。切り捨てると、わずかに濡れただけで断熱が1落ちる
+	// 丸めは最後に1回だけ、最も近い整数へ行う。端数がちょうど .5 なら 0 から遠い側へ丸めるので、正は暖かく負は寒く寄る。
+	// 切り捨てると、わずかに濡れただけで断熱が1落ちる
 	ins.Cold = int(math.Round(cold - wetnessChillTemp*ratio - wind))
 	return ins
 }

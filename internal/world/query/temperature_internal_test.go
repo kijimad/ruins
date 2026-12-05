@@ -55,6 +55,21 @@ func TestSleepableTemperatureRange_装備なしは快適帯をmarginぶん広げ
 	assert.Equal(t, ComfortableTempUpper+sleepTemperatureMargin, upper)
 }
 
+// TestSleepableTemperatureRange_吹きさらしの風で下限が上がる は、裸で雷雨の吹きさらしにいると
+// 風で耐寒が -4 になり、眠れる気温の下限が 11 − 5 = 6 から 11 + 4 − 5 = 10 に上がることを固定する
+func TestSleepableTemperatureRange_吹きさらしの風で下限が上がる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	EnsureSeamlessBand(world)
+	GetWeather(world).Current = gc.WeatherThunderstorm
+	e := world.ECS.NewEntity()
+
+	lower, upper := SleepableTemperatureRange(world, e, gc.TileEnvironment{Shelter: rawschema.Outdoor})
+
+	assert.Equal(t, 10, lower)
+	assert.Equal(t, ComfortableTempUpper+sleepTemperatureMargin, upper, "風は耐暑を変えない")
+}
+
 // TestEquippedProtection は装備の走査が、耐寒と耐暑を足した値と全身の防水と防風を同時に返し、別の者の装備は数えないことを固定する
 func TestEquippedProtection(t *testing.T) {
 	t.Parallel()

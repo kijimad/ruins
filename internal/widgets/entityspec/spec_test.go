@@ -124,7 +124,7 @@ func TestUpdateSpec_防具は防御力と耐性を表示する(t *testing.T) {
 	// ゼロの装備ボーナス Sensation は行が出ない
 	assert.Equal(t, []string{
 		query.T(world, gc.EquipmentCategoryName(rawschema.EquipmentCategoryTORSO)),
-		"Defense", "+15", "Cold resist", "+3", "Heat resist", "+2", "Waterproof", "24%", "Windproof", "32%",
+		"Defense", "+15", "Cold resist", "+3", "Heat resist", "+2", "Waterproof", "+24%", "Windproof", "+32%",
 		"Vitality", "+6", "Strength", "+1", "Dexterity", "+4", "Agility", "-1",
 	}, labels)
 }
