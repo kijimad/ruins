@@ -23648,6 +23648,7 @@
     shape = "linked"
     spriteKey = "block_wall"
     spriteSheetName = "field"
+    thickness = 0.2
 
 [[props]]
   description = "濃い木の観音扉に金の内陣の仏壇。和室の一角。仮画像"

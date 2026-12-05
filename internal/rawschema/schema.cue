@@ -1825,7 +1825,15 @@ import (
 	// snow・remains・item・player はコードだけが組む段なので、raw の行には書けない
 	depth!: #SpriteDepth & ("floor" | "decal" | "rug" | "taller")
 	shape?: #SpriteShape
+	// linked の板の厚み。省くと厚みの無い1枚の板にする。塀のように厚みのある物だけ書く
+	thickness?: #LinkedThickness
+	if thickness != _|_ {
+		shape!: "linked" @rawgen(-)
+	}
 }
+
+// linked の板の厚み。タイルの幅を1とする
+#LinkedThickness: number & >0 & <1
 
 // 3D で置物を描く形。省くとカメラを向く立て板になる。
 // inset は扉や窓のように壁の並びにはめる薄い板、facing は棚のように並びと隣の空きに合わせて向きを決め、その向きに回した薄い板、

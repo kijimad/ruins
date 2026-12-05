@@ -81,6 +81,8 @@ type SpriteRender struct {
 	Depth rawschema.SpriteDepth
 	// 3D で立てる形。空ならカメラを向く立て板
 	Shape rawschema.SpriteShape
+	// linked の板の厚み。0なら厚みの無い1枚の板
+	Thickness float64
 	// Draw options（実行時の描画オプション。serde対象外）
 	Options ebiten.DrawImageOptions `json:"-"`
 }
