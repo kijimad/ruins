@@ -1,0 +1,170 @@
+[palette]
+id = "home_parts"
+description = "住まいと宿と店の部屋の部品"
+
+[palette.terrain]
+"." = "floor_wood"
+":" = "floor_tatami"
+"_" = "floor_linoleum"
+"~" = "floor_tile"
+"-" = "floor_concrete"
+
+[palette.props."t"]
+tile = "floor_tatami"
+candidates = [{ id = "low_table", weight = 2 }, { id = "kotatsu", weight = 1 }]
+
+[palette.props."Z"]
+tile = "floor_tatami"
+id = "zabuton"
+
+[palette.props."F"]
+tile = "floor_tatami"
+id = "futon"
+
+[palette.props."c"]
+tile = "floor_tatami"
+candidates = [{ id = "oshiire", weight = 2 }, { id = "closet", weight = 1 }]
+lootTable = "house_closet"
+
+[palette.props."a"]
+tile = "floor_tatami"
+candidates = [{ id = "buddhist_altar", weight = 1 }, { id = "household_shrine", weight = 1 }]
+
+[palette.props."n"]
+tile = "floor_tatami"
+id = "tansu"
+lootTable = "house_closet"
+
+[palette.props."k"]
+tile = "floor_tatami"
+candidates = [{ id = "clock", weight = 1 }, { id = "floor_lamp", weight = 1 }]
+
+[palette.props."y"]
+tile = "floor_tatami"
+id = "debris"
+
+[palette.props."g"]
+tile = "floor_tatami"
+id = "garbage_bags"
+lootTable = "pantry"
+
+[palette.props."j"]
+tile = "floor_tatami"
+id = "cardboard_box"
+lootTable = "pantry"
+
+[palette.props."B"]
+tile = "floor_wood"
+id = "bed"
+
+[palette.props."N"]
+tile = "floor_wood"
+id = "bedside_table"
+
+[palette.props."d"]
+tile = "floor_wood"
+candidates = [{ id = "dresser", weight = 1 }, { id = "drawer_chest", weight = 1 }]
+lootTable = "house_closet"
+
+[palette.props."x"]
+tile = "floor_wood"
+id = "debris"
+
+[palette.props."w"]
+tile = "floor_wood"
+id = "wooden_crate"
+lootTable = "storage_box"
+
+[palette.props."b"]
+tile = "floor_wood"
+id = "cardboard_box"
+lootTable = "storage_box"
+
+[palette.props."e"]
+tile = "floor_wood"
+id = "futon"
+
+[palette.props."G"]
+tile = "floor_wood"
+id = "goods_shelf"
+lootTable = "store_goods"
+
+[palette.props."Q"]
+tile = "floor_wood"
+id = "checkout_counter"
+
+[palette.props."S"]
+tile = "floor_wood"
+id = "shopping_basket"
+
+[palette.props."I"]
+tile = "floor_wood"
+id = "iron_shelf"
+
+[palette.props."O"]
+tile = "floor_wood"
+id = "shoe_cabinet"
+
+[palette.props."J"]
+tile = "floor_wood"
+id = "bench"
+
+[palette.props."K"]
+tile = "floor_linoleum"
+id = "kitchen_sink"
+
+[palette.props."E"]
+tile = "floor_linoleum"
+id = "refrigerator"
+lootTable = "house_kitchen"
+
+[palette.props."P"]
+tile = "floor_linoleum"
+candidates = [{ id = "dish_shelf", weight = 1 }, { id = "chadansu", weight = 1 }]
+lootTable = "house_kitchen"
+
+[palette.props."m"]
+tile = "floor_linoleum"
+candidates = [{ id = "microwave", weight = 1 }, { id = "coffee_maker", weight = 1 }]
+
+[palette.props."T"]
+tile = "floor_linoleum"
+id = "table"
+
+[palette.props."H"]
+tile = "floor_linoleum"
+id = "chair"
+
+[palette.props."v"]
+tile = "floor_linoleum"
+id = "debris"
+
+[palette.props."u"]
+tile = "floor_linoleum"
+id = "rubble"
+
+[palette.decors."1"]
+tile = "floor_tatami"
+id = "clothes_pile"
+
+[palette.decors."2"]
+tile = "floor_linoleum"
+id = "broken_dishes"
+
+[palette.decors."3"]
+tile = "floor_wood"
+id = "spilled_goods"
+
+[palette.decors."4"]
+tile = "floor_wood"
+id = "clothes_pile"
+
+[palette.items."o"]
+itemGroup = "food"
+tile = "floor_tatami"
+chance = 50
+
+[palette.items."i"]
+itemGroup = "clothing"
+tile = "floor_wood"
+chance = 40

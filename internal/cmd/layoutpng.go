@@ -37,11 +37,8 @@ func runLayoutPNG(_ context.Context, cmd *cli.Command) error {
 	if !cmd.Args().Present() {
 		return errNoLayoutArg
 	}
-	loader := maptemplate.NewTemplateLoader()
-	if err := loader.RegisterAllChunks([]string{"levels/chunks", "levels/facilities", "levels/layouts"}); err != nil {
-		return err
-	}
-	if err := loader.RegisterAllPalettes([]string{"levels/palettes"}); err != nil {
+	loader, err := maptemplate.FacilityTemplates()
+	if err != nil {
 		return err
 	}
 	_, _, cells, err := loader.LoadTemplateByName(cmd.Args().First(), cmd.Uint64("seed"))

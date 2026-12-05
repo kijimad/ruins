@@ -1,0 +1,203 @@
+[palette]
+id = "service_parts"
+description = "倉庫・車庫・保健室・部室の部品"
+
+[palette.terrain]
+"." = "floor_concrete"
+"_" = "floor_linoleum"
+"=" = "floor_wood"
+
+[palette.props."I"]
+tile = "floor_concrete"
+id = "iron_shelf"
+
+[palette.props."G"]
+tile = "floor_concrete"
+id = "goods_shelf"
+lootTable = "depot_storage"
+
+[palette.props."X"]
+tile = "floor_concrete"
+id = "wooden_crate"
+lootTable = "depot_storage"
+
+[palette.props."k"]
+tile = "floor_concrete"
+id = "cardboard_box"
+lootTable = "depot_storage"
+
+[palette.props."p"]
+tile = "floor_concrete"
+id = "pallet"
+
+[palette.props."x"]
+tile = "floor_concrete"
+id = "debris"
+
+[palette.props."F"]
+tile = "floor_concrete"
+id = "futon"
+
+[palette.props."c"]
+tile = "floor_concrete"
+id = "candle"
+
+[palette.props."W"]
+tile = "floor_concrete"
+id = "work_desk"
+
+[palette.props."r"]
+tile = "floor_concrete"
+id = "red_drum"
+
+[palette.props."g"]
+tile = "floor_concrete"
+id = "green_drum"
+
+[palette.props."Y"]
+tile = "floor_concrete"
+id = "generator_yellow"
+
+[palette.props."M"]
+tile = "floor_concrete"
+id = "gauge_machine"
+
+[palette.props."R"]
+tile = "floor_concrete"
+id = "wreck_debris"
+
+[palette.props."U"]
+tile = "floor_concrete"
+id = "burning_wreck"
+
+[palette.props."D"]
+tile = "floor_linoleum"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."h"]
+tile = "floor_linoleum"
+id = "chair"
+
+[palette.props."L"]
+tile = "floor_linoleum"
+id = "locker"
+lootTable = "office_storage"
+
+[palette.props."P"]
+tile = "floor_linoleum"
+id = "printer"
+
+[palette.props."w"]
+tile = "floor_linoleum"
+id = "water_cooler"
+
+[palette.props."K"]
+tile = "floor_linoleum"
+id = "cardboard_box"
+lootTable = "storage_box"
+
+[palette.props."f"]
+tile = "floor_linoleum"
+id = "futon"
+
+[palette.props."C"]
+tile = "floor_linoleum"
+id = "candle"
+
+[palette.props."E"]
+tile = "floor_linoleum"
+id = "exam_bed"
+
+[palette.props."V"]
+tile = "floor_linoleum"
+id = "iv_stand"
+
+[palette.props."Q"]
+tile = "floor_linoleum"
+id = "cubicle_partition"
+
+[palette.props."S"]
+tile = "floor_linoleum"
+id = "stretcher"
+
+[palette.props."j"]
+tile = "floor_linoleum"
+id = "wheelchair"
+
+[palette.props."m"]
+tile = "floor_linoleum"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
+
+[palette.props."y"]
+tile = "floor_linoleum"
+id = "debris"
+
+[palette.props."b"]
+tile = "floor_wood"
+id = "bookshelf"
+lootTable = "office_storage"
+
+[palette.props."n"]
+tile = "floor_wood"
+id = "chair"
+
+[palette.props."T"]
+tile = "floor_wood"
+id = "table"
+
+[palette.props."A"]
+tile = "floor_wood"
+id = "artistic_shelf"
+
+[palette.props."H"]
+tile = "floor_wood"
+id = "phonograph"
+
+[palette.props."v"]
+tile = "floor_wood"
+id = "vaulting_box"
+
+[palette.props."e"]
+tile = "floor_wood"
+id = "bench"
+
+[palette.props."B"]
+tile = "floor_wood"
+id = "cardboard_box"
+lootTable = "house_closet"
+
+[palette.props."Z"]
+tile = "floor_wood"
+id = "debris"
+
+[palette.decors."6"]
+tile = "floor_concrete"
+id = "spilled_goods"
+
+[palette.decors."5"]
+tile = "floor_linoleum"
+id = "scattered_papers"
+
+[palette.decors."1"]
+tile = "floor_linoleum"
+id = "clothes_pile"
+
+[palette.decors."3"]
+tile = "floor_wood"
+id = "fallen_books"
+
+[palette.decors."4"]
+tile = "floor_wood"
+id = "clothes_pile"
+
+[palette.items."o"]
+itemGroup = "industrial_materials"
+tile = "floor_concrete"
+chance = 40
+
+[palette.items."O"]
+itemGroup = "healing_item"
+tile = "floor_linoleum"
+chance = 30

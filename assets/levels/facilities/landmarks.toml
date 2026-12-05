@@ -12,3 +12,90 @@ map = """
 ,###+##,
 ,,,,,,,,
 """
+
+[[chunk]]
+name = "10x9_abandoned_hut_woodshed"
+facility = "abandoned_hut"
+weight = 100
+palettes = ["landmark"]
+map = """
+,,,,,,,,,,
+,######,,,
+,#b..c#xx,
+,#....#,,,
+,#.t..+,,,
+,#.h.F#,,,
+,######x,,
+,,,,,,,,,,
+,,,,,,,,,,
+"""
+
+[[chunk]]
+name = "12x10_abandoned_hut_two_room"
+facility = "abandoned_hut"
+weight = 100
+palettes = ["landmark"]
+map = """
+,,,,,,,,,,,,
+,##########,
+,#b...#..k#,
+,#....#...#,
+,#c...+...#,
+,######.t.#,
+,,,,,,#.h.#,
+,,,,,,#...#,
+,,,,,,##+##,
+,,,,,,,,,,,,
+"""
+
+[[chunk]]
+name = "12x8_abandoned_hut_collapsed"
+facility = "abandoned_hut"
+weight = 100
+palettes = ["landmark"]
+map = """
+,,,,,,,,,,,,
+,#####r##,,,
+,#b.c#,,#,T,
+,#...#,r,,,,
+,#...#r,,R,,
+,##+##,,x#,,
+,,,,,,,,,,,,
+,T,,,,,,,,,,
+"""
+
+[[chunk]]
+name = "11x11_abandoned_hut_fenced"
+facility = "abandoned_hut"
+weight = 100
+palettes = ["landmark"]
+map = """
+,,,,,,,,,,,
+,fffffffff,
+,f,,,,,,,f,
+,f,#####,f,
+,f,#b.c#,f,
+,f,#...#,f,
+,f,#.1.#,f,
+,f,##+##,f,
+,f,,,,,x,f,
+,ffff,ffff,
+,,,,,,,,,,,
+"""
+
+[[chunk]]
+name = "13x9_abandoned_hut_lodge"
+facility = "abandoned_hut"
+weight = 100
+palettes = ["landmark"]
+map = """
+,,,,,,,,,,,,,
+,#####w####,,
+,#b..#....#,,
+,#...+..F.#,,
+,#c..#.t..#,,
+,#####.h..w,,
+,,,,,#...k#,,
+,,,,,###+##,,
+,,,,,,,,,,,,,
+"""

@@ -77,3 +77,59 @@ chance = 35
 [palette.beings."y"]
 tile = "pavement"
 chance = 35
+
+[palette.props."x"]
+tile = "floor_concrete"
+id = "debris"
+
+[palette.props."W"]
+tile = "ground"
+id = "wreck_debris"
+
+[palette.props."Z"]
+tile = "ground"
+id = "fence"
+
+[palette.props."P"]
+tile = "pavement"
+id = "pallet"
+
+[palette.props."k"]
+tile = "pavement"
+id = "forklift"
+
+[palette.props."j"]
+tile = "ground"
+id = "crate"
+
+[palette.props."m"]
+tile = "ground"
+id = "radio_mast"
+
+[palette.props."T"]
+tile = "ground"
+id = "gauge_machine"
+
+[palette.props."C"]
+tile = "pavement"
+id = "construction_sign"
+
+[palette.nested."U"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_turbine_set", weight = 1 }]
+
+[palette.nested."Q"]
+tile = "floor_concrete"
+chunks = [{ name = "5x4_control_desk", weight = 1 }]
+
+[palette.nested."O"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_comms_control", weight = 1 }]
+
+[palette.nested."R"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_rack_aisle", weight = 1 }]
+
+[palette.props."w"]
+tile = "floor_concrete"
+id = "window"

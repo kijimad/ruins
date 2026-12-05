@@ -321,7 +321,7 @@ func TestSpawnFacility_畳は屋内で庭は下地のまま屋外(t *testing.T) 
 	}
 	loader, err := maptemplate.FacilityTemplates()
 	require.NoError(t, err)
-	_, cells, err := loader.FacilityChunk("house", 1)
+	_, _, cells, err := loader.LoadTemplateByName("20x20_house_hiraya", 1)
 	require.NoError(t, err)
 	lot := testChunkSide - urbanStreetW
 	g := chunkGeom{chunkW: lot, chunkH: lot, tiles: &tileIndex{world: world, loX: 0, hiX: lot}}

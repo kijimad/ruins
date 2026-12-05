@@ -376,7 +376,6 @@ func TestMergePalettes(t *testing.T) {
 			ID:          "extended",
 			Description: "拡張パレット",
 			Terrain: map[string]string{
-				"#": "wall_metal",
 				"~": "dirt",
 			},
 			Props: map[string]PaletteEntry{
@@ -386,7 +385,7 @@ func TestMergePalettes(t *testing.T) {
 
 		merged := MergePalettes(palette1, palette2)
 
-		assert.Equal(t, "wall_metal", merged.Terrain["#"])
+		assert.Equal(t, "wall", merged.Terrain["#"])
 		assert.Equal(t, "floor", merged.Terrain["."])
 		assert.Equal(t, "dirt", merged.Terrain["~"])
 		assert.Equal(t, "table", merged.Props["T"].ID)

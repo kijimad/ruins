@@ -88,7 +88,7 @@ func TestBuildMacroView_道の接続方角をセルに埋める(t *testing.T) {
 	t.Parallel()
 	const runSeed uint64 = 12345
 	const rows consts.Chunk = 9
-	// 複数リージョンを覆う表示範囲なら街道が必ず通る。道セルは Road のビットが立つ
+	// 複数の枠を覆う表示範囲なら街道が必ず通る。道セルは Road のビットが立つ
 	area := MacroRange{OriginX: 0, Cols: 3 * placementOf(testutil.InitTestWorld(t).Resources.RawMaster, rawschema.PointFeatureKindSettlement).Spacing, Rows: rows}
 	view := BuildMacroView(testutil.InitTestWorld(t).Resources.RawMaster, runSeed, 0, 0, 10, 10, area, consts.Coord[consts.Tile]{}, false, nil, nil)
 
@@ -101,7 +101,7 @@ func TestBuildMacroView_道の接続方角をセルに埋める(t *testing.T) {
 			}
 		}
 	}
-	assert.True(t, found, "複数リージョンを覆う表示範囲には道セルがある")
+	assert.True(t, found, "複数の枠を覆う表示範囲には道セルがある")
 }
 
 func TestBuildMacroView_表示範囲外のマーカーは落とす(t *testing.T) {

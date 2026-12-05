@@ -1,0 +1,230 @@
+[[chunk]]
+name = "6x4_specimen_bench"
+weight = 3
+palettes = ["campus_more_parts"]
+map = """
+~~~~~~
+~WWWW~
+~~h~~G
+X~~~~m
+"""
+
+[[chunk]]
+name = "6x4_specimen_bench"
+weight = 2
+palettes = ["campus_more_parts"]
+map = """
+C~~~~K
+C~~W~~
+~~~W~~
+~~~~~X
+"""
+
+[[chunk]]
+name = "6x4_specimen_bench"
+weight = 1
+palettes = ["campus_more_parts"]
+map = """
+x~W~~h
+~~~x~~
+h~~~X~
+~x~~~~
+"""
+
+[[chunk]]
+name = "5x4_isolation_bed"
+weight = 3
+palettes = ["campus_more_parts"]
+map = """
+~m~I~
+~~E~~
+~~E~~
+~~~~K
+"""
+
+[[chunk]]
+name = "5x4_isolation_bed"
+weight = 2
+palettes = ["campus_more_parts"]
+map = """
+C~~~C
+~~E~~
+~I~m~
+~~~~~
+"""
+
+[[chunk]]
+name = "5x4_isolation_bed"
+weight = 1
+palettes = ["campus_more_parts"]
+map = """
+bb~f~
+~~~f~
+~x~~~
+~~~b~
+"""
+
+[[chunk]]
+name = "6x4_lecture_front"
+weight = 3
+palettes = ["campus_more_parts"]
+map = """
+~~BB~~
+~~~~~~
+~~~D~~
+~~~h~~
+"""
+
+[[chunk]]
+name = "6x4_lecture_front"
+weight = 2
+palettes = ["campus_more_parts"]
+map = """
+B~~~~~
+~~WW~~
+~~~~h~
+~~~~~~
+"""
+
+[[chunk]]
+name = "6x4_lecture_front"
+weight = 1
+palettes = ["campus_more_parts"]
+map = """
+f~f~~b
+f~f~~b
+~~~~~~
+f~~~T~
+"""
+
+[[chunk]]
+name = "6x4_bunk_room"
+weight = 3
+palettes = ["campus_more_parts"]
+map = """
+11..2.
+......
+..11..
+2.....
+"""
+
+[[chunk]]
+name = "6x4_bunk_room"
+weight = 2
+palettes = ["campus_more_parts"]
+map = """
+1....2
+1..0..
+...c..
+....11
+"""
+
+[[chunk]]
+name = "6x4_bunk_room"
+weight = 1
+palettes = ["campus_more_parts"]
+map = """
+FF.kk.
+....y.
+F..y..
+...kk.
+"""
+
+[[chunk]]
+name = "5x4_arms_cage"
+weight = 3
+palettes = ["campus_more_parts"]
+map = """
+333.4
+.....
+.5...
+4...2
+"""
+
+[[chunk]]
+name = "5x4_arms_cage"
+weight = 2
+palettes = ["campus_more_parts"]
+map = """
+3...3
+3.4.3
+.....
+..4..
+"""
+
+[[chunk]]
+name = "5x4_arms_cage"
+weight = 1
+palettes = ["campus_more_parts"]
+map = """
+3y..y
+.y4..
+...y.
+y..3.
+"""
+
+[[chunk]]
+name = "6x4_turbine_set"
+weight = 3
+palettes = ["campus_more_parts"]
+map = """
+.66...
+.66.7.
+......
+..8...
+"""
+
+[[chunk]]
+name = "6x4_turbine_set"
+weight = 2
+palettes = ["campus_more_parts"]
+map = """
+666...
+....7.
+.8....
+...666
+"""
+
+[[chunk]]
+name = "6x4_turbine_set"
+weight = 1
+palettes = ["campus_more_parts"]
+map = """
+6.y...
+.y..y.
+...6y.
+y...L.
+"""
+
+[[chunk]]
+name = "5x4_control_desk"
+weight = 3
+palettes = ["campus_more_parts"]
+map = """
+8888.
+.c.c.
+.....
+9...9
+"""
+
+[[chunk]]
+name = "5x4_control_desk"
+weight = 2
+palettes = ["campus_more_parts"]
+map = """
+8...9
+8.c.9
+8....
+...0c
+"""
+
+[[chunk]]
+name = "5x4_control_desk"
+weight = 1
+palettes = ["campus_more_parts"]
+map = """
+88y8.
+..c..
+.y...
+c..y.
+"""

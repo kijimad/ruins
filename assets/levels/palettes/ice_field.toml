@@ -1,0 +1,130 @@
+[palette]
+id = "ice_field"
+description = "凍った乗り物の残骸が埋もれた氷原"
+
+[palette.terrain]
+"," = "ground"
+"s" = "snow"
+"c" = "crater_ground"
+"i" = "wall_ice_2"
+"H" = "wall_ice_2"
+"#" = "wall_ice_2"
+"." = "ground"
+"_" = "floor_concrete"
+
+[palette.props."+"]
+tile = "floor_concrete"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_concrete"
+id = "window"
+
+[palette.props."W"]
+tile = "ground"
+id = "wreck_debris"
+
+[palette.props."D"]
+tile = "ground"
+id = "wreck_debris"
+
+[palette.props."r"]
+tile = "ground"
+id = "rubble"
+
+[palette.props."k"]
+tile = "ground"
+id = "rock"
+
+[palette.props."V"]
+tile = "crater_ground"
+id = "forklift"
+
+[palette.props."G"]
+tile = "crater_ground"
+id = "generator_green"
+
+[palette.props."B"]
+tile = "ground"
+candidates = [{ id = "white_barrel", weight = 2 }, { id = "red_drum", weight = 1 }, { id = "green_drum", weight = 1 }]
+
+[palette.props."P"]
+tile = "crater_ground"
+id = "cargo_pod"
+lootTable = "depot_storage"
+
+[palette.props."K"]
+tile = "ground"
+id = "cargo_pod"
+lootTable = "depot_storage"
+
+[palette.props."x"]
+tile = "floor_concrete"
+id = "wooden_crate"
+lootTable = "depot_storage"
+
+[palette.props."l"]
+tile = "ground"
+id = "locker"
+lootTable = "military_locker"
+
+[palette.props."b"]
+tile = "ground"
+id = "bed"
+
+[palette.items."o"]
+itemGroup = "industrial_materials"
+tile = "ground"
+chance = 40
+
+[palette.beings."z"]
+tile = "ground"
+chance = 30
+
+[palette.beings."y"]
+tile = "ground"
+chance = 30
+
+[palette.props."X"]
+tile = "ground"
+id = "wooden_crate"
+lootTable = "depot_storage"
+
+[palette.props."L"]
+tile = "floor_concrete"
+id = "locker"
+lootTable = "military_locker"
+
+[palette.props."j"]
+tile = "floor_concrete"
+id = "bed"
+
+[palette.props."g"]
+tile = "floor_concrete"
+id = "generator_green"
+
+[palette.props."t"]
+tile = "floor_concrete"
+id = "table"
+
+[palette.props."J"]
+tile = "floor_concrete"
+id = "radio_console"
+lootTable = "comms_console"
+
+[palette.props."Q"]
+tile = "crater_ground"
+id = "wreck_debris"
+
+[palette.props."d"]
+tile = "snow"
+id = "wreck_debris"
+
+[palette.props."e"]
+tile = "snow"
+id = "cargo_pod"
+lootTable = "depot_storage"
+
+[palette.beings."Z"]
+tile = "floor_concrete"
+chance = 30

@@ -99,24 +99,26 @@ func chunkTypeAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chun
 }
 
 // classifyChunk は c の種別と、市街地ならその区域を返す。区域を引き直さずに使いたい呼び出し側が使う
-func classifyChunk(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (chunkType, districtRegion) {
+func classifyChunk(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (chunkType, districtSite) {
 	if c == spawnChunkOf(cols, spawnRow) {
-		return chunkCrashSite, districtRegion{}
+		return chunkCrashSite, districtSite{}
 	}
 	if r, ok := districtAt(raws, runSeed, c, cols, spawnRow); ok {
 		return chunkUrban, r
 	}
 	plan := planAt(raws, runSeed, c.Y, cols, spawnRow)
 	if _, ok := plan.roads[c]; ok {
-		return chunkRoad, districtRegion{}
+		return chunkRoad, districtSite{}
 	}
 	if plan.settlements[c] != 0 {
-		return chunkSettlement, districtRegion{}
+		return chunkSettlement, districtSite{}
 	}
 	if !plan.reserved[c] && placementOf(raws, rawschema.PointFeatureKindLandmark).At(runSeed, c, cols) {
-		return chunkLandmark, districtRegion{}
+		if _, ok := landmarkKindAt(raws, runSeed, c, spawnRow); ok {
+			return chunkLandmark, districtSite{}
+		}
 	}
-	return chunkWasteland, districtRegion{}
+	return chunkWasteland, districtSite{}
 }
 
 // chunkPlace は1チャンクの種別を地図記号で返す純関数。
@@ -142,7 +144,8 @@ func chunkPlace(raws rawschema.Raws, cat zoneCatalog, runSeed uint64, c consts.C
 		}
 		return placeUnknownGlyph
 	case chunkLandmark:
-		if g, ok := glyphByID(raws, landmarkKindAt(raws, runSeed, c)); ok {
+		kind, _ := landmarkKindAt(raws, runSeed, c, spawnRow)
+		if g, ok := glyphByID(raws, kind); ok {
 			return g.Label
 		}
 		return placeUnknownGlyph

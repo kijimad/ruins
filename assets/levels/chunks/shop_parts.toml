@@ -1,0 +1,191 @@
+[[chunk]]
+name = "7x4_store_backroom"
+weight = 3
+palettes = ["shop_parts"]
+map = """
+HHHHHH%
+%%%%%%%
+%XX%OO%
+%%%%%%%
+"""
+
+[[chunk]]
+name = "7x4_store_backroom"
+weight = 2
+palettes = ["shop_parts"]
+map = """
+HHH%HHH
+%%%%%%%
+%XP%PO%
+%%%%%%%
+"""
+
+[[chunk]]
+name = "7x4_store_backroom"
+weight = 1
+palettes = ["shop_parts"]
+map = """
+HxH%x%H
+%4%%O%4
+%x%4%%%
+%%%%x%%
+"""
+
+[[chunk]]
+name = "5x4_store_office"
+weight = 3
+palettes = ["shop_parts"]
+map = """
+LLD..
+..h..
+.....
+.....
+"""
+
+[[chunk]]
+name = "5x4_store_office"
+weight = 2
+palettes = ["shop_parts"]
+map = """
+.L.L.
+.....
+..Dh.
+.....
+"""
+
+[[chunk]]
+name = "5x4_store_office"
+weight = 1
+palettes = ["shop_parts"]
+map = """
+BBg.L
+.....
+.S.5.
+...y.
+"""
+
+[[chunk]]
+name = "6x4_cafe_seating"
+weight = 3
+palettes = ["shop_parts"]
+map = """
+______
+_ctc__
+___ctc
+______
+"""
+
+[[chunk]]
+name = "6x4_cafe_seating"
+weight = 2
+palettes = ["shop_parts"]
+map = """
+ss_ss_
+tt_tt_
+cc_cc_
+______
+"""
+
+[[chunk]]
+name = "6x4_cafe_seating"
+weight = 1
+palettes = ["shop_parts"]
+map = """
+_2_t__
+c__z_2
+__c___
+_c__2_
+"""
+
+[[chunk]]
+name = "5x4_dispensing_room"
+weight = 3
+palettes = ["shop_parts"]
+map = """
+mmmmm
+_____
+_w_b_
+_____
+"""
+
+[[chunk]]
+name = "5x4_dispensing_room"
+weight = 2
+palettes = ["shop_parts"]
+map = """
+m_m_m
+_____
+_bww_
+_____
+"""
+
+[[chunk]]
+name = "5x4_dispensing_room"
+weight = 1
+palettes = ["shop_parts"]
+map = """
+m6m_z
+_7_6_
+z_i__
+__7__
+"""
+
+[[chunk]]
+name = "6x3_book_stock"
+weight = 3
+palettes = ["shop_parts"]
+map = """
+KKKKKK
+______
+_kk_k_
+"""
+
+[[chunk]]
+name = "6x3_book_stock"
+weight = 2
+palettes = ["shop_parts"]
+map = """
+KK_KK_
+______
+__kkk_
+"""
+
+[[chunk]]
+name = "6x3_book_stock"
+weight = 1
+palettes = ["shop_parts"]
+map = """
+Ke3zK_
+_3_e__
+__z_3_
+"""
+
+[[chunk]]
+name = "5x3_produce_crates"
+weight = 3
+palettes = ["shop_parts"]
+map = """
+CCCCC
+_____
+_C_C_
+"""
+
+[[chunk]]
+name = "5x3_produce_crates"
+weight = 2
+palettes = ["shop_parts"]
+map = """
+C_C_C
+_____
+_CC__
+"""
+
+[[chunk]]
+name = "5x3_produce_crates"
+weight = 1
+palettes = ["shop_parts"]
+map = """
+C6z_C
+_6__6
+z_6__
+"""

@@ -74,9 +74,8 @@ func TestWriteLegend_書き込みに失敗すればエラーを返す(t *testing
 func TestRenderLayout_実データのレイアウトを展開して塗れる(t *testing.T) {
 	t.Parallel()
 
-	loader := maptemplate.NewTemplateLoader()
-	require.NoError(t, loader.RegisterAllChunks([]string{"levels/chunks", "levels/facilities", "levels/layouts"}))
-	require.NoError(t, loader.RegisterAllPalettes([]string{"levels/palettes"}))
+	loader, err := maptemplate.FacilityTemplates()
+	require.NoError(t, err)
 	_, _, cells, err := loader.LoadTemplateByName("10x10_small_room", 1)
 	require.NoError(t, err)
 
@@ -117,9 +116,8 @@ func TestRunLayoutPNG_出力先が無いとエラー(t *testing.T) {
 func TestRunLayoutPNG_実データのレイアウトをPNGと凡例に書き出す(t *testing.T) {
 	t.Parallel()
 
-	loader := maptemplate.NewTemplateLoader()
-	require.NoError(t, loader.RegisterAllChunks([]string{"levels/chunks", "levels/facilities", "levels/layouts"}))
-	require.NoError(t, loader.RegisterAllPalettes([]string{"levels/palettes"}))
+	loader, err := maptemplate.FacilityTemplates()
+	require.NoError(t, err)
 	_, _, wantCells, err := loader.LoadTemplateByName("10x10_small_room", 1)
 	require.NoError(t, err)
 

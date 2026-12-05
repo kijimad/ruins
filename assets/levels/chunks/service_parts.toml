@@ -1,0 +1,204 @@
+[[chunk]]
+name = "6x4_rack_aisle"
+weight = 3
+palettes = ["service_parts"]
+map = """
+......
+IGGGGI
+..o...
+IGGXGI
+"""
+
+[[chunk]]
+name = "6x4_rack_aisle"
+weight = 3
+palettes = ["service_parts"]
+map = """
+......
+G.G.pX
+G.G.pX
+G.Go.k
+"""
+
+[[chunk]]
+name = "6x4_rack_aisle"
+weight = 1
+palettes = ["service_parts"]
+map = """
+.6..x.
+Gx6I.G
+..x.6.
+G.k.xG
+"""
+
+[[chunk]]
+name = "6x4_rack_aisle"
+weight = 1
+palettes = ["service_parts"]
+map = """
+......
+kF..Fk
+..c...
+kkpFkk
+"""
+
+[[chunk]]
+name = "5x4_dock_office"
+weight = 3
+palettes = ["service_parts"]
+map = """
+_____
+__D__
+__h__
+LL_Pw
+"""
+
+[[chunk]]
+name = "5x4_dock_office"
+weight = 3
+palettes = ["service_parts"]
+map = """
+_____
+Dh__L
+____L
+5__wD
+"""
+
+[[chunk]]
+name = "5x4_dock_office"
+weight = 1
+palettes = ["service_parts"]
+map = """
+DD_KD
+_____
+f__C_
+f_K_L
+"""
+
+[[chunk]]
+name = "5x4_dock_office"
+weight = 1
+palettes = ["service_parts"]
+map = """
+_5_y_
+5D__5
+_y_5L
+_5_yL
+"""
+
+[[chunk]]
+name = "6x3_infirmary_beds"
+weight = 3
+palettes = ["service_parts"]
+map = """
+_V__V_
+_EQ_EQ
+_EQ_EQ
+"""
+
+[[chunk]]
+name = "6x3_infirmary_beds"
+weight = 3
+palettes = ["service_parts"]
+map = """
+__QQ__
+E____E
+E_SV_E
+"""
+
+[[chunk]]
+name = "6x3_infirmary_beds"
+weight = 1
+palettes = ["service_parts"]
+map = """
+__C___
+f_f_f_
+K_f_KK
+"""
+
+[[chunk]]
+name = "6x3_infirmary_beds"
+weight = 1
+palettes = ["service_parts"]
+map = """
+_y__5_
+E_j_OS
+5_E1__
+"""
+
+[[chunk]]
+name = "5x4_club_clutter"
+weight = 2
+palettes = ["service_parts"]
+map = """
+=====
+n=n=n
+==H==
+b===b
+"""
+
+[[chunk]]
+name = "5x4_club_clutter"
+weight = 2
+palettes = ["service_parts"]
+map = """
+=====
+=TT=A
+nTT=A
+A===b
+"""
+
+[[chunk]]
+name = "5x4_club_clutter"
+weight = 2
+palettes = ["service_parts"]
+map = """
+=====
+vB=Bv
+B=v==
+vvB=B
+"""
+
+[[chunk]]
+name = "5x4_club_clutter"
+weight = 1
+palettes = ["service_parts"]
+map = """
+==3==
+Z=4=B
+=3==Z
+b=Z=4
+"""
+
+[[chunk]]
+name = "7x4_garage_bay"
+weight = 3
+palettes = ["service_parts"]
+map = """
+.......
+..p.p..
+...o...
+WWW.rgr
+"""
+
+[[chunk]]
+name = "7x4_garage_bay"
+weight = 3
+palettes = ["service_parts"]
+map = """
+.......
+.Y...X.
+.....X.
+rr.M..W
+"""
+
+[[chunk]]
+name = "7x4_garage_bay"
+weight = 1
+palettes = ["service_parts"]
+map = """
+..x....
+.RUR.x.
+xR..R..
+r.x..Rx
+"""

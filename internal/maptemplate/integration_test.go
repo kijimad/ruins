@@ -47,7 +47,7 @@ func TestLoadRealFiles(t *testing.T) {
 	t.Run("チャンク定義を読み込める", func(t *testing.T) {
 		t.Parallel()
 		loader := NewTemplateLoader()
-		err := loader.LoadChunk("levels/chunks/rooms.toml")
+		err := loader.loadChunk("levels/chunks/rooms.toml")
 
 		require.NoError(t, err)
 
@@ -80,7 +80,7 @@ func TestLoadRealFiles(t *testing.T) {
 		t.Parallel()
 		loader := NewTemplateLoader()
 
-		err := loader.LoadChunk("levels/chunks/rooms.toml")
+		err := loader.loadChunk("levels/chunks/rooms.toml")
 		require.NoError(t, err)
 
 		templates, err := loader.LoadFile("levels/facilities/compound_building.toml")

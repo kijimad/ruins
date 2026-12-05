@@ -21,7 +21,7 @@ func TestSettlementFeature_集落のチャンクに施設を置く(t *testing.T)
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	chunkW, chunkH, cols, _ := dungeon.DungeonOverworld.BandShape()
-	for _, id := range []string{"dwelling", "farmstead"} {
+	for _, id := range []string{"dwelling"} {
 		t.Run(id, func(t *testing.T) {
 			t.Parallel()
 			var seed uint64
@@ -90,6 +90,10 @@ func TestSettlementAt_重みの比で種類を選ぶ(t *testing.T) {
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	raws.Settlements = &[]rawschema.Settlement{
+		{Id: "dwelling", Facility: "house", Weight: 6},
+		{Id: "farmstead", Facility: "house", Weight: 4},
+	}
 	got := map[string]int{}
 	for x := range consts.Chunk(10) {
 		for y := range consts.Chunk(10) {
@@ -106,7 +110,7 @@ func TestSettlementAt_重みの比で種類を選ぶ(t *testing.T) {
 			want[id]++
 		}
 	}
-	assert.Equal(t, want, got, "民家6と農家4の重みは、ハッシュを10で割った余りが6未満なら民家になる")
+	assert.Equal(t, want, got, "重み6と重み4は、ハッシュを10で割った余りが6未満なら先の行になる")
 }
 
 func TestSettlements_全ての施設の絵がチャンクに収まる(t *testing.T) {

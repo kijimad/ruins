@@ -10,6 +10,7 @@ description = "学校"
 "_" = "floor_linoleum"
 "~" = "floor_tile"
 ":" = "dirt_orange"
+"%" = "water_shallow"
 
 [palette.props."+"]
 tile = "floor_wood"
@@ -112,3 +113,55 @@ id = "scattered_papers"
 [palette.decors."3"]
 tile = "floor_wood"
 id = "fallen_books"
+
+[palette.nested.N]
+tile = "floor_linoleum"
+chunks = [{ name = "6x3_infirmary_beds", weight = 1 }]
+
+[palette.nested.U]
+tile = "floor_wood"
+chunks = [{ name = "5x4_club_clutter", weight = 1 }]
+
+[palette.nested.O]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_dock_office", weight = 1 }]
+
+[palette.nested.C]
+tile = "floor_wood"
+chunks = [{ name = "6x4_school_classroom", weight = 1 }]
+
+[palette.nested.K]
+tile = "floor_wood"
+chunks = [{ name = "7x3_gym_stage", weight = 1 }]
+
+[palette.nested.Q]
+tile = "floor_wood"
+chunks = [{ name = "5x4_gym_equipment", weight = 1 }]
+
+[palette.nested.H]
+tile = "floor_wood"
+chunks = [{ name = "5x4_gym_changing", weight = 1 }]
+
+[palette.props."r"]
+tile = "floor_linoleum"
+id = "reception_counter"
+
+[palette.props."b"]
+tile = "floor_linoleum"
+id = "bench"
+
+[palette.props."F"]
+tile = "dirt_orange"
+id = "flag_pot"
+
+[palette.props."c"]
+tile = "pavement"
+id = "bicycle"
+
+[palette.props."G"]
+tile = "ground"
+id = "bush"
+
+[palette.props."Y"]
+tile = "floor_wood"
+id = "cage"

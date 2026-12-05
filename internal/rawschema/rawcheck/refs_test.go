@@ -59,9 +59,10 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			Street: new(rawschema.EntityID("floor")), Verge: new(rawschema.EntityID("floor")), StreetEnemies: "1d2",
 			Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}},
 		}},
-		Landmarks: &[]rawschema.Landmark{
-			{Id: "house", Weight: 1},
-		},
+		Regions: &[]rawschema.Region{{
+			Id: "plain", MinDanger: 1, Weight: 1, Districts: []rawschema.EntityID{"town"},
+			Landmarks: []rawschema.RegionLandmark{{Landmark: "house", Weight: 1}}, Wild: "meadow", Roadside: "meadow",
+		}},
 		Remains: &[]rawschema.Remains{{Id: "splinters", Name: "Splinters", SpriteSheetName: "field", SpriteKeys: []rawschema.SpriteKey{"debris"}}},
 		Decors:  &[]rawschema.Decor{{Id: "moss", Name: "Moss", SpriteRender: render("moss")}},
 		PointFeatures: &[]rawschema.PointFeature{
@@ -181,7 +182,10 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 			(*r.Items)[0].Ammo = &rawschema.Ammo{AmmoTag: new("none"), DamageBonus: 1, AccuracyBonus: 1}
 		}, "items.0.ammo.ammoTag_ref"},
 		{"施設の敵テーブル", func(r *rawschema.Raws) { (*r.Facilities)[0].EnemyTable = "none" }, "facilities.0.enemyTable_ref"},
-		{"ランドマークの施設", func(r *rawschema.Raws) { (*r.Landmarks)[0].Id = "none" }, "landmarks.0.id_ref"},
+		{"リージョンの目印の施設", func(r *rawschema.Raws) { (*r.Regions)[0].Landmarks[0].Landmark = "none" }, "regions.0.landmarks.0.landmark_ref"},
+		{"リージョンの区域", func(r *rawschema.Raws) { (*r.Regions)[0].Districts[0] = "none" }, "regions.0.districts_ref.0"},
+		{"リージョンの野の散布", func(r *rawschema.Raws) { (*r.Regions)[0].Wild = "none" }, "regions.0.wild_ref"},
+		{"リージョンの道沿いの散布", func(r *rawschema.Raws) { (*r.Regions)[0].Roadside = "none" }, "regions.0.roadside_ref"},
 		{"区域の塀の家具", func(r *rawschema.Raws) { (*r.Districts)[0].Fence = new(rawschema.EntityID("none")) }, "districts.0.fence_ref"},
 		{"道のタイル", func(r *rawschema.Raws) { r.Road.Tile = "none" }, "road.tile_ref"},
 		{"計画区間の行数が集落のリージョンの行数で割り切れない", func(r *rawschema.Raws) { r.Road.SpanRows = 4 }, "roadSpanRows_divisible.settlement"},
@@ -261,7 +265,7 @@ func TestValidate_idが重複すると重複のidの位置で返す(t *testing.T
 		{"タイル", func(r *rawschema.Raws) { *r.Tiles = append(*r.Tiles, (*r.Tiles)[0]) }, "tileIds_unique.floor"},
 		{"置物", func(r *rawschema.Raws) { *r.Props = append(*r.Props, (*r.Props)[0]) }, "propIds_unique.bed"},
 		{"施設", func(r *rawschema.Raws) { *r.Facilities = append(*r.Facilities, (*r.Facilities)[0]) }, "facilityIds_unique.house"},
-		{"ランドマーク", func(r *rawschema.Raws) { *r.Landmarks = append(*r.Landmarks, (*r.Landmarks)[0]) }, "landmarkIds_unique.house"},
+		{"リージョン", func(r *rawschema.Raws) { *r.Regions = append(*r.Regions, (*r.Regions)[0]) }, "regionIds_unique.plain"},
 		{"跡", func(r *rawschema.Raws) { *r.Remains = append(*r.Remains, (*r.Remains)[0]) }, "remainsIds_unique.splinters"},
 		{"地面の飾り", func(r *rawschema.Raws) { *r.Decors = append(*r.Decors, (*r.Decors)[0]) }, "decorIds_unique.moss"},
 		{"散布ゾーン", func(r *rawschema.Raws) { *r.ScatterZones = append(*r.ScatterZones, (*r.ScatterZones)[0]) }, "scatterZoneIds_unique.meadow"},

@@ -1,0 +1,63 @@
+[palette]
+id = "resort_more_parts"
+description = "宿と山小屋と貸し道具屋の部屋の部品"
+
+[palette.terrain]
+"." = "floor_wood"
+"~" = "floor_tile"
+"_" = "floor_concrete"
+
+[palette.props."q"]
+tile = "floor_tile"
+id = "mirror"
+
+[palette.props."d"]
+tile = "floor_tile"
+id = "chair"
+
+[palette.props."s"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.props."B"]
+tile = "floor_wood"
+id = "bed"
+
+[palette.props."N"]
+tile = "floor_wood"
+id = "bedside_table"
+
+[palette.props."c"]
+tile = "floor_wood"
+id = "closet"
+lootTable = "house_closet"
+
+[palette.props."x"]
+tile = "floor_wood"
+id = "wooden_crate"
+lootTable = "storage_box"
+
+[palette.props."X"]
+tile = "floor_concrete"
+id = "wooden_crate"
+lootTable = "storage_box"
+
+[palette.props."Z"]
+tile = "floor_concrete"
+id = "work_desk"
+
+[palette.props."H"]
+tile = "floor_concrete"
+id = "chair"
+
+[palette.decors."1"]
+tile = "floor_wood"
+id = "clothes_pile"
+
+[palette.decors."2"]
+tile = "floor_concrete"
+id = "scattered_papers"
+
+[palette.decors."3"]
+tile = "floor_tile"
+id = "clothes_pile"

@@ -11,6 +11,7 @@ description = "民家"
 "%" = "floor_concrete"
 "_" = "floor_linoleum"
 "~" = "floor_tile"
+"w" = "water_shallow"
 
 [palette.props."f"]
 tile = "ground"
@@ -103,3 +104,48 @@ chunks = [{ name = "2x2_bath_set", weight = 1 }]
 [palette.nested.V]
 tile = "floor_tile"
 chunks = [{ name = "2x2_bath_set_right", weight = 1 }]
+
+[palette.nested.L]
+tile = "floor_tatami"
+chunks = [{ name = "5x4_home_living", weight = 1 }]
+
+[palette.nested.B]
+tile = "floor_wood"
+chunks = [{ name = "4x3_home_bedroom", weight = 1 }]
+
+[palette.nested.K]
+tile = "floor_linoleum"
+chunks = [{ name = "4x4_home_kitchen", weight = 1 }]
+
+[palette.nested.N]
+tile = "floor_wood"
+chunks = [{ name = "4x2_home_storage", weight = 1 }]
+
+[palette.nested.R]
+tile = "floor_concrete"
+chunks = [{ name = "7x4_garage_bay", weight = 1 }]
+
+[palette.props."x"]
+tile = "ground"
+id = "rubble"
+
+[palette.props."Y"]
+tile = "ground"
+id = "debris"
+
+[palette.props."v"]
+tile = "ground"
+id = "crop"
+
+[palette.props."l"]
+tile = "ground"
+id = "laundry"
+
+[palette.props."g"]
+tile = "ground"
+id = "garbage_bags"
+lootTable = "pantry"
+
+[palette.props."u"]
+tile = "ground"
+id = "stone_lantern"

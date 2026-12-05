@@ -32,7 +32,7 @@ func TestDriver_JumpToDistrict_北で一番近い区域の南の門の前へ行�
 
 	for range 2 {
 		before := sb.AbsChunkRow(world.Components.GridElement.Get(player).Y)
-		require.NoError(t, s.JumpToDistrict(world, "lab_campus"))
+		require.NoError(t, s.JumpToDistrict(world, "school"))
 
 		pg := world.Components.GridElement.Get(player)
 		row := sb.AbsChunkRow(pg.Y)
@@ -79,29 +79,35 @@ func TestDriver_JumpToDistrict_キューブが2台あっても別々のマスに
 func TestNearestDistrictNorth_先の種類に重なって出ない区域しか無ければ見つからない(t *testing.T) {
 	t.Parallel()
 
-	// 先の種類が帯の全幅でリージョンの縦をほぼ埋めるので、後の種類の区域は必ず重なって出ない
+	// 先の種類が帯の全幅で枠の縦をほぼ埋めるので、後の種類の区域は必ず重なって出ない
 	raws := rawschema.Raws{Districts: &[]rawschema.District{
 		{Id: "wall", Spacing: 3, Separation: 0, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers, Sizes: []rawschema.DistrictSize{{W: 2, H: 3, Weight: 1}}},
 		{Id: "town", Spacing: 3, Separation: 0, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers, Sizes: []rawschema.DistrictSize{{W: 1, H: 1, Weight: 1}}},
 	}}
 	ds := districtsFrom(raws)
-	_, ok := nearestDistrictNorth(ds[:1], ds[1], 1, 0, 2, farSpawnRow)
+	_, ok := nearestDistrictNorth(ds[:1], ds[1], query.RegionPlan{}, 1, 0, 2, farSpawnRow)
 	assert.False(t, ok)
-	_, ok = nearestDistrictNorth(nil, ds[0], 1, 0, 2, farSpawnRow)
+	_, ok = nearestDistrictNorth(nil, ds[0], query.RegionPlan{}, 1, 0, 2, farSpawnRow)
 	assert.True(t, ok, "先の種類は見つかる")
 }
 
-func TestNearestDistrictNorth_出る範囲の外の浅い区域を飛ばす(t *testing.T) {
+func TestNearestDistrictNorth_リージョンが出さない浅い区域を飛ばす(t *testing.T) {
 	t.Parallel()
 
-	// 起点のすぐ北のリージョンは北の端が深さ7以内で危険度3以下なので、下限4の区域は必ず飛ばして探す
-	raws := rawschema.Raws{Districts: &[]rawschema.District{{
-		Id: "town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers,
-		Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}}, MinDanger: new(4),
-	}}}
+	// 起点のすぐ北の枠は北の端が深さ7以内で危険度3以下なので、危険度4から出すリージョンの区域は必ず飛ばして探す
+	raws := rawschema.Raws{
+		Districts: &[]rawschema.District{{
+			Id: "town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers,
+			Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}},
+		}},
+		Regions: &[]rawschema.Region{
+			{Id: "south", MinDanger: 1, MaxDanger: new(3), Weight: 1, Districts: []rawschema.EntityID{"farm"}},
+			{Id: "north", MinDanger: 4, Weight: 1, Districts: []rawschema.EntityID{"town"}},
+		},
+	}
 	d := districtsFrom(raws)[0]
 	for seed := range uint64(10) {
-		r, ok := nearestDistrictNorth(nil, d, seed, 0, 7, 0)
+		r, ok := nearestDistrictNorth(nil, d, query.RegionsOf(raws, seed), seed, 0, 7, 0)
 		require.True(t, ok, "seed=%d", seed)
 		assert.GreaterOrEqual(t, query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y)), consts.Danger(4), "seed=%d", seed)
 	}
@@ -114,7 +120,7 @@ func TestNearestDistrictNorth_探索は危険度の上限の深さまで届く(t
 	const maxDanger consts.Danger = 100
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	for _, d := range districtsFrom(raws) {
-		// 起点の行から探すとき、一番北のリージョンで区域が一番南に置かれた深さが、探して届く一番浅い深さになる
+		// 起点の行から探すとき、一番北の枠で区域が一番南に置かれた深さが、探して届く一番浅い深さになる
 		minH := slices.MinFunc(d.row.Sizes, func(a, b rawschema.DistrictSize) int { return cmp.Compare(a.H, b.H) }).H
 		spacing := consts.Chunk(d.row.Spacing)
 		depth := (districtJumpSearch-1)*spacing - consts.Chunk(d.row.Spacing-d.row.Separation-minH)

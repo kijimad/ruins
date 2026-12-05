@@ -25,12 +25,8 @@
 //
 // ## 基本的な使用例
 //
-//	// ローダーの作成
-//	loader := maptemplate.NewTemplateLoader()
-//
-//	// すべてのチャンクとパレットを事前登録
-//	loader.RegisterAllChunks([]string{"levels/chunks", "levels/facilities"})
-//	loader.RegisterAllPalettes([]string{"levels/palettes"})
+//	// 施設の絵・部品・パレットを読み込み、重ねるパレットの重なりを検査した loader を得る
+//	loader, err := maptemplate.FacilityTemplates()
 //
 //	// テンプレート名で展開済みチャンクとパレットとセル配列を取得
 //	chunk, palette, resolvedMap, err := loader.LoadTemplateByName("office_building", 12345)

@@ -609,8 +609,8 @@ type DisassemblyYield struct {
 	Id EntityID `json:"id"`
 }
 
-// District 区域の種類。複数のチャンクにまたがる施設の集まり。リージョンごとに大きさを重みで1つ選び、
-// 余った縦の範囲から位置を選ぶ。区域はリージョンの縦の範囲 spacing - separation からはみ出さない
+// District 区域の種類。複数のチャンクにまたがる施設の集まり。枠ごとに大きさを重みで1つ選び、
+// 余った縦の範囲から位置を選ぶ。区域は枠の縦の範囲 spacing - separation からはみ出さない
 type District struct {
 	// Fence 外周に巡らせる塀の家具。北と南に門を開け、道は門を通って区域を抜ける。省けば塀を巡らせない
 	Fence *EntityID `json:"fence,omitempty"`
@@ -624,19 +624,16 @@ type District struct {
 	// Layers 地区の層。プレイヤーが入ってくる側から順に並べる。rings は外から内へ、rows は南から北へ
 	Layers []DistrictLayer `json:"layers"`
 
-	// MaxDanger 区域の北の端の危険度がこの値以下のときだけ区域を出す。省けば深い所まで出す。危険度は深さに応じて上限なく上がるので、100を書いても省いたのと同じにはならない
-	MaxDanger *DangerLevel `json:"maxDanger,omitempty"`
-
-	// MinDanger 区域の北の端の危険度がこの値以上のときだけ区域を出す。省けば浅い所から出す
-	MinDanger *DangerLevel `json:"minDanger,omitempty"`
-
 	// Name 区域に入ったときと現在地に出す名前
 	Name EntityName `json:"name"`
+
+	// Once 区域を挑戦の中で一度だけ出す。区域を出すリージョンを引いた一番南の段の始まりの行を含む枠か、その1つ北の枠の当選だけを置く
+	Once *bool `json:"once,omitempty"`
 
 	// Pattern 地区の並べ方
 	Pattern DistrictPattern `json:"pattern"`
 
-	// Separation 隣のリージョンの区域との最小の空き。チャンク数。同じ種類の区域どうしも南北に接しないよう1以上にし、区域の外をひと続きに保つ
+	// Separation 隣の枠の区域との最小の空き。チャンク数。同じ種類の区域どうしも南北に接しないよう1以上にし、区域の外をひと続きに保つ
 	Separation int `json:"separation"`
 
 	// Sizes 大きさの候補。区域ごとに重みで1つ選ぶ
@@ -1608,15 +1605,6 @@ type ItemTableEntry struct {
 // ItemValue 売買価格
 type ItemValue = int
 
-// Landmark 原野の点在ランドマーク1種。施設の絵で描く施設を、原野のランドマークの当選チャンクに置く
-type Landmark struct {
-	// Id 原野に置く施設の id。地図の記号もこの id で引く
-	Id EntityID `json:"id"`
-
-	// Weight 原野のランドマークの当選チャンクで、この施設を引く重み
-	Weight int32 `json:"weight"`
-}
-
 // Layout ダンジョンのフロアの間取り。最初の段で部屋を決め、中の段を並びの順に走らせる
 type Layout struct {
 	Id EntityID `json:"id"`
@@ -2023,8 +2011,8 @@ type Passable struct {
 	Cost *PassCost `json:"cost,omitempty"`
 }
 
-// PointFeature 区域でない地物の置き方。南北に spacing チャンクのリージョンごとに1つの当選を置き、隣のリージョンの当選と separation チャンク以上離す。
-// 集落は spacing をリージョンの行数にだけ使い、置く所は道の計画が決める
+// PointFeature 区域でない地物の置き方。南北に spacing チャンクの枠ごとに1つの当選を置き、隣の枠の当選と separation チャンク以上離す。
+// 集落は spacing を枠の行数にだけ使い、置く所は道の計画が決める
 type PointFeature struct {
 	// Id 地物の種類
 	Id PointFeatureKind `json:"id"`
@@ -2032,7 +2020,7 @@ type PointFeature struct {
 	// Salt 乱数の種を地物ごとにずらす値。行ごとに違う値にする。変えると同じ run の seed でも別の世界になる
 	Salt int `json:"salt"`
 
-	// Separation 隣のリージョンの当選との最小の空き。チャンク数。集落では使わない
+	// Separation 隣の枠の当選との最小の空き。チャンク数。集落では使わない
 	Separation int `json:"separation"`
 
 	// Spacing 当選の間隔。チャンク数
@@ -2382,8 +2370,6 @@ type Raws struct {
 
 	Items *[]Item `json:"items,omitempty"`
 
-	Landmarks *[]Landmark `json:"landmarks,omitempty"`
-
 	Layouts *[]Layout `json:"layouts,omitempty"`
 
 	MapGlyphs *[]MapGlyph `json:"mapGlyphs,omitempty"`
@@ -2403,6 +2389,8 @@ type Raws struct {
 	Recipes *[]Recipe `json:"recipes,omitempty"`
 
 	RectRoomStarts *[]RectRoomStart `json:"rectRoomStarts,omitempty"`
+
+	Regions *[]Region `json:"regions,omitempty"`
 
 	Remains *[]Remains `json:"remains,omitempty"`
 
@@ -2518,6 +2506,44 @@ type Refill struct {
 	Kind FuelKindId `json:"kind"`
 }
 
+// Region 北への旅を危険度で区切った土地。出す区域・目印・散布・寒さを決める。危険度の範囲が同じ行は1つの段で、
+// 挑戦ごとに段から1つを重みで引く
+type Region struct {
+	// ColdOffset 緯度の寒さに足す℃。同じ段の候補どうしで寒さに差をつけるときだけ使う。段どうしの北ほど寒い順は緯度の寒さが受け持つ
+	ColdOffset *int32 `json:"coldOffset,omitempty"`
+
+	// Districts 出してよい区域。ここに無い区域は、このリージョンでは出ない
+	Districts []EntityID `json:"districts"`
+
+	Id EntityID `json:"id"`
+
+	// Landmarks 原野の目印と重み
+	Landmarks []RegionLandmark `json:"landmarks"`
+
+	// MaxDanger 受け持つ危険度の上端。省けば果てまで受け持つ
+	MaxDanger *DangerLevel `json:"maxDanger,omitempty"`
+
+	// MinDanger 受け持つ危険度の下端。区域の北の端とチャンクの北の端の危険度で比べる
+	MinDanger DangerLevel `json:"minDanger"`
+
+	Roadside EntityID `json:"roadside"`
+
+	// Weight 同じ段の行から1つを引くときの重み
+	Weight int32 `json:"weight"`
+
+	// Wild 道から離れた野と道沿いの散布
+	Wild EntityID `json:"wild"`
+}
+
+// RegionLandmark リージョンの原野に置く目印1種。施設の絵で描く施設を、目印の当選チャンクに置く
+type RegionLandmark struct {
+	// Landmark 置く施設の id。地図の記号もこの id で引く
+	Landmark EntityID `json:"landmark"`
+
+	// Weight 目印の当選チャンクで、この施設を引く重み
+	Weight int32 `json:"weight"`
+}
+
 // ReloadEffort リロードに必要な行動力
 type ReloadEffort = int
 
@@ -2543,7 +2569,7 @@ type Remedy struct {
 // Road 地上の道。地上を南北に spanRows 行ずつの計画区間に分け、計画区間ごとに区域・集落・墜落現場を道でつなぐ。
 // 集落は道に接するチャンクに置く
 type Road struct {
-	// SpanRows 計画区間の行数。チャンク数。集落のリージョンの行数で割り切れる値にし、集落のリージョンが計画区間の境目をまたがないようにする
+	// SpanRows 計画区間の行数。チャンク数。集落の枠の行数で割り切れる値にし、集落の枠が計画区間の境目をまたがないようにする
 	SpanRows int `json:"spanRows"`
 
 	// Tile 道のタイル
@@ -2663,7 +2689,7 @@ type SeasonTemp = int
 // Sensation 感覚。命中率と回避率に影響する
 type Sensation = int
 
-// Settlement 道の脇に建つ集落1種。道の計画が集落のリージョンごとに道に接するチャンクを1つ選び、そこで weight の比で種類を選んで、
+// Settlement 道の脇に建つ集落1種。道の計画が集落の枠ごとに道に接するチャンクを1つ選び、そこで weight の比で種類を選んで、
 // チャンクの中央に施設 facility の絵を扉が道の側を向く向きで置く。id は地図の記号の id を兼ねる。行の順に重みを積む
 type Settlement struct {
 	Facility EntityID `json:"facility"`

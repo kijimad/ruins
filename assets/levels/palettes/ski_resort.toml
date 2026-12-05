@@ -1,0 +1,280 @@
+[palette]
+id = "ski_resort"
+description = "スキー場"
+
+[palette.terrain]
+"#" = "wall_wood_1"
+"," = "ground"
+"=" = "pavement"
+"." = "floor_wood"
+"~" = "floor_tile"
+"_" = "floor_concrete"
+"*" = "snow"
+
+[palette.props."+"]
+tile = "floor_wood"
+id = "door"
+
+[palette.props."D"]
+tile = "floor_concrete"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_wood"
+id = "window"
+
+[palette.props."W"]
+tile = "floor_concrete"
+id = "window"
+
+[palette.props."F"]
+tile = "floor_wood"
+id = "fireplace"
+
+[palette.props."S"]
+tile = "floor_wood"
+id = "sofa"
+
+[palette.props."u"]
+tile = "floor_wood"
+id = "fur_upholstered_chair"
+
+[palette.props."a"]
+tile = "floor_wood"
+id = "table"
+
+[palette.props."h"]
+tile = "floor_wood"
+id = "chair"
+
+[palette.props."B"]
+tile = "floor_wood"
+id = "bed"
+
+[palette.props."N"]
+tile = "floor_wood"
+id = "bedside_table"
+
+[palette.props."c"]
+tile = "floor_wood"
+candidates = [{ id = "closet", weight = 2 }, { id = "dresser", weight = 1 }]
+lootTable = "house_closet"
+
+[palette.props."k"]
+tile = "floor_wood"
+id = "kitchen_sink"
+
+[palette.props."f"]
+tile = "floor_wood"
+id = "refrigerator"
+lootTable = "pantry"
+
+[palette.props."d"]
+tile = "floor_wood"
+id = "dish_shelf"
+lootTable = "house_kitchen"
+
+[palette.props."r"]
+tile = "floor_wood"
+id = "reception_counter"
+
+[palette.props."R"]
+tile = "floor_wood"
+id = "register"
+lootTable = "store_goods"
+
+[palette.props."G"]
+tile = "floor_wood"
+id = "goods_shelf"
+lootTable = "store_shelf"
+
+[palette.props."L"]
+tile = "floor_wood"
+id = "locker"
+lootTable = "house_closet"
+
+[palette.props."U"]
+tile = "floor_wood"
+id = "umbrella_stand"
+
+[palette.props."o"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.props."i"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.props."g"]
+tile = "floor_concrete"
+id = "generator_yellow"
+
+[palette.props."M"]
+tile = "floor_concrete"
+id = "gauge_machine"
+
+[palette.props."P"]
+tile = "floor_concrete"
+id = "control_panel"
+lootTable = "power_control"
+
+[palette.props."x"]
+tile = "floor_concrete"
+id = "wooden_crate"
+lootTable = "storage_box"
+
+[palette.props."X"]
+tile = "floor_concrete"
+id = "locker"
+lootTable = "depot_storage"
+
+[palette.props."H"]
+tile = "floor_concrete"
+id = "chair"
+
+[palette.props."Y"]
+tile = "pavement"
+id = "generator_yellow"
+
+[palette.props."I"]
+tile = "ground"
+id = "stone_pillar"
+
+[palette.props."n"]
+tile = "pavement"
+id = "bench"
+
+[palette.props."V"]
+tile = "pavement"
+id = "vending_machine"
+
+[palette.props."q"]
+tile = "pavement"
+id = "old_lamp"
+
+[palette.props."l"]
+tile = "ground"
+id = "old_lamp"
+
+[palette.props."T"]
+tile = "ground"
+candidates = [{ id = "tree_a", weight = 1 }, { id = "tree_b", weight = 1 }]
+
+[palette.props."s"]
+tile = "ground"
+id = "wooden_sign"
+
+[palette.props."b"]
+tile = "ground"
+id = "wooden_crate"
+lootTable = "storage_box"
+
+[palette.beings."z"]
+tile = "floor_wood"
+chance = 30
+
+[palette.beings."y"]
+tile = "pavement"
+chance = 30
+
+[palette.items."e"]
+itemGroup = "clothing"
+tile = "floor_wood"
+chance = 40
+
+[palette.items."m"]
+itemGroup = "food"
+tile = "floor_wood"
+chance = 40
+
+[palette.decors."1"]
+tile = "floor_wood"
+id = "clothes_pile"
+
+[palette.props."j"]
+tile = "floor_wood"
+id = "bench"
+
+[palette.props."A"]
+tile = "floor_tile"
+id = "washing_machine"
+
+[palette.props."O"]
+tile = "floor_tile"
+id = "laundry"
+
+[palette.props."t"]
+tile = "floor_wood"
+id = "floor_lamp"
+
+[palette.props."v"]
+tile = "floor_wood"
+id = "wood_bookshelf"
+
+[palette.props."p"]
+tile = "floor_tile"
+id = "bathtub"
+
+[palette.props."!"]
+tile = "floor_wood"
+id = "stone_pillar"
+
+[palette.props."|"]
+tile = "ground"
+id = "fence"
+
+[palette.props."-"]
+tile = "pavement"
+id = "fence"
+
+[palette.props."%"]
+tile = "ground"
+id = "rubble"
+
+[palette.props."&"]
+tile = "ground"
+id = "wreck_debris"
+
+[palette.props."Z"]
+tile = "floor_concrete"
+id = "work_desk"
+
+[palette.nested.K]
+tile = "floor_wood"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.nested.J]
+tile = "floor_wood"
+chunks = [{ name = "3x3_house_bed_set", weight = 1 }]
+
+[palette.nested.E]
+tile = "floor_wood"
+chunks = [{ name = "3x3_house_dining_set", weight = 1 }]
+
+[palette.nested.Q]
+tile = "floor_wood"
+chunks = [{ name = "2x1_desk_set", weight = 1 }]
+
+[palette.nested.C]
+tile = "floor_wood"
+chunks = [{ name = "5x4_rental_racks", weight = 1 }]
+
+[palette.nested."2"]
+tile = "floor_wood"
+chunks = [{ name = "4x4_lodge_bunks", weight = 1 }]
+
+[palette.nested."3"]
+tile = "floor_concrete"
+chunks = [{ name = "5x3_tuning_bench", weight = 1 }]
+
+[palette.nested."4"]
+tile = "floor_wood"
+chunks = [{ name = "6x4_cafe_seating", weight = 1 }]
+
+[palette.nested."5"]
+tile = "floor_wood"
+chunks = [{ name = "6x3_infirmary_beds", weight = 1 }]
+
+[palette.nested."6"]
+tile = "floor_wood"
+chunks = [{ name = "5x4_store_office", weight = 1 }]

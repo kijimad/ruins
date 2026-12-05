@@ -31,7 +31,7 @@ var (
 // farSpawnRow は墜落現場の開始チャンクがどの区域にも当たらない遠い行。墜落現場と関係ない区域のテストで使う
 const farSpawnRow consts.Chunk = -1 << 20
 
-func TestDistrict_regionIn_大きさの候補から選び自分のリージョンに収める(t *testing.T) {
+func TestDistrict_slotIn_大きさの候補から選び自分の枠に収める(t *testing.T) {
 	t.Parallel()
 
 	d := districtsFrom(rawschema.Raws{Districts: &[]rawschema.District{{
@@ -43,10 +43,10 @@ func TestDistrict_regionIn_大きさの候補から選び自分のリージョ�
 	seen := map[[2]consts.Chunk]bool{}
 	for seed := range uint64(300) {
 		for ry := range consts.Chunk(5) {
-			r := d.regionIn(seed, ry, cols)
+			r := d.slotIn(seed, ry, cols)
 			seen[[2]consts.Chunk{r.w, r.h}] = true
 			assert.GreaterOrEqual(t, r.anchor.Y, ry*7)
-			assert.LessOrEqual(t, r.anchor.Y+r.h, ry*7+5, "区域は次のリージョンとの空き separation を侵さない")
+			assert.LessOrEqual(t, r.anchor.Y+r.h, ry*7+5, "区域は次の枠との空き separation を侵さない")
 			assert.GreaterOrEqual(t, r.anchor.X, consts.Chunk(0))
 			assert.LessOrEqual(t, r.anchor.X+r.w, cols)
 		}
@@ -62,7 +62,7 @@ func TestDistrictAt_チャンクを含む区域を返す(t *testing.T) {
 		Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}},
 	}}}
 	const cols consts.Chunk = 7
-	want := districtsFrom(raws)[0].regionIn(42, 2, cols)
+	want := districtsFrom(raws)[0].slotIn(42, 2, cols)
 
 	for y := consts.Chunk(14); y < 21; y++ {
 		for x := range cols {
@@ -76,10 +76,10 @@ func TestDistrictAt_チャンクを含む区域を返す(t *testing.T) {
 	}
 }
 
-func TestDistrictRegion_distance(t *testing.T) {
+func TestDistrictSite_distance(t *testing.T) {
 	t.Parallel()
 
-	r := districtRegion{anchor: consts.Coord[consts.Chunk]{X: 2, Y: 3}, w: 2, h: 3}
+	r := districtSite{anchor: consts.Coord[consts.Chunk]{X: 2, Y: 3}, w: 2, h: 3}
 	for _, tt := range []struct {
 		c    consts.Coord[consts.Chunk]
 		want consts.Chunk
@@ -106,7 +106,7 @@ func TestDistrictAt_先の種類の区域と重なるか接する後の種類の
 	ds := districtsFrom(raws)
 
 	for seed := range uint64(30) {
-		campus := ds[0].regionIn(seed, 0, cols)
+		campus := ds[0].slotIn(seed, 0, cols)
 		for y := range consts.Chunk(9) {
 			for x := range cols {
 				c := consts.Coord[consts.Chunk]{X: x, Y: y}
@@ -116,62 +116,72 @@ func TestDistrictAt_先の種類の区域と重なるか接する後の種類の
 					assert.Equal(t, "lab_campus", r.kind.Id, "seed=%d %v", seed, c)
 					continue
 				}
-				town := ds[1].regionIn(seed, consts.FloorDiv(y, 3), cols)
+				town := ds[1].slotIn(seed, consts.FloorDiv(y, 3), cols)
 				assert.Equal(t, town.contains(c) && !town.near(campus), ok, "seed=%d %v", seed, c)
 			}
 		}
 	}
 }
 
-func TestDistrictRegion_appears(t *testing.T) {
+func TestDistrictSite_appears(t *testing.T) {
 	t.Parallel()
 
-	// 起点の行0から北へ6チャンクの行 -6 が北の端なら危険度は3。起点より南の行は深さが0に丸められ、危険度は1
+	// 起点の行0から北へ6チャンクの行 -6 が北の端なら危険度は3で、北のリージョンに属す。行 -3 は危険度2で南のリージョンに属す。
+	// 起点より南の行は深さが0に丸められ、危険度は1
+	raws := rawschema.Raws{Regions: &[]rawschema.Region{
+		{Id: "south", MinDanger: 1, MaxDanger: new(2), Weight: 1, Districts: []rawschema.EntityID{"town"}},
+		{Id: "north", MinDanger: 3, Weight: 1, Districts: []rawschema.EntityID{"lab"}},
+	}}
+	plan := query.RegionsOf(raws, 1)
 	tests := []struct {
-		name     string
-		north    consts.Chunk
-		min, max *rawschema.DangerLevel
-		want     bool
+		name  string
+		kind  rawschema.EntityID
+		north consts.Chunk
+		plan  query.RegionPlan
+		want  bool
 	}{
-		{"範囲を省けば出る", -6, nil, nil, true},
-		{"下限ちょうどなら出る", -6, new(3), nil, true},
-		{"下限に届かなければ出ない", -6, new(4), nil, false},
-		{"上限ちょうどなら出る", -6, nil, new(3), true},
-		{"上限を越えれば出ない", -6, nil, new(2), false},
-		{"下限と上限の間なら出る", -6, new(2), new(4), true},
-		{"下限と上限を書いて上限を越えれば出ない", -6, new(1), new(2), false},
-		{"起点より南は危険度1なので下限2に届かない", 4, new(2), nil, false},
-		{"起点より南は危険度1なので下限1なら出る", 4, new(1), nil, true},
+		{"北のリージョンが出す区域は出る", "lab", -6, plan, true},
+		{"北のリージョンが出さない区域は出ない", "town", -6, plan, false},
+		{"南のリージョンが出す区域は出る", "town", -3, plan, true},
+		{"南のリージョンが出さない区域は出ない", "lab", -3, plan, false},
+		{"起点より南は危険度1なので南のリージョンに属す", "town", 4, plan, true},
+		{"リージョンの表が無ければ絞らない", "lab", -3, query.RegionPlan{}, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			r := districtRegion{
-				kind:   &rawschema.District{MinDanger: tt.min, MaxDanger: tt.max},
+			r := districtSite{
+				kind:   &rawschema.District{Id: tt.kind},
 				anchor: consts.Coord[consts.Chunk]{Y: tt.north},
 				w:      2,
 				h:      2,
 			}
-			assert.Equal(t, tt.want, r.appears(0))
+			assert.Equal(t, tt.want, r.appears(tt.plan, 1, 7, 0))
 		})
 	}
 }
 
-func TestDistrictAt_北の端の危険度が出る範囲の外の区域は出さない(t *testing.T) {
+func TestDistrictAt_北の端の行が属するリージョンが出さない区域は出さない(t *testing.T) {
 	t.Parallel()
 
-	raws := rawschema.Raws{Districts: &[]rawschema.District{{
-		Id: "town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers,
-		Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}}, MinDanger: new(4),
-	}}}
+	raws := rawschema.Raws{
+		Districts: &[]rawschema.District{{
+			Id: "town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers,
+			Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}},
+		}},
+		Regions: &[]rawschema.Region{
+			{Id: "south", MinDanger: 1, MaxDanger: new(3), Weight: 1, Districts: []rawschema.EntityID{"farm"}},
+			{Id: "north", MinDanger: 4, Weight: 1, Districts: []rawschema.EntityID{"town"}},
+		},
+	}
 	const cols consts.Chunk = 7
 	d := districtsFrom(raws)[0]
 
-	// 起点の行0の開始チャンクから離れた北のリージョンだけを見る。浅い区域と深い区域の両方が出てくる
+	// 起点の行0の開始チャンクから離れた北の枠だけを見る。浅い区域と深い区域の両方が出てくる
 	seen := map[bool]bool{}
 	for seed := range uint64(20) {
 		for ry := consts.Chunk(-8); ry < 0; ry++ {
-			r := d.regionIn(seed, ry, cols)
+			r := d.slotIn(seed, ry, cols)
 			_, ok := districtAt(raws, seed, r.anchor, cols, 0)
 			assert.Equal(t, query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y)) >= 4, ok, "seed=%d ry=%d", seed, ry)
 			seen[ok] = true
@@ -180,14 +190,20 @@ func TestDistrictAt_北の端の危険度が出る範囲の外の区域は出さ
 	assert.Equal(t, map[bool]bool{true: true, false: true}, seen)
 }
 
-func TestDistrictAt_出る範囲の外の先の種類の区域は後の種類の区域を消さない(t *testing.T) {
+func TestDistrictAt_リージョンが出さない先の種類の区域は後の種類の区域を消さない(t *testing.T) {
 	t.Parallel()
 
-	// 研究所の敷地は帯の全幅で縦の範囲が広く、町と必ず重なる。起点より南の行は危険度1なので、研究所の敷地は出ない
-	raws := rawschema.Raws{Districts: &[]rawschema.District{
-		{Id: "lab_campus", Spacing: 9, Separation: 1, Pattern: rawschema.DistrictPatternRows, Layers: rowsLayers, Fence: new(rawschema.EntityID("fence")), Sizes: []rawschema.DistrictSize{{W: 7, H: 8, Weight: 1}}, MinDanger: new(2)},
-		{Id: "town", Spacing: 3, Separation: 1, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers, Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}}},
-	}}
+	// 研究所の敷地は帯の全幅で縦の範囲が広く、町と必ず重なる。起点より南の行は危険度1で南のリージョンに属し、研究所の敷地は出ない
+	raws := rawschema.Raws{
+		Districts: &[]rawschema.District{
+			{Id: "lab_campus", Spacing: 9, Separation: 1, Pattern: rawschema.DistrictPatternRows, Layers: rowsLayers, Fence: new(rawschema.EntityID("fence")), Sizes: []rawschema.DistrictSize{{W: 7, H: 8, Weight: 1}}},
+			{Id: "town", Spacing: 3, Separation: 1, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers, Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}}},
+		},
+		Regions: &[]rawschema.Region{
+			{Id: "south", MinDanger: 1, MaxDanger: new(1), Weight: 1, Districts: []rawschema.EntityID{"town"}},
+			{Id: "north", MinDanger: 2, Weight: 1, Districts: []rawschema.EntityID{"lab_campus", "town"}},
+		},
+	}
 	const cols consts.Chunk = 7
 	town := districtsFrom(raws)[1]
 
@@ -196,7 +212,7 @@ func TestDistrictAt_出る範囲の外の先の種類の区域は後の種類の
 			for x := range cols {
 				c := consts.Coord[consts.Chunk]{X: x, Y: y}
 				r, ok := districtAt(raws, seed, c, cols, farSpawnRow)
-				require.Equal(t, town.regionIn(seed, consts.FloorDiv(y, 3), cols).contains(c), ok, "seed=%d %v", seed, c)
+				require.Equal(t, town.slotIn(seed, consts.FloorDiv(y, 3), cols).contains(c), ok, "seed=%d %v", seed, c)
 				if ok {
 					assert.Equal(t, "town", r.kind.Id)
 				}
@@ -241,57 +257,102 @@ func TestDistricts_seed100個の全てで通信施設が起点から北へ90チ�
 	}
 }
 
-// dangerBandDepths は区域の種類 d が出る深さの範囲 [from, to) を、深さを0から増やしながら危険度を求めて返す。
-// 上限を持たない種類は from から limit チャンク先までにする
-func dangerBandDepths(d *rawschema.District, limit consts.Chunk) (from, to consts.Chunk) {
-	lower := consts.MinDanger
-	if d.MinDanger != nil {
-		lower = consts.Danger(*d.MinDanger)
-	}
-	for query.DangerLevelForDepth(from) < lower {
-		from++
-	}
-	to = from + limit
-	if d.MaxDanger != nil {
-		for end := from; end < to; end++ {
-			if query.DangerLevelForDepth(end) > consts.Danger(*d.MaxDanger) {
-				to = end
-				break
-			}
-		}
-	}
-	return from, to
-}
-
-func TestDistricts_どの種類も出る範囲の下限から北へ60チャンクの間に種の半分以上で出る(t *testing.T) {
+func TestDistricts_リージョンが出す区域は種の大半でそのリージョンの中に出る(t *testing.T) {
 	t.Parallel()
 
 	const (
-		seeds  = 100
-		window = 60
-		// 帯が重なる種類どうしの消し合いを見込んだ仮の目標
-		wantRate = 0.5
+		seeds = 100
+		// 果てまで受け持つ段は、段の始まりからこのチャンク数までを見る
+		openWindow consts.Chunk = 30
+		// 優先の高い区域に消される分を見込んだ下限。地方都市は区域が7種類あり、帯の15列を取り合うので、
+		// 使い回す町や後ろの行の区域は2割ほどまで下がる
+		wantRate = 0.2
 	)
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
 	ds := districtsFrom(raws)
-	for i, d := range ds {
-		from, to := dangerBandDepths(d.row, window)
-		require.Less(t, from, to, "%s: 出る深さの帯が空", d.row.Id)
-		spacing := consts.Chunk(d.row.Spacing)
-		hits := 0
-		for seed := range uint64(seeds) {
-			// 起点の行0より北は負の行で、深さ k の行は -k
-			for ry := consts.FloorDiv(-to, spacing) - 1; ry <= consts.FloorDiv(-from, spacing)+1; ry++ {
-				r := d.regionIn(seed, ry, cols)
-				depth := consts.NorthDepth(0, r.anchor.Y)
-				if depth >= from && depth < to && r.shows(ds[:i], seed, cols, 0) {
-					hits++
-					break
+	hits := map[string]int{}
+	tries := map[string]int{}
+	for seed := range uint64(seeds) {
+		plan := query.RegionsOf(raws, seed)
+		for _, st := range raw.RegionStages(raws) {
+			reg := plan.At(st.MinDanger)
+			from := query.MinDepthForDanger(st.MinDanger)
+			to := from + openWindow
+			if st.MaxDanger != nil {
+				to = query.MinDepthForDanger(*st.MaxDanger + 1)
+			}
+			for i, d := range ds {
+				if !slices.Contains(reg.Districts, d.row.Id) {
+					continue
+				}
+				key := reg.Id + "/" + d.row.Id
+				tries[key]++
+				spacing := consts.Chunk(d.row.Spacing)
+				// 起点の行0より北は負の行で、深さ k の行は -k
+				for ry := consts.FloorDiv(-to, spacing) - 1; ry <= consts.FloorDiv(-from, spacing)+1; ry++ {
+					r := d.slotIn(seed, ry, cols)
+					depth := consts.NorthDepth(0, r.anchor.Y)
+					if depth >= from && depth < to && r.shows(ds[:i], plan, seed, cols, 0) {
+						hits[key]++
+						break
+					}
 				}
 			}
 		}
-		assert.GreaterOrEqual(t, float64(hits)/seeds, wantRate, "%s: %d/%d", d.row.Id, hits, seeds)
+	}
+	for key, n := range tries {
+		assert.GreaterOrEqual(t, float64(hits[key])/float64(n), wantRate, "%s: %d/%d", key, hits[key], n)
+	}
+}
+
+func TestDistricts_発射場はどの種でもちょうど1つ果ての始まりから7チャンク以内に出る(t *testing.T) {
+	t.Parallel()
+
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
+	ds := districtsFrom(raws)
+	require.Equal(t, "launch_site", ds[0].row.Id, "一度だけ出る区域は区域の行の先頭にある")
+	d := ds[0]
+	spacing := consts.Chunk(d.row.Spacing)
+	for seed := range uint64(100) {
+		plan := query.RegionsOf(raws, seed)
+		lo, ok := plan.FirstDangerWith(d.row.Id)
+		require.True(t, ok, "seed=%d", seed)
+		from := query.MinDepthForDanger(lo)
+		var depths []consts.Chunk
+		for ry := consts.FloorDiv(-(from + 60), spacing); ry <= consts.FloorDiv(-from, spacing)+1; ry++ {
+			if r := d.slotIn(seed, ry, cols); r.shows(nil, plan, seed, cols, 0) {
+				depths = append(depths, consts.NorthDepth(0, r.anchor.Y)-from)
+			}
+		}
+		require.Len(t, depths, 1, "seed=%d", seed)
+		assert.LessOrEqual(t, depths[0], consts.Chunk(7), "seed=%d", seed)
+	}
+}
+
+func TestDistricts_研究所の敷地はどの種でも研究圏に1つ以上出る(t *testing.T) {
+	t.Parallel()
+
+	// 深い人体改造を得る場所は研究所の敷地だけなので、出ない挑戦を作らない
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
+	ds := districtsFrom(raws)
+	i := slices.IndexFunc(ds, func(d district) bool { return d.row.Id == "lab_campus" })
+	require.GreaterOrEqual(t, i, 0)
+	d := ds[i]
+	spacing := consts.Chunk(d.row.Spacing)
+	for seed := range uint64(100) {
+		plan := query.RegionsOf(raws, seed)
+		lo, ok := plan.FirstDangerWith(d.row.Id)
+		require.True(t, ok, "seed=%d", seed)
+		from := query.MinDepthForDanger(lo)
+		found := false
+		for ry := consts.FloorDiv(-(from+18), spacing) - 1; ry <= consts.FloorDiv(-from, spacing)+1 && !found; ry++ {
+			r := d.slotIn(seed, ry, cols)
+			found = plan.At(query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y))).Id == "research" && r.shows(ds[:i], plan, seed, cols, 0)
+		}
+		assert.True(t, found, "seed=%d", seed)
 	}
 }
 
@@ -320,6 +381,38 @@ func TestDistrictAt_後ろの行の種類を足しても前の行の種類の区
 				if okAfter {
 					assert.False(t, slices.ContainsFunc(rows, func(d rawschema.District) bool { return d.Id == after.kind.Id }), "k=%d %v: 足した種類だけが空いたチャンクに出る", k, c)
 				}
+			}
+		}
+	}
+}
+
+func TestDistrict_slotIn_覚えた枠は種類のずらしごとに引いた区域と同じ(t *testing.T) {
+	t.Parallel()
+
+	row := &rawschema.District{
+		Id: "town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers,
+		Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}, {W: 3, H: 3, Weight: 1}},
+	}
+	a := district{row: row, salt: 1}
+	b := district{row: row, salt: 2}
+	differs := false
+	for ry := range consts.Chunk(10) {
+		ra, rb := a.slotIn(7, ry, 9), b.slotIn(7, ry, 9)
+		assert.Equal(t, a.drawSlot(7, ry, 9), ra, "ry=%d", ry)
+		assert.Equal(t, b.drawSlot(7, ry, 9), rb, "ry=%d", ry)
+		differs = differs || ra != rb
+	}
+	assert.True(t, differs, "ずらしが違えば別の区域を引く")
+}
+
+func TestDistrict_slotIn_実データの全区域で覚えた枠は引いた区域と同じ(t *testing.T) {
+	t.Parallel()
+
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	for _, d := range districtsFrom(raws) {
+		for seed := range uint64(3) {
+			for ry := consts.Chunk(-3); ry < 3; ry++ {
+				assert.Equal(t, d.drawSlot(seed, ry, 15), d.slotIn(seed, ry, 15), "%s seed=%d ry=%d", d.row.Id, seed, ry)
 			}
 		}
 	}
