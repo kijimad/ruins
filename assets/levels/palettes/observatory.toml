@@ -20,7 +20,7 @@ id = "window"
 
 [palette.props."f"]
 tile = "ground"
-id = "fence"
+id = "chain_link_fence"
 
 [palette.props."M"]
 tile = "ground"

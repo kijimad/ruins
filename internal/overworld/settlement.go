@@ -62,13 +62,14 @@ func settlementLayoutAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[cons
 		return settlementLayout{}, fmt.Errorf("failed to plan settlement %q: %w", fac, err)
 	}
 	facing := settlementFacing(raws, runSeed, c, cols, spawnRow)
-	cells := facingCells(base, facing, rng)
+	fence := fenceOf(raws)
+	cells := facingCells(base, facing, rng, fence)
 	origin := consts.Coord[consts.Tile]{X: chunkW/2 - consts.Tile(len(cells[0]))/2, Y: chunkH/2 - consts.Tile(len(cells))/2}
 	along := origin.X
 	if facing == RoadW || facing == RoadE {
 		along = origin.Y
 	}
-	return settlementLayout{fac: fac, seed: seed, cells: cells, origin: origin, facing: facing, entrance: along + entranceOf(cells, facing)}, nil
+	return settlementLayout{fac: fac, seed: seed, cells: cells, origin: origin, facing: facing, entrance: along + entranceOf(cells, facing, fence)}, nil
 }
 
 // drivewaySegs はチャンクの縁から施設の絵の手前まで、玄関の位置を通る道の辺を絶対タイル座標で返す。絵の中は施設の柵や地面のままにする
@@ -96,9 +97,9 @@ func (l settlementLayout) drivewaySegs(c consts.Coord[consts.Chunk], chunkW, chu
 
 // entranceOf は絵 cells の side の側の縁に沿った玄関の位置を、絵の中の座標で返す。玄関はその縁の両側を柵に挟まれた切れ目の真ん中にする。
 // 切れ目が無ければ、その側に最も近い扉の並びの真ん中にする。偶数の幅の道が切れ目の真ん中に来るよう、真ん中は大きい側へ寄せる
-func entranceOf(cells [][]maptemplate.MapCell, side RoadDir) consts.Tile {
+func entranceOf(cells [][]maptemplate.MapCell, side RoadDir, fence func(maptemplate.MapCell) bool) consts.Tile {
 	middle := func(r [2]int) consts.Tile { return consts.Tile((r[0] + r[1] + 1) / 2) }
-	if r, ok := fenceGap(cells, side); ok {
+	if r, ok := fenceGap(cells, side, fence); ok {
 		return middle(r)
 	}
 	depthMax := len(cells)
@@ -115,13 +116,13 @@ func entranceOf(cells [][]maptemplate.MapCell, side RoadDir) consts.Tile {
 
 // entranceSide は絵の玄関がある側を返す。縁に柵がある絵では、両側を柵に挟まれた切れ目がある縁の側にする。切れ目が複数の縁にあれば
 // roadDirs の順で最初の側にする。柵の無い絵では、縁に最も近い扉の側にする。玄関の側が決まらなければ0
-func entranceSide(cells [][]maptemplate.MapCell) RoadDir {
+func entranceSide(cells [][]maptemplate.MapCell, fence func(maptemplate.MapCell) bool) RoadDir {
 	fenced := false
 	for _, d := range roadDirs {
-		if _, ok := fenceGap(cells, d); ok {
+		if _, ok := fenceGap(cells, d, fence); ok {
 			return d
 		}
-		fenced = fenced || slices.ContainsFunc(edgeLine(cells, d, 0), isFence)
+		fenced = fenced || slices.ContainsFunc(edgeLine(cells, d, 0), fence)
 	}
 	if fenced {
 		return 0
@@ -130,9 +131,9 @@ func entranceSide(cells [][]maptemplate.MapCell) RoadDir {
 }
 
 // fenceGap は絵の side の側の縁で、両側を柵に挟まれた切れ目の範囲を返す。縁の角の柵の無いマスは切れ目にしない
-func fenceGap(cells [][]maptemplate.MapCell, side RoadDir) ([2]int, bool) {
+func fenceGap(cells [][]maptemplate.MapCell, side RoadDir, fence func(maptemplate.MapCell) bool) ([2]int, bool) {
 	edge := edgeLine(cells, side, 0)
-	for _, r := range runsOf(edge, func(c maptemplate.MapCell) bool { return !isFence(c) }) {
+	for _, r := range runsOf(edge, func(c maptemplate.MapCell) bool { return !fence(c) }) {
 		if r[0] > 0 && r[1] < len(edge)-1 {
 			return r, true
 		}
@@ -177,8 +178,17 @@ func runsOf(line []maptemplate.MapCell, match func(maptemplate.MapCell) bool) []
 	return out
 }
 
-// isFence はマスに柵が立つかを返す
-func isFence(c maptemplate.MapCell) bool { return c.Prop == "fence" }
+// fenceOf はマスに柵や塀が立つかを返す判定を、raw の置物の行から作る。隣とつながる形の置物を柵とみなす
+func fenceOf(raws rawschema.Raws) func(maptemplate.MapCell) bool {
+	propOf := cachedPropRows(raws)
+	return func(c maptemplate.MapCell) bool {
+		if c.Prop == "" {
+			return false
+		}
+		p, err := propOf(c.Prop)
+		return err == nil && p.SpriteRender.HasShape(rawschema.Linked)
+	}
+}
 
 // settlementAt は集落の種類を raw の settlements の行から重みの比で選ぶ。純粋に (runSeed, 座標) の
 // 関数で、地図の分類と生成の両方がこれを使うので種類の見た目と実体が一致する。
@@ -201,14 +211,14 @@ func settlementAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chu
 
 // facingCells は施設の絵 cells を、玄関が facing の側を向く回転と反転から rng で1つ選んで返す。玄関がその側を向く向きが無ければ、
 // 全ての向きから選ぶ
-func facingCells(cells [][]maptemplate.MapCell, facing RoadDir, rng *rand.Rand) [][]maptemplate.MapCell {
+func facingCells(cells [][]maptemplate.MapCell, facing RoadDir, rng *rand.Rand, fence func(maptemplate.MapCell) bool) [][]maptemplate.MapCell {
 	all := make([][][]maptemplate.MapCell, 0, 8)
 	var matched [][][]maptemplate.MapCell
 	for turns := range 4 {
 		for _, mirror := range []bool{false, true} {
 			t := maptemplate.TransformCells(cells, turns, mirror)
 			all = append(all, t)
-			if entranceSide(t) == facing {
+			if entranceSide(t, fence) == facing {
 				matched = append(matched, t)
 			}
 		}

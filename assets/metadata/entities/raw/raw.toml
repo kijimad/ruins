@@ -23591,6 +23591,65 @@
     spriteSheetName = "field"
 
 [[props]]
+  description = "鉄の金網のフェンス。切断の道具が無いと破れない"
+  hp = 40
+  id = "chain_link_fence"
+  name = "Chain-Link Fence"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.disassembly]
+    toolCategory = "cutting"
+    toolRequired = true
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "scrap_iron"
+  [props.spriteRender]
+    depth = "taller"
+    shape = "linked"
+    spriteKey = "chain_link_fence"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "有刺鉄線を張った高い鉄の柵。切断の道具が無いと破れない"
+  hp = 60
+  id = "security_fence"
+  name = "Security Fence"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.disassembly]
+    toolCategory = "cutting"
+    toolRequired = true
+
+    [[props.disassembly.yields]]
+      count = "1d3"
+      id = "scrap_iron"
+  [props.spriteRender]
+    depth = "taller"
+    shape = "linked"
+    spriteKey = "security_fence"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "コンクリートブロックを積んだ塀。向こうは見えない"
+  hp = 80
+  id = "block_wall"
+  name = "Block Wall"
+  remainsId = "stone_rubble"
+  seeThrough = false
+  [props.disassembly]
+    toolCategory = "mining"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "stone"
+  [props.spriteRender]
+    depth = "taller"
+    shape = "linked"
+    spriteKey = "block_wall"
+    spriteSheetName = "field"
+
+[[props]]
   description = "濃い木の観音扉に金の内陣の仏壇。和室の一角。仮画像"
   hp = 25
   id = "buddhist_altar"

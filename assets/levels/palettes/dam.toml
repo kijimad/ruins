@@ -29,7 +29,7 @@ id = "window"
 
 [palette.props."F"]
 tile = "pavement"
-id = "fence"
+id = "chain_link_fence"
 
 [palette.props."q"]
 tile = "pavement"
