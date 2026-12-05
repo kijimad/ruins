@@ -38,6 +38,26 @@ func TestBuildDistanceMap(t *testing.T) {
 		assert.False(t, ok, "壁の向こうは届かない")
 	})
 
+	t.Run("道具の要らないブロック塀は殴れば通れるマスとして重く数える", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		si := GetSpatialIndex(world)
+		si.Built, si.MapWidth, si.MapHeight = true, 3, 1
+		si.Blocked = map[gc.GridElement]bool{{Coord: at(1, 0)}: true}
+		si.Characters = map[gc.GridElement]ecs.Entity{}
+		wall := world.ECS.NewEntity()
+		world.Components.Prop.Add(wall, &gc.Prop{})
+		world.Components.HP.Add(wall, &gc.HP{})
+		world.Components.RawID.Add(wall, &gc.RawID{ID: "block_wall"})
+		world.Components.GridElement.Add(wall, &gc.GridElement{Coord: at(1, 0)})
+
+		m := &gc.DistanceMap{}
+		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)}, cubeRule)
+		d, ok := m.Dist(at(2, 0))
+		require.True(t, ok)
+		assert.Equal(t, int32(gc.DistanceMapObstacleCost+1), d, "ブロック塀を壊して抜ける")
+	})
+
 	t.Run("道具が無いと削れない置物は HP を持っていても壁として数え、群れは回り道を下る", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
