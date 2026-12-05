@@ -88,11 +88,19 @@ func buildDistanceMap(world w.World, m *gc.DistanceMap, targets []consts.Coord[c
 		m.Blocked[i] = true
 	}
 	if rule.breakProps {
+		// 道具が無いと削れない置物は、殴っても進めないので塞いだままにし、門や扉へ回らせる。raw の行は id ごとに1度だけ引く
+		needsTool := map[string]bool{}
 		q := ActiveFilter3[gc.Prop, gc.HP, gc.GridElement](world).Without(ecs.C[gc.EnemySpawner]()).Query()
 		for q.Next() {
 			_, _, g := q.Get()
-			// 道具が無いと削れない置物は、殴っても進めないので塞いだままにし、門や扉へ回らせる
-			if def, ok := raw.FindDisassembly(world.Resources.RawMaster, GetEntityID(q.Entity(), world)); ok && def.ToolRequired != nil && *def.ToolRequired {
+			id := GetEntityID(q.Entity(), world)
+			need, seen := needsTool[id]
+			if !seen {
+				def, ok := raw.FindDisassembly(world.Resources.RawMaster, id)
+				need = ok && def.ToolRequired != nil && *def.ToolRequired
+				needsTool[id] = need
+			}
+			if need {
 				continue
 			}
 			if m.InBounds(g.Coord) && m.Blocked[m.Index(g.Coord)] {

@@ -520,13 +520,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 			for _, s := range linkedSpans(g.Coord, known) {
 				start := len(quads)
 				if sr.Thickness > 0 {
-					// 板の端の面は、マスの縁にあってその向きに隣がつながらない端にだけ積む
-					startSide, endSide := consts.West, consts.East
-					if s.northSouth {
-						startSide, endSide = consts.North, consts.South
-					}
-					startCap := s.from == 0 && !known(g.Add(startSide.Delta()))
-					endCap := s.to == 1 && !known(g.Add(endSide.Delta()))
+					startCap, endCap := linkedCaps(g.Coord, s, known)
 					sys.addSlab(&quads, projector, linkedSlabFaces(g.Coord, thickSpan(s, sr.Thickness), sr.Thickness, startCap, endCap), atlas, ux+uw*s.from, uy, uw*(s.to-s.from), uh, tint)
 				} else {
 					sys.addLinkedSpan(&quads, g.Coord, s, atlas, ux, uy, uw, uh, tint)
@@ -667,8 +661,17 @@ func (sys *Render3DSystem) addLinkedSpan(out *[]r3quad, c consts.Coord[consts.Ti
 	sys.addQuad(out, at(s.from, h), at(s.to, h), at(s.to, 0), at(s.from, 0), atlas, ux+uw*s.from, uy, uw*(s.to-s.from), uh, tint)
 }
 
+// linkedCaps はマス c の板 s の始まりと終わりの端に、端の面を積むかを返す。端がマスの縁にあって、その向きに隣がつながらないときだけ積む
+func linkedCaps(c consts.Coord[consts.Tile], s linkedSpan, linked func(consts.Coord[consts.Tile]) bool) (startCap, endCap bool) {
+	startSide, endSide := consts.West, consts.East
+	if s.northSouth {
+		startSide, endSide = consts.North, consts.South
+	}
+	return s.from == 0 && !linked(c.Add(startSide.Delta())), s.to == 1 && !linked(c.Add(endSide.Delta()))
+}
+
 // thickSpan は厚み t の板 s の、中心で切れる端を t/2 だけ先へ伸ばす。角のマスの半分の板どうしが重なり、角の外側の隅が欠けない。
-// 絵の範囲は伸ばす前の s から取る
+// 絵の範囲は伸ばす前の s から取る。linkedSpans が返す from と to は 0・0.5・1 のどれかで、0.5 の端が中心で切れる端である
 func thickSpan(s linkedSpan, t float64) linkedSpan {
 	if s.from == 0.5 {
 		s.from -= t / 2

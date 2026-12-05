@@ -734,6 +734,33 @@ func TestCollectBillboards_同じマスのアイテムとプレイヤーはプ�
 	assert.Equal(t, []int{rawschema.SpriteDepthItem.Rank(), rawschema.SpriteDepthPlayer.Rank()}, []int{quads[0].depth, quads[1].depth}, "後に描くプレイヤーが手前に出る")
 }
 
+func TestLinkedCaps(t *testing.T) {
+	t.Parallel()
+	c := consts.Coord[consts.Tile]{X: 3, Y: 5}
+	tests := []struct {
+		name               string
+		span               linkedSpan
+		neighbors          []consts.Cardinal
+		wantStart, wantEnd bool
+	}{
+		{name: "孤立した1マスは両端を積む", span: linkedSpan{from: 0, to: 1}, wantStart: true, wantEnd: true},
+		{name: "東西の並びの中のマスは両端を積まない", span: linkedSpan{from: 0, to: 1}, neighbors: []consts.Cardinal{consts.West, consts.East}},
+		{name: "東の端のマスは西だけつながり東の端を積む", span: linkedSpan{from: 0, to: 1}, neighbors: []consts.Cardinal{consts.West}, wantEnd: true},
+		{name: "南北の並びの北の端のマスは北の端を積む", span: linkedSpan{northSouth: true, from: 0, to: 1}, neighbors: []consts.Cardinal{consts.South}, wantStart: true},
+		{name: "角の半分の板は中心側の端を積まない", span: linkedSpan{from: 0.5, to: 1}, neighbors: []consts.Cardinal{consts.East, consts.South}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			linked := func(n consts.Coord[consts.Tile]) bool {
+				return slices.ContainsFunc(tt.neighbors, func(d consts.Cardinal) bool { return c.Add(d.Delta()) == n })
+			}
+			start, end := linkedCaps(c, tt.span, linked)
+			assert.Equal(t, [2]bool{tt.wantStart, tt.wantEnd}, [2]bool{start, end})
+		})
+	}
+}
+
 func TestLinkedSlabFaces(t *testing.T) {
 	t.Parallel()
 	c := consts.Coord[consts.Tile]{X: 3, Y: 5}
