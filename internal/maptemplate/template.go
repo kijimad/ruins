@@ -633,7 +633,8 @@ func (l *TemplateLoader) RegisterAllPalettes(directories []string) error {
 }
 
 // validatePalettesDisjoint は、絵ごとに重ねるパレットどうしが同じ文字を持たないことを検証する。
-// 重ねる順で文字の意味が変わらないよう、1つの文字は1つのパレットだけが定める
+// 重ねる順で文字の意味が変わらないよう、1つの文字は1つのパレットだけが定める。
+// 床の戦利品を家具に重ねる文字は、同じパレットの中で書く
 func (l *TemplateLoader) validatePalettesDisjoint() error {
 	var errs []error
 	for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {

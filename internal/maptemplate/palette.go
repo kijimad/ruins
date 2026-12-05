@@ -301,7 +301,7 @@ func keysOf[V any](m map[string]V) []string {
 	return slices.Collect(maps.Keys(m))
 }
 
-// MergePalettes は複数のパレットを1つに合わせる。同じ文字は後のパレットが勝つので、呼び手は validatePalettesDisjoint を通したパレットを渡す
+// MergePalettes は複数のパレットを1つに合わせる。同じ文字は後のパレットが勝つ。資材の絵が重ねるパレットどうしは同じ文字を持たないことを、FacilityTemplates が読み込みで検査する
 func MergePalettes(palettes ...*Palette) *Palette {
 	merged := &Palette{
 		ID:          "merged",
