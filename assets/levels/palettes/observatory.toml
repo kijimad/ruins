@@ -125,3 +125,95 @@ chance = 35
 [palette.beings."y"]
 tile = "ground"
 chance = 35
+
+[palette.props."J"]
+tile = "ground"
+id = "radio_console"
+lootTable = "comms_console"
+
+[palette.props."%"]
+tile = "ground"
+id = "rubble"
+
+[palette.props."&"]
+tile = "ground"
+id = "debris"
+
+[palette.props."r"]
+tile = "floor_tile"
+id = "debris"
+
+[palette.props."A"]
+tile = "floor_tile"
+id = "bookshelf"
+lootTable = "office_storage"
+
+[palette.props."L"]
+tile = "floor_tile"
+candidates = [{ id = "washing_machine", weight = 2 }, { id = "washing_machine_full", weight = 1 }]
+
+[palette.props."U"]
+tile = "floor_concrete"
+id = "furnace"
+
+[palette.props."e"]
+tile = "floor_concrete"
+id = "electric_locker"
+
+[palette.props."P"]
+tile = "floor_concrete"
+id = "iron_shelf"
+
+[palette.props."T"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.props."V"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.props."a"]
+tile = "floor_tile"
+id = "two_seat_sofa"
+
+[palette.props."j"]
+tile = "floor_tile"
+id = "drawer_chest"
+lootTable = "house_closet"
+
+[palette.props."m"]
+tile = "floor_tile"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
+
+[palette.props."u"]
+tile = "floor_tile"
+id = "water_cooler"
+
+[palette.props."v"]
+tile = "floor_tile"
+id = "vending_machine"
+
+[palette.props."p"]
+tile = "floor_tile"
+id = "plant"
+
+[palette.beings."Z"]
+tile = "floor_concrete"
+chance = 35
+
+[palette.nested."B"]
+tile = "floor_tile"
+chunks = [{ name = "3x3_house_bed_set", weight = 1 }]
+
+[palette.nested."Q"]
+tile = "floor_tile"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.nested."E"]
+tile = "floor_tile"
+chunks = [{ name = "3x3_house_dining_set", weight = 1 }]
+
+[palette.nested."D"]
+tile = "floor_tile"
+chunks = [{ name = "2x1_desk_set", weight = 1 }]

@@ -4,8 +4,6 @@ description = "工場地帯"
 
 [palette.terrain]
 "#" = "wall_concrete_3"
-"," = "ground"
-"=" = "pavement"
 "." = "floor_concrete"
 "_" = "floor_linoleum"
 "~" = "floor_tile"
@@ -47,10 +45,20 @@ id = "electric_locker"
 tile = "floor_concrete"
 id = "iron_shelf"
 
+[palette.props."R"]
+tile = "floor_concrete"
+id = "goods_shelf"
+lootTable = "depot_storage"
+
 [palette.props."X"]
 tile = "floor_concrete"
 id = "wooden_crate"
 lootTable = "depot_storage"
+
+[palette.props."C"]
+tile = "floor_concrete"
+id = "cardboard_box"
+lootTable = "storage_box"
 
 [palette.props."J"]
 tile = "floor_concrete"
@@ -81,6 +89,18 @@ id = "pallet"
 [palette.props."r"]
 tile = "floor_concrete"
 id = "rubble"
+
+[palette.props."x"]
+tile = "floor_concrete"
+id = "debris"
+
+[palette.props."H"]
+tile = "floor_concrete"
+id = "wreck_debris"
+
+[palette.props."s"]
+tile = "floor_concrete"
+id = "cage"
 
 [palette.props."B"]
 tile = "floor_concrete"
@@ -129,6 +149,10 @@ id = "kitchen_sink"
 tile = "floor_linoleum"
 id = "table"
 
+[palette.props."T"]
+tile = "floor_linoleum"
+id = "reception_counter"
+
 [palette.props."t"]
 tile = "floor_tile"
 id = "toilet"
@@ -137,46 +161,13 @@ id = "toilet"
 tile = "floor_tile"
 id = "sink"
 
-[palette.props."O"]
-tile = "pavement"
-candidates = [{ id = "red_drum", weight = 1 }, { id = "green_drum", weight = 1 }]
+[palette.nested."W"]
+tile = "floor_linoleum"
+chunks = [{ name = "2x1_desk_set", weight = 1 }]
 
-[palette.props."V"]
-tile = "pavement"
-id = "white_barrel"
-
-[palette.props."Q"]
-tile = "pavement"
-id = "wooden_crate"
-lootTable = "depot_storage"
-
-[palette.props."j"]
-tile = "pavement"
-id = "pallet"
-
-[palette.props."e"]
-tile = "pavement"
-id = "rubble"
-
-[palette.props."A"]
-tile = "pavement"
-id = "debris"
-
-[palette.props."f"]
-tile = "pavement"
-id = "fence"
-
-[palette.props."o"]
-tile = "pavement"
-id = "old_lamp"
-
-[palette.props."q"]
-tile = "ground"
-id = "rock"
-
-[palette.props."b"]
-tile = "ground"
-id = "bush_dry"
+[palette.nested."N"]
+tile = "floor_linoleum"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
 
 [palette.items."i"]
 itemGroup = "industrial_materials"
@@ -193,6 +184,6 @@ chance = 40
 tile = "floor_concrete"
 chance = 35
 
-[palette.beings."y"]
-tile = "pavement"
+[palette.beings."Z"]
+tile = "floor_linoleum"
 chance = 35

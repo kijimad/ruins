@@ -8,6 +8,7 @@ description = "石油基地"
 "=" = "pavement"
 "." = "floor_concrete"
 "~" = "floor_tile"
+"-" = "road"
 
 [palette.props."+"]
 tile = "floor_concrete"
@@ -92,6 +93,18 @@ id = "toilet"
 [palette.props."k"]
 tile = "floor_tile"
 id = "sink"
+
+[palette.props."B"]
+tile = "floor_concrete"
+candidates = [{ id = "red_drum", weight = 1 }, { id = "green_drum", weight = 1 }]
+
+[palette.props."e"]
+tile = "ground"
+id = "rubble"
+
+[palette.props."A"]
+tile = "ground"
+id = "debris"
 
 [palette.props."q"]
 tile = "ground"

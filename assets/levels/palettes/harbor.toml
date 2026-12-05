@@ -4,7 +4,6 @@ description = "港"
 
 [palette.terrain]
 "#" = "wall_concrete_2"
-"H" = "wall_board_2"
 "," = "ground"
 "=" = "pavement"
 "." = "floor_concrete"
@@ -13,6 +12,7 @@ description = "港"
 "P" = "pier_plank"
 ":" = "water_shallow"
 "%" = "water_deep"
+"-" = "road"
 
 [palette.props."+"]
 tile = "floor_concrete"
@@ -139,6 +139,35 @@ id = "toilet"
 tile = "floor_tile"
 id = "sink"
 
+[palette.props."U"]
+tile = "floor_concrete"
+id = "white_barrel"
+
+[palette.props."J"]
+tile = "floor_concrete"
+id = "cage"
+
+[palette.props."d"]
+tile = "floor_concrete"
+id = "rubble"
+
+[palette.props."V"]
+tile = "floor_concrete"
+id = "control_panel"
+lootTable = "power_control"
+
+[palette.props."E"]
+tile = "floor_concrete"
+candidates = [{ id = "generator_green", weight = 1 }, { id = "generator_yellow", weight = 1 }]
+
+[palette.props."g"]
+tile = "pavement"
+id = "bench"
+
+[palette.props."A"]
+tile = "pavement"
+id = "rubble"
+
 [palette.props."o"]
 tile = "pavement"
 id = "old_lamp"
@@ -168,6 +197,14 @@ id = "rock"
 [palette.props."b"]
 tile = "ground"
 id = "bush_dry"
+
+[palette.nested."W"]
+tile = "floor_linoleum"
+chunks = [{ name = "2x1_desk_set", weight = 1 }]
+
+[palette.nested."N"]
+tile = "floor_linoleum"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
 
 [palette.items."i"]
 itemGroup = "industrial_materials"

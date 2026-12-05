@@ -1,0 +1,434 @@
+[[chunk]]
+name = "20x20_fish_market_closed"
+facility = "fish_market"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#########++#########
+#CCC..............R#
+#.................R#
+#..CC..CC....e.....#
+#..kk..kk..........#
+#..................#
+#kkkk.kkkkk###+#####
+#K.K.K.....#____#~T#
+#..........#_W__+~~#
+#.YY..YY.z.#l__l####
+####+#####+#########
+#RR.....R#.UU..EE..#
+#........#.UU......#
+#R..UU..R#.....z...#
+#...UU...#..YY..YY.#
+#R......R#.........#
+#..e.....#.xx..pp..#
+#RR....RR#.xx..pp..#
+#........#.........#
+####################
+"""
+
+[[chunk]]
+name = "20x20_fish_market_end_cold"
+facility = "fish_market"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#..................#
+#..pxp...pxp...pxp.#
+#..pxp...pxp...pxp.#
+#..................#
+#.F.......z........#
+#B.B..........BB...#
+#..................#
+#######+####..######
+#RR.RR...R.#..#N___#
+#..........#..#____#
+#RR.UU.UU..+..+_aa_#
+#....e.....#..#_aa_#
+#RR.UU.UU.R#..#____#
+#..........#..#ll__#
+######+#####..######
+#XX.X..x...#..#~~~s#
+#.....z....#..+~T~~#
+#XX.XX.....+..#~~s~#
+#X..X...i..#..#~T~~#
+####################
+"""
+
+[[chunk]]
+name = "20x20_fish_market_end_stalls"
+facility = "fish_market"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#..................#
+#..................#
+####...............#
+#RC#.....CCC.......#
+#..k.....kkk...BB..#
+#e.k...............#
+####....z....CC....#
+#CR#.........kk....#
+#..k...............#
+#..k....CCC........#
+####....kkk....#####
+#RR#...........#_W_#
+#..k...........+___#
+#..k..x........#l_l#
+####...........#####
+#CC#..XX..pp...#~~T#
+#..k.........z.+~~~#
+#..k...........#s~~#
+####...........#####
+####################
+"""
+
+[[chunk]]
+name = "20x20_fish_market_side"
+facility = "fish_market"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#########++#########
+#RR.R#............B.
+#....+..CCC..CCC....
+#.e..#..kkk..kkk....
+######..............
+#~~T#...CCC..CCC....
+#s~~+...kkk..kkk....
+#####...............
+#_W_#..CCCC...z.....
+#___+..kkkk.........
+#l_l#...............
+#####..BB....pp.pp..
+#XX..........pp.pp..
+#.................e.
+#K.K..........BB....
+#...................
+#UU..z...p.p.p......
+#UU.................
+#XXX....I.I.I.......
+####################
+"""
+
+[[chunk]]
+name = "20x20_fish_market_side_auction"
+facility = "fish_market"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#########++#########
+#E.E.#.......#_W__#.
+#....+.......+____#.
+#M.M.#.......#l_l_#.
+######.......######.
+#RRRR#..............
+#....#..kkk....kkk..
+#.e..+..............
+#....#..pxp.pxp.pxp.
+#RRRR#..pxp.pxp.pxp.
+######..............
+#...................
+#..pxp..pxp..pxp....
+#..pxp..pxp..pxp....
+#######+####........
+#KK.K.K...#.........
+#.........#.........
+#XX.YY.YY.#..BB.....
+#XXX..h..h#.........
+####################
+"""
+
+[[chunk]]
+name = "20x20_cannery_closed"
+facility = "cannery"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#########++#########
+#RRR#....e....#SS.S#
+#...+.........#S...#
+#R..#.........+....#
+#RRR#..MmYYm..#xx.x#
+#####.........######
+#..................#
+#..KKK..MmYYmM.....#
+#..........z.......#
+#..MmYYmM..KKK.....#
+#..................#
+######+######+######
+#xx.....xx..#______#
+#xx..YY.xx..#_W____#
+#.....hh....#______#
+#xx......xx.###+####
+#xx...i..xx.#~~~~~T#
+#..z........#s~~~~~#
+#SSSSS..SSS.#~T~~~~#
+####################
+"""
+
+[[chunk]]
+name = "20x20_cannery_end_cold"
+facility = "cannery"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#..................#
+#..pxp..pxp..pxp...#
+#..pxp..pxp..pxp...#
+#..................#
+#.F.....z..........#
+###+######+##+######
+#R...R#S...S#__N___#
+#.....#.....#______#
+#RR.RR#S...S#_aa___#
+#.....#.....#______#
+#R.e.R#S.x.S#_aa_l_#
+########+#######+###
+#.....z............#
+#..pp..pp..pp..#####
+#..............#~~T#
+#.F............#s~~#
+#..............+~~~#
+#XX.XX.i.......#~~T#
+#XXXXX.........#s~~#
+####################
+"""
+
+[[chunk]]
+name = "20x20_cannery_end_retort"
+facility = "cannery"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#..................#
+#..................#
+#..YY..YY..YY..YY..#
+#..hh..hh..hh..hh..#
+#..................#
+#xx.xx.xx..........#
+#xx.xx.xx....###+###
+#............#_____#
+#...BB.......#___W_#
+#...BB.......+_____#
+#............#l_l__#
+#######+############
+#.....#............#
+#.E.E.+..UU..UU..UU#
+#.....#..UU..UU..UU#
+#.M.M.#............#
+#.....#..KKK...z...#
+#V....#............#
+#V..i.#..SS..SS..i.#
+####################
+"""
+
+[[chunk]]
+name = "20x20_cannery_side"
+facility = "cannery"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#########++#########
+#_W__#L.L....L.L....
+#____+..............
+#l__l#..MmYYmM.MmYY.
+######..............
+#~~~T#..KKK...KKK...
+#s~~~+..............
+######..MmYYmM.MmYY.
+#....#..........z...
+#XXX.+..............
+#X...#..BB....BB....
+######..............
+#..YY..YY..YY.......
+#..hh..hh..hh.......
+#...................
+#xx.xx.xx.xx....pp..
+#xx.xx.xx.xx....pp..
+#.......i...........
+#SSS..SSS...........
+####################
+"""
+
+[[chunk]]
+name = "20x20_cannery_side_receiving"
+facility = "cannery"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#########++#########
+#RRRR#K.K...K.K.....
+#....+..............
+#R..R#....e.........
+#RRRR#..MmYYYYmM....
+######..............
+#..MmYYYYmM...MmYYm.
+#...................
+#..KKK..KKK..BB.....
+#...................
+#####w###w#+####....
+#.UU..UU..+....#....
+#.UU..UU..#....#....
+#.........#....+....
+#.E.E..VV.#....#....
+######+####....#xx..
+#SSS.........z.#xx..
+#S.......xx....#....
+#SSS..i..xx....#.pp.
+####################
+"""
+
+[[chunk]]
+name = "20x20_warehouse_closed"
+facility = "warehouse"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#########++#########
+#GGGGGG.......#____#
+#.............+_W__#
+#.IIIII.......#l___#
+#.............######
+#.GGGGG...pp.......#
+#.........pp...F...#
+#.IIIII............#
+#..........z.......#
+#.GGGGG...XX..XX...#
+#.........XX..XX...#
+#.IIIII............#
+#..................#
+#.GGGGG...pp..pp...#
+#.........pp..pp...#
+#.IIIII........##+##
+#..............#~~~#
+#xx.x..........#~T~#
+#xxx...i.......#s~~#
+####################
+"""
+
+[[chunk]]
+name = "20x20_warehouse_end_dock"
+facility = "warehouse"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#..................#
+#.XXX.XXX....XXX...#
+#.XXX.XXX....XXX...#
+#...........z......#
+#.XXX.XXX....XXX...#
+#.XXX.XXX....XXX...#
+#..................#
+#EE.F.F.......pp...#
+#.............pp...#
+#####+####.........#
+#_W______#..pp..pp.#
+#________+.........#
+#l_l_____#.........#
+######+###..pp..pp.#
+#N_______#.........#
+#________#..XX.....#
+#__aa_aa_#..XX..z..#
+#________#.........#
+#v_v___i_#....pp...#
+####################
+"""
+
+[[chunk]]
+name = "20x20_warehouse_end_cage"
+facility = "warehouse"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#..................#
+#..................#
+#.G.I.G.I.G...JJJJJ#
+#.G.I.G.I.G...J.B.B#
+#.G.I.G.I.G...J....#
+#.G.I.G.I.G........#
+#.G.I.G.I.G...J.B.B#
+#.G.I.G.I.G...JJJJJ#
+#.G.I.G.I.G........#
+#.............z....#
+#..F...............#
+#dd..d.....####+####
+#ddd..d..d.#.......#
+#####dd....#.II.II.#
+######d.x..#.......#
+######dd...+..YY...#
+#######d...#..hh...#
+########d..#.XX..i.#
+########...#.XX.L.L#
+####################
+"""
+
+[[chunk]]
+name = "20x20_warehouse_side"
+facility = "warehouse"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#########++#########
+#_W__l#.............
+#_____+.............
+#_W___#..GGGGGGGGG..
+#######.............
+#..IIIIIII..GGGGGG..
+#.................z.
+#..GGGGGGG..IIIIII..
+#...................
+#..IIIIIII..GGGGGG..
+#...................
+#..GGGGGGG..IIIIII..
+#...................
+####+###............
+#~~~~~~#..F.....pp..
+#~T~T~~#.........pp.
+#s~~~~~#...x.x......
+#LL..LL#....i.......
+#......#XX..XX..XX..
+####################
+"""
+
+[[chunk]]
+name = "20x20_warehouse_side_office"
+facility = "warehouse"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 100
+palettes = ["harbor"]
+map = """
+#########++#########
+#pp.pp............I.
+#pp.pp.....F......I.
+#.................I.
+#..p.p.p...######...
+#..........#_W__#...
+#..p.p.p...+____#.z.
+#..........#l__l#...
+#..........######...
+#JJJJJJ.............
+#X.X.XJ.....GGGGGG..
+#.....J.............
+#XX.X...............
+#JJJJJJ.....GGGGGG..
+#...................
+#..GGGGGGG..IIIIII..
+#...................
+#..IIIIIII..GGGGGG..
+#.......i......z....
+####################
+"""

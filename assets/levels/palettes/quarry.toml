@@ -12,6 +12,7 @@ description = "露天掘り"
 ";" = "sand_slate"
 "." = "floor_concrete"
 "_" = "floor_wood"
+"~" = "water_shallow"
 
 [palette.props."+"]
 tile = "floor_concrete"

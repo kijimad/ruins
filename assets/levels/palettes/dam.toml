@@ -147,3 +147,48 @@ chance = 40
 [palette.decors."1"]
 tile = "floor_linoleum"
 id = "scattered_papers"
+
+[palette.props."T"]
+tile = "floor_concrete"
+id = "work_desk"
+
+[palette.props."v"]
+tile = "floor_concrete"
+id = "iron_shelf"
+
+[palette.props."Y"]
+tile = "floor_linoleum"
+id = "cardboard_box"
+lootTable = "storage_box"
+
+[palette.props."t"]
+tile = "floor_linoleum"
+id = "toilet"
+
+[palette.props."i"]
+tile = "floor_linoleum"
+id = "sink"
+
+[palette.props."u"]
+tile = "floor_concrete"
+candidates = [{ id = "red_drum", weight = 1 }, { id = "green_drum", weight = 1 }, { id = "white_barrel", weight = 1 }]
+
+[palette.props."%"]
+tile = "ground"
+id = "rubble"
+
+[palette.props."&"]
+tile = "water_shallow"
+id = "pallet"
+
+[palette.props."j"]
+tile = "floor_linoleum"
+id = "bench"
+
+[palette.nested.Q]
+tile = "floor_linoleum"
+chunks = [{ name = "2x1_desk_set", weight = 1 }]
+
+[palette.nested.K]
+tile = "floor_linoleum"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]

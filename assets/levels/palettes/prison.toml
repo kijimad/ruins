@@ -8,6 +8,7 @@ description = "刑務所"
 "=" = "pavement"
 "." = "floor_concrete"
 "_" = "floor_linoleum"
+"~" = "floor_tile"
 
 [palette.props."+"]
 tile = "floor_concrete"
@@ -141,3 +142,75 @@ chance = 40
 itemGroup = "food"
 tile = "floor_concrete"
 chance = 40
+
+[palette.props."j"]
+tile = "floor_concrete"
+id = "bench"
+
+[palette.props."r"]
+tile = "floor_concrete"
+id = "reception_counter"
+
+[palette.props."v"]
+tile = "floor_concrete"
+id = "iron_shelf"
+
+[palette.props."Y"]
+tile = "floor_concrete"
+id = "exam_bed"
+
+[palette.props."M"]
+tile = "floor_concrete"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
+
+[palette.props."u"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.props."s"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.props."%"]
+tile = "ground"
+id = "rubble"
+
+[palette.props."|"]
+tile = "floor_concrete"
+id = "fence"
+
+[palette.props."O"]
+tile = "floor_concrete"
+id = "control_panel"
+lootTable = "power_control"
+
+[palette.props."R"]
+tile = "floor_concrete"
+id = "radio_console"
+lootTable = "comms_console"
+
+[palette.props."P"]
+tile = "floor_concrete"
+id = "wooden_crate"
+lootTable = "storage_box"
+
+[palette.props."H"]
+tile = "floor_concrete"
+id = "work_desk"
+
+[palette.props."C"]
+tile = "ground"
+id = "crop"
+
+[palette.props."X"]
+tile = "floor_concrete"
+id = "cage"
+
+[palette.nested.K]
+tile = "floor_concrete"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.nested.U]
+tile = "floor_concrete"
+chunks = [{ name = "2x1_desk_set", weight = 1 }]

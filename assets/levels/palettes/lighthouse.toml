@@ -94,3 +94,15 @@ lootTable = "pantry"
 [palette.beings."z"]
 tile = "floor_concrete"
 chance = 30
+
+[palette.nested."Q"]
+tile = "floor_wood"
+chunks = [{ name = "3x3_house_bed_set", weight = 1 }]
+
+[palette.nested."N"]
+tile = "floor_wood"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.nested."T"]
+tile = "floor_wood"
+chunks = [{ name = "3x3_house_dining_set", weight = 1 }]

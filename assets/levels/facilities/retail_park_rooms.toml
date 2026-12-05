@@ -1,0 +1,347 @@
+[[chunk]]
+name = "20x20_home_center_closed"
+facility = "home_center"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["retail_park"]
+map = """
+#########**#########
+#P%%%%%%%%%%%#XX%CC#
+#P%K%%K%%%%%%#%%%%%#
+#%%Y%%Y%%%%%%#%%%%L#
+#%%%%%%%%%%%%*%%%%L#
+#%%%%%%%%%%%%#%%%%%#
+#%%%%%%%%%Z%%#%%m%%#
+#%%%%%%%%%%%%#######
+#%%%%%%%%%%%%%%%%%%#
+#%HHHHH%HHHH%%%%%%%#
+#%HHHHH%HHHH%%%I%%%#
+#%%%%%%%%%%%%%%I%%%#
+#%%%%%%%%%%%%%%%%%%#
+#%HHHHH%HHHH%%%%%%%#
+#%HHHHH%HHHH%%%%%%%#
+#%%%%%%%%%%%%%%%%%%#
+#%%%%%%%%%%%%%MM%U%#
+#%%%%%%o%%%%%%%%%%%#
+#i%%%%%%%%%%%%%%%%i#
+####################
+"""
+
+[[chunk]]
+name = "20x20_home_center_garden_end"
+facility = "home_center"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["retail_park"]
+map = """
+#%%%%%%%%%%%%%%%%%%#
+#%%%%%%%%%%%%%%%%%%#
+#%%HH%%HH%%HH%%HH%%#
+#%%HH%%HH%%HH%%HH%%#
+#%%HH%%HH%%HH%%HH%%#
+#%%HH%%HH%%HH%%HH%%#
+#%%HH%%HH%%HH%%HH%%#
+#%%%%%%%%%%%%%%%%%%#
+#%%%%%%%%%%%%%%%%%%#
+#%%%%%%%Z%%%%%%%%%%#
+#%LLL%%%%%#uu*#uuu##
+#%LLL%%%%%#%%%%%%%%#
+#%%%%%%F%%#%g%g%gg%#
+#%%%%%%%%%u%%%%%%%%#
+#%LLL%%%%%#%g%g%g%%#
+#%LLL%%%%%#%%%%%%%%#
+#%%%%%%%%%u%g%g%g%%#
+#%%%%%m%%%#%%%%%%%%#
+#U%%%%%%%%#%%%o%%%P#
+####################
+"""
+
+[[chunk]]
+name = "20x20_home_center_stock_end"
+facility = "home_center"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 70
+palettes = ["retail_park"]
+map = """
+#%%%%%%%%%%%%%%%%%%#
+#%%%%%%%%%%%%%%%%%%#
+#%HHHHHH%HHH%%%I%%%#
+#%HHHHHH%HHH%%%I%%%#
+#%%%%%%%%%%%%%%%%%%#
+#%%%%%%%%%%%%%%%%i%#
+#%HHH%rrHHHH%%%%%%%#
+#%HHHr%%HHHH%%%%%%%#
+#%%%%%r%%%%%%%%%%%%#
+#%%%%%%%%%%Z%##*####
+###+###%%%%%#%%%%%X#
+#A...l#%%%%%#C%%%%%#
+#.....#%##*#########
+#....j#%#%%%%%%%%%%#
+#...h.#%#XX%CC%XX%%#
+###+###%#%%%%%%o%%%#
+#~~~~~#%#%%%%%%%%F%#
+#~~~~~#%#LL%LL%%%%%#
+#T~~~s#%#%%%%%%%%%%#
+####################
+"""
+
+[[chunk]]
+name = "20x20_home_center_entrance_side"
+facility = "home_center"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 100
+palettes = ["retail_park"]
+map = """
+#########**#########
+#PPP%%%#P%%P#%%%%%%%
+#PPP%%%#%%%%#%%MM%%%
+#%%%%%%#%%%%#%%%%%%%
+#%%%%%%%%%%%%%%%%%U%
+#%%%%%%%%%%%%%%%%%%%
+#%%Y%K%%%Y%K%%%%%%%%
+#%%%%%%%%%%%%%%%%%%%
+#%%Y%K%%%Y%K%%%%%%%%
+#%%%%%%%%%%%%%%%%%%%
+#%%%%%%%%%%%%%%%%%%%
+#%%HH%%%HH%%%HH%%I%%
+#%%HH%%%HH%%%HH%%%%%
+#%%HH%%%HH%%%HH%%I%%
+#%%HH%Z%HH%%%HH%%%%%
+#%%HH%%%HH%%%HH%%%%%
+#%%HH%%%HH%o%%%%%%%%
+#L%%%%%%%%%%%%%%%%%%
+#L%%%%%%%%%%%%%%%%%%
+####################
+"""
+
+[[chunk]]
+name = "20x20_home_center_rental_side"
+facility = "home_center"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 70
+palettes = ["retail_park"]
+map = """
+#########**#########
+#A..l#%%%%%%%%%%%%%%
+#...l#%%%%%%%iiii%%%
+#....k%%%%%%%iiii%%%
+#....k%%%%%%%%%%%%%%
+#j...#%%%%%%%%%%%%%%
+#j.h.#%%%%%%%%%%UMM%
+#....#%LL%LL%%%%%%%%
+##+###%LL%LL%%%%%%%%
+#%%%%%%%%%%%Z%%%%%%%
+#%%%%%%%%%%%%%%%%%%%
+#%%%%%%%%%HH%%HH%%%%
+#%HHH%%%%%HH%%HH%%%%
+#%HHH%%%%%HH%%HH%%%%
+#%%%%%%%%%HH%%HH%%%%
+#%%%%%%%o%HH%%HH%%%%
+#%HHH%%%%%%%%%%%%F%%
+#%HHH%%%%%%%%%%%%%%%
+#%%%%%%%%%%%%%%%%%%%
+####################
+"""
+
+[[chunk]]
+name = "20x20_home_center_center_both_sides"
+facility = "home_center"
+edges = { north = "door", east = "open", south = "wall", west = "open" }
+weight = 100
+palettes = ["retail_park"]
+map = """
+#########**#########
+%%%%%%%%%%%%%%%%%%%%
+%%%K%K%K%%%%K%K%K%%%
+%%%Y%Y%Y%%%%Y%Y%Y%%%
+%%%%%%%%%%%%%%%%%%%%
+%%%%%%P%%%%%%P%%%%%%
+%%%%%Z%##kk##%%%%%%%
+%%%%%%%#%%%I#%%%%%%%
+%%%%%%%#Y%%%#%%U%%%%
+%%%%%%%######%%%%%%%
+%%%%%%%%%%%%%%%%%%%%
+%HHHHHH%%%%%%HHHHHH%
+%HHHHHH%%II%%HHHHHH%
+%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%o%%%%%%%%%%
+%HHHHHH%%%%%%HHHHHH%
+%HHHHHH%%LL%%HHHHHH%
+%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%
+####################
+"""
+
+[[chunk]]
+name = "20x20_supermarket_closed"
+facility = "supermarket"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["retail_park"]
+map = """
+#########++#########
+#b...........#vv.vv#
+#..kR........#.....#
+#............+....j#
+#..kR........#....j#
+#......z.....#.....#
+#............#######
+#c.................#
+#c..GGGG.GGGG......#
+#c..GGGG.GGGG.....f#
+#c................f#
+#c.........O.......#
+#c..GGGG.GGGG......#
+#c..GGGG.GGGG......#
+#c.................#
+#..................#
+#f..GGGG......cccc.#
+#f.................#
+#.........e........#
+####################
+"""
+
+[[chunk]]
+name = "20x20_supermarket_fresh_end"
+facility = "supermarket"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["retail_park"]
+map = """
+#..................#
+#c..............ccc#
+#c.........GGGGG...#
+#c.tt.tt...GGGGG...#
+#c.tt.tt...........#
+#c.................#
+#c.........GGGGG...#
+#c.tt.tt...GGGGG...#
+#c.tt.tt...........#
+#c...............z.#
+#.......e..........#
+#...........#####+##
+##kk#kk+#####N~~~~~#
+#...j.......#~~~~~~#
+#.........v.#~~~~~f#
+#...........+~~~~~~#
+#...........#~~~~~~#
+#.......O...#~T~~~~#
+#fff........#~~~~s~#
+####################
+"""
+
+[[chunk]]
+name = "20x20_supermarket_storage_end"
+facility = "supermarket"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 70
+palettes = ["retail_park"]
+map = """
+#..................#
+#..................#
+#.GGGGGG.GGGGGG.cc.#
+#.GGGGGG.GGGGGG.cc.#
+#..................#
+#..................#
+####*#########+#####
+#%%%%%%%%%%%#l.l.l.#
+#%%%%%%%%%%%#......#
+#%CCC%XXX%%%*.tt...#
+#%CCC%XXX%%%#.hh...#
+#%%%%%%%%%%%#.....O#
+#%%%%%%%%%%%####+###
+#%LL%LL%%%%%#.....j#
+#%LL%LL%%%%%#A.....#
+#%%%%%%%%%%%#......#
+#%%%%%%%%F%%#....D.#
+#r%%%Z%%%%%%#A.....#
+#rr%%%%%%%%%#.....v#
+####################
+"""
+
+[[chunk]]
+name = "20x20_supermarket_checkout_side"
+facility = "supermarket"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 100
+palettes = ["retail_park"]
+map = """
+#########++#########
+#bbb...........bb...
+#...................
+#.................O.
+#...................
+#.kR.kR.kR.kR.kR....
+#...................
+#.........z.........
+#...................
+#.GGGGG.GGGGG.GGG...
+#.GGGGG.GGGGG.GGG...
+#...................
+#...................
+#.GGGGG.GGGGG.GGG...
+#.GGGGG.GGGGG.GGG...
+#...................
+#............D....e.
+#...................
+#ccccc.cccc.........
+####################
+"""
+
+[[chunk]]
+name = "20x20_supermarket_service_side"
+facility = "supermarket"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 70
+palettes = ["retail_park"]
+map = """
+#########++#########
+#A...j#..........kR.
+#.....#......n.n....
+#.....k..........kR.
+#l..R.k.............
+#l....#.............
+###+###.............
+#...................
+#........cc.cc.cc...
+#GGGG....cc.cc.cc...
+#GGGG...............
+#...O.........Z.....
+#...................
+#GGGG....cc.cc.cc...
+#GGGG....cc.cc.cc...
+#...................
+#...................
+#.................e.
+#fffff..............
+####################
+"""
+
+[[chunk]]
+name = "20x20_supermarket_center_both_sides"
+facility = "supermarket"
+edges = { north = "door", east = "open", south = "wall", west = "open" }
+weight = 100
+palettes = ["retail_park"]
+map = """
+#########++#########
+....................
+..bb............bb..
+....................
+.......tt.tt........
+.......tt.tt........
+....................
+....................
+.GGGGGG......GGGGGG.
+.GGGGGG......GGGGGG.
+....................
+.........O..........
+.GGGGGG......GGGGGG.
+....................
+......z..........e..
+....................
+...kR..kR..kR..kR...
+....................
+.ccc............ccc.
+####################
+"""

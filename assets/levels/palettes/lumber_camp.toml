@@ -9,6 +9,8 @@ description = "製材所"
 "." = "floor_concrete"
 "_" = "floor_wood"
 "~" = "floor_tile"
+"-" = "water_shallow"
+":" = "water_deep"
 
 [palette.props."+"]
 tile = "floor_concrete"
@@ -168,3 +170,68 @@ chance = 30
 [palette.beings."e"]
 tile = "ground"
 chance = 30
+
+[palette.props."n"]
+tile = "ground"
+id = "bench"
+
+[palette.props."H"]
+tile = "ground"
+id = "fence"
+
+[palette.props."G"]
+tile = "dirt"
+id = "forklift"
+
+[palette.props."C"]
+tile = "ground"
+id = "construction_sign"
+
+[palette.props."Q"]
+tile = "ground"
+id = "wreck_debris"
+
+[palette.props."q"]
+tile = "floor_concrete"
+id = "rubble"
+
+[palette.props."P"]
+tile = "ground"
+id = "rubble"
+
+[palette.props."E"]
+tile = "dirt"
+id = "pallet"
+
+[palette.props."i"]
+tile = "floor_wood"
+id = "locker"
+lootTable = "house_closet"
+
+[palette.props."u"]
+tile = "floor_wood"
+id = "bench"
+
+[palette.props."U"]
+tile = "floor_concrete"
+id = "generator_yellow"
+
+[palette.props."V"]
+tile = "floor_concrete"
+id = "furnace"
+
+[palette.nested.J]
+tile = "floor_wood"
+chunks = [{ name = "3x3_house_bed_set", weight = 1 }]
+
+[palette.nested.M]
+tile = "floor_linoleum"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.nested.N]
+tile = "floor_linoleum"
+chunks = [{ name = "3x3_house_dining_set", weight = 1 }]
+
+[palette.nested.Y]
+tile = "floor_linoleum"
+chunks = [{ name = "2x1_desk_set", weight = 1 }]

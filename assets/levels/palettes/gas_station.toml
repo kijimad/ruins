@@ -95,3 +95,58 @@ chance = 30
 [palette.beings."Z"]
 tile = "pavement"
 chance = 30
+
+[palette.props."*"]
+tile = "floor_concrete"
+id = "door"
+
+[palette.props."c"]
+tile = "floor_linoleum"
+id = "display_cooler"
+
+[palette.props."h"]
+tile = "floor_linoleum"
+id = "chair"
+
+[palette.props."d"]
+tile = "floor_linoleum"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."I"]
+tile = "floor_concrete"
+id = "iron_shelf"
+
+[palette.props."K"]
+tile = "floor_concrete"
+id = "cardboard_box"
+lootTable = "store_goods"
+
+[palette.props."Q"]
+tile = "pavement"
+id = "wreck_debris"
+
+[palette.props."r"]
+tile = "pavement"
+id = "rubble"
+
+[palette.props."B"]
+tile = "pavement"
+id = "bicycle"
+
+[palette.props."n"]
+tile = "pavement"
+id = "bench"
+
+[palette.props."g"]
+tile = "pavement"
+id = "construction_sign"
+
+[palette.props."y"]
+tile = "pavement"
+id = "iron_shelf"
+
+[palette.items."O"]
+itemGroup = "food"
+tile = "floor_linoleum"
+chance = 40

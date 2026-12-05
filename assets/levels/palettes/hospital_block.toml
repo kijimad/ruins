@@ -106,3 +106,61 @@ chance = 35
 [palette.beings."z"]
 tile = "floor_linoleum"
 chance = 30
+
+[palette.props."A"]
+tile = "floor_linoleum"
+id = "sofa"
+
+[palette.props."B"]
+tile = "floor_linoleum"
+id = "cardboard_box"
+lootTable = "medicine_shelf"
+
+[palette.props."c"]
+tile = "floor_linoleum"
+id = "cubicle_partition"
+
+[palette.props."D"]
+tile = "floor_linoleum"
+id = "debris"
+
+[palette.props."e"]
+tile = "floor_linoleum"
+id = "water_cooler"
+
+[palette.props."f"]
+tile = "floor_linoleum"
+id = "refrigerator"
+lootTable = "pantry"
+
+[palette.props."g"]
+tile = "floor_linoleum"
+id = "desktop_pc"
+
+[palette.props."j"]
+tile = "floor_linoleum"
+id = "iron_shelf"
+
+[palette.props."m"]
+tile = "floor_linoleum"
+id = "medical_monitor"
+
+[palette.props."r"]
+tile = "floor_linoleum"
+id = "rubble"
+
+[palette.decors."x"]
+tile = "floor_linoleum"
+id = "scattered_papers"
+
+[palette.nested.Y]
+tile = "floor_linoleum"
+chunks = [{ name = "2x1_desk_set", weight = 1 }]
+
+[palette.nested.E]
+tile = "floor_linoleum"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.props."t"]
+tile = "floor_linoleum"
+id = "table"

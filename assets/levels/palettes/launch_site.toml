@@ -174,3 +174,99 @@ chance = 40
 [palette.beings."3"]
 tile = "pavement"
 chance = 35
+
+[palette.nested."j"]
+tile = "floor_tile"
+chunks = [{ name = "2x1_desk_set", weight = 1 }]
+
+[palette.nested."q"]
+tile = "floor_tile"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.nested."u"]
+tile = "floor_tile"
+chunks = [{ name = "3x3_house_dining_set", weight = 1 }]
+
+[palette.props."n"]
+tile = "floor_tile"
+candidates = [{ id = "sofa", weight = 2 }, { id = "two_seat_sofa", weight = 1 }]
+
+[palette.props."v"]
+tile = "floor_tile"
+id = "vending_machine"
+
+[palette.props."a"]
+tile = "floor_tile"
+id = "water_cooler"
+
+[palette.props."R"]
+tile = "floor_tile"
+id = "radio_console"
+lootTable = "comms_console"
+
+[palette.props."e"]
+tile = "floor_tile"
+id = "reception_counter"
+
+[palette.props."i"]
+tile = "floor_tile"
+id = "cubicle_partition"
+
+[palette.props."m"]
+tile = "floor_tile"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
+
+[palette.props."A"]
+tile = "floor_tile"
+id = "locker"
+lootTable = "military_locker"
+
+[palette.props."V"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.props."E"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.props."I"]
+tile = "floor_tile"
+id = "plant"
+
+[palette.props."N"]
+tile = "floor_concrete"
+id = "electric_locker"
+
+[palette.props."Y"]
+tile = "floor_concrete"
+id = "iron_shelf"
+
+[palette.props."J"]
+tile = "floor_concrete"
+id = "cardboard_box"
+lootTable = "storage_box"
+
+[palette.props."%"]
+tile = "ground"
+id = "rubble"
+
+[palette.props."&"]
+tile = "scorched_ground"
+id = "debris"
+
+[palette.props."6"]
+tile = "scorched_ground"
+id = "wreck_debris"
+
+[palette.props."7"]
+tile = "crater_ground"
+id = "burning_wreck"
+
+[palette.props."8"]
+tile = "scorched_ground"
+id = "stone_pillar"
+
+[palette.props."9"]
+tile = "pavement"
+id = "debris"
