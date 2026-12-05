@@ -2,6 +2,7 @@ package save
 
 import (
 	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"io/fs"
 	"os"
@@ -293,6 +294,25 @@ func TestListSaves(t *testing.T) {
 		assert.Equal(t, 1, autoCount)
 		assert.Equal(t, 1, manualCount)
 	})
+
+	t.Run("見出しが壊れたスロットは一覧から除く", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		entity := world.ECS.NewEntity()
+		world.Components.Name.Add(entity, &gc.Name{Name: "Ash"})
+		world.Components.Player.Add(entity, &gc.Player{})
+
+		dir := t.TempDir()
+		m, err := NewSerializationManager(WithSaveDir(dir))
+		require.NoError(t, err)
+		require.NoError(t, m.SaveWorld(world, "valid_slot"))
+		// gzip でない生バイト列を直接書き込み、見出しの読み込みに失敗するスロットを作る
+		require.NoError(t, m.saveDataImpl("corrupt_slot", []byte("not gzip data")))
+
+		saves, err := m.ListSaves()
+		require.NoError(t, err)
+		assert.Equal(t, []string{"valid_slot"}, saves, "見出しを読めないスロットは一覧に出ない")
+	})
 }
 
 func TestAutoSaveRotation(t *testing.T) {
@@ -483,6 +503,18 @@ func TestSerializationManager_GetSaveFileTimestamp(t *testing.T) {
 	})
 }
 
+// TestSerializationManager_GetSavePlayTime_存在しないスロットはエラー は、
+// readSaveHeader 由来のエラーがそのまま伝播することを検証する。
+func TestSerializationManager_GetSavePlayTime_存在しないスロットはエラー(t *testing.T) {
+	t.Parallel()
+
+	manager, err := NewSerializationManager(WithSaveDir(t.TempDir()))
+	require.NoError(t, err)
+
+	_, err = manager.GetSavePlayTime("does_not_exist")
+	require.ErrorIs(t, err, fs.ErrNotExist)
+}
+
 // TestSerializationManager_AutoSave_保存に失敗するとエラー は、セーブディレクトリが失われた状態で
 // AutoSave を呼ぶと、内部の SaveWorld 失敗が "failed to auto save" として伝播することを検証する。
 func TestSerializationManager_AutoSave_保存に失敗するとエラー(t *testing.T) {
@@ -533,6 +565,28 @@ func TestSerializationManager_LoadWorld_不正なステージキーは復元を�
 
 	newWorld := testutil.InitTestWorld(t)
 	err = manager.LoadWorld(newWorld, "invalid_stage")
+	require.ErrorIs(t, err, errInvalidStageKey)
+}
+
+// TestSerializationManager_LoadWorld_ポータルの行き先が不正だと復元を拒否する は、コンストラクタを
+// 経由しない不正な StageKey が PortalConnection.Stage に紛れ込んだセーブを validateStages が弾くことを検証する。
+func TestSerializationManager_LoadWorld_ポータルの行き先が不正だと復元を拒否する(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	manager, err := NewSerializationManager(WithSaveDir(t.TempDir()))
+	require.NoError(t, err)
+
+	portal := world.ECS.NewEntity()
+	// ダンジョン階なのに深度0という、Validate が不正とみなす組み合わせを作る
+	world.Components.PortalConnection.Add(portal, &gc.PortalConnection{
+		Stage: gc.StageKey{Name: "broken-dungeon", Depth: 0},
+	})
+
+	require.NoError(t, manager.SaveWorld(world, "invalid_portal"))
+
+	newWorld := testutil.InitTestWorld(t)
+	err = manager.LoadWorld(newWorld, "invalid_portal")
 	require.ErrorIs(t, err, errInvalidStageKey)
 }
 
@@ -658,5 +712,29 @@ func TestSerializationManager_readSaveHeader(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, full, cut, "見出しは切る前と同じ")
 		assert.Error(t, manager.LoadWorld(testutil.InitTestWorld(t), "cut"), "丸ごとの読み込みは失敗する")
+	})
+
+	t.Run("gzipでなければエラー", func(t *testing.T) {
+		t.Parallel()
+		// storeSaveJSON を経由せず、圧縮していない生バイト列を直接書き込む
+		require.NoError(t, manager.saveDataImpl("not_gzip", []byte("not gzip data")))
+		_, err := manager.readSaveHeader("not_gzip")
+		require.ErrorIs(t, err, gzip.ErrHeader)
+	})
+
+	t.Run("オブジェクト直後のトークンが壊れていればエラー", func(t *testing.T) {
+		t.Parallel()
+		require.NoError(t, manager.storeSaveJSON("broken_token", []byte(`{@@@`)))
+		_, err := manager.readSaveHeader("broken_token")
+		var syntaxErr *json.SyntaxError
+		require.ErrorAs(t, err, &syntaxErr)
+	})
+
+	t.Run("欄の値の型が違えばエラー", func(t *testing.T) {
+		t.Parallel()
+		require.NoError(t, manager.storeSaveJSON("bad_play_time_type", []byte(`{"playTime":"x"}`)))
+		_, err := manager.readSaveHeader("bad_play_time_type")
+		var typeErr *json.UnmarshalTypeError
+		require.ErrorAs(t, err, &typeErr)
 	})
 }
