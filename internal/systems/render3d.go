@@ -520,7 +520,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 			for _, s := range linkedSpans(g.Coord, known) {
 				start := len(quads)
 				if sr.Thickness > 0 {
-					sys.addSlab(&quads, projector, linkedSlabFaces(g.Coord, s, sr.Thickness), atlas, ux+uw*s.from, uy, uw*(s.to-s.from), uh, tint)
+					sys.addSlab(&quads, projector, linkedSlabFaces(g.Coord, thickSpan(s, sr.Thickness), sr.Thickness), atlas, ux+uw*s.from, uy, uw*(s.to-s.from), uh, tint)
 				} else {
 					sys.addLinkedSpan(&quads, g.Coord, s, atlas, ux, uy, uw, uh, tint)
 				}
@@ -658,6 +658,18 @@ func (sys *Render3DSystem) addLinkedSpan(out *[]r3quad, c consts.Coord[consts.Ti
 		return render3d.At(float64(c.X)+along, y, float64(c.Y)+0.5)
 	}
 	sys.addQuad(out, at(s.from, h), at(s.to, h), at(s.to, 0), at(s.from, 0), atlas, ux+uw*s.from, uy, uw*(s.to-s.from), uh, tint)
+}
+
+// thickSpan は厚み t の板 s の、中心で切れる端を t/2 だけ先へ伸ばす。角のマスの半分の板どうしが重なり、角の外側の隅が欠けない。
+// 絵の範囲は伸ばす前の s から取る
+func thickSpan(s linkedSpan, t float64) linkedSpan {
+	if s.from == 0.5 {
+		s.from -= t / 2
+	}
+	if s.to == 0.5 {
+		s.to += t / 2
+	}
+	return s
 }
 
 // linkedSlabFaces はマス c の linked の板 s を、厚み t の閉じた箱にした面を返す。上面と両端は平均色で塗り、正面と背面に絵を貼る。

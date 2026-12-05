@@ -733,6 +733,29 @@ func TestCollectBillboards_同じマスのアイテムとプレイヤーはプ�
 	assert.Equal(t, []int{rawschema.SpriteDepthItem.Rank(), rawschema.SpriteDepthPlayer.Rank()}, []int{quads[0].depth, quads[1].depth}, "後に描くプレイヤーが手前に出る")
 }
 
+func TestThickSpan(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		span linkedSpan
+		want linkedSpan
+	}{
+		{name: "端から端までの板は伸ばさない", span: linkedSpan{from: 0, to: 1}, want: linkedSpan{from: 0, to: 1}},
+		{name: "西の半分の板は中心から東へ伸ばす", span: linkedSpan{from: 0, to: 0.5}, want: linkedSpan{from: 0, to: 0.6}},
+		{name: "東の半分の板は中心から西へ伸ばす", span: linkedSpan{from: 0.5, to: 1}, want: linkedSpan{from: 0.4, to: 1}},
+		{name: "南北の半分の板も同じく伸ばす", span: linkedSpan{northSouth: true, from: 0.5, to: 1}, want: linkedSpan{northSouth: true, from: 0.4, to: 1}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			got := thickSpan(tt.span, 0.2)
+			assert.Equal(t, tt.want.northSouth, got.northSouth)
+			assert.InDelta(t, tt.want.from, got.from, 1e-9)
+			assert.InDelta(t, tt.want.to, got.to, 1e-9)
+		})
+	}
+}
+
 func TestLinkedSpans(t *testing.T) {
 	t.Parallel()
 
