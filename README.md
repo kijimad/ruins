@@ -115,6 +115,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 | status | Document | Progress | tags |
 |---|---|---|---|
 | draft | [建物の中を奥へ進みたくなる地図にする](docs/design/261205112913.md) | 0/9 | worldgen, gamedesign |
+| draft | [濡れを体でなく防具に持たせ、濡れた防具の耐寒を下げる](docs/design/261205210026.md) | 0/10 | gamedesign, item |
 
 
 ## References
