@@ -652,9 +652,7 @@ func (l *TemplateLoader) validatePalettesDisjoint() error {
 						owner[char] = id
 						continue
 					}
-					if other != id {
-						errs = append(errs, fmt.Errorf("chunk %s: %w: %q in %s and %s", name, errPaletteCharOverlap, char, other, id))
-					}
+					errs = append(errs, fmt.Errorf("chunk %s: %w: %q in %s and %s", name, errPaletteCharOverlap, char, other, id))
 				}
 			}
 		}
