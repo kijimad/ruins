@@ -3,6 +3,7 @@ package query
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -62,7 +63,7 @@ type distanceRule struct {
 }
 
 var (
-	// cubeRule は襲撃の敵の規則。置物を壊して進み、殴る相手のプレイヤー側のマスは避けない
+	// cubeRule は襲撃の敵の規則。道具の要らない置物を壊して進み、殴る相手のプレイヤー側のマスは避けない
 	cubeRule = distanceRule{breakProps: true}
 	// playerRule はついて行く者の規則。置物を壊さず、プレイヤー側のマスも回り込み、展開したキューブは通れない
 	playerRule = distanceRule{avoidAllies: true, blockDeployed: true}
@@ -90,6 +91,10 @@ func buildDistanceMap(world w.World, m *gc.DistanceMap, targets []consts.Coord[c
 		q := ActiveFilter3[gc.Prop, gc.HP, gc.GridElement](world).Without(ecs.C[gc.EnemySpawner]()).Query()
 		for q.Next() {
 			_, _, g := q.Get()
+			// 道具が無いと削れない置物は、殴っても進めないので塞いだままにし、門や扉へ回らせる
+			if def, ok := raw.FindDisassembly(world.Resources.RawMaster, GetEntityID(q.Entity(), world)); ok && def.ToolRequired != nil && *def.ToolRequired {
+				continue
+			}
 			if m.InBounds(g.Coord) && m.Blocked[m.Index(g.Coord)] {
 				m.Cost[m.Index(g.Coord)] = gc.DistanceMapObstacleCost
 			}

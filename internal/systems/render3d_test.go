@@ -3,6 +3,7 @@ package systems
 import (
 	"image/color"
 	"math"
+	"slices"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -731,6 +732,34 @@ func TestCollectBillboards_同じマスのアイテムとプレイヤーはプ�
 
 	require.Len(t, quads, 2)
 	assert.Equal(t, []int{rawschema.SpriteDepthItem.Rank(), rawschema.SpriteDepthPlayer.Rank()}, []int{quads[0].depth, quads[1].depth}, "後に描くプレイヤーが手前に出る")
+}
+
+func TestLinkedSlabFaces(t *testing.T) {
+	t.Parallel()
+	c := consts.Coord[consts.Tile]{X: 3, Y: 5}
+
+	t.Run("つながらない端にだけ端の面を積む", func(t *testing.T) {
+		t.Parallel()
+		s := linkedSpan{from: 0, to: 1}
+		assert.Len(t, linkedSlabFaces(c, s, 0.2, false, false), 5, "上面と正面背面の箱の面と、2枚の絵の面")
+		assert.Len(t, linkedSlabFaces(c, s, 0.2, true, false), 6)
+		assert.Len(t, linkedSlabFaces(c, s, 0.2, true, true), 7)
+	})
+
+	t.Run("南北の板は東西の幅の中に厚みだけ収まる", func(t *testing.T) {
+		t.Parallel()
+		var xs, zs []float64
+		for _, f := range linkedSlabFaces(c, linkedSpan{northSouth: true, from: 0, to: 1}, 0.2, true, true) {
+			for _, v := range f.p {
+				xs = append(xs, v.X)
+				zs = append(zs, v.Z)
+			}
+		}
+		assert.InDelta(t, 3.4-facingLift, slices.Min(xs), 1e-9)
+		assert.InDelta(t, 3.6+facingLift, slices.Max(xs), 1e-9)
+		assert.InDelta(t, 5.0, slices.Min(zs), 1e-9)
+		assert.InDelta(t, 6.0, slices.Max(zs), 1e-9)
+	})
 }
 
 func TestThickSpan(t *testing.T) {
