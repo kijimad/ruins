@@ -8,7 +8,6 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/testutil"
-	"github.com/kijimaD/ruins/internal/vrt"
 	"github.com/kijimaD/ruins/internal/widgets/entityspec"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	"github.com/kijimaD/ruins/internal/widgets/uiresource"
@@ -18,7 +17,7 @@ import (
 
 // TestMain はebitenの実行状態に依存するテストのためコンテキスト内で全テストを実行する。
 func TestMain(m *testing.M) {
-	os.Exit(vrt.RunTestMain(m))
+	os.Exit(testutil.RunTestMain(m))
 }
 
 func TestDetailPageCount(t *testing.T) {
