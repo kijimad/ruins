@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">88.6&nbsp;%</td>
+            <td class="headerCovTableEntryMed">89.0&nbsp;%</td>
             <td class="headerCovTableEntry">255</td>
-            <td class="headerCovTableEntry">226</td>
+            <td class="headerCovTableEntry">227</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-05 09:07:53</td>
+            <td class="headerValue">2026-12-05 11:13:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -128,7 +128,7 @@
 <span id="L66"><span class="lineNum">      66</span>              : const zoneChoiceShift = 32</span>
 <span id="L67"><span class="lineNum">      67</span>              : </span>
 <span id="L68"><span class="lineNum">      68</span>              : // zoneAt は区域の中の座標 l の地区を返す。並べ方で層を決め、層の候補から区域の seed で1つ選ぶ。湖を描く層は地区を持たないので空を返し、施設を建てるチャンクだけで呼ぶ</span>
-<span id="L69"><span class="lineNum">      69</span>              : func (r districtRegion) zoneAt(l consts.Coord[consts.Chunk]) rawschema.ZoneId {</span>
+<span id="L69"><span class="lineNum">      69</span>              : func (r districtSite) zoneAt(l consts.Coord[consts.Chunk]) rawschema.ZoneId {</span>
 <span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :         zones := raw.PtrSlice(r.kind.Layers[r.layerAt(l)].Zones)</span></span>
 <span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :         if len(zones) == 0 {</span></span>
 <span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :                 return &quot;&quot;</span></span>
@@ -137,7 +137,7 @@
 <span id="L75"><span class="lineNum">      75</span>              : }</span>
 <span id="L76"><span class="lineNum">      76</span>              : </span>
 <span id="L77"><span class="lineNum">      77</span>              : // layerAt は区域の中の座標 l が属する層の添字を、区域の並べ方に従って返す</span>
-<span id="L78"><span class="lineNum">      78</span>              : func (r districtRegion) layerAt(l consts.Coord[consts.Chunk]) int {</span>
+<span id="L78"><span class="lineNum">      78</span>              : func (r districtSite) layerAt(l consts.Coord[consts.Chunk]) int {</span>
 <span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :         switch r.kind.Pattern {</span></span>
 <span id="L80"><span class="lineNum">      80</span>              :         case rawschema.DistrictPatternRings:</span>
 <span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :                 if inCore(l.X, l.Y, r.w, r.h) {</span></span>
@@ -202,7 +202,7 @@
 <span id="L140"><span class="lineNum">     140</span>              : </span>
 <span id="L141"><span class="lineNum">     141</span>              : // urbanFacilityAt は区域 r の中のチャンク c の記号の id を返す。施設を建てるチャンクは施設 id で、地図表示と生成の両方が使う。</span>
 <span id="L142"><span class="lineNum">     142</span>              : // 湖を描くチャンクは水面の行が指す記号の id を、施設を建てない自然の地面のチャンクは空を返す</span>
-<span id="L143"><span class="lineNum">     143</span>              : func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtRegion, c consts.Coord[consts.Chunk], spawnRow consts.Chunk) string {</span>
+<span id="L143"><span class="lineNum">     143</span>              : func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtSite, c consts.Coord[consts.Chunk], spawnRow consts.Chunk) string {</span>
 <span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">           1 :         if water := r.waterAt(r.local(c)); water != nil {</span></span>
 <span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 :                 return water.Glyph</span></span>
 <span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">           1 :         }</span></span>
@@ -245,7 +245,7 @@
 <span id="L183"><span class="lineNum">     183</span>              : </span>
 <span id="L184"><span class="lineNum">     184</span>              : // gateColumns は区域 r の北と南の門の絶対チャンク列を、区域を埋めた区画 lots から返す。塀の門と、道の計画が道をつなぐ所に使う。</span>
 <span id="L185"><span class="lineNum">     185</span>              : // 真ん中の列を覆う区画の西の端の列で、区画の西の帯は街路なので、門から区域の中の街路へ入れる</span>
-<span id="L186"><span class="lineNum">     186</span>              : func gateColumns(r districtRegion, lots []buildingLot) (north, south consts.Chunk) {</span>
+<span id="L186"><span class="lineNum">     186</span>              : func gateColumns(r districtSite, lots []buildingLot) (north, south consts.Chunk) {</span>
 <span id="L187"><span class="lineNum">     187</span> <span class="tlaGNC">           1 :         column := func(y consts.Chunk) consts.Chunk {</span></span>
 <span id="L188"><span class="lineNum">     188</span> <span class="tlaGNC">           1 :                 l := consts.Coord[consts.Chunk]{X: r.w / 2, Y: y}</span></span>
 <span id="L189"><span class="lineNum">     189</span> <span class="tlaGNC">           1 :                 // 自然の地面は区画を持たないので真ん中の列を門にする</span></span>
@@ -260,7 +260,7 @@
 <span id="L198"><span class="lineNum">     198</span>              : // districtFence は区域の中のチャンク l に置く塀のマスを、チャンク内の座標で返す。塀は区域の外周を巡り、</span>
 <span id="L199"><span class="lineNum">     199</span>              : // 区域の中の列 northGate と southGate の北と南の端に、街路の幅だけ門を開ける。東と南の辺には街路が無いので、</span>
 <span id="L200"><span class="lineNum">     200</span>              : // 建物の区画の外側の1列に置く</span>
-<span id="L201"><span class="lineNum">     201</span>              : func districtFence(r districtRegion, l consts.Coord[consts.Chunk], chunkW, chunkH consts.Tile, northGate, southGate consts.Chunk) []consts.Coord[consts.Tile] {</span>
+<span id="L201"><span class="lineNum">     201</span>              : func districtFence(r districtSite, l consts.Coord[consts.Chunk], chunkW, chunkH consts.Tile, northGate, southGate consts.Chunk) []consts.Coord[consts.Tile] {</span>
 <span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">           1 :         northOpen := l.X == northGate &amp;&amp; l.Y == 0</span></span>
 <span id="L203"><span class="lineNum">     203</span> <span class="tlaGNC">           1 :         southOpen := l.X == southGate &amp;&amp; l.Y == r.h-1</span></span>
 <span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">           1 :         var out []consts.Coord[consts.Tile]</span></span>
@@ -363,7 +363,7 @@
 <span id="L301"><span class="lineNum">     301</span> <span class="tlaUNC">           0 :                 return nil, 0, fmt.Errorf(&quot;failed to plan facility %q: %w&quot;, lot.facility, err)</span></span>
 <span id="L302"><span class="lineNum">     302</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L303"><span class="lineNum">     303</span>              :         // 1棟の絵は街路の帯に囲まれるので、絵の外は通れるものとして数える</span>
-<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :         voidEnclosedTall(cells, blocks, isTall, func(int, int) bool { return true })</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           2 :         voidEnclosedTall(cells, blocks, isTall, func(int, int) bool { return true })</span></span>
 <span id="L305"><span class="lineNum">     305</span> <span class="tlaGNC">           1 :         return cells, urbanStreetW, nil</span></span>
 <span id="L306"><span class="lineNum">     306</span>              : }</span>
 <span id="L307"><span class="lineNum">     307</span>              : </span>
@@ -437,7 +437,7 @@
 <span id="L375"><span class="lineNum">     375</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;failed to select urban enemy: %w&quot;, err)</span></span>
 <span id="L376"><span class="lineNum">     376</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L377"><span class="lineNum">     377</span> <span class="tlaGNC">           1 :                 if enemyName == &quot;&quot; {</span></span>
-<span id="L378"><span class="lineNum">     378</span> <span class="tlaUNC">           0 :                         continue // 危険度帯に該当する敵がいなければこの1体は諦める</span></span>
+<span id="L378"><span class="lineNum">     378</span> <span class="tlaGNC">           1 :                         continue // 危険度帯に該当する敵がいなければこの1体は諦める</span></span>
 <span id="L379"><span class="lineNum">     379</span>              :                 }</span>
 <span id="L380"><span class="lineNum">     380</span>              :                 // 敵は街路に湧かせ、建物の footprint と壁の上は避ける。占有は footprint 全域に及ぶので、一度引いて</span>
 <span id="L381"><span class="lineNum">     381</span>              :                 // 塞がっていたら目標数を満たすよう空きが出るまで位置を引き直す。試行を尽くしても空かなければその</span>

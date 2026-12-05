@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryHi">93.8&nbsp;%</td>
-            <td class="headerCovTableEntry">195</td>
-            <td class="headerCovTableEntry">183</td>
+            <td class="headerCovTableEntryHi">94.0&nbsp;%</td>
+            <td class="headerCovTableEntry">201</td>
+            <td class="headerCovTableEntry">189</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-05 09:07:53</td>
+            <td class="headerValue">2026-12-05 11:13:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -347,119 +347,129 @@
 <span id="L285"><span class="lineNum">     285</span> <span class="tlaGNC">           1 :         return nil</span></span>
 <span id="L286"><span class="lineNum">     286</span>              : }</span>
 <span id="L287"><span class="lineNum">     287</span>              : </span>
-<span id="L288"><span class="lineNum">     288</span>              : // keysOf は map のキーを返す</span>
-<span id="L289"><span class="lineNum">     289</span>              : func keysOf[V any](m map[string]V) []string {</span>
-<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :         return slices.Collect(maps.Keys(m))</span></span>
-<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L292"><span class="lineNum">     292</span>              : </span>
-<span id="L293"><span class="lineNum">     293</span>              : // MergePalettes は複数のパレットをマージする</span>
-<span id="L294"><span class="lineNum">     294</span>              : // 後のパレットが前のパレットを上書きする</span>
-<span id="L295"><span class="lineNum">     295</span>              : func MergePalettes(palettes ...*Palette) *Palette {</span>
-<span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">           1 :         merged := &amp;Palette{</span></span>
-<span id="L297"><span class="lineNum">     297</span> <span class="tlaGNC">           1 :                 ID:          &quot;merged&quot;,</span></span>
-<span id="L298"><span class="lineNum">     298</span> <span class="tlaGNC">           1 :                 Description: &quot;merged palette&quot;,</span></span>
-<span id="L299"><span class="lineNum">     299</span> <span class="tlaGNC">           1 :                 Terrain:     make(map[string]string),</span></span>
-<span id="L300"><span class="lineNum">     300</span> <span class="tlaGNC">           1 :                 Props:       make(map[string]PaletteEntry),</span></span>
-<span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">           1 :                 Decors:      make(map[string]DecorEntry),</span></span>
-<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 :                 NPCs:        make(map[string]PaletteEntry),</span></span>
-<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :                 Items:       make(map[string]ItemEntry),</span></span>
-<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :                 Beings:      make(map[string]BeingEntry),</span></span>
-<span id="L305"><span class="lineNum">     305</span> <span class="tlaGNC">           1 :                 Nested:      make(map[string]NestedEntry),</span></span>
-<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L307"><span class="lineNum">     307</span>              : </span>
-<span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">           1 :         for _, p := range palettes {</span></span>
-<span id="L309"><span class="lineNum">     309</span> <span class="tlaGNC">           1 :                 maps.Copy(merged.Terrain, p.Terrain)</span></span>
-<span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">           1 :                 maps.Copy(merged.Props, p.Props)</span></span>
-<span id="L311"><span class="lineNum">     311</span> <span class="tlaGNC">           1 :                 maps.Copy(merged.Decors, p.Decors)</span></span>
-<span id="L312"><span class="lineNum">     312</span> <span class="tlaGNC">           1 :                 maps.Copy(merged.NPCs, p.NPCs)</span></span>
-<span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">           1 :                 maps.Copy(merged.Items, p.Items)</span></span>
-<span id="L314"><span class="lineNum">     314</span> <span class="tlaGNC">           1 :                 maps.Copy(merged.Beings, p.Beings)</span></span>
-<span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">           1 :                 maps.Copy(merged.Nested, p.Nested)</span></span>
+<span id="L288"><span class="lineNum">     288</span>              : // chars はパレットが定める文字を全て返す。分類をまたいで同じ文字は1度だけ返す</span>
+<span id="L289"><span class="lineNum">     289</span>              : func (p *Palette) chars() []string {</span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :         set := map[string]bool{}</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :         for _, keys := range [][]string{keysOf(p.Terrain), keysOf(p.Props), keysOf(p.Decors), keysOf(p.NPCs), keysOf(p.Items), keysOf(p.Beings), keysOf(p.Nested)} {</span></span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :                 for _, k := range keys {</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :                         set[k] = true</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L295"><span class="lineNum">     295</span>              :         }</span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">           1 :         return slices.Collect(maps.Keys(set))</span></span>
+<span id="L297"><span class="lineNum">     297</span>              : }</span>
+<span id="L298"><span class="lineNum">     298</span>              : </span>
+<span id="L299"><span class="lineNum">     299</span>              : // keysOf は map のキーを返す</span>
+<span id="L300"><span class="lineNum">     300</span>              : func keysOf[V any](m map[string]V) []string {</span>
+<span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">           1 :         return slices.Collect(maps.Keys(m))</span></span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L303"><span class="lineNum">     303</span>              : </span>
+<span id="L304"><span class="lineNum">     304</span>              : // MergePalettes は同じ文字を持たない複数のパレットを1つに合わせる。資材の絵が重ねるパレットがこの前提を満たすことは、FacilityTemplates が読み込みで検査する</span>
+<span id="L305"><span class="lineNum">     305</span>              : func MergePalettes(palettes ...*Palette) *Palette {</span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :         merged := &amp;Palette{</span></span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 :                 ID:          &quot;merged&quot;,</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">           1 :                 Description: &quot;merged palette&quot;,</span></span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaGNC">           1 :                 Terrain:     make(map[string]string),</span></span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">           1 :                 Props:       make(map[string]PaletteEntry),</span></span>
+<span id="L311"><span class="lineNum">     311</span> <span class="tlaGNC">           1 :                 Decors:      make(map[string]DecorEntry),</span></span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaGNC">           1 :                 NPCs:        make(map[string]PaletteEntry),</span></span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">           1 :                 Items:       make(map[string]ItemEntry),</span></span>
+<span id="L314"><span class="lineNum">     314</span> <span class="tlaGNC">           1 :                 Beings:      make(map[string]BeingEntry),</span></span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">           1 :                 Nested:      make(map[string]NestedEntry),</span></span>
 <span id="L316"><span class="lineNum">     316</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L317"><span class="lineNum">     317</span>              : </span>
-<span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">           1 :         return merged</span></span>
-<span id="L319"><span class="lineNum">     319</span>              : }</span>
-<span id="L320"><span class="lineNum">     320</span>              : </span>
-<span id="L321"><span class="lineNum">     321</span>              : // GetTerrain は文字からterrain名を取得する。</span>
-<span id="L322"><span class="lineNum">     322</span>              : // Terrain定義を優先し、なければProps/Decors/NPCsのTileフィールドを参照する</span>
-<span id="L323"><span class="lineNum">     323</span>              : func (p *Palette) GetTerrain(char string) (string, bool) {</span>
-<span id="L324"><span class="lineNum">     324</span> <span class="tlaGNC">           1 :         if terrain, ok := p.Terrain[char]; ok {</span></span>
-<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 :                 return terrain, true</span></span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">           1 :         for _, p := range palettes {</span></span>
+<span id="L319"><span class="lineNum">     319</span> <span class="tlaGNC">           1 :                 maps.Copy(merged.Terrain, p.Terrain)</span></span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaGNC">           1 :                 maps.Copy(merged.Props, p.Props)</span></span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">           1 :                 maps.Copy(merged.Decors, p.Decors)</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">           1 :                 maps.Copy(merged.NPCs, p.NPCs)</span></span>
+<span id="L323"><span class="lineNum">     323</span> <span class="tlaGNC">           1 :                 maps.Copy(merged.Items, p.Items)</span></span>
+<span id="L324"><span class="lineNum">     324</span> <span class="tlaGNC">           1 :                 maps.Copy(merged.Beings, p.Beings)</span></span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 :                 maps.Copy(merged.Nested, p.Nested)</span></span>
 <span id="L326"><span class="lineNum">     326</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L327"><span class="lineNum">     327</span> <span class="tlaGNC">           1 :         if entry, ok := p.Props[char]; ok &amp;&amp; entry.Tile != &quot;&quot; {</span></span>
-<span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">           1 :                 return entry.Tile, true</span></span>
-<span id="L329"><span class="lineNum">     329</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L330"><span class="lineNum">     330</span> <span class="tlaGNC">           1 :         if entry, ok := p.Decors[char]; ok {</span></span>
-<span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">           1 :                 return entry.Tile, true</span></span>
-<span id="L332"><span class="lineNum">     332</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L333"><span class="lineNum">     333</span> <span class="tlaGNC">           1 :         if entry, ok := p.NPCs[char]; ok &amp;&amp; entry.Tile != &quot;&quot; {</span></span>
-<span id="L334"><span class="lineNum">     334</span> <span class="tlaGNC">           1 :                 return entry.Tile, true</span></span>
-<span id="L335"><span class="lineNum">     335</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L336"><span class="lineNum">     336</span> <span class="tlaGNC">           1 :         if entry, ok := p.Items[char]; ok &amp;&amp; entry.Tile != &quot;&quot; {</span></span>
-<span id="L337"><span class="lineNum">     337</span> <span class="tlaGNC">           1 :                 return entry.Tile, true</span></span>
-<span id="L338"><span class="lineNum">     338</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">           1 :         if entry, ok := p.Beings[char]; ok {</span></span>
-<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">           1 :                 return entry.Tile, true</span></span>
-<span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">           1 :         if entry, ok := p.Nested[char]; ok {</span></span>
-<span id="L343"><span class="lineNum">     343</span> <span class="tlaGNC">           1 :                 return entry.Tile, true</span></span>
-<span id="L344"><span class="lineNum">     344</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L345"><span class="lineNum">     345</span> <span class="tlaGNC">           1 :         return &quot;&quot;, false</span></span>
-<span id="L346"><span class="lineNum">     346</span>              : }</span>
-<span id="L347"><span class="lineNum">     347</span>              : </span>
-<span id="L348"><span class="lineNum">     348</span>              : // GetProp は文字から prop の id と収納の中身の表を引く。候補を持つ文字は rng で1つ選ぶ</span>
-<span id="L349"><span class="lineNum">     349</span>              : func (p *Palette) GetProp(char string, rng *rand.Rand) (id, lootTable string, ok bool) {</span>
-<span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">           1 :         entry, ok := p.Props[char]</span></span>
-<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
-<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, &quot;&quot;, false</span></span>
-<span id="L353"><span class="lineNum">     353</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L354"><span class="lineNum">     354</span> <span class="tlaGNC">           1 :         if len(entry.Candidates) == 0 {</span></span>
-<span id="L355"><span class="lineNum">     355</span> <span class="tlaGNC">           1 :                 return entry.ID, entry.LootTable, true</span></span>
-<span id="L356"><span class="lineNum">     356</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L357"><span class="lineNum">     357</span> <span class="tlaGNC">           2 :         i, _ := consts.Pick(rng, entry.Candidates, func(c WeightedID) float64 { return float64(c.Weight) })</span></span>
-<span id="L358"><span class="lineNum">     358</span> <span class="tlaGNC">           1 :         return entry.Candidates[i].ID, entry.LootTable, true</span></span>
-<span id="L359"><span class="lineNum">     359</span>              : }</span>
-<span id="L360"><span class="lineNum">     360</span>              : </span>
-<span id="L361"><span class="lineNum">     361</span>              : // GetNPC は文字からNPC種別を取得する</span>
-<span id="L362"><span class="lineNum">     362</span>              : func (p *Palette) GetNPC(char string) (string, bool) {</span>
-<span id="L363"><span class="lineNum">     363</span> <span class="tlaGNC">           1 :         entry, ok := p.NPCs[char]</span></span>
-<span id="L364"><span class="lineNum">     364</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
-<span id="L365"><span class="lineNum">     365</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, false</span></span>
+<span id="L327"><span class="lineNum">     327</span>              : </span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">           1 :         return merged</span></span>
+<span id="L329"><span class="lineNum">     329</span>              : }</span>
+<span id="L330"><span class="lineNum">     330</span>              : </span>
+<span id="L331"><span class="lineNum">     331</span>              : // GetTerrain は文字からterrain名を取得する。</span>
+<span id="L332"><span class="lineNum">     332</span>              : // Terrain定義を優先し、なければProps/Decors/NPCsのTileフィールドを参照する</span>
+<span id="L333"><span class="lineNum">     333</span>              : func (p *Palette) GetTerrain(char string) (string, bool) {</span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaGNC">           1 :         if terrain, ok := p.Terrain[char]; ok {</span></span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaGNC">           1 :                 return terrain, true</span></span>
+<span id="L336"><span class="lineNum">     336</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L337"><span class="lineNum">     337</span> <span class="tlaGNC">           1 :         if entry, ok := p.Props[char]; ok &amp;&amp; entry.Tile != &quot;&quot; {</span></span>
+<span id="L338"><span class="lineNum">     338</span> <span class="tlaGNC">           1 :                 return entry.Tile, true</span></span>
+<span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">           1 :         if entry, ok := p.Decors[char]; ok {</span></span>
+<span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">           1 :                 return entry.Tile, true</span></span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaGNC">           1 :         if entry, ok := p.NPCs[char]; ok &amp;&amp; entry.Tile != &quot;&quot; {</span></span>
+<span id="L344"><span class="lineNum">     344</span> <span class="tlaGNC">           1 :                 return entry.Tile, true</span></span>
+<span id="L345"><span class="lineNum">     345</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaGNC">           1 :         if entry, ok := p.Items[char]; ok &amp;&amp; entry.Tile != &quot;&quot; {</span></span>
+<span id="L347"><span class="lineNum">     347</span> <span class="tlaGNC">           1 :                 return entry.Tile, true</span></span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L349"><span class="lineNum">     349</span> <span class="tlaGNC">           1 :         if entry, ok := p.Beings[char]; ok {</span></span>
+<span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">           1 :                 return entry.Tile, true</span></span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">           1 :         if entry, ok := p.Nested[char]; ok {</span></span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaGNC">           1 :                 return entry.Tile, true</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L355"><span class="lineNum">     355</span> <span class="tlaGNC">           1 :         return &quot;&quot;, false</span></span>
+<span id="L356"><span class="lineNum">     356</span>              : }</span>
+<span id="L357"><span class="lineNum">     357</span>              : </span>
+<span id="L358"><span class="lineNum">     358</span>              : // GetProp は文字から prop の id と収納の中身の表を引く。候補を持つ文字は rng で1つ選ぶ</span>
+<span id="L359"><span class="lineNum">     359</span>              : func (p *Palette) GetProp(char string, rng *rand.Rand) (id, lootTable string, ok bool) {</span>
+<span id="L360"><span class="lineNum">     360</span> <span class="tlaGNC">           1 :         entry, ok := p.Props[char]</span></span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L362"><span class="lineNum">     362</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, &quot;&quot;, false</span></span>
+<span id="L363"><span class="lineNum">     363</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaGNC">           1 :         if len(entry.Candidates) == 0 {</span></span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaGNC">           1 :                 return entry.ID, entry.LootTable, true</span></span>
 <span id="L366"><span class="lineNum">     366</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L367"><span class="lineNum">     367</span> <span class="tlaGNC">           1 :         return entry.ID, true</span></span>
-<span id="L368"><span class="lineNum">     368</span>              : }</span>
-<span id="L369"><span class="lineNum">     369</span>              : </span>
-<span id="L370"><span class="lineNum">     370</span>              : // roll はグループから引く回数を決める。回数の範囲から回数を選び、1回ごとに確率で引くかを決める</span>
-<span id="L371"><span class="lineNum">     371</span>              : func (e ItemEntry) roll(rng *rand.Rand) int {</span>
-<span id="L372"><span class="lineNum">     372</span> <span class="tlaGNC">           1 :         n := 1</span></span>
-<span id="L373"><span class="lineNum">     373</span> <span class="tlaGNC">           1 :         if len(e.Repeat) == 2 {</span></span>
-<span id="L374"><span class="lineNum">     374</span> <span class="tlaGNC">           1 :                 n = e.Repeat[0] + rng.IntN(e.Repeat[1]-e.Repeat[0]+1)</span></span>
-<span id="L375"><span class="lineNum">     375</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L376"><span class="lineNum">     376</span> <span class="tlaGNC">           1 :         chance := chancePercent(e.Chance)</span></span>
-<span id="L377"><span class="lineNum">     377</span> <span class="tlaGNC">           1 :         if chance == 100 {</span></span>
-<span id="L378"><span class="lineNum">     378</span> <span class="tlaGNC">           1 :                 return n</span></span>
-<span id="L379"><span class="lineNum">     379</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L380"><span class="lineNum">     380</span> <span class="tlaGNC">           1 :         count := 0</span></span>
-<span id="L381"><span class="lineNum">     381</span> <span class="tlaGNC">           1 :         for range n {</span></span>
-<span id="L382"><span class="lineNum">     382</span> <span class="tlaGNC">           1 :                 if rng.IntN(100) &lt; chance {</span></span>
-<span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">           1 :                         count++</span></span>
-<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L385"><span class="lineNum">     385</span>              :         }</span>
-<span id="L386"><span class="lineNum">     386</span> <span class="tlaGNC">           1 :         return count</span></span>
-<span id="L387"><span class="lineNum">     387</span>              : }</span>
-<span id="L388"><span class="lineNum">     388</span>              : </span>
-<span id="L389"><span class="lineNum">     389</span>              : // validChance は確率が省かれているか、1 から 100 に収まるかを返す</span>
-<span id="L390"><span class="lineNum">     390</span>              : func validChance(c *int) bool {</span>
-<span id="L391"><span class="lineNum">     391</span> <span class="tlaGNC">           1 :         return c == nil || (*c &gt;= 1 &amp;&amp; *c &lt;= 100)</span></span>
-<span id="L392"><span class="lineNum">     392</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L393"><span class="lineNum">     393</span>              : </span>
-<span id="L394"><span class="lineNum">     394</span>              : // chancePercent は確率を百分率で返す。省くと必ずなので 100 にする</span>
-<span id="L395"><span class="lineNum">     395</span>              : func chancePercent(c *int) int {</span>
-<span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">           1 :         if c == nil {</span></span>
-<span id="L397"><span class="lineNum">     397</span> <span class="tlaGNC">           1 :                 return 100</span></span>
-<span id="L398"><span class="lineNum">     398</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L399"><span class="lineNum">     399</span> <span class="tlaGNC">           1 :         return *c</span></span>
-<span id="L400"><span class="lineNum">     400</span>              : }</span>
+<span id="L367"><span class="lineNum">     367</span> <span class="tlaGNC">           2 :         i, _ := consts.Pick(rng, entry.Candidates, func(c WeightedID) float64 { return float64(c.Weight) })</span></span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaGNC">           1 :         return entry.Candidates[i].ID, entry.LootTable, true</span></span>
+<span id="L369"><span class="lineNum">     369</span>              : }</span>
+<span id="L370"><span class="lineNum">     370</span>              : </span>
+<span id="L371"><span class="lineNum">     371</span>              : // GetNPC は文字からNPC種別を取得する</span>
+<span id="L372"><span class="lineNum">     372</span>              : func (p *Palette) GetNPC(char string) (string, bool) {</span>
+<span id="L373"><span class="lineNum">     373</span> <span class="tlaGNC">           1 :         entry, ok := p.NPCs[char]</span></span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, false</span></span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L377"><span class="lineNum">     377</span> <span class="tlaGNC">           1 :         return entry.ID, true</span></span>
+<span id="L378"><span class="lineNum">     378</span>              : }</span>
+<span id="L379"><span class="lineNum">     379</span>              : </span>
+<span id="L380"><span class="lineNum">     380</span>              : // roll はグループから引く回数を決める。回数の範囲から回数を選び、1回ごとに確率で引くかを決める</span>
+<span id="L381"><span class="lineNum">     381</span>              : func (e ItemEntry) roll(rng *rand.Rand) int {</span>
+<span id="L382"><span class="lineNum">     382</span> <span class="tlaGNC">           1 :         n := 1</span></span>
+<span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">           1 :         if len(e.Repeat) == 2 {</span></span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">           1 :                 n = e.Repeat[0] + rng.IntN(e.Repeat[1]-e.Repeat[0]+1)</span></span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L386"><span class="lineNum">     386</span> <span class="tlaGNC">           1 :         chance := chancePercent(e.Chance)</span></span>
+<span id="L387"><span class="lineNum">     387</span> <span class="tlaGNC">           1 :         if chance == 100 {</span></span>
+<span id="L388"><span class="lineNum">     388</span> <span class="tlaGNC">           1 :                 return n</span></span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaGNC">           1 :         count := 0</span></span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaGNC">           1 :         for range n {</span></span>
+<span id="L392"><span class="lineNum">     392</span> <span class="tlaGNC">           1 :                 if rng.IntN(100) &lt; chance {</span></span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">           1 :                         count++</span></span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L395"><span class="lineNum">     395</span>              :         }</span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">           1 :         return count</span></span>
+<span id="L397"><span class="lineNum">     397</span>              : }</span>
+<span id="L398"><span class="lineNum">     398</span>              : </span>
+<span id="L399"><span class="lineNum">     399</span>              : // validChance は確率が省かれているか、1 から 100 に収まるかを返す</span>
+<span id="L400"><span class="lineNum">     400</span>              : func validChance(c *int) bool {</span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaGNC">           1 :         return c == nil || (*c &gt;= 1 &amp;&amp; *c &lt;= 100)</span></span>
+<span id="L402"><span class="lineNum">     402</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L403"><span class="lineNum">     403</span>              : </span>
+<span id="L404"><span class="lineNum">     404</span>              : // chancePercent は確率を百分率で返す。省くと必ずなので 100 にする</span>
+<span id="L405"><span class="lineNum">     405</span>              : func chancePercent(c *int) int {</span>
+<span id="L406"><span class="lineNum">     406</span> <span class="tlaGNC">           1 :         if c == nil {</span></span>
+<span id="L407"><span class="lineNum">     407</span> <span class="tlaGNC">           1 :                 return 100</span></span>
+<span id="L408"><span class="lineNum">     408</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaGNC">           1 :         return *c</span></span>
+<span id="L410"><span class="lineNum">     410</span>              : }</span>
         </pre>
               </td>
             </tr>

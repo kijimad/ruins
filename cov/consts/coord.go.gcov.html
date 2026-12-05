@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-05 09:07:53</td>
+            <td class="headerValue">2026-12-05 11:13:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -115,7 +115,7 @@
 <span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L54"><span class="lineNum">      54</span>              : </span>
 <span id="L55"><span class="lineNum">      55</span>              : // FloorDiv は負の被除数でも床方向へ丸める整数除算。Go の / はゼロ方向へ丸めるので負側で境界が</span>
-<span id="L56"><span class="lineNum">      56</span>              : // 二重になるのを防ぐ。北側の負座標のチャンク割り・リージョン割りで query と overworld が共有する。</span>
+<span id="L56"><span class="lineNum">      56</span>              : // 二重になるのを防ぐ。北側の負座標のチャンク割り・枠割りで query と overworld が共有する。</span>
 <span id="L57"><span class="lineNum">      57</span>              : func FloorDiv[T ~int](a, b T) T {</span>
 <span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :         q := a / b</span></span>
 <span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 :         if (a%b != 0) &amp;&amp; ((a &lt; 0) != (b &lt; 0)) {</span></span>

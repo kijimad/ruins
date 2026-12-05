@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
-            <td class="headerCovTableEntry">10</td>
-            <td class="headerCovTableEntry">10</td>
+            <td class="headerCovTableEntry">14</td>
+            <td class="headerCovTableEntry">14</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-05 09:07:53</td>
+            <td class="headerValue">2026-12-05 11:13:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -96,6 +96,14 @@
 <span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         return consts.MinDanger + consts.Danger(chunksNorth)/dangerChunksPerLevel</span></span>
 <span id="L36"><span class="lineNum">      36</span>              : }</span>
+<span id="L37"><span class="lineNum">      37</span>              : </span>
+<span id="L38"><span class="lineNum">      38</span>              : // MinDepthForDanger は危険度 d になる一番浅い北の深さを返す。DangerLevelForDepth の逆向き</span>
+<span id="L39"><span class="lineNum">      39</span>              : func MinDepthForDanger(d consts.Danger) consts.Chunk {</span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         if d &lt;= consts.MinDanger {</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :                 return 0</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         return consts.Chunk(d-consts.MinDanger) * dangerChunksPerLevel</span></span>
+<span id="L44"><span class="lineNum">      44</span>              : }</span>
         </pre>
               </td>
             </tr>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-05 09:07:53</td>
+            <td class="headerValue">2026-12-05 11:13:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -81,7 +81,7 @@
 <span id="L19"><span class="lineNum">      19</span>              : // cols は帯の列数で当選列の抽選に使う。</span>
 <span id="L20"><span class="lineNum">      20</span>              : func NewChunkGen(world w.World, runSeed uint64, chunkW, chunkH consts.Tile, cols consts.Chunk, planner mapplanner.PlannerType) worldstream.ChunkGen {</span>
 <span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 :         return func(c consts.Coord[consts.Chunk], offsetX, offsetY consts.Tile) error {</span></span>
-<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :                 zone, ok := raw.GetScatterZone(world.Resources.RawMaster, string(outdoorZoneAt(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world))))</span></span>
+<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :                 zone, ok := raw.GetScatterZone(world.Resources.RawMaster, string(scatterZoneAt(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world))))</span></span>
 <span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :                 if !ok {</span></span>
 <span id="L24"><span class="lineNum">      24</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;chunk (x=%d, y=%d): %w&quot;, c.X, c.Y, errScatterZoneMissing)</span></span>
 <span id="L25"><span class="lineNum">      25</span> <span class="tlaUNC">           0 :                 }</span></span>

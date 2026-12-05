@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-05 09:07:53</td>
+            <td class="headerValue">2026-12-05 11:13:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -69,29 +69,29 @@
 <span id="L7"><span class="lineNum">       7</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
 <span id="L8"><span class="lineNum">       8</span>              : )</span>
 <span id="L9"><span class="lineNum">       9</span>              : </span>
-<span id="L10"><span class="lineNum">      10</span>              : // Placement はリージョン方式の配置ルール。世界を Y 方向 Spacing チャンク高の横帯リージョンに</span>
-<span id="L11"><span class="lineNum">      11</span>              : // 分け、リージョンごとに、地物を置く1チャンクを (seed, リージョン) から決定的に選ぶ。この選ばれた</span>
+<span id="L10"><span class="lineNum">      10</span>              : // Placement は枠の方式の配置ルール。世界を Y 方向 Spacing チャンク高の横帯の枠に</span>
+<span id="L11"><span class="lineNum">      11</span>              : // 分け、枠ごとに、地物を置く1チャンクを (seed, 枠) から決定的に選ぶ。この選ばれた</span>
 <span id="L12"><span class="lineNum">      12</span>              : // 1チャンクを「当選チャンク」と呼ぶ。抽選のメタファーだが乱数でなく座標の純関数で、実行のたびに</span>
-<span id="L13"><span class="lineNum">      13</span>              : // 同じチャンクが当たる。X は帯が有界なので分割せず、リージョンは帯の全列を覆う。よってリージョンは</span>
-<span id="L14"><span class="lineNum">      14</span>              : // 横 cols × 縦 Spacing チャンクの横帯で、そこにちょうど1つ地物が出る。「1リージョンに高々1つ」と</span>
+<span id="L13"><span class="lineNum">      13</span>              : // 同じチャンクが当たる。X は帯が有界なので分割せず、枠は帯の全列を覆う。よって枠は</span>
+<span id="L14"><span class="lineNum">      14</span>              : // 横 cols × 縦 Spacing チャンクの横帯で、そこにちょうど1つ地物が出る。「1つの枠に高々1つ」と</span>
 <span id="L15"><span class="lineNum">      15</span>              : // 最小間隔 Separation を O(1) で保証する。密な散布が要る地物が現れたら Scatter モードをここに拡張する。</span>
 <span id="L16"><span class="lineNum">      16</span>              : type Placement struct {</span>
-<span id="L17"><span class="lineNum">      17</span>              :         Spacing    consts.Chunk // リージョンの Y 高。おおよそ Spacing チャンクに1つ当選する</span>
-<span id="L18"><span class="lineNum">      18</span>              :         Separation consts.Chunk // 隣接リージョンの当選どうしが最低これだけ離れる。Spacing より小さいこと</span>
+<span id="L17"><span class="lineNum">      17</span>              :         Spacing    consts.Chunk // 枠の Y 高。おおよそ Spacing チャンクに1つ当選する</span>
+<span id="L18"><span class="lineNum">      18</span>              :         Separation consts.Chunk // 隣接する枠の当選どうしが最低これだけ離れる。Spacing より小さいこと</span>
 <span id="L19"><span class="lineNum">      19</span>              :         Salt       uint64       // 地物の種類ごとに相関を切る</span>
 <span id="L20"><span class="lineNum">      20</span>              : }</span>
 <span id="L21"><span class="lineNum">      21</span>              : </span>
 <span id="L22"><span class="lineNum">      22</span>              : // At は c がこの配置の当選チャンクかを返す。runSeed・座標・列数の純関数で、</span>
 <span id="L23"><span class="lineNum">      23</span>              : // 近傍のチャンクを生成せずに判定できる。</span>
 <span id="L24"><span class="lineNum">      24</span>              : //</span>
-<span id="L25"><span class="lineNum">      25</span>              : // Y はリージョンで割り、オフセットを [0, Spacing-Separation) から引く。X は帯が [0, cols) に</span>
-<span id="L26"><span class="lineNum">      26</span>              : // 有界なのでリージョンで割らず、帯の全列から当選列を1つ引く。こうしないと列数より大きい</span>
-<span id="L27"><span class="lineNum">      27</span>              : // オフセットを引いたリージョンの当選が帯の外へ落ち、列数の少ない帯に地物がほぼ出なくなる。</span>
+<span id="L25"><span class="lineNum">      25</span>              : // Y は枠で割り、オフセットを [0, Spacing-Separation) から引く。X は帯が [0, cols) に</span>
+<span id="L26"><span class="lineNum">      26</span>              : // 有界なので枠で割らず、帯の全列から当選列を1つ引く。こうしないと列数より大きい</span>
+<span id="L27"><span class="lineNum">      27</span>              : // オフセットを引いた枠の当選が帯の外へ落ち、列数の少ない帯に地物がほぼ出なくなる。</span>
 <span id="L28"><span class="lineNum">      28</span>              : func (p Placement) At(runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk) bool {</span>
 <span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         return c == p.WinnerOf(runSeed, consts.FloorDiv(c.Y, p.Spacing), cols)</span></span>
 <span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L31"><span class="lineNum">      31</span>              : </span>
-<span id="L32"><span class="lineNum">      32</span>              : // WinnerOf はリージョン ry の当選チャンク座標を返す。生成を伴わない純関数なので、</span>
+<span id="L32"><span class="lineNum">      32</span>              : // WinnerOf は枠 ry の当選チャンク座標を返す。生成を伴わない純関数なので、</span>
 <span id="L33"><span class="lineNum">      33</span>              : // 道の結線や情報サービスが近傍の地物位置を「生成せずに算出」する基盤になる。</span>
 <span id="L34"><span class="lineNum">      34</span>              : func (p Placement) WinnerOf(runSeed uint64, ry, cols consts.Chunk) consts.Coord[consts.Chunk] {</span>
 <span id="L35"><span class="lineNum">      35</span>              :         // Spacing &lt;= Separation だと差が負になり uint64 キャストで巨大値へアンダーフローし、</span>
@@ -135,7 +135,7 @@
 <span id="L73"><span class="lineNum">      73</span>              : // 区域と散布のソルト。ハッシュ入力を地物ごとにずらし、配置と抽選を他地物と無相関にするタグ。</span>
 <span id="L74"><span class="lineNum">      74</span>              : // 互いに異なりさえすればよく、ChunkSeed2D の finalizer が1ビット差でも出力を無相関へ散らす。</span>
 <span id="L75"><span class="lineNum">      75</span>              : // 値を変えると同じ RunSeed でも別の世界になる。集落・遺跡の入口・ランドマークのソルトは raw の地物の行が持ち、</span>
-<span id="L76"><span class="lineNum">      76</span>              : // ここの値と重ならないことをテストが確かめる</span>
+<span id="L76"><span class="lineNum">      76</span>              : // ここの値と重ならないことをテストが確かめる。8 は query のリージョンの抽選が使う</span>
 <span id="L77"><span class="lineNum">      77</span>              : const (</span>
 <span id="L78"><span class="lineNum">      78</span>              :         districtSalt    uint64 = 2</span>
 <span id="L79"><span class="lineNum">      79</span>              :         scatterSalt     uint64 = 5</span>

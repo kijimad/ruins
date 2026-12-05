@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-05 09:07:53</td>
+            <td class="headerValue">2026-12-05 11:13:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -82,7 +82,7 @@
 <span id="L20"><span class="lineNum">      20</span>              :         errNoDistrictNorth = errors.New(&quot;no district to the north&quot;)</span>
 <span id="L21"><span class="lineNum">      21</span>              : )</span>
 <span id="L22"><span class="lineNum">      22</span>              : </span>
-<span id="L23"><span class="lineNum">      23</span>              : // districtJumpSearch は北の区域を探すリージョンの数の上限</span>
+<span id="L23"><span class="lineNum">      23</span>              : // districtJumpSearch は北の区域を探す枠の数の上限</span>
 <span id="L24"><span class="lineNum">      24</span>              : const districtJumpSearch = 100</span>
 <span id="L25"><span class="lineNum">      25</span>              : </span>
 <span id="L26"><span class="lineNum">      26</span>              : // JumpToDistrict はプレイヤーの北で一番近い種類 id の区域まで帯を進め、プレイヤーを区域の南の端の</span>
@@ -104,7 +104,7 @@
 <span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         chunkH := sb.ChunkH</span></span>
 <span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         playerRow := sb.AbsChunkRow(world.Components.GridElement.Get(player).Y)</span></span>
 <span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         r, ok := nearestDistrictNorth(ds[:i], ds[i], sb.RunSeed, playerRow, sb.Cols, sb.SpawnChunkY())</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         r, ok := nearestDistrictNorth(ds[:i], ds[i], query.RegionsOf(world.Resources.RawMaster, sb.RunSeed), sb.RunSeed, playerRow, sb.Cols, sb.SpawnChunkY())</span></span>
 <span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
 <span id="L47"><span class="lineNum">      47</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;%w: %q&quot;, errNoDistrictNorth, id)</span></span>
 <span id="L48"><span class="lineNum">      48</span> <span class="tlaUNC">           0 :         }</span></span>
@@ -146,19 +146,19 @@
 <span id="L84"><span class="lineNum">      84</span>              : }</span>
 <span id="L85"><span class="lineNum">      85</span>              : </span>
 <span id="L86"><span class="lineNum">      86</span>              : // nearestDistrictNorth は絶対チャンク行 playerRow より北にある種類 d の区域のうち、一番近いものを返す。</span>
-<span id="L87"><span class="lineNum">      87</span>              : // 種類の違う区域との重なりや、出る範囲の外にあって出ない区域は飛ばす。higher は raw の行の順で d より先にある種類</span>
-<span id="L88"><span class="lineNum">      88</span>              : func nearestDistrictNorth(higher []district, d district, runSeed uint64, playerRow, cols, spawnRow consts.Chunk) (districtRegion, bool) {</span>
+<span id="L87"><span class="lineNum">      87</span>              : // 種類の違う区域との重なりや、リージョンが出さない区域は飛ばす。higher は raw の行の順で d より先にある種類</span>
+<span id="L88"><span class="lineNum">      88</span>              : func nearestDistrictNorth(higher []district, d district, plan query.RegionPlan, runSeed uint64, playerRow, cols, spawnRow consts.Chunk) (districtSite, bool) {</span>
 <span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">           1 :         start := consts.FloorDiv(playerRow, consts.Chunk(d.row.Spacing))</span></span>
 <span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">           1 :         for i := range consts.Chunk(districtJumpSearch) {</span></span>
-<span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">           1 :                 r := d.regionIn(runSeed, start-i, cols)</span></span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">           1 :                 r := d.slotIn(runSeed, start-i, cols)</span></span>
 <span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">           1 :                 if r.anchor.Y+r.h &gt;= playerRow {</span></span>
 <span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">           1 :                         continue</span></span>
 <span id="L94"><span class="lineNum">      94</span>              :                 }</span>
-<span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 :                 if r.shows(higher, runSeed, cols, spawnRow) {</span></span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 :                 if r.shows(higher, plan, runSeed, cols, spawnRow) {</span></span>
 <span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">           1 :                         return r, true</span></span>
 <span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L98"><span class="lineNum">      98</span>              :         }</span>
-<span id="L99"><span class="lineNum">      99</span> <span class="tlaGNC">           1 :         return districtRegion{}, false</span></span>
+<span id="L99"><span class="lineNum">      99</span> <span class="tlaGNC">           1 :         return districtSite{}, false</span></span>
 <span id="L100"><span class="lineNum">     100</span>              : }</span>
         </pre>
               </td>
