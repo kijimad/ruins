@@ -17,7 +17,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestWeatherAt は足元に降る粒を固定する。横の動きは風速に fallDriftPerWindSpeed を掛けた値で、雪 4、吹雪 14、雨 6、雷雨 10 m/s から求まる
+// TestWeatherAt は足元に降る粒の形を固定する。横の動きは TestWeatherAt_傾きは風速に比例する で確かめる
 func TestWeatherAt(t *testing.T) {
 	t.Parallel()
 
@@ -25,7 +25,7 @@ func TestWeatherAt(t *testing.T) {
 		Fall  screenFall
 		Flash gc.WeatherFlash
 	}
-	snow := drawn{Fall: screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Flake, Count: 90, Speed: 1.2, Veil: 0}, Drift: 1}}
+	snow := drawn{Fall: screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Flake, Count: 90, Speed: 1.2, Veil: 0}}}
 	tests := []struct {
 		name    string
 		weather gc.WeatherKind
@@ -33,9 +33,9 @@ func TestWeatherAt(t *testing.T) {
 		want    drawn
 	}{
 		{name: "屋外の雪は雪の粒が降る", weather: gc.WeatherSnow, want: snow},
-		{name: "屋外の吹雪は幕もかける", weather: gc.WeatherBlizzard, want: drawn{Fall: screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Flake, Count: 220, Speed: 3.5, Veil: 0.25}, Drift: 3.5}}},
-		{name: "屋外の雨は雨の筋が降る", weather: gc.WeatherRain, want: drawn{Fall: screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Streak, Count: 70, Speed: 9, Veil: 0}, Drift: 1.5}}},
-		{name: "屋外の雷雨は斜めの筋と稲光", weather: gc.WeatherThunderstorm, want: drawn{Fall: screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Streak, Count: 70, Speed: 14, Veil: 0}, Drift: 2.5}, Flash: gc.WeatherFlash{Interval: 360, Strength: 0.6}}},
+		{name: "屋外の吹雪は幕もかける", weather: gc.WeatherBlizzard, want: drawn{Fall: screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Flake, Count: 220, Speed: 3.5, Veil: 0.25}}}},
+		{name: "屋外の雨は雨の筋が降る", weather: gc.WeatherRain, want: drawn{Fall: screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Streak, Count: 70, Speed: 9, Veil: 0}}}},
+		{name: "屋外の雷雨は斜めの筋と稲光", weather: gc.WeatherThunderstorm, want: drawn{Fall: screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Streak, Count: 70, Speed: 14, Veil: 0}}, Flash: gc.WeatherFlash{Interval: 360, Strength: 0.6}}},
 		{name: "屋外の寒波は何も降らない", weather: gc.WeatherColdSnap, want: drawn{}},
 		{name: "屋外の晴れは何も降らない", weather: gc.WeatherClear, want: drawn{}},
 		{name: "屋内の雷雨は何も描かない", weather: gc.WeatherThunderstorm, shelter: new(rawschema.Indoor), want: drawn{}},
@@ -58,7 +58,37 @@ func TestWeatherAt(t *testing.T) {
 			query.GetWeather(world).Current = tt.weather
 
 			fall, flash := weatherAt(world)
+			fall.Drift = 0
 			assert.Equal(t, tt.want, drawn{Fall: fall, Flash: flash})
+		})
+	}
+}
+
+// TestWeatherAt_傾きは風速に比例する は、粒の横の動きを落ちる速さで割った傾きが、
+// 天候の風速に fallSlopePerWindSpeed を掛けた値になることを固定する。雨 6、雷雨 10、雪 4、吹雪 14 m/s の順に傾く
+func TestWeatherAt_傾きは風速に比例する(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name      string
+		weather   gc.WeatherKind
+		wantSlope float64
+	}{
+		{"雨", gc.WeatherRain, 0.24},
+		{"雷雨", gc.WeatherThunderstorm, 0.4},
+		{"雪", gc.WeatherSnow, 0.16},
+		{"吹雪", gc.WeatherBlizzard, 0.56},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			require.NoError(t, err)
+			query.EnsureSeamlessBand(world)
+			query.GetWeather(world).Current = tt.weather
+
+			fall, _ := weatherAt(world)
+			assert.InDelta(t, tt.wantSlope, fall.Drift/fall.Speed, 1e-9)
 		})
 	}
 }

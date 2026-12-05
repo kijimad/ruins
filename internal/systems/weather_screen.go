@@ -44,9 +44,9 @@ const (
 	flashFrames = 3
 	flickerFrom = 6
 	flickerTo   = 9
-	// fallDriftPerWindSpeed は風速 1 m/s ごとに粒が Update 1回に横へ進む画素。
-	// 横の動きを風速から導き、遅く落ちる粒ほど同じ風で大きく斜めに流れる
-	fallDriftPerWindSpeed = 0.25
+	// fallSlopePerWindSpeed は風速 1 m/s ごとに増える、粒の進む向きの傾き。横の動きを落ちる速さで割った値。
+	// 落ちる速さは見た目のために天候ごとに決めた値なので、横の動きでなく傾きを風速に比例させ、雨でも雪でも同じ風なら同じ角度に見せる
+	fallSlopePerWindSpeed = 0.04
 )
 
 var (
@@ -205,7 +205,7 @@ func weatherAt(world w.World) (screenFall, gc.WeatherFlash) {
 	if env := query.TileEnvironmentAt(world, grid.X, grid.Y); world.Resources.TileEnvDefs.Covered(env.Shelter) {
 		return screenFall{}, gc.WeatherFlash{}
 	}
-	return screenFall{WeatherFall: def.Fall, Drift: def.WindSpeed * fallDriftPerWindSpeed}, def.Flash
+	return screenFall{WeatherFall: def.Fall, Drift: def.Fall.Speed * def.WindSpeed * fallSlopePerWindSpeed}, def.Flash
 }
 
 // fallPosition は i 番目の粒の frame での位置と速さの倍率を返す。初めの位置と倍率は番号のハッシュで決め、
