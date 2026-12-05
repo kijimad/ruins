@@ -3,6 +3,7 @@ package systems
 import (
 	"image/color"
 	"math"
+	"slices"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/colors"
@@ -134,20 +135,25 @@ func appendWeatherQuads(out []weatherQuad, fall gc.WeatherFall, bolt float64, st
 			// 斜めの筋も格子の上の階段にして、絵の画素と揃える
 			dx, dy := fall.Drift*k*streakFrames, fall.Speed*k*streakFrames
 			n := max(2, int(math.Hypot(dx, dy)/fallPixel))
-			// 縁を全段ぶん先に積んで筋の下に敷く。段ごとに縁と筋を積むと、斜めの筋で次の段の縁が前の段の筋に重なる
-			start := len(out)
-			var px, py float64
+			var buf [32][2]float64
+			cells := buf[:0]
 			for j := range n {
 				r := float64(j) / float64(n)
-				sx, sy := snapPixel(x-dx*r), snapPixel(y-dy*r)
-				if j > 0 && sx == px && sy == py {
+				c := [2]float64{snapPixel(x - dx*r), snapPixel(y - dy*r)}
+				if len(cells) > 0 && cells[len(cells)-1] == c {
 					continue
 				}
-				px, py = sx, sy
-				out = append(out, weatherQuad{sx + fallPixel, sy, fallPixel, fallPixel, lit(streakShadowColor, light)})
+				cells = append(cells, c)
 			}
-			for _, q := range out[start:] {
-				out = append(out, weatherQuad{q.x - fallPixel, q.y, fallPixel, fallPixel, lit(streakColor, light)})
+			// 縁は全て先に積んで筋の下に敷く。斜めの筋は同じ行に2マス並ぶことがあり、筋のマスに当たる縁は積まない
+			for _, c := range cells {
+				if slices.Contains(cells, [2]float64{c[0] + fallPixel, c[1]}) {
+					continue
+				}
+				out = append(out, weatherQuad{c[0] + fallPixel, c[1], fallPixel, fallPixel, lit(streakShadowColor, light)})
+			}
+			for _, c := range cells {
+				out = append(out, weatherQuad{c[0], c[1], fallPixel, fallPixel, lit(streakColor, light)})
 			}
 		}
 	}

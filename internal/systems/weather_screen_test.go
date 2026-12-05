@@ -2,7 +2,7 @@ package systems
 
 import (
 	"fmt"
-	"math"
+	"slices"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -163,30 +163,47 @@ func TestAppendWeatherQuads(t *testing.T) {
 		}, appendWeatherQuads(nil, f, 0, 8, [3]float64{1, 1, 1}, 100, 50))
 	})
 
-	for _, drift := range []float64{0, 4} {
-		t.Run(fmt.Sprintf("雨は進む向きの逆へ格子の四角を階段に並べ右の縁を先に敷く drift=%v", drift), func(t *testing.T) {
+	t.Run("真っすぐ降る雨は格子の四角を縦に並べ右の縁を先に敷く", func(t *testing.T) {
+		t.Parallel()
+		f := gc.WeatherFall{Shape: rawschema.Streak, Count: 1, Speed: 10, Drift: 0}
+		x, y, k := fallPosition(0, 0, f, 100, 50)
+		n := int(10 * k * streakFrames / fallPixel)
+		want := make([]weatherQuad, 0, 2*n)
+		for j := range n {
+			want = append(want, weatherQuad{snapPixel(x) + fallPixel, snapPixel(y - 10*k*streakFrames*float64(j)/float64(n)), fallPixel, fallPixel, streakShadowColor})
+		}
+		for j := range n {
+			want = append(want, weatherQuad{snapPixel(x), snapPixel(y - 10*k*streakFrames*float64(j)/float64(n)), fallPixel, fallPixel, streakColor})
+		}
+		assert.Equal(t, want, appendWeatherQuads(nil, f, 0, 0, [3]float64{1, 1, 1}, 100, 50))
+	})
+
+	for _, drift := range []float64{4, -4} {
+		t.Run(fmt.Sprintf("斜めの雨は縁を筋より前に積み筋のマスに縁を重ねない drift=%v", drift), func(t *testing.T) {
 			t.Parallel()
 			f := gc.WeatherFall{Shape: rawschema.Streak, Count: 1, Speed: 14, Drift: drift}
-			x, y, k := fallPosition(0, 8, f, 100, 50)
-			dx, dy := drift*k*streakFrames, 14*k*streakFrames
-			n := max(2, int(math.Hypot(dx, dy)/fallPixel))
-			var cells [][2]float64
-			for j := range n {
-				r := float64(j) / float64(n)
-				c := [2]float64{snapPixel(x - dx*r), snapPixel(y - dy*r)}
-				if len(cells) > 0 && cells[len(cells)-1] == c {
-					continue
+			sideBySide := false
+			for frame := 0; frame < 400; frame += fallStepFrames {
+				var shadows, streaks [][2]float64
+				for _, q := range appendWeatherQuads(nil, f, 0, frame, [3]float64{1, 1, 1}, 100, 50) {
+					switch q.c {
+					case streakShadowColor:
+						require.Empty(t, streaks, "frame=%d 縁は筋より前に積む", frame)
+						shadows = append(shadows, [2]float64{q.x, q.y})
+					case streakColor:
+						streaks = append(streaks, [2]float64{q.x, q.y})
+					}
 				}
-				cells = append(cells, c)
+				var overlaps [][2]float64
+				for i, s := range streaks {
+					if slices.Contains(streaks[:i], s) || slices.Contains(shadows, s) {
+						overlaps = append(overlaps, s)
+					}
+				}
+				assert.Empty(t, overlaps, "frame=%d", frame)
+				sideBySide = sideBySide || len(shadows) < len(streaks)
 			}
-			want := make([]weatherQuad, 0, 2*len(cells))
-			for _, c := range cells {
-				want = append(want, weatherQuad{c[0] + fallPixel, c[1], fallPixel, fallPixel, streakShadowColor})
-			}
-			for _, c := range cells {
-				want = append(want, weatherQuad{c[0], c[1], fallPixel, fallPixel, streakColor})
-			}
-			assert.Equal(t, want, appendWeatherQuads(nil, f, 0, 8, [3]float64{1, 1, 1}, 100, 50))
+			assert.True(t, sideBySide, "同じ行に2マス並び、縁を積まない段がどこかの frame で起きる")
 		})
 	}
 }
