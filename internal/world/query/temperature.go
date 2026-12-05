@@ -56,10 +56,21 @@ func stageBaseTemperature(world w.World) int {
 // 受け方を変えた世界温度、タイルの加算℃、熱源の押し上げの4項の和になる。
 // 緯度勾配は引数 y のタイル固有の緯度で測るので、同じ帯でも北のタイルほど寒い。
 func AmbientTemperatureAt(world w.World, x, y consts.Tile) (int, error) {
-	if GetDungeon(world) == nil {
+	_, temp, ok := AmbientAt(world, x, y)
+	if !ok {
 		return 0, errors.New("dungeon resource is not set")
 	}
-	return AmbientTemperatureWith(world, x, y, TileEnvironmentAt(world, x, y)), nil
+	return temp, nil
+}
+
+// AmbientAt は (x, y) に立つ者の環境と、AmbientTemperatureAt と同じ周囲気温を返す。
+// ダンジョンが無ければ ok は false で、気温を見ない。環境を気温と実効の断熱の両方に使う所が読む
+func AmbientAt(world w.World, x, y consts.Tile) (env gc.TileEnvironment, temp int, ok bool) {
+	if GetDungeon(world) == nil {
+		return gc.TileEnvironment{}, 0, false
+	}
+	env = TileEnvironmentAt(world, x, y)
+	return env, AmbientTemperatureWith(world, x, y, env), true
 }
 
 // AmbientTemperatureWith はタイルの環境 env を受け取り、AmbientTemperatureAt と同じ周囲気温を返す。

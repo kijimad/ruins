@@ -90,12 +90,12 @@ func bodyTempRate(world w.World, entity ecs.Entity) float64 {
 	if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) {
 		return 0
 	}
-	if query.GetDungeon(world) == nil {
+	grid := world.Components.GridElement.Get(entity)
+	env, ambientTemp, ok := query.AmbientAt(world, grid.X, grid.Y)
+	if !ok {
 		return 0
 	}
-	grid := world.Components.GridElement.Get(entity)
-	env := query.TileEnvironmentAt(world, grid.X, grid.Y)
-	return bodyTempRateAt(world, entity, query.AmbientTemperatureWith(world, grid.X, grid.Y, env), env)
+	return bodyTempRateAt(world, entity, ambientTemp, env)
 }
 
 // bodyTempRateAt は立っている所の環境 env と、そこから求めた気温 ambientTemp から、1ターンに動く体温の変化量を返す。温まる向きが正。

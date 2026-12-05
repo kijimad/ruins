@@ -64,15 +64,16 @@ func extractGameInfo(world w.World, messageAreaHeight int) hud.GameInfoData {
 			bodyTempRatio = math.Max(0, math.Min(1, (offset-bodyTempMin)/(bodyTempMax-bodyTempMin)))
 			bodyTempVisible = true
 		}
-		if world.Components.GridElement.Has(entity) && query.GetDungeon(world) != nil {
+		if world.Components.GridElement.Has(entity) {
 			// タイルの環境を1回だけ引き、気温の表示と体温の矢印の両方に使う
 			grid := world.Components.GridElement.Get(entity)
-			env := query.TileEnvironmentAt(world, grid.X, grid.Y)
-			ambientTemp = query.AmbientTemperatureWith(world, grid.X, grid.Y, env)
-			ambientTempVisible = true
-			ambientTempColor = ambientTempDisplayColor(ambientTemp)
-			ambientShelterLabel = query.ShelterName(world, env.Shelter)
-			tempArrow = temperatureArrow(world, entity, ambientTemp, env)
+			if env, temp, ok := query.AmbientAt(world, grid.X, grid.Y); ok {
+				ambientTemp = temp
+				ambientTempVisible = true
+				ambientTempColor = ambientTempDisplayColor(ambientTemp)
+				ambientShelterLabel = query.ShelterName(world, env.Shelter)
+				tempArrow = temperatureArrow(world, entity, ambientTemp, env)
+			}
 		}
 	}
 

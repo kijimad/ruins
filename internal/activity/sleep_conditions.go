@@ -29,13 +29,12 @@ func EvaluateSleepConditions(world w.World, actor ecs.Entity) SleepConditions {
 		sc.Sleepy = stage.CanSleep
 	}
 
-	// ダンジョンが無い時は気温を見ずに通す
-	if world.Components.GridElement.Has(actor) && query.GetDungeon(world) != nil {
+	if world.Components.GridElement.Has(actor) {
 		grid := world.Components.GridElement.Get(actor)
-		env := query.TileEnvironmentAt(world, grid.X, grid.Y)
-		lower, upper := query.SleepableTemperatureRange(world, actor, env)
-		ambient := query.AmbientTemperatureWith(world, grid.X, grid.Y, env)
-		sc.TemperatureOK = ambient >= lower && ambient <= upper
+		if env, ambient, ok := query.AmbientAt(world, grid.X, grid.Y); ok {
+			lower, upper := query.SleepableTemperatureRange(world, actor, env)
+			sc.TemperatureOK = ambient >= lower && ambient <= upper
+		}
 	}
 
 	return sc

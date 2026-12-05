@@ -141,6 +141,32 @@ func TestAmbientTemperatureAt_Dungeon未設定ならエラー(t *testing.T) {
 	require.Error(t, err)
 }
 
+func TestAmbientAt_Dungeon未設定なら気温を見ない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	query.SetDungeon(world, nil)
+
+	env, temp, ok := query.AmbientAt(world, 0, 0)
+	assert.False(t, ok)
+	assert.Equal(t, gc.TileEnvironment{}, env)
+	assert.Equal(t, 0, temp)
+}
+
+func TestAmbientAt_立つ所の環境と気温を返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	query.GetGameTime(world).TotalTurns = 24*1500 + 500
+	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage(coldDungeonName, 1)
+	tile := world.ECS.NewEntity()
+	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+	world.Components.TileEnvironment.Add(tile, &gc.TileEnvironment{Shelter: rawschema.Indoor})
+
+	env, temp, ok := query.AmbientAt(world, 0, 0)
+	assert.True(t, ok)
+	assert.Equal(t, gc.TileEnvironment{Shelter: rawschema.Indoor}, env)
+	assert.Equal(t, 7, temp, "屋内はアンカー15へ外気の1/4だけ寄せた 15+(-20-15)/4 = 7 になる")
+}
+
 func TestAmbientTemperatureAt_屋外はステージ定義が無くても世界温度を返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
