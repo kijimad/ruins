@@ -3,7 +3,6 @@ package systems
 import (
 	"image/color"
 	"math"
-	"slices"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -732,84 +731,6 @@ func TestCollectBillboards_同じマスのアイテムとプレイヤーはプ�
 
 	require.Len(t, quads, 2)
 	assert.Equal(t, []int{rawschema.SpriteDepthItem.Rank(), rawschema.SpriteDepthPlayer.Rank()}, []int{quads[0].depth, quads[1].depth}, "後に描くプレイヤーが手前に出る")
-}
-
-func TestLinkedCaps(t *testing.T) {
-	t.Parallel()
-	c := consts.Coord[consts.Tile]{X: 3, Y: 5}
-	tests := []struct {
-		name               string
-		span               linkedSpan
-		neighbors          []consts.Cardinal
-		wantStart, wantEnd bool
-	}{
-		{name: "孤立した1マスは両端を積む", span: linkedSpan{from: 0, to: 1}, wantStart: true, wantEnd: true},
-		{name: "東西の並びの中のマスは両端を積まない", span: linkedSpan{from: 0, to: 1}, neighbors: []consts.Cardinal{consts.West, consts.East}},
-		{name: "東の端のマスは西だけつながり東の端を積む", span: linkedSpan{from: 0, to: 1}, neighbors: []consts.Cardinal{consts.West}, wantEnd: true},
-		{name: "南北の並びの北の端のマスは北の端を積む", span: linkedSpan{northSouth: true, from: 0, to: 1}, neighbors: []consts.Cardinal{consts.South}, wantStart: true},
-		{name: "角の半分の板は中心側の端を積まない", span: linkedSpan{from: 0.5, to: 1}, neighbors: []consts.Cardinal{consts.East, consts.South}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			linked := func(n consts.Coord[consts.Tile]) bool {
-				return slices.ContainsFunc(tt.neighbors, func(d consts.Cardinal) bool { return c.Add(d.Delta()) == n })
-			}
-			start, end := linkedCaps(c, tt.span, linked)
-			assert.Equal(t, [2]bool{tt.wantStart, tt.wantEnd}, [2]bool{start, end})
-		})
-	}
-}
-
-func TestLinkedSlabFaces(t *testing.T) {
-	t.Parallel()
-	c := consts.Coord[consts.Tile]{X: 3, Y: 5}
-
-	t.Run("つながらない端にだけ端の面を積む", func(t *testing.T) {
-		t.Parallel()
-		s := linkedSpan{from: 0, to: 1}
-		assert.Len(t, linkedSlabFaces(c, s, 0.2, false, false), 5, "上面と正面背面の箱の面と、2枚の絵の面")
-		assert.Len(t, linkedSlabFaces(c, s, 0.2, true, false), 6)
-		assert.Len(t, linkedSlabFaces(c, s, 0.2, true, true), 7)
-	})
-
-	t.Run("南北の板は東西の幅の中に厚みだけ収まる", func(t *testing.T) {
-		t.Parallel()
-		var xs, zs []float64
-		for _, f := range linkedSlabFaces(c, linkedSpan{northSouth: true, from: 0, to: 1}, 0.2, true, true) {
-			for _, v := range f.p {
-				xs = append(xs, v.X)
-				zs = append(zs, v.Z)
-			}
-		}
-		assert.InDelta(t, 3.4-facingLift, slices.Min(xs), 1e-9)
-		assert.InDelta(t, 3.6+facingLift, slices.Max(xs), 1e-9)
-		assert.InDelta(t, 5.0, slices.Min(zs), 1e-9)
-		assert.InDelta(t, 6.0, slices.Max(zs), 1e-9)
-	})
-}
-
-func TestThickSpan(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name string
-		span linkedSpan
-		want linkedSpan
-	}{
-		{name: "端から端までの板は伸ばさない", span: linkedSpan{from: 0, to: 1}, want: linkedSpan{from: 0, to: 1}},
-		{name: "西の半分の板は中心から東へ伸ばす", span: linkedSpan{from: 0, to: 0.5}, want: linkedSpan{from: 0, to: 0.6}},
-		{name: "東の半分の板は中心から西へ伸ばす", span: linkedSpan{from: 0.5, to: 1}, want: linkedSpan{from: 0.4, to: 1}},
-		{name: "南北の半分の板も同じく伸ばす", span: linkedSpan{northSouth: true, from: 0.5, to: 1}, want: linkedSpan{northSouth: true, from: 0.4, to: 1}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			got := thickSpan(tt.span, 0.2)
-			assert.Equal(t, tt.want.northSouth, got.northSouth)
-			assert.InDelta(t, tt.want.from, got.from, 1e-9)
-			assert.InDelta(t, tt.want.to, got.to, 1e-9)
-		})
-	}
 }
 
 func TestLinkedSpans(t *testing.T) {

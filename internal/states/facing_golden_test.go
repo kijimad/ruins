@@ -46,33 +46,6 @@ func TestGolden_Facing_SideOn(t *testing.T) {
 	}).AssertGolden(t, "TestGolden_Facing_SideOn")
 }
 
-// TestGolden_Linked_BlockWall は厚みのある linked の置物の見え方を固定する。ブロック塀を L 字に並べ、厚みのある箱が角でつながる形を写す
-func TestGolden_Linked_BlockWall(t *testing.T) {
-	t.Parallel()
-	world := vrt.InitReplayWorld(t)
-	sm, err := es.Init(&gs.DungeonState{Depth: 1, DefinitionName: dungeon.DebugID, BuilderType: mapplanner.LayoutPlannerType("small_room")}, world)
-	require.NoError(t, err)
-	for range 5 {
-		require.NoError(t, sm.Update(world))
-	}
-
-	player, err := query.GetPlayerEntity(world)
-	require.NoError(t, err)
-	pc := world.Components.GridElement.Get(player).Coord
-	for i := range 3 {
-		_, err := lifecycle.SpawnProp(world, "block_wall", pc.X-1+consts.Tile(i), pc.Y-2)
-		require.NoError(t, err)
-	}
-	_, err = lifecycle.SpawnProp(world, "block_wall", pc.X+1, pc.Y-1)
-	require.NoError(t, err)
-	query.GetPlayerCamera(world).Dist = 6
-
-	require.NoError(t, sm.Update(world))
-	vrt.DrawFrame(consts.GameWidth, consts.GameHeight, func(screen *ebiten.Image) {
-		require.NoError(t, sm.Draw(world, screen))
-	}).AssertGolden(t, "TestGolden_Linked_BlockWall")
-}
-
 // TestGolden_Inset_OpenDoor は開いた扉の見え方を固定する。扉を開くと、板を開口部と直角に立てて脇の壁へ寄せる
 func TestGolden_Inset_OpenDoor(t *testing.T) {
 	t.Parallel()

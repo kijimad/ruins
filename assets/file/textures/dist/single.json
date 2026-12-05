@@ -594,7 +594,7 @@
     "duration": 100
    },
    {
-    "filename": "block_wall_",
+    "filename": "blood_blue_a_",
     "frame": { "x": 768, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -603,7 +603,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_blue_a_",
+    "filename": "blood_blue_b_",
     "frame": { "x": 288, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -612,7 +612,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_blue_b_",
+    "filename": "blood_blue_c_",
     "frame": { "x": 320, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -621,7 +621,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_blue_c_",
+    "filename": "blood_blue_d_",
     "frame": { "x": 352, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -630,7 +630,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_blue_d_",
+    "filename": "blood_blue_e_",
     "frame": { "x": 384, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -639,7 +639,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_blue_e_",
+    "filename": "blood_green_a_",
     "frame": { "x": 416, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -648,7 +648,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_green_a_",
+    "filename": "blood_green_b_",
     "frame": { "x": 448, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -657,7 +657,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_green_b_",
+    "filename": "blood_green_c_",
     "frame": { "x": 480, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -666,7 +666,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_green_c_",
+    "filename": "blood_green_d_",
     "frame": { "x": 512, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -675,7 +675,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_green_d_",
+    "filename": "blood_green_e_",
     "frame": { "x": 544, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -684,7 +684,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_green_e_",
+    "filename": "blood_",
     "frame": { "x": 576, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -693,7 +693,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_",
+    "filename": "blood_red_a_",
     "frame": { "x": 608, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -702,7 +702,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_red_a_",
+    "filename": "blood_red_b_",
     "frame": { "x": 640, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -711,7 +711,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_red_b_",
+    "filename": "blood_red_c_",
     "frame": { "x": 352, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -720,7 +720,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_red_c_",
+    "filename": "blood_red_d_",
     "frame": { "x": 896, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -729,7 +729,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_red_d_",
+    "filename": "blood_red_e_",
     "frame": { "x": 0, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -738,7 +738,7 @@
     "duration": 100
    },
    {
-    "filename": "blood_red_e_",
+    "filename": "blue_battle_axe_",
     "frame": { "x": 32, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -747,7 +747,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_battle_axe_",
+    "filename": "blue_beast_",
     "frame": { "x": 64, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -756,7 +756,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_beast_",
+    "filename": "blue_book_",
     "frame": { "x": 96, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -765,7 +765,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_book_",
+    "filename": "blue_crystal_",
     "frame": { "x": 128, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -774,7 +774,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_crystal_",
+    "filename": "blue_crystal_stone_",
     "frame": { "x": 160, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -783,7 +783,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_crystal_stone_",
+    "filename": "blue_cube_",
     "frame": { "x": 192, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -792,7 +792,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_cube_",
+    "filename": "blue_flask_",
     "frame": { "x": 224, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -801,7 +801,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_flask_",
+    "filename": "blue_human_",
     "frame": { "x": 256, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -810,7 +810,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_human_",
+    "filename": "blue_stone_",
     "frame": { "x": 288, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -819,7 +819,7 @@
     "duration": 100
    },
    {
-    "filename": "blue_stone_",
+    "filename": "bone_in_meat_",
     "frame": { "x": 320, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -828,7 +828,7 @@
     "duration": 100
    },
    {
-    "filename": "bone_in_meat_",
+    "filename": "book_shelf_2_",
     "frame": { "x": 864, "y": 608, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -837,7 +837,7 @@
     "duration": 100
    },
    {
-    "filename": "book_shelf_2_",
+    "filename": "book_showcase_",
     "frame": { "x": 384, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -846,7 +846,7 @@
     "duration": 100
    },
    {
-    "filename": "book_showcase_",
+    "filename": "boomerang_",
     "frame": { "x": 416, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -855,7 +855,7 @@
     "duration": 100
    },
    {
-    "filename": "boomerang_",
+    "filename": "bottle_bean_",
     "frame": { "x": 448, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -864,7 +864,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_bean_",
+    "filename": "bottle_blood_",
     "frame": { "x": 480, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -873,7 +873,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_blood_",
+    "filename": "bottle_brown_",
     "frame": { "x": 512, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -882,7 +882,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_brown_",
+    "filename": "bottled_cola_",
     "frame": { "x": 544, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -891,7 +891,7 @@
     "duration": 100
    },
    {
-    "filename": "bottled_cola_",
+    "filename": "bottle_formalin_",
     "frame": { "x": 576, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -900,7 +900,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_formalin_",
+    "filename": "bottle_mushroom_",
     "frame": { "x": 608, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -909,7 +909,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_mushroom_",
+    "filename": "bottle_sand_",
     "frame": { "x": 640, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -918,7 +918,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_sand_",
+    "filename": "bottle_snake_",
     "frame": { "x": 672, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -927,7 +927,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_snake_",
+    "filename": "bottle_spore_",
     "frame": { "x": 704, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -936,7 +936,7 @@
     "duration": 100
    },
    {
-    "filename": "bottle_spore_",
+    "filename": "branch_",
     "frame": { "x": 736, "y": 640, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -945,7 +945,7 @@
     "duration": 100
    },
    {
-    "filename": "branch_",
+    "filename": "brazier_",
     "frame": { "x": 608, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -954,7 +954,7 @@
     "duration": 100
    },
    {
-    "filename": "brazier_",
+    "filename": "bread_",
     "frame": { "x": 416, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -963,7 +963,7 @@
     "duration": 100
    },
    {
-    "filename": "bread_",
+    "filename": "bright_green_stone_",
     "frame": { "x": 448, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -972,7 +972,7 @@
     "duration": 100
    },
    {
-    "filename": "bright_green_stone_",
+    "filename": "broccoli_",
     "frame": { "x": 480, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -981,7 +981,7 @@
     "duration": 100
    },
    {
-    "filename": "broccoli_",
+    "filename": "broken_dishes_",
     "frame": { "x": 512, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -990,7 +990,7 @@
     "duration": 100
    },
    {
-    "filename": "broken_dishes_",
+    "filename": "broom_",
     "frame": { "x": 544, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -999,7 +999,7 @@
     "duration": 100
    },
    {
-    "filename": "broom_",
+    "filename": "brown_book_",
     "frame": { "x": 576, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1008,7 +1008,7 @@
     "duration": 100
    },
    {
-    "filename": "brown_book_",
+    "filename": "brown_crystal_",
     "frame": { "x": 608, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1017,7 +1017,7 @@
     "duration": 100
    },
    {
-    "filename": "brown_crystal_",
+    "filename": "burning_wreck_",
     "frame": { "x": 640, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1026,7 +1026,7 @@
     "duration": 100
    },
    {
-    "filename": "burning_wreck_",
+    "filename": "bush_dry_",
     "frame": { "x": 672, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1035,7 +1035,7 @@
     "duration": 100
    },
    {
-    "filename": "bush_dry_",
+    "filename": "bush_",
     "frame": { "x": 704, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1044,7 +1044,7 @@
     "duration": 100
    },
    {
-    "filename": "bush_",
+    "filename": "butsudan_",
     "frame": { "x": 736, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1053,7 +1053,7 @@
     "duration": 100
    },
    {
-    "filename": "butsudan_",
+    "filename": "butterfly_",
     "frame": { "x": 768, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1062,7 +1062,7 @@
     "duration": 100
    },
    {
-    "filename": "butterfly_",
+    "filename": "cable_bundle_",
     "frame": { "x": 384, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1071,7 +1071,7 @@
     "duration": 100
    },
    {
-    "filename": "cable_bundle_",
+    "filename": "cage_",
     "frame": { "x": 832, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1080,7 +1080,7 @@
     "duration": 100
    },
    {
-    "filename": "cage_",
+    "filename": "cake_",
     "frame": { "x": 864, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1089,7 +1089,7 @@
     "duration": 100
    },
    {
-    "filename": "cake_",
+    "filename": "candle_",
     "frame": { "x": 896, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1098,7 +1098,7 @@
     "duration": 100
    },
    {
-    "filename": "candle_",
+    "filename": "candy_",
     "frame": { "x": 0, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1107,7 +1107,7 @@
     "duration": 100
    },
    {
-    "filename": "candy_",
+    "filename": "canon_tank_",
     "frame": { "x": 32, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1116,7 +1116,7 @@
     "duration": 100
    },
    {
-    "filename": "canon_tank_",
+    "filename": "captain_coat_",
     "frame": { "x": 64, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1125,7 +1125,7 @@
     "duration": 100
    },
    {
-    "filename": "captain_coat_",
+    "filename": "cardboard_box_",
     "frame": { "x": 96, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1134,7 +1134,7 @@
     "duration": 100
    },
    {
-    "filename": "cardboard_box_",
+    "filename": "car_life_",
     "frame": { "x": 128, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1143,7 +1143,7 @@
     "duration": 100
    },
    {
-    "filename": "car_life_",
+    "filename": "carpet_",
     "frame": { "x": 160, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1152,7 +1152,7 @@
     "duration": 100
    },
    {
-    "filename": "carpet_",
+    "filename": "castle_crest_shield_",
     "frame": { "x": 192, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1161,7 +1161,7 @@
     "duration": 100
    },
    {
-    "filename": "castle_crest_shield_",
+    "filename": "cell_book_",
     "frame": { "x": 224, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1170,7 +1170,7 @@
     "duration": 100
    },
    {
-    "filename": "cell_book_",
+    "filename": "chadansu_",
     "frame": { "x": 256, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1179,7 +1179,7 @@
     "duration": 100
    },
    {
-    "filename": "chadansu_",
+    "filename": "chain_link_fence_",
     "frame": { "x": 896, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1188,7 +1188,7 @@
     "duration": 100
    },
    {
-    "filename": "chain_link_fence_",
+    "filename": "chainmail_armor_",
     "frame": { "x": 480, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1197,7 +1197,7 @@
     "duration": 100
    },
    {
-    "filename": "chainmail_armor_",
+    "filename": "chainmail_",
     "frame": { "x": 512, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1206,7 +1206,7 @@
     "duration": 100
    },
    {
-    "filename": "chainmail_",
+    "filename": "chair_",
     "frame": { "x": 544, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1215,7 +1215,7 @@
     "duration": 100
    },
    {
-    "filename": "chair_",
+    "filename": "charger_",
     "frame": { "x": 576, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1224,7 +1224,7 @@
     "duration": 100
    },
    {
-    "filename": "charger_",
+    "filename": "checkout_counter_",
     "frame": { "x": 608, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1233,7 +1233,7 @@
     "duration": 100
    },
    {
-    "filename": "checkout_counter_",
+    "filename": "check_shirt_",
     "frame": { "x": 640, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1242,7 +1242,7 @@
     "duration": 100
    },
    {
-    "filename": "check_shirt_",
+    "filename": "chef_hat_",
     "frame": { "x": 672, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1251,7 +1251,7 @@
     "duration": 100
    },
    {
-    "filename": "chef_hat_",
+    "filename": "chemical_tank_",
     "frame": { "x": 704, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1260,7 +1260,7 @@
     "duration": 100
    },
    {
-    "filename": "chemical_tank_",
+    "filename": "chemical_vessel_",
     "frame": { "x": 736, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1269,7 +1269,7 @@
     "duration": 100
    },
    {
-    "filename": "chemical_vessel_",
+    "filename": "cherokee_",
     "frame": { "x": 768, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1278,7 +1278,7 @@
     "duration": 100
    },
    {
-    "filename": "cherokee_",
+    "filename": "cherry_",
     "frame": { "x": 800, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1287,7 +1287,7 @@
     "duration": 100
    },
    {
-    "filename": "cherry_",
+    "filename": "chicken_",
     "frame": { "x": 832, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1296,7 +1296,7 @@
     "duration": 100
    },
    {
-    "filename": "chicken_",
+    "filename": "chiken_",
     "frame": { "x": 864, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1305,7 +1305,7 @@
     "duration": 100
    },
    {
-    "filename": "chiken_",
+    "filename": "chill_slime_",
     "frame": { "x": 448, "y": 448, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1314,7 +1314,7 @@
     "duration": 100
    },
    {
-    "filename": "chill_slime_",
+    "filename": "chochin_",
     "frame": { "x": 0, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1323,7 +1323,7 @@
     "duration": 100
    },
    {
-    "filename": "chochin_",
+    "filename": "churrocky_",
     "frame": { "x": 32, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1332,7 +1332,7 @@
     "duration": 100
    },
    {
-    "filename": "churrocky_",
+    "filename": "claymore_",
     "frame": { "x": 64, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1341,7 +1341,7 @@
     "duration": 100
    },
    {
-    "filename": "claymore_",
+    "filename": "clay_",
     "frame": { "x": 96, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1350,7 +1350,7 @@
     "duration": 100
    },
    {
-    "filename": "clay_",
+    "filename": "climbing_boots_",
     "frame": { "x": 128, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1359,7 +1359,7 @@
     "duration": 100
    },
    {
-    "filename": "climbing_boots_",
+    "filename": "clock_",
     "frame": { "x": 160, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1368,7 +1368,7 @@
     "duration": 100
    },
    {
-    "filename": "clock_",
+    "filename": "closet_",
     "frame": { "x": 192, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1377,7 +1377,7 @@
     "duration": 100
    },
    {
-    "filename": "closet_",
+    "filename": "clothes_pile_",
     "frame": { "x": 224, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1386,7 +1386,7 @@
     "duration": 100
    },
    {
-    "filename": "clothes_pile_",
+    "filename": "cloth_jacket_black_",
     "frame": { "x": 256, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1395,7 +1395,7 @@
     "duration": 100
    },
    {
-    "filename": "cloth_jacket_black_",
+    "filename": "cloth_scraps_a_",
     "frame": { "x": 288, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1404,7 +1404,7 @@
     "duration": 100
    },
    {
-    "filename": "cloth_scraps_a_",
+    "filename": "cloth_scraps_b_",
     "frame": { "x": 320, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1413,7 +1413,7 @@
     "duration": 100
    },
    {
-    "filename": "cloth_scraps_b_",
+    "filename": "cloth_scraps_c_",
     "frame": { "x": 352, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1422,7 +1422,7 @@
     "duration": 100
    },
    {
-    "filename": "cloth_scraps_c_",
+    "filename": "cloth_scraps_d_",
     "frame": { "x": 800, "y": 480, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1431,7 +1431,7 @@
     "duration": 100
    },
    {
-    "filename": "cloth_scraps_d_",
+    "filename": "cloth_scraps_e_",
     "frame": { "x": 224, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1440,7 +1440,7 @@
     "duration": 100
    },
    {
-    "filename": "cloth_scraps_e_",
+    "filename": "coal_",
     "frame": { "x": 256, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1449,7 +1449,7 @@
     "duration": 100
    },
    {
-    "filename": "coal_",
+    "filename": "coffee_bean_",
     "frame": { "x": 288, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1458,7 +1458,7 @@
     "duration": 100
    },
    {
-    "filename": "coffee_bean_",
+    "filename": "coffee_book_",
     "frame": { "x": 320, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1467,7 +1467,7 @@
     "duration": 100
    },
    {
-    "filename": "coffee_book_",
+    "filename": "coffee_maker_",
     "frame": { "x": 352, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1476,7 +1476,7 @@
     "duration": 100
    },
    {
-    "filename": "coffee_maker_",
+    "filename": "compass_",
     "frame": { "x": 384, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1485,7 +1485,7 @@
     "duration": 100
    },
    {
-    "filename": "compass_",
+    "filename": "construction_helmet_",
     "frame": { "x": 416, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1494,7 +1494,7 @@
     "duration": 100
    },
    {
-    "filename": "construction_helmet_",
+    "filename": "construction_sign_",
     "frame": { "x": 448, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1503,7 +1503,7 @@
     "duration": 100
    },
    {
-    "filename": "construction_sign_",
+    "filename": "control_panel_",
     "frame": { "x": 480, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1512,7 +1512,7 @@
     "duration": 100
    },
    {
-    "filename": "control_panel_",
+    "filename": "cookie_",
     "frame": { "x": 512, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1521,7 +1521,7 @@
     "duration": 100
    },
    {
-    "filename": "cookie_",
+    "filename": "coolant_vial_",
     "frame": { "x": 544, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1530,7 +1530,7 @@
     "duration": 100
    },
    {
-    "filename": "coolant_vial_",
+    "filename": "corn_",
     "frame": { "x": 576, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1539,7 +1539,7 @@
     "duration": 100
    },
    {
-    "filename": "corn_",
+    "filename": "cosmic_cornerstone_",
     "frame": { "x": 192, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1548,7 +1548,7 @@
     "duration": 100
    },
    {
-    "filename": "cosmic_cornerstone_",
+    "filename": "cosmic_stone_",
     "frame": { "x": 640, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1557,7 +1557,7 @@
     "duration": 100
    },
    {
-    "filename": "cosmic_stone_",
+    "filename": "crimson_crystal_",
     "frame": { "x": 672, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1566,7 +1566,7 @@
     "duration": 100
    },
    {
-    "filename": "crimson_crystal_",
+    "filename": "croissant_",
     "frame": { "x": 704, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1575,7 +1575,7 @@
     "duration": 100
    },
    {
-    "filename": "croissant_",
+    "filename": "crop_",
     "frame": { "x": 736, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1584,7 +1584,7 @@
     "duration": 100
    },
    {
-    "filename": "crop_",
+    "filename": "crown_black_",
     "frame": { "x": 768, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1593,7 +1593,7 @@
     "duration": 100
    },
    {
-    "filename": "crown_black_",
+    "filename": "crown_blue_",
     "frame": { "x": 800, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1602,7 +1602,7 @@
     "duration": 100
    },
    {
-    "filename": "crown_blue_",
+    "filename": "crown_iron_",
     "frame": { "x": 832, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1611,7 +1611,7 @@
     "duration": 100
    },
    {
-    "filename": "crown_iron_",
+    "filename": "crown_",
     "frame": { "x": 864, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1620,7 +1620,7 @@
     "duration": 100
    },
    {
-    "filename": "crown_",
+    "filename": "crusader_outfit_",
     "frame": { "x": 896, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1629,7 +1629,7 @@
     "duration": 100
    },
    {
-    "filename": "crusader_outfit_",
+    "filename": "crystal_ghost_",
     "frame": { "x": 0, "y": 576, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1638,7 +1638,7 @@
     "duration": 100
    },
    {
-    "filename": "crystal_ghost_",
+    "filename": "crystal_mace_",
     "frame": { "x": 32, "y": 576, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1647,7 +1647,7 @@
     "duration": 100
    },
    {
-    "filename": "crystal_mace_",
+    "filename": "crystal_",
     "frame": { "x": 64, "y": 576, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1656,7 +1656,7 @@
     "duration": 100
    },
    {
-    "filename": "crystal_",
+    "filename": "crystal_staff_",
     "frame": { "x": 704, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1665,7 +1665,7 @@
     "duration": 100
    },
    {
-    "filename": "crystal_staff_",
+    "filename": "crystal_sword_",
     "frame": { "x": 320, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1674,7 +1674,7 @@
     "duration": 100
    },
    {
-    "filename": "crystal_sword_",
+    "filename": "crystal_zombie_",
     "frame": { "x": 352, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1683,7 +1683,7 @@
     "duration": 100
    },
    {
-    "filename": "crystal_zombie_",
+    "filename": "cube_float_0_",
     "frame": { "x": 384, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1692,7 +1692,7 @@
     "duration": 100
    },
    {
-    "filename": "cube_float_0_",
+    "filename": "cube_float_1_",
     "frame": { "x": 416, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1701,17 +1701,8 @@
     "duration": 100
    },
    {
-    "filename": "cube_float_1_",
-    "frame": { "x": 448, "y": 512, "w": 32, "h": 32 },
-    "rotated": false,
-    "trimmed": false,
-    "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
-    "sourceSize": { "w": 32, "h": 32 },
-    "duration": 100
-   },
-   {
     "filename": "cube_float_2_",
-    "frame": { "x": 480, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 448, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1720,7 +1711,7 @@
    },
    {
     "filename": "cube_float_3_",
-    "frame": { "x": 448, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 416, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1729,7 +1720,7 @@
    },
    {
     "filename": "cubicle_partition_",
-    "frame": { "x": 512, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 480, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1738,7 +1729,7 @@
    },
    {
     "filename": "cup_tea_",
-    "frame": { "x": 544, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 512, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1747,7 +1738,7 @@
    },
    {
     "filename": "curse_dagger_",
-    "frame": { "x": 576, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 544, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1756,7 +1747,7 @@
    },
    {
     "filename": "curse_wraith_",
-    "frame": { "x": 608, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 576, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1765,7 +1756,7 @@
    },
    {
     "filename": "curtain_hat_",
-    "frame": { "x": 640, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 608, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1774,7 +1765,7 @@
    },
    {
     "filename": "curved_blade_",
-    "frame": { "x": 672, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 640, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1783,7 +1774,7 @@
    },
    {
     "filename": "cutter_knife_",
-    "frame": { "x": 288, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 672, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1792,7 +1783,7 @@
    },
    {
     "filename": "cyborg_days_",
-    "frame": { "x": 736, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 288, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1801,7 +1792,7 @@
    },
    {
     "filename": "dark_armor_",
-    "frame": { "x": 768, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 736, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1810,7 +1801,7 @@
    },
    {
     "filename": "dark_bread_",
-    "frame": { "x": 800, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 768, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1819,7 +1810,7 @@
    },
    {
     "filename": "dark_clab_",
-    "frame": { "x": 832, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 800, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1828,7 +1819,7 @@
    },
    {
     "filename": "dark_doctor_0_",
-    "frame": { "x": 864, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 832, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1837,7 +1828,7 @@
    },
    {
     "filename": "dark_doctor_1_",
-    "frame": { "x": 896, "y": 512, "w": 32, "h": 32 },
+    "frame": { "x": 864, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1846,7 +1837,7 @@
    },
    {
     "filename": "debris_",
-    "frame": { "x": 0, "y": 544, "w": 32, "h": 32 },
+    "frame": { "x": 896, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1855,7 +1846,7 @@
    },
    {
     "filename": "denim_outfit_",
-    "frame": { "x": 32, "y": 544, "w": 32, "h": 32 },
+    "frame": { "x": 0, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1864,7 +1855,7 @@
    },
    {
     "filename": "desert_tank_",
-    "frame": { "x": 64, "y": 544, "w": 32, "h": 32 },
+    "frame": { "x": 32, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1873,7 +1864,7 @@
    },
    {
     "filename": "desk_light_",
-    "frame": { "x": 96, "y": 544, "w": 32, "h": 32 },
+    "frame": { "x": 64, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1882,7 +1873,7 @@
    },
    {
     "filename": "desktop_pc_",
-    "frame": { "x": 128, "y": 544, "w": 32, "h": 32 },
+    "frame": { "x": 96, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1891,7 +1882,7 @@
    },
    {
     "filename": "diagonal_crystal_",
-    "frame": { "x": 160, "y": 544, "w": 32, "h": 32 },
+    "frame": { "x": 128, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1900,7 +1891,7 @@
    },
    {
     "filename": "diary_",
-    "frame": { "x": 256, "y": 672, "w": 32, "h": 32 },
+    "frame": { "x": 160, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1909,7 +1900,7 @@
    },
    {
     "filename": "dining_table_",
-    "frame": { "x": 288, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 256, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1918,7 +1909,7 @@
    },
    {
     "filename": "dish_shelf_",
-    "frame": { "x": 320, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 288, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1927,7 +1918,7 @@
    },
    {
     "filename": "display_cooler_",
-    "frame": { "x": 352, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 320, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1936,7 +1927,7 @@
    },
    {
     "filename": "doctor_0_",
-    "frame": { "x": 384, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 352, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1945,7 +1936,7 @@
    },
    {
     "filename": "doctor_1_",
-    "frame": { "x": 416, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 384, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1954,7 +1945,7 @@
    },
    {
     "filename": "donut_",
-    "frame": { "x": 448, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 416, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1963,7 +1954,7 @@
    },
    {
     "filename": "door_vertical_closed_",
-    "frame": { "x": 480, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 448, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1972,7 +1963,7 @@
    },
    {
     "filename": "dozer_",
-    "frame": { "x": 512, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 480, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1981,7 +1972,7 @@
    },
    {
     "filename": "dragon_head_",
-    "frame": { "x": 544, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 512, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1990,7 +1981,7 @@
    },
    {
     "filename": "dragon_helm_",
-    "frame": { "x": 576, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 544, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -1999,7 +1990,7 @@
    },
    {
     "filename": "drawer_chest_",
-    "frame": { "x": 608, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 576, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2008,7 +1999,7 @@
    },
    {
     "filename": "dream_fly_",
-    "frame": { "x": 640, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 608, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2017,7 +2008,7 @@
    },
    {
     "filename": "dream_whale_",
-    "frame": { "x": 256, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 640, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2026,7 +2017,7 @@
    },
    {
     "filename": "dresser_",
-    "frame": { "x": 704, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 256, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2035,7 +2026,7 @@
    },
    {
     "filename": "dried_meat_",
-    "frame": { "x": 736, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 704, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2044,7 +2035,7 @@
    },
    {
     "filename": "driver_green_",
-    "frame": { "x": 768, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 736, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2053,7 +2044,7 @@
    },
    {
     "filename": "driver_",
-    "frame": { "x": 800, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 768, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2062,7 +2053,7 @@
    },
    {
     "filename": "drowsy_pipe_",
-    "frame": { "x": 832, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 800, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2071,7 +2062,7 @@
    },
    {
     "filename": "drum_green_",
-    "frame": { "x": 864, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 832, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2080,7 +2071,7 @@
    },
    {
     "filename": "drum_red_",
-    "frame": { "x": 896, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 864, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2089,7 +2080,7 @@
    },
    {
     "filename": "dye_",
-    "frame": { "x": 0, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 896, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2098,7 +2089,7 @@
    },
    {
     "filename": "ectoplasm_",
-    "frame": { "x": 32, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 0, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2107,7 +2098,7 @@
    },
    {
     "filename": "electric_driver_",
-    "frame": { "x": 64, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 32, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2116,7 +2107,7 @@
    },
    {
     "filename": "electric_locker_",
-    "frame": { "x": 96, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 64, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2125,7 +2116,7 @@
    },
    {
     "filename": "electric_shield_",
-    "frame": { "x": 128, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 96, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2134,7 +2125,7 @@
    },
    {
     "filename": "electronics_book_",
-    "frame": { "x": 768, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 128, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2143,7 +2134,7 @@
    },
    {
     "filename": "ema_rack_",
-    "frame": { "x": 352, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 768, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2152,7 +2143,7 @@
    },
    {
     "filename": "ember_imp_",
-    "frame": { "x": 384, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 352, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2161,7 +2152,7 @@
    },
    {
     "filename": "ember_lash_",
-    "frame": { "x": 416, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 384, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2170,7 +2161,7 @@
    },
    {
     "filename": "ember_whip_",
-    "frame": { "x": 448, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 416, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2179,7 +2170,7 @@
    },
    {
     "filename": "emerald_",
-    "frame": { "x": 480, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 448, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2188,7 +2179,7 @@
    },
    {
     "filename": "energy_bar_",
-    "frame": { "x": 512, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 480, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2197,7 +2188,7 @@
    },
    {
     "filename": "equipment_core_",
-    "frame": { "x": 544, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 512, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2206,7 +2197,7 @@
    },
    {
     "filename": "exam_bed_",
-    "frame": { "x": 576, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 544, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2215,7 +2206,7 @@
    },
    {
     "filename": "fallen_books_",
-    "frame": { "x": 608, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 576, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2224,7 +2215,7 @@
    },
    {
     "filename": "faucet_bottle_",
-    "frame": { "x": 640, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 608, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2233,7 +2224,7 @@
    },
    {
     "filename": "feather_",
-    "frame": { "x": 672, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 640, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2242,7 +2233,7 @@
    },
    {
     "filename": "fence_",
-    "frame": { "x": 704, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 672, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2251,7 +2242,7 @@
    },
    {
     "filename": "ferrite_core_",
-    "frame": { "x": 736, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 704, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2260,7 +2251,7 @@
    },
    {
     "filename": "field_dressing_",
-    "frame": { "x": 320, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 736, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2269,7 +2260,7 @@
    },
    {
     "filename": "field_item_",
-    "frame": { "x": 800, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 320, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2278,7 +2269,7 @@
    },
    {
     "filename": "fine_amber_",
-    "frame": { "x": 832, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 800, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2287,7 +2278,7 @@
    },
    {
     "filename": "fire_0_",
-    "frame": { "x": 864, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 832, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2296,7 +2287,7 @@
    },
    {
     "filename": "fire_1_",
-    "frame": { "x": 896, "y": 800, "w": 32, "h": 32 },
+    "frame": { "x": 864, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2305,7 +2296,7 @@
    },
    {
     "filename": "fire_arrow_",
-    "frame": { "x": 0, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 896, "y": 800, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2314,7 +2305,7 @@
    },
    {
     "filename": "fire_cat_",
-    "frame": { "x": 32, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 0, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2323,7 +2314,7 @@
    },
    {
     "filename": "fire_extinguisher_",
-    "frame": { "x": 64, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 32, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2332,7 +2323,7 @@
    },
    {
     "filename": "fire_grenade_",
-    "frame": { "x": 96, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 64, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2341,7 +2332,7 @@
    },
    {
     "filename": "fireplace_",
-    "frame": { "x": 128, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 96, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2350,7 +2341,7 @@
    },
    {
     "filename": "flag_pot_",
-    "frame": { "x": 160, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 128, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2359,7 +2350,7 @@
    },
    {
     "filename": "flame_gun_",
-    "frame": { "x": 192, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 160, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2368,7 +2359,7 @@
    },
    {
     "filename": "flash_grenade_",
-    "frame": { "x": 224, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 192, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2377,7 +2368,7 @@
    },
    {
     "filename": "flat_meat_",
-    "frame": { "x": 672, "y": 832, "w": 32, "h": 32 },
+    "frame": { "x": 224, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2386,7 +2377,7 @@
    },
    {
     "filename": "floating_stone_",
-    "frame": { "x": 96, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 672, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2395,7 +2386,7 @@
    },
    {
     "filename": "floor_lamp_",
-    "frame": { "x": 128, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 96, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2404,7 +2395,7 @@
    },
    {
     "filename": "folding_fan_",
-    "frame": { "x": 160, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 128, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2413,7 +2404,7 @@
    },
    {
     "filename": "food_item_",
-    "frame": { "x": 192, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 160, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2422,7 +2413,7 @@
    },
    {
     "filename": "forklift_",
-    "frame": { "x": 224, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 192, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2431,7 +2422,7 @@
    },
    {
     "filename": "forks_",
-    "frame": { "x": 256, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 224, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2440,7 +2431,7 @@
    },
    {
     "filename": "fossil_chunk_",
-    "frame": { "x": 288, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 256, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2449,7 +2440,7 @@
    },
    {
     "filename": "fried_chiken_",
-    "frame": { "x": 320, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 288, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2458,7 +2449,7 @@
    },
    {
     "filename": "frost_bolt_",
-    "frame": { "x": 352, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 320, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2467,7 +2458,7 @@
    },
    {
     "filename": "frost_edge_",
-    "frame": { "x": 384, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 352, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2476,7 +2467,7 @@
    },
    {
     "filename": "frost_lurker_",
-    "frame": { "x": 416, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 384, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2485,7 +2476,7 @@
    },
    {
     "filename": "fur_chair_",
-    "frame": { "x": 448, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 416, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2494,7 +2485,7 @@
    },
    {
     "filename": "fur_coat_",
-    "frame": { "x": 64, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 448, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2503,7 +2494,7 @@
    },
    {
     "filename": "fur_hat_",
-    "frame": { "x": 512, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 64, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2512,7 +2503,7 @@
    },
    {
     "filename": "fur_jacket_brown_",
-    "frame": { "x": 544, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 512, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2521,7 +2512,7 @@
    },
    {
     "filename": "furnace_",
-    "frame": { "x": 576, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 544, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2530,7 +2521,7 @@
    },
    {
     "filename": "futon_",
-    "frame": { "x": 608, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 576, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2539,7 +2530,7 @@
    },
    {
     "filename": "gamers_book_",
-    "frame": { "x": 640, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 608, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2548,7 +2539,7 @@
    },
    {
     "filename": "garbage_bags_",
-    "frame": { "x": 672, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 640, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2557,7 +2548,7 @@
    },
    {
     "filename": "gardening_guide_",
-    "frame": { "x": 704, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 672, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2566,7 +2557,7 @@
    },
    {
     "filename": "garlic_bread_",
-    "frame": { "x": 736, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 704, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2575,7 +2566,7 @@
    },
    {
     "filename": "gauge_machine_",
-    "frame": { "x": 768, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 736, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2584,7 +2575,7 @@
    },
    {
     "filename": "gauntlet_blue_",
-    "frame": { "x": 800, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 768, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2593,7 +2584,7 @@
    },
    {
     "filename": "gauntlet_brown_",
-    "frame": { "x": 832, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 800, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2602,7 +2593,7 @@
    },
    {
     "filename": "gauntlet_gold_",
-    "frame": { "x": 864, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 832, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2611,7 +2602,7 @@
    },
    {
     "filename": "gauntlet_iron_",
-    "frame": { "x": 576, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 864, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2620,7 +2611,7 @@
    },
    {
     "filename": "gauntlet_magic_",
-    "frame": { "x": 192, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 576, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2629,7 +2620,7 @@
    },
    {
     "filename": "gear_brown_",
-    "frame": { "x": 224, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 192, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2638,7 +2629,7 @@
    },
    {
     "filename": "gear_gold_",
-    "frame": { "x": 256, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 224, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2647,7 +2638,7 @@
    },
    {
     "filename": "gear_iron_",
-    "frame": { "x": 288, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 256, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2656,7 +2647,7 @@
    },
    {
     "filename": "gear_redstone_",
-    "frame": { "x": 320, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 288, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2665,7 +2656,7 @@
    },
    {
     "filename": "gear_skull_",
-    "frame": { "x": 352, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 320, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2674,7 +2665,7 @@
    },
    {
     "filename": "general_",
-    "frame": { "x": 384, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 352, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2683,7 +2674,7 @@
    },
    {
     "filename": "generator_green_",
-    "frame": { "x": 416, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 384, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2692,7 +2683,7 @@
    },
    {
     "filename": "generator_yellow_",
-    "frame": { "x": 448, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 416, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2701,7 +2692,7 @@
    },
    {
     "filename": "gentleman_outfit_",
-    "frame": { "x": 480, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 448, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2710,7 +2701,7 @@
    },
    {
     "filename": "getabako_",
-    "frame": { "x": 512, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 480, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2719,7 +2710,7 @@
    },
    {
     "filename": "gi_",
-    "frame": { "x": 544, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 512, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2728,7 +2719,7 @@
    },
    {
     "filename": "glacier_axe_",
-    "frame": { "x": 160, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 544, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2737,7 +2728,7 @@
    },
    {
     "filename": "glacier_golem_",
-    "frame": { "x": 608, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 160, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2746,7 +2737,7 @@
    },
    {
     "filename": "glass_shards_a_",
-    "frame": { "x": 640, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 608, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2755,7 +2746,7 @@
    },
    {
     "filename": "glass_shards_b_",
-    "frame": { "x": 672, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 640, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2764,7 +2755,7 @@
    },
    {
     "filename": "glass_shards_c_",
-    "frame": { "x": 704, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 672, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2773,7 +2764,7 @@
    },
    {
     "filename": "glass_shards_d_",
-    "frame": { "x": 736, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 704, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2782,7 +2773,7 @@
    },
    {
     "filename": "glass_shards_e_",
-    "frame": { "x": 768, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 736, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2791,7 +2782,7 @@
    },
    {
     "filename": "gold_armor_",
-    "frame": { "x": 800, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 768, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2800,7 +2791,7 @@
    },
    {
     "filename": "golden_armor_jewel_",
-    "frame": { "x": 832, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 800, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2809,7 +2800,7 @@
    },
    {
     "filename": "golden_armor_",
-    "frame": { "x": 864, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 832, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2818,7 +2809,7 @@
    },
    {
     "filename": "golden_bell_",
-    "frame": { "x": 896, "y": 864, "w": 32, "h": 32 },
+    "frame": { "x": 864, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2827,7 +2818,7 @@
    },
    {
     "filename": "golden_boots_",
-    "frame": { "x": 0, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 896, "y": 864, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2836,7 +2827,7 @@
    },
    {
     "filename": "golden_shield_",
-    "frame": { "x": 32, "y": 896, "w": 32, "h": 32 },
+    "frame": { "x": 0, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2845,7 +2836,7 @@
    },
    {
     "filename": "golden_slime_",
-    "frame": { "x": 832, "y": 768, "w": 32, "h": 32 },
+    "frame": { "x": 32, "y": 896, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2854,7 +2845,7 @@
    },
    {
     "filename": "gold_helm_",
-    "frame": { "x": 640, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 832, "y": 768, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2863,7 +2854,7 @@
    },
    {
     "filename": "gold_legs_",
-    "frame": { "x": 672, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 640, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2872,7 +2863,7 @@
    },
    {
     "filename": "gold_ore_",
-    "frame": { "x": 704, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 672, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2881,7 +2872,7 @@
    },
    {
     "filename": "goods_shelf_",
-    "frame": { "x": 736, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 704, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2890,7 +2881,7 @@
    },
    {
     "filename": "gorilla_",
-    "frame": { "x": 768, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 736, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2899,7 +2890,7 @@
    },
    {
     "filename": "grape_book_",
-    "frame": { "x": 800, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 768, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2908,7 +2899,7 @@
    },
    {
     "filename": "grape_soda_",
-    "frame": { "x": 832, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 800, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2917,7 +2908,7 @@
    },
    {
     "filename": "grass_dark_",
-    "frame": { "x": 864, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 832, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2926,7 +2917,7 @@
    },
    {
     "filename": "grass_dry_",
-    "frame": { "x": 896, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 864, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2935,7 +2926,7 @@
    },
    {
     "filename": "grass_dry_sprig_",
-    "frame": { "x": 0, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 896, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2944,7 +2935,7 @@
    },
    {
     "filename": "grass_lush_",
-    "frame": { "x": 32, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 0, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2953,7 +2944,7 @@
    },
    {
     "filename": "grass_",
-    "frame": { "x": 64, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 32, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2962,7 +2953,7 @@
    },
    {
     "filename": "grass_sprig_",
-    "frame": { "x": 608, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 64, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2971,7 +2962,7 @@
    },
    {
     "filename": "gravestone_",
-    "frame": { "x": 128, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 608, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2980,7 +2971,7 @@
    },
    {
     "filename": "gray_tank_",
-    "frame": { "x": 160, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 128, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2989,7 +2980,7 @@
    },
    {
     "filename": "greap_",
-    "frame": { "x": 192, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 160, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -2998,7 +2989,7 @@
    },
    {
     "filename": "green_adventurer_outfit_",
-    "frame": { "x": 224, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 192, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3007,7 +2998,7 @@
    },
    {
     "filename": "green_book_",
-    "frame": { "x": 256, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 224, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3016,7 +3007,7 @@
    },
    {
     "filename": "green_crystal_",
-    "frame": { "x": 288, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 256, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3025,7 +3016,7 @@
    },
    {
     "filename": "green_crystal_stone_",
-    "frame": { "x": 320, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 288, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3034,7 +3025,7 @@
    },
    {
     "filename": "green_dinosaurs_",
-    "frame": { "x": 352, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 320, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3043,7 +3034,7 @@
    },
    {
     "filename": "green_eater_",
-    "frame": { "x": 384, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 352, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3052,7 +3043,7 @@
    },
    {
     "filename": "green_herb_",
-    "frame": { "x": 416, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 384, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3061,7 +3052,7 @@
    },
    {
     "filename": "green_jewel_shield_",
-    "frame": { "x": 448, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 416, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3070,7 +3061,7 @@
    },
    {
     "filename": "green_lattice_",
-    "frame": { "x": 480, "y": 736, "w": 32, "h": 32 },
+    "frame": { "x": 448, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3079,7 +3070,7 @@
    },
    {
     "filename": "green_outfit_",
-    "frame": { "x": 192, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 480, "y": 736, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3088,7 +3079,7 @@
    },
    {
     "filename": "green_soda_",
-    "frame": { "x": 704, "y": 672, "w": 32, "h": 32 },
+    "frame": { "x": 192, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3097,7 +3088,7 @@
    },
    {
     "filename": "green_stone_",
-    "frame": { "x": 736, "y": 672, "w": 32, "h": 32 },
+    "frame": { "x": 704, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3106,7 +3097,7 @@
    },
    {
     "filename": "green_sword_",
-    "frame": { "x": 768, "y": 672, "w": 32, "h": 32 },
+    "frame": { "x": 736, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3115,7 +3106,7 @@
    },
    {
     "filename": "grenade_",
-    "frame": { "x": 800, "y": 672, "w": 32, "h": 32 },
+    "frame": { "x": 768, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3124,7 +3115,7 @@
    },
    {
     "filename": "guard_soldier_",
-    "frame": { "x": 832, "y": 672, "w": 32, "h": 32 },
+    "frame": { "x": 800, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3133,7 +3124,7 @@
    },
    {
     "filename": "gun_rack_",
-    "frame": { "x": 864, "y": 672, "w": 32, "h": 32 },
+    "frame": { "x": 832, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3142,7 +3133,7 @@
    },
    {
     "filename": "halberd_",
-    "frame": { "x": 896, "y": 672, "w": 32, "h": 32 },
+    "frame": { "x": 864, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3151,7 +3142,7 @@
    },
    {
     "filename": "hamburger_book_",
-    "frame": { "x": 0, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 896, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3160,7 +3151,7 @@
    },
    {
     "filename": "hamburger_",
-    "frame": { "x": 32, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 0, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3169,7 +3160,7 @@
    },
    {
     "filename": "hammer_",
-    "frame": { "x": 64, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 32, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3178,7 +3169,7 @@
    },
    {
     "filename": "handgun_",
-    "frame": { "x": 96, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 64, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3187,7 +3178,7 @@
    },
    {
     "filename": "hand_lantern_",
-    "frame": { "x": 128, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 96, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3196,7 +3187,7 @@
    },
    {
     "filename": "hand_sew_",
-    "frame": { "x": 160, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 128, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3205,7 +3196,7 @@
    },
    {
     "filename": "hawai_soda_",
-    "frame": { "x": 672, "y": 672, "w": 32, "h": 32 },
+    "frame": { "x": 160, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3214,7 +3205,7 @@
    },
    {
     "filename": "hay_",
-    "frame": { "x": 224, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 672, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3223,7 +3214,7 @@
    },
    {
     "filename": "hdd_",
-    "frame": { "x": 256, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 224, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3232,7 +3223,7 @@
    },
    {
     "filename": "healing_potion_",
-    "frame": { "x": 288, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 256, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3241,7 +3232,7 @@
    },
    {
     "filename": "heal_item_",
-    "frame": { "x": 320, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 288, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3250,7 +3241,7 @@
    },
    {
     "filename": "hearth_",
-    "frame": { "x": 352, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 320, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3259,7 +3250,7 @@
    },
    {
     "filename": "heart_",
-    "frame": { "x": 384, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 352, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3268,7 +3259,7 @@
    },
    {
     "filename": "heavy_book_",
-    "frame": { "x": 416, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 384, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3277,7 +3268,7 @@
    },
    {
     "filename": "heavy_load_round_",
-    "frame": { "x": 448, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 416, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3286,7 +3277,7 @@
    },
    {
     "filename": "heavy_scimitar_",
-    "frame": { "x": 480, "y": 704, "w": 32, "h": 32 },
+    "frame": { "x": 448, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
@@ -3295,6 +3286,15 @@
    },
    {
     "filename": "heavy_wood_",
+    "frame": { "x": 480, "y": 704, "w": 32, "h": 32 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
+    "sourceSize": { "w": 32, "h": 32 },
+    "duration": 100
+   },
+   {
+    "filename": "hedge_",
     "frame": { "x": 512, "y": 704, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,

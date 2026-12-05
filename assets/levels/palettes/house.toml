@@ -152,4 +152,4 @@ id = "stone_lantern"
 
 [palette.props."O"]
 tile = "ground"
-id = "block_wall"
+id = "hedge"

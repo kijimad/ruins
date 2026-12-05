@@ -23631,24 +23631,17 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "コンクリートブロックを積んだ塀。向こうは見えない"
-  hp = 80
-  id = "block_wall"
-  name = "Block Wall"
-  remainsId = "stone_rubble"
+  description = "刈り込んだ生け垣。向こうは見えない"
+  hp = 30
+  id = "hedge"
+  name = "Hedge"
+  remainsId = "plant_debris"
   seeThrough = false
-  [props.disassembly]
-    toolCategory = "mining"
-
-    [[props.disassembly.yields]]
-      count = "1d2"
-      id = "stone"
   [props.spriteRender]
     depth = "taller"
     shape = "linked"
-    spriteKey = "block_wall"
+    spriteKey = "hedge"
     spriteSheetName = "field"
-    thickness = 0.2
 
 [[props]]
   description = "濃い木の観音扉に金の内陣の仏壇。和室の一角。仮画像"

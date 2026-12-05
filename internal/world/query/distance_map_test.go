@@ -38,7 +38,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		assert.False(t, ok, "壁の向こうは届かない")
 	})
 
-	t.Run("道具の要らないブロック塀は殴れば通れるマスとして重く数える", func(t *testing.T) {
+	t.Run("道具の要らない生け垣は殴れば通れるマスとして重く数える", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		si := GetSpatialIndex(world)
@@ -48,14 +48,14 @@ func TestBuildDistanceMap(t *testing.T) {
 		wall := world.ECS.NewEntity()
 		world.Components.Prop.Add(wall, &gc.Prop{})
 		world.Components.HP.Add(wall, &gc.HP{})
-		world.Components.RawID.Add(wall, &gc.RawID{ID: "block_wall"})
+		world.Components.RawID.Add(wall, &gc.RawID{ID: "hedge"})
 		world.Components.GridElement.Add(wall, &gc.GridElement{Coord: at(1, 0)})
 
 		m := &gc.DistanceMap{}
 		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)}, cubeRule)
 		d, ok := m.Dist(at(2, 0))
 		require.True(t, ok)
-		assert.Equal(t, int32(gc.DistanceMapObstacleCost+1), d, "ブロック塀を壊して抜ける")
+		assert.Equal(t, int32(gc.DistanceMapObstacleCost+1), d, "生け垣を壊して抜ける")
 	})
 
 	t.Run("道具が無いと削れない置物は HP を持っていても壁として数え、群れは回り道を下る", func(t *testing.T) {

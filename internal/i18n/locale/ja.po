@@ -7232,5 +7232,5 @@ msgstr "金網フェンス"
 msgid "Security Fence"
 msgstr "有刺鉄線の柵"
 
-msgid "Block Wall"
-msgstr "ブロック塀"
+msgid "Hedge"
+msgstr "生け垣"

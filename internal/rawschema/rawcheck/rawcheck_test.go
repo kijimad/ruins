@@ -52,37 +52,6 @@ func TestValidate_コードだけが組む描画の段を書くと位置で返�
 	}
 }
 
-func TestValidate_厚みを持つlinkedの置物は通る(t *testing.T) {
-	t.Parallel()
-	shape, thickness := rawschema.Linked, rawschema.LinkedThickness(0.2)
-	raws := makeRefRaws(func(r *rawschema.Raws) {
-		(*r.Props)[0].SpriteRender.Shape = &shape
-		(*r.Props)[0].SpriteRender.Thickness = &thickness
-	})
-	require.NoError(t, rawcheck.Validate(raws))
-}
-
-func TestValidate_厚みをlinkedでない置物に書くと形の位置で返す(t *testing.T) {
-	t.Parallel()
-	thickness := rawschema.LinkedThickness(0.2)
-	raws := makeRefRaws(func(r *rawschema.Raws) { (*r.Props)[0].SpriteRender.Thickness = &thickness })
-	var ce *rawcheck.Error
-	require.ErrorAs(t, rawcheck.Validate(raws), &ce)
-	assert.Equal(t, []string{"props.0.spriteRender.shape"}, ce.Paths())
-}
-
-func TestValidate_厚みが1以上なら厚みの位置で返す(t *testing.T) {
-	t.Parallel()
-	shape, thickness := rawschema.Linked, rawschema.LinkedThickness(1)
-	raws := makeRefRaws(func(r *rawschema.Raws) {
-		(*r.Props)[0].SpriteRender.Shape = &shape
-		(*r.Props)[0].SpriteRender.Thickness = &thickness
-	})
-	var ce *rawcheck.Error
-	require.ErrorAs(t, rawcheck.Validate(raws), &ce)
-	assert.Equal(t, []string{"props.0.spriteRender.thickness"}, ce.Paths())
-}
-
 func TestValidate_効果を持つ物が消費物でないと位置で返す(t *testing.T) {
 	t.Parallel()
 	tests := []struct {

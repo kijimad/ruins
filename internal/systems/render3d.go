@@ -518,16 +518,8 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 				return ok
 			}
 			for _, s := range linkedSpans(g.Coord, known) {
-				start := len(quads)
-				if sr.Thickness > 0 {
-					startCap, endCap := linkedCaps(g.Coord, s, known)
-					sys.addSlab(&quads, projector, linkedSlabFaces(g.Coord, thickSpan(s, sr.Thickness), sr.Thickness, startCap, endCap), atlas, ux+uw*s.from, uy, uw*(s.to-s.from), uh, tint)
-				} else {
-					sys.addLinkedSpan(&quads, g.Coord, s, atlas, ux, uy, uw, uh, tint)
-				}
-				for i := start; i < len(quads); i++ {
-					quads[i].depth = sr.Depth.Rank()
-				}
+				sys.addLinkedSpan(&quads, g.Coord, s, atlas, ux, uy, uw, uh, tint)
+				quads[len(quads)-1].depth = sr.Depth.Rank()
 			}
 			return quads
 		}
@@ -659,60 +651,6 @@ func (sys *Render3DSystem) addLinkedSpan(out *[]r3quad, c consts.Coord[consts.Ti
 		return render3d.At(float64(c.X)+along, y, float64(c.Y)+0.5)
 	}
 	sys.addQuad(out, at(s.from, h), at(s.to, h), at(s.to, 0), at(s.from, 0), atlas, ux+uw*s.from, uy, uw*(s.to-s.from), uh, tint)
-}
-
-// linkedCaps はマス c の板 s の始まりと終わりの端に、端の面を積むかを返す。端がマスの縁にあって、その向きに隣がつながらないときだけ積む
-func linkedCaps(c consts.Coord[consts.Tile], s linkedSpan, linked func(consts.Coord[consts.Tile]) bool) (startCap, endCap bool) {
-	startSide, endSide := consts.West, consts.East
-	if s.northSouth {
-		startSide, endSide = consts.North, consts.South
-	}
-	return s.from == 0 && !linked(c.Add(startSide.Delta())), s.to == 1 && !linked(c.Add(endSide.Delta()))
-}
-
-// thickSpan は厚み t の板 s の、中心で切れる端を t/2 だけ先へ伸ばす。角のマスの半分の板どうしが重なり、角の外側の隅が欠けない。
-// 絵の範囲は伸ばす前の s から取る。linkedSpans が返す from と to は 0・0.5・1 のどれかで、0.5 の端が中心で切れる端である
-func thickSpan(s linkedSpan, t float64) linkedSpan {
-	if s.from == 0.5 {
-		s.from -= t / 2
-	}
-	if s.to == 0.5 {
-		s.to += t / 2
-	}
-	return s
-}
-
-// linkedSlabFaces はマス c の linked の板 s を、厚み t の箱にした面を返す。上面と端は平均色で塗り、正面と背面に絵を貼る。
-// 端の面は、始まりの端は startCap、終わりの端は endCap のときだけ積む
-func linkedSlabFaces(c consts.Coord[consts.Tile], s linkedSpan, t float64, startCap, endCap bool) []insetFace {
-	const h = render3d.WallHeight
-	z0, z1 := 0.5-t/2, 0.5+t/2
-	a, b := s.from, s.to
-	faces := []insetFace{
-		{p: [4]render3d.Vec{render3d.At(a, h, z0), render3d.At(b, h, z0), render3d.At(b, h, z1), render3d.At(a, h, z1)}, flat: true},
-		{p: [4]render3d.Vec{render3d.At(b, h, z0), render3d.At(a, h, z0), render3d.At(a, 0, z0), render3d.At(b, 0, z0)}, flat: true},
-		{p: [4]render3d.Vec{render3d.At(a, h, z1), render3d.At(b, h, z1), render3d.At(b, 0, z1), render3d.At(a, 0, z1)}, flat: true},
-	}
-	if startCap {
-		faces = append(faces, insetFace{p: [4]render3d.Vec{render3d.At(a, h, z0), render3d.At(a, h, z1), render3d.At(a, 0, z1), render3d.At(a, 0, z0)}, flat: true})
-	}
-	if endCap {
-		faces = append(faces, insetFace{p: [4]render3d.Vec{render3d.At(b, h, z1), render3d.At(b, h, z0), render3d.At(b, 0, z0), render3d.At(b, 0, z1)}, flat: true})
-	}
-	// 絵の面は箱の面より後に積み、箱の面から少し浮かせる
-	faces = append(faces,
-		insetFace{p: [4]render3d.Vec{render3d.At(a, h, z1+facingLift), render3d.At(b, h, z1+facingLift), render3d.At(b, 0, z1+facingLift), render3d.At(a, 0, z1+facingLift)}},
-		insetFace{p: [4]render3d.Vec{render3d.At(b, h, z0-facingLift), render3d.At(a, h, z0-facingLift), render3d.At(a, 0, z0-facingLift), render3d.At(b, 0, z0-facingLift)}},
-	)
-	for i := range faces {
-		for j, v := range faces[i].p {
-			if s.northSouth {
-				v = turnQuarter(v)
-			}
-			faces[i].p[j] = render3d.At(v.X+float64(c.X), v.Y, v.Z+float64(c.Y))
-		}
-	}
-	return faces
 }
 
 // insetThickness は壁にはめる置物の板の厚み

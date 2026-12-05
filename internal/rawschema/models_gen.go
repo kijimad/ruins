@@ -1642,9 +1642,6 @@ type LightSource struct {
 	Radius LightRadius `json:"radius"`
 }
 
-// LinkedThickness linked の板の厚み。タイルの幅を1とする
-type LinkedThickness = float64
-
 // MagazineSize マガジン容量
 type MagazineSize = int
 
@@ -2954,9 +2951,6 @@ type SpriteRender struct {
 	SpriteKey SpriteKey `json:"spriteKey"`
 
 	SpriteSheetName SpriteSheetName `json:"spriteSheetName"`
-
-	// Thickness linked の板の厚み。省くと厚みの無い1枚の板にする。塀のように厚みのある物だけ書く
-	Thickness *LinkedThickness `json:"thickness,omitempty"`
 }
 
 // SpriteShape 3D で置物を描く形。省くとカメラを向く立て板になる。
