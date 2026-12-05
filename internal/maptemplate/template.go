@@ -635,24 +635,26 @@ func (l *TemplateLoader) RegisterAllPalettes(directories []string) error {
 // validatePalettesDisjoint は、絵ごとに重ねるパレットどうしが同じ文字を持たないことを検証する。
 // 重ねる順で文字の意味が変わらないよう、1つの文字は1つのパレットだけが定める
 func (l *TemplateLoader) validatePalettesDisjoint() error {
-	for name, chunks := range l.chunkCache {
-		for _, c := range chunks {
+	var errs []error
+	for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {
+		for _, c := range l.chunkCache[name] {
 			owner := map[string]string{}
 			for _, id := range c.Palettes {
 				p, ok := l.paletteCache[id]
 				if !ok {
-					return fmt.Errorf("chunk %s: %w: '%s'", name, errPaletteNotFound, id)
+					errs = append(errs, fmt.Errorf("chunk %s: %w: '%s'", name, errPaletteNotFound, id))
+					continue
 				}
-				for _, char := range p.chars() {
+				for _, char := range slices.Sorted(slices.Values(p.chars())) {
 					if other, ok := owner[char]; ok && other != id {
-						return fmt.Errorf("chunk %s: %w: %q in %s and %s", name, errPaletteCharOverlap, char, other, id)
+						errs = append(errs, fmt.Errorf("chunk %s: %w: %q in %s and %s", name, errPaletteCharOverlap, char, other, id))
 					}
 					owner[char] = id
 				}
 			}
 		}
 	}
-	return nil
+	return errors.Join(errs...)
 }
 
 // LoadTemplateByName はテンプレート名で展開済みテンプレートとパレットと解決済みセル配列を取得する。
