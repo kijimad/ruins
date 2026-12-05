@@ -10,6 +10,7 @@ import (
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
@@ -186,6 +187,20 @@ func TestFenceOf(t *testing.T) {
 			assert.Equal(t, tt.want, fence(maptemplate.MapCell{Prop: tt.prop}))
 		})
 	}
+}
+
+// TestFenceOf_隣とつながる形の置物は柵と生け垣だけ は fenceOf が前提にする raw の形を固定する。柵でない物をこの形で描くときは
+// fenceOf の判定を見直す
+func TestFenceOf_隣とつながる形の置物は柵と生け垣だけ(t *testing.T) {
+	t.Parallel()
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	var linked []string
+	for _, p := range raw.PtrSlice(raws.Props) {
+		if p.SpriteRender.HasShape(rawschema.Linked) {
+			linked = append(linked, p.Id)
+		}
+	}
+	assert.ElementsMatch(t, []string{"fence", "chain_link_fence", "security_fence", "hedge"}, linked)
 }
 
 func TestEntranceSide(t *testing.T) {

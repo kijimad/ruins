@@ -97,7 +97,7 @@ func buildDistanceMap(world w.World, m *gc.DistanceMap, targets []consts.Coord[c
 			need, seen := needsTool[id]
 			if !seen {
 				def, ok := raw.FindDisassembly(world.Resources.RawMaster, id)
-				need = ok && def.ToolRequired != nil && *def.ToolRequired
+				need = ok && raw.ToolRequired(def)
 				needsTool[id] = need
 			}
 			if need {
