@@ -98,7 +98,7 @@ id = "pallet"
 
 [palette.props."c"]
 tile = "pier_plank"
-candidates = [{ id = "storage_bin", weight = 2 }, { id = "cardboard_box", weight = 2 }]
+id = "wooden_crate"
 lootTable = "storage_box"
 
 [palette.props."K"]
