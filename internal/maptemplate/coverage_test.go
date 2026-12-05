@@ -206,6 +206,7 @@ func TestTemplateLoader_validatePalettesDisjoint(t *testing.T) {
 		loader.RegisterPalette(&Palette{ID: "same_kind", Terrain: map[string]string{".": "dirt"}})
 		loader.RegisterPalette(&Palette{ID: "cross_kind", Items: map[string]ItemEntry{"D": {ItemGroup: "food"}}})
 		loader.RegisterPalette(&Palette{ID: "third", Terrain: map[string]string{".": "grass_green"}})
+		loader.RegisterPalette(&Palette{ID: "loot_on_prop", Props: map[string]PaletteEntry{"q": {ID: "wooden_crate", Tile: "floor"}}, Items: map[string]ItemEntry{"q": {ItemGroup: "food"}}})
 		for i, palettes := range chunkPalettes {
 			loader.RegisterChunk(&ChunkTemplate{Name: fmt.Sprintf("3x1_%c", 'a'+i), Weight: 100, Size: Size{W: 3, H: 1}, Map: "...", Palettes: palettes})
 		}
@@ -215,6 +216,11 @@ func TestTemplateLoader_validatePalettesDisjoint(t *testing.T) {
 	t.Run("別の文字だけを持つパレットは重ねられる", func(t *testing.T) {
 		t.Parallel()
 		loader := newLoader([]string{"base", "other_chars"})
+		require.NoError(t, loader.validatePalettesDisjoint())
+	})
+	t.Run("1つのパレットの中で戦利品を家具に重ねた文字は重ねられる", func(t *testing.T) {
+		t.Parallel()
+		loader := newLoader([]string{"base", "loot_on_prop"})
 		require.NoError(t, loader.validatePalettesDisjoint())
 	})
 	t.Run("同じ分類の同じ文字はエラー", func(t *testing.T) {
