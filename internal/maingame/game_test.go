@@ -30,6 +30,8 @@ func TestMain(m *testing.M) {
 // 本体の StateMachine を直接操作し、本体コードを変えずにエラー伝播や終了判定の分岐を再現する。
 type fakeState struct {
 	updateFn func() (es.Transition[w.World], error)
+	// calls は Update が呼ばれた回数
+	calls int
 }
 
 var _ es.State[w.World] = (*fakeState)(nil)
@@ -39,6 +41,7 @@ func (f *fakeState) OnStop(_ w.World) error   { return nil }
 func (f *fakeState) OnPause(_ w.World) error  { return nil }
 func (f *fakeState) OnResume(_ w.World) error { return nil }
 func (f *fakeState) Update(_ w.World) (es.Transition[w.World], error) {
+	f.calls++
 	return f.updateFn()
 }
 func (f *fakeState) Draw(_ w.World, _ *ebiten.Image) error { return nil }
@@ -159,6 +162,7 @@ func TestMainGame_Update_ステートが空になると終了シグナルを返�
 	// 1回目: ステートが TransQuit を返すが、遷移はまだ適用されずステートは残る
 	err = game.Update()
 	require.NoError(t, err)
+	require.Equal(t, 1, state.calls, "ステートの Update が呼ばれ TransQuit を返した")
 	require.Equal(t, 1, game.StateMachine.GetStateCount())
 
 	// 2回目: 持ち越した TransQuit が適用され、ステートが0になって終了を返す
@@ -243,10 +247,16 @@ func TestMainGame_Draw_パフォーマンスモニタ表示は設定で分岐す
 			screen := ebiten.NewImage(consts.GameWidth, consts.GameHeight)
 			game.Draw(screen)
 
-			assert.Equal(t, tt.wantInk, hasInk(screen, 80, 20), "左上のパフォーマンス情報表示域")
+			assert.Equal(t, tt.wantInk, hasInk(screen, monitorAreaW, monitorAreaH), "左上のパフォーマンス情報表示域")
 		})
 	}
 }
+
+// monitorAreaW と monitorAreaH は、パフォーマンス情報の DebugPrint の1行目の先頭が収まる左上の範囲
+const (
+	monitorAreaW = 80
+	monitorAreaH = 20
+)
 
 // hasInk は screen の (0,0)-(width,height) 矩形内に不透明なピクセルがあるかを返す。
 func hasInk(screen *ebiten.Image, width, height int) bool {
