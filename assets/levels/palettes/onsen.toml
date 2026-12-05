@@ -138,7 +138,7 @@ id = "shoe_cabinet"
 
 [palette.props."x"]
 tile = "floor_wood"
-id = "wooden_crate"
+candidates = [{ id = "plastic_crate", weight = 2 }, { id = "cardboard_box", weight = 2 }]
 lootTable = "store_goods"
 
 [palette.props."n"]

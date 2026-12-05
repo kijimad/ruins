@@ -120,7 +120,7 @@ lootTable = "power_control"
 
 [palette.props."x"]
 tile = "floor_concrete"
-id = "wooden_crate"
+candidates = [{ id = "storage_bin", weight = 2 }, { id = "cardboard_box", weight = 2 }]
 lootTable = "storage_box"
 
 [palette.props."X"]
@@ -166,7 +166,7 @@ id = "wooden_sign"
 
 [palette.props."b"]
 tile = "ground"
-id = "wooden_crate"
+candidates = [{ id = "storage_bin", weight = 2 }, { id = "cardboard_box", weight = 2 }]
 lootTable = "storage_box"
 
 [palette.beings."z"]

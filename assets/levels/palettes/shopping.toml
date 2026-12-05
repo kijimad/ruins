@@ -108,7 +108,7 @@ lootTable = "store_goods"
 
 [palette.props."x"]
 tile = "brick_beige"
-candidates = [{ id = "wooden_crate", weight = 2 }, { id = "cardboard_box", weight = 1 }, { id = "garbage_bags", weight = 1 }]
+candidates = [{ id = "rice_sacks", weight = 2 }, { id = "cardboard_box", weight = 1 }, { id = "garbage_bags", weight = 1 }]
 lootTable = "pantry"
 
 [palette.props."n"]
@@ -166,7 +166,7 @@ chunks = [{ name = "5x3_produce_crates", weight = 1 }]
 
 [palette.props."X"]
 tile = "floor_wood"
-id = "wooden_crate"
+candidates = [{ id = "cardboard_box", weight = 2 }, { id = "rice_sacks", weight = 2 }, { id = "plastic_crate", weight = 1 }]
 lootTable = "pantry"
 
 [palette.props."O"]

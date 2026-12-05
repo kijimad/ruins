@@ -34,12 +34,12 @@ lootTable = "house_closet"
 
 [palette.props."x"]
 tile = "floor_wood"
-id = "wooden_crate"
+candidates = [{ id = "storage_bin", weight = 2 }, { id = "cardboard_box", weight = 2 }]
 lootTable = "storage_box"
 
 [palette.props."X"]
 tile = "floor_concrete"
-id = "wooden_crate"
+candidates = [{ id = "storage_bin", weight = 2 }, { id = "cardboard_box", weight = 2 }]
 lootTable = "storage_box"
 
 [palette.props."Z"]

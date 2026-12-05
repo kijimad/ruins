@@ -23828,6 +23828,102 @@
     maxWeight = "15 kg"
 
 [[props]]
+  description = "積み重ねた青いプラスチックの番重。店の品出しや配送に使う"
+  hp = 20
+  id = "plastic_crate"
+  name = "Plastic Crates"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.passable]
+    cost = 100
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "plastic_crate"
+    spriteSheetName = "field"
+  [props.storage]
+    lootCount = "2d3"
+    lootTableId = "store_goods"
+    maxWeight = "20 kg"
+
+[[props]]
+  description = "口を縛った米袋の山"
+  hp = 20
+  id = "rice_sacks"
+  name = "Rice Sacks"
+  remainsId = "cloth_scraps"
+  seeThrough = true
+  [props.passable]
+    cost = 100
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "rice_sacks"
+    spriteSheetName = "field"
+  [props.storage]
+    lootCount = "2d3"
+    lootTableId = "pantry"
+    maxWeight = "20 kg"
+
+[[props]]
+  description = "赤いポリタンク。灯油や燃料を入れる"
+  hp = 20
+  id = "poly_tank"
+  name = "Poly Tanks"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.passable]
+    cost = 100
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "poly_tank"
+    spriteSheetName = "field"
+  [props.storage]
+    lootCount = "2d3"
+    lootTableId = "power_fuel"
+    maxWeight = "20 kg"
+
+[[props]]
+  description = "積み重ねた半透明の衣装ケース"
+  hp = 20
+  id = "storage_bin"
+  name = "Storage Bins"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.passable]
+    cost = 100
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "storage_bin"
+    spriteSheetName = "field"
+  [props.storage]
+    lootCount = "2d3"
+    lootTableId = "storage_box"
+    maxWeight = "20 kg"
+
+[[props]]
+  description = "台に載せた赤い工具箱"
+  hp = 20
+  id = "toolbox"
+  name = "Toolbox"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "scrap_iron"
+  [props.passable]
+    cost = 100
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "toolbox"
+    spriteSheetName = "field"
+  [props.storage]
+    lootCount = "2d3"
+    lootTableId = "farm_barn"
+    maxWeight = "20 kg"
+
+[[props]]
   description = "店先に立てる縦長ののぼり"
   hp = 8
   id = "nobori"

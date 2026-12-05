@@ -63,7 +63,7 @@ id = "iron_shelf"
 
 [palette.props."k"]
 tile = "floor_concrete"
-candidates = [{ id = "wooden_crate", weight = 2 }, { id = "cardboard_box", weight = 1 }]
+candidates = [{ id = "cardboard_box", weight = 2 }, { id = "wooden_crate", weight = 1 }]
 lootTable = "depot_storage"
 
 [palette.props."t"]
@@ -125,12 +125,12 @@ id = "debris"
 
 [palette.props."K"]
 tile = "brick_gray"
-id = "wooden_crate"
+candidates = [{ id = "cardboard_box", weight = 2 }, { id = "wooden_crate", weight = 1 }]
 lootTable = "depot_storage"
 
 [palette.props."c"]
 tile = "cobble_slate"
-id = "wooden_crate"
+candidates = [{ id = "cardboard_box", weight = 2 }, { id = "wooden_crate", weight = 1 }]
 lootTable = "depot_storage"
 
 [palette.props."X"]

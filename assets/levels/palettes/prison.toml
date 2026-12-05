@@ -192,7 +192,7 @@ lootTable = "comms_console"
 
 [palette.props."P"]
 tile = "floor_concrete"
-id = "wooden_crate"
+candidates = [{ id = "storage_bin", weight = 2 }, { id = "cardboard_box", weight = 2 }]
 lootTable = "storage_box"
 
 [palette.props."H"]

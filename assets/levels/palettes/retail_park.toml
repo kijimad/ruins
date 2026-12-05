@@ -73,7 +73,7 @@ id = "checkout_counter"
 
 [palette.props."X"]
 tile = "floor_concrete"
-id = "wooden_crate"
+candidates = [{ id = "cardboard_box", weight = 2 }, { id = "wooden_crate", weight = 1 }]
 lootTable = "depot_storage"
 
 [palette.props."C"]
@@ -99,7 +99,7 @@ candidates = [{ id = "plant", weight = 1 }, { id = "bush", weight = 1 }, { id = 
 
 [palette.props."x"]
 tile = "ground"
-id = "wooden_crate"
+candidates = [{ id = "rice_sacks", weight = 2 }, { id = "toolbox", weight = 1 }, { id = "wooden_crate", weight = 1 }]
 lootTable = "farm_barn"
 
 [palette.props."d"]
