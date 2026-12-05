@@ -228,6 +228,15 @@ func TestTemplateLoader_validatePalettesDisjoint(t *testing.T) {
 		require.ErrorIs(t, err, errPaletteCharOverlap)
 		assert.Equal(t, "chunk 3x1_hall: palettes share a char: \".\" in base and extra\nchunk 3x1_room: palettes share a char: \".\" in base and extra", err.Error())
 	})
+	t.Run("3つが重なると最初に定めたパレットと並べて返す", func(t *testing.T) {
+		t.Parallel()
+		loader := newLoader(&Palette{ID: "extra", Terrain: map[string]string{".": "dirt"}})
+		loader.RegisterPalette(&Palette{ID: "third", Terrain: map[string]string{".": "grass_green"}})
+		loader.chunkCache = map[string][]*ChunkTemplate{}
+		loader.RegisterChunk(&ChunkTemplate{Name: "3x1_room", Weight: 100, Size: Size{W: 3, H: 1}, Map: "...", Palettes: []string{"base", "extra", "third"}})
+		err := loader.validatePalettesDisjoint()
+		assert.Equal(t, "chunk 3x1_room: palettes share a char: \".\" in base and extra\nchunk 3x1_room: palettes share a char: \".\" in base and third", err.Error())
+	})
 	t.Run("登録されていないパレットはエラー", func(t *testing.T) {
 		t.Parallel()
 		loader := newLoader(&Palette{ID: "extra"})

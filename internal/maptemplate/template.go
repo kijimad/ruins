@@ -647,10 +647,14 @@ func (l *TemplateLoader) validatePalettesDisjoint() error {
 					continue
 				}
 				for _, char := range slices.Sorted(slices.Values(p.chars())) {
-					if other, ok := owner[char]; ok && other != id {
+					other, ok := owner[char]
+					if !ok {
+						owner[char] = id
+						continue
+					}
+					if other != id {
 						errs = append(errs, fmt.Errorf("chunk %s: %w: %q in %s and %s", name, errPaletteCharOverlap, char, other, id))
 					}
-					owner[char] = id
 				}
 			}
 		}
