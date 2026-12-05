@@ -1755,7 +1755,7 @@
   pattern = "rows"
   separation = 2
   spacing = 7
-  street = "pavement"
+  street = "brick_gray"
   streetEnemies = "1d4"
 
   [[districts.layers]]
@@ -1777,7 +1777,7 @@
   pattern = "rows"
   separation = 2
   spacing = 6
-  street = "pavement"
+  street = "brick_gray"
   streetEnemies = "1d4"
 
   [[districts.layers]]
@@ -1826,7 +1826,7 @@
   pattern = "rows"
   separation = 2
   spacing = 11
-  street = "pavement"
+  street = "brick_gray"
   streetEnemies = "1d4"
 
   [[districts.layers]]
@@ -1853,7 +1853,7 @@
   pattern = "rows"
   separation = 2
   spacing = 11
-  street = "pavement"
+  street = "brick_gray"
   streetEnemies = "1d4"
 
   [[districts.layers]]
@@ -2181,7 +2181,7 @@
   pattern = "rows"
   separation = 2
   spacing = 9
-  street = "pavement"
+  street = "brick_beige"
   streetEnemies = "1d3"
 
   [[districts.layers]]

@@ -5,7 +5,7 @@ description = "温泉街"
 [palette.terrain]
 "#" = "wall_wood_3"
 "," = "ground"
-"=" = "pavement"
+"=" = "brick_gray"
 "." = "floor_wood"
 "t" = "floor_tatami"
 "~" = "floor_tile"
@@ -81,7 +81,7 @@ tile = "floor_wood"
 id = "chair"
 
 [palette.props."V"]
-tile = "pavement"
+tile = "brick_gray"
 id = "vending_machine"
 
 [palette.props."p"]
@@ -89,7 +89,7 @@ tile = "ground"
 candidates = [{ id = "plant", weight = 1 }, { id = "bush", weight = 1 }]
 
 [palette.props."g"]
-tile = "pavement"
+tile = "brick_gray"
 id = "goods_shelf"
 lootTable = "store_goods"
 
@@ -107,7 +107,7 @@ tile = "floor_wood"
 id = "noren"
 
 [palette.props."H"]
-tile = "pavement"
+tile = "brick_gray"
 id = "chochin"
 
 [palette.props."Z"]

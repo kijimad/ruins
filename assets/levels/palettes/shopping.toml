@@ -5,7 +5,7 @@ description = "商店街"
 [palette.terrain]
 "#" = "wall_plaster_1"
 "," = "ground"
-"=" = "pavement"
+"=" = "brick_beige"
 "." = "floor_wood"
 "~" = "floor_tile"
 "%" = "bath_water"
@@ -94,7 +94,7 @@ tile = "floor_tile"
 id = "sink"
 
 [palette.props."V"]
-tile = "pavement"
+tile = "brick_beige"
 id = "vending_machine"
 
 [palette.props."p"]
@@ -102,17 +102,17 @@ tile = "ground"
 candidates = [{ id = "plant", weight = 1 }, { id = "bush", weight = 1 }]
 
 [palette.props."g"]
-tile = "pavement"
+tile = "brick_beige"
 id = "goods_shelf"
 lootTable = "store_goods"
 
 [palette.props."x"]
-tile = "pavement"
+tile = "brick_beige"
 candidates = [{ id = "wooden_crate", weight = 2 }, { id = "cardboard_box", weight = 1 }, { id = "garbage_bags", weight = 1 }]
 lootTable = "pantry"
 
 [palette.props."n"]
-tile = "pavement"
+tile = "brick_beige"
 id = "bench"
 
 [palette.props."S"]
@@ -133,7 +133,7 @@ tile = "floor_wood"
 id = "noren"
 
 [palette.props."N"]
-tile = "pavement"
+tile = "brick_beige"
 id = "nobori"
 
 [palette.decors."4"]

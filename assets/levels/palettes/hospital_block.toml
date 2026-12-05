@@ -5,7 +5,7 @@ description = "病院"
 [palette.terrain]
 "#" = "wall_concrete_1"
 "," = "ground"
-"=" = "pavement"
+"=" = "brick_gray"
 "." = "floor_linoleum"
 "~" = "floor_tile"
 "_" = "smooth_white"
@@ -91,7 +91,7 @@ tile = "floor_tile"
 id = "sink"
 
 [palette.props."V"]
-tile = "pavement"
+tile = "brick_gray"
 id = "vending_machine"
 
 [palette.props."p"]
