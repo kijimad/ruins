@@ -3,7 +3,7 @@ id = 'town'
 description = '街用の地形パレット'
 
 [palette.terrain]
-'.' = 'dirt'
+',' = 'dirt'
 r = 'road'
 
 [palette.props]

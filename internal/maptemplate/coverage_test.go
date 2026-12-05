@@ -195,6 +195,39 @@ func TestTemplateLoader_LoadTemplateByName_未登録パレット参照はエラ�
 	require.ErrorIs(t, err, errPaletteNotFound)
 }
 
+func TestTemplateLoader_validatePalettesDisjoint(t *testing.T) {
+	t.Parallel()
+	newLoader := func(second *Palette) *TemplateLoader {
+		loader := NewTemplateLoader()
+		loader.RegisterPalette(&Palette{ID: "base", Terrain: map[string]string{".": "floor"}, Props: map[string]PaletteEntry{"D": {ID: "red_drum", Tile: "floor"}}})
+		loader.RegisterPalette(second)
+		loader.RegisterChunk(&ChunkTemplate{Name: "3x1_room", Weight: 100, Size: Size{W: 3, H: 1}, Map: "...", Palettes: []string{"base", second.ID}})
+		return loader
+	}
+
+	t.Run("別の文字だけを持つパレットは重ねられる", func(t *testing.T) {
+		t.Parallel()
+		loader := newLoader(&Palette{ID: "extra", Terrain: map[string]string{",": "dirt"}})
+		require.NoError(t, loader.validatePalettesDisjoint())
+	})
+	t.Run("同じ分類の同じ文字はエラー", func(t *testing.T) {
+		t.Parallel()
+		loader := newLoader(&Palette{ID: "extra", Terrain: map[string]string{".": "dirt"}})
+		require.ErrorIs(t, loader.validatePalettesDisjoint(), errPaletteCharOverlap)
+	})
+	t.Run("分類が違っても同じ文字はエラー", func(t *testing.T) {
+		t.Parallel()
+		loader := newLoader(&Palette{ID: "extra", Items: map[string]ItemEntry{"D": {ItemGroup: "food"}}})
+		require.ErrorIs(t, loader.validatePalettesDisjoint(), errPaletteCharOverlap)
+	})
+	t.Run("登録されていないパレットはエラー", func(t *testing.T) {
+		t.Parallel()
+		loader := newLoader(&Palette{ID: "extra"})
+		loader.RegisterChunk(&ChunkTemplate{Name: "3x1_hall", Weight: 100, Size: Size{W: 3, H: 1}, Map: "...", Palettes: []string{"unregistered"}})
+		require.ErrorIs(t, loader.validatePalettesDisjoint(), errPaletteNotFound)
+	})
+}
+
 func TestTemplateLoader_selectChunkByWeight_候補名が空はエラー(t *testing.T) {
 	t.Parallel()
 	loader := NewTemplateLoader()

@@ -285,13 +285,23 @@ func validateTileChar(category, char, tile string) error {
 	return nil
 }
 
+// chars はパレットが定める文字を全て返す。分類をまたいで同じ文字は1度だけ返す
+func (p *Palette) chars() []string {
+	set := map[string]bool{}
+	for _, keys := range [][]string{keysOf(p.Terrain), keysOf(p.Props), keysOf(p.Decors), keysOf(p.NPCs), keysOf(p.Items), keysOf(p.Beings), keysOf(p.Nested)} {
+		for _, k := range keys {
+			set[k] = true
+		}
+	}
+	return slices.Collect(maps.Keys(set))
+}
+
 // keysOf は map のキーを返す
 func keysOf[V any](m map[string]V) []string {
 	return slices.Collect(maps.Keys(m))
 }
 
-// MergePalettes は複数のパレットをマージする
-// 後のパレットが前のパレットを上書きする
+// MergePalettes は複数のパレットを1つに合わせる。合わせるパレットどうしは同じ文字を持たない
 func MergePalettes(palettes ...*Palette) *Palette {
 	merged := &Palette{
 		ID:          "merged",

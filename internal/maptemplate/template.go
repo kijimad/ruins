@@ -59,6 +59,8 @@ var (
 	errChunkNotFound = errors.New("chunk not found")
 	// errPaletteNotFound は指定名のパレットが登録されていないときに返す
 	errPaletteNotFound = errors.New("palette not found")
+	// errPaletteCharOverlap は1枚の絵が重ねる2つのパレットが同じ文字を持つときに返す
+	errPaletteCharOverlap = errors.New("palettes share a char")
 	// errNoChunkCandidate は選択できるチャンク候補がないときに返す
 	errNoChunkCandidate = errors.New("chunk candidates are empty or total weight is 0")
 	// errExpansionDepthExceeded はチャンク展開の深さが上限を超えたときに返す
@@ -276,6 +278,9 @@ var loadFacilityTemplates = sync.OnceValues(func() (*TemplateLoader, error) {
 		return nil, err
 	}
 	if err := l.RegisterAllPalettes([]string{"levels/palettes"}); err != nil {
+		return nil, err
+	}
+	if err := l.validatePalettesDisjoint(); err != nil {
 		return nil, err
 	}
 	return l, nil
@@ -624,6 +629,29 @@ func (l *TemplateLoader) RegisterAllPalettes(directories []string) error {
 		}
 	}
 
+	return nil
+}
+
+// validatePalettesDisjoint は、絵ごとに重ねるパレットどうしが同じ文字を持たないことを検証する。
+// 重ねる順で文字の意味が変わらないよう、1つの文字は1つのパレットだけが定める
+func (l *TemplateLoader) validatePalettesDisjoint() error {
+	for name, chunks := range l.chunkCache {
+		for _, c := range chunks {
+			owner := map[string]string{}
+			for _, id := range c.Palettes {
+				p, ok := l.paletteCache[id]
+				if !ok {
+					return fmt.Errorf("chunk %s: %w: '%s'", name, errPaletteNotFound, id)
+				}
+				for _, char := range p.chars() {
+					if other, ok := owner[char]; ok && other != id {
+						return fmt.Errorf("chunk %s: %w: %q in %s and %s", name, errPaletteCharOverlap, char, other, id)
+					}
+					owner[char] = id
+				}
+			}
+		}
+	}
 	return nil
 }
 

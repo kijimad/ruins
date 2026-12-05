@@ -2,7 +2,7 @@
 name = "20x20_house_noka"
 facility = "house"
 weight = 100
-palettes = ["farm", "farm_house"]
+palettes = ["farm"]
 map = """
 ,,,,,,,,,==,,,,,,,,,
 ,T,,,,,,,==,,,,,,T,,
@@ -22,7 +22,7 @@ map = """
 ,,,,,,,,,==,,,,,,,,,
 ,,,,,,,,,==,,,,,,,,,
 ,,,,,,,,,==,,,,,,,,,
-,,,,,o,,,==,,,o,,,,,
+,,,,,f,,,==,,,f,,,,,
 ,,,,,,,,,==,,,,,,,,,
 """
 
@@ -30,7 +30,7 @@ map = """
 name = "20x20_house_noka_tanoji"
 facility = "house"
 weight = 100
-palettes = ["farm", "farm_house"]
+palettes = ["farm"]
 map = """
 ,,T,,,,,,,,,,,,,,T,,
 ,,,,,,,,,,,,,,,,,,,,
@@ -50,7 +50,7 @@ map = """
 ,,,,,,,,vvvvvv,vvvv,
 ,l,,,,,,,,,,,,,,,,,,
 ,,,,,,,,vvvvvv,vvvv,
-,,,,,,,,,,,o,,,,,,,,
+,,,,,,,,,,,f,,,,,,,,
 ,T,,,,,,,,,,,,,,T,,,
 """
 
@@ -58,7 +58,7 @@ map = """
 name = "20x20_house_noka_naya"
 facility = "house"
 weight = 100
-palettes = ["farm", "farm_house"]
+palettes = ["farm"]
 map = """
 ,T,,,,,,,,,,,,,,,T,,
 ,,,,,,,,,,,,,,,,,,,,
@@ -86,7 +86,7 @@ map = """
 name = "20x20_house_noka_magariya"
 facility = "house"
 weight = 100
-palettes = ["farm", "farm_house"]
+palettes = ["farm"]
 map = """
 ,T,,,,,,,,,,,,,,T,,,
 ,,,,,,,,,,,,,,,,,,,,
@@ -102,7 +102,7 @@ map = """
 ,vvvv,,#....#,,=,,,,
 ,,,,,,,#..z.+===,,,,
 ,,,,,,,#P...#,,,,,,,
-,,,,,,,#....#,,,o,,,
+,,,,,,,#....#,,,f,,,
 ,,l,,,,#BB.k#,,,,,,,
 ,,,,,,,######,,,,,,,
 ,,,,,,,,,,,,,,,,,,,,
@@ -114,7 +114,7 @@ map = """
 name = "20x20_house_noka_hiroi_doma"
 facility = "house"
 weight = 100
-palettes = ["farm", "farm_house"]
+palettes = ["farm"]
 map = """
 ,T,,,,,,,,,,,,,,,T,,
 ,,,,,,,,,,,,,,,,,,,,
@@ -134,7 +134,7 @@ map = """
 ,,,,,,,,,==,,,,,,,,,
 ,,,,l,,,,==,,,,,,,,,
 ,vvvv,,,,==,,,,u,,,,
-,,,o,,,,,==,,vvvvv,,
+,,,f,,,,,==,,vvvvv,,
 ,,,,,,,,,==,,,,,,T,,
 """
 
@@ -142,7 +142,7 @@ map = """
 name = "20x20_house_noka_nagayamon"
 facility = "house"
 weight = 100
-palettes = ["farm", "farm_house"]
+palettes = ["farm"]
 map = """
 ,T,,,,,,,,,,,,,,,,T,
 ,,,,,,,,,,,,,,,,,,,,
@@ -170,7 +170,7 @@ map = """
 name = "20x20_house_noka_sagyogoya"
 facility = "house"
 weight = 100
-palettes = ["farm", "farm_house"]
+palettes = ["farm"]
 map = """
 ,,,,,,,,,,,,,,,,,T,,
 ,##########,,,,,,,,,
@@ -189,7 +189,7 @@ map = """
 ,,,,,,,,,,=========,
 ,,,,,,,,,,=,,,,,,,=,
 ,,,,,,,,,,=========,
-,,,,o,,,,,FFFFFFFFF,
+,,,,f,,,,,FFFFFFFFF,
 ,T,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,T,,
 """
@@ -198,7 +198,7 @@ map = """
 name = "20x20_house_noka_kura"
 facility = "house"
 weight = 100
-palettes = ["farm", "farm_house"]
+palettes = ["farm"]
 map = """
 ,,,,,,,,,,,,,,,,,,T,
 ,######,,,,,,,,,,,,,
@@ -218,7 +218,7 @@ map = """
 ,,l,,,,,#____+%%%%+,
 ,,,,,,,,#____#gg%%#,
 ,,,,,,,,###########,
-,,T,,,,,,,,,,,,o,,,,
+,,T,,,,,,,,,,,,f,,,,
 ,,,,,,,,,,,,,,,,,,,,
 """
 
@@ -226,7 +226,7 @@ map = """
 name = "20x20_house_noka_inkyo"
 facility = "house"
 weight = 100
-palettes = ["farm", "farm_house"]
+palettes = ["farm"]
 map = """
 ,T,,,,,,,,,,,,,,,,T,
 ,,,,,,,,,,,,,,,,,,,,
@@ -246,7 +246,7 @@ map = """
 ,,,,,,,,,,,,,,#:::#,
 ,vvvvvvvvv,,,,#:::#,
 ,,,,,,,,,,,,,,#####,
-,,,l,,,,o,,,,,,,,,,,
+,,,l,,,,f,,,,,,,,,,,
 ,T,,,,,,,,,,,,,,,T,,
 """
 
@@ -254,7 +254,7 @@ map = """
 name = "20x20_house_noka_hankai"
 facility = "house"
 weight = 100
-palettes = ["farm", "farm_house"]
+palettes = ["farm"]
 map = """
 ,,T,,,,,,,,,,,,,,T,,
 ,,,,,,,,,,,,,,,,,,,,
