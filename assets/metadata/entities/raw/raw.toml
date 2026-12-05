@@ -23634,7 +23634,7 @@
     spriteKey = "cardboard_box"
     spriteSheetName = "field"
   [props.storage]
-    lootCount = "2d3"
+    lootCount = "1d3"
     lootTableId = "storage_box"
     maxWeight = "15 kg"
 
