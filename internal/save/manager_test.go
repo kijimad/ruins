@@ -2,6 +2,7 @@ package save
 
 import (
 	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"io/fs"
 	"os"
@@ -577,6 +578,7 @@ func TestSerializationManager_LoadWorld_ポータルの行き先が不正だと�
 	require.NoError(t, err)
 
 	portal := world.ECS.NewEntity()
+	// ダンジョン階なのに深度0という、Validate が不正とみなす組み合わせを作る
 	world.Components.PortalConnection.Add(portal, &gc.PortalConnection{
 		Stage: gc.StageKey{Name: "broken-dungeon", Depth: 0},
 	})
@@ -717,7 +719,7 @@ func TestSerializationManager_readSaveHeader(t *testing.T) {
 		// storeSaveJSON を経由せず、圧縮していない生バイト列を直接書き込む
 		require.NoError(t, manager.saveDataImpl("not_gzip", []byte("not gzip data")))
 		_, err := manager.readSaveHeader("not_gzip")
-		require.Error(t, err)
+		require.ErrorIs(t, err, gzip.ErrHeader)
 	})
 
 	t.Run("オブジェクト直後のトークンが壊れていればエラー", func(t *testing.T) {
@@ -730,8 +732,9 @@ func TestSerializationManager_readSaveHeader(t *testing.T) {
 
 	t.Run("欄の値の型が違えばエラー", func(t *testing.T) {
 		t.Parallel()
-		require.NoError(t, manager.storeSaveJSON("bad_timestamp_type", []byte(`{"timestamp":123}`)))
-		_, err := manager.readSaveHeader("bad_timestamp_type")
-		require.Error(t, err)
+		require.NoError(t, manager.storeSaveJSON("bad_play_time_type", []byte(`{"playTime":"x"}`)))
+		_, err := manager.readSaveHeader("bad_play_time_type")
+		var typeErr *json.UnmarshalTypeError
+		require.ErrorAs(t, err, &typeErr)
 	})
 }

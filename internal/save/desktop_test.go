@@ -28,7 +28,7 @@ func TestSaveDataImpl_書き込みに失敗しても既存のセーブを残す(
 }
 
 // TestSaveDataImpl_既存の行き先がディレクトリなら置き換えに失敗する は、一時ファイルを本来の
-// セーブファイル名へ差し替える os.Rename が、行き先が既存のディレクトリだと EISDIR で失敗することを検証する。
+// セーブファイル名へ差し替える os.Rename が、行き先が既存のディレクトリだと失敗することを検証する。
 func TestSaveDataImpl_既存の行き先がディレクトリなら置き換えに失敗する(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -37,11 +37,12 @@ func TestSaveDataImpl_既存の行き先がディレクトリなら置き換え�
 
 	// セーブファイル名そのものをディレクトリとして塞ぎ、Rename の行き先を塞ぐ
 	require.NoError(t, os.Mkdir(filepath.Join(dir, "slot1"+saveFileExt), 0o755))
-	require.Error(t, sm.saveDataImpl("slot1", []byte("data")))
+	err = sm.saveDataImpl("slot1", []byte("data"))
+	var linkErr *os.LinkError
+	require.ErrorAs(t, err, &linkErr)
 
 	// 失敗時は一時ファイルを残さない
-	_, err = os.Stat(filepath.Join(dir, "slot1"+saveFileExt+".tmp"))
-	assert.True(t, os.IsNotExist(err), "一時ファイルは削除される")
+	assert.NoFileExists(t, filepath.Join(dir, "slot1"+saveFileExt+".tmp"))
 }
 
 func TestSaveDataImpl_上書きすると一時ファイルを残さない(t *testing.T) {
