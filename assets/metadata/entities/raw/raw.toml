@@ -4482,7 +4482,13 @@
 [[facilities]]
   enemyTable = "store_enemies"
   id = "store"
+  interior = "hall"
   lootedChance = 80
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 2
@@ -4502,7 +4508,23 @@
 [[facilities]]
   enemyTable = "office_enemies"
   id = "office"
+  interior = "rooms"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
+
+  [[facilities.footprints]]
+    h = 2
+    w = 1
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 2
+    w = 2
+    weight = 1
 
   [[facilities.zones]]
     minSpan = 2
@@ -4517,7 +4539,13 @@
 [[facilities]]
   enemyTable = "depot_enemies"
   id = "depot"
+  interior = "hall"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 2
@@ -4527,7 +4555,13 @@
 [[facilities]]
   enemyTable = "antique_enemies"
   id = "antique"
+  interior = "rooms"
   lootedChance = 50
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 3
@@ -4542,7 +4576,23 @@
 [[facilities]]
   enemyTable = "clinic_enemies"
   id = "clinic"
+  interior = "rooms"
   lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
+
+  [[facilities.footprints]]
+    h = 2
+    w = 1
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 2
+    w = 2
+    weight = 1
 
   [[facilities.zones]]
     minSpan = 3
@@ -4680,7 +4730,13 @@
 [[facilities]]
   enemyTable = "gunshop_enemies"
   id = "gunshop"
+  interior = "rooms"
   lootedChance = 60
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 3
@@ -4700,7 +4756,23 @@
 [[facilities]]
   enemyTable = "comms_enemies"
   id = "comms"
+  interior = "rooms"
   lootedChance = 10
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
+
+  [[facilities.footprints]]
+    h = 2
+    w = 1
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 2
+    w = 2
+    weight = 1
 
   [[facilities.zones]]
     minDanger = 6
@@ -4966,7 +5038,13 @@
 [[facilities]]
   enemyTable = "store_enemies"
   id = "greengrocer"
+  interior = "hall"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -4976,7 +5054,13 @@
 [[facilities]]
   enemyTable = "clinic_enemies"
   id = "pharmacy"
+  interior = "rooms"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -4996,7 +5080,13 @@
 [[facilities]]
   enemyTable = "store_enemies"
   id = "cafe"
+  interior = "rooms"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -5006,7 +5096,13 @@
 [[facilities]]
   enemyTable = "store_enemies"
   id = "bookstore"
+  interior = "hall"
   lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -5075,7 +5171,13 @@
 [[facilities]]
   enemyTable = "clinic_enemies"
   id = "infirmary"
+  interior = "rooms"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -5095,7 +5197,13 @@
 [[facilities]]
   enemyTable = "office_enemies"
   id = "club_house"
+  interior = "rooms"
   lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -5141,7 +5249,13 @@
 [[facilities]]
   enemyTable = "depot_enemies"
   id = "bus_depot"
+  interior = "hall"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -5167,7 +5281,13 @@
 [[facilities]]
   enemyTable = "house_enemies"
   id = "minshuku"
+  interior = "rooms"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -5177,7 +5297,13 @@
 [[facilities]]
   enemyTable = "store_enemies"
   id = "souvenir_shop"
+  interior = "hall"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -5603,7 +5729,13 @@
 [[facilities]]
   enemyTable = "store_enemies"
   id = "rental_shop"
+  interior = "hall"
   lootedChance = 50
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1

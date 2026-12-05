@@ -4,8 +4,6 @@ description = "診療所"
 
 [palette.terrain]
 "#" = "wall_siding_1"
-"," = "ground"
-"=" = "pavement"
 "." = "floor_linoleum"
 "~" = "floor_tile"
 
@@ -71,17 +69,9 @@ id = "toilet"
 tile = "floor_tile"
 id = "sink"
 
-[palette.props."V"]
-tile = "pavement"
-id = "vending_machine"
-
 [palette.props."P"]
 tile = "floor_linoleum"
 id = "plant"
-
-[palette.props."p"]
-tile = "ground"
-candidates = [{ id = "plant", weight = 2 }, { id = "bush", weight = 1 }]
 
 [palette.items."o"]
 itemGroup = "healing_item"
@@ -91,3 +81,11 @@ chance = 35
 [palette.beings."z"]
 tile = "floor_linoleum"
 chance = 30
+
+[palette.nested.X]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_exam_room", weight = 1 }]
+
+[palette.nested.Y]
+tile = "floor_linoleum"
+chunks = [{ name = "6x4_clinic_waiting", weight = 1 }]

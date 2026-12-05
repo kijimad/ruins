@@ -4,8 +4,6 @@ description = "事務所"
 
 [palette.terrain]
 "#" = "wall_concrete_2"
-"," = "ground"
-"=" = "pavement"
 "." = "floor_linoleum"
 "~" = "floor_tile"
 
@@ -80,14 +78,6 @@ id = "toilet"
 tile = "floor_linoleum"
 id = "server_rack"
 
-[palette.props."V"]
-tile = "pavement"
-id = "vending_machine"
-
-[palette.props."p"]
-tile = "ground"
-candidates = [{ id = "plant", weight = 2 }, { id = "bush", weight = 1 }]
-
 [palette.items."o"]
 itemGroup = "office_goods"
 tile = "floor_linoleum"
@@ -100,3 +90,15 @@ chance = 20
 [palette.beings."z"]
 tile = "floor_linoleum"
 chance = 30
+
+[palette.nested.X]
+tile = "floor_linoleum"
+chunks = [{ name = "7x4_open_office", weight = 1 }]
+
+[palette.nested.Y]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_meeting_table", weight = 1 }]
+
+[palette.nested.Z]
+tile = "floor_tile"
+chunks = [{ name = "6x4_server_racks", weight = 1 }]

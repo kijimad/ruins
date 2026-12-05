@@ -254,3 +254,7 @@ chunks = [{ name = "3x3_house_dining_set", weight = 1 }]
 [palette.nested.Q]
 tile = "floor_wood"
 chunks = [{ name = "2x1_desk_set", weight = 1 }]
+
+[palette.nested.C]
+tile = "floor_wood"
+chunks = [{ name = "5x4_rental_racks", weight = 1 }]

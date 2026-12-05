@@ -55,3 +55,322 @@ map = """
 #~~~~~~~#ttttttttct#
 ####################
 """
+
+[[chunk]]
+name = "20x20_minshuku_home_deadend"
+facility = "minshuku"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#Attttt#S---#J_____#
+#tttttt#----#______#
+#tttttt+----#______#
+#tttttt#.Y.r#______#
+#tttttt#....+______#
+########....#______#
+#Attttt#....########
+#tttttt#....#tEtttt#
+#tttttt+....#tttttt#
+#tttttt#....+tttttt#
+#tttttt#..z.#tttttt#
+########....#tttttt#
+#~~~~~~+....########
+#~%%%%~#....#..N...#
+#~%%%%~#.o..#......#
+#~~~~~~#....+......#
+#~d~d~~#....#......#
+#Tqsqs~#....#L....L#
+####################
+"""
+
+[[chunk]]
+name = "20x20_minshuku_guest_deadend"
+facility = "minshuku"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#T~~#s~q#..#L.....L#
+#~~~#~~~#..#.......#
+##+###+##..####+####
+#..................#
+#.........z........#
+####+####..####+####
+#ttttttt#..#ttttttt#
+#tAttttt#..#tAttttt#
+#ttttttt#..#ttttttt#
+#ttttttt#..#ttttttt#
+#ttttttt#..#ttttttt#
+#ttttttt#..#ttttttt#
+#########++#########
+#cttttttttttttttttc#
+#ttttttEttttttttttt#
+#tttttttttttttttttt#
+#tttttttttttttttttt#
+#ZZttttttttttttttZZ#
+####################
+"""
+
+[[chunk]]
+name = "20x20_minshuku_front_corner"
+facility = "minshuku"
+edges = { north = "door", east = "door", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#cttttt#S---#J_____#
+#tttttt+----#______#
+#tttttt#----#______#
+#tttttt#.Y.r#______#
+#tttttt#....+______#
+#Ettttt#....#______#
+#tttttt#....#______#
+#tttttt#....########
+#tttttt#...........+
+#tttttt#......o...z+
+#tttttt#...........#
+#########+#####+####
+#~~~~~~#~~~T#......#
+#~%%%%~#~~~~#......#
+#~%%%%~+~~~~#.X....#
+#~~~~~~#~sqs#......#
+#~d~d~~#~~~~#......#
+#qsqs~~#~~~~#....L.#
+####################
+"""
+
+[[chunk]]
+name = "20x20_minshuku_bath_corner"
+facility = "minshuku"
+edges = { north = "door", east = "door", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#J_____L#--#ttttttt#
+#_______#--#tAttttt#
+#_______#..#ttttttt#
+#_______#..+ttttttt#
+#_______#..#ttttttt#
+#_______+..#ttttttc#
+#_______#..#ttttttt#
+#########..#########
+#..................+
+#.........z........+
+####+#########+#####
+#~~~~~~~~~#tttttttt#
+#~~~~~~~~~#tttttttt#
+#~%%%%%~~~#ttAttttt#
+#~%%%%%~~~#tttttttt#
+#~%%%%%~~~#tttttttt#
+#~~~~~~~~~#tttttttt#
+#qsdqsd~~T#ttttttcc#
+####################
+"""
+
+[[chunk]]
+name = "20x20_minshuku_wing_straight"
+facility = "minshuku"
+edges = { north = "door", east = "wall", south = "door", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#Atttttc#..#T~~~~sq#
+#ttttttt#..#~~~~~~~#
+#ttttttt+..+~~~~~~~#
+#ttttttt#..#~~~~~~~#
+#ttttttt#..#T~~~~sq#
+#########..#########
+#ttttttt#..#tAttttc#
+#tEttttt#..#ttttttt#
+#ttttttt+..+ttttttt#
+#ttttttt#..#ttttttt#
+#ttttttt#..#ttttttt#
+#########..#########
+#J______#..#..N....#
+#_______#..#.......#
+#_______+..+.......#
+#_______#..#.......#
+#_______#.z#.......#
+#_______#..#L.....L#
+#########++#########
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_closed"
+facility = "souvenir_shop"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#G.......YY.......G#
+#G................G#
+#G.M........M.....G#
+#G................G#
+#G................G#
+#G................G#
+#..................#
+#..................#
+#......kkkR........#
+#.......o..........#
+#..................#
+####+#######+#######
+#xx..nnx.#........K#
+#x.......#........f#
+#........#.........#
+#x.......#...h.....#
+#xx......#....z....#
+#xxnnx...#L.......L#
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_floor_end"
+facility = "souvenir_shop"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#..................#
+#..................#
+#GG..............GG#
+#..................#
+#...M.......M......#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#......kkkkkk......#
+#.........o........#
+#..................#
+#..................#
+#..GGGG....GGGG....#
+#..................#
+#..................#
+#..................#
+#GGGGGG..z...GGGGGG#
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_store_end"
+facility = "souvenir_shop"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#..................#
+#..................#
+#G...M............G#
+#G................G#
+#G................G#
+#G................G#
+#..................#
+#..................#
+####+#######+#######
+#x...n.x.#.....K.f.#
+#........#.........#
+#xx......#..h......#
+#n.......#.........#
+#........#.........#
+#xx..nn..#.....z...#
+#........#.........#
+#x.......#.........#
+#n.......#L........#
+#xxnnxxn.#L.......L#
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_entry_side"
+facility = "souvenir_shop"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#........YY.........
+#GGGG...............
+#...................
+#..M.........M......
+#...................
+#...................
+#...................
+#...................
+#..kkkR.............
+#.....o.............
+#...................
+#G.......M..........
+#G..................
+#G..................
+#G..................
+#G..................
+#...................
+#G...GGGG....o......
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_store_side"
+facility = "souvenir_shop"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#xxn..#..YY.........
+#.....#..........GG.
+#x....#.M...........
+#n....#.............
+#.....#.............
+#x....#.............
+#.....#.............
+#xx...#..kkkkR......
+#.....#....o........
+#n....#.............
+#.....#.M...........
+#x....#.............
+#.....+.............
+#xx...#.............
+#.....#.............
+#n.L..#.............
+#.....#......z......
+#xxnn.#GGGGGG.......
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_tasting_through"
+facility = "souvenir_shop"
+edges = { north = "door", east = "wall", south = "open", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#G.......YY.......G#
+#G................G#
+#G..M.......M.....G#
+#G................G#
+#G................G#
+#G................G#
+#..................#
+#.......kkkk.......#
+#.......o..R.......#
+#..................#
+#..M.........M.....#
+#..................#
+#..................#
+#..................#
+#..................#
+#G................G#
+#G................G#
+#..................#
+#..................#
+"""

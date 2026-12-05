@@ -103,3 +103,19 @@ chunks = [{ name = "2x2_bath_set", weight = 1 }]
 [palette.nested.V]
 tile = "floor_tile"
 chunks = [{ name = "2x2_bath_set_right", weight = 1 }]
+
+[palette.nested.L]
+tile = "floor_tatami"
+chunks = [{ name = "5x4_home_living", weight = 1 }]
+
+[palette.nested.B]
+tile = "floor_wood"
+chunks = [{ name = "4x3_home_bedroom", weight = 1 }]
+
+[palette.nested.K]
+tile = "floor_linoleum"
+chunks = [{ name = "4x4_home_kitchen", weight = 1 }]
+
+[palette.nested.N]
+tile = "floor_wood"
+chunks = [{ name = "4x2_home_storage", weight = 1 }]

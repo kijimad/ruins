@@ -1,0 +1,266 @@
+[[chunk]]
+name = "7x4_open_office"
+weight = 3
+palettes = ["town_parts"]
+map = """
+P.kk.B.
+.hDDh..
+.hDDh..
+.......
+"""
+
+[[chunk]]
+name = "7x4_open_office"
+weight = 2
+palettes = ["town_parts"]
+map = """
+Dku.uDk
+h.u.u.h
+..u.u..
+.......
+"""
+
+[[chunk]]
+name = "7x4_open_office"
+weight = 1
+palettes = ["town_parts"]
+map = """
+f.b.x.5
+f..5..b
+DDDD.DD
+.x..5..
+"""
+
+[[chunk]]
+name = "5x4_meeting_table"
+weight = 3
+palettes = ["town_parts"]
+map = """
+..B..
+.hhh.
+.ttt.
+.hhh.
+"""
+
+[[chunk]]
+name = "5x4_meeting_table"
+weight = 2
+palettes = ["town_parts"]
+map = """
+P...B
+..h..
+.hth.
+..h..
+"""
+
+[[chunk]]
+name = "5x4_meeting_table"
+weight = 1
+palettes = ["town_parts"]
+map = """
+ttb.B
+f.f..
+f.f.5
+..x..
+"""
+
+[[chunk]]
+name = "5x4_exam_room"
+weight = 3
+palettes = ["town_parts"]
+map = """
+DkK.E
+h...E
+.h..I
+.....
+"""
+
+[[chunk]]
+name = "5x4_exam_room"
+weight = 2
+palettes = ["town_parts"]
+map = """
+E.m.K
+I....
+..T..
+E...h
+"""
+
+[[chunk]]
+name = "5x4_exam_room"
+weight = 1
+palettes = ["town_parts"]
+map = """
+x7K.E
+...5.
+.h..x
+9.I..
+"""
+
+[[chunk]]
+name = "6x4_clinic_waiting"
+weight = 3
+palettes = ["town_parts"]
+map = """
+nnn.MP
+......
+n.....
+n...W.
+"""
+
+[[chunk]]
+name = "6x4_clinic_waiting"
+weight = 2
+palettes = ["town_parts"]
+map = """
+P....M
+.nnn..
+.nnn..
+......
+"""
+
+[[chunk]]
+name = "6x4_clinic_waiting"
+weight = 1
+palettes = ["town_parts"]
+map = """
+M.n..x
+.8..w.
+n..5..
+..5..8
+"""
+
+[[chunk]]
+name = "6x4_server_racks"
+weight = 3
+palettes = ["town_parts"]
+map = """
+SS.SS.
+~~~~~~
+SS.SS.
+~~iy~~
+"""
+
+[[chunk]]
+name = "6x4_server_racks"
+weight = 2
+palettes = ["town_parts"]
+map = """
+SSS~SS
+~~~~~~
+~liy~~
+~~~~~~
+"""
+
+[[chunk]]
+name = "6x4_server_racks"
+weight = 1
+palettes = ["town_parts"]
+map = """
+SjN~S~
+~v~~j~
+SN~%~~
+~~v~~~
+"""
+
+[[chunk]]
+name = "6x4_comms_control"
+weight = 3
+palettes = ["town_parts"]
+map = """
+oooo~~
+~y~y~~
+~~~~~~
+~~~~SS
+"""
+
+[[chunk]]
+name = "6x4_comms_control"
+weight = 2
+palettes = ["town_parts"]
+map = """
+o~~~~o
+oy~~yo
+~~~~~~
+~~iy~~
+"""
+
+[[chunk]]
+name = "6x4_comms_control"
+weight = 1
+palettes = ["town_parts"]
+map = """
+o~F~F~
+~y~p~~
+v~~F~~
+~p~~%~
+"""
+
+[[chunk]]
+name = "6x5_antique_clutter"
+weight = 3
+palettes = ["town_parts"]
+map = """
+AGA:VA
+::::::
+:AY:A:
+:O::A:
+::::::
+"""
+
+[[chunk]]
+name = "6x5_antique_clutter"
+weight = 2
+palettes = ["town_parts"]
+map = """
+GA::AJ
+::::::
+::AAA:
+:O:V::
+::::::
+"""
+
+[[chunk]]
+name = "6x5_antique_clutter"
+weight = 1
+palettes = ["town_parts"]
+map = """
+X:A:0G
+:0::X:
+::1:A:
+:X::0:
+::::::
+"""
+
+[[chunk]]
+name = "5x4_gun_display"
+weight = 3
+palettes = ["town_parts"]
+map = """
+ggg:g
+:::::
+:cc::
+:::::
+"""
+
+[[chunk]]
+name = "5x4_gun_display"
+weight = 2
+palettes = ["town_parts"]
+map = """
+g:g:g
+:::::
+c:::c
+:qq::
+"""
+
+[[chunk]]
+name = "5x4_gun_display"
+weight = 1
+palettes = ["town_parts"]
+map = """
+g:X:g
+:0::c
+X:::0
+:c:X:
+"""

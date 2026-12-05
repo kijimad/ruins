@@ -10,6 +10,8 @@ description = "温泉街"
 "t" = "floor_tatami"
 "~" = "floor_tile"
 "%" = "bath_water"
+"-" = "floor_concrete"
+"_" = "floor_linoleum"
 
 [palette.props."+"]
 tile = "floor_wood"
@@ -129,3 +131,41 @@ id = "mirror"
 [palette.props."d"]
 tile = "floor_tile"
 id = "chair"
+
+[palette.props."S"]
+tile = "floor_concrete"
+id = "shoe_cabinet"
+
+[palette.props."x"]
+tile = "floor_wood"
+id = "wooden_crate"
+lootTable = "store_goods"
+
+[palette.props."n"]
+tile = "floor_wood"
+id = "cardboard_box"
+lootTable = "store_goods"
+
+[palette.nested.A]
+tile = "floor_tatami"
+chunks = [{ name = "5x4_minshuku_guest", weight = 1 }]
+
+[palette.nested.E]
+tile = "floor_tatami"
+chunks = [{ name = "5x4_home_living", weight = 1 }]
+
+[palette.nested.J]
+tile = "floor_linoleum"
+chunks = [{ name = "4x4_home_kitchen", weight = 1 }]
+
+[palette.nested.N]
+tile = "floor_wood"
+chunks = [{ name = "4x2_home_storage", weight = 1 }]
+
+[palette.nested.X]
+tile = "floor_wood"
+chunks = [{ name = "4x3_home_bedroom", weight = 1 }]
+
+[palette.nested.M]
+tile = "floor_wood"
+chunks = [{ name = "6x4_souvenir_floor", weight = 1 }]

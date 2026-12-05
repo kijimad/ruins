@@ -83,3 +83,24 @@ chance = 25
 [palette.beings."z"]
 tile = "floor_concrete"
 chance = 30
+
+[palette.props."S"]
+tile = "floor_concrete"
+id = "shutter"
+
+[palette.props."k"]
+tile = "floor_concrete"
+id = "cardboard_box"
+lootTable = "depot_storage"
+
+[palette.props."r"]
+tile = "floor_concrete"
+id = "red_drum"
+
+[palette.nested.A]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_rack_aisle", weight = 1 }]
+
+[palette.nested.O]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_dock_office", weight = 1 }]

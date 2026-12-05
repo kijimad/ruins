@@ -112,3 +112,15 @@ id = "scattered_papers"
 [palette.decors."3"]
 tile = "floor_wood"
 id = "fallen_books"
+
+[palette.nested.N]
+tile = "floor_linoleum"
+chunks = [{ name = "6x3_infirmary_beds", weight = 1 }]
+
+[palette.nested.U]
+tile = "floor_wood"
+chunks = [{ name = "5x4_club_clutter", weight = 1 }]
+
+[palette.nested.O]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_dock_office", weight = 1 }]

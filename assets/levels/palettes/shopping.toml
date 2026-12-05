@@ -147,3 +147,29 @@ id = "mirror"
 [palette.props."d"]
 tile = "floor_tile"
 id = "chair"
+
+[palette.nested."Q"]
+tile = "floor_wood"
+chunks = [{ name = "6x4_cafe_seating", weight = 1 }]
+
+[palette.nested."D"]
+tile = "floor_wood"
+chunks = [{ name = "5x4_dispensing_room", weight = 1 }]
+
+[palette.nested."E"]
+tile = "floor_wood"
+chunks = [{ name = "6x3_book_stock", weight = 1 }]
+
+[palette.nested."F"]
+tile = "floor_wood"
+chunks = [{ name = "5x3_produce_crates", weight = 1 }]
+
+[palette.props."X"]
+tile = "floor_wood"
+id = "wooden_crate"
+lootTable = "pantry"
+
+[palette.props."O"]
+tile = "floor_wood"
+id = "cardboard_box"
+lootTable = "office_storage"

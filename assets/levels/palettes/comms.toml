@@ -4,8 +4,6 @@ description = "通信施設"
 
 [palette.terrain]
 "#" = "wall_concrete_2"
-"," = "ground"
-"=" = "pavement"
 "." = "floor_tile"
 
 [palette.props."+"]
@@ -15,14 +13,6 @@ id = "door"
 [palette.props."w"]
 tile = "floor_tile"
 id = "window"
-
-[palette.props."f"]
-tile = "ground"
-id = "fence"
-
-[palette.props."M"]
-tile = "ground"
-id = "radio_mast"
 
 [palette.props."c"]
 tile = "floor_tile"
@@ -49,3 +39,42 @@ id = "chair"
 [palette.beings."z"]
 tile = "floor_tile"
 chance = 40
+
+[palette.props."e"]
+tile = "floor_tile"
+id = "electric_locker"
+
+[palette.props."C"]
+tile = "floor_tile"
+id = "control_panel"
+lootTable = "power_control"
+
+[palette.props."B"]
+tile = "floor_tile"
+id = "bed"
+
+[palette.props."L"]
+tile = "floor_tile"
+id = "locker"
+lootTable = "office_storage"
+
+[palette.props."K"]
+tile = "floor_tile"
+id = "kitchen_sink"
+
+[palette.props."R"]
+tile = "floor_tile"
+id = "refrigerator"
+lootTable = "pantry"
+
+[palette.props."t"]
+tile = "floor_tile"
+id = "table"
+
+[palette.nested.X]
+tile = "floor_tile"
+chunks = [{ name = "6x4_server_racks", weight = 1 }]
+
+[palette.nested.Y]
+tile = "floor_tile"
+chunks = [{ name = "6x4_comms_control", weight = 1 }]

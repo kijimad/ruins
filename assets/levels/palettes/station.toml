@@ -98,3 +98,19 @@ id = "scattered_papers"
 [palette.nested.Q]
 tile = "floor_linoleum"
 chunks = [{ name = "2x1_desk_set", weight = 1 }]
+
+[palette.props."S"]
+tile = "floor_concrete"
+id = "shutter"
+
+[palette.props."R"]
+tile = "floor_concrete"
+id = "red_drum"
+
+[palette.nested.G]
+tile = "floor_concrete"
+chunks = [{ name = "7x4_garage_bay", weight = 1 }]
+
+[palette.nested.O]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_dock_office", weight = 1 }]

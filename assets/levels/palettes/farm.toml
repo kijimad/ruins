@@ -7,6 +7,9 @@ description = "農場"
 "," = "grass_green"
 "=" = "dirt"
 "." = "floor_wood"
+":" = "floor_tatami"
+"%" = "floor_concrete"
+"_" = "floor_linoleum"
 
 [palette.props."+"]
 tile = "floor_wood"
@@ -93,3 +96,27 @@ chance = 30
 [palette.beings."y"]
 tile = "grass_green"
 chance = 30
+
+[palette.props."A"]
+tile = "floor_tatami"
+candidates = [{ id = "buddhist_altar", weight = 1 }, { id = "household_shrine", weight = 1 }]
+
+[palette.nested.L]
+tile = "floor_tatami"
+chunks = [{ name = "5x4_home_living", weight = 1 }]
+
+[palette.nested.Q]
+tile = "floor_linoleum"
+chunks = [{ name = "4x4_home_kitchen", weight = 1 }]
+
+[palette.nested.X]
+tile = "floor_wood"
+chunks = [{ name = "4x3_home_bedroom", weight = 1 }]
+
+[palette.nested.N]
+tile = "floor_wood"
+chunks = [{ name = "4x2_home_storage", weight = 1 }]
+
+[palette.nested.J]
+tile = "floor_tatami"
+chunks = [{ name = "3x3_washitsu_set", weight = 1 }]

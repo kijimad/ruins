@@ -1,0 +1,232 @@
+[[chunk]]
+name = "5x4_home_living"
+weight = 3
+palettes = ["home_parts"]
+map = """
+a:::n
+:::::
+:ZtZ:
+::Z::
+"""
+
+[[chunk]]
+name = "5x4_home_living"
+weight = 2
+palettes = ["home_parts"]
+map = """
+n:::k
+:::::
+Zt:::
+Z::::
+"""
+
+[[chunk]]
+name = "5x4_home_living"
+weight = 1
+palettes = ["home_parts"]
+map = """
+FF:jj
+:::j:
+:o:::
+g:y::
+"""
+
+[[chunk]]
+name = "5x4_home_living"
+weight = 1
+palettes = ["home_parts"]
+map = """
+a:1::
+::y::
+:1::Z
+:::1:
+"""
+
+[[chunk]]
+name = "4x3_home_bedroom"
+weight = 3
+palettes = ["home_parts"]
+map = """
+B.Nd
+B...
+....
+"""
+
+[[chunk]]
+name = "4x3_home_bedroom"
+weight = 2
+palettes = ["home_parts"]
+map = """
+d...
+.BB.
+..N.
+"""
+
+[[chunk]]
+name = "4x3_home_bedroom"
+weight = 1
+palettes = ["home_parts"]
+map = """
+d4.B
+4x.B
+.4..
+"""
+
+[[chunk]]
+name = "4x4_home_kitchen"
+weight = 3
+palettes = ["home_parts"]
+map = """
+KEPm
+_H__
+_TT_
+__H_
+"""
+
+[[chunk]]
+name = "4x4_home_kitchen"
+weight = 2
+palettes = ["home_parts"]
+map = """
+PmKE
+____
+_TH_
+____
+"""
+
+[[chunk]]
+name = "4x4_home_kitchen"
+weight = 1
+palettes = ["home_parts"]
+map = """
+K2uP
+_uv_
+_v2_
+____
+"""
+
+[[chunk]]
+name = "4x2_home_storage"
+weight = 3
+palettes = ["home_parts"]
+map = """
+dw.d
+....
+"""
+
+[[chunk]]
+name = "4x2_home_storage"
+weight = 2
+palettes = ["home_parts"]
+map = """
+b..w
+bw..
+"""
+
+[[chunk]]
+name = "4x2_home_storage"
+weight = 1
+palettes = ["home_parts"]
+map = """
+3x.d
+.3b.
+"""
+
+[[chunk]]
+name = "5x4_minshuku_guest"
+weight = 3
+palettes = ["home_parts"]
+map = """
+F:F:c
+:::::
+:ZtZ:
+:::::
+"""
+
+[[chunk]]
+name = "5x4_minshuku_guest"
+weight = 2
+palettes = ["home_parts"]
+map = """
+c:::k
+:::::
+::Zt:
+:::Z:
+"""
+
+[[chunk]]
+name = "5x4_minshuku_guest"
+weight = 1
+palettes = ["home_parts"]
+map = """
+FFFFj
+:::::
+FFF::
+:o:y:
+"""
+
+[[chunk]]
+name = "6x4_souvenir_floor"
+weight = 3
+palettes = ["home_parts"]
+map = """
+......
+.GGGG.
+......
+.GGGG.
+"""
+
+[[chunk]]
+name = "6x4_souvenir_floor"
+weight = 2
+palettes = ["home_parts"]
+map = """
+.G.G.Q
+.G.G.Q
+.G.G..
+......
+"""
+
+[[chunk]]
+name = "6x4_souvenir_floor"
+weight = 1
+palettes = ["home_parts"]
+map = """
+.3..x.
+.GG3G.
+3.x..3
+.G.S3.
+"""
+
+[[chunk]]
+name = "5x4_rental_racks"
+weight = 3
+palettes = ["home_parts"]
+map = """
+IIIOO
+.....
+..J..
+.....
+"""
+
+[[chunk]]
+name = "5x4_rental_racks"
+weight = 2
+palettes = ["home_parts"]
+map = """
+O...I
+O.J.I
+....I
+.....
+"""
+
+[[chunk]]
+name = "5x4_rental_racks"
+weight = 1
+palettes = ["home_parts"]
+map = """
+IxI.x
+.e.e.
+.bb..
+x..i.
+"""
