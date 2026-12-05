@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| draft | [装備に防水と防風を持たせ、天候の冷えを装備で防げるようにする](docs/design/261204235124.md) | 0/14 | gamedesign, item |
+| draft | [装備に防水と防風を持たせ、天候の冷えを装備で防げるようにする](docs/design/261204235124.md) | 0/15 | gamedesign, item |
 
 
 ## References
