@@ -20,11 +20,11 @@ id = "window"
 
 [palette.props."F"]
 tile = "ground"
-id = "fence"
+id = "security_fence"
 
 [palette.props."G"]
 tile = "pavement"
-id = "fence"
+id = "security_fence"
 
 [palette.props."b"]
 tile = "floor_concrete"

@@ -7225,3 +7225,12 @@ msgstr "衣装ケース"
 
 msgid "Toolbox"
 msgstr "工具箱"
+
+msgid "Chain-Link Fence"
+msgstr "金網フェンス"
+
+msgid "Security Fence"
+msgstr "有刺鉄線の柵"
+
+msgid "Hedge"
+msgstr "生け垣"

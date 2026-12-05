@@ -149,3 +149,7 @@ lootTable = "pantry"
 [palette.props."u"]
 tile = "ground"
 id = "stone_lantern"
+
+[palette.props."O"]
+tile = "ground"
+id = "hedge"

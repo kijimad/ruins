@@ -117,7 +117,7 @@ id = "wreck_debris"
 
 [palette.props."Z"]
 tile = "ground"
-id = "fence"
+id = "security_fence"
 
 [palette.props."m"]
 tile = "ground"

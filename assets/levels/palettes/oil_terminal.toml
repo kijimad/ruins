@@ -41,7 +41,7 @@ id = "pallet"
 
 [palette.props."f"]
 tile = "pavement"
-id = "fence"
+id = "chain_link_fence"
 
 [palette.props."o"]
 tile = "pavement"
