@@ -15,6 +15,7 @@ itemCollections?:  _
 itemTables?:       _
 enemyTables?:      _
 facilities?:       _
+districts?:        _
 tiles?:            _
 props?:            _
 remains?:          _
@@ -70,6 +71,7 @@ _dropTableIDs:    {for x in dropTables {(x.id): true}}
 _itemTableIDs:    {for x in itemTables {(x.id): true}}
 _enemyTableIDs:   {for x in enemyTables {(x.id): true}}
 _facilityIDs:     {for x in facilities {(x.id): true}}
+_districtIDs:     {for x in districts {(x.id): true}}
 _tileIDs:         {for x in tiles {(x.id): true}}
 _propIDs:         {for x in props {(x.id): true}}
 _remainsIDs:      {for x in remains {(x.id): true}}

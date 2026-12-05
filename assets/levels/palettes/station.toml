@@ -5,7 +5,7 @@ description = "駅前"
 [palette.terrain]
 "#" = "wall_concrete_2"
 "," = "ground"
-"=" = "pavement"
+"=" = "brick_gray"
 "." = "floor_concrete"
 "_" = "floor_linoleum"
 "~" = "floor_tile"
@@ -98,3 +98,45 @@ id = "scattered_papers"
 [palette.nested.Q]
 tile = "floor_linoleum"
 chunks = [{ name = "2x1_desk_set", weight = 1 }]
+
+[palette.props."S"]
+tile = "floor_concrete"
+id = "shutter"
+
+[palette.props."R"]
+tile = "floor_concrete"
+id = "red_drum"
+
+[palette.nested.G]
+tile = "floor_concrete"
+chunks = [{ name = "7x4_garage_bay", weight = 1 }]
+
+[palette.nested.O]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_dock_office", weight = 1 }]
+
+[palette.nested.P]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_station_waiting", weight = 1 }]
+
+[palette.props."x"]
+tile = "floor_concrete"
+id = "debris"
+
+[palette.props."K"]
+tile = "brick_gray"
+id = "wooden_crate"
+lootTable = "depot_storage"
+
+[palette.props."c"]
+tile = "cobble_slate"
+id = "wooden_crate"
+lootTable = "depot_storage"
+
+[palette.props."X"]
+tile = "cobble_slate"
+id = "debris"
+
+[palette.props."b"]
+tile = "brick_gray"
+id = "bicycle"

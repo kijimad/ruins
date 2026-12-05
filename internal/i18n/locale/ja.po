@@ -1773,9 +1773,6 @@ msgstr "遺跡入口"
 msgid "Abandoned Hut"
 msgstr "廃屋"
 
-msgid "Farmhouse"
-msgstr "農家"
-
 msgid "Unclassified"
 msgstr "未分類"
 
@@ -7051,3 +7048,159 @@ msgstr "散らばった商品"
 
 msgid "Tansu"
 msgstr "和箪笥"
+
+msgid "Lumber Camp"
+msgstr "製材所の集落"
+
+msgid "Hospital Block"
+msgstr "病院の区画"
+
+msgid "Civic Center"
+msgstr "官庁街"
+
+msgid "Retail Park"
+msgstr "郊外の大型店"
+
+msgid "Harbor"
+msgstr "港"
+
+msgid "Factory Zone"
+msgstr "工場地帯"
+
+msgid "Oil Terminal"
+msgstr "石油基地"
+
+msgid "Quarry"
+msgstr "採石場"
+
+msgid "Ski Resort"
+msgstr "スキー場"
+
+msgid "Dam"
+msgstr "ダム"
+
+msgid "Prison"
+msgstr "刑務所"
+
+msgid "Observatory"
+msgstr "観測基地"
+
+msgid "Ice Field"
+msgstr "氷原"
+
+msgid "Launch Site"
+msgstr "発射場"
+
+msgid "Sawmill"
+msgstr "製材所"
+
+msgid "Log Yard"
+msgstr "丸太置き場"
+
+msgid "Workers' Dorm"
+msgstr "作業員の寮"
+
+msgid "Hospital"
+msgstr "病院"
+
+msgid "Police Station"
+msgstr "警察署"
+
+msgid "Fire Station"
+msgstr "消防署"
+
+msgid "City Hall"
+msgstr "市役所"
+
+msgid "Library"
+msgstr "図書館"
+
+msgid "Home Center"
+msgstr "ホームセンター"
+
+msgid "Supermarket"
+msgstr "スーパー"
+
+msgid "Fish Market"
+msgstr "魚市場"
+
+msgid "Cannery"
+msgstr "缶詰工場"
+
+msgid "Ferry Terminal"
+msgstr "フェリー乗り場"
+
+msgid "Steel Mill"
+msgstr "製鉄所"
+
+msgid "Chemical Plant"
+msgstr "化学工場"
+
+msgid "Auto Shop"
+msgstr "自動車整備工場"
+
+msgid "Tank Farm"
+msgstr "タンク群"
+
+msgid "Pump House"
+msgstr "ポンプ室"
+
+msgid "Quarry Pit"
+msgstr "採石の穴"
+
+msgid "Crusher"
+msgstr "砕石場"
+
+msgid "Ski Lodge"
+msgstr "スキーロッジ"
+
+msgid "Lift Station"
+msgstr "リフト乗り場"
+
+msgid "Rental Shop"
+msgstr "レンタル店"
+
+msgid "Dam Office"
+msgstr "ダムの管理所"
+
+msgid "Cell Block"
+msgstr "監房棟"
+
+msgid "Guard Tower"
+msgstr "監視塔"
+
+msgid "Prison Yard"
+msgstr "運動場"
+
+msgid "Weather Station"
+msgstr "気象観測所"
+
+msgid "Radar Dome"
+msgstr "レーダードーム"
+
+msgid "Staff Quarters"
+msgstr "職員宿舎"
+
+msgid "Frozen Wreck"
+msgstr "凍った残骸"
+
+msgid "Launch Pad"
+msgstr "発射台"
+
+msgid "Assembly Building"
+msgstr "組立棟"
+
+msgid "Control Center"
+msgstr "管制センター"
+
+msgid "Fuel Depot"
+msgstr "燃料庫"
+
+msgid "Gas Station"
+msgstr "ガソリンスタンド"
+
+msgid "Lighthouse"
+msgstr "灯台"
+
+msgid "Bath Water"
+msgstr "湯船"

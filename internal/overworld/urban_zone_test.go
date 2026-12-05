@@ -40,12 +40,12 @@ func TestInCore_大きい区域ほど中心が広い(t *testing.T) {
 	}, downtowns(5, 5))
 }
 
-func TestDistrictRegion_zoneAt_層の候補を区域のseedで1つ選ぶ(t *testing.T) {
+func TestDistrictSite_zoneAt_層の候補を区域のseedで1つ選ぶ(t *testing.T) {
 	t.Parallel()
 
 	town := &rawschema.District{Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers}
 	zones := func(seed uint64) []rawschema.ZoneId {
-		r := districtRegion{kind: town, w: 3, h: 3, seed: seed}
+		r := districtSite{kind: town, w: 3, h: 3, seed: seed}
 		return []rawschema.ZoneId{r.zoneAt(consts.Coord[consts.Chunk]{X: 0, Y: 0}), r.zoneAt(consts.Coord[consts.Chunk]{X: 1, Y: 1})}
 	}
 	assert.Equal(t, []rawschema.ZoneId{"residential", "downtown"}, zones(0))
@@ -117,7 +117,7 @@ func TestLotsOf_施設の深さは起点の行から測った区域の北の端�
 		{Id: "comms", Zones: []rawschema.FacilityZone{{Zone: "residential", Weight: 1000, MinSpan: 1, MinDanger: new(2)}}},
 	}}
 	cat := zoneCatalogFrom(raws)
-	r := districtRegion{kind: town, anchor: consts.Coord[consts.Chunk]{X: 0, Y: -2}, w: 2, h: 2, seed: 1}
+	r := districtSite{kind: town, anchor: consts.Coord[consts.Chunk]{X: 0, Y: -2}, w: 2, h: 2, seed: 1}
 	facilities := func(spawnRow consts.Chunk) []string {
 		got := map[string]bool{}
 		for _, l := range lotsOf(raws, cat, r, spawnRow) {
@@ -233,7 +233,7 @@ func TestRowsLayer_行の数を書いた層が南と北の端から並び残り�
 	assert.Equal(t, []int{1, 1, 0}, got(layers(0, 2), 3), "残りの層が南の端に来る")
 }
 
-func TestDistrictRegion_zoneAt_区域が割り振る地区はrawの地区の一覧に収まる(t *testing.T) {
+func TestDistrictSite_zoneAt_区域が割り振る地区はrawの地区の一覧に収まる(t *testing.T) {
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
@@ -241,7 +241,7 @@ func TestDistrictRegion_zoneAt_区域が割り振る地区はrawの地区の一�
 		got := map[rawschema.ZoneId]bool{}
 		for _, size := range d.row.Sizes {
 			for seed := range uint64(4) {
-				r := districtRegion{kind: d.row, w: consts.Chunk(size.W), h: consts.Chunk(size.H), seed: seed << zoneChoiceShift}
+				r := districtSite{kind: d.row, w: consts.Chunk(size.W), h: consts.Chunk(size.H), seed: seed << zoneChoiceShift}
 				for ly := range r.h {
 					for lx := range r.w {
 						if l := (consts.Coord[consts.Chunk]{X: lx, Y: ly}); r.waterAt(l) == nil {
@@ -259,7 +259,7 @@ func TestDistrictFence_外周を巡り門の列の南北に門を開ける(t *te
 	t.Parallel()
 
 	const w, h consts.Tile = 6, 5
-	r := districtRegion{w: 3, h: 2}
+	r := districtSite{w: 3, h: 2}
 	render := func(l consts.Coord[consts.Chunk]) []string {
 		rows := make([][]byte, h)
 		for y := range rows {

@@ -5,9 +5,10 @@ description = "商店街"
 [palette.terrain]
 "#" = "wall_plaster_1"
 "," = "ground"
-"=" = "pavement"
+"=" = "brick_beige"
 "." = "floor_wood"
 "~" = "floor_tile"
+"%" = "bath_water"
 "t" = "floor_tatami"
 
 [palette.props."+"]
@@ -93,7 +94,7 @@ tile = "floor_tile"
 id = "sink"
 
 [palette.props."V"]
-tile = "pavement"
+tile = "brick_beige"
 id = "vending_machine"
 
 [palette.props."p"]
@@ -101,17 +102,17 @@ tile = "ground"
 candidates = [{ id = "plant", weight = 1 }, { id = "bush", weight = 1 }]
 
 [palette.props."g"]
-tile = "pavement"
+tile = "brick_beige"
 id = "goods_shelf"
 lootTable = "store_goods"
 
 [palette.props."x"]
-tile = "pavement"
+tile = "brick_beige"
 candidates = [{ id = "wooden_crate", weight = 2 }, { id = "cardboard_box", weight = 1 }, { id = "garbage_bags", weight = 1 }]
 lootTable = "pantry"
 
 [palette.props."n"]
-tile = "pavement"
+tile = "brick_beige"
 id = "bench"
 
 [palette.props."S"]
@@ -132,9 +133,67 @@ tile = "floor_wood"
 id = "noren"
 
 [palette.props."N"]
-tile = "pavement"
+tile = "brick_beige"
 id = "nobori"
 
 [palette.decors."4"]
 tile = "floor_wood"
 id = "spilled_goods"
+
+[palette.props."q"]
+tile = "floor_tile"
+id = "mirror"
+
+[palette.props."d"]
+tile = "floor_tile"
+id = "chair"
+
+[palette.nested."Q"]
+tile = "floor_wood"
+chunks = [{ name = "6x4_cafe_seating", weight = 1 }]
+
+[palette.nested."D"]
+tile = "floor_wood"
+chunks = [{ name = "5x4_dispensing_room", weight = 1 }]
+
+[palette.nested."E"]
+tile = "floor_wood"
+chunks = [{ name = "6x3_book_stock", weight = 1 }]
+
+[palette.nested."F"]
+tile = "floor_wood"
+chunks = [{ name = "5x3_produce_crates", weight = 1 }]
+
+[palette.props."X"]
+tile = "floor_wood"
+id = "wooden_crate"
+lootTable = "pantry"
+
+[palette.props."O"]
+tile = "floor_wood"
+id = "cardboard_box"
+lootTable = "office_storage"
+
+[palette.props."u"]
+tile = "floor_tile"
+id = "furnace"
+
+[palette.props."v"]
+tile = "floor_wood"
+id = "shoe_cabinet"
+
+[palette.nested."A"]
+tile = "floor_wood"
+chunks = [{ name = "6x4_souvenir_floor", weight = 1 }]
+
+[palette.nested."H"]
+tile = "floor_wood"
+chunks = [{ name = "6x4_rack_aisle", weight = 1 }]
+
+[palette.nested."J"]
+tile = "floor_wood"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.nested."U"]
+tile = "floor_tile"
+chunks = [{ name = "2x2_bath_set", weight = 1 }]

@@ -1,0 +1,120 @@
+[palette]
+id = "stationschool_more_parts"
+description = "駅・学校の部屋の部品"
+
+[palette.terrain]
+"." = "floor_wood"
+"," = "floor_concrete"
+"=" = "plank_brown"
+
+[palette.props."d"]
+tile = "floor_wood"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."h"]
+tile = "floor_wood"
+id = "chair"
+
+[palette.props."W"]
+tile = "floor_wood"
+id = "whiteboard"
+
+[palette.props."L"]
+tile = "floor_wood"
+id = "locker"
+lootTable = "house_closet"
+
+[palette.props."X"]
+tile = "floor_wood"
+id = "vaulting_box"
+
+[palette.props."e"]
+tile = "floor_wood"
+id = "bench"
+
+[palette.props."F"]
+tile = "floor_wood"
+id = "futon"
+
+[palette.props."c"]
+tile = "floor_wood"
+id = "candle"
+
+[palette.props."x"]
+tile = "floor_wood"
+id = "debris"
+
+[palette.props."k"]
+tile = "floor_wood"
+id = "cardboard_box"
+lootTable = "depot_storage"
+
+[palette.props."V"]
+tile = "floor_concrete"
+id = "vending_machine"
+
+[palette.props."b"]
+tile = "floor_concrete"
+id = "bench"
+
+[palette.props."f"]
+tile = "floor_concrete"
+id = "futon"
+
+[palette.props."K"]
+tile = "floor_concrete"
+id = "cardboard_box"
+lootTable = "depot_storage"
+
+[palette.props."u"]
+tile = "floor_concrete"
+id = "debris"
+
+[palette.props."g"]
+tile = "floor_concrete"
+id = "garbage_bags"
+lootTable = "storage_box"
+
+[palette.props."p"]
+tile = "plank_brown"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."G"]
+tile = "plank_brown"
+id = "flag_pot"
+
+[palette.props."Z"]
+tile = "plank_brown"
+id = "futon"
+
+[palette.props."C"]
+tile = "plank_brown"
+id = "prop_chair"
+
+[palette.decors."5"]
+tile = "floor_wood"
+id = "scattered_papers"
+
+[palette.decors."3"]
+tile = "floor_wood"
+id = "fallen_books"
+
+[palette.decors."7"]
+tile = "floor_wood"
+id = "clothes_pile"
+
+[palette.decors."8"]
+tile = "floor_concrete"
+id = "spilled_goods"
+
+[palette.items."o"]
+itemGroup = "office_goods"
+tile = "floor_wood"
+chance = 50
+
+[palette.items."O"]
+itemGroup = "household_goods"
+tile = "floor_concrete"
+chance = 50

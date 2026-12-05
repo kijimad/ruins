@@ -1571,12 +1571,37 @@
 
 [[districts]]
   fence = "fence"
+  id = "launch_site"
+  landmark = "launch_pad"
+  name = "Launch Site"
+  once = true
+  pattern = "rows"
+  separation = 2
+  spacing = 6
+  street = "road"
+  streetEnemies = "2d4"
+  verge = "grass_green"
+
+  [[districts.layers]]
+    zones = ["launch_pads"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["launch_gate"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
+[[districts]]
+  fence = "fence"
   id = "lab_campus"
   landmark = "lab_main"
   name = "Research Campus"
   pattern = "rows"
   separation = 4
-  spacing = 30
+  spacing = 12
   street = "road"
   streetEnemies = "1d6"
   verge = "grass_green"
@@ -1609,7 +1634,7 @@
   name = "Military Base"
   pattern = "rows"
   separation = 4
-  spacing = 36
+  spacing = 12
   street = "road"
   streetEnemies = "2d4"
   verge = "grass_green"
@@ -1642,7 +1667,7 @@
   name = "Power Plant"
   pattern = "rings"
   separation = 4
-  spacing = 40
+  spacing = 13
   street = "road"
   streetEnemies = "1d6"
 
@@ -1668,7 +1693,7 @@
   name = "Lakeside"
   pattern = "rings"
   separation = 4
-  spacing = 45
+  spacing = 13
   streetEnemies = "1d2"
 
   [[districts.layers]]
@@ -1693,6 +1718,487 @@
   [[districts.sizes]]
     h = 7
     w = 7
+    weight = 1
+
+[[districts]]
+  fence = "fence"
+  id = "school"
+  landmark = "classroom_wing"
+  name = "School"
+  pattern = "rows"
+  separation = 2
+  spacing = 7
+  street = "pavement"
+  streetEnemies = "1d3"
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["school_gate"]
+
+  [[districts.layers]]
+    zones = ["school_grounds"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
+  [[districts.sizes]]
+    h = 3
+    w = 4
+    weight = 1
+
+[[districts]]
+  id = "station"
+  landmark = "station_building"
+  name = "Station Front"
+  pattern = "rows"
+  separation = 2
+  spacing = 7
+  street = "brick_gray"
+  streetEnemies = "1d4"
+
+  [[districts.layers]]
+    zones = ["station_plaza"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["station_track"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
+[[districts]]
+  id = "onsen"
+  landmark = "ryokan"
+  name = "Hot Spring Town"
+  pattern = "rows"
+  separation = 2
+  spacing = 6
+  street = "brick_gray"
+  streetEnemies = "1d4"
+
+  [[districts.layers]]
+    zones = ["onsen_street"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["onsen_inns"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
+[[districts]]
+  id = "lumber_camp"
+  landmark = "sawmill"
+  name = "Lumber Camp"
+  pattern = "rows"
+  separation = 2
+  spacing = 9
+  street = "dirt"
+  streetEnemies = "1d3"
+
+  [[districts.layers]]
+    zones = ["lumber_yard"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["lumber_quarters"]
+
+  [[districts.sizes]]
+    h = 2
+    w = 2
+    weight = 1
+
+  [[districts.sizes]]
+    h = 2
+    w = 3
+    weight = 1
+
+[[districts]]
+  id = "hospital_block"
+  landmark = "hospital"
+  name = "Hospital Block"
+  pattern = "rows"
+  separation = 2
+  spacing = 11
+  street = "brick_gray"
+  streetEnemies = "1d4"
+
+  [[districts.layers]]
+    zones = ["hospital_grounds"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["hospital_front"]
+
+  [[districts.sizes]]
+    h = 2
+    w = 2
+    weight = 1
+
+  [[districts.sizes]]
+    h = 2
+    w = 3
+    weight = 1
+
+[[districts]]
+  id = "civic_center"
+  landmark = "police_station"
+  name = "Civic Center"
+  pattern = "rows"
+  separation = 2
+  spacing = 11
+  street = "brick_gray"
+  streetEnemies = "1d4"
+
+  [[districts.layers]]
+    zones = ["civic_offices"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["civic_front"]
+
+  [[districts.sizes]]
+    h = 2
+    w = 3
+    weight = 1
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
+[[districts]]
+  id = "retail_park"
+  landmark = "home_center"
+  name = "Retail Park"
+  pattern = "rows"
+  separation = 2
+  spacing = 11
+  street = "pavement"
+  streetEnemies = "1d4"
+
+  [[districts.layers]]
+    zones = ["retail_stores"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["retail_lot"]
+
+  [[districts.sizes]]
+    h = 2
+    w = 2
+    weight = 1
+
+  [[districts.sizes]]
+    h = 2
+    w = 3
+    weight = 1
+
+[[districts]]
+  id = "harbor"
+  landmark = "ferry_terminal"
+  name = "Harbor"
+  pattern = "rows"
+  separation = 2
+  spacing = 11
+  street = "pavement"
+  streetEnemies = "1d4"
+
+  [[districts.layers]]
+    zones = ["harbor_docks"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["harbor_market"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
+  [[districts.sizes]]
+    h = 3
+    w = 4
+    weight = 1
+
+[[districts]]
+  fence = "fence"
+  id = "factory_zone"
+  landmark = "steel_mill"
+  name = "Factory Zone"
+  pattern = "rows"
+  separation = 2
+  spacing = 11
+  street = "road"
+  streetEnemies = "1d6"
+  verge = "grass_green"
+
+  [[districts.layers]]
+    zones = ["factory_floor"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["factory_gate"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
+  [[districts.sizes]]
+    h = 3
+    w = 4
+    weight = 1
+
+[[districts]]
+  fence = "fence"
+  id = "oil_terminal"
+  landmark = "pump_house"
+  name = "Oil Terminal"
+  pattern = "rows"
+  separation = 2
+  spacing = 11
+  street = "road"
+  streetEnemies = "1d4"
+  verge = "grass_green"
+
+  [[districts.layers]]
+    zones = ["tank_yard"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["terminal_gate"]
+
+  [[districts.sizes]]
+    h = 2
+    w = 2
+    weight = 1
+
+  [[districts.sizes]]
+    h = 2
+    w = 3
+    weight = 1
+
+[[districts]]
+  id = "quarry"
+  landmark = "crusher"
+  name = "Quarry"
+  pattern = "rows"
+  separation = 2
+  spacing = 11
+  street = "dirt"
+  streetEnemies = "1d4"
+
+  [[districts.layers]]
+    zones = ["quarry_floor"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["quarry_works"]
+
+  [[districts.sizes]]
+    h = 2
+    w = 2
+    weight = 1
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
+[[districts]]
+  id = "ski_resort"
+  landmark = "ski_lodge"
+  name = "Ski Resort"
+  pattern = "rows"
+  separation = 2
+  spacing = 12
+  street = "pavement"
+  streetEnemies = "1d4"
+
+  [[districts.layers]]
+    zones = ["ski_slopes"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["ski_base"]
+
+  [[districts.sizes]]
+    h = 2
+    w = 2
+    weight = 1
+
+  [[districts.sizes]]
+    h = 2
+    w = 3
+    weight = 1
+
+[[districts]]
+  fence = "fence"
+  id = "dam"
+  landmark = "dam_wall"
+  name = "Dam"
+  pattern = "rows"
+  separation = 2
+  spacing = 12
+  street = "road"
+  streetEnemies = "1d4"
+  verge = "grass_green"
+
+  [[districts.layers]]
+    zones = ["dam_crest"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["dam_works"]
+
+  [[districts.sizes]]
+    h = 2
+    w = 3
+    weight = 1
+
+[[districts]]
+  fence = "fence"
+  id = "prison"
+  landmark = "cell_block"
+  name = "Prison"
+  pattern = "rows"
+  separation = 2
+  spacing = 13
+  street = "road"
+  streetEnemies = "2d3"
+  verge = "grass_green"
+
+  [[districts.layers]]
+    zones = ["prison_inner"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["prison_gate"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
+[[districts]]
+  fence = "fence"
+  id = "observatory"
+  landmark = "radar_dome"
+  name = "Observatory"
+  pattern = "rows"
+  separation = 2
+  spacing = 9
+  street = "road"
+  streetEnemies = "1d6"
+  verge = "grass_green"
+
+  [[districts.layers]]
+    zones = ["observatory_site"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["observatory_gate"]
+
+  [[districts.sizes]]
+    h = 2
+    w = 2
+    weight = 1
+
+  [[districts.sizes]]
+    h = 2
+    w = 3
+    weight = 1
+
+[[districts]]
+  id = "ice_field"
+  name = "Ice Field"
+  pattern = "rows"
+  separation = 2
+  spacing = 9
+  streetEnemies = "2d3"
+
+  [[districts.layers]]
+    zones = ["ice_sheet"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["ice_edge"]
+
+  [[districts.sizes]]
+    h = 2
+    w = 2
+    weight = 1
+
+  [[districts.sizes]]
+    h = 2
+    w = 3
+    weight = 1
+
+[[districts]]
+  fence = "fence"
+  id = "farm"
+  landmark = "farm_barn"
+  name = "Farm"
+  pattern = "rows"
+  separation = 2
+  spacing = 9
+  street = "dirt"
+  streetEnemies = "1d2"
+
+  [[districts.layers]]
+    zones = ["farm_field"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["farm_yard"]
+
+  [[districts.sizes]]
+    h = 2
+    w = 2
+    weight = 2
+
+  [[districts.sizes]]
+    h = 2
+    w = 3
+    weight = 1
+
+  [[districts.sizes]]
+    h = 3
+    w = 3
+    weight = 1
+
+[[districts]]
+  id = "shopping_street"
+  landmark = "public_bath"
+  name = "Shopping Street"
+  pattern = "rows"
+  separation = 2
+  spacing = 9
+  street = "brick_beige"
+  streetEnemies = "1d3"
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["arcade"]
+
+  [[districts.layers]]
+    zones = ["arcade"]
+
+  [[districts.sizes]]
+    h = 3
+    w = 2
+    weight = 1
+
+  [[districts.sizes]]
+    h = 4
+    w = 2
     weight = 1
 
 [[districts]]
@@ -1728,144 +2234,6 @@
   [[districts.sizes]]
     h = 5
     w = 5
-    weight = 1
-
-[[districts]]
-  fence = "fence"
-  id = "farm"
-  landmark = "farmhouse"
-  name = "Farm"
-  pattern = "rows"
-  separation = 2
-  spacing = 12
-  street = "dirt"
-  streetEnemies = "1d2"
-
-  [[districts.layers]]
-    zones = ["farm_field"]
-
-  [[districts.layers]]
-    rows = 1
-    zones = ["farm_yard"]
-
-  [[districts.sizes]]
-    h = 2
-    w = 2
-    weight = 2
-
-  [[districts.sizes]]
-    h = 2
-    w = 3
-    weight = 1
-
-  [[districts.sizes]]
-    h = 3
-    w = 3
-    weight = 1
-
-[[districts]]
-  id = "shopping_street"
-  landmark = "public_bath"
-  maxDanger = 20
-  name = "Shopping Street"
-  pattern = "rows"
-  separation = 2
-  spacing = 9
-  street = "pavement"
-  streetEnemies = "1d3"
-
-  [[districts.layers]]
-    rows = 1
-    zones = ["arcade"]
-
-  [[districts.layers]]
-    zones = ["arcade"]
-
-  [[districts.sizes]]
-    h = 3
-    w = 2
-    weight = 1
-
-  [[districts.sizes]]
-    h = 4
-    w = 2
-    weight = 1
-
-[[districts]]
-  fence = "fence"
-  id = "school"
-  landmark = "classroom_wing"
-  maxDanger = 24
-  minDanger = 5
-  name = "School"
-  pattern = "rows"
-  separation = 2
-  spacing = 7
-  street = "pavement"
-  streetEnemies = "1d3"
-
-  [[districts.layers]]
-    rows = 1
-    zones = ["school_gate"]
-
-  [[districts.layers]]
-    zones = ["school_grounds"]
-
-  [[districts.sizes]]
-    h = 3
-    w = 3
-    weight = 1
-
-  [[districts.sizes]]
-    h = 3
-    w = 4
-    weight = 1
-
-[[districts]]
-  id = "station"
-  landmark = "station_building"
-  maxDanger = 31
-  minDanger = 12
-  name = "Station Front"
-  pattern = "rows"
-  separation = 2
-  spacing = 7
-  street = "pavement"
-  streetEnemies = "1d4"
-
-  [[districts.layers]]
-    zones = ["station_plaza"]
-
-  [[districts.layers]]
-    rows = 1
-    zones = ["station_track"]
-
-  [[districts.sizes]]
-    h = 3
-    w = 3
-    weight = 1
-
-[[districts]]
-  id = "onsen"
-  landmark = "ryokan"
-  minDanger = 20
-  name = "Hot Spring Town"
-  pattern = "rows"
-  separation = 2
-  spacing = 6
-  street = "pavement"
-  streetEnemies = "1d4"
-
-  [[districts.layers]]
-    zones = ["onsen_street"]
-
-  [[districts.layers]]
-    rows = 1
-    zones = ["onsen_inns"]
-
-  [[districts.sizes]]
-    h = 3
-    w = 3
     weight = 1
 
 [[doorSteps]]
@@ -4102,6 +4470,11 @@
   lootedChance = 30
 
   [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "farm_yard"
+
+  [[facilities.zones]]
     minSpan = 2
     weight = 50
     zone = "residential"
@@ -4114,7 +4487,13 @@
 [[facilities]]
   enemyTable = "store_enemies"
   id = "store"
+  interior = "hall"
   lootedChance = 80
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 2
@@ -4134,7 +4513,23 @@
 [[facilities]]
   enemyTable = "office_enemies"
   id = "office"
+  interior = "rooms"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
+
+  [[facilities.footprints]]
+    h = 2
+    w = 1
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 2
+    w = 2
+    weight = 1
 
   [[facilities.zones]]
     minSpan = 2
@@ -4149,7 +4544,13 @@
 [[facilities]]
   enemyTable = "depot_enemies"
   id = "depot"
+  interior = "hall"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 2
@@ -4159,7 +4560,13 @@
 [[facilities]]
   enemyTable = "antique_enemies"
   id = "antique"
+  interior = "rooms"
   lootedChance = 50
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 3
@@ -4174,7 +4581,23 @@
 [[facilities]]
   enemyTable = "clinic_enemies"
   id = "clinic"
+  interior = "rooms"
   lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
+
+  [[facilities.footprints]]
+    h = 2
+    w = 1
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 2
+    w = 2
+    weight = 1
 
   [[facilities.zones]]
     minSpan = 3
@@ -4312,7 +4735,13 @@
 [[facilities]]
   enemyTable = "gunshop_enemies"
   id = "gunshop"
+  interior = "rooms"
   lootedChance = 60
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 3
@@ -4332,7 +4761,23 @@
 [[facilities]]
   enemyTable = "comms_enemies"
   id = "comms"
+  interior = "rooms"
   lootedChance = 10
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
+
+  [[facilities.footprints]]
+    h = 2
+    w = 1
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 2
+    w = 2
+    weight = 1
 
   [[facilities.zones]]
     minDanger = 6
@@ -4357,6 +4802,11 @@
     minSpan = 1
     weight = 4
     zone = "campus_quarantine"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "observatory_site"
 
 [[facilities]]
   enemyTable = "military_enemies"
@@ -4495,16 +4945,6 @@
 
 [[facilities]]
   enemyTable = "house_enemies"
-  id = "farmhouse"
-  lootedChance = 50
-
-  [[facilities.zones]]
-    minSpan = 1
-    weight = 1
-    zone = "farm_yard"
-
-[[facilities]]
-  enemyTable = "house_enemies"
   id = "farm_barn"
   lootedChance = 40
 
@@ -4593,7 +5033,13 @@
 [[facilities]]
   enemyTable = "store_enemies"
   id = "greengrocer"
+  interior = "hall"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -4603,17 +5049,39 @@
 [[facilities]]
   enemyTable = "clinic_enemies"
   id = "pharmacy"
+  interior = "rooms"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
     weight = 2
     zone = "arcade"
 
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "hospital_front"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "hospital_grounds"
+
 [[facilities]]
   enemyTable = "store_enemies"
   id = "cafe"
+  interior = "rooms"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -4623,7 +5091,13 @@
 [[facilities]]
   enemyTable = "store_enemies"
   id = "bookstore"
+  interior = "hall"
   lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -4692,7 +5166,13 @@
 [[facilities]]
   enemyTable = "clinic_enemies"
   id = "infirmary"
+  interior = "rooms"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -4712,7 +5192,13 @@
 [[facilities]]
   enemyTable = "office_enemies"
   id = "club_house"
+  interior = "rooms"
   lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -4758,7 +5244,13 @@
 [[facilities]]
   enemyTable = "depot_enemies"
   id = "bus_depot"
+  interior = "hall"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -4784,7 +5276,13 @@
 [[facilities]]
   enemyTable = "house_enemies"
   id = "minshuku"
+  interior = "rooms"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
@@ -4794,12 +5292,672 @@
 [[facilities]]
   enemyTable = "store_enemies"
   id = "souvenir_shop"
+  interior = "hall"
   lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
 
   [[facilities.zones]]
     minSpan = 1
     weight = 2
     zone = "onsen_street"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "sawmill"
+  interior = "hall"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "lumber_yard"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "log_yard"
+  lootedChance = 20
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "lumber_yard"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "workers_dorm"
+  interior = "rooms"
+  lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "lumber_quarters"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "lumber_yard"
+
+[[facilities]]
+  enemyTable = "clinic_enemies"
+  id = "hospital"
+  interior = "rooms"
+  lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 2
+    w = 2
+    weight = 2
+
+  [[facilities.footprints]]
+    h = 2
+    w = 3
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "hospital_grounds"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "police_station"
+  interior = "rooms"
+  lootedChance = 50
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 2
+    w = 2
+    weight = 2
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "civic_offices"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "fire_station"
+  interior = "hall"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "civic_offices"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "civic_front"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "city_hall"
+  interior = "rooms"
+  lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "civic_offices"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "library"
+  interior = "hall"
+  lootedChance = 20
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "civic_front"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "civic_offices"
+
+[[facilities]]
+  enemyTable = "store_enemies"
+  id = "home_center"
+  interior = "hall"
+  lootedChance = 60
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 1
+    w = 3
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "retail_stores"
+
+[[facilities]]
+  enemyTable = "store_enemies"
+  id = "supermarket"
+  interior = "hall"
+  lootedChance = 80
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 1
+    w = 3
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "retail_stores"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "retail_lot"
+
+[[facilities]]
+  enemyTable = "store_enemies"
+  id = "fish_market"
+  interior = "hall"
+  lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "harbor_market"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "harbor_docks"
+
+[[facilities]]
+  enemyTable = "depot_enemies"
+  id = "cannery"
+  interior = "hall"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "harbor_docks"
+
+[[facilities]]
+  enemyTable = "depot_enemies"
+  id = "warehouse"
+  interior = "hall"
+  lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "harbor_docks"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "factory_floor"
+
+[[facilities]]
+  enemyTable = "depot_enemies"
+  id = "ferry_terminal"
+  lootedChance = 30
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "harbor_docks"
+
+[[facilities]]
+  enemyTable = "depot_enemies"
+  id = "steel_mill"
+  interior = "hall"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 1
+    w = 3
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "factory_floor"
+
+[[facilities]]
+  enemyTable = "depot_enemies"
+  id = "chemical_plant"
+  interior = "rooms"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "factory_floor"
+
+[[facilities]]
+  enemyTable = "depot_enemies"
+  id = "auto_shop"
+  interior = "hall"
+  lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "factory_gate"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "factory_floor"
+
+[[facilities]]
+  enemyTable = "power_plant_enemies"
+  id = "tank_farm"
+  lootedChance = 20
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 3
+    zone = "tank_yard"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "terminal_gate"
+
+[[facilities]]
+  enemyTable = "power_plant_enemies"
+  id = "pump_house"
+  lootedChance = 30
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "tank_yard"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "terminal_gate"
+
+[[facilities]]
+  enemyTable = "depot_enemies"
+  id = "quarry_pit"
+  lootedChance = 10
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 3
+    zone = "quarry_floor"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "quarry_works"
+
+[[facilities]]
+  enemyTable = "depot_enemies"
+  id = "crusher"
+  lootedChance = 30
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "quarry_works"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "quarry_floor"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "ski_lodge"
+  interior = "rooms"
+  lootedChance = 40
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 2
+    w = 2
+    weight = 2
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "ski_base"
+
+[[facilities]]
+  enemyTable = "house_enemies"
+  id = "lift_station"
+  lootedChance = 20
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "ski_slopes"
+
+[[facilities]]
+  enemyTable = "store_enemies"
+  id = "rental_shop"
+  interior = "hall"
+  lootedChance = 50
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 2
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "ski_base"
+
+[[facilities]]
+  enemyTable = "power_plant_enemies"
+  id = "dam_wall"
+  lootedChance = 20
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "dam_crest"
+
+[[facilities]]
+  enemyTable = "office_enemies"
+  id = "dam_office"
+  interior = "rooms"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "dam_works"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "dam_crest"
+
+[[facilities]]
+  enemyTable = "military_enemies"
+  id = "cell_block"
+  interior = "rooms"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 1
+    w = 3
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 2
+    w = 2
+    weight = 2
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "prison_inner"
+
+[[facilities]]
+  enemyTable = "military_enemies"
+  id = "guard_tower"
+  lootedChance = 30
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "prison_gate"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "prison_inner"
+
+[[facilities]]
+  enemyTable = "military_enemies"
+  id = "prison_yard"
+  lootedChance = 10
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "prison_inner"
+
+[[facilities]]
+  enemyTable = "comms_enemies"
+  id = "weather_station"
+  lootedChance = 20
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "observatory_site"
+
+[[facilities]]
+  enemyTable = "comms_enemies"
+  id = "radar_dome"
+  lootedChance = 20
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "observatory_site"
+
+[[facilities]]
+  enemyTable = "comms_enemies"
+  id = "staff_quarters"
+  interior = "rooms"
+  lootedChance = 30
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "observatory_gate"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "observatory_site"
+
+[[facilities]]
+  enemyTable = "ruins_area"
+  id = "frozen_wreck"
+  lootedChance = 10
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "ice_sheet"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "ice_edge"
+
+[[facilities]]
+  enemyTable = "lab_enemies"
+  id = "launch_pad"
+  lootedChance = 10
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "launch_pads"
+
+[[facilities]]
+  enemyTable = "lab_enemies"
+  id = "assembly_building"
+  interior = "hall"
+  lootedChance = 20
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 1
+    w = 3
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "launch_pads"
+
+[[facilities]]
+  enemyTable = "lab_enemies"
+  id = "control_center"
+  interior = "rooms"
+  lootedChance = 20
+
+  [[facilities.footprints]]
+    h = 1
+    w = 2
+    weight = 1
+
+  [[facilities.footprints]]
+    h = 2
+    w = 2
+    weight = 1
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "launch_gate"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "launch_pads"
+
+[[facilities]]
+  enemyTable = "lab_enemies"
+  id = "fuel_depot"
+  lootedChance = 20
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "launch_gate"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "launch_pads"
+
+[[facilities]]
+  enemyTable = "store_enemies"
+  id = "gas_station"
+  lootedChance = 70
+  zones = []
+
+[[facilities]]
+  enemyTable = "ruins_area"
+  id = "lighthouse"
+  lootedChance = 30
+  zones = []
 
 [[fatigueStages]]
   canSleep = false
@@ -8582,6 +9740,35 @@
   [[itemGroups.entries]]
     id = "lamp_oil"
     pack = "1d1"
+    weight = 1
+
+[[itemGroups]]
+  id = "seafood"
+  name = "海産物"
+
+  [[itemGroups.entries]]
+    id = "smoked_fish"
+    pack = "1d2"
+    weight = 3
+
+  [[itemGroups.entries]]
+    id = "salmon"
+    pack = "1d1"
+    weight = 2
+
+  [[itemGroups.entries]]
+    id = "shrimp"
+    pack = "1d2"
+    weight = 2
+
+  [[itemGroups.entries]]
+    id = "sushi_roll"
+    pack = "1d1"
+    weight = 1
+
+  [[itemGroups.entries]]
+    id = "ration"
+    pack = "1d2"
     weight = 1
 
 [[itemTables]]
@@ -18641,18 +19828,6 @@
   value = 8
   weight = "200 g"
 
-[[landmarks]]
-  id = "abandoned_hut"
-  weight = 30
-
-[[landmarks]]
-  id = "shrine"
-  weight = 15
-
-[[landmarks]]
-  id = "temple"
-  weight = 15
-
 [[layouts]]
   id = "small_room"
   start = "rect_rooms"
@@ -18750,25 +19925,11 @@
   order = 1
 
 [[mapGlyphs]]
-  color = "amber2"
-  glyph = "t"
-  id = "farmstead"
-  name = "Farmhouse"
-  order = 2
-
-[[mapGlyphs]]
   color = "tan3"
   glyph = "x"
   id = "abandoned_hut"
   name = "Abandoned Hut"
   order = 4
-
-[[mapGlyphs]]
-  color = "olive3"
-  glyph = "f"
-  id = "farmhouse"
-  name = "Farmhouse"
-  order = 5
 
 [[mapGlyphs]]
   color = "gray6"
@@ -19119,6 +20280,279 @@
   id = "souvenir_shop"
   name = "Souvenir Shop"
   order = 59
+
+[[mapGlyphs]]
+  color = "tan3"
+  glyph = "%"
+  id = "sawmill"
+  name = "Sawmill"
+  order = 60
+
+[[mapGlyphs]]
+  color = "brown2"
+  glyph = "="
+  id = "log_yard"
+  name = "Log Yard"
+  order = 61
+
+[[mapGlyphs]]
+  color = "tan4"
+  glyph = "n"
+  id = "workers_dorm"
+  name = "Workers' Dorm"
+  order = 62
+
+[[mapGlyphs]]
+  color = "red2"
+  glyph = "+"
+  id = "hospital"
+  name = "Hospital"
+  order = 63
+
+[[mapGlyphs]]
+  color = "blue3"
+  glyph = "!"
+  id = "police_station"
+  name = "Police Station"
+  order = 64
+
+[[mapGlyphs]]
+  color = "red3"
+  glyph = "^"
+  id = "fire_station"
+  name = "Fire Station"
+  order = 65
+
+[[mapGlyphs]]
+  color = "gray6"
+  glyph = "@"
+  id = "city_hall"
+  name = "City Hall"
+  order = 66
+
+[[mapGlyphs]]
+  color = "violet3"
+  glyph = "?"
+  id = "library"
+  name = "Library"
+  order = 67
+
+[[mapGlyphs]]
+  color = "orange3"
+  glyph = "7"
+  id = "home_center"
+  name = "Home Center"
+  order = 68
+
+[[mapGlyphs]]
+  color = "green3"
+  glyph = ";"
+  id = "supermarket"
+  name = "Supermarket"
+  order = 69
+
+[[mapGlyphs]]
+  color = "cyan3"
+  glyph = "~"
+  id = "fish_market"
+  name = "Fish Market"
+  order = 70
+
+[[mapGlyphs]]
+  color = "slate3"
+  glyph = ":"
+  id = "cannery"
+  name = "Cannery"
+  order = 71
+
+[[mapGlyphs]]
+  color = "gray8"
+  glyph = "]"
+  id = "warehouse"
+  name = "Warehouse"
+  order = 72
+
+[[mapGlyphs]]
+  color = "blue2"
+  glyph = ">"
+  id = "ferry_terminal"
+  name = "Ferry Terminal"
+  order = 73
+
+[[mapGlyphs]]
+  color = "orange4"
+  glyph = "["
+  id = "steel_mill"
+  name = "Steel Mill"
+  order = 74
+
+[[mapGlyphs]]
+  color = "olive2"
+  glyph = "("
+  id = "chemical_plant"
+  name = "Chemical Plant"
+  order = 75
+
+[[mapGlyphs]]
+  color = "slate2"
+  glyph = ")"
+  id = "auto_shop"
+  name = "Auto Shop"
+  order = 76
+
+[[mapGlyphs]]
+  color = "amber3"
+  glyph = "0"
+  id = "tank_farm"
+  name = "Tank Farm"
+  order = 77
+
+[[mapGlyphs]]
+  color = "olive3"
+  glyph = "8"
+  id = "pump_house"
+  name = "Pump House"
+  order = 78
+
+[[mapGlyphs]]
+  color = "tan3"
+  glyph = "_"
+  id = "quarry_pit"
+  name = "Quarry Pit"
+  order = 79
+
+[[mapGlyphs]]
+  color = "slate4"
+  glyph = "-"
+  id = "crusher"
+  name = "Crusher"
+  order = 80
+
+[[mapGlyphs]]
+  color = "peach5"
+  glyph = "/"
+  id = "ski_lodge"
+  name = "Ski Lodge"
+  order = 81
+
+[[mapGlyphs]]
+  color = "blue4"
+  glyph = "|"
+  id = "lift_station"
+  name = "Lift Station"
+  order = 82
+
+[[mapGlyphs]]
+  color = "orange2"
+  glyph = "<"
+  id = "rental_shop"
+  name = "Rental Shop"
+  order = 83
+
+[[mapGlyphs]]
+  color = "slate3"
+  glyph = "}"
+  id = "dam_wall"
+  name = "Dam"
+  order = 84
+
+[[mapGlyphs]]
+  color = "gray6"
+  glyph = "{"
+  id = "dam_office"
+  name = "Dam Office"
+  order = 85
+
+[[mapGlyphs]]
+  color = "gray8"
+  glyph = "#"
+  id = "cell_block"
+  name = "Cell Block"
+  order = 86
+
+[[mapGlyphs]]
+  color = "brown1"
+  glyph = "1"
+  id = "guard_tower"
+  name = "Guard Tower"
+  order = 87
+
+[[mapGlyphs]]
+  color = "olive4"
+  glyph = ","
+  id = "prison_yard"
+  name = "Prison Yard"
+  order = 88
+
+[[mapGlyphs]]
+  color = "cyan3"
+  glyph = "'"
+  id = "weather_station"
+  name = "Weather Station"
+  order = 89
+
+[[mapGlyphs]]
+  color = "blue5"
+  glyph = "9"
+  id = "radar_dome"
+  name = "Radar Dome"
+  order = 90
+
+[[mapGlyphs]]
+  color = "slate2"
+  glyph = "2"
+  id = "staff_quarters"
+  name = "Staff Quarters"
+  order = 91
+
+[[mapGlyphs]]
+  color = "teal3"
+  glyph = "3"
+  id = "frozen_wreck"
+  name = "Frozen Wreck"
+  order = 92
+
+[[mapGlyphs]]
+  color = "gray1"
+  glyph = "4"
+  id = "launch_pad"
+  name = "Launch Pad"
+  order = 93
+
+[[mapGlyphs]]
+  color = "gray5"
+  glyph = "5"
+  id = "assembly_building"
+  name = "Assembly Building"
+  order = 94
+
+[[mapGlyphs]]
+  color = "indigo4"
+  glyph = "6"
+  id = "control_center"
+  name = "Control Center"
+  order = 95
+
+[[mapGlyphs]]
+  color = "amber2"
+  glyph = "`"
+  id = "fuel_depot"
+  name = "Fuel Depot"
+  order = 96
+
+[[mapGlyphs]]
+  color = "orange3"
+  glyph = "i"
+  id = "gas_station"
+  name = "Gas Station"
+  order = 97
+
+[[mapGlyphs]]
+  color = "yellow3"
+  glyph = "\\"
+  id = "lighthouse"
+  name = "Lighthouse"
+  order = 98
 
 [[materials]]
   heatPerKg = 200
@@ -23806,6 +25240,171 @@
     base = 4
     spread = 10
 
+[[regions]]
+  districts = ["lakeside", "lumber_camp", "farm", "shopping_street", "town"]
+  id = "outskirts"
+  maxDanger = 5
+  minDanger = 1
+  roadside = "roadside"
+  weight = 1
+  wild = "wild"
+
+  [[regions.landmarks]]
+    landmark = "abandoned_hut"
+    weight = 30
+
+  [[regions.landmarks]]
+    landmark = "shrine"
+    weight = 15
+
+  [[regions.landmarks]]
+    landmark = "temple"
+    weight = 15
+
+  [[regions.landmarks]]
+    landmark = "gas_station"
+    weight = 10
+
+[[regions]]
+  districts = ["school", "station", "hospital_block", "civic_center", "retail_park", "shopping_street", "town"]
+  id = "city"
+  maxDanger = 11
+  minDanger = 6
+  roadside = "roadside"
+  weight = 1
+  wild = "wild"
+
+  [[regions.landmarks]]
+    landmark = "shrine"
+    weight = 10
+
+  [[regions.landmarks]]
+    landmark = "temple"
+    weight = 10
+
+  [[regions.landmarks]]
+    landmark = "gas_station"
+    weight = 15
+
+  [[regions.landmarks]]
+    landmark = "abandoned_hut"
+    weight = 5
+
+[[regions]]
+  districts = ["lakeside", "station", "harbor", "town"]
+  id = "harbor_town"
+  maxDanger = 11
+  minDanger = 6
+  roadside = "roadside"
+  weight = 1
+  wild = "lakeshore"
+
+  [[regions.landmarks]]
+    landmark = "lighthouse"
+    weight = 10
+
+  [[regions.landmarks]]
+    landmark = "abandoned_hut"
+    weight = 10
+
+  [[regions.landmarks]]
+    landmark = "shrine"
+    weight = 5
+
+  [[regions.landmarks]]
+    landmark = "gas_station"
+    weight = 5
+
+[[regions]]
+  districts = ["power_plant", "factory_zone", "oil_terminal", "quarry", "town"]
+  id = "industrial_belt"
+  maxDanger = 17
+  minDanger = 12
+  roadside = "roadside_industrial"
+  weight = 1
+  wild = "wild_industrial"
+
+  [[regions.landmarks]]
+    landmark = "gas_station"
+    weight = 15
+
+  [[regions.landmarks]]
+    landmark = "abandoned_hut"
+    weight = 15
+
+[[regions]]
+  coldOffset = -4
+  districts = ["onsen", "ski_resort", "dam"]
+  id = "highlands"
+  maxDanger = 24
+  minDanger = 18
+  roadside = "roadside"
+  weight = 1
+  wild = "wild_highlands"
+
+  [[regions.landmarks]]
+    landmark = "abandoned_hut"
+    weight = 20
+
+  [[regions.landmarks]]
+    landmark = "shrine"
+    weight = 10
+
+[[regions]]
+  districts = ["military_base", "prison", "town"]
+  id = "garrison"
+  maxDanger = 24
+  minDanger = 18
+  roadside = "roadside"
+  weight = 1
+  wild = "wild"
+
+  [[regions.landmarks]]
+    landmark = "abandoned_hut"
+    weight = 20
+
+  [[regions.landmarks]]
+    landmark = "gas_station"
+    weight = 10
+
+[[regions]]
+  districts = ["military_base", "observatory", "ice_field"]
+  id = "frontier"
+  maxDanger = 29
+  minDanger = 25
+  roadside = "roadside_barren"
+  weight = 1
+  wild = "wild_barren"
+
+  [[regions.landmarks]]
+    landmark = "abandoned_hut"
+    weight = 1
+
+[[regions]]
+  districts = ["lab_campus"]
+  id = "research"
+  maxDanger = 35
+  minDanger = 30
+  roadside = "roadside_barren"
+  weight = 1
+  wild = "wild_barren"
+
+  [[regions.landmarks]]
+    landmark = "abandoned_hut"
+    weight = 1
+
+[[regions]]
+  districts = ["launch_site"]
+  id = "terminus"
+  minDanger = 36
+  roadside = "roadside_barren"
+  weight = 1
+  wild = "wild_barren"
+
+  [[regions.landmarks]]
+    landmark = "abandoned_hut"
+    weight = 1
+
 [[remains]]
   id = "wood_splinters"
   name = "Wood Splinters"
@@ -24229,6 +25828,531 @@
     ref = "soil_ice"
     weight = 1
 
+[[scatterZones]]
+  grassDensity = 0.08
+  ground = "dirt_tundra"
+  id = "wild_industrial"
+  lootDensity = 0.002
+  lootGroup = "junk"
+  propDensity = 0.04
+  soilDensity = 0.03
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "bush"
+    weight = 6
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "bush_dry"
+    weight = 18
+
+  [[scatterZones.entries]]
+    big = false
+    ref = ""
+    weight = 65
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "tree_a"
+    weight = 3
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "tree_b"
+    weight = 3
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "rock"
+    weight = 20
+
+  [[scatterZones.entries]]
+    big = true
+    ref = "big_tree"
+    weight = 3
+
+    [[scatterZones.entries.satellites]]
+      dx = 1
+      dy = 0
+      name = "tree_a"
+
+    [[scatterZones.entries.satellites]]
+      dx = -1
+      dy = 1
+      name = "tree_b"
+
+  [[scatterZones.grass]]
+    ref = "grass"
+    weight = 30
+
+  [[scatterZones.grass]]
+    ref = "grass_lush"
+    weight = 15
+
+  [[scatterZones.grass]]
+    ref = "grass_sprig"
+    weight = 15
+
+  [[scatterZones.grass]]
+    ref = "weeds"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dry"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dark"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dry_sprig"
+    weight = 10
+
+  [[scatterZones.soil]]
+    ref = "soil_pebbles"
+    weight = 6
+
+  [[scatterZones.soil]]
+    ref = "soil_dark"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_dry"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_crack"
+    weight = 4
+
+  [[scatterZones.soil]]
+    ref = "soil_gravel"
+    weight = 6
+
+  [[scatterZones.soil]]
+    ref = "soil_frost"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_stones"
+    weight = 2
+
+  [[scatterZones.soil]]
+    ref = "soil_ice"
+    weight = 1
+
+[[scatterZones]]
+  grassDensity = 0.05
+  ground = "dirt_tundra"
+  id = "roadside_industrial"
+  lootDensity = 0.002
+  lootGroup = "scrap_of_paper"
+  propDensity = 0.02
+  soilDensity = 0.03
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "bush"
+    weight = 8
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "bush_dry"
+    weight = 14
+
+  [[scatterZones.entries]]
+    big = false
+    ref = ""
+    weight = 70
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "tree_a"
+    weight = 2
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "tree_b"
+    weight = 2
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "rock"
+    weight = 14
+
+  [[scatterZones.grass]]
+    ref = "grass"
+    weight = 30
+
+  [[scatterZones.grass]]
+    ref = "grass_lush"
+    weight = 15
+
+  [[scatterZones.grass]]
+    ref = "grass_sprig"
+    weight = 15
+
+  [[scatterZones.grass]]
+    ref = "weeds"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dry"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dark"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dry_sprig"
+    weight = 10
+
+  [[scatterZones.soil]]
+    ref = "soil_pebbles"
+    weight = 5
+
+  [[scatterZones.soil]]
+    ref = "soil_dark"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_dry"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_crack"
+    weight = 4
+
+  [[scatterZones.soil]]
+    ref = "soil_gravel"
+    weight = 6
+
+  [[scatterZones.soil]]
+    ref = "soil_frost"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_stones"
+    weight = 2
+
+  [[scatterZones.soil]]
+    ref = "soil_ice"
+    weight = 1
+
+[[scatterZones]]
+  grassDensity = 0.12
+  ground = "dirt_tundra"
+  id = "wild_highlands"
+  lootDensity = 0.002
+  lootGroup = "junk"
+  propDensity = 0.046
+  soilDensity = 0.03
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "bush"
+    weight = 8
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "bush_dry"
+    weight = 14
+
+  [[scatterZones.entries]]
+    big = false
+    ref = ""
+    weight = 65
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "tree_a"
+    weight = 6
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "tree_b"
+    weight = 6
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "rock"
+    weight = 26
+
+  [[scatterZones.entries]]
+    big = true
+    ref = "big_tree"
+    weight = 3
+
+    [[scatterZones.entries.satellites]]
+      dx = 1
+      dy = 0
+      name = "tree_a"
+
+    [[scatterZones.entries.satellites]]
+      dx = -1
+      dy = 1
+      name = "tree_b"
+
+  [[scatterZones.grass]]
+    ref = "grass"
+    weight = 30
+
+  [[scatterZones.grass]]
+    ref = "grass_lush"
+    weight = 15
+
+  [[scatterZones.grass]]
+    ref = "grass_sprig"
+    weight = 15
+
+  [[scatterZones.grass]]
+    ref = "weeds"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dry"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dark"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dry_sprig"
+    weight = 10
+
+  [[scatterZones.soil]]
+    ref = "soil_pebbles"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_dark"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_dry"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_crack"
+    weight = 2
+
+  [[scatterZones.soil]]
+    ref = "soil_gravel"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_frost"
+    weight = 6
+
+  [[scatterZones.soil]]
+    ref = "soil_stones"
+    weight = 4
+
+  [[scatterZones.soil]]
+    ref = "soil_ice"
+    weight = 4
+
+[[scatterZones]]
+  grassDensity = 0.04
+  ground = "dirt_tundra"
+  id = "wild_barren"
+  lootDensity = 0.002
+  lootGroup = "junk"
+  propDensity = 0.025
+  soilDensity = 0.03
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "bush"
+    weight = 2
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "bush_dry"
+    weight = 10
+
+  [[scatterZones.entries]]
+    big = false
+    ref = ""
+    weight = 65
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "tree_a"
+    weight = 1
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "tree_b"
+    weight = 1
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "rock"
+    weight = 20
+
+  [[scatterZones.grass]]
+    ref = "grass"
+    weight = 30
+
+  [[scatterZones.grass]]
+    ref = "grass_lush"
+    weight = 15
+
+  [[scatterZones.grass]]
+    ref = "grass_sprig"
+    weight = 15
+
+  [[scatterZones.grass]]
+    ref = "weeds"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dry"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dark"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dry_sprig"
+    weight = 10
+
+  [[scatterZones.soil]]
+    ref = "soil_pebbles"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_dark"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_dry"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_crack"
+    weight = 2
+
+  [[scatterZones.soil]]
+    ref = "soil_gravel"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_frost"
+    weight = 8
+
+  [[scatterZones.soil]]
+    ref = "soil_stones"
+    weight = 2
+
+  [[scatterZones.soil]]
+    ref = "soil_ice"
+    weight = 8
+
+[[scatterZones]]
+  grassDensity = 0.03
+  ground = "dirt_tundra"
+  id = "roadside_barren"
+  lootDensity = 0.002
+  lootGroup = "scrap_of_paper"
+  propDensity = 0.02
+  soilDensity = 0.03
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "bush"
+    weight = 2
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "bush_dry"
+    weight = 8
+
+  [[scatterZones.entries]]
+    big = false
+    ref = ""
+    weight = 70
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "tree_a"
+    weight = 1
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "tree_b"
+    weight = 1
+
+  [[scatterZones.entries]]
+    big = false
+    ref = "rock"
+    weight = 12
+
+  [[scatterZones.grass]]
+    ref = "grass"
+    weight = 30
+
+  [[scatterZones.grass]]
+    ref = "grass_lush"
+    weight = 15
+
+  [[scatterZones.grass]]
+    ref = "grass_sprig"
+    weight = 15
+
+  [[scatterZones.grass]]
+    ref = "weeds"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dry"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dark"
+    weight = 10
+
+  [[scatterZones.grass]]
+    ref = "grass_dry_sprig"
+    weight = 10
+
+  [[scatterZones.soil]]
+    ref = "soil_pebbles"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_dark"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_dry"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_crack"
+    weight = 2
+
+  [[scatterZones.soil]]
+    ref = "soil_gravel"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_frost"
+    weight = 8
+
+  [[scatterZones.soil]]
+    ref = "soil_stones"
+    weight = 2
+
+  [[scatterZones.soil]]
+    ref = "soil_ice"
+    weight = 8
+
 [[seasons]]
   id = "spring"
   name = "Spring"
@@ -24253,11 +26377,6 @@
   facility = "house"
   id = "dwelling"
   weight = 6
-
-[[settlements]]
-  facility = "farmhouse"
-  id = "farmstead"
-  weight = 4
 
 [[shelterEffects]]
   anchorTemp = 10
@@ -25961,6 +28080,21 @@
     spriteKey = "dirt_ash"
     spriteSheetName = "tile"
 
+[[tiles]]
+  description = "湯の抜けきらない湯船。膝ほどの水は冷えきっていて、入れば濡れる"
+  id = "bath_water"
+  immersion = 0.3
+  name = "Bath Water"
+  seeThrough = true
+  shelter = "indoor"
+  water = true
+  [tiles.passable]
+    cost = 100
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "water_shallow"
+    spriteSheetName = "tile"
+
 [[timesOfDay]]
   ambientColor = "peach5"
   daylight = 0.15
@@ -26345,3 +28479,87 @@
 
 [[zones]]
   id = "onsen_inns"
+
+[[zones]]
+  id = "lumber_yard"
+
+[[zones]]
+  id = "lumber_quarters"
+
+[[zones]]
+  id = "hospital_grounds"
+
+[[zones]]
+  id = "hospital_front"
+
+[[zones]]
+  id = "civic_offices"
+
+[[zones]]
+  id = "civic_front"
+
+[[zones]]
+  id = "retail_stores"
+
+[[zones]]
+  id = "retail_lot"
+
+[[zones]]
+  id = "harbor_docks"
+
+[[zones]]
+  id = "harbor_market"
+
+[[zones]]
+  id = "factory_floor"
+
+[[zones]]
+  id = "factory_gate"
+
+[[zones]]
+  id = "tank_yard"
+
+[[zones]]
+  id = "terminal_gate"
+
+[[zones]]
+  id = "quarry_floor"
+
+[[zones]]
+  id = "quarry_works"
+
+[[zones]]
+  id = "ski_slopes"
+
+[[zones]]
+  id = "ski_base"
+
+[[zones]]
+  id = "dam_crest"
+
+[[zones]]
+  id = "dam_works"
+
+[[zones]]
+  id = "prison_inner"
+
+[[zones]]
+  id = "prison_gate"
+
+[[zones]]
+  id = "observatory_site"
+
+[[zones]]
+  id = "observatory_gate"
+
+[[zones]]
+  id = "ice_sheet"
+
+[[zones]]
+  id = "ice_edge"
+
+[[zones]]
+  id = "launch_pads"
+
+[[zones]]
+  id = "launch_gate"

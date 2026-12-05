@@ -15,7 +15,7 @@ import (
 const lakeNoiseChannel uint64 = 0x6c616b655f6e7a // "lake_nz"
 
 // waterAt は区域の中の座標 l の層が湖を描く層なら、その水面を返す。区域の外と、湖を描かない層は nil
-func (r districtRegion) waterAt(l consts.Coord[consts.Chunk]) *rawschema.DistrictWater {
+func (r districtSite) waterAt(l consts.Coord[consts.Chunk]) *rawschema.DistrictWater {
 	if !r.contains(r.anchor.Add(l)) {
 		return nil
 	}
@@ -23,7 +23,7 @@ func (r districtRegion) waterAt(l consts.Coord[consts.Chunk]) *rawschema.Distric
 }
 
 // scatterAt は区域の中の座標 l の層が撒く散布の種類を返す。区域の中の座標だけで呼ぶ
-func (r districtRegion) scatterAt(l consts.Coord[consts.Chunk]) *rawschema.EntityID {
+func (r districtSite) scatterAt(l consts.Coord[consts.Chunk]) *rawschema.EntityID {
 	return r.kind.Layers[r.layerAt(l)].Scatter
 }
 
@@ -39,7 +39,7 @@ type lakeShape struct {
 var errLakeTooSmall = errors.New("lake layer is too small for its shore wobble and beach width")
 
 // lakeShapeOf は区域 r の湖の輪郭と、区画 lots から伸ばす桟橋を返す。楕円は揺れの量と浜の幅だけ内側に取り、湖が隣の層へはみ出さず、湖の層の縁に岸の陸を残す。湖が無ければ ok=false
-func (r districtRegion) lakeShapeOf(lots []buildingLot, chunkW, chunkH consts.Tile) (lakeShape, bool, error) {
+func (r districtSite) lakeShapeOf(lots []buildingLot, chunkW, chunkH consts.Tile) (lakeShape, bool, error) {
 	var water *rawschema.DistrictWater
 	lo := consts.Coord[consts.Chunk]{X: r.w, Y: r.h}
 	var hi consts.Coord[consts.Chunk]
@@ -77,7 +77,7 @@ func (r districtRegion) lakeShapeOf(lots []buildingLot, chunkW, chunkH consts.Ti
 }
 
 // waterSide は区域の中の座標 l に接する湖の向きを、北・南・西・東の順に最初に見つけたもので返す
-func (r districtRegion) waterSide(l consts.Coord[consts.Chunk]) (consts.Coord[consts.Chunk], bool) {
+func (r districtSite) waterSide(l consts.Coord[consts.Chunk]) (consts.Coord[consts.Chunk], bool) {
 	for _, d := range []consts.Coord[consts.Chunk]{{Y: -1}, {Y: 1}, {X: -1}, {X: 1}} {
 		if r.waterAt(l.Add(d)) != nil {
 			return d, true
@@ -100,7 +100,7 @@ func quarterTurnsToward(d consts.Coord[consts.Chunk]) int {
 }
 
 // addPier は区画の入口のチャンク l に置いた施設の絵の真ん中から、接する湖の側へ幅2の桟橋を伸ばす。浅瀬を越えて pierLength だけ深い水へ入った所で止める
-func (s *lakeShape) addPier(r districtRegion, l consts.Coord[consts.Chunk], chunkW, chunkH consts.Tile) {
+func (s *lakeShape) addPier(r districtSite, l consts.Coord[consts.Chunk], chunkW, chunkH consts.Tile) {
 	d, ok := r.waterSide(l)
 	if !ok {
 		return
@@ -164,7 +164,7 @@ func (s lakeShape) tileAt(p consts.Coord[consts.Tile]) (string, bool) {
 }
 
 // renderLakeChunk はチャンク c の湖の輪郭の内側に水面と桟橋を置く。輪郭の外は下地の土を残す
-func renderLakeChunk(world w.World, g chunkGeom, r districtRegion, c consts.Coord[consts.Chunk]) error {
+func renderLakeChunk(world w.World, g chunkGeom, r districtSite, c consts.Coord[consts.Chunk]) error {
 	raws := world.Resources.RawMaster
 	shape, ok, err := r.lakeShapeOf(lotsOf(raws, zoneCatalogFrom(raws), r, spawnRowOf(world)), g.chunkW, g.chunkH)
 	if err != nil || !ok {

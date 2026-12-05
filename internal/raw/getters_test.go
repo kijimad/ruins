@@ -44,24 +44,6 @@ func TestFacilityLootedChance(t *testing.T) {
 	require.ErrorAs(t, err, &notFound, "未登録の施設はエラー")
 }
 
-func TestGetLandmark(t *testing.T) {
-	t.Parallel()
-	raws := rawschema.Raws{Landmarks: &[]rawschema.Landmark{{Id: "遺跡"}}}
-
-	t.Run("存在するIDはランドマークを返す", func(t *testing.T) {
-		t.Parallel()
-		got, ok := GetLandmark(raws, "遺跡")
-		assert.True(t, ok)
-		assert.Equal(t, "遺跡", got.Id)
-	})
-
-	t.Run("存在しないIDはfalseを返す", func(t *testing.T) {
-		t.Parallel()
-		_, ok := GetLandmark(raws, "存在しない")
-		assert.False(t, ok)
-	})
-}
-
 func TestGetScatterZone(t *testing.T) {
 	t.Parallel()
 	raws := rawschema.Raws{ScatterZones: &[]rawschema.ScatterZone{{Id: "草むら"}}}

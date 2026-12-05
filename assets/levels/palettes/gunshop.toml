@@ -4,8 +4,6 @@ description = "銃砲店"
 
 [palette.terrain]
 "#" = "wall_brick_1"
-"," = "ground"
-"=" = "pavement"
 "." = "floor_wood"
 
 [palette.props."+"]
@@ -44,10 +42,6 @@ lootTable = "office_storage"
 tile = "floor_wood"
 id = "chair"
 
-[palette.props."p"]
-tile = "ground"
-candidates = [{ id = "plant", weight = 2 }, { id = "bush", weight = 1 }]
-
 [palette.items."o"]
 itemGroup = "civilian_ammo"
 tile = "floor_wood"
@@ -57,3 +51,37 @@ repeat = [1, 2]
 [palette.beings."z"]
 tile = "floor_wood"
 chance = 30
+
+[palette.props."L"]
+tile = "floor_wood"
+id = "locker"
+lootTable = "gunshop_rack"
+
+[palette.props."b"]
+tile = "floor_wood"
+id = "work_desk"
+
+[palette.props."v"]
+tile = "floor_wood"
+id = "iron_shelf"
+
+[palette.props."G"]
+tile = "floor_wood"
+id = "wooden_sign"
+
+[palette.props."H"]
+tile = "floor_wood"
+id = "wooden_crate"
+lootTable = "ammo_crate"
+
+[palette.nested.X]
+tile = "floor_wood"
+chunks = [{ name = "5x4_gun_display", weight = 1 }]
+
+[palette.nested.Y]
+tile = "floor_wood"
+chunks = [{ name = "6x4_rack_aisle", weight = 1 }]
+
+[palette.nested.D]
+tile = "floor_wood"
+chunks = [{ name = "5x4_dock_office", weight = 1 }]

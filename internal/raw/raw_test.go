@@ -1245,6 +1245,7 @@ func TestTileShelter_実データ(t *testing.T) {
 		}
 	}
 	assert.Equal(t, map[string]rawschema.Shelter{
+		"bath_water":      rawschema.Indoor,
 		"floor":           rawschema.Indoor,
 		"floor_concrete":  rawschema.Indoor,
 		"floor_linoleum":  rawschema.Indoor,

@@ -8,6 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -78,9 +79,11 @@ func TestLandmarks_全てのランドマークの施設が施設の絵を持つ(
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	loader, err := maptemplate.FacilityTemplates()
 	require.NoError(t, err)
-	for _, lm := range raw.PtrSlice(raws.Landmarks) {
-		_, _, err := loader.FacilityChunk(lm.Id, 1)
-		require.NoError(t, err, lm.Id)
+	for _, reg := range raw.PtrSlice(raws.Regions) {
+		for _, lm := range reg.Landmarks {
+			_, _, err := loader.FacilityChunk(lm.Landmark, 1)
+			require.NoError(t, err, lm.Landmark)
+		}
 	}
 }
 
@@ -93,13 +96,15 @@ func TestLandmarks_全ての絵が余白を空けてチャンクに収まる(t *
 	chunkW, chunkH, _, _ := dungeon.DungeonOverworld.BandShape()
 	// 絵は回転して置くので、幅と高さの大きい方が短い辺に収まる必要がある
 	limit := int(min(chunkW, chunkH) - 2*landmarkMargin)
-	for _, lm := range raw.PtrSlice(raws.Landmarks) {
-		names := loader.FacilityChunkNames(lm.Id)
-		require.NotEmpty(t, names, lm.Id)
-		for _, name := range names {
-			_, _, cells, err := loader.LoadTemplateByName(name, 1)
-			require.NoError(t, err, name)
-			assert.LessOrEqual(t, max(len(cells), len(cells[0])), limit, name)
+	for _, reg := range raw.PtrSlice(raws.Regions) {
+		for _, lm := range reg.Landmarks {
+			names := loader.FacilityChunkNames(lm.Landmark)
+			require.NotEmpty(t, names, lm.Landmark)
+			for _, name := range names {
+				_, _, cells, err := loader.LoadTemplateByName(name, 1)
+				require.NoError(t, err, name)
+				assert.LessOrEqual(t, max(len(cells), len(cells[0])), limit, name)
+			}
 		}
 	}
 }
@@ -163,4 +168,12 @@ func TestLandmarkOrigins_縁から間を空けた位置だけを返す(t *testin
 		}
 	}
 	assert.Equal(t, want, got)
+}
+
+func TestLandmarkKindAt_リージョンの表が無ければ目印を置かない(t *testing.T) {
+	t.Parallel()
+
+	kind, ok := landmarkKindAt(rawschema.Raws{}, 1, consts.Coord[consts.Chunk]{X: 3, Y: -5}, 0)
+	assert.False(t, ok)
+	assert.Empty(t, kind)
 }

@@ -1,0 +1,152 @@
+[palette]
+id = "shop_parts"
+description = "店の部屋の部品"
+
+[palette.terrain]
+"%" = "floor_concrete"
+"." = "floor_linoleum"
+"_" = "floor_wood"
+
+[palette.props."H"]
+tile = "floor_concrete"
+id = "goods_shelf"
+lootTable = "store_goods"
+
+[palette.props."X"]
+tile = "floor_concrete"
+id = "wooden_crate"
+lootTable = "store_goods"
+
+[palette.props."O"]
+tile = "floor_concrete"
+id = "cardboard_box"
+lootTable = "store_goods"
+
+[palette.props."P"]
+tile = "floor_concrete"
+id = "pallet"
+
+[palette.props."x"]
+tile = "floor_concrete"
+id = "debris"
+
+[palette.props."D"]
+tile = "floor_linoleum"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."h"]
+tile = "floor_linoleum"
+id = "chair"
+
+[palette.props."L"]
+tile = "floor_linoleum"
+id = "locker"
+lootTable = "office_storage"
+
+[palette.props."S"]
+tile = "floor_linoleum"
+id = "sofa"
+
+[palette.props."B"]
+tile = "floor_linoleum"
+id = "cardboard_box"
+lootTable = "store_goods"
+
+[palette.props."g"]
+tile = "floor_linoleum"
+id = "garbage_bags"
+lootTable = "pantry"
+
+[palette.props."y"]
+tile = "floor_linoleum"
+id = "debris"
+
+[palette.props."t"]
+tile = "floor_wood"
+id = "table"
+
+[palette.props."c"]
+tile = "floor_wood"
+id = "chair"
+
+[palette.props."s"]
+tile = "floor_wood"
+id = "two_seat_sofa"
+
+[palette.props."z"]
+tile = "floor_wood"
+id = "debris"
+
+[palette.props."e"]
+tile = "floor_wood"
+id = "wreck_debris"
+
+[palette.props."m"]
+tile = "floor_wood"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
+
+[palette.props."w"]
+tile = "floor_wood"
+id = "work_desk"
+
+[palette.props."b"]
+tile = "floor_wood"
+id = "cardboard_box"
+lootTable = "medicine_shelf"
+
+[palette.props."k"]
+tile = "floor_wood"
+id = "cardboard_box"
+lootTable = "office_storage"
+
+[palette.props."K"]
+tile = "floor_wood"
+id = "bookshelf"
+lootTable = "office_storage"
+
+[palette.props."C"]
+tile = "floor_wood"
+id = "wooden_crate"
+lootTable = "pantry"
+
+[palette.props."f"]
+tile = "floor_wood"
+id = "refrigerator"
+lootTable = "pantry"
+
+[palette.decors."4"]
+tile = "floor_concrete"
+id = "spilled_goods"
+
+[palette.decors."5"]
+tile = "floor_linoleum"
+id = "scattered_papers"
+
+[palette.decors."2"]
+tile = "floor_wood"
+id = "broken_dishes"
+
+[palette.decors."3"]
+tile = "floor_wood"
+id = "fallen_books"
+
+[palette.decors."6"]
+tile = "floor_wood"
+id = "spilled_goods"
+
+[palette.decors."7"]
+tile = "floor_wood"
+id = "scattered_papers"
+
+[palette.items."o"]
+itemGroup = "food"
+tile = "floor_linoleum"
+chance = 50
+repeat = [1, 2]
+
+[palette.items."i"]
+itemGroup = "healing_item"
+tile = "floor_wood"
+chance = 40

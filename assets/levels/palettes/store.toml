@@ -84,3 +84,27 @@ repeat = [1, 2]
 [palette.beings."z"]
 tile = "floor_linoleum"
 chance = 30
+
+[palette.props."c"]
+tile = "floor_linoleum"
+id = "display_cooler"
+
+[palette.props."v"]
+tile = "floor_linoleum"
+id = "vending_machine"
+
+[palette.nested."Q"]
+tile = "floor_concrete"
+chunks = [{ name = "7x4_store_backroom", weight = 1 }]
+
+[palette.nested."E"]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_store_office", weight = 1 }]
+
+[palette.nested."A"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_rack_aisle", weight = 1 }]
+
+[palette.nested."S"]
+tile = "floor_linoleum"
+chunks = [{ name = "6x4_souvenir_floor", weight = 1 }]

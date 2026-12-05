@@ -12,15 +12,7 @@ import (
 func TestChunkExpansionGolden(t *testing.T) {
 	t.Parallel()
 
-	// 全アセットを一度にロード
-	loader := NewTemplateLoader()
-	err := loader.RegisterAllPalettes([]string{"levels/palettes"})
-	require.NoError(t, err)
-	err = loader.RegisterAllChunks([]string{
-		"levels/chunks",
-		"levels/facilities",
-		"levels/layouts",
-	})
+	loader, err := FacilityTemplates()
 	require.NoError(t, err)
 
 	g := goldie.New(

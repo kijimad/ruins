@@ -59,6 +59,8 @@ var (
 	errChunkNotFound = errors.New("chunk not found")
 	// errPaletteNotFound は指定名のパレットが登録されていないときに返す
 	errPaletteNotFound = errors.New("palette not found")
+	// errPaletteCharOverlap は1枚の絵が重ねる2つのパレットが同じ文字を持つときに返す
+	errPaletteCharOverlap = errors.New("palettes share a char")
 	// errNoChunkCandidate は選択できるチャンク候補がないときに返す
 	errNoChunkCandidate = errors.New("chunk candidates are empty or total weight is 0")
 	// errExpansionDepthExceeded はチャンク展開の深さが上限を超えたときに返す
@@ -265,17 +267,21 @@ func NewTemplateLoader() *TemplateLoader {
 	}
 }
 
-// FacilityTemplates は施設の絵、部品、パレットを読み込んだ loader を返す。資材は埋め込みで実行中に変わらないので、読み込みは1度だけ行う
+// FacilityTemplates は施設の絵、部品、パレットを読み込んだ loader を返す。資材は埋め込みで実行中に変わらないので、読み込みは1度だけ行う。
+// 返す loader は全ての呼び手で共有するので、RegisterChunk や RegisterPalette で書き足さず、返った絵の中身も書き換えない
 func FacilityTemplates() (*TemplateLoader, error) {
 	return loadFacilityTemplates()
 }
 
 var loadFacilityTemplates = sync.OnceValues(func() (*TemplateLoader, error) {
 	l := NewTemplateLoader()
-	if err := l.RegisterAllChunks([]string{"levels/chunks", "levels/facilities", "levels/layouts"}); err != nil {
+	if err := l.registerAllChunks([]string{"levels/chunks", "levels/facilities", "levels/layouts"}); err != nil {
 		return nil, err
 	}
-	if err := l.RegisterAllPalettes([]string{"levels/palettes"}); err != nil {
+	if err := l.registerAllPalettes([]string{"levels/palettes"}); err != nil {
+		return nil, err
+	}
+	if err := l.validatePalettesDisjoint(); err != nil {
 		return nil, err
 	}
 	return l, nil
@@ -425,9 +431,9 @@ func (t *ChunkTemplate) GetCharAt(x, y int) (string, error) {
 	return string(lines[y][x]), nil
 }
 
-// LoadChunk はチャンク定義を読み込んでキャッシュする
+// loadChunk はチャンク定義を読み込んでキャッシュする
 // 同じ名前のチャンクが複数ある場合、すべて登録される（バリエーション）
-func (l *TemplateLoader) LoadChunk(path string) error {
+func (l *TemplateLoader) loadChunk(path string) error {
 	templates, err := l.LoadFile(path)
 	if err != nil {
 		return fmt.Errorf("failed to read chunk: %w", err)
@@ -576,8 +582,8 @@ func (l *TemplateLoader) RegisterPalette(p *Palette) {
 	l.paletteCache[p.ID] = p
 }
 
-// RegisterAllChunks は指定されたディレクトリ配下のすべての.tomlファイルをチャンクとして登録する
-func (l *TemplateLoader) RegisterAllChunks(directories []string) error {
+// registerAllChunks は指定されたディレクトリ配下のすべての.tomlファイルをチャンクとして登録する
+func (l *TemplateLoader) registerAllChunks(directories []string) error {
 	for _, dir := range directories {
 		entries, err := fs.ReadDir(assets.FS, dir)
 		if err != nil {
@@ -590,7 +596,7 @@ func (l *TemplateLoader) RegisterAllChunks(directories []string) error {
 			}
 
 			path := dir + "/" + entry.Name()
-			if err := l.LoadChunk(path); err != nil {
+			if err := l.loadChunk(path); err != nil {
 				return err
 			}
 		}
@@ -599,8 +605,8 @@ func (l *TemplateLoader) RegisterAllChunks(directories []string) error {
 	return nil
 }
 
-// RegisterAllPalettes は指定されたディレクトリ配下のすべての.tomlファイルをパレットとして登録する
-func (l *TemplateLoader) RegisterAllPalettes(directories []string) error {
+// registerAllPalettes は指定されたディレクトリ配下のすべての.tomlファイルをパレットとして登録する
+func (l *TemplateLoader) registerAllPalettes(directories []string) error {
 	paletteLoader := NewPaletteLoader()
 
 	for _, dir := range directories {
@@ -627,6 +633,34 @@ func (l *TemplateLoader) RegisterAllPalettes(directories []string) error {
 	return nil
 }
 
+// validatePalettesDisjoint は、絵ごとに重ねるパレットどうしが同じ文字を持たないことを検証する。
+// 重ねる順で文字の意味が変わらないよう、1つの文字は1つのパレットだけが定める。
+// 床の戦利品を家具に重ねる文字は、同じパレットの中で書く
+func (l *TemplateLoader) validatePalettesDisjoint() error {
+	var errs []error
+	for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {
+		for _, c := range l.chunkCache[name] {
+			owner := map[string]string{}
+			for _, id := range c.Palettes {
+				p, ok := l.paletteCache[id]
+				if !ok {
+					errs = append(errs, fmt.Errorf("chunk %s: %w: '%s'", name, errPaletteNotFound, id))
+					continue
+				}
+				for _, char := range slices.Sorted(slices.Values(p.chars())) {
+					other, ok := owner[char]
+					if !ok {
+						owner[char] = id
+						continue
+					}
+					errs = append(errs, fmt.Errorf("chunk %s: %w: %q in %s and %s", name, errPaletteCharOverlap, char, other, id))
+				}
+			}
+		}
+	}
+	return errors.Join(errs...)
+}
+
 // LoadTemplateByName はテンプレート名で展開済みテンプレートとパレットと解決済みセル配列を取得する。
 // 同じ名前のバリエーションが複数ある場合、重み付きランダム選択する。
 // 各チャンクは自身のパレットで独立に解決する
@@ -649,7 +683,7 @@ func (l *TemplateLoader) LoadTemplateByName(name string, seed uint64) (*ChunkTem
 	for _, paletteName := range templateCopy.Palettes {
 		palette, ok := l.paletteCache[paletteName]
 		if !ok {
-			return nil, nil, nil, fmt.Errorf("%w: '%s'; register it in advance with RegisterAllPalettes", errPaletteNotFound, paletteName)
+			return nil, nil, nil, fmt.Errorf("%w: '%s'; register it in advance with RegisterPalette", errPaletteNotFound, paletteName)
 		}
 		palettes = append(palettes, palette)
 	}

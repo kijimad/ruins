@@ -115,6 +115,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 | status | Document | Progress | tags |
 |---|---|---|---|
 | draft | [装備に防水と防風を持たせ、天候の冷えを装備で防げるようにする](docs/design/261204235124.md) | 0/12 | gamedesign, item |
+| draft | [建物の中を奥へ進みたくなる地図にする](docs/design/261205112913.md) | 0/9 | worldgen, gamedesign |
 
 
 ## References

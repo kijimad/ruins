@@ -1,0 +1,108 @@
+[palette]
+id = "lighthouse"
+description = "灯台"
+
+[palette.terrain]
+"#" = "wall_stone_1"
+"W" = "wall_stone_1"
+"," = "ground"
+"=" = "pavement"
+"-" = "road"
+":" = "water_shallow"
+"%" = "water_deep"
+"." = "floor_concrete"
+"_" = "floor_wood"
+
+[palette.props."+"]
+tile = "floor_concrete"
+id = "door"
+
+[palette.props."/"]
+tile = "floor_wood"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_concrete"
+id = "window"
+
+[palette.props."v"]
+tile = "floor_wood"
+id = "window"
+
+[palette.props."L"]
+tile = "floor_concrete"
+id = "lantern"
+
+[palette.props."G"]
+tile = "floor_concrete"
+id = "gauge_machine"
+
+[palette.props."l"]
+tile = "floor_concrete"
+id = "locker"
+lootTable = "power_fuel"
+
+[palette.props."X"]
+tile = "floor_concrete"
+id = "wooden_crate"
+lootTable = "power_fuel"
+
+[palette.props."b"]
+tile = "floor_wood"
+id = "bed"
+
+[palette.props."o"]
+tile = "floor_wood"
+id = "closet"
+lootTable = "house_closet"
+
+[palette.props."a"]
+tile = "floor_wood"
+id = "table"
+
+[palette.props."h"]
+tile = "floor_wood"
+id = "chair"
+
+[palette.props."K"]
+tile = "floor_wood"
+id = "kitchen_sink"
+
+[palette.props."F"]
+tile = "floor_wood"
+id = "refrigerator"
+lootTable = "pantry"
+
+[palette.props."d"]
+tile = "floor_wood"
+id = "dish_shelf"
+lootTable = "house_kitchen"
+
+[palette.props."O"]
+tile = "pavement"
+id = "old_lamp"
+
+[palette.props."r"]
+tile = "ground"
+id = "rock"
+
+[palette.props."B"]
+tile = "ground"
+id = "barrel"
+lootTable = "pantry"
+
+[palette.beings."z"]
+tile = "floor_concrete"
+chance = 30
+
+[palette.nested."Q"]
+tile = "floor_wood"
+chunks = [{ name = "3x3_house_bed_set", weight = 1 }]
+
+[palette.nested."N"]
+tile = "floor_wood"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.nested."T"]
+tile = "floor_wood"
+chunks = [{ name = "3x3_house_dining_set", weight = 1 }]

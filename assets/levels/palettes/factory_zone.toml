@@ -1,0 +1,221 @@
+[palette]
+id = "factory_zone"
+description = "工場地帯"
+
+[palette.terrain]
+"#" = "wall_concrete_3"
+"." = "floor_concrete"
+"_" = "floor_linoleum"
+"~" = "floor_tile"
+
+[palette.props."+"]
+tile = "floor_concrete"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_concrete"
+id = "window"
+
+[palette.props."U"]
+tile = "floor_concrete"
+id = "furnace"
+
+[palette.props."M"]
+tile = "floor_concrete"
+id = "gauge_machine"
+
+[palette.props."m"]
+tile = "floor_concrete"
+id = "mixer"
+
+[palette.props."g"]
+tile = "floor_concrete"
+candidates = [{ id = "generator_green", weight = 1 }, { id = "generator_yellow", weight = 1 }]
+
+[palette.props."c"]
+tile = "floor_concrete"
+id = "control_panel"
+lootTable = "power_control"
+
+[palette.props."E"]
+tile = "floor_concrete"
+id = "electric_locker"
+
+[palette.props."I"]
+tile = "floor_concrete"
+id = "iron_shelf"
+
+[palette.props."R"]
+tile = "floor_concrete"
+id = "goods_shelf"
+lootTable = "depot_storage"
+
+[palette.props."X"]
+tile = "floor_concrete"
+id = "wooden_crate"
+lootTable = "depot_storage"
+
+[palette.props."C"]
+tile = "floor_concrete"
+id = "cardboard_box"
+lootTable = "storage_box"
+
+[palette.props."J"]
+tile = "floor_concrete"
+id = "drawer_chest"
+lootTable = "farm_barn"
+
+[palette.props."L"]
+tile = "floor_concrete"
+id = "locker"
+lootTable = "office_storage"
+
+[palette.props."Y"]
+tile = "floor_concrete"
+id = "work_desk"
+
+[palette.props."h"]
+tile = "floor_concrete"
+id = "chair"
+
+[palette.props."F"]
+tile = "floor_concrete"
+id = "forklift"
+
+[palette.props."p"]
+tile = "floor_concrete"
+id = "pallet"
+
+[palette.props."r"]
+tile = "floor_concrete"
+id = "rubble"
+
+[palette.props."x"]
+tile = "floor_concrete"
+id = "debris"
+
+[palette.props."H"]
+tile = "floor_concrete"
+id = "wreck_debris"
+
+[palette.props."s"]
+tile = "floor_concrete"
+id = "cage"
+
+[palette.props."B"]
+tile = "floor_concrete"
+candidates = [{ id = "red_drum", weight = 1 }, { id = "green_drum", weight = 1 }, { id = "white_barrel", weight = 1 }]
+
+[palette.props."P"]
+tile = "floor_concrete"
+id = "poison_barrel"
+
+[palette.props."D"]
+tile = "floor_linoleum"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."d"]
+tile = "floor_linoleum"
+id = "chair"
+
+[palette.props."l"]
+tile = "floor_linoleum"
+id = "locker"
+lootTable = "office_storage"
+
+[palette.props."n"]
+tile = "floor_linoleum"
+id = "bench"
+
+[palette.props."v"]
+tile = "floor_linoleum"
+id = "vending_machine"
+
+[palette.props."S"]
+tile = "floor_linoleum"
+id = "server_rack"
+
+[palette.props."G"]
+tile = "floor_linoleum"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
+
+[palette.props."K"]
+tile = "floor_linoleum"
+id = "kitchen_sink"
+
+[palette.props."a"]
+tile = "floor_linoleum"
+id = "table"
+
+[palette.props."T"]
+tile = "floor_linoleum"
+id = "reception_counter"
+
+[palette.props."t"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.props."k"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.nested."W"]
+tile = "floor_linoleum"
+chunks = [{ name = "2x1_desk_set", weight = 1 }]
+
+[palette.nested."N"]
+tile = "floor_linoleum"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.items."i"]
+itemGroup = "industrial_materials"
+tile = "floor_concrete"
+chance = 40
+repeat = [1, 2]
+
+[palette.items."u"]
+itemGroup = "fuel"
+tile = "floor_concrete"
+chance = 40
+
+[palette.beings."z"]
+tile = "floor_concrete"
+chance = 35
+
+[palette.beings."Z"]
+tile = "floor_linoleum"
+chance = 35
+
+[palette.nested."1"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_rack_aisle", weight = 1 }]
+
+[palette.nested."2"]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_dock_office", weight = 1 }]
+
+[palette.nested."4"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_machine_line", weight = 1 }]
+
+[palette.nested."5"]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_locker_room", weight = 1 }]
+
+[palette.nested."6"]
+tile = "floor_linoleum"
+chunks = [{ name = "6x4_lab_bench", weight = 1 }]
+
+[palette.nested."7"]
+tile = "floor_concrete"
+chunks = [{ name = "7x4_garage_bay", weight = 1 }]
+
+[palette.nested."8"]
+tile = "floor_linoleum"
+chunks = [{ name = "7x4_open_office", weight = 1 }]
+
+[palette.nested."9"]
+tile = "floor_tile"
+chunks = [{ name = "6x4_server_racks", weight = 1 }]

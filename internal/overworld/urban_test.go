@@ -73,13 +73,13 @@ func TestNewChunkGen_市街地の断片は生成順に依存しない(t *testing
 	t.Parallel()
 
 	const chunkW, chunkH consts.Tile = 24, 24
-	const window = 16 // 区域のリージョン1つぶん
+	const window = 16 // 区域の枠1つぶん
 	const runSeed uint64 = 77
 
 	build := func(reverse bool) (map[gc.GridElement]string, []consts.Coord[consts.Tile], []string) {
 		world := testutil.InitTestWorld(t)
 		gen := overworld.NewChunkGen(world, runSeed, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField)
-		// 区域は Y 方向のリージョンに並ぶので Y 方向に生成する
+		// 区域は Y 方向の枠に並ぶので Y 方向に生成する
 		for i := range window {
 			y := i
 			if reverse {
@@ -96,7 +96,7 @@ func TestNewChunkGen_市街地の断片は生成順に依存しない(t *testing
 	assert.Equal(t, tilesA, tilesB, "全タイルの SpriteKey は生成順に依存しない")
 	assert.Equal(t, enemiesA, enemiesB, "敵の配置は生成順に依存しない")
 	assert.Equal(t, namedA, namedB, "内装propやNPCを含む全配置が生成順に依存しない")
-	assert.NotEmpty(t, enemiesA, "リージョン内に市街地の敵が存在する")
+	assert.NotEmpty(t, enemiesA, "枠の中に市街地の敵が存在する")
 }
 
 // TestNewChunkGen_市街地に敵が湧き帯へ束縛される は、市街地の敵がオーバーワールド帯へ
@@ -107,7 +107,7 @@ func TestNewChunkGen_市街地に敵が湧き帯へ束縛される(t *testing.T)
 	const chunkW, chunkH consts.Tile = 24, 24
 	world := testutil.InitTestWorld(t)
 	gen := overworld.NewChunkGen(world, 77, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField)
-	for i := range 16 {
+	for i := range 32 {
 		require.NoError(t, gen(consts.Coord[consts.Chunk]{Y: consts.Chunk(i)}, 0, consts.Tile(i)*chunkH))
 	}
 

@@ -15,10 +15,10 @@ map = """
 #ttttttt#..#ttttttt#
 #########..#########
 #~~~~~~~#..#ttttttt#
-#~bbbb~~#..#tBttBtt#
-#~bbbb~~#..#ttttZtt#
+#~%%%%~~#..#tBttBtt#
+#~%%%%~~#..#ttttZtt#
 #~~~~~s~+..+tttattt#
-#~~~~~~~#..#ttttttt#
+#~qd~dq~#..#ttttttt#
 #~~~~~~~#..#ttttttc#
 #########..#########
 #..fK...+..+..h..L.#
@@ -44,14 +44,884 @@ map = """
 #.......#..#ttttttt#
 #########..#########
 #~~~~~~~#..........+
-#~bbbb~~+..........+
-#~bbbb~~####+#######
+#~%%%%~~+..........+
+#~%%%%~~####+#######
 #~~~~~s~#tZtttttttt#
-#~~~~~~~#ttBttBtttt#
+#~qd~dq~#ttBttBtttt#
 #~~~~~~~#tttatZttct#
-#~~~~~~~#tttttttttt#
+#~qd~dq~#tttttttttt#
 #~~~~~~~#ttBttBtttt#
 #~~~~~~~#tttttttttt#
 #~~~~~~~#ttttttttct#
 ####################
+"""
+
+[[chunk]]
+name = "20x20_minshuku_home_deadend"
+facility = "minshuku"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#Attttt#S---#J_____#
+#tttttt#----#______#
+#tttttt+----#______#
+#tttttt#.Y.r#______#
+#tttttt#....+______#
+########....#______#
+#Attttt#....########
+#tttttt#....#tEtttt#
+#tttttt+....#tttttt#
+#tttttt#....+tttttt#
+#tttttt#..z.#tttttt#
+########....#tttttt#
+#~~~~~~+....########
+#~%%%%~#....#..N...#
+#~%%%%~#.o..#......#
+#~~~~~~#....+......#
+#~d~d~~#....#......#
+#Tqsqs~#....#L....L#
+####################
+"""
+
+[[chunk]]
+name = "20x20_minshuku_guest_deadend"
+facility = "minshuku"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#T~~#s~q#..#L.....L#
+#~~~#~~~#..#.......#
+##+###+##..####+####
+#..................#
+#.........z........#
+####+####..####+####
+#ttttttt#..#ttttttt#
+#tAttttt#..#tAttttt#
+#ttttttt#..#ttttttt#
+#ttttttt#..#ttttttt#
+#ttttttt#..#ttttttt#
+#ttttttt#..#ttttttt#
+#########++#########
+#cttttttttttttttttc#
+#ttttttEttttttttttt#
+#tttttttttttttttttt#
+#tttttttttttttttttt#
+#ZZttttttttttttttZZ#
+####################
+"""
+
+[[chunk]]
+name = "20x20_minshuku_front_corner"
+facility = "minshuku"
+edges = { north = "door", east = "door", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#cttttt#S---#J_____#
+#tttttt+----#______#
+#tttttt#----#______#
+#tttttt#.Y.r#______#
+#tttttt#....+______#
+#Ettttt#....#______#
+#tttttt#....#______#
+#tttttt#....########
+#tttttt#...........+
+#tttttt#......o...z+
+#tttttt#...........#
+#########+#####+####
+#~~~~~~#~~~T#......#
+#~%%%%~#~~~~#......#
+#~%%%%~+~~~~#.X....#
+#~~~~~~#~sqs#......#
+#~d~d~~#~~~~#......#
+#qsqs~~#~~~~#....L.#
+####################
+"""
+
+[[chunk]]
+name = "20x20_minshuku_bath_corner"
+facility = "minshuku"
+edges = { north = "door", east = "door", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#J_____L#--#ttttttt#
+#_______#--#tAttttt#
+#_______#..#ttttttt#
+#_______#..+ttttttt#
+#_______#..#ttttttt#
+#_______+..#ttttttc#
+#_______#..#ttttttt#
+#########..#########
+#..................+
+#.........z........+
+####+#########+#####
+#~~~~~~~~~#tttttttt#
+#~~~~~~~~~#tttttttt#
+#~%%%%%~~~#ttAttttt#
+#~%%%%%~~~#tttttttt#
+#~%%%%%~~~#tttttttt#
+#~~~~~~~~~#tttttttt#
+#qsdqsd~~T#ttttttcc#
+####################
+"""
+
+[[chunk]]
+name = "20x20_minshuku_wing_straight"
+facility = "minshuku"
+edges = { north = "door", east = "wall", south = "door", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#Atttttc#..#T~~~~sq#
+#ttttttt#..#~~~~~~~#
+#ttttttt+..+~~~~~~~#
+#ttttttt#..#~~~~~~~#
+#ttttttt#..#T~~~~sq#
+#########..#########
+#ttttttt#..#tAttttc#
+#tEttttt#..#ttttttt#
+#ttttttt+..+ttttttt#
+#ttttttt#..#ttttttt#
+#ttttttt#..#ttttttt#
+#########..#########
+#J______#..#..N....#
+#_______#..#.......#
+#_______+..+.......#
+#_______#..#.......#
+#_______#.z#.......#
+#_______#..#L.....L#
+#########++#########
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_closed"
+facility = "souvenir_shop"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#G.......YY.......G#
+#G................G#
+#G.M........M.....G#
+#G................G#
+#G................G#
+#G................G#
+#..................#
+#..................#
+#......kkkR........#
+#.......o..........#
+#..................#
+####+#######+#######
+#xx..nnx.#........K#
+#x.......#........f#
+#........#.........#
+#x.......#...h.....#
+#xx......#....z....#
+#xxnnx...#L.......L#
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_floor_end"
+facility = "souvenir_shop"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#..................#
+#..................#
+#GG..............GG#
+#..................#
+#...M.......M......#
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#......kkkkkk......#
+#.........o........#
+#..................#
+#..................#
+#..GGGG....GGGG....#
+#..................#
+#..................#
+#..................#
+#GGGGGG..z...GGGGGG#
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_store_end"
+facility = "souvenir_shop"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#..................#
+#..................#
+#G...M............G#
+#G................G#
+#G................G#
+#G................G#
+#..................#
+#..................#
+####+#######+#######
+#x...n.x.#.....K.f.#
+#........#.........#
+#xx......#..h......#
+#n.......#.........#
+#........#.........#
+#xx..nn..#.....z...#
+#........#.........#
+#x.......#.........#
+#n.......#L........#
+#xxnnxxn.#L.......L#
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_entry_side"
+facility = "souvenir_shop"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#........YY.........
+#GGGG...............
+#...................
+#..M.........M......
+#...................
+#...................
+#...................
+#...................
+#..kkkR.............
+#.....o.............
+#...................
+#G.......M..........
+#G..................
+#G..................
+#G..................
+#G..................
+#...................
+#G...GGGG....o......
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_store_side"
+facility = "souvenir_shop"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#xxn..#..YY.........
+#.....#..........GG.
+#x....#.M...........
+#n....#.............
+#.....#.............
+#x....#.............
+#.....#.............
+#xx...#..kkkkR......
+#.....#....o........
+#n....#.............
+#.....#.M...........
+#x....#.............
+#.....+.............
+#xx...#.............
+#.....#.............
+#n.L..#.............
+#.....#......z......
+#xxnn.#GGGGGG.......
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_tasting_through"
+facility = "souvenir_shop"
+edges = { north = "door", east = "wall", south = "open", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#G.......YY.......G#
+#G................G#
+#G..M.......M.....G#
+#G................G#
+#G................G#
+#G................G#
+#..................#
+#.......kkkk.......#
+#.......o..R.......#
+#..................#
+#..M.........M.....#
+#..................#
+#..................#
+#..................#
+#..................#
+#G................G#
+#G................G#
+#..................#
+#..................#
+"""
+
+[[chunk]]
+name = "20x20_ryokan_banquet_deadend"
+facility = "ryokan"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#ttttttt#..#~~~~~~~#
+#ttttttt#..#~%%%%%~#
+#tZZZZtt#..#~%%%%%~#
+#taaaatt+..#~%%%%%~#
+#tZZZZtt#..#~~~~~~~#
+#ttttttt#..#Q~~~~~~#
+#cttttte#..#~~~~~~~#
+#ttttttt#..+~~~~~~s#
+#########..#########
+#..................#
+#.r..v.....h.h..o..#
+###+####+#####+#####
+#tttt#tttt#tttttttt#
+#tWtt#Wttt#tAtttttt#
+#tttt#tttt#tttttttt#
+#tttt#tttt#tttttttt#
+#tttt#tttt#tttttttt#
+#cttt#ttte#tttttttc#
+####################
+"""
+
+[[chunk]]
+name = "20x20_ryokan_greatbath_deadend"
+facility = "ryokan"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#Attttt#S..#ttttttt#
+#tttttt#...#tAttttt#
+#tttttt#...+ttttttt#
+#tttttt+...#ttttttt#
+#ctttte#...#ttttttc#
+########...#########
+#..........v.......#
+#.h.h..............#
+#####+#######+######
+#~~~~~~~~~~~~~~~~~~#
+#~%%%%%%%%%%%%%%~~~#
+#~%%%%%%%%%%%%%%~q~#
+#~%%%%%%%%%%%%%%~d~#
+#~%%%%%%%%%%%%%%~q~#
+#~~~~~~~~~~~~~~~~d~#
+#~Q~~~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~s~~~#
+#~~~~~~~~~~~~~~~~~~#
+####################
+"""
+
+[[chunk]]
+name = "20x20_ryokan_ring_deadend"
+facility = "ryokan"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#.r......z.........#
+#.#######+########.#
+#.#ttttttt#~~~~~~#.#
+#.#tAttttt#~%%%%~#.#
+#.#ttttttt#~%%%%~#.#
+#.#ttttttt#~%%%%~#.#
+#.#ttttttt#~~~~~~#.#
+#.#ctttttc#Q~~~~~#.#
+#.#########~~~~~~+.#
+#.#########~~~~~s#.#
+#.################.#
+#.#ttttttt#tttttt#.#
+#.#tWttttt#ttWttt#.#
+#.+ttttttt#tttttt+.#
+#.#ttttttt#tttttt#.#
+#.#cttttte#ttttcc#.#
+#.################.#
+#.......o..........#
+####################
+"""
+
+[[chunk]]
+name = "20x20_ryokan_lobby_corner"
+facility = "ryokan"
+edges = { north = "door", east = "door", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#tttttt#...........#
+#Attttt#...........#
+#tttttt#..rrrrr....#
+#tttttt+...........#
+#tttttt#.....v.....#
+#cttttt#...........#
+###########...h.h..#
+#~~~~~~~~~#........#
+#~%%%%%%~~+........+
+#~%%%%%%~~#........+
+#~%%%%%%~~#........#
+#~%%%%%%~~#####+####
+#~~~~~~~~~#tttttttt#
+#Q~~~~~~~~#tAtttttt#
+#~~~~~~~~~#tttttttt#
+#~~~~~~~~~#tttttttt#
+#~~~~~~~s~#tttttttt#
+#~~~~~~~~~#cttttttc#
+####################
+"""
+
+[[chunk]]
+name = "20x20_ryokan_lounge_corner"
+facility = "ryokan"
+edges = { north = "door", east = "door", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#ttttttt#..#ttttttt#
+#tttWttt#..#tWttttt#
+#ttttttt+..+ttttttt#
+#ttttttt#..#ttttttt#
+#ctttttc#..#cttttte#
+#########..#########
+#..................#
+#.uu.....o.........#
+#..............v...+
+#..................+
+#####+#######+######
+#~~~~~~~~~~~#______#
+#~%%%%%%%~~~#_J____#
+#~%%%%%%%~q~#______#
+#~%%%%%%%~d~#______#
+#~~~~~~~~~q~#______#
+#Q~~~~~~~~d~#______#
+#~~~~~~~~s~~#f_____#
+####################
+"""
+
+[[chunk]]
+name = "20x20_ryokan_suite_corner"
+facility = "ryokan"
+edges = { north = "door", east = "door", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#~~~~~~~#..#ttttttt#
+#~%%%%%~#..#tAttttt#
+#~%%%%%~#..#ttttttt#
+#~%%%%%~#..+ttttttt#
+#~~~~~~~#..#ttttttt#
+#Q~~~~~~+..#ttttttc#
+#~~~~~~s#..#########
+#########..........#
+#S.......r.........+
+#........r..h.h....+
+##########+#########
+#tttttttttttttttttt#
+#tttttttttttttttttt#
+#ttWtttttttttAttttt#
+#tttttttttttttttttt#
+#ttttttttZZtttttttt#
+#tttttttZaaZttttttt#
+#ctttttttZZttttteec#
+####################
+"""
+
+[[chunk]]
+name = "20x20_minshuku_irori_deadend"
+facility = "minshuku"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#S----------------x#
+#------------------#
+#--------z---------#
+###+#####++#########
+#tttt#tttttttt#J___#
+#Wttt#tttttttt#____#
+#tttt#tttZZttt+____#
+#tttt#ttZFFZtt#____#
+#tttt#tttZZttt######
+#tttt#tttttttt#~~sT#
+#ctte#tttttttt+~~~~#
+######cttttttc######
+#######+####+#######
+#----------#~~~~~~~#
+#-N--------#~%%%%~~#
+#----------#~%%%%~~#
+#x--------x#Q~~~~~~#
+#xx-------x#~~~~~s~#
+####################
+"""
+
+[[chunk]]
+name = "20x20_minshuku_split_deadend"
+facility = "minshuku"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#ttttttt#..#J_____L#
+#tAttttt#..#_______#
+#ttttttt+..+_______#
+#ttttttt#..#_______#
+#ttttttt#..#____f__#
+#ctttttc#..#########
+#########..........#
+#S.......z.........#
+###+######+#####+###
+#~~~~~~#ttttt#.....#
+#~%%%%~#tWttt#.X...#
+#~%%%%~#ttttt#.....#
+#~%%%%~#ttttt#.....#
+#~~~~~~#ttttt#.....#
+#Q~~~~~#ttttt#.....#
+#~~~~~~#ttttt#.N...#
+#~~~~~~#ttttt#.....#
+#~~~s~~#cttte#L...L#
+####################
+"""
+
+[[chunk]]
+name = "20x20_minshuku_engawa_corner"
+facility = "minshuku"
+edges = { north = "door", east = "door", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#J______#..........#
+#_______+..........#
+#_______#########..#
+#_______#ttttttt#..#
+#__f____#tAttttt+..#
+#_______#ttttttt#..#
+#########ttttttt#..#
+#ttttttt#cttttte#..#
+#ttttttt#########..+
+#tWttttt+ttttttt+..+
+#ttttttt#ttWtttt#..#
+#ttttttt#ttttttt#..#
+#cttttte#ttttttc#..#
+#################..#
+#~~~~~~~~~~~~~~~#..#
+#~%%%%%%%~Q~~~~~+..#
+#~%%%%%%%~~~~~~~#..#
+#~~~~~~~~~~~~~s~#..#
+####################
+"""
+
+[[chunk]]
+name = "20x20_minshuku_store_corner"
+facility = "minshuku"
+edges = { north = "door", east = "door", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#....#............G#
+#X...#............G#
+#....+....rrR......#
+#....#............G#
+#L..L#..M.........G#
+######.............#
+#S.................#
+#..................#
+#.................z+
+#..................+
+####+#######+####+##
+#~~~~~~#ttttttt#___#
+#~%%%%~#tAttttt#___#
+#~%%%%~#ttttttt#_f_#
+#~~~~~~#ttttttt#___#
+#Q~~~~~#ttttttt#K__#
+#~~~~~s#ttttttt#___#
+#~~~~~T#cttttte#___#
+####################
+"""
+
+[[chunk]]
+name = "20x20_minshuku_detour_straight"
+facility = "minshuku"
+edges = { north = "door", east = "wall", south = "door", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#S.......z........S#
+#..................#
+#..#########+#######
+#..#ttttte#tttttttt#
+#..#Attttt#tAtttttt#
+#..+tttttt#tttttttt#
+#..#tttttt#tttttttt#
+#..#tttttt#ttttttct#
+#..#################
+#..#~~~~~~~#ttttttt#
+#..#~%%%%~~#tttWttt#
+#..+~%%%%~~#ttttttt#
+#..#Q~~~~~~#ttttttt#
+#..#~~~~~s~#ttttttc#
+#..#########+#######
+#..................#
+#.N.......z....x...#
+#.................L#
+#########++#########
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_stockroom_deadend"
+facility = "souvenir_shop"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#GGGG.......#x.n..x#
+#...........#......#
+#..M........#.O....#
+#...........+......#
+#...........#......#
+#...........#......#
+#G..........#n....x#
+#G..........########
+#G.................#
+#G.....kkkR........#
+#..........o.......#
+#G.................#
+#G.....M...........#
+#G.................#
+#..................#
+#G.................#
+#G.................#
+#GGGGG...GGGGGG..z.#
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_tearoom_deadend"
+facility = "souvenir_shop"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#G.......YY.......G#
+#G..M.............G#
+#G................G#
+#G.........kkkR...G#
+#G..........o.....G#
+#.................G#
+#######..###########
+#xxn..#..#.........#
+#.....#..#.C.......#
+#x....+..+.........#
+#.....#..#.........#
+#n....#..#.........#
+#.....#..#.........#
+#xx...#..#....K..f.#
+#.....#..#.........#
+#x..n.#..#.........#
+#.....#..#h.h......#
+#xx.L.#.z#L.......K#
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_narrow_deadend"
+facility = "souvenir_shop"
+edges = { north = "door", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#J____#..YY..#x.nx.#
+#_____#G....G#.....#
+#_____#G....G#n....#
+#_____#......#.....#
+#__f__+......+.....#
+#_____#G....G#x....#
+#######G....G#xx..n#
+#.....#......#######
+#X....#G....G#~~~~T#
+#.....+......+~~~~s#
+#.....#G....G#~~~~~#
+#....L#G....G#######
+#######......#n...x#
+#xx..n#..kkR.#.....#
+#.....+......+.....#
+#x....#..o...#..x..#
+#.....#......#.....#
+#xxn..#.z...K#xx..n#
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_alcove_end"
+facility = "souvenir_shop"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#..................#
+#..................#
+#G................G#
+#G......kkkk......G#
+#G......k..k......G#
+#G......kRok......G#
+#G................G#
+#..................#
+#...M..............#
+#..................#
+#..................#
+#..................#
+###.######.#####.###
+#.....#......#.....#
+#G...G#G....G#G...G#
+#G...G#G....G#G...G#
+#G...G#G....G#G...G#
+#.....#......#.....#
+#GGGGG#GGGGGG#GGGGG#
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_backoffice_end"
+facility = "souvenir_shop"
+edges = { north = "open", east = "wall", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#..................#
+#..................#
+#GGGGGG.....########
+#...........#xxn.xx#
+#..M........#......#
+#...........+......#
+#...........#x....n#
+#...........#......#
+#....kkkR...#xx..x.#
+#.......o...#......#
+#...........#n...xx#
+#G..........####+###
+#G..........#......#
+#G..........#.O....#
+#G..........#......#
+#G..........#......#
+#...........#......#
+#..GGGG.....#......#
+#.........z.#L....L#
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_cafe_side"
+facility = "souvenir_shop"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#J_____#.YY.........
+#______#............
+#______#...M........
+#______+............
+#__f___#............
+########............
+#...................
+#.C.................
+#...................
+#.........kkkR......
+#...................
+#...................
+#.C.........M.......
+#...................
+#...................
+#...................
+#...................
+#GGGG.......GGGG....
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_backyard_side"
+facility = "souvenir_shop"
+edges = { north = "door", east = "open", south = "wall", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#G.......YY.........
+#G..................
+#G...M..............
+#G..................
+#G..................
+#G..................
+#.......kkkkR.......
+#..........o........
+#########+####......
+#.......#....#......
+#.O.....#....#......
+#.......#..x.#......
+#.......+....#..G...
+#......L#..n.#..G...
+#########x...#..G...
+#~~~~~~~#....#......
+#T~~~s~~+....#......
+#~~~~~~~#xx.n#GGGG..
+####################
+"""
+
+[[chunk]]
+name = "20x20_souvenir_shop_bays_through"
+facility = "souvenir_shop"
+edges = { north = "door", east = "wall", south = "open", west = "wall" }
+weight = 100
+palettes = ["onsen"]
+map = """
+#########++#########
+#G.......YY.......G#
+#GGGG..........GGGG#
+#..................#
+#GGGG..........GGGG#
+#..................#
+#GGGG...kkR....GGGG#
+#..................#
+######........######
+#x..n#........#....#
+#....#.M......#..L.#
+#x...+........+....#
+#....#........#h...#
+#xxn.#........#.K.f#
+######........######
+#..................#
+#GG..............GG#
+#..................#
+#..................#
+#..................#
 """

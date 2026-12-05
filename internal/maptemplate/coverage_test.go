@@ -1,6 +1,7 @@
 package maptemplate
 
 import (
+	"fmt"
 	"io/fs"
 	"math/rand/v2"
 	"strings"
@@ -155,26 +156,26 @@ map = " "
 	require.ErrorIs(t, err, errMapRowEmpty)
 }
 
-func TestTemplateLoader_LoadChunk_存在しないファイルはエラー(t *testing.T) {
+func TestTemplateLoader_loadChunk_存在しないファイルはエラー(t *testing.T) {
 	t.Parallel()
 	loader := NewTemplateLoader()
-	err := loader.LoadChunk("levels/chunks/nonexistent.toml")
+	err := loader.loadChunk("levels/chunks/nonexistent.toml")
 
 	require.ErrorIs(t, err, fs.ErrNotExist)
 }
 
-func TestTemplateLoader_RegisterAllChunks_存在しないディレクトリはエラー(t *testing.T) {
+func TestTemplateLoader_registerAllChunks_存在しないディレクトリはエラー(t *testing.T) {
 	t.Parallel()
 	loader := NewTemplateLoader()
-	err := loader.RegisterAllChunks([]string{"levels/nonexistent_dir"})
+	err := loader.registerAllChunks([]string{"levels/nonexistent_dir"})
 
 	require.ErrorIs(t, err, fs.ErrNotExist)
 }
 
-func TestTemplateLoader_RegisterAllPalettes_存在しないディレクトリはエラー(t *testing.T) {
+func TestTemplateLoader_registerAllPalettes_存在しないディレクトリはエラー(t *testing.T) {
 	t.Parallel()
 	loader := NewTemplateLoader()
-	err := loader.RegisterAllPalettes([]string{"levels/nonexistent_dir"})
+	err := loader.registerAllPalettes([]string{"levels/nonexistent_dir"})
 
 	require.ErrorIs(t, err, fs.ErrNotExist)
 }
@@ -193,6 +194,65 @@ func TestTemplateLoader_LoadTemplateByName_未登録パレット参照はエラ�
 	_, _, _, err := loader.LoadTemplateByName("3x1_room", 0)
 
 	require.ErrorIs(t, err, errPaletteNotFound)
+}
+
+func TestTemplateLoader_validatePalettesDisjoint(t *testing.T) {
+	t.Parallel()
+	// newLoader は絵ごとのパレットの並びから loader を組む。絵の名前は 3x1_a, 3x1_b の順に付ける
+	newLoader := func(chunkPalettes ...[]string) *TemplateLoader {
+		loader := NewTemplateLoader()
+		loader.RegisterPalette(&Palette{ID: "base", Terrain: map[string]string{".": "floor"}, Props: map[string]PaletteEntry{"D": {ID: "red_drum", Tile: "floor"}}})
+		loader.RegisterPalette(&Palette{ID: "other_chars", Terrain: map[string]string{",": "dirt"}})
+		loader.RegisterPalette(&Palette{ID: "same_kind", Terrain: map[string]string{".": "dirt"}})
+		loader.RegisterPalette(&Palette{ID: "cross_kind", Items: map[string]ItemEntry{"D": {ItemGroup: "food"}}})
+		loader.RegisterPalette(&Palette{ID: "third", Terrain: map[string]string{".": "grass_green"}})
+		loader.RegisterPalette(&Palette{ID: "loot_on_prop", Props: map[string]PaletteEntry{"q": {ID: "wooden_crate", Tile: "floor"}}, Items: map[string]ItemEntry{"q": {ItemGroup: "food"}}})
+		for i, palettes := range chunkPalettes {
+			loader.RegisterChunk(&ChunkTemplate{Name: fmt.Sprintf("3x1_%c", 'a'+i), Weight: 100, Size: Size{W: 3, H: 1}, Map: "...", Palettes: palettes})
+		}
+		return loader
+	}
+
+	t.Run("別の文字だけを持つパレットは重ねられる", func(t *testing.T) {
+		t.Parallel()
+		loader := newLoader([]string{"base", "other_chars"})
+		require.NoError(t, loader.validatePalettesDisjoint())
+	})
+	t.Run("1つのパレットの中で戦利品を家具に重ねた文字は重ねられる", func(t *testing.T) {
+		t.Parallel()
+		loader := newLoader([]string{"base", "loot_on_prop"})
+		require.NoError(t, loader.validatePalettesDisjoint())
+	})
+	t.Run("同じ分類の同じ文字はエラー", func(t *testing.T) {
+		t.Parallel()
+		loader := newLoader([]string{"base", "same_kind"})
+		require.ErrorIs(t, loader.validatePalettesDisjoint(), errPaletteCharOverlap)
+	})
+	t.Run("分類が違っても同じ文字はエラー", func(t *testing.T) {
+		t.Parallel()
+		loader := newLoader([]string{"base", "cross_kind"})
+		require.ErrorIs(t, loader.validatePalettesDisjoint(), errPaletteCharOverlap)
+	})
+	t.Run("同じパレットを2回並べるとエラー", func(t *testing.T) {
+		t.Parallel()
+		loader := newLoader([]string{"other_chars", "other_chars"})
+		assert.Equal(t, "chunk 3x1_a: palettes share a char: \",\" in other_chars and other_chars", loader.validatePalettesDisjoint().Error())
+	})
+	t.Run("重なりを全て絵の名前の順で返す", func(t *testing.T) {
+		t.Parallel()
+		loader := newLoader([]string{"base", "same_kind"}, []string{"base", "same_kind"})
+		assert.Equal(t, "chunk 3x1_a: palettes share a char: \".\" in base and same_kind\nchunk 3x1_b: palettes share a char: \".\" in base and same_kind", loader.validatePalettesDisjoint().Error())
+	})
+	t.Run("3つが重なると最初に定めたパレットと並べて返す", func(t *testing.T) {
+		t.Parallel()
+		loader := newLoader([]string{"base", "same_kind", "third"})
+		assert.Equal(t, "chunk 3x1_a: palettes share a char: \".\" in base and same_kind\nchunk 3x1_a: palettes share a char: \".\" in base and third", loader.validatePalettesDisjoint().Error())
+	})
+	t.Run("登録されていないパレットはエラー", func(t *testing.T) {
+		t.Parallel()
+		loader := newLoader([]string{"unregistered"})
+		require.ErrorIs(t, loader.validatePalettesDisjoint(), errPaletteNotFound)
+	})
 }
 
 func TestTemplateLoader_selectChunkByWeight_候補名が空はエラー(t *testing.T) {

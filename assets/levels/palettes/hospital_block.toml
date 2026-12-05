@@ -1,0 +1,190 @@
+[palette]
+id = "hospital_block"
+description = "病院"
+
+[palette.terrain]
+"#" = "wall_concrete_1"
+"," = "ground"
+"=" = "brick_gray"
+"." = "floor_linoleum"
+"~" = "floor_tile"
+"_" = "smooth_white"
+
+[palette.props."+"]
+tile = "floor_linoleum"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_linoleum"
+id = "window"
+
+[palette.props."Q"]
+tile = "floor_linoleum"
+id = "reception_counter"
+
+[palette.props."d"]
+tile = "floor_linoleum"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."h"]
+tile = "floor_linoleum"
+id = "chair"
+
+[palette.props."n"]
+tile = "floor_linoleum"
+id = "bench"
+
+[palette.props."b"]
+tile = "floor_linoleum"
+id = "bed"
+
+[palette.props."I"]
+tile = "floor_linoleum"
+id = "iv_stand"
+
+[palette.props."K"]
+tile = "floor_linoleum"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
+
+[palette.props."L"]
+tile = "floor_linoleum"
+id = "locker"
+lootTable = "house_closet"
+
+[palette.props."S"]
+tile = "floor_linoleum"
+id = "stretcher"
+
+[palette.props."W"]
+tile = "floor_linoleum"
+id = "wheelchair"
+
+[palette.props."P"]
+tile = "floor_linoleum"
+id = "plant"
+
+[palette.props."O"]
+tile = "smooth_white"
+id = "exam_bed"
+
+[palette.props."M"]
+tile = "smooth_white"
+id = "medical_monitor"
+
+[palette.props."i"]
+tile = "smooth_white"
+id = "iv_stand"
+
+[palette.props."k"]
+tile = "smooth_white"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
+
+[palette.props."T"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.props."s"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.props."V"]
+tile = "brick_gray"
+id = "vending_machine"
+
+[palette.props."p"]
+tile = "ground"
+candidates = [{ id = "plant", weight = 2 }, { id = "bush", weight = 1 }]
+
+[palette.items."o"]
+itemGroup = "healing_item"
+tile = "floor_linoleum"
+chance = 35
+
+[palette.beings."z"]
+tile = "floor_linoleum"
+chance = 30
+
+[palette.props."A"]
+tile = "floor_linoleum"
+id = "sofa"
+
+[palette.props."B"]
+tile = "floor_linoleum"
+id = "cardboard_box"
+lootTable = "medicine_shelf"
+
+[palette.props."c"]
+tile = "floor_linoleum"
+id = "cubicle_partition"
+
+[palette.props."D"]
+tile = "floor_linoleum"
+id = "debris"
+
+[palette.props."e"]
+tile = "floor_linoleum"
+id = "water_cooler"
+
+[palette.props."f"]
+tile = "floor_linoleum"
+id = "refrigerator"
+lootTable = "pantry"
+
+[palette.props."g"]
+tile = "floor_linoleum"
+id = "desktop_pc"
+
+[palette.props."j"]
+tile = "floor_linoleum"
+id = "iron_shelf"
+
+[palette.props."m"]
+tile = "floor_linoleum"
+id = "medical_monitor"
+
+[palette.props."r"]
+tile = "floor_linoleum"
+id = "rubble"
+
+[palette.decors."x"]
+tile = "floor_linoleum"
+id = "scattered_papers"
+
+[palette.nested.Y]
+tile = "floor_linoleum"
+chunks = [{ name = "2x1_desk_set", weight = 1 }]
+
+[palette.nested.E]
+tile = "floor_linoleum"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.props."t"]
+tile = "floor_linoleum"
+id = "table"
+
+[palette.nested."X"]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_exam_room", weight = 1 }]
+
+[palette.nested."G"]
+tile = "floor_linoleum"
+chunks = [{ name = "6x4_clinic_waiting", weight = 1 }]
+
+[palette.nested."H"]
+tile = "floor_linoleum"
+chunks = [{ name = "6x3_infirmary_beds", weight = 1 }]
+
+[palette.nested."R"]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_dispensing_room", weight = 1 }]
+
+[palette.nested."F"]
+tile = "floor_linoleum"
+chunks = [{ name = "7x4_open_office", weight = 1 }]
+
+[palette.nested."J"]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_meeting_table", weight = 1 }]

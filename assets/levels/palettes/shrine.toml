@@ -84,3 +84,52 @@ chance = 30
 itemGroup = "household_goods"
 tile = "floor_wood"
 chance = 50
+
+[palette.props."f"]
+tile = "grass_green"
+id = "fence"
+
+[palette.props."s"]
+tile = "grass_green"
+candidates = [{ id = "bush", weight = 3 }, { id = "bush_dry", weight = 1 }]
+
+[palette.props."r"]
+tile = "grass_green"
+id = "rock"
+
+[palette.props."H"]
+tile = "cobble_slate"
+id = "household_shrine"
+
+[palette.props."Y"]
+tile = "cobble_slate"
+id = "offering_box"
+
+[palette.props."Q"]
+tile = "cobble_slate"
+id = "stone_pillar"
+
+[palette.props."B"]
+tile = "floor_wood"
+id = "brazier"
+
+[palette.props."C"]
+tile = "floor_tatami"
+id = "candle"
+
+[palette.props."D"]
+tile = "floor_wood"
+id = "drawer_chest"
+lootTable = "house_closet"
+
+[palette.props."k"]
+tile = "floor_wood"
+id = "kitchen_sink"
+
+[palette.props."Z"]
+tile = "floor_tatami"
+id = "zabuton"
+
+[palette.props."n"]
+tile = "grass_green"
+id = "nobori"

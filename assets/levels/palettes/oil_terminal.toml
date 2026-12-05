@@ -1,0 +1,141 @@
+[palette]
+id = "oil_terminal"
+description = "石油基地"
+
+[palette.terrain]
+"#" = "wall_concrete_1"
+"," = "ground"
+"=" = "pavement"
+"." = "floor_concrete"
+"~" = "floor_tile"
+"-" = "road"
+
+[palette.props."+"]
+tile = "floor_concrete"
+id = "door"
+
+[palette.props."w"]
+tile = "floor_concrete"
+id = "window"
+
+[palette.props."V"]
+tile = "pavement"
+id = "white_barrel"
+
+[palette.props."M"]
+tile = "pavement"
+id = "gauge_machine"
+
+[palette.props."O"]
+tile = "pavement"
+candidates = [{ id = "red_drum", weight = 1 }, { id = "green_drum", weight = 1 }]
+
+[palette.props."Q"]
+tile = "pavement"
+id = "wooden_crate"
+lootTable = "power_fuel"
+
+[palette.props."j"]
+tile = "pavement"
+id = "pallet"
+
+[palette.props."f"]
+tile = "pavement"
+id = "fence"
+
+[palette.props."o"]
+tile = "pavement"
+id = "old_lamp"
+
+[palette.props."g"]
+tile = "floor_concrete"
+candidates = [{ id = "generator_green", weight = 1 }, { id = "generator_yellow", weight = 1 }]
+
+[palette.props."m"]
+tile = "floor_concrete"
+id = "gauge_machine"
+
+[palette.props."c"]
+tile = "floor_concrete"
+id = "control_panel"
+lootTable = "power_control"
+
+[palette.props."S"]
+tile = "floor_concrete"
+id = "server_rack"
+
+[palette.props."E"]
+tile = "floor_concrete"
+id = "electric_locker"
+
+[palette.props."L"]
+tile = "floor_concrete"
+id = "locker"
+lootTable = "power_fuel"
+
+[palette.props."X"]
+tile = "floor_concrete"
+id = "wooden_crate"
+lootTable = "power_fuel"
+
+[palette.props."Y"]
+tile = "floor_concrete"
+id = "work_desk"
+
+[palette.props."h"]
+tile = "floor_concrete"
+id = "chair"
+
+[palette.props."t"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.props."k"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.props."B"]
+tile = "floor_concrete"
+candidates = [{ id = "red_drum", weight = 1 }, { id = "green_drum", weight = 1 }]
+
+[palette.props."e"]
+tile = "ground"
+id = "rubble"
+
+[palette.props."A"]
+tile = "ground"
+id = "debris"
+
+[palette.props."q"]
+tile = "ground"
+id = "rock"
+
+[palette.props."b"]
+tile = "ground"
+id = "bush_dry"
+
+[palette.items."u"]
+itemGroup = "fuel"
+tile = "floor_concrete"
+chance = 50
+
+[palette.items."U"]
+itemGroup = "fuel"
+tile = "pavement"
+chance = 50
+
+[palette.beings."z"]
+tile = "floor_concrete"
+chance = 35
+
+[palette.beings."y"]
+tile = "pavement"
+chance = 35
+
+[palette.nested."2"]
+tile = "floor_concrete"
+chunks = [{ name = "5x4_dock_office", weight = 1 }]
+
+[palette.nested."4"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_machine_line", weight = 1 }]

@@ -4,9 +4,14 @@ description = "農場"
 
 [palette.terrain]
 "#" = "wall_wood_1"
-"," = "grass_green"
+"," = "ground"
 "=" = "dirt"
 "." = "floor_wood"
+":" = "floor_tatami"
+"%" = "floor_concrete"
+"_" = "floor_linoleum"
+"~" = "floor_tile"
+"w" = "water_shallow"
 
 [palette.props."+"]
 tile = "floor_wood"
@@ -53,19 +58,19 @@ tile = "floor_wood"
 id = "pallet"
 
 [palette.props."D"]
-tile = "grass_green"
+tile = "ground"
 candidates = [{ id = "red_drum", weight = 1 }, { id = "green_drum", weight = 1 }]
 
 [palette.props."T"]
-tile = "grass_green"
+tile = "ground"
 candidates = [{ id = "tree_a", weight = 1 }, { id = "tree_b", weight = 1 }]
 
 [palette.props."l"]
-tile = "grass_green"
+tile = "ground"
 id = "laundry"
 
 [palette.props."F"]
-tile = "grass_green"
+tile = "ground"
 id = "fence"
 
 [palette.props."v"]
@@ -73,12 +78,12 @@ tile = "dirt"
 id = "crop"
 
 [palette.props."q"]
-tile = "grass_green"
+tile = "ground"
 id = "wooden_crate"
 lootTable = "farm_barn"
 
 [palette.props."p"]
-tile = "grass_green"
+tile = "ground"
 id = "pallet"
 
 [palette.items."o"]
@@ -91,5 +96,84 @@ tile = "floor_wood"
 chance = 30
 
 [palette.beings."y"]
-tile = "grass_green"
+tile = "ground"
 chance = 30
+
+[palette.props."A"]
+tile = "floor_tatami"
+candidates = [{ id = "buddhist_altar", weight = 1 }, { id = "household_shrine", weight = 1 }]
+
+[palette.nested.L]
+tile = "floor_tatami"
+chunks = [{ name = "5x4_home_living", weight = 1 }]
+
+[palette.nested.Q]
+tile = "floor_linoleum"
+chunks = [{ name = "4x4_home_kitchen", weight = 1 }]
+
+[palette.nested.X]
+tile = "floor_wood"
+chunks = [{ name = "4x3_home_bedroom", weight = 1 }]
+
+[palette.nested.N]
+tile = "floor_wood"
+chunks = [{ name = "4x2_home_storage", weight = 1 }]
+
+[palette.nested.J]
+tile = "floor_tatami"
+chunks = [{ name = "3x3_washitsu_set", weight = 1 }]
+
+[palette.props."H"]
+tile = "floor_wood"
+id = "hearth"
+
+[palette.props."C"]
+tile = "floor_wood"
+id = "cage"
+
+[palette.props."I"]
+tile = "floor_wood"
+id = "fence"
+
+[palette.props."R"]
+tile = "ground"
+id = "rubble"
+
+[palette.props."u"]
+tile = "ground"
+id = "bush"
+
+[palette.props."g"]
+tile = "floor_concrete"
+id = "barrel"
+lootTable = "farm_barn"
+
+[palette.items."f"]
+itemGroup = "food"
+tile = "ground"
+chance = 50
+
+[palette.props."Y"]
+tile = "dirt"
+id = "garbage_bags"
+lootTable = "farm_barn"
+
+[palette.props."x"]
+tile = "floor_wood"
+id = "debris"
+
+[palette.props."O"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.nested.S]
+tile = "floor_tile"
+chunks = [{ name = "2x2_bath_set", weight = 1 }]
+
+[palette.nested.G]
+tile = "floor_concrete"
+chunks = [{ name = "7x4_garage_bay", weight = 1 }]
+
+[palette.nested.E]
+tile = "floor_linoleum"
+chunks = [{ name = "3x3_house_dining_set", weight = 1 }]

@@ -5,10 +5,13 @@ description = "温泉街"
 [palette.terrain]
 "#" = "wall_wood_3"
 "," = "ground"
-"=" = "pavement"
+"=" = "brick_gray"
 "." = "floor_wood"
 "t" = "floor_tatami"
 "~" = "floor_tile"
+"%" = "bath_water"
+"-" = "floor_concrete"
+"_" = "floor_linoleum"
 
 [palette.props."+"]
 tile = "floor_wood"
@@ -80,7 +83,7 @@ tile = "floor_wood"
 id = "chair"
 
 [palette.props."V"]
-tile = "pavement"
+tile = "brick_gray"
 id = "vending_machine"
 
 [palette.props."p"]
@@ -88,7 +91,7 @@ tile = "ground"
 candidates = [{ id = "plant", weight = 1 }, { id = "bush", weight = 1 }]
 
 [palette.props."g"]
-tile = "pavement"
+tile = "brick_gray"
 id = "goods_shelf"
 lootTable = "store_goods"
 
@@ -106,7 +109,7 @@ tile = "floor_wood"
 id = "noren"
 
 [palette.props."H"]
-tile = "pavement"
+tile = "brick_gray"
 id = "chochin"
 
 [palette.props."Z"]
@@ -120,3 +123,78 @@ id = "clothes_pile"
 [palette.nested.W]
 tile = "floor_tatami"
 chunks = [{ name = "3x3_washitsu_set", weight = 1 }]
+
+[palette.props."q"]
+tile = "floor_tile"
+id = "mirror"
+
+[palette.props."d"]
+tile = "floor_tile"
+id = "chair"
+
+[palette.props."S"]
+tile = "floor_concrete"
+id = "shoe_cabinet"
+
+[palette.props."x"]
+tile = "floor_wood"
+id = "wooden_crate"
+lootTable = "store_goods"
+
+[palette.props."n"]
+tile = "floor_wood"
+id = "cardboard_box"
+lootTable = "store_goods"
+
+[palette.nested.A]
+tile = "floor_tatami"
+chunks = [{ name = "5x4_minshuku_guest", weight = 1 }]
+
+[palette.nested.E]
+tile = "floor_tatami"
+chunks = [{ name = "5x4_home_living", weight = 1 }]
+
+[palette.nested.J]
+tile = "floor_linoleum"
+chunks = [{ name = "4x4_home_kitchen", weight = 1 }]
+
+[palette.nested.N]
+tile = "floor_wood"
+chunks = [{ name = "4x2_home_storage", weight = 1 }]
+
+[palette.nested.X]
+tile = "floor_wood"
+chunks = [{ name = "4x3_home_bedroom", weight = 1 }]
+
+[palette.nested.M]
+tile = "floor_wood"
+chunks = [{ name = "6x4_souvenir_floor", weight = 1 }]
+
+[palette.props."u"]
+tile = "floor_wood"
+id = "two_seat_sofa"
+
+[palette.props."v"]
+tile = "floor_wood"
+id = "vending_machine"
+
+[palette.props."e"]
+tile = "floor_tatami"
+id = "tansu"
+lootTable = "house_closet"
+
+[palette.props."F"]
+tile = "floor_tatami"
+id = "hearth"
+
+[palette.nested.C]
+tile = "floor_wood"
+chunks = [{ name = "6x4_cafe_seating", weight = 1 }]
+
+[palette.nested.O]
+tile = "floor_wood"
+chunks = [{ name = "5x4_store_office", weight = 1 }]
+
+[palette.nested.Q]
+tile = "floor_tile"
+chunks = [{ name = "5x2_bath_wash", weight = 1 }]

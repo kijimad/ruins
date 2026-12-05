@@ -3,6 +3,6 @@ id = 'debug'
 description = 'デバッグの町のパレット'
 
 [palette.props]
-[palette.props.D]
+[palette.props.d]
 id = 'debug_crate'
 tile = 'road'
