@@ -268,7 +268,7 @@ func NewTemplateLoader() *TemplateLoader {
 }
 
 // FacilityTemplates は施設の絵、部品、パレットを読み込んだ loader を返す。資材は埋め込みで実行中に変わらないので、読み込みは1度だけ行う。
-// 返す loader は全ての呼び手で共有するので、RegisterChunk や RegisterPalette で書き足さない
+// 返す loader は全ての呼び手で共有するので、RegisterChunk や RegisterPalette で書き足さず、返った絵の中身も書き換えない
 func FacilityTemplates() (*TemplateLoader, error) {
 	return loadFacilityTemplates()
 }

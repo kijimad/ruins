@@ -156,7 +156,7 @@ map = " "
 	require.ErrorIs(t, err, errMapRowEmpty)
 }
 
-func TestTemplateLoader_LoadChunk_存在しないファイルはエラー(t *testing.T) {
+func TestTemplateLoader_loadChunk_存在しないファイルはエラー(t *testing.T) {
 	t.Parallel()
 	loader := NewTemplateLoader()
 	err := loader.loadChunk("levels/chunks/nonexistent.toml")
