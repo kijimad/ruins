@@ -27,6 +27,23 @@ func TestSaveDataImpl_書き込みに失敗しても既存のセーブを残す(
 	assert.Equal(t, "old", string(got))
 }
 
+// TestSaveDataImpl_既存の行き先がディレクトリなら置き換えに失敗する は、一時ファイルを本来の
+// セーブファイル名へ差し替える os.Rename が、行き先が既存のディレクトリだと EISDIR で失敗することを検証する。
+func TestSaveDataImpl_既存の行き先がディレクトリなら置き換えに失敗する(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	sm, err := NewSerializationManager(WithSaveDir(dir))
+	require.NoError(t, err)
+
+	// セーブファイル名そのものをディレクトリとして塞ぎ、Rename の行き先を塞ぐ
+	require.NoError(t, os.Mkdir(filepath.Join(dir, "slot1"+saveFileExt), 0o755))
+	require.Error(t, sm.saveDataImpl("slot1", []byte("data")))
+
+	// 失敗時は一時ファイルを残さない
+	_, err = os.Stat(filepath.Join(dir, "slot1"+saveFileExt+".tmp"))
+	assert.True(t, os.IsNotExist(err), "一時ファイルは削除される")
+}
+
 func TestSaveDataImpl_上書きすると一時ファイルを残さない(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
@@ -45,4 +62,21 @@ func TestSaveDataImpl_上書きすると一時ファイルを残さない(t *tes
 	got, err := os.ReadFile(filepath.Join(dir, "slot1"+saveFileExt))
 	require.NoError(t, err)
 	assert.Equal(t, "new", string(got))
+}
+
+// TestListSavesImpl_ディレクトリは一覧から除く は、セーブディレクトリ内のサブディレクトリが、
+// 拡張子で名前が一致しても一覧に出ないことを検証する。
+func TestListSavesImpl_ディレクトリは一覧から除く(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	sm, err := NewSerializationManager(WithSaveDir(dir))
+	require.NoError(t, err)
+
+	require.NoError(t, sm.saveDataImpl("good", []byte("data")))
+	// 拡張子まで一致させたディレクトリを紛れ込ませる
+	require.NoError(t, os.Mkdir(filepath.Join(dir, "evil"+saveFileExt), 0o755))
+
+	names, err := sm.listSavesImpl()
+	require.NoError(t, err)
+	assert.Equal(t, []string{"good"}, names, "拡張子が一致してもディレクトリは一覧から除く")
 }
