@@ -369,7 +369,7 @@
 				
 				<option value="file156">github.com/kijimaD/ruins/internal/logger/logger.go (92.9%)</option>
 				
-				<option value="file157">github.com/kijimaD/ruins/internal/maingame/game.go (80.3%)</option>
+				<option value="file157">github.com/kijimaD/ruins/internal/maingame/game.go (85.5%)</option>
 				
 				<option value="file158">github.com/kijimaD/ruins/internal/maingame/renderer.go (92.3%)</option>
 				
@@ -707,15 +707,15 @@
 				
 				<option value="file325">github.com/kijimaD/ruins/internal/systems/while_on_charge.go (100.0%)</option>
 				
-				<option value="file326">github.com/kijimaD/ruins/internal/testutil/world.go (100.0%)</option>
+				<option value="file326">github.com/kijimaD/ruins/internal/testutil/testmain.go (0.0%)</option>
 				
-				<option value="file327">github.com/kijimaD/ruins/internal/vrt/golden.go (59.7%)</option>
+				<option value="file327">github.com/kijimaD/ruins/internal/testutil/world.go (100.0%)</option>
 				
-				<option value="file328">github.com/kijimaD/ruins/internal/vrt/replay/replay.go (90.5%)</option>
+				<option value="file328">github.com/kijimaD/ruins/internal/vrt/golden.go (59.7%)</option>
 				
-				<option value="file329">github.com/kijimaD/ruins/internal/vrt/state.go (0.0%)</option>
+				<option value="file329">github.com/kijimaD/ruins/internal/vrt/replay/replay.go (90.5%)</option>
 				
-				<option value="file330">github.com/kijimaD/ruins/internal/vrt/testmain.go (66.7%)</option>
+				<option value="file330">github.com/kijimaD/ruins/internal/vrt/state.go (0.0%)</option>
 				
 				<option value="file331">github.com/kijimaD/ruins/internal/widgets/entityspec/spec.go (99.4%)</option>
 				
@@ -20091,12 +20091,12 @@ func (game *MainGame) Update() error {
         <span class="cov8" title="1">game.tickPlayTime()
 </span>
         <span class="cov8" title="1">if err := game.StateMachine.Update(game.World); err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov8" title="1">return err
 </span>        }
 
         // ステートが空になったらゲームを終了
         <span class="cov8" title="1">if game.StateMachine.GetStateCount() == 0 </span>{
-                <span class="cov0" title="0">return ebiten.Termination
+                <span class="cov8" title="1">return ebiten.Termination
 </span>        }
 
         <span class="cov8" title="1">return nil</span>
@@ -20107,7 +20107,7 @@ func (game *MainGame) tickPlayTime() {
         <span class="cov8" title="1">if _, err := query.GetPlayerEntity(game.World); err != nil </span>{
                 <span class="cov8" title="1">return
 </span>        }
-        <span class="cov0" title="0">query.GetPlayTime(game.World).Tick(time.Now())</span>
+        <span class="cov8" title="1">query.GetPlayTime(game.World).Tick(time.Now())</span>
 }
 
 // Draw はゲームの描画処理を行う
@@ -20121,7 +20121,7 @@ func (game *MainGame) Draw(screen *ebiten.Image) {
 </span>
         // パフォーマンスモニターは最前面のデバッグ表示なので、ポスト処理の外で screen へ直に描く。
         <span class="cov8" title="1">if game.World.Resources.Config.ShowMonitor </span>{
-                <span class="cov0" title="0">ebitenutil.DebugPrint(screen, getPerformanceInfo())
+                <span class="cov8" title="1">ebitenutil.DebugPrint(screen, getPerformanceInfo())
 </span>        }
 }
 
@@ -54769,7 +54769,58 @@ func (sys *WhileOnChargeSystem) Update(world w.World) error {
 }
 </pre>
 		
-		<pre class="file" id="file326" style="display: none">// Package testutil はテスト用のユーティリティ関数を提供する
+		<pre class="file" id="file326" style="display: none">package testutil
+
+import (
+        "fmt"
+        "os"
+        "testing"
+
+        "github.com/hajimehoshi/ebiten/v2"
+)
+
+// testHostGame はテスト実行中にebitenグラフィックスコンテキストを維持するゲーム
+type testHostGame struct {
+        testFunc func() int
+        started  bool
+}
+
+func (g *testHostGame) Update() error {
+        <span class="cov0" title="0">if !g.started </span>{
+                <span class="cov0" title="0">g.started = true
+                go func() </span>{
+                        // ゲームループが回っている状態で、テストは別goroutineとして実行する
+                        <span class="cov0" title="0">code := g.testFunc()
+</span>                        // テスト完了後、ebitenのシャットダウン処理でEGL/X11ドライバがsegfaultすることがあるため、
+                        // テスト結果が確定した時点で即座にプロセスを終了する
+                        <span class="cov0" title="0">os.Exit(code)
+</span>                }()
+        }
+        <span class="cov0" title="0">return nil</span>
+}
+
+func (g *testHostGame) Draw(_ *ebiten.Image) {<span class="cov0" title="0"></span>}
+
+func (g *testHostGame) Layout(_, _ int) (int, int) {
+        <span class="cov0" title="0">return 1, 1
+</span>}
+
+// RunTestMain はTestMainから呼び出し、ebitenゲームループ内で全テストを実行する。
+// これにより各テスト関数で ebiten.NewImage + ReadPixels が使える。
+// gamepad初期化のEINTR回避のため、bwrapで/dev/inputを隠した環境で実行すること
+func RunTestMain(m *testing.M) int {
+        <span class="cov0" title="0">g := &amp;testHostGame{testFunc: m.Run}
+</span>        // ebiten.RunGame()はメインスレッドをブロックする。
+        <span class="cov0" title="0">if err := ebiten.RunGame(g); err != nil </span>{
+                <span class="cov0" title="0">fmt.Fprintf(os.Stderr, "RunGame failed: %v\n", err)
+                return 1
+</span>        }
+        // テストが正常完了した場合、goroutine内でos.Exitが呼ばれるためここには到達しない
+        <span class="cov0" title="0">return 0</span>
+}
+</pre>
+		
+		<pre class="file" id="file327" style="display: none">// Package testutil はテスト用のユーティリティ関数を提供する
 package testutil
 
 import (
@@ -54937,7 +54988,7 @@ func borrowUIResources(tb testing.TB) uiresource.UIResources {
 }
 </pre>
 		
-		<pre class="file" id="file327" style="display: none">package vrt
+		<pre class="file" id="file328" style="display: none">package vrt
 
 import (
         "bytes"
@@ -55167,7 +55218,7 @@ func pngPixelEqualFn(t *testing.T, toleranceRatio float64, lastDiff, lastAllowed
 }
 </pre>
 		
-		<pre class="file" id="file328" style="display: none">// Package replay は実在メニュー state を本番の MainGame ループで Action 列から駆動する。
+		<pre class="file" id="file329" style="display: none">// Package replay は実在メニュー state を本番の MainGame ループで Action 列から駆動する。
 // 本番との違いは入力の出どころだけで、キーボードから変換する代わりに Action 列をそのまま
 // 供給する。更新も描画も本番と同じ MainGame.Update・MainGame.Draw を通す。
 //
@@ -55254,7 +55305,7 @@ func actionSource(actions []inputmapper.ActionID) inputmapper.Source {
 }
 </pre>
 		
-		<pre class="file" id="file329" style="display: none">package vrt
+		<pre class="file" id="file330" style="display: none">package vrt
 
 import (
         "image"
@@ -55371,57 +55422,6 @@ func InitReplayWorld(tb testing.TB) w.World {
 </span>                }
         }
         <span class="cov0" title="0">return world</span>
-}
-</pre>
-		
-		<pre class="file" id="file330" style="display: none">package vrt
-
-import (
-        "fmt"
-        "os"
-        "testing"
-
-        "github.com/hajimehoshi/ebiten/v2"
-)
-
-// testHostGame はテスト実行中にebitenグラフィックスコンテキストを維持するゲーム
-type testHostGame struct {
-        testFunc func() int
-        started  bool
-}
-
-func (g *testHostGame) Update() error {
-        <span class="cov8" title="1">if !g.started </span>{
-                <span class="cov8" title="1">g.started = true
-                go func() </span>{
-                        // ゲームループが回っている状態で、テストは別goroutineとして実行する
-                        <span class="cov8" title="1">code := g.testFunc()
-</span>                        // テスト完了後、ebitenのシャットダウン処理でEGL/X11ドライバがsegfaultすることがあるため、
-                        // テスト結果が確定した時点で即座にプロセスを終了する
-                        <span class="cov0" title="0">os.Exit(code)
-</span>                }()
-        }
-        <span class="cov8" title="1">return nil</span>
-}
-
-func (g *testHostGame) Draw(_ *ebiten.Image) {<span class="cov8" title="1"></span>}
-
-func (g *testHostGame) Layout(_, _ int) (int, int) {
-        <span class="cov8" title="1">return 1, 1
-</span>}
-
-// RunTestMain はTestMainから呼び出し、ebitenゲームループ内で全テストを実行する。
-// これにより各テスト関数で ebiten.NewImage + ReadPixels が使える。
-// gamepad初期化のEINTR回避のため、bwrapで/dev/inputを隠した環境で実行すること
-func RunTestMain(m *testing.M) int {
-        <span class="cov8" title="1">g := &amp;testHostGame{testFunc: m.Run}
-</span>        // ebiten.RunGame()はメインスレッドをブロックする。
-        <span class="cov8" title="1">if err := ebiten.RunGame(g); err != nil </span>{
-                <span class="cov0" title="0">fmt.Fprintf(os.Stderr, "RunGame failed: %v\n", err)
-                return 1
-</span>        }
-        // テストが正常完了した場合、goroutine内でos.Exitが呼ばれるためここには到達しない
-        <span class="cov0" title="0">return 0</span>
 }
 </pre>
 		
