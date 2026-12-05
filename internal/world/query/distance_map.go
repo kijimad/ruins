@@ -93,6 +93,9 @@ func buildDistanceMap(world w.World, m *gc.DistanceMap, targets []consts.Coord[c
 		q := ActiveFilter3[gc.Prop, gc.HP, gc.GridElement](world).Without(ecs.C[gc.EnemySpawner]()).Query()
 		for q.Next() {
 			_, _, g := q.Get()
+			if !m.InBounds(g.Coord) || !m.Blocked[m.Index(g.Coord)] {
+				continue
+			}
 			id := GetEntityID(q.Entity(), world)
 			need, seen := needsTool[id]
 			if !seen {
@@ -100,10 +103,7 @@ func buildDistanceMap(world w.World, m *gc.DistanceMap, targets []consts.Coord[c
 				need = ok && raw.ToolRequired(def)
 				needsTool[id] = need
 			}
-			if need {
-				continue
-			}
-			if m.InBounds(g.Coord) && m.Blocked[m.Index(g.Coord)] {
+			if !need {
 				m.Cost[m.Index(g.Coord)] = gc.DistanceMapObstacleCost
 			}
 		}
