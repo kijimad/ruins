@@ -161,14 +161,17 @@ func TestAppendWeatherQuads(t *testing.T) {
 		}, appendWeatherQuads(nil, f, 0, 8, [3]float64{1, 1, 1}, 100, 50))
 	})
 
-	t.Run("雨は進む向きの逆へ格子の四角を階段に並べる", func(t *testing.T) {
+	t.Run("雨は進む向きの逆へ格子の四角を階段に並べ各四角の右に縁を置く", func(t *testing.T) {
 		t.Parallel()
 		f := gc.WeatherFall{Shape: rawschema.Streak, Count: 1, Speed: 10, Drift: 0}
 		x, y, k := fallPosition(0, 0, f, 100, 50)
 		n := int(10 * k * streakFrames / fallPixel)
-		want := make([]weatherQuad, 0, n)
+		want := make([]weatherQuad, 0, 2*n)
 		for j := range n {
-			want = append(want, weatherQuad{snapPixel(x), snapPixel(y - 10*k*streakFrames*float64(j)/float64(n)), fallPixel, fallPixel, streakColor})
+			sx, sy := snapPixel(x), snapPixel(y-10*k*streakFrames*float64(j)/float64(n))
+			want = append(want,
+				weatherQuad{sx + fallPixel, sy, fallPixel, fallPixel, streakShadowColor},
+				weatherQuad{sx, sy, fallPixel, fallPixel, streakColor})
 		}
 		assert.Equal(t, want, appendWeatherQuads(nil, f, 0, 0, [3]float64{1, 1, 1}, 100, 50))
 	})
