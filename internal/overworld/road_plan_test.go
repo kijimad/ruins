@@ -163,6 +163,30 @@ func TestFacingCells_全ての集落の絵は玄関を4方向へ向けられ玄�
 	}
 }
 
+func TestFenceOf(t *testing.T) {
+	t.Parallel()
+	fence := fenceOf(testutil.InitTestWorld(t).Resources.RawMaster)
+
+	tests := []struct {
+		name string
+		prop string
+		want bool
+	}{
+		{"木の柵は柵", "fence", true},
+		{"ブロック塀は柵", "block_wall", true},
+		{"有刺鉄線の柵は柵", "security_fence", true},
+		{"隣とつながる形でない扉は柵でない", "door", false},
+		{"置物の無いマスは柵でない", "", false},
+		{"raw に無い id は柵でない", "no_such_prop", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, fence(maptemplate.MapCell{Prop: tt.prop}))
+		})
+	}
+}
+
 func TestEntranceSide(t *testing.T) {
 	t.Parallel()
 	fence := fenceOf(testutil.InitTestWorld(t).Resources.RawMaster)
