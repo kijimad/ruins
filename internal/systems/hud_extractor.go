@@ -64,15 +64,16 @@ func extractGameInfo(world w.World, messageAreaHeight int) hud.GameInfoData {
 			bodyTempRatio = math.Max(0, math.Min(1, (offset-bodyTempMin)/(bodyTempMax-bodyTempMin)))
 			bodyTempVisible = true
 		}
-		if world.Components.GridElement.Has(entity) && query.GetDungeon(world) != nil {
+		if world.Components.GridElement.Has(entity) {
 			// タイルの環境を1回だけ引き、気温の表示と体温の矢印の両方に使う
 			grid := world.Components.GridElement.Get(entity)
-			env := query.TileEnvironmentAt(world, grid.X, grid.Y)
-			ambientTemp = query.AmbientTemperatureWith(world, grid.X, grid.Y, env)
-			ambientTempVisible = true
-			ambientTempColor = ambientTempDisplayColor(ambientTemp)
-			ambientShelterLabel = query.ShelterName(world, env.Shelter)
-			tempArrow = temperatureArrow(world, entity, ambientTemp)
+			if env, temp, ok := query.AmbientAt(world, grid.X, grid.Y); ok {
+				ambientTemp = temp
+				ambientTempVisible = true
+				ambientTempColor = ambientTempDisplayColor(ambientTemp)
+				ambientShelterLabel = query.ShelterName(world, env.Shelter)
+				tempArrow = temperatureArrow(world, entity, ambientTemp, env)
+			}
 		}
 	}
 
@@ -487,12 +488,12 @@ func temperatureStateBadge(world w.World, entity ecs.Entity) (hud.StatusBadge, b
 // temperatureArrow はプレイヤーの体温変化の矢印を返す。体温がほぼ変わらないときは出さない。
 // 温まると赤の上向き、冷えると青の下向き。色の濃さが変化の速さ。
 // 変化は実処理と同じ bodyTempRate を読むので、環境が変われば即座に反映される
-func temperatureArrow(world w.World, entity ecs.Entity, ambientTemp int) hud.TemperatureArrow {
+func temperatureArrow(world w.World, entity ecs.Entity, ambientTemp int, env gc.TileEnvironment) hud.TemperatureArrow {
 	if !world.Components.HealthStatus.Has(entity) {
 		return hud.TemperatureArrow{}
 	}
 
-	delta := bodyTempRateAt(world, entity, ambientTemp)
+	delta := bodyTempRateAt(world, entity, ambientTemp, env)
 
 	var dir hud.TempDirection
 	switch {

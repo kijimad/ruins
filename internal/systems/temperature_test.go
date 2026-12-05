@@ -155,7 +155,7 @@ func TestTemperatureSystem_Update(t *testing.T) {
 		// 冷やし続けると正常帯を割って低体温が付く。正常帯の幅を1ターンの冷え方で割ったターン数で付く
 		ambient, err := query.AmbientTemperatureAt(world, 0, 0)
 		require.NoError(t, err)
-		rate := calcBodyTempRate(ambient + query.CalculateEquippedInsulation(world, player).Cold)
+		rate := calcBodyTempRate(ambient + query.EffectiveInsulation(world, player, query.TileEnvironmentAt(world, 0, 0)).Cold)
 		require.Negative(t, rate)
 		var cond *gc.HealthCondition
 		for range int(math.Ceil(bodyTempColdBand/-rate)) + 1 {

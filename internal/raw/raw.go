@@ -339,6 +339,8 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 			EquipBonus:        bonus,
 			InsulationCold:    item.Wearable.InsulationCold,
 			InsulationHeat:    item.Wearable.InsulationHeat,
+			WaterproofPercent: deref(item.Wearable.WaterproofPercent),
+			WindproofPercent:  deref(item.Wearable.WindproofPercent),
 		}
 	}
 
@@ -1247,7 +1249,7 @@ var (
 func NewTileEnvDefs(raws rawschema.Raws) gc.TileEnvDefs {
 	defs := gc.TileEnvDefs{Shelters: map[rawschema.Shelter]gc.ShelterDef{}, Water: map[rawschema.WaterExposure]int{}, Foliage: map[rawschema.FoliageId]int{}}
 	for _, row := range PtrSlice(raws.ShelterEffects) {
-		defs.Shelters[row.Id] = gc.ShelterDef{Name: i18n.Msgid(row.Name), AnchorTemp: row.AnchorTemp, InfluencePercent: row.InfluencePercent, Covered: row.Covered, DaylightPercent: row.DaylightPercent}
+		defs.Shelters[row.Id] = gc.ShelterDef{Name: i18n.Msgid(row.Name), AnchorTemp: row.AnchorTemp, InfluencePercent: row.InfluencePercent, Covered: row.Covered, DaylightPercent: row.DaylightPercent, WindPercent: row.WindPercent}
 	}
 	for _, row := range PtrSlice(raws.WaterEffects) {
 		defs.Water[row.Id] = row.TempModifier
@@ -1272,6 +1274,7 @@ func NewWeatherDefs(raws rawschema.Raws) gc.WeatherDefs {
 			SpellTurnsMax: row.SpellTurnsMax,
 			Humidity:      row.Humidity,
 			Precipitation: deref(row.Precipitation),
+			WindSpeed:     row.WindSpeed,
 		}
 		for _, sw := range row.Seasons {
 			def.SeasonWeights[seasons[sw.Id]] = sw.Weight

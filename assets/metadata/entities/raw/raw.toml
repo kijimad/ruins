@@ -12003,6 +12003,8 @@
     equipmentCategory = "FEET"
     insulationCold = 2
     insulationHeat = 2
+    waterproofPercent = 6
+    windproofPercent = 8
 
 [[items]]
   description = "A gauntlet of brown leather."
@@ -12018,6 +12020,8 @@
     equipmentCategory = "ARMS"
     insulationCold = 3
     insulationHeat = 0
+    waterproofPercent = 6
+    windproofPercent = 8
 
 [[items]]
   description = "A golden gauntlet."
@@ -12036,6 +12040,8 @@
     equipmentCategory = "ARMS"
     insulationCold = 2
     insulationHeat = 0
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "A heavy gauntlet made of iron."
@@ -12053,6 +12059,8 @@
     equipmentCategory = "ARMS"
     insulationCold = 3
     insulationHeat = -1
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "A gauntlet of blue metal."
@@ -12070,6 +12078,8 @@
     equipmentCategory = "ARMS"
     insulationCold = 4
     insulationHeat = 1
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "A gauntlet imbued with magic."
@@ -12088,6 +12098,8 @@
     equipmentCategory = "ARMS"
     insulationCold = 2
     insulationHeat = 2
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "A fine coat worn by a ship's captain, dignified and sturdy."
@@ -12109,6 +12121,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 7
     insulationHeat = 1
+    waterproofPercent = 12
+    windproofPercent = 24
 
 [[items]]
   description = "A white hat worn by cooks, it offers no real protection."
@@ -12130,6 +12144,7 @@
     equipmentCategory = "HEAD"
     insulationCold = 2
     insulationHeat = 3
+    windproofPercent = 3
 
 [[items]]
   description = "Light, easy-walking footwear well suited to long journeys."
@@ -12172,6 +12187,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = 3
+    windproofPercent = 12
 
 [[items]]
   description = "A ring set with a glittering diamond."
@@ -12205,6 +12221,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 2
     insulationHeat = 2
+    windproofPercent = 12
 
 [[items]]
   description = "A vest fitted with many pockets for tools."
@@ -12222,6 +12239,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 2
     insulationHeat = 2
+    windproofPercent = 12
 
 [[items]]
   description = "Clothes made of tough denim fabric, ideal for everyday wear."
@@ -12243,6 +12261,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 4
     insulationHeat = 2
+    windproofPercent = 12
 
 [[items]]
   description = "A heart-shaped ring."
@@ -12277,6 +12296,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 8
     insulationHeat = -2
+    waterproofPercent = 16
+    windproofPercent = 32
 
 [[items]]
   description = "A warm hat lined with fur."
@@ -12292,6 +12313,8 @@
     equipmentCategory = "HEAD"
     insulationCold = 6
     insulationHeat = -1
+    waterproofPercent = 4
+    windproofPercent = 8
 
 [[items]]
   description = "A flashy outfit worn at host clubs."
@@ -12313,6 +12336,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = 3
+    windproofPercent = 12
 
 [[items]]
   description = "A big messenger bag."
@@ -12364,6 +12388,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 4
     insulationHeat = 1
+    waterproofPercent = 24
+    windproofPercent = 32
 
 [[items]]
   description = "A leather vest that is easy to move in."
@@ -12381,6 +12407,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = 1
+    waterproofPercent = 24
+    windproofPercent = 32
 
 [[items]]
   description = "A bracer made of leather."
@@ -12396,6 +12424,8 @@
     equipmentCategory = "ARMS"
     insulationCold = 2
     insulationHeat = 1
+    waterproofPercent = 6
+    windproofPercent = 8
 
 [[items]]
   description = "A leather bandana wound around the arm."
@@ -12443,6 +12473,8 @@
     equipmentCategory = "FEET"
     insulationCold = 5
     insulationHeat = 1
+    waterproofPercent = 6
+    windproofPercent = 8
 
 [[items]]
   description = "Gloves made of leather."
@@ -12460,6 +12492,8 @@
     equipmentCategory = "HANDS"
     insulationCold = 3
     insulationHeat = 1
+    waterproofPercent = 3
+    windproofPercent = 4
 
 [[items]]
   description = "Clothes tailored from leather."
@@ -12475,6 +12509,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = 2
+    waterproofPercent = 24
+    windproofPercent = 32
 
 [[items]]
   description = "Fine armor woven tightly from iron links."
@@ -12493,6 +12529,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = -2
+    windproofPercent = 8
 
 [[items]]
   description = "First-rate armor worn by elite knights."
@@ -12511,6 +12548,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = -1
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "Clothes of a warrior who survived the end times, battered but functional."
@@ -12532,6 +12571,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = 3
+    windproofPercent = 12
 
 [[items]]
   description = "An industrial hat with excellent shock absorption."
@@ -12553,6 +12593,8 @@
     equipmentCategory = "HEAD"
     insulationCold = 3
     insulationHeat = 0
+    waterproofPercent = 10
+    windproofPercent = 9
 
 [[items]]
   description = "Sturdy clothes suited for travel."
@@ -12570,6 +12612,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = 3
+    windproofPercent = 12
 
 [[items]]
   description = "A cluster of stones that holds a mysterious power."
@@ -12612,6 +12655,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 8
     insulationHeat = -5
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "Sturdy leather boots with thick soles."
@@ -12627,6 +12672,8 @@
     equipmentCategory = "FEET"
     insulationCold = 4
     insulationHeat = 1
+    waterproofPercent = 6
+    windproofPercent = 8
 
 [[items]]
   description = "A rusted knight's helm."
@@ -12648,6 +12695,8 @@
     equipmentCategory = "HEAD"
     insulationCold = 5
     insulationHeat = -3
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "A robe once worn by an ancient sorcerer."
@@ -12669,6 +12718,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 5
     insulationHeat = 3
+    waterproofPercent = 12
+    windproofPercent = 24
 
 [[items]]
   description = "Practical attire favored by merchants."
@@ -12686,6 +12737,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = 3
+    windproofPercent = 12
 
 [[items]]
   description = "A shield engraved with a castle crest."
@@ -12790,6 +12842,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 2
     insulationHeat = 5
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "A jeweled crown that displays a queen's dignity, and it is extremely valuable."
@@ -12880,6 +12934,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 5
     insulationHeat = 5
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "Green boots made for activity in space."
@@ -12897,6 +12953,8 @@
     equipmentCategory = "FEET"
     insulationCold = 5
     insulationHeat = 5
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "Red boots made for activity in space."
@@ -12914,6 +12972,8 @@
     equipmentCategory = "FEET"
     insulationCold = 5
     insulationHeat = 5
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "Blue boots made for activity in space."
@@ -12931,6 +12991,8 @@
     equipmentCategory = "FEET"
     insulationCold = 5
     insulationHeat = 5
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "An elegant ring set with a gem."
@@ -12985,6 +13047,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = 0
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "A helm once worn by a battle-hardened general."
@@ -13004,6 +13068,8 @@
     equipmentCategory = "HEAD"
     insulationCold = 3
     insulationHeat = -1
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "An everyday shirt. Offers little protection."
@@ -13019,6 +13085,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 2
     insulationHeat = 2
+    windproofPercent = 12
 
 [[items]]
   description = "A perfectly ordinary pair of pants."
@@ -13034,6 +13101,7 @@
     equipmentCategory = "LEGS"
     insulationCold = 2
     insulationHeat = 2
+    windproofPercent = 8
 
 [[items]]
   description = "A common cloth hat."
@@ -13049,6 +13117,7 @@
     equipmentCategory = "HEAD"
     insulationCold = 2
     insulationHeat = 2
+    windproofPercent = 3
 
 [[items]]
   description = "Thin cloth gloves."
@@ -13064,6 +13133,7 @@
     equipmentCategory = "HANDS"
     insulationCold = 1
     insulationHeat = 1
+    windproofPercent = 2
 
 [[items]]
   description = "A sleeve cover made of thin cloth."
@@ -13094,6 +13164,7 @@
     equipmentCategory = "FEET"
     insulationCold = 1
     insulationHeat = 1
+    windproofPercent = 3
 
 [[items]]
   description = "A sand-guard hat fitted with a hanging veil."
@@ -13111,6 +13182,7 @@
     equipmentCategory = "HEAD"
     insulationCold = 3
     insulationHeat = 5
+    windproofPercent = 3
 
 [[items]]
   description = "An improved mechanical arm that delivers greater output."
@@ -13132,6 +13204,8 @@
     equipmentCategory = "ARMS"
     insulationCold = 2
     insulationHeat = 2
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "A special cloak that melts into the darkness."
@@ -13153,6 +13227,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 4
     insulationHeat = 4
+    waterproofPercent = 12
+    windproofPercent = 24
 
 [[items]]
   description = "A hood favored by assassins."
@@ -13174,6 +13250,7 @@
     equipmentCategory = "HEAD"
     insulationCold = 3
     insulationHeat = 3
+    windproofPercent = 3
 
 [[items]]
   description = "Refined clothing worn by the manager of a luxury hotel."
@@ -13195,6 +13272,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 4
     insulationHeat = 3
+    windproofPercent = 12
 
 [[items]]
   description = "A leather bag used by travelers."
@@ -13231,6 +13309,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 4
     insulationHeat = 4
+    windproofPercent = 12
 
 [[items]]
   description = "An ornament that holds the power of the stars. Wearing it stirs a mysterious strength."
@@ -13291,6 +13370,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 4
     insulationHeat = 2
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "A light shield made of wood."
@@ -13400,6 +13481,8 @@
     equipmentCategory = "ARMS"
     insulationCold = 2
     insulationHeat = 2
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "A warm coat lined with fur, made for the bitter cold."
@@ -13421,6 +13504,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 12
     insulationHeat = -6
+    waterproofPercent = 16
+    windproofPercent = 32
 
 [[items]]
   description = "Polka dot boots that come in handy around water."
@@ -13436,6 +13521,8 @@
     equipmentCategory = "FEET"
     insulationCold = 3
     insulationHeat = 1
+    waterproofPercent = 10
+    windproofPercent = 9
 
 [[items]]
   description = "A ring imbued with flame."
@@ -13492,6 +13579,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 6
     insulationHeat = 2
+    waterproofPercent = 12
+    windproofPercent = 24
 
 [[items]]
   description = "A traditional hat worn for hunting beasts."
@@ -13513,6 +13602,7 @@
     equipmentCategory = "HEAD"
     insulationCold = 4
     insulationHeat = 2
+    windproofPercent = 3
 
 [[items]]
   description = "Leggings designed for freedom of movement."
@@ -13534,6 +13624,7 @@
     equipmentCategory = "LEGS"
     insulationCold = 4
     insulationHeat = 2
+    windproofPercent = 8
 
 [[items]]
   description = "A shield carved with the head of a wolf."
@@ -13627,6 +13718,8 @@
     equipmentCategory = "FEET"
     insulationCold = 4
     insulationHeat = 1
+    waterproofPercent = 6
+    windproofPercent = 8
 
 [[items]]
   description = "Clean white leggings, light and easy to move in."
@@ -13648,6 +13741,7 @@
     equipmentCategory = "LEGS"
     insulationCold = 3
     insulationHeat = 3
+    windproofPercent = 8
 
 [[items]]
   description = "A ring lined with small beads."
@@ -13704,6 +13798,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 5
     insulationHeat = 3
+    windproofPercent = 12
 
 [[items]]
   description = "A ring of pale green."
@@ -13743,6 +13838,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 4
     insulationHeat = 3
+    windproofPercent = 12
 
 [[items]]
   description = "Green clothes for adventurers, balancing durability and freedom of movement."
@@ -13764,6 +13860,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 5
     insulationHeat = 3
+    windproofPercent = 12
 
 [[items]]
   description = "A shield set with a green gem."
@@ -13815,6 +13912,8 @@
     equipmentCategory = "FEET"
     insulationCold = 3
     insulationHeat = 1
+    waterproofPercent = 6
+    windproofPercent = 8
 
 [[items]]
   description = "A handmade shirt carefully sewn together."
@@ -13830,6 +13929,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 2
     insulationHeat = 2
+    windproofPercent = 12
 
 [[items]]
   description = "Armor engraved with the crest of a winged horse."
@@ -13849,6 +13949,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = 0
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "A crown imbued with holy power."
@@ -13888,6 +13990,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = 3
+    waterproofPercent = 12
+    windproofPercent = 24
 
 [[items]]
   description = "Armor blessed with holy power."
@@ -13909,6 +14013,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 10
     insulationHeat = -6
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "A ring that shines in seven colors."
@@ -14007,6 +14113,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 8
     insulationHeat = -4
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "A vivid red cloak that fills you with strength when worn."
@@ -14028,6 +14136,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 5
     insulationHeat = 3
+    waterproofPercent = 12
+    windproofPercent = 24
 
 [[items]]
   description = "A shield set with a red gem."
@@ -14081,6 +14191,8 @@
     equipmentCategory = "FEET"
     insulationCold = 4
     insulationHeat = 0
+    waterproofPercent = 6
+    windproofPercent = 8
 
 [[items]]
   description = "Clothing worn by trainees, made for lightness and mobility."
@@ -14102,6 +14214,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = 3
+    windproofPercent = 12
 
 [[items]]
   description = "A lavish helm adorned with gold."
@@ -14120,6 +14233,8 @@
     equipmentCategory = "HEAD"
     insulationCold = 3
     insulationHeat = -1
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "A ring made of gold."
@@ -14177,6 +14292,8 @@
     equipmentCategory = "FEET"
     insulationCold = 4
     insulationHeat = -2
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "An iron fist weapon studded with spikes."
@@ -14270,6 +14387,8 @@
     equipmentCategory = "HANDS"
     insulationCold = 5
     insulationHeat = -2
+    waterproofPercent = 4
+    windproofPercent = 5
 
 [[items]]
   description = "A simple breastplate made of iron."
@@ -14291,6 +14410,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 4
     insulationHeat = -2
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "Heavy leg armor reinforced with iron plates."
@@ -14312,6 +14433,8 @@
     equipmentCategory = "LEGS"
     insulationCold = 4
     insulationHeat = -2
+    waterproofPercent = 20
+    windproofPercent = 23
 
 [[items]]
   description = "Sturdy greaves made of iron."
@@ -14333,6 +14456,8 @@
     equipmentCategory = "LEGS"
     insulationCold = 3
     insulationHeat = -2
+    waterproofPercent = 20
+    windproofPercent = 23
 
 [[items]]
   description = "An iron vambrace that is heavy but offers strong defense."
@@ -14354,6 +14479,8 @@
     equipmentCategory = "ARMS"
     insulationCold = 4
     insulationHeat = -2
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "Gloves with iron plates sewn into them."
@@ -14371,6 +14498,8 @@
     equipmentCategory = "HANDS"
     insulationCold = 3
     insulationHeat = -1
+    waterproofPercent = 4
+    windproofPercent = 5
 
 [[items]]
   description = "A ring made of silver."
@@ -14425,6 +14554,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = -1
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "A plain ring made of copper."
@@ -14481,6 +14612,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 6
     insulationHeat = -3
+    windproofPercent = 8
 
 [[items]]
   description = "Jet-black armor holding the power of darkness."
@@ -14499,6 +14631,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 2
     insulationHeat = -1
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "Fur-lined boots for warmth."
@@ -14520,6 +14654,8 @@
     equipmentCategory = "FEET"
     insulationCold = 10
     insulationHeat = -4
+    waterproofPercent = 6
+    windproofPercent = 8
 
 [[items]]
   description = "Thick winter gloves with excellent heat retention."
@@ -14541,6 +14677,8 @@
     equipmentCategory = "HANDS"
     insulationCold = 8
     insulationHeat = -2
+    waterproofPercent = 2
+    windproofPercent = 3
 
 [[items]]
   description = "Gaiters with excellent heat retention, prized in cold regions."
@@ -14562,6 +14700,8 @@
     equipmentCategory = "LEGS"
     insulationCold = 10
     insulationHeat = -4
+    waterproofPercent = 8
+    windproofPercent = 15
 
 [[items]]
   description = "A shield crackling with electric current."
@@ -14648,6 +14788,8 @@
     equipmentCategory = "FEET"
     insulationCold = 3
     insulationHeat = 1
+    waterproofPercent = 10
+    windproofPercent = 9
 
 [[items]]
   description = "A long leather duster coat."
@@ -14665,6 +14807,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 5
     insulationHeat = 1
+    waterproofPercent = 24
+    windproofPercent = 32
 
 [[items]]
   description = "A full-body leather jumpsuit."
@@ -14680,6 +14824,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 4
     insulationHeat = 1
+    waterproofPercent = 24
+    windproofPercent = 32
 
 [[items]]
   description = "A simple breastplate wrapped with leather cords."
@@ -14716,6 +14862,8 @@
     equipmentCategory = "FEET"
     insulationCold = 5
     insulationHeat = 2
+    waterproofPercent = 6
+    windproofPercent = 8
 
 [[items]]
   description = "A large leather cloak that covers the back."
@@ -14733,6 +14881,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 5
     insulationHeat = 2
+    waterproofPercent = 24
+    windproofPercent = 32
 
 [[items]]
   description = "Leather gloves useful for both work and combat."
@@ -14754,6 +14904,8 @@
     equipmentCategory = "HANDS"
     insulationCold = 4
     insulationHeat = 2
+    waterproofPercent = 3
+    windproofPercent = 4
 
 [[items]]
   description = "A leather quiver for holding arrows."
@@ -14792,6 +14944,8 @@
     equipmentCategory = "LEGS"
     insulationCold = 4
     insulationHeat = 2
+    waterproofPercent = 15
+    windproofPercent = 20
 
 [[items]]
   description = "A leather bracer designed for freedom of movement."
@@ -14813,6 +14967,8 @@
     equipmentCategory = "ARMS"
     insulationCold = 3
     insulationHeat = 2
+    waterproofPercent = 6
+    windproofPercent = 8
 
 [[items]]
   description = "Simple leather boots."
@@ -14828,6 +14984,8 @@
     equipmentCategory = "FEET"
     insulationCold = 4
     insulationHeat = 1
+    waterproofPercent = 6
+    windproofPercent = 8
 
 [[items]]
   description = "Well-worn leather shoes."
@@ -14843,6 +15001,8 @@
     equipmentCategory = "FEET"
     insulationCold = 3
     insulationHeat = 1
+    waterproofPercent = 6
+    windproofPercent = 8
 
 [[items]]
   description = "A shield bearing the crest of a knightly order."
@@ -14882,6 +15042,8 @@
     equipmentCategory = "LEGS"
     insulationCold = 6
     insulationHeat = -4
+    waterproofPercent = 20
+    windproofPercent = 23
 
 [[items]]
   description = "Leg armor for heavily armored knights."
@@ -14903,6 +15065,8 @@
     equipmentCategory = "LEGS"
     insulationCold = 6
     insulationHeat = -4
+    waterproofPercent = 20
+    windproofPercent = 23
 
 [[items]]
   description = "The standard armor issued to a knightly order."
@@ -14921,6 +15085,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = -1
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "Iron-soled boots worn by knights."
@@ -14939,6 +15105,8 @@
     equipmentCategory = "FEET"
     insulationCold = 3
     insulationHeat = -1
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "A ring made of bone."
@@ -15030,6 +15198,8 @@
     equipmentCategory = "LEGS"
     insulationCold = 5
     insulationHeat = -3
+    waterproofPercent = 20
+    windproofPercent = 23
 
 [[items]]
   description = "A small bell that shines golden, warding off evil."
@@ -15069,6 +15239,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = -1
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "Boots adorned with gold."
@@ -15087,6 +15259,8 @@
     equipmentCategory = "FEET"
     insulationCold = 2
     insulationHeat = 0
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "Heavy armor shining like gold, boasting top-class defense."
@@ -15108,6 +15282,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 10
     insulationHeat = -8
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "Pitch-black gaiters made of special material that blends into the darkness."
@@ -15129,6 +15305,7 @@
     equipmentCategory = "LEGS"
     insulationCold = 4
     insulationHeat = 4
+    windproofPercent = 8
 
 [[items]]
   description = "A black martial arts gi, a functional garment favored by fighters."
@@ -15150,6 +15327,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = 3
+    windproofPercent = 12
 
 [[items]]
   description = "Special cosmic armor painted black."
@@ -15168,6 +15346,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 5
     insulationHeat = 5
+    waterproofPercent = 32
+    windproofPercent = 36
 
 [[items]]
   description = "A pitch-black ring, imbued with the power of darkness."
@@ -15221,6 +15401,8 @@
     equipmentCategory = "TORSO"
     insulationCold = 3
     insulationHeat = 2
+    waterproofPercent = 12
+    windproofPercent = 24
 
 [[items]]
   description = "Boots made of black leather."
@@ -15236,6 +15418,8 @@
     equipmentCategory = "FEET"
     insulationCold = 3
     insulationHeat = 1
+    waterproofPercent = 6
+    windproofPercent = 8
 
 [[items]]
   description = "A sinister helm shaped like a dragon."
@@ -15254,6 +15438,8 @@
     equipmentCategory = "HEAD"
     insulationCold = 4
     insulationHeat = -2
+    waterproofPercent = 8
+    windproofPercent = 9
 
 [[items]]
   description = "A ring shaped like a dragon."
@@ -19691,6 +19877,7 @@
     equipmentCategory = "TORSO"
     insulationCold = 1
     insulationHeat = 1
+    windproofPercent = 12
 
 [[items]]
   description = "A visored helmet built to take hits."
@@ -19708,6 +19895,8 @@
     equipmentCategory = "HEAD"
     insulationCold = 1
     insulationHeat = 0
+    waterproofPercent = 10
+    windproofPercent = 9
 
 [[items]]
   description = "Smoke-cured fish that keeps without refrigeration."
@@ -26385,6 +26574,7 @@
   id = "outdoor"
   influencePercent = 100
   name = "Outdoor"
+  windPercent = 100
 
 [[shelterEffects]]
   anchorTemp = 12
@@ -26393,6 +26583,7 @@
   id = "partial"
   influencePercent = 60
   name = "Semi-outdoor"
+  windPercent = 50
 
 [[shelterEffects]]
   anchorTemp = 15
@@ -26401,6 +26592,7 @@
   id = "indoor"
   influencePercent = 25
   name = "Indoor"
+  windPercent = 0
 
 [[simpleStarts]]
   id = "full_room"
@@ -28181,6 +28373,7 @@
   spellTurnsMin = 2250
   tempModifier = 2
   visionDelta = 0
+  windSpeed = 2
 
   [[weathers.seasons]]
     id = "spring"
@@ -28207,6 +28400,7 @@
   spellTurnsMin = 1500
   tempModifier = 0
   visionDelta = 0
+  windSpeed = 2
 
   [[weathers.seasons]]
     id = "spring"
@@ -28234,6 +28428,7 @@
   spellTurnsMin = 750
   tempModifier = -2
   visionDelta = -6
+  windSpeed = 6
   [weathers.fall]
     count = 70
     drift = 1.5
@@ -28267,6 +28462,7 @@
   spellTurnsMin = 300
   tempModifier = -4
   visionDelta = -14
+  windSpeed = 10
   [weathers.fall]
     count = 70
     drift = 4
@@ -28303,6 +28499,7 @@
   spellTurnsMin = 1200
   tempModifier = -3
   visionDelta = -10
+  windSpeed = 4
   [weathers.fall]
     count = 90
     drift = 0.4
@@ -28336,6 +28533,7 @@
   spellTurnsMin = 450
   tempModifier = -8
   visionDelta = -28
+  windSpeed = 14
   [weathers.fall]
     count = 220
     drift = 5
@@ -28368,6 +28566,7 @@
   spellTurnsMin = 1500
   tempModifier = -15
   visionDelta = 0
+  windSpeed = 0
 
   [[weathers.seasons]]
     id = "spring"

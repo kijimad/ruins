@@ -75,3 +75,23 @@ func TestTileEnvDefs_Covered(t *testing.T) {
 		"":                false,
 	}, got, "表に無い囲われは覆われない")
 }
+
+func TestTileEnvDefs_WindPercent(t *testing.T) {
+	t.Parallel()
+
+	defs := TileEnvDefs{Shelters: map[rawschema.Shelter]ShelterDef{
+		rawschema.Outdoor: {WindPercent: 100},
+		rawschema.Partial: {WindPercent: 50},
+		rawschema.Indoor:  {WindPercent: 0},
+	}}
+	got := map[rawschema.Shelter]int{}
+	for _, s := range []rawschema.Shelter{rawschema.Outdoor, rawschema.Partial, rawschema.Indoor, ""} {
+		got[s] = defs.WindPercent(s)
+	}
+	assert.Equal(t, map[rawschema.Shelter]int{
+		rawschema.Outdoor: 100,
+		rawschema.Partial: 50,
+		rawschema.Indoor:  0,
+		"":                100,
+	}, got, "表に無い囲われは、覆われないとみなすのと揃えて吹きさらしの 100")
+}

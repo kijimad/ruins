@@ -1750,6 +1750,9 @@ import (
 
 	// 地上の日照を受ける割合
 	daylightPercent!: #ShelterDaylightPercent
+
+	// 地上の風を受ける割合
+	windPercent!: #ShelterWindPercent
 }
 
 // 世界温度を引き寄せる割合。百分率。100 なら世界温度をそのまま受ける
@@ -1757,6 +1760,9 @@ import (
 
 // 地上の日照を受ける割合。百分率。100 なら屋外と同じ明るさ、0 ならダンジョンと同じ暗さになる
 #ShelterDaylightPercent: int & >=0 & <=100
+
+// 地上の風を受ける割合。百分率。100 なら吹きさらし、0 なら風を受けない
+#ShelterWindPercent: int & >=0 & <=100
 
 // スキル。同じカテゴリのスキルは行の順に表示する
 #Skill: {
@@ -1987,7 +1993,14 @@ import (
 	equipmentCategory!: #EquipmentCategory
 	insulationCold!:    #InsulationCold
 	insulationHeat!:    #InsulationHeat
+	// 降る物で濡れるのを防ぐ割合。全身への寄与で、着ている装備の値を足す。省くと 0
+	waterproofPercent?: #ProofPercent
+	// 風で冷えるのを防ぐ割合。全身への寄与で、着ている装備の値を足す。省くと 0
+	windproofPercent?: #ProofPercent
 }
+
+// 装備が降る物や風を防ぐ割合。百分率
+#ProofPercent: int & >=0 & <=100
 
 // 天候。遷移の粘りの距離は行の順でなく Go の WeatherKind の並びに依る
 #Weather: {
@@ -2003,7 +2016,12 @@ import (
 	flash?:         #WeatherFlash
 	humidity!:      #Humidity
 	precipitation?: #Precipitation
+	// 地上の吹きさらしの風速。m/s
+	windSpeed!: #WindSpeed
 }
+
+// 風速。m/s。上限は外れ値を弾くための値
+#WindSpeed: number & >=0 & <=60
 
 // 屋外の空気の相対湿度。0 から 1
 #Humidity: number & >=0 & <=1
@@ -2020,7 +2038,7 @@ import (
 	weight!: #EntryWeight
 }
 
-// 天候の寒さの厳しさ。奥地ほど厳しい天候を厚くし、冬と奥地で長引かせるのに使う
+// 天候の厳しさ。奥地ほど出やすくし、冬と奥地でスペルを長引かせる抽選の重み。気温や体の冷え方には使わない
 #WeatherSeverity: int & >=0 & <=10
 
 // 天候による世界温度への加算。℃

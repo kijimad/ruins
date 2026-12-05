@@ -10,7 +10,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// WetnessSystem は1ターンごとに体を濡らし、乾かす。地上の屋根の無い所では降る物で濡れ、水のタイルでは深さまで濡れる。
+// WetnessSystem は1ターンごとに体を濡らし、乾かす。地上の屋根の無い所では降る物で、防水で防げなかった分だけ濡れ、水のタイルでは深さまで濡れる。
 // 乾く速さは立っている所の気温と、屋外から暖めて下がった湿度で決まる。段階が変わったらログを出す
 type WetnessSystem struct{}
 
@@ -65,8 +65,10 @@ func (sys *WetnessSystem) step(world w.World, entity ecs.Entity) {
 
 	gain := 0
 	// 降る物で濡れるのは地上の屋根の無い所だけにする。天候の見た目と視界も地上でだけ効く
-	if query.IsOnOverworld(world) && !world.Resources.TileEnvDefs.Covered(env.Shelter) {
-		gain = soakPerTurn(wetness.Max, weather.Precipitation, outdoorTemp)
+	// 防水を引くための装備の走査は、降っている時だけにする
+	if query.IsOnOverworld(world) && !world.Resources.TileEnvDefs.Covered(env.Shelter) && weather.Precipitation > 0 {
+		proof := query.EquippedWeatherproof(world, entity)
+		gain = soakPerTurn(wetness.Max, weather.Precipitation*float64(100-proof.Water)/100, outdoorTemp)
 	}
 	// 遺跡の中も地上の天候の湿度を引く。遺跡は地上の横にあり、空気は外と同じとみなす
 	dry := dryPerTurn(wetness.Max, localTemp, localHumidity(weather.Humidity, outdoorTemp, localTemp))

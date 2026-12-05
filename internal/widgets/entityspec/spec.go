@@ -385,6 +385,13 @@ func wearableRows(world w.World, wearable *gc.Wearable) []SpecRow {
 	if wearable.InsulationHeat != 0 {
 		rows = append(rows, SpecRow{Label: query.T(world, "Heat resist"), Value: fmt.Sprintf("%+d", wearable.InsulationHeat)})
 	}
+	// 防水と防風は全身への寄与で、着ている装備の値を足すので、耐寒と同じく符号付きで出す
+	if wearable.WaterproofPercent != 0 {
+		rows = append(rows, SpecRow{Label: query.T(world, "Waterproof"), Value: fmt.Sprintf("%+d%%", wearable.WaterproofPercent)})
+	}
+	if wearable.WindproofPercent != 0 {
+		rows = append(rows, SpecRow{Label: query.T(world, "Windproof"), Value: fmt.Sprintf("%+d%%", wearable.WindproofPercent)})
+	}
 	rows = append(rows, equipBonusRows(world, wearable.EquipBonus)...)
 	return markChildren(rows)
 }

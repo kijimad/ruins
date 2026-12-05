@@ -31,8 +31,8 @@ func EvaluateSleepConditions(world w.World, actor ecs.Entity) SleepConditions {
 
 	if world.Components.GridElement.Has(actor) {
 		grid := world.Components.GridElement.Get(actor)
-		lower, upper := query.SleepableTemperatureRange(world, actor)
-		if ambient, err := query.AmbientTemperatureAt(world, grid.X, grid.Y); err == nil {
+		if env, ambient, ok := query.AmbientAt(world, grid.X, grid.Y); ok {
+			lower, upper := query.SleepableTemperatureRange(world, actor, env)
 			sc.TemperatureOK = ambient >= lower && ambient <= upper
 		}
 	}
