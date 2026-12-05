@@ -9,7 +9,7 @@ import (
 type WeatherDef struct {
 	Name          i18n.Msgid // 表示名
 	Effect        WeatherEffect
-	Severity      int                // 空気の寒さの厳しさ。風の冷えは含めない。奥地ほど厳しい天候を厚くし、冬と奥地でスペルを長引かせる
+	Severity      int                // 天候の厳しさ。奥地ほど出やすくし、冬と奥地でスペルを長引かせる抽選の重み。気温や体の冷え方には使わない
 	SpellTurnsMin int                // スペルの基準長の下限。ターン
 	SpellTurnsMax int                // スペルの基準長の上限。ターン
 	SeasonWeights [NumSeason]float64 // Season の並びごとの出やすさ

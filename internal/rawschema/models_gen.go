@@ -3379,7 +3379,7 @@ type WeatherSeasonWeight struct {
 	Weight EntryWeight `json:"weight"`
 }
 
-// WeatherSeverity 天候の寒さの厳しさ。奥地ほど厳しい天候を厚くし、冬と奥地で長引かせるのに使う
+// WeatherSeverity 天候の厳しさ。奥地ほど出やすくし、冬と奥地でスペルを長引かせる抽選の重み。気温や体の冷え方には使わない
 type WeatherSeverity = int
 
 // WeatherTempModifier 天候による世界温度への加算。℃
