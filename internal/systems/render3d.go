@@ -525,8 +525,8 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 					if s.northSouth {
 						startSide, endSide = consts.North, consts.South
 					}
-					startCap := s.from == 0 && !known(g.Coord.Add(startSide.Delta()))
-					endCap := s.to == 1 && !known(g.Coord.Add(endSide.Delta()))
+					startCap := s.from == 0 && !known(g.Add(startSide.Delta()))
+					endCap := s.to == 1 && !known(g.Add(endSide.Delta()))
 					sys.addSlab(&quads, projector, linkedSlabFaces(g.Coord, thickSpan(s, sr.Thickness), sr.Thickness, startCap, endCap), atlas, ux+uw*s.from, uy, uw*(s.to-s.from), uh, tint)
 				} else {
 					sys.addLinkedSpan(&quads, g.Coord, s, atlas, ux, uy, uw, uh, tint)
