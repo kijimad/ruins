@@ -14,9 +14,9 @@ func TestChunkExpansionGolden(t *testing.T) {
 
 	// 全アセットを一度にロード
 	loader := NewTemplateLoader()
-	err := loader.RegisterAllPalettes([]string{"levels/palettes"})
+	err := loader.registerAllPalettes([]string{"levels/palettes"})
 	require.NoError(t, err)
-	err = loader.RegisterAllChunks([]string{
+	err = loader.registerAllChunks([]string{
 		"levels/chunks",
 		"levels/facilities",
 		"levels/layouts",

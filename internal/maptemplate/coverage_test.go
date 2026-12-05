@@ -164,18 +164,18 @@ func TestTemplateLoader_LoadChunk_存在しないファイルはエラー(t *tes
 	require.ErrorIs(t, err, fs.ErrNotExist)
 }
 
-func TestTemplateLoader_RegisterAllChunks_存在しないディレクトリはエラー(t *testing.T) {
+func TestTemplateLoader_registerAllChunks_存在しないディレクトリはエラー(t *testing.T) {
 	t.Parallel()
 	loader := NewTemplateLoader()
-	err := loader.RegisterAllChunks([]string{"levels/nonexistent_dir"})
+	err := loader.registerAllChunks([]string{"levels/nonexistent_dir"})
 
 	require.ErrorIs(t, err, fs.ErrNotExist)
 }
 
-func TestTemplateLoader_RegisterAllPalettes_存在しないディレクトリはエラー(t *testing.T) {
+func TestTemplateLoader_registerAllPalettes_存在しないディレクトリはエラー(t *testing.T) {
 	t.Parallel()
 	loader := NewTemplateLoader()
-	err := loader.RegisterAllPalettes([]string{"levels/nonexistent_dir"})
+	err := loader.registerAllPalettes([]string{"levels/nonexistent_dir"})
 
 	require.ErrorIs(t, err, fs.ErrNotExist)
 }

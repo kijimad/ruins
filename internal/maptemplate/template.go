@@ -274,10 +274,10 @@ func FacilityTemplates() (*TemplateLoader, error) {
 
 var loadFacilityTemplates = sync.OnceValues(func() (*TemplateLoader, error) {
 	l := NewTemplateLoader()
-	if err := l.RegisterAllChunks([]string{"levels/chunks", "levels/facilities", "levels/layouts"}); err != nil {
+	if err := l.registerAllChunks([]string{"levels/chunks", "levels/facilities", "levels/layouts"}); err != nil {
 		return nil, err
 	}
-	if err := l.RegisterAllPalettes([]string{"levels/palettes"}); err != nil {
+	if err := l.registerAllPalettes([]string{"levels/palettes"}); err != nil {
 		return nil, err
 	}
 	if err := l.validatePalettesDisjoint(); err != nil {
@@ -581,8 +581,8 @@ func (l *TemplateLoader) RegisterPalette(p *Palette) {
 	l.paletteCache[p.ID] = p
 }
 
-// RegisterAllChunks は指定されたディレクトリ配下のすべての.tomlファイルをチャンクとして登録する
-func (l *TemplateLoader) RegisterAllChunks(directories []string) error {
+// registerAllChunks は指定されたディレクトリ配下のすべての.tomlファイルをチャンクとして登録する
+func (l *TemplateLoader) registerAllChunks(directories []string) error {
 	for _, dir := range directories {
 		entries, err := fs.ReadDir(assets.FS, dir)
 		if err != nil {
@@ -604,8 +604,8 @@ func (l *TemplateLoader) RegisterAllChunks(directories []string) error {
 	return nil
 }
 
-// RegisterAllPalettes は指定されたディレクトリ配下のすべての.tomlファイルをパレットとして登録する
-func (l *TemplateLoader) RegisterAllPalettes(directories []string) error {
+// registerAllPalettes は指定されたディレクトリ配下のすべての.tomlファイルをパレットとして登録する
+func (l *TemplateLoader) registerAllPalettes(directories []string) error {
 	paletteLoader := NewPaletteLoader()
 
 	for _, dir := range directories {
@@ -682,7 +682,7 @@ func (l *TemplateLoader) LoadTemplateByName(name string, seed uint64) (*ChunkTem
 	for _, paletteName := range templateCopy.Palettes {
 		palette, ok := l.paletteCache[paletteName]
 		if !ok {
-			return nil, nil, nil, fmt.Errorf("%w: '%s'; register it in advance with RegisterAllPalettes", errPaletteNotFound, paletteName)
+			return nil, nil, nil, fmt.Errorf("%w: '%s'; register it in advance with RegisterPalette", errPaletteNotFound, paletteName)
 		}
 		palettes = append(palettes, palette)
 	}

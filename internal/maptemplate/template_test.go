@@ -808,7 +808,7 @@ func TestChunkTemplate_ExpandWithPlacements(t *testing.T) {
 	})
 }
 
-func TestTemplateLoader_RegisterAllChunks(t *testing.T) {
+func TestTemplateLoader_registerAllChunks(t *testing.T) {
 	t.Parallel()
 
 	t.Run("ディレクトリからすべてのチャンクを登録できる", func(t *testing.T) {
@@ -816,7 +816,7 @@ func TestTemplateLoader_RegisterAllChunks(t *testing.T) {
 		loader := NewTemplateLoader()
 
 		// 実際のディレクトリから読み込む
-		err := loader.RegisterAllChunks([]string{
+		err := loader.registerAllChunks([]string{
 			"levels/chunks",
 		})
 		require.NoError(t, err)
@@ -832,7 +832,7 @@ func TestTemplateLoader_RegisterAllChunks(t *testing.T) {
 		t.Parallel()
 		loader := NewTemplateLoader()
 
-		err := loader.RegisterAllChunks([]string{"nonexistent"})
+		err := loader.registerAllChunks([]string{"nonexistent"})
 		require.ErrorIs(t, err, fs.ErrNotExist)
 	})
 }
@@ -844,13 +844,13 @@ func TestTemplateLoader_LoadTemplateByName(t *testing.T) {
 		t.Parallel()
 		loader := NewTemplateLoader()
 
-		err := loader.RegisterAllChunks([]string{
+		err := loader.registerAllChunks([]string{
 			"levels/chunks",
 			"levels/facilities",
 		})
 		require.NoError(t, err)
 
-		err = loader.RegisterAllPalettes([]string{
+		err = loader.registerAllPalettes([]string{
 			"levels/palettes",
 		})
 		require.NoError(t, err)
@@ -980,12 +980,12 @@ func TestTemplateLoader_LoadTemplateByName(t *testing.T) {
 		t.Parallel()
 		loader := NewTemplateLoader()
 
-		err := loader.RegisterAllChunks([]string{
+		err := loader.registerAllChunks([]string{
 			"levels/facilities",
 		})
 		require.NoError(t, err)
 
-		err = loader.RegisterAllPalettes([]string{
+		err = loader.registerAllPalettes([]string{
 			"levels/palettes",
 		})
 		require.NoError(t, err)
