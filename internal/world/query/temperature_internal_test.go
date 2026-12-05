@@ -3,6 +3,8 @@ package query
 import (
 	"testing"
 
+	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
 )
@@ -47,10 +49,30 @@ func TestSleepableTemperatureRange_装備なしは快適帯をmarginぶん広げ
 	world := testutil.InitTestWorld(t)
 	e := world.ECS.NewEntity()
 
-	lower, upper := SleepableTemperatureRange(world, e)
+	lower, upper := SleepableTemperatureRange(world, e, gc.TileEnvironment{Shelter: rawschema.Outdoor})
 
 	assert.Equal(t, ComfortableTempLower-sleepTemperatureMargin, lower)
 	assert.Equal(t, ComfortableTempUpper+sleepTemperatureMargin, upper)
+}
+
+// TestEquippedProtection は装備の走査が、耐寒と耐暑を足した値と全身の防水と防風を同時に返すことを固定する
+func TestEquippedProtection(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	owner := world.ECS.NewEntity()
+	for _, wearable := range []gc.Wearable{
+		{EquipmentCategory: rawschema.EquipmentCategoryTORSO, InsulationCold: 10, InsulationHeat: 5, WaterproofPercent: 24, WindproofPercent: 32},
+		{EquipmentCategory: rawschema.EquipmentCategoryHEAD, InsulationCold: 3, InsulationHeat: 2, WindproofPercent: 8},
+	} {
+		item := world.ECS.NewEntity()
+		world.Components.LocationEquipped.Add(item, &gc.LocationEquipped{Owner: owner})
+		world.Components.Wearable.Add(item, &wearable)
+	}
+
+	ins, proof := equippedProtection(world, owner)
+
+	assert.Equal(t, Insulation{Cold: 13, Heat: 7}, ins)
+	assert.Equal(t, Weatherproof{Water: 24, Wind: 40}, proof)
 }
 
 // latitudeColdForDepth は非公開の純粋計算なので内部テストで直接検証する。

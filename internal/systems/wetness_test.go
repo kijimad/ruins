@@ -132,6 +132,32 @@ func TestWetnessSystem_地上の雨で濡れる(t *testing.T) {
 	assert.Positive(t, world.Components.Wetness.Get(player).Current, "地上の屋根の無い所では雨で濡れる")
 }
 
+// TestWetnessSystem_防水で濡れる量が減る は、全身の防水が雨の降水量を減らすことを固定する。
+// 乾く量は防水によらず同じなので、防水の有無で濡れの差は濡れる量の差になる
+func TestWetnessSystem_防水で濡れる量が減る(t *testing.T) {
+	t.Parallel()
+	wetAfterRain := func(waterproof int) int {
+		world := testutil.InitTestWorld(t)
+		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		require.NoError(t, err)
+		query.EnsureSeamlessBand(world)
+		query.GetWeather(world).Current = gc.WeatherRain
+		query.GetGameTime(world).TotalTurns = 625
+		require.Positive(t, query.OutdoorTemperatureAt(world, 5), "解けた雨がそのまましみる気温にする")
+		coat := world.ECS.NewEntity()
+		world.Components.LocationEquipped.Add(coat, &gc.LocationEquipped{Owner: player})
+		world.Components.Wearable.Add(coat, &gc.Wearable{EquipmentCategory: rawschema.EquipmentCategoryTORSO, WaterproofPercent: waterproof})
+
+		require.NoError(t, (&WetnessSystem{}).Update(world))
+		return world.Components.Wetness.Get(player).Current
+	}
+
+	bare := wetAfterRain(0)
+	require.Positive(t, bare)
+	assert.Equal(t, soakPerTurn(gc.WetnessMax, 4, 10)-soakPerTurn(gc.WetnessMax, 4*float64(100-30)/100, 10), bare-wetAfterRain(30))
+	assert.Equal(t, 0, wetAfterRain(100), "全身で防水 100 なら雨で濡れない")
+}
+
 func TestWetnessSystem_屋根の下では降る物で濡れない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

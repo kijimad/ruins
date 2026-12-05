@@ -72,7 +72,7 @@ func extractGameInfo(world w.World, messageAreaHeight int) hud.GameInfoData {
 			ambientTempVisible = true
 			ambientTempColor = ambientTempDisplayColor(ambientTemp)
 			ambientShelterLabel = query.ShelterName(world, env.Shelter)
-			tempArrow = temperatureArrow(world, entity, ambientTemp)
+			tempArrow = temperatureArrow(world, entity, ambientTemp, env)
 		}
 	}
 
@@ -487,12 +487,12 @@ func temperatureStateBadge(world w.World, entity ecs.Entity) (hud.StatusBadge, b
 // temperatureArrow はプレイヤーの体温変化の矢印を返す。体温がほぼ変わらないときは出さない。
 // 温まると赤の上向き、冷えると青の下向き。色の濃さが変化の速さ。
 // 変化は実処理と同じ bodyTempRate を読むので、環境が変われば即座に反映される
-func temperatureArrow(world w.World, entity ecs.Entity, ambientTemp int) hud.TemperatureArrow {
+func temperatureArrow(world w.World, entity ecs.Entity, ambientTemp int, env gc.TileEnvironment) hud.TemperatureArrow {
 	if !world.Components.HealthStatus.Has(entity) {
 		return hud.TemperatureArrow{}
 	}
 
-	delta := bodyTempRateAt(world, entity, ambientTemp)
+	delta := bodyTempRateAt(world, entity, ambientTemp, env)
 
 	var dir hud.TempDirection
 	switch {

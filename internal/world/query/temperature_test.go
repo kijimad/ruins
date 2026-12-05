@@ -7,7 +7,6 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
-	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -286,72 +285,6 @@ func TestAmbientTemperatureAt_StageFieldの基本気温を足す(t *testing.T) {
 	assert.Equal(t, 25, temp, "基本気温 20 に屋外世界温度 5 を足した 25 になる")
 }
 
-func TestCalculateEquippedInsulation(t *testing.T) {
-	t.Parallel()
-
-	t.Run("装備なしの場合は全て0", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
-		require.NoError(t, err)
-
-		insulation := query.CalculateEquippedInsulation(world, player)
-		assert.Equal(t, 0, insulation.Cold)
-		assert.Equal(t, 0, insulation.Heat)
-	})
-
-	t.Run("装備の断熱値が合算される", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
-		require.NoError(t, err)
-
-		armor := world.ECS.NewEntity()
-		world.Components.Wearable.Add(armor, &gc.Wearable{
-			EquipmentCategory: rawschema.EquipmentCategoryTORSO,
-			InsulationCold:    10,
-			InsulationHeat:    5,
-		})
-		world.Components.LocationEquipped.Add(armor, &gc.LocationEquipped{
-			Owner: player,
-		})
-
-		helmet := world.ECS.NewEntity()
-		world.Components.Wearable.Add(helmet, &gc.Wearable{
-			EquipmentCategory: rawschema.EquipmentCategoryHEAD,
-			InsulationCold:    3,
-			InsulationHeat:    2,
-		})
-		world.Components.LocationEquipped.Add(helmet, &gc.LocationEquipped{
-			Owner: player,
-		})
-
-		insulation := query.CalculateEquippedInsulation(world, player)
-		assert.Equal(t, 13, insulation.Cold)
-		assert.Equal(t, 7, insulation.Heat)
-	})
-
-	t.Run("別オーナーの装備は数えない", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
-		require.NoError(t, err)
-		other := world.ECS.NewEntity()
-
-		armor := world.ECS.NewEntity()
-		world.Components.Wearable.Add(armor, &gc.Wearable{
-			EquipmentCategory: rawschema.EquipmentCategoryTORSO,
-			InsulationCold:    10,
-			InsulationHeat:    5,
-		})
-		world.Components.LocationEquipped.Add(armor, &gc.LocationEquipped{Owner: other})
-
-		insulation := query.CalculateEquippedInsulation(world, player)
-		assert.Equal(t, 0, insulation.Cold, "別オーナーの装備は数えない")
-		assert.Equal(t, 0, insulation.Heat)
-	})
-}
-
 func TestHeatSourceWarmthAt_半径内は一律で効き半径外は無視する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
@@ -526,7 +459,85 @@ func TestEffectiveInsulation(t *testing.T) {
 			world.Components.LocationEquipped.Add(item, &gc.LocationEquipped{Owner: owner})
 			world.Components.Wearable.Add(item, &gc.Wearable{InsulationCold: tt.cold, InsulationHeat: 3})
 
-			assert.Equal(t, query.Insulation{Cold: tt.wantCold, Heat: 3}, query.EffectiveInsulation(world, owner))
+			assert.Equal(t, query.Insulation{Cold: tt.wantCold, Heat: 3}, query.EffectiveInsulation(world, owner, gc.TileEnvironment{Shelter: rawschema.Outdoor}))
+		})
+	}
+}
+
+// TestEffectiveInsulation_風 は地上の吹きさらしで風が耐寒を下げる量を固定する。
+// 冷えは 0.5 × max(風速 × 風を受ける割合 − 2, 0) × 防げなかった割合で、濡れの冷えと合わせて最後に1回だけ丸める
+func TestEffectiveInsulation_風(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name      string
+		overworld bool
+		weather   gc.WeatherKind
+		shelter   rawschema.Shelter
+		cold      int
+		windproof int
+		wetness   int
+		wantCold  int
+	}{
+		{"晴れの屋外はそよ風なので冷えない", true, gc.WeatherClear, rawschema.Outdoor, 12, 0, 0, 12},
+		{"猛吹雪の屋外は 6 冷える", true, gc.WeatherBlizzard, rawschema.Outdoor, 12, 0, 0, 6},
+		{"防風 32 なら round(12 − 6 × 0.68)", true, gc.WeatherBlizzard, rawschema.Outdoor, 12, 32, 0, 8},
+		{"防風 100 なら冷えない", true, gc.WeatherBlizzard, rawschema.Outdoor, 12, 100, 0, 12},
+		{"雷雨の屋外は 4 冷える", true, gc.WeatherThunderstorm, rawschema.Outdoor, 0, 0, 0, -4},
+		{"猛吹雪の半屋外は 9.5 が 10 になる", true, gc.WeatherBlizzard, rawschema.Partial, 12, 0, 0, 10},
+		{"猛吹雪の半屋外は -2.5 が -3 になる", true, gc.WeatherBlizzard, rawschema.Partial, 0, 0, 0, -3},
+		{"雨の軒下は -0.5 が -1 になる", true, gc.WeatherRain, rawschema.Partial, 0, 0, 0, -1},
+		{"雨の軒下は 4.5 が 5 になり下がらない", true, gc.WeatherRain, rawschema.Partial, 5, 0, 0, 5},
+		{"曇りの半屋外は弱めた風速 1 がそよ風なので冷えない", true, gc.WeatherCloudy, rawschema.Partial, 0, 0, 0, 0},
+		{"屋内は風を受けない", true, gc.WeatherBlizzard, rawschema.Indoor, 12, 0, 0, 12},
+		{"遺跡の中では屋外の囲われでも風を受けない", false, gc.WeatherBlizzard, rawschema.Outdoor, 12, 0, 0, 12},
+		{"濡れと風を引いた後で1回だけ丸め、10 × 0.7 − 2.5 − 6 = −1.5 が −2 になる", true, gc.WeatherBlizzard, rawschema.Outdoor, 10, 0, 50, -2},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			if tt.overworld {
+				query.EnsureSeamlessBand(world)
+			}
+			query.GetWeather(world).Current = tt.weather
+			owner := world.ECS.NewEntity()
+			world.Components.Wetness.Add(owner, &gc.Wetness{Max: 100, Current: tt.wetness})
+			item := world.ECS.NewEntity()
+			world.Components.LocationEquipped.Add(item, &gc.LocationEquipped{Owner: owner})
+			world.Components.Wearable.Add(item, &gc.Wearable{InsulationCold: tt.cold, InsulationHeat: 3, WindproofPercent: tt.windproof})
+
+			assert.Equal(t, query.Insulation{Cold: tt.wantCold, Heat: 3}, query.EffectiveInsulation(world, owner, gc.TileEnvironment{Shelter: tt.shelter}))
+		})
+	}
+}
+
+func TestEquippedWeatherproof(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name  string
+		items []gc.Wearable
+		want  query.Weatherproof
+	}{
+		{"何も着ていなければ防がない", nil, query.Weatherproof{}},
+		{"革のコートと革の長靴を足す", []gc.Wearable{{WaterproofPercent: 24, WindproofPercent: 32}, {WaterproofPercent: 6, WindproofPercent: 8}}, query.Weatherproof{Water: 30, Wind: 40}},
+		{"合計が 100 を超えると 100 で頭打ちにする", []gc.Wearable{{WaterproofPercent: 60, WindproofPercent: 90}, {WaterproofPercent: 50, WindproofPercent: 20}}, query.Weatherproof{Water: 100, Wind: 100}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			owner := world.ECS.NewEntity()
+			for _, wearable := range tt.items {
+				item := world.ECS.NewEntity()
+				world.Components.LocationEquipped.Add(item, &gc.LocationEquipped{Owner: owner})
+				world.Components.Wearable.Add(item, &wearable)
+			}
+			other := world.ECS.NewEntity()
+			othersItem := world.ECS.NewEntity()
+			world.Components.LocationEquipped.Add(othersItem, &gc.LocationEquipped{Owner: other})
+			world.Components.Wearable.Add(othersItem, &gc.Wearable{WaterproofPercent: 40, WindproofPercent: 40})
+
+			assert.Equal(t, tt.want, query.EquippedWeatherproof(world, owner), "別の者が着ている装備は数えない")
 		})
 	}
 }

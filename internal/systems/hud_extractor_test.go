@@ -10,6 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/gamelog"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
@@ -431,7 +432,7 @@ func TestTemperatureArrow_冷えると青の下向き(t *testing.T) {
 	temp, err := query.AmbientTemperatureAt(world, grid.X, grid.Y)
 	require.NoError(t, err)
 
-	arrow := temperatureArrow(world, e, temp)
+	arrow := temperatureArrow(world, e, temp, query.TileEnvironmentAt(world, grid.X, grid.Y))
 	require.True(t, arrow.Visible, "体温状態があれば矢印を出す")
 	assert.Equal(t, hud.TempDirectionDown, arrow.Direction, "冷えるので下向き")
 	assert.Greater(t, arrow.Color.B, arrow.Color.R, "冷える向きは青が強い")
@@ -450,7 +451,7 @@ func TestTemperatureArrow_熱源のそばでは赤の上向き(t *testing.T) {
 	temp, err := query.AmbientTemperatureAt(world, grid.X, grid.Y)
 	require.NoError(t, err)
 
-	arrow := temperatureArrow(world, e, temp)
+	arrow := temperatureArrow(world, e, temp, query.TileEnvironmentAt(world, grid.X, grid.Y))
 	require.True(t, arrow.Visible)
 	assert.Equal(t, hud.TempDirectionUp, arrow.Direction, "温まるので上向き")
 	assert.Greater(t, arrow.Color.R, arrow.Color.B, "温まる向きは赤が強い")
@@ -463,7 +464,35 @@ func TestTemperatureArrow_体温が変わらなければ出さない(t *testing.
 	world.Components.Player.Add(e, &gc.Player{})
 	world.Components.HealthStatus.Add(e, &gc.HealthStatus{})
 
-	assert.Equal(t, hud.TemperatureArrow{}, temperatureArrow(world, e, 20))
+	assert.Equal(t, hud.TemperatureArrow{}, temperatureArrow(world, e, 20, gc.TileEnvironment{Shelter: rawschema.Outdoor}))
+}
+
+// TestTemperatureArrow_吹きさらしの風で下を向く は、風の無い天候では冷えない気温でも、
+// 地上の吹きさらしで風が強いと矢印が下を向くことを固定する。裸で 13℃ は快適の下限 12℃ を上回る
+func TestTemperatureArrow_吹きさらしの風で下を向く(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name    string
+		weather gc.WeatherKind
+		want    hud.TemperatureArrow
+	}{
+		{"曇りはそよ風なので冷えない", gc.WeatherCloudy, hud.TemperatureArrow{}},
+		{"雷雨の風で 4℃ 冷えて下を向く", gc.WeatherThunderstorm, hud.TemperatureArrow{Visible: true, Direction: hud.TempDirectionDown, Color: temperatureDirectionColor(hud.TempDirectionDown, calcBodyTempRate(13-4))}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			query.EnsureSeamlessBand(world)
+			query.GetWeather(world).Current = tt.weather
+			e := world.ECS.NewEntity()
+			world.Components.Player.Add(e, &gc.Player{})
+			world.Components.HealthStatus.Add(e, &gc.HealthStatus{})
+			world.Components.GridElement.Add(e, &gc.GridElement{})
+
+			assert.Equal(t, tt.want, temperatureArrow(world, e, 13, gc.TileEnvironment{Shelter: rawschema.Outdoor}))
+		})
+	}
 }
 
 func TestTemperatureArrow_状態が無くても寒い環境なら早期警告を出す(t *testing.T) {
@@ -475,7 +504,7 @@ func TestTemperatureArrow_状態が無くても寒い環境なら早期警告を
 	temp, err := query.AmbientTemperatureAt(world, 5, 5)
 	require.NoError(t, err)
 
-	arrow := temperatureArrow(world, e, temp)
+	arrow := temperatureArrow(world, e, temp, query.TileEnvironmentAt(world, 5, 5))
 	require.True(t, arrow.Visible, "環境が冷やす向きなら状態の確定前から矢印を出す")
 	assert.Equal(t, hud.TempDirectionDown, arrow.Direction, "冷える向き")
 }

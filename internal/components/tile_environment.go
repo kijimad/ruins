@@ -22,6 +22,7 @@ type ShelterDef struct {
 	InfluencePercent int        // 世界温度を受ける割合。100 なら世界温度をそのまま受ける
 	Covered          bool       // 屋根に覆われているか。覆われないタイルには雪が積もる
 	DaylightPercent  int        // 地上の日照を受ける割合。100 なら屋外と同じ明るさ
+	WindPercent      int        // 地上の風を受ける割合。100 なら吹きさらし
 }
 
 // TileEnvDefs は囲われの受け方と、水と植生がタイルの気温に足す補正の表。読み込み時に raw から1度だけ組み立て、以後は変えない
@@ -43,6 +44,15 @@ func (d TileEnvDefs) ShelteredWorldTemp(shelter rawschema.Shelter, worldTemp int
 // Covered は囲われが屋根に覆われているかを返す。表に無い囲われは覆われない
 func (d TileEnvDefs) Covered(shelter rawschema.Shelter) bool {
 	return d.Shelters[shelter].Covered
+}
+
+// WindPercent は囲われが地上の風を受ける割合を返す。表に無い囲われは、Covered が覆われないとみなすのと揃えて吹きさらしの 100 とする
+func (d TileEnvDefs) WindPercent(shelter rawschema.Shelter) int {
+	def, ok := d.Shelters[shelter]
+	if !ok {
+		return 100
+	}
+	return def.WindPercent
 }
 
 // ShelterName は囲われの度合いの表示名 msgid を返す。表に無ければ id をそのまま返す

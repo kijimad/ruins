@@ -90,22 +90,22 @@ func bodyTempRate(world w.World, entity ecs.Entity) float64 {
 	if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) {
 		return 0
 	}
-	grid := world.Components.GridElement.Get(entity)
-	ambientTemp, err := query.AmbientTemperatureAt(world, grid.X, grid.Y)
-	if err != nil {
+	if query.GetDungeon(world) == nil {
 		return 0
 	}
-	return bodyTempRateAt(world, entity, ambientTemp)
+	grid := world.Components.GridElement.Get(entity)
+	env := query.TileEnvironmentAt(world, grid.X, grid.Y)
+	return bodyTempRateAt(world, entity, query.AmbientTemperatureWith(world, grid.X, grid.Y, env), env)
 }
 
-// bodyTempRateAt は立っている所の気温 ambientTemp から、1ターンに動く体温の変化量を返す。温まる向きが正。
+// bodyTempRateAt は立っている所の環境 env と、そこから求めた気温 ambientTemp から、1ターンに動く体温の変化量を返す。温まる向きが正。
 // Update の適用と HUD のトレンド矢印が同じこの関数を読む。HUD は求めた気温を使い回してタイルの走査を減らす
-func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int) float64 {
+func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int, env gc.TileEnvironment) float64 {
 	if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) {
 		return 0
 	}
 	grid := world.Components.GridElement.Get(entity)
-	insulation := query.EffectiveInsulation(world, entity)
+	insulation := query.EffectiveInsulation(world, entity, env)
 	offset := world.Components.HealthStatus.Get(entity).BodyTempOffset
 
 	var rate float64

@@ -35,10 +35,10 @@ func comfortableRange(insulation Insulation) (lower, upper int) {
 // 快適でなくとも多少の寒暖なら眠れる。値は実プレイで調整する
 const sleepTemperatureMargin = 5
 
-// SleepableTemperatureRange は装備断熱込みの快適帯を margin ぶん広げた入眠可能な温度帯を返す。
+// SleepableTemperatureRange は立っている所の環境 env での実効の断熱込みの快適帯を、margin ぶん広げた入眠可能な温度帯を返す。
 // この帯を外れると寒すぎ暑すぎで眠れず、火を焚くか屋内に入る必要がある
-func SleepableTemperatureRange(world w.World, entity ecs.Entity) (lower, upper int) {
-	cl, cu := comfortableRange(EffectiveInsulation(world, entity))
+func SleepableTemperatureRange(world w.World, entity ecs.Entity, env gc.TileEnvironment) (lower, upper int) {
+	cl, cu := comfortableRange(EffectiveInsulation(world, entity, env))
 	return cl - sleepTemperatureMargin, cu + sleepTemperatureMargin
 }
 
@@ -228,46 +228,85 @@ const (
 	wetnessChillTemp = 5.0
 )
 
-// EffectiveInsulation は装備の断熱に濡れを効かせた値を返す。服は濡れの割合に比例して暖かさを失い、
-// 濡れた肌と服は熱を奪う。Wetness を持たない者は乾いているとみなす。
-// 負の断熱には暖かさを失う割合を掛けず、奪われる熱だけを足す。暑さへの強さ Heat には濡れを効かせない
-func EffectiveInsulation(world w.World, entity ecs.Entity) Insulation {
-	ins := CalculateEquippedInsulation(world, entity)
-	var ratio float64
-	if world.Components.Wetness.Has(entity) {
-		ratio = world.Components.Wetness.Get(entity).Ratio()
-	}
-	if ratio == 0 {
-		return ins
-	}
+// 風が体を冷やす度合い。値は実プレイで調整する
+const (
+	// windCalmSpeed はこれ以下の風では体が冷えない風速。m/s
+	windCalmSpeed = 2.0
+	// windChillPerSpeed は windCalmSpeed を超えた風速 1 m/s ごとに体が冷える分を、気温の低さに直した値。℃。
+	// 現実の風冷えの指標は肌をさらした顔の冷え方なので、服を着た体には緩めにする
+	windChillPerSpeed = 0.5
+)
+
+// EffectiveInsulation は立っている所の環境 env で、装備の断熱に濡れと風を効かせた値を返す。
+// 服は濡れの割合に比例して暖かさを失い、濡れた肌と服は熱を奪う。Wetness を持たない者は乾いているとみなす。
+// 地上の吹きさらしでは、そよ風より強い分の風が防風で防げなかった分だけ熱を奪う。
+// 負の断熱には暖かさを失う割合を掛けず、奪われる熱だけを足す。暑さへの強さ Heat には濡れも風も効かせない
+func EffectiveInsulation(world w.World, entity ecs.Entity, env gc.TileEnvironment) Insulation {
+	ins, proof := equippedProtection(world, entity)
+	ratio := wetnessRatio(world, entity)
 	cold := float64(ins.Cold)
 	if cold > 0 {
 		cold *= 1 - wetnessInsulationLoss*ratio
 	}
+	wind := windChillPerSpeed * max(exposedWind(world, env)-windCalmSpeed, 0) * float64(100-proof.Wind) / 100
 	// 丸めは最後に1回だけ、最も近い整数へ行う。切り捨てると、わずかに濡れただけで断熱が1落ちる
-	ins.Cold = int(math.Round(cold - wetnessChillTemp*ratio))
+	ins.Cold = int(math.Round(cold - wetnessChillTemp*ratio - wind))
 	return ins
 }
 
-// CalculateEquippedInsulation はエンティティの装備から全身の断熱値を計算する。
-// 各装備部位の断熱値を合算して返す。
-func CalculateEquippedInsulation(world w.World, owner ecs.Entity) Insulation {
-	var total Insulation
+// wetnessRatio は全身の濡れの割合を 0 から 1 で返す。Wetness を持たない者は乾いているとみなす
+func wetnessRatio(world w.World, entity ecs.Entity) float64 {
+	if !world.Components.Wetness.Has(entity) {
+		return 0
+	}
+	return world.Components.Wetness.Get(entity).Ratio()
+}
 
+// exposedWind は環境 env に立つ者が受ける風速を返す。地上でだけ吹き、囲われが風を受ける割合で弱まる。
+// 地上には必ず天候がある
+func exposedWind(world w.World, env gc.TileEnvironment) float64 {
+	if !IsOnOverworld(world) {
+		return 0
+	}
+	speed := world.Resources.WeatherDefs.Kinds[GetWeather(world).Current].WindSpeed
+	return speed * float64(world.Resources.TileEnvDefs.WindPercent(env.Shelter)) / 100
+}
+
+// Weatherproof は全身で降る物と風を防ぐ割合。0 から 100 の百分率
+type Weatherproof struct {
+	Water int
+	Wind  int
+}
+
+// proofPercentMax は全身で防ぐ割合の上限
+const proofPercentMax = 100
+
+// EquippedWeatherproof は owner が着ている装備の防水と防風をそれぞれ足し、100 で頭打ちにして返す
+func EquippedWeatherproof(world w.World, owner ecs.Entity) Weatherproof {
+	_, proof := equippedProtection(world, owner)
+	return proof
+}
+
+// equippedProtection は owner が着ている装備を1回走査し、耐寒と耐暑の合計と、全身の防水と防風を返す。
+// 防水と防風は耐寒と同じく足し、100 で頭打ちにする
+func equippedProtection(world w.World, owner ecs.Entity) (Insulation, Weatherproof) {
+	var ins Insulation
+	var proof Weatherproof
 	equipQuery := ecs.NewFilter2[gc.LocationEquipped, gc.Wearable](world.ECS).Query()
 	for equipQuery.Next() {
 		item := equipQuery.Entity()
-		equipped := world.Components.LocationEquipped.Get(item)
-		if equipped.Owner != owner {
+		if world.Components.LocationEquipped.Get(item).Owner != owner {
 			continue
 		}
-
 		wearable := world.Components.Wearable.Get(item)
-		total.Cold += wearable.InsulationCold
-		total.Heat += wearable.InsulationHeat
+		ins.Cold += wearable.InsulationCold
+		ins.Heat += wearable.InsulationHeat
+		proof.Water += wearable.WaterproofPercent
+		proof.Wind += wearable.WindproofPercent
 	}
-
-	return total
+	proof.Water = min(proof.Water, proofPercentMax)
+	proof.Wind = min(proof.Wind, proofPercentMax)
+	return ins, proof
 }
 
 // TileEnvironmentAt は指定座標のタイル環境を返す。タイルが無ければ屋外の環境を返す。

@@ -125,6 +125,8 @@ type Wearable struct {
 	EquipBonus        EquipBonus                  // ステータスへのボーナス
 	InsulationCold    int                         // 耐寒（快適温度の下限を下げる）
 	InsulationHeat    int                         // 耐暑（快適温度の上限を上げる）
+	WaterproofPercent int                         // 降る物で濡れるのを防ぐ割合。全身への寄与の百分率
+	WindproofPercent  int                         // 風で冷えるのを防ぐ割合。全身への寄与の百分率
 }
 
 // Player は操作対象の主人公キャラクター

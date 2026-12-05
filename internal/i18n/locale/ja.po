@@ -711,6 +711,12 @@ msgstr "耐寒"
 msgid "Heat resist"
 msgstr "耐熱"
 
+msgid "Waterproof"
+msgstr "防水"
+
+msgid "Windproof"
+msgstr "防風"
+
 msgid "Nutrition"
 msgstr "栄養"
 

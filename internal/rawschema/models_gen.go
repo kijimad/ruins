@@ -2237,6 +2237,9 @@ func ProficiencyIdValues() []ProficiencyId {
 // ProficiencyPerLevel 熟練の効果倍率のスキルLv1あたりの変化量。百分率
 type ProficiencyPerLevel = int
 
+// ProofPercent 装備が降る物や風を防ぐ割合。百分率
+type ProofPercent = int
+
 // Prop 置物
 type Prop struct {
 	AnimKeys *[]SpriteKey `json:"animKeys,omitempty"`
@@ -2717,10 +2720,16 @@ type ShelterEffect struct {
 	InfluencePercent ShelterInfluencePercent `json:"influencePercent"`
 
 	Name EntityName `json:"name"`
+
+	// WindPercent 地上の風を受ける割合
+	WindPercent ShelterWindPercent `json:"windPercent"`
 }
 
 // ShelterInfluencePercent 世界温度を引き寄せる割合。百分率。100 なら世界温度をそのまま受ける
 type ShelterInfluencePercent = int
+
+// ShelterWindPercent 地上の風を受ける割合。百分率。100 なら吹きさらし、0 なら風を受けない
+type ShelterWindPercent = int
 
 // SimpleStart 欄を持たない最初の段
 type SimpleStart struct {
@@ -3264,6 +3273,12 @@ type Wearable struct {
 	InsulationCold InsulationCold `json:"insulationCold"`
 
 	InsulationHeat InsulationHeat `json:"insulationHeat"`
+
+	// WaterproofPercent 降る物で濡れるのを防ぐ割合。全身への寄与で、着ている装備の値を足す。省くと 0
+	WaterproofPercent *ProofPercent `json:"waterproofPercent,omitempty"`
+
+	// WindproofPercent 風で冷えるのを防ぐ割合。全身への寄与で、着ている装備の値を足す。省くと 0
+	WindproofPercent *ProofPercent `json:"windproofPercent,omitempty"`
 }
 
 // Weather 天候。遷移の粘りの距離は行の順でなく Go の WeatherKind の並びに依る
@@ -3291,6 +3306,9 @@ type Weather struct {
 	TempModifier WeatherTempModifier `json:"tempModifier"`
 
 	VisionDelta WeatherVisionDelta `json:"visionDelta"`
+
+	// WindSpeed 地上の吹きさらしの風速。m/s
+	WindSpeed WindSpeed `json:"windSpeed"`
 }
 
 // WeatherFall 天候で画面に降る粒。無い天候は何も降らない
@@ -3429,6 +3447,9 @@ type WidenStep struct {
 
 	Id EntityID `json:"id"`
 }
+
+// WindSpeed 風速。m/s。上限は外れ値を弾くための値
+type WindSpeed = float64
 
 // Zone 区域の地区の表。区域の層が候補として持ち、施設は建つ地区として持つ。地区を足すときは raw にこの表の行を1つ足す
 type Zone struct {

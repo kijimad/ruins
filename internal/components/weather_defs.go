@@ -9,7 +9,7 @@ import (
 type WeatherDef struct {
 	Name          i18n.Msgid // 表示名
 	Effect        WeatherEffect
-	Severity      int                // 寒さの厳しさ。奥地ほど厳しい天候を厚くし、冬と奥地でスペルを長引かせる
+	Severity      int                // 空気の寒さの厳しさ。風の冷えは含めない。奥地ほど厳しい天候を厚くし、冬と奥地でスペルを長引かせる
 	SpellTurnsMin int                // スペルの基準長の下限。ターン
 	SpellTurnsMax int                // スペルの基準長の上限。ターン
 	SeasonWeights [NumSeason]float64 // Season の並びごとの出やすさ
@@ -17,6 +17,7 @@ type WeatherDef struct {
 	Flash         WeatherFlash       // 画面が白く光る稲光
 	Humidity      float64            // 屋外の相対湿度
 	Precipitation float64            // 1時間に降る水の量。mm。雪は解かした水の量
+	WindSpeed     float64            // 地上の吹きさらしの風速。m/s
 }
 
 // WeatherFall は天候で画面に降る粒。Count が0なら降らない

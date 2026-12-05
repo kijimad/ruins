@@ -111,6 +111,8 @@ func TestUpdateSpec_防具は防御力と耐性を表示する(t *testing.T) {
 		EquipmentCategory: rawschema.EquipmentCategoryTORSO,
 		InsulationCold:    3,
 		InsulationHeat:    2,
+		WaterproofPercent: 24,
+		WindproofPercent:  32,
 		// 各項目の値をすべて別々にし、"+N" の一致がどの行由来か一意に特定できるようにする
 		EquipBonus: gc.EquipBonus{
 			Vitality: 6, Strength: 1, Sensation: 0, Dexterity: 4, Agility: -1,
@@ -122,7 +124,7 @@ func TestUpdateSpec_防具は防御力と耐性を表示する(t *testing.T) {
 	// ゼロの装備ボーナス Sensation は行が出ない
 	assert.Equal(t, []string{
 		query.T(world, gc.EquipmentCategoryName(rawschema.EquipmentCategoryTORSO)),
-		"Defense", "+15", "Cold resist", "+3", "Heat resist", "+2",
+		"Defense", "+15", "Cold resist", "+3", "Heat resist", "+2", "Waterproof", "24%", "Windproof", "32%",
 		"Vitality", "+6", "Strength", "+1", "Dexterity", "+4", "Agility", "-1",
 	}, labels)
 }
