@@ -468,10 +468,11 @@ func TestEffectiveInsulation(t *testing.T) {
 		{"濡れを持たない者は装備の断熱のまま", 20, nil, 20},
 		{"乾いていれば装備の断熱のまま", 20, &gc.Wetness{Max: 100, Current: 0}, 20},
 		{"わずかに濡れただけでは断熱は変わらない", 20, &gc.Wetness{Max: 100000, Current: 1}, 20},
-		{"半分濡れると round(20×0.7−2.5)", 20, &gc.Wetness{Max: 100, Current: 50}, 12},
-		{"全身が濡れきると round(20×0.4−5)", 20, &gc.Wetness{Max: 100, Current: 100}, 3},
-		{"薄着では気化の冷えで負になる", 2, &gc.Wetness{Max: 100, Current: 100}, -4},
-		{"負の断熱は濡れで減らさず気化の冷えだけ足す", -4, &gc.Wetness{Max: 100, Current: 100}, -9},
+		{"半分濡れると 20×0.7", 20, &gc.Wetness{Max: 100, Current: 50}, 14},
+		{"全身が濡れきると 20×0.4", 20, &gc.Wetness{Max: 100, Current: 100}, 8},
+		{"薄着は失う暖かさも小さく round(2×0.4)", 2, &gc.Wetness{Max: 100, Current: 100}, 1},
+		{"裸は濡れても冷えない", 0, &gc.Wetness{Max: 100, Current: 100}, 0},
+		{"負の断熱は濡れで変えない", -4, &gc.Wetness{Max: 100, Current: 100}, -4},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -516,7 +517,7 @@ func TestEffectiveInsulation_風(t *testing.T) {
 		{"曇りの半屋外は弱めた風速 1 がそよ風なので冷えない", true, gc.WeatherCloudy, rawschema.Partial, 0, 0, 0, 0},
 		{"屋内は風を受けない", true, gc.WeatherBlizzard, rawschema.Indoor, 12, 0, 0, 12},
 		{"遺跡の中では屋外の囲われでも風を受けない", false, gc.WeatherBlizzard, rawschema.Outdoor, 12, 0, 0, 12},
-		{"濡れと風を引いた後で1回だけ丸め、10 × 0.7 − 2.5 − 6 = −1.5 が −2 になる", true, gc.WeatherBlizzard, rawschema.Outdoor, 10, 0, 50, -2},
+		{"濡れと風を引いた後で1回だけ丸め、12 × 0.7 − 0.5 = 7.9 が 8 になる", true, gc.WeatherRain, rawschema.Partial, 12, 0, 50, 8},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

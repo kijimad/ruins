@@ -236,14 +236,8 @@ func ambientHeatAt(world w.World, x, y consts.Tile) int {
 	return int(math.Round(HeatSourceWarmthAt(world, x, y) * ambientHeatPerWarmth))
 }
 
-// 濡れが冷やす度合い。値は実プレイで調整する
-const (
-	// wetnessInsulationLoss は全身が濡れきったときに服の断熱が失われる割合
-	wetnessInsulationLoss = 0.6
-	// wetnessChillTemp は全身が濡れきった肌と服が奪う熱を、気温の低さに直した値。℃。
-	// 濡れた服は熱を伝えやすいので、乾かない氷点下でも冷える
-	wetnessChillTemp = 5.0
-)
+// wetnessInsulationLoss は全身が濡れきったときに服の断熱が失われる割合。値は実プレイで調整する
+const wetnessInsulationLoss = 0.6
 
 // 風が体を冷やす度合い。値は実プレイで調整する
 const (
@@ -255,9 +249,10 @@ const (
 )
 
 // EffectiveInsulation は立っている所の環境 env で、装備の断熱に濡れと風を効かせた値を返す。
-// 服は濡れの割合に比例して暖かさを失い、濡れた肌と服は熱を奪う。Wetness を持たない者は乾いているとみなす。
+// 服は濡れの割合に比例して暖かさを失う。濡れが効くのはこれだけで、裸で濡れても濡れでは冷えない。
+// Wetness を持たない者は乾いているとみなす。負の断熱は濡れで変えない。
 // 地上の吹きさらしでは、そよ風より強い分の風が防風で防げなかった分だけ熱を奪う。
-// 負の断熱には暖かさを失う割合を掛けず、奪われる熱だけを足す。暑さへの強さ Heat には濡れも風も効かせない
+// 暑さへの強さ Heat には濡れも風も効かせない
 func EffectiveInsulation(world w.World, entity ecs.Entity, env gc.TileEnvironment) Insulation {
 	ins, proof := equippedProtection(world, entity)
 	ratio := wetnessRatio(world, entity)
@@ -268,7 +263,7 @@ func EffectiveInsulation(world w.World, entity ecs.Entity, env gc.TileEnvironmen
 	wind := windChillPerSpeed * max(exposedWind(world, env)-windCalmSpeed, 0) * float64(100-proof.Wind) / 100
 	// 丸めは最後に1回だけ、最も近い整数へ行う。端数がちょうど .5 なら 0 から遠い側へ丸めるので、正は暖かく負は寒く寄る。
 	// 切り捨てると、わずかに濡れただけで断熱が1落ちる
-	ins.Cold = int(math.Round(cold - wetnessChillTemp*ratio - wind))
+	ins.Cold = int(math.Round(cold - wind))
 	return ins
 }
 
