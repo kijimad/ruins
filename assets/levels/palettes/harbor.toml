@@ -213,7 +213,7 @@ chance = 40
 repeat = [1, 2]
 
 [palette.items."e"]
-itemGroup = "food"
+itemGroup = "seafood"
 tile = "floor_concrete"
 chance = 40
 

@@ -9615,6 +9615,35 @@
     pack = "1d1"
     weight = 1
 
+[[itemGroups]]
+  id = "seafood"
+  name = "海産物"
+
+  [[itemGroups.entries]]
+    id = "smoked_fish"
+    pack = "1d2"
+    weight = 3
+
+  [[itemGroups.entries]]
+    id = "salmon"
+    pack = "1d1"
+    weight = 2
+
+  [[itemGroups.entries]]
+    id = "shrimp"
+    pack = "1d2"
+    weight = 2
+
+  [[itemGroups.entries]]
+    id = "sushi_roll"
+    pack = "1d1"
+    weight = 1
+
+  [[itemGroups.entries]]
+    id = "ration"
+    pack = "1d2"
+    weight = 1
+
 [[itemTables]]
   id = "ruins_area"
   name = "廃墟"
