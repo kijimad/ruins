@@ -25,7 +25,6 @@ type WeatherFall struct {
 	Shape rawschema.FallShape
 	Count int
 	Speed float64 // Update 1回に下へ進む画素
-	Drift float64 // Update 1回に横へ進む画素。正で右
 	Veil  float64 // 画面全体を白くかすませる濃さ
 }
 

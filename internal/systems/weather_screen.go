@@ -44,6 +44,9 @@ const (
 	flashFrames = 3
 	flickerFrom = 6
 	flickerTo   = 9
+	// fallDriftPerWindSpeed は風速 1 m/s ごとに粒が Update 1回に横へ進む画素。
+	// 横の動きを風速から導き、遅く落ちる粒ほど同じ風で大きく斜めに流れる
+	fallDriftPerWindSpeed = 0.25
 )
 
 var (
@@ -103,6 +106,12 @@ func boltAndStep(animate bool, tick int, flash gc.WeatherFlash) (bolt float64, s
 	return flashAmount(flash, tick), tick - tick%fallStepFrames
 }
 
+// screenFall は画面に降る粒の形と、風で横へ流れる速さ
+type screenFall struct {
+	gc.WeatherFall
+	Drift float64 // Update 1回に横へ進む画素。正で右
+}
+
 // weatherQuad は画面に塗る単色の四角
 type weatherQuad struct {
 	x, y, w, h float64
@@ -111,7 +120,7 @@ type weatherQuad struct {
 
 // appendWeatherQuads は幕と稲光と粒の四角を out に積む。幕と稲光は画面全体を覆い、粒はその上に重ねる。
 // 幕と粒の色には light を掛ける。稲光は自ら光るので掛けない
-func appendWeatherQuads(out []weatherQuad, fall gc.WeatherFall, bolt float64, step int, light [3]float64, sw, sh float64) []weatherQuad {
+func appendWeatherQuads(out []weatherQuad, fall screenFall, bolt float64, step int, light [3]float64, sw, sh float64) []weatherQuad {
 	if fall.Veil > 0 {
 		out = append(out, weatherQuad{0, 0, sw, sh, lit(vertexColor(veilColor, float32(fall.Veil)), light)})
 	}
@@ -177,31 +186,31 @@ func weatherLight(world w.World) [3]float64 {
 	return c
 }
 
-// weatherAt はプレイヤーの足元に今降る粒と稲光を返す。地上の外か、屋根に覆われていれば何も描かない。
+// weatherAt はプレイヤーの足元に今降る粒と稲光を返す。粒の横の動きは天候の風速から求める。地上の外か、屋根に覆われていれば何も描かない。
 // 地上の外で描かないのは、視界の計算が地上の外で天候を効かせないことに揃えるため
-func weatherAt(world w.World) (gc.WeatherFall, gc.WeatherFlash) {
+func weatherAt(world w.World) (screenFall, gc.WeatherFlash) {
 	if !query.IsOnOverworld(world) {
-		return gc.WeatherFall{}, gc.WeatherFlash{}
+		return screenFall{}, gc.WeatherFlash{}
 	}
 	// 何も降らず光らない天候では、全タイルを走査する屋根の判定まで進まない
 	def := world.Resources.WeatherDefs.Kinds[query.GetWeather(world).Current]
 	if def.Fall.Count == 0 && def.Fall.Veil == 0 && def.Flash.Interval == 0 {
-		return gc.WeatherFall{}, gc.WeatherFlash{}
+		return screenFall{}, gc.WeatherFlash{}
 	}
 	player, err := query.GetPlayerEntity(world)
 	if err != nil || !world.Components.GridElement.Has(player) {
-		return gc.WeatherFall{}, gc.WeatherFlash{}
+		return screenFall{}, gc.WeatherFlash{}
 	}
 	grid := world.Components.GridElement.Get(player)
 	if env := query.TileEnvironmentAt(world, grid.X, grid.Y); world.Resources.TileEnvDefs.Covered(env.Shelter) {
-		return gc.WeatherFall{}, gc.WeatherFlash{}
+		return screenFall{}, gc.WeatherFlash{}
 	}
-	return def.Fall, def.Flash
+	return screenFall{WeatherFall: def.Fall, Drift: def.WindSpeed * fallDriftPerWindSpeed}, def.Flash
 }
 
 // fallPosition は i 番目の粒の frame での位置と速さの倍率を返す。初めの位置と倍率は番号のハッシュで決め、
 // 進んだ分を画面の幅と高さで巻き戻す
-func fallPosition(i, frame int, f gc.WeatherFall, sw, sh float64) (x, y, scale float64) {
+func fallPosition(i, frame int, f screenFall, sw, sh float64) (x, y, scale float64) {
 	h := splitmix64(uint64(i))
 	x0 := float64(h&0xffff) / 0x10000
 	y0 := float64(h>>16&0xffff) / 0x10000

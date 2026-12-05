@@ -17,14 +17,15 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// TestWeatherAt は足元に降る粒を固定する。横の動きは風速に fallDriftPerWindSpeed を掛けた値で、雪 4、吹雪 14、雨 6、雷雨 10 m/s から求まる
 func TestWeatherAt(t *testing.T) {
 	t.Parallel()
 
 	type drawn struct {
-		Fall  gc.WeatherFall
+		Fall  screenFall
 		Flash gc.WeatherFlash
 	}
-	snow := drawn{Fall: gc.WeatherFall{Shape: rawschema.Flake, Count: 90, Speed: 1.2, Drift: 0.4, Veil: 0}}
+	snow := drawn{Fall: screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Flake, Count: 90, Speed: 1.2, Veil: 0}, Drift: 1}}
 	tests := []struct {
 		name    string
 		weather gc.WeatherKind
@@ -32,9 +33,9 @@ func TestWeatherAt(t *testing.T) {
 		want    drawn
 	}{
 		{name: "屋外の雪は雪の粒が降る", weather: gc.WeatherSnow, want: snow},
-		{name: "屋外の吹雪は幕もかける", weather: gc.WeatherBlizzard, want: drawn{Fall: gc.WeatherFall{Shape: rawschema.Flake, Count: 220, Speed: 3.5, Drift: 5, Veil: 0.25}}},
-		{name: "屋外の雨は雨の筋が降る", weather: gc.WeatherRain, want: drawn{Fall: gc.WeatherFall{Shape: rawschema.Streak, Count: 70, Speed: 9, Drift: 1.5, Veil: 0}}},
-		{name: "屋外の雷雨は斜めの筋と稲光", weather: gc.WeatherThunderstorm, want: drawn{Fall: gc.WeatherFall{Shape: rawschema.Streak, Count: 70, Speed: 14, Drift: 4, Veil: 0}, Flash: gc.WeatherFlash{Interval: 360, Strength: 0.6}}},
+		{name: "屋外の吹雪は幕もかける", weather: gc.WeatherBlizzard, want: drawn{Fall: screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Flake, Count: 220, Speed: 3.5, Veil: 0.25}, Drift: 3.5}}},
+		{name: "屋外の雨は雨の筋が降る", weather: gc.WeatherRain, want: drawn{Fall: screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Streak, Count: 70, Speed: 9, Veil: 0}, Drift: 1.5}}},
+		{name: "屋外の雷雨は斜めの筋と稲光", weather: gc.WeatherThunderstorm, want: drawn{Fall: screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Streak, Count: 70, Speed: 14, Veil: 0}, Drift: 2.5}, Flash: gc.WeatherFlash{Interval: 360, Strength: 0.6}}},
 		{name: "屋外の寒波は何も降らない", weather: gc.WeatherColdSnap, want: drawn{}},
 		{name: "屋外の晴れは何も降らない", weather: gc.WeatherClear, want: drawn{}},
 		{name: "屋内の雷雨は何も描かない", weather: gc.WeatherThunderstorm, shelter: new(rawschema.Indoor), want: drawn{}},
@@ -70,7 +71,7 @@ func TestWeatherAt_遺跡の中は何も描かない(t *testing.T) {
 	query.GetWeather(world).Current = gc.WeatherThunderstorm
 
 	fall, flash := weatherAt(world)
-	assert.Equal(t, gc.WeatherFall{}, fall)
+	assert.Equal(t, screenFall{}, fall)
 	assert.Equal(t, gc.WeatherFlash{}, flash)
 }
 
@@ -81,13 +82,13 @@ func TestWeatherAt_プレイヤーがいなければ何も描かない(t *testin
 	query.GetWeather(world).Current = gc.WeatherSnow
 
 	fall, flash := weatherAt(world)
-	assert.Equal(t, gc.WeatherFall{}, fall)
+	assert.Equal(t, screenFall{}, fall)
 	assert.Equal(t, gc.WeatherFlash{}, flash)
 }
 
 func TestFallPosition_進んだ分を画面で巻き戻す(t *testing.T) {
 	t.Parallel()
-	f := gc.WeatherFall{Speed: 10, Drift: -4}
+	f := screenFall{WeatherFall: gc.WeatherFall{Speed: 10}, Drift: -4}
 	x0, y0, scale := fallPosition(3, 0, f, 100, 50)
 	x, y, gotScale := fallPosition(3, 20, f, 100, 50)
 
@@ -131,13 +132,13 @@ func TestAppendWeatherQuads(t *testing.T) {
 
 	t.Run("降る粒も幕も無ければ何も積まない", func(t *testing.T) {
 		t.Parallel()
-		assert.Empty(t, appendWeatherQuads(nil, gc.WeatherFall{}, 0, 0, [3]float64{1, 1, 1}, 100, 50))
+		assert.Empty(t, appendWeatherQuads(nil, screenFall{}, 0, 0, [3]float64{1, 1, 1}, 100, 50))
 	})
 
 	t.Run("幕だけなら画面全体の白い四角を1枚積む", func(t *testing.T) {
 		t.Parallel()
 		assert.Equal(t, []weatherQuad{{0, 0, 100, 50, [4]float32{0.5, 0.25, 1, 0.5}}},
-			appendWeatherQuads(nil, gc.WeatherFall{Veil: 0.5}, 0, 0, [3]float64{0.5, 0.25, 1}, 100, 50))
+			appendWeatherQuads(nil, screenFall{WeatherFall: gc.WeatherFall{Veil: 0.5}}, 0, 0, [3]float64{0.5, 0.25, 1}, 100, 50))
 	})
 
 	t.Run("稲光は暗い夜でも明るさを掛けない白い四角を幕の上に積む", func(t *testing.T) {
@@ -145,12 +146,12 @@ func TestAppendWeatherQuads(t *testing.T) {
 		assert.Equal(t, []weatherQuad{
 			{0, 0, 100, 50, [4]float32{0.35, 0.35, 0.35, 0.25}},
 			{0, 0, 100, 50, [4]float32{1, 1, 1, 0.6}},
-		}, appendWeatherQuads(nil, gc.WeatherFall{Veil: 0.25}, 0.6, 0, [3]float64{0.35, 0.35, 0.35}, 100, 50))
+		}, appendWeatherQuads(nil, screenFall{WeatherFall: gc.WeatherFall{Veil: 0.25}}, 0.6, 0, [3]float64{0.35, 0.35, 0.35}, 100, 50))
 	})
 
 	t.Run("雪は格子に揃えた粒と右下の影を積む", func(t *testing.T) {
 		t.Parallel()
-		f := gc.WeatherFall{Shape: rawschema.Flake, Count: 1, Speed: 1, Drift: 1}
+		f := screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Flake, Count: 1, Speed: 1}, Drift: 1}
 		x, y, k := fallPosition(0, 8, f, 100, 50)
 		size := fallPixel
 		if k > nearFallScale {
@@ -165,7 +166,7 @@ func TestAppendWeatherQuads(t *testing.T) {
 
 	t.Run("真っすぐ降る雨は格子の四角を縦に並べ右の縁を先に敷く", func(t *testing.T) {
 		t.Parallel()
-		f := gc.WeatherFall{Shape: rawschema.Streak, Count: 1, Speed: 10, Drift: 0}
+		f := screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Streak, Count: 1, Speed: 10}, Drift: 0}
 		x, y, k := fallPosition(0, 0, f, 100, 50)
 		n := int(10 * k * streakFrames / fallPixel)
 		want := make([]weatherQuad, 0, 2*n)
@@ -181,7 +182,7 @@ func TestAppendWeatherQuads(t *testing.T) {
 	for _, drift := range []float64{4, -4} {
 		t.Run(fmt.Sprintf("斜めの雨は縁を筋より前に積み筋のマスに縁を重ねない drift=%v", drift), func(t *testing.T) {
 			t.Parallel()
-			f := gc.WeatherFall{Shape: rawschema.Streak, Count: 1, Speed: 14, Drift: drift}
+			f := screenFall{WeatherFall: gc.WeatherFall{Shape: rawschema.Streak, Count: 1, Speed: 14}, Drift: drift}
 			sideBySide := false
 			for frame := 0; frame < 400; frame += fallStepFrames {
 				var shadows, streaks [][2]float64

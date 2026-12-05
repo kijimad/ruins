@@ -28527,7 +28527,6 @@
   windSpeed = 6
   [weathers.fall]
     count = 70
-    drift = 1.5
     shape = "streak"
     speed = 9
     veil = 0
@@ -28561,7 +28560,6 @@
   windSpeed = 10
   [weathers.fall]
     count = 70
-    drift = 4
     shape = "streak"
     speed = 14
     veil = 0
@@ -28598,7 +28596,6 @@
   windSpeed = 4
   [weathers.fall]
     count = 90
-    drift = 0.4
     shape = "flake"
     speed = 1.2
     veil = 0
@@ -28632,7 +28629,6 @@
   windSpeed = 14
   [weathers.fall]
     count = 220
-    drift = 5
     shape = "flake"
     speed = 3.5
     veil = 0.25

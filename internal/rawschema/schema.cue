@@ -2052,7 +2052,6 @@ import (
 	shape!: #FallShape
 	count!: #FallCount
 	speed!: #FallSpeed
-	drift!: #FallDrift
 	veil!:  #FallVeil
 }
 
@@ -2076,9 +2075,6 @@ import (
 
 // 粒がUpdate 1回に下へ進む画素
 #FallSpeed: number & >0 & <=50
-
-// 粒がUpdate 1回に横へ進む画素。正で右
-#FallDrift: number & >=-50 & <=50
 
 // 画面全体を白くかすませる濃さ。0で何もしない
 #FallVeil: number & >=0 & <=1

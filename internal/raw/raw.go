@@ -1280,7 +1280,7 @@ func NewWeatherDefs(raws rawschema.Raws) gc.WeatherDefs {
 			def.SeasonWeights[seasons[sw.Id]] = sw.Weight
 		}
 		if f := row.Fall; f != nil {
-			def.Fall = gc.WeatherFall{Shape: f.Shape, Count: f.Count, Speed: f.Speed, Drift: f.Drift, Veil: f.Veil}
+			def.Fall = gc.WeatherFall{Shape: f.Shape, Count: f.Count, Speed: f.Speed, Veil: f.Veil}
 		}
 		if f := row.Flash; f != nil {
 			def.Flash = gc.WeatherFlash{Interval: f.Interval, Strength: f.Strength}

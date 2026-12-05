@@ -1106,9 +1106,6 @@ func FactionMemberTypeValues() []FactionMemberType {
 // FallCount 画面に出す粒の数
 type FallCount = int
 
-// FallDrift 粒がUpdate 1回に横へ進む画素。正で右
-type FallDrift = float64
-
 // FallShape 粒の形。flake は四角い雪の粒、streak は落ちる向きに伸びた雨の筋
 type FallShape string
 
@@ -3340,8 +3337,6 @@ type Weather struct {
 // WeatherFall 天候で画面に降る粒。無い天候は何も降らない
 type WeatherFall struct {
 	Count FallCount `json:"count"`
-
-	Drift FallDrift `json:"drift"`
 
 	Shape FallShape `json:"shape"`
 
