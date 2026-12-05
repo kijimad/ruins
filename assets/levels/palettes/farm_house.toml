@@ -5,10 +5,6 @@ description = "農地の母屋。庭は置いた場所の下地のまま"
 [palette.terrain]
 "," = "ground"
 
-[palette.props."D"]
-tile = "ground"
-candidates = [{ id = "red_drum", weight = 1 }, { id = "green_drum", weight = 1 }]
-
 [palette.props."T"]
 tile = "ground"
 candidates = [{ id = "tree_a", weight = 1 }, { id = "tree_b", weight = 1 }]
@@ -20,19 +16,6 @@ id = "laundry"
 [palette.props."F"]
 tile = "ground"
 id = "fence"
-
-[palette.props."q"]
-tile = "ground"
-id = "wooden_crate"
-lootTable = "farm_barn"
-
-[palette.props."p"]
-tile = "ground"
-id = "pallet"
-
-[palette.beings."y"]
-tile = "ground"
-chance = 30
 
 [palette.props."R"]
 tile = "ground"
@@ -46,8 +29,3 @@ id = "bush"
 itemGroup = "food"
 tile = "ground"
 chance = 50
-
-[palette.props."Y"]
-tile = "ground"
-id = "garbage_bags"
-lootTable = "farm_barn"
