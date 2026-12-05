@@ -1,6 +1,8 @@
 package systems
 
 import (
+	"fmt"
+	"math"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -161,20 +163,32 @@ func TestAppendWeatherQuads(t *testing.T) {
 		}, appendWeatherQuads(nil, f, 0, 8, [3]float64{1, 1, 1}, 100, 50))
 	})
 
-	t.Run("雨は進む向きの逆へ格子の四角を階段に並べ各四角の右に縁を置く", func(t *testing.T) {
-		t.Parallel()
-		f := gc.WeatherFall{Shape: rawschema.Streak, Count: 1, Speed: 10, Drift: 0}
-		x, y, k := fallPosition(0, 0, f, 100, 50)
-		n := int(10 * k * streakFrames / fallPixel)
-		want := make([]weatherQuad, 0, 2*n)
-		for j := range n {
-			sx, sy := snapPixel(x), snapPixel(y-10*k*streakFrames*float64(j)/float64(n))
-			want = append(want,
-				weatherQuad{sx + fallPixel, sy, fallPixel, fallPixel, streakShadowColor},
-				weatherQuad{sx, sy, fallPixel, fallPixel, streakColor})
-		}
-		assert.Equal(t, want, appendWeatherQuads(nil, f, 0, 0, [3]float64{1, 1, 1}, 100, 50))
-	})
+	for _, drift := range []float64{0, 4} {
+		t.Run(fmt.Sprintf("雨は進む向きの逆へ格子の四角を階段に並べ右の縁を先に敷く drift=%v", drift), func(t *testing.T) {
+			t.Parallel()
+			f := gc.WeatherFall{Shape: rawschema.Streak, Count: 1, Speed: 14, Drift: drift}
+			x, y, k := fallPosition(0, 8, f, 100, 50)
+			dx, dy := drift*k*streakFrames, 14*k*streakFrames
+			n := max(2, int(math.Hypot(dx, dy)/fallPixel))
+			var cells [][2]float64
+			for j := range n {
+				r := float64(j) / float64(n)
+				c := [2]float64{snapPixel(x - dx*r), snapPixel(y - dy*r)}
+				if len(cells) > 0 && cells[len(cells)-1] == c {
+					continue
+				}
+				cells = append(cells, c)
+			}
+			want := make([]weatherQuad, 0, 2*len(cells))
+			for _, c := range cells {
+				want = append(want, weatherQuad{c[0] + fallPixel, c[1], fallPixel, fallPixel, streakShadowColor})
+			}
+			for _, c := range cells {
+				want = append(want, weatherQuad{c[0], c[1], fallPixel, fallPixel, streakColor})
+			}
+			assert.Equal(t, want, appendWeatherQuads(nil, f, 0, 8, [3]float64{1, 1, 1}, 100, 50))
+		})
+	}
 }
 
 func TestBoltAndStep(t *testing.T) {

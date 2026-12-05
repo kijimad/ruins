@@ -53,8 +53,7 @@ var (
 	// flakeColor と flakeShadowColor は雪の粒とその右下の縁。縁は灰色にすると灰に見えるので冷たい青にする
 	flakeColor       = vertexColor(colors.White, 0.9)
 	flakeShadowColor = vertexColor(colors.Blue5, 0.45)
-	// streakColor と streakShadowColor は雨の筋とその右の縁。灰色の筋は灰色の地面に溶けるので、筋は色味のある淡い青にし、
-	// 白い雪原でも形が分かるよう暗い縁を添える
+	// streakColor と streakShadowColor は雨の筋とその右の縁。筋は色味で灰色の地面と分け、暗い縁で白い雪原でも形を出す
 	streakColor       = vertexColor(colors.Blue5, 0.75)
 	streakShadowColor = vertexColor(colors.Slate2, 0.35)
 )
@@ -135,12 +134,20 @@ func appendWeatherQuads(out []weatherQuad, fall gc.WeatherFall, bolt float64, st
 			// 斜めの筋も格子の上の階段にして、絵の画素と揃える
 			dx, dy := fall.Drift*k*streakFrames, fall.Speed*k*streakFrames
 			n := max(2, int(math.Hypot(dx, dy)/fallPixel))
+			// 縁を全段ぶん先に積んで筋の下に敷く。段ごとに縁と筋を積むと、斜めの筋で次の段の縁が前の段の筋に重なる
+			start := len(out)
+			var px, py float64
 			for j := range n {
 				r := float64(j) / float64(n)
 				sx, sy := snapPixel(x-dx*r), snapPixel(y-dy*r)
-				out = append(out,
-					weatherQuad{sx + fallPixel, sy, fallPixel, fallPixel, lit(streakShadowColor, light)},
-					weatherQuad{sx, sy, fallPixel, fallPixel, lit(streakColor, light)})
+				if j > 0 && sx == px && sy == py {
+					continue
+				}
+				px, py = sx, sy
+				out = append(out, weatherQuad{sx + fallPixel, sy, fallPixel, fallPixel, lit(streakShadowColor, light)})
+			}
+			for _, q := range out[start:] {
+				out = append(out, weatherQuad{q.x - fallPixel, q.y, fallPixel, fallPixel, lit(streakColor, light)})
 			}
 		}
 	}
