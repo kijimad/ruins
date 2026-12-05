@@ -59,7 +59,7 @@ lootTable = "depot_storage"
 
 [palette.props."x"]
 tile = "floor_concrete"
-id = "wooden_crate"
+id = "poly_tank"
 lootTable = "power_fuel"
 
 [palette.props."S"]

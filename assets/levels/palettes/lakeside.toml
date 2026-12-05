@@ -42,7 +42,7 @@ id = "rock"
 
 [palette.props."k"]
 tile = "dirt"
-id = "wooden_crate"
+candidates = [{ id = "rice_sacks", weight = 2 }, { id = "toolbox", weight = 1 }, { id = "wooden_crate", weight = 1 }]
 lootTable = "farm_barn"
 
 [palette.props."t"]
@@ -77,7 +77,7 @@ id = "chair"
 
 [palette.props."x"]
 tile = "floor_wood"
-id = "wooden_crate"
+candidates = [{ id = "cardboard_box", weight = 2 }, { id = "rice_sacks", weight = 2 }, { id = "plastic_crate", weight = 1 }]
 lootTable = "pantry"
 
 [palette.props."H"]
@@ -98,7 +98,7 @@ id = "pallet"
 
 [palette.props."c"]
 tile = "pier_plank"
-id = "wooden_crate"
+candidates = [{ id = "storage_bin", weight = 2 }, { id = "cardboard_box", weight = 2 }]
 lootTable = "storage_box"
 
 [palette.props."K"]

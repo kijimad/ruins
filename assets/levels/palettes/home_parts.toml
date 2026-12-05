@@ -72,7 +72,7 @@ id = "debris"
 
 [palette.props."w"]
 tile = "floor_wood"
-id = "wooden_crate"
+candidates = [{ id = "storage_bin", weight = 2 }, { id = "cardboard_box", weight = 2 }]
 lootTable = "storage_box"
 
 [palette.props."b"]

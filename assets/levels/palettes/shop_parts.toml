@@ -14,7 +14,7 @@ lootTable = "store_goods"
 
 [palette.props."X"]
 tile = "floor_concrete"
-id = "wooden_crate"
+candidates = [{ id = "plastic_crate", weight = 2 }, { id = "cardboard_box", weight = 2 }]
 lootTable = "store_goods"
 
 [palette.props."O"]
@@ -108,7 +108,7 @@ lootTable = "office_storage"
 
 [palette.props."C"]
 tile = "floor_wood"
-id = "wooden_crate"
+candidates = [{ id = "cardboard_box", weight = 2 }, { id = "rice_sacks", weight = 2 }, { id = "plastic_crate", weight = 1 }]
 lootTable = "pantry"
 
 [palette.props."f"]

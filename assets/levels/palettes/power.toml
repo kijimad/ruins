@@ -45,12 +45,12 @@ lootTable = "power_fuel"
 
 [palette.props."f"]
 tile = "floor_concrete"
-id = "wooden_crate"
+id = "poly_tank"
 lootTable = "power_fuel"
 
 [palette.props."F"]
 tile = "ground"
-id = "wooden_crate"
+id = "poly_tank"
 lootTable = "power_fuel"
 
 [palette.props."r"]

@@ -7204,3 +7204,18 @@ msgstr "灯台"
 
 msgid "Bath Water"
 msgstr "湯船"
+
+msgid "Plastic Crate"
+msgstr "番重"
+
+msgid "Rice Sacks"
+msgstr "米袋"
+
+msgid "Kerosene Cans"
+msgstr "ポリタンク"
+
+msgid "Storage Bins"
+msgstr "衣装ケース"
+
+msgid "Toolbox"
+msgstr "工具箱"
