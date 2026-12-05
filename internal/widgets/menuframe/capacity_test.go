@@ -5,14 +5,14 @@ import (
 	"os"
 	"testing"
 
-	"github.com/kijimaD/ruins/internal/vrt"
+	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
 )
 
 // TestMain はebitenグラフィックスコンテキスト内で全テストを実行する。
 // UIResources のロードや widget の生成が ebiten の実行状態に依存するため必要
 func TestMain(m *testing.M) {
-	os.Exit(vrt.RunTestMain(m))
+	os.Exit(testutil.RunTestMain(m))
 }
 
 func TestListCapacity_同じ構成では同じ結果を返す(t *testing.T) {

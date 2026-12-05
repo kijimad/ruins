@@ -40,6 +40,11 @@
 //   - UIコンポーネントのテストでは、各テストファイルで必要に応じて
 //     maingame.InitWorld()を直接呼び出すか、独自のヘルパーを作成してください
 //
+// # ebiten のゲームループ
+//
+// RunTestMain は TestMain から呼び、ebiten のゲームループ内で全テストを走らせる。ebiten.NewImage と
+// ReadPixels を使うテストに要る。描画のテストを持つどのパッケージからも、import の循環なしに使える
+//
 // # 並行テストにおける競合回避
 //
 // InitTestWorld()はRawMasterを一度だけ読み込んで全テストで共有することで、

@@ -23,7 +23,7 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	os.Exit(vrt.RunTestMain(m))
+	os.Exit(testutil.RunTestMain(m))
 }
 
 const mapGenSeed = uint64(12345)

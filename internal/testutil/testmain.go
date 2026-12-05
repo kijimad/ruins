@@ -1,4 +1,4 @@
-package vrt
+package testutil
 
 import (
 	"fmt"

@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/kijimaD/ruins/internal/loader"
-	"github.com/kijimaD/ruins/internal/vrt"
+	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 )
@@ -20,7 +20,7 @@ import (
 // TestMain はebitenの描画コンテキスト内で全テストを実行する。
 // EbitenCanvas の実描画に ebiten の実行状態が要るため必要。
 func TestMain(m *testing.M) {
-	os.Exit(vrt.RunTestMain(m))
+	os.Exit(testutil.RunTestMain(m))
 }
 
 // facePool は独立したフォントフェイスを再利用するプール。

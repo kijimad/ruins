@@ -2,7 +2,6 @@ package maingame
 
 import (
 	"errors"
-	"fmt"
 	"os"
 	"runtime"
 	"testing"
@@ -21,37 +20,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// testHostGame はテスト実行中にebitenグラフィックスコンテキストを維持するゲーム。
-// vrt.RunTestMain と同じ役割だが、vrt は maingame.InitWorld を使うため import できず
-// ここでだけ使う最小限を複製する。
-type testHostGame struct {
-	testFunc func() int
-	started  bool
-}
-
-func (g *testHostGame) Update() error {
-	if !g.started {
-		g.started = true
-		go func() {
-			code := g.testFunc()
-			// テスト完了後、ebitenのシャットダウン処理でEGL/X11ドライバがsegfaultすることがあるため、
-			// テスト結果が確定した時点で即座にプロセスを終了する
-			os.Exit(code)
-		}()
-	}
-	return nil
-}
-func (g *testHostGame) Draw(_ *ebiten.Image)       {}
-func (g *testHostGame) Layout(_, _ int) (int, int) { return 1, 1 }
-
 // TestMain は ebiten のゲームループ内で全テストを走らせる。screen.At による
 // ピクセル読み取りは ebiten のゲームが開始していないと ReadPixels がパニックするため必要。
 func TestMain(m *testing.M) {
-	g := &testHostGame{testFunc: m.Run}
-	if err := ebiten.RunGame(g); err != nil {
-		fmt.Fprintf(os.Stderr, "RunGame failed: %v\n", err)
-		os.Exit(1)
-	}
+	os.Exit(testutil.RunTestMain(m))
 }
 
 // fakeState は Update の戻り値を外から差し込めるテスト用ステート。
@@ -208,6 +180,7 @@ func TestMainGame_tickPlayTime_プレイヤーがいればプレイ時間を進�
 	game := &MainGame{World: world}
 
 	pt := query.GetPlayTime(world)
+	require.NotNil(t, pt)
 	require.Zero(t, pt.Elapsed())
 
 	game.tickPlayTime()
@@ -228,6 +201,7 @@ func TestMainGame_tickPlayTime_プレイヤーが居なければ進めない(t *
 	game := &MainGame{World: world}
 
 	pt := query.GetPlayTime(world)
+	require.NotNil(t, pt)
 	require.Zero(t, pt.Elapsed())
 
 	game.tickPlayTime()
@@ -239,8 +213,8 @@ func TestMainGame_tickPlayTime_プレイヤーが居なければ進めない(t *
 
 // TestMainGame_Draw_パフォーマンスモニタ表示は設定で分岐する は、Config.ShowMonitor の真偽で
 // パフォーマンス情報の描画が分岐することを、screen に実際に色が付くかで確認する。
-// renderer はゼロ値のまま使う。pipeline が nil の Apply は素通しなので、ShowMonitor=true の
-// ときだけ DebugPrint が画面左上に文字を描き、色が付く。
+// renderer はゼロ値のまま使う。pipeline が nil の Apply は何もしないので、screen に描かれるのは
+// ShowMonitor=true のときの DebugPrint の文字だけになり、画面左上に色が付く。
 func TestMainGame_Draw_パフォーマンスモニタ表示は設定で分岐する(t *testing.T) {
 	t.Parallel()
 
@@ -276,8 +250,8 @@ func TestMainGame_Draw_パフォーマンスモニタ表示は設定で分岐す
 
 // hasInk は screen の (0,0)-(width,height) 矩形内に不透明なピクセルがあるかを返す。
 func hasInk(screen *ebiten.Image, width, height int) bool {
-	for y := 0; y < height; y++ {
-		for x := 0; x < width; x++ {
+	for y := range height {
+		for x := range width {
 			if _, _, _, a := screen.At(x, y).RGBA(); a != 0 {
 				return true
 			}
