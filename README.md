@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| | No open documents | | |
+| draft | [建物の中を奥へ進みたくなる地図にする](docs/design/261205112913.md) | 0/8 | worldgen, gamedesign |
 
 
 ## References
