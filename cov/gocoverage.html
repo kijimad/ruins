@@ -253,7 +253,7 @@
 				
 				<option value="file98">github.com/kijimaD/ruins/internal/components/stage_field.go (100.0%)</option>
 				
-				<option value="file99">github.com/kijimaD/ruins/internal/components/tile_environment.go (66.7%)</option>
+				<option value="file99">github.com/kijimaD/ruins/internal/components/tile_environment.go (76.9%)</option>
 				
 				<option value="file100">github.com/kijimaD/ruins/internal/components/turn_state.go (100.0%)</option>
 				
@@ -665,7 +665,7 @@
 				
 				<option value="file304">github.com/kijimaD/ruins/internal/systems/deployed_fuel.go (100.0%)</option>
 				
-				<option value="file305">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.8%)</option>
+				<option value="file305">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.3%)</option>
 				
 				<option value="file306">github.com/kijimaD/ruins/internal/systems/fatigue.go (100.0%)</option>
 				
@@ -705,7 +705,7 @@
 				
 				<option value="file324">github.com/kijimaD/ruins/internal/systems/weight_dirty.go (100.0%)</option>
 				
-				<option value="file325">github.com/kijimaD/ruins/internal/systems/wetness.go (94.4%)</option>
+				<option value="file325">github.com/kijimaD/ruins/internal/systems/wetness.go (94.5%)</option>
 				
 				<option value="file326">github.com/kijimaD/ruins/internal/systems/while_on_charge.go (100.0%)</option>
 				
@@ -4794,9 +4794,9 @@ func EvaluateSleepConditions(world w.World, actor ecs.Entity) SleepConditions {
 
         <span class="cov8" title="1">if world.Components.GridElement.Has(actor) </span>{
                 <span class="cov8" title="1">grid := world.Components.GridElement.Get(actor)
-                lower, upper := query.SleepableTemperatureRange(world, actor)
-                if ambient, err := query.AmbientTemperatureAt(world, grid.X, grid.Y); err == nil </span>{
-                        <span class="cov8" title="1">sc.TemperatureOK = ambient &gt;= lower &amp;&amp; ambient &lt;= upper
+                if env, ambient, ok := query.AmbientAt(world, grid.X, grid.Y); ok </span>{
+                        <span class="cov8" title="1">lower, upper := query.SleepableTemperatureRange(world, actor, env)
+                        sc.TemperatureOK = ambient &gt;= lower &amp;&amp; ambient &lt;= upper
 </span>                }
         }
 
@@ -11528,6 +11528,8 @@ type Wearable struct {
         EquipBonus        EquipBonus                  // ステータスへのボーナス
         InsulationCold    int                         // 耐寒（快適温度の下限を下げる）
         InsulationHeat    int                         // 耐暑（快適温度の上限を上げる）
+        WaterproofPercent int                         // 降る物で濡れるのを防ぐ割合。全身への寄与の百分率
+        WindproofPercent  int                         // 風で冷えるのを防ぐ割合。全身への寄与の百分率
 }
 
 // Player は操作対象の主人公キャラクター
@@ -15098,6 +15100,7 @@ type ShelterDef struct {
         InfluencePercent int        // 世界温度を受ける割合。100 なら世界温度をそのまま受ける
         Covered          bool       // 屋根に覆われているか。覆われないタイルには雪が積もる
         DaylightPercent  int        // 地上の日照を受ける割合。100 なら屋外と同じ明るさ
+        WindPercent      int        // 地上の風を受ける割合。100 なら吹きさらし
 }
 
 // TileEnvDefs は囲われの受け方と、水と植生がタイルの気温に足す補正の表。読み込み時に raw から1度だけ組み立て、以後は変えない
@@ -15120,6 +15123,15 @@ func (d TileEnvDefs) ShelteredWorldTemp(shelter rawschema.Shelter, worldTemp int
 func (d TileEnvDefs) Covered(shelter rawschema.Shelter) bool {
         <span class="cov8" title="1">return d.Shelters[shelter].Covered
 </span>}
+
+// WindPercent は囲われが地上の風を受ける割合を返す。表に無い囲われは、Covered が覆われないとみなすのと揃えて吹きさらしの 100 とする
+func (d TileEnvDefs) WindPercent(shelter rawschema.Shelter) int {
+        <span class="cov8" title="1">def, ok := d.Shelters[shelter]
+        if !ok </span>{
+                <span class="cov8" title="1">return 100
+</span>        }
+        <span class="cov8" title="1">return def.WindPercent</span>
+}
 
 // ShelterName は囲われの度合いの表示名 msgid を返す。表に無ければ id をそのまま返す
 func (d TileEnvDefs) ShelterName(shelter rawschema.Shelter) i18n.Msgid {
@@ -32144,6 +32156,8 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
                         EquipBonus:        bonus,
                         InsulationCold:    item.Wearable.InsulationCold,
                         InsulationHeat:    item.Wearable.InsulationHeat,
+                        WaterproofPercent: deref(item.Wearable.WaterproofPercent),
+                        WindproofPercent:  deref(item.Wearable.WindproofPercent),
 </span>                }
         }
 
@@ -33052,7 +33066,7 @@ var (
 func NewTileEnvDefs(raws rawschema.Raws) gc.TileEnvDefs {
         <span class="cov8" title="1">defs := gc.TileEnvDefs{Shelters: map[rawschema.Shelter]gc.ShelterDef{}, Water: map[rawschema.WaterExposure]int{}, Foliage: map[rawschema.FoliageId]int{}}
         for _, row := range PtrSlice(raws.ShelterEffects) </span>{
-                <span class="cov8" title="1">defs.Shelters[row.Id] = gc.ShelterDef{Name: i18n.Msgid(row.Name), AnchorTemp: row.AnchorTemp, InfluencePercent: row.InfluencePercent, Covered: row.Covered, DaylightPercent: row.DaylightPercent}
+                <span class="cov8" title="1">defs.Shelters[row.Id] = gc.ShelterDef{Name: i18n.Msgid(row.Name), AnchorTemp: row.AnchorTemp, InfluencePercent: row.InfluencePercent, Covered: row.Covered, DaylightPercent: row.DaylightPercent, WindPercent: row.WindPercent}
 </span>        }
         <span class="cov8" title="1">for _, row := range PtrSlice(raws.WaterEffects) </span>{
                 <span class="cov8" title="1">defs.Water[row.Id] = row.TempModifier
@@ -33077,6 +33091,7 @@ func NewWeatherDefs(raws rawschema.Raws) gc.WeatherDefs {
                         SpellTurnsMax: row.SpellTurnsMax,
                         Humidity:      row.Humidity,
                         Precipitation: deref(row.Precipitation),
+                        WindSpeed:     row.WindSpeed,
 </span>                }
                 <span class="cov8" title="1">for _, sw := range row.Seasons </span>{
                         <span class="cov8" title="1">def.SeasonWeights[seasons[sw.Id]] = sw.Weight
@@ -36105,6 +36120,9 @@ func ProficiencyIdValues() []ProficiencyId {
 // ProficiencyPerLevel 熟練の効果倍率のスキルLv1あたりの変化量。百分率
 type ProficiencyPerLevel = int
 
+// ProofPercent 装備が降る物や風を防ぐ割合。百分率
+type ProofPercent = int
+
 // Prop 置物
 type Prop struct {
         AnimKeys *[]SpriteKey `json:"animKeys,omitempty"`
@@ -36623,10 +36641,16 @@ type ShelterEffect struct {
         InfluencePercent ShelterInfluencePercent `json:"influencePercent"`
 
         Name EntityName `json:"name"`
+
+        // WindPercent 地上の風を受ける割合
+        WindPercent ShelterWindPercent `json:"windPercent"`
 }
 
 // ShelterInfluencePercent 世界温度を引き寄せる割合。百分率。100 なら世界温度をそのまま受ける
 type ShelterInfluencePercent = int
+
+// ShelterWindPercent 地上の風を受ける割合。百分率。100 なら吹きさらし、0 なら風を受けない
+type ShelterWindPercent = int
 
 // SimpleStart 欄を持たない最初の段
 type SimpleStart struct {
@@ -37170,6 +37194,12 @@ type Wearable struct {
         InsulationCold InsulationCold `json:"insulationCold"`
 
         InsulationHeat InsulationHeat `json:"insulationHeat"`
+
+        // WaterproofPercent 降る物で濡れるのを防ぐ割合。全身への寄与で、着ている装備の値を足す。省くと 0
+        WaterproofPercent *ProofPercent `json:"waterproofPercent,omitempty"`
+
+        // WindproofPercent 風で冷えるのを防ぐ割合。全身への寄与で、着ている装備の値を足す。省くと 0
+        WindproofPercent *ProofPercent `json:"windproofPercent,omitempty"`
 }
 
 // Weather 天候。遷移の粘りの距離は行の順でなく Go の WeatherKind の並びに依る
@@ -37197,6 +37227,9 @@ type Weather struct {
         TempModifier WeatherTempModifier `json:"tempModifier"`
 
         VisionDelta WeatherVisionDelta `json:"visionDelta"`
+
+        // WindSpeed 地上の吹きさらしの風速。m/s
+        WindSpeed WindSpeed `json:"windSpeed"`
 }
 
 // WeatherFall 天候で画面に降る粒。無い天候は何も降らない
@@ -37267,7 +37300,7 @@ type WeatherSeasonWeight struct {
         Weight EntryWeight `json:"weight"`
 }
 
-// WeatherSeverity 天候の寒さの厳しさ。奥地ほど厳しい天候を厚くし、冬と奥地で長引かせるのに使う
+// WeatherSeverity 天候の厳しさ。奥地ほど出やすくし、冬と奥地でスペルを長引かせる抽選の重み。気温や体の冷え方には使わない
 type WeatherSeverity = int
 
 // WeatherTempModifier 天候による世界温度への加算。℃
@@ -37335,6 +37368,9 @@ type WidenStep struct {
 
         Id EntityID `json:"id"`
 }
+
+// WindSpeed 風速。m/s。上限は外れ値を弾くための値
+type WindSpeed = float64
 
 // Zone 区域の地区の表。区域の層が候補として持ち、施設は建つ地区として持つ。地区を足すときは raw にこの表の行を1つ足す
 type Zone struct {
@@ -50298,7 +50334,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
                         if !activity.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov0" title="0">return false
+                                <span class="cov8" title="1">return false
 </span>                        }
                 }
         }
@@ -50706,16 +50742,17 @@ func extractGameInfo(world w.World, messageAreaHeight int) hud.GameInfoData {
                         bodyTempRatio = math.Max(0, math.Min(1, (offset-bodyTempMin)/(bodyTempMax-bodyTempMin)))
                         bodyTempVisible = true
 </span>                }
-                <span class="cov8" title="1">if world.Components.GridElement.Has(entity) &amp;&amp; query.GetDungeon(world) != nil </span>{
+                <span class="cov8" title="1">if world.Components.GridElement.Has(entity) </span>{
                         // タイルの環境を1回だけ引き、気温の表示と体温の矢印の両方に使う
                         <span class="cov8" title="1">grid := world.Components.GridElement.Get(entity)
-                        env := query.TileEnvironmentAt(world, grid.X, grid.Y)
-                        ambientTemp = query.AmbientTemperatureWith(world, grid.X, grid.Y, env)
-                        ambientTempVisible = true
-                        ambientTempColor = ambientTempDisplayColor(ambientTemp)
-                        ambientShelterLabel = query.ShelterName(world, env.Shelter)
-                        tempArrow = temperatureArrow(world, entity, ambientTemp)
-</span>                }
+                        if env, temp, ok := query.AmbientAt(world, grid.X, grid.Y); ok </span>{
+                                <span class="cov8" title="1">ambientTemp = temp
+                                ambientTempVisible = true
+                                ambientTempColor = ambientTempDisplayColor(ambientTemp)
+                                ambientShelterLabel = query.ShelterName(world, env.Shelter)
+                                tempArrow = temperatureArrow(world, entity, ambientTemp, env)
+</span>                        }
+                }
         }
 
         // 画面サイズを取得
@@ -51129,12 +51166,12 @@ func temperatureStateBadge(world w.World, entity ecs.Entity) (hud.StatusBadge, b
 // temperatureArrow はプレイヤーの体温変化の矢印を返す。体温がほぼ変わらないときは出さない。
 // 温まると赤の上向き、冷えると青の下向き。色の濃さが変化の速さ。
 // 変化は実処理と同じ bodyTempRate を読むので、環境が変われば即座に反映される
-func temperatureArrow(world w.World, entity ecs.Entity, ambientTemp int) hud.TemperatureArrow {
+func temperatureArrow(world w.World, entity ecs.Entity, ambientTemp int, env gc.TileEnvironment) hud.TemperatureArrow {
         <span class="cov8" title="1">if !world.Components.HealthStatus.Has(entity) </span>{
                 <span class="cov8" title="1">return hud.TemperatureArrow{}
 </span>        }
 
-        <span class="cov8" title="1">delta := bodyTempRateAt(world, entity, ambientTemp)
+        <span class="cov8" title="1">delta := bodyTempRateAt(world, entity, ambientTemp, env)
 </span>
         <span class="cov8" title="1">var dir hud.TempDirection
         switch </span>{
@@ -53307,21 +53344,21 @@ func bodyTempRate(world w.World, entity ecs.Entity) float64 {
                 <span class="cov0" title="0">return 0
 </span>        }
         <span class="cov8" title="1">grid := world.Components.GridElement.Get(entity)
-        ambientTemp, err := query.AmbientTemperatureAt(world, grid.X, grid.Y)
-        if err != nil </span>{
+        env, ambientTemp, ok := query.AmbientAt(world, grid.X, grid.Y)
+        if !ok </span>{
                 <span class="cov0" title="0">return 0
 </span>        }
-        <span class="cov8" title="1">return bodyTempRateAt(world, entity, ambientTemp)</span>
+        <span class="cov8" title="1">return bodyTempRateAt(world, entity, ambientTemp, env)</span>
 }
 
-// bodyTempRateAt は立っている所の気温 ambientTemp から、1ターンに動く体温の変化量を返す。温まる向きが正。
+// bodyTempRateAt は立っている所の環境 env と、そこから求めた気温 ambientTemp から、1ターンに動く体温の変化量を返す。温まる向きが正。
 // Update の適用と HUD のトレンド矢印が同じこの関数を読む。HUD は求めた気温を使い回してタイルの走査を減らす
-func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int) float64 {
+func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int, env gc.TileEnvironment) float64 {
         <span class="cov8" title="1">if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) </span>{
                 <span class="cov8" title="1">return 0
 </span>        }
         <span class="cov8" title="1">grid := world.Components.GridElement.Get(entity)
-        insulation := query.EffectiveInsulation(world, entity)
+        insulation := query.EffectiveInsulation(world, entity, env)
         offset := world.Components.HealthStatus.Get(entity).BodyTempOffset
 </span>
         <span class="cov8" title="1">var rate float64
@@ -54859,7 +54896,7 @@ import (
         "github.com/mlange-42/ark/ecs"
 )
 
-// WetnessSystem は1ターンごとに体を濡らし、乾かす。地上の屋根の無い所では降る物で濡れ、水のタイルでは深さまで濡れる。
+// WetnessSystem は1ターンごとに体を濡らし、乾かす。地上の屋根の無い所では降る物で、防水で防げなかった分だけ濡れ、水のタイルでは深さまで濡れる。
 // 乾く速さは立っている所の気温と、屋外から暖めて下がった湿度で決まる。段階が変わったらログを出す
 type WetnessSystem struct{}
 
@@ -54914,8 +54951,10 @@ func (sys *WetnessSystem) step(world w.World, entity ecs.Entity) {
 </span>
         <span class="cov8" title="1">gain := 0
 </span>        // 降る物で濡れるのは地上の屋根の無い所だけにする。天候の見た目と視界も地上でだけ効く
-        <span class="cov8" title="1">if query.IsOnOverworld(world) &amp;&amp; !world.Resources.TileEnvDefs.Covered(env.Shelter) </span>{
-                <span class="cov8" title="1">gain = soakPerTurn(wetness.Max, weather.Precipitation, outdoorTemp)
+        // 防水を引くための装備の走査は、降っている時だけにする
+        <span class="cov8" title="1">if query.IsOnOverworld(world) &amp;&amp; !world.Resources.TileEnvDefs.Covered(env.Shelter) &amp;&amp; weather.Precipitation &gt; 0 </span>{
+                <span class="cov8" title="1">proof := query.EquippedWeatherproof(world, entity)
+                gain = soakPerTurn(wetness.Max, weather.Precipitation*float64(100-proof.Water)/100, outdoorTemp)
 </span>        }
         // 遺跡の中も地上の天候の湿度を引く。遺跡は地上の横にあり、空気は外と同じとみなす
         <span class="cov8" title="1">dry := dryPerTurn(wetness.Max, localTemp, localHumidity(weather.Humidity, outdoorTemp, localTemp))
@@ -56080,6 +56119,13 @@ func wearableRows(world w.World, wearable *gc.Wearable) []SpecRow {
 </span>        }
         <span class="cov8" title="1">if wearable.InsulationHeat != 0 </span>{
                 <span class="cov8" title="1">rows = append(rows, SpecRow{Label: query.T(world, "Heat resist"), Value: fmt.Sprintf("%+d", wearable.InsulationHeat)})
+</span>        }
+        // 防水と防風は全身への寄与で、着ている装備の値を足すので、耐寒と同じく符号付きで出す
+        <span class="cov8" title="1">if wearable.WaterproofPercent != 0 </span>{
+                <span class="cov8" title="1">rows = append(rows, SpecRow{Label: query.T(world, "Waterproof"), Value: fmt.Sprintf("%+d%%", wearable.WaterproofPercent)})
+</span>        }
+        <span class="cov8" title="1">if wearable.WindproofPercent != 0 </span>{
+                <span class="cov8" title="1">rows = append(rows, SpecRow{Label: query.T(world, "Windproof"), Value: fmt.Sprintf("%+d%%", wearable.WindproofPercent)})
 </span>        }
         <span class="cov8" title="1">rows = append(rows, equipBonusRows(world, wearable.EquipBonus)...)
         return markChildren(rows)</span>
@@ -66026,10 +66072,10 @@ func comfortableRange(insulation Insulation) (lower, upper int) {
 // 快適でなくとも多少の寒暖なら眠れる。値は実プレイで調整する
 const sleepTemperatureMargin = 5
 
-// SleepableTemperatureRange は装備断熱込みの快適帯を margin ぶん広げた入眠可能な温度帯を返す。
+// SleepableTemperatureRange は立っている所の環境 env での実効の断熱込みの快適帯を、margin ぶん広げた入眠可能な温度帯を返す。
 // この帯を外れると寒すぎ暑すぎで眠れず、火を焚くか屋内に入る必要がある
-func SleepableTemperatureRange(world w.World, entity ecs.Entity) (lower, upper int) {
-        <span class="cov8" title="1">cl, cu := comfortableRange(EffectiveInsulation(world, entity))
+func SleepableTemperatureRange(world w.World, entity ecs.Entity, env gc.TileEnvironment) (lower, upper int) {
+        <span class="cov8" title="1">cl, cu := comfortableRange(EffectiveInsulation(world, entity, env))
         return cl - sleepTemperatureMargin, cu + sleepTemperatureMargin
 </span>}
 
@@ -66047,10 +66093,21 @@ func stageBaseTemperature(world w.World) int {
 // 受け方を変えた世界温度、タイルの加算℃、熱源の押し上げの4項の和になる。
 // 緯度勾配は引数 y のタイル固有の緯度で測るので、同じ帯でも北のタイルほど寒い。
 func AmbientTemperatureAt(world w.World, x, y consts.Tile) (int, error) {
-        <span class="cov8" title="1">if GetDungeon(world) == nil </span>{
+        <span class="cov8" title="1">_, temp, ok := AmbientAt(world, x, y)
+        if !ok </span>{
                 <span class="cov8" title="1">return 0, errors.New("dungeon resource is not set")
 </span>        }
-        <span class="cov8" title="1">return AmbientTemperatureWith(world, x, y, TileEnvironmentAt(world, x, y)), nil</span>
+        <span class="cov8" title="1">return temp, nil</span>
+}
+
+// AmbientAt は (x, y) に立つ者の環境と、AmbientTemperatureAt と同じ周囲気温を返す。
+// ダンジョンが無ければ ok は false で、気温を見ない。環境を気温と実効の断熱の両方に使う所が読む
+func AmbientAt(world w.World, x, y consts.Tile) (env gc.TileEnvironment, temp int, ok bool) {
+        <span class="cov8" title="1">if GetDungeon(world) == nil </span>{
+                <span class="cov8" title="1">return gc.TileEnvironment{}, 0, false
+</span>        }
+        <span class="cov8" title="1">env = TileEnvironmentAt(world, x, y)
+        return env, AmbientTemperatureWith(world, x, y, env), true</span>
 }
 
 // AmbientTemperatureWith はタイルの環境 env を受け取り、AmbientTemperatureAt と同じ周囲気温を返す。
@@ -66225,46 +66282,86 @@ const (
         wetnessChillTemp = 5.0
 )
 
-// EffectiveInsulation は装備の断熱に濡れを効かせた値を返す。服は濡れの割合に比例して暖かさを失い、
-// 濡れた肌と服は熱を奪う。Wetness を持たない者は乾いているとみなす。
-// 負の断熱には暖かさを失う割合を掛けず、奪われる熱だけを足す。暑さへの強さ Heat には濡れを効かせない
-func EffectiveInsulation(world w.World, entity ecs.Entity) Insulation {
-        <span class="cov8" title="1">ins := CalculateEquippedInsulation(world, entity)
-        var ratio float64
-        if world.Components.Wetness.Has(entity) </span>{
-                <span class="cov8" title="1">ratio = world.Components.Wetness.Get(entity).Ratio()
-</span>        }
-        <span class="cov8" title="1">if ratio == 0 </span>{
-                <span class="cov8" title="1">return ins
-</span>        }
-        <span class="cov8" title="1">cold := float64(ins.Cold)
+// 風が体を冷やす度合い。値は実プレイで調整する
+const (
+        // windCalmSpeed はこれ以下の風では体が冷えない風速。m/s
+        windCalmSpeed = 2.0
+        // windChillPerSpeed は windCalmSpeed を超えた風速 1 m/s ごとに体が冷える分を、気温の低さに直した値。℃。
+        // 現実の風冷えの指標は肌をさらした顔の冷え方なので、服を着た体には緩めにする
+        windChillPerSpeed = 0.5
+)
+
+// EffectiveInsulation は立っている所の環境 env で、装備の断熱に濡れと風を効かせた値を返す。
+// 服は濡れの割合に比例して暖かさを失い、濡れた肌と服は熱を奪う。Wetness を持たない者は乾いているとみなす。
+// 地上の吹きさらしでは、そよ風より強い分の風が防風で防げなかった分だけ熱を奪う。
+// 負の断熱には暖かさを失う割合を掛けず、奪われる熱だけを足す。暑さへの強さ Heat には濡れも風も効かせない
+func EffectiveInsulation(world w.World, entity ecs.Entity, env gc.TileEnvironment) Insulation {
+        <span class="cov8" title="1">ins, proof := equippedProtection(world, entity)
+        ratio := wetnessRatio(world, entity)
+        cold := float64(ins.Cold)
         if cold &gt; 0 </span>{
                 <span class="cov8" title="1">cold *= 1 - wetnessInsulationLoss*ratio
 </span>        }
-        // 丸めは最後に1回だけ、最も近い整数へ行う。切り捨てると、わずかに濡れただけで断熱が1落ちる
-        <span class="cov8" title="1">ins.Cold = int(math.Round(cold - wetnessChillTemp*ratio))
+        <span class="cov8" title="1">wind := windChillPerSpeed * max(exposedWind(world, env)-windCalmSpeed, 0) * float64(100-proof.Wind) / 100
+</span>        // 丸めは最後に1回だけ、最も近い整数へ行う。端数がちょうど .5 なら 0 から遠い側へ丸めるので、正は暖かく負は寒く寄る。
+        // 切り捨てると、わずかに濡れただけで断熱が1落ちる
+        <span class="cov8" title="1">ins.Cold = int(math.Round(cold - wetnessChillTemp*ratio - wind))
         return ins</span>
 }
 
-// CalculateEquippedInsulation はエンティティの装備から全身の断熱値を計算する。
-// 各装備部位の断熱値を合算して返す。
-func CalculateEquippedInsulation(world w.World, owner ecs.Entity) Insulation {
-        <span class="cov8" title="1">var total Insulation
-</span>
-        <span class="cov8" title="1">equipQuery := ecs.NewFilter2[gc.LocationEquipped, gc.Wearable](world.ECS).Query()
+// wetnessRatio は全身の濡れの割合を 0 から 1 で返す。Wetness を持たない者は乾いているとみなす
+func wetnessRatio(world w.World, entity ecs.Entity) float64 {
+        <span class="cov8" title="1">if !world.Components.Wetness.Has(entity) </span>{
+                <span class="cov8" title="1">return 0
+</span>        }
+        <span class="cov8" title="1">return world.Components.Wetness.Get(entity).Ratio()</span>
+}
+
+// exposedWind は環境 env に立つ者が受ける風速を返す。地上でだけ吹き、囲われが風を受ける割合で弱まる。
+// 地上には必ず天候がある
+func exposedWind(world w.World, env gc.TileEnvironment) float64 {
+        <span class="cov8" title="1">if !IsOnOverworld(world) </span>{
+                <span class="cov8" title="1">return 0
+</span>        }
+        <span class="cov8" title="1">speed := world.Resources.WeatherDefs.Kinds[GetWeather(world).Current].WindSpeed
+        return speed * float64(world.Resources.TileEnvDefs.WindPercent(env.Shelter)) / 100</span>
+}
+
+// Weatherproof は全身で降る物と風を防ぐ割合。0 から 100 の百分率
+type Weatherproof struct {
+        Water int
+        Wind  int
+}
+
+// proofPercentMax は全身で防ぐ割合の上限
+const proofPercentMax = 100
+
+// EquippedWeatherproof は owner が着ている装備の防水と防風をそれぞれ足し、100 で頭打ちにして返す
+func EquippedWeatherproof(world w.World, owner ecs.Entity) Weatherproof {
+        <span class="cov8" title="1">_, proof := equippedProtection(world, owner)
+        return proof
+</span>}
+
+// equippedProtection は owner が着ている装備を1回走査し、耐寒と耐暑の合計と、全身の防水と防風を返す。
+// 防水と防風は耐寒と同じく足し、100 で頭打ちにする
+func equippedProtection(world w.World, owner ecs.Entity) (Insulation, Weatherproof) {
+        <span class="cov8" title="1">var ins Insulation
+        var proof Weatherproof
+        equipQuery := ecs.NewFilter2[gc.LocationEquipped, gc.Wearable](world.ECS).Query()
         for equipQuery.Next() </span>{
                 <span class="cov8" title="1">item := equipQuery.Entity()
-                equipped := world.Components.LocationEquipped.Get(item)
-                if equipped.Owner != owner </span>{
+                if world.Components.LocationEquipped.Get(item).Owner != owner </span>{
                         <span class="cov8" title="1">continue</span>
                 }
-
                 <span class="cov8" title="1">wearable := world.Components.Wearable.Get(item)
-                total.Cold += wearable.InsulationCold
-                total.Heat += wearable.InsulationHeat</span>
+                ins.Cold += wearable.InsulationCold
+                ins.Heat += wearable.InsulationHeat
+                proof.Water += wearable.WaterproofPercent
+                proof.Wind += wearable.WindproofPercent</span>
         }
-
-        <span class="cov8" title="1">return total</span>
+        <span class="cov8" title="1">proof.Water = min(proof.Water, proofPercentMax)
+        proof.Wind = min(proof.Wind, proofPercentMax)
+        return ins, proof</span>
 }
 
 // TileEnvironmentAt は指定座標のタイル環境を返す。タイルが無ければ屋外の環境を返す。

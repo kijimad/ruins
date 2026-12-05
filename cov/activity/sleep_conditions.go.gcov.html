@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-05 11:13:34</td>
+            <td class="headerValue">2026-12-05 11:56:55</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -93,8 +93,8 @@
 <span id="L31"><span class="lineNum">      31</span>              : </span>
 <span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :         if world.Components.GridElement.Has(actor) {</span></span>
 <span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :                 grid := world.Components.GridElement.Get(actor)</span></span>
-<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :                 lower, upper := query.SleepableTemperatureRange(world, actor)</span></span>
-<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :                 if ambient, err := query.AmbientTemperatureAt(world, grid.X, grid.Y); err == nil {</span></span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :                 if env, ambient, ok := query.AmbientAt(world, grid.X, grid.Y); ok {</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :                         lower, upper := query.SleepableTemperatureRange(world, actor, env)</span></span>
 <span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :                         sc.TemperatureOK = ambient &gt;= lower &amp;&amp; ambient &lt;= upper</span></span>
 <span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L38"><span class="lineNum">      38</span>              :         }</span>

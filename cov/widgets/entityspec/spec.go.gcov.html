@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryHi">99.6&nbsp;%</td>
-            <td class="headerCovTableEntry">248</td>
-            <td class="headerCovTableEntry">247</td>
+            <td class="headerCovTableEntry">254</td>
+            <td class="headerCovTableEntry">253</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-05 11:13:34</td>
+            <td class="headerValue">2026-12-05 11:56:55</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -447,87 +447,94 @@
 <span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">           1 :         if wearable.InsulationHeat != 0 {</span></span>
 <span id="L386"><span class="lineNum">     386</span> <span class="tlaGNC">           1 :                 rows = append(rows, SpecRow{Label: query.T(world, &quot;Heat resist&quot;), Value: fmt.Sprintf(&quot;%+d&quot;, wearable.InsulationHeat)})</span></span>
 <span id="L387"><span class="lineNum">     387</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L388"><span class="lineNum">     388</span> <span class="tlaGNC">           1 :         rows = append(rows, equipBonusRows(world, wearable.EquipBonus)...)</span></span>
-<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">           1 :         return markChildren(rows)</span></span>
-<span id="L390"><span class="lineNum">     390</span>              : }</span>
-<span id="L391"><span class="lineNum">     391</span>              : </span>
-<span id="L392"><span class="lineNum">     392</span>              : // equipBonusRows は装備ボーナスの行を返す。0 の項目は出さない</span>
-<span id="L393"><span class="lineNum">     393</span>              : func equipBonusRows(world w.World, equipBonus gc.EquipBonus) []SpecRow {</span>
-<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">           1 :         var rows []SpecRow</span></span>
-<span id="L395"><span class="lineNum">     395</span> <span class="tlaGNC">           1 :         add := func(label string, v int) {</span></span>
-<span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">           1 :                 if v != 0 {</span></span>
-<span id="L397"><span class="lineNum">     397</span> <span class="tlaGNC">           1 :                         rows = append(rows, SpecRow{Label: label, Value: fmt.Sprintf(&quot;%+d&quot;, v)})</span></span>
-<span id="L398"><span class="lineNum">     398</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L399"><span class="lineNum">     399</span>              :         }</span>
-<span id="L400"><span class="lineNum">     400</span> <span class="tlaGNC">           1 :         add(query.T(world, &quot;Vitality&quot;), equipBonus.Vitality)</span></span>
-<span id="L401"><span class="lineNum">     401</span> <span class="tlaGNC">           1 :         add(query.T(world, &quot;Strength&quot;), equipBonus.Strength)</span></span>
-<span id="L402"><span class="lineNum">     402</span> <span class="tlaGNC">           1 :         add(query.T(world, &quot;Sensation&quot;), equipBonus.Sensation)</span></span>
-<span id="L403"><span class="lineNum">     403</span> <span class="tlaGNC">           1 :         add(query.T(world, &quot;Dexterity&quot;), equipBonus.Dexterity)</span></span>
-<span id="L404"><span class="lineNum">     404</span> <span class="tlaGNC">           1 :         add(query.T(world, &quot;Agility&quot;), equipBonus.Agility)</span></span>
-<span id="L405"><span class="lineNum">     405</span> <span class="tlaGNC">           1 :         return rows</span></span>
-<span id="L406"><span class="lineNum">     406</span>              : }</span>
-<span id="L407"><span class="lineNum">     407</span>              : </span>
-<span id="L408"><span class="lineNum">     408</span>              : // healingRows は回復量の行を返す</span>
-<span id="L409"><span class="lineNum">     409</span>              : func healingRows(world w.World, healing *gc.ProvidesHealing) []SpecRow {</span>
-<span id="L410"><span class="lineNum">     410</span> <span class="tlaGNC">           1 :         var healValue string</span></span>
-<span id="L411"><span class="lineNum">     411</span> <span class="tlaGNC">           1 :         switch healing.Kind {</span></span>
-<span id="L412"><span class="lineNum">     412</span>              :         case gc.HealNumeral:</span>
-<span id="L413"><span class="lineNum">     413</span> <span class="tlaGNC">           1 :                 healValue = strconv.Itoa(int(healing.Amount))</span></span>
-<span id="L414"><span class="lineNum">     414</span>              :         case gc.HealRatio:</span>
-<span id="L415"><span class="lineNum">     415</span> <span class="tlaGNC">           1 :                 healValue = fmt.Sprintf(&quot;%.0f%%&quot;, healing.Amount*100)</span></span>
-<span id="L416"><span class="lineNum">     416</span>              :         default:</span>
-<span id="L417"><span class="lineNum">     417</span> <span class="tlaGNC">           1 :                 healValue = &quot;-&quot;</span></span>
-<span id="L418"><span class="lineNum">     418</span>              :         }</span>
-<span id="L419"><span class="lineNum">     419</span> <span class="tlaGNC">           1 :         return []SpecRow{{Label: query.T(world, &quot;Vitality&quot;), Value: healValue}}</span></span>
-<span id="L420"><span class="lineNum">     420</span>              : }</span>
-<span id="L421"><span class="lineNum">     421</span>              : </span>
-<span id="L422"><span class="lineNum">     422</span>              : // nutritionRows は栄養の行を返す</span>
-<span id="L423"><span class="lineNum">     423</span>              : func nutritionRows(world w.World, nutrition *gc.ProvidesNutrition) []SpecRow {</span>
-<span id="L424"><span class="lineNum">     424</span> <span class="tlaGNC">           1 :         return []SpecRow{{Label: query.T(world, &quot;Nutrition&quot;), Value: strconv.Itoa(nutrition.Amount)}}</span></span>
-<span id="L425"><span class="lineNum">     425</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L426"><span class="lineNum">     426</span>              : </span>
-<span id="L427"><span class="lineNum">     427</span>              : // remedyRows は治療できる不調と効力の行を返す。先頭は見出し。何を治すか分からないと選べないので示す</span>
-<span id="L428"><span class="lineNum">     428</span>              : func remedyRows(world w.World, remedy *gc.Remedy) []SpecRow {</span>
-<span id="L429"><span class="lineNum">     429</span> <span class="tlaGNC">           1 :         rows := make([]SpecRow, 0, 2+len(remedy.Treats))</span></span>
-<span id="L430"><span class="lineNum">     430</span> <span class="tlaGNC">           1 :         rows = append(rows, SpecRow{Label: query.T(world, &quot;Treatment&quot;), Header: true})</span></span>
-<span id="L431"><span class="lineNum">     431</span> <span class="tlaGNC">           1 :         for _, ct := range remedy.Treats {</span></span>
-<span id="L432"><span class="lineNum">     432</span> <span class="tlaGNC">           1 :                 rows = append(rows, SpecRow{Label: query.T(world, &quot;Target&quot;), Value: query.ConditionName(world, ct)})</span></span>
-<span id="L433"><span class="lineNum">     433</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L434"><span class="lineNum">     434</span> <span class="tlaGNC">           1 :         rows = append(rows, SpecRow{Label: query.T(world, &quot;Potency&quot;), Value: fmt.Sprintf(&quot;%d%%&quot;, int(remedy.Potency))})</span></span>
-<span id="L435"><span class="lineNum">     435</span> <span class="tlaGNC">           1 :         return markChildren(rows)</span></span>
-<span id="L436"><span class="lineNum">     436</span>              : }</span>
-<span id="L437"><span class="lineNum">     437</span>              : </span>
-<span id="L438"><span class="lineNum">     438</span>              : // freshnessRow は鮮度の1行を返す。鮮度の算出は query.FreshnessStageOf に委ねる</span>
-<span id="L439"><span class="lineNum">     439</span>              : func freshnessRow(world w.World, entity ecs.Entity) SpecRow {</span>
-<span id="L440"><span class="lineNum">     440</span> <span class="tlaGNC">           1 :         stage, _ := query.FreshnessStageOf(world, entity)</span></span>
-<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">           1 :         return SpecRow{Label: query.T(world, &quot;Freshness&quot;), Value: query.FreshnessName(world, stage)}</span></span>
-<span id="L442"><span class="lineNum">     442</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L443"><span class="lineNum">     443</span>              : </span>
-<span id="L444"><span class="lineNum">     444</span>              : // valueRows は価値の行を返す</span>
-<span id="L445"><span class="lineNum">     445</span>              : func valueRows(world w.World, value *gc.Value) []SpecRow {</span>
-<span id="L446"><span class="lineNum">     446</span> <span class="tlaGNC">           1 :         return []SpecRow{{Label: query.T(world, &quot;Value&quot;), Value: consts.Currency(value.Value).String()}}</span></span>
-<span id="L447"><span class="lineNum">     447</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L448"><span class="lineNum">     448</span>              : </span>
-<span id="L449"><span class="lineNum">     449</span>              : // weightRows は重量の行を返す</span>
-<span id="L450"><span class="lineNum">     450</span>              : func weightRows(world w.World, weight *gc.Weight) []SpecRow {</span>
-<span id="L451"><span class="lineNum">     451</span> <span class="tlaGNC">           1 :         return []SpecRow{{Label: query.T(world, &quot;Weight&quot;), Value: weight.String()}}</span></span>
-<span id="L452"><span class="lineNum">     452</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L453"><span class="lineNum">     453</span>              : </span>
-<span id="L454"><span class="lineNum">     454</span>              : // bookRows は本の行を返す。先頭は見出し</span>
-<span id="L455"><span class="lineNum">     455</span>              : func bookRows(world w.World, book *gc.Book) []SpecRow {</span>
-<span id="L456"><span class="lineNum">     456</span> <span class="tlaGNC">           1 :         rows := []SpecRow{{Label: query.T(world, &quot;Book&quot;), Header: true}}</span></span>
-<span id="L457"><span class="lineNum">     457</span> <span class="tlaGNC">           1 :         if book.Skill != nil {</span></span>
-<span id="L458"><span class="lineNum">     458</span> <span class="tlaGNC">           1 :                 rows = append(rows,</span></span>
-<span id="L459"><span class="lineNum">     459</span> <span class="tlaGNC">           1 :                         SpecRow{Label: query.T(world, &quot;Skill&quot;), Value: query.SkillName(world, book.Skill.TargetSkill)},</span></span>
-<span id="L460"><span class="lineNum">     460</span> <span class="tlaGNC">           1 :                         SpecRow{Label: &quot;Lv&quot;, Value: fmt.Sprintf(&quot;%d %s %d&quot;, book.Skill.RequiredLevel, theme.IconArrowRight, book.Skill.MaxLevel)},</span></span>
-<span id="L461"><span class="lineNum">     461</span> <span class="tlaGNC">           1 :                 )</span></span>
-<span id="L462"><span class="lineNum">     462</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L463"><span class="lineNum">     463</span> <span class="tlaGNC">           1 :         if book.Effort.Current &gt; 0 &amp;&amp; book.Effort.Max &gt; 0 {</span></span>
-<span id="L464"><span class="lineNum">     464</span> <span class="tlaGNC">           1 :                 pct := book.Effort.Current * 100 / book.Effort.Max</span></span>
-<span id="L465"><span class="lineNum">     465</span> <span class="tlaGNC">           1 :                 rows = append(rows, SpecRow{Label: query.T(world, &quot;Progress&quot;), Value: fmt.Sprintf(&quot;%d%%&quot;, pct)})</span></span>
-<span id="L466"><span class="lineNum">     466</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L467"><span class="lineNum">     467</span> <span class="tlaGNC">           1 :         return markChildren(rows)</span></span>
-<span id="L468"><span class="lineNum">     468</span>              : }</span>
+<span id="L388"><span class="lineNum">     388</span>              :         // 防水と防風は全身への寄与で、着ている装備の値を足すので、耐寒と同じく符号付きで出す</span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">           1 :         if wearable.WaterproofPercent != 0 {</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaGNC">           1 :                 rows = append(rows, SpecRow{Label: query.T(world, &quot;Waterproof&quot;), Value: fmt.Sprintf(&quot;%+d%%&quot;, wearable.WaterproofPercent)})</span></span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L392"><span class="lineNum">     392</span> <span class="tlaGNC">           1 :         if wearable.WindproofPercent != 0 {</span></span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">           1 :                 rows = append(rows, SpecRow{Label: query.T(world, &quot;Windproof&quot;), Value: fmt.Sprintf(&quot;%+d%%&quot;, wearable.WindproofPercent)})</span></span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L395"><span class="lineNum">     395</span> <span class="tlaGNC">           1 :         rows = append(rows, equipBonusRows(world, wearable.EquipBonus)...)</span></span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">           1 :         return markChildren(rows)</span></span>
+<span id="L397"><span class="lineNum">     397</span>              : }</span>
+<span id="L398"><span class="lineNum">     398</span>              : </span>
+<span id="L399"><span class="lineNum">     399</span>              : // equipBonusRows は装備ボーナスの行を返す。0 の項目は出さない</span>
+<span id="L400"><span class="lineNum">     400</span>              : func equipBonusRows(world w.World, equipBonus gc.EquipBonus) []SpecRow {</span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaGNC">           1 :         var rows []SpecRow</span></span>
+<span id="L402"><span class="lineNum">     402</span> <span class="tlaGNC">           1 :         add := func(label string, v int) {</span></span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaGNC">           1 :                 if v != 0 {</span></span>
+<span id="L404"><span class="lineNum">     404</span> <span class="tlaGNC">           1 :                         rows = append(rows, SpecRow{Label: label, Value: fmt.Sprintf(&quot;%+d&quot;, v)})</span></span>
+<span id="L405"><span class="lineNum">     405</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L406"><span class="lineNum">     406</span>              :         }</span>
+<span id="L407"><span class="lineNum">     407</span> <span class="tlaGNC">           1 :         add(query.T(world, &quot;Vitality&quot;), equipBonus.Vitality)</span></span>
+<span id="L408"><span class="lineNum">     408</span> <span class="tlaGNC">           1 :         add(query.T(world, &quot;Strength&quot;), equipBonus.Strength)</span></span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaGNC">           1 :         add(query.T(world, &quot;Sensation&quot;), equipBonus.Sensation)</span></span>
+<span id="L410"><span class="lineNum">     410</span> <span class="tlaGNC">           1 :         add(query.T(world, &quot;Dexterity&quot;), equipBonus.Dexterity)</span></span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaGNC">           1 :         add(query.T(world, &quot;Agility&quot;), equipBonus.Agility)</span></span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaGNC">           1 :         return rows</span></span>
+<span id="L413"><span class="lineNum">     413</span>              : }</span>
+<span id="L414"><span class="lineNum">     414</span>              : </span>
+<span id="L415"><span class="lineNum">     415</span>              : // healingRows は回復量の行を返す</span>
+<span id="L416"><span class="lineNum">     416</span>              : func healingRows(world w.World, healing *gc.ProvidesHealing) []SpecRow {</span>
+<span id="L417"><span class="lineNum">     417</span> <span class="tlaGNC">           1 :         var healValue string</span></span>
+<span id="L418"><span class="lineNum">     418</span> <span class="tlaGNC">           1 :         switch healing.Kind {</span></span>
+<span id="L419"><span class="lineNum">     419</span>              :         case gc.HealNumeral:</span>
+<span id="L420"><span class="lineNum">     420</span> <span class="tlaGNC">           1 :                 healValue = strconv.Itoa(int(healing.Amount))</span></span>
+<span id="L421"><span class="lineNum">     421</span>              :         case gc.HealRatio:</span>
+<span id="L422"><span class="lineNum">     422</span> <span class="tlaGNC">           1 :                 healValue = fmt.Sprintf(&quot;%.0f%%&quot;, healing.Amount*100)</span></span>
+<span id="L423"><span class="lineNum">     423</span>              :         default:</span>
+<span id="L424"><span class="lineNum">     424</span> <span class="tlaGNC">           1 :                 healValue = &quot;-&quot;</span></span>
+<span id="L425"><span class="lineNum">     425</span>              :         }</span>
+<span id="L426"><span class="lineNum">     426</span> <span class="tlaGNC">           1 :         return []SpecRow{{Label: query.T(world, &quot;Vitality&quot;), Value: healValue}}</span></span>
+<span id="L427"><span class="lineNum">     427</span>              : }</span>
+<span id="L428"><span class="lineNum">     428</span>              : </span>
+<span id="L429"><span class="lineNum">     429</span>              : // nutritionRows は栄養の行を返す</span>
+<span id="L430"><span class="lineNum">     430</span>              : func nutritionRows(world w.World, nutrition *gc.ProvidesNutrition) []SpecRow {</span>
+<span id="L431"><span class="lineNum">     431</span> <span class="tlaGNC">           1 :         return []SpecRow{{Label: query.T(world, &quot;Nutrition&quot;), Value: strconv.Itoa(nutrition.Amount)}}</span></span>
+<span id="L432"><span class="lineNum">     432</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L433"><span class="lineNum">     433</span>              : </span>
+<span id="L434"><span class="lineNum">     434</span>              : // remedyRows は治療できる不調と効力の行を返す。先頭は見出し。何を治すか分からないと選べないので示す</span>
+<span id="L435"><span class="lineNum">     435</span>              : func remedyRows(world w.World, remedy *gc.Remedy) []SpecRow {</span>
+<span id="L436"><span class="lineNum">     436</span> <span class="tlaGNC">           1 :         rows := make([]SpecRow, 0, 2+len(remedy.Treats))</span></span>
+<span id="L437"><span class="lineNum">     437</span> <span class="tlaGNC">           1 :         rows = append(rows, SpecRow{Label: query.T(world, &quot;Treatment&quot;), Header: true})</span></span>
+<span id="L438"><span class="lineNum">     438</span> <span class="tlaGNC">           1 :         for _, ct := range remedy.Treats {</span></span>
+<span id="L439"><span class="lineNum">     439</span> <span class="tlaGNC">           1 :                 rows = append(rows, SpecRow{Label: query.T(world, &quot;Target&quot;), Value: query.ConditionName(world, ct)})</span></span>
+<span id="L440"><span class="lineNum">     440</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">           1 :         rows = append(rows, SpecRow{Label: query.T(world, &quot;Potency&quot;), Value: fmt.Sprintf(&quot;%d%%&quot;, int(remedy.Potency))})</span></span>
+<span id="L442"><span class="lineNum">     442</span> <span class="tlaGNC">           1 :         return markChildren(rows)</span></span>
+<span id="L443"><span class="lineNum">     443</span>              : }</span>
+<span id="L444"><span class="lineNum">     444</span>              : </span>
+<span id="L445"><span class="lineNum">     445</span>              : // freshnessRow は鮮度の1行を返す。鮮度の算出は query.FreshnessStageOf に委ねる</span>
+<span id="L446"><span class="lineNum">     446</span>              : func freshnessRow(world w.World, entity ecs.Entity) SpecRow {</span>
+<span id="L447"><span class="lineNum">     447</span> <span class="tlaGNC">           1 :         stage, _ := query.FreshnessStageOf(world, entity)</span></span>
+<span id="L448"><span class="lineNum">     448</span> <span class="tlaGNC">           1 :         return SpecRow{Label: query.T(world, &quot;Freshness&quot;), Value: query.FreshnessName(world, stage)}</span></span>
+<span id="L449"><span class="lineNum">     449</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L450"><span class="lineNum">     450</span>              : </span>
+<span id="L451"><span class="lineNum">     451</span>              : // valueRows は価値の行を返す</span>
+<span id="L452"><span class="lineNum">     452</span>              : func valueRows(world w.World, value *gc.Value) []SpecRow {</span>
+<span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">           1 :         return []SpecRow{{Label: query.T(world, &quot;Value&quot;), Value: consts.Currency(value.Value).String()}}</span></span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L455"><span class="lineNum">     455</span>              : </span>
+<span id="L456"><span class="lineNum">     456</span>              : // weightRows は重量の行を返す</span>
+<span id="L457"><span class="lineNum">     457</span>              : func weightRows(world w.World, weight *gc.Weight) []SpecRow {</span>
+<span id="L458"><span class="lineNum">     458</span> <span class="tlaGNC">           1 :         return []SpecRow{{Label: query.T(world, &quot;Weight&quot;), Value: weight.String()}}</span></span>
+<span id="L459"><span class="lineNum">     459</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L460"><span class="lineNum">     460</span>              : </span>
+<span id="L461"><span class="lineNum">     461</span>              : // bookRows は本の行を返す。先頭は見出し</span>
+<span id="L462"><span class="lineNum">     462</span>              : func bookRows(world w.World, book *gc.Book) []SpecRow {</span>
+<span id="L463"><span class="lineNum">     463</span> <span class="tlaGNC">           1 :         rows := []SpecRow{{Label: query.T(world, &quot;Book&quot;), Header: true}}</span></span>
+<span id="L464"><span class="lineNum">     464</span> <span class="tlaGNC">           1 :         if book.Skill != nil {</span></span>
+<span id="L465"><span class="lineNum">     465</span> <span class="tlaGNC">           1 :                 rows = append(rows,</span></span>
+<span id="L466"><span class="lineNum">     466</span> <span class="tlaGNC">           1 :                         SpecRow{Label: query.T(world, &quot;Skill&quot;), Value: query.SkillName(world, book.Skill.TargetSkill)},</span></span>
+<span id="L467"><span class="lineNum">     467</span> <span class="tlaGNC">           1 :                         SpecRow{Label: &quot;Lv&quot;, Value: fmt.Sprintf(&quot;%d %s %d&quot;, book.Skill.RequiredLevel, theme.IconArrowRight, book.Skill.MaxLevel)},</span></span>
+<span id="L468"><span class="lineNum">     468</span> <span class="tlaGNC">           1 :                 )</span></span>
+<span id="L469"><span class="lineNum">     469</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L470"><span class="lineNum">     470</span> <span class="tlaGNC">           1 :         if book.Effort.Current &gt; 0 &amp;&amp; book.Effort.Max &gt; 0 {</span></span>
+<span id="L471"><span class="lineNum">     471</span> <span class="tlaGNC">           1 :                 pct := book.Effort.Current * 100 / book.Effort.Max</span></span>
+<span id="L472"><span class="lineNum">     472</span> <span class="tlaGNC">           1 :                 rows = append(rows, SpecRow{Label: query.T(world, &quot;Progress&quot;), Value: fmt.Sprintf(&quot;%d%%&quot;, pct)})</span></span>
+<span id="L473"><span class="lineNum">     473</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L474"><span class="lineNum">     474</span> <span class="tlaGNC">           1 :         return markChildren(rows)</span></span>
+<span id="L475"><span class="lineNum">     475</span>              : }</span>
         </pre>
               </td>
             </tr>
