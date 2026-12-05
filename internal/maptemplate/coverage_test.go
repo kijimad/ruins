@@ -159,7 +159,7 @@ map = " "
 func TestTemplateLoader_LoadChunk_存在しないファイルはエラー(t *testing.T) {
 	t.Parallel()
 	loader := NewTemplateLoader()
-	err := loader.LoadChunk("levels/chunks/nonexistent.toml")
+	err := loader.loadChunk("levels/chunks/nonexistent.toml")
 
 	require.ErrorIs(t, err, fs.ErrNotExist)
 }

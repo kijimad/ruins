@@ -473,7 +473,7 @@ func TestTemplateLoader_ChunkOperations(t *testing.T) {
 	t.Run("実ファイルからチャンク定義を読み込んでキャッシュできる", func(t *testing.T) {
 		t.Parallel()
 		loader := NewTemplateLoader()
-		err := loader.LoadChunk("levels/chunks/rooms.toml")
+		err := loader.loadChunk("levels/chunks/rooms.toml")
 		require.NoError(t, err)
 
 		// キャッシュから取得できるか確認

@@ -267,7 +267,8 @@ func NewTemplateLoader() *TemplateLoader {
 	}
 }
 
-// FacilityTemplates は施設の絵、部品、パレットを読み込んだ loader を返す。資材は埋め込みで実行中に変わらないので、読み込みは1度だけ行う
+// FacilityTemplates は施設の絵、部品、パレットを読み込んだ loader を返す。資材は埋め込みで実行中に変わらないので、読み込みは1度だけ行う。
+// 返す loader は全ての呼び手で共有するので、RegisterChunk や RegisterPalette で書き足さない
 func FacilityTemplates() (*TemplateLoader, error) {
 	return loadFacilityTemplates()
 }
@@ -430,9 +431,9 @@ func (t *ChunkTemplate) GetCharAt(x, y int) (string, error) {
 	return string(lines[y][x]), nil
 }
 
-// LoadChunk はチャンク定義を読み込んでキャッシュする
+// loadChunk はチャンク定義を読み込んでキャッシュする
 // 同じ名前のチャンクが複数ある場合、すべて登録される（バリエーション）
-func (l *TemplateLoader) LoadChunk(path string) error {
+func (l *TemplateLoader) loadChunk(path string) error {
 	templates, err := l.LoadFile(path)
 	if err != nil {
 		return fmt.Errorf("failed to read chunk: %w", err)
@@ -595,7 +596,7 @@ func (l *TemplateLoader) registerAllChunks(directories []string) error {
 			}
 
 			path := dir + "/" + entry.Name()
-			if err := l.LoadChunk(path); err != nil {
+			if err := l.loadChunk(path); err != nil {
 				return err
 			}
 		}
