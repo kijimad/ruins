@@ -187,3 +187,35 @@ chance = 35
 [palette.beings."Z"]
 tile = "floor_linoleum"
 chance = 35
+
+[palette.nested."1"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_rack_aisle", weight = 1 }]
+
+[palette.nested."2"]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_dock_office", weight = 1 }]
+
+[palette.nested."4"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_machine_line", weight = 1 }]
+
+[palette.nested."5"]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_locker_room", weight = 1 }]
+
+[palette.nested."6"]
+tile = "floor_linoleum"
+chunks = [{ name = "6x4_lab_bench", weight = 1 }]
+
+[palette.nested."7"]
+tile = "floor_concrete"
+chunks = [{ name = "7x4_garage_bay", weight = 1 }]
+
+[palette.nested."8"]
+tile = "floor_linoleum"
+chunks = [{ name = "7x4_open_office", weight = 1 }]
+
+[palette.nested."9"]
+tile = "floor_tile"
+chunks = [{ name = "6x4_server_racks", weight = 1 }]

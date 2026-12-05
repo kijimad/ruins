@@ -1773,9 +1773,6 @@ msgstr "遺跡入口"
 msgid "Abandoned Hut"
 msgstr "廃屋"
 
-msgid "Farmhouse"
-msgstr "農家"
-
 msgid "Unclassified"
 msgstr "未分類"
 

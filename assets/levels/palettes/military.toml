@@ -94,3 +94,68 @@ chance = 35
 [palette.beings."y"]
 tile = "pavement"
 chance = 35
+
+[palette.props."x"]
+tile = "floor_concrete"
+id = "debris"
+
+[palette.props."f"]
+tile = "floor_concrete"
+id = "futon"
+
+[palette.props."g"]
+tile = "floor_concrete"
+id = "crate"
+
+[palette.props."W"]
+tile = "ground"
+id = "wreck_debris"
+
+[palette.props."q"]
+tile = "pavement"
+id = "wreck_debris"
+
+[palette.props."Z"]
+tile = "ground"
+id = "fence"
+
+[palette.props."m"]
+tile = "ground"
+id = "radio_mast"
+
+[palette.props."j"]
+tile = "ground"
+id = "crate"
+
+[palette.props."V"]
+tile = "pavement"
+id = "vending_machine"
+
+[palette.props."e"]
+tile = "floor_concrete"
+id = "radio_console"
+lootTable = "comms_console"
+
+[palette.nested."U"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_bunk_room", weight = 1 }]
+
+[palette.nested."R"]
+tile = "floor_concrete"
+chunks = [{ name = "5x4_arms_cage", weight = 1 }]
+
+[palette.nested."Q"]
+tile = "floor_concrete"
+chunks = [{ name = "5x4_control_desk", weight = 1 }]
+
+[palette.nested."M"]
+tile = "floor_concrete"
+chunks = [{ name = "5x4_meeting_table", weight = 1 }]
+
+[palette.nested."I"]
+tile = "floor_concrete"
+chunks = [{ name = "6x3_infirmary_beds", weight = 1 }]
+
+[palette.nested."O"]
+tile = "floor_concrete"
+chunks = [{ name = "7x4_open_office", weight = 1 }]

@@ -125,3 +125,72 @@ id = "poison_barrel"
 [palette.props."E"]
 tile = "floor_tile"
 id = "exam_bed"
+
+[palette.props."x"]
+tile = "floor_tile"
+id = "debris"
+
+[palette.props."f"]
+tile = "floor_tile"
+id = "futon"
+
+[palette.props."a"]
+tile = "floor_tile"
+id = "work_desk"
+
+[palette.props."e"]
+tile = "floor_tile"
+id = "stretcher"
+
+[palette.props."t"]
+tile = "floor_tile"
+id = "table"
+
+[palette.props."c"]
+tile = "floor_tile"
+id = "cardboard_box"
+lootTable = "storage_box"
+
+[palette.props."F"]
+tile = "pavement"
+id = "flag_pot"
+
+[palette.props."Y"]
+tile = "ground"
+id = "construction_sign"
+
+[palette.nested."A"]
+tile = "floor_tile"
+chunks = [{ name = "6x4_specimen_bench", weight = 1 }]
+
+[palette.nested."I"]
+tile = "floor_tile"
+chunks = [{ name = "5x4_isolation_bed", weight = 1 }]
+
+[palette.nested."R"]
+tile = "floor_tile"
+chunks = [{ name = "6x4_lecture_front", weight = 1 }]
+
+[palette.nested."O"]
+tile = "floor_tile"
+chunks = [{ name = "7x4_open_office", weight = 1 }]
+
+[palette.nested."T"]
+tile = "floor_tile"
+chunks = [{ name = "5x4_meeting_table", weight = 1 }]
+
+[palette.nested."N"]
+tile = "floor_tile"
+chunks = [{ name = "6x4_server_racks", weight = 1 }]
+
+[palette.nested."J"]
+tile = "floor_tile"
+chunks = [{ name = "5x4_exam_room", weight = 1 }]
+
+[palette.nested."H"]
+tile = "floor_tile"
+chunks = [{ name = "6x3_infirmary_beds", weight = 1 }]
+
+[palette.nested."U"]
+tile = "floor_tile"
+chunks = [{ name = "5x4_store_office", weight = 1 }]

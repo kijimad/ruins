@@ -173,3 +173,27 @@ lootTable = "pantry"
 tile = "floor_wood"
 id = "cardboard_box"
 lootTable = "office_storage"
+
+[palette.props."u"]
+tile = "floor_tile"
+id = "furnace"
+
+[palette.props."v"]
+tile = "floor_wood"
+id = "shoe_cabinet"
+
+[palette.nested."A"]
+tile = "floor_wood"
+chunks = [{ name = "6x4_souvenir_floor", weight = 1 }]
+
+[palette.nested."H"]
+tile = "floor_wood"
+chunks = [{ name = "6x4_rack_aisle", weight = 1 }]
+
+[palette.nested."J"]
+tile = "floor_wood"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.nested."U"]
+tile = "floor_tile"
+chunks = [{ name = "2x2_bath_set", weight = 1 }]

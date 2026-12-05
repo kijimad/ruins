@@ -10,6 +10,8 @@ description = "農場"
 ":" = "floor_tatami"
 "%" = "floor_concrete"
 "_" = "floor_linoleum"
+"~" = "floor_tile"
+"w" = "water_shallow"
 
 [palette.props."+"]
 tile = "floor_wood"
@@ -120,3 +122,53 @@ chunks = [{ name = "4x2_home_storage", weight = 1 }]
 [palette.nested.J]
 tile = "floor_tatami"
 chunks = [{ name = "3x3_washitsu_set", weight = 1 }]
+
+[palette.props."H"]
+tile = "floor_wood"
+id = "hearth"
+
+[palette.props."C"]
+tile = "floor_wood"
+id = "cage"
+
+[palette.props."I"]
+tile = "floor_wood"
+id = "fence"
+
+[palette.props."R"]
+tile = "grass_green"
+id = "rubble"
+
+[palette.props."u"]
+tile = "grass_green"
+id = "bush"
+
+[palette.props."g"]
+tile = "floor_concrete"
+id = "barrel"
+lootTable = "farm_barn"
+
+[palette.props."Y"]
+tile = "dirt"
+id = "garbage_bags"
+lootTable = "farm_barn"
+
+[palette.props."x"]
+tile = "floor_wood"
+id = "debris"
+
+[palette.props."O"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.nested.S]
+tile = "floor_tile"
+chunks = [{ name = "2x2_bath_set", weight = 1 }]
+
+[palette.nested.G]
+tile = "floor_concrete"
+chunks = [{ name = "7x4_garage_bay", weight = 1 }]
+
+[palette.nested.E]
+tile = "floor_linoleum"
+chunks = [{ name = "3x3_house_dining_set", weight = 1 }]

@@ -1,0 +1,183 @@
+[[chunk]]
+name = "6x4_school_classroom"
+weight = 3
+palettes = ["stationschool_more_parts"]
+map = """
+.W..d.
+......
+dhdh..
+..dhdh
+"""
+
+[[chunk]]
+name = "6x4_school_classroom"
+weight = 3
+palettes = ["stationschool_more_parts"]
+map = """
+......
+.dh...
+.dhdh.
+...dh.
+"""
+
+[[chunk]]
+name = "6x4_school_classroom"
+weight = 1
+palettes = ["stationschool_more_parts"]
+map = """
+ddd...
+h..F..
+..cF.o
+ddd..5
+"""
+
+[[chunk]]
+name = "6x4_school_classroom"
+weight = 1
+palettes = ["stationschool_more_parts"]
+map = """
+.h..x.
+.3.d5.
+d...h.
+.x..dh
+"""
+
+[[chunk]]
+name = "6x4_station_waiting"
+weight = 3
+palettes = ["stationschool_more_parts"]
+map = """
+V....V
+,,,,,,
+,bbbb,
+,,,,,,
+"""
+
+[[chunk]]
+name = "6x4_station_waiting"
+weight = 3
+palettes = ["stationschool_more_parts"]
+map = """
+,b,,,V
+,b,,,,
+,,,O,,
+,,,bb,
+"""
+
+[[chunk]]
+name = "6x4_station_waiting"
+weight = 1
+palettes = ["stationschool_more_parts"]
+map = """
+f,f,f,
+,,,,,,
+f,f,K,
+,,,,g,
+"""
+
+[[chunk]]
+name = "6x4_station_waiting"
+weight = 1
+palettes = ["stationschool_more_parts"]
+map = """
+V,,u,,
+,b,,8b
+,,O,,,
+b,,u,,
+"""
+
+[[chunk]]
+name = "7x3_gym_stage"
+weight = 3
+palettes = ["stationschool_more_parts"]
+map = """
+=======
+==G=p==
+=======
+"""
+
+[[chunk]]
+name = "7x3_gym_stage"
+weight = 2
+palettes = ["stationschool_more_parts"]
+map = """
+=C=====
+===p=G=
+=C=====
+"""
+
+[[chunk]]
+name = "7x3_gym_stage"
+weight = 1
+palettes = ["stationschool_more_parts"]
+map = """
+=Z=Z===
+=======
+=Z==Z==
+"""
+
+[[chunk]]
+name = "5x4_gym_equipment"
+weight = 3
+palettes = ["stationschool_more_parts"]
+map = """
+X.X.X
+.....
+XX..k
+.....
+"""
+
+[[chunk]]
+name = "5x4_gym_equipment"
+weight = 2
+palettes = ["stationschool_more_parts"]
+map = """
+XXX..
+.....
+.k..X
+....X
+"""
+
+[[chunk]]
+name = "5x4_gym_equipment"
+weight = 1
+palettes = ["stationschool_more_parts"]
+map = """
+X..x.
+.F...
+.Fc.k
+.....
+"""
+
+[[chunk]]
+name = "5x4_gym_changing"
+weight = 3
+palettes = ["stationschool_more_parts"]
+map = """
+LLLL.
+.....
+.eee.
+.....
+"""
+
+[[chunk]]
+name = "5x4_gym_changing"
+weight = 2
+palettes = ["stationschool_more_parts"]
+map = """
+L.L.L
+.....
+..7..
+LL.e.
+"""
+
+[[chunk]]
+name = "5x4_gym_changing"
+weight = 1
+palettes = ["stationschool_more_parts"]
+map = """
+LL.LL
+..7..
+.e...
+...7.
+"""

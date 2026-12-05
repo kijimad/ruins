@@ -1,0 +1,101 @@
+[palette]
+id = "industry_more_parts"
+description = "港と工場の部品"
+
+[palette.terrain]
+"." = "floor_concrete"
+"_" = "floor_linoleum"
+
+[palette.props."M"]
+tile = "floor_concrete"
+id = "gauge_machine"
+
+[palette.props."m"]
+tile = "floor_concrete"
+id = "mixer"
+
+[palette.props."c"]
+tile = "floor_concrete"
+id = "control_panel"
+lootTable = "power_control"
+
+[palette.props."X"]
+tile = "floor_concrete"
+id = "wooden_crate"
+lootTable = "depot_storage"
+
+[palette.props."r"]
+tile = "floor_concrete"
+id = "rubble"
+
+[palette.props."x"]
+tile = "floor_concrete"
+id = "debris"
+
+[palette.props."H"]
+tile = "floor_concrete"
+id = "wreck_debris"
+
+[palette.props."W"]
+tile = "floor_concrete"
+id = "work_desk"
+
+[palette.props."l"]
+tile = "floor_linoleum"
+id = "locker"
+lootTable = "office_storage"
+
+[palette.props."n"]
+tile = "floor_linoleum"
+id = "bench"
+
+[palette.props."F"]
+tile = "floor_linoleum"
+id = "futon"
+
+[palette.props."C"]
+tile = "floor_linoleum"
+id = "candle"
+
+[palette.props."b"]
+tile = "floor_linoleum"
+id = "cardboard_box"
+lootTable = "storage_box"
+
+[palette.props."a"]
+tile = "floor_linoleum"
+id = "table"
+
+[palette.props."h"]
+tile = "floor_linoleum"
+id = "chair"
+
+[palette.props."G"]
+tile = "floor_linoleum"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
+
+[palette.props."P"]
+tile = "floor_linoleum"
+id = "poison_barrel"
+
+[palette.props."y"]
+tile = "floor_linoleum"
+id = "debris"
+
+[palette.decors."6"]
+tile = "floor_concrete"
+id = "spilled_goods"
+
+[palette.decors."5"]
+tile = "floor_linoleum"
+id = "scattered_papers"
+
+[palette.decors."1"]
+tile = "floor_linoleum"
+id = "clothes_pile"
+
+[palette.items."i"]
+itemGroup = "industrial_materials"
+tile = "floor_concrete"
+chance = 40

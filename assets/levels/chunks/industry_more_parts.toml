@@ -1,0 +1,120 @@
+[[chunk]]
+name = "6x4_machine_line"
+weight = 3
+palettes = ["industry_more_parts"]
+map = """
+......
+.MMm..
+......
+c.....
+"""
+
+[[chunk]]
+name = "6x4_machine_line"
+weight = 3
+palettes = ["industry_more_parts"]
+map = """
+......
+.m..m.
+......
+.MMMM.
+"""
+
+[[chunk]]
+name = "6x4_machine_line"
+weight = 2
+palettes = ["industry_more_parts"]
+map = """
+......
+..W...
+.i....
+....MM
+"""
+
+[[chunk]]
+name = "6x4_machine_line"
+weight = 1
+palettes = ["industry_more_parts"]
+map = """
+.x..r.
+.HMx..
+r..xH.
+.x.r..
+"""
+
+[[chunk]]
+name = "6x4_machine_line"
+weight = 1
+palettes = ["industry_more_parts"]
+map = """
+......
+.M.X6.
+..6..x
+.m..6.
+"""
+
+[[chunk]]
+name = "5x4_locker_room"
+weight = 3
+palettes = ["industry_more_parts"]
+map = """
+_____
+_lll_
+_____
+_nnn_
+"""
+
+[[chunk]]
+name = "5x4_locker_room"
+weight = 3
+palettes = ["industry_more_parts"]
+map = """
+ll_ll
+_____
+__n__
+_____
+"""
+
+[[chunk]]
+name = "5x4_locker_room"
+weight = 1
+palettes = ["industry_more_parts"]
+map = """
+F__FC
+_____
+b_F1_
+ll_bl
+"""
+
+[[chunk]]
+name = "6x4_lab_bench"
+weight = 3
+palettes = ["industry_more_parts"]
+map = """
+______
+_aa_G_
+_aa_G_
+______
+"""
+
+[[chunk]]
+name = "6x4_lab_bench"
+weight = 3
+palettes = ["industry_more_parts"]
+map = """
+G_G_G_
+______
+_aaaa_
+__h___
+"""
+
+[[chunk]]
+name = "6x4_lab_bench"
+weight = 1
+palettes = ["industry_more_parts"]
+map = """
+_P____
+P5_aa_
+__5_y_
+_G_P5_
+"""

@@ -28,3 +28,48 @@ lootTable = "storage_box"
 [palette.props."k"]
 tile = "floor"
 id = "crate"
+
+[palette.props."t"]
+tile = "floor"
+id = "table"
+
+[palette.props."h"]
+tile = "floor"
+id = "chair"
+
+[palette.props."w"]
+tile = "floor"
+id = "window"
+
+[palette.props."F"]
+tile = "floor"
+id = "fireplace"
+
+[palette.props."r"]
+tile = "ground"
+id = "rubble"
+
+[palette.props."R"]
+tile = "ground"
+id = "rock"
+
+[palette.props."T"]
+tile = "ground"
+candidates = [{ id = "tree_a", weight = 1 }, { id = "tree_b", weight = 1 }]
+
+[palette.props."s"]
+tile = "ground"
+candidates = [{ id = "bush", weight = 1 }, { id = "bush_dry", weight = 1 }]
+
+[palette.props."x"]
+tile = "ground"
+id = "wooden_crate"
+lootTable = "storage_box"
+
+[palette.props."f"]
+tile = "ground"
+id = "fence"
+
+[palette.decors."1"]
+tile = "floor"
+id = "fallen_books"

@@ -169,3 +169,32 @@ chunks = [{ name = "4x3_home_bedroom", weight = 1 }]
 [palette.nested.M]
 tile = "floor_wood"
 chunks = [{ name = "6x4_souvenir_floor", weight = 1 }]
+
+[palette.props."u"]
+tile = "floor_wood"
+id = "two_seat_sofa"
+
+[palette.props."v"]
+tile = "floor_wood"
+id = "vending_machine"
+
+[palette.props."e"]
+tile = "floor_tatami"
+id = "tansu"
+lootTable = "house_closet"
+
+[palette.props."F"]
+tile = "floor_tatami"
+id = "hearth"
+
+[palette.nested.C]
+tile = "floor_wood"
+chunks = [{ name = "6x4_cafe_seating", weight = 1 }]
+
+[palette.nested.O]
+tile = "floor_wood"
+chunks = [{ name = "5x4_store_office", weight = 1 }]
+
+[palette.nested.Q]
+tile = "floor_tile"
+chunks = [{ name = "5x2_bath_wash", weight = 1 }]

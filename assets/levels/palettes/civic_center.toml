@@ -245,3 +245,43 @@ chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
 [palette.nested.N]
 tile = "floor_linoleum"
 chunks = [{ name = "3x3_house_dining_set", weight = 1 }]
+
+[palette.nested."2"]
+tile = "floor_linoleum"
+chunks = [{ name = "7x4_open_office", weight = 1 }]
+
+[palette.nested."3"]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_meeting_table", weight = 1 }]
+
+[palette.nested."4"]
+tile = "floor_wood"
+chunks = [{ name = "6x3_book_stock", weight = 1 }]
+
+[palette.nested."5"]
+tile = "floor_linoleum"
+chunks = [{ name = "6x4_server_racks", weight = 1 }]
+
+[palette.nested."6"]
+tile = "floor_linoleum"
+chunks = [{ name = "6x4_clinic_waiting", weight = 1 }]
+
+[palette.nested."7"]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_gun_display", weight = 1 }]
+
+[palette.nested."8"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_rack_aisle", weight = 1 }]
+
+[palette.nested."9"]
+tile = "floor_concrete"
+chunks = [{ name = "7x4_garage_bay", weight = 1 }]
+
+[palette.nested."0"]
+tile = "floor_wood"
+chunks = [{ name = "5x4_club_clutter", weight = 1 }]
+
+[palette.nested."@"]
+tile = "floor_linoleum"
+chunks = [{ name = "6x4_cafe_seating", weight = 1 }]

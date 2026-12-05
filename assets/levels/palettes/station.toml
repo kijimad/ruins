@@ -114,3 +114,29 @@ chunks = [{ name = "7x4_garage_bay", weight = 1 }]
 [palette.nested.O]
 tile = "floor_linoleum"
 chunks = [{ name = "5x4_dock_office", weight = 1 }]
+
+[palette.nested.P]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_station_waiting", weight = 1 }]
+
+[palette.props."x"]
+tile = "floor_concrete"
+id = "debris"
+
+[palette.props."K"]
+tile = "brick_gray"
+id = "wooden_crate"
+lootTable = "depot_storage"
+
+[palette.props."c"]
+tile = "cobble_slate"
+id = "wooden_crate"
+lootTable = "depot_storage"
+
+[palette.props."X"]
+tile = "cobble_slate"
+id = "debris"
+
+[palette.props."b"]
+tile = "brick_gray"
+id = "bicycle"

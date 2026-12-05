@@ -100,3 +100,11 @@ chunks = [{ name = "7x4_store_backroom", weight = 1 }]
 [palette.nested."E"]
 tile = "floor_linoleum"
 chunks = [{ name = "5x4_store_office", weight = 1 }]
+
+[palette.nested."A"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_rack_aisle", weight = 1 }]
+
+[palette.nested."S"]
+tile = "floor_linoleum"
+chunks = [{ name = "6x4_souvenir_floor", weight = 1 }]

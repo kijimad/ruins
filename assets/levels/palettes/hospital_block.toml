@@ -164,3 +164,27 @@ chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
 [palette.props."t"]
 tile = "floor_linoleum"
 id = "table"
+
+[palette.nested."X"]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_exam_room", weight = 1 }]
+
+[palette.nested."G"]
+tile = "floor_linoleum"
+chunks = [{ name = "6x4_clinic_waiting", weight = 1 }]
+
+[palette.nested."H"]
+tile = "floor_linoleum"
+chunks = [{ name = "6x3_infirmary_beds", weight = 1 }]
+
+[palette.nested."R"]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_dispensing_room", weight = 1 }]
+
+[palette.nested."F"]
+tile = "floor_linoleum"
+chunks = [{ name = "7x4_open_office", weight = 1 }]
+
+[palette.nested."J"]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_meeting_table", weight = 1 }]

@@ -478,5 +478,14 @@ func TestFacilityTemplates_湖畔の1棟の絵の北の板は桟橋の2列にそ
 		}
 	}
 	center := facilityArtCenter(24, 24).X
-	assert.Equal(t, map[string][]consts.Tile{"20x20_fishing_hut": {center - 1, center}}, got)
+	pier := []consts.Tile{center - 1, center}
+	assert.Equal(t, map[string][]consts.Tile{
+		"20x20_fishing_hut":            pier,
+		"20x20_fishing_hut_boatshed":   pier,
+		"20x20_fishing_hut_dock":       pier,
+		"20x20_fishing_hut_net_yard":   pier,
+		"20x20_fishing_hut_smokehouse": pier,
+		"20x20_fishing_hut_stilts":     pier,
+		"20x20_lakeside_boathouse":     pier,
+	}, got)
 }

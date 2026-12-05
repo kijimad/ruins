@@ -81,11 +81,8 @@ func TestChunkPlace_集落が地物の文字で出る(t *testing.T) {
 
 	dwelling, ok := glyphByID(raws, "dwelling")
 	require.True(t, ok)
-	farmstead, ok := glyphByID(raws, "farmstead")
-	require.True(t, ok)
-	dwellingGlyph, farmsteadGlyph := dwelling.Label, farmstead.Label
-	foundDwelling, foundFarmstead := false, false
-	for s := uint64(1); s < 400 && (!foundDwelling || !foundFarmstead); s++ {
+	found := false
+	for s := uint64(1); s < 400 && !found; s++ {
 		for y := range rows {
 			for x := range consts.Chunk(8) {
 				c := consts.Coord[consts.Chunk]{X: x, Y: y}
@@ -93,17 +90,11 @@ func TestChunkPlace_集落が地物の文字で出る(t *testing.T) {
 				if _, ok := districtAt(raws, s, c, rows, 0); ok {
 					continue
 				}
-				switch chunkPlace(raws, cat, s, c, rows, 0) {
-				case dwellingGlyph:
-					foundDwelling = true
-				case farmsteadGlyph:
-					foundFarmstead = true
-				}
+				found = found || chunkPlace(raws, cat, s, c, rows, 0) == dwelling.Label
 			}
 		}
 	}
-	assert.True(t, foundDwelling, "民家の集落が民家の文字で出る")
-	assert.True(t, foundFarmstead, "農家の集落が農家の文字で出る。開始特例で常に民家になる退行の検知")
+	assert.True(t, found, "民家の集落が民家の文字で出る")
 }
 
 func TestSchematicLegend_全ての記号を含む(t *testing.T) {

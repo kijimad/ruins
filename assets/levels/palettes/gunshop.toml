@@ -77,3 +77,11 @@ lootTable = "ammo_crate"
 [palette.nested.X]
 tile = "floor_wood"
 chunks = [{ name = "5x4_gun_display", weight = 1 }]
+
+[palette.nested.Y]
+tile = "floor_wood"
+chunks = [{ name = "6x4_rack_aisle", weight = 1 }]
+
+[palette.nested.D]
+tile = "floor_wood"
+chunks = [{ name = "5x4_dock_office", weight = 1 }]

@@ -131,3 +131,11 @@ chance = 35
 [palette.beings."y"]
 tile = "pavement"
 chance = 35
+
+[palette.nested."2"]
+tile = "floor_concrete"
+chunks = [{ name = "5x4_dock_office", weight = 1 }]
+
+[palette.nested."4"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_machine_line", weight = 1 }]

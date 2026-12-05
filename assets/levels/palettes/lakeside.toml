@@ -9,6 +9,7 @@ description = "湖畔"
 "#" = "wall_wood_1"
 "." = "floor_wood"
 "P" = "pier_plank"
+"~" = "floor_tile"
 
 [palette.props."T"]
 tile = "grass_green"
@@ -78,3 +79,68 @@ id = "chair"
 tile = "floor_wood"
 id = "wooden_crate"
 lootTable = "pantry"
+
+[palette.props."H"]
+tile = "dirt"
+id = "hearth"
+
+[palette.props."w"]
+tile = "floor_wood"
+id = "window"
+
+[palette.props."f"]
+tile = "grass_green"
+id = "fence"
+
+[palette.props."p"]
+tile = "pier_plank"
+id = "pallet"
+
+[palette.props."c"]
+tile = "pier_plank"
+id = "wooden_crate"
+lootTable = "storage_box"
+
+[palette.props."K"]
+tile = "floor_wood"
+id = "kitchen_sink"
+
+[palette.props."V"]
+tile = "pavement"
+id = "vending_machine"
+
+[palette.props."G"]
+tile = "pavement"
+id = "wooden_map_sign"
+
+[palette.props."O"]
+tile = "dirt"
+id = "old_lamp"
+
+[palette.props."Z"]
+tile = "floor_tile"
+id = "toilet"
+
+[palette.props."I"]
+tile = "floor_tile"
+id = "sink"
+
+[palette.props."D"]
+tile = "pavement"
+id = "door"
+
+[palette.props."W"]
+tile = "dirt"
+id = "wood_chest"
+
+[palette.props."N"]
+tile = "grass_green"
+id = "bench"
+
+[palette.beings."y"]
+tile = "grass_green"
+chance = 30
+
+[palette.beings."z"]
+tile = "floor_wood"
+chance = 30

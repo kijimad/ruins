@@ -1,0 +1,89 @@
+[[chunk]]
+name = "5x2_bath_wash"
+weight = 3
+palettes = ["resort_more_parts"]
+map = """
+q~q~q
+d~d~d
+"""
+
+[[chunk]]
+name = "5x2_bath_wash"
+weight = 2
+palettes = ["resort_more_parts"]
+map = """
+~q~q~
+~d~d~
+"""
+
+[[chunk]]
+name = "5x2_bath_wash"
+weight = 1
+palettes = ["resort_more_parts"]
+map = """
+q~~d~
+~d~3q
+"""
+
+[[chunk]]
+name = "4x4_lodge_bunks"
+weight = 3
+palettes = ["resort_more_parts"]
+map = """
+B.NB
+B..B
+....
+c...
+"""
+
+[[chunk]]
+name = "4x4_lodge_bunks"
+weight = 2
+palettes = ["resort_more_parts"]
+map = """
+BB.c
+....
+.N..
+BB..
+"""
+
+[[chunk]]
+name = "4x4_lodge_bunks"
+weight = 1
+palettes = ["resort_more_parts"]
+map = """
+BBBx
+1...
+..x1
+....
+"""
+
+[[chunk]]
+name = "5x3_tuning_bench"
+weight = 3
+palettes = ["resort_more_parts"]
+map = """
+ZZ_X_
+_H___
+_____
+"""
+
+[[chunk]]
+name = "5x3_tuning_bench"
+weight = 2
+palettes = ["resort_more_parts"]
+map = """
+Z___Z
+H___H
+__X__
+"""
+
+[[chunk]]
+name = "5x3_tuning_bench"
+weight = 1
+palettes = ["resort_more_parts"]
+map = """
+Z_2_X
+_2___
+X__2_
+"""

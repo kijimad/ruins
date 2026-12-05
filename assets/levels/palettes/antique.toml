@@ -95,3 +95,11 @@ chunks = [{ name = "6x5_antique_clutter", weight = 1 }]
 [palette.nested.W]
 tile = "floor_tatami"
 chunks = [{ name = "3x3_washitsu_set", weight = 1 }]
+
+[palette.nested.V]
+tile = "floor_tatami"
+chunks = [{ name = "5x4_home_living", weight = 1 }]
+
+[palette.nested.J]
+tile = "floor_linoleum"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]

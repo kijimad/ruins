@@ -1,0 +1,146 @@
+[palette]
+id = "campus_more_parts"
+description = "研究所と軍基地と発電所の部屋の部品"
+
+[palette.terrain]
+"." = "floor_concrete"
+"~" = "floor_tile"
+
+[palette.props."W"]
+tile = "floor_tile"
+id = "work_desk"
+
+[palette.props."G"]
+tile = "floor_tile"
+id = "gauge_machine"
+
+[palette.props."m"]
+tile = "floor_tile"
+id = "medical_monitor"
+
+[palette.props."X"]
+tile = "floor_tile"
+id = "poison_barrel"
+
+[palette.props."C"]
+tile = "floor_tile"
+id = "cage"
+
+[palette.props."E"]
+tile = "floor_tile"
+id = "exam_bed"
+
+[palette.props."I"]
+tile = "floor_tile"
+id = "iv_stand"
+
+[palette.props."K"]
+tile = "floor_tile"
+id = "medicine_cabinet"
+lootTable = "medicine_shelf"
+
+[palette.props."h"]
+tile = "floor_tile"
+id = "chair"
+
+[palette.props."B"]
+tile = "floor_tile"
+id = "whiteboard"
+
+[palette.props."D"]
+tile = "floor_tile"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."x"]
+tile = "floor_tile"
+id = "debris"
+
+[palette.props."f"]
+tile = "floor_tile"
+id = "futon"
+
+[palette.props."b"]
+tile = "floor_tile"
+id = "cardboard_box"
+lootTable = "storage_box"
+
+[palette.props."Q"]
+tile = "floor_tile"
+id = "classified_case"
+lootTable = "classified_case"
+
+[palette.props."T"]
+tile = "floor_tile"
+id = "stretcher"
+
+[palette.props."1"]
+tile = "floor_concrete"
+id = "bed"
+
+[palette.props."2"]
+tile = "floor_concrete"
+id = "locker"
+lootTable = "military_locker"
+
+[palette.props."3"]
+tile = "floor_concrete"
+id = "gun_rack"
+lootTable = "military_armory"
+
+[palette.props."4"]
+tile = "floor_concrete"
+id = "ammo_crate"
+lootTable = "military_armory"
+
+[palette.props."5"]
+tile = "floor_concrete"
+id = "classified_case"
+lootTable = "military_parts_case"
+
+[palette.props."6"]
+tile = "floor_concrete"
+candidates = [{ id = "generator_green", weight = 1 }, { id = "generator_yellow", weight = 1 }]
+
+[palette.props."7"]
+tile = "floor_concrete"
+id = "gauge_machine"
+
+[palette.props."8"]
+tile = "floor_concrete"
+id = "control_panel"
+lootTable = "power_control"
+
+[palette.props."9"]
+tile = "floor_concrete"
+id = "server_rack"
+
+[palette.props."0"]
+tile = "floor_concrete"
+id = "desk"
+lootTable = "office_storage"
+
+[palette.props."c"]
+tile = "floor_concrete"
+id = "chair"
+
+[palette.props."y"]
+tile = "floor_concrete"
+id = "debris"
+
+[palette.props."F"]
+tile = "floor_concrete"
+id = "futon"
+
+[palette.props."k"]
+tile = "floor_concrete"
+id = "crate"
+
+[palette.props."t"]
+tile = "floor_concrete"
+id = "table"
+
+[palette.props."L"]
+tile = "floor_concrete"
+id = "locker"
+lootTable = "power_fuel"

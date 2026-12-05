@@ -2144,7 +2144,7 @@
 [[districts]]
   fence = "fence"
   id = "farm"
-  landmark = "farmhouse"
+  landmark = "farm_barn"
   name = "Farm"
   pattern = "rows"
   separation = 2
@@ -4470,6 +4470,11 @@
   lootedChance = 30
 
   [[facilities.zones]]
+    minSpan = 1
+    weight = 1
+    zone = "farm_yard"
+
+  [[facilities.zones]]
     minSpan = 2
     weight = 50
     zone = "residential"
@@ -4937,16 +4942,6 @@
   id = "abandoned_hut"
   lootedChance = 30
   zones = []
-
-[[facilities]]
-  enemyTable = "house_enemies"
-  id = "farmhouse"
-  lootedChance = 50
-
-  [[facilities.zones]]
-    minSpan = 1
-    weight = 1
-    zone = "farm_yard"
 
 [[facilities]]
   enemyTable = "house_enemies"
@@ -19930,25 +19925,11 @@
   order = 1
 
 [[mapGlyphs]]
-  color = "amber2"
-  glyph = "t"
-  id = "farmstead"
-  name = "Farmhouse"
-  order = 2
-
-[[mapGlyphs]]
   color = "tan3"
   glyph = "x"
   id = "abandoned_hut"
   name = "Abandoned Hut"
   order = 4
-
-[[mapGlyphs]]
-  color = "olive3"
-  glyph = "f"
-  id = "farmhouse"
-  name = "Farmhouse"
-  order = 5
 
 [[mapGlyphs]]
   color = "gray6"
@@ -26396,11 +26377,6 @@
   facility = "house"
   id = "dwelling"
   weight = 6
-
-[[settlements]]
-  facility = "farmhouse"
-  id = "farmstead"
-  weight = 4
 
 [[shelterEffects]]
   anchorTemp = 10

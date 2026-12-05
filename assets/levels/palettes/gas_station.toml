@@ -150,3 +150,15 @@ id = "iron_shelf"
 itemGroup = "food"
 tile = "floor_linoleum"
 chance = 40
+
+[palette.nested."1"]
+tile = "floor_linoleum"
+chunks = [{ name = "5x4_store_office", weight = 1 }]
+
+[palette.nested."2"]
+tile = "floor_concrete"
+chunks = [{ name = "7x4_garage_bay", weight = 1 }]
+
+[palette.nested."3"]
+tile = "floor_concrete"
+chunks = [{ name = "7x4_store_backroom", weight = 1 }]

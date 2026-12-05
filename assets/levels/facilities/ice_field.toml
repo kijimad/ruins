@@ -109,3 +109,59 @@ map = """
 ,,,,,,,,,,,,,,,,ss,,
 ,,,,,,,,,,,,,,,,,,,,
 """
+
+[[chunk]]
+name = "20x20_frozen_wreck_split"
+facility = "frozen_wreck"
+weight = 100
+palettes = ["ice_field"]
+map = """
+,,,,,,,,,,,,,,,,,ii,
+,,,,,,,,,,,,,,,,iii,
+,,HHHHHHHHHH,,,,,i,,
+,,HL_jH,K,X,,,,,,,,,
+,,H_Z_+,,,,r,,,,,,,,
+,,H_g_H,B,,,,,,,,,,,
+,,HJ_xHK,,,r,,,,,,,,
+,,HHHHHHHHHH,,,,,,,,
+,,,,,,,,,,,,W,,,,,,,
+,,,s,,,,,D,,,,,,,,,,
+,,ss,,,,,,,,W,,,,y,,
+,,,,,,,,HHHHHHHHHH,,
+,,,,,,,,,,K,,HL_tH,,
+,,,,,,,,r,,,,+__ZH,,
+,,,,,,,,,,X,,Hg_xH,,
+,,,,,,,,r,o,,HJ_LH,,
+,,,,,,,,HHHHHHHHHH,,
+,ii,,,,,,,,,,,,,,k,,
+,iii,,,B,,,,,,,,,,,,
+,,,,,,BB,,,,,,,,,,,,
+"""
+
+[[chunk]]
+name = "20x20_frozen_wreck_lake"
+facility = "frozen_wreck"
+weight = 100
+palettes = ["ice_field"]
+map = """
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,ssssss,,,,,HHHHH,,
+,ssssssss,,,,H_L_H,,
+,sssccsss,,,,+_Z_H,,
+,sssccQss,,W,H_j_H,,
+,ssssssss,,,,HHHHH,,
+,,ssssss,W,,,,,,,,,,
+,,,,D,,,,,,,,,,,,,,,
+,,,,,,,W,,,,,K,,,,,,
+,,,,,,,,,,W,,,,,y,,,
+,,,,,,,,,,,,,D,,,,,,
+,,,,,,,,,,,,,,,,W,,,
+,HHHHH,,,,,,,,,,,,,,
+,H_J_H,,,,,,,,ssss,,
+,H_x_+,,,,,o,,sssss,
+,H_g_H,,,,,,,sseess,
+,HHHHH,,,,,,,,ssss,,
+,,,,,,,B,,,,,,,,,,,,
+,,,,,,,BB,,,,,,,,,,,
+"""

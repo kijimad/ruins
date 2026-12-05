@@ -102,3 +102,19 @@ chunks = [{ name = "5x4_meeting_table", weight = 1 }]
 [palette.nested.Z]
 tile = "floor_tile"
 chunks = [{ name = "6x4_server_racks", weight = 1 }]
+
+[palette.props."Q"]
+tile = "floor_linoleum"
+id = "reception_counter"
+
+[palette.props."r"]
+tile = "floor_linoleum"
+id = "rubble"
+
+[palette.nested.J]
+tile = "floor_linoleum"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.nested.G]
+tile = "floor_linoleum"
+chunks = [{ name = "2x1_desk_set", weight = 1 }]

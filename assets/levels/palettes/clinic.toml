@@ -89,3 +89,7 @@ chunks = [{ name = "5x4_exam_room", weight = 1 }]
 [palette.nested.Y]
 tile = "floor_linoleum"
 chunks = [{ name = "6x4_clinic_waiting", weight = 1 }]
+
+[palette.nested.V]
+tile = "floor_linoleum"
+chunks = [{ name = "6x3_infirmary_beds", weight = 1 }]

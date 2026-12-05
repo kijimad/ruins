@@ -217,3 +217,15 @@ chunks = [{ name = "3x3_house_dining_set", weight = 1 }]
 [palette.nested."D"]
 tile = "floor_tile"
 chunks = [{ name = "2x1_desk_set", weight = 1 }]
+
+[palette.nested."5"]
+tile = "floor_tile"
+chunks = [{ name = "4x3_home_bedroom", weight = 1 }]
+
+[palette.nested."7"]
+tile = "floor_tile"
+chunks = [{ name = "5x4_home_living", weight = 1 }]
+
+[palette.nested."8"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_rack_aisle", weight = 1 }]

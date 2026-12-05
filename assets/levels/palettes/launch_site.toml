@@ -270,3 +270,39 @@ id = "stone_pillar"
 [palette.props."9"]
 tile = "pavement"
 id = "debris"
+
+[palette.nested."~"]
+tile = "floor_tile"
+chunks = [{ name = "6x4_server_racks", weight = 1 }]
+
+[palette.nested."-"]
+tile = "floor_tile"
+chunks = [{ name = "6x4_comms_control", weight = 1 }]
+
+[palette.nested."*"]
+tile = "floor_tile"
+chunks = [{ name = "5x4_meeting_table", weight = 1 }]
+
+[palette.nested."/"]
+tile = "floor_tile"
+chunks = [{ name = "7x4_open_office", weight = 1 }]
+
+[palette.nested."<"]
+tile = "floor_concrete"
+chunks = [{ name = "6x4_rack_aisle", weight = 1 }]
+
+[palette.nested.">"]
+tile = "floor_concrete"
+chunks = [{ name = "7x4_garage_bay", weight = 1 }]
+
+[palette.nested."?"]
+tile = "floor_tile"
+chunks = [{ name = "4x3_home_bedroom", weight = 1 }]
+
+[palette.nested."@"]
+tile = "floor_tile"
+chunks = [{ name = "6x3_infirmary_beds", weight = 1 }]
+
+[palette.nested.";"]
+tile = "floor_tile"
+chunks = [{ name = "4x4_home_kitchen", weight = 1 }]

@@ -78,3 +78,15 @@ chunks = [{ name = "6x4_server_racks", weight = 1 }]
 [palette.nested.Y]
 tile = "floor_tile"
 chunks = [{ name = "6x4_comms_control", weight = 1 }]
+
+[palette.nested.F]
+tile = "floor_tile"
+chunks = [{ name = "4x3_home_bedroom", weight = 1 }]
+
+[palette.nested.J]
+tile = "floor_tile"
+chunks = [{ name = "4x1_kitchen_set", weight = 1 }]
+
+[palette.nested.G]
+tile = "floor_tile"
+chunks = [{ name = "2x1_desk_set", weight = 1 }]
