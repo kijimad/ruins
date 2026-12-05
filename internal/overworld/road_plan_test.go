@@ -174,6 +174,7 @@ func TestFenceOf(t *testing.T) {
 	}{
 		{"木の柵は柵", "fence", true},
 		{"生け垣は柵", "hedge", true},
+		{"金網のフェンスは柵", "chain_link_fence", true},
 		{"有刺鉄線の柵は柵", "security_fence", true},
 		{"隣とつながる形でない扉は柵でない", "door", false},
 		{"置物の無いマスは柵でない", "", false},
@@ -199,7 +200,7 @@ func TestEntranceSide(t *testing.T) {
 				switch ch {
 				case 'f':
 					cells[y][x].Prop = "fence"
-				case 'b':
+				case 'h':
 					cells[y][x].Prop = "hedge"
 				case 's':
 					cells[y][x].Prop = "security_fence"
@@ -218,7 +219,7 @@ func TestEntranceSide(t *testing.T) {
 		{"柵のある絵は扉の近さでなく柵の切れ目の側", grid("ffffffff", "f+.....f", "f......f", "f.....+f", "fff,,fff"), RoadS},
 		{"柵の無い絵は縁に最も近い扉の側", grid(",,,,,,", ",,,,,+", ",,,,,,"), RoadE},
 		{"柵に切れ目が無ければ決まらない", grid("ffff", "f++f", "ffff"), 0},
-		{"生け垣も柵として切れ目の側を選ぶ", grid("bbbbbbbb", "b+.....b", "b......b", "b.....+b", "bbb,,bbb"), RoadS},
+		{"生け垣も柵として切れ目の側を選ぶ", grid("hhhhhhhh", "h+.....h", "h......h", "h.....+h", "hhh,,hhh"), RoadS},
 		{"有刺鉄線の柵と木の柵が混ざった縁も柵として数える", grid("ssssffff", "s+.....f", "s......f", "s.....+f", "sss,,fff"), RoadS},
 	}
 	for _, tt := range tests {
@@ -327,7 +328,7 @@ func TestEntranceOf(t *testing.T) {
 				switch ch {
 				case 'f':
 					cells[y][x].Prop = "fence"
-				case 'b':
+				case 'h':
 					cells[y][x].Prop = "hedge"
 				case 's':
 					cells[y][x].Prop = "security_fence"
@@ -346,7 +347,7 @@ func TestEntranceOf(t *testing.T) {
 	}{
 		{"柵の切れ目の真ん中を大きい側へ寄せる", grid("fffff,,fff", "f........f", "ffffffffff"), RoadN, 6},
 		{"南の縁の柵の切れ目", grid("ffffffffff", "f........f", "ff,,,fffff"), RoadS, 3},
-		{"生け垣の切れ目の真ん中", grid("bbbbb,,bbb", "b........b", "bbbbbbbbbb"), RoadN, 6},
+		{"生け垣の切れ目の真ん中", grid("hhhhh,,hhh", "h........h", "hhhhhhhhhh"), RoadN, 6},
 		{"西の縁の柵の切れ目は縦に数える", grid("fff", "f..", ",..", ",..", "fff"), RoadW, 3},
 		{"縁の角の柵の無いマスは切れ目と取り違えない", grid(".ffff..ffff.", ".f........f.", ".ffffffffff."), RoadN, 6},
 		{"柵が無ければ最も近い扉の並び", grid(",,,,,,,,", ",,,,,,,,", ",,,++,,,", ",,,,,,,,"), RoadN, 4},

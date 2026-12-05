@@ -178,8 +178,8 @@ func runsOf(line []maptemplate.MapCell, match func(maptemplate.MapCell) bool) []
 	return out
 }
 
-// fenceOf はマスに柵や塀が立つかを返す判定を、raw の置物の行から作る。隣とつながる形の置物を柵とみなす。raw で隣とつながる形を
-// 持つ置物は柵と塀だけなので、柵でない物をその形で描くときはこの判定を見直す。判定は並行して呼べる。
+// fenceOf はマスに柵や生け垣が立つかを返す判定を、raw の置物の行から作る。隣とつながる形の置物を柵とみなす。raw で隣とつながる形を
+// 持つ置物は柵と生け垣だけなので、柵でない物をその形で描くときはこの判定を見直す。判定は並行して呼べる。
 // raw に無い id は柵でないとみなす。施設を置く処理が同じ id をエラーにするので、ここでは止めない
 func fenceOf(raws rawschema.Raws) func(maptemplate.MapCell) bool {
 	return func(c maptemplate.MapCell) bool {

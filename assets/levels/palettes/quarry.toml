@@ -135,7 +135,7 @@ id = "pallet"
 
 [palette.props."f"]
 tile = "ground"
-id = "chain_link_fence"
+id = "fence"
 
 [palette.props."b"]
 tile = "ground"
