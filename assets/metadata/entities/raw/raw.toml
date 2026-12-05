@@ -23634,31 +23634,31 @@
     spriteKey = "cardboard_box"
     spriteSheetName = "field"
   [props.storage]
-    lootCount = "1d3"
+    lootCount = "2d3"
     lootTableId = "storage_box"
     maxWeight = "15 kg"
 
 [[props]]
   description = "積み重ねた青いプラスチックの番重。店の品出しや配送に使う"
-  hp = 10
+  hp = 20
   id = "plastic_crate"
-  name = "Plastic Crate"
+  name = "Plastic Crates"
   remainsId = "metal_fragments"
   seeThrough = true
   [props.passable]
     cost = 100
   [props.spriteRender]
-    depth = "floor"
+    depth = "taller"
     spriteKey = "plastic_crate"
     spriteSheetName = "field"
   [props.storage]
-    lootCount = "1d3"
+    lootCount = "2d3"
     lootTableId = "store_goods"
     maxWeight = "20 kg"
 
 [[props]]
   description = "口を縛った米袋の山"
-  hp = 10
+  hp = 20
   id = "rice_sacks"
   name = "Rice Sacks"
   remainsId = "cloth_scraps"
@@ -23670,15 +23670,15 @@
     spriteKey = "rice_sacks"
     spriteSheetName = "field"
   [props.storage]
-    lootCount = "1d3"
+    lootCount = "2d3"
     lootTableId = "pantry"
     maxWeight = "20 kg"
 
 [[props]]
   description = "赤いポリタンク。灯油や燃料を入れる"
-  hp = 10
+  hp = 20
   id = "poly_tank"
-  name = "Kerosene Cans"
+  name = "Poly Tanks"
   remainsId = "metal_fragments"
   seeThrough = true
   [props.passable]
@@ -23688,13 +23688,13 @@
     spriteKey = "poly_tank"
     spriteSheetName = "field"
   [props.storage]
-    lootCount = "1d3"
+    lootCount = "2d3"
     lootTableId = "power_fuel"
     maxWeight = "20 kg"
 
 [[props]]
   description = "積み重ねた半透明の衣装ケース"
-  hp = 10
+  hp = 20
   id = "storage_bin"
   name = "Storage Bins"
   remainsId = "metal_fragments"
@@ -23702,21 +23702,27 @@
   [props.passable]
     cost = 100
   [props.spriteRender]
-    depth = "floor"
+    depth = "taller"
     spriteKey = "storage_bin"
     spriteSheetName = "field"
   [props.storage]
-    lootCount = "1d3"
+    lootCount = "2d3"
     lootTableId = "storage_box"
     maxWeight = "20 kg"
 
 [[props]]
   description = "台に載せた赤い工具箱"
-  hp = 10
+  hp = 20
   id = "toolbox"
   name = "Toolbox"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "scrap_iron"
   [props.passable]
     cost = 100
   [props.spriteRender]
@@ -23724,7 +23730,7 @@
     spriteKey = "toolbox"
     spriteSheetName = "field"
   [props.storage]
-    lootCount = "1d3"
+    lootCount = "2d3"
     lootTableId = "farm_barn"
     maxWeight = "20 kg"
 
