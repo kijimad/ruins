@@ -41,3 +41,13 @@ id = "rubble"
 [palette.props."u"]
 tile = "ground"
 id = "bush"
+
+[palette.items."o"]
+itemGroup = "food"
+tile = "ground"
+chance = 50
+
+[palette.props."Y"]
+tile = "ground"
+id = "garbage_bags"
+lootTable = "farm_barn"
