@@ -3,6 +3,7 @@ package systems
 import (
 	"image/color"
 	"math"
+	"slices"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/colors"
@@ -53,8 +54,9 @@ var (
 	// flakeColor と flakeShadowColor は雪の粒とその右下の縁。縁は灰色にすると灰に見えるので冷たい青にする
 	flakeColor       = vertexColor(colors.White, 0.9)
 	flakeShadowColor = vertexColor(colors.Blue5, 0.45)
-	// streakColor は雨の筋の色
-	streakColor = vertexColor(colors.Slate5, 0.6)
+	// streakColor と streakShadowColor は雨の筋とその右の縁。筋は色味で灰色の地面と分け、暗い縁で白い雪原でも形を出す
+	streakColor       = vertexColor(colors.Blue5, 0.75)
+	streakShadowColor = vertexColor(colors.Slate2, 0.35)
 )
 
 // vertexColor は c を不透明さ a の頂点の色にする
@@ -133,9 +135,25 @@ func appendWeatherQuads(out []weatherQuad, fall gc.WeatherFall, bolt float64, st
 			// 斜めの筋も格子の上の階段にして、絵の画素と揃える
 			dx, dy := fall.Drift*k*streakFrames, fall.Speed*k*streakFrames
 			n := max(2, int(math.Hypot(dx, dy)/fallPixel))
+			var buf [32][2]float64
+			cells := buf[:0]
 			for j := range n {
 				r := float64(j) / float64(n)
-				out = append(out, weatherQuad{snapPixel(x - dx*r), snapPixel(y - dy*r), fallPixel, fallPixel, lit(streakColor, light)})
+				c := [2]float64{snapPixel(x - dx*r), snapPixel(y - dy*r)}
+				if len(cells) > 0 && cells[len(cells)-1] == c {
+					continue
+				}
+				cells = append(cells, c)
+			}
+			// 縁は全て先に積んで筋の下に敷く。斜めの筋は同じ行に2マス並ぶことがあり、筋のマスに当たる縁は積まない
+			for _, c := range cells {
+				if slices.Contains(cells, [2]float64{c[0] + fallPixel, c[1]}) {
+					continue
+				}
+				out = append(out, weatherQuad{c[0] + fallPixel, c[1], fallPixel, fallPixel, lit(streakShadowColor, light)})
+			}
+			for _, c := range cells {
+				out = append(out, weatherQuad{c[0], c[1], fallPixel, fallPixel, lit(streakColor, light)})
 			}
 		}
 	}

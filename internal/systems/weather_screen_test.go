@@ -1,6 +1,8 @@
 package systems
 
 import (
+	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -161,17 +163,49 @@ func TestAppendWeatherQuads(t *testing.T) {
 		}, appendWeatherQuads(nil, f, 0, 8, [3]float64{1, 1, 1}, 100, 50))
 	})
 
-	t.Run("雨は進む向きの逆へ格子の四角を階段に並べる", func(t *testing.T) {
+	t.Run("真っすぐ降る雨は格子の四角を縦に並べ右の縁を先に敷く", func(t *testing.T) {
 		t.Parallel()
 		f := gc.WeatherFall{Shape: rawschema.Streak, Count: 1, Speed: 10, Drift: 0}
 		x, y, k := fallPosition(0, 0, f, 100, 50)
 		n := int(10 * k * streakFrames / fallPixel)
-		want := make([]weatherQuad, 0, n)
+		want := make([]weatherQuad, 0, 2*n)
+		for j := range n {
+			want = append(want, weatherQuad{snapPixel(x) + fallPixel, snapPixel(y - 10*k*streakFrames*float64(j)/float64(n)), fallPixel, fallPixel, streakShadowColor})
+		}
 		for j := range n {
 			want = append(want, weatherQuad{snapPixel(x), snapPixel(y - 10*k*streakFrames*float64(j)/float64(n)), fallPixel, fallPixel, streakColor})
 		}
 		assert.Equal(t, want, appendWeatherQuads(nil, f, 0, 0, [3]float64{1, 1, 1}, 100, 50))
 	})
+
+	for _, drift := range []float64{4, -4} {
+		t.Run(fmt.Sprintf("斜めの雨は縁を筋より前に積み筋のマスに縁を重ねない drift=%v", drift), func(t *testing.T) {
+			t.Parallel()
+			f := gc.WeatherFall{Shape: rawschema.Streak, Count: 1, Speed: 14, Drift: drift}
+			sideBySide := false
+			for frame := 0; frame < 400; frame += fallStepFrames {
+				var shadows, streaks [][2]float64
+				for _, q := range appendWeatherQuads(nil, f, 0, frame, [3]float64{1, 1, 1}, 100, 50) {
+					switch q.c {
+					case streakShadowColor:
+						require.Empty(t, streaks, "frame=%d 縁は筋より前に積む", frame)
+						shadows = append(shadows, [2]float64{q.x, q.y})
+					case streakColor:
+						streaks = append(streaks, [2]float64{q.x, q.y})
+					}
+				}
+				var overlaps [][2]float64
+				for i, s := range streaks {
+					if slices.Contains(streaks[:i], s) || slices.Contains(shadows, s) {
+						overlaps = append(overlaps, s)
+					}
+				}
+				assert.Empty(t, overlaps, "frame=%d", frame)
+				sideBySide = sideBySide || len(shadows) < len(streaks)
+			}
+			assert.True(t, sideBySide, "同じ行に2マス並び、縁を積まない段がどこかの frame で起きる")
+		})
+	}
 }
 
 func TestBoltAndStep(t *testing.T) {
