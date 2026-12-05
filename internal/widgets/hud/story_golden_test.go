@@ -9,6 +9,7 @@ package hud_test
 
 import (
 	"image/color"
+	"os"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -16,6 +17,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/loader"
+	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/vrt"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -23,7 +25,7 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	vrt.RunTestMain(m)
+	os.Exit(testutil.RunTestMain(m))
 }
 
 // storyRes はカタログ用のフォントと素材を読む。world は要らないので loader から直に読む。

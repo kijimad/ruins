@@ -8,7 +8,6 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
-	"github.com/kijimaD/ruins/internal/vrt"
 	"github.com/kijimaD/ruins/internal/widgets/entityspec"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -19,7 +18,7 @@ import (
 // TestMain はebitenグラフィックスコンテキスト内で全テストを実行する。
 // UIResources のロードや widget.Text の生成が ebiten の実行状態に依存するため必要
 func TestMain(m *testing.M) {
-	os.Exit(vrt.RunTestMain(m))
+	os.Exit(testutil.RunTestMain(m))
 }
 
 func TestUpdateSpec_近接武器の攻撃性能を表示する(t *testing.T) {

@@ -13,7 +13,7 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	os.Exit(vrt.RunTestMain(m))
+	os.Exit(testutil.RunTestMain(m))
 }
 
 // assertChoiceGolden は選択肢一覧を width×height の画面へ描いてゴールデンと比較する。
