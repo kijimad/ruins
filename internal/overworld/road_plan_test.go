@@ -175,6 +175,10 @@ func TestEntranceSide(t *testing.T) {
 				switch ch {
 				case 'f':
 					cells[y][x].Prop = "fence"
+				case 'b':
+					cells[y][x].Prop = "block_wall"
+				case 's':
+					cells[y][x].Prop = "security_fence"
 				case '+':
 					cells[y][x].Prop = "door"
 				}
@@ -190,6 +194,8 @@ func TestEntranceSide(t *testing.T) {
 		{"柵のある絵は扉の近さでなく柵の切れ目の側", grid("ffffffff", "f+.....f", "f......f", "f.....+f", "fff,,fff"), RoadS},
 		{"柵の無い絵は縁に最も近い扉の側", grid(",,,,,,", ",,,,,+", ",,,,,,"), RoadE},
 		{"柵に切れ目が無ければ決まらない", grid("ffff", "f++f", "ffff"), 0},
+		{"ブロック塀も柵として切れ目の側を選ぶ", grid("bbbbbbbb", "b+.....b", "b......b", "b.....+b", "bbb,,bbb"), RoadS},
+		{"有刺鉄線の柵と木の柵が混ざった縁も柵として数える", grid("ssssffff", "s+.....f", "s......f", "s.....+f", "sss,,fff"), RoadS},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -297,6 +303,10 @@ func TestEntranceOf(t *testing.T) {
 				switch ch {
 				case 'f':
 					cells[y][x].Prop = "fence"
+				case 'b':
+					cells[y][x].Prop = "block_wall"
+				case 's':
+					cells[y][x].Prop = "security_fence"
 				case '+':
 					cells[y][x].Prop = "door"
 				}
@@ -312,6 +322,7 @@ func TestEntranceOf(t *testing.T) {
 	}{
 		{"柵の切れ目の真ん中を大きい側へ寄せる", grid("fffff,,fff", "f........f", "ffffffffff"), RoadN, 6},
 		{"南の縁の柵の切れ目", grid("ffffffffff", "f........f", "ff,,,fffff"), RoadS, 3},
+		{"ブロック塀の切れ目の真ん中", grid("bbbbb,,bbb", "b........b", "bbbbbbbbbb"), RoadN, 6},
 		{"西の縁の柵の切れ目は縦に数える", grid("fff", "f..", ",..", ",..", "fff"), RoadW, 3},
 		{"縁の角の柵の無いマスは切れ目と取り違えない", grid(".ffff..ffff.", ".f........f.", ".ffffffffff."), RoadN, 6},
 		{"柵が無ければ最も近い扉の並び", grid(",,,,,,,,", ",,,,,,,,", ",,,++,,,", ",,,,,,,,"), RoadN, 4},
