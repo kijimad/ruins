@@ -8,6 +8,7 @@ description = "商店街"
 "=" = "pavement"
 "." = "floor_wood"
 "~" = "floor_tile"
+"%" = "bath_water"
 "t" = "floor_tatami"
 
 [palette.props."+"]
@@ -138,3 +139,11 @@ id = "nobori"
 [palette.decors."4"]
 tile = "floor_wood"
 id = "spilled_goods"
+
+[palette.props."q"]
+tile = "floor_tile"
+id = "mirror"
+
+[palette.props."d"]
+tile = "floor_tile"
+id = "chair"

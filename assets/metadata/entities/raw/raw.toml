@@ -27972,6 +27972,21 @@
     spriteKey = "dirt_ash"
     spriteSheetName = "tile"
 
+[[tiles]]
+  description = "湯の抜けきらない湯船。膝ほどの水は冷えきっていて、入れば濡れる"
+  id = "bath_water"
+  immersion = 0.3
+  name = "Bath Water"
+  seeThrough = true
+  shelter = "indoor"
+  water = true
+  [tiles.passable]
+    cost = 100
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "water_shallow"
+    spriteSheetName = "tile"
+
 [[timesOfDay]]
   ambientColor = "peach5"
   daylight = 0.15

@@ -7204,3 +7204,6 @@ msgstr "ガソリンスタンド"
 
 msgid "Lighthouse"
 msgstr "灯台"
+
+msgid "Bath Water"
+msgstr "湯船"

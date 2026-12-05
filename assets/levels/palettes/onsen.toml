@@ -9,6 +9,7 @@ description = "温泉街"
 "." = "floor_wood"
 "t" = "floor_tatami"
 "~" = "floor_tile"
+"%" = "bath_water"
 
 [palette.props."+"]
 tile = "floor_wood"
@@ -120,3 +121,11 @@ id = "clothes_pile"
 [palette.nested.W]
 tile = "floor_tatami"
 chunks = [{ name = "3x3_washitsu_set", weight = 1 }]
+
+[palette.props."q"]
+tile = "floor_tile"
+id = "mirror"
+
+[palette.props."d"]
+tile = "floor_tile"
+id = "chair"
