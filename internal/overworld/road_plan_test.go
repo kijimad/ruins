@@ -10,6 +10,7 @@ import (
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
@@ -137,6 +138,7 @@ func TestFacingCells_全ての集落の絵は玄関を4方向へ向けられ玄�
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	fence := fenceOf(raws)
 	loader, err := maptemplate.FacilityTemplates()
 	require.NoError(t, err)
 	for _, st := range raw.PtrSlice(raws.Settlements) {
@@ -147,14 +149,14 @@ func TestFacingCells_全ての集落の絵は玄関を4方向へ向けられ玄�
 			for turns := range 4 {
 				for _, mirror := range []bool{false, true} {
 					tc := maptemplate.TransformCells(cells, turns, mirror)
-					side := entranceSide(tc)
+					side := entranceSide(tc, fence)
 					require.NotZero(t, side, "%s turns=%d mirror=%v の玄関の側が決まる", name, turns, mirror)
 					if !slices.Contains(sides, side) {
 						sides = append(sides, side)
 					}
 					// 玄関の位置の縁のマスは柵でない。道はここから施設へ入る
-					at := entranceOf(tc, side)
-					assert.False(t, isFence(edgeLine(tc, side, 0)[at]), "%s turns=%d mirror=%v side=%d", name, turns, mirror, side)
+					at := entranceOf(tc, side, fence)
+					assert.False(t, fence(edgeLine(tc, side, 0)[at]), "%s turns=%d mirror=%v side=%d", name, turns, mirror, side)
 				}
 			}
 			assert.ElementsMatch(t, []RoadDir{RoadN, RoadE, RoadS, RoadW}, sides, name)
@@ -162,8 +164,48 @@ func TestFacingCells_全ての集落の絵は玄関を4方向へ向けられ玄�
 	}
 }
 
+func TestFenceOf(t *testing.T) {
+	t.Parallel()
+	fence := fenceOf(testutil.InitTestWorld(t).Resources.RawMaster)
+
+	tests := []struct {
+		name string
+		prop string
+		want bool
+	}{
+		{"木の柵は柵", "fence", true},
+		{"生け垣は柵", "hedge", true},
+		{"金網のフェンスは柵", "chain_link_fence", true},
+		{"有刺鉄線の柵は柵", "security_fence", true},
+		{"隣とつながる形でない扉は柵でない", "door", false},
+		{"置物の無いマスは柵でない", "", false},
+		{"raw に無い id は柵でない", "no_such_prop", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, fence(maptemplate.MapCell{Prop: tt.prop}))
+		})
+	}
+}
+
+// TestFenceOf_隣とつながる形の置物は柵と生け垣だけ は fenceOf が前提にする raw の形を固定する。柵でない物をこの形で描くときは
+// fenceOf の判定を見直す
+func TestFenceOf_隣とつながる形の置物は柵と生け垣だけ(t *testing.T) {
+	t.Parallel()
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	var linked []string
+	for _, p := range raw.PtrSlice(raws.Props) {
+		if p.SpriteRender.HasShape(rawschema.Linked) {
+			linked = append(linked, p.Id)
+		}
+	}
+	assert.ElementsMatch(t, []string{"fence", "chain_link_fence", "security_fence", "hedge"}, linked)
+}
+
 func TestEntranceSide(t *testing.T) {
 	t.Parallel()
+	fence := fenceOf(testutil.InitTestWorld(t).Resources.RawMaster)
 
 	grid := func(rows ...string) [][]maptemplate.MapCell {
 		cells := make([][]maptemplate.MapCell, len(rows))
@@ -173,6 +215,10 @@ func TestEntranceSide(t *testing.T) {
 				switch ch {
 				case 'f':
 					cells[y][x].Prop = "fence"
+				case 'h':
+					cells[y][x].Prop = "hedge"
+				case 's':
+					cells[y][x].Prop = "security_fence"
 				case '+':
 					cells[y][x].Prop = "door"
 				}
@@ -188,11 +234,13 @@ func TestEntranceSide(t *testing.T) {
 		{"柵のある絵は扉の近さでなく柵の切れ目の側", grid("ffffffff", "f+.....f", "f......f", "f.....+f", "fff,,fff"), RoadS},
 		{"柵の無い絵は縁に最も近い扉の側", grid(",,,,,,", ",,,,,+", ",,,,,,"), RoadE},
 		{"柵に切れ目が無ければ決まらない", grid("ffff", "f++f", "ffff"), 0},
+		{"生け垣も柵として切れ目の側を選ぶ", grid("hhhhhhhh", "h+.....h", "h......h", "h.....+h", "hhh,,hhh"), RoadS},
+		{"有刺鉄線の柵と木の柵が混ざった縁も柵として数える", grid("ssssffff", "s+.....f", "s......f", "s.....+f", "sss,,fff"), RoadS},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tt.want, entranceSide(tt.cells))
+			assert.Equal(t, tt.want, entranceSide(tt.cells, fence))
 		})
 	}
 }
@@ -285,6 +333,7 @@ func TestNewChunkGen_集落の扉は道の側を向き道が集落の縁まで�
 
 func TestEntranceOf(t *testing.T) {
 	t.Parallel()
+	fence := fenceOf(testutil.InitTestWorld(t).Resources.RawMaster)
 
 	grid := func(rows ...string) [][]maptemplate.MapCell {
 		cells := make([][]maptemplate.MapCell, len(rows))
@@ -294,6 +343,10 @@ func TestEntranceOf(t *testing.T) {
 				switch ch {
 				case 'f':
 					cells[y][x].Prop = "fence"
+				case 'h':
+					cells[y][x].Prop = "hedge"
+				case 's':
+					cells[y][x].Prop = "security_fence"
 				case '+':
 					cells[y][x].Prop = "door"
 				}
@@ -309,6 +362,7 @@ func TestEntranceOf(t *testing.T) {
 	}{
 		{"柵の切れ目の真ん中を大きい側へ寄せる", grid("fffff,,fff", "f........f", "ffffffffff"), RoadN, 6},
 		{"南の縁の柵の切れ目", grid("ffffffffff", "f........f", "ff,,,fffff"), RoadS, 3},
+		{"生け垣の切れ目の真ん中", grid("hhhhh,,hhh", "h........h", "hhhhhhhhhh"), RoadN, 6},
 		{"西の縁の柵の切れ目は縦に数える", grid("fff", "f..", ",..", ",..", "fff"), RoadW, 3},
 		{"縁の角の柵の無いマスは切れ目と取り違えない", grid(".ffff..ffff.", ".f........f.", ".ffffffffff."), RoadN, 6},
 		{"柵が無ければ最も近い扉の並び", grid(",,,,,,,,", ",,,,,,,,", ",,,++,,,", ",,,,,,,,"), RoadN, 4},
@@ -316,7 +370,7 @@ func TestEntranceOf(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tt.want, entranceOf(tt.cells, tt.side))
+			assert.Equal(t, tt.want, entranceOf(tt.cells, tt.side, fence))
 		})
 	}
 }

@@ -3,6 +3,7 @@ package query
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -51,8 +52,8 @@ func GetPlayerDistanceMap(world w.World) *gc.DistanceMap {
 // distanceRule は距離の地図の重みの規則。重みを Spread の前提の 1 か gc.DistanceMapObstacleCost か通れないかに閉じるため、
 // 数でなく真偽で選ぶ
 type distanceRule struct {
-	// breakProps なら HP を持つ通れない置物のマスを重み gc.DistanceMapObstacleCost で通れるものにする。スポナーは通れない
-	// ままにし、群れが殴らずに回り道を下るようにする
+	// breakProps なら HP を持つ通れない置物のマスを重み gc.DistanceMapObstacleCost で通れるものにする。スポナーと、道具が無いと
+	// 削れない置物は通れないままにし、群れが殴らずに回り道を下るようにする
 	breakProps bool
 	// avoidAllies なら FactionAlly のプレイヤー側のマスも重み gc.DistanceMapObstacleCost にし、偽なら重み1にする
 	avoidAllies bool
@@ -62,7 +63,7 @@ type distanceRule struct {
 }
 
 var (
-	// cubeRule は襲撃の敵の規則。置物を壊して進み、殴る相手のプレイヤー側のマスは避けない
+	// cubeRule は襲撃の敵の規則。道具の要らない置物を壊して進み、殴る相手のプレイヤー側のマスは避けない
 	cubeRule = distanceRule{breakProps: true}
 	// playerRule はついて行く者の規則。置物を壊さず、プレイヤー側のマスも回り込み、展開したキューブは通れない
 	playerRule = distanceRule{avoidAllies: true, blockDeployed: true}
@@ -87,10 +88,22 @@ func buildDistanceMap(world w.World, m *gc.DistanceMap, targets []consts.Coord[c
 		m.Blocked[i] = true
 	}
 	if rule.breakProps {
+		// 道具が無いと削れない置物は、殴っても進めないので塞いだままにし、門や扉へ回らせる。raw の行は id ごとに1度だけ引く
+		needsTool := map[string]bool{}
 		q := ActiveFilter3[gc.Prop, gc.HP, gc.GridElement](world).Without(ecs.C[gc.EnemySpawner]()).Query()
 		for q.Next() {
 			_, _, g := q.Get()
-			if m.InBounds(g.Coord) && m.Blocked[m.Index(g.Coord)] {
+			if !m.InBounds(g.Coord) || !m.Blocked[m.Index(g.Coord)] {
+				continue
+			}
+			id := GetEntityID(q.Entity(), world)
+			need, seen := needsTool[id]
+			if !seen {
+				def, ok := raw.FindDisassembly(world.Resources.RawMaster, id)
+				need = ok && raw.ToolRequired(def)
+				needsTool[id] = need
+			}
+			if !need {
 				m.Cost[m.Index(g.Coord)] = gc.DistanceMapObstacleCost
 			}
 		}
