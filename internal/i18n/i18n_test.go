@@ -47,6 +47,15 @@ func TestCatalog_Translate_未知の言語は原文へフォールバックす�
 	assert.Equal(t, "開始", c.Translate("ja", "Start"), "他言語の引きに影響しない")
 }
 
+func TestMustParse_埋め込みに無いパスはpanicする(t *testing.T) {
+	t.Parallel()
+
+	assert.PanicsWithValue(t,
+		"i18n: failed to read embedded PO: locale/zz.po: open locale/zz.po: file does not exist",
+		func() { mustParse("locale/zz.po") },
+	)
+}
+
 func TestSupportedLangs_カタログと検証が同じ言語集合を持つ(t *testing.T) {
 	t.Parallel()
 	c := NewCatalog()
