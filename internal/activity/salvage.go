@@ -43,7 +43,7 @@ func toolDamageMultiplier(world w.World, weapon, target ecs.Entity) int {
 	switch {
 	case ok:
 		return 1 + grade
-	case def.ToolRequired != nil && *def.ToolRequired:
+	case raw.ToolRequired(def):
 		return 0
 	}
 	return 1

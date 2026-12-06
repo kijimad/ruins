@@ -250,7 +250,7 @@ func validateDisassemblies(raws rawschema.Raws) error {
 		if def == nil {
 			continue
 		}
-		if def.ToolRequired != nil && *def.ToolRequired && def.ToolCategory == nil {
+		if ToolRequired(def) && def.ToolCategory == nil {
 			return fmt.Errorf("prop %q: %w", props[i].Name, errDisassemblyToolRequiredNoTool)
 		}
 		if props[i].Hp == nil {

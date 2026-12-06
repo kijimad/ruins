@@ -898,6 +898,11 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	return entitySpec, nil
 }
 
+// ToolRequired は分解定義 def が、合う道具が無いと殴っても削れない定義かを返す。def が nil なら道具は要らない
+func ToolRequired(def *rawschema.Disassembly) bool {
+	return def != nil && def.ToolRequired != nil && *def.ToolRequired
+}
+
 // FindDisassembly は指定された名前の prop の分解定義を返す
 func FindDisassembly(raws rawschema.Raws, name string) (*rawschema.Disassembly, bool) {
 	prop, ok := FindByKey(raws.Props, func(p rawschema.Prop) string { return p.Id }, name)

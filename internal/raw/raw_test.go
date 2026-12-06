@@ -1584,3 +1584,24 @@ func TestSpecs_地形と置物と置く設備は通り方と見通しを持つ(t
 	}
 	assert.Empty(t, missing)
 }
+
+func TestToolRequired(t *testing.T) {
+	t.Parallel()
+	yes, no := true, false
+	tests := []struct {
+		name string
+		def  *rawschema.Disassembly
+		want bool
+	}{
+		{"分解定義が無ければ道具は要らない", nil, false},
+		{"道具が必須の欄が無ければ要らない", &rawschema.Disassembly{}, false},
+		{"道具が必須でなければ要らない", &rawschema.Disassembly{ToolRequired: &no}, false},
+		{"道具が必須なら要る", &rawschema.Disassembly{ToolRequired: &yes}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, ToolRequired(tt.def))
+		})
+	}
+}
