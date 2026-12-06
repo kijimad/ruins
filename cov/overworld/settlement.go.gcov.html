@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-06 01:28:00</td>
+            <td class="headerValue">2026-12-06 04:56:16</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -240,8 +240,8 @@
 <span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">           1 :         return out</span></span>
 <span id="L179"><span class="lineNum">     179</span>              : }</span>
 <span id="L180"><span class="lineNum">     180</span>              : </span>
-<span id="L181"><span class="lineNum">     181</span>              : // fenceOf はマスに柵や生け垣が立つかを返す判定を、raw の置物の行から作る。隣とつながる形の置物を柵とみなす。raw で隣とつながる形を</span>
-<span id="L182"><span class="lineNum">     182</span>              : // 持つ置物は柵と生け垣だけなので、柵でない物をその形で描くときはこの判定を見直す。id の集合は作るときに一度だけ組み、</span>
+<span id="L181"><span class="lineNum">     181</span>              : // fenceOf はマスに柵の類が立つかを返す判定を、raw の置物の行から作る。隣とつながる形の置物を柵とみなす。raw で隣とつながる形を</span>
+<span id="L182"><span class="lineNum">     182</span>              : // 持つ置物は柵の類だけなので、柵でない物をその形で描くときはこの判定を見直す。id の集合は作るときに一度だけ組み、</span>
 <span id="L183"><span class="lineNum">     183</span>              : // 判定は読むだけなので並行して呼べる。空の id と raw に無い id は柵でない</span>
 <span id="L184"><span class="lineNum">     184</span>              : func fenceOf(raws rawschema.Raws) func(maptemplate.MapCell) bool {</span>
 <span id="L185"><span class="lineNum">     185</span> <span class="tlaGNC">           1 :         linked := map[string]bool{}</span></span>
