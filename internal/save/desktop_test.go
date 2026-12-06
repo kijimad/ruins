@@ -79,7 +79,7 @@ func TestListSavesImpl_ディレクトリは一覧から除く(t *testing.T) {
 
 	require.NoError(t, sm.saveDataImpl("good", []byte("data")))
 	// 拡張子まで一致させたディレクトリを紛れ込ませる
-	require.NoError(t, os.Mkdir(filepath.Join(dir, "evil"+saveFileExt), 0o755))
+	require.NoError(t, os.Mkdir(filepath.Join(dir, "dir_slot"+saveFileExt), 0o755))
 
 	names, err := sm.listSavesImpl()
 	require.NoError(t, err)
