@@ -47,31 +47,6 @@ func TestChunkGen_継ぎ目は生成順に依存しない(t *testing.T) {
 	}
 }
 
-// TestRecalcChunkSeams_帯端は自己スキップ は、境界の片側にしかタイルが無い（帯の最端で
-// 隣チャンクが無い）とき、その境界を再計算せず何もしないことを固定する。これにより呼び出し側は
-// 東西南北どの境界かを気にせず4境界を無条件に呼べる。
-func TestRecalcChunkSeams_帯端は自己スキップ(t *testing.T) {
-	t.Parallel()
-
-	world := testutil.InitTestWorld(t)
-	const boundaryX consts.Tile = 50
-
-	// 境界の東側(boundaryX 以降)だけに dirt を敷く。西側(boundaryX-1)は空＝隣チャンク無し
-	for x := boundaryX; x <= boundaryX+1; x++ {
-		for y := consts.Tile(4); y <= 6; y++ {
-			_, err := lifecycle.SpawnTile(world, "dirt", x, y, new(0))
-			require.NoError(t, err)
-		}
-	}
-	before := spriteKeyAt(t, world, boundaryX, 5)
-
-	// 原点を境界に置き寸法を大きく取ると、検証したい x=boundaryX 以外の3境界はタイルが無く自己スキップする
-	overworld.RecalcChunkSeams(world, boundaryX, 0, 100, 100)
-
-	after := spriteKeyAt(t, world, boundaryX, 5)
-	assert.Equal(t, before, after, "片側が空の帯端では再計算せず SpriteKey を変えない")
-}
-
 // spriteKeyAtOrEmpty は指定座標のタイルの SpriteKey を返す。無ければ空文字。
 func spriteKeyAtOrEmpty(world w.World, x, y consts.Tile) string {
 	q := ecs.NewFilter3[gc.GridElement, gc.SpriteRender, gc.Tile](world.ECS).Query()
@@ -86,10 +61,10 @@ func spriteKeyAtOrEmpty(world w.World, x, y consts.Tile) string {
 	return ""
 }
 
-// TestRecalcChunkSeams_東西境界は隣を見て再計算する は、境界2列のオートタイルが接合後に
+// TestRecalcAutotileInRect_東西境界は隣を見て再計算する は、境界2列のオートタイルが接合後に
 // 隣チャンクを見て再計算されることを固定する。境界を跨いで dirt を敷き、端スプライト(_0)で
 // 生成した後に再計算すると、近傍がすべて dirt なので全方向接続(_15)になる。
-func TestRecalcChunkSeams_東西境界は隣を見て再計算する(t *testing.T) {
+func TestRecalcAutotileInRect_東西境界は隣を見て再計算する(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
@@ -104,8 +79,8 @@ func TestRecalcChunkSeams_東西境界は隣を見て再計算する(t *testing.
 		}
 	}
 
-	// 原点を x=boundaryX に置き寸法を大きく取ると、他3境界はタイルが無く自己スキップし東西境界だけが対象になる
-	overworld.RecalcChunkSeams(world, boundaryX, 0, 100, 100)
+	// 境界の2列だけを矩形にする
+	overworld.RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: boundaryX - 1}, consts.Coord[consts.Tile]{X: boundaryX + 1, Y: 100})
 
 	// 境界タイル (boundaryX-1, 5) と (boundaryX, 5) は4近傍すべて dirt なので _15 になる
 	for _, bx := range []consts.Tile{boundaryX - 1, boundaryX} {
@@ -124,9 +99,9 @@ func TestRecalcChunkSeams_東西境界は隣を見て再計算する(t *testing.
 	}
 }
 
-// TestRecalcChunkSeams_南北境界は隣を見て再計算する は、南北境界2行のオートタイルが接合後に
+// TestRecalcAutotileInRect_南北境界は隣を見て再計算する は、南北境界2行のオートタイルが接合後に
 // 隣チャンクを見て再計算されることを固定する。
-func TestRecalcChunkSeams_南北境界は隣を見て再計算する(t *testing.T) {
+func TestRecalcAutotileInRect_南北境界は隣を見て再計算する(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
@@ -140,8 +115,8 @@ func TestRecalcChunkSeams_南北境界は隣を見て再計算する(t *testing.
 		}
 	}
 
-	// 原点を y=boundaryY に置き寸法を大きく取ると、他3境界はタイルが無く自己スキップし南北境界だけが対象になる
-	overworld.RecalcChunkSeams(world, 0, boundaryY, 100, 100)
+	// 境界の2行だけを矩形にする
+	overworld.RecalcAutotileInRect(world, consts.Coord[consts.Tile]{Y: boundaryY - 1}, consts.Coord[consts.Tile]{X: 100, Y: boundaryY + 1})
 
 	// 境界タイル (5, boundaryY-1) と (5, boundaryY) は4近傍すべて dirt なので _15 になる
 	for _, by := range []consts.Tile{boundaryY - 1, boundaryY} {
@@ -182,10 +157,10 @@ func TestChunkGen_縦の継ぎ目は生成順に依存しない(t *testing.T) {
 	}
 }
 
-// TestRecalcChunkSeams_境界の隣接方向が正しいビットになる は、seam をまたぐ隣接が上1右2下4左8 の
+// TestRecalcAutotileInRect_境界の隣接方向が正しいビットになる は、seam をまたぐ隣接が上1右2下4左8 の
 // 正しいビットへ入ることを固定する。_15 は全ビット集合ゆえ方向の取り違えを検知できないので、
 // 片方向だけ接続する非対称な配置で東西・南北の各ビットを突く。
-func TestRecalcChunkSeams_境界の隣接方向が正しいビットになる(t *testing.T) {
+func TestRecalcAutotileInRect_境界の隣接方向が正しいビットになる(t *testing.T) {
 	t.Parallel()
 
 	t.Run("東西境界の左右ビット", func(t *testing.T) {
@@ -197,7 +172,7 @@ func TestRecalcChunkSeams_境界の隣接方向が正しいビットになる(t 
 			_, err := lifecycle.SpawnTile(world, "dirt", x, 5, new(0))
 			require.NoError(t, err)
 		}
-		overworld.RecalcChunkSeams(world, boundaryX, 0, 100, 100)
+		overworld.RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: boundaryX - 1}, consts.Coord[consts.Tile]{X: boundaryX + 1, Y: 100})
 		// 西端は右(=seam越しの東端)だけ dirt → 右ビット2
 		assert.Truef(t, strings.HasSuffix(spriteKeyAt(t, world, boundaryX-1, 5), "_2"),
 			"右だけ接続は _2。実際: %s", spriteKeyAt(t, world, boundaryX-1, 5))
@@ -214,7 +189,7 @@ func TestRecalcChunkSeams_境界の隣接方向が正しいビットになる(t 
 			_, err := lifecycle.SpawnTile(world, "dirt", 5, y, new(0))
 			require.NoError(t, err)
 		}
-		overworld.RecalcChunkSeams(world, 0, boundaryY, 100, 100)
+		overworld.RecalcAutotileInRect(world, consts.Coord[consts.Tile]{Y: boundaryY - 1}, consts.Coord[consts.Tile]{X: 100, Y: boundaryY + 1})
 		// 北端は下(=seam越しの南端)だけ dirt → 下ビット4
 		assert.Truef(t, strings.HasSuffix(spriteKeyAt(t, world, 5, boundaryY-1), "_4"),
 			"下だけ接続は _4。実際: %s", spriteKeyAt(t, world, 5, boundaryY-1))
@@ -224,9 +199,9 @@ func TestRecalcChunkSeams_境界の隣接方向が正しいビットになる(t 
 	})
 }
 
-// TestRecalcChunkSeams_非オートタイルは再計算されない は、数値サフィックスの無いタイルが再計算対象の
+// TestRecalcAutotileInRect_非オートタイルは再計算されない は、数値サフィックスの無いタイルが再計算対象の
 // ラインにあってもスキップされ SpriteKey を変えないことを固定する。autotileBase の判定が効く境界。
-func TestRecalcChunkSeams_非オートタイルは再計算されない(t *testing.T) {
+func TestRecalcAutotileInRect_非オートタイルは再計算されない(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
@@ -244,15 +219,15 @@ func TestRecalcChunkSeams_非オートタイルは再計算されない(t *testi
 	world.Components.Visibility.Add(voidE, &gc.Visibility{})
 	world.Components.Name.Add(voidE, &gc.Name{Name: "void"})
 
-	overworld.RecalcChunkSeams(world, boundaryX, 0, 100, 100)
+	overworld.RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: boundaryX - 1}, consts.Coord[consts.Tile]{X: boundaryX + 1, Y: 100})
 
 	assert.Equal(t, "void", spriteKeyAt(t, world, boundaryX, 5),
 		"数値サフィックスの無いタイルは再計算対象でも SpriteKey を変えない")
 }
 
-// TestRecalcChunkSeams_座標0近傍の境界でも破綻しない は、境界が座標0の近くでもアンダーフローや
+// TestRecalcAutotileInRect_座標0近傍の境界でも破綻しない は、境界が座標0の近くでもアンダーフローや
 // クラッシュが起きないことを固定する。符号付き座標なので boundary-2 が負でも安全に不在扱いになる。
-func TestRecalcChunkSeams_座標0近傍の境界でも破綻しない(t *testing.T) {
+func TestRecalcAutotileInRect_座標0近傍の境界でも破綻しない(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
@@ -261,8 +236,7 @@ func TestRecalcChunkSeams_座標0近傍の境界でも破綻しない(t *testing
 		_, err := lifecycle.SpawnTile(world, "dirt", x, 5, new(0))
 		require.NoError(t, err)
 	}
-	// offsetY を離して y 境界は空でスキップさせ、x=1 の継ぎ目だけを対象にする
-	overworld.RecalcChunkSeams(world, boundaryX, 100, 100, 100)
+	overworld.RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: boundaryX - 1}, consts.Coord[consts.Tile]{X: boundaryX + 1, Y: 100})
 
 	// x=0 は右(x=1)だけ接続 → _2。左(x=-1)は不在で無視され、負座標でも破綻しない
 	assert.Truef(t, strings.HasSuffix(spriteKeyAt(t, world, 0, 5), "_2"),

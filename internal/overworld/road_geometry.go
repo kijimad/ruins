@@ -116,9 +116,15 @@ func roadSegsAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk
 
 // roadHub は道のチャンクの出入り口 ports が折れる点を、チャンクの中の座標で返す。列は、南北の出入り口のうち一番幅の広い道の
 // 出入り口が1つの列だけならその列、ほかは中心の列にする。行も東西の出入り口で同じに決める。門の列に寄せた出入り口へ折れる道が、
-// 中心まで行って戻る切れ端を残さない。狭い道は広い道の折れる点から自分の列まで寄る
+// 中心まで行って戻る切れ端を残さない。狭い道は広い道の折れる点から自分の列まで寄る。
+// 折れる点に置く一番広い道の四角がチャンクの縁からはみ出さないよう、点は縁から半幅より内へ寄せる
 func roadHub(ports []lanedPort, chunkW, chunkH consts.Tile) consts.Coord[consts.Tile] {
-	at := func(dirs RoadDir, center consts.Tile) consts.Tile {
+	widestAll := 0
+	for _, p := range ports {
+		widestAll = max(widestAll, p.width)
+	}
+	wd := consts.Tile(widestAll)
+	at := func(dirs RoadDir, size consts.Tile) consts.Tile {
 		widest := 0
 		for _, p := range ports {
 			if p.dir&dirs != 0 {
@@ -131,12 +137,13 @@ func roadHub(ports []lanedPort, chunkW, chunkH consts.Tile) consts.Coord[consts.
 				seen = append(seen, p.at)
 			}
 		}
+		v := size / 2
 		if len(seen) == 1 {
-			return seen[0]
+			v = seen[0]
 		}
-		return center
+		return min(max(v, wd/2), size-(wd-wd/2))
 	}
-	return consts.Coord[consts.Tile]{X: at(RoadN|RoadS, chunkW/2), Y: at(RoadW|RoadE, chunkH/2)}
+	return consts.Coord[consts.Tile]{X: at(RoadN|RoadS, chunkW), Y: at(RoadW|RoadE, chunkH)}
 }
 
 // roadChunkSegs は道のチャンク c の中に描く道の辺を、絶対タイル座標で返す。各出入り口の位置から縁に垂直に、チャンクの中の折れる点 hub の

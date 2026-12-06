@@ -258,12 +258,14 @@ func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies consts.Di
 		pos := consts.Coord[consts.Tile]{X: g.offsetX + p.X, Y: g.offsetY + p.Y}
 		occupied[pos] = true
 		// 建物の外壁が敷地の外周に来れば、外壁を塀の代わりにする
-		if isWall(p.X, p.Y) || slices.ContainsFunc(query.GetEntitiesAt(world, pos.X, pos.Y), world.Components.Prop.Has) {
+		if isWall(p.X, p.Y) || g.tiles.hasProp(pos) {
 			continue
 		}
-		if _, err := lifecycle.SpawnProp(world, fenceProp, pos.X, pos.Y); err != nil {
+		e, err := lifecycle.SpawnProp(world, fenceProp, pos.X, pos.Y)
+		if err != nil {
 			return fmt.Errorf("failed to place district fence at %d,%d: %w", pos.X, pos.Y, err)
 		}
+		g.tiles.addProp(e, pos)
 	}
 	return spawnUrbanEnemies(world, g, rng, enemies, fac, danger, isWall, occupied)
 }
@@ -501,14 +503,15 @@ func spawnUrbanEnemies(world w.World, g chunkGeom, rng *rand.Rand, enemies const
 // 減るので、数回の引き直しで目標数をほぼ満たせるだけの余裕を持たせる。
 const urbanSpawnTries = 24
 
-// tileIndex はチャンク生成中に地物が共有するタイルの座標引き索引。地物が壁や道を置換する
-// とき使う。最初に必要とした地物が全域スキャンで構築し、以降の地物は再利用する。壁を置かない
-// 荒れ地では一度も構築されず、全域スキャンの無駄を避ける。replaceTile が置換後の実体を書き
-// 戻すので、地物をまたいでも索引は実状態を映し続け、二重残留を防ぐ。
+// tileIndex はチャンク生成中に地物が共有するタイルと置物の座標引き索引。地物が壁や道を置換するときと、置物を重ねないか
+// 確かめるときに使う。どちらも最初に必要とした地物が範囲を1度だけ走査して作り、以降の地物は再利用する。壁を置かない
+// 荒れ地では一度も作られず、走査の無駄を避ける。replaceTile が置換後の実体を書き戻し、施設が置いた置物を addProp が
+// 書き足すので、地物をまたいでも索引は実状態を映し続ける
 type tileIndex struct {
 	world    w.World
 	loX, hiX consts.Tile
 	tiles    map[gc.GridElement]ecs.Entity
+	props    map[consts.Coord[consts.Tile]]bool
 }
 
 // get は索引を返す。未構築なら遅延構築する。壁を置く地物が現れて初めてスキャンが走る。
@@ -517,6 +520,27 @@ func (ix *tileIndex) get() map[gc.GridElement]ecs.Entity {
 		ix.tiles = tileEntitiesInRange(ix.world, ix.loX, ix.hiX)
 	}
 	return ix.tiles
+}
+
+// hasProp は pos に置物があるかを返す
+func (ix *tileIndex) hasProp(pos consts.Coord[consts.Tile]) bool {
+	if ix.props == nil {
+		ix.props = map[consts.Coord[consts.Tile]]bool{}
+		q := query.ActiveFilter2[gc.GridElement, gc.Prop](ix.world).Query()
+		for q.Next() {
+			if g := ix.world.Components.GridElement.Get(q.Entity()); g.X >= ix.loX && g.X < ix.hiX {
+				ix.props[g.Coord] = true
+			}
+		}
+	}
+	return ix.props[pos]
+}
+
+// addProp は pos に置いた実体 e が置物なら索引に足す。索引が未構築なら、後の構築の走査が e を拾う
+func (ix *tileIndex) addProp(e ecs.Entity, pos consts.Coord[consts.Tile]) {
+	if ix.props != nil && ix.world.Components.Prop.Has(e) {
+		ix.props[pos] = true
+	}
 }
 
 // tileEntitiesInRange は X 範囲 [loX, hiX) のタイルエンティティを座標引きできるよう集める。
@@ -534,7 +558,7 @@ func tileEntitiesInRange(world w.World, loX, hiX consts.Tile) map[gc.GridElement
 }
 
 // replaceTile は座標のタイルを取り除き、tileName のタイルへ置き換える。
-// オートタイルのタイルは添字を仮の 0 で置き、後段の RecalcAutotileInXRange が実状態から揃える。
+// オートタイルのタイルは添字を仮の 0 で置き、後段の RecalcAutotileInRect が実状態から揃える。
 // 単一の絵柄のタイルは添字を付けない。付けると絵の名前に添字が付き、絵が引けずに描かれない
 func replaceTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos consts.Coord[consts.Tile], tileName string) (ecs.Entity, error) {
 	row, err := raw.GetTile(world.Resources.RawMaster, tileName)

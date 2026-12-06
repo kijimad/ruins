@@ -2,6 +2,7 @@ package overworld
 
 import (
 	"container/heap"
+	"fmt"
 	"sync"
 
 	"github.com/kijimaD/ruins/internal/consts"
@@ -173,6 +174,9 @@ func routeTrunk(raws rawschema.Raws, runSeed uint64, top, bottom, cols, spawnRow
 			seq++
 			heap.Push(q, roadItem{s: ns, cost: cost, seq: seq})
 		}
+	}
+	if best < 0 {
+		panic(fmt.Sprintf("trunk route from span %d..%d cannot reach the north boundary %v", top, bottom, to))
 	}
 	r := trunkRoute{top: top, north: make([]consts.Chunk, bottom-top+1)}
 	r.north[0] = to.X

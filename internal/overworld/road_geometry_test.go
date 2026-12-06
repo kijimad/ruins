@@ -106,11 +106,27 @@ func TestRoadSegsAt_門の列で折れる幹線のチャンクでは砂利道も
 func TestRoadHub_南北の出入り口が別の列なら幅の広い道の列で折れる(t *testing.T) {
 	t.Parallel()
 	got := map[string]consts.Coord[consts.Tile]{
-		"門へ折れる幹線と南の集落への砂利道": roadHub([]lanedPort{{dir: RoadW, at: 12, width: 10}, {dir: RoadN, at: urbanStreetW / 2, width: 10}, {dir: RoadS, at: 9, width: 4}}, 24, 24),
-		"幹線どうしが別の列":         roadHub([]lanedPort{{dir: RoadN, at: 12, width: 10}, {dir: RoadS, at: urbanStreetW / 2, width: 10}}, 24, 24),
+		"門へ折れる幹線と南の集落への砂利道": roadHub([]lanedPort{{dir: RoadW, at: 15, width: 10}, {dir: RoadN, at: urbanStreetW / 2, width: 10}, {dir: RoadS, at: 9, width: 4}}, 30, 30),
+		"幹線どうしが別の列":         roadHub([]lanedPort{{dir: RoadN, at: 15, width: 10}, {dir: RoadS, at: urbanStreetW / 2, width: 10}}, 30, 30),
 	}
 	assert.Equal(t, map[string]consts.Coord[consts.Tile]{
-		"門へ折れる幹線と南の集落への砂利道": {X: urbanStreetW / 2, Y: 12},
-		"幹線どうしが別の列":         {X: 12, Y: 12},
+		"門へ折れる幹線と南の集落への砂利道": {X: urbanStreetW / 2, Y: 15},
+		"幹線どうしが別の列":         {X: 15, Y: 15},
+	}, got)
+}
+
+// TestRoadHub_縁の近くの狭い道で折れても広い道の四角は縁からはみ出さない は、南北に抜ける幹線のチャンクへ東の縁の近くで砂利道が
+// 入るとき、折れる点を幹線の半幅まで内へ寄せることを固定する
+func TestRoadHub_縁の近くの狭い道で折れても広い道の四角は縁からはみ出さない(t *testing.T) {
+	t.Parallel()
+	got := map[string]consts.Coord[consts.Tile]{
+		"北の縁の近く": roadHub([]lanedPort{{dir: RoadN, at: 15, width: 10}, {dir: RoadS, at: 15, width: 10}, {dir: RoadE, at: 2, width: 4}}, 30, 30),
+		"南の縁の近く": roadHub([]lanedPort{{dir: RoadN, at: 15, width: 10}, {dir: RoadS, at: 15, width: 10}, {dir: RoadE, at: 28, width: 4}}, 30, 30),
+		"門の列":    roadHub([]lanedPort{{dir: RoadW, at: 15, width: 10}, {dir: RoadN, at: urbanStreetW / 2, width: 10}}, 30, 30),
+	}
+	assert.Equal(t, map[string]consts.Coord[consts.Tile]{
+		"北の縁の近く": {X: 15, Y: 5},
+		"南の縁の近く": {X: 15, Y: 25},
+		"門の列":    {X: urbanStreetW / 2, Y: 15},
 	}, got)
 }

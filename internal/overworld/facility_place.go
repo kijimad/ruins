@@ -69,7 +69,7 @@ func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger const
 	if _, _, err := spawnFacility(world, g, cells, 0, 0, fac, danger, seed); err != nil {
 		return err
 	}
-	RecalcAutotileInXRange(world, ox-1, ox+width+1)
+	RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: ox - 1, Y: oy - 1}, consts.Coord[consts.Tile]{X: ox + width + 1, Y: oy + height + 1})
 	stage.Bind(world, gc.NewOverworldStage())
 	query.InvalidateSpatialIndex(world)
 	query.InvalidateDistanceMaps(world)

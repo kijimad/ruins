@@ -129,11 +129,18 @@ func (lakeFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.Ch
 	if t != terrainLake {
 		return nil
 	}
+	// 水面の深さはマスごとに隣のチャンクが湖かを引くので、チャンクごとに1度だけ求めて覚えておく
+	lakes := map[consts.Coord[consts.Chunk]]bool{}
 	shape := lakeShape{
 		water: &reg.Lake.Water, runSeed: runSeed, threshold: reg.Lake.Threshold, chunkW: g.chunkW, chunkH: g.chunkH,
 		lake: func(n consts.Coord[consts.Chunk]) bool {
-			t, _ := shownTerrainAt(raws, runSeed, n, cols, spawnRow)
-			return t == terrainLake
+			lake, ok := lakes[n]
+			if !ok {
+				t, _ := shownTerrainAt(raws, runSeed, n, cols, spawnRow)
+				lake = t == terrainLake
+				lakes[n] = lake
+			}
+			return lake
 		},
 		piers: map[consts.Coord[consts.Tile]]bool{},
 	}

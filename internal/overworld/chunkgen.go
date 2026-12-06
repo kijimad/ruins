@@ -36,17 +36,12 @@ func NewChunkGen(world w.World, runSeed uint64, chunkW, chunkH consts.Tile, cols
 		if err := PlaceFeatures(world, runSeed, c, cols, offsetX, offsetY, chunkW, chunkH); err != nil {
 			return err
 		}
-		// 地物がタイルを置換した後、チャンク全域のオートタイルを実状態から再計算する。
-		// 置換タイル自身と、隣接する土の添字がここで揃う
-		RecalcAutotileInXRange(world, offsetX, offsetX+chunkW)
 		// 生成したチャンクのフィールドエンティティをオーバーワールドステージへ束縛する。
 		// ステージをまたいで束縛するので、遺跡へ入るとき帯のエンティティをまとめて退避できる。
 		// シフトで生成される新チャンクもここで束縛される。Player・既束縛は
 		// Bind が自然に除外する
 		stage.Bind(world, gc.NewOverworldStage())
-		// このチャンクの4境界を接合後に再計算して継ぎ目を消す。片側が空の帯端は自己スキップ
-		// されるため、東西南北を無条件にまとめて呼べる。北シフトは南境界が新チャンク側の実境界になる。
-		RecalcChunkSeams(world, offsetX, offsetY, chunkW, chunkH)
+		RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: offsetX - 1, Y: offsetY - 1}, consts.Coord[consts.Tile]{X: offsetX + chunkW + 1, Y: offsetY + chunkH + 1})
 		return nil
 	}
 }
