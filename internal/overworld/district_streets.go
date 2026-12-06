@@ -96,7 +96,12 @@ func streetsOf(r districtSite, lots []buildingLot) districtStreets {
 		}
 	}
 	north, south := gateColumns(r, lots)
-	connect(streetBand{l: consts.Coord[consts.Chunk]{X: north - r.anchor.X}, west: true})
+	gate := streetBand{l: consts.Coord[consts.Chunk]{X: north - r.anchor.X}, west: true}
+	connect(gate)
+	// 北の門の街路は区域の外の道へ続く。外の帯も街路として数え、門の隅を行き止まりの歩道で塞がない
+	if s.bands[gate] {
+		s.bands[streetBand{l: gate.l.Add(consts.Coord[consts.Chunk]{Y: -1}), west: true}] = true
+	}
 	connect(streetBand{l: consts.Coord[consts.Chunk]{X: south - r.anchor.X, Y: r.h - 1}, west: true})
 	// ストリーム識別子 0x4 は街路をつなぐ区画の順
 	rng := rand.New(rand.NewPCG(r.seed, 0x4))

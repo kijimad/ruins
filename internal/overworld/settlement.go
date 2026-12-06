@@ -36,7 +36,7 @@ func (settlementFeature) place(world w.World, runSeed uint64, c consts.Coord[con
 	if !ok {
 		return nil
 	}
-	return drawRoadSegments(world, g.tiles.get(), l.drivewaySegs(c, g.chunkW, g.chunkH), spec, c, g)
+	return drawRoadSegments(world, g.tiles.get(), l.drivewaySegs(c, g.chunkW, g.chunkH), spec, c, g, nil)
 }
 
 // settlementLayout は集落のチャンクに置く施設の絵と向き

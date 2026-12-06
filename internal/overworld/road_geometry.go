@@ -109,7 +109,8 @@ func roadSegsAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk
 }
 
 // roadChunkSegs は道のチャンク c の中に描く道の辺を、絶対タイル座標で返す。各出入り口の位置から縁に垂直に中心の行か列まで進み、
-// 中心まで折れる。各辺は中心にある幅 width の四角まで含めるので、折れる所や交わる所が欠けない
+// 中心まで折れる。各辺は中心にある幅 width の四角まで含めるので、折れる所や交わる所が欠けない。
+// 出入り口の辺は隣のチャンクへ続くので、縁の外へ1マス延ばす。交わりの四角から隣へ道が続くと分かり、延ばしたマスは描くときに外す
 func roadChunkSegs(c consts.Coord[consts.Chunk], ports []lanedPort, width int, chunkW, chunkH consts.Tile) []roadSeg {
 	wd := consts.Tile(width)
 	lo, hi := wd/2, wd-wd/2-1
@@ -121,9 +122,9 @@ func roadChunkSegs(c consts.Coord[consts.Chunk], ports []lanedPort, width int, c
 		case RoadN, RoadS:
 			x := x0 + p.at
 			if p.dir == RoadN {
-				segs = append(segs, span(orientVertical, x, y0, cy+hi))
+				segs = append(segs, span(orientVertical, x, y0-1, cy+hi))
 			} else {
-				segs = append(segs, span(orientVertical, x, cy-lo, y0+chunkH-1))
+				segs = append(segs, span(orientVertical, x, cy-lo, y0+chunkH))
 			}
 			if x != cx {
 				segs = append(segs, span(orientHorizontal, cy, min(x, cx)-lo, max(x, cx)+hi))
@@ -131,9 +132,9 @@ func roadChunkSegs(c consts.Coord[consts.Chunk], ports []lanedPort, width int, c
 		case RoadW, RoadE:
 			y := y0 + p.at
 			if p.dir == RoadW {
-				segs = append(segs, span(orientHorizontal, y, x0, cx+hi))
+				segs = append(segs, span(orientHorizontal, y, x0-1, cx+hi))
 			} else {
-				segs = append(segs, span(orientHorizontal, y, cx-lo, x0+chunkW-1))
+				segs = append(segs, span(orientHorizontal, y, cx-lo, x0+chunkW))
 			}
 			if y != cy {
 				segs = append(segs, span(orientVertical, cx, min(y, cy)-lo, max(y, cy)+hi))

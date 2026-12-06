@@ -49,6 +49,7 @@ func TestStreetsOf_つなぐ並べ方は門から全ての入口へ1つの網で
 		north, south := gateColumns(r, lots)
 		start := streetBand{l: consts.Coord[consts.Chunk]{X: north - r.anchor.X}, west: true}
 		require.True(t, s.has(start), "%s: 北の門の帯が街路", r.kind.Id)
+		assert.True(t, s.chunkBands(start.l).northWest, "%s: 北の門の隅は区域の外へ道が続く", r.kind.Id)
 		assert.True(t, s.has(streetBand{l: consts.Coord[consts.Chunk]{X: south - r.anchor.X, Y: r.h - 1}, west: true}), "%s: 南の門の帯が街路", r.kind.Id)
 		reached := map[consts.Coord[consts.Chunk]]bool{}
 		for _, c := range start.ends() {

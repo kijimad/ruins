@@ -21,9 +21,16 @@ func (roadFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.Ch
 	if err != nil || !ok {
 		return err
 	}
+	// 狭い道は、先に敷いた広い道の歩道と植え込みを置き換え、広い道の縁を抜けてつながる
+	edges := map[string]bool{}
 	for i := range classed {
-		if err := drawRoadSegments(world, g.tiles.get(), classed[i].segs, classed[i].spec, c, g); err != nil {
+		if err := drawRoadSegments(world, g.tiles.get(), classed[i].segs, classed[i].spec, c, g, edges); err != nil {
 			return err
+		}
+		for _, t := range []string{classed[i].spec.tiles.sidewalk, classed[i].spec.tiles.verge} {
+			if t != "" {
+				edges[t] = true
+			}
 		}
 	}
 	return nil
@@ -59,7 +66,7 @@ func roadIndex(raws rawschema.Raws, id rawschema.EntityID) (int, bool) {
 // drawRoadSegments は道の辺 segs のうち、チャンク c に含まれるマスだけを描き方 spec で舗装する。既存タイルが土のマスだけを
 // 置き換える。幅は中心線に対し進行方向と垂直へ広げ、偶数なら中心からわずかに片側へ寄せる。
 // 歩道と中央線は区域の街路と同じく帯を横切る位置で塗り分け、辺の帯が重なる角は交差点として塗る
-func drawRoadSegments(world w.World, tiles map[gc.GridElement]ecs.Entity, segs []roadSeg, spec roadSpec, c consts.Coord[consts.Chunk], g chunkGeom) error {
+func drawRoadSegments(world w.World, tiles map[gc.GridElement]ecs.Entity, segs []roadSeg, spec roadSpec, c consts.Coord[consts.Chunk], g chunkGeom, over map[string]bool) error {
 	earth := earthTilesOf(world.Resources.RawMaster)
 	loX, loY := c.X.Tiles(g.chunkW), c.Y.Tiles(g.chunkH)
 	for p, cross := range roadCrossings(segs, spec.width) {
@@ -68,7 +75,7 @@ func drawRoadSegments(world w.World, tiles map[gc.GridElement]ecs.Entity, segs [
 		}
 		wx := g.offsetX + (p.X - loX)
 		wy := g.offsetY + (p.Y - loY)
-		if err := paveEarthTile(world, tiles, earth, consts.Coord[consts.Tile]{X: wx, Y: wy}, crossTerrain(cross, spec.width, spec.tiles)); err != nil {
+		if err := paveEarthTile(world, tiles, earth, over, consts.Coord[consts.Tile]{X: wx, Y: wy}, crossTerrain(cross, spec.width, spec.tiles)); err != nil {
 			return fmt.Errorf("failed to pave road (x=%d, y=%d): %w", wx, wy, err)
 		}
 	}
@@ -129,10 +136,10 @@ func hasEW(out map[consts.Coord[consts.Tile]]streetCross, p consts.Coord[consts.
 	return ok && c.acrossEW >= 0
 }
 
-// paveEarthTile は座標のタイルが土の地面のときだけ道のタイル tile へ置き換える。土でないタイルは他の地物の
-// 生成物なので触らない。
-func paveEarthTile(world w.World, tiles map[gc.GridElement]ecs.Entity, earth earthTiles, pos consts.Coord[consts.Tile], tile string) error {
-	if !earth.at(world, tiles, pos) {
+// paveEarthTile は座標のタイルが土の地面か、置き換えてよいタイル over のときだけ道のタイル tile へ置き換える。
+// それ以外のタイルは他の地物の生成物なので触らない。
+func paveEarthTile(world w.World, tiles map[gc.GridElement]ecs.Entity, earth earthTiles, over map[string]bool, pos consts.Coord[consts.Tile], tile string) error {
+	if !earth.at(world, tiles, pos) && !over[tileIDAt(world, tiles, pos)] {
 		return nil
 	}
 	_, err := replaceTile(world, tiles, pos, tile)
