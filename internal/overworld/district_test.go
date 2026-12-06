@@ -275,6 +275,7 @@ func TestDistricts_リージョンが出す区域は種の大半でそのリー�
 	tries := map[string]int{}
 	for seed := range uint64(seeds) {
 		plan := query.RegionsOf(raws, seed)
+		q := newSiteFinder(raws, seed, cols, 0)
 		for _, st := range raw.RegionStages(raws) {
 			reg := plan.At(st.MinDanger)
 			from := query.MinDepthForDanger(st.MinDanger)
@@ -291,9 +292,9 @@ func TestDistricts_リージョンが出す区域は種の大半でそのリー�
 				spacing := consts.Chunk(d.row.Spacing)
 				// 起点の行0より北は負の行で、深さ k の行は -k
 				for ry := consts.FloorDiv(-to, spacing) - 1; ry <= consts.FloorDiv(-from, spacing)+1; ry++ {
-					r := d.slotIn(seed, ry, cols)
+					r := q.site(i, ry)
 					depth := consts.NorthDepth(0, r.anchor.Y)
-					if depth >= from && depth < to && r.shows(ds[:i], plan, seed, cols, 0) {
+					if depth >= from && depth < to && q.shows(r, i) {
 						hits[key]++
 						break
 					}
@@ -317,12 +318,13 @@ func TestDistricts_発射場はどの種でもちょうど1つ果ての始まり
 	spacing := consts.Chunk(d.row.Spacing)
 	for seed := range uint64(100) {
 		plan := query.RegionsOf(raws, seed)
+		q := newSiteFinder(raws, seed, cols, 0)
 		lo, ok := plan.FirstDangerWith(d.row.Id)
 		require.True(t, ok, "seed=%d", seed)
 		from := query.MinDepthForDanger(lo)
 		var depths []consts.Chunk
 		for ry := consts.FloorDiv(-(from + 60), spacing); ry <= consts.FloorDiv(-from, spacing)+1; ry++ {
-			if r := d.slotIn(seed, ry, cols); r.shows(nil, plan, seed, cols, 0) {
+			if r := q.site(0, ry); q.shows(r, 0) {
 				depths = append(depths, consts.NorthDepth(0, r.anchor.Y)-from)
 			}
 		}
@@ -344,13 +346,14 @@ func TestDistricts_研究所の敷地はどの種でも研究圏に1つ以上出
 	spacing := consts.Chunk(d.row.Spacing)
 	for seed := range uint64(100) {
 		plan := query.RegionsOf(raws, seed)
+		q := newSiteFinder(raws, seed, cols, 0)
 		lo, ok := plan.FirstDangerWith(d.row.Id)
 		require.True(t, ok, "seed=%d", seed)
 		from := query.MinDepthForDanger(lo)
 		found := false
 		for ry := consts.FloorDiv(-(from+18), spacing) - 1; ry <= consts.FloorDiv(-from, spacing)+1 && !found; ry++ {
-			r := d.slotIn(seed, ry, cols)
-			found = plan.At(query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y))).Id == "research" && r.shows(ds[:i], plan, seed, cols, 0)
+			r := q.site(i, ry)
+			found = plan.At(query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y))).Id == "research" && q.shows(r, i)
 		}
 		assert.True(t, found, "seed=%d", seed)
 	}

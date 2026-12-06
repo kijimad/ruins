@@ -342,7 +342,7 @@ func TestLotsOf_湖の区域は南の辺の中央に取水場を3チャンクで
 	}, got)
 }
 
-func TestRoadAt_道は湖の区域に入らず南の門の前まで来る(t *testing.T) {
+func TestRoadAt_道は湖の区域に入らず北の門の前まで来る(t *testing.T) {
 	t.Parallel()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	r, ok := districtAt(raws, lakeSeed, consts.Coord[consts.Chunk]{X: 6, Y: -11}, 15, 0)
@@ -359,10 +359,10 @@ func TestRoadAt_道は湖の区域に入らず南の門の前まで来る(t *tes
 	}
 	assert.Equal(t, []consts.Coord[consts.Chunk](nil), inside)
 
-	_, south := gateColumns(r, lotsOf(raws, zoneCatalogFrom(raws), r, 0))
-	ports, ok := roadAt(raws, lakeSeed, consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, 15, 0)
+	north, _ := gateColumns(r, lotsOf(raws, zoneCatalogFrom(raws), r, 0))
+	ports, ok := roadAt(raws, lakeSeed, consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, 15, 0)
 	require.True(t, ok)
-	assert.Contains(t, ports, roadPort{dir: RoadN, lane: laneGate})
+	assert.Contains(t, ports, roadPort{dir: RoadS, lane: laneGate})
 }
 
 func TestWaterSide_湖が2方向に接するなら北南西東の順に先のほうを返す(t *testing.T) {

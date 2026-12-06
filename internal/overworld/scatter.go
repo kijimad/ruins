@@ -347,12 +347,12 @@ func outdoorZoneAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Ch
 		}
 	}
 	// 区域は Y 方向の枠に並ぶので枠は c.Y から引く。リージョンが出さない当選は区域にならないので数えない。
-	// 開始チャンクとの距離や先の種類との重なりで出ない当選は数える。重なりまで判定すると先の種類の当選を全て引くので重い
-	plan := query.RegionsOf(raws, runSeed)
-	for _, d := range districtsFrom(raws) {
+	// 開始チャンクとの距離や先の種類との重なりで出ない当選は数える
+	q := newSiteFinder(raws, runSeed, cols, spawnRow)
+	for i, d := range q.ds {
 		ry := consts.FloorDiv(c.Y, consts.Chunk(d.row.Spacing))
 		for _, pr := range []consts.Chunk{ry - 1, ry, ry + 1} {
-			if r := d.slotIn(runSeed, pr, cols); r.appears(plan, runSeed, cols, spawnRow) && r.distance(c) <= scatterRoadsideRange {
+			if r := q.site(i, pr); r.appears(q.plan, runSeed, cols, spawnRow) && r.distance(c) <= scatterRoadsideRange {
 				return zoneRoadside
 			}
 		}

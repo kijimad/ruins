@@ -8,7 +8,6 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/world/query"
 )
 
 // 地上を南北に計画区間へ分け、計画区間ごとに道と集落を一度に計画する。帯を貫く幹線を先に敷いて網の始まりにし、区域の門と
@@ -121,16 +120,15 @@ func blockedChunk(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chu
 // districtsBetween は絶対チャンク行 top から bottom に掛かる区域を北から順に返す
 func districtsBetween(raws rawschema.Raws, runSeed uint64, top, bottom, cols, spawnRow consts.Chunk) []districtSite {
 	var out []districtSite
-	ds := districtsFrom(raws)
-	plan := query.RegionsOf(raws, runSeed)
-	for i, d := range ds {
+	q := newSiteFinder(raws, runSeed, cols, spawnRow)
+	for i, d := range q.ds {
 		spacing := consts.Chunk(d.row.Spacing)
 		for ry := consts.FloorDiv(top, spacing) - 1; ry <= consts.FloorDiv(bottom, spacing); ry++ {
-			r := d.slotIn(runSeed, ry, cols)
+			r := q.site(i, ry)
 			if r.anchor.Y > bottom || r.anchor.Y+r.h-1 < top {
 				continue
 			}
-			if r.shows(ds[:i], plan, runSeed, cols, spawnRow) {
+			if q.shows(r, i) {
 				out = append(out, r)
 			}
 		}
