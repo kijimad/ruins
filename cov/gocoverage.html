@@ -581,7 +581,7 @@
 				
 				<option value="file262">github.com/kijimaD/ruins/internal/states/craft_menu.go (65.8%)</option>
 				
-				<option value="file263">github.com/kijimaD/ruins/internal/states/cube_facility_menu.go (46.7%)</option>
+				<option value="file263">github.com/kijimaD/ruins/internal/states/cube_facility_menu.go (47.6%)</option>
 				
 				<option value="file264">github.com/kijimaD/ruins/internal/states/cube_info.go (33.3%)</option>
 				
@@ -42870,14 +42870,15 @@ func NewCubeFacilityMenuState(cube ecs.Entity) (es.State[w.World], error) {
 // OnStart はステートが開始される際に呼ばれる。OnPause/OnResume/OnStop は BaseState の既定に委ねる
 func (st *CubeFacilityMenuState) OnStart(_ w.World) error { <span class="cov0" title="0">return nil }</span>
 
-// cubeFacilityBindings は設備画面の束縛表。矢印でカーソルを動かし、Enter で決定、Esc で閉じる
+// cubeFacilityBindings は設備画面の束縛表。矢印でカーソルを動かし、Enter で決定、Esc で閉じ、? でキーの一覧を開く
 var cubeFacilityBindings = []keybind.Binding{
-        {Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel},
-        {Key: ebiten.KeyArrowUp, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuUp},
-        {Key: ebiten.KeyArrowDown, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuDown},
-        {Key: ebiten.KeyArrowLeft, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuLeft},
-        {Key: ebiten.KeyArrowRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuRight},
-        {Key: ebiten.KeyEnter, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect},
+        {Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel, Label: "Close"},
+        {Key: ebiten.KeyArrowUp, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuUp, Label: "Move"},
+        {Key: ebiten.KeyArrowDown, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuDown, Label: "Move"},
+        {Key: ebiten.KeyArrowLeft, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuLeft, Label: "Move"},
+        {Key: ebiten.KeyArrowRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuRight, Label: "Move"},
+        {Key: ebiten.KeyEnter, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect, Label: "Confirm"},
+        {Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
 }
 
 // Update はゲームステートの更新処理を行う
@@ -42907,6 +42908,9 @@ func (st *CubeFacilityMenuState) doAction(world w.World, action inputmapper.Acti
                 <span class="cov8" title="1">st.moveCursor(world, 1, 0)</span>
         case inputmapper.ActionMenuSelect:
                 <span class="cov0" title="0">return st.selectCell(world)</span>
+        case inputmapper.ActionOpenKeyHelp:
+                <span class="cov8" title="1">return es.Transition[w.World]{Type: es.TransPush,
+                        NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(cubeFacilityBindings, envOf)}}, nil</span>
         default:
                 <span class="cov0" title="0">return es.Transition[w.World]{}, fmt.Errorf("cubeFacility: unsupported action: %s", action)</span>
         }
@@ -43015,10 +43019,10 @@ func (st *CubeFacilityMenuState) Draw(world w.World, screen *ebiten.Image) error
                 CursorCol: int(st.cursor.X + r.X),
                 CursorRow: int(st.cursor.Y + r.Y),
                 Title:     query.T(world, "Facility"),
-                Footer:    query.T(world, "Arrows: Move  Esc: Close"),
+                Content:   st.cursorContent(world, base.Add(st.cursor)),
+                Footer:    keybind.HelpHint(query.Translator(world)),
 </span>        }
-        <span class="cov0" title="0">view.Content, view.Hint = st.cursorInfo(world, base.Add(st.cursor))
-</span>
+
         <span class="cov0" title="0">f := frameOf(world)
         hud.DrawFacilityGrid(uicore.NewEbitenCanvas(screen), menuframe.WindowRect(f), f.UI.Text.BodyFace, view)
         return nil</span>
@@ -43036,18 +43040,18 @@ func (st *CubeFacilityMenuState) iconFor(world w.World, kind hud.FacilityCellKin
         <span class="cov0" title="0">return nil</span>
 }
 
-// cursorInfo はカーソルのマスの内容名と押せる操作を返す
-func (st *CubeFacilityMenuState) cursorInfo(world w.World, coord consts.Coord[consts.Tile]) (content string, hint string) {
+// cursorContent はカーソルのマスの内容名を返す
+func (st *CubeFacilityMenuState) cursorContent(world w.World, coord consts.Coord[consts.Tile]) string {
         <span class="cov8" title="1">kind, facility := st.cellKindAt(world, coord)
         switch kind </span>{
         case hud.FacilityCellCube:
-                <span class="cov8" title="1">return query.T(world, "Cube"), ""</span>
+                <span class="cov8" title="1">return query.T(world, "Cube")</span>
         case hud.FacilityCellUsed:
-                <span class="cov8" title="1">return query.GetEntityName(facility, world), query.T(world, "Enter: remove")</span>
+                <span class="cov8" title="1">return query.GetEntityName(facility, world)</span>
         case hud.FacilityCellEmpty:
-                <span class="cov8" title="1">return query.T(world, "Empty"), query.T(world, "Enter: place")</span>
+                <span class="cov8" title="1">return query.T(world, "Empty")</span>
         default:
-                <span class="cov0" title="0">return query.T(world, "Occupied"), ""</span>
+                <span class="cov0" title="0">return query.T(world, "Occupied")</span>
         }
 }
 
@@ -57619,7 +57623,6 @@ type FacilityGridView struct {
         CursorCol, CursorRow int
         Title                string
         Content              string // カーソルのマスの内容名
-        Hint                 string // カーソルのマスで押せる操作。無ければ空
         Footer               string // 共通の操作説明
 }
 
@@ -57656,11 +57659,7 @@ func DrawFacilityGrid(cv uicore.Canvas, rect image.Rectangle, face text.Face, vi
         }
 
         <span class="cov8" title="1">cv.DrawText(image.Pt(rect.Min.X+16, rect.Max.Y-facilityContentBottomPx), view.Content, face, theme.TextPrimary)
-        footer := view.Footer
-        if view.Hint != "" </span>{
-                <span class="cov8" title="1">footer = view.Hint + "  " + footer
-</span>        }
-        <span class="cov8" title="1">cv.DrawText(image.Pt(rect.Min.X+16, rect.Max.Y-facilityFooterBottomPx), footer, face, theme.TextDisabled)</span>
+        cv.DrawText(image.Pt(rect.Min.X+16, rect.Max.Y-facilityFooterBottomPx), view.Footer, face, theme.TextDisabled)</span>
 }
 
 // facilityCellColor はマス種別ごとの下地色を返す
