@@ -2,10 +2,11 @@ package overworld
 
 import (
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
 // 幹線は帯を南から北まで途切れずに貫く道。区域や集落より先に、seed と行だけから決まる。区域は幹線の脇に置き、
-// 集落と墜落現場は脇道で幹線につなぐ
+// 集落と墜落現場は、行が指す道で網につなぐ
 
 // trunkSalt は幹線の節の列を引く種に混ぜる値
 const trunkSalt uint64 = 0x5bd1e9955bd1e995
@@ -52,8 +53,8 @@ func trunkSpan(runSeed uint64, y, cols consts.Chunk) (lo, hi consts.Chunk, ok bo
 	return min(north, south), max(north, south), true
 }
 
-// trunkPorts は幹線がチャンク c を通るなら、c の出入り口を返す。南の縁から入り、東西に曲がって、北の縁から出る
-func trunkPorts(runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk) ([]roadPort, bool) {
+// trunkPorts は幹線がチャンク c を通るなら、道の種類 road の c の出入り口を返す。南の縁から入り、東西に曲がって、北の縁から出る
+func trunkPorts(runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk, road rawschema.EntityID) ([]roadPort, bool) {
 	north, ok := trunkX(runSeed, c.Y, cols)
 	if !ok {
 		return nil, false
@@ -64,16 +65,16 @@ func trunkPorts(runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk)
 	}
 	var ports []roadPort
 	if c.X == north {
-		ports = append(ports, roadPort{dir: RoadN, class: roadMain})
+		ports = append(ports, roadPort{dir: RoadN, road: road})
 	}
 	if c.X == south {
-		ports = append(ports, roadPort{dir: RoadS, class: roadMain})
+		ports = append(ports, roadPort{dir: RoadS, road: road})
 	}
 	if c.X > min(north, south) {
-		ports = append(ports, roadPort{dir: RoadW, class: roadMain})
+		ports = append(ports, roadPort{dir: RoadW, road: road})
 	}
 	if c.X < max(north, south) {
-		ports = append(ports, roadPort{dir: RoadE, class: roadMain})
+		ports = append(ports, roadPort{dir: RoadE, road: road})
 	}
 	return ports, true
 }

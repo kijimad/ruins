@@ -508,6 +508,9 @@ type CrashSite struct {
 	// Id 施設の id。施設の絵の facility が指す
 	Id EntityID `json:"id"`
 
+	// Road 墜落現場へ向かう道の種類。省くと幹線と同じ道にする
+	Road *EntityID `json:"road,omitempty"`
+
 	// Weight 開始チャンクでこの墜落現場を引く重み
 	Weight int32 `json:"weight"`
 }
@@ -636,11 +639,14 @@ type District struct {
 	// Pattern 地区の並べ方
 	Pattern DistrictPattern `json:"pattern"`
 
+	// Road 幹線から門へ向かう道の種類。省くと幹線と同じ道にする
+	Road *EntityID `json:"road,omitempty"`
+
 	// Separation 隣の枠の区域との最小の空き。チャンク数。同じ種類の区域どうしも南北に接しないよう1以上にし、区域の外をひと続きに保つ
 	Separation int `json:"separation"`
 
-	// Sidewalk 街路の両側の歩道のタイル。省くと歩道を描かず、街路の幅を全て street で塗る
-	Sidewalk *EntityID `json:"sidewalk,omitempty"`
+	// Sidewalk 街路の両側の歩道。省くと歩道を描かず、街路の幅を全て street で塗る
+	Sidewalk *Sidewalk `json:"sidewalk,omitempty"`
 
 	// Sizes 大きさの候補。区域ごとに重みで1つ選ぶ
 	Sizes []DistrictSize `json:"sizes"`
@@ -2403,7 +2409,9 @@ type Raws struct {
 
 	Remains *[]Remains `json:"remains,omitempty"`
 
-	Road *Road `json:"road,omitempty"`
+	RoadNetwork *RoadNetwork `json:"roadNetwork,omitempty"`
+
+	Roads *[]Road `json:"roads,omitempty"`
 
 	RuinedPathSteps *[]RuinedPathStep `json:"ruinedPathSteps,omitempty"`
 
@@ -2418,8 +2426,6 @@ type Raws struct {
 	Settlements *[]Settlement `json:"settlements,omitempty"`
 
 	ShelterEffects *[]ShelterEffect `json:"shelterEffects,omitempty"`
-
-	SideRoad *SideRoad `json:"sideRoad,omitempty"`
 
 	SimpleStarts *[]SimpleStart `json:"simpleStarts,omitempty"`
 
@@ -2577,23 +2583,32 @@ type Remedy struct {
 	Treats []ConditionTypeName `json:"treats"`
 }
 
-// Road 地上の道。地上を南北に spanRows 行ずつの計画区間に分け、計画区間ごとに区域・集落・墜落現場を道でつなぐ。
-// 集落は道に接するチャンクに置く
+// Road 道の種類。網の幹線と、区域・集落・墜落現場の行が id で指す。1つのチャンクで種類の違う道が交われば、幅の広い道を先に敷き、
+// 交わる所は先の道のまま残す
 type Road struct {
 	// CenterLine 車道の中央線のタイル。省くと線を引かない
 	CenterLine *StreetCenterLine `json:"centerLine,omitempty"`
 
-	// Sidewalk 道の両側の歩道のタイル。省くと歩道を描かず、道の幅を全て tile で塗る
-	Sidewalk *EntityID `json:"sidewalk,omitempty"`
+	Id EntityID `json:"id"`
 
-	// SpanRows 計画区間の行数。チャンク数。集落の枠の行数で割り切れる値にし、集落の枠が計画区間の境目をまたがないようにする
-	SpanRows int `json:"spanRows"`
+	// Sidewalk 道の両側の歩道。省くと歩道を描かず、道の幅を全て tile で塗る。両側の歩道の間に車道を残す
+	Sidewalk *Sidewalk `json:"sidewalk,omitempty"`
 
 	// Tile 道のタイル
 	Tile EntityID `json:"tile"`
 
 	// Width 道の幅。タイル数
 	Width int `json:"width"`
+}
+
+// RoadNetwork 地上の道の網。全体に1つ。地上を南北に spanRows 行ずつの計画区間に分け、計画区間ごとに幹線から区域・集落・墜落現場へ道をつなぐ。
+// 集落は道に接するチャンクに置く
+type RoadNetwork struct {
+	// SpanRows 計画区間の行数。チャンク数。集落の枠の行数で割り切れる値にし、集落の枠が計画区間の境目をまたがないようにする
+	SpanRows int `json:"spanRows"`
+
+	// Trunk 帯を南から北まで貫く幹線の道の種類
+	Trunk EntityID `json:"trunk"`
 }
 
 // RuinedPathStep 2つの部屋を崩れた通路で結ぶ段
@@ -2713,6 +2728,9 @@ type Settlement struct {
 
 	Id EntityID `json:"id"`
 
+	// Road 道から玄関へ向かう道の種類。省くと幹線と同じ道にする
+	Road *EntityID `json:"road,omitempty"`
+
 	Weight int32 `json:"weight"`
 }
 
@@ -2774,12 +2792,12 @@ type ShelterInfluencePercent = int
 // ShelterWindPercent 地上の風を受ける割合。百分率。100 なら吹きさらし、0 なら風を受けない
 type ShelterWindPercent = int
 
-// SideRoad 集落と墜落現場へ向かう脇道。歩道も中央線も持たない
-type SideRoad struct {
-	// Tile 脇道のタイル
+// Sidewalk 道や街路の両側の歩道
+type Sidewalk struct {
+	// Tile 歩道のタイル
 	Tile EntityID `json:"tile"`
 
-	// Width 脇道の幅。タイル数
+	// Width 片側の幅。タイル数
 	Width int `json:"width"`
 }
 

@@ -77,14 +77,14 @@ type MapSnapshot struct {
 // 段階の写しで、その段階までに置いた所だけを見せる。予約は集落を置くまで見せるので、最後の段階は俯瞰図と同じになる。
 // 写しが持つのは置いた種類と道と予約だけなので、後の段階が前の段階の置いた所を書き換えると、写しは途中の状態を表さない
 func MapSnapshots(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk) []MapSnapshot {
-	road, ok := roadRow(raws)
+	network, ok := roadNetworkOf(raws)
 	if !ok {
 		return nil
 	}
-	rows := consts.Chunk(road.SpanRows)
+	rows := consts.Chunk(network.SpanRows)
 	k := consts.FloorDiv(y, rows)
 	rec := &mapRecorder{}
-	plan := planSpan(raws, runSeed, road, k, cols, spawnRow, rec)
+	plan := planSpan(raws, runSeed, network, k, cols, spawnRow, rec)
 	rec.place("landmarks", plan, chunkLandmark)
 
 	// finished は完成した地図のチャンクの種類と記号。段階の写しはこのうち見せる所を選ぶだけ

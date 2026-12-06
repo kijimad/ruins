@@ -76,7 +76,7 @@ func TestStreetsOf_つなぐ並べ方は門から全ての入口へ1つの網で
 func TestStreetTerrain_北西の隅は来る帯で塗り分ける(t *testing.T) {
 	t.Parallel()
 
-	s := streetTiles{street: "asphalt", sidewalk: "sidewalk", centerLine: [numDirections]string{"line_n", "line_e", "line_s", "line_w"}}
+	s := streetTiles{street: "asphalt", sidewalk: "sidewalk", sidewalkW: 2, centerLine: [numDirections]string{"line_n", "line_e", "line_s", "line_w"}}
 	// 隅の中の (4, 1) は、東西の帯では北から2列目の歩道、南北の帯では西から5列目の中央線に当たる
 	assert.Equal(t, map[string]string{
 		"両方の帯":     "asphalt",

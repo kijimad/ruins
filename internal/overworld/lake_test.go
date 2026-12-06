@@ -362,7 +362,7 @@ func TestRoadAt_道は湖の区域に入らず北の門の前まで来る(t *tes
 	north, _ := gateColumns(r, lotsOf(raws, zoneCatalogFrom(raws), r, 0))
 	ports, ok := roadAt(raws, lakeSeed, consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, 15, 0)
 	require.True(t, ok)
-	assert.Contains(t, ports, roadPort{dir: RoadS, lane: laneGate})
+	assert.Contains(t, ports, roadPort{dir: RoadS, lane: laneGate, road: raws.RoadNetwork.Trunk})
 }
 
 func TestWaterSide_湖が2方向に接するなら北南西東の順に先のほうを返す(t *testing.T) {

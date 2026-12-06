@@ -11,7 +11,7 @@ import (
 )
 
 // 地上を南北に計画区間へ分け、計画区間ごとに道と集落を一度に計画する。帯を貫く幹線を先に敷いて網の始まりにし、区域の門と
-// 墜落現場を行き先として、網に近い行き先から順にチャンク単位の経路でつなぐ。区域へは主要道路、墜落現場と集落へは脇道で向かう。
+// 墜落現場を行き先として、網に近い行き先から順にチャンク単位の経路でつなぐ。区域・墜落現場・集落へは、それぞれの行が指す道の種類で向かう。
 // 集落は道に接する空いたチャンクに置く。計画は計画区間の番号と seed の純関数なので、どのチャンクから引いても同じ道と集落になる。
 
 // settlementSiteSalt は集落の置き場所の抽選に混ぜる値
@@ -32,20 +32,12 @@ const (
 	laneEntrance portLane = "entrance" // 隣の集落の施設の玄関
 )
 
-// roadPort は道のチャンクの縁を道が越える所
+// roadPort は道のチャンクの縁を道が越える所。road はそこを通る道の種類の id
 type roadPort struct {
-	dir   RoadDir
-	lane  portLane
-	class roadClass
+	dir  RoadDir
+	lane portLane
+	road rawschema.EntityID
 }
-
-// roadClass は道の格。幹線と区域へ向かう道は主要道路、集落と墜落現場へ向かう道は脇道にする
-type roadClass int
-
-const (
-	roadMain roadClass = iota // 主要道路。ゼロ値
-	roadSide                  // 脇道
-)
 
 // roadPlan は計画区間1つの計画
 type roadPlan struct {
@@ -58,7 +50,7 @@ type roadPlan struct {
 // planKey は計画を覚えておく鍵。raws は表の中身へのポインタで見分けるので、同じ raws の表をその場で書き換えると古い計画を引く。
 // raws を変えるときはコピーしてから変える
 type planKey struct {
-	road       *rawschema.Road
+	network    *rawschema.RoadNetwork
 	features   *[]rawschema.PointFeature
 	districts  *[]rawschema.District
 	facilities *[]rawschema.Facility
@@ -79,18 +71,18 @@ var (
 
 // planAt は行 y を持つ計画区間の計画を返す。計画区間ごとに一度だけ計画し、覚えておく
 func planAt(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk) *roadPlan {
-	road, ok := roadRow(raws)
+	network, ok := roadNetworkOf(raws)
 	if !ok {
 		return &roadPlan{}
 	}
-	key := planKey{road: raws.Road, features: raws.PointFeatures, districts: raws.Districts, facilities: raws.Facilities, regions: raws.Regions, runSeed: runSeed, cols: cols, spawnRow: spawnRow, span: consts.FloorDiv(y, consts.Chunk(road.SpanRows))}
+	key := planKey{network: raws.RoadNetwork, features: raws.PointFeatures, districts: raws.Districts, facilities: raws.Facilities, regions: raws.Regions, runSeed: runSeed, cols: cols, spawnRow: spawnRow, span: consts.FloorDiv(y, consts.Chunk(network.SpanRows))}
 	planMu.Lock()
 	p, found := planCache[key]
 	planMu.Unlock()
 	if found {
 		return p
 	}
-	p = planSpan(raws, runSeed, road, key.span, cols, spawnRow, nil)
+	p = planSpan(raws, runSeed, network, key.span, cols, spawnRow, nil)
 	planMu.Lock()
 	if len(planCache) >= planCacheLimit {
 		clear(planCache)
@@ -100,12 +92,20 @@ func planAt(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk)
 	return p
 }
 
-// roadRow は raw の道の表を返す。道の表が無ければ ok=false
-func roadRow(raws rawschema.Raws) (rawschema.Road, bool) {
-	if raws.Road == nil {
-		return rawschema.Road{}, false
+// roadNetworkOf は raw の道の網の表を返す。表が無ければ ok=false
+func roadNetworkOf(raws rawschema.Raws) (rawschema.RoadNetwork, bool) {
+	if raws.RoadNetwork == nil {
+		return rawschema.RoadNetwork{}, false
 	}
-	return *raws.Road, true
+	return *raws.RoadNetwork, true
+}
+
+// roadOr は行き先の行が指す道の種類 road を返す。省いていれば網の幹線の道にする
+func roadOr(road *rawschema.EntityID, network rawschema.RoadNetwork) rawschema.EntityID {
+	if road == nil {
+		return network.Trunk
+	}
+	return *road
 }
 
 // blockedChunk は c が道の通れないチャンクかを返す。区域と墜落現場は持ち主が決まっているので道を通さない。墜落現場は開始チャンクにある
@@ -145,10 +145,10 @@ type planTerminal struct {
 	port roadPort
 }
 
-// planNode は道の行き先。terms のどれかが網につながれば、行き先の他の terms も網につながる。class は行き先へ向かう道の格
+// planNode は道の行き先。terms のどれかが網につながれば、行き先の他の terms も網につながる。road は行き先へ向かう道の種類
 type planNode struct {
 	terms []planTerminal
-	class roadClass
+	road  rawschema.EntityID
 }
 
 // spanGrid は計画する計画区間の範囲と、道の通れないチャンク
@@ -192,12 +192,12 @@ func (plan *roadPlan) addPort(c consts.Coord[consts.Chunk], p roadPort) {
 	}
 }
 
-// planSpan は道の表 road の行数で区切った計画区間 k の道と集落を計画する。幹線を敷く、行き先を予約する、経路を1本ずつ足す、
+// planSpan は道の網の表 network の行数で区切った計画区間 k の道と集落を計画する。幹線を敷く、行き先を予約する、経路を1本ずつ足す、
 // 集落を置く、の順に計画を書き換える。記録係 rec が nil でなければ段階ごとの写しを残す。墜落現場と区域は計画を書き換えず、
 // 写しに見せる種類を足す段階にする
-func planSpan(raws rawschema.Raws, runSeed uint64, road rawschema.Road, k, cols, spawnRow consts.Chunk, rec *mapRecorder) *roadPlan {
+func planSpan(raws rawschema.Raws, runSeed uint64, network rawschema.RoadNetwork, k, cols, spawnRow consts.Chunk, rec *mapRecorder) *roadPlan {
 	plan := &roadPlan{roads: map[consts.Coord[consts.Chunk]][]roadPort{}, settlements: map[consts.Coord[consts.Chunk]]RoadDir{}, reserved: map[consts.Coord[consts.Chunk]]bool{}}
-	g := newSpanGrid(raws, runSeed, k, consts.Chunk(road.SpanRows), cols, spawnRow)
+	g := newSpanGrid(raws, runSeed, k, consts.Chunk(network.SpanRows), cols, spawnRow)
 	rec.place("crash site", plan, chunkCrashSite)
 	rec.place("districts", plan, chunkUrban)
 	// 幹線を先に敷き、網の始まりにする。幹線は計画区間の境目をまたいで続くので、計画区間どうしは幹線でつながる
@@ -206,7 +206,7 @@ func planSpan(raws rawschema.Raws, runSeed uint64, road rawschema.Road, k, cols,
 	for y := g.top; y <= g.bottom; y++ {
 		for x := range cols {
 			c := consts.Coord[consts.Chunk]{X: x, Y: y}
-			ports, ok := trunkPorts(runSeed, c, cols)
+			ports, ok := trunkPorts(runSeed, c, cols, network.Trunk)
 			if !ok {
 				continue
 			}
@@ -220,13 +220,14 @@ func planSpan(raws rawschema.Raws, runSeed uint64, road rawschema.Road, k, cols,
 		start = append(start, trunk)
 	}
 	rec.snapshot("trunk", plan)
-	nodes = append(nodes, districtNodes(raws, runSeed, g, spawnRow)...)
+	nodes = append(nodes, districtNodes(raws, runSeed, network, g, spawnRow)...)
 	if s := spawnChunkOf(cols, spawnRow); s.Y >= g.top && s.Y <= g.bottom {
+		road := roadOr(crashSiteRowAt(raws, runSeed, s).Road, network)
 		if n, ok := g.nodeOf(
-			planTerminal{c: consts.Coord[consts.Chunk]{X: s.X, Y: s.Y - 1}, port: roadPort{dir: RoadS, class: roadSide}},
-			planTerminal{c: consts.Coord[consts.Chunk]{X: s.X, Y: s.Y + 1}, port: roadPort{dir: RoadN, class: roadSide}},
+			planTerminal{c: consts.Coord[consts.Chunk]{X: s.X, Y: s.Y - 1}, port: roadPort{dir: RoadS, road: road}},
+			planTerminal{c: consts.Coord[consts.Chunk]{X: s.X, Y: s.Y + 1}, port: roadPort{dir: RoadN, road: road}},
 		); ok {
-			n.class = roadSide
+			n.road = road
 			nodes = append(nodes, n)
 		}
 	}
@@ -244,22 +245,24 @@ func planSpan(raws rawschema.Raws, runSeed uint64, road rawschema.Road, k, cols,
 	}
 	rec.snapshot("destinations", plan)
 	connectNodes(plan, g, start, nodes, rec)
-	placeSettlements(raws, runSeed, plan, g)
+	placeSettlements(raws, runSeed, network, plan, g)
 	rec.place("settlements", plan, chunkSettlement)
 	return plan
 }
 
-// districtNodes は門の外のチャンクが計画区間の中にある区域を、主要道路で向かう行き先にする。
+// districtNodes は門の外のチャンクが計画区間の中にある区域を、区域の行が指す道で向かう行き先にする。
 // 計画区間の境目をまたぐ区域は、両方の計画区間から門へ道がつながる
-func districtNodes(raws rawschema.Raws, runSeed uint64, g spanGrid, spawnRow consts.Chunk) []planNode {
+func districtNodes(raws rawschema.Raws, runSeed uint64, network rawschema.RoadNetwork, g spanGrid, spawnRow consts.Chunk) []planNode {
 	cat := zoneCatalogFrom(raws)
 	var nodes []planNode
 	for _, r := range districtsBetween(raws, runSeed, g.top-1, g.bottom+1, g.cols, spawnRow) {
 		north, south := gateColumns(r, lotsOf(raws, cat, r, spawnRow))
+		road := roadOr(r.kind.Road, network)
 		if n, ok := g.nodeOf(
-			planTerminal{c: consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, port: roadPort{dir: RoadS, lane: laneGate}},
-			planTerminal{c: consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, port: roadPort{dir: RoadN, lane: laneGate}},
+			planTerminal{c: consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, port: roadPort{dir: RoadS, lane: laneGate, road: road}},
+			planTerminal{c: consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, port: roadPort{dir: RoadN, lane: laneGate, road: road}},
 		); ok {
+			n.road = road
 			nodes = append(nodes, n)
 		}
 	}
@@ -294,15 +297,15 @@ func connectNodes(plan *roadPlan, g spanGrid, start, nodes []planNode, rec *mapR
 		}
 		end := path[len(path)-1]
 		i := targets[end]
-		class := nodes[i].class
+		road := nodes[i].road
 		for _, p := range attach[path[0]] {
 			if p.dir != 0 {
 				plan.addPort(path[0], p)
 			}
 		}
 		for j := 0; j+1 < len(path); j++ {
-			plan.addPort(path[j], roadPort{dir: roadDirToward(path[j], path[j+1]), class: class})
-			plan.addPort(path[j+1], roadPort{dir: roadDirToward(path[j+1], path[j]), class: class})
+			plan.addPort(path[j], roadPort{dir: roadDirToward(path[j], path[j+1]), road: road})
+			plan.addPort(path[j+1], roadPort{dir: roadDirToward(path[j+1], path[j]), road: road})
 		}
 		for _, t := range nodes[i].terms {
 			if t.c == end {
@@ -320,8 +323,8 @@ func connectNodes(plan *roadPlan, g spanGrid, start, nodes []planNode, rec *mapR
 	}
 }
 
-// placeSettlements は集落の枠ごとに、道のチャンクに接する空いたチャンクから集落を1つ引き、道から集落の側へ出入り口を足す
-func placeSettlements(raws rawschema.Raws, runSeed uint64, plan *roadPlan, g spanGrid) {
+// placeSettlements は集落の枠ごとに、道のチャンクに接する空いたチャンクから集落を1つ引き、道から集落の側へ、集落の行が指す道の出入り口を足す
+func placeSettlements(raws rawschema.Raws, runSeed uint64, network rawschema.RoadNetwork, plan *roadPlan, g spanGrid) {
 	p := placementOf(raws, rawschema.PointFeatureKindSettlement)
 	for ry := consts.FloorDiv(g.top, p.Spacing); ry <= consts.FloorDiv(g.bottom, p.Spacing); ry++ {
 		type site struct {
@@ -349,7 +352,8 @@ func placeSettlements(raws rawschema.Raws, runSeed uint64, plan *roadPlan, g spa
 		}
 		s := sites[consts.Mix2D(runSeed^settlementSiteSalt, ry, 0)%uint64(len(sites))]
 		plan.settlements[s.c] = roadDirToward(s.c, s.road)
-		plan.addPort(s.road, roadPort{dir: roadDirToward(s.road, s.c), lane: laneEntrance, class: roadSide})
+		road := roadOr(settlementAt(raws, runSeed, s.c).Road, network)
+		plan.addPort(s.road, roadPort{dir: roadDirToward(s.road, s.c), lane: laneEntrance, road: road})
 	}
 }
 
@@ -466,7 +470,7 @@ func shortestRoad(from map[consts.Coord[consts.Chunk]][]roadPort, targets map[co
 
 // roadAt は c が道のチャンクなら出入り口を返す
 func roadAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) ([]roadPort, bool) {
-	if _, ok := roadRow(raws); !ok {
+	if _, ok := roadNetworkOf(raws); !ok {
 		return nil, false
 	}
 	ports, ok := planAt(raws, runSeed, c.Y, cols, spawnRow).roads[c]

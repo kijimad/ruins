@@ -359,11 +359,8 @@ import (
 		verge_ref: _tileIDs[verge] @rawgen(-)
 	}
 
-	// 街路の両側の歩道のタイル。省くと歩道を描かず、街路の幅を全て street で塗る
-	sidewalk?: #EntityID
-	if sidewalk != _|_ {
-		sidewalk_ref: _tileIDs[sidewalk] @rawgen(-)
-	}
+	// 街路の両側の歩道。省くと歩道を描かず、街路の幅を全て street で塗る
+	sidewalk?: #Sidewalk
 
 	// 車道の中央線のタイル。省くと線を引かない
 	centerLine?: #StreetCenterLine
@@ -373,6 +370,12 @@ import (
 
 	// 街路の並べ方。省くと grid にする
 	streetLayout?: #StreetLayout
+
+	// 幹線から門へ向かう道の種類。省くと幹線と同じ道にする
+	road?: #EntityID
+	if road != _|_ {
+		road_ref: _roadIDs[road] @rawgen(-)
+	}
 
 	// 区域に1つだけ建てる主の施設。区画を割り振る前に、その地区の真ん中か、だめなら真ん中に一番近い建てられる所へ一番大きく置き、残りの抽選からは外す
 	landmark?: #EntityID
@@ -400,20 +403,29 @@ import (
 // 区域でない地物の種類
 #PointFeatureKind: "settlement" | "landmark" @rawgen(prefix)
 
-// 地上の道。地上を南北に spanRows 行ずつの計画区間に分け、計画区間ごとに区域・集落・墜落現場を道でつなぐ。
+// 地上の道の網。全体に1つ。地上を南北に spanRows 行ずつの計画区間に分け、計画区間ごとに幹線から区域・集落・墜落現場へ道をつなぐ。
 // 集落は道に接するチャンクに置く
+#RoadNetwork: {
+	// 帯を南から北まで貫く幹線の道の種類
+	trunk!:    #EntityID
+	trunk_ref: _roadIDs[trunk] @rawgen(-)
+	// 計画区間の行数。チャンク数。集落の枠の行数で割り切れる値にし、集落の枠が計画区間の境目をまたがないようにする
+	spanRows!: int & >=1
+}
+
+// 道の種類。網の幹線と、区域・集落・墜落現場の行が id で指す。1つのチャンクで種類の違う道が交われば、幅の広い道を先に敷き、
+// 交わる所は先の道のまま残す
 #Road: {
+	id!: #EntityID
 	// 道のタイル
 	tile!:    #EntityID
 	tile_ref: _tileIDs[tile] @rawgen(-)
 	// 道の幅。タイル数
 	width!: int & >=1
-	// 計画区間の行数。チャンク数。集落の枠の行数で割り切れる値にし、集落の枠が計画区間の境目をまたがないようにする
-	spanRows!: int & >=1
-	// 道の両側の歩道のタイル。省くと歩道を描かず、道の幅を全て tile で塗る
-	sidewalk?: #EntityID
+	// 道の両側の歩道。省くと歩道を描かず、道の幅を全て tile で塗る。両側の歩道の間に車道を残す
+	sidewalk?: #Sidewalk
 	if sidewalk != _|_ {
-		sidewalk_ref: _tileIDs[sidewalk] @rawgen(-)
+		sidewalk_fits: true & 2*sidewalk.width < width @rawgen(-)
 	}
 
 	// 車道の中央線のタイル。省くと線を引かない
@@ -423,12 +435,12 @@ import (
 	}
 }
 
-// 集落と墜落現場へ向かう脇道。歩道も中央線も持たない
-#SideRoad: {
-	// 脇道のタイル
+// 道や街路の両側の歩道
+#Sidewalk: {
+	// 歩道のタイル
 	tile!:    #EntityID
 	tile_ref: _tileIDs[tile] @rawgen(-)
-	// 脇道の幅。タイル数
+	// 片側の幅。タイル数
 	width!: int & >=1
 }
 
@@ -1221,6 +1233,11 @@ import (
 	id_ref: _facilityIDs[id] @rawgen(-)
 	// 開始チャンクでこの墜落現場を引く重み
 	weight!: int32 & >=1
+	// 墜落現場へ向かう道の種類。省くと幹線と同じ道にする
+	road?: #EntityID
+	if road != _|_ {
+		road_ref: _roadIDs[road] @rawgen(-)
+	}
 }
 
 // 北への旅を危険度で区切った土地。出す区域・目印・散布・寒さを決める。危険度の範囲が同じ行は1つの段で、
@@ -1589,11 +1606,11 @@ import (
 	simpleSteps?:      [...#SimpleStep]
 	settlements?:      [...#Settlement]
 	dialogues?:        [...#Dialogue]
-	road?:             #Road
-	sideRoad?:         #SideRoad
+	roadNetwork?:      #RoadNetwork
+	roads?:            [...#Road]
 
 	// 計画区間の行数は集落の枠の行数で割り切れる。割り切れないと、境目をまたぐ枠に両側の計画区間が集落を1つずつ置く
-	roadSpanRows_divisible: {if road != _|_ for f in pointFeatures if f.id == "settlement" {(f.id): 0 & mod(road.spanRows, f.spacing)}} @rawgen(-)
+	roadSpanRows_divisible: {if roadNetwork != _|_ for f in pointFeatures if f.id == "settlement" {(f.id): 0 & mod(roadNetwork.spanRows, f.spacing)}} @rawgen(-)
 
 	// id は表ごとに一意にする。重複すると同じ id に別の行番号が入り、値が食い違う
 	bodyAttackIds_unique:     {for i, x in bodyAttacks {(x.id): i}}        @rawgen(-)
@@ -1611,6 +1628,7 @@ import (
 	scatterZoneIds_unique:    {for i, x in scatterZones {(x.id): i}}       @rawgen(-)
 	mapGlyphIds_unique:       {for i, x in mapGlyphs {(x.id): i}}          @rawgen(-)
 	settlementIds_unique:     {for i, x in settlements {(x.id): i}}        @rawgen(-)
+	roadIds_unique:           {for i, x in roads {(x.id): i}}              @rawgen(-)
 	pointFeatureIds_unique:   {for i, x in pointFeatures {(x.id): i}}      @rawgen(-)
 	pointFeatureSalts_unique: {for i, x in pointFeatures {"\(x.salt)": i}} @rawgen(-)
 	bodyPartIds_unique:       {for i, x in bodyParts {(x.id): i}}          @rawgen(-)
@@ -1773,6 +1791,11 @@ import (
 	weight!:      int32 & >=1
 	facility!:    #EntityID
 	facility_ref: _facilityIDs[facility] @rawgen(-)
+	// 道から玄関へ向かう道の種類。省くと幹線と同じ道にする
+	road?: #EntityID
+	if road != _|_ {
+		road_ref: _roadIDs[road] @rawgen(-)
+	}
 }
 
 // タイルの囲われの度合い。屋内外の判定と、世界温度の受け方に効く

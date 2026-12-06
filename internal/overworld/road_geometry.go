@@ -1,6 +1,9 @@
 package overworld
 
 import (
+	"cmp"
+	"slices"
+
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
@@ -48,28 +51,35 @@ type lanedPort struct {
 	at  consts.Tile
 }
 
-// classedSegs は道のチャンクの、1つの格の道の辺と描き方
+// classedSegs は道のチャンクの、1つの種類の道の辺と描き方
 type classedSegs struct {
 	spec roadSpec
 	segs []roadSeg
 }
 
-// roadSegsAt は c が道のチャンクなら、出入り口を格ごとに分けて道の辺にする。主要道路を先、脇道を後に並べる。
-// 道は土のマスだけを置き換えるので、先に敷いた主要道路の上には脇道が敷かれず、交差点は主要道路のまま残る
+// roadSegsAt は c が道のチャンクなら、出入り口を道の種類ごとに分けて道の辺にする。幅の広い道を先に、同じ幅なら raw の行の順に並べる。
+// 道は土のマスだけを置き換えるので、先に敷いた広い道の上には狭い道が敷かれず、交差点は広い道のまま残る
 func roadSegsAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk, chunkW, chunkH consts.Tile) ([]classedSegs, bool, error) {
 	ports, ok := roadAt(raws, runSeed, c, cols, spawnRow)
 	if !ok {
 		return nil, false, nil
 	}
-	var out []classedSegs
-	for _, class := range []roadClass{roadMain, roadSide} {
-		spec, ok := roadSpecOf(raws, class)
-		if !ok {
-			continue
+	var roads []int
+	for _, p := range ports {
+		if i, ok := roadIndex(raws, p.road); ok && !slices.Contains(roads, i) {
+			roads = append(roads, i)
 		}
+	}
+	slices.SortFunc(roads, func(a, b int) int {
+		return cmp.Or(cmp.Compare((*raws.Roads)[b].Width, (*raws.Roads)[a].Width), cmp.Compare(a, b))
+	})
+	var out []classedSegs
+	for _, i := range roads {
+		id := (*raws.Roads)[i].Id
+		spec, _ := roadSpecOf(raws, id)
 		var laned []lanedPort
 		for _, p := range ports {
-			if p.class != class {
+			if p.road != id {
 				continue
 			}
 			size := chunkW

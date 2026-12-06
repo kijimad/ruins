@@ -71,7 +71,7 @@ func districtsFrom(raws rawschema.Raws) []district {
 	for i := range rows {
 		h := fnv.New64a()
 		_, _ = h.Write([]byte(rows[i].Id))
-		out[i] = district{row: &rows[i], salt: districtSalt ^ h.Sum64(), trunk: raws.Road != nil}
+		out[i] = district{row: &rows[i], salt: districtSalt ^ h.Sum64(), trunk: raws.RoadNetwork != nil}
 	}
 	if len(districtsCache) >= districtsCacheLimit {
 		clear(districtsCache)

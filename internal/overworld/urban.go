@@ -338,6 +338,7 @@ type streetTiles struct {
 	street     string
 	verge      string
 	sidewalk   string
+	sidewalkW  consts.Tile           // 片側の歩道の幅
 	centerLine [numDirections]string // 北、東、南、西の辺に線を引いたタイル
 }
 
@@ -350,11 +351,17 @@ func streetTilesOf(d *rawschema.District) streetTiles {
 	if d.Verge != nil {
 		s.verge = *d.Verge
 	}
-	if d.Sidewalk != nil {
-		s.sidewalk = *d.Sidewalk
-	}
+	s.sidewalk, s.sidewalkW = sidewalkOf(d.Sidewalk)
 	s.centerLine = centerLineTiles(d.CenterLine)
 	return s
+}
+
+// sidewalkOf は歩道の行からタイルと片側の幅を返す。省いた行は歩道を描かない空にする
+func sidewalkOf(w *rawschema.Sidewalk) (string, consts.Tile) {
+	if w == nil {
+		return "", 0
+	}
+	return w.Tile, consts.Tile(w.Width)
 }
 
 // centerLineTiles は中央線の4枚を streetTiles.centerLine の並びに写す。省いた行は線を引かない空にする
@@ -401,7 +408,7 @@ type streetCross struct {
 func crossTerrain(c streetCross, width consts.Tile, s streetTiles) string {
 	switch {
 	case c.acrossEW >= 0 && c.acrossNS >= 0:
-		if s.sidewalk != "" && sidewalkAt(c.acrossEW, width) && sidewalkAt(c.acrossNS, width) {
+		if s.sidewalk != "" && sidewalkAt(c.acrossEW, width, s.sidewalkW) && sidewalkAt(c.acrossNS, width, s.sidewalkW) {
 			return s.sidewalk
 		}
 		return s.street
@@ -422,12 +429,9 @@ const (
 	numDirections
 )
 
-// streetSidewalkW は歩道を描く街路と道の、片側の歩道の幅
-const streetSidewalkW consts.Tile = 2
-
-// sidewalkAt は幅 width の帯を横切る位置 pos が歩道の幅に入るかを返す
-func sidewalkAt(pos, width consts.Tile) bool {
-	return pos < streetSidewalkW || pos >= width-streetSidewalkW
+// sidewalkAt は幅 width の帯を横切る位置 pos が、片側の幅 sw の歩道に入るかを返す
+func sidewalkAt(pos, width, sw consts.Tile) bool {
+	return pos < sw || pos >= width-sw
 }
 
 // streetBandTerrain は幅 width の帯を横切る位置 pos のマスのタイルを返す。両端は植え込みか歩道、その内側は歩道、
@@ -436,7 +440,7 @@ func streetBandTerrain(pos, width consts.Tile, s streetTiles, nearLine, farLine 
 	switch {
 	case (pos == 0 || pos == width-1) && s.verge != "":
 		return s.verge
-	case s.sidewalk != "" && sidewalkAt(pos, width):
+	case s.sidewalk != "" && sidewalkAt(pos, width, s.sidewalkW):
 		return s.sidewalk
 	case pos == width/2-1 && s.centerLine[nearLine] != "":
 		return s.centerLine[nearLine]

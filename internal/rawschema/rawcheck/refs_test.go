@@ -20,7 +20,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 	raws := rawschema.Raws{
 		ToolCategories: &[]rawschema.ToolCategory{{Id: "mining"}},
 		AmmoKinds:      &[]rawschema.AmmoKind{{Id: "9mm"}},
-		CrashSites:     &[]rawschema.CrashSite{{Id: "house", Weight: 1}},
+		CrashSites:     &[]rawschema.CrashSite{{Id: "house", Weight: 1, Road: new(rawschema.EntityID("lane"))}},
 		Zones:          &[]rawschema.Zone{{Id: "residential"}, {Id: "downtown"}},
 		FoliageEffects: &[]rawschema.Foliage{{Id: "grass", TempModifier: -1}},
 		Materials:      &[]rawschema.Material{{Id: "metal", Name: "Metal", Disassembly: &rawschema.MaterialDisassembly{Item: "iron", PerWeight: "1 kg"}}},
@@ -56,7 +56,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 		}},
 		Districts: &[]rawschema.District{{
 			Id: "town", Name: "Town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: []rawschema.DistrictLayer{{Zones: &[]rawschema.ZoneId{"residential"}}, {Zones: &[]rawschema.ZoneId{"downtown"}}}, Landmark: new(rawschema.EntityID("house")),
-			Street: new(rawschema.EntityID("floor")), Verge: new(rawschema.EntityID("floor")), StreetEnemies: "1d2",
+			Street: new(rawschema.EntityID("floor")), Verge: new(rawschema.EntityID("floor")), StreetEnemies: "1d2", Road: new(rawschema.EntityID("lane")),
 			Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}},
 		}},
 		Regions: &[]rawschema.Region{{
@@ -68,7 +68,8 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 		PointFeatures: &[]rawschema.PointFeature{
 			{Id: rawschema.PointFeatureKindSettlement, Spacing: 3, Separation: 1, Salt: 1},
 		},
-		Road: &rawschema.Road{Tile: "floor", Width: 2, SpanRows: 6},
+		RoadNetwork: &rawschema.RoadNetwork{Trunk: "lane", SpanRows: 6},
+		Roads:       &[]rawschema.Road{{Id: "lane", Tile: "floor", Width: 3, Sidewalk: &rawschema.Sidewalk{Tile: "floor", Width: 1}}},
 		ScatterZones: &[]rawschema.ScatterZone{{
 			Id: "meadow", Ground: "floor", LootGroup: "junk",
 			Entries: []rawschema.ScatterEntry{
@@ -110,7 +111,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			Planners:   []rawschema.DungeonPlannerWeight{{Id: "cave", Weight: 1}},
 			EnemyCount: rawschema.RandInt{Base: 1, Spread: 1}, ItemCount: rawschema.RandInt{Base: 1, Spread: 1},
 		}},
-		Settlements: &[]rawschema.Settlement{{Id: "dwelling", Weight: 1, Facility: "house"}},
+		Settlements: &[]rawschema.Settlement{{Id: "dwelling", Weight: 1, Facility: "house", Road: new(rawschema.EntityID("lane"))}},
 		Dialogues:   &[]rawschema.Dialogue{{Id: "greeting", Pages: []rawschema.DialoguePage{"Hi."}}},
 		Tiles:       &[]rawschema.Tile{tile("floor", &rawschema.TileSpawn{Tile: new("wall")}), tile("wall", nil)},
 		Layouts: &[]rawschema.Layout{{
@@ -187,14 +188,20 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"リージョンの野の散布", func(r *rawschema.Raws) { (*r.Regions)[0].Wild = "none" }, "regions.0.wild_ref"},
 		{"リージョンの道沿いの散布", func(r *rawschema.Raws) { (*r.Regions)[0].Roadside = "none" }, "regions.0.roadside_ref"},
 		{"区域の塀の家具", func(r *rawschema.Raws) { (*r.Districts)[0].Fence = new(rawschema.EntityID("none")) }, "districts.0.fence_ref"},
-		{"道のタイル", func(r *rawschema.Raws) { r.Road.Tile = "none" }, "road.tile_ref"},
-		{"計画区間の行数が集落のリージョンの行数で割り切れない", func(r *rawschema.Raws) { r.Road.SpanRows = 4 }, "roadSpanRows_divisible.settlement"},
+		{"道のタイル", func(r *rawschema.Raws) { (*r.Roads)[0].Tile = "none" }, "roads.0.tile_ref"},
+		{"道の歩道のタイル", func(r *rawschema.Raws) { (*r.Roads)[0].Sidewalk.Tile = "none" }, "roads.0.sidewalk.tile_ref"},
+		{"道の両側の歩道が車道を残さない", func(r *rawschema.Raws) { (*r.Roads)[0].Sidewalk.Width = 2 }, "roads.0.sidewalk_fits"},
+		{"幹線の道", func(r *rawschema.Raws) { r.RoadNetwork.Trunk = "none" }, "roadNetwork.trunk_ref"},
+		{"区域へ向かう道", func(r *rawschema.Raws) { (*r.Districts)[0].Road = new(rawschema.EntityID("none")) }, "districts.0.road_ref"},
+		{"集落へ向かう道", func(r *rawschema.Raws) { (*r.Settlements)[0].Road = new(rawschema.EntityID("none")) }, "settlements.0.road_ref"},
+		{"墜落現場へ向かう道", func(r *rawschema.Raws) { (*r.CrashSites)[0].Road = new(rawschema.EntityID("none")) }, "crashSites.0.road_ref"},
+		{"計画区間の行数が集落のリージョンの行数で割り切れない", func(r *rawschema.Raws) { r.RoadNetwork.SpanRows = 4 }, "roadSpanRows_divisible.settlement"},
 		{"散布ゾーンの下地のタイル", func(r *rawschema.Raws) { (*r.ScatterZones)[0].Ground = "none" }, "scatterZones.0.ground_ref"},
 		{"散布ゾーンの戦利品グループ", func(r *rawschema.Raws) { (*r.ScatterZones)[0].LootGroup = "none" }, "scatterZones.0.lootGroup_ref"},
 		{"区域の主の施設", func(r *rawschema.Raws) { (*r.Districts)[0].Landmark = new(rawschema.EntityID("none")) }, "districts.0.landmark_ref"},
 		{"区域の街路のタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Street = new(rawschema.EntityID("none")) }, "districts.0.street_ref"},
 		{"区域の植え込みのタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Verge = new(rawschema.EntityID("none")) }, "districts.0.verge_ref"},
-		{"区域の歩道のタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Sidewalk = new(rawschema.EntityID("none")) }, "districts.0.sidewalk_ref"},
+		{"区域の歩道のタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Sidewalk = &rawschema.Sidewalk{Tile: "none", Width: 1} }, "districts.0.sidewalk.tile_ref"},
 		{"区域の中央線のタイル", func(r *rawschema.Raws) {
 			(*r.Districts)[0].CenterLine = &rawschema.StreetCenterLine{North: "none", East: "floor", South: "floor", West: "floor"}
 		}, "districts.0.centerLine_ref.0"},
@@ -258,6 +265,7 @@ func TestValidate_idが重複すると重複のidの位置で返す(t *testing.T
 	}{
 		{"体の攻撃", func(r *rawschema.Raws) { *r.BodyAttacks = append(*r.BodyAttacks, (*r.BodyAttacks)[0]) }, "bodyAttackIds_unique.punch"},
 		{"アイテム", func(r *rawschema.Raws) { *r.Items = append(*r.Items, (*r.Items)[0]) }, "itemIds_unique.iron"},
+		{"道", func(r *rawschema.Raws) { *r.Roads = append(*r.Roads, (*r.Roads)[0]) }, "roadIds_unique.lane"},
 		{"レシピ", func(r *rawschema.Raws) { *r.Recipes = append(*r.Recipes, (*r.Recipes)[0]) }, "recipeIds_unique.iron"},
 		{"メンバー", func(r *rawschema.Raws) { *r.Members = append(*r.Members, (*r.Members)[0]) }, "memberIds_unique.slime"},
 		{"コマンドテーブル", func(r *rawschema.Raws) { *r.CommandTables = append(*r.CommandTables, (*r.CommandTables)[0]) }, "commandTableIds_unique.fists"},

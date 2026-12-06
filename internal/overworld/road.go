@@ -2,6 +2,7 @@ package overworld
 
 import (
 	"fmt"
+	"slices"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -14,7 +15,7 @@ import (
 // 各チャンクは自分の出入り口だけを舗装する。
 type roadFeature struct{}
 
-// place は道のチャンクに、各出入り口から中心まで道を舗装する。主要道路を先に、脇道を後に敷く
+// place は道のチャンクに、各出入り口から中心まで道を舗装する。道の種類ごとに、幅の広い道から敷く
 func (roadFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
 	classed, ok, err := roadSegsAt(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world), g.chunkW, g.chunkH)
 	if err != nil || !ok {
@@ -28,32 +29,31 @@ func (roadFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.Ch
 	return nil
 }
 
-// roadSpec は道の格ごとの描き方。幅と、帯を塗るタイル
+// roadSpec は道の種類ごとの描き方。幅と、帯を塗るタイル
 type roadSpec struct {
 	width consts.Tile
 	tiles streetTiles
 }
 
-// roadSpecOf は道の格 class の描き方を raw から組む。脇道の表が無ければ主要道路と同じに描く。道の表が無ければ ok=false
-func roadSpecOf(raws rawschema.Raws, class roadClass) (roadSpec, bool) {
-	road, ok := roadRow(raws)
+// roadSpecOf は道の種類 id の描き方を raw の行から組む。行が無ければ ok=false
+func roadSpecOf(raws rawschema.Raws, id rawschema.EntityID) (roadSpec, bool) {
+	i, ok := roadIndex(raws, id)
 	if !ok {
 		return roadSpec{}, false
 	}
-	main := roadSpec{width: consts.Tile(road.Width), tiles: streetTiles{street: road.Tile, centerLine: centerLineTiles(road.CenterLine)}}
-	if road.Sidewalk != nil {
-		main.tiles.sidewalk = *road.Sidewalk
+	road := (*raws.Roads)[i]
+	tiles := streetTiles{street: road.Tile, centerLine: centerLineTiles(road.CenterLine)}
+	tiles.sidewalk, tiles.sidewalkW = sidewalkOf(road.Sidewalk)
+	return roadSpec{width: consts.Tile(road.Width), tiles: tiles}, true
+}
+
+// roadIndex は道の種類 id の行の添字を返す。行が無ければ ok=false
+func roadIndex(raws rawschema.Raws, id rawschema.EntityID) (int, bool) {
+	if raws.Roads == nil {
+		return 0, false
 	}
-	switch class {
-	case roadMain:
-		return main, true
-	case roadSide:
-		if raws.SideRoad == nil {
-			return main, true
-		}
-		return roadSpec{width: consts.Tile(raws.SideRoad.Width), tiles: streetTiles{street: raws.SideRoad.Tile}}, true
-	}
-	return main, true
+	i := slices.IndexFunc(*raws.Roads, func(r rawschema.Road) bool { return r.Id == id })
+	return i, i >= 0
 }
 
 // drawRoadSegments は道の辺 segs のうち、チャンク c に含まれるマスだけを描き方 spec で舗装する。既存タイルが土のマスだけを

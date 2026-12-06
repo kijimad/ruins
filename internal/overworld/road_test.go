@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -36,9 +37,9 @@ func TestRoadCrossings_曲がり角は両方の帯の位置を持つ(t *testing.
 	})
 }
 
-// TestRoadFeature_主要道路と脇道の交差点は主要道路のまま残る は、主要道路と脇道の両方が通るチャンクで、
-// 主要道路の帯の全てのマスが主要道路のタイルのまま残り、脇道の砂利で上書きされないことを固定する
-func TestRoadFeature_主要道路と脇道の交差点は主要道路のまま残る(t *testing.T) {
+// TestRoadFeature_広い道と狭い道の交差点は広い道のまま残る は、種類の違う2つの道が通るチャンクで、
+// 広い道の帯の全てのマスが広い道のタイルのまま残り、狭い道のタイルで上書きされないことを固定する
+func TestRoadFeature_広い道と狭い道の交差点は広い道のまま残る(t *testing.T) {
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
@@ -53,19 +54,18 @@ func TestRoadFeature_主要道路と脇道の交差点は主要道路のまま�
 				if !ok {
 					continue
 				}
-				var main, side bool
+				roads := map[rawschema.EntityID]bool{}
 				for _, p := range ports {
-					main = main || p.class == roadMain
-					side = side || p.class == roadSide
+					roads[p.road] = true
 				}
-				if main && side {
+				if len(roads) >= 2 {
 					seed, c, found = s, consts.Coord[consts.Chunk]{X: x, Y: y}, true
 					break
 				}
 			}
 		}
 	}
-	require.True(t, found, "前提: 主要道路と脇道の両方が通るチャンクがある")
+	require.True(t, found, "前提: 種類の違う2つの道が通るチャンクがある")
 
 	world := testutil.InitTestWorld(t)
 	g := newDirtChunk(t, world)
@@ -74,24 +74,20 @@ func TestRoadFeature_主要道路と脇道の交差点は主要道路のまま�
 	classed, ok, err := roadSegsAt(raws, seed, c, cols, 0, g.chunkW, g.chunkH)
 	require.NoError(t, err)
 	require.True(t, ok)
-	var main classedSegs
-	for i := range classed {
-		if classed[i].spec.width == consts.Tile(raws.Road.Width) {
-			main = classed[i]
-		}
-	}
-	require.NotEmpty(t, main.segs, "前提: 主要道路の辺がある")
+	require.Len(t, classed, 2)
+	wide, narrow := classed[0], classed[1]
+	require.Greater(t, wide.spec.width, narrow.spec.width, "前提: 広い道が先に並ぶ")
 	lo := consts.Coord[consts.Tile]{X: c.X.Tiles(g.chunkW), Y: c.Y.Tiles(g.chunkH)}
 	tiles := g.tiles.get()
-	var gravel []consts.Coord[consts.Tile]
-	for p := range roadCrossings(main.segs, main.spec.width) {
+	var overwritten []consts.Coord[consts.Tile]
+	for p := range roadCrossings(wide.segs, wide.spec.width) {
 		local := p.Sub(lo)
 		if local.X < 0 || local.X >= g.chunkW || local.Y < 0 || local.Y >= g.chunkH {
 			continue
 		}
-		if tileIDAt(world, tiles, local) == raws.SideRoad.Tile {
-			gravel = append(gravel, local)
+		if tileIDAt(world, tiles, local) == narrow.spec.tiles.street {
+			overwritten = append(overwritten, local)
 		}
 	}
-	assert.Empty(t, gravel, "主要道路の帯に脇道の砂利が残らない")
+	assert.Empty(t, overwritten, "広い道の帯に狭い道のタイルが残らない")
 }

@@ -1386,6 +1386,7 @@
 
 [[crashSites]]
   id = "crash_site"
+  road = "gravel_road"
   weight = 1
 
 [[decors]]
@@ -1577,7 +1578,6 @@
   once = true
   pattern = "rows"
   separation = 2
-  sidewalk = "sidewalk"
   spacing = 6
   street = "asphalt"
   streetEnemies = "2d4"
@@ -1594,6 +1594,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["launch_gate"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 3
@@ -1607,7 +1610,6 @@
   name = "Research Campus"
   pattern = "rows"
   separation = 4
-  sidewalk = "sidewalk"
   spacing = 12
   street = "asphalt"
   streetEnemies = "1d6"
@@ -1628,6 +1630,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["campus_quarantine"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 6
@@ -1646,7 +1651,6 @@
   name = "Military Base"
   pattern = "rows"
   separation = 4
-  sidewalk = "sidewalk"
   spacing = 12
   street = "asphalt"
   streetEnemies = "2d4"
@@ -1667,6 +1671,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["military_armory"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 5
@@ -1685,7 +1692,6 @@
   name = "Power Plant"
   pattern = "rings"
   separation = 4
-  sidewalk = "sidewalk"
   spacing = 13
   street = "asphalt"
   streetEnemies = "1d6"
@@ -1700,6 +1706,9 @@
 
   [[districts.layers]]
     zones = ["plant_core"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 5
@@ -1961,7 +1970,6 @@
   name = "Factory Zone"
   pattern = "rows"
   separation = 2
-  sidewalk = "sidewalk"
   spacing = 11
   street = "asphalt"
   streetEnemies = "1d6"
@@ -1978,6 +1986,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["factory_gate"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 3
@@ -1996,7 +2007,6 @@
   name = "Oil Terminal"
   pattern = "rows"
   separation = 2
-  sidewalk = "sidewalk"
   spacing = 11
   street = "asphalt"
   streetEnemies = "1d4"
@@ -2013,6 +2023,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["terminal_gate"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 2
@@ -2087,7 +2100,6 @@
   name = "Dam"
   pattern = "rows"
   separation = 2
-  sidewalk = "sidewalk"
   spacing = 12
   street = "asphalt"
   streetEnemies = "1d4"
@@ -2104,6 +2116,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["dam_works"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 2
@@ -2117,7 +2132,6 @@
   name = "Prison"
   pattern = "rows"
   separation = 2
-  sidewalk = "sidewalk"
   spacing = 13
   street = "asphalt"
   streetEnemies = "2d3"
@@ -2134,6 +2148,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["prison_gate"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 3
@@ -2147,7 +2164,6 @@
   name = "Observatory"
   pattern = "rows"
   separation = 2
-  sidewalk = "sidewalk"
   spacing = 9
   street = "asphalt"
   streetEnemies = "1d6"
@@ -2164,6 +2180,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["observatory_gate"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 2
@@ -2266,7 +2285,6 @@
   name = "Town"
   pattern = "rings"
   separation = 2
-  sidewalk = "sidewalk"
   spacing = 7
   street = "asphalt"
   streetEnemies = "1d4"
@@ -2282,6 +2300,9 @@
 
   [[districts.layers]]
     zones = ["downtown"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 2
@@ -25888,16 +25909,27 @@
   spriteKeys = ["cloth_scraps_a", "cloth_scraps_b", "cloth_scraps_c", "cloth_scraps_d", "cloth_scraps_e"]
   spriteSheetName = "field"
 
-[road]
-  sidewalk = "sidewalk"
+[roadNetwork]
   spanRows = 40
+  trunk = "highway"
+
+[[roads]]
+  id = "highway"
   tile = "asphalt"
   width = 10
-  [road.centerLine]
+  [roads.centerLine]
     east = "asphalt_line_east"
     north = "asphalt_line_north"
     south = "asphalt_line_south"
     west = "asphalt_line_west"
+  [roads.sidewalk]
+    tile = "sidewalk"
+    width = 2
+
+[[roads]]
+  id = "gravel_road"
+  tile = "gravel"
+  width = 4
 
 [[ruinedPathSteps]]
   chance = 0.3
@@ -26787,6 +26819,7 @@
 [[settlements]]
   facility = "house"
   id = "dwelling"
+  road = "gravel_road"
   weight = 6
 
 [[shelterEffects]]
@@ -26815,10 +26848,6 @@
   influencePercent = 25
   name = "Indoor"
   windPercent = 0
-
-[sideRoad]
-  tile = "gravel"
-  width = 4
 
 [[simpleStarts]]
   id = "full_room"

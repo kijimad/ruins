@@ -17,13 +17,18 @@ func spawnChunkOf(cols, spawnRow consts.Chunk) consts.Coord[consts.Chunk] {
 
 // crashSiteAt は開始チャンク c に置く墜落現場の施設の id を、候補の重みで引く
 func crashSiteAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk]) string {
+	return crashSiteRowAt(raws, runSeed, c).Id
+}
+
+// crashSiteRowAt は開始チャンク c に置く墜落現場の行を、候補の重みで引く
+func crashSiteRowAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk]) rawschema.CrashSite {
 	sites := raw.PtrSlice(raws.CrashSites)
 	i, ok := consts.Pick(consts.HashRoll(consts.Mix2D(runSeed^crashSiteSalt, c.X, c.Y)), sites, func(s rawschema.CrashSite) float64 { return float64(s.Weight) })
 	if !ok {
 		// スキーマが重みを1以上に縛り、TestRealData_HasCrashSites が実 raw の候補の存在を固定する
 		panic("crashSiteAt: no crash site to pick")
 	}
-	return sites[i].Id
+	return sites[i]
 }
 
 // crashSiteFeature は宇宙船が墜落した開始の現場の feature 実装
