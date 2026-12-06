@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestCatalog_Translate_ja訳を引く(t *testing.T) {
@@ -50,8 +51,11 @@ func TestCatalog_Translate_未知の言語は原文へフォールバックす�
 func TestMustParse_埋め込みに無いパスはpanicする(t *testing.T) {
 	t.Parallel()
 
+	// 後半は標準ライブラリのエラー文なので、同じ読み込みで得た値から組み立てる
+	_, readErr := localeFS.ReadFile("locale/zz.po")
+	require.Error(t, readErr)
 	assert.PanicsWithValue(t,
-		"i18n: failed to read embedded PO: locale/zz.po: open locale/zz.po: file does not exist",
+		"i18n: failed to read embedded PO: locale/zz.po: "+readErr.Error(),
 		func() { mustParse("locale/zz.po") },
 	)
 }
