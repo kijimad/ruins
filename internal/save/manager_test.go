@@ -499,18 +499,6 @@ func TestSerializationManager_GetSaveFileTimestamp(t *testing.T) {
 	})
 }
 
-// TestSerializationManager_GetSavePlayTime_存在しないスロットはエラー は、
-// readSaveHeader 由来のエラーがそのまま伝播することを検証する。
-func TestSerializationManager_GetSavePlayTime_存在しないスロットはエラー(t *testing.T) {
-	t.Parallel()
-
-	manager, err := NewSerializationManager(WithSaveDir(t.TempDir()))
-	require.NoError(t, err)
-
-	_, err = manager.GetSavePlayTime("does_not_exist")
-	require.ErrorIs(t, err, fs.ErrNotExist)
-}
-
 // TestSerializationManager_AutoSave_保存に失敗するとエラー は、セーブディレクトリが失われた状態で
 // AutoSave を呼ぶと、内部の SaveWorld 失敗が "failed to auto save" として伝播することを検証する。
 func TestSerializationManager_AutoSave_保存に失敗するとエラー(t *testing.T) {
@@ -674,7 +662,8 @@ func TestSaveEnvelope_世界の本体は最後の欄に書く(t *testing.T) {
 	assert.Equal(t, []string{"version", "timestamp", "playTime", "checksum", "playerName", "world"}, keys)
 }
 
-// TestSerializationManager_readSaveHeader は、見出しが世界の本体の欄で読むのをやめ、その先を展開しないことを確かめる
+// TestSerializationManager_readSaveHeader は、見出しが世界の本体の欄で読むのをやめてその先を展開しないことと、
+// 見出しが壊れていればエラーを返すことを確かめる
 func TestSerializationManager_readSaveHeader(t *testing.T) {
 	t.Parallel()
 
@@ -723,7 +712,7 @@ func TestSerializationManager_readSaveHeader(t *testing.T) {
 		require.ErrorIs(t, err, gzip.ErrHeader)
 	})
 
-	t.Run("オブジェクト直後のトークンが壊れていればエラー", func(t *testing.T) {
+	t.Run("最初のキーが壊れていればエラー", func(t *testing.T) {
 		t.Parallel()
 		require.NoError(t, manager.storeSaveJSON("broken_token", []byte(`{@@@`)))
 		_, err := manager.readSaveHeader("broken_token")

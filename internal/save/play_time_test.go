@@ -1,6 +1,7 @@
 package save
 
 import (
+	"io/fs"
 	"testing"
 	"time"
 
@@ -42,4 +43,14 @@ func TestGetSavePlayTime_基準ゼロのラン外はゼロ(t *testing.T) {
 	got, err := sm.GetSavePlayTime("slot1")
 	require.NoError(t, err, "0 はエラーでなく正常値")
 	assert.Zero(t, got, "基準ゼロのラン外は0")
+}
+
+// TestGetSavePlayTime_存在しないスロットはエラー は、readSaveHeader 由来のエラーがそのまま伝播することを検証する。
+func TestGetSavePlayTime_存在しないスロットはエラー(t *testing.T) {
+	t.Parallel()
+	sm, err := NewSerializationManager(WithSaveDir(t.TempDir()))
+	require.NoError(t, err)
+
+	_, err = sm.GetSavePlayTime("does_not_exist")
+	require.ErrorIs(t, err, fs.ErrNotExist)
 }
