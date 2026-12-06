@@ -480,9 +480,14 @@ func tileEntitiesInRange(world w.World, loX, hiX consts.Tile) map[gc.GridElement
 }
 
 // replaceTile は座標のタイルを取り除き、tileName のタイルへ置き換える。
-// オートタイル添字は仮の 0 で置き、後段の RecalcAutotileInXRange が実状態から揃える。
+// オートタイルのタイルは添字を仮の 0 で置き、後段の RecalcAutotileInXRange が実状態から揃える。
+// 単一の絵柄のタイルは添字を付けない。付けると絵の名前に添字が付き、絵が引けずに描かれない
 func replaceTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos consts.Coord[consts.Tile], tileName string) (ecs.Entity, error) {
-	return replaceTileIndexed(world, tiles, pos, tileName, new(0))
+	var index *int
+	if row, err := raw.GetTile(world.Resources.RawMaster, tileName); err == nil && row.Spawn != nil && row.Spawn.Autotile {
+		index = new(0)
+	}
+	return replaceTileIndexed(world, tiles, pos, tileName, index)
 }
 
 // replaceTileIndexed は replaceTile と同じく置き換え、オートタイル添字 index を渡す。オートタイルしないタイルは nil を渡す

@@ -6,11 +6,13 @@ import (
 	"slices"
 	"testing"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -378,4 +380,18 @@ func TestStreetTilesOf_植え込みを省くと植え込みを置かない(t *te
 		streetTilesOf(&rawschema.District{Street: new(rawschema.EntityID("asphalt")), Sidewalk: new(rawschema.EntityID("sidewalk")),
 			CenterLine: &rawschema.StreetCenterLine{North: "n", East: "e", South: "s", West: "w"}}))
 	assert.Equal(t, maptemplate.GroundTerrain, streetTerrain(0, 0, streetTiles{}), "街路を引かない区域は帯も下地を残す")
+}
+
+func TestReplaceTile_単一の絵柄のタイルは添字を付けずオートタイルは仮の添字で置く(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	tiles := map[gc.GridElement]ecs.Entity{}
+
+	got := map[string]string{}
+	for i, name := range []string{"asphalt", consts.TileNameRoad} {
+		e, err := replaceTile(world, tiles, consts.Coord[consts.Tile]{X: consts.Tile(i), Y: 0}, name)
+		require.NoError(t, err)
+		got[name] = world.Components.SpriteRender.Get(e).SpriteKey
+	}
+	assert.Equal(t, map[string]string{"asphalt": "asphalt", consts.TileNameRoad: "floor_0"}, got)
 }
