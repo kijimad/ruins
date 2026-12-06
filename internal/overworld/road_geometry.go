@@ -54,15 +54,15 @@ type classedSegs struct {
 	segs []roadSeg
 }
 
-// roadSegsAt は c が道のチャンクなら、出入り口を格ごとに分けて道の辺にする。脇道を先、主要道路を後に並べ、
-// 重なる所は後から描く主要道路が上になる
+// roadSegsAt は c が道のチャンクなら、出入り口を格ごとに分けて道の辺にする。主要道路を先、脇道を後に並べる。
+// 道は土のマスだけを置き換えるので、先に敷いた主要道路の上には脇道が敷かれず、交差点は主要道路のまま残る
 func roadSegsAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk, chunkW, chunkH consts.Tile) ([]classedSegs, bool, error) {
 	ports, ok := roadAt(raws, runSeed, c, cols, spawnRow)
 	if !ok {
 		return nil, false, nil
 	}
 	var out []classedSegs
-	for _, class := range []roadClass{roadSide, roadMain} {
+	for _, class := range []roadClass{roadMain, roadSide} {
 		spec, ok := roadSpecOf(raws, class)
 		if !ok {
 			continue

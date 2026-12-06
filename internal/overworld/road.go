@@ -14,7 +14,7 @@ import (
 // 各チャンクは自分の出入り口だけを舗装する。
 type roadFeature struct{}
 
-// place は道のチャンクに、各出入り口から中心まで道を舗装する。脇道を先に、主要道路を後に敷く
+// place は道のチャンクに、各出入り口から中心まで道を舗装する。主要道路を先に、脇道を後に敷く
 func (roadFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
 	classed, ok, err := roadSegsAt(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world), g.chunkW, g.chunkH)
 	if err != nil || !ok {
