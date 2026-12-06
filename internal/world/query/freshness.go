@@ -17,7 +17,7 @@ const (
 	perishRefTemp = 20
 	// perishDoublingTemp は気温がこれだけ上がると劣化の速さが倍になる温度。℃
 	perishDoublingTemp = 10
-	// placeSearchDepth は置き場所をたどる段数の上限。収納やキューブの持ち主をたどっても、この段数で必ず止める
+	// placeSearchDepth は置き場所をたどる段数の上限。最も深いのはキューブに畳んだ収納の中の物で3段。持ち主が循環してもこの段数で止める
 	placeSearchDepth = 4
 )
 

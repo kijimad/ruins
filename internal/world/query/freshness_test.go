@@ -3,6 +3,7 @@ package query_test
 import (
 	"testing"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -140,6 +141,38 @@ func TestPerishRate_収納の中の物は収納のマスの気温で決まる(t 
 
 	require.True(t, ok)
 	assert.InDelta(t, query.PerishRateAt(temp), rate, 1e-9)
+}
+
+func TestPerishRate_キューブに畳んだ収納の中の物はキューブのマスの気温で決まる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 8, Y: 8})
+	require.NoError(t, err)
+	crate, err := lifecycle.SpawnProp(world, "crate", 6, 4)
+	require.NoError(t, err)
+	bread, err := lifecycle.SpawnStorageItem(world, "bread", 1, crate)
+	require.NoError(t, err)
+	lifecycle.MoveToStowed(world, crate, cube, consts.Coord[consts.Tile]{X: 1, Y: 0})
+	temp, err := query.AmbientTemperatureAt(world, 8, 8)
+	require.NoError(t, err)
+
+	rate, ok := query.PerishRate(world, bread)
+
+	require.True(t, ok)
+	assert.InDelta(t, query.PerishRateAt(temp), rate, 1e-9)
+}
+
+func TestPerishRate_持ち主が循環すると置き場所が決まらない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	a := world.ECS.NewEntity()
+	b := world.ECS.NewEntity()
+	world.Components.LocationInStorage.Add(a, &gc.LocationInStorage{Owner: b})
+	world.Components.LocationInStorage.Add(b, &gc.LocationInStorage{Owner: a})
+
+	_, ok := query.PerishRate(world, a)
+
+	assert.False(t, ok)
 }
 
 func TestEffectiveRot_持っている速さで経過を加える(t *testing.T) {
