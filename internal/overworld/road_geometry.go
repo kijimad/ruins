@@ -45,10 +45,11 @@ func roadDirToward(c, n consts.Coord[consts.Chunk]) RoadDir {
 	}
 }
 
-// lanedPort は縁に沿った位置を決めた出入り口。at はチャンクの中の座標
+// lanedPort は縁に沿った位置を決めた出入り口。at はチャンクの中の座標で、width は出入り口から入る道の幅
 type lanedPort struct {
-	dir RoadDir
-	at  consts.Tile
+	dir   RoadDir
+	at    consts.Tile
+	width int
 }
 
 // classedSegs は道のチャンクの、1つの種類の道の辺と描き方
@@ -73,71 +74,101 @@ func roadSegsAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk
 	slices.SortFunc(roads, func(a, b int) int {
 		return cmp.Or(cmp.Compare((*raws.Roads)[b].Width, (*raws.Roads)[a].Width), cmp.Compare(a, b))
 	})
+	laned := make([]lanedPort, len(ports))
+	for j, p := range ports {
+		size := chunkW
+		if p.dir == RoadW || p.dir == RoadE {
+			size = chunkH
+		}
+		at := size / 2
+		switch p.lane {
+		case laneCenter:
+		case laneGate:
+			// 門は区域の西の通りの帯に開く
+			at = urbanStreetW / 2
+		case laneEntrance:
+			l, err := settlementLayoutAt(raws, runSeed, c.Add(stepOf(p.dir)), cols, spawnRow, chunkW, chunkH)
+			if err != nil {
+				return nil, false, err
+			}
+			at = l.entrance
+		}
+		laned[j] = lanedPort{dir: p.dir, at: at, width: roadWidth(raws, p.road)}
+	}
+	// 種類の違う道も同じ点で折れるので、狭い道が広い道の折れる所から離れない
+	hub := roadHub(laned, chunkW, chunkH)
 	var out []classedSegs
 	for _, i := range roads {
 		id := (*raws.Roads)[i].Id
 		spec, _ := roadSpecOf(raws, id)
-		var laned []lanedPort
-		for _, p := range ports {
-			if p.road != id {
-				continue
+		var class []lanedPort
+		for j, p := range ports {
+			if p.road == id {
+				class = append(class, laned[j])
 			}
-			size := chunkW
-			if p.dir == RoadW || p.dir == RoadE {
-				size = chunkH
-			}
-			at := size / 2
-			switch p.lane {
-			case laneCenter:
-			case laneGate:
-				// 門は区域の西の通りの帯に開く
-				at = urbanStreetW / 2
-			case laneEntrance:
-				l, err := settlementLayoutAt(raws, runSeed, c.Add(stepOf(p.dir)), cols, spawnRow, chunkW, chunkH)
-				if err != nil {
-					return nil, false, err
-				}
-				at = l.entrance
-			}
-			laned = append(laned, lanedPort{dir: p.dir, at: at})
 		}
-		if len(laned) > 0 {
-			out = append(out, classedSegs{spec: spec, segs: roadChunkSegs(c, laned, int(spec.width), chunkW, chunkH)})
+		if len(class) > 0 {
+			out = append(out, classedSegs{spec: spec, segs: roadChunkSegs(c, class, hub, int(spec.width), chunkW, chunkH)})
 		}
 	}
 	return out, true, nil
 }
 
-// roadChunkSegs は道のチャンク c の中に描く道の辺を、絶対タイル座標で返す。各出入り口の位置から縁に垂直に中心の行か列まで進み、
-// 中心まで折れる。各辺は中心にある幅 width の四角まで含めるので、折れる所や交わる所が欠けない。
+// roadHub は道のチャンクの出入り口 ports が折れる点を、チャンクの中の座標で返す。列は、南北の出入り口のうち一番幅の広い道の
+// 出入り口が1つの列だけならその列、ほかは中心の列にする。行も東西の出入り口で同じに決める。門の列に寄せた出入り口へ折れる道が、
+// 中心まで行って戻る切れ端を残さない。狭い道は広い道の折れる点から自分の列まで寄る
+func roadHub(ports []lanedPort, chunkW, chunkH consts.Tile) consts.Coord[consts.Tile] {
+	at := func(dirs RoadDir, center consts.Tile) consts.Tile {
+		widest := 0
+		for _, p := range ports {
+			if p.dir&dirs != 0 {
+				widest = max(widest, p.width)
+			}
+		}
+		var seen []consts.Tile
+		for _, p := range ports {
+			if p.dir&dirs != 0 && p.width == widest && !slices.Contains(seen, p.at) {
+				seen = append(seen, p.at)
+			}
+		}
+		if len(seen) == 1 {
+			return seen[0]
+		}
+		return center
+	}
+	return consts.Coord[consts.Tile]{X: at(RoadN|RoadS, chunkW/2), Y: at(RoadW|RoadE, chunkH/2)}
+}
+
+// roadChunkSegs は道のチャンク c の中に描く道の辺を、絶対タイル座標で返す。各出入り口の位置から縁に垂直に、チャンクの中の折れる点 hub の
+// 行か列まで進み、折れる点まで折れる。各辺は折れる点にある幅 width の四角まで含めるので、折れる所や交わる所が欠けない。
 // 出入り口の辺は隣のチャンクへ続くので、縁の外へ1マス延ばす。交わりの四角から隣へ道が続くと分かり、延ばしたマスは描くときに外す
-func roadChunkSegs(c consts.Coord[consts.Chunk], ports []lanedPort, width int, chunkW, chunkH consts.Tile) []roadSeg {
+func roadChunkSegs(c consts.Coord[consts.Chunk], ports []lanedPort, hub consts.Coord[consts.Tile], width int, chunkW, chunkH consts.Tile) []roadSeg {
 	wd := consts.Tile(width)
 	lo, hi := wd/2, wd-wd/2-1
 	x0, y0 := c.X.Tiles(chunkW), c.Y.Tiles(chunkH)
-	cx, cy := x0+chunkW/2, y0+chunkH/2
+	hx, hy := x0+hub.X, y0+hub.Y
 	var segs []roadSeg
 	for _, p := range ports {
 		switch p.dir {
 		case RoadN, RoadS:
 			x := x0 + p.at
 			if p.dir == RoadN {
-				segs = append(segs, span(orientVertical, x, y0-1, cy+hi))
+				segs = append(segs, span(orientVertical, x, y0-1, hy+hi))
 			} else {
-				segs = append(segs, span(orientVertical, x, cy-lo, y0+chunkH))
+				segs = append(segs, span(orientVertical, x, hy-lo, y0+chunkH))
 			}
-			if x != cx {
-				segs = append(segs, span(orientHorizontal, cy, min(x, cx)-lo, max(x, cx)+hi))
+			if x != hx {
+				segs = append(segs, span(orientHorizontal, hy, min(x, hx)-lo, max(x, hx)+hi))
 			}
 		case RoadW, RoadE:
 			y := y0 + p.at
 			if p.dir == RoadW {
-				segs = append(segs, span(orientHorizontal, y, x0-1, cx+hi))
+				segs = append(segs, span(orientHorizontal, y, x0-1, hx+hi))
 			} else {
-				segs = append(segs, span(orientHorizontal, y, cx-lo, x0+chunkW))
+				segs = append(segs, span(orientHorizontal, y, hx-lo, x0+chunkW))
 			}
-			if y != cy {
-				segs = append(segs, span(orientVertical, cx, min(y, cy)-lo, max(y, cy)+hi))
+			if y != hy {
+				segs = append(segs, span(orientVertical, hx, min(y, hy)-lo, max(y, hy)+hi))
 			}
 		}
 	}

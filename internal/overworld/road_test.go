@@ -109,7 +109,7 @@ func TestRoadCrossings_チャンクの縁にかかる交わりは出入り口の
 	c := consts.Coord[consts.Chunk]{}
 	s := streetTiles{street: "asphalt", sidewalk: "sidewalk", sidewalkW: 2}
 	edge := func(ports []lanedPort) string {
-		segs := roadChunkSegs(c, ports, 10, side, side)
+		segs := roadChunkSegs(c, ports, roadHub(ports, side, side), 10, side, side)
 		return crossTerrain(roadCrossings(segs, 10)[consts.Coord[consts.Tile]{X: 0, Y: side / 2}], 10, s)
 	}
 	assert.Equal(t, map[string]string{
