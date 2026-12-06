@@ -416,6 +416,15 @@ import (
 	}
 }
 
+// 集落と墜落現場へ向かう脇道。歩道も中央線も持たない
+#SideRoad: {
+	// 脇道のタイル
+	tile!:    #EntityID
+	tile_ref: _tileIDs[tile] @rawgen(-)
+	// 脇道の幅。タイル数
+	width!: int & >=1
+}
+
 // 区域の大きさの候補。w が帯の列数を超えるときは帯の全幅に詰める
 #DistrictSize: {
 	// 東西の幅。チャンク数
@@ -1574,6 +1583,7 @@ import (
 	settlements?:      [...#Settlement]
 	dialogues?:        [...#Dialogue]
 	road?:             #Road
+	sideRoad?:         #SideRoad
 
 	// 計画区間の行数は集落の枠の行数で割り切れる。割り切れないと、境目をまたぐ枠に両側の計画区間が集落を1つずつ置く
 	roadSpanRows_divisible: {if road != _|_ for f in pointFeatures if f.id == "settlement" {(f.id): 0 & mod(road.spanRows, f.spacing)}} @rawgen(-)

@@ -14,32 +14,61 @@ import (
 // 各チャンクは自分の出入り口だけを舗装する。
 type roadFeature struct{}
 
-// place は道のチャンクに、各出入り口から中心まで道を舗装する
+// place は道のチャンクに、各出入り口から中心まで道を舗装する。脇道を先に、主要道路を後に敷く
 func (roadFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
-	segs, road, ok, err := roadSegsAt(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world), g.chunkW, g.chunkH)
+	classed, ok, err := roadSegsAt(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world), g.chunkW, g.chunkH)
 	if err != nil || !ok {
 		return err
 	}
-	return drawRoadSegments(world, g.tiles.get(), segs, road, c, g)
+	for i := range classed {
+		if err := drawRoadSegments(world, g.tiles.get(), classed[i].segs, classed[i].spec, c, g); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
-// drawRoadSegments は道の辺 segs のうち、チャンク c に含まれるマスだけを道 road のタイルで舗装する。既存タイルが土のマスだけを
+// roadSpec は道の格ごとの描き方。幅と、帯を塗るタイル
+type roadSpec struct {
+	width consts.Tile
+	tiles streetTiles
+}
+
+// roadSpecOf は道の格 class の描き方を raw から組む。脇道の表が無ければ主要道路と同じに描く。道の表が無ければ ok=false
+func roadSpecOf(raws rawschema.Raws, class roadClass) (roadSpec, bool) {
+	road, ok := roadRow(raws)
+	if !ok {
+		return roadSpec{}, false
+	}
+	main := roadSpec{width: consts.Tile(road.Width), tiles: streetTiles{street: road.Tile, centerLine: centerLineTiles(road.CenterLine)}}
+	if road.Sidewalk != nil {
+		main.tiles.sidewalk = *road.Sidewalk
+	}
+	switch class {
+	case roadMain:
+		return main, true
+	case roadSide:
+		if raws.SideRoad == nil {
+			return main, true
+		}
+		return roadSpec{width: consts.Tile(raws.SideRoad.Width), tiles: streetTiles{street: raws.SideRoad.Tile}}, true
+	}
+	return main, true
+}
+
+// drawRoadSegments は道の辺 segs のうち、チャンク c に含まれるマスだけを描き方 spec で舗装する。既存タイルが土のマスだけを
 // 置き換える。幅は中心線に対し進行方向と垂直へ広げ、偶数なら中心からわずかに片側へ寄せる。
 // 歩道と中央線は区域の街路と同じく帯を横切る位置で塗り分け、辺の帯が重なる角は交差点として塗る
-func drawRoadSegments(world w.World, tiles map[gc.GridElement]ecs.Entity, segs []roadSeg, road rawschema.Road, c consts.Coord[consts.Chunk], g chunkGeom) error {
+func drawRoadSegments(world w.World, tiles map[gc.GridElement]ecs.Entity, segs []roadSeg, spec roadSpec, c consts.Coord[consts.Chunk], g chunkGeom) error {
 	earth := earthTilesOf(world.Resources.RawMaster)
-	st := streetTiles{street: road.Tile, centerLine: centerLineTiles(road.CenterLine)}
-	if road.Sidewalk != nil {
-		st.sidewalk = *road.Sidewalk
-	}
 	loX, loY := c.X.Tiles(g.chunkW), c.Y.Tiles(g.chunkH)
-	for p, cross := range roadCrossings(segs, consts.Tile(road.Width)) {
+	for p, cross := range roadCrossings(segs, spec.width) {
 		if p.X < loX || p.X >= loX+g.chunkW || p.Y < loY || p.Y >= loY+g.chunkH {
 			continue
 		}
 		wx := g.offsetX + (p.X - loX)
 		wy := g.offsetY + (p.Y - loY)
-		if err := paveEarthTile(world, tiles, earth, consts.Coord[consts.Tile]{X: wx, Y: wy}, crossTerrain(cross, consts.Tile(road.Width), st)); err != nil {
+		if err := paveEarthTile(world, tiles, earth, consts.Coord[consts.Tile]{X: wx, Y: wy}, crossTerrain(cross, spec.width, spec.tiles)); err != nil {
 			return fmt.Errorf("failed to pave road (x=%d, y=%d): %w", wx, wy, err)
 		}
 	}

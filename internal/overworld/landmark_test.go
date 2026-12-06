@@ -17,7 +17,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// landmarkTestCols は点在ランドマークのテストの列数。1列だと道が全ての行を通り、ランドマークが当たらない
+// landmarkTestCols は点在ランドマークのテストの列数。1列だと道が全ての行を通り、ランドマークが当たらない。西の列には幹線が通る
 const landmarkTestCols consts.Chunk = 3
 
 // findLandmarkChunk は点在ランドマークが当選し、他の地物に譲らないチャンクと seed を探す。
@@ -26,12 +26,14 @@ func findLandmarkChunk(t *testing.T) (uint64, consts.Coord[consts.Chunk]) {
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	for s := uint64(1); s < 200; s++ {
 		for y := range consts.Chunk(30) {
-			c := consts.Coord[consts.Chunk]{Y: y}
-			// 帯を作らずに置くので、生成の側は開始の行を0とみなし、チャンク (0,0) は墜落現場になる
-			if chunkTypeAt(raws, s, c, landmarkTestCols, 0) != chunkLandmark {
-				continue
+			for x := range landmarkTestCols {
+				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				// 帯を作らずに置くので、生成の側は開始の行を0とみなし、真ん中の列の行0は墜落現場になる。西の列には幹線が通る
+				if chunkTypeAt(raws, s, c, landmarkTestCols, 0) != chunkLandmark {
+					continue
+				}
+				return s, c
 			}
-			return s, c
 		}
 	}
 	require.Fail(t, "前提: ランドマークだけが当選するチャンクが見つかる")

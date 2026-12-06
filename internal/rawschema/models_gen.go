@@ -2416,6 +2416,8 @@ type Raws struct {
 
 	ShelterEffects *[]ShelterEffect `json:"shelterEffects,omitempty"`
 
+	SideRoad *SideRoad `json:"sideRoad,omitempty"`
+
 	SimpleStarts *[]SimpleStart `json:"simpleStarts,omitempty"`
 
 	SimpleSteps *[]SimpleStep `json:"simpleSteps,omitempty"`
@@ -2768,6 +2770,15 @@ type ShelterInfluencePercent = int
 
 // ShelterWindPercent 地上の風を受ける割合。百分率。100 なら吹きさらし、0 なら風を受けない
 type ShelterWindPercent = int
+
+// SideRoad 集落と墜落現場へ向かう脇道。歩道も中央線も持たない
+type SideRoad struct {
+	// Tile 脇道のタイル
+	Tile EntityID `json:"tile"`
+
+	// Width 脇道の幅。タイル数
+	Width int `json:"width"`
+}
 
 // SimpleStart 欄を持たない最初の段
 type SimpleStart struct {

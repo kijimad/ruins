@@ -26809,6 +26809,10 @@
   name = "Indoor"
   windPercent = 0
 
+[sideRoad]
+  tile = "gravel"
+  width = 4
+
 [[simpleStarts]]
   id = "full_room"
   kind = "full_room"
@@ -27383,6 +27387,18 @@
   [tiles.spriteRender]
     depth = "floor"
     spriteKey = "sidewalk"
+    spriteSheetName = "tile"
+
+[[tiles]]
+  description = "砂利を敷いた脇道。集落や墜落現場へ向かう屋外の歩行可能タイル"
+  id = "gravel"
+  name = "Gravel"
+  seeThrough = true
+  snowMeltPercent = 30
+  [tiles.passable]
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "gravel"
     spriteSheetName = "tile"
 
 [[tiles]]

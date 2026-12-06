@@ -331,7 +331,8 @@ func TestDebug_プランナー指定は選ぶたびにフロアを作り直す(t
 func TestDebug_区域へ飛ぶイベントで北の区域の手前まで帯を進める(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 7, 9), &overworld.NewGameParams{RunSeed: 5})
+	// 研究所の敷地は幅7なので、幹線の脇に入る本番と同じ15列にする
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 15, 9), &overworld.NewGameParams{RunSeed: 5})
 	require.NoError(t, drv.Start(world))
 	before := drv.NorthIndex()
 

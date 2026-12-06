@@ -255,9 +255,13 @@ func (sc scatterChunk) scatterProps(runSeed uint64, c consts.Coord[consts.Chunk]
 	selSeed := consts.Mix2D(runSeed^scatterSalt, c.X, c.Y)
 	propCount := int(math.Round(float64(sc.g.chunkW) * float64(sc.g.chunkH) * sc.cat.PropDensity))
 	// 道のチャンクなら、その中の道の辺の近くに大物を置かない
-	route, _, _, err := roadSegsAt(sc.world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(sc.world), sc.g.chunkW, sc.g.chunkH)
+	classed, _, err := roadSegsAt(sc.world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(sc.world), sc.g.chunkW, sc.g.chunkH)
 	if err != nil {
 		return err
+	}
+	var route []roadSeg
+	for i := range classed {
+		route = append(route, classed[i].segs...)
 	}
 	for _, rel := range scatterTiles(sc.g.chunkW, sc.g.chunkH, sc.accept, selSeed, propCount) {
 		bigAllowed := onBigPhase(rel) && !onScatterRoute(route, sc.absTile(rel))

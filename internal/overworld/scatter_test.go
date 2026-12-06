@@ -55,17 +55,20 @@ func firstWastelandChunk(t *testing.T) consts.Coord[consts.Chunk] {
 	return consts.Coord[consts.Chunk]{}
 }
 
-// firstNonWastelandChunk は scatterTestSeed のもとで最初に見つかる wasteland 以外のチャンク座標を返す。
+// firstNonWastelandChunk は scatterTestSeed のもとで最初に見つかる、散布しない集落か点在ランドマークのチャンク座標を返す。
 func firstNonWastelandChunk(t *testing.T) consts.Coord[consts.Chunk] {
 	t.Helper()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	for cx := range consts.Chunk(200) {
-		c := consts.Coord[consts.Chunk]{X: cx, Y: 0}
-		if chunkTypeAt(raws, scatterTestSeed, c, scatterTestRows, 0) != chunkWasteland {
-			return c
+	// 道と墜落現場は荒れ地と同じく散布するので、散布しない集落と点在ランドマークを探す
+	for cy := range consts.Chunk(200) {
+		for cx := range scatterTestRows {
+			c := consts.Coord[consts.Chunk]{X: cx, Y: -cy}
+			if k := chunkTypeAt(raws, scatterTestSeed, c, scatterTestRows, 0); k == chunkSettlement || k == chunkLandmark {
+				return c
+			}
 		}
 	}
-	require.FailNow(t, "wasteland 以外のチャンクが見つからない")
+	require.FailNow(t, "集落か点在ランドマークのチャンクが見つからない")
 	return consts.Coord[consts.Chunk]{}
 }
 

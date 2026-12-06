@@ -352,7 +352,7 @@ func TestRoadAt_道は湖の区域に入らず南の門の前まで来る(t *tes
 	for y := range r.h {
 		for x := range r.w {
 			c := r.anchor.Add(consts.Coord[consts.Chunk]{X: x, Y: y})
-			if _, _, ok := roadAt(raws, lakeSeed, c, 15, 0); ok {
+			if _, ok := roadAt(raws, lakeSeed, c, 15, 0); ok {
 				inside = append(inside, c)
 			}
 		}
@@ -360,7 +360,7 @@ func TestRoadAt_道は湖の区域に入らず南の門の前まで来る(t *tes
 	assert.Equal(t, []consts.Coord[consts.Chunk](nil), inside)
 
 	_, south := gateColumns(r, lotsOf(raws, zoneCatalogFrom(raws), r, 0))
-	ports, _, ok := roadAt(raws, lakeSeed, consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, 15, 0)
+	ports, ok := roadAt(raws, lakeSeed, consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, 15, 0)
 	require.True(t, ok)
 	assert.Contains(t, ports, roadPort{dir: RoadN, lane: laneGate})
 }

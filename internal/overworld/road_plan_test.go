@@ -34,7 +34,7 @@ func TestPlanAt_道の出入り口の先は道か行き先につながる(t *tes
 		for y := planTestTop; y <= planTestBottom; y++ {
 			for x := range planTestCols {
 				c := consts.Coord[consts.Chunk]{X: x, Y: y}
-				ports, _, ok := roadAt(raws, seed, c, planTestCols, planTestSpawn)
+				ports, ok := roadAt(raws, seed, c, planTestCols, planTestSpawn)
 				if !ok {
 					continue
 				}
@@ -47,8 +47,8 @@ func TestPlanAt_道の出入り口の先は道か行き先につながる(t *tes
 					}
 					switch kind {
 					case chunkRoad:
-						back, _, _ := roadAt(raws, seed, n, planTestCols, planTestSpawn)
-						assert.Contains(t, back, roadPort{dir: opposite[p.dir]}, "seed=%d %v から %v へ道が続く", seed, c, n)
+						back, _ := roadAt(raws, seed, n, planTestCols, planTestSpawn)
+						assert.Contains(t, back, roadPort{dir: opposite[p.dir], class: p.class}, "seed=%d %v から %v へ同じ格の道が続く", seed, c, n)
 					case chunkSettlement:
 						assert.Equal(t, opposite[p.dir], settlementFacing(raws, seed, n, planTestCols, planTestSpawn), "seed=%d 集落 %v は道の側を向く", seed, n)
 					case chunkCrashSite:
@@ -65,9 +65,9 @@ func TestPlanAt_区域と集落と墜落現場に道が届く(t *testing.T) {
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	reached := func(seed uint64, c consts.Coord[consts.Chunk], want RoadDir, lane portLane) bool {
-		ports, _, ok := roadAt(raws, seed, c, planTestCols, planTestSpawn)
-		return ok && slices.Contains(ports, roadPort{dir: want, lane: lane})
+	reached := func(seed uint64, c consts.Coord[consts.Chunk], want RoadDir, lane portLane, class roadClass) bool {
+		ports, ok := roadAt(raws, seed, c, planTestCols, planTestSpawn)
+		return ok && slices.Contains(ports, roadPort{dir: want, lane: lane, class: class})
 	}
 	var districts, settlements int
 	for seed := range uint64(20) {
@@ -79,15 +79,15 @@ func TestPlanAt_区域と集落と墜落現場に道が届く(t *testing.T) {
 			districts++
 			north, south := gateColumns(r, lotsOf(raws, zoneCatalogFrom(raws), r, planTestSpawn))
 			assert.True(t,
-				reached(seed, consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, RoadS, laneGate) ||
-					reached(seed, consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, RoadN, laneGate),
+				reached(seed, consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, RoadS, laneGate, roadMain) ||
+					reached(seed, consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, RoadN, laneGate, roadMain),
 				"seed=%d 区域 %s %v", seed, r.kind.Id, r.anchor)
 		}
-		// 墜落現場は北か南の隣に、墜落現場へ向かう出入り口がある
+		// 墜落現場は北か南の隣に、墜落現場へ向かう脇道の出入り口がある
 		s := spawnChunkOf(planTestCols, planTestSpawn)
 		assert.True(t,
-			reached(seed, consts.Coord[consts.Chunk]{X: s.X, Y: s.Y - 1}, RoadS, laneCenter) ||
-				reached(seed, consts.Coord[consts.Chunk]{X: s.X, Y: s.Y + 1}, RoadN, laneCenter),
+			reached(seed, consts.Coord[consts.Chunk]{X: s.X, Y: s.Y - 1}, RoadS, laneCenter, roadSide) ||
+				reached(seed, consts.Coord[consts.Chunk]{X: s.X, Y: s.Y + 1}, RoadN, laneCenter, roadSide),
 			"seed=%d 墜落現場", seed)
 		// 集落は道のある側の隣に、集落へ向かう出入り口がある
 		for y := planTestTop; y <= planTestBottom; y++ {
@@ -97,7 +97,7 @@ func TestPlanAt_区域と集落と墜落現場に道が届く(t *testing.T) {
 				}
 				settlements++
 				back := map[RoadDir]RoadDir{RoadN: RoadS, RoadS: RoadN, RoadE: RoadW, RoadW: RoadE}
-				assert.True(t, reached(seed, c.Add(stepOf(facing)), back[facing], laneEntrance), "seed=%d 集落 %v", seed, c)
+				assert.True(t, reached(seed, c.Add(stepOf(facing)), back[facing], laneEntrance, roadSide), "seed=%d 集落 %v", seed, c)
 			}
 		}
 	}
@@ -105,33 +105,22 @@ func TestPlanAt_区域と集落と墜落現場に道が届く(t *testing.T) {
 	require.Positive(t, settlements, "前提: 集落がある")
 }
 
-func TestPlanAt_計画区間の境目で道が途切れない(t *testing.T) {
+func TestPlanAt_幹線は計画区間の境目で途切れない(t *testing.T) {
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	crossings := 0
+	rows := consts.Chunk(raws.Road.SpanRows)
 	for seed := range uint64(20) {
-		rows := consts.Chunk(raws.Road.SpanRows)
 		for k := consts.FloorDiv(planTestTop, rows) + 1; k <= consts.FloorDiv(planTestBottom, rows); k++ {
 			b := k * rows
-			x, ok := crossingAt(raws, seed, b, planTestCols, planTestSpawn)
-			if !ok {
-				// 区域の間に隙間を空けるので、通り道が引けないのは区域が境目をまたぐときだけ
-				straddled := false
-				for _, r := range districtsBetween(raws, seed, b-1, b, planTestCols, planTestSpawn) {
-					straddled = straddled || (r.anchor.Y <= b-1 && r.anchor.Y+r.h-1 >= b)
-				}
-				assert.True(t, straddled, "seed=%d 境目 %d", seed, b)
-				continue
-			}
-			crossings++
-			below, _, _ := roadAt(raws, seed, consts.Coord[consts.Chunk]{X: x, Y: b}, planTestCols, planTestSpawn)
-			above, _, _ := roadAt(raws, seed, consts.Coord[consts.Chunk]{X: x, Y: b - 1}, planTestCols, planTestSpawn)
-			assert.Contains(t, below, roadPort{dir: RoadN}, "seed=%d 境目 %d の南", seed, b)
-			assert.Contains(t, above, roadPort{dir: RoadS}, "seed=%d 境目 %d の北", seed, b)
+			x, ok := trunkX(seed, b, planTestCols)
+			require.True(t, ok)
+			below, _ := roadAt(raws, seed, consts.Coord[consts.Chunk]{X: x, Y: b}, planTestCols, planTestSpawn)
+			above, _ := roadAt(raws, seed, consts.Coord[consts.Chunk]{X: x, Y: b - 1}, planTestCols, planTestSpawn)
+			assert.Contains(t, below, roadPort{dir: RoadN, class: roadMain}, "seed=%d 境目 %d の南", seed, b)
+			assert.Contains(t, above, roadPort{dir: RoadS, class: roadMain}, "seed=%d 境目 %d の北", seed, b)
 		}
 	}
-	require.Positive(t, crossings, "前提: 計画区間の境目を越える道がある")
 }
 
 func TestFacingCells_全ての集落の絵は玄関を4方向へ向けられ玄関の縁に柵が無い(t *testing.T) {
@@ -300,40 +289,41 @@ func TestNewChunkGen_集落の扉は道の側を向き道が集落の縁まで�
 		}
 	}
 	tiles := (&tileIndex{world: world, loX: 0, hiX: planTestCols.Tiles(chunkW)}).get()
-	row, ok := roadRow(raws)
-	require.True(t, ok)
-	// 玄関の列は道の真ん中なので、南北に延びる道なら西の辺、東西に延びる道なら北の辺に中央線を引いたタイルになる
-	middle := row.CenterLine.West
-	if facing == RoadW || facing == RoadE {
-		middle = row.CenterLine.North
-	}
+	// 集落へは脇道で向かうので、玄関の列は脇道のタイルで舗装される
+	require.NotNil(t, raws.SideRoad)
 	paved := make([]string, 0, len(path))
 	want := make([]string, 0, len(path))
 	for _, p := range path {
 		paved = append(paved, tileIDAt(world, tiles, s0.Add(p)))
-		want = append(want, middle)
+		want = append(want, raws.SideRoad.Tile)
 	}
 	assert.Equal(t, want, paved, "道は集落の施設の玄関の前まで届く")
 
-	// 集落の施設の扉のうち縁に最も近いものが道の側にある
-	best, side := chunkW+chunkH, RoadDir(0)
+	// 集落の施設には、建物の道の側の半分に扉がある
+	near := false
 	q := ecs.NewFilter2[gc.Door, gc.GridElement](world.ECS).Query()
 	for q.Next() {
 		_, g := q.Get()
-		p := g.Sub(s0)
-		if p.X < 0 || p.X >= chunkW || p.Y < 0 || p.Y >= chunkH {
+		p := g.Sub(s0).Sub(l.origin)
+		if p.X < 0 || p.X >= w || p.Y < 0 || p.Y >= h {
 			continue
 		}
-		for _, e := range []struct {
-			d    consts.Tile
-			side RoadDir
-		}{{p.Y, RoadN}, {chunkH - 1 - p.Y, RoadS}, {p.X, RoadW}, {chunkW - 1 - p.X, RoadE}} {
-			if e.d < best {
-				best, side = e.d, e.side
-			}
+		// d は建物の道の側の辺からの距離、size は道へ向かう向きの建物の大きさ
+		var d, size consts.Tile
+		switch facing {
+		case RoadN:
+			d, size = p.Y, h
+		case RoadS:
+			d, size = h-1-p.Y, h
+		case RoadW:
+			d, size = p.X, w
+		case RoadE:
+			d, size = w-1-p.X, w
 		}
+		near = near || d < size/2
 	}
-	assert.Equal(t, facing, side, "扉は道の側を向く")
+	q.Close()
+	assert.True(t, near, "扉は道の側を向く")
 }
 
 func TestEntranceOf(t *testing.T) {
@@ -393,7 +383,7 @@ func TestPlanAt_道の網は区域の門と墜落現場を通ってひとつな�
 		for y := top; y <= bottom; y++ {
 			for x := range planTestCols {
 				c := consts.Coord[consts.Chunk]{X: x, Y: y}
-				if ports, _, ok := roadAt(raws, seed, c, planTestCols, planTestSpawn); ok {
+				if ports, ok := roadAt(raws, seed, c, planTestCols, planTestSpawn); ok {
 					roads[c] = ports
 				}
 			}
@@ -479,9 +469,9 @@ func TestPlanSpan_記録しても計画は変わらず集落の段階の写し�
 		for _, s := range rec.snapshots {
 			labels = append(labels, s.label)
 		}
-		require.GreaterOrEqual(t, len(labels), 4, "前提: 墜落現場、区域、行き先、集落の段階がある")
-		assert.Equal(t, []string{"crash site", "districts", "destinations"}, labels[:3])
-		roads := rec.snapshots[3 : len(rec.snapshots)-1]
+		require.GreaterOrEqual(t, len(labels), 5, "前提: 墜落現場、区域、幹線、行き先、集落の段階がある")
+		assert.Equal(t, []string{"crash site", "districts", "trunk", "destinations"}, labels[:4])
+		roads := rec.snapshots[4 : len(rec.snapshots)-1]
 		require.NotEmpty(t, roads, "前提: 経路を1本以上足す")
 		ports := 0
 		for i, s := range roads {

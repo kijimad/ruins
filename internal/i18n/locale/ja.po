@@ -5673,6 +5673,9 @@ msgstr "アスファルト"
 msgid "Sidewalk"
 msgstr "歩道"
 
+msgid "Gravel"
+msgstr "砂利道"
+
 msgid "Void"
 msgstr "暗闇"
 

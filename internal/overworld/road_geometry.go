@@ -48,35 +48,54 @@ type lanedPort struct {
 	at  consts.Tile
 }
 
-// roadSegsAt は c が道のチャンクなら、チャンクの中に描く道の辺と道の行を返す。出入り口の位置は、縁の中央、区域の門の通りの真ん中、
-// 隣の集落の施設の玄関のどれかにする
-func roadSegsAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk, chunkW, chunkH consts.Tile) ([]roadSeg, rawschema.Road, bool, error) {
-	ports, road, ok := roadAt(raws, runSeed, c, cols, spawnRow)
+// classedSegs は道のチャンクの、1つの格の道の辺と描き方
+type classedSegs struct {
+	spec roadSpec
+	segs []roadSeg
+}
+
+// roadSegsAt は c が道のチャンクなら、出入り口を格ごとに分けて道の辺にする。脇道を先、主要道路を後に並べ、
+// 重なる所は後から描く主要道路が上になる
+func roadSegsAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk, chunkW, chunkH consts.Tile) ([]classedSegs, bool, error) {
+	ports, ok := roadAt(raws, runSeed, c, cols, spawnRow)
 	if !ok {
-		return nil, rawschema.Road{}, false, nil
+		return nil, false, nil
 	}
-	laned := make([]lanedPort, 0, len(ports))
-	for _, p := range ports {
-		size := chunkW
-		if p.dir == RoadW || p.dir == RoadE {
-			size = chunkH
+	var out []classedSegs
+	for _, class := range []roadClass{roadSide, roadMain} {
+		spec, ok := roadSpecOf(raws, class)
+		if !ok {
+			continue
 		}
-		at := size / 2
-		switch p.lane {
-		case laneCenter:
-		case laneGate:
-			// 門は区域の西の通りの帯に開く
-			at = urbanStreetW / 2
-		case laneEntrance:
-			l, err := settlementLayoutAt(raws, runSeed, c.Add(stepOf(p.dir)), cols, spawnRow, chunkW, chunkH)
-			if err != nil {
-				return nil, rawschema.Road{}, false, err
+		var laned []lanedPort
+		for _, p := range ports {
+			if p.class != class {
+				continue
 			}
-			at = l.entrance
+			size := chunkW
+			if p.dir == RoadW || p.dir == RoadE {
+				size = chunkH
+			}
+			at := size / 2
+			switch p.lane {
+			case laneCenter:
+			case laneGate:
+				// 門は区域の西の通りの帯に開く
+				at = urbanStreetW / 2
+			case laneEntrance:
+				l, err := settlementLayoutAt(raws, runSeed, c.Add(stepOf(p.dir)), cols, spawnRow, chunkW, chunkH)
+				if err != nil {
+					return nil, false, err
+				}
+				at = l.entrance
+			}
+			laned = append(laned, lanedPort{dir: p.dir, at: at})
 		}
-		laned = append(laned, lanedPort{dir: p.dir, at: at})
+		if len(laned) > 0 {
+			out = append(out, classedSegs{spec: spec, segs: roadChunkSegs(c, laned, int(spec.width), chunkW, chunkH)})
+		}
 	}
-	return roadChunkSegs(c, laned, road.Width, chunkW, chunkH), road, true, nil
+	return out, true, nil
 }
 
 // roadChunkSegs は道のチャンク c の中に描く道の辺を、絶対タイル座標で返す。各出入り口の位置から縁に垂直に中心の行か列まで進み、

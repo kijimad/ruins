@@ -28,11 +28,11 @@ func (settlementFeature) place(world w.World, runSeed uint64, c consts.Coord[con
 	if _, _, err := spawnFacility(world, g, l.cells, l.origin.X, l.origin.Y, l.fac, urbanDangerAt(world, c), l.seed); err != nil {
 		return fmt.Errorf("failed to place settlement %q: %w", l.fac, err)
 	}
-	road, ok := roadRow(raws)
+	spec, ok := roadSpecOf(raws, roadSide)
 	if !ok {
 		return nil
 	}
-	return drawRoadSegments(world, g.tiles.get(), l.drivewaySegs(c, g.chunkW, g.chunkH), road, c, g)
+	return drawRoadSegments(world, g.tiles.get(), l.drivewaySegs(c, g.chunkW, g.chunkH), spec, c, g)
 }
 
 // settlementLayout は集落のチャンクに置く施設の絵と向き
