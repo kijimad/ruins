@@ -499,7 +499,7 @@
 				
 				<option value="file221">github.com/kijimaD/ruins/internal/overworld/seam.go (100.0%)</option>
 				
-				<option value="file222">github.com/kijimaD/ruins/internal/overworld/settlement.go (91.5%)</option>
+				<option value="file222">github.com/kijimaD/ruins/internal/overworld/settlement.go (91.9%)</option>
 				
 				<option value="file223">github.com/kijimaD/ruins/internal/overworld/urban.go (92.9%)</option>
 				
@@ -665,7 +665,7 @@
 				
 				<option value="file304">github.com/kijimaD/ruins/internal/systems/deployed_fuel.go (100.0%)</option>
 				
-				<option value="file305">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.8%)</option>
+				<option value="file305">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.3%)</option>
 				
 				<option value="file306">github.com/kijimaD/ruins/internal/systems/fatigue.go (100.0%)</option>
 				
@@ -867,7 +867,7 @@
 				
 				<option value="file405">github.com/kijimaD/ruins/internal/world/query/disassembly.go (100.0%)</option>
 				
-				<option value="file406">github.com/kijimaD/ruins/internal/world/query/distance_map.go (87.2%)</option>
+				<option value="file406">github.com/kijimaD/ruins/internal/world/query/distance_map.go (89.3%)</option>
 				
 				<option value="file407">github.com/kijimaD/ruins/internal/world/query/enemy.go (100.0%)</option>
 				
@@ -4152,7 +4152,7 @@ func toolDamageMultiplier(world w.World, weapon, target ecs.Entity) int {
         switch </span>{
         case ok:
                 <span class="cov8" title="1">return 1 + grade</span>
-        case def.ToolRequired != nil &amp;&amp; *def.ToolRequired:
+        case raw.ToolRequired(def):
                 <span class="cov8" title="1">return 0</span>
         }
         <span class="cov8" title="1">return 1</span>
@@ -31074,13 +31074,14 @@ func settlementLayoutAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[cons
                 <span class="cov0" title="0">return settlementLayout{}, fmt.Errorf("failed to plan settlement %q: %w", fac, err)
 </span>        }
         <span class="cov8" title="1">facing := settlementFacing(raws, runSeed, c, cols, spawnRow)
-        cells := facingCells(base, facing, rng)
+        fence := fenceOf(raws)
+        cells := facingCells(base, facing, rng, fence)
         origin := consts.Coord[consts.Tile]{X: chunkW/2 - consts.Tile(len(cells[0]))/2, Y: chunkH/2 - consts.Tile(len(cells))/2}
         along := origin.X
         if facing == RoadW || facing == RoadE </span>{
                 <span class="cov8" title="1">along = origin.Y
 </span>        }
-        <span class="cov8" title="1">return settlementLayout{fac: fac, seed: seed, cells: cells, origin: origin, facing: facing, entrance: along + entranceOf(cells, facing)}, nil</span>
+        <span class="cov8" title="1">return settlementLayout{fac: fac, seed: seed, cells: cells, origin: origin, facing: facing, entrance: along + entranceOf(cells, facing, fence)}, nil</span>
 }
 
 // drivewaySegs はチャンクの縁から施設の絵の手前まで、玄関の位置を通る道の辺を絶対タイル座標で返す。絵の中は施設の柵や地面のままにする
@@ -31108,9 +31109,9 @@ func (l settlementLayout) drivewaySegs(c consts.Coord[consts.Chunk], chunkW, chu
 
 // entranceOf は絵 cells の side の側の縁に沿った玄関の位置を、絵の中の座標で返す。玄関はその縁の両側を柵に挟まれた切れ目の真ん中にする。
 // 切れ目が無ければ、その側に最も近い扉の並びの真ん中にする。偶数の幅の道が切れ目の真ん中に来るよう、真ん中は大きい側へ寄せる
-func entranceOf(cells [][]maptemplate.MapCell, side RoadDir) consts.Tile {
+func entranceOf(cells [][]maptemplate.MapCell, side RoadDir, fence func(maptemplate.MapCell) bool) consts.Tile {
         <span class="cov8" title="1">middle := func(r [2]int) consts.Tile </span>{ <span class="cov8" title="1">return consts.Tile((r[0] + r[1] + 1) / 2) }</span>
-        <span class="cov8" title="1">if r, ok := fenceGap(cells, side); ok </span>{
+        <span class="cov8" title="1">if r, ok := fenceGap(cells, side, fence); ok </span>{
                 <span class="cov8" title="1">return middle(r)
 </span>        }
         <span class="cov8" title="1">depthMax := len(cells)
@@ -31127,13 +31128,13 @@ func entranceOf(cells [][]maptemplate.MapCell, side RoadDir) consts.Tile {
 
 // entranceSide は絵の玄関がある側を返す。縁に柵がある絵では、両側を柵に挟まれた切れ目がある縁の側にする。切れ目が複数の縁にあれば
 // roadDirs の順で最初の側にする。柵の無い絵では、縁に最も近い扉の側にする。玄関の側が決まらなければ0
-func entranceSide(cells [][]maptemplate.MapCell) RoadDir {
+func entranceSide(cells [][]maptemplate.MapCell, fence func(maptemplate.MapCell) bool) RoadDir {
         <span class="cov8" title="1">fenced := false
         for _, d := range roadDirs </span>{
-                <span class="cov8" title="1">if _, ok := fenceGap(cells, d); ok </span>{
+                <span class="cov8" title="1">if _, ok := fenceGap(cells, d, fence); ok </span>{
                         <span class="cov8" title="1">return d
 </span>                }
-                <span class="cov8" title="1">fenced = fenced || slices.ContainsFunc(edgeLine(cells, d, 0), isFence)</span>
+                <span class="cov8" title="1">fenced = fenced || slices.ContainsFunc(edgeLine(cells, d, 0), fence)</span>
         }
         <span class="cov8" title="1">if fenced </span>{
                 <span class="cov8" title="1">return 0
@@ -31142,9 +31143,9 @@ func entranceSide(cells [][]maptemplate.MapCell) RoadDir {
 }
 
 // fenceGap は絵の side の側の縁で、両側を柵に挟まれた切れ目の範囲を返す。縁の角の柵の無いマスは切れ目にしない
-func fenceGap(cells [][]maptemplate.MapCell, side RoadDir) ([2]int, bool) {
+func fenceGap(cells [][]maptemplate.MapCell, side RoadDir, fence func(maptemplate.MapCell) bool) ([2]int, bool) {
         <span class="cov8" title="1">edge := edgeLine(cells, side, 0)
-        for _, r := range runsOf(edge, func(c maptemplate.MapCell) bool </span>{ <span class="cov8" title="1">return !isFence(c) }</span>) {
+        for _, r := range runsOf(edge, func(c maptemplate.MapCell) bool </span>{ <span class="cov8" title="1">return !fence(c) }</span>) {
                 <span class="cov8" title="1">if r[0] &gt; 0 &amp;&amp; r[1] &lt; len(edge)-1 </span>{
                         <span class="cov8" title="1">return r, true
 </span>                }
@@ -31189,8 +31190,19 @@ func runsOf(line []maptemplate.MapCell, match func(maptemplate.MapCell) bool) []
         <span class="cov8" title="1">return out</span>
 }
 
-// isFence はマスに柵が立つかを返す
-func isFence(c maptemplate.MapCell) bool { <span class="cov8" title="1">return c.Prop == "fence" }</span>
+// fenceOf はマスに柵や生け垣が立つかを返す判定を、raw の置物の行から作る。隣とつながる形の置物を柵とみなす。raw で隣とつながる形を
+// 持つ置物は柵と生け垣だけなので、柵でない物をその形で描くときはこの判定を見直す。id の集合は作るときに一度だけ組み、
+// 判定は読むだけなので並行して呼べる。空の id と raw に無い id は柵でない
+func fenceOf(raws rawschema.Raws) func(maptemplate.MapCell) bool {
+        <span class="cov8" title="1">linked := map[string]bool{}
+        props := raw.PtrSlice(raws.Props)
+        for i := range props </span>{
+                <span class="cov8" title="1">if props[i].SpriteRender.HasShape(rawschema.Linked) </span>{
+                        <span class="cov8" title="1">linked[props[i].Id] = true
+</span>                }
+        }
+        <span class="cov8" title="1">return func(c maptemplate.MapCell) bool </span>{ <span class="cov8" title="1">return linked[c.Prop] }</span>
+}
 
 // settlementAt は集落の種類を raw の settlements の行から重みの比で選ぶ。純粋に (runSeed, 座標) の
 // 関数で、地図の分類と生成の両方がこれを使うので種類の見た目と実体が一致する。
@@ -31213,14 +31225,14 @@ func settlementAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chu
 
 // facingCells は施設の絵 cells を、玄関が facing の側を向く回転と反転から rng で1つ選んで返す。玄関がその側を向く向きが無ければ、
 // 全ての向きから選ぶ
-func facingCells(cells [][]maptemplate.MapCell, facing RoadDir, rng *rand.Rand) [][]maptemplate.MapCell {
+func facingCells(cells [][]maptemplate.MapCell, facing RoadDir, rng *rand.Rand, fence func(maptemplate.MapCell) bool) [][]maptemplate.MapCell {
         <span class="cov8" title="1">all := make([][][]maptemplate.MapCell, 0, 8)
         var matched [][][]maptemplate.MapCell
         for turns := range 4 </span>{
                 <span class="cov8" title="1">for _, mirror := range []bool{false, true} </span>{
                         <span class="cov8" title="1">t := maptemplate.TransformCells(cells, turns, mirror)
                         all = append(all, t)
-                        if entranceSide(t) == facing </span>{
+                        if entranceSide(t, fence) == facing </span>{
                                 <span class="cov8" title="1">matched = append(matched, t)
 </span>                        }
                 }
@@ -32715,6 +32727,11 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
         <span class="cov8" title="1">return entitySpec, nil</span>
 }
 
+// ToolRequired は分解定義 def が、合う道具が無いと殴っても削れない定義かを返す。def が nil なら道具は要らない
+func ToolRequired(def *rawschema.Disassembly) bool {
+        <span class="cov8" title="1">return def != nil &amp;&amp; def.ToolRequired != nil &amp;&amp; *def.ToolRequired
+</span>}
+
 // FindDisassembly は指定された名前の prop の分解定義を返す
 func FindDisassembly(raws rawschema.Raws, name string) (*rawschema.Disassembly, bool) {
         <span class="cov8" title="1">prop, ok := FindByKey(raws.Props, func(p rawschema.Prop) string </span>{ <span class="cov8" title="1">return p.Id }</span>, name)
@@ -33499,7 +33516,7 @@ func validateDisassemblies(raws rawschema.Raws) error {
                 if def == nil </span>{
                         <span class="cov8" title="1">continue</span>
                 }
-                <span class="cov8" title="1">if def.ToolRequired != nil &amp;&amp; *def.ToolRequired &amp;&amp; def.ToolCategory == nil </span>{
+                <span class="cov8" title="1">if ToolRequired(def) &amp;&amp; def.ToolCategory == nil </span>{
                         <span class="cov8" title="1">return fmt.Errorf("prop %q: %w", props[i].Name, errDisassemblyToolRequiredNoTool)
 </span>                }
                 <span class="cov8" title="1">if props[i].Hp == nil </span>{
@@ -50334,7 +50351,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
                         if !activity.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov0" title="0">return false
+                                <span class="cov8" title="1">return false
 </span>                        }
                 }
         }
@@ -64027,6 +64044,7 @@ func disassemblyYield(world w.World, id string, material rawschema.MaterialId, w
 import (
         gc "github.com/kijimaD/ruins/internal/components"
         "github.com/kijimaD/ruins/internal/consts"
+        "github.com/kijimaD/ruins/internal/raw"
         w "github.com/kijimaD/ruins/internal/world"
         "github.com/mlange-42/ark/ecs"
 )
@@ -64075,8 +64093,8 @@ func GetPlayerDistanceMap(world w.World) *gc.DistanceMap {
 // distanceRule は距離の地図の重みの規則。重みを Spread の前提の 1 か gc.DistanceMapObstacleCost か通れないかに閉じるため、
 // 数でなく真偽で選ぶ
 type distanceRule struct {
-        // breakProps なら HP を持つ通れない置物のマスを重み gc.DistanceMapObstacleCost で通れるものにする。スポナーは通れない
-        // ままにし、群れが殴らずに回り道を下るようにする
+        // breakProps なら HP を持つ通れない置物のマスを重み gc.DistanceMapObstacleCost で通れるものにする。スポナーと、道具が無いと
+        // 削れない置物は通れないままにし、群れが殴らずに回り道を下るようにする
         breakProps bool
         // avoidAllies なら FactionAlly のプレイヤー側のマスも重み gc.DistanceMapObstacleCost にし、偽なら重み1にする
         avoidAllies bool
@@ -64086,7 +64104,7 @@ type distanceRule struct {
 }
 
 var (
-        // cubeRule は襲撃の敵の規則。置物を壊して進み、殴る相手のプレイヤー側のマスは避けない
+        // cubeRule は襲撃の敵の規則。道具の要らない置物を壊して進み、殴る相手のプレイヤー側のマスは避けない
         cubeRule = distanceRule{breakProps: true}
         // playerRule はついて行く者の規則。置物を壊さず、プレイヤー側のマスも回り込み、展開したキューブは通れない
         playerRule = distanceRule{avoidAllies: true, blockDeployed: true}
@@ -64111,10 +64129,22 @@ func buildDistanceMap(world w.World, m *gc.DistanceMap, targets []consts.Coord[c
                 m.Blocked[i] = true</span>
         }
         <span class="cov8" title="1">if rule.breakProps </span>{
-                <span class="cov8" title="1">q := ActiveFilter3[gc.Prop, gc.HP, gc.GridElement](world).Without(ecs.C[gc.EnemySpawner]()).Query()
+                // 道具が無いと削れない置物は、殴っても進めないので塞いだままにし、門や扉へ回らせる。raw の行は id ごとに1度だけ引く
+                <span class="cov8" title="1">needsTool := map[string]bool{}
+                q := ActiveFilter3[gc.Prop, gc.HP, gc.GridElement](world).Without(ecs.C[gc.EnemySpawner]()).Query()
                 for q.Next() </span>{
                         <span class="cov8" title="1">_, _, g := q.Get()
-                        if m.InBounds(g.Coord) &amp;&amp; m.Blocked[m.Index(g.Coord)] </span>{
+                        if !m.InBounds(g.Coord) || !m.Blocked[m.Index(g.Coord)] </span>{
+                                <span class="cov8" title="1">continue</span>
+                        }
+                        <span class="cov8" title="1">id := GetEntityID(q.Entity(), world)
+                        need, seen := needsTool[id]
+                        if !seen </span>{
+                                <span class="cov8" title="1">def, ok := raw.FindDisassembly(world.Resources.RawMaster, id)
+                                need = ok &amp;&amp; raw.ToolRequired(def)
+                                needsTool[id] = need
+</span>                        }
+                        <span class="cov8" title="1">if !need </span>{
                                 <span class="cov8" title="1">m.Cost[m.Index(g.Coord)] = gc.DistanceMapObstacleCost
 </span>                        }
                 }

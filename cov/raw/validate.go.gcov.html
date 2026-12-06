@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-05 15:53:28</td>
+            <td class="headerValue">2026-12-06 01:28:00</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -312,7 +312,7 @@
 <span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">           1 :                 if def == nil {</span></span>
 <span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 :                         continue</span></span>
 <span id="L252"><span class="lineNum">     252</span>              :                 }</span>
-<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :                 if def.ToolRequired != nil &amp;&amp; *def.ToolRequired &amp;&amp; def.ToolCategory == nil {</span></span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :                 if ToolRequired(def) &amp;&amp; def.ToolCategory == nil {</span></span>
 <span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;prop %q: %w&quot;, props[i].Name, errDisassemblyToolRequiredNoTool)</span></span>
 <span id="L255"><span class="lineNum">     255</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L256"><span class="lineNum">     256</span> <span class="tlaGNC">           1 :                 if props[i].Hp == nil {</span></span>
