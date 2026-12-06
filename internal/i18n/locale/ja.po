@@ -6972,13 +6972,13 @@ msgid "Temple"
 msgstr "寺"
 
 msgid "Dry"
-msgstr "乾いている"
+msgstr "乾燥"
 
 msgid "Damp"
-msgstr "湿っている"
+msgstr "湿潤"
 
 msgid "Wet"
-msgstr "濡れている"
+msgstr "濡れ"
 
 msgid "Soaked"
 msgstr "ずぶ濡れ"
