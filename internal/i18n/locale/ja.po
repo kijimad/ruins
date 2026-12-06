@@ -7243,3 +7243,6 @@ msgstr "有刺鉄線の柵"
 
 msgid "Hedge"
 msgstr "生け垣"
+
+msgid "Iron Bars"
+msgstr "鉄格子"

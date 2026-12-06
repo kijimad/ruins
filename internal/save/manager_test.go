@@ -2,6 +2,7 @@ package save
 
 import (
 	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"io/fs"
 	"os"
@@ -11,6 +12,7 @@ import (
 	"time"
 
 	"github.com/kijimaD/ruins/internal/i18n"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -293,6 +295,20 @@ func TestListSaves(t *testing.T) {
 		assert.Equal(t, 1, autoCount)
 		assert.Equal(t, 1, manualCount)
 	})
+
+	t.Run("見出しが壊れたスロットは一覧から除く", func(t *testing.T) {
+		t.Parallel()
+		dir := t.TempDir()
+		m, err := NewSerializationManager(WithSaveDir(dir))
+		require.NoError(t, err)
+		require.NoError(t, m.storeSaveJSON("valid_slot", []byte(`{"timestamp":"2026-01-01T00:00:00Z"}`)))
+		// gzip でない生バイト列を直接書き込み、見出しの読み込みに失敗するスロットを作る
+		require.NoError(t, m.saveDataImpl("corrupt_slot", []byte("not gzip data")))
+
+		saves, err := m.ListSaves()
+		require.NoError(t, err)
+		assert.Equal(t, []string{"valid_slot"}, saves, "見出しを読めないスロットは一覧に出ない")
+	})
 }
 
 func TestAutoSaveRotation(t *testing.T) {
@@ -516,24 +532,51 @@ func TestSerializationManager_GetSavePlayerName_プレイヤー名が空なら�
 }
 
 // TestSerializationManager_LoadWorld_不正なステージキーは復元を拒否する は、コンストラクタを
-// 経由しない不正な StageKey が紛れ込んだセーブを validateStages が弾くことを検証する。
+// 経由しない不正な StageKey が、それを内包するどのコンポーネントに紛れ込んでも validateStages が弾くことを検証する。
 // ダンジョン階なのに深度0という、Validate が不正とみなす組み合わせを作る。
 func TestSerializationManager_LoadWorld_不正なステージキーは復元を拒否する(t *testing.T) {
 	t.Parallel()
 
-	world := testutil.InitTestWorld(t)
-	manager, err := NewSerializationManager(WithSaveDir(t.TempDir()))
-	require.NoError(t, err)
+	broken := gc.StageKey{Name: "broken-dungeon", Depth: 0}
+	tests := []struct {
+		name    string
+		corrupt func(world w.World)
+	}{
+		{
+			name: "Dungeon.CurrentStage",
+			corrupt: func(world w.World) {
+				// Get が返すポインタは構造変更で無効化されるが、後続の構造変更が無いため直接書き換えて問題ない
+				world.Components.Dungeon.Get(world.Resources.SingletonEntity).CurrentStage = broken
+			},
+		},
+		{
+			name: "StageBound.Key",
+			corrupt: func(world w.World) {
+				world.Components.StageBound.Add(world.ECS.NewEntity(), &gc.StageBound{Key: broken})
+			},
+		},
+		{
+			name: "PortalConnection.Stage",
+			corrupt: func(world w.World) {
+				world.Components.PortalConnection.Add(world.ECS.NewEntity(), &gc.PortalConnection{Stage: broken})
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			manager, err := NewSerializationManager(WithSaveDir(t.TempDir()))
+			require.NoError(t, err)
 
-	// Get が返すポインタは構造変更で無効化されるが、このテストでは後続の構造変更が無いため直接書き換えて問題ない
-	dungeon := world.Components.Dungeon.Get(world.Resources.SingletonEntity)
-	dungeon.CurrentStage = gc.StageKey{Name: "broken-dungeon", Depth: 0}
+			tt.corrupt(world)
+			require.NoError(t, manager.SaveWorld(world, "invalid_stage"))
 
-	require.NoError(t, manager.SaveWorld(world, "invalid_stage"))
-
-	newWorld := testutil.InitTestWorld(t)
-	err = manager.LoadWorld(newWorld, "invalid_stage")
-	require.ErrorIs(t, err, errInvalidStageKey)
+			newWorld := testutil.InitTestWorld(t)
+			err = manager.LoadWorld(newWorld, "invalid_stage")
+			require.ErrorIs(t, err, errInvalidStageKey)
+		})
+	}
 }
 
 func TestSerializationManager_LoadWorld_手持ち欄でない選択は復元を拒否する(t *testing.T) {
@@ -619,7 +662,8 @@ func TestSaveEnvelope_世界の本体は最後の欄に書く(t *testing.T) {
 	assert.Equal(t, []string{"version", "timestamp", "playTime", "checksum", "playerName", "world"}, keys)
 }
 
-// TestSerializationManager_readSaveHeader は、見出しが世界の本体の欄で読むのをやめ、その先を展開しないことを確かめる
+// TestSerializationManager_readSaveHeader は、見出しが世界の本体の欄で読むのをやめてその先を展開しないことと、
+// 見出しが壊れていればエラーを返すことを確かめる
 func TestSerializationManager_readSaveHeader(t *testing.T) {
 	t.Parallel()
 
@@ -658,5 +702,29 @@ func TestSerializationManager_readSaveHeader(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, full, cut, "見出しは切る前と同じ")
 		assert.Error(t, manager.LoadWorld(testutil.InitTestWorld(t), "cut"), "丸ごとの読み込みは失敗する")
+	})
+
+	t.Run("gzipでなければエラー", func(t *testing.T) {
+		t.Parallel()
+		// storeSaveJSON を経由せず、圧縮していない生バイト列を直接書き込む
+		require.NoError(t, manager.saveDataImpl("not_gzip", []byte("not gzip data")))
+		_, err := manager.readSaveHeader("not_gzip")
+		require.ErrorIs(t, err, gzip.ErrHeader)
+	})
+
+	t.Run("最初のキーが壊れていればエラー", func(t *testing.T) {
+		t.Parallel()
+		require.NoError(t, manager.storeSaveJSON("broken_token", []byte(`{@@@`)))
+		_, err := manager.readSaveHeader("broken_token")
+		var syntaxErr *json.SyntaxError
+		require.ErrorAs(t, err, &syntaxErr)
+	})
+
+	t.Run("欄の値の型が違えばエラー", func(t *testing.T) {
+		t.Parallel()
+		require.NoError(t, manager.storeSaveJSON("bad_play_time_type", []byte(`{"playTime":"x"}`)))
+		_, err := manager.readSaveHeader("bad_play_time_type")
+		var typeErr *json.UnmarshalTypeError
+		require.ErrorAs(t, err, &typeErr)
 	})
 }
