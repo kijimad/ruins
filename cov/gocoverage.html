@@ -111,7 +111,7 @@
 				
 				<option value="file27">github.com/kijimaD/ruins/internal/aiinput/errors.go (100.0%)</option>
 				
-				<option value="file28">github.com/kijimaD/ruins/internal/aiinput/planner.go (89.6%)</option>
+				<option value="file28">github.com/kijimaD/ruins/internal/aiinput/planner.go (91.0%)</option>
 				
 				<option value="file29">github.com/kijimaD/ruins/internal/aiinput/planner_solo.go (94.3%)</option>
 				
@@ -543,11 +543,11 @@
 				
 				<option value="file243">github.com/kijimaD/ruins/internal/save/compress.go (86.4%)</option>
 				
-				<option value="file244">github.com/kijimaD/ruins/internal/save/desktop.go (91.4%)</option>
+				<option value="file244">github.com/kijimaD/ruins/internal/save/desktop.go (100.0%)</option>
 				
-				<option value="file245">github.com/kijimaD/ruins/internal/save/manager.go (89.8%)</option>
+				<option value="file245">github.com/kijimaD/ruins/internal/save/manager.go (93.2%)</option>
 				
-				<option value="file246">github.com/kijimaD/ruins/internal/save/serde.go (97.1%)</option>
+				<option value="file246">github.com/kijimaD/ruins/internal/save/serde.go (98.6%)</option>
 				
 				<option value="file247">github.com/kijimaD/ruins/internal/screeneffect/filter.go (100.0%)</option>
 				
@@ -6112,7 +6112,7 @@ func calculateMoveCandidates(delta consts.Coord[consts.Tile]) []consts.Coord[con
         case dy != 0:
                 <span class="cov8" title="1">moveY := consts.Tile(1)
                 if dy &lt; 0 </span>{
-                        <span class="cov0" title="0">moveY = -1
+                        <span class="cov8" title="1">moveY = -1
 </span>                }
                 <span class="cov8" title="1">candidates = append(candidates, consts.Coord[consts.Tile]{X: 0, Y: moveY})
                 candidates = append(candidates, consts.Coord[consts.Tile]{X: 1, Y: 0})
@@ -38585,7 +38585,7 @@ func (sm *SerializationManager) saveDataImpl(slotName string, data []byte) error
                 return fmt.Errorf("failed to write save file: %w", err)
 </span>        }
         <span class="cov8" title="1">if err := os.Rename(tmp, fileName); err != nil </span>{
-                <span class="cov0" title="0">_ = os.Remove(tmp)
+                <span class="cov8" title="1">_ = os.Remove(tmp)
                 return fmt.Errorf("failed to replace save file: %w", err)
 </span>        }
         <span class="cov8" title="1">return nil</span>
@@ -38618,7 +38618,7 @@ func (sm *SerializationManager) listSavesImpl() ([]string, error) {
         <span class="cov8" title="1">var names []string
         for _, entry := range entries </span>{
                 <span class="cov8" title="1">if entry.IsDir() </span>{
-                        <span class="cov0" title="0">continue</span>
+                        <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">name := entry.Name()
                 if before, ok := strings.CutSuffix(name, saveFileExt); ok </span>{
@@ -38859,7 +38859,7 @@ func (sm *SerializationManager) readSaveHeader(slotName string) (saveHeader, err
 </span>        }
         <span class="cov8" title="1">gr, err := gunzipReader(data)
         if err != nil </span>{
-                <span class="cov0" title="0">return saveHeader{}, err
+                <span class="cov8" title="1">return saveHeader{}, err
 </span>        }
         <span class="cov8" title="1">defer func() </span>{ <span class="cov8" title="1">_ = gr.Close() }</span>()
         <span class="cov8" title="1">dec := json.NewDecoder(gr)
@@ -38874,7 +38874,7 @@ func (sm *SerializationManager) readSaveHeader(slotName string) (saveHeader, err
         for dec.More() </span>{
                 <span class="cov8" title="1">tok, err := dec.Token()
                 if err != nil </span>{
-                        <span class="cov0" title="0">return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
+                        <span class="cov8" title="1">return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
 </span>                }
                 <span class="cov8" title="1">switch tok </span>{
                 case "timestamp":
@@ -38890,7 +38890,7 @@ func (sm *SerializationManager) readSaveHeader(slotName string) (saveHeader, err
                         err = dec.Decode(&amp;skip)</span>
                 }
                 <span class="cov8" title="1">if err != nil </span>{
-                        <span class="cov0" title="0">return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
+                        <span class="cov8" title="1">return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
 </span>                }
         }
         <span class="cov8" title="1">return h, nil</span>
@@ -38918,7 +38918,7 @@ func (sm *SerializationManager) ListSaves() ([]string, error) {
         for _, name := range names </span>{
                 <span class="cov8" title="1">ts, err := sm.GetSaveFileTimestamp(name)
                 if err != nil </span>{
-                        <span class="cov0" title="0">continue</span>
+                        <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">valid = append(valid, name)
                 timestamps[name] = ts</span>
@@ -38995,7 +38995,7 @@ func (sm *SerializationManager) GetSavePlayerName(slotName string) (string, erro
 func (sm *SerializationManager) GetSavePlayTime(slotName string) (time.Duration, error) {
         <span class="cov8" title="1">h, err := sm.readSaveHeader(slotName)
         if err != nil </span>{
-                <span class="cov0" title="0">return 0, err
+                <span class="cov8" title="1">return 0, err
 </span>        }
         <span class="cov8" title="1">return h.PlayTime, nil</span>
 }
@@ -39161,7 +39161,7 @@ func validateStages(world w.World) error {
 </span>        }
         <span class="cov8" title="1">pq := ecs.NewFilter1[gc.PortalConnection](world.ECS).Query()
         for pq.Next() </span>{
-                <span class="cov0" title="0">keys = append(keys, world.Components.PortalConnection.Get(pq.Entity()).Stage)
+                <span class="cov8" title="1">keys = append(keys, world.Components.PortalConnection.Get(pq.Entity()).Stage)
 </span>        }
         <span class="cov8" title="1">for _, k := range keys </span>{
                 <span class="cov8" title="1">if err := k.Validate(); err != nil </span>{
