@@ -3,6 +3,7 @@ id = "factory_zone"
 description = "工場地帯"
 
 [palette.terrain]
+"," = "ground"
 "#" = "wall_concrete_3"
 "." = "floor_concrete"
 "_" = "floor_linoleum"

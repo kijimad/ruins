@@ -3,6 +3,7 @@ id = "gunshop"
 description = "銃砲店"
 
 [palette.terrain]
+"," = "ground"
 "#" = "wall_brick_1"
 "." = "floor_wood"
 

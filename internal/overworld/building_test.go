@@ -7,6 +7,7 @@ import (
 	"image/png"
 	"maps"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
@@ -14,6 +15,7 @@ import (
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/sebdah/goldie/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -132,10 +134,17 @@ func TestFacilityRooms_区画が要る辺の組の絵を持ち辺の種類どお
 						got += "+"
 					case isTall(c.Terrain):
 						got += "#"
+					case c.Terrain == maptemplate.GroundTerrain:
+						got += ","
 					default:
 						got += "."
 					}
 				}
+				// 角を庭に切り欠いた絵は、縁の両端に下地が続く。下地は両端の続きにだけ現れ、残りは辺の種類どおりに描く
+				trimmed := strings.TrimRight(strings.TrimLeft(got, ","), ",")
+				assert.NotContains(t, trimmed, ",", "%s %v edge %d の下地は縁の両端にだけ", fac, edges, i)
+				lead := len(got) - len(strings.TrimLeft(got, ","))
+				got = want[maptemplate.EdgeWall][:lead] + trimmed + want[maptemplate.EdgeWall][lead+len(trimmed):]
 				// 吹き抜けの辺の両端は、隣の辺が壁なら壁になるので、端を除いて比べる
 				if k == maptemplate.EdgeOpen {
 					got = got[1:19]
@@ -270,6 +279,13 @@ func TestGolden_Building(t *testing.T) {
 			cells := composeBuilding(t, testutil.InitTestWorld(t).Resources.RawMaster, loader, tt.lot)
 			world := testutil.InitTestWorld(t)
 			w, h := tt.lot.w.Tiles(testChunkSide), tt.lot.h.Tiles(testChunkSide)
+			// 生成と同じく土の地面の上に建てる。角を切り欠いた庭の下地は土を残す
+			for y := range h {
+				for x := range w {
+					_, err := lifecycle.SpawnTile(world, consts.TileNameDirt, x, y, new(0))
+					require.NoError(t, err)
+				}
+			}
 			g := chunkGeom{chunkW: w, chunkH: h, tiles: &tileIndex{world: world, loX: 0, hiX: w}}
 			_, _, err := spawnFacility(world, g, cells, 0, 0, tt.lot.facility, 1, tt.lot.seed)
 			require.NoError(t, err)
