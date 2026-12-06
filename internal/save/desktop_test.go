@@ -43,6 +43,7 @@ func TestSaveDataImpl_既存の行き先がディレクトリなら置き換え�
 
 	// 失敗時は一時ファイルを残さない
 	assert.NoFileExists(t, filepath.Join(dir, "slot1"+saveFileExt+".tmp"))
+	assert.DirExists(t, filepath.Join(dir, "slot1"+saveFileExt))
 }
 
 func TestSaveDataImpl_上書きすると一時ファイルを残さない(t *testing.T) {

@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/kijimaD/ruins/internal/i18n"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -543,46 +544,51 @@ func TestSerializationManager_GetSavePlayerName_プレイヤー名が空なら�
 }
 
 // TestSerializationManager_LoadWorld_不正なステージキーは復元を拒否する は、コンストラクタを
-// 経由しない不正な StageKey が紛れ込んだセーブを validateStages が弾くことを検証する。
+// 経由しない不正な StageKey が、それを内包するどのコンポーネントに紛れ込んでも validateStages が弾くことを検証する。
 // ダンジョン階なのに深度0という、Validate が不正とみなす組み合わせを作る。
 func TestSerializationManager_LoadWorld_不正なステージキーは復元を拒否する(t *testing.T) {
 	t.Parallel()
 
-	world := testutil.InitTestWorld(t)
-	manager, err := NewSerializationManager(WithSaveDir(t.TempDir()))
-	require.NoError(t, err)
+	broken := gc.StageKey{Name: "broken-dungeon", Depth: 0}
+	tests := []struct {
+		name    string
+		corrupt func(world w.World)
+	}{
+		{
+			name: "Dungeon.CurrentStage",
+			corrupt: func(world w.World) {
+				// Get が返すポインタは構造変更で無効化されるが、後続の構造変更が無いため直接書き換えて問題ない
+				world.Components.Dungeon.Get(world.Resources.SingletonEntity).CurrentStage = broken
+			},
+		},
+		{
+			name: "StageBound.Key",
+			corrupt: func(world w.World) {
+				world.Components.StageBound.Add(world.ECS.NewEntity(), &gc.StageBound{Key: broken})
+			},
+		},
+		{
+			name: "PortalConnection.Stage",
+			corrupt: func(world w.World) {
+				world.Components.PortalConnection.Add(world.ECS.NewEntity(), &gc.PortalConnection{Stage: broken})
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			manager, err := NewSerializationManager(WithSaveDir(t.TempDir()))
+			require.NoError(t, err)
 
-	// Get が返すポインタは構造変更で無効化されるが、このテストでは後続の構造変更が無いため直接書き換えて問題ない
-	dungeon := world.Components.Dungeon.Get(world.Resources.SingletonEntity)
-	dungeon.CurrentStage = gc.StageKey{Name: "broken-dungeon", Depth: 0}
+			tt.corrupt(world)
+			require.NoError(t, manager.SaveWorld(world, "invalid_stage"))
 
-	require.NoError(t, manager.SaveWorld(world, "invalid_stage"))
-
-	newWorld := testutil.InitTestWorld(t)
-	err = manager.LoadWorld(newWorld, "invalid_stage")
-	require.ErrorIs(t, err, errInvalidStageKey)
-}
-
-// TestSerializationManager_LoadWorld_ポータルの行き先が不正だと復元を拒否する は、コンストラクタを
-// 経由しない不正な StageKey が PortalConnection.Stage に紛れ込んだセーブを validateStages が弾くことを検証する。
-func TestSerializationManager_LoadWorld_ポータルの行き先が不正だと復元を拒否する(t *testing.T) {
-	t.Parallel()
-
-	world := testutil.InitTestWorld(t)
-	manager, err := NewSerializationManager(WithSaveDir(t.TempDir()))
-	require.NoError(t, err)
-
-	portal := world.ECS.NewEntity()
-	// ダンジョン階なのに深度0という、Validate が不正とみなす組み合わせを作る
-	world.Components.PortalConnection.Add(portal, &gc.PortalConnection{
-		Stage: gc.StageKey{Name: "broken-dungeon", Depth: 0},
-	})
-
-	require.NoError(t, manager.SaveWorld(world, "invalid_portal"))
-
-	newWorld := testutil.InitTestWorld(t)
-	err = manager.LoadWorld(newWorld, "invalid_portal")
-	require.ErrorIs(t, err, errInvalidStageKey)
+			newWorld := testutil.InitTestWorld(t)
+			err = manager.LoadWorld(newWorld, "invalid_stage")
+			require.ErrorIs(t, err, errInvalidStageKey)
+		})
+	}
 }
 
 func TestSerializationManager_LoadWorld_手持ち欄でない選択は復元を拒否する(t *testing.T) {
