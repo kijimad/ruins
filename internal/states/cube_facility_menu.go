@@ -40,14 +40,15 @@ func NewCubeFacilityMenuState(cube ecs.Entity) (es.State[w.World], error) {
 // OnStart はステートが開始される際に呼ばれる。OnPause/OnResume/OnStop は BaseState の既定に委ねる
 func (st *CubeFacilityMenuState) OnStart(_ w.World) error { return nil }
 
-// cubeFacilityBindings は設備画面の束縛表。矢印でカーソルを動かし、Enter で決定、Esc で閉じる
+// cubeFacilityBindings は設備画面の束縛表。矢印でカーソルを動かし、Enter で決定、Esc で閉じ、? でキーの一覧を開く
 var cubeFacilityBindings = []keybind.Binding{
-	{Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel},
-	{Key: ebiten.KeyArrowUp, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuUp},
-	{Key: ebiten.KeyArrowDown, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuDown},
-	{Key: ebiten.KeyArrowLeft, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuLeft},
-	{Key: ebiten.KeyArrowRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuRight},
-	{Key: ebiten.KeyEnter, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect},
+	{Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionMenuCancel, Label: "Close"},
+	{Key: ebiten.KeyArrowUp, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuUp, Label: "Move"},
+	{Key: ebiten.KeyArrowDown, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuDown, Label: "Move"},
+	{Key: ebiten.KeyArrowLeft, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuLeft, Label: "Move"},
+	{Key: ebiten.KeyArrowRight, Press: keybind.PressRepeat, Action: inputmapper.ActionMenuRight, Label: "Move"},
+	{Key: ebiten.KeyEnter, Press: keybind.PressJust, Action: inputmapper.ActionMenuSelect, Label: "Confirm"},
+	{Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
 }
 
 // Update はゲームステートの更新処理を行う
@@ -77,6 +78,9 @@ func (st *CubeFacilityMenuState) doAction(world w.World, action inputmapper.Acti
 		st.moveCursor(world, 1, 0)
 	case inputmapper.ActionMenuSelect:
 		return st.selectCell(world)
+	case inputmapper.ActionOpenKeyHelp:
+		return es.Transition[w.World]{Type: es.TransPush,
+			NewStateFuncs: []es.StateFactory[w.World]{menuloop.NewKeyHelpState(cubeFacilityBindings, envOf)}}, nil
 	default:
 		return es.Transition[w.World]{}, fmt.Errorf("cubeFacility: unsupported action: %s", action)
 	}
@@ -185,9 +189,9 @@ func (st *CubeFacilityMenuState) Draw(world w.World, screen *ebiten.Image) error
 		CursorCol: int(st.cursor.X + r.X),
 		CursorRow: int(st.cursor.Y + r.Y),
 		Title:     query.T(world, "Facility"),
-		Footer:    query.T(world, "Arrows: Move  Esc: Close"),
+		Content:   st.cursorContent(world, base.Add(st.cursor)),
+		Footer:    keybind.HelpHint(query.Translator(world)),
 	}
-	view.Content, view.Hint = st.cursorInfo(world, base.Add(st.cursor))
 
 	f := frameOf(world)
 	hud.DrawFacilityGrid(uicore.NewEbitenCanvas(screen), menuframe.WindowRect(f), f.UI.Text.BodyFace, view)
@@ -206,18 +210,18 @@ func (st *CubeFacilityMenuState) iconFor(world w.World, kind hud.FacilityCellKin
 	return nil
 }
 
-// cursorInfo はカーソルのマスの内容名と押せる操作を返す
-func (st *CubeFacilityMenuState) cursorInfo(world w.World, coord consts.Coord[consts.Tile]) (content string, hint string) {
+// cursorContent はカーソルのマスの内容名を返す
+func (st *CubeFacilityMenuState) cursorContent(world w.World, coord consts.Coord[consts.Tile]) string {
 	kind, facility := st.cellKindAt(world, coord)
 	switch kind {
 	case hud.FacilityCellCube:
-		return query.T(world, "Cube"), ""
+		return query.T(world, "Cube")
 	case hud.FacilityCellUsed:
-		return query.GetEntityName(facility, world), query.T(world, "Enter: remove")
+		return query.GetEntityName(facility, world)
 	case hud.FacilityCellEmpty:
-		return query.T(world, "Empty"), query.T(world, "Enter: place")
+		return query.T(world, "Empty")
 	default:
-		return query.T(world, "Occupied"), ""
+		return query.T(world, "Occupied")
 	}
 }
 

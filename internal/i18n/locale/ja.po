@@ -1944,12 +1944,6 @@ msgstr "空き"
 msgid "Occupied"
 msgstr "ふさがっている"
 
-msgid "Enter: place"
-msgstr "Enter: 装着"
-
-msgid "Enter: remove"
-msgstr "Enter: 撤去"
-
 msgid "Choose facility"
 msgstr "装着する設備を選ぶ"
 

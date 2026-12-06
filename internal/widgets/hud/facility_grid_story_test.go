@@ -30,8 +30,7 @@ func TestGolden_Story_FacilityGrid(t *testing.T) {
 		CursorRow: 1,
 		Title:     "Facility",
 		Content:   "Empty",
-		Hint:      "Enter: place",
-		Footer:    "Arrows: Move  Esc: Close",
+		Footer:    "?: Help",
 	}
 	rect := image.Rect(0, 0, storyScreen.Width, storyScreen.Height)
 	vrt.AssertScreenGolden(t, func() func(screen *ebiten.Image) {

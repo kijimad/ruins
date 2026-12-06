@@ -23,7 +23,6 @@ func TestDrawFacilityGrid_描画命令(t *testing.T) {
 		CursorRow: 0,
 		Title:     "Facility",
 		Content:   "Empty",
-		Hint:      "Enter: place",
 		Footer:    "Esc: Close",
 	}
 
