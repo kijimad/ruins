@@ -194,6 +194,10 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"区域の主の施設", func(r *rawschema.Raws) { (*r.Districts)[0].Landmark = new(rawschema.EntityID("none")) }, "districts.0.landmark_ref"},
 		{"区域の街路のタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Street = new(rawschema.EntityID("none")) }, "districts.0.street_ref"},
 		{"区域の植え込みのタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Verge = new(rawschema.EntityID("none")) }, "districts.0.verge_ref"},
+		{"区域の歩道のタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Sidewalk = new(rawschema.EntityID("none")) }, "districts.0.sidewalk_ref"},
+		{"区域の中央線のタイル", func(r *rawschema.Raws) {
+			(*r.Districts)[0].CenterLine = &rawschema.StreetCenterLine{North: "none", East: "floor", South: "floor", West: "floor"}
+		}, "districts.0.centerLine_ref.0"},
 		{"散布の prop", func(r *rawschema.Raws) { (*r.ScatterZones)[0].Entries[1].Ref = "none" }, "scatterZones.0.entries.1.ref_ref"},
 		{"散布の衛星の prop", func(r *rawschema.Raws) { (*(*r.ScatterZones)[0].Entries[1].Satellites)[0].Name = "none" }, "scatterZones.0.entries.1.satellites_ref.0"},
 		{"草", func(r *rawschema.Raws) { (*r.ScatterZones)[0].Grass[0].Ref = "none" }, "scatterZones.0.grass_ref.0"},

@@ -332,11 +332,50 @@ func TestStreetTerrain_植え込みは帯の両端で角は道(t *testing.T) {
 	}, render(streetTiles{street: consts.TileNameRoad}))
 }
 
+// TestStreetTerrain_主要道路は歩道と中央線と車道に塗り分ける は、歩道と中央線を持つ区域の街路の塗り方を固定する。
+// 帯の両端は植え込み、その内側は歩道、真ん中の境を挟む2列は中央線、交差点の角は両方の位置が歩道に当たるマスだけを歩道にする
+func TestStreetTerrain_主要道路は歩道と中央線と車道に塗り分ける(t *testing.T) {
+	t.Parallel()
+
+	s := streetTiles{street: "asphalt", verge: "grass_green", sidewalk: "sidewalk",
+		centerLine: [numDirections]string{"line_n", "line_e", "line_s", "line_w"}}
+	glyph := map[string]string{"asphalt": ".", "grass_green": ",", "sidewalk": "s", "line_n": "N", "line_e": "E", "line_s": "S", "line_w": "W"}
+	out := make([]string, 0, 12)
+	for y := range consts.Tile(12) {
+		row := ""
+		for x := range consts.Tile(12) {
+			if x >= urbanStreetW && y >= urbanStreetW {
+				row += " "
+				continue
+			}
+			row += glyph[streetTerrain(x, y, s)]
+		}
+		out = append(out, row)
+	}
+	assert.Equal(t, []string{
+		"ss......ss,,",
+		"ss......ssss",
+		"............",
+		"............",
+		"..........SS",
+		"..........NN",
+		"............",
+		"............",
+		"ss......ssss",
+		"ss......ss,,",
+		",s..EW..s,  ",
+		",s..EW..s,  ",
+	}, out)
+}
+
 func TestStreetTilesOf_植え込みを省くと植え込みを置かない(t *testing.T) {
 	t.Parallel()
 
 	assert.Equal(t, streetTiles{street: "road"}, streetTilesOf(&rawschema.District{Street: new(rawschema.EntityID("road"))}))
 	assert.Equal(t, streetTiles{street: "road", verge: "grass_green"}, streetTilesOf(&rawschema.District{Street: new(rawschema.EntityID("road")), Verge: new(rawschema.EntityID("grass_green"))}))
 	assert.Equal(t, streetTiles{}, streetTilesOf(&rawschema.District{}), "街路を省くと街路を引かない")
+	assert.Equal(t, streetTiles{street: "asphalt", sidewalk: "sidewalk", centerLine: [numDirections]string{"n", "e", "s", "w"}},
+		streetTilesOf(&rawschema.District{Street: new(rawschema.EntityID("asphalt")), Sidewalk: new(rawschema.EntityID("sidewalk")),
+			CenterLine: &rawschema.StreetCenterLine{North: "n", East: "e", South: "s", West: "w"}}))
 	assert.Equal(t, maptemplate.GroundTerrain, streetTerrain(0, 0, streetTiles{}), "街路を引かない区域は帯も下地を残す")
 }

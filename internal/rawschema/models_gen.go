@@ -612,6 +612,9 @@ type DisassemblyYield struct {
 // District 区域の種類。複数のチャンクにまたがる施設の集まり。枠ごとに大きさを重みで1つ選び、
 // 余った縦の範囲から位置を選ぶ。区域は枠の縦の範囲 spacing - separation からはみ出さない
 type District struct {
+	// CenterLine 車道の中央線のタイル。省くと線を引かない
+	CenterLine *StreetCenterLine `json:"centerLine,omitempty"`
+
 	// Fence 外周に巡らせる塀の家具。北と南に門を開け、道は門を通って区域を抜ける。省けば塀を巡らせない
 	Fence *EntityID `json:"fence,omitempty"`
 
@@ -635,6 +638,9 @@ type District struct {
 
 	// Separation 隣の枠の区域との最小の空き。チャンク数。同じ種類の区域どうしも南北に接しないよう1以上にし、区域の外をひと続きに保つ
 	Separation int `json:"separation"`
+
+	// Sidewalk 街路の両側の歩道のタイル。省くと歩道を描かず、街路の幅を全て street で塗る
+	Sidewalk *EntityID `json:"sidewalk,omitempty"`
 
 	// Sizes 大きさの候補。区域ごとに重みで1つ選ぶ
 	Sizes []DistrictSize `json:"sizes"`
@@ -3013,6 +3019,17 @@ type StorageRaw struct {
 
 	// MaxWeight 収納の最大格納重量
 	MaxWeight Weight `json:"maxWeight"`
+}
+
+// StreetCenterLine 車道の中央線を、タイルのどの辺に引いたかで分けた4枚
+type StreetCenterLine struct {
+	East EntityID `json:"east"`
+
+	North EntityID `json:"north"`
+
+	South EntityID `json:"south"`
+
+	West EntityID `json:"west"`
 }
 
 // Strength 筋力。物理ダメージに影響する

@@ -355,6 +355,18 @@ import (
 		verge_ref: _tileIDs[verge] @rawgen(-)
 	}
 
+	// 街路の両側の歩道のタイル。省くと歩道を描かず、街路の幅を全て street で塗る
+	sidewalk?: #EntityID
+	if sidewalk != _|_ {
+		sidewalk_ref: _tileIDs[sidewalk] @rawgen(-)
+	}
+
+	// 車道の中央線のタイル。省くと線を引かない
+	centerLine?: #StreetCenterLine
+	if centerLine != _|_ {
+		centerLine_ref: [for t in [centerLine.north, centerLine.east, centerLine.south, centerLine.west] {_tileIDs[t]}] @rawgen(-)
+	}
+
 	// 区域に1つだけ建てる主の施設。区画を割り振る前に、その地区の真ん中か、だめなら真ん中に一番近い建てられる所へ一番大きく置き、残りの抽選からは外す
 	landmark?: #EntityID
 	if landmark != _|_ {
@@ -2001,6 +2013,14 @@ import (
 
 // 装備が降る物や風を防ぐ割合。百分率
 #ProofPercent: int & >=0 & <=100
+
+// 車道の中央線を、タイルのどの辺に引いたかで分けた4枚
+#StreetCenterLine: {
+	north!: #EntityID
+	east!:  #EntityID
+	south!: #EntityID
+	west!:  #EntityID
+}
 
 // 天候。遷移の粘りの距離は行の順でなく Go の WeatherKind の並びに依る
 #Weather: {

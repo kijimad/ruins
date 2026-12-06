@@ -5667,6 +5667,12 @@ msgstr "道"
 msgid "Pavement"
 msgstr "舗装"
 
+msgid "Asphalt"
+msgstr "アスファルト"
+
+msgid "Sidewalk"
+msgstr "歩道"
+
 msgid "Void"
 msgstr "暗闇"
 

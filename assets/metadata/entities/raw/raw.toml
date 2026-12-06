@@ -1577,10 +1577,16 @@
   once = true
   pattern = "rows"
   separation = 2
+  sidewalk = "sidewalk"
   spacing = 6
-  street = "road"
+  street = "asphalt"
   streetEnemies = "2d4"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["launch_pads"]
@@ -1601,10 +1607,16 @@
   name = "Research Campus"
   pattern = "rows"
   separation = 4
+  sidewalk = "sidewalk"
   spacing = 12
-  street = "road"
+  street = "asphalt"
   streetEnemies = "1d6"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     rows = 1
@@ -1634,10 +1646,16 @@
   name = "Military Base"
   pattern = "rows"
   separation = 4
+  sidewalk = "sidewalk"
   spacing = 12
-  street = "road"
+  street = "asphalt"
   streetEnemies = "2d4"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     rows = 1
@@ -1667,9 +1685,15 @@
   name = "Power Plant"
   pattern = "rings"
   separation = 4
+  sidewalk = "sidewalk"
   spacing = 13
-  street = "road"
+  street = "asphalt"
   streetEnemies = "1d6"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["plant_outer"]
@@ -1934,10 +1958,16 @@
   name = "Factory Zone"
   pattern = "rows"
   separation = 2
+  sidewalk = "sidewalk"
   spacing = 11
-  street = "road"
+  street = "asphalt"
   streetEnemies = "1d6"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["factory_floor"]
@@ -1963,10 +1993,16 @@
   name = "Oil Terminal"
   pattern = "rows"
   separation = 2
+  sidewalk = "sidewalk"
   spacing = 11
-  street = "road"
+  street = "asphalt"
   streetEnemies = "1d4"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["tank_yard"]
@@ -2046,10 +2082,16 @@
   name = "Dam"
   pattern = "rows"
   separation = 2
+  sidewalk = "sidewalk"
   spacing = 12
-  street = "road"
+  street = "asphalt"
   streetEnemies = "1d4"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["dam_crest"]
@@ -2070,10 +2112,16 @@
   name = "Prison"
   pattern = "rows"
   separation = 2
+  sidewalk = "sidewalk"
   spacing = 13
-  street = "road"
+  street = "asphalt"
   streetEnemies = "2d3"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["prison_inner"]
@@ -2094,10 +2142,16 @@
   name = "Observatory"
   pattern = "rows"
   separation = 2
+  sidewalk = "sidewalk"
   spacing = 9
-  street = "road"
+  street = "asphalt"
   streetEnemies = "1d6"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["observatory_site"]
@@ -2206,9 +2260,15 @@
   name = "Town"
   pattern = "rings"
   separation = 2
+  sidewalk = "sidewalk"
   spacing = 7
-  street = "road"
+  street = "asphalt"
   streetEnemies = "1d4"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["residential", "industrial"]
@@ -25823,7 +25883,7 @@
 
 [road]
   spanRows = 40
-  tile = "road"
+  tile = "asphalt"
   width = 6
 
 [[ruinedPathSteps]]
@@ -27293,6 +27353,78 @@
   [tiles.spriteRender]
     depth = "floor"
     spriteKey = "pavement"
+    spriteSheetName = "tile"
+
+[[tiles]]
+  description = "アスファルトの車道。主要道路と脇道の屋外の歩行可能タイル"
+  id = "asphalt"
+  name = "Asphalt"
+  seeThrough = true
+  snowMeltPercent = 60
+  [tiles.passable]
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "asphalt"
+    spriteSheetName = "tile"
+
+[[tiles]]
+  description = "主要道路の両側の歩道の舗装。屋外の歩行可能タイル"
+  id = "sidewalk"
+  name = "Sidewalk"
+  seeThrough = true
+  snowMeltPercent = 60
+  [tiles.passable]
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "sidewalk"
+    spriteSheetName = "tile"
+
+[[tiles]]
+  description = "アスファルトの車道の北の辺に、中央線の白い破線を引いたもの"
+  id = "asphalt_line_north"
+  name = "Asphalt"
+  seeThrough = true
+  snowMeltPercent = 60
+  [tiles.passable]
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "asphalt_line_north"
+    spriteSheetName = "tile"
+
+[[tiles]]
+  description = "アスファルトの車道の東の辺に、中央線の白い破線を引いたもの"
+  id = "asphalt_line_east"
+  name = "Asphalt"
+  seeThrough = true
+  snowMeltPercent = 60
+  [tiles.passable]
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "asphalt_line_east"
+    spriteSheetName = "tile"
+
+[[tiles]]
+  description = "アスファルトの車道の南の辺に、中央線の白い破線を引いたもの"
+  id = "asphalt_line_south"
+  name = "Asphalt"
+  seeThrough = true
+  snowMeltPercent = 60
+  [tiles.passable]
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "asphalt_line_south"
+    spriteSheetName = "tile"
+
+[[tiles]]
+  description = "アスファルトの車道の西の辺に、中央線の白い破線を引いたもの"
+  id = "asphalt_line_west"
+  name = "Asphalt"
+  seeThrough = true
+  snowMeltPercent = 60
+  [tiles.passable]
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "asphalt_line_west"
     spriteSheetName = "tile"
 
 [[tiles]]
