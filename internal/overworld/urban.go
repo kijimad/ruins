@@ -504,9 +504,9 @@ func spawnUrbanEnemies(world w.World, g chunkGeom, rng *rand.Rand, enemies const
 const urbanSpawnTries = 24
 
 // tileIndex はチャンク生成中に地物が共有するタイルと置物の座標引き索引。地物が壁や道を置換するときと、置物を重ねないか
-// 確かめるときに使う。どちらも最初に必要とした地物が範囲を1度だけ走査して作り、以降の地物は再利用する。壁を置かない
-// 荒れ地では一度も作られず、走査の無駄を避ける。replaceTile が置換後の実体を書き戻し、施設が置いた置物を addProp が
-// 書き足すので、地物をまたいでも索引は実状態を映し続ける
+// 確かめるときに使う。どちらも最初に必要とした地物が範囲を1度だけ走査して作り、以降の地物は再利用する。置物の索引は
+// hasProp を呼ぶ地物が無いチャンクでは作られず、addProp も何もしない。replaceTile が置換後の実体を書き戻し、地物が置いた
+// 置物を addProp が書き足すので、地物をまたいでも索引は実状態を映し続ける
 type tileIndex struct {
 	world    w.World
 	loX, hiX consts.Tile
