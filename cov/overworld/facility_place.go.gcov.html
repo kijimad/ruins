@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-06 09:20:06</td>
+            <td class="headerValue">2026-12-06 13:16:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -131,7 +131,7 @@
 <span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :         if _, _, err := spawnFacility(world, g, cells, 0, 0, fac, danger, seed); err != nil {</span></span>
 <span id="L70"><span class="lineNum">      70</span> <span class="tlaUNC">           0 :                 return err</span></span>
 <span id="L71"><span class="lineNum">      71</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :         RecalcAutotileInXRange(world, ox-1, ox+width+1)</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :         RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: ox - 1, Y: oy - 1}, consts.Coord[consts.Tile]{X: ox + width + 1, Y: oy + height + 1})</span></span>
 <span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :         stage.Bind(world, gc.NewOverworldStage())</span></span>
 <span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :         query.InvalidateSpatialIndex(world)</span></span>
 <span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :         query.InvalidateDistanceMaps(world)</span></span>

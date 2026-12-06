@@ -1,0 +1,320 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - coverage.lcov - overworld/trunk.go</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory overworld">overworld</a> - trunk.go</td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">coverage.lcov</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">97.1&nbsp;%</td>
+            <td class="headerCovTableEntry">139</td>
+            <td class="headerCovTableEntry">135</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-12-06 13:16:32</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">-</td>
+            <td class="headerCovTableEntry">0</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : package overworld</span>
+<span id="L2"><span class="lineNum">       2</span>              : </span>
+<span id="L3"><span class="lineNum">       3</span>              : import (</span>
+<span id="L4"><span class="lineNum">       4</span>              :         &quot;container/heap&quot;</span>
+<span id="L5"><span class="lineNum">       5</span>              :         &quot;fmt&quot;</span>
+<span id="L6"><span class="lineNum">       6</span>              :         &quot;sync&quot;</span>
+<span id="L7"><span class="lineNum">       7</span>              : </span>
+<span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
+<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
+<span id="L10"><span class="lineNum">      10</span>              : )</span>
+<span id="L11"><span class="lineNum">      11</span>              : </span>
+<span id="L12"><span class="lineNum">      12</span>              : // 幹線は帯を南から北まで途切れずに貫く道。区域や集落より先に、seed と下地の地形から決まる。区域は幹線の脇に置き、</span>
+<span id="L13"><span class="lineNum">      13</span>              : // 集落と墜落現場は、行が指す道で網につなぐ。</span>
+<span id="L14"><span class="lineNum">      14</span>              : // 幹線は計画区間ごとに、南の境目から北の境目まで、曲がるのと森を通るのを嫌う経路で引く。平地ではまっすぐ北へ進み、</span>
+<span id="L15"><span class="lineNum">      15</span>              : // 湖と森の手前でだけ一度に折れる。境目の列は両側の計画区間が同じに決めるので、幹線は境目で途切れない</span>
+<span id="L16"><span class="lineNum">      16</span>              : </span>
+<span id="L17"><span class="lineNum">      17</span>              : // trunkSalt は幹線の基準の列を引く種に混ぜる値</span>
+<span id="L18"><span class="lineNum">      18</span>              : const trunkSalt uint64 = 0x5bd1e9955bd1e995</span>
+<span id="L19"><span class="lineNum">      19</span>              : </span>
+<span id="L20"><span class="lineNum">      20</span>              : // 幹線の経路の費用。曲がるのは森を1チャンク通るより重く、湖は他に道が無いときだけ渡る</span>
+<span id="L21"><span class="lineNum">      21</span>              : const (</span>
+<span id="L22"><span class="lineNum">      22</span>              :         trunkStepCost   = 10</span>
+<span id="L23"><span class="lineNum">      23</span>              :         trunkTurnCost   = 60</span>
+<span id="L24"><span class="lineNum">      24</span>              :         trunkForestCost = 40</span>
+<span id="L25"><span class="lineNum">      25</span>              :         trunkLakeCost   = 10000</span>
+<span id="L26"><span class="lineNum">      26</span>              : )</span>
+<span id="L27"><span class="lineNum">      27</span>              : </span>
+<span id="L28"><span class="lineNum">      28</span>              : // trunkColumns は幹線が通ってよい列の範囲を返す。墜落現場の置かれる真ん中の列 cols/2 より西に寄せ、</span>
+<span id="L29"><span class="lineNum">      29</span>              : // 幹線が墜落現場を通らないようにする。区域は幹線の東に置くので、東に広い場所を残す。列が足りなければ ok=false</span>
+<span id="L30"><span class="lineNum">      30</span>              : func trunkColumns(cols consts.Chunk) (lo, hi consts.Chunk, ok bool) {</span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         hi = cols/2 - 1</span></span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :         if hi &lt; 0 {</span></span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :                 return 0, 0, false</span></span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         return min(1, hi), hi, true</span></span>
+<span id="L36"><span class="lineNum">      36</span>              : }</span>
+<span id="L37"><span class="lineNum">      37</span>              : </span>
+<span id="L38"><span class="lineNum">      38</span>              : // trunkBase は挑戦を通した幹線の基準の列を返す。境目の列は地形が許す限りこの列に置く</span>
+<span id="L39"><span class="lineNum">      39</span>              : func trunkBase(runSeed uint64, cols consts.Chunk) consts.Chunk {</span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         lo, hi, _ := trunkColumns(cols)</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         return lo + consts.Chunk(consts.Mix2D(runSeed^trunkSalt, 0, 0)%uint64(hi-lo+1))</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L43"><span class="lineNum">      43</span>              : </span>
+<span id="L44"><span class="lineNum">      44</span>              : // trunkAnchor は行 b の北の縁で幹線が越える列を返す。b は計画区間の境目の行。基準の列から近い順に、境目の南北のチャンクが</span>
+<span id="L45"><span class="lineNum">      45</span>              : // どちらも平地の列を選び、無ければどちらも湖でない列を選ぶ。同じ近さなら西を選ぶ。どれも無ければ基準の列にする</span>
+<span id="L46"><span class="lineNum">      46</span>              : func trunkAnchor(raws rawschema.Raws, runSeed uint64, b, cols, spawnRow consts.Chunk) consts.Chunk {</span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         lo, hi, _ := trunkColumns(cols)</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         base := trunkBase(runSeed, cols)</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         fits := func(x consts.Chunk, ok func(terrainKind) bool) bool {</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :                 for _, y := range []consts.Chunk{b - 1, b} {</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :                         if t, _ := rawTerrainAt(raws, runSeed, consts.Coord[consts.Chunk]{X: x, Y: y}, cols, spawnRow); !ok(t) {</span></span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :                                 return false</span></span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L54"><span class="lineNum">      54</span>              :                 }</span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :                 return true</span></span>
+<span id="L56"><span class="lineNum">      56</span>              :         }</span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :         for _, ok := range []func(terrainKind) bool{</span></span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           2 :                 func(t terrainKind) bool { return t == terrainOpen },</span></span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 :                 func(t terrainKind) bool { return t != terrainLake },</span></span>
+<span id="L60"><span class="lineNum">      60</span>              :         } {</span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :                 for d := consts.Chunk(0); d &lt;= hi-lo; d++ {</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :                         for _, x := range []consts.Chunk{base - d, base + d} {</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :                                 if x &gt;= lo &amp;&amp; x &lt;= hi &amp;&amp; fits(x, ok) {</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :                                         return x</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :                                 }</span></span>
+<span id="L66"><span class="lineNum">      66</span>              :                         }</span>
+<span id="L67"><span class="lineNum">      67</span>              :                 }</span>
+<span id="L68"><span class="lineNum">      68</span>              :         }</span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :         return base</span></span>
+<span id="L70"><span class="lineNum">      70</span>              : }</span>
+<span id="L71"><span class="lineNum">      71</span>              : </span>
+<span id="L72"><span class="lineNum">      72</span>              : // trunkRoute は計画区間の幹線の経路。north は区間の各行で、幹線がその行の北の縁を越える列</span>
+<span id="L73"><span class="lineNum">      73</span>              : type trunkRoute struct {</span>
+<span id="L74"><span class="lineNum">      74</span>              :         top   consts.Chunk</span>
+<span id="L75"><span class="lineNum">      75</span>              :         north []consts.Chunk</span>
+<span id="L76"><span class="lineNum">      76</span>              : }</span>
+<span id="L77"><span class="lineNum">      77</span>              : </span>
+<span id="L78"><span class="lineNum">      78</span>              : type trunkKey struct {</span>
+<span id="L79"><span class="lineNum">      79</span>              :         regions  *[]rawschema.Region</span>
+<span id="L80"><span class="lineNum">      80</span>              :         network  *rawschema.RoadNetwork</span>
+<span id="L81"><span class="lineNum">      81</span>              :         runSeed  uint64</span>
+<span id="L82"><span class="lineNum">      82</span>              :         k        consts.Chunk</span>
+<span id="L83"><span class="lineNum">      83</span>              :         cols     consts.Chunk</span>
+<span id="L84"><span class="lineNum">      84</span>              :         spawnRow consts.Chunk</span>
+<span id="L85"><span class="lineNum">      85</span>              : }</span>
+<span id="L86"><span class="lineNum">      86</span>              : </span>
+<span id="L87"><span class="lineNum">      87</span>              : var (</span>
+<span id="L88"><span class="lineNum">      88</span>              :         trunkMu    sync.Mutex</span>
+<span id="L89"><span class="lineNum">      89</span>              :         trunkCache = map[trunkKey]trunkRoute{}</span>
+<span id="L90"><span class="lineNum">      90</span>              : )</span>
+<span id="L91"><span class="lineNum">      91</span>              : </span>
+<span id="L92"><span class="lineNum">      92</span>              : // trunkRouteAt は行 y を持つ計画区間の幹線の経路を返す。計画区間ごとに一度だけ引き、覚えておく</span>
+<span id="L93"><span class="lineNum">      93</span>              : func trunkRouteAt(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk) trunkRoute {</span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">           1 :         rows := consts.Chunk(raws.RoadNetwork.SpanRows)</span></span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 :         key := trunkKey{regions: raws.Regions, network: raws.RoadNetwork, runSeed: runSeed, k: consts.FloorDiv(y, rows), cols: cols, spawnRow: spawnRow}</span></span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">           1 :         trunkMu.Lock()</span></span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">           1 :         r, ok := trunkCache[key]</span></span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaGNC">           1 :         trunkMu.Unlock()</span></span>
+<span id="L99"><span class="lineNum">      99</span> <span class="tlaGNC">           1 :         if ok {</span></span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">           1 :                 return r</span></span>
+<span id="L101"><span class="lineNum">     101</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L102"><span class="lineNum">     102</span> <span class="tlaGNC">           1 :         r = routeTrunk(raws, runSeed, key.k*rows, (key.k+1)*rows-1, cols, spawnRow)</span></span>
+<span id="L103"><span class="lineNum">     103</span> <span class="tlaGNC">           1 :         trunkMu.Lock()</span></span>
+<span id="L104"><span class="lineNum">     104</span> <span class="tlaGNC">           1 :         if len(trunkCache) &gt;= planCacheLimit {</span></span>
+<span id="L105"><span class="lineNum">     105</span> <span class="tlaGNC">           1 :                 clear(trunkCache)</span></span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L107"><span class="lineNum">     107</span> <span class="tlaGNC">           1 :         trunkCache[key] = r</span></span>
+<span id="L108"><span class="lineNum">     108</span> <span class="tlaGNC">           1 :         trunkMu.Unlock()</span></span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">           1 :         return r</span></span>
+<span id="L110"><span class="lineNum">     110</span>              : }</span>
+<span id="L111"><span class="lineNum">     111</span>              : </span>
+<span id="L112"><span class="lineNum">     112</span>              : // routeTrunk は行 top から bottom の計画区間の幹線を、南の境目の列から北の境目の列まで引く。幹線は北と東西へだけ進むので、</span>
+<span id="L113"><span class="lineNum">     113</span>              : // 各行は南の縁を越える列から東西へ進み、北の縁を越える列で北へ抜ける</span>
+<span id="L114"><span class="lineNum">     114</span>              : func routeTrunk(raws rawschema.Raws, runSeed uint64, top, bottom, cols, spawnRow consts.Chunk) trunkRoute {</span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">           1 :         lo, hi, _ := trunkColumns(cols)</span></span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">           1 :         from := consts.Coord[consts.Chunk]{X: trunkAnchor(raws, runSeed, bottom+1, cols, spawnRow), Y: bottom}</span></span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">           1 :         to := consts.Coord[consts.Chunk]{X: trunkAnchor(raws, runSeed, top, cols, spawnRow), Y: top}</span></span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">           1 :         enter := func(c consts.Coord[consts.Chunk]) int {</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :                 switch t, _ := rawTerrainAt(raws, runSeed, c, cols, spawnRow); t {</span></span>
+<span id="L120"><span class="lineNum">     120</span>              :                 case terrainForest:</span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :                         return trunkStepCost + trunkForestCost</span></span>
+<span id="L122"><span class="lineNum">     122</span>              :                 case terrainLake:</span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">           1 :                         return trunkStepCost + trunkLakeCost</span></span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :                 case terrainOpen:</span></span>
+<span id="L125"><span class="lineNum">     125</span>              :                 }</span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">           1 :                 return trunkStepCost</span></span>
+<span id="L127"><span class="lineNum">     127</span>              :         }</span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">           1 :         start := roadState{c: from, dir: RoadN}</span></span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">           1 :         dist := map[roadState]int{start: enter(from)}</span></span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">           1 :         prev := map[roadState]roadState{}</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :         q := &amp;roadQueue{}</span></span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">           1 :         seq := 0</span></span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">           1 :         heap.Push(q, roadItem{s: start, cost: dist[start], seq: seq})</span></span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">           1 :         var goal roadState</span></span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">           1 :         best := -1</span></span>
+<span id="L136"><span class="lineNum">     136</span> <span class="tlaGNC">           1 :         for q.Len() &gt; 0 {</span></span>
+<span id="L137"><span class="lineNum">     137</span> <span class="tlaGNC">           1 :                 it, ok := heap.Pop(q).(roadItem)</span></span>
+<span id="L138"><span class="lineNum">     138</span> <span class="tlaGNC">           1 :                 if !ok {</span></span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaUNC">           0 :                         panic(&quot;roadQueue: not a roadItem&quot;)</span></span>
+<span id="L140"><span class="lineNum">     140</span>              :                 }</span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :                 s := it.s</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 :                 if it.cost &gt; dist[s] || best &gt;= 0 &amp;&amp; it.cost &gt;= best {</span></span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L144"><span class="lineNum">     144</span>              :                 }</span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 :                 if s.c == to {</span></span>
+<span id="L146"><span class="lineNum">     146</span>              :                         // 北の境目へ抜けるので、東西から来たなら北へ曲がる</span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">           1 :                         cost := it.cost</span></span>
+<span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :                         if s.dir != RoadN {</span></span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 :                                 cost += trunkTurnCost</span></span>
+<span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">           1 :                         if best &lt; 0 || cost &lt; best {</span></span>
+<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">           1 :                                 best, goal = cost, s</span></span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L154"><span class="lineNum">     154</span>              :                 }</span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">           1 :                 for _, d := range []RoadDir{RoadN, RoadE, RoadW} {</span></span>
+<span id="L156"><span class="lineNum">     156</span>              :                         // 東西を引き返すと同じ行を往復するだけなので進まない</span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">           1 :                         if d == RoadE &amp;&amp; s.dir == RoadW || d == RoadW &amp;&amp; s.dir == RoadE {</span></span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L159"><span class="lineNum">     159</span>              :                         }</span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">           1 :                         n := s.c.Add(stepOf(d))</span></span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">           1 :                         if n.Y &lt; top || n.X &lt; lo || n.X &gt; hi {</span></span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L163"><span class="lineNum">     163</span>              :                         }</span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           1 :                         cost := it.cost + enter(n)</span></span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :                         if d != s.dir {</span></span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :                                 cost += trunkTurnCost</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">           1 :                         ns := roadState{c: n, dir: d}</span></span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">           1 :                         if old, ok := dist[ns]; ok &amp;&amp; old &lt;= cost {</span></span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L171"><span class="lineNum">     171</span>              :                         }</span>
+<span id="L172"><span class="lineNum">     172</span> <span class="tlaGNC">           1 :                         dist[ns] = cost</span></span>
+<span id="L173"><span class="lineNum">     173</span> <span class="tlaGNC">           1 :                         prev[ns] = s</span></span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">           1 :                         seq++</span></span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">           1 :                         heap.Push(q, roadItem{s: ns, cost: cost, seq: seq})</span></span>
+<span id="L176"><span class="lineNum">     176</span>              :                 }</span>
+<span id="L177"><span class="lineNum">     177</span>              :         }</span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">           1 :         if best &lt; 0 {</span></span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaUNC">           0 :                 panic(fmt.Sprintf(&quot;trunk route from span %d..%d cannot reach the north boundary %v&quot;, top, bottom, to))</span></span>
+<span id="L180"><span class="lineNum">     180</span>              :         }</span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaGNC">           1 :         r := trunkRoute{top: top, north: make([]consts.Chunk, bottom-top+1)}</span></span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaGNC">           1 :         r.north[0] = to.X</span></span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaGNC">           1 :         for s := goal; s != start; s = prev[s] {</span></span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">           1 :                 if s.dir == RoadN {</span></span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaGNC">           1 :                         p := prev[s]</span></span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">           1 :                         r.north[p.c.Y-top] = p.c.X</span></span>
+<span id="L187"><span class="lineNum">     187</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L188"><span class="lineNum">     188</span>              :         }</span>
+<span id="L189"><span class="lineNum">     189</span> <span class="tlaGNC">           1 :         return r</span></span>
+<span id="L190"><span class="lineNum">     190</span>              : }</span>
+<span id="L191"><span class="lineNum">     191</span>              : </span>
+<span id="L192"><span class="lineNum">     192</span>              : // trunkX は行 y で幹線が北の縁を越える列を返す。道の網の表が無いか、列が足りず幹線を引けなければ ok=false</span>
+<span id="L193"><span class="lineNum">     193</span>              : func trunkX(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk) (consts.Chunk, bool) {</span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">           1 :         if raws.RoadNetwork == nil {</span></span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaUNC">           0 :                 return 0, false</span></span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaGNC">           1 :         if _, _, ok := trunkColumns(cols); !ok {</span></span>
+<span id="L198"><span class="lineNum">     198</span> <span class="tlaGNC">           1 :                 return 0, false</span></span>
+<span id="L199"><span class="lineNum">     199</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L200"><span class="lineNum">     200</span> <span class="tlaGNC">           1 :         r := trunkRouteAt(raws, runSeed, y, cols, spawnRow)</span></span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">           1 :         return r.north[y-r.top], true</span></span>
+<span id="L202"><span class="lineNum">     202</span>              : }</span>
+<span id="L203"><span class="lineNum">     203</span>              : </span>
+<span id="L204"><span class="lineNum">     204</span>              : // trunkSpan は行 y で幹線が通る列の範囲を返す。幹線は南の縁を行 y+1 の北の列で越え、行の中で東西へ進み、北の縁を行 y の列で越える</span>
+<span id="L205"><span class="lineNum">     205</span>              : func trunkSpan(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk) (lo, hi consts.Chunk, ok bool) {</span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">           1 :         north, ok := trunkX(raws, runSeed, y, cols, spawnRow)</span></span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">           1 :                 return 0, 0, false</span></span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaGNC">           1 :         south, _ := trunkX(raws, runSeed, y+1, cols, spawnRow)</span></span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaGNC">           1 :         return min(north, south), max(north, south), true</span></span>
+<span id="L212"><span class="lineNum">     212</span>              : }</span>
+<span id="L213"><span class="lineNum">     213</span>              : </span>
+<span id="L214"><span class="lineNum">     214</span>              : // onTrunk は幹線がチャンク c を通るかを返す</span>
+<span id="L215"><span class="lineNum">     215</span>              : func onTrunk(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) bool {</span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaGNC">           1 :         lo, hi, ok := trunkSpan(raws, runSeed, c.Y, cols, spawnRow)</span></span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaGNC">           1 :         return ok &amp;&amp; c.X &gt;= lo &amp;&amp; c.X &lt;= hi</span></span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L219"><span class="lineNum">     219</span>              : </span>
+<span id="L220"><span class="lineNum">     220</span>              : // trunkPorts は幹線がチャンク c を通るなら、道の種類 road の c の出入り口を返す。南の縁から入り、東西に曲がって、北の縁から出る</span>
+<span id="L221"><span class="lineNum">     221</span>              : func trunkPorts(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk, road rawschema.EntityID) ([]roadPort, bool) {</span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaGNC">           1 :         north, ok := trunkX(raws, runSeed, c.Y, cols, spawnRow)</span></span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaGNC">           1 :                 return nil, false</span></span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaGNC">           1 :         south, _ := trunkX(raws, runSeed, c.Y+1, cols, spawnRow)</span></span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaGNC">           1 :         if c.X &lt; min(north, south) || c.X &gt; max(north, south) {</span></span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaGNC">           1 :                 return nil, false</span></span>
+<span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L230"><span class="lineNum">     230</span> <span class="tlaGNC">           1 :         var ports []roadPort</span></span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">           1 :         if c.X == north {</span></span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaGNC">           1 :                 ports = append(ports, roadPort{dir: RoadN, road: road})</span></span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">           1 :         if c.X == south {</span></span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">           1 :                 ports = append(ports, roadPort{dir: RoadS, road: road})</span></span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">           1 :         if c.X &gt; min(north, south) {</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           1 :                 ports = append(ports, roadPort{dir: RoadW, road: road})</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">           1 :         if c.X &lt; max(north, south) {</span></span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">           1 :                 ports = append(ports, roadPort{dir: RoadE, road: road})</span></span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">           1 :         return ports, true</span></span>
+<span id="L244"><span class="lineNum">     244</span>              : }</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com//linux-test-project/lcov" target="_parent">LCOV version 2.0-1</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

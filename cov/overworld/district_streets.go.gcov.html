@@ -1,0 +1,251 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - coverage.lcov - overworld/district_streets.go</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory overworld">overworld</a> - district_streets.go</td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">coverage.lcov</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">97.2&nbsp;%</td>
+            <td class="headerCovTableEntry">108</td>
+            <td class="headerCovTableEntry">105</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-12-06 13:16:32</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">-</td>
+            <td class="headerCovTableEntry">0</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : package overworld</span>
+<span id="L2"><span class="lineNum">       2</span>              : </span>
+<span id="L3"><span class="lineNum">       3</span>              : import (</span>
+<span id="L4"><span class="lineNum">       4</span>              :         &quot;math/rand/v2&quot;</span>
+<span id="L5"><span class="lineNum">       5</span>              :         &quot;slices&quot;</span>
+<span id="L6"><span class="lineNum">       6</span>              : </span>
+<span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
+<span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
+<span id="L9"><span class="lineNum">       9</span>              : )</span>
+<span id="L10"><span class="lineNum">      10</span>              : </span>
+<span id="L11"><span class="lineNum">      11</span>              : // streetBand は区域の中のチャンク l の北か西の帯。west が偽なら北の帯</span>
+<span id="L12"><span class="lineNum">      12</span>              : type streetBand struct {</span>
+<span id="L13"><span class="lineNum">      13</span>              :         l    consts.Coord[consts.Chunk]</span>
+<span id="L14"><span class="lineNum">      14</span>              :         west bool</span>
+<span id="L15"><span class="lineNum">      15</span>              : }</span>
+<span id="L16"><span class="lineNum">      16</span>              : </span>
+<span id="L17"><span class="lineNum">      17</span>              : // ends は帯の両端の角を返す。角 (x, y) はチャンク (x, y) の北西の隅</span>
+<span id="L18"><span class="lineNum">      18</span>              : func (b streetBand) ends() [2]consts.Coord[consts.Chunk] {</span>
+<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 :         if b.west {</span></span>
+<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :                 return [2]consts.Coord[consts.Chunk]{b.l, b.l.Add(consts.Coord[consts.Chunk]{Y: 1})}</span></span>
+<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         return [2]consts.Coord[consts.Chunk]{b.l, b.l.Add(consts.Coord[consts.Chunk]{X: 1})}</span></span>
+<span id="L23"><span class="lineNum">      23</span>              : }</span>
+<span id="L24"><span class="lineNum">      24</span>              : </span>
+<span id="L25"><span class="lineNum">      25</span>              : // districtStreets は区域の中で街路にする帯。all なら全ての帯を街路にする</span>
+<span id="L26"><span class="lineNum">      26</span>              : type districtStreets struct {</span>
+<span id="L27"><span class="lineNum">      27</span>              :         all   bool</span>
+<span id="L28"><span class="lineNum">      28</span>              :         bands map[streetBand]bool</span>
+<span id="L29"><span class="lineNum">      29</span>              : }</span>
+<span id="L30"><span class="lineNum">      30</span>              : </span>
+<span id="L31"><span class="lineNum">      31</span>              : // has は帯 b が街路かを返す</span>
+<span id="L32"><span class="lineNum">      32</span>              : func (s districtStreets) has(b streetBand) bool {</span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :         return s.all || s.bands[b]</span></span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L35"><span class="lineNum">      35</span>              : </span>
+<span id="L36"><span class="lineNum">      36</span>              : // chunkBands はチャンク l の北西の隅に集まる4本の帯のうち、街路のものを返す</span>
+<span id="L37"><span class="lineNum">      37</span>              : func (s districtStreets) chunkBands(l consts.Coord[consts.Chunk]) chunkStreetBands {</span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         return chunkStreetBands{</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                 north:     s.has(streetBand{l: l}),</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :                 west:      s.has(streetBand{l: l, west: true}),</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :                 westNorth: s.has(streetBand{l: l.Add(consts.Coord[consts.Chunk]{X: -1})}),</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :                 northWest: s.has(streetBand{l: l.Add(consts.Coord[consts.Chunk]{Y: -1}), west: true}),</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L44"><span class="lineNum">      44</span>              : }</span>
+<span id="L45"><span class="lineNum">      45</span>              : </span>
+<span id="L46"><span class="lineNum">      46</span>              : // chunkStreetBands はチャンクの北西の隅に集まる4本の帯のうち、街路のもの</span>
+<span id="L47"><span class="lineNum">      47</span>              : type chunkStreetBands struct {</span>
+<span id="L48"><span class="lineNum">      48</span>              :         north     bool // このチャンクの北の帯</span>
+<span id="L49"><span class="lineNum">      49</span>              :         west      bool // このチャンクの西の帯</span>
+<span id="L50"><span class="lineNum">      50</span>              :         westNorth bool // 西のチャンクの北の帯。このチャンクの北西の隅へ西から来る</span>
+<span id="L51"><span class="lineNum">      51</span>              :         northWest bool // 北のチャンクの西の帯。このチャンクの北西の隅へ北から来る</span>
+<span id="L52"><span class="lineNum">      52</span>              : }</span>
+<span id="L53"><span class="lineNum">      53</span>              : </span>
+<span id="L54"><span class="lineNum">      54</span>              : // allStreetBands は全ての帯を街路にする</span>
+<span id="L55"><span class="lineNum">      55</span>              : var allStreetBands = chunkStreetBands{north: true, west: true, westNorth: true, northWest: true}</span>
+<span id="L56"><span class="lineNum">      56</span>              : </span>
+<span id="L57"><span class="lineNum">      57</span>              : // streetsOf は区域 r の街路を、区域を埋めた区画 lots から決める。格子の並べ方なら全ての帯を街路にする。</span>
+<span id="L58"><span class="lineNum">      58</span>              : // つなぐ並べ方では北の門の帯から始め、南の門の帯と、区画の入口の前の北の帯までを、区画の順を乱数で混ぜて</span>
+<span id="L59"><span class="lineNum">      59</span>              : // 1つずつ網から最短でつなぐ。使わない帯は下地のまま残り、街路は格子にならない</span>
+<span id="L60"><span class="lineNum">      60</span>              : func streetsOf(r districtSite, lots []buildingLot) districtStreets {</span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :         if r.kind.StreetLayout == nil || *r.kind.StreetLayout != rawschema.StreetLayoutConnected {</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :                 return districtStreets{all: true}</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :         s := districtStreets{bands: map[streetBand]bool{}}</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :         owner := map[consts.Coord[consts.Chunk]]int{}</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :         for i, b := range lots {</span></span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :                 for dy := range b.h {</span></span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :                         for dx := range b.w {</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :                                 owner[b.anchor.Add(consts.Coord[consts.Chunk]{X: dx, Y: dy})] = i</span></span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L71"><span class="lineNum">      71</span>              :                 }</span>
+<span id="L72"><span class="lineNum">      72</span>              :         }</span>
+<span id="L73"><span class="lineNum">      73</span>              :         // 帯は、帯を持つチャンクが区画に入り、帯の向こうが同じ区画でないときだけ使える。同じ区画の中の帯は建物の中になる</span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :         usable := func(b streetBand) bool {</span></span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :                 i, ok := owner[b.l]</span></span>
+<span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :                 if !ok {</span></span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">           1 :                         return false</span></span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :                 n := b.l.Add(consts.Coord[consts.Chunk]{Y: -1})</span></span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 :                 if b.west {</span></span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :                         n = b.l.Add(consts.Coord[consts.Chunk]{X: -1})</span></span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">           1 :                 j, ok := owner[n]</span></span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :                 return !ok || i != j</span></span>
+<span id="L85"><span class="lineNum">      85</span>              :         }</span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">           1 :         reached := map[consts.Coord[consts.Chunk]]bool{}</span></span>
+<span id="L87"><span class="lineNum">      87</span> <span class="tlaGNC">           1 :         connect := func(t streetBand) {</span></span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">           1 :                 if !usable(t) {</span></span>
+<span id="L89"><span class="lineNum">      89</span> <span class="tlaUNC">           0 :                         return</span></span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">           1 :                 for _, b := range streetPath(reached, t, usable) {</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">           1 :                         s.bands[b] = true</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">           1 :                         for _, c := range b.ends() {</span></span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">           1 :                                 reached[c] = true</span></span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L96"><span class="lineNum">      96</span>              :                 }</span>
+<span id="L97"><span class="lineNum">      97</span>              :         }</span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaGNC">           1 :         north, south := gateColumns(r, lots)</span></span>
+<span id="L99"><span class="lineNum">      99</span> <span class="tlaGNC">           1 :         gate := streetBand{l: consts.Coord[consts.Chunk]{X: north - r.anchor.X}, west: true}</span></span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">           1 :         connect(gate)</span></span>
+<span id="L101"><span class="lineNum">     101</span> <span class="tlaGNC">           1 :         // 北の門の街路は区域の外の道へ続く。外の帯も街路として数え、門の隅を行き止まりの歩道で塞がない</span></span>
+<span id="L102"><span class="lineNum">     102</span> <span class="tlaGNC">           1 :         if s.bands[gate] {</span></span>
+<span id="L103"><span class="lineNum">     103</span> <span class="tlaGNC">           1 :                 s.bands[streetBand{l: gate.l.Add(consts.Coord[consts.Chunk]{Y: -1}), west: true}] = true</span></span>
+<span id="L104"><span class="lineNum">     104</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L105"><span class="lineNum">     105</span> <span class="tlaGNC">           1 :         connect(streetBand{l: consts.Coord[consts.Chunk]{X: south - r.anchor.X, Y: r.h - 1}, west: true})</span></span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaGNC">           1 :         // ストリーム識別子 0x4 は街路をつなぐ区画の順</span></span>
+<span id="L107"><span class="lineNum">     107</span> <span class="tlaGNC">           1 :         rng := rand.New(rand.NewPCG(r.seed, 0x4))</span></span>
+<span id="L108"><span class="lineNum">     108</span> <span class="tlaGNC">           1 :         for _, i := range rng.Perm(len(lots)) {</span></span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">           1 :                 connect(streetBand{l: lots[i].anchor.Add(lots[i].entrance())})</span></span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 :         return s</span></span>
+<span id="L112"><span class="lineNum">     112</span>              : }</span>
+<span id="L113"><span class="lineNum">     113</span>              : </span>
+<span id="L114"><span class="lineNum">     114</span>              : // streetPath は網の角 reached から帯 t までを最短でつなぐ帯の列を返す。最後の帯が t になる。網がまだ空なら t だけを返し、</span>
+<span id="L115"><span class="lineNum">     115</span>              : // つなげなければ nil を返す。角を節、使える帯を辺にして、網の角から幅優先で広げる</span>
+<span id="L116"><span class="lineNum">     116</span>              : func streetPath(reached map[consts.Coord[consts.Chunk]]bool, t streetBand, usable func(streetBand) bool) []streetBand {</span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">           1 :         ends := t.ends()</span></span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">           1 :         if len(reached) == 0 || reached[ends[0]] || reached[ends[1]] {</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :                 return []streetBand{t}</span></span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :         type step struct {</span></span>
+<span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 :                 from consts.Coord[consts.Chunk]</span></span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">           1 :                 band streetBand</span></span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           1 :         prev := map[consts.Coord[consts.Chunk]]step{}</span></span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">           1 :         queue := make([]consts.Coord[consts.Chunk], 0, len(reached))</span></span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">           1 :         for c := range reached {</span></span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">           1 :                 queue = append(queue, c)</span></span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L130"><span class="lineNum">     130</span>              :         // map の順は揺れるので、北から、同じ行なら西から並べて経路を決める</span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :         slices.SortFunc(queue, func(a, b consts.Coord[consts.Chunk]) int {</span></span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">           1 :                 if a.Y != b.Y {</span></span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">           1 :                         return int(a.Y - b.Y)</span></span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">           1 :                 return int(a.X - b.X)</span></span>
+<span id="L136"><span class="lineNum">     136</span>              :         })</span>
+<span id="L137"><span class="lineNum">     137</span> <span class="tlaGNC">           1 :         seen := map[consts.Coord[consts.Chunk]]bool{}</span></span>
+<span id="L138"><span class="lineNum">     138</span> <span class="tlaGNC">           1 :         for _, c := range queue {</span></span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">           1 :                 seen[c] = true</span></span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :         for len(queue) &gt; 0 {</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 :                 c := queue[0]</span></span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">           1 :                 queue = queue[1:]</span></span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">           1 :                 if c == ends[0] || c == ends[1] {</span></span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 :                         path := []streetBand{t}</span></span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">           1 :                         for at := c; !reached[at]; at = prev[at].from {</span></span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">           1 :                                 path = append(path, prev[at].band)</span></span>
+<span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 :                         slices.Reverse(path)</span></span>
+<span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">           1 :                         return path</span></span>
+<span id="L151"><span class="lineNum">     151</span>              :                 }</span>
+<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">           1 :                 for _, b := range []streetBand{</span></span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">           1 :                         {l: c},</span></span>
+<span id="L154"><span class="lineNum">     154</span> <span class="tlaGNC">           1 :                         {l: c, west: true},</span></span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">           1 :                         {l: c.Add(consts.Coord[consts.Chunk]{X: -1})},</span></span>
+<span id="L156"><span class="lineNum">     156</span> <span class="tlaGNC">           1 :                         {l: c.Add(consts.Coord[consts.Chunk]{Y: -1}), west: true},</span></span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">           1 :                 } {</span></span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           1 :                         if !usable(b) {</span></span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L160"><span class="lineNum">     160</span>              :                         }</span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">           1 :                         e := b.ends()</span></span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">           1 :                         n := e[0]</span></span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">           1 :                         if n == c {</span></span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           1 :                                 n = e[1]</span></span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :                         if seen[n] {</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L168"><span class="lineNum">     168</span>              :                         }</span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">           1 :                         seen[n] = true</span></span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">           1 :                         prev[n] = step{from: c, band: b}</span></span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">           1 :                         queue = append(queue, n)</span></span>
+<span id="L172"><span class="lineNum">     172</span>              :                 }</span>
+<span id="L173"><span class="lineNum">     173</span>              :         }</span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaUNC">           0 :         return nil</span></span>
+<span id="L175"><span class="lineNum">     175</span>              : }</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com//linux-test-project/lcov" target="_parent">LCOV version 2.0-1</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

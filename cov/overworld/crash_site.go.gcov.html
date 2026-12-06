@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-06 09:20:06</td>
+            <td class="headerValue">2026-12-06 13:16:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -77,15 +77,15 @@
 <span id="L15"><span class="lineNum">      15</span> <span class="tlaGNC">           1 :         return consts.Coord[consts.Chunk]{X: cols / 2, Y: spawnRow}</span></span>
 <span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L17"><span class="lineNum">      17</span>              : </span>
-<span id="L18"><span class="lineNum">      18</span>              : // crashSiteAt は開始チャンク c に置く墜落現場の施設の id を、候補の重みで引く</span>
-<span id="L19"><span class="lineNum">      19</span>              : func crashSiteAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk]) string {</span>
+<span id="L18"><span class="lineNum">      18</span>              : // crashSiteAt は開始チャンク c に置く墜落現場の行を、候補の重みで引く</span>
+<span id="L19"><span class="lineNum">      19</span>              : func crashSiteAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk]) rawschema.CrashSite {</span>
 <span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :         sites := raw.PtrSlice(raws.CrashSites)</span></span>
 <span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           2 :         i, ok := consts.Pick(consts.HashRoll(consts.Mix2D(runSeed^crashSiteSalt, c.X, c.Y)), sites, func(s rawschema.CrashSite) float64 { return float64(s.Weight) })</span></span>
 <span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
 <span id="L23"><span class="lineNum">      23</span>              :                 // スキーマが重みを1以上に縛り、TestRealData_HasCrashSites が実 raw の候補の存在を固定する</span>
 <span id="L24"><span class="lineNum">      24</span> <span class="tlaUNC">           0 :                 panic(&quot;crashSiteAt: no crash site to pick&quot;)</span></span>
 <span id="L25"><span class="lineNum">      25</span>              :         }</span>
-<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         return sites[i].Id</span></span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         return sites[i]</span></span>
 <span id="L27"><span class="lineNum">      27</span>              : }</span>
 <span id="L28"><span class="lineNum">      28</span>              : </span>
 <span id="L29"><span class="lineNum">      29</span>              : // crashSiteFeature は宇宙船が墜落した開始の現場の feature 実装</span>
@@ -102,7 +102,7 @@
 <span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L41"><span class="lineNum">      41</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;failed to load facility templates: %w&quot;, err)</span></span>
 <span id="L42"><span class="lineNum">      42</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         fac := crashSiteAt(raws, runSeed, c)</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         fac := crashSiteAt(raws, runSeed, c).Id</span></span>
 <span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         seed := consts.Mix2D(runSeed^crashSiteSalt, c.X, c.Y)</span></span>
 <span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         _, cells, err := loader.FacilityChunk(fac, seed)</span></span>
 <span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>

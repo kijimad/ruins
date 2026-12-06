@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryHi">96.9&nbsp;%</td>
-            <td class="headerCovTableEntry">65</td>
-            <td class="headerCovTableEntry">63</td>
+            <td class="headerCovTableEntryHi">97.0&nbsp;%</td>
+            <td class="headerCovTableEntry">66</td>
+            <td class="headerCovTableEntry">64</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-06 09:20:06</td>
+            <td class="headerValue">2026-12-06 13:16:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -139,14 +139,14 @@
 <span id="L77"><span class="lineNum">      77</span>              : // 段階の写しで、その段階までに置いた所だけを見せる。予約は集落を置くまで見せるので、最後の段階は俯瞰図と同じになる。</span>
 <span id="L78"><span class="lineNum">      78</span>              : // 写しが持つのは置いた種類と道と予約だけなので、後の段階が前の段階の置いた所を書き換えると、写しは途中の状態を表さない</span>
 <span id="L79"><span class="lineNum">      79</span>              : func MapSnapshots(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk) []MapSnapshot {</span>
-<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 :         road, ok := roadRow(raws)</span></span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 :         network, ok := roadNetworkOf(raws)</span></span>
 <span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
 <span id="L82"><span class="lineNum">      82</span> <span class="tlaUNC">           0 :                 return nil</span></span>
 <span id="L83"><span class="lineNum">      83</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :         rows := consts.Chunk(road.SpanRows)</span></span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :         rows := consts.Chunk(network.SpanRows)</span></span>
 <span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">           1 :         k := consts.FloorDiv(y, rows)</span></span>
 <span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">           1 :         rec := &amp;mapRecorder{}</span></span>
-<span id="L87"><span class="lineNum">      87</span> <span class="tlaGNC">           1 :         plan := planSpan(raws, runSeed, road, k, cols, spawnRow, rec)</span></span>
+<span id="L87"><span class="lineNum">      87</span> <span class="tlaGNC">           1 :         plan := planSpan(raws, runSeed, network, k, cols, spawnRow, rec)</span></span>
 <span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">           1 :         rec.place(&quot;landmarks&quot;, plan, chunkLandmark)</span></span>
 <span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L90"><span class="lineNum">      90</span>              :         // finished は完成した地図のチャンクの種類と記号。段階の写しはこのうち見せる所を選ぶだけ</span>
@@ -165,7 +165,7 @@
 <span id="L103"><span class="lineNum">     103</span>              :         }</span>
 <span id="L104"><span class="lineNum">     104</span>              : </span>
 <span id="L105"><span class="lineNum">     105</span> <span class="tlaGNC">           1 :         colorOf := glyphColorMap(raws)</span></span>
-<span id="L106"><span class="lineNum">     106</span> <span class="tlaGNC">           1 :         wasteland := chunkGlyph(raws, rawschema.Wasteland)</span></span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaGNC">           1 :         wasteland := chunkGlyph(raws, rawschema.GlyphChunkWasteland)</span></span>
 <span id="L107"><span class="lineNum">     107</span> <span class="tlaGNC">           1 :         out := make([]MapSnapshot, 0, len(rec.snapshots))</span></span>
 <span id="L108"><span class="lineNum">     108</span> <span class="tlaGNC">           1 :         for _, s := range rec.snapshots {</span></span>
 <span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">           1 :                 cells := make([][]MacroCell, rows)</span></span>
@@ -176,22 +176,25 @@
 <span id="L114"><span class="lineNum">     114</span> <span class="tlaGNC">           1 :                                 f := done[cy][x]</span></span>
 <span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">           1 :                                 glyph := wasteland</span></span>
 <span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">           1 :                                 switch {</span></span>
-<span id="L117"><span class="lineNum">     117</span>              :                                 case f.kind != chunkRoad &amp;&amp; s.placed[f.kind]:</span>
-<span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">           1 :                                         glyph = f.glyph</span></span>
-<span id="L119"><span class="lineNum">     119</span>              :                                 case s.reserved[c] &amp;&amp; s.roads[c] == nil &amp;&amp; !s.placed[chunkSettlement]:</span>
-<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :                                         glyph = reservedGlyph</span></span>
-<span id="L121"><span class="lineNum">     121</span>              :                                 }</span>
-<span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 :                                 col, hasCol := colorOf[glyph]</span></span>
-<span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">           1 :                                 cells[cy][x] = MacroCell{Glyph: glyph, Color: col, HasColor: hasCol, Discovered: true, Road: portDirs(s.roads[c])}</span></span>
-<span id="L124"><span class="lineNum">     124</span>              :                         }</span>
-<span id="L125"><span class="lineNum">     125</span>              :                 }</span>
-<span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">           1 :                 out = append(out, MapSnapshot{Label: s.label, View: MacroView{Cells: cells}})</span></span>
-<span id="L127"><span class="lineNum">     127</span>              :         }</span>
-<span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">           1 :         return out</span></span>
-<span id="L129"><span class="lineNum">     129</span>              : }</span>
-<span id="L130"><span class="lineNum">     130</span>              : </span>
-<span id="L131"><span class="lineNum">     131</span>              : // reservedGlyph は途中経過の俯瞰図で、行き先の前に予約したチャンクを示す記号</span>
-<span id="L132"><span class="lineNum">     132</span>              : const reservedGlyph = '+'</span>
+<span id="L117"><span class="lineNum">     117</span>              :                                 // 下地の地形は道と区域より先に決まるので、どの段階の写しにも出す</span>
+<span id="L118"><span class="lineNum">     118</span>              :                                 case f.kind == chunkWasteland:</span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :                                         glyph = f.glyph</span></span>
+<span id="L120"><span class="lineNum">     120</span>              :                                 case f.kind != chunkRoad &amp;&amp; s.placed[f.kind]:</span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :                                         glyph = f.glyph</span></span>
+<span id="L122"><span class="lineNum">     122</span>              :                                 case s.reserved[c] &amp;&amp; s.roads[c] == nil &amp;&amp; !s.placed[chunkSettlement]:</span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">           1 :                                         glyph = reservedGlyph</span></span>
+<span id="L124"><span class="lineNum">     124</span>              :                                 }</span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           1 :                                 col, hasCol := colorOf[glyph]</span></span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">           1 :                                 cells[cy][x] = MacroCell{Glyph: glyph, Color: col, HasColor: hasCol, Discovered: true, Road: portDirs(s.roads[c])}</span></span>
+<span id="L127"><span class="lineNum">     127</span>              :                         }</span>
+<span id="L128"><span class="lineNum">     128</span>              :                 }</span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">           1 :                 out = append(out, MapSnapshot{Label: s.label, View: MacroView{Cells: cells}})</span></span>
+<span id="L130"><span class="lineNum">     130</span>              :         }</span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :         return out</span></span>
+<span id="L132"><span class="lineNum">     132</span>              : }</span>
+<span id="L133"><span class="lineNum">     133</span>              : </span>
+<span id="L134"><span class="lineNum">     134</span>              : // reservedGlyph は途中経過の俯瞰図で、行き先の前に予約したチャンクを示す記号</span>
+<span id="L135"><span class="lineNum">     135</span>              : const reservedGlyph = '+'</span>
         </pre>
               </td>
             </tr>

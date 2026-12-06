@@ -1,0 +1,161 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - coverage.lcov - overworld/terrain.go</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory overworld">overworld</a> - terrain.go</td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">coverage.lcov</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">34</td>
+            <td class="headerCovTableEntry">34</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-12-06 13:16:32</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">-</td>
+            <td class="headerCovTableEntry">0</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : package overworld</span>
+<span id="L2"><span class="lineNum">       2</span>              : </span>
+<span id="L3"><span class="lineNum">       3</span>              : import (</span>
+<span id="L4"><span class="lineNum">       4</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
+<span id="L5"><span class="lineNum">       5</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
+<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/world/query&quot;</span>
+<span id="L7"><span class="lineNum">       7</span>              : )</span>
+<span id="L8"><span class="lineNum">       8</span>              : </span>
+<span id="L9"><span class="lineNum">       9</span>              : // 下地の地形は、区域や道より先に、位置だけから決まる森と湖。リージョンの行が閾値と描き方を持つ。</span>
+<span id="L10"><span class="lineNum">      10</span>              : // 幹線は生の地形を見て引き、湖のチャンクのうち幹線が通るものは陸に戻す。区域と道と描画は、幹線を通した後の地形を見る</span>
+<span id="L11"><span class="lineNum">      11</span>              : </span>
+<span id="L12"><span class="lineNum">      12</span>              : // terrainKind はチャンクの下地の地形。実体は文字列で、%v やテスト失敗の出力に種別名が出る</span>
+<span id="L13"><span class="lineNum">      13</span>              : type terrainKind string</span>
+<span id="L14"><span class="lineNum">      14</span>              : </span>
+<span id="L15"><span class="lineNum">      15</span>              : const (</span>
+<span id="L16"><span class="lineNum">      16</span>              :         terrainOpen   terrainKind = &quot;open&quot;</span>
+<span id="L17"><span class="lineNum">      17</span>              :         terrainForest terrainKind = &quot;forest&quot;</span>
+<span id="L18"><span class="lineNum">      18</span>              :         terrainLake   terrainKind = &quot;lake&quot;</span>
+<span id="L19"><span class="lineNum">      19</span>              : )</span>
+<span id="L20"><span class="lineNum">      20</span>              : </span>
+<span id="L21"><span class="lineNum">      21</span>              : const (</span>
+<span id="L22"><span class="lineNum">      22</span>              :         // forestNoiseChannel と lakeNoiseChannel は森と湖のノイズを他の抽選と無相関にするハッシュチャネル</span>
+<span id="L23"><span class="lineNum">      23</span>              :         forestNoiseChannel uint64 = 0x666f726573745f6e // &quot;forest_n&quot;</span>
+<span id="L24"><span class="lineNum">      24</span>              :         lakeNoiseChannel   uint64 = 0x6c616b655f6e7a   // &quot;lake_nz&quot;</span>
+<span id="L25"><span class="lineNum">      25</span>              :         // forestCell と lakeCell は森と湖のノイズの格子の間隔。チャンク数。塊の大きさの目安になる</span>
+<span id="L26"><span class="lineNum">      26</span>              :         forestCell = 4.0</span>
+<span id="L27"><span class="lineNum">      27</span>              :         lakeCell   = 3.0</span>
+<span id="L28"><span class="lineNum">      28</span>              :         // terrainSpawnClear は開始チャンクから下地の地形を置かない範囲。チェビシェフ距離のチャンク数。墜落現場の周りを開けておく</span>
+<span id="L29"><span class="lineNum">      29</span>              :         terrainSpawnClear consts.Chunk = 2</span>
+<span id="L30"><span class="lineNum">      30</span>              : )</span>
+<span id="L31"><span class="lineNum">      31</span>              : </span>
+<span id="L32"><span class="lineNum">      32</span>              : // rawTerrainAt は幹線を通す前のチャンク c の地形と、c の行が属するリージョンを返す。湖を森より先に見る。</span>
+<span id="L33"><span class="lineNum">      33</span>              : // リージョンの表が無い raws では地形を置かない</span>
+<span id="L34"><span class="lineNum">      34</span>              : func rawTerrainAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (terrainKind, *rawschema.Region) {</span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         reg := query.RegionsOf(raws, runSeed).At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, c.Y)))</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :         if reg == nil {</span></span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :                 return terrainOpen, nil</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         s := spawnChunkOf(cols, spawnRow)</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         if max(abs(c.X-s.X), abs(c.Y-s.Y)) &lt;= terrainSpawnClear {</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :                 return terrainOpen, reg</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L43"><span class="lineNum">      43</span>              :         // チャンクの真ん中で測る</span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         x, y := float64(c.X)+0.5, float64(c.Y)+0.5</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         if reg.Lake != nil &amp;&amp; lakeField(runSeed, x, y) &gt; reg.Lake.Threshold {</span></span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :                 return terrainLake, reg</span></span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         if reg.Forest != nil &amp;&amp; noiseAt(runSeed^forestNoiseChannel, x/forestCell, y/forestCell) &gt; reg.Forest.Threshold {</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :                 return terrainForest, reg</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :         return terrainOpen, reg</span></span>
+<span id="L52"><span class="lineNum">      52</span>              : }</span>
+<span id="L53"><span class="lineNum">      53</span>              : </span>
+<span id="L54"><span class="lineNum">      54</span>              : // lakeField は湖のノイズを、チャンクの単位で測った位置 (x, y) で返す。チャンクの真ん中で閾値を超えれば湖のチャンクになり、</span>
+<span id="L55"><span class="lineNum">      55</span>              : // 湖の岸はタイルの細かさで測った同じノイズの等高線になる</span>
+<span id="L56"><span class="lineNum">      56</span>              : func lakeField(runSeed uint64, x, y float64) float64 {</span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :         return noiseAt(runSeed^lakeNoiseChannel, x/lakeCell, y/lakeCell)</span></span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L59"><span class="lineNum">      59</span>              : </span>
+<span id="L60"><span class="lineNum">      60</span>              : // terrainAt は幹線を通した後のチャンク c の地形と、c の行が属するリージョンを返す。幹線の通る湖のチャンクは陸にする</span>
+<span id="L61"><span class="lineNum">      61</span>              : func terrainAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (terrainKind, *rawschema.Region) {</span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :         t, reg := rawTerrainAt(raws, runSeed, c, cols, spawnRow)</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :         if t == terrainLake &amp;&amp; onTrunk(raws, runSeed, c, cols, spawnRow) {</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :                 return terrainOpen, reg</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :         return t, reg</span></span>
+<span id="L67"><span class="lineNum">      67</span>              : }</span>
+<span id="L68"><span class="lineNum">      68</span>              : </span>
+<span id="L69"><span class="lineNum">      69</span>              : // isLake は c が道の計画で見る湖のチャンクかを返す。区域と集落は置かず、道はほかに回り込めないときだけ通す</span>
+<span id="L70"><span class="lineNum">      70</span>              : func isLake(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) bool {</span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :         t, _ := terrainAt(raws, runSeed, c, cols, spawnRow)</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :         return t == terrainLake</span></span>
+<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L74"><span class="lineNum">      74</span>              : </span>
+<span id="L75"><span class="lineNum">      75</span>              : // shownTerrainAt は描くチャンク c の地形と、c の行が属するリージョンを返す。道が通る湖のチャンクは堤として陸に描く</span>
+<span id="L76"><span class="lineNum">      76</span>              : func shownTerrainAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (terrainKind, *rawschema.Region) {</span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">           1 :         t, reg := terrainAt(raws, runSeed, c, cols, spawnRow)</span></span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :         if t != terrainLake {</span></span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :                 return t, reg</span></span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :         if _, road := planAt(raws, runSeed, c.Y, cols, spawnRow).roads[c]; road {</span></span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           1 :                 return terrainOpen, reg</span></span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :         return t, reg</span></span>
+<span id="L85"><span class="lineNum">      85</span>              : }</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com//linux-test-project/lcov" target="_parent">LCOV version 2.0-1</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>
