@@ -18,8 +18,6 @@ import (
 type district struct {
 	row  *rawschema.District
 	salt uint64
-	// trunk は幹線があるか。道の表の無い raws には幹線が無く、区域を幹線の脇へ寄せない
-	trunk bool
 }
 
 // districtSite は区域の1つの当選。左上 anchor から東と南へ w×h チャンク広がる
@@ -71,7 +69,7 @@ func districtsFrom(raws rawschema.Raws) []district {
 	for i := range rows {
 		h := fnv.New64a()
 		_, _ = h.Write([]byte(rows[i].Id))
-		out[i] = district{row: &rows[i], salt: districtSalt ^ h.Sum64(), trunk: raws.RoadNetwork != nil}
+		out[i] = district{row: &rows[i], salt: districtSalt ^ h.Sum64()}
 	}
 	if len(districtsCache) >= districtsCacheLimit {
 		clear(districtsCache)
@@ -149,18 +147,26 @@ func (d district) drawSlot(runSeed uint64, ry, cols consts.Chunk) districtSite {
 type siteFinder struct {
 	ds       []district
 	plan     query.RegionPlan
+	regions  *[]rawschema.Region
 	runSeed  uint64
 	cols     consts.Chunk
 	spawnRow consts.Chunk
+	// trunk は幹線があるか。道の網の表の無い raws には幹線が無く、区域を幹線の脇へ寄せない
+	trunk bool
 }
 
 // newSiteFinder は raws の区域を引く siteFinder を作る
 func newSiteFinder(raws rawschema.Raws, runSeed uint64, cols, spawnRow consts.Chunk) siteFinder {
-	return siteFinder{ds: districtsFrom(raws), plan: query.RegionsOf(raws, runSeed), runSeed: runSeed, cols: cols, spawnRow: spawnRow}
+	return siteFinder{
+		ds: districtsFrom(raws), plan: query.RegionsOf(raws, runSeed), regions: raws.Regions,
+		runSeed: runSeed, cols: cols, spawnRow: spawnRow, trunk: raws.RoadNetwork != nil,
+	}
 }
 
+// siteKey は寄せた区域を覚える鍵。寄せ方は先の種類の区域が出るかに依るので、出るかを決めるリージョンの表も鍵に入れる
 type siteKey struct {
 	slotKey
+	regions  *[]rawschema.Region
 	spawnRow consts.Chunk
 }
 
@@ -175,10 +181,10 @@ var (
 func (q siteFinder) site(i int, ry consts.Chunk) districtSite {
 	d := q.ds[i]
 	base := d.slotIn(q.runSeed, ry, q.cols)
-	if !d.trunk {
+	if !q.trunk {
 		return base
 	}
-	key := siteKey{slotKey: slotKey{row: d.row, salt: d.salt, runSeed: q.runSeed, ry: ry, cols: q.cols}, spawnRow: q.spawnRow}
+	key := siteKey{slotKey: slotKey{row: d.row, salt: d.salt, runSeed: q.runSeed, ry: ry, cols: q.cols}, regions: q.regions, spawnRow: q.spawnRow}
 	sitesMu.Lock()
 	r, ok := sitesCache[key]
 	sitesMu.Unlock()

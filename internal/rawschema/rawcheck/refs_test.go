@@ -191,6 +191,10 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"道のタイル", func(r *rawschema.Raws) { (*r.Roads)[0].Tile = "none" }, "roads.0.tile_ref"},
 		{"道の歩道のタイル", func(r *rawschema.Raws) { (*r.Roads)[0].Sidewalk.Tile = "none" }, "roads.0.sidewalk.tile_ref"},
 		{"道の両側の歩道が車道を残さない", func(r *rawschema.Raws) { (*r.Roads)[0].Sidewalk.Width = 2 }, "roads.0.sidewalk_fits"},
+		{"道の歩道が中央線の列を食う", func(r *rawschema.Raws) {
+			(*r.Roads)[0].Width = 4
+			(*r.Roads)[0].CenterLine = &rawschema.StreetCenterLine{North: "floor", East: "floor", South: "floor", West: "floor"}
+		}, "roads.0.centerLine_onRoadway"},
 		{"幹線の道", func(r *rawschema.Raws) { r.RoadNetwork.Trunk = "none" }, "roadNetwork.trunk_ref"},
 		{"区域へ向かう道", func(r *rawschema.Raws) { (*r.Districts)[0].Road = new(rawschema.EntityID("none")) }, "districts.0.road_ref"},
 		{"集落へ向かう道", func(r *rawschema.Raws) { (*r.Settlements)[0].Road = new(rawschema.EntityID("none")) }, "settlements.0.road_ref"},

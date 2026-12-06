@@ -420,3 +420,32 @@ func TestDistrict_slotIn_実データの全区域で覚えた枠は引いた区�
 		}
 	}
 }
+
+// TestSiteFinder_同じ区域の表でも道の網とリージョンの表が違えば寄せ方を引き直す は、区域の表を共有した raws で、
+// 道の網を外せば幹線の脇へ寄せず、リージョンの表を外せば先の種類の区域の出方が変わって寄せ方も変わることを固定する。
+// 覚えた区域の鍵がこれらを含まなければ、先に引いた結果が使い回されて落ちる
+func TestSiteFinder_同じ区域の表でも道の網とリージョンの表が違えば寄せ方を引き直す(t *testing.T) {
+	t.Parallel()
+
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
+	ds := districtsFrom(raws)
+	withoutNetwork, withoutRegions := raws, raws
+	withoutNetwork.RoadNetwork = nil
+	withoutRegions.Regions = nil
+	var moved, regionsMatter bool
+	for seed := uint64(1000); seed < 1020; seed++ {
+		q, qn, qr := newSiteFinder(raws, seed, cols, 0), newSiteFinder(withoutNetwork, seed, cols, 0), newSiteFinder(withoutRegions, seed, cols, 0)
+		for i := range ds {
+			for ry := consts.Chunk(-6); ry <= 0; ry++ {
+				placed := q.site(i, ry)
+				base := ds[i].slotIn(seed, ry, cols)
+				require.Equal(t, base, qn.site(i, ry), "道の網が無ければ寄せない seed=%d %s ry=%d", seed, ds[i].row.Id, ry)
+				moved = moved || placed.anchor != base.anchor
+				regionsMatter = regionsMatter || qr.site(i, ry) != placed
+			}
+		}
+	}
+	assert.True(t, moved, "前提: 道の網があれば寄せる区域がある")
+	assert.True(t, regionsMatter, "リージョンの表を外すと寄せ方の変わる区域がある")
+}

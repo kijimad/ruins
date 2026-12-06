@@ -395,3 +395,17 @@ func TestReplaceTile_単一の絵柄のタイルは添字を付けずオート�
 	}
 	assert.Equal(t, map[string]string{"asphalt": "asphalt", consts.TileNameRoad: "floor_0"}, got)
 }
+
+// TestReplaceTile_無いタイル名はエラーを返し元のタイルを残す は、raw に無いタイル名で置き換えると、元のタイルを消さずにエラーを返すことを固定する
+func TestReplaceTile_無いタイル名はエラーを返し元のタイルを残す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	tiles := map[gc.GridElement]ecs.Entity{}
+	pos := consts.Coord[consts.Tile]{}
+	before, err := replaceTile(world, tiles, pos, "asphalt")
+	require.NoError(t, err)
+
+	_, err = replaceTile(world, tiles, pos, "no_such_tile")
+	require.ErrorIs(t, err, raw.KeyNotFoundError{Key: "no_such_tile", Collection: "Tiles"})
+	assert.True(t, world.ECS.Alive(before), "元のタイルは残る")
+}

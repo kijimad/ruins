@@ -433,6 +433,11 @@ import (
 	if centerLine != _|_ {
 		centerLine_ref: [for t in [centerLine.north, centerLine.east, centerLine.south, centerLine.west] {_tileIDs[t]}] @rawgen(-)
 	}
+
+	// 中央線は真ん中の境を挟む2列に引くので、歩道がその2列を食わないようにする。食うと線を書いても描かれない
+	if centerLine != _|_ && sidewalk != _|_ {
+		centerLine_onRoadway: true & sidewalk.width < div(width, 2)-1 @rawgen(-)
+	}
 }
 
 // 道や街路の両側の歩道

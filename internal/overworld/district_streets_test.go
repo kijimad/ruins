@@ -11,24 +11,27 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestStreetsOf_つなぐ並べ方は門から全ての入口へ1つの網でつながる は、街路をつなぐ並べ方の区域で、
-// 全ての区画の入口の前の帯が街路になり、街路が北の門の帯から1つの網でつながり、格子より少ない帯で済むことを固定する
+// TestStreetsOf_つなぐ並べ方は門から全ての入口へ1つの網でつながる は、実 raw の街路をつなぐ並べ方の区域を種を変えて集め、
+// 北と南の門の帯と全ての区画の入口の前の帯が街路になり、街路が北の門の帯から1つの網でつながり、格子より少ない帯で済むことを固定する。
+// 門の帯が街路にならなければ、区域の外の道は門で行き止まりになる
 func TestStreetsOf_つなぐ並べ方は門から全ての入口へ1つの網でつながる(t *testing.T) {
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	const cols consts.Chunk = 15
 	var sites []districtSite
-	for y := consts.Chunk(-300); y <= 0 && len(sites) < 5; y++ {
-		for x := range cols {
-			r, ok := districtAt(raws, 1, consts.Coord[consts.Chunk]{X: x, Y: y}, cols, 0)
-			if !ok || r.kind.StreetLayout == nil || *r.kind.StreetLayout != rawschema.StreetLayoutConnected || r.anchor != (consts.Coord[consts.Chunk]{X: x, Y: y}) {
-				continue
+	for seed := uint64(1); seed <= 8; seed++ {
+		for y := consts.Chunk(-300); y <= 0; y++ {
+			for x := range cols {
+				r, ok := districtAt(raws, seed, consts.Coord[consts.Chunk]{X: x, Y: y}, cols, 0)
+				if !ok || r.kind.StreetLayout == nil || *r.kind.StreetLayout != rawschema.StreetLayoutConnected || r.anchor != (consts.Coord[consts.Chunk]{X: x, Y: y}) {
+					continue
+				}
+				sites = append(sites, r)
 			}
-			sites = append(sites, r)
 		}
 	}
-	require.NotEmpty(t, sites, "前提: 街路をつなぐ並べ方の区域がある")
+	require.GreaterOrEqual(t, len(sites), 20, "前提: 街路をつなぐ並べ方の区域が十分ある")
 
 	for _, r := range sites {
 		lots := lotsOf(raws, zoneCatalogFrom(raws), r, 0)
@@ -43,9 +46,10 @@ func TestStreetsOf_つなぐ並べ方は門から全ての入口へ1つの網で
 		}
 		assert.Empty(t, missing, "%s: 全ての区画の入口の前が街路", r.kind.Id)
 
-		north, _ := gateColumns(r, lots)
+		north, south := gateColumns(r, lots)
 		start := streetBand{l: consts.Coord[consts.Chunk]{X: north - r.anchor.X}, west: true}
 		require.True(t, s.has(start), "%s: 北の門の帯が街路", r.kind.Id)
+		assert.True(t, s.has(streetBand{l: consts.Coord[consts.Chunk]{X: south - r.anchor.X, Y: r.h - 1}, west: true}), "%s: 南の門の帯が街路", r.kind.Id)
 		reached := map[consts.Coord[consts.Chunk]]bool{}
 		for _, c := range start.ends() {
 			reached[c] = true

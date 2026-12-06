@@ -298,6 +298,7 @@ func connectNodes(plan *roadPlan, g spanGrid, start, nodes []planNode, rec *mapR
 		end := path[len(path)-1]
 		i := targets[end]
 		road := nodes[i].road
+		// 幹線の行き先は出入り口を持たない。幹線の出入り口は幹線を敷くときに足し終えている
 		for _, p := range attach[path[0]] {
 			if p.dir != 0 {
 				plan.addPort(path[0], p)
