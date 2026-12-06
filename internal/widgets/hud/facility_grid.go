@@ -35,7 +35,6 @@ type FacilityGridView struct {
 	CursorCol, CursorRow int
 	Title                string
 	Content              string // カーソルのマスの内容名
-	Hint                 string // カーソルのマスで押せる操作。無ければ空
 	Footer               string // 共通の操作説明
 }
 
@@ -72,11 +71,7 @@ func DrawFacilityGrid(cv uicore.Canvas, rect image.Rectangle, face text.Face, vi
 	}
 
 	cv.DrawText(image.Pt(rect.Min.X+16, rect.Max.Y-facilityContentBottomPx), view.Content, face, theme.TextPrimary)
-	footer := view.Footer
-	if view.Hint != "" {
-		footer = view.Hint + "  " + footer
-	}
-	cv.DrawText(image.Pt(rect.Min.X+16, rect.Max.Y-facilityFooterBottomPx), footer, face, theme.TextDisabled)
+	cv.DrawText(image.Pt(rect.Min.X+16, rect.Max.Y-facilityFooterBottomPx), view.Footer, face, theme.TextDisabled)
 }
 
 // facilityCellColor はマス種別ごとの下地色を返す

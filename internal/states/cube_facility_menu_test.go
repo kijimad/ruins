@@ -76,28 +76,26 @@ func TestCubeFacilityMenu_cellKindAtがマス種別を分ける(t *testing.T) {
 	assert.Equal(t, item, facility, "Used のとき装着されている設備を併せて返す")
 }
 
-func TestCubeFacilityMenu_cursorInfoが内容と操作を返す(t *testing.T) {
+func TestCubeFacilityMenu_cursorContentがマスの内容名を返す(t *testing.T) {
 	t.Parallel()
 	world, st, cube := deployedFacilityState(t)
 	base := world.Components.GridElement.Get(cube).Coord
-
-	content, hint := st.cursorInfo(world, base)
-	assert.Equal(t, query.T(world, "Cube"), content)
-	assert.Empty(t, hint, "キューブ本体に操作は無い")
-
-	content, hint = st.cursorInfo(world, base.Add(consts.Coord[consts.Tile]{X: 1, Y: 0}))
-	assert.Equal(t, query.T(world, "Empty"), content)
-	assert.Equal(t, query.T(world, "Enter: place"), hint)
-
-	// 装着した設備のマスは設備名と撤去操作を出す
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	used := base.Add(consts.Coord[consts.Tile]{X: -1, Y: 0})
 	_, err = lifecycle.PlaceFacility(world, cube, item, used)
 	require.NoError(t, err)
-	content, hint = st.cursorInfo(world, used)
-	assert.Equal(t, query.GetEntityName(item, world), content)
-	assert.Equal(t, query.T(world, "Enter: remove"), hint)
+
+	got := map[string]string{
+		"本体": st.cursorContent(world, base),
+		"空き": st.cursorContent(world, base.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})),
+		"設備": st.cursorContent(world, used),
+	}
+	assert.Equal(t, map[string]string{
+		"本体": query.T(world, "Cube"),
+		"空き": query.T(world, "Empty"),
+		"設備": query.GetEntityName(item, world),
+	}, got)
 }
 
 func TestCubeFacilityMenu_doActionが入力を捌く(t *testing.T) {
@@ -112,6 +110,10 @@ func TestCubeFacilityMenu_doActionが入力を捌く(t *testing.T) {
 	_, err = st.doAction(world, inputmapper.ActionMenuRight)
 	require.NoError(t, err)
 	assert.Equal(t, consts.Coord[consts.Tile]{X: 1, Y: 0}, st.cursor, "方向キーでカーソルが動く")
+
+	trans, err = st.doAction(world, inputmapper.ActionOpenKeyHelp)
+	require.NoError(t, err)
+	assert.Equal(t, es.TransPush, trans.Type, "? でキーの一覧を重ねる")
 }
 
 func TestCubeFacilityMenu_selectCellの空きマスは装着選択へ進む(t *testing.T) {
