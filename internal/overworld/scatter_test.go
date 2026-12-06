@@ -417,6 +417,7 @@ func TestPlaceScatterEntry_置いた置物と衛星をチャンクの置物の�
 	}
 	ix := &tileIndex{world: world, loX: 0, hiX: 4}
 	at := func(x consts.Tile) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: x} }
+	// 索引を先に作り、置いた後に addProp で足されることを見る
 	require.False(t, ix.hasProp(at(1)))
 
 	entry := scatterEntry{Ref: "window", Satellites: []relSpot{{name: "window", dx: 1}}}

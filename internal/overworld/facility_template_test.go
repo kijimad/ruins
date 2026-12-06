@@ -647,13 +647,16 @@ func TestTileIndex_範囲の置物と後から足した置物だけを置物の�
 	tile, err := lifecycle.SpawnTile(world, "dirt", 3, 0, new(0))
 	require.NoError(t, err)
 	ix.addProp(tile, at(3))
+	edge, err := lifecycle.SpawnProp(world, "window", 5, 0)
+	require.NoError(t, err)
+	ix.addProp(edge, at(5))
 	after := map[consts.Tile]bool{}
-	for _, x := range []consts.Tile{1, 2, 3, 7} {
+	for _, x := range []consts.Tile{1, 2, 3, 5, 7} {
 		after[x] = ix.hasProp(at(x))
 	}
 
 	assert.Equal(t, map[consts.Tile]bool{1: true, 2: false, 3: false, 7: false}, before, "範囲の外の x=7 の置物は拾わない")
-	assert.Equal(t, map[consts.Tile]bool{1: true, 2: true, 3: false, 7: false}, after, "置物でないタイルは足さない")
+	assert.Equal(t, map[consts.Tile]bool{1: true, 2: true, 3: false, 5: false, 7: false}, after, "置物でないタイルと、範囲の端 hiX の外の置物は足さない")
 }
 
 func TestTileIndex_索引を作る前に足した置物は作るときの走査が拾う(t *testing.T) {
