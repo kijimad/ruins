@@ -508,6 +508,9 @@ type CrashSite struct {
 	// Id 施設の id。施設の絵の facility が指す
 	Id EntityID `json:"id"`
 
+	// Road 墜落現場へ向かう道の種類。省くと幹線と同じ道にする
+	Road *EntityID `json:"road,omitempty"`
+
 	// Weight 開始チャンクでこの墜落現場を引く重み
 	Weight int32 `json:"weight"`
 }
@@ -612,6 +615,9 @@ type DisassemblyYield struct {
 // District 区域の種類。複数のチャンクにまたがる施設の集まり。枠ごとに大きさを重みで1つ選び、
 // 余った縦の範囲から位置を選ぶ。区域は枠の縦の範囲 spacing - separation からはみ出さない
 type District struct {
+	// CenterLine 車道の中央線のタイル。省くと線を引かない
+	CenterLine *StreetCenterLine `json:"centerLine,omitempty"`
+
 	// Fence 外周に巡らせる塀の家具。北と南に門を開け、道は門を通って区域を抜ける。省けば塀を巡らせない
 	Fence *EntityID `json:"fence,omitempty"`
 
@@ -633,8 +639,18 @@ type District struct {
 	// Pattern 地区の並べ方
 	Pattern DistrictPattern `json:"pattern"`
 
+	// Road 幹線から門へ向かう道の種類。省くと幹線と同じ道にする
+	Road *EntityID `json:"road,omitempty"`
+
 	// Separation 隣の枠の区域との最小の空き。チャンク数。同じ種類の区域どうしも南北に接しないよう1以上にし、区域の外をひと続きに保つ
 	Separation int `json:"separation"`
+
+	// Shore 北の辺のすぐ外が全て下地の湖になる所にだけ置く。湖に接する区画は湖へ向き、桟橋を湖へ伸ばす。
+	// 回せない部屋の絵の施設も北の湖へは向けられる
+	Shore *bool `json:"shore,omitempty"`
+
+	// Sidewalk 街路の両側の歩道。省くと歩道を描かず、街路の幅を全て street で塗る
+	Sidewalk *Sidewalk `json:"sidewalk,omitempty"`
 
 	// Sizes 大きさの候補。区域ごとに重みで1つ選ぶ
 	Sizes []DistrictSize `json:"sizes"`
@@ -648,6 +664,9 @@ type District struct {
 	// StreetEnemies 施設を建てるチャンクごとに湧かせる敵の数
 	StreetEnemies Dice `json:"streetEnemies"`
 
+	// StreetLayout 街路の並べ方。省くと grid にする
+	StreetLayout *StreetLayout `json:"streetLayout,omitempty"`
+
 	// Verge 街路の両端に置く植え込みのタイル。省くと植え込みを置かず、建物と道の間を空けない
 	Verge *EntityID `json:"verge,omitempty"`
 }
@@ -660,14 +679,11 @@ type DistrictLayer struct {
 	// Rows rows の並べ方で、この層が占める行の数
 	Rows *int `json:"rows,omitempty"`
 
-	// Scatter 施設を建てないチャンクと湖の外の地面に撒く散布の種類
+	// Scatter 施設を建てないチャンクの地面に撒く散布の種類
 	Scatter *EntityID `json:"scatter,omitempty"`
 
-	// Water この層のチャンクに湖を描く
-	Water *DistrictWater `json:"water,omitempty"`
-
-	// Zones 候補の地区。湖を描く層では省く
-	Zones *[]ZoneId `json:"zones,omitempty"`
+	// Zones 候補の地区
+	Zones []ZoneId `json:"zones"`
 }
 
 // DistrictPattern 地区の並べ方。rings は層を2つ持ち、1つ目を外側、2つ目を中心にする。
@@ -707,39 +723,6 @@ type DistrictSize struct {
 
 	// Weight 抽選の重み
 	Weight int `json:"weight"`
-}
-
-// DistrictWater 湖の水面。楕円の輪郭を値ノイズで出入りさせ、輪郭から内へ浜、浅瀬、深い水と並べる
-type DistrictWater struct {
-	// Beach 浜のタイル
-	Beach EntityID `json:"beach"`
-
-	// BeachWidth 浜の幅。タイル数
-	BeachWidth int `json:"beachWidth"`
-
-	// Deep 深い水のタイル
-	Deep EntityID `json:"deep"`
-
-	// Glyph 俯瞰図に出す記号の行
-	Glyph EntityID `json:"glyph"`
-
-	// Pier 桟橋の板のタイル
-	Pier EntityID `json:"pier"`
-
-	// PierLength 桟橋が浅瀬を越えて深い水へ伸びる長さ。タイル数
-	PierLength int `json:"pierLength"`
-
-	// Shallow 浅瀬のタイル
-	Shallow EntityID `json:"shallow"`
-
-	// ShallowWidth 浅瀬の幅。タイル数
-	ShallowWidth int `json:"shallowWidth"`
-
-	// ShoreCell 輪郭の出入りの格子の間隔。タイル数
-	ShoreCell int `json:"shoreCell"`
-
-	// ShoreWobble 輪郭を楕円から出入りさせる量。タイル数
-	ShoreWobble int `json:"shoreWobble"`
 }
 
 // DoorRaw 扉ローデータ
@@ -1311,13 +1294,19 @@ type GlyphChunk string
 
 // Defines values for GlyphChunk.
 const (
-	Wasteland GlyphChunk = "wasteland"
+	GlyphChunkForest    GlyphChunk = "forest"
+	GlyphChunkLake      GlyphChunk = "lake"
+	GlyphChunkWasteland GlyphChunk = "wasteland"
 )
 
 // Valid indicates whether the value is a known member of the GlyphChunk enum.
 func (e GlyphChunk) Valid() bool {
 	switch e {
-	case Wasteland:
+	case GlyphChunkForest:
+		return true
+	case GlyphChunkLake:
+		return true
+	case GlyphChunkWasteland:
 		return true
 	default:
 		return false
@@ -1326,7 +1315,7 @@ func (e GlyphChunk) Valid() bool {
 
 // GlyphChunkValues は GlyphChunk の値を、スキーマに書いた順に返す。
 func GlyphChunkValues() []GlyphChunk {
-	return []GlyphChunk{Wasteland}
+	return []GlyphChunk{GlyphChunkWasteland, GlyphChunkForest, GlyphChunkLake}
 }
 
 // GroundCoverEntry 地面を覆う草や土の飾りの prop 1種と、選ばれる重み
@@ -1604,6 +1593,36 @@ type ItemTableEntry struct {
 
 // ItemValue 売買価格
 type ItemValue = int
+
+// LakeWater 湖の水面。湖のチャンクの外の陸からの距離を値ノイズで出入りさせ、岸から内へ浜、浅瀬、深い水と並べる
+type LakeWater struct {
+	// Beach 浜のタイル
+	Beach EntityID `json:"beach"`
+
+	// BeachWidth 浜の幅。タイル数
+	BeachWidth int `json:"beachWidth"`
+
+	// Deep 深い水のタイル
+	Deep EntityID `json:"deep"`
+
+	// Pier 桟橋の板のタイル
+	Pier EntityID `json:"pier"`
+
+	// PierLength 桟橋が浅瀬を越えて深い水へ伸びる長さ。タイル数
+	PierLength int `json:"pierLength"`
+
+	// Shallow 浅瀬のタイル
+	Shallow EntityID `json:"shallow"`
+
+	// ShallowWidth 浅瀬の幅。タイル数
+	ShallowWidth int `json:"shallowWidth"`
+
+	// ShoreCell 岸の出入りの格子の間隔。タイル数
+	ShoreCell int `json:"shoreCell"`
+
+	// ShoreWobble 岸を陸の側へ出入りさせる量。タイル数
+	ShoreWobble int `json:"shoreWobble"`
+}
 
 // Layout ダンジョンのフロアの間取り。最初の段で部屋を決め、中の段を並びの順に走らせる
 type Layout struct {
@@ -2394,7 +2413,9 @@ type Raws struct {
 
 	Remains *[]Remains `json:"remains,omitempty"`
 
-	Road *Road `json:"road,omitempty"`
+	RoadNetwork *RoadNetwork `json:"roadNetwork,omitempty"`
+
+	Roads *[]Road `json:"roads,omitempty"`
 
 	RuinedPathSteps *[]RuinedPathStep `json:"ruinedPathSteps,omitempty"`
 
@@ -2515,7 +2536,13 @@ type Region struct {
 	// Districts 出してよい区域。ここに無い区域は、このリージョンでは出ない
 	Districts []EntityID `json:"districts"`
 
+	// Forest 下地の森。省けば森を出さない
+	Forest *TerrainForest `json:"forest,omitempty"`
+
 	Id EntityID `json:"id"`
+
+	// Lake 下地の湖。省けば湖を出さない
+	Lake *TerrainLake `json:"lake,omitempty"`
 
 	// Landmarks 原野の目印と重み
 	Landmarks []RegionLandmark `json:"landmarks"`
@@ -2566,17 +2593,32 @@ type Remedy struct {
 	Treats []ConditionTypeName `json:"treats"`
 }
 
-// Road 地上の道。地上を南北に spanRows 行ずつの計画区間に分け、計画区間ごとに区域・集落・墜落現場を道でつなぐ。
-// 集落は道に接するチャンクに置く
+// Road 道の種類。網の幹線と、区域・集落・墜落現場の行が id で指す。1つのチャンクで種類の違う道が交われば、幅の広い道を先に敷き、
+// 交わる所は先の道のまま残す
 type Road struct {
-	// SpanRows 計画区間の行数。チャンク数。集落の枠の行数で割り切れる値にし、集落の枠が計画区間の境目をまたがないようにする
-	SpanRows int `json:"spanRows"`
+	// CenterLine 車道の中央線のタイル。省くと線を引かない
+	CenterLine *StreetCenterLine `json:"centerLine,omitempty"`
+
+	Id EntityID `json:"id"`
+
+	// Sidewalk 道の両側の歩道。省くと歩道を描かず、道の幅を全て tile で塗る。両側の歩道の間に車道を残す
+	Sidewalk *Sidewalk `json:"sidewalk,omitempty"`
 
 	// Tile 道のタイル
 	Tile EntityID `json:"tile"`
 
 	// Width 道の幅。タイル数
 	Width int `json:"width"`
+}
+
+// RoadNetwork 地上の道の網。全体に1つ。地上を南北に spanRows 行ずつの計画区間に分け、計画区間ごとに幹線から区域・集落・墜落現場へ道をつなぐ。
+// 集落は道に接するチャンクに置く
+type RoadNetwork struct {
+	// SpanRows 計画区間の行数。チャンク数。集落の枠の行数で割り切れる値にし、集落の枠が計画区間の境目をまたがないようにする
+	SpanRows int `json:"spanRows"`
+
+	// Trunk 帯を南から北まで貫く幹線の道の種類
+	Trunk EntityID `json:"trunk"`
 }
 
 // RuinedPathStep 2つの部屋を崩れた通路で結ぶ段
@@ -2696,6 +2738,9 @@ type Settlement struct {
 
 	Id EntityID `json:"id"`
 
+	// Road 道から玄関へ向かう道の種類。省くと幹線と同じ道にする
+	Road *EntityID `json:"road,omitempty"`
+
 	Weight int32 `json:"weight"`
 }
 
@@ -2756,6 +2801,15 @@ type ShelterInfluencePercent = int
 
 // ShelterWindPercent 地上の風を受ける割合。百分率。100 なら吹きさらし、0 なら風を受けない
 type ShelterWindPercent = int
+
+// Sidewalk 道や街路の両側の歩道
+type Sidewalk struct {
+	// Tile 歩道のタイル
+	Tile EntityID `json:"tile"`
+
+	// Width 片側の幅。タイル数
+	Width int `json:"width"`
+}
 
 // SimpleStart 欄を持たない最初の段
 type SimpleStart struct {
@@ -3015,6 +3069,44 @@ type StorageRaw struct {
 	MaxWeight Weight `json:"maxWeight"`
 }
 
+// StreetCenterLine 車道の中央線を、タイルのどの辺に引いたかで分けた4枚
+type StreetCenterLine struct {
+	East EntityID `json:"east"`
+
+	North EntityID `json:"north"`
+
+	South EntityID `json:"south"`
+
+	West EntityID `json:"west"`
+}
+
+// StreetLayout 区域の中の街路の並べ方。grid は全てのチャンクの北と西に街路を引く。
+// connected は区画を先に置き、門から区画の入口の前までを最短でつなぐ街路だけを引く
+type StreetLayout string
+
+// Defines values for StreetLayout.
+const (
+	StreetLayoutConnected StreetLayout = "connected"
+	StreetLayoutGrid      StreetLayout = "grid"
+)
+
+// Valid indicates whether the value is a known member of the StreetLayout enum.
+func (e StreetLayout) Valid() bool {
+	switch e {
+	case StreetLayoutConnected:
+		return true
+	case StreetLayoutGrid:
+		return true
+	default:
+		return false
+	}
+}
+
+// StreetLayoutValues は StreetLayout の値を、スキーマに書いた順に返す。
+func StreetLayoutValues() []StreetLayout {
+	return []StreetLayout{StreetLayoutGrid, StreetLayoutConnected}
+}
+
 // Strength 筋力。物理ダメージに影響する
 type Strength = int
 
@@ -3089,6 +3181,24 @@ type TemplateStart struct {
 	// Template levels の絵の名前
 	Template EntityID `json:"template"`
 }
+
+// TerrainForest リージョンの下地の森。チャンクの単位で塊になって広がり、木を濃く撒く。道は森を避けるが、回り込む方が遠ければ突っ切る
+type TerrainForest struct {
+	// Scatter 森のチャンクに撒く散布の種類
+	Scatter EntityID `json:"scatter"`
+
+	Threshold TerrainThreshold `json:"threshold"`
+}
+
+// TerrainLake リージョンの下地の湖。チャンクの単位で塊になり、道と区域は湖のチャンクを避ける
+type TerrainLake struct {
+	Threshold TerrainThreshold `json:"threshold"`
+
+	Water LakeWater `json:"water"`
+}
+
+// TerrainThreshold 下地の地形がチャンクに出るかを決めるノイズの閾値。ノイズがこの値を超えるチャンクに出る。大きいほど少ない
+type TerrainThreshold = float64
 
 // Throw 投げたときの値。投げ向きの物だけが書き、ほかの物は重さから導く
 type Throw struct {

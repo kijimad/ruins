@@ -535,7 +535,7 @@ func TestFacilityTemplates_部品は通れる地形の上にだけ重ねる(t *t
 }
 
 // TestFacilityTemplates_囲いの外の床は屋外で内は屋内 は1棟の絵で、区画の縁から壁と通行を塞ぐ置物を越えずにたどれる床が屋外のタイルを、
-// たどれない床が屋内のタイルを指すことを確かめる。部屋の絵は床が全て屋内のタイルを指すことを確かめる。屋内外はタイルの種類で決まるので、絵が置き場所に合うタイルを選ぶ必要がある
+// たどれない床が屋内のタイルを指すことを確かめる。部屋の絵は、角を切り欠いた庭の下地を除く床が全て屋内のタイルを指すことを確かめる。屋内外はタイルの種類で決まるので、絵が置き場所に合うタイルを選ぶ必要がある
 func TestFacilityTemplates_囲いの外の床は屋外で内は屋内(t *testing.T) {
 	t.Parallel()
 
@@ -563,9 +563,17 @@ func TestFacilityTemplates_囲いの外の床は屋外で内は屋内(t *testing
 			for seed := range uint64(20) {
 				chunk, _, cells, err := loader.LoadTemplateByName(name, seed)
 				require.NoError(t, err)
-				// 部屋の絵の縁の先は隣の部屋か建物の中の帯なので、部屋の絵の床は全て屋内
+				// 部屋の絵の縁の先は隣の部屋か建物の中の帯なので、角を切り欠いた庭の下地のほかは全て屋内
 				outside := map[[2]int]bool{}
-				if chunk.Edges == nil {
+				if chunk.Edges != nil {
+					for y, row := range cells {
+						for x, c := range row {
+							if c.Terrain == maptemplate.GroundTerrain {
+								outside[[2]int{x, y}] = true
+							}
+						}
+					}
+				} else {
 					outside = reachableFromEdge(cells, func(x, y int) bool {
 						return terrainBlocks(cells[y][x].Terrain) || propBlocks[cells[y][x].Prop]
 					})
@@ -617,4 +625,46 @@ func reachableFromEdge(cells [][]maptemplate.MapCell, blocks func(x, y int) bool
 		}
 	}
 	return seen
+}
+
+func TestTileIndex_範囲の置物と後から足した置物だけを置物のあるマスとして返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	at := func(x consts.Tile) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: x} }
+	for _, x := range []consts.Tile{1, 7} {
+		_, err := lifecycle.SpawnProp(world, "window", x, 0)
+		require.NoError(t, err)
+	}
+	ix := &tileIndex{world: world, loX: 0, hiX: 5}
+	before := map[consts.Tile]bool{}
+	for _, x := range []consts.Tile{1, 2, 3, 7} {
+		before[x] = ix.hasProp(at(x))
+	}
+
+	prop, err := lifecycle.SpawnProp(world, "window", 2, 0)
+	require.NoError(t, err)
+	ix.addProp(prop, at(2))
+	tile, err := lifecycle.SpawnTile(world, "dirt", 3, 0, new(0))
+	require.NoError(t, err)
+	ix.addProp(tile, at(3))
+	edge, err := lifecycle.SpawnProp(world, "window", 5, 0)
+	require.NoError(t, err)
+	ix.addProp(edge, at(5))
+	after := map[consts.Tile]bool{}
+	for _, x := range []consts.Tile{1, 2, 3, 5, 7} {
+		after[x] = ix.hasProp(at(x))
+	}
+
+	assert.Equal(t, map[consts.Tile]bool{1: true, 2: false, 3: false, 7: false}, before, "範囲の外の x=7 の置物は拾わない")
+	assert.Equal(t, map[consts.Tile]bool{1: true, 2: true, 3: false, 5: false, 7: false}, after, "置物でないタイルと、範囲の端 hiX の外の置物は足さない")
+}
+
+func TestTileIndex_索引を作る前に足した置物は作るときの走査が拾う(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	ix := &tileIndex{world: world, loX: 0, hiX: 5}
+	prop, err := lifecycle.SpawnProp(world, "window", 2, 0)
+	require.NoError(t, err)
+	ix.addProp(prop, consts.Coord[consts.Tile]{X: 2})
+	assert.True(t, ix.hasProp(consts.Coord[consts.Tile]{X: 2}))
 }

@@ -22,7 +22,7 @@ import (
 func TestEnemySpawnerSystem_現れる夜明けに的の北の荒れ地のチャンクに巣の建物とスポナーと最初の敵を置き北に現れたと知らせる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 15), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 15), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	center := query.RaidTargets(world)[0]
 	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
@@ -33,11 +33,11 @@ func TestEnemySpawnerSystem_現れる夜明けに的の北の荒れ地のチャ�
 	require.Len(t, spawners, 1)
 	spawner := spawners[0]
 	at := world.Components.GridElement.Get(spawner).Coord
-	north := int(center.Y)/24 - int(at.Y)/24
+	north := int(center.Y)/30 - int(at.Y)/30
 	assert.GreaterOrEqual(t, north, spawnerMinChunks, "北へ5チャンク以上離す")
 	assert.LessOrEqual(t, north, spawnerMaxChunks, "北へ7チャンクまで")
-	assert.True(t, overworld.IsWastelandChunk(world, consts.Chunk(at.X/24), consts.Chunk(at.Y/24)), "荒れ地のチャンクに置く")
-	assert.Equal(t, []consts.Tile{11, 8}, []consts.Tile{at.X % 24, at.Y % 24}, "巣の建物の絵をチャンクの中央にそろえる")
+	assert.True(t, overworld.IsWastelandChunk(world, consts.Chunk(at.X/30), consts.Chunk(at.Y/30)), "荒れ地のチャンクに置く")
+	assert.Equal(t, []consts.Tile{14, 11}, []consts.Tile{at.X % 30, at.Y % 30}, "巣の建物の絵をチャンクの中央にそろえる")
 	for _, d := range []consts.Coord[consts.Tile]{{X: -1, Y: -1}, {Y: -1}, {X: 1, Y: -1}, {X: -1}, {X: 1}, {X: -1, Y: 1}, {Y: 1}, {X: 1, Y: 1}} {
 		c := at.Add(d)
 		assert.False(t, query.GetSpatialIndex(world).IsBlocked(c), "周りの8マスは通れる: %v", c)
@@ -74,7 +74,7 @@ func TestEnemySpawnerSystem_現れる夜明けに的の北の荒れ地のチャ�
 func TestEnemySpawnerSystem_次に足す時に1体足し上限で止まる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -102,7 +102,7 @@ func TestEnemySpawnerSystem_次に足す時に1体足し上限で止まる(t *te
 func TestEnemySpawnerSystem_倒された巣の敵の分を次に足す時に足し直す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -133,7 +133,7 @@ func TestEnemySpawnerSystem_倒された巣の敵の分を次に足す時に足�
 func TestEnemySpawnerSystem_襲撃に出た敵は数えず巣を足し直す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -158,7 +158,7 @@ func TestEnemySpawnerSystem_襲撃に出た敵は数えず巣を足し直す(t *
 func TestEnemySpawnerSystem_過ぎた足す時は1回だけ足して今より後へ進める(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -193,7 +193,7 @@ func TestEnemySpawnerSystem_地上にいなければ現れない(t *testing.T) {
 func TestFindSpawnerTile_帯が小さく北に余地が無ければ北の端の1チャンクに置く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -201,7 +201,7 @@ func TestFindSpawnerTile_帯が小さく北に余地が無ければ北の端の1
 	at, ok := findSpawnerTile(world, world.Components.GridElement.Get(player).Coord)
 
 	require.True(t, ok)
-	assert.Less(t, at.Y, consts.Tile(24), "北の端の1チャンクに置く")
+	assert.Less(t, at.Y, consts.Tile(30), "北の端の1チャンクに置く")
 	assert.GreaterOrEqual(t, int(world.Components.GridElement.Get(player).Y-at.Y), int(spawnerFallbackGap), "的の目の前には置かない")
 }
 
@@ -268,12 +268,12 @@ func TestIsNestSite(t *testing.T) {
 func TestEnemySpawnerSystem_巣の建物を置ける区画が無ければ開けた地面にスポナーだけを置く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 15), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 15), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	center := query.RaidTargets(world)[0]
 	// 北の帯に床のアイテムを細かく撒き、どの区画にも巣の建物を置けなくする。アイテムは通れるので開けた地面は残る
-	for y := center.Y - 8*24; y < center.Y-4*24; y += 6 {
-		for x := consts.Tile(0); x < 5*24; x += 6 {
+	for y := center.Y - 8*30; y < center.Y-4*30; y += 6 {
+		for x := consts.Tile(0); x < 5*30; x += 6 {
 			if y > 0 {
 				_, err := lifecycle.SpawnFieldItem(world, "wooden_sword", x, y, 1)
 				require.NoError(t, err)

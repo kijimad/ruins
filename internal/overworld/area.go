@@ -28,7 +28,7 @@ func AreaAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], c
 	kind, r := classifyChunk(raws, runSeed, c, cols, spawnRow)
 	switch kind {
 	case chunkCrashSite:
-		return Area{Name: glyphName(raws, crashSiteAt(raws, runSeed, c))}
+		return Area{Name: glyphName(raws, crashSiteAt(raws, runSeed, c).Id)}
 	case chunkUrban:
 		return Area{
 			Key:      AreaKey{District: r.kind.Id, Anchor: r.anchor},
@@ -40,8 +40,10 @@ func AreaAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], c
 	case chunkLandmark:
 		kind, _ := landmarkKindAt(raws, runSeed, c, spawnRow)
 		return Area{Name: glyphName(raws, kind)}
-	case chunkWasteland, chunkRoad:
-		return Area{Name: chunkGlyphName(raws, rawschema.Wasteland)}
+	case chunkWasteland:
+		return Area{Name: chunkGlyphName(raws, terrainGlyphChunk(raws, runSeed, c, cols, spawnRow))}
+	case chunkRoad:
+		return Area{Name: chunkGlyphName(raws, rawschema.GlyphChunkWasteland)}
 	}
 	panic("unknown chunk type: " + string(kind))
 }

@@ -1386,6 +1386,7 @@
 
 [[crashSites]]
   id = "crash_site"
+  road = "gravel_road"
   weight = 1
 
 [[decors]]
@@ -1578,9 +1579,14 @@
   pattern = "rows"
   separation = 2
   spacing = 6
-  street = "road"
+  street = "asphalt"
   streetEnemies = "2d4"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["launch_pads"]
@@ -1588,6 +1594,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["launch_gate"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 3
@@ -1602,9 +1611,14 @@
   pattern = "rows"
   separation = 4
   spacing = 12
-  street = "road"
+  street = "asphalt"
   streetEnemies = "1d6"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     rows = 1
@@ -1616,6 +1630,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["campus_quarantine"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 6
@@ -1635,9 +1652,14 @@
   pattern = "rows"
   separation = 4
   spacing = 12
-  street = "road"
+  street = "asphalt"
   streetEnemies = "2d4"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     rows = 1
@@ -1649,6 +1671,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["military_armory"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 5
@@ -1668,14 +1693,22 @@
   pattern = "rings"
   separation = 4
   spacing = 13
-  street = "road"
+  street = "asphalt"
   streetEnemies = "1d6"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["plant_outer"]
 
   [[districts.layers]]
     zones = ["plant_core"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 5
@@ -1691,33 +1724,18 @@
   id = "lakeside"
   landmark = "water_intake"
   name = "Lakeside"
-  pattern = "rings"
+  pattern = "rows"
   separation = 4
+  shore = true
   spacing = 13
   streetEnemies = "1d2"
 
   [[districts.layers]]
-    lots = 4
-    scatter = "lakeshore"
     zones = ["lake_shore"]
 
-  [[districts.layers]]
-    scatter = "lakeshore"
-    [districts.layers.water]
-      beach = "sand_slate"
-      beachWidth = 2
-      deep = "water_deep"
-      glyph = "lakeside_water"
-      pier = "pier_plank"
-      pierLength = 6
-      shallow = "water_shallow"
-      shallowWidth = 3
-      shoreCell = 32
-      shoreWobble = 6
-
   [[districts.sizes]]
-    h = 7
-    w = 7
+    h = 1
+    w = 4
     weight = 1
 
 [[districts]]
@@ -1779,6 +1797,7 @@
   spacing = 6
   street = "brick_gray"
   streetEnemies = "1d4"
+  streetLayout = "connected"
 
   [[districts.layers]]
     zones = ["onsen_street"]
@@ -1801,6 +1820,7 @@
   spacing = 9
   street = "dirt"
   streetEnemies = "1d3"
+  streetLayout = "connected"
 
   [[districts.layers]]
     zones = ["lumber_yard"]
@@ -1909,6 +1929,7 @@
   spacing = 11
   street = "pavement"
   streetEnemies = "1d4"
+  streetLayout = "connected"
 
   [[districts.layers]]
     zones = ["harbor_docks"]
@@ -1935,9 +1956,14 @@
   pattern = "rows"
   separation = 2
   spacing = 11
-  street = "road"
+  street = "asphalt"
   streetEnemies = "1d6"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["factory_floor"]
@@ -1945,6 +1971,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["factory_gate"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 3
@@ -1964,9 +1993,14 @@
   pattern = "rows"
   separation = 2
   spacing = 11
-  street = "road"
+  street = "asphalt"
   streetEnemies = "1d4"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["tank_yard"]
@@ -1974,6 +2008,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["terminal_gate"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 2
@@ -1994,6 +2031,7 @@
   spacing = 11
   street = "dirt"
   streetEnemies = "1d4"
+  streetLayout = "connected"
 
   [[districts.layers]]
     zones = ["quarry_floor"]
@@ -2021,6 +2059,7 @@
   spacing = 12
   street = "pavement"
   streetEnemies = "1d4"
+  streetLayout = "connected"
 
   [[districts.layers]]
     zones = ["ski_slopes"]
@@ -2047,9 +2086,14 @@
   pattern = "rows"
   separation = 2
   spacing = 12
-  street = "road"
+  street = "asphalt"
   streetEnemies = "1d4"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["dam_crest"]
@@ -2057,6 +2101,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["dam_works"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 2
@@ -2071,9 +2118,14 @@
   pattern = "rows"
   separation = 2
   spacing = 13
-  street = "road"
+  street = "asphalt"
   streetEnemies = "2d3"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["prison_inner"]
@@ -2081,6 +2133,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["prison_gate"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 3
@@ -2095,9 +2150,14 @@
   pattern = "rows"
   separation = 2
   spacing = 9
-  street = "road"
+  street = "asphalt"
   streetEnemies = "1d6"
   verge = "grass_green"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["observatory_site"]
@@ -2105,6 +2165,9 @@
   [[districts.layers]]
     rows = 1
     zones = ["observatory_gate"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 2
@@ -2151,6 +2214,7 @@
   spacing = 9
   street = "dirt"
   streetEnemies = "1d2"
+  streetLayout = "connected"
 
   [[districts.layers]]
     zones = ["farm_field"]
@@ -2207,14 +2271,23 @@
   pattern = "rings"
   separation = 2
   spacing = 7
-  street = "road"
+  street = "asphalt"
   streetEnemies = "1d4"
+  streetLayout = "connected"
+  [districts.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
   [[districts.layers]]
     zones = ["residential", "industrial"]
 
   [[districts.layers]]
     zones = ["downtown"]
+  [districts.sidewalk]
+    tile = "sidewalk"
+    width = 2
 
   [[districts.sizes]]
     h = 2
@@ -20303,11 +20376,20 @@
   order = 3
 
 [[mapGlyphs]]
+  chunk = "lake"
   color = "blue3"
   glyph = "w"
-  id = "lakeside_water"
+  id = "lake"
   name = "Lake"
   order = 32
+
+[[mapGlyphs]]
+  chunk = "forest"
+  color = "green3"
+  glyph = "f"
+  id = "forest"
+  name = "Forest"
+  order = 1
 
 [[mapGlyphs]]
   color = "gray6"
@@ -25606,6 +25688,21 @@
   roadside = "roadside"
   weight = 1
   wild = "wild"
+  [regions.forest]
+    scatter = "forest"
+    threshold = 0.68
+  [regions.lake]
+    threshold = 0.84
+    [regions.lake.water]
+      beach = "sand_slate"
+      beachWidth = 2
+      deep = "water_deep"
+      pier = "pier_plank"
+      pierLength = 6
+      shallow = "water_shallow"
+      shallowWidth = 3
+      shoreCell = 6
+      shoreWobble = 4
 
   [[regions.landmarks]]
     landmark = "abandoned_hut"
@@ -25631,6 +25728,18 @@
   roadside = "roadside"
   weight = 1
   wild = "wild"
+  [regions.lake]
+    threshold = 0.88
+    [regions.lake.water]
+      beach = "sand_slate"
+      beachWidth = 2
+      deep = "water_deep"
+      pier = "pier_plank"
+      pierLength = 6
+      shallow = "water_shallow"
+      shallowWidth = 3
+      shoreCell = 6
+      shoreWobble = 4
 
   [[regions.landmarks]]
     landmark = "shrine"
@@ -25656,6 +25765,21 @@
   roadside = "roadside"
   weight = 1
   wild = "lakeshore"
+  [regions.forest]
+    scatter = "forest"
+    threshold = 0.72
+  [regions.lake]
+    threshold = 0.78
+    [regions.lake.water]
+      beach = "sand_slate"
+      beachWidth = 2
+      deep = "water_deep"
+      pier = "pier_plank"
+      pierLength = 6
+      shallow = "water_shallow"
+      shallowWidth = 3
+      shoreCell = 6
+      shoreWobble = 4
 
   [[regions.landmarks]]
     landmark = "lighthouse"
@@ -25681,6 +25805,18 @@
   roadside = "roadside_industrial"
   weight = 1
   wild = "wild_industrial"
+  [regions.lake]
+    threshold = 0.86
+    [regions.lake.water]
+      beach = "sand_slate"
+      beachWidth = 2
+      deep = "water_deep"
+      pier = "pier_plank"
+      pierLength = 6
+      shallow = "water_shallow"
+      shallowWidth = 3
+      shoreCell = 6
+      shoreWobble = 4
 
   [[regions.landmarks]]
     landmark = "gas_station"
@@ -25699,6 +25835,21 @@
   roadside = "roadside"
   weight = 1
   wild = "wild_highlands"
+  [regions.forest]
+    scatter = "forest"
+    threshold = 0.62
+  [regions.lake]
+    threshold = 0.82
+    [regions.lake.water]
+      beach = "sand_slate"
+      beachWidth = 2
+      deep = "water_deep"
+      pier = "pier_plank"
+      pierLength = 6
+      shallow = "water_shallow"
+      shallowWidth = 3
+      shoreCell = 6
+      shoreWobble = 4
 
   [[regions.landmarks]]
     landmark = "abandoned_hut"
@@ -25716,6 +25867,9 @@
   roadside = "roadside"
   weight = 1
   wild = "wild"
+  [regions.forest]
+    scatter = "forest"
+    threshold = 0.66
 
   [[regions.landmarks]]
     landmark = "abandoned_hut"
@@ -25841,9 +25995,26 @@
   spriteKeys = ["cloth_scraps_a", "cloth_scraps_b", "cloth_scraps_c", "cloth_scraps_d", "cloth_scraps_e"]
   spriteSheetName = "field"
 
-[road]
+[roadNetwork]
   spanRows = 40
-  tile = "road"
+  trunk = "highway"
+
+[[roads]]
+  id = "highway"
+  tile = "asphalt"
+  width = 10
+  [roads.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
+  [roads.sidewalk]
+    tile = "sidewalk"
+    width = 2
+
+[[roads]]
+  id = "gravel_road"
+  tile = "gravel"
   width = 4
 
 [[ruinedPathSteps]]
@@ -25957,6 +26128,74 @@
   [[scatterZones.soil]]
     ref = "soil_ice"
     weight = 1
+
+[[scatterZones]]
+  grassDensity = 0.12
+  ground = "dirt_tundra"
+  id = "forest"
+  lootDensity = 0.002
+  lootGroup = "junk"
+  propDensity = 0.22
+  soilDensity = 0.04
+
+  [[scatterZones.entries]]
+    ref = "tree_a"
+    weight = 30
+
+  [[scatterZones.entries]]
+    ref = "tree_b"
+    weight = 30
+
+  [[scatterZones.entries]]
+    ref = "bush"
+    weight = 12
+
+  [[scatterZones.entries]]
+    ref = "rock"
+    weight = 4
+
+  [[scatterZones.entries]]
+    ref = ""
+    weight = 10
+
+  [[scatterZones.entries]]
+    big = true
+    ref = "big_tree"
+    weight = 14
+
+    [[scatterZones.entries.satellites]]
+      dx = 1
+      dy = 0
+      name = "tree_a"
+
+    [[scatterZones.entries.satellites]]
+      dx = -1
+      dy = 1
+      name = "tree_b"
+
+  [[scatterZones.grass]]
+    ref = "grass_dark"
+    weight = 30
+
+  [[scatterZones.grass]]
+    ref = "grass"
+    weight = 20
+
+  [[scatterZones.grass]]
+    ref = "weeds"
+    weight = 10
+
+  [[scatterZones.soil]]
+    ref = "soil_dark"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_pebbles"
+    weight = 1
+
+  [[scatterZones.soil]]
+    ref = "soil_frost"
+    weight = 2
 
 [[scatterZones]]
   grassDensity = 0.19
@@ -26734,6 +26973,7 @@
 [[settlements]]
   facility = "house"
   id = "dwelling"
+  road = "gravel_road"
   weight = 6
 
 [[shelterEffects]]
@@ -27313,6 +27553,90 @@
   [tiles.spriteRender]
     depth = "floor"
     spriteKey = "pavement"
+    spriteSheetName = "tile"
+
+[[tiles]]
+  description = "アスファルトの車道。主要道路と脇道の屋外の歩行可能タイル"
+  id = "asphalt"
+  name = "Asphalt"
+  seeThrough = true
+  snowMeltPercent = 60
+  [tiles.passable]
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "asphalt"
+    spriteSheetName = "tile"
+
+[[tiles]]
+  description = "主要道路の両側の歩道の舗装。屋外の歩行可能タイル"
+  id = "sidewalk"
+  name = "Sidewalk"
+  seeThrough = true
+  snowMeltPercent = 60
+  [tiles.passable]
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "sidewalk"
+    spriteSheetName = "tile"
+
+[[tiles]]
+  description = "砂利を敷いた脇道。集落や墜落現場へ向かう屋外の歩行可能タイル"
+  id = "gravel"
+  name = "Gravel"
+  seeThrough = true
+  snowMeltPercent = 30
+  [tiles.passable]
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "gravel"
+    spriteSheetName = "tile"
+
+[[tiles]]
+  description = "アスファルトの車道の北の辺に、中央線の白い破線を引いたもの"
+  id = "asphalt_line_north"
+  name = "Asphalt"
+  seeThrough = true
+  snowMeltPercent = 60
+  [tiles.passable]
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "asphalt_line_north"
+    spriteSheetName = "tile"
+
+[[tiles]]
+  description = "アスファルトの車道の東の辺に、中央線の白い破線を引いたもの"
+  id = "asphalt_line_east"
+  name = "Asphalt"
+  seeThrough = true
+  snowMeltPercent = 60
+  [tiles.passable]
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "asphalt_line_east"
+    spriteSheetName = "tile"
+
+[[tiles]]
+  description = "アスファルトの車道の南の辺に、中央線の白い破線を引いたもの"
+  id = "asphalt_line_south"
+  name = "Asphalt"
+  seeThrough = true
+  snowMeltPercent = 60
+  [tiles.passable]
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "asphalt_line_south"
+    spriteSheetName = "tile"
+
+[[tiles]]
+  description = "アスファルトの車道の西の辺に、中央線の白い破線を引いたもの"
+  id = "asphalt_line_west"
+  name = "Asphalt"
+  seeThrough = true
+  snowMeltPercent = 60
+  [tiles.passable]
+  [tiles.spriteRender]
+    depth = "floor"
+    spriteKey = "asphalt_line_west"
     spriteSheetName = "tile"
 
 [[tiles]]

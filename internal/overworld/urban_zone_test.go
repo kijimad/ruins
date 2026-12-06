@@ -6,11 +6,13 @@ import (
 	"slices"
 	"testing"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -109,8 +111,8 @@ func TestLotsOf_施設の深さは起点の行から測った区域の北の端�
 	t.Parallel()
 
 	town := &rawschema.District{Id: "town", Pattern: rawschema.DistrictPatternRings, Layers: []rawschema.DistrictLayer{
-		{Zones: &[]rawschema.ZoneId{"residential"}},
-		{Zones: &[]rawschema.ZoneId{"downtown"}},
+		{Zones: []rawschema.ZoneId{"residential"}},
+		{Zones: []rawschema.ZoneId{"downtown"}},
 	}}
 	raws := rawschema.Raws{Facilities: &[]rawschema.Facility{
 		{Id: "house", Zones: []rawschema.FacilityZone{{Zone: "residential", Weight: 1, MinSpan: 1}, {Zone: "downtown", Weight: 1, MinSpan: 1}}},
@@ -244,9 +246,7 @@ func TestDistrictSite_zoneAt_区域が割り振る地区はrawの地区の一覧
 				r := districtSite{kind: d.row, w: consts.Chunk(size.W), h: consts.Chunk(size.H), seed: seed << zoneChoiceShift}
 				for ly := range r.h {
 					for lx := range r.w {
-						if l := (consts.Coord[consts.Chunk]{X: lx, Y: ly}); r.waterAt(l) == nil {
-							got[r.zoneAt(l)] = true
-						}
+						got[r.zoneAt(consts.Coord[consts.Chunk]{X: lx, Y: ly})] = true
 					}
 				}
 			}
@@ -258,12 +258,12 @@ func TestDistrictSite_zoneAt_区域が割り振る地区はrawの地区の一覧
 func TestDistrictFence_外周を巡り門の列の南北に門を開ける(t *testing.T) {
 	t.Parallel()
 
-	const w, h consts.Tile = 6, 5
+	const w, h consts.Tile = 12, 5
 	r := districtSite{w: 3, h: 2}
 	render := func(l consts.Coord[consts.Chunk]) []string {
 		rows := make([][]byte, h)
 		for y := range rows {
-			rows[y] = []byte("......")
+			rows[y] = []byte("............")
 		}
 		for _, p := range districtFence(r, l, w, h, 1, 1) {
 			rows[p.Y][p.X] = 'f'
@@ -274,25 +274,25 @@ func TestDistrictFence_外周を巡り門の列の南北に門を開ける(t *te
 		}
 		return out
 	}
-	// 街路の幅 urbanStreetW は4。門の列 lx=1 の北の端の行と南の端の行だけ、西の4マスを開ける
-	assert.Equal(t, []string{"ffffff", "f.....", "f.....", "f.....", "f....."}, render(consts.Coord[consts.Chunk]{X: 0, Y: 0}))
-	assert.Equal(t, []string{"....ff", "......", "......", "......", "......"}, render(consts.Coord[consts.Chunk]{X: 1, Y: 0}))
-	assert.Equal(t, []string{"......", "......", "......", "......", "....ff"}, render(consts.Coord[consts.Chunk]{X: 1, Y: 1}))
-	assert.Equal(t, []string{".....f", ".....f", ".....f", ".....f", "ffffff"}, render(consts.Coord[consts.Chunk]{X: 2, Y: 1}))
+	// 街路の幅 urbanStreetW は10。門の列 lx=1 の北の端の行と南の端の行だけ、西の10マスを開ける
+	assert.Equal(t, []string{"ffffffffffff", "f...........", "f...........", "f...........", "f..........."}, render(consts.Coord[consts.Chunk]{X: 0, Y: 0}))
+	assert.Equal(t, []string{"..........ff", "............", "............", "............", "............"}, render(consts.Coord[consts.Chunk]{X: 1, Y: 0}))
+	assert.Equal(t, []string{"............", "............", "............", "............", "..........ff"}, render(consts.Coord[consts.Chunk]{X: 1, Y: 1}))
+	assert.Equal(t, []string{"...........f", "...........f", "...........f", "...........f", "ffffffffffff"}, render(consts.Coord[consts.Chunk]{X: 2, Y: 1}))
 }
 
 func TestStreetTerrain_植え込みは帯の両端で角は道(t *testing.T) {
 	t.Parallel()
 
 	render := func(s streetTiles) []string {
-		out := make([]string, 0, 6)
-		for y := range consts.Tile(6) {
+		out := make([]string, 0, 12)
+		for y := range consts.Tile(12) {
 			row := ""
-			for x := range consts.Tile(6) {
+			for x := range consts.Tile(12) {
 				switch {
 				case x >= urbanStreetW && y >= urbanStreetW:
 					row += " "
-				case streetTerrain(x, y, s) == "grass_green":
+				case streetTerrain(x, y, s, allStreetBands) == "grass_green":
 					row += ","
 				default:
 					row += "."
@@ -303,21 +303,69 @@ func TestStreetTerrain_植え込みは帯の両端で角は道(t *testing.T) {
 		return out
 	}
 	assert.Equal(t, []string{
-		"....,,",
-		"......",
-		"......",
-		"....,,",
-		",..,  ",
-		",..,  ",
+		"..........,,",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"..........,,",
+		",........,  ",
+		",........,  ",
 	}, render(streetTiles{street: consts.TileNameRoad, verge: "grass_green"}))
 	assert.Equal(t, []string{
-		"......",
-		"......",
-		"......",
-		"......",
-		"....  ",
-		"....  ",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"..........  ",
+		"..........  ",
 	}, render(streetTiles{street: consts.TileNameRoad}))
+}
+
+// TestStreetTerrain_主要道路は歩道と中央線と車道に塗り分ける は、歩道と中央線を持つ区域の街路の塗り方を固定する。
+// 帯の両端は植え込み、その内側は歩道、真ん中の境を挟む2列は中央線、交差点の角は両方の位置が歩道に当たるマスだけを歩道にする
+func TestStreetTerrain_主要道路は歩道と中央線と車道に塗り分ける(t *testing.T) {
+	t.Parallel()
+
+	s := streetTiles{street: "asphalt", verge: "grass_green", sidewalk: "sidewalk", sidewalkW: 2,
+		centerLine: [numDirections]string{"line_n", "line_e", "line_s", "line_w"}}
+	glyph := map[string]string{"asphalt": ".", "grass_green": ",", "sidewalk": "s", "line_n": "N", "line_e": "E", "line_s": "S", "line_w": "W"}
+	out := make([]string, 0, 12)
+	for y := range consts.Tile(12) {
+		row := ""
+		for x := range consts.Tile(12) {
+			if x >= urbanStreetW && y >= urbanStreetW {
+				row += " "
+				continue
+			}
+			row += glyph[streetTerrain(x, y, s, allStreetBands)]
+		}
+		out = append(out, row)
+	}
+	assert.Equal(t, []string{
+		"ss......ss,,",
+		"ss......ssss",
+		"............",
+		"............",
+		"..........SS",
+		"..........NN",
+		"............",
+		"............",
+		"ss......ssss",
+		"ss......ss,,",
+		",s..EW..s,  ",
+		",s..EW..s,  ",
+	}, out)
 }
 
 func TestStreetTilesOf_植え込みを省くと植え込みを置かない(t *testing.T) {
@@ -326,5 +374,86 @@ func TestStreetTilesOf_植え込みを省くと植え込みを置かない(t *te
 	assert.Equal(t, streetTiles{street: "road"}, streetTilesOf(&rawschema.District{Street: new(rawschema.EntityID("road"))}))
 	assert.Equal(t, streetTiles{street: "road", verge: "grass_green"}, streetTilesOf(&rawschema.District{Street: new(rawschema.EntityID("road")), Verge: new(rawschema.EntityID("grass_green"))}))
 	assert.Equal(t, streetTiles{}, streetTilesOf(&rawschema.District{}), "街路を省くと街路を引かない")
-	assert.Equal(t, maptemplate.GroundTerrain, streetTerrain(0, 0, streetTiles{}), "街路を引かない区域は帯も下地を残す")
+	assert.Equal(t, streetTiles{street: "asphalt", sidewalk: "sidewalk", sidewalkW: 2, centerLine: [numDirections]string{"n", "e", "s", "w"}},
+		streetTilesOf(&rawschema.District{Street: new(rawschema.EntityID("asphalt")), Sidewalk: &rawschema.Sidewalk{Tile: "sidewalk", Width: 2},
+			CenterLine: &rawschema.StreetCenterLine{North: "n", East: "e", South: "s", West: "w"}}))
+	assert.Equal(t, maptemplate.GroundTerrain, streetTerrain(0, 0, streetTiles{}, allStreetBands), "街路を引かない区域は帯も下地を残す")
+}
+
+func TestReplaceTile_単一の絵柄のタイルは添字を付けずオートタイルは仮の添字で置く(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	tiles := map[gc.GridElement]ecs.Entity{}
+
+	got := map[string]string{}
+	for i, name := range []string{"asphalt", consts.TileNameRoad} {
+		e, err := replaceTile(world, tiles, consts.Coord[consts.Tile]{X: consts.Tile(i), Y: 0}, name)
+		require.NoError(t, err)
+		got[name] = world.Components.SpriteRender.Get(e).SpriteKey
+	}
+	assert.Equal(t, map[string]string{"asphalt": "asphalt", consts.TileNameRoad: "floor_0"}, got)
+}
+
+// TestReplaceTile_無いタイル名はエラーを返し元のタイルを残す は、raw に無いタイル名で置き換えると、元のタイルを消さずにエラーを返すことを固定する
+func TestReplaceTile_無いタイル名はエラーを返し元のタイルを残す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	tiles := map[gc.GridElement]ecs.Entity{}
+	pos := consts.Coord[consts.Tile]{}
+	before, err := replaceTile(world, tiles, pos, "asphalt")
+	require.NoError(t, err)
+
+	_, err = replaceTile(world, tiles, pos, "no_such_tile")
+	require.ErrorIs(t, err, raw.KeyNotFoundError{Key: "no_such_tile", Collection: "Tiles"})
+	assert.True(t, world.ECS.Alive(before), "元のタイルは残る")
+}
+
+// TestCrossTerrain_交わりの四角は道の続く向きで縁を塗り分ける は、幅 10 で歩道 2 の交わりの四角を、道の続く向きごとに
+// 1行ずつの記号で描き、曲がり角・丁字路・十字路・行き止まりの見た目を固定する。s は歩道、. は車道
+func TestCrossTerrain_交わりの四角は道の続く向きで縁を塗り分ける(t *testing.T) {
+	t.Parallel()
+
+	const width consts.Tile = 10
+	s := streetTiles{street: "asphalt", sidewalk: "sidewalk", sidewalkW: 2}
+	draw := func(open [numDirections]bool) []string {
+		rows := make([]string, 0, width)
+		for y := range width {
+			row := ""
+			for x := range width {
+				switch crossTerrain(streetCross{acrossEW: y, acrossNS: x, open: open}, width, s) {
+				case "sidewalk":
+					row += "s"
+				case "asphalt":
+					row += "."
+				default:
+					row += "?"
+				}
+			}
+			rows = append(rows, row)
+		}
+		return rows
+	}
+	assert.Equal(t, map[string][]string{
+		"北と東の曲がり角": {
+			"ss......ss", "ss......ss", "ss........", "ss........", "ss........",
+			"ss........", "ss........", "ss........", "ssssssssss", "ssssssssss",
+		},
+		"北と東と南の丁字路": {
+			"ss......ss", "ss......ss", "ss........", "ss........", "ss........",
+			"ss........", "ss........", "ss........", "ss......ss", "ss......ss",
+		},
+		"十字路": {
+			"ss......ss", "ss......ss", "..........", "..........", "..........",
+			"..........", "..........", "..........", "ss......ss", "ss......ss",
+		},
+		"南だけの行き止まり": {
+			"ssssssssss", "ssssssssss", "ss......ss", "ss......ss", "ss......ss",
+			"ss......ss", "ss......ss", "ss......ss", "ss......ss", "ss......ss",
+		},
+	}, map[string][]string{
+		"北と東の曲がり角":  draw([numDirections]bool{dirNorth: true, dirEast: true}),
+		"北と東と南の丁字路": draw([numDirections]bool{dirNorth: true, dirEast: true, dirSouth: true}),
+		"十字路":       draw([numDirections]bool{true, true, true, true}),
+		"南だけの行き止まり": draw([numDirections]bool{dirSouth: true}),
+	})
 }

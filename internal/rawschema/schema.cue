@@ -316,6 +316,10 @@ import (
 	weight!: #EntryWeight
 }
 
+// 区域の中の街路の並べ方。grid は全てのチャンクの北と西に街路を引く。
+// connected は区画を先に置き、門から区画の入口の前までを最短でつなぐ街路だけを引く
+#StreetLayout: "grid" | "connected" @rawgen(prefix)
+
 // 区域の種類。複数のチャンクにまたがる施設の集まり。枠ごとに大きさを重みで1つ選び、
 // 余った縦の範囲から位置を選ぶ。区域は枠の縦の範囲 spacing - separation からはみ出さない
 #District: {
@@ -355,6 +359,24 @@ import (
 		verge_ref: _tileIDs[verge] @rawgen(-)
 	}
 
+	// 街路の両側の歩道。省くと歩道を描かず、街路の幅を全て street で塗る
+	sidewalk?: #Sidewalk
+
+	// 車道の中央線のタイル。省くと線を引かない
+	centerLine?: #StreetCenterLine
+	if centerLine != _|_ {
+		centerLine_ref: [for t in [centerLine.north, centerLine.east, centerLine.south, centerLine.west] {_tileIDs[t]}] @rawgen(-)
+	}
+
+	// 街路の並べ方。省くと grid にする
+	streetLayout?: #StreetLayout
+
+	// 幹線から門へ向かう道の種類。省くと幹線と同じ道にする
+	road?: #EntityID
+	if road != _|_ {
+		road_ref: _roadIDs[road] @rawgen(-)
+	}
+
 	// 区域に1つだけ建てる主の施設。区画を割り振る前に、その地区の真ん中か、だめなら真ん中に一番近い建てられる所へ一番大きく置き、残りの抽選からは外す
 	landmark?: #EntityID
 	if landmark != _|_ {
@@ -363,6 +385,9 @@ import (
 
 	// 区域を挑戦の中で一度だけ出す。区域を出すリージョンを引いた一番南の段の始まりの行を含む枠か、その1つ北の枠の当選だけを置く
 	once?: bool
+	// 北の辺のすぐ外が全て下地の湖になる所にだけ置く。湖に接する区画は湖へ向き、桟橋を湖へ伸ばす。
+	// 回せない部屋の絵の施設も北の湖へは向けられる
+	shore?: bool
 }
 
 // 区域でない地物の置き方。南北に spacing チャンクの枠ごとに1つの当選を置き、隣の枠の当選と separation チャンク以上離す。
@@ -381,16 +406,50 @@ import (
 // 区域でない地物の種類
 #PointFeatureKind: "settlement" | "landmark" @rawgen(prefix)
 
-// 地上の道。地上を南北に spanRows 行ずつの計画区間に分け、計画区間ごとに区域・集落・墜落現場を道でつなぐ。
+// 地上の道の網。全体に1つ。地上を南北に spanRows 行ずつの計画区間に分け、計画区間ごとに幹線から区域・集落・墜落現場へ道をつなぐ。
 // 集落は道に接するチャンクに置く
+#RoadNetwork: {
+	// 帯を南から北まで貫く幹線の道の種類
+	trunk!:    #EntityID
+	trunk_ref: _roadIDs[trunk] @rawgen(-)
+	// 計画区間の行数。チャンク数。集落の枠の行数で割り切れる値にし、集落の枠が計画区間の境目をまたがないようにする
+	spanRows!: int & >=1
+}
+
+// 道の種類。網の幹線と、区域・集落・墜落現場の行が id で指す。1つのチャンクで種類の違う道が交われば、幅の広い道を先に敷き、
+// 交わる所は先の道のまま残す
 #Road: {
+	id!: #EntityID
 	// 道のタイル
 	tile!:    #EntityID
 	tile_ref: _tileIDs[tile] @rawgen(-)
 	// 道の幅。タイル数
 	width!: int & >=1
-	// 計画区間の行数。チャンク数。集落の枠の行数で割り切れる値にし、集落の枠が計画区間の境目をまたがないようにする
-	spanRows!: int & >=1
+	// 道の両側の歩道。省くと歩道を描かず、道の幅を全て tile で塗る。両側の歩道の間に車道を残す
+	sidewalk?: #Sidewalk
+	if sidewalk != _|_ {
+		sidewalk_fits: true & 2*sidewalk.width < width @rawgen(-)
+	}
+
+	// 車道の中央線のタイル。省くと線を引かない
+	centerLine?: #StreetCenterLine
+	if centerLine != _|_ {
+		centerLine_ref: [for t in [centerLine.north, centerLine.east, centerLine.south, centerLine.west] {_tileIDs[t]}] @rawgen(-)
+	}
+
+	// 中央線は真ん中の境を挟む2列に引くので、歩道がその2列を食わないようにする。食うと線を書いても描かれない
+	if centerLine != _|_ && sidewalk != _|_ {
+		centerLine_onRoadway: true & sidewalk.width < div(width, 2)-1 @rawgen(-)
+	}
+}
+
+// 道や街路の両側の歩道
+#Sidewalk: {
+	// 歩道のタイル
+	tile!:    #EntityID
+	tile_ref: _tileIDs[tile] @rawgen(-)
+	// 片側の幅。タイル数
+	width!: int & >=1
 }
 
 // 区域の大きさの候補。w が帯の列数を超えるときは帯の全幅に詰める
@@ -409,38 +468,28 @@ import (
 
 // 地区の層。候補の地区から区域の seed で1つ選ぶ
 #DistrictLayer: {
-	// 候補の地区。湖を描く層では省く
-	zones?: [...#ZoneId] & [_, ...]
-	if zones != _|_ {
-		zones_ref: [for x in zones {_zoneIDs[x]}] @rawgen(-)
-	}
+	// 候補の地区
+	zones!:    [...#ZoneId] & [_, ...]
+	zones_ref: [for x in zones {_zoneIDs[x]}] @rawgen(-)
 
 	// rows の並べ方で、この層が占める行の数
 	rows?: int & >=1
-	// この層のチャンクに湖を描く
-	water?: #DistrictWater
 	// 施設を建てるチャンクの数。省くと全てに建てる
 	lots?: int & >=1
-	// 施設を建てないチャンクと湖の外の地面に撒く散布の種類
+	// 施設を建てないチャンクの地面に撒く散布の種類
 	scatter?: #EntityID
 	if scatter != _|_ {
 		scatter_ref: _scatterZoneIDs[scatter] @rawgen(-)
 	}
 
-	// 湖を描く層は地区も施設の数も持たない
-	if water != _|_ {
-		zonesAbsent: true & zones == _|_ @rawgen(-)
-		lotsAbsent:  true & lots == _|_  @rawgen(-)
-	}
-
 	// 全てのチャンクに施設を建てる層は散布を撒く所が無い
-	if water == _|_ && lots == _|_ {
+	if lots == _|_ {
 		scatterAbsent: true & scatter == _|_ @rawgen(-)
 	}
 }
 
-// 湖の水面。楕円の輪郭を値ノイズで出入りさせ、輪郭から内へ浜、浅瀬、深い水と並べる
-#DistrictWater: {
+// 湖の水面。湖のチャンクの外の陸からの距離を値ノイズで出入りさせ、岸から内へ浜、浅瀬、深い水と並べる
+#LakeWater: {
 	// 深い水のタイル
 	deep!:    #EntityID
 	deep_ref: _tileIDs[deep] @rawgen(-)
@@ -455,16 +504,13 @@ import (
 	pier_ref: _tileIDs[pier] @rawgen(-)
 	// 桟橋が浅瀬を越えて深い水へ伸びる長さ。タイル数
 	pierLength!: int & >=1
-	// 俯瞰図に出す記号の行
-	glyph!:    #EntityID
-	glyph_ref: _mapGlyphIDs[glyph] @rawgen(-)
 	// 浜の幅。タイル数
 	beachWidth!: int & >=1
 	// 浅瀬の幅。タイル数
 	shallowWidth!: int & >=1
-	// 輪郭を楕円から出入りさせる量。タイル数
+	// 岸を陸の側へ出入りさせる量。タイル数
 	shoreWobble!: int & >=0
-	// 輪郭の出入りの格子の間隔。タイル数
+	// 岸の出入りの格子の間隔。タイル数
 	shoreCell!: int & >=1
 }
 
@@ -960,7 +1006,7 @@ import (
 #FuelCapacityBonus: int & >=0
 
 // 持ち主の行を持たないチャンクの種類。地図記号の行がどの種類を表すかを指す
-#GlyphChunk: "wasteland"
+#GlyphChunk: "wasteland" | "forest" | "lake" @rawgen(prefix)
 
 // 地面を覆う草や土の飾りの prop 1種と、選ばれる重み
 #GroundCoverEntry: {
@@ -1182,6 +1228,11 @@ import (
 	id_ref: _facilityIDs[id] @rawgen(-)
 	// 開始チャンクでこの墜落現場を引く重み
 	weight!: int32 & >=1
+	// 墜落現場へ向かう道の種類。省くと幹線と同じ道にする
+	road?: #EntityID
+	if road != _|_ {
+		road_ref: _roadIDs[road] @rawgen(-)
+	}
 }
 
 // 北への旅を危険度で区切った土地。出す区域・目印・散布・寒さを決める。危険度の範囲が同じ行は1つの段で、
@@ -1206,6 +1257,27 @@ import (
 	roadside_ref: _scatterZoneIDs[roadside] @rawgen(-)
 	// 緯度の寒さに足す℃。同じ段の候補どうしで寒さに差をつけるときだけ使う。段どうしの北ほど寒い順は緯度の寒さが受け持つ
 	coldOffset?: int32 & <=0
+	// 下地の森。省けば森を出さない
+	forest?: #TerrainForest
+	// 下地の湖。省けば湖を出さない
+	lake?: #TerrainLake
+}
+
+// 下地の地形がチャンクに出るかを決めるノイズの閾値。ノイズがこの値を超えるチャンクに出る。大きいほど少ない
+#TerrainThreshold: number & >0 & <1
+
+// リージョンの下地の森。チャンクの単位で塊になって広がり、木を濃く撒く。道は森を避けるが、回り込む方が遠ければ突っ切る
+#TerrainForest: {
+	threshold!: #TerrainThreshold
+	// 森のチャンクに撒く散布の種類
+	scatter!:    #EntityID
+	scatter_ref: _scatterZoneIDs[scatter] @rawgen(-)
+}
+
+// リージョンの下地の湖。チャンクの単位で塊になり、道と区域は湖のチャンクを避ける
+#TerrainLake: {
+	threshold!: #TerrainThreshold
+	water!:     #LakeWater
 }
 
 // リージョンの原野に置く目印1種。施設の絵で描く施設を、目印の当選チャンクに置く
@@ -1550,10 +1622,11 @@ import (
 	simpleSteps?:      [...#SimpleStep]
 	settlements?:      [...#Settlement]
 	dialogues?:        [...#Dialogue]
-	road?:             #Road
+	roadNetwork?:      #RoadNetwork
+	roads?:            [...#Road]
 
 	// 計画区間の行数は集落の枠の行数で割り切れる。割り切れないと、境目をまたぐ枠に両側の計画区間が集落を1つずつ置く
-	roadSpanRows_divisible: {if road != _|_ for f in pointFeatures if f.id == "settlement" {(f.id): 0 & mod(road.spanRows, f.spacing)}} @rawgen(-)
+	roadSpanRows_divisible: {if roadNetwork != _|_ for f in pointFeatures if f.id == "settlement" {(f.id): 0 & mod(roadNetwork.spanRows, f.spacing)}} @rawgen(-)
 
 	// id は表ごとに一意にする。重複すると同じ id に別の行番号が入り、値が食い違う
 	bodyAttackIds_unique:     {for i, x in bodyAttacks {(x.id): i}}        @rawgen(-)
@@ -1571,6 +1644,7 @@ import (
 	scatterZoneIds_unique:    {for i, x in scatterZones {(x.id): i}}       @rawgen(-)
 	mapGlyphIds_unique:       {for i, x in mapGlyphs {(x.id): i}}          @rawgen(-)
 	settlementIds_unique:     {for i, x in settlements {(x.id): i}}        @rawgen(-)
+	roadIds_unique:           {for i, x in roads {(x.id): i}}              @rawgen(-)
 	pointFeatureIds_unique:   {for i, x in pointFeatures {(x.id): i}}      @rawgen(-)
 	pointFeatureSalts_unique: {for i, x in pointFeatures {"\(x.salt)": i}} @rawgen(-)
 	bodyPartIds_unique:       {for i, x in bodyParts {(x.id): i}}          @rawgen(-)
@@ -1733,6 +1807,11 @@ import (
 	weight!:      int32 & >=1
 	facility!:    #EntityID
 	facility_ref: _facilityIDs[facility] @rawgen(-)
+	// 道から玄関へ向かう道の種類。省くと幹線と同じ道にする
+	road?: #EntityID
+	if road != _|_ {
+		road_ref: _roadIDs[road] @rawgen(-)
+	}
 }
 
 // タイルの囲われの度合い。屋内外の判定と、世界温度の受け方に効く
@@ -2001,6 +2080,14 @@ import (
 
 // 装備が降る物や風を防ぐ割合。百分率
 #ProofPercent: int & >=0 & <=100
+
+// 車道の中央線を、タイルのどの辺に引いたかで分けた4枚
+#StreetCenterLine: {
+	north!: #EntityID
+	east!:  #EntityID
+	south!: #EntityID
+	west!:  #EntityID
+}
 
 // 天候。遷移の粘りの距離は行の順でなく Go の WeatherKind の並びに依る
 #Weather: {

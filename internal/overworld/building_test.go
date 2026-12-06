@@ -7,6 +7,7 @@ import (
 	"image/png"
 	"maps"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
@@ -14,12 +15,13 @@ import (
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/sebdah/goldie/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-const testChunkSide consts.Tile = 24
+const testChunkSide consts.Tile = 30
 
 // composeBuilding は区画 b の全てのチャンクのマスを生成と同じ planUrbanChunk で組んで、区画全体の1枚のマスにする
 func composeBuilding(t *testing.T, raws rawschema.Raws, loader *maptemplate.TemplateLoader, b buildingLot) [][]maptemplate.MapCell {
@@ -31,7 +33,7 @@ func composeBuilding(t *testing.T, raws rawschema.Raws, loader *maptemplate.Temp
 	}
 	for ly := range b.h {
 		for lx := range b.w {
-			c, _, err := planUrbanChunk(raws, loader, b, consts.Coord[consts.Chunk]{X: lx, Y: ly}, testChunkSide, testChunkSide, b.seed, nil, streetTiles{street: consts.TileNameRoad, verge: "grass_green"})
+			c, _, err := planUrbanChunk(raws, loader, b, consts.Coord[consts.Chunk]{X: lx, Y: ly}, testChunkSide, testChunkSide, b.seed, nil, streetTiles{street: consts.TileNameRoad, verge: "grass_green"}, allStreetBands)
 			require.NoError(t, err)
 			for y, row := range c {
 				copy(cells[int(ly)*side+y][int(lx)*side:], row)
@@ -132,10 +134,17 @@ func TestFacilityRooms_区画が要る辺の組の絵を持ち辺の種類どお
 						got += "+"
 					case isTall(c.Terrain):
 						got += "#"
+					case c.Terrain == maptemplate.GroundTerrain:
+						got += ","
 					default:
 						got += "."
 					}
 				}
+				// 角を庭に切り欠いた絵は、縁の両端に下地が続く。下地は両端の続きにだけ現れ、残りは辺の種類どおりに描く
+				trimmed := strings.TrimRight(strings.TrimLeft(got, ","), ",")
+				assert.NotContains(t, trimmed, ",", "%s %v edge %d の下地は縁の両端にだけ", fac, edges, i)
+				lead := len(got) - len(strings.TrimLeft(got, ","))
+				got = want[maptemplate.EdgeWall][:lead] + trimmed + want[maptemplate.EdgeWall][lead+len(trimmed):]
 				// 吹き抜けの辺の両端は、隣の辺が壁なら壁になるので、端を除いて比べる
 				if k == maptemplate.EdgeOpen {
 					got = got[1:19]
@@ -270,6 +279,13 @@ func TestGolden_Building(t *testing.T) {
 			cells := composeBuilding(t, testutil.InitTestWorld(t).Resources.RawMaster, loader, tt.lot)
 			world := testutil.InitTestWorld(t)
 			w, h := tt.lot.w.Tiles(testChunkSide), tt.lot.h.Tiles(testChunkSide)
+			// 生成と同じく土の地面の上に建てる。角を切り欠いた庭の下地は土を残す
+			for y := range h {
+				for x := range w {
+					_, err := lifecycle.SpawnTile(world, consts.TileNameDirt, x, y, new(0))
+					require.NoError(t, err)
+				}
+			}
 			g := chunkGeom{chunkW: w, chunkH: h, tiles: &tileIndex{world: world, loX: 0, hiX: w}}
 			_, _, err := spawnFacility(world, g, cells, 0, 0, tt.lot.facility, 1, tt.lot.seed)
 			require.NoError(t, err)
@@ -433,4 +449,71 @@ func TestFacilityTemplates_施設の絵は高さのある地形を1種類だけ�
 			assert.LessOrEqual(t, len(tall), 1, "%s の絵の高さのある地形 %v", fac, slices.Collect(maps.Keys(tall)))
 		}
 	}
+}
+
+// TestRoomChunkCells_区画の内側の中庭は歩道も中央線も持たない車道で塗る は、歩道と中央線を持つ格子の区域で部屋の建物を組むと、
+// 区画の外周の街路は歩道と中央線で塗り、区画の内側の中庭は車道のタイルだけで塗ることを固定する
+func TestRoomChunkCells_区画の内側の中庭は歩道も中央線も持たない車道で塗る(t *testing.T) {
+	t.Parallel()
+
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	loader, err := maptemplate.FacilityTemplates()
+	require.NoError(t, err)
+	streets := streetTiles{street: "asphalt", sidewalk: "sidewalk", sidewalkW: 2,
+		centerLine: [numDirections]string{"asphalt_line_north", "asphalt_line_east", "asphalt_line_south", "asphalt_line_west"}}
+	b := buildingLot{facility: "lab_main", w: 3, h: 3, interior: rawschema.FacilityInteriorRooms, seed: 1}
+	streetTileSet := map[string]bool{"asphalt": true, "sidewalk": true}
+	for _, line := range streets.centerLine {
+		streetTileSet[line] = true
+	}
+	inside, outside := map[string]bool{}, map[string]bool{}
+	s := int(urbanStreetW)
+	for ly := range b.h {
+		for lx := range b.w {
+			c, _, err := planUrbanChunk(raws, loader, b, consts.Coord[consts.Chunk]{X: lx, Y: ly}, testChunkSide, testChunkSide, b.seed, nil, streets, allStreetBands)
+			require.NoError(t, err)
+			for y, row := range c {
+				for x, cell := range row {
+					if !streetTileSet[cell.Terrain] {
+						continue
+					}
+					if lx == 0 && x < s || ly == 0 && y < s {
+						outside[cell.Terrain] = true
+					} else {
+						inside[cell.Terrain] = true
+					}
+				}
+			}
+		}
+	}
+	assert.Equal(t, map[string]bool{"asphalt": true}, inside, "区画の内側は車道のタイルだけ")
+	assert.Equal(t, streetTileSet, outside, "区画の外周の街路は歩道と中央線で塗る")
+}
+
+// TestRoomChunkCells_街路の無い区画の外周の隅は下地のまま残す は、外周の帯が街路でない区画で部屋の建物を組むと、
+// 上の行と左の列のチャンクの北西の隅は建物の外なので下地のまま残り、内側のチャンクの隅だけが中庭の車道になることを固定する
+func TestRoomChunkCells_街路の無い区画の外周の隅は下地のまま残す(t *testing.T) {
+	t.Parallel()
+
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	loader, err := maptemplate.FacilityTemplates()
+	require.NoError(t, err)
+	b := buildingLot{facility: "lab_main", w: 3, h: 3, interior: rawschema.FacilityInteriorRooms, seed: 1}
+	got := map[consts.Coord[consts.Chunk]]map[string]bool{}
+	for _, l := range []consts.Coord[consts.Chunk]{{X: 1, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}} {
+		c, _, err := planUrbanChunk(raws, loader, b, l, testChunkSide, testChunkSide, b.seed, nil, streetTiles{street: "asphalt"}, chunkStreetBands{})
+		require.NoError(t, err)
+		corner := map[string]bool{}
+		for y := range urbanStreetW {
+			for x := range urbanStreetW {
+				corner[c[y][x].Terrain] = true
+			}
+		}
+		got[l] = corner
+	}
+	assert.Equal(t, map[consts.Coord[consts.Chunk]]map[string]bool{
+		{X: 1, Y: 0}: {maptemplate.GroundTerrain: true},
+		{X: 0, Y: 1}: {maptemplate.GroundTerrain: true},
+		{X: 1, Y: 1}: {"asphalt": true},
+	}, got)
 }

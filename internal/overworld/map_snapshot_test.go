@@ -13,9 +13,9 @@ func TestMapSnapshots_最後の段階は同じ範囲の俯瞰図と記号と道�
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	road, ok := roadRow(raws)
+	network, ok := roadNetworkOf(raws)
 	require.True(t, ok)
-	rows := consts.Chunk(road.SpanRows)
+	rows := consts.Chunk(network.SpanRows)
 	for seed := range uint64(5) {
 		snaps := MapSnapshots(raws, seed, 0, planTestCols, planTestSpawn)
 		require.NotEmpty(t, snaps)

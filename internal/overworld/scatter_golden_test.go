@@ -20,7 +20,7 @@ import (
 func TestGolden_Scatter(t *testing.T) {
 	t.Parallel()
 
-	const chunkW, chunkH consts.Tile = 24, 24
+	const chunkW, chunkH consts.Tile = 30, 30
 	const cols consts.Chunk = 3
 	world := testutil.InitTestWorld(t)
 	gen := NewChunkGen(world, 67, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField)

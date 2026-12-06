@@ -3,6 +3,7 @@ id = "office"
 description = "事務所"
 
 [palette.terrain]
+"," = "ground"
 "#" = "wall_concrete_2"
 "." = "floor_linoleum"
 "~" = "floor_tile"

@@ -16,10 +16,7 @@ var (
 	errDistrictSizeOutOfSlot         = errors.New("district size does not fit in its slot")
 	errDistrictTooShort              = errors.New("district is shorter than its layers")
 	errDistrictLayers                = errors.New("district layers do not fit its pattern")
-	errDistrictWaterLayer            = errors.New("district water layer is not the core of rings")
-	errDistrictLayerEmpty            = errors.New("district layer has neither zones nor water")
-	errDistrictWaterNotSquare        = errors.New("district with a water layer is not square")
-	errLakeFacilityNotSingleChunk    = errors.New("facility in a lake district zone is larger than one chunk")
+	errLakeFacilityNotSingleChunk    = errors.New("facility in a shore district zone is larger than one chunk")
 	errDistrictFenceWithGaps         = errors.New("district with a fence has chunks without facilities")
 	errLandmarkMinDanger             = errors.New("landmark facility has minDanger")
 	errMapGlyphNotSingleRune         = errors.New("map glyph is not a single rune")
@@ -105,26 +102,12 @@ func validateDistricts(raws rawschema.Raws) error {
 const RingsCoreLayer = 1
 
 // validateDistrictLayers は区域 d の層の数と行の数の書き方が、並べ方に合うことを検証する。
-// rings は外側と中心の2層で行の数を書かず、rows は2層以上で行の数を省いた層がちょうど1つある。
-// 湖を描く層は rings の中心だけにし、区域は正方形だけにする。湖の楕円は短い半径で深さを測るので、正方形でないと長い辺の側で外の層へはみ出す
+// rings は外側と中心の2層で行の数を書かず、rows は1層以上で行の数を省いた層がちょうど1つある
 func validateDistrictLayers(d *rawschema.District) error {
 	for i, l := range d.Layers {
 		// 施設を建てないチャンクは塀を描かないので、塀を巡らせる区域には置かない
-		if d.Fence != nil && (l.Water != nil || l.Lots != nil) {
+		if d.Fence != nil && l.Lots != nil {
 			return fmt.Errorf("district %q layer %d: %w", d.Id, i, errDistrictFenceWithGaps)
-		}
-		if l.Water == nil && l.Zones == nil {
-			return fmt.Errorf("district %q layer %d: %w", d.Id, i, errDistrictLayerEmpty)
-		}
-		if l.Water != nil && (d.Pattern != rawschema.DistrictPatternRings || i != RingsCoreLayer) {
-			return fmt.Errorf("district %q layer %d: %w", d.Id, i, errDistrictWaterLayer)
-		}
-	}
-	if slices.ContainsFunc(d.Layers, func(l rawschema.DistrictLayer) bool { return l.Water != nil }) {
-		for _, size := range d.Sizes {
-			if size.W != size.H {
-				return fmt.Errorf("district %q size %dx%d: %w", d.Id, size.W, size.H, errDistrictWaterNotSquare)
-			}
 		}
 	}
 	rest := 0
@@ -139,7 +122,7 @@ func validateDistrictLayers(d *rawschema.District) error {
 			return fmt.Errorf("district %q rings has %d layers, %d with rows: %w", d.Id, len(d.Layers), len(d.Layers)-rest, errDistrictLayers)
 		}
 	case rawschema.DistrictPatternRows:
-		if len(d.Layers) < 2 || rest != 1 {
+		if rest != 1 {
 			return fmt.Errorf("district %q rows has %d layers, %d without rows: %w", d.Id, len(d.Layers), rest, errDistrictLayers)
 		}
 	}
@@ -150,7 +133,7 @@ func validateDistrictLayers(d *rawschema.District) error {
 func DistrictZones(d rawschema.District) []rawschema.ZoneId {
 	var out []rawschema.ZoneId
 	for _, l := range d.Layers {
-		for _, z := range PtrSlice(l.Zones) {
+		for _, z := range l.Zones {
 			if !slices.Contains(out, z) {
 				out = append(out, z)
 			}
@@ -190,7 +173,7 @@ func validateZoneBaseFacilities(raws rawschema.Raws) error {
 	return nil
 }
 
-// validateLakeFacilityFootprints は湖を描く区域が割り振る全ての地区に建つ施設が、主の施設のほかは1チャンクの大きさだけを持つことを検証する。
+// validateLakeFacilityFootprints は湖に接する区域が割り振る全ての地区に建つ施設が、主の施設のほかは1チャンクの大きさだけを持つことを検証する。
 // 1棟の絵は区画の入口のチャンクが接する湖へ向けて回すので、区画が複数のチャンクにまたがると向きが区画と合わない。主の施設は
 // 区画の割り振りとは別に置き、部屋の絵の向きは生成のときに確かめる
 func validateLakeFacilityFootprints(raws rawschema.Raws) error {
@@ -198,7 +181,7 @@ func validateLakeFacilityFootprints(raws rawschema.Raws) error {
 	districts := PtrSlice(raws.Districts)
 	for i := range districts {
 		d := &districts[i]
-		if !slices.ContainsFunc(d.Layers, func(l rawschema.DistrictLayer) bool { return l.Water != nil }) {
+		if d.Shore == nil || !*d.Shore {
 			continue
 		}
 		zones := DistrictZones(*d)

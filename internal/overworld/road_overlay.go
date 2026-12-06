@@ -34,7 +34,7 @@ func buildRoadOverlay(raws rawschema.Raws, runSeed uint64, area MacroRange, cols
 	for y := area.OriginY; y < area.OriginY+area.Rows; y++ {
 		for x := area.OriginX; x < area.OriginX+area.Cols; x++ {
 			c := consts.Coord[consts.Chunk]{X: x, Y: y}
-			if ports, _, ok := roadAt(raws, runSeed, c, cols, spawnRow); ok {
+			if ports, ok := roadAt(raws, runSeed, c, cols, spawnRow); ok {
 				overlay[c] = portDirs(ports)
 			}
 		}

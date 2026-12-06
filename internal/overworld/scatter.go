@@ -180,7 +180,6 @@ func (openTerrainFeature) place(world w.World, runSeed uint64, c consts.Coord[co
 		world:    world,
 		g:        g,
 		cat:      cat,
-		tiles:    g.tiles.get(),
 		occupied: blockedTilesInChunk(world, g),
 		earth:    earthTilesOf(world.Resources.RawMaster),
 		lo:       consts.Coord[consts.Tile]{X: c.X.Tiles(g.chunkW), Y: c.Y.Tiles(g.chunkH)},
@@ -200,7 +199,6 @@ type scatterChunk struct {
 	world    w.World
 	g        chunkGeom
 	cat      scatterCatalog
-	tiles    map[gc.GridElement]ecs.Entity
 	occupied map[gc.GridElement]bool
 	earth    earthTiles
 	lo       consts.Coord[consts.Tile]
@@ -217,7 +215,7 @@ func (sc scatterChunk) absTile(rel consts.Coord[consts.Tile]) consts.Coord[const
 // accept はチャンク相対の rel が土系の地面かつ非占有かを返す。占有は通れない壁と、先に撒いた草・置物を含む
 func (sc scatterChunk) accept(rel consts.Coord[consts.Tile]) bool {
 	bl := sc.bandLocal(rel)
-	return sc.earth.at(sc.world, sc.tiles, bl) && !sc.occupied[gc.GridElement{Coord: bl}]
+	return sc.earth.at(sc.world, sc.g.tiles.get(), bl) && !sc.occupied[gc.GridElement{Coord: bl}]
 }
 
 // scatterDecors は草と土の飾りを撒く。透明な絵なのでオートタイルの縁が出ず、地面へ自然に重なる。歩行可能なので
@@ -241,9 +239,11 @@ func (sc scatterChunk) scatterDecors(runSeed uint64) error {
 				continue
 			}
 			bl := sc.bandLocal(rel)
-			if _, err := lifecycle.SpawnDecor(sc.world, name, bl.X, bl.Y); err != nil {
+			decor, err := lifecycle.SpawnDecor(sc.world, name, bl.X, bl.Y)
+			if err != nil {
 				return fmt.Errorf("failed to place ground cover (%s): %w", name, err)
 			}
+			sc.g.tiles.addProp(decor, bl)
 			sc.occupied[gc.GridElement{Coord: bl}] = true
 		}
 	}
@@ -255,9 +255,13 @@ func (sc scatterChunk) scatterProps(runSeed uint64, c consts.Coord[consts.Chunk]
 	selSeed := consts.Mix2D(runSeed^scatterSalt, c.X, c.Y)
 	propCount := int(math.Round(float64(sc.g.chunkW) * float64(sc.g.chunkH) * sc.cat.PropDensity))
 	// 道のチャンクなら、その中の道の辺の近くに大物を置かない
-	route, _, _, err := roadSegsAt(sc.world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(sc.world), sc.g.chunkW, sc.g.chunkH)
+	classed, _, err := roadSegsAt(sc.world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(sc.world), sc.g.chunkW, sc.g.chunkH)
 	if err != nil {
 		return err
+	}
+	var route []roadSeg
+	for i := range classed {
+		route = append(route, classed[i].segs...)
 	}
 	for _, rel := range scatterTiles(sc.g.chunkW, sc.g.chunkH, sc.accept, selSeed, propCount) {
 		bigAllowed := onBigPhase(rel) && !onScatterRoute(route, sc.absTile(rel))
@@ -266,7 +270,7 @@ func (sc scatterChunk) scatterProps(runSeed uint64, c consts.Coord[consts.Chunk]
 		if entry.Ref == "" {
 			continue // null 重み。ここは置かない
 		}
-		if err := placeScatterEntry(sc.world, sc.tiles, sc.earth, sc.occupied, entry, sc.bandLocal(rel)); err != nil {
+		if err := placeScatterEntry(sc.world, sc.g.tiles, sc.earth, sc.occupied, entry, sc.bandLocal(rel)); err != nil {
 			return err
 		}
 	}
@@ -276,25 +280,29 @@ func (sc scatterChunk) scatterProps(runSeed uint64, c consts.Coord[consts.Chunk]
 // placeScatterEntry は anchor へ prop を1個置き、Satellites を anchor 相対へ順に置く。anchor が
 // 先に占有されていれば丸ごと諦める。衛星は土系の地面かつ非占有のタイルにだけ置き、収まらない衛星は
 // 落とす。anchor だけ置いて衛星を諦める「尽きたら諦める」方針にする。
-func placeScatterEntry(world w.World, tiles map[gc.GridElement]ecs.Entity, earth earthTiles, occupied map[gc.GridElement]bool, entry scatterEntry, origin consts.Coord[consts.Tile]) error {
+func placeScatterEntry(world w.World, ix *tileIndex, earth earthTiles, occupied map[gc.GridElement]bool, entry scatterEntry, origin consts.Coord[consts.Tile]) error {
 	// scatterTiles は選定時点の occupied で候補を絞るが、その後この関数が衛星を置いて occupied を更新する。
 	// 同じ scatterTiles が返した後続の anchor が、先の entry の衛星に占有されうるので入口で再確認する。
 	if occupied[gc.GridElement{Coord: origin}] {
 		return nil
 	}
-	if _, err := lifecycle.SpawnProp(world, entry.Ref, origin.X, origin.Y); err != nil {
+	anchor, err := lifecycle.SpawnProp(world, entry.Ref, origin.X, origin.Y)
+	if err != nil {
 		return fmt.Errorf("failed to place scatter prop (%s): %w", entry.Ref, err)
 	}
+	ix.addProp(anchor, origin)
 	occupied[gc.GridElement{Coord: origin}] = true
 	for _, s := range entry.Satellites {
 		pos := consts.Coord[consts.Tile]{X: origin.X + s.dx, Y: origin.Y + s.dy}
 		key := gc.GridElement{Coord: pos}
-		if occupied[key] || !earth.at(world, tiles, pos) {
+		if occupied[key] || !earth.at(world, ix.get(), pos) {
 			continue
 		}
-		if _, err := lifecycle.SpawnProp(world, s.name, pos.X, pos.Y); err != nil {
+		satellite, err := lifecycle.SpawnProp(world, s.name, pos.X, pos.Y)
+		if err != nil {
 			return fmt.Errorf("failed to place scatter satellite (%s): %w", s.name, err)
 		}
+		ix.addProp(satellite, pos)
 		occupied[key] = true
 	}
 	return nil
@@ -315,12 +323,15 @@ func pickScatterEntry(entries []scatterEntry, bigAllowed bool, h uint64) scatter
 	return entries[i]
 }
 
-// scatterZoneAt は荒れ地のチャンク c に撒く散布の行を返す。道沿いか奥地かを outdoorZoneAt で決め、チャンクの行が属する
-// リージョンの散布の行を引く。リージョンの表が無い raws では、道沿いと奥地の名前の行を引く。区域は北の端の行でリージョンを
-// 決めるので、境目をまたぐ区域の南の部分の周りでは、区域の顔ぶれと散布のリージョンがずれる
+// scatterZoneAt は荒れ地のチャンク c に撒く散布の行を返す。森のチャンクはリージョンの森の散布を引く。ほかは道沿いか奥地かを
+// outdoorZoneAt で決め、チャンクの行が属するリージョンの散布の行を引く。リージョンの表が無い raws では、道沿いと奥地の名前の行を引く。
+// 区域は北の端の行でリージョンを決めるので、境目をまたぐ区域の南の部分の周りでは、区域の顔ぶれと散布のリージョンがずれる
 func scatterZoneAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) outdoorZone {
+	t, reg := terrainAt(raws, runSeed, c, cols, spawnRow)
+	if t == terrainForest {
+		return outdoorZone(reg.Forest.Scatter)
+	}
 	zone := outdoorZoneAt(raws, runSeed, c, cols, spawnRow)
-	reg := query.RegionsOf(raws, runSeed).At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, c.Y)))
 	if reg == nil {
 		return zone
 	}
@@ -343,12 +354,12 @@ func outdoorZoneAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Ch
 		}
 	}
 	// 区域は Y 方向の枠に並ぶので枠は c.Y から引く。リージョンが出さない当選は区域にならないので数えない。
-	// 開始チャンクとの距離や先の種類との重なりで出ない当選は数える。重なりまで判定すると先の種類の当選を全て引くので重い
-	plan := query.RegionsOf(raws, runSeed)
-	for _, d := range districtsFrom(raws) {
+	// 開始チャンクとの距離や先の種類との重なりで出ない当選は数える
+	q := newSiteFinder(raws, runSeed, cols, spawnRow)
+	for i, d := range q.ds {
 		ry := consts.FloorDiv(c.Y, consts.Chunk(d.row.Spacing))
 		for _, pr := range []consts.Chunk{ry - 1, ry, ry + 1} {
-			if r := d.slotIn(runSeed, pr, cols); r.appears(plan, runSeed, cols, spawnRow) && r.distance(c) <= scatterRoadsideRange {
+			if r := q.site(i, pr); r.appears(q.plan, runSeed, cols, spawnRow) && r.distance(c) <= scatterRoadsideRange {
 				return zoneRoadside
 			}
 		}

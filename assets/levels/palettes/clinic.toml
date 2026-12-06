@@ -3,6 +3,7 @@ id = "clinic"
 description = "診療所"
 
 [palette.terrain]
+"," = "ground"
 "#" = "wall_siding_1"
 "." = "floor_linoleum"
 "~" = "floor_tile"

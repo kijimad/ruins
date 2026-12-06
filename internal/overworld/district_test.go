@@ -18,13 +18,13 @@ import (
 // ringsLayers と rowsLayers は、今の町と研究所の敷地と同じ層
 var (
 	ringsLayers = []rawschema.DistrictLayer{
-		{Zones: &[]rawschema.ZoneId{"residential", "industrial"}},
-		{Zones: &[]rawschema.ZoneId{"downtown"}},
+		{Zones: []rawschema.ZoneId{"residential", "industrial"}},
+		{Zones: []rawschema.ZoneId{"downtown"}},
 	}
 	rowsLayers = []rawschema.DistrictLayer{
-		{Zones: &[]rawschema.ZoneId{"campus_gate"}, Rows: new(1)},
-		{Zones: &[]rawschema.ZoneId{"campus_inner"}},
-		{Zones: &[]rawschema.ZoneId{"campus_quarantine"}, Rows: new(1)},
+		{Zones: []rawschema.ZoneId{"campus_gate"}, Rows: new(1)},
+		{Zones: []rawschema.ZoneId{"campus_inner"}},
+		{Zones: []rawschema.ZoneId{"campus_quarantine"}, Rows: new(1)},
 	}
 )
 
@@ -275,6 +275,7 @@ func TestDistricts_リージョンが出す区域は種の大半でそのリー�
 	tries := map[string]int{}
 	for seed := range uint64(seeds) {
 		plan := query.RegionsOf(raws, seed)
+		q := newSiteFinder(raws, seed, cols, 0)
 		for _, st := range raw.RegionStages(raws) {
 			reg := plan.At(st.MinDanger)
 			from := query.MinDepthForDanger(st.MinDanger)
@@ -291,9 +292,9 @@ func TestDistricts_リージョンが出す区域は種の大半でそのリー�
 				spacing := consts.Chunk(d.row.Spacing)
 				// 起点の行0より北は負の行で、深さ k の行は -k
 				for ry := consts.FloorDiv(-to, spacing) - 1; ry <= consts.FloorDiv(-from, spacing)+1; ry++ {
-					r := d.slotIn(seed, ry, cols)
+					r := q.site(i, ry)
 					depth := consts.NorthDepth(0, r.anchor.Y)
-					if depth >= from && depth < to && r.shows(ds[:i], plan, seed, cols, 0) {
+					if depth >= from && depth < to && q.shows(r, i) {
 						hits[key]++
 						break
 					}
@@ -317,12 +318,13 @@ func TestDistricts_発射場はどの種でもちょうど1つ果ての始まり
 	spacing := consts.Chunk(d.row.Spacing)
 	for seed := range uint64(100) {
 		plan := query.RegionsOf(raws, seed)
+		q := newSiteFinder(raws, seed, cols, 0)
 		lo, ok := plan.FirstDangerWith(d.row.Id)
 		require.True(t, ok, "seed=%d", seed)
 		from := query.MinDepthForDanger(lo)
 		var depths []consts.Chunk
 		for ry := consts.FloorDiv(-(from + 60), spacing); ry <= consts.FloorDiv(-from, spacing)+1; ry++ {
-			if r := d.slotIn(seed, ry, cols); r.shows(nil, plan, seed, cols, 0) {
+			if r := q.site(0, ry); q.shows(r, 0) {
 				depths = append(depths, consts.NorthDepth(0, r.anchor.Y)-from)
 			}
 		}
@@ -344,13 +346,14 @@ func TestDistricts_研究所の敷地はどの種でも研究圏に1つ以上出
 	spacing := consts.Chunk(d.row.Spacing)
 	for seed := range uint64(100) {
 		plan := query.RegionsOf(raws, seed)
+		q := newSiteFinder(raws, seed, cols, 0)
 		lo, ok := plan.FirstDangerWith(d.row.Id)
 		require.True(t, ok, "seed=%d", seed)
 		from := query.MinDepthForDanger(lo)
 		found := false
 		for ry := consts.FloorDiv(-(from+18), spacing) - 1; ry <= consts.FloorDiv(-from, spacing)+1 && !found; ry++ {
-			r := d.slotIn(seed, ry, cols)
-			found = plan.At(query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y))).Id == "research" && r.shows(ds[:i], plan, seed, cols, 0)
+			r := q.site(i, ry)
+			found = plan.At(query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y))).Id == "research" && q.shows(r, i)
 		}
 		assert.True(t, found, "seed=%d", seed)
 	}
@@ -416,4 +419,33 @@ func TestDistrict_slotIn_実データの全区域で覚えた枠は引いた区�
 			}
 		}
 	}
+}
+
+// TestSiteFinder_同じ区域の表でも道の網とリージョンの表が違えば寄せ方を引き直す は、区域の表を共有した raws で、
+// 道の網を外せば幹線の脇へ寄せず、リージョンの表を外せば先の種類の区域の出方が変わって寄せ方も変わることを固定する。
+// 覚えた区域の鍵がこれらを含まなければ、先に引いた結果が使い回されて落ちる
+func TestSiteFinder_同じ区域の表でも道の網とリージョンの表が違えば寄せ方を引き直す(t *testing.T) {
+	t.Parallel()
+
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
+	ds := districtsFrom(raws)
+	withoutNetwork, withoutRegions := raws, raws
+	withoutNetwork.RoadNetwork = nil
+	withoutRegions.Regions = nil
+	var moved, regionsMatter bool
+	for seed := uint64(1000); seed < 1020; seed++ {
+		q, qn, qr := newSiteFinder(raws, seed, cols, 0), newSiteFinder(withoutNetwork, seed, cols, 0), newSiteFinder(withoutRegions, seed, cols, 0)
+		for i := range ds {
+			for ry := consts.Chunk(-6); ry <= 0; ry++ {
+				placed := q.site(i, ry)
+				base := ds[i].slotIn(seed, ry, cols)
+				require.Equal(t, base, qn.site(i, ry), "道の網が無ければ寄せない seed=%d %s ry=%d", seed, ds[i].row.Id, ry)
+				moved = moved || placed.anchor != base.anchor
+				regionsMatter = regionsMatter || qr.site(i, ry) != placed
+			}
+		}
+	}
+	assert.True(t, moved, "前提: 道の網があれば寄せる区域がある")
+	assert.True(t, regionsMatter, "リージョンの表を外すと寄せ方の変わる区域がある")
 }

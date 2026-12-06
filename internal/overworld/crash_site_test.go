@@ -97,7 +97,7 @@ func cargoPodContents(world w.World) []string {
 func TestDriver_Start_墜落現場で始まる(t *testing.T) {
 	t.Parallel()
 
-	const chunkW, chunkH consts.Tile = 24, 24
+	const chunkW, chunkH consts.Tile = 30, 30
 	const cols, rows consts.Chunk = 3, 3
 	for _, seed := range []uint64{1, 777, 12345} {
 		world := testutil.InitTestWorld(t)

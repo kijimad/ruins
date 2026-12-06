@@ -3,6 +3,7 @@ id = "antique"
 description = "骨董品店"
 
 [palette.terrain]
+"," = "ground"
 "#" = "wall_brick_1"
 "." = "floor_wood"
 ":" = "floor_tatami"

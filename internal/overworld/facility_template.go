@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
-	"slices"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -14,7 +13,6 @@ import (
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
-	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
 
@@ -157,7 +155,7 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 			if left && right {
 				orientation = gc.DoorOrientationVertical
 			}
-			if err := spawnFacilityCell(world, cell, pos, orientation, poses[consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}], fac, danger, lootRNG, beingRNG); err != nil {
+			if err := spawnFacilityCell(world, g.tiles, cell, pos, orientation, poses[consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}], fac, danger, lootRNG, beingRNG); err != nil {
 				return nil, nil, err
 			}
 		}
@@ -200,17 +198,20 @@ func spawnFacilityTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos c
 }
 
 // spawnFacilityCell はマスの扉、家具と収納の中身、地面の飾り、床の戦利品、敵を pos へ置く。扉の向きは呼び出し側が壁から決める
-func spawnFacilityCell(world w.World, cell maptemplate.MapCell, pos consts.Coord[consts.Tile], orientation gc.DoorOrientation, pose *gc.Pose, fac string, danger consts.Danger, lootRNG, beingRNG *rand.Rand) error {
+func spawnFacilityCell(world w.World, ix *tileIndex, cell maptemplate.MapCell, pos consts.Coord[consts.Tile], orientation gc.DoorOrientation, pose *gc.Pose, fac string, danger consts.Danger, lootRNG, beingRNG *rand.Rand) error {
 	switch {
 	case cell.Prop == "door":
-		if _, err := lifecycle.SpawnDoor(world, pos, orientation); err != nil {
+		door, err := lifecycle.SpawnDoor(world, pos, orientation)
+		if err != nil {
 			return fmt.Errorf("failed to place facility door at %d,%d: %w", pos.X, pos.Y, err)
 		}
-	case cell.Prop != "" && !slices.ContainsFunc(query.GetEntitiesAt(world, pos.X, pos.Y), world.Components.Prop.Has):
+		ix.addProp(door, pos)
+	case cell.Prop != "" && !ix.hasProp(pos):
 		ent, err := lifecycle.SpawnProp(world, cell.Prop, pos.X, pos.Y)
 		if err != nil {
 			return fmt.Errorf("failed to place facility prop (%s at %d,%d): %w", cell.Prop, pos.X, pos.Y, err)
 		}
+		ix.addProp(ent, pos)
 		if pose != nil {
 			world.Components.Pose.Add(ent, pose)
 		}
@@ -219,9 +220,11 @@ func spawnFacilityCell(world w.World, cell maptemplate.MapCell, pos consts.Coord
 		}
 	}
 	if cell.Decor != "" {
-		if _, err := lifecycle.SpawnDecor(world, cell.Decor, pos.X, pos.Y); err != nil {
+		decor, err := lifecycle.SpawnDecor(world, cell.Decor, pos.X, pos.Y)
+		if err != nil {
 			return fmt.Errorf("failed to place facility decor (%s at %d,%d): %w", cell.Decor, pos.X, pos.Y, err)
 		}
+		ix.addProp(decor, pos)
 	}
 	for range cell.ItemCount {
 		if err := spawnFieldLoot(world, cell.ItemGroup, pos, lootRNG); err != nil {

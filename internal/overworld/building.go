@@ -72,7 +72,7 @@ func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow const
 			}
 		}
 		lot := buildingLot{facility: f.Id, anchor: anchor, w: w, h: h, interior: interior, seed: consts.Mix2D(r.seed, anchor.X, anchor.Y)}
-		if d, ok := r.waterSide(anchor.Add(lot.entrance())); ok {
+		if d, ok := r.waterSide(raws, spawnRow, anchor.Add(lot.entrance())); ok {
 			lot.facesWater, lot.turns = true, quarterTurnsToward(d)
 		}
 		lots = append(lots, lot)
@@ -167,16 +167,13 @@ func (r districtSite) builds(l consts.Coord[consts.Chunk]) bool {
 	return r.buildSet()[l]
 }
 
-// buildSet は区域の中で施設を建てる座標の集合を返す。湖と、施設の数を絞った層で選ばれなかったチャンクは自然の地面にする。
+// buildSet は区域の中で施設を建てる座標の集合を返す。施設の数を絞った層で選ばれなかったチャンクは自然の地面にする。
 func (r districtSite) buildSet() map[consts.Coord[consts.Chunk]]bool {
 	set := map[consts.Coord[consts.Chunk]]bool{}
 	chosen := map[int][]consts.Coord[consts.Chunk]{}
 	for y := range r.h {
 		for x := range r.w {
 			l := consts.Coord[consts.Chunk]{X: x, Y: y}
-			if r.waterAt(l) != nil {
-				continue
-			}
 			i := r.layerAt(l)
 			lots := r.kind.Layers[i].Lots
 			if lots == nil {
@@ -298,7 +295,7 @@ func edgeKey(a, b consts.Coord[consts.Chunk]) [2]consts.Coord[consts.Chunk] {
 
 // roomChunkCells は区画 b の中の座標 l のチャンクの部屋の絵を引き、北と西の帯と合わせてチャンク全体のマスを組む。
 // 帯は区画の外周なら街路、内側なら隣の部屋との繋ぎにする。isTall は高さのある地形かを返す
-func roomChunkCells(loader *maptemplate.TemplateLoader, b buildingLot, l consts.Coord[consts.Chunk], chunkW, chunkH consts.Tile, streets streetTiles, isTall func(terrain string) bool) ([][]maptemplate.MapCell, error) {
+func roomChunkCells(loader *maptemplate.TemplateLoader, b buildingLot, l consts.Coord[consts.Chunk], chunkW, chunkH consts.Tile, streets streetTiles, bands chunkStreetBands, isTall func(terrain string) bool) ([][]maptemplate.MapCell, error) {
 	edges := b.roomEdges(l)
 	_, room, err := loader.FacilityRoom(b.facility, edges, consts.Mix2D(b.seed, l.X, l.Y))
 	if err != nil {
@@ -310,11 +307,28 @@ func roomChunkCells(loader *maptemplate.TemplateLoader, b buildingLot, l consts.
 		return nil, fmt.Errorf("facility %q room %dx%d, chunk %dx%d: %w", b.facility, len(room[0]), len(room), w, h, errRoomSizeMismatch)
 	}
 
+	// 区画の内側の帯は街路でなく中庭なので、区画の外周の帯だけを街路として塗る
+	inner := l.X > 0 && l.Y > 0
+	outer := chunkStreetBands{
+		north:     bands.north && l.Y == 0,
+		west:      bands.west && l.X == 0,
+		westNorth: bands.westNorth && !inner,
+		northWest: bands.northWest && !inner,
+	}
+	// court は帯のマスが区画の内側の中庭かを返す。北西の隅は、北と西の両方が同じ区画のチャンクのときだけ中庭になる
+	court := func(x, y int) bool {
+		return y < s && x >= s && l.Y > 0 || x < s && y >= s && l.X > 0 || x < s && y < s && inner
+	}
 	cells := make([][]maptemplate.MapCell, h)
 	for y := range cells {
 		cells[y] = make([]maptemplate.MapCell, w)
 		for x := range cells[y] {
-			cells[y][x] = maptemplate.MapCell{Terrain: streetTerrain(consts.Tile(x), consts.Tile(y), streets)}
+			t := streetTerrain(consts.Tile(x), consts.Tile(y), streets, outer)
+			// 中庭は歩道も中央線も持たない車道のタイルで塗る
+			if court(x, y) && streets.street != "" {
+				t = streets.street
+			}
+			cells[y][x] = maptemplate.MapCell{Terrain: t}
 		}
 	}
 	for y, row := range room {
@@ -338,6 +352,9 @@ func roomWall(room [][]maptemplate.MapCell, isTall func(terrain string) bool) st
 }
 
 // drawRoomStrips は区画の内側に面するチャンクの北と西の帯を、隣の部屋との繋ぎとして描く。区画の外周の帯は街路のまま残す。
+// 部屋で組む建物の帯は屋根の無い中庭にし、扉の辺だけ床の通路を渡す。中庭は先に敷いた車道のタイルのまま残し、
+// 帯の交わる角でつながって扉の通路から入れる。
+// 吹き抜けの広間の帯は床にする。
 // 帯の壁は部屋の壁の地形 wallTerrain で描く
 func drawRoomStrips(cells, room [][]maptemplate.MapCell, b buildingLot, l consts.Coord[consts.Chunk], edges [4]maptemplate.EdgeKind, wallTerrain string) {
 	s := int(urbanStreetW)
@@ -346,54 +363,73 @@ func drawRoomStrips(cells, room [][]maptemplate.MapCell, b buildingLot, l consts
 	floor := func(x, y int) maptemplate.MapCell { return maptemplate.MapCell{Terrain: room[y][x].Terrain} }
 	mid := (w - s) / 2
 
-	// 帯の端が区画の外に面していれば壁にして、吹き抜けの帯から建物の外へ抜けないようにする
+	// 帯の端が区画の外に面していれば壁にして、中庭や吹き抜けの帯から建物の外へ抜けないようにする
 	northEnd := func(x int) bool { return l.X == 0 && x == s || l.X == b.w-1 && x == w-1 }
 	westEnd := func(y int) bool { return l.Y == 0 && y == s || l.Y == b.h-1 && y == h-1 }
+	// 中庭のマスは先に敷いた車道のタイルのまま触らない
+	put := func(x, y int, k stripKind, at maptemplate.MapCell) {
+		switch k {
+		case stripFloor:
+			cells[y][x] = at
+		case stripWall:
+			cells[y][x] = wall
+		case stripCourt:
+		}
+	}
 	if l.Y > 0 {
 		for y := range s {
 			for x := s; x < w; x++ {
-				cells[y][x] = wall
-				if stripOpen(edges[0], x-s, mid, northEnd(x)) {
-					cells[y][x] = floor(x-s, 0)
-				}
+				put(x, y, stripCellKind(edges[0], x-s, mid, northEnd(x)), floor(x-s, 0))
 			}
 		}
 	}
 	if l.X > 0 {
 		for y := s; y < h; y++ {
 			for x := range s {
-				cells[y][x] = wall
-				if stripOpen(edges[3], y-s, mid, westEnd(y)) {
-					cells[y][x] = floor(0, y-s)
-				}
+				put(x, y, stripCellKind(edges[3], y-s, mid, westEnd(y)), floor(0, y-s))
 			}
 		}
 	}
-	if l.X > 0 && l.Y > 0 {
-		corner := wall
-		if b.interior == rawschema.FacilityInteriorHall {
-			corner = floor(0, 0)
-		}
+	if l.X > 0 && l.Y > 0 && b.interior == rawschema.FacilityInteriorHall {
 		for y := range s {
 			for x := range s {
-				cells[y][x] = corner
+				cells[y][x] = floor(0, 0)
 			}
 		}
 	}
 }
 
-// stripOpen は辺の種類 kind の帯で、辺に沿った位置 i のマスが床かを返す。扉は真ん中の2マス、吹き抜けは
-// 区画の外に面する端 end を除く全て
-func stripOpen(kind maptemplate.EdgeKind, i, mid int, end bool) bool {
+// stripKind は部屋の間の帯の1マスの描き方
+type stripKind int
+
+const (
+	// stripFloor は部屋の床でつなぐ
+	stripFloor stripKind = iota
+	// stripWall は壁で塞ぐ
+	stripWall
+	// stripCourt は屋根の無い中庭として車道のタイルのまま残す
+	stripCourt
+)
+
+// stripCellKind は辺の種類 kind の帯で、辺に沿った位置 i のマスの描き方を返す。
+// 区画の外に面する端 end は壁にする。扉は真ん中の2マスを床の通路にし、残りは中庭にする。
+// 吹き抜けは端を除く全てを床にし、壁の辺は全てを中庭にする
+func stripCellKind(kind maptemplate.EdgeKind, i, mid int, end bool) stripKind {
+	if end {
+		return stripWall
+	}
 	switch kind {
 	case maptemplate.EdgeOpen:
-		return !end
+		return stripFloor
 	case maptemplate.EdgeDoor:
-		return i == mid-1 || i == mid
+		if i == mid-1 || i == mid {
+			return stripFloor
+		}
+		return stripCourt
 	case maptemplate.EdgeWall:
-		return false
+		return stripCourt
 	}
-	return false
+	return stripCourt
 }
 
 // facilityFootprints は施設 f の大きさの候補を返す。行が候補を省けば1チャンクの1つだけにする

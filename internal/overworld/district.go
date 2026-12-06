@@ -1,6 +1,7 @@
 package overworld
 
 import (
+	"cmp"
 	"hash/fnv"
 	"math/rand/v2"
 	"slices"
@@ -29,6 +30,11 @@ type districtSite struct {
 	seed uint64
 	// salt は区域の種類の抽選のずらし。一度だけ出る区域の当選を引き直すのに使う
 	salt uint64
+	// cramped は幹線の脇のどの列にも置けなかったか。そうした当選は出さない
+	cramped bool
+	// runSeed と cols は当選を引いた挑戦の種と帯の列数。区域の周りの下地の地形を引くのに使う
+	runSeed uint64
+	cols    consts.Chunk
 }
 
 // spawnRowOf は world の帯の深さの起点の行を返す。帯が無ければ0
@@ -110,8 +116,9 @@ func (d district) slotIn(runSeed uint64, ry, cols consts.Chunk) districtSite {
 }
 
 // drawSlot は枠 ry の区域を引く。大きさを重みで引き、区域が枠の縦の範囲
-// [ry*spacing, (ry+1)*spacing - separation) に収まるよう位置を引く。区域が自分の枠から
-// はみ出さないので、チャンクを含む区域はそのチャンクの行が属する枠だけを見れば決まる
+// [ry*spacing, (ry+1)*spacing - separation) に収まるよう行を引く。区域が自分の枠から
+// はみ出さないので、チャンクを含む区域はそのチャンクの行が属する枠だけを見れば決まる。
+// 列は乱数で引く。幹線の脇へ寄せるのは siteFinder が行う
 func (d district) drawSlot(runSeed uint64, ry, cols consts.Chunk) districtSite {
 	rng := rand.New(rand.NewPCG(consts.Mix2D(runSeed^d.salt, ry, 0), 0))
 	i, ok := consts.Pick(rng, d.row.Sizes, func(s rawschema.DistrictSize) float64 { return float64(s.Weight) })
@@ -122,6 +129,7 @@ func (d district) drawSlot(runSeed uint64, ry, cols consts.Chunk) districtSite {
 	size := d.row.Sizes[i]
 	// 全幅に詰めた区域は帯を東西に塞ぎ、道の網が切れる。区域の幅が地上の列数より狭いことはテストで確かめている
 	w := min(consts.Chunk(size.W), cols)
+	h := consts.Chunk(size.H)
 	anchor := consts.Coord[consts.Chunk]{
 		X: consts.Chunk(rng.IntN(int(cols-w) + 1)),
 		Y: ry*consts.Chunk(d.row.Spacing) + consts.Chunk(rng.IntN(d.row.Spacing-d.row.Separation-size.H+1)),
@@ -130,15 +138,172 @@ func (d district) drawSlot(runSeed uint64, ry, cols consts.Chunk) districtSite {
 		kind:   d.row,
 		anchor: anchor,
 		w:      w,
-		h:      consts.Chunk(size.H),
-		seed:   consts.Mix2D(runSeed^d.salt, anchor.X, anchor.Y),
-		salt:   d.salt,
+		h:      h,
+		// 区域の中の施設を引く種は、幹線の脇へ寄せる前の列から作る。寄せても区域の中の並びは変わらない
+		seed:    consts.Mix2D(runSeed^d.salt, anchor.X, anchor.Y),
+		salt:    d.salt,
+		runSeed: runSeed,
+		cols:    cols,
 	}
 }
 
-// slotAt は c の行が属する枠の区域を返す。区域が c を含まなければ ok=false
-func (d district) slotAt(runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk) (districtSite, bool) {
-	r := d.slotIn(runSeed, consts.FloorDiv(c.Y, consts.Chunk(d.row.Spacing)), cols)
+// siteFinder は区域の当選を幹線の脇へ寄せて置く。区域の列は raw の行の順で先の種類の区域の列に依るので、
+// 種類の並びと、当選が出るかを決めるリージョンの表と起点の行をまとめて持つ
+type siteFinder struct {
+	raws     rawschema.Raws
+	ds       []district
+	plan     query.RegionPlan
+	regions  *[]rawschema.Region
+	runSeed  uint64
+	cols     consts.Chunk
+	spawnRow consts.Chunk
+	// trunk は幹線があるか。道の網の表の無い raws には幹線が無く、区域を幹線の脇へ寄せない
+	trunk bool
+}
+
+// newSiteFinder は raws の区域を引く siteFinder を作る
+func newSiteFinder(raws rawschema.Raws, runSeed uint64, cols, spawnRow consts.Chunk) siteFinder {
+	return siteFinder{
+		raws: raws, ds: districtsFrom(raws), plan: query.RegionsOf(raws, runSeed), regions: raws.Regions,
+		runSeed: runSeed, cols: cols, spawnRow: spawnRow, trunk: raws.RoadNetwork != nil,
+	}
+}
+
+// siteKey は寄せた区域を覚える鍵。寄せ方は先の種類の区域が出るかに依るので、出るかを決めるリージョンの表も鍵に入れる
+type siteKey struct {
+	slotKey
+	regions  *[]rawschema.Region
+	spawnRow consts.Chunk
+}
+
+var (
+	sitesMu    sync.Mutex
+	sitesCache = map[siteKey]districtSite{}
+)
+
+// site は種類 i の枠 ry の区域を返す。幹線のある帯では、幹線とその隙間に重ならない列を幹線に近い順に試し、
+// 先の種類の区域と開始チャンクに重ならず接せず、湖に重ならない最初の列に置く。湖に接する区域は湖に接する列だけを試す。同じ近さなら引いた列に近い方を選ぶ。
+// どの列にも置けなければ cramped にする。先の種類の区域を引き直すので、引いた区域を覚える
+func (q siteFinder) site(i int, ry consts.Chunk) districtSite {
+	d := q.ds[i]
+	base := d.slotIn(q.runSeed, ry, q.cols)
+	if !q.trunk {
+		return base
+	}
+	key := siteKey{slotKey: slotKey{row: d.row, salt: d.salt, runSeed: q.runSeed, ry: ry, cols: q.cols}, regions: q.regions, spawnRow: q.spawnRow}
+	sitesMu.Lock()
+	r, ok := sitesCache[key]
+	sitesMu.Unlock()
+	if ok {
+		return r
+	}
+	// 先の種類の区域を引くので、ロックを持たずに置く
+	r = q.place(i, base)
+	sitesMu.Lock()
+	if len(sitesCache) >= slotsCacheLimit {
+		clear(sitesCache)
+	}
+	sitesCache[key] = r
+	sitesMu.Unlock()
+	return r
+}
+
+// place は種類 i の当選 base を幹線の脇の列へ置く。湖に接する区域は、枠の中で引いた行に近い順に行もずらして探す。
+// 幹線を引けない狭い帯では base のまま返す
+func (q siteFinder) place(i int, base districtSite) districtSite {
+	rows := []consts.Chunk{base.anchor.Y}
+	if base.kind.Shore != nil && *base.kind.Shore {
+		spacing := consts.Chunk(base.kind.Spacing)
+		top := consts.FloorDiv(base.anchor.Y, spacing) * spacing
+		rows = rows[:0]
+		for y := top; y+base.h <= top+spacing-consts.Chunk(base.kind.Separation); y++ {
+			rows = append(rows, y)
+		}
+		slices.SortStableFunc(rows, func(a, b consts.Chunk) int { return cmp.Compare(abs(a-base.anchor.Y), abs(b-base.anchor.Y)) })
+	}
+	spawn := spawnChunkOf(q.cols, q.spawnRow)
+	for _, y := range rows {
+		r := base
+		r.anchor.Y = y
+		columns, ok := q.columnsBeside(r)
+		if !ok {
+			return base
+		}
+		for _, x := range columns {
+			r.anchor.X = x
+			if r.distance(spawn) > 1 && q.fitsTerrain(r) && !q.nearAny(r, i) {
+				return r
+			}
+		}
+	}
+	base.cramped = true
+	return base
+}
+
+// columnsBeside は区域 r を置ける、幹線とその隙間に重ならない列を、幹線に近い順に返す。同じ近さなら r の列に近い順、西の順にする。
+// 幹線を引けなければ ok=false
+func (q siteFinder) columnsBeside(r districtSite) ([]consts.Chunk, bool) {
+	lo, hi := q.cols, consts.Chunk(-1)
+	// 区域の上下1行まで幹線の通る列を調べ、門へ向かう道が通る1チャンクの隙間を空ける
+	for y := r.anchor.Y - 1; y <= r.anchor.Y+r.h; y++ {
+		l, h, ok := trunkSpan(q.raws, q.runSeed, y, q.cols, q.spawnRow)
+		if !ok {
+			return nil, false
+		}
+		lo, hi = min(lo, l), max(hi, h)
+	}
+	type column struct{ x, gap consts.Chunk }
+	var columns []column
+	for x := consts.Chunk(0); x+r.w <= q.cols; x++ {
+		switch {
+		case x+r.w <= lo-1:
+			columns = append(columns, column{x: x, gap: lo - 1 - (x + r.w)})
+		case x >= hi+2:
+			columns = append(columns, column{x: x, gap: x - (hi + 2)})
+		}
+	}
+	slices.SortFunc(columns, func(a, b column) int {
+		return cmp.Or(cmp.Compare(a.gap, b.gap), cmp.Compare(abs(a.x-r.anchor.X), abs(b.x-r.anchor.X)), cmp.Compare(a.x, b.x))
+	})
+	out := make([]consts.Chunk, len(columns))
+	for j, c := range columns {
+		out[j] = c.x
+	}
+	return out, true
+}
+
+// fitsTerrain は区域 r が湖のチャンクに重ならず、門のすぐ外のチャンクも湖でないかを返す。湖に接する区域は、北の辺のすぐ外が
+// 全て湖のチャンクであることを求め、北の門を持たない
+func (q siteFinder) fitsTerrain(r districtSite) bool {
+	lake := func(x, y consts.Chunk) bool {
+		return isLake(q.raws, q.runSeed, consts.Coord[consts.Chunk]{X: x, Y: y}, q.cols, q.spawnRow)
+	}
+	shore := r.kind.Shore != nil && *r.kind.Shore
+	for x := r.anchor.X; x < r.anchor.X+r.w; x++ {
+		if shore && !lake(x, r.anchor.Y-1) {
+			return false
+		}
+		for y := r.anchor.Y; y < r.anchor.Y+r.h; y++ {
+			if lake(x, y) {
+				return false
+			}
+		}
+	}
+	north, south := gateColumns(r, lotsOf(q.raws, zoneCatalogFrom(q.raws), r, q.spawnRow))
+	return !lake(south, r.anchor.Y+r.h) && (shore || !lake(north, r.anchor.Y-1))
+}
+
+// abs はチャンク数の絶対値を返す
+func abs(v consts.Chunk) consts.Chunk {
+	if v < 0 {
+		return -v
+	}
+	return v
+}
+
+// siteAt は種類 i の、c の行が属する枠の区域を返す。区域が c を含まなければ ok=false
+func (q siteFinder) siteAt(i int, c consts.Coord[consts.Chunk]) (districtSite, bool) {
+	r := q.site(i, consts.FloorDiv(c.Y, consts.Chunk(q.ds[i].row.Spacing)))
 	return r, r.contains(c)
 }
 
@@ -147,30 +312,29 @@ func (d district) slotAt(runSeed uint64, c consts.Coord[consts.Chunk], cols cons
 // 丸ごと出さない。街路の途中に塀が刺さった半端な区域を作らず、区域の間に道が通る隙間を残すため。同じ理由で、開始の行
 // spawnRow から決まる開始チャンクに重なるか接する区域も丸ごと出さない
 func districtAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (districtSite, bool) {
-	ds := districtsFrom(raws)
-	plan := query.RegionsOf(raws, runSeed)
-	for i, d := range ds {
-		r, ok := d.slotAt(runSeed, c, cols)
-		if ok && r.shows(ds[:i], plan, runSeed, cols, spawnRow) {
+	q := newSiteFinder(raws, runSeed, cols, spawnRow)
+	for i := range q.ds {
+		r, ok := q.siteAt(i, c)
+		if ok && q.shows(r, i) {
 			return r, true
 		}
 	}
 	return districtSite{}, false
 }
 
-// shows は当選 r が区域として出るかを返す。higher は raw の行の順で r の種類より先にある種類。
+// shows は種類 i の当選 r が区域として出るかを返す。
 // リージョンが出す区域で、開始チャンクに重ならず接せず、先の種類の区域と重ならず接しないときに出る
-func (r districtSite) shows(higher []district, plan query.RegionPlan, runSeed uint64, cols, spawnRow consts.Chunk) bool {
-	return r.appears(plan, runSeed, cols, spawnRow) && r.distance(spawnChunkOf(cols, spawnRow)) > 1 && !nearAny(r, higher, plan, runSeed, cols, spawnRow)
+func (q siteFinder) shows(r districtSite, i int) bool {
+	return r.appears(q.plan, q.runSeed, q.cols, q.spawnRow) && r.distance(spawnChunkOf(q.cols, q.spawnRow)) > 1 && !q.nearAny(r, i)
 }
 
-// nearAny は区域 r が、種類 higher のどれかの区域と重なるか隙間なく接するかを返す。r と上下1行の行が属する枠だけを見る。
+// nearAny は区域 r が、raw の行の順で種類 i より先の種類のどれかの区域と重なるか隙間なく接するかを返す。r と上下1行の行が属する枠だけを見る。
 // リージョンが出さない区域は無いのと同じなので数えない。他の理由で出ない区域は数える。districtAt を呼び直すと判定が再帰になるため
-func nearAny(r districtSite, higher []district, plan query.RegionPlan, runSeed uint64, cols, spawnRow consts.Chunk) bool {
-	for _, d := range higher {
-		spacing := consts.Chunk(d.row.Spacing)
+func (q siteFinder) nearAny(r districtSite, i int) bool {
+	for j := range i {
+		spacing := consts.Chunk(q.ds[j].row.Spacing)
 		for ry := consts.FloorDiv(r.anchor.Y-1, spacing); ry <= consts.FloorDiv(r.anchor.Y+r.h, spacing); ry++ {
-			if o := d.slotIn(runSeed, ry, cols); o.appears(plan, runSeed, cols, spawnRow) && o.near(r) {
+			if o := q.site(j, ry); o.appears(q.plan, q.runSeed, q.cols, q.spawnRow) && o.near(r) {
 				return true
 			}
 		}
@@ -179,8 +343,12 @@ func nearAny(r districtSite, higher []district, plan query.RegionPlan, runSeed u
 }
 
 // appears は当選が、北の端の行が属するリージョンの出す区域かを返す。深さは起点の行 spawnRow から測る。
-// リージョンの表が無い raws ではリージョンで絞らない。一度だけ出る区域は、onceSite が選んだ当選だけが出る
+// リージョンの表が無い raws ではリージョンで絞らない。一度だけ出る区域は、onceSite が選んだ枠の当選だけが出る。
+// 幹線の脇へ寄せても行は変わらないので、枠は北の端の行で見分ける
 func (r districtSite) appears(plan query.RegionPlan, runSeed uint64, cols, spawnRow consts.Chunk) bool {
+	if r.cramped {
+		return false
+	}
 	if !plan.Empty() {
 		reg := plan.At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y)))
 		if reg == nil || !slices.Contains(reg.Districts, r.kind.Id) {
@@ -189,7 +357,7 @@ func (r districtSite) appears(plan query.RegionPlan, runSeed uint64, cols, spawn
 	}
 	if r.kind.Once != nil && *r.kind.Once {
 		o, ok := district{row: r.kind, salt: r.salt}.onceSite(plan, runSeed, cols, spawnRow)
-		return ok && o.anchor == r.anchor
+		return ok && o.anchor.Y == r.anchor.Y
 	}
 	return true
 }

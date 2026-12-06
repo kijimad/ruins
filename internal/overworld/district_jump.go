@@ -42,7 +42,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 	chunkH := sb.ChunkH
 	playerRow := sb.AbsChunkRow(world.Components.GridElement.Get(player).Y)
 
-	r, ok := nearestDistrictNorth(ds[:i], ds[i], query.RegionsOf(world.Resources.RawMaster, sb.RunSeed), sb.RunSeed, playerRow, sb.Cols, sb.SpawnChunkY())
+	r, ok := nearestDistrictNorth(newSiteFinder(world.Resources.RawMaster, sb.RunSeed, sb.Cols, sb.SpawnChunkY()), i, playerRow)
 	if !ok {
 		return fmt.Errorf("%w: %q", errNoDistrictNorth, id)
 	}
@@ -84,15 +84,15 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 }
 
 // nearestDistrictNorth は絶対チャンク行 playerRow より北にある種類 d の区域のうち、一番近いものを返す。
-// 種類の違う区域との重なりや、リージョンが出さない区域は飛ばす。higher は raw の行の順で d より先にある種類
-func nearestDistrictNorth(higher []district, d district, plan query.RegionPlan, runSeed uint64, playerRow, cols, spawnRow consts.Chunk) (districtSite, bool) {
-	start := consts.FloorDiv(playerRow, consts.Chunk(d.row.Spacing))
+// 種類の違う区域との重なりや、リージョンが出さない区域は飛ばす。k は raw の行の順の種類の添字
+func nearestDistrictNorth(q siteFinder, k int, playerRow consts.Chunk) (districtSite, bool) {
+	start := consts.FloorDiv(playerRow, consts.Chunk(q.ds[k].row.Spacing))
 	for i := range consts.Chunk(districtJumpSearch) {
-		r := d.slotIn(runSeed, start-i, cols)
+		r := q.site(k, start-i)
 		if r.anchor.Y+r.h >= playerRow {
 			continue
 		}
-		if r.shows(higher, plan, runSeed, cols, spawnRow) {
+		if q.shows(r, k) {
 			return r, true
 		}
 	}

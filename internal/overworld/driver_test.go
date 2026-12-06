@@ -29,8 +29,8 @@ func countCubes(world w.World) int {
 }
 
 const (
-	testChunkW consts.Tile  = 24
-	testChunkH consts.Tile  = 24
+	testChunkW consts.Tile  = 30
+	testChunkH consts.Tile  = 30
 	testCols   consts.Chunk = 1 // 有界の回廊幅
 	testRows   consts.Chunk = 3 // 北へ流す窓の行数
 )
@@ -195,7 +195,7 @@ func TestDriver_MaybeShift_中央では動かない(t *testing.T) {
 func TestDriver_セーブ往復で帯状態が復元される(t *testing.T) {
 	t.Parallel()
 
-	const chunkW, chunkH consts.Tile = 24, 24
+	const chunkW, chunkH consts.Tile = 30, 30
 	const cols consts.Chunk = 1
 	const rows consts.Chunk = 3
 
@@ -251,7 +251,7 @@ func TestDriver_セーブ往復で帯状態が復元される(t *testing.T) {
 func TestNewChunkGen_集落は種別分類と一致し帯へ束縛される(t *testing.T) {
 	t.Parallel()
 
-	const chunkW, chunkH consts.Tile = 24, 24
+	const chunkW, chunkH consts.Tile = 30, 30
 	// 集落は道の脇に置くので、道の脇が空く3列で探す
 	const cols consts.Chunk = 3
 	raws := testutil.InitTestWorld(t).Resources.RawMaster

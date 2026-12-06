@@ -20,7 +20,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 	raws := rawschema.Raws{
 		ToolCategories: &[]rawschema.ToolCategory{{Id: "mining"}},
 		AmmoKinds:      &[]rawschema.AmmoKind{{Id: "9mm"}},
-		CrashSites:     &[]rawschema.CrashSite{{Id: "house", Weight: 1}},
+		CrashSites:     &[]rawschema.CrashSite{{Id: "house", Weight: 1, Road: new(rawschema.EntityID("lane"))}},
 		Zones:          &[]rawschema.Zone{{Id: "residential"}, {Id: "downtown"}},
 		FoliageEffects: &[]rawschema.Foliage{{Id: "grass", TempModifier: -1}},
 		Materials:      &[]rawschema.Material{{Id: "metal", Name: "Metal", Disassembly: &rawschema.MaterialDisassembly{Item: "iron", PerWeight: "1 kg"}}},
@@ -55,8 +55,8 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			Zones: []rawschema.FacilityZone{{Zone: "residential", Weight: 1}},
 		}},
 		Districts: &[]rawschema.District{{
-			Id: "town", Name: "Town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: []rawschema.DistrictLayer{{Zones: &[]rawschema.ZoneId{"residential"}}, {Zones: &[]rawschema.ZoneId{"downtown"}}}, Landmark: new(rawschema.EntityID("house")),
-			Street: new(rawschema.EntityID("floor")), Verge: new(rawschema.EntityID("floor")), StreetEnemies: "1d2",
+			Id: "town", Name: "Town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: []rawschema.DistrictLayer{{Zones: []rawschema.ZoneId{"residential"}}, {Zones: []rawschema.ZoneId{"downtown"}}}, Landmark: new(rawschema.EntityID("house")),
+			Street: new(rawschema.EntityID("floor")), Verge: new(rawschema.EntityID("floor")), StreetEnemies: "1d2", Road: new(rawschema.EntityID("lane")),
 			Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}},
 		}},
 		Regions: &[]rawschema.Region{{
@@ -68,7 +68,8 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 		PointFeatures: &[]rawschema.PointFeature{
 			{Id: rawschema.PointFeatureKindSettlement, Spacing: 3, Separation: 1, Salt: 1},
 		},
-		Road: &rawschema.Road{Tile: "floor", Width: 2, SpanRows: 6},
+		RoadNetwork: &rawschema.RoadNetwork{Trunk: "lane", SpanRows: 6},
+		Roads:       &[]rawschema.Road{{Id: "lane", Tile: "floor", Width: 3, Sidewalk: &rawschema.Sidewalk{Tile: "floor", Width: 1}}},
 		ScatterZones: &[]rawschema.ScatterZone{{
 			Id: "meadow", Ground: "floor", LootGroup: "junk",
 			Entries: []rawschema.ScatterEntry{
@@ -110,7 +111,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			Planners:   []rawschema.DungeonPlannerWeight{{Id: "cave", Weight: 1}},
 			EnemyCount: rawschema.RandInt{Base: 1, Spread: 1}, ItemCount: rawschema.RandInt{Base: 1, Spread: 1},
 		}},
-		Settlements: &[]rawschema.Settlement{{Id: "dwelling", Weight: 1, Facility: "house"}},
+		Settlements: &[]rawschema.Settlement{{Id: "dwelling", Weight: 1, Facility: "house", Road: new(rawschema.EntityID("lane"))}},
 		Dialogues:   &[]rawschema.Dialogue{{Id: "greeting", Pages: []rawschema.DialoguePage{"Hi."}}},
 		Tiles:       &[]rawschema.Tile{tile("floor", &rawschema.TileSpawn{Tile: new("wall")}), tile("wall", nil)},
 		Layouts: &[]rawschema.Layout{{
@@ -160,21 +161,19 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 			(*r.Items)[0].Tool = &rawschema.Tool{Categories: []rawschema.ToolCategoryId{"none"}, Grade: 1}
 		}, "items.0.tool.categories_ref.0"},
 		{"施設の地区", func(r *rawschema.Raws) { (*r.Facilities)[0].Zones[0].Zone = "none" }, "facilities.0.zones.0.zone_ref"},
-		{"区域の層の地区", func(r *rawschema.Raws) { (*(*r.Districts)[0].Layers[1].Zones)[0] = "none" }, "districts.0.layers.1.zones_ref.0"},
-		{"水面の深い水のタイル", func(r *rawschema.Raws) {
+		{"区域の層の地区", func(r *rawschema.Raws) { (*r.Districts)[0].Layers[1].Zones[0] = "none" }, "districts.0.layers.1.zones_ref.0"},
+		{"湖の深い水のタイル", func(r *rawschema.Raws) {
 			w := validWater()
 			w.Deep = "none"
-			(*r.Districts)[0].Layers[1] = rawschema.DistrictLayer{Water: &w}
-		}, "districts.0.layers.1.water.deep_ref"},
+			(*r.Regions)[0].Lake = &rawschema.TerrainLake{Threshold: 0.5, Water: w}
+		}, "regions.0.lake.water.deep_ref"},
+		{"森の散布", func(r *rawschema.Raws) {
+			(*r.Regions)[0].Forest = &rawschema.TerrainForest{Threshold: 0.5, Scatter: "none"}
+		}, "regions.0.forest.scatter_ref"},
 		{"層の散布", func(r *rawschema.Raws) {
 			(*r.Districts)[0].Layers[0].Scatter = new(rawschema.EntityID("none"))
 			(*r.Districts)[0].Layers[0].Lots = new(1)
 		}, "districts.0.layers.0.scatter_ref"},
-		{"水面の記号", func(r *rawschema.Raws) {
-			w := validWater()
-			w.Glyph = "none"
-			(*r.Districts)[0].Layers[1] = rawschema.DistrictLayer{Water: &w}
-		}, "districts.0.layers.1.water.glyph_ref"},
 		{"アイテムの材質", func(r *rawschema.Raws) { (*r.Items)[0].Material = new("none") }, "itemMaterials_ref.iron"},
 		{"タイルの植生", func(r *rawschema.Raws) { (*r.Tiles)[1].Foliage = new("none") }, "tiles.1.foliage_ref"},
 		{"分解の道具の分類", func(r *rawschema.Raws) { (*r.Props)[0].Disassembly.ToolCategory = new("none") }, "props.0.disassembly.toolCategory_ref"},
@@ -187,13 +186,27 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"リージョンの野の散布", func(r *rawschema.Raws) { (*r.Regions)[0].Wild = "none" }, "regions.0.wild_ref"},
 		{"リージョンの道沿いの散布", func(r *rawschema.Raws) { (*r.Regions)[0].Roadside = "none" }, "regions.0.roadside_ref"},
 		{"区域の塀の家具", func(r *rawschema.Raws) { (*r.Districts)[0].Fence = new(rawschema.EntityID("none")) }, "districts.0.fence_ref"},
-		{"道のタイル", func(r *rawschema.Raws) { r.Road.Tile = "none" }, "road.tile_ref"},
-		{"計画区間の行数が集落のリージョンの行数で割り切れない", func(r *rawschema.Raws) { r.Road.SpanRows = 4 }, "roadSpanRows_divisible.settlement"},
+		{"道のタイル", func(r *rawschema.Raws) { (*r.Roads)[0].Tile = "none" }, "roads.0.tile_ref"},
+		{"道の歩道のタイル", func(r *rawschema.Raws) { (*r.Roads)[0].Sidewalk.Tile = "none" }, "roads.0.sidewalk.tile_ref"},
+		{"道の両側の歩道が車道を残さない", func(r *rawschema.Raws) { (*r.Roads)[0].Sidewalk.Width = 2 }, "roads.0.sidewalk_fits"},
+		{"道の歩道が中央線の列を食う", func(r *rawschema.Raws) {
+			(*r.Roads)[0].Width = 4
+			(*r.Roads)[0].CenterLine = &rawschema.StreetCenterLine{North: "floor", East: "floor", South: "floor", West: "floor"}
+		}, "roads.0.centerLine_onRoadway"},
+		{"幹線の道", func(r *rawschema.Raws) { r.RoadNetwork.Trunk = "none" }, "roadNetwork.trunk_ref"},
+		{"区域へ向かう道", func(r *rawschema.Raws) { (*r.Districts)[0].Road = new(rawschema.EntityID("none")) }, "districts.0.road_ref"},
+		{"集落へ向かう道", func(r *rawschema.Raws) { (*r.Settlements)[0].Road = new(rawschema.EntityID("none")) }, "settlements.0.road_ref"},
+		{"墜落現場へ向かう道", func(r *rawschema.Raws) { (*r.CrashSites)[0].Road = new(rawschema.EntityID("none")) }, "crashSites.0.road_ref"},
+		{"計画区間の行数が集落のリージョンの行数で割り切れない", func(r *rawschema.Raws) { r.RoadNetwork.SpanRows = 4 }, "roadSpanRows_divisible.settlement"},
 		{"散布ゾーンの下地のタイル", func(r *rawschema.Raws) { (*r.ScatterZones)[0].Ground = "none" }, "scatterZones.0.ground_ref"},
 		{"散布ゾーンの戦利品グループ", func(r *rawschema.Raws) { (*r.ScatterZones)[0].LootGroup = "none" }, "scatterZones.0.lootGroup_ref"},
 		{"区域の主の施設", func(r *rawschema.Raws) { (*r.Districts)[0].Landmark = new(rawschema.EntityID("none")) }, "districts.0.landmark_ref"},
 		{"区域の街路のタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Street = new(rawschema.EntityID("none")) }, "districts.0.street_ref"},
 		{"区域の植え込みのタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Verge = new(rawschema.EntityID("none")) }, "districts.0.verge_ref"},
+		{"区域の歩道のタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Sidewalk = &rawschema.Sidewalk{Tile: "none", Width: 1} }, "districts.0.sidewalk.tile_ref"},
+		{"区域の中央線のタイル", func(r *rawschema.Raws) {
+			(*r.Districts)[0].CenterLine = &rawschema.StreetCenterLine{North: "none", East: "floor", South: "floor", West: "floor"}
+		}, "districts.0.centerLine_ref.0"},
 		{"散布の prop", func(r *rawschema.Raws) { (*r.ScatterZones)[0].Entries[1].Ref = "none" }, "scatterZones.0.entries.1.ref_ref"},
 		{"散布の衛星の prop", func(r *rawschema.Raws) { (*(*r.ScatterZones)[0].Entries[1].Satellites)[0].Name = "none" }, "scatterZones.0.entries.1.satellites_ref.0"},
 		{"草", func(r *rawschema.Raws) { (*r.ScatterZones)[0].Grass[0].Ref = "none" }, "scatterZones.0.grass_ref.0"},
@@ -254,6 +267,7 @@ func TestValidate_idが重複すると重複のidの位置で返す(t *testing.T
 	}{
 		{"体の攻撃", func(r *rawschema.Raws) { *r.BodyAttacks = append(*r.BodyAttacks, (*r.BodyAttacks)[0]) }, "bodyAttackIds_unique.punch"},
 		{"アイテム", func(r *rawschema.Raws) { *r.Items = append(*r.Items, (*r.Items)[0]) }, "itemIds_unique.iron"},
+		{"道", func(r *rawschema.Raws) { *r.Roads = append(*r.Roads, (*r.Roads)[0]) }, "roadIds_unique.lane"},
 		{"レシピ", func(r *rawschema.Raws) { *r.Recipes = append(*r.Recipes, (*r.Recipes)[0]) }, "recipeIds_unique.iron"},
 		{"メンバー", func(r *rawschema.Raws) { *r.Members = append(*r.Members, (*r.Members)[0]) }, "memberIds_unique.slime"},
 		{"コマンドテーブル", func(r *rawschema.Raws) { *r.CommandTables = append(*r.CommandTables, (*r.CommandTables)[0]) }, "commandTableIds_unique.fists"},
@@ -316,6 +330,6 @@ func TestValidate_idが重複すると重複のidの位置で返す(t *testing.T
 }
 
 // validWater は makeRefRaws の行だけを引く、検証を通る水面
-func validWater() rawschema.DistrictWater {
-	return rawschema.DistrictWater{Deep: "floor", Shallow: "floor", Beach: "floor", Pier: "floor", PierLength: 1, Glyph: "house", BeachWidth: 1, ShallowWidth: 2, ShoreWobble: 1, ShoreCell: 8}
+func validWater() rawschema.LakeWater {
+	return rawschema.LakeWater{Deep: "floor", Shallow: "floor", Beach: "floor", Pier: "floor", PierLength: 1, BeachWidth: 1, ShallowWidth: 2, ShoreWobble: 1, ShoreCell: 8}
 }

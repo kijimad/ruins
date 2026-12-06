@@ -3,6 +3,7 @@ id = "comms"
 description = "通信施設"
 
 [palette.terrain]
+"," = "ground"
 "#" = "wall_concrete_2"
 "." = "floor_tile"
 

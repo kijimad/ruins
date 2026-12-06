@@ -22,8 +22,8 @@ const scatterTestSeed uint64 = 424242
 // scatterTestRows はテスト帯の行数。ゾーンや経路の当選行抽選に使う。
 const scatterTestRows consts.Chunk = 3
 
-// scatterTestChunk は本番と同じ 24 タイル四方のテストチャンク寸法。散布の密度と位相を本番相当で見る。
-const scatterTestChunk consts.Tile = 24
+// scatterTestChunk は本番と同じ 30 タイル四方のテストチャンク寸法。散布の密度と位相を本番相当で見る。
+const scatterTestChunk consts.Tile = 30
 
 // newDirtChunk は scatterTestChunk 四方の土タイルだけを band ローカル座標 0.. へ敷き、その chunkGeom を
 // 返す。散布を他フィーチャから切り離し、置ける先が土だけの開けたチャンクで検証するための土台。
@@ -55,17 +55,20 @@ func firstWastelandChunk(t *testing.T) consts.Coord[consts.Chunk] {
 	return consts.Coord[consts.Chunk]{}
 }
 
-// firstNonWastelandChunk は scatterTestSeed のもとで最初に見つかる wasteland 以外のチャンク座標を返す。
+// firstNonWastelandChunk は scatterTestSeed のもとで最初に見つかる、散布しない集落か点在ランドマークのチャンク座標を返す。
 func firstNonWastelandChunk(t *testing.T) consts.Coord[consts.Chunk] {
 	t.Helper()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	for cx := range consts.Chunk(200) {
-		c := consts.Coord[consts.Chunk]{X: cx, Y: 0}
-		if chunkTypeAt(raws, scatterTestSeed, c, scatterTestRows, 0) != chunkWasteland {
-			return c
+	// 道と墜落現場は荒れ地と同じく散布するので、散布しない集落と点在ランドマークを探す
+	for cy := range consts.Chunk(200) {
+		for cx := range scatterTestRows {
+			c := consts.Coord[consts.Chunk]{X: cx, Y: -cy}
+			if k := chunkTypeAt(raws, scatterTestSeed, c, scatterTestRows, 0); k == chunkSettlement || k == chunkLandmark {
+				return c
+			}
 		}
 	}
-	require.FailNow(t, "wasteland 以外のチャンクが見つからない")
+	require.FailNow(t, "集落か点在ランドマークのチャンクが見つからない")
 	return consts.Coord[consts.Chunk]{}
 }
 
@@ -403,4 +406,26 @@ func TestOutdoorZoneAt_リージョンが出さない区域の当選の隣は道
 	assert.Equal(t, zoneRoadside, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}}, scatterTestSeed, c, cols, farSpawnRow))
 	regions := []rawschema.Region{{Id: "south", MinDanger: 1, Weight: 1, Districts: []rawschema.EntityID{"farm"}}}
 	assert.Equal(t, zoneWild, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}, Regions: &regions}, scatterTestSeed, c, cols, farSpawnRow))
+}
+
+func TestPlaceScatterEntry_置いた置物と衛星をチャンクの置物の索引へ足す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	for x := range consts.Tile(4) {
+		_, err := lifecycle.SpawnTile(world, "dirt_orange", x, 0, new(0))
+		require.NoError(t, err)
+	}
+	ix := &tileIndex{world: world, loX: 0, hiX: 4}
+	at := func(x consts.Tile) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: x} }
+	// 索引を先に作り、置いた後に addProp で足されることを見る
+	require.False(t, ix.hasProp(at(1)))
+
+	entry := scatterEntry{Ref: "window", Satellites: []relSpot{{name: "window", dx: 1}}}
+	require.NoError(t, placeScatterEntry(world, ix, earthTilesOf(world.Resources.RawMaster), map[gc.GridElement]bool{}, entry, at(1)))
+
+	got := map[consts.Tile]bool{}
+	for x := range consts.Tile(4) {
+		got[x] = ix.hasProp(at(x))
+	}
+	assert.Equal(t, map[consts.Tile]bool{0: false, 1: true, 2: true, 3: false}, got)
 }

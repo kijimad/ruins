@@ -5667,6 +5667,15 @@ msgstr "道"
 msgid "Pavement"
 msgstr "舗装"
 
+msgid "Asphalt"
+msgstr "アスファルト"
+
+msgid "Sidewalk"
+msgstr "歩道"
+
+msgid "Gravel"
+msgstr "砂利道"
+
 msgid "Void"
 msgstr "暗闇"
 
@@ -6625,6 +6634,9 @@ msgstr "貯炭場"
 
 msgid "Lake"
 msgstr "湖"
+
+msgid "Forest"
+msgstr "森"
 
 msgid "Lakeside Plaza"
 msgstr "湖畔の広場"

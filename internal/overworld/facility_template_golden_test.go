@@ -92,7 +92,7 @@ func assertFacilityGolden(t *testing.T, fac string, names []string, cells [][][]
 		require.NoError(t, err)
 	}
 	// 実際の生成と同じく、置いた後にオートタイルの添字を周りから計算し直す
-	RecalcAutotileInXRange(world, 0, lot*cols)
+	RecalcAutotileInRect(world, consts.Coord[consts.Tile]{}, consts.Coord[consts.Tile]{X: lot * cols, Y: lot * consts.Tile(rows)})
 	img, err := RenderRegion(world, image.Rect(0, 0, int(lot)*cols, int(lot)*rows), RegionSpritePx)
 	require.NoError(t, err)
 	for i, name := range names {
