@@ -407,3 +407,24 @@ func TestOutdoorZoneAt_リージョンが出さない区域の当選の隣は道
 	regions := []rawschema.Region{{Id: "south", MinDanger: 1, Weight: 1, Districts: []rawschema.EntityID{"farm"}}}
 	assert.Equal(t, zoneWild, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}, Regions: &regions}, scatterTestSeed, c, cols, farSpawnRow))
 }
+
+func TestPlaceScatterEntry_置いた置物と衛星をチャンクの置物の索引へ足す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	for x := range consts.Tile(4) {
+		_, err := lifecycle.SpawnTile(world, "dirt_orange", x, 0, new(0))
+		require.NoError(t, err)
+	}
+	ix := &tileIndex{world: world, loX: 0, hiX: 4}
+	at := func(x consts.Tile) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: x} }
+	require.False(t, ix.hasProp(at(1)))
+
+	entry := scatterEntry{Ref: "window", Satellites: []relSpot{{name: "window", dx: 1}}}
+	require.NoError(t, placeScatterEntry(world, ix, earthTilesOf(world.Resources.RawMaster), map[gc.GridElement]bool{}, entry, at(1)))
+
+	got := map[consts.Tile]bool{}
+	for x := range consts.Tile(4) {
+		got[x] = ix.hasProp(at(x))
+	}
+	assert.Equal(t, map[consts.Tile]bool{0: false, 1: true, 2: true, 3: false}, got)
+}

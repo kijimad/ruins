@@ -536,9 +536,9 @@ func (ix *tileIndex) hasProp(pos consts.Coord[consts.Tile]) bool {
 	return ix.props[pos]
 }
 
-// addProp は pos に置いた実体 e が置物なら索引に足す。索引が未構築なら、後の構築の走査が e を拾う
+// addProp は pos に置いた実体 e が置物で、索引の範囲の中なら索引に足す。索引が未構築なら、後の構築の走査が e を拾う
 func (ix *tileIndex) addProp(e ecs.Entity, pos consts.Coord[consts.Tile]) {
-	if ix.props != nil && ix.world.Components.Prop.Has(e) {
+	if ix.props != nil && pos.X >= ix.loX && pos.X < ix.hiX && ix.world.Components.Prop.Has(e) {
 		ix.props[pos] = true
 	}
 }
