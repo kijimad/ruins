@@ -38,10 +38,11 @@ func TestPerishSystem_ダンジョンが無ければ何もしない(t *testing.T
 	require.NoError(t, err)
 	world.Components.Dungeon.Remove(world.Resources.SingletonEntity)
 	query.GetGameTime(world).TotalTurns = perishUpdateInterval
+	before := *world.Components.Perishable.Get(bread)
 
 	require.NoError(t, (&PerishSystem{}).Update(world))
 
-	assert.Equal(t, gc.Perishable{StageLength: 1500, Rate: 1}, *world.Components.Perishable.Get(bread))
+	assert.Equal(t, before, *world.Components.Perishable.Get(bread))
 }
 
 func TestPerishSystem_間隔でないターンは何もしない(t *testing.T) {
@@ -68,6 +69,7 @@ func TestPerishSystem_速さを変える前の経過は前の速さで書き込�
 	query.GetGameTime(world).TotalTurns = 2 * perishUpdateInterval
 	require.NoError(t, (&PerishSystem{}).Update(world))
 	rate := world.Components.Perishable.Get(bread).Rate
+	require.Greater(t, rate, 0.0, "気温の速さで進むことを確かめるので、凍らない気温のマスに置く")
 	query.GetGameTime(world).TotalTurns = 4 * perishUpdateInterval
 
 	require.NoError(t, (&PerishSystem{}).Update(world))
@@ -83,8 +85,9 @@ func TestPerishSystem_退避中のステージの食料は書き換えない(t *
 	require.NoError(t, err)
 	world.Components.Suspended.Add(bread, &gc.Suspended{})
 	query.GetGameTime(world).TotalTurns = perishUpdateInterval
+	before := *world.Components.Perishable.Get(bread)
 
 	require.NoError(t, (&PerishSystem{}).Update(world))
 
-	assert.Equal(t, gc.Perishable{StageLength: 1500, Rate: 1}, *world.Components.Perishable.Get(bread))
+	assert.Equal(t, before, *world.Components.Perishable.Get(bread))
 }
