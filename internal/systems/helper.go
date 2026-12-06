@@ -46,6 +46,9 @@ func InitializeSystems(world w.World) (map[string]w.Updater, map[string]w.Render
 	temperatureSystem := &TemperatureSystem{}
 	updaters[temperatureSystem.String()] = temperatureSystem
 
+	perishSystem := &PerishSystem{}
+	updaters[perishSystem.String()] = perishSystem
+
 	healthRegenSystem := &HealthRegenSystem{}
 	updaters[healthRegenSystem.String()] = healthRegenSystem
 

@@ -239,6 +239,7 @@ func runTurnEndSystems(world w.World) error {
 		// 濡れは天候で決まり体温に効くので、天候の後、体温の前に進める
 		&WetnessSystem{},
 		&TemperatureSystem{},
+		&PerishSystem{},
 		&HealthRegenSystem{},
 		&ConditionSystem{},
 		&FireSystem{},

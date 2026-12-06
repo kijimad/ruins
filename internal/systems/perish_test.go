@@ -1,0 +1,93 @@
+package systems
+
+import (
+	"math"
+	"testing"
+
+	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestPerishSystem_間隔のターンでそれまでの劣化を書き込み気温から速さを決め直す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
+	require.NoError(t, err)
+	temp, err := query.AmbientTemperatureAt(world, 5, 5)
+	require.NoError(t, err)
+	now := 3 * perishUpdateInterval
+	query.GetGameTime(world).TotalTurns = now
+
+	require.NoError(t, (&PerishSystem{}).Update(world))
+
+	p := world.Components.Perishable.Get(bread)
+	assert.Equal(t, now, p.RotAccrued, "生成からの経過を基準の速さで書き込む")
+	assert.Equal(t, now, p.RotUpdatedTurn)
+	assert.InDelta(t, query.PerishRateAt(temp), p.Rate, 1e-9)
+}
+
+func TestPerishSystem_ダンジョンが無ければ何もしない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
+	require.NoError(t, err)
+	world.Components.Dungeon.Remove(world.Resources.SingletonEntity)
+	query.GetGameTime(world).TotalTurns = perishUpdateInterval
+	before := *world.Components.Perishable.Get(bread)
+
+	require.NoError(t, (&PerishSystem{}).Update(world))
+
+	assert.Equal(t, before, *world.Components.Perishable.Get(bread))
+}
+
+func TestPerishSystem_間隔でないターンは何もしない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
+	require.NoError(t, err)
+	query.GetGameTime(world).TotalTurns = perishUpdateInterval + 1
+
+	require.NoError(t, (&PerishSystem{}).Update(world))
+
+	p := world.Components.Perishable.Get(bread)
+	assert.Equal(t, consts.Turn(0), p.RotAccrued)
+	assert.Equal(t, consts.Turn(0), p.RotUpdatedTurn)
+	assert.InDelta(t, 1.0, p.Rate, 1e-9)
+}
+
+func TestPerishSystem_速さを変える前の経過は前の速さで書き込む(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
+	require.NoError(t, err)
+	world.Components.Perishable.Get(bread).Rate = 0.5
+	query.GetGameTime(world).TotalTurns = 2 * perishUpdateInterval
+	require.NoError(t, (&PerishSystem{}).Update(world))
+	rate := world.Components.Perishable.Get(bread).Rate
+	require.Greater(t, rate, 0.0, "気温の速さで進むことを確かめるので、凍らない気温のマスに置く")
+	query.GetGameTime(world).TotalTurns = 4 * perishUpdateInterval
+
+	require.NoError(t, (&PerishSystem{}).Update(world))
+
+	want := perishUpdateInterval + consts.Turn(math.Round(float64(2*perishUpdateInterval)*rate))
+	assert.Equal(t, want, world.Components.Perishable.Get(bread).RotAccrued, "1回目までは0.5、そこから先は気温の速さで進む")
+}
+
+func TestPerishSystem_退避中のステージの食料は書き換えない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
+	require.NoError(t, err)
+	world.Components.Suspended.Add(bread, &gc.Suspended{})
+	query.GetGameTime(world).TotalTurns = perishUpdateInterval
+	before := *world.Components.Perishable.Get(bread)
+
+	require.NoError(t, (&PerishSystem{}).Update(world))
+
+	assert.Equal(t, before, *world.Components.Perishable.Get(bread))
+}

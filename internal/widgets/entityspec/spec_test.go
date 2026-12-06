@@ -327,6 +327,7 @@ func TestUpdateSpec_鮮度を表示する(t *testing.T) {
 	world.Components.Perishable.Add(e, &gc.Perishable{
 		RotAccrued:  15,
 		StageLength: 10,
+		Rate:        1,
 	})
 
 	labels := uicore.CollectLabels(entityspec.BuildSpecPanel(entityspec.SpecRows(world, e), nil))

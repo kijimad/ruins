@@ -287,9 +287,10 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	if item.ProvidesNutrition != nil {
 		entitySpec.ProvidesNutrition = &gc.ProvidesNutrition{Amount: *item.ProvidesNutrition}
 	}
-	// stageLength を持つ食料は腐敗する。RotUpdatedTurn は spawn 時に刻印するためここでは 0 のまま
+	// stageLength を持つ食料は腐敗する。RotUpdatedTurn は spawn 時に刻印するためここでは 0 のまま。
+	// 速さは置き場所の気温で決め直すまで基準の 1 にする
 	if item.StageLength != nil {
-		entitySpec.Perishable = &gc.Perishable{StageLength: consts.Turn(*item.StageLength)}
+		entitySpec.Perishable = &gc.Perishable{StageLength: consts.Turn(*item.StageLength), Rate: 1}
 	}
 	if item.Remedy != nil {
 		treats := make([]gc.ConditionType, 0, len(item.Remedy.Treats))
