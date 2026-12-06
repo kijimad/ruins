@@ -626,3 +626,42 @@ func reachableFromEdge(cells [][]maptemplate.MapCell, blocks func(x, y int) bool
 	}
 	return seen
 }
+
+func TestTileIndex_範囲の置物と後から足した置物だけを置物のあるマスとして返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	at := func(x consts.Tile) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: x} }
+	for _, x := range []consts.Tile{1, 7} {
+		_, err := lifecycle.SpawnProp(world, "window", x, 0)
+		require.NoError(t, err)
+	}
+	ix := &tileIndex{world: world, loX: 0, hiX: 5}
+	before := map[consts.Tile]bool{}
+	for _, x := range []consts.Tile{1, 2, 3, 7} {
+		before[x] = ix.hasProp(at(x))
+	}
+
+	prop, err := lifecycle.SpawnProp(world, "window", 2, 0)
+	require.NoError(t, err)
+	ix.addProp(prop, at(2))
+	tile, err := lifecycle.SpawnTile(world, "dirt", 3, 0, new(0))
+	require.NoError(t, err)
+	ix.addProp(tile, at(3))
+	after := map[consts.Tile]bool{}
+	for _, x := range []consts.Tile{1, 2, 3, 7} {
+		after[x] = ix.hasProp(at(x))
+	}
+
+	assert.Equal(t, map[consts.Tile]bool{1: true, 2: false, 3: false, 7: false}, before, "範囲の外の x=7 の置物は拾わない")
+	assert.Equal(t, map[consts.Tile]bool{1: true, 2: true, 3: false, 7: false}, after, "置物でないタイルは足さない")
+}
+
+func TestTileIndex_索引を作る前に足した置物は作るときの走査が拾う(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	ix := &tileIndex{world: world, loX: 0, hiX: 5}
+	prop, err := lifecycle.SpawnProp(world, "window", 2, 0)
+	require.NoError(t, err)
+	ix.addProp(prop, consts.Coord[consts.Tile]{X: 2})
+	assert.True(t, ix.hasProp(consts.Coord[consts.Tile]{X: 2}))
+}
