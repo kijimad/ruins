@@ -383,7 +383,7 @@ func streetTerrain(x, y consts.Tile, s streetTiles, b chunkStreetBands) string {
 	inNorth, inWest := y < urbanStreetW, x < urbanStreetW
 	ew := inNorth && (b.north && !inWest || inWest && (b.north || b.westNorth))
 	ns := inWest && (b.west && !inNorth || inNorth && (b.west || b.northWest))
-	c := streetCross{acrossEW: -1, acrossNS: -1}
+	c := streetCross{acrossEW: -1, acrossNS: -1, open: [numDirections]bool{b.northWest, b.north, b.west, b.westNorth}}
 	if ew {
 		c.acrossEW = y
 	}
@@ -397,17 +397,32 @@ func streetTerrain(x, y consts.Tile, s streetTiles, b chunkStreetBands) string {
 }
 
 // streetCross は街路や道のマスが、東西に延びる帯と南北に延びる帯のそれぞれで、帯を横切る何列目に当たるか。
-// 当たらない帯は -1
+// 当たらない帯は -1。open は両方の帯に当たる交わりの四角から、北・東・南・西のどちらへ道が続くか
 type streetCross struct {
 	acrossEW consts.Tile // 東西に延びる帯の、北から数えた位置
 	acrossNS consts.Tile // 南北に延びる帯の、西から数えた位置
+	open     [numDirections]bool
 }
 
-// crossTerrain は幅 width の帯のマス c に置くタイルを返す。両方の帯に当たるマスは交差点として、
-// 両方の位置が歩道に当たるマスを歩道にし、残りを中央線の無い車道にする
+// crossTerrain は幅 width の帯のマス c に置くタイルを返す。両方の帯に当たる交わりの四角では、道の続かない側の縁を
+// まっすぐな帯の縁と同じく植え込みと歩道で塗る。曲がり角や丁字路で、道の無い側に歩道が回り込む。
+// 道の続く2つの側に挟まれた隅は歩道にし、残りを中央線の無い車道にする
 func crossTerrain(c streetCross, width consts.Tile, s streetTiles) string {
 	switch {
 	case c.acrossEW >= 0 && c.acrossNS >= 0:
+		edge := consts.Tile(0)
+		if s.sidewalk != "" {
+			edge = s.sidewalkW
+		}
+		if s.verge != "" {
+			edge = max(edge, 1)
+		}
+		if !c.open[dirNorth] && c.acrossEW < edge || !c.open[dirSouth] && c.acrossEW >= width-edge {
+			return streetBandTerrain(c.acrossEW, width, s, dirSouth, dirNorth)
+		}
+		if !c.open[dirWest] && c.acrossNS < edge || !c.open[dirEast] && c.acrossNS >= width-edge {
+			return streetBandTerrain(c.acrossNS, width, s, dirEast, dirWest)
+		}
 		if s.sidewalk != "" && sidewalkAt(c.acrossEW, width, s.sidewalkW) && sidewalkAt(c.acrossNS, width, s.sidewalkW) {
 			return s.sidewalk
 		}

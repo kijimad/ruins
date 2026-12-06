@@ -86,7 +86,7 @@ func TestPlanAt_区域と集落と墜落現場に道が届く(t *testing.T) {
 		}
 		// 墜落現場は北か南の隣に、墜落現場の行が指す道の出入り口がある
 		s := spawnChunkOf(planTestCols, planTestSpawn)
-		crash := roadOr(crashSiteRowAt(raws, seed, s).Road, network)
+		crash := roadOr(crashSiteAt(raws, seed, s).Road, network)
 		assert.True(t,
 			reached(seed, consts.Coord[consts.Chunk]{X: s.X, Y: s.Y - 1}, RoadS, laneCenter, crash) ||
 				reached(seed, consts.Coord[consts.Chunk]{X: s.X, Y: s.Y + 1}, RoadN, laneCenter, crash),

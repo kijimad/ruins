@@ -25,8 +25,8 @@ func TestRoadCrossings_曲がり角は両方の帯の位置を持つ(t *testing.
 	assert.Equal(t, map[string]streetCross{
 		"南北の帯の西の端":     {acrossEW: -1, acrossNS: 0},
 		"南北の帯の東の端":     {acrossEW: -1, acrossNS: 9},
-		"曲がり角の中心":      {acrossEW: 5, acrossNS: 5},
-		"曲がり角の北の端":     {acrossEW: 0, acrossNS: 5},
+		"曲がり角の中心":      {acrossEW: 5, acrossNS: 5, open: [numDirections]bool{dirNorth: true, dirEast: true}},
+		"曲がり角の北の端":     {acrossEW: 0, acrossNS: 5, open: [numDirections]bool{dirNorth: true, dirEast: true}},
 		"東西の帯だけの所の南の端": {acrossEW: 9, acrossNS: -1},
 	}, map[string]streetCross{
 		"南北の帯の西の端":     at(5, 0),

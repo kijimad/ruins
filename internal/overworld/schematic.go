@@ -125,7 +125,7 @@ func classifyChunk(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Ch
 func chunkPlace(raws rawschema.Raws, cat zoneCatalog, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) rune {
 	switch chunkTypeAt(raws, runSeed, c, cols, spawnRow) {
 	case chunkCrashSite:
-		if g, ok := glyphByID(raws, crashSiteAt(raws, runSeed, c)); ok {
+		if g, ok := glyphByID(raws, crashSiteAt(raws, runSeed, c).Id); ok {
 			return g.Label
 		}
 		return placeUnknownGlyph

@@ -409,3 +409,53 @@ func TestReplaceTile_無いタイル名はエラーを返し元のタイルを�
 	require.ErrorIs(t, err, raw.KeyNotFoundError{Key: "no_such_tile", Collection: "Tiles"})
 	assert.True(t, world.ECS.Alive(before), "元のタイルは残る")
 }
+
+// TestCrossTerrain_交わりの四角は道の続く向きで縁を塗り分ける は、幅 10 で歩道 2 の交わりの四角を、道の続く向きごとに
+// 1行ずつの記号で描き、曲がり角・丁字路・十字路・行き止まりの見た目を固定する。s は歩道、. は車道
+func TestCrossTerrain_交わりの四角は道の続く向きで縁を塗り分ける(t *testing.T) {
+	t.Parallel()
+
+	const width consts.Tile = 10
+	s := streetTiles{street: "asphalt", sidewalk: "sidewalk", sidewalkW: 2}
+	draw := func(open [numDirections]bool) []string {
+		rows := make([]string, 0, width)
+		for y := range width {
+			row := ""
+			for x := range width {
+				switch crossTerrain(streetCross{acrossEW: y, acrossNS: x, open: open}, width, s) {
+				case "sidewalk":
+					row += "s"
+				case "asphalt":
+					row += "."
+				default:
+					row += "?"
+				}
+			}
+			rows = append(rows, row)
+		}
+		return rows
+	}
+	assert.Equal(t, map[string][]string{
+		"北と東の曲がり角": {
+			"ss......ss", "ss......ss", "ss........", "ss........", "ss........",
+			"ss........", "ss........", "ss........", "ssssssssss", "ssssssssss",
+		},
+		"北と東と南の丁字路": {
+			"ss......ss", "ss......ss", "ss........", "ss........", "ss........",
+			"ss........", "ss........", "ss........", "ss......ss", "ss......ss",
+		},
+		"十字路": {
+			"ss......ss", "ss......ss", "..........", "..........", "..........",
+			"..........", "..........", "..........", "ss......ss", "ss......ss",
+		},
+		"南だけの行き止まり": {
+			"ssssssssss", "ssssssssss", "ss......ss", "ss......ss", "ss......ss",
+			"ss......ss", "ss......ss", "ss......ss", "ss......ss", "ss......ss",
+		},
+	}, map[string][]string{
+		"北と東の曲がり角":  draw([numDirections]bool{dirNorth: true, dirEast: true}),
+		"北と東と南の丁字路": draw([numDirections]bool{dirNorth: true, dirEast: true, dirSouth: true}),
+		"十字路":       draw([numDirections]bool{true, true, true, true}),
+		"南だけの行き止まり": draw([numDirections]bool{dirSouth: true}),
+	})
+}

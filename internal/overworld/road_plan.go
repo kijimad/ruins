@@ -222,7 +222,7 @@ func planSpan(raws rawschema.Raws, runSeed uint64, network rawschema.RoadNetwork
 	rec.snapshot("trunk", plan)
 	nodes = append(nodes, districtNodes(raws, runSeed, network, g, spawnRow)...)
 	if s := spawnChunkOf(cols, spawnRow); s.Y >= g.top && s.Y <= g.bottom {
-		road := roadOr(crashSiteRowAt(raws, runSeed, s).Road, network)
+		road := roadOr(crashSiteAt(raws, runSeed, s).Road, network)
 		if n, ok := g.nodeOf(
 			planTerminal{c: consts.Coord[consts.Chunk]{X: s.X, Y: s.Y - 1}, port: roadPort{dir: RoadS, road: road}},
 			planTerminal{c: consts.Coord[consts.Chunk]{X: s.X, Y: s.Y + 1}, port: roadPort{dir: RoadN, road: road}},

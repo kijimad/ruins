@@ -76,7 +76,7 @@ func drawRoadSegments(world w.World, tiles map[gc.GridElement]ecs.Entity, segs [
 }
 
 // roadCrossings は道の辺 segs を幅 width の帯に広げ、マスごとに東西と南北の帯を横切る位置を絶対タイル座標で返す。
-// 進行軸に沿って可変軸を進め、垂直に幅ぶん広げる。帯の重なる角のマスは両方の位置を持つ
+// 進行軸に沿って可変軸を進め、垂直に幅ぶん広げる。帯の重なる交わりの四角のマスは両方の位置と、四角の外へ道が続く向きを持つ
 func roadCrossings(segs []roadSeg, width consts.Tile) map[consts.Coord[consts.Tile]]streetCross {
 	out := map[consts.Coord[consts.Tile]]streetCross{}
 	for _, seg := range segs {
@@ -100,7 +100,33 @@ func roadCrossings(segs []roadSeg, width consts.Tile) map[consts.Coord[consts.Ti
 			}
 		}
 	}
+	// 交わりの四角の外側の隣のマスが同じ向きの帯に入っていれば、その側へ道が続く
+	for p, c := range out {
+		if c.acrossEW < 0 || c.acrossNS < 0 {
+			continue
+		}
+		top, left := p.Y-c.acrossEW, p.X-c.acrossNS
+		c.open = [numDirections]bool{
+			hasNS(out, consts.Coord[consts.Tile]{X: p.X, Y: top - 1}),
+			hasEW(out, consts.Coord[consts.Tile]{X: left + width, Y: p.Y}),
+			hasNS(out, consts.Coord[consts.Tile]{X: p.X, Y: top + width}),
+			hasEW(out, consts.Coord[consts.Tile]{X: left - 1, Y: p.Y}),
+		}
+		out[p] = c
+	}
 	return out
+}
+
+// hasNS は p が南北に延びる帯に入るかを返す
+func hasNS(out map[consts.Coord[consts.Tile]]streetCross, p consts.Coord[consts.Tile]) bool {
+	c, ok := out[p]
+	return ok && c.acrossNS >= 0
+}
+
+// hasEW は p が東西に延びる帯に入るかを返す
+func hasEW(out map[consts.Coord[consts.Tile]]streetCross, p consts.Coord[consts.Tile]) bool {
+	c, ok := out[p]
+	return ok && c.acrossEW >= 0
 }
 
 // paveEarthTile は座標のタイルが土の地面のときだけ道のタイル tile へ置き換える。土でないタイルは他の地物の

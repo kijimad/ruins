@@ -28,7 +28,7 @@ func AreaAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], c
 	kind, r := classifyChunk(raws, runSeed, c, cols, spawnRow)
 	switch kind {
 	case chunkCrashSite:
-		return Area{Name: glyphName(raws, crashSiteAt(raws, runSeed, c))}
+		return Area{Name: glyphName(raws, crashSiteAt(raws, runSeed, c).Id)}
 	case chunkUrban:
 		return Area{
 			Key:      AreaKey{District: r.kind.Id, Anchor: r.anchor},
