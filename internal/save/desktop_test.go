@@ -35,7 +35,7 @@ func TestSaveDataImpl_既存の行き先がディレクトリなら置き換え�
 	sm, err := NewSerializationManager(WithSaveDir(dir))
 	require.NoError(t, err)
 
-	// セーブファイル名そのものをディレクトリとして塞ぎ、Rename の行き先を塞ぐ
+	// 行き先にディレクトリを置き、Rename を失敗させる
 	require.NoError(t, os.Mkdir(filepath.Join(dir, "slot1"+saveFileExt), 0o755))
 	err = sm.saveDataImpl("slot1", []byte("data"))
 	var linkErr *os.LinkError

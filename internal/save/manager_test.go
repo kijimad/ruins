@@ -297,15 +297,10 @@ func TestListSaves(t *testing.T) {
 
 	t.Run("見出しが壊れたスロットは一覧から除く", func(t *testing.T) {
 		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		entity := world.ECS.NewEntity()
-		world.Components.Name.Add(entity, &gc.Name{Name: "Ash"})
-		world.Components.Player.Add(entity, &gc.Player{})
-
 		dir := t.TempDir()
 		m, err := NewSerializationManager(WithSaveDir(dir))
 		require.NoError(t, err)
-		require.NoError(t, m.SaveWorld(world, "valid_slot"))
+		require.NoError(t, m.storeSaveJSON("valid_slot", []byte(`{"timestamp":"2026-01-01T00:00:00Z"}`)))
 		// gzip でない生バイト列を直接書き込み、見出しの読み込みに失敗するスロットを作る
 		require.NoError(t, m.saveDataImpl("corrupt_slot", []byte("not gzip data")))
 
