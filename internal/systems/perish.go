@@ -1,0 +1,49 @@
+package systems
+
+import (
+	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
+	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/mlange-42/ark/ecs"
+)
+
+// PerishSystem は一定のターンごとに、今のステージの食料の劣化をそれまでの速さで書き込み、置き場所の気温から速さを決め直す。
+// 退避中のステージの食料は、最後に決めた速さのまま劣化が進む
+type PerishSystem struct{}
+
+// String はシステム名を返す
+func (sys PerishSystem) String() string {
+	return "PerishSystem"
+}
+
+// perishUpdateInterval は劣化の速さを決め直す間隔。置き場所や気温が変わってから速さに効くまで、最大でこれだけ遅れる
+const perishUpdateInterval consts.Turn = 30
+
+// Update は間隔のターンに当たれば、今のステージの食料の劣化の速さを決め直す
+func (sys *PerishSystem) Update(world w.World) error {
+	if query.GetDungeon(world) == nil {
+		return nil
+	}
+	now := query.GetGameTime(world).TotalTurns
+	if now%perishUpdateInterval != 0 {
+		return nil
+	}
+	var entities []ecs.Entity
+	q := query.ActiveFilter1[gc.Perishable](world).Query()
+	for q.Next() {
+		entities = append(entities, q.Entity())
+	}
+	for _, entity := range entities {
+		rate, ok := query.PerishRate(world, entity)
+		if !ok {
+			continue
+		}
+		rot := query.EffectiveRot(world, entity, now)
+		p := world.Components.Perishable.Get(entity)
+		p.RotAccrued = rot
+		p.RotUpdatedTurn = now
+		p.Rate = rate
+	}
+	return nil
+}

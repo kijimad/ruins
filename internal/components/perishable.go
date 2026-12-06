@@ -7,12 +7,13 @@ import (
 )
 
 // Perishable は腐敗する食料が持つ。累積した劣化量から鮮度段階を求める。
-// 劣化は時間経過で進み、速度は置き場所で変わりうる。速度の適用と実効量の算出は
-// query 層が担い、ここは劣化量から段階を求める段階付けだけを持つ。
+// 劣化は時間経過で進み、速さは置き場所の気温で決まる。速さを決め直す処理と実効量の算出は
+// query 層と systems 層が担い、ここは劣化量から段階を求める段階付けだけを持つ。
 type Perishable struct {
 	RotAccrued     consts.Turn // 累積した劣化量。0 が生成直後
 	StageLength    consts.Turn // 1段階の長さ。鮮度の段階の境目は、raw の段階の行がこの何倍かで持つ
 	RotUpdatedTurn consts.Turn // RotAccrued を最後に前進させた GameTime.TotalTurns
+	Rate           float64     // RotUpdatedTurn から後の劣化の速さ。1 が基準で、0 なら劣化が止まる
 }
 
 // StagesElapsed は累積劣化量 rot が経過させた段階数を返す。now でなく実効の rot を渡す。

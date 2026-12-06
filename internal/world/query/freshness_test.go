@@ -73,3 +73,68 @@ func TestFreshnessMarker(t *testing.T) {
 		})
 	}
 }
+
+func TestPerishRateAt(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		temp int
+		want float64
+	}{
+		{"氷点下は凍って止まる", -5, 0},
+		{"凍る気温ちょうどは止まる", 0, 0},
+		{"10℃は基準の半分", 10, 0.5},
+		{"20℃は基準", 20, 1},
+		{"30℃は基準の倍", 30, 2},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.InDelta(t, tt.want, query.PerishRateAt(tt.temp), 1e-9)
+		})
+	}
+}
+
+func TestPerishRate_持ち物は持つ者のマスの気温で決まる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	bread, err := lifecycle.SpawnBackpackItem(world, "bread", 1)
+	require.NoError(t, err)
+	temp, err := query.AmbientTemperatureAt(world, 5, 5)
+	require.NoError(t, err)
+
+	rate, ok := query.PerishRate(world, bread)
+
+	require.True(t, ok)
+	assert.InDelta(t, query.PerishRateAt(temp), rate, 1e-9)
+}
+
+func TestPerishRate_地面の物は置かれたマスの気温で決まる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	bread, err := lifecycle.SpawnFieldItem(world, "bread", 7, 3, 1)
+	require.NoError(t, err)
+	temp, err := query.AmbientTemperatureAt(world, 7, 3)
+	require.NoError(t, err)
+
+	rate, ok := query.PerishRate(world, bread)
+
+	require.True(t, ok)
+	assert.InDelta(t, query.PerishRateAt(temp), rate, 1e-9)
+}
+
+func TestEffectiveRot_持っている速さで経過を加える(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
+	require.NoError(t, err)
+	p := world.Components.Perishable.Get(bread)
+	p.RotAccrued = 100
+	p.RotUpdatedTurn = 200
+	p.Rate = 0.5
+
+	assert.Equal(t, consts.Turn(100+400), query.EffectiveRot(world, bread, 1000))
+}

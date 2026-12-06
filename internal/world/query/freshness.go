@@ -1,24 +1,80 @@
 package query
 
 import (
+	"math"
+
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
 
-// perishRate は entity の現在の劣化速度を返す。1.0 が基準。
-// 将来、置き場所の温度でこの値を変える。冷所は遅く、暖所は速い。今は一律 1.0。
-func perishRate(_ w.World, _ ecs.Entity) float64 {
-	return 1.0
+// 劣化の速さの調整値
+const (
+	// perishFrozenTemp はこれ以下で食料が凍り、劣化が止まる気温。℃
+	perishFrozenTemp = 0
+	// perishRefTemp は劣化の速さが基準の 1 になる気温。℃
+	perishRefTemp = 20
+	// perishDoublingTemp は気温がこれだけ上がると劣化の速さが倍になる温度。℃
+	perishDoublingTemp = 10.0
+	// placeSearchDepth は置き場所をたどる段数の上限。収納やキューブの持ち主をたどっても、この段数で必ず止める
+	placeSearchDepth = 4
+)
+
+// PerishRateAt は気温 temp での劣化の速さを返す。基準の気温で 1、凍る気温以下で 0 になる
+func PerishRateAt(temp int) float64 {
+	if temp <= perishFrozenTemp {
+		return 0
+	}
+	return math.Exp2(float64(temp-perishRefTemp) / perishDoublingTemp)
+}
+
+// PerishRate は entity の置き場所の気温での劣化の速さを返す。置き場所か気温が決まらなければ ok は偽
+func PerishRate(world w.World, entity ecs.Entity) (float64, bool) {
+	place, ok := placeOf(world, entity)
+	if !ok {
+		return 0, false
+	}
+	_, temp, ok := AmbientAt(world, place.X, place.Y)
+	if !ok {
+		return 0, false
+	}
+	return PerishRateAt(temp), true
+}
+
+// placeOf は item が置かれたマスを返す。地面ならそのマス、持ち物と装備なら持つ者のマス、
+// 収納ならその収納のマス、キューブに畳み込んだ物ならキューブのマスになる
+func placeOf(world w.World, item ecs.Entity) (consts.Coord[consts.Tile], bool) {
+	e := item
+	for range placeSearchDepth {
+		if !world.ECS.Alive(e) {
+			return consts.Coord[consts.Tile]{}, false
+		}
+		if world.Components.GridElement.Has(e) {
+			return world.Components.GridElement.Get(e).Coord, true
+		}
+		switch {
+		case world.Components.LocationInBackpack.Has(e):
+			e = world.Components.LocationInBackpack.Get(e).Owner
+		case world.Components.LocationEquipped.Has(e):
+			e = world.Components.LocationEquipped.Get(e).Owner
+		case world.Components.LocationInStorage.Has(e):
+			e = world.Components.LocationInStorage.Get(e).Owner
+		case world.Components.LocationStowed.Has(e):
+			e = world.Components.LocationStowed.Get(e).Owner
+		default:
+			return consts.Coord[consts.Tile]{}, false
+		}
+	}
+	return consts.Coord[consts.Tile]{}, false
 }
 
 // EffectiveRot は now 時点の累積劣化量を返す。Perishable の RotAccrued に、RotUpdatedTurn からの
-// 経過ぶんを現在の速度で加える。読み取り専用で副作用はない。段階算出と合流判定が通る。
+// 経過ぶんを持っている速さで加える。読み取り専用で副作用はない。段階算出と合流判定が通る。
 func EffectiveRot(world w.World, entity ecs.Entity, now consts.Turn) consts.Turn {
 	p := world.Components.Perishable.Get(entity)
 	elapsed := now - p.RotUpdatedTurn
-	return p.RotAccrued + consts.Turn(float64(elapsed)*perishRate(world, entity))
+	return p.RotAccrued + consts.Turn(math.Round(float64(elapsed)*p.Rate))
 }
 
 // FreshnessStageOf は entity の鮮度段階を返す。Perishable を持たなければ ok=false。
