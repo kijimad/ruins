@@ -189,9 +189,9 @@ func TestFenceOf(t *testing.T) {
 	}
 }
 
-// TestFenceOf_隣とつながる形の置物は柵と生け垣だけ は fenceOf が前提にする raw の形を固定する。柵でない物をこの形で描くときは
+// TestFenceOf_隣とつながる形の置物は柵の類だけ は fenceOf が前提にする raw の形を固定する。柵でない物をこの形で描くときは
 // fenceOf の判定を見直す
-func TestFenceOf_隣とつながる形の置物は柵と生け垣だけ(t *testing.T) {
+func TestFenceOf_隣とつながる形の置物は柵の類だけ(t *testing.T) {
 	t.Parallel()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	var linked []string
@@ -200,7 +200,7 @@ func TestFenceOf_隣とつながる形の置物は柵と生け垣だけ(t *testi
 			linked = append(linked, p.Id)
 		}
 	}
-	assert.ElementsMatch(t, []string{"fence", "chain_link_fence", "security_fence", "hedge"}, linked)
+	assert.ElementsMatch(t, []string{"fence", "chain_link_fence", "security_fence", "hedge", "iron_bars"}, linked)
 }
 
 func TestEntranceSide(t *testing.T) {

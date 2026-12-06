@@ -178,7 +178,7 @@ id = "rubble"
 
 [palette.props."|"]
 tile = "floor_concrete"
-id = "fence"
+id = "iron_bars"
 
 [palette.props."O"]
 tile = "floor_concrete"
