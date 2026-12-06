@@ -347,29 +347,55 @@ func streetTilesOf(d *rawschema.District) streetTiles {
 	if d.Sidewalk != nil {
 		s.sidewalk = *d.Sidewalk
 	}
-	if c := d.CenterLine; c != nil {
-		s.centerLine = [numDirections]string{c.North, c.East, c.South, c.West}
-	}
+	s.centerLine = centerLineTiles(d.CenterLine)
 	return s
 }
 
+// centerLineTiles は中央線の4枚を streetTiles.centerLine の並びに写す。省いた行は線を引かない空にする
+func centerLineTiles(c *rawschema.StreetCenterLine) [numDirections]string {
+	if c == nil {
+		return [numDirections]string{}
+	}
+	return [numDirections]string{c.North, c.East, c.South, c.West}
+}
+
 // streetTerrain は街路の帯のマス (x, y) に置くタイルを返す。街路を引かない区域は下地を残す予約語を返す。
-// 北の帯は y、西の帯は x の、帯を横切る位置で塗り分ける。北と西の帯が交わる角は交差点として、
-// 両方の位置が歩道に当たるマスを歩道にし、残りを中央線の無い街路にする
+// 北の帯は y、西の帯は x の、帯を横切る位置で塗り分け、北と西の帯が交わる角は交差点として塗る
 func streetTerrain(x, y consts.Tile, s streetTiles) string {
-	switch {
-	case s.street == "":
+	if s.street == "" {
 		// 街路を引かない区域は、部屋の絵の帯も下地の地面のまま残す
 		return maptemplate.GroundTerrain
-	case x < urbanStreetW && y < urbanStreetW:
-		if s.sidewalk != "" && sidewalkAt(x) && sidewalkAt(y) {
+	}
+	c := streetCross{acrossEW: -1, acrossNS: -1}
+	if y < urbanStreetW {
+		c.acrossEW = y
+	}
+	if x < urbanStreetW {
+		c.acrossNS = x
+	}
+	return crossTerrain(c, urbanStreetW, s)
+}
+
+// streetCross は街路や道のマスが、東西に延びる帯と南北に延びる帯のそれぞれで、帯を横切る何列目に当たるか。
+// 当たらない帯は -1
+type streetCross struct {
+	acrossEW consts.Tile // 東西に延びる帯の、北から数えた位置
+	acrossNS consts.Tile // 南北に延びる帯の、西から数えた位置
+}
+
+// crossTerrain は幅 width の帯のマス c に置くタイルを返す。両方の帯に当たるマスは交差点として、
+// 両方の位置が歩道に当たるマスを歩道にし、残りを中央線の無い車道にする
+func crossTerrain(c streetCross, width consts.Tile, s streetTiles) string {
+	switch {
+	case c.acrossEW >= 0 && c.acrossNS >= 0:
+		if s.sidewalk != "" && sidewalkAt(c.acrossEW, width) && sidewalkAt(c.acrossNS, width) {
 			return s.sidewalk
 		}
 		return s.street
-	case y < urbanStreetW:
-		return streetBandTerrain(y, s, dirSouth, dirNorth)
+	case c.acrossEW >= 0:
+		return streetBandTerrain(c.acrossEW, width, s, dirSouth, dirNorth)
 	}
-	return streetBandTerrain(x, s, dirEast, dirWest)
+	return streetBandTerrain(c.acrossNS, width, s, dirEast, dirWest)
 }
 
 // direction は辺の向き。北から時計回りに並べ、streetTiles.centerLine の添字に使う
@@ -383,25 +409,25 @@ const (
 	numDirections
 )
 
-// streetSidewalkW は歩道を描く区域の、街路の片側の歩道の幅
+// streetSidewalkW は歩道を描く街路と道の、片側の歩道の幅
 const streetSidewalkW consts.Tile = 2
 
-// sidewalkAt は帯を横切る位置 pos が歩道の幅に入るかを返す
-func sidewalkAt(pos consts.Tile) bool {
-	return pos < streetSidewalkW || pos >= urbanStreetW-streetSidewalkW
+// sidewalkAt は幅 width の帯を横切る位置 pos が歩道の幅に入るかを返す
+func sidewalkAt(pos, width consts.Tile) bool {
+	return pos < streetSidewalkW || pos >= width-streetSidewalkW
 }
 
-// streetBandTerrain は帯を横切る位置 pos のマスのタイルを返す。両端は植え込みか歩道、その内側は歩道、
-// 真ん中の境を挟む2列は中央線、残りは街路にする。nearLine は真ん中より手前の列が線を引く辺、farLine は奥の列が線を引く辺
-func streetBandTerrain(pos consts.Tile, s streetTiles, nearLine, farLine direction) string {
+// streetBandTerrain は幅 width の帯を横切る位置 pos のマスのタイルを返す。両端は植え込みか歩道、その内側は歩道、
+// 真ん中の境を挟む2列は中央線、残りは車道にする。nearLine は真ん中より手前の列が線を引く辺、farLine は奥の列が線を引く辺
+func streetBandTerrain(pos, width consts.Tile, s streetTiles, nearLine, farLine direction) string {
 	switch {
-	case (pos == 0 || pos == urbanStreetW-1) && s.verge != "":
+	case (pos == 0 || pos == width-1) && s.verge != "":
 		return s.verge
-	case s.sidewalk != "" && sidewalkAt(pos):
+	case s.sidewalk != "" && sidewalkAt(pos, width):
 		return s.sidewalk
-	case pos == urbanStreetW/2-1 && s.centerLine[nearLine] != "":
+	case pos == width/2-1 && s.centerLine[nearLine] != "":
 		return s.centerLine[nearLine]
-	case pos == urbanStreetW/2 && s.centerLine[farLine] != "":
+	case pos == width/2 && s.centerLine[farLine] != "":
 		return s.centerLine[farLine]
 	}
 	return s.street

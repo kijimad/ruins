@@ -2575,6 +2575,12 @@ type Remedy struct {
 // Road 地上の道。地上を南北に spanRows 行ずつの計画区間に分け、計画区間ごとに区域・集落・墜落現場を道でつなぐ。
 // 集落は道に接するチャンクに置く
 type Road struct {
+	// CenterLine 車道の中央線のタイル。省くと線を引かない
+	CenterLine *StreetCenterLine `json:"centerLine,omitempty"`
+
+	// Sidewalk 道の両側の歩道のタイル。省くと歩道を描かず、道の幅を全て tile で塗る
+	Sidewalk *EntityID `json:"sidewalk,omitempty"`
+
 	// SpanRows 計画区間の行数。チャンク数。集落の枠の行数で割り切れる値にし、集落の枠が計画区間の境目をまたがないようにする
 	SpanRows int `json:"spanRows"`
 

@@ -302,11 +302,16 @@ func TestNewChunkGen_集落の扉は道の側を向き道が集落の縁まで�
 	tiles := (&tileIndex{world: world, loX: 0, hiX: planTestCols.Tiles(chunkW)}).get()
 	row, ok := roadRow(raws)
 	require.True(t, ok)
+	// 玄関の列は道の真ん中なので、南北に延びる道なら西の辺、東西に延びる道なら北の辺に中央線を引いたタイルになる
+	middle := row.CenterLine.West
+	if facing == RoadW || facing == RoadE {
+		middle = row.CenterLine.North
+	}
 	paved := make([]string, 0, len(path))
 	want := make([]string, 0, len(path))
 	for _, p := range path {
 		paved = append(paved, tileIDAt(world, tiles, s0.Add(p)))
-		want = append(want, row.Tile)
+		want = append(want, middle)
 	}
 	assert.Equal(t, want, paved, "道は集落の施設の玄関の前まで届く")
 

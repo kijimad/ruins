@@ -25882,9 +25882,15 @@
   spriteSheetName = "field"
 
 [road]
+  sidewalk = "sidewalk"
   spanRows = 40
   tile = "asphalt"
-  width = 6
+  width = 10
+  [road.centerLine]
+    east = "asphalt_line_east"
+    north = "asphalt_line_north"
+    south = "asphalt_line_south"
+    west = "asphalt_line_west"
 
 [[ruinedPathSteps]]
   chance = 0.3

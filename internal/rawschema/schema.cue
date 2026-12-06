@@ -403,6 +403,17 @@ import (
 	width!: int & >=1
 	// 計画区間の行数。チャンク数。集落の枠の行数で割り切れる値にし、集落の枠が計画区間の境目をまたがないようにする
 	spanRows!: int & >=1
+	// 道の両側の歩道のタイル。省くと歩道を描かず、道の幅を全て tile で塗る
+	sidewalk?: #EntityID
+	if sidewalk != _|_ {
+		sidewalk_ref: _tileIDs[sidewalk] @rawgen(-)
+	}
+
+	// 車道の中央線のタイル。省くと線を引かない
+	centerLine?: #StreetCenterLine
+	if centerLine != _|_ {
+		centerLine_ref: [for t in [centerLine.north, centerLine.east, centerLine.south, centerLine.west] {_tileIDs[t]}] @rawgen(-)
+	}
 }
 
 // 区域の大きさの候補。w が帯の列数を超えるときは帯の全幅に詰める
