@@ -11,7 +11,8 @@ import (
 // trunkSalt は幹線の節の列を引く種に混ぜる値
 const trunkSalt uint64 = 0x5bd1e9955bd1e995
 
-// trunkKnotRows は幹線の節の間隔。チャンクの行数。節の間は列を補間し、ゆるく曲がる
+// trunkKnotRows は幹線の節の間隔。チャンクの行数。節の間は列を補間し、ゆるく曲がる。区域は高さの中で幹線が通る列の範囲を丸ごと避けるので、
+// 節の間隔が区域の高さより十分長く、区域の高さの中で幹線が大きく曲がらないことを前提にする
 const trunkKnotRows consts.Chunk = 6
 
 // trunkColumns は幹線が通ってよい列の範囲を返す。墜落現場の置かれる真ん中の列 cols/2 より西に寄せ、

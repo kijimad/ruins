@@ -72,17 +72,17 @@ func TestPlanAt_区域と集落と墜落現場に道が届く(t *testing.T) {
 	}
 	var districts, settlements int
 	for seed := range uint64(20) {
-		// 区域は北か南の門の外に、門へ向かう出入り口がある
+		// 区域は北と南の両方の門の外に、門へ向かう出入り口がある
 		for _, r := range districtsBetween(raws, seed, planTestTop+1, planTestBottom-1, planTestCols, planTestSpawn) {
 			if r.anchor.Y-1 < planTestTop || r.anchor.Y+r.h > planTestBottom {
 				continue
 			}
 			districts++
 			north, south := gateColumns(r, lotsOf(raws, zoneCatalogFrom(raws), r, planTestSpawn))
-			assert.True(t,
-				reached(seed, consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, RoadS, laneGate, roadOr(r.kind.Road, network)) ||
-					reached(seed, consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, RoadN, laneGate, roadOr(r.kind.Road, network)),
-				"seed=%d 区域 %s %v", seed, r.kind.Id, r.anchor)
+			assert.True(t, reached(seed, consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, RoadS, laneGate, roadOr(r.kind.Road, network)),
+				"seed=%d 区域 %s %v の北の門", seed, r.kind.Id, r.anchor)
+			assert.True(t, reached(seed, consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, RoadN, laneGate, roadOr(r.kind.Road, network)),
+				"seed=%d 区域 %s %v の南の門", seed, r.kind.Id, r.anchor)
 		}
 		// 墜落現場は北か南の隣に、墜落現場の行が指す道の出入り口がある
 		s := spawnChunkOf(planTestCols, planTestSpawn)
@@ -530,4 +530,55 @@ func TestPlanAt_リージョンの表だけを替えると区域の出方と道�
 	_, ok := districtAt(without, seed, c, cols, 0)
 	assert.False(t, ok, "郊外から町を外すと町は出ない")
 	assert.NotSame(t, planAt(raws, seed, c.Y, cols, 0), planAt(without, seed, c.Y, cols, 0), "リージョンの表が違えば覚えた計画を使い回さない")
+}
+
+// TestPlanAt_幹線の道は狭い道を通らずに幹線へつながる は、幹線と同じ道の出入り口を持つ全てのチャンクが、
+// 幹線と同じ道の出入り口だけをたどって幹線のチャンクから届くことを固定する。広い道が狭い道の途中から分かれると届かない。
+// 経路は調べる範囲の外で幹線に着くことがあるので、たどる範囲は計画区間1つ分ずつ広げる
+func TestPlanAt_幹線の道は狭い道を通らずに幹線へつながる(t *testing.T) {
+	t.Parallel()
+
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	trunk := raws.RoadNetwork.Trunk
+	margin := consts.Chunk(raws.RoadNetwork.SpanRows)
+	for seed := range uint64(20) {
+		var queue []consts.Coord[consts.Chunk]
+		all := map[consts.Coord[consts.Chunk]]bool{}
+		for y := planTestTop - margin; y <= planTestBottom+margin; y++ {
+			for x := range planTestCols {
+				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				ports, _ := roadAt(raws, seed, c, planTestCols, planTestSpawn)
+				if slices.ContainsFunc(ports, func(p roadPort) bool { return p.road == trunk }) {
+					all[c] = true
+				}
+				if _, ok := trunkPorts(seed, c, planTestCols, trunk); ok {
+					queue = append(queue, c)
+				}
+			}
+		}
+		reached := map[consts.Coord[consts.Chunk]]bool{}
+		for _, c := range queue {
+			reached[c] = true
+		}
+		for len(queue) > 0 {
+			c := queue[0]
+			queue = queue[1:]
+			ports, _ := roadAt(raws, seed, c, planTestCols, planTestSpawn)
+			for _, p := range ports {
+				n := c.Add(stepOf(p.dir))
+				if p.road != trunk || p.lane == laneGate || reached[n] || !all[n] {
+					continue
+				}
+				reached[n] = true
+				queue = append(queue, n)
+			}
+		}
+		var unreached []consts.Coord[consts.Chunk]
+		for c := range all {
+			if c.Y >= planTestTop && c.Y <= planTestBottom && !reached[c] {
+				unreached = append(unreached, c)
+			}
+		}
+		assert.Empty(t, unreached, "seed=%d", seed)
+	}
 }

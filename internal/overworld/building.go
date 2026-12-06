@@ -310,11 +310,24 @@ func roomChunkCells(loader *maptemplate.TemplateLoader, b buildingLot, l consts.
 		return nil, fmt.Errorf("facility %q room %dx%d, chunk %dx%d: %w", b.facility, len(room[0]), len(room), w, h, errRoomSizeMismatch)
 	}
 
+	// 区画の内側の帯は街路でなく中庭なので、区画の外周の帯だけを街路として塗る
+	inner := l.X > 0 && l.Y > 0
+	outer := chunkStreetBands{
+		north:     bands.north && l.Y == 0,
+		west:      bands.west && l.X == 0,
+		westNorth: bands.westNorth && !inner,
+		northWest: bands.northWest && !inner,
+	}
 	cells := make([][]maptemplate.MapCell, h)
 	for y := range cells {
 		cells[y] = make([]maptemplate.MapCell, w)
 		for x := range cells[y] {
-			cells[y][x] = maptemplate.MapCell{Terrain: streetTerrain(consts.Tile(x), consts.Tile(y), streets, bands)}
+			t := streetTerrain(consts.Tile(x), consts.Tile(y), streets, outer)
+			// 中庭は歩道も中央線も持たない車道のタイルで塗る
+			if t == maptemplate.GroundTerrain && streets.street != "" && (y < s && l.Y > 0 || x < s && l.X > 0) {
+				t = streets.street
+			}
+			cells[y][x] = maptemplate.MapCell{Terrain: t}
 		}
 	}
 	for y, row := range room {
@@ -338,7 +351,7 @@ func roomWall(room [][]maptemplate.MapCell, isTall func(terrain string) bool) st
 }
 
 // drawRoomStrips は区画の内側に面するチャンクの北と西の帯を、隣の部屋との繋ぎとして描く。区画の外周の帯は街路のまま残す。
-// 部屋で組む建物の帯は屋根の無い中庭にし、扉の辺だけ床の通路を渡す。中庭は先に敷いた街路のタイルのまま残し、
+// 部屋で組む建物の帯は屋根の無い中庭にし、扉の辺だけ床の通路を渡す。中庭は先に敷いた車道のタイルのまま残し、
 // 帯の交わる角でつながって扉の通路から入れる。
 // 吹き抜けの広間の帯は床にする。
 // 帯の壁は部屋の壁の地形 wallTerrain で描く
@@ -352,7 +365,7 @@ func drawRoomStrips(cells, room [][]maptemplate.MapCell, b buildingLot, l consts
 	// 帯の端が区画の外に面していれば壁にして、中庭や吹き抜けの帯から建物の外へ抜けないようにする
 	northEnd := func(x int) bool { return l.X == 0 && x == s || l.X == b.w-1 && x == w-1 }
 	westEnd := func(y int) bool { return l.Y == 0 && y == s || l.Y == b.h-1 && y == h-1 }
-	// 中庭のマスは先に敷いた街路のまま触らない
+	// 中庭のマスは先に敷いた車道のタイルのまま触らない
 	put := func(x, y int, k stripKind, at maptemplate.MapCell) {
 		switch k {
 		case stripFloor:
@@ -393,7 +406,7 @@ const (
 	stripFloor stripKind = iota
 	// stripWall は壁で塞ぐ
 	stripWall
-	// stripCourt は屋根の無い中庭として街路のタイルのまま残す
+	// stripCourt は屋根の無い中庭として車道のタイルのまま残す
 	stripCourt
 )
 

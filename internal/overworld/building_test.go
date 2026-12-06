@@ -434,3 +434,42 @@ func TestFacilityTemplates_施設の絵は高さのある地形を1種類だけ�
 		}
 	}
 }
+
+// TestRoomChunkCells_区画の内側の中庭は歩道も中央線も持たない車道で塗る は、歩道と中央線を持つ格子の区域で部屋の建物を組むと、
+// 区画の外周の街路は歩道と中央線で塗り、区画の内側の中庭は車道のタイルだけで塗ることを固定する
+func TestRoomChunkCells_区画の内側の中庭は歩道も中央線も持たない車道で塗る(t *testing.T) {
+	t.Parallel()
+
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	loader, err := maptemplate.FacilityTemplates()
+	require.NoError(t, err)
+	streets := streetTiles{street: "asphalt", sidewalk: "sidewalk", sidewalkW: 2,
+		centerLine: [numDirections]string{"asphalt_line_north", "asphalt_line_east", "asphalt_line_south", "asphalt_line_west"}}
+	b := buildingLot{facility: "lab_main", w: 3, h: 3, interior: rawschema.FacilityInteriorRooms, seed: 1}
+	streetTileSet := map[string]bool{"asphalt": true, "sidewalk": true}
+	for _, line := range streets.centerLine {
+		streetTileSet[line] = true
+	}
+	inside, outside := map[string]bool{}, map[string]bool{}
+	s := int(urbanStreetW)
+	for ly := range b.h {
+		for lx := range b.w {
+			c, _, err := planUrbanChunk(raws, loader, b, consts.Coord[consts.Chunk]{X: lx, Y: ly}, testChunkSide, testChunkSide, b.seed, nil, streets, allStreetBands)
+			require.NoError(t, err)
+			for y, row := range c {
+				for x, cell := range row {
+					if !streetTileSet[cell.Terrain] {
+						continue
+					}
+					if lx == 0 && x < s || ly == 0 && y < s {
+						outside[cell.Terrain] = true
+					} else {
+						inside[cell.Terrain] = true
+					}
+				}
+			}
+		}
+	}
+	assert.Equal(t, map[string]bool{"asphalt": true}, inside, "区画の内側は車道のタイルだけ")
+	assert.Equal(t, streetTileSet, outside, "区画の外周の街路は歩道と中央線で塗る")
+}

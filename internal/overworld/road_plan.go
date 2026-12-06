@@ -244,34 +244,42 @@ func planSpan(raws rawschema.Raws, runSeed uint64, network rawschema.RoadNetwork
 		}
 	}
 	rec.snapshot("destinations", plan)
-	connectNodes(plan, g, start, nodes, rec)
+	connectNodes(plan, g, start, nodes, func(id rawschema.EntityID) int {
+		if i, ok := roadIndex(raws, id); ok {
+			return (*raws.Roads)[i].Width
+		}
+		return 0
+	}, rec)
 	placeSettlements(raws, runSeed, network, plan, g)
 	rec.place("settlements", plan, chunkSettlement)
 	return plan
 }
 
-// districtNodes は門の外のチャンクが計画区間の中にある区域を、区域の行が指す道で向かう行き先にする。
-// 計画区間の境目をまたぐ区域は、両方の計画区間から門へ道がつながる
+// districtNodes は門の外のチャンクが計画区間の中にある区域の北と南の門を、それぞれ区域の行が指す道で向かう行き先にする。
+// 門ごとに行き先を分けるので、両方の門へ道が届き、区域を抜けて道が続く。計画区間の境目をまたぐ区域は、両方の計画区間から門へ道がつながる
 func districtNodes(raws rawschema.Raws, runSeed uint64, network rawschema.RoadNetwork, g spanGrid, spawnRow consts.Chunk) []planNode {
 	cat := zoneCatalogFrom(raws)
 	var nodes []planNode
 	for _, r := range districtsBetween(raws, runSeed, g.top-1, g.bottom+1, g.cols, spawnRow) {
 		north, south := gateColumns(r, lotsOf(raws, cat, r, spawnRow))
 		road := roadOr(r.kind.Road, network)
-		if n, ok := g.nodeOf(
-			planTerminal{c: consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, port: roadPort{dir: RoadS, lane: laneGate, road: road}},
-			planTerminal{c: consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, port: roadPort{dir: RoadN, lane: laneGate, road: road}},
-		); ok {
-			n.road = road
-			nodes = append(nodes, n)
+		for _, t := range []planTerminal{
+			{c: consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, port: roadPort{dir: RoadS, lane: laneGate, road: road}},
+			{c: consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, port: roadPort{dir: RoadN, lane: laneGate, road: road}},
+		} {
+			if n, ok := g.nodeOf(t); ok {
+				n.road = road
+				nodes = append(nodes, n)
+			}
 		}
 	}
 	return nodes
 }
 
-// connectNodes は網 start に、行き先 nodes を網に近い順に経路でつなぐ。経路が無い行き先は残して戻る。区域の間に隙間を空けるので
+// connectNodes は網 start に、行き先 nodes を経路でつなぐ。向かう道の幅 width が広い行き先から順に、同じ幅なら網に近い順につなぐ。
+// 広い道を先に敷き終えるので、広い道が狭い道の途中から分かれない。経路が無い行き先は残して戻る。区域の間に隙間を空けるので
 // 区域の外はひと続きになり、どの行き先にも経路がある前提にする。道の網のつながりのテストが確かめる。記録係 rec には経路を1本足すたびに写しを残す
-func connectNodes(plan *roadPlan, g spanGrid, start, nodes []planNode, rec *mapRecorder) {
+func connectNodes(plan *roadPlan, g spanGrid, start, nodes []planNode, width func(rawschema.EntityID) int, rec *mapRecorder) {
 	// attach は網につながった所。値は、そこを道のチャンクにするときに足す行き先の出入り口
 	attach := map[consts.Coord[consts.Chunk]][]roadPort{}
 	join := func(n planNode) {
@@ -283,8 +291,15 @@ func connectNodes(plan *roadPlan, g spanGrid, start, nodes []planNode, rec *mapR
 		join(n)
 	}
 	for step := 1; len(nodes) > 0; step++ {
+		widest := 0
+		for _, n := range nodes {
+			widest = max(widest, width(n.road))
+		}
 		targets := map[consts.Coord[consts.Chunk]]int{}
 		for i, n := range nodes {
+			if width(n.road) != widest {
+				continue
+			}
 			for _, t := range n.terms {
 				if _, ok := targets[t.c]; !ok {
 					targets[t.c] = i
