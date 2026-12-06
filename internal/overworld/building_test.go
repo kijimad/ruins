@@ -19,7 +19,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const testChunkSide consts.Tile = 24
+const testChunkSide consts.Tile = 30
 
 // composeBuilding は区画 b の全てのチャンクのマスを生成と同じ planUrbanChunk で組んで、区画全体の1枚のマスにする
 func composeBuilding(t *testing.T, raws rawschema.Raws, loader *maptemplate.TemplateLoader, b buildingLot) [][]maptemplate.MapCell {

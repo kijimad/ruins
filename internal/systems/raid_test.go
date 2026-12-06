@@ -25,7 +25,7 @@ const spawnerAppearTurn = 4 * gc.TurnsPerDay
 func TestRaidSystem_次の襲撃のターンちょうどに巣の範囲の敵を襲撃に出し寝ているプレイヤーを起こす(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -85,7 +85,7 @@ func TestRaidSystem_次の襲撃のターンちょうどに巣の範囲の敵を
 func TestRaidSystem_次の襲撃のターンを過ぎていたら襲撃せず次の周期へ進める(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -115,7 +115,7 @@ func TestRaidSystem_次の襲撃のターンを過ぎていたら襲撃せず次
 func TestRaidSystem_同じターンに壊れたスポナーは襲撃に出さない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -137,7 +137,7 @@ func TestRaidSystem_同じターンに壊れたスポナーは襲撃に出さな
 func TestRaidSystem_スポナーが2つなら2つとも襲撃に来る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -174,7 +174,7 @@ func TestRaidSystem_スポナーが2つなら2つとも襲撃に来る(t *testin
 func TestRaidSystem_襲撃の日の夜明けにスポナーがあれば予告する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	raidDawn := 6 * gc.TurnsPerDay
 
@@ -216,7 +216,7 @@ func TestRaidSystem_地上にいなければ何もしない(t *testing.T) {
 func TestRaidSystem_夜が明けても襲撃に出た敵は襲撃の動きのまま残る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
@@ -242,7 +242,7 @@ func TestRaidSystem_夜が明けても襲撃に出た敵は襲撃の動きのま
 func TestRunTurnEndSystems_登録したスポナーと襲撃のシステムが働く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	updaters, _ := InitializeSystems(world)
 	world.Updaters = map[string]w.Updater{}

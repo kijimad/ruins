@@ -258,12 +258,12 @@ func TestDistrictSite_zoneAt_区域が割り振る地区はrawの地区の一覧
 func TestDistrictFence_外周を巡り門の列の南北に門を開ける(t *testing.T) {
 	t.Parallel()
 
-	const w, h consts.Tile = 6, 5
+	const w, h consts.Tile = 12, 5
 	r := districtSite{w: 3, h: 2}
 	render := func(l consts.Coord[consts.Chunk]) []string {
 		rows := make([][]byte, h)
 		for y := range rows {
-			rows[y] = []byte("......")
+			rows[y] = []byte("............")
 		}
 		for _, p := range districtFence(r, l, w, h, 1, 1) {
 			rows[p.Y][p.X] = 'f'
@@ -274,21 +274,21 @@ func TestDistrictFence_外周を巡り門の列の南北に門を開ける(t *te
 		}
 		return out
 	}
-	// 街路の幅 urbanStreetW は4。門の列 lx=1 の北の端の行と南の端の行だけ、西の4マスを開ける
-	assert.Equal(t, []string{"ffffff", "f.....", "f.....", "f.....", "f....."}, render(consts.Coord[consts.Chunk]{X: 0, Y: 0}))
-	assert.Equal(t, []string{"....ff", "......", "......", "......", "......"}, render(consts.Coord[consts.Chunk]{X: 1, Y: 0}))
-	assert.Equal(t, []string{"......", "......", "......", "......", "....ff"}, render(consts.Coord[consts.Chunk]{X: 1, Y: 1}))
-	assert.Equal(t, []string{".....f", ".....f", ".....f", ".....f", "ffffff"}, render(consts.Coord[consts.Chunk]{X: 2, Y: 1}))
+	// 街路の幅 urbanStreetW は10。門の列 lx=1 の北の端の行と南の端の行だけ、西の10マスを開ける
+	assert.Equal(t, []string{"ffffffffffff", "f...........", "f...........", "f...........", "f..........."}, render(consts.Coord[consts.Chunk]{X: 0, Y: 0}))
+	assert.Equal(t, []string{"..........ff", "............", "............", "............", "............"}, render(consts.Coord[consts.Chunk]{X: 1, Y: 0}))
+	assert.Equal(t, []string{"............", "............", "............", "............", "..........ff"}, render(consts.Coord[consts.Chunk]{X: 1, Y: 1}))
+	assert.Equal(t, []string{"...........f", "...........f", "...........f", "...........f", "ffffffffffff"}, render(consts.Coord[consts.Chunk]{X: 2, Y: 1}))
 }
 
 func TestStreetTerrain_植え込みは帯の両端で角は道(t *testing.T) {
 	t.Parallel()
 
 	render := func(s streetTiles) []string {
-		out := make([]string, 0, 6)
-		for y := range consts.Tile(6) {
+		out := make([]string, 0, 12)
+		for y := range consts.Tile(12) {
 			row := ""
-			for x := range consts.Tile(6) {
+			for x := range consts.Tile(12) {
 				switch {
 				case x >= urbanStreetW && y >= urbanStreetW:
 					row += " "
@@ -303,20 +303,32 @@ func TestStreetTerrain_植え込みは帯の両端で角は道(t *testing.T) {
 		return out
 	}
 	assert.Equal(t, []string{
-		"....,,",
-		"......",
-		"......",
-		"....,,",
-		",..,  ",
-		",..,  ",
+		"..........,,",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"..........,,",
+		",........,  ",
+		",........,  ",
 	}, render(streetTiles{street: consts.TileNameRoad, verge: "grass_green"}))
 	assert.Equal(t, []string{
-		"......",
-		"......",
-		"......",
-		"......",
-		"....  ",
-		"....  ",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"............",
+		"..........  ",
+		"..........  ",
 	}, render(streetTiles{street: consts.TileNameRoad}))
 }
 

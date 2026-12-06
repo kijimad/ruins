@@ -18,7 +18,7 @@ import (
 
 // 区域の各チャンクは、自分の建物を区域の seed と区域の中の座標から独立に決める。
 // 街路は各チャンクの北辺・西辺に敷き、隣接チャンクと連続して格子状の街並みになる。
-const urbanStreetW consts.Tile = 4 // チャンクの北辺・西辺の街路の幅。2車線+歩道ぶん
+const urbanStreetW consts.Tile = 10 // チャンクの北辺・西辺の街路の幅。車道 6 と両側の歩道 2
 
 // urbanFeature は市街地の feature 実装。
 type urbanFeature struct{}

@@ -21,7 +21,7 @@ func TestNewChunkGen_オフセット配置(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	const chunkW, chunkH consts.Tile = 24, 24
+	const chunkW, chunkH consts.Tile = 30, 30
 	gen := overworld.NewChunkGen(world, 123, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField)
 
 	require.NoError(t, gen(consts.Coord[consts.Chunk]{X: 2}, 60, 0)) // X=2 を offsetX=60 へ
@@ -41,7 +41,7 @@ func TestNewChunkGen_生成物をオーバーワールドへ束縛する(t *test
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	const chunkW, chunkH consts.Tile = 24, 24
+	const chunkW, chunkH consts.Tile = 30, 30
 
 	// プレイヤーはステージをまたぐ訪問者で束縛されない
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -72,7 +72,7 @@ func TestNewChunkGen_生成物をオーバーワールドへ束縛する(t *test
 func TestNewChunkGen_決定的レイアウト(t *testing.T) {
 	t.Parallel()
 
-	const chunkW, chunkH consts.Tile = 24, 24
+	const chunkW, chunkH consts.Tile = 30, 30
 
 	collect := func() []gc.GridElement {
 		world := testutil.InitTestWorld(t)
@@ -106,7 +106,7 @@ func TestNewChunkGen_決定的レイアウト(t *testing.T) {
 func TestShiftNorth_実チャンク生成との統合(t *testing.T) {
 	t.Parallel()
 
-	const chunkW, chunkH consts.Tile = 24, 24
+	const chunkW, chunkH consts.Tile = 30, 30
 	const rows = 3
 	const cols = 1
 	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: chunkW, TileHeight: chunkH * rows}))
@@ -170,7 +170,7 @@ func TestChunkType_集落は枠に1つまで(t *testing.T) {
 func TestNewChunkGen_生成は時間に依存しない(t *testing.T) {
 	t.Parallel()
 
-	const chunkW, chunkH consts.Tile = 24, 24
+	const chunkW, chunkH consts.Tile = 30, 30
 	c := consts.Coord[consts.Chunk]{X: 3}
 
 	collect := func(advanceTurns consts.Turn) ([]gc.GridElement, []string) {

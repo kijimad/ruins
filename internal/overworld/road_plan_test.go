@@ -200,7 +200,7 @@ func TestEntranceSide(t *testing.T) {
 func TestNewChunkGen_集落の扉は道の側を向き道が集落の縁まで届く(t *testing.T) {
 	t.Parallel()
 
-	const chunkW, chunkH consts.Tile = 24, 24
+	const chunkW, chunkH consts.Tile = 30, 30
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	var seed uint64
 	var s consts.Coord[consts.Chunk]

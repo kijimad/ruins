@@ -115,7 +115,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 | status | Document | Progress | tags |
 |---|---|---|---|
 | draft | [建物の中を奥へ進みたくなる地図にする](docs/design/261205112913.md) | 0/9 | worldgen, gamedesign |
-| draft | [地図の縮尺を 1タイル 1m に揃える](docs/design/261205225624.md) | 0/7 | worldgen, gamedesign |
+| draft | [地図の縮尺を 1タイル 1m に揃える](docs/design/261205225624.md) | 4/6 (1 skipped) | worldgen, gamedesign |
 
 
 ## References

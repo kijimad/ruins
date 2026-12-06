@@ -27,7 +27,7 @@ func TestOverworldState_ロード復元で視界が再計算され真っ暗に�
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	const chunkW, chunkH consts.Tile = 24, 24
+	const chunkW, chunkH consts.Tile = 30, 30
 
 	factory := NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, chunkW, chunkH, 3, 1), &overworld.NewGameParams{RunSeed: 777})
 	state, err := factory()
@@ -58,7 +58,7 @@ func TestOverworldState_OnStart_初期帯とプレイヤー中央(t *testing.T) 
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	const chunkW, chunkH consts.Tile = 24, 24
+	const chunkW, chunkH consts.Tile = 30, 30
 	const cols = 3
 	const rows = 9
 
@@ -98,7 +98,7 @@ func TestOverworldState_オーバーレイ進入で帯タイルを消さない(t
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	const chunkW, chunkH consts.Tile = 24, 24
+	const chunkW, chunkH consts.Tile = 30, 30
 
 	factory := NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, chunkW, chunkH, 3, 1), &overworld.NewGameParams{RunSeed: 777})
 	state, err := factory()
@@ -123,7 +123,7 @@ func TestOverworldState_オーバーレイ往復でフィールドエンティ�
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	const chunkW, chunkH consts.Tile = 24, 24
+	const chunkW, chunkH consts.Tile = 30, 30
 
 	factory := NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, chunkW, chunkH, 3, 1), &overworld.NewGameParams{RunSeed: 777})
 	state, err := factory()

@@ -22,7 +22,7 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	t.Parallel()
 	sm, err := NewSerializationManager(WithSaveDir(t.TempDir()))
 	require.NoError(t, err)
-	definition := dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5)
+	definition := dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5)
 
 	world := testutil.InitTestWorld(t)
 	require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, definition, &overworld.NewGameParams{RunSeed: 42}).Start(world))

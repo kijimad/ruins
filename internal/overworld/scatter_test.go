@@ -22,8 +22,8 @@ const scatterTestSeed uint64 = 424242
 // scatterTestRows はテスト帯の行数。ゾーンや経路の当選行抽選に使う。
 const scatterTestRows consts.Chunk = 3
 
-// scatterTestChunk は本番と同じ 24 タイル四方のテストチャンク寸法。散布の密度と位相を本番相当で見る。
-const scatterTestChunk consts.Tile = 24
+// scatterTestChunk は本番と同じ 30 タイル四方のテストチャンク寸法。散布の密度と位相を本番相当で見る。
+const scatterTestChunk consts.Tile = 30
 
 // newDirtChunk は scatterTestChunk 四方の土タイルだけを band ローカル座標 0.. へ敷き、その chunkGeom を
 // 返す。散布を他フィーチャから切り離し、置ける先が土だけの開けたチャンクで検証するための土台。

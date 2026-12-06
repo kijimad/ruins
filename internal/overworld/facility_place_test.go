@@ -23,7 +23,7 @@ import (
 func TestPlaceFacilityAt_巣の絵を置き区画の中の置物を消す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	require.NoError(t, NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &NewGameParams{RunSeed: 42}).Start(world))
+	require.NoError(t, NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &NewGameParams{RunSeed: 42}).Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
 	at := world.Components.GridElement.Get(player).Add(consts.Coord[consts.Tile]{X: -10, Y: -40})
@@ -50,7 +50,7 @@ func TestPlaceFacilityAt_巣の絵を置き区画の中の置物を消す(t *tes
 func TestPlaceFacilityAt_プレイヤーのいる区画には置かない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	require.NoError(t, NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 24, 24, 5, 5), &NewGameParams{RunSeed: 42}).Start(world))
+	require.NoError(t, NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &NewGameParams{RunSeed: 42}).Start(world))
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
 	at := world.Components.GridElement.Get(player).Add(consts.Coord[consts.Tile]{X: -5, Y: -5})

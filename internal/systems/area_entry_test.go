@@ -67,7 +67,7 @@ func TestAreaLabel_地上でなければ空(t *testing.T) {
 func TestAreaLabel_地上では現在地の名前を出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 24, 24, 3, 1), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 1), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	assert.Equal(t, "Crash Site", areaLabel(world), "開始地点は墜落現場")
 }
@@ -84,7 +84,7 @@ func TestFormatAreaLabel(t *testing.T) {
 func TestRunTurnEndSystems_登録したAreaEntrySystemが地上で回る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 24, 24, 3, 1), &overworld.NewGameParams{RunSeed: 42})
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 1), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
 	updaters, _ := InitializeSystems(world)
 	name := AreaEntrySystem{}.String()

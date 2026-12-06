@@ -48,11 +48,11 @@ func TestDistrictSite_waterAt_湖の区域は中心の層だけに湖を描く(t
 func TestRenderLakeChunk_楕円の輪郭の内に水面を置き外は陸に残す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	gen := NewChunkGen(world, lakeSeed, 24, 24, 15, mapplanner.PlannerTypeOverworldField)
+	gen := NewChunkGen(world, lakeSeed, 30, 30, 15, mapplanner.PlannerTypeOverworldField)
 	center := consts.Coord[consts.Chunk]{X: 8, Y: -9}
 	corner := consts.Coord[consts.Chunk]{X: 6, Y: -11}
 	require.NoError(t, gen(center, 0, 0))
-	require.NoError(t, gen(corner, 24, 0))
+	require.NoError(t, gen(corner, 30, 0))
 	tiles := tileEntitiesInRange(world, 0, 48)
 	at := func(x, y consts.Tile) string {
 		return tileIDAt(world, tiles, consts.Coord[consts.Tile]{X: x, Y: y})
@@ -60,7 +60,7 @@ func TestRenderLakeChunk_楕円の輪郭の内に水面を置き外は陸に残�
 
 	got := map[string]string{
 		"真ん中":      at(12, 12),
-		"角のチャンクの隅": at(24, 0),
+		"角のチャンクの隅": at(30, 0),
 	}
 	assert.Equal(t, map[string]string{
 		"真ん中":      "water_deep",
@@ -101,14 +101,14 @@ func TestLakeShape_施設を建てたチャンクの正面から浜を越えて�
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	r, ok := districtAt(raws, lakeSeed, consts.Coord[consts.Chunk]{X: 6, Y: -11}, 15, 0)
 	require.True(t, ok)
-	shape, ok, err := r.lakeShapeOf(lotsOf(raws, zoneCatalogFrom(raws), r, 0), 24, 24)
+	shape, ok, err := r.lakeShapeOf(lotsOf(raws, zoneCatalogFrom(raws), r, 0), 30, 30)
 	require.NoError(t, err)
 	require.True(t, ok)
 
 	c := r.anchor.Add(consts.Coord[consts.Chunk]{X: 3, Y: 6})
-	x := c.X.Tiles(24) + facilityArtCenter(24, 24).X
+	x := c.X.Tiles(30) + facilityArtCenter(30, 30).X
 	var line []string
-	for y := c.Y.Tiles(24); y > c.Y.Tiles(24)-r.h.Tiles(24); y-- {
+	for y := c.Y.Tiles(30); y > c.Y.Tiles(30)-r.h.Tiles(30); y-- {
 		p := consts.Coord[consts.Tile]{X: x, Y: y}
 		if shape.depth(p) >= float64(shape.water.BeachWidth+shape.water.ShallowWidth+shape.water.PierLength)+1 {
 			break
@@ -131,11 +131,11 @@ func TestLakeShapeOf_揺れと浜を引くと楕円が残らない層はエラ�
 	kind := *r.kind
 	kind.Layers = slices.Clone(kind.Layers)
 	water := *kind.Layers[1].Water
-	water.ShoreWobble = 5 * 24
+	water.ShoreWobble = 5 * 30
 	kind.Layers[1].Water = &water
 	r.kind = &kind
 
-	_, _, err := r.lakeShapeOf(nil, 24, 24)
+	_, _, err := r.lakeShapeOf(nil, 30, 30)
 	require.ErrorIs(t, err, errLakeTooSmall)
 }
 
@@ -171,7 +171,7 @@ func TestLakeShape_桟橋の板は全て湖の輪郭の内側に張る(t *testin
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	r, ok := districtAt(raws, lakeSeed, consts.Coord[consts.Chunk]{X: 6, Y: -11}, 15, 0)
 	require.True(t, ok)
-	shape, ok, err := r.lakeShapeOf(lotsOf(raws, zoneCatalogFrom(raws), r, 0), 24, 24)
+	shape, ok, err := r.lakeShapeOf(lotsOf(raws, zoneCatalogFrom(raws), r, 0), 30, 30)
 	require.NoError(t, err)
 	require.True(t, ok)
 
@@ -434,18 +434,18 @@ func TestLakeShape_取水場の桟橋は入口の扉の2列から伸びる(t *te
 			doors = append(doors, urbanStreetW+consts.Tile(x))
 		}
 	}
-	shape, ok, err := r.lakeShapeOf(lots, 24, 24)
+	shape, ok, err := r.lakeShapeOf(lots, 30, 30)
 	require.NoError(t, err)
 	require.True(t, ok)
-	origin := r.anchor.Add(lot.anchor).Add(lot.entrance()).X.Tiles(24)
+	origin := r.anchor.Add(lot.anchor).Add(lot.entrance()).X.Tiles(30)
 	var piers []consts.Tile
 	for p := range shape.piers {
-		if x := p.X - origin; x >= 0 && x < 24 && !slices.Contains(piers, x) {
+		if x := p.X - origin; x >= 0 && x < 30 && !slices.Contains(piers, x) {
 			piers = append(piers, x)
 		}
 	}
 	slices.Sort(piers)
-	assert.Equal(t, []consts.Tile{13, 14}, doors)
+	assert.Equal(t, []consts.Tile{19, 20}, doors)
 	assert.Equal(t, doors, piers)
 }
 
@@ -456,7 +456,7 @@ func TestPlanUrbanChunk_部屋の絵の施設は北でない側の湖へ向け�
 	require.NoError(t, err)
 	lot := buildingLot{facility: "water_intake", w: 3, h: 1, interior: rawschema.FacilityInteriorHall, facesWater: true, turns: 2}
 
-	_, _, err = planUrbanChunk(raws, loader, lot, lot.entrance(), 24, 24, 0, rand.New(rand.NewPCG(0, 0)), streetTiles{})
+	_, _, err = planUrbanChunk(raws, loader, lot, lot.entrance(), 30, 30, 0, rand.New(rand.NewPCG(0, 0)), streetTiles{})
 	require.ErrorIs(t, err, errRoomFacilityNotNorthWater)
 }
 
@@ -477,7 +477,7 @@ func TestFacilityTemplates_湖畔の1棟の絵の北の板は桟橋の2列にそ
 			}
 		}
 	}
-	center := facilityArtCenter(24, 24).X
+	center := facilityArtCenter(30, 30).X
 	pier := []consts.Tile{center - 1, center}
 	assert.Equal(t, map[string][]consts.Tile{
 		"20x20_fishing_hut":            pier,

@@ -25771,7 +25771,7 @@
 [road]
   spanRows = 40
   tile = "road"
-  width = 4
+  width = 6
 
 [[ruinedPathSteps]]
   chance = 0.3
