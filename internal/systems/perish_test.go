@@ -31,6 +31,19 @@ func TestPerishSystem_間隔のターンでそれまでの劣化を書き込み�
 	assert.InDelta(t, query.PerishRateAt(temp), p.Rate, 1e-9)
 }
 
+func TestPerishSystem_ダンジョンが無ければ何もしない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
+	require.NoError(t, err)
+	world.Components.Dungeon.Remove(world.Resources.SingletonEntity)
+	query.GetGameTime(world).TotalTurns = perishUpdateInterval
+
+	require.NoError(t, (&PerishSystem{}).Update(world))
+
+	assert.Equal(t, gc.Perishable{StageLength: 1500, Rate: 1}, *world.Components.Perishable.Get(bread))
+}
+
 func TestPerishSystem_間隔でないターンは何もしない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

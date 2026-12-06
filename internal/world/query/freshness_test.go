@@ -162,6 +162,18 @@ func TestPerishRate_キューブに畳んだ収納の中の物はキューブの
 	assert.InDelta(t, query.PerishRateAt(temp), rate, 1e-9)
 }
 
+func TestPerishRate_ダンジョンが無ければ気温が決まらない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
+	require.NoError(t, err)
+	world.Components.Dungeon.Remove(world.Resources.SingletonEntity)
+
+	_, ok := query.PerishRate(world, bread)
+
+	assert.False(t, ok)
+}
+
 func TestPerishRate_持ち主が循環すると置き場所が決まらない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
