@@ -23631,7 +23631,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "監房を仕切る鉄格子。向こうは見えるが、切断の道具が無いと破れない"
+  description = "部屋を仕切る鉄格子。向こうは見えるが、切断の道具が無いと破れない"
   hp = 60
   id = "iron_bars"
   name = "Iron Bars"
