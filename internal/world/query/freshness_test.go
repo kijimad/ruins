@@ -174,6 +174,20 @@ func TestPerishRate_ダンジョンが無ければ気温が決まらない(t *te
 	assert.False(t, ok)
 }
 
+func TestPerishRate_持ち主が消えると置き場所が決まらない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	bread, err := lifecycle.SpawnBackpackItem(world, "bread", 1)
+	require.NoError(t, err)
+	world.ECS.RemoveEntity(player)
+
+	_, ok := query.PerishRate(world, bread)
+
+	assert.False(t, ok)
+}
+
 func TestPerishRate_持ち主が循環すると置き場所が決まらない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
