@@ -41,9 +41,12 @@ func TestSaveDataImpl_既存の行き先がディレクトリなら置き換え�
 	var linkErr *os.LinkError
 	require.ErrorAs(t, err, &linkErr)
 
-	// 失敗時は一時ファイルを残さない
-	assert.NoFileExists(t, filepath.Join(dir, "slot1"+saveFileExt+".tmp"))
-	assert.DirExists(t, filepath.Join(dir, "slot1"+saveFileExt))
+	// 失敗時は一時ファイルを残さず、行き先のディレクトリはそのまま残す
+	entries, err := os.ReadDir(dir)
+	require.NoError(t, err)
+	require.Len(t, entries, 1)
+	assert.Equal(t, "slot1"+saveFileExt, entries[0].Name())
+	assert.True(t, entries[0].IsDir())
 }
 
 func TestSaveDataImpl_上書きすると一時ファイルを残さない(t *testing.T) {
