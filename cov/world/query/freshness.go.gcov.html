@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
-            <td class="headerCovTableEntry">19</td>
-            <td class="headerCovTableEntry">19</td>
+            <td class="headerCovTableEntryHi">95.6&nbsp;%</td>
+            <td class="headerCovTableEntry">45</td>
+            <td class="headerCovTableEntry">43</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-06 13:34:03</td>
+            <td class="headerValue">2026-12-06 15:14:46</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -63,51 +63,107 @@
 <span id="L1"><span class="lineNum">       1</span>              : package query</span>
 <span id="L2"><span class="lineNum">       2</span>              : </span>
 <span id="L3"><span class="lineNum">       3</span>              : import (</span>
-<span id="L4"><span class="lineNum">       4</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
-<span id="L5"><span class="lineNum">       5</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
-<span id="L6"><span class="lineNum">       6</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
-<span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
-<span id="L8"><span class="lineNum">       8</span>              : )</span>
-<span id="L9"><span class="lineNum">       9</span>              : </span>
-<span id="L10"><span class="lineNum">      10</span>              : // perishRate は entity の現在の劣化速度を返す。1.0 が基準。</span>
-<span id="L11"><span class="lineNum">      11</span>              : // 将来、置き場所の温度でこの値を変える。冷所は遅く、暖所は速い。今は一律 1.0。</span>
-<span id="L12"><span class="lineNum">      12</span>              : func perishRate(_ w.World, _ ecs.Entity) float64 {</span>
-<span id="L13"><span class="lineNum">      13</span> <span class="tlaGNC">           1 :         return 1.0</span></span>
-<span id="L14"><span class="lineNum">      14</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L15"><span class="lineNum">      15</span>              : </span>
-<span id="L16"><span class="lineNum">      16</span>              : // EffectiveRot は now 時点の累積劣化量を返す。Perishable の RotAccrued に、RotUpdatedTurn からの</span>
-<span id="L17"><span class="lineNum">      17</span>              : // 経過ぶんを現在の速度で加える。読み取り専用で副作用はない。段階算出と合流判定が通る。</span>
-<span id="L18"><span class="lineNum">      18</span>              : func EffectiveRot(world w.World, entity ecs.Entity, now consts.Turn) consts.Turn {</span>
-<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 :         p := world.Components.Perishable.Get(entity)</span></span>
-<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :         elapsed := now - p.RotUpdatedTurn</span></span>
-<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 :         return p.RotAccrued + consts.Turn(float64(elapsed)*perishRate(world, entity))</span></span>
-<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L4"><span class="lineNum">       4</span>              :         &quot;math&quot;</span>
+<span id="L5"><span class="lineNum">       5</span>              : </span>
+<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
+<span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
+<span id="L8"><span class="lineNum">       8</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
+<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
+<span id="L10"><span class="lineNum">      10</span>              : )</span>
+<span id="L11"><span class="lineNum">      11</span>              : </span>
+<span id="L12"><span class="lineNum">      12</span>              : // 劣化の速さの調整値</span>
+<span id="L13"><span class="lineNum">      13</span>              : const (</span>
+<span id="L14"><span class="lineNum">      14</span>              :         // perishFrozenTemp はこれ以下で食料が凍り、劣化が止まる気温。℃</span>
+<span id="L15"><span class="lineNum">      15</span>              :         perishFrozenTemp = 0</span>
+<span id="L16"><span class="lineNum">      16</span>              :         // perishRefTemp は劣化の速さが基準の 1 になる気温。℃</span>
+<span id="L17"><span class="lineNum">      17</span>              :         perishRefTemp = 20</span>
+<span id="L18"><span class="lineNum">      18</span>              :         // perishDoublingTemp は気温がこれだけ上がると劣化の速さが倍になる温度。℃</span>
+<span id="L19"><span class="lineNum">      19</span>              :         perishDoublingTemp = 10</span>
+<span id="L20"><span class="lineNum">      20</span>              :         // placeSearchDepth は置き場所をたどる段数の上限。最も深いのはキューブに畳んだ収納の中の物で3段。持ち主が循環してもこの段数で止める</span>
+<span id="L21"><span class="lineNum">      21</span>              :         placeSearchDepth = 4</span>
+<span id="L22"><span class="lineNum">      22</span>              : )</span>
 <span id="L23"><span class="lineNum">      23</span>              : </span>
-<span id="L24"><span class="lineNum">      24</span>              : // FreshnessStageOf は entity の鮮度段階を返す。Perishable を持たなければ ok=false。</span>
-<span id="L25"><span class="lineNum">      25</span>              : // 鮮度の算出をここへ集約し、食べる処理と表示が同じ判定を通す</span>
-<span id="L26"><span class="lineNum">      26</span>              : func FreshnessStageOf(world w.World, entity ecs.Entity) (rawschema.FreshnessStageId, bool) {</span>
-<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :         if !world.Components.Perishable.Has(entity) {</span></span>
-<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, false</span></span>
-<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         now := GetGameTime(world).TotalTurns</span></span>
-<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         stages := world.Components.Perishable.Get(entity).StagesElapsed(EffectiveRot(world, entity, now))</span></span>
-<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :         return world.Resources.NeedDefs.FreshnessAt(stages).Level, true</span></span>
-<span id="L33"><span class="lineNum">      33</span>              : }</span>
-<span id="L34"><span class="lineNum">      34</span>              : </span>
-<span id="L35"><span class="lineNum">      35</span>              : // FreshnessMarker はメニュー行に添える鮮度の訳語を返す。新鮮や非腐敗は空文字。</span>
-<span id="L36"><span class="lineNum">      36</span>              : // 呼び出し側は空なら何も足さない</span>
-<span id="L37"><span class="lineNum">      37</span>              : func FreshnessMarker(world w.World, entity ecs.Entity) string {</span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         stage, ok := FreshnessStageOf(world, entity)</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         if !ok || !world.Resources.NeedDefs.FreshnessOf(stage).Marker {</span></span>
-<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :                 return &quot;&quot;</span></span>
+<span id="L24"><span class="lineNum">      24</span>              : // PerishRateAt は気温 temp での劣化の速さを返す。基準の気温で 1、凍る気温以下で 0 になる</span>
+<span id="L25"><span class="lineNum">      25</span>              : func PerishRateAt(temp int) float64 {</span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         if temp &lt;= perishFrozenTemp {</span></span>
+<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :                 return 0</span></span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         return math.Exp2(float64(temp-perishRefTemp) / perishDoublingTemp)</span></span>
+<span id="L30"><span class="lineNum">      30</span>              : }</span>
+<span id="L31"><span class="lineNum">      31</span>              : </span>
+<span id="L32"><span class="lineNum">      32</span>              : // PerishRate は entity の置き場所の気温での劣化の速さを返す。置き場所か気温が決まらなければ ok は偽</span>
+<span id="L33"><span class="lineNum">      33</span>              : func PerishRate(world w.World, entity ecs.Entity) (float64, bool) {</span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         place, ok := placeOf(world, entity)</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :                 return 0, false</span></span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         _, temp, ok := AmbientAt(world, place.X, place.Y)</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :                 return 0, false</span></span>
 <span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         return FreshnessName(world, stage)</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         return PerishRateAt(temp), true</span></span>
 <span id="L43"><span class="lineNum">      43</span>              : }</span>
 <span id="L44"><span class="lineNum">      44</span>              : </span>
-<span id="L45"><span class="lineNum">      45</span>              : // FreshnessName は鮮度の段階の訳した表示名を返す</span>
-<span id="L46"><span class="lineNum">      46</span>              : func FreshnessName(world w.World, stage rawschema.FreshnessStageId) string {</span>
-<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         return T(world, world.Resources.NeedDefs.FreshnessOf(stage).Name)</span></span>
-<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L45"><span class="lineNum">      45</span>              : // placeOf は item が置かれたマスを返す。地面ならそのマス、持ち物と装備なら持つ者のマス、</span>
+<span id="L46"><span class="lineNum">      46</span>              : // 収納ならその収納のマス、キューブに畳み込んだ物ならキューブのマスになる</span>
+<span id="L47"><span class="lineNum">      47</span>              : func placeOf(world w.World, item ecs.Entity) (consts.Coord[consts.Tile], bool) {</span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         e := item</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         for range placeSearchDepth {</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :                 if !world.ECS.Alive(e) {</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :                         return consts.Coord[consts.Tile]{}, false</span></span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :                 if world.Components.GridElement.Has(e) {</span></span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :                         return world.Components.GridElement.Get(e).Coord, true</span></span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :                 switch {</span></span>
+<span id="L57"><span class="lineNum">      57</span>              :                 case world.Components.LocationInBackpack.Has(e):</span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :                         e = world.Components.LocationInBackpack.Get(e).Owner</span></span>
+<span id="L59"><span class="lineNum">      59</span>              :                 case world.Components.LocationEquipped.Has(e):</span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :                         e = world.Components.LocationEquipped.Get(e).Owner</span></span>
+<span id="L61"><span class="lineNum">      61</span>              :                 case world.Components.LocationInStorage.Has(e):</span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :                         e = world.Components.LocationInStorage.Get(e).Owner</span></span>
+<span id="L63"><span class="lineNum">      63</span>              :                 case world.Components.LocationStowed.Has(e):</span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :                         e = world.Components.LocationStowed.Get(e).Owner</span></span>
+<span id="L65"><span class="lineNum">      65</span>              :                 default:</span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaUNC">           0 :                         return consts.Coord[consts.Tile]{}, false</span></span>
+<span id="L67"><span class="lineNum">      67</span>              :                 }</span>
+<span id="L68"><span class="lineNum">      68</span>              :         }</span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :         return consts.Coord[consts.Tile]{}, false</span></span>
+<span id="L70"><span class="lineNum">      70</span>              : }</span>
+<span id="L71"><span class="lineNum">      71</span>              : </span>
+<span id="L72"><span class="lineNum">      72</span>              : // EffectiveRot は now 時点の累積劣化量を返す。Perishable の RotAccrued に、RotUpdatedTurn からの</span>
+<span id="L73"><span class="lineNum">      73</span>              : // 経過ぶんを持っている速さで加える。読み取り専用で副作用はない。段階算出と合流判定が通る。</span>
+<span id="L74"><span class="lineNum">      74</span>              : func EffectiveRot(world w.World, entity ecs.Entity, now consts.Turn) consts.Turn {</span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :         p := world.Components.Perishable.Get(entity)</span></span>
+<span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :         elapsed := now - p.RotUpdatedTurn</span></span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">           1 :         return p.RotAccrued + consts.Turn(math.Round(float64(elapsed)*p.Rate))</span></span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L79"><span class="lineNum">      79</span>              : </span>
+<span id="L80"><span class="lineNum">      80</span>              : // FreshnessStageOf は entity の鮮度段階を返す。Perishable を持たなければ ok=false。</span>
+<span id="L81"><span class="lineNum">      81</span>              : // 鮮度の算出をここへ集約し、食べる処理と表示が同じ判定を通す</span>
+<span id="L82"><span class="lineNum">      82</span>              : func FreshnessStageOf(world w.World, entity ecs.Entity) (rawschema.FreshnessStageId, bool) {</span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">           1 :         if !world.Components.Perishable.Has(entity) {</span></span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, false</span></span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">           1 :         now := GetGameTime(world).TotalTurns</span></span>
+<span id="L87"><span class="lineNum">      87</span> <span class="tlaGNC">           1 :         stages := world.Components.Perishable.Get(entity).StagesElapsed(EffectiveRot(world, entity, now))</span></span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">           1 :         return world.Resources.NeedDefs.FreshnessAt(stages).Level, true</span></span>
+<span id="L89"><span class="lineNum">      89</span>              : }</span>
+<span id="L90"><span class="lineNum">      90</span>              : </span>
+<span id="L91"><span class="lineNum">      91</span>              : // FreshnessMarker はメニュー行に添える鮮度の訳語を返す。新鮮や非腐敗は空文字。</span>
+<span id="L92"><span class="lineNum">      92</span>              : // 呼び出し側は空なら何も足さない</span>
+<span id="L93"><span class="lineNum">      93</span>              : func FreshnessMarker(world w.World, entity ecs.Entity) string {</span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">           1 :         stage, ok := FreshnessStageOf(world, entity)</span></span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 :         if !ok || !world.Resources.NeedDefs.FreshnessOf(stage).Marker {</span></span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">           1 :                 return &quot;&quot;</span></span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaGNC">           1 :         return FreshnessName(world, stage)</span></span>
+<span id="L99"><span class="lineNum">      99</span>              : }</span>
+<span id="L100"><span class="lineNum">     100</span>              : </span>
+<span id="L101"><span class="lineNum">     101</span>              : // FreshnessName は鮮度の段階の訳した表示名を返す</span>
+<span id="L102"><span class="lineNum">     102</span>              : func FreshnessName(world w.World, stage rawschema.FreshnessStageId) string {</span>
+<span id="L103"><span class="lineNum">     103</span> <span class="tlaGNC">           1 :         return T(world, world.Resources.NeedDefs.FreshnessOf(stage).Name)</span></span>
+<span id="L104"><span class="lineNum">     104</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>
             </tr>
