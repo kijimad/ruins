@@ -24,7 +24,7 @@ id = "security_fence"
 
 [palette.props."G"]
 tile = "pavement"
-id = "security_fence"
+id = "fence"
 
 [palette.props."b"]
 tile = "floor_concrete"

@@ -45,11 +45,11 @@ func TestBuildDistanceMap(t *testing.T) {
 		si.Built, si.MapWidth, si.MapHeight = true, 3, 1
 		si.Blocked = map[gc.GridElement]bool{{Coord: at(1, 0)}: true}
 		si.Characters = map[gc.GridElement]ecs.Entity{}
-		wall := world.ECS.NewEntity()
-		world.Components.Prop.Add(wall, &gc.Prop{})
-		world.Components.HP.Add(wall, &gc.HP{})
-		world.Components.RawID.Add(wall, &gc.RawID{ID: "hedge"})
-		world.Components.GridElement.Add(wall, &gc.GridElement{Coord: at(1, 0)})
+		hedge := world.ECS.NewEntity()
+		world.Components.Prop.Add(hedge, &gc.Prop{})
+		world.Components.HP.Add(hedge, &gc.HP{})
+		world.Components.RawID.Add(hedge, &gc.RawID{ID: "hedge"})
+		world.Components.GridElement.Add(hedge, &gc.GridElement{Coord: at(1, 0)})
 
 		m := &gc.DistanceMap{}
 		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)}, cubeRule)
