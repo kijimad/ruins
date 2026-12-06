@@ -514,7 +514,7 @@ type tileIndex struct {
 	props    map[consts.Coord[consts.Tile]]bool
 }
 
-// get は索引を返す。未構築なら遅延構築する。壁を置く地物が現れて初めてスキャンが走る。
+// get はタイルの索引を返す。未構築なら、最初に呼んだ地物が範囲を走査して作る
 func (ix *tileIndex) get() map[gc.GridElement]ecs.Entity {
 	if ix.tiles == nil {
 		ix.tiles = tileEntitiesInRange(ix.world, ix.loX, ix.hiX)
