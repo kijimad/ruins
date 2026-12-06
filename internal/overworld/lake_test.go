@@ -456,7 +456,7 @@ func TestPlanUrbanChunk_部屋の絵の施設は北でない側の湖へ向け�
 	require.NoError(t, err)
 	lot := buildingLot{facility: "water_intake", w: 3, h: 1, interior: rawschema.FacilityInteriorHall, facesWater: true, turns: 2}
 
-	_, _, err = planUrbanChunk(raws, loader, lot, lot.entrance(), 30, 30, 0, rand.New(rand.NewPCG(0, 0)), streetTiles{})
+	_, _, err = planUrbanChunk(raws, loader, lot, lot.entrance(), 30, 30, 0, rand.New(rand.NewPCG(0, 0)), streetTiles{}, allStreetBands)
 	require.ErrorIs(t, err, errRoomFacilityNotNorthWater)
 }
 

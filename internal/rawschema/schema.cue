@@ -316,6 +316,10 @@ import (
 	weight!: #EntryWeight
 }
 
+// 区域の中の街路の並べ方。grid は全てのチャンクの北と西に街路を引く。
+// connected は区画を先に置き、門から区画の入口の前までを最短でつなぐ街路だけを引く
+#StreetLayout: "grid" | "connected" @rawgen(prefix)
+
 // 区域の種類。複数のチャンクにまたがる施設の集まり。枠ごとに大きさを重みで1つ選び、
 // 余った縦の範囲から位置を選ぶ。区域は枠の縦の範囲 spacing - separation からはみ出さない
 #District: {
@@ -366,6 +370,9 @@ import (
 	if centerLine != _|_ {
 		centerLine_ref: [for t in [centerLine.north, centerLine.east, centerLine.south, centerLine.west] {_tileIDs[t]}] @rawgen(-)
 	}
+
+	// 街路の並べ方。省くと grid にする
+	streetLayout?: #StreetLayout
 
 	// 区域に1つだけ建てる主の施設。区画を割り振る前に、その地区の真ん中か、だめなら真ん中に一番近い建てられる所へ一番大きく置き、残りの抽選からは外す
 	landmark?: #EntityID

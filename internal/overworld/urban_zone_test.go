@@ -294,7 +294,7 @@ func TestStreetTerrain_植え込みは帯の両端で角は道(t *testing.T) {
 				switch {
 				case x >= urbanStreetW && y >= urbanStreetW:
 					row += " "
-				case streetTerrain(x, y, s) == "grass_green":
+				case streetTerrain(x, y, s, allStreetBands) == "grass_green":
 					row += ","
 				default:
 					row += "."
@@ -350,7 +350,7 @@ func TestStreetTerrain_主要道路は歩道と中央線と車道に塗り分け
 				row += " "
 				continue
 			}
-			row += glyph[streetTerrain(x, y, s)]
+			row += glyph[streetTerrain(x, y, s, allStreetBands)]
 		}
 		out = append(out, row)
 	}
@@ -379,7 +379,7 @@ func TestStreetTilesOf_植え込みを省くと植え込みを置かない(t *te
 	assert.Equal(t, streetTiles{street: "asphalt", sidewalk: "sidewalk", centerLine: [numDirections]string{"n", "e", "s", "w"}},
 		streetTilesOf(&rawschema.District{Street: new(rawschema.EntityID("asphalt")), Sidewalk: new(rawschema.EntityID("sidewalk")),
 			CenterLine: &rawschema.StreetCenterLine{North: "n", East: "e", South: "s", West: "w"}}))
-	assert.Equal(t, maptemplate.GroundTerrain, streetTerrain(0, 0, streetTiles{}), "街路を引かない区域は帯も下地を残す")
+	assert.Equal(t, maptemplate.GroundTerrain, streetTerrain(0, 0, streetTiles{}, allStreetBands), "街路を引かない区域は帯も下地を残す")
 }
 
 func TestReplaceTile_単一の絵柄のタイルは添字を付けずオートタイルは仮の添字で置く(t *testing.T) {

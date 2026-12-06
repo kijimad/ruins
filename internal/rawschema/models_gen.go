@@ -654,6 +654,9 @@ type District struct {
 	// StreetEnemies 施設を建てるチャンクごとに湧かせる敵の数
 	StreetEnemies Dice `json:"streetEnemies"`
 
+	// StreetLayout 街路の並べ方。省くと grid にする
+	StreetLayout *StreetLayout `json:"streetLayout,omitempty"`
+
 	// Verge 街路の両端に置く植え込みのタイル。省くと植え込みを置かず、建物と道の間を空けない
 	Verge *EntityID `json:"verge,omitempty"`
 }
@@ -3047,6 +3050,33 @@ type StreetCenterLine struct {
 	South EntityID `json:"south"`
 
 	West EntityID `json:"west"`
+}
+
+// StreetLayout 区域の中の街路の並べ方。grid は全てのチャンクの北と西に街路を引く。
+// connected は区画を先に置き、門から区画の入口の前までを最短でつなぐ街路だけを引く
+type StreetLayout string
+
+// Defines values for StreetLayout.
+const (
+	StreetLayoutConnected StreetLayout = "connected"
+	StreetLayoutGrid      StreetLayout = "grid"
+)
+
+// Valid indicates whether the value is a known member of the StreetLayout enum.
+func (e StreetLayout) Valid() bool {
+	switch e {
+	case StreetLayoutConnected:
+		return true
+	case StreetLayoutGrid:
+		return true
+	default:
+		return false
+	}
+}
+
+// StreetLayoutValues は StreetLayout の値を、スキーマに書いた順に返す。
+func StreetLayoutValues() []StreetLayout {
+	return []StreetLayout{StreetLayoutGrid, StreetLayoutConnected}
 }
 
 // Strength 筋力。物理ダメージに影響する

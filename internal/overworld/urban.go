@@ -178,7 +178,8 @@ func (urbanFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.C
 	if err != nil {
 		return fmt.Errorf("district %q street enemies: %w", r.kind.Id, err)
 	}
-	return renderUrbanChunk(world, g, consts.Mix2D(r.seed, l.X, l.Y), enemies, lot, l.Sub(lot.anchor), urbanDangerAt(world, c), fence, fenceProp, streetTilesOf(r.kind))
+	bands := streetsOf(r, lots).chunkBands(l)
+	return renderUrbanChunk(world, g, consts.Mix2D(r.seed, l.X, l.Y), enemies, lot, l.Sub(lot.anchor), urbanDangerAt(world, c), fence, fenceProp, streetTilesOf(r.kind), bands)
 }
 
 // gateColumns は区域 r の北と南の門の絶対チャンク列を、区域を埋めた区画 lots から返す。塀の門と、道の計画が道をつなぐ所に使う。
@@ -234,20 +235,21 @@ func urbanDangerAt(world w.World, c consts.Coord[consts.Chunk]) consts.Danger {
 	return danger
 }
 
-// renderUrbanChunk は1チャンクに街路と施設の絵と塀を置き、街路に enemies 体の敵を湧かせる。塀はチャンク内の座標と家具 fenceProp で受ける
-func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies consts.Dice, lot buildingLot, l consts.Coord[consts.Chunk], danger consts.Danger, fence []consts.Coord[consts.Tile], fenceProp string, streets streetTiles) error {
+// renderUrbanChunk は1チャンクに街路と施設の絵と塀を置き、街路に enemies 体の敵を湧かせる。塀はチャンク内の座標と家具 fenceProp で受ける。
+// bands はチャンクの北西の隅に集まる帯のうち街路のもの
+func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies consts.Dice, lot buildingLot, l consts.Coord[consts.Chunk], danger consts.Danger, fence []consts.Coord[consts.Tile], fenceProp string, streets streetTiles, bands chunkStreetBands) error {
 	// ストリーム識別子 0x2 は建物幾何と敵配置。施設抽選の 0x1、施設の絵の 0x3 と分けて相互干渉を避ける
 	rng := rand.New(rand.NewPCG(seed, 0x2))
 	loader, err := maptemplate.FacilityTemplates()
 	if err != nil {
 		return fmt.Errorf("failed to load facility templates: %w", err)
 	}
-	cells, origin, err := planUrbanChunk(world.Resources.RawMaster, loader, lot, l, g.chunkW, g.chunkH, seed, rng, streets)
+	cells, origin, err := planUrbanChunk(world.Resources.RawMaster, loader, lot, l, g.chunkW, g.chunkH, seed, rng, streets, bands)
 	if err != nil {
 		return err
 	}
 	if origin != 0 && streets.street != "" {
-		if err := drawUrbanStreets(world, g, streets); err != nil {
+		if err := drawUrbanStreets(world, g, streets, bands); err != nil {
 			return err
 		}
 	}
@@ -272,13 +274,13 @@ func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies consts.Di
 
 // planUrbanChunk は区画 lot の中の座標 l のチャンクに置くマスと、マスを置くチャンク内の原点を返す。部屋の絵を持つ施設は
 // 部屋と帯でチャンク全体を組み、それ以外は街路の帯の内側に1棟の絵を置く。厚い壁の塊の内側は虚空にする
-func planUrbanChunk(raws rawschema.Raws, loader *maptemplate.TemplateLoader, lot buildingLot, l consts.Coord[consts.Chunk], chunkW, chunkH consts.Tile, seed uint64, rng *rand.Rand, streets streetTiles) ([][]maptemplate.MapCell, consts.Tile, error) {
+func planUrbanChunk(raws rawschema.Raws, loader *maptemplate.TemplateLoader, lot buildingLot, l consts.Coord[consts.Chunk], chunkW, chunkH consts.Tile, seed uint64, rng *rand.Rand, streets streetTiles, bands chunkStreetBands) ([][]maptemplate.MapCell, consts.Tile, error) {
 	isTall, blocks := tileIsTall(raws), tileBlocksPass(raws)
 	if loader.HasRooms(lot.facility) {
 		if lot.facesWater && lot.turns != 0 {
 			return nil, 0, fmt.Errorf("facility %q faces water with %d turns: %w", lot.facility, lot.turns, errRoomFacilityNotNorthWater)
 		}
-		cells, err := roomChunkCells(loader, lot, l, chunkW, chunkH, streets, isTall)
+		cells, err := roomChunkCells(loader, lot, l, chunkW, chunkH, streets, bands, isTall)
 		if err != nil {
 			return nil, 0, fmt.Errorf("failed to plan facility %q room: %w", lot.facility, err)
 		}
@@ -310,15 +312,19 @@ func facilityArtCenter(chunkW, chunkH consts.Tile) consts.Coord[consts.Tile] {
 	return consts.Coord[consts.Tile]{X: urbanStreetW + (chunkW-urbanStreetW)/2, Y: urbanStreetW + (chunkH-urbanStreetW)/2}
 }
 
-// drawUrbanStreets はチャンクの北辺と西辺に街路を描く。建物区画のタイルは建物の生成が描くので触らない
-func drawUrbanStreets(world w.World, g chunkGeom, streets streetTiles) error {
+// drawUrbanStreets はチャンクの北辺と西辺の帯のうち、街路の帯を描く。建物区画のタイルは建物の生成が描くので触らない
+func drawUrbanStreets(world w.World, g chunkGeom, streets streetTiles, bands chunkStreetBands) error {
 	tiles := g.tiles.get()
 	for ly := range g.chunkH {
 		for lx := range g.chunkW {
 			if lx >= urbanStreetW && ly >= urbanStreetW {
 				continue
 			}
-			if _, err := replaceTile(world, tiles, consts.Coord[consts.Tile]{X: g.offsetX + lx, Y: g.offsetY + ly}, streetTerrain(lx, ly, streets)); err != nil {
+			t := streetTerrain(lx, ly, streets, bands)
+			if t == maptemplate.GroundTerrain {
+				continue
+			}
+			if _, err := replaceTile(world, tiles, consts.Coord[consts.Tile]{X: g.offsetX + lx, Y: g.offsetY + ly}, t); err != nil {
 				return fmt.Errorf("failed to place urban street (x=%d, y=%d): %w", g.offsetX+lx, g.offsetY+ly, err)
 			}
 		}
@@ -359,19 +365,26 @@ func centerLineTiles(c *rawschema.StreetCenterLine) [numDirections]string {
 	return [numDirections]string{c.North, c.East, c.South, c.West}
 }
 
-// streetTerrain は街路の帯のマス (x, y) に置くタイルを返す。街路を引かない区域は下地を残す予約語を返す。
-// 北の帯は y、西の帯は x の、帯を横切る位置で塗り分け、北と西の帯が交わる角は交差点として塗る
-func streetTerrain(x, y consts.Tile, s streetTiles) string {
+// streetTerrain は帯のマス (x, y) に置くタイルを返す。街路を引かない区域と、街路でない帯は下地を残す予約語を返す。
+// 北の帯は y、西の帯は x の、帯を横切る位置で塗り分ける。北西の隅は、東西の帯と南北の帯の両方が来れば交差点にし、
+// 片方だけが来ればその帯を延ばす
+func streetTerrain(x, y consts.Tile, s streetTiles, b chunkStreetBands) string {
 	if s.street == "" {
 		// 街路を引かない区域は、部屋の絵の帯も下地の地面のまま残す
 		return maptemplate.GroundTerrain
 	}
+	inNorth, inWest := y < urbanStreetW, x < urbanStreetW
+	ew := inNorth && (b.north && !inWest || inWest && (b.north || b.westNorth))
+	ns := inWest && (b.west && !inNorth || inNorth && (b.west || b.northWest))
 	c := streetCross{acrossEW: -1, acrossNS: -1}
-	if y < urbanStreetW {
+	if ew {
 		c.acrossEW = y
 	}
-	if x < urbanStreetW {
+	if ns {
 		c.acrossNS = x
+	}
+	if !ew && !ns {
+		return maptemplate.GroundTerrain
 	}
 	return crossTerrain(c, urbanStreetW, s)
 }

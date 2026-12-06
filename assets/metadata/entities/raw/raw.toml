@@ -1803,6 +1803,7 @@
   spacing = 6
   street = "brick_gray"
   streetEnemies = "1d4"
+  streetLayout = "connected"
 
   [[districts.layers]]
     zones = ["onsen_street"]
@@ -1825,6 +1826,7 @@
   spacing = 9
   street = "dirt"
   streetEnemies = "1d3"
+  streetLayout = "connected"
 
   [[districts.layers]]
     zones = ["lumber_yard"]
@@ -1933,6 +1935,7 @@
   spacing = 11
   street = "pavement"
   streetEnemies = "1d4"
+  streetLayout = "connected"
 
   [[districts.layers]]
     zones = ["harbor_docks"]
@@ -2030,6 +2033,7 @@
   spacing = 11
   street = "dirt"
   streetEnemies = "1d4"
+  streetLayout = "connected"
 
   [[districts.layers]]
     zones = ["quarry_floor"]
@@ -2057,6 +2061,7 @@
   spacing = 12
   street = "pavement"
   streetEnemies = "1d4"
+  streetLayout = "connected"
 
   [[districts.layers]]
     zones = ["ski_slopes"]
@@ -2205,6 +2210,7 @@
   spacing = 9
   street = "dirt"
   streetEnemies = "1d2"
+  streetLayout = "connected"
 
   [[districts.layers]]
     zones = ["farm_field"]
@@ -2264,6 +2270,7 @@
   spacing = 7
   street = "asphalt"
   streetEnemies = "1d4"
+  streetLayout = "connected"
   [districts.centerLine]
     east = "asphalt_line_east"
     north = "asphalt_line_north"
