@@ -241,9 +241,11 @@ func (sc scatterChunk) scatterDecors(runSeed uint64) error {
 				continue
 			}
 			bl := sc.bandLocal(rel)
-			if _, err := lifecycle.SpawnDecor(sc.world, name, bl.X, bl.Y); err != nil {
+			decor, err := lifecycle.SpawnDecor(sc.world, name, bl.X, bl.Y)
+			if err != nil {
 				return fmt.Errorf("failed to place ground cover (%s): %w", name, err)
 			}
+			sc.g.tiles.addProp(decor, bl)
 			sc.occupied[gc.GridElement{Coord: bl}] = true
 		}
 	}
@@ -270,7 +272,7 @@ func (sc scatterChunk) scatterProps(runSeed uint64, c consts.Coord[consts.Chunk]
 		if entry.Ref == "" {
 			continue // null 重み。ここは置かない
 		}
-		if err := placeScatterEntry(sc.world, sc.tiles, sc.earth, sc.occupied, entry, sc.bandLocal(rel)); err != nil {
+		if err := placeScatterEntry(sc.world, sc.g.tiles, sc.earth, sc.occupied, entry, sc.bandLocal(rel)); err != nil {
 			return err
 		}
 	}
@@ -280,25 +282,29 @@ func (sc scatterChunk) scatterProps(runSeed uint64, c consts.Coord[consts.Chunk]
 // placeScatterEntry は anchor へ prop を1個置き、Satellites を anchor 相対へ順に置く。anchor が
 // 先に占有されていれば丸ごと諦める。衛星は土系の地面かつ非占有のタイルにだけ置き、収まらない衛星は
 // 落とす。anchor だけ置いて衛星を諦める「尽きたら諦める」方針にする。
-func placeScatterEntry(world w.World, tiles map[gc.GridElement]ecs.Entity, earth earthTiles, occupied map[gc.GridElement]bool, entry scatterEntry, origin consts.Coord[consts.Tile]) error {
+func placeScatterEntry(world w.World, ix *tileIndex, earth earthTiles, occupied map[gc.GridElement]bool, entry scatterEntry, origin consts.Coord[consts.Tile]) error {
 	// scatterTiles は選定時点の occupied で候補を絞るが、その後この関数が衛星を置いて occupied を更新する。
 	// 同じ scatterTiles が返した後続の anchor が、先の entry の衛星に占有されうるので入口で再確認する。
 	if occupied[gc.GridElement{Coord: origin}] {
 		return nil
 	}
-	if _, err := lifecycle.SpawnProp(world, entry.Ref, origin.X, origin.Y); err != nil {
+	anchor, err := lifecycle.SpawnProp(world, entry.Ref, origin.X, origin.Y)
+	if err != nil {
 		return fmt.Errorf("failed to place scatter prop (%s): %w", entry.Ref, err)
 	}
+	ix.addProp(anchor, origin)
 	occupied[gc.GridElement{Coord: origin}] = true
 	for _, s := range entry.Satellites {
 		pos := consts.Coord[consts.Tile]{X: origin.X + s.dx, Y: origin.Y + s.dy}
 		key := gc.GridElement{Coord: pos}
-		if occupied[key] || !earth.at(world, tiles, pos) {
+		if occupied[key] || !earth.at(world, ix.get(), pos) {
 			continue
 		}
-		if _, err := lifecycle.SpawnProp(world, s.name, pos.X, pos.Y); err != nil {
+		satellite, err := lifecycle.SpawnProp(world, s.name, pos.X, pos.Y)
+		if err != nil {
 			return fmt.Errorf("failed to place scatter satellite (%s): %w", s.name, err)
 		}
+		ix.addProp(satellite, pos)
 		occupied[key] = true
 	}
 	return nil
