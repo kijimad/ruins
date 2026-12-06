@@ -260,3 +260,23 @@ func spriteKeyAt(t *testing.T, world w.World, x, y consts.Tile) string {
 	require.Failf(t, "タイルが見つからない", "(%d,%d)", x, y)
 	return ""
 }
+
+// TestRecalcAutotileInRect_隣のチャンクがまだ無い縁は作ったときの添字のまま は、矩形の外側の1マスにタイルが無いとき、縁のタイルを
+// 外側が void のときと同じ添字に計算し、外側にタイルを足さないことを固定する
+func TestRecalcAutotileInRect_隣のチャンクがまだ無い縁は作ったときの添字のまま(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnTile(world, "dirt", 0, 5, new(2))
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnTile(world, "dirt", 1, 5, new(8))
+	require.NoError(t, err)
+
+	overworld.RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: -1, Y: 4}, consts.Coord[consts.Tile]{X: 3, Y: 7})
+
+	got := map[consts.Tile]string{}
+	for x := consts.Tile(-1); x <= 2; x++ {
+		got[x] = spriteKeyAtOrEmpty(world, x, 5)
+	}
+	assert.Equal(t, map[consts.Tile]string{-1: "", 0: "dirt_loam_2", 1: "dirt_loam_8", 2: ""}, got)
+}

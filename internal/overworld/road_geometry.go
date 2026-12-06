@@ -117,7 +117,8 @@ func roadSegsAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk
 // roadHub は道のチャンクの出入り口 ports が折れる点を、チャンクの中の座標で返す。列は、南北の出入り口のうち一番幅の広い道の
 // 出入り口が1つの列だけならその列、ほかは中心の列にする。行も東西の出入り口で同じに決める。門の列に寄せた出入り口へ折れる道が、
 // 中心まで行って戻る切れ端を残さない。狭い道は広い道の折れる点から自分の列まで寄る。
-// 折れる点に置く一番広い道の四角がチャンクの縁からはみ出さないよう、点は縁から半幅より内へ寄せる
+// 折れる点に置く一番広い道の四角がチャンクの縁からはみ出さないよう、点は縁から半幅より内へ寄せる。道の幅はチャンクの1辺より狭い前提で、
+// 広いと寄せる先が縁の外になる
 func roadHub(ports []lanedPort, chunkW, chunkH consts.Tile) consts.Coord[consts.Tile] {
 	widestAll := 0
 	for _, p := range ports {
