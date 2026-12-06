@@ -30,7 +30,7 @@ func TestStackKeyOf_鮮度と品種でキーが決まる(t *testing.T) {
 	// 腐敗品。生成直後は fresh 段階
 	meat := world.ECS.NewEntity()
 	world.Components.RawID.Add(meat, &gc.RawID{ID: "meat"})
-	world.Components.Perishable.Add(meat, &gc.Perishable{StageLength: consts.Turn(100)})
+	world.Components.Perishable.Add(meat, &gc.Perishable{StageLength: consts.Turn(100), Rate: 1})
 	mkey, mok := StackKeyOf(world, meat)
 	require.True(t, mok)
 	assert.Equal(t, "meat", mkey.RawID)
@@ -50,7 +50,7 @@ func TestSameStack_同一判定(t *testing.T) {
 	newPerish := func(world w.World, id string, rot consts.Turn) ecs.Entity {
 		e := world.ECS.NewEntity()
 		world.Components.RawID.Add(e, &gc.RawID{ID: id})
-		world.Components.Perishable.Add(e, &gc.Perishable{StageLength: consts.Turn(100), RotAccrued: rot})
+		world.Components.Perishable.Add(e, &gc.Perishable{StageLength: consts.Turn(100), RotAccrued: rot, Rate: 1})
 		return e
 	}
 

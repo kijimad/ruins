@@ -98,7 +98,7 @@ func TestSortEntities_同名は鮮度で決定的に並び削除後も入れ替�
 		e := world.ECS.NewEntity()
 		world.Components.Name.Add(e, &gc.Name{Name: "Biscuit"})
 		world.Components.RawID.Add(e, &gc.RawID{ID: "biscuit"})
-		world.Components.Perishable.Add(e, &gc.Perishable{StageLength: 30000, RotAccrued: rot})
+		world.Components.Perishable.Add(e, &gc.Perishable{StageLength: 30000, RotAccrued: rot, Rate: 1})
 		return e
 	}
 	// わざと腐敗→新鮮→劣化の順で作る。走査順に依存しないことを見る

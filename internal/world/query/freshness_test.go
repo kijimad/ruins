@@ -126,6 +126,22 @@ func TestPerishRate_地面の物は置かれたマスの気温で決まる(t *te
 	assert.InDelta(t, query.PerishRateAt(temp), rate, 1e-9)
 }
 
+func TestPerishRate_収納の中の物は収納のマスの気温で決まる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	crate, err := lifecycle.SpawnProp(world, "crate", 6, 4)
+	require.NoError(t, err)
+	bread, err := lifecycle.SpawnStorageItem(world, "bread", 1, crate)
+	require.NoError(t, err)
+	temp, err := query.AmbientTemperatureAt(world, 6, 4)
+	require.NoError(t, err)
+
+	rate, ok := query.PerishRate(world, bread)
+
+	require.True(t, ok)
+	assert.InDelta(t, query.PerishRateAt(temp), rate, 1e-9)
+}
+
 func TestEffectiveRot_持っている速さで経過を加える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
