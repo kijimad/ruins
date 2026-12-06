@@ -23028,7 +23028,6 @@
   name = "Artistic Shelf"
   remainsId = "wood_splinters"
   seeThrough = true
-  [props.passable]
   [props.spriteRender]
     depth = "floor"
     shape = "facing"

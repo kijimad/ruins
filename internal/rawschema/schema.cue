@@ -1485,6 +1485,11 @@ import (
 	animKeys?:     [...#SpriteKey]
 	// 省くと通れない
 	passable?: #Passable
+	// 棚のように背を壁に向けて立つ置物は通れない
+	if spriteRender.shape != _|_ if spriteRender.shape == "facing" {
+		passableAbsent: true & passable == _|_ @rawgen(-)
+	}
+
 	// 偽か書き忘れだと見通せない
 	seeThrough!: bool
 
