@@ -385,6 +385,9 @@ import (
 
 	// 区域を挑戦の中で一度だけ出す。区域を出すリージョンを引いた一番南の段の始まりの行を含む枠か、その1つ北の枠の当選だけを置く
 	once?: bool
+	// 北の辺のすぐ外が全て下地の湖になる所にだけ置く。湖に接する区画は湖へ向き、桟橋を湖へ伸ばす。
+	// 回せない部屋の絵の施設も北の湖へは向けられる
+	shore?: bool
 }
 
 // 区域でない地物の置き方。南北に spacing チャンクの枠ごとに1つの当選を置き、隣の枠の当選と separation チャンク以上離す。
@@ -465,38 +468,28 @@ import (
 
 // 地区の層。候補の地区から区域の seed で1つ選ぶ
 #DistrictLayer: {
-	// 候補の地区。湖を描く層では省く
-	zones?: [...#ZoneId] & [_, ...]
-	if zones != _|_ {
-		zones_ref: [for x in zones {_zoneIDs[x]}] @rawgen(-)
-	}
+	// 候補の地区
+	zones!:    [...#ZoneId] & [_, ...]
+	zones_ref: [for x in zones {_zoneIDs[x]}] @rawgen(-)
 
 	// rows の並べ方で、この層が占める行の数
 	rows?: int & >=1
-	// この層のチャンクに湖を描く
-	water?: #DistrictWater
 	// 施設を建てるチャンクの数。省くと全てに建てる
 	lots?: int & >=1
-	// 施設を建てないチャンクと湖の外の地面に撒く散布の種類
+	// 施設を建てないチャンクの地面に撒く散布の種類
 	scatter?: #EntityID
 	if scatter != _|_ {
 		scatter_ref: _scatterZoneIDs[scatter] @rawgen(-)
 	}
 
-	// 湖を描く層は地区も施設の数も持たない
-	if water != _|_ {
-		zonesAbsent: true & zones == _|_ @rawgen(-)
-		lotsAbsent:  true & lots == _|_  @rawgen(-)
-	}
-
 	// 全てのチャンクに施設を建てる層は散布を撒く所が無い
-	if water == _|_ && lots == _|_ {
+	if lots == _|_ {
 		scatterAbsent: true & scatter == _|_ @rawgen(-)
 	}
 }
 
-// 湖の水面。楕円の輪郭を値ノイズで出入りさせ、輪郭から内へ浜、浅瀬、深い水と並べる
-#DistrictWater: {
+// 湖の水面。湖のチャンクの外の陸からの距離を値ノイズで出入りさせ、岸から内へ浜、浅瀬、深い水と並べる
+#LakeWater: {
 	// 深い水のタイル
 	deep!:    #EntityID
 	deep_ref: _tileIDs[deep] @rawgen(-)
@@ -511,16 +504,13 @@ import (
 	pier_ref: _tileIDs[pier] @rawgen(-)
 	// 桟橋が浅瀬を越えて深い水へ伸びる長さ。タイル数
 	pierLength!: int & >=1
-	// 俯瞰図に出す記号の行
-	glyph!:    #EntityID
-	glyph_ref: _mapGlyphIDs[glyph] @rawgen(-)
 	// 浜の幅。タイル数
 	beachWidth!: int & >=1
 	// 浅瀬の幅。タイル数
 	shallowWidth!: int & >=1
-	// 輪郭を楕円から出入りさせる量。タイル数
+	// 岸を陸の側へ出入りさせる量。タイル数
 	shoreWobble!: int & >=0
-	// 輪郭の出入りの格子の間隔。タイル数
+	// 岸の出入りの格子の間隔。タイル数
 	shoreCell!: int & >=1
 }
 
@@ -1016,7 +1006,7 @@ import (
 #FuelCapacityBonus: int & >=0
 
 // 持ち主の行を持たないチャンクの種類。地図記号の行がどの種類を表すかを指す
-#GlyphChunk: "wasteland"
+#GlyphChunk: "wasteland" | "forest" | "lake" @rawgen(prefix)
 
 // 地面を覆う草や土の飾りの prop 1種と、選ばれる重み
 #GroundCoverEntry: {
@@ -1267,6 +1257,27 @@ import (
 	roadside_ref: _scatterZoneIDs[roadside] @rawgen(-)
 	// 緯度の寒さに足す℃。同じ段の候補どうしで寒さに差をつけるときだけ使う。段どうしの北ほど寒い順は緯度の寒さが受け持つ
 	coldOffset?: int32 & <=0
+	// 下地の森。省けば森を出さない
+	forest?: #TerrainForest
+	// 下地の湖。省けば湖を出さない
+	lake?: #TerrainLake
+}
+
+// 下地の地形がチャンクに出るかを決めるノイズの閾値。ノイズがこの値を超えるチャンクに出る。大きいほど少ない
+#TerrainThreshold: number & >0 & <1
+
+// リージョンの下地の森。チャンクの単位で塊になって広がり、木を濃く撒く。道は森を避けるが、回り込む方が遠ければ突っ切る
+#TerrainForest: {
+	threshold!: #TerrainThreshold
+	// 森のチャンクに撒く散布の種類
+	scatter!:    #EntityID
+	scatter_ref: _scatterZoneIDs[scatter] @rawgen(-)
+}
+
+// リージョンの下地の湖。チャンクの単位で塊になり、道と区域は湖のチャンクを避ける
+#TerrainLake: {
+	threshold!: #TerrainThreshold
+	water!:     #LakeWater
 }
 
 // リージョンの原野に置く目印1種。施設の絵で描く施設を、目印の当選チャンクに置く

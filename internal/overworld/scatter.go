@@ -319,12 +319,15 @@ func pickScatterEntry(entries []scatterEntry, bigAllowed bool, h uint64) scatter
 	return entries[i]
 }
 
-// scatterZoneAt は荒れ地のチャンク c に撒く散布の行を返す。道沿いか奥地かを outdoorZoneAt で決め、チャンクの行が属する
-// リージョンの散布の行を引く。リージョンの表が無い raws では、道沿いと奥地の名前の行を引く。区域は北の端の行でリージョンを
-// 決めるので、境目をまたぐ区域の南の部分の周りでは、区域の顔ぶれと散布のリージョンがずれる
+// scatterZoneAt は荒れ地のチャンク c に撒く散布の行を返す。森のチャンクはリージョンの森の散布を引く。ほかは道沿いか奥地かを
+// outdoorZoneAt で決め、チャンクの行が属するリージョンの散布の行を引く。リージョンの表が無い raws では、道沿いと奥地の名前の行を引く。
+// 区域は北の端の行でリージョンを決めるので、境目をまたぐ区域の南の部分の周りでは、区域の顔ぶれと散布のリージョンがずれる
 func scatterZoneAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) outdoorZone {
+	t, reg := terrainAt(raws, runSeed, c, cols, spawnRow)
+	if t == terrainForest {
+		return outdoorZone(reg.Forest.Scatter)
+	}
 	zone := outdoorZoneAt(raws, runSeed, c, cols, spawnRow)
-	reg := query.RegionsOf(raws, runSeed).At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, c.Y)))
 	if reg == nil {
 		return zone
 	}

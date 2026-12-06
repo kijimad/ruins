@@ -1724,33 +1724,18 @@
   id = "lakeside"
   landmark = "water_intake"
   name = "Lakeside"
-  pattern = "rings"
+  pattern = "rows"
   separation = 4
+  shore = true
   spacing = 13
   streetEnemies = "1d2"
 
   [[districts.layers]]
-    lots = 4
-    scatter = "lakeshore"
     zones = ["lake_shore"]
 
-  [[districts.layers]]
-    scatter = "lakeshore"
-    [districts.layers.water]
-      beach = "sand_slate"
-      beachWidth = 2
-      deep = "water_deep"
-      glyph = "lakeside_water"
-      pier = "pier_plank"
-      pierLength = 6
-      shallow = "water_shallow"
-      shallowWidth = 3
-      shoreCell = 32
-      shoreWobble = 6
-
   [[districts.sizes]]
-    h = 7
-    w = 7
+    h = 1
+    w = 4
     weight = 1
 
 [[districts]]
@@ -20391,11 +20376,20 @@
   order = 3
 
 [[mapGlyphs]]
+  chunk = "lake"
   color = "blue3"
   glyph = "w"
-  id = "lakeside_water"
+  id = "lake"
   name = "Lake"
   order = 32
+
+[[mapGlyphs]]
+  chunk = "forest"
+  color = "green3"
+  glyph = "f"
+  id = "forest"
+  name = "Forest"
+  order = 1
 
 [[mapGlyphs]]
   color = "gray6"
@@ -25694,6 +25688,21 @@
   roadside = "roadside"
   weight = 1
   wild = "wild"
+  [regions.forest]
+    scatter = "forest"
+    threshold = 0.68
+  [regions.lake]
+    threshold = 0.84
+    [regions.lake.water]
+      beach = "sand_slate"
+      beachWidth = 2
+      deep = "water_deep"
+      pier = "pier_plank"
+      pierLength = 6
+      shallow = "water_shallow"
+      shallowWidth = 3
+      shoreCell = 6
+      shoreWobble = 4
 
   [[regions.landmarks]]
     landmark = "abandoned_hut"
@@ -25719,6 +25728,18 @@
   roadside = "roadside"
   weight = 1
   wild = "wild"
+  [regions.lake]
+    threshold = 0.88
+    [regions.lake.water]
+      beach = "sand_slate"
+      beachWidth = 2
+      deep = "water_deep"
+      pier = "pier_plank"
+      pierLength = 6
+      shallow = "water_shallow"
+      shallowWidth = 3
+      shoreCell = 6
+      shoreWobble = 4
 
   [[regions.landmarks]]
     landmark = "shrine"
@@ -25744,6 +25765,21 @@
   roadside = "roadside"
   weight = 1
   wild = "lakeshore"
+  [regions.forest]
+    scatter = "forest"
+    threshold = 0.72
+  [regions.lake]
+    threshold = 0.78
+    [regions.lake.water]
+      beach = "sand_slate"
+      beachWidth = 2
+      deep = "water_deep"
+      pier = "pier_plank"
+      pierLength = 6
+      shallow = "water_shallow"
+      shallowWidth = 3
+      shoreCell = 6
+      shoreWobble = 4
 
   [[regions.landmarks]]
     landmark = "lighthouse"
@@ -25769,6 +25805,18 @@
   roadside = "roadside_industrial"
   weight = 1
   wild = "wild_industrial"
+  [regions.lake]
+    threshold = 0.86
+    [regions.lake.water]
+      beach = "sand_slate"
+      beachWidth = 2
+      deep = "water_deep"
+      pier = "pier_plank"
+      pierLength = 6
+      shallow = "water_shallow"
+      shallowWidth = 3
+      shoreCell = 6
+      shoreWobble = 4
 
   [[regions.landmarks]]
     landmark = "gas_station"
@@ -25787,6 +25835,21 @@
   roadside = "roadside"
   weight = 1
   wild = "wild_highlands"
+  [regions.forest]
+    scatter = "forest"
+    threshold = 0.62
+  [regions.lake]
+    threshold = 0.82
+    [regions.lake.water]
+      beach = "sand_slate"
+      beachWidth = 2
+      deep = "water_deep"
+      pier = "pier_plank"
+      pierLength = 6
+      shallow = "water_shallow"
+      shallowWidth = 3
+      shoreCell = 6
+      shoreWobble = 4
 
   [[regions.landmarks]]
     landmark = "abandoned_hut"
@@ -25804,6 +25867,9 @@
   roadside = "roadside"
   weight = 1
   wild = "wild"
+  [regions.forest]
+    scatter = "forest"
+    threshold = 0.66
 
   [[regions.landmarks]]
     landmark = "abandoned_hut"
@@ -26062,6 +26128,74 @@
   [[scatterZones.soil]]
     ref = "soil_ice"
     weight = 1
+
+[[scatterZones]]
+  grassDensity = 0.12
+  ground = "dirt_tundra"
+  id = "forest"
+  lootDensity = 0.002
+  lootGroup = "junk"
+  propDensity = 0.22
+  soilDensity = 0.04
+
+  [[scatterZones.entries]]
+    ref = "tree_a"
+    weight = 30
+
+  [[scatterZones.entries]]
+    ref = "tree_b"
+    weight = 30
+
+  [[scatterZones.entries]]
+    ref = "bush"
+    weight = 12
+
+  [[scatterZones.entries]]
+    ref = "rock"
+    weight = 4
+
+  [[scatterZones.entries]]
+    ref = ""
+    weight = 10
+
+  [[scatterZones.entries]]
+    big = true
+    ref = "big_tree"
+    weight = 14
+
+    [[scatterZones.entries.satellites]]
+      dx = 1
+      dy = 0
+      name = "tree_a"
+
+    [[scatterZones.entries.satellites]]
+      dx = -1
+      dy = 1
+      name = "tree_b"
+
+  [[scatterZones.grass]]
+    ref = "grass_dark"
+    weight = 30
+
+  [[scatterZones.grass]]
+    ref = "grass"
+    weight = 20
+
+  [[scatterZones.grass]]
+    ref = "weeds"
+    weight = 10
+
+  [[scatterZones.soil]]
+    ref = "soil_dark"
+    weight = 3
+
+  [[scatterZones.soil]]
+    ref = "soil_pebbles"
+    weight = 1
+
+  [[scatterZones.soil]]
+    ref = "soil_frost"
+    weight = 2
 
 [[scatterZones]]
   grassDensity = 0.19

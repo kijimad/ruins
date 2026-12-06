@@ -72,15 +72,18 @@ func TestPlanAt_区域と集落と墜落現場に道が届く(t *testing.T) {
 	}
 	var districts, settlements int
 	for seed := range uint64(20) {
-		// 区域は北と南の両方の門の外に、門へ向かう出入り口がある
+		// 区域は北と南の両方の門の外に、門へ向かう出入り口がある。湖に接する区域は南の門だけ
 		for _, r := range districtsBetween(raws, seed, planTestTop+1, planTestBottom-1, planTestCols, planTestSpawn) {
 			if r.anchor.Y-1 < planTestTop || r.anchor.Y+r.h > planTestBottom {
 				continue
 			}
 			districts++
 			north, south := gateColumns(r, lotsOf(raws, zoneCatalogFrom(raws), r, planTestSpawn))
-			assert.True(t, reached(seed, consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, RoadS, laneGate, roadOr(r.kind.Road, network)),
-				"seed=%d 区域 %s %v の北の門", seed, r.kind.Id, r.anchor)
+			// 湖に接する区域の北は湖なので、北の門を持たない
+			if r.kind.Shore == nil || !*r.kind.Shore {
+				assert.True(t, reached(seed, consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, RoadS, laneGate, roadOr(r.kind.Road, network)),
+					"seed=%d 区域 %s %v の北の門", seed, r.kind.Id, r.anchor)
+			}
 			assert.True(t, reached(seed, consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, RoadN, laneGate, roadOr(r.kind.Road, network)),
 				"seed=%d 区域 %s %v の南の門", seed, r.kind.Id, r.anchor)
 		}
@@ -115,7 +118,7 @@ func TestPlanAt_幹線は計画区間の境目で途切れない(t *testing.T) {
 	for seed := range uint64(20) {
 		for k := consts.FloorDiv(planTestTop, rows) + 1; k <= consts.FloorDiv(planTestBottom, rows); k++ {
 			b := k * rows
-			x, ok := trunkX(seed, b, planTestCols)
+			x, ok := trunkX(raws, seed, b, planTestCols, planTestSpawn)
 			require.True(t, ok)
 			below, _ := roadAt(raws, seed, consts.Coord[consts.Chunk]{X: x, Y: b}, planTestCols, planTestSpawn)
 			above, _ := roadAt(raws, seed, consts.Coord[consts.Chunk]{X: x, Y: b - 1}, planTestCols, planTestSpawn)
@@ -551,7 +554,7 @@ func TestPlanAt_幹線の道は狭い道を通らずに幹線へつながる(t *
 				if slices.ContainsFunc(ports, func(p roadPort) bool { return p.road == trunk }) {
 					all[c] = true
 				}
-				if _, ok := trunkPorts(seed, c, planTestCols, trunk); ok {
+				if _, ok := trunkPorts(raws, seed, c, planTestCols, planTestSpawn, trunk); ok {
 					queue = append(queue, c)
 				}
 			}

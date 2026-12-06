@@ -21,6 +21,10 @@ const settlementSiteSalt uint64 = 0xc2b2ae3d27d4eb4f
 const (
 	roadStepCost = 1
 	roadTurnCost = 2
+	// roadForestCost は森のチャンクへ進むときに足す費用。森を回り込む道が2チャンク以上遠回りなら森を突っ切る
+	roadForestCost = 2
+	// roadLakeCost は湖のチャンクへ進むときに足す費用。湖と区域に囲まれて回り込めない行き先へだけ、湖に堤を通す
+	roadLakeCost = 100
 )
 
 // portLane は出入り口が縁に沿って通る位置の決め方
@@ -160,22 +164,36 @@ func roadWidth(raws rawschema.Raws, id rawschema.EntityID) int {
 	return 0
 }
 
-// spanGrid は計画する計画区間の範囲と、道の通れないチャンク
+// spanGrid は計画する計画区間の範囲と、道の通れないチャンクと、下地の地形
 type spanGrid struct {
 	top, bottom, cols consts.Chunk
 	blocked           map[consts.Coord[consts.Chunk]]bool
+	terrain           map[consts.Coord[consts.Chunk]]terrainKind
 }
 
-// newSpanGrid は rows 行の計画区間 k の範囲を作り、区域と墜落現場のチャンクを集める
+// newSpanGrid は rows 行の計画区間 k の範囲を作り、区域と墜落現場のチャンクと、下地の地形を集める
 func newSpanGrid(raws rawschema.Raws, runSeed uint64, k, rows, cols, spawnRow consts.Chunk) spanGrid {
-	g := spanGrid{top: k * rows, bottom: (k+1)*rows - 1, cols: cols, blocked: map[consts.Coord[consts.Chunk]]bool{}}
+	g := spanGrid{top: k * rows, bottom: (k+1)*rows - 1, cols: cols, blocked: map[consts.Coord[consts.Chunk]]bool{}, terrain: map[consts.Coord[consts.Chunk]]terrainKind{}}
 	for y := g.top; y <= g.bottom; y++ {
 		for x := range cols {
 			c := consts.Coord[consts.Chunk]{X: x, Y: y}
 			g.blocked[c] = blockedChunk(raws, runSeed, c, cols, spawnRow)
+			g.terrain[c], _ = terrainAt(raws, runSeed, c, cols, spawnRow)
 		}
 	}
 	return g
+}
+
+// stepCost は経路が隣のチャンク c へ進む費用を返す
+func (g spanGrid) stepCost(c consts.Coord[consts.Chunk]) int {
+	switch g.terrain[c] {
+	case terrainForest:
+		return roadStepCost + roadForestCost
+	case terrainLake:
+		return roadStepCost + roadLakeCost
+	case terrainOpen:
+	}
+	return roadStepCost
 }
 
 // passable は c が計画区間の中で道の通れるチャンクかを返す
@@ -215,7 +233,7 @@ func planSpan(raws rawschema.Raws, runSeed uint64, network rawschema.RoadNetwork
 	for y := g.top; y <= g.bottom; y++ {
 		for x := range cols {
 			c := consts.Coord[consts.Chunk]{X: x, Y: y}
-			ports, ok := trunkPorts(runSeed, c, cols, network.Trunk)
+			ports, ok := trunkPorts(raws, runSeed, c, cols, spawnRow, network.Trunk)
 			if !ok {
 				continue
 			}
@@ -267,10 +285,12 @@ func districtNodes(raws rawschema.Raws, runSeed uint64, network rawschema.RoadNe
 	for _, r := range districtsBetween(raws, runSeed, g.top-1, g.bottom+1, g.cols, spawnRow) {
 		north, south := gateColumns(r, lotsOf(raws, cat, r, spawnRow))
 		road := roadOr(r.kind.Road, network)
-		for _, t := range []planTerminal{
-			{c: consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, port: roadPort{dir: RoadS, lane: laneGate, road: road}},
-			{c: consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, port: roadPort{dir: RoadN, lane: laneGate, road: road}},
-		} {
+		gates := []planTerminal{{c: consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, port: roadPort{dir: RoadN, lane: laneGate, road: road}}}
+		// 湖に接する区域の北は湖なので、北の門を持たない
+		if r.kind.Shore == nil || !*r.kind.Shore {
+			gates = append(gates, planTerminal{c: consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, port: roadPort{dir: RoadS, lane: laneGate, road: road}})
+		}
+		for _, t := range gates {
 			if n, ok := g.nodeOf(t); ok {
 				n.road, n.width = road, roadWidth(raws, road)
 				nodes = append(nodes, n)
@@ -312,7 +332,7 @@ func connectNodes(plan *roadPlan, g spanGrid, start, nodes []planNode, rec *mapR
 				}
 			}
 		}
-		path := shortestRoad(attach, targets, g.passable)
+		path := shortestRoad(attach, targets, g)
 		if path == nil {
 			nodes = slices.DeleteFunc(nodes, func(n planNode) bool { return n.width == widest })
 			continue
@@ -359,7 +379,7 @@ func placeSettlements(raws rawschema.Raws, runSeed uint64, network rawschema.Roa
 		for y := max(ry*p.Spacing, g.top); y <= min((ry+1)*p.Spacing-1, g.bottom); y++ {
 			for x := range g.cols {
 				c := consts.Coord[consts.Chunk]{X: x, Y: y}
-				if _, road := plan.roads[c]; road || g.blocked[c] || plan.reserved[c] {
+				if _, road := plan.roads[c]; road || g.blocked[c] || plan.reserved[c] || g.terrain[c] == terrainLake {
 					continue
 				}
 				for _, d := range roadDirs {
@@ -434,8 +454,8 @@ func stepOf(d RoadDir) consts.Coord[consts.Chunk] {
 }
 
 // shortestRoad は網 from のどれかから行き先 targets のどれかまでの、費用の最も小さい経路を出発点から順に返す。
-// passable なチャンクだけを通る。経路が無ければ nil
-func shortestRoad(from map[consts.Coord[consts.Chunk]][]roadPort, targets map[consts.Coord[consts.Chunk]]int, passable func(consts.Coord[consts.Chunk]) bool) []consts.Coord[consts.Chunk] {
+// g の通れるチャンクだけを通り、森と湖へ進むのは高くつく。経路が無ければ nil
+func shortestRoad(from map[consts.Coord[consts.Chunk]][]roadPort, targets map[consts.Coord[consts.Chunk]]int, g spanGrid) []consts.Coord[consts.Chunk] {
 	starts := make([]consts.Coord[consts.Chunk], 0, len(from))
 	for c := range from {
 		starts = append(starts, c)
@@ -472,10 +492,10 @@ func shortestRoad(from map[consts.Coord[consts.Chunk]][]roadPort, targets map[co
 		}
 		for _, d := range roadDirs {
 			n := it.s.c.Add(stepOf(d))
-			if !passable(n) {
+			if !g.passable(n) {
 				continue
 			}
-			cost := it.cost + roadStepCost
+			cost := it.cost + g.stepCost(n)
 			if it.s.dir != 0 && it.s.dir != d {
 				cost += roadTurnCost
 			}

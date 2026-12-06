@@ -72,7 +72,7 @@ func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow const
 			}
 		}
 		lot := buildingLot{facility: f.Id, anchor: anchor, w: w, h: h, interior: interior, seed: consts.Mix2D(r.seed, anchor.X, anchor.Y)}
-		if d, ok := r.waterSide(anchor.Add(lot.entrance())); ok {
+		if d, ok := r.waterSide(raws, spawnRow, anchor.Add(lot.entrance())); ok {
 			lot.facesWater, lot.turns = true, quarterTurnsToward(d)
 		}
 		lots = append(lots, lot)
@@ -167,16 +167,13 @@ func (r districtSite) builds(l consts.Coord[consts.Chunk]) bool {
 	return r.buildSet()[l]
 }
 
-// buildSet は区域の中で施設を建てる座標の集合を返す。湖と、施設の数を絞った層で選ばれなかったチャンクは自然の地面にする。
+// buildSet は区域の中で施設を建てる座標の集合を返す。施設の数を絞った層で選ばれなかったチャンクは自然の地面にする。
 func (r districtSite) buildSet() map[consts.Coord[consts.Chunk]]bool {
 	set := map[consts.Coord[consts.Chunk]]bool{}
 	chosen := map[int][]consts.Coord[consts.Chunk]{}
 	for y := range r.h {
 		for x := range r.w {
 			l := consts.Coord[consts.Chunk]{X: x, Y: y}
-			if r.waterAt(l) != nil {
-				continue
-			}
 			i := r.layerAt(l)
 			lots := r.kind.Layers[i].Lots
 			if lots == nil {

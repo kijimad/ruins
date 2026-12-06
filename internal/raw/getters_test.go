@@ -103,7 +103,7 @@ func TestGetDungeon(t *testing.T) {
 
 func TestGetChunkGlyph(t *testing.T) {
 	t.Parallel()
-	wasteland := rawschema.Wasteland
+	wasteland := rawschema.GlyphChunkWasteland
 	raws := rawschema.Raws{MapGlyphs: &[]rawschema.MapGlyph{
 		{Id: "工房", Glyph: "工"},
 		{Id: "荒野", Glyph: "荒", Chunk: &wasteland},
@@ -111,14 +111,14 @@ func TestGetChunkGlyph(t *testing.T) {
 
 	t.Run("チャンクを持たない行を飛ばして種類が一致する記号を返す", func(t *testing.T) {
 		t.Parallel()
-		got, ok := GetChunkGlyph(raws, rawschema.Wasteland)
+		got, ok := GetChunkGlyph(raws, rawschema.GlyphChunkWasteland)
 		assert.True(t, ok)
 		assert.Equal(t, "荒", got.Glyph)
 	})
 
 	t.Run("一致するチャンクが無ければfalseを返す", func(t *testing.T) {
 		t.Parallel()
-		_, ok := GetChunkGlyph(rawschema.Raws{MapGlyphs: &[]rawschema.MapGlyph{{Id: "工房", Glyph: "工"}}}, rawschema.Wasteland)
+		_, ok := GetChunkGlyph(rawschema.Raws{MapGlyphs: &[]rawschema.MapGlyph{{Id: "工房", Glyph: "工"}}}, rawschema.GlyphChunkWasteland)
 		assert.False(t, ok)
 	})
 }

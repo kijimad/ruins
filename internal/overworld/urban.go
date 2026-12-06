@@ -65,13 +65,15 @@ func zoneCatalogFrom(raws rawschema.Raws) zoneCatalog {
 // zoneChoiceShift は層の候補から地区を選ぶ、区域の seed のビットの位置
 const zoneChoiceShift = 32
 
-// zoneAt は区域の中の座標 l の地区を返す。並べ方で層を決め、層の候補から区域の seed で1つ選ぶ。湖を描く層は地区を持たないので空を返し、施設を建てるチャンクだけで呼ぶ
+// zoneAt は区域の中の座標 l の地区を返す。並べ方で層を決め、層の候補から区域の seed で1つ選ぶ
 func (r districtSite) zoneAt(l consts.Coord[consts.Chunk]) rawschema.ZoneId {
-	zones := raw.PtrSlice(r.kind.Layers[r.layerAt(l)].Zones)
-	if len(zones) == 0 {
-		return ""
-	}
+	zones := r.kind.Layers[r.layerAt(l)].Zones
 	return zones[(r.seed>>zoneChoiceShift)%uint64(len(zones))]
+}
+
+// scatterAt は区域の中の座標 l の層が撒く散布の種類を返す。区域の中の座標だけで呼ぶ
+func (r districtSite) scatterAt(l consts.Coord[consts.Chunk]) *rawschema.EntityID {
+	return r.kind.Layers[r.layerAt(l)].Scatter
 }
 
 // layerAt は区域の中の座標 l が属する層の添字を、区域の並べ方に従って返す
@@ -139,11 +141,8 @@ func rollFacilityInZone(rng *rand.Rand, cat zoneCatalog, z rawschema.ZoneId, spa
 }
 
 // urbanFacilityAt は区域 r の中のチャンク c の記号の id を返す。施設を建てるチャンクは施設 id で、地図表示と生成の両方が使う。
-// 湖を描くチャンクは水面の行が指す記号の id を、施設を建てない自然の地面のチャンクは空を返す
+// 施設を建てない自然の地面のチャンクは空を返す
 func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtSite, c consts.Coord[consts.Chunk], spawnRow consts.Chunk) string {
-	if water := r.waterAt(r.local(c)); water != nil {
-		return water.Glyph
-	}
 	if !r.builds(r.local(c)) {
 		return ""
 	}
@@ -159,9 +158,6 @@ func (urbanFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.C
 		return nil
 	}
 	l := r.local(c)
-	if r.waterAt(l) != nil {
-		return renderLakeChunk(world, g, r, c)
-	}
 	if !r.builds(l) {
 		return nil
 	}

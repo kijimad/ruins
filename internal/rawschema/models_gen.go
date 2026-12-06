@@ -645,6 +645,10 @@ type District struct {
 	// Separation 隣の枠の区域との最小の空き。チャンク数。同じ種類の区域どうしも南北に接しないよう1以上にし、区域の外をひと続きに保つ
 	Separation int `json:"separation"`
 
+	// Shore 北の辺のすぐ外が全て下地の湖になる所にだけ置く。湖に接する区画は湖へ向き、桟橋を湖へ伸ばす。
+	// 回せない部屋の絵の施設も北の湖へは向けられる
+	Shore *bool `json:"shore,omitempty"`
+
 	// Sidewalk 街路の両側の歩道。省くと歩道を描かず、街路の幅を全て street で塗る
 	Sidewalk *Sidewalk `json:"sidewalk,omitempty"`
 
@@ -675,14 +679,11 @@ type DistrictLayer struct {
 	// Rows rows の並べ方で、この層が占める行の数
 	Rows *int `json:"rows,omitempty"`
 
-	// Scatter 施設を建てないチャンクと湖の外の地面に撒く散布の種類
+	// Scatter 施設を建てないチャンクの地面に撒く散布の種類
 	Scatter *EntityID `json:"scatter,omitempty"`
 
-	// Water この層のチャンクに湖を描く
-	Water *DistrictWater `json:"water,omitempty"`
-
-	// Zones 候補の地区。湖を描く層では省く
-	Zones *[]ZoneId `json:"zones,omitempty"`
+	// Zones 候補の地区
+	Zones []ZoneId `json:"zones"`
 }
 
 // DistrictPattern 地区の並べ方。rings は層を2つ持ち、1つ目を外側、2つ目を中心にする。
@@ -722,39 +723,6 @@ type DistrictSize struct {
 
 	// Weight 抽選の重み
 	Weight int `json:"weight"`
-}
-
-// DistrictWater 湖の水面。楕円の輪郭を値ノイズで出入りさせ、輪郭から内へ浜、浅瀬、深い水と並べる
-type DistrictWater struct {
-	// Beach 浜のタイル
-	Beach EntityID `json:"beach"`
-
-	// BeachWidth 浜の幅。タイル数
-	BeachWidth int `json:"beachWidth"`
-
-	// Deep 深い水のタイル
-	Deep EntityID `json:"deep"`
-
-	// Glyph 俯瞰図に出す記号の行
-	Glyph EntityID `json:"glyph"`
-
-	// Pier 桟橋の板のタイル
-	Pier EntityID `json:"pier"`
-
-	// PierLength 桟橋が浅瀬を越えて深い水へ伸びる長さ。タイル数
-	PierLength int `json:"pierLength"`
-
-	// Shallow 浅瀬のタイル
-	Shallow EntityID `json:"shallow"`
-
-	// ShallowWidth 浅瀬の幅。タイル数
-	ShallowWidth int `json:"shallowWidth"`
-
-	// ShoreCell 輪郭の出入りの格子の間隔。タイル数
-	ShoreCell int `json:"shoreCell"`
-
-	// ShoreWobble 輪郭を楕円から出入りさせる量。タイル数
-	ShoreWobble int `json:"shoreWobble"`
 }
 
 // DoorRaw 扉ローデータ
@@ -1326,13 +1294,19 @@ type GlyphChunk string
 
 // Defines values for GlyphChunk.
 const (
-	Wasteland GlyphChunk = "wasteland"
+	GlyphChunkForest    GlyphChunk = "forest"
+	GlyphChunkLake      GlyphChunk = "lake"
+	GlyphChunkWasteland GlyphChunk = "wasteland"
 )
 
 // Valid indicates whether the value is a known member of the GlyphChunk enum.
 func (e GlyphChunk) Valid() bool {
 	switch e {
-	case Wasteland:
+	case GlyphChunkForest:
+		return true
+	case GlyphChunkLake:
+		return true
+	case GlyphChunkWasteland:
 		return true
 	default:
 		return false
@@ -1341,7 +1315,7 @@ func (e GlyphChunk) Valid() bool {
 
 // GlyphChunkValues は GlyphChunk の値を、スキーマに書いた順に返す。
 func GlyphChunkValues() []GlyphChunk {
-	return []GlyphChunk{Wasteland}
+	return []GlyphChunk{GlyphChunkWasteland, GlyphChunkForest, GlyphChunkLake}
 }
 
 // GroundCoverEntry 地面を覆う草や土の飾りの prop 1種と、選ばれる重み
@@ -1619,6 +1593,36 @@ type ItemTableEntry struct {
 
 // ItemValue 売買価格
 type ItemValue = int
+
+// LakeWater 湖の水面。湖のチャンクの外の陸からの距離を値ノイズで出入りさせ、岸から内へ浜、浅瀬、深い水と並べる
+type LakeWater struct {
+	// Beach 浜のタイル
+	Beach EntityID `json:"beach"`
+
+	// BeachWidth 浜の幅。タイル数
+	BeachWidth int `json:"beachWidth"`
+
+	// Deep 深い水のタイル
+	Deep EntityID `json:"deep"`
+
+	// Pier 桟橋の板のタイル
+	Pier EntityID `json:"pier"`
+
+	// PierLength 桟橋が浅瀬を越えて深い水へ伸びる長さ。タイル数
+	PierLength int `json:"pierLength"`
+
+	// Shallow 浅瀬のタイル
+	Shallow EntityID `json:"shallow"`
+
+	// ShallowWidth 浅瀬の幅。タイル数
+	ShallowWidth int `json:"shallowWidth"`
+
+	// ShoreCell 岸の出入りの格子の間隔。タイル数
+	ShoreCell int `json:"shoreCell"`
+
+	// ShoreWobble 岸を陸の側へ出入りさせる量。タイル数
+	ShoreWobble int `json:"shoreWobble"`
+}
 
 // Layout ダンジョンのフロアの間取り。最初の段で部屋を決め、中の段を並びの順に走らせる
 type Layout struct {
@@ -2532,7 +2536,13 @@ type Region struct {
 	// Districts 出してよい区域。ここに無い区域は、このリージョンでは出ない
 	Districts []EntityID `json:"districts"`
 
+	// Forest 下地の森。省けば森を出さない
+	Forest *TerrainForest `json:"forest,omitempty"`
+
 	Id EntityID `json:"id"`
+
+	// Lake 下地の湖。省けば湖を出さない
+	Lake *TerrainLake `json:"lake,omitempty"`
 
 	// Landmarks 原野の目印と重み
 	Landmarks []RegionLandmark `json:"landmarks"`
@@ -3171,6 +3181,24 @@ type TemplateStart struct {
 	// Template levels の絵の名前
 	Template EntityID `json:"template"`
 }
+
+// TerrainForest リージョンの下地の森。チャンクの単位で塊になって広がり、木を濃く撒く。道は森を避けるが、回り込む方が遠ければ突っ切る
+type TerrainForest struct {
+	// Scatter 森のチャンクに撒く散布の種類
+	Scatter EntityID `json:"scatter"`
+
+	Threshold TerrainThreshold `json:"threshold"`
+}
+
+// TerrainLake リージョンの下地の湖。チャンクの単位で塊になり、道と区域は湖のチャンクを避ける
+type TerrainLake struct {
+	Threshold TerrainThreshold `json:"threshold"`
+
+	Water LakeWater `json:"water"`
+}
+
+// TerrainThreshold 下地の地形がチャンクに出るかを決めるノイズの閾値。ノイズがこの値を超えるチャンクに出る。大きいほど少ない
+type TerrainThreshold = float64
 
 // Throw 投げたときの値。投げ向きの物だけが書き、ほかの物は重さから導く
 type Throw struct {

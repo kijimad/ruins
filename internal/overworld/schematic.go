@@ -113,7 +113,7 @@ func classifyChunk(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Ch
 	if plan.settlements[c] != 0 {
 		return chunkSettlement, districtSite{}
 	}
-	if !plan.reserved[c] && placementOf(raws, rawschema.PointFeatureKindLandmark).At(runSeed, c, cols) {
+	if !plan.reserved[c] && !isLake(raws, runSeed, c, cols, spawnRow) && placementOf(raws, rawschema.PointFeatureKindLandmark).At(runSeed, c, cols) {
 		if _, ok := landmarkKindAt(raws, runSeed, c, spawnRow); ok {
 			return chunkLandmark, districtSite{}
 		}
@@ -131,8 +131,8 @@ func chunkPlace(raws rawschema.Raws, cat zoneCatalog, runSeed uint64, c consts.C
 		return placeUnknownGlyph
 	case chunkUrban:
 		r, _ := districtAt(raws, runSeed, c, cols, spawnRow)
-		if l := r.local(c); r.waterAt(l) == nil && !r.builds(l) {
-			return chunkGlyph(raws, rawschema.Wasteland)
+		if !r.builds(r.local(c)) {
+			return chunkGlyph(raws, rawschema.GlyphChunkWasteland)
 		}
 		if g, ok := glyphByID(raws, urbanFacilityAt(raws, cat, r, c, spawnRow)); ok {
 			return g.Label
@@ -149,10 +149,24 @@ func chunkPlace(raws rawschema.Raws, cat zoneCatalog, runSeed uint64, c consts.C
 			return g.Label
 		}
 		return placeUnknownGlyph
-	case chunkWasteland, chunkRoad:
-		return chunkGlyph(raws, rawschema.Wasteland)
+	case chunkWasteland:
+		return chunkGlyph(raws, terrainGlyphChunk(raws, runSeed, c, cols, spawnRow))
+	case chunkRoad:
+		return chunkGlyph(raws, rawschema.GlyphChunkWasteland)
 	}
 	return placeUnknownGlyph
+}
+
+// terrainGlyphChunk は持ち主の行を持たないチャンク c の記号の種類を、下地の地形から返す
+func terrainGlyphChunk(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) rawschema.GlyphChunk {
+	switch t, _ := shownTerrainAt(raws, runSeed, c, cols, spawnRow); t {
+	case terrainForest:
+		return rawschema.GlyphChunkForest
+	case terrainLake:
+		return rawschema.GlyphChunkLake
+	case terrainOpen:
+	}
+	return rawschema.GlyphChunkWasteland
 }
 
 // chunkGlyph は持ち主の行を持たないチャンクの種類の記号を引く。未登録は保険の記号。

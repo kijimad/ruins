@@ -6635,6 +6635,9 @@ msgstr "貯炭場"
 msgid "Lake"
 msgstr "湖"
 
+msgid "Forest"
+msgstr "森"
+
 msgid "Lakeside Plaza"
 msgstr "湖畔の広場"
 

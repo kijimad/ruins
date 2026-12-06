@@ -63,10 +63,10 @@ type feature interface {
 // 先に置かれたタイルを残すので、施設を置く地物より前の地物は土の地面以外を置かない
 func features() []feature {
 	// 点在ランドマークは主役の地物へ譲る判定を持つため後に、道は他の地物の上を舗装しないよう後に
-	// 評価する。散布は占有と道の実状態を読むため最後に評価する
+	// 評価する。湖は散布が水の上に撒かないよう散布の前に、散布は占有と道の実状態を読むため最後に評価する
 	return []feature{
 		settlementFeature{}, urbanFeature{}, crashSiteFeature{}, wildernessLandmarkFeature{},
-		roadFeature{}, openTerrainFeature{},
+		roadFeature{}, lakeFeature{}, openTerrainFeature{},
 	}
 }
 
