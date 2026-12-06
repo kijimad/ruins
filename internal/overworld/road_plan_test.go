@@ -582,3 +582,26 @@ func TestPlanAt_幹線の道は狭い道を通らずに幹線へつながる(t *
 		assert.Empty(t, unreached, "seed=%d", seed)
 	}
 }
+
+// TestConnectNodes_つなげない広い道の行き先があっても狭い道の行き先をつなぐ は、広い道で向かう行き先が塞がれて届かないとき、
+// その行き先だけを諦め、狭い道で向かう行き先は網につなぐことを固定する
+func TestConnectNodes_つなげない広い道の行き先があっても狭い道の行き先をつなぐ(t *testing.T) {
+	t.Parallel()
+
+	// 5×1 の帯の西端を網にし、東端の広い道の行き先は手前のチャンクを塞いで届かなくする
+	at := func(x consts.Chunk) consts.Coord[consts.Chunk] { return consts.Coord[consts.Chunk]{X: x} }
+	g := spanGrid{top: 0, bottom: 0, cols: 5, blocked: map[consts.Coord[consts.Chunk]]bool{at(3): true}}
+	plan := &roadPlan{roads: map[consts.Coord[consts.Chunk]][]roadPort{}}
+	start := []planNode{{terms: []planTerminal{{c: at(0)}}}}
+	nodes := []planNode{
+		{terms: []planTerminal{{c: at(4), port: roadPort{dir: RoadN, road: "wide"}}}, road: "wide", width: 10},
+		{terms: []planTerminal{{c: at(2), port: roadPort{dir: RoadN, road: "narrow"}}}, road: "narrow", width: 4},
+	}
+	connectNodes(plan, g, start, nodes, nil)
+
+	assert.Equal(t, map[consts.Coord[consts.Chunk]][]roadPort{
+		at(0): {{dir: RoadE, road: "narrow"}},
+		at(1): {{dir: RoadW, road: "narrow"}, {dir: RoadE, road: "narrow"}},
+		at(2): {{dir: RoadW, road: "narrow"}, {dir: RoadN, road: "narrow"}},
+	}, plan.roads)
+}

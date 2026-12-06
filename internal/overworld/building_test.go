@@ -473,3 +473,31 @@ func TestRoomChunkCells_区画の内側の中庭は歩道も中央線も持た�
 	assert.Equal(t, map[string]bool{"asphalt": true}, inside, "区画の内側は車道のタイルだけ")
 	assert.Equal(t, streetTileSet, outside, "区画の外周の街路は歩道と中央線で塗る")
 }
+
+// TestRoomChunkCells_街路の無い区画の外周の隅は下地のまま残す は、外周の帯が街路でない区画で部屋の建物を組むと、
+// 上の行と左の列のチャンクの北西の隅は建物の外なので下地のまま残り、内側のチャンクの隅だけが中庭の車道になることを固定する
+func TestRoomChunkCells_街路の無い区画の外周の隅は下地のまま残す(t *testing.T) {
+	t.Parallel()
+
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	loader, err := maptemplate.FacilityTemplates()
+	require.NoError(t, err)
+	b := buildingLot{facility: "lab_main", w: 3, h: 3, interior: rawschema.FacilityInteriorRooms, seed: 1}
+	got := map[consts.Coord[consts.Chunk]]map[string]bool{}
+	for _, l := range []consts.Coord[consts.Chunk]{{X: 1, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}} {
+		c, _, err := planUrbanChunk(raws, loader, b, l, testChunkSide, testChunkSide, b.seed, nil, streetTiles{street: "asphalt"}, chunkStreetBands{})
+		require.NoError(t, err)
+		corner := map[string]bool{}
+		for y := range urbanStreetW {
+			for x := range urbanStreetW {
+				corner[c[y][x].Terrain] = true
+			}
+		}
+		got[l] = corner
+	}
+	assert.Equal(t, map[consts.Coord[consts.Chunk]]map[string]bool{
+		{X: 1, Y: 0}: {maptemplate.GroundTerrain: true},
+		{X: 0, Y: 1}: {maptemplate.GroundTerrain: true},
+		{X: 1, Y: 1}: {"asphalt": true},
+	}, got)
+}

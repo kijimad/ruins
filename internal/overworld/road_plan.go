@@ -145,10 +145,19 @@ type planTerminal struct {
 	port roadPort
 }
 
-// planNode は道の行き先。terms のどれかが網につながれば、行き先の他の terms も網につながる。road は行き先へ向かう道の種類
+// planNode は道の行き先。terms のどれかが網につながれば、行き先の他の terms も網につながる。road は行き先へ向かう道の種類で、width はその幅
 type planNode struct {
 	terms []planTerminal
 	road  rawschema.EntityID
+	width int
+}
+
+// roadWidth は道の種類 id の幅を返す。行が無ければ0
+func roadWidth(raws rawschema.Raws, id rawschema.EntityID) int {
+	if i, ok := roadIndex(raws, id); ok {
+		return (*raws.Roads)[i].Width
+	}
+	return 0
 }
 
 // spanGrid は計画する計画区間の範囲と、道の通れないチャンク
@@ -227,7 +236,7 @@ func planSpan(raws rawschema.Raws, runSeed uint64, network rawschema.RoadNetwork
 			planTerminal{c: consts.Coord[consts.Chunk]{X: s.X, Y: s.Y - 1}, port: roadPort{dir: RoadS, road: road}},
 			planTerminal{c: consts.Coord[consts.Chunk]{X: s.X, Y: s.Y + 1}, port: roadPort{dir: RoadN, road: road}},
 		); ok {
-			n.road = road
+			n.road, n.width = road, roadWidth(raws, road)
 			nodes = append(nodes, n)
 		}
 	}
@@ -244,12 +253,7 @@ func planSpan(raws rawschema.Raws, runSeed uint64, network rawschema.RoadNetwork
 		}
 	}
 	rec.snapshot("destinations", plan)
-	connectNodes(plan, g, start, nodes, func(id rawschema.EntityID) int {
-		if i, ok := roadIndex(raws, id); ok {
-			return (*raws.Roads)[i].Width
-		}
-		return 0
-	}, rec)
+	connectNodes(plan, g, start, nodes, rec)
 	placeSettlements(raws, runSeed, network, plan, g)
 	rec.place("settlements", plan, chunkSettlement)
 	return plan
@@ -268,7 +272,7 @@ func districtNodes(raws rawschema.Raws, runSeed uint64, network rawschema.RoadNe
 			{c: consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, port: roadPort{dir: RoadN, lane: laneGate, road: road}},
 		} {
 			if n, ok := g.nodeOf(t); ok {
-				n.road = road
+				n.road, n.width = road, roadWidth(raws, road)
 				nodes = append(nodes, n)
 			}
 		}
@@ -276,10 +280,11 @@ func districtNodes(raws rawschema.Raws, runSeed uint64, network rawschema.RoadNe
 	return nodes
 }
 
-// connectNodes は網 start に、行き先 nodes を経路でつなぐ。向かう道の幅 width が広い行き先から順に、同じ幅なら網に近い順につなぐ。
-// 広い道を先に敷き終えるので、広い道が狭い道の途中から分かれない。経路が無い行き先は残して戻る。区域の間に隙間を空けるので
-// 区域の外はひと続きになり、どの行き先にも経路がある前提にする。道の網のつながりのテストが確かめる。記録係 rec には経路を1本足すたびに写しを残す
-func connectNodes(plan *roadPlan, g spanGrid, start, nodes []planNode, width func(rawschema.EntityID) int, rec *mapRecorder) {
+// connectNodes は網 start に、行き先 nodes を経路でつなぐ。向かう道の幅が広い行き先から順に、同じ幅なら網に近い順につなぐ。
+// 広い道を先に敷き終えるので、広い道が狭い道の途中から分かれない。区域の間に隙間を空けるので区域の外はひと続きになり、
+// どの行き先にも経路がある前提にする。道の網のつながりのテストが確かめる。前提が崩れて経路の無い行き先は、その幅の行き先だけを
+// 諦めて、残りの行き先をつなぎ続ける。記録係 rec には経路を1本足すたびに写しを残す
+func connectNodes(plan *roadPlan, g spanGrid, start, nodes []planNode, rec *mapRecorder) {
 	// attach は網につながった所。値は、そこを道のチャンクにするときに足す行き先の出入り口
 	attach := map[consts.Coord[consts.Chunk]][]roadPort{}
 	join := func(n planNode) {
@@ -290,14 +295,15 @@ func connectNodes(plan *roadPlan, g spanGrid, start, nodes []planNode, width fun
 	for _, n := range start {
 		join(n)
 	}
-	for step := 1; len(nodes) > 0; step++ {
+	step := 0
+	for len(nodes) > 0 {
 		widest := 0
 		for _, n := range nodes {
-			widest = max(widest, width(n.road))
+			widest = max(widest, n.width)
 		}
 		targets := map[consts.Coord[consts.Chunk]]int{}
 		for i, n := range nodes {
-			if width(n.road) != widest {
+			if n.width != widest {
 				continue
 			}
 			for _, t := range n.terms {
@@ -308,7 +314,8 @@ func connectNodes(plan *roadPlan, g spanGrid, start, nodes []planNode, width fun
 		}
 		path := shortestRoad(attach, targets, g.passable)
 		if path == nil {
-			return
+			nodes = slices.DeleteFunc(nodes, func(n planNode) bool { return n.width == widest })
+			continue
 		}
 		end := path[len(path)-1]
 		i := targets[end]
@@ -329,6 +336,7 @@ func connectNodes(plan *roadPlan, g spanGrid, start, nodes []planNode, width fun
 			}
 		}
 		join(nodes[i])
+		step++
 		rec.road(step, plan)
 		for _, c := range path {
 			if _, ok := attach[c]; !ok {

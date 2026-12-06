@@ -318,13 +318,17 @@ func roomChunkCells(loader *maptemplate.TemplateLoader, b buildingLot, l consts.
 		westNorth: bands.westNorth && !inner,
 		northWest: bands.northWest && !inner,
 	}
+	// court は帯のマスが区画の内側の中庭かを返す。北西の隅は、北と西の両方が同じ区画のチャンクのときだけ中庭になる
+	court := func(x, y int) bool {
+		return y < s && x >= s && l.Y > 0 || x < s && y >= s && l.X > 0 || x < s && y < s && inner
+	}
 	cells := make([][]maptemplate.MapCell, h)
 	for y := range cells {
 		cells[y] = make([]maptemplate.MapCell, w)
 		for x := range cells[y] {
 			t := streetTerrain(consts.Tile(x), consts.Tile(y), streets, outer)
 			// 中庭は歩道も中央線も持たない車道のタイルで塗る
-			if t == maptemplate.GroundTerrain && streets.street != "" && (y < s && l.Y > 0 || x < s && l.X > 0) {
+			if court(x, y) && streets.street != "" {
 				t = streets.street
 			}
 			cells[y][x] = maptemplate.MapCell{Terrain: t}
