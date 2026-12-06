@@ -180,7 +180,6 @@ func (openTerrainFeature) place(world w.World, runSeed uint64, c consts.Coord[co
 		world:    world,
 		g:        g,
 		cat:      cat,
-		tiles:    g.tiles.get(),
 		occupied: blockedTilesInChunk(world, g),
 		earth:    earthTilesOf(world.Resources.RawMaster),
 		lo:       consts.Coord[consts.Tile]{X: c.X.Tiles(g.chunkW), Y: c.Y.Tiles(g.chunkH)},
@@ -200,7 +199,6 @@ type scatterChunk struct {
 	world    w.World
 	g        chunkGeom
 	cat      scatterCatalog
-	tiles    map[gc.GridElement]ecs.Entity
 	occupied map[gc.GridElement]bool
 	earth    earthTiles
 	lo       consts.Coord[consts.Tile]
@@ -217,7 +215,7 @@ func (sc scatterChunk) absTile(rel consts.Coord[consts.Tile]) consts.Coord[const
 // accept はチャンク相対の rel が土系の地面かつ非占有かを返す。占有は通れない壁と、先に撒いた草・置物を含む
 func (sc scatterChunk) accept(rel consts.Coord[consts.Tile]) bool {
 	bl := sc.bandLocal(rel)
-	return sc.earth.at(sc.world, sc.tiles, bl) && !sc.occupied[gc.GridElement{Coord: bl}]
+	return sc.earth.at(sc.world, sc.g.tiles.get(), bl) && !sc.occupied[gc.GridElement{Coord: bl}]
 }
 
 // scatterDecors は草と土の飾りを撒く。透明な絵なのでオートタイルの縁が出ず、地面へ自然に重なる。歩行可能なので
