@@ -10581,15 +10581,6 @@
   [items.lightSource]
     color = "orange5"
     radius = 5
-  [items.melee]
-    accuracy = 80
-    attackCategory = "fist"
-    attackCount = 1
-    cost = 1
-    damage = 8
-    element = "NONE"
-    targetGroup = "ENEMY"
-    targetNum = "SINGLE"
   [items.switch]
 
 [[items]]
@@ -10607,15 +10598,6 @@
   [items.lightSource]
     color = "white"
     radius = 8
-  [items.melee]
-    accuracy = 90
-    attackCategory = "fist"
-    attackCount = 1
-    cost = 1
-    damage = 4
-    element = "NONE"
-    targetGroup = "ENEMY"
-    targetNum = "SINGLE"
   [items.switch]
 
 [[items]]

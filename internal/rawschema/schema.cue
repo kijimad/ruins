@@ -1115,9 +1115,6 @@ import (
 	if lightSource != _|_ || melee != _|_ || fire != _|_ || tool != _|_ {
 		charge!: _ @rawgen(-)
 	}
-	if lightSource != _|_ {
-		melee!: _ @rawgen(-)
-	}
 
 	// 満たせるのは灯りだけ
 	if charge.acceptedFuel != _|_ {
@@ -1139,6 +1136,10 @@ import (
 	// 火種。所持していると隣接の燃焼物に着火できる
 	fireStarter?: #FireStarter
 	switch?:      #Switch
+	// スイッチを持つ物は使うメニューで点け消しする。使うメニューはバックパックの物だけを並べるので、手持ち欄に入らないよう近接攻撃を持たない
+	if switch != _|_ {
+		meleeAbsent: true & melee == _|_ @rawgen(-)
+	}
 
 	// 脱出の装置。使うとクリアになる
 	escapeDevice?: #EscapeDevice

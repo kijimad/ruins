@@ -96,7 +96,7 @@ func TestValidate_下地を使う間取りを持つダンジョンは下地を�
 	require.NoError(t, rawcheck.Validate(raws), "下地を持てば通る")
 }
 
-func TestValidate_携行光源を持つアイテムは残量と近接攻撃を持つ(t *testing.T) {
+func TestValidate_携行光源を持つアイテムは残量を持つ(t *testing.T) {
 	t.Parallel()
 	raws := makeRefRaws(func(r *rawschema.Raws) {
 		*r.Items = append(*r.Items, rawschema.Item{
@@ -106,15 +106,29 @@ func TestValidate_携行光源を持つアイテムは残量と近接攻撃を�
 	})
 	var ce *rawcheck.Error
 	require.ErrorAs(t, rawcheck.Validate(raws), &ce)
-	assert.Equal(t, []string{"items.1.charge", "items.1.melee"}, ce.Paths())
+	assert.Equal(t, []string{"items.1.charge"}, ce.Paths())
 
-	lamp := &(*raws.Items)[1]
-	lamp.Charge = &rawschema.Charge{Max: 1500}
+	(*raws.Items)[1].Charge = &rawschema.Charge{Max: 1500}
+	require.NoError(t, rawcheck.Validate(raws), "残量を持てば通る")
+}
+
+func TestValidate_スイッチを持つアイテムは近接攻撃を持たない(t *testing.T) {
+	t.Parallel()
+	raws := makeRefRaws(func(r *rawschema.Raws) {
+		*r.Items = append(*r.Items, rawschema.Item{
+			Id: "lamp", Name: "Lamp", Description: "Lamp", SpriteSheetName: "field", SpriteKey: "lamp",
+			LightSource: &rawschema.LightSource{Radius: 4, Color: rawschema.PaletteColorWhite},
+			Charge:      &rawschema.Charge{Max: 1500},
+			Switch:      &rawschema.Switch{},
+			Melee:       (*r.Items)[0].Melee,
+		})
+	})
+	var ce *rawcheck.Error
 	require.ErrorAs(t, rawcheck.Validate(raws), &ce)
-	assert.Equal(t, []string{"items.1.melee"}, ce.Paths(), "残量だけでは近接攻撃が欠ける")
+	assert.Equal(t, []string{"items.1.meleeAbsent"}, ce.Paths())
 
-	lamp.Melee = (*raws.Items)[0].Melee
-	require.NoError(t, rawcheck.Validate(raws), "残量と近接攻撃を持てば通る")
+	(*raws.Items)[1].Melee = nil
+	require.NoError(t, rawcheck.Validate(raws), "近接攻撃を持たなければ通る")
 }
 
 func TestValidate_武器と道具のアイテムは残量を持つ(t *testing.T) {
