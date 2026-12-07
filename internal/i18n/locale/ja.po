@@ -5849,6 +5849,9 @@ msgstr "引くための空間がない"
 msgid "reload is not needed"
 msgstr "リロードは必要ない"
 
+msgid "this weapon does not use ammo"
+msgstr "この武器は弾を使わない"
+
 msgid "no ammo"
 msgstr "弾薬がない"
 

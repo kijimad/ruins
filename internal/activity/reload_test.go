@@ -99,6 +99,24 @@ func TestReloadBehavior_Validate(t *testing.T) {
 		assert.ErrorAs(t, err, &ve)
 	})
 
+	t.Run("弾を使わない武器はリロードしない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		require.NoError(t, err)
+		we, err := lifecycle.SpawnBackpackItem(world, "crystal_staff", 1)
+		require.NoError(t, err)
+		lifecycle.MoveToEquip(world, we, player, gc.SlotHand1)
+		query.GetHandSelection(world).Slot = gc.SlotHand1
+
+		ra := &ReloadBehavior{}
+		err = ra.Validate(NewActivity(gc.BehaviorReload, 0), player, world)
+		var ve *UserError
+		require.ErrorAs(t, err, &ve)
+		assert.Equal(t, query.T(world, "this weapon does not use ammo"), ve.Msg)
+	})
+
 	t.Run("別の弾種が残弾以下しか無ければ入れ替えない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)

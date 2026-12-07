@@ -65,6 +65,9 @@ func (rb *ReloadBehavior) Validate(_ *gc.Activity, actor ecs.Entity, world w.Wor
 		return err
 	}
 
+	if !fire.UsesAmmo() {
+		return &UserError{Msg: query.T(world, "this weapon does not use ammo")}
+	}
 	if fire.Magazine >= fire.MagazineSize {
 		return &UserError{Msg: query.T(world, "reload is not needed")}
 	}
