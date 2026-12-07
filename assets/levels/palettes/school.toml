@@ -47,10 +47,6 @@ lootTable = "house_closet"
 tile = "floor_wood"
 id = "vaulting_box"
 
-[palette.props."x"]
-tile = "dirt_orange"
-id = "vaulting_box"
-
 [palette.props."e"]
 tile = "floor_wood"
 id = "bench"
