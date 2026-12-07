@@ -2,6 +2,8 @@ package query
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -36,13 +38,12 @@ func partlyUsed(world w.World, entity ecs.Entity) bool {
 
 // FindAmmoInInventory は口径タグで owner のバックパック内の弾薬アイテムを検索する。
 // raw id が preferID の弾薬があればそれを返し、無ければ口径の合う弾薬のうち一番多い弾種を返す。
-// 数が同じなら先に見つかった弾種を返す。弾種を raw id で見分けるので、RawID を持たない弾薬は対象にしない
+// 数が同じなら raw id の辞書順で先の弾種を返す。弾種を raw id で見分けるので、RawID を持たない弾薬は対象にしない
 func FindAmmoInInventory(world w.World, owner ecs.Entity, ammoTag rawschema.AmmoKindId, preferID string) (ecs.Entity, bool) {
 	type candidate struct {
 		entity ecs.Entity
 		count  int
 	}
-	var order []string
 	candidates := map[string]*candidate{}
 	q := ecs.NewFilter3[gc.LocationInBackpack, gc.Ammo, gc.RawID](world.ECS).Query()
 	for q.Next() {
@@ -59,12 +60,11 @@ func FindAmmoInInventory(world w.World, owner ecs.Entity, ammoTag rawschema.Ammo
 		if !ok {
 			c = &candidate{entity: entity}
 			candidates[id] = c
-			order = append(order, id)
 		}
 		c.count++
 	}
 	var best *candidate
-	for _, id := range order {
+	for _, id := range slices.Sorted(maps.Keys(candidates)) {
 		if best == nil || candidates[id].count > best.count {
 			best = candidates[id]
 		}

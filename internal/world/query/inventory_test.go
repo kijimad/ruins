@@ -122,7 +122,7 @@ func TestFindAmmoInInventory_優先する種類があればそれを返す(t *te
 
 	got, found = query.FindAmmoInInventory(world, owner, "9mm", "9mm_jhp")
 	assert.True(t, found)
-	assert.Equal(t, ammos[0], got, "優先する種類が無く数も同じなら先に見つかった弾種を返す")
+	assert.Equal(t, ammos[0], got, "優先する種類が無く数も同じなら raw id の辞書順で先の弾種を返す")
 }
 
 func TestFindAmmoInInventory_ほかの持ち主の弾薬は返さない(t *testing.T) {

@@ -352,7 +352,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		}
 
 		assert.Equal(t, gc.ActivityStateCanceled, comp.State)
-		assert.Equal(t, i18n.Msgid("ran out of ammo"), comp.CancelReason)
+		assert.Equal(t, i18n.Msgid("not enough ammo to swap"), comp.CancelReason)
 		assert.Equal(t, 3, fire.Magazine)
 		assert.Equal(t, "9mm_hp", fire.LoadedAmmo)
 	})

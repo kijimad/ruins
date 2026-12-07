@@ -75,6 +75,8 @@ func (rb *ReloadBehavior) Validate(_ *gc.Activity, actor ecs.Entity, world w.Wor
 		return &UserError{Msg: query.T(world, "no ammo")}
 	case errors.Is(err, errNotEnoughAmmoToSwap):
 		return &UserError{Msg: query.T(world, "not enough ammo to swap")}
+	case err != nil:
+		return err
 	}
 
 	return nil
@@ -123,11 +125,14 @@ func (rb *ReloadBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 	// 工数が目標に達したら装填完了
 	if comp.Progress.Current >= comp.Progress.Max {
 		ammoEntity, err := selectAmmo(world, actor, fire)
-		if errors.Is(err, errNoAmmo) || errors.Is(err, errNotEnoughAmmoToSwap) {
+		switch {
+		case errors.Is(err, errNoAmmo):
 			Cancel(comp, "ran out of ammo")
 			return nil
-		}
-		if err != nil {
+		case errors.Is(err, errNotEnoughAmmoToSwap):
+			Cancel(comp, "not enough ammo to swap")
+			return nil
+		case err != nil:
 			return err
 		}
 		ammoID := world.Components.RawID.Get(ammoEntity).ID
