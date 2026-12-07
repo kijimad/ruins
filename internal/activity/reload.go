@@ -69,7 +69,7 @@ func (rb *ReloadBehavior) Validate(_ *gc.Activity, actor ecs.Entity, world w.Wor
 		return &UserError{Msg: query.T(world, "reload is not needed")}
 	}
 
-	_, err = selectAmmo(world, fire)
+	_, err = selectAmmo(world, actor, fire)
 	switch {
 	case errors.Is(err, errNoAmmo):
 		return &UserError{Msg: query.T(world, "no ammo")}
@@ -82,8 +82,8 @@ func (rb *ReloadBehavior) Validate(_ *gc.Activity, actor ecs.Entity, world w.Wor
 
 // selectAmmo は装填に使う弾薬を選ぶ。装填中と同じ弾種を優先する。別の弾種は残弾を戻して入れ替えるので、
 // 入れ替えで装弾数が減らないよう、残弾より多く詰められるときだけ選ぶ
-func selectAmmo(world w.World, fire *gc.Fire) (ecs.Entity, error) {
-	ammo, found := query.FindAmmoInInventory(world, fire.AmmoTag, fire.LoadedAmmo)
+func selectAmmo(world w.World, actor ecs.Entity, fire *gc.Fire) (ecs.Entity, error) {
+	ammo, found := query.FindAmmoInInventory(world, actor, fire.AmmoTag, fire.LoadedAmmo)
 	if !found {
 		return gc.InvalidEntity, errNoAmmo
 	}
@@ -122,7 +122,7 @@ func (rb *ReloadBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 
 	// 工数が目標に達したら装填完了
 	if comp.Progress.Current >= comp.Progress.Max {
-		ammoEntity, err := selectAmmo(world, fire)
+		ammoEntity, err := selectAmmo(world, actor, fire)
 		if errors.Is(err, errNoAmmo) || errors.Is(err, errNotEnoughAmmoToSwap) {
 			Cancel(comp, "ran out of ammo")
 			return nil
@@ -134,8 +134,8 @@ func (rb *ReloadBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 
 		// 修正値はマガジンに1種類分しか持てないので、別の種類を装填する前に残弾をバックパックへ戻す
 		if fire.Magazine > 0 && ammoID != fire.LoadedAmmo {
-			if _, err := lifecycle.SpawnBackpackItem(world, fire.LoadedAmmo, fire.Magazine); err != nil {
-				return fmt.Errorf("failed to unload ammo: %w", err)
+			if _, err := lifecycle.SpawnItemInBackpack(world, fire.LoadedAmmo, fire.Magazine, actor); err != nil {
+				return fmt.Errorf("failed to unload %d rounds of %q: %w", fire.Magazine, fire.LoadedAmmo, err)
 			}
 			gamelog.New(query.GetGameLog(world)).
 				Markup(query.T(world, "unloaded %d rounds", fire.Magazine)).

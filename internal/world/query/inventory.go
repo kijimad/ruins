@@ -34,10 +34,10 @@ func partlyUsed(world w.World, entity ecs.Entity) bool {
 	return charge.Current < charge.Max
 }
 
-// FindAmmoInInventory は口径タグでバックパック内の弾薬アイテムを検索する。
+// FindAmmoInInventory は口径タグで owner のバックパック内の弾薬アイテムを検索する。
 // raw id が preferID の弾薬があればそれを返し、無ければ口径の合う弾薬のうち一番多い弾種を返す。
 // 数が同じなら先に見つかった弾種を返す。弾種を raw id で見分けるので、RawID を持たない弾薬は対象にしない
-func FindAmmoInInventory(world w.World, ammoTag rawschema.AmmoKindId, preferID string) (ecs.Entity, bool) {
+func FindAmmoInInventory(world w.World, owner ecs.Entity, ammoTag rawschema.AmmoKindId, preferID string) (ecs.Entity, bool) {
 	type candidate struct {
 		entity ecs.Entity
 		count  int
@@ -47,7 +47,7 @@ func FindAmmoInInventory(world w.World, ammoTag rawschema.AmmoKindId, preferID s
 	q := ecs.NewFilter3[gc.LocationInBackpack, gc.Ammo, gc.RawID](world.ECS).Query()
 	for q.Next() {
 		entity := q.Entity()
-		if world.Components.Ammo.Get(entity).AmmoTag != ammoTag {
+		if world.Components.LocationInBackpack.Get(entity).Owner != owner || world.Components.Ammo.Get(entity).AmmoTag != ammoTag {
 			continue
 		}
 		id := world.Components.RawID.Get(entity).ID

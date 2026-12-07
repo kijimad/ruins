@@ -212,6 +212,15 @@ func SpawnBackpackItem(world w.World, name string, count int) (ecs.Entity, error
 	if err != nil {
 		return gc.InvalidEntity, fmt.Errorf("failed to spawn backpack item: %w", err)
 	}
+	return SpawnItemInBackpack(world, name, count, playerEntity)
+}
+
+// SpawnItemInBackpack は owner のバックパック内にアイテムを count 個生成する。戻り値は SpawnBackpackItem と同じく
+// スタック代表としての1個
+func SpawnItemInBackpack(world w.World, name string, count int, owner ecs.Entity) (ecs.Entity, error) {
+	if count <= 0 {
+		return gc.InvalidEntity, fmt.Errorf("%w: %d", errNonPositiveCount, count)
+	}
 
 	last := gc.InvalidEntity
 	for range count {
@@ -219,7 +228,7 @@ func SpawnBackpackItem(world w.World, name string, count int) (ecs.Entity, error
 		if err != nil {
 			return gc.InvalidEntity, err
 		}
-		if err := MoveToBackpack(world, item, playerEntity); err != nil {
+		if err := MoveToBackpack(world, item, owner); err != nil {
 			return item, fmt.Errorf("failed to move to backpack: %w", err)
 		}
 		last = item

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/mlange-42/ark/ecs"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -240,10 +241,10 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		assert.Equal(t, "9mm_hp", fire.LoadedAmmo)
 		assert.Equal(t, -5, fire.LoadedAccuracyBonus)
 		assert.Equal(t, 3, fire.LoadedDamageBonus)
-		ap, found := query.FindAmmoInInventory(world, "9mm", "9mm_ap")
+		ap, found := query.FindAmmoInInventory(world, player, "9mm", "9mm_ap")
 		require.True(t, found)
 		assert.Equal(t, 10, query.GetEntityCount(world, ap))
-		hp, found := query.FindAmmoInInventory(world, "9mm", "9mm_hp")
+		hp, found := query.FindAmmoInInventory(world, player, "9mm", "9mm_hp")
 		require.True(t, found)
 		assert.Equal(t, 7, query.GetEntityCount(world, hp))
 	})
@@ -313,10 +314,47 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
 		assert.Equal(t, 6, fire.Magazine)
 		assert.Equal(t, "9mm_ap", fire.LoadedAmmo)
-		ammo, found := query.FindAmmoInInventory(world, "9mm", "9mm_hp")
-		require.True(t, found)
-		assert.Equal(t, "9mm_ap", world.Components.RawID.Get(ammo).ID, "9mm_hp はバックパックに戻らない")
-		assert.Equal(t, 4, query.GetEntityCount(world, ammo))
+		var ids []string
+		q := ecs.NewFilter3[gc.LocationInBackpack, gc.Ammo, gc.RawID](world.ECS).Query()
+		for q.Next() {
+			ids = append(ids, world.Components.RawID.Get(q.Entity()).ID)
+		}
+		assert.Equal(t, []string{"9mm_ap", "9mm_ap", "9mm_ap", "9mm_ap"}, ids, "9mm_hp はバックパックに戻らない")
+	})
+
+	t.Run("装填の途中で入れ替えられるだけの弾薬が無くなれば取り消す", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		require.NoError(t, err)
+		we, err := lifecycle.SpawnBackpackItem(world, "handgun", 1)
+		require.NoError(t, err)
+		lifecycle.MoveToEquip(world, we, player, gc.SlotHand1)
+		query.GetHandSelection(world).Slot = gc.SlotHand1
+
+		fire := world.Components.Fire.Get(we)
+		fire.Magazine = 3
+		fire.LoadedAmmo = "9mm_hp"
+		ap, err := lifecycle.SpawnBackpackItem(world, "9mm_ap", 10)
+		require.NoError(t, err)
+
+		ra := &ReloadBehavior{}
+		comp := NewReloadActivity(player, world)
+		require.NoError(t, ra.Validate(comp, player, world))
+		require.NoError(t, ra.Start(comp, player, world))
+		require.NoError(t, lifecycle.ChangeItemCount(world, ap, -8))
+		for range comp.Progress.Max + 1 {
+			if comp.State != gc.ActivityStateRunning {
+				break
+			}
+			require.NoError(t, ra.DoTurn(comp, player, world))
+		}
+
+		assert.Equal(t, gc.ActivityStateCanceled, comp.State)
+		assert.Equal(t, i18n.Msgid("ran out of ammo"), comp.CancelReason)
+		assert.Equal(t, 3, fire.Magazine)
+		assert.Equal(t, "9mm_hp", fire.LoadedAmmo)
 	})
 
 	t.Run("残弾と別の種類しか無ければ残弾を戻して入れ替える", func(t *testing.T) {
@@ -351,10 +389,10 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		assert.Equal(t, "9mm_ap", fire.LoadedAmmo)
 		assert.Equal(t, 5, fire.LoadedAccuracyBonus)
 		assert.Equal(t, -2, fire.LoadedDamageBonus)
-		ap, found := query.FindAmmoInInventory(world, "9mm", "9mm_ap")
+		ap, found := query.FindAmmoInInventory(world, player, "9mm", "9mm_ap")
 		require.True(t, found)
 		assert.Equal(t, 4, query.GetEntityCount(world, ap))
-		hp, found := query.FindAmmoInInventory(world, "9mm", "9mm_hp")
+		hp, found := query.FindAmmoInInventory(world, player, "9mm", "9mm_hp")
 		require.True(t, found)
 		assert.Equal(t, "9mm_hp", world.Components.RawID.Get(hp).ID)
 		assert.Equal(t, 3, query.GetEntityCount(world, hp), "戻した残弾はバックパックに入る")
