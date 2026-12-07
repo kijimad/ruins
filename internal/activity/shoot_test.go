@@ -245,6 +245,7 @@ func TestShootBehavior_DoTurn(t *testing.T) {
 		comp.Params = &gc.ShootParams{Target: enemy}
 
 		require.NoError(t, sa.DoTurn(comp, player, world))
+		fire = world.Components.Fire.Get(weaponEntity)
 		assert.Equal(t, 0, fire.Magazine)
 		assert.Empty(t, fire.LoadedAmmo)
 		assert.Zero(t, fire.LoadedAccuracyBonus)
