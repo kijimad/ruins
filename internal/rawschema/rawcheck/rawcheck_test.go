@@ -121,7 +121,7 @@ func TestValidate_スイッチを持つアイテムは近接攻撃も射撃も�
 	}{
 		{name: "近接攻撃を書くと落ちる", attack: func(item, ref *rawschema.Item) { item.Melee = ref.Melee }, want: []string{"items.1.meleeAbsent"}},
 		{name: "射撃を書くと落ちる", attack: func(item, _ *rawschema.Item) {
-			item.Fire = &rawschema.Fire{Accuracy: 100, Damage: 1, AttackCount: 1, AttackCategory: rawschema.AttackCategoryFist, Cost: 1, Element: rawschema.ElementNONE, TargetGroup: rawschema.TargetGroupENEMY, TargetNum: rawschema.SINGLE, MagazineSize: 1, ReloadEffort: 1}
+			item.Fire = &rawschema.Fire{Accuracy: 100, Damage: 1, AttackCount: 1, AttackCategory: rawschema.AttackCategoryFist, Cost: 1, Element: rawschema.ElementNONE, TargetGroup: rawschema.TargetGroupENEMY, TargetNum: rawschema.SINGLE}
 		}, want: []string{"items.1.fireAbsent"}},
 	}
 	for _, tt := range tests {
@@ -151,7 +151,7 @@ func TestValidate_スイッチを持つアイテムは近接攻撃も射撃も�
 func TestValidate_武器と道具のアイテムは残量を持つ(t *testing.T) {
 	t.Parallel()
 	melee := rawschema.Melee{Accuracy: 100, Damage: 1, AttackCount: 1, AttackCategory: rawschema.AttackCategoryFist, Element: rawschema.ElementNONE, TargetGroup: rawschema.TargetGroupENEMY, TargetNum: rawschema.SINGLE}
-	fire := rawschema.Fire{Accuracy: 100, Damage: 1, AttackCount: 1, AttackCategory: rawschema.AttackCategoryHandgun, Element: rawschema.ElementNONE, TargetGroup: rawschema.TargetGroupENEMY, TargetNum: rawschema.SINGLE, Cost: 100, MagazineSize: 1, ReloadEffort: 1}
+	fire := rawschema.Fire{Accuracy: 100, Damage: 1, AttackCount: 1, AttackCategory: rawschema.AttackCategoryHandgun, Element: rawschema.ElementNONE, TargetGroup: rawschema.TargetGroupENEMY, TargetNum: rawschema.SINGLE, Cost: 100}
 	tool := rawschema.Tool{Categories: []rawschema.ToolCategoryId{"mining"}, Grade: 1}
 	tests := []struct {
 		name string

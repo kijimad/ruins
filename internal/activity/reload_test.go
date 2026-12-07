@@ -207,6 +207,36 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		assert.Equal(t, "9mm_fmj", fire.LoadedAmmo)
 	})
 
+	t.Run("弓は矢を装填する", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		require.NoError(t, err)
+		we, err := lifecycle.SpawnBackpackItem(world, "hunter_bow", 1)
+		require.NoError(t, err)
+		lifecycle.MoveToEquip(world, we, player, gc.SlotHand1)
+		query.GetHandSelection(world).Slot = gc.SlotHand1
+		_, err = lifecycle.SpawnBackpackItem(world, "iron_arrow", 3)
+		require.NoError(t, err)
+
+		ra := &ReloadBehavior{}
+		comp := NewReloadActivity(player, world)
+		require.NoError(t, ra.Validate(comp, player, world))
+		require.NoError(t, ra.Start(comp, player, world))
+		for range comp.Progress.Max + 1 {
+			if comp.State == gc.ActivityStateCompleted {
+				break
+			}
+			require.NoError(t, ra.DoTurn(comp, player, world))
+		}
+
+		fire := world.Components.Fire.Get(we)
+		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
+		assert.Equal(t, 1, fire.Magazine)
+		assert.Equal(t, "iron_arrow", fire.LoadedAmmo)
+	})
+
 	t.Run("残弾と同じ種類が手元にあればそれで補充する", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)

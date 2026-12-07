@@ -322,7 +322,7 @@ func (ShootMode) unavailable(world w.World, playerEntity ecs.Entity) string {
 	if !ok || !world.Components.Fire.Has(weapon) {
 		return query.T(world, "No ranged weapon equipped")
 	}
-	if world.Components.Fire.Get(weapon).Magazine <= 0 {
+	if fire := world.Components.Fire.Get(weapon); fire.UsesAmmo() && fire.Magazine <= 0 {
 		return query.T(world, "Not loaded")
 	}
 	return ""
@@ -339,5 +339,12 @@ func (ShootMode) drawSource(world w.World, playerEntity ecs.Entity, drawText fun
 	}
 	fire := world.Components.Fire.Get(weapon)
 	drawText(fmt.Sprintf("%s: %s", query.T(world, "Weapon"), query.GetEntityName(weapon, world)))
-	drawText(fmt.Sprintf("%s: %d/%d", query.T(world, "Ammo"), fire.Magazine, fire.MagazineSize))
+	if !fire.UsesAmmo() {
+		return
+	}
+	ammo := fmt.Sprintf("%s: %d/%d", query.T(world, "Ammo"), fire.Magazine, fire.MagazineSize)
+	if fire.LoadedAmmo != "" {
+		ammo += " " + query.LoadedAmmoName(world, fire)
+	}
+	drawText(ammo)
 }

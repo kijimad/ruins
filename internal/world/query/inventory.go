@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
@@ -74,6 +75,11 @@ func FindAmmoInInventory(world w.World, owner ecs.Entity, ammoTag rawschema.Ammo
 		return gc.InvalidEntity, false
 	}
 	return best.entity, true
+}
+
+// LoadedAmmoName は武器に装填中の弾薬の表示名を返す
+func LoadedAmmoName(world w.World, fire *gc.Fire) string {
+	return T(world, raw.ItemName(world.Resources.RawMaster, fire.LoadedAmmo))
 }
 
 // FireStarterOf は owner が着火に使う火種を返す。残量を持たない物、オフの物、オンの物の順に選び、

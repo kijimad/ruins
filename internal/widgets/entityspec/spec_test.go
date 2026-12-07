@@ -80,6 +80,26 @@ func TestUpdateSpec_マガジンのある火器は弾数と射程を表示する
 	}, labels)
 }
 
+func TestUpdateSpec_装填中の弾があれば弾数の下に名前を出す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	e := world.ECS.NewEntity()
+	world.Components.Fire.Add(e, &gc.Fire{
+		Accuracy: 70, Damage: 30, AttackCount: 1,
+		Element: rawschema.ElementNONE, AttackCategory: rawschema.AttackCategoryRifle, Cost: 150,
+		Magazine: 3, MagazineSize: 5, ReloadEffort: 20, LoadedAmmo: "9mm_hp",
+	})
+
+	labels := uicore.CollectLabels(entityspec.BuildSpecPanel(entityspec.SpecRows(world, e), nil))
+
+	assert.Equal(t, []string{
+		query.AttackTypeName(world, rawschema.AttackCategoryRifle),
+		"Attack power", "30", "Accuracy", "70", "Hits", "1", "Attack cost", "150",
+		"Optimal range", "8", "Max range", "16", "Magazine", "3/5", "Loaded ammo", "9mm HP", "Reload", "20",
+	}, labels)
+}
+
 func TestUpdateSpec_マガジンサイズ0の火器は弾数を表示しない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

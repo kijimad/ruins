@@ -10,6 +10,9 @@
 [[ammoKinds]]
   id = "energy_cell"
 
+[[ammoKinds]]
+  id = "arrow"
+
 [[attackTypes]]
   accuracy = "sword_accuracy"
   damage = "sword_damage"
@@ -11619,16 +11622,17 @@
     max = 500
   [items.fire]
     accuracy = 90
-    ammoTag = "shell"
     attackCategory = "cannon"
     attackCount = 1
     cost = 6
     damage = 34
     element = "NONE"
-    magazineSize = 1
-    reloadEffort = 40
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
+    [items.fire.magazine]
+      ammoTag = "shell"
+      reloadEffort = 40
+      size = 1
   [items.melee]
     accuracy = 75
     attackCategory = "fist"
@@ -11652,16 +11656,17 @@
     max = 500
   [items.fire]
     accuracy = 90
-    ammoTag = "shell"
     attackCategory = "cannon"
     attackCount = 4
     cost = 5
     damage = 8
     element = "NONE"
-    magazineSize = 1
-    reloadEffort = 40
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
+    [items.fire.magazine]
+      ammoTag = "shell"
+      reloadEffort = 40
+      size = 1
   [items.melee]
     accuracy = 75
     attackCategory = "fist"
@@ -11685,16 +11690,17 @@
     max = 500
   [items.fire]
     accuracy = 85
-    ammoTag = "shell"
     attackCategory = "cannon"
     attackCount = 1
     cost = 6
     damage = 34
     element = "NONE"
-    magazineSize = 1
-    reloadEffort = 40
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
+    [items.fire.magazine]
+      ammoTag = "shell"
+      reloadEffort = 40
+      size = 1
   [items.melee]
     accuracy = 80
     attackCategory = "fist"
@@ -11718,16 +11724,17 @@
     max = 500
   [items.fire]
     accuracy = 95
-    ammoTag = "9mm"
     attackCategory = "handgun"
     attackCount = 1
     cost = 2
     damage = 14
     element = "NONE"
-    magazineSize = 6
-    reloadEffort = 20
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
+    [items.fire.magazine]
+      ammoTag = "9mm"
+      reloadEffort = 20
+      size = 6
   [items.melee]
     accuracy = 90
     attackCategory = "fist"
@@ -11751,16 +11758,17 @@
     max = 500
   [items.fire]
     accuracy = 90
-    ammoTag = "energy_cell"
     attackCategory = "handgun"
     attackCount = 1
     cost = 3
     damage = 20
     element = "PHOTON"
-    magazineSize = 6
-    reloadEffort = 20
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
+    [items.fire.magazine]
+      ammoTag = "energy_cell"
+      reloadEffort = 20
+      size = 6
   [items.melee]
     accuracy = 90
     attackCategory = "fist"
@@ -11784,16 +11792,17 @@
     max = 500
   [items.fire]
     accuracy = 80
-    ammoTag = "rifle"
     attackCategory = "rifle"
     attackCount = 1
     cost = 3
     damage = 25
     element = "CHILL"
-    magazineSize = 10
-    reloadEffort = 30
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
+    [items.fire.magazine]
+      ammoTag = "rifle"
+      reloadEffort = 30
+      size = 10
   [items.melee]
     accuracy = 85
     attackCategory = "fist"
@@ -11817,16 +11826,17 @@
     max = 500
   [items.fire]
     accuracy = 80
-    ammoTag = "shell"
     attackCategory = "cannon"
     attackCount = 1
     cost = 4
     damage = 14
     element = "NONE"
-    magazineSize = 1
-    reloadEffort = 40
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
+    [items.fire.magazine]
+      ammoTag = "shell"
+      reloadEffort = 40
+      size = 1
   [items.melee]
     accuracy = 85
     attackCategory = "fist"
@@ -11850,16 +11860,17 @@
     max = 500
   [items.fire]
     accuracy = 75
-    ammoTag = "shell"
     attackCategory = "cannon"
     attackCount = 3
     cost = 5
     damage = 12
     element = "NONE"
-    magazineSize = 1
-    reloadEffort = 40
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
+    [items.fire.magazine]
+      ammoTag = "shell"
+      reloadEffort = 40
+      size = 1
   [items.melee]
     accuracy = 85
     attackCategory = "fist"
@@ -11883,16 +11894,17 @@
     max = 500
   [items.fire]
     accuracy = 80
-    ammoTag = "rifle"
     attackCategory = "rifle"
     attackCount = 1
     cost = 3
     damage = 26
     element = "THUNDER"
-    magazineSize = 10
-    reloadEffort = 30
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
+    [items.fire.magazine]
+      ammoTag = "rifle"
+      reloadEffort = 30
+      size = 10
   [items.melee]
     accuracy = 85
     attackCategory = "fist"
@@ -11921,8 +11933,6 @@
     cost = 2
     damage = 7
     element = "NONE"
-    magazineSize = 1
-    reloadEffort = 1
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
 
@@ -11944,8 +11954,6 @@
     cost = 2
     damage = 4
     element = "NONE"
-    magazineSize = 1
-    reloadEffort = 1
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
 
@@ -11967,8 +11975,6 @@
     cost = 3
     damage = 16
     element = "NONE"
-    magazineSize = 1
-    reloadEffort = 1
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
 
@@ -11990,10 +11996,12 @@
     cost = 2
     damage = 12
     element = "NONE"
-    magazineSize = 1
-    reloadEffort = 1
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
+    [items.fire.magazine]
+      ammoTag = "arrow"
+      reloadEffort = 1
+      size = 1
 
 [[items]]
   description = "An iron crossbow, more powerful than a bow but slow to reload."
@@ -12013,10 +12021,12 @@
     cost = 3
     damage = 16
     element = "NONE"
-    magazineSize = 1
-    reloadEffort = 1
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
+    [items.fire.magazine]
+      ammoTag = "arrow"
+      reloadEffort = 1
+      size = 1
 
 [[items]]
   description = "A ring-shaped weapon hurled with a spin."
@@ -12036,8 +12046,6 @@
     cost = 2
     damage = 6
     element = "NONE"
-    magazineSize = 1
-    reloadEffort = 1
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
 
@@ -16598,6 +16606,7 @@
   weight = "30 g"
   [items.ammo]
     accuracyBonus = -5
+    ammoTag = "arrow"
     damageBonus = -1
 
 [[items]]
@@ -16611,6 +16620,7 @@
   weight = "50 g"
   [items.ammo]
     accuracyBonus = 0
+    ammoTag = "arrow"
     damageBonus = 2
 
 [[items]]
@@ -16624,6 +16634,7 @@
   weight = "50 g"
   [items.ammo]
     accuracyBonus = 0
+    ammoTag = "arrow"
     damageBonus = 2
 
 [[items]]
@@ -16637,6 +16648,7 @@
   weight = "50 g"
   [items.ammo]
     accuracyBonus = 0
+    ammoTag = "arrow"
     damageBonus = 3
 
 [[items]]
@@ -16664,6 +16676,7 @@
   weight = "50 g"
   [items.ammo]
     accuracyBonus = 5
+    ammoTag = "arrow"
     damageBonus = 4
 
 [[items]]
@@ -16677,6 +16690,7 @@
   weight = "30 g"
   [items.ammo]
     accuracyBonus = 0
+    ammoTag = "arrow"
     damageBonus = 0
 
 [[items]]
@@ -19507,8 +19521,6 @@
     cost = 2
     damage = 14
     element = "FIRE"
-    magazineSize = 6
-    reloadEffort = 15
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
 
@@ -19529,8 +19541,6 @@
     cost = 2
     damage = 13
     element = "CHILL"
-    magazineSize = 1
-    reloadEffort = 2
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
 
@@ -19683,10 +19693,12 @@
     cost = 2
     damage = 14
     element = "PHOTON"
-    magazineSize = 1
-    reloadEffort = 2
     targetGroup = "ENEMY"
     targetNum = "SINGLE"
+    [items.fire.magazine]
+      ammoTag = "arrow"
+      reloadEffort = 2
+      size = 1
 
 [[items]]
   description = "todo: applies sleep. Status-ailment schema is not implemented yet, so it currently deals non-elemental damage only."

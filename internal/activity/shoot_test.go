@@ -251,6 +251,25 @@ func TestShootBehavior_DoTurn(t *testing.T) {
 		assert.Zero(t, fire.LoadedDamageBonus)
 	})
 
+	t.Run("弾倉を持たない武器は弾無しで撃ち残量だけが減る", func(t *testing.T) {
+		t.Parallel()
+		world, player, enemy, _ := setupShootingWorld(t)
+		staff, err := lifecycle.SpawnBackpackItem(world, "crystal_staff", 1)
+		require.NoError(t, err)
+		lifecycle.MoveToEquip(world, staff, player, gc.SlotHand1)
+		chargeBefore := world.Components.Charge.Get(staff).Current
+
+		sa := &ShootBehavior{}
+		comp := NewActivity(gc.BehaviorShoot, 0)
+		comp.Params = &gc.ShootParams{Target: enemy}
+
+		require.NoError(t, sa.Validate(comp, player, world))
+		require.NoError(t, sa.DoTurn(comp, player, world))
+		assert.Equal(t, 0, world.Components.Fire.Get(staff).Magazine)
+		assert.Equal(t, chargeBefore-1, world.Components.Charge.Get(staff).Current)
+		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
+	})
+
 	t.Run("最後の1発で銃が壊れても撃ち終える", func(t *testing.T) {
 		t.Parallel()
 		world, player, enemy, weaponEntity := setupShootingWorld(t)

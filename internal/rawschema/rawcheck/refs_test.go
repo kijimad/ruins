@@ -178,8 +178,11 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"タイルの植生", func(r *rawschema.Raws) { (*r.Tiles)[1].Foliage = new("none") }, "tiles.1.foliage_ref"},
 		{"分解の道具の分類", func(r *rawschema.Raws) { (*r.Props)[0].Disassembly.ToolCategory = new("none") }, "props.0.disassembly.toolCategory_ref"},
 		{"弾の口径", func(r *rawschema.Raws) {
-			(*r.Items)[0].Ammo = &rawschema.Ammo{AmmoTag: new("none"), DamageBonus: 1, AccuracyBonus: 1}
+			(*r.Items)[0].Ammo = &rawschema.Ammo{AmmoTag: "none", DamageBonus: 1, AccuracyBonus: 1}
 		}, "items.0.ammo.ammoTag_ref"},
+		{"弾倉の口径", func(r *rawschema.Raws) {
+			(*r.Items)[0].Fire = &rawschema.Fire{Accuracy: 100, Damage: 1, AttackCount: 1, AttackCategory: rawschema.AttackCategoryHandgun, Element: rawschema.ElementNONE, TargetGroup: rawschema.TargetGroupENEMY, TargetNum: rawschema.SINGLE, Cost: 100, Magazine: &rawschema.Magazine{Size: 1, ReloadEffort: 1, AmmoTag: "none"}}
+		}, "items.0.fire.magazine.ammoTag_ref"},
 		{"施設の敵テーブル", func(r *rawschema.Raws) { (*r.Facilities)[0].EnemyTable = "none" }, "facilities.0.enemyTable_ref"},
 		{"リージョンの目印の施設", func(r *rawschema.Raws) { (*r.Regions)[0].Landmarks[0].Landmark = "none" }, "regions.0.landmarks.0.landmark_ref"},
 		{"リージョンの区域", func(r *rawschema.Raws) { (*r.Regions)[0].Districts[0] = "none" }, "regions.0.districts_ref.0"},

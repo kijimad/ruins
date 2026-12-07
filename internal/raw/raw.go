@@ -193,13 +193,9 @@ func parseMelee(m *rawschema.Melee) *gc.Melee {
 	}
 }
 
-// parseFire はrawschema.Fireからgc.Fireを生成する
+// parseFire はrawschema.Fireからgc.Fireを生成する。弾倉を書かない武器は MagazineSize が0になり、弾を使わない
 func parseFire(f *rawschema.Fire) *gc.Fire {
-	var ammoTag rawschema.AmmoKindId
-	if f.AmmoTag != nil {
-		ammoTag = *f.AmmoTag
-	}
-	return &gc.Fire{
+	fire := &gc.Fire{
 		Accuracy:       f.Accuracy,
 		Damage:         f.Damage,
 		AttackCount:    f.AttackCount,
@@ -207,10 +203,13 @@ func parseFire(f *rawschema.Fire) *gc.Fire {
 		AttackCategory: f.AttackCategory,
 		Cost:           f.Cost,
 		TargetType:     parseTargetType(f.TargetGroup, f.TargetNum),
-		MagazineSize:   f.MagazineSize,
-		ReloadEffort:   f.ReloadEffort,
-		AmmoTag:        ammoTag,
 	}
+	if f.Magazine != nil {
+		fire.MagazineSize = f.Magazine.Size
+		fire.ReloadEffort = f.Magazine.ReloadEffort
+		fire.AmmoTag = f.Magazine.AmmoTag
+	}
+	return fire
 }
 
 // newProvidesHealingFromAPI はrawschema.ProvidesHealingからProvidesHealingコンポーネントを生成する
@@ -303,12 +302,8 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	}
 
 	if item.Ammo != nil {
-		var ammoAmmoTag rawschema.AmmoKindId
-		if item.Ammo.AmmoTag != nil {
-			ammoAmmoTag = *item.Ammo.AmmoTag
-		}
 		entitySpec.Ammo = &gc.Ammo{
-			AmmoTag:       ammoAmmoTag,
+			AmmoTag:       item.Ammo.AmmoTag,
 			DamageBonus:   item.Ammo.DamageBonus,
 			AccuracyBonus: item.Ammo.AccuracyBonus,
 		}

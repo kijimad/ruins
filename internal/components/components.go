@@ -328,6 +328,9 @@ type Fire struct {
 	LoadedAmmo          string               // 装填中の弾薬の raw id。リロード時に設定され、撃ち切ると空に戻る。Magazine が正なら必ず設定する
 }
 
+// UsesAmmo は弾を込めて撃つ武器かを返す。弾倉を持たない武器は弾を使わず、撃つたびに残量だけが減る
+func (f *Fire) UsesAmmo() bool { return f.MagazineSize > 0 }
+
 // GetAccuracy はAttackerの実装
 func (f *Fire) GetAccuracy() int { return f.Accuracy }
 

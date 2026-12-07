@@ -702,6 +702,9 @@ msgstr "射程長"
 msgid "Magazine"
 msgstr "弾数"
 
+msgid "Loaded ammo"
+msgstr "装填中の弾"
+
 msgid "Reload"
 msgstr "装填"
 
