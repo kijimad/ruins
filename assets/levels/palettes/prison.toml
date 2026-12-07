@@ -105,10 +105,6 @@ id = "bench"
 tile = "ground"
 id = "table"
 
-[palette.props."V"]
-tile = "ground"
-id = "vaulting_box"
-
 [palette.props."q"]
 tile = "ground"
 id = "old_lamp"
