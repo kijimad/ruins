@@ -325,7 +325,7 @@ type Fire struct {
 	AmmoTag             rawschema.AmmoKindId // 使用する弾薬の口径タグ。Ammoコンポーネントの AmmoTag とマッチする
 	LoadedDamageBonus   int                  // 装填中の弾薬によるダメージ修正値。リロード時に設定される
 	LoadedAccuracyBonus int                  // 装填中の弾薬による命中修正値。リロード時に設定される
-	LoadedAmmo          string               // 装填中の弾薬の raw id。リロード時に設定される
+	LoadedAmmo          string               // 装填中の弾薬の raw id。リロード時に設定される。Magazine が正なら必ず設定する
 }
 
 // GetAccuracy はAttackerの実装

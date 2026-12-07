@@ -121,7 +121,27 @@ func TestFindAmmoInInventory_優先する種類があればそれを返す(t *te
 
 	got, found = query.FindAmmoInInventory(world, "9mm", "9mm_jhp")
 	assert.True(t, found)
-	assert.Equal(t, ammos[0], got, "優先する種類が無ければ口径の合う最初の弾薬を返す")
+	assert.Equal(t, ammos[0], got, "優先する種類が無く数も同じなら先に見つかった弾種を返す")
+}
+
+func TestFindAmmoInInventory_優先する種類が無ければ一番多い弾種を返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	owner := world.ECS.NewEntity()
+	ids := []string{"9mm_ap", "9mm_fmj", "9mm_fmj"}
+	ammos := make([]ecs.Entity, 0, len(ids))
+	for _, id := range ids {
+		ammo := world.ECS.NewEntity()
+		world.Components.LocationInBackpack.Add(ammo, &gc.LocationInBackpack{Owner: owner})
+		world.Components.Ammo.Add(ammo, &gc.Ammo{AmmoTag: "9mm"})
+		world.Components.RawID.Add(ammo, &gc.RawID{ID: id})
+		ammos = append(ammos, ammo)
+	}
+
+	got, found := query.FindAmmoInInventory(world, "9mm", "9mm_hp")
+	assert.True(t, found)
+	assert.Equal(t, ammos[1], got)
 }
 
 func TestFindStackInInventory_使いかけの物は選ばず新品を返す(t *testing.T) {

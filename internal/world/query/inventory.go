@@ -35,25 +35,44 @@ func partlyUsed(world w.World, entity ecs.Entity) bool {
 }
 
 // FindAmmoInInventory は口径タグでバックパック内の弾薬アイテムを検索する。
-// raw id が preferID の弾薬があればそれを返し、無ければ口径の合う最初の弾薬を返す。
-// 弾種を raw id で見分けるので、RawID を持たない弾薬は対象にしない
+// raw id が preferID の弾薬があればそれを返し、無ければ口径の合う弾薬のうち一番多い弾種を返す。
+// 数が同じなら先に見つかった弾種を返す。弾種を raw id で見分けるので、RawID を持たない弾薬は対象にしない
 func FindAmmoInInventory(world w.World, ammoTag rawschema.AmmoKindId, preferID string) (ecs.Entity, bool) {
-	found := gc.InvalidEntity
+	type candidate struct {
+		entity ecs.Entity
+		count  int
+	}
+	var order []string
+	candidates := map[string]*candidate{}
 	q := ecs.NewFilter3[gc.LocationInBackpack, gc.Ammo, gc.RawID](world.ECS).Query()
 	for q.Next() {
 		entity := q.Entity()
 		if world.Components.Ammo.Get(entity).AmmoTag != ammoTag {
 			continue
 		}
-		if world.Components.RawID.Get(entity).ID == preferID {
+		id := world.Components.RawID.Get(entity).ID
+		if id == preferID {
 			q.Close()
 			return entity, true
 		}
-		if found == gc.InvalidEntity {
-			found = entity
+		c, ok := candidates[id]
+		if !ok {
+			c = &candidate{entity: entity}
+			candidates[id] = c
+			order = append(order, id)
+		}
+		c.count++
+	}
+	var best *candidate
+	for _, id := range order {
+		if best == nil || candidates[id].count > best.count {
+			best = candidates[id]
 		}
 	}
-	return found, found != gc.InvalidEntity
+	if best == nil {
+		return gc.InvalidEntity, false
+	}
+	return best.entity, true
 }
 
 // FireStarterOf は owner が着火に使う火種を返す。残量を持たない物、オフの物、オンの物の順に選び、
