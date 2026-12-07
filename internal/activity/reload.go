@@ -85,7 +85,7 @@ func (rb *ReloadBehavior) Validate(_ *gc.Activity, actor ecs.Entity, world w.Wor
 	return nil
 }
 
-// selectAmmo は装填に使う弾薬を選ぶ。残弾があれば同じ弾種を優先し、空なら一番多い弾種を選ぶ。
+// selectAmmo は装填に使う弾薬を選ぶ。残弾があり同じ弾種が手元にあればそれを選び、無ければ一番多い弾種を選ぶ。
 // 別の弾種は残弾を戻して入れ替えるので、入れ替えで装弾数が減らないよう、入れ替え後の装弾数が今の残弾を超えるときだけ選ぶ
 func selectAmmo(world w.World, actor ecs.Entity, fire *gc.Fire) (ecs.Entity, error) {
 	prefer := ""
