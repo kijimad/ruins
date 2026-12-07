@@ -83,7 +83,7 @@ func (rb *ReloadBehavior) Validate(_ *gc.Activity, actor ecs.Entity, world w.Wor
 }
 
 // selectAmmo は装填に使う弾薬を選ぶ。残弾があれば同じ弾種を優先し、空なら一番多い弾種を選ぶ。
-// 別の弾種は残弾を戻して入れ替えるので、入れ替えで装弾数が減らないよう、残弾より多く詰められるときだけ選ぶ
+// 別の弾種は残弾を戻して入れ替えるので、入れ替えで装弾数が減らないよう、入れ替え後の装弾数が今の残弾を超えるときだけ選ぶ
 func selectAmmo(world w.World, actor ecs.Entity, fire *gc.Fire) (ecs.Entity, error) {
 	prefer := ""
 	if fire.Magazine > 0 {
@@ -143,11 +143,13 @@ func (rb *ReloadBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 
 		// 修正値はマガジンに1種類分しか持てないので、別の種類を装填する前に残弾をバックパックへ戻す
 		if fire.Magazine > 0 && ammoID != fire.LoadedAmmo {
-			if _, err := lifecycle.SpawnItemInBackpack(world, fire.LoadedAmmo, fire.Magazine, actor); err != nil {
+			unloaded, err := lifecycle.SpawnItemInBackpack(world, fire.LoadedAmmo, fire.Magazine, actor)
+			if err != nil {
 				return fmt.Errorf("failed to unload %d rounds of %q: %w", fire.Magazine, fire.LoadedAmmo, err)
 			}
+			formattedName := query.FormatNameCount(query.GetEntityName(unloaded, world), fire.Magazine)
 			gamelog.New(query.GetGameLog(world)).
-				Markup(query.T(world, "unloaded %d rounds", fire.Magazine)).
+				Markup(query.T(world, "Unloaded %s.", gamelog.Tag("item", formattedName))).
 				Log()
 			fire.Magazine = 0
 		}
