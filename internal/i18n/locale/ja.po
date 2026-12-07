@@ -1608,6 +1608,12 @@ msgstr "装填を開始した"
 msgid "reload complete (%d/%d)"
 msgstr "装填完了（%d/%d）"
 
+msgid "unloaded %d rounds"
+msgstr "残弾%d発を外した"
+
+msgid "not enough ammo to swap"
+msgstr "入れ替えられるだけの弾薬がない"
+
 msgid "interrupted reloading"
 msgstr "装填を中断した"
 

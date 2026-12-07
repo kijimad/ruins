@@ -35,7 +35,8 @@ func partlyUsed(world w.World, entity ecs.Entity) bool {
 }
 
 // FindAmmoInInventory は口径タグでバックパック内の弾薬アイテムを検索する。
-// raw id が preferID の弾薬があればそれを返し、無ければ口径の合う最初の弾薬を返す
+// raw id が preferID の弾薬があればそれを返し、無ければ口径の合う最初の弾薬を返す。
+// 弾種を raw id で見分けるので、RawID を持たない弾薬は対象にしない
 func FindAmmoInInventory(world w.World, ammoTag rawschema.AmmoKindId, preferID string) (ecs.Entity, bool) {
 	found := gc.InvalidEntity
 	q := ecs.NewFilter3[gc.LocationInBackpack, gc.Ammo, gc.RawID](world.ECS).Query()
