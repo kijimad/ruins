@@ -11,6 +11,10 @@ description = "駅前"
 "~" = "floor_tile"
 ":" = "cobble_slate"
 
+[palette.props."|"]
+tile = "floor_concrete"
+id = "barred_window"
+
 [palette.props."+"]
 tile = "floor_concrete"
 id = "door"

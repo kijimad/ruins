@@ -11,6 +11,10 @@ description = "官庁街"
 "_" = "floor_wood"
 "~" = "floor_tile"
 
+[palette.props."|"]
+tile = "floor_linoleum"
+id = "barred_window"
+
 [palette.props."+"]
 tile = "floor_linoleum"
 id = "door"

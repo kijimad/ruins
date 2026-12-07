@@ -10,6 +10,10 @@ description = "北の果ての観測基地"
 "_" = "floor_concrete"
 "s" = "snow"
 
+[palette.props."!"]
+tile = "floor_tile"
+id = "reinforced_window"
+
 [palette.props."+"]
 tile = "floor_tile"
 id = "door"

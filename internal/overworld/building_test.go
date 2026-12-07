@@ -99,6 +99,13 @@ func TestFacilityRooms_区画が要る辺の組の絵を持ち辺の種類どお
 	loader, err := maptemplate.FacilityTemplates()
 	require.NoError(t, err)
 	isTall := tileIsTall(raws)
+	// 窓のように壁の並びにはめる通れない置物は、壁と同じく辺を閉じる
+	inWall := map[string]bool{}
+	for _, p := range raw.PtrSlice(raws.Props) {
+		if p.SpriteRender.Shape != nil && *p.SpriteRender.Shape == rawschema.Inset && p.Passable == nil {
+			inWall[p.Id] = true
+		}
+	}
 	want := map[maptemplate.EdgeKind]string{
 		maptemplate.EdgeWall: "####################",
 		maptemplate.EdgeDoor: "#########++#########",
@@ -132,7 +139,7 @@ func TestFacilityRooms_区画が要る辺の組の絵を持ち辺の種類どお
 					switch {
 					case c.Prop == "door":
 						got += "+"
-					case isTall(c.Terrain):
+					case isTall(c.Terrain) || inWall[c.Prop]:
 						got += "#"
 					case c.Terrain == maptemplate.GroundTerrain:
 						got += ","
