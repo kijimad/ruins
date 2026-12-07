@@ -118,7 +118,7 @@ func (rb *ReloadBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 		return nil
 	}
 
-	fire, _, _, err := getEquippedFire(actor, world)
+	fire, _, weapon, err := getEquippedFire(actor, world)
 	if err != nil {
 		return err
 	}
@@ -151,6 +151,8 @@ func (rb *ReloadBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 			gamelog.New(query.GetGameLog(world)).
 				Markup(query.T(world, "Unloaded %s.", gamelog.Tag("item", formattedName))).
 				Log()
+			// 弾薬の生成は構造変更で、Get で得たポインタを無効にしうるので取り直す
+			fire = world.Components.Fire.Get(weapon)
 			fire.Magazine = 0
 		}
 
@@ -163,12 +165,13 @@ func (rb *ReloadBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 		fire.LoadedAccuracyBonus = ammoComp.AccuracyBonus
 
 		fire.Magazine += loaded
+		magazine, magazineSize := fire.Magazine, fire.MagazineSize
 		if err := lifecycle.ChangeItemCount(world, ammoEntity, -loaded); err != nil {
 			return fmt.Errorf("failed to consume ammo: %w", err)
 		}
 
 		gamelog.New(query.GetGameLog(world)).
-			Markup(query.T(world, "reload complete (%d/%d)", fire.Magazine, fire.MagazineSize)).
+			Markup(query.T(world, "reload complete (%d/%d)", magazine, magazineSize)).
 			Log()
 
 		Complete(comp)
