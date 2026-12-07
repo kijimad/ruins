@@ -118,13 +118,20 @@ func (sb *ShootBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wor
 
 	// 弾薬消費
 	fire.Magazine--
+	accuracyBonus, damageBonus := fire.LoadedAccuracyBonus, fire.LoadedDamageBonus
+	// 撃ち切ったら装填の記録を消す。空の銃が最後に撃った弾種で別の束に分かれないようにする
+	if fire.Magazine == 0 {
+		fire.LoadedAmmo = ""
+		fire.LoadedAccuracyBonus = 0
+		fire.LoadedDamageBonus = 0
+	}
 
 	// 命中率修正を計算（距離ペナルティ + 遮蔽ペナルティ + 弾薬修正）
 	hitModifier := calculateRangedHitModifier(actor, target, fire, world)
-	hitModifier += fire.LoadedAccuracyBonus
+	hitModifier += accuracyBonus
 
 	// ダメージ適用（共通関数を使用）
-	if err := applyAttackDamage(actor, target, world, weapon, fire, weaponName, hitModifier, fire.LoadedDamageBonus); err != nil {
+	if err := applyAttackDamage(actor, target, world, weapon, fire, weaponName, hitModifier, damageBonus); err != nil {
 		return err
 	}
 

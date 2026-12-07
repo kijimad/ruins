@@ -232,6 +232,25 @@ func TestShootBehavior_DoTurn(t *testing.T) {
 		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
 	})
 
+	t.Run("撃ち切ると装填の記録を消す", func(t *testing.T) {
+		t.Parallel()
+		world, player, enemy, weaponEntity := setupShootingWorld(t)
+		fire := world.Components.Fire.Get(weaponEntity)
+		fire.Magazine = 1
+		fire.LoadedAccuracyBonus = 5
+		fire.LoadedDamageBonus = -2
+
+		sa := &ShootBehavior{}
+		comp := NewActivity(gc.BehaviorShoot, 0)
+		comp.Params = &gc.ShootParams{Target: enemy}
+
+		require.NoError(t, sa.DoTurn(comp, player, world))
+		assert.Equal(t, 0, fire.Magazine)
+		assert.Empty(t, fire.LoadedAmmo)
+		assert.Zero(t, fire.LoadedAccuracyBonus)
+		assert.Zero(t, fire.LoadedDamageBonus)
+	})
+
 	t.Run("最後の1発で銃が壊れても撃ち終える", func(t *testing.T) {
 		t.Parallel()
 		world, player, enemy, weaponEntity := setupShootingWorld(t)

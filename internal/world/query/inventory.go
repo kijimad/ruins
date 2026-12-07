@@ -38,7 +38,8 @@ func partlyUsed(world w.World, entity ecs.Entity) bool {
 
 // FindAmmoInInventory は口径タグで owner のバックパック内の弾薬アイテムを検索する。
 // raw id が preferID の弾薬があればそれを返し、無ければ口径の合う弾薬のうち一番多い弾種を返す。
-// 数が同じなら raw id の辞書順で先の弾種を返す。弾種を raw id で見分けるので、RawID を持たない弾薬は対象にしない
+// 数が同じなら raw id の辞書順で先の弾種を返す。弾種を raw id で見分けるので、RawID を持たない弾薬は対象にしない。
+// 弾薬は腐敗も残量も持たず raw id ごとに1束になる前提で、raw id ごとの数を束の数として比べる
 func FindAmmoInInventory(world w.World, owner ecs.Entity, ammoTag rawschema.AmmoKindId, preferID string) (ecs.Entity, bool) {
 	type candidate struct {
 		entity ecs.Entity
