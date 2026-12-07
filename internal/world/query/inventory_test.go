@@ -140,6 +140,26 @@ func TestFindAmmoInInventory_ほかの持ち主の弾薬は返さない(t *testi
 	assert.False(t, found)
 }
 
+func TestFindAmmoInInventory_同じ数ならraw_idの辞書順で先の弾種を返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	owner := world.ECS.NewEntity()
+	ids := []string{"9mm_fmj", "9mm_ap"}
+	ammos := make([]ecs.Entity, 0, len(ids))
+	for _, id := range ids {
+		ammo := world.ECS.NewEntity()
+		world.Components.LocationInBackpack.Add(ammo, &gc.LocationInBackpack{Owner: owner})
+		world.Components.Ammo.Add(ammo, &gc.Ammo{AmmoTag: "9mm"})
+		world.Components.RawID.Add(ammo, &gc.RawID{ID: id})
+		ammos = append(ammos, ammo)
+	}
+
+	got, found := query.FindAmmoInInventory(world, owner, "9mm", "")
+	assert.True(t, found)
+	assert.Equal(t, ammos[1], got)
+}
+
 func TestFindAmmoInInventory_優先する種類が無ければ一番多い弾種を返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
