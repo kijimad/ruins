@@ -23628,7 +23628,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "網を入れた強化ガラスの窓。金属の枠。官公庁や病院や工場の外壁。視線は通すが割れにくい"
+  description = "網を入れた強化ガラスの窓。金属の枠。研究所や発電所や化学工場の外壁。視線は通すが割れにくい。仮画像"
   hp = 45
   id = "reinforced_window"
   name = "Reinforced Window"
@@ -23641,7 +23641,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "鉄格子をはめた窓。刑務所や警察署や軍の施設の外壁。視線は通すが、切断の道具が無いと破れない"
+  description = "鉄格子をはめた窓。刑務所や警察署や軍の施設の外壁。視線は通すが、切断の道具が無いと破れない。仮画像"
   hp = 60
   id = "barred_window"
   name = "Barred Window"
