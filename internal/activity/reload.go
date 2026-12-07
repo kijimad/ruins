@@ -70,7 +70,7 @@ func (rb *ReloadBehavior) Validate(_ *gc.Activity, actor ecs.Entity, world w.Wor
 	}
 
 	// 弾薬の在庫チェック
-	if _, found := query.FindAmmoInInventory(world, fire.AmmoTag); !found {
+	if _, found := query.FindAmmoInInventory(world, fire.AmmoTag, fire.LoadedAmmo); !found {
 		return &UserError{Msg: query.T(world, "no ammo")}
 	}
 
@@ -103,19 +103,26 @@ func (rb *ReloadBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 
 	// 工数が目標に達したら装填完了
 	if comp.Progress.Current >= comp.Progress.Max {
-		// 装填数を計算（マガジン容量と弾薬在庫の小さい方）
-		needed := fire.MagazineSize - fire.Magazine
-		ammoEntity, found := query.FindAmmoInInventory(world, fire.AmmoTag)
+		ammoEntity, found := query.FindAmmoInInventory(world, fire.AmmoTag, fire.LoadedAmmo)
 		if !found {
 			Cancel(comp, "ran out of ammo")
 			return nil
 		}
-		ammoCount := query.GetEntityCount(world, ammoEntity)
+		ammoID := world.Components.RawID.Get(ammoEntity).ID
 
-		loaded := min(ammoCount, needed)
+		// 修正値はマガジンに1種類分しか持てないので、別の種類を装填する前に残弾をバックパックへ戻す
+		if fire.Magazine > 0 && ammoID != fire.LoadedAmmo {
+			if _, err := lifecycle.SpawnBackpackItem(world, fire.LoadedAmmo, fire.Magazine); err != nil {
+				return fmt.Errorf("failed to unload ammo: %w", err)
+			}
+			fire.Magazine = 0
+		}
 
-		// 装填した弾薬の修正値を記録する
+		needed := fire.MagazineSize - fire.Magazine
+		loaded := min(query.GetEntityCount(world, ammoEntity), needed)
+
 		ammoComp := world.Components.Ammo.Get(ammoEntity)
+		fire.LoadedAmmo = ammoID
 		fire.LoadedDamageBonus = ammoComp.DamageBonus
 		fire.LoadedAccuracyBonus = ammoComp.AccuracyBonus
 

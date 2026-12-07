@@ -33,6 +33,10 @@ func setupShootingWorld(t *testing.T) (world iw.World, player, enemy, weaponEnti
 	require.NoError(t, err)
 	lifecycle.MoveToEquip(world, we, p, gc.SlotHand1)
 	query.GetHandSelection(world).Slot = gc.SlotHand1
+	// 武器は空で出現するので装填済みにする
+	fire := world.Components.Fire.Get(we)
+	fire.Magazine = fire.MagazineSize
+	fire.LoadedAmmo = "9mm_fmj"
 
 	// 弾薬を持たせる
 	_, err = lifecycle.SpawnBackpackItem(world, "9mm_fmj", 30)

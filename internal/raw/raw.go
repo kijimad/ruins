@@ -207,7 +207,6 @@ func parseFire(f *rawschema.Fire) *gc.Fire {
 		AttackCategory: f.AttackCategory,
 		Cost:           f.Cost,
 		TargetType:     parseTargetType(f.TargetGroup, f.TargetNum),
-		Magazine:       f.MagazineSize,
 		MagazineSize:   f.MagazineSize,
 		ReloadEffort:   f.ReloadEffort,
 		AmmoTag:        ammoTag,

@@ -179,6 +179,90 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 
 		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
 		assert.Equal(t, 2, fire.Magazine)
+		assert.Equal(t, "9mm_fmj", fire.LoadedAmmo)
+	})
+
+	t.Run("残弾と同じ種類が手元にあればそれで補充する", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		require.NoError(t, err)
+		we, err := lifecycle.SpawnBackpackItem(world, "handgun", 1)
+		require.NoError(t, err)
+		lifecycle.MoveToEquip(world, we, player, gc.SlotHand1)
+		query.GetHandSelection(world).Slot = gc.SlotHand1
+
+		fire := world.Components.Fire.Get(we)
+		fire.Magazine = 3
+		fire.LoadedAmmo = "9mm_hp"
+		_, err = lifecycle.SpawnBackpackItem(world, "9mm_ap", 10)
+		require.NoError(t, err)
+		_, err = lifecycle.SpawnBackpackItem(world, "9mm_hp", 10)
+		require.NoError(t, err)
+
+		ra := &ReloadBehavior{}
+		comp := NewReloadActivity(player, world)
+		require.NoError(t, ra.Start(comp, player, world))
+		for range comp.Progress.Max + 1 {
+			if comp.State == gc.ActivityStateCompleted {
+				break
+			}
+			require.NoError(t, ra.DoTurn(comp, player, world))
+		}
+
+		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
+		assert.Equal(t, 6, fire.Magazine)
+		assert.Equal(t, "9mm_hp", fire.LoadedAmmo)
+		assert.Equal(t, -5, fire.LoadedAccuracyBonus)
+		assert.Equal(t, 3, fire.LoadedDamageBonus)
+		ap, found := query.FindAmmoInInventory(world, "9mm", "9mm_ap")
+		require.True(t, found)
+		assert.Equal(t, 10, query.GetEntityCount(world, ap))
+		hp, found := query.FindAmmoInInventory(world, "9mm", "9mm_hp")
+		require.True(t, found)
+		assert.Equal(t, 7, query.GetEntityCount(world, hp))
+	})
+
+	t.Run("残弾と別の種類しか無ければ残弾を戻して入れ替える", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		require.NoError(t, err)
+		we, err := lifecycle.SpawnBackpackItem(world, "handgun", 1)
+		require.NoError(t, err)
+		lifecycle.MoveToEquip(world, we, player, gc.SlotHand1)
+		query.GetHandSelection(world).Slot = gc.SlotHand1
+
+		fire := world.Components.Fire.Get(we)
+		fire.Magazine = 3
+		fire.LoadedAmmo = "9mm_hp"
+		_, err = lifecycle.SpawnBackpackItem(world, "9mm_ap", 10)
+		require.NoError(t, err)
+
+		ra := &ReloadBehavior{}
+		comp := NewReloadActivity(player, world)
+		require.NoError(t, ra.Start(comp, player, world))
+		for range comp.Progress.Max + 1 {
+			if comp.State == gc.ActivityStateCompleted {
+				break
+			}
+			require.NoError(t, ra.DoTurn(comp, player, world))
+		}
+
+		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
+		assert.Equal(t, 6, fire.Magazine)
+		assert.Equal(t, "9mm_ap", fire.LoadedAmmo)
+		assert.Equal(t, 5, fire.LoadedAccuracyBonus)
+		assert.Equal(t, -2, fire.LoadedDamageBonus)
+		ap, found := query.FindAmmoInInventory(world, "9mm", "9mm_ap")
+		require.True(t, found)
+		assert.Equal(t, 4, query.GetEntityCount(world, ap))
+		hp, found := query.FindAmmoInInventory(world, "9mm", "9mm_hp")
+		require.True(t, found)
+		assert.Equal(t, "9mm_hp", world.Components.RawID.Get(hp).ID)
+		assert.Equal(t, 3, query.GetEntityCount(world, hp), "戻した残弾はバックパックに入る")
 	})
 }
 

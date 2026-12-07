@@ -34,17 +34,25 @@ func partlyUsed(world w.World, entity ecs.Entity) bool {
 	return charge.Current < charge.Max
 }
 
-// FindAmmoInInventory は口径タグでバックパック内の弾薬アイテムを検索する
-func FindAmmoInInventory(world w.World, ammoTag rawschema.AmmoKindId) (ecs.Entity, bool) {
-	q := ecs.NewFilter2[gc.LocationInBackpack, gc.Ammo](world.ECS).Query()
+// FindAmmoInInventory は口径タグでバックパック内の弾薬アイテムを検索する。
+// raw id が preferID の弾薬があればそれを返し、無ければ口径の合う最初の弾薬を返す
+func FindAmmoInInventory(world w.World, ammoTag rawschema.AmmoKindId, preferID string) (ecs.Entity, bool) {
+	found := gc.InvalidEntity
+	q := ecs.NewFilter3[gc.LocationInBackpack, gc.Ammo, gc.RawID](world.ECS).Query()
 	for q.Next() {
 		entity := q.Entity()
-		if world.Components.Ammo.Get(entity).AmmoTag == ammoTag {
+		if world.Components.Ammo.Get(entity).AmmoTag != ammoTag {
+			continue
+		}
+		if world.Components.RawID.Get(entity).ID == preferID {
 			q.Close()
 			return entity, true
 		}
+		if found == gc.InvalidEntity {
+			found = entity
+		}
 	}
-	return gc.InvalidEntity, false
+	return found, found != gc.InvalidEntity
 }
 
 // FireStarterOf は owner が着火に使う火種を返す。残量を持たない物、オフの物、オンの物の順に選び、

@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -69,8 +70,9 @@ func TestFindAmmoInInventory_口径タグが一致するバックパック内弾
 	ammo := world.ECS.NewEntity()
 	world.Components.LocationInBackpack.Add(ammo, &gc.LocationInBackpack{Owner: owner})
 	world.Components.Ammo.Add(ammo, &gc.Ammo{AmmoTag: "9mm"})
+	world.Components.RawID.Add(ammo, &gc.RawID{ID: "9mm_fmj"})
 
-	got, found := query.FindAmmoInInventory(world, "9mm")
+	got, found := query.FindAmmoInInventory(world, "9mm", "")
 	assert.True(t, found)
 	assert.Equal(t, ammo, got)
 }
@@ -83,8 +85,9 @@ func TestFindAmmoInInventory_口径タグが一致しなければ見つからな
 	ammo := world.ECS.NewEntity()
 	world.Components.LocationInBackpack.Add(ammo, &gc.LocationInBackpack{Owner: owner})
 	world.Components.Ammo.Add(ammo, &gc.Ammo{AmmoTag: "9mm"})
+	world.Components.RawID.Add(ammo, &gc.RawID{ID: "9mm_fmj"})
 
-	_, found := query.FindAmmoInInventory(world, "rifle")
+	_, found := query.FindAmmoInInventory(world, "rifle", "")
 	assert.False(t, found)
 }
 
@@ -92,9 +95,33 @@ func TestFindAmmoInInventory_該当が無ければゼロ値エンティティを
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	got, found := query.FindAmmoInInventory(world, "shell")
+	got, found := query.FindAmmoInInventory(world, "shell", "")
 	assert.False(t, found)
 	assert.Zero(t, got)
+}
+
+func TestFindAmmoInInventory_優先する種類があればそれを返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	owner := world.ECS.NewEntity()
+	ids := []string{"9mm_ap", "9mm_hp", "9mm_fmj"}
+	ammos := make([]ecs.Entity, 0, len(ids))
+	for _, id := range ids {
+		ammo := world.ECS.NewEntity()
+		world.Components.LocationInBackpack.Add(ammo, &gc.LocationInBackpack{Owner: owner})
+		world.Components.Ammo.Add(ammo, &gc.Ammo{AmmoTag: "9mm"})
+		world.Components.RawID.Add(ammo, &gc.RawID{ID: id})
+		ammos = append(ammos, ammo)
+	}
+
+	got, found := query.FindAmmoInInventory(world, "9mm", "9mm_hp")
+	assert.True(t, found)
+	assert.Equal(t, ammos[1], got)
+
+	got, found = query.FindAmmoInInventory(world, "9mm", "9mm_jhp")
+	assert.True(t, found)
+	assert.Equal(t, ammos[0], got, "優先する種類が無ければ口径の合う最初の弾薬を返す")
 }
 
 func TestFindStackInInventory_使いかけの物は選ばず新品を返す(t *testing.T) {
