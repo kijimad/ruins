@@ -132,4 +132,4 @@ chunks = [{ name = "6x4_rack_aisle", weight = 1 }]
 
 [palette.props."w"]
 tile = "floor_concrete"
-id = "window"
+id = "reinforced_window"

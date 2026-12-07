@@ -9,6 +9,10 @@ description = "工場地帯"
 "_" = "floor_linoleum"
 "~" = "floor_tile"
 
+[palette.props."!"]
+tile = "floor_concrete"
+id = "reinforced_window"
+
 [palette.props."+"]
 tile = "floor_concrete"
 id = "door"

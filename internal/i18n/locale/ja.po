@@ -2004,6 +2004,12 @@ msgstr "洗濯物"
 msgid "Window"
 msgstr "窓"
 
+msgid "Reinforced Window"
+msgstr "強化ガラスの窓"
+
+msgid "Barred Window"
+msgstr "格子窓"
+
 msgid "Shutter"
 msgstr "シャッター"
 

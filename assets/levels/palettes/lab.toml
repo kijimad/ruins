@@ -14,7 +14,7 @@ id = "door"
 
 [palette.props."w"]
 tile = "floor_tile"
-id = "window"
+id = "reinforced_window"
 
 [palette.props."Q"]
 tile = "floor_tile"

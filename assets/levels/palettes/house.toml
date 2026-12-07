@@ -13,6 +13,10 @@ description = "民家"
 "~" = "floor_tile"
 "w" = "water_shallow"
 
+[palette.props."i"]
+tile = "floor_wood"
+id = "window"
+
 [palette.props."f"]
 tile = "ground"
 id = "fence"
