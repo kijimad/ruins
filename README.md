@@ -116,7 +116,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 |---|---|---|---|
 | draft | [建物の中を奥へ進みたくなる地図にする](docs/design/261205112913.md) | 0/9 | worldgen, gamedesign |
 | draft | [地図の縮尺を 1タイル 1m に揃える](docs/design/261205225624.md) | 4/6 (1 skipped) | worldgen, gamedesign |
-| draft | [コード監査: 装填中の弾薬修正値 2026-12-07](docs/design/261207001436.md) | 0/1 | combat, item |
+| draft | [コード監査: 装填中の弾薬修正値 2026-12-07](docs/design/261207001436.md) | 0/5 | combat, item |
 
 
 ## References
