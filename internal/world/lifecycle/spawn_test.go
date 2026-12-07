@@ -636,3 +636,26 @@ func TestSpawnSplashText_画面中央にスプラッシュ効果を生成する(
 		})
 	}
 }
+
+func TestSpawnItemInBackpack(t *testing.T) {
+	t.Parallel()
+
+	t.Run("指定した持ち主のバックパックに生成する", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		owner := world.ECS.NewEntity()
+
+		item, err := SpawnItemInBackpack(world, "9mm_ap", 3, owner)
+		require.NoError(t, err)
+		assert.Equal(t, owner, world.Components.LocationInBackpack.Get(item).Owner)
+		assert.Equal(t, 3, query.GetEntityCount(world, item))
+	})
+
+	t.Run("count=0を指定するとエラー", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		_, err := SpawnItemInBackpack(world, "9mm_ap", 0, world.ECS.NewEntity())
+		require.ErrorIs(t, err, errNonPositiveCount)
+	})
+}

@@ -32,10 +32,8 @@ import (
 
 // 弾薬設定
 #Ammo: {
-	ammoTag?: #AmmoKindId
-	if ammoTag != _|_ {
-		ammoTag_ref: _ammoKindIDs[ammoTag] @rawgen(-)
-	}
+	ammoTag!:       #AmmoKindId
+	ammoTag_ref:    _ammoKindIDs[ammoTag] @rawgen(-)
 	damageBonus!:   #DamageBonus
 	accuracyBonus!: #AccuracyBonus
 }
@@ -921,12 +919,16 @@ import (
 	cost!:           #ActionCost
 	targetGroup!:    #TargetGroup
 	targetNum!:      #TargetNum
-	magazineSize!:   #MagazineSize
-	reloadEffort!:   #ReloadEffort
-	ammoTag?:        #AmmoKindId
-	if ammoTag != _|_ {
-		ammoTag_ref: _ammoKindIDs[ammoTag] @rawgen(-)
-	}
+	// 弾を込めて撃つ武器だけが書く。省くと弾が要らず、撃つたびに残量だけが減る
+	magazine?: #Magazine
+}
+
+// 弾倉。込める弾の種類と数、込める手間
+#Magazine: {
+	size!:         #MagazineSize
+	reloadEffort!: #ReloadEffort
+	ammoTag!:      #AmmoKindId
+	ammoTag_ref:   _ammoKindIDs[ammoTag] @rawgen(-)
 }
 
 // 投げたときの値。投げ向きの物だけが書き、ほかの物は重さから導く

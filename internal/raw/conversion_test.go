@@ -76,9 +76,7 @@ func TestParseFire(t *testing.T) {
 			Cost:           150,
 			TargetGroup:    "ENEMY",
 			TargetNum:      "SINGLE",
-			MagazineSize:   10,
-			ReloadEffort:   50,
-			AmmoTag:        new("9mm"),
+			Magazine:       &rawschema.Magazine{Size: 10, ReloadEffort: 50, AmmoTag: "9mm"},
 		}
 		result := parseFire(f)
 		assert.Equal(t, 70, result.Accuracy)
@@ -88,16 +86,16 @@ func TestParseFire(t *testing.T) {
 		assert.Equal(t, 10, result.MagazineSize)
 		assert.Equal(t, 50, result.ReloadEffort)
 		assert.Equal(t, "9mm", result.AmmoTag)
+		assert.Zero(t, result.Magazine, "空のマガジンで出現する")
+		assert.Empty(t, result.LoadedAmmo)
 	})
 
-	t.Run("AmmoTagがnilでも変換できる", func(t *testing.T) {
+	t.Run("弾倉を書かない武器は弾を使わない", func(t *testing.T) {
 		t.Parallel()
-		f := &rawschema.Fire{
-			AttackCategory: "handgun",
-			MagazineSize:   6,
-			ReloadEffort:   30,
-		}
+		f := &rawschema.Fire{AttackCategory: "throw"}
 		result := parseFire(f)
+		assert.Zero(t, result.MagazineSize)
+		assert.Zero(t, result.ReloadEffort)
 		assert.Empty(t, result.AmmoTag)
 	})
 

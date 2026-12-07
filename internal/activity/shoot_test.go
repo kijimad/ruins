@@ -33,6 +33,10 @@ func setupShootingWorld(t *testing.T) (world iw.World, player, enemy, weaponEnti
 	require.NoError(t, err)
 	lifecycle.MoveToEquip(world, we, p, gc.SlotHand1)
 	query.GetHandSelection(world).Slot = gc.SlotHand1
+	// 武器は空で出現するので装填済みにする
+	fire := world.Components.Fire.Get(we)
+	fire.Magazine = fire.MagazineSize
+	fire.LoadedAmmo = "9mm_fmj"
 
 	// 弾薬を持たせる
 	_, err = lifecycle.SpawnBackpackItem(world, "9mm_fmj", 30)
@@ -225,6 +229,45 @@ func TestShootBehavior_DoTurn(t *testing.T) {
 
 		assert.Equal(t, before-1, fire.Magazine)
 		assert.Equal(t, chargeBefore-1, world.Components.Charge.Get(weaponEntity).Current, "撃つと銃の残量も1減る")
+		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
+	})
+
+	t.Run("撃ち切ると装填の記録を消す", func(t *testing.T) {
+		t.Parallel()
+		world, player, enemy, weaponEntity := setupShootingWorld(t)
+		fire := world.Components.Fire.Get(weaponEntity)
+		fire.Magazine = 1
+		fire.LoadedAccuracyBonus = 5
+		fire.LoadedDamageBonus = -2
+
+		sa := &ShootBehavior{}
+		comp := NewActivity(gc.BehaviorShoot, 0)
+		comp.Params = &gc.ShootParams{Target: enemy}
+
+		require.NoError(t, sa.DoTurn(comp, player, world))
+		fire = world.Components.Fire.Get(weaponEntity)
+		assert.Equal(t, 0, fire.Magazine)
+		assert.Empty(t, fire.LoadedAmmo)
+		assert.Zero(t, fire.LoadedAccuracyBonus)
+		assert.Zero(t, fire.LoadedDamageBonus)
+	})
+
+	t.Run("弾倉を持たない武器は弾無しで撃ち残量だけが減る", func(t *testing.T) {
+		t.Parallel()
+		world, player, enemy, _ := setupShootingWorld(t)
+		staff, err := lifecycle.SpawnBackpackItem(world, "crystal_staff", 1)
+		require.NoError(t, err)
+		lifecycle.MoveToEquip(world, staff, player, gc.SlotHand1)
+		chargeBefore := world.Components.Charge.Get(staff).Current
+
+		sa := &ShootBehavior{}
+		comp := NewActivity(gc.BehaviorShoot, 0)
+		comp.Params = &gc.ShootParams{Target: enemy}
+
+		require.NoError(t, sa.Validate(comp, player, world))
+		require.NoError(t, sa.DoTurn(comp, player, world))
+		assert.Equal(t, 0, world.Components.Fire.Get(staff).Magazine)
+		assert.Equal(t, chargeBefore-1, world.Components.Charge.Get(staff).Current)
 		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
 	})
 

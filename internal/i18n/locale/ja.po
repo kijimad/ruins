@@ -702,6 +702,9 @@ msgstr "射程長"
 msgid "Magazine"
 msgstr "弾数"
 
+msgid "Loaded ammo"
+msgstr "装填中の弾"
+
 msgid "Reload"
 msgstr "装填"
 
@@ -1607,6 +1610,12 @@ msgstr "装填を開始した"
 
 msgid "reload complete (%d/%d)"
 msgstr "装填完了（%d/%d）"
+
+msgid "Unloaded %s."
+msgstr "%sを外した"
+
+msgid "not enough ammo to swap"
+msgstr "入れ替えられるだけの弾薬がない"
 
 msgid "interrupted reloading"
 msgstr "装填を中断した"
@@ -5845,6 +5854,9 @@ msgstr "引くための空間がない"
 
 msgid "reload is not needed"
 msgstr "リロードは必要ない"
+
+msgid "this weapon does not use ammo"
+msgstr "この武器は弾を使わない"
 
 msgid "no ammo"
 msgstr "弾薬がない"

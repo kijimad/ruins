@@ -2,9 +2,12 @@ package query
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
@@ -34,17 +37,49 @@ func partlyUsed(world w.World, entity ecs.Entity) bool {
 	return charge.Current < charge.Max
 }
 
-// FindAmmoInInventory は口径タグでバックパック内の弾薬アイテムを検索する
-func FindAmmoInInventory(world w.World, ammoTag rawschema.AmmoKindId) (ecs.Entity, bool) {
-	q := ecs.NewFilter2[gc.LocationInBackpack, gc.Ammo](world.ECS).Query()
+// FindAmmoInInventory は口径タグで owner のバックパック内の弾薬アイテムを検索する。
+// raw id が preferID の弾薬があればそれを返し、無ければ口径の合う弾薬のうち一番多い弾種を返す。
+// 数が同じなら raw id の辞書順で先の弾種を返す。弾種を raw id で見分けるので、RawID を持たない弾薬は対象にしない。
+// 弾薬は腐敗も残量も持たず raw id ごとに1束になる前提で、raw id ごとの数を束の数として比べる
+func FindAmmoInInventory(world w.World, owner ecs.Entity, ammoTag rawschema.AmmoKindId, preferID string) (ecs.Entity, bool) {
+	type candidate struct {
+		entity ecs.Entity
+		count  int
+	}
+	candidates := map[string]*candidate{}
+	q := ecs.NewFilter3[gc.LocationInBackpack, gc.Ammo, gc.RawID](world.ECS).Query()
 	for q.Next() {
 		entity := q.Entity()
-		if world.Components.Ammo.Get(entity).AmmoTag == ammoTag {
+		if world.Components.LocationInBackpack.Get(entity).Owner != owner || world.Components.Ammo.Get(entity).AmmoTag != ammoTag {
+			continue
+		}
+		id := world.Components.RawID.Get(entity).ID
+		if id == preferID {
 			q.Close()
 			return entity, true
 		}
+		c, ok := candidates[id]
+		if !ok {
+			c = &candidate{entity: entity}
+			candidates[id] = c
+		}
+		c.count++
 	}
-	return gc.InvalidEntity, false
+	var best *candidate
+	for _, id := range slices.Sorted(maps.Keys(candidates)) {
+		if best == nil || candidates[id].count > best.count {
+			best = candidates[id]
+		}
+	}
+	if best == nil {
+		return gc.InvalidEntity, false
+	}
+	return best.entity, true
+}
+
+// LoadedAmmoName は武器に装填中の弾薬の表示名を返す
+func LoadedAmmoName(world w.World, fire *gc.Fire) string {
+	return T(world, raw.ItemName(world.Resources.RawMaster, fire.LoadedAmmo))
 }
 
 // FireStarterOf は owner が着火に使う火種を返す。残量を持たない物、オフの物、オンの物の順に選び、

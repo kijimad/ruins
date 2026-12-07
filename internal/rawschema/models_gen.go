@@ -71,7 +71,7 @@ type Agility = int
 type Ammo struct {
 	AccuracyBonus AccuracyBonus `json:"accuracyBonus"`
 
-	AmmoTag *AmmoKindId `json:"ammoTag,omitempty"`
+	AmmoTag AmmoKindId `json:"ammoTag"`
 
 	DamageBonus DamageBonus `json:"damageBonus"`
 }
@@ -1178,8 +1178,6 @@ func FatigueStageIdValues() []FatigueStageId {
 type Fire struct {
 	Accuracy Accuracy `json:"accuracy"`
 
-	AmmoTag *AmmoKindId `json:"ammoTag,omitempty"`
-
 	AttackCategory AttackCategory `json:"attackCategory"`
 
 	AttackCount AttackCount `json:"attackCount"`
@@ -1190,9 +1188,8 @@ type Fire struct {
 
 	Element Element `json:"element"`
 
-	MagazineSize MagazineSize `json:"magazineSize"`
-
-	ReloadEffort ReloadEffort `json:"reloadEffort"`
+	// Magazine 弾を込めて撃つ武器だけが書く。省くと弾が要らず、撃つたびに残量だけが減る
+	Magazine *Magazine `json:"magazine,omitempty"`
 
 	TargetGroup TargetGroup `json:"targetGroup"`
 
@@ -1659,6 +1656,15 @@ type LightSource struct {
 	Color PaletteColor `json:"color"`
 
 	Radius LightRadius `json:"radius"`
+}
+
+// Magazine 弾倉。込める弾の種類と数、込める手間
+type Magazine struct {
+	AmmoTag AmmoKindId `json:"ammoTag"`
+
+	ReloadEffort ReloadEffort `json:"reloadEffort"`
+
+	Size MagazineSize `json:"size"`
 }
 
 // MagazineSize マガジン容量

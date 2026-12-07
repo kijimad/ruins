@@ -65,16 +65,44 @@ func (rb *ReloadBehavior) Validate(_ *gc.Activity, actor ecs.Entity, world w.Wor
 		return err
 	}
 
+	if !fire.UsesAmmo() {
+		return &UserError{Msg: query.T(world, "this weapon does not use ammo")}
+	}
 	if fire.Magazine >= fire.MagazineSize {
 		return &UserError{Msg: query.T(world, "reload is not needed")}
 	}
 
-	// 弾薬の在庫チェック
-	if _, found := query.FindAmmoInInventory(world, fire.AmmoTag); !found {
+	_, err = selectAmmo(world, actor, fire)
+	switch {
+	case errors.Is(err, errNoAmmo):
 		return &UserError{Msg: query.T(world, "no ammo")}
+	case errors.Is(err, errNotEnoughAmmoToSwap):
+		return &UserError{Msg: query.T(world, "not enough ammo to swap")}
+	case err != nil:
+		return err
 	}
 
 	return nil
+}
+
+// selectAmmo は装填に使う弾薬を選ぶ。残弾があり同じ弾種が手元にあればそれを選び、無ければ一番多い弾種を選ぶ。
+// 別の弾種は残弾を戻して入れ替えるので、入れ替えで装弾数が減らないよう、入れ替え後の装弾数が今の残弾を超えるときだけ選ぶ
+func selectAmmo(world w.World, actor ecs.Entity, fire *gc.Fire) (ecs.Entity, error) {
+	prefer := ""
+	if fire.Magazine > 0 {
+		prefer = fire.LoadedAmmo
+	}
+	ammo, found := query.FindAmmoInInventory(world, actor, fire.AmmoTag, prefer)
+	if !found {
+		return gc.InvalidEntity, errNoAmmo
+	}
+	if fire.Magazine == 0 || world.Components.RawID.Get(ammo).ID == fire.LoadedAmmo {
+		return ammo, nil
+	}
+	if min(query.GetEntityCount(world, ammo), fire.MagazineSize) <= fire.Magazine {
+		return gc.InvalidEntity, errNotEnoughAmmoToSwap
+	}
+	return ammo, nil
 }
 
 // Start はリロード開始時の処理
@@ -93,7 +121,7 @@ func (rb *ReloadBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 		return nil
 	}
 
-	fire, _, _, err := getEquippedFire(actor, world)
+	fire, _, weapon, err := getEquippedFire(actor, world)
 	if err != nil {
 		return err
 	}
@@ -103,29 +131,50 @@ func (rb *ReloadBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 
 	// 工数が目標に達したら装填完了
 	if comp.Progress.Current >= comp.Progress.Max {
-		// 装填数を計算（マガジン容量と弾薬在庫の小さい方）
-		needed := fire.MagazineSize - fire.Magazine
-		ammoEntity, found := query.FindAmmoInInventory(world, fire.AmmoTag)
-		if !found {
+		ammoEntity, err := selectAmmo(world, actor, fire)
+		switch {
+		case errors.Is(err, errNoAmmo):
 			Cancel(comp, "ran out of ammo")
 			return nil
+		case errors.Is(err, errNotEnoughAmmoToSwap):
+			Cancel(comp, "not enough ammo to swap")
+			return nil
+		case err != nil:
+			return err
 		}
-		ammoCount := query.GetEntityCount(world, ammoEntity)
+		ammoID := world.Components.RawID.Get(ammoEntity).ID
 
-		loaded := min(ammoCount, needed)
+		// 修正値はマガジンに1種類分しか持てないので、別の種類を装填する前に残弾をバックパックへ戻す
+		if fire.Magazine > 0 && ammoID != fire.LoadedAmmo {
+			unloaded, err := lifecycle.SpawnItemInBackpack(world, fire.LoadedAmmo, fire.Magazine, actor)
+			if err != nil {
+				return fmt.Errorf("failed to unload %d rounds of %q: %w", fire.Magazine, fire.LoadedAmmo, err)
+			}
+			formattedName := query.FormatNameCount(query.GetEntityName(unloaded, world), fire.Magazine)
+			gamelog.New(query.GetGameLog(world)).
+				Markup(query.T(world, "Unloaded %s.", gamelog.Tag("item", formattedName))).
+				Log()
+			// 弾薬の生成は構造変更で、Get で得たポインタを無効にしうるので取り直す
+			fire = world.Components.Fire.Get(weapon)
+			fire.Magazine = 0
+		}
 
-		// 装填した弾薬の修正値を記録する
+		needed := fire.MagazineSize - fire.Magazine
+		loaded := min(query.GetEntityCount(world, ammoEntity), needed)
+
 		ammoComp := world.Components.Ammo.Get(ammoEntity)
+		fire.LoadedAmmo = ammoID
 		fire.LoadedDamageBonus = ammoComp.DamageBonus
 		fire.LoadedAccuracyBonus = ammoComp.AccuracyBonus
 
 		fire.Magazine += loaded
+		magazine, magazineSize := fire.Magazine, fire.MagazineSize
 		if err := lifecycle.ChangeItemCount(world, ammoEntity, -loaded); err != nil {
 			return fmt.Errorf("failed to consume ammo: %w", err)
 		}
 
 		gamelog.New(query.GetGameLog(world)).
-			Markup(query.T(world, "reload complete (%d/%d)", fire.Magazine, fire.MagazineSize)).
+			Markup(query.T(world, "reload complete (%d/%d)", magazine, magazineSize)).
 			Log()
 
 		Complete(comp)

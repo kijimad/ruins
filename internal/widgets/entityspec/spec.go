@@ -352,11 +352,14 @@ func fireAmmoRows(world w.World, fire *gc.Fire) []SpecRow {
 			SpecRow{Label: query.T(world, "Max range"), Value: strconv.Itoa(rangeParams.MaxRange)},
 		)
 	}
-	if fire.MagazineSize > 0 {
+	if fire.UsesAmmo() {
 		rows = append(rows,
 			SpecRow{Label: query.T(world, "Magazine"), Value: fmt.Sprintf("%d/%d", fire.Magazine, fire.MagazineSize)},
-			SpecRow{Label: query.T(world, "Reload"), Value: strconv.Itoa(fire.ReloadEffort)},
 		)
+		if fire.LoadedAmmo != "" {
+			rows = append(rows, SpecRow{Label: query.T(world, "Loaded ammo"), Value: query.LoadedAmmoName(world, fire)})
+		}
+		rows = append(rows, SpecRow{Label: query.T(world, "Reload"), Value: strconv.Itoa(fire.ReloadEffort)})
 	}
 	return markChildren(rows)
 }

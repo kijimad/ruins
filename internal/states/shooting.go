@@ -322,7 +322,7 @@ func (ShootMode) unavailable(world w.World, playerEntity ecs.Entity) string {
 	if !ok || !world.Components.Fire.Has(weapon) {
 		return query.T(world, "No ranged weapon equipped")
 	}
-	if world.Components.Fire.Get(weapon).Magazine <= 0 {
+	if fire := world.Components.Fire.Get(weapon); fire.UsesAmmo() && fire.Magazine <= 0 {
 		return query.T(world, "Not loaded")
 	}
 	return ""
@@ -330,7 +330,7 @@ func (ShootMode) unavailable(world w.World, playerEntity ecs.Entity) string {
 
 func (ShootMode) title(world w.World) string { return query.T(world, "== Shooting Mode ==") }
 
-// drawSource は選んだ欄の射撃武器と残弾を描く。射撃を持たない物は射撃に使えないので出さない
+// drawSource は選んだ欄の射撃武器と残弾、弾を使わない武器なら残量を描く。射撃を持たない物は射撃に使えないので出さない
 func (ShootMode) drawSource(world w.World, playerEntity ecs.Entity, drawText func(string)) {
 	weapon, ok := query.SelectedHeld(world, playerEntity)
 	if !ok || !world.Components.Fire.Has(weapon) {
@@ -339,5 +339,17 @@ func (ShootMode) drawSource(world w.World, playerEntity ecs.Entity, drawText fun
 	}
 	fire := world.Components.Fire.Get(weapon)
 	drawText(fmt.Sprintf("%s: %s", query.T(world, "Weapon"), query.GetEntityName(weapon, world)))
-	drawText(fmt.Sprintf("%s: %d/%d", query.T(world, "Ammo"), fire.Magazine, fire.MagazineSize))
+	// 弾を使わない武器は撃つたびに残量が減るので、残弾の代わりに残量を出す
+	if !fire.UsesAmmo() {
+		if world.Components.Charge.Has(weapon) {
+			charge := world.Components.Charge.Get(weapon)
+			drawText(fmt.Sprintf("%s: %d/%d", query.T(world, "Durability"), charge.Current, charge.Max))
+		}
+		return
+	}
+	ammo := fmt.Sprintf("%s: %d/%d", query.T(world, "Ammo"), fire.Magazine, fire.MagazineSize)
+	if fire.LoadedAmmo != "" {
+		ammo += " " + query.LoadedAmmoName(world, fire)
+	}
+	drawText(ammo)
 }

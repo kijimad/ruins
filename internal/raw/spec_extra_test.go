@@ -471,8 +471,11 @@ AttackCount = 1
 Cost = 10
 Element = "none"
 AttackCategory = "handgun"
-MagazineSize = 6
+
+[Items.Fire.Magazine]
+Size = 6
 ReloadEffort = 5
+AmmoTag = "9mm"
 
 [Items.Wearable]
 Defense = 1

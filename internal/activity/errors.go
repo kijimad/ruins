@@ -24,6 +24,11 @@ var (
 	// ErrParamsTypeMismatch は Params の型がアクティビティと合わないことを示す。構築ミスのシステムエラー
 	ErrParamsTypeMismatch = errors.New("activity params type mismatch")
 
+	// errNoAmmo は口径の合う弾薬を持っていないことを示す
+	errNoAmmo = errors.New("no ammo")
+	// errNotEnoughAmmoToSwap は別の弾種しか無く、入れ替えると装弾数が減ることを示す
+	errNotEnoughAmmoToSwap = errors.New("not enough ammo to swap")
+
 	// errItemNoEffect はアイテムが行動の組の効果を持たないことを示す。タブの判定と食い違う構築ミスのシステムエラー
 	errItemNoEffect = errors.New("item has no effect")
 
