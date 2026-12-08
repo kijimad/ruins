@@ -162,3 +162,7 @@ id = "empty_cans"
 [palette.props."F"]
 tile = "floor_linoleum"
 id = "sleeping_bag"
+
+[palette.items.F]
+itemGroup = "food"
+chance = 20

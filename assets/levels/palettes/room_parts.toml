@@ -115,3 +115,11 @@ id = "empty_cans"
 [palette.props."J"]
 tile = "floor_tatami"
 id = "barricade"
+
+[palette.items.G]
+itemGroup = "household_goods"
+chance = 40
+
+[palette.items.H]
+itemGroup = "food"
+chance = 20

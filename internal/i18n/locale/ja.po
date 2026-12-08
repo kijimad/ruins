@@ -7094,9 +7094,6 @@ msgstr "ダム地区"
 msgid "Civic Center"
 msgstr "官庁街"
 
-msgid "Retail Park"
-msgstr "商業地区"
-
 msgid "Harbor"
 msgstr "港"
 
@@ -7273,9 +7270,6 @@ msgstr "灰の山"
 
 msgid "Barricade"
 msgstr "バリケード"
-
-msgid "Boarded Window"
-msgstr "板で塞いだ窓"
 
 msgid "Bollard"
 msgstr "車止め"

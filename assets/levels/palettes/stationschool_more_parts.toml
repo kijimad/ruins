@@ -143,3 +143,7 @@ id = "cubicle_partition"
 tile = "floor_wood"
 id = "cardboard_box"
 lootTable = "storage_box"
+
+[palette.items.B]
+itemGroup = "food"
+chance = 20

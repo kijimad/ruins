@@ -5603,11 +5603,6 @@
 
   [[facilities.zones]]
     minSpan = 1
-    weight = 1
-    zone = "retail_stores"
-
-  [[facilities.zones]]
-    minSpan = 1
     weight = 2
     zone = "mall_anchor"
 
@@ -5626,16 +5621,6 @@
     h = 1
     w = 3
     weight = 1
-
-  [[facilities.zones]]
-    minSpan = 1
-    weight = 2
-    zone = "retail_stores"
-
-  [[facilities.zones]]
-    minSpan = 1
-    weight = 2
-    zone = "retail_lot"
 
   [[facilities.zones]]
     minSpan = 1
@@ -25593,7 +25578,7 @@
     maxWeight = "40 kg"
 
 [[props]]
-  description = "扉の内側に机や椅子や棚を積み上げた囲い。誰かがここに立てこもった跡"
+  description = "机や椅子や棚を積み上げた囲い。誰かがここに立てこもった跡"
   hp = 30
   id = "barricade"
   name = "Barricade"
@@ -25668,19 +25653,6 @@
   [props.spriteRender]
     depth = "rug"
     spriteKey = "toppled_chair"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "内側から板を打ち付けて塞いだ窓。通れず、視線も通さない"
-  hp = 25
-  id = "boarded_window"
-  name = "Boarded Window"
-  remainsId = "wood_splinters"
-  seeThrough = false
-  [props.spriteRender]
-    depth = "taller"
-    shape = "inset"
-    spriteKey = "boarded_window"
     spriteSheetName = "field"
 
 [[props]]
@@ -29400,12 +29372,6 @@
 
 [[zones]]
   id = "civic_front"
-
-[[zones]]
-  id = "retail_stores"
-
-[[zones]]
-  id = "retail_lot"
 
 [[zones]]
   id = "harbor_docks"
