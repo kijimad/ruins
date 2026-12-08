@@ -150,3 +150,15 @@ repeat = [1, 2]
 itemGroup = "healing_item"
 tile = "floor_wood"
 chance = 40
+
+[palette.props."A"]
+tile = "floor_linoleum"
+id = "barricade"
+
+[palette.decors."E"]
+tile = "floor_linoleum"
+id = "empty_cans"
+
+[palette.props."F"]
+tile = "floor_linoleum"
+id = "sleeping_bag"

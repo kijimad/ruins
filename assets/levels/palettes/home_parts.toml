@@ -168,3 +168,7 @@ chance = 50
 itemGroup = "clothing"
 tile = "floor_wood"
 chance = 40
+
+[palette.props."A"]
+tile = "floor_wood"
+id = "toppled_chair"

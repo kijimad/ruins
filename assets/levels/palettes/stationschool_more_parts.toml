@@ -118,3 +118,28 @@ chance = 50
 itemGroup = "household_goods"
 tile = "floor_concrete"
 chance = 50
+
+[palette.props."A"]
+tile = "floor_wood"
+id = "barricade"
+
+[palette.props."B"]
+tile = "floor_wood"
+id = "sleeping_bag"
+
+[palette.decors."D"]
+tile = "floor_wood"
+id = "empty_cans"
+
+[palette.props."E"]
+tile = "floor_wood"
+id = "toppled_chair"
+
+[palette.props."H"]
+tile = "floor_wood"
+id = "cubicle_partition"
+
+[palette.props."I"]
+tile = "floor_wood"
+id = "cardboard_box"
+lootTable = "storage_box"

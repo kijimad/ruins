@@ -129,3 +129,33 @@ palettes = ["room_parts"]
 map = """
 D5
 """
+
+# 出来事を語る版。同じ名前の普段の版より重みを小さくし、建てるたびに版を引き直して、同じ部屋でも語る話を変える
+# 火事の跡。台所の家具が焼け、灰が残る
+[[chunk]]
+name = "4x1_kitchen_set"
+weight = 1
+palettes = ["room_parts"]
+map = """
+ABC_
+"""
+
+# 逃げた跡。椅子が倒れ、鞄が落ちたまま
+[[chunk]]
+name = "2x1_desk_set"
+weight = 1
+palettes = ["room_parts"]
+map = """
+EG
+"""
+
+# 籠城の跡。和室の襖の内側に家具を積み、寝袋で寝た
+[[chunk]]
+name = "3x3_washitsu_set"
+weight = 1
+palettes = ["room_parts"]
+map = """
+:H:
+HIH
+:J:
+"""

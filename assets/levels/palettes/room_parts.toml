@@ -83,3 +83,35 @@ chance = 15
 itemGroup = "food"
 chance = 25
 repeat = [1, 2]
+
+[palette.props."A"]
+tile = "floor_linoleum"
+id = "charred_table"
+
+[palette.decors."B"]
+tile = "floor_linoleum"
+id = "ash_pile"
+
+[palette.props."C"]
+tile = "floor_linoleum"
+id = "charred_shelf"
+
+[palette.props."E"]
+tile = "floor_linoleum"
+id = "toppled_chair"
+
+[palette.props."G"]
+tile = "floor_linoleum"
+id = "dropped_bag"
+
+[palette.props."H"]
+tile = "floor_tatami"
+id = "sleeping_bag"
+
+[palette.decors."I"]
+tile = "floor_tatami"
+id = "empty_cans"
+
+[palette.props."J"]
+tile = "floor_tatami"
+id = "barricade"
