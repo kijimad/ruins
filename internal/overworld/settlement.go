@@ -25,7 +25,7 @@ func (settlementFeature) place(world w.World, runSeed uint64, c consts.Coord[con
 	if err != nil {
 		return err
 	}
-	if err := spawnFacility(world, g, l.cells, l.origin.X, l.origin.Y, l.fac, urbanDangerAt(world, c), l.seed); err != nil {
+	if _, _, err := spawnFacility(world, g, l.cells, l.origin.X, l.origin.Y, l.fac, urbanDangerAt(world, c), l.seed); err != nil {
 		return fmt.Errorf("failed to place settlement %q: %w", l.fac, err)
 	}
 	network, ok := roadNetworkOf(raws)

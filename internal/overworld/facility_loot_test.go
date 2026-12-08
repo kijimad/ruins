@@ -67,15 +67,23 @@ func TestPopulateStorageLoot_収納家具に戦利品が入る(t *testing.T) {
 	for i := range 10 {
 		closet, err := lifecycle.SpawnProp(world, "closet", consts.Tile(i), 0)
 		require.NoError(t, err)
-		require.NoError(t, populateStorageLoot(world, closet, "closet", "house_closet", 30, rng))
+		require.NoError(t, populateStorageLoot(world, closet, "closet", "house_closet", "house", rng))
 	}
 	assert.Positive(t, countStoredItems(world), "収納家具の押入れに戦利品が入る")
 
 	before := countStoredItems(world)
 	candle, err := lifecycle.SpawnProp(world, "candle", 1, 1)
 	require.NoError(t, err)
-	require.NoError(t, populateStorageLoot(world, candle, "candle", "", 30, rng))
+	require.NoError(t, populateStorageLoot(world, candle, "candle", "", "house", rng))
 	assert.Equal(t, before, countStoredItems(world), "収納でない蝋燭は戦利品を入れない")
+}
+
+func TestPopulateStorageLoot_未登録の施設はエラー(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	closet, err := lifecycle.SpawnProp(world, "closet", 0, 0)
+	require.NoError(t, err)
+	require.Error(t, populateStorageLoot(world, closet, "closet", "house_closet", "no_such", rand.New(rand.NewPCG(1, 0x4))))
 }
 
 func TestPopulateStorageLoot_表の無い収納家具はエラー(t *testing.T) {
@@ -83,19 +91,21 @@ func TestPopulateStorageLoot_表の無い収納家具はエラー(t *testing.T) 
 	world := testutil.InitTestWorld(t)
 	closet, err := lifecycle.SpawnProp(world, "closet", 0, 0)
 	require.NoError(t, err)
-	require.Error(t, populateStorageLoot(world, closet, "closet", "", 30, rand.New(rand.NewPCG(1, 0x4))))
+	require.Error(t, populateStorageLoot(world, closet, "closet", "", "house", rand.New(rand.NewPCG(1, 0x4))))
 }
 
-func TestPopulateStorageLoot_荒らされ率で空の棚を開けない置物にする(t *testing.T) {
+func TestPopulateStorageLoot_施設の荒らされ率で空の棚を開けない置物にする(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name   string
-		looted int
+		name      string
+		fac       string
+		wantEmpty int
 	}{
-		{"8割", 80},
-		{"5割", 50},
-		{"3割", 30},
-		{"荒らされない", 0},
+		{"店は8割が空", "store", 80},
+		{"骨董品店は5割が空", "antique", 50},
+		{"倉庫は4割が空", "depot", 40},
+		{"オフィスは4割が空", "office", 40},
+		{"家は3割が空", "house", 30},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -107,7 +117,7 @@ func TestPopulateStorageLoot_荒らされ率で空の棚を開けない置物に
 			for i := range n {
 				ent, err := lifecycle.SpawnProp(world, "goods_shelf", consts.Tile(i), 0)
 				require.NoError(t, err)
-				require.NoError(t, populateStorageLoot(world, ent, "goods_shelf", "store_goods", tt.looted, rng))
+				require.NoError(t, populateStorageLoot(world, ent, "goods_shelf", "store_goods", tt.fac, rng))
 				if len(query.GetStorageItems(world, ent)) == 0 {
 					empty++
 				}
@@ -115,7 +125,7 @@ func TestPopulateStorageLoot_荒らされ率で空の棚を開けない置物に
 					closed++
 				}
 			}
-			assert.InDelta(t, tt.looted, empty*100/n, 6, "空の割合が荒らされ率に近い")
+			assert.InDelta(t, tt.wantEmpty, empty*100/n, 6, "空の割合が施設の荒らされ率に近い")
 			assert.Equal(t, empty, closed, "空の棚だけが開けない置物になる")
 		})
 	}

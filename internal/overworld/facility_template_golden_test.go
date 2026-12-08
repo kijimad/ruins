@@ -88,7 +88,7 @@ func assertFacilityGolden(t *testing.T, fac string, names []string, cells [][][]
 	}
 	for i, c := range cells {
 		g := chunkGeom{offsetX: lot * consts.Tile(i%cols), offsetY: lot * consts.Tile(i/cols), chunkW: lot, chunkH: lot, tiles: tiles}
-		err := spawnFacility(world, g, c, 0, 0, fac, 1, uint64(i+1))
+		_, _, err := spawnFacility(world, g, c, 0, 0, fac, 1, uint64(i+1))
 		require.NoError(t, err)
 	}
 	// 実際の生成と同じく、置いた後にオートタイルの添字を周りから計算し直す

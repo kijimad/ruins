@@ -76,7 +76,7 @@ func (wildernessLandmarkFeature) place(world w.World, runSeed uint64, c consts.C
 		return nil
 	}
 	o := origins[rng.IntN(len(origins))]
-	if err := spawnFacility(world, g, cells, o.X, o.Y, fac, urbanDangerAt(world, c), seed); err != nil {
+	if _, _, err := spawnFacility(world, g, cells, o.X, o.Y, fac, urbanDangerAt(world, c), seed); err != nil {
 		return fmt.Errorf("failed to place landmark %q: %w", fac, err)
 	}
 	return nil

@@ -249,11 +249,7 @@ func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies consts.Di
 			return err
 		}
 	}
-	looted, err := lot.lootedChanceAt(world.Resources.RawMaster, l)
-	if err != nil {
-		return err
-	}
-	isWall, occupied, err := spawnFacilityLooted(world, g, cells, origin, origin, lot.facility, danger, seed, looted)
+	isWall, occupied, err := spawnFacility(world, g, cells, origin, origin, lot.facility, danger, seed)
 	if err != nil {
 		return err
 	}

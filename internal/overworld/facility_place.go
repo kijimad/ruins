@@ -66,7 +66,7 @@ func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger const
 
 	g := chunkGeom{offsetX: ox, offsetY: oy, chunkW: width, chunkH: height, tiles: &tileIndex{world: world, loX: ox, hiX: ox + width}}
 	cells = keepGroundTiles(world, g.tiles.get(), cells, ox, oy)
-	if err := spawnFacility(world, g, cells, 0, 0, fac, danger, seed); err != nil {
+	if _, _, err := spawnFacility(world, g, cells, 0, 0, fac, danger, seed); err != nil {
 		return err
 	}
 	RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: ox - 1, Y: oy - 1}, consts.Coord[consts.Tile]{X: ox + width + 1, Y: oy + height + 1})
