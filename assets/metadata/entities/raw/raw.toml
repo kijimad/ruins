@@ -1565,6 +1565,24 @@
     spriteKey = "spilled_goods"
     spriteSheetName = "field"
 
+[[decors]]
+  id = "empty_cans"
+  name = "Empty Cans"
+  [decors.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "empty_cans"
+    spriteSheetName = "field"
+
+[[decors]]
+  id = "ash_pile"
+  name = "Ash Pile"
+  [decors.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "ash_pile"
+    spriteSheetName = "field"
+
 [[dialogues]]
   id = "old_soldier_greeting"
   pages = ["\"You, <keyword>ruins</keyword> of the <keyword>delver</keyword>..., right?\n\nEveryone strangely young who comes to this town from outside is like that.\nReckless and self-destructive,...\n\nthey carry some hopeless burden.\"", "\"You... I see, so your mother was <keyword>Hollow</keyword>..., huh.\n\nWhat an irredeemable world.\""]
@@ -1617,6 +1635,14 @@
 
   [[districts.streetDecor]]
     prop = "wreck_debris"
+    weight = 1
+
+  [[districts.streetDecor]]
+    prop = "bollard"
+    weight = 2
+
+  [[districts.streetDecor]]
+    prop = "snow_car"
     weight = 1
 
 [[districts]]
@@ -1673,6 +1699,14 @@
     prop = "wreck_debris"
     weight = 1
 
+  [[districts.streetDecor]]
+    prop = "bollard"
+    weight = 2
+
+  [[districts.streetDecor]]
+    prop = "snow_car"
+    weight = 1
+
 [[districts]]
   fence = "fence"
   id = "military_base"
@@ -1727,6 +1761,14 @@
     prop = "wreck_debris"
     weight = 1
 
+  [[districts.streetDecor]]
+    prop = "bollard"
+    weight = 2
+
+  [[districts.streetDecor]]
+    prop = "snow_car"
+    weight = 1
+
 [[districts]]
   fence = "fence"
   id = "power_plant"
@@ -1777,6 +1819,14 @@
 
   [[districts.streetDecor]]
     prop = "construction_sign"
+    weight = 1
+
+  [[districts.streetDecor]]
+    prop = "snow_truck"
+    weight = 2
+
+  [[districts.streetDecor]]
+    prop = "snow_car"
     weight = 1
 
 [[districts]]
@@ -2061,6 +2111,14 @@
     prop = "construction_sign"
     weight = 1
 
+  [[districts.streetDecor]]
+    prop = "snow_truck"
+    weight = 2
+
+  [[districts.streetDecor]]
+    prop = "snow_car"
+    weight = 1
+
 [[districts]]
   fence = "fence"
   id = "oil_terminal"
@@ -2113,6 +2171,14 @@
 
   [[districts.streetDecor]]
     prop = "construction_sign"
+    weight = 1
+
+  [[districts.streetDecor]]
+    prop = "snow_truck"
+    weight = 2
+
+  [[districts.streetDecor]]
+    prop = "snow_car"
     weight = 1
 
 [[districts]]
@@ -2216,6 +2282,14 @@
     prop = "wreck_debris"
     weight = 1
 
+  [[districts.streetDecor]]
+    prop = "bollard"
+    weight = 2
+
+  [[districts.streetDecor]]
+    prop = "snow_car"
+    weight = 1
+
 [[districts]]
   fence = "fence"
   id = "prison"
@@ -2259,6 +2333,14 @@
 
   [[districts.streetDecor]]
     prop = "wreck_debris"
+    weight = 1
+
+  [[districts.streetDecor]]
+    prop = "bollard"
+    weight = 2
+
+  [[districts.streetDecor]]
+    prop = "snow_car"
     weight = 1
 
 [[districts]]
@@ -2309,6 +2391,14 @@
 
   [[districts.streetDecor]]
     prop = "wreck_debris"
+    weight = 1
+
+  [[districts.streetDecor]]
+    prop = "bollard"
+    weight = 2
+
+  [[districts.streetDecor]]
+    prop = "snow_car"
     weight = 1
 
 [[districts]]
@@ -2453,6 +2543,18 @@
   [[districts.streetDecor]]
     prop = "construction_sign"
     weight = 1
+
+  [[districts.streetDecor]]
+    prop = "snow_car"
+    weight = 3
+
+  [[districts.streetDecor]]
+    prop = "fallen_signboard"
+    weight = 1
+
+  [[districts.streetDecor]]
+    prop = "bollard"
+    weight = 2
 
 [[doorSteps]]
   chance = 0.8
@@ -25680,6 +25782,232 @@
     lootCount = "1d1"
     lootTableId = "crash_site_cargo"
     maxWeight = "40 kg"
+
+[[props]]
+  description = "扉の内側に机や椅子や棚を積み上げた囲い。誰かがここに立てこもった跡"
+  hp = 30
+  id = "barricade"
+  name = "Barricade"
+  remainsId = "wood_splinters"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "barricade"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "床に広げたままの緑の寝袋"
+  hp = 5
+  id = "sleeping_bag"
+  name = "Sleeping Bag"
+  remainsId = "cloth_scraps"
+  seeThrough = true
+  [props.passable]
+    cost = 10
+  [props.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "sleeping_bag"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "焼け焦げて黒くなった木のテーブル。火事の跡"
+  hp = 8
+  id = "charred_table"
+  name = "Charred Table"
+  remainsId = "scorch_mark"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "charred_table"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "焼け焦げて空になった木の棚。火事の跡"
+  hp = 8
+  id = "charred_shelf"
+  name = "Charred Shelf"
+  remainsId = "scorch_mark"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "charred_shelf"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "床に落ちたままの布の鞄。慌てて逃げた跡"
+  hp = 3
+  id = "dropped_bag"
+  name = "Dropped Bag"
+  remainsId = "cloth_scraps"
+  seeThrough = true
+  [props.passable]
+  [props.spriteRender]
+    depth = "rug"
+    spriteKey = "dropped_bag"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "倒れたままの木の椅子"
+  hp = 5
+  id = "toppled_chair"
+  name = "Toppled Chair"
+  remainsId = "wood_splinters"
+  seeThrough = true
+  [props.passable]
+    cost = 20
+  [props.spriteRender]
+    depth = "rug"
+    spriteKey = "toppled_chair"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "内側から板を打ち付けて塞いだ窓。通れず、視線も通さない"
+  hp = 25
+  id = "boarded_window"
+  name = "Boarded Window"
+  remainsId = "wood_splinters"
+  seeThrough = false
+  [props.spriteRender]
+    depth = "taller"
+    shape = "inset"
+    spriteKey = "boarded_window"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "雪に半ば埋もれた乗り捨ての車。通れず、外での戦いの遮蔽になる"
+  hp = 60
+  id = "snow_car"
+  name = "Snowed-in Car"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "snow_car"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "雪をかぶった箱型の配送トラック。搬入口に止まったまま"
+  hp = 80
+  id = "snow_truck"
+  name = "Snowed-in Truck"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "snow_truck"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "地面に倒れた店の看板。枠が曲がり、色が褪せている"
+  hp = 10
+  id = "fallen_signboard"
+  name = "Fallen Signboard"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.passable]
+    cost = 20
+  [props.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "fallen_signboard"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "黄色と黒の縞の鋼の車止め"
+  hp = 40
+  id = "bollard"
+  name = "Bollard"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "bollard"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "四本の長い脚に丸いタンクを載せた鋼の給水塔。遠くからも見える"
+  hp = 120
+  id = "water_tower"
+  name = "Water Tower"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "water_tower"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "赤と白の格子の電波塔。遠くからも見える"
+  hp = 120
+  id = "radio_tower"
+  name = "Radio Tower"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "radio_tower"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "止まったままの観覧車。遠くからも見える"
+  hp = 120
+  id = "ferris_wheel"
+  name = "Ferris Wheel"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "ferris_wheel"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "先に赤と白の帯がある煉瓦の煙突。遠くからも見える"
+  hp = 150
+  id = "smokestack"
+  name = "Smokestack"
+  remainsId = "stone_rubble"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "smokestack"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "索道の滑車を載せた鋼のリフトの鉄塔。遠くからも見える"
+  hp = 120
+  id = "lift_pylon"
+  name = "Lift Pylon"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "lift_pylon"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "屋根付きの見張り台を高い脚に載せた監視塔。遠くからも見える"
+  hp = 100
+  id = "watch_tower"
+  name = "Watch Tower"
+  remainsId = "wood_splinters"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "watch_tower"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "鋼の台に載った大きな白いレーダーの皿。遠くからも見える"
+  hp = 120
+  id = "radar_dish"
+  name = "Radar Dish"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "radar_dish"
+    spriteSheetName = "field"
 
 [[recipes]]
   id = "ray_gun"

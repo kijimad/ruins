@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| in-progress | [建物の中を奥へ進みたくなる地図にする](docs/design/261205112913.md) | 3/9 (1 skipped) | worldgen, gamedesign |
+| in-progress | [建物の中を奥へ進みたくなる地図にする](docs/design/261205112913.md) | 4/9 (1 skipped) | worldgen, gamedesign |
 | draft | [地図の縮尺を 1タイル 1m に揃える](docs/design/261205225624.md) | 4/6 (1 skipped) | worldgen, gamedesign |
 | draft | [キューブを、常に正方形の場所を取り運転して運ぶ設備車にする](docs/design/261206224058.md) | 0/14 | gamedesign, item, ui |
 | draft | [借りる建物に備え付けを持たせ、場所に意味を出す](docs/design/261207234441.md) | 0/6 | gamedesign, worldgen, item |
