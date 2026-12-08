@@ -391,24 +391,15 @@ func sleepBlockReason(sc activity.SleepConditions) (msgid i18n.Msgid, blocked bo
 }
 
 // sleepConfirmChoices は入眠可能なときだけ開く yes/no プロンプトを組む。入眠可否は handleSleep が
-// 済ませ、不可の理由はログへ出しているので、ここは Sleep と Cancel の確認だけに徹する。入眠は
-// Validate 済みのチェックポイントなので、入った直後にオートセーブする。保存はメニューを閉じた次の Update で行う
+// 済ませ、不可の理由はログへ出しているので、ここは Sleep と Cancel の確認だけに徹する。
+// Sleep は眠りを予約してメニューを閉じるだけで、眠りと保存はメニューを閉じた後の Update で行う
 func (st *DungeonState) sleepConfirmChoices(world w.World) (string, []Choice) {
 	title := query.T(world, "Sleep here?")
 	return title, []Choice{
 		{
 			Label: query.T(world, "Sleep"),
-			Run: func(world w.World) (es.Transition[w.World], error) {
-				p, perr := query.GetPlayerEntity(world)
-				if perr != nil {
-					return es.Transition[w.World]{}, perr
-				}
-				res, eerr := activity.Execute(activity.NewSleepActivity(), p, world)
-				if eerr != nil {
-					return es.Transition[w.World]{}, eerr
-				}
-				// 入眠に成功したときだけ保存する。Validate 失敗は Execute が err=nil・Success=false で返すため
-				st.saveAfterSleep = res != nil && res.Success
+			Run: func(_ w.World) (es.Transition[w.World], error) {
+				st.sleepRequested = true
 				return es.Transition[w.World]{Type: es.TransPop}, nil
 			},
 		},
@@ -417,6 +408,20 @@ func (st *DungeonState) sleepConfirmChoices(world w.World) (string, []Choice) {
 			Run:   func(_ w.World) (es.Transition[w.World], error) { return es.Transition[w.World]{Type: es.TransPop}, nil },
 		},
 	}
+}
+
+// startSleep はプレイヤーの眠りを始め、入れたかを返す。入眠は Validate 済みのチェックポイントなので、
+// 入れたら呼ぶ側が保存する。Validate 失敗は Execute が err=nil・Success=false で返す
+func startSleep(world w.World) (bool, error) {
+	p, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return false, err
+	}
+	res, err := activity.Execute(activity.NewSleepActivity(), p, world)
+	if err != nil {
+		return false, err
+	}
+	return res != nil && res.Success, nil
 }
 
 // hasStock は entity の member の行が店の在庫を持つかを返す

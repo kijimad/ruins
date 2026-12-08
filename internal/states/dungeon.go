@@ -3,9 +3,11 @@ package states
 import (
 	"context"
 	"fmt"
+	"image"
 	"runtime/trace"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
@@ -13,7 +15,9 @@ import (
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
 	gs "github.com/kijimaD/ruins/internal/systems"
+	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
+	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 
@@ -54,8 +58,11 @@ type DungeonState struct {
 	// showOpening は newGameOverworldState が config.SkipOpening から決める。初回 Update で重ねた後は false にし、再入では出さない
 	showOpening bool
 
-	// saveAfterSleep は入眠の確認で立ち、次の Update の初めに保存して下ろす。保存は画面を止めるので、
-	// 確認のメニューを閉じて眠っている表示を1度描いてから保存する
+	// sleepRequested は入眠の確認で立ち、確認のメニューを閉じた次の Update で眠りを始めて下ろす。
+	// メニューが出ているあいだに眠り始めると、メニューの下に眠っている表示が描かれる
+	sleepRequested bool
+	// saveAfterSleep は眠りを始めた Update で立ち、次の Update の初めに保存して下ろす。保存は画面を止めるので、
+	// セーブ中の表示を1度描いてから保存する。保存は早送りより前なので、眠りに入った時点を残す
 	saveAfterSleep bool
 }
 
@@ -214,6 +221,16 @@ func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
 			return es.Transition[w.World]{}, err
 		}
 	}
+	if st.sleepRequested {
+		st.sleepRequested = false
+		saved, err := startSleep(world)
+		if err != nil {
+			return es.Transition[w.World]{}, err
+		}
+		// 眠りを始めたフレームはターンを進めず、保存の表示を描かせる
+		st.saveAfterSleep = saved
+		return es.Transition[w.World]{}, nil
+	}
 
 	// カメラのポインタ操作は3Dへ委譲する。キー操作は束縛表を通して DoAction に届く
 	st.three.update(world)
@@ -303,9 +320,35 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 	}
 	// 時間帯の色は vision の環境光として per-tile に効く。全画面フィルタは松明で照らした
 	// タイルまで暗くするので掛けない。HUD レイヤは screen へ等倍で描き読みやすさを保つ
-	return drawRenderers(world, screen,
-		&gs.WeatherScreenSystem{}, &gs.SleepScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{})
+	if err := drawRenderers(world, screen,
+		&gs.WeatherScreenSystem{}, &gs.SleepScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{}); err != nil {
+		return err
+	}
+	if st.saveAfterSleep {
+		drawSavingLabel(world, screen)
+	}
+	return nil
 }
+
+// drawSavingLabel は次の Update で保存することを、画面の右上に文字で出す。保存のあいだ画面が止まっても、何をしているかが分かる
+func drawSavingLabel(world w.World, screen *ebiten.Image) {
+	tr := world.Resources.UIResources.Text
+	if tr == nil {
+		return
+	}
+	label := query.T(world, "Saving...")
+	tw, _ := uicore.MeasureText(label, tr.BodyFace)
+	b := screen.Bounds()
+	pos := image.Pt(b.Dx()-tw-savingLabelMargin, b.Dy()/savingLabelTopDiv)
+	hud.OutlinedText(uicore.NewEbitenCanvas(screen), label, tr.BodyFace, pos, colors.White, theme.HUDTextOutline)
+}
+
+const (
+	// savingLabelMargin は保存の文字と画面の右端のあいだの画素
+	savingLabelMargin = 16
+	// savingLabelTopDiv は保存の文字の上端を、画面の高さのこの分の1に置く。右上の階の表示の下に来る
+	savingLabelTopDiv = 10
+)
 
 // drawRenderers は登録済みのレンダラを順に target へ描く。未登録のものは飛ばす。
 func drawRenderers(world w.World, target *ebiten.Image, renderers ...w.Renderer) error {
