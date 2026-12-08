@@ -1,0 +1,91 @@
+# 出来事を語る部品の版。今ある部品と同じ名前で足し、重みを小さくする。部品は建てるたびに版を引き直すので、
+# 同じ部屋でも語る話が変わる
+
+# 籠城の跡。教室の扉の内側に机を積み、寝袋を並べた
+[[chunk]]
+name = "6x4_school_classroom"
+weight = 1
+palettes = ["event_parts"]
+map = """
+BaaaaB
+aSa8Sa
+aaSaaa
+a8aaYa
+"""
+
+# 籠城の跡。事務室に寝泊まりした
+[[chunk]]
+name = "5x4_store_office"
+weight = 1
+palettes = ["event_parts"]
+map = """
+bbl3l
+lslll
+lll3s
+lllll
+"""
+
+# 略奪の跡。倉庫の棚の物が床に散らばり、棚が倒れている
+[[chunk]]
+name = "6x4_rack_aisle"
+weight = 1
+palettes = ["event_parts"]
+map = """
+cc6ccc
+Ixc6xI
+c6cczc
+Ic6xcI
+"""
+
+# 略奪の跡。売場の棚を開け放し、商品が床に散らばっている
+[[chunk]]
+name = "6x4_souvenir_floor"
+weight = 1
+palettes = ["event_parts"]
+map = """
+a5aaaa
+aGa5Ya
+aa5aaa
+aGaa5a
+"""
+
+# 避難所の跡。体育館の床に布団を並べ、配給の箱と仕切りの板を置いた
+[[chunk]]
+name = "5x4_gym_equipment"
+weight = 1
+palettes = ["event_parts"]
+map = """
+FFaFF
+aaaaa
+FPKPF
+aaKaa
+"""
+
+# 火事の跡。台所の家具が焼け、灰が残る
+[[chunk]]
+name = "4x1_kitchen_set"
+weight = 1
+palettes = ["event_parts"]
+map = """
+C4Hl
+"""
+
+# 逃げた跡。椅子が倒れ、鞄が落ちたまま
+[[chunk]]
+name = "2x1_desk_set"
+weight = 1
+palettes = ["event_parts"]
+map = """
+yg
+"""
+
+# 籠城の跡。和室の襖の内側に家具を積み、寝袋で寝た
+[[chunk]]
+name = "3x3_washitsu_set"
+weight = 1
+palettes = ["event_parts"]
+map = """
+tQt
+Q7Q
+tRt
+"""

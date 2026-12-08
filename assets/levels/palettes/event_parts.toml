@@ -1,0 +1,107 @@
+[palette]
+id = "event_parts"
+description = "出来事を語る部品の版。凍る前に最後に何が起きたかを家具の配置で語る"
+
+[palette.terrain]
+"a" = "floor_wood"
+"c" = "floor_concrete"
+"l" = "floor_linoleum"
+"t" = "floor_tatami"
+
+[palette.props."B"]
+tile = "floor_wood"
+id = "barricade"
+
+[palette.props."S"]
+tile = "floor_wood"
+id = "sleeping_bag"
+
+[palette.props."Y"]
+tile = "floor_wood"
+id = "toppled_chair"
+
+[palette.props."K"]
+tile = "floor_wood"
+id = "cardboard_box"
+lootTable = "storage_box"
+
+[palette.props."P"]
+tile = "floor_wood"
+id = "cubicle_partition"
+
+[palette.props."F"]
+tile = "floor_wood"
+id = "futon"
+
+[palette.props."G"]
+tile = "floor_wood"
+id = "goods_shelf"
+lootTable = "store_goods"
+
+[palette.props."b"]
+tile = "floor_linoleum"
+id = "barricade"
+
+[palette.props."s"]
+tile = "floor_linoleum"
+id = "sleeping_bag"
+
+[palette.props."y"]
+tile = "floor_linoleum"
+id = "toppled_chair"
+
+[palette.props."g"]
+tile = "floor_linoleum"
+id = "dropped_bag"
+
+[palette.props."C"]
+tile = "floor_linoleum"
+id = "charred_table"
+
+[palette.props."H"]
+tile = "floor_linoleum"
+id = "charred_shelf"
+
+[palette.props."I"]
+tile = "floor_concrete"
+id = "iron_shelf"
+
+[palette.props."x"]
+tile = "floor_concrete"
+id = "debris"
+
+[palette.props."z"]
+tile = "floor_concrete"
+id = "toppled_chair"
+
+[palette.props."Q"]
+tile = "floor_tatami"
+id = "sleeping_bag"
+
+[palette.props."R"]
+tile = "floor_tatami"
+id = "barricade"
+
+[palette.decors."3"]
+tile = "floor_linoleum"
+id = "empty_cans"
+
+[palette.decors."4"]
+tile = "floor_linoleum"
+id = "ash_pile"
+
+[palette.decors."5"]
+tile = "floor_wood"
+id = "spilled_goods"
+
+[palette.decors."6"]
+tile = "floor_concrete"
+id = "spilled_goods"
+
+[palette.decors."7"]
+tile = "floor_tatami"
+id = "empty_cans"
+
+[palette.decors."8"]
+tile = "floor_wood"
+id = "empty_cans"
