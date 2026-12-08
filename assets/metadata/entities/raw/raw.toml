@@ -1916,7 +1916,6 @@
 
 [[districts]]
   id = "shopping_mall"
-  landmark = "supermarket"
   name = "Shopping Mall"
   pattern = "rows"
   separation = 2
