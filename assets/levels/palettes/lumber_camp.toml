@@ -1,6 +1,6 @@
 [palette]
 id = "lumber_camp"
-description = "製材所"
+description = "製材村"
 
 [palette.terrain]
 "#" = "wall_wood_3"

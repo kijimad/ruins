@@ -1,6 +1,6 @@
 [palette]
 id = "hospital_block"
-description = "病院"
+description = "医療地区"
 
 [palette.terrain]
 "#" = "wall_concrete_1"
