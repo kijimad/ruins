@@ -64,6 +64,15 @@ func TestThrowBehavior_Validate(t *testing.T) {
 			},
 			wantErr: errThrowOutOfRange,
 		},
+		{
+			name: "死んだ攻撃者は投げられない",
+			item: "stone",
+			setup: func(world iw.World, _, _ ecs.Entity) {
+				player, _ := query.GetPlayerEntity(world)
+				world.Components.Dead.Add(player, &gc.Dead{})
+			},
+			wantErr: ErrAttackerDead,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -451,6 +460,137 @@ func TestExplode_閃光弾は範囲の者の目をくらませる(t *testing.T) 
 	assert.Equal(t, before.Moving, funcs.Moving)
 	assert.Equal(t, before.Sight*60/100, funcs.Sight, "発症したての目くらみは軽度で、頭の視覚を 40 下げる")
 	assert.Equal(t, speed, query.CalculateSpeed(world, enemy), "頭の不調は速さを変えない")
+}
+
+func TestThrowBehavior_DoTurn_Paramsの型が違うとエラー(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	comp := &gc.Activity{BehaviorName: gc.BehaviorThrow}
+
+	err = (&ThrowBehavior{}).DoTurn(comp, player, world)
+	assert.ErrorIs(t, err, ErrParamsTypeMismatch)
+}
+
+func TestThrowBehavior_DoTurn_重すぎる物は投げられない(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	require.NoError(t, err)
+	bed, err := lifecycle.SpawnBackpackItem(world, "deployable_bed", 1)
+	require.NoError(t, err)
+
+	err = (&ThrowBehavior{}).DoTurn(NewThrowActivity(bed, enemy), player, world)
+	assert.ErrorIs(t, err, errThrowTooHeavy)
+}
+
+func TestLogThrow_プレイヤー以外が投げてもログに出さない(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	require.NoError(t, err)
+	item, err := lifecycle.SpawnBackpackItem(world, "stone", 1)
+	require.NoError(t, err)
+	before := len(query.GetGameLog(world).GetRecent(10))
+
+	logThrow(world, enemy, item)
+
+	assert.Len(t, query.GetGameLog(world).GetRecent(10), before, "プレイヤー以外が投げたときはログを出さない")
+}
+
+func TestCalculateThrowHitRate_爆ぜない物は命中率の計算に委ねる(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	require.NoError(t, err)
+
+	attack := gc.ThrowAttack{Damage: 3, Accuracy: 40}
+	modifier := calculateRangedHitModifier(player, enemy, attack, world)
+	want := calculateHitRate(player, enemy, world, attack, modifier)
+
+	got := CalculateThrowHitRate(player, enemy, attack, world)
+
+	assert.Equal(t, want, got)
+	assert.NotEqual(t, 100, got, "爆ぜない物は100固定にならない")
+}
+
+func TestCanThrowItem(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		item string
+		want bool
+	}{
+		{name: "射程を問わず軽い物は投げられる", item: "stone", want: true},
+		{name: "5 kg を超える物は投げられない", item: "deployable_bed", want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			require.NoError(t, err)
+			item, err := lifecycle.SpawnBackpackItem(world, tt.item, 1)
+			require.NoError(t, err)
+
+			assert.Equal(t, tt.want, CanThrowItem(player, item, world))
+		})
+	}
+}
+
+func TestCanThrowTarget(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name  string
+		setup func(world iw.World, enemy ecs.Entity)
+		want  bool
+	}{
+		{name: "射程内の敵には投げられる", want: true},
+		{
+			name: "死んだ敵には投げられない",
+			setup: func(world iw.World, enemy ecs.Entity) {
+				world.Components.Dead.Add(enemy, &gc.Dead{})
+			},
+			want: false,
+		},
+		{
+			name: "射程の外の敵には投げられない",
+			setup: func(world iw.World, enemy ecs.Entity) {
+				world.Components.GridElement.Get(enemy).Coord = consts.Coord[consts.Tile]{X: 20, Y: 10}
+			},
+			want: false,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			require.NoError(t, err)
+			enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+			require.NoError(t, err)
+			item, err := lifecycle.SpawnBackpackItem(world, "stone", 1)
+			require.NoError(t, err)
+			if tt.setup != nil {
+				tt.setup(world, enemy)
+			}
+
+			assert.Equal(t, tt.want, CanThrowTarget(player, item, enemy, world))
+		})
+	}
 }
 
 func TestExplode_閃光弾は半径2までの者の目を本人も含めてくらませる(t *testing.T) {
