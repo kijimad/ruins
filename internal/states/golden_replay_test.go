@@ -10,6 +10,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/job"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/mapplanner"
@@ -536,7 +537,7 @@ var goldenCases = []struct {
 	{
 		name: "Loading",
 		build: func(w.World) ([]es.State[w.World], error) {
-			st, err := gs.NewLoadingState(gs.NewMainMenuState)()
+			st, err := gs.NewJobState("Loading...", job.New(), popAfterJob)()
 			return []es.State[w.World]{st}, err
 		},
 		steps: []replayStep{{shot: true}},
@@ -549,7 +550,7 @@ var goldenCases = []struct {
 			if err != nil {
 				return nil, err
 			}
-			st, err := gs.NewJobState("Saving...", saveManager.SaveJob(world, "slot1"), gs.NewMainMenuState)()
+			st, err := gs.NewJobState("Saving...", saveManager.SaveJob(world, "slot1"), popAfterJob)()
 			return []es.State[w.World]{st}, err
 		},
 		steps: []replayStep{{shot: true}},
@@ -871,4 +872,9 @@ func TestGolden(t *testing.T) {
 			)
 		})
 	}
+}
+
+// popAfterJob は待ちの画面の golden で手順を終えたあとの遷移。golden は描いた最初のフレームだけを撮るので使われない
+func popAfterJob(error) (es.Transition[w.World], error) {
+	return es.Transition[w.World]{Type: es.TransPop}, nil
 }

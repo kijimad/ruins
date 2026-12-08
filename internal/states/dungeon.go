@@ -9,7 +9,6 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
-	"github.com/kijimaD/ruins/internal/engine/job"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
@@ -54,11 +53,6 @@ type DungeonState struct {
 
 	// showOpening は newGameOverworldState が config.SkipOpening から決める。初回 Update で重ねた後は false にし、再入では出さない
 	showOpening bool
-
-	// saveJob は進めている保存の手順の列。Update の初め、ターンを進める前に手順を進める。ワールドに触る段は
-	// その時点の写しを取るので、ワールドに触らない残りの段のあいだはターンを進めてよい。
-	// 段のあいだに待ちの表示へ保存の進み具合を描く。眠りでは早送りより前に保存するので、眠りに入った時点を残す
-	saveJob *job.Job
 }
 
 // isSeamless はこの State がオーバーワールド帯モードかを返す。オーバーワールドとダンジョンの
@@ -120,15 +114,6 @@ func (st *DungeonState) OnStart(world w.World) error {
 		st.driver = overworld.NewDriver(st.planner, st.overworldDefinition, st.newGame)
 		if err := st.driver.Start(world); err != nil {
 			return err
-		}
-		// 新規開始直後に最初の復帰点を作る。ロード復帰では newGame が nil なので保存しない。
-		// 保存は Update で手順を進め、ワールドに触らない段のあいだは待ちの表示のスピナーを回す
-		if st.newGame != nil && autoSaveEnabled(world) {
-			job, err := autoSaveJob(world, nil)
-			if err != nil {
-				return err
-			}
-			st.saveJob = job
 		}
 		return nil
 	}
@@ -213,17 +198,6 @@ func (st *DungeonState) checkPlayerDeath(world w.World) bool {
 
 // Update はゲームステートの更新処理を行う
 func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
-	if st.saveJob != nil {
-		st.saveJob.Step()
-		if st.saveJob.Done() {
-			err := st.saveJob.Err()
-			st.saveJob = nil
-			if err != nil {
-				return es.Transition[w.World]{}, fmt.Errorf("autosave: %w", err)
-			}
-		}
-	}
-
 	// カメラのポインタ操作は3Dへ委譲する。キー操作は束縛表を通して DoAction に届く
 	st.three.update(world)
 
@@ -316,7 +290,7 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 		&gs.WeatherScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{}); err != nil {
 		return err
 	}
-	drawWait(world, screen, st.saveJob != nil)
+	drawWait(world, screen)
 	return nil
 }
 

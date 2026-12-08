@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/kijimaD/ruins/internal/engine/job"
+	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/save"
 	w "github.com/kijimaD/ruins/internal/world"
 )
@@ -27,4 +28,18 @@ func autoSaveJob(world w.World, manager *save.SerializationManager) (*job.Job, e
 		}
 	}
 	return m.AutoSaveJob(world), nil
+}
+
+// autoSaveState はセーブ中の画面でオートセーブを進め、終えたら下の画面へ戻るステートの作り方を返す
+func autoSaveState(world w.World) (es.StateFactory[w.World], error) {
+	j, err := autoSaveJob(world, nil)
+	if err != nil {
+		return nil, err
+	}
+	return NewJobState("Saving...", j, func(err error) (es.Transition[w.World], error) {
+		if err != nil {
+			return es.Transition[w.World]{}, fmt.Errorf("autosave: %w", err)
+		}
+		return es.Transition[w.World]{Type: es.TransPop}, nil
+	}), nil
 }

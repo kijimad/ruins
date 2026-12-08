@@ -6,7 +6,7 @@
 //   - 失敗した段の error を覚え、残りの段を飛ばす
 //
 // 使い分け:
-//   - 画面を止めたくない重い処理は、手順を OnMain と InBackground で組んで Job にし、画面の Update から Step を呼ぶ
+//   - 画面を止めたくない重い処理は、手順を OnMain と InBackground で組んで Job にし、待ちの画面の Update から Step を呼ぶ
 //   - テストや起動直後のように止めてよい場面は Run で最後まで回す
 //
 // 仕様:

@@ -146,7 +146,7 @@ func (st *CharacterJobState) handleSelection(world w.World) (es.Transition[w.Wor
 
 	st.SetTransition(es.Transition[w.World]{
 		Type:          es.TransReplace,
-		NewStateFuncs: []es.StateFactory[w.World]{NewLoadingState(newGameOverworldState(world))},
+		NewStateFuncs: []es.StateFactory[w.World]{newGameState(world)},
 	})
 
 	return st.ConsumeTransition(), nil

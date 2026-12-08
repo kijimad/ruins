@@ -23,8 +23,6 @@ const (
 	spinnerDot  = 4
 	// spinnerStepFrames はスピナーの明るい点を1つ進める間隔。Update の回数で数える
 	spinnerStepFrames = 6
-	// badgeMargin はセーブ中のような小さい待ちの表示と画面の右端、文字とスピナーのあいだの画素
-	badgeMargin = 16
 )
 
 // WaitProgress は待ちの進み具合の出し方。進み具合を数えられる待ちは WaitBar、数えられない待ちは WaitSpinner
@@ -70,25 +68,8 @@ func (wt *Wait) DrawPanel(cv uicore.Canvas, label string, progress WaitProgress,
 		w = &uicore.Gauge{Fill: wt.gaugeFill, Ratio: p.Ratio, FillColor: colors.White, Border: theme.HUDGaugeBorder, Radius: waitBarRadius}
 		w.Layout(image.Rect(centerX-waitBarWidth/2, below, centerX+waitBarWidth/2, below+waitBarHeight))
 	case WaitSpinner:
-		w = wt.spinner(phase)
+		w = &uicore.Spinner{Dots: spinnerDots, Lit: phase, Dot: spinnerDot, LitColor: colors.White, DimColor: colors.Gray6, Outline: theme.HUDTextOutline}
 		w.Layout(image.Rect(centerX-spinnerSize/2, below, centerX+spinnerSize/2, below+spinnerSize))
 	}
 	w.Draw(cv)
-}
-
-// DrawBadge は文言 label を右端 right に寄せて上端 top に描き、その左にスピナーを描く。作業と並んで進む待ちを、
-// 中央の待ちの表示と分けて小さく出すのに使う
-func (wt *Wait) DrawBadge(cv uicore.Canvas, label string, phase, right, top int) {
-	tw, th := uicore.MeasureText(label, wt.face)
-	x := right - badgeMargin - tw
-	OutlinedText(cv, label, wt.face, image.Pt(x, top), colors.White, theme.HUDTextOutline)
-	s := wt.spinner(phase)
-	cx := x - badgeMargin - spinnerSize/2
-	cy := top + th/2
-	s.Layout(image.Rect(cx-spinnerSize/2, cy-spinnerSize/2, cx+spinnerSize/2, cy+spinnerSize/2))
-	s.Draw(cv)
-}
-
-func (wt *Wait) spinner(phase int) *uicore.Spinner {
-	return &uicore.Spinner{Dots: spinnerDots, Lit: phase, Dot: spinnerDot, LitColor: colors.White, DimColor: colors.Gray6, Outline: theme.HUDTextOutline}
 }

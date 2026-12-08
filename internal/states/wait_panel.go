@@ -12,8 +12,6 @@ import (
 const (
 	// waitPanelTopDiv は待ちの表示の上端を、画面の高さのこの分の1に置く。中央より上にし、足元のプレイヤーに重ねない
 	waitPanelTopDiv = 3
-	// savingTopDiv はセーブ中の表示の上端を、画面の高さのこの分の1に置く。右上の階の表示の下に来る
-	savingTopDiv = 10
 )
 
 // waitPanel は待ちの表示に出す中身
@@ -52,21 +50,16 @@ func spinnerPhase(world w.World) int {
 	return hud.SpinnerPhase(ebiten.Tick())
 }
 
-// drawWait は待ちの表示を1つだけ描く。プレイヤーが続ける作業があれば、その文言とバーを上寄りの中央に描く。
-// 作業が無く保存 saving だけを待つときは、画面の右上にセーブ中とスピナーを小さく出す。保存は作業と並んで裏で進むので、
-// 作業のあいだはプレイヤーが待つ作業だけを出し、2つの待ちを同時に出さない
-func drawWait(world w.World, screen *ebiten.Image, saving bool) {
+// drawWait はプレイヤーが続ける作業があれば、その文言とバーを上寄りの中央に描く
+func drawWait(world w.World, screen *ebiten.Image) {
 	wt := newWait(world)
 	if wt == nil {
 		return
 	}
-	cv := uicore.NewEbitenCanvas(screen)
-	b := screen.Bounds()
-	if p, ok := waitPanelOf(world); ok {
-		wt.DrawPanel(cv, p.label, p.progress, spinnerPhase(world), b.Dx()/2, b.Dy()/waitPanelTopDiv)
+	p, ok := waitPanelOf(world)
+	if !ok {
 		return
 	}
-	if saving {
-		wt.DrawBadge(cv, query.T(world, "Saving..."), spinnerPhase(world), b.Dx(), b.Dy()/savingTopDiv)
-	}
+	b := screen.Bounds()
+	wt.DrawPanel(uicore.NewEbitenCanvas(screen), p.label, p.progress, spinnerPhase(world), b.Dx()/2, b.Dy()/waitPanelTopDiv)
 }

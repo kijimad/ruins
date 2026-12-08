@@ -7,6 +7,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/activity"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/job"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/logger"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
@@ -111,6 +112,22 @@ func newGameOverworldState(world w.World) es.StateFactory[w.World] {
 	}
 }
 
+// newGameState は読み込み中の画面のあと、新規開始の地上へ入れ替えるステートの作り方。地図を作る重い処理は地上の OnStart で走る。
+// オートセーブが有効なら、地上の上にセーブ中の画面を重ねて最初の復帰点を作る
+func newGameState(world w.World) es.StateFactory[w.World] {
+	return NewJobState("Loading...", job.New(), func(error) (es.Transition[w.World], error) {
+		funcs := []es.StateFactory[w.World]{newGameOverworldState(world)}
+		if autoSaveEnabled(world) {
+			saving, err := autoSaveState(world)
+			if err != nil {
+				return es.Transition[w.World]{}, err
+			}
+			funcs = append(funcs, saving)
+		}
+		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: funcs}, nil
+	})
+}
+
 // NewContinueState は最新のセーブから続きを始めるステートの作り方。セーブが無いときはメインメニューを作る。
 // セーブがあれば読み込み中の画面で1段ずつ読み、読めないときは読めなかったことを知らせるメインメニューへ進む
 func NewContinueState(world w.World, saveManager *save.SerializationManager) es.StateFactory[w.World] {
@@ -172,12 +189,11 @@ func NewSaveMenuState() (es.State[w.World], error) {
 				label, value := formatSaveSlotLabel(world, saveManager, slotName)
 				choices = append(choices, Choice{Label: label, Value: value, Indent: 1, Run: func(world w.World) (es.Transition[w.World], error) {
 					// 保存は重いので、セーブ中の画面で1段ずつ進めてから、スロットを読み直したセーブのメニューへ戻る
-					job := saveManager.SaveJob(world, slotName)
-					return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{NewJobState("Saving...", job, func() (es.State[w.World], error) {
-						if err := job.Err(); err != nil {
-							return nil, fmt.Errorf("save failed: %w", err)
+					return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{NewJobState("Saving...", saveManager.SaveJob(world, slotName), func(err error) (es.Transition[w.World], error) {
+						if err != nil {
+							return es.Transition[w.World]{}, fmt.Errorf("save failed: %w", err)
 						}
-						return NewSaveMenuState()
+						return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{NewSaveMenuState}}, nil
 					})}}, nil
 				}})
 			}
@@ -252,17 +268,16 @@ func loadSlotChoice(world w.World, saveManager *save.SerializationManager, slotN
 // loadJobState は slotName のセーブを読み込み中の画面で1段ずつ読み、その地点から続きを始めるステートの作り方。
 // 読めなければ、読めなかったことを知らせるメインメニューへ進む
 func loadJobState(world w.World, saveManager *save.SerializationManager, slotName string) es.StateFactory[w.World] {
-	job := saveManager.LoadJob(world, slotName)
-	return NewJobState("Loading...", job, func() (es.State[w.World], error) {
-		if err := job.Err(); err != nil {
+	return NewJobState("Loading...", saveManager.LoadJob(world, slotName), func(err error) (es.Transition[w.World], error) {
+		if err != nil {
 			// ロード失敗はアプリ全体を落とさない。復元は probe で確かめてから本番へ適用するので本番ワールドは
 			// 無傷なので、エラーはログに残し、読めなかったことを知らせるメインメニューへ戻る。
 			// ゲームループへ返すと main の log.Fatal まで波及してプロセスごと落ちてしまう
 			logger.New(logger.CategorySave).Error("failed to load save", "slot", slotName, "error", err.Error())
-			return NewMainMenuAfterLoadFailure()
+			return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{NewMainMenuAfterLoadFailure}}, nil
 		}
 		// 復元済みの現在地から再生成せずに復帰する。どの画面で復帰するかは復元したワールドから決める
-		return newResumeStateFactory(world)()
+		return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newResumeStateFactory(world)}}, nil
 	})
 }
 
