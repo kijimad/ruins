@@ -59,8 +59,8 @@ func SpinnerPhase(tick int64) int {
 	return int(tick / spinnerStepFrames)
 }
 
-// DrawPanel は文言 label を上端 top で横の中央 centerX に描き、その下に進み具合を描く。phase はスピナーの明るい点の番号
-func (wt *Wait) DrawPanel(cv uicore.Canvas, label string, progress WaitProgress, phase, centerX, top int) {
+// drawContent は文言 label を上端 top で横の中央 centerX に描き、その下に進み具合を描く。phase はスピナーの明るい点の番号
+func (wt *Wait) drawContent(cv uicore.Canvas, label string, progress WaitProgress, phase, centerX, top int) {
 	tw, th := uicore.MeasureText(label, wt.face)
 	OutlinedText(cv, label, wt.face, image.Pt(centerX-tw/2, top), colors.White, theme.HUDTextOutline)
 	below := top + th + waitGap
@@ -92,5 +92,5 @@ func (wt *Wait) DrawWindow(cv uicore.Canvas, label string, progress WaitProgress
 	box := uicore.NewBox(theme.WindowBackground, theme.WindowBorder, theme.CornerRadius)
 	box.Layout(r)
 	box.Draw(cv)
-	wt.DrawPanel(cv, label, progress, phase, center.X, r.Min.Y+waitWindowPadding)
+	wt.drawContent(cv, label, progress, phase, center.X, r.Min.Y+waitWindowPadding)
 }

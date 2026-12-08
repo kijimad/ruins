@@ -1,17 +1,14 @@
 package states
 
 import (
+	"image"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/activity"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
-)
-
-const (
-	// waitPanelTopDiv は待ちの表示の上端を、画面の高さのこの分の1に置く。中央より上にし、足元のプレイヤーに重ねない
-	waitPanelTopDiv = 3
 )
 
 // waitPanel は待ちの表示に出す中身
@@ -50,7 +47,7 @@ func spinnerPhase(world w.World) int {
 	return hud.SpinnerPhase(ebiten.Tick())
 }
 
-// drawWait はプレイヤーが続ける作業があれば、その文言とバーを上寄りの中央に描く
+// drawWait はプレイヤーが続ける作業があれば、その文言とバーをセーブ中と同じ中央の窓に描く
 func drawWait(world w.World, screen *ebiten.Image) {
 	wt := newWait(world)
 	if wt == nil {
@@ -61,5 +58,5 @@ func drawWait(world w.World, screen *ebiten.Image) {
 		return
 	}
 	b := screen.Bounds()
-	wt.DrawPanel(uicore.NewEbitenCanvas(screen), p.label, p.progress, spinnerPhase(world), b.Dx()/2, b.Dy()/waitPanelTopDiv)
+	wt.DrawWindow(uicore.NewEbitenCanvas(screen), p.label, p.progress, spinnerPhase(world), image.Pt(b.Dx()/2, b.Dy()/2))
 }
