@@ -1,6 +1,6 @@
 [palette]
 id = "dam"
-description = "ダム"
+description = "ダム地区"
 
 [palette.terrain]
 "#" = "wall_concrete_2"

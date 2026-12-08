@@ -2085,7 +2085,7 @@
   fence = "fence"
   id = "dam"
   landmark = "dam_wall"
-  name = "Dam"
+  name = "Dam Area"
   pattern = "rows"
   separation = 2
   spacing = 12
@@ -20634,7 +20634,7 @@
   color = "gray8"
   glyph = "]"
   id = "warehouse"
-  name = "Warehouse"
+  name = "Harbor Warehouse"
   order = 72
 
 [[mapGlyphs]]

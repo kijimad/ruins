@@ -1752,6 +1752,9 @@ msgstr "事務所"
 msgid "Warehouse"
 msgstr "倉庫"
 
+msgid "Harbor Warehouse"
+msgstr "港湾倉庫"
+
 msgid "Antique Shop"
 msgstr "骨董品店"
 
@@ -6651,7 +6654,7 @@ msgid "Forest"
 msgstr "森"
 
 msgid "Lakeside Plaza"
-msgstr "湖畔の広場"
+msgstr "広場"
 
 msgid "Campsite"
 msgstr "キャンプ場"
@@ -6672,7 +6675,7 @@ msgid "Field"
 msgstr "畑"
 
 msgid "Pen"
-msgstr "家畜の囲い"
+msgstr "囲い"
 
 msgid "Crops"
 msgstr "作物"
@@ -6978,7 +6981,7 @@ msgid "Police Box"
 msgstr "交番"
 
 msgid "Bus Depot"
-msgstr "バスの営業所"
+msgstr "バス車庫"
 
 msgid "Ryokan"
 msgstr "旅館"
@@ -7080,16 +7083,19 @@ msgid "Tansu"
 msgstr "和箪笥"
 
 msgid "Lumber Camp"
-msgstr "製材所の集落"
+msgstr "製材村"
 
 msgid "Hospital Block"
-msgstr "病院の区画"
+msgstr "医療地区"
+
+msgid "Dam Area"
+msgstr "ダム地区"
 
 msgid "Civic Center"
 msgstr "官庁街"
 
 msgid "Retail Park"
-msgstr "郊外の大型店"
+msgstr "商業地区"
 
 msgid "Harbor"
 msgstr "港"
@@ -7128,7 +7134,7 @@ msgid "Log Yard"
 msgstr "丸太置き場"
 
 msgid "Workers' Dorm"
-msgstr "作業員の寮"
+msgstr "寮"
 
 msgid "Hospital"
 msgstr "病院"
@@ -7176,10 +7182,10 @@ msgid "Pump House"
 msgstr "ポンプ室"
 
 msgid "Quarry Pit"
-msgstr "採石の穴"
+msgstr "採掘坑"
 
 msgid "Crusher"
-msgstr "砕石場"
+msgstr "破砕プラント"
 
 msgid "Ski Lodge"
 msgstr "スキーロッジ"
@@ -7191,7 +7197,7 @@ msgid "Rental Shop"
 msgstr "レンタル店"
 
 msgid "Dam Office"
-msgstr "ダムの管理所"
+msgstr "管理所"
 
 msgid "Cell Block"
 msgstr "監房棟"
