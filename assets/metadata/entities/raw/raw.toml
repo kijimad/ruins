@@ -25904,7 +25904,7 @@
     weight = 10
 
 [[regions]]
-  districts = ["school", "station", "hospital_block", "civic_center", "shopping_street", "town", "shopping_mall"]
+  districts = ["school", "station", "hospital_block", "civic_center", "shopping_mall", "shopping_street", "town"]
   id = "city"
   maxDanger = 11
   minDanger = 6
