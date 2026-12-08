@@ -6065,6 +6065,21 @@ msgstr "睡眠中"
 msgid "Sleeping..."
 msgstr "眠っている…"
 
+msgid "Resting..."
+msgstr "休んでいる…"
+
+msgid "Reading..."
+msgstr "読んでいる…"
+
+msgid "Disassembling..."
+msgstr "分解している…"
+
+msgid "Searching..."
+msgstr "探している…"
+
+msgid "Waiting..."
+msgstr "待っている…"
+
 msgid "Saving..."
 msgstr "セーブ中…"
 

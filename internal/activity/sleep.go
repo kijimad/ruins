@@ -20,6 +20,7 @@ func (sb *SleepBehavior) Info() Info {
 		Name:          "Sleep",
 		Description:   "Sleep until fatigue is gone",
 		Interruptible: true,
+		WaitLabel:     "Sleeping...",
 		// 中断は Cancel で目覚めとして扱い、再入眠は B キーで新規に Execute する。
 		// Pause からの Resume 経路は使わないので false にし、寝具 Quality の再解決漏れも避ける
 		Resumable:       false,
@@ -31,6 +32,18 @@ func (sb *SleepBehavior) Info() Info {
 // Name はBehaviorの実装
 func (sb *SleepBehavior) Name() gc.BehaviorName {
 	return gc.BehaviorSleep
+}
+
+// progress は疲労が抜けた割合を返す。眠りは決まった量を注ぐのでなく、疲労が尽きると終わる
+func (sb *SleepBehavior) progress(_ *gc.Activity, actor ecs.Entity, world w.World) float64 {
+	if !world.Components.Fatigue.Has(actor) {
+		return 0
+	}
+	f := world.Components.Fatigue.Get(actor)
+	if f.Max <= 0 {
+		return 1
+	}
+	return 1 - float64(f.Current)/float64(f.Max)
 }
 
 // NewSleepActivity は睡眠アクティビティを組む。進行は疲労側で管理するので必要 AP は 0

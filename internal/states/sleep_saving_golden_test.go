@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/activity"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	es "github.com/kijimaD/ruins/internal/engine/states"
@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestGolden_Sleeping_Saving は眠りを始めて保存を待つフレームの画面を固定する。眠っている表示とは別に、右上にセーブ中と出す
+// TestGolden_Sleeping_Saving は眠りを始めて保存を待つフレームの画面を固定する。眠っている表示に代えてセーブ中と出す
 func TestGolden_Sleeping_Saving(t *testing.T) {
 	t.Parallel()
 	world := vrt.InitReplayWorld(t)
@@ -26,8 +26,8 @@ func TestGolden_Sleeping_Saving(t *testing.T) {
 	}
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	world.Components.Sleeping.Add(player, &gc.Sleeping{})
-	st.saveAfterSleep = true
+	require.NoError(t, query.SetActivity(world, player, activity.NewSleepActivity()))
+	st.pendingSave = true
 	vrt.DrawFrame(consts.GameWidth, consts.GameHeight, func(screen *ebiten.Image) {
 		require.NoError(t, sm.Draw(world, screen))
 	}).AssertGolden(t, "TestGolden_Sleeping_Saving")

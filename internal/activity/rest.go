@@ -24,6 +24,7 @@ func (rb *RestBehavior) Info() Info {
 		Name:            "Rest",
 		Description:     "Rest to recover health",
 		Interruptible:   true,
+		WaitLabel:       "Resting...",
 		Resumable:       true,
 		ActionPointCost: consts.StandardActionCost,
 		TotalRequiredAP: 1000,
