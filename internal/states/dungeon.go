@@ -58,7 +58,8 @@ type DungeonState struct {
 	// sleepRequested は入眠の確認で立ち、確認のメニューを閉じた次の Update で眠りを始めて下ろす。
 	// メニューが出ているあいだに眠り始めると、メニューの下に眠っている表示が描かれる
 	sleepRequested bool
-	// saveJob は進めている保存の手順の列。Update ごとに1段進め、そのあいだはターンを進めない。
+	// saveJob は進めている保存の手順の列。Update の初め、ターンを進める前に手順を進める。ワールドに触る段は
+	// その時点の写しを取るので、ワールドに触らない残りの段のあいだはターンを進めてよい。
 	// 段のあいだに待ちの表示へ保存の進み具合を描く。眠りでは早送りより前に保存するので、眠りに入った時点を残す
 	saveJob *save.Job
 }
@@ -216,10 +217,6 @@ func (st *DungeonState) checkPlayerDeath(world w.World) bool {
 // Update はゲームステートの更新処理を行う
 func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
 	if st.saveJob != nil {
-		// 保存のあいだはターンを進めないが、視界と画面は保つ。新規開始の直後でも地図を描ける
-		if err := runUpdaters(world, &gs.VisionSystem{}, &gs.CameraSystem{}, &gs.HUDRenderingSystem{}); err != nil {
-			return es.Transition[w.World]{}, err
-		}
 		st.saveJob.Step()
 		if st.saveJob.Done() {
 			err := st.saveJob.Err()
@@ -228,7 +225,6 @@ func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
 				return es.Transition[w.World]{}, fmt.Errorf("autosave: %w", err)
 			}
 		}
-		return es.Transition[w.World]{}, nil
 	}
 	if st.sleepRequested {
 		st.sleepRequested = false
@@ -339,7 +335,10 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 		&gs.WeatherScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{}); err != nil {
 		return err
 	}
-	drawWaitPanel(world, screen, st.saveJob)
+	drawWaitPanel(world, screen)
+	if st.saveJob != nil {
+		drawSavingIndicator(world, screen)
+	}
 	return nil
 }
 

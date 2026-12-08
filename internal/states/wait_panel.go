@@ -8,7 +8,6 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/vector"
 	"github.com/kijimaD/ruins/internal/activity"
 	"github.com/kijimaD/ruins/internal/colors"
-	"github.com/kijimaD/ruins/internal/save"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -30,6 +29,10 @@ const (
 	spinnerDot    = 4
 	// spinnerStepFrames はスピナーの明るい点を1つ進める間隔。Update の回数で数える
 	spinnerStepFrames = 6
+	// savingMargin はセーブ中の表示と画面の右端、文字とスピナーのあいだの画素
+	savingMargin = 16
+	// savingTopDiv はセーブ中の表示の上端を、画面の高さのこの分の1に置く。右上の階の表示の下に来る
+	savingTopDiv = 10
 )
 
 // waitProgress は待ちの進み具合の出し方。進み具合を数えられる待ちは waitBar、数えられない待ちは waitSpinner
@@ -54,13 +57,8 @@ type waitPanel struct {
 	progress waitProgress
 }
 
-// waitPanelOf は今の待ちの中身を返す。保存の手順の列 saveJob を進めているあいだはセーブ中とスピナーを出し、
-// それ以外はプレイヤーが続ける作業の文言とバーを出す。保存のあいだは作業を進めないので、作業より先に出す。
-// 待つものが無ければ ok は偽
-func waitPanelOf(world w.World, saveJob *save.Job) (waitPanel, bool) {
-	if saveJob != nil {
-		return waitPanel{label: query.T(world, "Saving..."), progress: waitSpinner{}}, true
-	}
+// waitPanelOf はプレイヤーが続ける作業の文言とバーを返す。待つ作業が無ければ ok は偽
+func waitPanelOf(world w.World) (waitPanel, bool) {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return waitPanel{}, false
@@ -72,10 +70,10 @@ func waitPanelOf(world w.World, saveJob *save.Job) (waitPanel, bool) {
 	return waitPanel{label: query.T(world, label), progress: waitBar{ratio: ratio}}, true
 }
 
-// drawWaitPanel は待ちの表示を画面の上寄りの中央に描く。複数のターンを早送りする作業と保存のあいだ、
+// drawWaitPanel は待ちの表示を画面の上寄りの中央に描く。複数のターンを早送りする作業のあいだ、
 // 何を待っているかを出し、画面が止まったように見えないようにする
-func drawWaitPanel(world w.World, screen *ebiten.Image, saveJob *save.Job) {
-	p, ok := waitPanelOf(world, saveJob)
+func drawWaitPanel(world w.World, screen *ebiten.Image) {
+	p, ok := waitPanelOf(world)
 	if !ok {
 		return
 	}
@@ -88,6 +86,22 @@ func drawWaitPanel(world w.World, screen *ebiten.Image, saveJob *save.Job) {
 	top := b.Dy() / waitPanelTopDiv
 	hud.OutlinedText(uicore.NewEbitenCanvas(screen), p.label, tr.BodyFace, image.Pt((b.Dx()-tw)/2, top), colors.White, theme.HUDTextOutline)
 	drawWaitProgress(world, screen, p.progress, b.Dx()/2, top+th+waitGap)
+}
+
+// drawSavingIndicator は保存を進めているあいだ、画面の右上にセーブ中とスピナーを小さく出す。保存は眠りなどの
+// 作業と並んで進むので、中央の待ちの表示とは分け、作業の表示を隠さない
+func drawSavingIndicator(world w.World, screen *ebiten.Image) {
+	tr := world.Resources.UIResources.Text
+	if tr == nil {
+		return
+	}
+	label := query.T(world, "Saving...")
+	tw, th := uicore.MeasureText(label, tr.BodyFace)
+	b := screen.Bounds()
+	right := b.Dx() - savingMargin
+	top := b.Dy() / savingTopDiv
+	hud.OutlinedText(uicore.NewEbitenCanvas(screen), label, tr.BodyFace, image.Pt(right-tw, top), colors.White, theme.HUDTextOutline)
+	drawWaitProgress(world, screen, waitSpinner{}, right-tw-savingMargin-spinnerRadius, top+th/2-spinnerRadius)
 }
 
 // drawWaitProgress は上端 top で横の中央 centerX に、進み具合をバーかスピナーで描く

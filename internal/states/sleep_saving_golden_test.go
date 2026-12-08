@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestGolden_Sleeping_Saving は眠りに入って保存を進めているあいだの画面を固定する。眠っている表示に代えて、セーブ中とスピナーを出す
+// TestGolden_Sleeping_Saving は眠りに入って保存を進めているあいだの画面を固定する。中央に眠りのバーを、右上にセーブ中とスピナーを分けて出す
 func TestGolden_Sleeping_Saving(t *testing.T) {
 	t.Parallel()
 	world := vrt.InitReplayWorld(t)
@@ -27,6 +27,8 @@ func TestGolden_Sleeping_Saving(t *testing.T) {
 	}
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
+	f := world.Components.Fatigue.Get(player)
+	f.Current = f.Max * 3 / 4
 	require.NoError(t, query.SetActivity(world, player, activity.NewSleepActivity()))
 	saveManager, err := save.NewSerializationManager(save.WithSaveDir(t.TempDir()))
 	require.NoError(t, err)
