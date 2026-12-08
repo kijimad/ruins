@@ -43,6 +43,17 @@ kkpFkk
 """
 
 [[chunk]]
+name = "6x4_rack_aisle"
+weight = 1
+palettes = ["service_parts"]
+map = """
+..6...
+Ix.6.I
+.6..J.
+I.6..I
+"""
+
+[[chunk]]
 name = "5x4_dock_office"
 weight = 3
 palettes = ["service_parts"]
@@ -201,15 +212,4 @@ map = """
 .RUR.x.
 xR..R..
 r.x..Rx
-"""
-
-[[chunk]]
-name = "6x4_rack_aisle"
-weight = 1
-palettes = ["service_parts"]
-map = """
-..6...
-Ix.6.I
-.6..J.
-I.6..I
 """

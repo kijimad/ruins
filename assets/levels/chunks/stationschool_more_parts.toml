@@ -43,6 +43,17 @@ d...h.
 """
 
 [[chunk]]
+name = "6x4_school_classroom"
+weight = 1
+palettes = ["stationschool_more_parts"]
+map = """
+A....A
+.B.DB.
+..B...
+.D..E.
+"""
+
+[[chunk]]
 name = "6x4_station_waiting"
 weight = 3
 palettes = ["stationschool_more_parts"]
@@ -150,6 +161,17 @@ X..x.
 """
 
 [[chunk]]
+name = "5x4_gym_equipment"
+weight = 1
+palettes = ["stationschool_more_parts"]
+map = """
+FF.FF
+.....
+FHIHF
+..I..
+"""
+
+[[chunk]]
 name = "5x4_gym_changing"
 weight = 3
 palettes = ["stationschool_more_parts"]
@@ -180,26 +202,4 @@ LL.LL
 ..7..
 .e...
 ...7.
-"""
-
-[[chunk]]
-name = "6x4_school_classroom"
-weight = 1
-palettes = ["stationschool_more_parts"]
-map = """
-A....A
-.B.DB.
-..B...
-.D..E.
-"""
-
-[[chunk]]
-name = "5x4_gym_equipment"
-weight = 1
-palettes = ["stationschool_more_parts"]
-map = """
-FF.FF
-.....
-FHIHF
-..I..
 """

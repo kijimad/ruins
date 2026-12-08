@@ -31,6 +31,14 @@ K2xP
 """
 
 [[chunk]]
+name = "4x1_kitchen_set"
+weight = 1
+palettes = ["room_parts"]
+map = """
+ABC_
+"""
+
+[[chunk]]
 name = "3x3_washitsu_set"
 weight = 3
 palettes = ["room_parts"]
@@ -68,6 +76,16 @@ map = """
 :Z1
 yt:
 ::Z
+"""
+
+[[chunk]]
+name = "3x3_washitsu_set"
+weight = 1
+palettes = ["room_parts"]
+map = """
+:H:
+HIH
+:J:
 """
 
 [[chunk]]
@@ -131,27 +149,9 @@ D5
 """
 
 [[chunk]]
-name = "4x1_kitchen_set"
-weight = 1
-palettes = ["room_parts"]
-map = """
-ABC_
-"""
-
-[[chunk]]
 name = "2x1_desk_set"
 weight = 1
 palettes = ["room_parts"]
 map = """
 EG
-"""
-
-[[chunk]]
-name = "3x3_washitsu_set"
-weight = 1
-palettes = ["room_parts"]
-map = """
-:H:
-HIH
-:J:
 """

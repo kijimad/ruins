@@ -65,6 +65,17 @@ BBg.L
 """
 
 [[chunk]]
+name = "5x4_store_office"
+weight = 1
+palettes = ["shop_parts"]
+map = """
+AA.E.
+.F...
+...EF
+.....
+"""
+
+[[chunk]]
 name = "6x4_cafe_seating"
 weight = 3
 palettes = ["shop_parts"]
@@ -188,15 +199,4 @@ map = """
 C6z_C
 _6__6
 z_6__
-"""
-
-[[chunk]]
-name = "5x4_store_office"
-weight = 1
-palettes = ["shop_parts"]
-map = """
-AA.E.
-.F...
-...EF
-.....
 """
