@@ -97,3 +97,34 @@ func TestLerpColor(t *testing.T) {
 		assert.Equal(t, a, colors.LerpColor(a, b, math.NaN()))
 	})
 }
+
+func TestWithAlpha_赤緑青を保ったまま不透明さだけ変える(t *testing.T) {
+	t.Parallel()
+
+	assert.Equal(t, color.RGBA{R: 10, G: 20, B: 30, A: 50}, colors.WithAlpha(color.RGBA{R: 10, G: 20, B: 30, A: 255}, 50))
+	assert.Equal(t, color.RGBA{R: 10, G: 20, B: 30, A: 255}, colors.WithAlpha(color.RGBA{R: 10, G: 20, B: 30, A: 0}, 255))
+}
+
+func TestFloat3(t *testing.T) {
+	t.Parallel()
+
+	t.Run("0は0になる", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, [3]float64{0, 0, 0}, colors.Float3(color.RGBA{R: 0, G: 0, B: 0, A: 255}))
+	})
+
+	t.Run("255は1になる", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, [3]float64{1, 1, 1}, colors.Float3(color.RGBA{R: 255, G: 255, B: 255, A: 255}))
+	})
+
+	t.Run("中間値は255で割った値になる", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, [3]float64{0.2, 0.4, 0.6}, colors.Float3(color.RGBA{R: 51, G: 102, B: 153, A: 255}))
+	})
+
+	t.Run("不透明さは結果に影響しない", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, [3]float64{0.2, 0.4, 0.6}, colors.Float3(color.RGBA{R: 51, G: 102, B: 153, A: 0}))
+	})
+}
