@@ -159,3 +159,7 @@ chunks = [{ name = "6x3_infirmary_beds", weight = 1 }]
 [palette.nested."O"]
 tile = "floor_concrete"
 chunks = [{ name = "7x4_open_office", weight = 1 }]
+
+[palette.props."n"]
+tile = "ground"
+id = "bollard"

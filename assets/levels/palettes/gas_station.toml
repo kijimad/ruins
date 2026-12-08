@@ -162,3 +162,11 @@ chunks = [{ name = "7x4_garage_bay", weight = 1 }]
 [palette.nested."3"]
 tile = "floor_concrete"
 chunks = [{ name = "7x4_store_backroom", weight = 1 }]
+
+[palette.props."j"]
+tile = "pavement"
+id = "bollard"
+
+[palette.props."l"]
+tile = "pavement"
+id = "fallen_signboard"

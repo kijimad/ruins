@@ -1,6 +1,6 @@
 [palette]
 id = "retail_park"
-description = "商業地区"
+description = "ホームセンターとスーパーの建物"
 
 [palette.terrain]
 "#" = "wall_concrete_3"

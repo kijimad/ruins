@@ -199,6 +199,17 @@ map = """
 """
 
 [[chunk]]
+name = "6x4_souvenir_floor"
+weight = 1
+palettes = ["home_parts"]
+map = """
+.3....
+.G.3A.
+..3...
+.G..3.
+"""
+
+[[chunk]]
 name = "5x4_rental_racks"
 weight = 3
 palettes = ["home_parts"]

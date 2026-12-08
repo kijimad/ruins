@@ -1565,6 +1565,24 @@
     spriteKey = "spilled_goods"
     spriteSheetName = "field"
 
+[[decors]]
+  id = "empty_cans"
+  name = "Empty Cans"
+  [decors.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "empty_cans"
+    spriteSheetName = "field"
+
+[[decors]]
+  id = "ash_pile"
+  name = "Ash Pile"
+  [decors.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "ash_pile"
+    spriteSheetName = "field"
+
 [[dialogues]]
   id = "old_soldier_greeting"
   pages = ["\"You, <keyword>ruins</keyword> of the <keyword>delver</keyword>..., right?\n\nEveryone strangely young who comes to this town from outside is like that.\nReckless and self-destructive,...\n\nthey carry some hopeless burden.\"", "\"You... I see, so your mother was <keyword>Hollow</keyword>..., huh.\n\nWhat an irredeemable world.\""]
@@ -1897,9 +1915,8 @@
     weight = 1
 
 [[districts]]
-  id = "retail_park"
-  landmark = "home_center"
-  name = "Retail Park"
+  id = "shopping_mall"
+  name = "Shopping Mall"
   pattern = "rows"
   separation = 2
   spacing = 11
@@ -1907,19 +1924,23 @@
   streetEnemies = "1d4"
 
   [[districts.layers]]
-    zones = ["retail_stores"]
+    rows = 1
+    zones = ["mall_anchor"]
+
+  [[districts.layers]]
+    zones = ["mall_concourse"]
 
   [[districts.layers]]
     rows = 1
-    zones = ["retail_lot"]
+    zones = ["mall_back"]
 
   [[districts.sizes]]
-    h = 2
-    w = 2
+    h = 3
+    w = 3
     weight = 1
 
   [[districts.sizes]]
-    h = 2
+    h = 4
     w = 3
     weight = 1
 
@@ -4586,6 +4607,11 @@
     weight = 1
     zone = "station_plaza"
 
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 3
+    zone = "mall_concourse"
+
 [[facilities]]
   enemyTable = "office_enemies"
   id = "office"
@@ -4632,6 +4658,11 @@
     minSpan = 2
     weight = 45
     zone = "industrial"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "mall_back"
 
 [[facilities]]
   enemyTable = "antique_enemies"
@@ -5122,6 +5153,11 @@
     weight = 3
     zone = "arcade"
 
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "mall_concourse"
+
 [[facilities]]
   enemyTable = "clinic_enemies"
   id = "pharmacy"
@@ -5148,6 +5184,11 @@
     weight = 1
     zone = "hospital_grounds"
 
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "mall_concourse"
+
 [[facilities]]
   enemyTable = "store_enemies"
   id = "cafe"
@@ -5164,6 +5205,11 @@
     weight = 2
     zone = "arcade"
 
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "mall_concourse"
+
 [[facilities]]
   enemyTable = "store_enemies"
   id = "bookstore"
@@ -5179,6 +5225,11 @@
     minSpan = 1
     weight = 2
     zone = "arcade"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "mall_concourse"
 
 [[facilities]]
   enemyTable = "house_enemies"
@@ -5551,8 +5602,8 @@
 
   [[facilities.zones]]
     minSpan = 1
-    weight = 1
-    zone = "retail_stores"
+    weight = 2
+    zone = "mall_anchor"
 
 [[facilities]]
   enemyTable = "store_enemies"
@@ -5572,13 +5623,8 @@
 
   [[facilities.zones]]
     minSpan = 1
-    weight = 2
-    zone = "retail_stores"
-
-  [[facilities.zones]]
-    minSpan = 1
-    weight = 2
-    zone = "retail_lot"
+    weight = 3
+    zone = "mall_anchor"
 
 [[facilities]]
   enemyTable = "store_enemies"
@@ -5637,6 +5683,11 @@
     minSpan = 1
     weight = 1
     zone = "factory_floor"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "mall_back"
 
 [[facilities]]
   enemyTable = "depot_enemies"
@@ -25525,6 +25576,111 @@
     lootTableId = "crash_site_cargo"
     maxWeight = "40 kg"
 
+[[props]]
+  description = "机や椅子や棚を積み上げた囲い。誰かがここに立てこもった跡"
+  hp = 30
+  id = "barricade"
+  name = "Barricade"
+  remainsId = "wood_splinters"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "barricade"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "床に広げたままの緑の寝袋"
+  hp = 5
+  id = "sleeping_bag"
+  name = "Sleeping Bag"
+  remainsId = "cloth_scraps"
+  seeThrough = true
+  [props.passable]
+    cost = 10
+  [props.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "sleeping_bag"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "焼け焦げて黒くなった木のテーブル。火事の跡"
+  hp = 8
+  id = "charred_table"
+  name = "Charred Table"
+  remainsId = "scorch_mark"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "charred_table"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "焼け焦げて空になった木の棚。火事の跡"
+  hp = 8
+  id = "charred_shelf"
+  name = "Charred Shelf"
+  remainsId = "scorch_mark"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "charred_shelf"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "床に落ちたままの布の鞄。慌てて逃げた跡"
+  hp = 3
+  id = "dropped_bag"
+  name = "Dropped Bag"
+  remainsId = "cloth_scraps"
+  seeThrough = true
+  [props.passable]
+  [props.spriteRender]
+    depth = "rug"
+    spriteKey = "dropped_bag"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "倒れたままの木の椅子"
+  hp = 5
+  id = "toppled_chair"
+  name = "Toppled Chair"
+  remainsId = "wood_splinters"
+  seeThrough = true
+  [props.passable]
+    cost = 20
+  [props.spriteRender]
+    depth = "rug"
+    spriteKey = "toppled_chair"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "地面に倒れた立て看板。枠が曲がり、色が褪せている"
+  hp = 10
+  id = "fallen_signboard"
+  name = "Fallen Signboard"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.passable]
+    cost = 20
+  [props.spriteRender]
+    depth = "decal"
+    shape = "flat"
+    spriteKey = "fallen_signboard"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "黄色と黒の縞の鋼の車止め"
+  hp = 40
+  id = "bollard"
+  name = "Bollard"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "bollard"
+    spriteSheetName = "field"
+
 [[recipes]]
   id = "ray_gun"
   name = "レイガン"
@@ -25747,7 +25903,7 @@
     weight = 10
 
 [[regions]]
-  districts = ["school", "station", "hospital_block", "civic_center", "retail_park", "shopping_street", "town"]
+  districts = ["school", "station", "hospital_block", "civic_center", "shopping_mall", "shopping_street", "town"]
   id = "city"
   maxDanger = 11
   minDanger = 6
@@ -29217,12 +29373,6 @@
   id = "civic_front"
 
 [[zones]]
-  id = "retail_stores"
-
-[[zones]]
-  id = "retail_lot"
-
-[[zones]]
   id = "harbor_docks"
 
 [[zones]]
@@ -29281,3 +29431,12 @@
 
 [[zones]]
   id = "launch_gate"
+
+[[zones]]
+  id = "mall_anchor"
+
+[[zones]]
+  id = "mall_concourse"
+
+[[zones]]
+  id = "mall_back"

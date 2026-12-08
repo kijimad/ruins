@@ -7094,9 +7094,6 @@ msgstr "ダム地区"
 msgid "Civic Center"
 msgstr "官庁街"
 
-msgid "Retail Park"
-msgstr "商業地区"
-
 msgid "Harbor"
 msgstr "港"
 
@@ -7267,3 +7264,36 @@ msgstr "生け垣"
 
 msgid "Iron Bars"
 msgstr "鉄格子"
+
+msgid "Ash Pile"
+msgstr "灰の山"
+
+msgid "Barricade"
+msgstr "バリケード"
+
+msgid "Bollard"
+msgstr "車止め"
+
+msgid "Charred Shelf"
+msgstr "焼けた棚"
+
+msgid "Charred Table"
+msgstr "焼けたテーブル"
+
+msgid "Dropped Bag"
+msgstr "落ちた鞄"
+
+msgid "Empty Cans"
+msgstr "空き缶"
+
+msgid "Fallen Signboard"
+msgstr "倒れた看板"
+
+msgid "Sleeping Bag"
+msgstr "寝袋"
+
+msgid "Toppled Chair"
+msgstr "倒れた椅子"
+
+msgid "Shopping Mall"
+msgstr "ショッピングセンター"

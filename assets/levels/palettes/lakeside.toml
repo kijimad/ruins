@@ -144,3 +144,7 @@ chance = 30
 [palette.beings."z"]
 tile = "floor_wood"
 chance = 30
+
+[palette.props."F"]
+tile = "pavement"
+id = "fallen_signboard"

@@ -38,3 +38,7 @@ id = "stone_pillar"
 tile = "grass_green"
 itemGroup = "junk"
 chance = 40
+
+[palette.props."i"]
+tile = "pavement"
+id = "bollard"
