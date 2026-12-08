@@ -55,8 +55,6 @@ type DungeonState struct {
 	// showOpening は newGameOverworldState が config.SkipOpening から決める。初回 Update で重ねた後は false にし、再入では出さない
 	showOpening bool
 
-	// covered は上に別の画面が重なっているあいだ立つ。待ちの表示は一番上のときだけ描き、メニューの下に描かない
-	covered bool
 	// saveJob は進めている保存の手順の列。Update の初め、ターンを進める前に手順を進める。ワールドに触る段は
 	// その時点の写しを取るので、ワールドに触らない残りの段のあいだはターンを進めてよい。
 	// 段のあいだに待ちの表示へ保存の進み具合を描く。眠りでは早送りより前に保存するので、眠りに入った時点を残す
@@ -95,16 +93,10 @@ func NewOverworldState(planner mapplanner.PlannerType, definition *dungeon.Overw
 var _ es.State[w.World] = &DungeonState{}
 
 // OnPause はステートが一時停止される際に呼ばれる
-func (st *DungeonState) OnPause(_ w.World) error {
-	st.covered = true
-	return nil
-}
+func (st *DungeonState) OnPause(_ w.World) error { return nil }
 
 // OnResume はステートが再開される際に呼ばれる
-func (st *DungeonState) OnResume(_ w.World) error {
-	st.covered = false
-	return nil
-}
+func (st *DungeonState) OnResume(_ w.World) error { return nil }
 
 // OnStart はステートが開始される際に呼ばれる
 func (st *DungeonState) OnStart(world w.World) error {
@@ -323,9 +315,6 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 	if err := drawRenderers(world, screen,
 		&gs.WeatherScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{}); err != nil {
 		return err
-	}
-	if st.covered {
-		return nil
 	}
 	drawWaitPanel(world, screen)
 	if st.saveJob != nil {

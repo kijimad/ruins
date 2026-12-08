@@ -392,7 +392,8 @@ func sleepBlockReason(sc activity.SleepConditions) (msgid i18n.Msgid, blocked bo
 
 // sleepConfirmChoices は入眠可能なときだけ開く yes/no プロンプトを組む。入眠可否は handleSleep が
 // 済ませ、不可の理由はログへ出しているので、ここは Sleep と Cancel の確認だけに徹する。
-// Sleep は眠りを始めて保存の手順の列を作り、メニューを閉じる。保存の写しはメニューを閉じた次の Update で、ターンを進める前に取る
+// Sleep は眠りを始めて保存の手順の列を作り、メニューを閉じる。重い処理はメニューの中で行わないので、メニューと待ちの表示が
+// 重なるのは閉じる前の1フレームだけになる。保存の写しはメニューを閉じた次の Update で、ターンを進める前に取る
 func (st *DungeonState) sleepConfirmChoices(world w.World) (string, []Choice) {
 	title := query.T(world, "Sleep here?")
 	return title, []Choice{
