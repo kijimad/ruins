@@ -7295,38 +7295,11 @@ msgstr "空き缶"
 msgid "Fallen Signboard"
 msgstr "倒れた看板"
 
-msgid "Ferris Wheel"
-msgstr "観覧車"
-
-msgid "Lift Pylon"
-msgstr "リフトの鉄塔"
-
-msgid "Radar Dish"
-msgstr "レーダーの皿"
-
-msgid "Radio Tower"
-msgstr "電波塔"
-
 msgid "Sleeping Bag"
 msgstr "寝袋"
 
-msgid "Smokestack"
-msgstr "煙突"
-
-msgid "Snowed-in Car"
-msgstr "雪に埋もれた車"
-
-msgid "Snowed-in Truck"
-msgstr "雪に埋もれたトラック"
-
 msgid "Toppled Chair"
 msgstr "倒れた椅子"
-
-msgid "Watch Tower"
-msgstr "監視塔"
-
-msgid "Water Tower"
-msgstr "給水塔"
 
 msgid "Shopping Mall"
 msgstr "ショッピングセンター"

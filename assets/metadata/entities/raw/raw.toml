@@ -1603,7 +1603,6 @@
   street = "asphalt"
   streetDecorDensity = 0.02
   streetEnemies = "2d4"
-  tallLandmark = "radar_dish"
   verge = "grass_green"
   [districts.centerLine]
     east = "asphalt_line_east"
@@ -1642,10 +1641,6 @@
     prop = "bollard"
     weight = 2
 
-  [[districts.streetDecor]]
-    prop = "snow_car"
-    weight = 1
-
 [[districts]]
   fence = "fence"
   id = "lab_campus"
@@ -1657,7 +1652,6 @@
   street = "asphalt"
   streetDecorDensity = 0.02
   streetEnemies = "1d6"
-  tallLandmark = "radio_tower"
   verge = "grass_green"
   [districts.centerLine]
     east = "asphalt_line_east"
@@ -1705,10 +1699,6 @@
     prop = "bollard"
     weight = 2
 
-  [[districts.streetDecor]]
-    prop = "snow_car"
-    weight = 1
-
 [[districts]]
   fence = "fence"
   id = "military_base"
@@ -1720,7 +1710,6 @@
   street = "asphalt"
   streetDecorDensity = 0.02
   streetEnemies = "2d4"
-  tallLandmark = "watch_tower"
   verge = "grass_green"
   [districts.centerLine]
     east = "asphalt_line_east"
@@ -1768,10 +1757,6 @@
     prop = "bollard"
     weight = 2
 
-  [[districts.streetDecor]]
-    prop = "snow_car"
-    weight = 1
-
 [[districts]]
   fence = "fence"
   id = "power_plant"
@@ -1783,7 +1768,6 @@
   street = "asphalt"
   streetDecorDensity = 0.03
   streetEnemies = "1d6"
-  tallLandmark = "smokestack"
   [districts.centerLine]
     east = "asphalt_line_east"
     north = "asphalt_line_north"
@@ -1823,14 +1807,6 @@
 
   [[districts.streetDecor]]
     prop = "construction_sign"
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "snow_truck"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "snow_car"
     weight = 1
 
 [[districts]]
@@ -1988,7 +1964,6 @@
   spacing = 11
   street = "brick_gray"
   streetEnemies = "1d4"
-  tallLandmark = "radio_tower"
 
   [[districts.layers]]
     zones = ["civic_offices"]
@@ -2016,7 +1991,6 @@
   spacing = 12
   street = "pavement"
   streetEnemies = "1d4"
-  tallLandmark = "ferris_wheel"
 
   [[districts.layers]]
     rows = 1
@@ -2078,7 +2052,6 @@
   street = "asphalt"
   streetDecorDensity = 0.03
   streetEnemies = "1d6"
-  tallLandmark = "smokestack"
   verge = "grass_green"
   [districts.centerLine]
     east = "asphalt_line_east"
@@ -2120,14 +2093,6 @@
 
   [[districts.streetDecor]]
     prop = "construction_sign"
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "snow_truck"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "snow_car"
     weight = 1
 
 [[districts]]
@@ -2184,14 +2149,6 @@
     prop = "construction_sign"
     weight = 1
 
-  [[districts.streetDecor]]
-    prop = "snow_truck"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "snow_car"
-    weight = 1
-
 [[districts]]
   id = "quarry"
   landmark = "crusher"
@@ -2230,7 +2187,6 @@
   street = "pavement"
   streetEnemies = "1d4"
   streetLayout = "connected"
-  tallLandmark = "lift_pylon"
 
   [[districts.layers]]
     zones = ["ski_slopes"]
@@ -2298,10 +2254,6 @@
     prop = "bollard"
     weight = 2
 
-  [[districts.streetDecor]]
-    prop = "snow_car"
-    weight = 1
-
 [[districts]]
   fence = "fence"
   id = "prison"
@@ -2313,7 +2265,6 @@
   street = "asphalt"
   streetDecorDensity = 0.02
   streetEnemies = "2d3"
-  tallLandmark = "watch_tower"
   verge = "grass_green"
   [districts.centerLine]
     east = "asphalt_line_east"
@@ -2352,10 +2303,6 @@
     prop = "bollard"
     weight = 2
 
-  [[districts.streetDecor]]
-    prop = "snow_car"
-    weight = 1
-
 [[districts]]
   fence = "fence"
   id = "observatory"
@@ -2367,7 +2314,6 @@
   street = "asphalt"
   streetDecorDensity = 0.02
   streetEnemies = "1d6"
-  tallLandmark = "radar_dish"
   verge = "grass_green"
   [districts.centerLine]
     east = "asphalt_line_east"
@@ -2410,10 +2356,6 @@
   [[districts.streetDecor]]
     prop = "bollard"
     weight = 2
-
-  [[districts.streetDecor]]
-    prop = "snow_car"
-    weight = 1
 
 [[districts]]
   id = "ice_field"
@@ -2483,7 +2425,6 @@
   spacing = 9
   street = "brick_beige"
   streetEnemies = "1d3"
-  tallLandmark = "ferris_wheel"
 
   [[districts.layers]]
     rows = 1
@@ -2512,7 +2453,6 @@
   streetDecorDensity = 0.03
   streetEnemies = "1d4"
   streetLayout = "connected"
-  tallLandmark = "water_tower"
   [districts.centerLine]
     east = "asphalt_line_east"
     north = "asphalt_line_north"
@@ -2559,10 +2499,6 @@
   [[districts.streetDecor]]
     prop = "construction_sign"
     weight = 1
-
-  [[districts.streetDecor]]
-    prop = "snow_car"
-    weight = 3
 
   [[districts.streetDecor]]
     prop = "fallen_signboard"
@@ -25936,31 +25872,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "雪に半ば埋もれた乗り捨ての車。通れず、外での戦いの遮蔽になる"
-  hp = 60
-  id = "snow_car"
-  name = "Snowed-in Car"
-  remainsId = "metal_fragments"
-  seeThrough = true
-  [props.spriteRender]
-    depth = "floor"
-    spriteKey = "snow_car"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "雪をかぶった箱型の配送トラック。搬入口に止まったまま"
-  hp = 80
-  id = "snow_truck"
-  name = "Snowed-in Truck"
-  remainsId = "metal_fragments"
-  seeThrough = true
-  [props.spriteRender]
-    depth = "taller"
-    spriteKey = "snow_truck"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "地面に倒れた店の看板。枠が曲がり、色が褪せている"
+  description = "地面に倒れた立て看板。枠が曲がり、色が褪せている"
   hp = 10
   id = "fallen_signboard"
   name = "Fallen Signboard"
@@ -25984,97 +25896,6 @@
   [props.spriteRender]
     depth = "floor"
     spriteKey = "bollard"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "四本の長い脚に丸いタンクを載せた鋼の給水塔。遠くからも見える"
-  hp = 120
-  id = "water_tower"
-  name = "Water Tower"
-  remainsId = "metal_fragments"
-  seeThrough = true
-  [props.spriteRender]
-    depth = "taller"
-    scale = 3
-    spriteKey = "water_tower"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "赤と白の格子の電波塔。遠くからも見える"
-  hp = 120
-  id = "radio_tower"
-  name = "Radio Tower"
-  remainsId = "metal_fragments"
-  seeThrough = true
-  [props.spriteRender]
-    depth = "taller"
-    scale = 3
-    spriteKey = "radio_tower"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "止まったままの観覧車。遠くからも見える"
-  hp = 120
-  id = "ferris_wheel"
-  name = "Ferris Wheel"
-  remainsId = "metal_fragments"
-  seeThrough = true
-  [props.spriteRender]
-    depth = "taller"
-    scale = 3
-    spriteKey = "ferris_wheel"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "先に赤と白の帯がある煉瓦の煙突。遠くからも見える"
-  hp = 150
-  id = "smokestack"
-  name = "Smokestack"
-  remainsId = "stone_rubble"
-  seeThrough = true
-  [props.spriteRender]
-    depth = "taller"
-    scale = 3
-    spriteKey = "smokestack"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "索道の滑車を載せた鋼のリフトの鉄塔。遠くからも見える"
-  hp = 120
-  id = "lift_pylon"
-  name = "Lift Pylon"
-  remainsId = "metal_fragments"
-  seeThrough = true
-  [props.spriteRender]
-    depth = "taller"
-    scale = 3
-    spriteKey = "lift_pylon"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "屋根付きの見張り台を高い脚に載せた監視塔。遠くからも見える"
-  hp = 100
-  id = "watch_tower"
-  name = "Watch Tower"
-  remainsId = "wood_splinters"
-  seeThrough = true
-  [props.spriteRender]
-    depth = "taller"
-    scale = 3
-    spriteKey = "watch_tower"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "鋼の台に載った大きな白いレーダーの皿。遠くからも見える"
-  hp = 120
-  id = "radar_dish"
-  name = "Radar Dish"
-  remainsId = "metal_fragments"
-  seeThrough = true
-  [props.spriteRender]
-    depth = "taller"
-    scale = 3
-    spriteKey = "radar_dish"
     spriteSheetName = "field"
 
 [[recipes]]

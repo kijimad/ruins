@@ -81,8 +81,6 @@ type SpriteRender struct {
 	Depth rawschema.SpriteDepth
 	// 3D で立てる形。空ならカメラを向く立て板
 	Shape rawschema.SpriteShape
-	// 立て板を縦横に何倍に描くか。0と1は1倍。倍率が2以上の背の高い構造物は、動かないので記憶エリアにも描く
-	Scale int
 	// Draw options（実行時の描画オプション。serde対象外）
 	Options ebiten.DrawImageOptions `json:"-"`
 }

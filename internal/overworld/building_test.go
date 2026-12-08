@@ -608,37 +608,3 @@ func TestScatterStreetDecor_歩道のマスにだけ割合で飾りを置く(t *
 		})
 	}
 }
-
-func TestPlaceTallLandmark_帯の内側の角に置き置物があれば置かない(t *testing.T) {
-	t.Parallel()
-
-	const side consts.Tile = 30
-	corner := consts.Coord[consts.Tile]{X: urbanStreetW - 1, Y: urbanStreetW - 1}
-
-	world := testutil.InitTestWorld(t)
-	g := chunkGeom{chunkW: side, chunkH: side, tiles: &tileIndex{world: world, loX: 0, hiX: side}}
-	occupied := map[consts.Coord[consts.Tile]]bool{}
-	require.NoError(t, placeTallLandmark(world, g, streetTiles{tallLandmark: "water_tower"}, occupied))
-	assert.Equal(t, map[consts.Coord[consts.Tile]]bool{corner: true}, occupied)
-
-	again := map[consts.Coord[consts.Tile]]bool{}
-	require.NoError(t, placeTallLandmark(world, g, streetTiles{tallLandmark: "water_tower"}, again))
-	assert.Empty(t, again, "角に置物があれば重ねない")
-}
-
-func TestDistrictSite_tallLandmarkChunk_真ん中に一番近い建物のチャンク(t *testing.T) {
-	t.Parallel()
-
-	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	ds := *raws.Districts
-	for i := range ds {
-		d := &ds[i]
-		r := districtSite{kind: d, w: 5, h: 5, seed: 3}
-		l := r.tallLandmarkChunk()
-		builds := r.buildSet()
-		if len(builds) == 0 {
-			continue
-		}
-		assert.True(t, builds[l], "%s: 建物を建てるチャンクを選ぶ", d.Id)
-	}
-}

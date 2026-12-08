@@ -133,7 +133,6 @@ func toGCSpriteRender(s rawschema.SpriteRender) gc.SpriteRender {
 		SpriteKey:       s.SpriteKey,
 		Depth:           s.Depth,
 		Shape:           deref(s.Shape),
-		Scale:           deref(s.Scale),
 	}
 }
 

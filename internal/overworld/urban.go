@@ -175,32 +175,7 @@ func (urbanFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.C
 		return fmt.Errorf("district %q street enemies: %w", r.kind.Id, err)
 	}
 	bands := streetsOf(r, lots).chunkBands(l)
-	streets := streetTilesOf(r.kind)
-	if r.kind.TallLandmark != nil && l == r.tallLandmarkChunk() {
-		streets.tallLandmark = *r.kind.TallLandmark
-	}
-	return renderUrbanChunk(world, g, consts.Mix2D(r.seed, l.X, l.Y), enemies, lot, l.Sub(lot.anchor), urbanDangerAt(world, c), fence, fenceProp, streets, bands)
-}
-
-// tallLandmarkChunk は区域の背の高い構造物を置くチャンクを返す。区域の真ん中に一番近い、建物を建てるチャンク。
-// 距離が同じなら北、次に西を先にする
-func (r districtSite) tallLandmarkChunk() consts.Coord[consts.Chunk] {
-	center := consts.Coord[consts.Chunk]{X: r.w / 2, Y: r.h / 2}
-	best, bestD := center, consts.Chunk(-1)
-	builds := r.buildSet()
-	for y := range r.h {
-		for x := range r.w {
-			l := consts.Coord[consts.Chunk]{X: x, Y: y}
-			if !builds[l] {
-				continue
-			}
-			d := max(l.X-center.X, center.X-l.X) + max(l.Y-center.Y, center.Y-l.Y)
-			if bestD < 0 || d < bestD {
-				best, bestD = l, d
-			}
-		}
-	}
-	return best
+	return renderUrbanChunk(world, g, consts.Mix2D(r.seed, l.X, l.Y), enemies, lot, l.Sub(lot.anchor), urbanDangerAt(world, c), fence, fenceProp, streetTilesOf(r.kind), bands)
 }
 
 // gateColumns は区域 r の北と南の門の絶対チャンク列を、区域を埋めた区画 lots から返す。塀の門と、道の計画が道をつなぐ所に使う。
@@ -296,32 +271,10 @@ func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies consts.Di
 		}
 		g.tiles.addProp(e, pos)
 	}
-	if err := placeTallLandmark(world, g, streets, occupied); err != nil {
-		return err
-	}
 	if err := scatterStreetDecor(world, g, seed, streets, bands, occupied); err != nil {
 		return err
 	}
 	return spawnUrbanEnemies(world, g, rng, enemies, fac, danger, isWall, occupied)
-}
-
-// placeTallLandmark は streets.tallLandmark の背の高い構造物を、チャンクの北西の帯の内側の角、つまり建物の
-// 北西の角の外へ置く。車道の真ん中を塞がないよう、帯の縁のマスにする。置物があれば置かない
-func placeTallLandmark(world w.World, g chunkGeom, streets streetTiles, occupied map[consts.Coord[consts.Tile]]bool) error {
-	if streets.tallLandmark == "" {
-		return nil
-	}
-	pos := consts.Coord[consts.Tile]{X: g.offsetX + urbanStreetW - 1, Y: g.offsetY + urbanStreetW - 1}
-	if g.tiles.hasProp(pos) {
-		return nil
-	}
-	e, err := lifecycle.SpawnProp(world, streets.tallLandmark, pos.X, pos.Y)
-	if err != nil {
-		return fmt.Errorf("failed to place tall landmark at %d,%d: %w", pos.X, pos.Y, err)
-	}
-	g.tiles.addProp(e, pos)
-	occupied[pos] = true
-	return nil
 }
 
 // scatterStreetDecor はチャンクの街路の帯の歩道のマスに、区域の飾りの置物を割合 decorDensity で散らす。置物のあるマスには
@@ -430,8 +383,6 @@ type streetTiles struct {
 	// decor は歩道に散らす飾りの置物と重み。decorDensity は歩道のマスのうち飾りを置く割合
 	decor        []rawschema.StreetDecor
 	decorDensity float64
-	// tallLandmark はこのチャンクに置く背の高い構造物の置物。空なら置かない
-	tallLandmark string
 }
 
 // streetTilesOf は区域の行から街路に置くタイルを組む
