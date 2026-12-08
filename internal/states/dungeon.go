@@ -316,10 +316,7 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 		&gs.WeatherScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{}); err != nil {
 		return err
 	}
-	drawWaitPanel(world, screen)
-	if st.saveJob != nil {
-		drawSavingIndicator(world, screen)
-	}
+	drawWait(world, screen, st.saveJob != nil)
 	return nil
 }
 

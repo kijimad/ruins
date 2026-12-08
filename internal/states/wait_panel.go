@@ -52,25 +52,21 @@ func spinnerPhase(world w.World) int {
 	return hud.SpinnerPhase(ebiten.Tick())
 }
 
-// drawWaitPanel は続く作業の待ちの表示を画面の上寄りの中央に描く。複数のターンを早送りする作業のあいだ、
-// 何を待っているかを出し、画面が止まったように見えないようにする
-func drawWaitPanel(world w.World, screen *ebiten.Image) {
-	p, ok := waitPanelOf(world)
-	wt := newWait(world)
-	if !ok || wt == nil {
-		return
-	}
-	b := screen.Bounds()
-	wt.DrawPanel(uicore.NewEbitenCanvas(screen), p.label, p.progress, spinnerPhase(world), b.Dx()/2, b.Dy()/waitPanelTopDiv)
-}
-
-// drawSavingIndicator は保存を進めているあいだ、画面の右上にセーブ中とスピナーを小さく出す。保存は眠りなどの
-// 作業と並んで進むので、中央の待ちの表示とは分け、作業の表示を隠さない
-func drawSavingIndicator(world w.World, screen *ebiten.Image) {
+// drawWait は待ちの表示を1つだけ描く。プレイヤーが続ける作業があれば、その文言とバーを上寄りの中央に描く。
+// 作業が無く保存 saving だけを待つときは、画面の右上にセーブ中とスピナーを小さく出す。保存は作業と並んで裏で進むので、
+// 作業のあいだはプレイヤーが待つ作業だけを出し、2つの待ちを同時に出さない
+func drawWait(world w.World, screen *ebiten.Image, saving bool) {
 	wt := newWait(world)
 	if wt == nil {
 		return
 	}
+	cv := uicore.NewEbitenCanvas(screen)
 	b := screen.Bounds()
-	wt.DrawBadge(uicore.NewEbitenCanvas(screen), query.T(world, "Saving..."), spinnerPhase(world), b.Dx(), b.Dy()/savingTopDiv)
+	if p, ok := waitPanelOf(world); ok {
+		wt.DrawPanel(cv, p.label, p.progress, spinnerPhase(world), b.Dx()/2, b.Dy()/waitPanelTopDiv)
+		return
+	}
+	if saving {
+		wt.DrawBadge(cv, query.T(world, "Saving..."), spinnerPhase(world), b.Dx(), b.Dy()/savingTopDiv)
+	}
 }
