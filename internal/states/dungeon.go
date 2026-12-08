@@ -55,9 +55,8 @@ type DungeonState struct {
 	// showOpening は newGameOverworldState が config.SkipOpening から決める。初回 Update で重ねた後は false にし、再入では出さない
 	showOpening bool
 
-	// sleepRequested は入眠の確認で立ち、確認のメニューを閉じた次の Update で眠りを始めて下ろす。
-	// メニューが出ているあいだに眠り始めると、メニューの下に眠っている表示が描かれる
-	sleepRequested bool
+	// covered は上に別の画面が重なっているあいだ立つ。待ちの表示は一番上のときだけ描き、メニューの下に描かない
+	covered bool
 	// saveJob は進めている保存の手順の列。Update の初め、ターンを進める前に手順を進める。ワールドに触る段は
 	// その時点の写しを取るので、ワールドに触らない残りの段のあいだはターンを進めてよい。
 	// 段のあいだに待ちの表示へ保存の進み具合を描く。眠りでは早送りより前に保存するので、眠りに入った時点を残す
@@ -96,10 +95,16 @@ func NewOverworldState(planner mapplanner.PlannerType, definition *dungeon.Overw
 var _ es.State[w.World] = &DungeonState{}
 
 // OnPause はステートが一時停止される際に呼ばれる
-func (st *DungeonState) OnPause(_ w.World) error { return nil }
+func (st *DungeonState) OnPause(_ w.World) error {
+	st.covered = true
+	return nil
+}
 
 // OnResume はステートが再開される際に呼ばれる
-func (st *DungeonState) OnResume(_ w.World) error { return nil }
+func (st *DungeonState) OnResume(_ w.World) error {
+	st.covered = false
+	return nil
+}
 
 // OnStart はステートが開始される際に呼ばれる
 func (st *DungeonState) OnStart(world w.World) error {
@@ -226,22 +231,6 @@ func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
 			}
 		}
 	}
-	if st.sleepRequested {
-		st.sleepRequested = false
-		slept, err := startSleep(world)
-		if err != nil {
-			return es.Transition[w.World]{}, err
-		}
-		if slept && autoSaveEnabled(world) {
-			// 入眠は Validate 済みのチェックポイントなので保存する。このフレームはターンを進めず、保存の表示を描かせる
-			job, err := autoSaveJob(world, nil)
-			if err != nil {
-				return es.Transition[w.World]{}, err
-			}
-			st.saveJob = job
-		}
-		return es.Transition[w.World]{}, nil
-	}
 
 	// カメラのポインタ操作は3Dへ委譲する。キー操作は束縛表を通して DoAction に届く
 	st.three.update(world)
@@ -334,6 +323,9 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 	if err := drawRenderers(world, screen,
 		&gs.WeatherScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{}); err != nil {
 		return err
+	}
+	if st.covered {
+		return nil
 	}
 	drawWaitPanel(world, screen)
 	if st.saveJob != nil {

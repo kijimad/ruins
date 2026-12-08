@@ -392,14 +392,25 @@ func sleepBlockReason(sc activity.SleepConditions) (msgid i18n.Msgid, blocked bo
 
 // sleepConfirmChoices は入眠可能なときだけ開く yes/no プロンプトを組む。入眠可否は handleSleep が
 // 済ませ、不可の理由はログへ出しているので、ここは Sleep と Cancel の確認だけに徹する。
-// Sleep は眠りを予約してメニューを閉じるだけで、眠りと保存はメニューを閉じた後の Update で行う
+// Sleep は眠りを始めて保存の手順の列を作り、メニューを閉じる。保存の写しはメニューを閉じた次の Update で、ターンを進める前に取る
 func (st *DungeonState) sleepConfirmChoices(world w.World) (string, []Choice) {
 	title := query.T(world, "Sleep here?")
 	return title, []Choice{
 		{
 			Label: query.T(world, "Sleep"),
-			Run: func(_ w.World) (es.Transition[w.World], error) {
-				st.sleepRequested = true
+			Run: func(world w.World) (es.Transition[w.World], error) {
+				slept, err := startSleep(world)
+				if err != nil {
+					return es.Transition[w.World]{}, err
+				}
+				// 入眠は Validate 済みのチェックポイントなので保存する
+				if slept && autoSaveEnabled(world) {
+					job, err := autoSaveJob(world, nil)
+					if err != nil {
+						return es.Transition[w.World]{}, err
+					}
+					st.saveJob = job
+				}
 				return es.Transition[w.World]{Type: es.TransPop}, nil
 			},
 		},
