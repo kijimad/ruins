@@ -101,9 +101,8 @@ func TestLerpColor(t *testing.T) {
 func TestWithAlpha_赤緑青を保ったまま不透明さだけ変える(t *testing.T) {
 	t.Parallel()
 
-	c := color.RGBA{R: 10, G: 20, B: 30, A: 255}
-	got := colors.WithAlpha(c, 50)
-	assert.Equal(t, color.RGBA{R: 10, G: 20, B: 30, A: 50}, got)
+	assert.Equal(t, color.RGBA{R: 10, G: 20, B: 30, A: 50}, colors.WithAlpha(color.RGBA{R: 10, G: 20, B: 30, A: 255}, 50))
+	assert.Equal(t, color.RGBA{R: 10, G: 20, B: 30, A: 255}, colors.WithAlpha(color.RGBA{R: 10, G: 20, B: 30, A: 0}, 255))
 }
 
 func TestFloat3(t *testing.T) {
