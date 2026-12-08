@@ -180,7 +180,7 @@ func NewSaveMenuState() (es.State[w.World], error) {
 		return nil, fmt.Errorf("failed to create save manager: %w", err)
 	}
 	// スロットラベルはファイル IO を伴うので初回 Fetch で一度だけ組んでキャッシュする。
-	// world は Fetch から渡る。保存後は TransSwitch でステートを開き直して再構築する
+	// world は Fetch から渡る。保存後はキャッシュを捨て、メニューへ戻った次の Fetch で組み直す
 	var choices []Choice
 	return NewChoiceMenu(func(world w.World) (string, []Choice) {
 		if choices == nil {
@@ -188,12 +188,13 @@ func NewSaveMenuState() (es.State[w.World], error) {
 				slotName := fmt.Sprintf("slot%d", i)
 				label, value := formatSaveSlotLabel(world, saveManager, slotName)
 				choices = append(choices, Choice{Label: label, Value: value, Indent: 1, Run: func(world w.World) (es.Transition[w.World], error) {
-					// 保存は重いので、セーブ中の画面で1段ずつ進めてから、スロットを読み直したセーブのメニューへ戻る
-					return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{NewJobState("Saving...", saveManager.SaveJob(world, slotName), func(err error) (es.Transition[w.World], error) {
+					// 保存は重いので、メニューの上にセーブ中の窓を重ねて1段ずつ進める。終えたらスロットを読み直させて窓を閉じる
+					return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewJobState("Saving...", saveManager.SaveJob(world, slotName), func(err error) (es.Transition[w.World], error) {
 						if err != nil {
 							return es.Transition[w.World]{}, fmt.Errorf("save failed: %w", err)
 						}
-						return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{NewSaveMenuState}}, nil
+						choices = nil
+						return es.Transition[w.World]{Type: es.TransPop}, nil
 					})}}, nil
 				}})
 			}
