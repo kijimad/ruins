@@ -9,10 +9,10 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/job"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
-	"github.com/kijimaD/ruins/internal/save"
 	gs "github.com/kijimaD/ruins/internal/systems"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -61,7 +61,7 @@ type DungeonState struct {
 	// saveJob は進めている保存の手順の列。Update の初め、ターンを進める前に手順を進める。ワールドに触る段は
 	// その時点の写しを取るので、ワールドに触らない残りの段のあいだはターンを進めてよい。
 	// 段のあいだに待ちの表示へ保存の進み具合を描く。眠りでは早送りより前に保存するので、眠りに入った時点を残す
-	saveJob *save.Job
+	saveJob *job.Job
 }
 
 // isSeamless はこの State がオーバーワールド帯モードかを返す。オーバーワールドとダンジョンの

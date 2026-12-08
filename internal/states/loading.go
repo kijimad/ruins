@@ -2,10 +2,10 @@ package states
 
 import (
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/kijimaD/ruins/internal/engine/job"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/i18n"
-	"github.com/kijimaD/ruins/internal/save"
-	"github.com/kijimaD/ruins/internal/widgets/menuframe"
+	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -19,7 +19,7 @@ import (
 type LoadingState struct {
 	es.BaseState[w.World]
 	label i18n.Msgid
-	job   *save.Job
+	job   *job.Job
 	next  es.StateFactory[w.World]
 	drawn bool
 }
@@ -34,7 +34,7 @@ func NewLoadingState(next es.StateFactory[w.World]) es.StateFactory[w.World] {
 
 // NewJobState は label の画面で job を1段ずつ進め、終えたら next へ切り替えるステートを作る。
 // job が失敗しても next へ進むので、next は job.Err を見て行き先を決める
-func NewJobState(label i18n.Msgid, job *save.Job, next es.StateFactory[w.World]) es.StateFactory[w.World] {
+func NewJobState(label i18n.Msgid, job *job.Job, next es.StateFactory[w.World]) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return &LoadingState{label: label, job: job, next: next}, nil
 	}
@@ -67,12 +67,12 @@ func (st *LoadingState) Update(_ w.World) (es.Transition[w.World], error) {
 // Draw は待ちの文字を画面の中央に描き、下にスピナーを描く
 func (st *LoadingState) Draw(world w.World, screen *ebiten.Image) error {
 	screen.Fill(theme.ScreenBackground)
-	face := world.Resources.UIResources.Text.BodyFace
-	b := screen.Bounds()
-	label := menuframe.CenteredLine(query.T(world, st.label), face, theme.TextPrimary, b)
-	label.Draw(uicore.NewEbitenCanvas(screen))
-	_, th := uicore.MeasureText(query.T(world, st.label), face)
-	drawWaitProgress(world, screen, waitSpinner{}, b.Dx()/2, (b.Dy()+th)/2+waitGap)
+	if wt := newWait(world); wt != nil {
+		b := screen.Bounds()
+		label := query.T(world, st.label)
+		_, th := uicore.MeasureText(label, world.Resources.UIResources.Text.BodyFace)
+		wt.DrawPanel(uicore.NewEbitenCanvas(screen), label, hud.WaitSpinner{}, spinnerPhase(world), b.Dx()/2, (b.Dy()-th)/2)
+	}
 	st.drawn = true
 	return nil
 }

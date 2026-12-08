@@ -1,35 +1,48 @@
-package save
+package job
 
-// Job は保存か読み込みを区切った手順の列。呼ぶ側は1フレームに1回 Step を呼び、Done になるまで続ける。
-// 手順のあいだで呼ぶ側がフレームを描けるので、重い保存や読み込みのあいだも待ちの表示を出せる。
+// Job は重い処理を区切った手順の列。呼ぶ側は1フレームに1回 Step を呼び、Done になるまで続ける。
+// 手順のあいだで呼ぶ側がフレームを描けるので、重い処理のあいだも待ちの表示を出せる。
 // ワールドに触る段はその場で走らせ、触らない段は裏のゴルーチンで走らせて、終わるまで毎回確かめる。
 // 裏の段のあいだはフレームが止まらないので、待ちの表示を動かせる。
 // 手順が失敗すると、残りの手順を飛ばして終わり、Err がその失敗を返す
 type Job struct {
-	steps   []step
+	steps   []Step
 	next    int
 	err     error
 	running chan error
 }
 
-// step は手順の1段。background が真の段はワールドに触らないので、裏のゴルーチンで走らせてよい
-type step struct {
+// Step は手順の1段。background が真の段はワールドに触らないので、裏のゴルーチンで走らせてよい
+type Step struct {
 	run        func() error
 	background bool
 }
 
-// onMain はワールドに触る段を作る
-func onMain(run func() error) step {
-	return step{run: run}
+// OnMain はワールドに触る段を作る
+func OnMain(run func() error) Step {
+	return Step{run: run}
 }
 
-// inBackground はワールドに触らない段を作る
-func inBackground(run func() error) step {
-	return step{run: run, background: true}
+// InBackground はワールドに触らない段を作る
+func InBackground(run func() error) Step {
+	return Step{run: run, background: true}
 }
 
-func newJob(steps ...step) *Job {
+// New は steps を順に進める手順の列を作る
+func New(steps ...Step) *Job {
 	return &Job{steps: steps}
+}
+
+// WrapErr は失敗したときの error を wrap で包む段を返す。走らせる場所は変えない
+func (s Step) WrapErr(wrap func(error) error) Step {
+	run := s.run
+	s.run = func() error {
+		if err := run(); err != nil {
+			return wrap(err)
+		}
+		return nil
+	}
+	return s
 }
 
 // Step は手順を進める。ワールドに触る段はその場で走らせて次へ進む。触らない段は裏で始め、
