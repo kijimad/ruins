@@ -7185,7 +7185,7 @@ msgid "Quarry Pit"
 msgstr "採掘坑"
 
 msgid "Crusher"
-msgstr "砕石場"
+msgstr "破砕プラント"
 
 msgid "Ski Lodge"
 msgstr "スキーロッジ"
