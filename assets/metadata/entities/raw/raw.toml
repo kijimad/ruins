@@ -2085,7 +2085,7 @@
   fence = "fence"
   id = "dam"
   landmark = "dam_wall"
-  name = "Dam"
+  name = "Dam Area"
   pattern = "rows"
   separation = 2
   spacing = 12
