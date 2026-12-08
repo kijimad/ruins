@@ -1752,6 +1752,9 @@ msgstr "事務所"
 msgid "Warehouse"
 msgstr "倉庫"
 
+msgid "Harbor Warehouse"
+msgstr "港湾倉庫"
+
 msgid "Antique Shop"
 msgstr "骨董品店"
 

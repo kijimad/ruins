@@ -20634,7 +20634,7 @@
   color = "gray8"
   glyph = "]"
   id = "warehouse"
-  name = "Warehouse"
+  name = "Harbor Warehouse"
   order = 72
 
 [[mapGlyphs]]
