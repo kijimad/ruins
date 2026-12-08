@@ -1,19 +1,20 @@
 package states
 
 import (
+	"image"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/engine/job"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
-	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
 
 // LoadingState は待ちの画面を描いてから、手順の列 job を更新ごとに1段ずつ進め、終えたら then が返す遷移へ進む。
-// Ebiten は更新と描画を交互に呼ぶので、処理のあいだは直前に描いた待ちの画面が残り、止まって見えない。
+// 待ちの画面は窓だけを描き、後ろに重なる画面を残す。Ebiten は更新と描画を交互に呼ぶので、処理のあいだは直前に描いた待ちの画面が残り、止まって見えない。
 // 重い処理は段ごとの重さがまちまちで、進み具合を数えられないので、バーでなくスピナーで出す。重い処理が1回の更新で走るあいだはスピナーも止まる
 type LoadingState struct {
 	es.BaseState[w.World]
@@ -55,14 +56,11 @@ func (st *LoadingState) Update(_ w.World) (es.Transition[w.World], error) {
 	return st.then(st.job.Err())
 }
 
-// Draw は待ちの文字を画面の中央に描き、下にスピナーを描く
+// Draw は待ちの文字とスピナーを、画面の中央の窓に描く。後ろに重なる画面は塗らずに見せる
 func (st *LoadingState) Draw(world w.World, screen *ebiten.Image) error {
-	screen.Fill(theme.ScreenBackground)
 	if wt := newWait(world); wt != nil {
 		b := screen.Bounds()
-		label := query.T(world, st.label)
-		_, th := uicore.MeasureText(label, world.Resources.UIResources.Text.BodyFace)
-		wt.DrawPanel(uicore.NewEbitenCanvas(screen), label, hud.WaitSpinner{}, spinnerPhase(world), b.Dx()/2, (b.Dy()-th)/2)
+		wt.DrawWindow(uicore.NewEbitenCanvas(screen), query.T(world, st.label), hud.WaitSpinner{}, spinnerPhase(world), image.Pt(b.Dx()/2, b.Dy()/2))
 	}
 	st.drawn = true
 	return nil

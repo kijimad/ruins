@@ -542,7 +542,7 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
-	// Saving は保存の手順の列を進める待ちの画面を固定する。文字の下にスピナーを出す。手順は進めないので保存先には書かない
+	// Saving は地上に重ねたセーブ中の窓を固定する。後ろの地上を残し、窓の文字の下にスピナーを出す。手順は進めないので保存先には書かない
 	{
 		name: "Saving",
 		build: func(world w.World) ([]es.State[w.World], error) {
@@ -551,7 +551,11 @@ var goldenCases = []struct {
 				return nil, err
 			}
 			st, err := gs.NewJobState("Saving...", saveManager.SaveJob(world, "slot1"), popAfterJob)()
-			return []es.State[w.World]{st}, err
+			return []es.State[w.World]{&gs.DungeonState{
+				Depth:          1,
+				DefinitionName: dungeon.DebugID,
+				BuilderType:    mapplanner.LayoutPlannerType("small_room"),
+			}, st}, err
 		},
 		steps: []replayStep{{shot: true}},
 	},

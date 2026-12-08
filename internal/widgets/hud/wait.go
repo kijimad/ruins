@@ -23,6 +23,8 @@ const (
 	spinnerDot  = 4
 	// spinnerStepFrames はスピナーの明るい点を1つ進める間隔。Update の回数で数える
 	spinnerStepFrames = 6
+	// waitWindowPadding は待ちの窓の枠と中身のあいだの画素
+	waitWindowPadding = theme.Space6
 )
 
 // WaitProgress は待ちの進み具合の出し方。進み具合を数えられる待ちは WaitBar、数えられない待ちは WaitSpinner
@@ -72,4 +74,23 @@ func (wt *Wait) DrawPanel(cv uicore.Canvas, label string, progress WaitProgress,
 		w.Layout(image.Rect(centerX-spinnerSize/2, below, centerX+spinnerSize/2, below+spinnerSize))
 	}
 	w.Draw(cv)
+}
+
+// DrawWindow は文言 label と進み具合を、中心 center に置いた窓の中に描く。後ろの画面は塗らずに残す
+func (wt *Wait) DrawWindow(cv uicore.Canvas, label string, progress WaitProgress, phase int, center image.Point) {
+	tw, th := uicore.MeasureText(label, wt.face)
+	var pw, ph int
+	switch progress.(type) {
+	case WaitBar:
+		pw, ph = waitBarWidth, waitBarHeight
+	case WaitSpinner:
+		pw, ph = spinnerSize, spinnerSize
+	}
+	w := max(tw, pw) + waitWindowPadding*2
+	h := th + waitGap + ph + waitWindowPadding*2
+	r := image.Rect(center.X-w/2, center.Y-h/2, center.X-w/2+w, center.Y-h/2+h)
+	box := uicore.NewBox(theme.WindowBackground, theme.WindowBorder, theme.CornerRadius)
+	box.Layout(r)
+	box.Draw(cv)
+	wt.DrawPanel(cv, label, progress, phase, center.X, r.Min.Y+waitWindowPadding)
 }
