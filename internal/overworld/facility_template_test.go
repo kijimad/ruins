@@ -230,7 +230,7 @@ func TestSpawnFacility_窓に挟まれた扉は縦向きになる(t *testing.T) 
 		{Terrain: "floor_linoleum", Prop: "window"},
 	}}
 	g := chunkGeom{chunkW: 3, chunkH: 1, tiles: &tileIndex{world: world, loX: 0, hiX: 3}}
-	_, _, err := spawnFacility(world, g, cells, 0, 0, "store", raw.MinDanger, 1)
+	err := spawnFacility(world, g, cells, 0, 0, "store", raw.MinDanger, 1)
 	require.NoError(t, err)
 
 	var got []gc.DoorOrientation
@@ -250,7 +250,7 @@ func TestSpawnFacility_棚の向きを施設の絵の並びから決めて付け
 		{{Terrain: "floor_linoleum", Prop: "book_shelf_2"}, {Terrain: "floor_linoleum", Prop: "book_shelf_2"}},
 	}
 	g := chunkGeom{chunkW: 2, chunkH: 2, tiles: &tileIndex{world: world, loX: 0, hiX: 2}}
-	_, _, err := spawnFacility(world, g, cells, 0, 0, "store", raw.MinDanger, 1)
+	err := spawnFacility(world, g, cells, 0, 0, "store", raw.MinDanger, 1)
 	require.NoError(t, err)
 
 	var got []gc.Pose
@@ -270,7 +270,7 @@ func TestSpawnFacility_扉の向きを決める隣の置物の行が無ければ
 		{Terrain: "floor_linoleum", Prop: "no_such_prop"},
 	}}
 	g := chunkGeom{chunkW: 2, chunkH: 1, tiles: &tileIndex{world: world, loX: 0, hiX: 2}}
-	_, _, err := spawnFacility(world, g, cells, 0, 0, "store", raw.MinDanger, 1)
+	err := spawnFacility(world, g, cells, 0, 0, "store", raw.MinDanger, 1)
 	var notFound raw.KeyNotFoundError
 	require.ErrorAs(t, err, &notFound)
 	assert.Equal(t, raw.KeyNotFoundError{Key: "no_such_prop", Collection: "Props"}, notFound)
@@ -289,7 +289,7 @@ func TestSpawnFacility_窓は通れず視線を通し下の床も塞がない(t 
 	world := testutil.InitTestWorld(t)
 	cells := [][]maptemplate.MapCell{{{Terrain: "floor_linoleum", Prop: "window"}}}
 	g := chunkGeom{chunkW: 1, chunkH: 1, tiles: &tileIndex{world: world, loX: 0, hiX: 1}}
-	_, _, err := spawnFacility(world, g, cells, 0, 0, "store", raw.MinDanger, 1)
+	err := spawnFacility(world, g, cells, 0, 0, "store", raw.MinDanger, 1)
 	require.NoError(t, err)
 
 	type traits struct{ pass, view bool }
@@ -325,7 +325,7 @@ func TestSpawnFacility_畳は屋内で庭は下地のまま屋外(t *testing.T) 
 	require.NoError(t, err)
 	lot := testChunkSide - urbanStreetW
 	g := chunkGeom{chunkW: lot, chunkH: lot, tiles: &tileIndex{world: world, loX: 0, hiX: lot}}
-	_, _, err = spawnFacility(world, g, cells, 0, 0, "house", raw.MinDanger, 1)
+	err = spawnFacility(world, g, cells, 0, 0, "house", raw.MinDanger, 1)
 	require.NoError(t, err)
 
 	got := map[string]map[rawschema.Shelter]int{}

@@ -4589,6 +4589,7 @@
 [[facilities]]
   enemyTable = "office_enemies"
   id = "office"
+  innerLootedChance = 10
   interior = "rooms"
   lootedChance = 40
 
@@ -4657,6 +4658,7 @@
 [[facilities]]
   enemyTable = "clinic_enemies"
   id = "clinic"
+  innerLootedChance = 10
   interior = "rooms"
   lootedChance = 30
 
@@ -4703,6 +4705,7 @@
 [[facilities]]
   enemyTable = "lab_enemies"
   id = "lab_admin"
+  innerLootedChance = 10
   interior = "rooms"
   lootedChance = 30
 
@@ -4724,6 +4727,7 @@
 [[facilities]]
   enemyTable = "lab_enemies"
   id = "lab_lecture"
+  innerLootedChance = 10
   interior = "rooms"
   lootedChance = 30
 
@@ -4745,6 +4749,7 @@
 [[facilities]]
   enemyTable = "lab_quarantine_enemies"
   id = "lab_quarantine"
+  innerLootedChance = 0
   interior = "rooms"
   lootedChance = 10
 
@@ -4771,6 +4776,7 @@
 [[facilities]]
   enemyTable = "lab_enemies"
   id = "lab_main"
+  innerLootedChance = 0
   interior = "rooms"
   lootedChance = 20
 
@@ -4837,6 +4843,7 @@
 [[facilities]]
   enemyTable = "comms_enemies"
   id = "comms"
+  innerLootedChance = 0
   interior = "rooms"
   lootedChance = 10
 
@@ -4917,6 +4924,7 @@
 [[facilities]]
   enemyTable = "military_enemies"
   id = "military_barracks"
+  innerLootedChance = 15
   interior = "rooms"
   lootedChance = 40
 
@@ -4938,6 +4946,7 @@
 [[facilities]]
   enemyTable = "military_armory_enemies"
   id = "military_armory"
+  innerLootedChance = 10
   interior = "rooms"
   lootedChance = 40
 
@@ -5431,6 +5440,7 @@
 [[facilities]]
   enemyTable = "clinic_enemies"
   id = "hospital"
+  innerLootedChance = 10
   interior = "rooms"
   lootedChance = 40
 
@@ -5457,6 +5467,7 @@
 [[facilities]]
   enemyTable = "office_enemies"
   id = "police_station"
+  innerLootedChance = 15
   interior = "rooms"
   lootedChance = 50
 
@@ -5769,6 +5780,7 @@
 [[facilities]]
   enemyTable = "house_enemies"
   id = "ski_lodge"
+  innerLootedChance = 15
   interior = "rooms"
   lootedChance = 40
 
@@ -5847,6 +5859,7 @@
 [[facilities]]
   enemyTable = "military_enemies"
   id = "cell_block"
+  innerLootedChance = 10
   interior = "rooms"
   lootedChance = 30
 
@@ -5985,6 +5998,7 @@
 [[facilities]]
   enemyTable = "lab_enemies"
   id = "control_center"
+  innerLootedChance = 0
   interior = "rooms"
   lootedChance = 20
 

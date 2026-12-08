@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"errors"
 	"fmt"
+	"maps"
 	"math/rand/v2"
 	"slices"
 
@@ -283,6 +284,56 @@ func (b buildingLot) mazeDoors() map[[2]consts.Coord[consts.Chunk]]bool {
 	}
 	visit(consts.Coord[consts.Chunk]{X: b.w / 2})
 	return doors
+}
+
+// roomSteps は区画の中の各チャンクへ、入口のチャンクから建物の中を通ってたどる歩数を返す。rooms は扉の辺だけを、
+// hall は内側の全ての辺を通る。入口は0
+func (b buildingLot) roomSteps() map[consts.Coord[consts.Chunk]]int {
+	var doors map[[2]consts.Coord[consts.Chunk]]bool
+	if b.interior == rawschema.FacilityInteriorRooms {
+		doors = b.mazeDoors()
+	}
+	steps := map[consts.Coord[consts.Chunk]]int{b.entrance(): 0}
+	queue := []consts.Coord[consts.Chunk]{b.entrance()}
+	for len(queue) > 0 {
+		c := queue[0]
+		queue = queue[1:]
+		for _, d := range []consts.Coord[consts.Chunk]{{Y: -1}, {X: 1}, {Y: 1}, {X: -1}} {
+			n := c.Add(d)
+			if n.X < 0 || n.Y < 0 || n.X >= b.w || n.Y >= b.h {
+				continue
+			}
+			if _, ok := steps[n]; ok {
+				continue
+			}
+			if b.interior == rawschema.FacilityInteriorRooms && !doors[edgeKey(c, n)] {
+				continue
+			}
+			steps[n] = steps[c] + 1
+			queue = append(queue, n)
+		}
+	}
+	return steps
+}
+
+// lootedChanceAt は区画の中の座標 l のチャンクの収納家具が荒らされている確率を百分率で返す。入口からの歩数を
+// 区画の中で一番遠い歩数で割った割合で、施設の lootedChance から innerLootedChance へ線形に近づける。
+// innerLootedChance を省いた施設と1チャンクの区画は lootedChance のまま
+func (b buildingLot) lootedChanceAt(raws rawschema.Raws, l consts.Coord[consts.Chunk]) (int, error) {
+	base, err := raw.FacilityLootedChance(raws, b.facility)
+	if err != nil {
+		return 0, err
+	}
+	f, _ := raw.GetFacility(raws, b.facility)
+	if f.InnerLootedChance == nil {
+		return base, nil
+	}
+	steps := b.roomSteps()
+	farthest := slices.Max(slices.Collect(maps.Values(steps)))
+	if farthest == 0 {
+		return base, nil
+	}
+	return base + (int(*f.InnerLootedChance)-base)*steps[l]/farthest, nil
 }
 
 // edgeKey は隣り合う2チャンクの辺を、向きに依らない鍵にする

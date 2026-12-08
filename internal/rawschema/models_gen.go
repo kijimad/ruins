@@ -1000,6 +1000,10 @@ type Facility struct {
 	// Id 施設の id。施設の絵の facility が指す
 	Id EntityID `json:"id"`
 
+	// InnerLootedChance 2チャンク以上の建物で、入口から一番遠い部屋の収納家具が荒らされている確率。百分率。入口から遠い部屋ほど
+	// lootedChance からこの値へ近づく。省けば lootedChance と同じで、どの部屋も一律になる
+	InnerLootedChance *int32 `json:"innerLootedChance,omitempty"`
+
 	// Interior 2チャンク以上の建物の中の繋がり。省けば rooms
 	Interior *FacilityInterior `json:"interior,omitempty"`
 

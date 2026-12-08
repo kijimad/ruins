@@ -60,10 +60,21 @@ func centerOrigin(g chunkGeom, cells [][]maptemplate.MapCell) consts.Coord[const
 	return consts.Coord[consts.Tile]{X: g.chunkW/2 - consts.Tile(len(cells[0]))/2, Y: g.chunkH/2 - consts.Tile(len(cells))/2}
 }
 
-// spawnFacility は施設の絵のマスを、チャンク内の区画の左上 (ox, oy) から実体として置く。
-// 扉は左右か上下の壁から向きを決める。
+// spawnFacility は施設の絵のマスを、チャンク内の区画の左上 (ox, oy) から実体として置く。収納家具は施設の
+// 荒らされ率で荒らす。扉は左右か上下の壁から向きを決める。
+func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox, oy consts.Tile, fac string, danger consts.Danger, seed uint64) error {
+	looted, err := raw.FacilityLootedChance(world.Resources.RawMaster, fac)
+	if err != nil {
+		return err
+	}
+	_, _, err = spawnFacilityLooted(world, g, cells, ox, oy, fac, danger, seed, looted)
+	return err
+}
+
+// spawnFacilityLooted は spawnFacility と同じく施設の絵のマスを置き、収納家具を百分率の荒らされ率 looted で荒らす。
+// 2チャンク以上の建物で、入口から遠い部屋ほど荒らされ率を変えるときに使う。
 // 壁判定の関数と占有したマスを返し、後段の街路の敵が建物の上に湧かないようにする
-func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox, oy consts.Tile, fac string, danger consts.Danger, seed uint64) (func(lx, ly consts.Tile) bool, map[consts.Coord[consts.Tile]]bool, error) {
+func spawnFacilityLooted(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox, oy consts.Tile, fac string, danger consts.Danger, seed uint64, looted int) (func(lx, ly consts.Tile) bool, map[consts.Coord[consts.Tile]]bool, error) {
 	if int(oy)+len(cells) > int(g.chunkH) || int(ox)+len(cells[0]) > int(g.chunkW) {
 		return nil, nil, fmt.Errorf("facility %q %dx%d at %d,%d, chunk %dx%d: %w", fac, len(cells[0]), len(cells), ox, oy, g.chunkW, g.chunkH, errFacilityOutOfChunk)
 	}
@@ -155,7 +166,7 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 			if left && right {
 				orientation = gc.DoorOrientationVertical
 			}
-			if err := spawnFacilityCell(world, g.tiles, cell, pos, orientation, poses[consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}], fac, danger, lootRNG, beingRNG); err != nil {
+			if err := spawnFacilityCell(world, g.tiles, cell, pos, orientation, poses[consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}], fac, danger, looted, lootRNG, beingRNG); err != nil {
 				return nil, nil, err
 			}
 		}
@@ -197,8 +208,9 @@ func spawnFacilityTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos c
 	return nil
 }
 
-// spawnFacilityCell はマスの扉、家具と収納の中身、地面の飾り、床の戦利品、敵を pos へ置く。扉の向きは呼び出し側が壁から決める
-func spawnFacilityCell(world w.World, ix *tileIndex, cell maptemplate.MapCell, pos consts.Coord[consts.Tile], orientation gc.DoorOrientation, pose *gc.Pose, fac string, danger consts.Danger, lootRNG, beingRNG *rand.Rand) error {
+// spawnFacilityCell はマスの扉、家具と収納の中身、地面の飾り、床の戦利品、敵を pos へ置く。扉の向きは呼び出し側が壁から決める。
+// 収納家具は百分率の荒らされ率 looted で荒らす
+func spawnFacilityCell(world w.World, ix *tileIndex, cell maptemplate.MapCell, pos consts.Coord[consts.Tile], orientation gc.DoorOrientation, pose *gc.Pose, fac string, danger consts.Danger, looted int, lootRNG, beingRNG *rand.Rand) error {
 	switch {
 	case cell.Prop == "door":
 		door, err := lifecycle.SpawnDoor(world, pos, orientation)
@@ -215,7 +227,7 @@ func spawnFacilityCell(world w.World, ix *tileIndex, cell maptemplate.MapCell, p
 		if pose != nil {
 			world.Components.Pose.Add(ent, pose)
 		}
-		if err := populateStorageLoot(world, ent, cell.Prop, cell.LootTable, fac, lootRNG); err != nil {
+		if err := populateStorageLoot(world, ent, cell.Prop, cell.LootTable, looted, lootRNG); err != nil {
 			return fmt.Errorf("failed to populate storage loot (%s): %w", cell.Prop, err)
 		}
 	}

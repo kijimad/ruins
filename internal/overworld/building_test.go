@@ -241,6 +241,49 @@ func TestBuildingLot_roomEdges_外周は壁で入口と迷路の扉を開ける(
 
 }
 
+func TestBuildingLot_roomSteps_入口から建物の中を通ってたどる歩数(t *testing.T) {
+	t.Parallel()
+
+	// 吹き抜けは内側の全ての辺を通るので、入口 (1,0) からのマス目の距離になる
+	hall := buildingLot{w: 3, h: 2, interior: rawschema.FacilityInteriorHall, seed: 7}
+	assert.Equal(t, map[consts.Coord[consts.Chunk]]int{
+		{X: 0, Y: 0}: 1, {X: 1, Y: 0}: 0, {X: 2, Y: 0}: 1,
+		{X: 0, Y: 1}: 2, {X: 1, Y: 1}: 1, {X: 2, Y: 1}: 2,
+	}, hall.roomSteps())
+
+	// 部屋は扉だけを通る。1列の建物は全域木が1本道なので、入口から端へ1ずつ増える
+	row := buildingLot{w: 3, h: 1, interior: rawschema.FacilityInteriorRooms, seed: 7}
+	assert.Equal(t, map[consts.Coord[consts.Chunk]]int{
+		{X: 0, Y: 0}: 1, {X: 1, Y: 0}: 0, {X: 2, Y: 0}: 1,
+	}, row.roomSteps())
+}
+
+func TestBuildingLot_lootedChanceAt_入口から遠い部屋ほど奥の荒らされ率へ近づく(t *testing.T) {
+	t.Parallel()
+
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	// 病院は入口で4割、一番奥で1割。seed 7 の 2×2 は4部屋が入口から1本道に並ぶので、歩数は0から3まで1ずつ増える
+	b := buildingLot{facility: "hospital", w: 2, h: 2, interior: rawschema.FacilityInteriorRooms, seed: 7}
+	got := map[int]int{}
+	for l, n := range b.roomSteps() {
+		looted, err := b.lootedChanceAt(raws, l)
+		require.NoError(t, err)
+		got[n] = looted
+	}
+	assert.Equal(t, map[int]int{0: 40, 1: 30, 2: 20, 3: 10}, got)
+
+	// 奥の荒らされ率を持たない施設は、どの部屋も一律
+	store := buildingLot{facility: "antique", w: 2, h: 1, interior: rawschema.FacilityInteriorRooms, seed: 7}
+	for l := range store.roomSteps() {
+		looted, err := store.lootedChanceAt(raws, l)
+		require.NoError(t, err)
+		assert.Equal(t, 50, looted)
+	}
+
+	_, err := buildingLot{facility: "no_such", w: 1, h: 1}.lootedChanceAt(raws, consts.Coord[consts.Chunk]{})
+	require.Error(t, err)
+}
+
 func TestBuildingLot_roomEdges_吹き抜けは外周が壁で内側の辺が全て吹き抜け(t *testing.T) {
 	t.Parallel()
 
@@ -294,7 +337,7 @@ func TestGolden_Building(t *testing.T) {
 				}
 			}
 			g := chunkGeom{chunkW: w, chunkH: h, tiles: &tileIndex{world: world, loX: 0, hiX: w}}
-			_, _, err := spawnFacility(world, g, cells, 0, 0, tt.lot.facility, 1, tt.lot.seed)
+			err := spawnFacility(world, g, cells, 0, 0, tt.lot.facility, 1, tt.lot.seed)
 			require.NoError(t, err)
 			img, err := RenderRegion(world, image.Rect(0, 0, int(w), int(h)), RegionSpritePx)
 			require.NoError(t, err)
