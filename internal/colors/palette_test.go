@@ -120,7 +120,11 @@ func TestFloat3(t *testing.T) {
 
 	t.Run("中間値は255で割った値になる", func(t *testing.T) {
 		t.Parallel()
-		got := colors.Float3(color.RGBA{R: 51, G: 102, B: 153, A: 255})
-		assert.Equal(t, [3]float64{51.0 / 255, 102.0 / 255, 153.0 / 255}, got)
+		assert.Equal(t, [3]float64{0.2, 0.4, 0.6}, colors.Float3(color.RGBA{R: 51, G: 102, B: 153, A: 255}))
+	})
+
+	t.Run("不透明さは結果に影響しない", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, [3]float64{0.2, 0.4, 0.6}, colors.Float3(color.RGBA{R: 51, G: 102, B: 153, A: 0}))
 	})
 }
