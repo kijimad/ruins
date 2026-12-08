@@ -11,7 +11,8 @@ import (
 // デスクトップのセーブファイルは gunzip や zcat でそのまま解凍できる。
 func gzipBytes(data []byte) ([]byte, error) {
 	var buf bytes.Buffer
-	gw, err := gzip.NewWriterLevel(&buf, gzip.BestCompression)
+	// 圧縮の強さは既定にする。最大より圧縮が約3倍速く、大きさの差は WASM の保存先に収まる範囲に留まる
+	gw, err := gzip.NewWriterLevel(&buf, gzip.DefaultCompression)
 	if err != nil {
 		return nil, fmt.Errorf("failed to init gzip writer: %w", err)
 	}

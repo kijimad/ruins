@@ -96,7 +96,9 @@ func envelopeJSON(world w.World, worldJSON []byte) ([]byte, error) {
 	}
 	env.Checksum = checksumOf(&env)
 
-	data, err := json.MarshalIndent(env, "", "  ")
+	// 字下げはしない。字下げの空白は JSON を約6割ふくらませ、整形と圧縮の時間を何倍にもする。
+	// 読むときは zcat の出力を jq に通す
+	data, err := json.Marshal(env)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal save data: %w", err)
 	}
