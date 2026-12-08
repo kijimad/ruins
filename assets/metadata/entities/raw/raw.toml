@@ -1919,7 +1919,7 @@
   name = "Shopping Mall"
   pattern = "rows"
   separation = 2
-  spacing = 12
+  spacing = 11
   street = "pavement"
   streetEnemies = "1d4"
 
