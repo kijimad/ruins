@@ -7,6 +7,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/vector"
 	"github.com/kijimaD/ruins/internal/activity"
 	"github.com/kijimaD/ruins/internal/colors"
+	"github.com/kijimaD/ruins/internal/save"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -31,11 +32,12 @@ type waitPanel struct {
 	bar   bool
 }
 
-// waitPanelOf は今の待ちの中身を返す。保存を待つあいだはセーブ中を出し、それ以外はプレイヤーが続ける作業の文言と進み具合を出す。
-// 保存は次の Update で画面を止めるので、作業より先に出す。待つものが無ければ ok は偽
-func waitPanelOf(world w.World, saving bool) (waitPanel, bool) {
-	if saving {
-		return waitPanel{label: query.T(world, "Saving...")}, true
+// waitPanelOf は今の待ちの中身を返す。保存の手順の列 saveJob を進めているあいだはセーブ中と保存の進み具合を出し、
+// それ以外はプレイヤーが続ける作業の文言と進み具合を出す。保存のあいだは作業を進めないので、作業より先に出す。
+// 待つものが無ければ ok は偽
+func waitPanelOf(world w.World, saveJob *save.Job) (waitPanel, bool) {
+	if saveJob != nil {
+		return waitPanel{label: query.T(world, "Saving..."), ratio: saveJob.Ratio(), bar: true}, true
 	}
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
@@ -50,8 +52,8 @@ func waitPanelOf(world w.World, saving bool) (waitPanel, bool) {
 
 // drawWaitPanel は待ちの表示を画面の上寄りの中央に描く。複数のターンを早送りする作業と保存のあいだ、
 // 何を待っているかを出し、画面が止まったように見えないようにする
-func drawWaitPanel(world w.World, screen *ebiten.Image, saving bool) {
-	p, ok := waitPanelOf(world, saving)
+func drawWaitPanel(world w.World, screen *ebiten.Image, saveJob *save.Job) {
+	p, ok := waitPanelOf(world, saveJob)
 	if !ok {
 		return
 	}
@@ -66,9 +68,14 @@ func drawWaitPanel(world w.World, screen *ebiten.Image, saving bool) {
 	if !p.bar {
 		return
 	}
-	x := float32(b.Dx()-waitBarWidth) / 2
-	y := float32(top + th + waitBarGap)
+	drawProgressBar(screen, b.Dx()/2, top+th+waitBarGap, p.ratio)
+}
+
+// drawProgressBar は上端 top で横の中央 centerX に、進み具合 ratio のバーを描く。ratio は 0 から 1
+func drawProgressBar(screen *ebiten.Image, centerX, top int, ratio float64) {
+	x := float32(centerX) - waitBarWidth/2
+	y := float32(top)
 	vector.FillRect(screen, x-1, y-1, waitBarWidth+2, waitBarHeight+2, theme.HUDTextOutline, false)
 	vector.FillRect(screen, x, y, waitBarWidth, waitBarHeight, colors.Gray4, false)
-	vector.FillRect(screen, x, y, float32(p.ratio*waitBarWidth), waitBarHeight, colors.White, false)
+	vector.FillRect(screen, x, y, float32(ratio*waitBarWidth), waitBarHeight, colors.White, false)
 }

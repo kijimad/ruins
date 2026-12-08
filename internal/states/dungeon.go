@@ -12,6 +12,7 @@ import (
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
+	"github.com/kijimaD/ruins/internal/save"
 	gs "github.com/kijimaD/ruins/internal/systems"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -57,9 +58,9 @@ type DungeonState struct {
 	// sleepRequested は入眠の確認で立ち、確認のメニューを閉じた次の Update で眠りを始めて下ろす。
 	// メニューが出ているあいだに眠り始めると、メニューの下に眠っている表示が描かれる
 	sleepRequested bool
-	// pendingSave は保存を予約した Update で立ち、次の Update の初めに保存して下ろす。保存は画面を止めるので、
-	// 待ちの表示にセーブ中と1度描いてから保存する。眠りでは早送りより前に保存するので、眠りに入った時点を残す
-	pendingSave bool
+	// saveJob は進めている保存の手順の列。Update ごとに1段進め、そのあいだはターンを進めない。
+	// 段のあいだに待ちの表示へ保存の進み具合を描く。眠りでは早送りより前に保存するので、眠りに入った時点を残す
+	saveJob *save.Job
 }
 
 // isSeamless はこの State がオーバーワールド帯モードかを返す。オーバーワールドとダンジョンの
@@ -211,20 +212,31 @@ func (st *DungeonState) checkPlayerDeath(world w.World) bool {
 
 // Update はゲームステートの更新処理を行う
 func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
-	if st.pendingSave {
-		st.pendingSave = false
-		if err := autoSave(world, nil); err != nil {
-			return es.Transition[w.World]{}, err
+	if st.saveJob != nil {
+		st.saveJob.Step()
+		if st.saveJob.Done() {
+			err := st.saveJob.Err()
+			st.saveJob = nil
+			if err != nil {
+				return es.Transition[w.World]{}, fmt.Errorf("autosave: %w", err)
+			}
 		}
+		return es.Transition[w.World]{}, nil
 	}
 	if st.sleepRequested {
 		st.sleepRequested = false
-		saved, err := startSleep(world)
+		slept, err := startSleep(world)
 		if err != nil {
 			return es.Transition[w.World]{}, err
 		}
-		// 眠りを始めたフレームはターンを進めず、保存の表示を描かせる
-		st.pendingSave = saved
+		if slept && autoSaveEnabled(world) {
+			// 入眠は Validate 済みのチェックポイントなので保存する。このフレームはターンを進めず、保存の表示を描かせる
+			job, err := autoSaveJob(world, nil)
+			if err != nil {
+				return es.Transition[w.World]{}, err
+			}
+			st.saveJob = job
+		}
 		return es.Transition[w.World]{}, nil
 	}
 
@@ -320,7 +332,7 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 		&gs.WeatherScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{}); err != nil {
 		return err
 	}
-	drawWaitPanel(world, screen, st.pendingSave)
+	drawWaitPanel(world, screen, st.saveJob)
 	return nil
 }
 

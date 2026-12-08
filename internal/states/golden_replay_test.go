@@ -3,6 +3,8 @@ package states_test
 import (
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -14,6 +16,7 @@ import (
 	"github.com/kijimaD/ruins/internal/messagedata"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/save"
 	gs "github.com/kijimaD/ruins/internal/states"
 	"github.com/kijimaD/ruins/internal/vrt"
 	"github.com/kijimaD/ruins/internal/vrt/replay"
@@ -534,6 +537,23 @@ var goldenCases = []struct {
 		name: "Loading",
 		build: func(w.World) ([]es.State[w.World], error) {
 			st, err := gs.NewLoadingState(gs.NewMainMenuState)()
+			return []es.State[w.World]{st}, err
+		},
+		steps: []replayStep{{shot: true}},
+	},
+	// Loading_Progress は手順の列を半分まで進めた読み込み中の画面を固定する。文字の下に進み具合のバーを出す。
+	// 半分までの手順はワールドを JSON にして包むだけで、保存先には書かない
+	{
+		name: "Loading_Progress",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			saveManager, err := save.NewSerializationManager(save.WithSaveDir(filepath.Join(os.TempDir(), "ruins-golden-loading")))
+			if err != nil {
+				return nil, err
+			}
+			job := saveManager.SaveJob(world, "slot1")
+			job.Step()
+			job.Step()
+			st, err := gs.NewJobState("Saving...", job, gs.NewMainMenuState)()
 			return []es.State[w.World]{st}, err
 		},
 		steps: []replayStep{{shot: true}},

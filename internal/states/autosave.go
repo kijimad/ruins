@@ -13,20 +13,34 @@ import (
 // テストが vrt 経由で systems と maingame を引くため、その2パッケージから save を import すると
 // テスト循環になる。states は save を既に import しており循環しないので、ここに置く。
 func autoSave(world w.World, manager *save.SerializationManager) error {
-	cfg := world.Resources.Config
-	if !cfg.SaveLoadEnabled || cfg.DisableAutoSave {
+	if !autoSaveEnabled(world) {
 		return nil
 	}
+	job, err := autoSaveJob(world, manager)
+	if err != nil {
+		return err
+	}
+	if err := job.Run(); err != nil {
+		return fmt.Errorf("autosave: %w", err)
+	}
+	return nil
+}
+
+// autoSaveEnabled は設定でオートセーブが有効かを返す
+func autoSaveEnabled(world w.World) bool {
+	cfg := world.Resources.Config
+	return cfg.SaveLoadEnabled && !cfg.DisableAutoSave
+}
+
+// autoSaveJob はオートセーブの手順の列を返す。有効かは呼ぶ側が autoSaveEnabled で確かめる。manager が nil なら既定の保存先を使う
+func autoSaveJob(world w.World, manager *save.SerializationManager) (*save.Job, error) {
 	m := manager
 	if m == nil {
 		var err error
 		m, err = save.NewSerializationManager()
 		if err != nil {
-			return fmt.Errorf("init save manager: %w", err)
+			return nil, fmt.Errorf("init save manager: %w", err)
 		}
 	}
-	if err := m.AutoSave(world); err != nil {
-		return fmt.Errorf("autosave: %w", err)
-	}
-	return nil
+	return m.AutoSaveJob(world), nil
 }
