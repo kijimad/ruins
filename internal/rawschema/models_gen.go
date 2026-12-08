@@ -673,6 +673,10 @@ type District struct {
 	// StreetLayout 街路の並べ方。省くと grid にする
 	StreetLayout *StreetLayout `json:"streetLayout,omitempty"`
 
+	// TallLandmark 区域に1つ置く、遠くから見える背の高い構造物の置物。区域の真ん中に一番近い建物のチャンクの、街路の帯の内側の角へ置く。
+	// 省けば置かない
+	TallLandmark *EntityID `json:"tallLandmark,omitempty"`
+
 	// Verge 街路の両端に置く植え込みのタイル。省くと植え込みを置かず、建物と道の間を空けない
 	Verge *EntityID `json:"verge,omitempty"`
 }
@@ -3016,12 +3020,18 @@ type SpriteRender struct {
 	// Depth snow・remains・item・player はコードだけが組む段なので、raw の行には書けない
 	Depth SpriteDepth `json:"depth"`
 
+	// Scale 立て板を縦横に何倍に描くか。給水塔や煙突のような背の高い構造物に付ける。省けば1倍
+	Scale *SpriteScale `json:"scale,omitempty"`
+
 	Shape *SpriteShape `json:"shape,omitempty"`
 
 	SpriteKey SpriteKey `json:"spriteKey"`
 
 	SpriteSheetName SpriteSheetName `json:"spriteSheetName"`
 }
+
+// SpriteScale 立て板を描く倍率
+type SpriteScale = int
 
 // SpriteShape 3D で置物を描く形。省くとカメラを向く立て板になる。
 // inset は扉や窓のように壁の並びにはめる薄い板、facing は棚のように並びと隣の空きに合わせて向きを決め、その向きに回した薄い板、

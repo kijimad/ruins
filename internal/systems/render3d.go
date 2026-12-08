@@ -533,8 +533,9 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 			sys.addSlab(&quads, projector, openInsetFaces(g.Coord, insetConnections(walls, nil, g.Coord)), atlas, ux, uy, uw, uh, tint)
 			return quads
 		}
-		// 動体は今見えているタイルにだけ描く。フォグ内や記憶エリアの敵・アイテムは位置を見せない
-		if !vis {
+		// 動体は今見えているタイルにだけ描く。フォグ内や記憶エリアの敵・アイテムは位置を見せない。背の高い構造物は
+		// 動かないので、壁と同じく記憶エリアにも描く
+		if !vis && sr.Scale < 2 {
 			return quads
 		}
 		if world.Components.Player.Has(e) {
@@ -549,8 +550,9 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 			return quads
 		}
 		base := render3d.At(fx+0.5, 0, fz+0.5)
-		const bw = 0.45
-		const bh = render3d.BillboardHeight
+		scale := float64(max(sr.Scale, 1))
+		bw := 0.45 * scale
+		bh := render3d.BillboardHeight * scale
 		b0 := render3d.Add(base, render3d.Scale(right, -bw))
 		b1 := render3d.Add(base, render3d.Scale(right, bw))
 		top := render3d.At(0, bh, 0)
@@ -566,11 +568,11 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 	for objQ.Next() {
 		e := objQ.Entity()
 		g := world.Components.GridElement.Get(e)
-		// 立て板は上へ伸びるので天面 BillboardHeight まで含めて画面掛かりを判定する
-		if !projector.TileOnScreen(g.Coord, render3d.BillboardHeight) {
+		sr := world.Components.SpriteRender.Get(e)
+		// 立て板は上へ伸びるので天面まで含めて画面掛かりを判定する。背の高い構造物は倍率だけ高い
+		if !projector.TileOnScreen(g.Coord, render3d.BillboardHeight*float64(max(sr.Scale, 1))) {
 			continue
 		}
-		sr := world.Components.SpriteRender.Get(e)
 		atlas, ux, uy, uw, uh, ok := sys.spriteRect(world, sr)
 		if !ok {
 			continue

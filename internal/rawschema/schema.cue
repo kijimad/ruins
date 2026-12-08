@@ -365,6 +365,13 @@ import (
 	// 歩道のマスのうち、飾りを置く割合
 	streetDecorDensity?: #StreetDecorDensity
 
+	// 区域に1つ置く、遠くから見える背の高い構造物の置物。区域の真ん中に一番近い建物のチャンクの、街路の帯の内側の角へ置く。
+	// 省けば置かない
+	tallLandmark?: #EntityID
+	if tallLandmark != _|_ {
+		tallLandmark_ref: _propIDs[tallLandmark] @rawgen(-)
+	}
+
 	// 車道の中央線のタイル。省くと線を引かない
 	centerLine?: #StreetCenterLine
 	if centerLine != _|_ {
@@ -1935,7 +1942,12 @@ import (
 	// snow・remains・item・player はコードだけが組む段なので、raw の行には書けない
 	depth!: #SpriteDepth & ("floor" | "decal" | "rug" | "taller")
 	shape?: #SpriteShape
+	// 立て板を縦横に何倍に描くか。給水塔や煙突のような背の高い構造物に付ける。省けば1倍
+	scale?: #SpriteScale
 }
+
+// 立て板を描く倍率
+#SpriteScale: int & >=1 & <=8
 
 // 3D で置物を描く形。省くとカメラを向く立て板になる。
 // inset は扉や窓のように壁の並びにはめる薄い板、facing は棚のように並びと隣の空きに合わせて向きを決め、その向きに回した薄い板、
