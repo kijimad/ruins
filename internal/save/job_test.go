@@ -3,6 +3,7 @@ package save
 import (
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -11,22 +12,33 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestJob_Step_1段ずつ進み進み具合を返す(t *testing.T) {
+func TestJob_Step_ワールドに触る段はその場で1段ずつ進む(t *testing.T) {
 	t.Parallel()
 
 	var ran []int
 	job := newJob(
-		func() error { ran = append(ran, 1); return nil },
-		func() error { ran = append(ran, 2); return nil },
+		onMain(func() error { ran = append(ran, 1); return nil }),
+		onMain(func() error { ran = append(ran, 2); return nil }),
 	)
-	assert.InDelta(t, 0.0, job.Ratio(), 1e-9)
 	job.Step()
 	assert.Equal(t, []int{1}, ran)
-	assert.InDelta(t, 0.5, job.Ratio(), 1e-9)
 	assert.False(t, job.Done())
 	job.Step()
 	assert.Equal(t, []int{1, 2}, ran)
 	assert.True(t, job.Done())
+	require.NoError(t, job.Err())
+}
+
+func TestJob_Step_裏の段は終わるまで次へ進まない(t *testing.T) {
+	t.Parallel()
+
+	release := make(chan struct{})
+	job := newJob(inBackground(func() error { <-release; return nil }))
+	job.Step()
+	job.Step()
+	assert.False(t, job.Done(), "裏の段が終わるまでは Step を呼んでも進まない")
+	close(release)
+	assert.Eventually(t, func() bool { job.Step(); return job.Done() }, 5*time.Second, time.Millisecond)
 	require.NoError(t, job.Err())
 }
 
@@ -36,8 +48,8 @@ func TestJob_Step_失敗したら残りを飛ばして失敗を覚える(t *test
 	errBoom := errors.New("boom")
 	ran := 0
 	job := newJob(
-		func() error { return errBoom },
-		func() error { ran++; return nil },
+		onMain(func() error { return errBoom }),
+		onMain(func() error { ran++; return nil }),
 	)
 	job.Step()
 	assert.True(t, job.Done())
@@ -45,6 +57,19 @@ func TestJob_Step_失敗したら残りを飛ばして失敗を覚える(t *test
 	job.Step()
 	assert.Equal(t, 0, ran, "失敗のあとの手順は走らない")
 	require.ErrorIs(t, job.Run(), errBoom)
+}
+
+func TestJob_Run_裏で走らせている段の終わりを待ってから残りを進める(t *testing.T) {
+	t.Parallel()
+
+	var ran []int
+	job := newJob(
+		inBackground(func() error { time.Sleep(10 * time.Millisecond); ran = append(ran, 1); return nil }),
+		onMain(func() error { ran = append(ran, 2); return nil }),
+	)
+	job.Step()
+	require.NoError(t, job.Run())
+	assert.Equal(t, []int{1, 2}, ran)
 }
 
 func TestSaveJob_LoadJob_1段ずつ進めても保存した地点を読める(t *testing.T) {
@@ -56,22 +81,12 @@ func TestSaveJob_LoadJob_1段ずつ進めても保存した地点を読める(t 
 	query.GetTurnState(saved).TurnNumber = 42
 
 	saveJob := sm.SaveJob(saved, "slot1")
-	steps := 0
-	for !saveJob.Done() {
-		saveJob.Step()
-		steps++
-	}
+	assert.Eventually(t, func() bool { saveJob.Step(); return saveJob.Done() }, 30*time.Second, time.Millisecond)
 	require.NoError(t, saveJob.Err())
-	assert.Equal(t, 4, steps, "JSON 化・包み・圧縮・書き込み")
 
 	loaded := testutil.InitTestWorld(t)
 	loadJob := sm.LoadJob(loaded, "slot1")
-	steps = 0
-	for !loadJob.Done() {
-		loadJob.Step()
-		steps++
-	}
+	assert.Eventually(t, func() bool { loadJob.Step(); return loadJob.Done() }, 30*time.Second, time.Millisecond)
 	require.NoError(t, loadJob.Err())
-	assert.Equal(t, 4, steps, "読んで展開・検査・probe での復元・本番の復元")
 	assert.Equal(t, consts.Turn(42), query.GetTurnState(loaded).TurnNumber)
 }

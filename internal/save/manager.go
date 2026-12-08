@@ -9,6 +9,7 @@ import (
 	"time"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/config"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -78,23 +79,27 @@ func (sm *SerializationManager) GenerateWorldJSON(world w.World) (string, error)
 	if err != nil {
 		return "", fmt.Errorf("failed to serialize world: %w", err)
 	}
-	data, err := envelopeJSON(world, worldJSON)
+	data, err := envelopeJSON(newEnvelope(world, worldJSON))
 	if err != nil {
 		return "", err
 	}
 	return string(data), nil
 }
 
-// envelopeJSON はワールドの JSON をメタ情報で包み、検査値を付けたセーブの JSON にする
-func envelopeJSON(world w.World, worldJSON []byte) ([]byte, error) {
-	env := saveEnvelope{
+// newEnvelope はワールドの JSON をメタ情報で包む。メタ情報はワールドから読むので、ワールドに触る段で作る
+func newEnvelope(world w.World, worldJSON []byte) *saveEnvelope {
+	return &saveEnvelope{
 		Version:    saveDataVersion,
 		Timestamp:  time.Now(),
 		PlayTime:   query.GetPlayTime(world).Elapsed(),
 		PlayerName: extractPlayerName(world),
 		World:      worldJSON,
 	}
-	env.Checksum = checksumOf(&env)
+}
+
+// envelopeJSON は包んだセーブに検査値を付けて JSON にする。ワールドに触らない
+func envelopeJSON(env *saveEnvelope) ([]byte, error) {
+	env.Checksum = checksumOf(env)
 
 	// 字下げはしない。字下げの空白は JSON を約6割ふくらませ、整形と圧縮の時間を何倍にもする。
 	// 読むときは zcat の出力を jq に通す
@@ -130,32 +135,38 @@ func (sm *SerializationManager) SaveWorld(world w.World, slotName string) error 
 	return sm.SaveJob(world, slotName).Run()
 }
 
-// SaveJob はワールドをスロットへ保存する手順の列を返す。ワールドの JSON 化・包み・圧縮・書き込みの4つに区切る
+// SaveJob はワールドをスロットへ保存する手順の列を返す。ワールドの JSON 化はワールドに触るのでその場で、
+// 検査値を付けた JSON 化・圧縮・書き込みはバイト列だけを扱うので裏で走らせる
 func (sm *SerializationManager) SaveJob(world w.World, slotName string) *Job {
-	var worldJSON, data []byte
-	return newJob(
-		func() error {
-			var err error
-			worldJSON, err = serializeWorld(world)
+	return newJob(sm.saveSteps(world, slotName)...)
+}
+
+func (sm *SerializationManager) saveSteps(world w.World, slotName string) []step {
+	var env *saveEnvelope
+	var data []byte
+	return []step{
+		onMain(func() error {
+			worldJSON, err := serializeWorld(world)
 			if err != nil {
 				return fmt.Errorf("failed to serialize world: %w", err)
 			}
+			env = newEnvelope(world, worldJSON)
 			return nil
-		},
-		func() error {
+		}),
+		inBackground(func() error {
 			var err error
-			data, err = envelopeJSON(world, worldJSON)
+			data, err = envelopeJSON(env)
 			return err
-		},
-		func() error {
+		}),
+		inBackground(func() error {
 			var err error
 			data, err = gzipBytes(data)
 			return err
-		},
-		func() error {
+		}),
+		inBackground(func() error {
 			return sm.saveDataImpl(slotName, data)
-		},
-	)
+		}),
+	}
 }
 
 // LoadWorldJSON はJSON文字列をファイルから読み込む
@@ -173,7 +184,7 @@ func (sm *SerializationManager) RestoreWorldFromJSON(world w.World, jsonData str
 	if err != nil {
 		return err
 	}
-	if err := probeRestore(world, env); err != nil {
+	if err := probeRestore(world.Resources.Config, env); err != nil {
 		return err
 	}
 	return restoreInto(world, env.World, env.PlayTime)
@@ -199,8 +210,8 @@ func parseSave(data []byte) (*saveEnvelope, error) {
 // 先に probe を通し、成功したときだけ本番ワールドへ適用することで、ロード失敗時も
 // 本番ワールドを無傷で残し、呼び出し側がアプリを継続できるようにする。
 // 復元を2回走らせるコストは、ロードがゲーム開始時の1回きりの操作なので許容する
-func probeRestore(world w.World, env *saveEnvelope) error {
-	probe, err := w.InitWorld(&gc.Components{}, world.Resources.Config)
+func probeRestore(cfg *config.Config, env *saveEnvelope) error {
+	probe, err := w.InitWorld(&gc.Components{}, cfg)
 	if err != nil {
 		return fmt.Errorf("failed to create probe world: %w", err)
 	}
@@ -237,30 +248,31 @@ func (sm *SerializationManager) LoadWorld(world w.World, slotName string) error 
 	return sm.LoadJob(world, slotName).Run()
 }
 
-// LoadJob はスロットからワールドを復元する手順の列を返す。読んで展開・検査・probe での復元・本番の復元の4つに区切る
+// LoadJob はスロットからワールドを復元する手順の列を返す。読んで展開・検査・probe での復元は本番のワールドに
+// 触らないので裏で走らせ、本番の復元だけをその場で行う。probe は本番と別のワールドなので並行しても本番に触らない
 func (sm *SerializationManager) LoadJob(world w.World, slotName string) *Job {
 	var data []byte
 	var env *saveEnvelope
 	return newJob(
-		func() error {
+		inBackground(func() error {
 			var err error
 			data, err = sm.loadSaveJSON(slotName)
 			if err != nil {
 				return fmt.Errorf("failed to load save data: %w", err)
 			}
 			return nil
-		},
-		func() error {
+		}),
+		inBackground(func() error {
 			var err error
 			env, err = parseSave(data)
 			return err
-		},
-		func() error {
-			return probeRestore(world, env)
-		},
-		func() error {
+		}),
+		inBackground(func() error {
+			return probeRestore(world.Resources.Config, env)
+		}),
+		onMain(func() error {
 			return restoreInto(world, env.World, env.PlayTime)
-		},
+		}),
 	)
 }
 
@@ -380,22 +392,24 @@ func (sm *SerializationManager) AutoSave(world w.World) error {
 // AutoSaveJob はオートセーブの手順の列を返す。保存の手順に、古いオートセーブを消す手順を足す
 func (sm *SerializationManager) AutoSaveJob(world w.World) *Job {
 	slotName := fmt.Sprintf("%s%d", autoSavePrefix, time.Now().UnixNano())
-	saveJob := sm.SaveJob(world, slotName)
-	steps := make([]func() error, 0, len(saveJob.steps)+1)
-	for _, step := range saveJob.steps {
-		steps = append(steps, func() error {
-			if err := step(); err != nil {
+	saves := sm.saveSteps(world, slotName)
+	steps := make([]step, 0, len(saves)+1)
+	for _, s := range saves {
+		run := s.run
+		s.run = func() error {
+			if err := run(); err != nil {
 				return fmt.Errorf("%w: %w", errAutoSave, err)
 			}
 			return nil
-		})
+		}
+		steps = append(steps, s)
 	}
-	steps = append(steps, func() error {
+	steps = append(steps, inBackground(func() error {
 		if err := sm.rotateAutoSaves(); err != nil {
 			return fmt.Errorf("failed to delete old auto save: %w", err)
 		}
 		return nil
-	})
+	}))
 	return newJob(steps...)
 }
 

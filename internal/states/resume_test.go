@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -23,10 +24,12 @@ import (
 func runLoading(t *testing.T, world w.World, loading es.State[w.World]) es.State[w.World] {
 	t.Helper()
 	require.NoError(t, loading.Draw(world, ebiten.NewImage(960, 720)))
-	for range 10 {
+	// 裏で走らせる段は終わるまで切り替わらないので、回数でなく時間で区切る
+	for deadline := time.Now().Add(30 * time.Second); time.Now().Before(deadline); {
 		tr, err := loading.Update(world)
 		require.NoError(t, err)
 		if tr.Type == es.TransNone {
+			time.Sleep(time.Millisecond)
 			continue
 		}
 		require.Equal(t, es.TransSwitch, tr.Type)

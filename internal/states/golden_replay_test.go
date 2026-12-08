@@ -541,19 +541,15 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
-	// Loading_Progress は手順の列を半分まで進めた読み込み中の画面を固定する。文字の下に進み具合のバーを出す。
-	// 半分までの手順はワールドを JSON にして包むだけで、保存先には書かない
+	// Saving は保存の手順の列を進める待ちの画面を固定する。文字の下にスピナーを出す。手順は進めないので保存先には書かない
 	{
-		name: "Loading_Progress",
+		name: "Saving",
 		build: func(world w.World) ([]es.State[w.World], error) {
 			saveManager, err := save.NewSerializationManager(save.WithSaveDir(filepath.Join(os.TempDir(), "ruins-golden-loading")))
 			if err != nil {
 				return nil, err
 			}
-			job := saveManager.SaveJob(world, "slot1")
-			job.Step()
-			job.Step()
-			st, err := gs.NewJobState("Saving...", job, gs.NewMainMenuState)()
+			st, err := gs.NewJobState("Saving...", saveManager.SaveJob(world, "slot1"), gs.NewMainMenuState)()
 			return []es.State[w.World]{st}, err
 		},
 		steps: []replayStep{{shot: true}},

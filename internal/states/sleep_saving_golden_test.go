@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestGolden_Sleeping_Saving は眠りに入って保存を進めているあいだの画面を固定する。眠っている表示に代えて、セーブ中と保存の進み具合を出す
+// TestGolden_Sleeping_Saving は眠りに入って保存を進めているあいだの画面を固定する。眠っている表示に代えて、セーブ中とスピナーを出す
 func TestGolden_Sleeping_Saving(t *testing.T) {
 	t.Parallel()
 	world := vrt.InitReplayWorld(t)
@@ -31,8 +31,6 @@ func TestGolden_Sleeping_Saving(t *testing.T) {
 	saveManager, err := save.NewSerializationManager(save.WithSaveDir(t.TempDir()))
 	require.NoError(t, err)
 	st.saveJob = saveManager.SaveJob(world, "slot1")
-	st.saveJob.Step()
-	st.saveJob.Step()
 	vrt.DrawFrame(consts.GameWidth, consts.GameHeight, func(screen *ebiten.Image) {
 		require.NoError(t, sm.Draw(world, screen))
 	}).AssertGolden(t, "TestGolden_Sleeping_Saving")
