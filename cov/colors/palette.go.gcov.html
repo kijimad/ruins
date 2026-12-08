@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">77.3&nbsp;%</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
             <td class="headerCovTableEntry">22</td>
-            <td class="headerCovTableEntry">17</td>
+            <td class="headerCovTableEntry">22</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-08 00:07:08</td>
+            <td class="headerValue">2026-12-08 00:31:05</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -199,14 +199,14 @@
 <span id="L137"><span class="lineNum">     137</span>              : // color.RGBA は乗算済みの型だが、ここでは乗算しない。直書きしていた頃の色と同じ見え方を保つため。</span>
 <span id="L138"><span class="lineNum">     138</span>              : // 半透明の白はそのため白を足し込む見え方になる。乗算した色が要るなら別の関数を足す</span>
 <span id="L139"><span class="lineNum">     139</span>              : func WithAlpha(c color.RGBA, a uint8) color.RGBA {</span>
-<span id="L140"><span class="lineNum">     140</span> <span class="tlaUNC">           0 :         c.A = a</span></span>
-<span id="L141"><span class="lineNum">     141</span> <span class="tlaUNC">           0 :         return c</span></span>
-<span id="L142"><span class="lineNum">     142</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           1 :         c.A = a</span></span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :         return c</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L143"><span class="lineNum">     143</span>              : </span>
 <span id="L144"><span class="lineNum">     144</span>              : // Float3 は c の赤・緑・青を 0..1 で返す。頂点の色や光の色に掛けるのに使う</span>
 <span id="L145"><span class="lineNum">     145</span>              : func Float3(c color.RGBA) [3]float64 {</span>
-<span id="L146"><span class="lineNum">     146</span> <span class="tlaUNC">           0 :         return [3]float64{float64(c.R) / 255, float64(c.G) / 255, float64(c.B) / 255}</span></span>
-<span id="L147"><span class="lineNum">     147</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">           1 :         return [3]float64{float64(c.R) / 255, float64(c.G) / 255, float64(c.B) / 255}</span></span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>
             </tr>
