@@ -7327,3 +7327,6 @@ msgstr "監視塔"
 
 msgid "Water Tower"
 msgstr "給水塔"
+
+msgid "Shopping Mall"
+msgstr "ショッピングセンター"

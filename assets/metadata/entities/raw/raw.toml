@@ -2008,29 +2008,34 @@
     weight = 1
 
 [[districts]]
-  id = "retail_park"
-  landmark = "home_center"
-  name = "Retail Park"
+  id = "shopping_mall"
+  landmark = "supermarket"
+  name = "Shopping Mall"
   pattern = "rows"
   separation = 2
-  spacing = 11
+  spacing = 12
   street = "pavement"
   streetEnemies = "1d4"
-
-  [[districts.layers]]
-    zones = ["retail_stores"]
+  tallLandmark = "ferris_wheel"
 
   [[districts.layers]]
     rows = 1
-    zones = ["retail_lot"]
+    zones = ["mall_anchor"]
+
+  [[districts.layers]]
+    zones = ["mall_concourse"]
+
+  [[districts.layers]]
+    rows = 1
+    zones = ["mall_back"]
 
   [[districts.sizes]]
-    h = 2
-    w = 2
+    h = 3
+    w = 3
     weight = 1
 
   [[districts.sizes]]
-    h = 2
+    h = 4
     w = 3
     weight = 1
 
@@ -4841,6 +4846,11 @@
     weight = 1
     zone = "station_plaza"
 
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 3
+    zone = "mall_concourse"
+
 [[facilities]]
   enemyTable = "office_enemies"
   id = "office"
@@ -4888,6 +4898,11 @@
     minSpan = 2
     weight = 45
     zone = "industrial"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "mall_back"
 
 [[facilities]]
   enemyTable = "antique_enemies"
@@ -5386,6 +5401,11 @@
     weight = 3
     zone = "arcade"
 
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "mall_concourse"
+
 [[facilities]]
   enemyTable = "clinic_enemies"
   id = "pharmacy"
@@ -5412,6 +5432,11 @@
     weight = 1
     zone = "hospital_grounds"
 
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "mall_concourse"
+
 [[facilities]]
   enemyTable = "store_enemies"
   id = "cafe"
@@ -5428,6 +5453,11 @@
     weight = 2
     zone = "arcade"
 
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "mall_concourse"
+
 [[facilities]]
   enemyTable = "store_enemies"
   id = "bookstore"
@@ -5443,6 +5473,11 @@
     minSpan = 1
     weight = 2
     zone = "arcade"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "mall_concourse"
 
 [[facilities]]
   enemyTable = "house_enemies"
@@ -5820,6 +5855,11 @@
     weight = 1
     zone = "retail_stores"
 
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "mall_anchor"
+
 [[facilities]]
   enemyTable = "store_enemies"
   id = "supermarket"
@@ -5845,6 +5885,11 @@
     minSpan = 1
     weight = 2
     zone = "retail_lot"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 3
+    zone = "mall_anchor"
 
 [[facilities]]
   enemyTable = "store_enemies"
@@ -5903,6 +5948,11 @@
     minSpan = 1
     weight = 1
     zone = "factory_floor"
+
+  [[facilities.zones]]
+    minSpan = 1
+    weight = 2
+    zone = "mall_back"
 
 [[facilities]]
   enemyTable = "depot_enemies"
@@ -26249,7 +26299,7 @@
     weight = 10
 
 [[regions]]
-  districts = ["school", "station", "hospital_block", "civic_center", "retail_park", "shopping_street", "town"]
+  districts = ["school", "station", "hospital_block", "civic_center", "shopping_street", "town", "shopping_mall"]
   id = "city"
   maxDanger = 11
   minDanger = 6
@@ -29783,3 +29833,12 @@
 
 [[zones]]
   id = "launch_gate"
+
+[[zones]]
+  id = "mall_anchor"
+
+[[zones]]
+  id = "mall_concourse"
+
+[[zones]]
+  id = "mall_back"
