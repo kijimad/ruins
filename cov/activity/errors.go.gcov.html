@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-07 15:58:07</td>
+            <td class="headerValue">2026-12-08 00:07:08</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -86,69 +86,74 @@
 <span id="L24"><span class="lineNum">      24</span>              :         // ErrParamsTypeMismatch は Params の型がアクティビティと合わないことを示す。構築ミスのシステムエラー</span>
 <span id="L25"><span class="lineNum">      25</span>              :         ErrParamsTypeMismatch = errors.New(&quot;activity params type mismatch&quot;)</span>
 <span id="L26"><span class="lineNum">      26</span>              : </span>
-<span id="L27"><span class="lineNum">      27</span>              :         // errItemNoEffect はアイテムが行動の組の効果を持たないことを示す。タブの判定と食い違う構築ミスのシステムエラー</span>
-<span id="L28"><span class="lineNum">      28</span>              :         errItemNoEffect = errors.New(&quot;item has no effect&quot;)</span>
-<span id="L29"><span class="lineNum">      29</span>              : </span>
-<span id="L30"><span class="lineNum">      30</span>              :         // ErrPlaceCountInvalid は置く個数が1未満であることを示す。構築ミスのシステムエラー</span>
-<span id="L31"><span class="lineNum">      31</span>              :         ErrPlaceCountInvalid = errors.New(&quot;place count is less than 1&quot;)</span>
-<span id="L32"><span class="lineNum">      32</span>              : </span>
-<span id="L33"><span class="lineNum">      33</span>              :         // 攻撃関連エラー</span>
-<span id="L34"><span class="lineNum">      34</span>              :         ErrAttackTargetInvalid = errors.New(&quot;attack target is invalid&quot;)</span>
-<span id="L35"><span class="lineNum">      35</span>              :         ErrAttackerDead        = errors.New(&quot;attacker is dead&quot;)</span>
-<span id="L36"><span class="lineNum">      36</span>              :         ErrTargetNoHPComponent = errors.New(&quot;target has no HP component&quot;)</span>
-<span id="L37"><span class="lineNum">      37</span>              :         ErrNoAttackSource      = errors.New(&quot;no valid attack source&quot;)</span>
-<span id="L38"><span class="lineNum">      38</span>              : </span>
-<span id="L39"><span class="lineNum">      39</span>              :         // 射撃関連エラー</span>
-<span id="L40"><span class="lineNum">      40</span>              :         ErrShootNoFireWeapon = errors.New(&quot;no ranged weapon equipped&quot;)</span>
-<span id="L41"><span class="lineNum">      41</span>              : </span>
-<span id="L42"><span class="lineNum">      42</span>              :         // 投げる関連エラー</span>
-<span id="L43"><span class="lineNum">      43</span>              :         errThrowItemNotInBackpack = errors.New(&quot;thrown item is not in the actor's backpack&quot;)</span>
-<span id="L44"><span class="lineNum">      44</span>              :         errThrowTooHeavy          = errors.New(&quot;item is too heavy to throw&quot;)</span>
-<span id="L45"><span class="lineNum">      45</span>              :         errThrowTargetInvalid     = errors.New(&quot;throw target is invalid&quot;)</span>
-<span id="L46"><span class="lineNum">      46</span>              :         errThrowOutOfRange        = errors.New(&quot;throw target is out of range&quot;)</span>
-<span id="L47"><span class="lineNum">      47</span>              :         errThrowLineBlocked       = errors.New(&quot;throw line is blocked&quot;)</span>
-<span id="L48"><span class="lineNum">      48</span>              : </span>
-<span id="L49"><span class="lineNum">      49</span>              :         // 扉の開け閉め関連エラー。対象の選択は生きた扉だけを選ぶので、起きれば呼び出し側の不変条件違反</span>
-<span id="L50"><span class="lineNum">      50</span>              :         errDoorTargetNotAlive = errors.New(&quot;target is not alive&quot;)</span>
-<span id="L51"><span class="lineNum">      51</span>              :         errDoorTargetNotDoor  = errors.New(&quot;target is not a door&quot;)</span>
-<span id="L52"><span class="lineNum">      52</span>              : </span>
-<span id="L53"><span class="lineNum">      53</span>              :         // 移動関連エラー</span>
-<span id="L54"><span class="lineNum">      54</span>              :         ErrMoveTargetInvalid   = errors.New(&quot;move destination is invalid&quot;)</span>
-<span id="L55"><span class="lineNum">      55</span>              :         ErrGridElementNotFound = errors.New(&quot;GridElement component not found&quot;)</span>
-<span id="L56"><span class="lineNum">      56</span>              : </span>
-<span id="L57"><span class="lineNum">      57</span>              :         // アイテム関連エラー</span>
-<span id="L58"><span class="lineNum">      58</span>              :         ErrNoItemsToPickup  = errors.New(&quot;no items to pick up&quot;)</span>
-<span id="L59"><span class="lineNum">      59</span>              :         ErrItemPickupFailed = errors.New(&quot;failed to pick up item&quot;)</span>
-<span id="L60"><span class="lineNum">      60</span>              : </span>
-<span id="L61"><span class="lineNum">      61</span>              :         // 会話関連エラー</span>
-<span id="L62"><span class="lineNum">      62</span>              :         ErrTalkNoDialog     = errors.New(&quot;talk target has no dialog&quot;)</span>
-<span id="L63"><span class="lineNum">      63</span>              :         ErrTalkTargetNoName = errors.New(&quot;talk target has no name&quot;)</span>
-<span id="L64"><span class="lineNum">      64</span>              : </span>
-<span id="L65"><span class="lineNum">      65</span>              :         // 休息関連エラー</span>
-<span id="L66"><span class="lineNum">      66</span>              :         ErrRestInvalidDuration = errors.New(&quot;rest duration is invalid&quot;)</span>
-<span id="L67"><span class="lineNum">      67</span>              : </span>
-<span id="L68"><span class="lineNum">      68</span>              :         // 待機関連エラー</span>
-<span id="L69"><span class="lineNum">      69</span>              :         ErrWaitInvalidDuration = errors.New(&quot;wait duration is invalid&quot;)</span>
-<span id="L70"><span class="lineNum">      70</span>              : </span>
-<span id="L71"><span class="lineNum">      71</span>              :         // 読書関連エラー</span>
-<span id="L72"><span class="lineNum">      72</span>              :         ErrReadNeedsBook         = errors.New(&quot;reading requires a book&quot;)</span>
-<span id="L73"><span class="lineNum">      73</span>              :         ErrReadTargetInvalid     = errors.New(&quot;read target is invalid&quot;)</span>
-<span id="L74"><span class="lineNum">      74</span>              :         ErrReadTargetNotItem     = errors.New(&quot;read target is not an item&quot;)</span>
-<span id="L75"><span class="lineNum">      75</span>              :         ErrReadBookNotInBackpack = errors.New(&quot;book is not in the backpack&quot;)</span>
-<span id="L76"><span class="lineNum">      76</span>              : </span>
-<span id="L77"><span class="lineNum">      77</span>              :         // クラフト関連エラー</span>
-<span id="L78"><span class="lineNum">      78</span>              :         ErrCraftNeedsRecipe      = errors.New(&quot;crafting requires a recipe&quot;)</span>
-<span id="L79"><span class="lineNum">      79</span>              :         ErrCraftTargetInvalid    = errors.New(&quot;craft target is invalid&quot;)</span>
-<span id="L80"><span class="lineNum">      80</span>              :         ErrCraftTargetNotRecipe  = errors.New(&quot;craft target is not a recipe&quot;)</span>
-<span id="L81"><span class="lineNum">      81</span>              :         ErrCraftRecipeNameGet    = errors.New(&quot;cannot get recipe name&quot;)</span>
-<span id="L82"><span class="lineNum">      82</span>              :         ErrCraftMaterialShortage = errors.New(&quot;required materials or tools are insufficient&quot;)</span>
-<span id="L83"><span class="lineNum">      83</span>              :         ErrCraftEntityNotSet     = errors.New(&quot;crafting entity is not set&quot;)</span>
-<span id="L84"><span class="lineNum">      84</span>              : </span>
-<span id="L85"><span class="lineNum">      85</span>              :         // ワープ関連エラー</span>
-<span id="L86"><span class="lineNum">      86</span>              :         ErrWarpHoleNotFound = errors.New(&quot;warp hole not found&quot;)</span>
-<span id="L87"><span class="lineNum">      87</span>              :         ErrWarpUnknownType  = errors.New(&quot;unknown warp type&quot;)</span>
-<span id="L88"><span class="lineNum">      88</span>              :         ErrWarpNoHole       = errors.New(&quot;no warp hole&quot;)</span>
-<span id="L89"><span class="lineNum">      89</span>              : )</span>
+<span id="L27"><span class="lineNum">      27</span>              :         // errNoAmmo は口径の合う弾薬を持っていないことを示す</span>
+<span id="L28"><span class="lineNum">      28</span>              :         errNoAmmo = errors.New(&quot;no ammo&quot;)</span>
+<span id="L29"><span class="lineNum">      29</span>              :         // errNotEnoughAmmoToSwap は別の弾種しか無く、入れ替えると装弾数が減ることを示す</span>
+<span id="L30"><span class="lineNum">      30</span>              :         errNotEnoughAmmoToSwap = errors.New(&quot;not enough ammo to swap&quot;)</span>
+<span id="L31"><span class="lineNum">      31</span>              : </span>
+<span id="L32"><span class="lineNum">      32</span>              :         // errItemNoEffect はアイテムが行動の組の効果を持たないことを示す。タブの判定と食い違う構築ミスのシステムエラー</span>
+<span id="L33"><span class="lineNum">      33</span>              :         errItemNoEffect = errors.New(&quot;item has no effect&quot;)</span>
+<span id="L34"><span class="lineNum">      34</span>              : </span>
+<span id="L35"><span class="lineNum">      35</span>              :         // ErrPlaceCountInvalid は置く個数が1未満であることを示す。構築ミスのシステムエラー</span>
+<span id="L36"><span class="lineNum">      36</span>              :         ErrPlaceCountInvalid = errors.New(&quot;place count is less than 1&quot;)</span>
+<span id="L37"><span class="lineNum">      37</span>              : </span>
+<span id="L38"><span class="lineNum">      38</span>              :         // 攻撃関連エラー</span>
+<span id="L39"><span class="lineNum">      39</span>              :         ErrAttackTargetInvalid = errors.New(&quot;attack target is invalid&quot;)</span>
+<span id="L40"><span class="lineNum">      40</span>              :         ErrAttackerDead        = errors.New(&quot;attacker is dead&quot;)</span>
+<span id="L41"><span class="lineNum">      41</span>              :         ErrTargetNoHPComponent = errors.New(&quot;target has no HP component&quot;)</span>
+<span id="L42"><span class="lineNum">      42</span>              :         ErrNoAttackSource      = errors.New(&quot;no valid attack source&quot;)</span>
+<span id="L43"><span class="lineNum">      43</span>              : </span>
+<span id="L44"><span class="lineNum">      44</span>              :         // 射撃関連エラー</span>
+<span id="L45"><span class="lineNum">      45</span>              :         ErrShootNoFireWeapon = errors.New(&quot;no ranged weapon equipped&quot;)</span>
+<span id="L46"><span class="lineNum">      46</span>              : </span>
+<span id="L47"><span class="lineNum">      47</span>              :         // 投げる関連エラー</span>
+<span id="L48"><span class="lineNum">      48</span>              :         errThrowItemNotInBackpack = errors.New(&quot;thrown item is not in the actor's backpack&quot;)</span>
+<span id="L49"><span class="lineNum">      49</span>              :         errThrowTooHeavy          = errors.New(&quot;item is too heavy to throw&quot;)</span>
+<span id="L50"><span class="lineNum">      50</span>              :         errThrowTargetInvalid     = errors.New(&quot;throw target is invalid&quot;)</span>
+<span id="L51"><span class="lineNum">      51</span>              :         errThrowOutOfRange        = errors.New(&quot;throw target is out of range&quot;)</span>
+<span id="L52"><span class="lineNum">      52</span>              :         errThrowLineBlocked       = errors.New(&quot;throw line is blocked&quot;)</span>
+<span id="L53"><span class="lineNum">      53</span>              : </span>
+<span id="L54"><span class="lineNum">      54</span>              :         // 扉の開け閉め関連エラー。対象の選択は生きた扉だけを選ぶので、起きれば呼び出し側の不変条件違反</span>
+<span id="L55"><span class="lineNum">      55</span>              :         errDoorTargetNotAlive = errors.New(&quot;target is not alive&quot;)</span>
+<span id="L56"><span class="lineNum">      56</span>              :         errDoorTargetNotDoor  = errors.New(&quot;target is not a door&quot;)</span>
+<span id="L57"><span class="lineNum">      57</span>              : </span>
+<span id="L58"><span class="lineNum">      58</span>              :         // 移動関連エラー</span>
+<span id="L59"><span class="lineNum">      59</span>              :         ErrMoveTargetInvalid   = errors.New(&quot;move destination is invalid&quot;)</span>
+<span id="L60"><span class="lineNum">      60</span>              :         ErrGridElementNotFound = errors.New(&quot;GridElement component not found&quot;)</span>
+<span id="L61"><span class="lineNum">      61</span>              : </span>
+<span id="L62"><span class="lineNum">      62</span>              :         // アイテム関連エラー</span>
+<span id="L63"><span class="lineNum">      63</span>              :         ErrNoItemsToPickup  = errors.New(&quot;no items to pick up&quot;)</span>
+<span id="L64"><span class="lineNum">      64</span>              :         ErrItemPickupFailed = errors.New(&quot;failed to pick up item&quot;)</span>
+<span id="L65"><span class="lineNum">      65</span>              : </span>
+<span id="L66"><span class="lineNum">      66</span>              :         // 会話関連エラー</span>
+<span id="L67"><span class="lineNum">      67</span>              :         ErrTalkNoDialog     = errors.New(&quot;talk target has no dialog&quot;)</span>
+<span id="L68"><span class="lineNum">      68</span>              :         ErrTalkTargetNoName = errors.New(&quot;talk target has no name&quot;)</span>
+<span id="L69"><span class="lineNum">      69</span>              : </span>
+<span id="L70"><span class="lineNum">      70</span>              :         // 休息関連エラー</span>
+<span id="L71"><span class="lineNum">      71</span>              :         ErrRestInvalidDuration = errors.New(&quot;rest duration is invalid&quot;)</span>
+<span id="L72"><span class="lineNum">      72</span>              : </span>
+<span id="L73"><span class="lineNum">      73</span>              :         // 待機関連エラー</span>
+<span id="L74"><span class="lineNum">      74</span>              :         ErrWaitInvalidDuration = errors.New(&quot;wait duration is invalid&quot;)</span>
+<span id="L75"><span class="lineNum">      75</span>              : </span>
+<span id="L76"><span class="lineNum">      76</span>              :         // 読書関連エラー</span>
+<span id="L77"><span class="lineNum">      77</span>              :         ErrReadNeedsBook         = errors.New(&quot;reading requires a book&quot;)</span>
+<span id="L78"><span class="lineNum">      78</span>              :         ErrReadTargetInvalid     = errors.New(&quot;read target is invalid&quot;)</span>
+<span id="L79"><span class="lineNum">      79</span>              :         ErrReadTargetNotItem     = errors.New(&quot;read target is not an item&quot;)</span>
+<span id="L80"><span class="lineNum">      80</span>              :         ErrReadBookNotInBackpack = errors.New(&quot;book is not in the backpack&quot;)</span>
+<span id="L81"><span class="lineNum">      81</span>              : </span>
+<span id="L82"><span class="lineNum">      82</span>              :         // クラフト関連エラー</span>
+<span id="L83"><span class="lineNum">      83</span>              :         ErrCraftNeedsRecipe      = errors.New(&quot;crafting requires a recipe&quot;)</span>
+<span id="L84"><span class="lineNum">      84</span>              :         ErrCraftTargetInvalid    = errors.New(&quot;craft target is invalid&quot;)</span>
+<span id="L85"><span class="lineNum">      85</span>              :         ErrCraftTargetNotRecipe  = errors.New(&quot;craft target is not a recipe&quot;)</span>
+<span id="L86"><span class="lineNum">      86</span>              :         ErrCraftRecipeNameGet    = errors.New(&quot;cannot get recipe name&quot;)</span>
+<span id="L87"><span class="lineNum">      87</span>              :         ErrCraftMaterialShortage = errors.New(&quot;required materials or tools are insufficient&quot;)</span>
+<span id="L88"><span class="lineNum">      88</span>              :         ErrCraftEntityNotSet     = errors.New(&quot;crafting entity is not set&quot;)</span>
+<span id="L89"><span class="lineNum">      89</span>              : </span>
+<span id="L90"><span class="lineNum">      90</span>              :         // ワープ関連エラー</span>
+<span id="L91"><span class="lineNum">      91</span>              :         ErrWarpHoleNotFound = errors.New(&quot;warp hole not found&quot;)</span>
+<span id="L92"><span class="lineNum">      92</span>              :         ErrWarpUnknownType  = errors.New(&quot;unknown warp type&quot;)</span>
+<span id="L93"><span class="lineNum">      93</span>              :         ErrWarpNoHole       = errors.New(&quot;no warp hole&quot;)</span>
+<span id="L94"><span class="lineNum">      94</span>              : )</span>
         </pre>
               </td>
             </tr>

@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryLo">35.6&nbsp;%</td>
-            <td class="headerCovTableEntry">177</td>
-            <td class="headerCovTableEntry">63</td>
+            <td class="headerCovTableEntryLo">41.0&nbsp;%</td>
+            <td class="headerCovTableEntry">188</td>
+            <td class="headerCovTableEntry">77</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-07 15:58:07</td>
+            <td class="headerValue">2026-12-08 00:07:08</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -384,7 +384,7 @@
 <span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">           1 :         if !ok || !world.Components.Fire.Has(weapon) {</span></span>
 <span id="L323"><span class="lineNum">     323</span> <span class="tlaGNC">           1 :                 return query.T(world, &quot;No ranged weapon equipped&quot;)</span></span>
 <span id="L324"><span class="lineNum">     324</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 :         if world.Components.Fire.Get(weapon).Magazine &lt;= 0 {</span></span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 :         if fire := world.Components.Fire.Get(weapon); fire.UsesAmmo() &amp;&amp; fire.Magazine &lt;= 0 {</span></span>
 <span id="L326"><span class="lineNum">     326</span> <span class="tlaGNC">           1 :                 return query.T(world, &quot;Not loaded&quot;)</span></span>
 <span id="L327"><span class="lineNum">     327</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">           1 :         return &quot;&quot;</span></span>
@@ -392,17 +392,29 @@
 <span id="L330"><span class="lineNum">     330</span>              : </span>
 <span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">           1 : func (ShootMode) title(world w.World) string { return query.T(world, &quot;== Shooting Mode ==&quot;) }</span></span>
 <span id="L332"><span class="lineNum">     332</span>              : </span>
-<span id="L333"><span class="lineNum">     333</span>              : // drawSource は選んだ欄の射撃武器と残弾を描く。射撃を持たない物は射撃に使えないので出さない</span>
+<span id="L333"><span class="lineNum">     333</span>              : // drawSource は選んだ欄の射撃武器と残弾、弾を使わない武器なら残量を描く。射撃を持たない物は射撃に使えないので出さない</span>
 <span id="L334"><span class="lineNum">     334</span>              : func (ShootMode) drawSource(world w.World, playerEntity ecs.Entity, drawText func(string)) {</span>
 <span id="L335"><span class="lineNum">     335</span> <span class="tlaGNC">           1 :         weapon, ok := query.SelectedHeld(world, playerEntity)</span></span>
 <span id="L336"><span class="lineNum">     336</span> <span class="tlaGNC">           1 :         if !ok || !world.Components.Fire.Has(weapon) {</span></span>
 <span id="L337"><span class="lineNum">     337</span> <span class="tlaGNC">           1 :                 drawText(query.T(world, &quot;Weapon: none&quot;))</span></span>
 <span id="L338"><span class="lineNum">     338</span> <span class="tlaGNC">           1 :                 return</span></span>
 <span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L340"><span class="lineNum">     340</span> <span class="tlaUNC">           0 :         fire := world.Components.Fire.Get(weapon)</span></span>
-<span id="L341"><span class="lineNum">     341</span> <span class="tlaUNC">           0 :         drawText(fmt.Sprintf(&quot;%s: %s&quot;, query.T(world, &quot;Weapon&quot;), query.GetEntityName(weapon, world)))</span></span>
-<span id="L342"><span class="lineNum">     342</span> <span class="tlaUNC">           0 :         drawText(fmt.Sprintf(&quot;%s: %d/%d&quot;, query.T(world, &quot;Ammo&quot;), fire.Magazine, fire.MagazineSize))</span></span>
-<span id="L343"><span class="lineNum">     343</span>              : }</span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">           1 :         fire := world.Components.Fire.Get(weapon)</span></span>
+<span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">           1 :         drawText(fmt.Sprintf(&quot;%s: %s&quot;, query.T(world, &quot;Weapon&quot;), query.GetEntityName(weapon, world)))</span></span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">           1 :         // 弾を使わない武器は撃つたびに残量が減るので、残弾の代わりに残量を出す</span></span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaGNC">           1 :         if !fire.UsesAmmo() {</span></span>
+<span id="L344"><span class="lineNum">     344</span> <span class="tlaGNC">           1 :                 if world.Components.Charge.Has(weapon) {</span></span>
+<span id="L345"><span class="lineNum">     345</span> <span class="tlaGNC">           1 :                         charge := world.Components.Charge.Get(weapon)</span></span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaGNC">           1 :                         drawText(fmt.Sprintf(&quot;%s: %d/%d&quot;, query.T(world, &quot;Durability&quot;), charge.Current, charge.Max))</span></span>
+<span id="L347"><span class="lineNum">     347</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaGNC">           1 :                 return</span></span>
+<span id="L349"><span class="lineNum">     349</span>              :         }</span>
+<span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">           1 :         ammo := fmt.Sprintf(&quot;%s: %d/%d&quot;, query.T(world, &quot;Ammo&quot;), fire.Magazine, fire.MagazineSize)</span></span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">           1 :         if fire.LoadedAmmo != &quot;&quot; {</span></span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">           1 :                 ammo += &quot; &quot; + query.LoadedAmmoName(world, fire)</span></span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaGNC">           1 :         drawText(ammo)</span></span>
+<span id="L355"><span class="lineNum">     355</span>              : }</span>
         </pre>
               </td>
             </tr>

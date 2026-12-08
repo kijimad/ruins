@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">89.4&nbsp;%</td>
-            <td class="headerCovTableEntry">132</td>
-            <td class="headerCovTableEntry">118</td>
+            <td class="headerCovTableEntryMed">88.5&nbsp;%</td>
+            <td class="headerCovTableEntry">139</td>
+            <td class="headerCovTableEntry">123</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-07 15:58:07</td>
+            <td class="headerValue">2026-12-08 00:07:08</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -133,7 +133,7 @@
 <span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L72"><span class="lineNum">      72</span>              : </span>
 <span id="L73"><span class="lineNum">      73</span>              :         // 残弾チェック</span>
-<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :         if fire.Magazine &lt;= 0 {</span></span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :         if fire.UsesAmmo() &amp;&amp; fire.Magazine &lt;= 0 {</span></span>
 <span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;out of ammo&quot;)</span></span>
 <span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L77"><span class="lineNum">      77</span>              : </span>
@@ -144,8 +144,8 @@
 <span id="L82"><span class="lineNum">      82</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;no ranged weapon equipped&quot;)</span></span>
 <span id="L83"><span class="lineNum">      83</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :         if distance &gt; float64(rangeParams.MaxRange) {</span></span>
-<span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;target is out of range&quot;)</span></span>
-<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;target is out of range&quot;)</span></span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L87"><span class="lineNum">      87</span>              : </span>
 <span id="L88"><span class="lineNum">      88</span>              :         // 射線上に壁がないか</span>
 <span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">           1 :         if blocked, _ := checkLineOfSight(actor, p.Target, world); blocked {</span></span>
@@ -178,123 +178,131 @@
 <span id="L116"><span class="lineNum">     116</span> <span class="tlaUNC">           0 :                 return err</span></span>
 <span id="L117"><span class="lineNum">     117</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L118"><span class="lineNum">     118</span>              : </span>
-<span id="L119"><span class="lineNum">     119</span>              :         // 弾薬消費</span>
-<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         fire.Magazine--</span></span>
-<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L122"><span class="lineNum">     122</span>              :         // 命中率修正を計算（距離ペナルティ + 遮蔽ペナルティ + 弾薬修正）</span>
-<span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">           1 :         hitModifier := calculateRangedHitModifier(actor, target, fire, world)</span></span>
-<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :         hitModifier += fire.LoadedAccuracyBonus</span></span>
-<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L126"><span class="lineNum">     126</span>              :         // ダメージ適用（共通関数を使用）</span>
-<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">           1 :         if err := applyAttackDamage(actor, target, world, weapon, fire, weaponName, hitModifier, fire.LoadedDamageBonus); err != nil {</span></span>
-<span id="L128"><span class="lineNum">     128</span> <span class="tlaUNC">           0 :                 return err</span></span>
-<span id="L129"><span class="lineNum">     129</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L130"><span class="lineNum">     130</span>              : </span>
-<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :         Complete(comp)</span></span>
-<span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L133"><span class="lineNum">     133</span>              : }</span>
-<span id="L134"><span class="lineNum">     134</span>              : </span>
-<span id="L135"><span class="lineNum">     135</span>              : // Finish はBehaviorの実装</span>
-<span id="L136"><span class="lineNum">     136</span>              : func (sb *ShootBehavior) Finish(_ *gc.Activity, actor ecs.Entity, _ w.World) error {</span>
-<span id="L137"><span class="lineNum">     137</span> <span class="tlaGNC">           1 :         log.Debug(&quot;shoot finished&quot;, &quot;actor&quot;, actor)</span></span>
-<span id="L138"><span class="lineNum">     138</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L140"><span class="lineNum">     140</span>              : </span>
-<span id="L141"><span class="lineNum">     141</span>              : // Canceled はBehaviorの実装</span>
-<span id="L142"><span class="lineNum">     142</span>              : func (sb *ShootBehavior) Canceled(comp *gc.Activity, actor ecs.Entity, _ w.World) error {</span>
-<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">           1 :         log.Debug(&quot;shoot canceled&quot;, &quot;actor&quot;, actor, &quot;reason&quot;, comp.CancelReason)</span></span>
-<span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L146"><span class="lineNum">     146</span>              : </span>
-<span id="L147"><span class="lineNum">     147</span>              : // getEquippedFire はプレイヤーの装備中の遠距離武器のFireと武器名と武器の実体を取得する</span>
-<span id="L148"><span class="lineNum">     148</span>              : func getEquippedFire(actor ecs.Entity, world w.World) (*gc.Fire, i18n.Msgid, ecs.Entity, error) {</span>
-<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 :         weapon, ok := query.SelectedHeld(world, actor)</span></span>
-<span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
-<span id="L151"><span class="lineNum">     151</span> <span class="tlaUNC">           0 :                 return nil, &quot;&quot;, gc.InvalidEntity, ErrShootNoFireWeapon</span></span>
-<span id="L152"><span class="lineNum">     152</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L153"><span class="lineNum">     153</span>              : </span>
-<span id="L154"><span class="lineNum">     154</span> <span class="tlaGNC">           1 :         fire, name, err := query.GetFireFromWeapon(world, weapon)</span></span>
-<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L156"><span class="lineNum">     156</span> <span class="tlaGNC">           1 :                 return nil, &quot;&quot;, gc.InvalidEntity, ErrShootNoFireWeapon</span></span>
-<span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           1 :         return fire, name, weapon, nil</span></span>
-<span id="L159"><span class="lineNum">     159</span>              : }</span>
-<span id="L160"><span class="lineNum">     160</span>              : </span>
-<span id="L161"><span class="lineNum">     161</span>              : // calculateRangedHitModifier は距離と遮蔽による命中率修正を計算する</span>
-<span id="L162"><span class="lineNum">     162</span>              : func calculateRangedHitModifier(actor, target ecs.Entity, attack gc.Attacker, world w.World) int {</span>
-<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">           1 :         modifier := 0</span></span>
-<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L165"><span class="lineNum">     165</span>              :         // 距離ペナルティ</span>
-<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :         distance := EntityDistance(actor, target, world)</span></span>
-<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">           1 :         rangeParams, ok := world.Resources.SkillDefs.RangeParams(attack.GetAttackCategory())</span></span>
-<span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">           1 :         if ok &amp;&amp; distance &gt; float64(rangeParams.OptimalRange) {</span></span>
-<span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">           1 :                 excess := int(distance) - rangeParams.OptimalRange</span></span>
-<span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">           1 :                 modifier -= excess * rangeParams.PenaltyPerTile</span></span>
-<span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L172"><span class="lineNum">     172</span>              : </span>
-<span id="L173"><span class="lineNum">     173</span>              :         // 遮蔽ペナルティ</span>
-<span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">           1 :         _, coverCount := checkLineOfSight(actor, target, world)</span></span>
-<span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">           1 :         modifier -= coverCount * CoverPenaltyPerObject</span></span>
-<span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">           1 :         return modifier</span></span>
-<span id="L178"><span class="lineNum">     178</span>              : }</span>
-<span id="L179"><span class="lineNum">     179</span>              : </span>
-<span id="L180"><span class="lineNum">     180</span>              : // EntityDistance は2エンティティ間の距離を返す</span>
-<span id="L181"><span class="lineNum">     181</span>              : func EntityDistance(a, b ecs.Entity, world w.World) float64 {</span>
-<span id="L182"><span class="lineNum">     182</span> <span class="tlaGNC">           1 :         if !world.Components.GridElement.Has(a) || !world.Components.GridElement.Has(b) {</span></span>
-<span id="L183"><span class="lineNum">     183</span> <span class="tlaGNC">           1 :                 return math.MaxFloat64</span></span>
-<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L185"><span class="lineNum">     185</span> <span class="tlaGNC">           1 :         aPos := world.Components.GridElement.Get(a)</span></span>
-<span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">           1 :         bPos := world.Components.GridElement.Get(b)</span></span>
-<span id="L187"><span class="lineNum">     187</span> <span class="tlaGNC">           1 :         return geometry.Distance(float64(aPos.X), float64(aPos.Y), float64(bPos.X), float64(bPos.Y))</span></span>
-<span id="L188"><span class="lineNum">     188</span>              : }</span>
-<span id="L189"><span class="lineNum">     189</span>              : </span>
-<span id="L190"><span class="lineNum">     190</span>              : // checkLineOfSight は射線上の壁と遮蔽物を1パスでチェックする。</span>
-<span id="L191"><span class="lineNum">     191</span>              : // 見通せない物があればblocked=true、見通せるが通れない地形と置物の数を遮蔽物としてcoverCountで返す</span>
-<span id="L192"><span class="lineNum">     192</span>              : func checkLineOfSight(actor, target ecs.Entity, world w.World) (blocked bool, coverCount int) {</span>
-<span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">           1 :         if !world.Components.GridElement.Has(actor) || !world.Components.GridElement.Has(target) {</span></span>
-<span id="L194"><span class="lineNum">     194</span> <span class="tlaUNC">           0 :                 return true, 0</span></span>
-<span id="L195"><span class="lineNum">     195</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L196"><span class="lineNum">     196</span> <span class="tlaGNC">           1 :         aPos := world.Components.GridElement.Get(actor)</span></span>
-<span id="L197"><span class="lineNum">     197</span> <span class="tlaGNC">           1 :         tPos := world.Components.GridElement.Get(target)</span></span>
-<span id="L198"><span class="lineNum">     198</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L199"><span class="lineNum">     199</span> <span class="tlaGNC">           1 :         points := geometry.BresenhamLine(consts.Coord[int]{X: int(aPos.X), Y: int(aPos.Y)}, consts.Coord[int]{X: int(tPos.X), Y: int(tPos.Y)})</span></span>
-<span id="L200"><span class="lineNum">     200</span> <span class="tlaGNC">           1 :         for _, p := range points {</span></span>
-<span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">           1 :                 entities := query.GetEntitiesAt(world, consts.Tile(p.X), consts.Tile(p.Y))</span></span>
-<span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">           1 :                 for _, e := range entities {</span></span>
-<span id="L203"><span class="lineNum">     203</span> <span class="tlaGNC">           1 :                         if world.Components.Dead.Has(e) || !world.Components.Visibility.Has(e) || !world.Components.Passage.Has(e) {</span></span>
-<span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">           1 :                                 continue</span></span>
-<span id="L205"><span class="lineNum">     205</span>              :                         }</span>
-<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">           1 :                         if !world.Components.Visibility.Get(e).SeeThrough {</span></span>
-<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">           1 :                                 return true, coverCount</span></span>
-<span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L209"><span class="lineNum">     209</span> <span class="tlaGNC">           1 :                         if !world.Components.Passage.Get(e).Passable {</span></span>
-<span id="L210"><span class="lineNum">     210</span> <span class="tlaGNC">           1 :                                 coverCount++</span></span>
-<span id="L211"><span class="lineNum">     211</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L212"><span class="lineNum">     212</span>              :                 }</span>
-<span id="L213"><span class="lineNum">     213</span>              :         }</span>
-<span id="L214"><span class="lineNum">     214</span> <span class="tlaGNC">           1 :         return false, coverCount</span></span>
-<span id="L215"><span class="lineNum">     215</span>              : }</span>
-<span id="L216"><span class="lineNum">     216</span>              : </span>
-<span id="L217"><span class="lineNum">     217</span>              : // CanShootTarget はactorからtargetに射撃可能かを判定する。</span>
-<span id="L218"><span class="lineNum">     218</span>              : // 射撃対象選択UIでのフィルタリング用</span>
-<span id="L219"><span class="lineNum">     219</span>              : func CanShootTarget(actor, target ecs.Entity, world w.World) bool {</span>
-<span id="L220"><span class="lineNum">     220</span> <span class="tlaGNC">           1 :         comp := NewShootActivity(target)</span></span>
-<span id="L221"><span class="lineNum">     221</span> <span class="tlaGNC">           1 :         return (&amp;ShootBehavior{}).Validate(comp, actor, world) == nil</span></span>
-<span id="L222"><span class="lineNum">     222</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L223"><span class="lineNum">     223</span>              : </span>
-<span id="L224"><span class="lineNum">     224</span>              : // CalculateShootHitRate は射撃の命中率を計算して返す。情報パネル表示用</span>
-<span id="L225"><span class="lineNum">     225</span>              : func CalculateShootHitRate(actor, target ecs.Entity, world w.World) int {</span>
-<span id="L226"><span class="lineNum">     226</span> <span class="tlaGNC">           1 :         fire, _, _, err := getEquippedFire(actor, world)</span></span>
-<span id="L227"><span class="lineNum">     227</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L228"><span class="lineNum">     228</span> <span class="tlaUNC">           0 :                 return 0</span></span>
-<span id="L229"><span class="lineNum">     229</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L230"><span class="lineNum">     230</span>              : </span>
-<span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">           1 :         modifier := calculateRangedHitModifier(actor, target, fire, world)</span></span>
-<span id="L232"><span class="lineNum">     232</span> <span class="tlaGNC">           1 :         modifier += fire.LoadedAccuracyBonus</span></span>
-<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">           1 :         return calculateHitRate(actor, target, world, fire, modifier)</span></span>
-<span id="L235"><span class="lineNum">     235</span>              : }</span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :         accuracyBonus, damageBonus := fire.LoadedAccuracyBonus, fire.LoadedDamageBonus</span></span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         if fire.UsesAmmo() {</span></span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :                 fire.Magazine--</span></span>
+<span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 :                 // 撃ち切ったら装填の記録を消す。空の銃が最後に撃った弾種で別の束に分かれないようにする</span></span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">           1 :                 if fire.Magazine == 0 {</span></span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :                         fire.LoadedAmmo = &quot;&quot;</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           1 :                         fire.LoadedAccuracyBonus = 0</span></span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">           1 :                         fire.LoadedDamageBonus = 0</span></span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L128"><span class="lineNum">     128</span>              :         }</span>
+<span id="L129"><span class="lineNum">     129</span>              : </span>
+<span id="L130"><span class="lineNum">     130</span>              :         // 命中率修正を計算（距離ペナルティ + 遮蔽ペナルティ + 弾薬修正）</span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :         hitModifier := calculateRangedHitModifier(actor, target, fire, world)</span></span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">           1 :         hitModifier += accuracyBonus</span></span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L134"><span class="lineNum">     134</span>              :         // ダメージ適用（共通関数を使用）</span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">           1 :         if err := applyAttackDamage(actor, target, world, weapon, fire, weaponName, hitModifier, damageBonus); err != nil {</span></span>
+<span id="L136"><span class="lineNum">     136</span> <span class="tlaUNC">           0 :                 return err</span></span>
+<span id="L137"><span class="lineNum">     137</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L138"><span class="lineNum">     138</span>              : </span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">           1 :         Complete(comp)</span></span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L141"><span class="lineNum">     141</span>              : }</span>
+<span id="L142"><span class="lineNum">     142</span>              : </span>
+<span id="L143"><span class="lineNum">     143</span>              : // Finish はBehaviorの実装</span>
+<span id="L144"><span class="lineNum">     144</span>              : func (sb *ShootBehavior) Finish(_ *gc.Activity, actor ecs.Entity, _ w.World) error {</span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 :         log.Debug(&quot;shoot finished&quot;, &quot;actor&quot;, actor)</span></span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L148"><span class="lineNum">     148</span>              : </span>
+<span id="L149"><span class="lineNum">     149</span>              : // Canceled はBehaviorの実装</span>
+<span id="L150"><span class="lineNum">     150</span>              : func (sb *ShootBehavior) Canceled(comp *gc.Activity, actor ecs.Entity, _ w.World) error {</span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">           1 :         log.Debug(&quot;shoot canceled&quot;, &quot;actor&quot;, actor, &quot;reason&quot;, comp.CancelReason)</span></span>
+<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L154"><span class="lineNum">     154</span>              : </span>
+<span id="L155"><span class="lineNum">     155</span>              : // getEquippedFire はプレイヤーの装備中の遠距離武器のFireと武器名と武器の実体を取得する</span>
+<span id="L156"><span class="lineNum">     156</span>              : func getEquippedFire(actor ecs.Entity, world w.World) (*gc.Fire, i18n.Msgid, ecs.Entity, error) {</span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">           1 :         weapon, ok := query.SelectedHeld(world, actor)</span></span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaUNC">           0 :                 return nil, &quot;&quot;, gc.InvalidEntity, ErrShootNoFireWeapon</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L161"><span class="lineNum">     161</span>              : </span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">           1 :         fire, name, err := query.GetFireFromWeapon(world, weapon)</span></span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           1 :                 return nil, &quot;&quot;, gc.InvalidEntity, ErrShootNoFireWeapon</span></span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :         return fire, name, weapon, nil</span></span>
+<span id="L167"><span class="lineNum">     167</span>              : }</span>
+<span id="L168"><span class="lineNum">     168</span>              : </span>
+<span id="L169"><span class="lineNum">     169</span>              : // calculateRangedHitModifier は距離と遮蔽による命中率修正を計算する</span>
+<span id="L170"><span class="lineNum">     170</span>              : func calculateRangedHitModifier(actor, target ecs.Entity, attack gc.Attacker, world w.World) int {</span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">           1 :         modifier := 0</span></span>
+<span id="L172"><span class="lineNum">     172</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L173"><span class="lineNum">     173</span>              :         // 距離ペナルティ</span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">           1 :         distance := EntityDistance(actor, target, world)</span></span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">           1 :         rangeParams, ok := world.Resources.SkillDefs.RangeParams(attack.GetAttackCategory())</span></span>
+<span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :         if ok &amp;&amp; distance &gt; float64(rangeParams.OptimalRange) {</span></span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">           1 :                 excess := int(distance) - rangeParams.OptimalRange</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">           1 :                 modifier -= excess * rangeParams.PenaltyPerTile</span></span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L180"><span class="lineNum">     180</span>              : </span>
+<span id="L181"><span class="lineNum">     181</span>              :         // 遮蔽ペナルティ</span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaGNC">           1 :         _, coverCount := checkLineOfSight(actor, target, world)</span></span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaGNC">           1 :         modifier -= coverCount * CoverPenaltyPerObject</span></span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaGNC">           1 :         return modifier</span></span>
+<span id="L186"><span class="lineNum">     186</span>              : }</span>
+<span id="L187"><span class="lineNum">     187</span>              : </span>
+<span id="L188"><span class="lineNum">     188</span>              : // EntityDistance は2エンティティ間の距離を返す</span>
+<span id="L189"><span class="lineNum">     189</span>              : func EntityDistance(a, b ecs.Entity, world w.World) float64 {</span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaGNC">           1 :         if !world.Components.GridElement.Has(a) || !world.Components.GridElement.Has(b) {</span></span>
+<span id="L191"><span class="lineNum">     191</span> <span class="tlaGNC">           1 :                 return math.MaxFloat64</span></span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">           1 :         aPos := world.Components.GridElement.Get(a)</span></span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">           1 :         bPos := world.Components.GridElement.Get(b)</span></span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">           1 :         return geometry.Distance(float64(aPos.X), float64(aPos.Y), float64(bPos.X), float64(bPos.Y))</span></span>
+<span id="L196"><span class="lineNum">     196</span>              : }</span>
+<span id="L197"><span class="lineNum">     197</span>              : </span>
+<span id="L198"><span class="lineNum">     198</span>              : // checkLineOfSight は射線上の壁と遮蔽物を1パスでチェックする。</span>
+<span id="L199"><span class="lineNum">     199</span>              : // 見通せない物があればblocked=true、見通せるが通れない地形と置物の数を遮蔽物としてcoverCountで返す</span>
+<span id="L200"><span class="lineNum">     200</span>              : func checkLineOfSight(actor, target ecs.Entity, world w.World) (blocked bool, coverCount int) {</span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">           1 :         if !world.Components.GridElement.Has(actor) || !world.Components.GridElement.Has(target) {</span></span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaUNC">           0 :                 return true, 0</span></span>
+<span id="L203"><span class="lineNum">     203</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">           1 :         aPos := world.Components.GridElement.Get(actor)</span></span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">           1 :         tPos := world.Components.GridElement.Get(target)</span></span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">           1 :         points := geometry.BresenhamLine(consts.Coord[int]{X: int(aPos.X), Y: int(aPos.Y)}, consts.Coord[int]{X: int(tPos.X), Y: int(tPos.Y)})</span></span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">           1 :         for _, p := range points {</span></span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaGNC">           1 :                 entities := query.GetEntitiesAt(world, consts.Tile(p.X), consts.Tile(p.Y))</span></span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaGNC">           1 :                 for _, e := range entities {</span></span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaGNC">           1 :                         if world.Components.Dead.Has(e) || !world.Components.Visibility.Has(e) || !world.Components.Passage.Has(e) {</span></span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L213"><span class="lineNum">     213</span>              :                         }</span>
+<span id="L214"><span class="lineNum">     214</span> <span class="tlaGNC">           1 :                         if !world.Components.Visibility.Get(e).SeeThrough {</span></span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaGNC">           1 :                                 return true, coverCount</span></span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaGNC">           1 :                         if !world.Components.Passage.Get(e).Passable {</span></span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaGNC">           1 :                                 coverCount++</span></span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L220"><span class="lineNum">     220</span>              :                 }</span>
+<span id="L221"><span class="lineNum">     221</span>              :         }</span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaGNC">           1 :         return false, coverCount</span></span>
+<span id="L223"><span class="lineNum">     223</span>              : }</span>
+<span id="L224"><span class="lineNum">     224</span>              : </span>
+<span id="L225"><span class="lineNum">     225</span>              : // CanShootTarget はactorからtargetに射撃可能かを判定する。</span>
+<span id="L226"><span class="lineNum">     226</span>              : // 射撃対象選択UIでのフィルタリング用</span>
+<span id="L227"><span class="lineNum">     227</span>              : func CanShootTarget(actor, target ecs.Entity, world w.World) bool {</span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaGNC">           1 :         comp := NewShootActivity(target)</span></span>
+<span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">           1 :         return (&amp;ShootBehavior{}).Validate(comp, actor, world) == nil</span></span>
+<span id="L230"><span class="lineNum">     230</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L231"><span class="lineNum">     231</span>              : </span>
+<span id="L232"><span class="lineNum">     232</span>              : // CalculateShootHitRate は射撃の命中率を計算して返す。情報パネル表示用</span>
+<span id="L233"><span class="lineNum">     233</span>              : func CalculateShootHitRate(actor, target ecs.Entity, world w.World) int {</span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">           1 :         fire, _, _, err := getEquippedFire(actor, world)</span></span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaUNC">           0 :                 return 0</span></span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L238"><span class="lineNum">     238</span>              : </span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">           1 :         modifier := calculateRangedHitModifier(actor, target, fire, world)</span></span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">           1 :         modifier += fire.LoadedAccuracyBonus</span></span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">           1 :         return calculateHitRate(actor, target, world, fire, modifier)</span></span>
+<span id="L243"><span class="lineNum">     243</span>              : }</span>
         </pre>
               </td>
             </tr>

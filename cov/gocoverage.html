@@ -81,7 +81,7 @@
 				
 				<option value="file12">github.com/kijimaD/ruins/internal/activity/read.go (90.7%)</option>
 				
-				<option value="file13">github.com/kijimaD/ruins/internal/activity/reload.go (91.2%)</option>
+				<option value="file13">github.com/kijimaD/ruins/internal/activity/reload.go (90.7%)</option>
 				
 				<option value="file14">github.com/kijimaD/ruins/internal/activity/rest.go (96.0%)</option>
 				
@@ -89,7 +89,7 @@
 				
 				<option value="file16">github.com/kijimaD/ruins/internal/activity/search.go (86.3%)</option>
 				
-				<option value="file17">github.com/kijimaD/ruins/internal/activity/shoot.go (92.5%)</option>
+				<option value="file17">github.com/kijimaD/ruins/internal/activity/shoot.go (91.9%)</option>
 				
 				<option value="file18">github.com/kijimaD/ruins/internal/activity/sleep.go (93.2%)</option>
 				
@@ -199,7 +199,7 @@
 				
 				<option value="file71">github.com/kijimaD/ruins/internal/components/calendar_defs.go (100.0%)</option>
 				
-				<option value="file72">github.com/kijimaD/ruins/internal/components/components.go (84.2%)</option>
+				<option value="file72">github.com/kijimaD/ruins/internal/components/components.go (82.1%)</option>
 				
 				<option value="file73">github.com/kijimaD/ruins/internal/components/components_gen.go (100.0%)</option>
 				
@@ -639,7 +639,7 @@
 				
 				<option value="file291">github.com/kijimaD/ruins/internal/states/settings_menu.go (77.2%)</option>
 				
-				<option value="file292">github.com/kijimaD/ruins/internal/states/shooting.go (37.3%)</option>
+				<option value="file292">github.com/kijimaD/ruins/internal/states/shooting.go (43.0%)</option>
 				
 				<option value="file293">github.com/kijimaD/ruins/internal/states/shop_menu.go (81.1%)</option>
 				
@@ -851,7 +851,7 @@
 				
 				<option value="file397">github.com/kijimaD/ruins/internal/world/lifecycle/remains.go (85.7%)</option>
 				
-				<option value="file398">github.com/kijimaD/ruins/internal/world/lifecycle/spawn.go (89.2%)</option>
+				<option value="file398">github.com/kijimaD/ruins/internal/world/lifecycle/spawn.go (89.4%)</option>
 				
 				<option value="file399">github.com/kijimaD/ruins/internal/world/lifecycle/spawn_prop.go (90.1%)</option>
 				
@@ -889,7 +889,7 @@
 				
 				<option value="file416">github.com/kijimaD/ruins/internal/world/query/fuel.go (100.0%)</option>
 				
-				<option value="file417">github.com/kijimaD/ruins/internal/world/query/inventory.go (100.0%)</option>
+				<option value="file417">github.com/kijimaD/ruins/internal/world/query/inventory.go (98.5%)</option>
 				
 				<option value="file418">github.com/kijimaD/ruins/internal/world/query/light.go (100.0%)</option>
 				
@@ -2568,6 +2568,11 @@ var (
         // ErrParamsTypeMismatch は Params の型がアクティビティと合わないことを示す。構築ミスのシステムエラー
         ErrParamsTypeMismatch = errors.New("activity params type mismatch")
 
+        // errNoAmmo は口径の合う弾薬を持っていないことを示す
+        errNoAmmo = errors.New("no ammo")
+        // errNotEnoughAmmoToSwap は別の弾種しか無く、入れ替えると装弾数が減ることを示す
+        errNotEnoughAmmoToSwap = errors.New("not enough ammo to swap")
+
         // errItemNoEffect はアイテムが行動の組の効果を持たないことを示す。タブの判定と食い違う構築ミスのシステムエラー
         errItemNoEffect = errors.New("item has no effect")
 
@@ -3855,16 +3860,44 @@ func (rb *ReloadBehavior) Validate(_ *gc.Activity, actor ecs.Entity, world w.Wor
                 <span class="cov0" title="0">return err</span>
         }
 
+        <span class="cov8" title="1">if !fire.UsesAmmo() </span>{
+                <span class="cov8" title="1">return &amp;UserError{Msg: query.T(world, "this weapon does not use ammo")}
+</span>        }
         <span class="cov8" title="1">if fire.Magazine &gt;= fire.MagazineSize </span>{
                 <span class="cov8" title="1">return &amp;UserError{Msg: query.T(world, "reload is not needed")}
 </span>        }
 
-        // 弾薬の在庫チェック
-        <span class="cov8" title="1">if _, found := query.FindAmmoInInventory(world, fire.AmmoTag); !found </span>{
-                <span class="cov8" title="1">return &amp;UserError{Msg: query.T(world, "no ammo")}
-</span>        }
+        <span class="cov8" title="1">_, err = selectAmmo(world, actor, fire)
+        switch </span>{
+        case errors.Is(err, errNoAmmo):
+                <span class="cov8" title="1">return &amp;UserError{Msg: query.T(world, "no ammo")}</span>
+        case errors.Is(err, errNotEnoughAmmoToSwap):
+                <span class="cov8" title="1">return &amp;UserError{Msg: query.T(world, "not enough ammo to swap")}</span>
+        case err != nil:
+                <span class="cov0" title="0">return err</span>
+        }
 
         <span class="cov8" title="1">return nil</span>
+}
+
+// selectAmmo は装填に使う弾薬を選ぶ。残弾があり同じ弾種が手元にあればそれを選び、無ければ一番多い弾種を選ぶ。
+// 別の弾種は残弾を戻して入れ替えるので、入れ替えで装弾数が減らないよう、入れ替え後の装弾数が今の残弾を超えるときだけ選ぶ
+func selectAmmo(world w.World, actor ecs.Entity, fire *gc.Fire) (ecs.Entity, error) {
+        <span class="cov8" title="1">prefer := ""
+        if fire.Magazine &gt; 0 </span>{
+                <span class="cov8" title="1">prefer = fire.LoadedAmmo
+</span>        }
+        <span class="cov8" title="1">ammo, found := query.FindAmmoInInventory(world, actor, fire.AmmoTag, prefer)
+        if !found </span>{
+                <span class="cov8" title="1">return gc.InvalidEntity, errNoAmmo
+</span>        }
+        <span class="cov8" title="1">if fire.Magazine == 0 || world.Components.RawID.Get(ammo).ID == fire.LoadedAmmo </span>{
+                <span class="cov8" title="1">return ammo, nil
+</span>        }
+        <span class="cov8" title="1">if min(query.GetEntityCount(world, ammo), fire.MagazineSize) &lt;= fire.Magazine </span>{
+                <span class="cov8" title="1">return gc.InvalidEntity, errNotEnoughAmmoToSwap
+</span>        }
+        <span class="cov8" title="1">return ammo, nil</span>
 }
 
 // Start はリロード開始時の処理
@@ -3883,7 +3916,7 @@ func (rb *ReloadBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
                 return nil
 </span>        }
 
-        <span class="cov8" title="1">fire, _, _, err := getEquippedFire(actor, world)
+        <span class="cov8" title="1">fire, _, weapon, err := getEquippedFire(actor, world)
         if err != nil </span>{
                 <span class="cov0" title="0">return err
 </span>        }
@@ -3893,29 +3926,50 @@ func (rb *ReloadBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 </span>
         // 工数が目標に達したら装填完了
         <span class="cov8" title="1">if comp.Progress.Current &gt;= comp.Progress.Max </span>{
-                // 装填数を計算（マガジン容量と弾薬在庫の小さい方）
-                <span class="cov8" title="1">needed := fire.MagazineSize - fire.Magazine
-                ammoEntity, found := query.FindAmmoInInventory(world, fire.AmmoTag)
-                if !found </span>{
+                <span class="cov8" title="1">ammoEntity, err := selectAmmo(world, actor, fire)
+                switch </span>{
+                case errors.Is(err, errNoAmmo):
                         <span class="cov0" title="0">Cancel(comp, "ran out of ammo")
-                        return nil
-</span>                }
-                <span class="cov8" title="1">ammoCount := query.GetEntityCount(world, ammoEntity)
+                        return nil</span>
+                case errors.Is(err, errNotEnoughAmmoToSwap):
+                        <span class="cov8" title="1">Cancel(comp, "not enough ammo to swap")
+                        return nil</span>
+                case err != nil:
+                        <span class="cov0" title="0">return err</span>
+                }
+                <span class="cov8" title="1">ammoID := world.Components.RawID.Get(ammoEntity).ID
 </span>
-                <span class="cov8" title="1">loaded := min(ammoCount, needed)
+                // 修正値はマガジンに1種類分しか持てないので、別の種類を装填する前に残弾をバックパックへ戻す
+                <span class="cov8" title="1">if fire.Magazine &gt; 0 &amp;&amp; ammoID != fire.LoadedAmmo </span>{
+                        <span class="cov8" title="1">unloaded, err := lifecycle.SpawnItemInBackpack(world, fire.LoadedAmmo, fire.Magazine, actor)
+                        if err != nil </span>{
+                                <span class="cov0" title="0">return fmt.Errorf("failed to unload %d rounds of %q: %w", fire.Magazine, fire.LoadedAmmo, err)
+</span>                        }
+                        <span class="cov8" title="1">formattedName := query.FormatNameCount(query.GetEntityName(unloaded, world), fire.Magazine)
+                        gamelog.New(query.GetGameLog(world)).
+                                Markup(query.T(world, "Unloaded %s.", gamelog.Tag("item", formattedName))).
+                                Log()
+</span>                        // 弾薬の生成は構造変更で、Get で得たポインタを無効にしうるので取り直す
+                        <span class="cov8" title="1">fire = world.Components.Fire.Get(weapon)
+                        fire.Magazine = 0</span>
+                }
+
+                <span class="cov8" title="1">needed := fire.MagazineSize - fire.Magazine
+                loaded := min(query.GetEntityCount(world, ammoEntity), needed)
 </span>
-                // 装填した弾薬の修正値を記録する
                 <span class="cov8" title="1">ammoComp := world.Components.Ammo.Get(ammoEntity)
+                fire.LoadedAmmo = ammoID
                 fire.LoadedDamageBonus = ammoComp.DamageBonus
                 fire.LoadedAccuracyBonus = ammoComp.AccuracyBonus
 </span>
                 <span class="cov8" title="1">fire.Magazine += loaded
+                magazine, magazineSize := fire.Magazine, fire.MagazineSize
                 if err := lifecycle.ChangeItemCount(world, ammoEntity, -loaded); err != nil </span>{
                         <span class="cov0" title="0">return fmt.Errorf("failed to consume ammo: %w", err)
 </span>                }
 
                 <span class="cov8" title="1">gamelog.New(query.GetGameLog(world)).
-                        Markup(query.T(world, "reload complete (%d/%d)", fire.Magazine, fire.MagazineSize)).
+                        Markup(query.T(world, "reload complete (%d/%d)", magazine, magazineSize)).
                         Log()
 </span>
                 <span class="cov8" title="1">Complete(comp)
@@ -4441,7 +4495,7 @@ func (sb *ShootBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.W
 </span>        }
 
         // 残弾チェック
-        <span class="cov8" title="1">if fire.Magazine &lt;= 0 </span>{
+        <span class="cov8" title="1">if fire.UsesAmmo() &amp;&amp; fire.Magazine &lt;= 0 </span>{
                 <span class="cov8" title="1">return fmt.Errorf("out of ammo")
 </span>        }
 
@@ -4452,7 +4506,7 @@ func (sb *ShootBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.W
                 <span class="cov0" title="0">return fmt.Errorf("no ranged weapon equipped")
 </span>        }
         <span class="cov8" title="1">if distance &gt; float64(rangeParams.MaxRange) </span>{
-                <span class="cov8" title="1">return fmt.Errorf("target is out of range")
+                <span class="cov0" title="0">return fmt.Errorf("target is out of range")
 </span>        }
 
         // 射線上に壁がないか
@@ -4486,15 +4540,23 @@ func (sb *ShootBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wor
                 <span class="cov0" title="0">return err
 </span>        }
 
-        // 弾薬消費
-        <span class="cov8" title="1">fire.Magazine--
-</span>
+        <span class="cov8" title="1">accuracyBonus, damageBonus := fire.LoadedAccuracyBonus, fire.LoadedDamageBonus
+        if fire.UsesAmmo() </span>{
+                <span class="cov8" title="1">fire.Magazine--
+</span>                // 撃ち切ったら装填の記録を消す。空の銃が最後に撃った弾種で別の束に分かれないようにする
+                <span class="cov8" title="1">if fire.Magazine == 0 </span>{
+                        <span class="cov8" title="1">fire.LoadedAmmo = ""
+                        fire.LoadedAccuracyBonus = 0
+                        fire.LoadedDamageBonus = 0
+</span>                }
+        }
+
         // 命中率修正を計算（距離ペナルティ + 遮蔽ペナルティ + 弾薬修正）
         <span class="cov8" title="1">hitModifier := calculateRangedHitModifier(actor, target, fire, world)
-        hitModifier += fire.LoadedAccuracyBonus
+        hitModifier += accuracyBonus
 </span>
         // ダメージ適用（共通関数を使用）
-        <span class="cov8" title="1">if err := applyAttackDamage(actor, target, world, weapon, fire, weaponName, hitModifier, fire.LoadedDamageBonus); err != nil </span>{
+        <span class="cov8" title="1">if err := applyAttackDamage(actor, target, world, weapon, fire, weaponName, hitModifier, damageBonus); err != nil </span>{
                 <span class="cov0" title="0">return err
 </span>        }
 
@@ -11736,7 +11798,11 @@ type Fire struct {
         AmmoTag             rawschema.AmmoKindId // 使用する弾薬の口径タグ。Ammoコンポーネントの AmmoTag とマッチする
         LoadedDamageBonus   int                  // 装填中の弾薬によるダメージ修正値。リロード時に設定される
         LoadedAccuracyBonus int                  // 装填中の弾薬による命中修正値。リロード時に設定される
+        LoadedAmmo          string               // 装填中の弾薬の raw id。リロード時に設定され、撃ち切ると空に戻る。Magazine が正なら必ず設定する
 }
+
+// UsesAmmo は弾を込めて撃つ武器かを返す。弾倉を持たない武器は弾を使わず、撃つたびに残量だけが減る
+func (f *Fire) UsesAmmo() bool { <span class="cov0" title="0">return f.MagazineSize &gt; 0 }</span>
 
 // GetAccuracy はAttackerの実装
 func (f *Fire) GetAccuracy() int { <span class="cov8" title="1">return f.Accuracy }</span>
@@ -33023,13 +33089,9 @@ func parseMelee(m *rawschema.Melee) *gc.Melee {
 </span>        }
 }
 
-// parseFire はrawschema.Fireからgc.Fireを生成する
+// parseFire はrawschema.Fireからgc.Fireを生成する。弾倉を書かない武器は MagazineSize が0になり、弾を使わない
 func parseFire(f *rawschema.Fire) *gc.Fire {
-        <span class="cov8" title="1">var ammoTag rawschema.AmmoKindId
-        if f.AmmoTag != nil </span>{
-                <span class="cov8" title="1">ammoTag = *f.AmmoTag
-</span>        }
-        <span class="cov8" title="1">return &amp;gc.Fire{
+        <span class="cov8" title="1">fire := &amp;gc.Fire{
                 Accuracy:       f.Accuracy,
                 Damage:         f.Damage,
                 AttackCount:    f.AttackCount,
@@ -33037,11 +33099,13 @@ func parseFire(f *rawschema.Fire) *gc.Fire {
                 AttackCategory: f.AttackCategory,
                 Cost:           f.Cost,
                 TargetType:     parseTargetType(f.TargetGroup, f.TargetNum),
-                Magazine:       f.MagazineSize,
-                MagazineSize:   f.MagazineSize,
-                ReloadEffort:   f.ReloadEffort,
-                AmmoTag:        ammoTag,
 </span>        }
+        <span class="cov8" title="1">if f.Magazine != nil </span>{
+                <span class="cov8" title="1">fire.MagazineSize = f.Magazine.Size
+                fire.ReloadEffort = f.Magazine.ReloadEffort
+                fire.AmmoTag = f.Magazine.AmmoTag
+</span>        }
+        <span class="cov8" title="1">return fire</span>
 }
 
 // newProvidesHealingFromAPI はrawschema.ProvidesHealingからProvidesHealingコンポーネントを生成する
@@ -33134,12 +33198,8 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
         }
 
         <span class="cov8" title="1">if item.Ammo != nil </span>{
-                <span class="cov8" title="1">var ammoAmmoTag rawschema.AmmoKindId
-                if item.Ammo.AmmoTag != nil </span>{
-                        <span class="cov8" title="1">ammoAmmoTag = *item.Ammo.AmmoTag
-</span>                }
                 <span class="cov8" title="1">entitySpec.Ammo = &amp;gc.Ammo{
-                        AmmoTag:       ammoAmmoTag,
+                        AmmoTag:       item.Ammo.AmmoTag,
                         DamageBonus:   item.Ammo.DamageBonus,
                         AccuracyBonus: item.Ammo.AccuracyBonus,
 </span>                }
@@ -34968,7 +35028,7 @@ type Agility = int
 type Ammo struct {
         AccuracyBonus AccuracyBonus `json:"accuracyBonus"`
 
-        AmmoTag *AmmoKindId `json:"ammoTag,omitempty"`
+        AmmoTag AmmoKindId `json:"ammoTag"`
 
         DamageBonus DamageBonus `json:"damageBonus"`
 }
@@ -36075,8 +36135,6 @@ func FatigueStageIdValues() []FatigueStageId {
 type Fire struct {
         Accuracy Accuracy `json:"accuracy"`
 
-        AmmoTag *AmmoKindId `json:"ammoTag,omitempty"`
-
         AttackCategory AttackCategory `json:"attackCategory"`
 
         AttackCount AttackCount `json:"attackCount"`
@@ -36087,9 +36145,8 @@ type Fire struct {
 
         Element Element `json:"element"`
 
-        MagazineSize MagazineSize `json:"magazineSize"`
-
-        ReloadEffort ReloadEffort `json:"reloadEffort"`
+        // Magazine 弾を込めて撃つ武器だけが書く。省くと弾が要らず、撃つたびに残量だけが減る
+        Magazine *Magazine `json:"magazine,omitempty"`
 
         TargetGroup TargetGroup `json:"targetGroup"`
 
@@ -36556,6 +36613,15 @@ type LightSource struct {
         Color PaletteColor `json:"color"`
 
         Radius LightRadius `json:"radius"`
+}
+
+// Magazine 弾倉。込める弾の種類と数、込める手間
+type Magazine struct {
+        AmmoTag AmmoKindId `json:"ammoTag"`
+
+        ReloadEffort ReloadEffort `json:"reloadEffort"`
+
+        Size MagazineSize `json:"size"`
 }
 
 // MagazineSize マガジン容量
@@ -49558,7 +49624,7 @@ func (ShootMode) unavailable(world w.World, playerEntity ecs.Entity) string {
         if !ok || !world.Components.Fire.Has(weapon) </span>{
                 <span class="cov8" title="1">return query.T(world, "No ranged weapon equipped")
 </span>        }
-        <span class="cov8" title="1">if world.Components.Fire.Get(weapon).Magazine &lt;= 0 </span>{
+        <span class="cov8" title="1">if fire := world.Components.Fire.Get(weapon); fire.UsesAmmo() &amp;&amp; fire.Magazine &lt;= 0 </span>{
                 <span class="cov8" title="1">return query.T(world, "Not loaded")
 </span>        }
         <span class="cov8" title="1">return ""</span>
@@ -49566,16 +49632,28 @@ func (ShootMode) unavailable(world w.World, playerEntity ecs.Entity) string {
 
 func (ShootMode) title(world w.World) string { <span class="cov8" title="1">return query.T(world, "== Shooting Mode ==") }</span>
 
-// drawSource は選んだ欄の射撃武器と残弾を描く。射撃を持たない物は射撃に使えないので出さない
+// drawSource は選んだ欄の射撃武器と残弾、弾を使わない武器なら残量を描く。射撃を持たない物は射撃に使えないので出さない
 func (ShootMode) drawSource(world w.World, playerEntity ecs.Entity, drawText func(string)) {
         <span class="cov8" title="1">weapon, ok := query.SelectedHeld(world, playerEntity)
         if !ok || !world.Components.Fire.Has(weapon) </span>{
                 <span class="cov8" title="1">drawText(query.T(world, "Weapon: none"))
                 return
 </span>        }
-        <span class="cov0" title="0">fire := world.Components.Fire.Get(weapon)
+        <span class="cov8" title="1">fire := world.Components.Fire.Get(weapon)
         drawText(fmt.Sprintf("%s: %s", query.T(world, "Weapon"), query.GetEntityName(weapon, world)))
-        drawText(fmt.Sprintf("%s: %d/%d", query.T(world, "Ammo"), fire.Magazine, fire.MagazineSize))</span>
+</span>        // 弾を使わない武器は撃つたびに残量が減るので、残弾の代わりに残量を出す
+        <span class="cov8" title="1">if !fire.UsesAmmo() </span>{
+                <span class="cov8" title="1">if world.Components.Charge.Has(weapon) </span>{
+                        <span class="cov8" title="1">charge := world.Components.Charge.Get(weapon)
+                        drawText(fmt.Sprintf("%s: %d/%d", query.T(world, "Durability"), charge.Current, charge.Max))
+</span>                }
+                <span class="cov8" title="1">return</span>
+        }
+        <span class="cov8" title="1">ammo := fmt.Sprintf("%s: %d/%d", query.T(world, "Ammo"), fire.Magazine, fire.MagazineSize)
+        if fire.LoadedAmmo != "" </span>{
+                <span class="cov8" title="1">ammo += " " + query.LoadedAmmoName(world, fire)
+</span>        }
+        <span class="cov8" title="1">drawText(ammo)</span>
 }
 </pre>
 		
@@ -57278,12 +57356,15 @@ func fireAmmoRows(world w.World, fire *gc.Fire) []SpecRow {
                         SpecRow{Label: query.T(world, "Max range"), Value: strconv.Itoa(rangeParams.MaxRange)},
                 )
 </span>        }
-        <span class="cov8" title="1">if fire.MagazineSize &gt; 0 </span>{
+        <span class="cov8" title="1">if fire.UsesAmmo() </span>{
                 <span class="cov8" title="1">rows = append(rows,
                         SpecRow{Label: query.T(world, "Magazine"), Value: fmt.Sprintf("%d/%d", fire.Magazine, fire.MagazineSize)},
-                        SpecRow{Label: query.T(world, "Reload"), Value: strconv.Itoa(fire.ReloadEffort)},
                 )
-</span>        }
+                if fire.LoadedAmmo != "" </span>{
+                        <span class="cov8" title="1">rows = append(rows, SpecRow{Label: query.T(world, "Loaded ammo"), Value: query.LoadedAmmoName(world, fire)})
+</span>                }
+                <span class="cov8" title="1">rows = append(rows, SpecRow{Label: query.T(world, "Reload"), Value: strconv.Itoa(fire.ReloadEffort)})</span>
+        }
         <span class="cov8" title="1">return markChildren(rows)</span>
 }
 
@@ -64026,6 +64107,15 @@ func SpawnBackpackItem(world w.World, name string, count int) (ecs.Entity, error
         if err != nil </span>{
                 <span class="cov8" title="1">return gc.InvalidEntity, fmt.Errorf("failed to spawn backpack item: %w", err)
 </span>        }
+        <span class="cov8" title="1">return SpawnItemInBackpack(world, name, count, playerEntity)</span>
+}
+
+// SpawnItemInBackpack は owner のバックパック内にアイテムを count 個生成する。戻り値は SpawnBackpackItem と同じく
+// スタック代表としての1個
+func SpawnItemInBackpack(world w.World, name string, count int, owner ecs.Entity) (ecs.Entity, error) {
+        <span class="cov8" title="1">if count &lt;= 0 </span>{
+                <span class="cov8" title="1">return gc.InvalidEntity, fmt.Errorf("%w: %d", errNonPositiveCount, count)
+</span>        }
 
         <span class="cov8" title="1">last := gc.InvalidEntity
         for range count </span>{
@@ -64033,7 +64123,7 @@ func SpawnBackpackItem(world w.World, name string, count int) (ecs.Entity, error
                 if err != nil </span>{
                         <span class="cov8" title="1">return gc.InvalidEntity, err
 </span>                }
-                <span class="cov8" title="1">if err := MoveToBackpack(world, item, playerEntity); err != nil </span>{
+                <span class="cov8" title="1">if err := MoveToBackpack(world, item, owner); err != nil </span>{
                         <span class="cov0" title="0">return item, fmt.Errorf("failed to move to backpack: %w", err)
 </span>                }
                 <span class="cov8" title="1">last = item</span>
@@ -65765,9 +65855,12 @@ func IsCombustible(world w.World, entity ecs.Entity) bool {
 
 import (
         "fmt"
+        "maps"
+        "slices"
         "strings"
 
         gc "github.com/kijimaD/ruins/internal/components"
+        "github.com/kijimaD/ruins/internal/raw"
         "github.com/kijimaD/ruins/internal/rawschema"
         w "github.com/kijimaD/ruins/internal/world"
         "github.com/mlange-42/ark/ecs"
@@ -65797,18 +65890,50 @@ func partlyUsed(world w.World, entity ecs.Entity) bool {
         return charge.Current &lt; charge.Max</span>
 }
 
-// FindAmmoInInventory は口径タグでバックパック内の弾薬アイテムを検索する
-func FindAmmoInInventory(world w.World, ammoTag rawschema.AmmoKindId) (ecs.Entity, bool) {
-        <span class="cov8" title="1">q := ecs.NewFilter2[gc.LocationInBackpack, gc.Ammo](world.ECS).Query()
+// FindAmmoInInventory は口径タグで owner のバックパック内の弾薬アイテムを検索する。
+// raw id が preferID の弾薬があればそれを返し、無ければ口径の合う弾薬のうち一番多い弾種を返す。
+// 数が同じなら raw id の辞書順で先の弾種を返す。弾種を raw id で見分けるので、RawID を持たない弾薬は対象にしない。
+// 弾薬は腐敗も残量も持たず raw id ごとに1束になる前提で、raw id ごとの数を束の数として比べる
+func FindAmmoInInventory(world w.World, owner ecs.Entity, ammoTag rawschema.AmmoKindId, preferID string) (ecs.Entity, bool) {
+        <span class="cov8" title="1">type candidate struct {
+                entity ecs.Entity
+                count  int
+</span>        }
+        <span class="cov8" title="1">candidates := map[string]*candidate{}
+        q := ecs.NewFilter3[gc.LocationInBackpack, gc.Ammo, gc.RawID](world.ECS).Query()
         for q.Next() </span>{
                 <span class="cov8" title="1">entity := q.Entity()
-                if world.Components.Ammo.Get(entity).AmmoTag == ammoTag </span>{
+                if world.Components.LocationInBackpack.Get(entity).Owner != owner || world.Components.Ammo.Get(entity).AmmoTag != ammoTag </span>{
+                        <span class="cov8" title="1">continue</span>
+                }
+                <span class="cov8" title="1">id := world.Components.RawID.Get(entity).ID
+                if id == preferID </span>{
                         <span class="cov8" title="1">q.Close()
                         return entity, true
 </span>                }
+                <span class="cov8" title="1">c, ok := candidates[id]
+                if !ok </span>{
+                        <span class="cov8" title="1">c = &amp;candidate{entity: entity}
+                        candidates[id] = c
+</span>                }
+                <span class="cov8" title="1">c.count++</span>
         }
-        <span class="cov8" title="1">return gc.InvalidEntity, false</span>
+        <span class="cov8" title="1">var best *candidate
+        for _, id := range slices.Sorted(maps.Keys(candidates)) </span>{
+                <span class="cov8" title="1">if best == nil || candidates[id].count &gt; best.count </span>{
+                        <span class="cov8" title="1">best = candidates[id]
+</span>                }
+        }
+        <span class="cov8" title="1">if best == nil </span>{
+                <span class="cov8" title="1">return gc.InvalidEntity, false
+</span>        }
+        <span class="cov8" title="1">return best.entity, true</span>
 }
+
+// LoadedAmmoName は武器に装填中の弾薬の表示名を返す
+func LoadedAmmoName(world w.World, fire *gc.Fire) string {
+        <span class="cov0" title="0">return T(world, raw.ItemName(world.Resources.RawMaster, fire.LoadedAmmo))
+</span>}
 
 // FireStarterOf は owner が着火に使う火種を返す。残量を持たない物、オフの物、オンの物の順に選び、
 // 同じ順位なら残量の少ない物を選ぶ。照らしている灯りを削らずに済むよう、オフの物から使う。
