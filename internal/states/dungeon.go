@@ -53,6 +53,10 @@ type DungeonState struct {
 
 	// showOpening は newGameOverworldState が config.SkipOpening から決める。初回 Update で重ねた後は false にし、再入では出さない
 	showOpening bool
+
+	// saveAfterSleep は入眠の確認で立ち、次の Update の初めに保存して下ろす。保存は画面を止めるので、
+	// 確認のメニューを閉じて眠っている表示を1度描いてから保存する
+	saveAfterSleep bool
 }
 
 // isSeamless はこの State がオーバーワールド帯モードかを返す。オーバーワールドとダンジョンの
@@ -204,6 +208,13 @@ func (st *DungeonState) checkPlayerDeath(world w.World) bool {
 
 // Update はゲームステートの更新処理を行う
 func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
+	if st.saveAfterSleep {
+		st.saveAfterSleep = false
+		if err := autoSave(world, nil); err != nil {
+			return es.Transition[w.World]{}, err
+		}
+	}
+
 	// カメラのポインタ操作は3Dへ委譲する。キー操作は束縛表を通して DoAction に届く
 	st.three.update(world)
 
@@ -293,7 +304,7 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 	// 時間帯の色は vision の環境光として per-tile に効く。全画面フィルタは松明で照らした
 	// タイルまで暗くするので掛けない。HUD レイヤは screen へ等倍で描き読みやすさを保つ
 	return drawRenderers(world, screen,
-		&gs.WeatherScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{})
+		&gs.WeatherScreenSystem{}, &gs.SleepScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{})
 }
 
 // drawRenderers は登録済みのレンダラを順に target へ描く。未登録のものは飛ばす。

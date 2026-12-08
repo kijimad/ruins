@@ -80,6 +80,9 @@ func InitializeSystems(world w.World) (map[string]w.Updater, map[string]w.Render
 	weatherScreenSystem := &WeatherScreenSystem{}
 	renderers[weatherScreenSystem.String()] = weatherScreenSystem
 
+	sleepScreenSystem := &SleepScreenSystem{}
+	renderers[sleepScreenSystem.String()] = sleepScreenSystem
+
 	// HUDRenderingSystem は Updater と Renderer の両方を実装
 	hudRenderingSystem := NewHUDRenderingSystem(world)
 	updaters[hudRenderingSystem.String()] = hudRenderingSystem

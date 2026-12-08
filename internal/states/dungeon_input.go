@@ -392,7 +392,7 @@ func sleepBlockReason(sc activity.SleepConditions) (msgid i18n.Msgid, blocked bo
 
 // sleepConfirmChoices は入眠可能なときだけ開く yes/no プロンプトを組む。入眠可否は handleSleep が
 // 済ませ、不可の理由はログへ出しているので、ここは Sleep と Cancel の確認だけに徹する。入眠は
-// Validate 済みのチェックポイントなので、入った直後にオートセーブする。
+// Validate 済みのチェックポイントなので、入った直後にオートセーブする。保存はメニューを閉じた次の Update で行う
 func (st *DungeonState) sleepConfirmChoices(world w.World) (string, []Choice) {
 	title := query.T(world, "Sleep here?")
 	return title, []Choice{
@@ -408,11 +408,7 @@ func (st *DungeonState) sleepConfirmChoices(world w.World) (string, []Choice) {
 					return es.Transition[w.World]{}, eerr
 				}
 				// 入眠に成功したときだけ保存する。Validate 失敗は Execute が err=nil・Success=false で返すため
-				if res != nil && res.Success {
-					if serr := autoSave(world, nil); serr != nil {
-						return es.Transition[w.World]{}, serr
-					}
-				}
+				st.saveAfterSleep = res != nil && res.Success
 				return es.Transition[w.World]{Type: es.TransPop}, nil
 			},
 		},

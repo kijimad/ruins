@@ -6062,6 +6062,9 @@ msgstr "回復"
 msgid "Sleeping"
 msgstr "睡眠中"
 
+msgid "Sleeping..."
+msgstr "眠っている…"
+
 msgid "Natural recovery speed. VIT and sleep raise it, hunger and fatigue lower it"
 msgstr "自然回復の速さ。VIT・睡眠で上がり、空腹・疲労で下がる"
 
