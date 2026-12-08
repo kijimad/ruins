@@ -271,7 +271,45 @@ func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies consts.Di
 		}
 		g.tiles.addProp(e, pos)
 	}
+	if err := scatterStreetDecor(world, g, seed, streets, bands, occupied); err != nil {
+		return err
+	}
 	return spawnUrbanEnemies(world, g, rng, enemies, fac, danger, isWall, occupied)
+}
+
+// scatterStreetDecor はチャンクの街路の帯の歩道のマスに、区域の飾りの置物を割合 decorDensity で散らす。置物のあるマスには
+// 置かない。置いたマスは occupied に足し、後段の街路の敵が飾りの上に湧かないようにする
+func scatterStreetDecor(world w.World, g chunkGeom, seed uint64, streets streetTiles, bands chunkStreetBands, occupied map[consts.Coord[consts.Tile]]bool) error {
+	if streets.sidewalk == "" || len(streets.decor) == 0 {
+		return nil
+	}
+	// ストリーム識別子 0x7 は街路の飾り。ほかのストリームと分け、飾りを足しても建物や敵の引きを変えない
+	rng := rand.New(rand.NewPCG(seed, 0x7))
+	for ly := range g.chunkH {
+		for lx := range g.chunkW {
+			if lx >= urbanStreetW && ly >= urbanStreetW {
+				continue
+			}
+			if streetTerrain(lx, ly, streets, bands) != streets.sidewalk || rng.Float64() >= streets.decorDensity {
+				continue
+			}
+			pos := consts.Coord[consts.Tile]{X: g.offsetX + lx, Y: g.offsetY + ly}
+			if g.tiles.hasProp(pos) {
+				continue
+			}
+			i, ok := consts.Pick(rng, streets.decor, func(d rawschema.StreetDecor) float64 { return float64(d.Weight) })
+			if !ok {
+				return nil
+			}
+			e, err := lifecycle.SpawnProp(world, streets.decor[i].Prop, pos.X, pos.Y)
+			if err != nil {
+				return fmt.Errorf("failed to place street decor at %d,%d: %w", pos.X, pos.Y, err)
+			}
+			g.tiles.addProp(e, pos)
+			occupied[pos] = true
+		}
+	}
+	return nil
 }
 
 // planUrbanChunk は区画 lot の中の座標 l のチャンクに置くマスと、マスを置くチャンク内の原点を返す。部屋の絵を持つ施設は
@@ -342,6 +380,9 @@ type streetTiles struct {
 	sidewalk   string
 	sidewalkW  consts.Tile           // 片側の歩道の幅
 	centerLine [numDirections]string // 北、東、南、西の辺に線を引いたタイル
+	// decor は歩道に散らす飾りの置物と重み。decorDensity は歩道のマスのうち飾りを置く割合
+	decor        []rawschema.StreetDecor
+	decorDensity float64
 }
 
 // streetTilesOf は区域の行から街路に置くタイルを組む
@@ -355,6 +396,9 @@ func streetTilesOf(d *rawschema.District) streetTiles {
 	}
 	s.sidewalk, s.sidewalkW = sidewalkOf(d.Sidewalk)
 	s.centerLine = centerLineTiles(d.CenterLine)
+	if d.StreetDecor != nil && d.StreetDecorDensity != nil {
+		s.decor, s.decorDensity = *d.StreetDecor, *d.StreetDecorDensity
+	}
 	return s
 }
 

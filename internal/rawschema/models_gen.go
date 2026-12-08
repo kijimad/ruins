@@ -661,6 +661,12 @@ type District struct {
 	// Street 街路のタイル。省くと街路の格子を引かない
 	Street *EntityID `json:"street,omitempty"`
 
+	// StreetDecor 歩道に散らす飾りの置物と重み。歩道を描く区域でだけ置く。省けば飾らない
+	StreetDecor *[]StreetDecor `json:"streetDecor,omitempty"`
+
+	// StreetDecorDensity 歩道のマスのうち、飾りを置く割合
+	StreetDecorDensity *StreetDecorDensity `json:"streetDecorDensity,omitempty"`
+
 	// StreetEnemies 施設を建てるチャンクごとに湧かせる敵の数
 	StreetEnemies Dice `json:"streetEnemies"`
 
@@ -3089,6 +3095,20 @@ type StreetCenterLine struct {
 
 	West EntityID `json:"west"`
 }
+
+// StreetDecor 歩道に散らす飾りの置物1つ
+type StreetDecor struct {
+	Prop EntityID `json:"prop"`
+
+	// Weight 抽選の重み
+	Weight StreetDecorWeight `json:"weight"`
+}
+
+// StreetDecorDensity 歩道のマスのうち飾りを置く割合
+type StreetDecorDensity = float64
+
+// StreetDecorWeight 歩道の飾りの抽選の重み
+type StreetDecorWeight = int
 
 // StreetLayout 区域の中の街路の並べ方。grid は全てのチャンクの北と西に街路を引く。
 // connected は区画を先に置き、門から区画の入口の前までを最短でつなぐ街路だけを引く

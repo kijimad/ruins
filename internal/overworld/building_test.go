@@ -567,3 +567,44 @@ func TestRoomChunkCells_街路の無い区画の外周の隅は下地のまま�
 		{X: 1, Y: 1}: {"asphalt": true},
 	}, got)
 }
+
+func TestScatterStreetDecor_歩道のマスにだけ割合で飾りを置く(t *testing.T) {
+	t.Parallel()
+
+	const side consts.Tile = 30
+	streets := streetTiles{
+		street: "asphalt", sidewalk: "pavement", sidewalkW: 2,
+		decor: []rawschema.StreetDecor{{Prop: "bench", Weight: 1}},
+	}
+	bands := chunkStreetBands{north: true}
+	var want []consts.Coord[consts.Tile]
+	for ly := range side {
+		for lx := range side {
+			if (lx < urbanStreetW || ly < urbanStreetW) && streetTerrain(lx, ly, streets, bands) == streets.sidewalk {
+				want = append(want, consts.Coord[consts.Tile]{X: lx, Y: ly})
+			}
+		}
+	}
+	require.NotEmpty(t, want)
+
+	tests := []struct {
+		name    string
+		density float64
+		want    []consts.Coord[consts.Tile]
+	}{
+		{name: "割合が1なら全ての歩道に置く", density: 1, want: want},
+		{name: "割合が0なら置かない", density: 0, want: nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			g := chunkGeom{chunkW: side, chunkH: side, tiles: &tileIndex{world: world, loX: 0, hiX: side}}
+			s := streets
+			s.decorDensity = tt.density
+			occupied := map[consts.Coord[consts.Tile]]bool{}
+			require.NoError(t, scatterStreetDecor(world, g, 1, s, bands, occupied))
+			assert.ElementsMatch(t, tt.want, slices.Collect(maps.Keys(occupied)))
+		})
+	}
+}
