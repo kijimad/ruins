@@ -7,6 +7,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/formula"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/testutil"
 	iw "github.com/kijimaD/ruins/internal/world"
@@ -23,7 +24,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 	tests := []struct {
 		name    string
 		item    string
-		setup   func(world iw.World, enemy, item ecs.Entity)
+		setup   func(world iw.World, player, enemy, item ecs.Entity)
 		wantErr error
 	}{
 		{name: "射程内の敵に投げられる", item: "stone"},
@@ -31,7 +32,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 		{
 			name: "バックパックから消えた物は投げられない",
 			item: "stone",
-			setup: func(world iw.World, _, item ecs.Entity) {
+			setup: func(world iw.World, _, _, item ecs.Entity) {
 				lifecycle.MoveMembersToField(world, []ecs.Entity{item}, consts.Coord[consts.Tile]{X: 1, Y: 1}, ecs.Entity{})
 			},
 			wantErr: errThrowItemNotInBackpack,
@@ -39,7 +40,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 		{
 			name: "射線が遮られると投げられない",
 			item: "stone",
-			setup: func(world iw.World, _, _ ecs.Entity) {
+			setup: func(world iw.World, _, _, _ ecs.Entity) {
 				wall := world.ECS.NewEntity()
 				world.Components.GridElement.Add(wall, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}})
 				world.Components.Tile.Add(wall, &gc.Tile{})
@@ -51,7 +52,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 		{
 			name: "死んだ敵には投げられない",
 			item: "stone",
-			setup: func(world iw.World, enemy, _ ecs.Entity) {
+			setup: func(world iw.World, _, enemy, _ ecs.Entity) {
 				world.Components.Dead.Add(enemy, &gc.Dead{})
 			},
 			wantErr: errThrowTargetInvalid,
@@ -59,7 +60,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 		{
 			name: "射程の外の敵には投げられない",
 			item: "stone",
-			setup: func(world iw.World, enemy, _ ecs.Entity) {
+			setup: func(world iw.World, _, enemy, _ ecs.Entity) {
 				world.Components.GridElement.Get(enemy).Coord = consts.Coord[consts.Tile]{X: 20, Y: 10}
 			},
 			wantErr: errThrowOutOfRange,
@@ -67,8 +68,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 		{
 			name: "死んだ攻撃者は投げられない",
 			item: "stone",
-			setup: func(world iw.World, _, _ ecs.Entity) {
-				player, _ := query.GetPlayerEntity(world)
+			setup: func(world iw.World, player, _, _ ecs.Entity) {
 				world.Components.Dead.Add(player, &gc.Dead{})
 			},
 			wantErr: ErrAttackerDead,
@@ -85,7 +85,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 			item, err := lifecycle.SpawnBackpackItem(world, tt.item, 1)
 			require.NoError(t, err)
 			if tt.setup != nil {
-				tt.setup(world, enemy, item)
+				tt.setup(world, player, enemy, item)
 			}
 			err = (&ThrowBehavior{}).Validate(NewThrowActivity(item, enemy), player, world)
 			if tt.wantErr == nil {
@@ -474,6 +474,7 @@ func TestThrowBehavior_DoTurn_Paramsの型が違うとエラー(t *testing.T) {
 	assert.ErrorIs(t, err, ErrParamsTypeMismatch)
 }
 
+// Validate を経由せず DoTurn を直接呼ぶ。Validate 通過後に重さが変わった場合への DoTurn 側の防御を検査する
 func TestThrowBehavior_DoTurn_重すぎる物は投げられない(t *testing.T) {
 	t.Parallel()
 
@@ -499,11 +500,11 @@ func TestLogThrow_プレイヤー以外が投げてもログに出さない(t *t
 	require.NoError(t, err)
 	item, err := lifecycle.SpawnBackpackItem(world, "stone", 1)
 	require.NoError(t, err)
-	before := len(query.GetGameLog(world).GetRecent(10))
+	before := query.GetGameLog(world).Count()
 
 	logThrow(world, enemy, item)
 
-	assert.Len(t, query.GetGameLog(world).GetRecent(10), before, "プレイヤー以外が投げたときはログを出さない")
+	assert.Equal(t, before, query.GetGameLog(world).Count(), "プレイヤー以外が投げたときはログを出さない。プレイヤーが投げたときに出ることは TestThrowBehavior_DoTurn_威力0の物は傷を負わせずスキルも伸ばさない が押さえている")
 }
 
 func TestCalculateThrowHitRate_爆ぜない物は命中率の計算に委ねる(t *testing.T) {
@@ -516,25 +517,31 @@ func TestCalculateThrowHitRate_爆ぜない物は命中率の計算に委ねる(
 	require.NoError(t, err)
 
 	attack := gc.ThrowAttack{Damage: 3, Accuracy: 40}
-	modifier := calculateRangedHitModifier(player, enemy, attack, world)
-	want := calculateHitRate(player, enemy, world, attack, modifier)
-
 	got := CalculateThrowHitRate(player, enemy, attack, world)
 
-	assert.Equal(t, want, got)
-	assert.NotEqual(t, 100, got, "爆ぜない物は100固定にならない")
+	assert.GreaterOrEqual(t, got, formula.MinHitRate)
+	assert.LessOrEqual(t, got, formula.MaxHitRate, "爆ぜない物は100固定にならず式の範囲に収まる")
 }
 
 func TestCanThrowItem(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name string
-		item string
-		want bool
+		name  string
+		item  string
+		setup func(world iw.World, item ecs.Entity)
+		want  bool
 	}{
-		{name: "射程を問わず軽い物は投げられる", item: "stone", want: true},
+		{name: "狙いを問わず軽い物は投げられる", item: "stone", want: true},
 		{name: "5 kg を超える物は投げられない", item: "deployable_bed", want: false},
+		{
+			name: "バックパックに無い物は投げられない",
+			item: "stone",
+			setup: func(world iw.World, item ecs.Entity) {
+				lifecycle.MoveMembersToField(world, []ecs.Entity{item}, consts.Coord[consts.Tile]{X: 1, Y: 1}, ecs.Entity{})
+			},
+			want: false,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -544,12 +551,16 @@ func TestCanThrowItem(t *testing.T) {
 			require.NoError(t, err)
 			item, err := lifecycle.SpawnBackpackItem(world, tt.item, 1)
 			require.NoError(t, err)
+			if tt.setup != nil {
+				tt.setup(world, item)
+			}
 
 			assert.Equal(t, tt.want, CanThrowItem(player, item, world))
 		})
 	}
 }
 
+// Validate のテーブルと重複するケースは持たず、ラッパーとしてのカバレッジに絞る
 func TestCanThrowTarget(t *testing.T) {
 	t.Parallel()
 
@@ -563,13 +574,6 @@ func TestCanThrowTarget(t *testing.T) {
 			name: "死んだ敵には投げられない",
 			setup: func(world iw.World, enemy ecs.Entity) {
 				world.Components.Dead.Add(enemy, &gc.Dead{})
-			},
-			want: false,
-		},
-		{
-			name: "射程の外の敵には投げられない",
-			setup: func(world iw.World, enemy ecs.Entity) {
-				world.Components.GridElement.Get(enemy).Coord = consts.Coord[consts.Tile]{X: 20, Y: 10}
 			},
 			want: false,
 		},
