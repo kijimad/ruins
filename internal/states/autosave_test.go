@@ -25,37 +25,38 @@ func countAutoSaves(t *testing.T, sm *save.SerializationManager) int {
 	return len(list)
 }
 
-func TestAutoSave_ファイルを書く(t *testing.T) {
+func TestAutoSaveJob_ファイルを書く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	world.Resources.Config.DisableAutoSave = false
 	m := newTempManager(t)
 
-	require.NoError(t, autoSave(world, m))
+	job, err := autoSaveJob(world, m)
+	require.NoError(t, err)
+	require.NoError(t, job.Run())
 
 	assert.Equal(t, 1, countAutoSaves(t, m), "オートセーブファイルが1つできる")
 }
 
-func TestAutoSave_セーブ無効なら保存しない(t *testing.T) {
+func TestAutoSaveEnabled(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	world.Resources.Config.SaveLoadEnabled = false
-	world.Resources.Config.DisableAutoSave = false
-	m := newTempManager(t)
 
-	require.NoError(t, autoSave(world, m))
-
-	assert.Equal(t, 0, countAutoSaves(t, m), "セーブ無効では保存しない")
-}
-
-func TestAutoSave_再生時は保存しない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	world.Resources.Config.SaveLoadEnabled = true
-	world.Resources.Config.DisableAutoSave = true
-	m := newTempManager(t)
-
-	require.NoError(t, autoSave(world, m))
-
-	assert.Equal(t, 0, countAutoSaves(t, m), "再生では保存しない")
+	tests := []struct {
+		name            string
+		saveLoadEnabled bool
+		disableAutoSave bool
+		want            bool
+	}{
+		{name: "セーブが有効でオートセーブを切っていなければ保存する", saveLoadEnabled: true, disableAutoSave: false, want: true},
+		{name: "セーブ無効なら保存しない", saveLoadEnabled: false, disableAutoSave: false, want: false},
+		{name: "再生時はオートセーブを切るので保存しない", saveLoadEnabled: true, disableAutoSave: true, want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			world.Resources.Config.SaveLoadEnabled = tt.saveLoadEnabled
+			world.Resources.Config.DisableAutoSave = tt.disableAutoSave
+			assert.Equal(t, tt.want, autoSaveEnabled(world))
+		})
+	}
 }

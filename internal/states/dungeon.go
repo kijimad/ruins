@@ -123,11 +123,14 @@ func (st *DungeonState) OnStart(world w.World) error {
 		if err := st.driver.Start(world); err != nil {
 			return err
 		}
-		// 新規開始直後に最初の復帰点を作る。ロード復帰では newGame が nil なので保存しない
-		if st.newGame != nil {
-			if err := autoSave(world, nil); err != nil {
+		// 新規開始直後に最初の復帰点を作る。ロード復帰では newGame が nil なので保存しない。
+		// 保存は Update で手順を進め、ワールドに触らない段のあいだは待ちの表示のスピナーを回す
+		if st.newGame != nil && autoSaveEnabled(world) {
+			job, err := autoSaveJob(world, nil)
+			if err != nil {
 				return err
 			}
+			st.saveJob = job
 		}
 		return nil
 	}
@@ -213,6 +216,10 @@ func (st *DungeonState) checkPlayerDeath(world w.World) bool {
 // Update はゲームステートの更新処理を行う
 func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
 	if st.saveJob != nil {
+		// 保存のあいだはターンを進めないが、視界と画面は保つ。新規開始の直後でも地図を描ける
+		if err := runUpdaters(world, &gs.VisionSystem{}, &gs.CameraSystem{}, &gs.HUDRenderingSystem{}); err != nil {
+			return es.Transition[w.World]{}, err
+		}
 		st.saveJob.Step()
 		if st.saveJob.Done() {
 			err := st.saveJob.Err()

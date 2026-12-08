@@ -14,8 +14,8 @@ import (
 
 // LoadingState は待ちの画面を描いてから重い処理を行い、次のステートへ切り替える。
 // Ebiten は更新と描画を交互に呼ぶので、処理のあいだは直前に描いた待ちの画面が残り、止まって見えない。
-// 手順の列 job を持つときは1回の更新で1段ずつ進め、そのあいだスピナーを描く。保存と読み込みは段ごとの重さがまちまちで、
-// 進み具合を数えられないので、バーでなくスピナーで出す
+// 手順の列 job を持つときは更新ごとに手順を進める。どちらの場合もスピナーを描く。重い処理は段ごとの重さがまちまちで、
+// 進み具合を数えられないので、バーでなくスピナーで出す。重い処理が1回の更新で走るあいだはスピナーも止まる
 type LoadingState struct {
 	es.BaseState[w.World]
 	label i18n.Msgid
@@ -64,17 +64,15 @@ func (st *LoadingState) Update(_ w.World) (es.Transition[w.World], error) {
 	return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{st.next}}, nil
 }
 
-// Draw は待ちの文字を画面の中央に描き、手順を持つなら下にスピナーを描く
+// Draw は待ちの文字を画面の中央に描き、下にスピナーを描く
 func (st *LoadingState) Draw(world w.World, screen *ebiten.Image) error {
 	screen.Fill(theme.ScreenBackground)
 	face := world.Resources.UIResources.Text.BodyFace
 	b := screen.Bounds()
 	label := menuframe.CenteredLine(query.T(world, st.label), face, theme.TextPrimary, b)
 	label.Draw(uicore.NewEbitenCanvas(screen))
-	if st.job != nil {
-		_, th := uicore.MeasureText(query.T(world, st.label), face)
-		drawWaitProgress(world, screen, waitSpinner{}, b.Dx()/2, (b.Dy()+th)/2+waitGap)
-	}
+	_, th := uicore.MeasureText(query.T(world, st.label), face)
+	drawWaitProgress(world, screen, waitSpinner{}, b.Dx()/2, (b.Dy()+th)/2+waitGap)
 	st.drawn = true
 	return nil
 }
