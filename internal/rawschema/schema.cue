@@ -360,11 +360,6 @@ import (
 	// 街路の両側の歩道。省くと歩道を描かず、街路の幅を全て street で塗る
 	sidewalk?: #Sidewalk
 
-	// 歩道に散らす飾りの置物と重み。歩道を描く区域でだけ置く。省けば飾らない
-	streetDecor?: [...#StreetDecor]
-	// 歩道のマスのうち、飾りを置く割合
-	streetDecorDensity?: #StreetDecorDensity
-
 	// 車道の中央線のタイル。省くと線を引かない
 	centerLine?: #StreetCenterLine
 	if centerLine != _|_ {
@@ -392,20 +387,6 @@ import (
 	// 回せない部屋の絵の施設も北の湖へは向けられる
 	shore?: bool
 }
-
-// 歩道に散らす飾りの置物1つ
-#StreetDecor: {
-	prop!:    #EntityID
-	prop_ref: _propIDs[prop] @rawgen(-)
-	// 抽選の重み
-	weight!: #StreetDecorWeight
-}
-
-// 歩道の飾りの抽選の重み
-#StreetDecorWeight: int & >=1
-
-// 歩道のマスのうち飾りを置く割合
-#StreetDecorDensity: number & >=0 & <=1
 
 // 区域でない地物の置き方。南北に spacing チャンクの枠ごとに1つの当選を置き、隣の枠の当選と separation チャンク以上離す。
 // 集落は spacing を枠の行数にだけ使い、置く所は道の計画が決める

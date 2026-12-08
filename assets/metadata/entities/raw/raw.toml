@@ -1601,7 +1601,6 @@
   separation = 2
   spacing = 6
   street = "asphalt"
-  streetDecorDensity = 0.02
   streetEnemies = "2d4"
   verge = "grass_green"
   [districts.centerLine]
@@ -1625,22 +1624,6 @@
     w = 3
     weight = 1
 
-  [[districts.streetDecor]]
-    prop = "construction_sign"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "crate"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "wreck_debris"
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "bollard"
-    weight = 2
-
 [[districts]]
   fence = "fence"
   id = "lab_campus"
@@ -1650,7 +1633,6 @@
   separation = 4
   spacing = 12
   street = "asphalt"
-  streetDecorDensity = 0.02
   streetEnemies = "1d6"
   verge = "grass_green"
   [districts.centerLine]
@@ -1683,22 +1665,6 @@
     w = 7
     weight = 1
 
-  [[districts.streetDecor]]
-    prop = "construction_sign"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "crate"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "wreck_debris"
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "bollard"
-    weight = 2
-
 [[districts]]
   fence = "fence"
   id = "military_base"
@@ -1708,7 +1674,6 @@
   separation = 4
   spacing = 12
   street = "asphalt"
-  streetDecorDensity = 0.02
   streetEnemies = "2d4"
   verge = "grass_green"
   [districts.centerLine]
@@ -1741,22 +1706,6 @@
     w = 7
     weight = 1
 
-  [[districts.streetDecor]]
-    prop = "construction_sign"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "crate"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "wreck_debris"
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "bollard"
-    weight = 2
-
 [[districts]]
   fence = "fence"
   id = "power_plant"
@@ -1766,7 +1715,6 @@
   separation = 4
   spacing = 13
   street = "asphalt"
-  streetDecorDensity = 0.03
   streetEnemies = "1d6"
   [districts.centerLine]
     east = "asphalt_line_east"
@@ -1791,22 +1739,6 @@
   [[districts.sizes]]
     h = 5
     w = 6
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "pallet"
-    weight = 3
-
-  [[districts.streetDecor]]
-    prop = "wooden_crate"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "wreck_debris"
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "construction_sign"
     weight = 1
 
 [[districts]]
@@ -2050,7 +1982,6 @@
   separation = 2
   spacing = 11
   street = "asphalt"
-  streetDecorDensity = 0.03
   streetEnemies = "1d6"
   verge = "grass_green"
   [districts.centerLine]
@@ -2079,22 +2010,6 @@
     w = 4
     weight = 1
 
-  [[districts.streetDecor]]
-    prop = "pallet"
-    weight = 3
-
-  [[districts.streetDecor]]
-    prop = "wooden_crate"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "wreck_debris"
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "construction_sign"
-    weight = 1
-
 [[districts]]
   fence = "fence"
   id = "oil_terminal"
@@ -2104,7 +2019,6 @@
   separation = 2
   spacing = 11
   street = "asphalt"
-  streetDecorDensity = 0.03
   streetEnemies = "1d4"
   verge = "grass_green"
   [districts.centerLine]
@@ -2131,22 +2045,6 @@
   [[districts.sizes]]
     h = 2
     w = 3
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "pallet"
-    weight = 3
-
-  [[districts.streetDecor]]
-    prop = "wooden_crate"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "wreck_debris"
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "construction_sign"
     weight = 1
 
 [[districts]]
@@ -2214,7 +2112,6 @@
   separation = 2
   spacing = 12
   street = "asphalt"
-  streetDecorDensity = 0.02
   streetEnemies = "1d4"
   verge = "grass_green"
   [districts.centerLine]
@@ -2238,22 +2135,6 @@
     w = 3
     weight = 1
 
-  [[districts.streetDecor]]
-    prop = "construction_sign"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "crate"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "wreck_debris"
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "bollard"
-    weight = 2
-
 [[districts]]
   fence = "fence"
   id = "prison"
@@ -2263,7 +2144,6 @@
   separation = 2
   spacing = 13
   street = "asphalt"
-  streetDecorDensity = 0.02
   streetEnemies = "2d3"
   verge = "grass_green"
   [districts.centerLine]
@@ -2287,22 +2167,6 @@
     w = 3
     weight = 1
 
-  [[districts.streetDecor]]
-    prop = "construction_sign"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "crate"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "wreck_debris"
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "bollard"
-    weight = 2
-
 [[districts]]
   fence = "fence"
   id = "observatory"
@@ -2312,7 +2176,6 @@
   separation = 2
   spacing = 9
   street = "asphalt"
-  streetDecorDensity = 0.02
   streetEnemies = "1d6"
   verge = "grass_green"
   [districts.centerLine]
@@ -2340,22 +2203,6 @@
     h = 2
     w = 3
     weight = 1
-
-  [[districts.streetDecor]]
-    prop = "construction_sign"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "crate"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "wreck_debris"
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "bollard"
-    weight = 2
 
 [[districts]]
   id = "ice_field"
@@ -2450,7 +2297,6 @@
   separation = 2
   spacing = 7
   street = "asphalt"
-  streetDecorDensity = 0.03
   streetEnemies = "1d4"
   streetLayout = "connected"
   [districts.centerLine]
@@ -2487,26 +2333,6 @@
     h = 5
     w = 5
     weight = 1
-
-  [[districts.streetDecor]]
-    prop = "vending_machine"
-    weight = 2
-
-  [[districts.streetDecor]]
-    prop = "bench"
-    weight = 3
-
-  [[districts.streetDecor]]
-    prop = "construction_sign"
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "fallen_signboard"
-    weight = 1
-
-  [[districts.streetDecor]]
-    prop = "bollard"
-    weight = 2
 
 [[doorSteps]]
   chance = 0.8
