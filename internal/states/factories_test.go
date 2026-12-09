@@ -117,13 +117,16 @@ func TestHasStock_在庫を持つmemberだけが店を開く(t *testing.T) {
 func TestNewGameState_非同期ステップで世界を生成してから地上へ入れ替える(t *testing.T) {
 	t.Parallel()
 
-	world := testutil.InitTestWorld(t)
+	world := testutil.InitTestWorld(t, testutil.WithUI())
 	st, err := newGameState(world)()
 	require.NoError(t, err)
-	require.NoError(t, st.Draw(world, ebiten.NewImage(960, 720)))
+	require.NoError(t, st.OnStart(world))
+	screen := ebiten.NewImage(960, 720)
 
+	// 生成のあいだも毎フレーム描き、待ちの画面が生成と同時に ECS を触らないことを -race で確かめる。-race では生成に約40秒かかる
 	var tr es.Transition[w.World]
-	for deadline := time.Now().Add(60 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
+	for deadline := time.Now().Add(120 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
+		require.NoError(t, st.Draw(world, screen))
 		tr, err = st.Update(world)
 		require.NoError(t, err)
 		if tr.Type != es.TransNone {

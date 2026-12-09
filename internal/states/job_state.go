@@ -22,6 +22,8 @@ type JobState struct {
 	then  func(err error) (es.Transition[w.World], error)
 	drawn bool
 	clock waitClock
+	// text は label を訳した文言。訳すときに ECS の言語の設定を読むので、非同期ステップを始める前の OnStart で1回だけ作る
+	text string
 }
 
 // NewJobState は label の画面で job を1ステップずつ進め、終えたら then に job の error を渡して次の遷移を決めるステートを作る。
@@ -38,8 +40,11 @@ func (st *JobState) OnPause(_ w.World) error { return nil }
 // OnResume はステートが再開される際に呼ばれる
 func (st *JobState) OnResume(_ w.World) error { return nil }
 
-// OnStart はステートが開始される際に呼ばれる
-func (st *JobState) OnStart(_ w.World) error { return nil }
+// OnStart は待ちの文言を訳す
+func (st *JobState) OnStart(world w.World) error {
+	st.text = query.T(world, st.label)
+	return nil
+}
 
 // OnStop はステートが停止される際に呼ばれる
 func (st *JobState) OnStop(_ w.World) error { return nil }
@@ -56,11 +61,11 @@ func (st *JobState) Update(_ w.World) (es.Transition[w.World], error) {
 	return st.then(err)
 }
 
-// Draw は待ちの文言を画面の右下に描く
+// Draw は待ちの文言を画面の右下に描く。非同期ステップがワールドを触るあいだも呼ぶので、ECS に触らない
 func (st *JobState) Draw(world w.World, screen *ebiten.Image) error {
 	if wt := newWait(world); wt != nil {
 		b := screen.Bounds()
-		wt.DrawBadge(uicore.NewEbitenCanvas(screen), query.T(world, st.label), st.clock.elapsed(animationNow(world), st.drawn), image.Pt(b.Dx(), b.Dy()))
+		wt.DrawBadge(uicore.NewEbitenCanvas(screen), st.text, st.clock.elapsed(animationNow(world), st.drawn), image.Pt(b.Dx(), b.Dy()))
 	}
 	st.drawn = true
 	return nil
