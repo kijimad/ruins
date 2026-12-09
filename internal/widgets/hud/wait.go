@@ -57,10 +57,10 @@ func (wt *Wait) DrawBadge(cv uicore.Canvas, label string, tick int64, corner ima
 	txt.Draw(cv)
 }
 
-// trailingDots は文言の末尾に付ける点を返す。1つから3つへ増えて1つに戻る。tick が0なら3つにし、動かさない設定でも省略だと分かる。
+// trailingDots は文言の末尾に付ける点を返す。無しから3つへ増えて無しに戻る。
 // 文言の位置は点が3つのときの幅で決めるので、点が増えても文言は動かない
 func trailingDots(tick int64) string {
-	return strings.Repeat(".", int((tick/dotStepFrames+2)%3)+1)
+	return strings.Repeat(".", int(tick/dotStepFrames%4))
 }
 
 // label は縁取りした白い文言を作る
