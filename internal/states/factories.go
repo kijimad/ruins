@@ -105,8 +105,8 @@ func newGameOverworldState(world w.World, driver *overworld.Driver) es.StateFact
 	}
 }
 
-// newGameState は世界を生成中の画面で地上を裏で生成し、終えたら新規開始の地上へ入れ替えるステートの作り方。
-// 生成のあいだ積まれているのは ECS に触らない待ちの画面だけなので、裏の生成と同時に ECS を触るものは無い
+// newGameState は世界を生成中の画面で地上を段のゴルーチンで生成し、終えたら新規開始の地上へ入れ替えるステートの作り方。
+// 生成のあいだ積まれているのは ECS に触らない待ちの画面だけなので、ゲームループのゴルーチンは生成と同時に ECS を触らない
 func newGameState(world w.World) es.StateFactory[w.World] {
 	driver := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
 		RunSeed: world.Resources.Config.RNG.Uint64(),
