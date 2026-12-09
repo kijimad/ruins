@@ -403,7 +403,7 @@ func (st *DungeonState) sleepConfirmChoices(world w.World) (string, []Choice) {
 					return es.Transition[w.World]{}, err
 				}
 				// 入眠は Validate 済みのチェックポイントなので保存する
-				if slept && autoSaveEnabled(world) {
+				if cfg := world.Resources.Config; slept && cfg.SaveLoadEnabled && !cfg.DisableAutoSave {
 					return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{autoSaveState(world)}}, nil
 				}
 				return es.Transition[w.World]{Type: es.TransPop}, nil
