@@ -8,8 +8,8 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// progressReporter は進み具合を Progress でなく自分で決める作業が満たす。
-// 決まった量を注ぐのでなく、ほかの値が尽きると終わる作業がこれを使う
+// progressReporter はバーの割合を自分で返す作業が満たす。多くの作業は毎ターン Progress を溜め、Max に達すると終わるので、
+// 割合は Progress の溜まり具合で足りる。眠りは疲労が抜けきると終わり、Progress が終わりまでの距離を表さないので、これで割合を返す
 type progressReporter interface {
 	progress(comp *gc.Activity, actor ecs.Entity, world w.World) float64
 }
