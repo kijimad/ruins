@@ -149,15 +149,27 @@ func TestFacilityCellFree_壁のマスには装着できない(t *testing.T) {
 	assert.False(t, FacilityCellFree(world, cube, coord), "壁のマスは空間索引で塞がっている")
 }
 
-func TestFacilityCellFree_別マスのpropは空き判定を妨げない(t *testing.T) {
+func TestFacilityCellFree_propは対象マスにあるときだけ塞ぐ(t *testing.T) {
 	t.Parallel()
-	world, cube := deployedCubeWithPlayer(t)
-	// 対象マスとは別の場所にpropを置く。走査が対象外のpropを読み飛ばして空き判定へ進むことを確かめる
-	_, err := SpawnProp(world, "carpet", 12, 11)
-	require.NoError(t, err)
-	query.InvalidateSpatialIndex(world)
+	tests := []struct {
+		name string
+		prop consts.Coord[consts.Tile]
+		want bool
+	}{
+		{name: "対象マスのpropは塞ぐ", prop: consts.Coord[consts.Tile]{X: 11, Y: 10}, want: false},
+		{name: "別マスのpropは塞がない", prop: consts.Coord[consts.Tile]{X: 12, Y: 11}, want: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world, cube := deployedCubeWithPlayer(t)
+			_, err := SpawnProp(world, "carpet", tt.prop.X, tt.prop.Y)
+			require.NoError(t, err)
+			query.InvalidateSpatialIndex(world)
 
-	assert.True(t, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 11, Y: 10}), "別マスのpropは対象マスを塞がない")
+			assert.Equal(t, tt.want, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 11, Y: 10}))
+		})
+	}
 }
 
 func TestRemoveFacility(t *testing.T) {
