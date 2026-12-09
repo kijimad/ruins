@@ -3,6 +3,7 @@ package states
 import (
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -477,4 +478,18 @@ func TestDungeonBindings_ヘルプとデバッグのSlash共有(t *testing.T) {
 		assert.True(t, ok)
 		assert.Equal(t, ActionOpenDebugMenu, action)
 	})
+}
+
+func TestTickPlayTime_2回目から前回からの経過を足す(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	pt := query.GetPlayTime(world)
+	require.NotNil(t, pt)
+
+	tickPlayTime(world)
+	assert.Zero(t, pt.Elapsed(), "初回は起点を置くだけ")
+	time.Sleep(time.Millisecond)
+	tickPlayTime(world)
+	assert.Positive(t, pt.Elapsed())
 }

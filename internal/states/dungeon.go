@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"runtime/trace"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -109,13 +110,14 @@ func (st *DungeonState) OnStart(world w.World) error {
 	query.GetVisionState(world).RequestUpdate()
 
 	// Seamless なオーバーワールドは帯ドライバを構成して委譲する。帯固有のロジックは
-	// overworld.Driver に閉じ込め、DungeonState はここで開始を委譲するだけにする
+	// overworld.Driver に閉じ込め、DungeonState はここで開始を委譲するだけにする。
+	// 新規開始の画面が生成を終えたドライバを渡したときは、そのまま使う
 	if st.isSeamless() {
-		st.driver = overworld.NewDriver(st.planner, st.overworldDefinition, st.newGame)
-		if err := st.driver.Start(world); err != nil {
-			return err
+		if st.driver != nil {
+			return nil
 		}
-		return nil
+		st.driver = overworld.NewDriver(st.planner, st.overworldDefinition, st.newGame)
+		return st.driver.Start(world)
 	}
 
 	// 進入先の遺跡定義名を決める。State に明示指定があればそれを使い、無ければ現ステージ、
@@ -196,8 +198,16 @@ func (st *DungeonState) checkPlayerDeath(world w.World) bool {
 	return playerDead
 }
 
+// tickPlayTime は累積プレイ実時間を進める。プレイ中の画面の更新でだけ数えるので、ゲームループの外枠は ECS に触らず、
+// 裏の生成と同時にワールドを触らない。上に画面を重ねたあいだの分は、次に進めたときに前回からの経過として足される
+func tickPlayTime(world w.World) {
+	query.GetPlayTime(world).Tick(time.Now())
+}
+
 // Update はゲームステートの更新処理を行う
 func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
+	tickPlayTime(world)
+
 	// カメラのポインタ操作は3Dへ委譲する。キー操作は束縛表を通して DoAction に届く
 	st.three.update(world)
 

@@ -2,11 +2,15 @@ package states
 
 import (
 	"testing"
+	"time"
 
+	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
+	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -108,4 +112,32 @@ func TestHasStock_在庫を持つmemberだけが店を開く(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, []bool{true, false}, []bool{hasStock(world, merchant), hasStock(world, soldier)})
+}
+
+func TestNewGameState_裏で世界を生成してから地上へ入れ替える(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	st, err := newGameState(world)()
+	require.NoError(t, err)
+	require.NoError(t, st.Draw(world, ebiten.NewImage(960, 720)))
+
+	var tr es.Transition[w.World]
+	for deadline := time.Now().Add(60 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
+		tr, err = st.Update(world)
+		require.NoError(t, err)
+		if tr.Type != es.TransNone {
+			break
+		}
+	}
+	require.Equal(t, es.TransReplace, tr.Type)
+	require.NotEmpty(t, tr.NewStateFuncs)
+	next, err := tr.NewStateFuncs[0]()
+	require.NoError(t, err)
+	require.IsType(t, &DungeonState{}, next)
+	require.NoError(t, next.OnStart(world))
+
+	_, err = query.GetPlayerEntity(world)
+	require.NoError(t, err, "生成した地上にプレイヤーが居る")
+	assert.True(t, query.IsOnOverworld(world))
 }

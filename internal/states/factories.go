@@ -92,31 +92,35 @@ func NewDungeonState(depth int, opts ...DungeonStateOption) es.StateFactory[w.Wo
 	}
 }
 
-// newGameOverworldState は新規ゲーム開始用のオーバーワールド探索ステートを返す。
-// 街を含むオーバーワールドを RunSeed から決定的生成し、プレイヤーは街から始まる。
-// キャラ作成・デモ・デバッグ開始で共通に使い、開始点を1箇所に集約する。RunSeed は都度引く。
-// 帯形状はマスタ DungeonOverworld が持つので、プレイ固有の RunSeed だけを渡す。
-func newGameOverworldState(world w.World) es.StateFactory[w.World] {
-	base := NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
-		RunSeed: world.Resources.Config.RNG.Uint64(),
-	})
+// newGameOverworldState は、裏で生成を終えた帯ドライバ driver を持つ新規開始の地上の画面を作る。
+// 帯形状はマスタ DungeonOverworld が持つ
+func newGameOverworldState(world w.World, driver *overworld.Driver) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
-		state, err := base()
-		if err != nil {
-			return nil, err
-		}
-		if ds, ok := state.(*DungeonState); ok {
-			ds.showOpening = !world.Resources.Config.SkipOpening
-		}
-		return state, nil
+		return &DungeonState{
+			DefinitionName:      dungeon.DungeonOverworld.Name(),
+			planner:             mapplanner.PlannerTypeOverworldField,
+			overworldDefinition: dungeon.DungeonOverworld,
+			driver:              driver,
+			showOpening:         !world.Resources.Config.SkipOpening,
+		}, nil
 	}
 }
 
-// newGameState は世界を生成中の画面のあと、新規開始の地上へ入れ替えるステートの作り方。地図を作る重い処理は地上の OnStart で走る。
+// newGameState は世界を生成中の画面で地上を生成し、終えたら新規開始の地上へ入れ替えるステートの作り方。
+// 生成は裏のゴルーチンで走り、そのあいだも画面が回ってスピナーが動く。生成のあいだに積まれているのは
+// ワールドの ECS に触らない待ちの画面だけなので、生成と同時に ECS を触るものは無い。
+// 街を含むオーバーワールドを都度引く RunSeed から決定的生成し、プレイヤーは街から始まる。
 // オートセーブが有効なら、地上の上にセーブ中の画面を重ねて最初の復帰点を作る
 func newGameState(world w.World) es.StateFactory[w.World] {
-	return NewJobState("Generating world...", job.New(), func(error) (es.Transition[w.World], error) {
-		funcs := []es.StateFactory[w.World]{newGameOverworldState(world)}
+	driver := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
+		RunSeed: world.Resources.Config.RNG.Uint64(),
+	})
+	generate := job.InBackground(func() error { return driver.Start(world) })
+	return NewJobState("Generating world...", job.New(generate), func(err error) (es.Transition[w.World], error) {
+		if err != nil {
+			return es.Transition[w.World]{}, fmt.Errorf("generate world: %w", err)
+		}
+		funcs := []es.StateFactory[w.World]{newGameOverworldState(world, driver)}
 		if autoSaveEnabled(world) {
 			saving, err := autoSaveState(world)
 			if err != nil {
