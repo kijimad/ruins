@@ -514,7 +514,6 @@ func TestSerializationManager_AutoSave_保存に失敗するとエラー(t *test
 
 	err = manager.AutoSave(world)
 	require.ErrorIs(t, err, fs.ErrNotExist)
-	require.ErrorIs(t, err, errAutoSave)
 }
 
 // TestSerializationManager_GetSavePlayerName_プレイヤー名が空ならエラー は、

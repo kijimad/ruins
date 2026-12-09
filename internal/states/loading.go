@@ -48,11 +48,11 @@ func (st *LoadingState) Update(_ w.World) (es.Transition[w.World], error) {
 	if !st.drawn {
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	}
-	if !st.job.Done() {
-		st.job.Step()
+	done, err := st.job.Step()
+	if !done {
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	}
-	return st.then(st.job.Err())
+	return st.then(err)
 }
 
 // Draw は待ちの文字とスピナーを、窓を作らず画面の右下に直に描く。後ろに重なる画面は塗らずに見せる

@@ -35,8 +35,6 @@ var (
 	errPlayerNameNotFound = errors.New("player name not found in save data")
 	// errSaveNotObject はセーブデータの先頭が JSON のオブジェクトでないときに返す
 	errSaveNotObject = errors.New("save data is not a JSON object")
-	// errAutoSave はオートセーブの保存に失敗したときに返す
-	errAutoSave = errors.New("failed to auto save")
 	// errNoSingleton は復元データにシングルトンが無いときに返す
 	errNoSingleton = errors.New("restored data has no singleton entity that holds Dungeon")
 	// errInvalidStageKey は復元したステージキーが不正なときに返す
@@ -393,19 +391,13 @@ func (sm *SerializationManager) AutoSave(world w.World) error {
 // AutoSaveJob はオートセーブの手順の列を返す。保存の手順に、古いオートセーブを消す手順を足す
 func (sm *SerializationManager) AutoSaveJob(world w.World) *job.Job {
 	slotName := fmt.Sprintf("%s%d", autoSavePrefix, time.Now().UnixNano())
-	wrap := func(err error) error { return fmt.Errorf("%w: %w", errAutoSave, err) }
-	saves := sm.saveSteps(world, slotName)
-	steps := make([]job.Step, 0, len(saves)+1)
-	for _, s := range saves {
-		steps = append(steps, s.WrapErr(wrap))
-	}
-	steps = append(steps, job.InBackground(func() error {
+	rotate := job.InBackground(func() error {
 		if err := sm.rotateAutoSaves(); err != nil {
 			return fmt.Errorf("failed to delete old auto save: %w", err)
 		}
 		return nil
-	}))
-	return job.New(steps...)
+	})
+	return job.New(append(sm.saveSteps(world, slotName), rotate)...)
 }
 
 // rotateAutoSaves はオートセーブを最大件数まで削減する。

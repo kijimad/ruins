@@ -17,13 +17,22 @@ func TestJob_Step_ワールドに触る段はその場で1段ずつ進む(t *tes
 		OnMain(func() error { ran = append(ran, 1); return nil }),
 		OnMain(func() error { ran = append(ran, 2); return nil }),
 	)
-	job.Step()
+	done, err := job.Step()
+	require.NoError(t, err)
+	assert.False(t, done)
 	assert.Equal(t, []int{1}, ran)
-	assert.False(t, job.Done())
-	job.Step()
+	done, err = job.Step()
+	require.NoError(t, err)
+	assert.True(t, done)
 	assert.Equal(t, []int{1, 2}, ran)
-	assert.True(t, job.Done())
-	require.NoError(t, job.Err())
+}
+
+func TestJob_Step_段が無ければ終わっている(t *testing.T) {
+	t.Parallel()
+
+	done, err := New().Step()
+	require.NoError(t, err)
+	assert.True(t, done)
 }
 
 func TestJob_Step_裏の段は終わるまで次へ進まない(t *testing.T) {
@@ -31,15 +40,17 @@ func TestJob_Step_裏の段は終わるまで次へ進まない(t *testing.T) {
 
 	release := make(chan struct{})
 	job := New(InBackground(func() error { <-release; return nil }))
-	job.Step()
-	job.Step()
-	assert.False(t, job.Done(), "裏の段が終わるまでは Step を呼んでも進まない")
+	_, err := job.Step()
+	require.NoError(t, err)
+	done, err := job.Step()
+	require.NoError(t, err)
+	assert.False(t, done, "裏の段が終わるまでは Step を呼んでも進まない")
 	close(release)
-	assert.Eventually(t, func() bool { job.Step(); return job.Done() }, 5*time.Second, time.Millisecond)
-	require.NoError(t, job.Err())
+	assert.Eventually(t, func() bool { done, err = job.Step(); return done }, 5*time.Second, time.Millisecond)
+	require.NoError(t, err)
 }
 
-func TestJob_Step_失敗したら残りを飛ばして失敗を覚える(t *testing.T) {
+func TestJob_Step_失敗したら残りを飛ばして失敗を返し続ける(t *testing.T) {
 	t.Parallel()
 
 	errBoom := errors.New("boom")
@@ -48,12 +59,14 @@ func TestJob_Step_失敗したら残りを飛ばして失敗を覚える(t *test
 		OnMain(func() error { return errBoom }),
 		OnMain(func() error { ran++; return nil }),
 	)
-	job.Step()
-	assert.True(t, job.Done())
-	require.ErrorIs(t, job.Err(), errBoom)
-	job.Step()
-	assert.Equal(t, 0, ran, "失敗のあとの手順は走らない")
+	done, err := job.Step()
+	assert.True(t, done)
+	require.ErrorIs(t, err, errBoom)
+	done, err = job.Step()
+	assert.True(t, done)
+	require.ErrorIs(t, err, errBoom)
 	require.ErrorIs(t, job.Run(), errBoom)
+	assert.Equal(t, 0, ran, "失敗のあとの手順は走らない")
 }
 
 func TestJob_Run_裏で走らせている段の終わりを待ってから残りを進める(t *testing.T) {
@@ -64,19 +77,8 @@ func TestJob_Run_裏で走らせている段の終わりを待ってから残り
 		InBackground(func() error { time.Sleep(10 * time.Millisecond); ran = append(ran, 1); return nil }),
 		OnMain(func() error { ran = append(ran, 2); return nil }),
 	)
-	job.Step()
+	_, err := job.Step()
+	require.NoError(t, err)
 	require.NoError(t, job.Run())
 	assert.Equal(t, []int{1, 2}, ran)
-}
-
-func TestStep_WrapErr_失敗したときだけ包む(t *testing.T) {
-	t.Parallel()
-
-	errBoom := errors.New("boom")
-	errWrap := errors.New("wrap")
-	wrap := func(err error) error { return errors.Join(errWrap, err) }
-	require.NoError(t, New(OnMain(func() error { return nil }).WrapErr(wrap)).Run())
-	err := New(InBackground(func() error { return errBoom }).WrapErr(wrap)).Run()
-	require.ErrorIs(t, err, errWrap)
-	require.ErrorIs(t, err, errBoom)
 }

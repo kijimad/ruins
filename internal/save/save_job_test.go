@@ -20,12 +20,12 @@ func TestSaveJob_LoadJob_1段ずつ進めても保存した地点を読める(t 
 	query.GetTurnState(saved).TurnNumber = 42
 
 	saveJob := sm.SaveJob(saved, "slot1")
-	assert.Eventually(t, func() bool { saveJob.Step(); return saveJob.Done() }, 30*time.Second, time.Millisecond)
-	require.NoError(t, saveJob.Err())
+	assert.Eventually(t, func() bool { done, stepErr := saveJob.Step(); err = stepErr; return done }, 30*time.Second, time.Millisecond)
+	require.NoError(t, err)
 
 	loaded := testutil.InitTestWorld(t)
 	loadJob := sm.LoadJob(loaded, "slot1")
-	assert.Eventually(t, func() bool { loadJob.Step(); return loadJob.Done() }, 30*time.Second, time.Millisecond)
-	require.NoError(t, loadJob.Err())
+	assert.Eventually(t, func() bool { done, stepErr := loadJob.Step(); err = stepErr; return done }, 30*time.Second, time.Millisecond)
+	require.NoError(t, err)
 	assert.Equal(t, consts.Turn(42), query.GetTurnState(loaded).TurnNumber)
 }

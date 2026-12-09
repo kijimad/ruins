@@ -15,8 +15,9 @@ import (
 func TestLoadingState_待ちの画面を描いてから手順を終えた遷移へ進む(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	ran := false
-	st, err := NewJobState("Loading...", job.New(job.OnMain(func() error { ran = true; return nil })), func(err error) (es.Transition[w.World], error) {
+	ran := 0
+	step := job.OnMain(func() error { ran++; return nil })
+	st, err := NewJobState("Loading...", job.New(step, step), func(err error) (es.Transition[w.World], error) {
 		require.NoError(t, err)
 		return es.Transition[w.World]{Type: es.TransPop}, nil
 	})()
@@ -29,15 +30,15 @@ func TestLoadingState_待ちの画面を描いてから手順を終えた遷移�
 		require.NoError(t, err)
 		before = append(before, tr.Type)
 	}
-	assert.False(t, ran, "描く前は手順を進めない")
+	assert.Equal(t, 0, ran, "描く前は手順を進めない")
 	require.NoError(t, st.Draw(world, ebiten.NewImage(960, 720)))
-	step, err := st.Update(world)
+	first, err := st.Update(world)
 	require.NoError(t, err)
-	done, err := st.Update(world)
+	last, err := st.Update(world)
 	require.NoError(t, err)
 
 	assert.Equal(t, []es.TransType{es.TransNone, es.TransNone, es.TransNone}, before, "描く前は切り替えない")
-	assert.True(t, ran)
-	assert.Equal(t, es.TransNone, step.Type, "手順を進めた更新では切り替えない")
-	assert.Equal(t, es.TransPop, done.Type, "手順を終えたら then の遷移へ進む")
+	assert.Equal(t, 2, ran)
+	assert.Equal(t, es.TransNone, first.Type, "手順が残っていれば切り替えない")
+	assert.Equal(t, es.TransPop, last.Type, "最後の手順を終えた更新で then の遷移へ進む")
 }
