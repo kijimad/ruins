@@ -126,13 +126,13 @@ func TestFacilityCellFree_退避中ステージのpropは障害物にしない(t
 	assert.True(t, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 11, Y: 10}))
 }
 
-func TestFacilityCellFree_空間索引を構築できないマップ未構築時は空きなしとみなす(t *testing.T) {
+func TestFacilityCellFree_マップの大きさが0だと空きなしとみなす(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: 0, TileHeight: 0}))
 	cube, err := SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 
-	assert.False(t, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 11, Y: 10}), "空間索引を構築できないときは安全側に倒して空きなしにする")
+	assert.False(t, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 11, Y: 10}), "マップの大きさが0のときは安全側に倒して空きなしにする")
 }
 
 func TestFacilityCellFree_壁のマスには装着できない(t *testing.T) {

@@ -632,9 +632,11 @@ func TestSpawnFieldLoot_存在しないアイテム名はエラーになる(t *t
 	err := SpawnFieldLoot(world, "存在しないアイテム", 1, 1, 1, rand.New(rand.NewPCG(1, 2)))
 
 	require.ErrorIs(t, err, ErrItemGeneration)
+	q := ecs.NewFilter2[gc.LocationOnField, gc.Item](world.ECS).Query()
+	assert.False(t, q.Next(), "生成に失敗したのでフィールドにアイテムは残らない")
 }
 
-func TestDoorRaw_RawIDを持たない扉は定義を持たない(t *testing.T) {
+func TestDoorRaw_RawIDを持たない実体は扉定義を持たない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	entity := world.ECS.NewEntity()
