@@ -618,22 +618,29 @@ func TestSpawnStorageLoot_存在しないアイテム名はエラーになる(t 
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	storage := world.ECS.NewEntity()
+	items := ecs.NewFilter1[gc.Item](world.ECS)
+	beforeQuery := items.Query()
+	before := beforeQuery.Count()
 
 	err := SpawnStorageLoot(world, "存在しないアイテム", 1, storage, rand.New(rand.NewPCG(1, 2)))
 
 	require.ErrorIs(t, err, ErrItemGeneration)
-	assert.Empty(t, query.GetStorageItems(world, storage), "生成に失敗したので収納は空のまま")
+	afterQuery := items.Query()
+	assert.Equal(t, before, afterQuery.Count(), "生成に失敗したのでアイテムの実体は増えない")
 }
 
 func TestSpawnFieldLoot_存在しないアイテム名はエラーになる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	items := ecs.NewFilter1[gc.Item](world.ECS)
+	beforeQuery := items.Query()
+	before := beforeQuery.Count()
 
 	err := SpawnFieldLoot(world, "存在しないアイテム", 1, 1, 1, rand.New(rand.NewPCG(1, 2)))
 
 	require.ErrorIs(t, err, ErrItemGeneration)
-	q := ecs.NewFilter2[gc.LocationOnField, gc.Item](world.ECS).Query()
-	assert.Zero(t, q.Count(), "生成に失敗したのでフィールドにアイテムは残らない")
+	afterQuery := items.Query()
+	assert.Equal(t, before, afterQuery.Count(), "生成に失敗したのでアイテムの実体は増えない")
 }
 
 func TestDoorRaw_RawIDを持たない実体は扉定義を持たない(t *testing.T) {

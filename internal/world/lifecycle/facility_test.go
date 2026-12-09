@@ -131,6 +131,7 @@ func TestFacilityCellFree_マップの大きさが0だと空きなしとみな�
 	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: 0, TileHeight: 0}))
 	cube, err := SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
+	require.Nil(t, query.GetSpatialIndex(world))
 
 	assert.False(t, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 11, Y: 10}), "マップの大きさが0のときは安全側に倒して空きなしにする")
 }
