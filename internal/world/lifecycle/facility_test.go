@@ -126,6 +126,39 @@ func TestFacilityCellFree_退避中ステージのpropは障害物にしない(t
 	assert.True(t, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 11, Y: 10}))
 }
 
+func TestFacilityCellFree_空間索引を構築できないマップ未構築時は空きなしとみなす(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: 0, TileHeight: 0}))
+	cube, err := SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
+
+	assert.False(t, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 11, Y: 10}), "空間索引を構築できないときは安全側に倒して空きなしにする")
+}
+
+func TestFacilityCellFree_壁のマスには装着できない(t *testing.T) {
+	t.Parallel()
+	world, cube := deployedCubeWithPlayer(t)
+	coord := consts.Coord[consts.Tile]{X: 11, Y: 10}
+	require.True(t, FacilityCellFree(world, cube, coord), "壁を置く前は空いているはず")
+
+	_, err := SpawnTile(world, consts.TileNameWall, coord.X, coord.Y, nil)
+	require.NoError(t, err)
+	query.InvalidateSpatialIndex(world)
+
+	assert.False(t, FacilityCellFree(world, cube, coord), "壁のマスは空間索引で塞がっている")
+}
+
+func TestFacilityCellFree_別マスのpropは空き判定を妨げない(t *testing.T) {
+	t.Parallel()
+	world, cube := deployedCubeWithPlayer(t)
+	// 対象マスとは別の場所にpropを置く。走査が対象外のpropを読み飛ばして空き判定へ進むことを確かめる
+	_, err := SpawnProp(world, "carpet", 12, 11)
+	require.NoError(t, err)
+	query.InvalidateSpatialIndex(world)
+
+	assert.True(t, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 11, Y: 10}), "別マスのpropは対象マスを塞がない")
+}
+
 func TestRemoveFacility(t *testing.T) {
 	t.Parallel()
 	world, cube := deployedCubeWithPlayer(t)
