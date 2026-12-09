@@ -28,7 +28,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 		wantErr error
 	}{
 		{name: "射程内の敵に投げられる", item: "stone"},
-		{name: "5 kg を超える物は投げられない", item: "deployable_bed", wantErr: errThrowTooHeavy},
+		{name: "重すぎる物は投げられない", item: "deployable_bed", wantErr: errThrowTooHeavy},
 		{
 			name: "バックパックから消えた物は投げられない",
 			item: "stone",
@@ -471,6 +471,18 @@ func TestExplode_閃光弾は範囲の者の目をくらませる(t *testing.T) 
 	assert.Equal(t, speed, query.CalculateSpeed(world, enemy), "頭の不調は速さを変えない")
 }
 
+func TestThrowBehavior_Validate_Paramsの型が違うとエラー(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	comp := &gc.Activity{BehaviorName: gc.BehaviorThrow}
+
+	err = (&ThrowBehavior{}).Validate(comp, player, world)
+	assert.ErrorIs(t, err, ErrParamsTypeMismatch)
+}
+
 func TestThrowBehavior_DoTurn_Paramsの型が違うとエラー(t *testing.T) {
 	t.Parallel()
 
@@ -542,7 +554,7 @@ func TestCanThrowItem(t *testing.T) {
 		want  bool
 	}{
 		{name: "狙いを問わず軽い物は投げられる", item: "stone", want: true},
-		{name: "5 kg を超える物は投げられない", item: "deployable_bed", want: false},
+		{name: "重すぎる物は投げられない", item: "deployable_bed", want: false},
 		{
 			name: "バックパックに無い物は投げられない",
 			item: "stone",
@@ -569,7 +581,7 @@ func TestCanThrowItem(t *testing.T) {
 	}
 }
 
-// Validate のテーブルと重複するケースは持たず、ラッパーとしてのカバレッジに絞る
+// 真偽への畳み込みだけを確かめる。偽になる理由は Validate の表が押さえる
 func TestCanThrowTarget(t *testing.T) {
 	t.Parallel()
 
