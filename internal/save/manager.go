@@ -135,7 +135,7 @@ func (sm *SerializationManager) SaveWorld(world w.World, slotName string) error 
 }
 
 // SaveJob はワールドをスロットへ保存する手順の列を返す。ワールドの JSON 化はワールドに触るのでその場で、
-// 検査値を付けた JSON 化・圧縮・書き込みはバイト列だけを扱うので裏で走らせる
+// 検査値を付けた JSON 化・圧縮・書き込みはバイト列だけを扱うので裏で実行する
 func (sm *SerializationManager) SaveJob(world w.World, slotName string) *job.Job {
 	return job.New(sm.saveSteps(world, slotName)...)
 }
@@ -208,7 +208,7 @@ func parseSave(data []byte) (*saveEnvelope, error) {
 // ark-serde の Deserialize はリセット済みワールドを要求し、途中で失敗しても巻き戻せない。
 // 先に probe を通し、成功したときだけ本番ワールドへ適用することで、ロード失敗時も
 // 本番ワールドを無傷で残し、呼び出し側がアプリを継続できるようにする。
-// 復元を2回走らせるコストは、ロードがゲーム開始時の1回きりの操作なので許容する
+// 復元を2回実行するコストは、ロードがゲーム開始時の1回きりの操作なので許容する
 func probeRestore(cfg *config.Config, env *saveEnvelope) error {
 	probe, err := w.InitWorld(&gc.Components{}, cfg)
 	if err != nil {
@@ -248,7 +248,7 @@ func (sm *SerializationManager) LoadWorld(world w.World, slotName string) error 
 }
 
 // LoadJob はスロットからワールドを復元する手順の列を返す。読んで展開・検査・probe での復元は本番のワールドに
-// 触らないので裏で走らせ、本番の復元だけをその場で行う。probe は本番と別のワールドなので並行しても本番に触らない
+// 触らないので裏で実行し、本番の復元だけをその場で行う。probe は本番と別のワールドなので並行しても本番に触らない
 func (sm *SerializationManager) LoadJob(world w.World, slotName string) *job.Job {
 	var data []byte
 	var env *saveEnvelope

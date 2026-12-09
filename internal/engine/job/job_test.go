@@ -66,10 +66,10 @@ func TestJob_Step_失敗したら残りを飛ばして失敗を返し続ける(t
 	assert.True(t, done)
 	require.ErrorIs(t, err, errBoom)
 	require.ErrorIs(t, job.Run(), errBoom)
-	assert.Equal(t, 0, ran, "失敗のあとの手順は走らない")
+	assert.Equal(t, 0, ran, "失敗のあとの手順は実行しない")
 }
 
-func TestJob_Run_裏で走らせている段の終わりを待ってから残りを進める(t *testing.T) {
+func TestJob_Run_裏で実行している段の終わりを待ってから残りを進める(t *testing.T) {
 	t.Parallel()
 
 	var ran []int
