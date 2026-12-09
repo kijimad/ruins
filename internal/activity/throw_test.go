@@ -24,7 +24,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 	tests := []struct {
 		name    string
 		item    string
-		setup   func(world iw.World, player, enemy, item ecs.Entity)
+		setup   func(t *testing.T, world iw.World, player, enemy, item ecs.Entity)
 		wantErr error
 	}{
 		{name: "射程内の敵に投げられる", item: "stone"},
@@ -32,15 +32,24 @@ func TestThrowBehavior_Validate(t *testing.T) {
 		{
 			name: "バックパックから消えた物は投げられない",
 			item: "stone",
-			setup: func(world iw.World, _, _, item ecs.Entity) {
+			setup: func(_ *testing.T, world iw.World, _, _, item ecs.Entity) {
 				lifecycle.MoveMembersToField(world, []ecs.Entity{item}, consts.Coord[consts.Tile]{X: 1, Y: 1}, ecs.Entity{})
+			},
+			wantErr: errThrowItemNotInBackpack,
+		},
+		{
+			name: "敵のバックパックにある物は投げられない",
+			item: "stone",
+			setup: func(t *testing.T, world iw.World, _, enemy, item ecs.Entity) {
+				t.Helper()
+				require.NoError(t, lifecycle.MoveToBackpack(world, item, enemy))
 			},
 			wantErr: errThrowItemNotInBackpack,
 		},
 		{
 			name: "射線が遮られると投げられない",
 			item: "stone",
-			setup: func(world iw.World, _, _, _ ecs.Entity) {
+			setup: func(_ *testing.T, world iw.World, _, _, _ ecs.Entity) {
 				wall := world.ECS.NewEntity()
 				world.Components.GridElement.Add(wall, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}})
 				world.Components.Tile.Add(wall, &gc.Tile{})
@@ -52,7 +61,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 		{
 			name: "死んだ敵には投げられない",
 			item: "stone",
-			setup: func(world iw.World, _, enemy, _ ecs.Entity) {
+			setup: func(_ *testing.T, world iw.World, _, enemy, _ ecs.Entity) {
 				world.Components.Dead.Add(enemy, &gc.Dead{})
 			},
 			wantErr: errThrowTargetInvalid,
@@ -60,7 +69,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 		{
 			name: "射程の外の敵には投げられない",
 			item: "stone",
-			setup: func(world iw.World, _, enemy, _ ecs.Entity) {
+			setup: func(_ *testing.T, world iw.World, _, enemy, _ ecs.Entity) {
 				world.Components.GridElement.Get(enemy).Coord = consts.Coord[consts.Tile]{X: 20, Y: 10}
 			},
 			wantErr: errThrowOutOfRange,
@@ -68,7 +77,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 		{
 			name: "死んだ攻撃者は投げられない",
 			item: "stone",
-			setup: func(world iw.World, player, _, _ ecs.Entity) {
+			setup: func(_ *testing.T, world iw.World, player, _, _ ecs.Entity) {
 				world.Components.Dead.Add(player, &gc.Dead{})
 			},
 			wantErr: ErrAttackerDead,
@@ -85,7 +94,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 			item, err := lifecycle.SpawnBackpackItem(world, tt.item, 1)
 			require.NoError(t, err)
 			if tt.setup != nil {
-				tt.setup(world, player, enemy, item)
+				tt.setup(t, world, player, enemy, item)
 			}
 			err = (&ThrowBehavior{}).Validate(NewThrowActivity(item, enemy), player, world)
 			if tt.wantErr == nil {
