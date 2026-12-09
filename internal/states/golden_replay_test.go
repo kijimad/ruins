@@ -537,7 +537,7 @@ var goldenCases = []struct {
 	{
 		name: "Loading",
 		build: func(w.World) ([]es.State[w.World], error) {
-			st, err := gs.NewJobState("Loading", job.New(), popAfterJob)()
+			st, err := gs.NewJobState("Loading", job.New(), func(error) (es.Transition[w.World], error) { return es.Transition[w.World]{Type: es.TransPop}, nil })()
 			return []es.State[w.World]{st}, err
 		},
 		steps: []replayStep{{shot: true}},
@@ -550,7 +550,7 @@ var goldenCases = []struct {
 			if err != nil {
 				return nil, err
 			}
-			st, err := gs.NewJobState("Saving", saveManager.SaveJob(world, "slot1"), popAfterJob)()
+			st, err := gs.NewJobState("Saving", saveManager.SaveJob(world, "slot1"), func(error) (es.Transition[w.World], error) { return es.Transition[w.World]{Type: es.TransPop}, nil })()
 			return []es.State[w.World]{&gs.DungeonState{
 				Depth:          1,
 				DefinitionName: dungeon.DebugID,
@@ -876,9 +876,4 @@ func TestGolden(t *testing.T) {
 			)
 		})
 	}
-}
-
-// popAfterJob は待ちの画面の golden でジョブを終えたあとの遷移。golden は描いた最初のフレームだけを撮るので使われない
-func popAfterJob(error) (es.Transition[w.World], error) {
-	return es.Transition[w.World]{Type: es.TransPop}, nil
 }
