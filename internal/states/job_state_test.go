@@ -1,11 +1,13 @@
 package states
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/engine/job"
 	es "github.com/kijimaD/ruins/internal/engine/states"
+	"github.com/kijimaD/ruins/internal/logger"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/stretchr/testify/assert"
@@ -41,4 +43,26 @@ func TestJobState_待ちの画面を描いてから手順を終えた遷移へ�
 	assert.Equal(t, 2, ran)
 	assert.Equal(t, es.TransNone, first.Type, "手順が残っていれば切り替えない")
 	assert.Equal(t, es.TransPop, last.Type, "最後の手順を終えた更新で then の遷移へ進む")
+}
+
+func TestFailedToNotice_待ちの画面を知らせに替える(t *testing.T) {
+	t.Parallel()
+
+	tr := failedToNotice(logger.CategorySave, "failed to save", errors.New("boom"), saveFailedNotice)
+	require.Equal(t, es.TransSwitch, tr.Type)
+	require.Len(t, tr.NewStateFuncs, 1)
+	next, err := tr.NewStateFuncs[0]()
+	require.NoError(t, err)
+	assert.IsType(t, &MessageState{}, next)
+}
+
+func TestFailedToMainMenu_知らせ付きのメインメニューへ替える(t *testing.T) {
+	t.Parallel()
+
+	tr := failedToMainMenu(logger.CategoryWorld, "failed to generate world", errors.New("boom"), "Could not generate the world.")
+	require.Equal(t, es.TransSwitch, tr.Type)
+	require.Len(t, tr.NewStateFuncs, 1)
+	next, err := tr.NewStateFuncs[0]()
+	require.NoError(t, err)
+	assert.Equal(t, &MainMenuState{notice: "Could not generate the world."}, next)
 }

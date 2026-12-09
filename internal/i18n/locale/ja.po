@@ -581,6 +581,12 @@ msgstr "実行可能なアクションがありません。"
 msgid "Could not load the save data."
 msgstr "セーブデータを読み込めませんでした。"
 
+msgid "Could not save the game."
+msgstr "セーブできませんでした。"
+
+msgid "Could not generate the world."
+msgstr "世界を生成できませんでした。"
+
 msgid "Save"
 msgstr "セーブ"
 

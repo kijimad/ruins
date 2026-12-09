@@ -107,7 +107,7 @@ func TestNewContinueState(t *testing.T) {
 		world := testutil.InitTestWorld(t, testutil.WithUI())
 		loading, err := NewContinueState(world, saveManager)()
 		require.NoError(t, err)
-		assert.Equal(t, &MainMenuState{loadFailed: true}, runLoading(t, world, loading))
+		assert.Equal(t, &MainMenuState{notice: loadFailedNotice}, runLoading(t, world, loading))
 	})
 }
 
@@ -170,7 +170,7 @@ func TestLoadSlotChoice_読めないセーブは読み込み中の画面のあ�
 	loading, err := tr.NewStateFuncs[0]()
 	require.NoError(t, err)
 	state := runLoading(t, world, loading)
-	assert.Equal(t, &MainMenuState{loadFailed: true}, state, "読めなかったことを知らせるメインメニュー")
+	assert.Equal(t, &MainMenuState{notice: loadFailedNotice}, state, "読めなかったことを知らせるメインメニュー")
 }
 
 // tamperSaves は dir の全てのセーブの版を書き換え、チェックサムを合わなくして読めなくする

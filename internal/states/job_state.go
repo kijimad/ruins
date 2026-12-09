@@ -7,6 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/job"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/kijimaD/ruins/internal/logger"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -62,4 +63,19 @@ func (st *JobState) Draw(world w.World, screen *ebiten.Image) error {
 	}
 	st.drawn = true
 	return nil
+}
+
+// failedToNotice は待ちの画面の手順の失敗をログに残し、待ちの画面を notice の知らせに替える遷移を返す。
+// 失敗でアプリを落とさず、知らせを閉じると待ちの画面の下へ戻る
+func failedToNotice(category logger.Category, msg string, err error, notice i18n.Msgid) es.Transition[w.World] {
+	logger.New(category).Error(msg, "error", err.Error())
+	return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newNoticeState(notice)}}
+}
+
+// failedToMainMenu は待ちの画面の手順の失敗をログに残し、notice を知らせるメインメニューへ入れ替える遷移を返す。
+// 待ちの画面の下に戻れる画面が無いときに使う
+func failedToMainMenu(category logger.Category, msg string, err error, notice i18n.Msgid) es.Transition[w.World] {
+	logger.New(category).Error(msg, "error", err.Error())
+	menu := func() (es.State[w.World], error) { return &MainMenuState{notice: notice}, nil }
+	return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{menu}}
 }

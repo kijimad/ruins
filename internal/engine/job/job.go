@@ -14,14 +14,15 @@ type Job struct {
 // Step は手順の1段。段を終えたかと失敗を返す。段は内側に進み具合を持つので、1つの列で1回だけ使う
 type Step func() (done bool, err error)
 
-// OnMain はワールドに触る段を作る。呼ばれたら、その場で最後まで実行する
+// OnMain は本体の流れで実行する段を作る。呼ばれたら、その場で最後まで実行する
 func OnMain(run func() error) Step {
 	return func() (bool, error) {
 		return true, run()
 	}
 }
 
-// InBackground はワールドに触らない段を作る。最初に呼ばれたとき裏のゴルーチンで実行し始め、以後は終わったかを確かめる
+// InBackground は裏のゴルーチンで実行する段を作る。最初に呼ばれたとき実行し始め、以後は終わったかを確かめる。
+// 段は、同じあいだに本体の流れが触るものに触らない。保存の段は自分のバイト列だけを触り、新規開始の生成は本体の流れが触らないワールドを触る
 func InBackground(run func() error) Step {
 	var result chan error
 	return func() (bool, error) {

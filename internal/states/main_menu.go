@@ -22,14 +22,17 @@ import (
 type MainMenuState struct {
 	es.BaseState[w.World]
 	screen *menuloop.Screen[w.World, MainMenuProps]
-	// loadFailed は、セーブを読めずにメインメニューへ戻ったことを表す。最初の更新で知らせのモーダルを重ねる
-	loadFailed bool
+	// notice は、失敗してメインメニューへ戻ったときに知らせる文言。最初の更新で知らせのモーダルを重ねる。空なら知らせない
+	notice i18n.Msgid
 }
 
 // NewMainMenuAfterLoadFailure は、セーブを読めなかったことをモーダルで知らせるメインメニューを作る
 func NewMainMenuAfterLoadFailure() (es.State[w.World], error) {
-	return &MainMenuState{loadFailed: true}, nil
+	return &MainMenuState{notice: loadFailedNotice}, nil
 }
+
+// loadFailedNotice はセーブを読めなかったときの知らせ
+const loadFailedNotice i18n.Msgid = "Could not load the save data."
 
 // State interface ================
 
@@ -46,18 +49,21 @@ func (st *MainMenuState) OnStart(_ w.World) error {
 func (st *MainMenuState) Update(world w.World) (es.Transition[w.World], error) {
 	// 知らせの下にメニューの項目を描くため、先に画面を組んでから知らせを積む。入力による遷移があれば先に通す
 	tr, err := st.screen.Update(world)
-	if err != nil || !st.loadFailed || tr.Type != es.TransNone {
+	if err != nil || st.notice == "" || tr.Type != es.TransNone {
 		return tr, err
 	}
-	st.loadFailed = false
-	return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{newLoadFailedMessageState}}, nil
+	notice := st.notice
+	st.notice = ""
+	return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{newNoticeState(notice)}}, nil
 }
 
-// newLoadFailedMessageState はセーブを読めなかったことを知らせるモーダルを作る
-func newLoadFailedMessageState() (es.State[w.World], error) {
-	return &MessageState{build: func(world w.World) *messagedata.MessageData {
-		return messagedata.NewSystemMessage(query.T(world, "Could not load the save data."))
-	}}, nil
+// newNoticeState は notice を知らせるモーダルを作る。閉じると下の画面へ戻る
+func newNoticeState(notice i18n.Msgid) es.StateFactory[w.World] {
+	return func() (es.State[w.World], error) {
+		return &MessageState{build: func(world w.World) *messagedata.MessageData {
+			return messagedata.NewSystemMessage(query.T(world, notice))
+		}}, nil
+	}
 }
 
 // Draw はスクリーンに描画する

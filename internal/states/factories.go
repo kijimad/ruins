@@ -114,7 +114,7 @@ func newGameState(world w.World) es.StateFactory[w.World] {
 	generate := job.InBackground(func() error { return driver.Start(world) })
 	return NewJobState("Generating world", job.New(generate), func(err error) (es.Transition[w.World], error) {
 		if err != nil {
-			return es.Transition[w.World]{}, fmt.Errorf("generate world: %w", err)
+			return failedToMainMenu(logger.CategoryWorld, "failed to generate world", err, "Could not generate the world."), nil
 		}
 		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{newGameOverworldState(world, driver)}}, nil
 	})
@@ -129,7 +129,7 @@ func NewContinueState(world w.World, saveManager *save.SerializationManager) es.
 				return &MainMenuState{}, nil
 			}
 			logger.New(logger.CategorySave).Error("failed to continue from the latest save", "error", err.Error())
-			return &MainMenuState{loadFailed: true}, nil
+			return NewMainMenuAfterLoadFailure()
 		}
 		return loadJobState(world, saveManager, latest)()
 	}
@@ -181,10 +181,10 @@ func NewSaveMenuState() (es.State[w.World], error) {
 				choices = append(choices, Choice{Label: label, Value: value, Indent: 1, Run: func(world w.World) (es.Transition[w.World], error) {
 					// メニューを残したまま保存し、終えたらスロットを読み直させて閉じる
 					return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewJobState("Saving", saveManager.SaveJob(world, slotName), func(err error) (es.Transition[w.World], error) {
-						if err != nil {
-							return es.Transition[w.World]{}, fmt.Errorf("save failed: %w", err)
-						}
 						choices = nil
+						if err != nil {
+							return failedToNotice(logger.CategorySave, "failed to save", err, saveFailedNotice), nil
+						}
 						return es.Transition[w.World]{Type: es.TransPop}, nil
 					})}}, nil
 				}})
@@ -262,11 +262,8 @@ func loadSlotChoice(world w.World, saveManager *save.SerializationManager, slotN
 func loadJobState(world w.World, saveManager *save.SerializationManager, slotName string) es.StateFactory[w.World] {
 	return NewJobState("Loading", saveManager.LoadJob(world, slotName), func(err error) (es.Transition[w.World], error) {
 		if err != nil {
-			// ロード失敗はアプリ全体を落とさない。復元は probe で確かめてから本番へ適用するので本番ワールドは
-			// 無傷なので、エラーはログに残し、読めなかったことを知らせるメインメニューへ戻る。
-			// ゲームループへ返すと main の log.Fatal まで波及してプロセスごと落ちてしまう
-			logger.New(logger.CategorySave).Error("failed to load save", "slot", slotName, "error", err.Error())
-			return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{NewMainMenuAfterLoadFailure}}, nil
+			// 復元は probe で確かめてから本番へ適用するので、失敗しても本番ワールドは無傷のまま
+			return failedToMainMenu(logger.CategorySave, "failed to load save "+slotName, err, loadFailedNotice), nil
 		}
 		// 復元済みの現在地から再生成せずに復帰する。どの画面で復帰するかは復元したワールドから決める
 		return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newResumeStateFactory(world)}}, nil
