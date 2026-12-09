@@ -633,7 +633,7 @@ func TestSpawnFieldLoot_存在しないアイテム名はエラーになる(t *t
 
 	require.ErrorIs(t, err, ErrItemGeneration)
 	q := ecs.NewFilter2[gc.LocationOnField, gc.Item](world.ECS).Query()
-	assert.False(t, q.Next(), "生成に失敗したのでフィールドにアイテムは残らない")
+	assert.Zero(t, q.Count(), "生成に失敗したのでフィールドにアイテムは残らない")
 }
 
 func TestDoorRaw_RawIDを持たない実体は扉定義を持たない(t *testing.T) {
@@ -646,15 +646,27 @@ func TestDoorRaw_RawIDを持たない実体は扉定義を持たない(t *testin
 	assert.False(t, ok, "RawID が無ければ raw の扉定義は引けない")
 }
 
-func TestDoorRaw_扉でないpropは定義を持たない(t *testing.T) {
+func TestDoorRaw_扉の定義を引けないrawIDはok偽(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	entity := world.ECS.NewEntity()
-	world.Components.RawID.Add(entity, &gc.RawID{ID: "carpet"})
+	tests := []struct {
+		name  string
+		rawID string
+	}{
+		{name: "扉の見た目定義を持たないprop", rawID: "carpet"},
+		{name: "propの表に無いid", rawID: "存在しないprop"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			entity := world.ECS.NewEntity()
+			world.Components.RawID.Add(entity, &gc.RawID{ID: tt.rawID})
 
-	_, ok := doorRaw(world, entity)
+			_, ok := doorRaw(world, entity)
 
-	assert.False(t, ok, "carpet は扉の見た目定義を持たないprop")
+			assert.False(t, ok)
+		})
+	}
 }
 
 func TestSpawnStorageItem_countが0以下だとエラーになる(t *testing.T) {
