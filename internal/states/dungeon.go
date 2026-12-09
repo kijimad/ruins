@@ -198,8 +198,7 @@ func (st *DungeonState) checkPlayerDeath(world w.World) bool {
 	return playerDead
 }
 
-// tickPlayTime は累積プレイ実時間を進める。プレイ中の画面の更新でだけ数えるので、ゲームループの外枠は ECS に触らず、
-// 裏の生成と同時にワールドを触らない。上に画面を重ねたあいだの分は、次に進めたときに前回からの経過として足される
+// tickPlayTime は累積プレイ実時間を進める。ゲームループの外枠で数えると新規開始の裏の生成と同時に ECS を触るので、プレイ中の画面で数える
 func tickPlayTime(world w.World) {
 	query.GetPlayTime(world).Tick(time.Now())
 }

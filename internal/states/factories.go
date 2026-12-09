@@ -92,8 +92,7 @@ func NewDungeonState(depth int, opts ...DungeonStateOption) es.StateFactory[w.Wo
 	}
 }
 
-// newGameOverworldState は、裏で生成を終えた帯ドライバ driver を持つ新規開始の地上の画面を作る。
-// 帯形状はマスタ DungeonOverworld が持つ
+// newGameOverworldState は、生成を終えた帯ドライバ driver を持つ新規開始の地上の画面を作る
 func newGameOverworldState(world w.World, driver *overworld.Driver) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return &DungeonState{
@@ -106,10 +105,8 @@ func newGameOverworldState(world w.World, driver *overworld.Driver) es.StateFact
 	}
 }
 
-// newGameState は世界を生成中の画面で地上を生成し、終えたら新規開始の地上へ入れ替えるステートの作り方。
-// 生成は裏のゴルーチンで走り、そのあいだも画面が回ってスピナーが動く。生成のあいだに積まれているのは
-// ワールドの ECS に触らない待ちの画面だけなので、生成と同時に ECS を触るものは無い。
-// 街を含むオーバーワールドを都度引く RunSeed から決定的生成し、プレイヤーは街から始まる
+// newGameState は世界を生成中の画面で地上を裏で生成し、終えたら新規開始の地上へ入れ替えるステートの作り方。
+// 生成のあいだ積まれているのは ECS に触らない待ちの画面だけなので、裏の生成と同時に ECS を触るものは無い
 func newGameState(world w.World) es.StateFactory[w.World] {
 	driver := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
 		RunSeed: world.Resources.Config.RNG.Uint64(),
@@ -123,8 +120,7 @@ func newGameState(world w.World) es.StateFactory[w.World] {
 	})
 }
 
-// NewContinueState は最新のセーブから続きを始めるステートの作り方。セーブが無いときはメインメニューを作る。
-// セーブがあれば読み込み中の画面で1段ずつ読み、読めないときは読めなかったことを知らせるメインメニューへ進む
+// NewContinueState は最新のセーブから続きを始めるステートの作り方。セーブが無いときはメインメニューを作る
 func NewContinueState(world w.World, saveManager *save.SerializationManager) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		latest, err := latestSave(saveManager)
@@ -183,7 +179,7 @@ func NewSaveMenuState() (es.State[w.World], error) {
 				slotName := fmt.Sprintf("slot%d", i)
 				label, value := formatSaveSlotLabel(world, saveManager, slotName)
 				choices = append(choices, Choice{Label: label, Value: value, Indent: 1, Run: func(world w.World) (es.Transition[w.World], error) {
-					// 保存は重いので、メニューの上にセーブ中の画面を重ねて1段ずつ進める。終えたらスロットを読み直させて閉じる
+					// メニューを残したまま保存し、終えたらスロットを読み直させて閉じる
 					return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewJobState("Saving...", saveManager.SaveJob(world, slotName), func(err error) (es.Transition[w.World], error) {
 						if err != nil {
 							return es.Transition[w.World]{}, fmt.Errorf("save failed: %w", err)

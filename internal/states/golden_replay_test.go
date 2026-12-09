@@ -542,7 +542,7 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
-	// Saving は地上に重ねたセーブ中の画面を固定する。後ろの地上を残し、右下にセーブ中とスピナーを出す。手順は進めないので保存先には書かない
+	// Saving は地上に重ねたセーブ中の画面を固定する。手順は進めないので保存先には書かない
 	{
 		name: "Saving",
 		build: func(world w.World) ([]es.State[w.World], error) {

@@ -13,8 +13,7 @@ import (
 )
 
 // JobState は待ちの画面を描いてから、手順の列 job を更新ごとに1段ずつ進め、終えたら then が返す遷移へ進む。
-// 待ちの画面は右下の隅に文字とスピナーだけを描き、後ろに重なる画面を残す。Ebiten は更新と描画を交互に呼ぶので、処理のあいだは直前に描いた待ちの画面が残り、止まって見えない。
-// 重い処理は段ごとの重さがまちまちで、進み具合を数えられないので、バーでなくスピナーで出す。重い処理が1回の更新で走るあいだはスピナーも止まる
+// 描く前に進めないのは、重い段のあいだも直前に描いた待ちの画面を残すため
 type JobState struct {
 	es.BaseState[w.World]
 	label i18n.Msgid
@@ -23,8 +22,7 @@ type JobState struct {
 	drawn bool
 }
 
-// NewJobState は label の画面で job を1段ずつ進め、終えたら then に job の error を渡して次の遷移を決めるステートを作る。
-// 重い処理が次のステートの OnStart にあるときは、段の無い job を渡し、then で次のステートへ切り替える
+// NewJobState は label の画面で job を1段ずつ進め、終えたら then に job の error を渡して次の遷移を決めるステートを作る
 func NewJobState(label i18n.Msgid, job *job.Job, then func(err error) (es.Transition[w.World], error)) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return &JobState{label: label, job: job, then: then}, nil
@@ -55,7 +53,7 @@ func (st *JobState) Update(_ w.World) (es.Transition[w.World], error) {
 	return st.then(err)
 }
 
-// Draw は待ちの文字とスピナーを、窓を作らず画面の右下に直に描く。後ろに重なる画面は塗らずに見せる
+// Draw は待ちの文字とスピナーを画面の右下に描く
 func (st *JobState) Draw(world w.World, screen *ebiten.Image) error {
 	if wt := newWait(world); wt != nil {
 		b := screen.Bounds()

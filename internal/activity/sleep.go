@@ -34,7 +34,7 @@ func (sb *SleepBehavior) Name() gc.BehaviorName {
 	return gc.BehaviorSleep
 }
 
-// progress は疲労が抜けた割合を返す。眠りは決まった量を注ぐのでなく、疲労が尽きると終わる
+// progress は疲労が抜けた割合を返す
 func (sb *SleepBehavior) progress(_ *gc.Activity, actor ecs.Entity, world w.World) float64 {
 	if !world.Components.Fatigue.Has(actor) {
 		return 0

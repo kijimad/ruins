@@ -392,7 +392,6 @@ func sleepBlockReason(sc activity.SleepConditions) (msgid i18n.Msgid, blocked bo
 
 // sleepConfirmChoices は入眠可能なときだけ開く yes/no プロンプトを組む。入眠可否は handleSleep が
 // 済ませ、不可の理由はログへ出しているので、ここは Sleep と Cancel の確認だけに徹する。
-// Sleep は眠りを始め、オートセーブが有効ならメニューをセーブ中の画面に替える。保存はターンを進める前に終わり、眠った時点を残す
 func (st *DungeonState) sleepConfirmChoices(world w.World) (string, []Choice) {
 	title := query.T(world, "Sleep here?")
 	return title, []Choice{
@@ -403,7 +402,7 @@ func (st *DungeonState) sleepConfirmChoices(world w.World) (string, []Choice) {
 				if err != nil {
 					return es.Transition[w.World]{}, err
 				}
-				// 入眠は Validate 済みのチェックポイントなので、メニューをセーブ中の画面に替えて保存する
+				// 入眠は Validate 済みのチェックポイントなので保存する
 				if slept && autoSaveEnabled(world) {
 					saving, err := autoSaveState(world)
 					if err != nil {
@@ -421,8 +420,7 @@ func (st *DungeonState) sleepConfirmChoices(world w.World) (string, []Choice) {
 	}
 }
 
-// startSleep はプレイヤーの眠りを始め、入れたかを返す。入眠は Validate 済みのチェックポイントなので、
-// 入れたら呼ぶ側が保存する。Validate 失敗は Execute が err=nil・Success=false で返す
+// startSleep はプレイヤーの眠りを始め、入れたかを返す。Validate 失敗は Execute が err=nil・Success=false で返す
 func startSleep(world w.World) (bool, error) {
 	p, err := query.GetPlayerEntity(world)
 	if err != nil {

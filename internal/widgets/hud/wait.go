@@ -43,7 +43,7 @@ func SpinnerPhase(tick int64) int {
 	return int(tick / spinnerStepFrames)
 }
 
-// DrawBar は文言 label と、割合 ratio のバーを、窓を作らず中心 center に直に描く。後ろの画面は塗らずに残す
+// DrawBar は文言 label と割合 ratio のバーを、中心 center に描く
 func (wt *Wait) DrawBar(cv uicore.Canvas, label string, ratio float64, center image.Point) {
 	tw, th := uicore.MeasureText(label, wt.face)
 	top := center.Y - (th+waitGap+waitBarHeight)/2
@@ -55,8 +55,7 @@ func (wt *Wait) DrawBar(cv uicore.Canvas, label string, ratio float64, center im
 	uicore.NewGroup(txt, bar).Draw(cv)
 }
 
-// DrawBadge は文言 label とスピナーを、窓を作らず画面の右下の隅 corner に寄せて直に描く。保存や読み込みのような
-// 副次の待ちを、手前の画面の邪魔をせずに出す。phase はスピナーの明るい点の番号
+// DrawBadge は文言 label とスピナーを、右下の隅 corner に寄せて描く。phase はスピナーの明るい点の番号
 func (wt *Wait) DrawBadge(cv uicore.Canvas, label string, phase int, corner image.Point) {
 	tw, th := uicore.MeasureText(label, wt.face)
 	h := max(th, spinnerSize)
