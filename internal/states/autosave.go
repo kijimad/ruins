@@ -36,7 +36,7 @@ func autoSaveState(world w.World) (es.StateFactory[w.World], error) {
 	if err != nil {
 		return nil, err
 	}
-	return NewJobState("Saving...", j, func(err error) (es.Transition[w.World], error) {
+	return NewJobState("Saving", j, func(err error) (es.Transition[w.World], error) {
 		if err != nil {
 			return es.Transition[w.World]{}, fmt.Errorf("autosave: %w", err)
 		}

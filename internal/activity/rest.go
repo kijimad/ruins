@@ -21,7 +21,7 @@ const (
 
 // busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
 func (rb *RestBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
-	return "Resting...", progressRatio(comp)
+	return "Resting", progressRatio(comp)
 }
 
 // Info はBehaviorの実装

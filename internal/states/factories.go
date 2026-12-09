@@ -112,7 +112,7 @@ func newGameState(world w.World) es.StateFactory[w.World] {
 		RunSeed: world.Resources.Config.RNG.Uint64(),
 	})
 	generate := job.InBackground(func() error { return driver.Start(world) })
-	return NewJobState("Generating world...", job.New(generate), func(err error) (es.Transition[w.World], error) {
+	return NewJobState("Generating world", job.New(generate), func(err error) (es.Transition[w.World], error) {
 		if err != nil {
 			return es.Transition[w.World]{}, fmt.Errorf("generate world: %w", err)
 		}
@@ -180,7 +180,7 @@ func NewSaveMenuState() (es.State[w.World], error) {
 				label, value := formatSaveSlotLabel(world, saveManager, slotName)
 				choices = append(choices, Choice{Label: label, Value: value, Indent: 1, Run: func(world w.World) (es.Transition[w.World], error) {
 					// メニューを残したまま保存し、終えたらスロットを読み直させて閉じる
-					return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewJobState("Saving...", saveManager.SaveJob(world, slotName), func(err error) (es.Transition[w.World], error) {
+					return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewJobState("Saving", saveManager.SaveJob(world, slotName), func(err error) (es.Transition[w.World], error) {
 						if err != nil {
 							return es.Transition[w.World]{}, fmt.Errorf("save failed: %w", err)
 						}
@@ -260,7 +260,7 @@ func loadSlotChoice(world w.World, saveManager *save.SerializationManager, slotN
 // loadJobState は slotName のセーブを読み込み中の画面で1段ずつ読み、その地点から続きを始めるステートの作り方。
 // 読めなければ、読めなかったことを知らせるメインメニューへ進む
 func loadJobState(world w.World, saveManager *save.SerializationManager, slotName string) es.StateFactory[w.World] {
-	return NewJobState("Loading...", saveManager.LoadJob(world, slotName), func(err error) (es.Transition[w.World], error) {
+	return NewJobState("Loading", saveManager.LoadJob(world, slotName), func(err error) (es.Transition[w.World], error) {
 		if err != nil {
 			// ロード失敗はアプリ全体を落とさない。復元は probe で確かめてから本番へ適用するので本番ワールドは
 			// 無傷なので、エラーはログに残し、読めなかったことを知らせるメインメニューへ戻る。

@@ -6062,29 +6062,29 @@ msgstr "回復"
 msgid "Sleeping"
 msgstr "睡眠中"
 
-msgid "Sleeping..."
-msgstr "眠っている…"
+msgid "Asleep"
+msgstr "眠っている"
 
-msgid "Resting..."
-msgstr "休んでいる…"
+msgid "Resting"
+msgstr "休んでいる"
 
-msgid "Reading..."
-msgstr "読んでいる…"
+msgid "Reading"
+msgstr "読んでいる"
 
-msgid "Disassembling..."
-msgstr "分解している…"
+msgid "Disassembling"
+msgstr "分解している"
 
-msgid "Searching..."
-msgstr "探している…"
+msgid "Searching"
+msgstr "探している"
 
-msgid "Waiting..."
-msgstr "待っている…"
+msgid "Waiting"
+msgstr "待っている"
 
-msgid "Saving..."
-msgstr "セーブ中…"
+msgid "Saving"
+msgstr "セーブ中"
 
-msgid "Generating world..."
-msgstr "世界を生成中…"
+msgid "Generating world"
+msgstr "世界を生成中"
 
 msgid "Natural recovery speed. VIT and sleep raise it, hunger and fatigue lower it"
 msgstr "自然回復の速さ。VIT・睡眠で上がり、空腹・疲労で下がる"
@@ -6920,8 +6920,8 @@ msgstr "襲撃で目が覚めた"
 msgid "Something has taken root to the north. A swarm may come from it."
 msgstr "北に何かが根を下ろした。そこから群れが襲ってくるかもしれない"
 
-msgid "Loading..."
-msgstr "読み込み中…"
+msgid "Loading"
+msgstr "読み込み中"
 
 msgid "Choose amount"
 msgstr "数を選ぶ"

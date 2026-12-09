@@ -35,13 +35,13 @@ func TestBusyStatus(t *testing.T) {
 			comp := NewRestActivity()
 			comp.Progress.Current = comp.Progress.Max / 4
 			require.NoError(t, query.SetActivity(world, player, comp))
-		}, wantLabel: "Resting...", wantRatio: 0.25, wantOK: true},
+		}, wantLabel: "Resting", wantRatio: 0.25, wantOK: true},
 		{name: "眠りは疲労が抜けた割合を出す", setup: func(t *testing.T, world w.World, player ecs.Entity) {
 			t.Helper()
 			f := world.Components.Fatigue.Get(player)
 			f.Current = f.Max * 3 / 4
 			require.NoError(t, query.SetActivity(world, player, NewSleepActivity()))
-		}, wantLabel: "Sleeping...", wantRatio: 0.25, wantOK: true},
+		}, wantLabel: "Asleep", wantRatio: 0.25, wantOK: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -20,7 +20,7 @@ type ReadBehavior struct{}
 
 // busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
 func (rb *ReadBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
-	return "Reading...", progressRatio(comp)
+	return "Reading", progressRatio(comp)
 }
 
 // Info はBehaviorの実装

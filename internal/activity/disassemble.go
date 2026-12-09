@@ -18,7 +18,7 @@ type DisassembleBehavior struct{}
 
 // busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
 func (b *DisassembleBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
-	return "Disassembling...", progressRatio(comp)
+	return "Disassembling", progressRatio(comp)
 }
 
 // Info はBehaviorの実装

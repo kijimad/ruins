@@ -27,6 +27,6 @@ func TestBusyOf(t *testing.T) {
 	require.NoError(t, query.SetActivity(world, player, comp))
 	got, ok := busyOf(world)
 	require.True(t, ok)
-	assert.Equal(t, busy{label: query.T(world, "Resting..."), ratio: 0.5}, got)
+	assert.Equal(t, busy{label: query.T(world, "Resting"), ratio: 0.5}, got)
 
 }

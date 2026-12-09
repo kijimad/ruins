@@ -36,7 +36,7 @@ func (sb *SleepBehavior) Name() gc.BehaviorName {
 
 // busy は待ちの表示に出す文言と、疲労が抜けた割合を返す。眠りは Progress を溜めず、疲労が抜けきると終わる
 func (sb *SleepBehavior) busy(_ *gc.Activity, actor ecs.Entity, world w.World) (i18n.Msgid, float64) {
-	return "Sleeping...", fatigueRecovered(actor, world)
+	return "Asleep", fatigueRecovered(actor, world)
 }
 
 // fatigueRecovered は actor の疲労が抜けた割合を返す

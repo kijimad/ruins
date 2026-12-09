@@ -42,12 +42,12 @@ func newWait(world w.World) *hud.Wait {
 	return hud.NewWait(res.Text.BodyFace, res.GaugeFill)
 }
 
-// spinnerPhase はスピナーの明るい点の番号を返す。アニメーションを止める設定では動かさない
-func spinnerPhase(world w.World) int {
+// animationTick は待ちの表示を動かす Update の回数を返す。アニメーションを止める設定では0にする
+func animationTick(world w.World) int64 {
 	if world.Resources.Config.DisableAnimation {
 		return 0
 	}
-	return hud.SpinnerPhase(ebiten.Tick())
+	return ebiten.Tick()
 }
 
 // drawBusy はプレイヤーが続ける作業があれば、その文言とバーを中央より上に直に描く
@@ -61,5 +61,5 @@ func drawBusy(world w.World, screen *ebiten.Image) {
 		return
 	}
 	b := screen.Bounds()
-	wt.DrawBar(uicore.NewEbitenCanvas(screen), p.label, p.ratio, image.Pt(b.Dx()/2, b.Dy()/busyBarYDiv))
+	wt.DrawBar(uicore.NewEbitenCanvas(screen), p.label, p.ratio, animationTick(world), image.Pt(b.Dx()/2, b.Dy()/busyBarYDiv))
 }

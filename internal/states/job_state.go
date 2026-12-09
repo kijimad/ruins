@@ -57,7 +57,7 @@ func (st *JobState) Update(_ w.World) (es.Transition[w.World], error) {
 func (st *JobState) Draw(world w.World, screen *ebiten.Image) error {
 	if wt := newWait(world); wt != nil {
 		b := screen.Bounds()
-		wt.DrawBadge(uicore.NewEbitenCanvas(screen), query.T(world, st.label), spinnerPhase(world), image.Pt(b.Dx(), b.Dy()))
+		wt.DrawBadge(uicore.NewEbitenCanvas(screen), query.T(world, st.label), animationTick(world), image.Pt(b.Dx(), b.Dy()))
 	}
 	st.drawn = true
 	return nil
