@@ -19,7 +19,7 @@ const (
 	// waitGap は文言とバーのあいだの画素
 	waitGap = 6
 	// dotStepFrames は文言の末尾の点を1つ増やす間隔。Update の回数で数える
-	dotStepFrames = 20
+	dotStepFrames = 30
 	// badgeMargin は隅の待ちの表示と画面の端のあいだの画素
 	badgeMargin = theme.Space5
 )
