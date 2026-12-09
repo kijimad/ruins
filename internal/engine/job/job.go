@@ -1,18 +1,22 @@
 package job
 
+import "time"
+
+// runPollInterval は Run が裏の段の終わりを確かめる間隔
+const runPollInterval = time.Millisecond
+
 // Job は重い処理を区切った手順の列。呼ぶ側は1フレームに1回 Step を呼び、終わるまで続ける。手順が失敗すると、残りの手順を飛ばして終わる
 type Job struct {
 	steps []Step
 	err   error
 }
 
-// Step は手順の1段。段を終えたかと失敗を返す。wait が真なら段を終えるまで待つ。
-// 段は内側に進み具合を持つので、1つの列で1回だけ使う
-type Step func(wait bool) (done bool, err error)
+// Step は手順の1段。段を終えたかと失敗を返す。段は内側に進み具合を持つので、1つの列で1回だけ使う
+type Step func() (done bool, err error)
 
 // OnMain はワールドに触る段を作る。呼ばれたら、その場で最後まで実行する
 func OnMain(run func() error) Step {
-	return func(bool) (bool, error) {
+	return func() (bool, error) {
 		return true, run()
 	}
 }
@@ -20,14 +24,11 @@ func OnMain(run func() error) Step {
 // InBackground はワールドに触らない段を作る。最初に呼ばれたとき裏のゴルーチンで実行し始め、以後は終わったかを確かめる
 func InBackground(run func() error) Step {
 	var result chan error
-	return func(wait bool) (bool, error) {
+	return func() (bool, error) {
 		if result == nil {
 			ch := make(chan error, 1)
 			go func() { ch <- run() }()
 			result = ch
-		}
-		if wait {
-			return true, <-result
 		}
 		select {
 		case err := <-result:
@@ -44,26 +45,12 @@ func New(steps ...Step) *Job {
 }
 
 // Step は先頭の段を1回進め、全ての手順を終えたか失敗して止まったかと、失敗した手順の error を返す。
-// 裏の段が終わっていなければ待たずに返る
+// 先頭の段を終えたら列から外し、失敗なら残りを捨てる。裏の段が終わっていなければ待たずに返る
 func (j *Job) Step() (done bool, err error) {
-	return j.advance(false)
-}
-
-// Run は残りの手順を全てその場で進め、失敗した手順の error を返す。裏の段はその終わりを待つ
-func (j *Job) Run() error {
-	for {
-		if done, err := j.advance(true); done {
-			return err
-		}
-	}
-}
-
-// advance は先頭の段を進め、終えた段を列から外す。失敗なら残りを捨てる
-func (j *Job) advance(wait bool) (bool, error) {
 	if len(j.steps) == 0 {
 		return true, j.err
 	}
-	stepDone, err := j.steps[0](wait)
+	stepDone, err := j.steps[0]()
 	if err != nil {
 		j.err = err
 		j.steps = nil
@@ -73,4 +60,16 @@ func (j *Job) advance(wait bool) (bool, error) {
 		j.steps = j.steps[1:]
 	}
 	return len(j.steps) == 0, nil
+}
+
+// Run は残りの手順を全て終えるまで Step を繰り返し、失敗した手順の error を返す。
+// 裏の段が終わるのを、少しずつ寝ながら待つ。画面を止めてよいテストのための入口
+func (j *Job) Run() error {
+	for {
+		done, err := j.Step()
+		if done {
+			return err
+		}
+		time.Sleep(runPollInterval)
+	}
 }
