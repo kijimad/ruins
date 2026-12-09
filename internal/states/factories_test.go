@@ -114,7 +114,7 @@ func TestHasStock_在庫を持つmemberだけが店を開く(t *testing.T) {
 	assert.Equal(t, []bool{true, false}, []bool{hasStock(world, merchant), hasStock(world, soldier)})
 }
 
-func TestNewGameState_裏で世界を生成してから地上へ入れ替える(t *testing.T) {
+func TestNewGameState_非同期ステップで世界を生成してから地上へ入れ替える(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
