@@ -27,6 +27,13 @@ type MainGame struct {
 	World        w.World
 	StateMachine es.StateMachine[w.World]
 	renderer     renderer
+	// closing はウィンドウを閉じるよう求められたかを持つ。求めは1回の Update でだけ届くので、閉じるまで持っておく
+	closing bool
+}
+
+// closeDeferrer は、ウィンドウを閉じるのを待たせるステート。DefersClose が true のあいだは閉じない
+type closeDeferrer interface {
+	DefersClose() bool
 }
 
 // NewMainGame はMainGameを初期化する
@@ -76,6 +83,10 @@ func (game *MainGame) Update() error {
 	region := trace.StartRegion(context.Background(), "Update")
 	defer region.End()
 
+	if ebiten.IsWindowBeingClosed() {
+		game.closing = true
+	}
+
 	if err := game.StateMachine.Update(game.World); err != nil {
 		return err
 	}
@@ -83,6 +94,11 @@ func (game *MainGame) Update() error {
 	// ステートが空になったらゲームを終了
 	if game.StateMachine.GetStateCount() == 0 {
 		return ebiten.Termination
+	}
+	if game.closing {
+		if d, ok := game.StateMachine.GetCurrentState().(closeDeferrer); !ok || !d.DefersClose() {
+			return ebiten.Termination
+		}
 	}
 
 	return nil

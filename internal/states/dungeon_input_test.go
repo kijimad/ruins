@@ -7,6 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
@@ -71,4 +72,23 @@ func TestDungeonState_DoAction_数字キーで手持ち欄を選び装備中の�
 	require.NoError(t, err)
 	assert.Equal(t, gc.SlotHand1, query.GetHandSelection(world).Slot)
 	assert.Equal(t, []string{"Readied Torch."}, query.GetGameLog(world).GetHistory(), "初期装備の松明を構える")
+}
+
+func TestDungeonState_sleepConfirmChoices_オートセーブを切っていれば眠ったあと元の画面へ戻る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	world.Resources.Config.SaveLoadEnabled = true
+	world.Resources.Config.DisableAutoSave = true
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	f := world.Components.Fatigue.Get(player)
+	f.Current = f.Max * 3 / 4
+	query.GetGameTime(world).TotalTurns = 0
+	query.EnsureStageField(world, query.GetDungeon(world).CurrentStage).BaseTemp = 10
+
+	_, choices := (&DungeonState{}).sleepConfirmChoices(world)
+	trans, err := choices[0].Run(world)
+	require.NoError(t, err)
+	assert.Equal(t, es.Transition[w.World]{Type: es.TransPop}, trans)
+	assert.True(t, world.Components.Sleeping.Has(player))
 }

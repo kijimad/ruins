@@ -71,6 +71,9 @@ func (st *JobState) Draw(world w.World, screen *ebiten.Image) error {
 	return nil
 }
 
+// DefersClose はジョブを終えるまでウィンドウを閉じさせない。保存の非同期ステップの途中で閉じると、保存が失われる
+func (st *JobState) DefersClose() bool { return true }
+
 // failedToNotice は待ちの画面のジョブの失敗をログに残し、待ちの画面を notice の知らせに替える遷移を返す。
 // 失敗でアプリを落とさず、知らせを閉じると待ちの画面の下へ戻る
 func failedToNotice(category logger.Category, msg string, err error, notice i18n.Msgid) es.Transition[w.World] {

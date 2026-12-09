@@ -9,6 +9,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/config"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/job"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	gs "github.com/kijimaD/ruins/internal/states"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -165,6 +166,27 @@ func TestMainGame_Update_ステートが空になると終了シグナルを返�
 	// 2回目: 持ち越した TransQuit が適用され、ステートが0になって終了を返す
 	err = game.Update()
 	assert.ErrorIs(t, err, ebiten.Termination)
+}
+
+func TestMainGame_Update_閉じる求めはジョブを終えるまで待つ(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	after := &fakeState{updateFn: func() (es.Transition[w.World], error) {
+		return es.Transition[w.World]{Type: es.TransNone}, nil
+	}}
+	jobState, err := gs.NewJobState("Saving", job.New(job.Sync(func() error { return nil })), func(err error) (es.Transition[w.World], error) {
+		return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{func() (es.State[w.World], error) { return after, nil }}}, err
+	})()
+	require.NoError(t, err)
+	stateMachine, err := es.Init(jobState, world)
+	require.NoError(t, err)
+	game := &MainGame{World: world, StateMachine: stateMachine, closing: true}
+
+	require.NoError(t, game.Update(), "待ちの画面を描く前はジョブを進めず、閉じない")
+	require.NoError(t, game.StateMachine.Draw(world, ebiten.NewImage(1, 1)))
+	require.NoError(t, game.Update(), "ジョブを終えた更新では、遷移がまだ適用されず閉じない")
+	assert.ErrorIs(t, game.Update(), ebiten.Termination, "待ちの画面を抜けたら閉じる")
 }
 
 // TestMainGame_Draw_パフォーマンスモニタ表示は設定で分岐する は、Config.ShowMonitor の真偽で
