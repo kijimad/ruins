@@ -11,11 +11,13 @@ func TestWaitClock_Elapsed_出し始めから数え出さないあいだは数�
 
 	var c waitClock
 	got := []int64{
-		c.elapsed(100, true),
+		c.elapsed(100, false),
+		c.elapsed(101, true),
 		c.elapsed(130, true),
 		c.elapsed(140, false),
-		c.elapsed(200, true),
+		c.elapsed(200, false),
+		c.elapsed(201, true),
 		c.elapsed(210, true),
 	}
-	assert.Equal(t, []int64{0, 30, 0, 0, 10}, got)
+	assert.Equal(t, []int64{0, 1, 30, 0, 0, 1, 10}, got)
 }

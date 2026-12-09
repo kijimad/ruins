@@ -26,20 +26,15 @@ func newWait(world w.World) *hud.Wait {
 
 // waitClock は待ちの表示を出し始めた Update の回数を覚え、文言の末尾の点を出し始めから数えさせる
 type waitClock struct {
-	start   int64
-	running bool
+	start int64
 }
 
-// elapsed は今の Update の回数 now と、待ちの表示を出すかどうか showing を受け、出し始めてからの回数を返す。
-// 出さないあいだは数え直しに備えて止める
+// elapsed は今の Update の回数 now と、待ちの表示を続けて出しているか showing を受け、出し始めてからの回数を返す。
+// 出していないあいだは start を今に合わせ続けるので、出し始めると0から数える。毎フレーム呼ぶ前提
 func (c *waitClock) elapsed(now int64, showing bool) int64 {
 	if !showing {
-		c.running = false
-		return 0
-	}
-	if !c.running {
-		c.running = true
 		c.start = now
+		return 0
 	}
 	return now - c.start
 }
