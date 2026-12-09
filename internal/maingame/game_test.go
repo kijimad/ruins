@@ -168,25 +168,37 @@ func TestMainGame_Update_ステートが空になると終了シグナルを返�
 	assert.ErrorIs(t, err, ebiten.Termination)
 }
 
-func TestMainGame_Update_閉じる求めはジョブを終えるまで待つ(t *testing.T) {
+func TestMainGame_blocksClose_待ちの画面のあいだだけ閉じさせない(t *testing.T) {
 	t.Parallel()
 
-	world := testutil.InitTestWorld(t)
-	after := &fakeState{updateFn: func() (es.Transition[w.World], error) {
-		return es.Transition[w.World]{Type: es.TransNone}, nil
-	}}
-	jobState, err := gs.NewJobState("Saving", job.New(job.Sync(func() error { return nil })), func(err error) (es.Transition[w.World], error) {
-		return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{func() (es.State[w.World], error) { return after, nil }}}, err
-	})()
-	require.NoError(t, err)
-	stateMachine, err := es.Init(jobState, world)
-	require.NoError(t, err)
-	game := &MainGame{World: world, StateMachine: stateMachine, closing: true}
-
-	require.NoError(t, game.Update(), "待ちの画面を描く前はジョブを進めず、閉じない")
-	require.NoError(t, game.StateMachine.Draw(world, ebiten.NewImage(1, 1)))
-	require.NoError(t, game.Update(), "ジョブを終えた更新では、遷移がまだ適用されず閉じない")
-	assert.ErrorIs(t, game.Update(), ebiten.Termination, "待ちの画面を抜けたら閉じる")
+	jobState := func() (es.State[w.World], error) {
+		return gs.NewJobState("Saving", job.New(), func(err error) (es.Transition[w.World], error) {
+			return es.Transition[w.World]{Type: es.TransPop}, err
+		})()
+	}
+	other := func() (es.State[w.World], error) {
+		return &fakeState{updateFn: func() (es.Transition[w.World], error) { return es.Transition[w.World]{}, nil }}, nil
+	}
+	tests := []struct {
+		name  string
+		state es.StateFactory[w.World]
+		want  bool
+	}{
+		{"待ちの画面は閉じさせない", jobState, true},
+		{"ほかの画面は閉じさせる", other, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			state, err := tt.state()
+			require.NoError(t, err)
+			stateMachine, err := es.Init(state, world)
+			require.NoError(t, err)
+			game := &MainGame{World: world, StateMachine: stateMachine}
+			assert.Equal(t, tt.want, game.blocksClose())
+		})
+	}
 }
 
 // TestMainGame_Draw_パフォーマンスモニタ表示は設定で分岐する は、Config.ShowMonitor の真偽で

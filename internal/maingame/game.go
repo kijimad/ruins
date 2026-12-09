@@ -27,13 +27,11 @@ type MainGame struct {
 	World        w.World
 	StateMachine es.StateMachine[w.World]
 	renderer     renderer
-	// closing はウィンドウを閉じるよう求められたかを持つ。求めは1回の Update でだけ届くので、閉じるまで持っておく
-	closing bool
 }
 
-// closeDeferrer は、ウィンドウを閉じるのを待たせるステート。DefersClose が true のあいだは閉じない
-type closeDeferrer interface {
-	DefersClose() bool
+// closeBlocker は、ウィンドウを閉じさせないステート。BlocksClose が true のあいだは、ウィンドウの × を押しても閉じない
+type closeBlocker interface {
+	BlocksClose() bool
 }
 
 // NewMainGame はMainGameを初期化する
@@ -83,8 +81,8 @@ func (game *MainGame) Update() error {
 	region := trace.StartRegion(context.Background(), "Update")
 	defer region.End()
 
-	if ebiten.IsWindowBeingClosed() {
-		game.closing = true
+	if ebiten.IsWindowBeingClosed() && !game.blocksClose() {
+		return ebiten.Termination
 	}
 
 	if err := game.StateMachine.Update(game.World); err != nil {
@@ -95,13 +93,14 @@ func (game *MainGame) Update() error {
 	if game.StateMachine.GetStateCount() == 0 {
 		return ebiten.Termination
 	}
-	if game.closing {
-		if d, ok := game.StateMachine.GetCurrentState().(closeDeferrer); !ok || !d.DefersClose() {
-			return ebiten.Termination
-		}
-	}
 
 	return nil
+}
+
+// blocksClose は一番上のステートがウィンドウを閉じさせないかを返す
+func (game *MainGame) blocksClose() bool {
+	b, ok := game.StateMachine.GetCurrentState().(closeBlocker)
+	return ok && b.BlocksClose()
 }
 
 // Draw はゲームの描画処理を行う
