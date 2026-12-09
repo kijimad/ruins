@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestWaitStatus(t *testing.T) {
+func TestPlayerWaitStatus(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -51,7 +51,7 @@ func TestWaitStatus(t *testing.T) {
 			require.NoError(t, err)
 			tt.setup(t, world, player)
 
-			label, ratio, ok := WaitStatus(world, player)
+			label, ratio, ok := PlayerWaitStatus(world, player)
 			assert.Equal(t, tt.wantOK, ok)
 			assert.Equal(t, tt.wantLabel, label)
 			assert.InDelta(t, tt.wantRatio, ratio, 1e-9)

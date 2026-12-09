@@ -19,7 +19,7 @@ func (wb *WaitBehavior) Info() Info {
 		Name:            "Wait",
 		Description:     "Wait for a specified amount of time",
 		Interruptible:   true,
-		WaitLabel:       "Waiting...",
+		PlayerWaitLabel: "Waiting...",
 		Resumable:       true,
 		ActionPointCost: consts.StandardActionCost,
 	}

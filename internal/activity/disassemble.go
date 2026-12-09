@@ -21,7 +21,7 @@ func (b *DisassembleBehavior) Info() Info {
 		Name:            "Disassemble",
 		Description:     "Break an item down into materials",
 		Interruptible:   true,
-		WaitLabel:       "Disassembling...",
+		PlayerWaitLabel: "Disassembling...",
 		Resumable:       false,
 		ActionPointCost: consts.StandardActionCost,
 	}

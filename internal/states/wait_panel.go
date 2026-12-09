@@ -26,7 +26,7 @@ func waitPanelOf(world w.World) (waitPanel, bool) {
 	if err != nil {
 		return waitPanel{}, false
 	}
-	label, ratio, ok := activity.WaitStatus(world, player)
+	label, ratio, ok := activity.PlayerWaitStatus(world, player)
 	if !ok {
 		return waitPanel{}, false
 	}
