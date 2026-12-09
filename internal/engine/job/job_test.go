@@ -82,3 +82,10 @@ func TestJob_Run_非同期ステップの終わりを待ってから残りを進
 	require.NoError(t, job.Run())
 	assert.Equal(t, []int{1, 2}, ran)
 }
+
+func TestAsync_panicしたらステップの失敗として返す(t *testing.T) {
+	t.Parallel()
+
+	job := New(Async(func() error { panic("boom") }))
+	require.ErrorIs(t, job.Run(), errPanicked)
+}

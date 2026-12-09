@@ -145,6 +145,8 @@ func (sm *SerializationManager) saveSteps(world w.World, slotName string) []job.
 	var data []byte
 	return []job.Step{
 		job.Sync(func() error {
+			// プレイ時間は地上の画面の更新で数えるので、メニューを開いてから保存するまでの分をここで足す
+			query.GetPlayTime(world).Tick(time.Now())
 			worldJSON, err := serializeWorld(world)
 			if err != nil {
 				return fmt.Errorf("failed to serialize world: %w", err)

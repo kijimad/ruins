@@ -24,7 +24,8 @@ type JobState struct {
 	clock waitClock
 }
 
-// NewJobState は label の画面で job を1ステップずつ進め、終えたら then に job の error を渡して次の遷移を決めるステートを作る
+// NewJobState は label の画面で job を1ステップずつ進め、終えたら then に job の error を渡して次の遷移を決めるステートを作る。
+// 作ったステートは job を持つので、返すファクトリーは1回だけ呼ぶ
 func NewJobState(label i18n.Msgid, job *job.Job, then func(err error) (es.Transition[w.World], error)) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return &JobState{label: label, job: job, then: then}, nil

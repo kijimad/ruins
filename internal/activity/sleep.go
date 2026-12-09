@@ -34,13 +34,14 @@ func (sb *SleepBehavior) Name() gc.BehaviorName {
 	return gc.BehaviorSleep
 }
 
-// busy は待ちの表示に出す文言と、疲労が抜けた割合を返す。眠りは Progress を溜めず、疲労が抜けきると終わる
+// busy は待ちの表示に出す文言と、今の疲労の少なさを返す。眠りは Progress を溜めず、疲労が抜けきると終わる
 func (sb *SleepBehavior) busy(_ *gc.Activity, actor ecs.Entity, world w.World) (i18n.Msgid, float64) {
-	return "Asleep", fatigueRecovered(actor, world)
+	return "Asleep", restedRatio(actor, world)
 }
 
-// fatigueRecovered は actor の疲労が抜けた割合を返す
-func fatigueRecovered(actor ecs.Entity, world w.World) float64 {
+// restedRatio は actor の今の疲労の少なさを、疲労が無いときを1として返す。眠り始めの疲労によらず今の値から出すので、
+// 少しだけ疲れて眠るとバーは1に近いところから始まる
+func restedRatio(actor ecs.Entity, world w.World) float64 {
 	if !world.Components.Fatigue.Has(actor) {
 		return 0
 	}

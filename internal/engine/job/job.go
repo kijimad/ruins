@@ -1,9 +1,17 @@
 package job
 
-import "time"
+import (
+	"errors"
+	"fmt"
+	"runtime/debug"
+	"time"
+)
 
 // runPollInterval は Run が非同期ステップの終わりを確かめる間隔
 const runPollInterval = time.Millisecond
+
+// errPanicked は非同期ステップが panic したときの失敗
+var errPanicked = errors.New("async step panicked")
 
 // Job は重い処理をステップに区切ったジョブ。呼ぶ側は1フレームに1回 Step を呼び、終わるまで続ける。ステップが失敗すると、残りのステップを飛ばして終わる
 type Job struct {
@@ -32,7 +40,15 @@ func Async(run func() error) Step {
 	return Step{poll: func() (bool, error) {
 		if result == nil {
 			ch := make(chan error, 1)
-			go func() { ch <- run() }()
+			go func() {
+				// ゲームループのゴルーチンの recover が届かないので、ここで拾ってステップの失敗として返す
+				defer func() {
+					if r := recover(); r != nil {
+						ch <- fmt.Errorf("%w: %v\n%s", errPanicked, r, debug.Stack())
+					}
+				}()
+				ch <- run()
+			}()
 			result = ch
 		}
 		select {
