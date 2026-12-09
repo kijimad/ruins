@@ -42,7 +42,7 @@ func newWait(world w.World) *hud.Wait {
 	return hud.NewWait(res.Text.BodyFace, res.GaugeFill)
 }
 
-// animationTick は待ちの表示を動かす Update の回数を返す。アニメーションを止める設定では0にする
+// animationTick は待ちの文言の末尾の点を動かす Update の回数を返す。アニメーションを止める設定では0にする
 func animationTick(world w.World) int64 {
 	if world.Resources.Config.DisableAnimation {
 		return 0

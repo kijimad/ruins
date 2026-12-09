@@ -53,7 +53,7 @@ func (st *JobState) Update(_ w.World) (es.Transition[w.World], error) {
 	return st.then(err)
 }
 
-// Draw は待ちの文字とスピナーを画面の右下に描く
+// Draw は待ちの文言を画面の右下に描く
 func (st *JobState) Draw(world w.World, screen *ebiten.Image) error {
 	if wt := newWait(world); wt != nil {
 		b := screen.Bounds()
