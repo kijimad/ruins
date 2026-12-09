@@ -11,10 +11,13 @@ import (
 	"github.com/kijimaD/ruins/internal/world/query"
 )
 
+// waitBarYDiv は続く作業の表示の中心を、画面の高さのこの分の1に置く。中央より上にし、足元のプレイヤーに重ねない
+const waitBarYDiv = 3
+
 // waitPanel は待ちの表示に出す中身
 type waitPanel struct {
-	label    string
-	progress hud.WaitProgress
+	label string
+	ratio float64
 }
 
 // waitPanelOf はプレイヤーが続ける作業の文言とバーを返す。待つ作業が無ければ ok は偽
@@ -27,7 +30,7 @@ func waitPanelOf(world w.World) (waitPanel, bool) {
 	if !ok {
 		return waitPanel{}, false
 	}
-	return waitPanel{label: query.T(world, label), progress: hud.WaitBar{Ratio: ratio}}, true
+	return waitPanel{label: query.T(world, label), ratio: ratio}, true
 }
 
 // newWait は待ちの表示の部品を作る。UI の資源が無ければ nil を返す
@@ -47,7 +50,7 @@ func spinnerPhase(world w.World) int {
 	return hud.SpinnerPhase(ebiten.Tick())
 }
 
-// drawWait はプレイヤーが続ける作業があれば、その文言とバーをセーブ中と同じ中央の窓に描く
+// drawWait はプレイヤーが続ける作業があれば、その文言とバーを中央より上に直に描く
 func drawWait(world w.World, screen *ebiten.Image) {
 	wt := newWait(world)
 	if wt == nil {
@@ -58,5 +61,5 @@ func drawWait(world w.World, screen *ebiten.Image) {
 		return
 	}
 	b := screen.Bounds()
-	wt.DrawWindow(uicore.NewEbitenCanvas(screen), p.label, p.progress, spinnerPhase(world), image.Pt(b.Dx()/2, b.Dy()/2))
+	wt.DrawBar(uicore.NewEbitenCanvas(screen), p.label, p.ratio, image.Pt(b.Dx()/2, b.Dy()/waitBarYDiv))
 }

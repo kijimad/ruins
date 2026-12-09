@@ -188,7 +188,7 @@ func NewSaveMenuState() (es.State[w.World], error) {
 				slotName := fmt.Sprintf("slot%d", i)
 				label, value := formatSaveSlotLabel(world, saveManager, slotName)
 				choices = append(choices, Choice{Label: label, Value: value, Indent: 1, Run: func(world w.World) (es.Transition[w.World], error) {
-					// 保存は重いので、メニューの上にセーブ中の窓を重ねて1段ずつ進める。終えたらスロットを読み直させて窓を閉じる
+					// 保存は重いので、メニューの上にセーブ中の画面を重ねて1段ずつ進める。終えたらスロットを読み直させて閉じる
 					return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewJobState("Saving...", saveManager.SaveJob(world, slotName), func(err error) (es.Transition[w.World], error) {
 						if err != nil {
 							return es.Transition[w.World]{}, fmt.Errorf("save failed: %w", err)

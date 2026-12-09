@@ -6,7 +6,6 @@ import (
 	"github.com/kijimaD/ruins/internal/activity"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
-	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
@@ -28,6 +27,6 @@ func TestWaitPanelOf(t *testing.T) {
 	require.NoError(t, query.SetActivity(world, player, comp))
 	got, ok := waitPanelOf(world)
 	require.True(t, ok)
-	assert.Equal(t, waitPanel{label: query.T(world, "Resting..."), progress: hud.WaitBar{Ratio: 0.5}}, got, "作業は進み具合を数えられるのでバーで出す")
+	assert.Equal(t, waitPanel{label: query.T(world, "Resting..."), ratio: 0.5}, got)
 
 }
