@@ -18,7 +18,7 @@ func TestJobState_待ちの画面を描いてから手順を終えた遷移へ�
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	ran := 0
-	step := job.OnMain(func() error { ran++; return nil })
+	step := job.Sync(func() error { ran++; return nil })
 	st, err := NewJobState("Loading", job.New(step, step), func(err error) (es.Transition[w.World], error) {
 		require.NoError(t, err)
 		return es.Transition[w.World]{Type: es.TransPop}, nil

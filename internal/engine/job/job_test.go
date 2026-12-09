@@ -14,8 +14,8 @@ func TestJob_Step_ワールドに触る段はその場で1段ずつ進む(t *tes
 
 	var ran []int
 	job := New(
-		OnMain(func() error { ran = append(ran, 1); return nil }),
-		OnMain(func() error { ran = append(ran, 2); return nil }),
+		Sync(func() error { ran = append(ran, 1); return nil }),
+		Sync(func() error { ran = append(ran, 2); return nil }),
 	)
 	done, err := job.Step()
 	require.NoError(t, err)
@@ -39,7 +39,7 @@ func TestJob_Step_裏の段は終わるまで次へ進まない(t *testing.T) {
 	t.Parallel()
 
 	release := make(chan struct{})
-	job := New(InBackground(func() error { <-release; return nil }))
+	job := New(Async(func() error { <-release; return nil }))
 	_, err := job.Step()
 	require.NoError(t, err)
 	done, err := job.Step()
@@ -56,8 +56,8 @@ func TestJob_Step_失敗したら残りを飛ばして失敗を返し続ける(t
 	errBoom := errors.New("boom")
 	ran := 0
 	job := New(
-		OnMain(func() error { return errBoom }),
-		OnMain(func() error { ran++; return nil }),
+		Sync(func() error { return errBoom }),
+		Sync(func() error { ran++; return nil }),
 	)
 	done, err := job.Step()
 	assert.True(t, done)
@@ -74,8 +74,8 @@ func TestJob_Run_裏で実行している段の終わりを待ってから残り
 
 	var ran []int
 	job := New(
-		InBackground(func() error { time.Sleep(10 * time.Millisecond); ran = append(ran, 1); return nil }),
-		OnMain(func() error { ran = append(ran, 2); return nil }),
+		Async(func() error { time.Sleep(10 * time.Millisecond); ran = append(ran, 1); return nil }),
+		Sync(func() error { ran = append(ran, 2); return nil }),
 	)
 	_, err := job.Step()
 	require.NoError(t, err)

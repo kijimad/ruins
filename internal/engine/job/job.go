@@ -11,22 +11,25 @@ type Job struct {
 	err   error
 }
 
-// Step は手順の1段。段を終えたかと失敗を返す。段は内側に進み具合を持つので、1つの列で1回だけ使う
-type Step func() (done bool, err error)
-
-// OnMain はゲームループのゴルーチンで実行する段を作る。呼ばれたら、その場で最後まで実行する
-func OnMain(run func() error) Step {
-	return func() (bool, error) {
-		return true, run()
-	}
+// Step は手順の1段。Sync か Async で作る。段は内側に進み具合を持つので、1つの列で1回だけ使う
+type Step struct {
+	// poll は段を1回進め、段を終えたかと失敗を返す
+	poll func() (done bool, err error)
 }
 
-// InBackground は段のゴルーチンで実行する段を作る。最初に呼ばれたときゴルーチンを始め、以後は終わったかを確かめる。
+// Sync はゲームループのゴルーチンで実行する段を作る。進めたら、その場で最後まで実行する
+func Sync(run func() error) Step {
+	return Step{poll: func() (bool, error) {
+		return true, run()
+	}}
+}
+
+// Async は段のゴルーチンで実行する段を作る。最初に進めたときゴルーチンを始め、以後は終わったかを確かめる。
 // 段は、同じあいだにゲームループのゴルーチンが触るものに触らない。保存の段は自分のバイト列だけを触り、
 // 新規開始の生成はゲームループのゴルーチンが触らないあいだのワールドを触る
-func InBackground(run func() error) Step {
+func Async(run func() error) Step {
 	var result chan error
-	return func() (bool, error) {
+	return Step{poll: func() (bool, error) {
 		if result == nil {
 			ch := make(chan error, 1)
 			go func() { ch <- run() }()
@@ -38,7 +41,7 @@ func InBackground(run func() error) Step {
 		default:
 			return false, nil
 		}
-	}
+	}}
 }
 
 // New は steps を順に進める手順の列を作る
@@ -52,7 +55,7 @@ func (j *Job) Step() (done bool, err error) {
 	if len(j.steps) == 0 {
 		return true, j.err
 	}
-	stepDone, err := j.steps[0]()
+	stepDone, err := j.steps[0].poll()
 	if err != nil {
 		j.err = err
 		j.steps = nil

@@ -111,7 +111,7 @@ func newGameState(world w.World) es.StateFactory[w.World] {
 	driver := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
 		RunSeed: world.Resources.Config.RNG.Uint64(),
 	})
-	generate := job.InBackground(func() error { return driver.Start(world) })
+	generate := job.Async(func() error { return driver.Start(world) })
 	return NewJobState("Generating world", job.New(generate), func(err error) (es.Transition[w.World], error) {
 		if err != nil {
 			return failedToMainMenu(logger.CategoryWorld, "failed to generate world", err, "Could not generate the world."), nil

@@ -144,7 +144,7 @@ func (sm *SerializationManager) saveSteps(world w.World, slotName string) []job.
 	var env *saveEnvelope
 	var data []byte
 	return []job.Step{
-		job.OnMain(func() error {
+		job.Sync(func() error {
 			worldJSON, err := serializeWorld(world)
 			if err != nil {
 				return fmt.Errorf("failed to serialize world: %w", err)
@@ -152,17 +152,17 @@ func (sm *SerializationManager) saveSteps(world w.World, slotName string) []job.
 			env = newEnvelope(world, worldJSON)
 			return nil
 		}),
-		job.InBackground(func() error {
+		job.Async(func() error {
 			var err error
 			data, err = envelopeJSON(env)
 			return err
 		}),
-		job.InBackground(func() error {
+		job.Async(func() error {
 			var err error
 			data, err = gzipBytes(data)
 			return err
 		}),
-		job.InBackground(func() error {
+		job.Async(func() error {
 			return sm.saveDataImpl(slotName, data)
 		}),
 	}
@@ -253,7 +253,7 @@ func (sm *SerializationManager) LoadJob(world w.World, slotName string) *job.Job
 	var data []byte
 	var env *saveEnvelope
 	return job.New(
-		job.InBackground(func() error {
+		job.Async(func() error {
 			var err error
 			data, err = sm.loadSaveJSON(slotName)
 			if err != nil {
@@ -261,15 +261,15 @@ func (sm *SerializationManager) LoadJob(world w.World, slotName string) *job.Job
 			}
 			return nil
 		}),
-		job.InBackground(func() error {
+		job.Async(func() error {
 			var err error
 			env, err = parseSave(data)
 			return err
 		}),
-		job.InBackground(func() error {
+		job.Async(func() error {
 			return probeRestore(world.Resources.Config, env)
 		}),
-		job.OnMain(func() error {
+		job.Sync(func() error {
 			return restoreInto(world, env.World, env.PlayTime)
 		}),
 	)
@@ -391,7 +391,7 @@ func (sm *SerializationManager) AutoSave(world w.World) error {
 // AutoSaveJob はオートセーブの手順の列を返す。保存の手順に、古いオートセーブを消す手順を足す
 func (sm *SerializationManager) AutoSaveJob(world w.World) *job.Job {
 	slotName := fmt.Sprintf("%s%d", autoSavePrefix, time.Now().UnixNano())
-	rotate := job.InBackground(func() error {
+	rotate := job.Async(func() error {
 		if err := sm.rotateAutoSaves(); err != nil {
 			return fmt.Errorf("failed to delete old auto save: %w", err)
 		}
