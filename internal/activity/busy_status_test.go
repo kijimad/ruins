@@ -26,11 +26,11 @@ func TestBusyStatus(t *testing.T) {
 		wantOK    bool
 	}{
 		{name: "作業をしていなければ出さない", setup: func(*testing.T, w.World, ecs.Entity) {}},
-		{name: "文言の無い作業は出さない", setup: func(t *testing.T, world w.World, player ecs.Entity) {
+		{name: "待ちの表示を持たない作業は出さない", setup: func(t *testing.T, world w.World, player ecs.Entity) {
 			t.Helper()
 			require.NoError(t, query.SetActivity(world, player, NewActivity(gc.BehaviorReload, 10)))
 		}},
-		{name: "決まった量を注ぐ作業は注いだ割合を出す", setup: func(t *testing.T, world w.World, player ecs.Entity) {
+		{name: "Progress を溜める作業は溜まった割合を出す", setup: func(t *testing.T, world w.World, player ecs.Entity) {
 			t.Helper()
 			comp := NewRestActivity()
 			comp.Progress.Current = comp.Progress.Max / 4

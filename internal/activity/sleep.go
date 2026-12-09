@@ -4,6 +4,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
+	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -20,7 +21,6 @@ func (sb *SleepBehavior) Info() Info {
 		Name:          "Sleep",
 		Description:   "Sleep until fatigue is gone",
 		Interruptible: true,
-		BusyLabel:     "Sleeping...",
 		// 中断は Cancel で目覚めとして扱い、再入眠は B キーで新規に Execute する。
 		// Pause からの Resume 経路は使わないので false にし、寝具 Quality の再解決漏れも避ける
 		Resumable:       false,
@@ -34,8 +34,13 @@ func (sb *SleepBehavior) Name() gc.BehaviorName {
 	return gc.BehaviorSleep
 }
 
-// progress は疲労が抜けた割合を返す
-func (sb *SleepBehavior) progress(_ *gc.Activity, actor ecs.Entity, world w.World) float64 {
+// busy は待ちの表示に出す文言と、疲労が抜けた割合を返す。眠りは Progress を溜めず、疲労が抜けきると終わる
+func (sb *SleepBehavior) busy(_ *gc.Activity, actor ecs.Entity, world w.World) (i18n.Msgid, float64) {
+	return "Sleeping...", fatigueRecovered(actor, world)
+}
+
+// fatigueRecovered は actor の疲労が抜けた割合を返す
+func fatigueRecovered(actor ecs.Entity, world w.World) float64 {
 	if !world.Components.Fatigue.Has(actor) {
 		return 0
 	}

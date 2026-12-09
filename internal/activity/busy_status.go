@@ -8,14 +8,14 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// progressReporter はバーの割合を自分で返す作業が満たす。多くの作業は毎ターン Progress を溜め、Max に達すると終わるので、
-// 割合は Progress の溜まり具合で足りる。眠りは疲労が抜けきると終わり、Progress が終わりまでの距離を表さないので、これで割合を返す
-type progressReporter interface {
-	progress(comp *gc.Activity, actor ecs.Entity, world w.World) float64
+// busyReporter は、プレイヤーが続けるあいだ画面に文言とバーを出す作業が満たす。続く作業は複数のターンを早送りで進めるので、
+// 出さないと画面が止まったように見える。満たさない作業は出さない
+type busyReporter interface {
+	busy(comp *gc.Activity, actor ecs.Entity, world w.World) (label i18n.Msgid, ratio float64)
 }
 
 // BusyStatus は actor が続けている作業の、待つあいだ出す文言と進み具合を返す。進み具合は 0 から 1。
-// 作業をしていないか、作業が文言を持たなければ ok は偽
+// 作業をしていないか、作業が busyReporter を満たさなければ ok は偽
 func BusyStatus(world w.World, actor ecs.Entity) (label i18n.Msgid, ratio float64, ok bool) {
 	comp := query.GetActivity(world, actor)
 	if comp == nil || !IsActive(comp) {
@@ -25,19 +25,18 @@ func BusyStatus(world w.World, actor ecs.Entity) (label i18n.Msgid, ratio float6
 	if err != nil {
 		return "", 0, false
 	}
-	label = behavior.Info().BusyLabel
-	if label == "" {
+	r, isBusy := behavior.(busyReporter)
+	if !isBusy {
 		return "", 0, false
 	}
-	if r, isReporter := behavior.(progressReporter); isReporter {
-		return label, clamp01(r.progress(comp, actor, world)), true
-	}
-	if comp.Progress.Max <= 0 {
-		return label, 0, true
-	}
-	return label, clamp01(float64(comp.Progress.Current) / float64(comp.Progress.Max)), true
+	label, ratio = r.busy(comp, actor, world)
+	return label, max(0, min(ratio, 1)), true
 }
 
-func clamp01(v float64) float64 {
-	return max(0, min(v, 1))
+// progressRatio は Progress を Max まで溜めると終わる作業の、溜まった割合を返す
+func progressRatio(comp *gc.Activity) float64 {
+	if comp.Progress.Max <= 0 {
+		return 0
+	}
+	return float64(comp.Progress.Current) / float64(comp.Progress.Max)
 }

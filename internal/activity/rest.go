@@ -4,6 +4,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
+	"github.com/kijimaD/ruins/internal/i18n"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -18,13 +19,17 @@ const (
 	restFullRestBonusHeal = 2 // 完全休息を終えたときの追加HP回復量
 )
 
+// busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
+func (rb *RestBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
+	return "Resting...", progressRatio(comp)
+}
+
 // Info はBehaviorの実装
 func (rb *RestBehavior) Info() Info {
 	return Info{
 		Name:            "Rest",
 		Description:     "Rest to recover health",
 		Interruptible:   true,
-		BusyLabel:       "Resting...",
 		Resumable:       true,
 		ActionPointCost: consts.StandardActionCost,
 		TotalRequiredAP: 1000,

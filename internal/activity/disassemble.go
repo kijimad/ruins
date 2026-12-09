@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
+	"github.com/kijimaD/ruins/internal/i18n"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -15,13 +16,17 @@ import (
 // DisassembleBehavior は所持品のアイテムを材質の素材に戻すアクティビティの実装
 type DisassembleBehavior struct{}
 
+// busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
+func (b *DisassembleBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
+	return "Disassembling...", progressRatio(comp)
+}
+
 // Info はBehaviorの実装
 func (b *DisassembleBehavior) Info() Info {
 	return Info{
 		Name:            "Disassemble",
 		Description:     "Break an item down into materials",
 		Interruptible:   true,
-		BusyLabel:       "Disassembling...",
 		Resumable:       false,
 		ActionPointCost: consts.StandardActionCost,
 	}

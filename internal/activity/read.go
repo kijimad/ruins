@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
+	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/skill"
 	w "github.com/kijimaD/ruins/internal/world"
 
@@ -17,13 +18,17 @@ import (
 // ReadBehavior は読書アクティビティの実装
 type ReadBehavior struct{}
 
+// busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
+func (rb *ReadBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
+	return "Reading...", progressRatio(comp)
+}
+
 // Info はBehaviorの実装
 func (rb *ReadBehavior) Info() Info {
 	return Info{
 		Name:            "Read",
 		Description:     "Read a book to learn skills or recipes",
 		Interruptible:   true,
-		BusyLabel:       "Reading...",
 		Resumable:       true,
 		ActionPointCost: consts.StandardActionCost,
 	}
