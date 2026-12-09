@@ -68,7 +68,7 @@ func (j *Job) Step() (done bool, err error) {
 }
 
 // Run は残りのステップを全て終えるまで Step を繰り返し、失敗したステップの error を返す。
-// 非同期ステップが終わるのを、少しずつ寝ながら待つ。画面を止めてよいテストのための入口
+// 非同期ステップが終わるのを、time.Sleep を挟んで待つ。画面を止めてよいテストで使う
 func (j *Job) Run() error {
 	for {
 		done, err := j.Step()

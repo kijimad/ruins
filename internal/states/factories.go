@@ -92,19 +92,6 @@ func NewDungeonState(depth int, opts ...DungeonStateOption) es.StateFactory[w.Wo
 	}
 }
 
-// newGameOverworldState は、生成を終えた帯ドライバ driver を持つ新規開始の地上の画面を作る
-func newGameOverworldState(world w.World, driver *overworld.Driver) es.StateFactory[w.World] {
-	return func() (es.State[w.World], error) {
-		return &DungeonState{
-			DefinitionName:      dungeon.DungeonOverworld.Name(),
-			planner:             mapplanner.PlannerTypeOverworldField,
-			overworldDefinition: dungeon.DungeonOverworld,
-			driver:              driver,
-			showOpening:         !world.Resources.Config.SkipOpening,
-		}, nil
-	}
-}
-
 // newGameState は世界を生成中の画面で地上を非同期ステップで生成し、終えたら新規開始の地上へ入れ替えるステートの作り方。
 // 生成のあいだ積まれているのは ECS に触らない待ちの画面だけなので、ゲームループのゴルーチンは生成と同時に ECS を触らない
 func newGameState(world w.World) es.StateFactory[w.World] {
@@ -116,7 +103,17 @@ func newGameState(world w.World) es.StateFactory[w.World] {
 		if err != nil {
 			return failedToMainMenu(logger.CategoryWorld, "failed to generate world", err, "Could not generate the world."), nil
 		}
-		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{newGameOverworldState(world, driver)}}, nil
+		// 生成を終えたドライバを渡すので、地上の画面は生成しない
+		overworldState := func() (es.State[w.World], error) {
+			return &DungeonState{
+				DefinitionName:      dungeon.DungeonOverworld.Name(),
+				planner:             mapplanner.PlannerTypeOverworldField,
+				overworldDefinition: dungeon.DungeonOverworld,
+				driver:              driver,
+				showOpening:         !world.Resources.Config.SkipOpening,
+			}, nil
+		}
+		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{overworldState}}, nil
 	})
 }
 

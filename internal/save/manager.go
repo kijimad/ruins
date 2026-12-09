@@ -85,7 +85,7 @@ func (sm *SerializationManager) GenerateWorldJSON(world w.World) (string, error)
 	return string(data), nil
 }
 
-// newEnvelope はワールドの JSON をメタ情報で包む。メタ情報はワールドから読むので、同期ステップで作る
+// newEnvelope はワールドの JSON にメタ情報を付けた saveEnvelope を作る。メタ情報はワールドから読むので、同期ステップで作る
 func newEnvelope(world w.World, worldJSON []byte) *saveEnvelope {
 	return &saveEnvelope{
 		Version:    saveDataVersion,
@@ -96,7 +96,7 @@ func newEnvelope(world w.World, worldJSON []byte) *saveEnvelope {
 	}
 }
 
-// envelopeJSON は包んだセーブに検査値を付けて JSON にする。ワールドに触らない
+// envelopeJSON は saveEnvelope に検査値を付けて JSON にする。ワールドに触らない
 func envelopeJSON(env *saveEnvelope) ([]byte, error) {
 	env.Checksum = checksumOf(env)
 

@@ -52,7 +52,7 @@ type DungeonState struct {
 	// three は3D表示の状態と操作。3D固有のものは dungeon3D に隔離する
 	three dungeon3D
 
-	// showOpening は newGameOverworldState が config.SkipOpening から決める。初回 Update で重ねた後は false にし、再入では出さない
+	// showOpening は newGameState が config.SkipOpening から決める。初回 Update で重ねた後は false にし、再入では出さない
 	showOpening bool
 
 	// busyClock は続く作業の表示を出し始めた時を覚える
@@ -201,7 +201,7 @@ func (st *DungeonState) checkPlayerDeath(world w.World) bool {
 	return playerDead
 }
 
-// tickPlayTime は累積プレイ実時間を進める。ゲームループの外枠で数えると、新規開始の生成を実行する非同期ステップと同時に ECS を触るので、プレイ中の画面で数える
+// tickPlayTime は累積プレイ実時間を進める。MainGame.Update で数えると、新規開始の生成を実行する非同期ステップと同時に ECS を触るので、プレイ中の画面で数える
 func tickPlayTime(world w.World) {
 	query.GetPlayTime(world).Tick(time.Now())
 }
