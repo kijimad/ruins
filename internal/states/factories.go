@@ -109,8 +109,7 @@ func newGameOverworldState(world w.World, driver *overworld.Driver) es.StateFact
 // newGameState は世界を生成中の画面で地上を生成し、終えたら新規開始の地上へ入れ替えるステートの作り方。
 // 生成は裏のゴルーチンで走り、そのあいだも画面が回ってスピナーが動く。生成のあいだに積まれているのは
 // ワールドの ECS に触らない待ちの画面だけなので、生成と同時に ECS を触るものは無い。
-// 街を含むオーバーワールドを都度引く RunSeed から決定的生成し、プレイヤーは街から始まる。
-// オートセーブが有効なら、地上の上にセーブ中の画面を重ねて最初の復帰点を作る
+// 街を含むオーバーワールドを都度引く RunSeed から決定的生成し、プレイヤーは街から始まる
 func newGameState(world w.World) es.StateFactory[w.World] {
 	driver := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
 		RunSeed: world.Resources.Config.RNG.Uint64(),
@@ -120,15 +119,7 @@ func newGameState(world w.World) es.StateFactory[w.World] {
 		if err != nil {
 			return es.Transition[w.World]{}, fmt.Errorf("generate world: %w", err)
 		}
-		funcs := []es.StateFactory[w.World]{newGameOverworldState(world, driver)}
-		if autoSaveEnabled(world) {
-			saving, err := autoSaveState(world)
-			if err != nil {
-				return es.Transition[w.World]{}, err
-			}
-			funcs = append(funcs, saving)
-		}
-		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: funcs}, nil
+		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{newGameOverworldState(world, driver)}}, nil
 	})
 }
 
