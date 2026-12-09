@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestJob_Step_ワールドに触る段はその場で1段ずつ進む(t *testing.T) {
+func TestJob_Step_同期ステップはその場で1つずつ進む(t *testing.T) {
 	t.Parallel()
 
 	var ran []int
@@ -27,7 +27,7 @@ func TestJob_Step_ワールドに触る段はその場で1段ずつ進む(t *tes
 	assert.Equal(t, []int{1, 2}, ran)
 }
 
-func TestJob_Step_段が無ければ終わっている(t *testing.T) {
+func TestJob_Step_ステップが無ければ終わっている(t *testing.T) {
 	t.Parallel()
 
 	done, err := New().Step()
@@ -35,7 +35,7 @@ func TestJob_Step_段が無ければ終わっている(t *testing.T) {
 	assert.True(t, done)
 }
 
-func TestJob_Step_裏の段は終わるまで次へ進まない(t *testing.T) {
+func TestJob_Step_非同期ステップは終わるまで次へ進まない(t *testing.T) {
 	t.Parallel()
 
 	release := make(chan struct{})
@@ -44,7 +44,7 @@ func TestJob_Step_裏の段は終わるまで次へ進まない(t *testing.T) {
 	require.NoError(t, err)
 	done, err := job.Step()
 	require.NoError(t, err)
-	assert.False(t, done, "裏の段が終わるまでは Step を呼んでも進まない")
+	assert.False(t, done, "非同期ステップが終わるまでは Step を呼んでも進まない")
 	close(release)
 	assert.Eventually(t, func() bool { done, err = job.Step(); return done }, 5*time.Second, time.Millisecond)
 	require.NoError(t, err)
@@ -66,10 +66,10 @@ func TestJob_Step_失敗したら残りを飛ばして失敗を返し続ける(t
 	assert.True(t, done)
 	require.ErrorIs(t, err, errBoom)
 	require.ErrorIs(t, job.Run(), errBoom)
-	assert.Equal(t, 0, ran, "失敗のあとの手順は実行しない")
+	assert.Equal(t, 0, ran, "失敗のあとのステップは実行しない")
 }
 
-func TestJob_Run_裏で実行している段の終わりを待ってから残りを進める(t *testing.T) {
+func TestJob_Run_非同期ステップの終わりを待ってから残りを進める(t *testing.T) {
 	t.Parallel()
 
 	var ran []int

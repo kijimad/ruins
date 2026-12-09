@@ -542,7 +542,7 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
-	// Saving は地上に重ねたセーブ中の画面を固定する。手順は進めないので保存先には書かない
+	// Saving は地上に重ねたセーブ中の画面を固定する。ジョブは進めないので保存先には書かない
 	{
 		name: "Saving",
 		build: func(world w.World) ([]es.State[w.World], error) {
@@ -878,7 +878,7 @@ func TestGolden(t *testing.T) {
 	}
 }
 
-// popAfterJob は待ちの画面の golden で手順を終えたあとの遷移。golden は描いた最初のフレームだけを撮るので使われない
+// popAfterJob は待ちの画面の golden でジョブを終えたあとの遷移。golden は描いた最初のフレームだけを撮るので使われない
 func popAfterJob(error) (es.Transition[w.World], error) {
 	return es.Transition[w.World]{Type: es.TransPop}, nil
 }

@@ -105,7 +105,7 @@ func newGameOverworldState(world w.World, driver *overworld.Driver) es.StateFact
 	}
 }
 
-// newGameState は世界を生成中の画面で地上を段のゴルーチンで生成し、終えたら新規開始の地上へ入れ替えるステートの作り方。
+// newGameState は世界を生成中の画面で地上を非同期ステップで生成し、終えたら新規開始の地上へ入れ替えるステートの作り方。
 // 生成のあいだ積まれているのは ECS に触らない待ちの画面だけなので、ゲームループのゴルーチンは生成と同時に ECS を触らない
 func newGameState(world w.World) es.StateFactory[w.World] {
 	driver := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
@@ -257,7 +257,7 @@ func loadSlotChoice(world w.World, saveManager *save.SerializationManager, slotN
 	}}
 }
 
-// loadJobState は slotName のセーブを読み込み中の画面で1段ずつ読み、その地点から続きを始めるステートの作り方。
+// loadJobState は slotName のセーブを読み込み中の画面で1ステップずつ読み、その地点から続きを始めるステートの作り方。
 // 読めなければ、読めなかったことを知らせるメインメニューへ進む
 func loadJobState(world w.World, saveManager *save.SerializationManager, slotName string) es.StateFactory[w.World] {
 	return NewJobState("Loading", saveManager.LoadJob(world, slotName), func(err error) (es.Transition[w.World], error) {

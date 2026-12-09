@@ -24,7 +24,7 @@ import (
 func runLoading(t *testing.T, world w.World, loading es.State[w.World]) es.State[w.World] {
 	t.Helper()
 	require.NoError(t, loading.Draw(world, ebiten.NewImage(960, 720)))
-	// 段のゴルーチンで実行する段は終わるまで切り替わらないので、回数でなく時間で区切る
+	// 非同期ステップは終わるまで切り替わらないので、回数でなく時間で区切る
 	for deadline := time.Now().Add(30 * time.Second); time.Now().Before(deadline); {
 		tr, err := loading.Update(world)
 		require.NoError(t, err)

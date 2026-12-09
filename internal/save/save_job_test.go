@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestSaveJob_LoadJob_1段ずつ進めても保存した地点を読める(t *testing.T) {
+func TestSaveJob_LoadJob_1ステップずつ進めても保存した地点を読める(t *testing.T) {
 	t.Parallel()
 
 	sm, err := NewSerializationManager(WithSaveDir(t.TempDir()))

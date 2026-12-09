@@ -2,30 +2,30 @@ package job
 
 import "time"
 
-// runPollInterval は Run が段のゴルーチンの終わりを確かめる間隔
+// runPollInterval は Run が非同期ステップの終わりを確かめる間隔
 const runPollInterval = time.Millisecond
 
-// Job は重い処理を区切った手順の列。呼ぶ側は1フレームに1回 Step を呼び、終わるまで続ける。手順が失敗すると、残りの手順を飛ばして終わる
+// Job は重い処理をステップに区切ったジョブ。呼ぶ側は1フレームに1回 Step を呼び、終わるまで続ける。ステップが失敗すると、残りのステップを飛ばして終わる
 type Job struct {
 	steps []Step
 	err   error
 }
 
-// Step は手順の1段。Sync か Async で作る。段は内側に進み具合を持つので、1つの列で1回だけ使う
+// Step はジョブの1ステップ。Sync か Async で作る。ステップは内側に進み具合を持つので、1つのジョブで1回だけ使う
 type Step struct {
-	// poll は段を1回進め、段を終えたかと失敗を返す
+	// poll はステップを1回進め、ステップを終えたかと失敗を返す
 	poll func() (done bool, err error)
 }
 
-// Sync はゲームループのゴルーチンで実行する段を作る。進めたら、その場で最後まで実行する
+// Sync は同期ステップを作る。ゲームループのゴルーチンで、進めたその場で最後まで実行する
 func Sync(run func() error) Step {
 	return Step{poll: func() (bool, error) {
 		return true, run()
 	}}
 }
 
-// Async は段のゴルーチンで実行する段を作る。最初に進めたときゴルーチンを始め、以後は終わったかを確かめる。
-// 段は、同じあいだにゲームループのゴルーチンが触るものに触らない。保存の段は自分のバイト列だけを触り、
+// Async は非同期ステップを作る。最初に進めたとき専用のゴルーチンで実行し始め、以後は終わったかを確かめる。
+// 非同期ステップは、同じあいだにゲームループのゴルーチンが触るものに触らない。保存の非同期ステップは自分のバイト列だけを触り、
 // 新規開始の生成はゲームループのゴルーチンが触らないあいだのワールドを触る
 func Async(run func() error) Step {
 	var result chan error
@@ -44,13 +44,13 @@ func Async(run func() error) Step {
 	}}
 }
 
-// New は steps を順に進める手順の列を作る
+// New は steps を順に進めるジョブを作る
 func New(steps ...Step) *Job {
 	return &Job{steps: steps}
 }
 
-// Step は先頭の段を1回進め、全ての手順を終えたか失敗して止まったかと、失敗した手順の error を返す。
-// 先頭の段を終えたら列から外し、失敗なら残りを捨てる。段のゴルーチンが終わっていなければ待たずに返る
+// Step は先頭のステップを1回進め、全てのステップを終えたか失敗して止まったかと、失敗したステップの error を返す。
+// 先頭のステップを終えたら外し、失敗なら残りを捨てる。非同期ステップが終わっていなければ待たずに返る
 func (j *Job) Step() (done bool, err error) {
 	if len(j.steps) == 0 {
 		return true, j.err
@@ -67,8 +67,8 @@ func (j *Job) Step() (done bool, err error) {
 	return len(j.steps) == 0, nil
 }
 
-// Run は残りの手順を全て終えるまで Step を繰り返し、失敗した手順の error を返す。
-// 段のゴルーチンが終わるのを、少しずつ寝ながら待つ。画面を止めてよいテストのための入口
+// Run は残りのステップを全て終えるまで Step を繰り返し、失敗したステップの error を返す。
+// 非同期ステップが終わるのを、少しずつ寝ながら待つ。画面を止めてよいテストのための入口
 func (j *Job) Run() error {
 	for {
 		done, err := j.Step()

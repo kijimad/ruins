@@ -13,8 +13,8 @@ import (
 	"github.com/kijimaD/ruins/internal/world/query"
 )
 
-// JobState は待ちの画面を描いてから、手順の列 job を更新ごとに1段ずつ進め、終えたら then が返す遷移へ進む。
-// 描く前に進めないのは、重い段のあいだも直前に描いた待ちの画面を残すため
+// JobState は待ちの画面を描いてから、ジョブ job を更新ごとに1ステップずつ進め、終えたら then が返す遷移へ進む。
+// 描く前に進めないのは、重いステップのあいだも直前に描いた待ちの画面を残すため
 type JobState struct {
 	es.BaseState[w.World]
 	label i18n.Msgid
@@ -24,7 +24,7 @@ type JobState struct {
 	clock waitClock
 }
 
-// NewJobState は label の画面で job を1段ずつ進め、終えたら then に job の error を渡して次の遷移を決めるステートを作る
+// NewJobState は label の画面で job を1ステップずつ進め、終えたら then に job の error を渡して次の遷移を決めるステートを作る
 func NewJobState(label i18n.Msgid, job *job.Job, then func(err error) (es.Transition[w.World], error)) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return &JobState{label: label, job: job, then: then}, nil
@@ -43,7 +43,7 @@ func (st *JobState) OnStart(_ w.World) error { return nil }
 // OnStop はステートが停止される際に呼ばれる
 func (st *JobState) OnStop(_ w.World) error { return nil }
 
-// Update は待ちの画面を描いたあとの更新で、手順を1段進める。手順を終えていれば then の遷移へ進む
+// Update は待ちの画面を描いたあとの更新で、ジョブを1ステップ進める。ジョブを終えていれば then の遷移へ進む
 func (st *JobState) Update(_ w.World) (es.Transition[w.World], error) {
 	if !st.drawn {
 		return es.Transition[w.World]{Type: es.TransNone}, nil
@@ -65,14 +65,14 @@ func (st *JobState) Draw(world w.World, screen *ebiten.Image) error {
 	return nil
 }
 
-// failedToNotice は待ちの画面の手順の失敗をログに残し、待ちの画面を notice の知らせに替える遷移を返す。
+// failedToNotice は待ちの画面のジョブの失敗をログに残し、待ちの画面を notice の知らせに替える遷移を返す。
 // 失敗でアプリを落とさず、知らせを閉じると待ちの画面の下へ戻る
 func failedToNotice(category logger.Category, msg string, err error, notice i18n.Msgid) es.Transition[w.World] {
 	logger.New(category).Error(msg, "error", err.Error())
 	return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newNoticeState(notice)}}
 }
 
-// failedToMainMenu は待ちの画面の手順の失敗をログに残し、notice を知らせるメインメニューへ入れ替える遷移を返す。
+// failedToMainMenu は待ちの画面のジョブの失敗をログに残し、notice を知らせるメインメニューへ入れ替える遷移を返す。
 // 待ちの画面の下に戻れる画面が無いときに使う
 func failedToMainMenu(category logger.Category, msg string, err error, notice i18n.Msgid) es.Transition[w.World] {
 	logger.New(category).Error(msg, "error", err.Error())

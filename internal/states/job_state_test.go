@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestJobState_待ちの画面を描いてから手順を終えた遷移へ進む(t *testing.T) {
+func TestJobState_待ちの画面を描いてからジョブを終えた遷移へ進む(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	ran := 0
@@ -32,7 +32,7 @@ func TestJobState_待ちの画面を描いてから手順を終えた遷移へ�
 		require.NoError(t, err)
 		before = append(before, tr.Type)
 	}
-	assert.Equal(t, 0, ran, "描く前は手順を進めない")
+	assert.Equal(t, 0, ran, "描く前はジョブを進めない")
 	require.NoError(t, st.Draw(world, ebiten.NewImage(960, 720)))
 	first, err := st.Update(world)
 	require.NoError(t, err)
@@ -41,8 +41,8 @@ func TestJobState_待ちの画面を描いてから手順を終えた遷移へ�
 
 	assert.Equal(t, []es.TransType{es.TransNone, es.TransNone, es.TransNone}, before, "描く前は切り替えない")
 	assert.Equal(t, 2, ran)
-	assert.Equal(t, es.TransNone, first.Type, "手順が残っていれば切り替えない")
-	assert.Equal(t, es.TransPop, last.Type, "最後の手順を終えた更新で then の遷移へ進む")
+	assert.Equal(t, es.TransNone, first.Type, "ステップが残っていれば切り替えない")
+	assert.Equal(t, es.TransPop, last.Type, "最後のステップを終えた更新で then の遷移へ進む")
 }
 
 func TestFailedToNotice_待ちの画面を知らせに替える(t *testing.T) {

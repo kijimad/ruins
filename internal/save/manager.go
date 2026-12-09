@@ -85,7 +85,7 @@ func (sm *SerializationManager) GenerateWorldJSON(world w.World) (string, error)
 	return string(data), nil
 }
 
-// newEnvelope はワールドの JSON をメタ情報で包む。メタ情報はワールドから読むので、ワールドに触る段で作る
+// newEnvelope はワールドの JSON をメタ情報で包む。メタ情報はワールドから読むので、同期ステップで作る
 func newEnvelope(world w.World, worldJSON []byte) *saveEnvelope {
 	return &saveEnvelope{
 		Version:    saveDataVersion,
@@ -134,8 +134,8 @@ func (sm *SerializationManager) SaveWorld(world w.World, slotName string) error 
 	return sm.SaveJob(world, slotName).Run()
 }
 
-// SaveJob はワールドをスロットへ保存する手順の列を返す。ワールドの JSON 化はワールドに触るのでその場で、
-// 検査値を付けた JSON 化・圧縮・書き込みはバイト列だけを扱うので段のゴルーチンで実行する
+// SaveJob はワールドをスロットへ保存するジョブを返す。ワールドの JSON 化はワールドに触るので同期ステップで、
+// 検査値を付けた JSON 化・圧縮・書き込みはバイト列だけを扱うので非同期ステップで実行する
 func (sm *SerializationManager) SaveJob(world w.World, slotName string) *job.Job {
 	return job.New(sm.saveSteps(world, slotName)...)
 }
@@ -247,8 +247,8 @@ func (sm *SerializationManager) LoadWorld(world w.World, slotName string) error 
 	return sm.LoadJob(world, slotName).Run()
 }
 
-// LoadJob はスロットからワールドを復元する手順の列を返す。読んで展開・検査・probe での復元は本番のワールドに
-// 触らないので段のゴルーチンで実行し、本番の復元だけをゲームループのゴルーチンで行う。probe は本番と別のワールドなので並行しても本番に触らない
+// LoadJob はスロットからワールドを復元するジョブを返す。読んで展開・検査・probe での復元は本番のワールドに
+// 触らないので非同期ステップで実行し、本番の復元だけを同期ステップで行う。probe は本番と別のワールドなので並行しても本番に触らない
 func (sm *SerializationManager) LoadJob(world w.World, slotName string) *job.Job {
 	var data []byte
 	var env *saveEnvelope
@@ -388,7 +388,7 @@ func (sm *SerializationManager) AutoSave(world w.World) error {
 	return sm.AutoSaveJob(world).Run()
 }
 
-// AutoSaveJob はオートセーブの手順の列を返す。保存の手順に、古いオートセーブを消す手順を足す
+// AutoSaveJob はオートセーブのジョブを返す。保存のステップに、古いオートセーブを消すステップを足す
 func (sm *SerializationManager) AutoSaveJob(world w.World) *job.Job {
 	slotName := fmt.Sprintf("%s%d", autoSavePrefix, time.Now().UnixNano())
 	rotate := job.Async(func() error {
