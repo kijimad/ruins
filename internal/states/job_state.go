@@ -12,10 +12,10 @@ import (
 	"github.com/kijimaD/ruins/internal/world/query"
 )
 
-// LoadingState は待ちの画面を描いてから、手順の列 job を更新ごとに1段ずつ進め、終えたら then が返す遷移へ進む。
+// JobState は待ちの画面を描いてから、手順の列 job を更新ごとに1段ずつ進め、終えたら then が返す遷移へ進む。
 // 待ちの画面は右下の隅に文字とスピナーだけを描き、後ろに重なる画面を残す。Ebiten は更新と描画を交互に呼ぶので、処理のあいだは直前に描いた待ちの画面が残り、止まって見えない。
 // 重い処理は段ごとの重さがまちまちで、進み具合を数えられないので、バーでなくスピナーで出す。重い処理が1回の更新で走るあいだはスピナーも止まる
-type LoadingState struct {
+type JobState struct {
 	es.BaseState[w.World]
 	label i18n.Msgid
 	job   *job.Job
@@ -27,24 +27,24 @@ type LoadingState struct {
 // 重い処理が次のステートの OnStart にあるときは、段の無い job を渡し、then で次のステートへ切り替える
 func NewJobState(label i18n.Msgid, job *job.Job, then func(err error) (es.Transition[w.World], error)) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
-		return &LoadingState{label: label, job: job, then: then}, nil
+		return &JobState{label: label, job: job, then: then}, nil
 	}
 }
 
 // OnPause はステートが一時停止される際に呼ばれる
-func (st *LoadingState) OnPause(_ w.World) error { return nil }
+func (st *JobState) OnPause(_ w.World) error { return nil }
 
 // OnResume はステートが再開される際に呼ばれる
-func (st *LoadingState) OnResume(_ w.World) error { return nil }
+func (st *JobState) OnResume(_ w.World) error { return nil }
 
 // OnStart はステートが開始される際に呼ばれる
-func (st *LoadingState) OnStart(_ w.World) error { return nil }
+func (st *JobState) OnStart(_ w.World) error { return nil }
 
 // OnStop はステートが停止される際に呼ばれる
-func (st *LoadingState) OnStop(_ w.World) error { return nil }
+func (st *JobState) OnStop(_ w.World) error { return nil }
 
 // Update は待ちの画面を描いたあとの更新で、手順を1段進める。手順を終えていれば then の遷移へ進む
-func (st *LoadingState) Update(_ w.World) (es.Transition[w.World], error) {
+func (st *JobState) Update(_ w.World) (es.Transition[w.World], error) {
 	if !st.drawn {
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	}
@@ -56,7 +56,7 @@ func (st *LoadingState) Update(_ w.World) (es.Transition[w.World], error) {
 }
 
 // Draw は待ちの文字とスピナーを、窓を作らず画面の右下に直に描く。後ろに重なる画面は塗らずに見せる
-func (st *LoadingState) Draw(world w.World, screen *ebiten.Image) error {
+func (st *JobState) Draw(world w.World, screen *ebiten.Image) error {
 	if wt := newWait(world); wt != nil {
 		b := screen.Bounds()
 		wt.DrawBadge(uicore.NewEbitenCanvas(screen), query.T(world, st.label), spinnerPhase(world), image.Pt(b.Dx(), b.Dy()))

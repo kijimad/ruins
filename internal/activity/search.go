@@ -25,7 +25,7 @@ func (b *SearchBehavior) Info() Info {
 		Name:            "Search",
 		Description:     "Search a container",
 		Interruptible:   true,
-		PlayerWaitLabel: "Searching...",
+		BusyLabel:       "Searching...",
 		Resumable:       false,
 		ActionPointCost: consts.StandardActionCost,
 	}

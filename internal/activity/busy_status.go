@@ -14,9 +14,9 @@ type progressReporter interface {
 	progress(comp *gc.Activity, actor ecs.Entity, world w.World) float64
 }
 
-// PlayerWaitStatus は actor が続けている作業の、待つあいだ出す文言と進み具合を返す。進み具合は 0 から 1。
+// BusyStatus は actor が続けている作業の、待つあいだ出す文言と進み具合を返す。進み具合は 0 から 1。
 // 作業をしていないか、作業が文言を持たなければ ok は偽
-func PlayerWaitStatus(world w.World, actor ecs.Entity) (label i18n.Msgid, ratio float64, ok bool) {
+func BusyStatus(world w.World, actor ecs.Entity) (label i18n.Msgid, ratio float64, ok bool) {
 	comp := query.GetActivity(world, actor)
 	if comp == nil || !IsActive(comp) {
 		return "", 0, false
@@ -25,7 +25,7 @@ func PlayerWaitStatus(world w.World, actor ecs.Entity) (label i18n.Msgid, ratio 
 	if err != nil {
 		return "", 0, false
 	}
-	label = behavior.Info().PlayerWaitLabel
+	label = behavior.Info().BusyLabel
 	if label == "" {
 		return "", 0, false
 	}

@@ -23,7 +23,7 @@ func (rb *ReadBehavior) Info() Info {
 		Name:            "Read",
 		Description:     "Read a book to learn skills or recipes",
 		Interruptible:   true,
-		PlayerWaitLabel: "Reading...",
+		BusyLabel:       "Reading...",
 		Resumable:       true,
 		ActionPointCost: consts.StandardActionCost,
 	}

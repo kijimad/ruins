@@ -11,26 +11,26 @@ import (
 	"github.com/kijimaD/ruins/internal/world/query"
 )
 
-// waitBarYDiv は続く作業の表示の中心を、画面の高さのこの分の1に置く。中央より上にし、足元のプレイヤーに重ねない
-const waitBarYDiv = 3
+// busyBarYDiv は続く作業の表示の中心を、画面の高さのこの分の1に置く。中央より上にし、足元のプレイヤーに重ねない
+const busyBarYDiv = 3
 
-// waitPanel は待ちの表示に出す中身
-type waitPanel struct {
+// busy はプレイヤーが続けている作業について、画面に出す文言と進み具合を持つ
+type busy struct {
 	label string
 	ratio float64
 }
 
-// waitPanelOf はプレイヤーが続ける作業の文言とバーを返す。待つ作業が無ければ ok は偽
-func waitPanelOf(world w.World) (waitPanel, bool) {
+// busyOf はプレイヤーが続ける作業の文言とバーを返す。待つ作業が無ければ ok は偽
+func busyOf(world w.World) (busy, bool) {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
-		return waitPanel{}, false
+		return busy{}, false
 	}
-	label, ratio, ok := activity.PlayerWaitStatus(world, player)
+	label, ratio, ok := activity.BusyStatus(world, player)
 	if !ok {
-		return waitPanel{}, false
+		return busy{}, false
 	}
-	return waitPanel{label: query.T(world, label), ratio: ratio}, true
+	return busy{label: query.T(world, label), ratio: ratio}, true
 }
 
 // newWait は待ちの表示の部品を作る。UI の資源が無ければ nil を返す
@@ -50,16 +50,16 @@ func spinnerPhase(world w.World) int {
 	return hud.SpinnerPhase(ebiten.Tick())
 }
 
-// drawWait はプレイヤーが続ける作業があれば、その文言とバーを中央より上に直に描く
-func drawWait(world w.World, screen *ebiten.Image) {
+// drawBusy はプレイヤーが続ける作業があれば、その文言とバーを中央より上に直に描く
+func drawBusy(world w.World, screen *ebiten.Image) {
 	wt := newWait(world)
 	if wt == nil {
 		return
 	}
-	p, ok := waitPanelOf(world)
+	p, ok := busyOf(world)
 	if !ok {
 		return
 	}
 	b := screen.Bounds()
-	wt.DrawBar(uicore.NewEbitenCanvas(screen), p.label, p.ratio, image.Pt(b.Dx()/2, b.Dy()/waitBarYDiv))
+	wt.DrawBar(uicore.NewEbitenCanvas(screen), p.label, p.ratio, image.Pt(b.Dx()/2, b.Dy()/busyBarYDiv))
 }

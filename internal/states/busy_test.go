@@ -12,21 +12,21 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestWaitPanelOf(t *testing.T) {
+func TestBusyOf(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
-	_, ok := waitPanelOf(world)
+	_, ok := busyOf(world)
 	assert.False(t, ok, "待つものが無ければ出さない")
 
 	comp := activity.NewRestActivity()
 	comp.Progress.Current = comp.Progress.Max / 2
 	require.NoError(t, query.SetActivity(world, player, comp))
-	got, ok := waitPanelOf(world)
+	got, ok := busyOf(world)
 	require.True(t, ok)
-	assert.Equal(t, waitPanel{label: query.T(world, "Resting..."), ratio: 0.5}, got)
+	assert.Equal(t, busy{label: query.T(world, "Resting..."), ratio: 0.5}, got)
 
 }

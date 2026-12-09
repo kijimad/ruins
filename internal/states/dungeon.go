@@ -290,7 +290,7 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 		&gs.WeatherScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{}); err != nil {
 		return err
 	}
-	drawWait(world, screen)
+	drawBusy(world, screen)
 	return nil
 }
 

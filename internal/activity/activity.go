@@ -105,9 +105,9 @@ type Info struct {
 	Resumable       bool   // 中断後の再開可能か
 	ActionPointCost int    // 1ターン毎のアクションポイントコスト
 	TotalRequiredAP int    // アクティビティ完了に必要な総AP量
-	// PlayerWaitLabel はプレイヤーがこの作業を続けるあいだ画面に出す文言。空なら出さない。
+	// BusyLabel はプレイヤーがこの作業を続けるあいだ画面に出す文言。空なら出さない。
 	// 続く作業は複数のターンを早送りで進めるので、出さないと画面が止まったように見える
-	PlayerWaitLabel i18n.Msgid
+	BusyLabel i18n.Msgid
 }
 
 // NewActivity は名前と必要総量から新しいActivityコンポーネントを作成する。

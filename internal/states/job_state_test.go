@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestLoadingState_待ちの画面を描いてから手順を終えた遷移へ進む(t *testing.T) {
+func TestJobState_待ちの画面を描いてから手順を終えた遷移へ進む(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	ran := 0
