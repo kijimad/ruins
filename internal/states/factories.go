@@ -112,10 +112,10 @@ func newGameOverworldState(world w.World) es.StateFactory[w.World] {
 	}
 }
 
-// newGameState は読み込み中の画面のあと、新規開始の地上へ入れ替えるステートの作り方。地図を作る重い処理は地上の OnStart で走る。
+// newGameState は世界を生成中の画面のあと、新規開始の地上へ入れ替えるステートの作り方。地図を作る重い処理は地上の OnStart で走る。
 // オートセーブが有効なら、地上の上にセーブ中の画面を重ねて最初の復帰点を作る
 func newGameState(world w.World) es.StateFactory[w.World] {
-	return NewJobState("Loading...", job.New(), func(error) (es.Transition[w.World], error) {
+	return NewJobState("Generating world...", job.New(), func(error) (es.Transition[w.World], error) {
 		funcs := []es.StateFactory[w.World]{newGameOverworldState(world)}
 		if autoSaveEnabled(world) {
 			saving, err := autoSaveState(world)
