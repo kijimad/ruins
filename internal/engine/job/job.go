@@ -10,7 +10,7 @@ type Job struct {
 // 段は内側に進み具合を持つので、1つの列で1回だけ使う
 type Step func(wait bool) (done bool, err error)
 
-// OnMain はワールドに触る段を作る。呼ばれたその場で走り終える
+// OnMain はワールドに触る段を作る。呼ばれたら、その場で最後まで走らせる
 func OnMain(run func() error) Step {
 	return func(bool) (bool, error) {
 		return true, run()
