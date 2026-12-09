@@ -42,8 +42,28 @@ func newWait(world w.World) *hud.Wait {
 	return hud.NewWait(res.Text.BodyFace, res.GaugeFill)
 }
 
-// animationTick は待ちの文言の末尾の点を動かす Update の回数を返す。アニメーションを止める設定では0にする
-func animationTick(world w.World) int64 {
+// waitClock は待ちの表示を出し始めた Update の回数を覚え、文言の末尾の点を出し始めから数えさせる
+type waitClock struct {
+	start   int64
+	running bool
+}
+
+// elapsed は今の Update の回数 now と、待ちの表示を出すかどうか showing を受け、出し始めてからの回数を返す。
+// 出さないあいだは数え直しに備えて止める
+func (c *waitClock) elapsed(now int64, showing bool) int64 {
+	if !showing {
+		c.running = false
+		return 0
+	}
+	if !c.running {
+		c.running = true
+		c.start = now
+	}
+	return now - c.start
+}
+
+// animationNow は待ちの表示を動かす今の Update の回数を返す。アニメーションを止める設定では動かさないよう0にする
+func animationNow(world w.World) int64 {
 	if world.Resources.Config.DisableAnimation {
 		return 0
 	}
@@ -51,15 +71,16 @@ func animationTick(world w.World) int64 {
 }
 
 // drawBusy はプレイヤーが続ける作業があれば、その文言とバーを中央より上に直に描く
-func drawBusy(world w.World, screen *ebiten.Image) {
+func drawBusy(world w.World, screen *ebiten.Image, clock *waitClock) {
 	wt := newWait(world)
 	if wt == nil {
 		return
 	}
 	p, ok := busyOf(world)
+	tick := clock.elapsed(animationNow(world), ok)
 	if !ok {
 		return
 	}
 	b := screen.Bounds()
-	wt.DrawBar(uicore.NewEbitenCanvas(screen), p.label, p.ratio, animationTick(world), image.Pt(b.Dx()/2, b.Dy()/busyBarYDiv))
+	wt.DrawBar(uicore.NewEbitenCanvas(screen), p.label, p.ratio, tick, image.Pt(b.Dx()/2, b.Dy()/busyBarYDiv))
 }

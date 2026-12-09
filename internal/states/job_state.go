@@ -20,6 +20,7 @@ type JobState struct {
 	job   *job.Job
 	then  func(err error) (es.Transition[w.World], error)
 	drawn bool
+	clock waitClock
 }
 
 // NewJobState は label の画面で job を1段ずつ進め、終えたら then に job の error を渡して次の遷移を決めるステートを作る
@@ -57,7 +58,7 @@ func (st *JobState) Update(_ w.World) (es.Transition[w.World], error) {
 func (st *JobState) Draw(world w.World, screen *ebiten.Image) error {
 	if wt := newWait(world); wt != nil {
 		b := screen.Bounds()
-		wt.DrawBadge(uicore.NewEbitenCanvas(screen), query.T(world, st.label), animationTick(world), image.Pt(b.Dx(), b.Dy()))
+		wt.DrawBadge(uicore.NewEbitenCanvas(screen), query.T(world, st.label), st.clock.elapsed(animationNow(world), true), image.Pt(b.Dx(), b.Dy()))
 	}
 	st.drawn = true
 	return nil

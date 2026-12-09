@@ -54,6 +54,9 @@ type DungeonState struct {
 
 	// showOpening は newGameOverworldState が config.SkipOpening から決める。初回 Update で重ねた後は false にし、再入では出さない
 	showOpening bool
+
+	// busyClock は続く作業の表示を出し始めた時を覚える
+	busyClock waitClock
 }
 
 // isSeamless はこの State がオーバーワールド帯モードかを返す。オーバーワールドとダンジョンの
@@ -299,7 +302,7 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 		&gs.WeatherScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{}); err != nil {
 		return err
 	}
-	drawBusy(world, screen)
+	drawBusy(world, screen, &st.busyClock)
 	return nil
 }
 
