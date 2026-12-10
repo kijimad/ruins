@@ -123,9 +123,10 @@ func TestNewGameState_非同期ステップで世界を生成してから地上�
 	require.NoError(t, st.OnStart(world))
 	screen := ebiten.NewImage(960, 720)
 
-	// 生成のあいだも毎フレーム描き、待ちの画面が生成と同時に ECS を触らないことを -race で確かめる。-race では生成に約40秒かかる
+	// 生成のあいだもフレームごとに描き、待ちの画面が生成と同時に ECS を触らないことを -race で確かめる。
+	// -race の生成は手元で約40秒、並列のテストと CI の遅さが重なると2分を超えるので、時間切れは長くとる
 	var tr es.Transition[w.World]
-	for deadline := time.Now().Add(120 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
+	for deadline := time.Now().Add(10 * time.Minute); time.Now().Before(deadline); time.Sleep(16 * time.Millisecond) {
 		require.NoError(t, st.Draw(world, screen))
 		tr, err = st.Update(world)
 		require.NoError(t, err)
