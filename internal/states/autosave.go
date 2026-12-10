@@ -1,32 +1,29 @@
 package states
 
 import (
-	"fmt"
-
+	es "github.com/kijimaD/ruins/internal/engine/states"
+	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/kijimaD/ruins/internal/logger"
 	"github.com/kijimaD/ruins/internal/save"
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
-// autoSave は現在のワールドをオートセーブする。manager が nil なら既定の保存先で都度生成し、テストは
-// 一時ディレクトリの manager を渡して隔離する。失敗はエラーで返す。
-//
-// テストが vrt 経由で systems と maingame を引くため、その2パッケージから save を import すると
-// テスト循環になる。states は save を既に import しており循環しないので、ここに置く。
-func autoSave(world w.World, manager *save.SerializationManager) error {
-	cfg := world.Resources.Config
-	if !cfg.SaveLoadEnabled || cfg.DisableAutoSave {
-		return nil
+// autoSaveState はセーブ中の画面でオートセーブを進め、終えたら下の画面へ戻るステートの作り方を返す。失敗したら知らせてから戻る。
+// 設定でオートセーブが有効かは呼ぶ側が確かめる。テストが vrt 経由で systems と maingame を引くため、
+// その2パッケージから save を import するとテスト循環になる。states は save を既に import しており循環しないので、ここに置く
+func autoSaveState(world w.World) es.StateFactory[w.World] {
+	m, err := save.NewSerializationManager()
+	if err != nil {
+		logger.New(logger.CategorySave).Error("failed to prepare the save directory", "error", err.Error())
+		return newNoticeState(saveFailedNotice)
 	}
-	m := manager
-	if m == nil {
-		var err error
-		m, err = save.NewSerializationManager()
+	return NewJobState("Saving", m.AutoSaveJob(world), func(err error) (es.Transition[w.World], error) {
 		if err != nil {
-			return fmt.Errorf("init save manager: %w", err)
+			return failedToNotice(logger.CategorySave, "failed to auto save", err, saveFailedNotice), nil
 		}
-	}
-	if err := m.AutoSave(world); err != nil {
-		return fmt.Errorf("autosave: %w", err)
-	}
-	return nil
+		return es.Transition[w.World]{Type: es.TransPop}, nil
+	})
 }
+
+// saveFailedNotice はセーブできなかったときの知らせ
+const saveFailedNotice i18n.Msgid = "Could not save the game."

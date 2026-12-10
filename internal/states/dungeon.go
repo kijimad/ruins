@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"runtime/trace"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -51,8 +52,11 @@ type DungeonState struct {
 	// three は3D表示の状態と操作。3D固有のものは dungeon3D に隔離する
 	three dungeon3D
 
-	// showOpening は newGameOverworldState が config.SkipOpening から決める。初回 Update で重ねた後は false にし、再入では出さない
+	// showOpening は newGameState が config.SkipOpening から決める。初回 Update で重ねた後は false にし、再入では出さない
 	showOpening bool
+
+	// busyClock は続く作業の表示を出し始めた時を覚える
+	busyClock waitClock
 }
 
 // isSeamless はこの State がオーバーワールド帯モードかを返す。オーバーワールドとダンジョンの
@@ -109,19 +113,14 @@ func (st *DungeonState) OnStart(world w.World) error {
 	query.GetVisionState(world).RequestUpdate()
 
 	// Seamless なオーバーワールドは帯ドライバを構成して委譲する。帯固有のロジックは
-	// overworld.Driver に閉じ込め、DungeonState はここで開始を委譲するだけにする
+	// overworld.Driver に閉じ込め、DungeonState はここで開始を委譲するだけにする。
+	// 新規開始の画面が生成を終えたドライバを渡したときは、そのまま使う
 	if st.isSeamless() {
+		if st.driver != nil {
+			return nil
+		}
 		st.driver = overworld.NewDriver(st.planner, st.overworldDefinition, st.newGame)
-		if err := st.driver.Start(world); err != nil {
-			return err
-		}
-		// 新規開始直後に最初の復帰点を作る。ロード復帰では newGame が nil なので保存しない
-		if st.newGame != nil {
-			if err := autoSave(world, nil); err != nil {
-				return err
-			}
-		}
-		return nil
+		return st.driver.Start(world)
 	}
 
 	// 進入先の遺跡定義名を決める。State に明示指定があればそれを使い、無ければ現ステージ、
@@ -204,6 +203,10 @@ func (st *DungeonState) checkPlayerDeath(world w.World) bool {
 
 // Update はゲームステートの更新処理を行う
 func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
+	// MainGame.Update で数えると、新規開始の生成を実行する非同期ステップと同時に ECS を触るので、プレイ中の画面で数える。
+	// プレイ時間を読む画面も、読む前に数える
+	query.GetPlayTime(world).Tick(time.Now())
+
 	// カメラのポインタ操作は3Dへ委譲する。キー操作は束縛表を通して DoAction に届く
 	st.three.update(world)
 
@@ -292,8 +295,12 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 	}
 	// 時間帯の色は vision の環境光として per-tile に効く。全画面フィルタは松明で照らした
 	// タイルまで暗くするので掛けない。HUD レイヤは screen へ等倍で描き読みやすさを保つ
-	return drawRenderers(world, screen,
-		&gs.WeatherScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{})
+	if err := drawRenderers(world, screen,
+		&gs.WeatherScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{}); err != nil {
+		return err
+	}
+	drawBusy(world, screen, &st.busyClock)
+	return nil
 }
 
 // drawRenderers は登録済みのレンダラを順に target へ描く。未登録のものは飛ばす。

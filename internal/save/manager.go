@@ -9,6 +9,8 @@ import (
 	"time"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/config"
+	"github.com/kijimaD/ruins/internal/engine/job"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -33,8 +35,6 @@ var (
 	errPlayerNameNotFound = errors.New("player name not found in save data")
 	// errSaveNotObject はセーブデータの先頭が JSON のオブジェクトでないときに返す
 	errSaveNotObject = errors.New("save data is not a JSON object")
-	// errAutoSave はオートセーブの保存に失敗したときに返す
-	errAutoSave = errors.New("failed to auto save")
 	// errNoSingleton は復元データにシングルトンが無いときに返す
 	errNoSingleton = errors.New("restored data has no singleton entity that holds Dungeon")
 	// errInvalidStageKey は復元したステージキーが不正なときに返す
@@ -78,21 +78,35 @@ func (sm *SerializationManager) GenerateWorldJSON(world w.World) (string, error)
 	if err != nil {
 		return "", fmt.Errorf("failed to serialize world: %w", err)
 	}
+	data, err := envelopeJSON(newEnvelope(world, worldJSON))
+	if err != nil {
+		return "", err
+	}
+	return string(data), nil
+}
 
-	env := saveEnvelope{
+// newEnvelope はワールドの JSON にメタ情報を付けた saveEnvelope を作る。メタ情報はワールドから読むので、同期ステップで作る
+func newEnvelope(world w.World, worldJSON []byte) *saveEnvelope {
+	return &saveEnvelope{
 		Version:    saveDataVersion,
 		Timestamp:  time.Now(),
 		PlayTime:   query.GetPlayTime(world).Elapsed(),
 		PlayerName: extractPlayerName(world),
 		World:      worldJSON,
 	}
-	env.Checksum = checksumOf(&env)
+}
 
-	data, err := json.MarshalIndent(env, "", "  ")
+// envelopeJSON は saveEnvelope に検査値を付けて JSON にする。ワールドに触らない
+func envelopeJSON(env *saveEnvelope) ([]byte, error) {
+	env.Checksum = checksumOf(env)
+
+	// 字下げはしない。字下げの空白は JSON を約6割ふくらませ、整形と圧縮の時間を何倍にもする。
+	// 読むときは zcat の出力を jq に通す
+	data, err := json.Marshal(env)
 	if err != nil {
-		return "", fmt.Errorf("failed to marshal save data: %w", err)
+		return nil, fmt.Errorf("failed to marshal save data: %w", err)
 	}
-	return string(data), nil
+	return data, nil
 }
 
 // storeSaveJSON はJSONを gzip 圧縮してスロットへ書き込む。保存先はプラットフォームごとに違うが、
@@ -117,11 +131,43 @@ func (sm *SerializationManager) loadSaveJSON(slotName string) ([]byte, error) {
 
 // SaveWorld はワールド全体をファイルに保存する
 func (sm *SerializationManager) SaveWorld(world w.World, slotName string) error {
-	jsonData, err := sm.GenerateWorldJSON(world)
-	if err != nil {
-		return err
+	return sm.SaveJob(world, slotName).Run()
+}
+
+// SaveJob はワールドをスロットへ保存するジョブを返す。ワールドの JSON 化はワールドに触るので同期ステップで、
+// 検査値を付けた JSON 化・圧縮・書き込みはバイト列だけを扱うので非同期ステップで実行する
+func (sm *SerializationManager) SaveJob(world w.World, slotName string) *job.Job {
+	return job.New(sm.saveSteps(world, slotName)...)
+}
+
+func (sm *SerializationManager) saveSteps(world w.World, slotName string) []job.Step {
+	var env *saveEnvelope
+	var data []byte
+	return []job.Step{
+		job.Sync(func() error {
+			// プレイ時間は地上の画面の更新で数えるので、メニューを開いてから保存するまでの分をここで足す
+			query.GetPlayTime(world).Tick(time.Now())
+			worldJSON, err := serializeWorld(world)
+			if err != nil {
+				return fmt.Errorf("failed to serialize world: %w", err)
+			}
+			env = newEnvelope(world, worldJSON)
+			return nil
+		}),
+		job.Async(func() error {
+			var err error
+			data, err = envelopeJSON(env)
+			return err
+		}),
+		job.Async(func() error {
+			var err error
+			data, err = gzipBytes(data)
+			return err
+		}),
+		job.Async(func() error {
+			return sm.saveDataImpl(slotName, data)
+		}),
 	}
-	return sm.storeSaveJSON(slotName, []byte(jsonData))
 }
 
 // LoadWorldJSON はJSON文字列をファイルから読み込む
@@ -135,33 +181,42 @@ func (sm *SerializationManager) LoadWorldJSON(slotName string) (string, error) {
 
 // RestoreWorldFromJSON はJSON文字列からワールドを復元する
 func (sm *SerializationManager) RestoreWorldFromJSON(world w.World, jsonData string) error {
+	env, err := parseSave([]byte(jsonData))
+	if err != nil {
+		return err
+	}
+	if err := probeRestore(world.Resources.Config, env); err != nil {
+		return err
+	}
+	return restoreInto(world, env.World, env.PlayTime)
+}
+
+// parseSave はセーブの JSON を読み、検査値と版を確かめる
+func parseSave(data []byte) (*saveEnvelope, error) {
 	var env saveEnvelope
-	if err := json.Unmarshal([]byte(jsonData), &env); err != nil {
-		return fmt.Errorf("failed to unmarshal save data: %w", err)
+	if err := json.Unmarshal(data, &env); err != nil {
+		return nil, fmt.Errorf("failed to unmarshal save data: %w", err)
 	}
-
 	if err := validateChecksum(&env); err != nil {
-		return fmt.Errorf("save data validation failed: %w", err)
+		return nil, fmt.Errorf("save data validation failed: %w", err)
 	}
-
 	if env.Version != saveDataVersion {
-		return fmt.Errorf("%w: %s", errUnsupportedVersion, env.Version)
+		return nil, fmt.Errorf("%w: %s", errUnsupportedVersion, env.Version)
 	}
+	return &env, nil
+}
 
-	// 本番ワールドを破壊する前に、使い捨ての probe ワールドで復元の全工程を検証する。
-	// ark-serde の Deserialize はリセット済みワールドを要求し、途中で失敗しても巻き戻せない。
-	// 先に probe を通し、成功したときだけ本番ワールドへ適用することで、ロード失敗時も
-	// 本番ワールドを無傷で残し、呼び出し側がアプリを継続できるようにする。
-	// 復元を2回走らせるコストは、ロードがゲーム開始時の1回きりの操作なので許容する。
-	probe, err := w.InitWorld(&gc.Components{}, world.Resources.Config)
+// probeRestore は本番ワールドを壊す前に、使い捨ての probe ワールドで復元の全工程を確かめる。
+// ark-serde の Deserialize はリセット済みワールドを要求し、途中で失敗しても巻き戻せない。
+// 先に probe を通し、成功したときだけ本番ワールドへ適用することで、ロード失敗時も
+// 本番ワールドを無傷で残し、呼び出し側がアプリを継続できるようにする。
+// 復元を2回実行するコストは、ロードがゲーム開始時の1回きりの操作なので許容する
+func probeRestore(cfg *config.Config, env *saveEnvelope) error {
+	probe, err := w.InitWorld(&gc.Components{}, cfg)
 	if err != nil {
 		return fmt.Errorf("failed to create probe world: %w", err)
 	}
-	if err := restoreInto(probe, env.World, env.PlayTime); err != nil {
-		return err
-	}
-
-	return restoreInto(world, env.World, env.PlayTime)
+	return restoreInto(probe, env.World, env.PlayTime)
 }
 
 // restoreInto はリセット済みワールドへ復元の全工程を適用する。deserialize は事前の
@@ -191,11 +246,35 @@ func restoreInto(world w.World, worldJSON []byte, playTime time.Duration) error 
 
 // LoadWorld はファイルからワールドを復元する
 func (sm *SerializationManager) LoadWorld(world w.World, slotName string) error {
-	jsonData, err := sm.LoadWorldJSON(slotName)
-	if err != nil {
-		return err
-	}
-	return sm.RestoreWorldFromJSON(world, jsonData)
+	return sm.LoadJob(world, slotName).Run()
+}
+
+// LoadJob はスロットからワールドを復元するジョブを返す。読んで展開・検査・probe での復元は本番のワールドに
+// 触らないので非同期ステップで実行し、本番の復元だけを同期ステップで行う。probe は本番と別のワールドなので並行しても本番に触らない
+func (sm *SerializationManager) LoadJob(world w.World, slotName string) *job.Job {
+	var data []byte
+	var env *saveEnvelope
+	return job.New(
+		job.Async(func() error {
+			var err error
+			data, err = sm.loadSaveJSON(slotName)
+			if err != nil {
+				return fmt.Errorf("failed to load save data: %w", err)
+			}
+			return nil
+		}),
+		job.Async(func() error {
+			var err error
+			env, err = parseSave(data)
+			return err
+		}),
+		job.Async(func() error {
+			return probeRestore(world.Resources.Config, env)
+		}),
+		job.Sync(func() error {
+			return restoreInto(world, env.World, env.PlayTime)
+		}),
+	)
 }
 
 // SaveFileExists はセーブファイルが存在するかチェックする
@@ -308,14 +387,19 @@ func (sm *SerializationManager) ListAutoSaves() ([]string, error) {
 // AutoSave はオートセーブを実行する。
 // スロット名の生成、保存、古いオートセーブのローテーションを一括で行う。
 func (sm *SerializationManager) AutoSave(world w.World) error {
+	return sm.AutoSaveJob(world).Run()
+}
+
+// AutoSaveJob はオートセーブのジョブを返す。保存のステップに、古いオートセーブを消すステップを足す
+func (sm *SerializationManager) AutoSaveJob(world w.World) *job.Job {
 	slotName := fmt.Sprintf("%s%d", autoSavePrefix, time.Now().UnixNano())
-	if err := sm.SaveWorld(world, slotName); err != nil {
-		return fmt.Errorf("%w: %w", errAutoSave, err)
-	}
-	if err := sm.rotateAutoSaves(); err != nil {
-		return fmt.Errorf("failed to delete old auto save: %w", err)
-	}
-	return nil
+	rotate := job.Async(func() error {
+		if err := sm.rotateAutoSaves(); err != nil {
+			return fmt.Errorf("failed to delete old auto save: %w", err)
+		}
+		return nil
+	})
+	return job.New(append(sm.saveSteps(world, slotName), rotate)...)
 }
 
 // rotateAutoSaves はオートセーブを最大件数まで削減する。

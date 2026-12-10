@@ -4,6 +4,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
+	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -31,6 +32,24 @@ func (sb *SleepBehavior) Info() Info {
 // Name はBehaviorの実装
 func (sb *SleepBehavior) Name() gc.BehaviorName {
 	return gc.BehaviorSleep
+}
+
+// busy は待ちの表示に出す文言と、今の疲労の少なさを返す。眠りは Progress を溜めず、疲労が抜けきると終わる
+func (sb *SleepBehavior) busy(_ *gc.Activity, actor ecs.Entity, world w.World) (i18n.Msgid, float64) {
+	return "Asleep", restedRatio(actor, world)
+}
+
+// restedRatio は actor の今の疲労の少なさを、疲労が無いときを1として返す。眠り始めの疲労によらず今の値から出すので、
+// 少しだけ疲れて眠るとバーは1に近いところから始まる
+func restedRatio(actor ecs.Entity, world w.World) float64 {
+	if !world.Components.Fatigue.Has(actor) {
+		return 0
+	}
+	f := world.Components.Fatigue.Get(actor)
+	if f.Max <= 0 {
+		return 1
+	}
+	return 1 - float64(f.Current)/float64(f.Max)
 }
 
 // NewSleepActivity は睡眠アクティビティを組む。進行は疲労側で管理するので必要 AP は 0

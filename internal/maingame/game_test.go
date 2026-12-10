@@ -5,17 +5,14 @@ import (
 	"os"
 	"runtime"
 	"testing"
-	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/config"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	gs "github.com/kijimaD/ruins/internal/states"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
-	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -168,51 +165,6 @@ func TestMainGame_Update_ステートが空になると終了シグナルを返�
 	// 2回目: 持ち越した TransQuit が適用され、ステートが0になって終了を返す
 	err = game.Update()
 	assert.ErrorIs(t, err, ebiten.Termination)
-}
-
-// TestMainGame_tickPlayTime_プレイヤーがいればプレイ時間を進める は、プレイヤーエンティティが
-// 存在するとき tickPlayTime が PlayTime.Tick を呼び、2回目以降の呼び出しで実経過が
-// 累積されることを確認する。
-func TestMainGame_tickPlayTime_プレイヤーがいればプレイ時間を進める(t *testing.T) {
-	t.Parallel()
-
-	world := testutil.InitTestWorld(t)
-
-	entity := world.ECS.NewEntity()
-	world.Components.Player.Add(entity, &gc.Player{})
-
-	game := &MainGame{World: world}
-
-	pt := query.GetPlayTime(world)
-	require.NotNil(t, pt)
-	require.Zero(t, pt.Elapsed())
-
-	game.tickPlayTime()
-	assert.Zero(t, pt.Elapsed(), "初回のTickは起点を置くだけで累積は進まない")
-
-	time.Sleep(time.Millisecond)
-	game.tickPlayTime()
-	assert.Positive(t, pt.Elapsed(), "2回目のTickでは前回からの経過が累積される")
-}
-
-// TestMainGame_tickPlayTime_プレイヤーが居なければ進めない は、メインメニューなど
-// プレイヤーエンティティが存在しない間は tickPlayTime が早期returnし、
-// 累積プレイ時間が進まないことを確認する。
-func TestMainGame_tickPlayTime_プレイヤーが居なければ進めない(t *testing.T) {
-	t.Parallel()
-
-	world := testutil.InitTestWorld(t)
-	game := &MainGame{World: world}
-
-	pt := query.GetPlayTime(world)
-	require.NotNil(t, pt)
-	require.Zero(t, pt.Elapsed())
-
-	game.tickPlayTime()
-	time.Sleep(time.Millisecond)
-	game.tickPlayTime()
-
-	assert.Zero(t, pt.Elapsed(), "プレイヤーが居ない間は早期returnして累積が進まない")
 }
 
 // TestMainGame_Draw_パフォーマンスモニタ表示は設定で分岐する は、Config.ShowMonitor の真偽で

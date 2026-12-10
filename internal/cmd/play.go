@@ -153,7 +153,7 @@ func initialPlayState(world w.World, cfg *config.Config) (es.State[w.World], err
 			logger.New(logger.CategorySave).Error("failed to prepare the save directory", "error", err.Error())
 			return gs.NewMainMenuAfterLoadFailure()
 		}
-		return gs.NewLoadingState(gs.NewContinueState(world, saveManager))()
+		return gs.NewContinueState(world, saveManager)()
 	}
 	return &gs.MainMenuState{}, nil
 }

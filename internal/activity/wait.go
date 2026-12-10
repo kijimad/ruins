@@ -4,6 +4,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
+	"github.com/kijimaD/ruins/internal/i18n"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -12,6 +13,11 @@ import (
 
 // WaitBehavior はBehaviorの実装
 type WaitBehavior struct{}
+
+// busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
+func (wb *WaitBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
+	return "Waiting", progressRatio(comp)
+}
 
 // Info はBehaviorの実装
 func (wb *WaitBehavior) Info() Info {

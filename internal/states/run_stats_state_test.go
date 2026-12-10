@@ -43,7 +43,7 @@ func TestRunStatsItems(t *testing.T) {
 	}
 }
 
-func TestRunStatsState_結果画面は開いた時点のプレイ時間を出し続ける(t *testing.T) {
+func TestRunStatsState_プレイ時間は数えてから出し結果画面は開いた時点で止める(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -51,23 +51,22 @@ func TestRunStatsState_結果画面は開いた時点のプレイ時間を出し
 		state es.StateFactory[w.World]
 		want  time.Duration
 	}{
-		{"死の結果画面は止める", NewRunResultState, 10 * time.Second},
-		{"クリアの画面は止める", NewRunClearState, 10 * time.Second},
-		{"道中の統計画面は進める", NewRunStatsState, 15 * time.Second},
+		{"死の結果画面は止める", NewRunResultState, 15 * time.Second},
+		{"クリアの画面は止める", NewRunClearState, 15 * time.Second},
+		{"道中の統計画面は進める", NewRunStatsState, 35 * time.Second},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			start := time.Unix(0, 0)
-			query.GetPlayTime(world).Start(10*time.Second, start)
+			query.GetPlayTime(world).Start(10*time.Second, time.Now().Add(-5*time.Second))
 
 			state, err := tt.state()
 			require.NoError(t, err)
 			st, ok := state.(*RunStatsState)
 			require.True(t, ok)
 			require.NoError(t, st.OnStart(world))
-			query.GetPlayTime(world).Tick(start.Add(5 * time.Second))
+			query.GetPlayTime(world).Start(30*time.Second, time.Now().Add(-5*time.Second))
 
 			props, err := st.Fetch(world)
 			require.NoError(t, err)

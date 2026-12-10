@@ -7,92 +7,83 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/save"
 	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-// TestResumeFromLatestSave は継続起動の契約を固定する。手動と自動の全スロットから最新を読み、
-// 読めるセーブが無ければ ErrNoContinuePoint を返す。セーブ先は WithSaveDir で隔離する。
-
-func TestResumeFromLatestSave_オートセーブが無ければフォールバックする(t *testing.T) {
-	t.Parallel()
-
-	saveManager, err := save.NewSerializationManager(save.WithSaveDir(t.TempDir()))
-	require.NoError(t, err)
-
-	world := testutil.InitTestWorld(t)
-	state, err := ResumeFromLatestSave(world, saveManager)
-
-	require.ErrorIs(t, err, ErrNoContinuePoint, "セーブが無いときは ErrNoContinuePoint を返す")
-	assert.Nil(t, state, "セーブが無ければ state は nil でメニューへ退避させる")
+// runLoading は読み込み中の画面を描いてから、次のステートへ切り替わるまで更新し、切り替え先を作って返す
+func runLoading(t *testing.T, world w.World, loading es.State[w.World]) es.State[w.World] {
+	t.Helper()
+	require.NoError(t, loading.Draw(world, ebiten.NewImage(960, 720)))
+	// 非同期ステップは終わるまで切り替わらないので、回数でなく時間で区切る
+	for deadline := time.Now().Add(30 * time.Second); time.Now().Before(deadline); {
+		tr, err := loading.Update(world)
+		require.NoError(t, err)
+		if tr.Type == es.TransNone {
+			time.Sleep(time.Millisecond)
+			continue
+		}
+		require.Equal(t, es.TransSwitch, tr.Type)
+		require.Len(t, tr.NewStateFuncs, 1)
+		state, err := tr.NewStateFuncs[0]()
+		require.NoError(t, err)
+		return state
+	}
+	require.FailNow(t, "読み込み中の画面が次のステートへ切り替わらない")
+	return nil
 }
 
-func TestResumeFromLatestSave_最新オートセーブから復帰する(t *testing.T) {
+func TestLatestSave(t *testing.T) {
 	t.Parallel()
 
-	saveManager, err := save.NewSerializationManager(save.WithSaveDir(t.TempDir()))
-	require.NoError(t, err)
+	t.Run("セーブが無ければ ErrNoContinuePoint を返す", func(t *testing.T) {
+		t.Parallel()
+		saveManager, err := save.NewSerializationManager(save.WithSaveDir(t.TempDir()))
+		require.NoError(t, err)
+		_, err = latestSave(saveManager)
+		require.ErrorIs(t, err, ErrNoContinuePoint)
+	})
 
-	// 保存元と復元先は起動時と同じく別ワールドにする
-	saved := testutil.InitTestWorld(t)
-	require.NoError(t, saveManager.AutoSave(saved))
-
-	fresh := testutil.InitTestWorld(t)
-	state, err := ResumeFromLatestSave(fresh, saveManager)
-
-	require.NoError(t, err, "オートセーブがあれば読み込んで復帰する")
-	require.NotNil(t, state)
-	// 復帰先はオーバーワールドでも通常ダンジョンでも実体は DungeonState なので、IsOnOverworld の
-	// 分岐に依らずこのアサートが復帰先を固定する
-	_, isDungeon := state.(*DungeonState)
-	assert.True(t, isDungeon, "復帰先は DungeonState")
-}
-
-func TestResumeFromLatestSave_手動が最新なら手動を読む(t *testing.T) {
-	t.Parallel()
-
-	saveManager, err := save.NewSerializationManager(save.WithSaveDir(t.TempDir()))
-	require.NoError(t, err)
-
-	// 先に古い自動セーブ。TurnNumber で識別する
-	older := testutil.InitTestWorld(t)
-	query.GetTurnState(older).TurnNumber = 10
-	require.NoError(t, saveManager.AutoSave(older))
-
-	// 後から新しい手動セーブ。time.Now が進むのでこちらが最新になる
-	newer := testutil.InitTestWorld(t)
-	query.GetTurnState(newer).TurnNumber = 20
-	require.NoError(t, saveManager.SaveWorld(newer, "slot1"))
-
-	fresh := testutil.InitTestWorld(t)
-	state, err := ResumeFromLatestSave(fresh, saveManager)
-
-	require.NoError(t, err)
-	require.NotNil(t, state)
-	assert.Equal(t, consts.Turn(20), query.GetTurnState(fresh).TurnNumber,
-		"手動が最新なら自動でなく手動を読む")
+	t.Run("手動と自動を混ぜた全スロットから最新を返す", func(t *testing.T) {
+		t.Parallel()
+		saveManager, err := save.NewSerializationManager(save.WithSaveDir(t.TempDir()))
+		require.NoError(t, err)
+		require.NoError(t, saveManager.AutoSave(testutil.InitTestWorld(t)))
+		// 後から保存した手動セーブは time.Now が進むので最新になる
+		require.NoError(t, saveManager.SaveWorld(testutil.InitTestWorld(t), "slot1"))
+		got, err := latestSave(saveManager)
+		require.NoError(t, err)
+		assert.Equal(t, "slot1", got)
+	})
 }
 
 func TestNewContinueState(t *testing.T) {
 	t.Parallel()
 
-	t.Run("読めるセーブがあれば続きから始める", func(t *testing.T) {
+	t.Run("読めるセーブがあれば読み込み中の画面のあと最新の地点から続きを始める", func(t *testing.T) {
 		t.Parallel()
 		saveManager, err := save.NewSerializationManager(save.WithSaveDir(t.TempDir()))
 		require.NoError(t, err)
-		require.NoError(t, saveManager.AutoSave(testutil.InitTestWorld(t)))
+		saved := testutil.InitTestWorld(t)
+		query.GetTurnState(saved).TurnNumber = 20
+		require.NoError(t, saveManager.AutoSave(saved))
 
-		state, err := NewContinueState(testutil.InitTestWorld(t), saveManager)()
+		world := testutil.InitTestWorld(t, testutil.WithUI())
+		loading, err := NewContinueState(world, saveManager)()
 		require.NoError(t, err)
+		state := runLoading(t, world, loading)
 		_, isDungeon := state.(*DungeonState)
-		assert.True(t, isDungeon)
+		assert.True(t, isDungeon, "復帰先は DungeonState")
+		assert.Equal(t, consts.Turn(20), query.GetTurnState(world).TurnNumber, "保存した地点を読む")
 	})
 
 	t.Run("セーブが無ければメインメニューから始める", func(t *testing.T) {
@@ -105,21 +96,18 @@ func TestNewContinueState(t *testing.T) {
 		assert.Equal(t, &MainMenuState{}, state)
 	})
 
-	t.Run("読めないセーブなら知らせを出すメインメニューから始める", func(t *testing.T) {
+	t.Run("読めないセーブなら読み込み中の画面のあと知らせを出すメインメニューへ進む", func(t *testing.T) {
 		t.Parallel()
 		dir := t.TempDir()
 		saveManager, err := save.NewSerializationManager(save.WithSaveDir(dir))
 		require.NoError(t, err)
 		require.NoError(t, saveManager.AutoSave(testutil.InitTestWorld(t)))
 		tamperSaves(t, dir)
-		// 前提: セーブは一覧に出ていて、無い扱いでなく読み込みで失敗する
-		_, err = ResumeFromLatestSave(testutil.InitTestWorld(t), saveManager)
-		require.Error(t, err)
-		require.NotErrorIs(t, err, ErrNoContinuePoint)
 
-		state, err := NewContinueState(testutil.InitTestWorld(t), saveManager)()
+		world := testutil.InitTestWorld(t, testutil.WithUI())
+		loading, err := NewContinueState(world, saveManager)()
 		require.NoError(t, err)
-		assert.Equal(t, &MainMenuState{loadFailed: true}, state)
+		assert.Equal(t, &MainMenuState{notice: loadFailedNotice}, runLoading(t, world, loading))
 	})
 }
 
@@ -160,14 +148,7 @@ func TestLoadSlotChoice_読めるセーブは読み込み中の画面のあと�
 	require.Len(t, tr.NewStateFuncs, 1)
 	loading, err := tr.NewStateFuncs[0]()
 	require.NoError(t, err)
-	require.NoError(t, loading.Draw(world, ebiten.NewImage(960, 720)))
-
-	tr, err = loading.Update(world)
-	require.NoError(t, err)
-	require.Equal(t, es.TransSwitch, tr.Type)
-	require.Len(t, tr.NewStateFuncs, 1)
-	state, err := tr.NewStateFuncs[0]()
-	require.NoError(t, err)
+	state := runLoading(t, world, loading)
 	_, isDungeon := state.(*DungeonState)
 	assert.True(t, isDungeon, "読んだ地点から続きを始める")
 }
@@ -188,15 +169,8 @@ func TestLoadSlotChoice_読めないセーブは読み込み中の画面のあ�
 	require.Len(t, tr.NewStateFuncs, 1)
 	loading, err := tr.NewStateFuncs[0]()
 	require.NoError(t, err)
-	require.NoError(t, loading.Draw(world, ebiten.NewImage(960, 720)))
-
-	tr, err = loading.Update(world)
-	require.NoError(t, err)
-	require.Equal(t, es.TransSwitch, tr.Type)
-	require.Len(t, tr.NewStateFuncs, 1)
-	state, err := tr.NewStateFuncs[0]()
-	require.NoError(t, err)
-	assert.Equal(t, &MainMenuState{loadFailed: true}, state, "読めなかったことを知らせるメインメニュー")
+	state := runLoading(t, world, loading)
+	assert.Equal(t, &MainMenuState{notice: loadFailedNotice}, state, "読めなかったことを知らせるメインメニュー")
 }
 
 // tamperSaves は dir の全てのセーブの版を書き換え、チェックサムを合わなくして読めなくする

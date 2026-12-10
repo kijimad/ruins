@@ -7,6 +7,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/activity"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/job"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/logger"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
@@ -91,40 +92,44 @@ func NewDungeonState(depth int, opts ...DungeonStateOption) es.StateFactory[w.Wo
 	}
 }
 
-// newGameOverworldState は新規ゲーム開始用のオーバーワールド探索ステートを返す。
-// 街を含むオーバーワールドを RunSeed から決定的生成し、プレイヤーは街から始まる。
-// キャラ作成・デモ・デバッグ開始で共通に使い、開始点を1箇所に集約する。RunSeed は都度引く。
-// 帯形状はマスタ DungeonOverworld が持つので、プレイ固有の RunSeed だけを渡す。
-func newGameOverworldState(world w.World) es.StateFactory[w.World] {
-	base := NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
+// newGameState は世界を生成中の画面で地上を非同期ステップで生成し、終えたら新規開始の地上へ入れ替えるステートの作り方。
+// 生成のあいだ積まれているのは ECS に触らない待ちの画面だけなので、ゲームループのゴルーチンは生成と同時に ECS を触らない。
+// 作り方を組む時点で RunSeed のために乱数を1回引く
+func newGameState(world w.World) es.StateFactory[w.World] {
+	driver := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
 		RunSeed: world.Resources.Config.RNG.Uint64(),
 	})
-	return func() (es.State[w.World], error) {
-		state, err := base()
+	generate := job.Async(func() error { return driver.Start(world) })
+	return NewJobState("Generating world", job.New(generate), func(err error) (es.Transition[w.World], error) {
 		if err != nil {
-			return nil, err
+			return failedToMainMenu(logger.CategoryWorld, "failed to generate world", err, "Could not generate the world."), nil
 		}
-		if ds, ok := state.(*DungeonState); ok {
-			ds.showOpening = !world.Resources.Config.SkipOpening
+		// 生成を終えたドライバを渡すので、地上の画面は生成しない
+		overworldState := func() (es.State[w.World], error) {
+			return &DungeonState{
+				DefinitionName:      dungeon.DungeonOverworld.Name(),
+				planner:             mapplanner.PlannerTypeOverworldField,
+				overworldDefinition: dungeon.DungeonOverworld,
+				driver:              driver,
+				showOpening:         !world.Resources.Config.SkipOpening,
+			}, nil
 		}
-		return state, nil
-	}
+		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{overworldState}}, nil
+	})
 }
 
-// NewContinueState は最新のセーブから続きを始めるステートの作り方。セーブが無いときはメインメニューを、
-// 読めないときは読めなかったことを知らせるメインメニューを作る。セーブの読み込みは重いので、
-// NewLoadingState に渡して読み込み中の画面のあとで作る
+// NewContinueState は最新のセーブから続きを始めるステートの作り方。セーブが無いときはメインメニューを作る
 func NewContinueState(world w.World, saveManager *save.SerializationManager) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
-		state, err := ResumeFromLatestSave(world, saveManager)
+		latest, err := latestSave(saveManager)
 		if err != nil {
 			if errors.Is(err, ErrNoContinuePoint) {
 				return &MainMenuState{}, nil
 			}
 			logger.New(logger.CategorySave).Error("failed to continue from the latest save", "error", err.Error())
-			return &MainMenuState{loadFailed: true}, nil
+			return NewMainMenuAfterLoadFailure()
 		}
-		return state, nil
+		return loadJobState(world, saveManager, latest)()
 	}
 }
 
@@ -164,7 +169,7 @@ func NewSaveMenuState() (es.State[w.World], error) {
 		return nil, fmt.Errorf("failed to create save manager: %w", err)
 	}
 	// スロットラベルはファイル IO を伴うので初回 Fetch で一度だけ組んでキャッシュする。
-	// world は Fetch から渡る。保存後は TransSwitch でステートを開き直して再構築する
+	// world は Fetch から渡る。保存後はキャッシュを捨て、メニューへ戻った次の Fetch で組み直す
 	var choices []Choice
 	return NewChoiceMenu(func(world w.World) (string, []Choice) {
 		if choices == nil {
@@ -172,10 +177,14 @@ func NewSaveMenuState() (es.State[w.World], error) {
 				slotName := fmt.Sprintf("slot%d", i)
 				label, value := formatSaveSlotLabel(world, saveManager, slotName)
 				choices = append(choices, Choice{Label: label, Value: value, Indent: 1, Run: func(world w.World) (es.Transition[w.World], error) {
-					if err := saveManager.SaveWorld(world, slotName); err != nil {
-						return es.Transition[w.World]{}, fmt.Errorf("save failed: %w", err)
-					}
-					return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{NewSaveMenuState}}, nil
+					// メニューを残したまま保存し、終えたらスロットを読み直させて閉じる
+					return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewJobState("Saving", saveManager.SaveJob(world, slotName), func(err error) (es.Transition[w.World], error) {
+						choices = nil
+						if err != nil {
+							return failedToNotice(logger.CategorySave, "failed to save", err, saveFailedNotice), nil
+						}
+						return es.Transition[w.World]{Type: es.TransPop}, nil
+					})}}, nil
 				}})
 			}
 			choices = append(choices, backChoice(world))
@@ -242,24 +251,21 @@ func loadSlotChoice(world w.World, saveManager *save.SerializationManager, slotN
 	label, value := formatSaveSlotLabel(world, saveManager, slotName)
 	return Choice{Label: label, Value: value, Indent: 1, Run: func(world w.World) (es.Transition[w.World], error) {
 		// 読み込み中の画面は次のステートへ切り替わるだけなので、下にロードのメニューを残さないよう画面を入れ替える
-		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{NewLoadingState(loadSlotState(world, saveManager, slotName))}}, nil
+		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{loadJobState(world, saveManager, slotName)}}, nil
 	}}
 }
 
-// loadSlotState はロードのメニューで選んだセーブを読み、その地点から続きを始めるステートの作り方。
-// セーブの読み込みは重いので、NewLoadingState に渡して読み込み中の画面のあとで作る
-func loadSlotState(world w.World, saveManager *save.SerializationManager, slotName string) es.StateFactory[w.World] {
-	return func() (es.State[w.World], error) {
-		if err := saveManager.LoadWorld(world, slotName); err != nil {
-			// ロード失敗はアプリ全体を落とさない。RestoreWorldFromJSON の probe 検証で本番ワールドは
-			// 無傷なので、エラーはログに残し、起動時の続きと同じく読めなかったことを知らせるメインメニューへ戻る。
-			// ゲームループへ返すと main の log.Fatal まで波及してプロセスごと落ちてしまう
-			logger.New(logger.CategorySave).Error("failed to load save", "slot", slotName, "error", err.Error())
-			return NewMainMenuAfterLoadFailure()
+// loadJobState は slotName のセーブを読み込み中の画面で1ステップずつ読み、その地点から続きを始めるステートの作り方。
+// 読めなければ、読めなかったことを知らせるメインメニューへ進む
+func loadJobState(world w.World, saveManager *save.SerializationManager, slotName string) es.StateFactory[w.World] {
+	return NewJobState("Loading", saveManager.LoadJob(world, slotName), func(err error) (es.Transition[w.World], error) {
+		if err != nil {
+			// 復元は probe で確かめてから本番へ適用するので、失敗しても本番ワールドは無傷のまま
+			return failedToMainMenu(logger.CategorySave, "failed to load save "+slotName, err, loadFailedNotice), nil
 		}
-		// 復元済みの現在地から再生成せずに復帰する
-		return newResumeStateFactory(world)()
-	}
+		// 復元済みの現在地から再生成せずに復帰する。どの画面で復帰するかは復元したワールドから決める
+		return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newResumeStateFactory(world)}}, nil
+	})
 }
 
 // newResumeStateFactory はロード復元時の復帰先ステートを保存内容から選ぶ。
@@ -278,26 +284,17 @@ func newResumeStateFactory(world w.World) es.StateFactory[w.World] {
 // メニューへ退避する。復元の失敗と区別するためのセンチネル。
 var ErrNoContinuePoint = errors.New("no save to continue")
 
-// ResumeFromLatestSave は最新のセーブを saveManager から world へ読み込み、その地点の復帰ステートを返す。
-// 一覧に出るセーブが無いときは ErrNoContinuePoint を、最新のセーブを読めないときは読み込みのエラーを返す。
-func ResumeFromLatestSave(world w.World, saveManager *save.SerializationManager) (es.State[w.World], error) {
-	// 手動と自動を混ぜた全スロットから最新を読む。ListSaves はタイムスタンプ降順で返す
+// latestSave は手動と自動を混ぜた全スロットから最新のセーブを返す。読めるセーブが無ければ ErrNoContinuePoint を返す
+func latestSave(saveManager *save.SerializationManager) (string, error) {
+	// ListSaves はタイムスタンプ降順で返す
 	saves, err := saveManager.ListSaves()
 	if err != nil {
-		return nil, fmt.Errorf("continue: list saves: %w", err)
+		return "", fmt.Errorf("continue: list saves: %w", err)
 	}
 	if len(saves) == 0 {
-		return nil, ErrNoContinuePoint
+		return "", ErrNoContinuePoint
 	}
-	latest := saves[0]
-	if err := saveManager.LoadWorld(world, latest); err != nil {
-		return nil, fmt.Errorf("continue: load save %q: %w", latest, err)
-	}
-	state, err := newResumeStateFactory(world)()
-	if err != nil {
-		return nil, fmt.Errorf("continue: build resume state: %w", err)
-	}
-	return state, nil
+	return saves[0], nil
 }
 
 // formatSaveSlotLabel はスロット行の左ラベルと、値のプレイ時間を返す。時間が無ければ value は空。値は右寄せ列で描く。

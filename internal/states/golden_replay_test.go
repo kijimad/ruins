@@ -3,17 +3,21 @@ package states_test
 import (
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/job"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/messagedata"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/save"
 	gs "github.com/kijimaD/ruins/internal/states"
 	"github.com/kijimaD/ruins/internal/vrt"
 	"github.com/kijimaD/ruins/internal/vrt/replay"
@@ -533,8 +537,25 @@ var goldenCases = []struct {
 	{
 		name: "Loading",
 		build: func(w.World) ([]es.State[w.World], error) {
-			st, err := gs.NewLoadingState(gs.NewMainMenuState)()
+			st, err := gs.NewJobState("Loading", job.New(), func(error) (es.Transition[w.World], error) { return es.Transition[w.World]{Type: es.TransPop}, nil })()
 			return []es.State[w.World]{st}, err
+		},
+		steps: []replayStep{{shot: true}},
+	},
+	// Saving は地上に重ねたセーブ中の画面を固定する。ジョブは進めないので保存先には書かない
+	{
+		name: "Saving",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			saveManager, err := save.NewSerializationManager(save.WithSaveDir(filepath.Join(os.TempDir(), "ruins-golden-loading")))
+			if err != nil {
+				return nil, err
+			}
+			st, err := gs.NewJobState("Saving", saveManager.SaveJob(world, "slot1"), func(error) (es.Transition[w.World], error) { return es.Transition[w.World]{Type: es.TransPop}, nil })()
+			return []es.State[w.World]{&gs.DungeonState{
+				Depth:          1,
+				DefinitionName: dungeon.DebugID,
+				BuilderType:    mapplanner.LayoutPlannerType("small_room"),
+			}, st}, err
 		},
 		steps: []replayStep{{shot: true}},
 	},

@@ -188,7 +188,7 @@ func extractPlayerName(world w.World) string {
 
 // checksumOf は破損検知用にチェックサムを除いたenvelopeのSHA-256を計算する。
 // json.Marshal は json.RawMessage を compact するため、保存ファイルが
-// MarshalIndent で整形されていても検証時に同一バイト列へ正規化され、値が一致する。
+// 字下げで整形されていても検証時に同一バイト列へ正規化され、値が一致する。
 // envelopeは全てJSON互換型のためMarshalは失敗しないが、万一失敗した場合はpanicする
 func checksumOf(env *saveEnvelope) string {
 	target := saveEnvelope{
