@@ -17,7 +17,7 @@ const (
 	perishRefTemp = 20
 	// perishDoublingTemp は気温がこれだけ上がると劣化の速さが倍になる温度。℃
 	perishDoublingTemp = 10
-	// placeSearchDepth は置き場所をたどる段数の上限。最も深いのはキューブに畳んだ収納の中の物で3段。持ち主が循環してもこの段数で止める
+	// placeSearchDepth は置き場所をたどる段数の上限。最も深いのは持ち物の収納の中の物で3段。持ち主が循環してもこの段数で止める
 	placeSearchDepth = 4
 )
 
@@ -43,7 +43,7 @@ func PerishRate(world w.World, entity ecs.Entity) (float64, bool) {
 }
 
 // placeOf は item が置かれたマスを返す。地面ならそのマス、持ち物と装備なら持つ者のマス、
-// 収納ならその収納のマス、キューブに畳み込んだ物ならキューブのマスになる
+// 収納ならその収納のマスになる
 func placeOf(world w.World, item ecs.Entity) (consts.Coord[consts.Tile], bool) {
 	e := item
 	for range placeSearchDepth {
@@ -60,8 +60,6 @@ func placeOf(world w.World, item ecs.Entity) (consts.Coord[consts.Tile], bool) {
 			e = world.Components.LocationEquipped.Get(e).Owner
 		case world.Components.LocationInStorage.Has(e):
 			e = world.Components.LocationInStorage.Get(e).Owner
-		case world.Components.LocationStowed.Has(e):
-			e = world.Components.LocationStowed.Get(e).Owner
 		default:
 			return consts.Coord[consts.Tile]{}, false
 		}

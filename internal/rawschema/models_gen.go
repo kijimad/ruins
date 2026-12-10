@@ -518,7 +518,7 @@ type CrashSite struct {
 // CubeCore キューブの核。使うと隣に新しいキューブが組み上がる
 type CubeCore = map[string]interface{}
 
-// CubeModule キューブモジュール設定。装着すると展開野営の範囲や燃料タンクの容量を広げる
+// CubeModule キューブモジュール設定。装着すると車体や燃料タンクの容量を広げる
 type CubeModule struct {
 	FuelCapacityBonus FuelCapacityBonus `json:"fuelCapacityBonus"`
 
@@ -543,9 +543,12 @@ type Decor struct {
 // Defense 防御力。被ダメージを軽減する
 type Defense = int
 
-// Deployable 装着設定。キューブの展開空間へ装着するとフィールドで設備として働くアイテムであることを表す
+// Deployable 装着設定。キューブの車体へ装着するとフィールドで設備として働くアイテムであることを表す
 type Deployable struct {
 	Bedding *Bedding `json:"bedding,omitempty"`
+
+	// DriverSeat 運転席。上に立ってキューブメニューを開き、運転を始める
+	DriverSeat *DriverSeat `json:"driverSeat,omitempty"`
 
 	Storage *StorageRaw `json:"storage,omitempty"`
 }
@@ -742,6 +745,9 @@ type DoorStep struct {
 
 	Id EntityID `json:"id"`
 }
+
+// DriverSeat 運転席の印。値を持たない
+type DriverSeat = map[string]interface{}
 
 // DropTable ドロップテーブル
 type DropTable struct {
@@ -1788,7 +1794,6 @@ type MovementPatternType string
 // Defines values for MovementPatternType.
 const (
 	Converge    MovementPatternType = "converge"
-	Follow      MovementPatternType = "follow"
 	Patrol      MovementPatternType = "patrol"
 	Random      MovementPatternType = "random"
 	Stationary  MovementPatternType = "stationary"
@@ -1802,8 +1807,6 @@ const (
 func (e MovementPatternType) Valid() bool {
 	switch e {
 	case Converge:
-		return true
-	case Follow:
 		return true
 	case Patrol:
 		return true
@@ -1826,7 +1829,7 @@ func (e MovementPatternType) Valid() bool {
 
 // MovementPatternTypeValues は MovementPatternType の値を、スキーマに書いた順に返す。
 func MovementPatternTypeValues() []MovementPatternType {
-	return []MovementPatternType{Random, Patrol, WallHug, Stationary, Wander, Territorial, Swarm, Follow, Converge}
+	return []MovementPatternType{Random, Patrol, WallHug, Stationary, Wander, Territorial, Swarm, Converge}
 }
 
 // NeedRatio 最大値に対する割合
@@ -2324,7 +2327,7 @@ type RandInt struct {
 	Spread int `json:"spread"`
 }
 
-// RangeBonus キューブ展開範囲の伸び幅。縦横を一律に広げるタイル数
+// RangeBonus キューブの車体の半径の伸び幅。縦横を一律に広げるタイル数
 type RangeBonus = int
 
 // RangePenaltyPercent 射程の超過1タイルあたりの命中の低下。百分率

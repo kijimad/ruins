@@ -1,0 +1,155 @@
+package activity
+
+import (
+	"testing"
+
+	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/mlange-42/ark/ecs"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestExecuteMoveAction_運転している間は車体と設備とプレイヤーを1歩動かし燃料を払う(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+	loose, err := lifecycle.SpawnFieldItem(world, "bread", 11, 11, 1)
+	require.NoError(t, err)
+	lifecycle.StartDriving(world, cube)
+	fuel := query.CubeFuelTotal(world, cube)
+	cost := query.DriveFuelCost(query.CubeWeight(world, cube))
+
+	require.NoError(t, ExecuteMoveAction(world, gc.DirectionRight))
+
+	east := consts.Coord[consts.Tile]{X: 1}
+	assert.Equal(t, []consts.Coord[consts.Tile]{center.Add(east), center.Add(east), {X: 11, Y: 11}}, []consts.Coord[consts.Tile]{
+		world.Components.GridElement.Get(cube).Coord,
+		world.Components.GridElement.Get(player).Coord,
+		world.Components.GridElement.Get(loose).Coord,
+	}, "キューブとプレイヤーは動き、車体にただ置いた物は残る")
+	seat, ok := query.FacilityAt(world, center.Add(east))
+	require.True(t, ok)
+	assert.True(t, world.Components.DriverSeat.Has(seat), "運転席は一緒に動き、プレイヤーはその上にいる")
+	_, ok = query.FacilityAt(world, consts.Coord[consts.Tile]{X: 10, Y: 9})
+	assert.True(t, ok, "容器も相対位置を保って動く")
+	assert.Equal(t, fuel-cost, query.CubeFuelTotal(world, cube), "1歩ぶんの燃料を払う")
+}
+
+func TestExecuteMoveAction_運転できないときは動かず燃料も払わない(t *testing.T) {
+	t.Parallel()
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	tests := []struct {
+		name  string
+		setup func(t *testing.T, world w.World, cube ecs.Entity)
+		log   i18n.Msgid
+	}{
+		{
+			name: "燃料が足りない",
+			setup: func(_ *testing.T, world w.World, cube ecs.Entity) {
+				world.Components.Charge.Get(cube).Current = 0
+			},
+			log: "The cube is out of fuel.",
+		},
+		{
+			name: "行き先に通れない置物がある",
+			setup: func(t *testing.T, world w.World, _ ecs.Entity) {
+				t.Helper()
+				_, err := lifecycle.SpawnTile(world, consts.TileNameWall, 12, 11, nil)
+				require.NoError(t, err)
+				query.InvalidateSpatialIndex(world)
+			},
+			log: "The cube cannot move that way.",
+		},
+		{
+			name: "車体の中の敵の方へ動く",
+			setup: func(t *testing.T, world w.World, _ ecs.Entity) {
+				t.Helper()
+				_, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 9}, "fireball")
+				require.NoError(t, err)
+				query.InvalidateSpatialIndex(world)
+			},
+			log: "The cube cannot move that way.",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			_, err := lifecycle.SpawnPlayer(world, center, "ash")
+			require.NoError(t, err)
+			cube, err := lifecycle.SpawnCube(world, center)
+			require.NoError(t, err)
+			lifecycle.StartDriving(world, cube)
+			tt.setup(t, world, cube)
+			fuel := query.CubeFuelTotal(world, cube)
+
+			require.NoError(t, ExecuteMoveAction(world, gc.DirectionRight))
+
+			assert.Equal(t, center, world.Components.GridElement.Get(cube).Coord)
+			assert.Equal(t, fuel, query.CubeFuelTotal(world, cube))
+			assert.Equal(t, []string{query.T(world, tt.log)}, query.GetGameLog(world).GetHistory())
+		})
+	}
+}
+
+func TestExecuteMoveAction_運転の1歩は動いた先の車体で一番大きい移動コストを足す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnProp(world, "chair", 12, 11)
+	require.NoError(t, err)
+	lifecycle.StartDriving(world, cube)
+
+	apBefore := world.Components.TurnBased.Get(player).AP.Current
+	require.NoError(t, ExecuteMoveAction(world, gc.DirectionRight))
+
+	assert.Equal(t, consts.StandardActionCost+100, apBefore-world.Components.TurnBased.Get(player).AP.Current, "車体の角が椅子の上を通る")
+}
+
+func TestExecuteInteraction_運転している間は運転席のほかの設備を使わない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+	storage, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 9, Y: 9})
+	require.True(t, ok)
+	lifecycle.StartDriving(world, cube)
+
+	result, err := ExecuteInteraction(player, storage, gc.InteractionStorage, world)
+	require.NoError(t, err)
+
+	assert.False(t, result.Success)
+	assert.Equal(t, []string{query.T(world, "You cannot use facilities while driving.")}, query.GetGameLog(world).GetHistory())
+}
+
+func TestBlastVictims_キューブと車体の設備は巻き込まない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+
+	assert.Equal(t, []ecs.Entity{player}, blastVictims(world, center, 2), "耐久を持たないので爆発で壊れない")
+}

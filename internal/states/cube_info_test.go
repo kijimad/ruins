@@ -33,7 +33,7 @@ func TestCubeInfoState_基本タブを1つ持つ(t *testing.T) {
 
 // TestCubeInfoItems_展開サイズと総重量と燃料を出す はキューブ情報の基本タブが展開サイズ・総重量・燃料の
 // 3行を出すことを検証する。展開サイズはモジュール未装着の基準 5x5。
-func TestCubeInfoItems_展開サイズと総重量と燃料を出す(t *testing.T) {
+func TestCubeInfoItems_車体の大きさと総重量と燃料を出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
@@ -46,8 +46,8 @@ func TestCubeInfoItems_展開サイズと総重量と燃料を出す(t *testing.
 		labels[i] = it.Label
 		got[it.Label] = it.Value
 	}
-	assert.Equal(t, []string{"Deploy size", "Total weight", "Fuel"}, labels, "展開サイズ・総重量・燃料の3行")
-	assert.Equal(t, "5x5", got["Deploy size"], "未装着は基準 5x5")
+	assert.Equal(t, []string{"Body size", "Total weight", "Fuel"}, labels, "車体の大きさ・総重量・燃料の3行")
+	assert.Equal(t, "3x3", got["Body size"], "未装着は基準 3x3")
 }
 
 func TestCubeInfoState_Menu_見出しつきの自動のページ行数を渡す(t *testing.T) {

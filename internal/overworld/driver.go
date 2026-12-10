@@ -136,20 +136,30 @@ func (dr *Driver) startInitialBand(world w.World) error {
 		return fmt.Errorf("failed to place player: %w", merr)
 	}
 
-	// 押せる移動拠点キューブをプレイヤー近くの歩行可能タイルへ1体置く
-	cubePos := walkableSpawnNear(world, spawn.Add(consts.Coord[consts.Tile]{X: 2}), map[consts.Coord[consts.Tile]]bool{spawn: true})
-	cube, cerr := lifecycle.SpawnCube(world, cubePos)
+	// 停めたキューブを、プレイヤーの近くで車体が空く場所へ1台置く。容器と既定の貨物を載せておく
+	query.InvalidateSpatialIndex(world)
+	cubeAt, ok := query.FindBodySpace(world, gc.InvalidEntity, spawn.Add(consts.Coord[consts.Tile]{X: cubeSpawnOffset}), consts.CubeBodyBaseRange, cubeSpawnReach)
+	if !ok {
+		return fmt.Errorf("no space to place the cube near %s", spawn)
+	}
+	cube, cerr := lifecycle.SpawnCube(world, cubeAt)
 	if cerr != nil {
 		return fmt.Errorf("failed to spawn cube: %w", cerr)
 	}
-	// 展開すると貨物が現れる往復を最初から見せるため、既定の貨物を1つ畳んで入れておく
-	if derr := lifecycle.StowDefaultCubeCargo(world, cube); derr != nil {
-		return fmt.Errorf("failed to stow default cube cargo: %w", derr)
+	if derr := lifecycle.LoadDefaultCubeCargo(world, cube); derr != nil {
+		return fmt.Errorf("failed to load default cube cargo: %w", derr)
 	}
 
 	query.InvalidateSpatialIndex(world)
 	return nil
 }
+
+const (
+	// cubeSpawnOffset は始めるときにキューブの車体を探し始める、プレイヤーから東への距離。基準の車体がプレイヤーに掛からない
+	cubeSpawnOffset consts.Tile = 3
+	// cubeSpawnReach は始めるときにキューブの車体を探す輪の数
+	cubeSpawnReach consts.Tile = 20
+)
 
 // walkableSpawnNear は center から外側のリングへ順に探し、通れて taken にも無い最初のタイル座標を返す。
 // キューブは通れる置物なので、先に置いたプレイヤーやキューブの座標は taken で避ける。
@@ -206,7 +216,7 @@ func (dr *Driver) NorthIndex() consts.Chunk {
 }
 
 // MaybeShift はプレイヤーが中央チャンクを出ていれば帯をシフトし、シフトしたかを返す。
-// 展開中のキューブが拠点になっている間はシフトしない。
+// 停めたキューブがあり、運転しているキューブが無い間はシフトしない。運転している間はプレイヤーの位置でずれる。
 // シフトするとリベースでプレイヤーが中央へ動くため、呼び出し側はカメラを再センタリングする。
 //
 // 座標を平行移動する破壊的操作なので、ターンが完全に解決した安定点でのみ行う。すなわち
@@ -215,7 +225,7 @@ func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 	if query.GetTurnState(world).Phase != gc.TurnPhasePlayer {
 		return false, nil
 	}
-	if query.IsCubeDeployed(world) {
+	if _, driven := query.DrivenCube(world); query.IsCubeDeployed(world) && !driven {
 		return false, nil
 	}
 	playerEntity, err := query.GetPlayerEntity(world)

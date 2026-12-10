@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
@@ -89,7 +90,8 @@ func TestApplyCubeModuleChoice_プレイヤー不在はエラー(t *testing.T) {
 func TestApplyCubeModuleChoice_バックパックから装着する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube := world.ECS.NewEntity()
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
 
@@ -97,19 +99,20 @@ func TestApplyCubeModuleChoice_バックパックから装着する(t *testing.T
 	world.Components.CubeModule.Add(m, &gc.CubeModule{RangeBonus: 1})
 	world.Components.LocationInBackpack.Add(m, &gc.LocationInBackpack{Owner: player})
 
-	err := applyCubeModuleChoice(world, cube, 0, cubeModuleChoice{entity: m}, nil)
+	err = applyCubeModuleChoice(world, cube, 0, cubeModuleChoice{entity: m}, nil)
 	require.NoError(t, err)
 
 	assert.True(t, world.Components.LocationInstalled.Has(m), "装着で LocationInstalled が付く")
 	assert.Equal(t, 0, world.Components.LocationInstalled.Get(m).Slot, "指定スロットに入る")
 	assert.False(t, world.Components.LocationInBackpack.Has(m), "バックパックからは外れる")
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 3, Y: 3}, query.CubeDeployRange(world, cube), "装着で範囲が伸びる")
+	assert.Equal(t, consts.Tile(2), query.CubeBodyRange(world, cube), "装着で車体が広がる")
 }
 
 func TestApplyCubeModuleChoice_外してバックパックへ戻す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube := world.ECS.NewEntity()
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
 
@@ -117,18 +120,19 @@ func TestApplyCubeModuleChoice_外してバックパックへ戻す(t *testing.T
 	world.Components.CubeModule.Add(m, &gc.CubeModule{RangeBonus: 1})
 	world.Components.LocationInstalled.Add(m, &gc.LocationInstalled{Owner: cube})
 
-	err := applyCubeModuleChoice(world, cube, 0, cubeModuleChoice{remove: true}, &m)
+	err = applyCubeModuleChoice(world, cube, 0, cubeModuleChoice{remove: true}, &m)
 	require.NoError(t, err)
 
 	assert.True(t, world.Components.LocationInBackpack.Has(m), "外すとバックパックへ戻る")
 	assert.False(t, world.Components.LocationInstalled.Has(m), "装着は外れる")
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 2, Y: 2}, query.CubeDeployRange(world, cube), "外すと基準へ戻る")
+	assert.Equal(t, consts.Tile(1), query.CubeBodyRange(world, cube), "外すと基準へ戻る")
 }
 
 func TestApplyCubeModuleChoice_スロットを外しても他は繰り上がらない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube := world.ECS.NewEntity()
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
 
@@ -150,4 +154,48 @@ func TestApplyCubeModuleChoice_スロットを外しても他は繰り上がら�
 
 	require.True(t, world.Components.LocationInstalled.Has(m1))
 	assert.Equal(t, 1, world.Components.LocationInstalled.Get(m1).Slot, "スロット1のまま繰り上がらない")
+}
+
+func TestApplyCubeModuleChoice_車体の大きさが変えられないときは付け外ししない(t *testing.T) {
+	t.Parallel()
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+
+	t.Run("広がる先が壁なら付けない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		_, err := lifecycle.SpawnPlayer(world, center, "ash")
+		require.NoError(t, err)
+		cube, err := lifecycle.SpawnCube(world, center)
+		require.NoError(t, err)
+		_, err = lifecycle.SpawnTile(world, consts.TileNameWall, 12, 12, nil)
+		require.NoError(t, err)
+		query.InvalidateSpatialIndex(world)
+		m, err := lifecycle.SpawnBackpackItem(world, "cube_range_module", 1)
+		require.NoError(t, err)
+
+		require.NoError(t, applyCubeModuleChoice(world, cube, 0, cubeModuleChoice{entity: m}, nil))
+
+		assert.Equal(t, []bool{true, false}, []bool{world.Components.LocationInBackpack.Has(m), world.Components.LocationInstalled.Has(m)})
+	})
+
+	t.Run("縮んだ外に設備が残るなら外さない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		_, err := lifecycle.SpawnPlayer(world, center, "ash")
+		require.NoError(t, err)
+		cube, err := lifecycle.SpawnCube(world, center)
+		require.NoError(t, err)
+		m, err := lifecycle.SpawnBackpackItem(world, "cube_range_module", 1)
+		require.NoError(t, err)
+		require.NoError(t, applyCubeModuleChoice(world, cube, 0, cubeModuleChoice{entity: m}, nil))
+		require.Equal(t, consts.Tile(2), query.CubeBodyRange(world, cube))
+		crate, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+		require.NoError(t, err)
+		_, err = lifecycle.PlaceFacility(world, cube, crate, consts.Coord[consts.Tile]{X: 12, Y: 12})
+		require.NoError(t, err)
+
+		require.NoError(t, applyCubeModuleChoice(world, cube, 0, cubeModuleChoice{remove: true}, &m))
+
+		assert.Equal(t, []bool{true, false}, []bool{world.Components.LocationInstalled.Has(m), world.Components.LocationInBackpack.Has(m)})
+	})
 }

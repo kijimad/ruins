@@ -13,38 +13,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestSpawnCube_追従中で燃料満タンの随伴者として生成される(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 7, Y: 8})
-	require.NoError(t, err)
-
-	assert.True(t, world.Components.Cube.Has(cube), "移動拠点の印を持つ")
-	assert.True(t, world.Components.Prop.Has(cube), "設置物である")
-	require.True(t, world.Components.Charge.Has(cube))
-	assert.Equal(t, gc.Charge{Max: int(consts.CubeFuelCapacityBase), Current: int(consts.CubeFuelCapacityBase)}, *world.Components.Charge.Get(cube), "基準容量で満タン")
-	require.True(t, world.Components.SoloAI.Has(cube), "NPC AI で動く")
-	assert.Equal(t, rawschema.Follow, world.Components.SoloAI.Get(cube).Movement, "生成直後から追従する")
-	assert.True(t, world.Components.FactionAlly.Has(cube), "味方の陣営に属し、敵から狙われる")
-	assert.Equal(t, rawschema.Passive, world.Components.SoloAI.Get(cube).CombatDefault, "戦わない")
-	category, ok := world.Components.CategoryOf(gc.FieldLookCategoryKey, cube)
-	require.True(t, ok)
-	assert.Equal(t, gc.CategoryNPC, category, "見回しでは随伴する NPC として出る")
-	require.True(t, world.Components.TurnBased.Has(cube), "AP ループで行動する")
-	assert.Equal(t, gc.IntPool{Current: 100, Max: 100}, world.Components.TurnBased.Get(cube).AP, "能力値を持たないので基準 AP")
-	require.True(t, world.Components.HP.Has(cube), "prop 標準の耐久度を持つ")
-	assert.Positive(t, world.Components.HP.Get(cube).Max, "HP 上限は正")
-	assert.Equal(t, world.Components.HP.Get(cube).Max, world.Components.HP.Get(cube).Current, "生成直後は満タン")
-	assert.True(t, world.Components.WeightCapacity.Has(cube), "収納容量を持つ")
-	require.True(t, world.Components.Interactable.Has(cube), "相互作用を持つ")
-	assert.Equal(t, []gc.InteractionKind{gc.InteractionOpenCubeMenu, gc.InteractionSwap}, world.Components.Interactable.Get(cube).Interactions, "隣接でメニューを開き、歩き込むと入れ替わる")
-	require.True(t, world.Components.GridElement.Has(cube))
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 7, Y: 8}, world.Components.GridElement.Get(cube).Coord)
-	require.True(t, world.Components.StageBound.Has(cube), "帯へ束縛される")
-	assert.Equal(t, gc.NewOverworldStage(), world.Components.StageBound.Get(cube).Key)
-}
-
 // TestSpawnDungeonEntrance_ダンジョンポータルと同じアニメフレームを持つ は、オーバーワールドの
 // 遺跡入口がダンジョン内の階段ポータルと同じ回転アニメを持つことを固定する。入口はコードで
 // 組むため、以前はアニメフレーム AnimKeys が抜けて静止していた。raw の warp_next を流用して揃える。

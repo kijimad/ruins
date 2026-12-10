@@ -423,6 +423,10 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 	if dep.Bedding != nil {
 		entitySpec.Bedding = toGCBedding(dep.Bedding)
 	}
+	if dep.DriverSeat != nil {
+		entitySpec.DriverSeat = &gc.DriverSeat{}
+		entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionOpenCubeMenu}}
+	}
 	return nil
 }
 

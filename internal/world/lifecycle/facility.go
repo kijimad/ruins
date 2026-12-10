@@ -1,6 +1,7 @@
 package lifecycle
 
 import (
+	"errors"
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -10,12 +11,17 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// FacilityCellFree は展開空間のマスが設備を装着できる空きかを返す。壁・キャラ・prop・アイテムが
-// 1つでもあれば偽。キューブ自身のマスは装着先にしない。メニューを開いたプレイヤーのマスは障害物として
-// 見ない。deploySpaceFree の判定を1マスに絞ったもので、装着 UI のマス表示と PlaceFacility の
-// 最終ガードが同じ判定を共有する。
+// ErrDriverSeatFixed は運転席をバックパックへ戻そうとしたときのエラー
+var ErrDriverSeatFixed = errors.New("driver seat cannot be removed")
+
+// ErrFacilityNotEmpty は中身が残る収納の設備を戻そうとしたときのエラー
+var ErrFacilityNotEmpty = errors.New("facility storage is not empty")
+
+// FacilityCellFree は車体のマスが設備を置ける空きかを返す。車体の外のマスと、壁・キャラ・置物・アイテムが
+// 1つでもあるマスは偽。メニューを開いたプレイヤーのマスは障害物として見ない。設備画面のマス表示と
+// PlaceFacility、MoveFacility の最終ガードが同じ判定を共有する
 func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]) bool {
-	if world.Components.GridElement.Get(cube).Coord == coord {
+	if !query.InCubeBody(world, cube, coord) {
 		return false
 	}
 	// 空間索引が未構築なら nil。その間は空きなし扱いで装着を拒否し、安全側に倒す
@@ -36,7 +42,7 @@ func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.
 	defer q.Close()
 	for q.Next() {
 		e := q.Entity()
-		if e == cube || !world.Components.GridElement.Has(e) {
+		if !world.Components.GridElement.Has(e) {
 			continue
 		}
 		if world.Components.GridElement.Get(e).Coord != coord {
@@ -49,7 +55,7 @@ func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.
 	return true
 }
 
-// PlaceFacility は装着アイテムをキューブの展開空間の coord へ装着する。実体は削除せず、Item を外し Prop を
+// PlaceFacility は装着アイテムをキューブの車体の coord へ装着する。実体は削除せず、Item を外し Prop を
 // 付けてロケーションをフィールドへ移す。マスが空いていなければ装着せず error を返す。
 func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord consts.Coord[consts.Tile]) (ecs.Entity, error) {
 	if !world.Components.Deployable.Has(item) {
@@ -73,16 +79,30 @@ func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord consts
 }
 
 // RemoveFacility は装着した設備をプレイヤーのバックパックへ戻す。実体は削除せず、Prop を外し Item を付けて
-// 移す。収納に中身が残るときは孤児化を避けるため戻さず error を返す。
+// 移す。運転席は戻さない。運転席の無い車体を作らないため。収納に中身が残るときは孤児化を避けるため戻さない。
+// どちらも error を返す
 func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error {
 	if !world.Components.Deployable.Has(facility) {
 		return fmt.Errorf("remove facility: entity is not deployable")
 	}
+	if world.Components.DriverSeat.Has(facility) {
+		return ErrDriverSeatFixed
+	}
 	if len(query.GetStorageItems(world, facility)) > 0 {
-		return fmt.Errorf("remove facility: storage is not empty")
+		return ErrFacilityNotEmpty
 	}
 	ensureRemoved(world.Components.Prop, facility)
 	EnsureMarker(world, world.Components.Item, facility, &gc.Item{})
 	query.InvalidateSpatialIndex(world)
 	return MoveToBackpack(world, facility, player)
+}
+
+// MoveFacility は車体の設備を同じ車体の coord のマスへ移す。マスが空いていなければ移さず error を返す
+func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord consts.Coord[consts.Tile]) error {
+	if !FacilityCellFree(world, cube, coord) {
+		return fmt.Errorf("move facility: cell %s is occupied", coord)
+	}
+	world.Components.GridElement.Get(facility).Coord = coord
+	query.InvalidateSpatialIndex(world)
+	return nil
 }

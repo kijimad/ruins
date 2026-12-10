@@ -17,40 +17,41 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// deployedFacilityState は展開済みキューブと設備画面ステートを用意する。キューブは(10,10)、範囲は基準の2。
-func deployedFacilityState(t *testing.T) (w.World, *CubeFacilityMenuState, ecs.Entity) {
+// parkedFacilityState は停めたキューブと設備画面ステートを用意する。キューブは(10,10)、車体の半径は基準の1。
+func parkedFacilityState(t *testing.T) (w.World, *CubeFacilityMenuState, ecs.Entity) {
 	t.Helper()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	require.True(t, lifecycle.DeployCube(world, cube))
-	return world, &CubeFacilityMenuState{cube: cube}, cube
+	return world, &CubeFacilityMenuState{cube: cube, moving: gc.InvalidEntity}, cube
 }
 
 func TestCubeFacilityMenu_moveCursorは範囲でクランプする(t *testing.T) {
 	t.Parallel()
-	world, st, _ := deployedFacilityState(t)
+	world, st, _ := parkedFacilityState(t)
 
 	st.moveCursor(world, 1, 0)
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 1, Y: 0}, st.cursor)
+	got := make([]consts.Coord[consts.Tile], 0, 3)
+	got = append(got, st.cursor)
 	st.moveCursor(world, 1, 0)
-	st.moveCursor(world, 1, 0)
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 2, Y: 0}, st.cursor, "範囲外へは出ない")
+	got = append(got, st.cursor)
 	for range 5 {
 		st.moveCursor(world, -1, 0)
 	}
-	assert.Equal(t, consts.Coord[consts.Tile]{X: -2, Y: 0}, st.cursor)
+	got = append(got, st.cursor)
+	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 1}, {X: 1}, {X: -1}}, got, "車体の外へは出ない")
 }
 
 func TestCubeFacilityMenu_cellKindAtがマス種別を分ける(t *testing.T) {
 	t.Parallel()
-	world, st, cube := deployedFacilityState(t)
+	world, st, cube := parkedFacilityState(t)
 	base := world.Components.GridElement.Get(cube).Coord
 
-	kind, _ := st.cellKindAt(world, base)
-	assert.Equal(t, hud.FacilityCellCube, kind)
+	kind, seat := st.cellKindAt(world, base)
+	assert.Equal(t, hud.FacilityCellUsed, kind, "中心は運転席のマス")
+	assert.True(t, world.Components.DriverSeat.Has(seat))
 
 	empty := base.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})
 	kind, _ = st.cellKindAt(world, empty)
@@ -78,7 +79,7 @@ func TestCubeFacilityMenu_cellKindAtがマス種別を分ける(t *testing.T) {
 
 func TestCubeFacilityMenu_cursorContentがマスの内容名を返す(t *testing.T) {
 	t.Parallel()
-	world, st, cube := deployedFacilityState(t)
+	world, st, cube := parkedFacilityState(t)
 	base := world.Components.GridElement.Get(cube).Coord
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
@@ -87,20 +88,22 @@ func TestCubeFacilityMenu_cursorContentがマスの内容名を返す(t *testing
 	require.NoError(t, err)
 
 	got := map[string]string{
-		"本体": st.cursorContent(world, base),
-		"空き": st.cursorContent(world, base.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})),
-		"設備": st.cursorContent(world, used),
+		"運転席": st.cursorContent(world, base),
+		"空き":  st.cursorContent(world, base.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})),
+		"設備":  st.cursorContent(world, used),
 	}
+	seat, ok := query.FacilityAt(world, base)
+	require.True(t, ok)
 	assert.Equal(t, map[string]string{
-		"本体": query.T(world, "Cube"),
-		"空き": query.T(world, "Empty"),
-		"設備": query.GetEntityName(item, world),
+		"運転席": query.GetEntityName(seat, world),
+		"空き":  query.T(world, "Empty"),
+		"設備":  query.GetEntityName(item, world),
 	}, got)
 }
 
 func TestCubeFacilityMenu_doActionが入力を捌く(t *testing.T) {
 	t.Parallel()
-	world, st, _ := deployedFacilityState(t)
+	world, st, _ := parkedFacilityState(t)
 
 	trans, err := st.doAction(world, inputmapper.ActionMenuCancel)
 	require.NoError(t, err)
@@ -118,7 +121,7 @@ func TestCubeFacilityMenu_doActionが入力を捌く(t *testing.T) {
 
 func TestCubeFacilityMenu_selectCellの空きマスは装着選択へ進む(t *testing.T) {
 	t.Parallel()
-	world, st, _ := deployedFacilityState(t)
+	world, st, _ := parkedFacilityState(t)
 	// 装着する候補をバックパックに用意する。無いとログのみで進まない
 	_, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
@@ -131,7 +134,7 @@ func TestCubeFacilityMenu_selectCellの空きマスは装着選択へ進む(t *t
 
 func TestPlaceFacilityChoice_範囲内は装着し範囲外は何もしない(t *testing.T) {
 	t.Parallel()
-	world, _, cube := deployedFacilityState(t)
+	world, _, cube := parkedFacilityState(t)
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	coord := world.Components.GridElement.Get(cube).Add(consts.Coord[consts.Tile]{X: 1, Y: 0})
@@ -145,24 +148,43 @@ func TestPlaceFacilityChoice_範囲内は装着し範囲外は何もしない(t 
 	assert.True(t, world.Components.LocationOnField.Has(item), "範囲内の idx で装着する")
 }
 
-func TestCubeFacilityMenu_Updateは展開中でなければ閉じる(t *testing.T) {
+func TestCubeFacilityMenu_Updateは運転している間は閉じる(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
-	require.NoError(t, err)
-	st := &CubeFacilityMenuState{cube: cube}
+	world, st, cube := parkedFacilityState(t)
+	lifecycle.StartDriving(world, cube)
 
 	trans, err := st.Update(world)
 	require.NoError(t, err)
-	assert.Equal(t, es.TransPop, trans.Type, "展開中でなければ設備画面は開けず閉じる")
+	assert.Equal(t, es.TransPop, trans.Type)
+}
 
-	// 遷移フレームで Draw が先に来ても Deployed 不在で panic しない
-	require.NoError(t, st.Draw(world, nil), "展開中でなければ描かず nil を返す")
+func TestCubeFacilityMenu_運転席を選ぶと空きマスへ移す(t *testing.T) {
+	t.Parallel()
+	world, st, cube := parkedFacilityState(t)
+	base := world.Components.GridElement.Get(cube).Coord
+	seat, ok := query.FacilityAt(world, base)
+	require.True(t, ok)
+
+	_, err := st.selectCell(world)
+	require.NoError(t, err)
+	require.Equal(t, seat, st.moving, "運転席を選ぶと移し始める")
+	trans, err := st.doAction(world, inputmapper.ActionMenuCancel)
+	require.NoError(t, err)
+	assert.Equal(t, []any{es.TransNone, gc.InvalidEntity}, []any{trans.Type, st.moving}, "キャンセルは移すのをやめるだけで閉じない")
+
+	_, err = st.selectCell(world)
+	require.NoError(t, err)
+	st.cursor = consts.Coord[consts.Tile]{X: 1, Y: 1}
+	_, err = st.selectCell(world)
+	require.NoError(t, err)
+
+	assert.Equal(t, base.Add(consts.Coord[consts.Tile]{X: 1, Y: 1}), world.Components.GridElement.Get(seat).Coord)
+	assert.Equal(t, gc.InvalidEntity, st.moving, "移したら選び終える")
 }
 
 func TestCubeFacilitySelect_Fetchが装着候補を返す(t *testing.T) {
 	t.Parallel()
-	world, _, cube := deployedFacilityState(t)
+	world, _, cube := parkedFacilityState(t)
 	_, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 
@@ -182,7 +204,7 @@ func TestCubeFacilitySelect_Fetchはプレイヤー不在でエラー(t *testing
 
 func TestCubeFacilityMenu_selectCellの設備マスは撤去する(t *testing.T) {
 	t.Parallel()
-	world, st, cube := deployedFacilityState(t)
+	world, st, cube := parkedFacilityState(t)
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
 

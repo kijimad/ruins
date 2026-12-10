@@ -19,16 +19,13 @@ func TestPlanRaidAction(t *testing.T) {
 	at := func(x, y int) consts.Coord[consts.Tile] {
 		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
-	cubeAt := at(20, 20)
+	targetAt := at(20, 20)
 
-	t.Run("プレイヤーが見えなければ地図を下ってキューブへ寄る", func(t *testing.T) {
+	t.Run("地図を下ってプレイヤーへ寄る", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, at(2, 2), "ash")
+		_, err := lifecycle.SpawnPlayer(world, targetAt, "ash")
 		require.NoError(t, err)
-		cube, err := lifecycle.SpawnCube(world, cubeAt)
-		require.NoError(t, err)
-		world.Components.Deployed.Add(cube, &gc.Deployed{})
 		raider, err := lifecycle.SpawnEnemy(world, at(20, 26), "stray_dog")
 		require.NoError(t, err)
 		world.Components.SoloAI.Get(raider).Movement = rawschema.Converge
@@ -43,36 +40,11 @@ func TestPlanRaidAction(t *testing.T) {
 		assert.Equal(t, at(20, 25), p.Destination.Coord)
 	})
 
-	t.Run("キューブの隣ならキューブを殴る", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, at(2, 2), "ash")
-		require.NoError(t, err)
-		cube, err := lifecycle.SpawnCube(world, cubeAt)
-		require.NoError(t, err)
-		world.Components.Deployed.Add(cube, &gc.Deployed{})
-		raider, err := lifecycle.SpawnEnemy(world, at(20, 21), "stray_dog")
-		require.NoError(t, err)
-		world.Components.SoloAI.Get(raider).Movement = rawschema.Converge
-
-		rp := newSoloPlanner(newTestRNG())
-		act := rp.Plan(world, raider)
-
-		require.NotNil(t, act)
-		require.Equal(t, gc.BehaviorMelee, act.BehaviorName)
-		p, ok := act.Params.(*gc.MeleeParams)
-		require.True(t, ok)
-		assert.Equal(t, cube, p.Target)
-	})
-
 	t.Run("プレイヤーが見えていればプレイヤーを追う", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		player, err := lifecycle.SpawnPlayer(world, at(20, 30), "ash")
 		require.NoError(t, err)
-		cube, err := lifecycle.SpawnCube(world, cubeAt)
-		require.NoError(t, err)
-		world.Components.Deployed.Add(cube, &gc.Deployed{})
 		raider, err := lifecycle.SpawnEnemy(world, at(20, 29), "stray_dog")
 		require.NoError(t, err)
 		world.Components.SoloAI.Get(raider).Movement = rawschema.Converge
@@ -90,11 +62,8 @@ func TestPlanRaidAction(t *testing.T) {
 	t.Run("道の上の仲間は重いので回り込む", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, at(2, 2), "ash")
+		_, err := lifecycle.SpawnPlayer(world, targetAt, "ash")
 		require.NoError(t, err)
-		cube, err := lifecycle.SpawnCube(world, cubeAt)
-		require.NoError(t, err)
-		world.Components.Deployed.Add(cube, &gc.Deployed{})
 		raider, err := lifecycle.SpawnEnemy(world, at(20, 26), "stray_dog")
 		require.NoError(t, err)
 		world.Components.SoloAI.Get(raider).Movement = rawschema.Converge
@@ -112,42 +81,14 @@ func TestPlanRaidAction(t *testing.T) {
 	})
 }
 
-func TestPlanRaidAction_見えた相手よりキューブが近ければキューブへ向かう(t *testing.T) {
-	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
-	}
-	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, at(20, 26), "ash")
-	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, at(20, 20))
-	require.NoError(t, err)
-	world.Components.Deployed.Add(cube, &gc.Deployed{})
-	raider, err := lifecycle.SpawnEnemy(world, at(20, 22), "stray_dog")
-	require.NoError(t, err)
-	world.Components.SoloAI.Get(raider).Movement = rawschema.Converge
-
-	rp := newSoloPlanner(newTestRNG())
-	act := rp.Plan(world, raider)
-
-	require.NotNil(t, act)
-	require.Equal(t, gc.BehaviorMove, act.BehaviorName)
-	p, ok := act.Params.(*gc.MoveParams)
-	require.True(t, ok)
-	assert.Equal(t, at(20, 21), p.Destination.Coord)
-}
-
 func TestPlanRaidAction_道の上の扉を殴る(t *testing.T) {
 	t.Parallel()
 	at := func(x, y int) consts.Coord[consts.Tile] {
 		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, at(2, 2), "ash")
+	_, err := lifecycle.SpawnPlayer(world, at(20, 20), "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, at(20, 20))
-	require.NoError(t, err)
-	world.Components.Deployed.Add(cube, &gc.Deployed{})
 	door, err := lifecycle.SpawnDoor(world, at(20, 23), gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
 	raider, err := lifecycle.SpawnEnemy(world, at(20, 24), "stray_dog")
@@ -169,43 +110,14 @@ func TestPlanRaidAction_道の上の扉を殴る(t *testing.T) {
 	assert.Equal(t, door, p.Target)
 }
 
-func TestPlanRaidAction_追跡の状態でも相手が見えなければキューブへ戻る(t *testing.T) {
-	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
-	}
-	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, at(2, 2), "ash")
-	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, at(20, 20))
-	require.NoError(t, err)
-	world.Components.Deployed.Add(cube, &gc.Deployed{})
-	raider, err := lifecycle.SpawnEnemy(world, at(20, 26), "stray_dog")
-	require.NoError(t, err)
-	world.Components.SoloAI.Get(raider).Movement = rawschema.Converge
-	world.Components.SoloAI.Get(raider).SubState = gc.AIStateChasing
-
-	rp := newSoloPlanner(newTestRNG())
-	act := rp.Plan(world, raider)
-
-	require.NotNil(t, act)
-	require.Equal(t, gc.BehaviorMove, act.BehaviorName)
-	p, ok := act.Params.(*gc.MoveParams)
-	require.True(t, ok)
-	assert.Equal(t, at(20, 25), p.Destination.Coord)
-}
-
 func TestPlanRaidAction_細い通路で前に仲間がいれば待つ(t *testing.T) {
 	t.Parallel()
 	at := func(x, y int) consts.Coord[consts.Tile] {
 		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, at(2, 2), "ash")
+	_, err := lifecycle.SpawnPlayer(world, at(20, 20), "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, at(20, 20))
-	require.NoError(t, err)
-	world.Components.Deployed.Add(cube, &gc.Deployed{})
 	_, err = lifecycle.SpawnEnemy(world, at(20, 23), "stray_dog")
 	require.NoError(t, err)
 	raider, err := lifecycle.SpawnEnemy(world, at(20, 24), "stray_dog")
@@ -230,16 +142,13 @@ func TestPlanRaidAction_開けた所では前の仲間の横へ回り込む(t *t
 		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, at(2, 2), "ash")
+	_, err := lifecycle.SpawnPlayer(world, at(20, 20), "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, at(20, 20))
-	require.NoError(t, err)
-	world.Components.Deployed.Add(cube, &gc.Deployed{})
 	raider, err := lifecycle.SpawnEnemy(world, at(20, 24), "stray_dog")
 	require.NoError(t, err)
 	world.Components.SoloAI.Get(raider).Movement = rawschema.Converge
 	// 手番の初めに作った地図のあとで、先に動いた仲間が真ん前へ入った
-	query.GetCubeDistanceMap(world)
+	query.GetRaidDistanceMap(world)
 	front, err := lifecycle.SpawnEnemy(world, at(20, 23), "stray_dog")
 	require.NoError(t, err)
 	world.Components.SoloAI.Get(front).Movement = rawschema.Converge
@@ -279,7 +188,7 @@ func TestProcessor_襲撃の敵がいる手番だけ距離の地図を作る(t *
 	require.NoError(t, err)
 	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 30, Y: 30}, "stray_dog")
 	require.NoError(t, err)
-	m := query.GetCubeDistanceMap(world)
+	m := query.GetRaidDistanceMap(world)
 	require.True(t, m.Built, "前の手番の地図")
 
 	require.NoError(t, NewProcessor(newTestRNG()).ProcessAll(world))
@@ -290,7 +199,7 @@ func TestProcessor_襲撃の敵がいる手番だけ距離の地図を作る(t *
 	require.True(t, m.Built, "襲撃の敵が引いて作る")
 	d, ok := m.Dist(playerAt)
 	require.True(t, ok)
-	assert.Equal(t, int32(0), d, "キューブが無ければプレイヤーを的にする")
+	assert.Equal(t, int32(0), d, "プレイヤーを的にする")
 }
 
 func TestPlanConvergeAction_地図のあとで塞がれたマスは飛ばす(t *testing.T) {
@@ -299,15 +208,12 @@ func TestPlanConvergeAction_地図のあとで塞がれたマスは飛ばす(t *
 		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, at(2, 2), "ash")
+	_, err := lifecycle.SpawnPlayer(world, at(20, 20), "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, at(20, 20))
-	require.NoError(t, err)
-	world.Components.Deployed.Add(cube, &gc.Deployed{})
 	raider, err := lifecycle.SpawnEnemy(world, at(20, 26), "stray_dog")
 	require.NoError(t, err)
 	world.Components.SoloAI.Get(raider).Movement = rawschema.Converge
-	query.GetCubeDistanceMap(world)
+	query.GetRaidDistanceMap(world)
 	query.GetSpatialIndex(world).Blocked[gc.GridElement{Coord: at(20, 25)}] = true
 
 	act := newSoloPlanner(newTestRNG()).Plan(world, raider)

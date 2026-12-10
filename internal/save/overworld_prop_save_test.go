@@ -28,22 +28,20 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, definition, &overworld.NewGameParams{RunSeed: 42}).Start(world))
 	cube, ok := query.ActiveCube(world)
 	require.True(t, ok)
-	// 開始地点は墜落現場の置き物が野営の範囲に入り DeployCube できないので、展開の印だけ付けて空いたマスに置く。
-	// 印は読み込んだ後に帯を止め、置いた行が流れて消えないようにする役も兼ねる
-	r := query.CubeDeployRange(world, cube)
-	world.Components.Deployed.Add(cube, &gc.Deployed{Range: r})
+	// 停めたキューブは読み込んだ後に帯を止め、置いた行が流れて消えないようにする
+	r := query.CubeBodyRange(world, cube)
 	base := world.Components.GridElement.Get(cube).Coord
 	var placedAt consts.Coord[consts.Tile]
 	found := false
-	for dy := -r.Y; dy <= r.Y && !found; dy++ {
-		for dx := -r.X; dx <= r.X && !found; dx++ {
+	for dy := -r; dy <= r && !found; dy++ {
+		for dx := -r; dx <= r && !found; dx++ {
 			c := base.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
-			if (dx != 0 || dy != 0) && lifecycle.FacilityCellFree(world, cube, c) {
+			if lifecycle.FacilityCellFree(world, cube, c) {
 				placedAt, found = c, true
 			}
 		}
 	}
-	require.True(t, found, "前提: 野営に空いたマスがある")
+	require.True(t, found, "前提: 車体に空いたマスがある")
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	_, err = lifecycle.PlaceFacility(world, cube, item, placedAt)

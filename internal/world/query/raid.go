@@ -78,18 +78,9 @@ func NextRaidTurn(world w.World, turn consts.Turn) (consts.Turn, bool) {
 	return next, found
 }
 
-// RaidTargets は襲撃の敵が狙う的の位置を返す。現ステージのキューブで、展開しているかに関わらない。畳んだまま夜を
-// 越せばキューブを守らずに済む、という抜け道を作らない。キューブが無ければプレイヤーの位置にし、どちらも無ければ空を返す
+// RaidTargets は襲撃の敵が狙う的の位置を返す。今の段では敵はプレイヤーだけを攻撃するので、プレイヤーの位置にする。
+// プレイヤーがいなければ空を返す
 func RaidTargets(world w.World) []consts.Coord[consts.Tile] {
-	var out []consts.Coord[consts.Tile]
-	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
-	for q.Next() {
-		_, g := q.Get()
-		out = append(out, g.Coord)
-	}
-	if len(out) > 0 {
-		return out
-	}
 	player, err := GetPlayerEntity(world)
 	if err != nil || !world.Components.GridElement.Has(player) {
 		return nil

@@ -1,6 +1,7 @@
 package components
 
 import (
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -40,7 +41,9 @@ type BehaviorName string
 
 // BehaviorName の定義
 const (
-	BehaviorMove      BehaviorName = "Move"
+	BehaviorMove BehaviorName = "Move"
+	// BehaviorDrive は運転しているキューブを1歩動かす
+	BehaviorDrive     BehaviorName = "Drive"
 	BehaviorMelee     BehaviorName = "Melee"
 	BehaviorRest      BehaviorName = "Rest"
 	BehaviorWait      BehaviorName = "Wait"
@@ -63,8 +66,6 @@ const (
 	BehaviorFeedFuel BehaviorName = "FeedFuel"
 	// BehaviorSleep は疲労が抜けるまで眠り続ける。外因で中断される
 	BehaviorSleep BehaviorName = "Sleep"
-	// BehaviorSwap は隣接の相手と位置を入れ替える
-	BehaviorSwap BehaviorName = "Swap"
 	// BehaviorDisassemble は所持品のアイテムを材質の素材に戻す
 	BehaviorDisassemble BehaviorName = "Disassemble"
 	// BehaviorSearch はまだ探していない収納を探し、終えると収納を開く
@@ -130,12 +131,13 @@ type CloseDoorParams struct {
 
 func (*CloseDoorParams) isActivityParams() {}
 
-// SwapParams は位置を入れ替えるアクションのパラメータ。
-type SwapParams struct {
-	Target ecs.Entity // 入れ替える相手のエンティティ
+// DriveParams はキューブを運転する1歩のパラメータ。
+type DriveParams struct {
+	Cube ecs.Entity                // 運転しているキューブ
+	Dir  consts.Coord[consts.Tile] // 動かす向き
 }
 
-func (*SwapParams) isActivityParams() {}
+func (*DriveParams) isActivityParams() {}
 
 // ShootParams は射撃のパラメータ。
 type ShootParams struct {

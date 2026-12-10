@@ -49,9 +49,9 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 
 	for range playerRow - (r.anchor.Y + r.h) {
 		world.Components.GridElement.Get(player).Y -= chunkH
-		cubes := query.ActiveFilter2[gc.GridElement, gc.Cube](world).Query()
-		for cubes.Next() {
-			world.Components.GridElement.Get(cubes.Entity()).Y -= chunkH
+		// 車体の設備も一緒に動かす。残すと南端の行に入って消え、容器の中身も失われる
+		for _, cube := range activeCubes(world) {
+			lifecycle.ShiftCube(world, cube, consts.Coord[consts.Tile]{Y: -chunkH})
 		}
 		if err := dr.band.ShiftNorth(world, dr.gen); err != nil {
 			return err
@@ -66,17 +66,26 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 	if err := lifecycle.MovePlayerToPosition(world, spawn); err != nil {
 		return err
 	}
-	// 置物や落ちている物の上に置くと、キューブに塞がれて触れなくなる
-	taken := map[consts.Coord[consts.Tile]]bool{spawn: true}
-	onField := query.ActiveFilter2[gc.GridElement, gc.LocationOnField](world).Without(ecs.C[gc.Cube]()).Query()
-	for onField.Next() {
-		taken[world.Components.GridElement.Get(onField.Entity()).Coord] = true
-	}
-	cubes := query.ActiveFilter2[gc.GridElement, gc.Cube](world).Query()
-	for cubes.Next() {
-		pos := walkableSpawnNear(world, spawn.Add(consts.Coord[consts.Tile]{X: 2}), taken)
-		taken[pos] = true
-		world.Components.GridElement.Get(cubes.Entity()).Coord = pos
+	// 車体が空く場所へ、設備を相対位置ごと移す。停めているか運転しているかは変えない。運転しているなら
+	// プレイヤーを運転席の上へ移し、運転席に立っている決まりを保つ
+	query.InvalidateSpatialIndex(world)
+	for _, cube := range activeCubes(world) {
+		r := query.CubeBodyRange(world, cube)
+		to, ok := query.FindBodySpace(world, cube, spawn.Add(consts.Coord[consts.Tile]{X: cubeSpawnOffset + r - consts.CubeBodyBaseRange}), r, cubeSpawnReach)
+		if !ok {
+			continue
+		}
+		lifecycle.ShiftCube(world, cube, to.Sub(world.Components.GridElement.Get(cube).Coord))
+		if world.Components.Deployed.Has(cube) {
+			continue
+		}
+		for _, f := range query.BodyFacilities(world, cube) {
+			if world.Components.DriverSeat.Has(f) {
+				if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(f).Coord); err != nil {
+					return err
+				}
+			}
+		}
 	}
 	query.InvalidateSpatialIndex(world)
 	query.GetVisionState(world).RequestUpdate()
@@ -97,4 +106,14 @@ func nearestDistrictNorth(q siteFinder, k int, playerRow consts.Chunk) (district
 		}
 	}
 	return districtSite{}, false
+}
+
+// activeCubes は現ステージのキューブを集めて返す。動かす前に集め、クエリの反復中に構造を変えない
+func activeCubes(world w.World) []ecs.Entity {
+	var out []ecs.Entity
+	q := query.ActiveFilter1[gc.Cube](world).Query()
+	for q.Next() {
+		out = append(out, q.Entity())
+	}
+	return out
 }

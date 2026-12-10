@@ -3,6 +3,7 @@ package query
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/geometry"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -44,20 +45,6 @@ func PlayerBandTile(world w.World) (consts.Coord[consts.Tile], bool) {
 		return consts.Coord[consts.Tile]{}, false
 	}
 	return world.Components.GridElement.Get(player).Coord, true
-}
-
-// StowedCargo はキューブに畳み込んだ貨物の一覧を返す。LocationStowed で燃料タンクと別管理する。
-// 反復中に return するとロックが残るので、対象を集めてから返す。
-func StowedCargo(world w.World, cube ecs.Entity) []ecs.Entity {
-	var items []ecs.Entity
-	q := ecs.NewFilter1[gc.LocationStowed](world.ECS).Query()
-	for q.Next() {
-		e := q.Entity()
-		if world.Components.LocationStowed.Get(e).Owner == cube {
-			items = append(items, e)
-		}
-	}
-	return items
 }
 
 // GetCubeModules はキューブに装着したモジュールの一覧を返す。LocationInstalled で Owner を辿り、
@@ -115,17 +102,126 @@ func FacilityAt(world w.World, coord consts.Coord[consts.Tile]) (ecs.Entity, boo
 	return gc.InvalidEntity, false
 }
 
-// CubeDeployRange はキューブの展開野営の縦横別の半径を返す。基準 consts.CubeDeployBaseRange に、
-// 装着した各モジュールの RangeBonus を縦横一律に加算する。範囲は保持せず読み取り時に導く。
-// 展開判定・畳み込み・レーザー壁描画がこの単一出典を参照する。
-func CubeDeployRange(world w.World, cube ecs.Entity) consts.Coord[consts.Tile] {
-	r := consts.CubeDeployBaseRange()
+// CubeBodyRange は車体の半径を返す。基準 consts.CubeBodyBaseRange に、装着した各モジュールの RangeBonus を足す。
+// 範囲は保持せず読み取り時に導く
+func CubeBodyRange(world w.World, cube ecs.Entity) consts.Tile {
+	r := consts.CubeBodyBaseRange
 	for _, m := range GetCubeModules(world, cube) {
-		bonus := world.Components.CubeModule.Get(m).RangeBonus
-		r.X += bonus
-		r.Y += bonus
+		r += world.Components.CubeModule.Get(m).RangeBonus
 	}
 	return r
+}
+
+// InCubeBody は coord が cube の車体の範囲にあるかを返す
+func InCubeBody(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]) bool {
+	return inSquare(coord, world.Components.GridElement.Get(cube).Coord, CubeBodyRange(world, cube))
+}
+
+// inSquare は coord が center から半径 r の正方形にあるかを返す
+func inSquare(coord, center consts.Coord[consts.Tile], r consts.Tile) bool {
+	return geometry.WithinRect(coord, center, consts.Coord[consts.Tile]{X: r, Y: r})
+}
+
+// BodyFacilities は cube の車体の範囲のマスにある設備を返す。運転席も含む。持ち主の印は持たず、位置から導く。
+// 位置を持たなければ空を返す
+func BodyFacilities(world w.World, cube ecs.Entity) []ecs.Entity {
+	if !world.Components.GridElement.Has(cube) {
+		return nil
+	}
+	center := world.Components.GridElement.Get(cube).Coord
+	r := CubeBodyRange(world, cube)
+	var out []ecs.Entity
+	q := ActiveFilter3[gc.Deployable, gc.LocationOnField, gc.GridElement](world).Query()
+	for q.Next() {
+		_, _, g := q.Get()
+		if inSquare(g.Coord, center, r) {
+			out = append(out, q.Entity())
+		}
+	}
+	return out
+}
+
+// BodySpaceFree は、中心 center、半径 r の車体を dir へ1歩動かせるかを返す。dir がゼロなら center に置けるかになる。
+// 車体の各マスに、キャラクターの1歩と同じ判定 CanMoveTo を当て、運転しているプレイヤーは見ない。self 以外の
+// キューブの車体に入るなら偽にする。車体の設備は通れる置物なので、移動の法則だけでは車体どうしが重なり、走り出した
+// キューブが他のキューブの設備を持っていってしまう
+func BodySpaceFree(world w.World, self ecs.Entity, center consts.Coord[consts.Tile], r consts.Tile, dir consts.Coord[consts.Tile]) bool {
+	player, _ := GetPlayerEntity(world)
+	for dy := -r; dy <= r; dy++ {
+		for dx := -r; dx <= r; dx++ {
+			from := center.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
+			if !CanMoveTo(world, from.Add(dir), from, player) {
+				return false
+			}
+		}
+	}
+	to := center.Add(dir)
+	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+	defer q.Close()
+	for q.Next() {
+		if q.Entity() == self {
+			continue
+		}
+		_, g := q.Get()
+		other := CubeBodyRange(world, q.Entity())
+		if absTile(g.X-to.X) <= r+other && absTile(g.Y-to.Y) <= r+other {
+			return false
+		}
+	}
+	return true
+}
+
+func absTile(v consts.Tile) consts.Tile {
+	if v < 0 {
+		return -v
+	}
+	return v
+}
+
+// FindBodySpace は near から外側の輪へ順に、半径 r の車体を置ける中心を探す。置ける場所は BodySpaceFree が通り、
+// 車体のマスに置物も落ちている物も無い場所とする。走るときと違い、新しく置くときに物と重ねると、設備と物が同じマスに
+// 重なる。self は置き直すキューブで、重なりの判定から外し、その設備も物として数えない。新しく置くなら
+// gc.InvalidEntity を渡す。maxDist の輪まで探して無ければ ok=false
+func FindBodySpace(world w.World, self ecs.Entity, near consts.Coord[consts.Tile], r, maxDist consts.Tile) (consts.Coord[consts.Tile], bool) {
+	own := map[ecs.Entity]bool{}
+	if world.ECS.Alive(self) {
+		for _, f := range BodyFacilities(world, self) {
+			own[f] = true
+		}
+	}
+	occupied := map[consts.Coord[consts.Tile]]bool{}
+	q := ActiveFilter2[gc.LocationOnField, gc.GridElement](world).Query()
+	for q.Next() {
+		e := q.Entity()
+		if own[e] || (!world.Components.Prop.Has(e) && !world.Components.Item.Has(e)) {
+			continue
+		}
+		occupied[world.Components.GridElement.Get(e).Coord] = true
+	}
+	empty := func(c consts.Coord[consts.Tile]) bool {
+		for dy := -r; dy <= r; dy++ {
+			for dx := -r; dx <= r; dx++ {
+				if occupied[c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})] {
+					return false
+				}
+			}
+		}
+		return true
+	}
+	for d := consts.Tile(0); d <= maxDist; d++ {
+		for dy := -d; dy <= d; dy++ {
+			for dx := -d; dx <= d; dx++ {
+				if d > 0 && dx > -d && dx < d && dy > -d && dy < d {
+					continue
+				}
+				c := near.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
+				if empty(c) && BodySpaceFree(world, self, c, r, consts.Coord[consts.Tile]{}) {
+					return c, true
+				}
+			}
+		}
+	}
+	return consts.Coord[consts.Tile]{}, false
 }
 
 // CubeFuelCapacity は基準容量に装着中モジュールの FuelCapacityBonus を足した燃料タンクの容量を返す。
@@ -137,15 +233,18 @@ func CubeFuelCapacity(world w.World, cube ecs.Entity) consts.Heat {
 	return c
 }
 
-// CubeWeight はキューブが積む物の総重量を返す。運転1タイルの燃料コスト算出に使う。
-// 燃料タンクの中身・畳み込んだ貨物・装着モジュールが機動に効くので合算する。値は保持せず読み取り時に導く。
+// CubeWeight はキューブが運ぶ物の総重量を返す。運転1歩の燃料の算出に使う。燃料タンクの中身、車体の設備と
+// その収納の中身、装着モジュールを合算する。値は保持せず読み取り時に導く
 func CubeWeight(world w.World, cube ecs.Entity) consts.Milligram {
 	var total consts.Milligram
 	for _, item := range GetStorageItems(world, cube) {
 		total += GetEntityWeight(world, item)
 	}
-	for _, item := range StowedCargo(world, cube) {
-		total += GetEntityWeight(world, item)
+	for _, f := range BodyFacilities(world, cube) {
+		total += GetEntityWeight(world, f)
+		for _, item := range GetStorageItems(world, f) {
+			total += GetEntityWeight(world, item)
+		}
 	}
 	for _, item := range GetCubeModules(world, cube) {
 		total += GetEntityWeight(world, item)
@@ -153,11 +252,11 @@ func CubeWeight(world w.World, cube ecs.Entity) consts.Milligram {
 	return total
 }
 
-// FollowFuelCost は総重量から1歩随伴するのに要する燃料ポイントを返す。空でも基準量がかかり、
-// 総重量に比例して増える。重いほど燃費が悪化する。
-func FollowFuelCost(total consts.Milligram) consts.Heat {
+// DriveFuelCost は総重量から1歩運転するのに要する燃料ポイントを返す。空でも基準量がかかり、
+// 総重量に比例して増える。重いほど燃費が悪化する
+func DriveFuelCost(total consts.Milligram) consts.Heat {
 	kg := int(total / consts.MilligramPerKg)
-	return consts.Heat(consts.FollowFuelBase + consts.FollowFuelPerKg*kg)
+	return consts.Heat(consts.DriveFuelBase + consts.DriveFuelPerKg*kg)
 }
 
 // CubeFuelTotal はキューブに貯めた燃料ポイントを返す。キューブでなければ0。
@@ -179,12 +278,81 @@ func ActiveCube(world w.World) (ecs.Entity, bool) {
 	return cube, true
 }
 
-// IsCubeDeployed は現ステージに展開中のキューブがあるかを返す
+// IsCubeDeployed は現ステージに停めたキューブがあるかを返す
 func IsCubeDeployed(world w.World) bool {
 	q := ActiveFilter2[gc.Cube, gc.Deployed](world).Query()
 	if !q.Next() {
 		return false
 	}
 	q.Close()
+	return true
+}
+
+// DrivenCube は現ステージで運転しているキューブを返す。運転しているキューブは Deployed を持たない
+func DrivenCube(world w.World) (ecs.Entity, bool) {
+	q := ActiveFilter1[gc.Cube](world).Without(ecs.C[gc.Deployed]()).Query()
+	if !q.Next() {
+		return gc.InvalidEntity, false
+	}
+	cube := q.Entity()
+	q.Close()
+	return cube, true
+}
+
+// FacilityCube は設備 facility を載せたキューブを返す。車体の範囲に設備のマスが入るキューブで、車体どうしは重ならない
+// ので1台に決まる。無ければ ok=false
+func FacilityCube(world w.World, facility ecs.Entity) (ecs.Entity, bool) {
+	if !world.Components.GridElement.Has(facility) {
+		return gc.InvalidEntity, false
+	}
+	coord := world.Components.GridElement.Get(facility).Coord
+	q := ActiveFilter1[gc.Cube](world).Query()
+	defer q.Close()
+	for q.Next() {
+		if InCubeBody(world, q.Entity(), coord) {
+			return q.Entity(), true
+		}
+	}
+	return gc.InvalidEntity, false
+}
+
+// CanResizeBody は cube の車体を半径 r に変えられるかを返す。縮むときは、縮んだ範囲の外に設備が残るなら偽。
+// 広がるときは、新しく車体に入るマスがキャラクターの入れないマスか、他のキューブの車体と重なるなら偽。
+// 判定は運転と同じ移動の法則で、運転しているプレイヤーは見ない
+func CanResizeBody(world w.World, cube ecs.Entity, r consts.Tile) bool {
+	center := world.Components.GridElement.Get(cube).Coord
+	cur := CubeBodyRange(world, cube)
+	if r < cur {
+		for _, f := range BodyFacilities(world, cube) {
+			if !inSquare(world.Components.GridElement.Get(f).Coord, center, r) {
+				return false
+			}
+		}
+		return true
+	}
+	player, _ := GetPlayerEntity(world)
+	for dy := -r; dy <= r; dy++ {
+		for dx := -r; dx <= r; dx++ {
+			t := center.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
+			if inSquare(t, center, cur) {
+				continue
+			}
+			if !CanMoveTo(world, t, t, player) {
+				return false
+			}
+		}
+	}
+	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+	defer q.Close()
+	for q.Next() {
+		if q.Entity() == cube {
+			continue
+		}
+		_, g := q.Get()
+		other := CubeBodyRange(world, q.Entity())
+		if absTile(g.X-center.X) <= r+other && absTile(g.Y-center.Y) <= r+other {
+			return false
+		}
+	}
 	return true
 }

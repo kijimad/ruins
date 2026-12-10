@@ -106,7 +106,7 @@ func (escapeEffect) apply(_ *ConsumeBehavior, _ *gc.Activity, _, _ ecs.Entity, w
 	return lifecycle.RequestStateChange(world, gc.EscapeEvent())
 }
 
-// cubeCoreEffect は使用者の隣に新しいキューブを組み上げる。キューブはいくつあってもよい
+// cubeCoreEffect は使用者の近くに、停めた新しいキューブを組み上げる。キューブはいくつあってもよい
 type cubeCoreEffect struct{}
 
 func (cubeCoreEffect) present(world w.World, item ecs.Entity) bool {
@@ -117,45 +117,29 @@ func (cubeCoreEffect) check(_ *ConsumeBehavior, actor, _ ecs.Entity, world w.Wor
 	if !query.IsOnOverworld(world) {
 		return &UserError{Msg: query.T(world, "The cube can only be assembled outdoors.")}
 	}
-	if _, ok := cubeAssemblyTile(world, actor); !ok {
+	if _, ok := cubeAssemblySpace(world, actor); !ok {
 		return &UserError{Msg: query.T(world, "There is no room to assemble the cube.")}
 	}
 	return nil
 }
 
 func (cubeCoreEffect) apply(_ *ConsumeBehavior, _ *gc.Activity, actor, _ ecs.Entity, world w.World) error {
-	pos, ok := cubeAssemblyTile(world, actor)
+	center, ok := cubeAssemblySpace(world, actor)
 	if !ok {
-		return errors.New("no tile to assemble the cube")
+		return errors.New("no space to assemble the cube")
 	}
-	if _, err := lifecycle.SpawnCube(world, pos); err != nil {
+	if _, err := lifecycle.SpawnCube(world, center); err != nil {
 		return err
 	}
-	query.InvalidateSpatialIndex(world)
 	gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "A new cube has been assembled.")).Log()
 	return nil
 }
 
-// cubeAssemblyOffsets は組み上げるマスを探す順。上下左右を先に見て、斜めを後に見る
-var cubeAssemblyOffsets = []consts.Coord[consts.Tile]{
-	{X: 0, Y: -1}, {X: 1, Y: 0}, {X: 0, Y: 1}, {X: -1, Y: 0},
-	{X: -1, Y: -1}, {X: 1, Y: -1}, {X: 1, Y: 1}, {X: -1, Y: 1},
-}
+// cubeAssemblyReach は組み上げる車体の中心を探す、使用者からの輪の数
+const cubeAssemblyReach consts.Tile = 3
 
-// cubeAssemblyTile は actor の周りの8マスから、歩いて入れて置物もアイテムも無い最初のマスを返す。
-// 遺跡の入口や落ちている物の上に組み上げると、キューブに塞がれて触れなくなる
-func cubeAssemblyTile(world w.World, actor ecs.Entity) (consts.Coord[consts.Tile], bool) {
-	occupied := map[consts.Coord[consts.Tile]]bool{}
-	q := query.ActiveFilter2[gc.GridElement, gc.LocationOnField](world).Query()
-	for q.Next() {
-		occupied[world.Components.GridElement.Get(q.Entity()).Coord] = true
-	}
+// cubeAssemblySpace は actor の近くで、基準の大きさの車体を置ける中心を返す
+func cubeAssemblySpace(world w.World, actor ecs.Entity) (consts.Coord[consts.Tile], bool) {
 	from := world.Components.GridElement.Get(actor).Coord
-	for _, d := range cubeAssemblyOffsets {
-		to := from.Add(d)
-		if !occupied[to] && CanMoveTo(world, to, from, actor) {
-			return to, true
-		}
-	}
-	return consts.Coord[consts.Tile]{}, false
+	return query.FindBodySpace(world, gc.InvalidEntity, from, consts.CubeBodyBaseRange, cubeAssemblyReach)
 }

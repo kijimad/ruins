@@ -33,8 +33,7 @@ type saveEnvelope struct {
 func skipComponents() []ecs.Comp {
 	return []ecs.Comp{
 		ecs.C[gc.SpatialIndex](),       // struct-keyed map。ロード時に再構築
-		ecs.C[gc.CubeDistanceMap](),    // 敵の手番の初めに作り直す。ロード時に未構築で付け直す
-		ecs.C[gc.PlayerDistanceMap](),  // 敵の手番の初めに作り直す。ロード時に未構築で付け直す
+		ecs.C[gc.RaidDistanceMap](),    // 敵の手番の初めに作り直す。ロード時に未構築で付け直す
 		ecs.C[gc.VisionState](),        // struct-keyed map。視界更新で再構築
 		ecs.C[gc.PlayTime](),           // セッション状態。永続は envelope。ロードで seed
 		ecs.C[gc.GameLog](),            // sync.Mutex を含むため不可。毎ロード初期化
@@ -98,8 +97,7 @@ func reestablishSingleton(world w.World, playTime time.Duration) error {
 		Store: gamelog.NewSafeSlice(gamelog.GameLogMaxSize),
 	})
 	world.Components.SpatialIndex.Add(singleton, gc.NewSpatialIndex())
-	world.Components.CubeDistanceMap.Add(singleton, gc.NewCubeDistanceMap())
-	world.Components.PlayerDistanceMap.Add(singleton, gc.NewPlayerDistanceMap())
+	world.Components.RaidDistanceMap.Add(singleton, gc.NewRaidDistanceMap())
 	// 視界計算の一時状態は serde 除外なのでロード後に再構築する
 	world.Components.VisionState.Add(singleton, gc.NewVisionState())
 	// プレイ実時間も serde 除外なので付け直し、envelope の値で計測を始める
@@ -109,7 +107,7 @@ func reestablishSingleton(world w.World, playTime time.Duration) error {
 	// グローバル設定は serde 除外なので config から再構築する
 	world.Components.UserSettings.Add(singleton, gc.NewUserSettings(world.Resources.Config.User.Language))
 
-	// 展開状態は Deployed と貨物がそのまま保存され復元される。レーザー壁は描画時に Deployed から
+	// 停めているか運転しているかは Deployed の有無がそのまま保存され復元される。車体の甲板は描画時にキューブの位置から
 	// 毎フレーム作るだけでエンティティを持たないので、保存も掃除も要らない。
 
 	// json:"-"で除外された各ステージの探索履歴を初期化する。入場時リセット方針なので空でよい。

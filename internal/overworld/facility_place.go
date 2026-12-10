@@ -50,7 +50,7 @@ func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger const
 		if !inRect(world.Components.GridElement.Get(e).Coord) || world.Components.Tile.Has(e) {
 			continue
 		}
-		if world.Components.Player.Has(e) || world.Components.Cube.Has(e) {
+		if world.Components.Player.Has(e) || world.Components.Cube.Has(e) || world.Components.Deployable.Has(e) {
 			q.Close()
 			return fmt.Errorf("facility %q at %d,%d: %w", fac, ox, oy, errFacilityOverPlayer)
 		}

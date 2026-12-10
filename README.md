@@ -115,7 +115,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| draft | [キューブを、常に正方形の場所を取り運転して運ぶ設備車にする](docs/design/261206224058.md) | 0/14 | gamedesign, item, ui |
+| in-progress | [キューブを、常に正方形の場所を取り運転して運ぶ設備車にする](docs/design/261206224058.md) | 12/15 | gamedesign, item, ui |
 | draft | [借りる建物に備え付けを持たせ、場所に意味を出す](docs/design/261207234441.md) | 0/6 | gamedesign, worldgen, item |
 
 

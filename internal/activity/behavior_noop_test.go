@@ -37,7 +37,7 @@ func TestBehavior_NoOpStep_ゲームログに出力しない(t *testing.T) {
 		{"PickupBehavior.Finish", (&PickupBehavior{}).Finish},
 		{"PickupBehavior.Canceled", (&PickupBehavior{}).Canceled},
 		{"ShootBehavior.Canceled", (&ShootBehavior{}).Canceled},
-		{"SwapBehavior.Canceled", (&SwapBehavior{}).Canceled},
+		{"DriveBehavior.Canceled", (&DriveBehavior{}).Canceled},
 		{"TalkBehavior.Canceled", (&TalkBehavior{}).Canceled},
 		{"ConsumeBehavior.Canceled", (&useItemBehavior).Canceled},
 		{"ReloadBehavior.Finish", (&ReloadBehavior{}).Finish},

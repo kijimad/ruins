@@ -225,83 +225,65 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 	quads = sys.collectBillboards(world, quads, projector, visTint, walls, closedInsets(world), posesAt(world), linkedAt(world))
 	// 状態従属の装飾もクアッドとして積み、深度ソートで手前の壁に隠させる
 	quads = sys.collectDecorations(world, quads, projector)
-	// 展開中キューブの野営エリアを囲むレーザー壁も状態従属の装飾として積む
-	quads = sys.collectDeployField(world, quads, projector, fog)
+	quads = sys.collectCubeDecks(world, quads, projector, visTint)
 	sortQuadsByDepth(quads[back:], projector.Depth)
 	// 戻り値は sys.quads と同一スライス。emit がそのまま辿り、次フレームは [:0] で容量を使い回す
 	sys.quads = quads
 	return quads, projector, fog, nil
 }
 
-// deployFieldColor は展開エリアを囲むレーザー壁の色。強化マスを思わせる青。
-var deployFieldColor = colors.Float3(colors.Blue4)
+// cubeDeckSheet は車体の甲板の絵を引くシート
+const cubeDeckSheet = "field"
 
-const (
-	// deployFieldAlpha は壁の半透明度。エネルギー幕らしく向こうが透ける
-	deployFieldAlpha = 0.45
-	// deployFieldHeight は壁の高さ。建物ほど高くせず、囲いと分かる程度に立てる。単位はタイル幅
-	deployFieldHeight = 0.6
-)
-
-// collectDeployField は展開中キューブの野営エリアを囲む青いレーザー壁を積む。エリアはキューブ中心の
-// 縦横別半径 CubeDeployBaseRange の矩形。隣がエリア外の辺にだけ縦面を張り、外周だけを描く。
-// エネルギー幕なので明るさに依らず一定の青で光らせ、visTint は掛けない。
-func (sys *Render3DSystem) collectDeployField(world w.World, quads []r3quad, projector render3d.Projector, fog sceneFog) []r3quad {
-	area := deployFieldArea(world)
-	if len(area) == 0 {
-		return quads
-	}
-	h := deployFieldHeight
-	for tile := range area {
-		if !projector.TileOnScreen(tile, h) || fog.outside(tile) {
-			continue
-		}
-		fx, fz := float64(tile.X), float64(tile.Y)
-		if !area[tile.Add(consts.Coord[consts.Tile]{X: 0, Y: -1})] {
-			sys.addFieldWall(&quads, render3d.At(fx, 0, fz), render3d.At(fx+1, 0, fz), render3d.At(fx+1, h, fz), render3d.At(fx, h, fz))
-		}
-		if !area[tile.Add(consts.Coord[consts.Tile]{X: 0, Y: 1})] {
-			sys.addFieldWall(&quads, render3d.At(fx, 0, fz+1), render3d.At(fx+1, 0, fz+1), render3d.At(fx+1, h, fz+1), render3d.At(fx, h, fz+1))
-		}
-		if !area[tile.Add(consts.Coord[consts.Tile]{X: -1, Y: 0})] {
-			sys.addFieldWall(&quads, render3d.At(fx, 0, fz), render3d.At(fx, 0, fz+1), render3d.At(fx, h, fz+1), render3d.At(fx, h, fz))
-		}
-		if !area[tile.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})] {
-			sys.addFieldWall(&quads, render3d.At(fx+1, 0, fz), render3d.At(fx+1, 0, fz+1), render3d.At(fx+1, h, fz+1), render3d.At(fx+1, h, fz))
+// collectCubeDecks は各キューブの車体のマスに甲板を敷く。甲板は9つに分けた絵で、四隅、四辺、中の9種を車体の中での
+// マスの位置で選ぶ。縁に枠が出て正方形が1つの物にまとまり、モジュールで広がっても辺と中を繰り返すだけで済む。
+// 床の模様と同じく地面に寝かせ、上に設備と人が乗るよう敷物の段で描く
+func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc) []r3quad {
+	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+	for q.Next() {
+		_, g := q.Get()
+		r := query.CubeBodyRange(world, q.Entity())
+		for dy := -r; dy <= r; dy++ {
+			for dx := -r; dx <= r; dx++ {
+				c := g.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
+				if !projector.TileOnScreen(c, 0) {
+					continue
+				}
+				tint, ok, vis := visTint(&gc.GridElement{Coord: c})
+				if !ok {
+					continue
+				}
+				atlas, ux, uy, uw, uh, found := sys.spriteRect(world, &gc.SpriteRender{SpriteSheetName: cubeDeckSheet, SpriteKey: cubeDeckKey(dx, dy, r)})
+				if !found {
+					continue
+				}
+				fx, fz := float64(c.X), float64(c.Y)
+				start := len(quads)
+				sys.addQuad(&quads, render3d.At(fx, 0, fz), render3d.At(fx+1, 0, fz), render3d.At(fx+1, 0, fz+1), render3d.At(fx, 0, fz+1), atlas, ux, uy, uw, uh, tint)
+				quads[len(quads)-1].depth = rawschema.SpriteDepthRug.Rank()
+				if !vis {
+					markRemembered(quads[start:])
+				}
+			}
 		}
 	}
 	return quads
 }
 
-// deployFieldArea は展開中の各キューブの野営矩形を合わせたタイル集合を返す。矩形はキューブ中心の
-// 縦横別半径 CubeDeployBaseRange。レーザー壁の外周判定の元になる。
-func deployFieldArea(world w.World) map[consts.Coord[consts.Tile]]bool {
-	area := make(map[consts.Coord[consts.Tile]]bool)
-	q := query.ActiveFilter2[gc.Deployed, gc.GridElement](world).Query()
-	defer q.Close()
-	for q.Next() {
-		e := q.Entity()
-		c := world.Components.GridElement.Get(e).Coord
-		// 壁は展開時に凍結した範囲で描く。展開中にモジュールで範囲が伸びても野営の見た目は変えない
-		r := world.Components.Deployed.Get(e).Range
-		for dy := -r.Y; dy <= r.Y; dy++ {
-			for dx := -r.X; dx <= r.X; dx++ {
-				area[consts.Coord[consts.Tile]{X: c.X + dx, Y: c.Y + dy}] = true
-			}
-		}
-	}
-	return area
+// cubeDeckKey は車体の中心から (dx, dy) のマスに敷く甲板の絵のキーを返す。半径 r の縁なら北南と西東の辺を、そうでなければ中を選ぶ
+func cubeDeckKey(dx, dy, r consts.Tile) string {
+	return "cube_deck_" + deckEdge(dy, r, "n", "s") + deckEdge(dx, r, "w", "e")
 }
 
-// addFieldWall はレーザー壁の縦面を1枚積む。白1pxを青の頂点色と半透明で塗り、エネルギー幕にする。
-func (sys *Render3DSystem) addFieldWall(out *[]r3quad, p0, p1, p2, p3 render3d.Vec) {
-	*out = append(*out, r3quad{
-		p:     [4]render3d.Vec{p0, p1, p2, p3},
-		uv:    [4][2]float64{{0, 0}, {0, 0}, {0, 0}, {0, 0}},
-		atlas: whitePixel(),
-		col:   deployFieldColor,
-		alpha: [4]float64{deployFieldAlpha, deployFieldAlpha, deployFieldAlpha, deployFieldAlpha},
-	})
+// deckEdge は車体の中心からの差 d が半径 r の縁なら、負の側の lo か正の側の hi を、そうでなければ中の c を返す
+func deckEdge(d, r consts.Tile, lo, hi string) string {
+	if d == -r {
+		return lo
+	}
+	if d == r {
+		return hi
+	}
+	return "c"
 }
 
 // rememberedBrightness は記憶のマスの明るさの上限。色を抜いた明るさにセピアを掛けて、この明るさまで持ち上げる

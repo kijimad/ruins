@@ -5,7 +5,6 @@ import (
 	"slices"
 	"testing"
 
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
@@ -48,33 +47,46 @@ func TestDriver_JumpToDistrict_北で一番近い区域の南の門の前へ行�
 	require.ErrorIs(t, s.JumpToDistrict(world, "no_such"), errDistrictNotFound)
 }
 
-func TestDriver_JumpToDistrict_キューブが2台あっても別々のマスに置く(t *testing.T) {
+func TestDriver_JumpToDistrict_キューブが2台あっても重ならず設備と一緒に置く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	// 研究所の敷地は幅7なので、幹線の脇に入る本番と同じ15列にする
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, 15, 9), &NewGameParams{RunSeed: 5})
 	require.NoError(t, s.Start(world))
-	player, err := query.GetPlayerEntity(world)
-	require.NoError(t, err)
-	_, err = lifecycle.SpawnCube(world, world.Components.GridElement.Get(player).Add(consts.Coord[consts.Tile]{X: -2}))
+	first, ok := query.ActiveCube(world)
+	require.True(t, ok)
+	at := world.Components.GridElement.Get(first).Coord
+	second, err := lifecycle.SpawnCube(world, at.Add(consts.Coord[consts.Tile]{X: 4}))
 	require.NoError(t, err)
 
 	require.NoError(t, s.JumpToDistrict(world, "lab_campus"))
 
-	tiles := map[consts.Coord[consts.Tile]]bool{world.Components.GridElement.Get(player).Coord: true}
-	for _, c := range query.CubeTiles(world) {
-		tiles[c] = true
+	cubes := []ecs.Entity{first, second}
+	bodies := map[consts.Coord[consts.Tile]]int{}
+	for _, cube := range cubes {
+		c := world.Components.GridElement.Get(cube).Coord
+		r := query.CubeBodyRange(world, cube)
+		for dy := -r; dy <= r; dy++ {
+			for dx := -r; dx <= r; dx++ {
+				bodies[c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})]++
+			}
+		}
 	}
-	assert.Len(t, tiles, 3, "プレイヤーと2台のキューブがそれぞれ別のマスにいる")
-
-	onField := map[consts.Coord[consts.Tile]]bool{}
-	q := query.ActiveFilter2[gc.GridElement, gc.LocationOnField](world).Without(ecs.C[gc.Cube]()).Query()
-	for q.Next() {
-		onField[world.Components.GridElement.Get(q.Entity()).Coord] = true
+	for c, n := range bodies {
+		assert.Equal(t, 1, n, "%v は1台の車体にだけ入る", c)
 	}
-	for _, c := range query.CubeTiles(world) {
-		assert.False(t, onField[c], "キューブは置物や落ちている物の上に置かない")
+	for _, cube := range cubes {
+		ids := map[string]bool{}
+		for _, f := range query.BodyFacilities(world, cube) {
+			ids[query.GetEntityID(f, world)] = true
+		}
+		assert.True(t, ids["deployable_driver_seat"], "運転席は車体と一緒に動く")
 	}
+	firstIDs := map[string]bool{}
+	for _, f := range query.BodyFacilities(world, first) {
+		firstIDs[query.GetEntityID(f, world)] = true
+	}
+	assert.Equal(t, map[string]bool{"deployable_driver_seat": true, "deployable_storage": true}, firstIDs, "容器も一緒に動く")
 }
 
 func TestNearestDistrictNorth_先の種類に重なって出ない区域しか無ければ見つからない(t *testing.T) {

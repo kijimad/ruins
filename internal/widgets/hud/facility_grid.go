@@ -15,8 +15,7 @@ type FacilityCellKind int
 
 // 設備グリッドのマス種別。装着可否と下地色を分ける
 const (
-	FacilityCellCube    FacilityCellKind = iota // キューブ本体
-	FacilityCellEmpty                           // 空き。装着できる
+	FacilityCellEmpty   FacilityCellKind = iota // 空き。装着できる
 	FacilityCellUsed                            // 設備が装着されている
 	FacilityCellBlocked                         // 壁や障害物。装着できない
 )
@@ -24,10 +23,10 @@ const (
 // FacilityCell は設備グリッドの1マス。下地の種別と、重ねるスプライトを持つ。
 type FacilityCell struct {
 	Kind FacilityCellKind
-	Icon *ebiten.Image // キューブや設備のスプライト。無ければ nil
+	Icon *ebiten.Image // 設備のスプライト。無ければ nil
 }
 
-// FacilityGridView は設備画面の描画に要る値。展開空間の各マスとカーソル、選択マスの説明を持つ。
+// FacilityGridView は設備画面の描画に要る値。車体の各マスとカーソル、選択マスの説明を持つ。
 // ドメインの判定は呼び出し側が済ませ、ここは見た目だけを受け取る。
 type FacilityGridView struct {
 	Cols, Rows           int
@@ -77,8 +76,6 @@ func DrawFacilityGrid(cv uicore.Canvas, rect image.Rectangle, face text.Face, vi
 // facilityCellColor はマス種別ごとの下地色を返す
 func facilityCellColor(kind FacilityCellKind) color.Color {
 	switch kind {
-	case FacilityCellCube:
-		return theme.PanelHighlight
 	case FacilityCellUsed:
 		return theme.StatusSuccess
 	case FacilityCellBlocked:

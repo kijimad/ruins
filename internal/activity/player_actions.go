@@ -25,6 +25,12 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 		return fmt.Errorf("player has no GridElement component")
 	}
 
+	// 運転している間の移動の入力は、プレイヤーの1歩でなくキューブの1歩になる。歩き込みの相互作用は起こさない
+	if cube, ok := query.DrivenCube(world); ok {
+		_, err := Execute(NewDriveActivity(cube, direction.GetDelta()), entity, world)
+		return err
+	}
+
 	gridElement := world.Components.GridElement.Get(entity)
 	current := gridElement.Coord
 
@@ -54,8 +60,8 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 					_, err := ExecuteInteraction(entity, interactableEntity, interaction, world)
 					return err
 				}
-			case gc.InteractionTalk, gc.InteractionSwap:
-				// 会話と入れ替えは歩き込むだけで発動する
+			case gc.InteractionTalk:
+				// 会話は歩き込むだけで発動する
 				_, err := ExecuteInteraction(entity, interactableEntity, interaction, world)
 				return err
 			default:
@@ -64,7 +70,7 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 		}
 	}
 
-	if !CanMoveTo(world, next, current, entity) {
+	if !query.CanMoveTo(world, next, current, entity) {
 		logBlockers(world, next)
 		return nil
 	}
@@ -225,7 +231,7 @@ func showTileInteractionMessage(world w.World, playerGrid *gc.GridElement) {
 					Log()
 				logged[entity] = true
 			case gc.InteractionDoor, gc.InteractionTalk, gc.InteractionStorage, gc.InteractionMelee, gc.InteractionIgnite, gc.InteractionFeedFuel,
-				gc.InteractionOpenCubeMenu, gc.InteractionSwap:
+				gc.InteractionOpenCubeMenu:
 				// 足元ログを出さない種類。default を置かず exhaustive に全種別を
 				// 明示させ、新しい InteractionKind の対応漏れを lint で検知する
 			}

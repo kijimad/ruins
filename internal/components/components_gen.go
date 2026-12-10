@@ -33,7 +33,6 @@ type EntitySpec struct {
 	LocationEquipped   *LocationEquipped
 	LocationOnField    *LocationOnField
 	LocationInStorage  *LocationInStorage
-	LocationStowed     *LocationStowed
 	LocationInstalled  *LocationInstalled
 	Tile               *Tile
 	SoloAI             *SoloAI
@@ -52,6 +51,7 @@ type EntitySpec struct {
 	Cube               *Cube
 	EnemySpawner       *EnemySpawner
 	Deployed           *Deployed
+	DriverSeat         *DriverSeat
 	LightSource        *LightSource
 	Charge             *Charge
 	Interactable       *Interactable
@@ -97,8 +97,7 @@ type EntitySpec struct {
 	Dungeon            *Dungeon
 	TurnState          *TurnState
 	SpatialIndex       *SpatialIndex
-	CubeDistanceMap    *CubeDistanceMap
-	PlayerDistanceMap  *PlayerDistanceMap
+	RaidDistanceMap    *RaidDistanceMap
 	HandSelection      *HandSelection
 	GameTime           *GameTime
 	Weather            *Weather
@@ -137,7 +136,6 @@ type Components struct {
 	LocationEquipped   *ecs.Map[LocationEquipped]
 	LocationOnField    *ecs.Map[LocationOnField]
 	LocationInStorage  *ecs.Map[LocationInStorage]
-	LocationStowed     *ecs.Map[LocationStowed]
 	LocationInstalled  *ecs.Map[LocationInstalled]
 	Tile               *ecs.Map[Tile]
 	SoloAI             *ecs.Map[SoloAI]
@@ -156,6 +154,7 @@ type Components struct {
 	Cube               *ecs.Map[Cube]
 	EnemySpawner       *ecs.Map[EnemySpawner]
 	Deployed           *ecs.Map[Deployed]
+	DriverSeat         *ecs.Map[DriverSeat]
 	LightSource        *ecs.Map[LightSource]
 	Charge             *ecs.Map[Charge]
 	Interactable       *ecs.Map[Interactable]
@@ -201,8 +200,7 @@ type Components struct {
 	Dungeon            *ecs.Map[Dungeon]
 	TurnState          *ecs.Map[TurnState]
 	SpatialIndex       *ecs.Map[SpatialIndex]
-	CubeDistanceMap    *ecs.Map[CubeDistanceMap]
-	PlayerDistanceMap  *ecs.Map[PlayerDistanceMap]
+	RaidDistanceMap    *ecs.Map[RaidDistanceMap]
 	HandSelection      *ecs.Map[HandSelection]
 	GameTime           *ecs.Map[GameTime]
 	Weather            *ecs.Map[Weather]
@@ -241,7 +239,6 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.LocationEquipped = ecs.NewMap[LocationEquipped](world)
 	c.LocationOnField = ecs.NewMap[LocationOnField](world)
 	c.LocationInStorage = ecs.NewMap[LocationInStorage](world)
-	c.LocationStowed = ecs.NewMap[LocationStowed](world)
 	c.LocationInstalled = ecs.NewMap[LocationInstalled](world)
 	c.Tile = ecs.NewMap[Tile](world)
 	c.SoloAI = ecs.NewMap[SoloAI](world)
@@ -260,6 +257,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Cube = ecs.NewMap[Cube](world)
 	c.EnemySpawner = ecs.NewMap[EnemySpawner](world)
 	c.Deployed = ecs.NewMap[Deployed](world)
+	c.DriverSeat = ecs.NewMap[DriverSeat](world)
 	c.LightSource = ecs.NewMap[LightSource](world)
 	c.Charge = ecs.NewMap[Charge](world)
 	c.Interactable = ecs.NewMap[Interactable](world)
@@ -305,8 +303,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Dungeon = ecs.NewMap[Dungeon](world)
 	c.TurnState = ecs.NewMap[TurnState](world)
 	c.SpatialIndex = ecs.NewMap[SpatialIndex](world)
-	c.CubeDistanceMap = ecs.NewMap[CubeDistanceMap](world)
-	c.PlayerDistanceMap = ecs.NewMap[PlayerDistanceMap](world)
+	c.RaidDistanceMap = ecs.NewMap[RaidDistanceMap](world)
 	c.HandSelection = ecs.NewMap[HandSelection](world)
 	c.GameTime = ecs.NewMap[GameTime](world)
 	c.Weather = ecs.NewMap[Weather](world)
@@ -347,7 +344,6 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.LocationEquipped, entity, spec.LocationEquipped)
 	addComp(c.LocationOnField, entity, spec.LocationOnField)
 	addComp(c.LocationInStorage, entity, spec.LocationInStorage)
-	addComp(c.LocationStowed, entity, spec.LocationStowed)
 	addComp(c.LocationInstalled, entity, spec.LocationInstalled)
 	addComp(c.Tile, entity, spec.Tile)
 	addComp(c.SoloAI, entity, spec.SoloAI)
@@ -366,6 +362,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Cube, entity, spec.Cube)
 	addComp(c.EnemySpawner, entity, spec.EnemySpawner)
 	addComp(c.Deployed, entity, spec.Deployed)
+	addComp(c.DriverSeat, entity, spec.DriverSeat)
 	addComp(c.LightSource, entity, spec.LightSource)
 	addComp(c.Charge, entity, spec.Charge)
 	addComp(c.Interactable, entity, spec.Interactable)
@@ -411,8 +408,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Dungeon, entity, spec.Dungeon)
 	addComp(c.TurnState, entity, spec.TurnState)
 	addComp(c.SpatialIndex, entity, spec.SpatialIndex)
-	addComp(c.CubeDistanceMap, entity, spec.CubeDistanceMap)
-	addComp(c.PlayerDistanceMap, entity, spec.PlayerDistanceMap)
+	addComp(c.RaidDistanceMap, entity, spec.RaidDistanceMap)
 	addComp(c.HandSelection, entity, spec.HandSelection)
 	addComp(c.GameTime, entity, spec.GameTime)
 	addComp(c.Weather, entity, spec.Weather)

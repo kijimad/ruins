@@ -55,7 +55,6 @@ type MacroMapData struct {
 type CubeStatusData struct {
 	Visible   bool    // キューブが同じステージにいるか。偽なら欄ごと出さない
 	Name      string  // 訳済みの名前
-	HPRatio   float64 // HP ゲージの充填率。0..1
 	FuelRatio float64 // 燃料ゲージの充填率。0..1
 }
 

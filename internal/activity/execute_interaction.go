@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/gameaction"
@@ -41,6 +42,13 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 		return nil, fmt.Errorf("invalid ActivationWay: %w", err)
 	}
 
+	// 運転している間は、運転席のほかの設備を使わない。走りながら使える形にすると規則だけ増える
+	if _, driving := query.DrivenCube(world); driving && world.Components.Deployable.Has(target) && !world.Components.DriverSeat.Has(target) {
+		msg := query.T(world, "You cannot use facilities while driving.")
+		gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
+		return &ActionResult{Success: false, State: gc.ActivityStateCanceled, Message: msg}, nil
+	}
+
 	switch interaction {
 	case gc.InteractionPortalNext:
 		// 共存方式の下り。同一 State 内 swapTo で現階を退避し、再訪で復元できる
@@ -60,13 +68,15 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 	case gc.InteractionMelee:
 		return executeMelee(actor, target, world)
 	case gc.InteractionOpenCubeMenu:
-		return executePortal(world, gc.OpenCubeMenuEvent(target), "cube menu state change request error", "opened cube menu")
+		cube, ok := query.FacilityCube(world, target)
+		if !ok {
+			return nil, fmt.Errorf("driver seat is not on a cube body")
+		}
+		return executePortal(world, gc.OpenCubeMenuEvent(cube), "cube menu state change request error", "opened cube menu")
 	case gc.InteractionIgnite:
 		return executeIgnite(actor, target, world)
 	case gc.InteractionFeedFuel:
 		return executeFeedFuel(target, world)
-	case gc.InteractionSwap:
-		return Execute(NewSwapActivity(target), actor, world)
 	}
 	// default を置かず exhaustive に全種別を強制する。未知入力は raw/save 由来でありうるので
 	// panic せず error で loud に落とす

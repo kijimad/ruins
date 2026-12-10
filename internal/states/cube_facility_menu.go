@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/gamelog"
@@ -20,21 +21,22 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// CubeFacilityMenuState はキューブの展開空間へ設備を装着する画面。展開空間を表す UI 内グリッドを描き、
+// CubeFacilityMenuState はキューブの車体へ設備を装着する画面。車体を表す UI 内グリッドを描き、
 // カーソルでマスを選ぶ。空きマスで決定すると装着アイテムの選択へ進み、設備マスで決定すると撤去する。
-// フィールドを歩いて装着/撤去する経路は持たず、装着と撤去をこの画面へ集約する。展開中のみ開く。
+// 運転席は撤去せず、決定すると移す先の空きマスを選ぶ。フィールドを歩いて装着/撤去する経路は持たず、
+// 装着と撤去をこの画面へ集約する。停めている間だけ開く
 type CubeFacilityMenuState struct {
 	es.BaseState[w.World]
 	cube   ecs.Entity
 	cursor consts.Coord[consts.Tile] // キューブ中心からの相対オフセット
+	moving ecs.Entity                // 移している運転席。移していなければ InvalidEntity
 }
 
 var _ es.State[w.World] = &CubeFacilityMenuState{}
 
-// NewCubeFacilityMenuState はキューブの設備画面を開くファクトリを返す。カーソルはキューブ本体でなく
-// 隣のマスから始める。本体マスは装着先にならず、そこから始めると初手の決定が空振りして戸惑うため。
+// NewCubeFacilityMenuState はキューブの設備画面を開くファクトリを返す。カーソルは車体の中心から始める
 func NewCubeFacilityMenuState(cube ecs.Entity) (es.State[w.World], error) {
-	return &CubeFacilityMenuState{cube: cube, cursor: consts.Coord[consts.Tile]{X: 1}}, nil
+	return &CubeFacilityMenuState{cube: cube, moving: gc.InvalidEntity}, nil
 }
 
 // OnStart はステートが開始される際に呼ばれる。OnPause/OnResume/OnStop は BaseState の既定に委ねる
@@ -53,7 +55,7 @@ var cubeFacilityBindings = []keybind.Binding{
 
 // Update はゲームステートの更新処理を行う
 func (st *CubeFacilityMenuState) Update(world w.World) (es.Transition[w.World], error) {
-	// 展開中でなければ空間が無いので閉じる。呼び出し側が展開中のみ開くので通常は起きない
+	// 運転している間は設備を動かさない。呼び出し側が停めている間だけ開くので通常は起きない
 	if !world.Components.Deployed.Has(st.cube) {
 		return es.Transition[w.World]{Type: es.TransPop}, nil
 	}
@@ -67,6 +69,10 @@ func (st *CubeFacilityMenuState) Update(world w.World) (es.Transition[w.World], 
 func (st *CubeFacilityMenuState) doAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
 	switch action {
 	case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
+		if st.moving != gc.InvalidEntity {
+			st.moving = gc.InvalidEntity
+			return st.ConsumeTransition(), nil
+		}
 		return es.Transition[w.World]{Type: es.TransPop}, nil
 	case inputmapper.ActionMenuUp:
 		st.moveCursor(world, 0, -1)
@@ -87,21 +93,31 @@ func (st *CubeFacilityMenuState) doAction(world w.World, action inputmapper.Acti
 	return st.ConsumeTransition(), nil
 }
 
-// moveCursor はカーソルを凍結した展開範囲の中でクランプして動かす
+// moveCursor はカーソルを車体の範囲の中でクランプして動かす
 func (st *CubeFacilityMenuState) moveCursor(world w.World, dx consts.Tile, dy consts.Tile) {
-	r := world.Components.Deployed.Get(st.cube).Range
+	r := query.CubeBodyRange(world, st.cube)
 	next := st.cursor.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
-	if next.X < -r.X || next.X > r.X || next.Y < -r.Y || next.Y > r.Y {
+	if next.X < -r || next.X > r || next.Y < -r || next.Y > r {
 		return
 	}
 	st.cursor = next
 }
 
-// selectCell はカーソルのマスを決定する。空きなら装着アイテム選択へ、設備なら撤去する
+// selectCell はカーソルのマスを決定する。運転席を移しているなら空きへ移す。そうでなければ、空きなら装着アイテム
+// 選択へ、運転席なら移し始め、他の設備なら撤去する
 func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.World], error) {
 	base := world.Components.GridElement.Get(st.cube).Coord
 	coord := base.Add(st.cursor)
-	kind, _ := st.cellKindAt(world, coord)
+	kind, facility := st.cellKindAt(world, coord)
+	if st.moving != gc.InvalidEntity {
+		if kind == hud.FacilityCellEmpty {
+			if err := lifecycle.MoveFacility(world, st.cube, st.moving, coord); err != nil {
+				return es.Transition[w.World]{}, err
+			}
+			st.moving = gc.InvalidEntity
+		}
+		return st.ConsumeTransition(), nil
+	}
 	switch kind {
 	case hud.FacilityCellEmpty:
 		player, err := query.GetPlayerEntity(world)
@@ -119,11 +135,14 @@ func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.Worl
 			NewStateFuncs: []es.StateFactory[w.World]{newCubeFacilitySelectState(st.cube, coord)},
 		}, nil
 	case hud.FacilityCellUsed:
+		if world.Components.DriverSeat.Has(facility) {
+			st.moving = facility
+			return st.ConsumeTransition(), nil
+		}
 		return st.removeAt(world, coord)
-	default:
-		// キューブ本体・障害物のマスは決定しても何もしない
-		return st.ConsumeTransition(), nil
+	case hud.FacilityCellBlocked:
 	}
+	return st.ConsumeTransition(), nil
 }
 
 // removeAt は coord の設備を撤去してアイテムへ戻す。中身が残る収納など撤去できない場合はログを出す
@@ -147,9 +166,6 @@ func (st *CubeFacilityMenuState) removeAt(world w.World, coord consts.Coord[cons
 
 // cellKindAt は coord のマスの見た目種別と、Used のとき装着されている設備を返す。装着でない prop や壁は障害物。
 func (st *CubeFacilityMenuState) cellKindAt(world w.World, coord consts.Coord[consts.Tile]) (hud.FacilityCellKind, ecs.Entity) {
-	if world.Components.GridElement.Get(st.cube).Coord == coord {
-		return hud.FacilityCellCube, ecs.Entity{}
-	}
 	if e, ok := query.FacilityAt(world, coord); ok {
 		return hud.FacilityCellUsed, e
 	}
@@ -159,24 +175,19 @@ func (st *CubeFacilityMenuState) cellKindAt(world w.World, coord consts.Coord[co
 	return hud.FacilityCellBlocked, ecs.Entity{}
 }
 
-// Draw は展開空間のグリッドを組んで hud へ渡す。uicore の組み立ては hud に閉じ、画面はデータを渡すだけにする
+// Draw は車体のグリッドを組んで hud へ渡す。uicore の組み立ては hud に閉じ、画面はデータを渡すだけにする
 func (st *CubeFacilityMenuState) Draw(world w.World, screen *ebiten.Image) error {
-	// Update は展開中でなければ Pop するが、遷移フレームで Draw が先に来ても Deployed.Get で
-	// panic しないよう守る。展開空間が無ければ描くものが無い
-	if !world.Components.Deployed.Has(st.cube) {
-		return nil
-	}
-	r := world.Components.Deployed.Get(st.cube).Range
+	r := query.CubeBodyRange(world, st.cube)
 	base := world.Components.GridElement.Get(st.cube).Coord
-	cols := 2*int(r.X) + 1
-	rows := 2*int(r.Y) + 1
+	cols := 2*int(r) + 1
+	rows := 2*int(r) + 1
 
-	// マスごとに cellKindAt が LocationOnField を走査するが、展開空間は小さくメニュー1画面の描画なので
-	// 事前のセット化はせず許容する。範囲が大きくなり負荷が問題化したら1度の走査でマップを組む
+	// マスごとに cellKindAt が LocationOnField を走査するが、車体は小さくメニュー1画面の描画なので
+	// 事前のセット化はせず許容する
 	cells := make([]hud.FacilityCell, 0, cols*rows)
 	for row := range rows {
 		for col := range cols {
-			coord := base.Add(consts.Coord[consts.Tile]{X: consts.Tile(col) - r.X, Y: consts.Tile(row) - r.Y})
+			coord := base.Add(consts.Coord[consts.Tile]{X: consts.Tile(col) - r, Y: consts.Tile(row) - r})
 			kind, facility := st.cellKindAt(world, coord)
 			cells = append(cells, hud.FacilityCell{Kind: kind, Icon: st.iconFor(world, kind, facility)})
 		}
@@ -186,8 +197,8 @@ func (st *CubeFacilityMenuState) Draw(world w.World, screen *ebiten.Image) error
 		Cols:      cols,
 		Rows:      rows,
 		Cells:     cells,
-		CursorCol: int(st.cursor.X + r.X),
-		CursorRow: int(st.cursor.Y + r.Y),
+		CursorCol: int(st.cursor.X + r),
+		CursorRow: int(st.cursor.Y + r),
 		Title:     query.T(world, "Facility"),
 		Content:   st.cursorContent(world, base.Add(st.cursor)),
 		Footer:    keybind.HelpHint(query.Translator(world)),
@@ -198,11 +209,9 @@ func (st *CubeFacilityMenuState) Draw(world w.World, screen *ebiten.Image) error
 	return nil
 }
 
-// iconFor はマスに重ねるスプライトを返す。キューブ本体と装着された設備だけ絵を持つ。
+// iconFor はマスに重ねるスプライトを返す。装着された設備だけ絵を持つ。
 func (st *CubeFacilityMenuState) iconFor(world w.World, kind hud.FacilityCellKind, facility ecs.Entity) *ebiten.Image {
 	switch kind {
-	case hud.FacilityCellCube:
-		return menuIcon(world, st.cube)
 	case hud.FacilityCellUsed:
 		return menuIcon(world, facility)
 	case hud.FacilityCellEmpty, hud.FacilityCellBlocked:
@@ -212,10 +221,11 @@ func (st *CubeFacilityMenuState) iconFor(world w.World, kind hud.FacilityCellKin
 
 // cursorContent はカーソルのマスの内容名を返す
 func (st *CubeFacilityMenuState) cursorContent(world w.World, coord consts.Coord[consts.Tile]) string {
+	if st.moving != gc.InvalidEntity {
+		return query.T(world, "Choose where to move the driver seat")
+	}
 	kind, facility := st.cellKindAt(world, coord)
 	switch kind {
-	case hud.FacilityCellCube:
-		return query.T(world, "Cube")
 	case hud.FacilityCellUsed:
 		return query.GetEntityName(facility, world)
 	case hud.FacilityCellEmpty:

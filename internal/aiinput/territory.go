@@ -1,7 +1,6 @@
 package aiinput
 
 import (
-	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/geometry"
@@ -54,7 +53,7 @@ func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coor
 			if _, seen := first[next]; seen || !open(next) {
 				continue
 			}
-			// 斜めは activity.CanMoveTo と同じく、縦横の隣がどちらも塞がっていれば抜けない
+			// 斜めは query.CanMoveTo と同じく、縦横の隣がどちらも塞がっていれば抜けない
 			if d.X != 0 && d.Y != 0 && si.IsBlocked(cur.Add(consts.Coord[consts.Tile]{X: d.X})) && si.IsBlocked(cur.Add(consts.Coord[consts.Tile]{Y: d.Y})) {
 				continue
 			}
@@ -64,7 +63,7 @@ func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coor
 			}
 			first[next] = step
 			if geometry.ChebyshevDistance(next, origin) <= int(consts.TerritorialRadius) {
-				if activity.CanMoveTo(world, step, from, mover) {
+				if query.CanMoveTo(world, step, from, mover) {
 					return step, territoryMove
 				}
 				return consts.Coord[consts.Tile]{}, territoryWait
@@ -97,7 +96,7 @@ func closerStep(world w.World, si *gc.SpatialIndex, mover ecs.Entity, from, orig
 			if dir.X != 0 && dir.Y != 0 && si.IsBlocked(from.Add(consts.Coord[consts.Tile]{X: dir.X})) && si.IsBlocked(from.Add(consts.Coord[consts.Tile]{Y: dir.Y})) {
 				continue
 			}
-			if activity.CanMoveTo(world, next, from, mover) {
+			if query.CanMoveTo(world, next, from, mover) {
 				return next, territoryMove
 			}
 			result = territoryWait

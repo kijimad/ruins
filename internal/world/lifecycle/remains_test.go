@@ -32,7 +32,7 @@ func TestSpawnRemains_跡の行から跡の段で描く跡を置く(t *testing.T
 
 func TestPlaceFacility_跡のマスに装着できる(t *testing.T) {
 	t.Parallel()
-	world, cube := deployedCubeWithPlayer(t)
+	world, cube := parkedCubeWithPlayer(t)
 	coord := consts.Coord[consts.Tile]{X: 11, Y: 10}
 	_, err := SpawnRemains(world, "wood_splinters", coord)
 	require.NoError(t, err)
@@ -45,22 +45,21 @@ func TestPlaceFacility_跡のマスに装着できる(t *testing.T) {
 	assert.Equal(t, coord, world.Components.GridElement.Get(placed).Coord)
 }
 
-func TestStowCube_跡は畳まずにその場に残り展開できる(t *testing.T) {
+func TestShiftCube_跡と草はその場に残る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	cube, err := SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	require.True(t, DeployCube(world, cube))
-	coord := consts.Coord[consts.Tile]{X: 10, Y: 9}
-	remains, err := SpawnRemains(world, "wood_splinters", coord)
+	remains, err := SpawnRemains(world, "wood_splinters", consts.Coord[consts.Tile]{X: 10, Y: 9})
 	require.NoError(t, err)
-	query.InvalidateSpatialIndex(world)
+	grass, err := SpawnDecor(world, "grass", 11, 9)
+	require.NoError(t, err)
 
-	StowCube(world, cube)
-	assert.Equal(t, coord, world.Components.GridElement.Get(remains).Coord, "跡はその場に残る")
-	assert.False(t, world.Components.LocationStowed.Has(remains), "跡は積み荷にならない")
+	ShiftCube(world, cube, consts.Coord[consts.Tile]{X: 0, Y: -1})
 
-	assert.True(t, DeployCube(world, cube), "跡のある野営でも展開できる")
+	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 10, Y: 9}, {X: 11, Y: 9}},
+		[]consts.Coord[consts.Tile]{world.Components.GridElement.Get(remains).Coord, world.Components.GridElement.Get(grass).Coord},
+		"跡と草は設備でないので車体と一緒に動かない")
 }
 
 func TestSpawnRemains_形を行の候補から座標で選ぶ(t *testing.T) {
@@ -97,24 +96,9 @@ func TestSpawnDecor_置物でない飾りとして置く(t *testing.T) {
 	assert.Equal(t, consts.Coord[consts.Tile]{X: 3, Y: 4}, world.Components.GridElement.Get(grass).Coord)
 }
 
-func TestDeployCube_草のある野営でも展開でき畳んでも草はその場に残る(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	cube, err := SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
-	require.NoError(t, err)
-	grass, err := SpawnDecor(world, "grass", 10, 9)
-	require.NoError(t, err)
-	query.InvalidateSpatialIndex(world)
-
-	require.True(t, DeployCube(world, cube), "草のある野営でも展開できる")
-	StowCube(world, cube)
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 10, Y: 9}, world.Components.GridElement.Get(grass).Coord, "草はその場に残る")
-	assert.False(t, world.Components.LocationStowed.Has(grass), "草は積み荷にならない")
-}
-
 func TestPlaceFacility_草のマスに装着できる(t *testing.T) {
 	t.Parallel()
-	world, cube := deployedCubeWithPlayer(t)
+	world, cube := parkedCubeWithPlayer(t)
 	coord := consts.Coord[consts.Tile]{X: 11, Y: 10}
 	_, err := SpawnDecor(world, "grass", coord.X, coord.Y)
 	require.NoError(t, err)

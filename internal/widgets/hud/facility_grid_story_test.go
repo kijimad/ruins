@@ -15,7 +15,7 @@ import (
 func TestGolden_Story_FacilityGrid(t *testing.T) {
 	t.Parallel()
 	res := storyRes(t)
-	// キューブ本体と装着した設備のスプライトを模した無地アイコン。DrawImageRect の枝を通す
+	// 装着した設備のスプライトを模した無地アイコン。DrawImageRect の枝を通す
 	icon := ebiten.NewImage(16, 16)
 	icon.Fill(color.RGBA{R: 200, G: 200, B: 200, A: 255})
 	view := hud.FacilityGridView{
@@ -23,7 +23,7 @@ func TestGolden_Story_FacilityGrid(t *testing.T) {
 		Rows: 3,
 		Cells: []hud.FacilityCell{
 			{Kind: hud.FacilityCellUsed, Icon: icon}, {Kind: hud.FacilityCellEmpty}, {Kind: hud.FacilityCellEmpty},
-			{Kind: hud.FacilityCellEmpty}, {Kind: hud.FacilityCellCube, Icon: icon}, {Kind: hud.FacilityCellEmpty},
+			{Kind: hud.FacilityCellEmpty}, {Kind: hud.FacilityCellUsed, Icon: icon}, {Kind: hud.FacilityCellEmpty},
 			{Kind: hud.FacilityCellEmpty}, {Kind: hud.FacilityCellEmpty}, {Kind: hud.FacilityCellBlocked},
 		},
 		CursorCol: 0,
