@@ -88,7 +88,7 @@ func TestWeatherName_天候種の訳した表示名を返す(t *testing.T) {
 
 	got := query.WeatherName(world, gc.WeatherClear)
 
-	assert.NotEmpty(t, got)
+	assert.Equal(t, query.T(world, "Clear"), got)
 }
 
 func TestTimeOfDayName_時間帯の訳した表示名を返す(t *testing.T) {
@@ -97,7 +97,7 @@ func TestTimeOfDayName_時間帯の訳した表示名を返す(t *testing.T) {
 
 	got := query.TimeOfDayName(world, gc.TimeDawn)
 
-	assert.NotEmpty(t, got)
+	assert.Equal(t, query.T(world, "Dawn"), got)
 }
 
 func TestSeasonName_季節の訳した表示名を返す(t *testing.T) {
@@ -106,7 +106,7 @@ func TestSeasonName_季節の訳した表示名を返す(t *testing.T) {
 
 	got := query.SeasonName(world, gc.SeasonSpring)
 
-	assert.NotEmpty(t, got)
+	assert.Equal(t, query.T(world, "Spring"), got)
 }
 
 func TestShelterName_定義があれば訳した表示名を返す(t *testing.T) {
@@ -133,5 +133,5 @@ func TestBodyPartName_部位の訳した表示名を返す(t *testing.T) {
 
 	got := query.BodyPartName(world, gc.BodyPartHead)
 
-	assert.NotEmpty(t, got)
+	assert.Equal(t, query.T(world, "Head"), got)
 }
