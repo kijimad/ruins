@@ -311,21 +311,21 @@ func TestPlayerBandTile(t *testing.T) {
 	})
 }
 
-func TestIsCubeDeployed_DrivenCube_停めているか運転しているかで分ける(t *testing.T) {
+func TestHasParkedCube_DrivenCube_停めているか運転しているかで分ける(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, driven0 := query.DrivenCube(world)
 	got := make([]bool, 0, 7)
-	got = append(got, query.IsCubeDeployed(world), driven0)
+	got = append(got, query.HasParkedCube(world), driven0)
 
 	parked, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 3, Y: 3})
 	require.NoError(t, err)
 	_, driven1 := query.DrivenCube(world)
-	got = append(got, query.IsCubeDeployed(world), driven1)
+	got = append(got, query.HasParkedCube(world), driven1)
 
 	lifecycle.StartDriving(world, parked)
 	driven, driven2 := query.DrivenCube(world)
-	got = append(got, query.IsCubeDeployed(world), driven2)
+	got = append(got, query.HasParkedCube(world), driven2)
 	assert.Equal(t, parked, driven)
 
 	world.Components.Suspended.Add(parked, &gc.Suspended{})

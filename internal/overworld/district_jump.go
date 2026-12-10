@@ -63,7 +63,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 
 	rowTop := world.Components.GridElement.Get(player).Y / chunkH * chunkH
 	gate := consts.Coord[consts.Tile]{X: (r.anchor.X + r.w/2).Tiles(sb.ChunkW) + urbanStreetW/2, Y: rowTop}
-	spawn := walkableSpawnNear(world, gate, nil)
+	spawn := walkableSpawnNear(world, gate)
 	if err := lifecycle.MovePlayerToPosition(world, spawn); err != nil {
 		return err
 	}

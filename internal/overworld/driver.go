@@ -123,7 +123,7 @@ func (dr *Driver) startInitialBand(world w.World) error {
 		X: start.X.Tiles(chunkW) + chunkW/2,
 		Y: start.Y.Tiles(chunkH) + chunkH/2,
 	}
-	spawn := walkableSpawnNear(world, center, nil)
+	spawn := walkableSpawnNear(world, center)
 	if _, err := query.GetPlayerEntity(world); err != nil {
 		name, perr := raw.PlayerMemberID(world.Resources.RawMaster)
 		if perr != nil {
@@ -161,11 +161,10 @@ const (
 	cubeSpawnReach consts.Tile = 20
 )
 
-// walkableSpawnNear は center から外側のリングへ順に探し、通れて taken にも無い最初のタイル座標を返す。
-// キューブは通れる置物なので、先に置いたプレイヤーやキューブの座標は taken で避ける。
+// walkableSpawnNear は center から外側のリングへ順に探し、通れる最初のタイル座標を返す。
 // 開始チャンクが荒れ地でなく建物でも、プレイヤーを壁の中へ湧かせないための安全策。
 // 帯は全域が dirt で埋まり歩行可能タイルが必ず近くにあるため、見つからなければ中央を返す。
-func walkableSpawnNear(world w.World, center consts.Coord[consts.Tile], taken map[consts.Coord[consts.Tile]]bool) consts.Coord[consts.Tile] {
+func walkableSpawnNear(world w.World, center consts.Coord[consts.Tile]) consts.Coord[consts.Tile] {
 	blocked := make(map[gc.GridElement]bool)
 	query.ForEachImpassable(world, func(e ecs.Entity) {
 		blocked[*world.Components.GridElement.Get(e)] = true
@@ -174,7 +173,7 @@ func walkableSpawnNear(world w.World, center consts.Coord[consts.Tile], taken ma
 	at := func(x, y int) consts.Coord[consts.Tile] {
 		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
-	isBlocked := func(x, y int) bool { return blocked[gc.GridElement{Coord: at(x, y)}] || taken[at(x, y)] }
+	isBlocked := func(x, y int) bool { return blocked[gc.GridElement{Coord: at(x, y)}] }
 	for r := range 100 {
 		for dy := -r; dy <= r; dy++ {
 			for dx := -r; dx <= r; dx++ {

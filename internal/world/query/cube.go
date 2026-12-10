@@ -301,8 +301,8 @@ func ActiveCube(world w.World) (ecs.Entity, bool) {
 	return best, best != gc.InvalidEntity
 }
 
-// IsCubeDeployed は現ステージに停めたキューブがあるかを返す
-func IsCubeDeployed(world w.World) bool {
+// HasParkedCube は現ステージに停めたキューブがあるかを返す
+func HasParkedCube(world w.World) bool {
 	q := ActiveFilter2[gc.Cube, gc.Deployed](world).Query()
 	if !q.Next() {
 		return false
@@ -372,7 +372,7 @@ func CanResizeBody(world w.World, cube ecs.Entity, r consts.Tile) bool {
 // 運転している間はプレイヤーの位置でずれ、置いていった停めたキューブは南端で失われうる
 func CubeHoldsBand(world w.World) bool {
 	_, driven := DrivenCube(world)
-	return IsCubeDeployed(world) && !driven
+	return HasParkedCube(world) && !driven
 }
 
 // CubeBodyOverlapsRect は、左上 (ox, oy)、幅 width、高さ height の矩形が、どれかのキューブの車体と重なるかを返す
