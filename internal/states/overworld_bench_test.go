@@ -16,8 +16,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// BenchmarkOverworldStart は新規開始で地上の帯を生成する実時間を測る。生成は帯のマスの数と置く物の数で重くなるので、
-// チャンクの大きさや帯の枚数を変えたときの見張りにする。gridEnts は生成した帯で GridElement を持つエンティティの数
+// BenchmarkOverworldStart は新規開始で地上の帯を生成する実時間を測る。gridEnts は帯で GridElement を持つエンティティの数
 func BenchmarkOverworldStart(b *testing.B) {
 	var gridEnts int
 	for range b.N {
@@ -37,8 +36,7 @@ func BenchmarkOverworldStart(b *testing.B) {
 	b.ReportMetric(float64(gridEnts), "gridEnts")
 }
 
-// BenchmarkOverworldTurn は地上で待機して1ターン進める実時間を測る。タイルを全て走査する処理は帯のマスの数で
-// 重くなるので、チャンクの大きさや帯の枚数を変えたときの見張りにする
+// BenchmarkOverworldTurn は地上で待機して1ターン進める実時間を測る
 func BenchmarkOverworldTurn(b *testing.B) {
 	world := vrt.InitReplayWorld(b)
 	st, err := gs.NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{RunSeed: 6})()
