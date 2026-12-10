@@ -190,6 +190,30 @@ func TestOpenDoor_扉を開け閉めしても床の囲われは変わらない(t
 	assert.Equal(t, want, shelters(), "閉じても変わらない")
 }
 
+func TestSpawnProp_存在しないpropはエラーになる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	_, err := lifecycle.SpawnProp(world, "存在しないprop", 0, 0)
+
+	var keyErr raw.KeyNotFoundError
+	require.ErrorAs(t, err, &keyErr)
+	assert.Equal(t, "存在しないprop", keyErr.Key)
+	assert.Equal(t, "Props", keyErr.Collection)
+}
+
+func TestSpawnDecor_存在しないidはエラーになる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	_, err := lifecycle.SpawnDecor(world, "存在しないdecor", 0, 0)
+
+	var keyErr raw.KeyNotFoundError
+	require.ErrorAs(t, err, &keyErr)
+	assert.Equal(t, "存在しないdecor", keyErr.Key)
+	assert.Equal(t, "Decors", keyErr.Collection)
+}
+
 func TestStripEmptyStorage(t *testing.T) {
 	t.Parallel()
 

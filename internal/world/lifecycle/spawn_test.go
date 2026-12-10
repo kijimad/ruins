@@ -1,6 +1,7 @@
 package lifecycle
 
 import (
+	"math/rand/v2"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
@@ -585,6 +586,100 @@ func TestGiveStartingGear_存在しないmemberはエラーになる(t *testing.
 
 	err := giveStartingGear(world, owner, "存在しないmember")
 	require.ErrorIs(t, err, raw.NewKeyNotFoundError("存在しないmember", "Members"))
+}
+
+func TestSpawnPlayer_存在しない名前はエラーになる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "存在しないキャラ")
+
+	require.ErrorIs(t, err, ErrMemberGeneration)
+	var keyErr raw.KeyNotFoundError
+	require.ErrorAs(t, err, &keyErr)
+	assert.Equal(t, "存在しないキャラ", keyErr.Key)
+	assert.Equal(t, "Members", keyErr.Collection)
+}
+
+func TestSpawnEnemy_存在しない名前はエラーになる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	_, err := SpawnEnemy(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "存在しない敵")
+
+	require.ErrorIs(t, err, ErrEnemyGeneration)
+	var keyErr raw.KeyNotFoundError
+	require.ErrorAs(t, err, &keyErr)
+	assert.Equal(t, "存在しない敵", keyErr.Key)
+	assert.Equal(t, "Members", keyErr.Collection)
+}
+
+func TestSpawnStorageLoot_存在しないアイテム名はエラーになる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	storage := world.ECS.NewEntity()
+	items := ecs.NewFilter1[gc.Item](world.ECS)
+	beforeQuery := items.Query()
+	before := beforeQuery.Count()
+	beforeQuery.Close()
+
+	err := SpawnStorageLoot(world, "存在しないアイテム", 1, storage, rand.New(rand.NewPCG(1, 2)))
+
+	require.ErrorIs(t, err, ErrItemGeneration)
+	afterQuery := items.Query()
+	after := afterQuery.Count()
+	afterQuery.Close()
+	assert.Equal(t, before, after, "生成に失敗したのでアイテムの実体は増えない")
+}
+
+func TestSpawnFieldLoot_存在しないアイテム名はエラーになる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	items := ecs.NewFilter1[gc.Item](world.ECS)
+	beforeQuery := items.Query()
+	before := beforeQuery.Count()
+	beforeQuery.Close()
+
+	err := SpawnFieldLoot(world, "存在しないアイテム", 1, 1, 1, rand.New(rand.NewPCG(1, 2)))
+
+	require.ErrorIs(t, err, ErrItemGeneration)
+	afterQuery := items.Query()
+	after := afterQuery.Count()
+	afterQuery.Close()
+	assert.Equal(t, before, after, "生成に失敗したのでアイテムの実体は増えない")
+}
+
+func TestDoorRaw_RawIDを持たない実体は扉定義を持たない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	entity := world.ECS.NewEntity()
+
+	_, ok := doorRaw(world, entity)
+
+	assert.False(t, ok, "RawID が無ければ raw の扉定義は引けない")
+}
+
+func TestDoorRaw_扉の定義を引けないrawIDはok偽(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name  string
+		rawID string
+	}{
+		{name: "扉の見た目定義を持たないprop", rawID: "carpet"},
+		{name: "propの表に無いid", rawID: "存在しないprop"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			entity := world.ECS.NewEntity()
+			world.Components.RawID.Add(entity, &gc.RawID{ID: tt.rawID})
+
+			_, ok := doorRaw(world, entity)
+
+			assert.False(t, ok)
+		})
+	}
 }
 
 func TestSpawnStorageItem_countが0以下だとエラーになる(t *testing.T) {

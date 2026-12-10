@@ -126,6 +126,52 @@ func TestFacilityCellFree_退避中ステージのpropは障害物にしない(t
 	assert.True(t, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 11, Y: 10}))
 }
 
+func TestFacilityCellFree_マップの大きさが0だと空きなしとみなす(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: 0, TileHeight: 0}))
+	cube, err := SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
+	require.Nil(t, query.GetSpatialIndex(world))
+
+	assert.False(t, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 11, Y: 10}), "マップの大きさが0のときは安全側に倒して空きなしにする")
+}
+
+func TestFacilityCellFree_壁のマスには装着できない(t *testing.T) {
+	t.Parallel()
+	world, cube := deployedCubeWithPlayer(t)
+	coord := consts.Coord[consts.Tile]{X: 11, Y: 10}
+	require.True(t, FacilityCellFree(world, cube, coord), "壁を置く前は空いているはず")
+
+	_, err := SpawnTile(world, consts.TileNameWall, coord.X, coord.Y, nil)
+	require.NoError(t, err)
+	query.InvalidateSpatialIndex(world)
+
+	assert.False(t, FacilityCellFree(world, cube, coord), "壁のマスは空間索引で塞がっている")
+}
+
+func TestFacilityCellFree_propは対象マスにあるときだけ塞ぐ(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		prop consts.Coord[consts.Tile]
+		want bool
+	}{
+		{name: "対象マスのpropは塞ぐ", prop: consts.Coord[consts.Tile]{X: 11, Y: 10}, want: false},
+		{name: "別マスのpropは塞がない", prop: consts.Coord[consts.Tile]{X: 12, Y: 11}, want: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world, cube := deployedCubeWithPlayer(t)
+			_, err := SpawnProp(world, "carpet", tt.prop.X, tt.prop.Y)
+			require.NoError(t, err)
+			query.InvalidateSpatialIndex(world)
+
+			assert.Equal(t, tt.want, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 11, Y: 10}))
+		})
+	}
+}
+
 func TestRemoveFacility(t *testing.T) {
 	t.Parallel()
 	world, cube := deployedCubeWithPlayer(t)
