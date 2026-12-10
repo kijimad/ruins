@@ -264,11 +264,13 @@ func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 // dropCubesInSouthRow は、車体が南端の行に掛かるキューブを、設備とその中身ごと消す。南端の行はマスごとに消えるので、
 // 消える前に車体をまとまりで消さないと、中心だけ、または設備だけが残り、どのキューブにも属さない設備ができる
 func (dr *Driver) dropCubesInSouthRow(world w.World) {
+	// 運転しているキューブはプレイヤーを乗せているので消さない。行の少ない帯では車体の南の端が南端の行に届く
+	driven, _ := query.DrivenCube(world)
 	var drop []ecs.Entity
 	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
 	for q.Next() {
 		_, g := q.Get()
-		if dr.band.InSouthRow(g.Y + query.CubeBodyRange(world, q.Entity())) {
+		if q.Entity() != driven && dr.band.InSouthRow(g.Y+query.CubeBodyRange(world, q.Entity())) {
 			drop = append(drop, q.Entity())
 		}
 	}

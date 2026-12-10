@@ -274,13 +274,15 @@ func CubeFuelTotal(world w.World, cube ecs.Entity) consts.Heat {
 
 // ActiveCube は現ステージで、プレイヤーにとっての今のキューブを返す。運転しているキューブがあればそれを、無ければ
 // プレイヤーに一番近いキューブを返す。クエリの順は運転の付け外しでアーキタイプが変わると入れ替わるので、順には頼らない。
-// ダンジョンなどキューブのいないステージでは false
+// プレイヤーがいなければ見つけた最初のキューブを返す。ダンジョンなどキューブのいないステージでは false
 func ActiveCube(world w.World) (ecs.Entity, bool) {
 	if cube, ok := DrivenCube(world); ok {
 		return cube, true
 	}
+	player, err := GetPlayerEntity(world)
+	hasPlayer := err == nil && world.Components.GridElement.Has(player)
 	var from consts.Coord[consts.Tile]
-	if player, err := GetPlayerEntity(world); err == nil && world.Components.GridElement.Has(player) {
+	if hasPlayer {
 		from = world.Components.GridElement.Get(player).Coord
 	}
 	best, bestDist := gc.InvalidEntity, 0
@@ -288,7 +290,7 @@ func ActiveCube(world w.World) (ecs.Entity, bool) {
 	for q.Next() {
 		_, g := q.Get()
 		d := geometry.ChebyshevDistance(from, g.Coord)
-		if best == gc.InvalidEntity || d < bestDist {
+		if best == gc.InvalidEntity || (hasPlayer && d < bestDist) {
 			best, bestDist = q.Entity(), d
 		}
 	}
