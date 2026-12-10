@@ -78,6 +78,9 @@ func checkDrive(world w.World, p *gc.DriveParams) error {
 	if !world.ECS.Alive(p.Cube) || !world.Components.Cube.Has(p.Cube) {
 		return ErrMoveTargetInvalid
 	}
+	if !playerOnSeat(world, p.Cube) {
+		return ErrMoveTargetInvalid
+	}
 	center := world.Components.GridElement.Get(p.Cube).Coord
 	if !query.BodySpaceFree(world, p.Cube, center, query.CubeBodyRange(world, p.Cube), p.Dir) {
 		return &UserError{Msg: query.T(world, "The cube cannot move that way.")}
@@ -86,6 +89,22 @@ func checkDrive(world w.World, p *gc.DriveParams) error {
 		return &UserError{Msg: query.T(world, "The cube is out of fuel.")}
 	}
 	return nil
+}
+
+// playerOnSeat はプレイヤーが cube の運転席の上にいるかを返す。運転の1歩はプレイヤーを車体と同じだけ動かすので、
+// 運転席から外れていると、検査していないマスへプレイヤーを移してしまう
+func playerOnSeat(world w.World, cube ecs.Entity) bool {
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return false
+	}
+	at := world.Components.GridElement.Get(player).Coord
+	for _, f := range query.BodyFacilities(world, cube) {
+		if world.Components.DriverSeat.Has(f) && world.Components.GridElement.Get(f).Coord == at {
+			return true
+		}
+	}
+	return false
 }
 
 // DriveCube は運転しているキューブを1歩 dir へ動かす。動けなければ、または燃料が足りなければ動かず false を返す。

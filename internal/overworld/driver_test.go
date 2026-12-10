@@ -533,3 +533,32 @@ func TestDriver_MaybeShift_キューブが南端の行に入ると警告する(t
 		})
 	}
 }
+
+func TestDriver_MaybeShift_南端の行に掛かる停めた車体は設備ごと消す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
+	require.NoError(t, s.Start(world))
+	driven, ok := query.ActiveCube(world)
+	require.True(t, ok)
+	lifecycle.StartDriving(world, driven)
+	// 中心は南端の行の1つ上で、車体の南の行だけが南端の行に掛かる
+	southTop := testChunkH * consts.Tile(testRows-1)
+	left, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 3, Y: southTop - 1})
+	require.NoError(t, err)
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	world.Components.GridElement.Get(player).Y = 0
+
+	shifted, err := s.MaybeShift(world)
+	require.NoError(t, err)
+	require.True(t, shifted)
+
+	assert.False(t, world.ECS.Alive(left), "置いていったキューブは消える")
+	seats := 0
+	q := query.ActiveFilter1[gc.DriverSeat](world).Query()
+	for q.Next() {
+		seats++
+	}
+	assert.Equal(t, 1, seats, "消えたキューブの運転席は残らず、運転しているキューブの運転席だけが残る")
+}

@@ -10,6 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -25,10 +26,14 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 		return fmt.Errorf("player has no GridElement component")
 	}
 
-	// 運転している間の移動の入力は、プレイヤーの1歩でなくキューブの1歩になる。歩き込みの相互作用は起こさない
+	// 運転している間の移動の入力は、プレイヤーの1歩でなくキューブの1歩になる。歩き込みの相互作用は起こさない。
+	// 運転席から外れていたら車体を停め、ふつうに歩く。運転席に立っている決まりが崩れても、操作できない状態にしない
 	if cube, ok := query.DrivenCube(world); ok {
-		_, err := Execute(NewDriveActivity(cube, direction.GetDelta()), entity, world)
-		return err
+		if playerOnSeat(world, cube) {
+			_, err := Execute(NewDriveActivity(cube, direction.GetDelta()), entity, world)
+			return err
+		}
+		lifecycle.StopDriving(world, cube)
 	}
 
 	gridElement := world.Components.GridElement.Get(entity)

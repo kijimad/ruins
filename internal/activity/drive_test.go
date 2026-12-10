@@ -153,3 +153,22 @@ func TestBlastVictims_キューブと車体の設備は巻き込まない(t *tes
 
 	assert.Equal(t, []ecs.Entity{player}, blastVictims(world, center, 2), "耐久を持たないので爆発で壊れない")
 }
+
+func TestExecuteMoveAction_運転席から外れていれば車体を停めて歩く(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center.Add(consts.Coord[consts.Tile]{X: 1, Y: 1}), "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	lifecycle.StartDriving(world, cube)
+
+	require.NoError(t, ExecuteMoveAction(world, gc.DirectionRight))
+
+	assert.Equal(t, []consts.Coord[consts.Tile]{center, {X: 12, Y: 11}}, []consts.Coord[consts.Tile]{
+		world.Components.GridElement.Get(cube).Coord,
+		world.Components.GridElement.Get(player).Coord,
+	}, "車体は動かず、プレイヤーが歩く")
+	assert.True(t, world.Components.Deployed.Has(cube), "車体を停める")
+}

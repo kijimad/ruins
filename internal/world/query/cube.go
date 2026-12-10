@@ -142,9 +142,9 @@ func BodyFacilities(world w.World, cube ecs.Entity) []ecs.Entity {
 }
 
 // BodySpaceFree は、中心 center、半径 r の車体を dir へ1歩動かせるかを返す。dir がゼロなら center に置けるかになる。
-// 車体の各マスに、キャラクターの1歩と同じ判定 CanMoveTo を当て、運転しているプレイヤーは見ない。self 以外の
-// キューブの車体に入るなら偽にする。車体の設備は通れる置物なので、移動の法則だけでは車体どうしが重なり、走り出した
-// キューブが他のキューブの設備を持っていってしまう
+// 車体の各マスに、キャラクターの1歩と同じ判定 CanMoveTo を当てる。プレイヤーは車体の上に立てて、運転すれば車体と一緒に
+// 動くので、塞ぐ物として見ない。self 以外のキューブの車体に入るなら偽にする。車体の設備は通れる置物なので、移動の法則
+// だけでは車体どうしが重なり、走り出したキューブが他のキューブの設備を持っていってしまう
 func BodySpaceFree(world w.World, self ecs.Entity, center consts.Coord[consts.Tile], r consts.Tile, dir consts.Coord[consts.Tile]) bool {
 	player, _ := GetPlayerEntity(world)
 	for dy := -r; dy <= r; dy++ {
@@ -155,7 +155,11 @@ func BodySpaceFree(world w.World, self ecs.Entity, center consts.Coord[consts.Ti
 			}
 		}
 	}
-	to := center.Add(dir)
+	return !overlapsOtherBody(world, self, center.Add(dir), r)
+}
+
+// overlapsOtherBody は、中心 center、半径 r の車体が self 以外のキューブの車体と重なるかを返す
+func overlapsOtherBody(world w.World, self ecs.Entity, center consts.Coord[consts.Tile], r consts.Tile) bool {
 	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
 	defer q.Close()
 	for q.Next() {
@@ -164,11 +168,11 @@ func BodySpaceFree(world w.World, self ecs.Entity, center consts.Coord[consts.Ti
 		}
 		_, g := q.Get()
 		other := CubeBodyRange(world, q.Entity())
-		if absTile(g.X-to.X) <= r+other && absTile(g.Y-to.Y) <= r+other {
-			return false
+		if absTile(g.X-center.X) <= r+other && absTile(g.Y-center.Y) <= r+other {
+			return true
 		}
 	}
-	return true
+	return false
 }
 
 func absTile(v consts.Tile) consts.Tile {
@@ -342,17 +346,12 @@ func CanResizeBody(world w.World, cube ecs.Entity, r consts.Tile) bool {
 			}
 		}
 	}
-	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
-	defer q.Close()
-	for q.Next() {
-		if q.Entity() == cube {
-			continue
-		}
-		_, g := q.Get()
-		other := CubeBodyRange(world, q.Entity())
-		if absTile(g.X-center.X) <= r+other && absTile(g.Y-center.Y) <= r+other {
-			return false
-		}
-	}
-	return true
+	return !overlapsOtherBody(world, cube, center, r)
+}
+
+// CubeHoldsBand は帯をずらさずに止めるかを返す。停めたキューブがあり、運転しているキューブが無いときに止める。
+// 運転している間はプレイヤーの位置でずれ、置いていった停めたキューブは南端で失われうる
+func CubeHoldsBand(world w.World) bool {
+	_, driven := DrivenCube(world)
+	return IsCubeDeployed(world) && !driven
 }

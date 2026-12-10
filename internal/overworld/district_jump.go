@@ -53,6 +53,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 		for _, cube := range activeCubes(world) {
 			lifecycle.ShiftCube(world, cube, consts.Coord[consts.Tile]{Y: -chunkH})
 		}
+		dr.dropCubesInSouthRow(world)
 		if err := dr.band.ShiftNorth(world, dr.gen); err != nil {
 			return err
 		}
@@ -73,6 +74,8 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 		r := query.CubeBodyRange(world, cube)
 		to, ok := query.FindBodySpace(world, cube, spawn.Add(consts.Coord[consts.Tile]{X: cubeSpawnOffset + r - consts.CubeBodyBaseRange}), r, cubeSpawnReach)
 		if !ok {
+			// プレイヤーはもう運転席から離れたので、運転したまま残すと運転席に立っている決まりが崩れる
+			lifecycle.StopDriving(world, cube)
 			continue
 		}
 		lifecycle.ShiftCube(world, cube, to.Sub(world.Components.GridElement.Get(cube).Coord))

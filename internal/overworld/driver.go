@@ -225,7 +225,7 @@ func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 	if query.GetTurnState(world).Phase != gc.TurnPhasePlayer {
 		return false, nil
 	}
-	if _, driven := query.DrivenCube(world); query.IsCubeDeployed(world) && !driven {
+	if query.CubeHoldsBand(world) {
 		return false, nil
 	}
 	playerEntity, err := query.GetPlayerEntity(world)
@@ -241,6 +241,7 @@ func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 	for {
 		localY := world.Components.GridElement.Get(playerEntity).Y
 		if dr.band.ShouldShiftNorth(localY) {
+			dr.dropCubesInSouthRow(world)
 			if err := dr.band.ShiftNorth(world, dr.gen); err != nil {
 				return shifted, err
 			}
@@ -260,10 +261,36 @@ func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 	return shifted, nil
 }
 
-// warnStrandedCube は次の北シフトで破棄される南端の行にキューブがあればログで警告する。
+// dropCubesInSouthRow は、車体が南端の行に掛かるキューブを、設備とその中身ごと消す。南端の行はマスごとに消えるので、
+// 消える前に車体をまとまりで消さないと、中心だけ、または設備だけが残り、どのキューブにも属さない設備ができる
+func (dr *Driver) dropCubesInSouthRow(world w.World) {
+	var drop []ecs.Entity
+	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+	for q.Next() {
+		_, g := q.Get()
+		if dr.band.InSouthRow(g.Y + query.CubeBodyRange(world, q.Entity())) {
+			drop = append(drop, q.Entity())
+		}
+	}
+	for _, cube := range drop {
+		owned := append([]ecs.Entity{cube}, query.BodyFacilities(world, cube)...)
+		lifecycle.RemoveOwnedEntities(world, owned)
+		for _, e := range owned {
+			world.ECS.RemoveEntity(e)
+		}
+	}
+	if len(drop) > 0 {
+		query.InvalidateSpatialIndex(world)
+	}
+}
+
+// warnStrandedCube は次の北シフトで破棄される南端の行に車体が掛かるキューブがあればログで警告する。
 func (dr *Driver) warnStrandedCube(world w.World) {
-	for _, tile := range query.CubeTiles(world) {
-		if dr.band.InSouthRow(tile.Y) {
+	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+	defer q.Close()
+	for q.Next() {
+		_, g := q.Get()
+		if dr.band.InSouthRow(g.Y + query.CubeBodyRange(world, q.Entity())) {
 			gamelog.New(query.GetGameLog(world)).
 				Markup(query.T(world, "The cube is too far behind. Go further north and it will be left behind.")).
 				Log()
