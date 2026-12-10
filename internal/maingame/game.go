@@ -29,11 +29,6 @@ type MainGame struct {
 	renderer     renderer
 }
 
-// closeBlocker は、ウィンドウを閉じさせないステート。BlocksClose が true のあいだは、ウィンドウの × を押しても閉じない
-type closeBlocker interface {
-	BlocksClose() bool
-}
-
 // NewMainGame はMainGameを初期化する
 func NewMainGame(world w.World, stateMachine es.StateMachine[w.World]) (*MainGame, error) {
 	filters, err := buildScreenFilters(world.Resources.Config.DisableScreenFilter)
@@ -81,10 +76,6 @@ func (game *MainGame) Update() error {
 	region := trace.StartRegion(context.Background(), "Update")
 	defer region.End()
 
-	if ebiten.IsWindowBeingClosed() && !game.blocksClose() {
-		return ebiten.Termination
-	}
-
 	if err := game.StateMachine.Update(game.World); err != nil {
 		return err
 	}
@@ -95,12 +86,6 @@ func (game *MainGame) Update() error {
 	}
 
 	return nil
-}
-
-// blocksClose は一番上のステートがウィンドウを閉じさせないかを返す
-func (game *MainGame) blocksClose() bool {
-	b, ok := game.StateMachine.GetCurrentState().(closeBlocker)
-	return ok && b.BlocksClose()
 }
 
 // Draw はゲームの描画処理を行う

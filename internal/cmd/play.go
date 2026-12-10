@@ -138,8 +138,6 @@ func runPlay(_ context.Context, _ *cli.Command) error {
 	// Linux のタスクバーや Steam Deck は SetWindowTitle でなく X11 の WM_CLASS でアプリを同定する。
 	// 既定のままだと "Ebitengine-Application" と表示される。WM_CLASS の class 側は表示・グルーピングに
 	// 使われるので表示名の Coldward、instance 側は実行体の同定子なので内部名の ruins にする。
-	// 保存の途中で閉じると保存が失われるので、ウィンドウの × は MainGame.Update が受け、待ちの画面のあいだは閉じない
-	ebiten.SetWindowClosingHandled(true)
 	return ebiten.RunGameWithOptions(game, &ebiten.RunGameOptions{
 		X11ClassName:    "Coldward",
 		X11InstanceName: "ruins",

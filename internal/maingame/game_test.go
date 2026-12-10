@@ -9,7 +9,6 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/config"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/engine/job"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	gs "github.com/kijimaD/ruins/internal/states"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -166,39 +165,6 @@ func TestMainGame_Update_ステートが空になると終了シグナルを返�
 	// 2回目: 持ち越した TransQuit が適用され、ステートが0になって終了を返す
 	err = game.Update()
 	assert.ErrorIs(t, err, ebiten.Termination)
-}
-
-func TestMainGame_blocksClose_待ちの画面のあいだだけ閉じさせない(t *testing.T) {
-	t.Parallel()
-
-	jobState := func() (es.State[w.World], error) {
-		return gs.NewJobState("Saving", job.New(), func(err error) (es.Transition[w.World], error) {
-			return es.Transition[w.World]{Type: es.TransPop}, err
-		})()
-	}
-	other := func() (es.State[w.World], error) {
-		return &fakeState{updateFn: func() (es.Transition[w.World], error) { return es.Transition[w.World]{}, nil }}, nil
-	}
-	tests := []struct {
-		name  string
-		state es.StateFactory[w.World]
-		want  bool
-	}{
-		{"待ちの画面は閉じさせない", jobState, true},
-		{"ほかの画面は閉じさせる", other, false},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			world := testutil.InitTestWorld(t)
-			state, err := tt.state()
-			require.NoError(t, err)
-			stateMachine, err := es.Init(state, world)
-			require.NoError(t, err)
-			game := &MainGame{World: world, StateMachine: stateMachine}
-			assert.Equal(t, tt.want, game.blocksClose())
-		})
-	}
 }
 
 // TestMainGame_Draw_パフォーマンスモニタ表示は設定で分岐する は、Config.ShowMonitor の真偽で
