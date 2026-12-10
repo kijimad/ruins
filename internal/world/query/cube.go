@@ -313,7 +313,7 @@ func HasParkedCube(world w.World) bool {
 
 // DrivenCube は現ステージで運転しているキューブを返す。運転しているキューブは Deployed を持たない
 func DrivenCube(world w.World) (ecs.Entity, bool) {
-	q := ActiveFilter1[gc.Cube](world).Without(ecs.C[gc.Deployed]()).Query()
+	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Without(ecs.C[gc.Deployed]()).Query()
 	if !q.Next() {
 		return gc.InvalidEntity, false
 	}
@@ -329,10 +329,11 @@ func FacilityCube(world w.World, facility ecs.Entity) (ecs.Entity, bool) {
 		return gc.InvalidEntity, false
 	}
 	coord := world.Components.GridElement.Get(facility).Coord
-	q := ActiveFilter1[gc.Cube](world).Query()
+	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
 	defer q.Close()
 	for q.Next() {
-		if InCubeBody(world, q.Entity(), coord) {
+		_, g := q.Get()
+		if inSquare(coord, g.Coord, CubeBodyRange(world, q.Entity())) {
 			return q.Entity(), true
 		}
 	}
