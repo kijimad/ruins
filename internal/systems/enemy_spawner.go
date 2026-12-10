@@ -192,14 +192,8 @@ func isNestSite(world w.World, at map[consts.Coord[consts.Tile]][]ecs.Entity, ox
 		return false
 	}
 	// キューブの車体はキャラクターでも置物でもないので、マスの物とは別に重なりを見る
-	cubes := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
-	for cubes.Next() {
-		_, g := cubes.Get()
-		r := query.CubeBodyRange(world, cubes.Entity())
-		if g.X+r >= ox && g.X-r < ox+width && g.Y+r >= oy && g.Y-r < oy+height {
-			cubes.Close()
-			return false
-		}
+	if query.CubeBodyOverlapsRect(world, ox, oy, width, height) {
+		return false
 	}
 	for y := oy; y < oy+height; y++ {
 		for x := ox; x < ox+width; x++ {

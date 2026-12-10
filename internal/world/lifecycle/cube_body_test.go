@@ -103,3 +103,18 @@ func TestShiftCube_車体の設備と容器の中身だけを動かす(t *testin
 	require.True(t, ok, "容器は相対位置を保って動く")
 	assert.Len(t, query.GetStorageItems(world, storage), 1, "容器の中身は容器に属したまま")
 }
+
+func TestShiftCube_床に落とした設備のアイテムは車体の設備にしない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 7, Y: 8})
+	require.NoError(t, err)
+	weight := query.CubeWeight(world, cube)
+	dropped, err := lifecycle.SpawnFieldItem(world, "deployable_storage", 8, 9, 1)
+	require.NoError(t, err)
+	require.True(t, world.Components.Deployable.Has(dropped), "前提: 設備のアイテム")
+
+	assert.Equal(t, weight, query.CubeWeight(world, cube), "重さに数えない")
+	lifecycle.ShiftCube(world, cube, consts.Coord[consts.Tile]{X: 0, Y: -2})
+	assert.Equal(t, consts.Coord[consts.Tile]{X: 8, Y: 9}, world.Components.GridElement.Get(dropped).Coord, "車体と一緒に動かない")
+}

@@ -95,7 +95,7 @@ func BackpackDeployables(world w.World, player ecs.Entity) []ecs.Entity {
 // LocationOnField を明示して確認し、座標だけ残った別ロケーションの実体を誤って引かない。
 func FacilityAt(world w.World, coord consts.Coord[consts.Tile]) (ecs.Entity, bool) {
 	for _, e := range GetEntitiesAt(world, coord.X, coord.Y) {
-		if world.Components.Deployable.Has(e) && world.Components.LocationOnField.Has(e) {
+		if world.Components.Deployable.Has(e) && world.Components.Prop.Has(e) && world.Components.LocationOnField.Has(e) {
 			return e, true
 		}
 	}
@@ -131,9 +131,10 @@ func BodyFacilities(world w.World, cube ecs.Entity) []ecs.Entity {
 	center := world.Components.GridElement.Get(cube).Coord
 	r := CubeBodyRange(world, cube)
 	var out []ecs.Entity
-	q := ActiveFilter3[gc.Deployable, gc.LocationOnField, gc.GridElement](world).Query()
+	// 置いた設備は Prop になる。設備のアイテムを床に落としただけの物は Item のままで、車体と一緒に運ばない
+	q := ActiveFilter4[gc.Deployable, gc.Prop, gc.LocationOnField, gc.GridElement](world).Query()
 	for q.Next() {
-		_, _, g := q.Get()
+		_, _, _, g := q.Get()
 		if inSquare(g.Coord, center, r) {
 			out = append(out, q.Entity())
 		}
@@ -354,4 +355,18 @@ func CanResizeBody(world w.World, cube ecs.Entity, r consts.Tile) bool {
 func CubeHoldsBand(world w.World) bool {
 	_, driven := DrivenCube(world)
 	return IsCubeDeployed(world) && !driven
+}
+
+// CubeBodyOverlapsRect は、左上 (ox, oy)、幅 width、高さ height の矩形が、どれかのキューブの車体と重なるかを返す
+func CubeBodyOverlapsRect(world w.World, ox, oy, width, height consts.Tile) bool {
+	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+	defer q.Close()
+	for q.Next() {
+		_, g := q.Get()
+		r := CubeBodyRange(world, q.Entity())
+		if g.X+r >= ox && g.X-r < ox+width && g.Y+r >= oy && g.Y-r < oy+height {
+			return true
+		}
+	}
+	return false
 }
