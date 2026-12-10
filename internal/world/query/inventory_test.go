@@ -201,6 +201,26 @@ func TestFindStackInInventory_使いかけの物は選ばず新品を返す(t *t
 	assert.Equal(t, 80, world.Components.Charge.Get(got).Current, "新品を返す")
 }
 
+func TestLoadedAmmoName_装填中の弾薬名を返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	fire := &gc.Fire{LoadedAmmo: "9mm_fmj"}
+
+	got := query.LoadedAmmoName(world, fire)
+
+	assert.Equal(t, query.T(world, "9mm FMJ"), got)
+}
+
+func TestLoadedAmmoName_該当アイテムが無ければidをそのまま返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	fire := &gc.Fire{LoadedAmmo: "no_such_item"}
+
+	got := query.LoadedAmmoName(world, fire)
+
+	assert.Equal(t, "no_such_item", got)
+}
+
 func TestItemLabel(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

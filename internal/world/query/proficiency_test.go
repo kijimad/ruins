@@ -74,3 +74,30 @@ func TestProficiencySources_Skillsが無ければnilを返す(t *testing.T) {
 
 	assert.Nil(t, sources, "Skillsが無ければ内訳は空")
 }
+
+func TestAttackTypeName_表にあれば訳した表示名を返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	got := AttackTypeName(world, rawschema.AttackCategorySword)
+
+	assert.Equal(t, T(world, "Sword"), got)
+}
+
+func TestAttackTypeName_表に無ければidをそのまま返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	got := AttackTypeName(world, rawschema.AttackCategory("no_such_category"))
+
+	assert.Equal(t, "no_such_category", got)
+}
+
+func TestSkillName_訳した表示名を返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	got := SkillName(world, rawschema.SkillId("sword"))
+
+	assert.Equal(t, T(world, "Swordsmanship"), got)
+}
