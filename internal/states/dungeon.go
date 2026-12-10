@@ -201,15 +201,11 @@ func (st *DungeonState) checkPlayerDeath(world w.World) bool {
 	return playerDead
 }
 
-// tickPlayTime は累積プレイ実時間を進める。MainGame.Update で数えると、新規開始の生成を実行する非同期ステップと同時に ECS を触るので、
-// プレイ中の画面と、プレイ時間を読む画面が読む前に数える
-func tickPlayTime(world w.World) {
-	query.GetPlayTime(world).Tick(time.Now())
-}
-
 // Update はゲームステートの更新処理を行う
 func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
-	tickPlayTime(world)
+	// MainGame.Update で数えると、新規開始の生成を実行する非同期ステップと同時に ECS を触るので、プレイ中の画面で数える。
+	// プレイ時間を読む画面も、読む前に数える
+	query.GetPlayTime(world).Tick(time.Now())
 
 	// カメラのポインタ操作は3Dへ委譲する。キー操作は束縛表を通して DoAction に届く
 	st.three.update(world)

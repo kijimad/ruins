@@ -67,8 +67,9 @@ func NewRunClearState() (es.State[w.World], error) {
 
 // OnStart は Screen を組み立てる。overlay は持たない読み取り専用画面
 func (st *RunStatsState) OnStart(world w.World) error {
-	tickPlayTime(world)
-	st.playTime = query.GetPlayTime(world).Elapsed()
+	pt := query.GetPlayTime(world)
+	pt.Tick(time.Now())
+	st.playTime = pt.Elapsed()
 	st.screen = menuloop.NewScreen[w.World, RunStatsProps](st, envOf)
 	return nil
 }
@@ -161,8 +162,9 @@ func (st *RunStatsState) shownPlayTime(world w.World) time.Duration {
 	if st.result {
 		return st.playTime
 	}
-	tickPlayTime(world)
-	return query.GetPlayTime(world).Elapsed()
+	pt := query.GetPlayTime(world)
+	pt.Tick(time.Now())
+	return pt.Elapsed()
 }
 
 // runStatsItems は run 統計をテーブル行に組む。結果画面と道中の統計画面で共通。
