@@ -40,11 +40,11 @@ func SpawnCube(world w.World, center consts.Coord[consts.Tile]) (ecs.Entity, err
 	entitySpec.LocationOnField = &gc.LocationOnField{}
 	entitySpec.StageBound = &gc.StageBound{Key: gc.NewOverworldStage()}
 	entitySpec.WeightCapacity = &gc.WeightCapacity{Max: consts.Milligram(consts.CubeWeightCapacityKg * consts.MilligramPerKg)}
-	cube := world.Components.AddEntity(world.ECS, &entitySpec)
+	// 運転席を先に作る。失敗したときに運転席の無い車体を残さない
 	if _, err := spawnFacility(world, driverSeatItem, center); err != nil {
 		return gc.InvalidEntity, err
 	}
-	return cube, nil
+	return world.Components.AddEntity(world.ECS, &entitySpec), nil
 }
 
 // spawnFacility は設備 id を、coord のマスに置いた状態で生成する。キューブと同じくオーバーワールドの帯へ明示束縛する
@@ -87,7 +87,7 @@ func StopDriving(world w.World, cube ecs.Entity) {
 }
 
 // ShiftCube はキューブと車体の設備を d だけ動かす。容器の中身は容器に属しているので一緒に運ばれる。
-// 車体のマスにただ置いたアイテムとキャラクターは動かさない
+// 車体のマスにただ置いたアイテムとキャラクターは動かさない。設備は通れて移動コストも無いので、空間索引は変わらない
 func ShiftCube(world w.World, cube ecs.Entity, d consts.Coord[consts.Tile]) {
 	facilities := query.BodyFacilities(world, cube)
 	g := world.Components.GridElement.Get(cube)
@@ -96,5 +96,4 @@ func ShiftCube(world w.World, cube ecs.Entity, d consts.Coord[consts.Tile]) {
 		fg := world.Components.GridElement.Get(f)
 		fg.Coord = fg.Add(d)
 	}
-	query.InvalidateSpatialIndex(world)
 }

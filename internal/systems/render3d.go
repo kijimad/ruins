@@ -240,6 +240,7 @@ const cubeDeckSheet = "field"
 // 床の模様と同じく地面に寝かせ、上に設備と人が乗るよう敷物の段で描く
 func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc) []r3quad {
 	var ge gc.GridElement
+	sr := gc.SpriteRender{SpriteSheetName: cubeDeckSheet}
 	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
 	for q.Next() {
 		_, g := q.Get()
@@ -255,7 +256,8 @@ func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, proje
 				if !ok {
 					continue
 				}
-				atlas, ux, uy, uw, uh, found := sys.spriteRect(world, &gc.SpriteRender{SpriteSheetName: cubeDeckSheet, SpriteKey: cubeDeckKey(dx, dy, r)})
+				sr.SpriteKey = cubeDeckKey(dx, dy, r)
+				atlas, ux, uy, uw, uh, found := sys.spriteRect(world, &sr)
 				if !found {
 					continue
 				}
