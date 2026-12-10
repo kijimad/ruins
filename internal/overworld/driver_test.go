@@ -7,6 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/save"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -561,4 +562,23 @@ func TestDriver_MaybeShift_南端の行に掛かる停めた車体は設備ご�
 		seats++
 	}
 	assert.Equal(t, 1, seats, "消えたキューブの運転席は残らず、運転しているキューブの運転席だけが残る")
+}
+
+// 運転している車体が南端の行に届かないことは、帯の形とキューブの最大の大きさの条件で守る。帯をずらす直前から、ずらして
+// プレイヤーが中央の行の南の端へ移った直後まで、運転席から南へ直径ぶん伸びた車体が南端の行の手前に収まることを確かめる
+func TestBandShape_運転している車体は南端の行に届かない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	maxBonus := consts.Tile(0)
+	for _, item := range raw.PtrSlice(world.Resources.RawMaster.Items) {
+		if item.CubeModule != nil {
+			maxBonus = max(maxBonus, consts.Tile(item.CubeModule.RangeBonus))
+		}
+	}
+	maxRange := consts.CubeBodyBaseRange + maxBonus*consts.CubeModuleSlots
+	_, chunkH, _, rows := dungeon.DungeonOverworld.BandShape()
+	centerTop := (rows / 2).Tiles(chunkH)
+	southTop := (rows - 1).Tiles(chunkH)
+
+	assert.Less(t, centerTop+chunkH-1+2*maxRange, southTop)
 }
