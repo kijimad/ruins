@@ -280,17 +280,21 @@ func ActiveCube(world w.World) (ecs.Entity, bool) {
 		return cube, true
 	}
 	player, err := GetPlayerEntity(world)
-	hasPlayer := err == nil && world.Components.GridElement.Has(player)
-	var from consts.Coord[consts.Tile]
-	if hasPlayer {
-		from = world.Components.GridElement.Get(player).Coord
+	if err != nil || !world.Components.GridElement.Has(player) {
+		q := ActiveFilter1[gc.Cube](world).Query()
+		defer q.Close()
+		if !q.Next() {
+			return gc.InvalidEntity, false
+		}
+		return q.Entity(), true
 	}
+	from := world.Components.GridElement.Get(player).Coord
 	best, bestDist := gc.InvalidEntity, 0
 	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
 	for q.Next() {
 		_, g := q.Get()
 		d := geometry.ChebyshevDistance(from, g.Coord)
-		if best == gc.InvalidEntity || (hasPlayer && d < bestDist) {
+		if best == gc.InvalidEntity || d < bestDist {
 			best, bestDist = q.Entity(), d
 		}
 	}
