@@ -124,6 +124,53 @@ func BenchmarkOverworldFrame(b *testing.B) {
 	}
 }
 
+// BenchmarkOverworldStart は新規開始で地上の帯を生成する実時間を測る。gridEnts は帯で GridElement を持つエンティティの数
+func BenchmarkOverworldStart(b *testing.B) {
+	var gridEnts int
+	for range b.N {
+		b.StopTimer()
+		world := vrt.InitReplayWorld(b)
+		st, err := gs.NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{RunSeed: 6})()
+		require.NoError(b, err)
+		b.StartTimer()
+		_, err = es.Init(st, world)
+		require.NoError(b, err)
+		b.StopTimer()
+		q := ecs.NewFilter1[gc.GridElement](world.ECS).Query()
+		gridEnts = q.Count()
+		q.Close()
+		b.StartTimer()
+	}
+	b.ReportMetric(float64(gridEnts), "gridEnts")
+}
+
+// BenchmarkOverworldTurn は地上で待機して1ターン進める実時間を測る
+func BenchmarkOverworldTurn(b *testing.B) {
+	world := vrt.InitReplayWorld(b)
+	st, err := gs.NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{RunSeed: 6})()
+	require.NoError(b, err)
+	sm, err := es.Init(st, world)
+	require.NoError(b, err)
+	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return gs.ActionWait, true }
+	for range 5 {
+		require.NoError(b, sm.Update(world))
+	}
+	b.ResetTimer()
+	for range b.N {
+		player, err := query.GetPlayerEntity(world)
+		require.NoError(b, err)
+		require.False(b, world.Components.Dead.Has(player), "1ターンで最大 HP を超えるダメージを受けて倒れた")
+		hp := world.Components.HP.Get(player)
+		hp.Current = hp.Max
+		refillLights(world)
+
+		start := query.GetTurnState(world).TurnNumber
+		for query.GetTurnState(world).TurnNumber == start {
+			require.NoError(b, sm.Update(world))
+		}
+	}
+}
+
 // BenchmarkRemains は跡が溜まった階で、1ターンと1フレームの描画の実時間を測る。跡は消えないので、溜まった数ごとの
 // 重さを見て、時間で消す仕組みが要るかを判断する
 func BenchmarkRemains(b *testing.B) {
