@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-09 13:52:16</td>
+            <td class="headerValue">2026-12-10 15:52:29</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -215,7 +215,7 @@
 <span id="L153"><span class="lineNum">     153</span> <span class="tlaUNC">           0 :                         logger.New(logger.CategorySave).Error(&quot;failed to prepare the save directory&quot;, &quot;error&quot;, err.Error())</span></span>
 <span id="L154"><span class="lineNum">     154</span> <span class="tlaUNC">           0 :                         return gs.NewMainMenuAfterLoadFailure()</span></span>
 <span id="L155"><span class="lineNum">     155</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L156"><span class="lineNum">     156</span> <span class="tlaUNC">           0 :                 return gs.NewLoadingState(gs.NewContinueState(world, saveManager))()</span></span>
+<span id="L156"><span class="lineNum">     156</span> <span class="tlaUNC">           0 :                 return gs.NewContinueState(world, saveManager)()</span></span>
 <span id="L157"><span class="lineNum">     157</span>              :         }</span>
 <span id="L158"><span class="lineNum">     158</span> <span class="tlaUNC">           0 :         return &amp;gs.MainMenuState{}, nil</span></span>
 <span id="L159"><span class="lineNum">     159</span>              : }</span>

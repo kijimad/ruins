@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-09 13:52:16</td>
+            <td class="headerValue">2026-12-10 15:52:29</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -250,7 +250,7 @@
 <span id="L188"><span class="lineNum">     188</span>              : </span>
 <span id="L189"><span class="lineNum">     189</span>              : // checksumOf は破損検知用にチェックサムを除いたenvelopeのSHA-256を計算する。</span>
 <span id="L190"><span class="lineNum">     190</span>              : // json.Marshal は json.RawMessage を compact するため、保存ファイルが</span>
-<span id="L191"><span class="lineNum">     191</span>              : // MarshalIndent で整形されていても検証時に同一バイト列へ正規化され、値が一致する。</span>
+<span id="L191"><span class="lineNum">     191</span>              : // 字下げで整形されていても検証時に同一バイト列へ正規化され、値が一致する。</span>
 <span id="L192"><span class="lineNum">     192</span>              : // envelopeは全てJSON互換型のためMarshalは失敗しないが、万一失敗した場合はpanicする</span>
 <span id="L193"><span class="lineNum">     193</span>              : func checksumOf(env *saveEnvelope) string {</span>
 <span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">           1 :         target := saveEnvelope{</span></span>

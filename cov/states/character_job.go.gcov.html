@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-09 13:52:16</td>
+            <td class="headerValue">2026-12-10 15:52:29</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -208,7 +208,7 @@
 <span id="L146"><span class="lineNum">     146</span> <span class="tlaUNC">           0 : </span></span>
 <span id="L147"><span class="lineNum">     147</span> <span class="tlaUNC">           0 :         st.SetTransition(es.Transition[w.World]{</span></span>
 <span id="L148"><span class="lineNum">     148</span> <span class="tlaUNC">           0 :                 Type:          es.TransReplace,</span></span>
-<span id="L149"><span class="lineNum">     149</span> <span class="tlaUNC">           0 :                 NewStateFuncs: []es.StateFactory[w.World]{NewLoadingState(newGameOverworldState(world))},</span></span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaUNC">           0 :                 NewStateFuncs: []es.StateFactory[w.World]{newGameState(world)},</span></span>
 <span id="L150"><span class="lineNum">     150</span> <span class="tlaUNC">           0 :         })</span></span>
 <span id="L151"><span class="lineNum">     151</span> <span class="tlaUNC">           0 : </span></span>
 <span id="L152"><span class="lineNum">     152</span> <span class="tlaUNC">           0 :         return st.ConsumeTransition(), nil</span></span>

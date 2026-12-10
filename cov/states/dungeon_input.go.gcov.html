@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryLo">33.5&nbsp;%</td>
-            <td class="headerCovTableEntry">194</td>
-            <td class="headerCovTableEntry">65</td>
+            <td class="headerCovTableEntryLo">39.9&nbsp;%</td>
+            <td class="headerCovTableEntry">198</td>
+            <td class="headerCovTableEntry">79</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-09 13:52:16</td>
+            <td class="headerValue">2026-12-10 15:52:29</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -453,43 +453,49 @@
 <span id="L391"><span class="lineNum">     391</span>              : }</span>
 <span id="L392"><span class="lineNum">     392</span>              : </span>
 <span id="L393"><span class="lineNum">     393</span>              : // sleepConfirmChoices は入眠可能なときだけ開く yes/no プロンプトを組む。入眠可否は handleSleep が</span>
-<span id="L394"><span class="lineNum">     394</span>              : // 済ませ、不可の理由はログへ出しているので、ここは Sleep と Cancel の確認だけに徹する。入眠は</span>
-<span id="L395"><span class="lineNum">     395</span>              : // Validate 済みのチェックポイントなので、入った直後にオートセーブする。</span>
-<span id="L396"><span class="lineNum">     396</span>              : func (st *DungeonState) sleepConfirmChoices(world w.World) (string, []Choice) {</span>
-<span id="L397"><span class="lineNum">     397</span> <span class="tlaUNC">           0 :         title := query.T(world, &quot;Sleep here?&quot;)</span></span>
-<span id="L398"><span class="lineNum">     398</span> <span class="tlaUNC">           0 :         return title, []Choice{</span></span>
-<span id="L399"><span class="lineNum">     399</span> <span class="tlaUNC">           0 :                 {</span></span>
-<span id="L400"><span class="lineNum">     400</span> <span class="tlaUNC">           0 :                         Label: query.T(world, &quot;Sleep&quot;),</span></span>
-<span id="L401"><span class="lineNum">     401</span> <span class="tlaUNC">           0 :                         Run: func(world w.World) (es.Transition[w.World], error) {</span></span>
-<span id="L402"><span class="lineNum">     402</span> <span class="tlaUNC">           0 :                                 p, perr := query.GetPlayerEntity(world)</span></span>
-<span id="L403"><span class="lineNum">     403</span> <span class="tlaUNC">           0 :                                 if perr != nil {</span></span>
-<span id="L404"><span class="lineNum">     404</span> <span class="tlaUNC">           0 :                                         return es.Transition[w.World]{}, perr</span></span>
-<span id="L405"><span class="lineNum">     405</span> <span class="tlaUNC">           0 :                                 }</span></span>
-<span id="L406"><span class="lineNum">     406</span> <span class="tlaUNC">           0 :                                 res, eerr := activity.Execute(activity.NewSleepActivity(), p, world)</span></span>
-<span id="L407"><span class="lineNum">     407</span> <span class="tlaUNC">           0 :                                 if eerr != nil {</span></span>
-<span id="L408"><span class="lineNum">     408</span> <span class="tlaUNC">           0 :                                         return es.Transition[w.World]{}, eerr</span></span>
-<span id="L409"><span class="lineNum">     409</span> <span class="tlaUNC">           0 :                                 }</span></span>
-<span id="L410"><span class="lineNum">     410</span>              :                                 // 入眠に成功したときだけ保存する。Validate 失敗は Execute が err=nil・Success=false で返すため</span>
-<span id="L411"><span class="lineNum">     411</span> <span class="tlaUNC">           0 :                                 if res != nil &amp;&amp; res.Success {</span></span>
-<span id="L412"><span class="lineNum">     412</span> <span class="tlaUNC">           0 :                                         if serr := autoSave(world, nil); serr != nil {</span></span>
-<span id="L413"><span class="lineNum">     413</span> <span class="tlaUNC">           0 :                                                 return es.Transition[w.World]{}, serr</span></span>
-<span id="L414"><span class="lineNum">     414</span> <span class="tlaUNC">           0 :                                         }</span></span>
-<span id="L415"><span class="lineNum">     415</span>              :                                 }</span>
-<span id="L416"><span class="lineNum">     416</span> <span class="tlaUNC">           0 :                                 return es.Transition[w.World]{Type: es.TransPop}, nil</span></span>
-<span id="L417"><span class="lineNum">     417</span>              :                         },</span>
-<span id="L418"><span class="lineNum">     418</span>              :                 },</span>
-<span id="L419"><span class="lineNum">     419</span>              :                 {</span>
-<span id="L420"><span class="lineNum">     420</span>              :                         Label: query.T(world, &quot;Cancel&quot;),</span>
-<span id="L421"><span class="lineNum">     421</span> <span class="tlaUNC">           0 :                         Run:   func(_ w.World) (es.Transition[w.World], error) { return es.Transition[w.World]{Type: es.TransPop}, nil },</span></span>
-<span id="L422"><span class="lineNum">     422</span>              :                 },</span>
-<span id="L423"><span class="lineNum">     423</span>              :         }</span>
-<span id="L424"><span class="lineNum">     424</span>              : }</span>
-<span id="L425"><span class="lineNum">     425</span>              : </span>
-<span id="L426"><span class="lineNum">     426</span>              : // hasStock は entity の member の行が店の在庫を持つかを返す</span>
-<span id="L427"><span class="lineNum">     427</span>              : func hasStock(world w.World, entity ecs.Entity) bool {</span>
-<span id="L428"><span class="lineNum">     428</span> <span class="tlaGNC">           1 :         member, err := raw.FindMember(world.Resources.RawMaster, query.GetEntityID(entity, world))</span></span>
-<span id="L429"><span class="lineNum">     429</span> <span class="tlaGNC">           1 :         return err == nil &amp;&amp; len(raw.PtrSlice(member.Stock)) &gt; 0</span></span>
-<span id="L430"><span class="lineNum">     430</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L394"><span class="lineNum">     394</span>              : // 済ませ、不可の理由はログへ出しているので、ここは Sleep と Cancel の確認だけに徹する。</span>
+<span id="L395"><span class="lineNum">     395</span>              : func (st *DungeonState) sleepConfirmChoices(world w.World) (string, []Choice) {</span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">           1 :         title := query.T(world, &quot;Sleep here?&quot;)</span></span>
+<span id="L397"><span class="lineNum">     397</span> <span class="tlaGNC">           1 :         return title, []Choice{</span></span>
+<span id="L398"><span class="lineNum">     398</span> <span class="tlaGNC">           1 :                 {</span></span>
+<span id="L399"><span class="lineNum">     399</span> <span class="tlaGNC">           1 :                         Label: query.T(world, &quot;Sleep&quot;),</span></span>
+<span id="L400"><span class="lineNum">     400</span> <span class="tlaGNC">           1 :                         Run: func(world w.World) (es.Transition[w.World], error) {</span></span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaGNC">           1 :                                 slept, err := startSleep(world)</span></span>
+<span id="L402"><span class="lineNum">     402</span> <span class="tlaGNC">           1 :                                 if err != nil {</span></span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaUNC">           0 :                                         return es.Transition[w.World]{}, err</span></span>
+<span id="L404"><span class="lineNum">     404</span> <span class="tlaUNC">           0 :                                 }</span></span>
+<span id="L405"><span class="lineNum">     405</span>              :                                 // 入眠は Validate 済みのチェックポイントなので保存する</span>
+<span id="L406"><span class="lineNum">     406</span> <span class="tlaGNC">           1 :                                 if cfg := world.Resources.Config; slept &amp;&amp; cfg.SaveLoadEnabled &amp;&amp; !cfg.DisableAutoSave {</span></span>
+<span id="L407"><span class="lineNum">     407</span> <span class="tlaUNC">           0 :                                         return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{autoSaveState(world)}}, nil</span></span>
+<span id="L408"><span class="lineNum">     408</span> <span class="tlaUNC">           0 :                                 }</span></span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaGNC">           1 :                                 return es.Transition[w.World]{Type: es.TransPop}, nil</span></span>
+<span id="L410"><span class="lineNum">     410</span>              :                         },</span>
+<span id="L411"><span class="lineNum">     411</span>              :                 },</span>
+<span id="L412"><span class="lineNum">     412</span>              :                 {</span>
+<span id="L413"><span class="lineNum">     413</span>              :                         Label: query.T(world, &quot;Cancel&quot;),</span>
+<span id="L414"><span class="lineNum">     414</span> <span class="tlaUNC">           0 :                         Run:   func(_ w.World) (es.Transition[w.World], error) { return es.Transition[w.World]{Type: es.TransPop}, nil },</span></span>
+<span id="L415"><span class="lineNum">     415</span>              :                 },</span>
+<span id="L416"><span class="lineNum">     416</span>              :         }</span>
+<span id="L417"><span class="lineNum">     417</span>              : }</span>
+<span id="L418"><span class="lineNum">     418</span>              : </span>
+<span id="L419"><span class="lineNum">     419</span>              : // startSleep はプレイヤーの眠りを始め、入れたかを返す。Validate 失敗は Execute が err=nil・Success=false で返す</span>
+<span id="L420"><span class="lineNum">     420</span>              : func startSleep(world w.World) (bool, error) {</span>
+<span id="L421"><span class="lineNum">     421</span> <span class="tlaGNC">           1 :         p, err := query.GetPlayerEntity(world)</span></span>
+<span id="L422"><span class="lineNum">     422</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L423"><span class="lineNum">     423</span> <span class="tlaUNC">           0 :                 return false, err</span></span>
+<span id="L424"><span class="lineNum">     424</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L425"><span class="lineNum">     425</span> <span class="tlaGNC">           1 :         res, err := activity.Execute(activity.NewSleepActivity(), p, world)</span></span>
+<span id="L426"><span class="lineNum">     426</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L427"><span class="lineNum">     427</span> <span class="tlaUNC">           0 :                 return false, err</span></span>
+<span id="L428"><span class="lineNum">     428</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L429"><span class="lineNum">     429</span> <span class="tlaGNC">           1 :         return res != nil &amp;&amp; res.Success, nil</span></span>
+<span id="L430"><span class="lineNum">     430</span>              : }</span>
+<span id="L431"><span class="lineNum">     431</span>              : </span>
+<span id="L432"><span class="lineNum">     432</span>              : // hasStock は entity の member の行が店の在庫を持つかを返す</span>
+<span id="L433"><span class="lineNum">     433</span>              : func hasStock(world w.World, entity ecs.Entity) bool {</span>
+<span id="L434"><span class="lineNum">     434</span> <span class="tlaGNC">           1 :         member, err := raw.FindMember(world.Resources.RawMaster, query.GetEntityID(entity, world))</span></span>
+<span id="L435"><span class="lineNum">     435</span> <span class="tlaGNC">           1 :         return err == nil &amp;&amp; len(raw.PtrSlice(member.Stock)) &gt; 0</span></span>
+<span id="L436"><span class="lineNum">     436</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>
             </tr>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-09 13:52:16</td>
+            <td class="headerValue">2026-12-10 15:52:29</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -218,7 +218,7 @@
 <span id="L156"><span class="lineNum">     156</span>              :                 }},</span>
 <span id="L157"><span class="lineNum">     157</span>              :                 {Label: &quot;Stages&quot;, Header: true},</span>
 <span id="L158"><span class="lineNum">     158</span>              :                 {Label: &quot;Start overworld&quot;, Run: func(world w.World) (es.Transition[w.World], error) {</span>
-<span id="L159"><span class="lineNum">     159</span> <span class="tlaUNC">           0 :                         return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{NewLoadingState(newGameOverworldState(world))}}, nil</span></span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaUNC">           0 :                         return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{newGameState(world)}}, nil</span></span>
 <span id="L160"><span class="lineNum">     160</span> <span class="tlaUNC">           0 :                 }},</span></span>
 <span id="L161"><span class="lineNum">     161</span>              :         }...)</span>
 <span id="L162"><span class="lineNum">     162</span>              : </span>
