@@ -49,10 +49,6 @@ func animationNow(world w.World) int64 {
 
 // drawBusy はプレイヤーが続ける作業があれば、その文言とバーを中央より上に直に描く
 func drawBusy(world w.World, screen *ebiten.Image, clock *waitClock) {
-	wt := newWait(world)
-	if wt == nil {
-		return
-	}
 	var label i18n.Msgid
 	var ratio float64
 	ok := false
@@ -61,6 +57,10 @@ func drawBusy(world w.World, screen *ebiten.Image, clock *waitClock) {
 	}
 	tick := clock.elapsed(animationNow(world), ok)
 	if !ok {
+		return
+	}
+	wt := newWait(world)
+	if wt == nil {
 		return
 	}
 	b := screen.Bounds()
