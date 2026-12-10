@@ -56,15 +56,5 @@ func canStartDriving(world w.World, cube ecs.Entity) bool {
 	if _, driven := query.DrivenCube(world); driven {
 		return false
 	}
-	player, err := query.GetPlayerEntity(world)
-	if err != nil {
-		return false
-	}
-	at := world.Components.GridElement.Get(player).Coord
-	for _, f := range query.BodyFacilities(world, cube) {
-		if world.Components.DriverSeat.Has(f) && world.Components.GridElement.Get(f).Coord == at {
-			return true
-		}
-	}
-	return false
+	return query.PlayerOnDriverSeat(world, cube)
 }

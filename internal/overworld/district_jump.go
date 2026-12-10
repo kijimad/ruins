@@ -82,11 +82,9 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 		if world.Components.Deployed.Has(cube) {
 			continue
 		}
-		for _, f := range query.BodyFacilities(world, cube) {
-			if world.Components.DriverSeat.Has(f) {
-				if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(f).Coord); err != nil {
-					return err
-				}
+		if seat, ok := query.DriverSeatOf(world, cube); ok {
+			if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(seat).Coord); err != nil {
+				return err
 			}
 		}
 	}

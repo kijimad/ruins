@@ -29,7 +29,7 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 	// 運転している間の移動の入力は、プレイヤーの1歩でなくキューブの1歩になる。歩き込みの相互作用は起こさない。
 	// 運転席から外れていたら車体を停め、ふつうに歩く。運転席に立っている決まりが崩れても、操作できない状態にしない
 	if cube, ok := query.DrivenCube(world); ok {
-		if playerOnSeat(world, cube) {
+		if query.PlayerOnDriverSeat(world, cube) {
 			_, err := Execute(NewDriveActivity(cube, direction.GetDelta()), entity, world)
 			return err
 		}

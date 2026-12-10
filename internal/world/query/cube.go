@@ -370,3 +370,24 @@ func CubeBodyOverlapsRect(world w.World, ox, oy, width, height consts.Tile) bool
 	}
 	return false
 }
+
+// DriverSeatOf は cube の運転席を返す。運転席は1台に1つで、車体の範囲にある。無ければ ok=false
+func DriverSeatOf(world w.World, cube ecs.Entity) (ecs.Entity, bool) {
+	for _, f := range BodyFacilities(world, cube) {
+		if world.Components.DriverSeat.Has(f) {
+			return f, true
+		}
+	}
+	return gc.InvalidEntity, false
+}
+
+// PlayerOnDriverSeat はプレイヤーが cube の運転席の上にいるかを返す。運転しているキューブではこれが真であることを
+// 決まりとし、運転の1歩はプレイヤーを車体と同じだけ動かす
+func PlayerOnDriverSeat(world w.World, cube ecs.Entity) bool {
+	player, err := GetPlayerEntity(world)
+	if err != nil {
+		return false
+	}
+	seat, ok := DriverSeatOf(world, cube)
+	return ok && world.Components.GridElement.Get(seat).Coord == world.Components.GridElement.Get(player).Coord
+}

@@ -42,8 +42,9 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 		return nil, fmt.Errorf("invalid ActivationWay: %w", err)
 	}
 
-	// 運転している間は、運転席のほかの設備を使わない。走りながら使える形にすると規則だけ増える
-	if _, driving := query.DrivenCube(world); driving && world.Components.Deployable.Has(target) && !world.Components.DriverSeat.Has(target) {
+	// 運転している間は、運転しているキューブの運転席のほかの設備を使わない。走りながら使える形にすると規則だけ増える。
+	// 隣に停めた別のキューブの運転席も使わせない。そのメニューから設備やモジュールを変えられてしまう
+	if driven, driving := query.DrivenCube(world); driving && world.Components.Deployable.Has(target) && !isSeatOf(world, target, driven) {
 		msg := query.T(world, "You cannot use facilities while driving.")
 		gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
 		return &ActionResult{Success: false, State: gc.ActivityStateCanceled, Message: msg}, nil
@@ -220,4 +221,10 @@ func executeStorage(actor, storageEntity ecs.Entity, world w.World) (*ActionResu
 
 func executeMelee(actor ecs.Entity, target ecs.Entity, world w.World) (*ActionResult, error) {
 	return Execute(NewMeleeActivity(target), actor, world)
+}
+
+// isSeatOf は facility が cube の運転席かを返す
+func isSeatOf(world w.World, facility, cube ecs.Entity) bool {
+	seat, ok := query.DriverSeatOf(world, cube)
+	return ok && seat == facility
 }

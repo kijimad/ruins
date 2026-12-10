@@ -239,6 +239,7 @@ const cubeDeckSheet = "field"
 // マスの位置で選ぶ。縁に枠が出て正方形が1つの物にまとまり、モジュールで広がっても辺と中を繰り返すだけで済む。
 // 床の模様と同じく地面に寝かせ、上に設備と人が乗るよう敷物の段で描く
 func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc) []r3quad {
+	var ge gc.GridElement
 	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
 	for q.Next() {
 		_, g := q.Get()
@@ -249,7 +250,8 @@ func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, proje
 				if !projector.TileOnScreen(c, 0) {
 					continue
 				}
-				tint, ok, vis := visTint(&gc.GridElement{Coord: c})
+				ge.Coord = c
+				tint, ok, vis := visTint(&ge)
 				if !ok {
 					continue
 				}
@@ -272,18 +274,25 @@ func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, proje
 
 // cubeDeckKey は車体の中心から (dx, dy) のマスに敷く甲板の絵のキーを返す。半径 r の縁なら北南と西東の辺を、そうでなければ中を選ぶ
 func cubeDeckKey(dx, dy, r consts.Tile) string {
-	return "cube_deck_" + deckEdge(dy, r, "n", "s") + deckEdge(dx, r, "w", "e")
+	return cubeDeckKeys[deckEdge(dy, r)][deckEdge(dx, r)]
 }
 
-// deckEdge は車体の中心からの差 d が半径 r の縁なら、負の側の lo か正の側の hi を、そうでなければ中の c を返す
-func deckEdge(d, r consts.Tile, lo, hi string) string {
+// cubeDeckKeys は甲板の9つの絵のキー。行は北、中、南、列は西、中、東の順。描くたびに文字列を組まないよう表で持つ
+var cubeDeckKeys = [3][3]string{
+	{"cube_deck_nw", "cube_deck_nc", "cube_deck_ne"},
+	{"cube_deck_cw", "cube_deck_cc", "cube_deck_ce"},
+	{"cube_deck_sw", "cube_deck_sc", "cube_deck_se"},
+}
+
+// deckEdge は車体の中心からの差 d が半径 r の負の側の縁なら 0、正の側の縁なら 2、中なら 1 を返す
+func deckEdge(d, r consts.Tile) int {
 	if d == -r {
-		return lo
+		return 0
 	}
 	if d == r {
-		return hi
+		return 2
 	}
-	return "c"
+	return 1
 }
 
 // rememberedBrightness は記憶のマスの明るさの上限。色を抜いた明るさにセピアを掛けて、この明るさまで持ち上げる

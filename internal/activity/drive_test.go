@@ -172,3 +172,24 @@ func TestExecuteMoveAction_運転席から外れていれば車体を停めて�
 	}, "車体は動かず、プレイヤーが歩く")
 	assert.True(t, world.Components.Deployed.Has(cube), "車体を停める")
 }
+
+func TestExecuteInteraction_運転している間は隣に停めた別のキューブの運転席を使わない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	driven, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	parked, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 13, Y: 10})
+	require.NoError(t, err)
+	lifecycle.StartDriving(world, driven)
+	seat, ok := query.DriverSeatOf(world, parked)
+	require.True(t, ok)
+
+	result, err := ExecuteInteraction(player, seat, gc.InteractionOpenCubeMenu, world)
+	require.NoError(t, err)
+
+	assert.False(t, result.Success)
+	assert.Equal(t, []string{query.T(world, "You cannot use facilities while driving.")}, query.GetGameLog(world).GetHistory())
+}
