@@ -9,7 +9,8 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// DriveBehavior は運転しているキューブを1歩動かす。時間と AP は歩きの1歩と同じにする
+// DriveBehavior は運転しているキューブを1歩動かす。時間と AP は歩きの1歩と同じにする。運転している間は運転席のほかに
+// 触れないので、歩きの1歩と違い、足元の相互作用の知らせは出さない
 type DriveBehavior struct{}
 
 // Info はBehaviorの実装

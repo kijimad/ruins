@@ -149,3 +149,22 @@ func TestCubeWeight_車体の設備と容器の中身を合算する(t *testing.
 	require.Positive(t, want, "前提: 運転席と容器と貨物に重さがある")
 	assert.Equal(t, want, query.CubeWeight(world, cube))
 }
+
+func TestActiveCube_運転しているキューブか無ければプレイヤーに一番近いキューブを返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 20, Y: 10}, "ash")
+	require.NoError(t, err)
+	far, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 10})
+	require.NoError(t, err)
+	near, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 17, Y: 10})
+	require.NoError(t, err)
+
+	parked, ok := query.ActiveCube(world)
+	require.True(t, ok)
+	lifecycle.StartDriving(world, far)
+	driven, ok := query.ActiveCube(world)
+	require.True(t, ok)
+
+	assert.Equal(t, []ecs.Entity{near, far}, []ecs.Entity{parked, driven})
+}

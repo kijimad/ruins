@@ -272,15 +272,27 @@ func CubeFuelTotal(world w.World, cube ecs.Entity) consts.Heat {
 	return consts.Heat(world.Components.Charge.Get(cube).Current)
 }
 
-// ActiveCube は現ステージにいるキューブを返す。ダンジョンなどキューブのいないステージでは false。
+// ActiveCube は現ステージで、プレイヤーにとっての今のキューブを返す。運転しているキューブがあればそれを、無ければ
+// プレイヤーに一番近いキューブを返す。クエリの順は運転の付け外しでアーキタイプが変わると入れ替わるので、順には頼らない。
+// ダンジョンなどキューブのいないステージでは false
 func ActiveCube(world w.World) (ecs.Entity, bool) {
-	q := ActiveFilter1[gc.Cube](world).Query()
-	if !q.Next() {
-		return gc.InvalidEntity, false
+	if cube, ok := DrivenCube(world); ok {
+		return cube, true
 	}
-	cube := q.Entity()
-	q.Close()
-	return cube, true
+	var from consts.Coord[consts.Tile]
+	if player, err := GetPlayerEntity(world); err == nil && world.Components.GridElement.Has(player) {
+		from = world.Components.GridElement.Get(player).Coord
+	}
+	best, bestDist := gc.InvalidEntity, 0
+	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+	for q.Next() {
+		_, g := q.Get()
+		d := geometry.ChebyshevDistance(from, g.Coord)
+		if best == gc.InvalidEntity || d < bestDist {
+			best, bestDist = q.Entity(), d
+		}
+	}
+	return best, best != gc.InvalidEntity
 }
 
 // IsCubeDeployed は現ステージに停めたキューブがあるかを返す

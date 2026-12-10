@@ -44,7 +44,7 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 
 	// 運転している間は、運転しているキューブの運転席のほかの設備を使わない。走りながら使える形にすると規則だけ増える。
 	// 隣に停めた別のキューブの運転席も使わせない。そのメニューから設備やモジュールを変えられてしまう
-	if driven, driving := query.DrivenCube(world); driving && world.Components.Deployable.Has(target) && !isSeatOf(world, target, driven) {
+	if driven, driving := query.DrivenCube(world); driving && world.Components.Deployable.Has(target) && world.Components.Prop.Has(target) && !isSeatOf(world, target, driven) {
 		msg := query.T(world, "You cannot use facilities while driving.")
 		gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
 		return &ActionResult{Success: false, State: gc.ActivityStateCanceled, Message: msg}, nil
