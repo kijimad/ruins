@@ -1848,6 +1848,9 @@ msgstr "キューブはその向きへ動けない。"
 msgid "You cannot use facilities while driving."
 msgstr "運転している間は設備を使えない。"
 
+msgid "You left the driver seat and stopped driving."
+msgstr "運転席を離れたので、運転をやめた。"
+
 msgid "Choose where to move the driver seat"
 msgstr "運転席を移すマスを選ぶ"
 

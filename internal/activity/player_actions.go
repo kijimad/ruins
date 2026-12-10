@@ -34,6 +34,7 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 			return err
 		}
 		lifecycle.StopDriving(world, cube)
+		gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "You left the driver seat and stopped driving.")).Log()
 	}
 
 	gridElement := world.Components.GridElement.Get(entity)

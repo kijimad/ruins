@@ -281,7 +281,7 @@ func ActiveCube(world w.World) (ecs.Entity, bool) {
 	}
 	player, err := GetPlayerEntity(world)
 	if err != nil || !world.Components.GridElement.Has(player) {
-		q := ActiveFilter1[gc.Cube](world).Query()
+		q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
 		defer q.Close()
 		if !q.Next() {
 			return gc.InvalidEntity, false

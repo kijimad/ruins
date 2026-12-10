@@ -101,6 +101,11 @@ func executeDungeonEnter(target ecs.Entity, world w.World) (*ActionResult, error
 		return nil, errNoDungeonDestination
 	}
 	defName := world.Components.DungeonEntrance.Get(target).DefinitionName
+	// 地上を離れる前に運転しているキューブを停める。離れている間は地上のキューブに手番が回らず、戻った直後に運転席から
+	// 外れていると、停める前に帯がずれうる。離れる瞬間に停めれば、運転席に立っている決まりを1か所で保てる
+	if cube, ok := query.DrivenCube(world); ok {
+		lifecycle.StopDriving(world, cube)
+	}
 	if err := lifecycle.RequestStateChange(world, gc.WarpDungeonEnterEvent(defName)); err != nil {
 		return nil, fmt.Errorf("dungeon entry state change request error: %w", err)
 	}

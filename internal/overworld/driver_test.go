@@ -580,5 +580,5 @@ func TestBandShape_運転している車体は南端の行に届かない(t *tes
 	centerTop := (rows / 2).Tiles(chunkH)
 	southTop := (rows - 1).Tiles(chunkH)
 
-	assert.Less(t, centerTop+chunkH-1+2*maxRange, southTop)
+	assert.Less(t, centerTop+chunkH-1+2*maxRange, southTop, "帯の中央の行の南の端から南端の行までが、最大の車体の直径より長いこと。帯の形かモジュールの伸び幅を変えたら見直す")
 }

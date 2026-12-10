@@ -193,3 +193,21 @@ func TestExecuteInteraction_運転している間は隣に停めた別のキュ�
 	assert.False(t, result.Success)
 	assert.Equal(t, []string{query.T(world, "You cannot use facilities while driving.")}, query.GetGameLog(world).GetHistory())
 }
+
+func TestExecuteInteraction_遺跡へ入るときは運転しているキューブを停める(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	lifecycle.StartDriving(world, cube)
+	entrance, err := lifecycle.SpawnDungeonEntrance(world, center.X, center.Y, "亡者の森")
+	require.NoError(t, err)
+
+	_, err = ExecuteInteraction(player, entrance, gc.InteractionDungeonEnter, world)
+	require.NoError(t, err)
+
+	assert.True(t, world.Components.Deployed.Has(cube))
+}
