@@ -65,7 +65,7 @@ func (st *JobState) Update(_ w.World) (es.Transition[w.World], error) {
 	return st.then(err)
 }
 
-// Draw は待ちの文言を画面の右下に描く。非同期ステップがワールドを触るあいだも呼ぶので、ECS に触らない
+// Draw は待ちの文言を画面の右下に描く。非同期ステップと同じあいだに呼ぶので、非同期ステップが書くものを読まない。ECS も読まない
 func (st *JobState) Draw(world w.World, screen *ebiten.Image) error {
 	if wt := newWait(world); wt != nil {
 		b := screen.Bounds()
