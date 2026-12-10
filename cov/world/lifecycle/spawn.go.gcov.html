@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">84.1&nbsp;%</td>
+            <td class="headerCovTableEntryMed">87.7&nbsp;%</td>
             <td class="headerCovTableEntry">276</td>
-            <td class="headerCovTableEntry">232</td>
+            <td class="headerCovTableEntry">242</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-10 15:52:29</td>
+            <td class="headerValue">2026-12-10 15:55:21</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -118,8 +118,8 @@
 <span id="L56"><span class="lineNum">      56</span>              : func SpawnPlayer(world w.World, pos consts.Coord[consts.Tile], name string) (ecs.Entity, error) {</span>
 <span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :         entitySpec, err := raw.NewPlayerSpec(world.Resources.RawMaster, name)</span></span>
 <span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :                 return gc.InvalidEntity, fmt.Errorf(&quot;%w: %w&quot;, ErrMemberGeneration, err)</span></span>
-<span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 :                 return gc.InvalidEntity, fmt.Errorf(&quot;%w: %w&quot;, ErrMemberGeneration, err)</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L61"><span class="lineNum">      61</span>              : </span>
 <span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :         entitySpec.GridElement = &amp;gc.GridElement{Coord: pos}</span></span>
 <span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :         center := consts.TileCenterToWorld(pos)</span></span>
@@ -226,8 +226,8 @@
 <span id="L164"><span class="lineNum">     164</span>              : func SpawnEnemy(world w.World, pos consts.Coord[consts.Tile], name string) (ecs.Entity, error) {</span>
 <span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :         entitySpec, err := raw.NewEnemySpec(world.Resources.RawMaster, name)</span></span>
 <span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L167"><span class="lineNum">     167</span> <span class="tlaUNC">           0 :                 return gc.InvalidEntity, fmt.Errorf(&quot;%w: %w&quot;, ErrEnemyGeneration, err)</span></span>
-<span id="L168"><span class="lineNum">     168</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">           1 :                 return gc.InvalidEntity, fmt.Errorf(&quot;%w: %w&quot;, ErrEnemyGeneration, err)</span></span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L169"><span class="lineNum">     169</span>              : </span>
 <span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">           1 :         entitySpec.GridElement = &amp;gc.GridElement{Coord: pos}</span></span>
 <span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">           1 :         if entitySpec.SoloAI == nil {</span></span>
@@ -384,8 +384,8 @@
 <span id="L322"><span class="lineNum">     322</span>              : func SpawnStorageLoot(world w.World, itemName string, count int, storage ecs.Entity, rng *rand.Rand) error {</span>
 <span id="L323"><span class="lineNum">     323</span> <span class="tlaGNC">           1 :         items, err := spawnStorageItems(world, itemName, count, storage)</span></span>
 <span id="L324"><span class="lineNum">     324</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L325"><span class="lineNum">     325</span> <span class="tlaUNC">           0 :                 return err</span></span>
-<span id="L326"><span class="lineNum">     326</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 :                 return err</span></span>
+<span id="L326"><span class="lineNum">     326</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L327"><span class="lineNum">     327</span> <span class="tlaGNC">           1 :         randomizeLootCharge(world, items, rng)</span></span>
 <span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">           1 :         return nil</span></span>
 <span id="L329"><span class="lineNum">     329</span>              : }</span>
@@ -399,8 +399,8 @@
 <span id="L337"><span class="lineNum">     337</span> <span class="tlaGNC">           1 :         for range count {</span></span>
 <span id="L338"><span class="lineNum">     338</span> <span class="tlaGNC">           1 :                 item, err := spawnItemBase(world, itemName)</span></span>
 <span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
-<span id="L340"><span class="lineNum">     340</span> <span class="tlaUNC">           0 :                         return nil, err</span></span>
-<span id="L341"><span class="lineNum">     341</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">           1 :                         return nil, err</span></span>
+<span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">           1 :                 if err := MoveToStorage(world, item, storage); err != nil {</span></span>
 <span id="L343"><span class="lineNum">     343</span> <span class="tlaUNC">           0 :                         return nil, fmt.Errorf(&quot;failed to move to storage: %w&quot;, err)</span></span>
 <span id="L344"><span class="lineNum">     344</span> <span class="tlaUNC">           0 :                 }</span></span>
@@ -423,8 +423,8 @@
 <span id="L361"><span class="lineNum">     361</span>              : func SpawnFieldLoot(world w.World, itemName string, x consts.Tile, y consts.Tile, count int, rng *rand.Rand) error {</span>
 <span id="L362"><span class="lineNum">     362</span> <span class="tlaGNC">           1 :         items, err := spawnFieldItems(world, itemName, x, y, count)</span></span>
 <span id="L363"><span class="lineNum">     363</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L364"><span class="lineNum">     364</span> <span class="tlaUNC">           0 :                 return err</span></span>
-<span id="L365"><span class="lineNum">     365</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaGNC">           1 :                 return err</span></span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L366"><span class="lineNum">     366</span> <span class="tlaGNC">           1 :         randomizeLootCharge(world, items, rng)</span></span>
 <span id="L367"><span class="lineNum">     367</span> <span class="tlaGNC">           1 :         return nil</span></span>
 <span id="L368"><span class="lineNum">     368</span>              : }</span>

@@ -843,7 +843,7 @@
 				
 				<option value="file393">github.com/kijimaD/ruins/internal/world/lifecycle/enemy_spawner.go (90.0%)</option>
 				
-				<option value="file394">github.com/kijimaD/ruins/internal/world/lifecycle/facility.go (92.7%)</option>
+				<option value="file394">github.com/kijimaD/ruins/internal/world/lifecycle/facility.go (100.0%)</option>
 				
 				<option value="file395">github.com/kijimaD/ruins/internal/world/lifecycle/fire.go (100.0%)</option>
 				
@@ -857,9 +857,9 @@
 				
 				<option value="file400">github.com/kijimaD/ruins/internal/world/lifecycle/remains.go (85.7%)</option>
 				
-				<option value="file401">github.com/kijimaD/ruins/internal/world/lifecycle/spawn.go (89.4%)</option>
+				<option value="file401">github.com/kijimaD/ruins/internal/world/lifecycle/spawn.go (91.8%)</option>
 				
-				<option value="file402">github.com/kijimaD/ruins/internal/world/lifecycle/spawn_prop.go (90.1%)</option>
+				<option value="file402">github.com/kijimaD/ruins/internal/world/lifecycle/spawn_prop.go (94.1%)</option>
 				
 				<option value="file403">github.com/kijimaD/ruins/internal/world/lifecycle/state_event.go (100.0%)</option>
 				
@@ -63723,10 +63723,10 @@ func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.
         // 空間索引が未構築なら nil。その間は空きなし扱いで装着を拒否し、安全側に倒す
         <span class="cov8" title="1">si := query.GetSpatialIndex(world)
         if si == nil </span>{
-                <span class="cov0" title="0">return false
+                <span class="cov8" title="1">return false
 </span>        }
         <span class="cov8" title="1">if si.IsBlocked(coord) </span>{
-                <span class="cov0" title="0">return false
+                <span class="cov8" title="1">return false
 </span>        }
         // 取得失敗時は InvalidEntity になるが実キャラと一致しないので、誰も除外しないだけで安全側に倒れる
         <span class="cov8" title="1">player, _ := query.GetPlayerEntity(world)
@@ -63742,7 +63742,7 @@ func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.
                         <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">if world.Components.GridElement.Get(e).Coord != coord </span>{
-                        <span class="cov0" title="0">continue</span>
+                        <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">if world.Components.Prop.Has(e) || world.Components.Item.Has(e) </span>{
                         <span class="cov8" title="1">return false
@@ -64398,7 +64398,7 @@ func SpawnTile(world w.World, tileName string, x consts.Tile, y consts.Tile, aut
 func SpawnPlayer(world w.World, pos consts.Coord[consts.Tile], name string) (ecs.Entity, error) {
         <span class="cov8" title="1">entitySpec, err := raw.NewPlayerSpec(world.Resources.RawMaster, name)
         if err != nil </span>{
-                <span class="cov0" title="0">return gc.InvalidEntity, fmt.Errorf("%w: %w", ErrMemberGeneration, err)
+                <span class="cov8" title="1">return gc.InvalidEntity, fmt.Errorf("%w: %w", ErrMemberGeneration, err)
 </span>        }
 
         <span class="cov8" title="1">entitySpec.GridElement = &amp;gc.GridElement{Coord: pos}
@@ -64506,7 +64506,7 @@ func SpawnNeutralNPC(world w.World, pos consts.Coord[consts.Tile], name string) 
 func SpawnEnemy(world w.World, pos consts.Coord[consts.Tile], name string) (ecs.Entity, error) {
         <span class="cov8" title="1">entitySpec, err := raw.NewEnemySpec(world.Resources.RawMaster, name)
         if err != nil </span>{
-                <span class="cov0" title="0">return gc.InvalidEntity, fmt.Errorf("%w: %w", ErrEnemyGeneration, err)
+                <span class="cov8" title="1">return gc.InvalidEntity, fmt.Errorf("%w: %w", ErrEnemyGeneration, err)
 </span>        }
 
         <span class="cov8" title="1">entitySpec.GridElement = &amp;gc.GridElement{Coord: pos}
@@ -64664,7 +64664,7 @@ func SpawnStorageItem(world w.World, itemName string, count int, storage ecs.Ent
 func SpawnStorageLoot(world w.World, itemName string, count int, storage ecs.Entity, rng *rand.Rand) error {
         <span class="cov8" title="1">items, err := spawnStorageItems(world, itemName, count, storage)
         if err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov8" title="1">return err
 </span>        }
         <span class="cov8" title="1">randomizeLootCharge(world, items, rng)
         return nil</span>
@@ -64679,7 +64679,7 @@ func spawnStorageItems(world w.World, itemName string, count int, storage ecs.En
         for range count </span>{
                 <span class="cov8" title="1">item, err := spawnItemBase(world, itemName)
                 if err != nil </span>{
-                        <span class="cov0" title="0">return nil, err
+                        <span class="cov8" title="1">return nil, err
 </span>                }
                 <span class="cov8" title="1">if err := MoveToStorage(world, item, storage); err != nil </span>{
                         <span class="cov0" title="0">return nil, fmt.Errorf("failed to move to storage: %w", err)
@@ -64703,7 +64703,7 @@ func SpawnFieldItem(world w.World, itemName string, x consts.Tile, y consts.Tile
 func SpawnFieldLoot(world w.World, itemName string, x consts.Tile, y consts.Tile, count int, rng *rand.Rand) error {
         <span class="cov8" title="1">items, err := spawnFieldItems(world, itemName, x, y, count)
         if err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov8" title="1">return err
 </span>        }
         <span class="cov8" title="1">randomizeLootCharge(world, items, rng)
         return nil</span>
@@ -64866,7 +64866,7 @@ func updateDoorState(world w.World, doorEntity ecs.Entity, orientation gc.DoorOr
 func SpawnProp(world w.World, propName string, x consts.Tile, y consts.Tile) (ecs.Entity, error) {
         <span class="cov8" title="1">entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, propName)
         if err != nil </span>{
-                <span class="cov0" title="0">return gc.InvalidEntity, err
+                <span class="cov8" title="1">return gc.InvalidEntity, err
 </span>        }
 
         <span class="cov8" title="1">entitySpec.GridElement = &amp;gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}}
@@ -64884,7 +64884,7 @@ func SpawnProp(world w.World, propName string, x consts.Tile, y consts.Tile) (ec
 func SpawnDecor(world w.World, id string, x consts.Tile, y consts.Tile) (ecs.Entity, error) {
         <span class="cov8" title="1">entitySpec, err := raw.NewDecorSpec(world.Resources.RawMaster, id)
         if err != nil </span>{
-                <span class="cov0" title="0">return gc.InvalidEntity, err
+                <span class="cov8" title="1">return gc.InvalidEntity, err
 </span>        }
         <span class="cov8" title="1">entitySpec.GridElement = &amp;gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}}
         return world.Components.AddEntity(world.ECS, &amp;entitySpec), nil</span>
@@ -64931,11 +64931,11 @@ func SpawnDoor(world w.World, pos consts.Coord[consts.Tile], orientation gc.Door
 // doorRaw は扉の prop の行から扉の見た目の定義を引く。raw の行を持たない扉は ok=false
 func doorRaw(world w.World, door ecs.Entity) (rawschema.DoorRaw, bool) {
         <span class="cov8" title="1">if !world.Components.RawID.Has(door) </span>{
-                <span class="cov0" title="0">return rawschema.DoorRaw{}, false
+                <span class="cov8" title="1">return rawschema.DoorRaw{}, false
 </span>        }
         <span class="cov8" title="1">prop, err := raw.GetProp(world.Resources.RawMaster, world.Components.RawID.Get(door).ID)
         if err != nil || prop.Door == nil </span>{
-                <span class="cov0" title="0">return rawschema.DoorRaw{}, false
+                <span class="cov8" title="1">return rawschema.DoorRaw{}, false
 </span>        }
         <span class="cov8" title="1">return *prop.Door, true</span>
 }
