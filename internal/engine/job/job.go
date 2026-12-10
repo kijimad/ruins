@@ -33,8 +33,7 @@ func Sync(run func() error) Step {
 }
 
 // Async は非同期ステップを作る。最初に進めたとき専用のゴルーチンで実行し始め、以後は終わったかを確かめる。
-// 非同期ステップは、同じあいだにゲームループのゴルーチンが触るものに触らない。保存の非同期ステップは自分のバイト列だけを触り、
-// 新規開始の生成はゲームループのゴルーチンが触らないあいだのワールドを触る
+// 非同期ステップは、同じあいだにゲームループのゴルーチンが触るものに触らない
 func Async(run func() error) Step {
 	var result chan error
 	return Step{poll: func() (bool, error) {
@@ -78,6 +77,8 @@ func (j *Job) Step() (done bool, err error) {
 		return true, err
 	}
 	if stepDone {
+		// 元の配列に残ると、終えたステップが捕まえた値をジョブが消えるまで回収できない
+		j.steps[0] = Step{}
 		j.steps = j.steps[1:]
 	}
 	return len(j.steps) == 0, nil

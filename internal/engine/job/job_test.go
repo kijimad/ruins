@@ -2,8 +2,10 @@ package job
 
 import (
 	"errors"
+	"runtime"
 	"testing"
 	"time"
+	"weak"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -88,4 +90,24 @@ func TestAsync_panicしたらステップの失敗として返す(t *testing.T) 
 
 	job := New(Async(func() error { panic("boom") }))
 	require.ErrorIs(t, job.Run(), errPanicked)
+}
+
+func TestJob_Step_終えたステップが捕まえた値を手放す(t *testing.T) {
+	t.Parallel()
+
+	data := make([]byte, 1<<20)
+	held := weak.Make(&data[0])
+	job := New(
+		Sync(func() error { data[0] = 1; return nil }),
+		Sync(func() error { return nil }),
+	)
+	done, err := job.Step()
+	require.NoError(t, err)
+	require.False(t, done)
+
+	runtime.GC()
+	assert.Nil(t, held.Value())
+	done, err = job.Step()
+	require.NoError(t, err)
+	assert.True(t, done)
 }
