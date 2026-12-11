@@ -20134,12 +20134,24 @@
     [items.deployable.cubeControls]
 
 [[items]]
+  description = "An aisle floor laid on a frame of a cube. You can walk on it."
+  id = "deployable_cube_aisle"
+  material = "metal"
+  name = "Aisle Floor"
+  spriteKey = "floor_linoleum"
+  spriteSheetName = "tile"
+  value = 20
+  weight = "1 kg"
+  [items.deployable]
+    [items.deployable.floor]
+
+[[items]]
   description = "A frame for the body of a cube. Place it next to the body to make the body bigger."
   id = "cube_frame"
   material = "metal"
   name = "Cube Frame"
-  spriteKey = "floor_linoleum"
-  spriteSheetName = "tile"
+  spriteKey = "cube_frame"
+  spriteSheetName = "field"
   value = 40
   weight = "2 kg"
   [items.deployable]

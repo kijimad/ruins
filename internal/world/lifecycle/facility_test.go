@@ -309,7 +309,7 @@ func TestFacility_枠は設備として置くことも移すこともできな�
 	query.InvalidateSpatialIndex(world)
 	var placed ecs.Entity
 	for _, f := range query.BodyFacilities(world, cube) {
-		if world.Components.GridElement.Get(f).Coord == (consts.Coord[consts.Tile]{X: 8, Y: 10}) {
+		if query.IsPlacedFrame(world, f) && world.Components.GridElement.Get(f).Coord == (consts.Coord[consts.Tile]{X: 8, Y: 10}) {
 			placed = f
 		}
 	}

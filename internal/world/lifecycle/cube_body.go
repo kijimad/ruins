@@ -21,6 +21,9 @@ const defaultCubeCargoItem = "garlic_bread"
 // frameItem は車体の枠
 const frameItem = "cube_frame"
 
+// aisleItem は最初の車体の前の列に敷く通路の床の設備
+const aisleItem = "deployable_cube_aisle"
+
 // defaultCubeStorageOffset は容器を置く、操縦盤からの相対位置。最初の車体の後ろの左
 var defaultCubeStorageOffset = consts.Coord[consts.Tile]{X: -2, Y: 3}
 
@@ -50,6 +53,12 @@ func SpawnCube(world w.World, seat consts.Coord[consts.Tile]) (ecs.Entity, error
 	}
 	for _, o := range query.DefaultBodyShape() {
 		if _, err := spawnFacility(world, frameItem, seat.Add(o)); err != nil {
+			return gc.InvalidEntity, err
+		}
+	}
+	// 前の列は操縦盤と通路にする。荷台との違いは枠の上に置く物で出し、後で組み替えられるようにする
+	for _, o := range []consts.Coord[consts.Tile]{{X: -2}, {X: -1}} {
+		if _, err := spawnFacility(world, aisleItem, seat.Add(o)); err != nil {
 			return gc.InvalidEntity, err
 		}
 	}

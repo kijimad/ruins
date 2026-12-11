@@ -521,6 +521,9 @@ type CubeControls = map[string]interface{}
 // CubeCore キューブの核。使うと隣に新しいキューブが組み上がる
 type CubeCore = map[string]interface{}
 
+// CubeFloor 車体の床に敷く設備の印。値を持たない
+type CubeFloor = map[string]interface{}
+
 // CubeFrame 車体の枠の印。値を持たない
 type CubeFrame = map[string]interface{}
 
@@ -553,6 +556,9 @@ type Deployable struct {
 
 	// CubeControls 操縦盤。上に立ってキューブメニューを開き、運転を始める
 	CubeControls *CubeControls `json:"cubeControls,omitempty"`
+
+	// Floor 車体の床に敷く設備。寝かせて描き、上を歩ける
+	Floor *CubeFloor `json:"floor,omitempty"`
 
 	// Frame 車体の枠。置いたマスが車体になる
 	Frame *CubeFrame `json:"frame,omitempty"`

@@ -69,7 +69,7 @@ func TestCubeFacilityMenu_cellKindAtがマス種別を分ける(t *testing.T) {
 
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	used := base.Add(consts.Coord[consts.Tile]{X: -1, Y: 0})
+	used := base.Add(consts.Coord[consts.Tile]{X: -2, Y: 1})
 	_, err = lifecycle.PlaceFacility(world, cube, item, used)
 	require.NoError(t, err)
 	kind, facility := st.cellKindAt(world, query.NewBodyView(world, st.cube), used)
@@ -83,7 +83,7 @@ func TestCubeFacilityMenu_cursorContentがマスの内容名を返す(t *testing
 	base := world.Components.GridElement.Get(cube).Coord
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	used := base.Add(consts.Coord[consts.Tile]{X: -1, Y: 0})
+	used := base.Add(consts.Coord[consts.Tile]{X: -2, Y: 1})
 	_, err = lifecycle.PlaceFacility(world, cube, item, used)
 	require.NoError(t, err)
 
