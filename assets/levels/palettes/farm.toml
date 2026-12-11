@@ -77,9 +77,10 @@ id = "laundry"
 tile = "ground"
 id = "fence"
 
-[palette.props."v"]
+[palette.items."v"]
+itemGroup = "farm_produce"
 tile = "dirt"
-id = "crop"
+chance = 5
 
 [palette.props."q"]
 tile = "ground"
