@@ -49,12 +49,12 @@ func TestCubeFacilityMenu_cellKindAtがマス種別を分ける(t *testing.T) {
 	world, st, cube := parkedFacilityState(t)
 	base := world.Components.GridElement.Get(cube).Coord
 
-	kind, seat := st.cellKindAt(world, base)
+	kind, seat := st.cellKindAt(world, query.NewBodyView(world, st.cube), base)
 	assert.Equal(t, hud.FacilityCellUsed, kind, "キューブの位置は操縦盤のマス")
 	assert.True(t, world.Components.CubeControls.Has(seat))
 
 	empty := base.Add(consts.Coord[consts.Tile]{X: -1, Y: 1})
-	kind, _ = st.cellKindAt(world, empty)
+	kind, _ = st.cellKindAt(world, query.NewBodyView(world, st.cube), empty)
 	assert.Equal(t, hud.FacilityCellEmpty, kind)
 
 	blocked := base.Add(consts.Coord[consts.Tile]{X: -1, Y: 2})
@@ -64,7 +64,7 @@ func TestCubeFacilityMenu_cellKindAtがマス種別を分ける(t *testing.T) {
 	world.Components.Passage.Add(wall, &gc.Passage{})
 	world.Components.Visibility.Add(wall, &gc.Visibility{})
 	query.InvalidateSpatialIndex(world)
-	kind, _ = st.cellKindAt(world, blocked)
+	kind, _ = st.cellKindAt(world, query.NewBodyView(world, st.cube), blocked)
 	assert.Equal(t, hud.FacilityCellBlocked, kind)
 
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
@@ -72,7 +72,7 @@ func TestCubeFacilityMenu_cellKindAtがマス種別を分ける(t *testing.T) {
 	used := base.Add(consts.Coord[consts.Tile]{X: -1, Y: 0})
 	_, err = lifecycle.PlaceFacility(world, cube, item, used)
 	require.NoError(t, err)
-	kind, facility := st.cellKindAt(world, used)
+	kind, facility := st.cellKindAt(world, query.NewBodyView(world, st.cube), used)
 	assert.Equal(t, hud.FacilityCellUsed, kind)
 	assert.Equal(t, item, facility, "Used のとき装着されている設備を併せて返す")
 }
@@ -88,10 +88,10 @@ func TestCubeFacilityMenu_cursorContentがマスの内容名を返す(t *testing
 	require.NoError(t, err)
 
 	got := map[string]string{
-		"操縦盤": st.cursorContent(world, base),
-		"空き":  st.cursorContent(world, base.Add(consts.Coord[consts.Tile]{X: -1, Y: 1})),
-		"外":   st.cursorContent(world, base.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})),
-		"設備":  st.cursorContent(world, used),
+		"操縦盤": st.cursorContent(world, query.NewBodyView(world, st.cube), base),
+		"空き":  st.cursorContent(world, query.NewBodyView(world, st.cube), base.Add(consts.Coord[consts.Tile]{X: -1, Y: 1})),
+		"外":   st.cursorContent(world, query.NewBodyView(world, st.cube), base.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})),
+		"設備":  st.cursorContent(world, query.NewBodyView(world, st.cube), used),
 	}
 	seat, ok := query.FacilityAt(world, base)
 	require.True(t, ok)

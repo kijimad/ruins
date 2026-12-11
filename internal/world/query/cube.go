@@ -178,7 +178,7 @@ func CubeWeight(world w.World, cube ecs.Entity) consts.Milligram {
 // 総重量に比例して増える。重いほど燃費が悪化する
 func DriveFuelCost(total consts.Milligram) consts.Heat {
 	kg := int(total / consts.MilligramPerKg)
-	return consts.Heat(consts.DriveFuelBase + consts.DriveFuelPerKg*kg)
+	return consts.Heat(consts.DriveFuelBase + kg/consts.DriveFuelKgPerPoint)
 }
 
 // CubeFuelTotal はキューブに貯めた燃料ポイントを返す。キューブでなければ0。

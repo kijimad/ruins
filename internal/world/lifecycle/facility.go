@@ -17,45 +17,10 @@ var ErrCubeControlsFixed = errors.New("controls cannot be removed")
 // ErrFacilityNotEmpty は中身が残る収納の設備を戻そうとしたときのエラー
 var ErrFacilityNotEmpty = errors.New("facility storage is not empty")
 
-// FacilityCellFree は車体のマスが設備を置ける空きかを返す。車体の外のマスと、壁・キャラ・置物・アイテムが
-// 1つでもあるマスは偽。メニューを開いたプレイヤーのマスは障害物として見ない。設備画面のマス表示と
+// FacilityCellFree は車体のマスが設備を置ける空きかを返す。判定は query.BodyView.CellFree と同じで、設備画面のマス表示と
 // PlaceFacility、MoveFacility の最終ガードが同じ判定を共有する
 func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]) bool {
-	if !query.InCubeBody(world, cube, coord) {
-		return false
-	}
-	// 空間索引が未構築なら nil。その間は空きなし扱いで装着を拒否し、安全側に倒す
-	si := query.GetSpatialIndex(world)
-	if si == nil {
-		return false
-	}
-	if si.IsBlocked(coord) {
-		return false
-	}
-	// 取得失敗時は InvalidEntity になるが実キャラと一致しないので、誰も除外しないだけで安全側に倒れる
-	player, _ := query.GetPlayerEntity(world)
-	if e, ok := si.CharacterAt(coord); ok && e != player {
-		return false
-	}
-	// 空間索引は prop・アイテムを持たないので LocationOnField を走査する
-	q := query.ActiveFilter1[gc.LocationOnField](world).Query()
-	defer q.Close()
-	for q.Next() {
-		e := q.Entity()
-		if !world.Components.GridElement.Has(e) {
-			continue
-		}
-		if world.Components.GridElement.Get(e).Coord != coord {
-			continue
-		}
-		if query.IsPlacedFrame(world, e) {
-			continue
-		}
-		if world.Components.Prop.Has(e) || world.Components.Item.Has(e) {
-			return false
-		}
-	}
-	return true
+	return query.NewBodyView(world, cube).CellFree(world, coord)
 }
 
 // PlaceFacility は装着アイテムをキューブの車体の coord へ装着する。実体は削除せず、Item を外し Prop を
@@ -63,6 +28,10 @@ func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.
 func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord consts.Coord[consts.Tile]) (ecs.Entity, error) {
 	if !world.Components.Deployable.Has(item) {
 		return gc.InvalidEntity, fmt.Errorf("place facility: item is not deployable")
+	}
+	// 枠は車体の床で、置き足すのは PlaceFrame の決まりに従う
+	if world.Components.CubeFrame.Has(item) {
+		return gc.InvalidEntity, ErrFrameNotFacility
 	}
 	// 装着は設備画面がバックパックの装着アイテムから呼ぶ。他ロケーションからの経路は現状無いが、
 	// 前提を握りつぶさず error にして、将来の経路追加で総重量の再計算が漏れるのを早期に検知する
@@ -103,6 +72,10 @@ func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error
 // MoveFacility は車体の設備を同じ車体の coord のマスへ移す。操縦盤を移すと、キューブの位置も coord へ移る。キューブの位置は
 // 操縦盤のマスで、車体はそこからつながる枠として導くため。設備がその車体に無いか、マスが空いていなければ移さず error を返す
 func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord consts.Coord[consts.Tile]) error {
+	// 枠を移すと元のマスの床が抜け、車体が切れることがある
+	if world.Components.CubeFrame.Has(facility) {
+		return ErrFrameNotFacility
+	}
 	if !query.InCubeBody(world, cube, world.Components.GridElement.Get(facility).Coord) {
 		return fmt.Errorf("move facility: facility is not on the cube body")
 	}
@@ -117,6 +90,9 @@ func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord con
 	query.InvalidateSpatialIndex(world)
 	return nil
 }
+
+// ErrFrameNotFacility は枠を設備として置いたり移したりしようとしたときのエラー
+var ErrFrameNotFacility = errors.New("frame is not a facility")
 
 // ErrFrameNotPlaceable は枠を置けないマスへ置こうとしたときのエラー
 var ErrFrameNotPlaceable = errors.New("frame is not placeable here")

@@ -248,41 +248,38 @@ const cubeDeckSheet = "field"
 func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc) []r3quad {
 	var ge gc.GridElement
 	sr := gc.SpriteRender{SpriteSheetName: cubeDeckSheet}
-	cubes := activeCubeEntities(world)
-	bodies := query.BodySets(world, cubes)
-	for _, cube := range cubes {
-		body := bodies[cube]
-		front := query.FrontRow(body, query.CubeFacing(world, cube))
-		for c := range body {
-			if !projector.TileOnScreen(c, 0) {
-				continue
-			}
-			ge.Coord = c
-			tint, ok, vis := visTint(&ge)
-			if !ok {
-				continue
-			}
-			sr.SpriteKey = cubeDeckKey(c, body)
-			atlas, ux, uy, uw, uh, found := sys.spriteRect(world, &sr)
-			if !found {
-				continue
-			}
-			if front[c] {
-				tint = [3]float64{tint[0] * cabTint[0], tint[1] * cabTint[1], tint[2] * cabTint[2]}
-			}
-			xf := sys.bodyXf[c]
-			fx, fz := float64(c.X), float64(c.Y)
-			corner := func(px, pz float64) render3d.Vec {
-				x, z := xf.apply(px, pz)
-				return render3d.At(x, 0, z)
-			}
-			start := len(quads)
-			sys.addQuad(&quads, corner(fx, fz), corner(fx+1, fz), corner(fx+1, fz+1), corner(fx, fz+1), atlas, ux, uy, uw, uh, tint)
-			quads[len(quads)-1].depth = rawschema.SpriteDepthRug.Rank()
-			quads[len(quads)-1].layer = quadLayerVehicle
-			if !vis {
-				markRemembered(quads[start:])
-			}
+	onBody := func(c consts.Coord[consts.Tile]) bool {
+		_, ok := sys.bodyXf[c]
+		return ok
+	}
+	for c, xf := range sys.bodyXf {
+		if !projector.TileOnScreen(c, 0) {
+			continue
+		}
+		ge.Coord = c
+		tint, ok, vis := visTint(&ge)
+		if !ok {
+			continue
+		}
+		sr.SpriteKey = cubeDeckKey(c, onBody)
+		atlas, ux, uy, uw, uh, found := sys.spriteRect(world, &sr)
+		if !found {
+			continue
+		}
+		if xf.front {
+			tint = [3]float64{tint[0] * cabTint[0], tint[1] * cabTint[1], tint[2] * cabTint[2]}
+		}
+		fx, fz := float64(c.X), float64(c.Y)
+		corner := func(px, pz float64) render3d.Vec {
+			x, z := xf.apply(px, pz)
+			return render3d.At(x, 0, z)
+		}
+		start := len(quads)
+		sys.addQuad(&quads, corner(fx, fz), corner(fx+1, fz), corner(fx+1, fz+1), corner(fx, fz+1), atlas, ux, uy, uw, uh, tint)
+		quads[len(quads)-1].depth = rawschema.SpriteDepthRug.Rank()
+		quads[len(quads)-1].layer = quadLayerVehicle
+		if !vis {
+			markRemembered(quads[start:])
 		}
 	}
 	return quads
@@ -310,18 +307,18 @@ const (
 )
 
 // cubeDeckKey は車体のマス c に敷く甲板の絵のキーを返す。上下左右に車体のマスが無い側を縁にする
-func cubeDeckKey(c consts.Coord[consts.Tile], body query.TileSet) string {
+func cubeDeckKey(c consts.Coord[consts.Tile], body func(consts.Coord[consts.Tile]) bool) string {
 	row, col := 1, 1
 	switch {
-	case !body[c.Add(consts.Coord[consts.Tile]{Y: -1})]:
+	case !body(c.Add(consts.Coord[consts.Tile]{Y: -1})):
 		row = 0
-	case !body[c.Add(consts.Coord[consts.Tile]{Y: 1})]:
+	case !body(c.Add(consts.Coord[consts.Tile]{Y: 1})):
 		row = 2
 	}
 	switch {
-	case !body[c.Add(consts.Coord[consts.Tile]{X: -1})]:
+	case !body(c.Add(consts.Coord[consts.Tile]{X: -1})):
 		col = 0
-	case !body[c.Add(consts.Coord[consts.Tile]{X: 1})]:
+	case !body(c.Add(consts.Coord[consts.Tile]{X: 1})):
 		col = 2
 	}
 	return cubeDeckKeys[row][col]

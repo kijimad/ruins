@@ -116,7 +116,7 @@ func (st *CubeFacilityMenuState) moveCursor(world w.World, dx consts.Tile, dy co
 func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.World], error) {
 	base := world.Components.GridElement.Get(st.cube).Coord
 	coord := base.Add(st.cursor)
-	kind, facility := st.cellKindAt(world, coord)
+	kind, facility := st.cellKindAt(world, query.NewBodyView(world, st.cube), coord)
 	if st.moving != gc.InvalidEntity {
 		if kind == hud.FacilityCellEmpty {
 			if err := lifecycle.MoveFacility(world, st.cube, st.moving, coord); err != nil {
@@ -212,17 +212,17 @@ func (st *CubeFacilityMenuState) removeAt(world w.World, coord consts.Coord[cons
 }
 
 // cellKindAt は coord のマスの見た目種別と、Used のとき装着されている設備を返す。装着でない prop や壁は障害物。
-func (st *CubeFacilityMenuState) cellKindAt(world w.World, coord consts.Coord[consts.Tile]) (hud.FacilityCellKind, ecs.Entity) {
-	if !query.InCubeBody(world, st.cube, coord) {
-		if query.CanAddFrame(world, st.cube, coord) {
+func (st *CubeFacilityMenuState) cellKindAt(world w.World, v query.BodyView, coord consts.Coord[consts.Tile]) (hud.FacilityCellKind, ecs.Entity) {
+	if !v.InBody(coord) {
+		if v.CanAddFrame(world, coord) {
 			return hud.FacilityCellAddable, ecs.Entity{}
 		}
 		return hud.FacilityCellOutside, ecs.Entity{}
 	}
-	if e, ok := query.FacilityAt(world, coord); ok {
+	if e, ok := v.FacilityAt(coord); ok {
 		return hud.FacilityCellUsed, e
 	}
-	if lifecycle.FacilityCellFree(world, st.cube, coord) {
+	if v.CellFree(world, coord) {
 		return hud.FacilityCellEmpty, ecs.Entity{}
 	}
 	return hud.FacilityCellBlocked, ecs.Entity{}
@@ -235,30 +235,30 @@ func (st *CubeFacilityMenuState) Draw(world w.World, screen *ebiten.Image) error
 	cols := int(hi.X-lo.X) + 1
 	rows := int(hi.Y-lo.Y) + 1
 
-	// マスごとに cellKindAt が LocationOnField を走査するが、車体は小さくメニュー1画面の描画なので
-	// 事前のセット化はせず許容する
+	// 物の走査は写しを作る1回で済ませ、マスごとの判定は写しを引くだけにする
+	view := query.NewBodyView(world, st.cube)
 	cells := make([]hud.FacilityCell, 0, cols*rows)
 	for row := range rows {
 		for col := range cols {
 			coord := lo.Add(consts.Coord[consts.Tile]{X: consts.Tile(col), Y: consts.Tile(row)})
-			kind, facility := st.cellKindAt(world, coord)
+			kind, facility := st.cellKindAt(world, view, coord)
 			cells = append(cells, hud.FacilityCell{Kind: kind, Icon: st.iconFor(world, kind, facility)})
 		}
 	}
 
-	view := hud.FacilityGridView{
+	grid := hud.FacilityGridView{
 		Cols:      cols,
 		Rows:      rows,
 		Cells:     cells,
 		CursorCol: int(base.X + st.cursor.X - lo.X),
 		CursorRow: int(base.Y + st.cursor.Y - lo.Y),
 		Title:     query.T(world, "Facility"),
-		Content:   st.cursorContent(world, base.Add(st.cursor)),
+		Content:   st.cursorContent(world, view, base.Add(st.cursor)),
 		Footer:    keybind.HelpHint(query.Translator(world)),
 	}
 
 	f := frameOf(world)
-	hud.DrawFacilityGrid(uicore.NewEbitenCanvas(screen), menuframe.WindowRect(f), f.UI.Text.BodyFace, view)
+	hud.DrawFacilityGrid(uicore.NewEbitenCanvas(screen), menuframe.WindowRect(f), f.UI.Text.BodyFace, grid)
 	return nil
 }
 
@@ -273,11 +273,11 @@ func (st *CubeFacilityMenuState) iconFor(world w.World, kind hud.FacilityCellKin
 }
 
 // cursorContent はカーソルのマスの内容名を返す
-func (st *CubeFacilityMenuState) cursorContent(world w.World, coord consts.Coord[consts.Tile]) string {
+func (st *CubeFacilityMenuState) cursorContent(world w.World, v query.BodyView, coord consts.Coord[consts.Tile]) string {
 	if st.moving != gc.InvalidEntity {
 		return query.T(world, "Choose where to move the controls")
 	}
-	kind, facility := st.cellKindAt(world, coord)
+	kind, facility := st.cellKindAt(world, v, coord)
 	switch kind {
 	case hud.FacilityCellUsed:
 		return query.GetEntityName(facility, world)

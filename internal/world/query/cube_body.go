@@ -167,7 +167,11 @@ func BodyFacilities(world w.World, cube ecs.Entity) []ecs.Entity {
 // otherBodies は self 以外のキューブの車体のマスと、その上下左右の隣のマスを合わせて返す。車体は位置から導くので、
 // 2つの車体が隣り合うと枠がつながって1つの車体になってしまう。隣も含めて避ければ、車体どうしは必ず1マス離れる
 func otherBodies(world w.World, self ecs.Entity) TileSet {
-	frames := frameTiles(world)
+	return otherBodiesIn(world, frameTiles(world), self)
+}
+
+// otherBodiesIn は otherBodies を、先に集めた枠のマス frames から求める
+func otherBodiesIn(world w.World, frames TileSet, self ecs.Entity) TileSet {
 	out := TileSet{}
 	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
 	for q.Next() {
@@ -286,30 +290,97 @@ func FacilityCube(world w.World, facility ecs.Entity) (ecs.Entity, bool) {
 	return gc.InvalidEntity, false
 }
 
-// CanAddFrame は cube の車体に、coord へ枠を置き足せるかを返す。車体の上下左右の隣で、置物も落ちている物も無く、運転と
-// 同じ判定で入れて、他のキューブの車体と重ならず、枠の数が上限に届いていないときだけ置ける。物の扱いは車体を新しく置く
+// BodyView は1つの車体のまわりを1回の走査で集めた写し。設備画面のようにマスごとに何度も判定するときに、
+// 判定ごとに全ての物を走査し直さない。世界を変えたら作り直す
+type BodyView struct {
+	cube    ecs.Entity
+	body    TileSet
+	others  TileSet
+	frames  TileSet
+	objects TileSet
+	// facilities は車体と一緒に動く設備のマス。枠は含めない
+	facilities map[consts.Coord[consts.Tile]]ecs.Entity
+}
+
+// NewBodyView は cube の車体のまわりの写しを作る
+func NewBodyView(world w.World, cube ecs.Entity) BodyView {
+	v := BodyView{cube: cube, frames: TileSet{}, objects: TileSet{}, facilities: map[consts.Coord[consts.Tile]]ecs.Entity{}}
+	q := ActiveFilter2[gc.LocationOnField, gc.GridElement](world).Query()
+	for q.Next() {
+		e := q.Entity()
+		_, g := q.Get()
+		switch {
+		case IsPlacedFrame(world, e):
+			v.frames[g.Coord] = true
+		case isFieldObject(world, e):
+			v.objects[g.Coord] = true
+			if world.Components.Deployable.Has(e) && world.Components.Prop.Has(e) {
+				v.facilities[g.Coord] = e
+			}
+		}
+	}
+	if world.Components.GridElement.Has(cube) {
+		v.body = connectedFrom(v.frames, world.Components.GridElement.Get(cube).Coord, nil)
+	} else {
+		v.body = TileSet{}
+	}
+	v.others = otherBodiesIn(world, v.frames, cube)
+	return v
+}
+
+// InBody は coord が車体のマスかを返す
+func (v BodyView) InBody(coord consts.Coord[consts.Tile]) bool {
+	return v.body[coord]
+}
+
+// FacilityAt は車体の coord に置いた設備を返す。枠は設備として返さない
+func (v BodyView) FacilityAt(coord consts.Coord[consts.Tile]) (ecs.Entity, bool) {
+	if !v.body[coord] {
+		return gc.InvalidEntity, false
+	}
+	e, ok := v.facilities[coord]
+	return e, ok
+}
+
+// CanAddFrame は coord へ枠を置き足せるかを返す。車体の上下左右の隣で、置物も落ちている物も無く、運転と同じ判定で
+// 入れて、他のキューブの車体と重ならず、枠の数が上限に届いていないときだけ置ける。物の扱いは車体を新しく置く
 // FindBodySpace と同じにする
-func CanAddFrame(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]) bool {
-	set := BodySet(world, cube)
-	if set[coord] || len(set) >= CubeFrameMax {
+func (v BodyView) CanAddFrame(world w.World, coord consts.Coord[consts.Tile]) bool {
+	if v.body[coord] || len(v.body) >= CubeFrameMax || v.objects[coord] || v.frames[coord] || v.others[coord] {
 		return false
 	}
 	adjacent := false
 	for _, d := range fourNeighbors {
-		if set[coord.Add(d)] {
+		if v.body[coord.Add(d)] {
 			adjacent = true
 		}
 	}
-	if !adjacent {
+	player, _ := GetPlayerEntity(world)
+	return adjacent && CanMoveTo(world, coord, coord, player)
+}
+
+// CellFree は車体の coord が設備を置ける空きかを返す。車体の外のマスと、壁、キャラ、置物、アイテムが1つでもあるマスは
+// 偽。置いた枠は車体の床なので物として見ない。メニューを開いたプレイヤーのマスは障害物として見ない
+func (v BodyView) CellFree(world w.World, coord consts.Coord[consts.Tile]) bool {
+	if !v.body[coord] || v.objects[coord] {
 		return false
 	}
-	for _, e := range GetEntitiesAt(world, coord.X, coord.Y) {
-		if world.Components.LocationOnField.Has(e) && isFieldObject(world, e) {
-			return false
-		}
+	// 空間索引が未構築なら nil。その間は空きなし扱いで装着を拒否し、安全側に倒す
+	si := GetSpatialIndex(world)
+	if si == nil || si.IsBlocked(coord) {
+		return false
 	}
+	// 取得失敗時は InvalidEntity になるが実キャラと一致しないので、誰も除外しないだけで安全側に倒れる
 	player, _ := GetPlayerEntity(world)
-	return CanMoveTo(world, coord, coord, player) && !otherBodies(world, cube)[coord]
+	if e, ok := si.CharacterAt(coord); ok && e != player {
+		return false
+	}
+	return true
+}
+
+// CanAddFrame は cube の車体に、coord へ枠を置き足せるかを返す。判定は BodyView.CanAddFrame と同じ
+func CanAddFrame(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]) bool {
+	return NewBodyView(world, cube).CanAddFrame(world, coord)
 }
 
 // CanRemoveFrame は cube の車体から coord の枠を外せるかを返す。操縦盤のマス、上に設備があるマス、外すと車体が2つに

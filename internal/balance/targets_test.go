@@ -67,7 +67,8 @@ func TestBaselineSnapshot_物流(t *testing.T) {
 	defs, err := raw.NewMaterialDefs(loadTestMaster(t))
 	require.NoError(t, err)
 	assert.InDelta(t, 600, DriveRangeTiles(consts.CubeFuelCapacityBase, 0), 1, "満タンで積荷0の航続")
-	assert.InDelta(t, 120, DriveRangeTiles(consts.CubeFuelCapacityBase, 20*consts.MilligramPerKg), 1, "満タンで積荷20kgの航続")
+	assert.InDelta(t, 375, DriveRangeTiles(consts.CubeFuelCapacityBase, 39*consts.MilligramPerKg), 1, "満タンで既定の車体の重さ39kgの航続")
+	assert.InDelta(t, 51, DriveRangeTiles(consts.CubeFuelCapacityBase, 539*consts.MilligramPerKg), 1, "満タンで既定の車体に積載の上限500kgを積んだ航続")
 	assert.Equal(t, 5000, FuelBurnTurns(defs, "oil", 10), "oil 10kg の燃焼ターン")
 	assert.Equal(t, 1000, FuelBurnTurns(defs, "wood", 10), "wood 10kg の燃焼ターン")
 }

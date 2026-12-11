@@ -20141,7 +20141,7 @@
   spriteKey = "cube_deck_cc"
   spriteSheetName = "field"
   value = 40
-  weight = "6 kg"
+  weight = "2 kg"
   [items.deployable]
     [items.deployable.frame]
 

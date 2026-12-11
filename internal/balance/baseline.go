@@ -210,7 +210,7 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, 
 
 	// 物流
 	fmt.Fprintf(&b, "## 物流（燃料・重量・航続）\n\n")
-	fmt.Fprintf(&b, "**概要**: キューブをどれだけ運転できるか。1歩の燃費は基準%d+積載1kgごとに%dで、積むほど悪化する。\n", consts.DriveFuelBase, consts.DriveFuelPerKg)
+	fmt.Fprintf(&b, "**概要**: キューブをどれだけ運転できるか。1歩の燃費は基準%d+総重量%dkgごとに1で、積むほど悪化する。\n", consts.DriveFuelBase, consts.DriveFuelKgPerPoint)
 	fmt.Fprintf(&b, "燃料はくべた時点で燃料ポイントになり重量を持たない。燃料タンクの基準容量は%dで、新規開始時は満タン。積載容量は%dkg。\n\n", consts.CubeFuelCapacityBase, consts.CubeWeightCapacityKg)
 	var fuelCostRows [][]string
 	for _, kg := range []int{0, 100, 250, 500} {

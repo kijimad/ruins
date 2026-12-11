@@ -296,3 +296,28 @@ func TestFrame_置いた枠の上に落とした枠のアイテムは外す対�
 		world.Components.LocationOnField.Has(dropped),
 	}, "外れるのは置いた枠で、落とした枠のアイテムは床に残る")
 }
+
+func TestFacility_枠は設備として置くことも移すこともできない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	cube, err := SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
+	item, err := SpawnItemInBackpack(world, "cube_frame", 1, player)
+	require.NoError(t, err)
+	query.InvalidateSpatialIndex(world)
+	var placed ecs.Entity
+	for _, f := range query.BodyFacilities(world, cube) {
+		if world.Components.GridElement.Get(f).Coord == (consts.Coord[consts.Tile]{X: 8, Y: 10}) {
+			placed = f
+		}
+	}
+	require.True(t, world.ECS.Alive(placed))
+
+	_, placeErr := PlaceFacility(world, cube, item, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	moveErr := MoveFacility(world, cube, placed, consts.Coord[consts.Tile]{X: 9, Y: 11})
+
+	require.ErrorIs(t, placeErr, ErrFrameNotFacility)
+	require.ErrorIs(t, moveErr, ErrFrameNotFacility)
+}

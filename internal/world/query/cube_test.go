@@ -23,8 +23,9 @@ func TestDriveFuelCost(t *testing.T) {
 		want  consts.Heat
 	}{
 		{"空のキューブは基準燃料だけかかる", 0, consts.DriveFuelBase},
-		{"総重量3kgで基準に3kgぶん加算される", consts.Milligram(3 * consts.MilligramPerKg), consts.DriveFuelBase + 3*consts.DriveFuelPerKg},
-		{"総重量10kgで基準に10kgぶん加算される", consts.Milligram(10 * consts.MilligramPerKg), consts.DriveFuelBase + 10*consts.DriveFuelPerKg},
+		{"10kgに届かない重さは加算されない", consts.Milligram(9 * consts.MilligramPerKg), consts.DriveFuelBase},
+		{"総重量10kgで基準に1加算される", consts.Milligram(10 * consts.MilligramPerKg), consts.DriveFuelBase + 1},
+		{"総重量95kgで基準に9加算される", consts.Milligram(95 * consts.MilligramPerKg), consts.DriveFuelBase + 9},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

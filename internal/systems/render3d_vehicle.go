@@ -3,15 +3,20 @@ package systems
 import (
 	"math"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
 
-// bodyXform は車体の上の物を、乗り物と一緒に回して描くための中心と角度
+// bodyXform は車体のマスを描くための、そのキューブの回す中心と角度と、マスの性質
 type bodyXform struct {
 	cx, cz, sin, cos float64
+	// front は運転台の列のマスか
+	front bool
+	// facility は車体と一緒に回る設備が置かれたマスか
+	facility bool
 }
 
 // apply は点 (px, pz) を車体の中心の周りに回す
@@ -28,7 +33,8 @@ func facingAngle(f consts.Coord[consts.Tile]) float64 {
 	return math.Atan2(float64(f.X), -float64(f.Y))
 }
 
-// cubeBodyXforms は車体の各マスから、そのキューブの回し方を引く表を返す。回す中心は操縦盤のマスの中心
+// cubeBodyXforms は車体の各マスから、そのキューブの回し方を引く表を返す。回す中心は操縦盤のマスの中心。甲板と上の物と
+// 印は、1フレームに1回作るこの表だけを引く
 func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts.Tile]]bodyXform {
 	if sys.cubeAngles == nil {
 		sys.cubeAngles = map[ecs.Entity]float64{}
@@ -55,8 +61,18 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 		// 描く位置は論理のマスなので、見た目と論理の向きの差だけ回す
 		off := math.Remainder(a-logical, 2*math.Pi)
 		x := bodyXform{cx: float64(g.X) + 0.5, cz: float64(g.Y) + 0.5, sin: math.Sin(off), cos: math.Cos(off)}
+		front := query.FrontRow(body, query.CubeFacing(world, cube))
 		for t := range body {
+			x.front = front[t]
 			out[t] = x
+		}
+	}
+	q := query.ActiveFilter3[gc.Deployable, gc.Prop, gc.GridElement](world).Query()
+	for q.Next() {
+		_, _, g := q.Get()
+		if xf, ok := out[g.Coord]; ok && !world.Components.CubeFrame.Has(q.Entity()) {
+			xf.facility = true
+			out[g.Coord] = xf
 		}
 	}
 	// 帯の南端で消えたキューブの角度を残さない

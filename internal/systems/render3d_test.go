@@ -175,7 +175,7 @@ func TestCubeDeckKey_上下左右の枠で9つの絵を選ぶ(t *testing.T) {
 	got := make([]string, 0, 9)
 	for y := range consts.Tile(3) {
 		for x := range consts.Tile(3) {
-			got = append(got, cubeDeckKey(consts.Coord[consts.Tile]{X: x, Y: y}, body))
+			got = append(got, cubeDeckKey(consts.Coord[consts.Tile]{X: x, Y: y}, func(c consts.Coord[consts.Tile]) bool { return body[c] }))
 		}
 	}
 	assert.Equal(t, []string{
@@ -209,7 +209,9 @@ func TestCollectCubeDecks(t *testing.T) {
 		_, err := lifecycle.SpawnCube(world, center)
 		require.NoError(t, err)
 
-		quads := (&Render3DSystem{}).collectCubeDecks(world, nil, projector, visible)
+		sys := &Render3DSystem{}
+		sys.bodyXf = sys.cubeBodyXforms(world)
+		quads := sys.collectCubeDecks(world, nil, projector, visible)
 
 		require.Len(t, quads, 12, "最初の車体は幅3×長さ4")
 		for _, q := range quads {
@@ -225,7 +227,9 @@ func TestCollectCubeDecks(t *testing.T) {
 		_, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: center.X + 500, Y: center.Y + 500})
 		require.NoError(t, err)
 
-		assert.Empty(t, (&Render3DSystem{}).collectCubeDecks(world, nil, projector, visible))
+		sys := &Render3DSystem{}
+		sys.bodyXf = sys.cubeBodyXforms(world)
+		assert.Empty(t, sys.collectCubeDecks(world, nil, projector, visible))
 	})
 }
 
