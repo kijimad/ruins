@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/kijimaD/ruins/internal/activity"
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/job"
 	es "github.com/kijimaD/ruins/internal/engine/states"
@@ -99,7 +100,14 @@ func newGameState(world w.World) es.StateFactory[w.World] {
 	driver := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
 		RunSeed: world.Resources.Config.RNG.Uint64(),
 	})
-	generate := job.Async(func() error { return driver.Start(world) })
+	generate := job.Async(func() error {
+		if err := driver.Start(world); err != nil {
+			return err
+		}
+		// 地上の新規ゲームは雪で始める
+		query.GetWeather(world).Current = gc.WeatherSnow
+		return nil
+	})
 	return NewJobState("Generating world", job.New(generate), func(err error) (es.Transition[w.World], error) {
 		if err != nil {
 			return failedToMainMenu(logger.CategoryWorld, "failed to generate world", err, "Could not generate the world."), nil

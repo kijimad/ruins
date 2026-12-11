@@ -64,16 +64,6 @@ func TestInitWorld_SingletonEntity(t *testing.T) {
 	assert.True(t, w.Components.SpatialIndex.Has(singleton))
 }
 
-func TestInitWorld_開始の天候は雪(t *testing.T) {
-	t.Parallel()
-	gameComponents := &gc.Components{}
-	w, err := InitWorld(gameComponents, newTestConfig())
-	require.NoError(t, err)
-
-	weather := w.Components.Weather.Get(w.Resources.SingletonEntity)
-	assert.Equal(t, gc.Weather{Current: gc.WeatherSnow, UntilTurn: gc.InitialWeatherSpellTurns}, *weather)
-}
-
 // TestWorld_ResetForNewGame は新しいゲームを始める前の後片付けを固定する。
 // 前のゲームの実体が消え、シングルトンが作り直されて参照が新しい実体を指す
 func TestWorld_ResetForNewGame(t *testing.T) {

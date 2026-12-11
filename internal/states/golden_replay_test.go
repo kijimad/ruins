@@ -48,8 +48,7 @@ type replayStep struct {
 // 別名で残しても、資産が増えて README のギャラリーが重複するだけで検出力は上がらない
 // overworldAtTurn は指定した経過ターンのオーバーワールド実画面を撮るビルド関数を返す。
 // 時間帯ごとの日照と色味を狙って GameTime を差し替える。GameTime は world 生成時に1度だけ
-// 初期化され、新規ゲームでリセットされないので、ここで設定した値が描画に効く。天候は既定の雪でなく
-// 粒も霞も無い曇りにし、日照と色味だけを見る。天候を変えて撮るときは呼んだあとで上書きする
+// 初期化され、新規ゲームでリセットされないので、ここで設定した値が描画に効く。
 func overworldAtTurn(turns consts.Turn) func(world w.World) ([]es.State[w.World], error) {
 	return func(world w.World) ([]es.State[w.World], error) {
 		s, err := gs.NewOverworldState(
@@ -60,7 +59,6 @@ func overworldAtTurn(turns consts.Turn) func(world w.World) ([]es.State[w.World]
 		if gt := query.GetGameTime(world); gt != nil {
 			gt.TotalTurns = turns
 		}
-		query.GetWeather(world).Current = gc.WeatherCloudy
 		return []es.State[w.World]{s}, err
 	}
 }
@@ -604,9 +602,8 @@ var goldenCases = []struct {
 	{
 		name: "Overworld_Rain",
 		build: func(world w.World) ([]es.State[w.World], error) {
-			states, err := overworldAtTurn(625)(world)
 			query.GetWeather(world).Current = gc.WeatherRain
-			return states, err
+			return overworldAtTurn(625)(world)
 		},
 		steps: []replayStep{{shot: true}},
 	},
@@ -614,9 +611,8 @@ var goldenCases = []struct {
 	{
 		name: "Overworld_Thunderstorm",
 		build: func(world w.World) ([]es.State[w.World], error) {
-			states, err := overworldAtTurn(625)(world)
 			query.GetWeather(world).Current = gc.WeatherThunderstorm
-			return states, err
+			return overworldAtTurn(625)(world)
 		},
 		steps: []replayStep{{shot: true}},
 	},
@@ -624,9 +620,8 @@ var goldenCases = []struct {
 	{
 		name: "Overworld_Snow",
 		build: func(world w.World) ([]es.State[w.World], error) {
-			states, err := overworldAtTurn(625)(world)
 			query.GetWeather(world).Current = gc.WeatherSnow
-			return states, err
+			return overworldAtTurn(625)(world)
 		},
 		steps: []replayStep{{shot: true}},
 	},
@@ -634,9 +629,8 @@ var goldenCases = []struct {
 	{
 		name: "Overworld_Blizzard",
 		build: func(world w.World) ([]es.State[w.World], error) {
-			states, err := overworldAtTurn(625)(world)
 			query.GetWeather(world).Current = gc.WeatherBlizzard
-			return states, err
+			return overworldAtTurn(625)(world)
 		},
 		steps: []replayStep{{shot: true}},
 	},
@@ -644,9 +638,8 @@ var goldenCases = []struct {
 	{
 		name: "Overworld_Blizzard_Night",
 		build: func(world w.World) ([]es.State[w.World], error) {
-			states, err := overworldAtTurn(1125)(world)
 			query.GetWeather(world).Current = gc.WeatherBlizzard
-			return states, err
+			return overworldAtTurn(1125)(world)
 		},
 		steps: []replayStep{{shot: true}},
 	},

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -144,4 +145,5 @@ func TestNewGameState_非同期ステップで世界を生成してから地上�
 	_, err = query.GetPlayerEntity(world)
 	require.NoError(t, err, "生成した地上にプレイヤーが居る")
 	assert.True(t, query.IsOnOverworld(world))
+	assert.Equal(t, gc.WeatherSnow, query.GetWeather(world).Current, "地上の新規ゲームは雪で始まる")
 }
