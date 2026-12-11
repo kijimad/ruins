@@ -1884,6 +1884,12 @@ msgstr "ベッドランプ"
 msgid "Bench"
 msgstr "ベンチ"
 
+msgid "Booth Seat"
+msgstr "長椅子のシート"
+
+msgid "Waiting Bench"
+msgstr "待合の長椅子"
+
 msgid "Bonfire"
 msgstr "焚き火"
 

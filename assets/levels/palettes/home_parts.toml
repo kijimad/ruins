@@ -107,7 +107,7 @@ id = "shoe_cabinet"
 
 [palette.props."J"]
 tile = "floor_wood"
-id = "bench"
+id = "waiting_bench"
 
 [palette.props."K"]
 tile = "floor_linoleum"

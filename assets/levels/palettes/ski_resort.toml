@@ -193,7 +193,7 @@ id = "clothes_pile"
 
 [palette.props."j"]
 tile = "floor_wood"
-id = "bench"
+id = "booth_seat"
 
 [palette.props."A"]
 tile = "floor_tile"

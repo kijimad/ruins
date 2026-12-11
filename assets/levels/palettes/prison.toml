@@ -141,7 +141,7 @@ chance = 40
 
 [palette.props."j"]
 tile = "floor_concrete"
-id = "bench"
+id = "waiting_bench"
 
 [palette.props."r"]
 tile = "floor_concrete"

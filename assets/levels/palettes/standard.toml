@@ -50,7 +50,7 @@ id = 'crate'
 tile = 'floor'
 
 [palette.props.b]
-id = 'bench'
+id = 'waiting_bench'
 tile = 'floor'
 
 [palette.props.e]

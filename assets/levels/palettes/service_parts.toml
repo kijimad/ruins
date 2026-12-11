@@ -161,7 +161,7 @@ id = "vaulting_box"
 
 [palette.props."e"]
 tile = "floor_wood"
-id = "bench"
+id = "booth_seat"
 
 [palette.props."B"]
 tile = "floor_wood"

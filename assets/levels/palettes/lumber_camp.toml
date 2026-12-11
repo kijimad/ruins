@@ -210,7 +210,7 @@ lootTable = "house_closet"
 
 [palette.props."u"]
 tile = "floor_wood"
-id = "bench"
+id = "booth_seat"
 
 [palette.props."U"]
 tile = "floor_concrete"

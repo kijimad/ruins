@@ -49,7 +49,7 @@ id = "vaulting_box"
 
 [palette.props."e"]
 tile = "floor_wood"
-id = "bench"
+id = "waiting_bench"
 
 [palette.props."n"]
 tile = "dirt_orange"
@@ -144,7 +144,7 @@ id = "reception_counter"
 
 [palette.props."b"]
 tile = "floor_linoleum"
-id = "bench"
+id = "waiting_bench"
 
 [palette.props."F"]
 tile = "dirt_orange"
