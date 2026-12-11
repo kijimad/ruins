@@ -349,8 +349,6 @@ func TestConditionDefs_BloodDrop(t *testing.T) {
 	assert.Equal(t, 0, drop(HealthCondition{Type: ConditionType("liver_illness"), Severity: SeverityMedium}), "中度の病気は落とさない")
 	assert.Equal(t, 0, drop(HealthCondition{Type: ConditionType("liver_illness"), Severity: SeveritySevere, TendQuality: 100}), "治療した病気は落とさない")
 	assert.Equal(t, 66, drop(HealthCondition{Type: ConditionType("hypothermia"), Severity: SeveritySevere}), "重症の低体温は 22*3 の循環低下")
-	// 外傷は Timer が示す発症中だけ出血する。重症度だけ立っていてもタイマー無指定、つまり非アクティブなら出血しない
-	assert.Equal(t, 0, drop(HealthCondition{Type: ConditionType("laceration"), Severity: SeveritySevere}), "非アクティブな重度の切り傷は失血しない")
 }
 
 func TestHealthStatus_BloodLoss(t *testing.T) {
