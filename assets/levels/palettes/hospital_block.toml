@@ -33,7 +33,7 @@ id = "chair"
 
 [palette.props."n"]
 tile = "floor_linoleum"
-id = "bench"
+id = "waiting_bench"
 
 [palette.props."b"]
 tile = "floor_linoleum"

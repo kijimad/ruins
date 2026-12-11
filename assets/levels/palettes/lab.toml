@@ -22,7 +22,7 @@ id = "reception_counter"
 
 [palette.props."n"]
 tile = "floor_tile"
-id = "bench"
+id = "waiting_bench"
 
 [palette.props."P"]
 tile = "floor_tile"
