@@ -60,6 +60,10 @@ func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error
 	if world.Components.CubeControls.Has(facility) {
 		return ErrCubeControlsFixed
 	}
+	// 枠を外すのは、車体が分かれないかを確かめる RemoveFrame の決まりに従う
+	if world.Components.CubeFrame.Has(facility) {
+		return ErrFrameNotFacility
+	}
 	if len(query.GetStorageItems(world, facility)) > 0 {
 		return ErrFacilityNotEmpty
 	}

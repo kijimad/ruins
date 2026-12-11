@@ -1,6 +1,7 @@
 package states
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -202,8 +203,11 @@ func (st *CubeFacilityMenuState) removeAt(world w.World, coord consts.Coord[cons
 	if err != nil {
 		return es.Transition[w.World]{}, err
 	}
-	// FacilityAt が Deployable を保証するので、ここへ来る err は収納非空のみ。他種別が増えたら文言を分ける
+	// 操縦盤は移す枝へ、枠は FacilityAt が飛ばすので、ここへ来る設備で戻せないのは中身の残る収納だけ
 	if err := lifecycle.RemoveFacility(world, prop, player); err != nil {
+		if !errors.Is(err, lifecycle.ErrFacilityNotEmpty) {
+			return es.Transition[w.World]{}, err
+		}
 		gamelog.New(query.GetGameLog(world)).
 			Markup(query.T(world, "Cannot remove: empty its contents first.")).
 			Log()

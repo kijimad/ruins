@@ -95,7 +95,8 @@ func (db *DriveBehavior) Canceled(_ *gc.Activity, _ ecs.Entity, _ w.World) error
 // checkDrive は運転の1歩ができるかを確かめ、払う燃料を返す。できなければ、プレイヤーに理由を見せる UserError を返す。
 // 運転の1歩はプレイヤーを車体と同じだけ動かすので、操縦盤から外れていると検査していないマスへ移してしまう。そのときは動かさない
 func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
-	if !world.ECS.Alive(p.Cube) || !world.Components.Cube.Has(p.Cube) {
+	// 停めたキューブは Deployed を持つ。運転していないキューブは動かさない
+	if !world.ECS.Alive(p.Cube) || !world.Components.Cube.Has(p.Cube) || world.Components.Deployed.Has(p.Cube) {
 		return 0, ErrMoveTargetInvalid
 	}
 	if !query.PlayerOnCubeControls(world, p.Cube) {

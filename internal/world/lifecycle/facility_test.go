@@ -297,7 +297,7 @@ func TestFrame_置いた枠の上に落とした枠のアイテムは外す対�
 	}, "外れるのは置いた枠で、落とした枠のアイテムは床に残る")
 }
 
-func TestFacility_枠は設備として置くことも移すこともできない(t *testing.T) {
+func TestFacility_枠は設備として置くことも移すことも戻すこともできない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	player, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -317,7 +317,9 @@ func TestFacility_枠は設備として置くことも移すこともできな�
 
 	_, placeErr := PlaceFacility(world, cube, item, consts.Coord[consts.Tile]{X: 9, Y: 11})
 	moveErr := MoveFacility(world, cube, placed, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	removeErr := RemoveFacility(world, placed, player)
 
 	require.ErrorIs(t, placeErr, ErrFrameNotFacility)
 	require.ErrorIs(t, moveErr, ErrFrameNotFacility)
+	require.ErrorIs(t, removeErr, ErrFrameNotFacility)
 }

@@ -257,3 +257,18 @@ func TestExecuteMoveAction_向き直った先が塞がっていれば回らず�
 	assert.Equal(t, fuel, query.CubeFuelTotal(world, cube))
 	assert.Equal(t, []string{query.T(world, "The cube cannot move that way.")}, query.GetGameLog(world).GetHistory())
 }
+
+func TestDriveCube_停めたキューブは動かさない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	_, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	query.InvalidateSpatialIndex(world)
+
+	moved := DriveCube(world, cube, consts.Coord[consts.Tile]{Y: -1})
+
+	assert.Equal(t, []any{false, center}, []any{moved, world.Components.GridElement.Get(cube).Coord}, "操縦盤の上にいても、運転を始めていなければ動かない")
+}
