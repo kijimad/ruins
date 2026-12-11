@@ -75,7 +75,7 @@ func (world World) InitSingleton() {
 	world.Components.HandSelection.Add(singleton, &gc.HandSelection{Slot: gc.SlotHand1})
 	world.Components.GameTime.Add(singleton, &gc.GameTime{})
 	// 雪で始め、InitialWeatherSpellTurns だけ続けてから WeatherSystem が遷移を始める。
-	// turn0 で即ロールすると開始直後に荒天になりうるので固定長の立ち上がりにする
+	// turn0 で即ロールすると開始直後に吹雪や寒波を引きうるので固定長の立ち上がりにする
 	world.Components.Weather.Add(singleton, &gc.Weather{Current: gc.WeatherSnow, UntilTurn: gc.InitialWeatherSpellTurns})
 	world.Components.PlayTime.Add(singleton, &gc.PlayTime{})
 	world.Components.VisionState.Add(singleton, gc.NewVisionState())
