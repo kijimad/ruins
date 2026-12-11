@@ -84,8 +84,11 @@ func unreachableCells(cells [][]maptemplate.MapCell, rules cellRules) []string {
 		return c.Prop == "" || rules.door[c.Prop] || !rules.blockedProp[c.Prop]
 	}
 
-	// 扉の出入口は家具で塞がず、家具の無い床にする
-	free := func(x, y int) bool { return passable(x, y) && !rules.costly[cells[y][x].Prop] }
+	// 扉の両側は置物の無い床にする。のれんは店の入口の内側に掛ける物なので、扉の前に置いてよい
+	free := func(x, y int) bool {
+		prop := cells[y][x].Prop
+		return passable(x, y) && (prop == "" || prop == "noren")
+	}
 	bad := blockedDoors(cells, rules.door, free)
 
 	seen := map[[2]int]bool{}
