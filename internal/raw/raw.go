@@ -425,9 +425,8 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 	if dep.Frame != nil {
 		entitySpec.CubeFrame = &gc.CubeFrame{}
 	}
-	if dep.Floor != nil && entitySpec.SpriteRender != nil {
-		entitySpec.SpriteRender.Shape = rawschema.Flat
-		entitySpec.SpriteRender.Depth = rawschema.SpriteDepthDecal
+	if dep.Floor != nil {
+		entitySpec.CubeFloor = &gc.CubeFloor{}
 	}
 	if dep.CubeControls != nil {
 		entitySpec.CubeControls = &gc.CubeControls{}

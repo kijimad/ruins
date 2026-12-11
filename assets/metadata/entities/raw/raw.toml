@@ -20134,7 +20134,7 @@
     [items.deployable.cubeControls]
 
 [[items]]
-  description = "An aisle floor laid on a frame of a cube. You can walk on it."
+  description = "An aisle floor laid on a frame of a cube."
   id = "deployable_cube_aisle"
   material = "metal"
   name = "Aisle Floor"

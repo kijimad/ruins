@@ -53,6 +53,7 @@ type EntitySpec struct {
 	Deployed           *Deployed
 	CubeControls       *CubeControls
 	CubeFrame          *CubeFrame
+	CubeFloor          *CubeFloor
 	LightSource        *LightSource
 	Charge             *Charge
 	Interactable       *Interactable
@@ -157,6 +158,7 @@ type Components struct {
 	Deployed           *ecs.Map[Deployed]
 	CubeControls       *ecs.Map[CubeControls]
 	CubeFrame          *ecs.Map[CubeFrame]
+	CubeFloor          *ecs.Map[CubeFloor]
 	LightSource        *ecs.Map[LightSource]
 	Charge             *ecs.Map[Charge]
 	Interactable       *ecs.Map[Interactable]
@@ -261,6 +263,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Deployed = ecs.NewMap[Deployed](world)
 	c.CubeControls = ecs.NewMap[CubeControls](world)
 	c.CubeFrame = ecs.NewMap[CubeFrame](world)
+	c.CubeFloor = ecs.NewMap[CubeFloor](world)
 	c.LightSource = ecs.NewMap[LightSource](world)
 	c.Charge = ecs.NewMap[Charge](world)
 	c.Interactable = ecs.NewMap[Interactable](world)
@@ -367,6 +370,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Deployed, entity, spec.Deployed)
 	addComp(c.CubeControls, entity, spec.CubeControls)
 	addComp(c.CubeFrame, entity, spec.CubeFrame)
+	addComp(c.CubeFloor, entity, spec.CubeFloor)
 	addComp(c.LightSource, entity, spec.LightSource)
 	addComp(c.Charge, entity, spec.Charge)
 	addComp(c.Interactable, entity, spec.Interactable)

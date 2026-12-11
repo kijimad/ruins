@@ -57,7 +57,10 @@ func SpawnCube(world w.World, seat consts.Coord[consts.Tile]) (ecs.Entity, error
 		}
 	}
 	// 前の列は操縦盤と通路にする。荷台との違いは枠の上に置く物で出し、後で組み替えられるようにする
-	for _, o := range []consts.Coord[consts.Tile]{{X: -2}, {X: -1}} {
+	for _, o := range query.DefaultBodyShape() {
+		if o.Y != 0 || o == (consts.Coord[consts.Tile]{}) {
+			continue
+		}
 		if _, err := spawnFacility(world, aisleItem, seat.Add(o)); err != nil {
 			return gc.InvalidEntity, err
 		}

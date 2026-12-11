@@ -226,7 +226,7 @@ import (
 	cubeControls?: #CubeControls
 	// 車体の枠。置いたマスが車体になる
 	frame?: #CubeFrame
-	// 車体の床に敷く設備。寝かせて描き、上を歩ける
+	// 車体の床に敷く設備。置くと寝かせて床として描く
 	floor?: #CubeFloor
 }
 

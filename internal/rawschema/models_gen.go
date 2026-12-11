@@ -557,7 +557,7 @@ type Deployable struct {
 	// CubeControls 操縦盤。上に立ってキューブメニューを開き、運転を始める
 	CubeControls *CubeControls `json:"cubeControls,omitempty"`
 
-	// Floor 車体の床に敷く設備。寝かせて描き、上を歩ける
+	// Floor 車体の床に敷く設備。置くと寝かせて床として描く
 	Floor *CubeFloor `json:"floor,omitempty"`
 
 	// Frame 車体の枠。置いたマスが車体になる

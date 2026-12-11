@@ -88,6 +88,9 @@ type CubeModule struct {
 	FuelCapacityBonus consts.Heat // 燃料タンクの容量の伸び幅
 }
 
+// CubeFloor は車体の床に敷く設備に付く。置いた設備だけ寝かせて床として描き、アイテムのうちは他のアイテムと同じに描く
+type CubeFloor struct{}
+
 // CubeFrame は車体の枠の置物に付く。キューブの位置から上下左右でつながる枠のマスが、その車体になる
 type CubeFrame struct{}
 

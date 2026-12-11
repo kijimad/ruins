@@ -59,6 +59,7 @@ var Registry = []Def{
 	{Field: "Deployed"},        // キューブが停めてあることを示す。無いキューブは運転している。保存する
 	{Field: "CubeControls"},    // 操縦盤の設備に付く
 	{Field: "CubeFrame"},       // 車体の枠の置物に付く
+	{Field: "CubeFloor"},       // 車体の床に敷く設備に付く
 	{Field: "LightSource"},     // 光源であることを表す
 	{Field: "Charge"},          // 使って減る残量を保持する。保存する
 	{Field: "Interactable"},    // 相互作用可能であることを示す

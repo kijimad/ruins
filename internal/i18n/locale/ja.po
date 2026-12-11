@@ -6458,8 +6458,8 @@ msgstr "キューブの車体の枠。車体の隣に置くと、車体が広が
 msgid "Aisle Floor"
 msgstr "通路の床"
 
-msgid "An aisle floor laid on a frame of a cube. You can walk on it."
-msgstr "キューブの枠の上に敷く通路の床。上を歩ける"
+msgid "An aisle floor laid on a frame of a cube."
+msgstr "キューブの枠の上に敷く通路の床"
 
 msgid "Cube Frame"
 msgstr "車体の枠"

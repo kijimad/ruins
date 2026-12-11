@@ -895,3 +895,21 @@ func TestCollectBillboards_通路の床は車体の上の段に寝かせる(t *t
 		assert.Equal(t, []any{0.0, quadLayerOnVehicle}, []any{q.p[0].Y, q.layer}, "寝かせて車体の上の段に描く")
 	}
 }
+
+func TestCollectBillboards_床に落とした通路の床のアイテムは立て板で描く(t *testing.T) {
+	t.Parallel()
+	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
+	world := testutil.InitTestWorld(t)
+	world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
+		"tile": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"floor_linoleum": {Width: 32, Height: 32}}},
+	})
+	_, err := lifecycle.SpawnFieldItem(world, "deployable_cube_aisle", center.X, center.Y, 1)
+	require.NoError(t, err)
+
+	quads := (&Render3DSystem{}).collectBillboards(world, nil, projector, visible, nil, nil, nil, nil)
+
+	require.Len(t, quads, 1)
+	assert.Greater(t, quads[0].p[0].Y, 0.0, "他のアイテムと同じく立て板で描く")
+}
