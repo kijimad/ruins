@@ -1,6 +1,6 @@
 module github.com/kijimaD/ruins
 
-go 1.27.4
+go 1.27.5
 
 require (
 	cuelang.org/go v0.18.0
@@ -79,7 +79,7 @@ require (
 	github.com/zimmski/osutil v1.6.1 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/mod v0.43.0 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
