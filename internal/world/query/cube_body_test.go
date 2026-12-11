@@ -39,7 +39,6 @@ func TestBodyTiles_操縦盤からつながる枠のマスが車体になる(t *
 		at(8, 12), at(9, 12), at(10, 12),
 		at(8, 13), at(9, 13), at(10, 13),
 	}, query.BodyTiles(world, cube), "幅3×長さ4で、操縦盤は前の列の右端")
-	assert.Equal(t, query.TileSet{at(8, 10): true, at(9, 10): true, at(10, 10): true}, query.FrontRow(query.BodySet(world, cube), query.CubeFacing(world, cube)), "北向きなら一番北の列が運転台")
 }
 
 func TestBodySpaceFree(t *testing.T) {
@@ -244,17 +243,4 @@ func TestCanAddFrame_落ちている物のあるマスには置けない(t *test
 		query.CanAddFrame(world, cube, at(11, 11)),
 		query.CanAddFrame(world, cube, at(11, 12)),
 	}, "物のあるマスは置けず、隣の空いたマスは置ける")
-}
-
-func TestFrontRow_向き直ると新しい向きの一番前の列になる(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
-	require.NoError(t, err)
-	cube := spawnTestCube(t, world, at(10, 10))
-
-	lifecycle.TurnCube(world, cube, at(1, 0))
-
-	assert.Equal(t, query.TileSet{at(10, 8): true, at(10, 9): true, at(10, 10): true},
-		query.FrontRow(query.BodySet(world, cube), query.CubeFacing(world, cube)), "東向きなら一番東の列が運転台で、操縦盤はその右の端")
 }

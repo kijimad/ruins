@@ -164,45 +164,19 @@ func TestSortQuadsByDepth_奥行き同値はdepthの大きい方を手前にす�
 	assert.Equal(t, 3, reversed[1].depth)
 }
 
-func TestCubeDeckKey_上下左右の枠で9つの絵を選ぶ(t *testing.T) {
-	t.Parallel()
-	body := map[consts.Coord[consts.Tile]]bool{}
-	for y := range consts.Tile(3) {
-		for x := range consts.Tile(3) {
-			body[consts.Coord[consts.Tile]{X: x, Y: y}] = true
-		}
-	}
-	got := make([]string, 0, 9)
-	for y := range consts.Tile(3) {
-		for x := range consts.Tile(3) {
-			got = append(got, cubeDeckKey(consts.Coord[consts.Tile]{X: x, Y: y}, func(c consts.Coord[consts.Tile]) bool { return body[c] }))
-		}
-	}
-	assert.Equal(t, []string{
-		"cube_deck_nw", "cube_deck_nc", "cube_deck_ne",
-		"cube_deck_cw", "cube_deck_cc", "cube_deck_ce",
-		"cube_deck_sw", "cube_deck_sc", "cube_deck_se",
-	}, got, "枠の無い側を縁にする")
-}
-
 func TestCollectCubeDecks(t *testing.T) {
 	t.Parallel()
 	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
 	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
+	// 枠の絵は raw の cube_frame の絵
 	deckSheet := func(world w.World) {
-		sprites := map[string]gc.Sprite{}
-		for _, row := range []string{"n", "c", "s"} {
-			for _, col := range []string{"w", "c", "e"} {
-				sprites["cube_deck_"+row+col] = gc.Sprite{Width: 32, Height: 32}
-			}
-		}
 		world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
-			cubeDeckSheet: {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: sprites},
+			"tile": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"floor_linoleum": {Width: 32, Height: 32}}},
 		})
 	}
 
-	t.Run("車体のマスごとに敷物の段で寝かせて積む", func(t *testing.T) {
+	t.Run("車体のマスごとに枠の絵を敷物の段で寝かせて積む", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		deckSheet(world)
@@ -843,7 +817,7 @@ func TestWithSelfMinBrightness(t *testing.T) {
 	}
 }
 
-func TestCubeBodyXforms_運転台の列と設備のマスに印を付ける(t *testing.T) {
+func TestCubeBodyXforms_設備のマスに印を付け枠の絵を床にする(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
@@ -857,9 +831,6 @@ func TestCubeBodyXforms_運転台の列と設備のマスに印を付ける(t *t
 	require.Len(t, xf, 12, "車体の12マスすべてに表がある")
 
 	at := func(x, y consts.Tile) bodyXform { return xf[consts.Coord[consts.Tile]{X: x, Y: y}] }
-	assert.Equal(t, [][2]bool{{true, true}, {true, false}, {false, false}}, [][2]bool{
-		{at(10, 10).front, at(10, 10).facility},
-		{at(10, 8).front, at(10, 8).facility},
-		{at(8, 9).front, at(8, 9).facility},
-	}, "東向きの運転台の列は x=10。操縦盤のマスは設備、枠だけのマスは設備でない")
+	assert.Equal(t, []bool{true, false}, []bool{at(10, 10).facility, at(8, 9).facility}, "操縦盤のマスは設備、枠だけのマスは設備でない")
+	assert.Equal(t, "floor_linoleum", at(8, 9).floor.SpriteKey, "床は置いた枠の絵")
 }

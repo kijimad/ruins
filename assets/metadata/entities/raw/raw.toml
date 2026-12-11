@@ -20138,8 +20138,8 @@
   id = "cube_frame"
   material = "metal"
   name = "Cube Frame"
-  spriteKey = "cube_deck_cc"
-  spriteSheetName = "field"
+  spriteKey = "floor_linoleum"
+  spriteSheetName = "tile"
   value = 40
   weight = "2 kg"
   [items.deployable]

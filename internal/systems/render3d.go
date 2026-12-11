@@ -243,19 +243,10 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 	return quads, projector, fog, nil
 }
 
-// cubeDeckSheet は車体の甲板の絵を引くシート
-const cubeDeckSheet = "field"
-
-// collectCubeDecks は各キューブの車体のマスに甲板を敷く。甲板は9つに分けた絵で、四隅、四辺、中の9種を、上下左右の
-// 隣に枠があるかで選ぶ。縁が車体の外周に出るので、枠をどんな形に組んでも1台の車体にまとまって見える。
-// 床の模様と同じく地面に寝かせ、上に設備と人が乗るよう敷物の段で描く
+// collectCubeDecks は各キューブの車体のマスに、そこに置いた枠の絵を床として敷く。車体はどのマスも平らな床で、通路や
+// 運転台は枠の上に置く物として足す。床の模様と同じく地面に寝かせ、上に設備と人が乗るよう敷物の段で描く
 func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc) []r3quad {
 	var ge gc.GridElement
-	sr := gc.SpriteRender{SpriteSheetName: cubeDeckSheet}
-	onBody := func(c consts.Coord[consts.Tile]) bool {
-		_, ok := sys.bodyXf[c]
-		return ok
-	}
 	// 甲板は段と depth が同じなので、奥行きが並ぶと足した順が残る。描く順が回ごとに変わらないよう、マスの順に足す
 	tiles := sys.deckTiles[:0]
 	for c := range sys.bodyXf {
@@ -278,13 +269,9 @@ func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, proje
 		if !ok {
 			continue
 		}
-		sr.SpriteKey = cubeDeckKey(c, onBody)
-		atlas, ux, uy, uw, uh, found := sys.spriteRect(world, &sr)
+		atlas, ux, uy, uw, uh, found := sys.spriteRect(world, &xf.floor)
 		if !found {
 			continue
-		}
-		if xf.front {
-			tint = [3]float64{tint[0] * cabTint[0], tint[1] * cabTint[1], tint[2] * cabTint[2]}
 		}
 		fx, fz := float64(c.X), float64(c.Y)
 		corner := func(px, pz float64) render3d.Vec {
@@ -301,9 +288,6 @@ func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, proje
 	}
 	return quads
 }
-
-// cabTint は運転台の列に掛ける色。甲板の鉄の色を、運転台らしい暖かい塗装の色へ寄せる
-var cabTint = colors.Float3(colors.Orange5)
 
 // activeCubeEntities は現ステージのキューブを集めて返す
 func activeCubeEntities(world w.World) []ecs.Entity {
@@ -322,31 +306,6 @@ const (
 	quadLayerOnVehicle
 	quadLayerStanding
 )
-
-// cubeDeckKey は車体のマス c に敷く甲板の絵のキーを返す。上下左右に車体のマスが無い側を縁にする
-func cubeDeckKey(c consts.Coord[consts.Tile], body func(consts.Coord[consts.Tile]) bool) string {
-	row, col := 1, 1
-	switch {
-	case !body(c.Add(consts.Coord[consts.Tile]{Y: -1})):
-		row = 0
-	case !body(c.Add(consts.Coord[consts.Tile]{Y: 1})):
-		row = 2
-	}
-	switch {
-	case !body(c.Add(consts.Coord[consts.Tile]{X: -1})):
-		col = 0
-	case !body(c.Add(consts.Coord[consts.Tile]{X: 1})):
-		col = 2
-	}
-	return cubeDeckKeys[row][col]
-}
-
-// cubeDeckKeys は甲板の9つの絵のキー。行は北、中、南、列は西、中、東の順。描くたびに文字列を組まないよう表で持つ
-var cubeDeckKeys = [3][3]string{
-	{"cube_deck_nw", "cube_deck_nc", "cube_deck_ne"},
-	{"cube_deck_cw", "cube_deck_cc", "cube_deck_ce"},
-	{"cube_deck_sw", "cube_deck_sc", "cube_deck_se"},
-}
 
 // rememberedBrightness は記憶のマスの明るさの上限。色を抜いた明るさにセピアを掛けて、この明るさまで持ち上げる
 const rememberedBrightness = 0.6

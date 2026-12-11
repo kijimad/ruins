@@ -13,8 +13,8 @@ import (
 // bodyXform は車体のマスを描くための、そのキューブの回す中心と角度と、マスの性質
 type bodyXform struct {
 	cx, cz, sin, cos float64
-	// front は運転台の列のマスか
-	front bool
+	// floor はそのマスに置いた枠の絵。甲板として敷く
+	floor gc.SpriteRender
 	// facility は車体と一緒に回る設備が置かれたマスか
 	facility bool
 }
@@ -46,8 +46,7 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 			continue
 		}
 		g := world.Components.GridElement.Get(cube)
-		facing := query.CubeFacing(world, cube)
-		logical := facingAngle(facing)
+		logical := facingAngle(query.CubeFacing(world, cube))
 		a, seen := sys.cubeAngles[cube]
 		if !seen {
 			a = logical
@@ -62,9 +61,7 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 		// 描く位置は論理のマスなので、見た目と論理の向きの差だけ回す
 		off := math.Remainder(a-logical, 2*math.Pi)
 		x := bodyXform{cx: float64(g.X) + 0.5, cz: float64(g.Y) + 0.5, sin: math.Sin(off), cos: math.Cos(off)}
-		front := query.FrontRow(body, facing)
 		for t := range body {
-			x.front = front[t]
 			out[t] = x
 		}
 	}
@@ -73,6 +70,14 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 		_, _, g := q.Get()
 		if xf, ok := out[g.Coord]; ok && movesWithBody(world, q.Entity()) {
 			xf.facility = true
+			out[g.Coord] = xf
+		}
+	}
+	fq := query.ActiveFilter3[gc.CubeFrame, gc.SpriteRender, gc.GridElement](world).Query()
+	for fq.Next() {
+		_, sr, g := fq.Get()
+		if xf, ok := out[g.Coord]; ok && query.IsPlacedFrame(world, fq.Entity()) {
+			xf.floor = *sr
 			out[g.Coord] = xf
 		}
 	}

@@ -131,23 +131,6 @@ func InCubeBody(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile])
 	return BodySet(world, cube)[coord]
 }
 
-// FrontRow は車体のマス body のうち、前の向き facing で一番前にある列のマスを返す。運転台の色で描く
-func FrontRow(body TileSet, facing consts.Coord[consts.Tile]) TileSet {
-	front, first := consts.Tile(0), true
-	for t := range body {
-		if v := t.X*facing.X + t.Y*facing.Y; first || v > front {
-			front, first = v, false
-		}
-	}
-	out := TileSet{}
-	for t := range body {
-		if t.X*facing.X+t.Y*facing.Y == front {
-			out[t] = true
-		}
-	}
-	return out
-}
-
 // BodyFacilities は cube の車体のマスにある設備と枠を返す。操縦盤も含む。持ち主の印は持たず、位置から導く。
 // 位置を持たなければ空を返す
 func BodyFacilities(world w.World, cube ecs.Entity) []ecs.Entity {
