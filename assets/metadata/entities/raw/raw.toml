@@ -23163,7 +23163,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "茶の木製の背もたれ付き長椅子。公園・待合・通路に"
+  description = "茶の木製の背もたれ付き長椅子。公園や駅前など屋外に"
   hp = 20
   id = "bench"
   name = "Bench"
@@ -23174,6 +23174,34 @@
   [props.spriteRender]
     depth = "floor"
     spriteKey = "bench"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "赤い合成皮革の座面と背もたれを木の台に載せた長椅子。食堂・休憩室に"
+  hp = 20
+  id = "booth_seat"
+  name = "Booth Seat"
+  remainsId = "wood_splinters"
+  seeThrough = true
+  [props.passable]
+    cost = 100
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "booth_seat"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "灰色の布張りの座面と低い背もたれに金属の脚の長椅子。待合・廊下・更衣室に"
+  hp = 20
+  id = "waiting_bench"
+  name = "Waiting Bench"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.passable]
+    cost = 100
+  [props.spriteRender]
+    depth = "floor"
+    spriteKey = "waiting_bench"
     spriteSheetName = "field"
 
 [[props]]

@@ -131,7 +131,7 @@ lootTable = "office_storage"
 
 [palette.props."n"]
 tile = "floor_linoleum"
-id = "bench"
+id = "waiting_bench"
 
 [palette.props."v"]
 tile = "floor_linoleum"
