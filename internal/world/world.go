@@ -74,8 +74,6 @@ func (world World) InitSingleton() {
 	world.Components.PlayerDistanceMap.Add(singleton, gc.NewPlayerDistanceMap())
 	world.Components.HandSelection.Add(singleton, &gc.HandSelection{Slot: gc.SlotHand1})
 	world.Components.GameTime.Add(singleton, &gc.GameTime{})
-	// 中立の曇りで穏やかに始め、InitialWeatherSpellTurns だけ続けてから WeatherSystem が遷移を始める。
-	// turn0 で即ロールすると開始直後に荒天になりうるので固定長の立ち上がりにする
 	world.Components.Weather.Add(singleton, &gc.Weather{Current: gc.WeatherCloudy, UntilTurn: gc.InitialWeatherSpellTurns})
 	world.Components.PlayTime.Add(singleton, &gc.PlayTime{})
 	world.Components.VisionState.Add(singleton, gc.NewVisionState())

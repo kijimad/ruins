@@ -95,8 +95,8 @@ func NewDungeonState(depth int, opts ...DungeonStateOption) es.StateFactory[w.Wo
 
 // newGameState は世界を生成中の画面で地上を非同期ステップで生成し、終えたら新規開始の地上へ入れ替えるステートの作り方。
 // 生成のあいだ積まれているのは ECS に触らない待ちの画面だけなので、ゲームループのゴルーチンは生成と同時に ECS を触らない。
-// 作り方を組む時点で RunSeed のために乱数を1回引く。天候は雪の開始スペルで始める。ワールドの既定の天候は
-// 中立の曇りのままにし、テストで組む地上には効かせない
+// 作り方を組む時点で RunSeed のために乱数を1回引く。天候は雪の開始スペルで始める。雪は地上の新規ゲームの
+// 決まりなので、ワールドの既定の曇りは変えない
 func newGameState(world w.World) es.StateFactory[w.World] {
 	driver := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
 		RunSeed: world.Resources.Config.RNG.Uint64(),
