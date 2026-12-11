@@ -84,8 +84,14 @@ func unreachableCells(cells [][]maptemplate.MapCell, rules cellRules) []string {
 		return c.Prop == "" || rules.door[c.Prop] || !rules.blockedProp[c.Prop]
 	}
 
-	// 扉の出入口は家具で塞がず、家具の無い床にする
-	free := func(x, y int) bool { return passable(x, y) && !rules.costly[cells[y][x].Prop] }
+	// 扉の両側は置物の無い床にする。のれんは店の入口の内側に掛ける物なので、扉の前に置いてよい。扉が続く二重扉もよい
+	free := func(x, y int) bool {
+		if !passable(x, y) {
+			return false
+		}
+		prop := cells[y][x].Prop
+		return prop == "" || prop == "noren" || rules.door[prop]
+	}
 	bad := blockedDoors(cells, rules.door, free)
 
 	seen := map[[2]int]bool{}
@@ -160,6 +166,39 @@ func blockedDoors(cells [][]maptemplate.MapCell, door map[string]bool, passable 
 		}
 	}
 	return bad
+}
+
+func TestUnreachableCells_扉の両側に置物があると塞がっているとする(t *testing.T) {
+	t.Parallel()
+
+	rules := cellRules{
+		blockedTile: map[string]bool{"wall": true},
+		blockedProp: map[string]bool{},
+		costly:      map[string]bool{},
+		door:        map[string]bool{"door": true},
+		storage:     map[string]bool{},
+	}
+	tests := []struct {
+		name string
+		prop string
+		want []string
+	}{
+		{"何も無ければ通る", "", nil},
+		{"移動コストの無いベッドでも塞がる", "bed", []string{"door blocked at 1,1"}},
+		{"のれんは通る", "noren", nil},
+		{"扉が続く二重扉は通る", "door", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			cells := [][]maptemplate.MapCell{
+				{{}, {}, {}},
+				{{Terrain: "wall"}, {Prop: "door"}, {Terrain: "wall"}},
+				{{}, {Prop: tt.prop}, {}},
+			}
+			assert.Equal(t, tt.want, unreachableCells(cells, rules))
+		})
+	}
 }
 
 func TestUnsearchableStorage_歩いて入れるマスの上か隣に無い収納を返す(t *testing.T) {
