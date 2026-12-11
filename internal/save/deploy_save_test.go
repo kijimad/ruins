@@ -65,6 +65,9 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 			continue
 		}
 		got[fresh.Components.GridElement.Get(f).Coord] = query.GetEntityID(f, fresh)
+		if query.GetEntityID(f, fresh) == "deployable_cube_aisle" {
+			assert.True(t, fresh.Components.CubeFloor.Has(f), "通路は読み直しても床として寝かせる印を持つ")
+		}
 		for _, item := range query.GetStorageItems(fresh, f) {
 			contents = append(contents, query.GetEntityID(item, fresh))
 		}

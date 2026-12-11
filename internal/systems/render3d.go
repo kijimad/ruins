@@ -492,7 +492,8 @@ func (sys *Render3DSystem) addWall(out *[]r3quad, walls map[consts.Coord[consts.
 }
 
 // lieFlat は e を地面に寝かせて描くかと、そのときの段を返す。床の設備は置いたときだけ床として寝かせ、床に落とした
-// アイテムのうちは他のアイテムと同じく立て板で描く
+// アイテムのうちは他のアイテムと同じく立て板で描く。アイテムの行は寝かせる段を持たないので、置いた床の設備の段は
+// ここで床の模様の段に決める
 func lieFlat(world w.World, e ecs.Entity, sr *gc.SpriteRender) (bool, rawschema.SpriteDepth) {
 	if world.Components.CubeFloor.Has(e) && world.Components.Prop.Has(e) {
 		return true, rawschema.SpriteDepthDecal

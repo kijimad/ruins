@@ -47,7 +47,7 @@ func SpawnCube(world w.World, seat consts.Coord[consts.Tile]) (ecs.Entity, error
 	entitySpec.LocationOnField = &gc.LocationOnField{}
 	entitySpec.StageBound = &gc.StageBound{Key: gc.NewOverworldStage()}
 	entitySpec.WeightCapacity = &gc.WeightCapacity{Max: consts.Milligram(consts.CubeWeightCapacityKg * consts.MilligramPerKg)}
-	// 操縦盤と枠を先に作る。失敗したときに操縦盤の無い車体を残さない
+	// 操縦盤を最初に作る。途中で失敗しても、操縦盤の無い枠だけが残ることはない
 	if _, err := spawnFacility(world, cubeControlsItem, seat); err != nil {
 		return gc.InvalidEntity, err
 	}
