@@ -11,8 +11,8 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// ErrDriverSeatFixed は運転席をバックパックへ戻そうとしたときのエラー
-var ErrDriverSeatFixed = errors.New("driver seat cannot be removed")
+// ErrCubeControlsFixed は操縦盤をバックパックへ戻そうとしたときのエラー
+var ErrCubeControlsFixed = errors.New("controls cannot be removed")
 
 // ErrFacilityNotEmpty は中身が残る収納の設備を戻そうとしたときのエラー
 var ErrFacilityNotEmpty = errors.New("facility storage is not empty")
@@ -82,14 +82,14 @@ func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord consts
 }
 
 // RemoveFacility は装着した設備をプレイヤーのバックパックへ戻す。実体は削除せず、Prop を外し Item を付けて
-// 移す。運転席は戻さない。運転席の無い車体を作らないため。収納に中身が残るときは孤児化を避けるため戻さない。
+// 移す。操縦盤は戻さない。操縦盤の無い車体を作らないため。収納に中身が残るときは孤児化を避けるため戻さない。
 // どちらも error を返す
 func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error {
 	if !world.Components.Deployable.Has(facility) {
 		return fmt.Errorf("remove facility: entity is not deployable")
 	}
-	if world.Components.DriverSeat.Has(facility) {
-		return ErrDriverSeatFixed
+	if world.Components.CubeControls.Has(facility) {
+		return ErrCubeControlsFixed
 	}
 	if len(query.GetStorageItems(world, facility)) > 0 {
 		return ErrFacilityNotEmpty
@@ -109,8 +109,8 @@ func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord con
 		return fmt.Errorf("move facility: cell %s is occupied", coord)
 	}
 	world.Components.GridElement.Get(facility).Coord = coord
-	// キューブの位置は運転席のマスに合わせる。車体は運転席からつながる枠のマスとして導く
-	if world.Components.DriverSeat.Has(facility) {
+	// キューブの位置は操縦盤のマスに合わせる。車体は操縦盤からつながる枠のマスとして導く
+	if world.Components.CubeControls.Has(facility) {
 		world.Components.GridElement.Get(cube).Coord = coord
 	}
 	query.InvalidateSpatialIndex(world)

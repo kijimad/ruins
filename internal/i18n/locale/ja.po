@@ -1848,11 +1848,11 @@ msgstr "キューブはその向きへ動けない。"
 msgid "You cannot use facilities while driving."
 msgstr "運転している間は設備を使えない。"
 
-msgid "You left the driver seat and stopped driving."
-msgstr "運転席を離れたので、運転をやめた。"
+msgid "You left the controls and stopped driving."
+msgstr "操縦盤を離れたので、運転をやめた。"
 
-msgid "Choose where to move the driver seat"
-msgstr "運転席を移すマスを選ぶ"
+msgid "Choose where to move the controls"
+msgstr "操縦盤を移すマスを選ぶ"
 
 msgid "The cube is too far behind. Go further north and it will be left behind."
 msgstr "キューブが遠すぎる。これ以上北へ進むと置き去りになる。"

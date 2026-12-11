@@ -42,7 +42,7 @@ func TestNewCubeMenuState_立ち位置と運転の状態で項目を絞る(t *te
 		}
 	}
 
-	t.Run("運転席の上なら運転するを出す", func(t *testing.T) {
+	t.Run("操縦盤の上なら運転するを出す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		_, err := lifecycle.SpawnPlayer(world, center, "ash")
@@ -53,7 +53,7 @@ func TestNewCubeMenuState_立ち位置と運転の状態で項目を絞る(t *te
 		assert.Equal(t, append([]string{query.T(world, "Drive")}, parkedTail(world)...), cubeMenuLabels(t, world, cube))
 	})
 
-	t.Run("運転席の隣からは運転するを出さない", func(t *testing.T) {
+	t.Run("操縦盤の隣からは運転するを出さない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		_, err := lifecycle.SpawnPlayer(world, center.Add(consts.Coord[consts.Tile]{X: 1}), "ash")

@@ -9,7 +9,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// DriveBehavior は運転しているキューブを1歩動かす。時間と AP は歩きの1歩と同じにする。運転している間は運転席のほかに
+// DriveBehavior は運転しているキューブを1歩動かす。時間と AP は歩きの1歩と同じにする。運転している間は操縦盤のほかに
 // 触れないので、歩きの1歩と違い、足元の相互作用の知らせは出さない
 type DriveBehavior struct{}
 
@@ -93,12 +93,12 @@ func (db *DriveBehavior) Canceled(_ *gc.Activity, _ ecs.Entity, _ w.World) error
 }
 
 // checkDrive は運転の1歩ができるかを確かめ、払う燃料を返す。できなければ、プレイヤーに理由を見せる UserError を返す。
-// 運転の1歩はプレイヤーを車体と同じだけ動かすので、運転席から外れていると検査していないマスへ移してしまう。そのときは動かさない
+// 運転の1歩はプレイヤーを車体と同じだけ動かすので、操縦盤から外れていると検査していないマスへ移してしまう。そのときは動かさない
 func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 	if !world.ECS.Alive(p.Cube) || !world.Components.Cube.Has(p.Cube) {
 		return 0, ErrMoveTargetInvalid
 	}
-	if !query.PlayerOnDriverSeat(world, p.Cube) {
+	if !query.PlayerOnCubeControls(world, p.Cube) {
 		return 0, ErrMoveTargetInvalid
 	}
 	tiles := query.BodyTiles(world, p.Cube)

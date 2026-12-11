@@ -42,8 +42,8 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 		return nil, fmt.Errorf("invalid ActivationWay: %w", err)
 	}
 
-	// 運転している間は、運転しているキューブの運転席のほかの設備を使わない。走りながら使える形にすると規則だけ増える。
-	// 隣に停めた別のキューブの運転席も使わせない。そのメニューから設備やモジュールを変えられてしまう
+	// 運転している間は、運転しているキューブの操縦盤のほかの設備を使わない。走りながら使える形にすると規則だけ増える。
+	// 隣に停めた別のキューブの操縦盤も使わせない。そのメニューから設備やモジュールを変えられてしまう
 	if driven, driving := query.DrivenCube(world); driving && world.Components.Deployable.Has(target) && world.Components.Prop.Has(target) && !isSeatOf(world, target, driven) {
 		msg := query.T(world, "You cannot use facilities while driving.")
 		gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
@@ -71,7 +71,7 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 	case gc.InteractionOpenCubeMenu:
 		cube, ok := query.FacilityCube(world, target)
 		if !ok {
-			return nil, fmt.Errorf("driver seat is not on a cube body")
+			return nil, fmt.Errorf("controls is not on a cube body")
 		}
 		return executePortal(world, gc.OpenCubeMenuEvent(cube), "cube menu state change request error", "opened cube menu")
 	case gc.InteractionIgnite:
@@ -101,8 +101,8 @@ func executeDungeonEnter(target ecs.Entity, world w.World) (*ActionResult, error
 		return nil, errNoDungeonDestination
 	}
 	defName := world.Components.DungeonEntrance.Get(target).DefinitionName
-	// 地上を離れる前に運転しているキューブを停める。離れている間は地上のキューブに手番が回らず、戻った直後に運転席から
-	// 外れていると、停める前に帯がずれうる。離れる瞬間に停めれば、運転席に立っている決まりを1か所で保てる
+	// 地上を離れる前に運転しているキューブを停める。離れている間は地上のキューブに手番が回らず、戻った直後に操縦盤から
+	// 外れていると、停める前に帯がずれうる。離れる瞬間に停めれば、操縦盤に立っている決まりを1か所で保てる
 	if cube, ok := query.DrivenCube(world); ok {
 		lifecycle.StopDriving(world, cube)
 	}
@@ -228,8 +228,8 @@ func executeMelee(actor ecs.Entity, target ecs.Entity, world w.World) (*ActionRe
 	return Execute(NewMeleeActivity(target), actor, world)
 }
 
-// isSeatOf は facility が cube の運転席かを返す
+// isSeatOf は facility が cube の操縦盤かを返す
 func isSeatOf(world w.World, facility, cube ecs.Entity) bool {
-	seat, ok := query.DriverSeatOf(world, cube)
+	seat, ok := query.CubeControlsOf(world, cube)
 	return ok && seat == facility
 }

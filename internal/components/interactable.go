@@ -56,7 +56,7 @@ const (
 	InteractionIgnite InteractionKind = "IGNITE"
 	// InteractionFeedFuel は隣接の火へ燃料をくべる相互作用。給油メニューを開く。燃料の所持を条件に出す
 	InteractionFeedFuel InteractionKind = "FEED_FUEL"
-	// InteractionOpenCubeMenu は運転席からキューブのメニューを開く相互作用
+	// InteractionOpenCubeMenu は操縦盤からキューブのメニューを開く相互作用
 	InteractionOpenCubeMenu InteractionKind = "OPEN_CUBE_MENU"
 )
 
@@ -72,7 +72,7 @@ func (k InteractionKind) Config() InteractionConfig {
 	case InteractionStorage, InteractionIgnite, InteractionFeedFuel:
 		return InteractionConfig{ActivationRange: ActivationRangeAdjacent, ActivationWay: ActivationWayManual}
 	case InteractionOpenCubeMenu:
-		// 運転席の上に立って運転を始めるので、上からも開ける
+		// 操縦盤の上に立って運転を始めるので、上からも開ける
 		return InteractionConfig{ActivationRange: ActivationRangeSameOrAdjacent, ActivationWay: ActivationWayManual}
 	}
 	return InteractionConfig{}

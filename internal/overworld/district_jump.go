@@ -68,12 +68,12 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 		return err
 	}
 	// 車体が空く場所へ、設備を相対位置ごと移す。停めているか運転しているかは変えない。運転しているなら
-	// プレイヤーを運転席の上へ移し、運転席に立っている決まりを保つ
+	// プレイヤーを操縦盤の上へ移し、操縦盤に立っている決まりを保つ
 	query.InvalidateSpatialIndex(world)
 	for _, cube := range activeCubes(world) {
 		to, ok := query.FindBodySpace(world, cube, spawn.Add(consts.Coord[consts.Tile]{X: cubeSpawnOffset}), query.BodyShape(world, cube), cubeSpawnReach)
 		if !ok {
-			// プレイヤーはもう運転席から離れたので、運転したまま残すと運転席に立っている決まりが崩れる
+			// プレイヤーはもう操縦盤から離れたので、運転したまま残すと操縦盤に立っている決まりが崩れる
 			lifecycle.StopDriving(world, cube)
 			continue
 		}
@@ -81,7 +81,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 		if world.Components.Deployed.Has(cube) {
 			continue
 		}
-		if seat, ok := query.DriverSeatOf(world, cube); ok {
+		if seat, ok := query.CubeControlsOf(world, cube); ok {
 			if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(seat).Coord); err != nil {
 				return err
 			}

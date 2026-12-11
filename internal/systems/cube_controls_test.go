@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestRunTurnEndSystems_登録したDriverSeatSystemが運転席から外れた運転を停める(t *testing.T) {
+func TestRunTurnEndSystems_登録したCubeControlsSystemが操縦盤から外れた運転を停める(t *testing.T) {
 	t.Parallel()
 	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
 	tests := []struct {
@@ -19,8 +19,8 @@ func TestRunTurnEndSystems_登録したDriverSeatSystemが運転席から外れ�
 		player     consts.Coord[consts.Tile]
 		wantParked bool
 	}{
-		{"運転席の上なら運転したまま", center, false},
-		{"運転席から外れていれば停める", center.Add(consts.Coord[consts.Tile]{X: 5}), true},
+		{"操縦盤の上なら運転したまま", center, false},
+		{"操縦盤から外れていれば停める", center.Add(consts.Coord[consts.Tile]{X: 5}), true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -33,8 +33,8 @@ func TestRunTurnEndSystems_登録したDriverSeatSystemが運転席から外れ�
 			lifecycle.StartDriving(world, cube)
 
 			updaters, _ := InitializeSystems(world)
-			name := (&DriverSeatSystem{}).String()
-			sys, ok := updaters[name].(*DriverSeatSystem)
+			name := (&CubeControlsSystem{}).String()
+			sys, ok := updaters[name].(*CubeControlsSystem)
 			require.True(t, ok, "InitializeSystems に登録する")
 			world.Updaters = map[string]w.Updater{name: sys}
 

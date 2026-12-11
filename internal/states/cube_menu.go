@@ -8,8 +8,8 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// NewCubeMenuState はキューブのメニューを作る。運転席から開く。出す項目はプレイヤーの立ち位置と運転の状態で絞る。
-// 運転している間は「運転をやめる」だけを出し、運転席を移したり車体の大きさを変えたりしてプレイヤーが運転席から外れるのを防ぐ
+// NewCubeMenuState はキューブのメニューを作る。操縦盤から開く。出す項目はプレイヤーの立ち位置と運転の状態で絞る。
+// 運転している間は「運転をやめる」だけを出し、操縦盤を移したり車体の大きさを変えたりしてプレイヤーが操縦盤から外れるのを防ぐ
 func NewCubeMenuState(cube ecs.Entity) (es.State[w.World], error) {
 	return NewChoiceMenu(func(world w.World) (string, []Choice) {
 		closeChoice := Choice{Label: query.T(world, "Close"), Run: func(_ w.World) (es.Transition[w.World], error) {
@@ -50,11 +50,11 @@ func NewCubeMenuState(cube ecs.Entity) (es.State[w.World], error) {
 	}), nil
 }
 
-// canStartDriving は「運転する」を出すかを返す。プレイヤーが cube の運転席の上にいて、どのキューブも運転していないときだけ出す。
-// そのため、Deployed が無いキューブではプレイヤーが運転席の上にいる、という決まりが崩れない
+// canStartDriving は「運転する」を出すかを返す。プレイヤーが cube の操縦盤の上にいて、どのキューブも運転していないときだけ出す。
+// そのため、Deployed が無いキューブではプレイヤーが操縦盤の上にいる、という決まりが崩れない
 func canStartDriving(world w.World, cube ecs.Entity) bool {
 	if _, driven := query.DrivenCube(world); driven {
 		return false
 	}
-	return query.PlayerOnDriverSeat(world, cube)
+	return query.PlayerOnCubeControls(world, cube)
 }

@@ -23,13 +23,13 @@ import (
 
 // CubeFacilityMenuState はキューブの車体へ設備を装着する画面。車体を表す UI 内グリッドを描き、
 // カーソルでマスを選ぶ。空きマスで決定すると装着アイテムの選択へ進み、設備マスで決定すると撤去する。
-// 運転席は撤去せず、決定すると移す先の空きマスを選ぶ。フィールドを歩いて装着/撤去する経路は持たず、
+// 操縦盤は撤去せず、決定すると移す先の空きマスを選ぶ。フィールドを歩いて装着/撤去する経路は持たず、
 // 装着と撤去をこの画面へ集約する。停めている間だけ開く
 type CubeFacilityMenuState struct {
 	es.BaseState[w.World]
 	cube   ecs.Entity
 	cursor consts.Coord[consts.Tile] // キューブ中心からの相対オフセット
-	moving ecs.Entity                // 移している運転席。移していなければ InvalidEntity
+	moving ecs.Entity                // 移している操縦盤。移していなければ InvalidEntity
 }
 
 var _ es.State[w.World] = &CubeFacilityMenuState{}
@@ -111,8 +111,8 @@ func (st *CubeFacilityMenuState) moveCursor(world w.World, dx consts.Tile, dy co
 	st.cursor = next.Sub(base)
 }
 
-// selectCell はカーソルのマスを決定する。運転席を移しているなら空きへ移す。そうでなければ、空きなら設備を置くか
-// 枠を外すかを選び、運転席なら移し始め、他の設備なら撤去し、車体の外の隣なら枠を置き足す
+// selectCell はカーソルのマスを決定する。操縦盤を移しているなら空きへ移す。そうでなければ、空きなら設備を置くか
+// 枠を外すかを選び、操縦盤なら移し始め、他の設備なら撤去し、車体の外の隣なら枠を置き足す
 func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.World], error) {
 	base := world.Components.GridElement.Get(st.cube).Coord
 	coord := base.Add(st.cursor)
@@ -122,8 +122,8 @@ func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.Worl
 			if err := lifecycle.MoveFacility(world, st.cube, st.moving, coord); err != nil {
 				return es.Transition[w.World]{}, err
 			}
-			// 運転席を移すとキューブの位置も移り、カーソルはその位置からの差なので、運転席の上へ戻す
-			if world.Components.DriverSeat.Has(st.moving) {
+			// 操縦盤を移すとキューブの位置も移り、カーソルはその位置からの差なので、操縦盤の上へ戻す
+			if world.Components.CubeControls.Has(st.moving) {
 				st.cursor = consts.Coord[consts.Tile]{}
 			}
 			st.moving = gc.InvalidEntity
@@ -152,7 +152,7 @@ func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.Worl
 			return es.Transition[w.World]{}, err
 		}
 	case hud.FacilityCellUsed:
-		if world.Components.DriverSeat.Has(facility) {
+		if world.Components.CubeControls.Has(facility) {
 			st.moving = facility
 			return st.ConsumeTransition(), nil
 		}
@@ -275,7 +275,7 @@ func (st *CubeFacilityMenuState) iconFor(world w.World, kind hud.FacilityCellKin
 // cursorContent はカーソルのマスの内容名を返す
 func (st *CubeFacilityMenuState) cursorContent(world w.World, coord consts.Coord[consts.Tile]) string {
 	if st.moving != gc.InvalidEntity {
-		return query.T(world, "Choose where to move the driver seat")
+		return query.T(world, "Choose where to move the controls")
 	}
 	kind, facility := st.cellKindAt(world, coord)
 	switch kind {

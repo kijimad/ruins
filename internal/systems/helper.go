@@ -61,8 +61,8 @@ func InitializeSystems(world w.World) (map[string]w.Updater, map[string]w.Render
 	whileOnChargeSystem := &WhileOnChargeSystem{}
 	updaters[whileOnChargeSystem.String()] = whileOnChargeSystem
 
-	driverSeatSystem := &DriverSeatSystem{}
-	updaters[driverSeatSystem.String()] = driverSeatSystem
+	cubeControlsSystem := &CubeControlsSystem{}
+	updaters[cubeControlsSystem.String()] = cubeControlsSystem
 
 	deployedFuelSystem := &DeployedFuelSystem{}
 	updaters[deployedFuelSystem.String()] = deployedFuelSystem

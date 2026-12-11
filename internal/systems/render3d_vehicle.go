@@ -29,7 +29,7 @@ func facingAngle(f consts.Coord[consts.Tile]) float64 {
 	return math.Atan2(float64(f.X), -float64(f.Y))
 }
 
-// cubeBodyXforms は車体の各マスから、そのキューブの回し方を引く表を返す。回す中心は運転席のマスの中心
+// cubeBodyXforms は車体の各マスから、そのキューブの回し方を引く表を返す。回す中心は操縦盤のマスの中心
 func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts.Tile]]bodyXform {
 	if sys.cubeAngles == nil {
 		sys.cubeAngles = map[ecs.Entity]float64{}

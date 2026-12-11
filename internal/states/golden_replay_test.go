@@ -63,7 +63,7 @@ func overworldAtTurn(turns consts.Turn) func(world w.World) ([]es.State[w.World]
 	}
 }
 
-// drivingOverworldState は地上を始めた直後に、プレイヤーを運転席に乗せて運転を始める
+// drivingOverworldState は地上を始めた直後に、プレイヤーを操縦盤に乗せて運転を始める
 type drivingOverworldState struct {
 	*gs.DungeonState
 }
@@ -77,9 +77,9 @@ func (s drivingOverworldState) OnStart(world w.World) error {
 	if !ok {
 		return fmt.Errorf("no cube")
 	}
-	seat, ok := query.DriverSeatOf(world, cube)
+	seat, ok := query.CubeControlsOf(world, cube)
 	if !ok {
-		return fmt.Errorf("no driver seat")
+		return fmt.Errorf("no controls")
 	}
 	if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(seat).Coord); err != nil {
 		return err
@@ -688,7 +688,7 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
-	// Overworld_DriveTurn は Overworld_2_Day でキューブを運転し、東へ向き直った後を撮る。車体の枠と設備は運転席を中心に
+	// Overworld_DriveTurn は Overworld_2_Day でキューブを運転し、東へ向き直った後を撮る。車体の枠と設備は操縦盤を中心に
 	// 回ったマスへ移り、運転台の列が東の端になる
 	{
 		name: "Overworld_DriveTurn",

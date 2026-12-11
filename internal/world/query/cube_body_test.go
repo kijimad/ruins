@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// spawnTestCube はプレイヤーを離れた所に置き、運転席を seat に置いたキューブを作る
+// spawnTestCube はプレイヤーを離れた所に置き、操縦盤を seat に置いたキューブを作る
 func spawnTestCube(t *testing.T, world w.World, seat consts.Coord[consts.Tile]) ecs.Entity {
 	t.Helper()
 	cube, err := lifecycle.SpawnCube(world, seat)
@@ -26,7 +26,7 @@ func at(x, y int) consts.Coord[consts.Tile] {
 	return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 }
 
-func TestBodyTiles_運転席からつながる枠のマスが車体になる(t *testing.T) {
+func TestBodyTiles_操縦盤からつながる枠のマスが車体になる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	cube := spawnTestCube(t, world, at(10, 10))
@@ -38,7 +38,7 @@ func TestBodyTiles_運転席からつながる枠のマスが車体になる(t *
 		at(8, 11), at(9, 11), at(10, 11),
 		at(8, 12), at(9, 12), at(10, 12),
 		at(8, 13), at(9, 13), at(10, 13),
-	}, query.BodyTiles(world, cube), "幅3×長さ4で、運転席は前の列の右端")
+	}, query.BodyTiles(world, cube), "幅3×長さ4で、操縦盤は前の列の右端")
 	assert.Equal(t, query.TileSet{at(8, 10): true, at(9, 10): true, at(10, 10): true}, query.FrontRow(world, cube), "北向きなら一番北の列が運転台")
 }
 
@@ -99,7 +99,7 @@ func TestFindBodySpace(t *testing.T) {
 
 	got, ok := query.FindBodySpace(world, gc.InvalidEntity, at(10, 10), shape, 3)
 	require.True(t, ok)
-	assert.Equal(t, at(9, 9), got, "落ちている物が車体に入らない、一番近い輪の最初の運転席の位置")
+	assert.Equal(t, at(9, 9), got, "落ちている物が車体に入らない、一番近い輪の最初の操縦盤の位置")
 
 	_, ok = query.FindBodySpace(world, gc.InvalidEntity, at(10, 10), shape, 0)
 	assert.False(t, ok, "輪の数の内に無ければ見つからない")
@@ -129,10 +129,10 @@ func TestCanAddFrame_CanRemoveFrame(t *testing.T) {
 		query.CanRemoveFrame(world, cube, at(8, 13)),
 		query.CanRemoveFrame(world, cube, at(9, 11)),
 	}
-	assert.Equal(t, []bool{true, false, false, true}, remove, "運転席と設備のマスは外せない。外しても車体がつながっていれば外せる")
+	assert.Equal(t, []bool{true, false, false, true}, remove, "操縦盤と設備のマスは外せない。外しても車体がつながっていれば外せる")
 }
 
-func TestTurnedBody_運転席を中心に90度回す(t *testing.T) {
+func TestTurnedBody_操縦盤を中心に90度回す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	cube := spawnTestCube(t, world, at(10, 10))
@@ -142,7 +142,7 @@ func TestTurnedBody_運転席を中心に90度回す(t *testing.T) {
 		at(9, 8), at(9, 9), at(9, 10),
 		at(8, 8), at(8, 9), at(8, 10),
 		at(7, 8), at(7, 9), at(7, 10),
-	}, query.TurnedBody(world, cube, at(1, 0)), "東を向くと、運転席から後ろへ伸びた車体が西へ伸びる")
+	}, query.TurnedBody(world, cube, at(1, 0)), "東を向くと、操縦盤から後ろへ伸びた車体が西へ伸びる")
 }
 
 func TestCubeWeight_車体の設備と容器の中身を合算する(t *testing.T) {
@@ -159,7 +159,7 @@ func TestCubeWeight_車体の設備と容器の中身を合算する(t *testing.
 			want += query.GetEntityWeight(world, item)
 		}
 	}
-	require.Positive(t, want, "前提: 運転席と容器と貨物に重さがある")
+	require.Positive(t, want, "前提: 操縦盤と容器と貨物に重さがある")
 	assert.Equal(t, want, query.CubeWeight(world, cube))
 }
 

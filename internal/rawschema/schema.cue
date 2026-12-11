@@ -222,8 +222,8 @@ import (
 #Deployable: {
 	storage?: #StorageRaw
 	bedding?: #Bedding
-	// 運転席。上に立ってキューブメニューを開き、運転を始める
-	driverSeat?: #DriverSeat
+	// 操縦盤。上に立ってキューブメニューを開き、運転を始める
+	cubeControls?: #CubeControls
 	// 車体の枠。置いたマスが車体になる
 	frame?: #CubeFrame
 }
@@ -231,8 +231,8 @@ import (
 // 車体の枠の印。値を持たない
 #CubeFrame: {}
 
-// 運転席の印。値を持たない
-#DriverSeat: {}
+// 操縦盤の印。値を持たない
+#CubeControls: {}
 
 // 器用さ。クリティカル率に影響する
 #Dexterity: int & >=-100 & <=100

@@ -720,7 +720,7 @@ func TestUseItem_キューブの核を使うと近くに車体が空く場所へ
 		wantCoreLeft bool
 		wantLog      i18n.Msgid
 	}{
-		{"地上でキューブが無ければプレイヤーの足元に運転席が来るよう組み上がる", true, nil, nil, []consts.Coord[consts.Tile]{at}, false, "A new cube has been assembled."},
+		{"地上でキューブが無ければプレイヤーの足元に操縦盤が来るよう組み上がる", true, nil, nil, []consts.Coord[consts.Tile]{at}, false, "A new cube has been assembled."},
 		{"地上でキューブが居ても2台目が組み上がる", true, []consts.Coord[consts.Tile]{far}, nil, []consts.Coord[consts.Tile]{far, at}, false, "A new cube has been assembled."},
 		{"近くのキューブの車体とは重ならない", true, []consts.Coord[consts.Tile]{near}, nil, []consts.Coord[consts.Tile]{near, {X: 7, Y: 7}}, false, "A new cube has been assembled."},
 		{"落ちている物が車体に入る場所は飛ばす", true, nil, []consts.Coord[consts.Tile]{{X: 9, Y: 12}}, []consts.Coord[consts.Tile]{{X: 8, Y: 8}}, false, "A new cube has been assembled."},

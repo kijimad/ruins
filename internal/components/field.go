@@ -76,11 +76,11 @@ type Cube struct {
 // CubeCore はキューブの核に付くマーカー。使うと隣に新しいキューブが組み上がる
 type CubeCore struct{}
 
-// Deployed はキューブが停めてあることを示す。無いキューブは、プレイヤーが運転席に立って運転している。保存する
+// Deployed はキューブが停めてあることを示す。無いキューブは、プレイヤーが操縦盤に立って運転している。保存する
 type Deployed struct{}
 
-// DriverSeat は運転席の設備に付く。上に立ってキューブメニューを開き、運転を始める
-type DriverSeat struct{}
+// CubeControls は操縦盤の設備に付く。上に立ってキューブメニューを開き、運転を始める
+type CubeControls struct{}
 
 // CubeModule はキューブに装着するモジュールの性能。値は導出でなくアイテム固有なので spawn 時に raw から
 // 設定して保持し、実効範囲は装着関係から読み取り時に導く。

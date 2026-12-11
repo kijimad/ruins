@@ -9,8 +9,8 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// driverSeatItem は車体に1つ載る運転席の設備
-const driverSeatItem = "deployable_driver_seat"
+// cubeControlsItem は車体に1つ載る操縦盤の設備
+const cubeControlsItem = "deployable_cube_controls"
 
 // defaultCubeStorageItem はゲームを始めるときに車体へ載せておく容器の設備
 const defaultCubeStorageItem = "deployable_storage"
@@ -21,11 +21,11 @@ const defaultCubeCargoItem = "garlic_bread"
 // frameItem は車体の枠
 const frameItem = "cube_frame"
 
-// defaultCubeStorageOffset は容器を置く、運転席からの相対位置。最初の車体の後ろの左
+// defaultCubeStorageOffset は容器を置く、操縦盤からの相対位置。最初の車体の後ろの左
 var defaultCubeStorageOffset = consts.Coord[consts.Tile]{X: -2, Y: 3}
 
-// SpawnCube は停めたキューブを、運転席のマス seat に生成する。車体は最初の形 query.DefaultBodyShape の枠で組み、
-// 運転席を前の列の右端に置く。キューブは位置と燃料、モジュール、燃料タンク、前の向きだけを持ち、マスを塞がず描かない。
+// SpawnCube は停めたキューブを、操縦盤のマス seat に生成する。車体は最初の形 query.DefaultBodyShape の枠で組み、
+// 操縦盤を前の列の右端に置く。キューブは位置と燃料、モジュール、燃料タンク、前の向きだけを持ち、マスを塞がず描かない。
 // オーバーワールドの帯へ明示束縛する
 func SpawnCube(world w.World, seat consts.Coord[consts.Tile]) (ecs.Entity, error) {
 	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, "cube")
@@ -44,8 +44,8 @@ func SpawnCube(world w.World, seat consts.Coord[consts.Tile]) (ecs.Entity, error
 	entitySpec.LocationOnField = &gc.LocationOnField{}
 	entitySpec.StageBound = &gc.StageBound{Key: gc.NewOverworldStage()}
 	entitySpec.WeightCapacity = &gc.WeightCapacity{Max: consts.Milligram(consts.CubeWeightCapacityKg * consts.MilligramPerKg)}
-	// 運転席と枠を先に作る。失敗したときに運転席の無い車体を残さない
-	if _, err := spawnFacility(world, driverSeatItem, seat); err != nil {
+	// 操縦盤と枠を先に作る。失敗したときに操縦盤の無い車体を残さない
+	if _, err := spawnFacility(world, cubeControlsItem, seat); err != nil {
 		return gc.InvalidEntity, err
 	}
 	for _, o := range query.DefaultBodyShape() {
@@ -90,7 +90,7 @@ func StartDriving(world w.World, cube ecs.Entity) {
 	ensureRemoved(world.Components.Deployed, cube)
 }
 
-// StopDriving はキューブの運転をやめて停める。プレイヤーは運転席の上にいたままで、どこへも移さない
+// StopDriving はキューブの運転をやめて停める。プレイヤーは操縦盤の上にいたままで、どこへも移さない
 func StopDriving(world w.World, cube ecs.Entity) {
 	EnsureMarker(world, world.Components.Deployed, cube, &gc.Deployed{})
 }
@@ -107,8 +107,8 @@ func ShiftCube(world w.World, cube ecs.Entity, d consts.Coord[consts.Tile]) {
 	}
 }
 
-// TurnCube はキューブを運転席の周りに向き to へ回す。車体の枠と設備を回した位置へ移し、前の向きを変える。
-// キューブの位置は運転席のマスなので動かない。車体のマスにただ置いたアイテムとキャラクターは動かさない
+// TurnCube はキューブを操縦盤の周りに向き to へ回す。車体の枠と設備を回した位置へ移し、前の向きを変える。
+// キューブの位置は操縦盤のマスなので動かない。車体のマスにただ置いたアイテムとキャラクターは動かさない
 func TurnCube(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) {
 	pivot := world.Components.GridElement.Get(cube).Coord
 	from := query.CubeFacing(world, cube)

@@ -556,22 +556,22 @@ func TestDriver_MaybeShift_南端の行に掛かる停めた車体は設備ご�
 
 	assert.False(t, world.ECS.Alive(left), "置いていったキューブは消える")
 	seats := 0
-	q := query.ActiveFilter1[gc.DriverSeat](world).Query()
+	q := query.ActiveFilter1[gc.CubeControls](world).Query()
 	for q.Next() {
 		seats++
 	}
-	assert.Equal(t, 1, seats, "消えたキューブの運転席は残らず、運転しているキューブの運転席だけが残る")
+	assert.Equal(t, 1, seats, "消えたキューブの操縦盤は残らず、運転しているキューブの操縦盤だけが残る")
 }
 
 // 運転している車体が南端の行に届かないことは、帯の形と枠の数の上限の条件で守る。帯をずらす直前から、ずらして
-// プレイヤーが中央の行の南の端へ移った直後まで、運転席から一番遠い枠が南端の行の手前に収まることを確かめる
+// プレイヤーが中央の行の南の端へ移った直後まで、操縦盤から一番遠い枠が南端の行の手前に収まることを確かめる
 func TestBandShape_運転している車体は南端の行に届かない(t *testing.T) {
 	t.Parallel()
-	// 枠は上下左右でつながるので、運転席から一番遠い枠でも、枠の数の上限より近い
+	// 枠は上下左右でつながるので、操縦盤から一番遠い枠でも、枠の数の上限より近い
 	maxReach := consts.Tile(query.CubeFrameMax - 1)
 	_, chunkH, _, rows := dungeon.DungeonOverworld.BandShape()
 	centerTop := (rows / 2).Tiles(chunkH)
 	southTop := (rows - 1).Tiles(chunkH)
 
-	assert.Less(t, centerTop+chunkH-1+maxReach, southTop, "帯の中央の行の南の端から南端の行までが、運転席から一番遠い枠までより長いこと。帯の形か枠の数の上限を変えたら見直す")
+	assert.Less(t, centerTop+chunkH-1+maxReach, southTop, "帯の中央の行の南の端から南端の行までが、操縦盤から一番遠い枠までより長いこと。帯の形か枠の数の上限を変えたら見直す")
 }

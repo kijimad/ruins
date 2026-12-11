@@ -425,8 +425,8 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 	if dep.Frame != nil {
 		entitySpec.CubeFrame = &gc.CubeFrame{}
 	}
-	if dep.DriverSeat != nil {
-		entitySpec.DriverSeat = &gc.DriverSeat{}
+	if dep.CubeControls != nil {
+		entitySpec.CubeControls = &gc.CubeControls{}
 		entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionOpenCubeMenu}}
 	}
 	return nil

@@ -246,23 +246,23 @@ func CubeHoldsBand(world w.World) bool {
 	return HasParkedCube(world) && !driven
 }
 
-// DriverSeatOf は cube の運転席を返す。運転席は1台に1つで、車体の範囲にある。無ければ ok=false
-func DriverSeatOf(world w.World, cube ecs.Entity) (ecs.Entity, bool) {
+// CubeControlsOf は cube の操縦盤を返す。操縦盤は1台に1つで、車体の範囲にある。無ければ ok=false
+func CubeControlsOf(world w.World, cube ecs.Entity) (ecs.Entity, bool) {
 	for _, f := range BodyFacilities(world, cube) {
-		if world.Components.DriverSeat.Has(f) {
+		if world.Components.CubeControls.Has(f) {
 			return f, true
 		}
 	}
 	return gc.InvalidEntity, false
 }
 
-// PlayerOnDriverSeat はプレイヤーが cube の運転席の上にいるかを返す。運転しているキューブではこれが真であることを
+// PlayerOnCubeControls はプレイヤーが cube の操縦盤の上にいるかを返す。運転しているキューブではこれが真であることを
 // 決まりとし、運転の1歩はプレイヤーを車体と同じだけ動かす
-func PlayerOnDriverSeat(world w.World, cube ecs.Entity) bool {
+func PlayerOnCubeControls(world w.World, cube ecs.Entity) bool {
 	player, err := GetPlayerEntity(world)
 	if err != nil {
 		return false
 	}
-	seat, ok := DriverSeatOf(world, cube)
+	seat, ok := CubeControlsOf(world, cube)
 	return ok && world.Components.GridElement.Get(seat).Coord == world.Components.GridElement.Get(player).Coord
 }

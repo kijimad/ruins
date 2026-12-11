@@ -20123,7 +20123,7 @@
 
 [[items]]
   description = "The controls of a cube. Stand on them to drive the cube."
-  id = "deployable_driver_seat"
+  id = "deployable_cube_controls"
   material = "metal"
   name = "Cube Controls"
   spriteKey = "cube_control_panel"
@@ -20131,7 +20131,7 @@
   value = 100
   weight = "10 kg"
   [items.deployable]
-    [items.deployable.driverSeat]
+    [items.deployable.cubeControls]
 
 [[items]]
   description = "A frame for the body of a cube. Place it next to the body to make the body bigger."

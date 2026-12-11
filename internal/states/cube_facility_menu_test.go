@@ -17,7 +17,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// parkedFacilityState は停めたキューブと設備画面ステートを用意する。運転席は(10,10)で、車体は x 8..10、y 10..13。
+// parkedFacilityState は停めたキューブと設備画面ステートを用意する。操縦盤は(10,10)で、車体は x 8..10、y 10..13。
 func parkedFacilityState(t *testing.T) (w.World, *CubeFacilityMenuState, ecs.Entity) {
 	t.Helper()
 	world := testutil.InitTestWorld(t)
@@ -50,8 +50,8 @@ func TestCubeFacilityMenu_cellKindAtがマス種別を分ける(t *testing.T) {
 	base := world.Components.GridElement.Get(cube).Coord
 
 	kind, seat := st.cellKindAt(world, base)
-	assert.Equal(t, hud.FacilityCellUsed, kind, "キューブの位置は運転席のマス")
-	assert.True(t, world.Components.DriverSeat.Has(seat))
+	assert.Equal(t, hud.FacilityCellUsed, kind, "キューブの位置は操縦盤のマス")
+	assert.True(t, world.Components.CubeControls.Has(seat))
 
 	empty := base.Add(consts.Coord[consts.Tile]{X: -1, Y: 1})
 	kind, _ = st.cellKindAt(world, empty)
@@ -88,7 +88,7 @@ func TestCubeFacilityMenu_cursorContentがマスの内容名を返す(t *testing
 	require.NoError(t, err)
 
 	got := map[string]string{
-		"運転席": st.cursorContent(world, base),
+		"操縦盤": st.cursorContent(world, base),
 		"空き":  st.cursorContent(world, base.Add(consts.Coord[consts.Tile]{X: -1, Y: 1})),
 		"外":   st.cursorContent(world, base.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})),
 		"設備":  st.cursorContent(world, used),
@@ -96,7 +96,7 @@ func TestCubeFacilityMenu_cursorContentがマスの内容名を返す(t *testing
 	seat, ok := query.FacilityAt(world, base)
 	require.True(t, ok)
 	assert.Equal(t, map[string]string{
-		"運転席": query.GetEntityName(seat, world),
+		"操縦盤": query.GetEntityName(seat, world),
 		"空き":  query.T(world, "Empty"),
 		"外":   query.T(world, "A frame can be placed here"),
 		"設備":  query.GetEntityName(item, world),
@@ -160,7 +160,7 @@ func TestCubeFacilityMenu_Updateは運転している間は閉じる(t *testing.
 	assert.Equal(t, es.TransPop, trans.Type)
 }
 
-func TestCubeFacilityMenu_運転席を選ぶと空きマスへ移す(t *testing.T) {
+func TestCubeFacilityMenu_操縦盤を選ぶと空きマスへ移す(t *testing.T) {
 	t.Parallel()
 	world, st, cube := parkedFacilityState(t)
 	base := world.Components.GridElement.Get(cube).Coord
@@ -169,7 +169,7 @@ func TestCubeFacilityMenu_運転席を選ぶと空きマスへ移す(t *testing.
 
 	_, err := st.selectCell(world)
 	require.NoError(t, err)
-	require.Equal(t, seat, st.moving, "運転席を選ぶと移し始める")
+	require.Equal(t, seat, st.moving, "操縦盤を選ぶと移し始める")
 	trans, err := st.doAction(world, inputmapper.ActionMenuCancel)
 	require.NoError(t, err)
 	assert.Equal(t, []any{es.TransNone, gc.InvalidEntity}, []any{trans.Type, st.moving}, "キャンセルは移すのをやめるだけで閉じない")

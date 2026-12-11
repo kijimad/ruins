@@ -16,8 +16,8 @@ type TileSet map[consts.Coord[consts.Tile]]bool
 // fourNeighbors は上下左右の隣への差
 var fourNeighbors = []consts.Coord[consts.Tile]{{Y: -1}, {X: 1}, {Y: 1}, {X: -1}}
 
-// DefaultBodyShape は最初の車体と、核から組み上げる車体の形を返す。運転席のマスからの相対位置で、幅3×長さ4、前は北。
-// 運転席は前の列の右端にある
+// DefaultBodyShape は最初の車体と、核から組み上げる車体の形を返す。操縦盤のマスからの相対位置で、幅3×長さ4、前は北。
+// 操縦盤は前の列の右端にある
 func DefaultBodyShape() []consts.Coord[consts.Tile] {
 	var out []consts.Coord[consts.Tile]
 	for dy := range consts.Tile(4) {
@@ -70,7 +70,7 @@ func bodySet(world w.World, cube ecs.Entity) TileSet {
 	return connectedFrom(frameTiles(world), world.Components.GridElement.Get(cube).Coord, nil)
 }
 
-// BodyTiles は cube の車体のマスを返す。キューブの位置は運転席のマスで、そこから上下左右でつながる枠のマスが車体になる。
+// BodyTiles は cube の車体のマスを返す。キューブの位置は操縦盤のマスで、そこから上下左右でつながる枠のマスが車体になる。
 // 持ち主の印は持たず、位置から導く
 func BodyTiles(world w.World, cube ecs.Entity) []consts.Coord[consts.Tile] {
 	set := bodySet(world, cube)
@@ -131,7 +131,7 @@ func FrontRow(world w.World, cube ecs.Entity) TileSet {
 	return out
 }
 
-// BodyFacilities は cube の車体のマスにある設備と枠を返す。運転席も含む。持ち主の印は持たず、位置から導く。
+// BodyFacilities は cube の車体のマスにある設備と枠を返す。操縦盤も含む。持ち主の印は持たず、位置から導く。
 // 位置を持たなければ空を返す
 func BodyFacilities(world w.World, cube ecs.Entity) []ecs.Entity {
 	set := bodySet(world, cube)
@@ -228,7 +228,7 @@ func FindBodySpace(world w.World, self ecs.Entity, near consts.Coord[consts.Tile
 	return consts.Coord[consts.Tile]{}, false
 }
 
-// TurnedBody は cube を運転席の周りに向き to へ回したときの、車体のマスを返す
+// TurnedBody は cube を操縦盤の周りに向き to へ回したときの、車体のマスを返す
 func TurnedBody(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) []consts.Coord[consts.Tile] {
 	pivot := world.Components.GridElement.Get(cube).Coord
 	from := CubeFacing(world, cube)
@@ -275,7 +275,7 @@ func CanAddFrame(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]
 	return adjacent && CanMoveTo(world, coord, coord, player) && !otherBodies(world, cube)[coord]
 }
 
-// CanRemoveFrame は cube の車体から coord の枠を外せるかを返す。運転席のマス、上に設備があるマス、外すと車体が2つに
+// CanRemoveFrame は cube の車体から coord の枠を外せるかを返す。操縦盤のマス、上に設備があるマス、外すと車体が2つに
 // 分かれるマスは外せない
 func CanRemoveFrame(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]) bool {
 	set := bodySet(world, cube)

@@ -93,7 +93,7 @@ func TestPlaceFacility_塞がったマスには装着しない(t *testing.T) {
 	assert.True(t, world.Components.LocationInBackpack.Has(item), "装着できなければバックパックに残る")
 }
 
-func TestFacilityCellFree_車体の外と運転席のマスは空きとみなさない(t *testing.T) {
+func TestFacilityCellFree_車体の外と操縦盤のマスは空きとみなさない(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
 
@@ -102,7 +102,7 @@ func TestFacilityCellFree_車体の外と運転席のマスは空きとみなさ
 		FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 11, Y: 10}),
 		FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 10, Y: 10}),
 	}
-	assert.Equal(t, []bool{true, false, false}, got, "車体の角は空き、車体の外は空きでない、中心は運転席があるので空きでない")
+	assert.Equal(t, []bool{true, false, false}, got, "車体の角は空き、車体の外は空きでない、中心は操縦盤があるので空きでない")
 }
 
 func TestFacilityCellFree_プレイヤー以外のキャラがいるマスには装着できない(t *testing.T) {
@@ -253,7 +253,7 @@ func TestRemoveFacility_中身が残ると撤去しない(t *testing.T) {
 	assert.True(t, world.Components.LocationOnField.Has(placed), "撤去しないのでフィールドに残る")
 }
 
-func TestRemoveFacility_運転席は戻さない(t *testing.T) {
+func TestRemoveFacility_操縦盤は戻さない(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
 	player, err := query.GetPlayerEntity(world)
@@ -261,7 +261,7 @@ func TestRemoveFacility_運転席は戻さない(t *testing.T) {
 	seat, ok := query.FacilityAt(world, world.Components.GridElement.Get(cube).Coord)
 	require.True(t, ok)
 
-	require.ErrorIs(t, RemoveFacility(world, seat, player), ErrDriverSeatFixed)
+	require.ErrorIs(t, RemoveFacility(world, seat, player), ErrCubeControlsFixed)
 	assert.True(t, world.Components.LocationOnField.Has(seat), "フィールドに残る")
 }
 
@@ -274,5 +274,5 @@ func TestMoveFacility(t *testing.T) {
 	require.NoError(t, MoveFacility(world, cube, seat, consts.Coord[consts.Tile]{X: 8, Y: 12}))
 	require.Error(t, MoveFacility(world, cube, seat, consts.Coord[consts.Tile]{X: 12, Y: 11}), "車体の外へは移さない")
 
-	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 8, Y: 12}, {X: 8, Y: 12}}, []consts.Coord[consts.Tile]{world.Components.GridElement.Get(seat).Coord, world.Components.GridElement.Get(cube).Coord}, "キューブの位置も運転席に合わせて動く")
+	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 8, Y: 12}, {X: 8, Y: 12}}, []consts.Coord[consts.Tile]{world.Components.GridElement.Get(seat).Coord, world.Components.GridElement.Get(cube).Coord}, "キューブの位置も操縦盤に合わせて動く")
 }

@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestSpawnCube_停めたキューブと枠と前の列の右端の運転席を作る(t *testing.T) {
+func TestSpawnCube_停めたキューブと枠と前の列の右端の操縦盤を作る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := consts.Coord[consts.Tile]{X: 7, Y: 8}
@@ -44,10 +44,10 @@ func TestSpawnCube_停めたキューブと枠と前の列の右端の運転席�
 		}
 	}
 	assert.Equal(t, 12, frames, "幅3×長さ4の枠")
-	seat, ok := query.DriverSeatOf(world, cube)
+	seat, ok := query.CubeControlsOf(world, cube)
 	require.True(t, ok)
-	assert.Equal(t, center, world.Components.GridElement.Get(seat).Coord, "運転席はキューブの位置")
-	assert.Equal(t, []gc.InteractionKind{gc.InteractionOpenCubeMenu}, world.Components.Interactable.Get(seat).Interactions, "運転席からメニューを開く")
+	assert.Equal(t, center, world.Components.GridElement.Get(seat).Coord, "操縦盤はキューブの位置")
+	assert.Equal(t, []gc.InteractionKind{gc.InteractionOpenCubeMenu}, world.Components.Interactable.Get(seat).Interactions, "操縦盤からメニューを開く")
 }
 
 func TestLoadDefaultCubeCargo_容器を置き既定の貨物を入れる(t *testing.T) {
@@ -102,8 +102,8 @@ func TestShiftCube_車体の設備と容器の中身だけを動かす(t *testin
 	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 7, Y: 6}, {X: 6, Y: 9}, {X: 9, Y: 8}}, coords,
 		"キューブは動き、車体にただ置いた物と車体の外の置物は残る")
 	seat, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 7, Y: 6})
-	require.True(t, ok, "運転席は一緒に動く")
-	assert.True(t, world.Components.DriverSeat.Has(seat))
+	require.True(t, ok, "操縦盤は一緒に動く")
+	assert.True(t, world.Components.CubeControls.Has(seat))
 	storage, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 5, Y: 9})
 	require.True(t, ok, "容器は相対位置を保って動く")
 	assert.Len(t, query.GetStorageItems(world, storage), 1, "容器の中身は容器に属したまま")

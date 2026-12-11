@@ -40,7 +40,7 @@ func TestExecuteMoveAction_運転している間は車体と設備とプレイ�
 	}, "キューブとプレイヤーは動き、車体にただ置いた物は残る")
 	seat, ok := query.FacilityAt(world, center.Add(north))
 	require.True(t, ok)
-	assert.True(t, world.Components.DriverSeat.Has(seat), "運転席は一緒に動き、プレイヤーはその上にいる")
+	assert.True(t, world.Components.CubeControls.Has(seat), "操縦盤は一緒に動き、プレイヤーはその上にいる")
 	_, ok = query.FacilityAt(world, consts.Coord[consts.Tile]{X: 8, Y: 12})
 	assert.True(t, ok, "容器も相対位置を保って動く")
 	assert.Equal(t, fuel-cost, query.CubeFuelTotal(world, cube), "1歩ぶんの燃料を払う")
@@ -121,7 +121,7 @@ func TestExecuteMoveAction_運転の1歩は動いた先の車体で一番大き�
 	assert.Equal(t, consts.StandardActionCost+100, apBefore-world.Components.TurnBased.Get(player).AP.Current, "車体の角が椅子の上を通る")
 }
 
-func TestExecuteInteraction_運転している間は運転席のほかの設備を使わない(t *testing.T) {
+func TestExecuteInteraction_運転している間は操縦盤のほかの設備を使わない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
@@ -154,7 +154,7 @@ func TestBlastVictims_キューブと車体の設備は巻き込まない(t *tes
 	assert.Equal(t, []ecs.Entity{player}, blastVictims(world, center, 2), "耐久を持たないので爆発で壊れない")
 }
 
-func TestExecuteMoveAction_運転席から外れていれば車体を停めて歩く(t *testing.T) {
+func TestExecuteMoveAction_操縦盤から外れていれば車体を停めて歩く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
@@ -173,7 +173,7 @@ func TestExecuteMoveAction_運転席から外れていれば車体を停めて�
 	assert.True(t, world.Components.Deployed.Has(cube), "車体を停める")
 }
 
-func TestExecuteInteraction_運転している間は隣に停めた別のキューブの運転席を使わない(t *testing.T) {
+func TestExecuteInteraction_運転している間は隣に停めた別のキューブの操縦盤を使わない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
@@ -184,7 +184,7 @@ func TestExecuteInteraction_運転している間は隣に停めた別のキュ�
 	parked, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 14, Y: 10})
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, driven)
-	seat, ok := query.DriverSeatOf(world, parked)
+	seat, ok := query.CubeControlsOf(world, parked)
 	require.True(t, ok)
 
 	result, err := ExecuteInteraction(player, seat, gc.InteractionOpenCubeMenu, world)
@@ -212,7 +212,7 @@ func TestExecuteInteraction_遺跡へ入るときは運転しているキュー�
 	assert.True(t, world.Components.Deployed.Has(cube))
 }
 
-func TestExecuteMoveAction_横への入力は運転席を中心に90度向き直り動かない(t *testing.T) {
+func TestExecuteMoveAction_横への入力は操縦盤を中心に90度向き直り動かない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
@@ -230,8 +230,8 @@ func TestExecuteMoveAction_横への入力は運転席を中心に90度向き直
 	assert.Equal(t, []consts.Coord[consts.Tile]{center, center}, []consts.Coord[consts.Tile]{
 		world.Components.GridElement.Get(cube).Coord,
 		world.Components.GridElement.Get(player).Coord,
-	}, "運転席とプレイヤーは動かない")
+	}, "操縦盤とプレイヤーは動かない")
 	_, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 7, Y: 8})
-	assert.True(t, ok, "後ろの左の容器は、運転席を中心に回ったマスへ移る")
+	assert.True(t, ok, "後ろの左の容器は、操縦盤を中心に回ったマスへ移る")
 	assert.Less(t, query.CubeFuelTotal(world, cube), fuel, "向き直りも燃料を払う")
 }

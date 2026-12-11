@@ -515,6 +515,9 @@ type CrashSite struct {
 	Weight int32 `json:"weight"`
 }
 
+// CubeControls 操縦盤の印。値を持たない
+type CubeControls = map[string]interface{}
+
 // CubeCore キューブの核。使うと隣に新しいキューブが組み上がる
 type CubeCore = map[string]interface{}
 
@@ -548,8 +551,8 @@ type Defense = int
 type Deployable struct {
 	Bedding *Bedding `json:"bedding,omitempty"`
 
-	// DriverSeat 運転席。上に立ってキューブメニューを開き、運転を始める
-	DriverSeat *DriverSeat `json:"driverSeat,omitempty"`
+	// CubeControls 操縦盤。上に立ってキューブメニューを開き、運転を始める
+	CubeControls *CubeControls `json:"cubeControls,omitempty"`
 
 	// Frame 車体の枠。置いたマスが車体になる
 	Frame *CubeFrame `json:"frame,omitempty"`
@@ -749,9 +752,6 @@ type DoorStep struct {
 
 	Id EntityID `json:"id"`
 }
-
-// DriverSeat 運転席の印。値を持たない
-type DriverSeat = map[string]interface{}
 
 // DropTable ドロップテーブル
 type DropTable struct {
