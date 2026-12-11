@@ -35,6 +35,7 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 		sys.cubeAngles = map[ecs.Entity]float64{}
 	}
 	out := map[consts.Coord[consts.Tile]]bodyXform{}
+	alive := map[ecs.Entity]bool{}
 	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
 	for q.Next() {
 		cube := q.Entity()
@@ -51,11 +52,18 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 			a = logical
 		}
 		sys.cubeAngles[cube] = a
+		alive[cube] = true
 		// 描く位置は論理のマスなので、見た目と論理の向きの差だけ回す
 		off := math.Remainder(a-logical, 2*math.Pi)
 		x := bodyXform{cx: float64(g.X) + 0.5, cz: float64(g.Y) + 0.5, sin: math.Sin(off), cos: math.Cos(off)}
 		for _, t := range query.BodyTiles(world, cube) {
 			out[t] = x
+		}
+	}
+	// 帯の南端で消えたキューブの角度を残さない
+	for cube := range sys.cubeAngles {
+		if !alive[cube] {
+			delete(sys.cubeAngles, cube)
 		}
 	}
 	return out

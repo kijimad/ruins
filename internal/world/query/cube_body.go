@@ -28,12 +28,13 @@ func DefaultBodyShape() []consts.Coord[consts.Tile] {
 	return out
 }
 
-// frameTiles は現ステージの枠のマスを集めて返す
+// frameTiles は現ステージの置いた枠のマスを集めて返す。置いた枠は Prop になる。枠のアイテムを床に落としただけの物は
+// Item のままで、車体にしない
 func frameTiles(world w.World) TileSet {
 	out := TileSet{}
-	q := ActiveFilter3[gc.CubeFrame, gc.LocationOnField, gc.GridElement](world).Query()
+	q := ActiveFilter4[gc.CubeFrame, gc.Prop, gc.LocationOnField, gc.GridElement](world).Query()
 	for q.Next() {
-		_, _, g := q.Get()
+		_, _, _, g := q.Get()
 		out[g.Coord] = true
 	}
 	return out
@@ -173,8 +174,13 @@ func otherBodies(world w.World, self ecs.Entity) TileSet {
 // 動くので、塞ぐ物として見ない。self 以外のキューブの車体に入るなら偽にする。車体の設備は通れる置物なので、移動の法則
 // だけでは車体どうしが重なり、走り出したキューブが他のキューブの設備を持っていってしまう
 func BodySpaceFree(world w.World, self ecs.Entity, tiles []consts.Coord[consts.Tile], dir consts.Coord[consts.Tile]) bool {
+	return bodySpaceFreeWith(world, otherBodies(world, self), tiles, dir)
+}
+
+// bodySpaceFreeWith は BodySpaceFree の判定を、先に集めた他の車体 others で行う。候補を何度も試すときに、他の車体を
+// 候補ごとに集め直さない
+func bodySpaceFreeWith(world w.World, others TileSet, tiles []consts.Coord[consts.Tile], dir consts.Coord[consts.Tile]) bool {
 	player, _ := GetPlayerEntity(world)
-	others := otherBodies(world, self)
 	for _, from := range tiles {
 		to := from.Add(dir)
 		if !CanMoveTo(world, to, from, player) || others[to] {
@@ -204,6 +210,7 @@ func FindBodySpace(world w.World, self ecs.Entity, near consts.Coord[consts.Tile
 		}
 		occupied[world.Components.GridElement.Get(e).Coord] = true
 	}
+	others := otherBodies(world, self)
 	tiles := make([]consts.Coord[consts.Tile], len(shape))
 	for d := consts.Tile(0); d <= maxDist; d++ {
 		for dy := -d; dy <= d; dy++ {
@@ -219,7 +226,7 @@ func FindBodySpace(world w.World, self ecs.Entity, near consts.Coord[consts.Tile
 						empty = false
 					}
 				}
-				if empty && BodySpaceFree(world, self, tiles, consts.Coord[consts.Tile]{}) {
+				if empty && bodySpaceFreeWith(world, others, tiles, consts.Coord[consts.Tile]{}) {
 					return at, true
 				}
 			}

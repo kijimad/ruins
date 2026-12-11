@@ -181,3 +181,51 @@ func TestActiveCube_運転しているキューブか無ければプレイヤー
 
 	assert.Equal(t, []ecs.Entity{near, far}, []ecs.Entity{parked, driven})
 }
+
+func TestCanRemoveFrame_外すと車体が分かれる枠は外せない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
+	require.NoError(t, err)
+	cube := spawnTestCube(t, world, at(10, 10))
+	// 2列目の両端を外すと、真ん中のマスだけが前と後ろをつなぐ
+	for _, c := range []consts.Coord[consts.Tile]{at(8, 11), at(10, 11)} {
+		require.NoError(t, lifecycle.RemoveFrame(world, cube, c, player))
+	}
+
+	assert.False(t, query.CanRemoveFrame(world, cube, at(9, 11)))
+}
+
+func TestCanAddFrame_枠の数の上限で止まる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
+	require.NoError(t, err)
+	cube := spawnTestCube(t, world, at(10, 10))
+	for i := len(query.BodyTiles(world, cube)); i < query.CubeFrameMax; i++ {
+		item, err := lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
+		require.NoError(t, err)
+		require.NoError(t, lifecycle.PlaceFrame(world, cube, item, at(11+i-12, 10)))
+	}
+	require.Len(t, query.BodyTiles(world, cube), query.CubeFrameMax)
+
+	assert.False(t, query.CanAddFrame(world, cube, at(11, 11)), "隣でも上限に届いたら置けない")
+}
+
+func TestTurnCube_操縦盤を移すと新しい操縦盤のマスを中心に回る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
+	require.NoError(t, err)
+	cube := spawnTestCube(t, world, at(10, 10))
+	controls, ok := query.CubeControlsOf(world, cube)
+	require.True(t, ok)
+	require.NoError(t, lifecycle.MoveFacility(world, cube, controls, at(8, 13)))
+
+	lifecycle.TurnCube(world, cube, at(1, 0))
+
+	assert.Equal(t, []bool{true, true}, []bool{
+		query.InCubeBody(world, cube, at(8, 13)),
+		query.InCubeBody(world, cube, at(11, 15)),
+	}, "操縦盤のマスは動かず、前の右の角は操縦盤を中心に回ったマスへ移る")
+}

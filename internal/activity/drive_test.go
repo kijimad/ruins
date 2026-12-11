@@ -235,3 +235,25 @@ func TestExecuteMoveAction_横への入力は操縦盤を中心に90度向き直
 	assert.True(t, ok, "後ろの左の容器は、操縦盤を中心に回ったマスへ移る")
 	assert.Less(t, query.CubeFuelTotal(world, cube), fuel, "向き直りも燃料を払う")
 }
+
+func TestExecuteMoveAction_向き直った先が塞がっていれば回らず燃料も払わない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	_, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	// 東を向くと、車体は操縦盤から西へ伸び、北の2行も車体になる
+	_, err = lifecycle.SpawnTile(world, consts.TileNameWall, 8, 8, nil)
+	require.NoError(t, err)
+	query.InvalidateSpatialIndex(world)
+	lifecycle.StartDriving(world, cube)
+	fuel := query.CubeFuelTotal(world, cube)
+
+	require.NoError(t, ExecuteMoveAction(world, gc.DirectionRight))
+
+	assert.Equal(t, consts.Coord[consts.Tile]{Y: -1}, query.CubeFacing(world, cube), "北を向いたまま")
+	assert.Equal(t, fuel, query.CubeFuelTotal(world, cube))
+	assert.Equal(t, []string{query.T(world, "The cube cannot move that way.")}, query.GetGameLog(world).GetHistory())
+}
