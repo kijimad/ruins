@@ -65,7 +65,7 @@ func (sys *Render3DSystem) collectDecorations(world w.World, quads []r3quad, pro
 			}
 			// 視界内のマスにしか出さないので満照 tint で浮かせる
 			height := render3d.BillboardHeight * itemMarkerHeightRatio
-			quads = sys.appendTileBillboard(quads, projector, c, img, iw, ih, height, [3]float64{1, 1, 1})
+			quads = sys.appendTileBillboard(world, quads, projector, c, img, iw, ih, height, [3]float64{1, 1, 1})
 		}
 	}
 	return quads
@@ -151,15 +151,17 @@ func itemMarkerImage(face text.Face) *ebiten.Image {
 // appendTileBillboard はマスのビルボード右上隅を基準に、画像1枚をカメラ正面の板として quads へ足す。
 // ワールド空間の板なので emit の深度ソートで手前の壁に隠れる。height はビルボード高に対する実寸で、
 // 投影後の見かけの大きさは奥行きやズームに追従する。col は乗算 tint。導出系の装飾はこの幾何を共有する。
-func (sys *Render3DSystem) appendTileBillboard(quads []r3quad, projector render3d.Projector, c consts.Coord[consts.Tile], img *ebiten.Image, iw, ih int, height float64, col [3]float64) []r3quad {
+func (sys *Render3DSystem) appendTileBillboard(world w.World, quads []r3quad, projector render3d.Projector, c consts.Coord[consts.Tile], img *ebiten.Image, iw, ih int, height float64, col [3]float64) []r3quad {
 	// collectBillboards と同じ幾何でビルボード右上隅の world 座標を組む
 	const bw = 0.45
 	right := projector.Right()
 	up := render3d.At(0, 1, 0)
-	// 車体の上のマスは、上の物と同じく車体と一緒に回した位置に立てる
+	// 車体の設備の上の印は、設備と一緒に回した位置に立てる。落ちている物の印は物と同じく回さない
 	bx, bz := float64(c.X)+0.5, float64(c.Y)+0.5
 	if xf, ok := sys.bodyXf[c]; ok {
-		bx, bz = xf.apply(bx, bz)
+		if f, has := query.FacilityAt(world, c); has && movesWithBody(world, f) {
+			bx, bz = xf.apply(bx, bz)
+		}
 	}
 	corner := render3d.Add(
 		render3d.Add(render3d.At(bx, 0, bz), render3d.Scale(right, bw)),

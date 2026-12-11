@@ -100,7 +100,8 @@ func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error
 	return MoveToBackpack(world, facility, player)
 }
 
-// MoveFacility は車体の設備を同じ車体の coord のマスへ移す。設備がその車体に無いか、マスが空いていなければ移さず error を返す
+// MoveFacility は車体の設備を同じ車体の coord のマスへ移す。操縦盤を移すと、キューブの位置も coord へ移る。キューブの位置は
+// 操縦盤のマスで、車体はそこからつながる枠として導くため。設備がその車体に無いか、マスが空いていなければ移さず error を返す
 func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord consts.Coord[consts.Tile]) error {
 	if !query.InCubeBody(world, cube, world.Components.GridElement.Get(facility).Coord) {
 		return fmt.Errorf("move facility: facility is not on the cube body")

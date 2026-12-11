@@ -56,7 +56,7 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 		// 描く位置は論理のマスなので、見た目と論理の向きの差だけ回す
 		off := math.Remainder(a-logical, 2*math.Pi)
 		x := bodyXform{cx: float64(g.X) + 0.5, cz: float64(g.Y) + 0.5, sin: math.Sin(off), cos: math.Cos(off)}
-		for _, t := range query.BodyTiles(world, cube) {
+		for t := range query.BodySet(world, cube) {
 			out[t] = x
 		}
 	}
@@ -67,4 +67,9 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 		}
 	}
 	return out
+}
+
+// movesWithBody は e が向き直りで車体と一緒に回るかを返す。置いた設備は Prop と Deployable を持つ
+func movesWithBody(world w.World, e ecs.Entity) bool {
+	return world.Components.Prop.Has(e) && world.Components.Deployable.Has(e)
 }

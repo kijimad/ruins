@@ -242,20 +242,16 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 // cubeDeckSheet は車体の甲板の絵を引くシート
 const cubeDeckSheet = "field"
 
-// collectCubeDecks は各キューブの車体のマスに甲板を敷く。甲板は9つに分けた絵で、四隅、四辺、中の9種を車体の中での
-// マスの位置で選ぶ。縁に枠が出て正方形が1つの物にまとまり、モジュールで広がっても辺と中を繰り返すだけで済む。
+// collectCubeDecks は各キューブの車体のマスに甲板を敷く。甲板は9つに分けた絵で、四隅、四辺、中の9種を、上下左右の
+// 隣に枠があるかで選ぶ。縁が車体の外周に出るので、枠をどんな形に組んでも1台の車体にまとまって見える。
 // 床の模様と同じく地面に寝かせ、上に設備と人が乗るよう敷物の段で描く
 func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc) []r3quad {
 	var ge gc.GridElement
 	sr := gc.SpriteRender{SpriteSheetName: cubeDeckSheet}
 	for _, cube := range activeCubeEntities(world) {
-		tiles := query.BodyTiles(world, cube)
-		body := make(map[consts.Coord[consts.Tile]]bool, len(tiles))
-		for _, t := range tiles {
-			body[t] = true
-		}
-		front := query.FrontRow(world, cube)
-		for _, c := range tiles {
+		body := query.BodySet(world, cube)
+		front := query.FrontRow(body, query.CubeFacing(world, cube))
+		for c := range body {
 			if !projector.TileOnScreen(c, 0) {
 				continue
 			}
@@ -312,7 +308,7 @@ const (
 )
 
 // cubeDeckKey は車体のマス c に敷く甲板の絵のキーを返す。上下左右に車体のマスが無い側を縁にする
-func cubeDeckKey(c consts.Coord[consts.Tile], body map[consts.Coord[consts.Tile]]bool) string {
+func cubeDeckKey(c consts.Coord[consts.Tile], body query.TileSet) string {
 	row, col := 1, 1
 	switch {
 	case !body[c.Add(consts.Coord[consts.Tile]{Y: -1})]:
@@ -529,6 +525,8 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 	addObject := func(quads []r3quad, e ecs.Entity, g *gc.GridElement, sr *gc.SpriteRender, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64, vis bool) []r3quad {
 		fx, fz := float64(g.X), float64(g.Y)
 		xf, onBody := sys.bodyXf[g.Coord]
+		// 向き直りで論理のマスごと回るのは車体の設備だけ。上にいる敵や落ちている物は動かないので回して描かない
+		onBody = onBody && movesWithBody(world, e)
 		if sr.Shape == rawschema.Flat {
 			// 地面に寝かせるものは床と同じく記憶エリアにも描く。ただし跡はプレイ中に増えるので、視界の外で増えた
 			// 跡を見せないよう、見えているタイルにだけ描く

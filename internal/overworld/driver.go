@@ -263,8 +263,8 @@ func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 // dropCubesInSouthRow は、車体が南端の行に掛かるキューブを、設備とその中身ごと消す。南端の行はマスごとに消えるので、
 // 消える前に車体をまとまりで消さないと、中心だけ、または設備だけが残り、どのキューブにも属さない設備ができる
 func (dr *Driver) dropCubesInSouthRow(world w.World) {
-	// 運転しているキューブは消えない。帯はプレイヤーが中央の行より北へ出たときにずれ、操縦盤から車体の南の端までは車体の
-	// 直径より短い。帯の中央の行から南端の行までの距離が車体の直径より大きいので、届かない。この帯の形の条件はテストで守る
+	// 運転しているキューブは消えない。帯はプレイヤーが中央の行より北へ出たときにずれ、操縦盤から一番遠い枠までは枠の数の
+	// 上限より短い。帯の中央の行から南端の行までの距離がその上限より大きいので、届かない。この帯の形の条件はテストで守る
 	var drop []ecs.Entity
 	for _, cube := range activeCubes(world) {
 		if dr.bodyInSouthRow(world, cube) {
