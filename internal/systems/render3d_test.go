@@ -834,3 +834,42 @@ func TestCubeBodyXforms_設備のマスに印を付け枠の絵を床にする(t
 	assert.Equal(t, []bool{true, false}, []bool{at(10, 10).facility, at(8, 9).facility}, "操縦盤のマスは設備、枠だけのマスは設備でない")
 	assert.Equal(t, "floor_linoleum", at(8, 9).floor.SpriteKey, "床は置いた枠の絵")
 }
+
+func TestCollectBillboards_床に落とした枠のアイテムは描き置いた枠は描かない(t *testing.T) {
+	t.Parallel()
+	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
+	world := testutil.InitTestWorld(t)
+	world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
+		"tile": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"floor_linoleum": {Width: 32, Height: 32}}},
+	})
+	_, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnFieldItem(world, "cube_frame", center.X+3, center.Y, 1)
+	require.NoError(t, err)
+
+	sys := &Render3DSystem{}
+	sys.bodyXf = sys.cubeBodyXforms(world)
+	quads := sys.collectBillboards(world, nil, projector, visible, nil, nil, nil, nil)
+
+	require.Len(t, quads, 1, "落とした枠の1枚だけ。車体の12枚の枠は甲板で描く")
+	assert.Greater(t, quads[0].p[0].Y, 0.0, "立て板で描く")
+}
+
+func TestCubeBodyXforms_置いた枠の上に落とした枠があっても床は置いた枠の絵(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	at := consts.Coord[consts.Tile]{X: 8, Y: 12}
+	dropped, err := lifecycle.SpawnFieldItem(world, "cube_frame", at.X, at.Y, 1)
+	require.NoError(t, err)
+	world.Components.SpriteRender.Get(dropped).SpriteKey = "dropped"
+	require.True(t, query.InCubeBody(world, cube, at))
+
+	xf := (&Render3DSystem{}).cubeBodyXforms(world)
+
+	assert.Equal(t, "floor_linoleum", xf[at].floor.SpriteKey)
+}

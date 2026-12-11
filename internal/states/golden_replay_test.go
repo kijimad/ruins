@@ -689,7 +689,7 @@ var goldenCases = []struct {
 		steps: []replayStep{{shot: true}},
 	},
 	// Overworld_DriveTurn は Overworld_2_Day でキューブを運転し、東へ向き直った後を撮る。車体の枠と設備は操縦盤を中心に
-	// 回ったマスへ移り、運転台の列が東の端になる
+	// 回ったマスへ移る
 	{
 		name: "Overworld_DriveTurn",
 		build: func(world w.World) ([]es.State[w.World], error) {

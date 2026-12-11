@@ -581,9 +581,13 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 		quads[len(quads)-1].depth = depth
 		return quads
 	}
-	objQ := query.ActiveFilter2[gc.SpriteRender, gc.GridElement](world).Without(ecs.C[gc.Tile](), ecs.C[gc.CubeFrame]()).Query()
+	objQ := query.ActiveFilter2[gc.SpriteRender, gc.GridElement](world).Without(ecs.C[gc.Tile]()).Query()
 	for objQ.Next() {
 		e := objQ.Entity()
+		// 置いた枠は甲板として床に敷く。床に落とした枠のアイテムは、他のアイテムと同じく立て板で描く
+		if query.IsPlacedFrame(world, e) {
+			continue
+		}
 		g := world.Components.GridElement.Get(e)
 		// 立て板は上へ伸びるので天面 BillboardHeight まで含めて画面掛かりを判定する
 		if !projector.TileOnScreen(g.Coord, render3d.BillboardHeight) {

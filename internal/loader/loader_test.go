@@ -185,10 +185,7 @@ func TestLoadSpriteSheetFromAseprite(t *testing.T) {
 
 // externallyReferencedSprites は raw に spriteKey 登録されないが、Go コードや scene 状態が
 // 名前で参照する正当なスプライト。孤児検査から除外する。
-var externallyReferencedSprites = []string{
-	// キューブの車体の甲板は、描画が車体の中でのマスの位置から9つの名前を組んで引く
-	"cube_deck_nw", "cube_deck_nc", "cube_deck_ne", "cube_deck_cw", "cube_deck_cc", "cube_deck_ce", "cube_deck_sw", "cube_deck_sc", "cube_deck_se",
-}
+var externallyReferencedSprites = []string{}
 
 // knownOrphanSprites は raw からも Go からも参照されない既存スプライトの逃げ道。
 // やむを得ず孤児化したものだけをここに載せ、原則は空を保つ。
