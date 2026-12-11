@@ -491,16 +491,6 @@ func (sys *Render3DSystem) addWall(out *[]r3quad, walls map[consts.Coord[consts.
 	}
 }
 
-// lieFlat は e を地面に寝かせて描くかと、そのときの段を返す。床の設備は置いたときだけ床として寝かせ、床に落とした
-// アイテムのうちは他のアイテムと同じく立て板で描く。アイテムの行は寝かせる段を持たないので、置いた床の設備の段は
-// ここで床の模様の段に決める
-func lieFlat(world w.World, e ecs.Entity, sr *gc.SpriteRender) (bool, rawschema.SpriteDepth) {
-	if world.Components.CubeFloor.Has(e) && world.Components.Prop.Has(e) {
-		return true, rawschema.SpriteDepthDecal
-	}
-	return sr.Shape == rawschema.Flat, sr.Depth
-}
-
 // collectBillboards はタイル以外のエンティティを SpriteRender.Shape の形で積む。省けばカメラを向く立て板、
 // inset は壁にはめる板、facing は置き方 Pose に合わせて立てる閉じた板にし、Pose が無ければ立て板にする。flat は地面に寝かせる。
 // linked は描けるマスの linked の隣へ中心から伸ばす格子の板にする
@@ -512,7 +502,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 		xf, onBody := sys.bodyXf[g.Coord]
 		// 向き直りで論理のマスごと回るのは車体の設備だけ。上にいる敵や落ちている物は動かないので回して描かない
 		onBody = onBody && movesWithBody(world, e)
-		if flat, depth := lieFlat(world, e, sr); flat {
+		if sr.Shape == rawschema.Flat {
 			// 地面に寝かせるものは床と同じく記憶エリアにも描く。ただし跡はプレイ中に増えるので、視界の外で増えた
 			// 跡を見せないよう、見えているタイルにだけ描く
 			if !vis && world.Components.Remains.Has(e) {
@@ -526,7 +516,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 				}
 			}
 			sys.addQuad(&quads, render3d.At(p[0][0], 0, p[0][1]), render3d.At(p[1][0], 0, p[1][1]), render3d.At(p[2][0], 0, p[2][1]), render3d.At(p[3][0], 0, p[3][1]), atlas, ux, uy, uw, uh, tint)
-			quads[len(quads)-1].depth = depth.Rank()
+			quads[len(quads)-1].depth = sr.Depth.Rank()
 			if onBody {
 				quads[len(quads)-1].layer = quadLayerOnVehicle
 			}

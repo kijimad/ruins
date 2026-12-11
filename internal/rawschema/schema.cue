@@ -226,12 +226,7 @@ import (
 	cubeControls?: #CubeControls
 	// 車体の枠。置いたマスが車体になる
 	frame?: #CubeFrame
-	// 車体の床に敷く設備。置くと寝かせて床として描く
-	floor?: #CubeFloor
 }
-
-// 車体の床に敷く設備の印。値を持たない
-#CubeFloor: {}
 
 // 車体の枠の印。値を持たない
 #CubeFrame: {}

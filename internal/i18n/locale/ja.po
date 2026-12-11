@@ -6455,12 +6455,6 @@ msgstr "燃料タンクは満タンだ。"
 msgid "A frame for the body of a cube. Place it next to the body to make the body bigger."
 msgstr "キューブの車体の枠。車体の隣に置くと、車体が広がる"
 
-msgid "Aisle Floor"
-msgstr "通路の床"
-
-msgid "An aisle floor laid on a frame of a cube."
-msgstr "キューブの枠の上に敷く通路の床"
-
 msgid "Cube Frame"
 msgstr "車体の枠"
 

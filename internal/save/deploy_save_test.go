@@ -65,17 +65,12 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 			continue
 		}
 		got[fresh.Components.GridElement.Get(f).Coord] = query.GetEntityID(f, fresh)
-		if query.GetEntityID(f, fresh) == "deployable_cube_aisle" {
-			assert.True(t, fresh.Components.CubeFloor.Has(f), "通路は読み直しても床として寝かせる印を持つ")
-		}
 		for _, item := range query.GetStorageItems(fresh, f) {
 			contents = append(contents, query.GetEntityID(item, fresh))
 		}
 	}
 	assert.Equal(t, map[consts.Coord[consts.Tile]]string{
 		{X: 10, Y: 10}: "deployable_cube_controls",
-		{X: 8, Y: 10}:  "deployable_cube_aisle",
-		{X: 9, Y: 10}:  "deployable_cube_aisle",
 		{X: 8, Y: 13}:  "deployable_storage",
 	}, got, "操縦盤と容器が相対位置を保って戻る")
 	assert.Equal(t, 12, frames, "枠も戻る")
