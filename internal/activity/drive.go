@@ -92,7 +92,8 @@ func (db *DriveBehavior) Canceled(_ *gc.Activity, _ ecs.Entity, _ w.World) error
 	return nil
 }
 
-// checkDrive は運転の1歩ができるかを確かめ、払う燃料を返す。できなければ、プレイヤーに理由を見せる UserError を返す。
+// checkDrive は運転の1歩ができるかを確かめ、払う燃料を返す。塞がっているときと燃料が足りないときは、プレイヤーに理由を
+// 見せる UserError を返す。キューブが無い、停めている、操縦盤の上にいないときは ErrMoveTargetInvalid を返す。
 // 運転の1歩はプレイヤーを車体と同じだけ動かすので、操縦盤から外れていると検査していないマスへ移してしまう。そのときは動かさない
 func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 	// 停めたキューブは Deployed を持つ。運転していないキューブは動かさない

@@ -157,7 +157,7 @@ func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.Worl
 			st.moving = facility
 			return st.ConsumeTransition(), nil
 		}
-		return st.removeAt(world, coord)
+		return st.remove(world, facility)
 	case hud.FacilityCellBlocked, hud.FacilityCellOutside:
 	}
 	return st.ConsumeTransition(), nil
@@ -193,17 +193,13 @@ func newCubeTileMenuState(cube ecs.Entity, coord consts.Coord[consts.Tile]) es.S
 	}
 }
 
-// removeAt は coord の設備を撤去してアイテムへ戻す。中身が残る収納など撤去できない場合はログを出す
-func (st *CubeFacilityMenuState) removeAt(world w.World, coord consts.Coord[consts.Tile]) (es.Transition[w.World], error) {
-	prop, ok := query.FacilityAt(world, coord)
-	if !ok {
-		return st.ConsumeTransition(), nil
-	}
+// remove はマスの判定で引いた設備 prop を撤去してアイテムへ戻す。中身が残る収納など撤去できない場合はログを出す
+func (st *CubeFacilityMenuState) remove(world w.World, prop ecs.Entity) (es.Transition[w.World], error) {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return es.Transition[w.World]{}, err
 	}
-	// 操縦盤は移す枝へ、枠は FacilityAt が飛ばすので、ここへ来る設備で戻せないのは中身の残る収納だけ
+	// 操縦盤は移す枝へ分け、枠はマスの判定が設備として返さないので、ここへ来る設備で戻せないのは中身の残る収納だけ
 	if err := lifecycle.RemoveFacility(world, prop, player); err != nil {
 		if !errors.Is(err, lifecycle.ErrFacilityNotEmpty) {
 			return es.Transition[w.World]{}, err
