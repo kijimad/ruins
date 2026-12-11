@@ -56,7 +56,7 @@ func TestDriver_JumpToDistrict_キューブが2台あっても重ならず設備
 	first, ok := query.ActiveCube(world)
 	require.True(t, ok)
 	at := world.Components.GridElement.Get(first).Coord
-	second, err := lifecycle.SpawnCube(world, at.Add(consts.Coord[consts.Tile]{X: 4}))
+	second, err := lifecycle.SpawnCube(world, at.Add(consts.Coord[consts.Tile]{X: 5}))
 	require.NoError(t, err)
 
 	require.NoError(t, s.JumpToDistrict(world, "lab_campus"))
@@ -64,12 +64,8 @@ func TestDriver_JumpToDistrict_キューブが2台あっても重ならず設備
 	cubes := []ecs.Entity{first, second}
 	bodies := map[consts.Coord[consts.Tile]]int{}
 	for _, cube := range cubes {
-		c := world.Components.GridElement.Get(cube).Coord
-		r := query.CubeBodyRange(world, cube)
-		for dy := -r; dy <= r; dy++ {
-			for dx := -r; dx <= r; dx++ {
-				bodies[c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})]++
-			}
+		for _, c := range query.BodyTiles(world, cube) {
+			bodies[c]++
 		}
 	}
 	for c, n := range bodies {
@@ -86,7 +82,7 @@ func TestDriver_JumpToDistrict_キューブが2台あっても重ならず設備
 	for _, f := range query.BodyFacilities(world, first) {
 		firstIDs[query.GetEntityID(f, world)] = true
 	}
-	assert.Equal(t, map[string]bool{"deployable_driver_seat": true, "deployable_storage": true}, firstIDs, "容器も一緒に動く")
+	assert.Equal(t, map[string]bool{"deployable_driver_seat": true, "deployable_storage": true, "cube_frame": true}, firstIDs, "枠と容器も一緒に動く")
 }
 
 func TestNearestDistrictNorth_先の種類に重なって出ない区域しか無ければ見つからない(t *testing.T) {

@@ -1,0 +1,309 @@
+package query
+
+import (
+	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
+	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/mlange-42/ark/ecs"
+)
+
+// CubeFrameMax は1台の車体に置ける枠の数の上限。車体の大きさに上限を持たせ、帯の形の条件を守る
+const CubeFrameMax = 30
+
+// TileSet はマスの集まり
+type TileSet map[consts.Coord[consts.Tile]]bool
+
+// fourNeighbors は上下左右の隣への差
+var fourNeighbors = []consts.Coord[consts.Tile]{{Y: -1}, {X: 1}, {Y: 1}, {X: -1}}
+
+// DefaultBodyShape は最初の車体と、核から組み上げる車体の形を返す。運転席のマスからの相対位置で、幅3×長さ4、前は北。
+// 運転席は前の列の右端にある
+func DefaultBodyShape() []consts.Coord[consts.Tile] {
+	var out []consts.Coord[consts.Tile]
+	for dy := range consts.Tile(4) {
+		for dx := consts.Tile(-2); dx <= 0; dx++ {
+			out = append(out, consts.Coord[consts.Tile]{X: dx, Y: dy})
+		}
+	}
+	return out
+}
+
+// frameTiles は現ステージの枠のマスを集めて返す
+func frameTiles(world w.World) TileSet {
+	out := TileSet{}
+	q := ActiveFilter3[gc.CubeFrame, gc.LocationOnField, gc.GridElement](world).Query()
+	for q.Next() {
+		_, _, g := q.Get()
+		out[g.Coord] = true
+	}
+	return out
+}
+
+// connectedFrom は frames のうち、start から上下左右でつながるマスを返す。skip のマスは通らない
+func connectedFrom(frames TileSet, start consts.Coord[consts.Tile], skip *consts.Coord[consts.Tile]) TileSet {
+	out := TileSet{}
+	if !frames[start] || (skip != nil && *skip == start) {
+		return out
+	}
+	stack := []consts.Coord[consts.Tile]{start}
+	out[start] = true
+	for len(stack) > 0 {
+		c := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		for _, d := range fourNeighbors {
+			n := c.Add(d)
+			if !frames[n] || out[n] || (skip != nil && *skip == n) {
+				continue
+			}
+			out[n] = true
+			stack = append(stack, n)
+		}
+	}
+	return out
+}
+
+// bodySet は cube の車体のマスを返す。キューブの位置から上下左右でつながる枠のマス
+func bodySet(world w.World, cube ecs.Entity) TileSet {
+	if !world.Components.GridElement.Has(cube) {
+		return TileSet{}
+	}
+	return connectedFrom(frameTiles(world), world.Components.GridElement.Get(cube).Coord, nil)
+}
+
+// BodyTiles は cube の車体のマスを返す。キューブの位置は運転席のマスで、そこから上下左右でつながる枠のマスが車体になる。
+// 持ち主の印は持たず、位置から導く
+func BodyTiles(world w.World, cube ecs.Entity) []consts.Coord[consts.Tile] {
+	set := bodySet(world, cube)
+	out := make([]consts.Coord[consts.Tile], 0, len(set))
+	for c := range set {
+		out = append(out, c)
+	}
+	return out
+}
+
+// BodyShape は cube の車体の形を、キューブの位置からの相対位置で返す
+func BodyShape(world w.World, cube ecs.Entity) []consts.Coord[consts.Tile] {
+	tiles := BodyTiles(world, cube)
+	at := world.Components.GridElement.Get(cube).Coord
+	for i := range tiles {
+		tiles[i] = tiles[i].Sub(at)
+	}
+	return tiles
+}
+
+// BodyBounds は cube の車体を囲む長方形の左上と右下のマスを返す
+func BodyBounds(world w.World, cube ecs.Entity) (consts.Coord[consts.Tile], consts.Coord[consts.Tile]) {
+	tiles := BodyTiles(world, cube)
+	if len(tiles) == 0 {
+		at := world.Components.GridElement.Get(cube).Coord
+		return at, at
+	}
+	lo, hi := tiles[0], tiles[0]
+	for _, t := range tiles[1:] {
+		lo.X, lo.Y = min(lo.X, t.X), min(lo.Y, t.Y)
+		hi.X, hi.Y = max(hi.X, t.X), max(hi.Y, t.Y)
+	}
+	return lo, hi
+}
+
+// InCubeBody は coord が cube の車体のマスかを返す
+func InCubeBody(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]) bool {
+	return bodySet(world, cube)[coord]
+}
+
+// FrontRow は cube の車体のうち、前の向きで一番前にある列のマスを返す。運転台の色で描く
+func FrontRow(world w.World, cube ecs.Entity) TileSet {
+	f := CubeFacing(world, cube)
+	tiles := BodyTiles(world, cube)
+	front := consts.Tile(0)
+	for i, t := range tiles {
+		v := t.X*f.X + t.Y*f.Y
+		if i == 0 || v > front {
+			front = v
+		}
+	}
+	out := TileSet{}
+	for _, t := range tiles {
+		if t.X*f.X+t.Y*f.Y == front {
+			out[t] = true
+		}
+	}
+	return out
+}
+
+// BodyFacilities は cube の車体のマスにある設備と枠を返す。運転席も含む。持ち主の印は持たず、位置から導く。
+// 位置を持たなければ空を返す
+func BodyFacilities(world w.World, cube ecs.Entity) []ecs.Entity {
+	set := bodySet(world, cube)
+	var out []ecs.Entity
+	// 置いた設備は Prop になる。設備のアイテムを床に落としただけの物は Item のままで、車体と一緒に運ばない
+	q := ActiveFilter4[gc.Deployable, gc.Prop, gc.LocationOnField, gc.GridElement](world).Query()
+	for q.Next() {
+		_, _, _, g := q.Get()
+		if set[g.Coord] {
+			out = append(out, q.Entity())
+		}
+	}
+	return out
+}
+
+// otherBodies は self 以外のキューブの車体のマスと、その上下左右の隣のマスを合わせて返す。車体は位置から導くので、
+// 2つの車体が隣り合うと枠がつながって1つの車体になってしまう。隣も含めて避ければ、車体どうしは必ず1マス離れる
+func otherBodies(world w.World, self ecs.Entity) TileSet {
+	frames := frameTiles(world)
+	out := TileSet{}
+	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+	for q.Next() {
+		if q.Entity() == self {
+			continue
+		}
+		_, g := q.Get()
+		for c := range connectedFrom(frames, g.Coord, nil) {
+			out[c] = true
+			for _, d := range fourNeighbors {
+				out[c.Add(d)] = true
+			}
+		}
+	}
+	return out
+}
+
+// BodySpaceFree は、マス tiles の車体を dir へ1歩動かせるかを返す。dir がゼロなら tiles に置けるかになる。
+// 車体の各マスに、キャラクターの1歩と同じ判定 CanMoveTo を当てる。プレイヤーは車体の上に立てて、運転すれば車体と一緒に
+// 動くので、塞ぐ物として見ない。self 以外のキューブの車体に入るなら偽にする。車体の設備は通れる置物なので、移動の法則
+// だけでは車体どうしが重なり、走り出したキューブが他のキューブの設備を持っていってしまう
+func BodySpaceFree(world w.World, self ecs.Entity, tiles []consts.Coord[consts.Tile], dir consts.Coord[consts.Tile]) bool {
+	player, _ := GetPlayerEntity(world)
+	others := otherBodies(world, self)
+	for _, from := range tiles {
+		to := from.Add(dir)
+		if !CanMoveTo(world, to, from, player) || others[to] {
+			return false
+		}
+	}
+	return true
+}
+
+// FindBodySpace は near から外側の輪へ順に、形 shape の車体を置けるキューブの位置を探す。shape はキューブの位置からの
+// 相対位置。置ける場所は BodySpaceFree が通り、車体のマスに置物も落ちている物も無い場所とする。走るときと違い、新しく
+// 置くときに物と重ねると、設備と物が同じマスに重なる。self は置き直すキューブで、重なりの判定から外し、その設備と枠も物
+// として数えない。新しく置くなら gc.InvalidEntity を渡す。maxDist の輪まで探して無ければ ok=false
+func FindBodySpace(world w.World, self ecs.Entity, near consts.Coord[consts.Tile], shape []consts.Coord[consts.Tile], maxDist consts.Tile) (consts.Coord[consts.Tile], bool) {
+	own := map[ecs.Entity]bool{}
+	if world.ECS.Alive(self) {
+		for _, f := range BodyFacilities(world, self) {
+			own[f] = true
+		}
+	}
+	occupied := TileSet{}
+	q := ActiveFilter2[gc.LocationOnField, gc.GridElement](world).Query()
+	for q.Next() {
+		e := q.Entity()
+		if own[e] || (!world.Components.Prop.Has(e) && !world.Components.Item.Has(e)) {
+			continue
+		}
+		occupied[world.Components.GridElement.Get(e).Coord] = true
+	}
+	tiles := make([]consts.Coord[consts.Tile], len(shape))
+	for d := consts.Tile(0); d <= maxDist; d++ {
+		for dy := -d; dy <= d; dy++ {
+			for dx := -d; dx <= d; dx++ {
+				if d > 0 && dx > -d && dx < d && dy > -d && dy < d {
+					continue
+				}
+				at := near.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
+				empty := true
+				for i, o := range shape {
+					tiles[i] = at.Add(o)
+					if occupied[tiles[i]] {
+						empty = false
+					}
+				}
+				if empty && BodySpaceFree(world, self, tiles, consts.Coord[consts.Tile]{}) {
+					return at, true
+				}
+			}
+		}
+	}
+	return consts.Coord[consts.Tile]{}, false
+}
+
+// TurnedBody は cube を運転席の周りに向き to へ回したときの、車体のマスを返す
+func TurnedBody(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) []consts.Coord[consts.Tile] {
+	pivot := world.Components.GridElement.Get(cube).Coord
+	from := CubeFacing(world, cube)
+	tiles := BodyTiles(world, cube)
+	for i, t := range tiles {
+		tiles[i] = RotateAround(t, pivot, from, to)
+	}
+	return tiles
+}
+
+// FacilityCube は設備や枠 facility を載せたキューブを返す。車体のマスに設備のマスが入るキューブで、車体どうしは重ならない
+// ので1台に決まる。無ければ ok=false
+func FacilityCube(world w.World, facility ecs.Entity) (ecs.Entity, bool) {
+	if !world.Components.GridElement.Has(facility) {
+		return gc.InvalidEntity, false
+	}
+	coord := world.Components.GridElement.Get(facility).Coord
+	frames := frameTiles(world)
+	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+	defer q.Close()
+	for q.Next() {
+		_, g := q.Get()
+		if connectedFrom(frames, g.Coord, nil)[coord] {
+			return q.Entity(), true
+		}
+	}
+	return gc.InvalidEntity, false
+}
+
+// CanAddFrame は cube の車体に、coord へ枠を置き足せるかを返す。車体の上下左右の隣で、運転と同じ判定で入れて、他の
+// キューブの車体と重ならず、枠の数が上限に届いていないときだけ置ける
+func CanAddFrame(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]) bool {
+	set := bodySet(world, cube)
+	if set[coord] || len(set) >= CubeFrameMax {
+		return false
+	}
+	adjacent := false
+	for _, d := range fourNeighbors {
+		if set[coord.Add(d)] {
+			adjacent = true
+		}
+	}
+	player, _ := GetPlayerEntity(world)
+	return adjacent && CanMoveTo(world, coord, coord, player) && !otherBodies(world, cube)[coord]
+}
+
+// CanRemoveFrame は cube の車体から coord の枠を外せるかを返す。運転席のマス、上に設備があるマス、外すと車体が2つに
+// 分かれるマスは外せない
+func CanRemoveFrame(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]) bool {
+	set := bodySet(world, cube)
+	if !set[coord] || coord == world.Components.GridElement.Get(cube).Coord {
+		return false
+	}
+	if _, ok := FacilityAt(world, coord); ok {
+		return false
+	}
+	rest := connectedFrom(frameTiles(world), world.Components.GridElement.Get(cube).Coord, &coord)
+	return len(rest) == len(set)-1
+}
+
+// CubeBodyOverlapsRect は、左上 (ox, oy)、幅 width、高さ height の矩形が、どれかのキューブの車体と重なるかを返す
+func CubeBodyOverlapsRect(world w.World, ox, oy, width, height consts.Tile) bool {
+	frames := frameTiles(world)
+	bodies := TileSet{}
+	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+	for q.Next() {
+		_, g := q.Get()
+		for c := range connectedFrom(frames, g.Coord, nil) {
+			bodies[c] = true
+		}
+	}
+	for c := range bodies {
+		if c.X >= ox && c.X < ox+width && c.Y >= oy && c.Y < oy+height {
+			return true
+		}
+	}
+	return false
+}

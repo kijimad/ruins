@@ -76,11 +76,11 @@ func BackpackCubeModules(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// BackpackDeployables はプレイヤーのバックパックにある装着アイテムを返す。設備画面の装着候補に使う。
+// BackpackFrames はプレイヤーのバックパックにある車体の枠を返す。設備画面で車体を広げるのに使う。
 // 反復中に return するとロックが残るので、対象を集めてから返す。
-func BackpackDeployables(world w.World, player ecs.Entity) []ecs.Entity {
+func BackpackFrames(world w.World, player ecs.Entity) []ecs.Entity {
 	var items []ecs.Entity
-	q := ecs.NewFilter2[gc.LocationInBackpack, gc.Deployable](world.ECS).Query()
+	q := ecs.NewFilter2[gc.LocationInBackpack, gc.CubeFrame](world.ECS).Query()
 	for q.Next() {
 		e := q.Entity()
 		if world.Components.LocationInBackpack.Get(e).Owner == player {
@@ -90,11 +90,28 @@ func BackpackDeployables(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// FacilityAt は指定タイルのフィールドにある装着設備を返す。設備画面で撤去対象を引くのに使う。
+// BackpackDeployables はプレイヤーのバックパックにある装着アイテムを返す。車体の枠は除く。設備画面の装着候補に使う。
+// 反復中に return するとロックが残るので、対象を集めてから返す。
+func BackpackDeployables(world w.World, player ecs.Entity) []ecs.Entity {
+	var items []ecs.Entity
+	q := ecs.NewFilter2[gc.LocationInBackpack, gc.Deployable](world.ECS).Without(ecs.C[gc.CubeFrame]()).Query()
+	for q.Next() {
+		e := q.Entity()
+		if world.Components.LocationInBackpack.Get(e).Owner == player {
+			items = append(items, e)
+		}
+	}
+	return items
+}
+
+// FacilityAt は指定タイルのフィールドにある装着設備を返す。車体の枠は設備に数えない。設備画面で撤去対象を引くのに使う。
 // フィールドに装着されている Deployable だけを対象にするので、grass など装着でない prop は撤去できない。
 // LocationOnField を明示して確認し、座標だけ残った別ロケーションの実体を誤って引かない。
 func FacilityAt(world w.World, coord consts.Coord[consts.Tile]) (ecs.Entity, bool) {
 	for _, e := range GetEntitiesAt(world, coord.X, coord.Y) {
+		if world.Components.CubeFrame.Has(e) {
+			continue
+		}
 		if world.Components.Deployable.Has(e) && world.Components.Prop.Has(e) && world.Components.LocationOnField.Has(e) {
 			return e, true
 		}
@@ -102,131 +119,31 @@ func FacilityAt(world w.World, coord consts.Coord[consts.Tile]) (ecs.Entity, boo
 	return gc.InvalidEntity, false
 }
 
-// CubeBodyRange は車体の半径を返す。基準 consts.CubeBodyBaseRange に、装着した各モジュールの RangeBonus を足す。
-// 範囲は保持せず読み取り時に導く
-func CubeBodyRange(world w.World, cube ecs.Entity) consts.Tile {
-	r := consts.CubeBodyBaseRange
-	for _, m := range GetCubeModules(world, cube) {
-		r += world.Components.CubeModule.Get(m).RangeBonus
+// CubeFacing は車体の前の向きを返す。向きを持たなければ北
+func CubeFacing(world w.World, cube ecs.Entity) consts.Coord[consts.Tile] {
+	if !world.Components.Cube.Has(cube) {
+		return consts.Coord[consts.Tile]{Y: -1}
 	}
-	return r
+	f := world.Components.Cube.Get(cube).Facing
+	if f == (consts.Coord[consts.Tile]{}) {
+		return consts.Coord[consts.Tile]{Y: -1}
+	}
+	return f
 }
 
-// InCubeBody は coord が cube の車体の範囲にあるかを返す
-func InCubeBody(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]) bool {
-	return inSquare(coord, world.Components.GridElement.Get(cube).Coord, CubeBodyRange(world, cube))
-}
-
-// inSquare は coord が center から半径 r の正方形にあるかを返す
-func inSquare(coord, center consts.Coord[consts.Tile], r consts.Tile) bool {
-	return geometry.WithinRect(coord, center, consts.Coord[consts.Tile]{X: r, Y: r})
-}
-
-// BodyFacilities は cube の車体の範囲のマスにある設備を返す。運転席も含む。持ち主の印は持たず、位置から導く。
-// 位置を持たなければ空を返す
-func BodyFacilities(world w.World, cube ecs.Entity) []ecs.Entity {
-	if !world.Components.GridElement.Has(cube) {
-		return nil
+// RotateAround は p を pivot の周りに、向き from から向き to へ回した位置を返す。向きは東西南北のどれか
+func RotateAround(p, pivot, from, to consts.Coord[consts.Tile]) consts.Coord[consts.Tile] {
+	d := p.Sub(pivot)
+	switch to {
+	case from:
+	case consts.Coord[consts.Tile]{X: -from.Y, Y: from.X}:
+		d = consts.Coord[consts.Tile]{X: -d.Y, Y: d.X}
+	case consts.Coord[consts.Tile]{X: from.Y, Y: -from.X}:
+		d = consts.Coord[consts.Tile]{X: d.Y, Y: -d.X}
+	default:
+		d = consts.Coord[consts.Tile]{X: -d.X, Y: -d.Y}
 	}
-	center := world.Components.GridElement.Get(cube).Coord
-	r := CubeBodyRange(world, cube)
-	var out []ecs.Entity
-	// 置いた設備は Prop になる。設備のアイテムを床に落としただけの物は Item のままで、車体と一緒に運ばない
-	q := ActiveFilter4[gc.Deployable, gc.Prop, gc.LocationOnField, gc.GridElement](world).Query()
-	for q.Next() {
-		_, _, _, g := q.Get()
-		if inSquare(g.Coord, center, r) {
-			out = append(out, q.Entity())
-		}
-	}
-	return out
-}
-
-// BodySpaceFree は、中心 center、半径 r の車体を dir へ1歩動かせるかを返す。dir がゼロなら center に置けるかになる。
-// 車体の各マスに、キャラクターの1歩と同じ判定 CanMoveTo を当てる。プレイヤーは車体の上に立てて、運転すれば車体と一緒に
-// 動くので、塞ぐ物として見ない。self 以外のキューブの車体に入るなら偽にする。車体の設備は通れる置物なので、移動の法則
-// だけでは車体どうしが重なり、走り出したキューブが他のキューブの設備を持っていってしまう
-func BodySpaceFree(world w.World, self ecs.Entity, center consts.Coord[consts.Tile], r consts.Tile, dir consts.Coord[consts.Tile]) bool {
-	player, _ := GetPlayerEntity(world)
-	for dy := -r; dy <= r; dy++ {
-		for dx := -r; dx <= r; dx++ {
-			from := center.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
-			if !CanMoveTo(world, from.Add(dir), from, player) {
-				return false
-			}
-		}
-	}
-	return !overlapsOtherBody(world, self, center.Add(dir), r)
-}
-
-// overlapsOtherBody は、中心 center、半径 r の車体が self 以外のキューブの車体と重なるかを返す
-func overlapsOtherBody(world w.World, self ecs.Entity, center consts.Coord[consts.Tile], r consts.Tile) bool {
-	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
-	defer q.Close()
-	for q.Next() {
-		if q.Entity() == self {
-			continue
-		}
-		_, g := q.Get()
-		other := CubeBodyRange(world, q.Entity())
-		if absTile(g.X-center.X) <= r+other && absTile(g.Y-center.Y) <= r+other {
-			return true
-		}
-	}
-	return false
-}
-
-func absTile(v consts.Tile) consts.Tile {
-	if v < 0 {
-		return -v
-	}
-	return v
-}
-
-// FindBodySpace は near から外側の輪へ順に、半径 r の車体を置ける中心を探す。置ける場所は BodySpaceFree が通り、
-// 車体のマスに置物も落ちている物も無い場所とする。走るときと違い、新しく置くときに物と重ねると、設備と物が同じマスに
-// 重なる。self は置き直すキューブで、重なりの判定から外し、その設備も物として数えない。新しく置くなら
-// gc.InvalidEntity を渡す。maxDist の輪まで探して無ければ ok=false
-func FindBodySpace(world w.World, self ecs.Entity, near consts.Coord[consts.Tile], r, maxDist consts.Tile) (consts.Coord[consts.Tile], bool) {
-	own := map[ecs.Entity]bool{}
-	if world.ECS.Alive(self) {
-		for _, f := range BodyFacilities(world, self) {
-			own[f] = true
-		}
-	}
-	occupied := map[consts.Coord[consts.Tile]]bool{}
-	q := ActiveFilter2[gc.LocationOnField, gc.GridElement](world).Query()
-	for q.Next() {
-		e := q.Entity()
-		if own[e] || (!world.Components.Prop.Has(e) && !world.Components.Item.Has(e)) {
-			continue
-		}
-		occupied[world.Components.GridElement.Get(e).Coord] = true
-	}
-	empty := func(c consts.Coord[consts.Tile]) bool {
-		for dy := -r; dy <= r; dy++ {
-			for dx := -r; dx <= r; dx++ {
-				if occupied[c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})] {
-					return false
-				}
-			}
-		}
-		return true
-	}
-	for d := consts.Tile(0); d <= maxDist; d++ {
-		for dy := -d; dy <= d; dy++ {
-			for dx := -d; dx <= d; dx++ {
-				if d > 0 && dx > -d && dx < d && dy > -d && dy < d {
-					continue
-				}
-				c := near.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
-				if empty(c) && BodySpaceFree(world, self, c, r, consts.Coord[consts.Tile]{}) {
-					return c, true
-				}
-			}
-		}
-	}
-	return consts.Coord[consts.Tile]{}, false
+	return pivot.Add(d)
 }
 
 // CubeFuelCapacity は基準容量に装着中モジュールの FuelCapacityBonus を足した燃料タンクの容量を返す。
@@ -322,72 +239,11 @@ func DrivenCube(world w.World) (ecs.Entity, bool) {
 	return cube, true
 }
 
-// FacilityCube は設備 facility を載せたキューブを返す。車体の範囲に設備のマスが入るキューブで、車体どうしは重ならない
-// ので1台に決まる。無ければ ok=false
-func FacilityCube(world w.World, facility ecs.Entity) (ecs.Entity, bool) {
-	if !world.Components.GridElement.Has(facility) {
-		return gc.InvalidEntity, false
-	}
-	coord := world.Components.GridElement.Get(facility).Coord
-	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
-	defer q.Close()
-	for q.Next() {
-		_, g := q.Get()
-		if inSquare(coord, g.Coord, CubeBodyRange(world, q.Entity())) {
-			return q.Entity(), true
-		}
-	}
-	return gc.InvalidEntity, false
-}
-
-// CanResizeBody は cube の車体を半径 r に変えられるかを返す。縮むときは、縮んだ範囲の外に設備が残るなら偽。
-// 広がるときは、新しく車体に入るマスがキャラクターの入れないマスか、他のキューブの車体と重なるなら偽。
-// 判定は運転と同じ移動の法則で、運転しているプレイヤーは見ない
-func CanResizeBody(world w.World, cube ecs.Entity, r consts.Tile) bool {
-	center := world.Components.GridElement.Get(cube).Coord
-	cur := CubeBodyRange(world, cube)
-	if r < cur {
-		for _, f := range BodyFacilities(world, cube) {
-			if !inSquare(world.Components.GridElement.Get(f).Coord, center, r) {
-				return false
-			}
-		}
-		return true
-	}
-	player, _ := GetPlayerEntity(world)
-	for dy := -r; dy <= r; dy++ {
-		for dx := -r; dx <= r; dx++ {
-			t := center.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
-			if inSquare(t, center, cur) {
-				continue
-			}
-			if !CanMoveTo(world, t, t, player) {
-				return false
-			}
-		}
-	}
-	return !overlapsOtherBody(world, cube, center, r)
-}
-
 // CubeHoldsBand は帯をずらさずに止めるかを返す。停めたキューブがあり、運転しているキューブが無いときに止める。
 // 運転している間はプレイヤーの位置でずれ、置いていった停めたキューブは南端で失われうる
 func CubeHoldsBand(world w.World) bool {
 	_, driven := DrivenCube(world)
 	return HasParkedCube(world) && !driven
-}
-
-// CubeBodyOverlapsRect は、左上 (ox, oy)、幅 width、高さ height の矩形が、どれかのキューブの車体と重なるかを返す
-func CubeBodyOverlapsRect(world w.World, ox, oy, width, height consts.Tile) bool {
-	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
-	defer q.Close()
-	for q.Next() {
-		_, g := q.Get()
-		r := CubeBodyRange(world, q.Entity())
-		if g.X+r >= ox && g.X-r < ox+width && g.Y+r >= oy && g.Y-r < oy+height {
-			return true
-		}
-	}
-	return false
 }
 
 // DriverSeatOf は cube の運転席を返す。運転席は1台に1つで、車体の範囲にある。無ければ ok=false

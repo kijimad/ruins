@@ -68,7 +68,10 @@ type Visibility struct {
 type Renderable struct{}
 
 // Cube は移動拠点キューブであることを示すマーカー。SpawnCube が付与し、燃料ポイントを Charge に一緒に持たせる。
-type Cube struct{}
+type Cube struct {
+	// Facing は車体の前の向き。東西南北のどれかで、ゼロなら北。車体の縦横はこの向きで入れ替わる
+	Facing consts.Coord[consts.Tile]
+}
 
 // CubeCore はキューブの核に付くマーカー。使うと隣に新しいキューブが組み上がる
 type CubeCore struct{}
@@ -82,9 +85,11 @@ type DriverSeat struct{}
 // CubeModule はキューブに装着するモジュールの性能。値は導出でなくアイテム固有なので spawn 時に raw から
 // 設定して保持し、実効範囲は装着関係から読み取り時に導く。
 type CubeModule struct {
-	RangeBonus        consts.Tile // 車体の半径の伸び幅。装着でこのタイル数だけ縦横に広がる
 	FuelCapacityBonus consts.Heat // 燃料タンクの容量の伸び幅
 }
+
+// CubeFrame は車体の枠の置物に付く。キューブの位置から上下左右でつながる枠のマスが、その車体になる
+type CubeFrame struct{}
 
 // Deployable はキューブの車体へ装着できるアイテムであることを表すマーカー。設備の効果は装着した実体が
 // 持つコンポーネントに内在する。装備品の実効 stat が装備品自身に内在するのと同じで、装着は実体を削除せず

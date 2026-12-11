@@ -41,14 +41,14 @@ func TestCubeFuelCapacity_基準に装着中モジュールのボーナスを足
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
-	for slot, id := range []string{"cube_fuel_module", "cube_range_module"} {
+	for slot, id := range []string{"cube_fuel_module", "cube_fuel_module"} {
 		m, err := lifecycle.SpawnBackpackItem(world, id, 1)
 		require.NoError(t, err)
 		lifecycle.MoveToInstalled(world, m, cube, slot)
 	}
 
-	// 燃料モジュールは raw で 1500、範囲モジュールは 0
-	assert.Equal(t, consts.CubeFuelCapacityBase+1500, query.CubeFuelCapacity(world, cube))
+	// 燃料モジュールは raw で 1500。2つ付ければ足し合わせる
+	assert.Equal(t, consts.CubeFuelCapacityBase+3000, query.CubeFuelCapacity(world, cube))
 }
 
 func TestActiveCube(t *testing.T) {
@@ -106,29 +106,12 @@ func TestCubeWeight_収納の物を合算する(t *testing.T) {
 	assert.Equal(t, consts.Milligram(5*consts.MilligramPerKg), query.CubeWeight(world, cube))
 }
 
-// attachCubeModule はテスト用に RangeBonus を持つモジュールをキューブへ装着する。
-func attachCubeModule(world w.World, cube ecs.Entity, bonus consts.Tile) ecs.Entity {
+// attachCubeModule はテスト用に燃料タンクを広げるモジュールをキューブへ装着する。
+func attachCubeModule(world w.World, cube ecs.Entity, bonus consts.Heat) ecs.Entity {
 	m := world.ECS.NewEntity()
-	world.Components.CubeModule.Add(m, &gc.CubeModule{RangeBonus: bonus})
+	world.Components.CubeModule.Add(m, &gc.CubeModule{FuelCapacityBonus: bonus})
 	world.Components.LocationInstalled.Add(m, &gc.LocationInstalled{Owner: cube})
 	return m
-}
-
-func TestCubeBodyRange_モジュールで伸びる(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	cube := world.ECS.NewEntity()
-	other := world.ECS.NewEntity()
-	attachCubeModule(world, other, 5)
-
-	got := make([]consts.Tile, 0, 3)
-	got = append(got, query.CubeBodyRange(world, cube))
-	attachCubeModule(world, cube, 1)
-	got = append(got, query.CubeBodyRange(world, cube))
-	attachCubeModule(world, cube, 2)
-	got = append(got, query.CubeBodyRange(world, cube))
-
-	assert.Equal(t, []consts.Tile{1, 2, 4}, got, "基準は半径1。別のキューブのモジュールは効かない")
 }
 
 func TestGetCubeModules_装着したモジュールだけ返す(t *testing.T) {
@@ -151,11 +134,11 @@ func TestBackpackCubeModules_バックパックのモジュールだけ返す(t 
 	other := world.ECS.NewEntity()
 
 	m := world.ECS.NewEntity()
-	world.Components.CubeModule.Add(m, &gc.CubeModule{RangeBonus: 1})
+	world.Components.CubeModule.Add(m, &gc.CubeModule{FuelCapacityBonus: 1})
 	world.Components.LocationInBackpack.Add(m, &gc.LocationInBackpack{Owner: player})
 	// 別プレイヤーのモジュールと、モジュールでないバックパック品は除く
 	m2 := world.ECS.NewEntity()
-	world.Components.CubeModule.Add(m2, &gc.CubeModule{RangeBonus: 1})
+	world.Components.CubeModule.Add(m2, &gc.CubeModule{FuelCapacityBonus: 1})
 	world.Components.LocationInBackpack.Add(m2, &gc.LocationInBackpack{Owner: other})
 	nonmod := world.ECS.NewEntity()
 	world.Components.LocationInBackpack.Add(nonmod, &gc.LocationInBackpack{Owner: player})
@@ -192,7 +175,7 @@ func TestFacilityAt_フィールドの装着設備だけを引く(t *testing.T) 
 
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	coord := consts.Coord[consts.Tile]{X: 11, Y: 10}
+	coord := consts.Coord[consts.Tile]{X: 9, Y: 11}
 	_, err = lifecycle.PlaceFacility(world, cube, item, coord)
 	require.NoError(t, err)
 

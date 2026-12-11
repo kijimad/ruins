@@ -1737,7 +1737,7 @@
     "duration": 100
    },
    {
-    "filename": "cube_deck_cc_",
+    "filename": "cube_control_panel_",
     "frame": { "x": 320, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1746,7 +1746,7 @@
     "duration": 100
    },
    {
-    "filename": "cube_deck_ce_",
+    "filename": "cube_deck_cc_",
     "frame": { "x": 352, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1755,7 +1755,7 @@
     "duration": 100
    },
    {
-    "filename": "cube_deck_cw_",
+    "filename": "cube_deck_ce_",
     "frame": { "x": 384, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1764,7 +1764,7 @@
     "duration": 100
    },
    {
-    "filename": "cube_deck_nc_",
+    "filename": "cube_deck_cw_",
     "frame": { "x": 416, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1773,7 +1773,7 @@
     "duration": 100
    },
    {
-    "filename": "cube_deck_ne_",
+    "filename": "cube_deck_nc_",
     "frame": { "x": 448, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1782,7 +1782,7 @@
     "duration": 100
    },
    {
-    "filename": "cube_deck_nw_",
+    "filename": "cube_deck_ne_",
     "frame": { "x": 480, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1791,7 +1791,7 @@
     "duration": 100
    },
    {
-    "filename": "cube_deck_sc_",
+    "filename": "cube_deck_nw_",
     "frame": { "x": 512, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1800,7 +1800,7 @@
     "duration": 100
    },
    {
-    "filename": "cube_deck_se_",
+    "filename": "cube_deck_sc_",
     "frame": { "x": 544, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1809,7 +1809,7 @@
     "duration": 100
    },
    {
-    "filename": "cube_deck_sw_",
+    "filename": "cube_deck_se_",
     "frame": { "x": 576, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1818,7 +1818,7 @@
     "duration": 100
    },
    {
-    "filename": "cube_float_0_",
+    "filename": "cube_deck_sw_",
     "frame": { "x": 160, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1827,7 +1827,7 @@
     "duration": 100
    },
    {
-    "filename": "cubicle_partition_",
+    "filename": "cube_float_0_",
     "frame": { "x": 640, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1836,7 +1836,7 @@
     "duration": 100
    },
    {
-    "filename": "cup_tea_",
+    "filename": "cubicle_partition_",
     "frame": { "x": 672, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1845,7 +1845,7 @@
     "duration": 100
    },
    {
-    "filename": "curse_dagger_",
+    "filename": "cup_tea_",
     "frame": { "x": 704, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1854,7 +1854,7 @@
     "duration": 100
    },
    {
-    "filename": "curse_wraith_",
+    "filename": "curse_dagger_",
     "frame": { "x": 736, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1863,7 +1863,7 @@
     "duration": 100
    },
    {
-    "filename": "curtain_hat_",
+    "filename": "curse_wraith_",
     "frame": { "x": 768, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1872,7 +1872,7 @@
     "duration": 100
    },
    {
-    "filename": "curved_blade_",
+    "filename": "curtain_hat_",
     "frame": { "x": 800, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1881,7 +1881,7 @@
     "duration": 100
    },
    {
-    "filename": "cutter_knife_",
+    "filename": "curved_blade_",
     "frame": { "x": 832, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1890,7 +1890,7 @@
     "duration": 100
    },
    {
-    "filename": "cyborg_days_",
+    "filename": "cutter_knife_",
     "frame": { "x": 864, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1899,7 +1899,7 @@
     "duration": 100
    },
    {
-    "filename": "dark_armor_",
+    "filename": "cyborg_days_",
     "frame": { "x": 896, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1908,7 +1908,7 @@
     "duration": 100
    },
    {
-    "filename": "dark_bread_",
+    "filename": "dark_armor_",
     "frame": { "x": 928, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1917,7 +1917,7 @@
     "duration": 100
    },
    {
-    "filename": "dark_clab_",
+    "filename": "dark_bread_",
     "frame": { "x": 0, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1926,7 +1926,7 @@
     "duration": 100
    },
    {
-    "filename": "dark_doctor_0_",
+    "filename": "dark_clab_",
     "frame": { "x": 32, "y": 544, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1935,7 +1935,7 @@
     "duration": 100
    },
    {
-    "filename": "dark_doctor_1_",
+    "filename": "dark_doctor_0_",
     "frame": { "x": 96, "y": 672, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1944,7 +1944,7 @@
     "duration": 100
    },
    {
-    "filename": "debris_",
+    "filename": "dark_doctor_1_",
     "frame": { "x": 64, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1953,7 +1953,7 @@
     "duration": 100
    },
    {
-    "filename": "denim_outfit_",
+    "filename": "debris_",
     "frame": { "x": 96, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1962,7 +1962,7 @@
     "duration": 100
    },
    {
-    "filename": "desert_tank_",
+    "filename": "denim_outfit_",
     "frame": { "x": 128, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1971,7 +1971,7 @@
     "duration": 100
    },
    {
-    "filename": "desk_light_",
+    "filename": "desert_tank_",
     "frame": { "x": 160, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1980,7 +1980,7 @@
     "duration": 100
    },
    {
-    "filename": "desktop_pc_",
+    "filename": "desk_light_",
     "frame": { "x": 192, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1989,7 +1989,7 @@
     "duration": 100
    },
    {
-    "filename": "diagonal_crystal_",
+    "filename": "desktop_pc_",
     "frame": { "x": 224, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1998,7 +1998,7 @@
     "duration": 100
    },
    {
-    "filename": "diary_",
+    "filename": "diagonal_crystal_",
     "frame": { "x": 256, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2007,7 +2007,7 @@
     "duration": 100
    },
    {
-    "filename": "dining_table_",
+    "filename": "diary_",
     "frame": { "x": 288, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2016,7 +2016,7 @@
     "duration": 100
    },
    {
-    "filename": "dish_shelf_",
+    "filename": "dining_table_",
     "frame": { "x": 320, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2025,7 +2025,7 @@
     "duration": 100
    },
    {
-    "filename": "display_cooler_",
+    "filename": "dish_shelf_",
     "frame": { "x": 352, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2034,7 +2034,7 @@
     "duration": 100
    },
    {
-    "filename": "doctor_0_",
+    "filename": "display_cooler_",
     "frame": { "x": 384, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2043,7 +2043,7 @@
     "duration": 100
    },
    {
-    "filename": "doctor_1_",
+    "filename": "doctor_0_",
     "frame": { "x": 416, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2052,7 +2052,7 @@
     "duration": 100
    },
    {
-    "filename": "donut_",
+    "filename": "doctor_1_",
     "frame": { "x": 448, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2061,7 +2061,7 @@
     "duration": 100
    },
    {
-    "filename": "door_vertical_closed_",
+    "filename": "donut_",
     "frame": { "x": 32, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2070,7 +2070,7 @@
     "duration": 100
    },
    {
-    "filename": "dozer_",
+    "filename": "door_vertical_closed_",
     "frame": { "x": 512, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2079,7 +2079,7 @@
     "duration": 100
    },
    {
-    "filename": "dragon_head_",
+    "filename": "dozer_",
     "frame": { "x": 544, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2088,7 +2088,7 @@
     "duration": 100
    },
    {
-    "filename": "dragon_helm_",
+    "filename": "dragon_head_",
     "frame": { "x": 576, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2097,7 +2097,7 @@
     "duration": 100
    },
    {
-    "filename": "drawer_chest_",
+    "filename": "dragon_helm_",
     "frame": { "x": 608, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2106,7 +2106,7 @@
     "duration": 100
    },
    {
-    "filename": "dream_fly_",
+    "filename": "drawer_chest_",
     "frame": { "x": 640, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2115,7 +2115,7 @@
     "duration": 100
    },
    {
-    "filename": "dream_whale_",
+    "filename": "dream_fly_",
     "frame": { "x": 672, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2124,7 +2124,7 @@
     "duration": 100
    },
    {
-    "filename": "dresser_",
+    "filename": "dream_whale_",
     "frame": { "x": 704, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2133,7 +2133,7 @@
     "duration": 100
    },
    {
-    "filename": "dried_meat_",
+    "filename": "dresser_",
     "frame": { "x": 736, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2142,7 +2142,7 @@
     "duration": 100
    },
    {
-    "filename": "driver_green_",
+    "filename": "dried_meat_",
     "frame": { "x": 768, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2151,7 +2151,7 @@
     "duration": 100
    },
    {
-    "filename": "driver_",
+    "filename": "driver_green_",
     "frame": { "x": 800, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -2160,7 +2160,7 @@
     "duration": 100
    },
    {
-    "filename": "driver_seat_",
+    "filename": "driver_",
     "frame": { "x": 832, "y": 832, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,

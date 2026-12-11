@@ -30,7 +30,7 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 	// 運転席から外れていたら車体を停め、ふつうに歩く。運転席に立っている決まりが崩れても、操作できない状態にしない
 	if cube, ok := query.DrivenCube(world); ok {
 		if query.PlayerOnDriverSeat(world, cube) {
-			_, err := Execute(NewDriveActivity(cube, direction.GetDelta()), entity, world)
+			_, err := Execute(NewDriveActivity(world, cube, direction.GetDelta()), entity, world)
 			return err
 		}
 		lifecycle.StopDriving(world, cube)
@@ -245,8 +245,8 @@ func showTileInteractionMessage(world w.World, playerGrid *gc.GridElement) {
 	}
 
 	// 置物は通れて殴れても足元の相互作用を持たないので、乗ったことが分かるよう名前を出す。
-	// ワープのように専用の文を出した置物は重ねて出さない。開いた扉は通り道なので出さない
-	q := query.ActiveFilter2[gc.GridElement, gc.Prop](world).Without(ecs.C[gc.Dead](), ecs.C[gc.Door]()).Query()
+	// ワープのように専用の文を出した置物は重ねて出さない。開いた扉は通り道、車体の枠は床なので出さない
+	q := query.ActiveFilter2[gc.GridElement, gc.Prop](world).Without(ecs.C[gc.Dead](), ecs.C[gc.Door](), ecs.C[gc.CubeFrame]()).Query()
 	for q.Next() {
 		e := q.Entity()
 		if world.Components.GridElement.Get(e).Coord != playerGrid.Coord || logged[e] {

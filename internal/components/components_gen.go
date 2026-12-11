@@ -52,6 +52,7 @@ type EntitySpec struct {
 	EnemySpawner       *EnemySpawner
 	Deployed           *Deployed
 	DriverSeat         *DriverSeat
+	CubeFrame          *CubeFrame
 	LightSource        *LightSource
 	Charge             *Charge
 	Interactable       *Interactable
@@ -155,6 +156,7 @@ type Components struct {
 	EnemySpawner       *ecs.Map[EnemySpawner]
 	Deployed           *ecs.Map[Deployed]
 	DriverSeat         *ecs.Map[DriverSeat]
+	CubeFrame          *ecs.Map[CubeFrame]
 	LightSource        *ecs.Map[LightSource]
 	Charge             *ecs.Map[Charge]
 	Interactable       *ecs.Map[Interactable]
@@ -258,6 +260,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.EnemySpawner = ecs.NewMap[EnemySpawner](world)
 	c.Deployed = ecs.NewMap[Deployed](world)
 	c.DriverSeat = ecs.NewMap[DriverSeat](world)
+	c.CubeFrame = ecs.NewMap[CubeFrame](world)
 	c.LightSource = ecs.NewMap[LightSource](world)
 	c.Charge = ecs.NewMap[Charge](world)
 	c.Interactable = ecs.NewMap[Interactable](world)
@@ -363,6 +366,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.EnemySpawner, entity, spec.EnemySpawner)
 	addComp(c.Deployed, entity, spec.Deployed)
 	addComp(c.DriverSeat, entity, spec.DriverSeat)
+	addComp(c.CubeFrame, entity, spec.CubeFrame)
 	addComp(c.LightSource, entity, spec.LightSource)
 	addComp(c.Charge, entity, spec.Charge)
 	addComp(c.Interactable, entity, spec.Interactable)

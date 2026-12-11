@@ -341,7 +341,6 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 
 	if item.CubeModule != nil {
 		entitySpec.CubeModule = &gc.CubeModule{
-			RangeBonus:        consts.Tile(item.CubeModule.RangeBonus),
 			FuelCapacityBonus: consts.Heat(item.CubeModule.FuelCapacityBonus),
 		}
 	}
@@ -422,6 +421,9 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 	}
 	if dep.Bedding != nil {
 		entitySpec.Bedding = toGCBedding(dep.Bedding)
+	}
+	if dep.Frame != nil {
+		entitySpec.CubeFrame = &gc.CubeFrame{}
 	}
 	if dep.DriverSeat != nil {
 		entitySpec.DriverSeat = &gc.DriverSeat{}

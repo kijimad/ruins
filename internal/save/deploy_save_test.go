@@ -58,7 +58,12 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 	assert.Equal(t, gc.Charge{Max: 4500, Current: 1234}, *fresh.Components.Charge.Get(loaded))
 	got := map[consts.Coord[consts.Tile]]string{}
 	var contents []string
+	frames := 0
 	for _, f := range query.BodyFacilities(fresh, loaded) {
+		if fresh.Components.CubeFrame.Has(f) {
+			frames++
+			continue
+		}
 		got[fresh.Components.GridElement.Get(f).Coord] = query.GetEntityID(f, fresh)
 		for _, item := range query.GetStorageItems(fresh, f) {
 			contents = append(contents, query.GetEntityID(item, fresh))
@@ -66,7 +71,8 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 	}
 	assert.Equal(t, map[consts.Coord[consts.Tile]]string{
 		{X: 10, Y: 10}: "deployable_driver_seat",
-		{X: 9, Y: 9}:   "deployable_storage",
+		{X: 8, Y: 13}:  "deployable_storage",
 	}, got, "運転席と容器が相対位置を保って戻る")
+	assert.Equal(t, 12, frames, "枠も戻る")
 	assert.Equal(t, []string{"garlic_bread"}, contents, "容器の中身も戻る")
 }

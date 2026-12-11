@@ -48,6 +48,9 @@ func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.
 		if world.Components.GridElement.Get(e).Coord != coord {
 			continue
 		}
+		if world.Components.CubeFrame.Has(e) {
+			continue
+		}
 		if world.Components.Prop.Has(e) || world.Components.Item.Has(e) {
 			return false
 		}
@@ -106,6 +109,48 @@ func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord con
 		return fmt.Errorf("move facility: cell %s is occupied", coord)
 	}
 	world.Components.GridElement.Get(facility).Coord = coord
+	// キューブの位置は運転席のマスに合わせる。車体は運転席からつながる枠のマスとして導く
+	if world.Components.DriverSeat.Has(facility) {
+		world.Components.GridElement.Get(cube).Coord = coord
+	}
 	query.InvalidateSpatialIndex(world)
 	return nil
+}
+
+// ErrFrameNotPlaceable は枠を置けないマスへ置こうとしたときのエラー
+var ErrFrameNotPlaceable = errors.New("frame is not placeable here")
+
+// ErrFrameNotRemovable は外せない枠を外そうとしたときのエラー
+var ErrFrameNotRemovable = errors.New("frame is not removable")
+
+// PlaceFrame はバックパックの枠のアイテムを、cube の車体の隣の coord へ置き足す。置けないマスなら置かず error を返す
+func PlaceFrame(world w.World, cube ecs.Entity, item ecs.Entity, coord consts.Coord[consts.Tile]) error {
+	if !world.Components.CubeFrame.Has(item) || !world.Components.LocationInBackpack.Has(item) {
+		return fmt.Errorf("place frame: item is not a frame in backpack")
+	}
+	if !query.CanAddFrame(world, cube, coord) {
+		return ErrFrameNotPlaceable
+	}
+	owner := world.Components.LocationInBackpack.Get(item).Owner
+	ensureRemoved(world.Components.Item, item)
+	EnsureMarker(world, world.Components.Prop, item, &gc.Prop{})
+	MoveMembersToField(world, []ecs.Entity{item}, coord, owner)
+	query.InvalidateSpatialIndex(world)
+	return nil
+}
+
+// RemoveFrame は cube の車体の coord の枠を、プレイヤーのバックパックへ戻す。外せない枠なら戻さず error を返す
+func RemoveFrame(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile], player ecs.Entity) error {
+	if !query.CanRemoveFrame(world, cube, coord) {
+		return ErrFrameNotRemovable
+	}
+	for _, e := range query.GetEntitiesAt(world, coord.X, coord.Y) {
+		if world.Components.CubeFrame.Has(e) && world.Components.LocationOnField.Has(e) {
+			ensureRemoved(world.Components.Prop, e)
+			EnsureMarker(world, world.Components.Item, e, &gc.Item{})
+			query.InvalidateSpatialIndex(world)
+			return MoveToBackpack(world, e, player)
+		}
+	}
+	return ErrFrameNotRemovable
 }

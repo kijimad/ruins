@@ -18,6 +18,8 @@ const (
 	FacilityCellEmpty   FacilityCellKind = iota // 空き。装着できる
 	FacilityCellUsed                            // 設備が装着されている
 	FacilityCellBlocked                         // 壁や障害物。装着できない
+	FacilityCellAddable                         // 車体の外の隣。枠を置き足せる
+	FacilityCellOutside                         // 車体の外。何もできない
 )
 
 // FacilityCell は設備グリッドの1マス。下地の種別と、重ねるスプライトを持つ。
@@ -80,6 +82,10 @@ func facilityCellColor(kind FacilityCellKind) color.Color {
 		return theme.StatusSuccess
 	case FacilityCellBlocked:
 		return theme.HUDGaugeBg
+	case FacilityCellAddable:
+		return theme.WindowActionBg
+	case FacilityCellOutside:
+		return theme.PanelBackground
 	default:
 		return theme.ListSelectedBg
 	}

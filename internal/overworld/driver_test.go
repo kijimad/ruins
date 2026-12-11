@@ -7,7 +7,6 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/mapplanner"
-	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/save"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -515,7 +514,7 @@ func TestDriver_MaybeShift_キューブが南端の行に入ると警告する(t
 			lifecycle.StartDriving(world, driven)
 			cube, ok := query.ActiveCube(world)
 			require.True(t, ok)
-			world.Components.GridElement.Get(cube).Y = tt.cubeY
+			lifecycle.ShiftCube(world, cube, consts.Coord[consts.Tile]{Y: tt.cubeY - world.Components.GridElement.Get(cube).Y})
 			player, err := query.GetPlayerEntity(world)
 			require.NoError(t, err)
 			world.Components.GridElement.Get(player).Y = 0
@@ -564,21 +563,15 @@ func TestDriver_MaybeShift_南端の行に掛かる停めた車体は設備ご�
 	assert.Equal(t, 1, seats, "消えたキューブの運転席は残らず、運転しているキューブの運転席だけが残る")
 }
 
-// 運転している車体が南端の行に届かないことは、帯の形とキューブの最大の大きさの条件で守る。帯をずらす直前から、ずらして
-// プレイヤーが中央の行の南の端へ移った直後まで、運転席から南へ直径ぶん伸びた車体が南端の行の手前に収まることを確かめる
+// 運転している車体が南端の行に届かないことは、帯の形と枠の数の上限の条件で守る。帯をずらす直前から、ずらして
+// プレイヤーが中央の行の南の端へ移った直後まで、運転席から一番遠い枠が南端の行の手前に収まることを確かめる
 func TestBandShape_運転している車体は南端の行に届かない(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	maxBonus := consts.Tile(0)
-	for _, item := range raw.PtrSlice(world.Resources.RawMaster.Items) {
-		if item.CubeModule != nil {
-			maxBonus = max(maxBonus, consts.Tile(item.CubeModule.RangeBonus))
-		}
-	}
-	maxRange := consts.CubeBodyBaseRange + maxBonus*consts.CubeModuleSlots
+	// 枠は上下左右でつながるので、運転席から一番遠い枠でも、枠の数の上限より近い
+	maxReach := consts.Tile(query.CubeFrameMax - 1)
 	_, chunkH, _, rows := dungeon.DungeonOverworld.BandShape()
 	centerTop := (rows / 2).Tiles(chunkH)
 	southTop := (rows - 1).Tiles(chunkH)
 
-	assert.Less(t, centerTop+chunkH-1+2*maxRange, southTop, "帯の中央の行の南の端から南端の行までが、最大の車体の直径より長いこと。帯の形かモジュールの伸び幅を変えたら見直す")
+	assert.Less(t, centerTop+chunkH-1+maxReach, southTop, "帯の中央の行の南の端から南端の行までが、運転席から一番遠い枠までより長いこと。帯の形か枠の数の上限を変えたら見直す")
 }

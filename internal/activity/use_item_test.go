@@ -701,10 +701,10 @@ func TestConsumeBehavior_logItemUse(t *testing.T) {
 
 func TestUseItem_キューブの核を使うと近くに車体が空く場所へキューブが組み上がる(t *testing.T) {
 	t.Parallel()
-	// 3マスおきに物を置くと、近くのどの 3×3 にも物が入る
-	lattice := make([]consts.Coord[consts.Tile], 0, 9)
-	for _, y := range []consts.Tile{6, 9, 12} {
-		for _, x := range []consts.Tile{6, 9, 12} {
+	// 3マスおきに物を置くと、近くのどの幅3×長さ4の車体にも物が入る
+	lattice := make([]consts.Coord[consts.Tile], 0, 49)
+	for _, y := range []consts.Tile{0, 3, 6, 9, 12, 15, 18} {
+		for _, x := range []consts.Tile{0, 3, 6, 9, 12, 15, 18} {
 			lattice = append(lattice, consts.Coord[consts.Tile]{X: x, Y: y})
 		}
 	}
@@ -720,10 +720,10 @@ func TestUseItem_キューブの核を使うと近くに車体が空く場所へ
 		wantCoreLeft bool
 		wantLog      i18n.Msgid
 	}{
-		{"地上でキューブが無ければプレイヤーを中心に組み上がる", true, nil, nil, []consts.Coord[consts.Tile]{at}, false, "A new cube has been assembled."},
+		{"地上でキューブが無ければプレイヤーの足元に運転席が来るよう組み上がる", true, nil, nil, []consts.Coord[consts.Tile]{at}, false, "A new cube has been assembled."},
 		{"地上でキューブが居ても2台目が組み上がる", true, []consts.Coord[consts.Tile]{far}, nil, []consts.Coord[consts.Tile]{far, at}, false, "A new cube has been assembled."},
-		{"近くのキューブの車体とは重ならない", true, []consts.Coord[consts.Tile]{near}, nil, []consts.Coord[consts.Tile]{near, {X: 8, Y: 8}}, false, "A new cube has been assembled."},
-		{"落ちている物が車体に入る場所は飛ばす", true, nil, []consts.Coord[consts.Tile]{{X: 10, Y: 9}}, []consts.Coord[consts.Tile]{{X: 9, Y: 11}}, false, "A new cube has been assembled."},
+		{"近くのキューブの車体とは重ならない", true, []consts.Coord[consts.Tile]{near}, nil, []consts.Coord[consts.Tile]{near, {X: 7, Y: 7}}, false, "A new cube has been assembled."},
+		{"落ちている物が車体に入る場所は飛ばす", true, nil, []consts.Coord[consts.Tile]{{X: 9, Y: 12}}, []consts.Coord[consts.Tile]{{X: 8, Y: 8}}, false, "A new cube has been assembled."},
 		{"近くに空きが無ければ組み上がらず核も残る", true, nil, lattice, nil, true, "There is no room to assemble the cube."},
 		{"地上でなければ組み上がらず核も残る", false, nil, nil, nil, true, "The cube can only be assembled outdoors."},
 	}

@@ -164,21 +164,25 @@ func TestSortQuadsByDepth_奥行き同値はdepthの大きい方を手前にす�
 	assert.Equal(t, 3, reversed[1].depth)
 }
 
-func TestCubeDeckKey_車体の中での位置で9つの絵を選ぶ(t *testing.T) {
+func TestCubeDeckKey_上下左右の枠で9つの絵を選ぶ(t *testing.T) {
 	t.Parallel()
-	var got []string
-	for dy := consts.Tile(-2); dy <= 2; dy++ {
-		for dx := consts.Tile(-2); dx <= 2; dx++ {
-			got = append(got, cubeDeckKey(dx, dy, 2))
+	body := map[consts.Coord[consts.Tile]]bool{}
+	for y := range consts.Tile(3) {
+		for x := range consts.Tile(3) {
+			body[consts.Coord[consts.Tile]{X: x, Y: y}] = true
+		}
+	}
+	got := make([]string, 0, 9)
+	for y := range consts.Tile(3) {
+		for x := range consts.Tile(3) {
+			got = append(got, cubeDeckKey(consts.Coord[consts.Tile]{X: x, Y: y}, body))
 		}
 	}
 	assert.Equal(t, []string{
-		"cube_deck_nw", "cube_deck_nc", "cube_deck_nc", "cube_deck_nc", "cube_deck_ne",
-		"cube_deck_cw", "cube_deck_cc", "cube_deck_cc", "cube_deck_cc", "cube_deck_ce",
-		"cube_deck_cw", "cube_deck_cc", "cube_deck_cc", "cube_deck_cc", "cube_deck_ce",
-		"cube_deck_cw", "cube_deck_cc", "cube_deck_cc", "cube_deck_cc", "cube_deck_ce",
-		"cube_deck_sw", "cube_deck_sc", "cube_deck_sc", "cube_deck_sc", "cube_deck_se",
-	}, got, "四隅と四辺は縁の絵、中は繰り返す")
+		"cube_deck_nw", "cube_deck_nc", "cube_deck_ne",
+		"cube_deck_cw", "cube_deck_cc", "cube_deck_ce",
+		"cube_deck_sw", "cube_deck_sc", "cube_deck_se",
+	}, got, "枠の無い側を縁にする")
 }
 
 func TestCollectCubeDecks(t *testing.T) {
@@ -207,7 +211,7 @@ func TestCollectCubeDecks(t *testing.T) {
 
 		quads := (&Render3DSystem{}).collectCubeDecks(world, nil, projector, visible)
 
-		require.Len(t, quads, 9, "基準の車体は 3×3")
+		require.Len(t, quads, 12, "最初の車体は幅3×長さ4")
 		for _, q := range quads {
 			assert.Equal(t, rawschema.SpriteDepthRug.Rank(), q.depth)
 			assert.Equal(t, 0.0, q.p[0].Y, "地面に寝かせる")

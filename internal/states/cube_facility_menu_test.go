@@ -17,7 +17,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// parkedFacilityState は停めたキューブと設備画面ステートを用意する。キューブは(10,10)、車体の半径は基準の1。
+// parkedFacilityState は停めたキューブと設備画面ステートを用意する。運転席は(10,10)で、車体は x 8..10、y 10..13。
 func parkedFacilityState(t *testing.T) (w.World, *CubeFacilityMenuState, ecs.Entity) {
 	t.Helper()
 	world := testutil.InitTestWorld(t)
@@ -41,7 +41,7 @@ func TestCubeFacilityMenu_moveCursorは範囲でクランプする(t *testing.T)
 		st.moveCursor(world, -1, 0)
 	}
 	got = append(got, st.cursor)
-	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 1}, {X: 1}, {X: -1}}, got, "車体の外へは出ない")
+	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 1}, {X: 1}, {X: -3}}, got, "車体と、その外周の1マスより外へは出ない")
 }
 
 func TestCubeFacilityMenu_cellKindAtがマス種別を分ける(t *testing.T) {
@@ -50,14 +50,14 @@ func TestCubeFacilityMenu_cellKindAtがマス種別を分ける(t *testing.T) {
 	base := world.Components.GridElement.Get(cube).Coord
 
 	kind, seat := st.cellKindAt(world, base)
-	assert.Equal(t, hud.FacilityCellUsed, kind, "中心は運転席のマス")
+	assert.Equal(t, hud.FacilityCellUsed, kind, "キューブの位置は運転席のマス")
 	assert.True(t, world.Components.DriverSeat.Has(seat))
 
-	empty := base.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})
+	empty := base.Add(consts.Coord[consts.Tile]{X: -1, Y: 1})
 	kind, _ = st.cellKindAt(world, empty)
 	assert.Equal(t, hud.FacilityCellEmpty, kind)
 
-	blocked := base.Add(consts.Coord[consts.Tile]{X: 0, Y: 1})
+	blocked := base.Add(consts.Coord[consts.Tile]{X: -1, Y: 2})
 	wall := world.ECS.NewEntity()
 	world.Components.GridElement.Add(wall, &gc.GridElement{Coord: blocked})
 	world.Components.Tile.Add(wall, &gc.Tile{})
@@ -89,7 +89,8 @@ func TestCubeFacilityMenu_cursorContentがマスの内容名を返す(t *testing
 
 	got := map[string]string{
 		"運転席": st.cursorContent(world, base),
-		"空き":  st.cursorContent(world, base.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})),
+		"空き":  st.cursorContent(world, base.Add(consts.Coord[consts.Tile]{X: -1, Y: 1})),
+		"外":   st.cursorContent(world, base.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})),
 		"設備":  st.cursorContent(world, used),
 	}
 	seat, ok := query.FacilityAt(world, base)
@@ -97,6 +98,7 @@ func TestCubeFacilityMenu_cursorContentがマスの内容名を返す(t *testing
 	assert.Equal(t, map[string]string{
 		"運転席": query.GetEntityName(seat, world),
 		"空き":  query.T(world, "Empty"),
+		"外":   query.T(world, "A frame can be placed here"),
 		"設備":  query.GetEntityName(item, world),
 	}, got)
 }
@@ -125,7 +127,7 @@ func TestCubeFacilityMenu_selectCellの空きマスは装着選択へ進む(t *t
 	// 装着する候補をバックパックに用意する。無いとログのみで進まない
 	_, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	st.cursor = consts.Coord[consts.Tile]{X: 1, Y: 0}
+	st.cursor = consts.Coord[consts.Tile]{X: -1, Y: 1}
 
 	trans, err := st.selectCell(world)
 	require.NoError(t, err)
@@ -137,7 +139,7 @@ func TestPlaceFacilityChoice_範囲内は装着し範囲外は何もしない(t 
 	world, _, cube := parkedFacilityState(t)
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	coord := world.Components.GridElement.Get(cube).Add(consts.Coord[consts.Tile]{X: 1, Y: 0})
+	coord := world.Components.GridElement.Get(cube).Add(consts.Coord[consts.Tile]{X: -1, Y: 1})
 
 	// 範囲外は装着しない
 	require.NoError(t, placeFacilityChoice(world, cube, coord, []ecs.Entity{item}, 5))
@@ -174,11 +176,11 @@ func TestCubeFacilityMenu_運転席を選ぶと空きマスへ移す(t *testing.
 
 	_, err = st.selectCell(world)
 	require.NoError(t, err)
-	st.cursor = consts.Coord[consts.Tile]{X: 1, Y: 1}
+	st.cursor = consts.Coord[consts.Tile]{X: -1, Y: 1}
 	_, err = st.selectCell(world)
 	require.NoError(t, err)
 
-	assert.Equal(t, base.Add(consts.Coord[consts.Tile]{X: 1, Y: 1}), world.Components.GridElement.Get(seat).Coord)
+	assert.Equal(t, base.Add(consts.Coord[consts.Tile]{X: -1, Y: 1}), world.Components.GridElement.Get(seat).Coord)
 	assert.Equal(t, gc.InvalidEntity, st.moving, "移したら選び終える")
 }
 
@@ -188,7 +190,7 @@ func TestCubeFacilitySelect_Fetchが装着候補を返す(t *testing.T) {
 	_, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 
-	st := &CubeFacilitySelectState{cube: cube, coord: consts.Coord[consts.Tile]{X: 11, Y: 10}}
+	st := &CubeFacilitySelectState{cube: cube, coord: consts.Coord[consts.Tile]{X: 9, Y: 11}}
 	props, err := st.Fetch(world)
 	require.NoError(t, err)
 	assert.Len(t, props.Candidates, 1, "バックパックの装着アイテムを候補に出す")
@@ -210,13 +212,60 @@ func TestCubeFacilityMenu_selectCellの設備マスは撤去する(t *testing.T)
 
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	coord := world.Components.GridElement.Get(cube).Add(consts.Coord[consts.Tile]{X: 1, Y: 0})
+	coord := world.Components.GridElement.Get(cube).Add(consts.Coord[consts.Tile]{X: -1, Y: 1})
 	_, err = lifecycle.PlaceFacility(world, cube, item, coord)
 	require.NoError(t, err)
-	st.cursor = consts.Coord[consts.Tile]{X: 1, Y: 0}
+	st.cursor = consts.Coord[consts.Tile]{X: -1, Y: 1}
 
 	_, err = st.selectCell(world)
 	require.NoError(t, err)
 	assert.True(t, world.Components.LocationInBackpack.Has(item), "設備マスで決定すると撤去してバックパックへ戻す")
 	assert.Equal(t, player, world.Components.LocationInBackpack.Get(item).Owner)
+}
+
+func TestCubeFacilityMenu_車体の隣を選ぶと枠を置き足す(t *testing.T) {
+	t.Parallel()
+	world, st, cube := parkedFacilityState(t)
+	_, err := lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
+	require.NoError(t, err)
+	base := world.Components.GridElement.Get(cube).Coord
+	st.cursor = consts.Coord[consts.Tile]{X: 1, Y: 0}
+
+	_, err = st.selectCell(world)
+	require.NoError(t, err)
+
+	assert.True(t, query.InCubeBody(world, cube, base.Add(consts.Coord[consts.Tile]{X: 1})), "隣のマスが車体になる")
+}
+
+func TestCubeTileMenu_空きマスでは設備を置くか枠を外すかを選ぶ(t *testing.T) {
+	t.Parallel()
+	world, _, cube := parkedFacilityState(t)
+	_, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	labels := func(coord consts.Coord[consts.Tile]) []string {
+		st, err := newCubeTileMenuState(cube, coord)()
+		require.NoError(t, err)
+		menu, ok := st.(*ChoiceMenuState)
+		require.True(t, ok)
+		_, choices := menu.provide(world)
+		out := make([]string, len(choices))
+		for i, c := range choices {
+			out[i] = c.Label
+		}
+		return out
+	}
+
+	removable := labels(consts.Coord[consts.Tile]{X: 9, Y: 13})
+	// 2列目の両端を外すと、真ん中のマスだけが前と後ろをつなぐ
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	for _, c := range []consts.Coord[consts.Tile]{{X: 8, Y: 11}, {X: 10, Y: 11}} {
+		require.NoError(t, lifecycle.RemoveFrame(world, cube, c, player))
+	}
+	bridge := labels(consts.Coord[consts.Tile]{X: 9, Y: 11})
+
+	assert.Equal(t, [][]string{
+		{query.T(world, "Place facility"), query.T(world, "Remove frame"), query.T(world, "Close")},
+		{query.T(world, "Place facility"), query.T(world, "Close")},
+	}, [][]string{removable, bridge}, "外しても車体がつながるマスは外せ、外すと車体が分かれるマスは外せない")
 }

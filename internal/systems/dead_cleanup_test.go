@@ -378,7 +378,7 @@ func TestDeadCleanupSystem_キューブに置いた設備は跡を置かずに�
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
-	facility, err := lifecycle.PlaceFacility(world, cube, item, consts.Coord[consts.Tile]{X: 11, Y: 10})
+	facility, err := lifecycle.PlaceFacility(world, cube, item, consts.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	world.Components.Dead.Add(facility, &gc.Dead{})
 

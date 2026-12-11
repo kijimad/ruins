@@ -1818,14 +1818,14 @@ msgstr "開閉できる扉"
 msgid "Cube"
 msgstr "キューブ"
 
-msgid "The body of a mobile base. Drive it from the driver seat."
-msgstr "移動拠点の車体。運転席から運転する"
+msgid "The body of a mobile base. Drive it from its controls."
+msgstr "移動拠点の車体。操縦盤から運転する"
 
-msgid "Driver Seat"
-msgstr "運転席"
+msgid "Cube Controls"
+msgstr "操縦盤"
 
-msgid "The seat of a cube. Stand on it to drive the cube."
-msgstr "キューブの運転席。上に立って運転する"
+msgid "The controls of a cube. Stand on them to drive the cube."
+msgstr "キューブの操縦盤。上に立って運転する"
 
 msgid "Storage"
 msgstr "収納"
@@ -6437,9 +6437,6 @@ msgstr "運転する"
 msgid "Stop driving"
 msgstr "運転をやめる"
 
-msgid "The body cannot change to that size here."
-msgstr "ここでは車体をその大きさにできない。"
-
 msgid "Fuel Module"
 msgstr "燃料モジュール"
 
@@ -6449,11 +6446,23 @@ msgstr "燃料モジュール。キューブに装着すると燃料タンクを
 msgid "The fuel tank is full."
 msgstr "燃料タンクは満タンだ。"
 
-msgid "Range Module"
-msgstr "範囲モジュール"
+msgid "A frame for the body of a cube. Place it next to the body to make the body bigger."
+msgstr "キューブの車体の枠。車体の隣に置くと、車体が広がる"
 
-msgid "A body module. Installed on a cube, it widens the body all around."
-msgstr "車体モジュール。キューブに装着すると車体を縦横に広げる"
+msgid "Cube Frame"
+msgstr "車体の枠"
+
+msgid "Place facility"
+msgstr "設備を置く"
+
+msgid "Remove frame"
+msgstr "枠を外す"
+
+msgid "You have no frames."
+msgstr "枠を持っていない。"
+
+msgid "A frame can be placed here"
+msgstr "枠を置き足せる"
 
 msgid "Module"
 msgstr "拡張"

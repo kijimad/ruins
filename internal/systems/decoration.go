@@ -156,8 +156,13 @@ func (sys *Render3DSystem) appendTileBillboard(quads []r3quad, projector render3
 	const bw = 0.45
 	right := projector.Right()
 	up := render3d.At(0, 1, 0)
+	// 車体の上のマスは、上の物と同じく車体と一緒に回した位置に立てる
+	bx, bz := float64(c.X)+0.5, float64(c.Y)+0.5
+	if xf, ok := sys.bodyXf[c]; ok {
+		bx, bz = xf.apply(bx, bz)
+	}
 	corner := render3d.Add(
-		render3d.Add(render3d.At(float64(c.X)+0.5, 0, float64(c.Y)+0.5), render3d.Scale(right, bw)),
+		render3d.Add(render3d.At(bx, 0, bz), render3d.Scale(right, bw)),
 		render3d.At(0, render3d.BillboardHeight, 0),
 	)
 	fw := height * float64(iw) / float64(ih)

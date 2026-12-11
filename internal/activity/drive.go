@@ -30,11 +30,19 @@ func (db *DriveBehavior) Name() gc.BehaviorName {
 	return gc.BehaviorDrive
 }
 
-// NewDriveActivity は cube を dir へ1歩動かす運転のアクティビティを組む
-func NewDriveActivity(cube ecs.Entity, dir consts.Coord[consts.Tile]) *gc.Activity {
+// NewDriveActivity は運転中の移動の入力 dir を、cube を動かすか向き直る運転の1手に組む
+func NewDriveActivity(world w.World, cube ecs.Entity, dir consts.Coord[consts.Tile]) *gc.Activity {
 	comp := NewActivity(gc.BehaviorDrive, 0)
-	comp.Params = &gc.DriveParams{Cube: cube, Dir: dir}
+	comp.Params = driveParamsFor(world, cube, dir)
 	return comp
+}
+
+// driveParamsFor は入力の向き dir を、運転の1手に写す。前と後ろへは動き、横へは向き直る。斜めは向きを変えずに動く
+func driveParamsFor(world w.World, cube ecs.Entity, dir consts.Coord[consts.Tile]) *gc.DriveParams {
+	f := query.CubeFacing(world, cube)
+	diagonal := dir.X != 0 && dir.Y != 0
+	side := !diagonal && dir != f && dir != (consts.Coord[consts.Tile]{X: -f.X, Y: -f.Y})
+	return &gc.DriveParams{Cube: cube, Dir: dir, Turn: side}
 }
 
 // Validate はBehaviorの実装。車体が動けて、燃料が足りるときだけ通す
@@ -57,6 +65,15 @@ func (db *DriveBehavior) DoTurn(comp *gc.Activity, _ ecs.Entity, world w.World) 
 	p, ok := comp.Params.(*gc.DriveParams)
 	if !ok {
 		return ErrParamsTypeMismatch
+	}
+	if p.Turn {
+		cost, err := checkDrive(world, p)
+		if err != nil || !lifecycle.ConsumeCubeFuel(world, p.Cube, cost) {
+			return ErrMoveTargetInvalid
+		}
+		lifecycle.TurnCube(world, p.Cube, p.Dir)
+		Complete(comp)
+		return nil
 	}
 	if !DriveCube(world, p.Cube, p.Dir) {
 		return ErrMoveTargetInvalid
@@ -84,8 +101,13 @@ func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 	if !query.PlayerOnDriverSeat(world, p.Cube) {
 		return 0, ErrMoveTargetInvalid
 	}
-	center := world.Components.GridElement.Get(p.Cube).Coord
-	if !query.BodySpaceFree(world, p.Cube, center, query.CubeBodyRange(world, p.Cube), p.Dir) {
+	tiles := query.BodyTiles(world, p.Cube)
+	dir := p.Dir
+	if p.Turn {
+		tiles = query.TurnedBody(world, p.Cube, p.Dir)
+		dir = consts.Coord[consts.Tile]{}
+	}
+	if !query.BodySpaceFree(world, p.Cube, tiles, dir) {
 		return 0, &UserError{Msg: query.T(world, "The cube cannot move that way.")}
 	}
 	cost := query.DriveFuelCost(query.CubeWeight(world, p.Cube))
@@ -119,16 +141,9 @@ func DriveCube(world w.World, cube ecs.Entity, dir consts.Coord[consts.Tile]) bo
 
 // bodyPassCost は cube の車体のマスのうち、一番大きい移動コストを返す
 func bodyPassCost(world w.World, cube ecs.Entity) int {
-	if !world.Components.GridElement.Has(cube) {
-		return 0
-	}
-	center := world.Components.GridElement.Get(cube).Coord
-	r := query.CubeBodyRange(world, cube)
 	most := 0
-	for dy := -r; dy <= r; dy++ {
-		for dx := -r; dx <= r; dx++ {
-			most = max(most, query.PassCostAt(world, center.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})))
-		}
+	for _, t := range query.BodyTiles(world, cube) {
+		most = max(most, query.PassCostAt(world, t))
 	}
 	return most
 }

@@ -138,7 +138,7 @@ func (dr *Driver) startInitialBand(world w.World) error {
 
 	// 停めたキューブを、プレイヤーの近くで車体が空く場所へ1台置く。容器と既定の貨物を載せておく
 	query.InvalidateSpatialIndex(world)
-	cubeAt, ok := query.FindBodySpace(world, gc.InvalidEntity, spawn.Add(consts.Coord[consts.Tile]{X: cubeSpawnOffset}), consts.CubeBodyBaseRange, cubeSpawnReach)
+	cubeAt, ok := query.FindBodySpace(world, gc.InvalidEntity, spawn.Add(consts.Coord[consts.Tile]{X: cubeSpawnOffset}), query.DefaultBodyShape(), cubeSpawnReach)
 	if !ok {
 		return fmt.Errorf("no space to place the cube near %s", spawn)
 	}
@@ -156,7 +156,7 @@ func (dr *Driver) startInitialBand(world w.World) error {
 
 const (
 	// cubeSpawnOffset は始めるときにキューブの車体を探し始める、プレイヤーから東への距離。基準の車体がプレイヤーに掛からない
-	cubeSpawnOffset consts.Tile = 3
+	cubeSpawnOffset consts.Tile = 4
 	// cubeSpawnReach は始めるときにキューブの車体を探す輪の数
 	cubeSpawnReach consts.Tile = 20
 )
@@ -266,11 +266,9 @@ func (dr *Driver) dropCubesInSouthRow(world w.World) {
 	// 運転しているキューブは消えない。帯はプレイヤーが中央の行より北へ出たときにずれ、運転席から車体の南の端までは車体の
 	// 直径より短い。帯の中央の行から南端の行までの距離が車体の直径より大きいので、届かない。この帯の形の条件はテストで守る
 	var drop []ecs.Entity
-	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
-	for q.Next() {
-		_, g := q.Get()
-		if dr.band.InSouthRow(g.Y + query.CubeBodyRange(world, q.Entity())) {
-			drop = append(drop, q.Entity())
+	for _, cube := range activeCubes(world) {
+		if dr.bodyInSouthRow(world, cube) {
+			drop = append(drop, cube)
 		}
 	}
 	for _, cube := range drop {
@@ -287,15 +285,22 @@ func (dr *Driver) dropCubesInSouthRow(world w.World) {
 
 // warnStrandedCube は次の北シフトで破棄される南端の行に車体が掛かるキューブがあればログで警告する。
 func (dr *Driver) warnStrandedCube(world w.World) {
-	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
-	defer q.Close()
-	for q.Next() {
-		_, g := q.Get()
-		if dr.band.InSouthRow(g.Y + query.CubeBodyRange(world, q.Entity())) {
+	for _, cube := range activeCubes(world) {
+		if dr.bodyInSouthRow(world, cube) {
 			gamelog.New(query.GetGameLog(world)).
 				Markup(query.T(world, "The cube is too far behind. Go further north and it will be left behind.")).
 				Log()
 			return
 		}
 	}
+}
+
+// bodyInSouthRow は cube の車体のマスが1つでも南端の行に掛かるかを返す
+func (dr *Driver) bodyInSouthRow(world w.World, cube ecs.Entity) bool {
+	for _, t := range query.BodyTiles(world, cube) {
+		if dr.band.InSouthRow(t.Y) {
+			return true
+		}
+	}
+	return false
 }

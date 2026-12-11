@@ -7,7 +7,6 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
-	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
@@ -283,25 +282,11 @@ func cubeModuleChoiceCount(props CubeModuleSelectProps) int {
 
 // applyCubeModuleChoice は選択を指定スロットへ実行する。「外す」なら装着中をプレイヤーのバックパックへ戻し、
 // 候補なら装着する。スロットに装着中があれば先にバックパックへ戻してから付け替える。キューブは browse できる
-// 収納を持たないので、外したモジュールは取り出せるバックパックへ返す。車体の大きさが変わる付け外しは、
-// 広がる先が塞がるときと、縮んだ外に設備が残るときに拒み、ログを出す
+// 収納を持たないので、外したモジュールは取り出せるバックパックへ返す。
 func applyCubeModuleChoice(world w.World, cube ecs.Entity, slot int, choice cubeModuleChoice, installed *ecs.Entity) error {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return fmt.Errorf("cube module: %w", err)
-	}
-	r := query.CubeBodyRange(world, cube)
-	if installed != nil {
-		r -= world.Components.CubeModule.Get(*installed).RangeBonus
-	}
-	if !choice.remove {
-		r += world.Components.CubeModule.Get(choice.entity).RangeBonus
-	}
-	if !query.CanResizeBody(world, cube, r) {
-		gamelog.New(query.GetGameLog(world)).
-			Markup(query.T(world, "The body cannot change to that size here.")).
-			Log()
-		return nil
 	}
 	if choice.remove {
 		if installed == nil {

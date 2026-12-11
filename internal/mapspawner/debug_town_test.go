@@ -40,7 +40,7 @@ func TestSpawn_デバッグの町の木箱にモジュールと装着アイテ�
 	}
 	want := slices.Concat(
 		[]string{"pickaxe"},
-		slices.Repeat([]string{"cube_range_module", "cube_fuel_module"}, consts.CubeModuleSlots),
+		slices.Repeat([]string{"cube_frame", "cube_fuel_module"}, consts.CubeModuleSlots),
 		slices.Repeat([]string{"deployable_storage", "deployable_bed", "deployable_workbench"}, 2),
 		[]string{"hand_lantern", "flashlight"},
 		slices.Repeat([]string{"lamp_oil", "battery"}, 2),

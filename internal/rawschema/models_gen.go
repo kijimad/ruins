@@ -518,11 +518,12 @@ type CrashSite struct {
 // CubeCore キューブの核。使うと隣に新しいキューブが組み上がる
 type CubeCore = map[string]interface{}
 
-// CubeModule キューブモジュール設定。装着すると車体や燃料タンクの容量を広げる
+// CubeFrame 車体の枠の印。値を持たない
+type CubeFrame = map[string]interface{}
+
+// CubeModule キューブモジュール設定。装着すると燃料タンクの容量を広げる
 type CubeModule struct {
 	FuelCapacityBonus FuelCapacityBonus `json:"fuelCapacityBonus"`
-
-	RangeBonus RangeBonus `json:"rangeBonus"`
 }
 
 // DamageBonus ダメージ補正値
@@ -549,6 +550,9 @@ type Deployable struct {
 
 	// DriverSeat 運転席。上に立ってキューブメニューを開き、運転を始める
 	DriverSeat *DriverSeat `json:"driverSeat,omitempty"`
+
+	// Frame 車体の枠。置いたマスが車体になる
+	Frame *CubeFrame `json:"frame,omitempty"`
 
 	Storage *StorageRaw `json:"storage,omitempty"`
 }
@@ -2326,9 +2330,6 @@ type RandInt struct {
 
 	Spread int `json:"spread"`
 }
-
-// RangeBonus キューブの車体の半径の伸び幅。縦横を一律に広げるタイル数
-type RangeBonus = int
 
 // RangePenaltyPercent 射程の超過1タイルあたりの命中の低下。百分率
 type RangePenaltyPercent = int

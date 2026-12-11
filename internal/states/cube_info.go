@@ -106,10 +106,10 @@ func cubeInfoItems(world w.World, cube ecs.Entity) []statusItemData {
 	if !world.ECS.Alive(cube) {
 		return nil
 	}
-	r := query.CubeBodyRange(world, cube)
+	lo, hi := query.BodyBounds(world, cube)
 	weight := query.CubeWeight(world, cube)
 	return []statusItemData{
-		{Label: query.T(world, "Body size"), Value: fmt.Sprintf("%dx%d", 2*r+1, 2*r+1)},
+		{Label: query.T(world, "Body size"), Value: fmt.Sprintf("%dx%d", hi.X-lo.X+1, hi.Y-lo.Y+1)},
 		{Label: query.T(world, "Total weight"), Value: weight.KgString()},
 		{Label: query.T(world, "Fuel"), Value: cubeFuelText(*world.Components.Charge.Get(cube))},
 	}

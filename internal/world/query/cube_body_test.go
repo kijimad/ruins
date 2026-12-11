@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -13,123 +14,135 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+// spawnTestCube はプレイヤーを離れた所に置き、運転席を seat に置いたキューブを作る
+func spawnTestCube(t *testing.T, world w.World, seat consts.Coord[consts.Tile]) ecs.Entity {
+	t.Helper()
+	cube, err := lifecycle.SpawnCube(world, seat)
+	require.NoError(t, err)
+	return cube
+}
+
+func at(x, y int) consts.Coord[consts.Tile] {
+	return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+}
+
+func TestBodyTiles_運転席からつながる枠のマスが車体になる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	cube := spawnTestCube(t, world, at(10, 10))
+	_, err := lifecycle.SpawnProp(world, "carpet", 20, 20)
+	require.NoError(t, err)
+
+	assert.ElementsMatch(t, []consts.Coord[consts.Tile]{
+		at(8, 10), at(9, 10), at(10, 10),
+		at(8, 11), at(9, 11), at(10, 11),
+		at(8, 12), at(9, 12), at(10, 12),
+		at(8, 13), at(9, 13), at(10, 13),
+	}, query.BodyTiles(world, cube), "幅3×長さ4で、運転席は前の列の右端")
+	assert.Equal(t, query.TileSet{at(8, 10): true, at(9, 10): true, at(10, 10): true}, query.FrontRow(world, cube), "北向きなら一番北の列が運転台")
+}
+
 func TestBodySpaceFree(t *testing.T) {
 	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
-	}
 	east := at(1, 0)
-	west := at(-1, 0)
+	tests := []struct {
+		name  string
+		setup func(t *testing.T, world w.World)
+		dir   consts.Coord[consts.Tile]
+		want  bool
+	}{
+		{"空きなら走れる", func(*testing.T, w.World) {}, east, true},
+		{"行き先が壁なら走れない", func(t *testing.T, world w.World) {
+			t.Helper()
+			_, err := lifecycle.SpawnTile(world, consts.TileNameWall, 11, 12, nil)
+			require.NoError(t, err)
+		}, east, false},
+		{"行き先に敵がいれば走れない", func(t *testing.T, world w.World) {
+			t.Helper()
+			_, err := lifecycle.SpawnEnemy(world, at(11, 12), "fireball")
+			require.NoError(t, err)
+		}, east, false},
+		{"他のキューブの車体に入る向きへは走れない", func(t *testing.T, world w.World) {
+			t.Helper()
+			spawnTestCube(t, world, at(13, 10))
+		}, east, false},
+		{"他のキューブの車体の隣へは走れない", func(t *testing.T, world w.World) {
+			t.Helper()
+			spawnTestCube(t, world, at(14, 10))
+		}, east, false},
+		{"他のキューブの車体と1マス離れていれば走れる", func(t *testing.T, world w.World) {
+			t.Helper()
+			spawnTestCube(t, world, at(15, 10))
+		}, east, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			_, err := lifecycle.SpawnPlayer(world, at(10, 10), "ash")
+			require.NoError(t, err)
+			cube := spawnTestCube(t, world, at(10, 10))
+			tt.setup(t, world)
+			query.InvalidateSpatialIndex(world)
 
-	type setup struct {
-		blocked    []consts.Coord[consts.Tile]
-		enemy      *consts.Coord[consts.Tile]
-		player     *consts.Coord[consts.Tile]
-		otherCubes []consts.Coord[consts.Tile]
+			assert.Equal(t, tt.want, query.BodySpaceFree(world, cube, query.BodyTiles(world, cube), tt.dir))
+		})
 	}
-	run := func(t *testing.T, s setup, dir consts.Coord[consts.Tile]) bool {
-		t.Helper()
-		world := testutil.InitTestWorld(t)
-		si := query.GetSpatialIndex(world)
-		si.Built, si.MapWidth, si.MapHeight = true, 12, 12
-		si.Blocked = map[gc.GridElement]bool{}
-		si.Characters = map[gc.GridElement]ecs.Entity{}
-		for _, c := range s.blocked {
-			si.Blocked[gc.GridElement{Coord: c}] = true
-		}
-		if s.enemy != nil {
-			si.Characters[gc.GridElement{Coord: *s.enemy}] = world.ECS.NewEntity()
-		}
-		if s.player != nil {
-			p := world.ECS.NewEntity()
-			world.Components.Player.Add(p, &gc.Player{})
-			world.Components.GridElement.Add(p, &gc.GridElement{Coord: *s.player})
-			si.Characters[gc.GridElement{Coord: *s.player}] = p
-		}
-		self := world.ECS.NewEntity()
-		world.Components.Cube.Add(self, &gc.Cube{})
-		world.Components.GridElement.Add(self, &gc.GridElement{Coord: at(5, 5)})
-		for _, c := range s.otherCubes {
-			o := world.ECS.NewEntity()
-			world.Components.Cube.Add(o, &gc.Cube{})
-			world.Components.GridElement.Add(o, &gc.GridElement{Coord: c})
-		}
-		return query.BodySpaceFree(world, self, at(5, 5), 1, dir)
-	}
-	wall := at(7, 5)
-	inBody := at(6, 5)
-
-	got := []bool{
-		run(t, setup{}, east),
-		run(t, setup{blocked: []consts.Coord[consts.Tile]{wall}}, east),
-		run(t, setup{blocked: []consts.Coord[consts.Tile]{wall}}, west),
-		run(t, setup{enemy: &wall}, east),
-		run(t, setup{enemy: &inBody}, east),
-		run(t, setup{enemy: &inBody}, west),
-		run(t, setup{player: &inBody}, west),
-		run(t, setup{otherCubes: []consts.Coord[consts.Tile]{at(9, 5)}}, east),
-		run(t, setup{otherCubes: []consts.Coord[consts.Tile]{at(8, 5)}}, east),
-		run(t, setup{}, at(0, 0)),
-		run(t, setup{otherCubes: []consts.Coord[consts.Tile]{at(7, 5)}}, at(0, 0)),
-	}
-	assert.Equal(t, []bool{true, false, true, false, false, true, true, true, false, true, false}, got,
-		"空きなら走れる。壁と敵がいる向きへは走れない。車体へ入った敵の方へは走れず、敵のいない向きへは走れる。運転しているプレイヤーは塞がない。"+
-			"他のキューブの車体に入る向きと、重なる置き場所は拒む")
 }
 
 func TestFindBodySpace(t *testing.T) {
 	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
-	}
 	world := testutil.InitTestWorld(t)
-	si := query.GetSpatialIndex(world)
-	si.Built, si.MapWidth, si.MapHeight = true, 12, 12
-	si.Blocked = map[gc.GridElement]bool{{Coord: at(5, 5)}: true}
-	si.Characters = map[gc.GridElement]ecs.Entity{}
+	_, err := lifecycle.SpawnFieldItem(world, "iron", 10, 10, 1)
+	require.NoError(t, err)
+	shape := query.DefaultBodyShape()
 
-	got, ok := query.FindBodySpace(world, gc.InvalidEntity, at(5, 5), 1, 2)
+	got, ok := query.FindBodySpace(world, gc.InvalidEntity, at(10, 10), shape, 3)
 	require.True(t, ok)
-	assert.Equal(t, at(3, 3), got, "塞がったマスを含まない一番近い輪の最初の中心")
+	assert.Equal(t, at(9, 9), got, "落ちている物が車体に入らない、一番近い輪の最初の運転席の位置")
 
-	_, ok = query.FindBodySpace(world, gc.InvalidEntity, at(5, 5), 1, 1)
+	_, ok = query.FindBodySpace(world, gc.InvalidEntity, at(10, 10), shape, 0)
 	assert.False(t, ok, "輪の数の内に無ければ見つからない")
 }
 
-func TestBodyFacilities_FacilityCube_車体の設備と載せたキューブ(t *testing.T) {
+func TestCanAddFrame_CanRemoveFrame(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
-	require.NoError(t, err)
-	other, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 20, Y: 10})
-	require.NoError(t, err)
+	cube := spawnTestCube(t, world, at(10, 10))
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	storage, err := lifecycle.PlaceFacility(world, cube, item, consts.Coord[consts.Tile]{X: 11, Y: 9})
+	_, err = lifecycle.PlaceFacility(world, cube, item, at(8, 13))
 	require.NoError(t, err)
 
-	facilities := query.BodyFacilities(world, cube)
-	require.Len(t, facilities, 2)
-	seats := 0
-	for _, f := range facilities {
-		if world.Components.DriverSeat.Has(f) {
-			seats++
-			assert.Equal(t, consts.Coord[consts.Tile]{X: 10, Y: 10}, world.Components.GridElement.Get(f).Coord, "運転席は車体の中心")
-		}
+	add := []bool{
+		query.CanAddFrame(world, cube, at(11, 10)),
+		query.CanAddFrame(world, cube, at(12, 10)),
+		query.CanAddFrame(world, cube, at(10, 11)),
 	}
-	assert.Equal(t, 1, seats)
-	assert.Contains(t, facilities, storage)
+	assert.Equal(t, []bool{true, false, false}, add, "隣なら置ける。離れたマスと車体のマスには置けない")
 
-	gotCube, ok := query.FacilityCube(world, storage)
-	require.True(t, ok)
-	assert.Equal(t, cube, gotCube)
-	otherSeat := query.BodyFacilities(world, other)
-	require.Len(t, otherSeat, 1)
-	gotOther, ok := query.FacilityCube(world, otherSeat[0])
-	require.True(t, ok)
-	assert.Equal(t, other, gotOther)
+	remove := []bool{
+		query.CanRemoveFrame(world, cube, at(9, 13)),
+		query.CanRemoveFrame(world, cube, at(10, 10)),
+		query.CanRemoveFrame(world, cube, at(8, 13)),
+		query.CanRemoveFrame(world, cube, at(9, 11)),
+	}
+	assert.Equal(t, []bool{true, false, false, true}, remove, "運転席と設備のマスは外せない。外しても車体がつながっていれば外せる")
+}
+
+func TestTurnedBody_運転席を中心に90度回す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	cube := spawnTestCube(t, world, at(10, 10))
+
+	assert.ElementsMatch(t, []consts.Coord[consts.Tile]{
+		at(10, 8), at(10, 9), at(10, 10),
+		at(9, 8), at(9, 9), at(9, 10),
+		at(8, 8), at(8, 9), at(8, 10),
+		at(7, 8), at(7, 9), at(7, 10),
+	}, query.TurnedBody(world, cube, at(1, 0)), "東を向くと、運転席から後ろへ伸びた車体が西へ伸びる")
 }
 
 func TestCubeWeight_車体の設備と容器の中身を合算する(t *testing.T) {

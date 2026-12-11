@@ -24,24 +24,24 @@ func TestExecuteMoveAction_運転している間は車体と設備とプレイ�
 	cube, err := lifecycle.SpawnCube(world, center)
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
-	loose, err := lifecycle.SpawnFieldItem(world, "bread", 11, 11, 1)
+	loose, err := lifecycle.SpawnFieldItem(world, "bread", 9, 12, 1)
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, cube)
 	fuel := query.CubeFuelTotal(world, cube)
 	cost := query.DriveFuelCost(query.CubeWeight(world, cube))
 
-	require.NoError(t, ExecuteMoveAction(world, gc.DirectionRight))
+	require.NoError(t, ExecuteMoveAction(world, gc.DirectionUp))
 
-	east := consts.Coord[consts.Tile]{X: 1}
-	assert.Equal(t, []consts.Coord[consts.Tile]{center.Add(east), center.Add(east), {X: 11, Y: 11}}, []consts.Coord[consts.Tile]{
+	north := consts.Coord[consts.Tile]{Y: -1}
+	assert.Equal(t, []consts.Coord[consts.Tile]{center.Add(north), center.Add(north), {X: 9, Y: 12}}, []consts.Coord[consts.Tile]{
 		world.Components.GridElement.Get(cube).Coord,
 		world.Components.GridElement.Get(player).Coord,
 		world.Components.GridElement.Get(loose).Coord,
 	}, "キューブとプレイヤーは動き、車体にただ置いた物は残る")
-	seat, ok := query.FacilityAt(world, center.Add(east))
+	seat, ok := query.FacilityAt(world, center.Add(north))
 	require.True(t, ok)
 	assert.True(t, world.Components.DriverSeat.Has(seat), "運転席は一緒に動き、プレイヤーはその上にいる")
-	_, ok = query.FacilityAt(world, consts.Coord[consts.Tile]{X: 10, Y: 9})
+	_, ok = query.FacilityAt(world, consts.Coord[consts.Tile]{X: 8, Y: 12})
 	assert.True(t, ok, "容器も相対位置を保って動く")
 	assert.Equal(t, fuel-cost, query.CubeFuelTotal(world, cube), "1歩ぶんの燃料を払う")
 }
@@ -65,7 +65,7 @@ func TestExecuteMoveAction_運転できないときは動かず燃料も払わ�
 			name: "行き先に通れない置物がある",
 			setup: func(t *testing.T, world w.World, _ ecs.Entity) {
 				t.Helper()
-				_, err := lifecycle.SpawnTile(world, consts.TileNameWall, 12, 11, nil)
+				_, err := lifecycle.SpawnTile(world, consts.TileNameWall, 9, 9, nil)
 				require.NoError(t, err)
 				query.InvalidateSpatialIndex(world)
 			},
@@ -75,7 +75,7 @@ func TestExecuteMoveAction_運転できないときは動かず燃料も払わ�
 			name: "車体の中の敵の方へ動く",
 			setup: func(t *testing.T, world w.World, _ ecs.Entity) {
 				t.Helper()
-				_, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 9}, "fireball")
+				_, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 9, Y: 11}, "fireball")
 				require.NoError(t, err)
 				query.InvalidateSpatialIndex(world)
 			},
@@ -94,7 +94,7 @@ func TestExecuteMoveAction_運転できないときは動かず燃料も払わ�
 			tt.setup(t, world, cube)
 			fuel := query.CubeFuelTotal(world, cube)
 
-			require.NoError(t, ExecuteMoveAction(world, gc.DirectionRight))
+			require.NoError(t, ExecuteMoveAction(world, gc.DirectionUp))
 
 			assert.Equal(t, center, world.Components.GridElement.Get(cube).Coord)
 			assert.Equal(t, fuel, query.CubeFuelTotal(world, cube))
@@ -111,12 +111,12 @@ func TestExecuteMoveAction_運転の1歩は動いた先の車体で一番大き�
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, center)
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnProp(world, "chair", 12, 11)
+	_, err = lifecycle.SpawnProp(world, "chair", 8, 9)
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, cube)
 
 	apBefore := world.Components.TurnBased.Get(player).AP.Current
-	require.NoError(t, ExecuteMoveAction(world, gc.DirectionRight))
+	require.NoError(t, ExecuteMoveAction(world, gc.DirectionUp))
 
 	assert.Equal(t, consts.StandardActionCost+100, apBefore-world.Components.TurnBased.Get(player).AP.Current, "車体の角が椅子の上を通る")
 }
@@ -130,7 +130,7 @@ func TestExecuteInteraction_運転している間は運転席のほかの設備�
 	cube, err := lifecycle.SpawnCube(world, center)
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
-	storage, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 9, Y: 9})
+	storage, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 8, Y: 13})
 	require.True(t, ok)
 	lifecycle.StartDriving(world, cube)
 
@@ -181,7 +181,7 @@ func TestExecuteInteraction_運転している間は隣に停めた別のキュ�
 	require.NoError(t, err)
 	driven, err := lifecycle.SpawnCube(world, center)
 	require.NoError(t, err)
-	parked, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 13, Y: 10})
+	parked, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 14, Y: 10})
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, driven)
 	seat, ok := query.DriverSeatOf(world, parked)
@@ -210,4 +210,28 @@ func TestExecuteInteraction_遺跡へ入るときは運転しているキュー�
 	require.NoError(t, err)
 
 	assert.True(t, world.Components.Deployed.Has(cube))
+}
+
+func TestExecuteMoveAction_横への入力は運転席を中心に90度向き直り動かない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+	lifecycle.StartDriving(world, cube)
+	fuel := query.CubeFuelTotal(world, cube)
+
+	require.NoError(t, ExecuteMoveAction(world, gc.DirectionRight))
+
+	assert.Equal(t, consts.Coord[consts.Tile]{X: 1}, query.CubeFacing(world, cube), "東を向く")
+	assert.Equal(t, []consts.Coord[consts.Tile]{center, center}, []consts.Coord[consts.Tile]{
+		world.Components.GridElement.Get(cube).Coord,
+		world.Components.GridElement.Get(player).Coord,
+	}, "運転席とプレイヤーは動かない")
+	_, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 7, Y: 8})
+	assert.True(t, ok, "後ろの左の容器は、運転席を中心に回ったマスへ移る")
+	assert.Less(t, query.CubeFuelTotal(world, cube), fuel, "向き直りも燃料を払う")
 }

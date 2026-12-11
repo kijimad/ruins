@@ -36,6 +36,10 @@ type Render3DSystem struct {
 	quads []r3quad
 	verts []ebiten.Vertex
 	inds  []uint16
+	// bodyXf は車体の各マスの回し方。フレームごとに作り直す
+	bodyXf map[consts.Coord[consts.Tile]]bodyXform
+	// cubeAngles はキューブごとの今の見た目の角度。運転中は進む向きへ、停めるとマスに沿う向きへ少しずつ寄せる
+	cubeAngles map[ecs.Entity]float64
 }
 
 // String は w.Renderer を満たす。
@@ -54,6 +58,8 @@ type r3quad struct {
 	depth int
 	// remembered は記憶のマスから積んだか。色を抜いてセピアで染める
 	remembered bool
+	// layer は寝かせた面の描く段。0 なら高さで決める。乗り物は地面より後、乗り物の上の寝かせた物は乗り物より後に描く
+	layer int
 	// silhouette は霧の中でも輪郭を残すか。見えているときだけ描く立つ物に付け、見えている敵が霧に消えないようにする
 	silhouette bool
 }
@@ -222,6 +228,7 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 	visTint = fog.clip(visTint)
 	walls := render3d.BoxTileSet(world)
 	quads = sys.collectTiles(world, quads, projector, visTint, walls)
+	sys.bodyXf = sys.cubeBodyXforms(world)
 	quads = sys.collectBillboards(world, quads, projector, visTint, walls, closedInsets(world), posesAt(world), linkedAt(world))
 	// 状態従属の装飾もクアッドとして積み、深度ソートで手前の壁に隠させる
 	quads = sys.collectDecorations(world, quads, projector)
@@ -241,42 +248,85 @@ const cubeDeckSheet = "field"
 func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc) []r3quad {
 	var ge gc.GridElement
 	sr := gc.SpriteRender{SpriteSheetName: cubeDeckSheet}
-	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
-	for q.Next() {
-		_, g := q.Get()
-		r := query.CubeBodyRange(world, q.Entity())
-		for dy := -r; dy <= r; dy++ {
-			for dx := -r; dx <= r; dx++ {
-				c := g.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
-				if !projector.TileOnScreen(c, 0) {
-					continue
-				}
-				ge.Coord = c
-				tint, ok, vis := visTint(&ge)
-				if !ok {
-					continue
-				}
-				sr.SpriteKey = cubeDeckKey(dx, dy, r)
-				atlas, ux, uy, uw, uh, found := sys.spriteRect(world, &sr)
-				if !found {
-					continue
-				}
-				fx, fz := float64(c.X), float64(c.Y)
-				start := len(quads)
-				sys.addQuad(&quads, render3d.At(fx, 0, fz), render3d.At(fx+1, 0, fz), render3d.At(fx+1, 0, fz+1), render3d.At(fx, 0, fz+1), atlas, ux, uy, uw, uh, tint)
-				quads[len(quads)-1].depth = rawschema.SpriteDepthRug.Rank()
-				if !vis {
-					markRemembered(quads[start:])
-				}
+	for _, cube := range activeCubeEntities(world) {
+		tiles := query.BodyTiles(world, cube)
+		body := make(map[consts.Coord[consts.Tile]]bool, len(tiles))
+		for _, t := range tiles {
+			body[t] = true
+		}
+		front := query.FrontRow(world, cube)
+		for _, c := range tiles {
+			if !projector.TileOnScreen(c, 0) {
+				continue
+			}
+			ge.Coord = c
+			tint, ok, vis := visTint(&ge)
+			if !ok {
+				continue
+			}
+			sr.SpriteKey = cubeDeckKey(c, body)
+			atlas, ux, uy, uw, uh, found := sys.spriteRect(world, &sr)
+			if !found {
+				continue
+			}
+			if front[c] {
+				tint = [3]float64{tint[0] * cabTint[0], tint[1] * cabTint[1], tint[2] * cabTint[2]}
+			}
+			xf := sys.bodyXf[c]
+			fx, fz := float64(c.X), float64(c.Y)
+			corner := func(px, pz float64) render3d.Vec {
+				x, z := xf.apply(px, pz)
+				return render3d.At(x, 0, z)
+			}
+			start := len(quads)
+			sys.addQuad(&quads, corner(fx, fz), corner(fx+1, fz), corner(fx+1, fz+1), corner(fx, fz+1), atlas, ux, uy, uw, uh, tint)
+			quads[len(quads)-1].depth = rawschema.SpriteDepthRug.Rank()
+			quads[len(quads)-1].layer = quadLayerVehicle
+			if !vis {
+				markRemembered(quads[start:])
 			}
 		}
 	}
 	return quads
 }
 
-// cubeDeckKey は車体の中心から (dx, dy) のマスに敷く甲板の絵のキーを返す。半径 r の縁なら北南と西東の辺を、そうでなければ中を選ぶ
-func cubeDeckKey(dx, dy, r consts.Tile) string {
-	return cubeDeckKeys[deckEdge(dy, r)][deckEdge(dx, r)]
+// cabTint は運転台の列に掛ける色。甲板の鉄の色を、運転台らしい暖かい塗装の色へ寄せる
+var cabTint = colors.Float3(colors.Orange5)
+
+// activeCubeEntities は現ステージのキューブを集めて返す
+func activeCubeEntities(world w.World) []ecs.Entity {
+	var out []ecs.Entity
+	q := query.ActiveFilter1[gc.Cube](world).Query()
+	for q.Next() {
+		out = append(out, q.Entity())
+	}
+	return out
+}
+
+// 面の描く段。寝かせた面は高さのある物より先にまとめて描き、地面の上に乗り物、乗り物の上に寝かせた物を重ねる
+const (
+	quadLayerGround = iota + 1
+	quadLayerVehicle
+	quadLayerOnVehicle
+	quadLayerStanding
+)
+
+// cubeDeckKey は車体のマス c に敷く甲板の絵のキーを返す。上下左右に車体のマスが無い側を縁にする
+func cubeDeckKey(c consts.Coord[consts.Tile], body map[consts.Coord[consts.Tile]]bool) string {
+	row, col := 1, 1
+	switch {
+	case !body[c.Add(consts.Coord[consts.Tile]{Y: -1})]:
+		row = 0
+	case !body[c.Add(consts.Coord[consts.Tile]{Y: 1})]:
+		row = 2
+	}
+	switch {
+	case !body[c.Add(consts.Coord[consts.Tile]{X: -1})]:
+		col = 0
+	case !body[c.Add(consts.Coord[consts.Tile]{X: 1})]:
+		col = 2
+	}
+	return cubeDeckKeys[row][col]
 }
 
 // cubeDeckKeys は甲板の9つの絵のキー。行は北、中、南、列は西、中、東の順。描くたびに文字列を組まないよう表で持つ
@@ -284,17 +334,6 @@ var cubeDeckKeys = [3][3]string{
 	{"cube_deck_nw", "cube_deck_nc", "cube_deck_ne"},
 	{"cube_deck_cw", "cube_deck_cc", "cube_deck_ce"},
 	{"cube_deck_sw", "cube_deck_sc", "cube_deck_se"},
-}
-
-// deckEdge は車体の中心からの差 d が半径 r の負の側の縁なら 0、正の側の縁なら 2、中なら 1 を返す
-func deckEdge(d, r consts.Tile) int {
-	if d == -r {
-		return 0
-	}
-	if d == r {
-		return 2
-	}
-	return 1
 }
 
 // rememberedBrightness は記憶のマスの明るさの上限。色を抜いた明るさにセピアを掛けて、この明るさまで持ち上げる
@@ -489,6 +528,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 	// addObject は1つの物のクアッドを積む。どの形で抜けても、呼ぶ側が積んだ分にまとめて記憶の印を付けられる
 	addObject := func(quads []r3quad, e ecs.Entity, g *gc.GridElement, sr *gc.SpriteRender, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64, vis bool) []r3quad {
 		fx, fz := float64(g.X), float64(g.Y)
+		xf, onBody := sys.bodyXf[g.Coord]
 		if sr.Shape == rawschema.Flat {
 			// 地面に寝かせるものは床と同じく記憶エリアにも描く。ただし跡はプレイ中に増えるので、視界の外で増えた
 			// 跡を見せないよう、見えているタイルにだけ描く
@@ -496,8 +536,17 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 				return quads
 			}
 			// 奥行きが床と同値になるので、副キーの描画順で床の後に段の順に描く
-			sys.addQuad(&quads, render3d.At(fx, 0, fz), render3d.At(fx+1, 0, fz), render3d.At(fx+1, 0, fz+1), render3d.At(fx, 0, fz+1), atlas, ux, uy, uw, uh, tint)
+			p := [4][2]float64{{fx, fz}, {fx + 1, fz}, {fx + 1, fz + 1}, {fx, fz + 1}}
+			if onBody {
+				for i := range p {
+					p[i][0], p[i][1] = xf.apply(p[i][0], p[i][1])
+				}
+			}
+			sys.addQuad(&quads, render3d.At(p[0][0], 0, p[0][1]), render3d.At(p[1][0], 0, p[1][1]), render3d.At(p[2][0], 0, p[2][1]), render3d.At(p[3][0], 0, p[3][1]), atlas, ux, uy, uw, uh, tint)
 			quads[len(quads)-1].depth = sr.Depth.Rank()
+			if onBody {
+				quads[len(quads)-1].layer = quadLayerOnVehicle
+			}
 			return quads
 		}
 		if sr.Shape == rawschema.Linked {
@@ -541,7 +590,11 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 			sys.addSlab(&quads, projector, facingFaces(g.Coord, f, poses, drawn), atlas, ux, uy, uw, uh, tint)
 			return quads
 		}
-		base := render3d.At(fx+0.5, 0, fz+0.5)
+		bx, bz := fx+0.5, fz+0.5
+		if onBody {
+			bx, bz = xf.apply(bx, bz)
+		}
+		base := render3d.At(bx, 0, bz)
 		const bw = 0.45
 		const bh = render3d.BillboardHeight
 		b0 := render3d.Add(base, render3d.Scale(right, -bw))
@@ -555,7 +608,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 		quads[len(quads)-1].depth = depth
 		return quads
 	}
-	objQ := query.ActiveFilter2[gc.SpriteRender, gc.GridElement](world).Without(ecs.C[gc.Tile]()).Query()
+	objQ := query.ActiveFilter2[gc.SpriteRender, gc.GridElement](world).Without(ecs.C[gc.Tile](), ecs.C[gc.CubeFrame]()).Query()
 	for objQ.Next() {
 		e := objQ.Entity()
 		g := world.Components.GridElement.Get(e)
@@ -875,10 +928,19 @@ func sortQuadsByDepth(quads []r3quad, depth func(render3d.Vec) float64) {
 			c = render3d.Add(c, p)
 		}
 		q.key = depth(render3d.Scale(c, 0.25))
+		if q.layer == 0 {
+			q.layer = quadLayerStanding
+			if q.p[0].Y == 0 && q.p[1].Y == 0 && q.p[2].Y == 0 && q.p[3].Y == 0 {
+				q.layer = quadLayerGround
+			}
+		}
 	}
 	// 奥行きが同値のときは depth で割る。同一タイルの立て板はここで前後が確定する。
 	// 大きい depth を後に描いて手前にし、プレイヤーを足元のアイテムより必ず上へ出す
 	sort.SliceStable(quads, func(i, j int) bool {
+		if quads[i].layer != quads[j].layer {
+			return quads[i].layer < quads[j].layer
+		}
 		if quads[i].key != quads[j].key {
 			return quads[i].key < quads[j].key
 		}

@@ -138,8 +138,8 @@ func (cubeCoreEffect) apply(_ *ConsumeBehavior, _ *gc.Activity, actor, _ ecs.Ent
 // cubeAssemblyReach は組み上げる車体の中心を探す、使用者からの輪の数
 const cubeAssemblyReach consts.Tile = 3
 
-// cubeAssemblySpace は actor の近くで、基準の大きさの車体を置ける中心を返す
+// cubeAssemblySpace は actor の近くで、最初の形の車体を置ける運転席のマスを返す
 func cubeAssemblySpace(world w.World, actor ecs.Entity) (consts.Coord[consts.Tile], bool) {
 	from := world.Components.GridElement.Get(actor).Coord
-	return query.FindBodySpace(world, gc.InvalidEntity, from, consts.CubeBodyBaseRange, cubeAssemblyReach)
+	return query.FindBodySpace(world, gc.InvalidEntity, from, query.DefaultBodyShape(), cubeAssemblyReach)
 }

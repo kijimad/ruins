@@ -47,7 +47,7 @@ func TestCubeInfoItems_車体の大きさと総重量と燃料を出す(t *testi
 		got[it.Label] = it.Value
 	}
 	assert.Equal(t, []string{"Body size", "Total weight", "Fuel"}, labels, "車体の大きさ・総重量・燃料の3行")
-	assert.Equal(t, "3x3", got["Body size"], "未装着は基準 3x3")
+	assert.Equal(t, "3x4", got["Body size"], "最初の車体は幅3×長さ4")
 }
 
 func TestCubeInfoState_Menu_見出しつきの自動のページ行数を渡す(t *testing.T) {

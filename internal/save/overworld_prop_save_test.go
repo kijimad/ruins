@@ -29,16 +29,11 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	cube, ok := query.ActiveCube(world)
 	require.True(t, ok)
 	// 停めたキューブは読み込んだ後に帯を止め、置いた行が流れて消えないようにする
-	r := query.CubeBodyRange(world, cube)
-	base := world.Components.GridElement.Get(cube).Coord
 	var placedAt consts.Coord[consts.Tile]
 	found := false
-	for dy := -r; dy <= r && !found; dy++ {
-		for dx := -r; dx <= r && !found; dx++ {
-			c := base.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
-			if lifecycle.FacilityCellFree(world, cube, c) {
-				placedAt, found = c, true
-			}
+	for _, c := range query.BodyTiles(world, cube) {
+		if !found && lifecycle.FacilityCellFree(world, cube, c) {
+			placedAt, found = c, true
 		}
 	}
 	require.True(t, found, "前提: 車体に空いたマスがある")
@@ -58,7 +53,7 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	assert.Equal(t, before, fieldProps(fresh), "地上へ戻っても作り直さず、置き物が増えも減りもしない")
 	var deployable []bool
 	for _, e := range query.GetEntitiesAt(fresh, placedAt.X, placedAt.Y) {
-		if fresh.Components.Prop.Has(e) {
+		if fresh.Components.Prop.Has(e) && !fresh.Components.CubeFrame.Has(e) {
 			deployable = append(deployable, fresh.Components.Deployable.Has(e))
 		}
 	}

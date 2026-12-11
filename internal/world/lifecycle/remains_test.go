@@ -33,7 +33,7 @@ func TestSpawnRemains_跡の行から跡の段で描く跡を置く(t *testing.T
 func TestPlaceFacility_跡のマスに装着できる(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
-	coord := consts.Coord[consts.Tile]{X: 11, Y: 10}
+	coord := consts.Coord[consts.Tile]{X: 9, Y: 11}
 	_, err := SpawnRemains(world, "wood_splinters", coord)
 	require.NoError(t, err)
 	item, err := SpawnBackpackItem(world, "deployable_storage", 1)
@@ -50,14 +50,14 @@ func TestShiftCube_跡と草はその場に残る(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	cube, err := SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	remains, err := SpawnRemains(world, "wood_splinters", consts.Coord[consts.Tile]{X: 10, Y: 9})
+	remains, err := SpawnRemains(world, "wood_splinters", consts.Coord[consts.Tile]{X: 9, Y: 12})
 	require.NoError(t, err)
-	grass, err := SpawnDecor(world, "grass", 11, 9)
+	grass, err := SpawnDecor(world, "grass", 10, 12)
 	require.NoError(t, err)
 
 	ShiftCube(world, cube, consts.Coord[consts.Tile]{X: 0, Y: -1})
 
-	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 10, Y: 9}, {X: 11, Y: 9}},
+	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 9, Y: 12}, {X: 10, Y: 12}},
 		[]consts.Coord[consts.Tile]{world.Components.GridElement.Get(remains).Coord, world.Components.GridElement.Get(grass).Coord},
 		"跡と草は設備でないので車体と一緒に動かない")
 }
@@ -99,7 +99,7 @@ func TestSpawnDecor_置物でない飾りとして置く(t *testing.T) {
 func TestPlaceFacility_草のマスに装着できる(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
-	coord := consts.Coord[consts.Tile]{X: 11, Y: 10}
+	coord := consts.Coord[consts.Tile]{X: 9, Y: 11}
 	_, err := SpawnDecor(world, "grass", coord.X, coord.Y)
 	require.NoError(t, err)
 	item, err := SpawnBackpackItem(world, "deployable_storage", 1)

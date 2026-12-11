@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestSpawnCube_停めたキューブと中心の運転席を作る(t *testing.T) {
+func TestSpawnCube_停めたキューブと枠と前の列の右端の運転席を作る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := consts.Coord[consts.Tile]{X: 7, Y: 8}
@@ -37,11 +37,16 @@ func TestSpawnCube_停めたキューブと中心の運転席を作る(t *testin
 	_, onChar := si.CharacterAt(center)
 	assert.Equal(t, []bool{false, false}, []bool{onChar, si.IsBlocked(center)}, "中心のマスを塞がない")
 
-	facilities := query.BodyFacilities(world, cube)
-	require.Len(t, facilities, 1)
-	seat := facilities[0]
-	assert.True(t, world.Components.DriverSeat.Has(seat))
-	assert.Equal(t, center, world.Components.GridElement.Get(seat).Coord, "運転席は車体の中心")
+	frames := 0
+	for _, f := range query.BodyFacilities(world, cube) {
+		if world.Components.CubeFrame.Has(f) {
+			frames++
+		}
+	}
+	assert.Equal(t, 12, frames, "幅3×長さ4の枠")
+	seat, ok := query.DriverSeatOf(world, cube)
+	require.True(t, ok)
+	assert.Equal(t, center, world.Components.GridElement.Get(seat).Coord, "運転席はキューブの位置")
 	assert.Equal(t, []gc.InteractionKind{gc.InteractionOpenCubeMenu}, world.Components.Interactable.Get(seat).Interactions, "運転席からメニューを開く")
 }
 
@@ -53,8 +58,8 @@ func TestLoadDefaultCubeCargo_容器を置き既定の貨物を入れる(t *test
 
 	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
 
-	storage, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 6, Y: 7})
-	require.True(t, ok, "容器は車体の左上")
+	storage, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 5, Y: 11})
+	require.True(t, ok, "容器は車体の後ろの左")
 	assert.Equal(t, "deployable_storage", query.GetEntityID(storage, world))
 	items := query.GetStorageItems(world, storage)
 	require.Len(t, items, 1)
@@ -82,7 +87,7 @@ func TestShiftCube_車体の設備と容器の中身だけを動かす(t *testin
 	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 7, Y: 8})
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
-	loose, err := lifecycle.SpawnFieldItem(world, "bread", 8, 9, 1)
+	loose, err := lifecycle.SpawnFieldItem(world, "bread", 6, 9, 1)
 	require.NoError(t, err)
 	outside, err := lifecycle.SpawnProp(world, "carpet", 9, 8)
 	require.NoError(t, err)
@@ -94,12 +99,12 @@ func TestShiftCube_車体の設備と容器の中身だけを動かす(t *testin
 	for _, e := range []ecs.Entity{loose, outside} {
 		coords = append(coords, world.Components.GridElement.Get(e).Coord)
 	}
-	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 7, Y: 6}, {X: 8, Y: 9}, {X: 9, Y: 8}}, coords,
+	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 7, Y: 6}, {X: 6, Y: 9}, {X: 9, Y: 8}}, coords,
 		"キューブは動き、車体にただ置いた物と車体の外の置物は残る")
 	seat, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 7, Y: 6})
 	require.True(t, ok, "運転席は一緒に動く")
 	assert.True(t, world.Components.DriverSeat.Has(seat))
-	storage, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 6, Y: 5})
+	storage, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 5, Y: 9})
 	require.True(t, ok, "容器は相対位置を保って動く")
 	assert.Len(t, query.GetStorageItems(world, storage), 1, "容器の中身は容器に属したまま")
 }
@@ -110,11 +115,11 @@ func TestShiftCube_床に落とした設備のアイテムは車体の設備に�
 	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 7, Y: 8})
 	require.NoError(t, err)
 	weight := query.CubeWeight(world, cube)
-	dropped, err := lifecycle.SpawnFieldItem(world, "deployable_storage", 8, 9, 1)
+	dropped, err := lifecycle.SpawnFieldItem(world, "deployable_storage", 6, 9, 1)
 	require.NoError(t, err)
 	require.True(t, world.Components.Deployable.Has(dropped), "前提: 設備のアイテム")
 
 	assert.Equal(t, weight, query.CubeWeight(world, cube), "重さに数えない")
 	lifecycle.ShiftCube(world, cube, consts.Coord[consts.Tile]{X: 0, Y: -2})
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 8, Y: 9}, world.Components.GridElement.Get(dropped).Coord, "車体と一緒に動かない")
+	assert.Equal(t, consts.Coord[consts.Tile]{X: 6, Y: 9}, world.Components.GridElement.Get(dropped).Coord, "車体と一緒に動かない")
 }

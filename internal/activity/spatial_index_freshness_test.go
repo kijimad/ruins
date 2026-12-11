@@ -67,7 +67,7 @@ func TestSpatialIndex_地形と置物が変わるたびに全走査と同じ答�
 
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, item, consts.Coord[consts.Tile]{X: 11, Y: 10})
+	_, err = lifecycle.PlaceFacility(world, cube, item, consts.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	matchesFullScan("設備を置く")
 

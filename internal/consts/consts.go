@@ -46,11 +46,6 @@ const (
 	CubeFuelCapacityBase Heat = 3000
 )
 
-// ========== キューブの車体 ==========
-
-// CubeBodyBaseRange はモジュールを付けていない車体の半径。車体は中心から縦横にこの数だけ広がる正方形になる
-const CubeBodyBaseRange Tile = 1
-
 // CubeModuleSlots はキューブに装着できるモジュールの上限。装備のスロットと同様に、装着中と空きを
 // この数だけメニューに並べる。強化の頭打ちを可視化し、際限ない範囲拡張を防ぐ
 const CubeModuleSlots = 4

@@ -71,8 +71,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 	// プレイヤーを運転席の上へ移し、運転席に立っている決まりを保つ
 	query.InvalidateSpatialIndex(world)
 	for _, cube := range activeCubes(world) {
-		r := query.CubeBodyRange(world, cube)
-		to, ok := query.FindBodySpace(world, cube, spawn.Add(consts.Coord[consts.Tile]{X: cubeSpawnOffset + r - consts.CubeBodyBaseRange}), r, cubeSpawnReach)
+		to, ok := query.FindBodySpace(world, cube, spawn.Add(consts.Coord[consts.Tile]{X: cubeSpawnOffset}), query.BodyShape(world, cube), cubeSpawnReach)
 		if !ok {
 			// プレイヤーはもう運転席から離れたので、運転したまま残すと運転席に立っている決まりが崩れる
 			lifecycle.StopDriving(world, cube)

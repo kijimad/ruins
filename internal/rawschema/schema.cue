@@ -204,9 +204,8 @@ import (
 	targetNum!:   #TargetNum
 }
 
-// キューブモジュール設定。装着すると車体や燃料タンクの容量を広げる
+// キューブモジュール設定。装着すると燃料タンクの容量を広げる
 #CubeModule: {
-	rangeBonus!:        #RangeBonus
 	fuelCapacityBonus!: #FuelCapacityBonus
 }
 
@@ -225,7 +224,12 @@ import (
 	bedding?: #Bedding
 	// 運転席。上に立ってキューブメニューを開き、運転を始める
 	driverSeat?: #DriverSeat
+	// 車体の枠。置いたマスが車体になる
+	frame?: #CubeFrame
 }
+
+// 車体の枠の印。値を持たない
+#CubeFrame: {}
 
 // 運転席の印。値を持たない
 #DriverSeat: {}
@@ -1559,9 +1563,6 @@ import (
 
 // パレットの色の名前。色の値は Go の widgets/theme が持つ
 #PaletteColor: "black" | "gray1" | "gray2" | "gray3" | "gray4" | "gray5" | "gray6" | "gray7" | "gray8" | "gray9" | "white" | "slate1" | "slate2" | "slate3" | "slate4" | "slate5" | "red1" | "red2" | "red3" | "red4" | "orange2" | "orange3" | "orange4" | "orange5" | "amber2" | "amber3" | "yellow3" | "yellow5" | "olive2" | "olive3" | "olive4" | "green1" | "green2" | "green3" | "green4" | "teal3" | "cyan3" | "blue2" | "blue3" | "blue4" | "blue5" | "indigo3" | "indigo4" | "violet3" | "purple2" | "purple3" | "magenta3" | "pink2" | "pink3" | "peach5" | "brown1" | "brown2" | "tan3" | "tan4" @rawgen(prefix)
-
-// キューブの車体の半径の伸び幅。縦横を一律に広げるタイル数
-#RangeBonus: int & >=0 & <=20
 
 // 射程の超過1タイルあたりの命中の低下。百分率
 #RangePenaltyPercent: int & >=0 & <=100
