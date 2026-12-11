@@ -677,7 +677,7 @@
 				
 				<option value="file310">github.com/kijimaD/ruins/internal/systems/deployed_fuel.go (100.0%)</option>
 				
-				<option value="file311">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.8%)</option>
+				<option value="file311">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.3%)</option>
 				
 				<option value="file312">github.com/kijimaD/ruins/internal/systems/fatigue.go (100.0%)</option>
 				
@@ -869,7 +869,7 @@
 				
 				<option value="file406">github.com/kijimaD/ruins/internal/world/query/attack.go (93.3%)</option>
 				
-				<option value="file407">github.com/kijimaD/ruins/internal/world/query/body_funcs.go (44.4%)</option>
+				<option value="file407">github.com/kijimaD/ruins/internal/world/query/body_funcs.go (100.0%)</option>
 				
 				<option value="file408">github.com/kijimaD/ruins/internal/world/query/charge.go (100.0%)</option>
 				
@@ -895,7 +895,7 @@
 				
 				<option value="file419">github.com/kijimaD/ruins/internal/world/query/fuel.go (100.0%)</option>
 				
-				<option value="file420">github.com/kijimaD/ruins/internal/world/query/inventory.go (98.5%)</option>
+				<option value="file420">github.com/kijimaD/ruins/internal/world/query/inventory.go (100.0%)</option>
 				
 				<option value="file421">github.com/kijimaD/ruins/internal/world/query/light.go (100.0%)</option>
 				
@@ -909,7 +909,7 @@
 				
 				<option value="file426">github.com/kijimaD/ruins/internal/world/query/passage.go (100.0%)</option>
 				
-				<option value="file427">github.com/kijimaD/ruins/internal/world/query/proficiency.go (77.8%)</option>
+				<option value="file427">github.com/kijimaD/ruins/internal/world/query/proficiency.go (100.0%)</option>
 				
 				<option value="file428">github.com/kijimaD/ruins/internal/world/query/query.go (100.0%)</option>
 				
@@ -51921,7 +51921,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
                         if !activity.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov0" title="0">return false
+                                <span class="cov8" title="1">return false
 </span>                        }
                 }
         }
@@ -65248,55 +65248,55 @@ func DerivedConditions(world w.World, entity ecs.Entity) []gc.HealthCondition {
 
 // ConditionName は不調の訳した表示名を返す。定義が無ければ id をそのまま返す
 func ConditionName(world w.World, ct gc.ConditionType) string {
-        <span class="cov0" title="0">def, ok := world.Resources.ConditionDefs.Def(ct)
+        <span class="cov8" title="1">def, ok := world.Resources.ConditionDefs.Def(ct)
         if !ok </span>{
-                <span class="cov0" title="0">return string(ct)
+                <span class="cov8" title="1">return string(ct)
 </span>        }
-        <span class="cov0" title="0">return T(world, def.Name)</span>
+        <span class="cov8" title="1">return T(world, def.Name)</span>
 }
 
 // HungerName は空腹の段階の訳した表示名を返す
 func HungerName(world w.World, level rawschema.HungerStageId) string {
-        <span class="cov0" title="0">return T(world, world.Resources.NeedDefs.HungerName(level))
+        <span class="cov8" title="1">return T(world, world.Resources.NeedDefs.HungerName(level))
 </span>}
 
 // FatigueName は疲労の段階の訳した表示名を返す
 func FatigueName(world w.World, level rawschema.FatigueStageId) string {
-        <span class="cov0" title="0">return T(world, world.Resources.NeedDefs.FatigueName(level))
+        <span class="cov8" title="1">return T(world, world.Resources.NeedDefs.FatigueName(level))
 </span>}
 
 // WeatherName は天候の訳した表示名を返す
 func WeatherName(world w.World, k gc.WeatherKind) string {
-        <span class="cov0" title="0">return T(world, world.Resources.WeatherDefs.Kinds[k].Name)
+        <span class="cov8" title="1">return T(world, world.Resources.WeatherDefs.Kinds[k].Name)
 </span>}
 
 // TimeOfDayName は時間帯の訳した表示名を返す
 func TimeOfDayName(world w.World, t gc.TimeOfDay) string {
-        <span class="cov0" title="0">return T(world, world.Resources.CalendarDefs.TimesOfDay[t].Name)
+        <span class="cov8" title="1">return T(world, world.Resources.CalendarDefs.TimesOfDay[t].Name)
 </span>}
 
 // SeasonName は季節の訳した表示名を返す
 func SeasonName(world w.World, s gc.Season) string {
-        <span class="cov0" title="0">return T(world, world.Resources.CalendarDefs.Seasons[s].Name)
+        <span class="cov8" title="1">return T(world, world.Resources.CalendarDefs.Seasons[s].Name)
 </span>}
 
 // ShelterName は囲われの度合いの訳した表示名を返す
 func ShelterName(world w.World, shelter rawschema.Shelter) string {
-        <span class="cov0" title="0">return T(world, world.Resources.TileEnvDefs.ShelterName(shelter))
+        <span class="cov8" title="1">return T(world, world.Resources.TileEnvDefs.ShelterName(shelter))
 </span>}
 
 // BodyPartName は部位の訳した表示名を返す
 func BodyPartName(world w.World, part gc.BodyPart) string {
-        <span class="cov0" title="0">return T(world, world.Resources.ConditionDefs.PartName(part))
+        <span class="cov8" title="1">return T(world, world.Resources.ConditionDefs.PartName(part))
 </span>}
 
 // ConditionDescription は不調の訳した概要説明を返す。定義が無ければ空文字を返す
 func ConditionDescription(world w.World, ct gc.ConditionType) string {
-        <span class="cov0" title="0">def, ok := world.Resources.ConditionDefs.Def(ct)
+        <span class="cov8" title="1">def, ok := world.Resources.ConditionDefs.Def(ct)
         if !ok </span>{
-                <span class="cov0" title="0">return ""
+                <span class="cov8" title="1">return ""
 </span>        }
-        <span class="cov0" title="0">return T(world, def.Description)</span>
+        <span class="cov8" title="1">return T(world, def.Description)</span>
 }
 </pre>
 		
@@ -66379,7 +66379,7 @@ func FindAmmoInInventory(world w.World, owner ecs.Entity, ammoTag rawschema.Ammo
 
 // LoadedAmmoName は武器に装填中の弾薬の表示名を返す
 func LoadedAmmoName(world w.World, fire *gc.Fire) string {
-        <span class="cov0" title="0">return T(world, raw.ItemName(world.Resources.RawMaster, fire.LoadedAmmo))
+        <span class="cov8" title="1">return T(world, raw.ItemName(world.Resources.RawMaster, fire.LoadedAmmo))
 </span>}
 
 // FireStarterOf は owner が着火に使う火種を返す。残量を持たない物、オフの物、オンの物の順に選び、
@@ -66850,15 +66850,15 @@ func ProficiencySources(world w.World, entity ecs.Entity, key rawschema.Proficie
 
 // AttackTypeName は攻撃の種類の訳した表示名を返す。表に無ければ id をそのまま返す
 func AttackTypeName(world w.World, at rawschema.AttackCategory) string {
-        <span class="cov0" title="0">if weapon, ok := world.Resources.SkillDefs.Weapon(at); ok </span>{
-                <span class="cov0" title="0">return T(world, weapon.Name)
+        <span class="cov8" title="1">if weapon, ok := world.Resources.SkillDefs.Weapon(at); ok </span>{
+                <span class="cov8" title="1">return T(world, weapon.Name)
 </span>        }
-        <span class="cov0" title="0">return string(at)</span>
+        <span class="cov8" title="1">return string(at)</span>
 }
 
 // SkillName はスキルの訳した表示名を返す
 func SkillName(world w.World, id rawschema.SkillId) string {
-        <span class="cov0" title="0">return T(world, world.Resources.SkillDefs.Name(id))
+        <span class="cov8" title="1">return T(world, world.Resources.SkillDefs.Name(id))
 </span>}
 </pre>
 		

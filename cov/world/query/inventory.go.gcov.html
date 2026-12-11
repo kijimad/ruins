@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryHi">97.6&nbsp;%</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
             <td class="headerCovTableEntry">82</td>
-            <td class="headerCovTableEntry">80</td>
+            <td class="headerCovTableEntry">82</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-10 16:24:45</td>
+            <td class="headerValue">2026-12-11 11:47:25</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -141,8 +141,8 @@
 <span id="L79"><span class="lineNum">      79</span>              : </span>
 <span id="L80"><span class="lineNum">      80</span>              : // LoadedAmmoName は武器に装填中の弾薬の表示名を返す</span>
 <span id="L81"><span class="lineNum">      81</span>              : func LoadedAmmoName(world w.World, fire *gc.Fire) string {</span>
-<span id="L82"><span class="lineNum">      82</span> <span class="tlaUNC">           0 :         return T(world, raw.ItemName(world.Resources.RawMaster, fire.LoadedAmmo))</span></span>
-<span id="L83"><span class="lineNum">      83</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           1 :         return T(world, raw.ItemName(world.Resources.RawMaster, fire.LoadedAmmo))</span></span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L84"><span class="lineNum">      84</span>              : </span>
 <span id="L85"><span class="lineNum">      85</span>              : // FireStarterOf は owner が着火に使う火種を返す。残量を持たない物、オフの物、オンの物の順に選び、</span>
 <span id="L86"><span class="lineNum">      86</span>              : // 同じ順位なら残量の少ない物を選ぶ。照らしている灯りを削らずに済むよう、オフの物から使う。</span>
