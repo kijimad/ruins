@@ -80,6 +80,31 @@ func TestDistanceMap(t *testing.T) {
 		assert.False(t, ok)
 	})
 
+	t.Run("地図の外の的は無視し、地図の中の的からの距離だけが広がる", func(t *testing.T) {
+		t.Parallel()
+		m := &DistanceMap{}
+		m.Reset(3, 1)
+		m.Spread([]consts.Coord[consts.Tile]{at(0, 0), at(5, 0)})
+		got := make([]int32, 0, 3)
+		for x := range 3 {
+			d, ok := m.Dist(at(x, 0))
+			require.True(t, ok)
+			got = append(got, d)
+		}
+		assert.Equal(t, []int32{0, 1, 2}, got, "地図の外の的を加えても地図の中からの距離は変わらない")
+	})
+
+	t.Run("Steps は届かないマスからは空を返す", func(t *testing.T) {
+		t.Parallel()
+		m := &DistanceMap{}
+		m.Reset(3, 1)
+		wall(m, at(1, 0))
+		m.Spread([]consts.Coord[consts.Tile]{at(0, 0)})
+		_, ok := m.Dist(at(2, 0))
+		require.False(t, ok, "壁の先は届かない")
+		assert.Empty(t, m.Steps(at(2, 0), nil), "届かないマスに立っていても進む先は無い")
+	})
+
 	t.Run("Steps は距離が一番小さい隣を全て向きの順に返す", func(t *testing.T) {
 		t.Parallel()
 		m := &DistanceMap{}

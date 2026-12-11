@@ -291,6 +291,15 @@ func TestHealthStatus_Capacities(t *testing.T) {
 		bodyFuncs := hs.BodyFuncs(testDefs)
 		assert.Less(t, int(bodyFuncs.Moving), int(bodyFuncs.Sight), "脚の怪我は歩行を下げ視覚は下げない")
 	})
+
+	t.Run("needCondsに渡した過労は全身性として意識と代謝を下げる", func(t *testing.T) {
+		t.Parallel()
+		hs := &HealthStatus{}
+		needCond := HealthCondition{Type: ConditionType("exhaustion"), Severity: SeverityMedium}
+		bodyFuncs := hs.BodyFuncs(testDefs, needCond)
+		// 過労 中度: 機能低下 10*2=20。保存した不調は無いので痛みと出血は無い
+		assert.Equal(t, BodyFuncs{Pain: 0, Blood: 100, Consciousness: 80, Manipulation: 80, Moving: 80, Sight: 80, Metabolism: 80}, bodyFuncs)
+	})
 }
 
 func TestBodyPartMetas_全部位が登録されている(t *testing.T) {
@@ -340,6 +349,8 @@ func TestConditionDefs_BloodDrop(t *testing.T) {
 	assert.Equal(t, 0, drop(HealthCondition{Type: ConditionType("liver_illness"), Severity: SeverityMedium}), "中度の病気は落とさない")
 	assert.Equal(t, 0, drop(HealthCondition{Type: ConditionType("liver_illness"), Severity: SeveritySevere, TendQuality: 100}), "治療した病気は落とさない")
 	assert.Equal(t, 66, drop(HealthCondition{Type: ConditionType("hypothermia"), Severity: SeveritySevere}), "重症の低体温は 22*3 の循環低下")
+	// 外傷は Timer が示す発症中だけ出血する。重症度だけ立っていてもタイマー無指定、つまり非アクティブなら出血しない
+	assert.Equal(t, 0, drop(HealthCondition{Type: ConditionType("laceration"), Severity: SeveritySevere}), "非アクティブな重度の切り傷は失血しない")
 }
 
 func TestHealthStatus_BloodLoss(t *testing.T) {
