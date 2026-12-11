@@ -263,3 +263,7 @@ chunks = [{ name = "4x4_home_kitchen", weight = 1 }]
 [palette.nested."8"]
 tile = "floor_concrete"
 chunks = [{ name = "7x4_store_backroom", weight = 1 }]
+
+[palette.props."a"]
+tile = "floor_wood"
+id = "waiting_bench"

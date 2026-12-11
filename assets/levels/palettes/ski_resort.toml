@@ -193,7 +193,7 @@ id = "clothes_pile"
 
 [palette.props."j"]
 tile = "floor_wood"
-id = "booth_seat"
+id = "waiting_bench"
 
 [palette.props."A"]
 tile = "floor_tile"
@@ -278,3 +278,7 @@ chunks = [{ name = "6x3_infirmary_beds", weight = 1 }]
 [palette.nested."6"]
 tile = "floor_wood"
 chunks = [{ name = "5x4_store_office", weight = 1 }]
+
+[palette.props."7"]
+tile = "floor_wood"
+id = "booth_seat"
