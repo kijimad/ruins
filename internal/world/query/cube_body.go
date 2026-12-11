@@ -28,6 +28,25 @@ func DefaultBodyShape() []consts.Coord[consts.Tile] {
 	return out
 }
 
+// IsPlacedFrame は e が車体に置いた枠かを返す。置いた枠は Prop になり、床に落とした枠のアイテムは Item のままになる
+func IsPlacedFrame(world w.World, e ecs.Entity) bool {
+	return world.Components.CubeFrame.Has(e) && world.Components.Prop.Has(e) && world.Components.LocationOnField.Has(e)
+}
+
+// BodySets は cubes の車体のマスの集まりを、キューブごとに返す。枠を集めるのは1回で済ませる
+func BodySets(world w.World, cubes []ecs.Entity) map[ecs.Entity]TileSet {
+	frames := frameTiles(world)
+	out := make(map[ecs.Entity]TileSet, len(cubes))
+	for _, cube := range cubes {
+		if !world.Components.GridElement.Has(cube) {
+			out[cube] = TileSet{}
+			continue
+		}
+		out[cube] = connectedFrom(frames, world.Components.GridElement.Get(cube).Coord, nil)
+	}
+	return out
+}
+
 // frameTiles は現ステージの置いた枠のマスを集めて返す。置いた枠は Prop になる。枠のアイテムを床に落としただけの物は
 // Item のままで、車体にしない
 func frameTiles(world w.World) TileSet {

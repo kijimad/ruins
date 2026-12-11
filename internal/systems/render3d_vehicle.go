@@ -3,7 +3,6 @@ package systems
 import (
 	"math"
 
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -35,11 +34,12 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 		sys.cubeAngles = map[ecs.Entity]float64{}
 	}
 	out := map[consts.Coord[consts.Tile]]bodyXform{}
-	alive := map[ecs.Entity]bool{}
-	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
-	for q.Next() {
-		cube := q.Entity()
-		_, g := q.Get()
+	bodies := query.BodySets(world, activeCubeEntities(world))
+	for cube, body := range bodies {
+		if !world.Components.GridElement.Has(cube) {
+			continue
+		}
+		g := world.Components.GridElement.Get(cube)
 		logical := facingAngle(query.CubeFacing(world, cube))
 		a, seen := sys.cubeAngles[cube]
 		if !seen {
@@ -52,17 +52,16 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 			a = logical
 		}
 		sys.cubeAngles[cube] = a
-		alive[cube] = true
 		// 描く位置は論理のマスなので、見た目と論理の向きの差だけ回す
 		off := math.Remainder(a-logical, 2*math.Pi)
 		x := bodyXform{cx: float64(g.X) + 0.5, cz: float64(g.Y) + 0.5, sin: math.Sin(off), cos: math.Cos(off)}
-		for t := range query.BodySet(world, cube) {
+		for t := range body {
 			out[t] = x
 		}
 	}
 	// 帯の南端で消えたキューブの角度を残さない
 	for cube := range sys.cubeAngles {
-		if !alive[cube] {
+		if _, ok := bodies[cube]; !ok {
 			delete(sys.cubeAngles, cube)
 		}
 	}

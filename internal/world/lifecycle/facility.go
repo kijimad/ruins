@@ -48,7 +48,7 @@ func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.
 		if world.Components.GridElement.Get(e).Coord != coord {
 			continue
 		}
-		if world.Components.CubeFrame.Has(e) {
+		if query.IsPlacedFrame(world, e) {
 			continue
 		}
 		if world.Components.Prop.Has(e) || world.Components.Item.Has(e) {
@@ -146,7 +146,7 @@ func RemoveFrame(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]
 		return ErrFrameNotRemovable
 	}
 	for _, e := range query.GetEntitiesAt(world, coord.X, coord.Y) {
-		if world.Components.CubeFrame.Has(e) && world.Components.LocationOnField.Has(e) {
+		if query.IsPlacedFrame(world, e) {
 			ensureRemoved(world.Components.Prop, e)
 			EnsureMarker(world, world.Components.Item, e, &gc.Item{})
 			query.InvalidateSpatialIndex(world)

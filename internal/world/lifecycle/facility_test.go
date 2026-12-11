@@ -276,3 +276,23 @@ func TestMoveFacility(t *testing.T) {
 
 	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 8, Y: 12}, {X: 8, Y: 12}}, []consts.Coord[consts.Tile]{world.Components.GridElement.Get(seat).Coord, world.Components.GridElement.Get(cube).Coord}, "キューブの位置も操縦盤に合わせて動く")
 }
+
+func TestFrame_置いた枠の上に落とした枠のアイテムは外す対象にも空きにもならない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	cube, err := SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
+	at := consts.Coord[consts.Tile]{X: 8, Y: 13}
+	dropped, err := SpawnFieldItem(world, "cube_frame", at.X, at.Y, 1)
+	require.NoError(t, err)
+	query.InvalidateSpatialIndex(world)
+
+	assert.False(t, FacilityCellFree(world, cube, at), "落ちている物があるマスに設備は置けない")
+	require.NoError(t, RemoveFrame(world, cube, at, player))
+	assert.Equal(t, []bool{false, true}, []bool{
+		query.InCubeBody(world, cube, at),
+		world.Components.LocationOnField.Has(dropped),
+	}, "外れるのは置いた枠で、落とした枠のアイテムは床に残る")
+}

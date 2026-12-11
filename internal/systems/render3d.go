@@ -248,8 +248,10 @@ const cubeDeckSheet = "field"
 func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc) []r3quad {
 	var ge gc.GridElement
 	sr := gc.SpriteRender{SpriteSheetName: cubeDeckSheet}
-	for _, cube := range activeCubeEntities(world) {
-		body := query.BodySet(world, cube)
+	cubes := activeCubeEntities(world)
+	bodies := query.BodySets(world, cubes)
+	for _, cube := range cubes {
+		body := bodies[cube]
 		front := query.FrontRow(body, query.CubeFacing(world, cube))
 		for c := range body {
 			if !projector.TileOnScreen(c, 0) {
