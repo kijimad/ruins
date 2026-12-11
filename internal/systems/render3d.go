@@ -1,9 +1,11 @@
 package systems
 
 import (
+	"cmp"
 	"fmt"
 	"image"
 	"image/color"
+	"slices"
 	"sort"
 	"sync"
 
@@ -252,7 +254,19 @@ func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, proje
 		_, ok := sys.bodyXf[c]
 		return ok
 	}
-	for c, xf := range sys.bodyXf {
+	// 甲板は段と depth が同じなので、奥行きが並ぶと足した順が残る。描く順が回ごとに変わらないよう、マスの順に足す
+	tiles := make([]consts.Coord[consts.Tile], 0, len(sys.bodyXf))
+	for c := range sys.bodyXf {
+		tiles = append(tiles, c)
+	}
+	slices.SortFunc(tiles, func(a, b consts.Coord[consts.Tile]) int {
+		if a.Y != b.Y {
+			return cmp.Compare(a.Y, b.Y)
+		}
+		return cmp.Compare(a.X, b.X)
+	})
+	for _, c := range tiles {
+		xf := sys.bodyXf[c]
 		if !projector.TileOnScreen(c, 0) {
 			continue
 		}

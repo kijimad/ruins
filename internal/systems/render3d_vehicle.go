@@ -70,7 +70,7 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 	q := query.ActiveFilter3[gc.Deployable, gc.Prop, gc.GridElement](world).Query()
 	for q.Next() {
 		_, _, g := q.Get()
-		if xf, ok := out[g.Coord]; ok && !world.Components.CubeFrame.Has(q.Entity()) {
+		if xf, ok := out[g.Coord]; ok && movesWithBody(world, q.Entity()) {
 			xf.facility = true
 			out[g.Coord] = xf
 		}
@@ -84,7 +84,8 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 	return out
 }
 
-// movesWithBody は e が向き直りで車体と一緒に回るかを返す。置いた設備は Prop と Deployable を持つ
+// movesWithBody は e が車体の上に置いた設備で、向き直りで車体と一緒に回るかを返す。置いた設備は Prop と Deployable を
+// 持つ。枠も同じ印を持つが、車体の床として甲板で描くので設備に数えない
 func movesWithBody(world w.World, e ecs.Entity) bool {
-	return world.Components.Prop.Has(e) && world.Components.Deployable.Has(e)
+	return world.Components.Prop.Has(e) && world.Components.Deployable.Has(e) && !world.Components.CubeFrame.Has(e)
 }

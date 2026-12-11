@@ -842,3 +842,24 @@ func TestWithSelfMinBrightness(t *testing.T) {
 		assert.InDeltaSlice(t, want[i][:], got[i][:], 1e-9)
 	}
 }
+
+func TestCubeBodyXforms_運転台の列と設備のマスに印を付ける(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 3, Y: 3}, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	lifecycle.TurnCube(world, cube, consts.Coord[consts.Tile]{X: 1})
+
+	xf := (&Render3DSystem{}).cubeBodyXforms(world)
+	require.Len(t, xf, 12, "車体の12マスすべてに表がある")
+
+	at := func(x, y consts.Tile) bodyXform { return xf[consts.Coord[consts.Tile]{X: x, Y: y}] }
+	assert.Equal(t, [][2]bool{{true, true}, {true, false}, {false, false}}, [][2]bool{
+		{at(10, 10).front, at(10, 10).facility},
+		{at(10, 8).front, at(10, 8).facility},
+		{at(8, 9).front, at(8, 9).facility},
+	}, "東向きの運転台の列は x=10。操縦盤のマスは設備、枠だけのマスは設備でない")
+}
