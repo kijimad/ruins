@@ -29,7 +29,7 @@ id = "ticket_gate"
 
 [palette.props."e"]
 tile = "floor_concrete"
-id = "bench"
+id = "waiting_bench"
 
 [palette.props."n"]
 tile = "cobble_slate"

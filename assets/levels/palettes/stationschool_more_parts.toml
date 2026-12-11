@@ -31,7 +31,7 @@ id = "vaulting_box"
 
 [palette.props."e"]
 tile = "floor_wood"
-id = "bench"
+id = "waiting_bench"
 
 [palette.props."F"]
 tile = "floor_wood"
@@ -56,7 +56,7 @@ id = "vending_machine"
 
 [palette.props."b"]
 tile = "floor_concrete"
-id = "bench"
+id = "waiting_bench"
 
 [palette.props."f"]
 tile = "floor_concrete"
