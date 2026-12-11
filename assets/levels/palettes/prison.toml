@@ -197,7 +197,7 @@ id = "work_desk"
 
 [palette.items."C"]
 itemGroup = "farm_produce"
-tile = "ground"
+tile = "dirt"
 chance = 5
 
 [palette.props."X"]

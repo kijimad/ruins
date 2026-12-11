@@ -139,7 +139,7 @@ id = "debris"
 
 [palette.items."v"]
 itemGroup = "farm_produce"
-tile = "ground"
+tile = "dirt"
 chance = 5
 
 [palette.props."l"]
