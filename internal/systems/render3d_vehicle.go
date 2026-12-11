@@ -46,7 +46,8 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 			continue
 		}
 		g := world.Components.GridElement.Get(cube)
-		logical := facingAngle(query.CubeFacing(world, cube))
+		facing := query.CubeFacing(world, cube)
+		logical := facingAngle(facing)
 		a, seen := sys.cubeAngles[cube]
 		if !seen {
 			a = logical
@@ -61,7 +62,7 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 		// 描く位置は論理のマスなので、見た目と論理の向きの差だけ回す
 		off := math.Remainder(a-logical, 2*math.Pi)
 		x := bodyXform{cx: float64(g.X) + 0.5, cz: float64(g.Y) + 0.5, sin: math.Sin(off), cos: math.Cos(off)}
-		front := query.FrontRow(body, query.CubeFacing(world, cube))
+		front := query.FrontRow(body, facing)
 		for t := range body {
 			x.front = front[t]
 			out[t] = x

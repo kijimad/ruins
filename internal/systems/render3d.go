@@ -40,6 +40,8 @@ type Render3DSystem struct {
 	inds  []uint16
 	// bodyXf は車体の各マスの回し方。フレームごとに作り直す
 	bodyXf map[consts.Coord[consts.Tile]]bodyXform
+	// deckTiles は甲板を描く順に並べたマス。フレームをまたいで確保を使い回す
+	deckTiles []consts.Coord[consts.Tile]
 	// cubeAngles はキューブごとの今の見た目の角度。運転中は進む向きへ、停めるとマスに沿う向きへ少しずつ寄せる
 	cubeAngles map[ecs.Entity]float64
 }
@@ -255,7 +257,7 @@ func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, proje
 		return ok
 	}
 	// 甲板は段と depth が同じなので、奥行きが並ぶと足した順が残る。描く順が回ごとに変わらないよう、マスの順に足す
-	tiles := make([]consts.Coord[consts.Tile], 0, len(sys.bodyXf))
+	tiles := sys.deckTiles[:0]
 	for c := range sys.bodyXf {
 		tiles = append(tiles, c)
 	}
@@ -265,6 +267,7 @@ func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, proje
 		}
 		return cmp.Compare(a.X, b.X)
 	})
+	sys.deckTiles = tiles
 	for _, c := range tiles {
 		xf := sys.bodyXf[c]
 		if !projector.TileOnScreen(c, 0) {
