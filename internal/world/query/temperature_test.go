@@ -121,6 +121,7 @@ func TestTileEnvironmentAt(t *testing.T) {
 func TestAmbientTemperatureAt_オーバーワールドは季節の世界温度そのもの(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	query.GetWeather(world).Current = gc.WeatherCloudy
 	// 25日目の昼。冬の底 -30 に昼補正 +10
 	query.GetGameTime(world).TotalTurns = 24*1500 + 500
 	// 帯データの有無が屋外判定を兼ねる。オーバーワールドにして帯を付ける
@@ -155,6 +156,7 @@ func TestAmbientAt_Dungeon未設定なら気温を見ない(t *testing.T) {
 func TestAmbientAt_立つ所の環境と気温を返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	query.GetWeather(world).Current = gc.WeatherCloudy
 	query.GetGameTime(world).TotalTurns = 24*1500 + 500
 	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage(coldDungeonName, 1)
 	tile := world.ECS.NewEntity()
@@ -170,6 +172,7 @@ func TestAmbientAt_立つ所の環境と気温を返す(t *testing.T) {
 func TestAmbientTemperatureAt_屋外はステージ定義が無くても世界温度を返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	query.GetWeather(world).Current = gc.WeatherCloudy
 	query.GetGameTime(world).TotalTurns = 24*1500 + 500
 	query.GetDungeon(world).CurrentStage = gc.StageKey{Name: "未登録の屋外"}
 	query.EnsureSeamlessBand(world)
@@ -182,6 +185,7 @@ func TestAmbientTemperatureAt_屋外はステージ定義が無くても世界�
 func TestAmbientTemperatureAt_ダンジョンの囲われたタイルは世界温度を緩和して受ける(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	query.GetWeather(world).Current = gc.WeatherCloudy
 	query.GetGameTime(world).TotalTurns = 24*1500 + 500
 	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage(coldDungeonName, 1)
 
@@ -197,6 +201,7 @@ func TestAmbientTemperatureAt_ダンジョンの囲われたタイルは世界�
 func TestAmbientTemperatureAt_ダンジョンの囲われていないタイルは世界温度をそのまま受ける(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	query.GetWeather(world).Current = gc.WeatherCloudy
 	query.GetGameTime(world).TotalTurns = 24*1500 + 500
 	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage(coldDungeonName, 1)
 
@@ -208,6 +213,7 @@ func TestAmbientTemperatureAt_ダンジョンの囲われていないタイル�
 func TestAmbientTemperatureAt_オーバーワールドの屋内タイルは世界温度を緩和して受ける(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	query.GetWeather(world).Current = gc.WeatherCloudy
 	query.GetGameTime(world).TotalTurns = 24*1500 + 500
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	query.EnsureSeamlessBand(world)
@@ -224,6 +230,7 @@ func TestAmbientTemperatureAt_オーバーワールドの屋内タイルは世�
 func TestAmbientTemperatureAt_温暖時も屋内は屋外より寒くならない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	query.GetWeather(world).Current = gc.WeatherCloudy
 	query.GetGameTime(world).TotalTurns = 0
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	query.EnsureSeamlessBand(world)
@@ -240,6 +247,7 @@ func TestAmbientTemperatureAt_温暖時も屋内は屋外より寒くならな�
 func TestAmbientTemperatureAt_熱源は環境気温を押し上げる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	query.GetWeather(world).Current = gc.WeatherCloudy
 	query.GetGameTime(world).TotalTurns = 24*1500 + 500
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	query.EnsureSeamlessBand(world)
@@ -256,6 +264,7 @@ func TestAmbientTemperatureAt_熱源は環境気温を押し上げる(t *testing
 func TestAmbientTemperatureAt_半屋外タイルは世界温度を中間の強さで受ける(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	query.GetWeather(world).Current = gc.WeatherCloudy
 	query.GetGameTime(world).TotalTurns = 24*1500 + 500
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	query.EnsureSeamlessBand(world)
@@ -300,6 +309,7 @@ func TestAmbientTemperatureAt_冬の屋内は屋外より暖かい(t *testing.T)
 func TestAmbientTemperatureAt_StageFieldの基本気温を足す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
+	query.GetWeather(world).Current = gc.WeatherCloudy
 	// 開始直後の春。世界温度 = 5。基本気温は StageField に確定済みの値を読む
 	query.GetGameTime(world).TotalTurns = 0
 	key := gc.NewDungeonStage(coldDungeonName, 1)
@@ -364,6 +374,7 @@ func TestClimateTemperatureAt_時間帯を含まないその日の平均気温�
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
+			query.GetWeather(world).Current = gc.WeatherCloudy
 			query.GetGameTime(world).TotalTurns = tt.turns
 			query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 			query.EnsureSeamlessBand(world)

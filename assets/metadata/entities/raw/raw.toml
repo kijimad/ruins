@@ -29184,19 +29184,19 @@
 
   [[weathers.seasons]]
     id = "spring"
-    weight = 0.8
+    weight = 3.0
 
   [[weathers.seasons]]
     id = "summer"
-    weight = 0.3
+    weight = 2.0
 
   [[weathers.seasons]]
     id = "autumn"
-    weight = 1.0
+    weight = 3.5
 
   [[weathers.seasons]]
     id = "winter"
-    weight = 1.3
+    weight = 3.5
 
 [[weathers]]
   humidity = 0.9
@@ -29230,7 +29230,7 @@
 
   [[weathers.seasons]]
     id = "winter"
-    weight = 1.2
+    weight = 2.4
 
 [[weathers]]
   humidity = 0.3
@@ -29257,7 +29257,7 @@
 
   [[weathers.seasons]]
     id = "winter"
-    weight = 0.8
+    weight = 1.6
 
 [[wetnessStages]]
   dry = true

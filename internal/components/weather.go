@@ -10,7 +10,7 @@ type Weather struct {
 	UntilTurn consts.Turn // このスペルが続く終端の総ターン数。TotalTurns が到達したら次のスペルへ遷移する
 }
 
-// InitialWeatherSpellTurns は run 開始の天候スペルの長さ。中立の曇りをこの長さだけ続けてから遷移を
+// InitialWeatherSpellTurns は run 開始の天候スペルの長さ。開始の雪をこの長さだけ続けてから遷移を
 // 始める。turn0 で即ロールすると開始直後に荒天になりうるので、穏やかな立ち上がりにする。
 const InitialWeatherSpellTurns consts.Turn = 2500
 
