@@ -25,7 +25,7 @@ func (sys *HealthRegenSystem) String() string {
 
 // Update は healthRegenIntervalTurns ターンに一度、生存エンティティの HP を代謝ぶん回復させる。数値は出さず直接足す。
 func (sys *HealthRegenSystem) Update(world w.World) error {
-	if int(query.GetTurnState(world).TurnNumber)%healthRegenIntervalTurns != 0 {
+	if query.GetGameTime(world).TotalTurns%healthRegenIntervalTurns != 0 {
 		return nil
 	}
 
