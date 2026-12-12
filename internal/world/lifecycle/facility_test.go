@@ -335,6 +335,22 @@ func TestRemoveFacility_点けた設備は消して戻す(t *testing.T) {
 	require.NoError(t, err)
 	world.Components.Switch.Get(lamp).On = true
 
+	query.GetVisionState(world).ConsumePendingUpdate()
+
 	require.NoError(t, RemoveFacility(world, lamp, player))
 	assert.False(t, query.IsSwitchedOn(world, lamp))
+	assert.True(t, query.GetVisionState(world).ConsumePendingUpdate(), "灯りが消えたので視界を計算し直す")
+}
+
+func TestMoveFacility_灯りを移すと視界を計算し直す(t *testing.T) {
+	t.Parallel()
+	world, cube := parkedCubeWithPlayer(t)
+	lamp, err := SpawnBackpackItem(world, "deployable_lamp", 1)
+	require.NoError(t, err)
+	_, err = PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	require.NoError(t, err)
+	query.GetVisionState(world).ConsumePendingUpdate()
+
+	require.NoError(t, MoveFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 8, Y: 12}))
+	assert.True(t, query.GetVisionState(world).ConsumePendingUpdate())
 }
