@@ -18,11 +18,12 @@ cd <リポジトリ本体> && git pull
 ## 2. worktree とブランチを破棄する
 
 ```sh
-git worktree remove .claude/worktrees/<name>
+git worktree remove <worktree>
 git branch -d <branch>
 ```
 
 - 未コミット変更が残っていないか `git -C <worktree> status` で確認してから消す。
+- Orca が作った worktree も同じく消す。開いているエージェントや端末が作業ディレクトリにしている worktree は消さない。Orca の一覧に残った項目は Orca 側で閉じる。
 - 次のタスクは新しい worktree を切って始める。
 
 ## 3. コード知識グラフを更新する
