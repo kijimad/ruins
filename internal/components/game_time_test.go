@@ -56,7 +56,7 @@ func TestStartTurnAt_日と時間帯から経過ターンを求める(t *testing
 	t.Parallel()
 
 	assert.Equal(t, consts.Turn(0), StartTurnAt(1, TimeDawn), "1日目の夜明けは始まり")
-	assert.Equal(t, TurnsPerDay+4*TurnsPerTimeOfDay, StartTurnAt(2, TimeNight), "2日目の夜は1日と4つの時間帯のあと")
+	assert.Equal(t, consts.Day+4*TurnsPerTimeOfDay, StartTurnAt(2, TimeNight), "2日目の夜は1日と4つの時間帯のあと")
 	assert.Equal(t, StartTurnAt(1, TimeDay)+TurnsPerTimeOfDay/2, MidTurnAt(1, TimeDay), "真ん中は時間帯の半分のあと")
 	assert.Equal(t, TimeNight, (&GameTime{TotalTurns: StartTurnAt(3, TimeNight)}).GetTimeOfDay())
 	assert.Equal(t, consts.DayNumber(3), (&GameTime{TotalTurns: StartTurnAt(3, TimeNight)}).GetDayNumber())
@@ -173,13 +173,13 @@ func TestGameTime_AdvanceToNextTimeOfDay(t *testing.T) {
 func TestGameTime_AdvanceToNextTimeOfDay_常に1つ進む(t *testing.T) {
 	t.Parallel()
 
-	for start := consts.Turn(0); start < turnsPerDay*2; start += 37 {
+	for start := consts.Turn(0); start < consts.Day*2; start += 37 {
 		gt := &GameTime{TotalTurns: start}
 		before := gt.GetTimeOfDay()
 		gt.AdvanceToNextTimeOfDay()
 		after := gt.GetTimeOfDay()
 		// 時間帯の総数は1日のターン数を時間帯あたりのターン数で割った値
-		timeOfDayCount := int(turnsPerDay / TurnsPerTimeOfDay)
+		timeOfDayCount := int(consts.Day / TurnsPerTimeOfDay)
 		want := TimeOfDay((int(before) + 1) % timeOfDayCount)
 		assert.Equal(t, want, after, "start=%d では1つ次の時間帯になるべき", start)
 	}

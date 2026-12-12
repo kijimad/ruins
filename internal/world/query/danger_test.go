@@ -12,14 +12,9 @@ import (
 func TestDangerLevel(t *testing.T) {
 	t.Parallel()
 
-	t.Run("0日目は最小の1", func(t *testing.T) {
+	t.Run("1日目は最小の1", func(t *testing.T) {
 		t.Parallel()
-		assert.Equal(t, consts.Danger(1), DangerLevelForDay(0))
-	})
-
-	t.Run("負の日数も1に丸める", func(t *testing.T) {
-		t.Parallel()
-		assert.Equal(t, consts.Danger(1), DangerLevelForDay(-5))
+		assert.Equal(t, consts.Danger(1), DangerLevelForDay(1))
 	})
 
 	t.Run("dangerDaysPerLevel未満はまだ1段目", func(t *testing.T) {

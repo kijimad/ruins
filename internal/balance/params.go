@@ -2,6 +2,7 @@ package balance
 
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/systems"
@@ -38,7 +39,7 @@ type Params struct {
 func DefaultParams(master rawschema.Raws) Params {
 	needs := raw.NewNeedDefs(master)
 	return Params{
-		TurnsPerDay: float64(gc.TurnsPerDay),
+		TurnsPerDay: float64(consts.Day),
 
 		MaxHunger:           float64(gc.DefaultMaxHunger),
 		HungerDrainTurns:    float64(gc.HungerDrainTurns),

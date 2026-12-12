@@ -23,7 +23,9 @@ import (
 	"go/format"
 	"maps"
 	"os"
+	"path"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -42,6 +44,13 @@ const (
 )
 
 var errUnsupported = errors.New("unsupported CUE expression")
+
+var errBadQualifiedType = errors.New("type must be import/path/pkg.Name")
+
+var (
+	qualifiedTypePattern = regexp.MustCompile(`^([A-Za-z0-9_.\-]+(?:/[A-Za-z0-9_.\-]+)+)\.([A-Za-z_][A-Za-z0-9_]*)$`)
+	identPattern         = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+)
 
 func main() {
 	if len(os.Args) > 2 {
@@ -125,7 +134,11 @@ func writeDecl(b *bytes.Buffer, d *ast.Field, imports map[string]bool) error {
 	attrs := rawgenAttrs(d)
 	writeDoc(b, name, d)
 	if t, ok := attrs["type"]; ok {
-		fmt.Fprintf(b, "type %s = %s\n\n", name, qualifiedType(t, imports))
+		q, err := qualifiedType(t, imports)
+		if err != nil {
+			return fmt.Errorf("%s: %w", name, err)
+		}
+		fmt.Fprintf(b, "type %s = %s\n\n", name, q)
 		return nil
 	}
 	switch v := d.Value.(type) {
@@ -188,7 +201,11 @@ func writeStruct(b *bytes.Buffer, name string, s *ast.StructLit, imports map[str
 		}
 		t, ok := attrs["type"]
 		if ok {
-			t = qualifiedType(t, imports)
+			q, err := qualifiedType(t, imports)
+			if err != nil {
+				return fmt.Errorf("%s.%s: %w", name, label, err)
+			}
+			t = q
 		} else {
 			var err error
 			t, err = goType(f.Value)
@@ -220,18 +237,18 @@ func writeStruct(b *bytes.Buffer, name string, s *ast.StructLit, imports map[str
 }
 
 // qualifiedType は属性 type の値を Go の型の書き方にする。github.com/x/y/pkg.Name のように
-// パッケージの import パスを付けた型は pkg.Name にし、そのパスを imports に足す。パッケージ名はパスの末尾とみなす。
-func qualifiedType(t string, imports map[string]bool) string {
-	slash := strings.LastIndex(t, "/")
-	if slash < 0 {
-		return t
+// パッケージの import パスを付けた型は pkg.Name にし、そのパスを imports に足す。パッケージ名はパスの末尾とみなし、
+// 末尾が識別子でないパスや、型の名前が識別子でない書き方は errBadQualifiedType で止める。
+func qualifiedType(t string, imports map[string]bool) (string, error) {
+	if !strings.Contains(t, "/") {
+		return t, nil
 	}
-	dot := strings.LastIndex(t, ".")
-	if dot < slash {
-		return t
+	m := qualifiedTypePattern.FindStringSubmatch(t)
+	if m == nil || !identPattern.MatchString(path.Base(m[1])) {
+		return "", fmt.Errorf("%w: %s", errBadQualifiedType, t)
 	}
-	imports[t[:dot]] = true
-	return t[slash+1:]
+	imports[m[1]] = true
+	return path.Base(m[1]) + "." + m[2], nil
 }
 
 // checkOnlyComprehension は内包表記が @rawgen(-) のフィールドだけを持つことを確かめる。

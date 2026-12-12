@@ -36,7 +36,7 @@ func MeasureAreaSupply(world w.World) AreaSupply {
 		}
 		amount := world.Components.ProvidesNutrition.Get(e).Amount
 		s.Nutrition += amount
-		if !world.Components.Perishable.Has(e) || world.Components.Perishable.Get(e).StageLength >= stayDays*gc.TurnsPerDay {
+		if !world.Components.Perishable.Has(e) || world.Components.Perishable.Get(e).StageLength >= stayDays*consts.Day {
 			s.KeepingNutrition += amount
 		}
 	}

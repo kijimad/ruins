@@ -12,13 +12,10 @@ const dangerDaysPerLevel = 3
 // 単調非減少で、同じ入力は常に同じ危険度を返す。バランス導出が world 抜きで時系列の
 // 難易度カーブを引けるよう公開する。
 func DangerLevelForDay(day consts.DayNumber) consts.Danger {
-	if day < 0 {
-		day = 0
-	}
 	return consts.MinDanger + consts.Danger(day)/dangerDaysPerLevel
 }
 
-// DangerLevelAt は world から経過日数を引いて危険度を返す。
+// DangerLevelAt は world から今日が何日目かを引いて危険度を返す。
 func DangerLevelAt(world w.World) consts.Danger {
 	return DangerLevelForDay(GetGameTime(world).GetDayNumber())
 }

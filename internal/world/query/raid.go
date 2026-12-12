@@ -14,7 +14,7 @@ const spawnerEveryDays = 5
 const spawnerFirstRaidDays = 2
 
 // SpawnerRaidEvery はスポナーが2回目からの襲撃に来る間隔のターン数
-const SpawnerRaidEvery = consts.Turn(spawnerEveryDays) * gc.TurnsPerDay
+const SpawnerRaidEvery = consts.Turn(spawnerEveryDays) * consts.Day
 
 // SpawnerAppearsAt は経過ターン turn がちょうどスポナーの現れる夜明けのターンかを返す
 func SpawnerAppearsAt(turn consts.Turn) bool {
@@ -87,5 +87,5 @@ func RaidTargets(world w.World) []consts.Coord[consts.Tile] {
 
 // dayAndOffset は経過ターンを、何日目かとその日の中のターンに分ける
 func dayAndOffset(turn consts.Turn) (consts.DayNumber, consts.Turn) {
-	return consts.DayOf(turn), turn % gc.TurnsPerDay
+	return consts.DayOf(turn), turn % consts.Day
 }
