@@ -16,6 +16,7 @@ saves/*.json.gz
 # AI
 .claude/*
 !.claude/skills/
+!.claude/settings.json
 
 # 参照用の外部リポジトリ（コミット対象外）
 Cataclysm-DDA/

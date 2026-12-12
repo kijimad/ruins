@@ -8,7 +8,7 @@
 - 文章・コメント・ログで丸括弧のかっこ書きを基本的に使わない。補足は文を分ける、または読点でつなぐ。多用すると読みにくくなるため必要なときだけに絞る
 - コマンドは基本的に Makefile に定義されている。生の `go`/`npm` を直接叩かず、対応する make ターゲットを使う（`make check` / `make test` / `make generate` / `make lint` / `make build` など。一覧は `make help`）
 - 実装変更後は `make check` で壊していないか検証する（テストは `make test`。Ebiten のウィンドウ抑止のため）
-- git push・PR 作成は指示したときのみ行う
+- 変更を伴うタスクは、終わって make check が通ったら push して PR を作る。調査・相談だけのタスクでは作らない。マージは人がする
 - GitHub へのコメントは禁止する
 - タスクごとにブランチを切り、`.claude/worktrees/<topic>` に worktree を作って作業する
 
@@ -37,7 +37,7 @@ PR 本文は次の項目で構成する。
 
 全項目を機械的に課さない。構造・挙動が自明な小さい PR は該当する図や節を省き、省いたら一言添える。
 
-人が頼んだ PR は、作ったらそのまま `review-response` に従い、指摘が無くなって CI が通るまで対応を続ける。
+PR を作ったら、そのまま `review-response` に従い、指摘が無くなって CI が通るまで対応を続ける。`.claude/settings.json` の Stop hook が、PR が整うまで終わらせない。
 
 ## skill（詳細手順・知見）
 
