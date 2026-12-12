@@ -176,7 +176,7 @@ func CombatDistributionWithSkill(player, enemy CombatantStats, playerWeapon, ene
 	return CombatOutcome{PlayerDeathProb: death, ExpectedTurns: expTurns, TTKMedian: median, TTKp95: p95}
 }
 
-// DayRisk は経過日1日ぶんの戦闘リスク。敵プールを重みで期待した死亡確率と決着ターンを持つ。
+// DayRisk は1日ぶんの戦闘リスク。敵プールを重みで期待した死亡確率と決着ターンを持つ。
 // DifficultyCurve の PowerRatio が期待値の比なのに対し、こちらは分布から突然死の確率を直接測る。
 type DayRisk struct {
 	Day       int
@@ -214,12 +214,12 @@ func PoolCombatRisk(master rawschema.Raws, player CombatantStats, playerWeapon W
 	return deathSum / wSum, turnSum / wSum, true, nil
 }
 
-// CombatRiskCurve は経過日 1..days の戦闘リスクを敵プールの重みで期待して返す。プレイヤーは熟練度なしの
+// CombatRiskCurve は 1..days 日目の戦闘リスクを敵プールの重みで期待して返す。プレイヤーは熟練度なしの
 // 静的下限で見る。各敵との1対1をマルコフ連鎖で解き、出現重みで平均する。乱数を使わない。
 func CombatRiskCurve(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableName string, days int) ([]DayRisk, error) {
 	out := make([]DayRisk, 0, days)
 	for day := 1; day <= days; day++ {
-		danger := int(query.DangerLevelForDay(day))
+		danger := int(query.DangerLevelForDay(consts.DayNumber(day)))
 		death, turns, ok, err := PoolCombatRisk(master, player, playerWeapon, enemyTableName, danger, consts.PercentBase)
 		if err != nil {
 			return nil, err

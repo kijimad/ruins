@@ -380,7 +380,7 @@ Treats = ["fracture"]
 	require.NoError(t, err)
 
 	require.NotNil(t, spec.Perishable, "StageLengthを指定すると腐敗するPerishableを持つ")
-	assert.Equal(t, consts.Turn(50*consts.Minute), spec.Perishable.StageLength, "段階の長さは分で書き、ターン数にする")
+	assert.Equal(t, 50*consts.Minute, spec.Perishable.StageLength, "段階の長さは分で書き、ターン数にする")
 
 	require.NotNil(t, spec.Remedy, "Remedyを指定すると治療コンポーネントを持つ")
 	assert.Equal(t, consts.Percent(150), spec.Remedy.Potency)

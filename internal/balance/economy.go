@@ -141,7 +141,7 @@ func CostOfLivingPerDay(master rawschema.Raws, p Params) float64 {
 	return hungerPerDay * CheapestFoodCostPerNutrition(master)
 }
 
-// EconomyDay は経過日1日ぶんの経済の断面。危険度に応じた1個あたり手取りと、1日の食費を賄うのに要する
+// EconomyDay は1日ぶんの経済の断面。危険度に応じた1個あたり手取りと、1日の食費を賄うのに要する
 // loot 個数を持つ。個数が小さいほど、その日の loot は生活費に対して価値が高い。
 type EconomyDay struct {
 	Day            int
@@ -150,13 +150,13 @@ type EconomyDay struct {
 	LootPerDayFood float64 // 1日の食費を賄うのに要する loot 個数
 }
 
-// EconomyProgression は経過日 1..days の経済を、危険度に応じた loot 手取りと一定の生活費で表す。進むほど loot
+// EconomyProgression は 1..days 日目の経済を、危険度に応じた loot 手取りと一定の生活費で表す。進むほど loot
 // 価値が上がり生活費が相対的に軽くなるかを見る。乱数を使わない。
 func EconomyProgression(master rawschema.Raws, itemTableName string, days int, p Params) []EconomyDay {
 	costPerDay := CostOfLivingPerDay(master, p)
 	out := make([]EconomyDay, 0, days)
 	for day := 1; day <= days; day++ {
-		danger := int(query.DangerLevelForDay(day))
+		danger := int(query.DangerLevelForDay(consts.DayNumber(day)))
 		net := ExpectedNetLootValue(master, itemTableName, danger)
 		perFood := 0.0
 		if net > 0 {

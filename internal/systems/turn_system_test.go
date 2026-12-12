@@ -55,7 +55,7 @@ func TestTurnSystem_Update(t *testing.T) {
 		world.Components.Activity.Add(player, &gc.Activity{
 			BehaviorName: gc.BehaviorWait,
 			State:        gc.ActivityStateRunning,
-			Progress:     gc.IntPool{Max: waitTurns},
+			Progress:     gc.IntPool{Max: int(waitTurns)},
 		})
 
 		turnState := query.GetTurnState(world)
@@ -68,7 +68,7 @@ func TestTurnSystem_Update(t *testing.T) {
 
 		// 1フレームでは上限ぶんだけ進み、まだ完走しない。経過感を出すため一気に焼かない
 		assert.True(t, query.HasActivity(world, player), "上限を超える待機は1フレームで完走しない")
-		assert.Equal(t, startTurn+consts.Turn(fastForwardTurnsPerFrame), turnState.TurnNumber, "1フレームで上限ぶん世界が進む")
+		assert.Equal(t, startTurn+fastForwardTurnsPerFrame, turnState.TurnNumber, "1フレームで上限ぶん世界が進む")
 		assert.Equal(t, gc.TurnPhasePlayer, turnState.Phase, "継続中もフェーズは Player のまま次フレームへ")
 
 		err = sys.Update(world)
@@ -77,7 +77,7 @@ func TestTurnSystem_Update(t *testing.T) {
 		// 次フレームで残りを消化して完走する。世界は合計 waitTurns ぶん進む
 		assert.False(t, query.HasActivity(world, player), "次フレームで残りを消化して完走する")
 		assert.Equal(t, gc.TurnPhasePlayer, turnState.Phase, "完走後は入力待ちの Player フェーズへ戻る")
-		assert.Equal(t, startTurn+consts.Turn(waitTurns), turnState.TurnNumber, "待機ターンぶん世界が進む")
+		assert.Equal(t, startTurn+waitTurns, turnState.TurnNumber, "待機ターンぶん世界が進む")
 	})
 
 	t.Run("PlayerTurnでAPが0以上なら遷移しない", func(t *testing.T) {

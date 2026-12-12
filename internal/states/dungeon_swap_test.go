@@ -148,7 +148,7 @@ func TestEnterDungeon_入口の北進深度が危険度に反映される(t *tes
 	d.CurrentStage = gc.NewOverworldStage()
 
 	// 起点チャンク行は Rows/2=10。入口タイル Y=10 はチャンク行1で、北ほど行番号が小さいので起点より9北。
-	// 深度9の DangerLevelForDepth=4 が日数版 DangerLevelForDay(0)=1 を上回る
+	// 深度9の DangerLevelForDepth=4 が日数版 DangerLevelForDay(1)=1 を上回る
 	sb := query.EnsureSeamlessBand(world)
 	sb.Active = true
 	sb.ChunkH = 10

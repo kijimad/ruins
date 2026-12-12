@@ -118,7 +118,7 @@ func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int, env gc.Ti
 	}
 	// 外因が無ければ恒常性で平熱へ戻る。1ターンぶんに割っても平熱をちょうど越えないよう、残りも1分あたりに直して比べる
 	if rate == 0 && offset < 0 {
-		return math.Min(bodyTempHomeostasisPerMinute, -offset*consts.Minute)
+		return math.Min(bodyTempHomeostasisPerMinute, -offset*float64(consts.Minute))
 	}
 	return rate
 }

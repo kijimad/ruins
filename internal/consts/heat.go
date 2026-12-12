@@ -17,5 +17,5 @@ func (h Heat) String() string {
 // BurnTurns は効率パーセントで割り引いた燃焼ターン数を返す。熱1は効率100%で1分燃える。
 // 熱量から実際に燃える時間への変換をここへ集約し、Turn を返して熱量との境界を型で明示する。
 func (h Heat) BurnTurns(efficiencyPct int) Turn {
-	return Turn(int(h) * efficiencyPct * Minute / 100)
+	return Turn(int(h)*efficiencyPct) * Minute / 100
 }

@@ -110,7 +110,7 @@ func debugMenuChoices(world w.World) []Choice {
 		choices = append(choices, Choice{Label: "Set weather: " + string(def.Name), Run: popAfter(func(world w.World) error {
 			weather := query.GetWeather(world)
 			weather.Current = kind
-			weather.UntilTurn = query.GetGameTime(world).TotalTurns + consts.Turn(def.SpellTurnsMax)
+			weather.UntilTurn = query.GetGameTime(world).TotalTurns + def.SpellTurnsMax
 			query.GetVisionState(world).RequestUpdate()
 			return nil
 		})})

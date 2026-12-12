@@ -136,10 +136,10 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, 
 	fmt.Fprintf(&b, "冬は準備なしでは生存できない寒さになり、生存圧の寒さ側の上流入力になる。\n\n")
 	calendar := raw.NewCalendarDefs(master)
 	var climateRows [][]string
-	for _, day := range []int{1, 4, 8, 12, 16, 20, 24, 28} {
+	for _, day := range []consts.DayNumber{1, 4, 8, 12, 16, 20, 24, 28} {
 		climateRows = append(climateRows, []string{fmt.Sprintf("%d", day), fmt.Sprintf("%d", WorldTemperatureAtDay(calendar, day))})
 	}
-	writeMDTable(&b, []string{"経過日", "世界温度(℃)"}, []tw.Align{alignR, alignR}, climateRows)
+	writeMDTable(&b, []string{"何日目", "世界温度(℃)"}, []tw.Align{alignR, alignR}, climateRows)
 
 	// 生存圧
 	fmt.Fprintf(&b, "## 生存圧\n\n")
@@ -303,7 +303,7 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, 
 	// 進行・成長。スキルを上げるのに要する攻撃回数
 	fmt.Fprintf(&b, "## 進行・成長（スキル）\n\n")
 	fmt.Fprintf(&b, "**概要**: 武器スキルを上げるのに要する攻撃回数。1攻撃ごとに減衰しながら経験値が入り、スキル値が高いほど遅くなる。\n")
-	fmt.Fprintf(&b, "能力値が高いほど成長が速い。ここは静的下限として攻撃回数だけを見る。経過日への写像は攻撃頻度に依るので載せない。\n\n")
+	fmt.Fprintf(&b, "能力値が高いほど成長が速い。ここは静的下限として攻撃回数だけを見る。何日目かへの写像は攻撃頻度に依るので載せない。\n\n")
 	var skillRows [][]string
 	for _, abil := range []int{0, 5, 10} {
 		skillRows = append(skillRows, []string{fmt.Sprintf("%d", abil),
