@@ -348,3 +348,24 @@ func TestExecuteDriveAction_運転していなければ受けない(t *testing.T
 
 	assert.False(t, handled, "停めたキューブの操縦盤の上では、矢印はふつうの歩きになる")
 }
+
+func TestExecuteInteraction_運転している間も車体の設備は点け消しできる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	require.NoError(t, err)
+	lifecycle.StartDriving(world, cube)
+
+	result, err := ExecuteInteraction(player, lamp, gc.InteractionToggle, world)
+	require.NoError(t, err)
+
+	assert.True(t, result.Success)
+	assert.True(t, query.IsSwitchedOn(world, lamp))
+}

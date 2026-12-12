@@ -39,7 +39,8 @@ func NewToggleActivity(target ecs.Entity) *gc.Activity {
 	return comp
 }
 
-// Validate は点け消しする物がスイッチを持つことを確かめる。車体の設備は車体に置いてあること、ほかは actor が持っていることを確かめる
+// Validate は点け消しする物がスイッチを持つことを確かめる。
+// 車体の設備なら車体に置いてあること、ほかの物なら actor が持っていることも確かめる
 func (tb *ToggleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.World) error {
 	p, ok := comp.Params.(*gc.ConsumeParams)
 	if !ok {

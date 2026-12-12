@@ -901,3 +901,29 @@ func TestPickup_敵が近くて探せない収納を選ぶと一覧に残る(t *
 	assert.Equal(t, es.TransNone, trans.Type)
 	assert.Nil(t, query.GetActivity(world, player))
 }
+
+func TestGetInteractionActions_車体の設備はスイッチの状態で点けるか消すかを出す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 9, Y: 12}, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
+	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	require.NoError(t, err)
+
+	toggleLabels := func() []string {
+		var labels []string
+		for _, a := range GetInteractionActions(world) {
+			if a.Interaction == gc.InteractionToggle {
+				labels = append(labels, a.Label)
+			}
+		}
+		return labels
+	}
+	assert.Equal(t, []string{query.T(world, "Switch on (%s)", "Work Lamp")}, toggleLabels())
+	world.Components.Switch.Get(lamp).On = true
+	assert.Equal(t, []string{query.T(world, "Switch off (%s)", "Work Lamp")}, toggleLabels())
+}

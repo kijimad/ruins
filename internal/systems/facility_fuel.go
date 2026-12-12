@@ -1,6 +1,9 @@
 package systems
 
 import (
+	"cmp"
+	"slices"
+
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -17,7 +20,8 @@ func (sys *FacilityFuelSystem) String() string {
 	return "FacilityFuelSystem"
 }
 
-// Update は点けている設備を集めてから払う。キューブを引くのに別のクエリを回すので走査の外で払う
+// Update は点けている設備を集めてから払う。キューブを引くのに別のクエリを回すので走査の外で払う。
+// 燃料が足りないときに消える設備がクエリの順で変わらないよう、エンティティの ID の順に払う
 func (sys *FacilityFuelSystem) Update(world w.World) error {
 	var on []ecs.Entity
 	q := query.ActiveFilter2[gc.FacilityFuel, gc.GridElement](world).Query()
@@ -26,6 +30,7 @@ func (sys *FacilityFuelSystem) Update(world w.World) error {
 			on = append(on, q.Entity())
 		}
 	}
+	slices.SortFunc(on, func(a, b ecs.Entity) int { return cmp.Compare(a.ID(), b.ID()) })
 	for _, facility := range on {
 		cube, ok := query.FacilityCube(world, facility)
 		if ok && lifecycle.ConsumeCubeFuel(world, cube, world.Components.FacilityFuel.Get(facility).PerTurn) {

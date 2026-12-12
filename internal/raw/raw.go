@@ -415,7 +415,7 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 			return fmt.Errorf("item '%s' deployable storage: %w", name, err)
 		}
 		entitySpec.WeightCapacity = &gc.WeightCapacity{Max: mg}
-		entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionStorage}}
+		entitySpec.Interactable.Interactions = append(entitySpec.Interactable.Interactions, gc.InteractionStorage)
 		// プレイヤーが置く収納なので、中身を探す手間は要らない
 		entitySpec.Searched = &gc.Searched{}
 	}
@@ -427,12 +427,12 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 	}
 	if dep.CubeControls != nil {
 		entitySpec.CubeControls = &gc.CubeControls{}
-		entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionOpenCubeMenu}}
+		entitySpec.Interactable.Interactions = append(entitySpec.Interactable.Interactions, gc.InteractionOpenCubeMenu)
 	}
 	if dep.FuelPerTurn != nil {
 		entitySpec.FacilityFuel = &gc.FacilityFuel{PerTurn: consts.Heat(*dep.FuelPerTurn)}
 		entitySpec.Switch = &gc.Switch{}
-		entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionToggle}}
+		entitySpec.Interactable.Interactions = append(entitySpec.Interactable.Interactions, gc.InteractionToggle)
 	}
 	if dep.LightSource != nil {
 		entitySpec.LightSource = toGCLightSource(dep.LightSource)
