@@ -276,8 +276,8 @@ func TestBodyTempRate_外因が無ければ平熱へ戻る(t *testing.T) {
 	hs.BodyTempOffset = -1.0
 	assert.InDelta(t, 0.1, bodyTempRate(world, player), 1e-9, "冷えていれば平熱へ向けて上がる")
 
-	hs.BodyTempOffset = -0.05
-	assert.InDelta(t, 0.05, bodyTempRate(world, player), 1e-9, "残りが小さければ平熱ちょうどで止まる")
+	hs.BodyTempOffset = -0.01
+	assert.InDelta(t, 0.01*consts.TurnsPerMinute, bodyTempRate(world, player), 1e-9, "残りが小さければ、1ターンぶんで平熱ちょうどに着く1分の量にする")
 }
 
 func TestTemperatureSystem_重症低体温はHPを削る(t *testing.T) {

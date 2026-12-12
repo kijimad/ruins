@@ -116,9 +116,9 @@ func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int, env gc.Ti
 	if offset < 0 {
 		rate += query.HeatSourceWarmthAt(world, grid.X, grid.Y)
 	}
-	// 外因が無ければ恒常性で平熱へ戻る
+	// 外因が無ければ恒常性で平熱へ戻る。1ターンぶんに割っても平熱をちょうど越えないよう、残りも1分あたりに直して比べる
 	if rate == 0 && offset < 0 {
-		return math.Min(bodyTempHomeostasisPerMinute, -offset)
+		return math.Min(bodyTempHomeostasisPerMinute, -offset*consts.TurnsPerMinute)
 	}
 	return rate
 }
