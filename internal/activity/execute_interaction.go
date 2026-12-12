@@ -43,7 +43,7 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 	}
 
 	// 運転している間は操縦盤のほかの設備を使わない。隣に停めた別のキューブの操縦盤も、そこから設備を変えられるので使わせない。
-	// 点け消しは許す。点けたまま走り出すと、消せないまま燃料を食い続けるため
+	// 点け消しは許す。操縦盤の上か隣の設備は、運転したまま消せる。停めた別のキューブの設備も、燃料はそのキューブから払うので許す
 	if driven, driving := query.DrivenCube(world); driving && interaction != gc.InteractionToggle && world.Components.Deployable.Has(target) && world.Components.Prop.Has(target) && !isSeatOf(world, target, driven) {
 		msg := query.T(world, "You cannot use facilities while driving.")
 		gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
