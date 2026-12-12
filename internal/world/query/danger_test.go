@@ -17,17 +17,17 @@ func TestDangerLevel(t *testing.T) {
 		assert.Equal(t, consts.Danger(1), DangerLevelForDay(1))
 	})
 
-	t.Run("dangerDaysPerLevel未満はまだ1段目", func(t *testing.T) {
+	t.Run("dangerDaysPerLevel-1日目はまだ1段目", func(t *testing.T) {
 		t.Parallel()
 		assert.Equal(t, consts.Danger(1), DangerLevelForDay(dangerDaysPerLevel-1))
 	})
 
-	t.Run("dangerDaysPerLevel経過でちょうど1段上がる", func(t *testing.T) {
+	t.Run("dangerDaysPerLevel日目で1段上がる", func(t *testing.T) {
 		t.Parallel()
 		assert.Equal(t, consts.Danger(2), DangerLevelForDay(dangerDaysPerLevel))
 	})
 
-	t.Run("複数段の経過も比例して上がる", func(t *testing.T) {
+	t.Run("dangerDaysPerLevelの3倍の日目で3段上がる", func(t *testing.T) {
 		t.Parallel()
 		assert.Equal(t, consts.Danger(4), DangerLevelForDay(dangerDaysPerLevel*3))
 	})

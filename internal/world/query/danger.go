@@ -5,7 +5,8 @@ import (
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
-// dangerDaysPerLevel は危険度が1段上がる経過日数。値は暫定で、実プレイの伸びを測って振り直す。
+// dangerDaysPerLevel は危険度が1段上がる日の間隔。日付を1から数えて割るので、2段目は dangerDaysPerLevel 日目に始まり、
+// 1段目だけが1日短い。値は暫定で、実プレイの伸びを測って振り直す。
 const dangerDaysPerLevel = 3
 
 // DangerLevelForDay は day 日目の危険度を返す純関数。危険度は1始まりで最小は1。
