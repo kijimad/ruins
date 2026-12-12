@@ -37,6 +37,27 @@ func TestCanCraft(t *testing.T) {
 	require.ErrorIs(t, err, errRecipeNotFound, "レシピ不存在のエラーを返すべき")
 }
 
+func TestCanCraft_材料が一部だけあると不可(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	require.NoError(t, err)
+
+	// 西洋鎧は鉄×4が基本必要量。実消費量はクラフト倍率込みなので CanCraft と同じ式で求め、
+	// その1個手前だけ持たせて在庫はあるが足りない状態にする
+	required := requiredMaterials(world, "western_armor")
+	require.NotEmpty(t, required)
+	craftCostPct, _ := playerCraftMods(world)
+	consumed := craftConsumedAmount(craftCostPct, required[0].Amount)
+	require.Greater(t, consumed, 1, "このテストは実消費量が2以上の素材を前提にする")
+	_, err = lifecycle.SpawnBackpackItem(world, required[0].ID, consumed-1)
+	require.NoError(t, err)
+
+	canCraft, err := CanCraft(world, "western_armor")
+	assert.False(t, canCraft, "素材を一部だけ持っているときはクラフト不可能であるべき")
+	require.NoError(t, err, "素材不足はエラーではなくfalseで表すべき")
+}
+
 func TestCraft(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
