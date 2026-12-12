@@ -10649,7 +10649,7 @@
   value = 15
   weight = "500 g"
   [items.charge]
-    max = 1200
+    max = 600
   [items.fireStarter]
   [items.lightSource]
     color = "orange5"
@@ -10675,7 +10675,7 @@
   weight = "1500 g"
   [items.charge]
     acceptedFuel = "oil"
-    max = 3000
+    max = 1500
   [items.lightSource]
     color = "orange5"
     radius = 5
@@ -10692,7 +10692,7 @@
   weight = "300 g"
   [items.charge]
     acceptedFuel = "battery"
-    max = 2000
+    max = 1000
   [items.lightSource]
     color = "white"
     radius = 8
@@ -10708,7 +10708,7 @@
   value = 20
   weight = "500 g"
   [items.charge]
-    max = 3000
+    max = 1500
   [items.refill]
     kind = "oil"
 
@@ -10722,7 +10722,7 @@
   value = 30
   weight = "50 g"
   [items.charge]
-    max = 2000
+    max = 1000
   [items.refill]
     kind = "battery"
 
@@ -15625,7 +15625,7 @@
   providesNutrition = 75
   spriteKey = "ice_cream"
   spriteSheetName = "field"
-  stageLength = 1500
+  stageLength = 750
   value = 20
   weight = "200 g"
   [items.consumable]
@@ -15640,7 +15640,7 @@
   providesNutrition = 75
   spriteKey = "almonds"
   spriteSheetName = "field"
-  stageLength = 60000
+  stageLength = 30000
   value = 20
   weight = "100 g"
   [items.consumable]
@@ -15655,7 +15655,7 @@
   providesNutrition = 105
   spriteKey = "pumpkin"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 28
   weight = "1 kg"
   [items.consumable]
@@ -15670,7 +15670,7 @@
   providesNutrition = 75
   spriteKey = "garlic_bread"
   spriteSheetName = "field"
-  stageLength = 4500
+  stageLength = 2250
   value = 20
   weight = "200 g"
   [items.consumable]
@@ -15685,7 +15685,7 @@
   providesNutrition = 45
   spriteKey = "cookie"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 12
   weight = "100 g"
   [items.consumable]
@@ -15700,7 +15700,7 @@
   providesNutrition = 105
   spriteKey = "croissant"
   spriteSheetName = "field"
-  stageLength = 3000
+  stageLength = 1500
   value = 30
   weight = "150 g"
   [items.consumable]
@@ -15715,7 +15715,7 @@
   providesNutrition = 75
   spriteKey = "bottled_cola"
   spriteSheetName = "field"
-  stageLength = 18000
+  stageLength = 9000
   value = 25
   weight = "350 g"
   [items.consumable]
@@ -15730,7 +15730,7 @@
   providesNutrition = 105
   spriteKey = "bread"
   spriteSheetName = "field"
-  stageLength = 3000
+  stageLength = 1500
   value = 30
   weight = "300 g"
   [items.consumable]
@@ -15745,7 +15745,7 @@
   providesNutrition = 90
   spriteKey = "water_melon"
   spriteSheetName = "field"
-  stageLength = 3000
+  stageLength = 1500
   value = 25
   weight = "2 kg"
   [items.consumable]
@@ -15760,7 +15760,7 @@
   providesNutrition = 60
   spriteKey = "smoothie"
   spriteSheetName = "field"
-  stageLength = 1500
+  stageLength = 750
   value = 20
   weight = "300 g"
   [items.consumable]
@@ -15775,7 +15775,7 @@
   providesNutrition = 90
   spriteKey = "sausage"
   spriteSheetName = "field"
-  stageLength = 3000
+  stageLength = 1500
   value = 25
   weight = "150 g"
   [items.consumable]
@@ -15790,7 +15790,7 @@
   providesNutrition = 114
   spriteKey = "tongue"
   spriteSheetName = "field"
-  stageLength = 2000
+  stageLength = 1000
   value = 35
   weight = "250 g"
   [items.consumable]
@@ -15805,7 +15805,7 @@
   providesNutrition = 30
   spriteKey = "cherry"
   spriteSheetName = "field"
-  stageLength = 3000
+  stageLength = 1500
   value = 8
   weight = "50 g"
   [items.consumable]
@@ -15820,7 +15820,7 @@
   providesNutrition = 45
   spriteKey = "churrocky"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 18
   weight = "100 g"
   [items.consumable]
@@ -15835,7 +15835,7 @@
   providesNutrition = 60
   spriteKey = "candy"
   spriteSheetName = "field"
-  stageLength = 30000
+  stageLength = 15000
   value = 15
   weight = "100 g"
   [items.consumable]
@@ -15850,7 +15850,7 @@
   providesNutrition = 120
   spriteKey = "food_item"
   spriteSheetName = "field"
-  stageLength = 9000
+  stageLength = 4500
   value = 40
   weight = "250 g"
   [items.consumable]
@@ -15865,7 +15865,7 @@
   providesNutrition = 45
   spriteKey = "tomato"
   spriteSheetName = "field"
-  stageLength = 3000
+  stageLength = 1500
   value = 12
   weight = "200 g"
   [items.consumable]
@@ -15880,7 +15880,7 @@
   providesNutrition = 75
   spriteKey = "donut"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 20
   weight = "200 g"
   [items.consumable]
@@ -15895,7 +15895,7 @@
   providesNutrition = 66
   spriteKey = "naan"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 15
   weight = "150 g"
   [items.consumable]
@@ -15910,7 +15910,7 @@
   providesNutrition = 135
   spriteKey = "hamburger"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 40
   weight = "400 g"
   [items.consumable]
@@ -15925,7 +15925,7 @@
   providesNutrition = 84
   spriteKey = "baguette"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 22
   weight = "300 g"
   [items.consumable]
@@ -15940,7 +15940,7 @@
   providesNutrition = 60
   spriteKey = "banana"
   spriteSheetName = "field"
-  stageLength = 3000
+  stageLength = 1500
   value = 16
   weight = "150 g"
   [items.consumable]
@@ -15955,7 +15955,7 @@
   providesNutrition = 90
   spriteKey = "food_item"
   spriteSheetName = "field"
-  stageLength = 3000
+  stageLength = 1500
   value = 30
   weight = "300 g"
   [items.consumable]
@@ -15970,7 +15970,7 @@
   providesNutrition = 90
   spriteKey = "potato"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 25
   weight = "250 g"
   [items.consumable]
@@ -15985,7 +15985,7 @@
   providesNutrition = 90
   spriteKey = "biscuit"
   spriteSheetName = "field"
-  stageLength = 60000
+  stageLength = 30000
   value = 25
   weight = "200 g"
   [items.consumable]
@@ -16000,7 +16000,7 @@
   providesNutrition = 105
   spriteKey = "beef_jerky"
   spriteSheetName = "field"
-  stageLength = 60000
+  stageLength = 30000
   value = 30
   weight = "100 g"
   [items.consumable]
@@ -16015,7 +16015,7 @@
   providesNutrition = 120
   spriteKey = "pizza"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 40
   weight = "400 g"
   [items.consumable]
@@ -16030,7 +16030,7 @@
   providesNutrition = 60
   spriteKey = "broccoli"
   spriteSheetName = "field"
-  stageLength = 3000
+  stageLength = 1500
   value = 12
   weight = "200 g"
   [items.consumable]
@@ -16045,7 +16045,7 @@
   providesNutrition = 66
   spriteKey = "bagel"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 18
   weight = "200 g"
   [items.consumable]
@@ -16060,7 +16060,7 @@
   providesNutrition = 75
   spriteKey = "sesame_bagel"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 22
   weight = "200 g"
   [items.consumable]
@@ -16075,7 +16075,7 @@
   providesNutrition = 45
   spriteKey = "pop_corn"
   spriteSheetName = "field"
-  stageLength = 12000
+  stageLength = 6000
   value = 10
   weight = "100 g"
   [items.consumable]
@@ -16090,7 +16090,7 @@
   providesNutrition = 90
   spriteKey = "minced_meat"
   spriteSheetName = "field"
-  stageLength = 2000
+  stageLength = 1000
   value = 22
   weight = "300 g"
   [items.consumable]
@@ -16105,7 +16105,7 @@
   providesNutrition = 150
   spriteKey = "ramen"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 45
   weight = "500 g"
   [items.consumable]
@@ -16120,7 +16120,7 @@
   providesNutrition = 135
   spriteKey = "round_meat"
   spriteSheetName = "field"
-  stageLength = 2000
+  stageLength = 1000
   value = 35
   weight = "400 g"
   [items.consumable]
@@ -16135,7 +16135,7 @@
   providesNutrition = 150
   spriteKey = "food_item"
   spriteSheetName = "field"
-  stageLength = 60000
+  stageLength = 30000
   value = 50
   weight = "200 g"
   [items.consumable]
@@ -16150,7 +16150,7 @@
   providesNutrition = 60
   spriteKey = "scored_bread"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 15
   weight = "200 g"
   [items.consumable]
@@ -16214,7 +16214,7 @@
   providesNutrition = 120
   spriteKey = "dried_meat"
   spriteSheetName = "field"
-  stageLength = 60000
+  stageLength = 30000
   value = 35
   weight = "100 g"
   [items.consumable]
@@ -16229,7 +16229,7 @@
   providesNutrition = 105
   spriteKey = "flat_meat"
   spriteSheetName = "field"
-  stageLength = 2000
+  stageLength = 1000
   value = 28
   weight = "300 g"
   [items.consumable]
@@ -16292,7 +16292,7 @@
   providesNutrition = 120
   spriteKey = "shrimp"
   spriteSheetName = "field"
-  stageLength = 2000
+  stageLength = 1000
   value = 35
   weight = "300 g"
   [items.consumable]
@@ -16307,7 +16307,7 @@
   providesNutrition = 66
   spriteKey = "spiral_bread"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 18
   weight = "200 g"
   [items.consumable]
@@ -16354,7 +16354,7 @@
   providesNutrition = 165
   spriteKey = "beef"
   spriteSheetName = "field"
-  stageLength = 2000
+  stageLength = 1000
   value = 50
   weight = "500 g"
   [items.consumable]
@@ -16369,7 +16369,7 @@
   providesNutrition = 105
   spriteKey = "prosciutto"
   spriteSheetName = "field"
-  stageLength = 60000
+  stageLength = 30000
   value = 40
   weight = "150 g"
   [items.consumable]
@@ -16384,7 +16384,7 @@
   providesNutrition = 120
   spriteKey = "raw_meat"
   spriteSheetName = "field"
-  stageLength = 2000
+  stageLength = 1000
   value = 20
   weight = "400 g"
   [items.consumable]
@@ -16416,7 +16416,7 @@
   providesNutrition = 84
   spriteKey = "meatball"
   spriteSheetName = "field"
-  stageLength = 3000
+  stageLength = 1500
   value = 22
   weight = "150 g"
   [items.consumable]
@@ -16431,7 +16431,7 @@
   providesNutrition = 90
   spriteKey = "stuffed_sausage"
   spriteSheetName = "field"
-  stageLength = 60000
+  stageLength = 30000
   value = 28
   weight = "200 g"
   [items.consumable]
@@ -16446,7 +16446,7 @@
   providesNutrition = 150
   spriteKey = "belly_meat"
   spriteSheetName = "field"
-  stageLength = 2000
+  stageLength = 1000
   value = 40
   weight = "500 g"
   [items.consumable]
@@ -16461,7 +16461,7 @@
   providesNutrition = 180
   spriteKey = "pig_head"
   spriteSheetName = "field"
-  stageLength = 2000
+  stageLength = 1000
   value = 50
   weight = "800 g"
   [items.consumable]
@@ -16495,7 +16495,7 @@
   providesNutrition = 54
   spriteKey = "white_bread"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 12
   weight = "250 g"
   [items.consumable]
@@ -16510,7 +16510,7 @@
   providesNutrition = 66
   spriteKey = "dark_bread"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 15
   weight = "250 g"
   [items.consumable]
@@ -16525,7 +16525,7 @@
   providesNutrition = 165
   spriteKey = "bone_in_meat"
   spriteSheetName = "field"
-  stageLength = 2000
+  stageLength = 1000
   value = 45
   weight = "600 g"
   [items.consumable]
@@ -16540,7 +16540,7 @@
   providesNutrition = 105
   spriteKey = "chicken"
   spriteSheetName = "field"
-  stageLength = 2000
+  stageLength = 1000
   value = 30
   weight = "300 g"
   [items.consumable]
@@ -19208,7 +19208,7 @@
   providesNutrition = 60
   spriteKey = "cake"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 20
   weight = "150 g"
   [items.consumable]
@@ -19223,7 +19223,7 @@
   providesNutrition = 90
   spriteKey = "chiken"
   spriteSheetName = "field"
-  stageLength = 2000
+  stageLength = 1000
   value = 40
   weight = "1500 g"
   [items.consumable]
@@ -19238,7 +19238,7 @@
   providesNutrition = 45
   spriteKey = "corn"
   spriteSheetName = "field"
-  stageLength = 3000
+  stageLength = 1500
   value = 12
   weight = "200 g"
   [items.consumable]
@@ -19253,7 +19253,7 @@
   providesNutrition = 30
   spriteKey = "cup_tea"
   spriteSheetName = "field"
-  stageLength = 60000
+  stageLength = 30000
   value = 15
   weight = "250 g"
   [items.consumable]
@@ -19268,7 +19268,7 @@
   providesNutrition = 90
   spriteKey = "fried_chiken"
   spriteSheetName = "field"
-  stageLength = 6000
+  stageLength = 3000
   value = 30
   weight = "200 g"
   [items.consumable]
@@ -19283,7 +19283,7 @@
   providesNutrition = 45
   spriteKey = "grape_soda"
   spriteSheetName = "field"
-  stageLength = 18000
+  stageLength = 9000
   value = 15
   weight = "350 g"
   [items.consumable]
@@ -19298,7 +19298,7 @@
   providesNutrition = 45
   spriteKey = "green_soda"
   spriteSheetName = "field"
-  stageLength = 18000
+  stageLength = 9000
   value = 15
   weight = "350 g"
   [items.consumable]
@@ -19313,7 +19313,7 @@
   providesNutrition = 45
   spriteKey = "hawai_soda"
   spriteSheetName = "field"
-  stageLength = 18000
+  stageLength = 9000
   value = 18
   weight = "350 g"
   [items.consumable]
@@ -19328,7 +19328,7 @@
   providesNutrition = 45
   spriteKey = "lemon_soda"
   spriteSheetName = "field"
-  stageLength = 18000
+  stageLength = 9000
   value = 15
   weight = "350 g"
   [items.consumable]
@@ -19343,7 +19343,7 @@
   providesNutrition = 15
   spriteKey = "mint"
   spriteSheetName = "field"
-  stageLength = 3000
+  stageLength = 1500
   value = 8
   weight = "50 g"
   [items.consumable]
@@ -19358,7 +19358,7 @@
   providesNutrition = 15
   spriteKey = "pepper"
   spriteSheetName = "field"
-  stageLength = 3000
+  stageLength = 1500
   value = 10
   weight = "50 g"
   [items.consumable]
@@ -19373,7 +19373,7 @@
   providesNutrition = 75
   spriteKey = "salmon"
   spriteSheetName = "field"
-  stageLength = 2000
+  stageLength = 1000
   value = 35
   weight = "200 g"
   [items.consumable]
@@ -19388,7 +19388,7 @@
   providesNutrition = 75
   spriteKey = "role"
   spriteSheetName = "field"
-  stageLength = 2000
+  stageLength = 1000
   value = 30
   weight = "150 g"
   [items.consumable]
@@ -20016,7 +20016,7 @@
   providesNutrition = 90
   spriteKey = "ration_bar"
   spriteSheetName = "field"
-  stageLength = 4000
+  stageLength = 2000
   value = 25
   weight = "150 g"
   [items.consumable]
@@ -20068,7 +20068,7 @@
   providesNutrition = 100
   spriteKey = "smoked_fish"
   spriteSheetName = "field"
-  stageLength = 3000
+  stageLength = 1500
   value = 28
   weight = "200 g"
   [items.consumable]
@@ -29103,8 +29103,8 @@
   id = "clear"
   name = "Clear"
   severity = 0
-  spellTurnsMax = 9000
-  spellTurnsMin = 4500
+  spellMinutesMax = 4500
+  spellMinutesMin = 2250
   tempModifier = 2
   visionDelta = 0
   windSpeed = 2
@@ -29130,8 +29130,8 @@
   id = "cloudy"
   name = "Cloudy"
   severity = 0
-  spellTurnsMax = 6000
-  spellTurnsMin = 3000
+  spellMinutesMax = 3000
+  spellMinutesMin = 1500
   tempModifier = 0
   visionDelta = 0
   windSpeed = 2
@@ -29158,8 +29158,8 @@
   name = "Rain"
   precipitation = 4
   severity = 0
-  spellTurnsMax = 4500
-  spellTurnsMin = 1500
+  spellMinutesMax = 2250
+  spellMinutesMin = 750
   tempModifier = -2
   visionDelta = -6
   windSpeed = 6
@@ -29192,8 +29192,8 @@
   name = "Thunderstorm"
   precipitation = 12
   severity = 0
-  spellTurnsMax = 1800
-  spellTurnsMin = 600
+  spellMinutesMax = 900
+  spellMinutesMin = 300
   tempModifier = -4
   visionDelta = -14
   windSpeed = 10
@@ -29229,8 +29229,8 @@
   name = "Snow"
   precipitation = 1.5
   severity = 1
-  spellTurnsMax = 4500
-  spellTurnsMin = 2400
+  spellMinutesMax = 2250
+  spellMinutesMin = 1200
   tempModifier = -3
   visionDelta = -10
   windSpeed = 4
@@ -29263,8 +29263,8 @@
   name = "Blizzard"
   precipitation = 3
   severity = 2
-  spellTurnsMax = 1800
-  spellTurnsMin = 900
+  spellMinutesMax = 900
+  spellMinutesMin = 450
   tempModifier = -8
   visionDelta = -28
   windSpeed = 14
@@ -29296,8 +29296,8 @@
   id = "cold_snap"
   name = "Cold snap"
   severity = 2
-  spellTurnsMax = 6000
-  spellTurnsMin = 3000
+  spellMinutesMax = 3000
+  spellMinutesMin = 1500
   tempModifier = -15
   visionDelta = 0
   windSpeed = 0

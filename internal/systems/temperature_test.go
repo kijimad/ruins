@@ -68,7 +68,7 @@ func TestUpdateTemperatureConditions(t *testing.T) {
 
 		cond := hs.Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("hypothermia"))
 		require.NotNil(t, cond)
-		assert.InDelta(t, 49.75, cond.Timer, 1e-9)
+		assert.InDelta(t, 50-0.25/consts.TurnsPerMinute, cond.Timer, 1e-9, "1分に0.25の回復の1ターンぶん")
 	})
 
 	t.Run("体温が正常帯を下回ると低体温タイマーが増加", func(t *testing.T) {
@@ -80,7 +80,7 @@ func TestUpdateTemperatureConditions(t *testing.T) {
 
 		cond := hs.Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("hypothermia"))
 		require.NotNil(t, cond)
-		assert.InDelta(t, 0.5, cond.Timer, 1e-9, "帯の縁0.25に超過1°Cぶん0.25を足す")
+		assert.InDelta(t, 0.5/consts.TurnsPerMinute, cond.Timer, 1e-9, "1分に、帯の縁0.25に超過1°Cぶん0.25を足した進みの1ターンぶん")
 	})
 
 	t.Run("超過が深いほど速く進み上限で頭打ちになる", func(t *testing.T) {
@@ -95,7 +95,7 @@ func TestUpdateTemperatureConditions(t *testing.T) {
 		shallowTimer := shallow.Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("hypothermia")).Timer
 		deepTimer := deep.Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("hypothermia")).Timer
 		assert.Less(t, shallowTimer, deepTimer)
-		assert.InDelta(t, 1.0, deepTimer, 1e-9, "超過3°Cで上限1.0に達する")
+		assert.InDelta(t, 1.0/consts.TurnsPerMinute, deepTimer, 1e-9, "超過3°Cで1分の上限1.0に達する")
 	})
 
 	t.Run("Severity変化時にtrueを返す", func(t *testing.T) {
@@ -155,7 +155,7 @@ func TestTemperatureSystem_Update(t *testing.T) {
 		// 冷やし続けると正常帯を割って低体温が付く。正常帯の幅を1ターンの冷え方で割ったターン数で付く
 		ambient, err := query.AmbientTemperatureAt(world, 0, 0)
 		require.NoError(t, err)
-		rate := calcBodyTempRate(ambient + query.EffectiveInsulation(world, player, query.TileEnvironmentAt(world, 0, 0)).Cold)
+		rate := calcBodyTempRate(ambient+query.EffectiveInsulation(world, player, query.TileEnvironmentAt(world, 0, 0)).Cold) / consts.TurnsPerMinute
 		require.Negative(t, rate)
 		var cond *gc.HealthCondition
 		for range int(math.Ceil(bodyTempColdBand/-rate)) + 1 {

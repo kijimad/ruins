@@ -2,6 +2,7 @@ package balance
 
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/systems"
 )
 
@@ -62,5 +63,5 @@ func TurnsToHypothermia(effectiveTemp int) float64 {
 	if rate >= 0 {
 		return 0
 	}
-	return systems.BodyTempColdBand / -rate
+	return systems.BodyTempColdBand / -rate * float64(consts.TurnsPerMinute)
 }

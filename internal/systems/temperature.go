@@ -25,10 +25,10 @@ func (sys *TemperatureSystem) String() string {
 	return "TemperatureSystem"
 }
 
-// naturalRecoveryPerTurn は悪化方向でないときに体温状態タイマーが1ターンで下がる量
-const naturalRecoveryPerTurn = 0.25
+// naturalRecoveryPerMinute は悪化方向でないときに体温状態タイマーが1分で下がる量
+const naturalRecoveryPerMinute = 0.25
 
-// 体温の定数。値は実プレイで調整する
+// 体温の定数。量は1分あたりで書き、Update が1ターンぶんに割って当てる。値は実プレイで調整する
 const (
 	// bodyTempColdBand は平熱からこれだけ下がるまでを正常とみなす帯。これより冷えると低体温タイマーが進む
 	bodyTempColdBand = 2.0
@@ -36,11 +36,11 @@ const (
 	bodyTempMin = -5.0
 	// bodyTempMax はオフセットの上限クランプ。平熱が上限
 	bodyTempMax = 0.0
-	// bodyTempHomeostasisPerTurn は外因が無いときに平熱へ戻る1ターンの量
-	bodyTempHomeostasisPerTurn = 0.1
+	// bodyTempHomeostasisPerMinute は外因が無いときに平熱へ戻る1分の量
+	bodyTempHomeostasisPerMinute = 0.1
 	// bodyTempComfortTemp はこれ以上なら体温が下がらない有効温度
 	bodyTempComfortTemp = 12
-	// bodyTempColdPerDegree は有効温度が適温を1℃下回るごとに1ターンで下がる体温
+	// bodyTempColdPerDegree は有効温度が適温を1℃下回るごとに1分で下がる体温
 	bodyTempColdPerDegree = 0.002
 )
 
@@ -57,8 +57,8 @@ func (sys *TemperatureSystem) Update(world w.World) error {
 		entity := healthQuery.Entity()
 		hs := world.Components.HealthStatus.Get(entity)
 
-		// 体温を環境レートぶん動かす
-		rate := bodyTempRate(world, entity)
+		// 体温を環境レートの1ターンぶん動かす
+		rate := bodyTempRate(world, entity) / float64(consts.TurnsPerMinute)
 		hs.BodyTempOffset = math.Max(bodyTempMin, math.Min(bodyTempMax, hs.BodyTempOffset+rate))
 
 		isPlayer := world.Components.Player.Has(entity)
@@ -84,7 +84,7 @@ func (sys *TemperatureSystem) Update(world w.World) error {
 	return nil
 }
 
-// bodyTempRate は現在地の環境が1ターンに動かす体温の変化量を返す。温まる向きが正。
+// bodyTempRate は現在地の環境が1分に動かす体温の変化量を返す。温まる向きが正。
 // 立っている所の気温を求めて bodyTempRateAt に渡す
 func bodyTempRate(world w.World, entity ecs.Entity) float64 {
 	if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) {
@@ -98,7 +98,7 @@ func bodyTempRate(world w.World, entity ecs.Entity) float64 {
 	return bodyTempRateAt(world, entity, ambientTemp, env)
 }
 
-// bodyTempRateAt は立っている所の環境 env と、そこから求めた気温 ambientTemp から、1ターンに動く体温の変化量を返す。温まる向きが正。
+// bodyTempRateAt は立っている所の環境 env と、そこから求めた気温 ambientTemp から、1分に動く体温の変化量を返す。温まる向きが正。
 // Update の適用と HUD のトレンド矢印が同じこの関数を読む。HUD は求めた気温を使い回してタイルの走査を減らす
 func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int, env gc.TileEnvironment) float64 {
 	if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) {
@@ -118,7 +118,7 @@ func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int, env gc.Ti
 	}
 	// 外因が無ければ恒常性で平熱へ戻る
 	if rate == 0 && offset < 0 {
-		return math.Min(bodyTempHomeostasisPerTurn, -offset)
+		return math.Min(bodyTempHomeostasisPerMinute, -offset)
 	}
 	return rate
 }
@@ -140,9 +140,9 @@ func updateTemperatureConditions(world w.World, hs *gc.HealthStatus, isPlayer bo
 	switch {
 	case offset < -bodyTempColdBand:
 		delta := coldProgressPct.ApplyFloat(timerProgress(-offset - bodyTempColdBand))
-		changes = append(changes, partHealth.UpdateConditionTimer(cold, delta))
+		changes = append(changes, partHealth.UpdateConditionTimer(cold, delta/float64(consts.TurnsPerMinute)))
 	case partHealth.GetCondition(cold) != nil:
-		changes = append(changes, partHealth.UpdateConditionTimer(cold, -naturalRecoveryPerTurn))
+		changes = append(changes, partHealth.UpdateConditionTimer(cold, -naturalRecoveryPerMinute/float64(consts.TurnsPerMinute)))
 	}
 
 	for _, change := range changes {
@@ -157,17 +157,17 @@ func updateTemperatureConditions(world w.World, hs *gc.HealthStatus, isPlayer bo
 	return hasChange
 }
 
-// timerProgress は正常帯からの超過 excess °C に応じたタイマー進行量を返す。
+// timerProgress は正常帯からの超過 excess °C に応じた、1分のタイマー進行量を返す。
 // 帯の縁で 0.25、超過1°Cごとに +0.25、上限 1.0
 func timerProgress(excess float64) float64 {
-	return math.Min(naturalRecoveryPerTurn+0.25*excess, 1.0)
+	return math.Min(naturalRecoveryPerMinute+0.25*excess, 1.0)
 }
 
 // BodyTempColdBand は平熱からこれだけ下がると低体温タイマーが進む帯。バランス導出が
 // 低体温の到達時間を出せるよう公開する。
 const BodyTempColdBand = bodyTempColdBand
 
-// CalcBodyTempRate は実効温度から1ターンの体温変化量を返す純関数。バランス導出用の公開窓。
+// CalcBodyTempRate は実効温度から1分の体温変化量を返す純関数。バランス導出用の公開窓。
 func CalcBodyTempRate(effectiveTemp int) float64 { return calcBodyTempRate(effectiveTemp) }
 
 // calcBodyTempRate は有効温度から体温の変化量を計算する。適温を下回った分に比例して負へ大きくなり、

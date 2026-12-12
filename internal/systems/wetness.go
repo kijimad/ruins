@@ -4,6 +4,7 @@ import (
 	"math"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -21,8 +22,8 @@ func (sys WetnessSystem) String() string {
 
 // 濡れ方と乾き方の調整値。値は実プレイで調整する
 const (
-	// wetnessTurnsPerHour は1時間のターン数。降水量と乾くまでの長さを時間で決めるため、1日のターン数から導く
-	wetnessTurnsPerHour = float64(gc.TurnsPerDay) / 24
+	// wetnessTurnsPerHour は1時間のターン数。降水量と乾くまでの長さを時間で決める
+	wetnessTurnsPerHour = 60 * float64(consts.TurnsPerMinute)
 	// wetnessSoakMillimeters はこの量の水を浴びると全身が濡れきる。服が吸える水の量の目安。mm
 	wetnessSoakMillimeters = 6.0
 	// wetnessFrozenTemp はこれ以下で降る物が乾いた雪や凍った粒で、服にしみない気温。℃

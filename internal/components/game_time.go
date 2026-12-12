@@ -9,24 +9,24 @@ type TimeOfDay int
 
 // 時間帯定数。暦の1日は夜明けで始まるので、区切り順に夜明けから並べる。
 // これで TotalTurns=0 が1日の始まりを無変換で指し、日数も季節もオフセットなしで導ける。
-// かっこ内は1周目の経過ターン範囲で、以降は1日ごとに繰り返す
+// 各時間帯は TurnsPerTimeOfDay ずつで、1日ごとに繰り返す
 const (
-	TimeDawn     TimeOfDay = iota // 夜明け 経過0-499
-	TimeMorning                   // 朝 経過500-999
-	TimeDay                       // 昼 経過1000-1499
-	TimeEvening                   // 夕 経過1500-1999
-	TimeNight                     // 夜 経過2000-2499
-	TimeMidnight                  // 深夜 経過2500-2999
+	TimeDawn     TimeOfDay = iota // 夜明け
+	TimeMorning                   // 朝
+	TimeDay                       // 昼
+	TimeEvening                   // 夕
+	TimeNight                     // 夜
+	TimeMidnight                  // 深夜
 )
 
 // TurnsPerDay は1日のターン数。バランス導出が生存日数を日単位で出せるよう公開する。
-const TurnsPerDay consts.Turn = 3000
+const TurnsPerDay consts.Turn = consts.MinutesPerDay * consts.TurnsPerMinute
 
 // turnsPerDay は当パッケージ内で使う別名。
 const turnsPerDay = TurnsPerDay
 
 // TurnsPerTimeOfDay は時間帯ごとのターン数。バランス導出が夜の長さを時間帯から出せるよう公開する
-const TurnsPerTimeOfDay consts.Turn = turnsPerDay / 6 // 500ターン
+const TurnsPerTimeOfDay = turnsPerDay / 6
 
 // GameTime はゲーム内時間を管理する
 type GameTime struct {
@@ -46,7 +46,7 @@ const NumTimeOfDay = int(turnsPerDay / TurnsPerTimeOfDay)
 // 値表は CalendarDefs が持ち、時間の割り出しだけをここに置く。時間帯の区切りに要る turnsPerDay と
 // TurnsPerTimeOfDay が components にあるため。補間そのものは呼び出し側が行う。
 func (gt *GameTime) GetDaylightLerp() (from, to TimeOfDay, t float64) {
-	// 中心へアンカーするため半区間ずらす。TurnsPerTimeOfDay=500 は偶数で端数は出ない
+	// 中心へアンカーするため半区間ずらす。TurnsPerTimeOfDay は4時間ぶんの偶数で端数は出ない
 	half := TurnsPerTimeOfDay / 2
 	// 中心より前は1つ前の区間へ回り込むので turnsPerDay を足して正へ寄せる
 	rel := (gt.TotalTurns%turnsPerDay - half + turnsPerDay) % turnsPerDay

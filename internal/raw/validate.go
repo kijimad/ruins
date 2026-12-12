@@ -451,7 +451,7 @@ func validateWeathers(raws rawschema.Raws) error {
 	weathers := PtrSlice(raws.Weathers)
 	for i := range weathers {
 		w := &weathers[i]
-		if w.SpellTurnsMin > w.SpellTurnsMax {
+		if w.SpellMinutesMin > w.SpellMinutesMax {
 			return fmt.Errorf("weather %q: %w", w.Id, errSpellTurnsReversed)
 		}
 	}

@@ -19,7 +19,7 @@ func makeWeatherRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 	ids := []rawschema.WeatherId{rawschema.Clear, rawschema.Cloudy, rawschema.Rain, rawschema.Thunderstorm, rawschema.Snow, rawschema.Blizzard, rawschema.ColdSnap}
 	weathers := make([]rawschema.Weather, 0, len(ids))
 	for _, id := range ids {
-		weathers = append(weathers, rawschema.Weather{Id: id, SpellTurnsMin: 100, SpellTurnsMax: 200, Seasons: seasons()})
+		weathers = append(weathers, rawschema.Weather{Id: id, SpellMinutesMin: 100, SpellMinutesMax: 200, Seasons: seasons()})
 	}
 	raws := rawschema.Raws{
 		Weathers: &weathers,
@@ -60,7 +60,7 @@ func TestValidateWeathersAndNeedStages(t *testing.T) {
 		{
 			name: "スペルの下限が上限を超える",
 			mutate: func(r *rawschema.Raws) {
-				(*r.Weathers)[0].SpellTurnsMin = 300
+				(*r.Weathers)[0].SpellMinutesMin = 300
 			},
 			wantErr: errSpellTurnsReversed,
 		},

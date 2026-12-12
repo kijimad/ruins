@@ -288,7 +288,7 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	// stageLength を持つ食料は腐敗する。RotUpdatedTurn は spawn 時に刻印するためここでは 0 のまま。
 	// 速さは置き場所の気温で決め直すまで基準の 1 にする
 	if item.StageLength != nil {
-		entitySpec.Perishable = &gc.Perishable{StageLength: consts.Turn(*item.StageLength), Rate: 1}
+		entitySpec.Perishable = &gc.Perishable{StageLength: consts.Turn(*item.StageLength) * consts.TurnsPerMinute, Rate: 1}
 	}
 	if item.Remedy != nil {
 		treats := make([]gc.ConditionType, 0, len(item.Remedy.Treats))
@@ -366,7 +366,12 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 
 	entitySpec.LightSource = toGCLightSource(item.LightSource)
 	if item.Charge != nil {
-		entitySpec.Charge = &gc.Charge{Max: item.Charge.Max, Current: item.Charge.Max}
+		maxCharge := item.Charge.Max
+		// 灯りと燃料の残量は点いていられる分で書くので、ターン数にする。武器と道具は使う回数のまま
+		if item.LightSource != nil || item.Refill != nil {
+			maxCharge *= consts.TurnsPerMinute
+		}
+		entitySpec.Charge = &gc.Charge{Max: maxCharge, Current: maxCharge}
 	}
 
 	// 材質。可燃性と燃焼熱量の算出根拠。観察メニューで見せるためエンティティに保持する
@@ -1270,8 +1275,8 @@ func NewWeatherDefs(raws rawschema.Raws) gc.WeatherDefs {
 			Name:          i18n.Msgid(row.Name),
 			Effect:        gc.WeatherEffect{TempModifier: row.TempModifier, VisionDelta: row.VisionDelta},
 			Severity:      row.Severity,
-			SpellTurnsMin: row.SpellTurnsMin,
-			SpellTurnsMax: row.SpellTurnsMax,
+			SpellTurnsMin: row.SpellMinutesMin * consts.TurnsPerMinute,
+			SpellTurnsMax: row.SpellMinutesMax * consts.TurnsPerMinute,
 			Humidity:      row.Humidity,
 			Precipitation: deref(row.Precipitation),
 			WindSpeed:     row.WindSpeed,
