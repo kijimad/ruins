@@ -81,9 +81,9 @@ func (db *DriveBehavior) DoTurn(comp *gc.Activity, _ ecs.Entity, world w.World) 
 	}
 	var moved bool
 	if p.Turn {
-		moved = TurnDrivenCube(world, p.Cube, p.Dir)
+		moved = turnDrivenCube(world, p.Cube, p.Dir)
 	} else {
-		moved = DriveCube(world, p.Cube, p.Dir)
+		moved = driveCube(world, p.Cube, p.Dir)
 	}
 	if !moved {
 		return ErrMoveTargetInvalid
@@ -127,8 +127,8 @@ func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 	return cost, nil
 }
 
-// DriveCube は運転しているキューブと車体の設備とプレイヤーを1歩 dir へ動かす。動けなければ false を返す
-func DriveCube(world w.World, cube ecs.Entity, dir consts.Coord[consts.Tile]) bool {
+// driveCube は運転しているキューブと車体の設備とプレイヤーを1歩 dir へ動かす。動けなければ false を返す
+func driveCube(world w.World, cube ecs.Entity, dir consts.Coord[consts.Tile]) bool {
 	cost, err := checkDrive(world, &gc.DriveParams{Cube: cube, Dir: dir})
 	if err != nil {
 		return false
@@ -148,9 +148,9 @@ func DriveCube(world w.World, cube ecs.Entity, dir consts.Coord[consts.Tile]) bo
 	return true
 }
 
-// TurnDrivenCube は運転しているキューブを、操縦盤を中心に向き to へ90度向き直らせる。回る途中か回った先が塞がって
+// turnDrivenCube は運転しているキューブを、操縦盤を中心に向き to へ90度向き直らせる。回る途中か回った先が塞がって
 // いれば、または燃料が足りなければ回らず false を返す
-func TurnDrivenCube(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) bool {
+func turnDrivenCube(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) bool {
 	cost, err := checkDrive(world, &gc.DriveParams{Cube: cube, Dir: to, Turn: true})
 	if err != nil || !lifecycle.ConsumeCubeFuel(world, cube, cost) {
 		return false

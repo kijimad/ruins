@@ -232,6 +232,7 @@ func TestExecuteDriveAction_右の入力は操縦盤を中心に右へ90度向�
 	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
 	lifecycle.StartDriving(world, cube)
 	fuel := query.CubeFuelTotal(world, cube)
+	cost := query.DriveFuelCost(query.CubeWeight(world, cube))
 
 	handled, err := ExecuteDriveAction(world, gc.DirectionRight)
 	require.NoError(t, err)
@@ -244,7 +245,7 @@ func TestExecuteDriveAction_右の入力は操縦盤を中心に右へ90度向�
 	}, "操縦盤とプレイヤーは動かない")
 	_, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 7, Y: 8})
 	assert.True(t, ok, "後ろの左の容器は、操縦盤を中心に回ったマスへ移る")
-	assert.Less(t, query.CubeFuelTotal(world, cube), fuel, "向き直りも燃料を払う")
+	assert.Equal(t, fuel-cost, query.CubeFuelTotal(world, cube), "向き直りも1歩と同じ燃料を払う")
 }
 
 func TestExecuteDriveAction_向き直った先が塞がっていれば回らず燃料も払わない(t *testing.T) {
@@ -303,7 +304,7 @@ func TestDriveCube_停めたキューブは動かさない(t *testing.T) {
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
 
-	moved := DriveCube(world, cube, consts.Coord[consts.Tile]{Y: -1})
+	moved := driveCube(world, cube, consts.Coord[consts.Tile]{Y: -1})
 
 	assert.Equal(t, []any{false, center}, []any{moved, world.Components.GridElement.Get(cube).Coord}, "操縦盤の上にいても、運転を始めていなければ動かない")
 }
