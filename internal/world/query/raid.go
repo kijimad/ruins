@@ -29,10 +29,9 @@ func NextSpawnerAppearTurn(turn consts.Turn) consts.Turn {
 	return gc.TurnAt(next, gc.TimeDawn)
 }
 
-// FirstRaidTurn は経過ターン appear に現れたスポナーが、最初の襲撃に来る経過ターンを返す
+// FirstRaidTurn は経過ターン appear に現れたスポナーが、最初の襲撃に来る経過ターンを返す。襲撃は夜の始まりに来る
 func FirstRaidTurn(appear consts.Turn) consts.Turn {
 	day, _ := dayAndOffset(appear)
-	// 襲撃は夜の始まりに来る
 	return gc.TurnAt(day+spawnerFirstRaidDays, gc.TimeNight)
 }
 

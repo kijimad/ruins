@@ -43,7 +43,7 @@ func TurnAt(day int, tod TimeOfDay) consts.Turn {
 	return consts.Turn(day-1)*turnsPerDay + consts.Turn(tod)*TurnsPerTimeOfDay
 }
 
-// MidTurnAt は day 日目の時間帯 tod の真ん中の経過ターンを返す。明るさや色の補間がその時間帯の代表の値になる
+// MidTurnAt は day 日目の時間帯 tod の真ん中の経過ターンを返す
 func MidTurnAt(day int, tod TimeOfDay) consts.Turn {
 	return TurnAt(day, tod) + TurnsPerTimeOfDay/2
 }

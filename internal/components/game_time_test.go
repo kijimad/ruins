@@ -77,7 +77,6 @@ func TestGameTime_GetDayNumber(t *testing.T) {
 	}
 }
 
-// TestGameTime_GetSeason は経過日数に対応する季節を確認する。
 func TestTurnAt_日と時間帯から経過ターンを求める(t *testing.T) {
 	t.Parallel()
 
@@ -88,6 +87,7 @@ func TestTurnAt_日と時間帯から経過ターンを求める(t *testing.T) {
 	assert.Equal(t, 3, (&GameTime{TotalTurns: TurnAt(3, TimeNight)}).GetDayNumber())
 }
 
+// TestGameTime_GetSeason は経過日数に対応する季節を確認する。
 func TestGameTime_GetSeason(t *testing.T) {
 	t.Parallel()
 
