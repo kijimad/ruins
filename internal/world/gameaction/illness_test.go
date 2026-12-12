@@ -61,6 +61,19 @@ func TestContractIllness_部位を書いた不調はその部位に付ける(t *
 	assert.Nil(t, hs.Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("daze")))
 }
 
+func TestContractIllness_StatsChangedが無ければ付与する(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	entity := world.ECS.NewEntity()
+	world.Components.HealthStatus.Add(entity, &gc.HealthStatus{})
+	require.False(t, world.Components.StatsChanged.Has(entity), "前提として StatsChanged を持たない")
+
+	contracted := ContractIllness(world, entity, gc.ConditionType("liver_illness"))
+	assert.True(t, contracted, "発症する")
+	assert.True(t, world.Components.StatsChanged.Has(entity), "StatsChanged を持たない対象にも新たに付与する")
+}
+
 func TestContractIllness_HealthStatusなしは何もしない(t *testing.T) {
 	t.Parallel()
 
