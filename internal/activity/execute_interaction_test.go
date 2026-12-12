@@ -158,7 +158,7 @@ func TestExecuteInteraction_Ignite_続けて着火しても使いかけの火種
 	for q.Next() {
 		charges = append(charges, world.Components.Charge.Get(q.Entity()).Current)
 	}
-	assert.ElementsMatch(t, []int{540, 600, 600}, charges, "減るのは1本だけで、ほかは新品のまま")
+	assert.ElementsMatch(t, []int{1080, 1200, 1200}, charges, "減るのは1本だけで、ほかは新品のまま")
 }
 
 func TestExecuteInteraction_Ignite_火種の残量を減らし尽きれば燃え尽きる(t *testing.T) {
@@ -169,8 +169,8 @@ func TestExecuteInteraction_Ignite_火種の残量を減らし尽きれば燃え
 		wantAlive bool
 		want      int
 	}{
-		{name: "残量が足りれば30減る", charge: 600, wantAlive: true, want: 570},
-		{name: "30以下なら燃え尽きる", charge: 30, wantAlive: false},
+		{name: "残量が足りれば60減る", charge: 1200, wantAlive: true, want: 1140},
+		{name: "60以下なら燃え尽きる", charge: 60, wantAlive: false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

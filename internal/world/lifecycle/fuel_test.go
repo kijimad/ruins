@@ -20,7 +20,7 @@ func TestAddFuel_床の灯油は中身だけ燃えて同じタイルに残量0�
 	oil, err := lifecycle.SpawnFieldItem(world, "lamp_oil", 3, 4, 1)
 	require.NoError(t, err)
 	// 灯油は満タンで熱 500。半分なら 250
-	world.Components.Charge.Get(oil).Current = 750
+	world.Components.Charge.Get(oil).Current = 1500
 	fire := world.ECS.NewEntity()
 	world.Components.Burning.Add(fire, &gc.Burning{})
 	want := consts.Heat(250).BurnTurns(query.BurnEfficiency(world, fire))
@@ -43,7 +43,7 @@ func TestAddCubeFuel_灯油は残量の割合の熱を足して残量0で残る(
 	require.NoError(t, err)
 	oil, err := lifecycle.SpawnBackpackItem(world, "lamp_oil", 1)
 	require.NoError(t, err)
-	world.Components.Charge.Get(oil).Current = 750
+	world.Components.Charge.Get(oil).Current = 1500
 
 	require.True(t, lifecycle.AddCubeFuel(world, cube, oil))
 
@@ -59,9 +59,9 @@ func TestSpawnFieldLoot_燃料と灯りは残量が4段階のどれかになる(
 		rawID string
 		want  []int
 	}{
-		{rawID: "battery", want: []int{250, 500, 750, 1000}},
-		{rawID: "flashlight", want: []int{250, 500, 750, 1000}},
-		{rawID: "lamp_oil", want: []int{375, 750, 1125, 1500}},
+		{rawID: "battery", want: []int{500, 1000, 1500, 2000}},
+		{rawID: "flashlight", want: []int{500, 1000, 1500, 2000}},
+		{rawID: "lamp_oil", want: []int{750, 1500, 2250, 3000}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.rawID, func(t *testing.T) {
@@ -92,7 +92,7 @@ func TestSpawnFieldLoot_同じ場所に先に置いた物は書き換えない(t
 
 	require.NoError(t, lifecycle.SpawnFieldLoot(world, "battery", 3, 4, 20, rand.New(rand.NewPCG(1, 2))))
 
-	assert.Equal(t, 1000, world.Components.Charge.Get(first).Current)
+	assert.Equal(t, 2000, world.Components.Charge.Get(first).Current)
 }
 
 func TestSpawnFieldLoot_燃料を受けない物は満タンのまま(t *testing.T) {
@@ -106,7 +106,7 @@ func TestSpawnFieldLoot_燃料を受けない物は満タンのまま(t *testing
 	for q.Next() {
 		got = append(got, q.Get().Current)
 	}
-	assert.Equal(t, []int{600, 600, 600, 600, 600}, got)
+	assert.Equal(t, []int{1200, 1200, 1200, 1200, 1200}, got)
 }
 
 func TestSpawnStorageLoot_同じ乱数なら同じ残量になる(t *testing.T) {

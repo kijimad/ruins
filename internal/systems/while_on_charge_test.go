@@ -49,9 +49,9 @@ func TestWhileOnChargeSystem_照らしている灯りだけが減る(t *testing.
 	require.NoError(t, lifecycle.MoveToBackpack(world, others, world.ECS.NewEntity()))
 
 	require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
-	assert.Equal(t, 600, world.Components.Charge.Get(switchedOff).Current, "スイッチを切った床の灯りは減らない")
-	assert.Equal(t, 599, world.Components.Charge.Get(carried).Current, "プレイヤーのバックパックの松明は照らして減る")
-	assert.Equal(t, 600, world.Components.Charge.Get(others).Current, "ほかの者のバックパックの松明は照らさず減らない")
+	assert.Equal(t, 1200, world.Components.Charge.Get(switchedOff).Current, "スイッチを切った床の灯りは減らない")
+	assert.Equal(t, 1199, world.Components.Charge.Get(carried).Current, "プレイヤーのバックパックの松明は照らして減る")
+	assert.Equal(t, 1200, world.Components.Charge.Get(others).Current, "ほかの者のバックパックの松明は照らさず減らない")
 }
 
 func TestWhileOnChargeSystem_手持ち欄の灯りは2本とも燃え尽きる(t *testing.T) {
@@ -95,7 +95,7 @@ func TestWhileOnChargeSystem_束で床に置いた松明はどれも減る(t *te
 	require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
 
 	for _, e := range torches {
-		assert.Equal(t, 599, world.Components.Charge.Get(e).Current, "床に置いた束はどれも照らして減る")
+		assert.Equal(t, 1199, world.Components.Charge.Get(e).Current, "床に置いた束はどれも照らして減る")
 	}
 }
 
@@ -111,8 +111,8 @@ func TestWhileOnChargeSystem_切ったランタンは持っていても減らな
 	world.Components.Switch.Get(on).On = true
 
 	require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
-	assert.Equal(t, 1500, world.Components.Charge.Get(off).Current, "切ったランタンは減らない")
-	assert.Equal(t, 1499, world.Components.Charge.Get(on).Current, "点けたランタンは減る")
+	assert.Equal(t, 3000, world.Components.Charge.Get(off).Current, "切ったランタンは減らない")
+	assert.Equal(t, 2999, world.Components.Charge.Get(on).Current, "点けたランタンは減る")
 }
 
 func TestWhileOnChargeSystem_床に置いたオンのランタンは減る(t *testing.T) {
@@ -123,5 +123,5 @@ func TestWhileOnChargeSystem_床に置いたオンのランタンは減る(t *te
 	world.Components.Switch.Get(lantern).On = true
 
 	require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
-	assert.Equal(t, 1499, world.Components.Charge.Get(lantern).Current, "床でもオンなら照らして減る")
+	assert.Equal(t, 2999, world.Components.Charge.Get(lantern).Current, "床でもオンなら照らして減る")
 }

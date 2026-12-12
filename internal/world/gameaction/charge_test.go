@@ -25,7 +25,7 @@ func TestConsumeCharge_尽きる前は残り視界を計算し直させない(t 
 	ConsumeCharge(world, torch, 1)
 
 	require.True(t, world.ECS.Alive(torch))
-	assert.Equal(t, 599, world.Components.Charge.Get(torch).Current)
+	assert.Equal(t, 1199, world.Components.Charge.Get(torch).Current)
 	assert.False(t, query.GetVisionState(world).ConsumePendingUpdate())
 }
 
@@ -35,7 +35,7 @@ func TestConsumeCharge_残量を超えて減らしても尽きて消える(t *te
 	torch, err := lifecycle.SpawnFieldItem(world, "torch", 3, 4, 1)
 	require.NoError(t, err)
 
-	ConsumeCharge(world, torch, 1000)
+	ConsumeCharge(world, torch, 2000)
 
 	assert.False(t, world.ECS.Alive(torch))
 	assert.True(t, query.GetVisionState(world).ConsumePendingUpdate())
@@ -50,7 +50,7 @@ func TestConsumeCharge_ほかの者の灯りが尽きてもログを出さない
 	lifecycle.MoveToEquip(world, torch, enemy, gc.SlotHand1)
 	before := query.GetGameLog(world).Count()
 
-	ConsumeCharge(world, torch, 600)
+	ConsumeCharge(world, torch, 1200)
 
 	assert.False(t, world.ECS.Alive(torch))
 	assert.Equal(t, before, query.GetGameLog(world).Count())
@@ -64,7 +64,7 @@ func TestConsumeCharge_減っていく途中はログを出さない(t *testing.
 	torch, err := lifecycle.SpawnFieldItem(world, "torch", 3, 4, 1)
 	require.NoError(t, err)
 	lifecycle.MoveToEquip(world, torch, player, gc.SlotHand2)
-	world.Components.Charge.Get(torch).Current = 300
+	world.Components.Charge.Get(torch).Current = 600
 	logs := query.GetGameLog(world).Count()
 
 	ConsumeCharge(world, torch, 1)
@@ -157,9 +157,9 @@ func TestTransferCharge_燃料から灯りへ満たす(t *testing.T) {
 		wantLight int
 		wantFuel  int
 	}{
-		{name: "灯りの空きだけ移り、燃料は残りを持つ", light: 1000, fuel: 1500, wantMoved: 500, wantLight: 1500, wantFuel: 1000},
-		{name: "燃料の残りだけ移り、燃料は残量0で残る", light: 0, fuel: 600, wantMoved: 600, wantLight: 600, wantFuel: 0},
-		{name: "満タンの灯りは満たさない", light: 1500, fuel: 1500, wantErr: ErrChargeFull, wantLight: 1500, wantFuel: 1500},
+		{name: "灯りの空きだけ移り、燃料は残りを持つ", light: 2000, fuel: 3000, wantMoved: 1000, wantLight: 3000, wantFuel: 2000},
+		{name: "燃料の残りだけ移り、燃料は残量0で残る", light: 0, fuel: 1200, wantMoved: 1200, wantLight: 1200, wantFuel: 0},
+		{name: "満タンの灯りは満たさない", light: 3000, fuel: 3000, wantErr: ErrChargeFull, wantLight: 3000, wantFuel: 3000},
 		{name: "空の燃料からは満たさない", light: 0, fuel: 0, wantErr: ErrChargeEmpty, wantLight: 0, wantFuel: 0},
 	}
 	for _, tt := range tests {
@@ -197,11 +197,11 @@ func TestTransferCharge_灯りから燃料へ抜く(t *testing.T) {
 		wantLight     int
 		wantContainer int
 	}{
-		{name: "空の缶へ灯りの残量が移る", light: 600, lightMax: 1500, container: 0, wantMoved: 600, wantLight: 0, wantContainer: 600},
-		{name: "使いかけの缶へは空きだけ移る", light: 1000, lightMax: 1500, container: 1000, wantMoved: 500, wantLight: 500, wantContainer: 1500},
-		{name: "缶の上限を超える分は灯りに残る", light: 2000, lightMax: 2000, container: 0, wantMoved: 1500, wantLight: 500, wantContainer: 1500},
-		{name: "満タンの缶へは抜けない", light: 600, lightMax: 1500, container: 1500, wantErr: ErrChargeFull, wantLight: 600, wantContainer: 1500},
-		{name: "残量0の灯りからは抜けない", light: 0, lightMax: 1500, container: 0, wantErr: ErrChargeEmpty, wantLight: 0, wantContainer: 0},
+		{name: "空の缶へ灯りの残量が移る", light: 1200, lightMax: 3000, container: 0, wantMoved: 1200, wantLight: 0, wantContainer: 1200},
+		{name: "使いかけの缶へは空きだけ移る", light: 2000, lightMax: 3000, container: 2000, wantMoved: 1000, wantLight: 1000, wantContainer: 3000},
+		{name: "缶の上限を超える分は灯りに残る", light: 4000, lightMax: 4000, container: 0, wantMoved: 3000, wantLight: 1000, wantContainer: 3000},
+		{name: "満タンの缶へは抜けない", light: 1200, lightMax: 3000, container: 3000, wantErr: ErrChargeFull, wantLight: 1200, wantContainer: 3000},
+		{name: "残量0の灯りからは抜けない", light: 0, lightMax: 3000, container: 0, wantErr: ErrChargeEmpty, wantLight: 0, wantContainer: 0},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -242,7 +242,7 @@ func TestTransferCharge_種別の合わない物の間では移さない(t *test
 
 	require.ErrorIs(t, err, ErrRefillMismatch)
 	assert.Equal(t, 0, world.Components.Charge.Get(lantern).Current)
-	assert.Equal(t, 1000, world.Components.Charge.Get(battery).Current, "燃料は使わない")
+	assert.Equal(t, 2000, world.Components.Charge.Get(battery).Current, "燃料は使わない")
 }
 
 func TestTransferCharge_灯りが0から戻ると持ち主に写し直させる(t *testing.T) {
@@ -272,7 +272,7 @@ func TestTransferCharge_灯りが0になってもログを出さず視界を計�
 	require.NoError(t, err)
 	flashlight, err := lifecycle.SpawnBackpackItem(world, "flashlight", 1)
 	require.NoError(t, err)
-	world.Components.Charge.Get(flashlight).Current = 300
+	world.Components.Charge.Get(flashlight).Current = 600
 	battery, err := lifecycle.SpawnBackpackItem(world, "battery", 1)
 	require.NoError(t, err)
 	world.Components.Charge.Get(battery).Current = 0
@@ -296,7 +296,7 @@ func TestTransferCharge_束の1個から移すとその1個だけ別の束に分
 	require.NoError(t, err)
 	flashlight, err := lifecycle.SpawnBackpackItem(world, "flashlight", 1)
 	require.NoError(t, err)
-	world.Components.Charge.Get(flashlight).Current = 600
+	world.Components.Charge.Get(flashlight).Current = 1200
 	battery, err := lifecycle.SpawnBackpackItem(world, "battery", 2)
 	require.NoError(t, err)
 	members := query.StackMembers(world, battery)
@@ -305,8 +305,8 @@ func TestTransferCharge_束の1個から移すとその1個だけ別の束に分
 	_, err = TransferCharge(world, members[0], flashlight)
 
 	require.NoError(t, err)
-	assert.Equal(t, 600, world.Components.Charge.Get(members[0]).Current)
-	assert.Equal(t, 1000, world.Components.Charge.Get(members[1]).Current, "同じ束のほかの電池は変わらない")
+	assert.Equal(t, 1200, world.Components.Charge.Get(members[0]).Current)
+	assert.Equal(t, 2000, world.Components.Charge.Get(members[1]).Current, "同じ束のほかの電池は変わらない")
 	var counts []int
 	for _, stack := range query.BackpackStacks(world, player) {
 		if world.Components.RawID.Get(stack.Rep).ID == "battery" {
@@ -323,10 +323,10 @@ func TestTransferCharge_満たして抜くを繰り返しても残量の合計�
 	require.NoError(t, err)
 	flashlight, err := lifecycle.SpawnBackpackItem(world, "flashlight", 1)
 	require.NoError(t, err)
-	world.Components.Charge.Get(flashlight).Current = 300
+	world.Components.Charge.Get(flashlight).Current = 600
 	battery, err := lifecycle.SpawnBackpackItem(world, "battery", 1)
 	require.NoError(t, err)
-	world.Components.Charge.Get(battery).Current = 400
+	world.Components.Charge.Get(battery).Current = 800
 
 	for range 3 {
 		_, err := TransferCharge(world, battery, flashlight)
@@ -335,5 +335,5 @@ func TestTransferCharge_満たして抜くを繰り返しても残量の合計�
 		require.NoError(t, err)
 	}
 
-	assert.Equal(t, 700, world.Components.Charge.Get(flashlight).Current+world.Components.Charge.Get(battery).Current)
+	assert.Equal(t, 1400, world.Components.Charge.Get(flashlight).Current+world.Components.Charge.Get(battery).Current)
 }
