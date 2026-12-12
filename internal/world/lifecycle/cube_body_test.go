@@ -162,3 +162,34 @@ func TestTurnCube_東へ向き直ると枠のマスが操縦盤を中心に回�
 	}
 	assert.ElementsMatch(t, want, query.BodyTiles(world, cube), "北を向いた幅3×長さ4の車体が、東を向いて操縦盤から西へ伸びる長さ4×幅3になる")
 }
+
+func TestTurnCube_点けた灯りを載せて向き直ると視界を計算し直す(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		on   bool
+		want bool
+	}{
+		{"点けた灯りなら頼む", true, true},
+		{"消えた灯りなら頼まない", false, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			require.NoError(t, err)
+			cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+			require.NoError(t, err)
+			lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
+			require.NoError(t, err)
+			_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+			require.NoError(t, err)
+			world.Components.Switch.Get(lamp).On = tt.on
+			query.GetVisionState(world).ConsumePendingUpdate()
+
+			lifecycle.TurnCube(world, cube, consts.Coord[consts.Tile]{X: 1})
+			assert.Equal(t, tt.want, query.GetVisionState(world).ConsumePendingUpdate())
+		})
+	}
+}

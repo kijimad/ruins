@@ -115,6 +115,7 @@ func TurnCube(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) {
 	for _, f := range facilities {
 		fg := world.Components.GridElement.Get(f)
 		fg.Coord = query.RotateAround(fg.Coord, pivot, from, to)
+		requestVisionIfLit(world, f)
 	}
 	world.Components.Cube.Get(cube).Facing = to
 }

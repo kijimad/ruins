@@ -34,11 +34,13 @@ func (sys *FacilityFuelSystem) Update(world w.World) error {
 	for _, facility := range on {
 		name := gamelog.Tag("item", query.GetEntityName(facility, world))
 		var msg string
-		if cube, ok := query.FacilityCube(world, facility); !ok {
+		cube, ok := query.FacilityCube(world, facility)
+		switch {
+		case !ok:
 			msg = query.T(world, "%s went out because it is off the cube body.", name)
-		} else if lifecycle.ConsumeCubeFuel(world, cube, world.Components.FacilityFuel.Get(facility).PerTurn) {
+		case lifecycle.ConsumeCubeFuel(world, cube, world.Components.FacilityFuel.Get(facility).PerTurn):
 			continue
-		} else {
+		default:
 			msg = query.T(world, "%s went out because the cube is out of fuel.", name)
 		}
 		world.Components.Switch.Get(facility).On = false
