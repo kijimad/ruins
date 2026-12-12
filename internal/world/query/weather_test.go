@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
 )
@@ -86,11 +87,11 @@ func TestRollSpellTurns_基準範囲に収まり厳しい天候は冬奥地で�
 	t.Parallel()
 	defs := testutil.InitTestWorld(t).Resources.WeatherDefs
 	rng := newTestRNG(3)
-	// 晴れは severity0 で伸縮しないので基準範囲 4500〜9000 に収まる
+	// 晴れは severity0 で伸縮しないので基準範囲 2250〜4500分 に収まる
 	for range 100 {
 		turns := int(RollSpellTurns(defs, gc.WeatherClear, gc.SeasonSpring, 20, rng))
-		assert.GreaterOrEqual(t, turns, 4500)
-		assert.Less(t, turns, 9000)
+		assert.GreaterOrEqual(t, turns, 2250*consts.TurnsPerMinute)
+		assert.Less(t, turns, 4500*consts.TurnsPerMinute)
 	}
 	// 吹雪は冬奥地で夏浅部より長引く。平均で比べる
 	avg := func(season gc.Season, depth int) float64 {

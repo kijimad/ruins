@@ -18,12 +18,12 @@ func TestFreshnessStageOf(t *testing.T) {
 
 	tests := []struct {
 		name string
-		now  consts.Turn // 生成は TotalTurns=0。bread の StageLength は 3000
+		now  consts.Turn // 生成は TotalTurns=0。bread の StageLength は 1500分
 		want rawschema.FreshnessStageId
 	}{
 		{"新鮮", 0, rawschema.Fresh},
-		{"劣化", 3000, rawschema.Stale},
-		{"腐敗", 6000, rawschema.Rotten},
+		{"劣化", 1500 * consts.TurnsPerMinute, rawschema.Stale},
+		{"腐敗", 2 * 1500 * consts.TurnsPerMinute, rawschema.Rotten},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -59,8 +59,8 @@ func TestFreshnessMarker(t *testing.T) {
 		wantHas bool
 	}{
 		{"新鮮はマーカー無し", 0, false},
-		{"劣化はマーカーあり", 3000, true},
-		{"腐敗はマーカーあり", 6000, true},
+		{"劣化はマーカーあり", 1500 * consts.TurnsPerMinute, true},
+		{"腐敗はマーカーあり", 2 * 1500 * consts.TurnsPerMinute, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

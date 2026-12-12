@@ -631,6 +631,57 @@ max = 600
 	assert.Equal(t, &gc.Charge{Max: 600 * consts.TurnsPerMinute, Current: 600 * consts.TurnsPerMinute}, spec.Charge, "灯りの残量は分で書き、ターン数にする")
 }
 
+func TestNewItemSpec_残量は灯りと燃料だけ分からターン数にする(t *testing.T) {
+	t.Parallel()
+
+	raws, err := DecodeRaws(`
+[[Items]]
+Name = "松明"
+id = "松明"
+Description = "松明"
+[Items.LightSource]
+radius = 6
+color = "black"
+[Items.Charge]
+max = 600
+
+[[Items]]
+Name = "灯油"
+id = "灯油"
+Description = "灯油"
+[Items.Refill]
+kind = "oil"
+[Items.Charge]
+max = 1500
+
+[[Items]]
+Name = "箒"
+id = "箒"
+Description = "箒"
+[Items.Charge]
+max = 80
+`)
+	require.NoError(t, err)
+
+	tests := []struct {
+		name string
+		id   string
+		want int
+	}{
+		{"灯りは点いていられる分をターン数にする", "松明", 600 * consts.TurnsPerMinute},
+		{"燃料は灯りへ移せる分をターン数にする", "灯油", 1500 * consts.TurnsPerMinute},
+		{"武器と道具は使う回数のまま", "箒", 80},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			spec, err := NewItemSpec(raws, tt.id)
+			require.NoError(t, err)
+			assert.Equal(t, &gc.Charge{Max: tt.want, Current: tt.want}, spec.Charge)
+		})
+	}
+}
+
 func TestNewPlayerSpec_消えた光源を持って生まれる(t *testing.T) {
 	t.Parallel()
 

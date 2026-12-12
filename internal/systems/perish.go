@@ -20,7 +20,7 @@ func (sys PerishSystem) String() string {
 // perishUpdateInterval は劣化の速さを決め直す間隔。置き場所や気温が変わってから速さに効くまで、最大でこれだけ遅れる。
 // 書き込むたびに劣化量をターンに丸めるので、間隔を短くするほど丸めのずれが積もる。間隔 × 速さが 0.5 未満なら劣化が進まない。
 // 決め直すのは総ターン数が間隔で割り切れるターンだけなので、ターンをまとめて進める経路では、そのあいだ前の速さで進む
-const perishUpdateInterval consts.Turn = 30
+const perishUpdateInterval consts.Turn = 30 * consts.TurnsPerMinute
 
 // Update は間隔のターンに当たれば、今のステージの食料の劣化の速さを決め直す
 func (sys *PerishSystem) Update(world w.World) error {

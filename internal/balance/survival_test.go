@@ -49,8 +49,8 @@ func TestDaysUntilTired_手計算と一致(t *testing.T) {
 
 func TestSleepTurnsToFullRecover_手計算と一致(t *testing.T) {
 	t.Parallel()
-	// 最大4000 / 回復3per turn = 1333.3...ターン。ゲームは整数回復で実際は切り上げ1334ターン。
-	assert.InDelta(t, 1333.333, SleepTurnsToFullRecover(DefaultParams(loadTestMaster(t))), 0.01)
+	// 疲労の上限 2000分ぶんのターン数 / 回復3per turn。ゲームは整数回復で実際は切り上げる。
+	assert.InDelta(t, 2000.0*consts.TurnsPerMinute/3, SleepTurnsToFullRecover(DefaultParams(loadTestMaster(t))), 0.01)
 }
 
 func TestSleepTimeFraction_手計算と一致(t *testing.T) {
