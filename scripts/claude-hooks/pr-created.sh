@@ -16,5 +16,7 @@ session=$(jq -r '.session_id // ""' <<<"$input")
 [ -n "$branch" ] && [ -n "$session" ] || exit 0
 git -C "${CLAUDE_PROJECT_DIR:-.}" config "branch.$branch.claudeSession" "$session"
 git -C "${CLAUDE_PROJECT_DIR:-.}" config --unset "branch.$branch.claudeReviewed" 2>/dev/null
+git -C "${CLAUDE_PROJECT_DIR:-.}" config "branch.$branch.claudePR" "$number"
 git -C "${CLAUDE_PROJECT_DIR:-.}" config "branch.$branch.claudeLoopBlocks" 0
+git -C "${CLAUDE_PROJECT_DIR:-.}" config "branch.$branch.claudeLoopWaits" 0
 exit 0
