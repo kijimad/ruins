@@ -121,7 +121,7 @@ func TestTileEnvironmentAt(t *testing.T) {
 func TestAmbientTemperatureAt_オーバーワールドは季節の世界温度そのもの(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	// 25日目の昼。冬の底 -30 に昼補正 +10
+	// 冬の初日の昼。冬の底 -30 に昼補正 +10
 	query.GetGameTime(world).TotalTurns = gc.TurnAt(gc.SeasonStartDay(gc.SeasonWinter), gc.TimeDay)
 	// 帯データの有無が屋外判定を兼ねる。オーバーワールドにして帯を付ける
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()

@@ -19,13 +19,13 @@ func TestCalendarDefs_SeasonalTemperatureForDay(t *testing.T) {
 		day      int
 		expected int
 	}{
-		{"1日目は春の中点", 1, 5},
+		{"春の初日は春の中点", SeasonStartDay(SeasonSpring), 5},
 		{"5日目は春の坂の途中", 5, 17},
-		{"9日目は夏のピーク", 9, 22},
+		{"夏の初日は夏のピーク", SeasonStartDay(SeasonSummer), 22},
 		{"13日目は秋へ下る坂の途中。春側の同位置より寒い", 13, 16},
-		{"17日目は秋の中点。春より寒い", 17, 0},
+		{"秋の初日は秋の中点。春より寒い", SeasonStartDay(SeasonAutumn), 0},
 		{"21日目は冬へ向かう坂の途中", 21, -21},
-		{"25日目は冬の底", 25, -30},
+		{"冬の初日は冬の底", SeasonStartDay(SeasonWinter), -30},
 		{"29日目は春へ戻る坂の途中", 29, -20},
 		{"33日目は翌年の春の中点", 33, 5},
 	}
