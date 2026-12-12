@@ -33,7 +33,7 @@ PR 本文は次の項目で構成する。
 - なぜこの形か。言い換えでなく上位の原則・不変条件に結ぶ
 - 採用しなかった代替。理由付き
 - レビュー対応。指摘を受けたら `review-response` に従う
-- 検証。make check・テスト・golden・目視。画面が変わる PR は、変更前と変更後の golden を画像で並べて動作確認を見せる。画像は `https://github.com/kijimad/ruins/blob/<sha>/<path>?raw=true` にコミットを固定して埋め込む。変更前は `git merge-base origin/main HEAD`、変更後はブランチの head のコミットにし、push し直したら変更前と変更後の SHA を両方取り直す。変更前か変更後の golden が無いときは、無い側に無いと書く。本文に載せるためだけの画像のファイルを足さない。画面に出ない変更は、スクショが無いと書く
+- 検証。make check・テスト・golden・目視。画面が変わる PR は、変更前と変更後の golden を画像で並べて動作確認を見せる。画像は `https://github.com/kijimad/ruins/blob/<sha>/<path>?raw=true` にコミットを固定して埋め込む。`git fetch origin main` のあと、変更前は `git merge-base origin/main HEAD`、変更後はブランチの head のコミットにし、push し直したら変更前と変更後の SHA を両方取り直す。変更前か変更後の golden が無いときは、無い側に無いと書く。本文に載せるためだけの画像のファイルを足さない。画面に出ない変更は、スクショが無いと書く
 - リスク・影響範囲。未リリースなら考慮不要と明記できる
 
 全項目を機械的に課さない。構造・挙動が自明な小さい PR は該当する図や節を省き、省いたら一言添える。
