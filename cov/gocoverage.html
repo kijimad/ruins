@@ -609,7 +609,7 @@
 				
 				<option value="file276">github.com/kijimaD/ruins/internal/states/equip_select_state.go (82.5%)</option>
 				
-				<option value="file277">github.com/kijimaD/ruins/internal/states/factories.go (70.8%)</option>
+				<option value="file277">github.com/kijimaD/ruins/internal/states/factories.go (71.1%)</option>
 				
 				<option value="file278">github.com/kijimaD/ruins/internal/states/feed_fuel_menu.go (78.5%)</option>
 				
@@ -46144,6 +46144,7 @@ import (
         "time"
 
         "github.com/kijimaD/ruins/internal/activity"
+        gc "github.com/kijimaD/ruins/internal/components"
         "github.com/kijimaD/ruins/internal/dungeon"
         "github.com/kijimaD/ruins/internal/engine/job"
         es "github.com/kijimaD/ruins/internal/engine/states"
@@ -46232,12 +46233,21 @@ func NewDungeonState(depth int, opts ...DungeonStateOption) es.StateFactory[w.Wo
 
 // newGameState は世界を生成中の画面で地上を非同期ステップで生成し、終えたら新規開始の地上へ入れ替えるステートの作り方。
 // 生成のあいだ積まれているのは ECS に触らない待ちの画面だけなので、ゲームループのゴルーチンは生成と同時に ECS を触らない。
-// 作り方を組む時点で RunSeed のために乱数を1回引く
+// 作り方を組む時点で RunSeed のために乱数を1回引く。天候は雪の開始スペルで始める。雪は地上の新規ゲームの
+// 決まりなので、ワールドの既定の曇りは変えない
 func newGameState(world w.World) es.StateFactory[w.World] {
         <span class="cov8" title="1">driver := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &amp;overworld.NewGameParams{
                 RunSeed: world.Resources.Config.RNG.Uint64(),
         })
-        generate := job.Async(func() error </span>{ <span class="cov8" title="1">return driver.Start(world) }</span>)
+        generate := job.Async(func() error </span>{
+                <span class="cov8" title="1">if err := driver.Start(world); err != nil </span>{
+                        <span class="cov0" title="0">return err
+</span>                }
+                <span class="cov8" title="1">weather := query.GetWeather(world)
+                weather.Current = gc.WeatherSnow
+                weather.UntilTurn = query.GetGameTime(world).TotalTurns + gc.InitialWeatherSpellTurns
+                return nil</span>
+        })
         <span class="cov8" title="1">return NewJobState("Generating world", job.New(generate), func(err error) (es.Transition[w.World], error) </span>{
                 <span class="cov8" title="1">if err != nil </span>{
                         <span class="cov0" title="0">return failedToMainMenu(logger.CategoryWorld, "failed to generate world", err, "Could not generate the world."), nil
@@ -68803,9 +68813,7 @@ func (world World) InitSingleton() {
         world.Components.PlayerDistanceMap.Add(singleton, gc.NewPlayerDistanceMap())
         world.Components.HandSelection.Add(singleton, &amp;gc.HandSelection{Slot: gc.SlotHand1})
         world.Components.GameTime.Add(singleton, &amp;gc.GameTime{})
-</span>        // 中立の曇りで穏やかに始め、InitialWeatherSpellTurns だけ続けてから WeatherSystem が遷移を始める。
-        // turn0 で即ロールすると開始直後に荒天になりうるので固定長の立ち上がりにする
-        <span class="cov8" title="1">world.Components.Weather.Add(singleton, &amp;gc.Weather{Current: gc.WeatherCloudy, UntilTurn: gc.InitialWeatherSpellTurns})
+        world.Components.Weather.Add(singleton, &amp;gc.Weather{Current: gc.WeatherCloudy, UntilTurn: gc.InitialWeatherSpellTurns})
         world.Components.PlayTime.Add(singleton, &amp;gc.PlayTime{})
         world.Components.VisionState.Add(singleton, gc.NewVisionState())
 </span>        // config は構築時に渡されているので、設定言語をそのまま種にする。
