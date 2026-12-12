@@ -56,8 +56,13 @@ func (v *cubeView) update(world w.World) {
 		v.tiles = map[consts.Coord[consts.Tile]]bodyXform{}
 	}
 	clear(v.tiles)
+	cubes := activeCubeEntities(world)
+	if len(cubes) == 0 {
+		clear(v.angles)
+		return
+	}
 	out := v.tiles
-	bodies := query.BodySets(world, activeCubeEntities(world))
+	bodies := query.BodySets(world, cubes)
 	for cube, body := range bodies {
 		if !world.Components.GridElement.Has(cube) {
 			continue
