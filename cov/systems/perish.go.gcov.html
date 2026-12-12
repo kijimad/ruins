@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 12:55:40</td>
+            <td class="headerValue">2026-12-12 15:41:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -82,7 +82,7 @@
 <span id="L20"><span class="lineNum">      20</span>              : // perishUpdateInterval は劣化の速さを決め直す間隔。置き場所や気温が変わってから速さに効くまで、最大でこれだけ遅れる。</span>
 <span id="L21"><span class="lineNum">      21</span>              : // 書き込むたびに劣化量をターンに丸めるので、間隔を短くするほど丸めのずれが積もる。間隔 × 速さが 0.5 未満なら劣化が進まない。</span>
 <span id="L22"><span class="lineNum">      22</span>              : // 決め直すのは総ターン数が間隔で割り切れるターンだけなので、ターンをまとめて進める経路では、そのあいだ前の速さで進む</span>
-<span id="L23"><span class="lineNum">      23</span>              : const perishUpdateInterval consts.Turn = 30</span>
+<span id="L23"><span class="lineNum">      23</span>              : const perishUpdateInterval consts.Turn = 30 * consts.Minute</span>
 <span id="L24"><span class="lineNum">      24</span>              : </span>
 <span id="L25"><span class="lineNum">      25</span>              : // Update は間隔のターンに当たれば、今のステージの食料の劣化の速さを決め直す</span>
 <span id="L26"><span class="lineNum">      26</span>              : func (sys *PerishSystem) Update(world w.World) error {</span>

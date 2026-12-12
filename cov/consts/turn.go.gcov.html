@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 12:55:40</td>
+            <td class="headerValue">2026-12-12 15:41:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -73,11 +73,20 @@
 <span id="L11"><span class="lineNum">      11</span>              : // タイルやチャンクとの誤った演算を型が弾く。軸のような向きは持たない。</span>
 <span id="L12"><span class="lineNum">      12</span>              : type Turn int</span>
 <span id="L13"><span class="lineNum">      13</span>              : </span>
-<span id="L14"><span class="lineNum">      14</span>              : // String は時計アイコンを先頭に付けて「N ターン」を表す。燃焼の残ターンや給油で増えるターンなど、</span>
-<span id="L15"><span class="lineNum">      15</span>              : // 時間量の表示に使う。通貨や熱量と同じく記号を先頭にし半角スペースで区切る</span>
-<span id="L16"><span class="lineNum">      16</span>              : func (t Turn) String() string {</span>
-<span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">           1 :         return fmt.Sprintf(&quot;%s %d&quot;, IconClock, int(t))</span></span>
-<span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L14"><span class="lineNum">      14</span>              : // Minute はゲーム内の1分のターン数。1日の長さはこれで決まる。時計に結び付く量は 3 * Minute のように分で書く</span>
+<span id="L15"><span class="lineNum">      15</span>              : const Minute = 2</span>
+<span id="L16"><span class="lineNum">      16</span>              : </span>
+<span id="L17"><span class="lineNum">      17</span>              : // Hour はゲーム内の1時間のターン数</span>
+<span id="L18"><span class="lineNum">      18</span>              : const Hour = 60 * Minute</span>
+<span id="L19"><span class="lineNum">      19</span>              : </span>
+<span id="L20"><span class="lineNum">      20</span>              : // Day はゲーム内の1日のターン数</span>
+<span id="L21"><span class="lineNum">      21</span>              : const Day = 24 * Hour</span>
+<span id="L22"><span class="lineNum">      22</span>              : </span>
+<span id="L23"><span class="lineNum">      23</span>              : // String は時計アイコンを先頭に付けて「N ターン」を表す。燃焼の残ターンや給油で増えるターンなど、</span>
+<span id="L24"><span class="lineNum">      24</span>              : // 時間量の表示に使う。通貨や熱量と同じく記号を先頭にし半角スペースで区切る</span>
+<span id="L25"><span class="lineNum">      25</span>              : func (t Turn) String() string {</span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         return fmt.Sprintf(&quot;%s %d&quot;, IconClock, int(t))</span></span>
+<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>
             </tr>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 12:55:40</td>
+            <td class="headerValue">2026-12-12 15:41:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -351,7 +351,7 @@
 <span id="L289"><span class="lineNum">     289</span>              :         // AcceptedFuel 受ける燃料の種別。省くと使い切りで、尽きると無くなる</span>
 <span id="L290"><span class="lineNum">     290</span>              :         AcceptedFuel *FuelKindId `json:&quot;acceptedFuel,omitempty&quot;`</span>
 <span id="L291"><span class="lineNum">     291</span>              : </span>
-<span id="L292"><span class="lineNum">     292</span>              :         // Max 残量の上限。灯りはターン数、武器と道具は回数、燃料は灯りへ移せるターン数</span>
+<span id="L292"><span class="lineNum">     292</span>              :         // Max 残量の上限。灯りは点いていられる分、武器と道具は回数、燃料は灯りへ移せる分</span>
 <span id="L293"><span class="lineNum">     293</span>              :         Max ChargeAmount `json:&quot;max&quot;`</span>
 <span id="L294"><span class="lineNum">     294</span>              : }</span>
 <span id="L295"><span class="lineNum">     295</span>              : </span>
@@ -1435,14 +1435,14 @@
 <span id="L1373"><span class="lineNum">    1373</span>              : // HeatRadius 熱の到達半径。チェビシェフ距離、タイル単位</span>
 <span id="L1374"><span class="lineNum">    1374</span>              : type HeatRadius = int</span>
 <span id="L1375"><span class="lineNum">    1375</span>              : </span>
-<span id="L1376"><span class="lineNum">    1376</span>              : // HeatSource 熱源設定。近接するキャラの低体温を毎ターン回復する</span>
+<span id="L1376"><span class="lineNum">    1376</span>              : // HeatSource 熱源設定。近接する冷えたキャラの体温を上げる</span>
 <span id="L1377"><span class="lineNum">    1377</span>              : type HeatSource struct {</span>
 <span id="L1378"><span class="lineNum">    1378</span>              :         Radius HeatRadius `json:&quot;radius&quot;`</span>
 <span id="L1379"><span class="lineNum">    1379</span>              : </span>
 <span id="L1380"><span class="lineNum">    1380</span>              :         Warmth HeatWarmth `json:&quot;warmth&quot;`</span>
 <span id="L1381"><span class="lineNum">    1381</span>              : }</span>
 <span id="L1382"><span class="lineNum">    1382</span>              : </span>
-<span id="L1383"><span class="lineNum">    1383</span>              : // HeatWarmth 熱源が毎ターン下げる低体温タイマーの量</span>
+<span id="L1383"><span class="lineNum">    1383</span>              : // HeatWarmth 熱源がゲーム内の1分に上げる体温の量</span>
 <span id="L1384"><span class="lineNum">    1384</span>              : type HeatWarmth = float64</span>
 <span id="L1385"><span class="lineNum">    1385</span>              : </span>
 <span id="L1386"><span class="lineNum">    1386</span>              : // HitPoints 耐久値。削り切られると壊れる</span>
@@ -1576,7 +1576,7 @@
 <span id="L1514"><span class="lineNum">    1514</span>              : </span>
 <span id="L1515"><span class="lineNum">    1515</span>              :         SpriteSheetName SpriteSheetName `json:&quot;spriteSheetName&quot;`</span>
 <span id="L1516"><span class="lineNum">    1516</span>              : </span>
-<span id="L1517"><span class="lineNum">    1517</span>              :         StageLength *StageLengthTurns `json:&quot;stageLength,omitempty&quot;`</span>
+<span id="L1517"><span class="lineNum">    1517</span>              :         StageLength *StageLengthMinutes `json:&quot;stageLength,omitempty&quot;`</span>
 <span id="L1518"><span class="lineNum">    1518</span>              : </span>
 <span id="L1519"><span class="lineNum">    1519</span>              :         Switch *Switch `json:&quot;switch,omitempty&quot;`</span>
 <span id="L1520"><span class="lineNum">    1520</span>              : </span>
@@ -3017,8 +3017,8 @@
 <span id="L2955"><span class="lineNum">    2955</span>              : // SnowMeltPercent 地面に積もる雪の量を減らす割合。百分率。100 なら雪が積もらない</span>
 <span id="L2956"><span class="lineNum">    2956</span>              : type SnowMeltPercent = int</span>
 <span id="L2957"><span class="lineNum">    2957</span>              : </span>
-<span id="L2958"><span class="lineNum">    2958</span>              : // SpellTurns 天候のスペルの基準長。ターン</span>
-<span id="L2959"><span class="lineNum">    2959</span>              : type SpellTurns = int</span>
+<span id="L2958"><span class="lineNum">    2958</span>              : // SpellMinutes 天候のスペルの基準長。ゲーム内の分</span>
+<span id="L2959"><span class="lineNum">    2959</span>              : type SpellMinutes = int</span>
 <span id="L2960"><span class="lineNum">    2960</span>              : </span>
 <span id="L2961"><span class="lineNum">    2961</span>              : // SpriteDepth スプライトの描画の段。描く順は depthOrder で決まる</span>
 <span id="L2962"><span class="lineNum">    2962</span>              : type SpriteDepth string</span>
@@ -3126,8 +3126,8 @@
 <span id="L3064"><span class="lineNum">    3064</span>              : // StageBaseTemp ステージの基本気温。℃</span>
 <span id="L3065"><span class="lineNum">    3065</span>              : type StageBaseTemp = int</span>
 <span id="L3066"><span class="lineNum">    3066</span>              : </span>
-<span id="L3067"><span class="lineNum">    3067</span>              : // StageLengthTurns 1段階の長さ。この経過ターンごとに新鮮→劣化→腐敗と進む。省略すると腐敗しない</span>
-<span id="L3068"><span class="lineNum">    3068</span>              : type StageLengthTurns = int</span>
+<span id="L3067"><span class="lineNum">    3067</span>              : // StageLengthMinutes 1段階の長さ。ゲーム内の分。この経過時間ごとに新鮮→劣化→腐敗と進む。省略すると腐敗しない</span>
+<span id="L3068"><span class="lineNum">    3068</span>              : type StageLengthMinutes = int</span>
 <span id="L3069"><span class="lineNum">    3069</span>              : </span>
 <span id="L3070"><span class="lineNum">    3070</span>              : // StorageRaw 収納ローデータ</span>
 <span id="L3071"><span class="lineNum">    3071</span>              : type StorageRaw struct {</span>
@@ -3507,9 +3507,9 @@
 <span id="L3445"><span class="lineNum">    3445</span>              : </span>
 <span id="L3446"><span class="lineNum">    3446</span>              :         Severity WeatherSeverity `json:&quot;severity&quot;`</span>
 <span id="L3447"><span class="lineNum">    3447</span>              : </span>
-<span id="L3448"><span class="lineNum">    3448</span>              :         SpellTurnsMax SpellTurns `json:&quot;spellTurnsMax&quot;`</span>
+<span id="L3448"><span class="lineNum">    3448</span>              :         SpellMinutesMax SpellMinutes `json:&quot;spellMinutesMax&quot;`</span>
 <span id="L3449"><span class="lineNum">    3449</span>              : </span>
-<span id="L3450"><span class="lineNum">    3450</span>              :         SpellTurnsMin SpellTurns `json:&quot;spellTurnsMin&quot;`</span>
+<span id="L3450"><span class="lineNum">    3450</span>              :         SpellMinutesMin SpellMinutes `json:&quot;spellMinutesMin&quot;`</span>
 <span id="L3451"><span class="lineNum">    3451</span>              : </span>
 <span id="L3452"><span class="lineNum">    3452</span>              :         TempModifier WeatherTempModifier `json:&quot;tempModifier&quot;`</span>
 <span id="L3453"><span class="lineNum">    3453</span>              : </span>

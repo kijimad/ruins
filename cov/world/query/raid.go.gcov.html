@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 12:55:40</td>
+            <td class="headerValue">2026-12-12 15:41:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -75,85 +75,82 @@
 <span id="L13"><span class="lineNum">      13</span>              : // spawnerFirstRaidDays はスポナーが現れてから最初の襲撃までの日数</span>
 <span id="L14"><span class="lineNum">      14</span>              : const spawnerFirstRaidDays = 2</span>
 <span id="L15"><span class="lineNum">      15</span>              : </span>
-<span id="L16"><span class="lineNum">      16</span>              : // raidStartTurn は襲撃の日の中のターン。夜の始まり</span>
-<span id="L17"><span class="lineNum">      17</span>              : const raidStartTurn consts.Turn = 1000</span>
+<span id="L16"><span class="lineNum">      16</span>              : // SpawnerRaidEvery はスポナーが2回目からの襲撃に来る間隔のターン数</span>
+<span id="L17"><span class="lineNum">      17</span>              : const SpawnerRaidEvery = consts.Turn(spawnerEveryDays) * gc.TurnsPerDay</span>
 <span id="L18"><span class="lineNum">      18</span>              : </span>
-<span id="L19"><span class="lineNum">      19</span>              : // SpawnerRaidEvery はスポナーが2回目からの襲撃に来る間隔のターン数</span>
-<span id="L20"><span class="lineNum">      20</span>              : const SpawnerRaidEvery = consts.Turn(spawnerEveryDays) * gc.TurnsPerDay</span>
-<span id="L21"><span class="lineNum">      21</span>              : </span>
-<span id="L22"><span class="lineNum">      22</span>              : // SpawnerAppearsAt は経過ターン turn がちょうどスポナーの現れる夜明けのターンかを返す</span>
-<span id="L23"><span class="lineNum">      23</span>              : func SpawnerAppearsAt(turn consts.Turn) bool {</span>
-<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :         day, offset := dayAndOffset(turn)</span></span>
-<span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 :         return offset == 0 &amp;&amp; day%spawnerEveryDays == 0</span></span>
-<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L27"><span class="lineNum">      27</span>              : </span>
-<span id="L28"><span class="lineNum">      28</span>              : // NextSpawnerAppearTurn は経過ターン turn より後で、最初にスポナーが現れる経過ターンを返す</span>
-<span id="L29"><span class="lineNum">      29</span>              : func NextSpawnerAppearTurn(turn consts.Turn) consts.Turn {</span>
-<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         day, _ := dayAndOffset(turn)</span></span>
-<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         next := (day/spawnerEveryDays + 1) * spawnerEveryDays</span></span>
-<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :         return consts.Turn(next-1) * gc.TurnsPerDay</span></span>
-<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L34"><span class="lineNum">      34</span>              : </span>
-<span id="L35"><span class="lineNum">      35</span>              : // FirstRaidTurn は経過ターン appear に現れたスポナーが、最初の襲撃に来る経過ターンを返す</span>
-<span id="L36"><span class="lineNum">      36</span>              : func FirstRaidTurn(appear consts.Turn) consts.Turn {</span>
-<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :         day, _ := dayAndOffset(appear)</span></span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         return consts.Turn(day-1+spawnerFirstRaidDays)*gc.TurnsPerDay + raidStartTurn</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L40"><span class="lineNum">      40</span>              : </span>
-<span id="L41"><span class="lineNum">      41</span>              : // SpawnerTiles は帯の中の壊れていないスポナーの位置を返す</span>
-<span id="L42"><span class="lineNum">      42</span>              : func SpawnerTiles(world w.World) []consts.Coord[consts.Tile] {</span>
-<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         var out []consts.Coord[consts.Tile]</span></span>
-<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         q := ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()</span></span>
-<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
-<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :                 _, g := q.Get()</span></span>
-<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :                 out = append(out, g.Coord)</span></span>
-<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         return out</span></span>
-<span id="L50"><span class="lineNum">      50</span>              : }</span>
-<span id="L51"><span class="lineNum">      51</span>              : </span>
-<span id="L52"><span class="lineNum">      52</span>              : // AdvancePast は at が turn より前なら、turn 以後になるまで SpawnerRaidEvery ずつ進めて返す</span>
-<span id="L53"><span class="lineNum">      53</span>              : func AdvancePast(at, turn consts.Turn) consts.Turn {</span>
-<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :         for at &lt; turn {</span></span>
-<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :                 at += SpawnerRaidEvery</span></span>
-<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :         return at</span></span>
-<span id="L58"><span class="lineNum">      58</span>              : }</span>
-<span id="L59"><span class="lineNum">      59</span>              : </span>
-<span id="L60"><span class="lineNum">      60</span>              : // SameDay は経過ターン a と b が同じ日かを返す</span>
-<span id="L61"><span class="lineNum">      61</span>              : func SameDay(a, b consts.Turn) bool {</span>
-<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :         da, _ := dayAndOffset(a)</span></span>
-<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :         db, _ := dayAndOffset(b)</span></span>
-<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :         return da == db</span></span>
-<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L66"><span class="lineNum">      66</span>              : </span>
-<span id="L67"><span class="lineNum">      67</span>              : // NextRaidTurn は帯の中のスポナーのうち、turn 以後で一番近い襲撃の経過ターンを返す。スポナーが無ければ false を返す</span>
-<span id="L68"><span class="lineNum">      68</span>              : func NextRaidTurn(world w.World, turn consts.Turn) (consts.Turn, bool) {</span>
-<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :         var next consts.Turn</span></span>
-<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :         found := false</span></span>
-<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :         q := ActiveFilter1[gc.EnemySpawner](world).Without(ecs.C[gc.Dead]()).Query()</span></span>
-<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
-<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :                 at := AdvancePast(q.Get().NextRaid, turn)</span></span>
-<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :                 if !found || at &lt; next {</span></span>
-<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :                         next, found = at, true</span></span>
-<span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L77"><span class="lineNum">      77</span>              :         }</span>
-<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :         return next, found</span></span>
-<span id="L79"><span class="lineNum">      79</span>              : }</span>
-<span id="L80"><span class="lineNum">      80</span>              : </span>
-<span id="L81"><span class="lineNum">      81</span>              : // RaidTargets は襲撃の敵が狙う的の位置を返す。今の段では敵はプレイヤーだけを攻撃するので、プレイヤーの位置にする。</span>
-<span id="L82"><span class="lineNum">      82</span>              : // プレイヤーがいなければ空を返す</span>
-<span id="L83"><span class="lineNum">      83</span>              : func RaidTargets(world w.World) []consts.Coord[consts.Tile] {</span>
-<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :         player, err := GetPlayerEntity(world)</span></span>
-<span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">           1 :         if err != nil || !world.Components.GridElement.Has(player) {</span></span>
-<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">           1 :                 return nil</span></span>
-<span id="L87"><span class="lineNum">      87</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">           1 :         return []consts.Coord[consts.Tile]{world.Components.GridElement.Get(player).Coord}</span></span>
-<span id="L89"><span class="lineNum">      89</span>              : }</span>
-<span id="L90"><span class="lineNum">      90</span>              : </span>
-<span id="L91"><span class="lineNum">      91</span>              : // dayAndOffset は経過ターンを、1から数える日付とその日の中のターンに分ける</span>
-<span id="L92"><span class="lineNum">      92</span>              : func dayAndOffset(turn consts.Turn) (int, consts.Turn) {</span>
-<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">           1 :         return int(turn/gc.TurnsPerDay) + 1, turn % gc.TurnsPerDay</span></span>
-<span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L19"><span class="lineNum">      19</span>              : // SpawnerAppearsAt は経過ターン turn がちょうどスポナーの現れる夜明けのターンかを返す</span>
+<span id="L20"><span class="lineNum">      20</span>              : func SpawnerAppearsAt(turn consts.Turn) bool {</span>
+<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 :         day, offset := dayAndOffset(turn)</span></span>
+<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         return offset == 0 &amp;&amp; day%spawnerEveryDays == 0</span></span>
+<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L24"><span class="lineNum">      24</span>              : </span>
+<span id="L25"><span class="lineNum">      25</span>              : // NextSpawnerAppearTurn は経過ターン turn より後で、最初にスポナーが現れる経過ターンを返す</span>
+<span id="L26"><span class="lineNum">      26</span>              : func NextSpawnerAppearTurn(turn consts.Turn) consts.Turn {</span>
+<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :         day, _ := dayAndOffset(turn)</span></span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :         next := (day/spawnerEveryDays + 1) * spawnerEveryDays</span></span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         return gc.StartTurnAt(next, gc.TimeDawn)</span></span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L31"><span class="lineNum">      31</span>              : </span>
+<span id="L32"><span class="lineNum">      32</span>              : // FirstRaidTurn は経過ターン appear に現れたスポナーが、最初の襲撃に来る経過ターンを返す。襲撃は夜の始まりに来る</span>
+<span id="L33"><span class="lineNum">      33</span>              : func FirstRaidTurn(appear consts.Turn) consts.Turn {</span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         day, _ := dayAndOffset(appear)</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         return gc.StartTurnAt(day+spawnerFirstRaidDays, gc.TimeNight)</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L37"><span class="lineNum">      37</span>              : </span>
+<span id="L38"><span class="lineNum">      38</span>              : // SpawnerTiles は帯の中の壊れていないスポナーの位置を返す</span>
+<span id="L39"><span class="lineNum">      39</span>              : func SpawnerTiles(world w.World) []consts.Coord[consts.Tile] {</span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         var out []consts.Coord[consts.Tile]</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         q := ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :                 _, g := q.Get()</span></span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :                 out = append(out, g.Coord)</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :         return out</span></span>
+<span id="L47"><span class="lineNum">      47</span>              : }</span>
+<span id="L48"><span class="lineNum">      48</span>              : </span>
+<span id="L49"><span class="lineNum">      49</span>              : // AdvancePast は at が turn より前なら、turn 以後になるまで SpawnerRaidEvery ずつ進めて返す</span>
+<span id="L50"><span class="lineNum">      50</span>              : func AdvancePast(at, turn consts.Turn) consts.Turn {</span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :         for at &lt; turn {</span></span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :                 at += SpawnerRaidEvery</span></span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :         return at</span></span>
+<span id="L55"><span class="lineNum">      55</span>              : }</span>
+<span id="L56"><span class="lineNum">      56</span>              : </span>
+<span id="L57"><span class="lineNum">      57</span>              : // SameDay は経過ターン a と b が同じ日かを返す</span>
+<span id="L58"><span class="lineNum">      58</span>              : func SameDay(a, b consts.Turn) bool {</span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 :         da, _ := dayAndOffset(a)</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 :         db, _ := dayAndOffset(b)</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :         return da == db</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L63"><span class="lineNum">      63</span>              : </span>
+<span id="L64"><span class="lineNum">      64</span>              : // NextRaidTurn は帯の中のスポナーのうち、turn 以後で一番近い襲撃の経過ターンを返す。スポナーが無ければ false を返す</span>
+<span id="L65"><span class="lineNum">      65</span>              : func NextRaidTurn(world w.World, turn consts.Turn) (consts.Turn, bool) {</span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :         var next consts.Turn</span></span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :         found := false</span></span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :         q := ActiveFilter1[gc.EnemySpawner](world).Without(ecs.C[gc.Dead]()).Query()</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :                 at := AdvancePast(q.Get().NextRaid, turn)</span></span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :                 if !found || at &lt; next {</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :                         next, found = at, true</span></span>
+<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L74"><span class="lineNum">      74</span>              :         }</span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :         return next, found</span></span>
+<span id="L76"><span class="lineNum">      76</span>              : }</span>
+<span id="L77"><span class="lineNum">      77</span>              : </span>
+<span id="L78"><span class="lineNum">      78</span>              : // RaidTargets は襲撃の敵が狙う的の位置を返す。今の段では敵はプレイヤーだけを攻撃するので、プレイヤーの位置にする。</span>
+<span id="L79"><span class="lineNum">      79</span>              : // プレイヤーがいなければ空を返す</span>
+<span id="L80"><span class="lineNum">      80</span>              : func RaidTargets(world w.World) []consts.Coord[consts.Tile] {</span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :         player, err := GetPlayerEntity(world)</span></span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           1 :         if err != nil || !world.Components.GridElement.Has(player) {</span></span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">           1 :                 return nil</span></span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">           1 :         return []consts.Coord[consts.Tile]{world.Components.GridElement.Get(player).Coord}</span></span>
+<span id="L86"><span class="lineNum">      86</span>              : }</span>
+<span id="L87"><span class="lineNum">      87</span>              : </span>
+<span id="L88"><span class="lineNum">      88</span>              : // dayAndOffset は経過ターンを、1から数える日付とその日の中のターンに分ける</span>
+<span id="L89"><span class="lineNum">      89</span>              : func dayAndOffset(turn consts.Turn) (int, consts.Turn) {</span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">           1 :         return int(turn/gc.TurnsPerDay) + 1, turn % gc.TurnsPerDay</span></span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>
             </tr>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 12:55:40</td>
+            <td class="headerValue">2026-12-12 15:41:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -62,29 +62,32 @@
 <pre class="source">
 <span id="L1"><span class="lineNum">       1</span>              : package components</span>
 <span id="L2"><span class="lineNum">       2</span>              : </span>
-<span id="L3"><span class="lineNum">       3</span>              : // WetnessMax は濡れの量の上限。乾く量を整数で数えても、0℃ 少し上の湿った所の小さな値が0に丸まらないよう大きく取る</span>
-<span id="L4"><span class="lineNum">       4</span>              : const WetnessMax = 100000</span>
-<span id="L5"><span class="lineNum">       5</span>              : </span>
-<span id="L6"><span class="lineNum">       6</span>              : // Wetness は体の濡れの量。0 で乾いている。段階の境目は NeedDefs の Wetness が持ち、Current/Max の比で決める</span>
-<span id="L7"><span class="lineNum">       7</span>              : type Wetness Pool[int]</span>
+<span id="L3"><span class="lineNum">       3</span>              : import &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
+<span id="L4"><span class="lineNum">       4</span>              : </span>
+<span id="L5"><span class="lineNum">       5</span>              : // WetnessMax は濡れの量の上限。乾く量を整数で数えても、0℃ 少し上の湿った所の小さな値が0に丸まらないよう大きく取る。</span>
+<span id="L6"><span class="lineNum">       6</span>              : // 1ターンに乾く量は1分のターン数が増えるほど小さくなるので、上限も1分のターン数 consts.Minute を掛けて広げる。時間の量ではない</span>
+<span id="L7"><span class="lineNum">       7</span>              : const WetnessMax = 100000 * consts.Minute</span>
 <span id="L8"><span class="lineNum">       8</span>              : </span>
-<span id="L9"><span class="lineNum">       9</span>              : // NewWetness は乾いた状態の濡れを作る</span>
-<span id="L10"><span class="lineNum">      10</span>              : func NewWetness() *Wetness {</span>
-<span id="L11"><span class="lineNum">      11</span> <span class="tlaGNC">           1 :         return &amp;Wetness{Max: WetnessMax}</span></span>
-<span id="L12"><span class="lineNum">      12</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L13"><span class="lineNum">      13</span>              : </span>
-<span id="L14"><span class="lineNum">      14</span>              : // Ratio は濡れの割合を 0 から 1 で返す</span>
-<span id="L15"><span class="lineNum">      15</span>              : func (w *Wetness) Ratio() float64 {</span>
-<span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">           1 :         if w.Max &lt;= 0 {</span></span>
-<span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">           1 :                 return 0</span></span>
-<span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 :         return float64(w.Current) / float64(w.Max)</span></span>
-<span id="L20"><span class="lineNum">      20</span>              : }</span>
-<span id="L21"><span class="lineNum">      21</span>              : </span>
-<span id="L22"><span class="lineNum">      22</span>              : // Stage は今の濡れの段階を返す。量が0のときだけ乾いた段階で、0より大きければ濡れた段階のどれかになる</span>
-<span id="L23"><span class="lineNum">      23</span>              : func (w *Wetness) Stage(defs NeedDefs) WetnessStage {</span>
-<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :         return defs.WetnessStageAt(w.Current, w.Ratio())</span></span>
-<span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L9"><span class="lineNum">       9</span>              : // Wetness は体の濡れの量。0 で乾いている。段階の境目は NeedDefs の Wetness が持ち、Current/Max の比で決める</span>
+<span id="L10"><span class="lineNum">      10</span>              : type Wetness Pool[int]</span>
+<span id="L11"><span class="lineNum">      11</span>              : </span>
+<span id="L12"><span class="lineNum">      12</span>              : // NewWetness は乾いた状態の濡れを作る</span>
+<span id="L13"><span class="lineNum">      13</span>              : func NewWetness() *Wetness {</span>
+<span id="L14"><span class="lineNum">      14</span> <span class="tlaGNC">           1 :         return &amp;Wetness{Max: WetnessMax}</span></span>
+<span id="L15"><span class="lineNum">      15</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L16"><span class="lineNum">      16</span>              : </span>
+<span id="L17"><span class="lineNum">      17</span>              : // Ratio は濡れの割合を 0 から 1 で返す</span>
+<span id="L18"><span class="lineNum">      18</span>              : func (w *Wetness) Ratio() float64 {</span>
+<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 :         if w.Max &lt;= 0 {</span></span>
+<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :                 return 0</span></span>
+<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         return float64(w.Current) / float64(w.Max)</span></span>
+<span id="L23"><span class="lineNum">      23</span>              : }</span>
+<span id="L24"><span class="lineNum">      24</span>              : </span>
+<span id="L25"><span class="lineNum">      25</span>              : // Stage は今の濡れの段階を返す。量が0のときだけ乾いた段階で、0より大きければ濡れた段階のどれかになる</span>
+<span id="L26"><span class="lineNum">      26</span>              : func (w *Wetness) Stage(defs NeedDefs) WetnessStage {</span>
+<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :         return defs.WetnessStageAt(w.Current, w.Ratio())</span></span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>
             </tr>

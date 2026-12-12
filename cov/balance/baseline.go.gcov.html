@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 12:55:40</td>
+            <td class="headerValue">2026-12-12 15:41:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -205,7 +205,7 @@
 <span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L144"><span class="lineNum">     144</span>              :         // 生存圧</span>
 <span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;## 生存圧\n\n&quot;)</span></span>
-<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;**概要**: 補給なしで生き延びられる時間。食料は日単位、寒さはターン単位で時間スケールが大きく違う。\n&quot;)</span></span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;**概要**: 補給なしで生き延びられる時間。食料は日単位、寒さは分単位で時間スケールが大きく違う。\n&quot;)</span></span>
 <span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;飢えは満腹度が尽きるまで、寒さは平熱から低体温が発生するまでを表す。実効温度は周囲温度に断熱を足した値。\n\n&quot;)</span></span>
 <span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :         params := DefaultParams(master)</span></span>
 <span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 :         writeMDTable(&amp;b, []string{&quot;指標&quot;, &quot;値&quot;}, []tw.Align{alignL, alignR}, [][]string{</span></span>
@@ -218,9 +218,9 @@
 <span id="L156"><span class="lineNum">     156</span> <span class="tlaGNC">           1 :         })</span></span>
 <span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">           1 :         var hypoRows [][]string</span></span>
 <span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           1 :         for _, temp := range []int{-20, -10, 0, 5, 10, 15} {</span></span>
-<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">           1 :                 hypoRows = append(hypoRows, []string{fmt.Sprintf(&quot;%d&quot;, temp), fmt.Sprintf(&quot;%.0f&quot;, TurnsToHypothermia(temp))})</span></span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">           1 :                 hypoRows = append(hypoRows, []string{fmt.Sprintf(&quot;%d&quot;, temp), fmt.Sprintf(&quot;%.0f&quot;, MinutesToHypothermia(temp))})</span></span>
 <span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">           1 :         writeMDTable(&amp;b, []string{&quot;実効温度(℃)&quot;, &quot;低体温までのターン&quot;}, []tw.Align{alignR, alignR}, hypoRows)</span></span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">           1 :         writeMDTable(&amp;b, []string{&quot;実効温度(℃)&quot;, &quot;低体温までの分&quot;}, []tw.Align{alignR, alignR}, hypoRows)</span></span>
 <span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L163"><span class="lineNum">     163</span>              :         // 身体の連鎖。状態異常→血液低下→HP減</span>
 <span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;## 身体の連鎖（血液→HP）\n\n&quot;)</span></span>

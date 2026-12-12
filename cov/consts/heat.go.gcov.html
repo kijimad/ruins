@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 12:55:40</td>
+            <td class="headerValue">2026-12-12 15:41:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -68,7 +68,7 @@
 <span id="L6"><span class="lineNum">       6</span>              : </span>
 <span id="L7"><span class="lineNum">       7</span>              : // Heat は燃料の熱量。整数で正確に扱い、表示整形は String に閉じる。</span>
 <span id="L8"><span class="lineNum">       8</span>              : // 燃焼ターン数や重量と混同しないよう、素の int と型で区別する。</span>
-<span id="L9"><span class="lineNum">       9</span>              : // 効率で割り引くと実際の燃焼ターン数になる。常に非負で、1 は効率100%で1ターンぶんの燃焼に相当する。</span>
+<span id="L9"><span class="lineNum">       9</span>              : // 効率で割り引くと実際の燃焼ターン数になる。常に非負で、1 は効率100%で1分ぶんの燃焼に相当する。</span>
 <span id="L10"><span class="lineNum">      10</span>              : type Heat int</span>
 <span id="L11"><span class="lineNum">      11</span>              : </span>
 <span id="L12"><span class="lineNum">      12</span>              : // String は炎アイコンを先頭に付けて整形する。通貨や重量と同じく記号を先頭にし半角スペースで区切る。</span>
@@ -76,10 +76,10 @@
 <span id="L14"><span class="lineNum">      14</span> <span class="tlaGNC">           1 :         return fmt.Sprintf(&quot;%s %d&quot;, IconFire, int(h))</span></span>
 <span id="L15"><span class="lineNum">      15</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L16"><span class="lineNum">      16</span>              : </span>
-<span id="L17"><span class="lineNum">      17</span>              : // BurnTurns は効率パーセントで割り引いた燃焼ターン数を返す。</span>
+<span id="L17"><span class="lineNum">      17</span>              : // BurnTurns は効率パーセントで割り引いた燃焼ターン数を返す。熱1は効率100%で1分燃える。</span>
 <span id="L18"><span class="lineNum">      18</span>              : // 熱量から実際に燃える時間への変換をここへ集約し、Turn を返して熱量との境界を型で明示する。</span>
 <span id="L19"><span class="lineNum">      19</span>              : func (h Heat) BurnTurns(efficiencyPct int) Turn {</span>
-<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :         return Turn(int(h) * efficiencyPct / 100)</span></span>
+<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :         return Turn(int(h) * efficiencyPct * Minute / 100)</span></span>
 <span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 12:55:40</td>
+            <td class="headerValue">2026-12-12 15:41:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -71,8 +71,8 @@
 <span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
 <span id="L10"><span class="lineNum">      10</span>              : )</span>
 <span id="L11"><span class="lineNum">      11</span>              : </span>
-<span id="L12"><span class="lineNum">      12</span>              : // SpawnerAddEvery はスポナーが敵を1体足す間合いのターン数</span>
-<span id="L13"><span class="lineNum">      13</span>              : const SpawnerAddEvery consts.Turn = 250</span>
+<span id="L12"><span class="lineNum">      12</span>              : // SpawnerAddEvery はスポナーが敵を1体足す間合いのターン数。時間帯ごとに1体足す</span>
+<span id="L13"><span class="lineNum">      13</span>              : const SpawnerAddEvery consts.Turn = gc.TurnsPerTimeOfDay</span>
 <span id="L14"><span class="lineNum">      14</span>              : </span>
 <span id="L15"><span class="lineNum">      15</span>              : // enemySpawnerSpread は縄張りの半径に足して巣の範囲にする余白。縄張りから少し出た巣の敵も襲撃に拾う</span>
 <span id="L16"><span class="lineNum">      16</span>              : const enemySpawnerSpread consts.Tile = 2</span>

@@ -677,7 +677,7 @@
 				
 				<option value="file310">github.com/kijimaD/ruins/internal/systems/deployed_fuel.go (100.0%)</option>
 				
-				<option value="file311">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.4%)</option>
+				<option value="file311">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.9%)</option>
 				
 				<option value="file312">github.com/kijimaD/ruins/internal/systems/fatigue.go (100.0%)</option>
 				
@@ -2892,7 +2892,7 @@ import (
         "github.com/mlange-42/ark/ecs"
 )
 
-// igniteChargeCost は着火で火種の残量が減る量
+// igniteChargeCost は着火で火種の残量が減る量。30分ぶん
 const igniteChargeCost = 30
 
 var (
@@ -7303,7 +7303,7 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, 
 </span>
         // 生存圧
         <span class="cov8" title="1">fmt.Fprintf(&amp;b, "## 生存圧\n\n")
-        fmt.Fprintf(&amp;b, "**概要**: 補給なしで生き延びられる時間。食料は日単位、寒さはターン単位で時間スケールが大きく違う。\n")
+        fmt.Fprintf(&amp;b, "**概要**: 補給なしで生き延びられる時間。食料は日単位、寒さは分単位で時間スケールが大きく違う。\n")
         fmt.Fprintf(&amp;b, "飢えは満腹度が尽きるまで、寒さは平熱から低体温が発生するまでを表す。実効温度は周囲温度に断熱を足した値。\n\n")
         params := DefaultParams(master)
         writeMDTable(&amp;b, []string{"指標", "値"}, []tw.Align{alignL, alignR}, [][]string{
@@ -7316,9 +7316,9 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, 
         })
         var hypoRows [][]string
         for _, temp := range []int{-20, -10, 0, 5, 10, 15} </span>{
-                <span class="cov8" title="1">hypoRows = append(hypoRows, []string{fmt.Sprintf("%d", temp), fmt.Sprintf("%.0f", TurnsToHypothermia(temp))})
+                <span class="cov8" title="1">hypoRows = append(hypoRows, []string{fmt.Sprintf("%d", temp), fmt.Sprintf("%.0f", MinutesToHypothermia(temp))})
 </span>        }
-        <span class="cov8" title="1">writeMDTable(&amp;b, []string{"実効温度(℃)", "低体温までのターン"}, []tw.Align{alignR, alignR}, hypoRows)
+        <span class="cov8" title="1">writeMDTable(&amp;b, []string{"実効温度(℃)", "低体温までの分"}, []tw.Align{alignR, alignR}, hypoRows)
 </span>
         // 身体の連鎖。状態異常→血液低下→HP減
         <span class="cov8" title="1">fmt.Fprintf(&amp;b, "## 身体の連鎖（血液→HP）\n\n")
@@ -9618,9 +9618,9 @@ func SleepTimeFraction(p Params) float64 {
         <span class="cov8" title="1">return p.FatigueGainPerTurn / (p.FatigueGainPerTurn + p.FatigueRecoverPerTurn)
 </span>}
 
-// TurnsToHypothermia は実効温度で低体温が始まるまでのターン数を返す。実効温度は周囲温度に断熱を足した値。
+// MinutesToHypothermia は実効温度で低体温が始まるまでのゲーム内の分を返す。実効温度は周囲温度に断熱を足した値。
 // rate は温まる向きが正・冷える向きが負で、冷えない適温 rate&gt;=0 では低体温に至らず 0 を返す。
-func TurnsToHypothermia(effectiveTemp int) float64 {
+func MinutesToHypothermia(effectiveTemp int) float64 {
         <span class="cov8" title="1">rate := systems.CalcBodyTempRate(effectiveTemp)
         if rate &gt;= 0 </span>{
                 <span class="cov8" title="1">return 0
@@ -9659,7 +9659,7 @@ func DomainTargets(master rawschema.Raws) []TargetCheck {
         return []TargetCheck{
                 {"生存・飢え", "DaysUntilHungerEmpty(日)", DaysUntilHungerEmpty(p), 0.8, 1.3},
                 {"生存・疲労", "SleepTimeFraction", SleepTimeFraction(p), 0.20, 0.33},
-                {"生存・寒さ", "TurnsToHypothermia(0℃)", TurnsToHypothermia(0), 80, 150},
+                {"生存・寒さ", "MinutesToHypothermia(0℃)", MinutesToHypothermia(0), 80, 150},
                 {"物流", "DriveRangeTiles(満タン,積荷0,歩)", DriveRangeTiles(consts.CubeFuelCapacityBase, 0), 400, 800},
                 {"進行・成長", "AttacksToSkillLevel(能力0,Lv30)", float64(AttacksToSkillLevel(0, 30)), 1000, 2500},
 </span>        }
@@ -13084,11 +13084,14 @@ func DebugJumpToDistrictEvent(districtID string) StateChangeRequest {
 		
 		<pre class="file" id="file80" style="display: none">package components
 
-import "github.com/kijimaD/ruins/internal/rawschema"
+import (
+        "github.com/kijimaD/ruins/internal/consts"
+        "github.com/kijimaD/ruins/internal/rawschema"
+)
 
 const (
-        // DefaultMaxFatigue はデフォルトの最大疲労。起床中は毎ターン FatigueGainPerTurn 増える
-        DefaultMaxFatigue = 2000
+        // DefaultMaxFatigue はデフォルトの最大疲労。2000分起きていると上限に届くよう、起床中は毎ターン FatigueGainPerTurn 増える
+        DefaultMaxFatigue = 2000 * consts.Minute
         // FatigueGainPerTurn は起床している間に毎ターン蓄積する疲労
         FatigueGainPerTurn = 1
 )
@@ -13351,24 +13354,24 @@ type TimeOfDay int
 
 // 時間帯定数。暦の1日は夜明けで始まるので、区切り順に夜明けから並べる。
 // これで TotalTurns=0 が1日の始まりを無変換で指し、日数も季節もオフセットなしで導ける。
-// かっこ内は1周目の経過ターン範囲で、以降は1日ごとに繰り返す
+// 各時間帯は TurnsPerTimeOfDay ずつで、1日ごとに繰り返す
 const (
-        TimeDawn     TimeOfDay = iota // 夜明け 経過0-249
-        TimeMorning                   // 朝 経過250-499
-        TimeDay                       // 昼 経過500-749
-        TimeEvening                   // 夕 経過750-999
-        TimeNight                     // 夜 経過1000-1249
-        TimeMidnight                  // 深夜 経過1250-1499
+        TimeDawn     TimeOfDay = iota // 夜明け
+        TimeMorning                   // 朝
+        TimeDay                       // 昼
+        TimeEvening                   // 夕
+        TimeNight                     // 夜
+        TimeMidnight                  // 深夜
 )
 
 // TurnsPerDay は1日のターン数。バランス導出が生存日数を日単位で出せるよう公開する。
-const TurnsPerDay consts.Turn = 1500
+const TurnsPerDay consts.Turn = consts.Day
 
 // turnsPerDay は当パッケージ内で使う別名。
 const turnsPerDay = TurnsPerDay
 
 // TurnsPerTimeOfDay は時間帯ごとのターン数。バランス導出が夜の長さを時間帯から出せるよう公開する
-const TurnsPerTimeOfDay consts.Turn = turnsPerDay / 6 // 250ターン
+const TurnsPerTimeOfDay consts.Turn = turnsPerDay / 6
 
 // GameTime はゲーム内時間を管理する
 type GameTime struct {
@@ -13380,6 +13383,16 @@ func (gt *GameTime) GetTimeOfDay() TimeOfDay {
         <span class="cov8" title="1">return TimeOfDay(gt.TotalTurns % turnsPerDay / TurnsPerTimeOfDay)
 </span>}
 
+// StartTurnAt は day 日目の時間帯 tod が始まる経過ターンを返す。日は1から数える
+func StartTurnAt(day int, tod TimeOfDay) consts.Turn {
+        <span class="cov8" title="1">return consts.Turn(day-1)*turnsPerDay + consts.Turn(tod)*TurnsPerTimeOfDay
+</span>}
+
+// MidTurnAt は day 日目の時間帯 tod の真ん中の経過ターンを返す
+func MidTurnAt(day int, tod TimeOfDay) consts.Turn {
+        <span class="cov8" title="1">return StartTurnAt(day, tod) + TurnsPerTimeOfDay/2
+</span>}
+
 // NumTimeOfDay は時間帯の区分数。時間帯ごとの値の配列の長さに使う
 const NumTimeOfDay = int(turnsPerDay / TurnsPerTimeOfDay)
 
@@ -13388,7 +13401,7 @@ const NumTimeOfDay = int(turnsPerDay / TurnsPerTimeOfDay)
 // 値表は CalendarDefs が持ち、時間の割り出しだけをここに置く。時間帯の区切りに要る turnsPerDay と
 // TurnsPerTimeOfDay が components にあるため。補間そのものは呼び出し側が行う。
 func (gt *GameTime) GetDaylightLerp() (from, to TimeOfDay, t float64) {
-        // 中心へアンカーするため半区間ずらす。TurnsPerTimeOfDay=250 は偶数で端数は出ない
+        // 中心へアンカーするため半区間ずらす。TurnsPerTimeOfDay は4時間ぶんの偶数で端数は出ない
         <span class="cov8" title="1">half := TurnsPerTimeOfDay / 2
 </span>        // 中心より前は1つ前の区間へ回り込むので turnsPerDay を足して正へ寄せる
         <span class="cov8" title="1">rel := (gt.TotalTurns%turnsPerDay - half + turnsPerDay) % turnsPerDay
@@ -13405,6 +13418,14 @@ func (gt *GameTime) GetDayNumber() int {
 // daysPerYear は季節1周の日数
 const daysPerYear = 32
 
+// daysPerSeason は1つの季節の日数
+const daysPerSeason = daysPerYear / 4
+
+// SeasonStartDay は1年目の季節 s が始まる日を返す。日は1から数える。気温は春の初日が中ほどで、夏の初日が最も暑く、冬の初日が最も寒い
+func SeasonStartDay(s Season) int {
+        <span class="cov8" title="1">return int(s)*daysPerSeason + 1
+</span>}
+
 // Season は季節を表す。1年を4等分し、春開始で巡る。
 type Season int
 
@@ -13420,8 +13441,7 @@ const (
 
 // GetSeason は経過日数から現在の季節を返す。
 func (gt *GameTime) GetSeason() Season {
-        <span class="cov8" title="1">const daysPerSeason = daysPerYear / 4
-        dayOfYear := (gt.GetDayNumber() - 1) % daysPerYear
+        <span class="cov8" title="1">dayOfYear := (gt.GetDayNumber() - 1) % daysPerYear
         return Season(dayOfYear / daysPerSeason)
 </span>}
 
@@ -13458,7 +13478,7 @@ func (gt *GameTime) AdvanceToNextTimeOfDay() {
 </span>}
 
 // turnsPerSeason は1季節ぶんのターン数
-const turnsPerSeason consts.Turn = consts.Turn(daysPerYear/4) * turnsPerDay
+const turnsPerSeason consts.Turn = daysPerSeason * turnsPerDay
 
 // AdvanceToNextSeason は次の季節の開始まで進める。季節による世界温度を切り替える。
 // 冬からは翌年の春へ折り返す。turn 0 が夜明け始まりなので、季節境界は turnsPerSeason の倍数に一致する
@@ -13998,7 +14018,10 @@ func (hs *HealthStatus) LocalDrop(defs ConditionDefs, bf BodyFuncKind) int {
 		
 		<pre class="file" id="file85" style="display: none">package components
 
-import "github.com/kijimaD/ruins/internal/rawschema"
+import (
+        "github.com/kijimaD/ruins/internal/consts"
+        "github.com/kijimaD/ruins/internal/rawschema"
+)
 
 const (
         // DefaultMaxHunger はデフォルトの最大満腹度
@@ -14007,7 +14030,7 @@ const (
         DefaultInitialHunger = 400
         // HungerDrainTurns は満腹度が1減るまでの平均ターン数の基準。空腹進行100%のときの値。
         // 大きくするほど空腹の進行が緩やかになる。progressHunger が確率ゲートの分母に使う。
-        HungerDrainTurns = 3
+        HungerDrainTurns = 3 * consts.Minute
 )
 
 // Hunger は空腹度を表す。プレイヤーなどのキャラクターが保持する。
@@ -15832,8 +15855,11 @@ func NewHealEffect(amount int) *DamageTextEffect {
 		
 		<pre class="file" id="file107" style="display: none">package components
 
-// WetnessMax は濡れの量の上限。乾く量を整数で数えても、0℃ 少し上の湿った所の小さな値が0に丸まらないよう大きく取る
-const WetnessMax = 100000
+import "github.com/kijimaD/ruins/internal/consts"
+
+// WetnessMax は濡れの量の上限。乾く量を整数で数えても、0℃ 少し上の湿った所の小さな値が0に丸まらないよう大きく取る。
+// 1ターンに乾く量は1分のターン数が増えるほど小さくなるので、上限も1分のターン数 consts.Minute を掛けて広げる。時間の量ではない
+const WetnessMax = 100000 * consts.Minute
 
 // Wetness は体の濡れの量。0 で乾いている。段階の境目は NeedDefs の Wetness が持ち、Current/Max の比で決める
 type Wetness Pool[int]
@@ -16706,7 +16732,7 @@ import (
 
 // Heat は燃料の熱量。整数で正確に扱い、表示整形は String に閉じる。
 // 燃焼ターン数や重量と混同しないよう、素の int と型で区別する。
-// 効率で割り引くと実際の燃焼ターン数になる。常に非負で、1 は効率100%で1ターンぶんの燃焼に相当する。
+// 効率で割り引くと実際の燃焼ターン数になる。常に非負で、1 は効率100%で1分ぶんの燃焼に相当する。
 type Heat int
 
 // String は炎アイコンを先頭に付けて整形する。通貨や重量と同じく記号を先頭にし半角スペースで区切る。
@@ -16714,10 +16740,10 @@ func (h Heat) String() string {
         <span class="cov8" title="1">return fmt.Sprintf("%s %d", IconFire, int(h))
 </span>}
 
-// BurnTurns は効率パーセントで割り引いた燃焼ターン数を返す。
+// BurnTurns は効率パーセントで割り引いた燃焼ターン数を返す。熱1は効率100%で1分燃える。
 // 熱量から実際に燃える時間への変換をここへ集約し、Turn を返して熱量との境界を型で明示する。
 func (h Heat) BurnTurns(efficiencyPct int) Turn {
-        <span class="cov8" title="1">return Turn(int(h) * efficiencyPct / 100)
+        <span class="cov8" title="1">return Turn(int(h) * efficiencyPct * Minute / 100)
 </span>}
 </pre>
 		
@@ -16837,6 +16863,15 @@ import (
 // 経過ターン数など「ターンで数える量」を裸の int と取り違えないようにする。
 // タイルやチャンクとの誤った演算を型が弾く。軸のような向きは持たない。
 type Turn int
+
+// Minute はゲーム内の1分のターン数。1日の長さはこれで決まる。時計に結び付く量は 3 * Minute のように分で書く
+const Minute = 2
+
+// Hour はゲーム内の1時間のターン数
+const Hour = 60 * Minute
+
+// Day はゲーム内の1日のターン数
+const Day = 24 * Hour
 
 // String は時計アイコンを先頭に付けて「N ターン」を表す。燃焼の残ターンや給油で増えるターンなど、
 // 時間量の表示に使う。通貨や熱量と同じく記号を先頭にし半角スペースで区切る
@@ -33317,7 +33352,7 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
         // stageLength を持つ食料は腐敗する。RotUpdatedTurn は spawn 時に刻印するためここでは 0 のまま。
         // 速さは置き場所の気温で決め直すまで基準の 1 にする
         <span class="cov8" title="1">if item.StageLength != nil </span>{
-                <span class="cov8" title="1">entitySpec.Perishable = &amp;gc.Perishable{StageLength: consts.Turn(*item.StageLength), Rate: 1}
+                <span class="cov8" title="1">entitySpec.Perishable = &amp;gc.Perishable{StageLength: consts.Turn(*item.StageLength) * consts.Minute, Rate: 1}
 </span>        }
         <span class="cov8" title="1">if item.Remedy != nil </span>{
                 <span class="cov8" title="1">treats := make([]gc.ConditionType, 0, len(item.Remedy.Treats))
@@ -34305,8 +34340,8 @@ func NewWeatherDefs(raws rawschema.Raws) gc.WeatherDefs {
                         Name:          i18n.Msgid(row.Name),
                         Effect:        gc.WeatherEffect{TempModifier: row.TempModifier, VisionDelta: row.VisionDelta},
                         Severity:      row.Severity,
-                        SpellTurnsMin: row.SpellTurnsMin,
-                        SpellTurnsMax: row.SpellTurnsMax,
+                        SpellTurnsMin: row.SpellMinutesMin * consts.Minute,
+                        SpellTurnsMax: row.SpellMinutesMax * consts.Minute,
                         Humidity:      row.Humidity,
                         Precipitation: deref(row.Precipitation),
                         WindSpeed:     row.WindSpeed,
@@ -34500,7 +34535,7 @@ var (
         errConditionNoHitPart            = errors.New("condition has no body part that can be hit")
         errAttackRangeParams             = errors.New("only ranged attack types must have all range params")
         errWeaponProficiencyOwner        = errors.New("weapon proficiency is owned by another skill")
-        errSpellTurnsReversed            = errors.New("weather spell turns min exceeds max")
+        errSpellMinutesReversed          = errors.New("weather spell minutes min exceeds max")
         errNeedStageNoZero               = errors.New("need stages have no stage from zero")
         errWetnessDryCount               = errors.New("wetness stages must have exactly one dry stage")
         errTableMissing                  = errors.New("table required by code is missing")
@@ -34918,8 +34953,8 @@ func validateWeathers(raws rawschema.Raws) error {
         <span class="cov8" title="1">weathers := PtrSlice(raws.Weathers)
         for i := range weathers </span>{
                 <span class="cov8" title="1">w := &amp;weathers[i]
-                if w.SpellTurnsMin &gt; w.SpellTurnsMax </span>{
-                        <span class="cov8" title="1">return fmt.Errorf("weather %q: %w", w.Id, errSpellTurnsReversed)
+                if w.SpellMinutesMin &gt; w.SpellMinutesMax </span>{
+                        <span class="cov8" title="1">return fmt.Errorf("weather %q: %w", w.Id, errSpellMinutesReversed)
 </span>                }
         }
         <span class="cov8" title="1">return nil</span>
@@ -35385,7 +35420,7 @@ type Charge struct {
         // AcceptedFuel 受ける燃料の種別。省くと使い切りで、尽きると無くなる
         AcceptedFuel *FuelKindId `json:"acceptedFuel,omitempty"`
 
-        // Max 残量の上限。灯りはターン数、武器と道具は回数、燃料は灯りへ移せるターン数
+        // Max 残量の上限。灯りは点いていられる分、武器と道具は回数、燃料は灯りへ移せる分
         Max ChargeAmount `json:"max"`
 }
 
@@ -36469,14 +36504,14 @@ type HeatPerKg = int
 // HeatRadius 熱の到達半径。チェビシェフ距離、タイル単位
 type HeatRadius = int
 
-// HeatSource 熱源設定。近接するキャラの低体温を毎ターン回復する
+// HeatSource 熱源設定。近接する冷えたキャラの体温を上げる
 type HeatSource struct {
         Radius HeatRadius `json:"radius"`
 
         Warmth HeatWarmth `json:"warmth"`
 }
 
-// HeatWarmth 熱源が毎ターン下げる低体温タイマーの量
+// HeatWarmth 熱源がゲーム内の1分に上げる体温の量
 type HeatWarmth = float64
 
 // HitPoints 耐久値。削り切られると壊れる
@@ -36610,7 +36645,7 @@ type Item struct {
 
         SpriteSheetName SpriteSheetName `json:"spriteSheetName"`
 
-        StageLength *StageLengthTurns `json:"stageLength,omitempty"`
+        StageLength *StageLengthMinutes `json:"stageLength,omitempty"`
 
         Switch *Switch `json:"switch,omitempty"`
 
@@ -38051,8 +38086,8 @@ type SkillProficiency struct {
 // SnowMeltPercent 地面に積もる雪の量を減らす割合。百分率。100 なら雪が積もらない
 type SnowMeltPercent = int
 
-// SpellTurns 天候のスペルの基準長。ターン
-type SpellTurns = int
+// SpellMinutes 天候のスペルの基準長。ゲーム内の分
+type SpellMinutes = int
 
 // SpriteDepth スプライトの描画の段。描く順は depthOrder で決まる
 type SpriteDepth string
@@ -38160,8 +38195,8 @@ type SpriteSheetName = string
 // StageBaseTemp ステージの基本気温。℃
 type StageBaseTemp = int
 
-// StageLengthTurns 1段階の長さ。この経過ターンごとに新鮮→劣化→腐敗と進む。省略すると腐敗しない
-type StageLengthTurns = int
+// StageLengthMinutes 1段階の長さ。ゲーム内の分。この経過時間ごとに新鮮→劣化→腐敗と進む。省略すると腐敗しない
+type StageLengthMinutes = int
 
 // StorageRaw 収納ローデータ
 type StorageRaw struct {
@@ -38541,9 +38576,9 @@ type Weather struct {
 
         Severity WeatherSeverity `json:"severity"`
 
-        SpellTurnsMax SpellTurns `json:"spellTurnsMax"`
+        SpellMinutesMax SpellMinutes `json:"spellMinutesMax"`
 
-        SpellTurnsMin SpellTurns `json:"spellTurnsMin"`
+        SpellMinutesMin SpellMinutes `json:"spellMinutesMin"`
 
         TempModifier WeatherTempModifier `json:"tempModifier"`
 
@@ -45210,7 +45245,7 @@ func (st *DungeonState) spawnFloor(world w.World, depth int, def *dungeon.Dungeo
 }
 
 // debugStageFireBurnTurns はデバッグ街の火が燃え続けるターン数。睡眠テスト中に消えない長さにする
-const debugStageFireBurnTurns = 10000
+const debugStageFireBurnTurns = 7 * gc.TurnsPerDay
 
 // spawnDebugStageFire はテンプレートが置いた hearth の上へ長く燃える火を置く。
 // 石組の中で火を焚く見た目になり、本番の着火と同じく fire prop へ Burning を付ける。
@@ -46663,7 +46698,7 @@ func LightFuelSink(world w.World, light ecs.Entity) FuelSink {
                         <span class="cov8" title="1">return refillable &amp;&amp; query.FuelKindMatches(world, want, fuel) &amp;&amp; world.Components.Charge.Get(fuel).Current &gt; 0
 </span>                },
                 gain: func(world w.World, fuel ecs.Entity) string {
-                        <span class="cov8" title="1">return consts.Turn(query.TransferableCharge(world, fuel, light)).String()
+                        <span class="cov8" title="1">return (consts.Turn(query.TransferableCharge(world, fuel, light)) * consts.Minute).String()
 </span>                },
                 feed: func(world w.World, fuel ecs.Entity) error {
                         <span class="cov8" title="1">_, err := gameaction.TransferCharge(world, fuel, light)
@@ -46698,7 +46733,7 @@ func LightDrainSink(world w.World, light ecs.Entity) FuelSink {
                         return charge.Current &lt; charge.Max</span>
                 },
                 gain: func(world w.World, container ecs.Entity) string {
-                        <span class="cov8" title="1">return consts.Turn(query.TransferableCharge(world, light, container)).String()
+                        <span class="cov8" title="1">return (consts.Turn(query.TransferableCharge(world, light, container)) * consts.Minute).String()
 </span>                },
                 feed: func(world w.World, container ecs.Entity) error {
                         <span class="cov8" title="1">if _, err := gameaction.TransferCharge(world, light, container); err != nil </span>{
@@ -51621,8 +51656,8 @@ import (
         "github.com/kijimaD/ruins/internal/world/query"
 )
 
-// deployedFuelTurns は停めたキューブの燃料を1戻す間隔のターン数
-const deployedFuelTurns consts.Turn = 10
+// deployedFuelTurns は停めたキューブの燃料を1戻す間隔のターン数。10分
+const deployedFuelTurns consts.Turn = 10 * consts.Minute
 
 // DeployedFuelSystem は停めたキューブの燃料を、deployedFuelTurns ターンごとに1ずつ容量まで戻す。
 // 拠点を置いている間に燃料が尽きて詰むのを防ぐ
@@ -51958,7 +51993,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
                         if !query.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov8" title="1">return false
+                                <span class="cov0" title="0">return false
 </span>                        }
                 }
         }
@@ -52043,7 +52078,7 @@ import (
 
 // fatigueRecoverPerTurn は睡眠中に1ターンで抜ける疲労の基準量。寝具 Quality で乗算する。
 // 起床は FatigueGainPerTurn すなわち +1/ターンなので、回復はその3倍で釣り合いを取る。
-// 過労気味で寝ると 1600÷3≈533 ターンかかり、夜の約500ターンをほぼ寝て過ごせる。
+// 過労気味で寝ると約530分かかり、約480分の夜をほぼ寝て過ごせる。
 // 速すぎると夜半に目覚めて夜が手持ち無沙汰になるため、この比で夜を埋める
 const fatigueRecoverPerTurn = 3
 
@@ -52149,14 +52184,15 @@ func spawnBurnoutItem(world w.World, fire ecs.Entity) error {
 
 import (
         gc "github.com/kijimaD/ruins/internal/components"
+        "github.com/kijimaD/ruins/internal/consts"
         w "github.com/kijimaD/ruins/internal/world"
         "github.com/kijimaD/ruins/internal/world/query"
         "github.com/mlange-42/ark/ecs"
 )
 
 const (
-        // healthRegenIntervalTurns ターンに一度だけ回復する。毎ターンだと全快が速すぎるため間引く。
-        healthRegenIntervalTurns = 5
+        // healthRegenIntervalTurns ターンに一度だけ回復する。5分に一度で、毎ターンだと全快が速すぎるため間引く。
+        healthRegenIntervalTurns = 5 * consts.Minute
         // healthRegenPerInterval は回復ターンに足す基準 HP。Metabolism を掛け、代謝100%未満は0で回復しない。
         healthRegenPerInterval = 1
 )
@@ -52171,7 +52207,7 @@ func (sys *HealthRegenSystem) String() string {
 
 // Update は healthRegenIntervalTurns ターンに一度、生存エンティティの HP を代謝ぶん回復させる。数値は出さず直接足す。
 func (sys *HealthRegenSystem) Update(world w.World) error {
-        <span class="cov8" title="1">if int(query.GetTurnState(world).TurnNumber)%healthRegenIntervalTurns != 0 </span>{
+        <span class="cov8" title="1">if query.GetGameTime(world).TotalTurns%healthRegenIntervalTurns != 0 </span>{
                 <span class="cov8" title="1">return nil
 </span>        }
 
@@ -52769,10 +52805,10 @@ func ambientTempDisplayColor(temp int) color.RGBA {
         <span class="cov8" title="1">return theme.HUDAmbientNeutral</span>
 }
 
-// temperatureSteadyThreshold はこれ以下の変化量を一定とみなし、矢印を出さない境界
+// temperatureSteadyThreshold はこれ以下の1分あたりの体温の変化を一定とみなし、矢印を出さない境界
 const temperatureSteadyThreshold = 0.001
 
-// temperatureIntensityMax は矢印の色が最も濃くなる変化量
+// temperatureIntensityMax は矢印の色が最も濃くなる1分あたりの体温の変化
 const temperatureIntensityMax = 0.12
 
 // temperatureStateBadge はプレイヤーの体温状態バッジを返す。低体温の状態があるとき ok=true。
@@ -53018,7 +53054,7 @@ func (sys PerishSystem) String() string {
 // perishUpdateInterval は劣化の速さを決め直す間隔。置き場所や気温が変わってから速さに効くまで、最大でこれだけ遅れる。
 // 書き込むたびに劣化量をターンに丸めるので、間隔を短くするほど丸めのずれが積もる。間隔 × 速さが 0.5 未満なら劣化が進まない。
 // 決め直すのは総ターン数が間隔で割り切れるターンだけなので、ターンをまとめて進める経路では、そのあいだ前の速さで進む
-const perishUpdateInterval consts.Turn = 30
+const perishUpdateInterval consts.Turn = 30 * consts.Minute
 
 // Update は間隔のターンに当たれば、今のステージの食料の劣化の速さを決め直す
 func (sys *PerishSystem) Update(world w.World) error {
@@ -55117,10 +55153,10 @@ func (sys *TemperatureSystem) String() string {
         <span class="cov8" title="1">return "TemperatureSystem"
 </span>}
 
-// naturalRecoveryPerTurn は悪化方向でないときに体温状態タイマーが1ターンで下がる量
-const naturalRecoveryPerTurn = 0.25
+// naturalRecoveryPerMinute は悪化方向でないときに体温状態タイマーが1分で下がる量
+const naturalRecoveryPerMinute = 0.25
 
-// 体温の定数。値は実プレイで調整する
+// 体温の定数。量は1分あたりで書き、Update が1ターンぶんに割って当てる。値は実プレイで調整する
 const (
         // bodyTempColdBand は平熱からこれだけ下がるまでを正常とみなす帯。これより冷えると低体温タイマーが進む
         bodyTempColdBand = 2.0
@@ -55128,11 +55164,11 @@ const (
         bodyTempMin = -5.0
         // bodyTempMax はオフセットの上限クランプ。平熱が上限
         bodyTempMax = 0.0
-        // bodyTempHomeostasisPerTurn は外因が無いときに平熱へ戻る1ターンの量
-        bodyTempHomeostasisPerTurn = 0.1
+        // bodyTempHomeostasisPerMinute は外因が無いときに平熱へ戻る1分の量
+        bodyTempHomeostasisPerMinute = 0.1
         // bodyTempComfortTemp はこれ以上なら体温が下がらない有効温度
         bodyTempComfortTemp = 12
-        // bodyTempColdPerDegree は有効温度が適温を1℃下回るごとに1ターンで下がる体温
+        // bodyTempColdPerDegree は有効温度が適温を1℃下回るごとに1分で下がる体温
         bodyTempColdPerDegree = 0.002
 )
 
@@ -55149,8 +55185,8 @@ func (sys *TemperatureSystem) Update(world w.World) error {
                 <span class="cov8" title="1">entity := healthQuery.Entity()
                 hs := world.Components.HealthStatus.Get(entity)
 </span>
-                // 体温を環境レートぶん動かす
-                <span class="cov8" title="1">rate := bodyTempRate(world, entity)
+                // 体温を環境レートの1ターンぶん動かす。1分の量を1分のターン数 consts.Minute で割る
+                <span class="cov8" title="1">rate := bodyTempRate(world, entity) / float64(consts.Minute)
                 hs.BodyTempOffset = math.Max(bodyTempMin, math.Min(bodyTempMax, hs.BodyTempOffset+rate))
 </span>
                 <span class="cov8" title="1">isPlayer := world.Components.Player.Has(entity)
@@ -55176,7 +55212,7 @@ func (sys *TemperatureSystem) Update(world w.World) error {
         <span class="cov8" title="1">return nil</span>
 }
 
-// bodyTempRate は現在地の環境が1ターンに動かす体温の変化量を返す。温まる向きが正。
+// bodyTempRate は現在地の環境が1分に動かす体温の変化量を返す。温まる向きが正。
 // 立っている所の気温を求めて bodyTempRateAt に渡す
 func bodyTempRate(world w.World, entity ecs.Entity) float64 {
         <span class="cov8" title="1">if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) </span>{
@@ -55190,7 +55226,7 @@ func bodyTempRate(world w.World, entity ecs.Entity) float64 {
         <span class="cov8" title="1">return bodyTempRateAt(world, entity, ambientTemp, env)</span>
 }
 
-// bodyTempRateAt は立っている所の環境 env と、そこから求めた気温 ambientTemp から、1ターンに動く体温の変化量を返す。温まる向きが正。
+// bodyTempRateAt は立っている所の環境 env と、そこから求めた気温 ambientTemp から、1分に動く体温の変化量を返す。温まる向きが正。
 // Update の適用と HUD のトレンド矢印が同じこの関数を読む。HUD は求めた気温を使い回してタイルの走査を減らす
 func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int, env gc.TileEnvironment) float64 {
         <span class="cov8" title="1">if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) </span>{
@@ -55208,9 +55244,9 @@ func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int, env gc.Ti
         <span class="cov8" title="1">if offset &lt; 0 </span>{
                 <span class="cov8" title="1">rate += query.HeatSourceWarmthAt(world, grid.X, grid.Y)
 </span>        }
-        // 外因が無ければ恒常性で平熱へ戻る
+        // 外因が無ければ恒常性で平熱へ戻る。1ターンぶんに割っても平熱をちょうど越えないよう、残りも1分あたりに直して比べる
         <span class="cov8" title="1">if rate == 0 &amp;&amp; offset &lt; 0 </span>{
-                <span class="cov8" title="1">return math.Min(bodyTempHomeostasisPerTurn, -offset)
+                <span class="cov8" title="1">return math.Min(bodyTempHomeostasisPerMinute, -offset*consts.Minute)
 </span>        }
         <span class="cov8" title="1">return rate</span>
 }
@@ -55227,14 +55263,14 @@ func updateTemperatureConditions(world w.World, hs *gc.HealthStatus, isPlayer bo
 </span>
         <span class="cov8" title="1">var changes []gc.SeverityChange
 </span>
-        // 低体温の処理
+        // 低体温の処理。タイマーの進みは1分の量なので、1分のターン数 consts.Minute で割って1ターンぶんにする
         <span class="cov8" title="1">cold := world.Resources.ConditionDefs.ByOnset(rawschema.Cold)
         switch </span>{
         case offset &lt; -bodyTempColdBand:
                 <span class="cov8" title="1">delta := coldProgressPct.ApplyFloat(timerProgress(-offset - bodyTempColdBand))
-                changes = append(changes, partHealth.UpdateConditionTimer(cold, delta))</span>
+                changes = append(changes, partHealth.UpdateConditionTimer(cold, delta/float64(consts.Minute)))</span>
         case partHealth.GetCondition(cold) != nil:
-                <span class="cov8" title="1">changes = append(changes, partHealth.UpdateConditionTimer(cold, -naturalRecoveryPerTurn))</span>
+                <span class="cov8" title="1">changes = append(changes, partHealth.UpdateConditionTimer(cold, -naturalRecoveryPerMinute/float64(consts.Minute)))</span>
         }
 
         <span class="cov8" title="1">for _, change := range changes </span>{
@@ -55249,17 +55285,17 @@ func updateTemperatureConditions(world w.World, hs *gc.HealthStatus, isPlayer bo
         <span class="cov8" title="1">return hasChange</span>
 }
 
-// timerProgress は正常帯からの超過 excess °C に応じたタイマー進行量を返す。
+// timerProgress は正常帯からの超過 excess °C に応じた、1分のタイマー進行量を返す。
 // 帯の縁で 0.25、超過1°Cごとに +0.25、上限 1.0
 func timerProgress(excess float64) float64 {
-        <span class="cov8" title="1">return math.Min(naturalRecoveryPerTurn+0.25*excess, 1.0)
+        <span class="cov8" title="1">return math.Min(naturalRecoveryPerMinute+0.25*excess, 1.0)
 </span>}
 
 // BodyTempColdBand は平熱からこれだけ下がると低体温タイマーが進む帯。バランス導出が
 // 低体温の到達時間を出せるよう公開する。
 const BodyTempColdBand = bodyTempColdBand
 
-// CalcBodyTempRate は実効温度から1ターンの体温変化量を返す純関数。バランス導出用の公開窓。
+// CalcBodyTempRate は実効温度から1分の体温変化量を返す純関数。バランス導出用の公開窓。
 func CalcBodyTempRate(effectiveTemp int) float64 { <span class="cov8" title="1">return calcBodyTempRate(effectiveTemp) }</span>
 
 // calcBodyTempRate は有効温度から体温の変化量を計算する。適温を下回った分に比例して負へ大きくなり、
@@ -55359,13 +55395,14 @@ func (sys TurnSystem) String() string {
 </span>}
 
 // fastForwardTurnsPerFrame は継続アクティビティ中に1フレームで進めるターン数。
-// 通常プレイは1ターン=3フレームなので、この値ぶんを毎フレーム進めると通常の約3倍速で流れる。
-// あえて小さく保ち、押し・休息・分解・睡眠のいずれも所要実時間がターン数に比例するようにする。
+// 1フレームに3分ぶんを進め、眠る実時間を consts.Minute によらず保つ。休息や押しや分解はターン数で決まるので、
+// consts.Minute を上げるほど実時間は短くなる。あえて小さく保ち、どの作業も所要実時間がかかる長さに比例するようにする。
 // 時計・日付・疲労バーが動くのが見え、長い作業ほど長くかかるのでコストが体感できる。値を大きくすると
 // 数フレームで焼き切れて経過が一瞬に潰れ、コストが分からなくなる。1フレームで消化しきれない分は
 // 次フレームへ持ち越す。継続中の入力は DungeonState が HasActivity で塞ぐ。
-// この値では過労気味の睡眠 約530ターンで約3秒、短い押しや分解は一瞬で終わる。
-const fastForwardTurnsPerFrame = 3
+// この値では過労気味の睡眠が約3秒、短い押しや分解は一瞬で終わる。
+// 1フレームに回すターン数が consts.Minute に比例するので、consts.Minute を上げるほど早送りの1フレームは重くなる。
+const fastForwardTurnsPerFrame = 3 * consts.Minute
 
 // Update はターン管理を行う
 // w.Updater interfaceを実装
@@ -56749,6 +56786,7 @@ import (
         "math"
 
         gc "github.com/kijimaD/ruins/internal/components"
+        "github.com/kijimaD/ruins/internal/consts"
         "github.com/kijimaD/ruins/internal/gamelog"
         w "github.com/kijimaD/ruins/internal/world"
         "github.com/kijimaD/ruins/internal/world/query"
@@ -56764,7 +56802,7 @@ func (sys WetnessSystem) String() string {
         <span class="cov8" title="1">return "WetnessSystem"
 </span>}
 
-// 濡れ方と乾き方の調整値。1ターンは約1分。値は実プレイで調整する
+// 濡れ方と乾き方の調整値。値は実プレイで調整する
 const (
         // wetnessSoakMillimeters はこの量の水を浴びると全身が濡れきる。服が吸える水の量の目安。mm
         wetnessSoakMillimeters = 6.0
@@ -56776,8 +56814,8 @@ const (
         wetnessDryRefTemp = 20
         // wetnessDryRefHumidity は乾き方の基準の湿度
         wetnessDryRefHumidity = 0.5
-        // wetnessDryRefTurns は基準の気温と湿度で、全身が濡れきった状態から乾くまでのターン数。約4時間
-        wetnessDryRefTurns = 240.0
+        // wetnessDryRefTurns は基準の気温と湿度で、全身が濡れきった状態から乾くまでのターン数。4時間
+        wetnessDryRefTurns = 4 * consts.Hour
         // wetnessHumidityHalvingTemp は空気をこれだけ暖めると相対湿度がおよそ半分になる温度。℃
         wetnessHumidityHalvingTemp = 10.0
 )
@@ -56835,8 +56873,8 @@ func soakPerTurn(limit int, precipitation float64, outdoorTemp int) int {
         <span class="cov8" title="1">if precipitation &lt;= 0 </span>{
                 <span class="cov8" title="1">return 0
 </span>        }
-        // 1ターンは1分なので、1時間の降水量を60で割る
-        <span class="cov8" title="1">return int(float64(limit) * precipitation / 60 / wetnessSoakMillimeters * meltRatio(outdoorTemp))</span>
+        // 1時間の降水量を1時間のターン数で割る
+        <span class="cov8" title="1">return int(float64(limit) * precipitation / consts.Hour / wetnessSoakMillimeters * meltRatio(outdoorTemp))</span>
 }
 
 // meltRatio は降った物のうち、解けて服にしみる割合を返す。0℃ 以上は全て水で 1、wetnessFrozenTemp 以下は乾いた雪で 0。
@@ -56900,13 +56938,15 @@ func wetterStage(a, b gc.WetnessStage) bool {
 
 import (
         gc "github.com/kijimaD/ruins/internal/components"
+        "github.com/kijimaD/ruins/internal/consts"
         w "github.com/kijimaD/ruins/internal/world"
         "github.com/kijimaD/ruins/internal/world/gameaction"
         "github.com/kijimaD/ruins/internal/world/query"
         "github.com/mlange-42/ark/ecs"
 )
 
-// WhileOnChargeSystem はオンの間に減る物のうち、いまオンの物の残量を毎ターン1減らす。退避中のステージの物は減らない
+// WhileOnChargeSystem はオンの間に減る物のうち、いまオンの物の残量をゲーム内の1分ごとに1減らす。灯りの残量は点いていられる分で数える。
+// 退避中のステージの物は減らない
 type WhileOnChargeSystem struct{}
 
 // String はシステム名を返す
@@ -56914,8 +56954,11 @@ func (sys *WhileOnChargeSystem) String() string {
         <span class="cov8" title="1">return "WhileOnChargeSystem"
 </span>}
 
-// Update はオンの物を集めてから、残量を減らす。尽きた物を消すので走査の外で減らす
+// Update は分の切れ目のターンにだけ、オンの物を集めてから残量を減らす。尽きた物を消すので走査の外で減らす
 func (sys *WhileOnChargeSystem) Update(world w.World) error {
+        <span class="cov8" title="1">if query.GetGameTime(world).TotalTurns%consts.Minute != 0 </span>{
+                <span class="cov8" title="1">return nil
+</span>        }
         // プレイヤーがいなくても床の物は減らす
         <span class="cov8" title="1">player, err := query.GetPlayerEntity(world)
         if err != nil </span>{
@@ -63830,8 +63873,8 @@ import (
         "github.com/mlange-42/ark/ecs"
 )
 
-// SpawnerAddEvery はスポナーが敵を1体足す間合いのターン数
-const SpawnerAddEvery consts.Turn = 250
+// SpawnerAddEvery はスポナーが敵を1体足す間合いのターン数。時間帯ごとに1体足す
+const SpawnerAddEvery consts.Turn = gc.TurnsPerTimeOfDay
 
 // enemySpawnerSpread は縄張りの半径に足して巣の範囲にする余白。縄張りから少し出た巣の敵も襲撃に拾う
 const enemySpawnerSpread consts.Tile = 2
@@ -67662,9 +67705,6 @@ const spawnerEveryDays = 5
 // spawnerFirstRaidDays はスポナーが現れてから最初の襲撃までの日数
 const spawnerFirstRaidDays = 2
 
-// raidStartTurn は襲撃の日の中のターン。夜の始まり
-const raidStartTurn consts.Turn = 1000
-
 // SpawnerRaidEvery はスポナーが2回目からの襲撃に来る間隔のターン数
 const SpawnerRaidEvery = consts.Turn(spawnerEveryDays) * gc.TurnsPerDay
 
@@ -67678,13 +67718,13 @@ func SpawnerAppearsAt(turn consts.Turn) bool {
 func NextSpawnerAppearTurn(turn consts.Turn) consts.Turn {
         <span class="cov8" title="1">day, _ := dayAndOffset(turn)
         next := (day/spawnerEveryDays + 1) * spawnerEveryDays
-        return consts.Turn(next-1) * gc.TurnsPerDay
+        return gc.StartTurnAt(next, gc.TimeDawn)
 </span>}
 
-// FirstRaidTurn は経過ターン appear に現れたスポナーが、最初の襲撃に来る経過ターンを返す
+// FirstRaidTurn は経過ターン appear に現れたスポナーが、最初の襲撃に来る経過ターンを返す。襲撃は夜の始まりに来る
 func FirstRaidTurn(appear consts.Turn) consts.Turn {
         <span class="cov8" title="1">day, _ := dayAndOffset(appear)
-        return consts.Turn(day-1+spawnerFirstRaidDays)*gc.TurnsPerDay + raidStartTurn
+        return gc.StartTurnAt(day+spawnerFirstRaidDays, gc.TimeNight)
 </span>}
 
 // SpawnerTiles は帯の中の壊れていないスポナーの位置を返す
@@ -68859,7 +68899,7 @@ func TileEnvironmentAt(world w.World, x, y consts.Tile) gc.TileEnvironment {
         <span class="cov8" title="1">return env</span>
 }
 
-// HeatSourceWarmthAt はタイル座標に届く全熱源の暖かさ合計を返す。
+// HeatSourceWarmthAt はタイル座標に届く全熱源の暖かさ合計を返す。暖かさは1分に上げる体温の量。
 // 各熱源は半径内で距離によらず一律に効き、半径外は効かない。複数の熱源は加算する。
 func HeatSourceWarmthAt(world w.World, x, y consts.Tile) float64 {
         <span class="cov8" title="1">at := consts.Coord[consts.Tile]{X: x, Y: y}

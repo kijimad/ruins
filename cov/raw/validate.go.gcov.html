@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 12:55:40</td>
+            <td class="headerValue">2026-12-12 15:41:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -95,7 +95,7 @@
 <span id="L33"><span class="lineNum">      33</span>              :         errConditionNoHitPart            = errors.New(&quot;condition has no body part that can be hit&quot;)</span>
 <span id="L34"><span class="lineNum">      34</span>              :         errAttackRangeParams             = errors.New(&quot;only ranged attack types must have all range params&quot;)</span>
 <span id="L35"><span class="lineNum">      35</span>              :         errWeaponProficiencyOwner        = errors.New(&quot;weapon proficiency is owned by another skill&quot;)</span>
-<span id="L36"><span class="lineNum">      36</span>              :         errSpellTurnsReversed            = errors.New(&quot;weather spell turns min exceeds max&quot;)</span>
+<span id="L36"><span class="lineNum">      36</span>              :         errSpellMinutesReversed          = errors.New(&quot;weather spell minutes min exceeds max&quot;)</span>
 <span id="L37"><span class="lineNum">      37</span>              :         errNeedStageNoZero               = errors.New(&quot;need stages have no stage from zero&quot;)</span>
 <span id="L38"><span class="lineNum">      38</span>              :         errWetnessDryCount               = errors.New(&quot;wetness stages must have exactly one dry stage&quot;)</span>
 <span id="L39"><span class="lineNum">      39</span>              :         errTableMissing                  = errors.New(&quot;table required by code is missing&quot;)</span>
@@ -513,8 +513,8 @@
 <span id="L451"><span class="lineNum">     451</span> <span class="tlaGNC">           1 :         weathers := PtrSlice(raws.Weathers)</span></span>
 <span id="L452"><span class="lineNum">     452</span> <span class="tlaGNC">           1 :         for i := range weathers {</span></span>
 <span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">           1 :                 w := &amp;weathers[i]</span></span>
-<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">           1 :                 if w.SpellTurnsMin &gt; w.SpellTurnsMax {</span></span>
-<span id="L455"><span class="lineNum">     455</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;weather %q: %w&quot;, w.Id, errSpellTurnsReversed)</span></span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">           1 :                 if w.SpellMinutesMin &gt; w.SpellMinutesMax {</span></span>
+<span id="L455"><span class="lineNum">     455</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;weather %q: %w&quot;, w.Id, errSpellMinutesReversed)</span></span>
 <span id="L456"><span class="lineNum">     456</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L457"><span class="lineNum">     457</span>              :         }</span>
 <span id="L458"><span class="lineNum">     458</span> <span class="tlaGNC">           1 :         return nil</span></span>

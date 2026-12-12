@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 12:55:40</td>
+            <td class="headerValue">2026-12-12 15:41:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -350,7 +350,7 @@
 <span id="L288"><span class="lineNum">     288</span>              :         // stageLength を持つ食料は腐敗する。RotUpdatedTurn は spawn 時に刻印するためここでは 0 のまま。</span>
 <span id="L289"><span class="lineNum">     289</span>              :         // 速さは置き場所の気温で決め直すまで基準の 1 にする</span>
 <span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :         if item.StageLength != nil {</span></span>
-<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :                 entitySpec.Perishable = &amp;gc.Perishable{StageLength: consts.Turn(*item.StageLength), Rate: 1}</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :                 entitySpec.Perishable = &amp;gc.Perishable{StageLength: consts.Turn(*item.StageLength) * consts.Minute, Rate: 1}</span></span>
 <span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :         if item.Remedy != nil {</span></span>
 <span id="L294"><span class="lineNum">     294</span> <span class="tlaGNC">           1 :                 treats := make([]gc.ConditionType, 0, len(item.Remedy.Treats))</span></span>
@@ -1338,8 +1338,8 @@
 <span id="L1276"><span class="lineNum">    1276</span> <span class="tlaGNC">           1 :                         Name:          i18n.Msgid(row.Name),</span></span>
 <span id="L1277"><span class="lineNum">    1277</span> <span class="tlaGNC">           1 :                         Effect:        gc.WeatherEffect{TempModifier: row.TempModifier, VisionDelta: row.VisionDelta},</span></span>
 <span id="L1278"><span class="lineNum">    1278</span> <span class="tlaGNC">           1 :                         Severity:      row.Severity,</span></span>
-<span id="L1279"><span class="lineNum">    1279</span> <span class="tlaGNC">           1 :                         SpellTurnsMin: row.SpellTurnsMin,</span></span>
-<span id="L1280"><span class="lineNum">    1280</span> <span class="tlaGNC">           1 :                         SpellTurnsMax: row.SpellTurnsMax,</span></span>
+<span id="L1279"><span class="lineNum">    1279</span> <span class="tlaGNC">           1 :                         SpellTurnsMin: row.SpellMinutesMin * consts.Minute,</span></span>
+<span id="L1280"><span class="lineNum">    1280</span> <span class="tlaGNC">           1 :                         SpellTurnsMax: row.SpellMinutesMax * consts.Minute,</span></span>
 <span id="L1281"><span class="lineNum">    1281</span> <span class="tlaGNC">           1 :                         Humidity:      row.Humidity,</span></span>
 <span id="L1282"><span class="lineNum">    1282</span> <span class="tlaGNC">           1 :                         Precipitation: deref(row.Precipitation),</span></span>
 <span id="L1283"><span class="lineNum">    1283</span> <span class="tlaGNC">           1 :                         WindSpeed:     row.WindSpeed,</span></span>

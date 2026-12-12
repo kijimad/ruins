@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 12:55:40</td>
+            <td class="headerValue">2026-12-12 15:41:34</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -401,7 +401,7 @@
 <span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">           1 :         return env</span></span>
 <span id="L340"><span class="lineNum">     340</span>              : }</span>
 <span id="L341"><span class="lineNum">     341</span>              : </span>
-<span id="L342"><span class="lineNum">     342</span>              : // HeatSourceWarmthAt はタイル座標に届く全熱源の暖かさ合計を返す。</span>
+<span id="L342"><span class="lineNum">     342</span>              : // HeatSourceWarmthAt はタイル座標に届く全熱源の暖かさ合計を返す。暖かさは1分に上げる体温の量。</span>
 <span id="L343"><span class="lineNum">     343</span>              : // 各熱源は半径内で距離によらず一律に効き、半径外は効かない。複数の熱源は加算する。</span>
 <span id="L344"><span class="lineNum">     344</span>              : func HeatSourceWarmthAt(world w.World, x, y consts.Tile) float64 {</span>
 <span id="L345"><span class="lineNum">     345</span> <span class="tlaGNC">           1 :         at := consts.Coord[consts.Tile]{X: x, Y: y}</span></span>
