@@ -28,24 +28,14 @@ type DistanceMap struct {
 	buckets [DistanceMapObstacleCost + 1][]int32
 }
 
-// CubeDistanceMap はキューブからの距離の地図を保持するシングルトン
-type CubeDistanceMap struct {
+// RaidDistanceMap は襲撃の的からの距離の地図を保持するシングルトン
+type RaidDistanceMap struct {
 	DistanceMap
 }
 
-// NewCubeDistanceMap は未構築の空の地図を作る
-func NewCubeDistanceMap() *CubeDistanceMap {
-	return &CubeDistanceMap{}
-}
-
-// PlayerDistanceMap はプレイヤーからの距離の地図を保持するシングルトン
-type PlayerDistanceMap struct {
-	DistanceMap
-}
-
-// NewPlayerDistanceMap は未構築の空の地図を作る
-func NewPlayerDistanceMap() *PlayerDistanceMap {
-	return &PlayerDistanceMap{}
+// NewRaidDistanceMap は未構築の空の地図を作る
+func NewRaidDistanceMap() *RaidDistanceMap {
+	return &RaidDistanceMap{}
 }
 
 // Reset は寸法を width と height にし、全てのマスを重み1の通れるマスに戻す。配列は使い回す

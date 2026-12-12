@@ -244,6 +244,7 @@ func runTurnEndSystems(world w.World) error {
 		&ConditionSystem{},
 		&FireSystem{},
 		&WhileOnChargeSystem{},
+		&CubeControlsSystem{},
 		&DeployedFuelSystem{},
 		&EnemySpawnerSystem{},
 		&RaidSystem{},

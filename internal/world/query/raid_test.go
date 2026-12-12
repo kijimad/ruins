@@ -166,25 +166,17 @@ func TestRaidTargets(t *testing.T) {
 		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 
-	t.Run("キューブは畳んでいても的にする", func(t *testing.T) {
+	t.Run("キューブがあってもプレイヤーを的にする", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnCube(world, at(10, 10))
 		require.NoError(t, err)
-		assert.Equal(t, []consts.Coord[consts.Tile]{at(10, 10)}, query.RaidTargets(world))
-	})
-
-	t.Run("キューブが無ければプレイヤーを的にする", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
-		require.NoError(t, err)
 		assert.Equal(t, []consts.Coord[consts.Tile]{at(5, 5)}, query.RaidTargets(world))
 	})
 
-	t.Run("どちらも無ければ空", func(t *testing.T) {
+	t.Run("プレイヤーがいなければ空", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		assert.Empty(t, query.RaidTargets(world))

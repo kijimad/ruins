@@ -1,0 +1,169 @@
+package activity
+
+import (
+	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
+	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/mlange-42/ark/ecs"
+)
+
+// DriveBehavior は運転しているキューブを1歩動かすか、その場で90度向き直る。向き直りも1歩と同じ AP と燃料を使う
+type DriveBehavior struct{}
+
+// Info はBehaviorの実装
+func (db *DriveBehavior) Info() Info {
+	return Info{
+		Name:            "Drive",
+		Description:     "Drive the cube one tile",
+		Interruptible:   false,
+		Resumable:       false,
+		ActionPointCost: consts.StandardActionCost,
+		TotalRequiredAP: 0,
+	}
+}
+
+// Name はBehaviorの実装
+func (db *DriveBehavior) Name() gc.BehaviorName {
+	return gc.BehaviorDrive
+}
+
+// NewDriveActivity は矢印の入力 input を運転の1手に組む。斜めなら ok=false
+func NewDriveActivity(world w.World, cube ecs.Entity, input gc.Direction) (*gc.Activity, bool) {
+	params, ok := driveParamsFor(world, cube, input)
+	if !ok {
+		return nil, false
+	}
+	comp := NewActivity(gc.BehaviorDrive, 0)
+	comp.Params = params
+	return comp, true
+}
+
+// driveParamsFor は矢印の入力を、車体から見た前後の1歩か左右への90度の向き直りに写す
+func driveParamsFor(world w.World, cube ecs.Entity, input gc.Direction) (*gc.DriveParams, bool) {
+	f := query.CubeFacing(world, cube)
+	switch input {
+	case gc.DirectionUp:
+		return &gc.DriveParams{Cube: cube, Dir: f}, true
+	case gc.DirectionDown:
+		return &gc.DriveParams{Cube: cube, Dir: consts.Coord[consts.Tile]{X: -f.X, Y: -f.Y}}, true
+	case gc.DirectionLeft:
+		return &gc.DriveParams{Cube: cube, Dir: consts.Coord[consts.Tile]{X: f.Y, Y: -f.X}, Turn: true}, true
+	case gc.DirectionRight:
+		return &gc.DriveParams{Cube: cube, Dir: consts.Coord[consts.Tile]{X: -f.Y, Y: f.X}, Turn: true}, true
+	case gc.DirectionNone, gc.DirectionUpLeft, gc.DirectionUpRight, gc.DirectionDownLeft, gc.DirectionDownRight:
+		return nil, false
+	}
+	return nil, false
+}
+
+// Validate はBehaviorの実装
+func (db *DriveBehavior) Validate(comp *gc.Activity, _ ecs.Entity, world w.World) error {
+	p, ok := comp.Params.(*gc.DriveParams)
+	if !ok {
+		return ErrParamsTypeMismatch
+	}
+	_, err := checkDrive(world, p)
+	return err
+}
+
+// Start はBehaviorの実装
+func (db *DriveBehavior) Start(_ *gc.Activity, _ ecs.Entity, _ w.World) error {
+	return nil
+}
+
+// DoTurn はBehaviorの実装
+func (db *DriveBehavior) DoTurn(comp *gc.Activity, _ ecs.Entity, world w.World) error {
+	p, ok := comp.Params.(*gc.DriveParams)
+	if !ok {
+		return ErrParamsTypeMismatch
+	}
+	var moved bool
+	if p.Turn {
+		moved = turnDrivenCube(world, p.Cube, p.Dir)
+	} else {
+		moved = driveCube(world, p.Cube, p.Dir)
+	}
+	if !moved {
+		return ErrMoveTargetInvalid
+	}
+	Complete(comp)
+	return nil
+}
+
+// Finish はBehaviorの実装
+func (db *DriveBehavior) Finish(_ *gc.Activity, _ ecs.Entity, _ w.World) error {
+	return nil
+}
+
+// Canceled はBehaviorの実装
+func (db *DriveBehavior) Canceled(_ *gc.Activity, _ ecs.Entity, _ w.World) error {
+	return nil
+}
+
+// checkDrive は運転の1手ができるかを確かめ、払う燃料を返す。塞がっているときと燃料が足りないときは UserError を返す。
+// 運転はプレイヤーを車体と同じだけ動かすので、操縦盤から外れていれば検査していないマスへ移さないよう動かさない
+func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
+	if !world.ECS.Alive(p.Cube) || !world.Components.Cube.Has(p.Cube) || world.Components.Deployed.Has(p.Cube) {
+		return 0, ErrMoveTargetInvalid
+	}
+	if !query.PlayerOnCubeControls(world, p.Cube) {
+		return 0, ErrMoveTargetInvalid
+	}
+	tiles := query.BodyTiles(world, p.Cube)
+	dir := p.Dir
+	if p.Turn {
+		tiles = query.TurnSweep(world, p.Cube, p.Dir)
+		dir = consts.Coord[consts.Tile]{}
+	}
+	if !query.BodySpaceFree(world, p.Cube, tiles, dir) {
+		return 0, &UserError{Msg: query.T(world, "The cube cannot move that way.")}
+	}
+	cost := query.DriveFuelCost(query.CubeWeight(world, p.Cube))
+	if query.CubeFuelTotal(world, p.Cube) < cost {
+		return 0, &UserError{Msg: query.T(world, "The cube is out of fuel.")}
+	}
+	return cost, nil
+}
+
+// driveCube は運転しているキューブと車体の設備とプレイヤーを1歩 dir へ動かす。動けなければ false を返す
+func driveCube(world w.World, cube ecs.Entity, dir consts.Coord[consts.Tile]) bool {
+	cost, err := checkDrive(world, &gc.DriveParams{Cube: cube, Dir: dir})
+	if err != nil {
+		return false
+	}
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return false
+	}
+	if !lifecycle.ConsumeCubeFuel(world, cube, cost) {
+		return false
+	}
+	grid := world.Components.GridElement.Get(player)
+	old := grid.Coord
+	grid.Coord = old.Add(dir)
+	query.UpdateCharacterPositionInIndex(world, player, old, grid.Coord)
+	lifecycle.ShiftCube(world, cube, dir)
+	return true
+}
+
+// turnDrivenCube は運転しているキューブを、操縦盤を中心に向き to へ90度向き直らせる。回る途中か回った先が塞がって
+// いれば、または燃料が足りなければ回らず false を返す
+func turnDrivenCube(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) bool {
+	cost, err := checkDrive(world, &gc.DriveParams{Cube: cube, Dir: to, Turn: true})
+	if err != nil || !lifecycle.ConsumeCubeFuel(world, cube, cost) {
+		return false
+	}
+	lifecycle.TurnCube(world, cube, to)
+	return true
+}
+
+// bodyPassCost は cube の車体のマスのうち、一番大きい移動コストを返す
+func bodyPassCost(world w.World, cube ecs.Entity) int {
+	most := 0
+	for _, t := range query.BodyTiles(world, cube) {
+		most = max(most, query.PassCostAt(world, t))
+	}
+	return most
+}

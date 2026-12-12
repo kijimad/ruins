@@ -30,7 +30,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		world.Components.GridElement.Add(door, &gc.GridElement{Coord: at(2, 0)})
 
 		m := &gc.DistanceMap{}
-		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)}, cubeRule)
+		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)})
 		d, ok := m.Dist(at(3, 0))
 		require.True(t, ok)
 		assert.Equal(t, int32(1+gc.DistanceMapObstacleCost+1), d, "扉を壊して抜ける")
@@ -52,7 +52,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		world.Components.GridElement.Add(hedge, &gc.GridElement{Coord: at(1, 0)})
 
 		m := &gc.DistanceMap{}
-		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)}, cubeRule)
+		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)})
 		d, ok := m.Dist(at(2, 0))
 		require.True(t, ok)
 		assert.Equal(t, int32(gc.DistanceMapObstacleCost+1), d, "生け垣を壊して抜ける")
@@ -72,7 +72,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		world.Components.GridElement.Add(fence, &gc.GridElement{Coord: at(1, 0)})
 
 		m := &gc.DistanceMap{}
-		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)}, cubeRule)
+		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)})
 		_, ok := m.Dist(at(1, 0))
 		assert.False(t, ok, "金網のマスは道に入らない")
 		d, ok := m.Dist(at(2, 0))
@@ -94,7 +94,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		world.Components.GridElement.Add(spawner, &gc.GridElement{Coord: at(1, 0)})
 
 		m := &gc.DistanceMap{}
-		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)}, cubeRule)
+		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)})
 		_, ok := m.Dist(at(1, 0))
 		assert.False(t, ok, "スポナーのマスは道に入らない")
 		d, ok := m.Dist(at(2, 0))
@@ -118,7 +118,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		si.Characters = map[gc.GridElement]ecs.Entity{{Coord: at(1, 0)}: ally, {Coord: at(1, 1)}: beast, {Coord: at(0, 1)}: enemy}
 
 		m := &gc.DistanceMap{}
-		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)}, cubeRule)
+		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)})
 		dAlly, _ := m.Dist(at(1, 0))
 		dBeast, _ := m.Dist(at(1, 1))
 		dEnemy, _ := m.Dist(at(0, 1))
@@ -126,15 +126,15 @@ func TestBuildDistanceMap(t *testing.T) {
 	})
 }
 
-func TestGetCubeDistanceMap_引いたときに作り無効化で捨てる(t *testing.T) {
+func TestGetRaidDistanceMap_引いたときに作り無効化で捨てる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	m := GetSingleton[gc.CubeDistanceMap](world, world.Components.CubeDistanceMap)
+	m := GetSingleton[gc.RaidDistanceMap](world, world.Components.RaidDistanceMap)
 	require.False(t, m.Built, "前提: 作られる前")
 
-	assert.Same(t, &m.DistanceMap, GetCubeDistanceMap(world))
+	assert.Same(t, &m.DistanceMap, GetRaidDistanceMap(world))
 	assert.True(t, m.Built, "引いたときに作る")
-	InvalidateDistanceMaps(world)
+	InvalidateRaidDistanceMap(world)
 	assert.False(t, m.Built, "無効化で捨てる")
 }
 
@@ -153,85 +153,9 @@ func BenchmarkBuildDistanceMap(b *testing.B) {
 	}
 	targets := []consts.Coord[consts.Tile]{{X: size / 2, Y: size / 2}}
 	m := &gc.DistanceMap{}
-	buildDistanceMap(world, m, targets, cubeRule)
+	buildDistanceMap(world, m, targets)
 	b.ResetTimer()
 	for b.Loop() {
-		buildDistanceMap(world, m, targets, cubeRule)
+		buildDistanceMap(world, m, targets)
 	}
-}
-
-func TestGetPlayerDistanceMap(t *testing.T) {
-	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
-	}
-
-	t.Run("プレイヤーを的にし、HPを持つ置物は通れず、味方のマスは重い", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		player := world.ECS.NewEntity()
-		world.Components.Player.Add(player, &gc.Player{})
-		world.Components.GridElement.Add(player, &gc.GridElement{Coord: at(0, 0)})
-		ally := world.ECS.NewEntity()
-		world.Components.FactionAlly.Add(ally, &gc.FactionAlly{})
-		si := GetSpatialIndex(world)
-		si.Built, si.MapWidth, si.MapHeight = true, 5, 1
-		si.Blocked = map[gc.GridElement]bool{{Coord: at(3, 0)}: true}
-		si.Characters = map[gc.GridElement]ecs.Entity{{Coord: at(1, 0)}: ally}
-		door := world.ECS.NewEntity()
-		world.Components.Prop.Add(door, &gc.Prop{})
-		world.Components.HP.Add(door, &gc.HP{})
-		world.Components.GridElement.Add(door, &gc.GridElement{Coord: at(3, 0)})
-
-		m := GetPlayerDistanceMap(world)
-
-		dists := make([]int32, 5)
-		for x := range dists {
-			d, ok := m.Dist(at(x, 0))
-			if !ok {
-				d = -1
-			}
-			dists[x] = d
-		}
-		assert.Equal(t, []int32{0, gc.DistanceMapObstacleCost, gc.DistanceMapObstacleCost + 1, -1, -1}, dists, "味方のマスは重く、扉を壊さないので向こう側へは届かない")
-		costs := map[int32]bool{}
-		for _, c := range m.Cost {
-			costs[c] = true
-		}
-		assert.Equal(t, map[int32]bool{0: true, 1: true, gc.DistanceMapObstacleCost: true}, costs, "重みは Spread の輪の前提の3つに閉じる")
-	})
-
-	t.Run("展開したキューブのマスはついて行く地図では通れず、襲撃の地図では重み1", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		cube := world.ECS.NewEntity()
-		world.Components.FactionAlly.Add(cube, &gc.FactionAlly{})
-		world.Components.Deployed.Add(cube, &gc.Deployed{})
-		si := GetSpatialIndex(world)
-		si.Built, si.MapWidth, si.MapHeight = true, 2, 1
-		si.Blocked = map[gc.GridElement]bool{}
-		si.Characters = map[gc.GridElement]ecs.Entity{{Coord: at(1, 0)}: cube}
-
-		rules := []distanceRule{playerRule, cubeRule}
-		costs := make([]int32, 0, len(rules))
-		for _, rule := range rules {
-			m := &gc.DistanceMap{}
-			buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)}, rule)
-			costs = append(costs, m.Cost[m.Index(at(1, 0))])
-		}
-		assert.Equal(t, []int32{0, 1}, costs)
-	})
-
-	t.Run("無効化で両方の地図を捨てる", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		GetPlayerDistanceMap(world)
-		GetCubeDistanceMap(world)
-
-		InvalidateDistanceMaps(world)
-
-		player := GetSingleton[gc.PlayerDistanceMap](world, world.Components.PlayerDistanceMap)
-		cube := GetSingleton[gc.CubeDistanceMap](world, world.Components.CubeDistanceMap)
-		assert.Equal(t, []bool{false, false}, []bool{player.Built, cube.Built})
-	})
 }

@@ -145,21 +145,21 @@ func TestNewItemSpec_キューブモジュールの範囲が設定される(t *t
 
 	str := `
 [[Items]]
-Name = "範囲モジュール"
-id = "範囲モジュール"
-Description = "縦横一律に広げる"
+Name = "燃料モジュール"
+id = "燃料モジュール"
+Description = "燃料タンクを広げる"
 
 [Items.CubeModule]
-RangeBonus = 2
+FuelCapacityBonus = 1500
 `
 	raws, err := DecodeRaws(str)
 	require.NoError(t, err)
 
-	spec, err := NewItemSpec(raws, "範囲モジュール")
+	spec, err := NewItemSpec(raws, "燃料モジュール")
 	require.NoError(t, err)
 
 	require.NotNil(t, spec.CubeModule)
-	assert.Equal(t, consts.Tile(2), spec.CubeModule.RangeBonus)
+	assert.Equal(t, consts.Heat(1500), spec.CubeModule.FuelCapacityBonus)
 }
 
 func TestNewItemSpec_装着収納設備が設定される(t *testing.T) {

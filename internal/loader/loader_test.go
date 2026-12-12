@@ -185,10 +185,7 @@ func TestLoadSpriteSheetFromAseprite(t *testing.T) {
 
 // externallyReferencedSprites は raw に spriteKey 登録されないが、Go コードや scene 状態が
 // 名前で参照する正当なスプライト。孤児検査から除外する。
-var externallyReferencedSprites = []string{
-	// キューブは SpawnCube がコードで組み、浮いて揺れる4コマを名前で並べる
-	"cube_float_0", "cube_float_1", "cube_float_2", "cube_float_3",
-}
+var externallyReferencedSprites = []string{}
 
 // knownOrphanSprites は raw からも Go からも参照されない既存スプライトの逃げ道。
 // やむを得ず孤児化したものだけをここに載せ、原則は空を保つ。

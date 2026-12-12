@@ -1737,7 +1737,7 @@
     "duration": 100
    },
    {
-    "filename": "cube_float_0_",
+    "filename": "cube_control_panel_",
     "frame": { "x": 224, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1746,7 +1746,7 @@
     "duration": 100
    },
    {
-    "filename": "cube_float_1_",
+    "filename": "cube_float_0_",
     "frame": { "x": 256, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
@@ -1755,17 +1755,8 @@
     "duration": 100
    },
    {
-    "filename": "cube_float_2_",
+    "filename": "cube_frame_",
     "frame": { "x": 288, "y": 512, "w": 32, "h": 32 },
-    "rotated": false,
-    "trimmed": false,
-    "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },
-    "sourceSize": { "w": 32, "h": 32 },
-    "duration": 100
-   },
-   {
-    "filename": "cube_float_3_",
-    "frame": { "x": 256, "y": 512, "w": 32, "h": 32 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 32 },

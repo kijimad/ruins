@@ -43,6 +43,9 @@ func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger const
 	inRect := func(c consts.Coord[consts.Tile]) bool {
 		return c.X >= ox && c.X < ox+width && c.Y >= oy && c.Y < oy+height
 	}
+	if query.CubeBodyOverlapsRect(world, ox, oy, width, height) {
+		return fmt.Errorf("facility %q at %d,%d: %w", fac, ox, oy, errFacilityOverPlayer)
+	}
 	var toRemove []ecs.Entity
 	q := query.ActiveFilter1[gc.GridElement](world).Query()
 	for q.Next() {
@@ -50,7 +53,7 @@ func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger const
 		if !inRect(world.Components.GridElement.Get(e).Coord) || world.Components.Tile.Has(e) {
 			continue
 		}
-		if world.Components.Player.Has(e) || world.Components.Cube.Has(e) {
+		if world.Components.Player.Has(e) {
 			q.Close()
 			return fmt.Errorf("facility %q at %d,%d: %w", fac, ox, oy, errFacilityOverPlayer)
 		}
@@ -72,7 +75,7 @@ func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger const
 	RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: ox - 1, Y: oy - 1}, consts.Coord[consts.Tile]{X: ox + width + 1, Y: oy + height + 1})
 	stage.Bind(world, gc.NewOverworldStage())
 	query.InvalidateSpatialIndex(world)
-	query.InvalidateDistanceMaps(world)
+	query.InvalidateRaidDistanceMap(world)
 	query.GetVisionState(world).RequestUpdate()
 	return nil
 }

@@ -35,27 +35,18 @@ const (
 	MinorActionCost = 50
 	// DefaultPlayerMoves はプレイヤーの初期移動ポイント
 	DefaultPlayerMoves = 100
-	// FollowFuelBase は空のキューブが1歩随伴するのに要する基準燃料ポイント。何も積んでいなくても
-	// 随伴は燃料を食う決断になるようにする。燃料値の単位は火への給油 FeedFuel と共通
-	FollowFuelBase = 5
-	// FollowFuelPerKg はキューブ収納の総重量1kgあたりに加算する随伴燃料。総重量に比例して燃費が悪化する
-	FollowFuelPerKg = 1
+	// DriveFuelBase は空のキューブを1歩運転するのに要する燃料ポイント。単位は火への給油 FeedFuel と共通
+	DriveFuelBase = 5
+	// DriveFuelKgPerPoint は運転の燃料を1ポイント足す総重量の kg 数
+	DriveFuelKgPerPoint = 10
 	// CubeWeightCapacityKg はキューブ収納の重量容量。kg 単位。spawn とバランス導出で共有する
 	CubeWeightCapacityKg = 500
 	// CubeFuelCapacityBase はモジュールを装着していないキューブの燃料タンクの容量
 	CubeFuelCapacityBase Heat = 3000
 )
 
-// ========== キューブ展開 ==========
-
-// CubeDeployBaseRange はモジュール未装着時の展開野営の縦横別の半径を返す。X が東西、Y が南北。
-// Coord は struct で const にできず var は書き換え可能なので、関数で返して不変にする。
-func CubeDeployBaseRange() Coord[Tile] {
-	return Coord[Tile]{X: 2, Y: 2}
-}
-
 // CubeModuleSlots はキューブに装着できるモジュールの上限。装備のスロットと同様に、装着中と空きを
-// この数だけメニューに並べる。強化の頭打ちを可視化し、際限ない範囲拡張を防ぐ
+// この数だけメニューに並べる。強化の頭打ちを可視化する
 const CubeModuleSlots = 4
 
 // ========== ゲーム定数 ==========

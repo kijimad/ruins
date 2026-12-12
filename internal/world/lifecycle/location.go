@@ -202,10 +202,6 @@ func clearLocation(world w.World, entity ecs.Entity) {
 		owner := world.Components.LocationInStorage.Get(entity).Owner
 		EnsureMarker(world, world.Components.WeightDirty, owner, &gc.WeightDirty{})
 	}
-	if world.Components.LocationStowed.Has(entity) {
-		owner := world.Components.LocationStowed.Get(entity).Owner
-		EnsureMarker(world, world.Components.WeightDirty, owner, &gc.WeightDirty{})
-	}
 	if world.Components.LocationInstalled.Has(entity) {
 		owner := world.Components.LocationInstalled.Get(entity).Owner
 		EnsureMarker(world, world.Components.StatsChanged, owner, &gc.StatsChanged{})
@@ -216,7 +212,6 @@ func clearLocation(world w.World, entity ecs.Entity) {
 	ensureRemoved(world.Components.LocationEquipped, entity)
 	ensureRemoved(world.Components.LocationOnField, entity)
 	ensureRemoved(world.Components.LocationInStorage, entity)
-	ensureRemoved(world.Components.LocationStowed, entity)
 	ensureRemoved(world.Components.LocationInstalled, entity)
 }
 
@@ -226,15 +221,6 @@ func MoveToInstalled(world w.World, entity ecs.Entity, cube ecs.Entity, slot int
 	world.Components.LocationInstalled.Add(entity, &gc.LocationInstalled{Owner: cube, Slot: slot})
 	ensureRemoved(world.Components.GridElement, entity)
 	EnsureMarker(world, world.Components.StatsChanged, cube, &gc.StatsChanged{})
-	EnsureMarker(world, world.Components.WeightDirty, cube, &gc.WeightDirty{})
-}
-
-// MoveToStowed はアイテムをキューブへ畳み込む。他ロケーションと排他になるよう clearLocation してから
-// LocationStowed を付ける。offset はキューブからの相対位置で、展開時に同じ配置へ戻すために持つ。
-func MoveToStowed(world w.World, entity ecs.Entity, cube ecs.Entity, offset consts.Coord[consts.Tile]) {
-	clearLocation(world, entity)
-	world.Components.LocationStowed.Add(entity, &gc.LocationStowed{Owner: cube, Offset: offset})
-	ensureRemoved(world.Components.GridElement, entity)
 	EnsureMarker(world, world.Components.WeightDirty, cube, &gc.WeightDirty{})
 }
 
@@ -292,7 +278,7 @@ func RemoveItem(world w.World, item ecs.Entity) {
 }
 
 // RemoveOwnedEntities は owners のいずれかが所有する、座標を持たないロケーションの実体を削除する。
-// 収納在庫 LocationInStorage・畳んだ貨物 LocationStowed・装着モジュール LocationInstalled はどれも
+// 収納在庫 LocationInStorage と装着モジュール LocationInstalled はどちらも
 // GridElement を持たず、座標カリングやステージ束縛の走査に載らない。所有者を消すときに一緒に消さないと、
 // 死んだ所有者を指す孤児として world に残り serde で蓄積する。反復中の削除を避け、収集してから削除する。
 func RemoveOwnedEntities(world w.World, owners []ecs.Entity) {
@@ -309,13 +295,6 @@ func RemoveOwnedEntities(world w.World, owners []ecs.Entity) {
 	for qs.Next() {
 		e := qs.Entity()
 		if ownerSet[world.Components.LocationInStorage.Get(e).Owner] {
-			toRemove = append(toRemove, e)
-		}
-	}
-	qw := ecs.NewFilter1[gc.LocationStowed](world.ECS).Query()
-	for qw.Next() {
-		e := qw.Entity()
-		if ownerSet[world.Components.LocationStowed.Get(e).Owner] {
 			toRemove = append(toRemove, e)
 		}
 	}

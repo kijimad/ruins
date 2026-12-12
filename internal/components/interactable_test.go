@@ -22,8 +22,7 @@ func TestInteractionKind_Config(t *testing.T) {
 		{InteractionItem, ActivationRangeSameTile, ActivationWayManual},
 		{InteractionPortalNext, ActivationRangeSameTile, ActivationWayManual},
 		{InteractionStorage, ActivationRangeAdjacent, ActivationWayManual},
-		{InteractionOpenCubeMenu, ActivationRangeAdjacent, ActivationWayManual},
-		{InteractionSwap, ActivationRangeAdjacent, ActivationWayOnCollision},
+		{InteractionOpenCubeMenu, ActivationRangeSameOrAdjacent, ActivationWayManual},
 	}
 
 	for _, tt := range tests {

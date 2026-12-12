@@ -16,7 +16,7 @@ func TestDrawFacilityGrid_描画命令(t *testing.T) {
 		Cols: 2,
 		Rows: 2,
 		Cells: []FacilityCell{
-			{Kind: FacilityCellCube}, {Kind: FacilityCellEmpty},
+			{Kind: FacilityCellEmpty}, {Kind: FacilityCellEmpty},
 			{Kind: FacilityCellUsed}, {Kind: FacilityCellBlocked},
 		},
 		CursorCol: 1,

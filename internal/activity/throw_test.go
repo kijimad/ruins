@@ -340,19 +340,6 @@ func TestExplode(t *testing.T) {
 		require.NoError(t, explode(world, player, player, attack, "test"))
 		assert.Equal(t, exp, world.Components.Skills.Get(player).Get("throw").Exp.Current)
 	})
-	t.Run("キューブだけを傷つけてもスキルは伸びない", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
-		require.NoError(t, err)
-		cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 13, Y: 10})
-		require.NoError(t, err)
-		exp := world.Components.Skills.Get(player).Get("throw").Exp.Current
-
-		attack := gc.ThrowAttack{Damage: 5, Blast: &gc.Blast{Radius: 1}}
-		require.NoError(t, explode(world, player, cube, attack, "test"))
-		assert.Equal(t, exp, world.Components.Skills.Get(player).Get("throw").Exp.Current)
-	})
 	t.Run("爆風で倒れた者には不調を付けない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
@@ -639,4 +626,17 @@ func TestExplode_閃光弾は半径2までの者の目を本人も含めてく�
 		return world.Components.HealthStatus.Get(e).Parts[gc.BodyPartHead].GetCondition(daze) != nil
 	}
 	assert.Equal(t, []bool{true, true, false}, []bool{dazed(player), dazed(target), dazed(far)})
+}
+
+func TestBlastVictims_キューブと車体の設備は巻き込まない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+
+	assert.Equal(t, []ecs.Entity{player}, blastVictims(world, center, 2), "耐久を持たないので爆発で壊れない")
 }

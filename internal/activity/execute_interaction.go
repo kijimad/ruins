@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/gameaction"
@@ -41,6 +42,13 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 		return nil, fmt.Errorf("invalid ActivationWay: %w", err)
 	}
 
+	// 運転している間は操縦盤のほかの設備を使わない。隣に停めた別のキューブの操縦盤も、そこから設備を変えられるので使わせない
+	if driven, driving := query.DrivenCube(world); driving && world.Components.Deployable.Has(target) && world.Components.Prop.Has(target) && !isSeatOf(world, target, driven) {
+		msg := query.T(world, "You cannot use facilities while driving.")
+		gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
+		return &ActionResult{Success: false, State: gc.ActivityStateCanceled, Message: msg}, nil
+	}
+
 	switch interaction {
 	case gc.InteractionPortalNext:
 		// 共存方式の下り。同一 State 内 swapTo で現階を退避し、再訪で復元できる
@@ -60,13 +68,15 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 	case gc.InteractionMelee:
 		return executeMelee(actor, target, world)
 	case gc.InteractionOpenCubeMenu:
-		return executePortal(world, gc.OpenCubeMenuEvent(target), "cube menu state change request error", "opened cube menu")
+		cube, ok := query.FacilityCube(world, target)
+		if !ok {
+			return nil, fmt.Errorf("controls is not on a cube body")
+		}
+		return executePortal(world, gc.OpenCubeMenuEvent(cube), "cube menu state change request error", "opened cube menu")
 	case gc.InteractionIgnite:
 		return executeIgnite(actor, target, world)
 	case gc.InteractionFeedFuel:
 		return executeFeedFuel(target, world)
-	case gc.InteractionSwap:
-		return Execute(NewSwapActivity(target), actor, world)
 	}
 	// default を置かず exhaustive に全種別を強制する。未知入力は raw/save 由来でありうるので
 	// panic せず error で loud に落とす
@@ -90,6 +100,10 @@ func executeDungeonEnter(target ecs.Entity, world w.World) (*ActionResult, error
 		return nil, errNoDungeonDestination
 	}
 	defName := world.Components.DungeonEntrance.Get(target).DefinitionName
+	// 地上を離れる前に運転しているキューブを停める。離れている間は手番が回らず、戻った直後に停める前に帯がずれうる
+	if cube, ok := query.DrivenCube(world); ok {
+		lifecycle.StopDriving(world, cube)
+	}
 	if err := lifecycle.RequestStateChange(world, gc.WarpDungeonEnterEvent(defName)); err != nil {
 		return nil, fmt.Errorf("dungeon entry state change request error: %w", err)
 	}
@@ -210,4 +224,10 @@ func executeStorage(actor, storageEntity ecs.Entity, world w.World) (*ActionResu
 
 func executeMelee(actor ecs.Entity, target ecs.Entity, world w.World) (*ActionResult, error) {
 	return Execute(NewMeleeActivity(target), actor, world)
+}
+
+// isSeatOf は facility が cube の操縦盤かを返す
+func isSeatOf(world w.World, facility, cube ecs.Entity) bool {
+	seat, ok := query.CubeControlsOf(world, cube)
+	return ok && seat == facility
 }

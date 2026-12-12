@@ -143,25 +143,6 @@ func TestPerishRate_収納の中の物は収納のマスの気温で決まる(t 
 	assert.InDelta(t, query.PerishRateAt(temp), rate, 1e-9)
 }
 
-func TestPerishRate_キューブに畳んだ収納の中の物はキューブのマスの気温で決まる(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 8, Y: 8})
-	require.NoError(t, err)
-	crate, err := lifecycle.SpawnProp(world, "crate", 6, 4)
-	require.NoError(t, err)
-	bread, err := lifecycle.SpawnStorageItem(world, "bread", 1, crate)
-	require.NoError(t, err)
-	lifecycle.MoveToStowed(world, crate, cube, consts.Coord[consts.Tile]{X: 1, Y: 0})
-	temp, err := query.AmbientTemperatureAt(world, 8, 8)
-	require.NoError(t, err)
-
-	rate, ok := query.PerishRate(world, bread)
-
-	require.True(t, ok)
-	assert.InDelta(t, query.PerishRateAt(temp), rate, 1e-9)
-}
-
 func TestPerishRate_ダンジョンが無ければ気温が決まらない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

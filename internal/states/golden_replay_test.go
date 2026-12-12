@@ -63,6 +63,31 @@ func overworldAtTurn(turns consts.Turn) func(world w.World) ([]es.State[w.World]
 	}
 }
 
+// drivingOverworldState は地上を始めた直後に、プレイヤーを操縦盤に乗せて運転を始める
+type drivingOverworldState struct {
+	*gs.DungeonState
+}
+
+// OnStart は地上を始めてから、運転を始める
+func (s drivingOverworldState) OnStart(world w.World) error {
+	if err := s.DungeonState.OnStart(world); err != nil {
+		return err
+	}
+	cube, ok := query.ActiveCube(world)
+	if !ok {
+		return fmt.Errorf("no cube")
+	}
+	seat, ok := query.CubeControlsOf(world, cube)
+	if !ok {
+		return fmt.Errorf("no controls")
+	}
+	if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(seat).Coord); err != nil {
+		return err
+	}
+	lifecycle.StartDriving(world, cube)
+	return nil
+}
+
 // remainsOverworldState は地上を始めた直後に、プレイヤーの左右の土の地面へ跡を置く。開始地点の墜落現場の
 // 窪みは土でなく雪が積もらないので、絵の外の土のマスに置く
 type remainsOverworldState struct {
@@ -662,6 +687,23 @@ var goldenCases = []struct {
 			return []es.State[w.World]{remainsOverworldState{ds}}, nil
 		},
 		steps: []replayStep{{shot: true}},
+	},
+	// Overworld_DriveTurn は Overworld_2_Day でキューブを運転し、東へ向き直った後を撮る。車体の枠と設備は操縦盤を中心に
+	// 回ったマスへ移る
+	{
+		name: "Overworld_DriveTurn",
+		build: func(world w.World) ([]es.State[w.World], error) {
+			states, err := overworldAtTurn(625)(world)
+			if err != nil {
+				return nil, err
+			}
+			ds, ok := states[0].(*gs.DungeonState)
+			if !ok {
+				return nil, fmt.Errorf("unexpected state type %T", states[0])
+			}
+			return []es.State[w.World]{drivingOverworldState{ds}}, nil
+		},
+		steps: []replayStep{{action: gs.ActionMoveEast, shot: true}},
 	},
 	// Overworld_Indoor は昼に建物の中に立つ画面を撮る。屋根の下は日照を減らして受け、屋外より暗い
 	{

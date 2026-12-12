@@ -11,38 +11,6 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// CanMoveTo は指定位置に移動可能かチェックする。
-// fromは移動元の座標で、斜め移動時の壁すり抜け防止に使用する
-func CanMoveTo(world w.World, to, from consts.Coord[consts.Tile], _ ecs.Entity) bool {
-	si := query.GetSpatialIndex(world)
-	if si == nil {
-		return false
-	}
-
-	if to.X < 0 || to.Y < 0 || to.X >= si.MapWidth || to.Y >= si.MapHeight {
-		return false
-	}
-
-	// 斜め移動の場合、隣接する直交2方向が両方ブロックされていれば通行不可
-	d := to.Sub(from)
-	if d.X != 0 && d.Y != 0 {
-		if si.IsBlocked(from.Add(consts.Coord[consts.Tile]{X: d.X})) && si.IsBlocked(from.Add(consts.Coord[consts.Tile]{Y: d.Y})) {
-			return false
-		}
-	}
-
-	if si.IsBlocked(to) {
-		return false
-	}
-
-	// キャラクターがいるタイルへは移動できない
-	if _, ok := si.CharacterAt(to); ok {
-		return false
-	}
-
-	return true
-}
-
 // MoveBehavior はBehaviorの実装
 type MoveBehavior struct{}
 
@@ -85,7 +53,7 @@ func (mb *MoveBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.Wo
 		return fmt.Errorf("GridElement not found on moving actor")
 	}
 	gridElement := world.Components.GridElement.Get(actor)
-	if !CanMoveTo(world, p.Destination.Coord, gridElement.Coord, actor) {
+	if !query.CanMoveTo(world, p.Destination.Coord, gridElement.Coord, actor) {
 		return fmt.Errorf("destination is not movable")
 	}
 
@@ -126,7 +94,7 @@ func (mb *MoveBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Worl
 	grid := gridElement
 	to := p.Destination.Coord
 	from := grid.Coord
-	if !CanMoveTo(world, to, from, actor) {
+	if !query.CanMoveTo(world, to, from, actor) {
 		return ErrMoveTargetInvalid
 	}
 

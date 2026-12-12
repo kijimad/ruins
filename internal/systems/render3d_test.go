@@ -164,101 +164,46 @@ func TestSortQuadsByDepth_奥行き同値はdepthの大きい方を手前にす�
 	assert.Equal(t, 3, reversed[1].depth)
 }
 
-// TestDeployFieldArea は展開野営のタイル集合を投影・描画から切り離して固定する。
-// 壁は展開時に凍結した Deployed.Range で描くので、半径 2x2 なら中心の周り 5x5=25 タイルになる。
-func TestDeployFieldArea(t *testing.T) {
+func TestCollectCubeDecks(t *testing.T) {
 	t.Parallel()
-
-	t.Run("展開中キューブは凍結範囲の矩形を返す", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		cube := world.ECS.NewEntity()
-		world.Components.GridElement.Add(cube, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
-		world.Components.Deployed.Add(cube, &gc.Deployed{Range: consts.Coord[consts.Tile]{X: 2, Y: 2}})
-
-		area := deployFieldArea(world)
-
-		assert.Len(t, area, 25, "半径 2x2 なので 5x5 タイル")
-		assert.True(t, area[consts.Coord[consts.Tile]{X: 10, Y: 10}], "中心を含む")
-		assert.True(t, area[consts.Coord[consts.Tile]{X: 12, Y: 12}], "角(+2,+2)を含む")
-		assert.True(t, area[consts.Coord[consts.Tile]{X: 8, Y: 8}], "角(-2,-2)を含む")
-		assert.False(t, area[consts.Coord[consts.Tile]{X: 13, Y: 10}], "範囲外(+3,0)は含まない")
-	})
-
-	t.Run("展開していないキューブは空を返す", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		cube := world.ECS.NewEntity()
-		world.Components.GridElement.Add(cube, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
-
-		assert.Empty(t, deployFieldArea(world), "Deployed が無ければ野営は無い")
-	})
-}
-
-// TestCollectDeployField は野営エリアの外周だけにレーザー壁クアッドを積むことを固定する。
-// deployFieldArea 自体は TestDeployFieldArea が固定済みなので、ここでは projector の画面内判定を
-// 通した上でクアッドが実際に積まれること、積まれた色と透明度が固定値であることを見る。
-func TestCollectDeployField(t *testing.T) {
-	t.Parallel()
-
 	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
-	// 注視点を野営の中心に合わせ、範囲内のタイルが必ず画面に掛かるようにする
 	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
+	// 枠の絵は raw の cube_frame の絵
+	deckSheet := func(world w.World) {
+		world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
+			"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"cube_frame": {Width: 32, Height: 32}}},
+		})
+	}
 
-	t.Run("展開中キューブが無ければquadsは変化しない", func(t *testing.T) {
+	t.Run("車体のマスごとに枠の絵を敷物の段で寝かせて積む", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		sys := &Render3DSystem{}
-
-		quads := sys.collectDeployField(world, nil, projector, sceneFog{})
-
-		assert.Empty(t, quads, "野営エリアが無いので何も積まない")
-	})
-
-	t.Run("展開中キューブの周囲にレーザー壁を積む", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		cube, err := lifecycle.SpawnCube(world, center)
+		deckSheet(world)
+		_, err := lifecycle.SpawnCube(world, center)
 		require.NoError(t, err)
-		require.True(t, lifecycle.DeployCube(world, cube), "野営の展開に成功する")
+
 		sys := &Render3DSystem{}
+		sys.cube.update(world)
+		quads := sys.collectCubeDecks(world, nil, projector, visible)
 
-		quads := sys.collectDeployField(world, nil, projector, sceneFog{})
-
-		require.NotEmpty(t, quads, "外周タイルにレーザー壁が積まれる")
+		require.Len(t, quads, 12, "最初の車体は幅3×長さ4")
 		for _, q := range quads {
-			assert.Equal(t, deployFieldColor, q.col, "レーザー壁は固定の青で光る")
-			assert.Equal(t, [4]float64{deployFieldAlpha, deployFieldAlpha, deployFieldAlpha, deployFieldAlpha}, q.alpha, "エネルギー幕なので半透明")
+			assert.Equal(t, rawschema.SpriteDepthRug.Rank(), q.depth)
+			assert.Equal(t, 0.0, q.p[0].Y, "地面に寝かせる")
 		}
 	})
 
-	t.Run("画面外の野営エリアは積まない", func(t *testing.T) {
+	t.Run("画面外の車体は積まない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		// 500タイルはprojectorの可視距離far=200を大きく超えるので、画面内判定で確実に落ちる
-		far := consts.Coord[consts.Tile]{X: center.X + 500, Y: center.Y + 500}
-		cube, err := lifecycle.SpawnCube(world, far)
+		deckSheet(world)
+		_, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: center.X + 500, Y: center.Y + 500})
 		require.NoError(t, err)
-		require.True(t, lifecycle.DeployCube(world, cube), "野営の展開に成功する")
+
 		sys := &Render3DSystem{}
-
-		quads := sys.collectDeployField(world, nil, projector, sceneFog{})
-
-		assert.Empty(t, quads, "画面に掛からないタイルはTileOnScreenで落ちる")
-	})
-
-	t.Run("霧の筒より外の野営エリアは積まない", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		cube, err := lifecycle.SpawnCube(world, center)
-		require.NoError(t, err)
-		require.True(t, lifecycle.DeployCube(world, cube), "野営の展開に成功する")
-		sys := &Render3DSystem{}
-		// 霧の中心を野営から20マス離し、筒の半径を4にする
-		fog := sceneFog{enabled: true, cx: float64(center.X) + 20.5, cz: float64(center.Y) + 0.5, start: 2.8, end: 4}
-
-		require.NotEmpty(t, sys.collectDeployField(world, nil, projector, sceneFog{}), "前提: 霧が無ければ積む")
-		assert.Empty(t, sys.collectDeployField(world, nil, projector, fog))
+		sys.cube.update(world)
+		assert.Empty(t, sys.collectCubeDecks(world, nil, projector, visible))
 	})
 }
 
@@ -870,4 +815,107 @@ func TestWithSelfMinBrightness(t *testing.T) {
 	for i := range want {
 		assert.InDeltaSlice(t, want[i][:], got[i][:], 1e-9)
 	}
+}
+
+func TestCubeViewUpdate_設備のマスに印を付け枠の絵を床にする(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 3, Y: 3}, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	lifecycle.TurnCube(world, cube, consts.Coord[consts.Tile]{X: 1})
+
+	var v cubeView
+	v.update(world)
+	require.Len(t, v.tiles, 12, "車体の12マスすべてに表がある")
+
+	at := func(x, y consts.Tile) bodyXform { return v.tiles[consts.Coord[consts.Tile]{X: x, Y: y}] }
+	assert.Equal(t, []bool{true, false}, []bool{at(10, 10).facility, at(8, 9).facility}, "操縦盤のマスは設備、枠だけのマスは設備でない")
+	assert.Equal(t, "cube_frame", at(8, 9).floor.SpriteKey, "床は置いた枠の絵")
+}
+
+func TestCollectBillboards_床に落とした枠のアイテムは描き置いた枠は描かない(t *testing.T) {
+	t.Parallel()
+	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
+	world := testutil.InitTestWorld(t)
+	world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
+		"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"cube_frame": {Width: 32, Height: 32}}},
+	})
+	_, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnFieldItem(world, "cube_frame", center.X+3, center.Y, 1)
+	require.NoError(t, err)
+
+	sys := &Render3DSystem{}
+	sys.cube.update(world)
+	quads := sys.collectBillboards(world, nil, projector, visible, nil, nil, nil, nil)
+
+	require.Len(t, quads, 1, "絵があるのは枠だけ。車体の12枚の枠は甲板で描き、落とした1枚だけ積む")
+	assert.Greater(t, quads[0].p[0].Y, 0.0, "立て板で描く")
+}
+
+func TestCubeViewUpdate_置いた枠の上に落とした枠があっても床は置いた枠の絵(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	at := consts.Coord[consts.Tile]{X: 8, Y: 12}
+	dropped, err := lifecycle.SpawnFieldItem(world, "cube_frame", at.X, at.Y, 1)
+	require.NoError(t, err)
+	world.Components.SpriteRender.Get(dropped).SpriteKey = "dropped"
+	require.True(t, query.InCubeBody(world, cube, at))
+
+	var v cubeView
+	v.update(world)
+
+	assert.Equal(t, "cube_frame", v.tiles[at].floor.SpriteKey)
+}
+
+func TestCubeView_車体と一緒に回すのは設備とその上の印だけ(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+	storageAt := consts.Coord[consts.Tile]{X: 8, Y: 13}
+	storage, ok := query.FacilityAt(world, storageAt)
+	require.True(t, ok)
+	looseAt := consts.Coord[consts.Tile]{X: 9, Y: 12}
+	loose, err := lifecycle.SpawnFieldItem(world, "bread", looseAt.X, looseAt.Y, 1)
+	require.NoError(t, err)
+
+	var v cubeView
+	v.update(world)
+
+	_, storageCarried := v.carried(world, storage, storageAt)
+	_, looseCarried := v.carried(world, loose, looseAt)
+	_, storageMarker := v.markerAt(storageAt)
+	_, looseMarker := v.markerAt(looseAt)
+	assert.Equal(t, []bool{true, false, true, false}, []bool{storageCarried, looseCarried, storageMarker, looseMarker})
+}
+
+func TestSortQuadsByDepth_段は地面と甲板と甲板の上と立つ物の順に描く(t *testing.T) {
+	t.Parallel()
+	mk := func(y, z float64, layer int) r3quad {
+		return r3quad{p: [4]render3d.Vec{render3d.At(0, 0, z), render3d.At(0, 0, z), render3d.At(0, y, z), render3d.At(0, y, z)}, layer: layer}
+	}
+	quads := []r3quad{
+		mk(1, -3, 0),
+		mk(0, -5, quadLayerOnVehicle),
+		mk(0, 9, quadLayerVehicle),
+		mk(0, 5, 0),
+	}
+	sortQuadsByDepth(quads, func(v render3d.Vec) float64 { return v.Z })
+
+	got := make([]int, len(quads))
+	for i, q := range quads {
+		got[i] = q.layer
+	}
+	assert.Equal(t, []int{quadLayerGround, quadLayerVehicle, quadLayerOnVehicle, quadLayerStanding}, got, "手前の地面も奥の立つ物より先に描く")
 }

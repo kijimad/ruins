@@ -32,12 +32,11 @@ var Registry = []Def{
 	{Field: "Abilities"},          // エンティティの能力値を保持する
 	{Field: "Ammo"},               // 弾薬アイテムの性能を保持する
 	{Field: "CubeModule"},         // キューブに装着するモジュールの性能を保持する
-	{Field: "Deployable"},         // キューブの展開空間へ装着できるアイテムであることを表す
+	{Field: "Deployable"},         // キューブの車体へ装着できるアイテムであることを表す
 	{Field: "LocationInBackpack"}, // バックパック内にあることを表す
 	{Field: "LocationEquipped"},   // 装備中であることを表す
 	{Field: "LocationOnField"},    // フィールド上にあることを表す
 	{Field: "LocationInStorage"},  // 収納内にあることを表す
-	{Field: "LocationStowed"},     // キューブに畳み込んだ貨物のロケーション。相対位置を保持し燃料タンクと排他
 	{Field: "LocationInstalled"},  // キューブに装着したモジュールのロケーション。装着先キューブを保持する
 
 	// field ================
@@ -57,7 +56,9 @@ var Registry = []Def{
 	{Field: "Decor"},           // 草や土の模様のような地面の飾りであることを示す
 	{Field: "Cube"},            // 移動拠点キューブであることを示す
 	{Field: "EnemySpawner"},    // 敵を足し続ける置物の、巣の範囲と次に足す時と次の襲撃の時を保持する
-	{Field: "Deployed"},        // キューブが展開中であることを示す。展開中は随伴しない。保存する
+	{Field: "Deployed"},        // キューブが停めてあることを示す。無いキューブは運転している。保存する
+	{Field: "CubeControls"},    // 操縦盤の設備に付く
+	{Field: "CubeFrame"},       // 車体の枠の置物に付く
 	{Field: "LightSource"},     // 光源であることを表す
 	{Field: "Charge"},          // 使って減る残量を保持する。保存する
 	{Field: "Interactable"},    // 相互作用可能であることを示す
@@ -113,17 +114,16 @@ var Registry = []Def{
 	{Field: "LastActivity"}, // 直近のアクティビティ実行結果を保持する
 
 	// singleton ================
-	{Field: "GameLog"},           // ゲームログストレージを保持するシングルトン
-	{Field: "Dungeon"},           // ダンジョン状態を保持するシングルトン
-	{Field: "TurnState"},         // ターン状態を保持するシングルトン
-	{Field: "SpatialIndex"},      // 空間インデックスを保持するシングルトン
-	{Field: "CubeDistanceMap"},   // キューブからの距離の地図を保持するシングルトン
-	{Field: "PlayerDistanceMap"}, // プレイヤーからの距離の地図を保持するシングルトン
-	{Field: "HandSelection"},     // 選択中の手持ち欄を保持するシングルトン
-	{Field: "GameTime"},          // ゲーム内時間を保持するシングルトン
-	{Field: "Weather"},           // 世界全体の天候を保持するシングルトン。serde 保存
-	{Field: "PlayTime"},          // 累積プレイ実時間と計測基準を保持するシングルトン
-	{Field: "VisionState"},       // 視界計算の一時状態を保持するシングルトン
-	{Field: "UserSettings"},      // 設定画面で変更するグローバル設定を保持するシングルトン
-	{Field: "RunStats"},          // run を通じて積み上げる統計と死因を保持するシングルトン。serde 保存
+	{Field: "GameLog"},         // ゲームログストレージを保持するシングルトン
+	{Field: "Dungeon"},         // ダンジョン状態を保持するシングルトン
+	{Field: "TurnState"},       // ターン状態を保持するシングルトン
+	{Field: "SpatialIndex"},    // 空間インデックスを保持するシングルトン
+	{Field: "RaidDistanceMap"}, // 襲撃の的からの距離の地図を保持するシングルトン
+	{Field: "HandSelection"},   // 選択中の手持ち欄を保持するシングルトン
+	{Field: "GameTime"},        // ゲーム内時間を保持するシングルトン
+	{Field: "Weather"},         // 世界全体の天候を保持するシングルトン。serde 保存
+	{Field: "PlayTime"},        // 累積プレイ実時間と計測基準を保持するシングルトン
+	{Field: "VisionState"},     // 視界計算の一時状態を保持するシングルトン
+	{Field: "UserSettings"},    // 設定画面で変更するグローバル設定を保持するシングルトン
+	{Field: "RunStats"},        // run を通じて積み上げる統計と死因を保持するシングルトン。serde 保存
 }

@@ -176,33 +176,3 @@ func doorSpriteKey(door rawschema.DoorRaw, orientation gc.DoorOrientation, isOpe
 		return door.VerticalClosed
 	}
 }
-
-// SpawnCube は raw の cube prop からプレイヤーに随伴する移動拠点キューブをオーバーワールドに生成し、帯へ明示束縛する。
-// 味方の陣営に属し、敵から狙われる。戦闘の方針は rawschema.Passive なので、敵がいても殴られても移動方針だけで動く。
-// 自分の拠点を殴れないよう、操作は随伴の操作だけにする
-func SpawnCube(world w.World, pos consts.Coord[consts.Tile]) (ecs.Entity, error) {
-	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, "cube")
-	if err != nil {
-		return gc.InvalidEntity, err
-	}
-	entitySpec.GridElement = &gc.GridElement{Coord: pos}
-	entitySpec.Cube = &gc.Cube{}
-	entitySpec.FactionAlly = &gc.FactionAlly{}
-	entitySpec.Charge = &gc.Charge{Max: int(consts.CubeFuelCapacityBase), Current: int(consts.CubeFuelCapacityBase)}
-	entitySpec.SoloAI = &gc.SoloAI{
-		CombatDefault: rawschema.Passive,
-		CombatCurrent: rawschema.Passive,
-		Movement:      rawschema.Follow,
-		SubState:      gc.AIStateWaiting,
-	}
-	entitySpec.TurnBased = &gc.TurnBased{}
-	entitySpec.LocationOnField = &gc.LocationOnField{}
-	entitySpec.StageBound = &gc.StageBound{Key: gc.NewOverworldStage()}
-	entitySpec.WeightCapacity = &gc.WeightCapacity{Max: consts.Milligram(consts.CubeWeightCapacityKg * consts.MilligramPerKg)}
-	entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionOpenCubeMenu, gc.InteractionSwap}}
-	cube := world.Components.AddEntity(world.ECS, &entitySpec)
-	query.InvalidateSpatialIndex(world)
-	maxAP := query.CalculateMaxActionPoints(world, cube)
-	world.Components.TurnBased.Get(cube).AP = gc.IntPool{Current: maxAP, Max: maxAP}
-	return cube, nil
-}

@@ -6,19 +6,14 @@ import (
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/geometry"
 	"github.com/kijimaD/ruins/internal/logger"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 
-	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
-
-// followStartDistance は休んでいる随伴者が追いかけ始めるプレイヤーとのチェビシェフ距離
-const followStartDistance = 4
 
 // soloPlanner は敵・中立NPC用の行動計画を実装する。
 // AIStateの状態遷移とSoloMovementによる移動を統合して行動を決定する
@@ -223,7 +218,7 @@ func (rp *soloPlanner) planRandomMoveAction(world w.World, aiEntity ecs.Entity, 
 	from := aiGrid.Coord
 	for _, d := range shuffledEightDirections(rp.rng) {
 		dest := from.Add(d)
-		if activity.CanMoveTo(world, dest, from, aiEntity) {
+		if query.CanMoveTo(world, dest, from, aiEntity) {
 			return moveAction(dest)
 		}
 	}
@@ -245,8 +240,6 @@ func (rp *soloPlanner) planDrivingAction(world w.World, aiEntity ecs.Entity, sol
 		return rp.planPatrolAction(world, aiEntity, solo, grid)
 	case rawschema.Territorial:
 		return rp.planTerritorialAction(world, aiEntity, solo, grid)
-	case rawschema.Follow:
-		return rp.planFollowAction(world, aiEntity, solo, grid)
 	default:
 		return rp.planRandomMoveAction(world, aiEntity, grid)
 	}
@@ -276,7 +269,7 @@ func (rp *soloPlanner) planWallHugAction(world w.World, aiEntity ecs.Entity, aiG
 	for _, d := range eightDirections {
 		dest := from.Add(d)
 
-		if !activity.CanMoveTo(world, dest, from, aiEntity) {
+		if !query.CanMoveTo(world, dest, from, aiEntity) {
 			continue
 		}
 
@@ -334,7 +327,7 @@ func (rp *soloPlanner) planPatrolAction(world w.World, aiEntity ecs.Entity, solo
 	from := grid.Coord
 
 	dest := from.Add(solo.PatrolDir)
-	if activity.CanMoveTo(world, dest, from, aiEntity) {
+	if query.CanMoveTo(world, dest, from, aiEntity) {
 		return moveAction(dest)
 	}
 
@@ -342,7 +335,7 @@ func (rp *soloPlanner) planPatrolAction(world w.World, aiEntity ecs.Entity, solo
 	solo.PatrolDir.Y = -solo.PatrolDir.Y
 
 	dest = from.Add(solo.PatrolDir)
-	if activity.CanMoveTo(world, dest, from, aiEntity) {
+	if query.CanMoveTo(world, dest, from, aiEntity) {
 		return moveAction(dest)
 	}
 
@@ -375,7 +368,7 @@ func (rp *soloPlanner) planTerritorialAction(world w.World, aiEntity ecs.Entity,
 			continue
 		}
 
-		if activity.CanMoveTo(world, dest, from, aiEntity) {
+		if query.CanMoveTo(world, dest, from, aiEntity) {
 			return moveAction(dest)
 		}
 	}
@@ -383,67 +376,11 @@ func (rp *soloPlanner) planTerritorialAction(world w.World, aiEntity ecs.Entity,
 	return waitAction()
 }
 
-// planFollowAction は休む・追いつくの2状態で随伴し、状態を SubState の待機と移動で持つ。
-// 燃料ポイントが足りなければ待機の方針へ切り替える。展開中は方針を保ったまま休む。
-func (rp *soloPlanner) planFollowAction(world w.World, aiEntity ecs.Entity, solo *gc.SoloAI, grid *gc.GridElement) *gc.Activity {
-	if world.Components.Deployed.Has(aiEntity) {
-		solo.SubState = gc.AIStateWaiting
-		return waitAction()
-	}
-	player, err := query.GetPlayerEntity(world)
-	if err != nil {
-		return waitAction()
-	}
-	playerGrid := world.Components.GridElement.Get(player)
-	if isAdjacent(grid, playerGrid) {
-		solo.SubState = gc.AIStateWaiting
-		return waitAction()
-	}
-	if solo.SubState != gc.AIStateDriving {
-		if geometry.ChebyshevDistance(grid.Coord, playerGrid.Coord) < followStartDistance {
-			return waitAction()
-		}
-		solo.SubState = gc.AIStateDriving
-	}
-
-	next, ok := followStep(world, aiEntity, grid.Coord)
-	if !ok {
-		return waitAction()
-	}
-
-	// AP 不足で runAPLoop が計画を捨てると燃料だけ減るので、払う前に1歩分の AP を確かめる
-	if tb := world.Components.TurnBased.Get(aiEntity); tb == nil || tb.AP.Current < consts.StandardActionCost {
-		return nil
-	}
-	if !lifecycle.ConsumeCubeFuel(world, aiEntity, query.FollowFuelCost(query.CubeWeight(world, aiEntity))) {
-		solo.Movement = rawschema.Stationary
-		solo.SubState = gc.AIStateWaiting
-		gamelog.New(query.GetGameLog(world)).
-			Markup(query.T(world, "The cube is out of fuel and stops.")).
-			Log()
-		return waitAction()
-	}
-	return moveAction(next)
-}
-
-// followStep はプレイヤーからの距離の地図で、from から下る一番近い隣のうち移れる最初のマスを返す。地図はその手番で最初に
-// 引いたときの配置で作るので、手番の中で湧いた置物やキャラクターを実際の移動と同じ判定で避ける
-func followStep(world w.World, entity ecs.Entity, from consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], bool) {
-	m := query.GetPlayerDistanceMap(world)
-	var buf [8]consts.Coord[consts.Tile]
-	for _, next := range m.Steps(from, buf[:0]) {
-		if activity.CanMoveTo(world, next, from, entity) {
-			return next, true
-		}
-	}
-	return consts.Coord[consts.Tile]{}, false
-}
-
 // planConvergeAction は動き方が rawschema.Converge の敵の行動を決める。敵対する相手が見えていて、狙う的より近ければ追って殴る。それ以外は
 // 距離の地図で一番小さい隣を順に試す。狙う的か仲間でないキャラクターなら殴り、HP を持つ置物なら壊し、空いていれば
 // 進む。仲間に塞がれた隣は飛ばし、試す隣が残らなければ待つ
 func (rp *soloPlanner) planConvergeAction(world w.World, entity ecs.Entity, solo *gc.SoloAI, grid *gc.GridElement) *gc.Activity {
-	m := query.GetCubeDistanceMap(world)
+	m := query.GetRaidDistanceMap(world)
 	var buf [8]consts.Coord[consts.Tile]
 	steps := m.Steps(grid.Coord, buf[:0])
 	if target := rp.findNearestHostile(world, entity); target != nil && rp.visionSystem.CanSeeTarget(world, entity, *target, solo.ViewDistance) && closerThanMapTarget(world, m, grid, steps, *target) {
