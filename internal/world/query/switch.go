@@ -20,3 +20,12 @@ func SwitchMarker(world w.World, entity ecs.Entity) string {
 func IsSwitchedOn(world w.World, entity ecs.Entity) bool {
 	return world.Components.Switch.Has(entity) && world.Components.Switch.Get(entity).On
 }
+
+// SwitchAllows は entity のスイッチが働くことを許すかを返す。スイッチの無い物は常に許す。
+// 燃料を食う設備は車体に置いている間だけスイッチを持つので、スイッチが無ければ許さない
+func SwitchAllows(world w.World, entity ecs.Entity) bool {
+	if world.Components.Switch.Has(entity) {
+		return IsSwitchedOn(world, entity)
+	}
+	return !world.Components.FacilityFuel.Has(entity)
+}

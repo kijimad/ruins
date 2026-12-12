@@ -180,9 +180,9 @@ func execThrow(world w.World, entity ecs.Entity) (es.Transition[w.World], error)
 	}}, nil
 }
 
-// acceptUse は使うの効果を持つ物と、スイッチを持つ物を使うの対象とする。車体の設備は置いてから点けるので持ち物では点けない
+// acceptUse は使うの効果を持つ物と、スイッチを持つ物を使うの対象とする
 func acceptUse(world w.World, entity ecs.Entity) bool {
-	return activity.CanUse(world, entity) || (world.Components.Switch.Has(entity) && !world.Components.FacilityFuel.Has(entity))
+	return activity.CanUse(world, entity) || world.Components.Switch.Has(entity)
 }
 
 // execUse は使うの動詞を実行しダンジョンへ戻る。スイッチを持つ物は点け消しし、ほかは使うの効果を適用する

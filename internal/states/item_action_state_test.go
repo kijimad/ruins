@@ -269,6 +269,18 @@ func TestItemMenuRow_スイッチを持つ物はオンかオフかを添える(t
 	assert.Equal(t, name+" (1500) ("+query.T(world, "Switched on")+")", itemMenuRow(world, lantern, 1).Cells[1].Text)
 }
 
+func TestItemMenuRow_持ち物の燃料を食う設備はスイッチを持たず使うの対象にならない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
+	require.NoError(t, err)
+
+	assert.Equal(t, query.GetEntityName(lamp, world), itemMenuRow(world, lamp, 1).Cells[1].Text)
+	assert.False(t, acceptUse(world, lamp))
+}
+
 func TestItemMenuRow_残量を持つ物は残量の数を添える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

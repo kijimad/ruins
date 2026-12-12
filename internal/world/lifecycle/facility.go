@@ -23,7 +23,7 @@ func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.
 }
 
 // PlaceFacility は装着アイテムをキューブの車体の coord へ装着する。実体は削除せず、Item を外し Prop を
-// 付けてロケーションをフィールドへ移す。マスが空いていなければ装着せず error を返す。
+// 付けてロケーションをフィールドへ移す。燃料を食う設備には消えたスイッチを付け、置いている間だけ点け消しできるようにする。マスが空いていなければ装着せず error を返す。
 func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord consts.Coord[consts.Tile]) (ecs.Entity, error) {
 	if !world.Components.Deployable.Has(item) {
 		return gc.InvalidEntity, fmt.Errorf("place facility: item is not deployable")
@@ -44,13 +44,16 @@ func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord consts
 	owner := world.Components.LocationInBackpack.Get(item).Owner
 	ensureRemoved(world.Components.Item, item)
 	EnsureMarker(world, world.Components.Prop, item, &gc.Prop{})
+	if world.Components.FacilityFuel.Has(item) {
+		EnsureMarker(world, world.Components.Switch, item, &gc.Switch{})
+	}
 	MoveMembersToField(world, []ecs.Entity{item}, coord, owner)
 	query.InvalidateSpatialIndex(world)
 	return item, nil
 }
 
 // RemoveFacility は装着した設備をプレイヤーのバックパックへ戻す。実体は削除せず、Prop を外し Item を付けて
-// 移す。点け消しする設備は消して戻す。操縦盤は戻さない。操縦盤の無い車体を作らないため。収納に中身が残るときは孤児化を避けるため戻さない。
+// 移す。操縦盤は戻さない。操縦盤の無い車体を作らないため。収納に中身が残るときは孤児化を避けるため戻さない。
 // どちらも error を返す
 func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error {
 	if !world.Components.Deployable.Has(facility) {
@@ -66,11 +69,8 @@ func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error
 	if len(query.GetStorageItems(world, facility)) > 0 {
 		return ErrFacilityNotEmpty
 	}
-	// 持ち物の中で照らしたり、燃料を引く先の無いまま点いたりしないよう消す
 	requestVisionIfLit(world, facility)
-	if world.Components.Switch.Has(facility) {
-		world.Components.Switch.Get(facility).On = false
-	}
+	ensureRemoved(world.Components.Switch, facility)
 	ensureRemoved(world.Components.Prop, facility)
 	EnsureMarker(world, world.Components.Item, facility, &gc.Item{})
 	query.InvalidateSpatialIndex(world)

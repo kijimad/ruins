@@ -39,8 +39,7 @@ func NewToggleActivity(target ecs.Entity) *gc.Activity {
 	return comp
 }
 
-// Validate は点け消しする物がスイッチを持つことを確かめる。
-// 車体の設備なら車体に置いた置物であること、ほかの物なら actor が持っていることも確かめる
+// Validate は点け消しする物がスイッチを持ち、actor が持っているか車体に置いてあることを確かめる
 func (tb *ToggleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.World) error {
 	p, ok := comp.Params.(*gc.ConsumeParams)
 	if !ok {
@@ -49,14 +48,8 @@ func (tb *ToggleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.
 	if !world.Components.Switch.Has(p.Target) {
 		return fmt.Errorf("item has no switch")
 	}
-	if world.Components.FacilityFuel.Has(p.Target) {
-		if !query.IsPlacedFacility(world, p.Target) {
-			return fmt.Errorf("facility is not on a cube body")
-		}
-		return nil
-	}
-	if !query.CarriedBy(world, p.Target, actor) {
-		return fmt.Errorf("item is not carried")
+	if !query.CarriedBy(world, p.Target, actor) && !query.IsPlacedFacility(world, p.Target) {
+		return fmt.Errorf("item is neither carried nor placed on a cube body")
 	}
 	return nil
 }

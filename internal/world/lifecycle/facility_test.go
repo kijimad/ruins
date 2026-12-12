@@ -324,6 +324,23 @@ func TestFacility_枠は設備として置くことも移すことも戻すこ�
 	require.ErrorIs(t, removeErr, ErrFrameNotFacility)
 }
 
+func TestPlaceFacility_燃料を食う設備は置くと消えたスイッチを持ち外すと手放す(t *testing.T) {
+	t.Parallel()
+	world, cube := parkedCubeWithPlayer(t)
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	lamp, err := SpawnBackpackItem(world, "deployable_lamp", 1)
+	require.NoError(t, err)
+	carried := world.Components.Switch.Has(lamp)
+
+	_, err = PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	require.NoError(t, err)
+	placed := *world.Components.Switch.Get(lamp)
+	require.NoError(t, RemoveFacility(world, lamp, player))
+
+	assert.Equal(t, []any{false, gc.Switch{On: false}, false}, []any{carried, placed, world.Components.Switch.Has(lamp)})
+}
+
 func TestRemoveFacility_点けた設備は消して戻す(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
@@ -338,7 +355,7 @@ func TestRemoveFacility_点けた設備は消して戻す(t *testing.T) {
 	query.GetVisionState(world).ConsumePendingUpdate()
 
 	require.NoError(t, RemoveFacility(world, lamp, player))
-	assert.False(t, query.IsSwitchedOn(world, lamp))
+	assert.False(t, query.LightLit(world, player, lamp), "持ち物の中では照らさない")
 	assert.True(t, query.GetVisionState(world).ConsumePendingUpdate(), "灯りが消えたので視界を計算し直す")
 }
 

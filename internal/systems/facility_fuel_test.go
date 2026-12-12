@@ -155,7 +155,7 @@ func TestCollectLitLights_車体の作業灯は点けている間だけ照らす
 	assert.Equal(t, []any{consts.Coord[consts.Tile]{X: 9, Y: 11}, consts.Tile(4)}, []any{lights[0].pos.Coord, lights[0].light.Radius})
 }
 
-func TestFacilityFuelSystem_車体のマスに落ちたアイテムの設備は点いていても払わない(t *testing.T) {
+func TestFacilityFuelSystem_車体のマスに落ちたアイテムの設備はスイッチを持たず払わず照らさない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -164,9 +164,10 @@ func TestFacilityFuelSystem_車体のマスに落ちたアイテムの設備は�
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnFieldItem(world, "deployable_lamp", 9, 11, 1)
 	require.NoError(t, err)
-	world.Components.Switch.Get(lamp).On = true
 	before := world.Components.Charge.Get(cube).Current
 
 	require.NoError(t, (&FacilityFuelSystem{}).Update(world))
+	assert.False(t, world.Components.Switch.Has(lamp))
 	assert.Equal(t, before, world.Components.Charge.Get(cube).Current)
+	assert.Empty(t, collectLitLights(world))
 }
