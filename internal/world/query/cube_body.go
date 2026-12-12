@@ -244,17 +244,22 @@ func isFieldObject(world w.World, e ecs.Entity) bool {
 	return world.Components.Prop.Has(e) || world.Components.Item.Has(e)
 }
 
-// turnSweepStep は向き直りで回る途中のマスを集める角度の刻み
-const turnSweepStep = math.Pi / 12
+// turnSweepMinSteps は向き直りで回る途中のマスを集める刻みの最小の数
+const turnSweepMinSteps = 6
 
 // TurnSweep は cube を操縦盤の周りに向き to へ回すときに、車体が通るマスを返す。回り終えたマスと、途中の刻みごとに
-// 車体の各マスの中心が入るマスを集める。描く絵と同じ回し方にし、回る絵が壁を通り抜けないようにする
+// 車体の各マスの中心が入るマスを集める。中心だけを見る近似で、絵の角は少しはみ出しうる。刻みは、一番遠いマスの中心が
+// 1刻みで1マスを越えて動かない数にし、長い車体でも通るマスを飛ばさない
 func TurnSweep(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) []consts.Coord[consts.Tile] {
 	pivot := world.Components.GridElement.Get(cube).Coord
 	from := CubeFacing(world, cube)
 	tiles := BodyTiles(world, cube)
 	turn := math.Remainder(math.Atan2(float64(to.X), -float64(to.Y))-math.Atan2(float64(from.X), -float64(from.Y)), 2*math.Pi)
-	steps := int(math.Round(math.Abs(turn) / turnSweepStep))
+	var reach float64
+	for _, t := range tiles {
+		reach = max(reach, math.Hypot(float64(t.X-pivot.X), float64(t.Y-pivot.Y)))
+	}
+	steps := max(turnSweepMinSteps, int(math.Ceil(math.Abs(turn)*reach)))
 	seen := TileSet{}
 	var out []consts.Coord[consts.Tile]
 	add := func(c consts.Coord[consts.Tile]) {

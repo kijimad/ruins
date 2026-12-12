@@ -146,6 +146,21 @@ func TestTurnSweep_回り終えたマスと回る途中に通るマスを返す(
 	}, query.TurnSweep(world, cube, at(1, 0)), "東を向くと、後ろへ伸びた車体が西へ伸び、後ろの左の角は西の外側を掃く")
 }
 
+func TestTurnSweep_後ろへ長い車体の遠い角が通るマスを飛ばさない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, at(10, 10), "ash")
+	require.NoError(t, err)
+	cube := spawnTestCube(t, world, at(10, 10))
+	for y := 14; y <= 22; y++ {
+		item, err := lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
+		require.NoError(t, err)
+		require.NoError(t, lifecycle.PlaceFrame(world, cube, item, at(10, y)))
+	}
+
+	assert.Contains(t, query.TurnSweep(world, cube, at(1, 0)), at(8, 22), "操縦盤から12マス後ろの端が、回り始めてすぐに通るマス")
+}
+
 func TestCubeWeight_車体の設備と容器の中身を合算する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
