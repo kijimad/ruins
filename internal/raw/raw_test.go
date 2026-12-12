@@ -1192,6 +1192,7 @@ func TestTileSpawn_実データ(t *testing.T) {
 		"crater_ground":    {Autotile: true},
 		"scorched_ground":  {Autotile: true},
 		"floor":            {Autotile: true},
+		"floor_wood":       {Autotile: true},
 		"road":             {Autotile: true},
 		"grass_green":      {Autotile: true},
 		"dwall":            {Autotile: true},
