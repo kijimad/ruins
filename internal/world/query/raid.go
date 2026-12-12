@@ -25,7 +25,7 @@ func SpawnerAppearsAt(turn consts.Turn) bool {
 // NextSpawnerAppearTurn は経過ターン turn より後で、最初にスポナーが現れる経過ターンを返す
 func NextSpawnerAppearTurn(turn consts.Turn) consts.Turn {
 	day, _ := dayAndOffset(turn)
-	next := (day/spawnerEveryDays + 1) * spawnerEveryDays
+	next := consts.DayNumber((int(day)/spawnerEveryDays + 1) * spawnerEveryDays)
 	return gc.StartTurnAt(next, gc.TimeDawn)
 }
 
