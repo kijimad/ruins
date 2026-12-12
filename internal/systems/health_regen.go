@@ -10,7 +10,7 @@ import (
 
 const (
 	// healthRegenIntervalTurns ターンに一度だけ回復する。5分に一度で、毎ターンだと全快が速すぎるため間引く。
-	healthRegenIntervalTurns = 5 * consts.TurnsPerMinute
+	healthRegenIntervalTurns = 5 * consts.Minute
 	// healthRegenPerInterval は回復ターンに足す基準 HP。Metabolism を掛け、代謝100%未満は0で回復しない。
 	healthRegenPerInterval = 1
 )

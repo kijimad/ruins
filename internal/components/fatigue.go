@@ -7,7 +7,7 @@ import (
 
 const (
 	// DefaultMaxFatigue はデフォルトの最大疲労。2000分起きていると上限に届くよう、起床中は毎ターン FatigueGainPerTurn 増える
-	DefaultMaxFatigue = 2000 * consts.TurnsPerMinute
+	DefaultMaxFatigue = 2000 * consts.Minute
 	// FatigueGainPerTurn は起床している間に毎ターン蓄積する疲労
 	FatigueGainPerTurn = 1
 )

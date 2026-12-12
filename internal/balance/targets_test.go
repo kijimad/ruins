@@ -69,8 +69,8 @@ func TestBaselineSnapshot_物流(t *testing.T) {
 	assert.InDelta(t, 600, DriveRangeTiles(consts.CubeFuelCapacityBase, 0), 1, "満タンで積荷0の航続")
 	assert.InDelta(t, 375, DriveRangeTiles(consts.CubeFuelCapacityBase, 39*consts.MilligramPerKg), 1, "満タンで既定の車体の重さ39kgの航続")
 	assert.InDelta(t, 51, DriveRangeTiles(consts.CubeFuelCapacityBase, 539*consts.MilligramPerKg), 1, "満タンで既定の車体に積載の上限500kgを積んだ航続")
-	assert.Equal(t, 5000*consts.TurnsPerMinute, FuelBurnTurns(defs, "oil", 10), "oil 10kg の燃焼ターン")
-	assert.Equal(t, 1000*consts.TurnsPerMinute, FuelBurnTurns(defs, "wood", 10), "wood 10kg の燃焼ターン")
+	assert.Equal(t, 5000*consts.Minute, FuelBurnTurns(defs, "oil", 10), "oil 10kg の燃焼ターン")
+	assert.Equal(t, 1000*consts.Minute, FuelBurnTurns(defs, "wood", 10), "wood 10kg の燃焼ターン")
 }
 
 func TestBaselineSnapshot_気候(t *testing.T) {
@@ -87,7 +87,7 @@ func TestBaselineSnapshot_身体と経済(t *testing.T) {
 	assert.Equal(t, 4, HPDrainPerTurnAtBlood(0), "血液0でのHP減")
 	assert.InDelta(t, 1.11, DaysUntilExhausted(DefaultParams(loadTestMaster(t))), 0.02, "過労までの日数")
 	assert.InDelta(t, 0.25, SleepTimeFraction(DefaultParams(loadTestMaster(t))), 0.001, "釣り合いに要する睡眠時間の割合")
-	assert.InDelta(t, 2000.0*consts.TurnsPerMinute/3, SleepTurnsToFullRecover(DefaultParams(loadTestMaster(t))), 1, "満タンから睡眠で回復し切るターン数")
+	assert.InDelta(t, 2000.0*consts.Minute/3, SleepTurnsToFullRecover(DefaultParams(loadTestMaster(t))), 1, "満タンから睡眠で回復し切るターン数")
 }
 
 func TestBaselineSnapshot_探索収入(t *testing.T) {

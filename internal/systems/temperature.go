@@ -58,7 +58,7 @@ func (sys *TemperatureSystem) Update(world w.World) error {
 		hs := world.Components.HealthStatus.Get(entity)
 
 		// 体温を環境レートの1ターンぶん動かす
-		rate := bodyTempRate(world, entity) / float64(consts.TurnsPerMinute)
+		rate := bodyTempRate(world, entity) / float64(consts.Minute)
 		hs.BodyTempOffset = math.Max(bodyTempMin, math.Min(bodyTempMax, hs.BodyTempOffset+rate))
 
 		isPlayer := world.Components.Player.Has(entity)
@@ -118,7 +118,7 @@ func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int, env gc.Ti
 	}
 	// 外因が無ければ恒常性で平熱へ戻る。1ターンぶんに割っても平熱をちょうど越えないよう、残りも1分あたりに直して比べる
 	if rate == 0 && offset < 0 {
-		return math.Min(bodyTempHomeostasisPerMinute, -offset*consts.TurnsPerMinute)
+		return math.Min(bodyTempHomeostasisPerMinute, -offset*consts.Minute)
 	}
 	return rate
 }
@@ -140,9 +140,9 @@ func updateTemperatureConditions(world w.World, hs *gc.HealthStatus, isPlayer bo
 	switch {
 	case offset < -bodyTempColdBand:
 		delta := coldProgressPct.ApplyFloat(timerProgress(-offset - bodyTempColdBand))
-		changes = append(changes, partHealth.UpdateConditionTimer(cold, delta/float64(consts.TurnsPerMinute)))
+		changes = append(changes, partHealth.UpdateConditionTimer(cold, delta/float64(consts.Minute)))
 	case partHealth.GetCondition(cold) != nil:
-		changes = append(changes, partHealth.UpdateConditionTimer(cold, -naturalRecoveryPerMinute/float64(consts.TurnsPerMinute)))
+		changes = append(changes, partHealth.UpdateConditionTimer(cold, -naturalRecoveryPerMinute/float64(consts.Minute)))
 	}
 
 	for _, change := range changes {

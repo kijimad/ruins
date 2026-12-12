@@ -420,9 +420,9 @@ func TestConsumeBehavior_applyNutrition_鮮度で栄養が変わる(t *testing.T
 		startHunger int
 		wantHunger  int
 	}{
-		{"新鮮は満額", 0, 250, 280},                                   // +30
-		{"劣化は半減", 1500 * consts.TurnsPerMinute, 250, 265},        // +15
-		{"腐敗は3割の栄養", 2 * 1500 * consts.TurnsPerMinute, 250, 259}, // +9
+		{"新鮮は満額", 0, 250, 280},                           // +30
+		{"劣化は半減", 1500 * consts.Minute, 250, 265},        // +15
+		{"腐敗は3割の栄養", 2 * 1500 * consts.Minute, 250, 259}, // +9
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -451,7 +451,7 @@ func TestConsumeBehavior_applyNutrition_鮮度で減っても最低1は与える
 	world := testutil.InitTestWorld(t)
 	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
 	require.NoError(t, err)
-	query.GetGameTime(world).TotalTurns = 2 * 1500 * consts.TurnsPerMinute // 腐敗
+	query.GetGameTime(world).TotalTurns = 2 * 1500 * consts.Minute // 腐敗
 
 	actor := world.ECS.NewEntity()
 	hunger := gc.NewHunger()
@@ -482,7 +482,7 @@ func TestConsumeBehavior_applyNutrition_腐敗食は食中毒を起こしうる(
 			world := testutil.InitTestWorld(t)
 			bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
 			require.NoError(t, err)
-			query.GetGameTime(world).TotalTurns = 2 * 1500 * consts.TurnsPerMinute // 腐敗
+			query.GetGameTime(world).TotalTurns = 2 * 1500 * consts.Minute // 腐敗
 			world.Resources.Config.RNG = rand.New(rand.NewPCG(tt.seed, 0))
 
 			// Player を付けないのでログ経路を避けつつ、HealthStatus で発症先を用意する
@@ -512,8 +512,8 @@ func TestConsumeBehavior_食べたログに鮮度が出る(t *testing.T) {
 		want string
 	}{
 		{"新鮮", 0, "fresh"},
-		{"劣化", 1500 * consts.TurnsPerMinute, "old"},
-		{"腐敗", 2 * 1500 * consts.TurnsPerMinute, "spoiled"},
+		{"劣化", 1500 * consts.Minute, "old"},
+		{"腐敗", 2 * 1500 * consts.Minute, "spoiled"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

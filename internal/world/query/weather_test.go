@@ -90,8 +90,8 @@ func TestRollSpellTurns_基準範囲に収まり厳しい天候は冬奥地で�
 	// 晴れは severity0 で伸縮しないので基準範囲 2250〜4500分 に収まる
 	for range 100 {
 		turns := int(RollSpellTurns(defs, gc.WeatherClear, gc.SeasonSpring, 20, rng))
-		assert.GreaterOrEqual(t, turns, 2250*consts.TurnsPerMinute)
-		assert.Less(t, turns, 4500*consts.TurnsPerMinute)
+		assert.GreaterOrEqual(t, turns, 2250*consts.Minute)
+		assert.Less(t, turns, 4500*consts.Minute)
 	}
 	// 吹雪は冬奥地で夏浅部より長引く。平均で比べる
 	avg := func(season gc.Season, depth int) float64 {

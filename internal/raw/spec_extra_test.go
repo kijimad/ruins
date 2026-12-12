@@ -380,7 +380,7 @@ Treats = ["fracture"]
 	require.NoError(t, err)
 
 	require.NotNil(t, spec.Perishable, "StageLengthを指定すると腐敗するPerishableを持つ")
-	assert.Equal(t, consts.Turn(50*consts.TurnsPerMinute), spec.Perishable.StageLength, "段階の長さは分で書き、ターン数にする")
+	assert.Equal(t, consts.Turn(50*consts.Minute), spec.Perishable.StageLength, "段階の長さは分で書き、ターン数にする")
 
 	require.NotNil(t, spec.Remedy, "Remedyを指定すると治療コンポーネントを持つ")
 	assert.Equal(t, consts.Percent(150), spec.Remedy.Potency)
@@ -628,7 +628,7 @@ max = 600
 	spec, err := NewItemSpec(raws, "松明")
 	require.NoError(t, err)
 	assert.Equal(t, &gc.LightSource{Radius: 6, Color: colors.Black, Enabled: true}, spec.LightSource)
-	assert.Equal(t, &gc.Charge{Max: 600 * consts.TurnsPerMinute, Current: 600 * consts.TurnsPerMinute}, spec.Charge, "灯りの残量は分で書き、ターン数にする")
+	assert.Equal(t, &gc.Charge{Max: 600 * consts.Minute, Current: 600 * consts.Minute}, spec.Charge, "灯りの残量は分で書き、ターン数にする")
 }
 
 func TestNewItemSpec_残量は灯りと燃料だけ分からターン数にする(t *testing.T) {
@@ -668,8 +668,8 @@ max = 80
 		id   string
 		want int
 	}{
-		{"灯りは点いていられる分をターン数にする", "松明", 600 * consts.TurnsPerMinute},
-		{"燃料は灯りへ移せる分をターン数にする", "灯油", 1500 * consts.TurnsPerMinute},
+		{"灯りは点いていられる分をターン数にする", "松明", 600 * consts.Minute},
+		{"燃料は灯りへ移せる分をターン数にする", "灯油", 1500 * consts.Minute},
 		{"武器と道具は使う回数のまま", "箒", 80},
 	}
 	for _, tt := range tests {

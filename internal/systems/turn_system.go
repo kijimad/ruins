@@ -45,7 +45,7 @@ func (sys TurnSystem) String() string {
 // 数フレームで焼き切れて経過が一瞬に潰れ、コストが分からなくなる。1フレームで消化しきれない分は
 // 次フレームへ持ち越す。継続中の入力は DungeonState が HasActivity で塞ぐ。
 // この値では過労気味の睡眠が約3秒、短い押しや分解は一瞬で終わる。
-const fastForwardTurnsPerFrame = 3 * consts.TurnsPerMinute
+const fastForwardTurnsPerFrame = 3 * consts.Minute
 
 // Update はターン管理を行う
 // w.Updater interfaceを実装

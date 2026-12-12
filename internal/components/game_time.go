@@ -20,7 +20,7 @@ const (
 )
 
 // TurnsPerDay は1日のターン数。バランス導出が生存日数を日単位で出せるよう公開する。
-const TurnsPerDay consts.Turn = consts.MinutesPerDay * consts.TurnsPerMinute
+const TurnsPerDay consts.Turn = consts.Day
 
 // turnsPerDay は当パッケージ内で使う別名。
 const turnsPerDay = TurnsPerDay

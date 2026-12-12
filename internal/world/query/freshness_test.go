@@ -22,8 +22,8 @@ func TestFreshnessStageOf(t *testing.T) {
 		want rawschema.FreshnessStageId
 	}{
 		{"新鮮", 0, rawschema.Fresh},
-		{"劣化", 1500 * consts.TurnsPerMinute, rawschema.Stale},
-		{"腐敗", 2 * 1500 * consts.TurnsPerMinute, rawschema.Rotten},
+		{"劣化", 1500 * consts.Minute, rawschema.Stale},
+		{"腐敗", 2 * 1500 * consts.Minute, rawschema.Rotten},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -59,8 +59,8 @@ func TestFreshnessMarker(t *testing.T) {
 		wantHas bool
 	}{
 		{"新鮮はマーカー無し", 0, false},
-		{"劣化はマーカーあり", 1500 * consts.TurnsPerMinute, true},
-		{"腐敗はマーカーあり", 2 * 1500 * consts.TurnsPerMinute, true},
+		{"劣化はマーカーあり", 1500 * consts.Minute, true},
+		{"腐敗はマーカーあり", 2 * 1500 * consts.Minute, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
