@@ -301,7 +301,7 @@ var goldenCases = []struct {
 				s.SalesTotal = 3400
 			}
 			if gt := query.GetGameTime(world); gt != nil {
-				gt.TotalTurns = gc.TurnsPerDay + 240
+				gt.TotalTurns = gc.TurnsPerDay + gc.TurnsPerTimeOfDay/2
 			}
 			st, err := gs.NewRunStatsState()
 			if err != nil {
@@ -324,7 +324,7 @@ var goldenCases = []struct {
 				s.SalesTotal = 3400
 			}
 			if gt := query.GetGameTime(world); gt != nil {
-				gt.TotalTurns = gc.TurnsPerDay + 240
+				gt.TotalTurns = gc.TurnsPerDay + gc.TurnsPerTimeOfDay/2
 			}
 			st, err := gs.NewRunClearState()
 			if err != nil {
