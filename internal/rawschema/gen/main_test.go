@@ -41,6 +41,7 @@ func TestQualifiedType_書き方の誤りはエラー(t *testing.T) {
 		{"型の名前が無い", "github.com/kijimaD/ruins/internal/consts"},
 		{"前に記号が付く", "[]github.com/kijimaD/ruins/internal/consts.Minutes"},
 		{"パスの末尾が識別子でない", "gopkg.in/yaml.v3.Node"},
+		{"パスの末尾がメジャーバージョン", "github.com/foo/bar/v2.Type"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

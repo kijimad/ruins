@@ -72,7 +72,7 @@ const daysPerSeason = daysPerYear / 4
 
 // SeasonStartDay は1年目の季節 s が始まる日を返す。気温は春の初日が中ほどで、夏の初日が最も暑く、冬の初日が最も寒い
 func SeasonStartDay(s Season) consts.DayNumber {
-	return consts.DayNumber(s)*daysPerSeason + 1
+	return consts.DayNumber(int(s)*daysPerSeason + 1)
 }
 
 // Season は季節を表す。1年を4等分し、春開始で巡る。

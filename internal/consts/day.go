@@ -10,7 +10,7 @@ func DayOf(turn Turn) DayNumber {
 	return DayNumber(turn/Day) + 1
 }
 
-// StartTurn は d 日目が始まる経過ターンを返す
+// StartTurn は d 日目が始まる経過ターンを返す。d は1以上
 func (d DayNumber) StartTurn() Turn {
 	return Turn(d-1) * Day
 }

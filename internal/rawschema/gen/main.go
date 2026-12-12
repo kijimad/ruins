@@ -50,6 +50,7 @@ var errBadQualifiedType = errors.New("type must be import/path/pkg.Name")
 var (
 	qualifiedTypePattern = regexp.MustCompile(`^([A-Za-z0-9_.\-]+(?:/[A-Za-z0-9_.\-]+)+)\.([A-Za-z_][A-Za-z0-9_]*)$`)
 	identPattern         = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	majorVersionPattern  = regexp.MustCompile(`^v[0-9]+$`)
 )
 
 func main() {
@@ -238,13 +239,13 @@ func writeStruct(b *bytes.Buffer, name string, s *ast.StructLit, imports map[str
 
 // qualifiedType は属性 type の値を Go の型の書き方にする。github.com/x/y/pkg.Name のように
 // パッケージの import パスを付けた型は pkg.Name にし、そのパスを imports に足す。パッケージ名はパスの末尾とみなし、
-// 末尾が識別子でないパスや、型の名前が識別子でない書き方は errBadQualifiedType で止める。
+// 末尾が識別子でないパス、末尾が v2 のようなメジャーバージョンのパス、型の名前が識別子でない書き方は errBadQualifiedType で止める。
 func qualifiedType(t string, imports map[string]bool) (string, error) {
 	if !strings.Contains(t, "/") {
 		return t, nil
 	}
 	m := qualifiedTypePattern.FindStringSubmatch(t)
-	if m == nil || !identPattern.MatchString(path.Base(m[1])) {
+	if m == nil || !identPattern.MatchString(path.Base(m[1])) || majorVersionPattern.MatchString(path.Base(m[1])) {
 		return "", fmt.Errorf("%w: %s", errBadQualifiedType, t)
 	}
 	imports[m[1]] = true
