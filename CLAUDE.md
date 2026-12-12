@@ -10,8 +10,8 @@
 - 実装変更後は `make check` で壊していないか検証する（テストは `make test`。Ebiten のウィンドウ抑止のため）
 - 変更を伴うタスクは、終わって make check が通ったら push して PR を作る。調査・相談だけのタスクでは作らない。マージは人がする
 - GitHub へのコメントは禁止する
-- タスクごとに作業場所とセッションを分ける。Orca では `orca worktree create --name <topic> --no-parent --agent claude --prompt "<依頼>"` で作業場所と新しいセッションを作って依頼を渡し、元のセッションはそこで終える。Orca の外では `.claude/worktrees/<topic>` に worktree を作る
-- 1つのセッションで扱うのは、1つの worktree と1つの PR にする。PreToolUse hook が別のブランチの PR と2つ目の PR を止める。Orca のカードの表示名は PR のタイトルに合わせる
+- タスクごとに worktree とセッションを分ける。新しいタスクは新しい worktree と新しいセッションに依頼を渡して始め、元のセッションでは続けない。worktree の置き場所は使っているツールの既定に従い、決まりが無ければ `.claude/worktrees/<topic>` に作る
+- 1つのセッションで扱うのは、1つの worktree と1つの PR にする
 
 ## PR 作成時
 
@@ -38,7 +38,7 @@ PR 本文は次の項目で構成する。
 
 全項目を機械的に課さない。構造・挙動が自明な小さい PR は該当する図や節を省き、省いたら一言添える。
 
-PR を作ったら、そのまま `review-response` に従い、指摘が無くなって CI が通るまで対応を続ける。`.claude/settings.json` の Stop hook が、PR が整うまで終わらせない。
+PR を作ったら、そのまま `review-response` に従い、指摘が無くなって CI が通るまで対応を続ける。
 
 ## skill（詳細手順・知見）
 

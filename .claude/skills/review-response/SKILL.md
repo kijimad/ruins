@@ -22,11 +22,10 @@ description: 指摘ごとに対応するか判断し、対応した項目と対�
 
 ## 問題が無くなるまで回す
 
-PR を作ると `scripts/claude-hooks/pr-created.sh` がブランチをセッションに結び付け、`scripts/claude-hooks/pr-loop.sh` の Stop hook が、衝突・未処理のレビュー・落ちた CI・終わっていない CI のどれかが残る間は終わらせずに理由を返す。返された理由に従って続ける。
-
 - PR を作ったら、または対応を頼まれたら、レビューの指摘が無くなって CI が通るまで次を繰り返す。レビュー対応のための push はしてよい。
   1. push した head のコミットに対する claude-code-review の実行を待ち、最新のレビューを読む。前のコミットへのレビューと取り違えないよう、実行を head の SHA で選ぶ。
-  2. 指摘ごとに判断し、上の表に行を足す。処理したら、Stop hook が示す `git config branch.<branch>.claudeReviewed <updated_at>` を実行して、そのレビューを処理済みにする。
+  2. 指摘ごとに判断し、上の表に行を足す。
   3. コードを直したら `make check` の終了コードが 0 のときだけコミットし、description を書き換えてから push する。直すものが無ければ description だけを書き換え、push しない。
 - CI が落ちたらログを見る。変更から来る失敗なら直す。テストの FAIL も DATA RACE も無いまま exit 143 で切られたのは時間切れなので、`gh run rerun <id> --failed` で失敗したジョブだけ走らせ直す。
+- main と衝突したら origin/main を取り込んで解消し、`make check` を通してから push する。
 - レビューに直すべき指摘が無く、CI が通ってマージできる状態になったら報告する。
