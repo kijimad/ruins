@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -118,6 +119,8 @@ func TestNewGameState_非同期ステップで世界を生成してから地上�
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t, testutil.WithUI())
+	// 前のランから経過ターンが続いている状態にする。開始スペルは今のターンから数える
+	query.GetGameTime(world).TotalTurns = 1000
 	st, err := newGameState(world)()
 	require.NoError(t, err)
 	require.NoError(t, st.OnStart(world))
@@ -144,4 +147,5 @@ func TestNewGameState_非同期ステップで世界を生成してから地上�
 	_, err = query.GetPlayerEntity(world)
 	require.NoError(t, err, "生成した地上にプレイヤーが居る")
 	assert.True(t, query.IsOnOverworld(world))
+	assert.Equal(t, gc.Weather{Current: gc.WeatherSnow, UntilTurn: 1000 + gc.InitialWeatherSpellTurns}, *query.GetWeather(world), "地上の新規ゲームは雪の開始スペルで始まる")
 }

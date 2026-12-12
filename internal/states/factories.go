@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/kijimaD/ruins/internal/activity"
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/job"
 	es "github.com/kijimaD/ruins/internal/engine/states"
@@ -94,12 +95,21 @@ func NewDungeonState(depth int, opts ...DungeonStateOption) es.StateFactory[w.Wo
 
 // newGameState は世界を生成中の画面で地上を非同期ステップで生成し、終えたら新規開始の地上へ入れ替えるステートの作り方。
 // 生成のあいだ積まれているのは ECS に触らない待ちの画面だけなので、ゲームループのゴルーチンは生成と同時に ECS を触らない。
-// 作り方を組む時点で RunSeed のために乱数を1回引く
+// 作り方を組む時点で RunSeed のために乱数を1回引く。天候は雪の開始スペルで始める。雪は地上の新規ゲームの
+// 決まりなので、ワールドの既定の曇りは変えない
 func newGameState(world w.World) es.StateFactory[w.World] {
 	driver := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, &overworld.NewGameParams{
 		RunSeed: world.Resources.Config.RNG.Uint64(),
 	})
-	generate := job.Async(func() error { return driver.Start(world) })
+	generate := job.Async(func() error {
+		if err := driver.Start(world); err != nil {
+			return err
+		}
+		weather := query.GetWeather(world)
+		weather.Current = gc.WeatherSnow
+		weather.UntilTurn = query.GetGameTime(world).TotalTurns + gc.InitialWeatherSpellTurns
+		return nil
+	})
 	return NewJobState("Generating world", job.New(generate), func(err error) (es.Transition[w.World], error) {
 		if err != nil {
 			return failedToMainMenu(logger.CategoryWorld, "failed to generate world", err, "Could not generate the world."), nil
