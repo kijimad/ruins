@@ -243,8 +243,7 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 	return quads, projector, fog, nil
 }
 
-// collectCubeDecks は各キューブの車体のマスに、そこに置いた枠の絵を床として敷く。車体はどのマスも平らな床で、通路や
-// 運転台は枠の上に置く物として足す。床の模様と同じく地面に寝かせ、上に設備と人が乗るよう敷物の段で描く
+// collectCubeDecks は各キューブの車体のマスに、そこに置いた枠の絵を床として敷く。上に設備と人が乗るよう敷物の段で描く
 func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc) []r3quad {
 	var ge gc.GridElement
 	// 甲板は段と depth が同じなので、奥行きが並ぶと足した順が残る。描く順が回ごとに変わらないよう、マスの順に足す

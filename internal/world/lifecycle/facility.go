@@ -17,8 +17,7 @@ var ErrCubeControlsFixed = errors.New("controls cannot be removed")
 // ErrFacilityNotEmpty は中身が残る収納の設備を戻そうとしたときのエラー
 var ErrFacilityNotEmpty = errors.New("facility storage is not empty")
 
-// FacilityCellFree は車体のマスが設備を置ける空きかを返す。判定は query.BodyView.CellFree と同じで、設備画面のマス表示と
-// PlaceFacility、MoveFacility の最終ガードが同じ判定を共有する
+// FacilityCellFree は車体のマスが設備を置ける空きかを返す。判定は query.BodyView.CellFree と同じ
 func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]) bool {
 	return query.NewBodyView(world, cube).CellFree(world, coord)
 }
@@ -87,7 +86,6 @@ func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord con
 		return fmt.Errorf("move facility: cell %s is occupied", coord)
 	}
 	world.Components.GridElement.Get(facility).Coord = coord
-	// キューブの位置は操縦盤のマスに合わせる。車体は操縦盤からつながる枠のマスとして導く
 	if world.Components.CubeControls.Has(facility) {
 		world.Components.GridElement.Get(cube).Coord = coord
 	}

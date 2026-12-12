@@ -107,9 +107,6 @@ func reestablishSingleton(world w.World, playTime time.Duration) error {
 	// グローバル設定は serde 除外なので config から再構築する
 	world.Components.UserSettings.Add(singleton, gc.NewUserSettings(world.Resources.Config.User.Language))
 
-	// 停めているか運転しているかは Deployed の有無がそのまま保存され復元される。車体の甲板は描画時にキューブの位置から
-	// 毎フレーム作るだけでエンティティを持たないので、保存も掃除も要らない。
-
 	// json:"-"で除外された各ステージの探索履歴を初期化する。入場時リセット方針なので空でよい。
 	// ロック中の反復では構造変更しないため、対象を集めてから初期化する
 	var metas []ecs.Entity

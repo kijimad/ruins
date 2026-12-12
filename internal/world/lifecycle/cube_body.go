@@ -25,8 +25,7 @@ const frameItem = "cube_frame"
 var defaultCubeStorageOffset = consts.Coord[consts.Tile]{X: -2, Y: 3}
 
 // SpawnCube は停めたキューブを、操縦盤のマス seat に生成する。車体は最初の形 query.DefaultBodyShape の枠で組み、
-// 操縦盤を前の列の右端に置く。キューブは位置と燃料、モジュール、燃料タンク、前の向きだけを持ち、マスを塞がず描かない。
-// オーバーワールドの帯へ明示束縛する
+// 操縦盤を前の列の右端に置く。オーバーワールドの帯へ明示束縛する
 func SpawnCube(world w.World, seat consts.Coord[consts.Tile]) (ecs.Entity, error) {
 	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, "cube")
 	if err != nil {

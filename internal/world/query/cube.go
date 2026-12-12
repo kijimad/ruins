@@ -76,7 +76,7 @@ func BackpackCubeModules(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// BackpackFrames はプレイヤーのバックパックにある車体の枠を返す。設備画面で車体を広げるのに使う。
+// BackpackFrames はプレイヤーのバックパックにある車体の枠を返す。
 // 反復中に return するとロックが残るので、対象を集めてから返す。
 func BackpackFrames(world w.World, player ecs.Entity) []ecs.Entity {
 	var items []ecs.Entity
@@ -90,7 +90,7 @@ func BackpackFrames(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// BackpackDeployables はプレイヤーのバックパックにある装着アイテムを返す。車体の枠は除く。設備画面の装着候補に使う。
+// BackpackDeployables はプレイヤーのバックパックにある装着アイテムを返す。車体の枠は除く。
 // 反復中に return するとロックが残るので、対象を集めてから返す。
 func BackpackDeployables(world w.World, player ecs.Entity) []ecs.Entity {
 	var items []ecs.Entity
@@ -104,7 +104,7 @@ func BackpackDeployables(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// FacilityAt は指定タイルのフィールドにある装着設備を返す。車体の枠は設備に数えない。設備画面で撤去対象を引くのに使う。
+// FacilityAt は指定タイルのフィールドにある装着設備を返す。車体の枠は設備に数えない。
 // フィールドに装着されている Deployable だけを対象にするので、grass など装着でない prop は撤去できない。
 // LocationOnField を明示して確認し、座標だけ残った別ロケーションの実体を誤って引かない。
 func FacilityAt(world w.World, coord consts.Coord[consts.Tile]) (ecs.Entity, bool) {
@@ -155,8 +155,7 @@ func CubeFuelCapacity(world w.World, cube ecs.Entity) consts.Heat {
 	return c
 }
 
-// CubeWeight はキューブが運ぶ物の総重量を返す。運転1歩の燃料の算出に使う。燃料タンクの中身、車体の設備と
-// その収納の中身、装着モジュールを合算する。値は保持せず読み取り時に導く
+// CubeWeight はキューブが運ぶ物の総重量を返す。燃料タンクの中身、車体の設備とその収納の中身、装着モジュールを合算する
 func CubeWeight(world w.World, cube ecs.Entity) consts.Milligram {
 	var total consts.Milligram
 	for _, item := range GetStorageItems(world, cube) {
@@ -174,8 +173,7 @@ func CubeWeight(world w.World, cube ecs.Entity) consts.Milligram {
 	return total
 }
 
-// DriveFuelCost は総重量から1歩運転するのに要する燃料ポイントを返す。空でも基準量がかかり、
-// 総重量に比例して増える。重いほど燃費が悪化する
+// DriveFuelCost は総重量から1歩運転するのに要する燃料ポイントを返す。空でも基準量がかかり、総重量に比例して増える
 func DriveFuelCost(total consts.Milligram) consts.Heat {
 	kg := int(total / consts.MilligramPerKg)
 	return consts.Heat(consts.DriveFuelBase + kg/consts.DriveFuelKgPerPoint)

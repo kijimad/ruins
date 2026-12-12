@@ -93,8 +93,7 @@ func BodySet(world w.World, cube ecs.Entity) TileSet {
 	return connectedFrom(frameTiles(world), world.Components.GridElement.Get(cube).Coord, nil)
 }
 
-// BodyTiles は cube の車体のマスを返す。キューブの位置は操縦盤のマスで、そこから上下左右でつながる枠のマスが車体になる。
-// 持ち主の印は持たず、位置から導く
+// BodyTiles は cube の車体のマスを返す
 func BodyTiles(world w.World, cube ecs.Entity) []consts.Coord[consts.Tile] {
 	set := BodySet(world, cube)
 	out := make([]consts.Coord[consts.Tile], 0, len(set))
@@ -134,8 +133,7 @@ func InCubeBody(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile])
 	return BodySet(world, cube)[coord]
 }
 
-// BodyFacilities は cube の車体のマスにある設備と枠を返す。操縦盤も含む。持ち主の印は持たず、位置から導く。
-// 位置を持たなければ空を返す
+// BodyFacilities は cube の車体のマスにある設備と枠を返す。操縦盤も含む。位置を持たなければ空を返す
 func BodyFacilities(world w.World, cube ecs.Entity) []ecs.Entity {
 	set := BodySet(world, cube)
 	var out []ecs.Entity
@@ -246,11 +244,11 @@ func isFieldObject(world w.World, e ecs.Entity) bool {
 	return world.Components.Prop.Has(e) || world.Components.Item.Has(e)
 }
 
-// turnSweepStep は向き直りで回る途中のマスを集める角度の刻み。回す絵と同じく車体を剛体として回し、刻みごとの位置を見る
+// turnSweepStep は向き直りで回る途中のマスを集める角度の刻み
 const turnSweepStep = math.Pi / 12
 
-// TurnSweep は cube を操縦盤の周りに向き to へ回すときに、車体が通るマスを返す。回り終えたマスと、途中の各刻みで
-// 車体の各マスの中心が入るマスを、重ねずに集める。回る途中に塞ぐ物があれば向き直れないよう、判定はこのマス全てに当てる
+// TurnSweep は cube を操縦盤の周りに向き to へ回すときに、車体が通るマスを返す。回り終えたマスと、途中の刻みごとに
+// 車体の各マスの中心が入るマスを集める。描く絵と同じ回し方にし、回る絵が壁を通り抜けないようにする
 func TurnSweep(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) []consts.Coord[consts.Tile] {
 	pivot := world.Components.GridElement.Get(cube).Coord
 	from := CubeFacing(world, cube)

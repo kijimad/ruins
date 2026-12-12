@@ -22,10 +22,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// CubeFacilityMenuState はキューブの車体へ設備を装着する画面。車体を表す UI 内グリッドを描き、
-// カーソルでマスを選ぶ。空きマスで決定すると装着アイテムの選択へ進み、設備マスで決定すると撤去する。
-// 操縦盤は撤去せず、決定すると移す先の空きマスを選ぶ。フィールドを歩いて装着/撤去する経路は持たず、
-// 装着と撤去をこの画面へ集約する。停めている間だけ開く
+// CubeFacilityMenuState はキューブの車体に設備を置き、移し、撤去し、枠を足し外す画面。停めている間だけ開く
 type CubeFacilityMenuState struct {
 	es.BaseState[w.World]
 	cube   ecs.Entity
@@ -228,14 +225,13 @@ func (st *CubeFacilityMenuState) cellKindAt(world w.World, v query.BodyView, coo
 	return hud.FacilityCellBlocked, ecs.Entity{}
 }
 
-// Draw は車体のグリッドを組んで hud へ渡す。uicore の組み立ては hud に閉じ、画面はデータを渡すだけにする
+// Draw は車体のグリッドを組んで hud へ渡す
 func (st *CubeFacilityMenuState) Draw(world w.World, screen *ebiten.Image) error {
 	lo, hi := st.gridBounds(world)
 	base := world.Components.GridElement.Get(st.cube).Coord
 	cols := int(hi.X-lo.X) + 1
 	rows := int(hi.Y-lo.Y) + 1
 
-	// 物の走査は写しを作る1回で済ませ、マスごとの判定は写しを引くだけにする
 	view := query.NewBodyView(world, st.cube)
 	cells := make([]hud.FacilityCell, 0, cols*rows)
 	for row := range rows {

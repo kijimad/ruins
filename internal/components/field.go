@@ -69,14 +69,14 @@ type Renderable struct{}
 
 // Cube は移動拠点キューブであることを示すマーカー。SpawnCube が付与し、燃料ポイントを Charge に一緒に持たせる。
 type Cube struct {
-	// Facing は車体の前の向き。東西南北のどれかで、ゼロなら北。車体の縦横はこの向きで入れ替わる
+	// Facing は車体の前の向き。東西南北のどれかで、ゼロなら北
 	Facing consts.Coord[consts.Tile]
 }
 
 // CubeCore はキューブの核に付くマーカー。使うと隣に新しいキューブが組み上がる
 type CubeCore struct{}
 
-// Deployed はキューブが停めてあることを示す。無いキューブは、プレイヤーが操縦盤に立って運転している。保存する
+// Deployed はキューブが停めてあることを示す。無いキューブは、プレイヤーが操縦盤に立って運転している
 type Deployed struct{}
 
 // CubeControls は操縦盤の設備に付く。上に立ってキューブメニューを開き、運転を始める

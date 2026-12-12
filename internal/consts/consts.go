@@ -35,10 +35,9 @@ const (
 	MinorActionCost = 50
 	// DefaultPlayerMoves はプレイヤーの初期移動ポイント
 	DefaultPlayerMoves = 100
-	// DriveFuelBase は空のキューブを1歩運転するのに要する基準燃料ポイント。何も積んでいなくても
-	// 運転は燃料を食う決断になるようにする。燃料値の単位は火への給油 FeedFuel と共通
+	// DriveFuelBase は空のキューブを1歩運転するのに要する燃料ポイント。単位は火への給油 FeedFuel と共通
 	DriveFuelBase = 5
-	// DriveFuelKgPerPoint は運転の燃料を1ポイント加算する総重量の kg 数。総重量に比例して燃費が悪化する
+	// DriveFuelKgPerPoint は運転の燃料を1ポイント足す総重量の kg 数
 	DriveFuelKgPerPoint = 10
 	// CubeWeightCapacityKg はキューブ収納の重量容量。kg 単位。spawn とバランス導出で共有する
 	CubeWeightCapacityKg = 500

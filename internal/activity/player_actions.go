@@ -15,8 +15,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// ExecuteDriveAction は運転中の矢印の入力 input で、運転しているキューブを1歩動かすか向き直る。
-// 運転していない、または操縦盤から外れているときは handled に false を返し、何もしない
+// ExecuteDriveAction は矢印の入力 input で、運転しているキューブを動かすか向き直る。運転していなければ handled=false
 func ExecuteDriveAction(world w.World, input gc.Direction) (handled bool, err error) {
 	cube, ok := query.DrivenCube(world)
 	if !ok || !query.PlayerOnCubeControls(world, cube) {
@@ -45,7 +44,7 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 		return fmt.Errorf("player has no GridElement component")
 	}
 
-	// 運転している間に歩いたら車体を停める。運転の入力は ExecuteDriveAction が受ける
+	// 運転している間に歩いたら車体を停める
 	if cube, ok := query.DrivenCube(world); ok {
 		lifecycle.StopDriving(world, cube)
 		gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "You left the controls and stopped driving.")).Log()

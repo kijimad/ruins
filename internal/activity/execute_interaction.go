@@ -42,8 +42,7 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 		return nil, fmt.Errorf("invalid ActivationWay: %w", err)
 	}
 
-	// 運転している間は、運転しているキューブの操縦盤のほかの設備を使わない。走りながら使える形にすると規則だけ増える。
-	// 隣に停めた別のキューブの操縦盤も使わせない。そのメニューから設備やモジュールを変えられてしまう
+	// 運転している間は操縦盤のほかの設備を使わない。隣に停めた別のキューブの操縦盤も、そこから設備を変えられるので使わせない
 	if driven, driving := query.DrivenCube(world); driving && world.Components.Deployable.Has(target) && world.Components.Prop.Has(target) && !isSeatOf(world, target, driven) {
 		msg := query.T(world, "You cannot use facilities while driving.")
 		gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
@@ -101,8 +100,7 @@ func executeDungeonEnter(target ecs.Entity, world w.World) (*ActionResult, error
 		return nil, errNoDungeonDestination
 	}
 	defName := world.Components.DungeonEntrance.Get(target).DefinitionName
-	// 地上を離れる前に運転しているキューブを停める。離れている間は地上のキューブに手番が回らず、戻った直後に操縦盤から
-	// 外れていると、停める前に帯がずれうる。離れる瞬間に停めれば、操縦盤に立っている決まりを1か所で保てる
+	// 地上を離れる前に運転しているキューブを停める。離れている間は手番が回らず、戻った直後に停める前に帯がずれうる
 	if cube, ok := query.DrivenCube(world); ok {
 		lifecycle.StopDriving(world, cube)
 	}
