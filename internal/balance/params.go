@@ -12,7 +12,7 @@ import (
 // 成分を摂動する汎用機械になる。成分はゲーム定数を写した絶対値と、集計へ掛ける倍率の2種。絶対値は DefaultParams
 // だけがゲーム定数から取り込み、接点を1箇所に限る。
 type Params struct {
-	// 時間。日換算メトリクスの共通分母
+	// 時間。日換算メトリクスの共通分母。DefaultParams が consts.Day を写し、感度分析ではこの値を揺らす
 	TurnsPerDay float64
 
 	// 生存
