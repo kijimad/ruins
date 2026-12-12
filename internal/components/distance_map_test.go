@@ -102,7 +102,7 @@ func TestDistanceMap(t *testing.T) {
 		m.Spread([]consts.Coord[consts.Tile]{at(0, 0)})
 		_, ok := m.Dist(at(2, 0))
 		require.False(t, ok, "壁の先は届かない")
-		assert.Empty(t, m.Steps(at(2, 0), nil), "届かないマスに立っていても進む先は無い")
+		assert.Empty(t, m.Steps(at(2, 0), []consts.Coord[consts.Tile]{at(0, 0)}), "届かないマスに立っていても進む先は無く、buf の前の中身も残さない")
 	})
 
 	t.Run("Steps は距離が一番小さい隣を全て向きの順に返す", func(t *testing.T) {

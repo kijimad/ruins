@@ -297,7 +297,7 @@ func TestHealthStatus_Capacities(t *testing.T) {
 		hs := &HealthStatus{}
 		needCond := HealthCondition{Type: ConditionType("exhaustion"), Severity: SeverityMedium}
 		bodyFuncs := hs.BodyFuncs(testDefs, needCond)
-		// 過労 中度: 機能低下 10*2=20。局所機能は意識の乗数 80% を受ける。保存した不調は無いので痛みと出血は無い
+		// 過労 中度: 機能低下 10*2=20。局所機能は意識の乗数 80% を受ける。過労は痛みを持たず、保存した不調も無いので出血は無い
 		assert.Equal(t, BodyFuncs{Pain: 0, Blood: 100, Consciousness: 80, Manipulation: 80, Moving: 80, Sight: 80, Metabolism: 80}, bodyFuncs)
 	})
 }
