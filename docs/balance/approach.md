@@ -25,7 +25,7 @@
 
 | ドメイン | 主要な関係 | 層 | 採用メトリクス | コード出典（単一出典） | 状態 |
 |---|---|---|---|---|---|
-| 時間・進行 | 経過日→危険度、季節→世界温度 | ― | 単独メトリクスなし。他ドメインの進行軸 d に使う | `components/game_time.go` TurnsPerDay、`query/danger.go` DangerLevelForDay | 土台 |
+| 時間・進行 | 何日目→危険度、季節→世界温度 | ― | 単独メトリクスなし。他ドメインの進行軸 d に使う | `consts/turn.go` Day、`consts/day.go` DayOf、`query/danger.go` DangerLevelForDay | 土台 |
 | 危険度・世界 | 危険度→敵プール、季節+時間→世界温度 | A | 難易度カーブ（戦力比 対 日）。世界温度の季節変動 | `query/danger.go` → `balance/metrics.go`、`components.SeasonalTemperatureForDay` → `balance/climate.go` | 実装済み |
 | 戦闘・装備 | 能力+武器−防御→ダメージ、命中、TTK | A | 戦力比 PowerRatio、ExpectedTTK、ExpectedDamagePerAttack、死亡確率とTTK分布 | `formula`（CalcHitRate/ApplyCritical/CalcHP）→ `balance/metrics.go`・`balance/markov.go` | 実装済み |
 | サバイバル（飢え・寒さ） | 満腹→減耗、体温→低体温 | A | DaysUntilStarving/DaysUntilHungerEmpty、MinutesToHypothermia | `components/hunger.go`、`systems/temperature.go`（CalcBodyTempRate/BodyTempColdBand）→ `balance/survival.go` | 実装済み |
