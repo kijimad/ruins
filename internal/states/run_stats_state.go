@@ -194,7 +194,7 @@ func runStatsFields(world w.World) (days, turns, kills, items int, sales consts.
 		sales = s.SalesTotal
 	}
 	if gt := query.GetGameTime(world); gt != nil {
-		days = gt.GetDayNumber()
+		days = int(gt.GetDayNumber())
 		turns = int(gt.TotalTurns)
 	}
 	return

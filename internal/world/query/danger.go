@@ -1,6 +1,7 @@
 package query
 
 import (
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	w "github.com/kijimaD/ruins/internal/world"
 )
@@ -8,14 +9,14 @@ import (
 // dangerDaysPerLevel は危険度が1段上がる経過日数。値は暫定で、実プレイの伸びを測って振り直す。
 const dangerDaysPerLevel = 3
 
-// DangerLevelForDay は経過日数から危険度を返す純関数。危険度は1始まりで最小は1。
+// DangerLevelForDay は day 日目の危険度を返す純関数。危険度は1始まりで最小は1。
 // 単調非減少で、同じ入力は常に同じ危険度を返す。バランス導出が world 抜きで時系列の
 // 難易度カーブを引けるよう公開する。
-func DangerLevelForDay(days int) consts.Danger {
-	if days < 0 {
-		days = 0
+func DangerLevelForDay(day gc.DayNumber) consts.Danger {
+	if day < 0 {
+		day = 0
 	}
-	return consts.MinDanger + consts.Danger(days)/dangerDaysPerLevel
+	return consts.MinDanger + consts.Danger(day)/dangerDaysPerLevel
 }
 
 // DangerLevelAt は world から経過日数を引いて危険度を返す。

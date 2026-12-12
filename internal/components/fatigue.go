@@ -6,7 +6,7 @@ import (
 )
 
 const (
-	// DefaultMaxFatigue はデフォルトの最大疲労。2000分起きていると上限に届くよう、起床中は毎ターン FatigueGainPerTurn 増える
+	// DefaultMaxFatigue はデフォルトで起きていられる時間。起床中は毎ターン FatigueGainPerTurn 増えるので、疲労の上限はこのターン数になる
 	DefaultMaxFatigue = 2000 * consts.Minute
 	// FatigueGainPerTurn は起床している間に毎ターン蓄積する疲労
 	FatigueGainPerTurn = 1
@@ -36,7 +36,7 @@ func (f *Fatigue) FatigueSeverity(defs NeedDefs) (Severity, bool) {
 // NewFatigue は新しい Fatigue を作成する。初期は疲れていない
 func NewFatigue() *Fatigue {
 	return &Fatigue{
-		Max:     DefaultMaxFatigue,
+		Max:     int(DefaultMaxFatigue),
 		Current: 0,
 	}
 }

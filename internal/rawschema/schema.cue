@@ -1904,7 +1904,7 @@ import (
 }
 
 // 天候のスペルの基準長。ゲーム内の分
-#SpellMinutes: int & >=1 & <=100000
+#SpellMinutes: int & >=1 & <=100000 @rawgen(type=github.com/kijimaD/ruins/internal/consts.Minutes)
 
 // スプライトの描画の段。描く順は depthOrder で決まる
 #SpriteDepth: "floor" | "snow" | "remains" | "decal" | "rug" | "taller" | "item" | "player" @rawgen(prefix)
@@ -1939,7 +1939,7 @@ import (
 #StageBaseTemp: int & >=-100 & <=100
 
 // 1段階の長さ。ゲーム内の分。この経過時間ごとに新鮮→劣化→腐敗と進む。省略すると腐敗しない
-#StageLengthMinutes: int & >=1 & <=100000
+#StageLengthMinutes: int & >=1 & <=100000 @rawgen(type=github.com/kijimaD/ruins/internal/consts.Minutes)
 
 // 収納ローデータ
 #StorageRaw: {

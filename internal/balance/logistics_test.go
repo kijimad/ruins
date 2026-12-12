@@ -35,5 +35,5 @@ func TestFuelBurnTurns_熱量と効率で決まる(t *testing.T) {
 	// OIL は kg あたり熱量が高いので同じ重さでも長く燃える
 	assert.Greater(t, FuelBurnTurns(defs, "oil", 10), FuelBurnTurns(defs, "wood", 10))
 	// 不燃材質は0
-	assert.Equal(t, 0, FuelBurnTurns(defs, "metal", 10))
+	assert.Equal(t, consts.Turn(0), FuelBurnTurns(defs, "metal", 10))
 }

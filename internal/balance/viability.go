@@ -1,6 +1,7 @@
 package balance
 
 import (
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
@@ -15,7 +16,7 @@ const viabilityDistinctFloor = 0.5
 // ViabilitySummary は武器ロスターの健全性を要約する。全選択肢が等価な symmetry を避け、どれも使えるが差がある
 // viability を良しとする。viable が多く罠が少なく viable どうしに差があるほど健全。
 type ViabilitySummary struct {
-	Day          int
+	Day          gc.DayNumber
 	Total        int     // 評価した近接武器の数
 	Viable       int     // 死亡確率が viabilityCeiling 以下の武器数
 	Traps        int     // 素手より弱い、すなわち劣化量が負の武器数
@@ -37,9 +38,9 @@ func (s ViabilitySummary) Distinct() bool {
 	return s.ViableTTKMax-s.ViableTTKMin >= viabilityDistinctFloor
 }
 
-// WeaponViability は経過日 day の廃墟プールに対する武器ロスターの viability を要約する。要素制限の
+// WeaponViability は day 日目の廃墟プールに対する武器ロスターの viability を要約する。要素制限の
 // 劣化量計算を再利用し、viable 数・罠数・viable どうしの決着ターンの幅を集計する。
-func WeaponViability(master rawschema.Raws, enemyTableName string, day int) (ViabilitySummary, error) {
+func WeaponViability(master rawschema.Raws, enemyTableName string, day gc.DayNumber) (ViabilitySummary, error) {
 	values, _, err := WeaponRestrictionValues(master, enemyTableName, day)
 	if err != nil {
 		return ViabilitySummary{}, err

@@ -3,6 +3,7 @@ package balance
 import (
 	"math"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -31,7 +32,7 @@ type SkillDepthProfile struct {
 
 // SkillDepthProfileFor は weapon をスキルで強化したときの進行の手応えを、危険度 danger の敵プールに対し測る。
 // 熟練度倍率は実ゲームと同じく base 全体へ切り捨てで掛け、0..skill.MaxLevel の全段を見る。
-func SkillDepthProfileFor(master rawschema.Raws, weapon WeaponStats, enemyTableName string, day int) (SkillDepthProfile, error) {
+func SkillDepthProfileFor(master rawschema.Raws, weapon WeaponStats, enemyTableName string, day gc.DayNumber) (SkillDepthProfile, error) {
 	player, err := LoadCombatantFromMember(master, BaselinePlayer)
 	if err != nil {
 		return SkillDepthProfile{}, err

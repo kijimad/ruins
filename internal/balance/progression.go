@@ -3,6 +3,7 @@ package balance
 import (
 	"math"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -57,7 +58,7 @@ func ProgressionCurve(master rawschema.Raws, player CombatantStats, playerWeapon
 	}
 	out := make([]ProgressionDay, 0, days)
 	for day := 1; day <= days; day++ {
-		danger := int(query.DangerLevelForDay(day))
+		danger := int(query.DangerLevelForDay(gc.DayNumber(day)))
 		level := ExpectedSkillLevelAtDay(0, attacksPerDay, day)
 		mult := SkillDamagePercent(defs, level)
 		gearDef := ExpectedGearDefenseAtDay(day)

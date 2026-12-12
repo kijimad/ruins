@@ -16,7 +16,7 @@ func TestCalendarDefs_SeasonalTemperatureForDay(t *testing.T) {
 	defs.Seasons[SeasonWinter].Temp = -30
 	tests := []struct {
 		name     string
-		day      int
+		day      DayNumber
 		expected int
 	}{
 		{"春の初日は春の中点", SeasonStartDay(SeasonSpring), 5},

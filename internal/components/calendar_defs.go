@@ -26,11 +26,11 @@ type CalendarDefs struct {
 	Seasons    [NumSeason]SeasonDef
 }
 
-// SeasonalTemperatureForDay は経過日 day の季節による世界温度のベース値を返す。
+// SeasonalTemperatureForDay は day 日目の季節による世界温度のベース値を返す。
 // 春開始の区分正弦波で、春と秋が肩、夏がピーク、冬が底になる。四半期ごとに肩とピークを
 // 結ぶため肩の高さを春と秋で変えられ、振幅も暖側と寒側で非対称になる。季節は保存せず日数から導く。
 // 緯度勾配・時間帯・遮蔽を含まない季節変動そのもので、バランス導出が年間の寒暖の振れを見るのにも使う。
-func (d CalendarDefs) SeasonalTemperatureForDay(day int) int {
+func (d CalendarDefs) SeasonalTemperatureForDay(day DayNumber) int {
 	// day 1 を春の中点かつ上昇位相の起点にする。位相の比較のため1年周期へ折り返す
 	phase := math.Mod(2*math.Pi*float64(day-1)/daysPerYear, 2*math.Pi)
 	s := math.Sin(phase)

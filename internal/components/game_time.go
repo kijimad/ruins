@@ -38,13 +38,21 @@ func (gt *GameTime) GetTimeOfDay() TimeOfDay {
 	return TimeOfDay(gt.TotalTurns % turnsPerDay / TurnsPerTimeOfDay)
 }
 
-// StartTurnAt は day 日目の時間帯 tod が始まる経過ターンを返す。日は1から数える
-func StartTurnAt(day int, tod TimeOfDay) consts.Turn {
+// DayNumber は何日目かを表す。1日目が1
+type DayNumber int
+
+// DayOf は経過ターン turn が何日目かを返す。turn 0 が1日目の夜明け
+func DayOf(turn consts.Turn) DayNumber {
+	return DayNumber(turn/turnsPerDay) + 1
+}
+
+// StartTurnAt は day 日目の時間帯 tod が始まる経過ターンを返す
+func StartTurnAt(day DayNumber, tod TimeOfDay) consts.Turn {
 	return consts.Turn(day-1)*turnsPerDay + consts.Turn(tod)*TurnsPerTimeOfDay
 }
 
 // MidTurnAt は day 日目の時間帯 tod の真ん中の経過ターンを返す
-func MidTurnAt(day int, tod TimeOfDay) consts.Turn {
+func MidTurnAt(day DayNumber, tod TimeOfDay) consts.Turn {
 	return StartTurnAt(day, tod) + TurnsPerTimeOfDay/2
 }
 
@@ -65,9 +73,9 @@ func (gt *GameTime) GetDaylightLerp() (from, to TimeOfDay, t float64) {
 	return TimeOfDay(idx), TimeOfDay((idx + 1) % NumTimeOfDay), t
 }
 
-// GetDayNumber は経過日数を返す（1日目から始まる）。turn 0 が1日目の夜明けなのでオフセットは要らない
-func (gt *GameTime) GetDayNumber() int {
-	return int(gt.TotalTurns/turnsPerDay) + 1
+// GetDayNumber は今日が何日目かを返す
+func (gt *GameTime) GetDayNumber() DayNumber {
+	return DayOf(gt.TotalTurns)
 }
 
 // daysPerYear は季節1周の日数
@@ -76,9 +84,9 @@ const daysPerYear = 32
 // daysPerSeason は1つの季節の日数
 const daysPerSeason = daysPerYear / 4
 
-// SeasonStartDay は1年目の季節 s が始まる日を返す。日は1から数える。気温は春の初日が中ほどで、夏の初日が最も暑く、冬の初日が最も寒い
-func SeasonStartDay(s Season) int {
-	return int(s)*daysPerSeason + 1
+// SeasonStartDay は1年目の季節 s が始まる日を返す。気温は春の初日が中ほどで、夏の初日が最も暑く、冬の初日が最も寒い
+func SeasonStartDay(s Season) DayNumber {
+	return DayNumber(s)*daysPerSeason + 1
 }
 
 // Season は季節を表す。1年を4等分し、春開始で巡る。

@@ -1,6 +1,7 @@
 package components
 
 import (
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
@@ -10,8 +11,8 @@ type WeatherDef struct {
 	Name          i18n.Msgid // 表示名
 	Effect        WeatherEffect
 	Severity      int                // 天候の厳しさ。奥地ほど出やすくし、冬と奥地でスペルを長引かせる抽選の重み。気温や体の冷え方には使わない
-	SpellTurnsMin int                // スペルの基準長の下限。ターン
-	SpellTurnsMax int                // スペルの基準長の上限。ターン
+	SpellTurnsMin consts.Turn        // スペルの基準長の下限
+	SpellTurnsMax consts.Turn        // スペルの基準長の上限
 	SeasonWeights [NumSeason]float64 // Season の並びごとの出やすさ
 	Fall          WeatherFall        // 画面に降る粒
 	Flash         WeatherFlash       // 画面が白く光る稲光

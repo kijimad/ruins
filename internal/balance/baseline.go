@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -136,7 +137,7 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, 
 	fmt.Fprintf(&b, "冬は準備なしでは生存できない寒さになり、生存圧の寒さ側の上流入力になる。\n\n")
 	calendar := raw.NewCalendarDefs(master)
 	var climateRows [][]string
-	for _, day := range []int{1, 4, 8, 12, 16, 20, 24, 28} {
+	for _, day := range []gc.DayNumber{1, 4, 8, 12, 16, 20, 24, 28} {
 		climateRows = append(climateRows, []string{fmt.Sprintf("%d", day), fmt.Sprintf("%d", WorldTemperatureAtDay(calendar, day))})
 	}
 	writeMDTable(&b, []string{"経過日", "世界温度(℃)"}, []tw.Align{alignR, alignR}, climateRows)
