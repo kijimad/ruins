@@ -363,7 +363,7 @@ func TestExecuteInteraction_運転している間も車体の設備は点け消�
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, cube)
 
-	result, err := ExecuteInteraction(player, lamp, gc.InteractionToggle, world)
+	result, err := ExecuteInteraction(player, lamp, gc.InteractionToggleFacility, world)
 	require.NoError(t, err)
 
 	assert.True(t, result.Success)

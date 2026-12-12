@@ -58,8 +58,8 @@ const (
 	InteractionFeedFuel InteractionKind = "FEED_FUEL"
 	// InteractionOpenCubeMenu は操縦盤からキューブのメニューを開く相互作用
 	InteractionOpenCubeMenu InteractionKind = "OPEN_CUBE_MENU"
-	// InteractionToggle は車体に置いた設備を点け消しする相互作用
-	InteractionToggle InteractionKind = "TOGGLE"
+	// InteractionToggleFacility は車体に置いた設備を点け消しする相互作用
+	InteractionToggleFacility InteractionKind = "TOGGLE_FACILITY"
 )
 
 // Config は種類に応じた相互作用設定を返す。未知の種類はゼロ値の無効な Config を返す。
@@ -73,7 +73,7 @@ func (k InteractionKind) Config() InteractionConfig {
 		return InteractionConfig{ActivationRange: ActivationRangeAdjacent, ActivationWay: ActivationWayOnCollision}
 	case InteractionStorage, InteractionIgnite, InteractionFeedFuel:
 		return InteractionConfig{ActivationRange: ActivationRangeAdjacent, ActivationWay: ActivationWayManual}
-	case InteractionOpenCubeMenu, InteractionToggle:
+	case InteractionOpenCubeMenu, InteractionToggleFacility:
 		// 設備は通れるので、上に立っても使える
 		return InteractionConfig{ActivationRange: ActivationRangeSameOrAdjacent, ActivationWay: ActivationWayManual}
 	}

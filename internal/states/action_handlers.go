@@ -294,7 +294,7 @@ func getInteractionActions(world w.World, interactable *gc.Interactable, interac
 				Target:      interactableEntity,
 				Interaction: interaction,
 			})
-		case gc.InteractionToggle:
+		case gc.InteractionToggleFacility:
 			// 落とした設備は点けられないので項目を出さない
 			if !query.IsPlacedFacility(world, interactableEntity) {
 				break

@@ -917,7 +917,7 @@ func TestGetInteractionActions_車体の設備はスイッチの状態で点け�
 	toggleLabels := func() []string {
 		var labels []string
 		for _, a := range GetInteractionActions(world) {
-			if a.Interaction == gc.InteractionToggle {
+			if a.Interaction == gc.InteractionToggleFacility {
 				labels = append(labels, a.Label)
 			}
 		}
