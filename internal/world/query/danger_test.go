@@ -73,6 +73,6 @@ func TestDangerLevelAt_worldのゲーム内時間から危険度を求める(t *
 
 	assert.Equal(t, consts.Danger(1), DangerLevelAt(world), "初期状態は1日目で危険度1")
 
-	GetGameTime(world).TotalTurns = gc.TurnAt(3, gc.TimeDawn)
+	GetGameTime(world).TotalTurns = gc.StartTurnAt(3, gc.TimeDawn)
 	assert.Equal(t, consts.Danger(2), DangerLevelAt(world), "3日目は危険度2")
 }

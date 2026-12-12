@@ -72,7 +72,7 @@ func TestOverworldAmbientColor_連続補間(t *testing.T) {
 	assert.Equal(t, evening, overworldAmbientColor(defs, &gc.GameTime{TotalTurns: gc.MidTurnAt(1, gc.TimeEvening)}), "夕の中心は夕の色")
 
 	// 夕の入り口は昼(無彩色)と夕の中間。まだ暖色寄りだが夕ほど濃くない
-	c := overworldAmbientColor(defs, &gc.GameTime{TotalTurns: gc.TurnAt(1, gc.TimeEvening)})
+	c := overworldAmbientColor(defs, &gc.GameTime{TotalTurns: gc.StartTurnAt(1, gc.TimeEvening)})
 	assert.InDelta(t, (1.0+1.0)/2, c[0], 1e-9, "赤は昼と夕の中間")
 	assert.InDelta(t, (1.0+evening[1])/2, c[1], 1e-9, "緑は昼と夕の中間")
 	assert.Greater(t, c[2], evening[2], "夕の入り口は夕の中心より青が残り色が薄い")
@@ -89,17 +89,17 @@ func TestOverworldDaylight_連続補間(t *testing.T) {
 	assert.InDelta(t, evening, overworldDaylight(defs, eveningCenter), 1e-9, "夕の中心は夕の代表値")
 
 	// 夕の入り口は昼と夕の中間。フラットな夕より明るく、夜っぽくない
-	eveningStart := &gc.GameTime{TotalTurns: gc.TurnAt(1, gc.TimeEvening)}
+	eveningStart := &gc.GameTime{TotalTurns: gc.StartTurnAt(1, gc.TimeEvening)}
 	got := overworldDaylight(defs, eveningStart)
 	assert.InDelta(t, (day+evening)/2, got, 1e-9, "夕の入り口は昼と夕の中間")
 	assert.Greater(t, got, evening, "夕の入り口はフラットな夕より明るい")
 
 	// 夕の入り口から夜の入り口へ向けて単調に暗くなる
-	eveningLate := gc.TurnAt(1, gc.TimeNight) - gc.TurnsPerTimeOfDay/5
-	assert.Greater(t, overworldDaylight(defs, &gc.GameTime{TotalTurns: gc.TurnAt(1, gc.TimeEvening)}),
+	eveningLate := gc.StartTurnAt(1, gc.TimeNight) - gc.TurnsPerTimeOfDay/5
+	assert.Greater(t, overworldDaylight(defs, &gc.GameTime{TotalTurns: gc.StartTurnAt(1, gc.TimeEvening)}),
 		overworldDaylight(defs, &gc.GameTime{TotalTurns: eveningLate}), "夕は進むほど暗くなる")
 	assert.Greater(t, overworldDaylight(defs, &gc.GameTime{TotalTurns: eveningLate}),
-		overworldDaylight(defs, &gc.GameTime{TotalTurns: gc.TurnAt(1, gc.TimeNight)}), "夜へ向けてさらに暗くなる")
+		overworldDaylight(defs, &gc.GameTime{TotalTurns: gc.StartTurnAt(1, gc.TimeNight)}), "夜へ向けてさらに暗くなる")
 }
 
 // TestOverworldDaylight_一日を通して単調に増減する は、昼の中心から深夜の中心まで単調に暗くなり、

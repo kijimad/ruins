@@ -26,13 +26,13 @@ func SpawnerAppearsAt(turn consts.Turn) bool {
 func NextSpawnerAppearTurn(turn consts.Turn) consts.Turn {
 	day, _ := dayAndOffset(turn)
 	next := (day/spawnerEveryDays + 1) * spawnerEveryDays
-	return gc.TurnAt(next, gc.TimeDawn)
+	return gc.StartTurnAt(next, gc.TimeDawn)
 }
 
 // FirstRaidTurn は経過ターン appear に現れたスポナーが、最初の襲撃に来る経過ターンを返す。襲撃は夜の始まりに来る
 func FirstRaidTurn(appear consts.Turn) consts.Turn {
 	day, _ := dayAndOffset(appear)
-	return gc.TurnAt(day+spawnerFirstRaidDays, gc.TimeNight)
+	return gc.StartTurnAt(day+spawnerFirstRaidDays, gc.TimeNight)
 }
 
 // SpawnerTiles は帯の中の壊れていないスポナーの位置を返す

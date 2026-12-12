@@ -16,7 +16,7 @@ import (
 func TestSpawnProp_スポナーは置いた時の暦から次に足す時と最初の襲撃の時を決める(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	appear := gc.TurnAt(5, gc.TimeDawn)
+	appear := gc.StartTurnAt(5, gc.TimeDawn)
 	query.GetGameTime(world).TotalTurns = appear
 
 	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", 5, 5)

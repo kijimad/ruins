@@ -38,14 +38,14 @@ func (gt *GameTime) GetTimeOfDay() TimeOfDay {
 	return TimeOfDay(gt.TotalTurns % turnsPerDay / TurnsPerTimeOfDay)
 }
 
-// TurnAt は day 日目の時間帯 tod が始まる経過ターンを返す。日は1から数える
-func TurnAt(day int, tod TimeOfDay) consts.Turn {
+// StartTurnAt は day 日目の時間帯 tod が始まる経過ターンを返す。日は1から数える
+func StartTurnAt(day int, tod TimeOfDay) consts.Turn {
 	return consts.Turn(day-1)*turnsPerDay + consts.Turn(tod)*TurnsPerTimeOfDay
 }
 
 // MidTurnAt は day 日目の時間帯 tod の真ん中の経過ターンを返す
 func MidTurnAt(day int, tod TimeOfDay) consts.Turn {
-	return TurnAt(day, tod) + TurnsPerTimeOfDay/2
+	return StartTurnAt(day, tod) + TurnsPerTimeOfDay/2
 }
 
 // NumTimeOfDay は時間帯の区分数。時間帯ごとの値の配列の長さに使う
