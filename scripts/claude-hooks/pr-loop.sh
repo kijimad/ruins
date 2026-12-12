@@ -26,14 +26,16 @@ unbind() {
 	cfg --unset "branch.$1.claudeLoopBlocks" 2>/dev/null
 	cfg --unset "branch.$1.claudeLoopWaits" 2>/dev/null
 	cfg --unset "branch.$1.claudePR" 2>/dev/null
+	cfg --unset "branch.$1.claudeTitle" 2>/dev/null
 	true
 }
 
 reasons=""
 merged=false
 for b in $branches; do
-	info=$(gh pr view "$(cfg --get "branch.$b.claudePR" 2>/dev/null || echo "$b")" --json number,state,mergeStateStatus,statusCheckRollup 2>/dev/null) || continue
+	info=$(gh pr view "$(cfg --get "branch.$b.claudePR" 2>/dev/null || echo "$b")" --json number,title,state,mergeStateStatus,statusCheckRollup 2>/dev/null) || continue
 	n=$(jq -r .number <<<"$info")
+	"$here/orca-card.sh" "$b" "$n" "$(jq -r .title <<<"$info")"
 	case "$(jq -r .state <<<"$info")" in
 	MERGED)
 		unbind "$b"

@@ -11,6 +11,7 @@
 - 変更を伴うタスクは、終わって make check が通ったら push して PR を作る。調査・相談だけのタスクでは作らない。マージは人がする
 - GitHub へのコメントは禁止する
 - タスクごとに作業場所とセッションを分ける。Orca では `orca worktree create --name <topic> --no-parent --agent claude --prompt "<依頼>"` で作業場所と新しいセッションを作って依頼を渡し、元のセッションはそこで終える。Orca の外では `.claude/worktrees/<topic>` に worktree を作る
+- 1つのセッションで扱うのは、1つの worktree と1つの PR にする。PreToolUse hook が別のブランチの PR と2つ目の PR を止める。Orca のカードの表示名は PR のタイトルに合わせる
 
 ## PR 作成時
 
