@@ -67,10 +67,10 @@ func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error
 		return ErrFacilityNotEmpty
 	}
 	// 持ち物の中で照らしたり、燃料を引く先の無いまま点いたりしないよう消す
+	requestVisionIfLit(world, facility)
 	if world.Components.Switch.Has(facility) {
 		world.Components.Switch.Get(facility).On = false
 	}
-	requestVisionIfLight(world, facility)
 	ensureRemoved(world.Components.Prop, facility)
 	EnsureMarker(world, world.Components.Item, facility, &gc.Item{})
 	query.InvalidateSpatialIndex(world)
@@ -94,14 +94,14 @@ func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord con
 	if world.Components.CubeControls.Has(facility) {
 		world.Components.GridElement.Get(cube).Coord = coord
 	}
-	requestVisionIfLight(world, facility)
+	requestVisionIfLit(world, facility)
 	query.InvalidateSpatialIndex(world)
 	return nil
 }
 
-// requestVisionIfLight は灯りを持つ設備を動かしたときに視界を計算し直させる。視界はプレイヤーが動くまで前の灯りのまま残るため
-func requestVisionIfLight(world w.World, facility ecs.Entity) {
-	if world.Components.LightSource.Has(facility) {
+// requestVisionIfLit は点いている灯りの設備を動かすときに視界を計算し直させる。視界はプレイヤーが動くまで前の灯りのまま残るため
+func requestVisionIfLit(world w.World, facility ecs.Entity) {
+	if world.Components.LightSource.Has(facility) && query.IsSwitchedOn(world, facility) {
 		query.GetVisionState(world).RequestUpdate()
 	}
 }

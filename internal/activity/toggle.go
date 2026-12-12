@@ -50,7 +50,7 @@ func (tb *ToggleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.
 		return fmt.Errorf("item has no switch")
 	}
 	if world.Components.FacilityFuel.Has(p.Target) {
-		if _, ok := query.FacilityCube(world, p.Target); !ok || !world.Components.Prop.Has(p.Target) {
+		if !query.IsPlacedFacility(world, p.Target) {
 			return fmt.Errorf("facility is not on a cube body")
 		}
 		return nil

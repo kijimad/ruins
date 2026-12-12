@@ -295,6 +295,10 @@ func getInteractionActions(world w.World, interactable *gc.Interactable, interac
 				Interaction: interaction,
 			})
 		case gc.InteractionToggle:
+			// 落とした設備は点けられないので項目を出さない
+			if !query.IsPlacedFacility(world, interactableEntity) {
+				break
+			}
 			label := query.T(world, "Switch on (%s)", query.GetEntityName(interactableEntity, world))
 			if query.IsSwitchedOn(world, interactableEntity) {
 				label = query.T(world, "Switch off (%s)", query.GetEntityName(interactableEntity, world))

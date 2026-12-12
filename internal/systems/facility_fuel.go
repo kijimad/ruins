@@ -43,7 +43,9 @@ func (sys *FacilityFuelSystem) Update(world w.World) error {
 		}
 		world.Components.Switch.Get(facility).On = false
 		gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
-		query.GetVisionState(world).RequestUpdate()
+		if world.Components.LightSource.Has(facility) {
+			query.GetVisionState(world).RequestUpdate()
+		}
 	}
 	return nil
 }

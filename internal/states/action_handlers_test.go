@@ -927,3 +927,14 @@ func TestGetInteractionActions_車体の設備はスイッチの状態で点け�
 	world.Components.Switch.Get(lamp).On = true
 	assert.Equal(t, []string{query.T(world, "Switch off (%s)", "Work Lamp")}, toggleLabels())
 }
+
+func TestGetInteractionActions_落とした車体の設備には点けるを出さない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnFieldItem(world, "deployable_lamp", 5, 6, 1)
+	require.NoError(t, err)
+
+	assert.Empty(t, actionKinds(GetInteractionActions(world)))
+}
