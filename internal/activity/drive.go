@@ -79,16 +79,13 @@ func (db *DriveBehavior) DoTurn(comp *gc.Activity, _ ecs.Entity, world w.World) 
 	if !ok {
 		return ErrParamsTypeMismatch
 	}
+	var moved bool
 	if p.Turn {
-		cost, err := checkDrive(world, p)
-		if err != nil || !lifecycle.ConsumeCubeFuel(world, p.Cube, cost) {
-			return ErrMoveTargetInvalid
-		}
-		lifecycle.TurnCube(world, p.Cube, p.Dir)
-		Complete(comp)
-		return nil
+		moved = TurnDrivenCube(world, p.Cube, p.Dir)
+	} else {
+		moved = DriveCube(world, p.Cube, p.Dir)
 	}
-	if !DriveCube(world, p.Cube, p.Dir) {
+	if !moved {
 		return ErrMoveTargetInvalid
 	}
 	Complete(comp)
@@ -148,6 +145,17 @@ func DriveCube(world w.World, cube ecs.Entity, dir consts.Coord[consts.Tile]) bo
 	grid.Coord = old.Add(dir)
 	query.UpdateCharacterPositionInIndex(world, player, old, grid.Coord)
 	lifecycle.ShiftCube(world, cube, dir)
+	return true
+}
+
+// TurnDrivenCube は運転しているキューブを、操縦盤を中心に向き to へ90度向き直らせる。回る途中か回った先が塞がって
+// いれば、または燃料が足りなければ回らず false を返す
+func TurnDrivenCube(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) bool {
+	cost, err := checkDrive(world, &gc.DriveParams{Cube: cube, Dir: to, Turn: true})
+	if err != nil || !lifecycle.ConsumeCubeFuel(world, cube, cost) {
+		return false
+	}
+	lifecycle.TurnCube(world, cube, to)
 	return true
 }
 

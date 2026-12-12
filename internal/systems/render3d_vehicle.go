@@ -52,7 +52,11 @@ func (v *cubeView) update(world w.World) {
 	if v.angles == nil {
 		v.angles = map[ecs.Entity]float64{}
 	}
-	out := map[consts.Coord[consts.Tile]]bodyXform{}
+	if v.tiles == nil {
+		v.tiles = map[consts.Coord[consts.Tile]]bodyXform{}
+	}
+	clear(v.tiles)
+	out := v.tiles
 	bodies := query.BodySets(world, activeCubeEntities(world))
 	for cube, body := range bodies {
 		if !world.Components.GridElement.Has(cube) {
@@ -100,7 +104,6 @@ func (v *cubeView) update(world w.World) {
 			delete(v.angles, cube)
 		}
 	}
-	v.tiles = out
 }
 
 // carried は、マス c の物 e が車体と一緒に回る設備なら、その回し方を返す。車体の上にいる敵や落ちている物は
@@ -113,13 +116,35 @@ func (v *cubeView) carried(world w.World, e ecs.Entity, c consts.Coord[consts.Ti
 	return xf, true
 }
 
-// markerAt は、マス c の物の上の印を設備と一緒に回すなら、その回し方を返す
+// markerAt は、マス c の上の印を設備と一緒に回すなら、その回し方を返す。印はマスに付くので、設備のマスの印は設備と回す
 func (v *cubeView) markerAt(c consts.Coord[consts.Tile]) (bodyXform, bool) {
 	xf, ok := v.tiles[c]
 	if !ok || !xf.facility {
 		return bodyXform{}, false
 	}
 	return xf, true
+}
+
+// deckTiles は甲板を描くマスを、描く順に返す。甲板は段と depth が同じなので、奥行きが並ぶと足した順が残る。
+// 描く順が回ごとに変わらないよう、マスの順に並べる。確保は使い回す
+func (v *cubeView) deckTiles() []consts.Coord[consts.Tile] {
+	tiles := v.deckOrder[:0]
+	for c := range v.tiles {
+		tiles = append(tiles, c)
+	}
+	slices.SortFunc(tiles, func(a, b consts.Coord[consts.Tile]) int {
+		if a.Y != b.Y {
+			return cmp.Compare(a.Y, b.Y)
+		}
+		return cmp.Compare(a.X, b.X)
+	})
+	v.deckOrder = tiles
+	return tiles
+}
+
+// at は車体のマス c の回し方を返す
+func (v *cubeView) at(c consts.Coord[consts.Tile]) bodyXform {
+	return v.tiles[c]
 }
 
 // drawsAsDeck は e を立て板でなく甲板として描くかを返す。置いた枠は甲板で、床に落とした枠のアイテムは立て板で描く
@@ -130,20 +155,8 @@ func (v *cubeView) drawsAsDeck(world w.World, e ecs.Entity) bool {
 // collectCubeDecks は各キューブの車体のマスに、そこに置いた枠の絵を床として敷く。上に設備と人が乗るよう敷物の段で描く
 func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc) []r3quad {
 	var ge gc.GridElement
-	// 甲板は段と depth が同じなので、奥行きが並ぶと足した順が残る。描く順が回ごとに変わらないよう、マスの順に足す
-	tiles := sys.cube.deckOrder[:0]
-	for c := range sys.cube.tiles {
-		tiles = append(tiles, c)
-	}
-	slices.SortFunc(tiles, func(a, b consts.Coord[consts.Tile]) int {
-		if a.Y != b.Y {
-			return cmp.Compare(a.Y, b.Y)
-		}
-		return cmp.Compare(a.X, b.X)
-	})
-	sys.cube.deckOrder = tiles
-	for _, c := range tiles {
-		xf := sys.cube.tiles[c]
+	for _, c := range sys.cube.deckTiles() {
+		xf := sys.cube.at(c)
 		if !projector.TileOnScreen(c, 0) {
 			continue
 		}
