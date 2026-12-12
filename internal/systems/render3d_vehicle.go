@@ -56,7 +56,7 @@ func (v *cubeView) update(world w.World) {
 		v.tiles = map[consts.Coord[consts.Tile]]bodyXform{}
 	}
 	clear(v.tiles)
-	cubes := activeCubeEntities(world)
+	cubes := query.CubesOnStage(world)
 	if len(cubes) == 0 {
 		clear(v.angles)
 		return
@@ -188,16 +188,6 @@ func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, proje
 		}
 	}
 	return quads
-}
-
-// activeCubeEntities は現ステージのキューブを集めて返す
-func activeCubeEntities(world w.World) []ecs.Entity {
-	var out []ecs.Entity
-	q := query.ActiveFilter1[gc.Cube](world).Query()
-	for q.Next() {
-		out = append(out, q.Entity())
-	}
-	return out
 }
 
 // movesWithBody は e が車体の上に置いた設備で、向き直りで車体と一緒に回るかを返す。置いた設備は Prop と Deployable を

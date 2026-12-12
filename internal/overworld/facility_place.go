@@ -75,7 +75,7 @@ func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger const
 	RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: ox - 1, Y: oy - 1}, consts.Coord[consts.Tile]{X: ox + width + 1, Y: oy + height + 1})
 	stage.Bind(world, gc.NewOverworldStage())
 	query.InvalidateSpatialIndex(world)
-	query.InvalidateDistanceMaps(world)
+	query.InvalidateRaidDistanceMap(world)
 	query.GetVisionState(world).RequestUpdate()
 	return nil
 }

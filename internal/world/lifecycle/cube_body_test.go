@@ -123,3 +123,23 @@ func TestShiftCube_床に落とした設備のアイテムは車体の設備に�
 	lifecycle.ShiftCube(world, cube, consts.Coord[consts.Tile]{X: 0, Y: -2})
 	assert.Equal(t, consts.Coord[consts.Tile]{X: 6, Y: 9}, world.Components.GridElement.Get(dropped).Coord, "車体と一緒に動かない")
 }
+
+func TestTurnCube_操縦盤を移すと新しい操縦盤のマスを中心に回る(t *testing.T) {
+	t.Parallel()
+	at := func(x, y consts.Tile) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: x, Y: y} }
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, at(10, 10))
+	require.NoError(t, err)
+	controls, ok := query.CubeControlsOf(world, cube)
+	require.True(t, ok)
+	require.NoError(t, lifecycle.MoveFacility(world, cube, controls, at(8, 13)))
+
+	lifecycle.TurnCube(world, cube, at(1, 0))
+
+	assert.Equal(t, []bool{true, true}, []bool{
+		query.InCubeBody(world, cube, at(8, 13)),
+		query.InCubeBody(world, cube, at(11, 15)),
+	}, "操縦盤のマスは動かず、前の右の角は操縦盤を中心に回ったマスへ移る")
+}

@@ -84,7 +84,7 @@ func LoadDefaultCubeCargo(world w.World, cube ecs.Entity) error {
 	return MoveToStorage(world, item, storage)
 }
 
-// StartDriving はキューブの運転を始める。Deployed を外すだけで、設備は出したまま何も畳まない
+// StartDriving はキューブの運転を始める。Deployed を外す
 func StartDriving(world w.World, cube ecs.Entity) {
 	ensureRemoved(world.Components.Deployed, cube)
 }

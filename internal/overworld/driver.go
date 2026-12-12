@@ -266,7 +266,7 @@ func (dr *Driver) dropCubesInSouthRow(world w.World) {
 	// 運転しているキューブは消えない。帯はプレイヤーが中央の行より北へ出たときにずれ、操縦盤から一番遠い枠までは枠の数の
 	// 上限より短い。帯の中央の行から南端の行までの距離がその上限より大きいので、届かない。この帯の形の条件はテストで守る
 	var drop []ecs.Entity
-	for _, cube := range activeCubes(world) {
+	for _, cube := range query.CubesOnStage(world) {
 		if dr.bodyInSouthRow(world, cube) {
 			drop = append(drop, cube)
 		}
@@ -285,7 +285,7 @@ func (dr *Driver) dropCubesInSouthRow(world w.World) {
 
 // warnStrandedCube は次の北シフトで破棄される南端の行に車体が掛かるキューブがあればログで警告する。
 func (dr *Driver) warnStrandedCube(world w.World) {
-	for _, cube := range activeCubes(world) {
+	for _, cube := range query.CubesOnStage(world) {
 		if dr.bodyInSouthRow(world, cube) {
 			gamelog.New(query.GetGameLog(world)).
 				Markup(query.T(world, "The cube is too far behind. Go further north and it will be left behind.")).

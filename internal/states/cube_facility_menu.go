@@ -121,9 +121,7 @@ func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.Worl
 				return es.Transition[w.World]{}, err
 			}
 			// 操縦盤を移すとキューブの位置も移り、カーソルはその位置からの差なので、操縦盤の上へ戻す
-			if world.Components.CubeControls.Has(st.moving) {
-				st.cursor = consts.Coord[consts.Tile]{}
-			}
+			st.cursor = consts.Coord[consts.Tile]{}
 			st.moving = gc.InvalidEntity
 		}
 		return st.ConsumeTransition(), nil

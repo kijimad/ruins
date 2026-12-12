@@ -627,3 +627,16 @@ func TestExplode_閃光弾は半径2までの者の目を本人も含めてく�
 	}
 	assert.Equal(t, []bool{true, true, false}, []bool{dazed(player), dazed(target), dazed(far)})
 }
+
+func TestBlastVictims_キューブと車体の設備は巻き込まない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+
+	assert.Equal(t, []ecs.Entity{player}, blastVictims(world, center, 2), "耐久を持たないので爆発で壊れない")
+}

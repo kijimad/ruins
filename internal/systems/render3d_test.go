@@ -899,3 +899,23 @@ func TestCubeView_車体と一緒に回すのは設備とその上の印だけ(t
 	_, looseMarker := v.markerAt(looseAt)
 	assert.Equal(t, []bool{true, false, true, false}, []bool{storageCarried, looseCarried, storageMarker, looseMarker})
 }
+
+func TestSortQuadsByDepth_段は地面と甲板と甲板の上と立つ物の順に描く(t *testing.T) {
+	t.Parallel()
+	mk := func(y, z float64, layer int) r3quad {
+		return r3quad{p: [4]render3d.Vec{render3d.At(0, 0, z), render3d.At(0, 0, z), render3d.At(0, y, z), render3d.At(0, y, z)}, layer: layer}
+	}
+	quads := []r3quad{
+		mk(1, -3, 0),
+		mk(0, -5, quadLayerOnVehicle),
+		mk(0, 9, quadLayerVehicle),
+		mk(0, 5, 0),
+	}
+	sortQuadsByDepth(quads, func(v render3d.Vec) float64 { return v.Z })
+
+	got := make([]int, len(quads))
+	for i, q := range quads {
+		got[i] = q.layer
+	}
+	assert.Equal(t, []int{quadLayerGround, quadLayerVehicle, quadLayerOnVehicle, quadLayerStanding}, got, "手前の地面も奥の立つ物より先に描く")
+}

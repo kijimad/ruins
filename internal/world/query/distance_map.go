@@ -21,9 +21,9 @@ func GetRaidDistanceMap(world w.World) *gc.DistanceMap {
 	return &m.DistanceMap
 }
 
-// InvalidateDistanceMaps は襲撃の的からの距離の地図を無効化する。空間の索引と違い、物が動くたびには呼ばず、敵の
+// InvalidateRaidDistanceMap は襲撃の的からの距離の地図を無効化する。空間の索引と違い、物が動くたびには呼ばず、敵の
 // 手番の初めにだけ呼ぶ。手番の間は古い地図を全員で下る
-func InvalidateDistanceMaps(world w.World) {
+func InvalidateRaidDistanceMap(world w.World) {
 	if m := GetSingleton[gc.RaidDistanceMap](world, world.Components.RaidDistanceMap); m != nil {
 		m.Built = false
 	}

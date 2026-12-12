@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -40,7 +39,7 @@ func TestSpawn_デバッグの町の木箱にモジュールと装着アイテ�
 	}
 	want := slices.Concat(
 		[]string{"pickaxe"},
-		slices.Repeat([]string{"cube_frame", "cube_fuel_module"}, consts.CubeModuleSlots),
+		slices.Repeat([]string{"cube_frame", "cube_fuel_module"}, 4),
 		slices.Repeat([]string{"deployable_storage", "deployable_bed", "deployable_workbench"}, 2),
 		[]string{"hand_lantern", "flashlight"},
 		slices.Repeat([]string{"lamp_oil", "battery"}, 2),

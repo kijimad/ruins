@@ -147,19 +147,6 @@ func TestExecuteInteraction_運転している間は操縦盤のほかの設備�
 	assert.Equal(t, []string{query.T(world, "You cannot use facilities while driving.")}, query.GetGameLog(world).GetHistory())
 }
 
-func TestBlastVictims_キューブと車体の設備は巻き込まない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
-	player, err := lifecycle.SpawnPlayer(world, center, "ash")
-	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, center)
-	require.NoError(t, err)
-	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
-
-	assert.Equal(t, []ecs.Entity{player}, blastVictims(world, center, 2), "耐久を持たないので爆発で壊れない")
-}
-
 func TestExecuteMoveAction_操縦盤から外れていれば車体を停めて歩く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

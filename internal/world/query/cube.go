@@ -179,6 +179,16 @@ func DriveFuelCost(total consts.Milligram) consts.Heat {
 	return consts.Heat(consts.DriveFuelBase + kg/consts.DriveFuelKgPerPoint)
 }
 
+// CubesOnStage は現ステージのキューブを集めて返す。集めてから使うので、呼び手はクエリの反復の外で構造を変えられる
+func CubesOnStage(world w.World) []ecs.Entity {
+	var out []ecs.Entity
+	q := ActiveFilter1[gc.Cube](world).Query()
+	for q.Next() {
+		out = append(out, q.Entity())
+	}
+	return out
+}
+
 // CubeFuelTotal はキューブに貯めた燃料ポイントを返す。キューブでなければ0。
 func CubeFuelTotal(world w.World, cube ecs.Entity) consts.Heat {
 	if !world.Components.Cube.Has(cube) {

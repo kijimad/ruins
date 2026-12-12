@@ -52,20 +52,6 @@ func TestCubeFuelCapacity_基準に装着中モジュールのボーナスを足
 	assert.Equal(t, consts.CubeFuelCapacityBase+3000, query.CubeFuelCapacity(world, cube))
 }
 
-func TestActiveCube(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-
-	_, ok := query.ActiveCube(world)
-	assert.False(t, ok, "キューブがいなければ false")
-
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 3, Y: 3})
-	require.NoError(t, err)
-	got, ok := query.ActiveCube(world)
-	require.True(t, ok, "同じステージにいれば返す")
-	assert.Equal(t, cube, got)
-}
-
 // addCubeStorageItem はキューブ収納に材質と重量を持つアイテムを1つ足す。
 // 生エンティティで足りる query 層のユニットテスト用。
 func addCubeStorageItem(t *testing.T, world w.World, cube ecs.Entity, kind rawschema.MaterialId, mg consts.Milligram) {
@@ -318,4 +304,43 @@ func TestHasParkedCube_DrivenCube_停めているか運転しているかで分�
 
 	assert.Equal(t, []bool{false, false, true, false, false, true, false}, got,
 		"キューブが無ければどちらも偽、作ったキューブは停めてあり、運転を始めると運転している。退避中のステージのキューブは数えない")
+}
+
+func TestActiveCube_運転しているキューブか無ければプレイヤーに一番近いキューブを返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 20, Y: 10}, "ash")
+	require.NoError(t, err)
+	_, ok := query.ActiveCube(world)
+	require.False(t, ok, "キューブがいなければ返さない")
+	far, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 10})
+	require.NoError(t, err)
+	near, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 17, Y: 10})
+	require.NoError(t, err)
+
+	parked, ok := query.ActiveCube(world)
+	require.True(t, ok)
+	lifecycle.StartDriving(world, far)
+	driven, ok := query.ActiveCube(world)
+	require.True(t, ok)
+
+	assert.Equal(t, []ecs.Entity{near, far}, []ecs.Entity{parked, driven})
+}
+
+func TestCubeWeight_車体の設備と容器の中身を合算する(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
+	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+
+	var want consts.Milligram
+	for _, f := range query.BodyFacilities(world, cube) {
+		want += query.GetEntityWeight(world, f)
+		for _, item := range query.GetStorageItems(world, f) {
+			want += query.GetEntityWeight(world, item)
+		}
+	}
+	require.Positive(t, want, "前提: 操縦盤と容器と貨物に重さがある")
+	assert.Equal(t, want, query.CubeWeight(world, cube))
 }

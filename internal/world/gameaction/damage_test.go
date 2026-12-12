@@ -8,6 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -175,4 +176,18 @@ func TestApplyDamage_Prop(t *testing.T) {
 		assert.Equal(t, 0, hp.Current)
 		assert.True(t, world.Components.Dead.Has(prop))
 	})
+}
+
+func TestApplyDamage_プレイヤーが置物を壊すと壊れたログが出る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	require.NoError(t, err)
+	prop, err := lifecycle.SpawnProp(world, "crate", 2, 1)
+	require.NoError(t, err)
+	world.Components.HP.Get(prop).Current = 1
+
+	ApplyDamage(world, prop, 1, player)
+
+	assert.Equal(t, []string{query.GetEntityName(prop, world) + query.T(world, " was destroyed.")}, query.GetGameLog(world).GetRecent(1))
 }

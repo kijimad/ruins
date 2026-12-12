@@ -5,12 +5,10 @@ import (
 	"fmt"
 	"slices"
 
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
-	"github.com/mlange-42/ark/ecs"
 )
 
 var (
@@ -50,7 +48,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 	for range playerRow - (r.anchor.Y + r.h) {
 		world.Components.GridElement.Get(player).Y -= chunkH
 		// 車体の設備も一緒に動かす。残すと南端の行に入って消え、容器の中身も失われる
-		for _, cube := range activeCubes(world) {
+		for _, cube := range query.CubesOnStage(world) {
 			lifecycle.ShiftCube(world, cube, consts.Coord[consts.Tile]{Y: -chunkH})
 		}
 		dr.dropCubesInSouthRow(world)
@@ -70,7 +68,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 	// 車体が空く場所へ、設備を相対位置ごと移す。停めているか運転しているかは変えない。運転しているなら
 	// プレイヤーを操縦盤の上へ移し、操縦盤に立っている決まりを保つ
 	query.InvalidateSpatialIndex(world)
-	for _, cube := range activeCubes(world) {
+	for _, cube := range query.CubesOnStage(world) {
 		to, ok := query.FindBodySpace(world, cube, spawn.Add(consts.Coord[consts.Tile]{X: cubeSpawnOffset}), query.BodyShape(world, cube), cubeSpawnReach)
 		if !ok {
 			// プレイヤーはもう操縦盤から離れたので、運転したまま残すと操縦盤に立っている決まりが崩れる
@@ -106,14 +104,4 @@ func nearestDistrictNorth(q siteFinder, k int, playerRow consts.Chunk) (district
 		}
 	}
 	return districtSite{}, false
-}
-
-// activeCubes は現ステージのキューブを集めて返す。動かす前に集め、クエリの反復中に構造を変えない
-func activeCubes(world w.World) []ecs.Entity {
-	var out []ecs.Entity
-	q := query.ActiveFilter1[gc.Cube](world).Query()
-	for q.Next() {
-		out = append(out, q.Entity())
-	}
-	return out
 }

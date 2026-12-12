@@ -134,7 +134,7 @@ func TestGetRaidDistanceMap_引いたときに作り無効化で捨てる(t *tes
 
 	assert.Same(t, &m.DistanceMap, GetRaidDistanceMap(world))
 	assert.True(t, m.Built, "引いたときに作る")
-	InvalidateDistanceMaps(world)
+	InvalidateRaidDistanceMap(world)
 	assert.False(t, m.Built, "無効化で捨てる")
 }
 

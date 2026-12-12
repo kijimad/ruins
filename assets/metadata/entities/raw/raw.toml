@@ -18060,7 +18060,7 @@
     fuelCapacityBonus = 1500
 
 [[items]]
-  description = "A storage crate. Deploy it into your cube's space to hold cargo."
+  description = "A storage crate. Place it on your cube's body to hold cargo."
   id = "deployable_storage"
   material = "wood"
   name = "Storage Crate"
@@ -18073,7 +18073,7 @@
       maxWeight = "50 kg"
 
 [[items]]
-  description = "A camp bed. Deploy it into your cube's space to sleep well."
+  description = "A camp bed. Place it on your cube's body to sleep well."
   id = "deployable_bed"
   material = "cloth"
   name = "Camp Bed"
@@ -18086,7 +18086,7 @@
       quality = 150
 
 [[items]]
-  description = "A workbench. Deploy it into your cube's space as a crafting station."
+  description = "A workbench. Place it on your cube's body as a crafting station."
   id = "deployable_workbench"
   material = "metal"
   name = "Workbench"
