@@ -56,9 +56,7 @@ func AdvancePast(at, turn consts.Turn) consts.Turn {
 
 // SameDay は経過ターン a と b が同じ日かを返す
 func SameDay(a, b consts.Turn) bool {
-	da, _ := dayAndOffset(a)
-	db, _ := dayAndOffset(b)
-	return da == db
+	return consts.DayOf(a) == consts.DayOf(b)
 }
 
 // NextRaidTurn は帯の中のスポナーのうち、turn 以後で一番近い襲撃の経過ターンを返す。スポナーが無ければ false を返す
