@@ -239,9 +239,13 @@ func writeStruct(b *bytes.Buffer, name string, s *ast.StructLit, imports map[str
 
 // qualifiedType は属性 type の値を Go の型の書き方にする。github.com/x/y/pkg.Name のように
 // パッケージの import パスを付けた型は pkg.Name にし、そのパスを imports に足す。パッケージ名はパスの末尾とみなし、
-// 末尾が識別子でないパス、末尾が v2 のようなメジャーバージョンのパス、型の名前が識別子でない書き方は errBadQualifiedType で止める。
+// パスの無い pkg.Name、末尾が識別子でないパス、末尾が v2 のようなメジャーバージョンのパス、型の名前が識別子でない書き方は
+// errBadQualifiedType で止める。
 func qualifiedType(t string, imports map[string]bool) (string, error) {
 	if !strings.Contains(t, "/") {
+		if strings.Contains(t, ".") {
+			return "", fmt.Errorf("%w: %s", errBadQualifiedType, t)
+		}
 		return t, nil
 	}
 	m := qualifiedTypePattern.FindStringSubmatch(t)

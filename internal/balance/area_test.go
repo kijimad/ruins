@@ -29,8 +29,8 @@ func TestMeasureAreaSupply_食べ物の栄養と食べ物でない物の熱を�
 	require.False(t, world.Components.Perishable.Has(honey), "前提: 蜂蜜は傷まない")
 	breadAmount := world.Components.ProvidesNutrition.Get(bread).Amount
 	biscuitAmount := world.Components.ProvidesNutrition.Get(biscuit).Amount
-	require.Less(t, world.Components.Perishable.Get(bread).StageLength, consts.Turn(stayDays)*consts.Day, "前提: パンは留まる間に傷む")
-	require.GreaterOrEqual(t, world.Components.Perishable.Get(biscuit).StageLength, consts.Turn(stayDays)*consts.Day, "前提: ビスケットは留まる間は新鮮なまま")
+	require.Less(t, world.Components.Perishable.Get(bread).StageLength, stayDays*consts.Day, "前提: パンは留まる間に傷む")
+	require.GreaterOrEqual(t, world.Components.Perishable.Get(biscuit).StageLength, stayDays*consts.Day, "前提: ビスケットは留まる間は新鮮なまま")
 	require.Positive(t, query.HeatContent(world, bread), "前提: パンも燃える")
 
 	got := MeasureAreaSupply(world)

@@ -38,6 +38,7 @@ func TestQualifiedType_書き方の誤りはエラー(t *testing.T) {
 		name  string
 		input string
 	}{
+		{"パスの無いパッケージ付きの型", "time.Duration"},
 		{"型の名前が無い", "github.com/kijimaD/ruins/internal/consts"},
 		{"前に記号が付く", "[]github.com/kijimaD/ruins/internal/consts.Minutes"},
 		{"パスの末尾が識別子でない", "gopkg.in/yaml.v3.Node"},
