@@ -1,11 +1,9 @@
 package systems
 
 import (
-	"cmp"
 	"fmt"
 	"image"
 	"image/color"
-	"slices"
 	"sort"
 	"sync"
 
@@ -38,12 +36,8 @@ type Render3DSystem struct {
 	quads []r3quad
 	verts []ebiten.Vertex
 	inds  []uint16
-	// bodyXf は車体の各マスの回し方。フレームごとに作り直す
-	bodyXf map[consts.Coord[consts.Tile]]bodyXform
-	// deckTiles は甲板を描く順に並べたマス。フレームをまたいで確保を使い回す
-	deckTiles []consts.Coord[consts.Tile]
-	// cubeAngles はキューブごとの今の見た目の角度。運転中は進む向きへ、停めるとマスに沿う向きへ少しずつ寄せる
-	cubeAngles map[ecs.Entity]float64
+	// cube は地上のキューブの描き方。汎用の描画は物を置く位置と段をここに聞く
+	cube cubeView
 }
 
 // String は w.Renderer を満たす。
@@ -232,7 +226,7 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 	visTint = fog.clip(visTint)
 	walls := render3d.BoxTileSet(world)
 	quads = sys.collectTiles(world, quads, projector, visTint, walls)
-	sys.bodyXf = sys.cubeBodyXforms(world)
+	sys.cube.update(world)
 	quads = sys.collectBillboards(world, quads, projector, visTint, walls, closedInsets(world), posesAt(world), linkedAt(world))
 	// 状態従属の装飾もクアッドとして積み、深度ソートで手前の壁に隠させる
 	quads = sys.collectDecorations(world, quads, projector)
@@ -241,61 +235,6 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 	// 戻り値は sys.quads と同一スライス。emit がそのまま辿り、次フレームは [:0] で容量を使い回す
 	sys.quads = quads
 	return quads, projector, fog, nil
-}
-
-// collectCubeDecks は各キューブの車体のマスに、そこに置いた枠の絵を床として敷く。上に設備と人が乗るよう敷物の段で描く
-func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc) []r3quad {
-	var ge gc.GridElement
-	// 甲板は段と depth が同じなので、奥行きが並ぶと足した順が残る。描く順が回ごとに変わらないよう、マスの順に足す
-	tiles := sys.deckTiles[:0]
-	for c := range sys.bodyXf {
-		tiles = append(tiles, c)
-	}
-	slices.SortFunc(tiles, func(a, b consts.Coord[consts.Tile]) int {
-		if a.Y != b.Y {
-			return cmp.Compare(a.Y, b.Y)
-		}
-		return cmp.Compare(a.X, b.X)
-	})
-	sys.deckTiles = tiles
-	for _, c := range tiles {
-		xf := sys.bodyXf[c]
-		if !projector.TileOnScreen(c, 0) {
-			continue
-		}
-		ge.Coord = c
-		tint, ok, vis := visTint(&ge)
-		if !ok {
-			continue
-		}
-		atlas, ux, uy, uw, uh, found := sys.spriteRect(world, &xf.floor)
-		if !found {
-			continue
-		}
-		fx, fz := float64(c.X), float64(c.Y)
-		corner := func(px, pz float64) render3d.Vec {
-			x, z := xf.apply(px, pz)
-			return render3d.At(x, 0, z)
-		}
-		start := len(quads)
-		sys.addQuad(&quads, corner(fx, fz), corner(fx+1, fz), corner(fx+1, fz+1), corner(fx, fz+1), atlas, ux, uy, uw, uh, tint)
-		quads[len(quads)-1].depth = rawschema.SpriteDepthRug.Rank()
-		quads[len(quads)-1].layer = quadLayerVehicle
-		if !vis {
-			markRemembered(quads[start:])
-		}
-	}
-	return quads
-}
-
-// activeCubeEntities は現ステージのキューブを集めて返す
-func activeCubeEntities(world w.World) []ecs.Entity {
-	var out []ecs.Entity
-	q := query.ActiveFilter1[gc.Cube](world).Query()
-	for q.Next() {
-		out = append(out, q.Entity())
-	}
-	return out
 }
 
 // 面の描く段。寝かせた面は高さのある物より先にまとめて描き、地面の上に乗り物、乗り物の上に寝かせた物を重ねる
@@ -498,9 +437,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 	// addObject は1つの物のクアッドを積む。どの形で抜けても、呼ぶ側が積んだ分にまとめて記憶の印を付けられる
 	addObject := func(quads []r3quad, e ecs.Entity, g *gc.GridElement, sr *gc.SpriteRender, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64, vis bool) []r3quad {
 		fx, fz := float64(g.X), float64(g.Y)
-		xf, onBody := sys.bodyXf[g.Coord]
-		// 向き直りで論理のマスごと回るのは車体の設備だけ。上にいる敵や落ちている物は動かないので回して描かない
-		onBody = onBody && movesWithBody(world, e)
+		xf, onBody := sys.cube.carried(world, e, g.Coord)
 		if sr.Shape == rawschema.Flat {
 			// 地面に寝かせるものは床と同じく記憶エリアにも描く。ただし跡はプレイ中に増えるので、視界の外で増えた
 			// 跡を見せないよう、見えているタイルにだけ描く
@@ -583,8 +520,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 	objQ := query.ActiveFilter2[gc.SpriteRender, gc.GridElement](world).Without(ecs.C[gc.Tile]()).Query()
 	for objQ.Next() {
 		e := objQ.Entity()
-		// 置いた枠は甲板として床に敷く。床に落とした枠のアイテムは、他のアイテムと同じく立て板で描く
-		if query.IsPlacedFrame(world, e) {
+		if sys.cube.drawsAsDeck(world, e) {
 			continue
 		}
 		g := world.Components.GridElement.Get(e)

@@ -1,14 +1,28 @@
 package systems
 
 import (
+	"cmp"
 	"math"
+	"slices"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/render3d"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
+
+// cubeView は地上のキューブを描くための状態。車体のマスごとの回し方と、キューブごとの見た目の角度を持つ
+type cubeView struct {
+	// tiles は車体の各マスの回し方。フレームごとに作り直す
+	tiles map[consts.Coord[consts.Tile]]bodyXform
+	// deckOrder は甲板を描く順に並べたマス。フレームをまたいで確保を使い回す
+	deckOrder []consts.Coord[consts.Tile]
+	// angles はキューブごとの今の見た目の角度。判定の向きへ少しずつ寄せる
+	angles map[ecs.Entity]float64
+}
 
 // bodyXform は車体のマスを描くための、そのキューブの回す中心と角度と、マスの性質
 type bodyXform struct {
@@ -33,11 +47,10 @@ func facingAngle(f consts.Coord[consts.Tile]) float64 {
 	return math.Atan2(float64(f.X), -float64(f.Y))
 }
 
-// cubeBodyXforms は車体の各マスから、そのキューブの回し方を引く表を返す。回す中心は操縦盤のマスの中心。甲板と上の物と
-// 印は、1フレームに1回作るこの表だけを引く
-func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts.Tile]]bodyXform {
-	if sys.cubeAngles == nil {
-		sys.cubeAngles = map[ecs.Entity]float64{}
+// update は車体の各マスの回し方を作り直す。回す中心は操縦盤のマスの中心。1フレームに1回呼ぶ
+func (v *cubeView) update(world w.World) {
+	if v.angles == nil {
+		v.angles = map[ecs.Entity]float64{}
 	}
 	out := map[consts.Coord[consts.Tile]]bodyXform{}
 	bodies := query.BodySets(world, activeCubeEntities(world))
@@ -47,7 +60,7 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 		}
 		g := world.Components.GridElement.Get(cube)
 		logical := facingAngle(query.CubeFacing(world, cube))
-		a, seen := sys.cubeAngles[cube]
+		a, seen := v.angles[cube]
 		if !seen {
 			a = logical
 		}
@@ -57,7 +70,7 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 		if math.Abs(d) < 0.01 {
 			a = logical
 		}
-		sys.cubeAngles[cube] = a
+		v.angles[cube] = a
 		// 描く位置は論理のマスなので、見た目と論理の向きの差だけ回す
 		off := math.Remainder(a-logical, 2*math.Pi)
 		x := bodyXform{cx: float64(g.X) + 0.5, cz: float64(g.Y) + 0.5, sin: math.Sin(off), cos: math.Cos(off)}
@@ -82,10 +95,89 @@ func (sys *Render3DSystem) cubeBodyXforms(world w.World) map[consts.Coord[consts
 		}
 	}
 	// 帯の南端で消えたキューブの角度を残さない
-	for cube := range sys.cubeAngles {
+	for cube := range v.angles {
 		if _, ok := bodies[cube]; !ok {
-			delete(sys.cubeAngles, cube)
+			delete(v.angles, cube)
 		}
+	}
+	v.tiles = out
+}
+
+// carried は、マス c の物 e が車体と一緒に回る設備なら、その回し方を返す。車体の上にいる敵や落ちている物は
+// 論理のマスごと回らないので回さない
+func (v *cubeView) carried(world w.World, e ecs.Entity, c consts.Coord[consts.Tile]) (bodyXform, bool) {
+	xf, ok := v.tiles[c]
+	if !ok || !movesWithBody(world, e) {
+		return bodyXform{}, false
+	}
+	return xf, true
+}
+
+// markerAt は、マス c の物の上の印を設備と一緒に回すなら、その回し方を返す
+func (v *cubeView) markerAt(c consts.Coord[consts.Tile]) (bodyXform, bool) {
+	xf, ok := v.tiles[c]
+	if !ok || !xf.facility {
+		return bodyXform{}, false
+	}
+	return xf, true
+}
+
+// drawsAsDeck は e を立て板でなく甲板として描くかを返す。置いた枠は甲板で、床に落とした枠のアイテムは立て板で描く
+func (v *cubeView) drawsAsDeck(world w.World, e ecs.Entity) bool {
+	return query.IsPlacedFrame(world, e)
+}
+
+// collectCubeDecks は各キューブの車体のマスに、そこに置いた枠の絵を床として敷く。上に設備と人が乗るよう敷物の段で描く
+func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc) []r3quad {
+	var ge gc.GridElement
+	// 甲板は段と depth が同じなので、奥行きが並ぶと足した順が残る。描く順が回ごとに変わらないよう、マスの順に足す
+	tiles := sys.cube.deckOrder[:0]
+	for c := range sys.cube.tiles {
+		tiles = append(tiles, c)
+	}
+	slices.SortFunc(tiles, func(a, b consts.Coord[consts.Tile]) int {
+		if a.Y != b.Y {
+			return cmp.Compare(a.Y, b.Y)
+		}
+		return cmp.Compare(a.X, b.X)
+	})
+	sys.cube.deckOrder = tiles
+	for _, c := range tiles {
+		xf := sys.cube.tiles[c]
+		if !projector.TileOnScreen(c, 0) {
+			continue
+		}
+		ge.Coord = c
+		tint, ok, vis := visTint(&ge)
+		if !ok {
+			continue
+		}
+		atlas, ux, uy, uw, uh, found := sys.spriteRect(world, &xf.floor)
+		if !found {
+			continue
+		}
+		fx, fz := float64(c.X), float64(c.Y)
+		corner := func(px, pz float64) render3d.Vec {
+			x, z := xf.apply(px, pz)
+			return render3d.At(x, 0, z)
+		}
+		start := len(quads)
+		sys.addQuad(&quads, corner(fx, fz), corner(fx+1, fz), corner(fx+1, fz+1), corner(fx, fz+1), atlas, ux, uy, uw, uh, tint)
+		quads[len(quads)-1].depth = rawschema.SpriteDepthRug.Rank()
+		quads[len(quads)-1].layer = quadLayerVehicle
+		if !vis {
+			markRemembered(quads[start:])
+		}
+	}
+	return quads
+}
+
+// activeCubeEntities は現ステージのキューブを集めて返す
+func activeCubeEntities(world w.World) []ecs.Entity {
+	var out []ecs.Entity
+	q := query.ActiveFilter1[gc.Cube](world).Query()
+	for q.Next() {
+		out = append(out, q.Entity())
 	}
 	return out
 }

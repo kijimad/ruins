@@ -156,9 +156,8 @@ func (sys *Render3DSystem) appendTileBillboard(quads []r3quad, projector render3
 	const bw = 0.45
 	right := projector.Right()
 	up := render3d.At(0, 1, 0)
-	// 車体の設備の上の印は、設備と一緒に回した位置に立てる。落ちている物の印は物と同じく回さない
 	bx, bz := float64(c.X)+0.5, float64(c.Y)+0.5
-	if xf, ok := sys.bodyXf[c]; ok && xf.facility {
+	if xf, ok := sys.cube.markerAt(c); ok {
 		bx, bz = xf.apply(bx, bz)
 	}
 	corner := render3d.Add(
