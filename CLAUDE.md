@@ -10,7 +10,7 @@
 - 実装変更後は `make check` で壊していないか検証する（テストは `make test`。Ebiten のウィンドウ抑止のため）
 - 変更を伴うタスクは、終わって make check が通ったら push して PR を作る。調査・相談だけのタスクでは作らない。マージは人がする
 - GitHub へのコメントは禁止する
-- タスクごとにブランチを切り、`.claude/worktrees/<topic>` に worktree を作って作業する。Orca では新しい作業場所を作らず、この worktree を開く
+- タスクごとに作業場所とセッションを分ける。Orca では `orca worktree create --name <topic> --no-parent --agent claude --prompt "<依頼>"` で作業場所と新しいセッションを作って依頼を渡し、元のセッションはそこで終える。Orca の外では `.claude/worktrees/<topic>` に worktree を作る
 
 ## PR 作成時
 
