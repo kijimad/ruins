@@ -38,21 +38,13 @@ func (gt *GameTime) GetTimeOfDay() TimeOfDay {
 	return TimeOfDay(gt.TotalTurns % turnsPerDay / TurnsPerTimeOfDay)
 }
 
-// DayNumber は何日目かを表す。1日目が1
-type DayNumber int
-
-// DayOf は経過ターン turn が何日目かを返す。turn 0 が1日目の夜明け
-func DayOf(turn consts.Turn) DayNumber {
-	return DayNumber(turn/turnsPerDay) + 1
-}
-
 // StartTurnAt は day 日目の時間帯 tod が始まる経過ターンを返す
-func StartTurnAt(day DayNumber, tod TimeOfDay) consts.Turn {
-	return consts.Turn(day-1)*turnsPerDay + consts.Turn(tod)*TurnsPerTimeOfDay
+func StartTurnAt(day consts.DayNumber, tod TimeOfDay) consts.Turn {
+	return day.StartTurn() + consts.Turn(tod)*TurnsPerTimeOfDay
 }
 
 // MidTurnAt は day 日目の時間帯 tod の真ん中の経過ターンを返す
-func MidTurnAt(day DayNumber, tod TimeOfDay) consts.Turn {
+func MidTurnAt(day consts.DayNumber, tod TimeOfDay) consts.Turn {
 	return StartTurnAt(day, tod) + TurnsPerTimeOfDay/2
 }
 
@@ -74,8 +66,8 @@ func (gt *GameTime) GetDaylightLerp() (from, to TimeOfDay, t float64) {
 }
 
 // GetDayNumber は今日が何日目かを返す
-func (gt *GameTime) GetDayNumber() DayNumber {
-	return DayOf(gt.TotalTurns)
+func (gt *GameTime) GetDayNumber() consts.DayNumber {
+	return consts.DayOf(gt.TotalTurns)
 }
 
 // daysPerYear は季節1周の日数
@@ -85,8 +77,8 @@ const daysPerYear = 32
 const daysPerSeason = daysPerYear / 4
 
 // SeasonStartDay は1年目の季節 s が始まる日を返す。気温は春の初日が中ほどで、夏の初日が最も暑く、冬の初日が最も寒い
-func SeasonStartDay(s Season) DayNumber {
-	return DayNumber(s)*daysPerSeason + 1
+func SeasonStartDay(s Season) consts.DayNumber {
+	return consts.DayNumber(s)*daysPerSeason + 1
 }
 
 // Season は季節を表す。1年を4等分し、春開始で巡る。

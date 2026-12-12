@@ -3,7 +3,6 @@ package balance
 import (
 	"sort"
 
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/formula"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -220,7 +219,7 @@ func PoolCombatRisk(master rawschema.Raws, player CombatantStats, playerWeapon W
 func CombatRiskCurve(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableName string, days int) ([]DayRisk, error) {
 	out := make([]DayRisk, 0, days)
 	for day := 1; day <= days; day++ {
-		danger := int(query.DangerLevelForDay(gc.DayNumber(day)))
+		danger := int(query.DangerLevelForDay(consts.DayNumber(day)))
 		death, turns, ok, err := PoolCombatRisk(master, player, playerWeapon, enemyTableName, danger, consts.PercentBase)
 		if err != nil {
 			return nil, err

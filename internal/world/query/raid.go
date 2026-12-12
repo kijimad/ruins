@@ -86,6 +86,6 @@ func RaidTargets(world w.World) []consts.Coord[consts.Tile] {
 }
 
 // dayAndOffset は経過ターンを、何日目かとその日の中のターンに分ける
-func dayAndOffset(turn consts.Turn) (gc.DayNumber, consts.Turn) {
-	return gc.DayOf(turn), turn % gc.TurnsPerDay
+func dayAndOffset(turn consts.Turn) (consts.DayNumber, consts.Turn) {
+	return consts.DayOf(turn), turn % gc.TurnsPerDay
 }

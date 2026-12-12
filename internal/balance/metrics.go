@@ -1,7 +1,6 @@
 package balance
 
 import (
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -67,7 +66,7 @@ func DifficultyCurveWithSkill(master rawschema.Raws, player CombatantStats, play
 
 	out := make([]DayMetric, 0, days)
 	for day := 1; day <= days; day++ {
-		danger := int(query.DangerLevelForDay(gc.DayNumber(day)))
+		danger := int(query.DangerLevelForDay(consts.DayNumber(day)))
 
 		var wSum, playerTTKSum, enemyTTKSum float64
 		for _, entry := range raw.EnemyEntriesAt(table, danger) {

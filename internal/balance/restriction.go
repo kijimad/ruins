@@ -3,7 +3,6 @@ package balance
 import (
 	"sort"
 
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -21,7 +20,7 @@ type ElementValue struct {
 
 // WeaponRestrictionValues は day 日目の廃墟プールに対し、装備可能な武器(近接・遠距離)それぞれの死亡確率と素手へ
 // 制限したときの劣化量を、劣化量の降順で返す。基準は強化なしの BaselinePlayer、素手 raw.BareHands がフォールバック。
-func WeaponRestrictionValues(master rawschema.Raws, enemyTableName string, day gc.DayNumber) ([]ElementValue, float64, error) {
+func WeaponRestrictionValues(master rawschema.Raws, enemyTableName string, day consts.DayNumber) ([]ElementValue, float64, error) {
 	danger := int(query.DangerLevelForDay(day))
 	player, err := LoadCombatantFromMember(master, BaselinePlayer)
 	if err != nil {

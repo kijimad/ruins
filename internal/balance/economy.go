@@ -3,7 +3,6 @@ package balance
 import (
 	"math"
 
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -157,7 +156,7 @@ func EconomyProgression(master rawschema.Raws, itemTableName string, days int, p
 	costPerDay := CostOfLivingPerDay(master, p)
 	out := make([]EconomyDay, 0, days)
 	for day := 1; day <= days; day++ {
-		danger := int(query.DangerLevelForDay(gc.DayNumber(day)))
+		danger := int(query.DangerLevelForDay(consts.DayNumber(day)))
 		net := ExpectedNetLootValue(master, itemTableName, danger)
 		perFood := 0.0
 		if net > 0 {
