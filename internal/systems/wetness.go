@@ -22,8 +22,6 @@ func (sys WetnessSystem) String() string {
 
 // 濡れ方と乾き方の調整値。値は実プレイで調整する
 const (
-	// wetnessTurnsPerHour は1時間のターン数。降水量と乾くまでの長さを時間で決める
-	wetnessTurnsPerHour = float64(consts.Hour)
 	// wetnessSoakMillimeters はこの量の水を浴びると全身が濡れきる。服が吸える水の量の目安。mm
 	wetnessSoakMillimeters = 6.0
 	// wetnessFrozenTemp はこれ以下で降る物が乾いた雪や凍った粒で、服にしみない気温。℃
@@ -35,7 +33,7 @@ const (
 	// wetnessDryRefHumidity は乾き方の基準の湿度
 	wetnessDryRefHumidity = 0.5
 	// wetnessDryRefTurns は基準の気温と湿度で、全身が濡れきった状態から乾くまでのターン数。4時間
-	wetnessDryRefTurns = 4 * wetnessTurnsPerHour
+	wetnessDryRefTurns = 4 * consts.Hour
 	// wetnessHumidityHalvingTemp は空気をこれだけ暖めると相対湿度がおよそ半分になる温度。℃
 	wetnessHumidityHalvingTemp = 10.0
 )
@@ -94,7 +92,7 @@ func soakPerTurn(limit int, precipitation float64, outdoorTemp int) int {
 		return 0
 	}
 	// 1時間の降水量を1時間のターン数で割る
-	return int(float64(limit) * precipitation / wetnessTurnsPerHour / wetnessSoakMillimeters * meltRatio(outdoorTemp))
+	return int(float64(limit) * precipitation / consts.Hour / wetnessSoakMillimeters * meltRatio(outdoorTemp))
 }
 
 // meltRatio は降った物のうち、解けて服にしみる割合を返す。0℃ 以上は全て水で 1、wetnessFrozenTemp 以下は乾いた雪で 0。
