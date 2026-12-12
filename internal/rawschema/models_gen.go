@@ -1373,14 +1373,14 @@ type HeatPerKg = int
 // HeatRadius 熱の到達半径。チェビシェフ距離、タイル単位
 type HeatRadius = int
 
-// HeatSource 熱源設定。近接するキャラの低体温を毎ターン回復する
+// HeatSource 熱源設定。近接する冷えたキャラの体温を上げる
 type HeatSource struct {
 	Radius HeatRadius `json:"radius"`
 
 	Warmth HeatWarmth `json:"warmth"`
 }
 
-// HeatWarmth 熱源が毎ターン下げる低体温タイマーの量
+// HeatWarmth 熱源がゲーム内の1分に上げる体温の量
 type HeatWarmth = float64
 
 // HitPoints 耐久値。削り切られると壊れる
