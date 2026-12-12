@@ -332,9 +332,13 @@ func consumePassCost(world w.World, actor ecs.Entity, comp *gc.Activity) {
 	}
 	cost := behavior.Info().ActionPointCost
 
-	// 移動行動の場合、移動先タイルの移動コストを加算する。MoveParams を持つのは移動だけ
-	if mp, ok := comp.Params.(*gc.MoveParams); ok {
-		cost += query.PassCostAt(world, mp.Destination.Coord)
+	// 移動行動の場合、移動先タイルの移動コストを加算する。運転は動いた先の車体のマスのうち一番大きい移動コストを足し、
+	// 草むらなどを運転だけがただで抜けないようにする
+	switch p := comp.Params.(type) {
+	case *gc.MoveParams:
+		cost += query.PassCostAt(world, p.Destination.Coord)
+	case *gc.DriveParams:
+		cost += bodyPassCost(world, p.Cube)
 	}
 
 	if !query.ConsumeActionPoints(world, actor, cost) {

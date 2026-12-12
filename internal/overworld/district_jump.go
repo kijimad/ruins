@@ -5,12 +5,10 @@ import (
 	"fmt"
 	"slices"
 
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
-	"github.com/mlange-42/ark/ecs"
 )
 
 var (
@@ -49,10 +47,11 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 
 	for range playerRow - (r.anchor.Y + r.h) {
 		world.Components.GridElement.Get(player).Y -= chunkH
-		cubes := query.ActiveFilter2[gc.GridElement, gc.Cube](world).Query()
-		for cubes.Next() {
-			world.Components.GridElement.Get(cubes.Entity()).Y -= chunkH
+		// 車体の設備も一緒に動かす。残すと南端の行に入って消え、容器の中身も失われる
+		for _, cube := range query.CubesOnStage(world) {
+			lifecycle.ShiftCube(world, cube, consts.Coord[consts.Tile]{Y: -chunkH})
 		}
+		dr.dropCubesInSouthRow(world)
 		if err := dr.band.ShiftNorth(world, dr.gen); err != nil {
 			return err
 		}
@@ -62,21 +61,29 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 
 	rowTop := world.Components.GridElement.Get(player).Y / chunkH * chunkH
 	gate := consts.Coord[consts.Tile]{X: (r.anchor.X + r.w/2).Tiles(sb.ChunkW) + urbanStreetW/2, Y: rowTop}
-	spawn := walkableSpawnNear(world, gate, nil)
+	spawn := walkableSpawnNear(world, gate)
 	if err := lifecycle.MovePlayerToPosition(world, spawn); err != nil {
 		return err
 	}
-	// 置物や落ちている物の上に置くと、キューブに塞がれて触れなくなる
-	taken := map[consts.Coord[consts.Tile]]bool{spawn: true}
-	onField := query.ActiveFilter2[gc.GridElement, gc.LocationOnField](world).Without(ecs.C[gc.Cube]()).Query()
-	for onField.Next() {
-		taken[world.Components.GridElement.Get(onField.Entity()).Coord] = true
-	}
-	cubes := query.ActiveFilter2[gc.GridElement, gc.Cube](world).Query()
-	for cubes.Next() {
-		pos := walkableSpawnNear(world, spawn.Add(consts.Coord[consts.Tile]{X: 2}), taken)
-		taken[pos] = true
-		world.Components.GridElement.Get(cubes.Entity()).Coord = pos
+	// 車体が空く場所へ、設備を相対位置ごと移す。停めているか運転しているかは変えない。運転しているなら
+	// プレイヤーを操縦盤の上へ移し、操縦盤に立っている決まりを保つ
+	query.InvalidateSpatialIndex(world)
+	for _, cube := range query.CubesOnStage(world) {
+		to, ok := query.FindBodySpace(world, cube, spawn.Add(consts.Coord[consts.Tile]{X: cubeSpawnOffset}), query.BodyShape(world, cube), cubeSpawnReach)
+		if !ok {
+			// プレイヤーはもう操縦盤から離れたので、運転したまま残すと操縦盤に立っている決まりが崩れる
+			lifecycle.StopDriving(world, cube)
+			continue
+		}
+		lifecycle.ShiftCube(world, cube, to.Sub(world.Components.GridElement.Get(cube).Coord))
+		if world.Components.Deployed.Has(cube) {
+			continue
+		}
+		if seat, ok := query.CubeControlsOf(world, cube); ok {
+			if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(seat).Coord); err != nil {
+				return err
+			}
+		}
 	}
 	query.InvalidateSpatialIndex(world)
 	query.GetVisionState(world).RequestUpdate()

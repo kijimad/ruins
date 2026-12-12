@@ -178,16 +178,16 @@ func TestApplyDamage_Prop(t *testing.T) {
 	})
 }
 
-func TestApplyDamage_敵がキューブを壊すと壊れたログが出る(t *testing.T) {
+func TestApplyDamage_プレイヤーが置物を壊すと壊れたログが出る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "stray_dog")
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 2, Y: 1})
+	prop, err := lifecycle.SpawnProp(world, "crate", 2, 1)
 	require.NoError(t, err)
-	world.Components.HP.Get(cube).Current = 1
+	world.Components.HP.Get(prop).Current = 1
 
-	ApplyDamage(world, cube, 1, enemy)
+	ApplyDamage(world, prop, 1, player)
 
-	assert.Equal(t, []string{query.GetEntityName(cube, world) + query.T(world, " was destroyed.")}, query.GetGameLog(world).GetRecent(1))
+	assert.Equal(t, []string{query.GetEntityName(prop, world) + query.T(world, " was destroyed.")}, query.GetGameLog(world).GetRecent(1))
 }

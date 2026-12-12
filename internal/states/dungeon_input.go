@@ -98,6 +98,15 @@ func (st *DungeonState) moveDir(world w.World, base gc.Direction) gc.Direction {
 	return st.three.moveDir(world, base)
 }
 
+// move は矢印の入力 base を、運転中なら車体から見た運転の1手に、そうでなければ視点で回した向きへの1歩にする
+func (st *DungeonState) move(world w.World, base gc.Direction) error {
+	handled, err := activity.ExecuteDriveAction(world, base)
+	if handled {
+		return err
+	}
+	return activity.ExecuteMoveAction(world, st.moveDir(world, base))
+}
+
 // DoAction はActionを実行する
 //
 //nolint:gocyclo // 多くのアクションを処理するためswitch文が大きくなる
@@ -170,25 +179,13 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 
 	// 移動系アクション
 	case ActionMoveNorth:
-		if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionUp)); err != nil {
-			return es.Transition[w.World]{Type: es.TransNone}, err
-		}
-		return es.Transition[w.World]{Type: es.TransNone}, nil
+		return es.Transition[w.World]{Type: es.TransNone}, st.move(world, gc.DirectionUp)
 	case ActionMoveSouth:
-		if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionDown)); err != nil {
-			return es.Transition[w.World]{Type: es.TransNone}, err
-		}
-		return es.Transition[w.World]{Type: es.TransNone}, nil
+		return es.Transition[w.World]{Type: es.TransNone}, st.move(world, gc.DirectionDown)
 	case ActionMoveEast:
-		if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionRight)); err != nil {
-			return es.Transition[w.World]{Type: es.TransNone}, err
-		}
-		return es.Transition[w.World]{Type: es.TransNone}, nil
+		return es.Transition[w.World]{Type: es.TransNone}, st.move(world, gc.DirectionRight)
 	case ActionMoveWest:
-		if err := activity.ExecuteMoveAction(world, st.moveDir(world, gc.DirectionLeft)); err != nil {
-			return es.Transition[w.World]{Type: es.TransNone}, err
-		}
-		return es.Transition[w.World]{Type: es.TransNone}, nil
+		return es.Transition[w.World]{Type: es.TransNone}, st.move(world, gc.DirectionLeft)
 	// 視点回転。回してから直進すると斜めの world 方向へ動ける
 	case ActionRotateLeft:
 		st.three.rotate(world, 1)

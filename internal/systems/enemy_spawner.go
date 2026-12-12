@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
@@ -192,6 +191,10 @@ func isNestSite(world w.World, at map[consts.Coord[consts.Tile]][]ecs.Entity, ox
 	if !farFromSpawners(world, consts.Coord[consts.Tile]{X: ox + width/2, Y: oy + height/2}) {
 		return false
 	}
+	// キューブの車体はキャラクターでも置物でもないので、マスの物とは別に重なりを見る
+	if query.CubeBodyOverlapsRect(world, ox, oy, width, height) {
+		return false
+	}
 	for y := oy; y < oy+height; y++ {
 		for x := ox; x < ox+width; x++ {
 			c := consts.Coord[consts.Tile]{X: x, Y: y}
@@ -303,7 +306,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
 	for dy := consts.Tile(-1); dy <= 1; dy++ {
 		for dx := consts.Tile(-1); dx <= 1; dx++ {
 			at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
-			if !activity.CanMoveTo(world, at, at, ecs.Entity{}) {
+			if !query.CanMoveTo(world, at, at, ecs.Entity{}) {
 				return false
 			}
 		}
@@ -326,7 +329,7 @@ func addNestEnemies(world w.World, spawner ecs.Entity, count int) error {
 		found := false
 		for range spawnerTries {
 			c := center.Add(consts.Coord[consts.Tile]{X: consts.Tile(rng.IntN(2*r+1) - r), Y: consts.Tile(rng.IntN(2*r+1) - r)})
-			if c != center && activity.CanMoveTo(world, c, c, ecs.Entity{}) {
+			if c != center && query.CanMoveTo(world, c, c, ecs.Entity{}) {
 				at, found = c, true
 				break
 			}

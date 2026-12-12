@@ -36,6 +36,8 @@ type Render3DSystem struct {
 	quads []r3quad
 	verts []ebiten.Vertex
 	inds  []uint16
+	// cube は地上のキューブの描き方。汎用の描画は物を置く位置と段をここに聞く
+	cube cubeView
 }
 
 // String は w.Renderer を満たす。
@@ -54,6 +56,8 @@ type r3quad struct {
 	depth int
 	// remembered は記憶のマスから積んだか。色を抜いてセピアで染める
 	remembered bool
+	// layer は寝かせた面の描く段。0 なら高さで決める。乗り物は地面より後、乗り物の上の寝かせた物は乗り物より後に描く
+	layer int
 	// silhouette は霧の中でも輪郭を残すか。見えているときだけ描く立つ物に付け、見えている敵が霧に消えないようにする
 	silhouette bool
 }
@@ -222,87 +226,24 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 	visTint = fog.clip(visTint)
 	walls := render3d.BoxTileSet(world)
 	quads = sys.collectTiles(world, quads, projector, visTint, walls)
+	sys.cube.update(world)
 	quads = sys.collectBillboards(world, quads, projector, visTint, walls, closedInsets(world), posesAt(world), linkedAt(world))
 	// 状態従属の装飾もクアッドとして積み、深度ソートで手前の壁に隠させる
 	quads = sys.collectDecorations(world, quads, projector)
-	// 展開中キューブの野営エリアを囲むレーザー壁も状態従属の装飾として積む
-	quads = sys.collectDeployField(world, quads, projector, fog)
+	quads = sys.collectCubeDecks(world, quads, projector, visTint)
 	sortQuadsByDepth(quads[back:], projector.Depth)
 	// 戻り値は sys.quads と同一スライス。emit がそのまま辿り、次フレームは [:0] で容量を使い回す
 	sys.quads = quads
 	return quads, projector, fog, nil
 }
 
-// deployFieldColor は展開エリアを囲むレーザー壁の色。強化マスを思わせる青。
-var deployFieldColor = colors.Float3(colors.Blue4)
-
+// 面の描く段。寝かせた面は高さのある物より先にまとめて描き、地面の上に乗り物、乗り物の上に寝かせた物を重ねる
 const (
-	// deployFieldAlpha は壁の半透明度。エネルギー幕らしく向こうが透ける
-	deployFieldAlpha = 0.45
-	// deployFieldHeight は壁の高さ。建物ほど高くせず、囲いと分かる程度に立てる。単位はタイル幅
-	deployFieldHeight = 0.6
+	quadLayerGround = iota + 1
+	quadLayerVehicle
+	quadLayerOnVehicle
+	quadLayerStanding
 )
-
-// collectDeployField は展開中キューブの野営エリアを囲む青いレーザー壁を積む。エリアはキューブ中心の
-// 縦横別半径 CubeDeployBaseRange の矩形。隣がエリア外の辺にだけ縦面を張り、外周だけを描く。
-// エネルギー幕なので明るさに依らず一定の青で光らせ、visTint は掛けない。
-func (sys *Render3DSystem) collectDeployField(world w.World, quads []r3quad, projector render3d.Projector, fog sceneFog) []r3quad {
-	area := deployFieldArea(world)
-	if len(area) == 0 {
-		return quads
-	}
-	h := deployFieldHeight
-	for tile := range area {
-		if !projector.TileOnScreen(tile, h) || fog.outside(tile) {
-			continue
-		}
-		fx, fz := float64(tile.X), float64(tile.Y)
-		if !area[tile.Add(consts.Coord[consts.Tile]{X: 0, Y: -1})] {
-			sys.addFieldWall(&quads, render3d.At(fx, 0, fz), render3d.At(fx+1, 0, fz), render3d.At(fx+1, h, fz), render3d.At(fx, h, fz))
-		}
-		if !area[tile.Add(consts.Coord[consts.Tile]{X: 0, Y: 1})] {
-			sys.addFieldWall(&quads, render3d.At(fx, 0, fz+1), render3d.At(fx+1, 0, fz+1), render3d.At(fx+1, h, fz+1), render3d.At(fx, h, fz+1))
-		}
-		if !area[tile.Add(consts.Coord[consts.Tile]{X: -1, Y: 0})] {
-			sys.addFieldWall(&quads, render3d.At(fx, 0, fz), render3d.At(fx, 0, fz+1), render3d.At(fx, h, fz+1), render3d.At(fx, h, fz))
-		}
-		if !area[tile.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})] {
-			sys.addFieldWall(&quads, render3d.At(fx+1, 0, fz), render3d.At(fx+1, 0, fz+1), render3d.At(fx+1, h, fz+1), render3d.At(fx+1, h, fz))
-		}
-	}
-	return quads
-}
-
-// deployFieldArea は展開中の各キューブの野営矩形を合わせたタイル集合を返す。矩形はキューブ中心の
-// 縦横別半径 CubeDeployBaseRange。レーザー壁の外周判定の元になる。
-func deployFieldArea(world w.World) map[consts.Coord[consts.Tile]]bool {
-	area := make(map[consts.Coord[consts.Tile]]bool)
-	q := query.ActiveFilter2[gc.Deployed, gc.GridElement](world).Query()
-	defer q.Close()
-	for q.Next() {
-		e := q.Entity()
-		c := world.Components.GridElement.Get(e).Coord
-		// 壁は展開時に凍結した範囲で描く。展開中にモジュールで範囲が伸びても野営の見た目は変えない
-		r := world.Components.Deployed.Get(e).Range
-		for dy := -r.Y; dy <= r.Y; dy++ {
-			for dx := -r.X; dx <= r.X; dx++ {
-				area[consts.Coord[consts.Tile]{X: c.X + dx, Y: c.Y + dy}] = true
-			}
-		}
-	}
-	return area
-}
-
-// addFieldWall はレーザー壁の縦面を1枚積む。白1pxを青の頂点色と半透明で塗り、エネルギー幕にする。
-func (sys *Render3DSystem) addFieldWall(out *[]r3quad, p0, p1, p2, p3 render3d.Vec) {
-	*out = append(*out, r3quad{
-		p:     [4]render3d.Vec{p0, p1, p2, p3},
-		uv:    [4][2]float64{{0, 0}, {0, 0}, {0, 0}, {0, 0}},
-		atlas: whitePixel(),
-		col:   deployFieldColor,
-		alpha: [4]float64{deployFieldAlpha, deployFieldAlpha, deployFieldAlpha, deployFieldAlpha},
-	})
-}
 
 // rememberedBrightness は記憶のマスの明るさの上限。色を抜いた明るさにセピアを掛けて、この明るさまで持ち上げる
 const rememberedBrightness = 0.6
@@ -496,6 +437,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 	// addObject は1つの物のクアッドを積む。どの形で抜けても、呼ぶ側が積んだ分にまとめて記憶の印を付けられる
 	addObject := func(quads []r3quad, e ecs.Entity, g *gc.GridElement, sr *gc.SpriteRender, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64, vis bool) []r3quad {
 		fx, fz := float64(g.X), float64(g.Y)
+		xf, onBody := sys.cube.carried(world, e, g.Coord)
 		if sr.Shape == rawschema.Flat {
 			// 地面に寝かせるものは床と同じく記憶エリアにも描く。ただし跡はプレイ中に増えるので、視界の外で増えた
 			// 跡を見せないよう、見えているタイルにだけ描く
@@ -503,8 +445,17 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 				return quads
 			}
 			// 奥行きが床と同値になるので、副キーの描画順で床の後に段の順に描く
-			sys.addQuad(&quads, render3d.At(fx, 0, fz), render3d.At(fx+1, 0, fz), render3d.At(fx+1, 0, fz+1), render3d.At(fx, 0, fz+1), atlas, ux, uy, uw, uh, tint)
+			p := [4][2]float64{{fx, fz}, {fx + 1, fz}, {fx + 1, fz + 1}, {fx, fz + 1}}
+			if onBody {
+				for i := range p {
+					p[i][0], p[i][1] = xf.apply(p[i][0], p[i][1])
+				}
+			}
+			sys.addQuad(&quads, render3d.At(p[0][0], 0, p[0][1]), render3d.At(p[1][0], 0, p[1][1]), render3d.At(p[2][0], 0, p[2][1]), render3d.At(p[3][0], 0, p[3][1]), atlas, ux, uy, uw, uh, tint)
 			quads[len(quads)-1].depth = sr.Depth.Rank()
+			if onBody {
+				quads[len(quads)-1].layer = quadLayerOnVehicle
+			}
 			return quads
 		}
 		if sr.Shape == rawschema.Linked {
@@ -548,7 +499,11 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 			sys.addSlab(&quads, projector, facingFaces(g.Coord, f, poses, drawn), atlas, ux, uy, uw, uh, tint)
 			return quads
 		}
-		base := render3d.At(fx+0.5, 0, fz+0.5)
+		bx, bz := fx+0.5, fz+0.5
+		if onBody {
+			bx, bz = xf.apply(bx, bz)
+		}
+		base := render3d.At(bx, 0, bz)
 		const bw = 0.45
 		const bh = render3d.BillboardHeight
 		b0 := render3d.Add(base, render3d.Scale(right, -bw))
@@ -565,6 +520,9 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 	objQ := query.ActiveFilter2[gc.SpriteRender, gc.GridElement](world).Without(ecs.C[gc.Tile]()).Query()
 	for objQ.Next() {
 		e := objQ.Entity()
+		if sys.cube.drawsAsDeck(world, e) {
+			continue
+		}
 		g := world.Components.GridElement.Get(e)
 		// 立て板は上へ伸びるので天面 BillboardHeight まで含めて画面掛かりを判定する
 		if !projector.TileOnScreen(g.Coord, render3d.BillboardHeight) {
@@ -882,10 +840,19 @@ func sortQuadsByDepth(quads []r3quad, depth func(render3d.Vec) float64) {
 			c = render3d.Add(c, p)
 		}
 		q.key = depth(render3d.Scale(c, 0.25))
+		if q.layer == 0 {
+			q.layer = quadLayerStanding
+			if q.p[0].Y == 0 && q.p[1].Y == 0 && q.p[2].Y == 0 && q.p[3].Y == 0 {
+				q.layer = quadLayerGround
+			}
+		}
 	}
 	// 奥行きが同値のときは depth で割る。同一タイルの立て板はここで前後が確定する。
 	// 大きい depth を後に描いて手前にし、プレイヤーを足元のアイテムより必ず上へ出す
 	sort.SliceStable(quads, func(i, j int) bool {
+		if quads[i].layer != quads[j].layer {
+			return quads[i].layer < quads[j].layer
+		}
 		if quads[i].key != quads[j].key {
 			return quads[i].key < quads[j].key
 		}

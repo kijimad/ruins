@@ -1605,3 +1605,25 @@ func TestToolRequired(t *testing.T) {
 		})
 	}
 }
+
+// キューブの車体を動かすときは空間索引を作り直さない。設備が通れて移動コストも無いことが、その前提になる
+func TestNewItemSpec_実データの設備は全て通れて移動コストが無い(t *testing.T) {
+	t.Parallel()
+
+	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+	got := map[string]gc.Passage{}
+	for _, item := range PtrSlice(raws.Items) {
+		if item.Deployable == nil {
+			continue
+		}
+		spec, err := NewItemSpec(raws, item.Id)
+		require.NoError(t, err)
+		require.NotNil(t, spec.Passage, item.Id)
+		got[item.Id] = *spec.Passage
+	}
+	require.NotEmpty(t, got, "前提: 設備の行がある")
+	for id, p := range got {
+		assert.Equal(t, gc.Passage{Passable: true}, p, id)
+	}
+}

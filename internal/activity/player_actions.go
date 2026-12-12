@@ -10,9 +10,28 @@ import (
 	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
+
+// ExecuteDriveAction は矢印の入力 input で、運転しているキューブを動かすか向き直る。運転していなければ handled=false
+func ExecuteDriveAction(world w.World, input gc.Direction) (handled bool, err error) {
+	cube, ok := query.DrivenCube(world)
+	if !ok || !query.PlayerOnCubeControls(world, cube) {
+		return false, nil
+	}
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return true, err
+	}
+	comp, ok := NewDriveActivity(world, cube, input)
+	if !ok {
+		return true, nil
+	}
+	_, err = Execute(comp, player, world)
+	return true, err
+}
 
 // ExecuteMoveAction は移動アクションを実行する
 func ExecuteMoveAction(world w.World, direction gc.Direction) error {
@@ -23,6 +42,12 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 
 	if !world.Components.GridElement.Has(entity) {
 		return fmt.Errorf("player has no GridElement component")
+	}
+
+	// 運転している間に歩いたら車体を停める
+	if cube, ok := query.DrivenCube(world); ok {
+		lifecycle.StopDriving(world, cube)
+		gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "You left the controls and stopped driving.")).Log()
 	}
 
 	gridElement := world.Components.GridElement.Get(entity)
@@ -54,8 +79,8 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 					_, err := ExecuteInteraction(entity, interactableEntity, interaction, world)
 					return err
 				}
-			case gc.InteractionTalk, gc.InteractionSwap:
-				// 会話と入れ替えは歩き込むだけで発動する
+			case gc.InteractionTalk:
+				// 会話は歩き込むだけで発動する
 				_, err := ExecuteInteraction(entity, interactableEntity, interaction, world)
 				return err
 			default:
@@ -64,7 +89,7 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 		}
 	}
 
-	if !CanMoveTo(world, next, current, entity) {
+	if !query.CanMoveTo(world, next, current, entity) {
 		logBlockers(world, next)
 		return nil
 	}
@@ -225,7 +250,7 @@ func showTileInteractionMessage(world w.World, playerGrid *gc.GridElement) {
 					Log()
 				logged[entity] = true
 			case gc.InteractionDoor, gc.InteractionTalk, gc.InteractionStorage, gc.InteractionMelee, gc.InteractionIgnite, gc.InteractionFeedFuel,
-				gc.InteractionOpenCubeMenu, gc.InteractionSwap:
+				gc.InteractionOpenCubeMenu:
 				// 足元ログを出さない種類。default を置かず exhaustive に全種別を
 				// 明示させ、新しい InteractionKind の対応漏れを lint で検知する
 			}
@@ -233,8 +258,8 @@ func showTileInteractionMessage(world w.World, playerGrid *gc.GridElement) {
 	}
 
 	// 置物は通れて殴れても足元の相互作用を持たないので、乗ったことが分かるよう名前を出す。
-	// ワープのように専用の文を出した置物は重ねて出さない。開いた扉は通り道なので出さない
-	q := query.ActiveFilter2[gc.GridElement, gc.Prop](world).Without(ecs.C[gc.Dead](), ecs.C[gc.Door]()).Query()
+	// ワープのように専用の文を出した置物は重ねて出さない。開いた扉は通り道、車体の枠は床なので出さない
+	q := query.ActiveFilter2[gc.GridElement, gc.Prop](world).Without(ecs.C[gc.Dead](), ecs.C[gc.Door](), ecs.C[gc.CubeFrame]()).Query()
 	for q.Next() {
 		e := q.Entity()
 		if world.Components.GridElement.Get(e).Coord != playerGrid.Coord || logged[e] {

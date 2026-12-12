@@ -3,7 +3,6 @@ package query_test
 import (
 	"testing"
 
-	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -14,18 +13,16 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// HP を持つ置物の無い盤面で、地図の斜めの角の規則が activity.CanMoveTo と食い違わないことを確かめる。HP を持つ置物の
+// HP を持つ置物の無い盤面で、地図の斜めの角の規則が query.CanMoveTo と食い違わないことを確かめる。HP を持つ置物の
 // マスは、地図では壊しに行く下る先になり、CanMoveTo では通れないので、この盤面には置かない
-func TestGetCubeDistanceMap_斜めの隣はCanMoveToでも通れる(t *testing.T) {
+func TestGetRaidDistanceMap_斜めの隣はCanMoveToでも通れる(t *testing.T) {
 	t.Parallel()
 	at := func(x, y int) consts.Coord[consts.Tile] {
 		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 	world := testutil.InitTestWorld(t)
-	for _, c := range []consts.Coord[consts.Tile]{at(0, 0), at(7, 7)} {
-		_, err := lifecycle.SpawnCube(world, c)
-		require.NoError(t, err)
-	}
+	_, err := lifecycle.SpawnPlayer(world, at(0, 0), "ash")
+	require.NoError(t, err)
 	si := query.GetSpatialIndex(world)
 	si.Built, si.MapWidth, si.MapHeight = true, 8, 8
 	si.Characters = map[gc.GridElement]ecs.Entity{}
@@ -34,7 +31,7 @@ func TestGetCubeDistanceMap_斜めの隣はCanMoveToでも通れる(t *testing.T
 		si.Blocked[gc.GridElement{Coord: c}] = true
 	}
 
-	m := query.GetCubeDistanceMap(world)
+	m := query.GetRaidDistanceMap(world)
 	checked := 0
 	for y := range 8 {
 		for x := range 8 {
@@ -42,7 +39,7 @@ func TestGetCubeDistanceMap_斜めの隣はCanMoveToでも通れる(t *testing.T
 			for _, next := range m.Steps(from, nil) {
 				if next.X != from.X && next.Y != from.Y {
 					checked++
-					assert.True(t, activity.CanMoveTo(world, next, from, ecs.Entity{}), "%v から %v へ", from, next)
+					assert.True(t, query.CanMoveTo(world, next, from, ecs.Entity{}), "%v から %v へ", from, next)
 				}
 			}
 		}

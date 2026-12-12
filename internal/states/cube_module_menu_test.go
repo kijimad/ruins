@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
@@ -48,7 +49,7 @@ func TestCubeModuleMenuFetch_スロット範囲外はエラー(t *testing.T) {
 	cube := world.ECS.NewEntity()
 
 	m := world.ECS.NewEntity()
-	world.Components.CubeModule.Add(m, &gc.CubeModule{RangeBonus: 1})
+	world.Components.CubeModule.Add(m, &gc.CubeModule{FuelCapacityBonus: 100})
 	world.Components.LocationInstalled.Add(m, &gc.LocationInstalled{Owner: cube, Slot: 99})
 
 	st := &CubeModuleMenuState{cube: cube}
@@ -64,7 +65,7 @@ func TestCubeModuleMenuFetch_スロット重複はエラー(t *testing.T) {
 	// 同じスロット0を指す2モジュールは不整合。片方を黙って捨てず error で返す
 	for range 2 {
 		m := world.ECS.NewEntity()
-		world.Components.CubeModule.Add(m, &gc.CubeModule{RangeBonus: 1})
+		world.Components.CubeModule.Add(m, &gc.CubeModule{FuelCapacityBonus: 100})
 		world.Components.LocationInstalled.Add(m, &gc.LocationInstalled{Owner: cube, Slot: 0})
 	}
 
@@ -79,7 +80,7 @@ func TestApplyCubeModuleChoice_プレイヤー不在はエラー(t *testing.T) {
 	cube := world.ECS.NewEntity()
 
 	m := world.ECS.NewEntity()
-	world.Components.CubeModule.Add(m, &gc.CubeModule{RangeBonus: 1})
+	world.Components.CubeModule.Add(m, &gc.CubeModule{FuelCapacityBonus: 100})
 
 	// プレイヤーを用意しない。装着先の解決に必要なので握りつぶさず error で返す
 	err := applyCubeModuleChoice(world, cube, 0, cubeModuleChoice{entity: m}, nil)
@@ -89,52 +90,55 @@ func TestApplyCubeModuleChoice_プレイヤー不在はエラー(t *testing.T) {
 func TestApplyCubeModuleChoice_バックパックから装着する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube := world.ECS.NewEntity()
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
 
 	m := world.ECS.NewEntity()
-	world.Components.CubeModule.Add(m, &gc.CubeModule{RangeBonus: 1})
+	world.Components.CubeModule.Add(m, &gc.CubeModule{FuelCapacityBonus: 100})
 	world.Components.LocationInBackpack.Add(m, &gc.LocationInBackpack{Owner: player})
 
-	err := applyCubeModuleChoice(world, cube, 0, cubeModuleChoice{entity: m}, nil)
+	err = applyCubeModuleChoice(world, cube, 0, cubeModuleChoice{entity: m}, nil)
 	require.NoError(t, err)
 
 	assert.True(t, world.Components.LocationInstalled.Has(m), "装着で LocationInstalled が付く")
 	assert.Equal(t, 0, world.Components.LocationInstalled.Get(m).Slot, "指定スロットに入る")
 	assert.False(t, world.Components.LocationInBackpack.Has(m), "バックパックからは外れる")
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 3, Y: 3}, query.CubeDeployRange(world, cube), "装着で範囲が伸びる")
+	assert.Equal(t, consts.CubeFuelCapacityBase+100, query.CubeFuelCapacity(world, cube), "装着で燃料タンクが広がる")
 }
 
 func TestApplyCubeModuleChoice_外してバックパックへ戻す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube := world.ECS.NewEntity()
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
 
 	m := world.ECS.NewEntity()
-	world.Components.CubeModule.Add(m, &gc.CubeModule{RangeBonus: 1})
+	world.Components.CubeModule.Add(m, &gc.CubeModule{FuelCapacityBonus: 100})
 	world.Components.LocationInstalled.Add(m, &gc.LocationInstalled{Owner: cube})
 
-	err := applyCubeModuleChoice(world, cube, 0, cubeModuleChoice{remove: true}, &m)
+	err = applyCubeModuleChoice(world, cube, 0, cubeModuleChoice{remove: true}, &m)
 	require.NoError(t, err)
 
 	assert.True(t, world.Components.LocationInBackpack.Has(m), "外すとバックパックへ戻る")
 	assert.False(t, world.Components.LocationInstalled.Has(m), "装着は外れる")
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 2, Y: 2}, query.CubeDeployRange(world, cube), "外すと基準へ戻る")
+	assert.Equal(t, consts.CubeFuelCapacityBase, query.CubeFuelCapacity(world, cube), "外すと基準へ戻る")
 }
 
 func TestApplyCubeModuleChoice_スロットを外しても他は繰り上がらない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube := world.ECS.NewEntity()
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
 
 	backpackModule := func() ecs.Entity {
 		e := world.ECS.NewEntity()
-		world.Components.CubeModule.Add(e, &gc.CubeModule{RangeBonus: 1})
+		world.Components.CubeModule.Add(e, &gc.CubeModule{FuelCapacityBonus: 100})
 		world.Components.LocationInBackpack.Add(e, &gc.LocationInBackpack{Owner: player})
 		return e
 	}

@@ -70,7 +70,8 @@ func crashSiteGroundNames(world w.World) []string {
 		}
 	}
 	var names []string
-	q := ecs.NewFilter2[gc.GridElement, gc.Name](world.ECS).Without(ecs.C[gc.Tile]()).Query()
+	// 車体の枠は車体の床で、何枚が墜落現場の地面に掛かるかは置き場所で変わるので数えない
+	q := ecs.NewFilter2[gc.GridElement, gc.Name](world.ECS).Without(ecs.C[gc.Tile](), ecs.C[gc.CubeFrame]()).Query()
 	for q.Next() {
 		e := q.Entity()
 		if ground[world.Components.GridElement.Get(e).Coord] {
@@ -112,9 +113,9 @@ func TestDriver_Start_墜落現場で始まる(t *testing.T) {
 
 		playerName := string(world.Components.Name.Get(player).Name)
 		assert.ElementsMatch(t,
-			[]string{playerName, "Cube", "Burning Wreckage", "Wreckage", "Wreckage", "Wreckage", "Cargo Pod"},
+			[]string{playerName, "Cube", "Cube Controls", "Storage Crate", "Burning Wreckage", "Wreckage", "Wreckage", "Wreckage", "Cargo Pod"},
 			crashSiteGroundNames(world),
-			"seed=%d 墜落現場の地面には絵の置物とプレイヤーとキューブだけが載り、散布物も戦利品も敵も載らない", seed)
+			"seed=%d 墜落現場の地面には絵の置物とプレイヤーとキューブと車体の設備だけが載り、散布物も戦利品も敵も載らない", seed)
 		assert.ElementsMatch(t, []string{"Bandage", "Ration Bar", "Camp Bed", "Iron Knife"}, cargoPodContents(world), "seed=%d", seed)
 	}
 }

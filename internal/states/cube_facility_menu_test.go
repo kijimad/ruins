@@ -17,90 +17,95 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// deployedFacilityState は展開済みキューブと設備画面ステートを用意する。キューブは(10,10)、範囲は基準の2。
-func deployedFacilityState(t *testing.T) (w.World, *CubeFacilityMenuState, ecs.Entity) {
+// parkedFacilityState は停めたキューブと設備画面ステートを用意する。操縦盤は(10,10)で、車体は x 8..10、y 10..13。
+func parkedFacilityState(t *testing.T) (w.World, *CubeFacilityMenuState, ecs.Entity) {
 	t.Helper()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	require.True(t, lifecycle.DeployCube(world, cube))
-	return world, &CubeFacilityMenuState{cube: cube}, cube
+	return world, &CubeFacilityMenuState{cube: cube, moving: gc.InvalidEntity}, cube
 }
 
 func TestCubeFacilityMenu_moveCursorは範囲でクランプする(t *testing.T) {
 	t.Parallel()
-	world, st, _ := deployedFacilityState(t)
+	world, st, _ := parkedFacilityState(t)
 
 	st.moveCursor(world, 1, 0)
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 1, Y: 0}, st.cursor)
+	got := make([]consts.Coord[consts.Tile], 0, 3)
+	got = append(got, st.cursor)
 	st.moveCursor(world, 1, 0)
-	st.moveCursor(world, 1, 0)
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 2, Y: 0}, st.cursor, "範囲外へは出ない")
+	got = append(got, st.cursor)
 	for range 5 {
 		st.moveCursor(world, -1, 0)
 	}
-	assert.Equal(t, consts.Coord[consts.Tile]{X: -2, Y: 0}, st.cursor)
+	got = append(got, st.cursor)
+	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 1}, {X: 1}, {X: -3}}, got, "車体と、その外周の1マスより外へは出ない")
 }
 
 func TestCubeFacilityMenu_cellKindAtがマス種別を分ける(t *testing.T) {
 	t.Parallel()
-	world, st, cube := deployedFacilityState(t)
+	world, st, cube := parkedFacilityState(t)
 	base := world.Components.GridElement.Get(cube).Coord
 
-	kind, _ := st.cellKindAt(world, base)
-	assert.Equal(t, hud.FacilityCellCube, kind)
+	kind, seat := st.cellKindAt(world, query.NewBodyView(world, st.cube), base)
+	assert.Equal(t, hud.FacilityCellUsed, kind, "キューブの位置は操縦盤のマス")
+	assert.True(t, world.Components.CubeControls.Has(seat))
 
-	empty := base.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})
-	kind, _ = st.cellKindAt(world, empty)
+	empty := base.Add(consts.Coord[consts.Tile]{X: -1, Y: 1})
+	kind, _ = st.cellKindAt(world, query.NewBodyView(world, st.cube), empty)
 	assert.Equal(t, hud.FacilityCellEmpty, kind)
 
-	blocked := base.Add(consts.Coord[consts.Tile]{X: 0, Y: 1})
+	blocked := base.Add(consts.Coord[consts.Tile]{X: -1, Y: 2})
 	wall := world.ECS.NewEntity()
 	world.Components.GridElement.Add(wall, &gc.GridElement{Coord: blocked})
 	world.Components.Tile.Add(wall, &gc.Tile{})
 	world.Components.Passage.Add(wall, &gc.Passage{})
 	world.Components.Visibility.Add(wall, &gc.Visibility{})
 	query.InvalidateSpatialIndex(world)
-	kind, _ = st.cellKindAt(world, blocked)
+	kind, _ = st.cellKindAt(world, query.NewBodyView(world, st.cube), blocked)
 	assert.Equal(t, hud.FacilityCellBlocked, kind)
 
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	used := base.Add(consts.Coord[consts.Tile]{X: -1, Y: 0})
+	used := base.Add(consts.Coord[consts.Tile]{X: -2, Y: 1})
 	_, err = lifecycle.PlaceFacility(world, cube, item, used)
 	require.NoError(t, err)
-	kind, facility := st.cellKindAt(world, used)
+	kind, facility := st.cellKindAt(world, query.NewBodyView(world, st.cube), used)
 	assert.Equal(t, hud.FacilityCellUsed, kind)
 	assert.Equal(t, item, facility, "Used のとき装着されている設備を併せて返す")
 }
 
 func TestCubeFacilityMenu_cursorContentがマスの内容名を返す(t *testing.T) {
 	t.Parallel()
-	world, st, cube := deployedFacilityState(t)
+	world, st, cube := parkedFacilityState(t)
 	base := world.Components.GridElement.Get(cube).Coord
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	used := base.Add(consts.Coord[consts.Tile]{X: -1, Y: 0})
+	used := base.Add(consts.Coord[consts.Tile]{X: -2, Y: 1})
 	_, err = lifecycle.PlaceFacility(world, cube, item, used)
 	require.NoError(t, err)
 
 	got := map[string]string{
-		"本体": st.cursorContent(world, base),
-		"空き": st.cursorContent(world, base.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})),
-		"設備": st.cursorContent(world, used),
+		"操縦盤": st.cursorContent(world, query.NewBodyView(world, st.cube), base),
+		"空き":  st.cursorContent(world, query.NewBodyView(world, st.cube), base.Add(consts.Coord[consts.Tile]{X: -1, Y: 1})),
+		"外":   st.cursorContent(world, query.NewBodyView(world, st.cube), base.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})),
+		"設備":  st.cursorContent(world, query.NewBodyView(world, st.cube), used),
 	}
+	seat, ok := query.FacilityAt(world, base)
+	require.True(t, ok)
 	assert.Equal(t, map[string]string{
-		"本体": query.T(world, "Cube"),
-		"空き": query.T(world, "Empty"),
-		"設備": query.GetEntityName(item, world),
+		"操縦盤": query.GetEntityName(seat, world),
+		"空き":  query.T(world, "Empty"),
+		"外":   query.T(world, "A frame can be placed here"),
+		"設備":  query.GetEntityName(item, world),
 	}, got)
 }
 
 func TestCubeFacilityMenu_doActionが入力を捌く(t *testing.T) {
 	t.Parallel()
-	world, st, _ := deployedFacilityState(t)
+	world, st, _ := parkedFacilityState(t)
 
 	trans, err := st.doAction(world, inputmapper.ActionMenuCancel)
 	require.NoError(t, err)
@@ -118,11 +123,11 @@ func TestCubeFacilityMenu_doActionが入力を捌く(t *testing.T) {
 
 func TestCubeFacilityMenu_selectCellの空きマスは装着選択へ進む(t *testing.T) {
 	t.Parallel()
-	world, st, _ := deployedFacilityState(t)
+	world, st, _ := parkedFacilityState(t)
 	// 装着する候補をバックパックに用意する。無いとログのみで進まない
 	_, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	st.cursor = consts.Coord[consts.Tile]{X: 1, Y: 0}
+	st.cursor = consts.Coord[consts.Tile]{X: -1, Y: 1}
 
 	trans, err := st.selectCell(world)
 	require.NoError(t, err)
@@ -131,10 +136,10 @@ func TestCubeFacilityMenu_selectCellの空きマスは装着選択へ進む(t *t
 
 func TestPlaceFacilityChoice_範囲内は装着し範囲外は何もしない(t *testing.T) {
 	t.Parallel()
-	world, _, cube := deployedFacilityState(t)
+	world, _, cube := parkedFacilityState(t)
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	coord := world.Components.GridElement.Get(cube).Add(consts.Coord[consts.Tile]{X: 1, Y: 0})
+	coord := world.Components.GridElement.Get(cube).Add(consts.Coord[consts.Tile]{X: -1, Y: 1})
 
 	// 範囲外は装着しない
 	require.NoError(t, placeFacilityChoice(world, cube, coord, []ecs.Entity{item}, 5))
@@ -145,28 +150,47 @@ func TestPlaceFacilityChoice_範囲内は装着し範囲外は何もしない(t 
 	assert.True(t, world.Components.LocationOnField.Has(item), "範囲内の idx で装着する")
 }
 
-func TestCubeFacilityMenu_Updateは展開中でなければ閉じる(t *testing.T) {
+func TestCubeFacilityMenu_Updateは運転している間は閉じる(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
-	require.NoError(t, err)
-	st := &CubeFacilityMenuState{cube: cube}
+	world, st, cube := parkedFacilityState(t)
+	lifecycle.StartDriving(world, cube)
 
 	trans, err := st.Update(world)
 	require.NoError(t, err)
-	assert.Equal(t, es.TransPop, trans.Type, "展開中でなければ設備画面は開けず閉じる")
+	assert.Equal(t, es.TransPop, trans.Type)
+}
 
-	// 遷移フレームで Draw が先に来ても Deployed 不在で panic しない
-	require.NoError(t, st.Draw(world, nil), "展開中でなければ描かず nil を返す")
+func TestCubeFacilityMenu_操縦盤を選ぶと空きマスへ移す(t *testing.T) {
+	t.Parallel()
+	world, st, cube := parkedFacilityState(t)
+	base := world.Components.GridElement.Get(cube).Coord
+	seat, ok := query.FacilityAt(world, base)
+	require.True(t, ok)
+
+	_, err := st.selectCell(world)
+	require.NoError(t, err)
+	require.Equal(t, seat, st.moving, "操縦盤を選ぶと移し始める")
+	trans, err := st.doAction(world, inputmapper.ActionMenuCancel)
+	require.NoError(t, err)
+	assert.Equal(t, []any{es.TransNone, gc.InvalidEntity}, []any{trans.Type, st.moving}, "キャンセルは移すのをやめるだけで閉じない")
+
+	_, err = st.selectCell(world)
+	require.NoError(t, err)
+	st.cursor = consts.Coord[consts.Tile]{X: -1, Y: 1}
+	_, err = st.selectCell(world)
+	require.NoError(t, err)
+
+	assert.Equal(t, base.Add(consts.Coord[consts.Tile]{X: -1, Y: 1}), world.Components.GridElement.Get(seat).Coord)
+	assert.Equal(t, gc.InvalidEntity, st.moving, "移したら選び終える")
 }
 
 func TestCubeFacilitySelect_Fetchが装着候補を返す(t *testing.T) {
 	t.Parallel()
-	world, _, cube := deployedFacilityState(t)
+	world, _, cube := parkedFacilityState(t)
 	_, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 
-	st := &CubeFacilitySelectState{cube: cube, coord: consts.Coord[consts.Tile]{X: 11, Y: 10}}
+	st := &CubeFacilitySelectState{cube: cube, coord: consts.Coord[consts.Tile]{X: 9, Y: 11}}
 	props, err := st.Fetch(world)
 	require.NoError(t, err)
 	assert.Len(t, props.Candidates, 1, "バックパックの装着アイテムを候補に出す")
@@ -182,19 +206,66 @@ func TestCubeFacilitySelect_Fetchはプレイヤー不在でエラー(t *testing
 
 func TestCubeFacilityMenu_selectCellの設備マスは撤去する(t *testing.T) {
 	t.Parallel()
-	world, st, cube := deployedFacilityState(t)
+	world, st, cube := parkedFacilityState(t)
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
 
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	coord := world.Components.GridElement.Get(cube).Add(consts.Coord[consts.Tile]{X: 1, Y: 0})
+	coord := world.Components.GridElement.Get(cube).Add(consts.Coord[consts.Tile]{X: -1, Y: 1})
 	_, err = lifecycle.PlaceFacility(world, cube, item, coord)
 	require.NoError(t, err)
-	st.cursor = consts.Coord[consts.Tile]{X: 1, Y: 0}
+	st.cursor = consts.Coord[consts.Tile]{X: -1, Y: 1}
 
 	_, err = st.selectCell(world)
 	require.NoError(t, err)
 	assert.True(t, world.Components.LocationInBackpack.Has(item), "設備マスで決定すると撤去してバックパックへ戻す")
 	assert.Equal(t, player, world.Components.LocationInBackpack.Get(item).Owner)
+}
+
+func TestCubeFacilityMenu_車体の隣を選ぶと枠を置き足す(t *testing.T) {
+	t.Parallel()
+	world, st, cube := parkedFacilityState(t)
+	_, err := lifecycle.SpawnBackpackItem(world, "cube_frame", 1)
+	require.NoError(t, err)
+	base := world.Components.GridElement.Get(cube).Coord
+	st.cursor = consts.Coord[consts.Tile]{X: 1, Y: 0}
+
+	_, err = st.selectCell(world)
+	require.NoError(t, err)
+
+	assert.True(t, query.InCubeBody(world, cube, base.Add(consts.Coord[consts.Tile]{X: 1})), "隣のマスが車体になる")
+}
+
+func TestCubeTileMenu_空きマスでは設備を置くか枠を外すかを選ぶ(t *testing.T) {
+	t.Parallel()
+	world, _, cube := parkedFacilityState(t)
+	_, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	labels := func(coord consts.Coord[consts.Tile]) []string {
+		st, err := newCubeTileMenuState(cube, coord)()
+		require.NoError(t, err)
+		menu, ok := st.(*ChoiceMenuState)
+		require.True(t, ok)
+		_, choices := menu.provide(world)
+		out := make([]string, len(choices))
+		for i, c := range choices {
+			out[i] = c.Label
+		}
+		return out
+	}
+
+	removable := labels(consts.Coord[consts.Tile]{X: 9, Y: 13})
+	// 2列目の両端を外すと、真ん中のマスだけが前と後ろをつなぐ
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	for _, c := range []consts.Coord[consts.Tile]{{X: 8, Y: 11}, {X: 10, Y: 11}} {
+		require.NoError(t, lifecycle.RemoveFrame(world, cube, c, player))
+	}
+	bridge := labels(consts.Coord[consts.Tile]{X: 9, Y: 11})
+
+	assert.Equal(t, [][]string{
+		{query.T(world, "Place facility"), query.T(world, "Remove frame"), query.T(world, "Close")},
+		{query.T(world, "Place facility"), query.T(world, "Close")},
+	}, [][]string{removable, bridge}, "外しても車体がつながるマスは外せ、外すと車体が分かれるマスは外せない")
 }

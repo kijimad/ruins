@@ -15,21 +15,22 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestFollowFuelCost(t *testing.T) {
+func TestDriveFuelCost(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name  string
 		total consts.Milligram
 		want  consts.Heat
 	}{
-		{"空のキューブは基準燃料だけかかる", 0, consts.FollowFuelBase},
-		{"総重量3kgで基準に3kgぶん加算される", consts.Milligram(3 * consts.MilligramPerKg), consts.FollowFuelBase + 3*consts.FollowFuelPerKg},
-		{"総重量10kgで基準に10kgぶん加算される", consts.Milligram(10 * consts.MilligramPerKg), consts.FollowFuelBase + 10*consts.FollowFuelPerKg},
+		{"空のキューブは基準燃料だけかかる", 0, consts.DriveFuelBase},
+		{"10kgに届かない重さは加算されない", consts.Milligram(9 * consts.MilligramPerKg), consts.DriveFuelBase},
+		{"総重量10kgで基準に1加算される", consts.Milligram(10 * consts.MilligramPerKg), consts.DriveFuelBase + 1},
+		{"総重量95kgで基準に9加算される", consts.Milligram(95 * consts.MilligramPerKg), consts.DriveFuelBase + 9},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tt.want, query.FollowFuelCost(tt.total))
+			assert.Equal(t, tt.want, query.DriveFuelCost(tt.total))
 		})
 	}
 }
@@ -41,29 +42,14 @@ func TestCubeFuelCapacity_基準に装着中モジュールのボーナスを足
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
-	for slot, id := range []string{"cube_fuel_module", "cube_range_module"} {
+	for slot, id := range []string{"cube_fuel_module", "cube_fuel_module"} {
 		m, err := lifecycle.SpawnBackpackItem(world, id, 1)
 		require.NoError(t, err)
 		lifecycle.MoveToInstalled(world, m, cube, slot)
 	}
 
-	// 燃料モジュールは raw で 1500、範囲モジュールは 0
-	assert.Equal(t, consts.CubeFuelCapacityBase+1500, query.CubeFuelCapacity(world, cube))
-}
-
-func TestActiveCube(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-
-	_, ok := query.ActiveCube(world)
-	assert.False(t, ok, "キューブがいなければ false")
-
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 3, Y: 3})
-	require.NoError(t, err)
-	world.Components.SoloAI.Get(cube).Movement = rawschema.Stationary
-	got, ok := query.ActiveCube(world)
-	require.True(t, ok, "待機中でも同じステージにいれば返す")
-	assert.Equal(t, cube, got)
+	// 燃料モジュールは raw で 1500。2つ付ければ足し合わせる
+	assert.Equal(t, consts.CubeFuelCapacityBase+3000, query.CubeFuelCapacity(world, cube))
 }
 
 // addCubeStorageItem はキューブ収納に材質と重量を持つアイテムを1つ足す。
@@ -107,41 +93,12 @@ func TestCubeWeight_収納の物を合算する(t *testing.T) {
 	assert.Equal(t, consts.Milligram(5*consts.MilligramPerKg), query.CubeWeight(world, cube))
 }
 
-// attachCubeModule はテスト用に RangeBonus を持つモジュールをキューブへ装着する。
-func attachCubeModule(world w.World, cube ecs.Entity, bonus consts.Tile) ecs.Entity {
+// attachCubeModule はテスト用に燃料タンクを広げるモジュールをキューブへ装着する。
+func attachCubeModule(world w.World, cube ecs.Entity, bonus consts.Heat) ecs.Entity {
 	m := world.ECS.NewEntity()
-	world.Components.CubeModule.Add(m, &gc.CubeModule{RangeBonus: bonus})
+	world.Components.CubeModule.Add(m, &gc.CubeModule{FuelCapacityBonus: bonus})
 	world.Components.LocationInstalled.Add(m, &gc.LocationInstalled{Owner: cube})
 	return m
-}
-
-func TestCubeDeployRange_モジュールで縦横一律に伸びる(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	cube := world.ECS.NewEntity()
-
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 2, Y: 2}, query.CubeDeployRange(world, cube),
-		"未装着は基準 2x2")
-
-	attachCubeModule(world, cube, 1)
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 3, Y: 3}, query.CubeDeployRange(world, cube),
-		"共通モジュール1つで縦横とも +1")
-
-	attachCubeModule(world, cube, 2)
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 5, Y: 5}, query.CubeDeployRange(world, cube),
-		"さらに +2 で縦横とも累積して伸びる")
-}
-
-func TestCubeDeployRange_別キューブのモジュールは数えない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	cube := world.ECS.NewEntity()
-	other := world.ECS.NewEntity()
-
-	attachCubeModule(world, other, 5)
-
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 2, Y: 2}, query.CubeDeployRange(world, cube),
-		"別キューブのモジュールは効かない")
 }
 
 func TestGetCubeModules_装着したモジュールだけ返す(t *testing.T) {
@@ -164,11 +121,11 @@ func TestBackpackCubeModules_バックパックのモジュールだけ返す(t 
 	other := world.ECS.NewEntity()
 
 	m := world.ECS.NewEntity()
-	world.Components.CubeModule.Add(m, &gc.CubeModule{RangeBonus: 1})
+	world.Components.CubeModule.Add(m, &gc.CubeModule{FuelCapacityBonus: 1})
 	world.Components.LocationInBackpack.Add(m, &gc.LocationInBackpack{Owner: player})
 	// 別プレイヤーのモジュールと、モジュールでないバックパック品は除く
 	m2 := world.ECS.NewEntity()
-	world.Components.CubeModule.Add(m2, &gc.CubeModule{RangeBonus: 1})
+	world.Components.CubeModule.Add(m2, &gc.CubeModule{FuelCapacityBonus: 1})
 	world.Components.LocationInBackpack.Add(m2, &gc.LocationInBackpack{Owner: other})
 	nonmod := world.ECS.NewEntity()
 	world.Components.LocationInBackpack.Add(nonmod, &gc.LocationInBackpack{Owner: player})
@@ -202,11 +159,10 @@ func TestFacilityAt_フィールドの装着設備だけを引く(t *testing.T) 
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	require.True(t, lifecycle.DeployCube(world, cube))
 
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	coord := consts.Coord[consts.Tile]{X: 11, Y: 10}
+	coord := consts.Coord[consts.Tile]{X: 9, Y: 11}
 	_, err = lifecycle.PlaceFacility(world, cube, item, coord)
 	require.NoError(t, err)
 
@@ -217,7 +173,7 @@ func TestFacilityAt_フィールドの装着設備だけを引く(t *testing.T) 
 	// バックパックの装着は座標を持たないので引かれない。空きマスも引かれない
 	_, err = lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	_, ok = query.FacilityAt(world, consts.Coord[consts.Tile]{X: 12, Y: 10})
+	_, ok = query.FacilityAt(world, consts.Coord[consts.Tile]{X: 11, Y: 11})
 	assert.False(t, ok, "設備が無いマスは引かない")
 }
 
@@ -263,19 +219,6 @@ func TestCubeFuelTotal_キューブでなければ0(t *testing.T) {
 	world.Components.Charge.Add(light, &gc.Charge{Max: 1000, Current: 800})
 
 	assert.Equal(t, []consts.Heat{0, 0}, []consts.Heat{query.CubeFuelTotal(world, plain), query.CubeFuelTotal(world, light)}, "残量を持つ灯りも燃料ポイントとして数えない")
-}
-
-func TestCubeWeight_畳み込んだ貨物も合算する(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	cube := world.ECS.NewEntity()
-
-	cargo := world.ECS.NewEntity()
-	world.Components.Weight.Add(cargo, &gc.Weight{Milligram: consts.Milligram(4 * consts.MilligramPerKg)})
-	world.Components.LocationStowed.Add(cargo, &gc.LocationStowed{Owner: cube})
-
-	assert.Equal(t, consts.Milligram(4*consts.MilligramPerKg), query.CubeWeight(world, cube),
-		"畳み込んだ貨物の重量も合算する")
 }
 
 func TestDiscoveredChunks_StageFieldが無ければnil(t *testing.T) {
@@ -338,39 +281,66 @@ func TestPlayerBandTile(t *testing.T) {
 	})
 }
 
-// TestStowedCargo_このキューブの貨物だけ返す は、LocationStowed の Owner が一致する
-// アイテムだけを集め、別キューブの貨物は混ざらないことを固定する。
-func TestStowedCargo_このキューブの貨物だけ返す(t *testing.T) {
+func TestHasParkedCube_DrivenCube_停めているか運転しているかで分ける(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube := world.ECS.NewEntity()
-	other := world.ECS.NewEntity()
+	_, driven0 := query.DrivenCube(world)
+	got := make([]bool, 0, 7)
+	got = append(got, query.HasParkedCube(world), driven0)
 
-	item := world.ECS.NewEntity()
-	world.Components.LocationStowed.Add(item, &gc.LocationStowed{Owner: cube})
+	parked, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 3, Y: 3})
+	require.NoError(t, err)
+	_, driven1 := query.DrivenCube(world)
+	got = append(got, query.HasParkedCube(world), driven1)
 
-	otherItem := world.ECS.NewEntity()
-	world.Components.LocationStowed.Add(otherItem, &gc.LocationStowed{Owner: other})
+	lifecycle.StartDriving(world, parked)
+	driven, driven2 := query.DrivenCube(world)
+	got = append(got, query.HasParkedCube(world), driven2)
+	assert.Equal(t, parked, driven)
 
-	got := query.StowedCargo(world, cube)
-	assert.Equal(t, []ecs.Entity{item}, got, "別キューブの貨物は除外する")
+	world.Components.Suspended.Add(parked, &gc.Suspended{})
+	_, driven3 := query.DrivenCube(world)
+	got = append(got, driven3)
+
+	assert.Equal(t, []bool{false, false, true, false, false, true, false}, got,
+		"キューブが無ければどちらも偽、作ったキューブは停めてあり、運転を始めると運転している。退避中のステージのキューブは数えない")
 }
 
-func TestIsCubeDeployed_展開中のキューブがあるときだけ真(t *testing.T) {
+func TestActiveCube_運転しているキューブか無ければプレイヤーに一番近いキューブを返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	assert.False(t, query.IsCubeDeployed(world), "キューブがいなければ偽")
-
-	stowed, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 3, Y: 3})
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 20, Y: 10}, "ash")
 	require.NoError(t, err)
-	assert.False(t, query.IsCubeDeployed(world), "畳んだキューブだけなら偽")
-
-	deployed, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 8, Y: 8})
+	_, ok := query.ActiveCube(world)
+	require.False(t, ok, "キューブがいなければ返さない")
+	far, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 10})
 	require.NoError(t, err)
-	world.Components.Deployed.Add(deployed, &gc.Deployed{})
-	assert.True(t, query.IsCubeDeployed(world), "どれか1台が展開していれば真")
-	assert.False(t, world.Components.Deployed.Has(stowed))
+	near, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 17, Y: 10})
+	require.NoError(t, err)
 
-	world.Components.Suspended.Add(deployed, &gc.Suspended{})
-	assert.False(t, query.IsCubeDeployed(world), "退避中のステージの展開中のキューブは数えない")
+	parked, ok := query.ActiveCube(world)
+	require.True(t, ok)
+	lifecycle.StartDriving(world, far)
+	driven, ok := query.ActiveCube(world)
+	require.True(t, ok)
+
+	assert.Equal(t, []ecs.Entity{near, far}, []ecs.Entity{parked, driven})
+}
+
+func TestCubeWeight_車体の設備と容器の中身を合算する(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
+	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+
+	var want consts.Milligram
+	for _, f := range query.BodyFacilities(world, cube) {
+		want += query.GetEntityWeight(world, f)
+		for _, item := range query.GetStorageItems(world, f) {
+			want += query.GetEntityWeight(world, item)
+		}
+	}
+	require.Positive(t, want, "前提: 操縦盤と容器と貨物に重さがある")
+	assert.Equal(t, want, query.CubeWeight(world, cube))
 }

@@ -204,9 +204,8 @@ import (
 	targetNum!:   #TargetNum
 }
 
-// キューブモジュール設定。装着すると展開野営の範囲や燃料タンクの容量を広げる
+// キューブモジュール設定。装着すると燃料タンクの容量を広げる
 #CubeModule: {
-	rangeBonus!:        #RangeBonus
 	fuelCapacityBonus!: #FuelCapacityBonus
 }
 
@@ -219,11 +218,21 @@ import (
 // 防御力。被ダメージを軽減する
 #Defense: int & >=-100 & <=100
 
-// 装着設定。キューブの展開空間へ装着するとフィールドで設備として働くアイテムであることを表す
+// 装着設定。キューブの車体へ装着するとフィールドで設備として働くアイテムであることを表す
 #Deployable: {
 	storage?: #StorageRaw
 	bedding?: #Bedding
+	// 操縦盤。上に立ってキューブメニューを開き、運転を始める
+	cubeControls?: #CubeControls
+	// 車体の枠。置いたマスが車体になる
+	frame?: #CubeFrame
 }
+
+// 車体の枠の印。値を持たない
+#CubeFrame: {}
+
+// 操縦盤の印。値を持たない
+#CubeControls: {}
 
 // 器用さ。クリティカル率に影響する
 #Dexterity: int & >=-100 & <=100
@@ -1415,7 +1424,7 @@ import (
 #MessageKey: string & strings.MinRunes(1) & strings.MaxRunes(100) & =~"^[a-z][a-z0-9_]*$"
 
 // 非戦闘時の移動パターン。converge は距離の地図を下って的へ寄り集まる動きで、戦闘の状態遷移より先に効く
-#MovementPatternType: "random" | "patrol" | "wallHug" | "stationary" | "wander" | "territorial" | "swarm" | "follow" | "converge"
+#MovementPatternType: "random" | "patrol" | "wallHug" | "stationary" | "wander" | "territorial" | "swarm" | "converge"
 
 // 最大値に対する割合
 #NeedRatio: number & >=0 & <=1
@@ -1554,9 +1563,6 @@ import (
 
 // パレットの色の名前。色の値は Go の widgets/theme が持つ
 #PaletteColor: "black" | "gray1" | "gray2" | "gray3" | "gray4" | "gray5" | "gray6" | "gray7" | "gray8" | "gray9" | "white" | "slate1" | "slate2" | "slate3" | "slate4" | "slate5" | "red1" | "red2" | "red3" | "red4" | "orange2" | "orange3" | "orange4" | "orange5" | "amber2" | "amber3" | "yellow3" | "yellow5" | "olive2" | "olive3" | "olive4" | "green1" | "green2" | "green3" | "green4" | "teal3" | "cyan3" | "blue2" | "blue3" | "blue4" | "blue5" | "indigo3" | "indigo4" | "violet3" | "purple2" | "purple3" | "magenta3" | "pink2" | "pink3" | "peach5" | "brown1" | "brown2" | "tan3" | "tan4" @rawgen(prefix)
-
-// キューブ展開範囲の伸び幅。縦横を一律に広げるタイル数
-#RangeBonus: int & >=0 & <=20
 
 // 射程の超過1タイルあたりの命中の低下。百分率
 #RangePenaltyPercent: int & >=0 & <=100

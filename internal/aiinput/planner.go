@@ -10,6 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/geometry"
 	"github.com/kijimaD/ruins/internal/logger"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/query"
 
 	"github.com/mlange-42/ark/ecs"
 )
@@ -121,7 +122,7 @@ func tryMoveCandidates(world w.World, entity ecs.Entity, from *gc.GridElement, c
 	fromPos := from.Coord
 	for _, c := range candidates {
 		dest := fromPos.Add(c)
-		if activity.CanMoveTo(world, dest, fromPos, entity) {
+		if query.CanMoveTo(world, dest, fromPos, entity) {
 			return moveAction(dest), true
 		}
 	}

@@ -3,6 +3,7 @@ package query
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/geometry"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -46,20 +47,6 @@ func PlayerBandTile(world w.World) (consts.Coord[consts.Tile], bool) {
 	return world.Components.GridElement.Get(player).Coord, true
 }
 
-// StowedCargo はキューブに畳み込んだ貨物の一覧を返す。LocationStowed で燃料タンクと別管理する。
-// 反復中に return するとロックが残るので、対象を集めてから返す。
-func StowedCargo(world w.World, cube ecs.Entity) []ecs.Entity {
-	var items []ecs.Entity
-	q := ecs.NewFilter1[gc.LocationStowed](world.ECS).Query()
-	for q.Next() {
-		e := q.Entity()
-		if world.Components.LocationStowed.Get(e).Owner == cube {
-			items = append(items, e)
-		}
-	}
-	return items
-}
-
 // GetCubeModules はキューブに装着したモジュールの一覧を返す。LocationInstalled で Owner を辿り、
 // CubeModule も併せて絞るので、返る実体は性能コンポーネントを必ず持つ。読み取り側の Has チェックが要らない。
 // 反復中に return するとロックが残るので、対象を集めてから返す。
@@ -89,11 +76,11 @@ func BackpackCubeModules(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// BackpackDeployables はプレイヤーのバックパックにある装着アイテムを返す。設備画面の装着候補に使う。
+// BackpackFrames はプレイヤーのバックパックにある車体の枠を返す。
 // 反復中に return するとロックが残るので、対象を集めてから返す。
-func BackpackDeployables(world w.World, player ecs.Entity) []ecs.Entity {
+func BackpackFrames(world w.World, player ecs.Entity) []ecs.Entity {
 	var items []ecs.Entity
-	q := ecs.NewFilter2[gc.LocationInBackpack, gc.Deployable](world.ECS).Query()
+	q := ecs.NewFilter2[gc.LocationInBackpack, gc.CubeFrame](world.ECS).Query()
 	for q.Next() {
 		e := q.Entity()
 		if world.Components.LocationInBackpack.Get(e).Owner == player {
@@ -103,29 +90,60 @@ func BackpackDeployables(world w.World, player ecs.Entity) []ecs.Entity {
 	return items
 }
 
-// FacilityAt は指定タイルのフィールドにある装着設備を返す。設備画面で撤去対象を引くのに使う。
+// BackpackDeployables はプレイヤーのバックパックにある装着アイテムを返す。車体の枠は除く。
+// 反復中に return するとロックが残るので、対象を集めてから返す。
+func BackpackDeployables(world w.World, player ecs.Entity) []ecs.Entity {
+	var items []ecs.Entity
+	q := ecs.NewFilter2[gc.LocationInBackpack, gc.Deployable](world.ECS).Without(ecs.C[gc.CubeFrame]()).Query()
+	for q.Next() {
+		e := q.Entity()
+		if world.Components.LocationInBackpack.Get(e).Owner == player {
+			items = append(items, e)
+		}
+	}
+	return items
+}
+
+// FacilityAt は指定タイルのフィールドにある装着設備を返す。車体の枠は設備に数えない。
 // フィールドに装着されている Deployable だけを対象にするので、grass など装着でない prop は撤去できない。
 // LocationOnField を明示して確認し、座標だけ残った別ロケーションの実体を誤って引かない。
 func FacilityAt(world w.World, coord consts.Coord[consts.Tile]) (ecs.Entity, bool) {
 	for _, e := range GetEntitiesAt(world, coord.X, coord.Y) {
-		if world.Components.Deployable.Has(e) && world.Components.LocationOnField.Has(e) {
+		if world.Components.CubeFrame.Has(e) {
+			continue
+		}
+		if world.Components.Deployable.Has(e) && world.Components.Prop.Has(e) && world.Components.LocationOnField.Has(e) {
 			return e, true
 		}
 	}
 	return gc.InvalidEntity, false
 }
 
-// CubeDeployRange はキューブの展開野営の縦横別の半径を返す。基準 consts.CubeDeployBaseRange に、
-// 装着した各モジュールの RangeBonus を縦横一律に加算する。範囲は保持せず読み取り時に導く。
-// 展開判定・畳み込み・レーザー壁描画がこの単一出典を参照する。
-func CubeDeployRange(world w.World, cube ecs.Entity) consts.Coord[consts.Tile] {
-	r := consts.CubeDeployBaseRange()
-	for _, m := range GetCubeModules(world, cube) {
-		bonus := world.Components.CubeModule.Get(m).RangeBonus
-		r.X += bonus
-		r.Y += bonus
+// CubeFacing は車体の前の向きを返す。向きを持たなければ北
+func CubeFacing(world w.World, cube ecs.Entity) consts.Coord[consts.Tile] {
+	if !world.Components.Cube.Has(cube) {
+		return consts.Coord[consts.Tile]{Y: -1}
 	}
-	return r
+	f := world.Components.Cube.Get(cube).Facing
+	if f == (consts.Coord[consts.Tile]{}) {
+		return consts.Coord[consts.Tile]{Y: -1}
+	}
+	return f
+}
+
+// RotateAround は p を pivot の周りに、向き from から向き to へ回した位置を返す。向きは東西南北のどれか
+func RotateAround(p, pivot, from, to consts.Coord[consts.Tile]) consts.Coord[consts.Tile] {
+	d := p.Sub(pivot)
+	switch to {
+	case from:
+	case consts.Coord[consts.Tile]{X: -from.Y, Y: from.X}:
+		d = consts.Coord[consts.Tile]{X: -d.Y, Y: d.X}
+	case consts.Coord[consts.Tile]{X: from.Y, Y: -from.X}:
+		d = consts.Coord[consts.Tile]{X: d.Y, Y: -d.X}
+	default:
+		d = consts.Coord[consts.Tile]{X: -d.X, Y: -d.Y}
+	}
+	return pivot.Add(d)
 }
 
 // CubeFuelCapacity は基準容量に装着中モジュールの FuelCapacityBonus を足した燃料タンクの容量を返す。
@@ -137,15 +155,17 @@ func CubeFuelCapacity(world w.World, cube ecs.Entity) consts.Heat {
 	return c
 }
 
-// CubeWeight はキューブが積む物の総重量を返す。運転1タイルの燃料コスト算出に使う。
-// 燃料タンクの中身・畳み込んだ貨物・装着モジュールが機動に効くので合算する。値は保持せず読み取り時に導く。
+// CubeWeight はキューブが運ぶ物の総重量を返す。燃料タンクの中身、車体の設備とその収納の中身、装着モジュールを合算する
 func CubeWeight(world w.World, cube ecs.Entity) consts.Milligram {
 	var total consts.Milligram
 	for _, item := range GetStorageItems(world, cube) {
 		total += GetEntityWeight(world, item)
 	}
-	for _, item := range StowedCargo(world, cube) {
-		total += GetEntityWeight(world, item)
+	for _, f := range BodyFacilities(world, cube) {
+		total += GetEntityWeight(world, f)
+		for _, item := range GetStorageItems(world, f) {
+			total += GetEntityWeight(world, item)
+		}
 	}
 	for _, item := range GetCubeModules(world, cube) {
 		total += GetEntityWeight(world, item)
@@ -153,11 +173,20 @@ func CubeWeight(world w.World, cube ecs.Entity) consts.Milligram {
 	return total
 }
 
-// FollowFuelCost は総重量から1歩随伴するのに要する燃料ポイントを返す。空でも基準量がかかり、
-// 総重量に比例して増える。重いほど燃費が悪化する。
-func FollowFuelCost(total consts.Milligram) consts.Heat {
+// DriveFuelCost は総重量から1歩運転するのに要する燃料ポイントを返す。空でも基準量がかかり、総重量に比例して増える
+func DriveFuelCost(total consts.Milligram) consts.Heat {
 	kg := int(total / consts.MilligramPerKg)
-	return consts.Heat(consts.FollowFuelBase + consts.FollowFuelPerKg*kg)
+	return consts.Heat(consts.DriveFuelBase + kg/consts.DriveFuelKgPerPoint)
+}
+
+// CubesOnStage は現ステージのキューブを集めて返す。集めてから使うので、呼び手はクエリの反復の外で構造を変えられる
+func CubesOnStage(world w.World) []ecs.Entity {
+	var out []ecs.Entity
+	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+	for q.Next() {
+		out = append(out, q.Entity())
+	}
+	return out
 }
 
 // CubeFuelTotal はキューブに貯めた燃料ポイントを返す。キューブでなければ0。
@@ -168,9 +197,48 @@ func CubeFuelTotal(world w.World, cube ecs.Entity) consts.Heat {
 	return consts.Heat(world.Components.Charge.Get(cube).Current)
 }
 
-// ActiveCube は現ステージにいるキューブを返す。ダンジョンなどキューブのいないステージでは false。
+// ActiveCube は現ステージで、プレイヤーにとっての今のキューブを返す。運転しているキューブがあればそれを、無ければ
+// プレイヤーに一番近いキューブを返す。クエリの順は運転の付け外しでアーキタイプが変わると入れ替わるので、順には頼らない。
+// プレイヤーがいなければ見つけた最初のキューブを返す。ダンジョンなどキューブのいないステージでは false
 func ActiveCube(world w.World) (ecs.Entity, bool) {
-	q := ActiveFilter1[gc.Cube](world).Query()
+	if cube, ok := DrivenCube(world); ok {
+		return cube, true
+	}
+	player, err := GetPlayerEntity(world)
+	if err != nil || !world.Components.GridElement.Has(player) {
+		q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+		defer q.Close()
+		if !q.Next() {
+			return gc.InvalidEntity, false
+		}
+		return q.Entity(), true
+	}
+	from := world.Components.GridElement.Get(player).Coord
+	best, bestDist := gc.InvalidEntity, 0
+	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+	for q.Next() {
+		_, g := q.Get()
+		d := geometry.ChebyshevDistance(from, g.Coord)
+		if best == gc.InvalidEntity || d < bestDist {
+			best, bestDist = q.Entity(), d
+		}
+	}
+	return best, best != gc.InvalidEntity
+}
+
+// HasParkedCube は現ステージに停めたキューブがあるかを返す
+func HasParkedCube(world w.World) bool {
+	q := ActiveFilter2[gc.Cube, gc.Deployed](world).Query()
+	if !q.Next() {
+		return false
+	}
+	q.Close()
+	return true
+}
+
+// DrivenCube は現ステージで運転しているキューブを返す。運転しているキューブは Deployed を持たない
+func DrivenCube(world w.World) (ecs.Entity, bool) {
+	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Without(ecs.C[gc.Deployed]()).Query()
 	if !q.Next() {
 		return gc.InvalidEntity, false
 	}
@@ -179,12 +247,30 @@ func ActiveCube(world w.World) (ecs.Entity, bool) {
 	return cube, true
 }
 
-// IsCubeDeployed は現ステージに展開中のキューブがあるかを返す
-func IsCubeDeployed(world w.World) bool {
-	q := ActiveFilter2[gc.Cube, gc.Deployed](world).Query()
-	if !q.Next() {
+// CubeHoldsBand は帯をずらさずに止めるかを返す。停めたキューブがあり、運転しているキューブが無いときに止める。
+// 運転している間はプレイヤーの位置でずれ、置いていった停めたキューブは南端で失われうる
+func CubeHoldsBand(world w.World) bool {
+	_, driven := DrivenCube(world)
+	return HasParkedCube(world) && !driven
+}
+
+// CubeControlsOf は cube の操縦盤を返す。操縦盤は1台に1つで、車体の範囲にある。無ければ ok=false
+func CubeControlsOf(world w.World, cube ecs.Entity) (ecs.Entity, bool) {
+	for _, f := range BodyFacilities(world, cube) {
+		if world.Components.CubeControls.Has(f) {
+			return f, true
+		}
+	}
+	return gc.InvalidEntity, false
+}
+
+// PlayerOnCubeControls はプレイヤーが cube の操縦盤の上にいるかを返す。運転しているキューブではこれが真であることを
+// 決まりとし、運転の1歩はプレイヤーを車体と同じだけ動かす
+func PlayerOnCubeControls(world w.World, cube ecs.Entity) bool {
+	player, err := GetPlayerEntity(world)
+	if err != nil {
 		return false
 	}
-	q.Close()
-	return true
+	seat, ok := CubeControlsOf(world, cube)
+	return ok && world.Components.GridElement.Get(seat).Coord == world.Components.GridElement.Get(player).Coord
 }

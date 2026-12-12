@@ -7,6 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -175,11 +176,11 @@ func TestCanMoveTo(t *testing.T) {
 		from := consts.Coord[consts.Tile]{X: 10, Y: 10}
 
 		// 左側(9, 10)への移動は可能なはず
-		canMove := CanMoveTo(world, consts.Coord[consts.Tile]{X: 9, Y: 10}, from, player)
+		canMove := query.CanMoveTo(world, consts.Coord[consts.Tile]{X: 9, Y: 10}, from, player)
 		assert.True(t, canMove, "左側への移動は可能なはず")
 
 		// 下側(10, 11)への移動は可能なはず
-		canMove = CanMoveTo(world, consts.Coord[consts.Tile]{X: 10, Y: 11}, from, player)
+		canMove = query.CanMoveTo(world, consts.Coord[consts.Tile]{X: 10, Y: 11}, from, player)
 		assert.True(t, canMove, "下側への移動は可能なはず")
 	})
 
@@ -201,11 +202,11 @@ func TestCanMoveTo(t *testing.T) {
 		from := consts.Coord[consts.Tile]{X: 10, Y: 10}
 
 		// 右側(11, 10)への移動は壁によってブロックされるはず
-		canMove := CanMoveTo(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, from, player)
+		canMove := query.CanMoveTo(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, from, player)
 		assert.False(t, canMove, "右側の壁に移動は不可なはず")
 
 		// 上側(10, 9)への移動は壁によってブロックされるはず
-		canMove = CanMoveTo(world, consts.Coord[consts.Tile]{X: 10, Y: 9}, from, player)
+		canMove = query.CanMoveTo(world, consts.Coord[consts.Tile]{X: 10, Y: 9}, from, player)
 		assert.False(t, canMove, "上側の壁に移動は不可なはず")
 	})
 
@@ -240,7 +241,7 @@ func TestCanMoveTo(t *testing.T) {
 		}
 
 		for _, dir := range directions {
-			canMove := CanMoveTo(world, dir.to, from, player)
+			canMove := query.CanMoveTo(world, dir.to, from, player)
 			assert.False(t, canMove, "Direction %s への移動は壁によってブロックされるはず", dir.name)
 		}
 	})
@@ -259,7 +260,7 @@ func TestCanMoveTo(t *testing.T) {
 		require.NoError(t, err)
 
 		// 右上(11,9)への斜め移動は不可（右と上の両方が壁）
-		canMove := CanMoveTo(world, consts.Coord[consts.Tile]{X: 11, Y: 9}, consts.Coord[consts.Tile]{X: 10, Y: 10}, player)
+		canMove := query.CanMoveTo(world, consts.Coord[consts.Tile]{X: 11, Y: 9}, consts.Coord[consts.Tile]{X: 10, Y: 10}, player)
 		assert.False(t, canMove, "隣接2方向が両方壁なら斜め移動は不可")
 	})
 
@@ -275,7 +276,7 @@ func TestCanMoveTo(t *testing.T) {
 		require.NoError(t, err)
 
 		// 右上(11,9)への斜め移動は可能（上方向は空いている）
-		canMove := CanMoveTo(world, consts.Coord[consts.Tile]{X: 11, Y: 9}, consts.Coord[consts.Tile]{X: 10, Y: 10}, player)
+		canMove := query.CanMoveTo(world, consts.Coord[consts.Tile]{X: 11, Y: 9}, consts.Coord[consts.Tile]{X: 10, Y: 10}, player)
 		assert.True(t, canMove, "隣接1方向のみ壁なら斜め移動は可能")
 	})
 }

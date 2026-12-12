@@ -123,7 +123,7 @@ func (dr *Driver) startInitialBand(world w.World) error {
 		X: start.X.Tiles(chunkW) + chunkW/2,
 		Y: start.Y.Tiles(chunkH) + chunkH/2,
 	}
-	spawn := walkableSpawnNear(world, center, nil)
+	spawn := walkableSpawnNear(world, center)
 	if _, err := query.GetPlayerEntity(world); err != nil {
 		name, perr := raw.PlayerMemberID(world.Resources.RawMaster)
 		if perr != nil {
@@ -136,26 +136,35 @@ func (dr *Driver) startInitialBand(world w.World) error {
 		return fmt.Errorf("failed to place player: %w", merr)
 	}
 
-	// 押せる移動拠点キューブをプレイヤー近くの歩行可能タイルへ1体置く
-	cubePos := walkableSpawnNear(world, spawn.Add(consts.Coord[consts.Tile]{X: 2}), map[consts.Coord[consts.Tile]]bool{spawn: true})
-	cube, cerr := lifecycle.SpawnCube(world, cubePos)
+	// 停めたキューブを、プレイヤーの近くで車体が空く場所へ1台置く。容器と既定の貨物を載せておく
+	query.InvalidateSpatialIndex(world)
+	cubeAt, ok := query.FindBodySpace(world, gc.InvalidEntity, spawn.Add(consts.Coord[consts.Tile]{X: cubeSpawnOffset}), query.DefaultBodyShape(), cubeSpawnReach)
+	if !ok {
+		return fmt.Errorf("no space to place the cube near %s", spawn)
+	}
+	cube, cerr := lifecycle.SpawnCube(world, cubeAt)
 	if cerr != nil {
 		return fmt.Errorf("failed to spawn cube: %w", cerr)
 	}
-	// 展開すると貨物が現れる往復を最初から見せるため、既定の貨物を1つ畳んで入れておく
-	if derr := lifecycle.StowDefaultCubeCargo(world, cube); derr != nil {
-		return fmt.Errorf("failed to stow default cube cargo: %w", derr)
+	if derr := lifecycle.LoadDefaultCubeCargo(world, cube); derr != nil {
+		return fmt.Errorf("failed to load default cube cargo: %w", derr)
 	}
 
 	query.InvalidateSpatialIndex(world)
 	return nil
 }
 
-// walkableSpawnNear は center から外側のリングへ順に探し、通れて taken にも無い最初のタイル座標を返す。
-// キューブは通れる置物なので、先に置いたプレイヤーやキューブの座標は taken で避ける。
+const (
+	// cubeSpawnOffset は始めるときにキューブの車体を探し始める、プレイヤーから東への距離。基準の車体がプレイヤーに掛からない
+	cubeSpawnOffset consts.Tile = 4
+	// cubeSpawnReach は始めるときにキューブの車体を探す輪の数
+	cubeSpawnReach consts.Tile = 20
+)
+
+// walkableSpawnNear は center から外側のリングへ順に探し、通れる最初のタイル座標を返す。
 // 開始チャンクが荒れ地でなく建物でも、プレイヤーを壁の中へ湧かせないための安全策。
 // 帯は全域が dirt で埋まり歩行可能タイルが必ず近くにあるため、見つからなければ中央を返す。
-func walkableSpawnNear(world w.World, center consts.Coord[consts.Tile], taken map[consts.Coord[consts.Tile]]bool) consts.Coord[consts.Tile] {
+func walkableSpawnNear(world w.World, center consts.Coord[consts.Tile]) consts.Coord[consts.Tile] {
 	blocked := make(map[gc.GridElement]bool)
 	query.ForEachImpassable(world, func(e ecs.Entity) {
 		blocked[*world.Components.GridElement.Get(e)] = true
@@ -164,7 +173,7 @@ func walkableSpawnNear(world w.World, center consts.Coord[consts.Tile], taken ma
 	at := func(x, y int) consts.Coord[consts.Tile] {
 		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
-	isBlocked := func(x, y int) bool { return blocked[gc.GridElement{Coord: at(x, y)}] || taken[at(x, y)] }
+	isBlocked := func(x, y int) bool { return blocked[gc.GridElement{Coord: at(x, y)}] }
 	for r := range 100 {
 		for dy := -r; dy <= r; dy++ {
 			for dx := -r; dx <= r; dx++ {
@@ -206,7 +215,7 @@ func (dr *Driver) NorthIndex() consts.Chunk {
 }
 
 // MaybeShift はプレイヤーが中央チャンクを出ていれば帯をシフトし、シフトしたかを返す。
-// 展開中のキューブが拠点になっている間はシフトしない。
+// 停めたキューブがあり、運転しているキューブが無い間はシフトしない。運転している間はプレイヤーの位置でずれる。
 // シフトするとリベースでプレイヤーが中央へ動くため、呼び出し側はカメラを再センタリングする。
 //
 // 座標を平行移動する破壊的操作なので、ターンが完全に解決した安定点でのみ行う。すなわち
@@ -215,7 +224,7 @@ func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 	if query.GetTurnState(world).Phase != gc.TurnPhasePlayer {
 		return false, nil
 	}
-	if query.IsCubeDeployed(world) {
+	if query.CubeHoldsBand(world) {
 		return false, nil
 	}
 	playerEntity, err := query.GetPlayerEntity(world)
@@ -231,6 +240,7 @@ func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 	for {
 		localY := world.Components.GridElement.Get(playerEntity).Y
 		if dr.band.ShouldShiftNorth(localY) {
+			dr.dropCubesInSouthRow(world)
 			if err := dr.band.ShiftNorth(world, dr.gen); err != nil {
 				return shifted, err
 			}
@@ -250,14 +260,47 @@ func (dr *Driver) MaybeShift(world w.World) (bool, error) {
 	return shifted, nil
 }
 
-// warnStrandedCube は次の北シフトで破棄される南端の行にキューブがあればログで警告する。
+// dropCubesInSouthRow は、車体が南端の行に掛かるキューブを、設備とその中身ごと消す。南端の行はマスごとに消えるので、
+// 消える前に車体をまとまりで消さないと、中心だけ、または設備だけが残り、どのキューブにも属さない設備ができる
+func (dr *Driver) dropCubesInSouthRow(world w.World) {
+	// 運転しているキューブは消えない。帯はプレイヤーが中央の行より北へ出たときにずれ、操縦盤から一番遠い枠までは枠の数の
+	// 上限より短い。帯の中央の行から南端の行までの距離がその上限より大きいので、届かない。この帯の形の条件はテストで守る
+	var drop []ecs.Entity
+	for _, cube := range query.CubesOnStage(world) {
+		if dr.bodyInSouthRow(world, cube) {
+			drop = append(drop, cube)
+		}
+	}
+	for _, cube := range drop {
+		owned := append([]ecs.Entity{cube}, query.BodyFacilities(world, cube)...)
+		lifecycle.RemoveOwnedEntities(world, owned)
+		for _, e := range owned {
+			world.ECS.RemoveEntity(e)
+		}
+	}
+	if len(drop) > 0 {
+		query.InvalidateSpatialIndex(world)
+	}
+}
+
+// warnStrandedCube は次の北シフトで破棄される南端の行に車体が掛かるキューブがあればログで警告する。
 func (dr *Driver) warnStrandedCube(world w.World) {
-	for _, tile := range query.CubeTiles(world) {
-		if dr.band.InSouthRow(tile.Y) {
+	for _, cube := range query.CubesOnStage(world) {
+		if dr.bodyInSouthRow(world, cube) {
 			gamelog.New(query.GetGameLog(world)).
 				Markup(query.T(world, "The cube is too far behind. Go further north and it will be left behind.")).
 				Log()
 			return
 		}
 	}
+}
+
+// bodyInSouthRow は cube の車体のマスが1つでも南端の行に掛かるかを返す
+func (dr *Driver) bodyInSouthRow(world w.World, cube ecs.Entity) bool {
+	for _, t := range query.BodyTiles(world, cube) {
+		if dr.band.InSouthRow(t.Y) {
+			return true
+		}
+	}
+	return false
 }

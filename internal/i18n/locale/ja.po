@@ -1454,9 +1454,6 @@ msgstr "燃料 %s"
 msgid "swap target is not set"
 msgstr "入れ替える相手が指定されていません"
 
-msgid "The deployed cube cannot be moved."
-msgstr "展開中のキューブは動かせない。"
-
 msgid "cannot get door component"
 msgstr "扉コンポーネントが取得できません"
 
@@ -1818,8 +1815,14 @@ msgstr "開閉できる扉"
 msgid "Cube"
 msgstr "キューブ"
 
-msgid "A mobile base that follows you"
-msgstr "後をついてくる移動拠点"
+msgid "The body of a mobile base. Drive it from its controls."
+msgstr "移動拠点の車体。操縦盤から運転する"
+
+msgid "Cube Controls"
+msgstr "操縦盤"
+
+msgid "The controls of a cube. Stand on them to drive the cube."
+msgstr "キューブの操縦盤。上に立って運転する"
 
 msgid "Storage"
 msgstr "収納"
@@ -1833,14 +1836,20 @@ msgstr "情報"
 msgid "Open cube menu"
 msgstr "キューブメニューを開く"
 
-msgid "Follow me"
-msgstr "追従"
+msgid "The cube is out of fuel."
+msgstr "キューブの燃料が足りない。"
 
-msgid "Stay here"
-msgstr "待機"
+msgid "The cube cannot move that way."
+msgstr "キューブはその向きへ動けない。"
 
-msgid "The cube is out of fuel and stops."
-msgstr "キューブは燃料が切れて止まった。"
+msgid "You cannot use facilities while driving."
+msgstr "運転している間は設備を使えない。"
+
+msgid "You left the controls and stopped driving."
+msgstr "操縦盤を離れたので、運転をやめた。"
+
+msgid "Choose where to move the controls"
+msgstr "操縦盤を移すマスを選ぶ"
 
 msgid "The cube is too far behind. Go further north and it will be left behind."
 msgstr "キューブが遠すぎる。これ以上北へ進むと置き去りになる。"
@@ -1938,8 +1947,8 @@ msgstr "木箱"
 msgid "Storage Crate"
 msgstr "保管木箱"
 
-msgid "A storage crate. Deploy it into your cube's space to hold cargo."
-msgstr "保管用の木箱。キューブの展開空間に装着すると貨物を入れられる。"
+msgid "A storage crate. Place it on your cube's body to hold cargo."
+msgstr "保管用の木箱。キューブの車体に置くと貨物を入れられる。"
 
 msgid "Camp Lantern"
 msgstr "野営ランタン"
@@ -1950,14 +1959,14 @@ msgstr "野営ランタン。キューブの展開空間に装着すると周囲
 msgid "Camp Bed"
 msgstr "野営ベッド"
 
-msgid "A camp bed. Deploy it into your cube's space to sleep well."
-msgstr "野営ベッド。キューブの展開空間に装着するとよく眠れる。"
+msgid "A camp bed. Place it on your cube's body to sleep well."
+msgstr "野営ベッド。キューブの車体に置くとよく眠れる。"
 
 msgid "Workbench"
 msgstr "工作台"
 
-msgid "A workbench. Deploy it into your cube's space as a crafting station."
-msgstr "工作台。キューブの展開空間に装着すると作業場になる。"
+msgid "A workbench. Place it on your cube's body as a crafting station."
+msgstr "工作台。キューブの車体に置くと作業場になる。"
 
 msgid "Facility"
 msgstr "設備"
@@ -1973,9 +1982,6 @@ msgstr "装着する設備を選ぶ"
 
 msgid "No items to deploy"
 msgstr "装着する物がない"
-
-msgid "You have nothing to deploy."
-msgstr "装着できる物を持っていない。"
 
 msgid "Cannot remove: empty its contents first."
 msgstr "撤去できない。先に中身を空にする。"
@@ -6425,14 +6431,11 @@ msgstr "暴動鎮圧用ヘルメット"
 msgid "A visored helmet built to take hits."
 msgstr "打撃に耐えるバイザー付きヘルメット"
 
-msgid "Deploy"
-msgstr "展開"
+msgid "Drive"
+msgstr "運転する"
 
-msgid "Compress"
-msgstr "圧縮"
-
-msgid "Not enough open space to deploy."
-msgstr "展開する空きが足りない"
+msgid "Stop driving"
+msgstr "運転をやめる"
 
 msgid "Fuel Module"
 msgstr "燃料モジュール"
@@ -6443,17 +6446,29 @@ msgstr "燃料モジュール。キューブに装着すると燃料タンクを
 msgid "The fuel tank is full."
 msgstr "燃料タンクは満タンだ。"
 
-msgid "Range Module"
-msgstr "範囲モジュール"
+msgid "A frame for the body of a cube. Place it next to the body to make the body bigger."
+msgstr "キューブの車体の枠。車体の隣に置くと、車体が広がる"
 
-msgid "A deployment module. Installed on a cube, it widens the deployed space all around. The new size takes effect the next time you deploy."
-msgstr "展開モジュール。キューブに装着すると展開空間を縦横一律に広げる。新しい広さは次の展開で反映される"
+msgid "Cube Frame"
+msgstr "車体の枠"
+
+msgid "Place facility"
+msgstr "設備を置く"
+
+msgid "Remove frame"
+msgstr "枠を外す"
+
+msgid "You have no frames."
+msgstr "枠を持っていない。"
+
+msgid "A frame can be placed here"
+msgstr "枠を置き足せる"
 
 msgid "Module"
 msgstr "拡張"
 
-msgid "Deploy size"
-msgstr "展開サイズ"
+msgid "Body size"
+msgstr "車体の大きさ"
 
 msgid "Slot %d"
 msgstr "スロット%d"

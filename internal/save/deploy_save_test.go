@@ -5,37 +5,40 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-func TestDeployed_展開状態を保存しロードで復元する(t *testing.T) {
+func TestSaveWorld_停めているか運転しているかをロードで復元する(t *testing.T) {
 	t.Parallel()
 	sm, err := NewSerializationManager(WithSaveDir(t.TempDir()))
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	_, err = lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	require.True(t, lifecycle.DeployCube(world, cube))
+	driven, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 20, Y: 10})
+	require.NoError(t, err)
+	lifecycle.StartDriving(world, driven)
 	require.NoError(t, sm.SaveWorld(world, "slot1"))
 
 	fresh := testutil.InitTestWorld(t)
 	require.NoError(t, sm.LoadWorld(fresh, "slot1"))
 
-	deployed := 0
-	q := ecs.NewFilter1[gc.Deployed](fresh.ECS).Query()
+	parked := map[consts.Coord[consts.Tile]]bool{}
+	q := ecs.NewFilter2[gc.Cube, gc.GridElement](fresh.ECS).Query()
 	for q.Next() {
-		deployed++
+		_, g := q.Get()
+		parked[g.Coord] = fresh.Components.Deployed.Has(q.Entity())
 	}
-	assert.Equal(t, 1, deployed, "展開状態がロードで復元される")
+	assert.Equal(t, map[consts.Coord[consts.Tile]]bool{{X: 10, Y: 10}: true, {X: 20, Y: 10}: false}, parked)
 }
 
-func TestLocationStowed_貨物のOwnerがロードで同じキューブを指す(t *testing.T) {
+func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復元する(t *testing.T) {
 	t.Parallel()
 	sm, err := NewSerializationManager(WithSaveDir(t.TempDir()))
 	require.NoError(t, err)
@@ -43,58 +46,33 @@ func TestLocationStowed_貨物のOwnerがロードで同じキューブを指す
 	world := testutil.InitTestWorld(t)
 	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	// 圧縮中の貨物を1つ畳み込む。エンティティ参照 Owner がロードで再マップされるかを見る
-	require.NoError(t, lifecycle.StowDefaultCubeCargo(world, cube))
-	require.NoError(t, sm.SaveWorld(world, "slot1"))
-
-	fresh := testutil.InitTestWorld(t)
-	require.NoError(t, sm.LoadWorld(fresh, "slot1"))
-
-	var loadedCube ecs.Entity
-	cubeCount := 0
-	cq := ecs.NewFilter1[gc.Cube](fresh.ECS).Query()
-	for cq.Next() {
-		loadedCube = cq.Entity()
-		cubeCount++
-	}
-	require.Equal(t, 1, cubeCount, "キューブがロードで復元される")
-
-	var cargo ecs.Entity
-	cargoCount := 0
-	sq := ecs.NewFilter1[gc.LocationStowed](fresh.ECS).Query()
-	for sq.Next() {
-		cargo = sq.Entity()
-		cargoCount++
-	}
-	require.Equal(t, 1, cargoCount, "畳み込んだ貨物がロードで復元される")
-	owner := fresh.Components.LocationStowed.Get(cargo).Owner
-	require.True(t, fresh.ECS.Alive(owner), "Owner が生存エンティティを指す")
-	assert.Equal(t, loadedCube, owner, "Owner はロード後のキューブを指す")
-}
-
-func TestSaveWorld_キューブの移動方針と燃料ポイントをロードで復元する(t *testing.T) {
-	t.Parallel()
-	sm, err := NewSerializationManager(WithSaveDir(t.TempDir()))
-	require.NoError(t, err)
-
-	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
-	require.NoError(t, err)
-	world.Components.SoloAI.Get(cube).Movement = rawschema.Follow
+	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
 	*world.Components.Charge.Get(cube) = gc.Charge{Max: 4500, Current: 1234}
 	require.NoError(t, sm.SaveWorld(world, "slot1"))
 
 	fresh := testutil.InitTestWorld(t)
 	require.NoError(t, sm.LoadWorld(fresh, "slot1"))
 
-	var got []gc.Charge
-	var movements []rawschema.MovementPatternType
-	q := ecs.NewFilter3[gc.Cube, gc.Charge, gc.SoloAI](fresh.ECS).Query()
-	for q.Next() {
-		_, tank, solo := q.Get()
-		got = append(got, *tank)
-		movements = append(movements, solo.Movement)
+	loaded, ok := query.ActiveCube(fresh)
+	require.True(t, ok)
+	assert.Equal(t, gc.Charge{Max: 4500, Current: 1234}, *fresh.Components.Charge.Get(loaded))
+	got := map[consts.Coord[consts.Tile]]string{}
+	var contents []string
+	frames := 0
+	for _, f := range query.BodyFacilities(fresh, loaded) {
+		if fresh.Components.CubeFrame.Has(f) {
+			frames++
+			continue
+		}
+		got[fresh.Components.GridElement.Get(f).Coord] = query.GetEntityID(f, fresh)
+		for _, item := range query.GetStorageItems(fresh, f) {
+			contents = append(contents, query.GetEntityID(item, fresh))
+		}
 	}
-	assert.Equal(t, []gc.Charge{{Max: 4500, Current: 1234}}, got)
-	assert.Equal(t, []rawschema.MovementPatternType{rawschema.Follow}, movements)
+	assert.Equal(t, map[consts.Coord[consts.Tile]]string{
+		{X: 10, Y: 10}: "deployable_cube_controls",
+		{X: 8, Y: 13}:  "deployable_storage",
+	}, got, "操縦盤と容器が相対位置を保って戻る")
+	assert.Equal(t, 12, frames, "枠も戻る")
+	assert.Equal(t, []string{"garlic_bread"}, contents, "容器の中身も戻る")
 }

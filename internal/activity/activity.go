@@ -26,6 +26,8 @@ var log = logger.New(logger.CategoryAction)
 // 検知させるため。未知の名前は switch を抜けた後のエラーで扱う。
 func GetBehavior(name gc.BehaviorName) (Behavior, error) {
 	switch name {
+	case gc.BehaviorDrive:
+		return &DriveBehavior{}, nil
 	case gc.BehaviorMove:
 		return &MoveBehavior{}, nil
 	case gc.BehaviorMelee:
@@ -58,8 +60,6 @@ func GetBehavior(name gc.BehaviorName) (Behavior, error) {
 		return &ReloadBehavior{}, nil
 	case gc.BehaviorSleep:
 		return &SleepBehavior{}, nil
-	case gc.BehaviorSwap:
-		return &SwapBehavior{}, nil
 	case gc.BehaviorDisassemble:
 		return &DisassembleBehavior{}, nil
 	case gc.BehaviorSearch:

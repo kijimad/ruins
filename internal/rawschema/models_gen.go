@@ -515,14 +515,18 @@ type CrashSite struct {
 	Weight int32 `json:"weight"`
 }
 
+// CubeControls 操縦盤の印。値を持たない
+type CubeControls = map[string]interface{}
+
 // CubeCore キューブの核。使うと隣に新しいキューブが組み上がる
 type CubeCore = map[string]interface{}
 
-// CubeModule キューブモジュール設定。装着すると展開野営の範囲や燃料タンクの容量を広げる
+// CubeFrame 車体の枠の印。値を持たない
+type CubeFrame = map[string]interface{}
+
+// CubeModule キューブモジュール設定。装着すると燃料タンクの容量を広げる
 type CubeModule struct {
 	FuelCapacityBonus FuelCapacityBonus `json:"fuelCapacityBonus"`
-
-	RangeBonus RangeBonus `json:"rangeBonus"`
 }
 
 // DamageBonus ダメージ補正値
@@ -543,9 +547,15 @@ type Decor struct {
 // Defense 防御力。被ダメージを軽減する
 type Defense = int
 
-// Deployable 装着設定。キューブの展開空間へ装着するとフィールドで設備として働くアイテムであることを表す
+// Deployable 装着設定。キューブの車体へ装着するとフィールドで設備として働くアイテムであることを表す
 type Deployable struct {
 	Bedding *Bedding `json:"bedding,omitempty"`
+
+	// CubeControls 操縦盤。上に立ってキューブメニューを開き、運転を始める
+	CubeControls *CubeControls `json:"cubeControls,omitempty"`
+
+	// Frame 車体の枠。置いたマスが車体になる
+	Frame *CubeFrame `json:"frame,omitempty"`
 
 	Storage *StorageRaw `json:"storage,omitempty"`
 }
@@ -1788,7 +1798,6 @@ type MovementPatternType string
 // Defines values for MovementPatternType.
 const (
 	Converge    MovementPatternType = "converge"
-	Follow      MovementPatternType = "follow"
 	Patrol      MovementPatternType = "patrol"
 	Random      MovementPatternType = "random"
 	Stationary  MovementPatternType = "stationary"
@@ -1802,8 +1811,6 @@ const (
 func (e MovementPatternType) Valid() bool {
 	switch e {
 	case Converge:
-		return true
-	case Follow:
 		return true
 	case Patrol:
 		return true
@@ -1826,7 +1833,7 @@ func (e MovementPatternType) Valid() bool {
 
 // MovementPatternTypeValues は MovementPatternType の値を、スキーマに書いた順に返す。
 func MovementPatternTypeValues() []MovementPatternType {
-	return []MovementPatternType{Random, Patrol, WallHug, Stationary, Wander, Territorial, Swarm, Follow, Converge}
+	return []MovementPatternType{Random, Patrol, WallHug, Stationary, Wander, Territorial, Swarm, Converge}
 }
 
 // NeedRatio 最大値に対する割合
@@ -2323,9 +2330,6 @@ type RandInt struct {
 
 	Spread int `json:"spread"`
 }
-
-// RangeBonus キューブ展開範囲の伸び幅。縦横を一律に広げるタイル数
-type RangeBonus = int
 
 // RangePenaltyPercent 射程の超過1タイルあたりの命中の低下。百分率
 type RangePenaltyPercent = int

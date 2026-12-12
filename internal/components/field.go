@@ -68,37 +68,30 @@ type Visibility struct {
 type Renderable struct{}
 
 // Cube は移動拠点キューブであることを示すマーカー。SpawnCube が付与し、燃料ポイントを Charge に一緒に持たせる。
-type Cube struct{}
+type Cube struct {
+	// Facing は車体の前の向き。東西南北のどれかで、ゼロなら北
+	Facing consts.Coord[consts.Tile]
+}
 
 // CubeCore はキューブの核に付くマーカー。使うと隣に新しいキューブが組み上がる
 type CubeCore struct{}
 
-// Deployed はキューブが展開中であることを示す。展開中のキューブは随伴せず、その場に留まる。
-// Range は展開した時点の野営フットプリントの縦横別半径を凍結して持つ。圧縮の畳み込みとレーザー壁描画は
-// この凍結値を参照する。展開中にモジュールで範囲が伸びても野営は展開時のまま変わらず、拡張は次の再展開で
-// 反映する。凍結しないと展開時に空だと検証していない外周まで圧縮で畳み込み、既存の prop を巻き込む。
-// 展開状態は保存する。展開中に保存すればロードでも展開のまま、貨物も配置ごと復元される。
-type Deployed struct {
-	Range consts.Coord[consts.Tile]
-}
+// Deployed はキューブが停めてあることを示す。無いキューブは、プレイヤーが操縦盤に立って運転している
+type Deployed struct{}
 
-// LocationStowed はキューブに畳み込んだ貨物であることを示すロケーション。Backpack・Storage・Equipped・
-// Field と排他で、圧縮時にフィールドから取り込むアイテムに付き、展開でフィールドへ戻すときに外れる。
-// 燃料タンク LocationInStorage とは別ロケーションなので、燃料計算に貨物が混ざらない。
-// Owner は畳み込んだキューブ。Offset はキューブからの相対位置で、展開で同じ配置へ戻す。保存する。
-type LocationStowed struct {
-	Owner  ecs.Entity
-	Offset consts.Coord[consts.Tile]
-}
+// CubeControls は操縦盤の設備に付く。上に立ってキューブメニューを開き、運転を始める
+type CubeControls struct{}
 
 // CubeModule はキューブに装着するモジュールの性能。値は導出でなくアイテム固有なので spawn 時に raw から
 // 設定して保持し、実効範囲は装着関係から読み取り時に導く。
 type CubeModule struct {
-	RangeBonus        consts.Tile // 展開範囲の縦横の伸び幅。装着でこのタイル数だけ両軸が伸びる
 	FuelCapacityBonus consts.Heat // 燃料タンクの容量の伸び幅
 }
 
-// Deployable はキューブの展開空間へ装着できるアイテムであることを表すマーカー。設備の効果は装着した実体が
+// CubeFrame は車体の枠の置物に付く。キューブの位置から上下左右でつながる枠のマスが、その車体になる
+type CubeFrame struct{}
+
+// Deployable はキューブの車体へ装着できるアイテムであることを表すマーカー。設備の効果は装着した実体が
 // 持つコンポーネントに内在する。装備品の実効 stat が装備品自身に内在するのと同じで、装着は実体を削除せず
 // ロケーションを移すだけ。装着・撤去は設備画面からのみ行い、フィールドで歩いて拾えないよう拾得から除外する。
 type Deployable struct{}
