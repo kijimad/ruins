@@ -292,12 +292,12 @@ func TestHealthStatus_Capacities(t *testing.T) {
 		assert.Less(t, int(bodyFuncs.Moving), int(bodyFuncs.Sight), "脚の怪我は歩行を下げ視覚は下げない")
 	})
 
-	t.Run("needCondsに渡した過労は全身性として意識と代謝を下げる", func(t *testing.T) {
+	t.Run("needCondsに渡した過労は全身性として意識と代謝を下げ、意識を通して局所機能も下げる", func(t *testing.T) {
 		t.Parallel()
 		hs := &HealthStatus{}
 		needCond := HealthCondition{Type: ConditionType("exhaustion"), Severity: SeverityMedium}
 		bodyFuncs := hs.BodyFuncs(testDefs, needCond)
-		// 過労 中度: 機能低下 10*2=20。保存した不調は無いので痛みと出血は無い
+		// 過労 中度: 機能低下 10*2=20。局所機能は意識の乗数 80% を受ける。保存した不調は無いので痛みと出血は無い
 		assert.Equal(t, BodyFuncs{Pain: 0, Blood: 100, Consciousness: 80, Manipulation: 80, Moving: 80, Sight: 80, Metabolism: 80}, bodyFuncs)
 	})
 }
