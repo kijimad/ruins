@@ -6734,9 +6734,6 @@ msgstr "畑"
 msgid "Pen"
 msgstr "囲い"
 
-msgid "Crops"
-msgstr "作物"
-
 msgid "Research Campus"
 msgstr "研究所"
 

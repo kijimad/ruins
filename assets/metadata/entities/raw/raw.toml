@@ -7504,6 +7504,50 @@
     weight = 1.5
 
 [[itemGroups]]
+  id = "farm_produce"
+  name = "畑の作物"
+
+  [[itemGroups.entries]]
+    id = "tomato"
+    pack = "1d1"
+    weight = 3
+
+  [[itemGroups.entries]]
+    id = "corn"
+    pack = "1d1"
+    weight = 3
+
+  [[itemGroups.entries]]
+    id = "broccoli"
+    pack = "1d1"
+    weight = 2
+
+  [[itemGroups.entries]]
+    id = "pumpkin"
+    pack = "1d1"
+    weight = 1.5
+
+  [[itemGroups.entries]]
+    id = "chili_pepper"
+    pack = "1d1"
+    weight = 1.5
+
+  [[itemGroups.entries]]
+    id = "banana"
+    pack = "1d1"
+    weight = 1.5
+
+  [[itemGroups.entries]]
+    id = "cherry"
+    pack = "1d1"
+    weight = 1.5
+
+  [[itemGroups.entries]]
+    id = "watermelon"
+    pack = "1d1"
+    weight = 1
+
+[[itemGroups]]
   id = "food"
   name = "食料"
 
@@ -25526,19 +25570,6 @@
     maxWeight = "30 kg"
 
 [[props]]
-  description = "畝に並ぶ作物"
-  hp = 5
-  id = "crop"
-  name = "Crops"
-  remainsId = "plant_debris"
-  seeThrough = true
-  [props.passable]
-  [props.spriteRender]
-    depth = "taller"
-    spriteKey = "crop"
-    spriteSheetName = "field"
-
-[[props]]
   description = "A crate holding items for debugging."
   hp = 20
   id = "debug_crate"
@@ -29219,19 +29250,19 @@
 
   [[weathers.seasons]]
     id = "spring"
-    weight = 0.8
+    weight = 3.0
 
   [[weathers.seasons]]
     id = "summer"
-    weight = 0.3
+    weight = 2.0
 
   [[weathers.seasons]]
     id = "autumn"
-    weight = 1.0
+    weight = 3.5
 
   [[weathers.seasons]]
     id = "winter"
-    weight = 1.3
+    weight = 3.5
 
 [[weathers]]
   humidity = 0.9
@@ -29265,7 +29296,7 @@
 
   [[weathers.seasons]]
     id = "winter"
-    weight = 1.2
+    weight = 2.4
 
 [[weathers]]
   humidity = 0.3
@@ -29292,7 +29323,7 @@
 
   [[weathers.seasons]]
     id = "winter"
-    weight = 0.8
+    weight = 1.6
 
 [[wetnessStages]]
   dry = true

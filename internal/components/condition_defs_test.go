@@ -83,6 +83,7 @@ func TestConditionDefs_CanAffect(t *testing.T) {
 	var fracture []BodyPart
 	var laceration []BodyPart
 	var unknown []BodyPart
+	var hypothermia []BodyPart
 	for p := range BodyPartCount {
 		if testDefs.CanAffect(ConditionType("fracture"), p) {
 			fracture = append(fracture, p)
@@ -93,10 +94,14 @@ func TestConditionDefs_CanAffect(t *testing.T) {
 		if testDefs.CanAffect(ConditionType("unknown"), p) {
 			unknown = append(unknown, p)
 		}
+		if testDefs.CanAffect(ConditionType("hypothermia"), p) {
+			hypothermia = append(hypothermia, p)
+		}
 	}
 	assert.Equal(t, []BodyPart{BodyPartArms, BodyPartHands, BodyPartLegs, BodyPartFeet}, fracture, "骨折は手足だけ")
 	assert.Equal(t, []BodyPart{BodyPartHead, BodyPartTorso, BodyPartArms, BodyPartHands, BodyPartLegs, BodyPartFeet}, laceration, "切り傷は全身を除く全部位")
 	assert.Equal(t, []BodyPart(nil), unknown, "未登録の種類はどこにも起こらない")
+	assert.Equal(t, []BodyPart{BodyPartWholeBody}, hypothermia, "部位を指定しない種類は全身にだけ起こる")
 }
 
 func TestConditionDefs_Def(t *testing.T) {
