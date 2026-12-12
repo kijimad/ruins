@@ -44,6 +44,7 @@ func TestDayNumber_StartTurn(t *testing.T) {
 			t.Parallel()
 			assert.Equal(t, tt.expected, tt.day.StartTurn())
 			assert.Equal(t, tt.day, DayOf(tt.day.StartTurn()), "始まりのターンは同じ日")
+			assert.Equal(t, tt.day, DayOf(tt.day.StartTurn()+Day-1), "終わりのターンも同じ日")
 		})
 	}
 }

@@ -536,7 +536,7 @@ type CubeModule struct {
 // DamageBonus ダメージ補正値
 type DamageBonus = int
 
-// DangerLevel 危険度。経過日数から決まる
+// DangerLevel 危険度。何日目かと北進度から決まる
 type DangerLevel = int
 
 // Decor 草や土の模様のような地面の飾り。置物でもアイテムでもなく、通行・操作・拾得・積み込みのどれにも関わらない

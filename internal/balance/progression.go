@@ -34,7 +34,7 @@ func ExpectedGearDefenseAtDay(day int) int {
 	return d
 }
 
-// ProgressionDay は経過日1日ぶんの、静的下限と想定プレイヤーの戦闘リスクを並べた進行の断面。下限は
+// ProgressionDay は1日ぶんの、静的下限と想定プレイヤーの戦闘リスクを並べた進行の断面。下限は
 // スキル0・無装備の最悪ケース、想定はその日までに育ったスキルと装備防御を織り込んだ体験。両者の帯が
 // 進行度調整の視界になる。
 type ProgressionDay struct {
@@ -48,7 +48,7 @@ type ProgressionDay struct {
 	TurnsExpected float64 // 想定の期待決着ターン
 }
 
-// ProgressionCurve は経過日 1..days の静的下限と想定プレイヤーの戦闘リスクを並べて返す。難易度は日→危険度、プレイヤーは
+// ProgressionCurve は 1..days 日目の静的下限と想定プレイヤーの戦闘リスクを並べて返す。難易度は日→危険度、プレイヤーは
 // attacksPerDay からその日の想定スキルで進む。下限と想定の帯で体験曲線を見る。乱数を使わない。
 func ProgressionCurve(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableName string, days, attacksPerDay int) ([]ProgressionDay, error) {
 	defs, err := raw.NewSkillDefs(master)

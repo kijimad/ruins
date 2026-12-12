@@ -88,7 +88,7 @@ const (
 	NumSeason = iota
 )
 
-// GetSeason は経過日数から現在の季節を返す。
+// GetSeason は今日が何日目かから現在の季節を返す。
 func (gt *GameTime) GetSeason() Season {
 	dayOfYear := int(gt.GetDayNumber()-1) % daysPerYear
 	return Season(dayOfYear / daysPerSeason)

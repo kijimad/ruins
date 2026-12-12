@@ -74,7 +74,7 @@ func TestSeasonStartDay_季節が始まる日を返す(t *testing.T) {
 	assert.Equal(t, consts.DayNumber(25), SeasonStartDay(SeasonWinter))
 }
 
-// TestGameTime_GetSeason は経過日数に対応する季節を確認する。
+// TestGameTime_GetSeason は何日目かに対応する季節を確認する。
 func TestGameTime_GetSeason(t *testing.T) {
 	t.Parallel()
 
