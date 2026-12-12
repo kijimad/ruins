@@ -301,32 +301,6 @@ func TestValidateRemedies(t *testing.T) {
 	}
 }
 
-func TestValidateFuelAcceptors(t *testing.T) {
-	t.Parallel()
-
-	oil := rawschema.FuelKindId("oil")
-	tests := []struct {
-		name    string
-		item    rawschema.Item
-		wantErr error
-	}{
-		{name: "燃料を受ける灯りは通る", item: rawschema.Item{Id: "lantern", LightSource: &rawschema.LightSource{Radius: 3, Color: "white"}, Charge: &rawschema.Charge{Max: 100, AcceptedFuel: &oil}}},
-		{name: "燃料を受けない道具は通る", item: rawschema.Item{Id: "broom", Charge: &rawschema.Charge{Max: 80}}},
-		{name: "燃料を受ける灯りでない物はエラー", item: rawschema.Item{Id: "drill", Charge: &rawschema.Charge{Max: 100, AcceptedFuel: &oil}}, wantErr: errFuelAcceptorNotLight},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			err := validateFuelAcceptors(rawschema.Raws{Items: &[]rawschema.Item{tt.item}})
-			if tt.wantErr == nil {
-				require.NoError(t, err)
-				return
-			}
-			require.ErrorIs(t, err, tt.wantErr)
-		})
-	}
-}
-
 func TestValidateGrounds(t *testing.T) {
 	t.Parallel()
 

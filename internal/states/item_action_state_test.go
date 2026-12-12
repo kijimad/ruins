@@ -264,9 +264,9 @@ func TestItemMenuRow_スイッチを持つ物はオンかオフかを添える(t
 	require.NoError(t, err)
 	name := query.GetEntityName(lantern, world)
 
-	assert.Equal(t, name+" (3000) ("+query.T(world, "Switched off")+")", itemMenuRow(world, lantern, 1).Cells[1].Text)
+	assert.Equal(t, name+" (1500) ("+query.T(world, "Switched off")+")", itemMenuRow(world, lantern, 1).Cells[1].Text)
 	world.Components.Switch.Get(lantern).On = true
-	assert.Equal(t, name+" (3000) ("+query.T(world, "Switched on")+")", itemMenuRow(world, lantern, 1).Cells[1].Text)
+	assert.Equal(t, name+" (1500) ("+query.T(world, "Switched on")+")", itemMenuRow(world, lantern, 1).Cells[1].Text)
 }
 
 func TestItemMenuRow_残量を持つ物は残量の数を添える(t *testing.T) {
@@ -276,12 +276,12 @@ func TestItemMenuRow_残量を持つ物は残量の数を添える(t *testing.T)
 	require.NoError(t, err)
 	battery, err := lifecycle.SpawnBackpackItem(world, "battery", 2)
 	require.NoError(t, err)
-	world.Components.Charge.Get(battery).Current = 1500
+	world.Components.Charge.Get(battery).Current = 750
 	bandage, err := lifecycle.SpawnBackpackItem(world, "bandage", 1)
 	require.NoError(t, err)
 
 	assert.Equal(t, []string{
-		query.FormatNameCount(query.GetEntityName(battery, world), 2) + " (1500)",
+		query.FormatNameCount(query.GetEntityName(battery, world), 2) + " (750)",
 		query.GetEntityName(bandage, world),
 	}, []string{itemMenuRow(world, battery, 2).Cells[1].Text, itemMenuRow(world, bandage, 1).Cells[1].Text})
 }

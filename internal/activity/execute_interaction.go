@@ -16,7 +16,7 @@ import (
 )
 
 // igniteChargeCost は着火で火種の残量が減る量。30分ぶん
-const igniteChargeCost = 30 * consts.Minute
+const igniteChargeCost = 30
 
 var (
 	// errDoorInteractionNoDoor は扉の相互作用の対象がDoorを持たないときに返す

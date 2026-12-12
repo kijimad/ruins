@@ -21,14 +21,14 @@ func TestRefillableItems_持っている燃料を受ける灯りを満タンの�
 	require.NoError(t, err)
 	used, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
-	world.Components.Charge.Get(used).Current = 200
+	world.Components.Charge.Get(used).Current = 100
 	full, err := lifecycle.SpawnBackpackItem(world, "flashlight", 1)
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnBackpackItem(world, "torch", 1)
 	require.NoError(t, err)
 	floor, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 1, 1, 1)
 	require.NoError(t, err)
-	world.Components.Charge.Get(floor).Current = 200
+	world.Components.Charge.Get(floor).Current = 100
 
 	assert.ElementsMatch(t, []ecs.Entity{used, full}, refillableItems(world), "使い切りの松明と床のランタンは並べない")
 }
@@ -83,12 +83,12 @@ func TestLightFuelSink_燃料の残りが足りなければ満タンにならず
 	world.Components.Charge.Get(lantern).Current = 0
 	oil, err := lifecycle.SpawnBackpackItem(world, "lamp_oil", 1)
 	require.NoError(t, err)
-	world.Components.Charge.Get(oil).Current = 800
+	world.Components.Charge.Get(oil).Current = 400
 	sink := LightFuelSink(world, lantern)
-	assert.Equal(t, consts.Turn(800).String(), sink.gain(world, oil), "増える量は燃料の残り")
+	assert.Equal(t, (consts.Turn(400) * consts.Minute).String(), sink.gain(world, oil), "増える量は燃料の残り")
 
 	require.NoError(t, sink.feed(world, oil))
-	assert.Equal(t, 800, world.Components.Charge.Get(lantern).Current)
+	assert.Equal(t, 400, world.Components.Charge.Get(lantern).Current)
 	assert.False(t, sink.done(world))
 }
 
@@ -111,7 +111,7 @@ func TestFeedFuelMenuState_灯りを満タンにしたら閉じる(t *testing.T)
 	tr, err := st.DoAction(world, inputmapper.ActionMenuSelect)
 	require.NoError(t, err)
 	assert.Equal(t, es.TransPop, tr.Type)
-	assert.Equal(t, 3000, world.Components.Charge.Get(lantern).Current)
+	assert.Equal(t, 1500, world.Components.Charge.Get(lantern).Current)
 }
 
 func TestLightFuelSink_満タンなら燃料を使わずログだけ出す(t *testing.T) {
@@ -138,17 +138,17 @@ func TestLightDrainSink_空の燃料へ抜いてログを出し灯りが0にな�
 	require.NoError(t, err)
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
-	world.Components.Charge.Get(lantern).Current = 1200
+	world.Components.Charge.Get(lantern).Current = 600
 	oil, err := lifecycle.SpawnBackpackItem(world, "lamp_oil", 1)
 	require.NoError(t, err)
 	world.Components.Charge.Get(oil).Current = 0
 	sink := LightDrainSink(world, lantern)
 	require.True(t, sink.accepts(world, oil))
-	assert.Equal(t, consts.Turn(1200).String(), sink.gain(world, oil), "抜ける量は灯りの残量")
+	assert.Equal(t, (consts.Turn(600) * consts.Minute).String(), sink.gain(world, oil), "抜ける量は灯りの残量")
 
 	require.NoError(t, sink.feed(world, oil))
 
-	assert.Equal(t, 1200, world.Components.Charge.Get(oil).Current)
+	assert.Equal(t, 600, world.Components.Charge.Get(oil).Current)
 	assert.True(t, sink.done(world))
 	assert.Equal(t, query.T(world, "Drained %s into %s.", "Hand Lantern", "Lamp Oil"), query.GetGameLog(world).GetRecentEntries(1)[0].Text())
 }
@@ -162,12 +162,12 @@ func TestLightDrainSink_抜く先が満タンになって無くなれば閉じ�
 	require.NoError(t, err)
 	oil, err := lifecycle.SpawnBackpackItem(world, "lamp_oil", 1)
 	require.NoError(t, err)
-	world.Components.Charge.Get(oil).Current = 2250
+	world.Components.Charge.Get(oil).Current = 1125
 	sink := LightDrainSink(world, lantern)
 
 	require.NoError(t, sink.feed(world, oil))
 
-	assert.Equal(t, 2250, world.Components.Charge.Get(lantern).Current, "灯りには抜ききれない分が残る")
+	assert.Equal(t, 1125, world.Components.Charge.Get(lantern).Current, "灯りには抜ききれない分が残る")
 	assert.True(t, sink.done(world))
 }
 
@@ -180,11 +180,11 @@ func TestRefillMenuState_Fetch(t *testing.T) {
 		fillDisabled  bool
 		drainDisabled bool
 	}{
-		{name: "燃料を持たなければどちらも選べない", light: 1200, fuel: -1, fillDisabled: true, drainDisabled: true},
-		{name: "減っていて使いかけの燃料を持てばどちらも選べる", light: 1200, fuel: 1400},
-		{name: "満タンなら満たせず満タンでない燃料へ抜ける", light: 3000, fuel: 1400, fillDisabled: true},
-		{name: "空の燃料では満たせないが抜ける", light: 1200, fuel: 0, fillDisabled: true},
-		{name: "満タンの燃料へは抜けない", light: 1200, fuel: 3000, drainDisabled: true},
+		{name: "燃料を持たなければどちらも選べない", light: 600, fuel: -1, fillDisabled: true, drainDisabled: true},
+		{name: "減っていて使いかけの燃料を持てばどちらも選べる", light: 600, fuel: 700},
+		{name: "満タンなら満たせず満タンでない燃料へ抜ける", light: 1500, fuel: 700, fillDisabled: true},
+		{name: "空の燃料では満たせないが抜ける", light: 600, fuel: 0, fillDisabled: true},
+		{name: "満タンの燃料へは抜けない", light: 600, fuel: 1500, drainDisabled: true},
 		{name: "残量0の灯りからは抜けない", light: 0, fuel: 0, fillDisabled: true, drainDisabled: true},
 	}
 	for _, tt := range tests {
@@ -242,11 +242,11 @@ func TestRefillMenuState_選べる灯りを選ぶと給油メニューへ進み�
 		fuel  int
 		want  es.TransType
 	}{
-		{name: "満たせる灯り", tab: 0, light: 1200, fuel: 1400, want: es.TransPush},
-		{name: "残量のある燃料が無ければ満たせない", tab: 0, light: 1200, fuel: 0, want: es.TransNone},
-		{name: "満タンの灯りは満たせない", tab: 0, light: 3000, fuel: 1400, want: es.TransNone},
-		{name: "抜ける灯り", tab: 1, light: 1200, fuel: 1400, want: es.TransPush},
-		{name: "残量0の灯りからは抜けない", tab: 1, light: 0, fuel: 1400, want: es.TransNone},
+		{name: "満たせる灯り", tab: 0, light: 600, fuel: 700, want: es.TransPush},
+		{name: "残量のある燃料が無ければ満たせない", tab: 0, light: 600, fuel: 0, want: es.TransNone},
+		{name: "満タンの灯りは満たせない", tab: 0, light: 1500, fuel: 700, want: es.TransNone},
+		{name: "抜ける灯り", tab: 1, light: 600, fuel: 700, want: es.TransPush},
+		{name: "残量0の灯りからは抜けない", tab: 1, light: 0, fuel: 700, want: es.TransNone},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -304,7 +304,7 @@ func TestRefillMenuState_上の灯りが選べなければ下の灯りにカー�
 	require.NoError(t, err)
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
-	world.Components.Charge.Get(lantern).Current = 1200
+	world.Components.Charge.Get(lantern).Current = 600
 	_, err = lifecycle.SpawnBackpackItem(world, "lamp_oil", 1)
 	require.NoError(t, err)
 	world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return "", false }

@@ -92,7 +92,7 @@ func LightFuelSink(world w.World, light ecs.Entity) FuelSink {
 			return refillable && query.FuelKindMatches(world, want, fuel) && world.Components.Charge.Get(fuel).Current > 0
 		},
 		gain: func(world w.World, fuel ecs.Entity) string {
-			return consts.Turn(query.TransferableCharge(world, fuel, light)).String()
+			return (consts.Turn(query.TransferableCharge(world, fuel, light)) * consts.Minute).String()
 		},
 		feed: func(world w.World, fuel ecs.Entity) error {
 			_, err := gameaction.TransferCharge(world, fuel, light)
@@ -127,7 +127,7 @@ func LightDrainSink(world w.World, light ecs.Entity) FuelSink {
 			return charge.Current < charge.Max
 		},
 		gain: func(world w.World, container ecs.Entity) string {
-			return consts.Turn(query.TransferableCharge(world, light, container)).String()
+			return (consts.Turn(query.TransferableCharge(world, light, container)) * consts.Minute).String()
 		},
 		feed: func(world w.World, container ecs.Entity) error {
 			if _, err := gameaction.TransferCharge(world, light, container); err != nil {

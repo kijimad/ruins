@@ -28,7 +28,7 @@ func TestItemIconCell(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		torch, err := lifecycle.SpawnFieldItem(world, "torch", 1, 1, 1)
 		require.NoError(t, err)
-		world.Components.Charge.Get(torch).Current = 300
+		world.Components.Charge.Get(torch).Current = 150
 
 		want := styled.IconCell(menuIcon(world, torch))
 		want.Gauge = &styled.CellGauge{Ratio: 0.25, Color: theme.HealthGaugeColor(0.25)}
