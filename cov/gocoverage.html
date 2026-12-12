@@ -59,7 +59,7 @@
 				
 				<option value="file1">github.com/kijimaD/ruins/internal/activity/activity_manager.go (89.1%)</option>
 				
-				<option value="file2">github.com/kijimaD/ruins/internal/activity/attack.go (91.6%)</option>
+				<option value="file2">github.com/kijimaD/ruins/internal/activity/attack.go (89.2%)</option>
 				
 				<option value="file3">github.com/kijimaD/ruins/internal/activity/busy_status.go (85.7%)</option>
 				
@@ -205,9 +205,9 @@
 				
 				<option value="file74">github.com/kijimaD/ruins/internal/components/components_gen.go (100.0%)</option>
 				
-				<option value="file75">github.com/kijimaD/ruins/internal/components/condition_defs.go (91.7%)</option>
+				<option value="file75">github.com/kijimaD/ruins/internal/components/condition_defs.go (95.8%)</option>
 				
-				<option value="file76">github.com/kijimaD/ruins/internal/components/distance_map.go (92.8%)</option>
+				<option value="file76">github.com/kijimaD/ruins/internal/components/distance_map.go (95.7%)</option>
 				
 				<option value="file77">github.com/kijimaD/ruins/internal/components/dungeon.go (100.0%)</option>
 				
@@ -223,7 +223,7 @@
 				
 				<option value="file83">github.com/kijimaD/ruins/internal/components/hand_selection.go (100.0%)</option>
 				
-				<option value="file84">github.com/kijimaD/ruins/internal/components/health_status.go (93.8%)</option>
+				<option value="file84">github.com/kijimaD/ruins/internal/components/health_status.go (96.2%)</option>
 				
 				<option value="file85">github.com/kijimaD/ruins/internal/components/hunger.go (100.0%)</option>
 				
@@ -1800,7 +1800,7 @@ func applyAttackDamage(actor, target ecs.Entity, world w.World, weapon ecs.Entit
 
         <span class="cov8" title="1">hit, criticalHit := rollHitCheckWithModifier(actor, target, world, attack, hitRateModifier)
         if !hit </span>{
-                <span class="cov8" title="1">logAttackResult(actor, target, world, false, false, 0, attackMethodName)
+                <span class="cov0" title="0">logAttackResult(actor, target, world, false, false, 0, attackMethodName)
                 lifecycle.SpawnVisualEffect(target, gc.NewMissEffect(), world)
                 return nil
 </span>        }
@@ -2010,8 +2010,8 @@ func logAttackResult(attacker, target ecs.Entity, world w.World, hit bool, criti
         case hit &amp;&amp; attacker == target &amp;&amp; withMethod:
                 <span class="cov8" title="1">logger.Markup(query.T(world, "%s was caught in %s and took %s damage.", targetMarkup, methodName, damageStr))</span>
         case !hit:
-                <span class="cov8" title="1">if withMethod </span>{
-                        <span class="cov8" title="1">logger.Markup(query.T(world, "%s used %s to attack %s but missed.", attackerMarkup, methodName, targetMarkup))
+                <span class="cov0" title="0">if withMethod </span>{
+                        <span class="cov0" title="0">logger.Markup(query.T(world, "%s used %s to attack %s but missed.", attackerMarkup, methodName, targetMarkup))
 </span>                } else {
                         <span class="cov0" title="0">logger.Markup(query.T(world, "%s attacked %s but missed.", attackerMarkup, targetMarkup))
 </span>                }
@@ -12531,7 +12531,7 @@ func (d ConditionDefs) CanAffect(ct ConditionType, part BodyPart) bool {
                 <span class="cov8" title="1">return false
 </span>        }
         <span class="cov8" title="1">if len(def.Parts) == 0 </span>{
-                <span class="cov0" title="0">return part == BodyPartWholeBody
+                <span class="cov8" title="1">return part == BodyPartWholeBody
 </span>        }
         <span class="cov8" title="1">return slices.Contains(def.Parts, part)</span>
 }
@@ -12655,7 +12655,7 @@ func (m *DistanceMap) Spread(targets []consts.Coord[consts.Tile]) {
         <span class="cov8" title="1">pending := 0
         for _, t := range targets </span>{
                 <span class="cov8" title="1">if !m.InBounds(t) </span>{
-                        <span class="cov0" title="0">continue</span>
+                        <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">i := m.Index(t)
                 m.dist[i] = 0
@@ -12717,7 +12717,7 @@ func (m *DistanceMap) Steps(from consts.Coord[consts.Tile], buf []consts.Coord[c
         <span class="cov8" title="1">steps := buf[:0]
         d, ok := m.Dist(from)
         if !ok </span>{
-                <span class="cov0" title="0">return steps
+                <span class="cov8" title="1">return steps
 </span>        }
         <span class="cov8" title="1">here := d - m.Cost[m.Index(from)] + 1
         for _, dir := range distanceMapDirs </span>{
@@ -13934,7 +13934,7 @@ func (hs *HealthStatus) BodyFuncs(defs ConditionDefs, needConds ...HealthConditi
         // 疲労・空腹の不調は全身性。意識へ集約し、代謝を下げる量 needDrop としても集計する
         <span class="cov8" title="1">needDrop := 0
         for i := range needConds </span>{
-                <span class="cov0" title="0">p, drop := defs.severityImpact(&amp;needConds[i])
+                <span class="cov8" title="1">p, drop := defs.severityImpact(&amp;needConds[i])
                 pain += p
                 systemic += drop
                 needDrop += drop

@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryHi">93.7&nbsp;%</td>
+            <td class="headerCovTableEntryHi">96.1&nbsp;%</td>
             <td class="headerCovTableEntry">206</td>
-            <td class="headerCovTableEntry">193</td>
+            <td class="headerCovTableEntry">198</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 02:52:46</td>
+            <td class="headerValue">2026-12-12 03:10:03</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -510,11 +510,11 @@
 <span id="L448"><span class="lineNum">     448</span>              :         // 疲労・空腹の不調は全身性。意識へ集約し、代謝を下げる量 needDrop としても集計する</span>
 <span id="L449"><span class="lineNum">     449</span> <span class="tlaGNC">           1 :         needDrop := 0</span></span>
 <span id="L450"><span class="lineNum">     450</span> <span class="tlaGNC">           1 :         for i := range needConds {</span></span>
-<span id="L451"><span class="lineNum">     451</span> <span class="tlaUNC">           0 :                 p, drop := defs.severityImpact(&amp;needConds[i])</span></span>
-<span id="L452"><span class="lineNum">     452</span> <span class="tlaUNC">           0 :                 pain += p</span></span>
-<span id="L453"><span class="lineNum">     453</span> <span class="tlaUNC">           0 :                 systemic += drop</span></span>
-<span id="L454"><span class="lineNum">     454</span> <span class="tlaUNC">           0 :                 needDrop += drop</span></span>
-<span id="L455"><span class="lineNum">     455</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L451"><span class="lineNum">     451</span> <span class="tlaGNC">           1 :                 p, drop := defs.severityImpact(&amp;needConds[i])</span></span>
+<span id="L452"><span class="lineNum">     452</span> <span class="tlaGNC">           1 :                 pain += p</span></span>
+<span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">           1 :                 systemic += drop</span></span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">           1 :                 needDrop += drop</span></span>
+<span id="L455"><span class="lineNum">     455</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L456"><span class="lineNum">     456</span>              : </span>
 <span id="L457"><span class="lineNum">     457</span> <span class="tlaGNC">           1 :         pain = clamp(pain, 0, 100)</span></span>
 <span id="L458"><span class="lineNum">     458</span> <span class="tlaGNC">           1 :         // 意識は全身性の低下と痛みで下がる。怪我・病気・過労・栄養失調がすべて systemic へ集約されている</span></span>
