@@ -431,7 +431,6 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 	}
 	if dep.FuelPerTurn != nil {
 		entitySpec.FacilityFuel = &gc.FacilityFuel{PerTurn: consts.Heat(*dep.FuelPerTurn)}
-		entitySpec.Interactable.Interactions = append(entitySpec.Interactable.Interactions, gc.InteractionToggleFacility)
 	}
 	if dep.LightSource != nil {
 		entitySpec.LightSource = toGCLightSource(dep.LightSource)

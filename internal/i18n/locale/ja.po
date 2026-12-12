@@ -1836,11 +1836,11 @@ msgstr "情報"
 msgid "Open cube menu"
 msgstr "キューブメニューを開く"
 
-msgid "Switch on (%s)"
-msgstr "点ける(%s)"
+msgid "Switch on"
+msgstr "点ける"
 
-msgid "Switch off (%s)"
-msgstr "消す(%s)"
+msgid "Switch off"
+msgstr "消す"
 
 msgid "The cube is out of fuel."
 msgstr "キューブの燃料が足りない。"
@@ -6475,6 +6475,9 @@ msgstr "設備を置く"
 
 msgid "Remove frame"
 msgstr "枠を外す"
+
+msgid "Remove facility"
+msgstr "設備を外す"
 
 msgid "You have no frames."
 msgstr "枠を持っていない。"
