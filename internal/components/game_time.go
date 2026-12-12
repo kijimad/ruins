@@ -73,6 +73,14 @@ func (gt *GameTime) GetDayNumber() int {
 // daysPerYear は季節1周の日数
 const daysPerYear = 32
 
+// daysPerSeason は1つの季節の日数
+const daysPerSeason = daysPerYear / 4
+
+// SeasonStartDay は1年目の季節 s が始まる日を返す。日は1から数える。気温は春の初日が中ほどで、夏の初日が最も暑く、冬の初日が最も寒い
+func SeasonStartDay(s Season) int {
+	return int(s)*daysPerSeason + 1
+}
+
 // Season は季節を表す。1年を4等分し、春開始で巡る。
 type Season int
 
@@ -88,7 +96,6 @@ const (
 
 // GetSeason は経過日数から現在の季節を返す。
 func (gt *GameTime) GetSeason() Season {
-	const daysPerSeason = daysPerYear / 4
 	dayOfYear := (gt.GetDayNumber() - 1) % daysPerYear
 	return Season(dayOfYear / daysPerSeason)
 }
@@ -126,7 +133,7 @@ func (gt *GameTime) AdvanceToNextTimeOfDay() {
 }
 
 // turnsPerSeason は1季節ぶんのターン数
-const turnsPerSeason consts.Turn = consts.Turn(daysPerYear/4) * turnsPerDay
+const turnsPerSeason consts.Turn = daysPerSeason * turnsPerDay
 
 // AdvanceToNextSeason は次の季節の開始まで進める。季節による世界温度を切り替える。
 // 冬からは翌年の春へ折り返す。turn 0 が夜明け始まりなので、季節境界は turnsPerSeason の倍数に一致する

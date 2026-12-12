@@ -669,14 +669,14 @@ var goldenCases = []struct {
 		steps: []replayStep{{shot: true}},
 	},
 	// Overworld_Snowfall は秋の終わりの17日目の昼を撮る。その日の平均気温が0℃で、屋根の無い土の地面の半分がまだらに雪に覆われる
-	{name: "Overworld_Snowfall", build: overworldAtTurn(gc.MidTurnAt(17, gc.TimeDay)), steps: []replayStep{{shot: true}}},
+	{name: "Overworld_Snowfall", build: overworldAtTurn(gc.MidTurnAt(gc.SeasonStartDay(gc.SeasonAutumn), gc.TimeDay)), steps: []replayStep{{shot: true}}},
 	// Overworld_Winter は冬の底の25日目の昼を撮る。屋根の無い土の地面の全てが雪に覆われる
-	{name: "Overworld_Winter", build: overworldAtTurn(gc.MidTurnAt(25, gc.TimeDay)), steps: []replayStep{{shot: true}}},
+	{name: "Overworld_Winter", build: overworldAtTurn(gc.MidTurnAt(gc.SeasonStartDay(gc.SeasonWinter), gc.TimeDay)), steps: []replayStep{{shot: true}}},
 	// Overworld_Winter_Remains は冬の底の昼に、雪の積もった土の上へ置いた跡を撮る。跡は雪の上に描かれる
 	{
 		name: "Overworld_Winter_Remains",
 		build: func(world w.World) ([]es.State[w.World], error) {
-			states, err := overworldAtTurn(gc.MidTurnAt(25, gc.TimeDay))(world)
+			states, err := overworldAtTurn(gc.MidTurnAt(gc.SeasonStartDay(gc.SeasonWinter), gc.TimeDay))(world)
 			if err != nil {
 				return nil, err
 			}

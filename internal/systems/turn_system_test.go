@@ -1015,7 +1015,7 @@ func TestNotifyEnvironmentChange(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		// 春から夏へ切り替わる経過ターン。日の始まりは夜明けなので日の出とも重なる
-		query.GetGameTime(world).TotalTurns = gc.TurnAt(9, gc.TimeDawn)
+		query.GetGameTime(world).TotalTurns = gc.TurnAt(gc.SeasonStartDay(gc.SeasonSummer), gc.TimeDawn)
 
 		notifyEnvironmentChange(world)
 

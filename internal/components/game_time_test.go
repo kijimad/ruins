@@ -87,6 +87,17 @@ func TestTurnAt_日と時間帯から経過ターンを求める(t *testing.T) {
 	assert.Equal(t, 3, (&GameTime{TotalTurns: TurnAt(3, TimeNight)}).GetDayNumber())
 }
 
+func TestSeasonStartDay_季節が始まる日を返す(t *testing.T) {
+	t.Parallel()
+
+	for _, s := range []Season{SeasonSpring, SeasonSummer, SeasonAutumn, SeasonWinter} {
+		gt := &GameTime{TotalTurns: TurnAt(SeasonStartDay(s), TimeDawn)}
+		assert.Equal(t, s, gt.GetSeason(), "始まる日はその季節")
+		assert.True(t, gt.SeasonJustChanged() || s == SeasonSpring, "始まる日に季節が切り替わる")
+	}
+	assert.Equal(t, 25, SeasonStartDay(SeasonWinter))
+}
+
 // TestGameTime_GetSeason は経過日数に対応する季節を確認する。
 func TestGameTime_GetSeason(t *testing.T) {
 	t.Parallel()

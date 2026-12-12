@@ -263,7 +263,7 @@ func TestSnowLayer_道は行の解けやすさの分だけ薄く積もる(t *tes
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	query.GetGameTime(world).TotalTurns = gc.TurnAt(25, gc.TimeDay)
+	query.GetGameTime(world).TotalTurns = gc.TurnAt(gc.SeasonStartDay(gc.SeasonWinter), gc.TimeDay)
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	query.EnsureSeamlessBand(world)
 	row, err := raw.GetTile(world.Resources.RawMaster, consts.TileNameRoad)
@@ -280,7 +280,7 @@ func TestSnowLayer_水面には積もらない(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	query.GetGameTime(world).TotalTurns = gc.TurnAt(25, gc.TimeDay)
+	query.GetGameTime(world).TotalTurns = gc.TurnAt(gc.SeasonStartDay(gc.SeasonWinter), gc.TimeDay)
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	query.EnsureSeamlessBand(world)
 	layer := (&Render3DSystem{}).newSnowLayer(world)
@@ -299,7 +299,7 @@ func TestSnowLayer_水面には積もらない(t *testing.T) {
 func TestSnowLayer_屋根の無い通れる地面にだけ量を重ねる(t *testing.T) {
 	t.Parallel()
 
-	winter := gc.TurnAt(25, gc.TimeDay)
+	winter := gc.TurnAt(gc.SeasonStartDay(gc.SeasonWinter), gc.TimeDay)
 	tests := []struct {
 		name    string
 		turns   consts.Turn
@@ -351,7 +351,7 @@ func TestSnowLayer_日中の底上げを越えない色で重ねる(t *testing.T
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			query.GetGameTime(world).TotalTurns = gc.TurnAt(25, gc.TimeDay)
+			query.GetGameTime(world).TotalTurns = gc.TurnAt(gc.SeasonStartDay(gc.SeasonWinter), gc.TimeDay)
 			query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 			query.EnsureSeamlessBand(world)
 			tile, err := lifecycle.SpawnTile(world, consts.TileNameDirt, 3, 3, nil)
