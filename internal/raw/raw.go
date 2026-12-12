@@ -366,7 +366,8 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	entitySpec.LightSource = toGCLightSource(item.LightSource)
 	if item.Charge != nil {
 		maxCharge := item.Charge.Max
-		// 灯りと燃料の残量は点いていられる分で書くので、ターン数にする。武器と道具は使う回数のまま
+		// 灯りと燃料の残量は点いていられる分で書くので、ターン数にする。武器と道具は使う回数のまま。
+		// 灯りの判定は、残量がオンの間に減るかを決める query.ChargeTriggerOf と揃える
 		if item.LightSource != nil || item.Refill != nil {
 			maxCharge *= consts.Minute
 		}

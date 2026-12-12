@@ -301,7 +301,7 @@ var goldenCases = []struct {
 				s.SalesTotal = 3400
 			}
 			if gt := query.GetGameTime(world); gt != nil {
-				gt.TotalTurns = gc.TurnsPerDay + gc.TurnsPerTimeOfDay/2
+				gt.TotalTurns = gc.MidTurnAt(2, gc.TimeDawn)
 			}
 			st, err := gs.NewRunStatsState()
 			if err != nil {
@@ -324,7 +324,7 @@ var goldenCases = []struct {
 				s.SalesTotal = 3400
 			}
 			if gt := query.GetGameTime(world); gt != nil {
-				gt.TotalTurns = gc.TurnsPerDay + gc.TurnsPerTimeOfDay/2
+				gt.TotalTurns = gc.MidTurnAt(2, gc.TimeDawn)
 			}
 			st, err := gs.NewRunClearState()
 			if err != nil {
@@ -600,18 +600,18 @@ var goldenCases = []struct {
 	// Overworld_<n>_* は時間帯ごとの地上の見た目を固定する。各時間帯の中心を1枚ずつ撮り、
 	// 連続補間が段差にならないことを回帰検知する。区間内の傾斜は単体テストで担保する。
 	// 番号は朝を起点にした1日の並び順で、ファイル名とギャラリーが時刻順に並ぶ。
-	{name: "Overworld_1_Morning", build: overworldAtTurn(gc.TurnsPerTimeOfDay * 3 / 2), steps: []replayStep{{shot: true}}},   // 朝の中心
-	{name: "Overworld_2_Day", build: overworldAtTurn(gc.TurnsPerTimeOfDay * 5 / 2), steps: []replayStep{{shot: true}}},       // 昼の中心。最も明るく無彩色
-	{name: "Overworld_3_Evening", build: overworldAtTurn(gc.TurnsPerTimeOfDay * 7 / 2), steps: []replayStep{{shot: true}}},   // 夕の中心。暖色
-	{name: "Overworld_4_Night", build: overworldAtTurn(gc.TurnsPerTimeOfDay * 9 / 2), steps: []replayStep{{shot: true}}},     // 夜の中心。寒色で暗い
-	{name: "Overworld_5_Midnight", build: overworldAtTurn(gc.TurnsPerTimeOfDay * 11 / 2), steps: []replayStep{{shot: true}}}, // 深夜の中心。最も暗い
-	{name: "Overworld_6_Dawn", build: overworldAtTurn(gc.TurnsPerTimeOfDay / 2), steps: []replayStep{{shot: true}}},          // 夜明けの中心。次の朝へ続く
+	{name: "Overworld_1_Morning", build: overworldAtTurn(gc.MidTurnAt(1, gc.TimeMorning)), steps: []replayStep{{shot: true}}},   // 朝の中心
+	{name: "Overworld_2_Day", build: overworldAtTurn(gc.MidTurnAt(1, gc.TimeDay)), steps: []replayStep{{shot: true}}},           // 昼の中心。最も明るく無彩色
+	{name: "Overworld_3_Evening", build: overworldAtTurn(gc.MidTurnAt(1, gc.TimeEvening)), steps: []replayStep{{shot: true}}},   // 夕の中心。暖色
+	{name: "Overworld_4_Night", build: overworldAtTurn(gc.MidTurnAt(1, gc.TimeNight)), steps: []replayStep{{shot: true}}},       // 夜の中心。寒色で暗い
+	{name: "Overworld_5_Midnight", build: overworldAtTurn(gc.MidTurnAt(1, gc.TimeMidnight)), steps: []replayStep{{shot: true}}}, // 深夜の中心。最も暗い
+	{name: "Overworld_6_Dawn", build: overworldAtTurn(gc.MidTurnAt(1, gc.TimeDawn)), steps: []replayStep{{shot: true}}},         // 夜明けの中心。次の朝へ続く
 	// Overworld_Tilted は Overworld_2_Day のカメラだけを地平線の近くまで寝かせて撮る。普段の視界の端で地面が白い霧へ溶け、
 	// 視界が届く方向にだけ霧の筒が立つ。道の先の建物の陰の方向には筒が立たない
 	{
 		name: "Overworld_Tilted",
 		build: func(world w.World) ([]es.State[w.World], error) {
-			states, err := overworldAtTurn(gc.TurnsPerTimeOfDay * 5 / 2)(world)
+			states, err := overworldAtTurn(gc.MidTurnAt(1, gc.TimeDay))(world)
 			if err != nil {
 				return nil, err
 			}
@@ -628,7 +628,7 @@ var goldenCases = []struct {
 		name: "Overworld_Rain",
 		build: func(world w.World) ([]es.State[w.World], error) {
 			query.GetWeather(world).Current = gc.WeatherRain
-			return overworldAtTurn(gc.TurnsPerTimeOfDay * 5 / 2)(world)
+			return overworldAtTurn(gc.MidTurnAt(1, gc.TimeDay))(world)
 		},
 		steps: []replayStep{{shot: true}},
 	},
@@ -637,7 +637,7 @@ var goldenCases = []struct {
 		name: "Overworld_Thunderstorm",
 		build: func(world w.World) ([]es.State[w.World], error) {
 			query.GetWeather(world).Current = gc.WeatherThunderstorm
-			return overworldAtTurn(gc.TurnsPerTimeOfDay * 5 / 2)(world)
+			return overworldAtTurn(gc.MidTurnAt(1, gc.TimeDay))(world)
 		},
 		steps: []replayStep{{shot: true}},
 	},
@@ -646,7 +646,7 @@ var goldenCases = []struct {
 		name: "Overworld_Snow",
 		build: func(world w.World) ([]es.State[w.World], error) {
 			query.GetWeather(world).Current = gc.WeatherSnow
-			return overworldAtTurn(gc.TurnsPerTimeOfDay * 5 / 2)(world)
+			return overworldAtTurn(gc.MidTurnAt(1, gc.TimeDay))(world)
 		},
 		steps: []replayStep{{shot: true}},
 	},
@@ -655,7 +655,7 @@ var goldenCases = []struct {
 		name: "Overworld_Blizzard",
 		build: func(world w.World) ([]es.State[w.World], error) {
 			query.GetWeather(world).Current = gc.WeatherBlizzard
-			return overworldAtTurn(gc.TurnsPerTimeOfDay * 5 / 2)(world)
+			return overworldAtTurn(gc.MidTurnAt(1, gc.TimeDay))(world)
 		},
 		steps: []replayStep{{shot: true}},
 	},
@@ -664,19 +664,19 @@ var goldenCases = []struct {
 		name: "Overworld_Blizzard_Night",
 		build: func(world w.World) ([]es.State[w.World], error) {
 			query.GetWeather(world).Current = gc.WeatherBlizzard
-			return overworldAtTurn(gc.TurnsPerTimeOfDay * 9 / 2)(world)
+			return overworldAtTurn(gc.MidTurnAt(1, gc.TimeNight))(world)
 		},
 		steps: []replayStep{{shot: true}},
 	},
 	// Overworld_Snowfall は秋の終わりの17日目の昼を撮る。その日の平均気温が0℃で、屋根の無い土の地面の半分がまだらに雪に覆われる
-	{name: "Overworld_Snowfall", build: overworldAtTurn(16*gc.TurnsPerDay + gc.TurnsPerTimeOfDay*5/2), steps: []replayStep{{shot: true}}},
+	{name: "Overworld_Snowfall", build: overworldAtTurn(gc.MidTurnAt(17, gc.TimeDay)), steps: []replayStep{{shot: true}}},
 	// Overworld_Winter は冬の底の25日目の昼を撮る。屋根の無い土の地面の全てが雪に覆われる
-	{name: "Overworld_Winter", build: overworldAtTurn(24*gc.TurnsPerDay + gc.TurnsPerTimeOfDay*5/2), steps: []replayStep{{shot: true}}},
+	{name: "Overworld_Winter", build: overworldAtTurn(gc.MidTurnAt(25, gc.TimeDay)), steps: []replayStep{{shot: true}}},
 	// Overworld_Winter_Remains は冬の底の昼に、雪の積もった土の上へ置いた跡を撮る。跡は雪の上に描かれる
 	{
 		name: "Overworld_Winter_Remains",
 		build: func(world w.World) ([]es.State[w.World], error) {
-			states, err := overworldAtTurn(24*gc.TurnsPerDay + gc.TurnsPerTimeOfDay*5/2)(world)
+			states, err := overworldAtTurn(gc.MidTurnAt(25, gc.TimeDay))(world)
 			if err != nil {
 				return nil, err
 			}
@@ -693,7 +693,7 @@ var goldenCases = []struct {
 	{
 		name: "Overworld_DriveTurn",
 		build: func(world w.World) ([]es.State[w.World], error) {
-			states, err := overworldAtTurn(gc.TurnsPerTimeOfDay * 5 / 2)(world)
+			states, err := overworldAtTurn(gc.MidTurnAt(1, gc.TimeDay))(world)
 			if err != nil {
 				return nil, err
 			}
@@ -718,7 +718,7 @@ var goldenCases = []struct {
 			if !ok {
 				return nil, fmt.Errorf("unexpected state type %T", s)
 			}
-			query.GetGameTime(world).TotalTurns = gc.TurnsPerTimeOfDay * 5 / 2
+			query.GetGameTime(world).TotalTurns = gc.MidTurnAt(1, gc.TimeDay)
 			return []es.State[w.World]{indoorOverworldState{ds}}, nil
 		},
 		steps: []replayStep{{shot: true}},

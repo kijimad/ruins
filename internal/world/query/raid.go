@@ -13,9 +13,6 @@ const spawnerEveryDays = 5
 // spawnerFirstRaidDays はスポナーが現れてから最初の襲撃までの日数
 const spawnerFirstRaidDays = 2
 
-// raidStartTurn は襲撃の日の中のターン。夜の始まり
-const raidStartTurn = consts.Turn(gc.TimeNight) * gc.TurnsPerTimeOfDay
-
 // SpawnerRaidEvery はスポナーが2回目からの襲撃に来る間隔のターン数
 const SpawnerRaidEvery = consts.Turn(spawnerEveryDays) * gc.TurnsPerDay
 
@@ -29,13 +26,14 @@ func SpawnerAppearsAt(turn consts.Turn) bool {
 func NextSpawnerAppearTurn(turn consts.Turn) consts.Turn {
 	day, _ := dayAndOffset(turn)
 	next := (day/spawnerEveryDays + 1) * spawnerEveryDays
-	return consts.Turn(next-1) * gc.TurnsPerDay
+	return gc.TurnAt(next, gc.TimeDawn)
 }
 
 // FirstRaidTurn は経過ターン appear に現れたスポナーが、最初の襲撃に来る経過ターンを返す
 func FirstRaidTurn(appear consts.Turn) consts.Turn {
 	day, _ := dayAndOffset(appear)
-	return consts.Turn(day-1+spawnerFirstRaidDays)*gc.TurnsPerDay + raidStartTurn
+	// 襲撃は夜の始まりに来る
+	return gc.TurnAt(day+spawnerFirstRaidDays, gc.TimeNight)
 }
 
 // SpawnerTiles は帯の中の壊れていないスポナーの位置を返す

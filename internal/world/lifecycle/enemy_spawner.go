@@ -10,7 +10,7 @@ import (
 )
 
 // SpawnerAddEvery はスポナーが敵を1体足す間合いのターン数。時間帯ごとに1体足す
-const SpawnerAddEvery = gc.TurnsPerTimeOfDay
+const SpawnerAddEvery consts.Turn = gc.TurnsPerTimeOfDay
 
 // enemySpawnerSpread は縄張りの半径に足して巣の範囲にする余白。縄張りから少し出た巣の敵も襲撃に拾う
 const enemySpawnerSpread consts.Tile = 2

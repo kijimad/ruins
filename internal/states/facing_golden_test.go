@@ -56,7 +56,7 @@ func TestGolden_Inset_OpenDoor(t *testing.T) {
 	sm, err := es.Init(s, world)
 	require.NoError(t, err)
 	// 昼の中心にして、屋外も屋内も明かり無しで見える明るさで撮る
-	query.GetGameTime(world).TotalTurns = gc.TurnsPerTimeOfDay * 5 / 2
+	query.GetGameTime(world).TotalTurns = gc.MidTurnAt(1, gc.TimeDay)
 	require.NoError(t, sm.Update(world))
 
 	player, err := query.GetPlayerEntity(world)

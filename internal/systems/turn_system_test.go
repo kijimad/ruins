@@ -979,7 +979,7 @@ func TestNotifyEnvironmentChange(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		// 夜の開始ターン。夕は薄暮で太陽がまだ空にあり、沈み切って夜になった瞬間が日の入り
-		query.GetGameTime(world).TotalTurns = 4 * gc.TurnsPerTimeOfDay
+		query.GetGameTime(world).TotalTurns = gc.TurnAt(1, gc.TimeNight)
 
 		notifyEnvironmentChange(world)
 
@@ -991,7 +991,7 @@ func TestNotifyEnvironmentChange(t *testing.T) {
 	t.Run("夕へ入るターンは薄暮なので日の入りログを出さない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		query.GetGameTime(world).TotalTurns = 3 * gc.TurnsPerTimeOfDay // 夕の開始
+		query.GetGameTime(world).TotalTurns = gc.TurnAt(1, gc.TimeEvening) // 夕の開始
 
 		notifyEnvironmentChange(world)
 
@@ -1002,7 +1002,7 @@ func TestNotifyEnvironmentChange(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		// 2日目の夜明けの開始ターン。turn 0 は前ターンが無く変化判定が立たないため翌日で確かめる
-		query.GetGameTime(world).TotalTurns = gc.TurnsPerDay
+		query.GetGameTime(world).TotalTurns = gc.TurnAt(2, gc.TimeDawn)
 
 		notifyEnvironmentChange(world)
 
@@ -1015,7 +1015,7 @@ func TestNotifyEnvironmentChange(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		// 春から夏へ切り替わる経過ターン。日の始まりは夜明けなので日の出とも重なる
-		query.GetGameTime(world).TotalTurns = 8 * gc.TurnsPerDay
+		query.GetGameTime(world).TotalTurns = gc.TurnAt(9, gc.TimeDawn)
 
 		notifyEnvironmentChange(world)
 
@@ -1029,7 +1029,7 @@ func TestNotifyEnvironmentChange(t *testing.T) {
 	t.Run("時間帯も季節も変わらないターンはログを出さない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		query.GetGameTime(world).TotalTurns = 4*gc.TurnsPerTimeOfDay + 1
+		query.GetGameTime(world).TotalTurns = gc.TurnAt(1, gc.TimeNight) + 1
 
 		notifyEnvironmentChange(world)
 

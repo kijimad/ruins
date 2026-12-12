@@ -29,18 +29,18 @@ func TestGameTime_GetTimeOfDay(t *testing.T) {
 		expected   TimeOfDay
 	}{
 		{"経過0は夜明け", 0, TimeDawn},
-		{"夜明けの終わり", TurnsPerTimeOfDay - 1, TimeDawn},
-		{"朝の始まり", TurnsPerTimeOfDay, TimeMorning},
-		{"朝の終わり", 2*TurnsPerTimeOfDay - 1, TimeMorning},
-		{"昼の始まり", 2 * TurnsPerTimeOfDay, TimeDay},
-		{"昼の終わり", 3*TurnsPerTimeOfDay - 1, TimeDay},
-		{"夕の始まり", 3 * TurnsPerTimeOfDay, TimeEvening},
-		{"夕の終わり", 4*TurnsPerTimeOfDay - 1, TimeEvening},
-		{"夜の始まり", 4 * TurnsPerTimeOfDay, TimeNight},
-		{"夜の終わり", 5*TurnsPerTimeOfDay - 1, TimeNight},
-		{"深夜の始まり", 5 * TurnsPerTimeOfDay, TimeMidnight},
-		{"深夜の終わり", turnsPerDay - 1, TimeMidnight},
-		{"2日目の夜明け", turnsPerDay, TimeDawn},
+		{"夜明けの終わり", TurnAt(1, TimeMorning) - 1, TimeDawn},
+		{"朝の始まり", TurnAt(1, TimeMorning), TimeMorning},
+		{"朝の終わり", TurnAt(1, TimeDay) - 1, TimeMorning},
+		{"昼の始まり", TurnAt(1, TimeDay), TimeDay},
+		{"昼の終わり", TurnAt(1, TimeEvening) - 1, TimeDay},
+		{"夕の始まり", TurnAt(1, TimeEvening), TimeEvening},
+		{"夕の終わり", TurnAt(1, TimeNight) - 1, TimeEvening},
+		{"夜の始まり", TurnAt(1, TimeNight), TimeNight},
+		{"夜の終わり", TurnAt(1, TimeMidnight) - 1, TimeNight},
+		{"深夜の始まり", TurnAt(1, TimeMidnight), TimeMidnight},
+		{"深夜の終わり", TurnAt(2, TimeDawn) - 1, TimeMidnight},
+		{"2日目の夜明け", TurnAt(2, TimeDawn), TimeDawn},
 	}
 
 	for _, tt := range tests {
@@ -63,9 +63,9 @@ func TestGameTime_GetDayNumber(t *testing.T) {
 		expected   int
 	}{
 		{"経過0は1日目", 0, 1},
-		{"1日目の終わり", turnsPerDay - 1, 1},
-		{"2日目の始まり", turnsPerDay, 2},
-		{"3日目の始まり", 2 * turnsPerDay, 3},
+		{"1日目の終わり", TurnAt(2, TimeDawn) - 1, 1},
+		{"2日目の始まり", TurnAt(2, TimeDawn), 2},
+		{"3日目の始まり", TurnAt(3, TimeDawn), 3},
 	}
 
 	for _, tt := range tests {
@@ -78,6 +78,16 @@ func TestGameTime_GetDayNumber(t *testing.T) {
 }
 
 // TestGameTime_GetSeason は経過日数に対応する季節を確認する。
+func TestTurnAt_日と時間帯から経過ターンを求める(t *testing.T) {
+	t.Parallel()
+
+	assert.Equal(t, consts.Turn(0), TurnAt(1, TimeDawn), "1日目の夜明けは始まり")
+	assert.Equal(t, TurnsPerDay+4*TurnsPerTimeOfDay, TurnAt(2, TimeNight), "2日目の夜は1日と4つの時間帯のあと")
+	assert.Equal(t, TurnAt(1, TimeDay)+TurnsPerTimeOfDay/2, MidTurnAt(1, TimeDay), "真ん中は時間帯の半分のあと")
+	assert.Equal(t, TimeNight, (&GameTime{TotalTurns: TurnAt(3, TimeNight)}).GetTimeOfDay())
+	assert.Equal(t, 3, (&GameTime{TotalTurns: TurnAt(3, TimeNight)}).GetDayNumber())
+}
+
 func TestGameTime_GetSeason(t *testing.T) {
 	t.Parallel()
 
@@ -118,9 +128,9 @@ func TestGameTime_GetDaylightLerp(t *testing.T) {
 		wantT      float64
 	}{
 		{"経過0はMidnightとDawnの中間", 0, TimeMidnight, TimeDawn, 0.5},
-		{"Dawnの中心はDawnからMorningへの起点", TurnsPerTimeOfDay / 2, TimeDawn, TimeMorning, 0},
-		{"DawnとMorningの区切りはその中間", TurnsPerTimeOfDay, TimeDawn, TimeMorning, 0.5},
-		{"Morningの中心はMorningからDayへの起点", TurnsPerTimeOfDay * 3 / 2, TimeMorning, TimeDay, 0},
+		{"Dawnの中心はDawnからMorningへの起点", MidTurnAt(1, TimeDawn), TimeDawn, TimeMorning, 0},
+		{"DawnとMorningの区切りはその中間", TurnAt(1, TimeMorning), TimeDawn, TimeMorning, 0.5},
+		{"Morningの中心はMorningからDayへの起点", MidTurnAt(1, TimeMorning), TimeMorning, TimeDay, 0},
 	}
 
 	for _, tt := range tests {
@@ -156,10 +166,10 @@ func TestGameTime_AdvanceToNextTimeOfDay(t *testing.T) {
 		start     consts.Turn
 		wantTurns consts.Turn
 	}{
-		{"区切りの途中から次の区切りへ", TurnsPerTimeOfDay / 2, TurnsPerTimeOfDay},
-		{"区切りちょうどから次の区切りへ", TurnsPerTimeOfDay, 2 * TurnsPerTimeOfDay},
-		{"区切りの途中から次の区切りへ2", 3*TurnsPerTimeOfDay + 1, 4 * TurnsPerTimeOfDay},
-		{"日をまたぐ区切りへ", turnsPerDay - 1, turnsPerDay},
+		{"区切りの途中から次の区切りへ", MidTurnAt(1, TimeDawn), TurnAt(1, TimeMorning)},
+		{"区切りちょうどから次の区切りへ", TurnAt(1, TimeMorning), TurnAt(1, TimeDay)},
+		{"区切りの途中から次の区切りへ2", TurnAt(1, TimeEvening) + 1, TurnAt(1, TimeNight)},
+		{"日をまたぐ区切りへ", TurnAt(2, TimeDawn) - 1, TurnAt(2, TimeDawn)},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -251,9 +261,9 @@ func TestGameTime_TimeOfDayJustChanged(t *testing.T) {
 		wantChanged bool
 	}{
 		{"開始ターンは変化なし", 0, TimeDawn, false},
-		{"朝へ入るターン", TurnsPerTimeOfDay, TimeMorning, true},
-		{"昼へ入るターン", 2 * TurnsPerTimeOfDay, TimeDay, true},
-		{"時間帯の途中は変化なし", 2*TurnsPerTimeOfDay + 1, TimeDay, false},
+		{"朝へ入るターン", TurnAt(1, TimeMorning), TimeMorning, true},
+		{"昼へ入るターン", TurnAt(1, TimeDay), TimeDay, true},
+		{"時間帯の途中は変化なし", TurnAt(1, TimeDay) + 1, TimeDay, false},
 	}
 
 	for _, tt := range tests {

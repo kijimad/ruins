@@ -26,7 +26,7 @@ const TurnsPerDay consts.Turn = consts.Day
 const turnsPerDay = TurnsPerDay
 
 // TurnsPerTimeOfDay は時間帯ごとのターン数。バランス導出が夜の長さを時間帯から出せるよう公開する
-const TurnsPerTimeOfDay = turnsPerDay / 6
+const TurnsPerTimeOfDay consts.Turn = turnsPerDay / 6
 
 // GameTime はゲーム内時間を管理する
 type GameTime struct {
@@ -36,6 +36,16 @@ type GameTime struct {
 // GetTimeOfDay は現在の時間帯を返す
 func (gt *GameTime) GetTimeOfDay() TimeOfDay {
 	return TimeOfDay(gt.TotalTurns % turnsPerDay / TurnsPerTimeOfDay)
+}
+
+// TurnAt は day 日目の時間帯 tod が始まる経過ターンを返す。日は1から数える
+func TurnAt(day int, tod TimeOfDay) consts.Turn {
+	return consts.Turn(day-1)*turnsPerDay + consts.Turn(tod)*TurnsPerTimeOfDay
+}
+
+// MidTurnAt は day 日目の時間帯 tod の真ん中の経過ターンを返す。明るさや色の補間がその時間帯の代表の値になる
+func MidTurnAt(day int, tod TimeOfDay) consts.Turn {
+	return TurnAt(day, tod) + TurnsPerTimeOfDay/2
 }
 
 // NumTimeOfDay は時間帯の区分数。時間帯ごとの値の配列の長さに使う
