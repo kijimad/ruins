@@ -143,3 +143,22 @@ func TestTurnCube_操縦盤を移すと新しい操縦盤のマスを中心に�
 		query.InCubeBody(world, cube, at(11, 15)),
 	}, "操縦盤のマスは動かず、前の右の角は操縦盤を中心に回ったマスへ移る")
 }
+
+func TestTurnCube_東へ向き直ると枠のマスが操縦盤を中心に回る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
+
+	lifecycle.TurnCube(world, cube, consts.Coord[consts.Tile]{X: 1})
+
+	var want []consts.Coord[consts.Tile]
+	for x := consts.Tile(7); x <= 10; x++ {
+		for y := consts.Tile(8); y <= 10; y++ {
+			want = append(want, consts.Coord[consts.Tile]{X: x, Y: y})
+		}
+	}
+	assert.ElementsMatch(t, want, query.BodyTiles(world, cube), "北へ伸びた幅3×長さ4の車体が、西へ伸びた長さ4×幅3になる")
+}

@@ -182,7 +182,7 @@ func DriveFuelCost(total consts.Milligram) consts.Heat {
 // CubesOnStage は現ステージのキューブを集めて返す。集めてから使うので、呼び手はクエリの反復の外で構造を変えられる
 func CubesOnStage(world w.World) []ecs.Entity {
 	var out []ecs.Entity
-	q := ActiveFilter1[gc.Cube](world).Query()
+	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
 	for q.Next() {
 		out = append(out, q.Entity())
 	}

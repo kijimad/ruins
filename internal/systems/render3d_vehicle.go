@@ -64,9 +64,6 @@ func (v *cubeView) update(world w.World) {
 	out := v.tiles
 	bodies := query.BodySets(world, cubes)
 	for cube, body := range bodies {
-		if !world.Components.GridElement.Has(cube) {
-			continue
-		}
 		g := world.Components.GridElement.Get(cube)
 		logical := facingAngle(query.CubeFacing(world, cube))
 		a, seen := v.angles[cube]
