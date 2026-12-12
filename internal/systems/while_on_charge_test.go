@@ -22,7 +22,7 @@ func TestWhileOnChargeSystem_床で点いた松明は燃え尽きて消える(t 
 	sys := &WhileOnChargeSystem{}
 
 	require.NoError(t, sys.Update(world))
-	assert.Equal(t, 1, world.Components.Charge.Get(torch).Current, "照らしている間は1ターンに1減る")
+	assert.Equal(t, 1, world.Components.Charge.Get(torch).Current, "照らしている間は1分に1減る")
 
 	query.GetVisionState(world).ConsumePendingUpdate()
 	logs := query.GetGameLog(world).Count()
@@ -124,4 +124,29 @@ func TestWhileOnChargeSystem_床に置いたオンのランタンは減る(t *te
 
 	require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
 	assert.Equal(t, 1499, world.Components.Charge.Get(lantern).Current, "床でもオンなら照らして減る")
+}
+
+func TestWhileOnChargeSystem_分の切れ目のターンにだけ減る(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		turn consts.Turn
+		want int
+	}{
+		{"分の切れ目のターンは減る", consts.Minute, 1499},
+		{"分の途中のターンは減らない", consts.Minute + 1, 1500},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			lantern, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 3, 4, 1)
+			require.NoError(t, err)
+			world.Components.Switch.Get(lantern).On = true
+			query.GetGameTime(world).TotalTurns = tt.turn
+
+			require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
+			assert.Equal(t, tt.want, world.Components.Charge.Get(lantern).Current)
+		})
+	}
 }

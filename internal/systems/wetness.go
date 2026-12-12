@@ -4,6 +4,7 @@ import (
 	"math"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -19,7 +20,7 @@ func (sys WetnessSystem) String() string {
 	return "WetnessSystem"
 }
 
-// 濡れ方と乾き方の調整値。1ターンは約1分。値は実プレイで調整する
+// 濡れ方と乾き方の調整値。値は実プレイで調整する
 const (
 	// wetnessSoakMillimeters はこの量の水を浴びると全身が濡れきる。服が吸える水の量の目安。mm
 	wetnessSoakMillimeters = 6.0
@@ -31,8 +32,8 @@ const (
 	wetnessDryRefTemp = 20
 	// wetnessDryRefHumidity は乾き方の基準の湿度
 	wetnessDryRefHumidity = 0.5
-	// wetnessDryRefTurns は基準の気温と湿度で、全身が濡れきった状態から乾くまでのターン数。約4時間
-	wetnessDryRefTurns = 240.0
+	// wetnessDryRefTurns は基準の気温と湿度で、全身が濡れきった状態から乾くまでのターン数。4時間
+	wetnessDryRefTurns = 4 * consts.Hour
 	// wetnessHumidityHalvingTemp は空気をこれだけ暖めると相対湿度がおよそ半分になる温度。℃
 	wetnessHumidityHalvingTemp = 10.0
 )
@@ -90,8 +91,8 @@ func soakPerTurn(limit int, precipitation float64, outdoorTemp int) int {
 	if precipitation <= 0 {
 		return 0
 	}
-	// 1ターンは1分なので、1時間の降水量を60で割る
-	return int(float64(limit) * precipitation / 60 / wetnessSoakMillimeters * meltRatio(outdoorTemp))
+	// 1時間の降水量を1時間のターン数で割る
+	return int(float64(limit) * precipitation / consts.Hour / wetnessSoakMillimeters * meltRatio(outdoorTemp))
 }
 
 // meltRatio は降った物のうち、解けて服にしみる割合を返す。0℃ 以上は全て水で 1、wetnessFrozenTemp 以下は乾いた雪で 0。

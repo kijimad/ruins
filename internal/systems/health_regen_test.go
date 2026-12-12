@@ -11,14 +11,14 @@ import (
 )
 
 // HealthRegenSystem は ActiveFilter1[HP] で回るので裸エンティティで検証する。SpawnPlayer を避けるのは
-// 代謝を100%に固定して回復量を厳密に見るため。回復を期待するケースは TurnNumber を回復ターンへ合わせる。
+// 代謝を100%に固定して回復量を厳密に見るため。回復を期待するケースは TotalTurns を回復ターンへ合わせる。
 func TestHealthRegenSystem_Update(t *testing.T) {
 	t.Parallel()
 
 	t.Run("回復ターンには基準代謝ぶん回復する", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		query.GetTurnState(world).TurnNumber = healthRegenIntervalTurns
+		query.GetGameTime(world).TotalTurns = healthRegenIntervalTurns
 		entity := world.ECS.NewEntity()
 		world.Components.HP.Add(entity, &gc.HP{Current: 10, Max: 30})
 
@@ -32,7 +32,7 @@ func TestHealthRegenSystem_Update(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		// interval で割り切れないターンでは間引かれて回復しない
-		query.GetTurnState(world).TurnNumber = healthRegenIntervalTurns - 1
+		query.GetGameTime(world).TotalTurns = healthRegenIntervalTurns - 1
 		entity := world.ECS.NewEntity()
 		world.Components.HP.Add(entity, &gc.HP{Current: 10, Max: 30})
 
@@ -44,7 +44,7 @@ func TestHealthRegenSystem_Update(t *testing.T) {
 	t.Run("満タンは回復しない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		query.GetTurnState(world).TurnNumber = healthRegenIntervalTurns
+		query.GetGameTime(world).TotalTurns = healthRegenIntervalTurns
 		entity := world.ECS.NewEntity()
 		world.Components.HP.Add(entity, &gc.HP{Current: 30, Max: 30})
 
@@ -56,7 +56,7 @@ func TestHealthRegenSystem_Update(t *testing.T) {
 	t.Run("最大値を超えて回復しない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		query.GetTurnState(world).TurnNumber = healthRegenIntervalTurns
+		query.GetGameTime(world).TotalTurns = healthRegenIntervalTurns
 		entity := world.ECS.NewEntity()
 		world.Components.HP.Add(entity, &gc.HP{Current: 29, Max: 30})
 		// 代謝220%で回復2。29 + 2 = 31 だが最大30でクランプ
@@ -70,7 +70,7 @@ func TestHealthRegenSystem_Update(t *testing.T) {
 	t.Run("死亡エンティティは回復しない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		query.GetTurnState(world).TurnNumber = healthRegenIntervalTurns
+		query.GetGameTime(world).TotalTurns = healthRegenIntervalTurns
 		entity := world.ECS.NewEntity()
 		world.Components.HP.Add(entity, &gc.HP{Current: 0, Max: 30})
 		world.Components.Dead.Add(entity, &gc.Dead{})
@@ -83,7 +83,7 @@ func TestHealthRegenSystem_Update(t *testing.T) {
 	t.Run("飢餓は代謝を下げ回復ターンでも回復しない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		query.GetTurnState(world).TurnNumber = healthRegenIntervalTurns
+		query.GetGameTime(world).TotalTurns = healthRegenIntervalTurns
 		entity := world.ECS.NewEntity()
 		world.Components.HP.Add(entity, &gc.HP{Current: 10, Max: 30})
 		// 飢餓は代謝 capacity を20下げて80%にする。per-interval(1)*0.8=0.8 は切り捨てで0
@@ -97,7 +97,7 @@ func TestHealthRegenSystem_Update(t *testing.T) {
 	t.Run("高VITでは代謝が上がり回復が速い", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		query.GetTurnState(world).TurnNumber = healthRegenIntervalTurns
+		query.GetGameTime(world).TotalTurns = healthRegenIntervalTurns
 		entity := world.ECS.NewEntity()
 		world.Components.HP.Add(entity, &gc.HP{Current: 10, Max: 30})
 		world.Components.Abilities.Add(entity, &gc.Abilities{Vitality: gc.Ability{Total: 40}})
@@ -111,7 +111,7 @@ func TestHealthRegenSystem_Update(t *testing.T) {
 	t.Run("失血中は自然回復しない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		query.GetTurnState(world).TurnNumber = healthRegenIntervalTurns
+		query.GetGameTime(world).TotalTurns = healthRegenIntervalTurns
 		entity := world.ECS.NewEntity()
 		world.Components.HP.Add(entity, &gc.HP{Current: 10, Max: 30})
 		hs := &gc.HealthStatus{}
@@ -127,7 +127,7 @@ func TestHealthRegenSystem_Update(t *testing.T) {
 	t.Run("重症の低体温でも自然回復しない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		query.GetTurnState(world).TurnNumber = healthRegenIntervalTurns
+		query.GetGameTime(world).TotalTurns = healthRegenIntervalTurns
 		entity := world.ECS.NewEntity()
 		world.Components.HP.Add(entity, &gc.HP{Current: 10, Max: 30})
 		hs := &gc.HealthStatus{}

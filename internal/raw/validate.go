@@ -33,7 +33,7 @@ var (
 	errConditionNoHitPart            = errors.New("condition has no body part that can be hit")
 	errAttackRangeParams             = errors.New("only ranged attack types must have all range params")
 	errWeaponProficiencyOwner        = errors.New("weapon proficiency is owned by another skill")
-	errSpellTurnsReversed            = errors.New("weather spell turns min exceeds max")
+	errSpellMinutesReversed          = errors.New("weather spell minutes min exceeds max")
 	errNeedStageNoZero               = errors.New("need stages have no stage from zero")
 	errWetnessDryCount               = errors.New("wetness stages must have exactly one dry stage")
 	errTableMissing                  = errors.New("table required by code is missing")
@@ -451,8 +451,8 @@ func validateWeathers(raws rawschema.Raws) error {
 	weathers := PtrSlice(raws.Weathers)
 	for i := range weathers {
 		w := &weathers[i]
-		if w.SpellTurnsMin > w.SpellTurnsMax {
-			return fmt.Errorf("weather %q: %w", w.Id, errSpellTurnsReversed)
+		if w.SpellMinutesMin > w.SpellMinutesMax {
+			return fmt.Errorf("weather %q: %w", w.Id, errSpellMinutesReversed)
 		}
 	}
 	return nil

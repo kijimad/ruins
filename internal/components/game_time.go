@@ -9,24 +9,24 @@ type TimeOfDay int
 
 // 時間帯定数。暦の1日は夜明けで始まるので、区切り順に夜明けから並べる。
 // これで TotalTurns=0 が1日の始まりを無変換で指し、日数も季節もオフセットなしで導ける。
-// かっこ内は1周目の経過ターン範囲で、以降は1日ごとに繰り返す
+// 各時間帯は TurnsPerTimeOfDay ずつで、1日ごとに繰り返す
 const (
-	TimeDawn     TimeOfDay = iota // 夜明け 経過0-249
-	TimeMorning                   // 朝 経過250-499
-	TimeDay                       // 昼 経過500-749
-	TimeEvening                   // 夕 経過750-999
-	TimeNight                     // 夜 経過1000-1249
-	TimeMidnight                  // 深夜 経過1250-1499
+	TimeDawn     TimeOfDay = iota // 夜明け
+	TimeMorning                   // 朝
+	TimeDay                       // 昼
+	TimeEvening                   // 夕
+	TimeNight                     // 夜
+	TimeMidnight                  // 深夜
 )
 
 // TurnsPerDay は1日のターン数。バランス導出が生存日数を日単位で出せるよう公開する。
-const TurnsPerDay consts.Turn = 1500
+const TurnsPerDay consts.Turn = consts.Day
 
 // turnsPerDay は当パッケージ内で使う別名。
 const turnsPerDay = TurnsPerDay
 
 // TurnsPerTimeOfDay は時間帯ごとのターン数。バランス導出が夜の長さを時間帯から出せるよう公開する
-const TurnsPerTimeOfDay consts.Turn = turnsPerDay / 6 // 250ターン
+const TurnsPerTimeOfDay consts.Turn = turnsPerDay / 6
 
 // GameTime はゲーム内時間を管理する
 type GameTime struct {
@@ -38,6 +38,16 @@ func (gt *GameTime) GetTimeOfDay() TimeOfDay {
 	return TimeOfDay(gt.TotalTurns % turnsPerDay / TurnsPerTimeOfDay)
 }
 
+// StartTurnAt は day 日目の時間帯 tod が始まる経過ターンを返す。日は1から数える
+func StartTurnAt(day int, tod TimeOfDay) consts.Turn {
+	return consts.Turn(day-1)*turnsPerDay + consts.Turn(tod)*TurnsPerTimeOfDay
+}
+
+// MidTurnAt は day 日目の時間帯 tod の真ん中の経過ターンを返す
+func MidTurnAt(day int, tod TimeOfDay) consts.Turn {
+	return StartTurnAt(day, tod) + TurnsPerTimeOfDay/2
+}
+
 // NumTimeOfDay は時間帯の区分数。時間帯ごとの値の配列の長さに使う
 const NumTimeOfDay = int(turnsPerDay / TurnsPerTimeOfDay)
 
@@ -46,7 +56,7 @@ const NumTimeOfDay = int(turnsPerDay / TurnsPerTimeOfDay)
 // 値表は CalendarDefs が持ち、時間の割り出しだけをここに置く。時間帯の区切りに要る turnsPerDay と
 // TurnsPerTimeOfDay が components にあるため。補間そのものは呼び出し側が行う。
 func (gt *GameTime) GetDaylightLerp() (from, to TimeOfDay, t float64) {
-	// 中心へアンカーするため半区間ずらす。TurnsPerTimeOfDay=250 は偶数で端数は出ない
+	// 中心へアンカーするため半区間ずらす。TurnsPerTimeOfDay は4時間ぶんの偶数で端数は出ない
 	half := TurnsPerTimeOfDay / 2
 	// 中心より前は1つ前の区間へ回り込むので turnsPerDay を足して正へ寄せる
 	rel := (gt.TotalTurns%turnsPerDay - half + turnsPerDay) % turnsPerDay
@@ -63,6 +73,14 @@ func (gt *GameTime) GetDayNumber() int {
 // daysPerYear は季節1周の日数
 const daysPerYear = 32
 
+// daysPerSeason は1つの季節の日数
+const daysPerSeason = daysPerYear / 4
+
+// SeasonStartDay は1年目の季節 s が始まる日を返す。日は1から数える。気温は春の初日が中ほどで、夏の初日が最も暑く、冬の初日が最も寒い
+func SeasonStartDay(s Season) int {
+	return int(s)*daysPerSeason + 1
+}
+
 // Season は季節を表す。1年を4等分し、春開始で巡る。
 type Season int
 
@@ -78,7 +96,6 @@ const (
 
 // GetSeason は経過日数から現在の季節を返す。
 func (gt *GameTime) GetSeason() Season {
-	const daysPerSeason = daysPerYear / 4
 	dayOfYear := (gt.GetDayNumber() - 1) % daysPerYear
 	return Season(dayOfYear / daysPerSeason)
 }
@@ -116,7 +133,7 @@ func (gt *GameTime) AdvanceToNextTimeOfDay() {
 }
 
 // turnsPerSeason は1季節ぶんのターン数
-const turnsPerSeason consts.Turn = consts.Turn(daysPerYear/4) * turnsPerDay
+const turnsPerSeason consts.Turn = daysPerSeason * turnsPerDay
 
 // AdvanceToNextSeason は次の季節の開始まで進める。季節による世界温度を切り替える。
 // 冬からは翌年の春へ折り返す。turn 0 が夜明け始まりなので、季節境界は turnsPerSeason の倍数に一致する

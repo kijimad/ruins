@@ -57,9 +57,9 @@ func TestBaselineSnapshot_戦闘リスク(t *testing.T) {
 
 func TestBaselineSnapshot_生存圧(t *testing.T) {
 	t.Parallel()
-	assert.InDelta(t, 0.67, DaysUntilStarving(DefaultParams(loadTestMaster(t))), 0.02, "栄養失調まで日数")
-	assert.InDelta(t, 1.00, DaysUntilHungerEmpty(DefaultParams(loadTestMaster(t))), 0.02, "満腹度が尽きるまで日数")
-	assert.InDelta(t, 83.3, TurnsToHypothermia(0), 0.5, "0度で低体温まで")
+	assert.InDelta(t, 0.70, DaysUntilStarving(DefaultParams(loadTestMaster(t))), 0.02, "栄養失調まで日数")
+	assert.InDelta(t, 1.04, DaysUntilHungerEmpty(DefaultParams(loadTestMaster(t))), 0.02, "満腹度が尽きるまで日数")
+	assert.InDelta(t, 83.3, MinutesToHypothermia(0), 0.5, "0度で低体温までの分")
 }
 
 func TestBaselineSnapshot_物流(t *testing.T) {
@@ -69,8 +69,8 @@ func TestBaselineSnapshot_物流(t *testing.T) {
 	assert.InDelta(t, 600, DriveRangeTiles(consts.CubeFuelCapacityBase, 0), 1, "満タンで積荷0の航続")
 	assert.InDelta(t, 375, DriveRangeTiles(consts.CubeFuelCapacityBase, 39*consts.MilligramPerKg), 1, "満タンで既定の車体の重さ39kgの航続")
 	assert.InDelta(t, 51, DriveRangeTiles(consts.CubeFuelCapacityBase, 539*consts.MilligramPerKg), 1, "満タンで既定の車体に積載の上限500kgを積んだ航続")
-	assert.Equal(t, 5000, FuelBurnTurns(defs, "oil", 10), "oil 10kg の燃焼ターン")
-	assert.Equal(t, 1000, FuelBurnTurns(defs, "wood", 10), "wood 10kg の燃焼ターン")
+	assert.Equal(t, 5000*consts.Minute, FuelBurnTurns(defs, "oil", 10), "oil 10kg の燃焼ターン")
+	assert.Equal(t, 1000*consts.Minute, FuelBurnTurns(defs, "wood", 10), "wood 10kg の燃焼ターン")
 }
 
 func TestBaselineSnapshot_気候(t *testing.T) {
@@ -85,9 +85,9 @@ func TestBaselineSnapshot_気候(t *testing.T) {
 func TestBaselineSnapshot_身体と経済(t *testing.T) {
 	t.Parallel()
 	assert.Equal(t, 4, HPDrainPerTurnAtBlood(0), "血液0でのHP減")
-	assert.InDelta(t, 1.07, DaysUntilExhausted(DefaultParams(loadTestMaster(t))), 0.02, "過労までの日数")
+	assert.InDelta(t, 1.11, DaysUntilExhausted(DefaultParams(loadTestMaster(t))), 0.02, "過労までの日数")
 	assert.InDelta(t, 0.25, SleepTimeFraction(DefaultParams(loadTestMaster(t))), 0.001, "釣り合いに要する睡眠時間の割合")
-	assert.InDelta(t, 666.67, SleepTurnsToFullRecover(DefaultParams(loadTestMaster(t))), 1, "満タンから睡眠で回復し切るターン数")
+	assert.InDelta(t, 2000.0*consts.Minute/3, SleepTurnsToFullRecover(DefaultParams(loadTestMaster(t))), 1, "満タンから睡眠で回復し切るターン数")
 }
 
 func TestBaselineSnapshot_探索収入(t *testing.T) {
@@ -97,7 +97,7 @@ func TestBaselineSnapshot_探索収入(t *testing.T) {
 	ruins, err := raw.GetDungeon(master, BaselineDungeon)
 	require.NoError(t, err)
 	assert.Equal(t, 1600.0, ExpectedRunLootIncome(master, ruins, 5), "廃墟5層探索の店売り期待収入")
-	assert.InDelta(t, 75.0, CostOfLivingPerDay(master, DefaultParams(master)), 2, "1日の食費。最安食料(ダミー携行食)で満腹度減耗を賄う")
+	assert.InDelta(t, 72.0, CostOfLivingPerDay(master, DefaultParams(master)), 2, "1日の食費。最安食料(ダミー携行食)で満腹度減耗を賄う")
 }
 
 func TestBaselineSnapshot_進行カーブ(t *testing.T) {

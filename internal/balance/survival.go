@@ -55,9 +55,9 @@ func SleepTimeFraction(p Params) float64 {
 	return p.FatigueGainPerTurn / (p.FatigueGainPerTurn + p.FatigueRecoverPerTurn)
 }
 
-// TurnsToHypothermia は実効温度で低体温が始まるまでのターン数を返す。実効温度は周囲温度に断熱を足した値。
+// MinutesToHypothermia は実効温度で低体温が始まるまでのゲーム内の分を返す。実効温度は周囲温度に断熱を足した値。
 // rate は温まる向きが正・冷える向きが負で、冷えない適温 rate>=0 では低体温に至らず 0 を返す。
-func TurnsToHypothermia(effectiveTemp int) float64 {
+func MinutesToHypothermia(effectiveTemp int) float64 {
 	rate := systems.CalcBodyTempRate(effectiveTemp)
 	if rate >= 0 {
 		return 0

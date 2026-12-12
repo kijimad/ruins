@@ -3,29 +3,30 @@ package balance
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestDaysUntilHungerEmpty_手計算と一致(t *testing.T) {
 	t.Parallel()
-	// 満腹500、減耗1/3/ターン、1500ターン/日 → 500 / (1/3) / 1500 = 1.0 日。
-	assert.InDelta(t, 1.0, DaysUntilHungerEmpty(DefaultParams(loadTestMaster(t))), 1e-9)
+	// 満腹500、満腹度1は3分で減り、1日は1440分 → 500×3/1440 ≒ 1.04 日。
+	assert.InDelta(t, 500.0*3/1440, DaysUntilHungerEmpty(DefaultParams(loadTestMaster(t))), 1e-9)
 }
 
 func TestDaysUntilStarving_手計算と一致(t *testing.T) {
 	t.Parallel()
-	// 33%を割るまでに失う量は 500×0.67=335。335 / (1/3) / 1500 = 0.67 日。
-	assert.InDelta(t, 0.67, DaysUntilStarving(DefaultParams(loadTestMaster(t))), 0.01)
+	// 33%を割るまでに失う量は 500×0.67=335。335×3/1440 ≒ 0.70 日。
+	assert.InDelta(t, 0.70, DaysUntilStarving(DefaultParams(loadTestMaster(t))), 0.01)
 }
 
-func TestTurnsToHypothermia_温度帯ごとに一致(t *testing.T) {
+func TestMinutesToHypothermia_温度帯ごとに一致(t *testing.T) {
 	t.Parallel()
-	// 低体温帯2.0 / |冷却率|。冷却率は適温12℃を下回った1℃ごとに0.002。
-	// 0℃は0.024で約83ターン、10℃は0.004で500ターン、適温は冷えないので0。
-	assert.InDelta(t, 2.0/0.124, TurnsToHypothermia(-50), 1e-9)
-	assert.InDelta(t, 2.0/0.024, TurnsToHypothermia(0), 1e-9)
-	assert.InDelta(t, 500, TurnsToHypothermia(10), 1e-9)
-	assert.Equal(t, 0.0, TurnsToHypothermia(12))
+	// 低体温帯2.0 / |1分の冷却率|。冷却率は適温12℃を下回った1℃ごとに0.002。
+	// 0℃は0.024で約83分、10℃は0.004で500分、適温は冷えないので0。
+	assert.InDelta(t, 2.0/0.124, MinutesToHypothermia(-50), 1e-9)
+	assert.InDelta(t, 2.0/0.024, MinutesToHypothermia(0), 1e-9)
+	assert.InDelta(t, 500, MinutesToHypothermia(10), 1e-9)
+	assert.Equal(t, 0.0, MinutesToHypothermia(12))
 }
 
 func TestHPDrainPerTurnAtBlood_崖と段階(t *testing.T) {
@@ -40,16 +41,16 @@ func TestHPDrainPerTurnAtBlood_崖と段階(t *testing.T) {
 
 func TestDaysUntilTired_手計算と一致(t *testing.T) {
 	t.Parallel()
-	// 疲労0.5 × 最大2000 / 1per turn / 1500per日 = 0.666...日
-	assert.InDelta(t, 0.667, DaysUntilTired(DefaultParams(loadTestMaster(t))), 0.01)
-	// 過労 0.8 × 2000 / 1 / 1500 = 1.066...日
-	assert.InDelta(t, 1.067, DaysUntilExhausted(DefaultParams(loadTestMaster(t))), 0.01)
+	// 疲労の上限は2000分ぶんのターン数で、1ターンに1溜まる。疲労0.5 × 2000分 / 1440分 ≒ 0.69日
+	assert.InDelta(t, 0.694, DaysUntilTired(DefaultParams(loadTestMaster(t))), 0.01)
+	// 過労 0.8 × 2000 / 1440 ≒ 1.11日
+	assert.InDelta(t, 1.111, DaysUntilExhausted(DefaultParams(loadTestMaster(t))), 0.01)
 }
 
 func TestSleepTurnsToFullRecover_手計算と一致(t *testing.T) {
 	t.Parallel()
-	// 最大2000 / 回復3per turn = 666.6...ターン。ゲームは整数回復で実際は切り上げ667ターン。
-	assert.InDelta(t, 666.667, SleepTurnsToFullRecover(DefaultParams(loadTestMaster(t))), 0.01)
+	// 疲労の上限 2000分ぶんのターン数 / 回復3per turn。ゲームは整数回復で実際は切り上げる。
+	assert.InDelta(t, 2000.0*consts.Minute/3, SleepTurnsToFullRecover(DefaultParams(loadTestMaster(t))), 0.01)
 }
 
 func TestSleepTimeFraction_手計算と一致(t *testing.T) {

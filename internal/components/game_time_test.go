@@ -29,18 +29,18 @@ func TestGameTime_GetTimeOfDay(t *testing.T) {
 		expected   TimeOfDay
 	}{
 		{"経過0は夜明け", 0, TimeDawn},
-		{"経過249は夜明け", 249, TimeDawn},
-		{"経過250は朝", 250, TimeMorning},
-		{"経過499は朝", 499, TimeMorning},
-		{"経過500は昼", 500, TimeDay},
-		{"経過749は昼", 749, TimeDay},
-		{"経過750は夕", 750, TimeEvening},
-		{"経過999は夕", 999, TimeEvening},
-		{"経過1000は夜", 1000, TimeNight},
-		{"経過1249は夜", 1249, TimeNight},
-		{"経過1250は深夜", 1250, TimeMidnight},
-		{"経過1499は深夜", 1499, TimeMidnight},
-		{"経過1500は夜明け（2日目）", 1500, TimeDawn},
+		{"夜明けの終わり", StartTurnAt(1, TimeMorning) - 1, TimeDawn},
+		{"朝の始まり", StartTurnAt(1, TimeMorning), TimeMorning},
+		{"朝の終わり", StartTurnAt(1, TimeDay) - 1, TimeMorning},
+		{"昼の始まり", StartTurnAt(1, TimeDay), TimeDay},
+		{"昼の終わり", StartTurnAt(1, TimeEvening) - 1, TimeDay},
+		{"夕の始まり", StartTurnAt(1, TimeEvening), TimeEvening},
+		{"夕の終わり", StartTurnAt(1, TimeNight) - 1, TimeEvening},
+		{"夜の始まり", StartTurnAt(1, TimeNight), TimeNight},
+		{"夜の終わり", StartTurnAt(1, TimeMidnight) - 1, TimeNight},
+		{"深夜の始まり", StartTurnAt(1, TimeMidnight), TimeMidnight},
+		{"深夜の終わり", StartTurnAt(2, TimeDawn) - 1, TimeMidnight},
+		{"2日目の夜明け", StartTurnAt(2, TimeDawn), TimeDawn},
 	}
 
 	for _, tt := range tests {
@@ -63,9 +63,9 @@ func TestGameTime_GetDayNumber(t *testing.T) {
 		expected   int
 	}{
 		{"経過0は1日目", 0, 1},
-		{"経過1499は1日目", 1499, 1},
-		{"経過1500は2日目", 1500, 2},
-		{"経過3000は3日目", 3000, 3},
+		{"1日目の終わり", StartTurnAt(2, TimeDawn) - 1, 1},
+		{"2日目の始まり", StartTurnAt(2, TimeDawn), 2},
+		{"3日目の始まり", StartTurnAt(3, TimeDawn), 3},
 	}
 
 	for _, tt := range tests {
@@ -77,11 +77,32 @@ func TestGameTime_GetDayNumber(t *testing.T) {
 	}
 }
 
+func TestStartTurnAt_日と時間帯から経過ターンを求める(t *testing.T) {
+	t.Parallel()
+
+	assert.Equal(t, consts.Turn(0), StartTurnAt(1, TimeDawn), "1日目の夜明けは始まり")
+	assert.Equal(t, TurnsPerDay+4*TurnsPerTimeOfDay, StartTurnAt(2, TimeNight), "2日目の夜は1日と4つの時間帯のあと")
+	assert.Equal(t, StartTurnAt(1, TimeDay)+TurnsPerTimeOfDay/2, MidTurnAt(1, TimeDay), "真ん中は時間帯の半分のあと")
+	assert.Equal(t, TimeNight, (&GameTime{TotalTurns: StartTurnAt(3, TimeNight)}).GetTimeOfDay())
+	assert.Equal(t, 3, (&GameTime{TotalTurns: StartTurnAt(3, TimeNight)}).GetDayNumber())
+}
+
+func TestSeasonStartDay_季節が始まる日を返す(t *testing.T) {
+	t.Parallel()
+
+	// 1年目の春の初日は前のターンが無く切り替わりが立たないので、2年目で確かめる。年をまたぐ春も含む
+	for _, s := range []Season{SeasonSpring, SeasonSummer, SeasonAutumn, SeasonWinter} {
+		gt := &GameTime{TotalTurns: StartTurnAt(SeasonStartDay(s)+daysPerYear, TimeDawn)}
+		assert.Equal(t, s, gt.GetSeason(), "始まる日はその季節")
+		assert.True(t, gt.SeasonJustChanged(), "始まる日に季節が切り替わる")
+	}
+	assert.Equal(t, 25, SeasonStartDay(SeasonWinter))
+}
+
 // TestGameTime_GetSeason は経過日数に対応する季節を確認する。
 func TestGameTime_GetSeason(t *testing.T) {
 	t.Parallel()
 
-	const turnsPerDay consts.Turn = 1500
 	tests := []struct {
 		name     string
 		day      int
@@ -119,9 +140,9 @@ func TestGameTime_GetDaylightLerp(t *testing.T) {
 		wantT      float64
 	}{
 		{"経過0はMidnightとDawnの中間", 0, TimeMidnight, TimeDawn, 0.5},
-		{"Dawn中心のt=125はDawnからMorningへの起点", 125, TimeDawn, TimeMorning, 0},
-		{"DawnとMorningの区切り250はその中間", 250, TimeDawn, TimeMorning, 0.5},
-		{"Morning中心の375はMorningからDayへの起点", 375, TimeMorning, TimeDay, 0},
+		{"Dawnの中心はDawnからMorningへの起点", MidTurnAt(1, TimeDawn), TimeDawn, TimeMorning, 0},
+		{"DawnとMorningの区切りはその中間", StartTurnAt(1, TimeMorning), TimeDawn, TimeMorning, 0.5},
+		{"Morningの中心はMorningからDayへの起点", MidTurnAt(1, TimeMorning), TimeMorning, TimeDay, 0},
 	}
 
 	for _, tt := range tests {
@@ -157,10 +178,10 @@ func TestGameTime_AdvanceToNextTimeOfDay(t *testing.T) {
 		start     consts.Turn
 		wantTurns consts.Turn
 	}{
-		{"区切りの途中から次の区切りへ", 100, 250},
-		{"区切りちょうどから次の区切りへ", 250, 500},
-		{"区切りの途中から次の区切りへ2", 800, 1000},
-		{"日をまたぐ区切りへ", 1300, 1500},
+		{"区切りの途中から次の区切りへ", MidTurnAt(1, TimeDawn), StartTurnAt(1, TimeMorning)},
+		{"区切りちょうどから次の区切りへ", StartTurnAt(1, TimeMorning), StartTurnAt(1, TimeDay)},
+		{"区切りの途中から次の区切りへ2", StartTurnAt(1, TimeEvening) + 1, StartTurnAt(1, TimeNight)},
+		{"日をまたぐ区切りへ", StartTurnAt(2, TimeDawn) - 1, StartTurnAt(2, TimeDawn)},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -210,9 +231,9 @@ func TestGameTime_AdvanceToNextSeason_季節を1つ進める(t *testing.T) {
 func TestGameTime_AdvanceToNextSeason_周期途中から呼んでも1つ進む(t *testing.T) {
 	t.Parallel()
 
-	// 経過6000は春の周期 [0,12000) の途中（5日目）
-	gt := &GameTime{TotalTurns: 6000}
-	require.Equal(t, SeasonSpring, gt.GetSeason(), "前提: 6000は春")
+	// 春の周期の途中
+	gt := &GameTime{TotalTurns: turnsPerSeason / 2}
+	require.Equal(t, SeasonSpring, gt.GetSeason(), "前提: 春")
 
 	gt.AdvanceToNextSeason()
 	assert.Equal(t, SeasonSummer, gt.GetSeason(), "1度で次の季節へ進む")
@@ -221,16 +242,16 @@ func TestGameTime_AdvanceToNextSeason_周期途中から呼んでも1つ進む(t
 func TestGameTime_SeasonJustChanged(t *testing.T) {
 	t.Parallel()
 
-	// 春から夏へ切り替わるのは経過ターン12000。ここで GetDayNumber が8日目から9日目へ繰り上がる
+	// 春から夏へ切り替わるのは turnsPerSeason。ここで GetDayNumber が8日目から9日目へ繰り上がる
 	tests := []struct {
 		name  string
 		turns consts.Turn
 		want  bool
 	}{
 		{"開始ターンは変化なし", 0, false},
-		{"季節が切り替わるターン", 12000, true},
-		{"切り替わりの直前は変化なし", 11999, false},
-		{"切り替わりの次は変化なし", 12001, false},
+		{"季節が切り替わるターン", turnsPerSeason, true},
+		{"切り替わりの直前は変化なし", turnsPerSeason - 1, false},
+		{"切り替わりの次は変化なし", turnsPerSeason + 1, false},
 	}
 
 	for _, tt := range tests {
@@ -252,9 +273,9 @@ func TestGameTime_TimeOfDayJustChanged(t *testing.T) {
 		wantChanged bool
 	}{
 		{"開始ターンは変化なし", 0, TimeDawn, false},
-		{"朝へ入るターン", 250, TimeMorning, true},
-		{"昼へ入るターン", 500, TimeDay, true},
-		{"時間帯の途中は変化なし", 501, TimeDay, false},
+		{"朝へ入るターン", StartTurnAt(1, TimeMorning), TimeMorning, true},
+		{"昼へ入るターン", StartTurnAt(1, TimeDay), TimeDay, true},
+		{"時間帯の途中は変化なし", StartTurnAt(1, TimeDay) + 1, TimeDay, false},
 	}
 
 	for _, tt := range tests {

@@ -2,14 +2,15 @@ package systems
 
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
 
 const (
-	// healthRegenIntervalTurns ターンに一度だけ回復する。毎ターンだと全快が速すぎるため間引く。
-	healthRegenIntervalTurns = 5
+	// healthRegenIntervalTurns ターンに一度だけ回復する。5分に一度で、毎ターンだと全快が速すぎるため間引く。
+	healthRegenIntervalTurns = 5 * consts.Minute
 	// healthRegenPerInterval は回復ターンに足す基準 HP。Metabolism を掛け、代謝100%未満は0で回復しない。
 	healthRegenPerInterval = 1
 )
@@ -24,7 +25,7 @@ func (sys *HealthRegenSystem) String() string {
 
 // Update は healthRegenIntervalTurns ターンに一度、生存エンティティの HP を代謝ぶん回復させる。数値は出さず直接足す。
 func (sys *HealthRegenSystem) Update(world w.World) error {
-	if int(query.GetTurnState(world).TurnNumber)%healthRegenIntervalTurns != 0 {
+	if query.GetGameTime(world).TotalTurns%healthRegenIntervalTurns != 0 {
 		return nil
 	}
 

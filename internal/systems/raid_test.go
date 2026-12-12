@@ -20,7 +20,7 @@ import (
 )
 
 // spawnerAppearTurn は5日目の夜明けの経過ターン
-const spawnerAppearTurn = 4 * gc.TurnsPerDay
+var spawnerAppearTurn = gc.StartTurnAt(5, gc.TimeDawn)
 
 func TestRaidSystem_次の襲撃のターンちょうどに巣の範囲の敵を襲撃に出し寝ているプレイヤーを起こす(t *testing.T) {
 	t.Parallel()
@@ -176,7 +176,7 @@ func TestRaidSystem_襲撃の日の夜明けにスポナーがあれば予告す
 	world := testutil.InitTestWorld(t)
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
-	raidDawn := 6 * gc.TurnsPerDay
+	raidDawn := gc.StartTurnAt(7, gc.TimeDawn)
 
 	query.GetGameTime(world).TotalTurns = raidDawn
 	require.NoError(t, (&RaidSystem{}).Update(world))
@@ -204,7 +204,7 @@ func TestRaidSystem_地上にいなければ何もしない(t *testing.T) {
 	enemy, err := lifecycle.SpawnNestEnemy(world, spawner, consts.Coord[consts.Tile]{X: 12, Y: 10}, "stray_dog")
 	require.NoError(t, err)
 
-	query.GetGameTime(world).TotalTurns = 6 * gc.TurnsPerDay
+	query.GetGameTime(world).TotalTurns = gc.StartTurnAt(7, gc.TimeDawn)
 	require.NoError(t, (&RaidSystem{}).Update(world))
 	query.GetGameTime(world).TotalTurns = query.FirstRaidTurn(spawnerAppearTurn)
 	require.NoError(t, (&RaidSystem{}).Update(world))
@@ -233,7 +233,7 @@ func TestRaidSystem_夜が明けても襲撃に出た敵は襲撃の動きのま
 	query.GetGameTime(world).TotalTurns = query.FirstRaidTurn(spawnerAppearTurn)
 	require.NoError(t, (&RaidSystem{}).Update(world))
 
-	query.GetGameTime(world).TotalTurns = 7 * gc.TurnsPerDay
+	query.GetGameTime(world).TotalTurns = gc.StartTurnAt(8, gc.TimeDawn)
 	require.NoError(t, (&RaidSystem{}).Update(world))
 
 	assert.Equal(t, rawschema.Converge, world.Components.SoloAI.Get(enemy).Movement)

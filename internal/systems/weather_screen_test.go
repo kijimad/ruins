@@ -245,7 +245,7 @@ func TestWeatherLight(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		gt := query.GetGameTime(world)
-		gt.TotalTurns = 625
+		gt.TotalTurns = gc.MidTurnAt(1, gc.TimeDay)
 		defs := world.Resources.CalendarDefs
 		want := scaleCol(overworldAmbientColor(defs, gt), overworldDaylight(defs, gt))
 		require.Greater(t, want[0], minFallLight, "昼の明るさは下限より明るい")
@@ -255,7 +255,7 @@ func TestWeatherLight(t *testing.T) {
 	t.Run("真夜中は下限まで明るくする", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		query.GetGameTime(world).TotalTurns = 1375
+		query.GetGameTime(world).TotalTurns = gc.MidTurnAt(1, gc.TimeMidnight)
 		assert.Equal(t, [3]float64{minFallLight, minFallLight, minFallLight}, weatherLight(world))
 	})
 }
