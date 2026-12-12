@@ -1,6 +1,6 @@
 #!/bin/bash
 # Claude Code の PostToolUse hook。Bash で gh pr create が PR を作ったら、そのブランチを作ったセッションに結び付ける。
-# 結び付けは git config の branch.<name>.claudeSession に置き、Stop hook の hook-pr-loop.sh が読む。
+# 結び付けは git config の branch.<name>.claudeSession に置き、Stop hook の pr-loop.sh が読む。
 set -u
 set -o pipefail
 

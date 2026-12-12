@@ -22,7 +22,7 @@ description: 指摘ごとに対応するか判断し、対応した項目と対�
 
 ## 問題が無くなるまで回す
 
-PR を作ると `scripts/hook-pr-created.sh` がブランチをセッションに結び付け、`scripts/hook-pr-loop.sh` の Stop hook が、衝突・未処理のレビュー・落ちた CI・終わっていない CI のどれかが残る間は終わらせずに理由を返す。返された理由に従って続ける。
+PR を作ると `scripts/claude-hooks/pr-created.sh` がブランチをセッションに結び付け、`scripts/claude-hooks/pr-loop.sh` の Stop hook が、衝突・未処理のレビュー・落ちた CI・終わっていない CI のどれかが残る間は終わらせずに理由を返す。返された理由に従って続ける。
 
 - PR を作ったら、または対応を頼まれたら、レビューの指摘が無くなって CI が通るまで次を繰り返す。レビュー対応のための push はしてよい。
   1. push した head のコミットに対する claude-code-review の実行を待ち、最新のレビューを読む。前のコミットへのレビューと取り違えないよう、実行を head の SHA で選ぶ。
