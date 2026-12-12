@@ -54,7 +54,7 @@ func TestFogOf_地上では日照の色で天候の視界の端に霧をかけ�
 			query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 			query.EnsureSeamlessBand(world)
 			query.GetWeather(world).Current = tc.weather
-			query.GetGameTime(world).TotalTurns = 625
+			query.GetGameTime(world).TotalTurns = gc.TurnsPerTimeOfDay * 5 / 2
 			day := world.Resources.CalendarDefs.TimesOfDay[gc.TimeDay]
 
 			fog, err := (&Render3DSystem{UseFOV: true}).fogOf(world)
@@ -201,7 +201,7 @@ func TestBuildScene_霧の床の輪と筒は並べ替えず先頭に残す(t *te
 	require.NoError(t, err)
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	query.EnsureSeamlessBand(world)
-	query.GetGameTime(world).TotalTurns = 625
+	query.GetGameTime(world).TotalTurns = gc.TurnsPerTimeOfDay * 5 / 2
 	visible := map[gc.GridElement]bool{}
 	for dy := consts.Tile(-40); dy <= 40; dy++ {
 		for dx := consts.Tile(-40); dx <= 40; dx++ {

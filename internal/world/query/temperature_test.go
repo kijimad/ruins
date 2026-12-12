@@ -122,7 +122,7 @@ func TestAmbientTemperatureAt_オーバーワールドは季節の世界温度�
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	// 25日目の昼。冬の底 -30 に昼補正 +10
-	query.GetGameTime(world).TotalTurns = 24*1500 + 500
+	query.GetGameTime(world).TotalTurns = 24*gc.TurnsPerDay + 2*gc.TurnsPerTimeOfDay
 	// 帯データの有無が屋外判定を兼ねる。オーバーワールドにして帯を付ける
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	query.EnsureSeamlessBand(world)
@@ -155,7 +155,7 @@ func TestAmbientAt_Dungeon未設定なら気温を見ない(t *testing.T) {
 func TestAmbientAt_立つ所の環境と気温を返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	query.GetGameTime(world).TotalTurns = 24*1500 + 500
+	query.GetGameTime(world).TotalTurns = 24*gc.TurnsPerDay + 2*gc.TurnsPerTimeOfDay
 	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage(coldDungeonName, 1)
 	tile := world.ECS.NewEntity()
 	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
@@ -170,7 +170,7 @@ func TestAmbientAt_立つ所の環境と気温を返す(t *testing.T) {
 func TestAmbientTemperatureAt_屋外はステージ定義が無くても世界温度を返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	query.GetGameTime(world).TotalTurns = 24*1500 + 500
+	query.GetGameTime(world).TotalTurns = 24*gc.TurnsPerDay + 2*gc.TurnsPerTimeOfDay
 	query.GetDungeon(world).CurrentStage = gc.StageKey{Name: "未登録の屋外"}
 	query.EnsureSeamlessBand(world)
 
@@ -182,7 +182,7 @@ func TestAmbientTemperatureAt_屋外はステージ定義が無くても世界�
 func TestAmbientTemperatureAt_ダンジョンの囲われたタイルは世界温度を緩和して受ける(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	query.GetGameTime(world).TotalTurns = 24*1500 + 500
+	query.GetGameTime(world).TotalTurns = 24*gc.TurnsPerDay + 2*gc.TurnsPerTimeOfDay
 	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage(coldDungeonName, 1)
 
 	tile := world.ECS.NewEntity()
@@ -197,7 +197,7 @@ func TestAmbientTemperatureAt_ダンジョンの囲われたタイルは世界�
 func TestAmbientTemperatureAt_ダンジョンの囲われていないタイルは世界温度をそのまま受ける(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	query.GetGameTime(world).TotalTurns = 24*1500 + 500
+	query.GetGameTime(world).TotalTurns = 24*gc.TurnsPerDay + 2*gc.TurnsPerTimeOfDay
 	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage(coldDungeonName, 1)
 
 	temp, err := query.AmbientTemperatureAt(world, 0, 0)
@@ -208,7 +208,7 @@ func TestAmbientTemperatureAt_ダンジョンの囲われていないタイル�
 func TestAmbientTemperatureAt_オーバーワールドの屋内タイルは世界温度を緩和して受ける(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	query.GetGameTime(world).TotalTurns = 24*1500 + 500
+	query.GetGameTime(world).TotalTurns = 24*gc.TurnsPerDay + 2*gc.TurnsPerTimeOfDay
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	query.EnsureSeamlessBand(world)
 
@@ -240,7 +240,7 @@ func TestAmbientTemperatureAt_温暖時も屋内は屋外より寒くならな�
 func TestAmbientTemperatureAt_熱源は環境気温を押し上げる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	query.GetGameTime(world).TotalTurns = 24*1500 + 500
+	query.GetGameTime(world).TotalTurns = 24*gc.TurnsPerDay + 2*gc.TurnsPerTimeOfDay
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	query.EnsureSeamlessBand(world)
 
@@ -256,7 +256,7 @@ func TestAmbientTemperatureAt_熱源は環境気温を押し上げる(t *testing
 func TestAmbientTemperatureAt_半屋外タイルは世界温度を中間の強さで受ける(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	query.GetGameTime(world).TotalTurns = 24*1500 + 500
+	query.GetGameTime(world).TotalTurns = 24*gc.TurnsPerDay + 2*gc.TurnsPerTimeOfDay
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	query.EnsureSeamlessBand(world)
 
@@ -271,7 +271,7 @@ func TestAmbientTemperatureAt_半屋外タイルは世界温度を中間の強�
 
 func TestAmbientTemperatureAt_冬の屋内は屋外より暖かい(t *testing.T) {
 	t.Parallel()
-	const winterNoon consts.Turn = 24*1500 + 500
+	const winterNoon consts.Turn = 24*gc.TurnsPerDay + 2*gc.TurnsPerTimeOfDay
 
 	outdoor := func() int {
 		world := testutil.InitTestWorld(t)
@@ -357,7 +357,7 @@ func TestClimateTemperatureAt_時間帯を含まないその日の平均気温�
 		wantAmbient  int
 		wantFraction float64
 	}{
-		{"冬の昼は昼の補正を除いた冬の底で全面に雪が積もる", 24*1500 + 500, -30, -20, 1},
+		{"冬の昼は昼の補正を除いた冬の底で全面に雪が積もる", 24*gc.TurnsPerDay + 2*gc.TurnsPerTimeOfDay, -30, -20, 1},
 		{"春の始まりは雪が積もらない", 0, 5, 5, 0},
 	}
 	for _, tt := range tests {

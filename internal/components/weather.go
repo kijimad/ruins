@@ -12,7 +12,7 @@ type Weather struct {
 
 // InitialWeatherSpellTurns は run 開始の天候スペルの長さ。開始の天候をこの長さだけ続けてから遷移を
 // 始める。turn0 で即ロールすると開始直後に吹雪や寒波を引きうるので、固定長で立ち上げる。
-const InitialWeatherSpellTurns consts.Turn = 2500
+const InitialWeatherSpellTurns consts.Turn = 5000
 
 // WeatherKind は天候の種類。降水の重さと表示の順で並べる。効果と寒さの厳しさは WeatherDefs が持つ。
 // 並び順は query の stickiness の距離計算に効くので、種を足すときは並びの影響に注意する。

@@ -8,13 +8,13 @@ import (
 
 func TestDaysUntilHungerEmpty_手計算と一致(t *testing.T) {
 	t.Parallel()
-	// 満腹500、減耗1/3/ターン、1500ターン/日 → 500 / (1/3) / 1500 = 1.0 日。
+	// 満腹500、減耗1/6/ターン、3000ターン/日 → 500 / (1/6) / 3000 = 1.0 日。
 	assert.InDelta(t, 1.0, DaysUntilHungerEmpty(DefaultParams(loadTestMaster(t))), 1e-9)
 }
 
 func TestDaysUntilStarving_手計算と一致(t *testing.T) {
 	t.Parallel()
-	// 33%を割るまでに失う量は 500×0.67=335。335 / (1/3) / 1500 = 0.67 日。
+	// 33%を割るまでに失う量は 500×0.67=335。335 / (1/6) / 3000 = 0.67 日。
 	assert.InDelta(t, 0.67, DaysUntilStarving(DefaultParams(loadTestMaster(t))), 0.01)
 }
 
@@ -40,16 +40,16 @@ func TestHPDrainPerTurnAtBlood_崖と段階(t *testing.T) {
 
 func TestDaysUntilTired_手計算と一致(t *testing.T) {
 	t.Parallel()
-	// 疲労0.5 × 最大2000 / 1per turn / 1500per日 = 0.666...日
+	// 疲労0.5 × 最大4000 / 1per turn / 3000per日 = 0.666...日
 	assert.InDelta(t, 0.667, DaysUntilTired(DefaultParams(loadTestMaster(t))), 0.01)
-	// 過労 0.8 × 2000 / 1 / 1500 = 1.066...日
+	// 過労 0.8 × 4000 / 1 / 3000 = 1.066...日
 	assert.InDelta(t, 1.067, DaysUntilExhausted(DefaultParams(loadTestMaster(t))), 0.01)
 }
 
 func TestSleepTurnsToFullRecover_手計算と一致(t *testing.T) {
 	t.Parallel()
-	// 最大2000 / 回復3per turn = 666.6...ターン。ゲームは整数回復で実際は切り上げ667ターン。
-	assert.InDelta(t, 666.667, SleepTurnsToFullRecover(DefaultParams(loadTestMaster(t))), 0.01)
+	// 最大4000 / 回復3per turn = 1333.3...ターン。ゲームは整数回復で実際は切り上げ1334ターン。
+	assert.InDelta(t, 1333.333, SleepTurnsToFullRecover(DefaultParams(loadTestMaster(t))), 0.01)
 }
 
 func TestSleepTimeFraction_手計算と一致(t *testing.T) {

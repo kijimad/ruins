@@ -4,7 +4,7 @@ import "github.com/kijimaD/ruins/internal/rawschema"
 
 const (
 	// DefaultMaxFatigue はデフォルトの最大疲労。起床中は毎ターン FatigueGainPerTurn 増える
-	DefaultMaxFatigue = 2000
+	DefaultMaxFatigue = 4000
 	// FatigueGainPerTurn は起床している間に毎ターン蓄積する疲労
 	FatigueGainPerTurn = 1
 )

@@ -14,7 +14,7 @@ const spawnerEveryDays = 5
 const spawnerFirstRaidDays = 2
 
 // raidStartTurn は襲撃の日の中のターン。夜の始まり
-const raidStartTurn consts.Turn = 1000
+const raidStartTurn = consts.Turn(gc.TimeNight) * gc.TurnsPerTimeOfDay
 
 // SpawnerRaidEvery はスポナーが2回目からの襲撃に来る間隔のターン数
 const SpawnerRaidEvery = consts.Turn(spawnerEveryDays) * gc.TurnsPerDay

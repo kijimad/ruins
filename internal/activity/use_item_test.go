@@ -416,13 +416,13 @@ func TestConsumeBehavior_applyNutrition_鮮度で栄養が変わる(t *testing.T
 
 	tests := []struct {
 		name        string
-		now         consts.Turn // 生成は TotalTurns=0。bread の StageLength は 1500
+		now         consts.Turn // 生成は TotalTurns=0。bread の StageLength は 3000
 		startHunger int
 		wantHunger  int
 	}{
 		{"新鮮は満額", 0, 250, 280},       // +30
-		{"劣化は半減", 1500, 250, 265},    // +15
-		{"腐敗は3割の栄養", 3000, 250, 259}, // +9
+		{"劣化は半減", 3000, 250, 265},    // +15
+		{"腐敗は3割の栄養", 6000, 250, 259}, // +9
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -451,7 +451,7 @@ func TestConsumeBehavior_applyNutrition_鮮度で減っても最低1は与える
 	world := testutil.InitTestWorld(t)
 	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
 	require.NoError(t, err)
-	query.GetGameTime(world).TotalTurns = 3000 // 腐敗
+	query.GetGameTime(world).TotalTurns = 6000 // 腐敗
 
 	actor := world.ECS.NewEntity()
 	hunger := gc.NewHunger()
@@ -482,7 +482,7 @@ func TestConsumeBehavior_applyNutrition_腐敗食は食中毒を起こしうる(
 			world := testutil.InitTestWorld(t)
 			bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
 			require.NoError(t, err)
-			query.GetGameTime(world).TotalTurns = 3000 // 腐敗
+			query.GetGameTime(world).TotalTurns = 6000 // 腐敗
 			world.Resources.Config.RNG = rand.New(rand.NewPCG(tt.seed, 0))
 
 			// Player を付けないのでログ経路を避けつつ、HealthStatus で発症先を用意する
@@ -508,12 +508,12 @@ func TestConsumeBehavior_食べたログに鮮度が出る(t *testing.T) {
 
 	tests := []struct {
 		name string
-		now  consts.Turn // 生成は TotalTurns=0。bread の StageLength は 1500
+		now  consts.Turn // 生成は TotalTurns=0。bread の StageLength は 3000
 		want string
 	}{
 		{"新鮮", 0, "fresh"},
-		{"劣化", 1500, "old"},
-		{"腐敗", 3000, "spoiled"},
+		{"劣化", 3000, "old"},
+		{"腐敗", 6000, "spoiled"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
