@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
@@ -110,7 +111,7 @@ func (st *CubeFacilityMenuState) moveCursor(world w.World, dx consts.Tile, dy co
 }
 
 // selectCell はカーソルのマスを決定する。操縦盤を移しているなら空きへ移す。そうでなければ、空きなら設備を置くか
-// 枠を外すかを選び、操縦盤なら移し始め、他の設備なら撤去し、車体の外の隣なら枠を置き足す
+// 枠を外すかを選び、操縦盤なら移し始め、他の設備なら点け消しするか外すかを選び、車体の外の隣なら枠を置き足す
 func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.World], error) {
 	base := world.Components.GridElement.Get(st.cube).Coord
 	coord := base.Add(st.cursor)
@@ -152,7 +153,10 @@ func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.Worl
 			st.moving = facility
 			return st.ConsumeTransition(), nil
 		}
-		return st.remove(world, facility)
+		return es.Transition[w.World]{
+			Type:          es.TransPush,
+			NewStateFuncs: []es.StateFactory[w.World]{newCubeFacilityCellMenuState(facility)},
+		}, nil
 	case hud.FacilityCellBlocked, hud.FacilityCellOutside:
 	}
 	return st.ConsumeTransition(), nil
@@ -188,22 +192,59 @@ func newCubeTileMenuState(cube ecs.Entity, coord consts.Coord[consts.Tile]) es.S
 	}
 }
 
-// remove はマスの判定で引いた設備 prop を撤去してアイテムへ戻す。中身が残る収納など撤去できない場合はログを出す
-func (st *CubeFacilityMenuState) remove(world w.World, prop ecs.Entity) (es.Transition[w.World], error) {
+// newCubeFacilityCellMenuState は車体の設備のマスで、点け消しするか外すかを選ぶメニューを開くファクトリを返す
+func newCubeFacilityCellMenuState(facility ecs.Entity) es.StateFactory[w.World] {
+	return func() (es.State[w.World], error) {
+		return NewChoiceMenu(func(world w.World) (string, []Choice) {
+			var choices []Choice
+			if world.Components.Switch.Has(facility) {
+				label := query.T(world, "Switch on")
+				if query.IsSwitchedOn(world, facility) {
+					label = query.T(world, "Switch off")
+				}
+				choices = append(choices, Choice{Label: label, Run: func(world w.World) (es.Transition[w.World], error) {
+					player, err := query.GetPlayerEntity(world)
+					if err != nil {
+						return es.Transition[w.World]{}, err
+					}
+					if _, err := activity.Execute(activity.NewToggleActivity(facility), player, world); err != nil {
+						return es.Transition[w.World]{}, err
+					}
+					return es.Transition[w.World]{Type: es.TransPop}, nil
+				}})
+			}
+			choices = append(choices,
+				Choice{Label: query.T(world, "Remove facility"), Run: func(world w.World) (es.Transition[w.World], error) {
+					if err := removeFacility(world, facility); err != nil {
+						return es.Transition[w.World]{}, err
+					}
+					return es.Transition[w.World]{Type: es.TransPop}, nil
+				}},
+				Choice{Label: query.T(world, "Close"), Run: func(_ w.World) (es.Transition[w.World], error) {
+					return es.Transition[w.World]{Type: es.TransPop}, nil
+				}},
+			)
+			return query.GetEntityName(facility, world), choices
+		}), nil
+	}
+}
+
+// removeFacility は設備 prop を撤去してアイテムへ戻す。中身が残る収納など撤去できない場合はログを出す
+func removeFacility(world w.World, prop ecs.Entity) error {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
-		return es.Transition[w.World]{}, err
+		return err
 	}
 	// 操縦盤は移す枝へ分け、枠はマスの判定が設備として返さないので、ここへ来る設備で戻せないのは中身の残る収納だけ
 	if err := lifecycle.RemoveFacility(world, prop, player); err != nil {
 		if !errors.Is(err, lifecycle.ErrFacilityNotEmpty) {
-			return es.Transition[w.World]{}, err
+			return err
 		}
 		gamelog.New(query.GetGameLog(world)).
 			Markup(query.T(world, "Cannot remove: empty its contents first.")).
 			Log()
 	}
-	return st.ConsumeTransition(), nil
+	return nil
 }
 
 // cellKindAt は coord のマスの見た目種別と、Used のとき装着されている設備を返す。装着でない prop や壁は障害物。

@@ -4,7 +4,9 @@ import (
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -60,4 +62,25 @@ func TestToggleBehavior_尽きた物を点けると燃料が切れていると�
 	require.Len(t, entries, 2)
 	assert.Equal(t, query.T(world, "You switched on %s.", "Lamp"), entries[0].Text())
 	assert.Equal(t, query.T(world, "%s has no fuel.", "Lamp"), entries[1].Text())
+}
+
+func TestToggleBehavior_車体に置いた設備は点け消しでき持ち物の中では点けられない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
+	placed, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.PlaceFacility(world, cube, placed, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	require.NoError(t, err)
+	carried, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
+	require.NoError(t, err)
+
+	tb := &ToggleBehavior{}
+	require.Error(t, tb.Validate(NewToggleActivity(carried), player, world), "持ち物の設備は点けられない")
+	_, err = Execute(NewToggleActivity(placed), player, world)
+	require.NoError(t, err)
+	assert.True(t, query.IsSwitchedOn(world, placed), "車体に置いた設備は点けられる")
 }

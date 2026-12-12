@@ -204,12 +204,9 @@ func TestCubeFacilitySelect_Fetchはプレイヤー不在でエラー(t *testing
 	require.Error(t, err, "プレイヤー不在は握りつぶさず error")
 }
 
-func TestCubeFacilityMenu_selectCellの設備マスは撤去する(t *testing.T) {
+func TestCubeFacilityMenu_selectCellの設備マスは点け消しするか外すかを選ぶ(t *testing.T) {
 	t.Parallel()
 	world, st, cube := parkedFacilityState(t)
-	player, err := query.GetPlayerEntity(world)
-	require.NoError(t, err)
-
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	coord := world.Components.GridElement.Get(cube).Add(consts.Coord[consts.Tile]{X: -1, Y: 1})
@@ -217,10 +214,88 @@ func TestCubeFacilityMenu_selectCellの設備マスは撤去する(t *testing.T)
 	require.NoError(t, err)
 	st.cursor = consts.Coord[consts.Tile]{X: -1, Y: 1}
 
-	_, err = st.selectCell(world)
+	trans, err := st.selectCell(world)
 	require.NoError(t, err)
-	assert.True(t, world.Components.LocationInBackpack.Has(item), "設備マスで決定すると撤去してバックパックへ戻す")
-	assert.Equal(t, player, world.Components.LocationInBackpack.Get(item).Owner)
+	assert.Equal(t, es.TransPush, trans.Type)
+}
+
+func TestCubeFacilityCellMenu_スイッチを持つ設備だけ点け消しを出す(t *testing.T) {
+	t.Parallel()
+	world, _, cube := parkedFacilityState(t)
+	place := func(name string, dx consts.Tile) ecs.Entity {
+		item, err := lifecycle.SpawnBackpackItem(world, name, 1)
+		require.NoError(t, err)
+		coord := world.Components.GridElement.Get(cube).Add(consts.Coord[consts.Tile]{X: dx, Y: 1})
+		_, err = lifecycle.PlaceFacility(world, cube, item, coord)
+		require.NoError(t, err)
+		return item
+	}
+	storage := place("deployable_storage", -1)
+	lamp := place("deployable_lamp", -2)
+	choices := func(facility ecs.Entity) []Choice {
+		st, err := newCubeFacilityCellMenuState(facility)()
+		require.NoError(t, err)
+		menu, ok := st.(*ChoiceMenuState)
+		require.True(t, ok)
+		_, cs := menu.provide(world)
+		return cs
+	}
+	labels := func(facility ecs.Entity) []string {
+		cs := choices(facility)
+		out := make([]string, len(cs))
+		for i, c := range cs {
+			out[i] = c.Label
+		}
+		return out
+	}
+
+	storageLabels := labels(storage)
+	off := labels(lamp)
+	world.Components.Switch.Get(lamp).On = true
+	on := labels(lamp)
+
+	assert.Equal(t, [][]string{
+		{query.T(world, "Remove facility"), query.T(world, "Close")},
+		{query.T(world, "Switch on"), query.T(world, "Remove facility"), query.T(world, "Close")},
+		{query.T(world, "Switch off"), query.T(world, "Remove facility"), query.T(world, "Close")},
+	}, [][]string{storageLabels, off, on})
+}
+
+func TestCubeFacilityCellMenu_点けると外す(t *testing.T) {
+	t.Parallel()
+	world, _, cube := parkedFacilityState(t)
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
+	require.NoError(t, err)
+	coord := world.Components.GridElement.Get(cube).Add(consts.Coord[consts.Tile]{X: -1, Y: 1})
+	_, err = lifecycle.PlaceFacility(world, cube, lamp, coord)
+	require.NoError(t, err)
+	choices := func(facility ecs.Entity) []Choice {
+		st, err := newCubeFacilityCellMenuState(facility)()
+		require.NoError(t, err)
+		menu, ok := st.(*ChoiceMenuState)
+		require.True(t, ok)
+		_, cs := menu.provide(world)
+		return cs
+	}
+	run := func(label string) {
+		for _, c := range choices(lamp) {
+			if c.Label == label {
+				_, err := c.Run(world)
+				require.NoError(t, err)
+				return
+			}
+		}
+		require.FailNow(t, "choice not found", label)
+	}
+
+	run(query.T(world, "Switch on"))
+	switchedOn := query.IsSwitchedOn(world, lamp)
+	run(query.T(world, "Remove facility"))
+
+	assert.True(t, switchedOn)
+	assert.Equal(t, player, world.Components.LocationInBackpack.Get(lamp).Owner)
 }
 
 func TestCubeFacilityMenu_車体の隣を選ぶと枠を置き足す(t *testing.T) {

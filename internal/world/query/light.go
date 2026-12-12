@@ -5,13 +5,13 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// LightLit は light が今照らしているかを返す。点いていて、スイッチを持つならオンで、残量が残り、
+// LightLit は light が今照らしているかを返す。点いていて、スイッチが許し、残量が残り、
 // 床か holder の持ち物にあるときに照らす。視界と減らす処理はプレイヤーを holder に渡す
 func LightLit(world w.World, holder, light ecs.Entity) bool {
 	if !world.Components.LightSource.Has(light) || !world.Components.LightSource.Get(light).Enabled {
 		return false
 	}
-	if world.Components.Switch.Has(light) && !IsSwitchedOn(world, light) {
+	if !SwitchAllows(world, light) {
 		return false
 	}
 	if world.Components.Charge.Has(light) && world.Components.Charge.Get(light).Current <= 0 {

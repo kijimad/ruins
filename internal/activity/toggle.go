@@ -12,7 +12,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// ToggleBehavior は持っている物のスイッチを点け消しする行動
+// ToggleBehavior は持っている物か、車体に置いた設備のスイッチを点け消しする行動
 type ToggleBehavior struct{}
 
 // Info はBehaviorの実装
@@ -39,7 +39,7 @@ func NewToggleActivity(target ecs.Entity) *gc.Activity {
 	return comp
 }
 
-// Validate は点け消しする物がスイッチを持ち、actor が持っていることを確かめる
+// Validate は点け消しする物がスイッチを持ち、actor が持っているか車体に置いてあることを確かめる
 func (tb *ToggleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.World) error {
 	p, ok := comp.Params.(*gc.ConsumeParams)
 	if !ok {
@@ -48,8 +48,8 @@ func (tb *ToggleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.
 	if !world.Components.Switch.Has(p.Target) {
 		return fmt.Errorf("item has no switch")
 	}
-	if !query.CarriedBy(world, p.Target, actor) {
-		return fmt.Errorf("item is not carried")
+	if !query.CarriedBy(world, p.Target, actor) && !query.IsPlacedFacility(world, p.Target) {
+		return fmt.Errorf("item is neither carried nor placed on a cube body")
 	}
 	return nil
 }
@@ -62,7 +62,7 @@ func (tb *ToggleBehavior) Start(comp *gc.Activity, actor ecs.Entity, _ w.World) 
 	return nil
 }
 
-// DoTurn はスイッチを切り替え、持ち主の灯りと視界を計算し直させる
+// DoTurn はスイッチを切り替え、灯りと視界を計算し直させる
 func (tb *ToggleBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.World) error {
 	p, ok := comp.Params.(*gc.ConsumeParams)
 	if !ok {

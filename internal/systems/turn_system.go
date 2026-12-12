@@ -247,6 +247,8 @@ func runTurnEndSystems(world w.World) error {
 		&WhileOnChargeSystem{},
 		&CubeControlsSystem{},
 		&DeployedFuelSystem{},
+		// 停めたキューブに戻る燃料で払えるよう、戻してから払う
+		&FacilityFuelSystem{},
 		&EnemySpawnerSystem{},
 		&RaidSystem{},
 		&DeadCleanupSystem{},

@@ -115,7 +115,6 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| in-progress | [キューブを、1マスずつ組んだ車体を運転して運ぶ設備車にする](docs/design/261206224058.md) | 18/21 | gamedesign, item, ui |
 | accepted | [時間と日付を単位ごとの型で持つ](docs/design/261212224947.md) | 0/6 | refactor |
 | draft | [借りる建物に備え付けを持たせ、場所に意味を出す](docs/design/261207234441.md) | 0/6 | gamedesign, worldgen, item |
 

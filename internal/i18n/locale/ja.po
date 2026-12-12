@@ -1836,6 +1836,12 @@ msgstr "情報"
 msgid "Open cube menu"
 msgstr "キューブメニューを開く"
 
+msgid "Switch on"
+msgstr "点ける"
+
+msgid "Switch off"
+msgstr "消す"
+
 msgid "The cube is out of fuel."
 msgstr "キューブの燃料が足りない。"
 
@@ -1967,6 +1973,18 @@ msgstr "工作台"
 
 msgid "A workbench. Place it on your cube's body as a crafting station."
 msgstr "工作台。キューブの車体に置くと作業場になる。"
+
+msgid "Work Lamp"
+msgstr "作業灯"
+
+msgid "A work lamp on a tripod. Place it on your cube's body and switch it on to light the area. It draws on the cube's fuel while lit."
+msgstr "三脚に載せた作業灯。キューブの車体に置いて点けると周りを照らす。点けている間はキューブの燃料を食う。"
+
+msgid "Space Heater"
+msgstr "電気ストーブ"
+
+msgid "A compact electric heater. Place it on your cube's body and switch it on to warm the area. It draws on the cube's fuel while on."
+msgstr "小さな電気ストーブ。キューブの車体に置いて点けると周りを暖める。点けている間はキューブの燃料を食う。"
 
 msgid "Facility"
 msgstr "設備"
@@ -6458,6 +6476,9 @@ msgstr "設備を置く"
 msgid "Remove frame"
 msgstr "枠を外す"
 
+msgid "Remove facility"
+msgstr "設備を外す"
+
 msgid "You have no frames."
 msgstr "枠を持っていない。"
 
@@ -6925,6 +6946,12 @@ msgstr "電池。懐中電灯へ電気を移し、また抜き取れる。"
 
 msgid "%s has no fuel."
 msgstr "%sは燃料が切れている"
+
+msgid "%s went out because the cube is out of fuel."
+msgstr "キューブの燃料が切れて%sが消えた"
+
+msgid "%s went out because it is off the cube body."
+msgstr "%sが車体から外れて消えた"
 
 msgid "%s resisted the %s."
 msgstr "%sは%sに耐えた"

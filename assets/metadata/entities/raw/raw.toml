@@ -7373,6 +7373,16 @@
 
   [[itemCollections.entries]]
     chance = 100
+    id = "deployable_lamp"
+    pack = "1d1"
+
+  [[itemCollections.entries]]
+    chance = 100
+    id = "deployable_heater"
+    pack = "1d1"
+
+  [[itemCollections.entries]]
+    chance = 100
     id = "pickaxe"
     pack = "1d1"
 
@@ -7428,6 +7438,16 @@
   [[itemCollections.entries]]
     chance = 100
     id = "deployable_bed"
+    pack = "1d1"
+
+  [[itemCollections.entries]]
+    chance = 100
+    id = "deployable_lamp"
+    pack = "1d1"
+
+  [[itemCollections.entries]]
+    chance = 100
+    id = "deployable_heater"
     pack = "1d1"
 
   [[itemCollections.entries]]
@@ -18083,7 +18103,7 @@
   weight = "6 kg"
   [items.deployable]
     [items.deployable.bedding]
-      quality = 150
+      quality = 125
 
 [[items]]
   description = "A workbench. Place it on your cube's body as a crafting station."
@@ -18095,6 +18115,36 @@
   value = 120
   weight = "8 kg"
   [items.deployable]
+
+[[items]]
+  description = "A work lamp on a tripod. Place it on your cube's body and switch it on to light the area. It draws on the cube's fuel while lit."
+  id = "deployable_lamp"
+  material = "metal"
+  name = "Work Lamp"
+  spriteKey = "cube_lamp"
+  spriteSheetName = "field"
+  value = 70
+  weight = "3 kg"
+  [items.deployable]
+    fuelPerTurn = 1
+    [items.deployable.lightSource]
+      color = "white"
+      radius = 4
+
+[[items]]
+  description = "A compact electric heater. Place it on your cube's body and switch it on to warm the area. It draws on the cube's fuel while on."
+  id = "deployable_heater"
+  material = "metal"
+  name = "Space Heater"
+  spriteKey = "cube_heater"
+  spriteSheetName = "field"
+  value = 100
+  weight = "7 kg"
+  [items.deployable]
+    fuelPerTurn = 3
+    [items.deployable.heatSource]
+      radius = 2
+      warmth = 0.5
 
 [[items]]
   description = "A finely decorated ceramic pot, prized as an antique."
@@ -23038,6 +23088,14 @@
   [[professions.items]]
     count = 1
     name = "deployable_workbench"
+
+  [[professions.items]]
+    count = 1
+    name = "deployable_lamp"
+
+  [[professions.items]]
+    count = 1
+    name = "deployable_heater"
 
   [[professions.items]]
     count = 1

@@ -23,7 +23,7 @@ func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.
 }
 
 // PlaceFacility は装着アイテムをキューブの車体の coord へ装着する。実体は削除せず、Item を外し Prop を
-// 付けてロケーションをフィールドへ移す。マスが空いていなければ装着せず error を返す。
+// 付けてロケーションをフィールドへ移す。燃料を食う設備には消えたスイッチを付け、置いている間だけ点け消しできるようにする。マスが空いていなければ装着せず error を返す。
 func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord consts.Coord[consts.Tile]) (ecs.Entity, error) {
 	if !world.Components.Deployable.Has(item) {
 		return gc.InvalidEntity, fmt.Errorf("place facility: item is not deployable")
@@ -44,6 +44,9 @@ func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord consts
 	owner := world.Components.LocationInBackpack.Get(item).Owner
 	ensureRemoved(world.Components.Item, item)
 	EnsureMarker(world, world.Components.Prop, item, &gc.Prop{})
+	if world.Components.FacilityFuel.Has(item) {
+		EnsureMarker(world, world.Components.Switch, item, &gc.Switch{})
+	}
 	MoveMembersToField(world, []ecs.Entity{item}, coord, owner)
 	query.InvalidateSpatialIndex(world)
 	return item, nil
@@ -66,6 +69,8 @@ func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error
 	if len(query.GetStorageItems(world, facility)) > 0 {
 		return ErrFacilityNotEmpty
 	}
+	requestVisionIfLit(world, facility)
+	ensureRemoved(world.Components.Switch, facility)
 	ensureRemoved(world.Components.Prop, facility)
 	EnsureMarker(world, world.Components.Item, facility, &gc.Item{})
 	query.InvalidateSpatialIndex(world)
@@ -89,8 +94,16 @@ func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord con
 	if world.Components.CubeControls.Has(facility) {
 		world.Components.GridElement.Get(cube).Coord = coord
 	}
+	requestVisionIfLit(world, facility)
 	query.InvalidateSpatialIndex(world)
 	return nil
+}
+
+// requestVisionIfLit は点いている灯りの設備を動かすときに視界を計算し直させる。視界はプレイヤーが動くまで前の灯りのまま残るため
+func requestVisionIfLit(world w.World, facility ecs.Entity) {
+	if world.Components.LightSource.Has(facility) && query.IsSwitchedOn(world, facility) {
+		query.GetVisionState(world).RequestUpdate()
+	}
 }
 
 // ErrFrameNotFacility は枠を設備として置いたり移したりしようとしたときのエラー
