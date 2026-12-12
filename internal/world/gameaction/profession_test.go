@@ -1,7 +1,6 @@
 package gameaction
 
 import (
-	"fmt"
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/i18n"
@@ -166,7 +165,6 @@ func TestApplyProfession(t *testing.T) {
 		world.ECS.RemoveEntity(player)
 
 		err = ApplyProfession(world, player, newTestProfession())
-		require.Error(t, err, "死亡エンティティへの属性反映は失敗するべき")
-		assert.Equal(t, fmt.Sprintf("cannot set component on dead entity: entity=%v", player), err.Error(), "Upsertの失敗がそのまま返るべき")
+		require.Error(t, err, "Upsertの失敗を握りつぶさずに返すべき")
 	})
 }

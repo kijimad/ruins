@@ -72,6 +72,8 @@ func TestContractIllness_StatsChangedが無ければ付与する(t *testing.T) {
 	contracted := ContractIllness(world, entity, gc.ConditionType("liver_illness"))
 	assert.True(t, contracted, "発症する")
 	assert.True(t, world.Components.StatsChanged.Has(entity), "StatsChanged を持たない対象にも新たに付与する")
+	cond := world.Components.HealthStatus.Get(entity).Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("liver_illness"))
+	require.NotNil(t, cond, "全身に病気が付く")
 }
 
 func TestContractIllness_HealthStatusなしは何もしない(t *testing.T) {
