@@ -30,19 +30,34 @@ func (db *DriveBehavior) Name() gc.BehaviorName {
 	return gc.BehaviorDrive
 }
 
-// NewDriveActivity は運転中の移動の入力 dir を、cube を動かすか向き直る運転の1手に組む
-func NewDriveActivity(world w.World, cube ecs.Entity, dir consts.Coord[consts.Tile]) *gc.Activity {
+// NewDriveActivity は運転中の矢印の入力 input を、cube を動かすか向き直る運転の1手に組む。斜めの入力は運転の1手にならない
+func NewDriveActivity(world w.World, cube ecs.Entity, input gc.Direction) (*gc.Activity, bool) {
+	params, ok := driveParamsFor(world, cube, input)
+	if !ok {
+		return nil, false
+	}
 	comp := NewActivity(gc.BehaviorDrive, 0)
-	comp.Params = driveParamsFor(world, cube, dir)
-	return comp
+	comp.Params = params
+	return comp, true
 }
 
-// driveParamsFor は入力の向き dir を、運転の1手に写す。前と後ろへは動き、横へは向き直る。斜めは向きを変えずに動く
-func driveParamsFor(world w.World, cube ecs.Entity, dir consts.Coord[consts.Tile]) *gc.DriveParams {
+// driveParamsFor は矢印の入力を、車体の向きから見た運転の1手に写す。上で前へ、下で後ろへ1歩動き、左右はその側へ
+// 90度向き直る。画面でなく車体から見るので、視点を回しても同じ操作になる
+func driveParamsFor(world w.World, cube ecs.Entity, input gc.Direction) (*gc.DriveParams, bool) {
 	f := query.CubeFacing(world, cube)
-	diagonal := dir.X != 0 && dir.Y != 0
-	side := !diagonal && dir != f && dir != (consts.Coord[consts.Tile]{X: -f.X, Y: -f.Y})
-	return &gc.DriveParams{Cube: cube, Dir: dir, Turn: side}
+	switch input {
+	case gc.DirectionUp:
+		return &gc.DriveParams{Cube: cube, Dir: f}, true
+	case gc.DirectionDown:
+		return &gc.DriveParams{Cube: cube, Dir: consts.Coord[consts.Tile]{X: -f.X, Y: -f.Y}}, true
+	case gc.DirectionLeft:
+		return &gc.DriveParams{Cube: cube, Dir: consts.Coord[consts.Tile]{X: f.Y, Y: -f.X}, Turn: true}, true
+	case gc.DirectionRight:
+		return &gc.DriveParams{Cube: cube, Dir: consts.Coord[consts.Tile]{X: -f.Y, Y: f.X}, Turn: true}, true
+	case gc.DirectionNone, gc.DirectionUpLeft, gc.DirectionUpRight, gc.DirectionDownLeft, gc.DirectionDownRight:
+		return nil, false
+	}
+	return nil, false
 }
 
 // Validate はBehaviorの実装。車体が動けて、燃料が足りるときだけ通す

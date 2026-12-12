@@ -15,6 +15,25 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
+// ExecuteDriveAction は運転中の矢印の入力 input で、運転しているキューブを1歩動かすか向き直る。
+// 運転していない、または操縦盤から外れているときは handled に false を返し、何もしない
+func ExecuteDriveAction(world w.World, input gc.Direction) (handled bool, err error) {
+	cube, ok := query.DrivenCube(world)
+	if !ok || !query.PlayerOnCubeControls(world, cube) {
+		return false, nil
+	}
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return true, err
+	}
+	comp, ok := NewDriveActivity(world, cube, input)
+	if !ok {
+		return true, nil
+	}
+	_, err = Execute(comp, player, world)
+	return true, err
+}
+
 // ExecuteMoveAction は移動アクションを実行する
 func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 	entity, err := query.GetPlayerEntity(world)
@@ -26,13 +45,8 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 		return fmt.Errorf("player has no GridElement component")
 	}
 
-	// 運転している間の移動の入力は、プレイヤーの1歩でなくキューブの1歩になる。歩き込みの相互作用は起こさない。
-	// 操縦盤から外れていたら車体を停め、ふつうに歩く。操縦盤に立っている決まりが崩れても、操作できない状態にしない
+	// 運転している間に歩いたら車体を停める。運転の入力は ExecuteDriveAction が受ける
 	if cube, ok := query.DrivenCube(world); ok {
-		if query.PlayerOnCubeControls(world, cube) {
-			_, err := Execute(NewDriveActivity(world, cube, direction.GetDelta()), entity, world)
-			return err
-		}
 		lifecycle.StopDriving(world, cube)
 		gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "You left the controls and stopped driving.")).Log()
 	}
