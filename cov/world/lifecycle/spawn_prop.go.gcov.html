@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryHi">90.6&nbsp;%</td>
-            <td class="headerCovTableEntry">127</td>
-            <td class="headerCovTableEntry">115</td>
+            <td class="headerCovTableEntryHi">90.3&nbsp;%</td>
+            <td class="headerCovTableEntry">103</td>
+            <td class="headerCovTableEntry">93</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 03:10:03</td>
+            <td class="headerValue">2026-12-12 08:25:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -238,36 +238,6 @@
 <span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :                 return door.VerticalClosed</span></span>
 <span id="L177"><span class="lineNum">     177</span>              :         }</span>
 <span id="L178"><span class="lineNum">     178</span>              : }</span>
-<span id="L179"><span class="lineNum">     179</span>              : </span>
-<span id="L180"><span class="lineNum">     180</span>              : // SpawnCube は raw の cube prop からプレイヤーに随伴する移動拠点キューブをオーバーワールドに生成し、帯へ明示束縛する。</span>
-<span id="L181"><span class="lineNum">     181</span>              : // 味方の陣営に属し、敵から狙われる。戦闘の方針は rawschema.Passive なので、敵がいても殴られても移動方針だけで動く。</span>
-<span id="L182"><span class="lineNum">     182</span>              : // 自分の拠点を殴れないよう、操作は随伴の操作だけにする</span>
-<span id="L183"><span class="lineNum">     183</span>              : func SpawnCube(world w.World, pos consts.Coord[consts.Tile]) (ecs.Entity, error) {</span>
-<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">           1 :         entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, &quot;cube&quot;)</span></span>
-<span id="L185"><span class="lineNum">     185</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L186"><span class="lineNum">     186</span> <span class="tlaUNC">           0 :                 return gc.InvalidEntity, err</span></span>
-<span id="L187"><span class="lineNum">     187</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L188"><span class="lineNum">     188</span> <span class="tlaGNC">           1 :         entitySpec.GridElement = &amp;gc.GridElement{Coord: pos}</span></span>
-<span id="L189"><span class="lineNum">     189</span> <span class="tlaGNC">           1 :         entitySpec.Cube = &amp;gc.Cube{}</span></span>
-<span id="L190"><span class="lineNum">     190</span> <span class="tlaGNC">           1 :         entitySpec.FactionAlly = &amp;gc.FactionAlly{}</span></span>
-<span id="L191"><span class="lineNum">     191</span> <span class="tlaGNC">           1 :         entitySpec.Charge = &amp;gc.Charge{Max: int(consts.CubeFuelCapacityBase), Current: int(consts.CubeFuelCapacityBase)}</span></span>
-<span id="L192"><span class="lineNum">     192</span> <span class="tlaGNC">           1 :         entitySpec.SoloAI = &amp;gc.SoloAI{</span></span>
-<span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">           1 :                 CombatDefault: rawschema.Passive,</span></span>
-<span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">           1 :                 CombatCurrent: rawschema.Passive,</span></span>
-<span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">           1 :                 Movement:      rawschema.Follow,</span></span>
-<span id="L196"><span class="lineNum">     196</span> <span class="tlaGNC">           1 :                 SubState:      gc.AIStateWaiting,</span></span>
-<span id="L197"><span class="lineNum">     197</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L198"><span class="lineNum">     198</span> <span class="tlaGNC">           1 :         entitySpec.TurnBased = &amp;gc.TurnBased{}</span></span>
-<span id="L199"><span class="lineNum">     199</span> <span class="tlaGNC">           1 :         entitySpec.LocationOnField = &amp;gc.LocationOnField{}</span></span>
-<span id="L200"><span class="lineNum">     200</span> <span class="tlaGNC">           1 :         entitySpec.StageBound = &amp;gc.StageBound{Key: gc.NewOverworldStage()}</span></span>
-<span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">           1 :         entitySpec.WeightCapacity = &amp;gc.WeightCapacity{Max: consts.Milligram(consts.CubeWeightCapacityKg * consts.MilligramPerKg)}</span></span>
-<span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">           1 :         entitySpec.Interactable = &amp;gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionOpenCubeMenu, gc.InteractionSwap}}</span></span>
-<span id="L203"><span class="lineNum">     203</span> <span class="tlaGNC">           1 :         cube := world.Components.AddEntity(world.ECS, &amp;entitySpec)</span></span>
-<span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">           1 :         query.InvalidateSpatialIndex(world)</span></span>
-<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">           1 :         maxAP := query.CalculateMaxActionPoints(world, cube)</span></span>
-<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">           1 :         world.Components.TurnBased.Get(cube).AP = gc.IntPool{Current: maxAP, Max: maxAP}</span></span>
-<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">           1 :         return cube, nil</span></span>
-<span id="L208"><span class="lineNum">     208</span>              : }</span>
         </pre>
               </td>
             </tr>

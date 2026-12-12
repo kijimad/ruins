@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryLo">46.5&nbsp;%</td>
-            <td class="headerCovTableEntry">86</td>
+            <td class="headerCovTableEntryLo">44.9&nbsp;%</td>
+            <td class="headerCovTableEntry">89</td>
             <td class="headerCovTableEntry">40</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 03:10:03</td>
+            <td class="headerValue">2026-12-12 08:25:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -218,18 +218,22 @@
 <span id="L156"><span class="lineNum">     156</span> <span class="tlaUNC">           0 :         const bw = 0.45</span></span>
 <span id="L157"><span class="lineNum">     157</span> <span class="tlaUNC">           0 :         right := projector.Right()</span></span>
 <span id="L158"><span class="lineNum">     158</span> <span class="tlaUNC">           0 :         up := render3d.At(0, 1, 0)</span></span>
-<span id="L159"><span class="lineNum">     159</span> <span class="tlaUNC">           0 :         corner := render3d.Add(</span></span>
-<span id="L160"><span class="lineNum">     160</span> <span class="tlaUNC">           0 :                 render3d.Add(render3d.At(float64(c.X)+0.5, 0, float64(c.Y)+0.5), render3d.Scale(right, bw)),</span></span>
-<span id="L161"><span class="lineNum">     161</span> <span class="tlaUNC">           0 :                 render3d.At(0, render3d.BillboardHeight, 0),</span></span>
-<span id="L162"><span class="lineNum">     162</span> <span class="tlaUNC">           0 :         )</span></span>
-<span id="L163"><span class="lineNum">     163</span> <span class="tlaUNC">           0 :         fw := height * float64(iw) / float64(ih)</span></span>
-<span id="L164"><span class="lineNum">     164</span> <span class="tlaUNC">           0 :         tr := corner</span></span>
-<span id="L165"><span class="lineNum">     165</span> <span class="tlaUNC">           0 :         tl := render3d.Add(corner, render3d.Scale(right, -fw))</span></span>
-<span id="L166"><span class="lineNum">     166</span> <span class="tlaUNC">           0 :         br := render3d.Add(corner, render3d.Scale(up, -height))</span></span>
-<span id="L167"><span class="lineNum">     167</span> <span class="tlaUNC">           0 :         bl := render3d.Add(tl, render3d.Scale(up, -height))</span></span>
-<span id="L168"><span class="lineNum">     168</span> <span class="tlaUNC">           0 :         sys.addQuad(&amp;quads, tl, tr, br, bl, img, 0, 0, float64(iw), float64(ih), col)</span></span>
-<span id="L169"><span class="lineNum">     169</span> <span class="tlaUNC">           0 :         return quads</span></span>
-<span id="L170"><span class="lineNum">     170</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaUNC">           0 :         bx, bz := float64(c.X)+0.5, float64(c.Y)+0.5</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaUNC">           0 :         if xf, ok := sys.cube.markerAt(c); ok {</span></span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaUNC">           0 :                 bx, bz = xf.apply(bx, bz)</span></span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaUNC">           0 :         corner := render3d.Add(</span></span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaUNC">           0 :                 render3d.Add(render3d.At(bx, 0, bz), render3d.Scale(right, bw)),</span></span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaUNC">           0 :                 render3d.At(0, render3d.BillboardHeight, 0),</span></span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaUNC">           0 :         )</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaUNC">           0 :         fw := height * float64(iw) / float64(ih)</span></span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaUNC">           0 :         tr := corner</span></span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaUNC">           0 :         tl := render3d.Add(corner, render3d.Scale(right, -fw))</span></span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaUNC">           0 :         br := render3d.Add(corner, render3d.Scale(up, -height))</span></span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaUNC">           0 :         bl := render3d.Add(tl, render3d.Scale(up, -height))</span></span>
+<span id="L172"><span class="lineNum">     172</span> <span class="tlaUNC">           0 :         sys.addQuad(&amp;quads, tl, tr, br, bl, img, 0, 0, float64(iw), float64(ih), col)</span></span>
+<span id="L173"><span class="lineNum">     173</span> <span class="tlaUNC">           0 :         return quads</span></span>
+<span id="L174"><span class="lineNum">     174</span>              : }</span>
         </pre>
               </td>
             </tr>

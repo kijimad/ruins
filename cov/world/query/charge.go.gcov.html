@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 03:10:03</td>
+            <td class="headerValue">2026-12-12 08:25:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -85,7 +85,7 @@
 <span id="L23"><span class="lineNum">      23</span>              : )</span>
 <span id="L24"><span class="lineNum">      24</span>              : </span>
 <span id="L25"><span class="lineNum">      25</span>              : // ChargeTriggerOf は item の残量が何で減るかを、持つコンポーネントから導く。光源を持つ物はオンの間に減り、</span>
-<span id="L26"><span class="lineNum">      26</span>              : // ほかは使うたびに減る。燃料もほかに入るが、灯りへ移すときだけ減る。キューブは随伴でだけ減るので、この分類では減らない物とする</span>
+<span id="L26"><span class="lineNum">      26</span>              : // ほかは使うたびに減る。燃料もほかに入るが、灯りへ移すときだけ減る。キューブは運転でだけ減るので、この分類では減らない物とする</span>
 <span id="L27"><span class="lineNum">      27</span>              : func ChargeTriggerOf(world w.World, item ecs.Entity) ChargeTrigger {</span>
 <span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :         switch {</span></span>
 <span id="L29"><span class="lineNum">      29</span>              :         case item == gc.InvalidEntity || !world.Components.Charge.Has(item) || world.Components.Cube.Has(item):</span>

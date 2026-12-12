@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 03:10:03</td>
+            <td class="headerValue">2026-12-12 08:25:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -63,115 +63,114 @@
 <span id="L1"><span class="lineNum">       1</span>              : package aiinput</span>
 <span id="L2"><span class="lineNum">       2</span>              : </span>
 <span id="L3"><span class="lineNum">       3</span>              : import (</span>
-<span id="L4"><span class="lineNum">       4</span>              :         &quot;github.com/kijimaD/ruins/internal/activity&quot;</span>
-<span id="L5"><span class="lineNum">       5</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
-<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
-<span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/geometry&quot;</span>
-<span id="L8"><span class="lineNum">       8</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
-<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/world/query&quot;</span>
-<span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
-<span id="L11"><span class="lineNum">      11</span>              : )</span>
-<span id="L12"><span class="lineNum">      12</span>              : </span>
-<span id="L13"><span class="lineNum">      13</span>              : // territoryDirs は縄張りへ戻る道を広げる8方向</span>
-<span id="L14"><span class="lineNum">      14</span>              : var territoryDirs = [...]consts.Coord[consts.Tile]{</span>
-<span id="L15"><span class="lineNum">      15</span>              :         {X: 0, Y: -1}, {X: 0, Y: 1}, {X: -1, Y: 0}, {X: 1, Y: 0},</span>
-<span id="L16"><span class="lineNum">      16</span>              :         {X: -1, Y: -1}, {X: 1, Y: -1}, {X: -1, Y: 1}, {X: 1, Y: 1},</span>
-<span id="L17"><span class="lineNum">      17</span>              : }</span>
-<span id="L18"><span class="lineNum">      18</span>              : </span>
-<span id="L19"><span class="lineNum">      19</span>              : // territoryMaxVisit は縄張りへ戻る道を探すマスの数の上限</span>
-<span id="L20"><span class="lineNum">      20</span>              : const territoryMaxVisit = 4096</span>
-<span id="L21"><span class="lineNum">      21</span>              : </span>
-<span id="L22"><span class="lineNum">      22</span>              : // territoryStep は縄張りへ戻る一歩を探した結果</span>
-<span id="L23"><span class="lineNum">      23</span>              : type territoryStep string</span>
-<span id="L24"><span class="lineNum">      24</span>              : </span>
-<span id="L25"><span class="lineNum">      25</span>              : const (</span>
-<span id="L26"><span class="lineNum">      26</span>              :         // territoryMove は返した一歩へ進む</span>
-<span id="L27"><span class="lineNum">      27</span>              :         territoryMove territoryStep = &quot;move&quot;</span>
-<span id="L28"><span class="lineNum">      28</span>              :         // territoryWait はその手番は待つ</span>
-<span id="L29"><span class="lineNum">      29</span>              :         territoryWait territoryStep = &quot;wait&quot;</span>
-<span id="L30"><span class="lineNum">      30</span>              :         // territoryLost は縄張りへ戻る道が無い</span>
-<span id="L31"><span class="lineNum">      31</span>              :         territoryLost territoryStep = &quot;lost&quot;</span>
-<span id="L32"><span class="lineNum">      32</span>              : )</span>
-<span id="L33"><span class="lineNum">      33</span>              : </span>
-<span id="L34"><span class="lineNum">      34</span>              : // stepIntoTerritory は from から縄張りへ向かう最短の道の最初の一歩を、幅優先で探す。壁と閉じた扉は避け、最初の一歩が</span>
-<span id="L35"><span class="lineNum">      35</span>              : // ほかのキャラクターに塞がれていれば待つ。探すマスが territoryMaxVisit を超えたら closerStep に任せる</span>
-<span id="L36"><span class="lineNum">      36</span>              : func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], territoryStep) {</span>
-<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :         si := query.GetSpatialIndex(world)</span></span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         if si == nil {</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :                 return consts.Coord[consts.Tile]{}, territoryWait</span></span>
-<span id="L40"><span class="lineNum">      40</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         open := func(c consts.Coord[consts.Tile]) bool {</span></span>
-<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :                 return inMap(si, c) &amp;&amp; !si.IsBlocked(c)</span></span>
-<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         first := map[consts.Coord[consts.Tile]]consts.Coord[consts.Tile]{from: from}</span></span>
-<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         queue := []consts.Coord[consts.Tile]{from}</span></span>
-<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :         for len(queue) &gt; 0 {</span></span>
-<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :                 if len(first) &gt; territoryMaxVisit {</span></span>
-<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :                         return closerStep(world, si, mover, from, origin)</span></span>
-<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :                 cur := queue[0]</span></span>
-<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :                 queue = queue[1:]</span></span>
-<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :                 for _, d := range territoryDirs {</span></span>
-<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :                         next := cur.Add(d)</span></span>
-<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :                         if _, seen := first[next]; seen || !open(next) {</span></span>
-<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :                                 continue</span></span>
-<span id="L56"><span class="lineNum">      56</span>              :                         }</span>
-<span id="L57"><span class="lineNum">      57</span>              :                         // 斜めは activity.CanMoveTo と同じく、縦横の隣がどちらも塞がっていれば抜けない</span>
-<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :                         if d.X != 0 &amp;&amp; d.Y != 0 &amp;&amp; si.IsBlocked(cur.Add(consts.Coord[consts.Tile]{X: d.X})) &amp;&amp; si.IsBlocked(cur.Add(consts.Coord[consts.Tile]{Y: d.Y})) {</span></span>
-<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :                                 continue</span></span>
-<span id="L60"><span class="lineNum">      60</span>              :                         }</span>
-<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :                         step := first[cur]</span></span>
-<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :                         if cur == from {</span></span>
-<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :                                 step = next</span></span>
-<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :                         first[next] = step</span></span>
-<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :                         if geometry.ChebyshevDistance(next, origin) &lt;= int(consts.TerritorialRadius) {</span></span>
-<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :                                 if activity.CanMoveTo(world, step, from, mover) {</span></span>
-<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :                                         return step, territoryMove</span></span>
-<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :                                 }</span></span>
-<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :                                 return consts.Coord[consts.Tile]{}, territoryWait</span></span>
-<span id="L71"><span class="lineNum">      71</span>              :                         }</span>
-<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :                         queue = append(queue, next)</span></span>
-<span id="L73"><span class="lineNum">      73</span>              :                 }</span>
-<span id="L74"><span class="lineNum">      74</span>              :         }</span>
-<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :         return consts.Coord[consts.Tile]{}, territoryLost</span></span>
-<span id="L76"><span class="lineNum">      76</span>              : }</span>
-<span id="L77"><span class="lineNum">      77</span>              : </span>
-<span id="L78"><span class="lineNum">      78</span>              : // closerStep は from の隣のうち、中心 origin へ近づくマスへ進む。チェビシェフ距離が縮むマスを先に、縦か横の差の片方だけが</span>
-<span id="L79"><span class="lineNum">      79</span>              : // 縮むマスを次に試す。近づくマスがほかのキャラクターに塞がれているだけなら待ち、全て壁か閉じた扉なら道を失ったとする</span>
-<span id="L80"><span class="lineNum">      80</span>              : func closerStep(world w.World, si *gc.SpatialIndex, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], territoryStep) {</span>
-<span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :         d := geometry.ChebyshevDistance(from, origin)</span></span>
-<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           1 :         dx, dy := geometry.Abs(origin.X-from.X), geometry.Abs(origin.Y-from.Y)</span></span>
-<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">           1 :         closer := func(next consts.Coord[consts.Tile]) bool {</span></span>
-<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :                 return geometry.ChebyshevDistance(next, origin) &lt; d</span></span>
-<span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">           1 :         slides := func(next consts.Coord[consts.Tile]) bool {</span></span>
-<span id="L87"><span class="lineNum">      87</span> <span class="tlaGNC">           1 :                 nx, ny := geometry.Abs(origin.X-next.X), geometry.Abs(origin.Y-next.Y)</span></span>
-<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">           1 :                 return (nx &lt; dx &amp;&amp; ny &lt;= dy) || (ny &lt; dy &amp;&amp; nx &lt;= dx)</span></span>
-<span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">           1 :         result := territoryLost</span></span>
-<span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">           1 :         for _, toward := range []func(consts.Coord[consts.Tile]) bool{closer, slides} {</span></span>
-<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">           1 :                 for _, dir := range territoryDirs {</span></span>
-<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">           1 :                         next := from.Add(dir)</span></span>
-<span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">           1 :                         if !toward(next) || !inMap(si, next) || si.IsBlocked(next) {</span></span>
-<span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 :                                 continue</span></span>
-<span id="L96"><span class="lineNum">      96</span>              :                         }</span>
-<span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">           1 :                         if dir.X != 0 &amp;&amp; dir.Y != 0 &amp;&amp; si.IsBlocked(from.Add(consts.Coord[consts.Tile]{X: dir.X})) &amp;&amp; si.IsBlocked(from.Add(consts.Coord[consts.Tile]{Y: dir.Y})) {</span></span>
-<span id="L98"><span class="lineNum">      98</span> <span class="tlaGNC">           1 :                                 continue</span></span>
-<span id="L99"><span class="lineNum">      99</span>              :                         }</span>
-<span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">           1 :                         if activity.CanMoveTo(world, next, from, mover) {</span></span>
-<span id="L101"><span class="lineNum">     101</span> <span class="tlaGNC">           1 :                                 return next, territoryMove</span></span>
-<span id="L102"><span class="lineNum">     102</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L103"><span class="lineNum">     103</span> <span class="tlaGNC">           1 :                         result = territoryWait</span></span>
-<span id="L104"><span class="lineNum">     104</span>              :                 }</span>
-<span id="L105"><span class="lineNum">     105</span>              :         }</span>
-<span id="L106"><span class="lineNum">     106</span> <span class="tlaGNC">           1 :         return consts.Coord[consts.Tile]{}, result</span></span>
-<span id="L107"><span class="lineNum">     107</span>              : }</span>
-<span id="L108"><span class="lineNum">     108</span>              : </span>
-<span id="L109"><span class="lineNum">     109</span>              : // inMap は c が空間の索引の地図の中かを返す</span>
-<span id="L110"><span class="lineNum">     110</span>              : func inMap(si *gc.SpatialIndex, c consts.Coord[consts.Tile]) bool {</span>
-<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 :         return c.X &gt;= 0 &amp;&amp; c.Y &gt;= 0 &amp;&amp; c.X &lt; si.MapWidth &amp;&amp; c.Y &lt; si.MapHeight</span></span>
-<span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L4"><span class="lineNum">       4</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
+<span id="L5"><span class="lineNum">       5</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
+<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/geometry&quot;</span>
+<span id="L7"><span class="lineNum">       7</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
+<span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/world/query&quot;</span>
+<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
+<span id="L10"><span class="lineNum">      10</span>              : )</span>
+<span id="L11"><span class="lineNum">      11</span>              : </span>
+<span id="L12"><span class="lineNum">      12</span>              : // territoryDirs は縄張りへ戻る道を広げる8方向</span>
+<span id="L13"><span class="lineNum">      13</span>              : var territoryDirs = [...]consts.Coord[consts.Tile]{</span>
+<span id="L14"><span class="lineNum">      14</span>              :         {X: 0, Y: -1}, {X: 0, Y: 1}, {X: -1, Y: 0}, {X: 1, Y: 0},</span>
+<span id="L15"><span class="lineNum">      15</span>              :         {X: -1, Y: -1}, {X: 1, Y: -1}, {X: -1, Y: 1}, {X: 1, Y: 1},</span>
+<span id="L16"><span class="lineNum">      16</span>              : }</span>
+<span id="L17"><span class="lineNum">      17</span>              : </span>
+<span id="L18"><span class="lineNum">      18</span>              : // territoryMaxVisit は縄張りへ戻る道を探すマスの数の上限</span>
+<span id="L19"><span class="lineNum">      19</span>              : const territoryMaxVisit = 4096</span>
+<span id="L20"><span class="lineNum">      20</span>              : </span>
+<span id="L21"><span class="lineNum">      21</span>              : // territoryStep は縄張りへ戻る一歩を探した結果</span>
+<span id="L22"><span class="lineNum">      22</span>              : type territoryStep string</span>
+<span id="L23"><span class="lineNum">      23</span>              : </span>
+<span id="L24"><span class="lineNum">      24</span>              : const (</span>
+<span id="L25"><span class="lineNum">      25</span>              :         // territoryMove は返した一歩へ進む</span>
+<span id="L26"><span class="lineNum">      26</span>              :         territoryMove territoryStep = &quot;move&quot;</span>
+<span id="L27"><span class="lineNum">      27</span>              :         // territoryWait はその手番は待つ</span>
+<span id="L28"><span class="lineNum">      28</span>              :         territoryWait territoryStep = &quot;wait&quot;</span>
+<span id="L29"><span class="lineNum">      29</span>              :         // territoryLost は縄張りへ戻る道が無い</span>
+<span id="L30"><span class="lineNum">      30</span>              :         territoryLost territoryStep = &quot;lost&quot;</span>
+<span id="L31"><span class="lineNum">      31</span>              : )</span>
+<span id="L32"><span class="lineNum">      32</span>              : </span>
+<span id="L33"><span class="lineNum">      33</span>              : // stepIntoTerritory は from から縄張りへ向かう最短の道の最初の一歩を、幅優先で探す。壁と閉じた扉は避け、最初の一歩が</span>
+<span id="L34"><span class="lineNum">      34</span>              : // ほかのキャラクターに塞がれていれば待つ。探すマスが territoryMaxVisit を超えたら closerStep に任せる</span>
+<span id="L35"><span class="lineNum">      35</span>              : func stepIntoTerritory(world w.World, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], territoryStep) {</span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :         si := query.GetSpatialIndex(world)</span></span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :         if si == nil {</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaUNC">           0 :                 return consts.Coord[consts.Tile]{}, territoryWait</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         open := func(c consts.Coord[consts.Tile]) bool {</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :                 return inMap(si, c) &amp;&amp; !si.IsBlocked(c)</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         first := map[consts.Coord[consts.Tile]]consts.Coord[consts.Tile]{from: from}</span></span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         queue := []consts.Coord[consts.Tile]{from}</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         for len(queue) &gt; 0 {</span></span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :                 if len(first) &gt; territoryMaxVisit {</span></span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :                         return closerStep(world, si, mover, from, origin)</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :                 cur := queue[0]</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :                 queue = queue[1:]</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :                 for _, d := range territoryDirs {</span></span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :                         next := cur.Add(d)</span></span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :                         if _, seen := first[next]; seen || !open(next) {</span></span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L55"><span class="lineNum">      55</span>              :                         }</span>
+<span id="L56"><span class="lineNum">      56</span>              :                         // 斜めは query.CanMoveTo と同じく、縦横の隣がどちらも塞がっていれば抜けない</span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :                         if d.X != 0 &amp;&amp; d.Y != 0 &amp;&amp; si.IsBlocked(cur.Add(consts.Coord[consts.Tile]{X: d.X})) &amp;&amp; si.IsBlocked(cur.Add(consts.Coord[consts.Tile]{Y: d.Y})) {</span></span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaUNC">           0 :                                 continue</span></span>
+<span id="L59"><span class="lineNum">      59</span>              :                         }</span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 :                         step := first[cur]</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :                         if cur == from {</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :                                 step = next</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :                         first[next] = step</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :                         if geometry.ChebyshevDistance(next, origin) &lt;= int(consts.TerritorialRadius) {</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :                                 if query.CanMoveTo(world, step, from, mover) {</span></span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :                                         return step, territoryMove</span></span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :                                 }</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :                                 return consts.Coord[consts.Tile]{}, territoryWait</span></span>
+<span id="L70"><span class="lineNum">      70</span>              :                         }</span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :                         queue = append(queue, next)</span></span>
+<span id="L72"><span class="lineNum">      72</span>              :                 }</span>
+<span id="L73"><span class="lineNum">      73</span>              :         }</span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :         return consts.Coord[consts.Tile]{}, territoryLost</span></span>
+<span id="L75"><span class="lineNum">      75</span>              : }</span>
+<span id="L76"><span class="lineNum">      76</span>              : </span>
+<span id="L77"><span class="lineNum">      77</span>              : // closerStep は from の隣のうち、中心 origin へ近づくマスへ進む。チェビシェフ距離が縮むマスを先に、縦か横の差の片方だけが</span>
+<span id="L78"><span class="lineNum">      78</span>              : // 縮むマスを次に試す。近づくマスがほかのキャラクターに塞がれているだけなら待ち、全て壁か閉じた扉なら道を失ったとする</span>
+<span id="L79"><span class="lineNum">      79</span>              : func closerStep(world w.World, si *gc.SpatialIndex, mover ecs.Entity, from, origin consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], territoryStep) {</span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 :         d := geometry.ChebyshevDistance(from, origin)</span></span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :         dx, dy := geometry.Abs(origin.X-from.X), geometry.Abs(origin.Y-from.Y)</span></span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           1 :         closer := func(next consts.Coord[consts.Tile]) bool {</span></span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">           1 :                 return geometry.ChebyshevDistance(next, origin) &lt; d</span></span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">           1 :         slides := func(next consts.Coord[consts.Tile]) bool {</span></span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">           1 :                 nx, ny := geometry.Abs(origin.X-next.X), geometry.Abs(origin.Y-next.Y)</span></span>
+<span id="L87"><span class="lineNum">      87</span> <span class="tlaGNC">           1 :                 return (nx &lt; dx &amp;&amp; ny &lt;= dy) || (ny &lt; dy &amp;&amp; nx &lt;= dx)</span></span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">           1 :         result := territoryLost</span></span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">           1 :         for _, toward := range []func(consts.Coord[consts.Tile]) bool{closer, slides} {</span></span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">           1 :                 for _, dir := range territoryDirs {</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">           1 :                         next := from.Add(dir)</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">           1 :                         if !toward(next) || !inMap(si, next) || si.IsBlocked(next) {</span></span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L95"><span class="lineNum">      95</span>              :                         }</span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">           1 :                         if dir.X != 0 &amp;&amp; dir.Y != 0 &amp;&amp; si.IsBlocked(from.Add(consts.Coord[consts.Tile]{X: dir.X})) &amp;&amp; si.IsBlocked(from.Add(consts.Coord[consts.Tile]{Y: dir.Y})) {</span></span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L98"><span class="lineNum">      98</span>              :                         }</span>
+<span id="L99"><span class="lineNum">      99</span> <span class="tlaGNC">           1 :                         if query.CanMoveTo(world, next, from, mover) {</span></span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">           1 :                                 return next, territoryMove</span></span>
+<span id="L101"><span class="lineNum">     101</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L102"><span class="lineNum">     102</span> <span class="tlaGNC">           1 :                         result = territoryWait</span></span>
+<span id="L103"><span class="lineNum">     103</span>              :                 }</span>
+<span id="L104"><span class="lineNum">     104</span>              :         }</span>
+<span id="L105"><span class="lineNum">     105</span> <span class="tlaGNC">           1 :         return consts.Coord[consts.Tile]{}, result</span></span>
+<span id="L106"><span class="lineNum">     106</span>              : }</span>
+<span id="L107"><span class="lineNum">     107</span>              : </span>
+<span id="L108"><span class="lineNum">     108</span>              : // inMap は c が空間の索引の地図の中かを返す</span>
+<span id="L109"><span class="lineNum">     109</span>              : func inMap(si *gc.SpatialIndex, c consts.Coord[consts.Tile]) bool {</span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaGNC">           1 :         return c.X &gt;= 0 &amp;&amp; c.Y &gt;= 0 &amp;&amp; c.X &lt; si.MapWidth &amp;&amp; c.Y &lt; si.MapHeight</span></span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>
             </tr>

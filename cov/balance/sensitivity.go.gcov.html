@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 03:10:03</td>
+            <td class="headerValue">2026-12-12 08:25:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -128,9 +128,9 @@
 <span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :                 return DaysUntilStarving(p)</span></span>
 <span id="L67"><span class="lineNum">      67</span>              :         case 2: // 疲労</span>
 <span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :                 return SleepTimeFraction(p)</span></span>
-<span id="L69"><span class="lineNum">      69</span>              :         case 3: // 物流。燃料熱量の倍率を掛けて、満タンの燃料ポイントで積荷0のキューブが随伴できる歩数を測る</span>
+<span id="L69"><span class="lineNum">      69</span>              :         case 3: // 物流。燃料熱量の倍率を掛けて、満タンの燃料ポイントで積荷0のキューブを運転できる歩数を測る</span>
 <span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :                 fuel := float64(consts.CubeFuelCapacityBase) * p.FuelHeatScale</span></span>
-<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :                 return FollowRangeTiles(consts.Heat(fuel), 0)</span></span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :                 return DriveRangeTiles(consts.Heat(fuel), 0)</span></span>
 <span id="L72"><span class="lineNum">      72</span>              :         case 4: // 経済。loot 価値の倍率を掛けて1個あたり店売り手取りを測る。売却は価値の一定割合なので弾力性は1</span>
 <span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :                 lv := ExpectedLootValue(master, &quot;ruins_area&quot;, 8) * p.LootValueScale</span></span>
 <span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :                 if lv &lt;= 0 {</span></span>

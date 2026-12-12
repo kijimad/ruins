@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 03:10:03</td>
+            <td class="headerValue">2026-12-12 08:25:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -193,7 +193,7 @@
 <span id="L131"><span class="lineNum">     131</span>              : // explode は target のマスで爆ぜさせ、そこから半径のマスにいる者すべてに効かせる。命中の判定も会心もしない。</span>
 <span id="L132"><span class="lineNum">     132</span>              : // 怪我は抽選しない。範囲の全員に抽選すると強すぎるので、破片の傷は爆風のダメージに含める。</span>
 <span id="L133"><span class="lineNum">     133</span>              : // 爆風は道具を使わない攻撃なので、道具が必須の置物は削れず、ほかの置物の廃材は道具なしで抽選する。</span>
-<span id="L134"><span class="lineNum">     134</span>              : // 投げた本人も範囲にいれば巻き込む。投擲のスキルは、本人と随伴するキューブ以外を傷つけたときに1回だけ伸ばす</span>
+<span id="L134"><span class="lineNum">     134</span>              : // 投げた本人も範囲にいれば巻き込む。投擲のスキルは、本人以外を傷つけたときに1回だけ伸ばす</span>
 <span id="L135"><span class="lineNum">     135</span>              : func explode(world w.World, actor, target ecs.Entity, attack gc.ThrowAttack, name i18n.Msgid) error {</span>
 <span id="L136"><span class="lineNum">     136</span> <span class="tlaGNC">           1 :         center := world.Components.GridElement.Get(target).Coord</span></span>
 <span id="L137"><span class="lineNum">     137</span> <span class="tlaGNC">           1 :         hurtOther := false</span></span>
@@ -206,7 +206,7 @@
 <span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">           1 :                         if err != nil {</span></span>
 <span id="L145"><span class="lineNum">     145</span> <span class="tlaUNC">           0 :                                 return err</span></span>
 <span id="L146"><span class="lineNum">     146</span> <span class="tlaUNC">           0 :                         }</span></span>
-<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">           1 :                         if damage &gt; 0 &amp;&amp; victim != actor &amp;&amp; !world.Components.Cube.Has(victim) {</span></span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">           1 :                         if damage &gt; 0 &amp;&amp; victim != actor {</span></span>
 <span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :                                 hurtOther = true</span></span>
 <span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 :                         }</span></span>
 <span id="L150"><span class="lineNum">     150</span>              :                 }</span>

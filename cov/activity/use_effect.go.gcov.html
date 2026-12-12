@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">88.2&nbsp;%</td>
-            <td class="headerCovTableEntry">68</td>
-            <td class="headerCovTableEntry">60</td>
+            <td class="headerCovTableEntryMed">86.2&nbsp;%</td>
+            <td class="headerCovTableEntry">58</td>
+            <td class="headerCovTableEntry">50</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-12 03:10:03</td>
+            <td class="headerValue">2026-12-12 08:25:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -168,7 +168,7 @@
 <span id="L106"><span class="lineNum">     106</span> <span class="tlaGNC">           1 :         return lifecycle.RequestStateChange(world, gc.EscapeEvent())</span></span>
 <span id="L107"><span class="lineNum">     107</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L108"><span class="lineNum">     108</span>              : </span>
-<span id="L109"><span class="lineNum">     109</span>              : // cubeCoreEffect は使用者の隣に新しいキューブを組み上げる。キューブはいくつあってもよい</span>
+<span id="L109"><span class="lineNum">     109</span>              : // cubeCoreEffect は使用者の近くに、停めた新しいキューブを組み上げる。キューブはいくつあってもよい</span>
 <span id="L110"><span class="lineNum">     110</span>              : type cubeCoreEffect struct{}</span>
 <span id="L111"><span class="lineNum">     111</span>              : </span>
 <span id="L112"><span class="lineNum">     112</span>              : func (cubeCoreEffect) present(world w.World, item ecs.Entity) bool {</span>
@@ -179,48 +179,32 @@
 <span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">           1 :         if !query.IsOnOverworld(world) {</span></span>
 <span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">           1 :                 return &amp;UserError{Msg: query.T(world, &quot;The cube can only be assembled outdoors.&quot;)}</span></span>
 <span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         if _, ok := cubeAssemblyTile(world, actor); !ok {</span></span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         if _, ok := cubeAssemblySpace(world, actor); !ok {</span></span>
 <span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :                 return &amp;UserError{Msg: query.T(world, &quot;There is no room to assemble the cube.&quot;)}</span></span>
 <span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">           1 :         return nil</span></span>
 <span id="L124"><span class="lineNum">     124</span>              : }</span>
 <span id="L125"><span class="lineNum">     125</span>              : </span>
 <span id="L126"><span class="lineNum">     126</span>              : func (cubeCoreEffect) apply(_ *ConsumeBehavior, _ *gc.Activity, actor, _ ecs.Entity, world w.World) error {</span>
-<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">           1 :         pos, ok := cubeAssemblyTile(world, actor)</span></span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">           1 :         center, ok := cubeAssemblySpace(world, actor)</span></span>
 <span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
-<span id="L129"><span class="lineNum">     129</span> <span class="tlaUNC">           0 :                 return errors.New(&quot;no tile to assemble the cube&quot;)</span></span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaUNC">           0 :                 return errors.New(&quot;no space to assemble the cube&quot;)</span></span>
 <span id="L130"><span class="lineNum">     130</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :         if _, err := lifecycle.SpawnCube(world, pos); err != nil {</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :         if _, err := lifecycle.SpawnCube(world, center); err != nil {</span></span>
 <span id="L132"><span class="lineNum">     132</span> <span class="tlaUNC">           0 :                 return err</span></span>
 <span id="L133"><span class="lineNum">     133</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">           1 :         query.InvalidateSpatialIndex(world)</span></span>
-<span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">           1 :         gamelog.New(query.GetGameLog(world)).Markup(query.T(world, &quot;A new cube has been assembled.&quot;)).Log()</span></span>
-<span id="L136"><span class="lineNum">     136</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L137"><span class="lineNum">     137</span>              : }</span>
-<span id="L138"><span class="lineNum">     138</span>              : </span>
-<span id="L139"><span class="lineNum">     139</span>              : // cubeAssemblyOffsets は組み上げるマスを探す順。上下左右を先に見て、斜めを後に見る</span>
-<span id="L140"><span class="lineNum">     140</span>              : var cubeAssemblyOffsets = []consts.Coord[consts.Tile]{</span>
-<span id="L141"><span class="lineNum">     141</span>              :         {X: 0, Y: -1}, {X: 1, Y: 0}, {X: 0, Y: 1}, {X: -1, Y: 0},</span>
-<span id="L142"><span class="lineNum">     142</span>              :         {X: -1, Y: -1}, {X: 1, Y: -1}, {X: 1, Y: 1}, {X: -1, Y: 1},</span>
-<span id="L143"><span class="lineNum">     143</span>              : }</span>
-<span id="L144"><span class="lineNum">     144</span>              : </span>
-<span id="L145"><span class="lineNum">     145</span>              : // cubeAssemblyTile は actor の周りの8マスから、歩いて入れて置物もアイテムも無い最初のマスを返す。</span>
-<span id="L146"><span class="lineNum">     146</span>              : // 遺跡の入口や落ちている物の上に組み上げると、キューブに塞がれて触れなくなる</span>
-<span id="L147"><span class="lineNum">     147</span>              : func cubeAssemblyTile(world w.World, actor ecs.Entity) (consts.Coord[consts.Tile], bool) {</span>
-<span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :         occupied := map[consts.Coord[consts.Tile]]bool{}</span></span>
-<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 :         q := query.ActiveFilter2[gc.GridElement, gc.LocationOnField](world).Query()</span></span>
-<span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
-<span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">           1 :                 occupied[world.Components.GridElement.Get(q.Entity()).Coord] = true</span></span>
-<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">           1 :         from := world.Components.GridElement.Get(actor).Coord</span></span>
-<span id="L154"><span class="lineNum">     154</span> <span class="tlaGNC">           1 :         for _, d := range cubeAssemblyOffsets {</span></span>
-<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">           1 :                 to := from.Add(d)</span></span>
-<span id="L156"><span class="lineNum">     156</span> <span class="tlaGNC">           1 :                 if !occupied[to] &amp;&amp; CanMoveTo(world, to, from, actor) {</span></span>
-<span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">           1 :                         return to, true</span></span>
-<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L159"><span class="lineNum">     159</span>              :         }</span>
-<span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">           1 :         return consts.Coord[consts.Tile]{}, false</span></span>
-<span id="L161"><span class="lineNum">     161</span>              : }</span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">           1 :         gamelog.New(query.GetGameLog(world)).Markup(query.T(world, &quot;A new cube has been assembled.&quot;)).Log()</span></span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L136"><span class="lineNum">     136</span>              : }</span>
+<span id="L137"><span class="lineNum">     137</span>              : </span>
+<span id="L138"><span class="lineNum">     138</span>              : // cubeAssemblyReach は組み上げる車体の中心を探す、使用者からの輪の数</span>
+<span id="L139"><span class="lineNum">     139</span>              : const cubeAssemblyReach consts.Tile = 3</span>
+<span id="L140"><span class="lineNum">     140</span>              : </span>
+<span id="L141"><span class="lineNum">     141</span>              : // cubeAssemblySpace は actor の近くで、最初の形の車体を置ける操縦盤のマスを返す</span>
+<span id="L142"><span class="lineNum">     142</span>              : func cubeAssemblySpace(world w.World, actor ecs.Entity) (consts.Coord[consts.Tile], bool) {</span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">           1 :         from := world.Components.GridElement.Get(actor).Coord</span></span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">           1 :         return query.FindBodySpace(world, gc.InvalidEntity, from, query.DefaultBodyShape(), cubeAssemblyReach)</span></span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>
             </tr>
