@@ -195,9 +195,12 @@ lootTable = "storage_box"
 tile = "floor_concrete"
 id = "work_desk"
 
+[palette.decors."C"]
+tile = "dirt"
+id = "grass_lush"
+
 [palette.items."C"]
 itemGroup = "farm_produce"
-tile = "dirt"
 chance = 5
 
 [palette.props."X"]
