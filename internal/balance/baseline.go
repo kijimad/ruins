@@ -143,7 +143,7 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, 
 
 	// 生存圧
 	fmt.Fprintf(&b, "## 生存圧\n\n")
-	fmt.Fprintf(&b, "**概要**: 補給なしで生き延びられる時間。食料は日単位、寒さはターン単位で時間スケールが大きく違う。\n")
+	fmt.Fprintf(&b, "**概要**: 補給なしで生き延びられる時間。食料は日単位、寒さは分単位で時間スケールが大きく違う。\n")
 	fmt.Fprintf(&b, "飢えは満腹度が尽きるまで、寒さは平熱から低体温が発生するまでを表す。実効温度は周囲温度に断熱を足した値。\n\n")
 	params := DefaultParams(master)
 	writeMDTable(&b, []string{"指標", "値"}, []tw.Align{alignL, alignR}, [][]string{
@@ -156,9 +156,9 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, 
 	})
 	var hypoRows [][]string
 	for _, temp := range []int{-20, -10, 0, 5, 10, 15} {
-		hypoRows = append(hypoRows, []string{fmt.Sprintf("%d", temp), fmt.Sprintf("%.0f", TurnsToHypothermia(temp))})
+		hypoRows = append(hypoRows, []string{fmt.Sprintf("%d", temp), fmt.Sprintf("%.0f", MinutesToHypothermia(temp))})
 	}
-	writeMDTable(&b, []string{"実効温度(℃)", "低体温までのターン"}, []tw.Align{alignR, alignR}, hypoRows)
+	writeMDTable(&b, []string{"実効温度(℃)", "低体温までの分"}, []tw.Align{alignR, alignR}, hypoRows)
 
 	// 身体の連鎖。状態異常→血液低下→HP減
 	fmt.Fprintf(&b, "## 身体の連鎖（血液→HP）\n\n")

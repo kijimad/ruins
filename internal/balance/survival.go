@@ -2,7 +2,6 @@ package balance
 
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/systems"
 )
 
@@ -64,9 +63,4 @@ func MinutesToHypothermia(effectiveTemp int) float64 {
 		return 0
 	}
 	return systems.BodyTempColdBand / -rate
-}
-
-// TurnsToHypothermia は実効温度で低体温が始まるまでのターン数を返す
-func TurnsToHypothermia(effectiveTemp int) float64 {
-	return MinutesToHypothermia(effectiveTemp) * consts.TurnsPerMinute
 }

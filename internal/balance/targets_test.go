@@ -59,7 +59,7 @@ func TestBaselineSnapshot_生存圧(t *testing.T) {
 	t.Parallel()
 	assert.InDelta(t, 0.70, DaysUntilStarving(DefaultParams(loadTestMaster(t))), 0.02, "栄養失調まで日数")
 	assert.InDelta(t, 1.04, DaysUntilHungerEmpty(DefaultParams(loadTestMaster(t))), 0.02, "満腹度が尽きるまで日数")
-	assert.InDelta(t, 83.3*consts.TurnsPerMinute, TurnsToHypothermia(0), 1, "0度で低体温まで")
+	assert.InDelta(t, 83.3, MinutesToHypothermia(0), 0.5, "0度で低体温までの分")
 }
 
 func TestBaselineSnapshot_物流(t *testing.T) {

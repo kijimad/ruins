@@ -19,14 +19,14 @@ func TestDaysUntilStarving_手計算と一致(t *testing.T) {
 	assert.InDelta(t, 0.70, DaysUntilStarving(DefaultParams(loadTestMaster(t))), 0.01)
 }
 
-func TestTurnsToHypothermia_温度帯ごとに一致(t *testing.T) {
+func TestMinutesToHypothermia_温度帯ごとに一致(t *testing.T) {
 	t.Parallel()
-	// 低体温帯2.0 / |1分の冷却率| の分を、ターン数にする。冷却率は適温12℃を下回った1℃ごとに0.002。
+	// 低体温帯2.0 / |1分の冷却率|。冷却率は適温12℃を下回った1℃ごとに0.002。
 	// 0℃は0.024で約83分、10℃は0.004で500分、適温は冷えないので0。
-	assert.InDelta(t, 2.0/0.124*consts.TurnsPerMinute, TurnsToHypothermia(-50), 1e-9)
-	assert.InDelta(t, 2.0/0.024*consts.TurnsPerMinute, TurnsToHypothermia(0), 1e-9)
-	assert.InDelta(t, 500*consts.TurnsPerMinute, TurnsToHypothermia(10), 1e-9)
-	assert.Equal(t, 0.0, TurnsToHypothermia(12))
+	assert.InDelta(t, 2.0/0.124, MinutesToHypothermia(-50), 1e-9)
+	assert.InDelta(t, 2.0/0.024, MinutesToHypothermia(0), 1e-9)
+	assert.InDelta(t, 500, MinutesToHypothermia(10), 1e-9)
+	assert.Equal(t, 0.0, MinutesToHypothermia(12))
 }
 
 func TestHPDrainPerTurnAtBlood_崖と段階(t *testing.T) {
