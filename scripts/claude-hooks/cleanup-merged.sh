@@ -1,7 +1,7 @@
 #!/bin/bash
 # PR がマージ済みになった worktree を片付ける。post-merge skill の手順を機械で回す。
-# 置き場所は問わず、Orca が作った worktree も対象にする。未コミットの変更が残る worktree、
-# PR の head と HEAD が食い違う worktree、どれかのプロセスが作業ディレクトリにしている worktree には触れない。
+# 対象は .claude/worktrees の下だけにする。未コミットの変更が残る worktree、PR の head と HEAD が食い違う worktree、
+# どれかのプロセスが作業ディレクトリにしている worktree には触れない。
 # 1つでも片付けたら、本体の main を追随させ、コードの知識グラフを更新する。--remove-only なら worktree とブランチだけを消す。
 # hook から呼ぶので、片付ける物が無ければ何も出さずに終わる。
 set -u
@@ -28,7 +28,11 @@ merged=$(gh pr list --state merged --limit 100 --json number,headRefName,headRef
 
 removed=0
 while IFS=$'\t' read -r path branch; do
-	[ "$path" != "$root" ] && [ -n "$branch" ] || continue
+	case "$path" in
+	"$root"/.claude/worktrees/*) ;;
+	*) continue ;;
+	esac
+	[ -n "$branch" ] || continue
 	! used "$(realpath "$path")" || continue
 	if [ -n "$(git -C "$path" status --porcelain 2>/dev/null)" ]; then
 		continue
