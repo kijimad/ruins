@@ -34,6 +34,7 @@ var (
 	errAttackRangeParams             = errors.New("only ranged attack types must have all range params")
 	errWeaponProficiencyOwner        = errors.New("weapon proficiency is owned by another skill")
 	errSpellMinutesReversed          = errors.New("weather spell minutes min exceeds max")
+	errFuelAcceptorNotLight          = errors.New("item accepting fuel is not a light")
 	errNeedStageNoZero               = errors.New("need stages have no stage from zero")
 	errWetnessDryCount               = errors.New("wetness stages must have exactly one dry stage")
 	errTableMissing                  = errors.New("table required by code is missing")
@@ -60,6 +61,7 @@ func validateRules(raws rawschema.Raws) error {
 		validateConditions,
 		validateRemedies,
 		validateWeathers,
+		validateFuelAcceptors,
 		validateGrounds,
 		validateNeedStages,
 		validateFlatShapes,
@@ -453,6 +455,19 @@ func validateWeathers(raws rawschema.Raws) error {
 		w := &weathers[i]
 		if w.SpellMinutesMin > w.SpellMinutesMax {
 			return fmt.Errorf("weather %q: %w", w.Id, errSpellMinutesReversed)
+		}
+	}
+	return nil
+}
+
+// validateFuelAcceptors は燃料を受ける物が灯りであることを検証する。灯りと燃料の残量は分で書いてターン数に換算するので、
+// 灯りでない物が燃料を受けると、移す側だけが換算されて残量の単位がずれる
+func validateFuelAcceptors(raws rawschema.Raws) error {
+	items := PtrSlice(raws.Items)
+	for i := range items {
+		it := &items[i]
+		if it.Charge != nil && it.Charge.AcceptedFuel != nil && it.LightSource == nil {
+			return fmt.Errorf("item %q: %w", it.Id, errFuelAcceptorNotLight)
 		}
 	}
 	return nil
