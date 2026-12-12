@@ -160,5 +160,5 @@ func TestTurnCube_東へ向き直ると枠のマスが操縦盤を中心に回�
 			want = append(want, consts.Coord[consts.Tile]{X: x, Y: y})
 		}
 	}
-	assert.ElementsMatch(t, want, query.BodyTiles(world, cube), "北へ伸びた幅3×長さ4の車体が、西へ伸びた長さ4×幅3になる")
+	assert.ElementsMatch(t, want, query.BodyTiles(world, cube), "北を向いた幅3×長さ4の車体が、東を向いて操縦盤から西へ伸びる長さ4×幅3になる")
 }
