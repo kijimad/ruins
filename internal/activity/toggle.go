@@ -12,7 +12,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// ToggleBehavior は持っている物のスイッチを点け消しする行動
+// ToggleBehavior は持っている物か、車体に置いた設備のスイッチを点け消しする行動
 type ToggleBehavior struct{}
 
 // Info はBehaviorの実装
