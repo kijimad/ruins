@@ -137,9 +137,13 @@ id = "rubble"
 tile = "ground"
 id = "debris"
 
-[palette.props."v"]
-tile = "ground"
-id = "crop"
+[palette.decors."v"]
+tile = "dirt"
+id = "grass_lush"
+
+[palette.items."v"]
+itemGroup = "farm_produce"
+chance = 5
 
 [palette.props."l"]
 tile = "ground"

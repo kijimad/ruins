@@ -7504,6 +7504,50 @@
     weight = 1.5
 
 [[itemGroups]]
+  id = "farm_produce"
+  name = "畑の作物"
+
+  [[itemGroups.entries]]
+    id = "tomato"
+    pack = "1d1"
+    weight = 3
+
+  [[itemGroups.entries]]
+    id = "corn"
+    pack = "1d1"
+    weight = 3
+
+  [[itemGroups.entries]]
+    id = "broccoli"
+    pack = "1d1"
+    weight = 2
+
+  [[itemGroups.entries]]
+    id = "pumpkin"
+    pack = "1d1"
+    weight = 1.5
+
+  [[itemGroups.entries]]
+    id = "chili_pepper"
+    pack = "1d1"
+    weight = 1.5
+
+  [[itemGroups.entries]]
+    id = "banana"
+    pack = "1d1"
+    weight = 1.5
+
+  [[itemGroups.entries]]
+    id = "cherry"
+    pack = "1d1"
+    weight = 1.5
+
+  [[itemGroups.entries]]
+    id = "watermelon"
+    pack = "1d1"
+    weight = 1
+
+[[itemGroups]]
   id = "food"
   name = "食料"
 
@@ -25517,19 +25561,6 @@
     lootCount = "1d2"
     lootTableId = "power_control"
     maxWeight = "30 kg"
-
-[[props]]
-  description = "畝に並ぶ作物"
-  hp = 5
-  id = "crop"
-  name = "Crops"
-  remainsId = "plant_debris"
-  seeThrough = true
-  [props.passable]
-  [props.spriteRender]
-    depth = "taller"
-    spriteKey = "crop"
-    spriteSheetName = "field"
 
 [[props]]
   description = "A crate holding items for debugging."
