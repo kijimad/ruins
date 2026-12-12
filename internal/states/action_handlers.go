@@ -294,6 +294,16 @@ func getInteractionActions(world w.World, interactable *gc.Interactable, interac
 				Target:      interactableEntity,
 				Interaction: interaction,
 			})
+		case gc.InteractionToggle:
+			label := query.T(world, "Switch on (%s)", query.GetEntityName(interactableEntity, world))
+			if query.IsSwitchedOn(world, interactableEntity) {
+				label = query.T(world, "Switch off (%s)", query.GetEntityName(interactableEntity, world))
+			}
+			result = append(result, InteractionAction{
+				Label:       label,
+				Target:      interactableEntity,
+				Interaction: interaction,
+			})
 		case gc.InteractionItem, gc.InteractionMelee, gc.InteractionStorage:
 			// アクションメニューに出さない種類。default を置かず exhaustive に全種別を
 			// 明示させ、新しい InteractionKind の対応漏れを lint で検知する

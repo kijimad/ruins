@@ -429,6 +429,17 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 		entitySpec.CubeControls = &gc.CubeControls{}
 		entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionOpenCubeMenu}}
 	}
+	if dep.FuelPerTurn != nil {
+		entitySpec.FacilityFuel = &gc.FacilityFuel{PerTurn: consts.Heat(*dep.FuelPerTurn)}
+		entitySpec.Switch = &gc.Switch{}
+		entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionToggle}}
+	}
+	if dep.LightSource != nil {
+		entitySpec.LightSource = toGCLightSource(dep.LightSource)
+	}
+	if dep.HeatSource != nil {
+		entitySpec.HeatSource = toGCHeatSource(dep.HeatSource)
+	}
 	return nil
 }
 

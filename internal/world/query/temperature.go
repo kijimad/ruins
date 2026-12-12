@@ -340,7 +340,7 @@ func TileEnvironmentAt(world w.World, x, y consts.Tile) gc.TileEnvironment {
 }
 
 // HeatSourceWarmthAt はタイル座標に届く全熱源の暖かさ合計を返す。
-// 各熱源は半径内で距離によらず一律に効き、半径外は効かない。複数の熱源は加算する。
+// 各熱源は半径内で距離によらず一律に効き、半径外は効かない。複数の熱源は加算する。スイッチを持つ熱源はオンの間だけ効く。
 func HeatSourceWarmthAt(world w.World, x, y consts.Tile) float64 {
 	at := consts.Coord[consts.Tile]{X: x, Y: y}
 	var warmth float64
@@ -348,6 +348,9 @@ func HeatSourceWarmthAt(world w.World, x, y consts.Tile) float64 {
 	defer heatQuery.Close()
 	for heatQuery.Next() {
 		entity := heatQuery.Entity()
+		if world.Components.Switch.Has(entity) && !IsSwitchedOn(world, entity) {
+			continue
+		}
 		src := world.Components.HeatSource.Get(entity)
 		grid := world.Components.GridElement.Get(entity)
 		if geometry.ChebyshevDistance(at, grid.Coord) <= int(src.Radius) {

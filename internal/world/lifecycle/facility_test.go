@@ -323,3 +323,18 @@ func TestFacility_枠は設備として置くことも移すことも戻すこ�
 	require.ErrorIs(t, moveErr, ErrFrameNotFacility)
 	require.ErrorIs(t, removeErr, ErrFrameNotFacility)
 }
+
+func TestRemoveFacility_点けた設備は消して戻す(t *testing.T) {
+	t.Parallel()
+	world, cube := parkedCubeWithPlayer(t)
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	lamp, err := SpawnBackpackItem(world, "deployable_lamp", 1)
+	require.NoError(t, err)
+	_, err = PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	require.NoError(t, err)
+	world.Components.Switch.Get(lamp).On = true
+
+	require.NoError(t, RemoveFacility(world, lamp, player))
+	assert.False(t, query.IsSwitchedOn(world, lamp))
+}

@@ -50,7 +50,7 @@ func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord consts
 }
 
 // RemoveFacility は装着した設備をプレイヤーのバックパックへ戻す。実体は削除せず、Prop を外し Item を付けて
-// 移す。操縦盤は戻さない。操縦盤の無い車体を作らないため。収納に中身が残るときは孤児化を避けるため戻さない。
+// 移す。点け消しする設備は消して戻す。操縦盤は戻さない。操縦盤の無い車体を作らないため。収納に中身が残るときは孤児化を避けるため戻さない。
 // どちらも error を返す
 func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error {
 	if !world.Components.Deployable.Has(facility) {
@@ -65,6 +65,10 @@ func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error
 	}
 	if len(query.GetStorageItems(world, facility)) > 0 {
 		return ErrFacilityNotEmpty
+	}
+	// 持ち物の中で照らしたり、燃料を引く先の無いまま点いたりしないよう消す
+	if world.Components.Switch.Has(facility) {
+		world.Components.Switch.Get(facility).On = false
 	}
 	ensureRemoved(world.Components.Prop, facility)
 	EnsureMarker(world, world.Components.Item, facility, &gc.Item{})

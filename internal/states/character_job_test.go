@@ -46,7 +46,7 @@ func TestProfessionItems(t *testing.T) {
 		{professionID: "mechanic", itemCount: 2},
 		{professionID: "hunter", itemCount: 3},
 		{professionID: "medic", itemCount: 4},
-		{professionID: "debug", itemCount: 23},
+		{professionID: "debug", itemCount: 25},
 	}
 
 	for _, tt := range tests {

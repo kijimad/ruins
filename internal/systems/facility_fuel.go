@@ -1,0 +1,40 @@
+package systems
+
+import (
+	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/gamelog"
+	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/mlange-42/ark/ecs"
+)
+
+// FacilityFuelSystem は点けている車体の設備ごとに、載せたキューブから1ターン分の燃料を払う。払えなければ消す
+type FacilityFuelSystem struct{}
+
+// String はシステム名を返す
+func (sys *FacilityFuelSystem) String() string {
+	return "FacilityFuelSystem"
+}
+
+// Update は点けている設備を集めてから払う。キューブを引くのに別のクエリを回すので走査の外で払う
+func (sys *FacilityFuelSystem) Update(world w.World) error {
+	var on []ecs.Entity
+	q := query.ActiveFilter2[gc.FacilityFuel, gc.GridElement](world).Query()
+	for q.Next() {
+		if query.IsSwitchedOn(world, q.Entity()) {
+			on = append(on, q.Entity())
+		}
+	}
+	for _, facility := range on {
+		cube, ok := query.FacilityCube(world, facility)
+		if ok && lifecycle.ConsumeCubeFuel(world, cube, world.Components.FacilityFuel.Get(facility).PerTurn) {
+			continue
+		}
+		world.Components.Switch.Get(facility).On = false
+		name := gamelog.Tag("item", query.GetEntityName(facility, world))
+		gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "%s went out because the cube is out of fuel.", name)).Log()
+		query.GetVisionState(world).RequestUpdate()
+	}
+	return nil
+}
