@@ -14,7 +14,7 @@ const spawnerEveryDays = 5
 const spawnerFirstRaidDays = 2
 
 // SpawnerRaidEvery はスポナーが2回目からの襲撃に来る間隔のターン数
-const SpawnerRaidEvery = consts.Turn(spawnerEveryDays) * consts.Day
+const SpawnerRaidEvery = spawnerEveryDays * consts.Day
 
 // SpawnerAppearsAt は経過ターン turn がちょうどスポナーの現れる夜明けのターンかを返す
 func SpawnerAppearsAt(turn consts.Turn) bool {
