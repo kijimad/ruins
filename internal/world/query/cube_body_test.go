@@ -131,17 +131,19 @@ func TestCanAddFrame_CanRemoveFrame(t *testing.T) {
 	assert.Equal(t, []bool{true, false, false, true}, remove, "操縦盤と設備のマスは外せない。外しても車体がつながっていれば外せる")
 }
 
-func TestTurnedBody_操縦盤を中心に90度回す(t *testing.T) {
+func TestTurnSweep_回り終えたマスと回る途中に通るマスを返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	cube := spawnTestCube(t, world, at(10, 10))
 
 	assert.ElementsMatch(t, []consts.Coord[consts.Tile]{
-		at(10, 8), at(10, 9), at(10, 10),
-		at(9, 8), at(9, 9), at(9, 10),
-		at(8, 8), at(8, 9), at(8, 10),
-		at(7, 8), at(7, 9), at(7, 10),
-	}, query.TurnedBody(world, cube, at(1, 0)), "東を向くと、操縦盤から後ろへ伸びた車体が西へ伸びる")
+		at(7, 8), at(8, 8), at(9, 8), at(10, 8),
+		at(7, 9), at(8, 9), at(9, 9), at(10, 9),
+		at(6, 10), at(7, 10), at(8, 10), at(9, 10), at(10, 10),
+		at(6, 11), at(7, 11), at(8, 11), at(9, 11), at(10, 11),
+		at(7, 12), at(8, 12), at(9, 12),
+		at(8, 13), at(9, 13),
+	}, query.TurnSweep(world, cube, at(1, 0)), "東を向くと、後ろへ伸びた車体が西へ伸び、後ろの左の角は西の外側を掃く")
 }
 
 func TestCubeWeight_車体の設備と容器の中身を合算する(t *testing.T) {

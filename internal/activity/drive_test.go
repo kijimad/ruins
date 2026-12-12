@@ -271,6 +271,28 @@ func TestExecuteDriveAction_向き直った先が塞がっていれば回らず�
 	assert.Equal(t, []string{query.T(world, "The cube cannot move that way.")}, query.GetGameLog(world).GetHistory())
 }
 
+func TestExecuteDriveAction_回る途中に塞ぐ物があれば回らない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	_, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	// 後ろの左の角が回る途中に通るマス。回り終えた車体には入らない
+	_, err = lifecycle.SpawnTile(world, consts.TileNameWall, 6, 11, nil)
+	require.NoError(t, err)
+	query.InvalidateSpatialIndex(world)
+	lifecycle.StartDriving(world, cube)
+
+	handled, err := ExecuteDriveAction(world, gc.DirectionRight)
+	require.NoError(t, err)
+	require.True(t, handled)
+
+	assert.Equal(t, consts.Coord[consts.Tile]{Y: -1}, query.CubeFacing(world, cube), "北を向いたまま")
+	assert.Equal(t, []string{query.T(world, "The cube cannot move that way.")}, query.GetGameLog(world).GetHistory())
+}
+
 func TestDriveCube_停めたキューブは動かさない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

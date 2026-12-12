@@ -1,6 +1,8 @@
 package query
 
 import (
+	"math"
+
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -244,15 +246,38 @@ func isFieldObject(world w.World, e ecs.Entity) bool {
 	return world.Components.Prop.Has(e) || world.Components.Item.Has(e)
 }
 
-// TurnedBody は cube を操縦盤の周りに向き to へ回したときの、車体のマスを返す
-func TurnedBody(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) []consts.Coord[consts.Tile] {
+// turnSweepStep は向き直りで回る途中のマスを集める角度の刻み。回す絵と同じく車体を剛体として回し、刻みごとの位置を見る
+const turnSweepStep = math.Pi / 12
+
+// TurnSweep は cube を操縦盤の周りに向き to へ回すときに、車体が通るマスを返す。回り終えたマスと、途中の各刻みで
+// 車体の各マスの中心が入るマスを、重ねずに集める。回る途中に塞ぐ物があれば向き直れないよう、判定はこのマス全てに当てる
+func TurnSweep(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) []consts.Coord[consts.Tile] {
 	pivot := world.Components.GridElement.Get(cube).Coord
 	from := CubeFacing(world, cube)
 	tiles := BodyTiles(world, cube)
-	for i, t := range tiles {
-		tiles[i] = RotateAround(t, pivot, from, to)
+	turn := math.Remainder(math.Atan2(float64(to.X), -float64(to.Y))-math.Atan2(float64(from.X), -float64(from.Y)), 2*math.Pi)
+	steps := int(math.Round(math.Abs(turn) / turnSweepStep))
+	seen := TileSet{}
+	var out []consts.Coord[consts.Tile]
+	add := func(c consts.Coord[consts.Tile]) {
+		if !seen[c] {
+			seen[c] = true
+			out = append(out, c)
+		}
 	}
-	return tiles
+	for _, t := range tiles {
+		dx, dy := float64(t.X-pivot.X), float64(t.Y-pivot.Y)
+		for i := 1; i < steps; i++ {
+			a := turn * float64(i) / float64(steps)
+			sin, cos := math.Sin(a), math.Cos(a)
+			add(consts.Coord[consts.Tile]{
+				X: pivot.X + consts.Tile(math.Floor(dx*cos-dy*sin+0.5)),
+				Y: pivot.Y + consts.Tile(math.Floor(dx*sin+dy*cos+0.5)),
+			})
+		}
+		add(RotateAround(t, pivot, from, to))
+	}
+	return out
 }
 
 // FacilityCube は設備や枠 facility を載せたキューブを返す。車体のマスに設備のマスが入るキューブで、車体どうしは重ならない

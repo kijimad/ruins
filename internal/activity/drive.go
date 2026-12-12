@@ -121,7 +121,7 @@ func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 	tiles := query.BodyTiles(world, p.Cube)
 	dir := p.Dir
 	if p.Turn {
-		tiles = query.TurnedBody(world, p.Cube, p.Dir)
+		tiles = query.TurnSweep(world, p.Cube, p.Dir)
 		dir = consts.Coord[consts.Tile]{}
 	}
 	if !query.BodySpaceFree(world, p.Cube, tiles, dir) {
