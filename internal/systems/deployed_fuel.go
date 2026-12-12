@@ -8,7 +8,7 @@ import (
 )
 
 // deployedFuelTurns は展開中のキューブの燃料を1戻す間隔のターン数
-const deployedFuelTurns consts.Turn = 10
+const deployedFuelTurns consts.Turn = 20
 
 // DeployedFuelSystem は展開中のキューブの燃料を、deployedFuelTurns ターンごとに1ずつ容量まで戻す。
 // 拠点を置いている間に燃料が尽きて詰むのを防ぐ

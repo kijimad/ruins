@@ -31,7 +31,7 @@ const (
 	wetnessDryRefTemp = 20
 	// wetnessDryRefHumidity は乾き方の基準の湿度
 	wetnessDryRefHumidity = 0.5
-	// wetnessDryRefTurns は基準の気温と湿度で、全身が濡れきった状態から乾くまでのターン数。約4時間
+	// wetnessDryRefTurns は基準の気温と湿度で、全身が濡れきった状態から乾くまでのターン数
 	wetnessDryRefTurns = 240.0
 	// wetnessHumidityHalvingTemp は空気をこれだけ暖めると相対湿度がおよそ半分になる温度。℃
 	wetnessHumidityHalvingTemp = 10.0
