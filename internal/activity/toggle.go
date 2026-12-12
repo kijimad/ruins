@@ -69,7 +69,7 @@ func (tb *ToggleBehavior) Start(comp *gc.Activity, actor ecs.Entity, _ w.World) 
 	return nil
 }
 
-// DoTurn はスイッチを切り替え、持ち主の灯りと視界を計算し直させる
+// DoTurn はスイッチを切り替え、灯りと視界を計算し直させる
 func (tb *ToggleBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.World) error {
 	p, ok := comp.Params.(*gc.ConsumeParams)
 	if !ok {
