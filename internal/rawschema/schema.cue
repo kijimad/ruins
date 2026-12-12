@@ -576,7 +576,7 @@ import (
 
 // アイテムの残量。灯りは点いている間に、武器と道具は使うと減り、燃料は灯りへ移すと減り、0で尽きる
 #Charge: {
-	// 残量の上限。灯りはターン数、武器と道具は回数、燃料は灯りへ移せるターン数
+	// 残量の上限。灯りは点いていられる分、武器と道具は回数、燃料は灯りへ移せる分
 	max!: #ChargeAmount
 
 	// 受ける燃料の種別。省くと使い切りで、尽きると無くなる
@@ -1053,13 +1053,13 @@ import (
 // 熱の到達半径。チェビシェフ距離、タイル単位
 #HeatRadius: int & >=1 & <=100
 
-// 熱源設定。近接するキャラの低体温を毎ターン回復する
+// 熱源設定。近接する冷えたキャラの体温を上げる
 #HeatSource: {
 	radius!: #HeatRadius
 	warmth!: #HeatWarmth
 }
 
-// 熱源が毎ターン下げる低体温タイマーの量
+// 熱源がゲーム内の1分に上げる体温の量
 #HeatWarmth: number & >=0
 
 // 耐久値。削り切られると壊れる
@@ -1115,7 +1115,7 @@ import (
 	// アイテム重量
 	weight?:            #Weight
 	providesNutrition?: #NutritionAmount
-	stageLength?:       #StageLengthTurns
+	stageLength?:       #StageLengthMinutes
 	consumable?:        #Consumable
 	providesHealing?:   #ProvidesHealing
 	remedy?:            #Remedy
@@ -1916,8 +1916,8 @@ import (
 	resists?: #Element & !="NONE"
 }
 
-// 天候のスペルの基準長。ターン
-#SpellTurns: int & >=1 & <=100000
+// 天候のスペルの基準長。ゲーム内の分
+#SpellMinutes: int & >=1 & <=100000
 
 // スプライトの描画の段。描く順は depthOrder で決まる
 #SpriteDepth: "floor" | "snow" | "remains" | "decal" | "rug" | "taller" | "item" | "player" @rawgen(prefix)
@@ -1951,8 +1951,8 @@ import (
 // ステージの基本気温。℃
 #StageBaseTemp: int & >=-100 & <=100
 
-// 1段階の長さ。この経過ターンごとに新鮮→劣化→腐敗と進む。省略すると腐敗しない
-#StageLengthTurns: int & >=1 & <=100000
+// 1段階の長さ。ゲーム内の分。この経過時間ごとに新鮮→劣化→腐敗と進む。省略すると腐敗しない
+#StageLengthMinutes: int & >=1 & <=100000
 
 // 収納ローデータ
 #StorageRaw: {
@@ -2119,18 +2119,18 @@ import (
 
 // 天候。遷移の粘りの距離は行の順でなく Go の WeatherKind の並びに依る
 #Weather: {
-	id!:            #WeatherId
-	name!:          #EntityName
-	tempModifier!:  #WeatherTempModifier
-	visionDelta!:   #WeatherVisionDelta
-	severity!:      #WeatherSeverity
-	spellTurnsMin!: #SpellTurns
-	spellTurnsMax!: #SpellTurns
-	seasons!:       [...#WeatherSeasonWeight]
-	fall?:          #WeatherFall
-	flash?:         #WeatherFlash
-	humidity!:      #Humidity
-	precipitation?: #Precipitation
+	id!:              #WeatherId
+	name!:            #EntityName
+	tempModifier!:    #WeatherTempModifier
+	visionDelta!:     #WeatherVisionDelta
+	severity!:        #WeatherSeverity
+	spellMinutesMin!: #SpellMinutes
+	spellMinutesMax!: #SpellMinutes
+	seasons!:         [...#WeatherSeasonWeight]
+	fall?:            #WeatherFall
+	flash?:           #WeatherFlash
+	humidity!:        #Humidity
+	precipitation?:   #Precipitation
 	// 地上の吹きさらしの風速。m/s
 	windSpeed!: #WindSpeed
 }

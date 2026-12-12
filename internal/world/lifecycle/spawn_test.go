@@ -504,7 +504,7 @@ func TestSpawnFieldItem_腐敗食は生成時刻と保存期間を持つ(t *test
 	p := world.Components.Perishable.Get(bread)
 	assert.Equal(t, consts.Turn(700), p.RotUpdatedTurn, "生成時の総ターンを劣化の起点に刻む")
 	assert.Equal(t, consts.Turn(0), p.RotAccrued, "生成直後の累積劣化量はゼロ")
-	assert.Equal(t, consts.Turn(1500), p.StageLength, "raw の stageLength を持つ")
+	assert.Equal(t, consts.Turn(1500*consts.Minute), p.StageLength, "raw の stageLength を持つ")
 }
 
 func TestSpawnFieldItem_保存期間なしは腐敗しない(t *testing.T) {

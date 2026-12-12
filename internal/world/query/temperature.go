@@ -339,7 +339,7 @@ func TileEnvironmentAt(world w.World, x, y consts.Tile) gc.TileEnvironment {
 	return env
 }
 
-// HeatSourceWarmthAt はタイル座標に届く全熱源の暖かさ合計を返す。
+// HeatSourceWarmthAt はタイル座標に届く全熱源の暖かさ合計を返す。暖かさは1分に上げる体温の量。
 // 各熱源は半径内で距離によらず一律に効き、半径外は効かない。複数の熱源は加算する。スイッチを持つ熱源はオンの間だけ効く。
 func HeatSourceWarmthAt(world w.World, x, y consts.Tile) float64 {
 	at := consts.Coord[consts.Tile]{X: x, Y: y}

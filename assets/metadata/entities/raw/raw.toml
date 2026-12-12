@@ -28053,6 +28053,8 @@
   seeThrough = true
   shelter = "indoor"
   [tiles.passable]
+  [tiles.spawn]
+    autotile = true
   [tiles.spriteRender]
     depth = "floor"
     spriteKey = "floor_wood"
@@ -29168,8 +29170,8 @@
   id = "clear"
   name = "Clear"
   severity = 0
-  spellTurnsMax = 4500
-  spellTurnsMin = 2250
+  spellMinutesMax = 4500
+  spellMinutesMin = 2250
   tempModifier = 2
   visionDelta = 0
   windSpeed = 2
@@ -29195,8 +29197,8 @@
   id = "cloudy"
   name = "Cloudy"
   severity = 0
-  spellTurnsMax = 3000
-  spellTurnsMin = 1500
+  spellMinutesMax = 3000
+  spellMinutesMin = 1500
   tempModifier = 0
   visionDelta = 0
   windSpeed = 2
@@ -29223,8 +29225,8 @@
   name = "Rain"
   precipitation = 4
   severity = 0
-  spellTurnsMax = 2250
-  spellTurnsMin = 750
+  spellMinutesMax = 2250
+  spellMinutesMin = 750
   tempModifier = -2
   visionDelta = -6
   windSpeed = 6
@@ -29257,8 +29259,8 @@
   name = "Thunderstorm"
   precipitation = 12
   severity = 0
-  spellTurnsMax = 900
-  spellTurnsMin = 300
+  spellMinutesMax = 900
+  spellMinutesMin = 300
   tempModifier = -4
   visionDelta = -14
   windSpeed = 10
@@ -29294,8 +29296,8 @@
   name = "Snow"
   precipitation = 1.5
   severity = 1
-  spellTurnsMax = 2250
-  spellTurnsMin = 1200
+  spellMinutesMax = 2250
+  spellMinutesMin = 1200
   tempModifier = -3
   visionDelta = -10
   windSpeed = 4
@@ -29328,8 +29330,8 @@
   name = "Blizzard"
   precipitation = 3
   severity = 2
-  spellTurnsMax = 900
-  spellTurnsMin = 450
+  spellMinutesMax = 900
+  spellMinutesMin = 450
   tempModifier = -8
   visionDelta = -28
   windSpeed = 14
@@ -29361,8 +29363,8 @@
   id = "cold_snap"
   name = "Cold snap"
   severity = 2
-  spellTurnsMax = 3000
-  spellTurnsMin = 1500
+  spellMinutesMax = 3000
+  spellMinutesMin = 1500
   tempModifier = -15
   visionDelta = 0
   windSpeed = 0

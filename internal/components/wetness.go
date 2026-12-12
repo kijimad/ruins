@@ -1,7 +1,10 @@
 package components
 
-// WetnessMax は濡れの量の上限。乾く量を整数で数えても、0℃ 少し上の湿った所の小さな値が0に丸まらないよう大きく取る
-const WetnessMax = 100000
+import "github.com/kijimaD/ruins/internal/consts"
+
+// WetnessMax は濡れの量の上限。乾く量を整数で数えても、0℃ 少し上の湿った所の小さな値が0に丸まらないよう大きく取る。
+// 1ターンに乾く量は1分のターン数が増えるほど小さくなるので、上限も1分のターン数 consts.Minute を掛けて広げる。時間の量ではない
+const WetnessMax = 100000 * consts.Minute
 
 // Wetness は体の濡れの量。0 で乾いている。段階の境目は NeedDefs の Wetness が持ち、Current/Max の比で決める
 type Wetness Pool[int]

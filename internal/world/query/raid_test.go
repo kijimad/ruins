@@ -12,11 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// dayTurn は1から数える日付 day のその日の中のターン offset を、経過ターンにする
-func dayTurn(day int, offset consts.Turn) consts.Turn {
-	return consts.Turn(day-1)*gc.TurnsPerDay + offset
-}
-
 func TestSpawnerAppearsAt(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
@@ -24,10 +19,10 @@ func TestSpawnerAppearsAt(t *testing.T) {
 		turn consts.Turn
 		want bool
 	}{
-		{"5日目の夜明け", dayTurn(5, 0), true},
-		{"10日目の夜明け", dayTurn(10, 0), true},
-		{"5日目の夜明けの次のターン", dayTurn(5, 1), false},
-		{"4日目の夜明け", dayTurn(4, 0), false},
+		{"5日目の夜明け", gc.StartTurnAt(5, gc.TimeDawn), true},
+		{"10日目の夜明け", gc.StartTurnAt(10, gc.TimeDawn), true},
+		{"5日目の夜明けの次のターン", gc.StartTurnAt(5, gc.TimeDawn) + 1, false},
+		{"4日目の夜明け", gc.StartTurnAt(4, gc.TimeDawn), false},
 		{"1日目の夜明け", 0, false},
 	}
 	for _, tt := range tests {
@@ -45,10 +40,10 @@ func TestNextSpawnerAppearTurn(t *testing.T) {
 		turn consts.Turn
 		want consts.Turn
 	}{
-		{"1日目からは5日目の夜明け", 0, dayTurn(5, 0)},
-		{"4日目の夜からは5日目の夜明け", dayTurn(4, 1499), dayTurn(5, 0)},
-		{"5日目の夜明けちょうどからは10日目の夜明け", dayTurn(5, 0), dayTurn(10, 0)},
-		{"5日目の昼からは10日目の夜明け", dayTurn(5, 500), dayTurn(10, 0)},
+		{"1日目からは5日目の夜明け", 0, gc.StartTurnAt(5, gc.TimeDawn)},
+		{"4日目の夜からは5日目の夜明け", gc.StartTurnAt(5, gc.TimeDawn) - 1, gc.StartTurnAt(5, gc.TimeDawn)},
+		{"5日目の夜明けちょうどからは10日目の夜明け", gc.StartTurnAt(5, gc.TimeDawn), gc.StartTurnAt(10, gc.TimeDawn)},
+		{"5日目の昼からは10日目の夜明け", gc.StartTurnAt(5, gc.TimeDay), gc.StartTurnAt(10, gc.TimeDawn)},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -62,9 +57,9 @@ func TestNextSpawnerAppearTurn(t *testing.T) {
 
 func TestFirstRaidTurn(t *testing.T) {
 	t.Parallel()
-	assert.Equal(t, dayTurn(7, 1000), query.FirstRaidTurn(dayTurn(5, 0)), "5日目に現れたら7日目の夜")
-	assert.Equal(t, dayTurn(12, 1000), query.FirstRaidTurn(dayTurn(10, 0)), "10日目に現れたら12日目の夜")
-	assert.Equal(t, dayTurn(12, 1000), query.FirstRaidTurn(dayTurn(5, 0))+query.SpawnerRaidEvery, "2回目の襲撃も5で割って2余る日の夜になる")
+	assert.Equal(t, gc.StartTurnAt(7, gc.TimeNight), query.FirstRaidTurn(gc.StartTurnAt(5, gc.TimeDawn)), "5日目に現れたら7日目の夜")
+	assert.Equal(t, gc.StartTurnAt(12, gc.TimeNight), query.FirstRaidTurn(gc.StartTurnAt(10, gc.TimeDawn)), "10日目に現れたら12日目の夜")
+	assert.Equal(t, gc.StartTurnAt(12, gc.TimeNight), query.FirstRaidTurn(gc.StartTurnAt(5, gc.TimeDawn))+query.SpawnerRaidEvery, "2回目の襲撃も5で割って2余る日の夜になる")
 }
 
 func TestSameDay(t *testing.T) {
@@ -74,8 +69,8 @@ func TestSameDay(t *testing.T) {
 		a, b consts.Turn
 		want bool
 	}{
-		{"同じ日の夜明けと夜", dayTurn(7, 0), dayTurn(7, 1000), true},
-		{"前の日の最後のターンと夜明け", dayTurn(6, gc.TurnsPerDay-1), dayTurn(7, 0), false},
+		{"同じ日の夜明けと夜", gc.StartTurnAt(7, gc.TimeDawn), gc.StartTurnAt(7, gc.TimeNight), true},
+		{"前の日の最後のターンと夜明け", gc.StartTurnAt(7, gc.TimeDawn) - 1, gc.StartTurnAt(7, gc.TimeDawn), false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -91,26 +86,26 @@ func TestNextRaidTurn(t *testing.T) {
 	t.Run("一番近いスポナーの襲撃の時を返す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		query.GetGameTime(world).TotalTurns = dayTurn(10, 0)
+		query.GetGameTime(world).TotalTurns = gc.StartTurnAt(10, gc.TimeDawn)
 		_, err := lifecycle.SpawnProp(world, "enemy_spawner", 5, 5)
 		require.NoError(t, err)
-		query.GetGameTime(world).TotalTurns = dayTurn(5, 0)
+		query.GetGameTime(world).TotalTurns = gc.StartTurnAt(5, gc.TimeDawn)
 		_, err = lifecycle.SpawnProp(world, "enemy_spawner", 9, 9)
 		require.NoError(t, err)
 		next, ok := query.NextRaidTurn(world, 0)
 		require.True(t, ok)
-		assert.Equal(t, dayTurn(7, 1000), next)
+		assert.Equal(t, gc.StartTurnAt(7, gc.TimeNight), next)
 	})
 
 	t.Run("次の襲撃の時が過ぎていれば今より後の周期の時を返す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		query.GetGameTime(world).TotalTurns = dayTurn(5, 0)
+		query.GetGameTime(world).TotalTurns = gc.StartTurnAt(5, gc.TimeDawn)
 		_, err := lifecycle.SpawnProp(world, "enemy_spawner", 5, 5)
 		require.NoError(t, err)
-		next, ok := query.NextRaidTurn(world, dayTurn(8, 0))
+		next, ok := query.NextRaidTurn(world, gc.StartTurnAt(8, gc.TimeDawn))
 		require.True(t, ok)
-		assert.Equal(t, dayTurn(12, 1000), next)
+		assert.Equal(t, gc.StartTurnAt(12, gc.TimeNight), next)
 	})
 
 	t.Run("スポナーが無ければ偽", func(t *testing.T) {

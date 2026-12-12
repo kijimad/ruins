@@ -27,8 +27,8 @@ func TestAddFuel(t *testing.T) {
 
 		lifecycle.AddFuel(world, fire, fuel)
 
-		// wood 200/kg × 200g = 40。地面直の効率50%で 40*50/100 = 20 ターン
-		assert.Equal(t, consts.Turn(20), world.Components.Burning.Get(fire).Remaining, "残ターンへ畳み込む")
+		// wood 200/kg × 200g で熱量40。地面直の効率50%で20分燃える
+		assert.Equal(t, consts.Turn(20*consts.Minute), world.Components.Burning.Get(fire).Remaining, "残ターンへ畳み込む")
 		assert.False(t, world.ECS.Alive(fuel), "くべた燃料は消費される")
 	})
 

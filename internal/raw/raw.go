@@ -288,7 +288,7 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	// stageLength を持つ食料は腐敗する。RotUpdatedTurn は spawn 時に刻印するためここでは 0 のまま。
 	// 速さは置き場所の気温で決め直すまで基準の 1 にする
 	if item.StageLength != nil {
-		entitySpec.Perishable = &gc.Perishable{StageLength: consts.Turn(*item.StageLength), Rate: 1}
+		entitySpec.Perishable = &gc.Perishable{StageLength: consts.Turn(*item.StageLength) * consts.Minute, Rate: 1}
 	}
 	if item.Remedy != nil {
 		treats := make([]gc.ConditionType, 0, len(item.Remedy.Treats))
@@ -1287,8 +1287,8 @@ func NewWeatherDefs(raws rawschema.Raws) gc.WeatherDefs {
 			Name:          i18n.Msgid(row.Name),
 			Effect:        gc.WeatherEffect{TempModifier: row.TempModifier, VisionDelta: row.VisionDelta},
 			Severity:      row.Severity,
-			SpellTurnsMin: row.SpellTurnsMin,
-			SpellTurnsMax: row.SpellTurnsMax,
+			SpellTurnsMin: row.SpellMinutesMin * consts.Minute,
+			SpellTurnsMax: row.SpellMinutesMax * consts.Minute,
 			Humidity:      row.Humidity,
 			Precipitation: deref(row.Precipitation),
 			WindSpeed:     row.WindSpeed,

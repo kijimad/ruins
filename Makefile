@@ -104,6 +104,10 @@ balance: ## ゲームバランス交換性マップを docs/balance/ruins_balanc
 	@dot -Tsvg docs/balance/ruins_balance.dot -o docs/balance/ruins_balance.svg
 	@echo "generated docs/balance/ruins_balance.svg"
 
+.PHONY: balance-report
+balance-report: ## 序盤戦闘と生存圧のベースラインを docs/balance/baseline.md に書き出す
+	go run . balance-report
+
 .PHONY: generate
 generate: ## コードを生成する
 	$(BWRAP_CMD) xvfb-run -a go generate ./...

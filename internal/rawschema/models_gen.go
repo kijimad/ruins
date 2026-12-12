@@ -289,7 +289,7 @@ type Charge struct {
 	// AcceptedFuel 受ける燃料の種別。省くと使い切りで、尽きると無くなる
 	AcceptedFuel *FuelKindId `json:"acceptedFuel,omitempty"`
 
-	// Max 残量の上限。灯りはターン数、武器と道具は回数、燃料は灯りへ移せるターン数
+	// Max 残量の上限。灯りは点いていられる分、武器と道具は回数、燃料は灯りへ移せる分
 	Max ChargeAmount `json:"max"`
 }
 
@@ -1385,14 +1385,14 @@ type HeatPerKg = int
 // HeatRadius 熱の到達半径。チェビシェフ距離、タイル単位
 type HeatRadius = int
 
-// HeatSource 熱源設定。近接するキャラの低体温を毎ターン回復する
+// HeatSource 熱源設定。近接する冷えたキャラの体温を上げる
 type HeatSource struct {
 	Radius HeatRadius `json:"radius"`
 
 	Warmth HeatWarmth `json:"warmth"`
 }
 
-// HeatWarmth 熱源が毎ターン下げる低体温タイマーの量
+// HeatWarmth 熱源がゲーム内の1分に上げる体温の量
 type HeatWarmth = float64
 
 // HitPoints 耐久値。削り切られると壊れる
@@ -1526,7 +1526,7 @@ type Item struct {
 
 	SpriteSheetName SpriteSheetName `json:"spriteSheetName"`
 
-	StageLength *StageLengthTurns `json:"stageLength,omitempty"`
+	StageLength *StageLengthMinutes `json:"stageLength,omitempty"`
 
 	Switch *Switch `json:"switch,omitempty"`
 
@@ -2967,8 +2967,8 @@ type SkillProficiency struct {
 // SnowMeltPercent 地面に積もる雪の量を減らす割合。百分率。100 なら雪が積もらない
 type SnowMeltPercent = int
 
-// SpellTurns 天候のスペルの基準長。ターン
-type SpellTurns = int
+// SpellMinutes 天候のスペルの基準長。ゲーム内の分
+type SpellMinutes = int
 
 // SpriteDepth スプライトの描画の段。描く順は depthOrder で決まる
 type SpriteDepth string
@@ -3076,8 +3076,8 @@ type SpriteSheetName = string
 // StageBaseTemp ステージの基本気温。℃
 type StageBaseTemp = int
 
-// StageLengthTurns 1段階の長さ。この経過ターンごとに新鮮→劣化→腐敗と進む。省略すると腐敗しない
-type StageLengthTurns = int
+// StageLengthMinutes 1段階の長さ。ゲーム内の分。この経過時間ごとに新鮮→劣化→腐敗と進む。省略すると腐敗しない
+type StageLengthMinutes = int
 
 // StorageRaw 収納ローデータ
 type StorageRaw struct {
@@ -3457,9 +3457,9 @@ type Weather struct {
 
 	Severity WeatherSeverity `json:"severity"`
 
-	SpellTurnsMax SpellTurns `json:"spellTurnsMax"`
+	SpellMinutesMax SpellMinutes `json:"spellMinutesMax"`
 
-	SpellTurnsMin SpellTurns `json:"spellTurnsMin"`
+	SpellMinutesMin SpellMinutes `json:"spellMinutesMin"`
 
 	TempModifier WeatherTempModifier `json:"tempModifier"`
 

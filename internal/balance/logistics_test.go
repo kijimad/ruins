@@ -29,9 +29,9 @@ func TestFuelBurnTurns_熱量と効率で決まる(t *testing.T) {
 	t.Parallel()
 	defs, err := raw.NewMaterialDefs(loadTestMaster(t))
 	require.NoError(t, err)
-	// wood 1kg: 熱量200、地面効率50%で 200*50/100 = 100 ターン。重量に比例する。
-	assert.Equal(t, 100, FuelBurnTurns(defs, "wood", 1))
-	assert.Equal(t, 1000, FuelBurnTurns(defs, "wood", 10))
+	// wood 1kg は熱量200で、地面の効率50%で100分燃える。重量に比例する
+	assert.Equal(t, 100*consts.Minute, FuelBurnTurns(defs, "wood", 1))
+	assert.Equal(t, 1000*consts.Minute, FuelBurnTurns(defs, "wood", 10))
 	// OIL は kg あたり熱量が高いので同じ重さでも長く燃える
 	assert.Greater(t, FuelBurnTurns(defs, "oil", 10), FuelBurnTurns(defs, "wood", 10))
 	// 不燃材質は0

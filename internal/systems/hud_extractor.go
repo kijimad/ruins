@@ -461,10 +461,10 @@ func ambientTempDisplayColor(temp int) color.RGBA {
 	return theme.HUDAmbientNeutral
 }
 
-// temperatureSteadyThreshold はこれ以下の変化量を一定とみなし、矢印を出さない境界
+// temperatureSteadyThreshold はこれ以下の1分あたりの体温の変化を一定とみなし、矢印を出さない境界
 const temperatureSteadyThreshold = 0.001
 
-// temperatureIntensityMax は矢印の色が最も濃くなる変化量
+// temperatureIntensityMax は矢印の色が最も濃くなる1分あたりの体温の変化
 const temperatureIntensityMax = 0.12
 
 // temperatureStateBadge はプレイヤーの体温状態バッジを返す。低体温の状態があるとき ok=true。

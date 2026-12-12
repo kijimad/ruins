@@ -95,8 +95,8 @@ func TestExecuteInteraction_Ignite_隣接タイルの燃焼物を残ターン数
 	require.True(t, found, "隣接タイルに火が立つ")
 	assert.True(t, world.Components.HeatSource.Has(fire), "火は熱源を持つ")
 
-	// タイルの燃料2つが効率50%で残ターン数へ畳まれる。10*50/100 + 10*50/100 = 10
-	assert.Equal(t, consts.Turn(10), world.Components.Burning.Get(fire).Remaining)
+	// タイルの熱量10の燃料2つが、効率50%で5分ずつ燃える残りの時間へ畳まれる
+	assert.Equal(t, consts.Turn(10*consts.Minute), world.Components.Burning.Get(fire).Remaining)
 	assert.False(t, world.ECS.Alive(first), "くべた燃料は消費される")
 	assert.False(t, world.ECS.Alive(second), "くべた燃料は消費される")
 }
