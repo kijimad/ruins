@@ -57,7 +57,7 @@ func (sys *TemperatureSystem) Update(world w.World) error {
 		entity := healthQuery.Entity()
 		hs := world.Components.HealthStatus.Get(entity)
 
-		// 体温を環境レートの1ターンぶん動かす
+		// 体温を環境レートの1ターンぶん動かす。1分の量を1分のターン数 consts.Minute で割る
 		rate := bodyTempRate(world, entity) / float64(consts.Minute)
 		hs.BodyTempOffset = math.Max(bodyTempMin, math.Min(bodyTempMax, hs.BodyTempOffset+rate))
 
@@ -135,7 +135,7 @@ func updateTemperatureConditions(world w.World, hs *gc.HealthStatus, isPlayer bo
 
 	var changes []gc.SeverityChange
 
-	// 低体温の処理
+	// 低体温の処理。タイマーの進みは1分の量なので、1分のターン数 consts.Minute で割って1ターンぶんにする
 	cold := world.Resources.ConditionDefs.ByOnset(rawschema.Cold)
 	switch {
 	case offset < -bodyTempColdBand:
