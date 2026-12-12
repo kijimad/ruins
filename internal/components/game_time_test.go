@@ -90,10 +90,11 @@ func TestTurnAt_日と時間帯から経過ターンを求める(t *testing.T) {
 func TestSeasonStartDay_季節が始まる日を返す(t *testing.T) {
 	t.Parallel()
 
+	// 1年目の春の初日は前のターンが無く切り替わりが立たないので、2年目で確かめる。年をまたぐ春も含む
 	for _, s := range []Season{SeasonSpring, SeasonSummer, SeasonAutumn, SeasonWinter} {
-		gt := &GameTime{TotalTurns: TurnAt(SeasonStartDay(s), TimeDawn)}
+		gt := &GameTime{TotalTurns: TurnAt(SeasonStartDay(s)+daysPerYear, TimeDawn)}
 		assert.Equal(t, s, gt.GetSeason(), "始まる日はその季節")
-		assert.True(t, gt.SeasonJustChanged() || s == SeasonSpring, "始まる日に季節が切り替わる")
+		assert.True(t, gt.SeasonJustChanged(), "始まる日に季節が切り替わる")
 	}
 	assert.Equal(t, 25, SeasonStartDay(SeasonWinter))
 }

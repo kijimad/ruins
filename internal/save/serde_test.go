@@ -349,7 +349,7 @@ func TestSerde_EnemySpawnerが往復する(t *testing.T) {
 	query.GetGameTime(world).TotalTurns = gc.TurnAt(5, gc.TimeDawn)
 	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", 3, 3)
 	require.NoError(t, err)
-	want := gc.EnemySpawner{Radius: 7, NextSpawn: 6250, NextRaid: 10000}
+	want := gc.EnemySpawner{Radius: 7, NextSpawn: gc.TurnAt(5, gc.TimeMorning), NextRaid: gc.TurnAt(7, gc.TimeNight)}
 	*world.Components.EnemySpawner.Get(spawner) = want
 
 	require.NoError(t, manager.SaveWorld(world, "spawner"))
