@@ -6947,6 +6947,9 @@ msgstr "%sは燃料が切れている"
 msgid "%s went out because the cube is out of fuel."
 msgstr "キューブの燃料が切れて%sが消えた"
 
+msgid "%s went out because it is off the cube body."
+msgstr "%sが車体から外れて消えた"
+
 msgid "%s resisted the %s."
 msgstr "%sは%sに耐えた"
 

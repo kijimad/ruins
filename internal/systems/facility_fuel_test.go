@@ -117,7 +117,7 @@ func TestFacilityFuelSystem_足りないときはIDの若い設備から払う(t
 	}, "作業灯が1払い、残り2ではストーブを払えない")
 }
 
-func TestFacilityFuelSystem_載せたキューブが見つからなければ消してログに出す(t *testing.T) {
+func TestFacilityFuelSystem_車体から外れた設備は消して外れたとログに出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -133,7 +133,7 @@ func TestFacilityFuelSystem_載せたキューブが見つからなければ消�
 
 	require.NoError(t, (&FacilityFuelSystem{}).Update(world))
 	assert.False(t, query.IsSwitchedOn(world, lamp))
-	assert.Equal(t, []string{query.T(world, "%s went out because the cube is out of fuel.", "Work Lamp")}, query.GetGameLog(world).GetHistory())
+	assert.Equal(t, []string{query.T(world, "%s went out because it is off the cube body.", "Work Lamp")}, query.GetGameLog(world).GetHistory())
 }
 
 func TestCollectLitLights_車体の作業灯は点けている間だけ照らす(t *testing.T) {
@@ -153,4 +153,20 @@ func TestCollectLitLights_車体の作業灯は点けている間だけ照らす
 	lights := collectLitLights(world)
 	require.Len(t, lights, 1)
 	assert.Equal(t, []any{consts.Coord[consts.Tile]{X: 9, Y: 11}, consts.Tile(4)}, []any{lights[0].pos.Coord, lights[0].light.Radius})
+}
+
+func TestFacilityFuelSystem_車体のマスに落ちたアイテムの設備は点いていても払わない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	require.NoError(t, err)
+	lamp, err := lifecycle.SpawnFieldItem(world, "deployable_lamp", 9, 11, 1)
+	require.NoError(t, err)
+	world.Components.Switch.Get(lamp).On = true
+	before := world.Components.Charge.Get(cube).Current
+
+	require.NoError(t, (&FacilityFuelSystem{}).Update(world))
+	assert.Equal(t, before, world.Components.Charge.Get(cube).Current)
 }
