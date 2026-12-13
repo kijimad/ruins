@@ -3,6 +3,7 @@ package balance
 import (
 	"maps"
 	"math"
+	"slices"
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -95,13 +96,10 @@ func combatDeviations(master rawschema.Raws, repDays []consts.DayNumber) ([]floa
 	if err != nil {
 		return nil, false
 	}
-	maxDay := consts.DayNumber(0)
-	for _, d := range repDays {
-		if d > maxDay {
-			maxDay = d
-		}
+	if len(repDays) == 0 {
+		return []float64{}, true
 	}
-	curve, err := DifficultyCurve(master, player, weapon, BaselineAreaTable, int(maxDay))
+	curve, err := DifficultyCurve(master, player, weapon, BaselineAreaTable, int(slices.Max(repDays)))
 	if err != nil {
 		return nil, false
 	}
