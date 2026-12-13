@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/kijimaD/ruins/internal/aiinput/errors.go (100.0%)</option>
 				
-				<option value="file29">github.com/kijimaD/ruins/internal/aiinput/planner.go (89.6%)</option>
+				<option value="file29">github.com/kijimaD/ruins/internal/aiinput/planner.go (91.0%)</option>
 				
 				<option value="file30">github.com/kijimaD/ruins/internal/aiinput/planner_solo.go (91.8%)</option>
 				
@@ -407,7 +407,7 @@
 				
 				<option value="file175">github.com/kijimaD/ruins/internal/mapplanner/overworld_field.go (100.0%)</option>
 				
-				<option value="file176">github.com/kijimaD/ruins/internal/mapplanner/pathfinder.go (96.6%)</option>
+				<option value="file176">github.com/kijimaD/ruins/internal/mapplanner/pathfinder.go (95.5%)</option>
 				
 				<option value="file177">github.com/kijimaD/ruins/internal/mapplanner/plan.go (88.6%)</option>
 				
@@ -6365,7 +6365,7 @@ func calculateMoveCandidates(delta consts.Coord[consts.Tile]) []consts.Coord[con
         case dy != 0:
                 <span class="cov8" title="1">moveY := consts.Tile(1)
                 if dy &lt; 0 </span>{
-                        <span class="cov0" title="0">moveY = -1
+                        <span class="cov8" title="1">moveY = -1
 </span>                }
                 <span class="cov8" title="1">candidates = append(candidates, consts.Coord[consts.Tile]{X: 0, Y: moveY})
                 candidates = append(candidates, consts.Coord[consts.Tile]{X: 1, Y: 0})
@@ -23189,7 +23189,7 @@ func (pf *PathFinder) isValidSpawnPosition(pos consts.Coord[consts.Tile]) bool {
         // NextPortalsへの到達性をチェック
         <span class="cov8" title="1">for _, portal := range planData.NextPortals </span>{
                 <span class="cov8" title="1">if !pf.IsReachable(pos, portal) </span>{
-                        <span class="cov8" title="1">return false
+                        <span class="cov0" title="0">return false
 </span>                }
         }
 
