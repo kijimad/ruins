@@ -1448,9 +1448,6 @@ msgstr "%sスキルが %d に上がった"
 msgid "door entity is not set"
 msgstr "扉エンティティが指定されていません"
 
-msgid "Fuel %s"
-msgstr "燃料 %s"
-
 msgid "swap target is not set"
 msgstr "入れ替える相手が指定されていません"
 
@@ -1838,12 +1835,6 @@ msgstr "情報"
 
 msgid "Open cube menu"
 msgstr "キューブメニューを開く"
-
-msgid "Switch on"
-msgstr "点ける"
-
-msgid "Switch off"
-msgstr "消す"
 
 msgid "The cube is out of fuel."
 msgstr "キューブの燃料が足りない。"
@@ -5942,21 +5933,6 @@ msgstr "キー一覧"
 msgid "Campfire"
 msgstr "焚き火"
 
-msgid "A lit torch. Serves as light, weapon, and a way to set fuel alight."
-msgstr "灯りにも武器にもなり、燃料に火をつけられる松明。"
-
-msgid "Light fire (%s)"
-msgstr "火をつける(%s)"
-
-msgid "Feed fire (%s)"
-msgstr "燃料をくべる(%s)"
-
-msgid "Burning, %s left"
-msgstr "燃焼中 残り%s"
-
-msgid "Not lit"
-msgstr "火が入っていない"
-
 msgid "No fuel to add"
 msgstr "足す燃料がない"
 
@@ -6902,9 +6878,6 @@ msgstr "オフ"
 msgid "%s ran out."
 msgstr "%sが切れた"
 
-msgid "Refill %s"
-msgstr "%sに充填"
-
 msgid "Drain %s"
 msgstr "%sから排出"
 
@@ -7378,3 +7351,36 @@ msgstr "倒れた椅子"
 
 msgid "Shopping Mall"
 msgstr "ショッピングセンター"
+
+msgid "Switch on %s (%s)"
+msgstr "%sを点ける(%s)"
+
+msgid "Switch off %s (%s)"
+msgstr "%sを消す(%s)"
+
+msgid "Add fuel to %s (%s)"
+msgstr "%sに燃料を入れる(%s)"
+
+msgid "Fill %s (%s)"
+msgstr "%sに入れる(%s)"
+
+msgid "%s is not on a cube body."
+msgstr "%sは車体に置いていない"
+
+msgid "You need a fire starter to light %s."
+msgstr "%sを点けるには火種が要る"
+
+msgid "Matches"
+msgstr "マッチ"
+
+msgid "A box of matches. Each one lights a fire once and is gone."
+msgstr "マッチの箱。1本で1度だけ火を点けられ、使うと無くなる。"
+
+msgid "Lighter"
+msgstr "ライター"
+
+msgid "An oil lighter. Lights a fire with a little oil, and burns as a small light. Refill it with lamp oil."
+msgstr "オイルライター。少しの油で火を点け、点ければ小さな灯りにもなる。ランプ油で補充できる。"
+
+msgid "A torch. Light it with a fire starter. Anything that burns can be added to keep it going."
+msgstr "松明。火種で点ける。燃やせる物を足せば燃え続ける。"

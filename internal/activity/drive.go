@@ -137,7 +137,7 @@ func driveCube(world w.World, cube ecs.Entity, dir consts.Coord[consts.Tile]) bo
 	if err != nil {
 		return false
 	}
-	if !lifecycle.ConsumeCubeFuel(world, cube, cost) {
+	if !lifecycle.ConsumeEnergy(world, cube, gc.EnergyAmount(cost)) {
 		return false
 	}
 	grid := world.Components.GridElement.Get(player)
@@ -152,7 +152,7 @@ func driveCube(world w.World, cube ecs.Entity, dir consts.Coord[consts.Tile]) bo
 // いれば、または燃料が足りなければ回らず false を返す
 func turnDrivenCube(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) bool {
 	cost, err := checkDrive(world, &gc.DriveParams{Cube: cube, Dir: to, Turn: true})
-	if err != nil || !lifecycle.ConsumeCubeFuel(world, cube, cost) {
+	if err != nil || !lifecycle.ConsumeEnergy(world, cube, gc.EnergyAmount(cost)) {
 		return false
 	}
 	lifecycle.TurnCube(world, cube, to)

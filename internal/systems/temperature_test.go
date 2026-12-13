@@ -210,8 +210,10 @@ func TestTemperatureSystem_Update_熱源のそばは体温の低下が緩む(t *
 		require.NoError(t, err)
 		if withBonfire {
 			// プレイヤーの隣に焚き火。raw の heatSource から熱源になる
-			_, err := lifecycle.SpawnProp(world, "fire", 6, 5)
+			hearth1, err := lifecycle.SpawnProp(world, "hearth", 6, 5)
 			require.NoError(t, err)
+			world.Components.EnergyStore.Get(hearth1).Amount = 60
+			world.Components.Switch.Get(hearth1).On = true
 		}
 		sys := &TemperatureSystem{}
 		for range 10 {
@@ -244,10 +246,14 @@ func TestBodyTempRate_冷えた体は熱源のそばで温まる(t *testing.T) {
 	world.Components.HealthStatus.Get(player).BodyTempOffset = -3.0
 
 	// 環境の冷えを上回る暖かさになるよう焚き火を2つ隣接させる
-	_, err = lifecycle.SpawnProp(world, "fire", 6, 5)
+	hearth2, err := lifecycle.SpawnProp(world, "hearth", 6, 5)
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnProp(world, "fire", 4, 5)
+	world.Components.EnergyStore.Get(hearth2).Amount = 60
+	world.Components.Switch.Get(hearth2).On = true
+	hearth3, err := lifecycle.SpawnProp(world, "hearth", 4, 5)
 	require.NoError(t, err)
+	world.Components.EnergyStore.Get(hearth3).Amount = 60
+	world.Components.Switch.Get(hearth3).On = true
 
 	assert.Positive(t, bodyTempRate(world, player), "熱源の暖かさが冷えを上回れば体温が上昇する")
 }
@@ -259,8 +265,10 @@ func TestBodyTempRate_平熱以上では熱源が効かない(t *testing.T) {
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
-	_, err = lifecycle.SpawnProp(world, "fire", 6, 5)
+	hearth4, err := lifecycle.SpawnProp(world, "hearth", 6, 5)
 	require.NoError(t, err)
+	world.Components.EnergyStore.Get(hearth4).Amount = 60
+	world.Components.Switch.Get(hearth4).On = true
 
 	assert.Zero(t, bodyTempRate(world, player), "平熱の体は熱源で温まらない")
 }

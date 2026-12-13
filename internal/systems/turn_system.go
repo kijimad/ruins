@@ -231,7 +231,7 @@ func processTurnEnd(world w.World) error {
 
 // runTurnEndSystems はターン終了時に実行するシステム群を呼び出す。
 // DeadCleanupSystem は dungeon 側で毎フレーム走るが、fast-forward は1フレームで複数ターンを回すため、
-// 燃え尽きた火を各ターンで回収できるよう FireSystem の後ろに置いてここでも回す。
+// 各ターンで回収できるようここでも回す。
 func runTurnEndSystems(world w.World) error {
 	for _, updater := range []w.Updater{
 		&AutoInteractionSystem{},
@@ -243,12 +243,9 @@ func runTurnEndSystems(world w.World) error {
 		&PerishSystem{},
 		&HealthRegenSystem{},
 		&ConditionSystem{},
-		&FireSystem{},
-		&WhileOnChargeSystem{},
 		&CubeControlsSystem{},
-		&DeployedFuelSystem{},
-		// DeployedFuelSystem が戻した燃料を同じターンのうちに設備が使えるよう、その後に回す
-		&FacilityFuelSystem{},
+		// 引き先のキューブを車体から導くので、操縦盤とキューブの位置を揃えた後に回す
+		&EnergyUseSystem{},
 		&EnemySpawnerSystem{},
 		&RaidSystem{},
 		&DeadCleanupSystem{},

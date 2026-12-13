@@ -96,22 +96,6 @@ func TestValidate_下地を使う間取りを持つダンジョンは下地を�
 	require.NoError(t, rawcheck.Validate(raws), "下地を持てば通る")
 }
 
-func TestValidate_携行光源を持つアイテムは残量を持つ(t *testing.T) {
-	t.Parallel()
-	raws := makeRefRaws(func(r *rawschema.Raws) {
-		*r.Items = append(*r.Items, rawschema.Item{
-			Id: "lamp", Name: "Lamp", Description: "Lamp", SpriteSheetName: "field", SpriteKey: "lamp",
-			LightSource: &rawschema.LightSource{Radius: 4, Color: rawschema.PaletteColorWhite},
-		})
-	})
-	var ce *rawcheck.Error
-	require.ErrorAs(t, rawcheck.Validate(raws), &ce)
-	assert.Equal(t, []string{"items.1.charge"}, ce.Paths())
-
-	(*raws.Items)[1].Charge = &rawschema.Charge{Max: 1500}
-	require.NoError(t, rawcheck.Validate(raws), "残量を持てば通る")
-}
-
 func TestValidate_スイッチを持つアイテムは近接攻撃も射撃も持たない(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
@@ -148,40 +132,21 @@ func TestValidate_スイッチを持つアイテムは近接攻撃も射撃も�
 	}
 }
 
-func TestValidate_装着する物は持ち物のスイッチも携行光源も持たない(t *testing.T) {
+func TestValidate_装着する物は携行光源を持たない(t *testing.T) {
 	t.Parallel()
-	tests := []struct {
-		name   string
-		attach func(item *rawschema.Item)
-		want   []string
-	}{
-		{name: "スイッチを書くと落ちる", attach: func(item *rawschema.Item) { item.Switch = &rawschema.Switch{} }, want: []string{"items.1.switchAbsent"}},
-		{name: "携行光源を書くと落ちる", attach: func(item *rawschema.Item) {
-			item.LightSource = &rawschema.LightSource{Radius: 4, Color: rawschema.PaletteColorWhite}
-			item.Charge = &rawschema.Charge{Max: 1500}
-		}, want: []string{"items.1.lightSourceAbsent"}},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			raws := makeRefRaws(func(r *rawschema.Raws) {
-				heater := rawschema.Item{
-					Id: "heater", Name: "Heater", Description: "Heater", SpriteSheetName: "field", SpriteKey: "heater",
-					Deployable: &rawschema.Deployable{},
-				}
-				tt.attach(&heater)
-				*r.Items = append(*r.Items, heater)
-			})
-			var ce *rawcheck.Error
-			require.ErrorAs(t, rawcheck.Validate(raws), &ce)
-			assert.Equal(t, tt.want, ce.Paths())
-
-			(*raws.Items)[1].Switch = nil
-			(*raws.Items)[1].LightSource = nil
-			(*raws.Items)[1].Charge = nil
-			require.NoError(t, rawcheck.Validate(raws), "持ち物のスイッチも携行光源も持たなければ通る")
+	raws := makeRefRaws(func(r *rawschema.Raws) {
+		*r.Items = append(*r.Items, rawschema.Item{
+			Id: "heater", Name: "Heater", Description: "Heater", SpriteSheetName: "field", SpriteKey: "heater",
+			Deployable:  &rawschema.Deployable{},
+			LightSource: &rawschema.LightSource{Radius: 4, Color: rawschema.PaletteColorWhite},
 		})
-	}
+	})
+	var ce *rawcheck.Error
+	require.ErrorAs(t, rawcheck.Validate(raws), &ce)
+	assert.Equal(t, []string{"items.1.lightSourceAbsent"}, ce.Paths())
+
+	(*raws.Items)[1].LightSource = nil
+	require.NoError(t, rawcheck.Validate(raws), "携行光源を持たなければ通る")
 }
 
 func TestValidate_武器と道具のアイテムは残量を持つ(t *testing.T) {
@@ -215,57 +180,40 @@ func TestValidate_武器と道具のアイテムは残量を持つ(t *testing.T)
 	}
 }
 
-func TestValidate_満たせる燃料の種別(t *testing.T) {
+func TestValidate_ためて使う物(t *testing.T) {
 	t.Parallel()
-	melee := rawschema.Melee{Accuracy: 100, Damage: 1, AttackCount: 1, AttackCategory: rawschema.AttackCategoryFist, Element: rawschema.ElementNONE, TargetGroup: rawschema.TargetGroupENEMY, TargetNum: rawschema.SINGLE}
-	oil := rawschema.FuelKindId("oil")
-	lamp := func() rawschema.Item {
-		return rawschema.Item{
+	maxAmount, initial := 100, 200
+	item := func(edit func(it *rawschema.Item)) rawschema.Item {
+		it := rawschema.Item{
 			Id: "lamp", Name: "Lamp", Description: "Lamp", SpriteSheetName: "field", SpriteKey: "lamp",
-			LightSource: &rawschema.LightSource{Radius: 4, Color: rawschema.PaletteColorWhite},
-			Melee:       &melee,
-			Charge:      &rawschema.Charge{Max: 1500, AcceptedFuel: &oil},
+			Switch:         &rawschema.Switch{},
+			EnergyStore:    &rawschema.EnergyStore{Kind: rawschema.EnergyKindOil, Max: &maxAmount},
+			EnergyConsumer: &rawschema.EnergyConsumer{Kind: rawschema.EnergyKindOil, PerMinute: 1},
 		}
+		edit(&it)
+		return it
 	}
-	fuel := func() rawschema.Item {
-		return rawschema.Item{
-			Id: "oil", Name: "Oil", Description: "Oil", SpriteSheetName: "field", SpriteKey: "oil",
-			Charge: &rawschema.Charge{Max: 1500},
-			Refill: &rawschema.Refill{Kind: oil},
-		}
-	}
-	kinds := []rawschema.FuelKind{{Id: oil}}
 	tests := []struct {
-		name      string
-		fuelKinds []rawschema.FuelKind
-		items     func() []rawschema.Item
-		want      []string
+		name string
+		item rawschema.Item
+		want []string
 	}{
-		{name: "種別の表にある種別なら通る", fuelKinds: kinds, items: func() []rawschema.Item { return []rawschema.Item{lamp(), fuel()} }, want: nil},
-		{name: "表に無い種別は灯りも燃料も落ちる", items: func() []rawschema.Item { return []rawschema.Item{lamp(), fuel()} }, want: []string{"items.1.charge.acceptedFuel_ref", "items.2.refill.kind_ref"}},
-		{name: "灯りでない行の種別は落ちる", fuelKinds: kinds, items: func() []rawschema.Item {
-			stick := rawschema.Item{Id: "stick", Name: "Stick", Description: "Stick", SpriteSheetName: "field", SpriteKey: "stick", Melee: &melee, Charge: &rawschema.Charge{Max: 80, AcceptedFuel: &oil}}
-			return []rawschema.Item{stick, fuel()}
-		}, want: []string{"items.1.lightSource"}},
-		{name: "燃料は残量を持つ", fuelKinds: kinds, items: func() []rawschema.Item {
-			f := fuel()
-			f.Charge = nil
-			return []rawschema.Item{f}
-		}, want: []string{"items.1.charge.max"}},
-		{name: "燃料は燃料を受けない", fuelKinds: kinds, items: func() []rawschema.Item {
-			f := fuel()
-			f.Charge.AcceptedFuel = &oil
-			return []rawschema.Item{f}
-		}, want: []string{"items.1.charge.acceptedFuel"}},
+		{name: "同じ種別をためて使い点け消しする物は通る", item: item(func(_ *rawschema.Item) {}), want: nil},
+		{name: "使う物はスイッチを持つ", item: item(func(it *rawschema.Item) { it.Switch = nil }), want: []string{"items.1.switch"}},
+		{name: "ためずに使う物は車載の設備に限る", item: item(func(it *rawschema.Item) { it.EnergyStore = nil }), want: []string{"items.1.deployable"}},
+		{name: "ためずに使う車載の設備は通る", item: item(func(it *rawschema.Item) { it.EnergyStore = nil; it.Deployable = &rawschema.Deployable{} }), want: nil},
+		{name: "ためる種別と使う種別は揃える", item: item(func(it *rawschema.Item) { it.EnergyConsumer.Kind = rawschema.EnergyKindElectric }), want: []string{"items.1.energyKind_match"}},
+		{name: "生成時の量は上限を超えない", item: item(func(it *rawschema.Item) { it.EnergyStore.Initial = &initial }), want: []string{"items.1.deployable", "items.1.energyStore.initial_le_max"}},
+		{name: "照らす設備は使う物を持つ", item: item(func(it *rawschema.Item) {
+			it.EnergyStore, it.EnergyConsumer = nil, nil
+			it.Deployable = &rawschema.Deployable{LightSource: &rawschema.LightSource{Radius: 4, Color: rawschema.PaletteColorWhite}}
+		}), want: []string{"items.1.energyConsumer"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			raws := makeRefRaws(func(r *rawschema.Raws) {
-				*r.Items = append(*r.Items, tt.items()...)
-				if tt.fuelKinds != nil {
-					r.FuelKinds = &tt.fuelKinds
-				}
+				*r.Items = append(*r.Items, tt.item)
 			})
 			err := rawcheck.Validate(raws)
 			if tt.want == nil {

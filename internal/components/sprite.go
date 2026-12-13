@@ -77,6 +77,10 @@ type SpriteRender struct {
 	SpriteKey string
 	// アニメーション用スプライトキー配列。空ならアニメーションなし
 	AnimKeys []string
+	// 働いている間に重ねる絵のスプライトキー配列。空なら重ねない
+	WorkingAnimKeys []string
+	// 今重ねる絵のスプライトキー。WorkingAnimKeys からアニメーションで選ぶ
+	WorkingKey string
 	// 描画の段。描く順は段の Rank で決まる
 	Depth rawschema.SpriteDepth
 	// 3D で立てる形。空ならカメラを向く立て板

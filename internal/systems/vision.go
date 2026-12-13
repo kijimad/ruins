@@ -430,15 +430,11 @@ type litLight struct {
 // collectLitLights は位置を持ち今照らしている光源を集める。タイルごとに走査しないよう視界の計算の先頭で1度だけ呼ぶ。
 // 手持ち欄の灯りは位置を持たず、プレイヤー自身の光源を通して照らす
 func collectLitLights(world w.World) []litLight {
-	player, err := query.GetPlayerEntity(world)
-	if err != nil {
-		player = ecs.Entity{}
-	}
 	var lights []litLight
 	lightQuery := query.ActiveFilter2[gc.LightSource, gc.GridElement](world).Query()
 	for lightQuery.Next() {
 		e := lightQuery.Entity()
-		if !query.LightLit(world, player, e) {
+		if !query.LightLit(world, e) {
 			continue
 		}
 		ls, pos := lightQuery.Get()

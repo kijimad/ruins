@@ -67,7 +67,7 @@ func TestCubeFuelTotal_燃料ポイントを返し収納の可燃物は数えな
 	world := testutil.InitTestWorld(t)
 	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 3, Y: 3})
 	require.NoError(t, err)
-	world.Components.Charge.Get(cube).Current = 1200
+	world.Components.EnergyStore.Get(cube).Amount = 1200
 	addCubeStorageItem(t, world, cube, "coal", consts.Milligram(2*consts.MilligramPerKg))
 
 	assert.Equal(t, consts.Heat(1200), query.CubeFuelTotal(world, cube))

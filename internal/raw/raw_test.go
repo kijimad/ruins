@@ -1441,38 +1441,50 @@ func TestFindThrow(t *testing.T) {
 	}
 }
 
-func TestFindAcceptedFuel(t *testing.T) {
+func TestFindEnergyMax(t *testing.T) {
 	t.Parallel()
-	oil := rawschema.FuelKindId("oil")
-	raws := rawschema.Raws{Items: &[]rawschema.Item{
-		{Id: "lantern", Charge: &rawschema.Charge{Max: 1500, AcceptedFuel: &oil}},
-		{Id: "torch", Charge: &rawschema.Charge{Max: 600}},
-		{Id: "coat"},
-		{Id: "lamp_oil", Refill: &rawschema.Refill{Kind: oil}},
-	}}
+	maxAmount := 1500
+	raws := rawschema.Raws{
+		Items: &[]rawschema.Item{
+			{Id: "lantern", EnergyStore: &rawschema.EnergyStore{Kind: rawschema.EnergyKindOil, Max: &maxAmount}},
+			{Id: "coat"},
+		},
+		Props: &[]rawschema.Prop{
+			{Id: "brazier", EnergyStore: &rawschema.EnergyStore{Kind: rawschema.EnergyKindHeat}},
+		},
+	}
+	type found struct {
+		Max int
+		OK  bool
+	}
+	got := func(id string) found {
+		m, ok := FindEnergyMax(raws, id)
+		return found{m, ok}
+	}
+	assert.Equal(t, []found{{1500, true}, {0, false}, {0, false}, {0, false}},
+		[]found{got("lantern"), got("brazier"), got("coat"), got("missing")},
+		"上限を書いた行だけが上限を持つ")
+}
+
+func TestApplyEnergy_生成時はオフで量は書いた値か上限から決める(t *testing.T) {
+	t.Parallel()
+	maxAmount, initial := 1500, 20
 	tests := []struct {
-		name     string
-		id       string
-		wantTag  rawschema.FuelKindId
-		wantOK   bool
-		wantFuel rawschema.FuelKindId
-		isFuel   bool
+		name  string
+		store *rawschema.EnergyStore
+		want  gc.EnergyAmount
 	}{
-		{name: "満たせる灯り", id: "lantern", wantTag: oil, wantOK: true},
-		{name: "使い切りの行", id: "torch"},
-		{name: "残量を持たない行", id: "coat"},
-		{name: "無い行", id: "missing"},
-		{name: "燃料の行", id: "lamp_oil", wantFuel: oil, isFuel: true},
+		{name: "生成時の量を書けばその量", store: &rawschema.EnergyStore{Kind: rawschema.EnergyKindOil, Max: &maxAmount, Initial: &initial}, want: 20},
+		{name: "省けば上限まで", store: &rawschema.EnergyStore{Kind: rawschema.EnergyKindOil, Max: &maxAmount}, want: 1500},
+		{name: "上限も無ければ0", store: &rawschema.EnergyStore{Kind: rawschema.EnergyKindHeat}, want: 0},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			tag, ok := FindAcceptedFuel(raws, tt.id)
-			assert.Equal(t, tt.wantOK, ok)
-			assert.Equal(t, tt.wantTag, tag)
-			fuelTag, isFuel := FindFuelKind(raws, tt.id)
-			assert.Equal(t, tt.isFuel, isFuel)
-			assert.Equal(t, tt.wantFuel, fuelTag)
+			var spec gc.EntitySpec
+			applyEnergy(&spec, &rawschema.Switch{}, tt.store, &rawschema.EnergyConsumer{Kind: tt.store.Kind, PerMinute: 1, Ignite: new(true)})
+			assert.Equal(t, []any{gc.Switch{On: false}, gc.EnergyStore{Kind: tt.store.Kind, Amount: tt.want}, gc.EnergyConsumer{Kind: tt.store.Kind, PerMinute: 1, Ignite: true}},
+				[]any{*spec.Switch, *spec.EnergyStore, *spec.EnergyConsumer})
 		})
 	}
 }

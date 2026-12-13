@@ -225,6 +225,7 @@ func TestSpriteOrphan(t *testing.T) {
 	for _, pr := range raw.PtrSlice(rawMaster.Props) {
 		add(pr.SpriteRender.SpriteKey)
 		addAnim(pr.AnimKeys)
+		addAnim(pr.WorkingAnimKeys)
 	}
 	for _, tl := range raw.PtrSlice(rawMaster.Tiles) {
 		add(tl.SpriteRender.SpriteKey)

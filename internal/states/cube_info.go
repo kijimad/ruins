@@ -4,8 +4,6 @@ import (
 	"fmt"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
@@ -111,11 +109,12 @@ func cubeInfoItems(world w.World, cube ecs.Entity) []statusItemData {
 	return []statusItemData{
 		{Label: query.T(world, "Body size"), Value: fmt.Sprintf("%dx%d", hi.X-lo.X+1, hi.Y-lo.Y+1)},
 		{Label: query.T(world, "Total weight"), Value: weight.KgString()},
-		{Label: query.T(world, "Fuel"), Value: cubeFuelText(*world.Components.Charge.Get(cube))},
+		{Label: query.T(world, "Fuel"), Value: cubeFuelText(world, cube)},
 	}
 }
 
-// cubeFuelText はキューブの燃料ポイントを現在値と上限で整形する。
-func cubeFuelText(charge gc.Charge) string {
-	return fmt.Sprintf("%s / %d", consts.Heat(charge.Current).String(), charge.Max)
+// cubeFuelText はキューブにためた熱量を現在値と上限で整形する。
+func cubeFuelText(world w.World, cube ecs.Entity) string {
+	capacity, _ := query.EnergyCapacity(world, cube)
+	return fmt.Sprintf("%s / %d", query.CubeFuelTotal(world, cube).String(), capacity)
 }

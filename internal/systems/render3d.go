@@ -529,16 +529,14 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 			continue
 		}
 		sr := world.Components.SpriteRender.Get(e)
-		atlas, ux, uy, uw, uh, ok := sys.spriteRect(world, sr)
-		if !ok {
-			continue
-		}
 		tint, vok, vis := visTint(g)
 		if !vok {
 			continue
 		}
 		start := len(quads)
-		quads = addObject(quads, e, g, sr, atlas, ux, uy, uw, uh, tint, vis)
+		for _, d := range sys.spriteDraws(world, e, sr, vis) {
+			quads = addObject(quads, e, g, d.sr, d.atlas, d.x, d.y, d.w, d.h, tint, vis)
+		}
 		switch {
 		case !vis:
 			markRemembered(quads[start:])
@@ -549,6 +547,28 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 		}
 	}
 	return quads
+}
+
+// spriteDraw は1枚の絵を描くのに要るアトラスと切り出し矩形
+type spriteDraw struct {
+	sr         *gc.SpriteRender
+	atlas      *ebiten.Image
+	x, y, w, h float64
+}
+
+// spriteDraws は e の絵と、見えていて働いていれば重ねる絵のうち、アトラスに見つかる物を描く順に返す
+func (sys *Render3DSystem) spriteDraws(world w.World, e ecs.Entity, sr *gc.SpriteRender, vis bool) []spriteDraw {
+	srs := []*gc.SpriteRender{sr}
+	if overlay, ok := workingOverlay(world, e, sr); ok && vis {
+		srs = append(srs, &overlay)
+	}
+	draws := make([]spriteDraw, 0, len(srs))
+	for _, s := range srs {
+		if atlas, x, y, ww, hh, ok := sys.spriteRect(world, s); ok {
+			draws = append(draws, spriteDraw{sr: s, atlas: atlas, x: x, y: y, w: ww, h: hh})
+		}
+	}
+	return draws
 }
 
 // linkedAt は linked の置物がある座標の集合を返す

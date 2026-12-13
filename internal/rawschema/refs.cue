@@ -24,7 +24,6 @@ decors?:           _
 conditions?:       _
 attackTypes?:      _
 bodyParts?:        _
-fuelKinds?:        _
 toolCategories?:   _
 ammoKinds?:        _
 zones?:            _
@@ -58,7 +57,6 @@ simpleSteps?:      _
 _itemIDs:         {for x in items {(x.id): true}}
 _bodyAttackIDs:   {for x in bodyAttacks {(x.id): true}}
 _meleeItemIDs:    {for x in items if x.melee != _|_ {(x.id): true}}
-_fuelKindIDs:     {for x in fuelKinds {(x.id): true}}
 _toolCategoryIDs: {for x in toolCategories {(x.id): true}}
 _ammoKindIDs:     {for x in ammoKinds {(x.id): true}}
 _zoneIDs:         {for x in zones {(x.id): true}}

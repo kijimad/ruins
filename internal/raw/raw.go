@@ -373,10 +373,7 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 		entitySpec.Material = &gc.Material{Kind: *item.Material}
 	}
 
-	// 火種。所持していると隣接の燃焼物に着火できる道具
-	if item.Switch != nil {
-		entitySpec.ItemSwitch = &gc.ItemSwitch{}
-	}
+	applyEnergy(&entitySpec, item.Switch, item.EnergyStore, item.EnergyConsumer)
 	if item.FireStarter != nil {
 		entitySpec.FireStarter = &gc.FireStarter{}
 	}
@@ -428,10 +425,6 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 	if dep.CubeControls != nil {
 		entitySpec.CubeControls = &gc.CubeControls{}
 		entitySpec.Interactable.Interactions = append(entitySpec.Interactable.Interactions, gc.InteractionOpenCubeMenu)
-	}
-	if dep.FuelPerMinute != nil {
-		entitySpec.FacilityFuel = &gc.FacilityFuel{PerMinute: consts.Heat(*dep.FuelPerMinute)}
-		entitySpec.FacilitySwitch = &gc.FacilitySwitch{}
 	}
 	if dep.LightSource != nil {
 		entitySpec.LightSource = toGCLightSource(dep.LightSource)
@@ -856,6 +849,10 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	if animKeys := PtrSlice(propRaw.AnimKeys); len(animKeys) > 0 {
 		spriteRender.AnimKeys = animKeys
 	}
+	if keys := PtrSlice(propRaw.WorkingAnimKeys); len(keys) > 0 {
+		spriteRender.WorkingAnimKeys = keys
+		spriteRender.WorkingKey = keys[0]
+	}
 	entitySpec.SpriteRender = &spriteRender
 
 	entitySpec.Passage = toGCPassage(propRaw.Passable)
@@ -880,9 +877,7 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	entitySpec.LightSource = toGCLightSource(propRaw.LightSource)
 	entitySpec.HeatSource = toGCHeatSource(propRaw.HeatSource)
 	entitySpec.Bedding = toGCBedding(propRaw.Bedding)
-	if propRaw.Hearth != nil {
-		entitySpec.Hearth = &gc.Hearth{Efficiency: propRaw.Hearth.Efficiency}
-	}
+	applyEnergy(&entitySpec, propRaw.Switch, propRaw.EnergyStore, propRaw.EnergyConsumer)
 
 	if propRaw.EnemySpawner != nil {
 		entitySpec.EnemySpawner = &gc.EnemySpawner{}
@@ -954,22 +949,38 @@ func FindTool(raws rawschema.Raws, name string) (*rawschema.Tool, bool) {
 	return item.Tool, true
 }
 
-// FindAcceptedFuel は name の灯りの行が受ける燃料の種別を返す。受けない行は ok が偽
-func FindAcceptedFuel(raws rawschema.Raws, name string) (rawschema.FuelKindId, bool) {
-	item, ok := FindByKey(raws.Items, func(i rawschema.Item) string { return i.Id }, name)
-	if !ok || item.Charge == nil || item.Charge.AcceptedFuel == nil {
-		return "", false
+// FindEnergyMax は name のアイテムか置物の行がためる量の上限を返す。上限を書かない行とためない行は ok が偽
+func FindEnergyMax(raws rawschema.Raws, name string) (int, bool) {
+	var store *rawschema.EnergyStore
+	if item, ok := FindByKey(raws.Items, func(i rawschema.Item) string { return i.Id }, name); ok {
+		store = item.EnergyStore
+	} else if prop, ok := FindByKey(raws.Props, func(p rawschema.Prop) string { return p.Id }, name); ok {
+		store = prop.EnergyStore
 	}
-	return *item.Charge.AcceptedFuel, true
+	if store == nil || store.Max == nil {
+		return 0, false
+	}
+	return *store.Max, true
 }
 
-// FindFuelKind は name の燃料の行の種別を返す。燃料でない行は ok が偽
-func FindFuelKind(raws rawschema.Raws, name string) (rawschema.FuelKindId, bool) {
-	item, ok := FindByKey(raws.Items, func(i rawschema.Item) string { return i.Id }, name)
-	if !ok || item.Refill == nil {
-		return "", false
+// applyEnergy は点け消しと、ためて使う物の欄を spec へ写す。点け消しは生成時はオフにする
+func applyEnergy(spec *gc.EntitySpec, sw *rawschema.Switch, store *rawschema.EnergyStore, consumer *rawschema.EnergyConsumer) {
+	if sw != nil {
+		spec.Switch = &gc.Switch{}
 	}
-	return item.Refill.Kind, true
+	if store != nil {
+		amount := 0
+		switch {
+		case store.Initial != nil:
+			amount = *store.Initial
+		case store.Max != nil:
+			amount = *store.Max
+		}
+		spec.EnergyStore = &gc.EnergyStore{Kind: store.Kind, Amount: gc.EnergyAmount(amount)}
+	}
+	if consumer != nil {
+		spec.EnergyConsumer = &gc.EnergyConsumer{Kind: consumer.Kind, PerMinute: gc.EnergyAmount(consumer.PerMinute), Ignite: deref(consumer.Ignite)}
+	}
 }
 
 // GetProfession は指定されたIDの職業データを返す

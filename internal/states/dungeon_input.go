@@ -312,9 +312,8 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 			func() (es.State[w.World], error) { return NewStorageMenuState(p.StorageEntity) },
 		}}, nil
 	case gc.OpenFeedFuel:
-		// 火への給油メニューを開く
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{
-			func() (es.State[w.World], error) { return NewFeedFuelMenuState(FireFuelSink(p.FireEntity)) },
+			func() (es.State[w.World], error) { return NewFeedFuelMenuState(StoreFillSink(world, p.Store)) },
 		}}, nil
 	case gc.DebugJumpToDistrict:
 		if st.driver == nil || !query.IsOnOverworld(world) {

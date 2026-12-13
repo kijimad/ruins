@@ -26,7 +26,7 @@ func TestShootMode_unavailable(t *testing.T) {
 		want     i18n.Msgid
 	}{
 		{name: "何も持っていない", want: "No ranged weapon equipped"},
-		{name: "松明は射撃に使えない", hold: "torch", want: "No ranged weapon equipped"},
+		{name: "釘バットは射撃に使えない", hold: "nail_bat", want: "No ranged weapon equipped"},
 		{name: "弾の無い弓は撃てない", hold: "hunter_bow", want: "Not loaded"},
 		{name: "弾のある弓は撃てる", hold: "hunter_bow", magazine: 1, want: ""},
 		{name: "弾を使わない杖は弾が無くても撃てる", hold: "crystal_staff", want: ""},

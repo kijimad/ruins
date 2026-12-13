@@ -52,9 +52,9 @@ const (
 	InteractionStorage InteractionKind = "STORAGE"
 	// InteractionMelee は近接攻撃の相互作用
 	InteractionMelee InteractionKind = "MELEE"
-	// InteractionIgnite は隣接タイルの燃焼物に火をつける相互作用。火種の所持を条件にメニューへ出す
-	InteractionIgnite InteractionKind = "IGNITE"
-	// InteractionFeedFuel は隣接の火へ燃料をくべる相互作用。給油メニューを開く。燃料の所持を条件に出す
+	// InteractionToggle は置いてある物のスイッチを点け消しする相互作用。スイッチと位置を持つ物に出す
+	InteractionToggle InteractionKind = "TOGGLE"
+	// InteractionFeedFuel は置いてある物やキューブがためる物へ入れる相互作用。給油メニューを開く
 	InteractionFeedFuel InteractionKind = "FEED_FUEL"
 	// InteractionOpenCubeMenu は操縦盤からキューブのメニューを開く相互作用
 	InteractionOpenCubeMenu InteractionKind = "OPEN_CUBE_MENU"
@@ -69,10 +69,10 @@ func (k InteractionKind) Config() InteractionConfig {
 		return InteractionConfig{ActivationRange: ActivationRangeSameTile, ActivationWay: ActivationWayManual}
 	case InteractionDoor, InteractionTalk, InteractionMelee:
 		return InteractionConfig{ActivationRange: ActivationRangeAdjacent, ActivationWay: ActivationWayOnCollision}
-	case InteractionStorage, InteractionIgnite, InteractionFeedFuel:
+	case InteractionStorage:
 		return InteractionConfig{ActivationRange: ActivationRangeAdjacent, ActivationWay: ActivationWayManual}
-	case InteractionOpenCubeMenu:
-		// 操縦盤の上に立って運転を始めるので、上からも開ける
+	case InteractionOpenCubeMenu, InteractionToggle, InteractionFeedFuel:
+		// 操縦盤や車体の設備の上に立つので、上からも使える
 		return InteractionConfig{ActivationRange: ActivationRangeSameOrAdjacent, ActivationWay: ActivationWayManual}
 	}
 	return InteractionConfig{}

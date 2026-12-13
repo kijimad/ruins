@@ -5,8 +5,6 @@ import (
 	"math/rand/v2"
 	"testing"
 
-	"github.com/kijimaD/ruins/internal/i18n"
-
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -450,170 +448,77 @@ func TestGetSameTileManualActions(t *testing.T) {
 	})
 }
 
-// TestGetInteractionActions_着火 は、火種の所持と隣接の燃焼物を条件に着火アクションが
-// タイル単位で1つ出ること、足元や遠いタイルは対象外になることを確認する。
-func TestGetInteractionActions_着火(t *testing.T) {
+// TestGetInteractionActions_点け消しと入れる は、足元と隣に置いてある物へ点け消しと入れるが出ることを確認する。
+// 点け消しはスイッチを持つ物に、入れるは置物とキューブがためる物に出す
+func TestGetInteractionActions_点け消しと入れる(t *testing.T) {
 	t.Parallel()
 
-	// 火種の有無だけを見るため、初期装備の松明が付く SpawnPlayer は使わず素のプレイヤーを組む。
-	// 松明は火種を兼ねるので標準装備では常に着火できてしまい、火種なしの検証ができない
-	setup := func(t *testing.T) (w.World, ecs.Entity) {
+	type action struct {
+		Kind   gc.InteractionKind
+		Target ecs.Entity
+	}
+	kinds := func(actions []InteractionAction) []action {
+		var got []action
+		for _, a := range actions {
+			if a.Interaction == gc.InteractionToggle || a.Interaction == gc.InteractionFeedFuel {
+				got = append(got, action{a.Interaction, a.Target})
+			}
+		}
+		return got
+	}
+	setup := func(t *testing.T) w.World {
 		t.Helper()
 		world := testutil.InitTestWorld(t)
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
 		world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
-		return world, player
-	}
-	addFieldFuel := func(world w.World, x, y consts.Tile, name string) {
-		e := world.ECS.NewEntity()
-		world.Components.Name.Add(e, &gc.Name{Name: i18n.Msgid(name)})
-		// 熱量は材質×重量から導く。wood 200/kg × 50g = 10
-		world.Components.Material.Add(e, &gc.Material{Kind: "wood"})
-		world.Components.Weight.Add(e, &gc.Weight{Milligram: 50 * consts.MilligramPerGram})
-		world.Components.GridElement.Add(e, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}})
-		world.Components.LocationOnField.Add(e, &gc.LocationOnField{})
-	}
-	giveFireStarter := func(world w.World, player ecs.Entity) {
-		s := world.ECS.NewEntity()
-		world.Components.FireStarter.Add(s, &gc.FireStarter{})
-		world.Components.LocationInBackpack.Add(s, &gc.LocationInBackpack{Owner: player})
-	}
-	countIgnite := func(actions []InteractionAction) int {
-		n := 0
-		for _, a := range actions {
-			if a.Interaction == gc.InteractionIgnite {
-				n++
-			}
-		}
-		return n
+		return world
 	}
 
-	t.Run("火種が無ければ着火は出ない", func(t *testing.T) {
+	t.Run("隣の炉には点けると入れるが出て、点けると消すに替わる", func(t *testing.T) {
 		t.Parallel()
-		world, _ := setup(t)
-		addFieldFuel(world, 6, 5, "wood")
-		assert.Equal(t, 0, countIgnite(GetInteractionActions(world)))
-	})
-
-	t.Run("火種を持ち隣接に燃料があれば着火が1つ出る", func(t *testing.T) {
-		t.Parallel()
-		world, player := setup(t)
-		giveFireStarter(world, player)
-		addFieldFuel(world, 6, 5, "wood")
-		assert.Equal(t, 1, countIgnite(GetInteractionActions(world)))
-	})
-
-	t.Run("同じタイルに複数の燃料があっても着火は1つに束ねる", func(t *testing.T) {
-		t.Parallel()
-		world, player := setup(t)
-		giveFireStarter(world, player)
-		addFieldFuel(world, 6, 5, "a_wood")
-		addFieldFuel(world, 6, 5, "b_wood")
-		assert.Equal(t, 1, countIgnite(GetInteractionActions(world)))
-	})
-
-	t.Run("足元の燃料は着火の対象にしない", func(t *testing.T) {
-		t.Parallel()
-		world, player := setup(t)
-		giveFireStarter(world, player)
-		addFieldFuel(world, 5, 5, "wood")
-		assert.Equal(t, 0, countIgnite(GetInteractionActions(world)))
-	})
-
-	t.Run("2タイル離れた燃料は隣接でないので着火は出ない", func(t *testing.T) {
-		t.Parallel()
-		world, player := setup(t)
-		giveFireStarter(world, player)
-		addFieldFuel(world, 7, 5, "wood")
-		assert.Equal(t, 0, countIgnite(GetInteractionActions(world)))
-	})
-
-	t.Run("隣の火の入っていない炉には着火が出て、火が入れば給油に替わる", func(t *testing.T) {
-		t.Parallel()
-		world, player := setup(t)
-		giveFireStarter(world, player)
-		hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
+		world := setup(t)
+		hearth, err := lifecycle.SpawnProp(world, "brazier", 6, 5)
 		require.NoError(t, err)
 
 		actions := GetInteractionActions(world)
-		assert.Equal(t, []gc.InteractionKind{gc.InteractionIgnite}, actionKinds(actions))
-		assert.Equal(t, hearth, actions[0].Target)
+		assert.Equal(t, []action{{gc.InteractionToggle, hearth}, {gc.InteractionFeedFuel, hearth}}, kinds(actions))
+		assert.Equal(t, query.T(world, "Switch on %s (%s)", "Brazier", query.T(world, "right")), actions[0].Label)
 
-		world.Components.Burning.Add(hearth, &gc.Burning{Remaining: 5})
-		actions = GetInteractionActions(world)
-		assert.Equal(t, []gc.InteractionKind{gc.InteractionFeedFuel}, actionKinds(actions))
-		assert.Equal(t, hearth, actions[0].Target)
-	})
-}
-
-// TestGetInteractionActions_給油 は、バックパックに燃料を持ち隣接に燃えている火があるとき
-// 給油アクションが出ること、燃料なし・非隣接・非燃焼では出ないことを確認する。
-func TestGetInteractionActions_給油(t *testing.T) {
-	t.Parallel()
-
-	setup := func(t *testing.T) (w.World, ecs.Entity) {
-		t.Helper()
-		world := testutil.InitTestWorld(t)
-		player := world.ECS.NewEntity()
-		world.Components.Player.Add(player, &gc.Player{})
-		world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
-		return world, player
-	}
-	addBurningFire := func(world w.World, x, y consts.Tile) {
-		fire := world.ECS.NewEntity()
-		world.Components.GridElement.Add(fire, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}})
-		world.Components.Burning.Add(fire, &gc.Burning{Remaining: 5})
-	}
-	giveFuel := func(world w.World, player ecs.Entity) {
-		f := world.ECS.NewEntity()
-		// 熱量は材質×重量から導く。wood 200/kg × 50g = 10
-		world.Components.Material.Add(f, &gc.Material{Kind: "wood"})
-		world.Components.Weight.Add(f, &gc.Weight{Milligram: 50 * consts.MilligramPerGram})
-		world.Components.LocationInBackpack.Add(f, &gc.LocationInBackpack{Owner: player})
-	}
-	countFeed := func(actions []InteractionAction) int {
-		n := 0
-		for _, a := range actions {
-			if a.Interaction == gc.InteractionFeedFuel {
-				n++
-			}
-		}
-		return n
-	}
-
-	t.Run("燃料が無くても隣接の火なら給油メニューを開ける", func(t *testing.T) {
-		t.Parallel()
-		world, _ := setup(t)
-		addBurningFire(world, 6, 5)
-		// 火の残ターン数を確認できるよう、燃料の有無に関わらずメニューは開ける
-		assert.Equal(t, 1, countFeed(GetInteractionActions(world)))
+		world.Components.Switch.Get(hearth).On = true
+		assert.Equal(t, query.T(world, "Switch off %s (%s)", "Brazier", query.T(world, "right")), GetInteractionActions(world)[0].Label)
 	})
 
-	t.Run("燃料を持ち隣接に火があれば給油が出る", func(t *testing.T) {
+	t.Run("足元の物にも出す", func(t *testing.T) {
 		t.Parallel()
-		world, player := setup(t)
-		giveFuel(world, player)
-		addBurningFire(world, 6, 5)
-		assert.Equal(t, 1, countFeed(GetInteractionActions(world)))
+		world := setup(t)
+		hearth, err := lifecycle.SpawnProp(world, "hearth", 5, 5)
+		require.NoError(t, err)
+		assert.Equal(t, []action{{gc.InteractionToggle, hearth}, {gc.InteractionFeedFuel, hearth}}, kinds(GetInteractionActions(world)))
 	})
 
-	t.Run("2タイル離れた火には給油しない", func(t *testing.T) {
+	t.Run("2マス離れた物には出さない", func(t *testing.T) {
 		t.Parallel()
-		world, player := setup(t)
-		giveFuel(world, player)
-		addBurningFire(world, 7, 5)
-		assert.Equal(t, 0, countFeed(GetInteractionActions(world)))
+		world := setup(t)
+		_, err := lifecycle.SpawnProp(world, "brazier", 7, 5)
+		require.NoError(t, err)
+		assert.Empty(t, kinds(GetInteractionActions(world)))
 	})
 
-	t.Run("燃えていない火には給油しない", func(t *testing.T) {
+	t.Run("床に落ちた灯りは点け消しだけ出し、入れるは補充メニューに任せる", func(t *testing.T) {
 		t.Parallel()
-		world, player := setup(t)
-		giveFuel(world, player)
-		// Burning を持たない冷えた火エンティティ
-		cold := world.ECS.NewEntity()
-		world.Components.GridElement.Add(cold, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 6, Y: 5}})
-		assert.Equal(t, 0, countFeed(GetInteractionActions(world)))
+		world := setup(t)
+		lantern, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 6, 5, 1)
+		require.NoError(t, err)
+		assert.Equal(t, []action{{gc.InteractionToggle, lantern}}, kinds(GetInteractionActions(world)))
+	})
+
+	t.Run("キューブには入れるが出る", func(t *testing.T) {
+		t.Parallel()
+		world := setup(t)
+		cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
+		require.NoError(t, err)
+		assert.Equal(t, []action{{gc.InteractionFeedFuel, cube}}, kinds(GetInteractionActions(world)))
 	})
 }
 
@@ -628,7 +533,7 @@ func actionKinds(actions []InteractionAction) []gc.InteractionKind {
 
 // TestGetInteractionActions_隣接のキューブはメニューだけを出す は、隣接の space メニューにキューブ
 // メニューが出て、歩き込みで発動する入れ替えは出ないことを固定する。
-func TestGetInteractionActions_隣接のキューブはメニューだけを出す(t *testing.T) {
+func TestGetInteractionActions_隣接のキューブはメニューと入れるを出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -636,7 +541,7 @@ func TestGetInteractionActions_隣接のキューブはメニューだけを出�
 	_, err = lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 6, Y: 5})
 	require.NoError(t, err)
 
-	assert.Equal(t, []gc.InteractionKind{gc.InteractionOpenCubeMenu}, actionKinds(GetInteractionActions(world)))
+	assert.Equal(t, []gc.InteractionKind{gc.InteractionOpenCubeMenu, gc.InteractionFeedFuel}, actionKinds(GetInteractionActions(world)))
 }
 
 func TestStartPickup(t *testing.T) {

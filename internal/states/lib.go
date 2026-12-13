@@ -37,7 +37,7 @@ func menuIcon(world w.World, e ecs.Entity) *ebiten.Image {
 // itemIconCell は entity のアイコンのセルを返す。残量を持つ物は、アイコンの下端に HUD と同じ残量のゲージを重ねる
 func itemIconCell(world w.World, e ecs.Entity) styled.Cell {
 	cell := styled.IconCell(menuIcon(world, e))
-	if ratio, ok := query.ChargeRatio(world, e); ok {
+	if ratio, ok := query.RemainingRatio(world, e); ok {
 		cell.Gauge = &styled.CellGauge{Ratio: ratio, Color: theme.HealthGaugeColor(ratio)}
 	}
 	return cell

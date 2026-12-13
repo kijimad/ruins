@@ -17,7 +17,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// RefillMenuState は補充メニュー。満たすタブと抜くタブに持っている灯りを並べ、選ぶと燃料を選ぶ給油メニューを開く
+// RefillMenuState は補充メニュー。満たすタブと抜くタブに、持っている物のうちためて使う物を並べ、選ぶと燃料を選ぶ給油メニューを開く
 type RefillMenuState struct {
 	es.BaseState[w.World]
 	detail overlay.Detail
@@ -43,24 +43,29 @@ type refillTab struct {
 	Rows  []refillRow
 }
 
-// refillTabSpec は補充メニューの1タブの振る舞い。タブの番号で引く。sinkOf は灯りを選んだときに開く給油メニューのくべ先を作り、
-// amount は灯りの側で移せる量の上限を返し、0なら選べない
+// refillTabSpec は補充メニューの1タブの振る舞い。タブの番号で引く。sinkOf は物を選んだときに開く給油メニューのくべ先を作り、
+// movable はその物の側で移せる量があるかを返す
 type refillTabSpec struct {
-	label  func(world w.World) string
-	sinkOf func(world w.World, light ecs.Entity) FuelSink
-	amount func(charge gc.Charge) int
+	label   func(world w.World) string
+	sinkOf  func(world w.World, store ecs.Entity) FuelSink
+	movable func(world w.World, store ecs.Entity) bool
 }
 
 var refillTabSpecs = []refillTabSpec{
 	{
 		label:  func(world w.World) string { return query.T(world, "Fill") },
-		sinkOf: LightFuelSink,
-		amount: func(c gc.Charge) int { return c.Max - c.Current },
+		sinkOf: StoreFillSink,
+		movable: func(world w.World, store ecs.Entity) bool {
+			space, bounded := query.EnergySpace(world, store)
+			return !bounded || space > 0
+		},
 	},
 	{
 		label:  func(world w.World) string { return query.T(world, "Drain") },
-		sinkOf: LightDrainSink,
-		amount: func(c gc.Charge) int { return c.Current },
+		sinkOf: StoreDrainSink,
+		movable: func(world w.World, store ecs.Entity) bool {
+			return world.Components.EnergyStore.Get(store).Amount > 0
+		},
 	},
 }
 
@@ -117,20 +122,20 @@ func (st *RefillMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 
 // Fetch は世界から表示 props を構築する
 func (st *RefillMenuState) Fetch(world w.World) (RefillProps, error) {
-	lights := refillableItems(world)
+	stores := refillableItems(world)
 	tabs := make([]refillTab, len(refillTabSpecs))
 	for i, spec := range refillTabSpecs {
 		tabs[i].Label = spec.label(world)
-		for _, light := range lights {
-			tabs[i].Rows = append(tabs[i].Rows, refillRow{Entity: light, Disabled: !spec.selectable(world, light)})
+		for _, store := range stores {
+			tabs[i].Rows = append(tabs[i].Rows, refillRow{Entity: store, Disabled: !spec.selectable(world, store)})
 		}
 	}
 	return RefillProps{Tabs: tabs}, nil
 }
 
-// selectable は灯りの light をこのタブで選べるかを返す。灯りの側で移せる量があり、持ち物に sinkOf が受ける物があるとき選べる
-func (spec refillTabSpec) selectable(world w.World, light ecs.Entity) bool {
-	return spec.amount(*world.Components.Charge.Get(light)) > 0 && carriesAccepted(world, spec.sinkOf(world, light))
+// selectable は store をこのタブで選べるかを返す。store の側で移せる量があり、持ち物に sinkOf が受ける物があるとき選べる
+func (spec refillTabSpec) selectable(world w.World, store ecs.Entity) bool {
+	return spec.movable(world, store) && carriesAccepted(world, spec.sinkOf(world, store))
 }
 
 // Menu はタブごとの一覧の構成を返す。選べない行はカーソルを飛ばす
@@ -202,21 +207,17 @@ func carriesAccepted(world w.World, sink FuelSink) bool {
 	return false
 }
 
-// refillableItems はプレイヤーが持つ物のうち、燃料を受ける灯りを満タンの物も含めて返す
+// refillableItems はプレイヤーが持つ物のうち、自分にためて使う物を満タンの物も含めて返す
 func refillableItems(world w.World) []ecs.Entity {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return nil
 	}
 	var items []ecs.Entity
-	q := query.ActiveFilter1[gc.Charge](world).Query()
+	q := query.ActiveFilter2[gc.EnergyStore, gc.EnergyConsumer](world).Query()
 	for q.Next() {
-		e := q.Entity()
-		if !query.CarriedBy(world, e, player) {
-			continue
-		}
-		if _, ok := query.AcceptedFuelOf(world, e); ok {
-			items = append(items, e)
+		if query.CarriedBy(world, q.Entity(), player) {
+			items = append(items, q.Entity())
 		}
 	}
 	return query.SortEntities(world, items)

@@ -227,7 +227,7 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, 
 		{"wood 10kg", fmt.Sprintf("%d", materials.HeatOf("wood", 10*consts.MilligramPerKg)), fmt.Sprintf("%.0f", DriveRangeTiles(materials.HeatOf("wood", 10*consts.MilligramPerKg), 0))},
 	})
 
-	fmt.Fprintf(&b, "同じ燃料は火にくべると燃焼ターンになる。地面直の火は熱量の半分を時間へ変える。\n\n")
+	fmt.Fprintf(&b, "同じ燃料は炉に入れると燃焼ターンになる。炉は毎分1を使うので熱量1が1分になる。\n\n")
 	writeMDTable(&b, []string{"燃料", "燃焼ターン"}, []tw.Align{alignL, alignR}, [][]string{
 		{"oil 10kg", fmt.Sprintf("%d", FuelBurnTurns(materials, "oil", 10))},
 		{"wood 10kg", fmt.Sprintf("%d", FuelBurnTurns(materials, "wood", 10))},

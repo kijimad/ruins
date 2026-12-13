@@ -49,9 +49,9 @@ func TestFoodDays_1日に減る満腹度で割る(t *testing.T) {
 	assert.InDelta(t, 2.0, FoodDays(p, 1000), 1e-9, "1日に500減るので1000で2日")
 }
 
-func TestFuelNights_地面の火で夜の8時間を何晩燃やせるか(t *testing.T) {
+func TestFuelNights_炉で夜の8時間を何晩燃やせるか(t *testing.T) {
 	t.Parallel()
-	assert.InDelta(t, 500.0/480, FuelNights(consts.Heat(1000)), 1e-9, "地面の燃焼効率50%で500分燃え、夜は480分")
+	assert.InDelta(t, 1000.0/480, FuelNights(consts.Heat(1000)), 1e-9, "毎分1を使う炉で1000分燃え、夜は480分")
 }
 
 func TestRenderAreaSupplyMarkdown_深さごとに中央値と幅を並べる(t *testing.T) {
@@ -76,7 +76,7 @@ func TestRenderAreaSupplyMarkdown_深さごとに中央値と幅を並べる(t *
 		rows = append(rows, cells)
 	}
 	assert.Equal(t, [][]string{
-		{"0", "4.0", "2.0〜6.0", "2.0", "1.0〜3.0", "1.0", "1.0〜1.0"},
+		{"0", "4.0", "2.0〜6.0", "2.0", "1.0〜3.0", "2.1", "2.1〜2.1"},
 		{"40", "1.0", "1.0〜1.0", "0.0", "0.0〜0.0", "0.0", "0.0〜0.0"},
 	}, rows)
 }

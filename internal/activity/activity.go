@@ -66,7 +66,7 @@ func GetBehavior(name gc.BehaviorName) (Behavior, error) {
 		return &SearchBehavior{}, nil
 	case gc.BehaviorToggle:
 		return &ToggleBehavior{}, nil
-	case gc.BehaviorPortal, gc.BehaviorStorage, gc.BehaviorIgnite, gc.BehaviorFeedFuel:
+	case gc.BehaviorPortal, gc.BehaviorStorage, gc.BehaviorFeedFuel:
 		// ExecuteInteraction が直接処理する結果ラベルで、対応する Behavior 実装は持たない
 	}
 	return nil, fmt.Errorf("%w: %s", ErrBehaviorUnregistered, name)

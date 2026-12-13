@@ -17,9 +17,12 @@ func DriveRangeTiles(fuel consts.Heat, load consts.Milligram) float64 {
 	return float64(fuel) / float64(cost)
 }
 
-// FuelBurnTurns は material を weightKg だけ地面直の火にくべたとき増える燃焼ターン数を返す。熱量を地面の燃焼効率で
-// 割り引く。MaterialDefs.HeatOf と consts.Heat.BurnTurns に自動追従する。移動燃料と同じ熱量が火では燃焼時間へ変わる。
+// hearthPerMinute は炉が毎分使う熱量。炉はどれも同じ速さで燃え、違いは熱と灯りの強さにまとめる
+const hearthPerMinute = 1
+
+// FuelBurnTurns は material を weightKg だけ炉に入れたとき増える燃焼ターン数を返す。熱量を炉の速さで割る。
+// MaterialDefs.HeatOf と consts.Heat.BurnTurns に自動追従する。移動燃料と同じ熱量が炉では燃焼時間へ変わる。
 func FuelBurnTurns(defs gc.MaterialDefs, material rawschema.MaterialId, weightKg int) consts.Turn {
 	weight := consts.Milligram(weightKg) * consts.MilligramPerKg
-	return defs.HeatOf(material, weight).BurnTurns(query.GroundBurnEfficiency)
+	return defs.HeatOf(material, weight).BurnTurns(hearthPerMinute)
 }

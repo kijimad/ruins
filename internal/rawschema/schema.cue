@@ -226,16 +226,10 @@ import (
 	cubeControls?: #CubeControls
 	// 車体の枠。置いたマスが車体になる
 	frame?: #CubeFrame
-	// 点けている間、1分ごとに載せたキューブから使う燃料。書くと点け消しできる設備になる
-	fuelPerMinute?: #FuelPerMinute
 	// 点けている間に照らす
 	lightSource?: #LightSource
 	// 点けている間に暖める
 	heatSource?: #HeatSource
-	// 照らすか暖める設備は、点け消しと燃料を持つ
-	if lightSource != _|_ || heatSource != _|_ {
-		fuelPerMinute!: _ @rawgen(-)
-	}
 }
 
 // 車体の枠の印。値を持たない
@@ -574,37 +568,40 @@ import (
 	spread!: int & >=1
 }
 
-// アイテムの残量。灯りは点いている間に、武器と道具は使うと減り、燃料は灯りへ移すと減り、0で尽きる
+// 武器と道具の耐久。使うと減り、0で尽きる
 #Charge: {
-	// 残量の上限。灯りは点いていられる分、武器と道具は回数、燃料は灯りへ移せる分
+	// 耐久の上限。使える回数
 	max!: #ChargeAmount
+}
 
-	// 受ける燃料の種別。省くと使い切りで、尽きると無くなる
-	acceptedFuel?: #FuelKindId
-	if acceptedFuel != _|_ {
-		acceptedFuel_ref: _fuelKindIDs[acceptedFuel] @rawgen(-)
+// 耐久の量
+#ChargeAmount: int & >=1
+
+// ためて使う物の種別。熱は燃やせる物を何でも受け、油と電気は同じ種別どうしで移し合う
+#EnergyKind: "heat" | "oil" | "electric" @rawgen(prefix)
+
+// ためる量
+#EnergyAmount: int & >=0
+
+// ためる物。種別ごとに単位が違い、熱は熱量、油と電気は灯りが1分に使う量
+#EnergyStore: {
+	kind!: #EnergyKind
+	// 上限。省くと上限が無い
+	max?: #EnergyAmount & >=1
+	// 生成時の量。省くと上限まで、上限も無ければ0
+	initial?: #EnergyAmount
+	if max != _|_ if initial != _|_ {
+		initial_le_max: true & initial <= max @rawgen(-)
 	}
 }
 
-// 点けている設備が1分に使う燃料
-#FuelPerMinute: int & >=1
-
-// 燃料の種別。灯りが受ける種別と燃料の種別を、この表の id で引き合わせる
-#FuelKind: {
-	id!: #FuelKindId
+// 働いている間、毎分使う
+#EnergyConsumer: {
+	kind!:      #EnergyKind
+	perMinute!: #EnergyAmount & >=1
+	// 点けるのに火種が要る
+	ignite?: bool
 }
-
-// 燃料の種別の id
-#FuelKindId: #TableId
-
-// 燃料。受ける種別が同じ灯りとの間で残量を移す。残量0でも残り、抜くときの入れ物になる
-#Refill: {
-	kind!:    #FuelKindId
-	kind_ref: _fuelKindIDs[kind] @rawgen(-)
-}
-
-// 残量の量
-#ChargeAmount: int & >=1
 
 // 確率
 #Chance: number & >=0 & <=1
@@ -653,9 +650,6 @@ import (
 	id!:         #EntityID
 	wallChance!: #Chance
 }
-
-// 燃焼効率。百分率で、100 が等倍
-#BurnEfficiency: int & >=1 & <=1000
 
 // 崩れた建物の矩形を部屋として置く最初の段
 #BuildingStart: {
@@ -983,10 +977,10 @@ import (
 // 爆風の半径。マス数
 #BlastRadius: int & >=1 & <=3
 
-// 火種設定。所持していると隣接タイルの燃焼物に火をつけられる道具を表す
+// 火種設定。持っていると、火種の要る物を点けられる道具を表す
 #FireStarter: {}
 
-// スイッチ。持つ物は「使う」で点け消しでき、オフで生まれる
+// スイッチ。持ち物は「使う」で、置いてある物は隣に立って点け消しでき、オフで生まれる
 #Switch: {}
 
 // 脱出の装置。使うと惑星を脱出してクリアになる
@@ -1049,11 +1043,6 @@ import (
 
 // 回復量の計算方式
 #HealingValueType: "PERCENTAGE" | "ABSOLUTE" | "NUMERAL"
-
-// 炉。燃焼効率は百分率で、地面直の火より高いほど同じ燃料で長く燃える
-#Hearth: {
-	efficiency!: #BurnEfficiency
-}
 
 // 材質のkgあたり燃焼熱量。0 なら不燃で燃料にならない
 #HeatPerKg: int & >=0 & <=10000
@@ -1142,30 +1131,35 @@ import (
 	// 携行光源。装備すると owner を照らす
 	lightSource?: #LightSource
 
-	// 残量。灯り・武器・道具の行は必ず持つ。持たないと尽きずに使い続けられる
+	// 耐久。武器・道具の行は必ず持つ。持たないと尽きずに使い続けられる
 	charge?: #Charge
-	if lightSource != _|_ || melee != _|_ || fire != _|_ || tool != _|_ {
+	if melee != _|_ || fire != _|_ || tool != _|_ {
 		charge!: _ @rawgen(-)
 	}
 
-	// 満たせるのは灯りだけ
-	if charge.acceptedFuel != _|_ {
-		lightSource!: _ @rawgen(-)
+	// ためる物と、働いている間に使う物
+	energyStore?:    #EnergyStore
+	energyConsumer?: #EnergyConsumer
+	// 使う物は点け消しする。自分にためないで使う物は、載せたキューブから引く車載の設備に限る。両方を持つ行は同じ種別をためて使う
+	if energyConsumer != _|_ {
+		switch!: _ @rawgen(-)
+	}
+	if energyConsumer != _|_ if energyStore == _|_ {
+		deployable!: _ @rawgen(-)
+	}
+	if energyConsumer != _|_ if energyStore != _|_ {
+		energyKind_match: true & energyStore.kind == energyConsumer.kind @rawgen(-)
 	}
 
-	// この行が燃料であること
-	refill?: #Refill
-
-	// 燃料は残量を持ち、燃料を受けない。空文字は燃料の種別の id にならないので、受ける種別を書くと落ちる
-	if refill != _|_ {
-		charge!: _                   @rawgen(-)
-		charge:  {acceptedFuel?: ""} @rawgen(-)
+	// 照らすか暖める設備は、点け消しして使う
+	if deployable != _|_ if deployable.lightSource != _|_ || deployable.heatSource != _|_ {
+		energyConsumer!: _ @rawgen(-)
 	}
 
 	// 材質。可燃性と燃焼熱量を導く。可燃な材質のアイテムは地面に置いて着火したり火にくべて燃やせる
 	material?: #MaterialId
 
-	// 火種。所持していると隣接の燃焼物に着火できる
+	// 火種。持っていると、火種の要る物を点けられる
 	fireStarter?: #FireStarter
 	switch?:      #Switch
 	// スイッチを持つ物は使うメニューで点け消しする。使うメニューはバックパックの物だけを並べるので、手持ち欄に入らないよう近接攻撃も射撃も持たない
@@ -1174,9 +1168,8 @@ import (
 		fireAbsent:  true & fire == _|_  @rawgen(-)
 	}
 
-	// 装着する物は車体に装着して働くので、持ち物の点け消しも携行光源も持たない
+	// 装着する物は車体に装着して働くので、携行光源を持たない
 	if deployable != _|_ {
-		switchAbsent:      true & switch == _|_      @rawgen(-)
 		lightSourceAbsent: true & lightSource == _|_ @rawgen(-)
 	}
 
@@ -1534,12 +1527,10 @@ import (
 	seeThrough!: bool
 
 	// 耐久。省略した prop は殴れない
-	hp?:          #HitPoints
-	lightSource?: #LightSource
-	heatSource?:  #HeatSource
-	bedding?:     #Bedding
-	// 燃料をくべて火を入れる炉。燃えている間だけ熱源と灯りが効き、燃え尽きても残る
-	hearth?:          #Hearth
+	hp?:              #HitPoints
+	lightSource?:     #LightSource
+	heatSource?:      #HeatSource
+	bedding?:         #Bedding
 	door?:            #DoorRaw
 	enemySpawner?:    #EnemySpawnerRaw
 	warpNextTrigger?: #WarpNextTriggerRaw
@@ -1547,11 +1538,18 @@ import (
 	storage?:         #StorageRaw
 	disassembly?:     #Disassembly
 
-	// 燃え尽きたときに残すアイテム。火のように燃え尽きる prop だけが持つ
-	burnoutItem?: #EntityID
-	if burnoutItem != _|_ {
-		burnoutItem_ref: _itemIDs[burnoutItem] @rawgen(-)
+	// 点け消しと、ためて使う物。持ち物と同じ決まりで働く。置物は自分にためて使う
+	switch?:         #Switch
+	energyStore?:    #EnergyStore
+	energyConsumer?: #EnergyConsumer
+	if energyConsumer != _|_ {
+		switch!:          _                                              @rawgen(-)
+		energyStore!:     _                                              @rawgen(-)
+		energyKind_match: true & energyStore.kind == energyConsumer.kind @rawgen(-)
 	}
+
+	// 働いている間に重ねて描く絵
+	workingAnimKeys?: [...#SpriteKey]
 
 	// 壊れたときに足元へ残す跡。省くと何も残さない
 	remainsId?: #EntityID
@@ -1626,7 +1624,6 @@ import (
 	professions?:      [...#Profession]
 	conditions?:       [...#Condition]
 	bodyParts?:        [...#BodyPart]
-	fuelKinds?:        [...#FuelKind]
 	skills?:           [...#Skill]
 	skillCategories?:  [...#SkillCategory]
 	attackTypes?:      [...#AttackType]
@@ -1675,7 +1672,6 @@ import (
 	// id は表ごとに一意にする。重複すると同じ id に別の行番号が入り、値が食い違う
 	bodyAttackIds_unique:     {for i, x in bodyAttacks {(x.id): i}}        @rawgen(-)
 	facilityIds_unique:       {for i, x in facilities {(x.id): i}}         @rawgen(-)
-	fuelKindIds_unique:       {for i, x in fuelKinds {(x.id): i}}          @rawgen(-)
 	toolCategoryIds_unique:   {for i, x in toolCategories {(x.id): i}}     @rawgen(-)
 	ammoKindIds_unique:       {for i, x in ammoKinds {(x.id): i}}          @rawgen(-)
 	zoneIds_unique:           {for i, x in zones {(x.id): i}}              @rawgen(-)

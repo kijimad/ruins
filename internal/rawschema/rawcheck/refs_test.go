@@ -82,9 +82,8 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 		MapGlyphs: &[]rawschema.MapGlyph{{Id: "house", Glyph: "h", Name: "House", Color: rawschema.PaletteColorGray6}},
 		Props: &[]rawschema.Prop{{
 			Id: "bed", Name: "Bed", Description: "Bed", SpriteRender: render("bed"),
-			Hp:          new(rawschema.HitPoints(1)),
-			BurnoutItem: new("iron"),
-			RemainsId:   new("splinters"),
+			Hp:        new(rawschema.HitPoints(1)),
+			RemainsId: new("splinters"),
 			Disassembly: &rawschema.Disassembly{
 				Yields: []rawschema.DisassemblyYield{{Id: "iron", Count: "1d1"}},
 				Bonus:  &[]rawschema.DisassemblyBonus{{Id: "iron", Count: "1d1"}},
@@ -222,7 +221,6 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"member の在庫", func(r *rawschema.Raws) { (*(*r.Members)[0].Stock)[0].Name = "none" }, "members.0.stock_ref.0"},
 		{"分解の産出", func(r *rawschema.Raws) { (*r.Props)[0].Disassembly.Yields[0].Id = "none" }, "props.0.disassembly.yields.0.id_ref"},
 		{"分解のボーナス", func(r *rawschema.Raws) { (*(*r.Props)[0].Disassembly.Bonus)[0].Id = "none" }, "props.0.disassembly.bonus.0.id_ref"},
-		{"燃え残り", func(r *rawschema.Raws) { (*r.Props)[0].BurnoutItem = new("none") }, "props.0.burnoutItem_ref"},
 		{"member の跡", func(r *rawschema.Raws) { (*r.Members)[0].RemainsId = new("none") }, "members.0.remainsId_ref"},
 		{"置物の跡", func(r *rawschema.Raws) { (*r.Props)[0].RemainsId = new("none") }, "props.0.remainsId_ref"},
 		{"不調の部位", func(r *rawschema.Raws) { (*(*r.Conditions)[0].Parts)[0] = "tail" }, "conditions.0.parts_ref.0"},

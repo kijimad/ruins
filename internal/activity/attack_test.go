@@ -427,7 +427,7 @@ func TestGetAttackParams_プレイヤーが装備した近接武器のパラメ�
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
-	weapon, err := lifecycle.SpawnBackpackItem(world, "torch", 1)
+	weapon, err := lifecycle.SpawnBackpackItem(world, "nail_bat", 1)
 	require.NoError(t, err)
 	lifecycle.MoveToEquip(world, weapon, player, gc.SlotHand1)
 	query.GetHandSelection(world).Slot = gc.SlotHand1
@@ -435,10 +435,10 @@ func TestGetAttackParams_プレイヤーが装備した近接武器のパラメ�
 	attack, name, got, err := getAttackParams(player, world)
 	require.NoError(t, err)
 	assert.Equal(t, weapon, got, "構えた武器の実体を返す")
-	assert.Equal(t, i18n.Msgid("Torch"), name)
+	assert.Equal(t, i18n.Msgid("Nail Bat"), name)
 	melee, ok := attack.(*gc.Melee)
 	require.True(t, ok)
-	// 具体値は torch の raw 定義依存なので契約だけを見る。装備武器のパラメータが返る
+	// 具体値は nail_bat の raw 定義依存なので契約だけを見る。装備武器のパラメータが返る
 	assert.Positive(t, melee.Damage)
 }
 
@@ -652,7 +652,7 @@ func TestApplyAttackDamage_道具が必須のprop(t *testing.T) {
 		wantDamage bool
 	}{
 		{"斧で殴ると削れる", "axe", true},
-		{"松明で殴っても削れずスキルも伸びない", "torch", false},
+		{"釘バットで殴っても削れずスキルも伸びない", "nail_bat", false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -740,7 +740,6 @@ func TestApplyAttackDamage_武器の残量を本来の用途かで減らす(t *t
 		{name: "斧で木を殴ると1減る", weapon: "axe", prop: "tree_a", want: 1},
 		{name: "斧で岩を殴ると2減る", weapon: "axe", prop: "rock", want: 2},
 		{name: "剣で木を殴ると2減る", weapon: "iron_sword", prop: "tree_a", want: 2},
-		{name: "松明で敵を攻撃しても減らない", weapon: "torch", want: 0},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

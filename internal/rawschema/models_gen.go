@@ -285,22 +285,16 @@ type BuildingStart struct {
 	Id EntityID `json:"id"`
 }
 
-// BurnEfficiency 燃焼効率。百分率で、100 が等倍
-type BurnEfficiency = int
-
 // Chance 確率
 type Chance = float64
 
-// Charge アイテムの残量。灯りは点いている間に、武器と道具は使うと減り、燃料は灯りへ移すと減り、0で尽きる
+// Charge 武器と道具の耐久。使うと減り、0で尽きる
 type Charge struct {
-	// AcceptedFuel 受ける燃料の種別。省くと使い切りで、尽きると無くなる
-	AcceptedFuel *FuelKindId `json:"acceptedFuel,omitempty"`
-
-	// Max 残量の上限。灯りは点いていられる分、武器と道具は回数、燃料は灯りへ移せる分
+	// Max 耐久の上限。使える回数
 	Max ChargeAmount `json:"max"`
 }
 
-// ChargeAmount 残量の量
+// ChargeAmount 耐久の量
 type ChargeAmount = int
 
 // ClearingStart 円に近い空き地を部屋として置く最初の段
@@ -563,9 +557,6 @@ type Deployable struct {
 
 	// Frame 車体の枠。置いたマスが車体になる
 	Frame *CubeFrame `json:"frame,omitempty"`
-
-	// FuelPerMinute 点けている間、1分ごとに載せたキューブから使う燃料。書くと点け消しできる設備になる
-	FuelPerMinute *FuelPerMinute `json:"fuelPerMinute,omitempty"`
 
 	// HeatSource 点けている間に暖める
 	HeatSource *HeatSource `json:"heatSource,omitempty"`
@@ -892,6 +883,59 @@ type EnemyTableEntry struct {
 	Pack Dice `json:"pack"`
 
 	Weight EntryWeight `json:"weight"`
+}
+
+// EnergyAmount ためる量
+type EnergyAmount = int
+
+// EnergyConsumer 働いている間、毎分使う
+type EnergyConsumer struct {
+	// Ignite 点けるのに火種が要る
+	Ignite *bool `json:"ignite,omitempty"`
+
+	Kind EnergyKind `json:"kind"`
+
+	PerMinute EnergyAmount `json:"perMinute"`
+}
+
+// EnergyKind ためて使う物の種別。熱は燃やせる物を何でも受け、油と電気は同じ種別どうしで移し合う
+type EnergyKind string
+
+// Defines values for EnergyKind.
+const (
+	EnergyKindElectric EnergyKind = "electric"
+	EnergyKindHeat     EnergyKind = "heat"
+	EnergyKindOil      EnergyKind = "oil"
+)
+
+// Valid indicates whether the value is a known member of the EnergyKind enum.
+func (e EnergyKind) Valid() bool {
+	switch e {
+	case EnergyKindElectric:
+		return true
+	case EnergyKindHeat:
+		return true
+	case EnergyKindOil:
+		return true
+	default:
+		return false
+	}
+}
+
+// EnergyKindValues は EnergyKind の値を、スキーマに書いた順に返す。
+func EnergyKindValues() []EnergyKind {
+	return []EnergyKind{EnergyKindHeat, EnergyKindOil, EnergyKindElectric}
+}
+
+// EnergyStore ためる物。種別ごとに単位が違い、熱は熱量、油と電気は灯りが1分に使う量
+type EnergyStore struct {
+	// Initial 生成時の量。省くと上限まで、上限も無ければ0
+	Initial *EnergyAmount `json:"initial,omitempty"`
+
+	Kind EnergyKind `json:"kind"`
+
+	// Max 上限。省くと上限が無い
+	Max *EnergyAmount `json:"max,omitempty"`
 }
 
 // EntityDescription 説明文
@@ -1222,7 +1266,7 @@ type Fire struct {
 	TargetNum TargetNum `json:"targetNum"`
 }
 
-// FireStarter 火種設定。所持していると隣接タイルの燃焼物に火をつけられる道具を表す
+// FireStarter 火種設定。持っていると、火種の要る物を点けられる道具を表す
 type FireStarter = map[string]interface{}
 
 // FlashInterval 稲光の間隔。Update のこの回数ごとに1度、どこかで光る
@@ -1296,17 +1340,6 @@ func FreshnessStageIdValues() []FreshnessStageId {
 
 // FuelCapacityBonus キューブモジュールの燃料容量ボーナス。装着するとキューブの燃料ポイントの上限がこの量だけ増える
 type FuelCapacityBonus = int
-
-// FuelKind 燃料の種別。灯りが受ける種別と燃料の種別を、この表の id で引き合わせる
-type FuelKind struct {
-	Id FuelKindId `json:"id"`
-}
-
-// FuelKindId 燃料の種別の id
-type FuelKindId = TableId
-
-// FuelPerMinute 点けている設備が1分に使う燃料
-type FuelPerMinute = int
 
 // GladeStep 小さな円形の床を撒く段
 type GladeStep struct {
@@ -1384,11 +1417,6 @@ func (e HealingValueType) Valid() bool {
 // HealingValueTypeValues は HealingValueType の値を、スキーマに書いた順に返す。
 func HealingValueTypeValues() []HealingValueType {
 	return []HealingValueType{PERCENTAGE, ABSOLUTE, NUMERAL}
-}
-
-// Hearth 炉。燃焼効率は百分率で、地面直の火より高いほど同じ燃料で長く燃える
-type Hearth struct {
-	Efficiency BurnEfficiency `json:"efficiency"`
 }
 
 // HeatPerKg 材質のkgあたり燃焼熱量。0 なら不燃で燃料にならない
@@ -1489,7 +1517,7 @@ type Item struct {
 
 	Book *Book `json:"book,omitempty"`
 
-	// Charge 残量。灯り・武器・道具の行は必ず持つ。持たないと尽きずに使い続けられる
+	// Charge 耐久。武器・道具の行は必ず持つ。持たないと尽きずに使い続けられる
 	Charge *Charge `json:"charge,omitempty"`
 
 	Consumable *Consumable `json:"consumable,omitempty"`
@@ -1503,6 +1531,11 @@ type Item struct {
 
 	Description EntityDescription `json:"description"`
 
+	EnergyConsumer *EnergyConsumer `json:"energyConsumer,omitempty"`
+
+	// EnergyStore ためる物と、働いている間に使う物
+	EnergyStore *EnergyStore `json:"energyStore,omitempty"`
+
 	EquipBonus *EquipBonus `json:"equipBonus,omitempty"`
 
 	// EscapeDevice 脱出の装置。使うとクリアになる
@@ -1510,7 +1543,7 @@ type Item struct {
 
 	Fire *Fire `json:"fire,omitempty"`
 
-	// FireStarter 火種。所持していると隣接の燃焼物に着火できる
+	// FireStarter 火種。持っていると、火種の要る物を点けられる
 	FireStarter *FireStarter `json:"fireStarter,omitempty"`
 
 	Id EntityID `json:"id"`
@@ -1528,9 +1561,6 @@ type Item struct {
 	ProvidesHealing *ProvidesHealing `json:"providesHealing,omitempty"`
 
 	ProvidesNutrition *NutritionAmount `json:"providesNutrition,omitempty"`
-
-	// Refill この行が燃料であること
-	Refill *Refill `json:"refill,omitempty"`
 
 	Remedy *Remedy `json:"remedy,omitempty"`
 
@@ -2290,9 +2320,6 @@ type Prop struct {
 
 	Bedding *Bedding `json:"bedding,omitempty"`
 
-	// BurnoutItem 燃え尽きたときに残すアイテム。火のように燃え尽きる prop だけが持つ
-	BurnoutItem *EntityID `json:"burnoutItem,omitempty"`
-
 	Description EntityDescription `json:"description"`
 
 	Disassembly *Disassembly `json:"disassembly,omitempty"`
@@ -2301,8 +2328,9 @@ type Prop struct {
 
 	EnemySpawner *EnemySpawnerRaw `json:"enemySpawner,omitempty"`
 
-	// Hearth 燃料をくべて火を入れる炉。燃えている間だけ熱源と灯りが効き、燃え尽きても残る
-	Hearth *Hearth `json:"hearth,omitempty"`
+	EnergyConsumer *EnergyConsumer `json:"energyConsumer,omitempty"`
+
+	EnergyStore *EnergyStore `json:"energyStore,omitempty"`
 
 	HeatSource *HeatSource `json:"heatSource,omitempty"`
 
@@ -2328,9 +2356,15 @@ type Prop struct {
 
 	Storage *StorageRaw `json:"storage,omitempty"`
 
+	// Switch 点け消しと、ためて使う物。持ち物と同じ決まりで働く。置物は自分にためて使う
+	Switch *Switch `json:"switch,omitempty"`
+
 	WarpNextTrigger *WarpNextTriggerRaw `json:"warpNextTrigger,omitempty"`
 
 	WarpPrevTrigger *WarpPrevTriggerRaw `json:"warpPrevTrigger,omitempty"`
+
+	// WorkingAnimKeys 働いている間に重ねて描く絵
+	WorkingAnimKeys *[]SpriteKey `json:"workingAnimKeys,omitempty"`
 }
 
 // PropSpot 基準点から相対の位置に置くエンティティ1個
@@ -2411,8 +2445,6 @@ type Raws struct {
 	FoliageEffects *[]Foliage `json:"foliageEffects,omitempty"`
 
 	FreshnessStages *[]FreshnessStage `json:"freshnessStages,omitempty"`
-
-	FuelKinds *[]FuelKind `json:"fuelKinds,omitempty"`
 
 	GladeSteps *[]GladeStep `json:"gladeSteps,omitempty"`
 
@@ -2557,11 +2589,6 @@ type RectRoomStart struct {
 	RoomSize RandInt `json:"roomSize"`
 
 	Rooms RandInt `json:"rooms"`
-}
-
-// Refill 燃料。受ける種別が同じ灯りとの間で残量を移す。残量0でも残り、抜くときの入れ物になる
-type Refill struct {
-	Kind FuelKindId `json:"kind"`
 }
 
 // Region 北への旅を危険度で区切った土地。出す区域・目印・散布・寒さを決める。危険度の範囲が同じ行は1つの段で、
@@ -3147,7 +3174,7 @@ func StreetLayoutValues() []StreetLayout {
 // Strength 筋力。物理ダメージに影響する
 type Strength = int
 
-// Switch スイッチ。持つ物は「使う」で点け消しでき、オフで生まれる
+// Switch スイッチ。持ち物は「使う」で、置いてある物は隣に立って点け消しでき、オフで生まれる
 type Switch = map[string]interface{}
 
 // TableId 表の id の共通の書式

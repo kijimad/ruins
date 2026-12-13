@@ -14,7 +14,6 @@ type EntitySpec struct {
 	Consumable         *Consumable
 	Material           *Material
 	FireStarter        *FireStarter
-	ItemSwitch         *ItemSwitch
 	EscapeDevice       *EscapeDevice
 	CubeCore           *CubeCore
 	Perishable         *Perishable
@@ -52,8 +51,7 @@ type EntitySpec struct {
 	EnemySpawner       *EnemySpawner
 	Deployed           *Deployed
 	CubeControls       *CubeControls
-	FacilityFuel       *FacilityFuel
-	FacilitySwitch     *FacilitySwitch
+	Switch             *Switch
 	CubeFrame          *CubeFrame
 	LightSource        *LightSource
 	Charge             *Charge
@@ -62,8 +60,8 @@ type EntitySpec struct {
 	VisualEffects      *VisualEffects
 	TileEnvironment    *TileEnvironment
 	HeatSource         *HeatSource
-	Burning            *Burning
-	Hearth             *Hearth
+	EnergyStore        *EnergyStore
+	EnergyConsumer     *EnergyConsumer
 	StageBound         *StageBound
 	StageField         *StageField
 	SeamlessBand       *SeamlessBand
@@ -121,7 +119,6 @@ type Components struct {
 	Consumable         *ecs.Map[Consumable]
 	Material           *ecs.Map[Material]
 	FireStarter        *ecs.Map[FireStarter]
-	ItemSwitch         *ecs.Map[ItemSwitch]
 	EscapeDevice       *ecs.Map[EscapeDevice]
 	CubeCore           *ecs.Map[CubeCore]
 	Perishable         *ecs.Map[Perishable]
@@ -159,8 +156,7 @@ type Components struct {
 	EnemySpawner       *ecs.Map[EnemySpawner]
 	Deployed           *ecs.Map[Deployed]
 	CubeControls       *ecs.Map[CubeControls]
-	FacilityFuel       *ecs.Map[FacilityFuel]
-	FacilitySwitch     *ecs.Map[FacilitySwitch]
+	Switch             *ecs.Map[Switch]
 	CubeFrame          *ecs.Map[CubeFrame]
 	LightSource        *ecs.Map[LightSource]
 	Charge             *ecs.Map[Charge]
@@ -169,8 +165,8 @@ type Components struct {
 	VisualEffects      *ecs.Map[VisualEffects]
 	TileEnvironment    *ecs.Map[TileEnvironment]
 	HeatSource         *ecs.Map[HeatSource]
-	Burning            *ecs.Map[Burning]
-	Hearth             *ecs.Map[Hearth]
+	EnergyStore        *ecs.Map[EnergyStore]
+	EnergyConsumer     *ecs.Map[EnergyConsumer]
 	StageBound         *ecs.Map[StageBound]
 	StageField         *ecs.Map[StageField]
 	SeamlessBand       *ecs.Map[SeamlessBand]
@@ -228,7 +224,6 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Consumable = ecs.NewMap[Consumable](world)
 	c.Material = ecs.NewMap[Material](world)
 	c.FireStarter = ecs.NewMap[FireStarter](world)
-	c.ItemSwitch = ecs.NewMap[ItemSwitch](world)
 	c.EscapeDevice = ecs.NewMap[EscapeDevice](world)
 	c.CubeCore = ecs.NewMap[CubeCore](world)
 	c.Perishable = ecs.NewMap[Perishable](world)
@@ -266,8 +261,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.EnemySpawner = ecs.NewMap[EnemySpawner](world)
 	c.Deployed = ecs.NewMap[Deployed](world)
 	c.CubeControls = ecs.NewMap[CubeControls](world)
-	c.FacilityFuel = ecs.NewMap[FacilityFuel](world)
-	c.FacilitySwitch = ecs.NewMap[FacilitySwitch](world)
+	c.Switch = ecs.NewMap[Switch](world)
 	c.CubeFrame = ecs.NewMap[CubeFrame](world)
 	c.LightSource = ecs.NewMap[LightSource](world)
 	c.Charge = ecs.NewMap[Charge](world)
@@ -276,8 +270,8 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.VisualEffects = ecs.NewMap[VisualEffects](world)
 	c.TileEnvironment = ecs.NewMap[TileEnvironment](world)
 	c.HeatSource = ecs.NewMap[HeatSource](world)
-	c.Burning = ecs.NewMap[Burning](world)
-	c.Hearth = ecs.NewMap[Hearth](world)
+	c.EnergyStore = ecs.NewMap[EnergyStore](world)
+	c.EnergyConsumer = ecs.NewMap[EnergyConsumer](world)
 	c.StageBound = ecs.NewMap[StageBound](world)
 	c.StageField = ecs.NewMap[StageField](world)
 	c.SeamlessBand = ecs.NewMap[SeamlessBand](world)
@@ -337,7 +331,6 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Consumable, entity, spec.Consumable)
 	addComp(c.Material, entity, spec.Material)
 	addComp(c.FireStarter, entity, spec.FireStarter)
-	addComp(c.ItemSwitch, entity, spec.ItemSwitch)
 	addComp(c.EscapeDevice, entity, spec.EscapeDevice)
 	addComp(c.CubeCore, entity, spec.CubeCore)
 	addComp(c.Perishable, entity, spec.Perishable)
@@ -375,8 +368,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.EnemySpawner, entity, spec.EnemySpawner)
 	addComp(c.Deployed, entity, spec.Deployed)
 	addComp(c.CubeControls, entity, spec.CubeControls)
-	addComp(c.FacilityFuel, entity, spec.FacilityFuel)
-	addComp(c.FacilitySwitch, entity, spec.FacilitySwitch)
+	addComp(c.Switch, entity, spec.Switch)
 	addComp(c.CubeFrame, entity, spec.CubeFrame)
 	addComp(c.LightSource, entity, spec.LightSource)
 	addComp(c.Charge, entity, spec.Charge)
@@ -385,8 +377,8 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.VisualEffects, entity, spec.VisualEffects)
 	addComp(c.TileEnvironment, entity, spec.TileEnvironment)
 	addComp(c.HeatSource, entity, spec.HeatSource)
-	addComp(c.Burning, entity, spec.Burning)
-	addComp(c.Hearth, entity, spec.Hearth)
+	addComp(c.EnergyStore, entity, spec.EnergyStore)
+	addComp(c.EnergyConsumer, entity, spec.EnergyConsumer)
 	addComp(c.StageBound, entity, spec.StageBound)
 	addComp(c.StageField, entity, spec.StageField)
 	addComp(c.SeamlessBand, entity, spec.SeamlessBand)

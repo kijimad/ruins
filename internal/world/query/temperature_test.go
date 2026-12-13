@@ -349,7 +349,7 @@ func TestHeatSourceWarmthAt_複数の熱源を加算する(t *testing.T) {
 	assert.InDelta(t, 0.8, query.HeatSourceWarmthAt(world, 5, 5), 1e-9)
 }
 
-func TestHeatSourceWarmthAt_スイッチを持つ熱源はオンの間だけ効く(t *testing.T) {
+func TestHeatSourceWarmthAt_働いている熱源だけが効く(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name string
@@ -357,14 +357,16 @@ func TestHeatSourceWarmthAt_スイッチを持つ熱源はオンの間だけ効�
 		want float64
 	}{
 		{"スイッチの無い熱源は効く", func(_ w.World, _ ecs.Entity) {}, 0.5},
-		{"設備のスイッチがオンなら効く", func(world w.World, e ecs.Entity) {
-			world.Components.FacilitySwitch.Add(e, &gc.FacilitySwitch{On: true})
+		{"スイッチがオンなら効く", func(world w.World, e ecs.Entity) {
+			world.Components.Switch.Add(e, &gc.Switch{On: true})
 		}, 0.5},
-		{"設備のスイッチがオフなら効かない", func(world w.World, e ecs.Entity) {
-			world.Components.FacilitySwitch.Add(e, &gc.FacilitySwitch{On: false})
+		{"スイッチがオフなら効かない", func(world w.World, e ecs.Entity) {
+			world.Components.Switch.Add(e, &gc.Switch{On: false})
 		}, 0},
-		{"持ち物のスイッチがオフなら効かない", func(world w.World, e ecs.Entity) {
-			world.Components.ItemSwitch.Add(e, &gc.ItemSwitch{On: false})
+		{"オンでも炉に残りが無ければ効かない", func(world w.World, e ecs.Entity) {
+			world.Components.Switch.Add(e, &gc.Switch{On: true})
+			world.Components.EnergyStore.Add(e, &gc.EnergyStore{Kind: rawschema.EnergyKindHeat})
+			world.Components.EnergyConsumer.Add(e, &gc.EnergyConsumer{Kind: rawschema.EnergyKindHeat, PerMinute: 1, Ignite: true})
 		}, 0},
 	}
 	for _, tt := range tests {

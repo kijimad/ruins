@@ -38,9 +38,9 @@ type OpenStorage struct {
 	StorageEntity ecs.Entity // 収納コンテナのエンティティ
 }
 
-// OpenFeedFuel は火への給油メニューを開く。くべる先の火 FireEntity を運ぶ
+// OpenFeedFuel は給油メニューを開く。入れる先のためる物 Store を運ぶ
 type OpenFeedFuel struct {
-	FireEntity ecs.Entity // 燃料をくべる火
+	Store ecs.Entity // 入れる先のためる物
 }
 
 // OpenCubeMenu は移動拠点キューブのメニューを開く。対象のキューブ Cube を運ぶ
@@ -103,9 +103,9 @@ func OpenStorageEvent(storage ecs.Entity) StateChangeRequest {
 	return StateChangeRequest{Payload: OpenStorage{StorageEntity: storage}}
 }
 
-// OpenFeedFuelEvent は火への給油メニューを開くリクエストを生成する
-func OpenFeedFuelEvent(fire ecs.Entity) StateChangeRequest {
-	return StateChangeRequest{Payload: OpenFeedFuel{FireEntity: fire}}
+// OpenFeedFuelEvent は store へ入れる給油メニューを開くリクエストを生成する
+func OpenFeedFuelEvent(store ecs.Entity) StateChangeRequest {
+	return StateChangeRequest{Payload: OpenFeedFuel{Store: store}}
 }
 
 // OpenCubeMenuEvent は移動拠点キューブのメニューを開くリクエストを生成する

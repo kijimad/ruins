@@ -60,9 +60,7 @@ const (
 	BehaviorShoot     BehaviorName = "Shoot"
 	BehaviorThrow     BehaviorName = "Throw"
 	BehaviorReload    BehaviorName = "Reload"
-	// BehaviorIgnite は火種で隣接の燃焼物に火をつけて焚き火を熾す。ExecuteInteraction が直接処理する
-	BehaviorIgnite BehaviorName = "Ignite"
-	// BehaviorFeedFuel は隣接の火へ燃料をくべる給油メニューを開く。ExecuteInteraction が直接処理する
+	// BehaviorFeedFuel は置いてある物やキューブへ入れる給油メニューを開く。ExecuteInteraction が直接処理する
 	BehaviorFeedFuel BehaviorName = "FeedFuel"
 	// BehaviorSleep は疲労が抜けるまで眠り続ける。外因で中断される
 	BehaviorSleep BehaviorName = "Sleep"
@@ -70,7 +68,7 @@ const (
 	BehaviorDisassemble BehaviorName = "Disassemble"
 	// BehaviorSearch はまだ探していない収納を探し、終えると収納を開く
 	BehaviorSearch BehaviorName = "Search"
-	// BehaviorToggle は持っている物のスイッチを点け消しする
+	// BehaviorToggle は持っている物か隣に置いてある物のスイッチを点け消しする
 	BehaviorToggle BehaviorName = "Toggle"
 )
 

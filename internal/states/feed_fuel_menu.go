@@ -1,23 +1,22 @@
 package states
 
 import (
-	"errors"
 	"fmt"
+	"strconv"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/kijimaD/ruins/internal/activity"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
-	"github.com/kijimaD/ruins/internal/world/gameaction"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -42,120 +41,88 @@ type FuelSink struct {
 	done    func(world w.World) bool
 }
 
-// FireFuelSink は火をくべ先にする。増える量は燃焼ターン数で表す。火の入っていない炉なら、最初にくべた燃料で火を入れる。
-// メニューを開いている間はターンが進まず火が燃え尽きないので、くべるたびに火の状態を確かめ直さない
-func FireFuelSink(fire ecs.Entity) FuelSink {
+// StoreFillSink はためる物 store を入れる先にする。熱をためる物は燃やせる物を何でも受けて熱量を足し、
+// 油と電気をためる物は同じ種別の入れ物から移す。上限まで満ちたらメニューを閉じる。
+// メニューを開いている間はターンが進まないので、くべるたびに store の状態を確かめ直さない
+func StoreFillSink(world w.World, store ecs.Entity) FuelSink {
+	heat := world.Components.EnergyStore.Get(store).Kind == rawschema.EnergyKindHeat
 	return FuelSink{
 		title: func(world w.World) string {
-			if query.IsUnlitHearth(world, fire) {
-				return query.T(world, "Not lit")
-			}
-			return query.T(world, "Burning, %s left", query.EstimateBurnTurns(world, fire).String())
+			return query.T(world, "Fill %s (%s)", query.GetEntityName(store, world), energyText(world, store))
 		},
-		accepts: query.IsCombustible,
+		accepts: func(world w.World, fuel ecs.Entity) bool {
+			if heat {
+				return fuel != store && query.IsCombustible(world, fuel)
+			}
+			return query.IsEnergyContainer(world, fuel) && world.Components.EnergyStore.Get(fuel).Kind == world.Components.EnergyStore.Get(store).Kind &&
+				world.Components.EnergyStore.Get(fuel).Amount > 0
+		},
 		gain: func(world w.World, fuel ecs.Entity) string {
-			return query.FuelBurnTurns(world, fire, fuel).String()
+			if heat {
+				return query.HeatContent(world, fuel).String()
+			}
+			return consts.Minutes(int(query.TransferableEnergy(world, fuel, store))).Turns().String()
 		},
 		feed: func(world w.World, fuel ecs.Entity) error {
-			if !query.IsUnlitHearth(world, fire) {
-				lifecycle.AddFuel(world, fire, fuel)
-				return nil
+			var filled bool
+			if heat {
+				filled = lifecycle.AddFuel(world, store, fuel)
+			} else {
+				filled = lifecycle.TransferEnergy(world, fuel, store) > 0
 			}
-			player, err := query.GetPlayerEntity(world)
-			if err != nil {
-				return err
-			}
-			return activity.LightHearth(world, player, fire, fuel)
-		},
-	}
-}
-
-// CubeFuelSink はキューブをくべ先にする。増える量は燃料ポイントで表す。
-func CubeFuelSink(cube ecs.Entity) FuelSink {
-	return FuelSink{
-		title: func(world w.World) string {
-			return query.T(world, "Fuel %s", cubeFuelText(*world.Components.Charge.Get(cube)))
-		},
-		accepts: query.IsCombustible,
-		gain: func(world w.World, fuel ecs.Entity) string {
-			return query.HeatContent(world, fuel).String()
-		},
-		feed: func(world w.World, fuel ecs.Entity) error {
-			if !lifecycle.AddCubeFuel(world, cube, fuel) {
+			if !filled {
 				gamelog.New(query.GetGameLog(world)).
-					Markup(query.T(world, "The fuel tank is full.")).
+					Markup(query.T(world, "It is already full.")).
 					Log()
 			}
 			return nil
 		},
-	}
-}
-
-// LightFuelSink は満たせる灯りをくべ先にする。燃料の残量を移すので、1つで満タンになるとは限らない。満タンになったらメニューを閉じる。
-// メニューを開いている間はターンが進まず灯りが消えないので、灯りの生存は確かめない
-func LightFuelSink(world w.World, light ecs.Entity) FuelSink {
-	want, refillable := query.AcceptedFuelOf(world, light)
-	return FuelSink{
-		title: func(world w.World) string {
-			return query.T(world, "Refill %s", query.GetEntityName(light, world))
-		},
-		accepts: func(world w.World, fuel ecs.Entity) bool {
-			return refillable && query.FuelKindMatches(world, want, fuel) && world.Components.Charge.Get(fuel).Current > 0
-		},
-		gain: func(world w.World, fuel ecs.Entity) string {
-			return consts.Minutes(query.TransferableCharge(world, fuel, light)).Turns().String()
-		},
-		feed: func(world w.World, fuel ecs.Entity) error {
-			_, err := gameaction.TransferCharge(world, fuel, light)
-			if errors.Is(err, gameaction.ErrChargeFull) {
-				gamelog.New(query.GetGameLog(world)).
-					Markup(query.T(world, "It is already full.")).
-					Log()
-				return nil
-			}
-			return err
-		},
 		done: func(world w.World) bool {
-			charge := world.Components.Charge.Get(light)
-			return charge.Current >= charge.Max
+			space, bounded := query.EnergySpace(world, store)
+			return bounded && space <= 0
 		},
 	}
 }
 
-// LightDrainSink は灯りの残量を抜いて入れる、同じ種別の満タンでない燃料を並べる。灯りが0になるか、抜く先が無くなったらメニューを閉じる
-func LightDrainSink(world w.World, light ecs.Entity) FuelSink {
-	want, refillable := query.AcceptedFuelOf(world, light)
+// StoreDrainSink は油か電気をためる物 store から抜いて入れる、同じ種別の空きのある入れ物を並べる。
+// store が尽きるか、抜く先が無くなったらメニューを閉じる
+func StoreDrainSink(_ w.World, store ecs.Entity) FuelSink {
 	var sink FuelSink
 	sink = FuelSink{
 		title: func(world w.World) string {
-			return query.T(world, "Drain %s", query.GetEntityName(light, world))
+			return query.T(world, "Drain %s", query.GetEntityName(store, world))
 		},
 		accepts: func(world w.World, container ecs.Entity) bool {
-			if !refillable || !query.FuelKindMatches(world, want, container) {
-				return false
-			}
-			charge := world.Components.Charge.Get(container)
-			return charge.Current < charge.Max
+			return query.IsEnergyContainer(world, container) && query.TransferableEnergy(world, store, container) > 0
 		},
 		gain: func(world w.World, container ecs.Entity) string {
-			return consts.Minutes(query.TransferableCharge(world, light, container)).Turns().String()
+			return consts.Minutes(int(query.TransferableEnergy(world, store, container))).Turns().String()
 		},
 		feed: func(world w.World, container ecs.Entity) error {
-			if _, err := gameaction.TransferCharge(world, light, container); err != nil {
-				return err
+			if lifecycle.TransferEnergy(world, store, container) <= 0 {
+				return nil
 			}
 			gamelog.New(query.GetGameLog(world)).
 				Markup(query.T(world, "Drained %s into %s.",
-					gamelog.Tag("item", query.GetEntityName(light, world)),
+					gamelog.Tag("item", query.GetEntityName(store, world)),
 					gamelog.Tag("item", query.GetEntityName(container, world)))).
 				Log()
 			return nil
 		},
 		done: func(world w.World) bool {
-			return world.Components.Charge.Get(light).Current <= 0 || !carriesAccepted(world, sink)
+			return world.Components.EnergyStore.Get(store).Amount <= 0 || !carriesAccepted(world, sink)
 		},
 	}
 	return sink
+}
+
+// energyText はためた量を、上限があれば上限と並べて整形する
+func energyText(world w.World, store ecs.Entity) string {
+	amount := world.Components.EnergyStore.Get(store).Amount
+	if capacity, ok := query.EnergyCapacity(world, store); ok {
+		return fmt.Sprintf("%d/%d", amount, capacity)
+	}
+	return strconv.Itoa(int(amount))
 }
 
 var _ es.State[w.World] = &FeedFuelMenuState{}

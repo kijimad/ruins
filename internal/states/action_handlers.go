@@ -64,79 +64,34 @@ func GetInteractionActions(world w.World) []InteractionAction {
 		}
 	}
 
-	actions = appendIgniteActions(world, playerEntity, gridElement, actions)
-	return appendFeedFuelActions(world, gridElement, actions)
+	return appendEnergyActions(world, gridElement, actions)
 }
 
-// appendFeedFuelActions は隣接する、燃えている火へ給油するアクションを足す。
-// 対象は Burning を持つ火だけ。着火した火は必ず Burning を持つので、これが火であることの判定を兼ねる。
-// 燃料の有無に関わらず出し、残ターン数を確認しつつ、燃料を持っていればくべられるようにする。
-func appendFeedFuelActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
-	fireQuery := query.ActiveFilter2[gc.Burning, gc.GridElement](world).Query()
-	for fireQuery.Next() {
-		fire := fireQuery.Entity()
-		grid := world.Components.GridElement.Get(fire)
-		if !geometry.IsAdjacent(playerGrid.Coord, grid.Coord) {
+// appendEnergyActions は足元と隣のマスに置いてある物へ、点け消しと入れるアクションを足す。
+// スイッチを持つ物は点けるか消すかを、置物とキューブがためる物は入れるを出す。床に落ちた物へは入れず、拾って補充メニューから入れる
+func appendEnergyActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
+	q := query.ActiveFilter1[gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
+	for q.Next() {
+		e := q.Entity()
+		grid := world.Components.GridElement.Get(e)
+		if geometry.ChebyshevDistance(playerGrid.Coord, grid.Coord) > 1 {
 			continue
 		}
 		dirLabel := query.T(world, activity.GetDirectionLabel(playerGrid, grid))
-		actions = append(actions, InteractionAction{
-			Label:       query.T(world, "Feed fire (%s)", dirLabel),
-			Target:      fire,
-			Interaction: gc.InteractionFeedFuel,
-		})
-	}
-	return actions
-}
-
-// appendIgniteActions は火種を持つとき、隣接タイルの燃焼物へ着火するアクションをタイルごとに1つ足す。隣接の火の入っていない炉にも1つずつ足す。
-// 足元は自分が燃えるため対象にしない。同じタイルに複数の燃料があっても着火は1タイル1回にまとめる。
-// 着火の可否は火種の所持だけで判定する。火種を消費するかは別の関心で、ここでは扱わない。
-func appendIgniteActions(world w.World, player ecs.Entity, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
-	if _, ok := query.FireStarterOf(world, player); !ok {
-		return actions
-	}
-	// タイルごとに代表の燃料を1つ選ぶ。map の走査順に依存しないよう出現順を別に記録する
-	repByTile := map[consts.Coord[consts.Tile]]ecs.Entity{}
-	var order []consts.Coord[consts.Tile]
-	// 地面の燃焼物を隣接タイルで絞るので GridElement も条件に入れる。フィルタで保証されるので Get は安全
-	fuelQuery := query.ActiveFilter3[gc.Material, gc.LocationOnField, gc.GridElement](world).Query()
-	for fuelQuery.Next() {
-		entity := fuelQuery.Entity()
-		if !query.IsCombustible(world, entity) {
-			continue
+		if world.Components.Switch.Has(e) {
+			label := query.T(world, "Switch on %s (%s)", query.GetEntityName(e, world), dirLabel)
+			if query.IsSwitchedOn(world, e) {
+				label = query.T(world, "Switch off %s (%s)", query.GetEntityName(e, world), dirLabel)
+			}
+			actions = append(actions, InteractionAction{Label: label, Target: e, Interaction: gc.InteractionToggle})
 		}
-		coord := world.Components.GridElement.Get(entity).Coord
-		if !geometry.IsAdjacent(playerGrid.Coord, coord) {
-			continue
+		if world.Components.EnergyStore.Has(e) && !world.Components.Item.Has(e) {
+			actions = append(actions, InteractionAction{
+				Label:       query.T(world, "Add fuel to %s (%s)", query.GetEntityName(e, world), dirLabel),
+				Target:      e,
+				Interaction: gc.InteractionFeedFuel,
+			})
 		}
-		if _, seen := repByTile[coord]; !seen {
-			repByTile[coord] = entity
-			order = append(order, coord)
-		}
-	}
-	for _, coord := range order {
-		rep := repByTile[coord]
-		grid := world.Components.GridElement.Get(rep)
-		dirLabel := query.T(world, activity.GetDirectionLabel(playerGrid, grid))
-		actions = append(actions, InteractionAction{
-			Label:       query.T(world, "Light fire (%s)", dirLabel),
-			Target:      rep,
-			Interaction: gc.InteractionIgnite,
-		})
-	}
-	hearthQuery := query.ActiveFilter2[gc.Hearth, gc.GridElement](world).Without(ecs.C[gc.Burning]()).Query()
-	for hearthQuery.Next() {
-		grid := world.Components.GridElement.Get(hearthQuery.Entity())
-		if !geometry.IsAdjacent(playerGrid.Coord, grid.Coord) {
-			continue
-		}
-		dirLabel := query.T(world, activity.GetDirectionLabel(playerGrid, grid))
-		actions = append(actions, InteractionAction{
-			Label:       query.T(world, "Light fire (%s)", dirLabel),
-			Target:      hearthQuery.Entity(),
-			Interaction: gc.InteractionIgnite,
-		})
 	}
 	return actions
 }
@@ -310,11 +265,8 @@ func getInteractionActions(world w.World, interactable *gc.Interactable, interac
 		case gc.InteractionItem, gc.InteractionMelee, gc.InteractionStorage:
 			// アクションメニューに出さない種類。default を置かず exhaustive に全種別を
 			// 明示させ、新しい InteractionKind の対応漏れを lint で検知する
-		case gc.InteractionIgnite:
-			// 着火はエンティティの Interactable でなく appendIgniteActions が隣接タイル走査で
-			// タイル単位に組む。ここには来ないが exhaustive のため case を明示する
-		case gc.InteractionFeedFuel:
-			// 給油も Interactable でなく appendFeedFuelActions が隣接の火を走査して組む。
+		case gc.InteractionToggle, gc.InteractionFeedFuel:
+			// 点け消しと入れるは Interactable でなく appendEnergyActions が足元と隣を走査して組む。
 			// ここには来ないが exhaustive のため case を明示する
 		}
 	}

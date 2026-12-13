@@ -189,12 +189,12 @@ func CubesOnStage(world w.World) []ecs.Entity {
 	return out
 }
 
-// CubeFuelTotal はキューブに貯めた燃料ポイントを返す。キューブでなければ0。
+// CubeFuelTotal はキューブにためた熱量を返す。キューブでなければ0。
 func CubeFuelTotal(world w.World, cube ecs.Entity) consts.Heat {
-	if !world.Components.Cube.Has(cube) {
+	if !world.Components.Cube.Has(cube) || !world.Components.EnergyStore.Has(cube) {
 		return 0
 	}
-	return consts.Heat(world.Components.Charge.Get(cube).Current)
+	return consts.Heat(world.Components.EnergyStore.Get(cube).Amount)
 }
 
 // ActiveCube は現ステージで、プレイヤーにとっての今のキューブを返す。運転しているキューブがあればそれを、無ければ

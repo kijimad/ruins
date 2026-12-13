@@ -59,7 +59,7 @@ func TestExecuteDriveAction_運転できないときは動かず燃料も使わ�
 		{
 			name: "燃料が足りない",
 			setup: func(_ *testing.T, world w.World, cube ecs.Entity) {
-				world.Components.Charge.Get(cube).Current = 0
+				world.Components.EnergyStore.Get(cube).Amount = 0
 			},
 			log: "The cube is out of fuel.",
 		},

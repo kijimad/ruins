@@ -174,16 +174,17 @@ func TestMoveToEquip(t *testing.T) {
 
 		torch, err := SpawnFieldItem(world, "torch", 3, 4, 1)
 		require.NoError(t, err)
-		assert.True(t, query.LightLit(world, owner, torch), "床では照らす")
+		world.Components.Switch.Get(torch).On = true
+		assert.True(t, query.LightLit(world, torch), "床では照らす")
 
 		MoveToEquip(world, torch, owner, gc.SlotHand1)
-		assert.True(t, query.LightLit(world, owner, torch), "手持ち欄では照らす")
+		assert.True(t, query.LightLit(world, torch), "手持ち欄では照らす")
 
 		require.NoError(t, MoveToBackpack(world, torch, owner))
-		assert.True(t, query.LightLit(world, owner, torch), "背負っても照らす")
+		assert.True(t, query.LightLit(world, torch), "背負っても照らす")
 
 		MoveUnitsToField(world, torch, 1, consts.Coord[consts.Tile]{X: 3, Y: 4}, owner)
-		assert.True(t, query.LightLit(world, owner, torch), "床に戻すとまた照らす")
+		assert.True(t, query.LightLit(world, torch), "床に戻すとまた照らす")
 	})
 
 	t.Run("バックパックから装備すると元オーナーと新オーナーの両方にWeightDirtyが付く", func(t *testing.T) {

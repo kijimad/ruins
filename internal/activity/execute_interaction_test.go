@@ -4,15 +4,12 @@ import (
 	"math/rand/v2"
 	"testing"
 
-	"github.com/kijimaD/ruins/internal/i18n"
-
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
-	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -51,217 +48,6 @@ func TestExecuteInteraction_DungeonEnter_進入先定義が無ければエラー
 	_, err := ExecuteInteraction(actor, entrance, gc.InteractionDungeonEnter, world)
 
 	require.ErrorIs(t, err, errNoDungeonDestination)
-}
-
-// TestExecuteInteraction_Ignite_隣接タイルの燃焼物を残ターン数へ畳み着火する は、着火が対象タイルの
-// 燃焼物をすべて残ターン数へ畳み込んで消費し、隣接タイルに火を立てることを確認する。
-func TestExecuteInteraction_Ignite_隣接タイルの燃焼物を残ターン数へ畳み着火する(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-
-	tile := consts.Coord[consts.Tile]{X: 6, Y: 5}
-	// 熱量は保持せず材質×重量から導く。wood は 200/kg なので heat*5000 mg で狙った熱量になる
-	addFieldFuel := func(name string, heat int) ecs.Entity {
-		e := world.ECS.NewEntity()
-		world.Components.Name.Add(e, &gc.Name{Name: i18n.Msgid(name)})
-		world.Components.Material.Add(e, &gc.Material{Kind: "wood"})
-		world.Components.Weight.Add(e, &gc.Weight{Milligram: consts.Milligram(heat * 5000)})
-		world.Components.GridElement.Add(e, &gc.GridElement{Coord: tile})
-		world.Components.LocationOnField.Add(e, &gc.LocationOnField{})
-		return e
-	}
-	// タイルの燃焼物はすべて残ターン数へ畳まれて消費される
-	first := addFieldFuel("a_wood", 10)
-	second := addFieldFuel("b_wood", 10)
-
-	actor := world.ECS.NewEntity()
-	starter := world.ECS.NewEntity()
-	world.Components.FireStarter.Add(starter, &gc.FireStarter{})
-	world.Components.LocationInBackpack.Add(starter, &gc.LocationInBackpack{Owner: actor})
-	res, err := ExecuteInteraction(actor, first, gc.InteractionIgnite, world)
-	require.NoError(t, err)
-	require.True(t, res.Success)
-
-	// 隣接タイルに火が立ち Burning と HeatSource を持つ
-	var fire ecs.Entity
-	found := false
-	fireQuery := query.ActiveFilter2[gc.Burning, gc.GridElement](world).Query()
-	for fireQuery.Next() {
-		if world.Components.GridElement.Get(fireQuery.Entity()).Coord == tile {
-			fire = fireQuery.Entity()
-			found = true
-		}
-	}
-	require.True(t, found, "隣接タイルに火が立つ")
-	assert.True(t, world.Components.HeatSource.Has(fire), "火は熱源を持つ")
-
-	// タイルの熱量10の燃料2つが、効率50%で5分ずつ燃える残りの時間へ畳まれる
-	assert.Equal(t, 10*consts.Minute, world.Components.Burning.Get(fire).Remaining)
-	assert.False(t, world.ECS.Alive(first), "くべた燃料は消費される")
-	assert.False(t, world.ECS.Alive(second), "くべた燃料は消費される")
-}
-
-// TestExecuteInteraction_Ignite_退避中ステージの燃焼物は消費しない は、同じローカル座標を使う
-// 退避中ステージの燃焼物が着火に巻き込まれて消えないことを確認する。
-func TestExecuteInteraction_Ignite_退避中ステージの燃焼物は消費しない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-
-	tile := consts.Coord[consts.Tile]{X: 6, Y: 5}
-	addFieldFuel := func() ecs.Entity {
-		e := world.ECS.NewEntity()
-		world.Components.Material.Add(e, &gc.Material{Kind: "wood"})
-		world.Components.Weight.Add(e, &gc.Weight{Milligram: consts.Milligram(50000)})
-		world.Components.GridElement.Add(e, &gc.GridElement{Coord: tile})
-		world.Components.LocationOnField.Add(e, &gc.LocationOnField{})
-		return e
-	}
-	active := addFieldFuel()
-	suspended := addFieldFuel()
-	world.Components.Suspended.Add(suspended, &gc.Suspended{})
-
-	actor := world.ECS.NewEntity()
-	starter := world.ECS.NewEntity()
-	world.Components.FireStarter.Add(starter, &gc.FireStarter{})
-	world.Components.LocationInBackpack.Add(starter, &gc.LocationInBackpack{Owner: actor})
-	res, err := ExecuteInteraction(actor, active, gc.InteractionIgnite, world)
-	require.NoError(t, err)
-	require.True(t, res.Success)
-
-	assert.False(t, world.ECS.Alive(active), "現ステージの燃料は消費される")
-	assert.True(t, world.ECS.Alive(suspended), "退避中ステージの燃料は残る")
-}
-
-func TestExecuteInteraction_Ignite_続けて着火しても使いかけの火種は1本に集まる(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-	require.NoError(t, err)
-	require.NoError(t, lifecycle.UnequipAll(world, player))
-	_, err = lifecycle.SpawnBackpackItem(world, "torch", 2)
-	require.NoError(t, err)
-	ignite := func() {
-		fuel := world.ECS.NewEntity()
-		world.Components.Material.Add(fuel, &gc.Material{Kind: "wood"})
-		world.Components.Weight.Add(fuel, &gc.Weight{Milligram: consts.Milligram(50000)})
-		world.Components.GridElement.Add(fuel, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 6, Y: 5}})
-		world.Components.LocationOnField.Add(fuel, &gc.LocationOnField{})
-		_, err := ExecuteInteraction(player, fuel, gc.InteractionIgnite, world)
-		require.NoError(t, err)
-	}
-
-	ignite()
-	ignite()
-
-	var charges []int
-	q := ecs.NewFilter2[gc.LocationInBackpack, gc.FireStarter](world.ECS).Query()
-	for q.Next() {
-		charges = append(charges, world.Components.Charge.Get(q.Entity()).Current)
-	}
-	assert.ElementsMatch(t, []int{540, 600, 600}, charges, "減るのは1本だけで、ほかは新品のまま")
-}
-
-func TestExecuteInteraction_Ignite_火種の残量を減らし尽きれば燃え尽きる(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name      string
-		charge    int
-		wantAlive bool
-		want      int
-	}{
-		{name: "残量が足りれば30減る", charge: 600, wantAlive: true, want: 570},
-		{name: "30以下なら燃え尽きる", charge: 30, wantAlive: false},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-			require.NoError(t, err)
-			torch, ok := query.FireStarterOf(world, player)
-			require.True(t, ok, "初期装備の松明を火種に使う")
-			world.Components.Charge.Get(torch).Current = tt.charge
-			fuel := world.ECS.NewEntity()
-			world.Components.Material.Add(fuel, &gc.Material{Kind: "wood"})
-			world.Components.Weight.Add(fuel, &gc.Weight{Milligram: consts.Milligram(50000)})
-			world.Components.GridElement.Add(fuel, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 6, Y: 5}})
-			world.Components.LocationOnField.Add(fuel, &gc.LocationOnField{})
-
-			_, err = ExecuteInteraction(player, fuel, gc.InteractionIgnite, world)
-			require.NoError(t, err)
-
-			require.Equal(t, tt.wantAlive, world.ECS.Alive(torch))
-			if tt.wantAlive {
-				assert.Equal(t, tt.want, world.Components.Charge.Get(torch).Current)
-			}
-		})
-	}
-}
-
-func TestExecuteInteraction_Ignite_火種が無ければ火を立てない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	tile := consts.Coord[consts.Tile]{X: 6, Y: 5}
-	fuel := world.ECS.NewEntity()
-	world.Components.Material.Add(fuel, &gc.Material{Kind: "wood"})
-	world.Components.Weight.Add(fuel, &gc.Weight{Milligram: consts.Milligram(50000)})
-	world.Components.GridElement.Add(fuel, &gc.GridElement{Coord: tile})
-	world.Components.LocationOnField.Add(fuel, &gc.LocationOnField{})
-
-	_, err := ExecuteInteraction(world.ECS.NewEntity(), fuel, gc.InteractionIgnite, world)
-
-	require.Error(t, err)
-	assert.True(t, world.ECS.Alive(fuel), "燃料は残る")
-	fires := ecs.NewFilter1[gc.Burning](world.ECS).Query()
-	assert.Zero(t, fires.Count(), "火は立たない")
-	fires.Close()
-}
-
-// TestExecuteInteraction_Ignite_対象が位置を持たない場合はエラー は、着火対象が GridElement を
-// 持たず座標が定まらないときに火を立てられずエラーになることを確認する。
-func TestExecuteInteraction_Ignite_対象が位置を持たない場合はエラー(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-
-	actor := world.ECS.NewEntity()
-	starter := world.ECS.NewEntity()
-	world.Components.FireStarter.Add(starter, &gc.FireStarter{})
-	world.Components.LocationInBackpack.Add(starter, &gc.LocationInBackpack{Owner: actor})
-
-	// GridElement を持たないので座標が定まらない
-	target := world.ECS.NewEntity()
-
-	_, err := ExecuteInteraction(actor, target, gc.InteractionIgnite, world)
-
-	require.ErrorIs(t, err, errIgniteNoPosition)
-}
-
-// TestExecuteInteraction_Ignite_タイルに燃焼物が無ければ火が立たない は、対象タイルに燃焼物が
-// 無いときに火を立てず後始末してエラーになることを確認する。
-func TestExecuteInteraction_Ignite_タイルに燃焼物が無ければ火が立たない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-
-	tile := consts.Coord[consts.Tile]{X: 6, Y: 5}
-	actor := world.ECS.NewEntity()
-	starter := world.ECS.NewEntity()
-	world.Components.FireStarter.Add(starter, &gc.FireStarter{})
-	world.Components.LocationInBackpack.Add(starter, &gc.LocationInBackpack{Owner: actor})
-
-	// タイル上に位置はあるが燃焼物を持たない対象
-	target := world.ECS.NewEntity()
-	world.Components.GridElement.Add(target, &gc.GridElement{Coord: tile})
-
-	_, err := ExecuteInteraction(actor, target, gc.InteractionIgnite, world)
-
-	require.ErrorIs(t, err, errNoFuelToIgnite)
-	fires := ecs.NewFilter1[gc.Burning](world.ECS).Query()
-	assert.Zero(t, fires.Count(), "燃料が無ければ火は残らない")
-	fires.Close()
-	// Burning を外すだけでなく置物自体が消えたことを、置物専有のコンポーネントで確かめる
-	lightSources := ecs.NewFilter1[gc.LightSource](world.ECS).Query()
-	assert.Zero(t, lightSources.Count(), "火の置物エンティティ自体が削除される")
-	lightSources.Close()
 }
 
 // TestExecuteInteraction_UnknownKind は未知の種類が無効なConfigとして弾かれることを確認。
@@ -650,110 +436,19 @@ func TestExecuteInteraction_Prop(t *testing.T) {
 }
 
 // TestExecuteInteraction_FeedFuel_給油メニューを開くイベントを積む は、給油の相互作用が
-// くべる先の火を載せた OpenFeedFuel リクエストを積むことを確認する。
+// 入れる先のためる物を載せた OpenFeedFuel リクエストを積むことを確認する。
 func TestExecuteInteraction_FeedFuel_給油メニューを開くイベントを積む(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-
-	fire := world.ECS.NewEntity()
-	world.Components.Burning.Add(fire, &gc.Burning{Remaining: 5})
+	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
+	require.NoError(t, err)
 
 	actor := world.ECS.NewEntity()
-	res, err := ExecuteInteraction(actor, fire, gc.InteractionFeedFuel, world)
+	res, err := ExecuteInteraction(actor, hearth, gc.InteractionFeedFuel, world)
 	require.NoError(t, err)
 	require.True(t, res.Success)
 
 	req := lifecycle.ConsumeStateChange(world)
 	require.NotNil(t, req, "給油メニューを開くリクエストが積まれる")
-	payload, ok := req.Payload.(gc.OpenFeedFuel)
-	require.True(t, ok, "OpenFeedFuel が要求される")
-	assert.Equal(t, fire, payload.FireEntity, "くべる先の火が載る")
-}
-
-func TestExecuteInteraction_Ignite_炉なら火を入れずに給油メニューを開く(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-	require.NoError(t, err)
-	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
-	require.NoError(t, err)
-
-	_, err = ExecuteInteraction(player, hearth, gc.InteractionIgnite, world)
-	require.NoError(t, err)
-
-	req := lifecycle.ConsumeStateChange(world)
-	require.NotNil(t, req)
-	assert.Equal(t, gc.OpenFeedFuelEvent(hearth).Payload, req.Payload)
-	assert.False(t, world.Components.Burning.Has(hearth))
-}
-
-func TestLightHearth_火種を使い炉の効率で燃焼ターンを足す(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-	require.NoError(t, err)
-	torch, ok := query.FireStarterOf(world, player)
-	require.True(t, ok)
-	world.Components.Charge.Get(torch).Current = 600
-	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
-	require.NoError(t, err)
-	fuel := world.ECS.NewEntity()
-	// 熱量は材質×重量から導く。wood 200/kg × 200g = 40
-	world.Components.Material.Add(fuel, &gc.Material{Kind: "wood"})
-	world.Components.Weight.Add(fuel, &gc.Weight{Milligram: 200 * consts.MilligramPerGram})
-
-	require.NoError(t, LightHearth(world, player, hearth, fuel))
-
-	// 熱量40が暖炉の効率150%で60分燃える。地面直の50%なら20分
-	assert.Equal(t, 60*consts.Minute, world.Components.Burning.Get(hearth).Remaining)
-	assert.Equal(t, 570, world.Components.Charge.Get(torch).Current)
-	assert.False(t, world.ECS.Alive(fuel))
-}
-
-func TestLightHearth_火種が無ければ火を入れない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player := world.ECS.NewEntity()
-	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
-	require.NoError(t, err)
-	fuel := world.ECS.NewEntity()
-	world.Components.Material.Add(fuel, &gc.Material{Kind: "wood"})
-	world.Components.Weight.Add(fuel, &gc.Weight{Milligram: 200 * consts.MilligramPerGram})
-
-	require.ErrorIs(t, LightHearth(world, player, hearth, fuel), errNoFireStarter)
-	assert.False(t, world.Components.Burning.Has(hearth))
-	assert.True(t, world.ECS.Alive(fuel))
-}
-
-func TestExecuteInteraction_Ignite_火種が無ければ炉の給油メニューを開かない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player := world.ECS.NewEntity()
-	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
-	require.NoError(t, err)
-
-	_, err = ExecuteInteraction(player, hearth, gc.InteractionIgnite, world)
-	require.ErrorIs(t, err, errNoFireStarter)
-	assert.Nil(t, lifecycle.ConsumeStateChange(world))
-}
-
-func TestLightHearth_火の入っている炉には火を入れ直さない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-	require.NoError(t, err)
-	torch, ok := query.FireStarterOf(world, player)
-	require.True(t, ok)
-	world.Components.Charge.Get(torch).Current = 600
-	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
-	require.NoError(t, err)
-	world.Components.Burning.Add(hearth, &gc.Burning{Remaining: 5})
-	fuel := world.ECS.NewEntity()
-	world.Components.Material.Add(fuel, &gc.Material{Kind: "wood"})
-	world.Components.Weight.Add(fuel, &gc.Weight{Milligram: 200 * consts.MilligramPerGram})
-
-	require.ErrorIs(t, LightHearth(world, player, hearth, fuel), errHearthNotUnlit)
-	assert.Equal(t, consts.Turn(5), world.Components.Burning.Get(hearth).Remaining)
-	assert.Equal(t, 600, world.Components.Charge.Get(torch).Current)
-	assert.True(t, world.ECS.Alive(fuel))
+	assert.Equal(t, gc.OpenFeedFuel{Store: hearth}, req.Payload, "入れる先が載る")
 }

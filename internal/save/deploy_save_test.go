@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -47,7 +48,7 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
-	*world.Components.Charge.Get(cube) = gc.Charge{Max: 4500, Current: 1234}
+	world.Components.EnergyStore.Get(cube).Amount = 1234
 	require.NoError(t, sm.SaveWorld(world, "slot1"))
 
 	fresh := testutil.InitTestWorld(t)
@@ -55,7 +56,7 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 
 	loaded, ok := query.ActiveCube(fresh)
 	require.True(t, ok)
-	assert.Equal(t, gc.Charge{Max: 4500, Current: 1234}, *fresh.Components.Charge.Get(loaded))
+	assert.Equal(t, gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: 1234}, *fresh.Components.EnergyStore.Get(loaded))
 	got := map[consts.Coord[consts.Tile]]string{}
 	var contents []string
 	frames := 0
@@ -77,7 +78,7 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 	assert.Equal(t, []string{"garlic_bread"}, contents, "容器の中身も戻る")
 }
 
-func TestSaveWorld_点けた車体の設備の燃料の量とスイッチをロードで復元する(t *testing.T) {
+func TestSaveWorld_点け消しとためて使う物をロードで復元する(t *testing.T) {
 	t.Parallel()
 	sm, err := NewSerializationManager(WithSaveDir(t.TempDir()))
 	require.NoError(t, err)
@@ -91,18 +92,39 @@ func TestSaveWorld_点けた車体の設備の燃料の量とスイッチをロ�
 	require.NoError(t, err)
 	_, err = lifecycle.PlaceFacility(world, cube, heater, consts.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
-	world.Components.FacilitySwitch.Get(heater).On = true
+	world.Components.Switch.Get(heater).On = true
+	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
+	require.NoError(t, err)
+	world.Components.Switch.Get(lantern).On = true
+	world.Components.EnergyStore.Get(lantern).Amount = 700
+	hearth, err := lifecycle.SpawnProp(world, "brazier", 3, 3)
+	require.NoError(t, err)
+	world.Components.EnergyStore.Get(hearth).Amount = 40
 	require.NoError(t, sm.SaveWorld(world, "slot1"))
 
 	fresh := testutil.InitTestWorld(t)
 	require.NoError(t, sm.LoadWorld(fresh, "slot1"))
 
-	var got []gc.FacilityFuel
-	q := ecs.NewFilter2[gc.FacilityFuel, gc.FacilitySwitch](fresh.ECS).Query()
-	for q.Next() {
-		fuel, sw := q.Get()
-		require.True(t, sw.On)
-		got = append(got, *fuel)
+	type energy struct {
+		ID       string
+		Switch   gc.Switch
+		Store    *gc.EnergyStore
+		Consumer gc.EnergyConsumer
 	}
-	assert.Equal(t, []gc.FacilityFuel{{PerMinute: 3}}, got)
+	var got []energy
+	q := ecs.NewFilter3[gc.RawID, gc.Switch, gc.EnergyConsumer](fresh.ECS).Query()
+	for q.Next() {
+		id, sw, consumer := q.Get()
+		e := energy{ID: id.ID, Switch: *sw, Consumer: *consumer}
+		if fresh.Components.EnergyStore.Has(q.Entity()) {
+			e.Store = fresh.Components.EnergyStore.Get(q.Entity())
+		}
+		got = append(got, e)
+	}
+	assert.ElementsMatch(t, []energy{
+		{ID: "deployable_heater", Switch: gc.Switch{On: true}, Consumer: gc.EnergyConsumer{Kind: rawschema.EnergyKindHeat, PerMinute: 3}},
+		{ID: "hand_lantern", Switch: gc.Switch{On: true}, Store: &gc.EnergyStore{Kind: rawschema.EnergyKindOil, Amount: 700}, Consumer: gc.EnergyConsumer{Kind: rawschema.EnergyKindOil, PerMinute: 1}},
+		{ID: "brazier", Switch: gc.Switch{On: false}, Store: &gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: 40}, Consumer: gc.EnergyConsumer{Kind: rawschema.EnergyKindHeat, PerMinute: 1, Ignite: true}},
+		{ID: "torch", Switch: gc.Switch{On: false}, Store: &gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: 600}, Consumer: gc.EnergyConsumer{Kind: rawschema.EnergyKindHeat, PerMinute: 1, Ignite: true}},
+	}, got, "最初の松明も含め、スイッチ・ためた量・使う量が戻る")
 }
