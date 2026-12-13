@@ -456,6 +456,18 @@ func TestPalette_GetTerrainAndProp(t *testing.T) {
 		_, _, ok := palette.GetProp("X", rand.New(rand.NewPCG(1, 1)))
 		assert.False(t, ok)
 	})
+
+	t.Run("何も置かない候補が選ばれたら置き物を返さない", func(t *testing.T) {
+		t.Parallel()
+		p := &Palette{Props: map[string]PaletteEntry{
+			"n": {Tile: "floor", Candidates: []WeightedID{{ID: nullCandidate, Weight: 1}}},
+		}}
+		_, _, ok := p.GetProp("n", rand.New(rand.NewPCG(1, 1)))
+		assert.False(t, ok)
+		terrain, ok := p.GetTerrain("n")
+		assert.True(t, ok)
+		assert.Equal(t, "floor", terrain)
+	})
 }
 
 func TestPaletteLoader_Load_施設の文字(t *testing.T) {

@@ -69,7 +69,7 @@ chance = 33
 
 [palette.nested.X]
 tile = "floor_wood"
-chunks = [{ name = "3x3_house_bed_set", weight = 1 }]
+chunks = [{ name = "3x3_house_bed_set", weight = 1 }, { name = "null", weight = 1 }]
 
 [palette.nested.E]
 tile = "floor_linoleum"
@@ -164,8 +164,24 @@ id = "hedge"
 
 [palette.props."m"]
 tile = "floor_wood"
-id = "fireplace"
+candidates = [{ id = "fireplace", weight = 1 }, { id = "null", weight = 3 }]
+
+[palette.props."3"]
+tile = "floor_tatami"
+candidates = [{ id = "fireplace", weight = 1 }, { id = "null", weight = 3 }]
+
+[palette.props."4"]
+tile = "floor_linoleum"
+candidates = [{ id = "fireplace", weight = 1 }, { id = "null", weight = 3 }]
 
 [palette.props."e"]
 tile = "floor_tatami"
-id = "futon"
+candidates = [{ id = "futon", weight = 1 }, { id = "null", weight = 1 }]
+
+[palette.props."5"]
+tile = "floor_linoleum"
+candidates = [{ id = "futon", weight = 1 }, { id = "null", weight = 1 }]
+
+[palette.props."6"]
+tile = "floor_wood"
+candidates = [{ id = "futon", weight = 1 }, { id = "null", weight = 1 }]

@@ -23,7 +23,7 @@ id = "door"
 
 [palette.props."b"]
 tile = "floor_wood"
-id = "bed"
+candidates = [{ id = "bed", weight = 1 }, { id = "null", weight = 1 }]
 
 [palette.props."c"]
 tile = "floor_wood"
@@ -121,7 +121,7 @@ chunks = [{ name = "4x4_home_kitchen", weight = 1 }]
 
 [palette.nested.X]
 tile = "floor_wood"
-chunks = [{ name = "4x3_home_bedroom", weight = 1 }]
+chunks = [{ name = "4x3_home_bedroom", weight = 1 }, { name = "null", weight = 1 }]
 
 [palette.nested.N]
 tile = "floor_wood"
@@ -188,8 +188,24 @@ chunks = [{ name = "3x3_house_dining_set", weight = 1 }]
 
 [palette.props."m"]
 tile = "floor_wood"
-id = "fireplace"
+candidates = [{ id = "fireplace", weight = 1 }, { id = "null", weight = 3 }]
+
+[palette.props."3"]
+tile = "floor_tatami"
+candidates = [{ id = "fireplace", weight = 1 }, { id = "null", weight = 3 }]
+
+[palette.props."4"]
+tile = "floor_linoleum"
+candidates = [{ id = "fireplace", weight = 1 }, { id = "null", weight = 3 }]
 
 [palette.props."e"]
 tile = "floor_tatami"
-id = "futon"
+candidates = [{ id = "futon", weight = 1 }, { id = "null", weight = 1 }]
+
+[palette.props."5"]
+tile = "floor_linoleum"
+candidates = [{ id = "futon", weight = 1 }, { id = "null", weight = 1 }]
+
+[palette.props."6"]
+tile = "floor_wood"
+candidates = [{ id = "futon", weight = 1 }, { id = "null", weight = 1 }]

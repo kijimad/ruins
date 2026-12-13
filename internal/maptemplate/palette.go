@@ -42,7 +42,7 @@ var (
 type PaletteEntry struct {
 	ID   string `toml:"id"`
 	Tile string `toml:"tile,omitempty"`
-	// Candidates は prop を重み付きで選ぶ候補。ID とどちらか一方だけを書く
+	// Candidates は prop を重み付きで選ぶ候補。ID とどちらか一方だけを書く。候補の nullCandidate は何も置かない
 	Candidates []WeightedID `toml:"candidates,omitempty"`
 	// LootTable は収納の中身を引く itemTables の id。収納でなければ空
 	LootTable string `toml:"lootTable,omitempty"`
@@ -82,10 +82,10 @@ type BeingEntry struct {
 	Chance *int `toml:"chance,omitempty"`
 }
 
-// nullChunk は部品の候補で、何も置かないことを表す名前
-const nullChunk = "null"
+// nullCandidate は部品と置き物の候補で、何も置かないことを表す名前
+const nullCandidate = "null"
 
-// NestedEntry は文字の位置を左上に部品を1つ置く定義。候補の nullChunk は何も置かない
+// NestedEntry は文字の位置を左上に部品を1つ置く定義。候補の nullCandidate は何も置かない
 type NestedEntry struct {
 	// Tile は文字のマスに敷く地形。部品が置かれると上書きされ、何も置かない候補のときだけ残る
 	Tile string `toml:"tile"`
@@ -355,7 +355,7 @@ func (p *Palette) GetTerrain(char string) (string, bool) {
 	return "", false
 }
 
-// GetProp は文字から prop の id と収納の中身の表を引く。候補を持つ文字は rng で1つ選ぶ
+// GetProp は文字から prop の id と収納の中身の表を引く。候補を持つ文字は rng で1つ選び、何も置かない候補なら ok が偽
 func (p *Palette) GetProp(char string, rng *rand.Rand) (id, lootTable string, ok bool) {
 	entry, ok := p.Props[char]
 	if !ok {
@@ -365,6 +365,9 @@ func (p *Palette) GetProp(char string, rng *rand.Rand) (id, lootTable string, ok
 		return entry.ID, entry.LootTable, true
 	}
 	i, _ := consts.Pick(rng, entry.Candidates, func(c WeightedID) float64 { return float64(c.Weight) })
+	if entry.Candidates[i].ID == nullCandidate {
+		return "", "", false
+	}
 	return entry.Candidates[i].ID, entry.LootTable, true
 }
 
