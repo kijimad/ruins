@@ -290,10 +290,24 @@ func TestMoveBehavior_手間取るマスのログ(t *testing.T) {
 	}
 	tests := []struct {
 		name  string
+		tiles []prop
 		props []prop
 		path  []consts.Tile
 		want  []string
 	}{
+		{
+			name:  "地形の移動コストでも出す",
+			tiles: []prop{{"water_shallow", 11}},
+			path:  []consts.Tile{11},
+			want:  []string{"Slowed by Shallow Water."},
+		},
+		{
+			name:  "同じコストの物が重なると id の順で先の物を出す",
+			tiles: []prop{{"water_shallow", 11}},
+			props: []prop{{"chair", 11}},
+			path:  []consts.Tile{11},
+			want:  []string{"Slowed by Chair.", "Chair is here."},
+		},
 		{
 			name:  "コストが下限以上のマスに入ると出す",
 			props: []prop{{"moving_stone", 11}},
@@ -338,6 +352,10 @@ func TestMoveBehavior_手間取るマスのログ(t *testing.T) {
 
 			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
+			for _, p := range tt.tiles {
+				_, err := lifecycle.SpawnTile(world, p.id, p.x, 10, nil)
+				require.NoError(t, err)
+			}
 			for _, p := range tt.props {
 				_, err := lifecycle.SpawnProp(world, p.id, p.x, 10)
 				require.NoError(t, err)

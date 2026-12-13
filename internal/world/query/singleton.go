@@ -202,17 +202,44 @@ func PassCostAt(world w.World, c consts.Coord[consts.Tile]) int {
 	if si == nil {
 		return 0
 	}
-	if si.PassCosts == nil {
-		si.PassCosts = map[gc.GridElement]int{}
-		q := ActiveFilter2[gc.GridElement, gc.Passage](world).Without(ecs.C[gc.Dead]()).Query()
-		for q.Next() {
-			passage := world.Components.Passage.Get(q.Entity())
-			if passage.Passable && passage.Cost > 0 {
-				si.PassCosts[*world.Components.GridElement.Get(q.Entity())] += passage.Cost
-			}
+	buildPassCosts(world, si)
+	return si.PassCosts[gc.GridElement{Coord: c}]
+}
+
+// CostliestPassageAt は c のマスで移動コストを持つ物のうち、一番コストの大きい物を返す。
+// 同じコストなら id の順で選び、引くたびに同じ物を返す。空間インデックスが無いか、移動コストの無いマスなら false を返す
+func CostliestPassageAt(world w.World, c consts.Coord[consts.Tile]) (ecs.Entity, bool) {
+	si := GetSpatialIndex(world)
+	if si == nil {
+		return ecs.Entity{}, false
+	}
+	buildPassCosts(world, si)
+	e, ok := si.CostliestPassages[gc.GridElement{Coord: c}]
+	return e, ok
+}
+
+// buildPassCosts は未構築なら移動コストの表を作る。床を全て回すので、引かれたときに1回だけ作る
+func buildPassCosts(world w.World, si *gc.SpatialIndex) {
+	if si.PassCosts != nil {
+		return
+	}
+	si.PassCosts = map[gc.GridElement]int{}
+	si.CostliestPassages = map[gc.GridElement]ecs.Entity{}
+	most := map[gc.GridElement]int{}
+	q := ActiveFilter2[gc.GridElement, gc.Passage](world).Without(ecs.C[gc.Dead]()).Query()
+	for q.Next() {
+		e := q.Entity()
+		passage := world.Components.Passage.Get(e)
+		if !passage.Passable || passage.Cost <= 0 {
+			continue
+		}
+		g := *world.Components.GridElement.Get(e)
+		si.PassCosts[g] += passage.Cost
+		cur, ok := si.CostliestPassages[g]
+		if !ok || passage.Cost > most[g] || (passage.Cost == most[g] && GetEntityID(e, world) < GetEntityID(cur, world)) {
+			si.CostliestPassages[g], most[g] = e, passage.Cost
 		}
 	}
-	return si.PassCosts[gc.GridElement{Coord: c}]
 }
 
 // InvalidateSpatialIndex は空間インデックスを無効化する。次回アクセス時に再構築される
@@ -246,6 +273,7 @@ func buildSpatialIndex(world w.World, si *gc.SpatialIndex) {
 	si.MapHeight = field.Level.TileHeight
 	si.Blocked = make(map[gc.GridElement]bool)
 	si.PassCosts = nil
+	si.CostliestPassages = nil
 	si.Characters = make(map[gc.GridElement]ecs.Entity)
 	si.PlayerEntity = nil
 

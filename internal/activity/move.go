@@ -1,7 +1,6 @@
 package activity
 
 import (
-	"cmp"
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -164,31 +163,17 @@ func logSlowPass(world w.World, from, to consts.Coord[consts.Tile]) {
 	if query.PassCostAt(world, to) < minSlowPassCost {
 		return
 	}
-	obstacle := costliestObstacle(world, to)
-	if query.PassCostAt(world, from) >= minSlowPassCost && query.GetEntityID(costliestObstacle(world, from), world) == query.GetEntityID(obstacle, world) {
+	obstacle, ok := query.CostliestPassageAt(world, to)
+	if !ok {
 		return
+	}
+	if query.PassCostAt(world, from) >= minSlowPassCost {
+		prev, ok := query.CostliestPassageAt(world, from)
+		if ok && query.GetEntityID(prev, world) == query.GetEntityID(obstacle, world) {
+			return
+		}
 	}
 	gamelog.New(query.GetGameLog(world)).
 		Markup(query.T(world, "Slowed by %s.", gamelog.Tag("item", query.GetEntityName(obstacle, world)))).
 		Log()
-}
-
-// costliestObstacle は c のマスで足しの移動コストを持つ物のうち、一番コストの大きい物を返す。
-// 同じコストなら id の順で選び、引くたびに同じ物を返す
-func costliestObstacle(world w.World, c consts.Coord[consts.Tile]) ecs.Entity {
-	var found ecs.Entity
-	most := 0
-	for _, e := range query.GetEntitiesAt(world, c.X, c.Y) {
-		if world.Components.Dead.Has(e) || !world.Components.Passage.Has(e) {
-			continue
-		}
-		p := world.Components.Passage.Get(e)
-		if !p.Passable || p.Cost == 0 {
-			continue
-		}
-		if p.Cost > most || (p.Cost == most && cmp.Less(query.GetEntityID(e, world), query.GetEntityID(found, world))) {
-			found, most = e, p.Cost
-		}
-	}
-	return found
 }
