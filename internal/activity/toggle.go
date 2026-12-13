@@ -75,6 +75,9 @@ func (tb *ToggleBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 		return ErrParamsTypeMismatch
 	}
 	on := switchOn(world, p.Target)
+	if on == nil {
+		return fmt.Errorf("item has no switch")
+	}
 	*on = !*on
 
 	name := gamelog.Tag("item", query.GetEntityName(p.Target, world))
@@ -94,12 +97,16 @@ func (tb *ToggleBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 	return nil
 }
 
-// switchOn は target の持ち物か設備のスイッチのオンかオフかを指す。どちらかを持つことは Validate が確かめている
+// switchOn は target の持ち物か設備のスイッチのオンかオフかを指す。どちらも持たなければ nil
 func switchOn(world w.World, target ecs.Entity) *bool {
-	if world.Components.ItemSwitch.Has(target) {
+	switch {
+	case world.Components.ItemSwitch.Has(target):
 		return &world.Components.ItemSwitch.Get(target).On
+	case world.Components.FacilitySwitch.Has(target):
+		return &world.Components.FacilitySwitch.Get(target).On
+	default:
+		return nil
 	}
-	return &world.Components.FacilitySwitch.Get(target).On
 }
 
 // Finish はBehaviorの実装
