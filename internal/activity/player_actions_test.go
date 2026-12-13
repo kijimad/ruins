@@ -314,6 +314,7 @@ func TestMoveActivity_敵も背の低い家具に乗るときは移動コスト�
 
 	assert.Equal(t, consts.Coord[consts.Tile]{X: 11, Y: 10}, world.Components.GridElement.Get(enemy).Coord)
 	assert.Equal(t, consts.StandardActionCost+100, apBefore-world.Components.TurnBased.Get(enemy).AP.Current)
+	assert.Equal(t, []string{}, query.GetGameLog(world).GetHistory(), "移動コストのログはプレイヤーにだけ出す")
 }
 
 func TestExecuteMoveAction_地図の外へは何も出さずに止まる(t *testing.T) {
