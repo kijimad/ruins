@@ -1467,7 +1467,7 @@ msgid "Something is in the doorway."
 msgstr "扉のところに何かがある。"
 
 msgid "Slowed by %s."
-msgstr "%sに手間取った。"
+msgstr "%sを越えるのに時間がかかった。"
 
 msgid "attack target is not set"
 msgstr "攻撃対象が設定されていません"
