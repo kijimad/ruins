@@ -47,7 +47,8 @@ func TransferableCharge(world w.World, from, to ecs.Entity) int {
 	return max(0, min(toCharge.Max-toCharge.Current, fromCharge.Current))
 }
 
-// TransferablePercent は from から to へ移せる量を、to の上限に対する百分率で返す。移せる量があれば1以上になるよう切り上げる
+// TransferablePercent は from から to へ移せる量を、to の上限に対する百分率で返す。移せる量があれば1以上になるよう切り上げる。
+// from と to は Charge を持つ
 func TransferablePercent(world w.World, from, to ecs.Entity) int {
 	toMax := world.Components.Charge.Get(to).Max
 	return (TransferableCharge(world, from, to)*100 + toMax - 1) / toMax
