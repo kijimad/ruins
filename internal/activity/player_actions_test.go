@@ -296,7 +296,7 @@ func TestExecuteMoveAction_背の低い家具には移動コストを払って�
 
 	assert.Equal(t, consts.Coord[consts.Tile]{X: 11, Y: 10}, world.Components.GridElement.Get(player).Coord)
 	assert.Equal(t, consts.StandardActionCost+100, apBefore-world.Components.TurnBased.Get(player).AP.Current)
-	assert.Equal(t, []string{"Chair is here."}, query.GetGameLog(world).GetHistory())
+	assert.Equal(t, []string{"Slowed by Chair.", "Chair is here."}, query.GetGameLog(world).GetHistory())
 }
 
 func TestMoveActivity_敵も背の低い家具に乗るときは移動コストを払う(t *testing.T) {

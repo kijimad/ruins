@@ -280,3 +280,69 @@ func TestCanMoveTo(t *testing.T) {
 		assert.True(t, canMove, "隣接1方向のみ壁なら斜め移動は可能")
 	})
 }
+
+func TestMoveBehavior_手間取るマスのログ(t *testing.T) {
+	t.Parallel()
+
+	type prop struct {
+		id string
+		x  consts.Tile
+	}
+	tests := []struct {
+		name  string
+		props []prop
+		path  []consts.Tile
+		want  []string
+	}{
+		{
+			name:  "コストが下限以上のマスに入ると出す",
+			props: []prop{{"moving_stone", 11}},
+			path:  []consts.Tile{11},
+			want:  []string{"Slowed by Moving Stone.", "Moving Stone is here."},
+		},
+		{
+			name:  "同じ種別のマスを続けて渡ると初めの1回だけ出す",
+			props: []prop{{"moving_stone", 11}, {"moving_stone", 12}},
+			path:  []consts.Tile{11, 12},
+			want:  []string{"Slowed by Moving Stone.", "Moving Stone is here.", "Moving Stone is here."},
+		},
+		{
+			name:  "違う種別のマスへ移るとまた出す",
+			props: []prop{{"moving_stone", 11}, {"crate", 12}},
+			path:  []consts.Tile{11, 12},
+			want:  []string{"Slowed by Moving Stone.", "Moving Stone is here.", "Slowed by Crate.", "Crate is here."},
+		},
+		{
+			name:  "同じ種別でも間に別のマスを挟むとまた出す",
+			props: []prop{{"moving_stone", 11}, {"moving_stone", 13}},
+			path:  []consts.Tile{11, 12, 13},
+			want:  []string{"Slowed by Moving Stone.", "Moving Stone is here.", "Slowed by Moving Stone.", "Moving Stone is here."},
+		},
+		{
+			name:  "コストが下限より小さいマスでは出さない",
+			props: []prop{{"carpet", 11}},
+			path:  []consts.Tile{11},
+			want:  []string{"Carpet is here."},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+
+			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			require.NoError(t, err)
+			for _, p := range tt.props {
+				_, err := lifecycle.SpawnProp(world, p.id, p.x, 10)
+				require.NoError(t, err)
+			}
+
+			for _, x := range tt.path {
+				_, err = Execute(NewMoveActivity(gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: 10}}), player, world)
+				require.NoError(t, err)
+			}
+
+			assert.Equal(t, tt.want, query.GetGameLog(world).GetHistory())
+		})
+	}
+}

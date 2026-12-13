@@ -1,10 +1,12 @@
 package activity
 
 import (
+	"cmp"
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -101,6 +103,9 @@ func (mb *MoveBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Worl
 	if err := mb.performMove(comp, actor, world); err != nil {
 		return err
 	}
+	if world.Components.Player.Has(actor) {
+		logSlowPass(world, from, to)
+	}
 
 	Complete(comp)
 	return nil
@@ -148,4 +153,41 @@ func (mb *MoveBehavior) performMove(comp *gc.Activity, actor ecs.Entity, world w
 		"to", dest.String())
 
 	return nil
+}
+
+// slowPassCost はゲームログで知らせる足しの移動コストの下限。カーペットのような小さいコストまで出すと毎歩出てログが埋まる
+const slowPassCost = 50
+
+// logSlowPass は to のマスで手間取る物をゲームログに出す。from に同じ種別の物があれば続けて渡っているので出さない
+func logSlowPass(world w.World, from, to consts.Coord[consts.Tile]) {
+	obstacle, ok := slowObstacle(world, to)
+	if !ok {
+		return
+	}
+	if prev, ok := slowObstacle(world, from); ok && query.GetEntityID(prev, world) == query.GetEntityID(obstacle, world) {
+		return
+	}
+	gamelog.New(query.GetGameLog(world)).
+		Markup(query.T(world, "Slowed by %s.", gamelog.Tag("item", query.GetEntityName(obstacle, world)))).
+		Log()
+}
+
+// slowObstacle は c のマスで足しの移動コストが slowPassCost 以上の物のうち、一番コストの大きい物を返す。
+// 同じコストなら id の順で選び、引くたびに同じ物を返す
+func slowObstacle(world w.World, c consts.Coord[consts.Tile]) (ecs.Entity, bool) {
+	var found ecs.Entity
+	most := 0
+	for _, e := range query.GetEntitiesAt(world, c.X, c.Y) {
+		if world.Components.Dead.Has(e) || !world.Components.Passage.Has(e) {
+			continue
+		}
+		p := world.Components.Passage.Get(e)
+		if !p.Passable || p.Cost < slowPassCost {
+			continue
+		}
+		if p.Cost > most || (p.Cost == most && cmp.Less(query.GetEntityID(e, world), query.GetEntityID(found, world))) {
+			found, most = e, p.Cost
+		}
+	}
+	return found, most > 0
 }
