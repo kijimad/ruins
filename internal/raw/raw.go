@@ -375,7 +375,7 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 
 	// 火種。所持していると隣接の燃焼物に着火できる道具
 	if item.Switch != nil {
-		entitySpec.Switch = &gc.Switch{}
+		entitySpec.ItemSwitch = &gc.ItemSwitch{}
 	}
 	if item.FireStarter != nil {
 		entitySpec.FireStarter = &gc.FireStarter{}
@@ -389,7 +389,7 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 		entitySpec.CubeCore = &gc.CubeCore{}
 	}
 
-	// フィールドの相互作用。既定は拾えるアイテム。装着アイテムは applyDeployable が設備に応じて上書きする
+	// フィールドの相互作用。既定は拾えるアイテム。装着アイテムは applyDeployable が拾える相互作用を外し、設備に応じて足す
 	entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionItem}}
 	if item.Deployable != nil {
 		if err := applyDeployable(&entitySpec, item.Deployable, name); err != nil {
@@ -415,7 +415,7 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 			return fmt.Errorf("item '%s' deployable storage: %w", name, err)
 		}
 		entitySpec.WeightCapacity = &gc.WeightCapacity{Max: mg}
-		entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionStorage}}
+		entitySpec.Interactable.Interactions = append(entitySpec.Interactable.Interactions, gc.InteractionStorage)
 		// プレイヤーが置く収納なので、中身を探す手間は要らない
 		entitySpec.Searched = &gc.Searched{}
 	}
@@ -427,7 +427,17 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 	}
 	if dep.CubeControls != nil {
 		entitySpec.CubeControls = &gc.CubeControls{}
-		entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionOpenCubeMenu}}
+		entitySpec.Interactable.Interactions = append(entitySpec.Interactable.Interactions, gc.InteractionOpenCubeMenu)
+	}
+	if dep.FuelPerMinute != nil {
+		entitySpec.FacilityFuel = &gc.FacilityFuel{PerMinute: consts.Heat(*dep.FuelPerMinute)}
+		entitySpec.FacilitySwitch = &gc.FacilitySwitch{}
+	}
+	if dep.LightSource != nil {
+		entitySpec.LightSource = toGCLightSource(dep.LightSource)
+	}
+	if dep.HeatSource != nil {
+		entitySpec.HeatSource = toGCHeatSource(dep.HeatSource)
 	}
 	return nil
 }

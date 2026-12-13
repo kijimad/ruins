@@ -226,6 +226,16 @@ import (
 	cubeControls?: #CubeControls
 	// 車体の枠。置いたマスが車体になる
 	frame?: #CubeFrame
+	// 点けている間、1分ごとに載せたキューブから使う燃料。書くと点け消しできる設備になる
+	fuelPerMinute?: #FuelPerMinute
+	// 点けている間に照らす
+	lightSource?: #LightSource
+	// 点けている間に暖める
+	heatSource?: #HeatSource
+	// 照らすか暖める設備は、点け消しと燃料を持つ
+	if lightSource != _|_ || heatSource != _|_ {
+		fuelPerMinute!: _ @rawgen(-)
+	}
 }
 
 // 車体の枠の印。値を持たない
@@ -575,6 +585,9 @@ import (
 		acceptedFuel_ref: _fuelKindIDs[acceptedFuel] @rawgen(-)
 	}
 }
+
+// 点けている設備が1分に使う燃料
+#FuelPerMinute: int & >=1
 
 // 燃料の種別。灯りが受ける種別と燃料の種別を、この表の id で引き合わせる
 #FuelKind: {
@@ -1151,6 +1164,12 @@ import (
 	if switch != _|_ {
 		meleeAbsent: true & melee == _|_ @rawgen(-)
 		fireAbsent:  true & fire == _|_  @rawgen(-)
+	}
+
+	// 装着する物は車体に装着して働くので、持ち物の点け消しも携行光源も持たない
+	if deployable != _|_ {
+		switchAbsent:      true & switch == _|_      @rawgen(-)
+		lightSourceAbsent: true & lightSource == _|_ @rawgen(-)
 	}
 
 	// 脱出の装置。使うとクリアになる

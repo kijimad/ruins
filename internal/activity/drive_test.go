@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestExecuteDriveAction_上の入力で車体と設備とプレイヤーを前へ1歩動かし燃料を払う(t *testing.T) {
+func TestExecuteDriveAction_上の入力で車体と設備とプレイヤーを前へ1歩動かし燃料を使う(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
@@ -45,10 +45,10 @@ func TestExecuteDriveAction_上の入力で車体と設備とプレイヤーを�
 	assert.True(t, world.Components.CubeControls.Has(seat), "操縦盤は一緒に動き、プレイヤーはその上にいる")
 	_, ok = query.FacilityAt(world, consts.Coord[consts.Tile]{X: 8, Y: 12})
 	assert.True(t, ok, "容器も相対位置を保って動く")
-	assert.Equal(t, fuel-cost, query.CubeFuelTotal(world, cube), "1歩ぶんの燃料を払う")
+	assert.Equal(t, fuel-cost, query.CubeFuelTotal(world, cube), "1歩ぶんの燃料を使う")
 }
 
-func TestExecuteDriveAction_運転できないときは動かず燃料も払わない(t *testing.T) {
+func TestExecuteDriveAction_運転できないときは動かず燃料も使わない(t *testing.T) {
 	t.Parallel()
 	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
 	tests := []struct {
@@ -232,10 +232,10 @@ func TestExecuteDriveAction_右の入力は操縦盤を中心に右へ90度向�
 	}, "操縦盤とプレイヤーは動かない")
 	_, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 7, Y: 8})
 	assert.True(t, ok, "後ろの左の容器は、操縦盤を中心に回ったマスへ移る")
-	assert.Equal(t, fuel-cost, query.CubeFuelTotal(world, cube), "向き直りも1歩と同じ燃料を払う")
+	assert.Equal(t, fuel-cost, query.CubeFuelTotal(world, cube), "向き直りも1歩と同じ燃料を使う")
 }
 
-func TestExecuteDriveAction_向き直った先が塞がっていれば回らず燃料も払わない(t *testing.T) {
+func TestExecuteDriveAction_向き直った先が塞がっていれば回らず燃料も使わない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := consts.Coord[consts.Tile]{X: 10, Y: 10}

@@ -148,6 +148,42 @@ func TestValidate_スイッチを持つアイテムは近接攻撃も射撃も�
 	}
 }
 
+func TestValidate_装着する物は持ち物のスイッチも携行光源も持たない(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		attach func(item *rawschema.Item)
+		want   []string
+	}{
+		{name: "スイッチを書くと落ちる", attach: func(item *rawschema.Item) { item.Switch = &rawschema.Switch{} }, want: []string{"items.1.switchAbsent"}},
+		{name: "携行光源を書くと落ちる", attach: func(item *rawschema.Item) {
+			item.LightSource = &rawschema.LightSource{Radius: 4, Color: rawschema.PaletteColorWhite}
+			item.Charge = &rawschema.Charge{Max: 1500}
+		}, want: []string{"items.1.lightSourceAbsent"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			raws := makeRefRaws(func(r *rawschema.Raws) {
+				heater := rawschema.Item{
+					Id: "heater", Name: "Heater", Description: "Heater", SpriteSheetName: "field", SpriteKey: "heater",
+					Deployable: &rawschema.Deployable{},
+				}
+				tt.attach(&heater)
+				*r.Items = append(*r.Items, heater)
+			})
+			var ce *rawcheck.Error
+			require.ErrorAs(t, rawcheck.Validate(raws), &ce)
+			assert.Equal(t, tt.want, ce.Paths())
+
+			(*raws.Items)[1].Switch = nil
+			(*raws.Items)[1].LightSource = nil
+			(*raws.Items)[1].Charge = nil
+			require.NoError(t, rawcheck.Validate(raws), "持ち物のスイッチも携行光源も持たなければ通る")
+		})
+	}
+}
+
 func TestValidate_武器と道具のアイテムは残量を持つ(t *testing.T) {
 	t.Parallel()
 	melee := rawschema.Melee{Accuracy: 100, Damage: 1, AttackCount: 1, AttackCategory: rawschema.AttackCategoryFist, Element: rawschema.ElementNONE, TargetGroup: rawschema.TargetGroupENEMY, TargetNum: rawschema.SINGLE}

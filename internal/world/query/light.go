@@ -11,7 +11,7 @@ func LightLit(world w.World, holder, light ecs.Entity) bool {
 	if !world.Components.LightSource.Has(light) || !world.Components.LightSource.Get(light).Enabled {
 		return false
 	}
-	if world.Components.Switch.Has(light) && !IsSwitchedOn(world, light) {
+	if IsSwitchedOff(world, light) {
 		return false
 	}
 	if world.Components.Charge.Has(light) && world.Components.Charge.Get(light).Current <= 0 {

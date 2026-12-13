@@ -561,6 +561,15 @@ type Deployable struct {
 	// Frame 車体の枠。置いたマスが車体になる
 	Frame *CubeFrame `json:"frame,omitempty"`
 
+	// FuelPerMinute 点けている間、1分ごとに載せたキューブから使う燃料。書くと点け消しできる設備になる
+	FuelPerMinute *FuelPerMinute `json:"fuelPerMinute,omitempty"`
+
+	// HeatSource 点けている間に暖める
+	HeatSource *HeatSource `json:"heatSource,omitempty"`
+
+	// LightSource 点けている間に照らす
+	LightSource *LightSource `json:"lightSource,omitempty"`
+
 	Storage *StorageRaw `json:"storage,omitempty"`
 }
 
@@ -1292,6 +1301,9 @@ type FuelKind struct {
 
 // FuelKindId 燃料の種別の id
 type FuelKindId = TableId
+
+// FuelPerMinute 点けている設備が1分に使う燃料
+type FuelPerMinute = int
 
 // GladeStep 小さな円形の床を撒く段
 type GladeStep struct {

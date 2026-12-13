@@ -41,6 +41,7 @@ func TestSpawn_デバッグの町の木箱にモジュールと装着アイテ�
 		[]string{"pickaxe"},
 		slices.Repeat([]string{"cube_frame", "cube_fuel_module"}, 4),
 		slices.Repeat([]string{"deployable_storage", "deployable_bed", "deployable_workbench"}, 2),
+		[]string{"deployable_lamp", "deployable_heater"},
 		[]string{"hand_lantern", "flashlight"},
 		slices.Repeat([]string{"lamp_oil", "battery"}, 2),
 		slices.Repeat([]string{"grenade", "poison_grenade", "flame_grenade"}, 3),

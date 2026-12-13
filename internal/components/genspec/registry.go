@@ -18,7 +18,7 @@ var Registry = []Def{
 	{Field: "Consumable"},         // 一度使うと消費される消耗品を表す
 	{Field: "Material"},           // 材質を保持する。可燃性と燃焼熱量の算出根拠。不燃の材質も持つ
 	{Field: "FireStarter"},        // 火種の道具のマーカー。所持で隣接の燃焼物に着火できる
-	{Field: "Switch"},             // 点け消しできる物の状態
+	{Field: "ItemSwitch"},         // 持ち物の点け消しの状態
 	{Field: "EscapeDevice"},       // 脱出の装置のマーカー。使うとクリアになる
 	{Field: "CubeCore"},           // キューブの核のマーカー。使うと隣に新しいキューブが組み上がる
 	{Field: "Perishable"},         // 腐敗する食料の累積の劣化と保存期間と劣化の速さを保持する
@@ -58,6 +58,8 @@ var Registry = []Def{
 	{Field: "EnemySpawner"},    // 敵を足し続ける置物の、巣の範囲と次に足す時と次の襲撃の時を保持する
 	{Field: "Deployed"},        // キューブが停めてあることを示す。無いキューブは運転している。保存する
 	{Field: "CubeControls"},    // 操縦盤の設備に付く
+	{Field: "FacilityFuel"},    // 点けている間キューブの燃料を使う設備の1分の量を保持する
+	{Field: "FacilitySwitch"},  // 車体の設備の点け消しの状態
 	{Field: "CubeFrame"},       // 車体の枠の置物に付く
 	{Field: "LightSource"},     // 光源であることを表す
 	{Field: "Charge"},          // 使って減る残量を保持する。保存する

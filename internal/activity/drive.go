@@ -102,7 +102,7 @@ func (db *DriveBehavior) Canceled(_ *gc.Activity, _ ecs.Entity, _ w.World) error
 	return nil
 }
 
-// checkDrive は運転の1手ができるかを確かめ、払う燃料を返す。塞がっているときと燃料が足りないときは UserError を返す。
+// checkDrive は運転の1手ができるかを確かめ、使う燃料を返す。塞がっているときと燃料が足りないときは UserError を返す。
 // 運転はプレイヤーを車体と同じだけ動かすので、操縦盤から外れていれば検査していないマスへ移さないよう動かさない
 func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 	if !world.ECS.Alive(p.Cube) || !world.Components.Cube.Has(p.Cube) || world.Components.Deployed.Has(p.Cube) {

@@ -79,6 +79,11 @@ type CubeCore struct{}
 // Deployed はキューブが停めてあることを示す。無いキューブは、プレイヤーが操縦盤に立って運転している
 type Deployed struct{}
 
+// FacilityFuel は、点けている間キューブの燃料を使う設備に付く。PerMinute は1分あたりの量
+type FacilityFuel struct {
+	PerMinute consts.Heat
+}
+
 // CubeControls は操縦盤の設備に付く。上に立ってキューブメニューを開き、運転を始める
 type CubeControls struct{}
 

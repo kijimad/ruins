@@ -14,7 +14,7 @@ type EntitySpec struct {
 	Consumable         *Consumable
 	Material           *Material
 	FireStarter        *FireStarter
-	Switch             *Switch
+	ItemSwitch         *ItemSwitch
 	EscapeDevice       *EscapeDevice
 	CubeCore           *CubeCore
 	Perishable         *Perishable
@@ -52,6 +52,8 @@ type EntitySpec struct {
 	EnemySpawner       *EnemySpawner
 	Deployed           *Deployed
 	CubeControls       *CubeControls
+	FacilityFuel       *FacilityFuel
+	FacilitySwitch     *FacilitySwitch
 	CubeFrame          *CubeFrame
 	LightSource        *LightSource
 	Charge             *Charge
@@ -118,7 +120,7 @@ type Components struct {
 	Consumable         *ecs.Map[Consumable]
 	Material           *ecs.Map[Material]
 	FireStarter        *ecs.Map[FireStarter]
-	Switch             *ecs.Map[Switch]
+	ItemSwitch         *ecs.Map[ItemSwitch]
 	EscapeDevice       *ecs.Map[EscapeDevice]
 	CubeCore           *ecs.Map[CubeCore]
 	Perishable         *ecs.Map[Perishable]
@@ -156,6 +158,8 @@ type Components struct {
 	EnemySpawner       *ecs.Map[EnemySpawner]
 	Deployed           *ecs.Map[Deployed]
 	CubeControls       *ecs.Map[CubeControls]
+	FacilityFuel       *ecs.Map[FacilityFuel]
+	FacilitySwitch     *ecs.Map[FacilitySwitch]
 	CubeFrame          *ecs.Map[CubeFrame]
 	LightSource        *ecs.Map[LightSource]
 	Charge             *ecs.Map[Charge]
@@ -222,7 +226,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Consumable = ecs.NewMap[Consumable](world)
 	c.Material = ecs.NewMap[Material](world)
 	c.FireStarter = ecs.NewMap[FireStarter](world)
-	c.Switch = ecs.NewMap[Switch](world)
+	c.ItemSwitch = ecs.NewMap[ItemSwitch](world)
 	c.EscapeDevice = ecs.NewMap[EscapeDevice](world)
 	c.CubeCore = ecs.NewMap[CubeCore](world)
 	c.Perishable = ecs.NewMap[Perishable](world)
@@ -260,6 +264,8 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.EnemySpawner = ecs.NewMap[EnemySpawner](world)
 	c.Deployed = ecs.NewMap[Deployed](world)
 	c.CubeControls = ecs.NewMap[CubeControls](world)
+	c.FacilityFuel = ecs.NewMap[FacilityFuel](world)
+	c.FacilitySwitch = ecs.NewMap[FacilitySwitch](world)
 	c.CubeFrame = ecs.NewMap[CubeFrame](world)
 	c.LightSource = ecs.NewMap[LightSource](world)
 	c.Charge = ecs.NewMap[Charge](world)
@@ -328,7 +334,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Consumable, entity, spec.Consumable)
 	addComp(c.Material, entity, spec.Material)
 	addComp(c.FireStarter, entity, spec.FireStarter)
-	addComp(c.Switch, entity, spec.Switch)
+	addComp(c.ItemSwitch, entity, spec.ItemSwitch)
 	addComp(c.EscapeDevice, entity, spec.EscapeDevice)
 	addComp(c.CubeCore, entity, spec.CubeCore)
 	addComp(c.Perishable, entity, spec.Perishable)
@@ -366,6 +372,8 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.EnemySpawner, entity, spec.EnemySpawner)
 	addComp(c.Deployed, entity, spec.Deployed)
 	addComp(c.CubeControls, entity, spec.CubeControls)
+	addComp(c.FacilityFuel, entity, spec.FacilityFuel)
+	addComp(c.FacilitySwitch, entity, spec.FacilitySwitch)
 	addComp(c.CubeFrame, entity, spec.CubeFrame)
 	addComp(c.LightSource, entity, spec.LightSource)
 	addComp(c.Charge, entity, spec.Charge)

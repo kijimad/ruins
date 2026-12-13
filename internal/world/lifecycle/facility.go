@@ -50,7 +50,7 @@ func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord consts
 }
 
 // RemoveFacility は装着した設備をプレイヤーのバックパックへ戻す。実体は削除せず、Prop を外し Item を付けて
-// 移す。操縦盤は戻さない。操縦盤の無い車体を作らないため。収納に中身が残るときは孤児化を避けるため戻さない。
+// 移す。点け消しする設備は消して戻す。操縦盤は戻さない。操縦盤の無い車体を作らないため。収納に中身が残るときは孤児化を避けるため戻さない。
 // どちらも error を返す
 func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error {
 	if !world.Components.Deployable.Has(facility) {
@@ -66,6 +66,8 @@ func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error
 	if len(query.GetStorageItems(world, facility)) > 0 {
 		return ErrFacilityNotEmpty
 	}
+	// 持ち物の中で照らしたり、燃料を引く先の無いまま点いたりしないよう消す
+	SwitchOffFacility(world, facility)
 	ensureRemoved(world.Components.Prop, facility)
 	EnsureMarker(world, world.Components.Item, facility, &gc.Item{})
 	query.InvalidateSpatialIndex(world)
@@ -89,8 +91,25 @@ func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord con
 	if world.Components.CubeControls.Has(facility) {
 		world.Components.GridElement.Get(cube).Coord = coord
 	}
+	requestVisionIfLit(world, facility)
 	query.InvalidateSpatialIndex(world)
 	return nil
+}
+
+// SwitchOffFacility は設備のスイッチを消す。点いていた灯りなら視界を計算し直させる。設備のスイッチを持たなければ何もしない
+func SwitchOffFacility(world w.World, facility ecs.Entity) {
+	if !world.Components.FacilitySwitch.Has(facility) {
+		return
+	}
+	requestVisionIfLit(world, facility)
+	world.Components.FacilitySwitch.Get(facility).On = false
+}
+
+// requestVisionIfLit は点いている灯りの設備を動かすときに視界を計算し直させる。視界はプレイヤーが動くまで前の灯りのまま残るため
+func requestVisionIfLit(world w.World, facility ecs.Entity) {
+	if world.Components.LightSource.Has(facility) && query.IsSwitchedOn(world, facility) {
+		query.GetVisionState(world).RequestUpdate()
+	}
 }
 
 // ErrFrameNotFacility は枠を設備として置いたり移したりしようとしたときのエラー

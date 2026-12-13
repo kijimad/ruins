@@ -7,7 +7,9 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -345,6 +347,38 @@ func TestHeatSourceWarmthAt_複数の熱源を加算する(t *testing.T) {
 
 	// (5,5) は両熱源の半径内なので満額どうしを加算する
 	assert.InDelta(t, 0.8, query.HeatSourceWarmthAt(world, 5, 5), 1e-9)
+}
+
+func TestHeatSourceWarmthAt_スイッチを持つ熱源はオンの間だけ効く(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		add  func(world w.World, e ecs.Entity)
+		want float64
+	}{
+		{"スイッチの無い熱源は効く", func(_ w.World, _ ecs.Entity) {}, 0.5},
+		{"設備のスイッチがオンなら効く", func(world w.World, e ecs.Entity) {
+			world.Components.FacilitySwitch.Add(e, &gc.FacilitySwitch{On: true})
+		}, 0.5},
+		{"設備のスイッチがオフなら効かない", func(world w.World, e ecs.Entity) {
+			world.Components.FacilitySwitch.Add(e, &gc.FacilitySwitch{On: false})
+		}, 0},
+		{"持ち物のスイッチがオフなら効かない", func(world w.World, e ecs.Entity) {
+			world.Components.ItemSwitch.Add(e, &gc.ItemSwitch{On: false})
+		}, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			e := world.ECS.NewEntity()
+			world.Components.GridElement.Add(e, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+			world.Components.HeatSource.Add(e, &gc.HeatSource{Radius: 1, Warmth: 0.5})
+			tt.add(world, e)
+
+			assert.InDelta(t, tt.want, query.HeatSourceWarmthAt(world, 5, 5), 1e-9)
+		})
+	}
 }
 
 func TestClimateTemperatureAt_時間帯を含まないその日の平均気温で雪の割合を決める(t *testing.T) {

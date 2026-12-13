@@ -13,12 +13,12 @@ func TestSwitchMarker(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name string
-		sw   *gc.Switch
+		sw   *gc.ItemSwitch
 		want string
 	}{
 		{name: "スイッチを持たない物は何も添えない", sw: nil, want: ""},
-		{name: "オンの物", sw: &gc.Switch{On: true}, want: "Switched on"},
-		{name: "オフの物", sw: &gc.Switch{On: false}, want: "Switched off"},
+		{name: "オンの物", sw: &gc.ItemSwitch{On: true}, want: "Switched on"},
+		{name: "オフの物", sw: &gc.ItemSwitch{On: false}, want: "Switched off"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -26,7 +26,7 @@ func TestSwitchMarker(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			e := world.ECS.NewEntity()
 			if tt.sw != nil {
-				world.Components.Switch.Add(e, tt.sw)
+				world.Components.ItemSwitch.Add(e, tt.sw)
 			}
 			want := ""
 			if tt.want != "" {

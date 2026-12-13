@@ -108,7 +108,7 @@ func TestWhileOnChargeSystem_切ったランタンは持っていても減らな
 	require.NoError(t, err)
 	on, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
-	world.Components.Switch.Get(on).On = true
+	world.Components.ItemSwitch.Get(on).On = true
 
 	require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
 	assert.Equal(t, 1500, world.Components.Charge.Get(off).Current, "切ったランタンは減らない")
@@ -120,7 +120,7 @@ func TestWhileOnChargeSystem_床に置いたオンのランタンは減る(t *te
 	world := testutil.InitTestWorld(t)
 	lantern, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 3, 4, 1)
 	require.NoError(t, err)
-	world.Components.Switch.Get(lantern).On = true
+	world.Components.ItemSwitch.Get(lantern).On = true
 
 	require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
 	assert.Equal(t, 1499, world.Components.Charge.Get(lantern).Current, "床でもオンなら照らして減る")
@@ -142,7 +142,7 @@ func TestWhileOnChargeSystem_分の切れ目のターンにだけ減る(t *testi
 			world := testutil.InitTestWorld(t)
 			lantern, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 3, 4, 1)
 			require.NoError(t, err)
-			world.Components.Switch.Get(lantern).On = true
+			world.Components.ItemSwitch.Get(lantern).On = true
 			query.GetGameTime(world).TotalTurns = tt.turn
 
 			require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
