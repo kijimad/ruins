@@ -339,6 +339,12 @@ func TestMoveBehavior_手間取るマスのログ(t *testing.T) {
 			want:  []string{"Slowed by Wreckage.", "Wreckage is here.", "Carpet is here."},
 		},
 		{
+			name:  "下限以上のマスから下限未満のマスへ移ると出さない",
+			props: []prop{{"moving_stone", 11}, {"carpet", 12}},
+			path:  []consts.Tile{11, 12},
+			want:  []string{"Slowed by Moving Stone.", "Moving Stone is here.", "Carpet is here."},
+		},
+		{
 			name:  "コストが下限より小さいマスでは出さない",
 			props: []prop{{"carpet", 11}},
 			path:  []consts.Tile{11},

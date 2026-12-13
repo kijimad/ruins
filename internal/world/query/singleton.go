@@ -225,7 +225,6 @@ func buildPassCosts(world w.World, si *gc.SpatialIndex) {
 	}
 	si.PassCosts = map[gc.GridElement]int{}
 	si.CostliestPassages = map[gc.GridElement]ecs.Entity{}
-	most := map[gc.GridElement]int{}
 	q := ActiveFilter2[gc.GridElement, gc.Passage](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		e := q.Entity()
@@ -236,8 +235,13 @@ func buildPassCosts(world w.World, si *gc.SpatialIndex) {
 		g := *world.Components.GridElement.Get(e)
 		si.PassCosts[g] += passage.Cost
 		cur, ok := si.CostliestPassages[g]
-		if !ok || passage.Cost > most[g] || (passage.Cost == most[g] && GetEntityID(e, world) < GetEntityID(cur, world)) {
-			si.CostliestPassages[g], most[g] = e, passage.Cost
+		if !ok {
+			si.CostliestPassages[g] = e
+			continue
+		}
+		most := world.Components.Passage.Get(cur).Cost
+		if passage.Cost > most || (passage.Cost == most && GetEntityID(e, world) < GetEntityID(cur, world)) {
+			si.CostliestPassages[g] = e
 		}
 	}
 }
