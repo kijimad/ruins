@@ -3,6 +3,7 @@ package mapplanner
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
@@ -246,6 +247,54 @@ func TestItemPlanner_PlanMeta(t *testing.T) {
 		}
 		// 部屋配置を優先するため、半数以上が部屋内にあることを期待する
 		assert.Greater(t, inRoomCount, len(chain.PlanData.Items)/2, "部屋内のアイテムが半数未満")
+	})
+
+	t.Run("アイテムテーブルが存在しなければテーブル未検出のエラーを返す", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		plannerType := PlannerType{
+			Name:          "test_missing_table",
+			ItemTableName: "no_such_table",
+			ItemCount:     rawschema.RandInt{Base: 8, Spread: 5},
+			Danger:        1,
+		}
+
+		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
+		require.NoError(t, err)
+		chain.PlanData.RawMaster = CreateTestRawMaster()
+		require.NoError(t, chain.Plan())
+
+		planner := NewItemPlanner(world, plannerType)
+		err = planner.PlanMeta(&chain.PlanData)
+
+		var notFound raw.KeyNotFoundError
+		require.ErrorAs(t, err, &notFound)
+		assert.Equal(t, raw.KeyNotFoundError{Key: "no_such_table", Collection: "ItemTables"}, notFound)
+	})
+
+	t.Run("危険度がどのエントリの範囲にも入らなければ配置しない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		// 「通常」テーブルの全エントリはMinDanger1なので、危険度0ではどれも対象にならない
+		plannerType := PlannerType{
+			Name:          "test_danger_out_of_range",
+			ItemTableName: "normal",
+			ItemCount:     rawschema.RandInt{Base: 8, Spread: 5},
+			Danger:        0,
+		}
+
+		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
+		require.NoError(t, err)
+		chain.PlanData.RawMaster = CreateTestRawMaster()
+		require.NoError(t, chain.Plan())
+
+		planner := NewItemPlanner(world, plannerType)
+		err = planner.PlanMeta(&chain.PlanData)
+
+		require.NoError(t, err)
+		assert.Empty(t, chain.PlanData.Items)
 	})
 }
 
