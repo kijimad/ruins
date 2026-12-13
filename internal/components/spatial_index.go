@@ -15,6 +15,8 @@ type SpatialIndex struct {
 	Blocked map[GridElement]bool
 	// 移動コストの座標の表。0 のマスは持たない。床を全て回すので引かれたときに作り、nil は未構築
 	PassCosts map[GridElement]int
+	// 移動コストを持つ物のうち、マスごとに一番コストの大きい物の表。PassCosts と同じときに作る
+	CostliestPassages map[GridElement]ecs.Entity
 	// キャラクター位置のインデックス。プレイヤー・敵・中立NPCの位置
 	Characters map[GridElement]ecs.Entity
 	// プレイヤーエンティティのキャッシュ。プレイヤーが存在しない場合はnil
@@ -67,6 +69,7 @@ func (si *SpatialIndex) Invalidate() {
 	si.Built = false
 	si.Blocked = nil
 	si.PassCosts = nil
+	si.CostliestPassages = nil
 	si.Characters = nil
 	si.PlayerEntity = nil
 }

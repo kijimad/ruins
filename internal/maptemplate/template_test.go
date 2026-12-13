@@ -1036,7 +1036,7 @@ func TestExpandWithPlacements_部品の文字(t *testing.T) {
 
 	t.Run("何も置かない候補が選ばれたら下に敷く地形のまま", func(t *testing.T) {
 		t.Parallel()
-		l := newLoader([]NestedEntry{{Tile: "floor", Chunks: []WeightedChunkRef{{Name: nullChunk, Weight: 1}}}})
+		l := newLoader([]NestedEntry{{Tile: "floor", Chunks: []WeightedChunkRef{{Name: nullCandidate, Weight: 1}}}})
 		cells, err := parent("#T..\n####").ExpandWithPlacements(l, 1)
 		require.NoError(t, err)
 		assert.Equal(t, []MapCell{{Terrain: "wall"}, {Terrain: "floor"}, {Terrain: "floor"}, {Terrain: "floor"}}, cells[0])

@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -101,6 +102,9 @@ func (mb *MoveBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Worl
 	if err := mb.performMove(comp, actor, world); err != nil {
 		return err
 	}
+	if world.Components.Player.Has(actor) {
+		logSlowPass(world, from, to)
+	}
 
 	Complete(comp)
 	return nil
@@ -148,4 +152,28 @@ func (mb *MoveBehavior) performMove(comp *gc.Activity, actor ecs.Entity, world w
 		"to", dest.String())
 
 	return nil
+}
+
+// minSlowPassCost はゲームログで知らせる足しの移動コストの下限。カーペットのような小さいコストまで出すと毎歩出てログが埋まる
+const minSlowPassCost = 50
+
+// logSlowPass は to のマスで払う足しの移動コストが下限以上なら、手間取る物をゲームログに出す。
+// from も下限以上で、一番コストの大きい物が同じ種別なら、続けて渡っているので出さない
+func logSlowPass(world w.World, from, to consts.Coord[consts.Tile]) {
+	if query.PassCostAt(world, to) < minSlowPassCost {
+		return
+	}
+	obstacle, ok := query.CostliestPassageAt(world, to)
+	if !ok {
+		return
+	}
+	if query.PassCostAt(world, from) >= minSlowPassCost {
+		prev, ok := query.CostliestPassageAt(world, from)
+		if ok && query.GetEntityID(prev, world) == query.GetEntityID(obstacle, world) {
+			return
+		}
+	}
+	gamelog.New(query.GetGameLog(world)).
+		Markup(query.T(world, "Slowed by %s.", query.GetEntityName(obstacle, world))).
+		Log()
 }

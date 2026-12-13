@@ -285,6 +285,9 @@ type BuildingStart struct {
 	Id EntityID `json:"id"`
 }
 
+// BurnEfficiency 燃焼効率。百分率で、100 が等倍
+type BurnEfficiency = int
+
 // Chance 確率
 type Chance = float64
 
@@ -1384,6 +1387,11 @@ func HealingValueTypeValues() []HealingValueType {
 	return []HealingValueType{PERCENTAGE, ABSOLUTE, NUMERAL}
 }
 
+// Hearth 炉。燃焼効率は百分率で、地面直の火より高いほど同じ燃料で長く燃える
+type Hearth struct {
+	Efficiency BurnEfficiency `json:"efficiency"`
+}
+
 // HeatPerKg 材質のkgあたり燃焼熱量。0 なら不燃で燃料にならない
 type HeatPerKg = int
 
@@ -2293,6 +2301,9 @@ type Prop struct {
 	Door *DoorRaw `json:"door,omitempty"`
 
 	EnemySpawner *EnemySpawnerRaw `json:"enemySpawner,omitempty"`
+
+	// Hearth 燃料をくべて火を入れる炉。燃えている間だけ熱源と灯りが効き、燃え尽きても残る
+	Hearth *Hearth `json:"hearth,omitempty"`
 
 	HeatSource *HeatSource `json:"heatSource,omitempty"`
 

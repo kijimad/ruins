@@ -69,6 +69,7 @@ var Registry = []Def{
 	{Field: "TileEnvironment"}, // タイルの環境属性。囲われ・水・植生・雪の解けやすさ
 	{Field: "HeatSource"},      // 近接するキャラの低体温を回復する熱源の設定を保持する
 	{Field: "Burning"},         // 燃えている状態と残りの燃焼ターン数を保持する。暖房のゲートを兼ねる
+	{Field: "Hearth"},          // 火を入れる炉の燃焼効率を保持する
 
 	// stage ================
 	{Field: "StageBound"},       // 束縛先ステージを保持する。往復するステージの同定に使う

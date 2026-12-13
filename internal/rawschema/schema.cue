@@ -655,6 +655,9 @@ import (
 	wallChance!: #Chance
 }
 
+// 燃焼効率。百分率で、100 が等倍
+#BurnEfficiency: int & >=1 & <=1000
+
 // 崩れた建物の矩形を部屋として置く最初の段
 #BuildingStart: {
 	id!:             #EntityID
@@ -1047,6 +1050,11 @@ import (
 
 // 回復量の計算方式
 #HealingValueType: "PERCENTAGE" | "ABSOLUTE" | "NUMERAL"
+
+// 炉。燃焼効率は百分率で、地面直の火より高いほど同じ燃料で長く燃える
+#Hearth: {
+	efficiency!: #BurnEfficiency
+}
 
 // 材質のkgあたり燃焼熱量。0 なら不燃で燃料にならない
 #HeatPerKg: int & >=0 & <=10000
@@ -1527,10 +1535,12 @@ import (
 	seeThrough!: bool
 
 	// 耐久。省略した prop は殴れない
-	hp?:              #HitPoints
-	lightSource?:     #LightSource
-	heatSource?:      #HeatSource
-	bedding?:         #Bedding
+	hp?:          #HitPoints
+	lightSource?: #LightSource
+	heatSource?:  #HeatSource
+	bedding?:     #Bedding
+	// 燃料をくべて火を入れる炉。燃えている間だけ熱源と灯りが効き、燃え尽きても残る
+	hearth?:          #Hearth
 	door?:            #DoorRaw
 	enemySpawner?:    #EnemySpawnerRaw
 	warpNextTrigger?: #WarpNextTriggerRaw

@@ -341,3 +341,29 @@ func TestRefillMenuState_すべての行が選べなくても詳細はカーソ�
 	require.NoError(t, err)
 	assert.Equal(t, es.TransNone, tr.Type)
 }
+
+func TestFireFuelSink_火の入っていない炉は最初にくべた燃料で火が入る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	torch, ok := query.FireStarterOf(world, player)
+	require.True(t, ok)
+	world.Components.Charge.Get(torch).Current = 600
+	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
+	require.NoError(t, err)
+	first, err := lifecycle.SpawnBackpackItem(world, "firewood", 1)
+	require.NoError(t, err)
+	second, err := lifecycle.SpawnBackpackItem(world, "firewood", 1)
+	require.NoError(t, err)
+	sink := FireFuelSink(hearth)
+	perLog := query.FuelBurnTurns(world, hearth, first)
+
+	assert.Equal(t, "Not lit", sink.title(world))
+	require.NoError(t, sink.feed(world, first))
+	assert.Equal(t, perLog, world.Components.Burning.Get(hearth).Remaining)
+	assert.Equal(t, 570, world.Components.Charge.Get(torch).Current, "火を入れた1本目だけ火種を使う")
+	require.NoError(t, sink.feed(world, second))
+	assert.Equal(t, 2*perLog, world.Components.Burning.Get(hearth).Remaining)
+	assert.Equal(t, 570, world.Components.Charge.Get(torch).Current, "燃えている炉へ足す2本目では火種を使わない")
+}
