@@ -827,13 +827,13 @@
 				
 				<option value="file385">github.com/kijimaD/ruins/internal/world/gameaction/charge.go (100.0%)</option>
 				
-				<option value="file386">github.com/kijimaD/ruins/internal/world/gameaction/craft.go (91.2%)</option>
+				<option value="file386">github.com/kijimaD/ruins/internal/world/gameaction/craft.go (93.0%)</option>
 				
 				<option value="file387">github.com/kijimaD/ruins/internal/world/gameaction/damage.go (100.0%)</option>
 				
-				<option value="file388">github.com/kijimaD/ruins/internal/world/gameaction/illness.go (93.3%)</option>
+				<option value="file388">github.com/kijimaD/ruins/internal/world/gameaction/illness.go (100.0%)</option>
 				
-				<option value="file389">github.com/kijimaD/ruins/internal/world/gameaction/profession.go (96.3%)</option>
+				<option value="file389">github.com/kijimaD/ruins/internal/world/gameaction/profession.go (100.0%)</option>
 				
 				<option value="file390">github.com/kijimaD/ruins/internal/world/gameaction/shop.go (79.2%)</option>
 				
@@ -63199,7 +63199,7 @@ func CanCraft(world w.World, name string) (bool, error) {
 </span>                }
                 <span class="cov8" title="1">count := query.GetEntityCount(world, entity)
                 if count &lt; craftConsumedAmount(craftCostPct, recipeInput.Amount) </span>{
-                        <span class="cov0" title="0">return false, nil
+                        <span class="cov8" title="1">return false, nil
 </span>                }
         }
 
@@ -63439,7 +63439,7 @@ func ContractIllness(world w.World, entity ecs.Entity, ct gc.ConditionType) bool
                 Severity: gc.TimerToSeverity(illnessOnsetTimer),
         })
         if !world.Components.StatsChanged.Has(entity) </span>{
-                <span class="cov0" title="0">world.Components.StatsChanged.Add(entity, &amp;gc.StatsChanged{})
+                <span class="cov8" title="1">world.Components.StatsChanged.Add(entity, &amp;gc.StatsChanged{})
 </span>        }
         <span class="cov8" title="1">if world.Components.Player.Has(entity) </span>{
                 <span class="cov8" title="1">name := query.ConditionName(world, ct)
@@ -63478,7 +63478,7 @@ var (
 func ApplyProfession(world w.World, player ecs.Entity, prof rawschema.Profession) error {
         // 職業IDを保持する。再適用時は既存を更新する
         <span class="cov8" title="1">if err := gc.Upsert(world.ECS, world.Components.Profession, player, &amp;gc.Profession{ID: prof.Id}); err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov8" title="1">return err
 </span>        }
 
         // 職業の属性値で上書き
