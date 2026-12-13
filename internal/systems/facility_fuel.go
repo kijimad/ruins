@@ -47,11 +47,8 @@ func (sys *FacilityFuelSystem) Update(world w.World) error {
 		default:
 			msg = query.T(world, "%s went out because the cube is out of fuel.", name)
 		}
-		world.Components.FacilitySwitch.Get(facility).On = false
+		lifecycle.SwitchOffFacility(world, facility)
 		gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
-		if world.Components.LightSource.Has(facility) {
-			query.GetVisionState(world).RequestUpdate()
-		}
 	}
 	return nil
 }

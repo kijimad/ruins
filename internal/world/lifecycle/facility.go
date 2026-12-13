@@ -67,10 +67,7 @@ func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error
 		return ErrFacilityNotEmpty
 	}
 	// 持ち物の中で照らしたり、燃料を引く先の無いまま点いたりしないよう消す
-	requestVisionIfLit(world, facility)
-	if world.Components.FacilitySwitch.Has(facility) {
-		world.Components.FacilitySwitch.Get(facility).On = false
-	}
+	SwitchOffFacility(world, facility)
 	ensureRemoved(world.Components.Prop, facility)
 	EnsureMarker(world, world.Components.Item, facility, &gc.Item{})
 	query.InvalidateSpatialIndex(world)
@@ -97,6 +94,15 @@ func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord con
 	requestVisionIfLit(world, facility)
 	query.InvalidateSpatialIndex(world)
 	return nil
+}
+
+// SwitchOffFacility は設備のスイッチを消す。点いていた灯りなら視界を計算し直させる。設備のスイッチを持たなければ何もしない
+func SwitchOffFacility(world w.World, facility ecs.Entity) {
+	if !world.Components.FacilitySwitch.Has(facility) {
+		return
+	}
+	requestVisionIfLit(world, facility)
+	world.Components.FacilitySwitch.Get(facility).On = false
 }
 
 // requestVisionIfLit は点いている灯りの設備を動かすときに視界を計算し直させる。視界はプレイヤーが動くまで前の灯りのまま残るため
