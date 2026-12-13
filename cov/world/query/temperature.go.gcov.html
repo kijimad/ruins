@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
-            <td class="headerCovTableEntry">145</td>
-            <td class="headerCovTableEntry">145</td>
+            <td class="headerCovTableEntry">147</td>
+            <td class="headerCovTableEntry">147</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-13 04:34:14</td>
+            <td class="headerValue">2026-12-13 04:36:30</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -402,7 +402,7 @@
 <span id="L340"><span class="lineNum">     340</span>              : }</span>
 <span id="L341"><span class="lineNum">     341</span>              : </span>
 <span id="L342"><span class="lineNum">     342</span>              : // HeatSourceWarmthAt はタイル座標に届く全熱源の暖かさ合計を返す。暖かさは1分に上げる体温の量。</span>
-<span id="L343"><span class="lineNum">     343</span>              : // 各熱源は半径内で距離によらず一律に効き、半径外は効かない。複数の熱源は加算する。</span>
+<span id="L343"><span class="lineNum">     343</span>              : // 各熱源は半径内で距離によらず一律に効き、半径外は効かない。複数の熱源は加算する。スイッチを持つ熱源はオンの間だけ効く。</span>
 <span id="L344"><span class="lineNum">     344</span>              : func HeatSourceWarmthAt(world w.World, x, y consts.Tile) float64 {</span>
 <span id="L345"><span class="lineNum">     345</span> <span class="tlaGNC">           1 :         at := consts.Coord[consts.Tile]{X: x, Y: y}</span></span>
 <span id="L346"><span class="lineNum">     346</span> <span class="tlaGNC">           1 :         var warmth float64</span></span>
@@ -410,14 +410,17 @@
 <span id="L348"><span class="lineNum">     348</span> <span class="tlaGNC">           1 :         defer heatQuery.Close()</span></span>
 <span id="L349"><span class="lineNum">     349</span> <span class="tlaGNC">           1 :         for heatQuery.Next() {</span></span>
 <span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">           1 :                 entity := heatQuery.Entity()</span></span>
-<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">           1 :                 src := world.Components.HeatSource.Get(entity)</span></span>
-<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">           1 :                 grid := world.Components.GridElement.Get(entity)</span></span>
-<span id="L353"><span class="lineNum">     353</span> <span class="tlaGNC">           1 :                 if geometry.ChebyshevDistance(at, grid.Coord) &lt;= int(src.Radius) {</span></span>
-<span id="L354"><span class="lineNum">     354</span> <span class="tlaGNC">           1 :                         warmth += src.Warmth</span></span>
-<span id="L355"><span class="lineNum">     355</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L356"><span class="lineNum">     356</span>              :         }</span>
-<span id="L357"><span class="lineNum">     357</span> <span class="tlaGNC">           1 :         return warmth</span></span>
-<span id="L358"><span class="lineNum">     358</span>              : }</span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">           1 :                 if IsSwitchedOff(world, entity) {</span></span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L353"><span class="lineNum">     353</span>              :                 }</span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaGNC">           1 :                 src := world.Components.HeatSource.Get(entity)</span></span>
+<span id="L355"><span class="lineNum">     355</span> <span class="tlaGNC">           1 :                 grid := world.Components.GridElement.Get(entity)</span></span>
+<span id="L356"><span class="lineNum">     356</span> <span class="tlaGNC">           1 :                 if geometry.ChebyshevDistance(at, grid.Coord) &lt;= int(src.Radius) {</span></span>
+<span id="L357"><span class="lineNum">     357</span> <span class="tlaGNC">           1 :                         warmth += src.Warmth</span></span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L359"><span class="lineNum">     359</span>              :         }</span>
+<span id="L360"><span class="lineNum">     360</span> <span class="tlaGNC">           1 :         return warmth</span></span>
+<span id="L361"><span class="lineNum">     361</span>              : }</span>
         </pre>
               </td>
             </tr>
