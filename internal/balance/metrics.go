@@ -51,7 +51,8 @@ type DayMetric struct {
 }
 
 // DifficultyCurve は 1..days 日目の序盤戦闘難易度を返す。dangerLevel(day) から敵テーブルの該当帯を重みで期待し、
-// 期待撃破ターンと比を評価する。静的下限で見る。スキル込みは DifficultyCurveWithSkill。乱数なし。
+// 期待撃破ターンと比を評価する。日ごとに1行を返し、長さは days になる。静的下限で見る。スキル込みは DifficultyCurveWithSkill。
+// 乱数なし。
 func DifficultyCurve(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableName string, days int) ([]DayMetric, error) {
 	return DifficultyCurveWithSkill(master, player, playerWeapon, enemyTableName, days, consts.PercentBase)
 }
