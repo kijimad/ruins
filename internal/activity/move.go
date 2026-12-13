@@ -155,8 +155,8 @@ func (mb *MoveBehavior) performMove(comp *gc.Activity, actor ecs.Entity, world w
 	return nil
 }
 
-// slowPassCost はゲームログで知らせる足しの移動コストの下限。カーペットのような小さいコストまで出すと毎歩出てログが埋まる
-const slowPassCost = 50
+// minSlowPassCost はゲームログで知らせる足しの移動コストの下限。カーペットのような小さいコストまで出すと毎歩出てログが埋まる
+const minSlowPassCost = 50
 
 // logSlowPass は to のマスで手間取る物をゲームログに出す。from に同じ種別の物があれば続けて渡っているので出さない
 func logSlowPass(world w.World, from, to consts.Coord[consts.Tile]) {
@@ -172,7 +172,7 @@ func logSlowPass(world w.World, from, to consts.Coord[consts.Tile]) {
 		Log()
 }
 
-// slowObstacle は c のマスで足しの移動コストが slowPassCost 以上の物のうち、一番コストの大きい物を返す。
+// slowObstacle は c のマスで足しの移動コストが minSlowPassCost 以上の物のうち、一番コストの大きい物を返す。
 // 同じコストなら id の順で選び、引くたびに同じ物を返す
 func slowObstacle(world w.World, c consts.Coord[consts.Tile]) (ecs.Entity, bool) {
 	var found ecs.Entity
@@ -182,7 +182,7 @@ func slowObstacle(world w.World, c consts.Coord[consts.Tile]) (ecs.Entity, bool)
 			continue
 		}
 		p := world.Components.Passage.Get(e)
-		if !p.Passable || p.Cost < slowPassCost {
+		if !p.Passable || p.Cost < minSlowPassCost {
 			continue
 		}
 		if p.Cost > most || (p.Cost == most && cmp.Less(query.GetEntityID(e, world), query.GetEntityID(found, world))) {
