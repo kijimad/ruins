@@ -724,3 +724,15 @@ func TestLightHearth_火種が無ければ火を入れない(t *testing.T) {
 	assert.False(t, world.Components.Burning.Has(hearth))
 	assert.True(t, world.ECS.Alive(fuel))
 }
+
+func TestExecuteInteraction_Ignite_火種が無ければ炉の給油メニューを開かない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player := world.ECS.NewEntity()
+	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
+	require.NoError(t, err)
+
+	_, err = ExecuteInteraction(player, hearth, gc.InteractionIgnite, world)
+	require.ErrorIs(t, err, errNoFireStarter)
+	assert.Nil(t, lifecycle.ConsumeStateChange(world))
+}

@@ -144,17 +144,29 @@ func TestBurnEfficiency_炉は炉の効率を使い地面直の火は定数を�
 
 func TestIsUnlitHearth_炉の熱と灯りは火の入っている間だけ効く(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	hearth, err := lifecycle.SpawnProp(world, "fireplace", 3, 3)
-	require.NoError(t, err)
-	player := world.ECS.NewEntity()
+	tests := []struct {
+		id     string
+		warmth float64
+	}{
+		{id: "fireplace", warmth: 1.0},
+		{id: "brazier", warmth: 0.6},
+	}
+	for _, tt := range tests {
+		t.Run(tt.id, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			hearth, err := lifecycle.SpawnProp(world, tt.id, 3, 3)
+			require.NoError(t, err)
+			player := world.ECS.NewEntity()
 
-	assert.True(t, query.IsUnlitHearth(world, hearth))
-	assert.Zero(t, query.HeatSourceWarmthAt(world, 4, 3))
-	assert.False(t, query.LightLit(world, player, hearth))
+			assert.True(t, query.IsUnlitHearth(world, hearth))
+			assert.Zero(t, query.HeatSourceWarmthAt(world, 4, 3))
+			assert.False(t, query.LightLit(world, player, hearth))
 
-	world.Components.Burning.Add(hearth, &gc.Burning{Remaining: 5})
-	assert.False(t, query.IsUnlitHearth(world, hearth))
-	assert.InDelta(t, 1.0, query.HeatSourceWarmthAt(world, 4, 3), 1e-9)
-	assert.True(t, query.LightLit(world, player, hearth))
+			world.Components.Burning.Add(hearth, &gc.Burning{Remaining: 5})
+			assert.False(t, query.IsUnlitHearth(world, hearth))
+			assert.InDelta(t, tt.warmth, query.HeatSourceWarmthAt(world, 4, 3), 1e-9)
+			assert.True(t, query.LightLit(world, player, hearth))
+		})
+	}
 }

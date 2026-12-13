@@ -4,9 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/kijimaD/ruins/internal/activity"
-
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/kijimaD/ruins/internal/activity"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/gamelog"

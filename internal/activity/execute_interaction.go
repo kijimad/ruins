@@ -148,15 +148,15 @@ func executeItem(actor ecs.Entity, target ecs.Entity, world w.World) (*ActionRes
 // 足元でなく隣接タイルに火が立つのは、足元だと自分が燃えるため。使った火種が残量を持てば減らす。
 // target が炉なら、炉へくべる燃料を選ぶメニューを開く。火は最初にくべた燃料で LightHearth が入れる
 func executeIgnite(actor, target ecs.Entity, world w.World) (*ActionResult, error) {
+	starter, ok := query.FireStarterOf(world, actor)
+	if !ok {
+		return nil, errNoFireStarter
+	}
 	if world.Components.Hearth.Has(target) {
 		return executeFeedFuel(target, world)
 	}
 	if !world.Components.GridElement.Has(target) {
 		return nil, errIgniteNoPosition
-	}
-	starter, ok := query.FireStarterOf(world, actor)
-	if !ok {
-		return nil, errNoFireStarter
 	}
 	coord := world.Components.GridElement.Get(target).Coord
 
