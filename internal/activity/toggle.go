@@ -55,7 +55,7 @@ func (tb *ToggleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.
 			return fmt.Errorf("facility is not installed on a cube body")
 		}
 	default:
-		return fmt.Errorf("item has no switch")
+		return fmt.Errorf("target has no item or facility switch")
 	}
 	return nil
 }
@@ -76,7 +76,7 @@ func (tb *ToggleBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 	}
 	on := switchOn(world, p.Target)
 	if on == nil {
-		return fmt.Errorf("item has no switch")
+		return fmt.Errorf("target has no item or facility switch")
 	}
 	*on = !*on
 

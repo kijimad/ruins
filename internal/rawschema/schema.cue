@@ -1166,6 +1166,12 @@ import (
 		fireAbsent:  true & fire == _|_  @rawgen(-)
 	}
 
+	// 装着する物は車体に装着して働くので、持ち物の点け消しも携行光源も持たない
+	if deployable != _|_ {
+		switchAbsent:      true & switch == _|_      @rawgen(-)
+		lightSourceAbsent: true & lightSource == _|_ @rawgen(-)
+	}
+
 	// 脱出の装置。使うとクリアになる
 	escapeDevice?: #EscapeDevice
 

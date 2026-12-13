@@ -344,3 +344,35 @@ func TestCubeTileMenu_空きマスでは設備を置くか枠を外すかを選�
 		{query.T(world, "Place facility"), query.T(world, "Close")},
 	}, [][]string{removable, bridge}, "外しても車体がつながるマスは外せ、外すと車体が分かれるマスは外せない")
 }
+
+func TestCubeFacilityCellMenu_中身の残る収納は外さずログに出す(t *testing.T) {
+	t.Parallel()
+	world, _, cube := parkedFacilityState(t)
+	storage, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	coord := world.Components.GridElement.Get(cube).Add(consts.Coord[consts.Tile]{X: -1, Y: 1})
+	_, err = lifecycle.PlaceFacility(world, cube, storage, coord)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnStorageItem(world, "stone", 1, storage)
+	require.NoError(t, err)
+	st, err := newCubeFacilityCellMenuState(storage)()
+	require.NoError(t, err)
+	menu, ok := st.(*ChoiceMenuState)
+	require.True(t, ok)
+	_, choices := menu.provide(world)
+
+	var removed bool
+	for _, c := range choices {
+		if c.Label == query.T(world, "Remove facility") {
+			_, err := c.Run(world)
+			require.NoError(t, err)
+			removed = true
+		}
+	}
+	require.True(t, removed)
+
+	assert.True(t, world.Components.Prop.Has(storage), "置物のまま残る")
+	entries := query.GetGameLog(world).GetRecentEntries(1)
+	require.Len(t, entries, 1)
+	assert.Equal(t, query.T(world, "Cannot remove: empty its contents first."), entries[0].Text())
+}

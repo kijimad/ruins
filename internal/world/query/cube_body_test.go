@@ -206,3 +206,28 @@ func TestCanAddFrame_落ちている物のあるマスには置けない(t *test
 		query.CanAddFrame(world, cube, at(11, 12)),
 	}, "物のあるマスは置けず、隣の空いたマスは置ける")
 }
+
+func TestIsInstalledFacility(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	cube := spawnTestCube(t, world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	installed, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.PlaceFacility(world, cube, installed, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	require.NoError(t, err)
+	carried, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
+	require.NoError(t, err)
+	dropped, err := lifecycle.SpawnFieldItem(world, "deployable_lamp", 9, 12, 1)
+	require.NoError(t, err)
+	outside, err := lifecycle.SpawnProp(world, "lantern", 30, 30)
+	require.NoError(t, err)
+
+	assert.Equal(t, []bool{true, false, false, false}, []bool{
+		query.IsInstalledFacility(world, installed),
+		query.IsInstalledFacility(world, carried),
+		query.IsInstalledFacility(world, dropped),
+		query.IsInstalledFacility(world, outside),
+	}, "装着した設備、持ち物、車体のマスに落ちたアイテム、車体の外の置物")
+}
