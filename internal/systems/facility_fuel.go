@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -12,7 +13,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// FacilityFuelSystem は点けている車体の設備ごとに、載せたキューブの燃料を1ターン分使う。足りなければ消す
+// FacilityFuelSystem は点けている車体の設備ごとに、載せたキューブの燃料を1分ごとに使う。足りなければ消す
 type FacilityFuelSystem struct{}
 
 // String はシステム名を返す
@@ -20,9 +21,12 @@ func (sys *FacilityFuelSystem) String() string {
 	return "FacilityFuelSystem"
 }
 
-// Update は点けている設備を集めてから燃料を使う。キューブを引くのに別のクエリを回すので走査の外で使う。
+// Update は分の切れ目のターンにだけ、点けている設備を集めてから燃料を使う。キューブを引くのに別のクエリを回すので走査の外で使う。
 // 燃料が足りないときに消える設備がクエリの順で変わらないよう、エンティティの ID の順に使う
 func (sys *FacilityFuelSystem) Update(world w.World) error {
+	if query.GetGameTime(world).TotalTurns%consts.Minute != 0 {
+		return nil
+	}
 	var on []ecs.Entity
 	q := query.ActiveFilter3[gc.FacilityFuel, gc.GridElement, gc.Prop](world).Query()
 	for q.Next() {
@@ -38,7 +42,7 @@ func (sys *FacilityFuelSystem) Update(world w.World) error {
 		switch {
 		case !ok:
 			msg = query.T(world, "%s went out because it is off the cube body.", name)
-		case lifecycle.ConsumeCubeFuel(world, cube, world.Components.FacilityFuel.Get(facility).PerTurn):
+		case lifecycle.ConsumeCubeFuel(world, cube, world.Components.FacilityFuel.Get(facility).PerMinute):
 			continue
 		default:
 			msg = query.T(world, "%s went out because the cube is out of fuel.", name)

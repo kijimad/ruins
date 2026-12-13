@@ -104,5 +104,5 @@ func TestSaveWorld_点けた車体の設備の燃料の量とスイッチをロ�
 		require.True(t, sw.On)
 		got = append(got, *fuel)
 	}
-	assert.Equal(t, []gc.FacilityFuel{{PerTurn: 3}}, got)
+	assert.Equal(t, []gc.FacilityFuel{{PerMinute: 3}}, got)
 }

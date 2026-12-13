@@ -18126,7 +18126,7 @@
   value = 70
   weight = "3 kg"
   [items.deployable]
-    fuelPerTurn = 1
+    fuelPerMinute = 1
     [items.deployable.lightSource]
       color = "white"
       radius = 4
@@ -18141,7 +18141,7 @@
   value = 100
   weight = "7 kg"
   [items.deployable]
-    fuelPerTurn = 3
+    fuelPerMinute = 3
     [items.deployable.heatSource]
       radius = 2
       warmth = 0.5

@@ -429,8 +429,8 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 		entitySpec.CubeControls = &gc.CubeControls{}
 		entitySpec.Interactable.Interactions = append(entitySpec.Interactable.Interactions, gc.InteractionOpenCubeMenu)
 	}
-	if dep.FuelPerTurn != nil {
-		entitySpec.FacilityFuel = &gc.FacilityFuel{PerTurn: consts.Heat(*dep.FuelPerTurn)}
+	if dep.FuelPerMinute != nil {
+		entitySpec.FacilityFuel = &gc.FacilityFuel{PerMinute: consts.Heat(*dep.FuelPerMinute)}
 		entitySpec.FacilitySwitch = &gc.FacilitySwitch{}
 	}
 	if dep.LightSource != nil {

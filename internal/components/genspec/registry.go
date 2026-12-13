@@ -58,7 +58,7 @@ var Registry = []Def{
 	{Field: "EnemySpawner"},    // 敵を足し続ける置物の、巣の範囲と次に足す時と次の襲撃の時を保持する
 	{Field: "Deployed"},        // キューブが停めてあることを示す。無いキューブは運転している。保存する
 	{Field: "CubeControls"},    // 操縦盤の設備に付く
-	{Field: "FacilityFuel"},    // 点けている間キューブの燃料を使う設備の1ターンの量を保持する
+	{Field: "FacilityFuel"},    // 点けている間キューブの燃料を使う設備の1分の量を保持する
 	{Field: "FacilitySwitch"},  // 車体の設備の点け消しの状態
 	{Field: "CubeFrame"},       // 車体の枠の置物に付く
 	{Field: "LightSource"},     // 光源であることを表す

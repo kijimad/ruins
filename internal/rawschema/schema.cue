@@ -226,15 +226,15 @@ import (
 	cubeControls?: #CubeControls
 	// 車体の枠。置いたマスが車体になる
 	frame?: #CubeFrame
-	// 点けている間、1ターンごとに載せたキューブから使う燃料。書くと点け消しできる設備になる
-	fuelPerTurn?: #FuelPerTurn
+	// 点けている間、1分ごとに載せたキューブから使う燃料。書くと点け消しできる設備になる
+	fuelPerMinute?: #FuelPerMinute
 	// 点けている間に照らす
 	lightSource?: #LightSource
 	// 点けている間に暖める
 	heatSource?: #HeatSource
 	// 照らすか暖める設備は、点け消しと燃料を持つ
 	if lightSource != _|_ || heatSource != _|_ {
-		fuelPerTurn!: _ @rawgen(-)
+		fuelPerMinute!: _ @rawgen(-)
 	}
 }
 
@@ -586,8 +586,8 @@ import (
 	}
 }
 
-// 点けている設備が1ターンに使う燃料
-#FuelPerTurn: int & >=1
+// 点けている設備が1分に使う燃料
+#FuelPerMinute: int & >=1
 
 // 燃料の種別。灯りが受ける種別と燃料の種別を、この表の id で引き合わせる
 #FuelKind: {

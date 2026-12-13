@@ -66,6 +66,38 @@ func TestHeatSourceWarmthAt_車体の暖房は点けている間だけ暖める(
 	assert.Equal(t, 0.5, query.HeatSourceWarmthAt(world, 9, 12), "点けると半径2の内を暖める")
 }
 
+func TestFacilityFuelSystem_分の切れ目のターンにだけ燃料を使う(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		turn consts.Turn
+		want int
+	}{
+		{"分の切れ目のターンは使う", consts.Minute, 97},
+		{"分の途中のターンは使わない", consts.Minute + 1, 100},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			require.NoError(t, err)
+			cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+			require.NoError(t, err)
+			heater, err := lifecycle.SpawnBackpackItem(world, "deployable_heater", 1)
+			require.NoError(t, err)
+			_, err = lifecycle.PlaceFacility(world, cube, heater, consts.Coord[consts.Tile]{X: 9, Y: 11})
+			require.NoError(t, err)
+			world.Components.FacilitySwitch.Get(heater).On = true
+			world.Components.Charge.Get(cube).Current = 100
+			query.GetGameTime(world).TotalTurns = tt.turn
+
+			require.NoError(t, (&FacilityFuelSystem{}).Update(world))
+			assert.Equal(t, tt.want, world.Components.Charge.Get(cube).Current)
+		})
+	}
+}
+
 func TestRunTurnEndSystems_登録したFacilityFuelSystemが点けた設備の燃料を使う(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())

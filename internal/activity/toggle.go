@@ -19,7 +19,7 @@ type ToggleBehavior struct{}
 func (tb *ToggleBehavior) Info() Info {
 	return Info{
 		Name:            "Toggle",
-		Description:     "Switch an item on or off",
+		Description:     "Switch an item or a facility on or off",
 		Interruptible:   false,
 		Resumable:       false,
 		ActionPointCost: consts.MinorActionCost,
