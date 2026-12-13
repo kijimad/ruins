@@ -23360,7 +23360,7 @@
     warmth = 0.75
   [props.lightSource]
     color = "orange4"
-    radius = 5
+    radius = 4
   [props.spriteRender]
     depth = "floor"
     spriteKey = "hearth"
@@ -24821,8 +24821,8 @@
   [props.energyStore]
     kind = "heat"
   [props.heatSource]
-    radius = 3
-    warmth = 1.0
+    radius = 2
+    warmth = 0.75
   [props.lightSource]
     color = "orange4"
     radius = 4
@@ -25472,7 +25472,7 @@
     kind = "heat"
   [props.heatSource]
     radius = 2
-    warmth = 0.6
+    warmth = 0.75
   [props.lightSource]
     color = "orange4"
     radius = 4

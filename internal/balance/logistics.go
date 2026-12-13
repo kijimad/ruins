@@ -17,7 +17,7 @@ func DriveRangeTiles(fuel consts.Heat, load consts.Milligram) float64 {
 	return float64(fuel) / float64(cost)
 }
 
-// hearthPerMinute は炉が毎分使う熱量。炉はどれも同じ速さで燃え、違いは熱と灯りの強さにまとめる
+// hearthPerMinute は炉が毎分使う熱量。炉はどれも同じ速さ・熱・灯りで、違いは絵と置かれる場所だけにする
 const hearthPerMinute = 1
 
 // FuelBurnTurns は material を weightKg だけ炉に入れたとき増える燃焼ターン数を返す。熱量を炉の速さで割る。
