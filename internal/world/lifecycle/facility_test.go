@@ -324,21 +324,18 @@ func TestFacility_枠は設備として置くことも移すことも戻すこ�
 	require.ErrorIs(t, removeErr, ErrFrameNotFacility)
 }
 
-func TestPlaceFacility_燃料を使う設備は置くと消えたスイッチを持ち外すと手放す(t *testing.T) {
+func TestPlaceFacility_燃料を使う設備は持ち物の間も設備のスイッチを持つ(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
-	player, err := query.GetPlayerEntity(world)
-	require.NoError(t, err)
 	lamp, err := SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	carried := world.Components.Switch.Has(lamp)
+	carried := []any{world.Components.ItemSwitch.Has(lamp), *world.Components.FacilitySwitch.Get(lamp)}
 
 	_, err = PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
-	placed := *world.Components.Switch.Get(lamp)
-	require.NoError(t, RemoveFacility(world, lamp, player))
 
-	assert.Equal(t, []any{false, gc.Switch{On: false}, false}, []any{carried, placed, world.Components.Switch.Has(lamp)})
+	assert.Equal(t, []any{false, gc.FacilitySwitch{On: false}}, carried)
+	assert.Equal(t, gc.FacilitySwitch{On: false}, *world.Components.FacilitySwitch.Get(lamp))
 }
 
 func TestRemoveFacility_点けた設備は消して戻す(t *testing.T) {
@@ -350,7 +347,7 @@ func TestRemoveFacility_点けた設備は消して戻す(t *testing.T) {
 	require.NoError(t, err)
 	_, err = PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
-	world.Components.Switch.Get(lamp).On = true
+	world.Components.FacilitySwitch.Get(lamp).On = true
 
 	query.GetVisionState(world).ConsumePendingUpdate()
 
@@ -366,7 +363,7 @@ func TestMoveFacility_点けた灯りを移すと視界を計算し直す(t *tes
 	require.NoError(t, err)
 	_, err = PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
-	world.Components.Switch.Get(lamp).On = true
+	world.Components.FacilitySwitch.Get(lamp).On = true
 	query.GetVisionState(world).ConsumePendingUpdate()
 
 	require.NoError(t, MoveFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 8, Y: 12}))

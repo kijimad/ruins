@@ -251,7 +251,7 @@ func TestCubeFacilityCellMenu_スイッチを持つ設備だけ点け消しを�
 
 	storageLabels := labels(storage)
 	off := labels(lamp)
-	world.Components.Switch.Get(lamp).On = true
+	world.Components.FacilitySwitch.Get(lamp).On = true
 	on := labels(lamp)
 
 	assert.Equal(t, [][]string{

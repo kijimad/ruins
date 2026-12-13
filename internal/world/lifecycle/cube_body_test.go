@@ -185,7 +185,7 @@ func TestTurnCube_点けた灯りを載せて向き直ると視界を計算し�
 			require.NoError(t, err)
 			_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
 			require.NoError(t, err)
-			world.Components.Switch.Get(lamp).On = tt.on
+			world.Components.FacilitySwitch.Get(lamp).On = tt.on
 			query.GetVisionState(world).ConsumePendingUpdate()
 
 			lifecycle.TurnCube(world, cube, consts.Coord[consts.Tile]{X: 1})

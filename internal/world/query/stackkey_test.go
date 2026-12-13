@@ -396,7 +396,7 @@ func TestSameStack_スイッチ(t *testing.T) {
 	newLamp := func(world w.World, on bool) ecs.Entity {
 		e := world.ECS.NewEntity()
 		world.Components.RawID.Add(e, &gc.RawID{ID: "hand_lantern"})
-		world.Components.Switch.Add(e, &gc.Switch{On: on})
+		world.Components.ItemSwitch.Add(e, &gc.ItemSwitch{On: on})
 		return e
 	}
 

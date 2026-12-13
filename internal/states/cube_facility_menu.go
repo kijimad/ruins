@@ -197,7 +197,7 @@ func newCubeFacilityCellMenuState(facility ecs.Entity) es.StateFactory[w.World] 
 	return func() (es.State[w.World], error) {
 		return NewChoiceMenu(func(world w.World) (string, []Choice) {
 			var choices []Choice
-			if world.Components.Switch.Has(facility) {
+			if world.Components.FacilitySwitch.Has(facility) {
 				label := query.T(world, "Switch on")
 				if query.IsSwitchedOn(world, facility) {
 					label = query.T(world, "Switch off")

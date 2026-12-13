@@ -39,19 +39,25 @@ func NewToggleActivity(target ecs.Entity) *gc.Activity {
 	return comp
 }
 
-// Validate は点け消しする物がスイッチを持ち、actor が持っているか車体に装着してあることを確かめる
+// Validate は持ち物のスイッチなら actor が持っていることを、設備のスイッチなら車体に装着してあることを確かめる
 func (tb *ToggleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.World) error {
 	p, ok := comp.Params.(*gc.ConsumeParams)
 	if !ok {
 		return ErrParamsTypeMismatch
 	}
-	if !world.Components.Switch.Has(p.Target) {
+	switch {
+	case world.Components.ItemSwitch.Has(p.Target):
+		if !query.CarriedBy(world, p.Target, actor) {
+			return fmt.Errorf("item is not carried")
+		}
+	case world.Components.FacilitySwitch.Has(p.Target):
+		if !query.IsInstalledFacility(world, p.Target) {
+			return fmt.Errorf("facility is not installed on a cube body")
+		}
+	default:
 		return fmt.Errorf("item has no switch")
 	}
-	if query.CarriedBy(world, p.Target, actor) || query.IsInstalledFacility(world, p.Target) {
-		return nil
-	}
-	return fmt.Errorf("item is neither carried nor installed on a cube body")
+	return nil
 }
 
 // Start はBehaviorの実装
@@ -68,17 +74,17 @@ func (tb *ToggleBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 	if !ok {
 		return ErrParamsTypeMismatch
 	}
-	sw := world.Components.Switch.Get(p.Target)
-	sw.On = !sw.On
+	on := switchOn(world, p.Target)
+	*on = !*on
 
 	name := gamelog.Tag("item", query.GetEntityName(p.Target, world))
 	text := query.T(world, "You switched off %s.", name)
-	if sw.On {
+	if *on {
 		text = query.T(world, "You switched on %s.", name)
 	}
 	gamelog.New(query.GetGameLog(world)).Markup(text).Log()
 	// 尽きた物はオンでも働かない。補充すればそのまま働くので、点けることは許して理由だけ知らせる
-	if sw.On && world.Components.Charge.Has(p.Target) && world.Components.Charge.Get(p.Target).Current <= 0 {
+	if *on && world.Components.Charge.Has(p.Target) && world.Components.Charge.Get(p.Target).Current <= 0 {
 		gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "%s has no fuel.", name)).Log()
 	}
 
@@ -86,6 +92,14 @@ func (tb *ToggleBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 	query.GetVisionState(world).RequestUpdate()
 	Complete(comp)
 	return nil
+}
+
+// switchOn は target の持ち物か設備のスイッチのオンかオフかを指す。どちらかを持つことは Validate が確かめている
+func switchOn(world w.World, target ecs.Entity) *bool {
+	if world.Components.ItemSwitch.Has(target) {
+		return &world.Components.ItemSwitch.Get(target).On
+	}
+	return &world.Components.FacilitySwitch.Get(target).On
 }
 
 // Finish はBehaviorの実装

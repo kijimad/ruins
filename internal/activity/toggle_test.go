@@ -17,18 +17,18 @@ func TestToggleBehavior_持っている物のスイッチを点け消しする(t
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
 	lamp := world.ECS.NewEntity()
-	world.Components.Switch.Add(lamp, &gc.Switch{})
+	world.Components.ItemSwitch.Add(lamp, &gc.ItemSwitch{})
 	world.Components.LocationInBackpack.Add(lamp, &gc.LocationInBackpack{Owner: actor})
 
 	_, err := Execute(NewToggleActivity(lamp), actor, world)
 	require.NoError(t, err)
-	assert.True(t, world.Components.Switch.Get(lamp).On, "1回目で点く")
+	assert.True(t, world.Components.ItemSwitch.Get(lamp).On, "1回目で点く")
 	assert.True(t, world.Components.StatsChanged.Has(actor), "持ち主の灯りを写し直させる")
 	assert.True(t, query.GetVisionState(world).ConsumePendingUpdate(), "視界を計算し直させる")
 
 	_, err = Execute(NewToggleActivity(lamp), actor, world)
 	require.NoError(t, err)
-	assert.False(t, world.Components.Switch.Get(lamp).On, "2回目で消える")
+	assert.False(t, world.Components.ItemSwitch.Get(lamp).On, "2回目で消える")
 }
 
 func TestToggleBehavior_Validate(t *testing.T) {
@@ -38,7 +38,7 @@ func TestToggleBehavior_Validate(t *testing.T) {
 	noSwitch := world.ECS.NewEntity()
 	world.Components.LocationInBackpack.Add(noSwitch, &gc.LocationInBackpack{Owner: actor})
 	others := world.ECS.NewEntity()
-	world.Components.Switch.Add(others, &gc.Switch{})
+	world.Components.ItemSwitch.Add(others, &gc.ItemSwitch{})
 	world.Components.LocationInBackpack.Add(others, &gc.LocationInBackpack{Owner: world.ECS.NewEntity()})
 
 	tb := &ToggleBehavior{}
@@ -52,7 +52,7 @@ func TestToggleBehavior_尽きた物を点けると燃料が切れていると�
 	actor := world.ECS.NewEntity()
 	lamp := world.ECS.NewEntity()
 	world.Components.Name.Add(lamp, &gc.Name{Name: "Lamp"})
-	world.Components.Switch.Add(lamp, &gc.Switch{})
+	world.Components.ItemSwitch.Add(lamp, &gc.ItemSwitch{})
 	world.Components.Charge.Add(lamp, &gc.Charge{Max: 1500, Current: 0})
 	world.Components.LocationInBackpack.Add(lamp, &gc.LocationInBackpack{Owner: actor})
 

@@ -251,7 +251,7 @@ func TestExecUse_スイッチを持つ物は点け消しする(t *testing.T) {
 
 	_, err = execUse(world, lantern)
 	require.NoError(t, err)
-	assert.True(t, world.Components.Switch.Get(lantern).On)
+	assert.True(t, world.Components.ItemSwitch.Get(lantern).On)
 	assert.True(t, world.ECS.Alive(lantern), "点け消しは物を消費しない")
 }
 
@@ -265,11 +265,11 @@ func TestItemMenuRow_スイッチを持つ物はオンかオフかを添える(t
 	name := query.GetEntityName(lantern, world)
 
 	assert.Equal(t, name+" (1500) ("+query.T(world, "Switched off")+")", itemMenuRow(world, lantern, 1).Cells[1].Text)
-	world.Components.Switch.Get(lantern).On = true
+	world.Components.ItemSwitch.Get(lantern).On = true
 	assert.Equal(t, name+" (1500) ("+query.T(world, "Switched on")+")", itemMenuRow(world, lantern, 1).Cells[1].Text)
 }
 
-func TestItemMenuRow_持ち物の燃料を使う設備はスイッチを持たず使うの対象にならない(t *testing.T) {
+func TestItemMenuRow_持ち物の設備はオンかオフかを添えず使うの対象にならない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")

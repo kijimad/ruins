@@ -230,7 +230,7 @@ func TestItemLabel(t *testing.T) {
 	lantern := world.ECS.NewEntity()
 	world.Components.Name.Add(lantern, &gc.Name{Name: "Lantern"})
 	world.Components.Charge.Add(lantern, &gc.Charge{Current: 600, Max: 1500})
-	world.Components.Switch.Add(lantern, &gc.Switch{})
+	world.Components.ItemSwitch.Add(lantern, &gc.ItemSwitch{})
 	stone := world.ECS.NewEntity()
 	world.Components.Name.Add(stone, &gc.Name{Name: "Stone"})
 

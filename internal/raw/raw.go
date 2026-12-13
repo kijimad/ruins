@@ -375,7 +375,7 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 
 	// 火種。所持していると隣接の燃焼物に着火できる道具
 	if item.Switch != nil {
-		entitySpec.Switch = &gc.Switch{}
+		entitySpec.ItemSwitch = &gc.ItemSwitch{}
 	}
 	if item.FireStarter != nil {
 		entitySpec.FireStarter = &gc.FireStarter{}
@@ -431,6 +431,7 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 	}
 	if dep.FuelPerTurn != nil {
 		entitySpec.FacilityFuel = &gc.FacilityFuel{PerTurn: consts.Heat(*dep.FuelPerTurn)}
+		entitySpec.FacilitySwitch = &gc.FacilitySwitch{}
 	}
 	if dep.LightSource != nil {
 		entitySpec.LightSource = toGCLightSource(dep.LightSource)

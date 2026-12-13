@@ -3,6 +3,7 @@ package systems
 import (
 	"testing"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -38,7 +39,7 @@ func TestFacilityFuelSystem(t *testing.T) {
 			require.NoError(t, err)
 			_, err = lifecycle.PlaceFacility(world, cube, heater, consts.Coord[consts.Tile]{X: 9, Y: 11})
 			require.NoError(t, err)
-			world.Components.Switch.Get(heater).On = tt.on
+			world.Components.FacilitySwitch.Get(heater).On = tt.on
 			world.Components.Charge.Get(cube).Current = tt.fuel
 
 			require.NoError(t, (&FacilityFuelSystem{}).Update(world))
@@ -61,7 +62,7 @@ func TestHeatSourceWarmthAt_車体の暖房は点けている間だけ暖める(
 	require.NoError(t, err)
 
 	assert.Equal(t, 0.0, query.HeatSourceWarmthAt(world, 9, 12), "消えている間は暖めない")
-	world.Components.Switch.Get(heater).On = true
+	world.Components.FacilitySwitch.Get(heater).On = true
 	assert.Equal(t, 0.5, query.HeatSourceWarmthAt(world, 9, 12), "点けると半径2の内を暖める")
 }
 
@@ -76,7 +77,7 @@ func TestRunTurnEndSystems_登録したFacilityFuelSystemが点けた設備の�
 	require.NoError(t, err)
 	_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
-	world.Components.Switch.Get(lamp).On = true
+	world.Components.FacilitySwitch.Get(lamp).On = true
 	before := world.Components.Charge.Get(cube).Current
 
 	updaters, _ := InitializeSystems(world)
@@ -105,8 +106,8 @@ func TestFacilityFuelSystem_足りないときはIDの若い設備から使う(t
 	require.NoError(t, err)
 	_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 8, Y: 12})
 	require.NoError(t, err)
-	world.Components.Switch.Get(lamp).On = true
-	world.Components.Switch.Get(heater).On = true
+	world.Components.FacilitySwitch.Get(lamp).On = true
+	world.Components.FacilitySwitch.Get(heater).On = true
 	world.Components.Charge.Get(cube).Current = 3
 
 	require.NoError(t, (&FacilityFuelSystem{}).Update(world))
@@ -128,7 +129,7 @@ func TestFacilityFuelSystem_車体から外れた設備は消して外れたと�
 	require.NoError(t, err)
 	_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
-	world.Components.Switch.Get(lamp).On = true
+	world.Components.FacilitySwitch.Get(lamp).On = true
 	world.Components.GridElement.Get(lamp).Coord = consts.Coord[consts.Tile]{X: 30, Y: 30}
 
 	require.NoError(t, (&FacilityFuelSystem{}).Update(world))
@@ -149,13 +150,13 @@ func TestCollectLitLights_車体の作業灯は点けている間だけ照らす
 	require.NoError(t, err)
 
 	assert.Empty(t, collectLitLights(world), "消えている間は照らさない")
-	world.Components.Switch.Get(lamp).On = true
+	world.Components.FacilitySwitch.Get(lamp).On = true
 	lights := collectLitLights(world)
 	require.Len(t, lights, 1)
 	assert.Equal(t, []any{consts.Coord[consts.Tile]{X: 9, Y: 11}, consts.Tile(4)}, []any{lights[0].pos.Coord, lights[0].light.Radius})
 }
 
-func TestFacilityFuelSystem_車体のマスに落ちたアイテムの設備はスイッチを持たず燃料を使わず照らさない(t *testing.T) {
+func TestFacilityFuelSystem_車体のマスに落ちたアイテムの設備は消えていて燃料を使わず照らさない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -167,7 +168,7 @@ func TestFacilityFuelSystem_車体のマスに落ちたアイテムの設備は�
 	before := world.Components.Charge.Get(cube).Current
 
 	require.NoError(t, (&FacilityFuelSystem{}).Update(world))
-	assert.False(t, world.Components.Switch.Has(lamp))
+	assert.Equal(t, gc.FacilitySwitch{On: false}, *world.Components.FacilitySwitch.Get(lamp))
 	assert.Equal(t, before, world.Components.Charge.Get(cube).Current)
 	assert.Empty(t, collectLitLights(world))
 }

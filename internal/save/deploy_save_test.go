@@ -91,14 +91,14 @@ func TestSaveWorld_点けた車体の設備の燃料の量とスイッチをロ�
 	require.NoError(t, err)
 	_, err = lifecycle.PlaceFacility(world, cube, heater, consts.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
-	world.Components.Switch.Get(heater).On = true
+	world.Components.FacilitySwitch.Get(heater).On = true
 	require.NoError(t, sm.SaveWorld(world, "slot1"))
 
 	fresh := testutil.InitTestWorld(t)
 	require.NoError(t, sm.LoadWorld(fresh, "slot1"))
 
 	var got []gc.FacilityFuel
-	q := ecs.NewFilter2[gc.FacilityFuel, gc.Switch](fresh.ECS).Query()
+	q := ecs.NewFilter2[gc.FacilityFuel, gc.FacilitySwitch](fresh.ECS).Query()
 	for q.Next() {
 		fuel, sw := q.Get()
 		require.True(t, sw.On)
