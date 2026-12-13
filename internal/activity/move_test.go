@@ -319,6 +319,12 @@ func TestMoveBehavior_手間取るマスのログ(t *testing.T) {
 			want:  []string{"Slowed by Moving Stone.", "Moving Stone is here.", "Slowed by Moving Stone.", "Moving Stone is here."},
 		},
 		{
+			name:  "下限より小さい物でも重なって合計が下限以上なら一番大きい物を出す",
+			props: []prop{{"wreck_debris", 11}, {"carpet", 11}},
+			path:  []consts.Tile{11},
+			want:  []string{"Slowed by Wreckage.", "Wreckage is here.", "Carpet is here."},
+		},
+		{
 			name:  "コストが下限より小さいマスでは出さない",
 			props: []prop{{"carpet", 11}},
 			path:  []consts.Tile{11},
