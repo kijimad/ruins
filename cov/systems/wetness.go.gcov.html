@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-13 02:38:42</td>
+            <td class="headerValue">2026-12-13 03:27:30</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -154,7 +154,7 @@
 <span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">           1 :                 return 0</span></span>
 <span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L94"><span class="lineNum">      94</span>              :         // 1時間の降水量を1時間のターン数で割る</span>
-<span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 :         return int(float64(limit) * precipitation / consts.Hour / wetnessSoakMillimeters * meltRatio(outdoorTemp))</span></span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 :         return int(float64(limit) * precipitation / float64(consts.Hour) / wetnessSoakMillimeters * meltRatio(outdoorTemp))</span></span>
 <span id="L96"><span class="lineNum">      96</span>              : }</span>
 <span id="L97"><span class="lineNum">      97</span>              : </span>
 <span id="L98"><span class="lineNum">      98</span>              : // meltRatio は降った物のうち、解けて服にしみる割合を返す。0℃ 以上は全て水で 1、wetnessFrozenTemp 以下は乾いた雪で 0。</span>
@@ -178,7 +178,7 @@
 <span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">           1 :         byTemp := float64(localTemp-wetnessDryFloorTemp) / float64(wetnessDryRefTemp-wetnessDryFloorTemp)</span></span>
 <span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">           1 :         byHumidity := (1 - humidity) / (1 - wetnessDryRefHumidity)</span></span>
 <span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">           1 :         // 丸めは最後の1回だけにする</span></span>
-<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :         return int(float64(limit) / wetnessDryRefTurns * byTemp * byHumidity)</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :         return int(float64(limit) / float64(wetnessDryRefTurns) * byTemp * byHumidity)</span></span>
 <span id="L120"><span class="lineNum">     120</span>              : }</span>
 <span id="L121"><span class="lineNum">     121</span>              : </span>
 <span id="L122"><span class="lineNum">     122</span>              : // nextWetness は今の濡れの量に、濡れる量と乾く量を足し引きした次の量を返す。水に浸かっている間は、その深さまで一気に濡れる</span>

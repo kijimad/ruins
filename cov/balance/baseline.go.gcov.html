@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-13 02:38:42</td>
+            <td class="headerValue">2026-12-13 03:27:30</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -92,7 +92,7 @@
 <span id="L30"><span class="lineNum">      30</span>              : </span>
 <span id="L31"><span class="lineNum">      31</span>              : // TargetPowerRatio は素手・無装備の床の戦力比の目標中心値を返す。床は下限リファレンスで主基準ではない。</span>
 <span id="L32"><span class="lineNum">      32</span>              : // 主基準は想定プレイヤーの死亡確率 TargetExpectedDeath。敵を進行で強化する設計では後半に床が下回るのが正常。</span>
-<span id="L33"><span class="lineNum">      33</span>              : func TargetPowerRatio(day int) float64 {</span>
+<span id="L33"><span class="lineNum">      33</span>              : func TargetPowerRatio(day consts.DayNumber) float64 {</span>
 <span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         const d0, m0, d1, m1 = 1, 2.5, 20, 1.3</span></span>
 <span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         switch {</span></span>
 <span id="L36"><span class="lineNum">      36</span>              :         case day &lt;= d0:</span>
@@ -100,14 +100,14 @@
 <span id="L38"><span class="lineNum">      38</span>              :         case day &gt;= d1:</span>
 <span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                 return m1</span></span>
 <span id="L40"><span class="lineNum">      40</span>              :         default:</span>
-<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :                 return m0 + (m1-m0)*float64(day-d0)/float64(d1-d0)</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :                 return m0 + (m1-m0)*float64(int(day)-d0)/float64(d1-d0)</span></span>
 <span id="L42"><span class="lineNum">      42</span>              :         }</span>
 <span id="L43"><span class="lineNum">      43</span>              : }</span>
 <span id="L44"><span class="lineNum">      44</span>              : </span>
 <span id="L45"><span class="lineNum">      45</span>              : // TargetExpectedDeath は想定プレイヤーの死亡確率の目標帯を返す。主基準。day1 の [0,2%] から day15 以降の</span>
 <span id="L46"><span class="lineNum">      46</span>              : // [2%,9%] へ線形に開き、序盤は安全・後半に緊張を立てる。値は設計仮説でプレイで見直す。</span>
-<span id="L47"><span class="lineNum">      47</span>              : func TargetExpectedDeath(day int) (lo, hi float64) {</span>
-<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         t := float64(day-1) / 14</span></span>
+<span id="L47"><span class="lineNum">      47</span>              : func TargetExpectedDeath(day consts.DayNumber) (lo, hi float64) {</span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         t := float64(int(day)-1) / 14</span></span>
 <span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         t = max(0, min(1, t))</span></span>
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :         return 0.02 * t, 0.02 + 0.07*t</span></span>
 <span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 : }</span></span>
@@ -117,7 +117,7 @@
 <span id="L55"><span class="lineNum">      55</span>              : </span>
 <span id="L56"><span class="lineNum">      56</span>              : // BaselineRow はベースライン表の1行。ある日の実測 powerRatio と目標帯の関係を持つ。</span>
 <span id="L57"><span class="lineNum">      57</span>              : type BaselineRow struct {</span>
-<span id="L58"><span class="lineNum">      58</span>              :         Day        int</span>
+<span id="L58"><span class="lineNum">      58</span>              :         Day        consts.DayNumber</span>
 <span id="L59"><span class="lineNum">      59</span>              :         Danger     int</span>
 <span id="L60"><span class="lineNum">      60</span>              :         PowerRatio float64</span>
 <span id="L61"><span class="lineNum">      61</span>              :         Target     float64</span>
@@ -198,10 +198,10 @@
 <span id="L136"><span class="lineNum">     136</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;冬は準備なしでは生存できない寒さになり、生存圧の寒さ側の上流入力になる。\n\n&quot;)</span></span>
 <span id="L137"><span class="lineNum">     137</span> <span class="tlaGNC">           1 :         calendar := raw.NewCalendarDefs(master)</span></span>
 <span id="L138"><span class="lineNum">     138</span> <span class="tlaGNC">           1 :         var climateRows [][]string</span></span>
-<span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">           1 :         for _, day := range []int{1, 4, 8, 12, 16, 20, 24, 28} {</span></span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">           1 :         for _, day := range []consts.DayNumber{1, 4, 8, 12, 16, 20, 24, 28} {</span></span>
 <span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           1 :                 climateRows = append(climateRows, []string{fmt.Sprintf(&quot;%d&quot;, day), fmt.Sprintf(&quot;%d&quot;, WorldTemperatureAtDay(calendar, day))})</span></span>
 <span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 :         writeMDTable(&amp;b, []string{&quot;経過日&quot;, &quot;世界温度(℃)&quot;}, []tw.Align{alignR, alignR}, climateRows)</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 :         writeMDTable(&amp;b, []string{&quot;何日目&quot;, &quot;世界温度(℃)&quot;}, []tw.Align{alignR, alignR}, climateRows)</span></span>
 <span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L144"><span class="lineNum">     144</span>              :         // 生存圧</span>
 <span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;## 生存圧\n\n&quot;)</span></span>
@@ -346,7 +346,7 @@
 <span id="L284"><span class="lineNum">     284</span> <span class="tlaGNC">           1 :         paretoKnobs := []string{raw.BareHands, BaselineEnemyAttack}</span></span>
 <span id="L285"><span class="lineNum">     285</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;**概要**: プレイヤー武器 %s と敵武器 %s のダメージ倍率を格子で動かし、day1・day10・day20 の目標戦力比からの逸脱を同時に見る。\n&quot;, paretoKnobs[0], paretoKnobs[1])</span></span>
 <span id="L286"><span class="lineNum">     286</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;単変数探索は day20 しか合わせられないが、複数日はトレードオフになる。どれかを詰めると別が緩む非劣な組だけを載せる。逸脱は小さいほど目標に近い。\n\n&quot;)</span></span>
-<span id="L287"><span class="lineNum">     287</span> <span class="tlaGNC">           1 :         front := ParetoFront(master, paretoKnobs, []float64{0.8, 1.0, 1.5}, []int{1, 10, 20})</span></span>
+<span id="L287"><span class="lineNum">     287</span> <span class="tlaGNC">           1 :         front := ParetoFront(master, paretoKnobs, []float64{0.8, 1.0, 1.5}, []consts.DayNumber{1, 10, 20})</span></span>
 <span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">           1 :         sort.Slice(front, func(i, j int) bool {</span></span>
 <span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">           1 :                 if front[i].Factors[paretoKnobs[0]] != front[j].Factors[paretoKnobs[0]] {</span></span>
 <span id="L290"><span class="lineNum">     290</span> <span class="tlaUNC">           0 :                         return front[i].Factors[paretoKnobs[0]] &lt; front[j].Factors[paretoKnobs[0]]</span></span>
@@ -365,7 +365,7 @@
 <span id="L303"><span class="lineNum">     303</span>              :         // 進行・成長。スキルを上げるのに要する攻撃回数</span>
 <span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;## 進行・成長（スキル）\n\n&quot;)</span></span>
 <span id="L305"><span class="lineNum">     305</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;**概要**: 武器スキルを上げるのに要する攻撃回数。1攻撃ごとに減衰しながら経験値が入り、スキル値が高いほど遅くなる。\n&quot;)</span></span>
-<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;能力値が高いほど成長が速い。ここは静的下限として攻撃回数だけを見る。経過日への写像は攻撃頻度に依るので載せない。\n\n&quot;)</span></span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;能力値が高いほど成長が速い。ここは静的下限として攻撃回数だけを見る。何日目かへの写像は攻撃頻度に依るので載せない。\n\n&quot;)</span></span>
 <span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 :         var skillRows [][]string</span></span>
 <span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">           1 :         for _, abil := range []int{0, 5, 10} {</span></span>
 <span id="L309"><span class="lineNum">     309</span> <span class="tlaGNC">           1 :                 skillRows = append(skillRows, []string{fmt.Sprintf(&quot;%d&quot;, abil),</span></span>

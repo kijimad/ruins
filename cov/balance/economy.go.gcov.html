@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-13 02:38:42</td>
+            <td class="headerValue">2026-12-13 03:27:30</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -203,21 +203,21 @@
 <span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :         return hungerPerDay * CheapestFoodCostPerNutrition(master)</span></span>
 <span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L143"><span class="lineNum">     143</span>              : </span>
-<span id="L144"><span class="lineNum">     144</span>              : // EconomyDay は経過日1日ぶんの経済の断面。危険度に応じた1個あたり手取りと、1日の食費を賄うのに要する</span>
+<span id="L144"><span class="lineNum">     144</span>              : // EconomyDay は1日ぶんの経済の断面。危険度に応じた1個あたり手取りと、1日の食費を賄うのに要する</span>
 <span id="L145"><span class="lineNum">     145</span>              : // loot 個数を持つ。個数が小さいほど、その日の loot は生活費に対して価値が高い。</span>
 <span id="L146"><span class="lineNum">     146</span>              : type EconomyDay struct {</span>
-<span id="L147"><span class="lineNum">     147</span>              :         Day            int</span>
+<span id="L147"><span class="lineNum">     147</span>              :         Day            consts.DayNumber</span>
 <span id="L148"><span class="lineNum">     148</span>              :         Danger         int</span>
 <span id="L149"><span class="lineNum">     149</span>              :         NetLootValue   float64 // 1個あたりの期待手取り</span>
 <span id="L150"><span class="lineNum">     150</span>              :         LootPerDayFood float64 // 1日の食費を賄うのに要する loot 個数</span>
 <span id="L151"><span class="lineNum">     151</span>              : }</span>
 <span id="L152"><span class="lineNum">     152</span>              : </span>
-<span id="L153"><span class="lineNum">     153</span>              : // EconomyProgression は経過日 1..days の経済を、危険度に応じた loot 手取りと一定の生活費で表す。進むほど loot</span>
+<span id="L153"><span class="lineNum">     153</span>              : // EconomyProgression は 1..days 日目の経済を、危険度に応じた loot 手取りと一定の生活費で表す。進むほど loot</span>
 <span id="L154"><span class="lineNum">     154</span>              : // 価値が上がり生活費が相対的に軽くなるかを見る。乱数を使わない。</span>
 <span id="L155"><span class="lineNum">     155</span>              : func EconomyProgression(master rawschema.Raws, itemTableName string, days int, p Params) []EconomyDay {</span>
 <span id="L156"><span class="lineNum">     156</span> <span class="tlaGNC">           1 :         costPerDay := CostOfLivingPerDay(master, p)</span></span>
 <span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">           1 :         out := make([]EconomyDay, 0, days)</span></span>
-<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           1 :         for day := 1; day &lt;= days; day++ {</span></span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           1 :         for day := consts.DayNumber(1); day &lt;= consts.DayNumber(days); day++ {</span></span>
 <span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">           1 :                 danger := int(query.DangerLevelForDay(day))</span></span>
 <span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">           1 :                 net := ExpectedNetLootValue(master, itemTableName, danger)</span></span>
 <span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">           1 :                 perFood := 0.0</span></span>

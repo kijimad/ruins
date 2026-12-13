@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-13 02:38:42</td>
+            <td class="headerValue">2026-12-13 03:27:30</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -172,7 +172,7 @@
 <span id="L110"><span class="lineNum">     110</span> <span class="tlaGNC">           1 :                 choices = append(choices, Choice{Label: &quot;Set weather: &quot; + string(def.Name), Run: popAfter(func(world w.World) error {</span></span>
 <span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 :                         weather := query.GetWeather(world)</span></span>
 <span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">           1 :                         weather.Current = kind</span></span>
-<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">           1 :                         weather.UntilTurn = query.GetGameTime(world).TotalTurns + consts.Turn(def.SpellTurnsMax)</span></span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">           1 :                         weather.UntilTurn = query.GetGameTime(world).TotalTurns + def.SpellTurnsMax</span></span>
 <span id="L114"><span class="lineNum">     114</span> <span class="tlaGNC">           1 :                         query.GetVisionState(world).RequestUpdate()</span></span>
 <span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">           1 :                         return nil</span></span>
 <span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">           1 :                 })})</span></span>

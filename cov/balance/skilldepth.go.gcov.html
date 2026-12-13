@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-13 02:38:42</td>
+            <td class="headerValue">2026-12-13 03:27:30</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -93,7 +93,7 @@
 <span id="L31"><span class="lineNum">      31</span>              : </span>
 <span id="L32"><span class="lineNum">      32</span>              : // SkillDepthProfileFor は weapon をスキルで強化したときの進行の手応えを、危険度 danger の敵プールに対し測る。</span>
 <span id="L33"><span class="lineNum">      33</span>              : // 熟練度倍率は実ゲームと同じく base 全体へ切り捨てで掛け、0..skill.MaxLevel の全段を見る。</span>
-<span id="L34"><span class="lineNum">      34</span>              : func SkillDepthProfileFor(master rawschema.Raws, weapon WeaponStats, enemyTableName string, day int) (SkillDepthProfile, error) {</span>
+<span id="L34"><span class="lineNum">      34</span>              : func SkillDepthProfileFor(master rawschema.Raws, weapon WeaponStats, enemyTableName string, day consts.DayNumber) (SkillDepthProfile, error) {</span>
 <span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         player, err := LoadCombatantFromMember(master, BaselinePlayer)</span></span>
 <span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L37"><span class="lineNum">      37</span> <span class="tlaUNC">           0 :                 return SkillDepthProfile{}, err</span></span>

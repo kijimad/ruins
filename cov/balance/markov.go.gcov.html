@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-13 02:38:42</td>
+            <td class="headerValue">2026-12-13 03:27:30</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -238,10 +238,10 @@
 <span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :         return CombatOutcome{PlayerDeathProb: death, ExpectedTurns: expTurns, TTKMedian: median, TTKp95: p95}</span></span>
 <span id="L177"><span class="lineNum">     177</span>              : }</span>
 <span id="L178"><span class="lineNum">     178</span>              : </span>
-<span id="L179"><span class="lineNum">     179</span>              : // DayRisk は経過日1日ぶんの戦闘リスク。敵プールを重みで期待した死亡確率と決着ターンを持つ。</span>
+<span id="L179"><span class="lineNum">     179</span>              : // DayRisk は1日ぶんの戦闘リスク。敵プールを重みで期待した死亡確率と決着ターンを持つ。</span>
 <span id="L180"><span class="lineNum">     180</span>              : // DifficultyCurve の PowerRatio が期待値の比なのに対し、こちらは分布から突然死の確率を直接測る。</span>
 <span id="L181"><span class="lineNum">     181</span>              : type DayRisk struct {</span>
-<span id="L182"><span class="lineNum">     182</span>              :         Day       int</span>
+<span id="L182"><span class="lineNum">     182</span>              :         Day       consts.DayNumber</span>
 <span id="L183"><span class="lineNum">     183</span>              :         Danger    int</span>
 <span id="L184"><span class="lineNum">     184</span>              :         DeathProb float64 // その日の敵プールに1体遭遇したときの重み付き死亡確率</span>
 <span id="L185"><span class="lineNum">     185</span>              :         ExpTurns  float64 // 重み付き期待決着ターン</span>
@@ -276,11 +276,11 @@
 <span id="L214"><span class="lineNum">     214</span> <span class="tlaGNC">           1 :         return deathSum / wSum, turnSum / wSum, true, nil</span></span>
 <span id="L215"><span class="lineNum">     215</span>              : }</span>
 <span id="L216"><span class="lineNum">     216</span>              : </span>
-<span id="L217"><span class="lineNum">     217</span>              : // CombatRiskCurve は経過日 1..days の戦闘リスクを敵プールの重みで期待して返す。プレイヤーは熟練度なしの</span>
+<span id="L217"><span class="lineNum">     217</span>              : // CombatRiskCurve は 1..days 日目の戦闘リスクを敵プールの重みで期待して返す。プレイヤーは熟練度なしの</span>
 <span id="L218"><span class="lineNum">     218</span>              : // 静的下限で見る。各敵との1対1をマルコフ連鎖で解き、出現重みで平均する。乱数を使わない。</span>
 <span id="L219"><span class="lineNum">     219</span>              : func CombatRiskCurve(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableName string, days int) ([]DayRisk, error) {</span>
 <span id="L220"><span class="lineNum">     220</span> <span class="tlaGNC">           1 :         out := make([]DayRisk, 0, days)</span></span>
-<span id="L221"><span class="lineNum">     221</span> <span class="tlaGNC">           1 :         for day := 1; day &lt;= days; day++ {</span></span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaGNC">           1 :         for day := consts.DayNumber(1); day &lt;= consts.DayNumber(days); day++ {</span></span>
 <span id="L222"><span class="lineNum">     222</span> <span class="tlaGNC">           1 :                 danger := int(query.DangerLevelForDay(day))</span></span>
 <span id="L223"><span class="lineNum">     223</span> <span class="tlaGNC">           1 :                 death, turns, ok, err := PoolCombatRisk(master, player, playerWeapon, enemyTableName, danger, consts.PercentBase)</span></span>
 <span id="L224"><span class="lineNum">     224</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>

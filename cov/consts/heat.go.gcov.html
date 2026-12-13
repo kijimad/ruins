@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-13 02:38:42</td>
+            <td class="headerValue">2026-12-13 03:27:30</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -79,7 +79,7 @@
 <span id="L17"><span class="lineNum">      17</span>              : // BurnTurns は効率パーセントで割り引いた燃焼ターン数を返す。熱1は効率100%で1分燃える。</span>
 <span id="L18"><span class="lineNum">      18</span>              : // 熱量から実際に燃える時間への変換をここへ集約し、Turn を返して熱量との境界を型で明示する。</span>
 <span id="L19"><span class="lineNum">      19</span>              : func (h Heat) BurnTurns(efficiencyPct int) Turn {</span>
-<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :         return Turn(int(h) * efficiencyPct * Minute / 100)</span></span>
+<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :         return Turn(int(h)*efficiencyPct) * Minute / 100</span></span>
 <span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-13 02:38:42</td>
+            <td class="headerValue">2026-12-13 03:27:30</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -89,7 +89,7 @@
 <span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L28"><span class="lineNum">      28</span>              :                 // 分母を HungerDrainTurns 倍に伸ばして基準速度を緩和する。耐性が高く hungerPct が 0 以下なら比較が常に</span>
 <span id="L29"><span class="lineNum">      29</span>              :                 // 偽になり空腹が進まない。下限を置くかは進行系倍率の共通課題として将来まとめて検討する。</span>
-<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :                 if int(hungerNoise(entity, turn)%uint64(int(consts.PercentBase)*gc.HungerDrainTurns)) &lt; hungerPct {</span></span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :                 if int(hungerNoise(entity, turn)%uint64(int(consts.PercentBase)*int(gc.HungerDrainTurns))) &lt; hungerPct {</span></span>
 <span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :                         world.Components.Hunger.Get(entity).Decrease(1)</span></span>
 <span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L33"><span class="lineNum">      33</span>              :                 // 空腹の効果は保存せず、EffectiveBodyFuncs が量から読み取り時に導出するのでここで同期は不要</span>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-13 02:38:42</td>
+            <td class="headerValue">2026-12-13 03:27:30</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -98,7 +98,7 @@
 <span id="L36"><span class="lineNum">      36</span>              :                 }</span>
 <span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :                 amount := world.Components.ProvidesNutrition.Get(e).Amount</span></span>
 <span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :                 s.Nutrition += amount</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                 if !world.Components.Perishable.Has(e) || world.Components.Perishable.Get(e).StageLength &gt;= stayDays*gc.TurnsPerDay {</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                 if !world.Components.Perishable.Has(e) || world.Components.Perishable.Get(e).StageLength &gt;= stayDays*consts.Day {</span></span>
 <span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :                         s.KeepingNutrition += amount</span></span>
 <span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L42"><span class="lineNum">      42</span>              :         }</span>
