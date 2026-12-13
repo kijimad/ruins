@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
-            <td class="headerCovTableEntry">145</td>
-            <td class="headerCovTableEntry">145</td>
+            <td class="headerCovTableEntryHi">95.8&nbsp;%</td>
+            <td class="headerCovTableEntry">167</td>
+            <td class="headerCovTableEntry">160</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-13 05:47:09</td>
+            <td class="headerValue">2026-12-13 08:44:38</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -264,79 +264,111 @@
 <span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">           1 :         if si == nil {</span></span>
 <span id="L203"><span class="lineNum">     203</span> <span class="tlaGNC">           1 :                 return 0</span></span>
 <span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">           1 :         if si.PassCosts == nil {</span></span>
-<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">           1 :                 si.PassCosts = map[gc.GridElement]int{}</span></span>
-<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">           1 :                 q := ActiveFilter2[gc.GridElement, gc.Passage](world).Without(ecs.C[gc.Dead]()).Query()</span></span>
-<span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">           1 :                 for q.Next() {</span></span>
-<span id="L209"><span class="lineNum">     209</span> <span class="tlaGNC">           1 :                         passage := world.Components.Passage.Get(q.Entity())</span></span>
-<span id="L210"><span class="lineNum">     210</span> <span class="tlaGNC">           1 :                         if passage.Passable &amp;&amp; passage.Cost &gt; 0 {</span></span>
-<span id="L211"><span class="lineNum">     211</span> <span class="tlaGNC">           1 :                                 si.PassCosts[*world.Components.GridElement.Get(q.Entity())] += passage.Cost</span></span>
-<span id="L212"><span class="lineNum">     212</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L213"><span class="lineNum">     213</span>              :                 }</span>
-<span id="L214"><span class="lineNum">     214</span>              :         }</span>
-<span id="L215"><span class="lineNum">     215</span> <span class="tlaGNC">           1 :         return si.PassCosts[gc.GridElement{Coord: c}]</span></span>
-<span id="L216"><span class="lineNum">     216</span>              : }</span>
-<span id="L217"><span class="lineNum">     217</span>              : </span>
-<span id="L218"><span class="lineNum">     218</span>              : // InvalidateSpatialIndex は空間インデックスを無効化する。次回アクセス時に再構築される</span>
-<span id="L219"><span class="lineNum">     219</span>              : func InvalidateSpatialIndex(world w.World) {</span>
-<span id="L220"><span class="lineNum">     220</span> <span class="tlaGNC">           1 :         si := GetSingleton[gc.SpatialIndex](world, world.Components.SpatialIndex)</span></span>
-<span id="L221"><span class="lineNum">     221</span> <span class="tlaGNC">           1 :         if si != nil {</span></span>
-<span id="L222"><span class="lineNum">     222</span> <span class="tlaGNC">           1 :                 si.Invalidate()</span></span>
-<span id="L223"><span class="lineNum">     223</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L224"><span class="lineNum">     224</span>              : }</span>
-<span id="L225"><span class="lineNum">     225</span>              : </span>
-<span id="L226"><span class="lineNum">     226</span>              : // UpdateCharacterPositionInIndex は移動に伴い空間インデックスのキャラ位置を増分更新する。</span>
-<span id="L227"><span class="lineNum">     227</span>              : // 無効化→全再構築のチャーンを避けるための入口。</span>
-<span id="L228"><span class="lineNum">     228</span>              : // インデックスが未構築なら何もしないため、</span>
-<span id="L229"><span class="lineNum">     229</span>              : // 意図的に GetSpatialIndex ではなく GetSingleton を使う。</span>
-<span id="L230"><span class="lineNum">     230</span>              : func UpdateCharacterPositionInIndex(world w.World, entity ecs.Entity, from, to consts.Coord[consts.Tile]) {</span>
-<span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">           1 :         si := GetSingleton[gc.SpatialIndex](world, world.Components.SpatialIndex)</span></span>
-<span id="L232"><span class="lineNum">     232</span> <span class="tlaGNC">           1 :         if si == nil {</span></span>
-<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">           1 :                 return</span></span>
-<span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">           1 :         si.MoveCharacter(from, to, entity)</span></span>
-<span id="L236"><span class="lineNum">     236</span>              : }</span>
-<span id="L237"><span class="lineNum">     237</span>              : </span>
-<span id="L238"><span class="lineNum">     238</span>              : // buildSpatialIndex は壁・キャラクター・プレイヤーの位置をスキャンしてインデックスを構築する</span>
-<span id="L239"><span class="lineNum">     239</span>              : func buildSpatialIndex(world w.World, si *gc.SpatialIndex) {</span>
-<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">           1 :         dungeon := GetDungeon(world)</span></span>
-<span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">           1 :         field := GetCurrentStageField(world)</span></span>
-<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">           1 :         if dungeon == nil || field == nil {</span></span>
-<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">           1 :                 return</span></span>
-<span id="L244"><span class="lineNum">     244</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L245"><span class="lineNum">     245</span> <span class="tlaGNC">           1 :         si.MapWidth = field.Level.TileWidth</span></span>
-<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">           1 :         si.MapHeight = field.Level.TileHeight</span></span>
-<span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">           1 :         si.Blocked = make(map[gc.GridElement]bool)</span></span>
-<span id="L248"><span class="lineNum">     248</span> <span class="tlaGNC">           1 :         si.PassCosts = nil</span></span>
-<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">           1 :         si.Characters = make(map[gc.GridElement]ecs.Entity)</span></span>
-<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">           1 :         si.PlayerEntity = nil</span></span>
-<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">           1 :         ForEachImpassable(world, func(e ecs.Entity) {</span></span>
-<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :                 si.Blocked[*world.Components.GridElement.Get(e)] = true</span></span>
-<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :         })</span></span>
-<span id="L255"><span class="lineNum">     255</span>              : </span>
-<span id="L256"><span class="lineNum">     256</span>              :         // キャラクター位置のインデックス構築。退避中ステージのキャラクターは現ステージに混ぜない</span>
-<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">           1 :         characterQuery := ActiveFilter1[gc.GridElement](world).Query()</span></span>
-<span id="L258"><span class="lineNum">     258</span> <span class="tlaGNC">           1 :         for characterQuery.Next() {</span></span>
-<span id="L259"><span class="lineNum">     259</span> <span class="tlaGNC">           1 :                 entity := characterQuery.Entity()</span></span>
-<span id="L260"><span class="lineNum">     260</span> <span class="tlaGNC">           1 :                 if world.Components.Dead.Has(entity) {</span></span>
-<span id="L261"><span class="lineNum">     261</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L262"><span class="lineNum">     262</span>              :                 }</span>
-<span id="L263"><span class="lineNum">     263</span> <span class="tlaGNC">           1 :                 isCharacter := world.Components.Player.Has(entity) ||</span></span>
-<span id="L264"><span class="lineNum">     264</span> <span class="tlaGNC">           1 :                         world.Components.SoloAI.Has(entity)</span></span>
-<span id="L265"><span class="lineNum">     265</span> <span class="tlaGNC">           1 :                 if !isCharacter {</span></span>
-<span id="L266"><span class="lineNum">     266</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L267"><span class="lineNum">     267</span>              :                 }</span>
-<span id="L268"><span class="lineNum">     268</span> <span class="tlaGNC">           1 :                 grid := world.Components.GridElement.Get(entity)</span></span>
-<span id="L269"><span class="lineNum">     269</span> <span class="tlaGNC">           1 :                 si.Characters[*grid] = entity</span></span>
-<span id="L270"><span class="lineNum">     270</span> <span class="tlaGNC">           1 :                 if world.Components.Player.Has(entity) {</span></span>
-<span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">           1 :                         si.PlayerEntity = new(entity)</span></span>
-<span id="L272"><span class="lineNum">     272</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L273"><span class="lineNum">     273</span>              :         }</span>
-<span id="L274"><span class="lineNum">     274</span>              : </span>
-<span id="L275"><span class="lineNum">     275</span> <span class="tlaGNC">           1 :         si.Built = true</span></span>
-<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">           1 :         si.BuildCount++ // 再構築チャーン検知用の累積カウンタ</span></span>
-<span id="L277"><span class="lineNum">     277</span>              : }</span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">           1 :         buildPassCosts(world, si)</span></span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">           1 :         return si.PassCosts[gc.GridElement{Coord: c}]</span></span>
+<span id="L207"><span class="lineNum">     207</span>              : }</span>
+<span id="L208"><span class="lineNum">     208</span>              : </span>
+<span id="L209"><span class="lineNum">     209</span>              : // CostliestPassageAt は c のマスで移動コストを持つ物のうち、一番コストの大きい物を返す。</span>
+<span id="L210"><span class="lineNum">     210</span>              : // 同じコストなら RawID の順で選び、引くたびに同じ物を返す。空間インデックスが無いか、移動コストの無いマスなら false を返す</span>
+<span id="L211"><span class="lineNum">     211</span>              : func CostliestPassageAt(world w.World, c consts.Coord[consts.Tile]) (ecs.Entity, bool) {</span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaUNC">           0 :         si := GetSpatialIndex(world)</span></span>
+<span id="L213"><span class="lineNum">     213</span> <span class="tlaUNC">           0 :         if si == nil {</span></span>
+<span id="L214"><span class="lineNum">     214</span> <span class="tlaUNC">           0 :                 return ecs.Entity{}, false</span></span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaUNC">           0 :         buildPassCosts(world, si)</span></span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaUNC">           0 :         e, ok := si.CostliestPassages[gc.GridElement{Coord: c}]</span></span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 :         return e, ok</span></span>
+<span id="L219"><span class="lineNum">     219</span>              : }</span>
+<span id="L220"><span class="lineNum">     220</span>              : </span>
+<span id="L221"><span class="lineNum">     221</span>              : // buildPassCosts は未構築なら移動コストの表を作る。床を全て回すので、引かれたときに1回だけ作る</span>
+<span id="L222"><span class="lineNum">     222</span>              : func buildPassCosts(world w.World, si *gc.SpatialIndex) {</span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaGNC">           1 :         if si.PassCosts != nil {</span></span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaGNC">           1 :                 return</span></span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaGNC">           1 :         si.PassCosts = map[gc.GridElement]int{}</span></span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaGNC">           1 :         si.CostliestPassages = map[gc.GridElement]ecs.Entity{}</span></span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaGNC">           1 :         q := ActiveFilter2[gc.GridElement, gc.Passage](world).Without(ecs.C[gc.Dead]()).Query()</span></span>
+<span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
+<span id="L230"><span class="lineNum">     230</span> <span class="tlaGNC">           1 :                 e := q.Entity()</span></span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">           1 :                 passage := world.Components.Passage.Get(e)</span></span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaGNC">           1 :                 if !passage.Passable || passage.Cost &lt;= 0 {</span></span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L234"><span class="lineNum">     234</span>              :                 }</span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">           1 :                 g := *world.Components.GridElement.Get(e)</span></span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">           1 :                 si.PassCosts[g] += passage.Cost</span></span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">           1 :                 cur, ok := si.CostliestPassages[g]</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           1 :                 if !ok {</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">           1 :                         si.CostliestPassages[g] = e</span></span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L241"><span class="lineNum">     241</span>              :                 }</span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">           1 :                 most := world.Components.Passage.Get(cur).Cost</span></span>
+<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">           1 :                 if passage.Cost &gt; most || (passage.Cost == most &amp;&amp; GetEntityID(e, world) &lt; GetEntityID(cur, world)) {</span></span>
+<span id="L244"><span class="lineNum">     244</span> <span class="tlaGNC">           1 :                         si.CostliestPassages[g] = e</span></span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L246"><span class="lineNum">     246</span>              :         }</span>
+<span id="L247"><span class="lineNum">     247</span>              : }</span>
+<span id="L248"><span class="lineNum">     248</span>              : </span>
+<span id="L249"><span class="lineNum">     249</span>              : // InvalidateSpatialIndex は空間インデックスを無効化する。次回アクセス時に再構築される</span>
+<span id="L250"><span class="lineNum">     250</span>              : func InvalidateSpatialIndex(world w.World) {</span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 :         si := GetSingleton[gc.SpatialIndex](world, world.Components.SpatialIndex)</span></span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">           1 :         if si != nil {</span></span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :                 si.Invalidate()</span></span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L255"><span class="lineNum">     255</span>              : }</span>
+<span id="L256"><span class="lineNum">     256</span>              : </span>
+<span id="L257"><span class="lineNum">     257</span>              : // UpdateCharacterPositionInIndex は移動に伴い空間インデックスのキャラ位置を増分更新する。</span>
+<span id="L258"><span class="lineNum">     258</span>              : // 無効化→全再構築のチャーンを避けるための入口。</span>
+<span id="L259"><span class="lineNum">     259</span>              : // インデックスが未構築なら何もしないため、</span>
+<span id="L260"><span class="lineNum">     260</span>              : // 意図的に GetSpatialIndex ではなく GetSingleton を使う。</span>
+<span id="L261"><span class="lineNum">     261</span>              : func UpdateCharacterPositionInIndex(world w.World, entity ecs.Entity, from, to consts.Coord[consts.Tile]) {</span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">           1 :         si := GetSingleton[gc.SpatialIndex](world, world.Components.SpatialIndex)</span></span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaGNC">           1 :         if si == nil {</span></span>
+<span id="L264"><span class="lineNum">     264</span> <span class="tlaGNC">           1 :                 return</span></span>
+<span id="L265"><span class="lineNum">     265</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L266"><span class="lineNum">     266</span> <span class="tlaGNC">           1 :         si.MoveCharacter(from, to, entity)</span></span>
+<span id="L267"><span class="lineNum">     267</span>              : }</span>
+<span id="L268"><span class="lineNum">     268</span>              : </span>
+<span id="L269"><span class="lineNum">     269</span>              : // buildSpatialIndex は壁・キャラクター・プレイヤーの位置をスキャンしてインデックスを構築する</span>
+<span id="L270"><span class="lineNum">     270</span>              : func buildSpatialIndex(world w.World, si *gc.SpatialIndex) {</span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">           1 :         dungeon := GetDungeon(world)</span></span>
+<span id="L272"><span class="lineNum">     272</span> <span class="tlaGNC">           1 :         field := GetCurrentStageField(world)</span></span>
+<span id="L273"><span class="lineNum">     273</span> <span class="tlaGNC">           1 :         if dungeon == nil || field == nil {</span></span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaGNC">           1 :                 return</span></span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">           1 :         si.MapWidth = field.Level.TileWidth</span></span>
+<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">           1 :         si.MapHeight = field.Level.TileHeight</span></span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">           1 :         si.Blocked = make(map[gc.GridElement]bool)</span></span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :         si.PassCosts = nil</span></span>
+<span id="L280"><span class="lineNum">     280</span> <span class="tlaGNC">           1 :         si.CostliestPassages = nil</span></span>
+<span id="L281"><span class="lineNum">     281</span> <span class="tlaGNC">           1 :         si.Characters = make(map[gc.GridElement]ecs.Entity)</span></span>
+<span id="L282"><span class="lineNum">     282</span> <span class="tlaGNC">           1 :         si.PlayerEntity = nil</span></span>
+<span id="L283"><span class="lineNum">     283</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L284"><span class="lineNum">     284</span> <span class="tlaGNC">           1 :         ForEachImpassable(world, func(e ecs.Entity) {</span></span>
+<span id="L285"><span class="lineNum">     285</span> <span class="tlaGNC">           1 :                 si.Blocked[*world.Components.GridElement.Get(e)] = true</span></span>
+<span id="L286"><span class="lineNum">     286</span> <span class="tlaGNC">           1 :         })</span></span>
+<span id="L287"><span class="lineNum">     287</span>              : </span>
+<span id="L288"><span class="lineNum">     288</span>              :         // キャラクター位置のインデックス構築。退避中ステージのキャラクターは現ステージに混ぜない</span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">           1 :         characterQuery := ActiveFilter1[gc.GridElement](world).Query()</span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :         for characterQuery.Next() {</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :                 entity := characterQuery.Entity()</span></span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :                 if world.Components.Dead.Has(entity) {</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L294"><span class="lineNum">     294</span>              :                 }</span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaGNC">           1 :                 isCharacter := world.Components.Player.Has(entity) ||</span></span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">           1 :                         world.Components.SoloAI.Has(entity)</span></span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaGNC">           1 :                 if !isCharacter {</span></span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L299"><span class="lineNum">     299</span>              :                 }</span>
+<span id="L300"><span class="lineNum">     300</span> <span class="tlaGNC">           1 :                 grid := world.Components.GridElement.Get(entity)</span></span>
+<span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">           1 :                 si.Characters[*grid] = entity</span></span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 :                 if world.Components.Player.Has(entity) {</span></span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :                         si.PlayerEntity = new(entity)</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L305"><span class="lineNum">     305</span>              :         }</span>
+<span id="L306"><span class="lineNum">     306</span>              : </span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 :         si.Built = true</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">           1 :         si.BuildCount++ // 再構築チャーン検知用の累積カウンタ</span></span>
+<span id="L309"><span class="lineNum">     309</span>              : }</span>
         </pre>
               </td>
             </tr>
