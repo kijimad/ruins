@@ -198,3 +198,7 @@ chunks = [{ name = "5x4_store_office", weight = 1 }]
 [palette.nested.Q]
 tile = "floor_tile"
 chunks = [{ name = "5x2_bath_wash", weight = 1 }]
+
+[palette.props."m"]
+tile = "floor_wood"
+id = "fireplace"

@@ -24100,6 +24100,8 @@
   name = "Futon"
   remainsId = "cloth_scraps"
   seeThrough = true
+  [props.bedding]
+    quality = 140
   [props.passable]
     cost = 10
   [props.spriteRender]
@@ -24783,6 +24785,12 @@
   name = "Fireplace"
   remainsId = "stone_rubble"
   seeThrough = true
+  [props.heatSource]
+    radius = 3
+    warmth = 0.8
+  [props.lightSource]
+    color = "orange4"
+    radius = 4
   [props.spriteRender]
     depth = "taller"
     spriteKey = "fireplace"

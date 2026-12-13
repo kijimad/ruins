@@ -185,3 +185,11 @@ chunks = [{ name = "7x4_garage_bay", weight = 1 }]
 [palette.nested.E]
 tile = "floor_linoleum"
 chunks = [{ name = "3x3_house_dining_set", weight = 1 }]
+
+[palette.props."m"]
+tile = "floor_wood"
+id = "fireplace"
+
+[palette.props."e"]
+tile = "floor_tatami"
+id = "futon"
