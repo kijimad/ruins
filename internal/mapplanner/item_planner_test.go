@@ -277,12 +277,12 @@ func TestItemPlanner_PlanMeta(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		// 「通常」テーブルの全エントリはMinDanger1なので、危険度0ではどれも対象にならない
+		// 「通常」テーブルの全エントリのMaxDangerは最大40なので、危険度100ではどれも対象にならない
 		plannerType := PlannerType{
 			Name:          "test_danger_out_of_range",
 			ItemTableName: "normal",
 			ItemCount:     rawschema.RandInt{Base: 8, Spread: 5},
-			Danger:        0,
+			Danger:        100,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)

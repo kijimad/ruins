@@ -3,6 +3,7 @@ package mapplanner
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -269,12 +270,12 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		// 「通常」テーブルの全エントリはMinDanger1なので、危険度0ではどれも対象にならない
+		// 「通常」テーブルの全エントリのMaxDangerは最大50なので、危険度100ではどれも対象にならない
 		plannerType := PlannerType{
 			Name:           "test_danger_out_of_range",
 			EnemyTableName: "normal",
 			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 4},
-			Danger:         0,
+			Danger:         100,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -350,6 +351,13 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		for _, npc := range chain.PlanData.NPCs {
 			assert.Equal(t, "slime", npc.Name)
 		}
+		// 最初の1体をアンカーとし、残りがnearSelectorの探索範囲であるclusterRadius以内に収まることを確かめる。
+		// パック内ループを消して外側ループだけで1体ずつ置いても件数とNameは変わらないため、この確認が必要
+		anchor := chain.PlanData.NPCs[0]
+		for _, npc := range chain.PlanData.NPCs[1:] {
+			assert.LessOrEqual(t, absDiff(npc.X, anchor.X), clusterRadius, "X座標がクラスタ半径内に収まる")
+			assert.LessOrEqual(t, absDiff(npc.Y, anchor.Y), clusterRadius, "Y座標がクラスタ半径内に収まる")
+		}
 	})
 
 	t.Run("パックサイズが残り数を上回れば残り数に切り詰める", func(t *testing.T) {
@@ -415,4 +423,13 @@ func TestHostileNPCPlanner_planWithRandomPosition_重みが全て0なら配置�
 	require.NoError(t, planner.planWithRandomPosition(&chain.PlanData, entries, 5))
 
 	assert.Empty(t, chain.PlanData.NPCs, "重み0のエントリしか無ければ抽選できず配置しない")
+}
+
+// absDiff はconsts.Tile同士の差の絶対値を返す
+func absDiff(a, b consts.Tile) int {
+	d := int(a - b)
+	if d < 0 {
+		return -d
+	}
+	return d
 }
