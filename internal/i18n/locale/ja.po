@@ -1978,13 +1978,13 @@ msgid "Work Lamp"
 msgstr "作業灯"
 
 msgid "A work lamp on a tripod. Place it on your cube's body and switch it on to light the area. It draws on the cube's fuel while lit."
-msgstr "三脚に載せた作業灯。キューブの車体に置いて点けると周りを照らす。点けている間はキューブの燃料を食う。"
+msgstr "三脚に載せた作業灯。キューブの車体に置いて点けると周りを照らす。点けている間はキューブの燃料を使う。"
 
 msgid "Space Heater"
 msgstr "電気ストーブ"
 
 msgid "A compact electric heater. Place it on your cube's body and switch it on to warm the area. It draws on the cube's fuel while on."
-msgstr "小さな電気ストーブ。キューブの車体に置いて点けると周りを暖める。点けている間はキューブの燃料を食う。"
+msgstr "小さな電気ストーブ。キューブの車体に置いて点けると周りを暖める。点けている間はキューブの燃料を使う。"
 
 msgid "Facility"
 msgstr "設備"

@@ -23,7 +23,7 @@ func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.
 }
 
 // PlaceFacility は装着アイテムをキューブの車体の coord へ装着する。実体は削除せず、Item を外し Prop を
-// 付けてロケーションをフィールドへ移す。燃料を食う設備には消えたスイッチを付け、置いている間だけ点け消しできるようにする。マスが空いていなければ装着せず error を返す。
+// 付けてロケーションをフィールドへ移す。燃料を使う設備には消えたスイッチを付け、装着している間だけ点け消しできるようにする。マスが空いていなければ装着せず error を返す。
 func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord consts.Coord[consts.Tile]) (ecs.Entity, error) {
 	if !world.Components.Deployable.Has(item) {
 		return gc.InvalidEntity, fmt.Errorf("place facility: item is not deployable")

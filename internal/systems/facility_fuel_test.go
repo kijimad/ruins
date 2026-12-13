@@ -21,10 +21,10 @@ func TestFacilityFuelSystem(t *testing.T) {
 		wantFuel int
 		wantOn   bool
 	}{
-		{"点けている暖房は1ターンに3食う", true, 100, 97, true},
-		{"ちょうど払える燃料なら払って点いたまま", true, 3, 0, true},
-		{"払えなければ払わず消える", true, 2, 2, false},
-		{"消えている暖房は食わない", false, 100, 100, false},
+		{"点けている暖房は1ターンに3使う", true, 100, 97, true},
+		{"ちょうど足りる燃料なら使って点いたまま", true, 3, 0, true},
+		{"足りなければ使わず消える", true, 2, 2, false},
+		{"消えている暖房は使わない", false, 100, 100, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -65,7 +65,7 @@ func TestHeatSourceWarmthAt_車体の暖房は点けている間だけ暖める(
 	assert.Equal(t, 0.5, query.HeatSourceWarmthAt(world, 9, 12), "点けると半径2の内を暖める")
 }
 
-func TestRunTurnEndSystems_登録したFacilityFuelSystemが点けた設備の燃料を払う(t *testing.T) {
+func TestRunTurnEndSystems_登録したFacilityFuelSystemが点けた設備の燃料を使う(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -89,7 +89,7 @@ func TestRunTurnEndSystems_登録したFacilityFuelSystemが点けた設備の�
 	assert.Equal(t, before-1, world.Components.Charge.Get(cube).Current)
 }
 
-func TestFacilityFuelSystem_足りないときはIDの若い設備から払う(t *testing.T) {
+func TestFacilityFuelSystem_足りないときはIDの若い設備から使う(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -114,7 +114,7 @@ func TestFacilityFuelSystem_足りないときはIDの若い設備から払う(t
 		world.Components.Charge.Get(cube).Current,
 		query.IsSwitchedOn(world, lamp),
 		query.IsSwitchedOn(world, heater),
-	}, "作業灯が1払い、残り2ではストーブを払えない")
+	}, "作業灯が1使い、残り2ではストーブに足りない")
 }
 
 func TestFacilityFuelSystem_車体から外れた設備は消して外れたとログに出す(t *testing.T) {
@@ -155,7 +155,7 @@ func TestCollectLitLights_車体の作業灯は点けている間だけ照らす
 	assert.Equal(t, []any{consts.Coord[consts.Tile]{X: 9, Y: 11}, consts.Tile(4)}, []any{lights[0].pos.Coord, lights[0].light.Radius})
 }
 
-func TestFacilityFuelSystem_車体のマスに落ちたアイテムの設備はスイッチを持たず払わず照らさない(t *testing.T) {
+func TestFacilityFuelSystem_車体のマスに落ちたアイテムの設備はスイッチを持たず燃料を使わず照らさない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")

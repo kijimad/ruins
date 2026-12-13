@@ -283,8 +283,8 @@ func TurnSweep(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) []c
 	return out
 }
 
-// IsPlacedFacility は facility が車体に置いた置物かを返す。落としたアイテムは車体のマスにあっても置いた設備でない
-func IsPlacedFacility(world w.World, facility ecs.Entity) bool {
+// IsInstalledFacility は facility が車体に装着した設備かを返す
+func IsInstalledFacility(world w.World, facility ecs.Entity) bool {
 	if !world.Components.Prop.Has(facility) {
 		return false
 	}

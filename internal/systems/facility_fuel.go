@@ -12,7 +12,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// FacilityFuelSystem は点けている車体の設備ごとに、載せたキューブから1ターン分の燃料を払う。払えなければ消す
+// FacilityFuelSystem は点けている車体の設備ごとに、載せたキューブの燃料を1ターン分使う。足りなければ消す
 type FacilityFuelSystem struct{}
 
 // String はシステム名を返す
@@ -20,8 +20,8 @@ func (sys *FacilityFuelSystem) String() string {
 	return "FacilityFuelSystem"
 }
 
-// Update は点けている設備を集めてから払う。キューブを引くのに別のクエリを回すので走査の外で払う。
-// 燃料が足りないときに消える設備がクエリの順で変わらないよう、エンティティの ID の順に払う
+// Update は点けている設備を集めてから燃料を使う。キューブを引くのに別のクエリを回すので走査の外で使う。
+// 燃料が足りないときに消える設備がクエリの順で変わらないよう、エンティティの ID の順に使う
 func (sys *FacilityFuelSystem) Update(world w.World) error {
 	var on []ecs.Entity
 	q := query.ActiveFilter3[gc.FacilityFuel, gc.GridElement, gc.Prop](world).Query()

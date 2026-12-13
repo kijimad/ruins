@@ -12,7 +12,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// ToggleBehavior は持っている物か、車体に置いた設備のスイッチを点け消しする行動
+// ToggleBehavior は持っている物か、車体に装着した設備のスイッチを点け消しする行動
 type ToggleBehavior struct{}
 
 // Info はBehaviorの実装
@@ -39,7 +39,7 @@ func NewToggleActivity(target ecs.Entity) *gc.Activity {
 	return comp
 }
 
-// Validate は点け消しする物がスイッチを持ち、actor が持っているか車体に置いてあることを確かめる
+// Validate は点け消しする物がスイッチを持ち、actor が持っているか車体に装着してあることを確かめる
 func (tb *ToggleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.World) error {
 	p, ok := comp.Params.(*gc.ConsumeParams)
 	if !ok {
@@ -48,10 +48,10 @@ func (tb *ToggleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.
 	if !world.Components.Switch.Has(p.Target) {
 		return fmt.Errorf("item has no switch")
 	}
-	if query.CarriedBy(world, p.Target, actor) || query.IsPlacedFacility(world, p.Target) {
+	if query.CarriedBy(world, p.Target, actor) || query.IsInstalledFacility(world, p.Target) {
 		return nil
 	}
-	return fmt.Errorf("item is neither carried nor placed on a cube body")
+	return fmt.Errorf("item is neither carried nor installed on a cube body")
 }
 
 // Start はBehaviorの実装

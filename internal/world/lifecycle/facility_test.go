@@ -324,7 +324,7 @@ func TestFacility_枠は設備として置くことも移すことも戻すこ�
 	require.ErrorIs(t, removeErr, ErrFrameNotFacility)
 }
 
-func TestPlaceFacility_燃料を食う設備は置くと消えたスイッチを持ち外すと手放す(t *testing.T) {
+func TestPlaceFacility_燃料を使う設備は置くと消えたスイッチを持ち外すと手放す(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
 	player, err := query.GetPlayerEntity(world)
