@@ -48,10 +48,10 @@ func (tb *ToggleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.
 	if !world.Components.Switch.Has(p.Target) {
 		return fmt.Errorf("item has no switch")
 	}
-	if !query.CarriedBy(world, p.Target, actor) && !query.IsPlacedFacility(world, p.Target) {
-		return fmt.Errorf("item is neither carried nor placed on a cube body")
+	if query.CarriedBy(world, p.Target, actor) || query.IsPlacedFacility(world, p.Target) {
+		return nil
 	}
-	return nil
+	return fmt.Errorf("item is neither carried nor placed on a cube body")
 }
 
 // Start はBehaviorの実装
