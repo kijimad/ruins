@@ -73,7 +73,7 @@
 				
 				<option value="file8">github.com/kijimaD/ruins/internal/activity/errors.go (100.0%)</option>
 				
-				<option value="file9">github.com/kijimaD/ruins/internal/activity/execute_interaction.go (84.8%)</option>
+				<option value="file9">github.com/kijimaD/ruins/internal/activity/execute_interaction.go (86.7%)</option>
 				
 				<option value="file10">github.com/kijimaD/ruins/internal/activity/injury.go (93.5%)</option>
 				
@@ -433,7 +433,7 @@
 				
 				<option value="file188">github.com/kijimaD/ruins/internal/mapspawner/spawner.go (97.2%)</option>
 				
-				<option value="file189">github.com/kijimaD/ruins/internal/maptemplate/palette.go (95.6%)</option>
+				<option value="file189">github.com/kijimaD/ruins/internal/maptemplate/palette.go (95.7%)</option>
 				
 				<option value="file190">github.com/kijimaD/ruins/internal/maptemplate/template.go (94.4%)</option>
 				
@@ -565,7 +565,7 @@
 				
 				<option value="file254">github.com/kijimaD/ruins/internal/skill/growth.go (93.3%)</option>
 				
-				<option value="file255">github.com/kijimaD/ruins/internal/states/action_handlers.go (91.4%)</option>
+				<option value="file255">github.com/kijimaD/ruins/internal/states/action_handlers.go (91.1%)</option>
 				
 				<option value="file256">github.com/kijimaD/ruins/internal/states/autosave.go (0.0%)</option>
 				
@@ -611,7 +611,7 @@
 				
 				<option value="file277">github.com/kijimaD/ruins/internal/states/factories.go (71.1%)</option>
 				
-				<option value="file278">github.com/kijimaD/ruins/internal/states/feed_fuel_menu.go (78.5%)</option>
+				<option value="file278">github.com/kijimaD/ruins/internal/states/feed_fuel_menu.go (81.4%)</option>
 				
 				<option value="file279">github.com/kijimaD/ruins/internal/states/frame.go (100.0%)</option>
 				
@@ -679,13 +679,13 @@
 				
 				<option value="file311">github.com/kijimaD/ruins/internal/systems/deployed_fuel.go (100.0%)</option>
 				
-				<option value="file312">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.4%)</option>
+				<option value="file312">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.9%)</option>
 				
 				<option value="file313">github.com/kijimaD/ruins/internal/systems/facility_fuel.go (100.0%)</option>
 				
 				<option value="file314">github.com/kijimaD/ruins/internal/systems/fatigue.go (100.0%)</option>
 				
-				<option value="file315">github.com/kijimaD/ruins/internal/systems/fire.go (87.5%)</option>
+				<option value="file315">github.com/kijimaD/ruins/internal/systems/fire.go (89.3%)</option>
 				
 				<option value="file316">github.com/kijimaD/ruins/internal/systems/health_regen.go (100.0%)</option>
 				
@@ -2906,6 +2906,10 @@ var (
         errTalkInteractionNoDialog = errors.New("TalkInteraction but no Dialog component")
         // errNoDungeonDestination は遺跡の入口が行き先の遺跡を持たないときに返す
         errNoDungeonDestination = errors.New("dungeon entrance has no destination dungeon definition")
+        // errNoFireStarter は火をつける火種を持たないときに返す
+        errNoFireStarter = errors.New("no fire starter to ignite with")
+        // errHearthNotUnlit は火を入れる対象が火の入っていない炉でないときに返す
+        errHearthNotUnlit = errors.New("target is not an unlit hearth")
         // errIgniteNoPosition は着火の対象が位置を持たないときに返す
         errIgniteNoPosition = errors.New("ignite target has no position")
         // errNoFuelToIgnite は着火の対象のマスに燃える物が無いときに返す
@@ -3025,13 +3029,17 @@ func executeItem(actor ecs.Entity, target ecs.Entity, world w.World) (*ActionRes
 // タイルへ炎だけを立て、タイル上の燃焼物をすべて残ターン数へ畳み込んで燃やし始める。
 // 石組などの構造物は伴わず、地面で燃える火そのものを生む。
 // 足元でなく隣接タイルに火が立つのは、足元だと自分が燃えるため。使った火種が残量を持てば減らす。
+// target が炉なら、炉へくべる燃料を選ぶメニューを開く。火は最初にくべた燃料で LightHearth が入れる
 func executeIgnite(actor, target ecs.Entity, world w.World) (*ActionResult, error) {
-        <span class="cov8" title="1">if !world.Components.GridElement.Has(target) </span>{
-                <span class="cov8" title="1">return nil, errIgniteNoPosition
-</span>        }
         <span class="cov8" title="1">starter, ok := query.FireStarterOf(world, actor)
         if !ok </span>{
-                <span class="cov8" title="1">return nil, fmt.Errorf("no fire starter to ignite with")
+                <span class="cov8" title="1">return nil, errNoFireStarter
+</span>        }
+        <span class="cov8" title="1">if world.Components.Hearth.Has(target) </span>{
+                <span class="cov8" title="1">return executeFeedFuel(target, world)
+</span>        }
+        <span class="cov8" title="1">if !world.Components.GridElement.Has(target) </span>{
+                <span class="cov8" title="1">return nil, errIgniteNoPosition
 </span>        }
         <span class="cov8" title="1">coord := world.Components.GridElement.Get(target).Coord
 </span>
@@ -3063,6 +3071,24 @@ func executeIgnite(actor, target ecs.Entity, world w.World) (*ActionResult, erro
 </span>        }
 
         <span class="cov8" title="1">return &amp;ActionResult{Success: true, ActivityName: gc.BehaviorIgnite, Message: "lit a fire"}, nil</span>
+}
+
+// LightHearth は火の入っていない炉 hearth へ fuel をくべて火を入れる。actor の火種を使い、残量を持てば減らす
+func LightHearth(world w.World, actor, hearth, fuel ecs.Entity) error {
+        <span class="cov8" title="1">if !query.IsUnlitHearth(world, hearth) </span>{
+                <span class="cov8" title="1">return errHearthNotUnlit
+</span>        }
+        <span class="cov8" title="1">starter, ok := query.FireStarterOf(world, actor)
+        if !ok </span>{
+                <span class="cov8" title="1">return errNoFireStarter
+</span>        }
+        <span class="cov8" title="1">world.Components.Burning.Add(hearth, &amp;gc.Burning{})
+        lifecycle.AddFuel(world, hearth, fuel)
+        query.GetVisionState(world).RequestUpdate()
+        if world.Components.Charge.Has(starter) </span>{
+                <span class="cov8" title="1">gameaction.ConsumeCharge(world, starter, igniteChargeCost)
+</span>        }
+        <span class="cov8" title="1">return nil</span>
 }
 
 // fieldFuelOnTile は指定タイルの地面にある燃焼物を集めて返す。
@@ -12179,6 +12205,7 @@ type EntitySpec struct {
         TileEnvironment    *TileEnvironment
         HeatSource         *HeatSource
         Burning            *Burning
+        Hearth             *Hearth
         StageBound         *StageBound
         StageField         *StageField
         SeamlessBand       *SeamlessBand
@@ -12285,6 +12312,7 @@ type Components struct {
         TileEnvironment    *ecs.Map[TileEnvironment]
         HeatSource         *ecs.Map[HeatSource]
         Burning            *ecs.Map[Burning]
+        Hearth             *ecs.Map[Hearth]
         StageBound         *ecs.Map[StageBound]
         StageField         *ecs.Map[StageField]
         SeamlessBand       *ecs.Map[SeamlessBand]
@@ -12391,6 +12419,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
         c.TileEnvironment = ecs.NewMap[TileEnvironment](world)
         c.HeatSource = ecs.NewMap[HeatSource](world)
         c.Burning = ecs.NewMap[Burning](world)
+        c.Hearth = ecs.NewMap[Hearth](world)
         c.StageBound = ecs.NewMap[StageBound](world)
         c.StageField = ecs.NewMap[StageField](world)
         c.SeamlessBand = ecs.NewMap[SeamlessBand](world)
@@ -12499,6 +12528,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
         addComp(c.TileEnvironment, entity, spec.TileEnvironment)
         addComp(c.HeatSource, entity, spec.HeatSource)
         addComp(c.Burning, entity, spec.Burning)
+        addComp(c.Hearth, entity, spec.Hearth)
         addComp(c.StageBound, entity, spec.StageBound)
         addComp(c.StageField, entity, spec.StageField)
         addComp(c.SeamlessBand, entity, spec.SeamlessBand)
@@ -24676,7 +24706,7 @@ var (
 type PaletteEntry struct {
         ID   string `toml:"id"`
         Tile string `toml:"tile,omitempty"`
-        // Candidates は prop を重み付きで選ぶ候補。ID とどちらか一方だけを書く
+        // Candidates は prop を重み付きで選ぶ候補。ID とどちらか一方だけを書く。候補の nullCandidate は何も置かない
         Candidates []WeightedID `toml:"candidates,omitempty"`
         // LootTable は収納の中身を引く itemTables の id。収納でなければ空
         LootTable string `toml:"lootTable,omitempty"`
@@ -24716,10 +24746,10 @@ type BeingEntry struct {
         Chance *int `toml:"chance,omitempty"`
 }
 
-// nullChunk は部品の候補で、何も置かないことを表す名前
-const nullChunk = "null"
+// nullCandidate は部品と置き物の候補で、何も置かないことを表す名前
+const nullCandidate = "null"
 
-// NestedEntry は文字の位置を左上に部品を1つ置く定義。候補の nullChunk は何も置かない
+// NestedEntry は文字の位置を左上に部品を1つ置く定義。候補の nullCandidate は何も置かない
 type NestedEntry struct {
         // Tile は文字のマスに敷く地形。部品が置かれると上書きされ、何も置かない候補のときだけ残る
         Tile string `toml:"tile"`
@@ -24989,7 +25019,7 @@ func (p *Palette) GetTerrain(char string) (string, bool) {
         <span class="cov8" title="1">return "", false</span>
 }
 
-// GetProp は文字から prop の id と収納の中身の表を引く。候補を持つ文字は rng で1つ選ぶ
+// GetProp は文字から prop の id と収納の中身の表を引く。候補を持つ文字は rng で1つ選び、何も置かない候補なら ok が偽
 func (p *Palette) GetProp(char string, rng *rand.Rand) (id, lootTable string, ok bool) {
         <span class="cov8" title="1">entry, ok := p.Props[char]
         if !ok </span>{
@@ -24999,6 +25029,9 @@ func (p *Palette) GetProp(char string, rng *rand.Rand) (id, lootTable string, ok
                 <span class="cov8" title="1">return entry.ID, entry.LootTable, true
 </span>        }
         <span class="cov8" title="1">i, _ := consts.Pick(rng, entry.Candidates, func(c WeightedID) float64 </span>{ <span class="cov8" title="1">return float64(c.Weight) }</span>)
+        <span class="cov8" title="1">if entry.Candidates[i].ID == nullCandidate </span>{
+                <span class="cov8" title="1">return "", "", false
+</span>        }
         <span class="cov8" title="1">return entry.Candidates[i].ID, entry.LootTable, true</span>
 }
 
@@ -25914,7 +25947,7 @@ func (t *ChunkTemplate) expandNested(loader *TemplateLoader, palette *Palette, c
                         <span class="cov8" title="1">if !ok </span>{
                                 <span class="cov0" title="0">return fmt.Errorf("chunk '%s' nested %q: %w", t.Name, ch, errNoChunkCandidate)
 </span>                        }
-                        <span class="cov8" title="1">if entry.Chunks[i].Name == nullChunk </span>{
+                        <span class="cov8" title="1">if entry.Chunks[i].Name == nullCandidate </span>{
                                 <span class="cov8" title="1">continue</span>
                         }
                         <span class="cov8" title="1">child, err := loader.selectChunkByWeight([]string{entry.Chunks[i].Name}, rng)
@@ -34041,7 +34074,10 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
         <span class="cov8" title="1">entitySpec.LightSource = toGCLightSource(propRaw.LightSource)
         entitySpec.HeatSource = toGCHeatSource(propRaw.HeatSource)
         entitySpec.Bedding = toGCBedding(propRaw.Bedding)
-</span>
+        if propRaw.Hearth != nil </span>{
+                <span class="cov8" title="1">entitySpec.Hearth = &amp;gc.Hearth{Efficiency: propRaw.Hearth.Efficiency}
+</span>        }
+
         <span class="cov8" title="1">if propRaw.EnemySpawner != nil </span>{
                 <span class="cov8" title="1">entitySpec.EnemySpawner = &amp;gc.EnemySpawner{}
 </span>        }
@@ -35523,6 +35559,9 @@ type BuildingStart struct {
         Id EntityID `json:"id"`
 }
 
+// BurnEfficiency 燃焼効率。百分率で、100 が等倍
+type BurnEfficiency = int
+
 // Chance 確率
 type Chance = float64
 
@@ -36621,6 +36660,11 @@ func HealingValueTypeValues() []HealingValueType {
         <span class="cov0" title="0">return []HealingValueType{PERCENTAGE, ABSOLUTE, NUMERAL}
 </span>}
 
+// Hearth 炉。燃焼効率は百分率で、地面直の火より高いほど同じ燃料で長く燃える
+type Hearth struct {
+        Efficiency BurnEfficiency `json:"efficiency"`
+}
+
 // HeatPerKg 材質のkgあたり燃焼熱量。0 なら不燃で燃料にならない
 type HeatPerKg = int
 
@@ -37530,6 +37574,9 @@ type Prop struct {
         Door *DoorRaw `json:"door,omitempty"`
 
         EnemySpawner *EnemySpawnerRaw `json:"enemySpawner,omitempty"`
+
+        // Hearth 燃料をくべて火を入れる炉。燃えている間だけ熱源と灯りが効き、燃え尽きても残る
+        Hearth *Hearth `json:"hearth,omitempty"`
 
         HeatSource *HeatSource `json:"heatSource,omitempty"`
 
@@ -41046,7 +41093,7 @@ func appendFeedFuelActions(world w.World, playerGrid *gc.GridElement, actions []
         <span class="cov8" title="1">return actions</span>
 }
 
-// appendIgniteActions は火種を持つとき、隣接タイルの燃焼物へ着火するアクションをタイルごとに1つ足す。
+// appendIgniteActions は火種を持つとき、隣接タイルの燃焼物へ着火するアクションをタイルごとに1つ足す。隣接の火の入っていない炉にも1つずつ足す。
 // 足元は自分が燃えるため対象にしない。同じタイルに複数の燃料があっても着火は1タイル1回にまとめる。
 // 着火の可否は火種の所持だけで判定する。火種を消費するかは別の関心で、ここでは扱わない。
 func appendIgniteActions(world w.World, player ecs.Entity, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
@@ -41082,6 +41129,19 @@ func appendIgniteActions(world w.World, player ecs.Entity, playerGrid *gc.GridEl
                         Interaction: gc.InteractionIgnite,
                 })
 </span>        }
+        <span class="cov8" title="1">hearthQuery := query.ActiveFilter2[gc.Hearth, gc.GridElement](world).Without(ecs.C[gc.Burning]()).Query()
+        for hearthQuery.Next() </span>{
+                <span class="cov8" title="1">grid := world.Components.GridElement.Get(hearthQuery.Entity())
+                if !geometry.IsAdjacent(playerGrid.Coord, grid.Coord) </span>{
+                        <span class="cov0" title="0">continue</span>
+                }
+                <span class="cov8" title="1">dirLabel := query.T(world, activity.GetDirectionLabel(playerGrid, grid))
+                actions = append(actions, InteractionAction{
+                        Label:       query.T(world, "Light fire (%s)", dirLabel),
+                        Target:      hearthQuery.Entity(),
+                        Interaction: gc.InteractionIgnite,
+                })</span>
+        }
         <span class="cov8" title="1">return actions</span>
 }
 
@@ -46775,6 +46835,7 @@ import (
         "fmt"
 
         "github.com/hajimehoshi/ebiten/v2"
+        "github.com/kijimaD/ruins/internal/activity"
         "github.com/kijimaD/ruins/internal/consts"
         es "github.com/kijimaD/ruins/internal/engine/states"
         "github.com/kijimaD/ruins/internal/gamelog"
@@ -46811,21 +46872,31 @@ type FuelSink struct {
         done    func(world w.World) bool
 }
 
-// FireFuelSink は火をくべ先にする。増える量は燃焼ターン数で表す。
-// メニュー表示中に火が燃え尽きても AddFuel が何もしないので、火の状態はここで確かめない
+// FireFuelSink は火をくべ先にする。増える量は燃焼ターン数で表す。火の入っていない炉なら、最初にくべた燃料で火を入れる。
+// メニューを開いている間はターンが進まず火が燃え尽きないので、くべるたびに火の状態を確かめ直さない
 func FireFuelSink(fire ecs.Entity) FuelSink {
         <span class="cov8" title="1">return FuelSink{
                 title: func(world w.World) string </span>{
-                        <span class="cov8" title="1">return query.T(world, "Burning, %s left", query.EstimateBurnTurns(world, fire).String())
-</span>                },
+                        <span class="cov8" title="1">if query.IsUnlitHearth(world, fire) </span>{
+                                <span class="cov8" title="1">return query.T(world, "Not lit")
+</span>                        }
+                        <span class="cov8" title="1">return query.T(world, "Burning, %s left", query.EstimateBurnTurns(world, fire).String())</span>
+                },
                 accepts: query.IsCombustible,
                 gain: func(world w.World, fuel ecs.Entity) string {
                         <span class="cov8" title="1">return query.FuelBurnTurns(world, fire, fuel).String()
 </span>                },
                 feed: func(world w.World, fuel ecs.Entity) error {
-                        <span class="cov0" title="0">lifecycle.AddFuel(world, fire, fuel)
-                        return nil
-</span>                },
+                        <span class="cov8" title="1">if !query.IsUnlitHearth(world, fire) </span>{
+                                <span class="cov8" title="1">lifecycle.AddFuel(world, fire, fuel)
+                                return nil
+</span>                        }
+                        <span class="cov8" title="1">player, err := query.GetPlayerEntity(world)
+                        if err != nil </span>{
+                                <span class="cov0" title="0">return err
+</span>                        }
+                        <span class="cov8" title="1">return activity.LightHearth(world, player, fire, fuel)</span>
+                },
         }
 }
 
@@ -52157,7 +52228,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
                         if !query.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov8" title="1">return false
+                                <span class="cov0" title="0">return false
 </span>                        }
                 }
         }
@@ -52343,10 +52414,10 @@ import (
         "github.com/mlange-42/ark/ecs"
 )
 
-// FireSystem は燃えている火を毎ターン進める。残量を一定量減らし、尽きたら Burning を外して火が消える。
+// FireSystem は燃えている火を毎ターン進める。残量を一定量減らし、尽きたら火が消える。炉は残り、Burning だけを外す。
 // 火は燃料を貯めず残量だけを持つ。燃料は着火や給油のときに残ターン数へ畳み込まれる。
-// 燃え尽きたら Dead にするだけ。燃焼も暖房も灯りも、同じターンの turn-end で dead_cleanup が
-// 火のエンティティごと除去することで止まる。個々の component は外さない。
+// 地面直の火は、燃え尽きたら Dead にするだけ。燃焼も暖房も灯りも、同じターンの turn-end で dead_cleanup が
+// 火のエンティティごと除去することで止まる。個々の component は外さない。炉は Burning を外すことで、熱と灯りが止まる。
 type FireSystem struct{}
 
 // String はシステム名を返す
@@ -52366,7 +52437,13 @@ func (sys *FireSystem) Update(world w.World) error {
         <span class="cov8" title="1">for _, fire := range fires </span>{
                 <span class="cov8" title="1">burning := world.Components.Burning.Get(fire)
                 burning.Remaining--
-                if burning.Remaining &lt;= 0 </span>{
+                if burning.Remaining &lt;= 0 &amp;&amp; world.Components.Hearth.Has(fire) </span>{
+                        // 炉は燃え尽きても残り、火の入っていない炉に戻る。熱源と灯りは Burning が無いと効かない
+                        <span class="cov8" title="1">world.Components.Burning.Remove(fire)
+                        query.GetVisionState(world).RequestUpdate()
+                        continue</span>
+                }
+                <span class="cov8" title="1">if burning.Remaining &lt;= 0 </span>{
                         // 燃料が尽きた。prop の行が燃え残りを持てば火のあった座標へ落とし、Dead にする。
                         // Dead は同じターンの turn-end で dead_cleanup が火のエンティティごと除去する。Burning・HeatSource・
                         // LightSource も一緒に消えるので、次ターンには燃焼も暖房も灯りも残らない
@@ -67055,11 +67132,18 @@ const groundBurnEfficiency = 50
 // 燃焼ターンを world 抜きで算出するのに使う。
 const GroundBurnEfficiency = groundBurnEfficiency
 
-// BurnEfficiency は火が燃えている場所の燃焼効率をパーセントで返す。
-// 今は地面直だけなので定数。将来かまどを足すときは Hearth の効率をここで分ける。
-// 燃料を燃やし始めるたびにこの値を引くので、後からかまどを足しても同じ機構に載る
-func BurnEfficiency(_ w.World, _ ecs.Entity) int {
-        <span class="cov8" title="1">return groundBurnEfficiency
+// BurnEfficiency は火が燃えている場所の燃焼効率をパーセントで返す。炉はその効率を、地面直の火は定数を返す。
+// 燃料を燃やし始めるたびにこの値を引く
+func BurnEfficiency(world w.World, fire ecs.Entity) int {
+        <span class="cov8" title="1">if world.Components.Hearth.Has(fire) </span>{
+                <span class="cov8" title="1">return world.Components.Hearth.Get(fire).Efficiency
+</span>        }
+        <span class="cov8" title="1">return groundBurnEfficiency</span>
+}
+
+// IsUnlitHearth は entity が火の入っていない炉かを返す。火の入っていない炉の熱源と灯りは効かない
+func IsUnlitHearth(world w.World, entity ecs.Entity) bool {
+        <span class="cov8" title="1">return world.Components.Hearth.Has(entity) &amp;&amp; !world.Components.Burning.Has(entity)
 </span>}
 
 // EstimateBurnTurns は火があと何ターン燃えるかを返す。
@@ -67380,13 +67464,13 @@ import (
         "github.com/mlange-42/ark/ecs"
 )
 
-// LightLit は light が今照らしているかを返す。点いていて、スイッチを持つならオンで、残量が残り、
+// LightLit は light が今照らしているかを返す。点いていて、スイッチを持つならオンで、炉なら火が入っていて、残量が残り、
 // 床か holder の持ち物にあるときに照らす。視界と減らす処理はプレイヤーを holder に渡す
 func LightLit(world w.World, holder, light ecs.Entity) bool {
         <span class="cov8" title="1">if !world.Components.LightSource.Has(light) || !world.Components.LightSource.Get(light).Enabled </span>{
                 <span class="cov8" title="1">return false
 </span>        }
-        <span class="cov8" title="1">if IsSwitchedOff(world, light) </span>{
+        <span class="cov8" title="1">if IsSwitchedOff(world, light) || IsUnlitHearth(world, light) </span>{
                 <span class="cov8" title="1">return false
 </span>        }
         <span class="cov8" title="1">if world.Components.Charge.Has(light) &amp;&amp; world.Components.Charge.Get(light).Current &lt;= 0 </span>{
@@ -69202,7 +69286,7 @@ func TileEnvironmentAt(world w.World, x, y consts.Tile) gc.TileEnvironment {
 }
 
 // HeatSourceWarmthAt はタイル座標に届く全熱源の暖かさ合計を返す。暖かさは1分に上げる体温の量。
-// 各熱源は半径内で距離によらず一律に効き、半径外は効かない。複数の熱源は加算する。スイッチを持つ熱源はオンの間だけ効く。
+// 各熱源は半径内で距離によらず一律に効き、半径外は効かない。複数の熱源は加算する。スイッチを持つ熱源はオンの間だけ、炉は火の入っている間だけ効く。
 func HeatSourceWarmthAt(world w.World, x, y consts.Tile) float64 {
         <span class="cov8" title="1">at := consts.Coord[consts.Tile]{X: x, Y: y}
         var warmth float64
@@ -69210,7 +69294,7 @@ func HeatSourceWarmthAt(world w.World, x, y consts.Tile) float64 {
         defer heatQuery.Close()
         for heatQuery.Next() </span>{
                 <span class="cov8" title="1">entity := heatQuery.Entity()
-                if IsSwitchedOff(world, entity) </span>{
+                if IsSwitchedOff(world, entity) || IsUnlitHearth(world, entity) </span>{
                         <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">src := world.Components.HeatSource.Get(entity)

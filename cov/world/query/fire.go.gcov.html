@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
-            <td class="headerCovTableEntry">8</td>
-            <td class="headerCovTableEntry">8</td>
+            <td class="headerCovTableEntry">12</td>
+            <td class="headerCovTableEntry">12</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-13 08:44:38</td>
+            <td class="headerValue">2026-12-13 10:47:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -76,28 +76,35 @@
 <span id="L14"><span class="lineNum">      14</span>              : // 燃焼ターンを world 抜きで算出するのに使う。</span>
 <span id="L15"><span class="lineNum">      15</span>              : const GroundBurnEfficiency = groundBurnEfficiency</span>
 <span id="L16"><span class="lineNum">      16</span>              : </span>
-<span id="L17"><span class="lineNum">      17</span>              : // BurnEfficiency は火が燃えている場所の燃焼効率をパーセントで返す。</span>
-<span id="L18"><span class="lineNum">      18</span>              : // 今は地面直だけなので定数。将来かまどを足すときは Hearth の効率をここで分ける。</span>
-<span id="L19"><span class="lineNum">      19</span>              : // 燃料を燃やし始めるたびにこの値を引くので、後からかまどを足しても同じ機構に載る</span>
-<span id="L20"><span class="lineNum">      20</span>              : func BurnEfficiency(_ w.World, _ ecs.Entity) int {</span>
-<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 :         return groundBurnEfficiency</span></span>
-<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L23"><span class="lineNum">      23</span>              : </span>
-<span id="L24"><span class="lineNum">      24</span>              : // EstimateBurnTurns は火があと何ターン燃えるかを返す。</span>
-<span id="L25"><span class="lineNum">      25</span>              : // 火は燃料を貯めず残量だけを持ち、残量は毎ターン1ずつ減るので残量がそのままターン数になる。</span>
-<span id="L26"><span class="lineNum">      26</span>              : // 燃えていなければ0</span>
-<span id="L27"><span class="lineNum">      27</span>              : func EstimateBurnTurns(world w.World, fire ecs.Entity) consts.Turn {</span>
-<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :         if !world.Components.Burning.Has(fire) {</span></span>
-<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :                 return 0</span></span>
-<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         return world.Components.Burning.Get(fire).Remaining</span></span>
-<span id="L32"><span class="lineNum">      32</span>              : }</span>
-<span id="L33"><span class="lineNum">      33</span>              : </span>
-<span id="L34"><span class="lineNum">      34</span>              : // FuelBurnTurns は fuel を fire へくべたとき増える燃焼ターン数を返す。</span>
-<span id="L35"><span class="lineNum">      35</span>              : // 熱量を火の場所の効率で割り引いた値で、給油メニューの「+Nターン」表示に使う</span>
-<span id="L36"><span class="lineNum">      36</span>              : func FuelBurnTurns(world w.World, fire ecs.Entity, fuel ecs.Entity) consts.Turn {</span>
-<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :         return HeatContent(world, fuel).BurnTurns(BurnEfficiency(world, fire))</span></span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L17"><span class="lineNum">      17</span>              : // BurnEfficiency は火が燃えている場所の燃焼効率をパーセントで返す。炉はその効率を、地面直の火は定数を返す。</span>
+<span id="L18"><span class="lineNum">      18</span>              : // 燃料を燃やし始めるたびにこの値を引く</span>
+<span id="L19"><span class="lineNum">      19</span>              : func BurnEfficiency(world w.World, fire ecs.Entity) int {</span>
+<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :         if world.Components.Hearth.Has(fire) {</span></span>
+<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 :                 return world.Components.Hearth.Get(fire).Efficiency</span></span>
+<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :         return groundBurnEfficiency</span></span>
+<span id="L24"><span class="lineNum">      24</span>              : }</span>
+<span id="L25"><span class="lineNum">      25</span>              : </span>
+<span id="L26"><span class="lineNum">      26</span>              : // IsUnlitHearth は entity が火の入っていない炉かを返す。火の入っていない炉の熱源と灯りは効かない</span>
+<span id="L27"><span class="lineNum">      27</span>              : func IsUnlitHearth(world w.World, entity ecs.Entity) bool {</span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :         return world.Components.Hearth.Has(entity) &amp;&amp; !world.Components.Burning.Has(entity)</span></span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L30"><span class="lineNum">      30</span>              : </span>
+<span id="L31"><span class="lineNum">      31</span>              : // EstimateBurnTurns は火があと何ターン燃えるかを返す。</span>
+<span id="L32"><span class="lineNum">      32</span>              : // 火は燃料を貯めず残量だけを持ち、残量は毎ターン1ずつ減るので残量がそのままターン数になる。</span>
+<span id="L33"><span class="lineNum">      33</span>              : // 燃えていなければ0</span>
+<span id="L34"><span class="lineNum">      34</span>              : func EstimateBurnTurns(world w.World, fire ecs.Entity) consts.Turn {</span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         if !world.Components.Burning.Has(fire) {</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :                 return 0</span></span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         return world.Components.Burning.Get(fire).Remaining</span></span>
+<span id="L39"><span class="lineNum">      39</span>              : }</span>
+<span id="L40"><span class="lineNum">      40</span>              : </span>
+<span id="L41"><span class="lineNum">      41</span>              : // FuelBurnTurns は fuel を fire へくべたとき増える燃焼ターン数を返す。</span>
+<span id="L42"><span class="lineNum">      42</span>              : // 熱量を火の場所の効率で割り引いた値で、給油メニューの「+Nターン」表示に使う</span>
+<span id="L43"><span class="lineNum">      43</span>              : func FuelBurnTurns(world w.World, fire ecs.Entity, fuel ecs.Entity) consts.Turn {</span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         return HeatContent(world, fuel).BurnTurns(BurnEfficiency(world, fire))</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>
             </tr>

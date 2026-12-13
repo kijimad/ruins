@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-13 08:44:38</td>
+            <td class="headerValue">2026-12-13 10:47:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -930,7 +930,7 @@
 <span id="L868"><span class="lineNum">     868</span> <span class="tlaGNC">           1 :                         if !ok {</span></span>
 <span id="L869"><span class="lineNum">     869</span> <span class="tlaUNC">           0 :                                 return fmt.Errorf(&quot;chunk '%s' nested %q: %w&quot;, t.Name, ch, errNoChunkCandidate)</span></span>
 <span id="L870"><span class="lineNum">     870</span> <span class="tlaUNC">           0 :                         }</span></span>
-<span id="L871"><span class="lineNum">     871</span> <span class="tlaGNC">           1 :                         if entry.Chunks[i].Name == nullChunk {</span></span>
+<span id="L871"><span class="lineNum">     871</span> <span class="tlaGNC">           1 :                         if entry.Chunks[i].Name == nullCandidate {</span></span>
 <span id="L872"><span class="lineNum">     872</span> <span class="tlaGNC">           1 :                                 continue</span></span>
 <span id="L873"><span class="lineNum">     873</span>              :                         }</span>
 <span id="L874"><span class="lineNum">     874</span> <span class="tlaGNC">           1 :                         child, err := loader.selectChunkByWeight([]string{entry.Chunks[i].Name}, rng)</span></span>
