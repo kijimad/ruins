@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/geometry"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -361,9 +362,9 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		// 最初の1体をアンカーとし、残りがnearSelectorの探索範囲であるclusterRadius以内に収まることを確かめる。
 		// パック内ループを消して外側ループだけで1体ずつ置いても件数とNameは変わらないため、この確認が必要
 		anchor := chain.PlanData.NPCs[0]
+		ext := consts.Coord[consts.Tile]{X: clusterRadius, Y: clusterRadius}
 		for _, npc := range chain.PlanData.NPCs[1:] {
-			assert.LessOrEqual(t, absDiff(npc.X, anchor.X), clusterRadius, "X座標がクラスタ半径内に収まる")
-			assert.LessOrEqual(t, absDiff(npc.Y, anchor.Y), clusterRadius, "Y座標がクラスタ半径内に収まる")
+			assert.True(t, geometry.WithinRect(npc.Coord, anchor.Coord, ext), "NPC(%d,%d)がクラスタ半径内に収まる", npc.X, npc.Y)
 		}
 	})
 
@@ -430,13 +431,4 @@ func TestHostileNPCPlanner_planWithRandomPosition_重みが全て0なら配置�
 	require.NoError(t, planner.planWithRandomPosition(&chain.PlanData, entries, 5))
 
 	assert.Empty(t, chain.PlanData.NPCs, "重み0のエントリしか無ければ抽選できず配置しない")
-}
-
-// absDiff はconsts.Tile同士の差の絶対値を返す
-func absDiff(a, b consts.Tile) int {
-	d := int(a - b)
-	if d < 0 {
-		return -d
-	}
-	return d
 }
