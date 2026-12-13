@@ -868,7 +868,7 @@ func (t *ChunkTemplate) expandNested(loader *TemplateLoader, palette *Palette, c
 			if !ok {
 				return fmt.Errorf("chunk '%s' nested %q: %w", t.Name, ch, errNoChunkCandidate)
 			}
-			if entry.Chunks[i].Name == nullChunk {
+			if entry.Chunks[i].Name == nullCandidate {
 				continue
 			}
 			child, err := loader.selectChunkByWeight([]string{entry.Chunks[i].Name}, rng)

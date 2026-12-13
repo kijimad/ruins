@@ -528,6 +528,23 @@ func TestGetInteractionActions_着火(t *testing.T) {
 		addFieldFuel(world, 7, 5, "wood")
 		assert.Equal(t, 0, countIgnite(GetInteractionActions(world)))
 	})
+
+	t.Run("隣の火の入っていない炉には着火が出て、火が入れば給油に替わる", func(t *testing.T) {
+		t.Parallel()
+		world, player := setup(t)
+		giveFireStarter(world, player)
+		hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
+		require.NoError(t, err)
+
+		actions := GetInteractionActions(world)
+		assert.Equal(t, []gc.InteractionKind{gc.InteractionIgnite}, actionKinds(actions))
+		assert.Equal(t, hearth, actions[0].Target)
+
+		world.Components.Burning.Add(hearth, &gc.Burning{Remaining: 5})
+		actions = GetInteractionActions(world)
+		assert.Equal(t, []gc.InteractionKind{gc.InteractionFeedFuel}, actionKinds(actions))
+		assert.Equal(t, hearth, actions[0].Target)
+	})
 }
 
 // TestGetInteractionActions_給油 は、バックパックに燃料を持ち隣接に燃えている火があるとき

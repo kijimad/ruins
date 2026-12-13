@@ -14,11 +14,18 @@ const groundBurnEfficiency = 50
 // 燃焼ターンを world 抜きで算出するのに使う。
 const GroundBurnEfficiency = groundBurnEfficiency
 
-// BurnEfficiency は火が燃えている場所の燃焼効率をパーセントで返す。
-// 今は地面直だけなので定数。将来かまどを足すときは Hearth の効率をここで分ける。
-// 燃料を燃やし始めるたびにこの値を引くので、後からかまどを足しても同じ機構に載る
-func BurnEfficiency(_ w.World, _ ecs.Entity) int {
+// BurnEfficiency は火が燃えている場所の燃焼効率をパーセントで返す。炉はその効率を、地面直の火は定数を返す。
+// 燃料を燃やし始めるたびにこの値を引く
+func BurnEfficiency(world w.World, fire ecs.Entity) int {
+	if world.Components.Hearth.Has(fire) {
+		return world.Components.Hearth.Get(fire).Efficiency
+	}
 	return groundBurnEfficiency
+}
+
+// IsUnlitHearth は entity が火の入っていない炉かを返す。火の入っていない炉の熱源と灯りは効かない
+func IsUnlitHearth(world w.World, entity ecs.Entity) bool {
+	return world.Components.Hearth.Has(entity) && !world.Components.Burning.Has(entity)
 }
 
 // EstimateBurnTurns は火があと何ターン燃えるかを返す。

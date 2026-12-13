@@ -63,6 +63,7 @@ type EntitySpec struct {
 	TileEnvironment    *TileEnvironment
 	HeatSource         *HeatSource
 	Burning            *Burning
+	Hearth             *Hearth
 	StageBound         *StageBound
 	StageField         *StageField
 	SeamlessBand       *SeamlessBand
@@ -169,6 +170,7 @@ type Components struct {
 	TileEnvironment    *ecs.Map[TileEnvironment]
 	HeatSource         *ecs.Map[HeatSource]
 	Burning            *ecs.Map[Burning]
+	Hearth             *ecs.Map[Hearth]
 	StageBound         *ecs.Map[StageBound]
 	StageField         *ecs.Map[StageField]
 	SeamlessBand       *ecs.Map[SeamlessBand]
@@ -275,6 +277,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.TileEnvironment = ecs.NewMap[TileEnvironment](world)
 	c.HeatSource = ecs.NewMap[HeatSource](world)
 	c.Burning = ecs.NewMap[Burning](world)
+	c.Hearth = ecs.NewMap[Hearth](world)
 	c.StageBound = ecs.NewMap[StageBound](world)
 	c.StageField = ecs.NewMap[StageField](world)
 	c.SeamlessBand = ecs.NewMap[SeamlessBand](world)
@@ -383,6 +386,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.TileEnvironment, entity, spec.TileEnvironment)
 	addComp(c.HeatSource, entity, spec.HeatSource)
 	addComp(c.Burning, entity, spec.Burning)
+	addComp(c.Hearth, entity, spec.Hearth)
 	addComp(c.StageBound, entity, spec.StageBound)
 	addComp(c.StageField, entity, spec.StageField)
 	addComp(c.SeamlessBand, entity, spec.SeamlessBand)

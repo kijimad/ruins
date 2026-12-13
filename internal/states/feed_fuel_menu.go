@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/kijimaD/ruins/internal/activity"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/gamelog"
@@ -41,11 +42,14 @@ type FuelSink struct {
 	done    func(world w.World) bool
 }
 
-// FireFuelSink は火をくべ先にする。増える量は燃焼ターン数で表す。
-// メニュー表示中に火が燃え尽きても AddFuel が何もしないので、火の状態はここで確かめない
+// FireFuelSink は火をくべ先にする。増える量は燃焼ターン数で表す。火の入っていない炉なら、最初にくべた燃料で火を入れる。
+// メニューを開いている間はターンが進まず火が燃え尽きないので、くべるたびに火の状態を確かめ直さない
 func FireFuelSink(fire ecs.Entity) FuelSink {
 	return FuelSink{
 		title: func(world w.World) string {
+			if query.IsUnlitHearth(world, fire) {
+				return query.T(world, "Not lit")
+			}
 			return query.T(world, "Burning, %s left", query.EstimateBurnTurns(world, fire).String())
 		},
 		accepts: query.IsCombustible,
@@ -53,8 +57,15 @@ func FireFuelSink(fire ecs.Entity) FuelSink {
 			return query.FuelBurnTurns(world, fire, fuel).String()
 		},
 		feed: func(world w.World, fuel ecs.Entity) error {
-			lifecycle.AddFuel(world, fire, fuel)
-			return nil
+			if !query.IsUnlitHearth(world, fire) {
+				lifecycle.AddFuel(world, fire, fuel)
+				return nil
+			}
+			player, err := query.GetPlayerEntity(world)
+			if err != nil {
+				return err
+			}
+			return activity.LightHearth(world, player, fire, fuel)
 		},
 	}
 }

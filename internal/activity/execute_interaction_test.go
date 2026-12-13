@@ -669,3 +669,91 @@ func TestExecuteInteraction_FeedFuel_給油メニューを開くイベントを�
 	require.True(t, ok, "OpenFeedFuel が要求される")
 	assert.Equal(t, fire, payload.FireEntity, "くべる先の火が載る")
 }
+
+func TestExecuteInteraction_Ignite_炉なら火を入れずに給油メニューを開く(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
+	require.NoError(t, err)
+
+	_, err = ExecuteInteraction(player, hearth, gc.InteractionIgnite, world)
+	require.NoError(t, err)
+
+	req := lifecycle.ConsumeStateChange(world)
+	require.NotNil(t, req)
+	assert.Equal(t, gc.OpenFeedFuelEvent(hearth).Payload, req.Payload)
+	assert.False(t, world.Components.Burning.Has(hearth))
+}
+
+func TestLightHearth_火種を使い炉の効率で燃焼ターンを足す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	torch, ok := query.FireStarterOf(world, player)
+	require.True(t, ok)
+	world.Components.Charge.Get(torch).Current = 600
+	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
+	require.NoError(t, err)
+	fuel := world.ECS.NewEntity()
+	// 熱量は材質×重量から導く。wood 200/kg × 200g = 40
+	world.Components.Material.Add(fuel, &gc.Material{Kind: "wood"})
+	world.Components.Weight.Add(fuel, &gc.Weight{Milligram: 200 * consts.MilligramPerGram})
+
+	require.NoError(t, LightHearth(world, player, hearth, fuel))
+
+	// 熱量40が暖炉の効率150%で60分燃える。地面直の50%なら20分
+	assert.Equal(t, 60*consts.Minute, world.Components.Burning.Get(hearth).Remaining)
+	assert.Equal(t, 570, world.Components.Charge.Get(torch).Current)
+	assert.False(t, world.ECS.Alive(fuel))
+}
+
+func TestLightHearth_火種が無ければ火を入れない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player := world.ECS.NewEntity()
+	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
+	require.NoError(t, err)
+	fuel := world.ECS.NewEntity()
+	world.Components.Material.Add(fuel, &gc.Material{Kind: "wood"})
+	world.Components.Weight.Add(fuel, &gc.Weight{Milligram: 200 * consts.MilligramPerGram})
+
+	require.ErrorIs(t, LightHearth(world, player, hearth, fuel), errNoFireStarter)
+	assert.False(t, world.Components.Burning.Has(hearth))
+	assert.True(t, world.ECS.Alive(fuel))
+}
+
+func TestExecuteInteraction_Ignite_火種が無ければ炉の給油メニューを開かない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player := world.ECS.NewEntity()
+	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
+	require.NoError(t, err)
+
+	_, err = ExecuteInteraction(player, hearth, gc.InteractionIgnite, world)
+	require.ErrorIs(t, err, errNoFireStarter)
+	assert.Nil(t, lifecycle.ConsumeStateChange(world))
+}
+
+func TestLightHearth_火の入っている炉には火を入れ直さない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	torch, ok := query.FireStarterOf(world, player)
+	require.True(t, ok)
+	world.Components.Charge.Get(torch).Current = 600
+	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
+	require.NoError(t, err)
+	world.Components.Burning.Add(hearth, &gc.Burning{Remaining: 5})
+	fuel := world.ECS.NewEntity()
+	world.Components.Material.Add(fuel, &gc.Material{Kind: "wood"})
+	world.Components.Weight.Add(fuel, &gc.Weight{Milligram: 200 * consts.MilligramPerGram})
+
+	require.ErrorIs(t, LightHearth(world, player, hearth, fuel), errHearthNotUnlit)
+	assert.Equal(t, consts.Turn(5), world.Components.Burning.Get(hearth).Remaining)
+	assert.Equal(t, 600, world.Components.Charge.Get(torch).Current)
+	assert.True(t, world.ECS.Alive(fuel))
+}

@@ -67,7 +67,9 @@ func TestPalettes_rawの行を参照するidは全て実在する(t *testing.T) 
 				check(name, "props.id", char, e.ID, propIDs)
 			}
 			for _, c := range e.Candidates {
-				check(name, "props.candidates", char, c.ID, propIDs)
+				if c.ID != nullCandidate {
+					check(name, "props.candidates", char, c.ID, propIDs)
+				}
 			}
 			if e.LootTable != "" {
 				check(name, "props.lootTable", char, e.LootTable, tableIDs)
@@ -95,7 +97,7 @@ func TestPalettes_rawの行を参照するidは全て実在する(t *testing.T) 
 		for char, e := range p.Nested {
 			check(name, "nested.tile", char, e.Tile, tileIDs)
 			for _, c := range e.Chunks {
-				if c.Name != nullChunk && len(loader.chunkCache[c.Name]) == 0 {
+				if c.Name != nullCandidate && len(loader.chunkCache[c.Name]) == 0 {
 					bad = append(bad, fmt.Sprintf("%s nested.chunks %q: %q", name, char, c.Name))
 				}
 			}

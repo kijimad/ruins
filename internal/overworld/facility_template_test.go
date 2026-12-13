@@ -707,3 +707,55 @@ func TestTileIndex_索引を作る前に足した置物は作るときの走査�
 	ix.addProp(prop, consts.Coord[consts.Tile]{X: 2})
 	assert.True(t, ix.hasProp(consts.Coord[consts.Tile]{X: 2}))
 }
+
+// TestFacilityTemplates_家と宿の備え付けは出る絵と出ない絵がある は家と宿の絵を部品まで展開し、暖炉が0か1つで、
+// seed によって出る絵と出ない絵の両方があることを確かめる。家は寝心地を持つ寝床も、ある絵と無い絵の両方がある。
+// 備え付けが家ごとに違うことが、家を探す理由になる
+func TestFacilityTemplates_家と宿の備え付けは出る絵と出ない絵がある(t *testing.T) {
+	t.Parallel()
+
+	raws := testutil.InitTestWorld(t).Resources.RawMaster
+	loader, err := maptemplate.FacilityTemplates()
+	require.NoError(t, err)
+
+	bedding := map[string]bool{}
+	props := raw.PtrSlice(raws.Props)
+	for i := range props {
+		bedding[props[i].Id] = props[i].Bedding != nil
+	}
+
+	for _, fac := range []string{"house", "ryokan", "minshuku"} {
+		fireplaceCounts := map[int]bool{}
+		hasBeds := map[bool]bool{}
+		for _, name := range loader.FacilityChunkNames(fac) {
+			chunks, err := loader.GetChunks(name)
+			require.NoError(t, err)
+			for _, chunk := range chunks {
+				if chunk.Facility != fac {
+					continue
+				}
+				for seed := range uint64(20) {
+					cells, err := chunk.ExpandWithPlacements(loader, seed)
+					require.NoError(t, err)
+					fireplaces, beds := 0, 0
+					for _, row := range cells {
+						for _, c := range row {
+							if c.Prop == "fireplace" {
+								fireplaces++
+							}
+							if bedding[c.Prop] {
+								beds++
+							}
+						}
+					}
+					fireplaceCounts[fireplaces] = true
+					hasBeds[beds > 0] = true
+				}
+			}
+		}
+		assert.Equal(t, map[int]bool{0: true, 1: true}, fireplaceCounts, fac)
+		if fac == "house" {
+			assert.Equal(t, map[bool]bool{false: true, true: true}, hasBeds, fac)
+		}
+	}
+}
