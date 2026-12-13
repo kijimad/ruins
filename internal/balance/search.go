@@ -96,18 +96,19 @@ func combatDeviations(master rawschema.Raws, repDays []consts.DayNumber) ([]floa
 	if err != nil {
 		return nil, false
 	}
-	if len(repDays) == 0 {
-		return []float64{}, true
+	days := 0
+	if len(repDays) > 0 {
+		if slices.Min(repDays) < 1 {
+			return nil, false
+		}
+		days = int(slices.Max(repDays))
 	}
-	curve, err := DifficultyCurve(master, player, weapon, BaselineAreaTable, int(slices.Max(repDays)))
+	curve, err := DifficultyCurve(master, player, weapon, BaselineAreaTable, days)
 	if err != nil {
 		return nil, false
 	}
 	devs := make([]float64, len(repDays))
 	for i, d := range repDays {
-		if d < 1 || int(d) > len(curve) {
-			return nil, false
-		}
 		devs[i] = math.Abs(curve[int(d)-1].PowerRatio - TargetPowerRatio(d))
 	}
 	return devs, true

@@ -117,3 +117,38 @@ func TestParetoFront_非劣集合を返す(t *testing.T) {
 	// 探索後も master を汚していない
 	assert.InDelta(t, base, ruinsDay20PowerRatio(master), 1e-9)
 }
+
+func TestCombatDeviations(t *testing.T) {
+	t.Parallel()
+	master := loadTestMaster(t)
+
+	t.Run("代表日が空なら空で導出できる", func(t *testing.T) {
+		t.Parallel()
+		devs, ok := combatDeviations(master, []consts.DayNumber{})
+		assert.True(t, ok)
+		assert.Equal(t, []float64{}, devs)
+	})
+
+	t.Run("代表日ごとに逸脱を返す", func(t *testing.T) {
+		t.Parallel()
+		devs, ok := combatDeviations(master, []consts.DayNumber{1, 10, 20})
+		assert.True(t, ok)
+		assert.Len(t, devs, 3)
+	})
+
+	tests := []struct {
+		name    string
+		repDays []consts.DayNumber
+	}{
+		{"0日目を含むと導出できない", []consts.DayNumber{0, 10}},
+		{"負の日を含むと導出できない", []consts.DayNumber{-1}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			devs, ok := combatDeviations(master, tt.repDays)
+			assert.False(t, ok)
+			assert.Nil(t, devs)
+		})
+	}
+}
