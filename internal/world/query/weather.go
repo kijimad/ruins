@@ -71,7 +71,7 @@ func RollSpellTurns(defs gc.WeatherDefs, kind gc.WeatherKind, season gc.Season, 
 	lo, hi := def.SpellTurnsMin, def.SpellTurnsMax
 	turns := lo
 	if hi > lo {
-		turns += rng.IntN(hi - lo)
+		turns += consts.Turn(rng.IntN(int(hi - lo)))
 	}
 	// 厳しい天候は冬と奥地で長引く。severity が0の天候は伸ばさない
 	if def.Severity > 0 {
@@ -79,7 +79,7 @@ func RollSpellTurns(defs gc.WeatherDefs, kind gc.WeatherKind, season gc.Season, 
 		if season == gc.SeasonWinter {
 			stretch += 0.5
 		}
-		turns = int(float64(turns) * stretch)
+		turns = consts.Turn(float64(turns) * stretch)
 	}
-	return consts.Turn(turns)
+	return turns
 }

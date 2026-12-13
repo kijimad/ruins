@@ -3,6 +3,7 @@ package components
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -16,7 +17,7 @@ func TestCalendarDefs_SeasonalTemperatureForDay(t *testing.T) {
 	defs.Seasons[SeasonWinter].Temp = -30
 	tests := []struct {
 		name     string
-		day      int
+		day      consts.DayNumber
 		expected int
 	}{
 		{"春の初日は春の中点", SeasonStartDay(SeasonSpring), 5},

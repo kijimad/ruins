@@ -15,7 +15,7 @@ func TestGameTime_startsAtDawn(t *testing.T) {
 	gt := &GameTime{} // 新規ゲームの初期値
 	assert.Equal(t, consts.Turn(0), gt.TotalTurns, "経過ターンは0始まり")
 	assert.Equal(t, TimeDawn, gt.GetTimeOfDay(), "夜明けから始まる")
-	assert.Equal(t, 1, gt.GetDayNumber(), "1日目から始まる")
+	assert.Equal(t, consts.DayNumber(1), gt.GetDayNumber(), "1日目から始まる")
 }
 
 // TestGameTime_GetTimeOfDay は経過ターンから時間帯を導けることを確認する。
@@ -52,39 +52,14 @@ func TestGameTime_GetTimeOfDay(t *testing.T) {
 	}
 }
 
-// TestGameTime_GetDayNumber は経過ターンから経過日数を導けることを確認する。
-// turn 0 が1日目の夜明けなので、日付は turnsPerDay ごとに繰り上がる
-func TestGameTime_GetDayNumber(t *testing.T) {
-	t.Parallel()
-
-	tests := []struct {
-		name       string
-		totalTurns consts.Turn
-		expected   int
-	}{
-		{"経過0は1日目", 0, 1},
-		{"1日目の終わり", StartTurnAt(2, TimeDawn) - 1, 1},
-		{"2日目の始まり", StartTurnAt(2, TimeDawn), 2},
-		{"3日目の始まり", StartTurnAt(3, TimeDawn), 3},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			gt := &GameTime{TotalTurns: tt.totalTurns}
-			assert.Equal(t, tt.expected, gt.GetDayNumber())
-		})
-	}
-}
-
 func TestStartTurnAt_日と時間帯から経過ターンを求める(t *testing.T) {
 	t.Parallel()
 
 	assert.Equal(t, consts.Turn(0), StartTurnAt(1, TimeDawn), "1日目の夜明けは始まり")
-	assert.Equal(t, TurnsPerDay+4*TurnsPerTimeOfDay, StartTurnAt(2, TimeNight), "2日目の夜は1日と4つの時間帯のあと")
+	assert.Equal(t, consts.Day+4*TurnsPerTimeOfDay, StartTurnAt(2, TimeNight), "2日目の夜は1日と4つの時間帯のあと")
 	assert.Equal(t, StartTurnAt(1, TimeDay)+TurnsPerTimeOfDay/2, MidTurnAt(1, TimeDay), "真ん中は時間帯の半分のあと")
 	assert.Equal(t, TimeNight, (&GameTime{TotalTurns: StartTurnAt(3, TimeNight)}).GetTimeOfDay())
-	assert.Equal(t, 3, (&GameTime{TotalTurns: StartTurnAt(3, TimeNight)}).GetDayNumber())
+	assert.Equal(t, consts.DayNumber(3), (&GameTime{TotalTurns: StartTurnAt(3, TimeNight)}).GetDayNumber())
 }
 
 func TestSeasonStartDay_季節が始まる日を返す(t *testing.T) {
@@ -96,16 +71,16 @@ func TestSeasonStartDay_季節が始まる日を返す(t *testing.T) {
 		assert.Equal(t, s, gt.GetSeason(), "始まる日はその季節")
 		assert.True(t, gt.SeasonJustChanged(), "始まる日に季節が切り替わる")
 	}
-	assert.Equal(t, 25, SeasonStartDay(SeasonWinter))
+	assert.Equal(t, consts.DayNumber(25), SeasonStartDay(SeasonWinter))
 }
 
-// TestGameTime_GetSeason は経過日数に対応する季節を確認する。
+// TestGameTime_GetSeason は何日目かに対応する季節を確認する。
 func TestGameTime_GetSeason(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
 		name     string
-		day      int
+		day      consts.DayNumber
 		expected Season
 	}{
 		{"1日目は春", 1, SeasonSpring},
@@ -119,7 +94,7 @@ func TestGameTime_GetSeason(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			gt := &GameTime{TotalTurns: consts.Turn(tt.day-1) * turnsPerDay}
+			gt := &GameTime{TotalTurns: StartTurnAt(tt.day, TimeDawn)}
 			assert.Equal(t, tt.day, gt.GetDayNumber(), "前提: 当該日を指す")
 			assert.Equal(t, tt.expected, gt.GetSeason())
 		})
@@ -198,13 +173,13 @@ func TestGameTime_AdvanceToNextTimeOfDay(t *testing.T) {
 func TestGameTime_AdvanceToNextTimeOfDay_常に1つ進む(t *testing.T) {
 	t.Parallel()
 
-	for start := consts.Turn(0); start < turnsPerDay*2; start += 37 {
+	for start := consts.Turn(0); start < consts.Day*2; start += 37 {
 		gt := &GameTime{TotalTurns: start}
 		before := gt.GetTimeOfDay()
 		gt.AdvanceToNextTimeOfDay()
 		after := gt.GetTimeOfDay()
 		// 時間帯の総数は1日のターン数を時間帯あたりのターン数で割った値
-		timeOfDayCount := int(turnsPerDay / TurnsPerTimeOfDay)
+		timeOfDayCount := int(consts.Day / TurnsPerTimeOfDay)
 		want := TimeOfDay((int(before) + 1) % timeOfDayCount)
 		assert.Equal(t, want, after, "start=%d では1つ次の時間帯になるべき", start)
 	}

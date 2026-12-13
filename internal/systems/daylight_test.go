@@ -133,12 +133,12 @@ func TestOverworldDaylight_明かりが無いと1日の4分の1以上は見え�
 	defs := calendarDefs(t)
 
 	dark := consts.Turn(0)
-	for turn := range gc.TurnsPerDay {
+	for turn := range consts.Day {
 		if overworldDaylight(defs, &gc.GameTime{TotalTurns: turn}) < visibilityThreshold {
 			dark++
 		}
 	}
-	assert.GreaterOrEqual(t, dark, gc.TurnsPerDay/4)
+	assert.GreaterOrEqual(t, dark, consts.Day/4)
 }
 
 func TestShelteredAmbient(t *testing.T) {

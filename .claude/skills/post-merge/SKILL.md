@@ -17,8 +17,10 @@ cd <リポジトリ本体> && git pull
 
 ## 2. worktree とブランチを破棄する
 
+マージしたブランチの worktree のパスを `git worktree list` で引いてから消す。
+
 ```sh
-git worktree remove .claude/worktrees/<name>
+git worktree remove <worktree のパス>
 git branch -d <branch>
 ```
 

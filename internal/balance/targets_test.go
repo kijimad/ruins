@@ -87,7 +87,7 @@ func TestBaselineSnapshot_身体と経済(t *testing.T) {
 	assert.Equal(t, 4, HPDrainPerTurnAtBlood(0), "血液0でのHP減")
 	assert.InDelta(t, 1.11, DaysUntilExhausted(DefaultParams(loadTestMaster(t))), 0.02, "過労までの日数")
 	assert.InDelta(t, 0.25, SleepTimeFraction(DefaultParams(loadTestMaster(t))), 0.001, "釣り合いに要する睡眠時間の割合")
-	assert.InDelta(t, 2000.0*consts.Minute/3, SleepTurnsToFullRecover(DefaultParams(loadTestMaster(t))), 1, "満タンから睡眠で回復し切るターン数")
+	assert.InDelta(t, 2000.0*float64(consts.Minute)/3, SleepTurnsToFullRecover(DefaultParams(loadTestMaster(t))), 1, "満タンから睡眠で回復し切るターン数")
 }
 
 func TestBaselineSnapshot_探索収入(t *testing.T) {

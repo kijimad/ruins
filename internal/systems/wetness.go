@@ -92,7 +92,7 @@ func soakPerTurn(limit int, precipitation float64, outdoorTemp int) int {
 		return 0
 	}
 	// 1時間の降水量を1時間のターン数で割る
-	return int(float64(limit) * precipitation / consts.Hour / wetnessSoakMillimeters * meltRatio(outdoorTemp))
+	return int(float64(limit) * precipitation / float64(consts.Hour) / wetnessSoakMillimeters * meltRatio(outdoorTemp))
 }
 
 // meltRatio は降った物のうち、解けて服にしみる割合を返す。0℃ 以上は全て水で 1、wetnessFrozenTemp 以下は乾いた雪で 0。
@@ -116,7 +116,7 @@ func dryPerTurn(limit, localTemp int, humidity float64) int {
 	byTemp := float64(localTemp-wetnessDryFloorTemp) / float64(wetnessDryRefTemp-wetnessDryFloorTemp)
 	byHumidity := (1 - humidity) / (1 - wetnessDryRefHumidity)
 	// 丸めは最後の1回だけにする
-	return int(float64(limit) / wetnessDryRefTurns * byTemp * byHumidity)
+	return int(float64(limit) / float64(wetnessDryRefTurns) * byTemp * byHumidity)
 }
 
 // nextWetness は今の濡れの量に、濡れる量と乾く量を足し引きした次の量を返す。水に浸かっている間は、その深さまで一気に濡れる

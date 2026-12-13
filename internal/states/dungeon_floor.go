@@ -126,7 +126,7 @@ func (st *DungeonState) spawnFloor(world w.World, depth int, def *dungeon.Dungeo
 }
 
 // debugStageFireBurnTurns はデバッグ街の火が燃え続けるターン数。睡眠テスト中に消えない長さにする
-const debugStageFireBurnTurns = 7 * gc.TurnsPerDay
+const debugStageFireBurnTurns = 7 * consts.Day
 
 // spawnDebugStageFire はテンプレートが置いた hearth の上へ長く燃える火を置く。
 // 石組の中で火を焚く見た目になり、本番の着火と同じく fire prop へ Burning を付ける。

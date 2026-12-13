@@ -79,7 +79,7 @@ func TestNeedDefs_FatigueName(t *testing.T) {
 func TestNewFatigue_初期は疲れていない(t *testing.T) {
 	t.Parallel()
 	f := NewFatigue()
-	assert.Equal(t, DefaultMaxFatigue, f.Max)
+	assert.Equal(t, int(DefaultMaxFatigue), f.Max)
 	assert.Equal(t, 0, f.Current)
 	assert.Equal(t, rawschema.FatigueStageIdRested, f.GetLevel(testNeedDefs))
 }

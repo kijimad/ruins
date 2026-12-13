@@ -43,7 +43,7 @@ func TestFuelBurnTurns_熱量を効率で割り引く(t *testing.T) {
 	world.Components.Weight.Add(fuel, &gc.Weight{Milligram: 200 * consts.MilligramPerGram})
 
 	// 熱量40が地面直の効率50%で20分燃える
-	assert.Equal(t, consts.Turn(20*consts.Minute), query.FuelBurnTurns(world, fire, fuel))
+	assert.Equal(t, 20*consts.Minute, query.FuelBurnTurns(world, fire, fuel))
 }
 
 func TestFireStarterOf_バックパックと装備の火種を見て他人の物は除く(t *testing.T) {

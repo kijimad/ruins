@@ -6,6 +6,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/geometry"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -39,7 +40,7 @@ func (sys *RaidSystem) Update(world w.World) error {
 		if sp.NextRaid == turn {
 			raiding = append(raiding, q.Entity())
 		}
-		if turn%gc.TurnsPerDay == 0 && query.SameDay(turn, sp.NextRaid) {
+		if turn%consts.Day == 0 && query.SameDay(turn, sp.NextRaid) {
 			warn = true
 		}
 	}

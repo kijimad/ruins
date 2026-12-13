@@ -30,7 +30,7 @@ const colDanger = "危険度"
 
 // TargetPowerRatio は素手・無装備の床の戦力比の目標中心値を返す。床は下限リファレンスで主基準ではない。
 // 主基準は想定プレイヤーの死亡確率 TargetExpectedDeath。敵を進行で強化する設計では後半に床が下回るのが正常。
-func TargetPowerRatio(day int) float64 {
+func TargetPowerRatio(day consts.DayNumber) float64 {
 	const d0, m0, d1, m1 = 1, 2.5, 20, 1.3
 	switch {
 	case day <= d0:
@@ -38,14 +38,14 @@ func TargetPowerRatio(day int) float64 {
 	case day >= d1:
 		return m1
 	default:
-		return m0 + (m1-m0)*float64(day-d0)/float64(d1-d0)
+		return m0 + (m1-m0)*float64(int(day)-d0)/float64(d1-d0)
 	}
 }
 
 // TargetExpectedDeath は想定プレイヤーの死亡確率の目標帯を返す。主基準。day1 の [0,2%] から day15 以降の
 // [2%,9%] へ線形に開き、序盤は安全・後半に緊張を立てる。値は設計仮説でプレイで見直す。
-func TargetExpectedDeath(day int) (lo, hi float64) {
-	t := float64(day-1) / 14
+func TargetExpectedDeath(day consts.DayNumber) (lo, hi float64) {
+	t := float64(int(day)-1) / 14
 	t = max(0, min(1, t))
 	return 0.02 * t, 0.02 + 0.07*t
 }
@@ -55,7 +55,7 @@ const targetBand = 0.3
 
 // BaselineRow はベースライン表の1行。ある日の実測 powerRatio と目標帯の関係を持つ。
 type BaselineRow struct {
-	Day        int
+	Day        consts.DayNumber
 	Danger     int
 	PowerRatio float64
 	Target     float64
@@ -136,10 +136,10 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, 
 	fmt.Fprintf(&b, "冬は準備なしでは生存できない寒さになり、生存圧の寒さ側の上流入力になる。\n\n")
 	calendar := raw.NewCalendarDefs(master)
 	var climateRows [][]string
-	for _, day := range []int{1, 4, 8, 12, 16, 20, 24, 28} {
+	for _, day := range []consts.DayNumber{1, 4, 8, 12, 16, 20, 24, 28} {
 		climateRows = append(climateRows, []string{fmt.Sprintf("%d", day), fmt.Sprintf("%d", WorldTemperatureAtDay(calendar, day))})
 	}
-	writeMDTable(&b, []string{"経過日", "世界温度(℃)"}, []tw.Align{alignR, alignR}, climateRows)
+	writeMDTable(&b, []string{"何日目", "世界温度(℃)"}, []tw.Align{alignR, alignR}, climateRows)
 
 	// 生存圧
 	fmt.Fprintf(&b, "## 生存圧\n\n")
@@ -284,7 +284,7 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, 
 	paretoKnobs := []string{raw.BareHands, BaselineEnemyAttack}
 	fmt.Fprintf(&b, "**概要**: プレイヤー武器 %s と敵武器 %s のダメージ倍率を格子で動かし、day1・day10・day20 の目標戦力比からの逸脱を同時に見る。\n", paretoKnobs[0], paretoKnobs[1])
 	fmt.Fprintf(&b, "単変数探索は day20 しか合わせられないが、複数日はトレードオフになる。どれかを詰めると別が緩む非劣な組だけを載せる。逸脱は小さいほど目標に近い。\n\n")
-	front := ParetoFront(master, paretoKnobs, []float64{0.8, 1.0, 1.5}, []int{1, 10, 20})
+	front := ParetoFront(master, paretoKnobs, []float64{0.8, 1.0, 1.5}, []consts.DayNumber{1, 10, 20})
 	sort.Slice(front, func(i, j int) bool {
 		if front[i].Factors[paretoKnobs[0]] != front[j].Factors[paretoKnobs[0]] {
 			return front[i].Factors[paretoKnobs[0]] < front[j].Factors[paretoKnobs[0]]
@@ -303,7 +303,7 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, 
 	// 進行・成長。スキルを上げるのに要する攻撃回数
 	fmt.Fprintf(&b, "## 進行・成長（スキル）\n\n")
 	fmt.Fprintf(&b, "**概要**: 武器スキルを上げるのに要する攻撃回数。1攻撃ごとに減衰しながら経験値が入り、スキル値が高いほど遅くなる。\n")
-	fmt.Fprintf(&b, "能力値が高いほど成長が速い。ここは静的下限として攻撃回数だけを見る。経過日への写像は攻撃頻度に依るので載せない。\n\n")
+	fmt.Fprintf(&b, "能力値が高いほど成長が速い。ここは静的下限として攻撃回数だけを見る。何日目かへの写像は攻撃頻度に依るので載せない。\n\n")
 	var skillRows [][]string
 	for _, abil := range []int{0, 5, 10} {
 		skillRows = append(skillRows, []string{fmt.Sprintf("%d", abil),

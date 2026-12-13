@@ -27,7 +27,7 @@ func progressTurnHunger(world w.World) {
 		}
 		// 分母を HungerDrainTurns 倍に伸ばして基準速度を緩和する。耐性が高く hungerPct が 0 以下なら比較が常に
 		// 偽になり空腹が進まない。下限を置くかは進行系倍率の共通課題として将来まとめて検討する。
-		if int(hungerNoise(entity, turn)%uint64(int(consts.PercentBase)*gc.HungerDrainTurns)) < hungerPct {
+		if int(hungerNoise(entity, turn)%uint64(int(consts.PercentBase)*int(gc.HungerDrainTurns))) < hungerPct {
 			world.Components.Hunger.Get(entity).Decrease(1)
 		}
 		// 空腹の効果は保存せず、EffectiveBodyFuncs が量から読み取り時に導出するのでここで同期は不要
