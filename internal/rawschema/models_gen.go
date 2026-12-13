@@ -2,6 +2,10 @@
 
 package rawschema
 
+import (
+	"github.com/kijimaD/ruins/internal/consts"
+)
+
 // Abilities 能力値
 type Abilities struct {
 	Agility Agility `json:"agility"`
@@ -532,7 +536,7 @@ type CubeModule struct {
 // DamageBonus ダメージ補正値
 type DamageBonus = int
 
-// DangerLevel 危険度。経過日数から決まる
+// DangerLevel 危険度。何日目かと北進度から決まる
 type DangerLevel = int
 
 // Decor 草や土の模様のような地面の飾り。置物でもアイテムでもなく、通行・操作・拾得・積み込みのどれにも関わらない
@@ -2956,7 +2960,7 @@ type SkillProficiency struct {
 type SnowMeltPercent = int
 
 // SpellMinutes 天候のスペルの基準長。ゲーム内の分
-type SpellMinutes = int
+type SpellMinutes = consts.Minutes
 
 // SpriteDepth スプライトの描画の段。描く順は depthOrder で決まる
 type SpriteDepth string
@@ -3065,7 +3069,7 @@ type SpriteSheetName = string
 type StageBaseTemp = int
 
 // StageLengthMinutes 1段階の長さ。ゲーム内の分。この経過時間ごとに新鮮→劣化→腐敗と進む。省略すると腐敗しない
-type StageLengthMinutes = int
+type StageLengthMinutes = consts.Minutes
 
 // StorageRaw 収納ローデータ
 type StorageRaw struct {

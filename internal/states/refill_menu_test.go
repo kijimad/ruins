@@ -85,7 +85,7 @@ func TestLightFuelSink_燃料の残りが足りなければ満タンにならず
 	require.NoError(t, err)
 	world.Components.Charge.Get(oil).Current = 400
 	sink := LightFuelSink(world, lantern)
-	assert.Equal(t, (consts.Turn(400) * consts.Minute).String(), sink.gain(world, oil), "増える量は燃料の残り")
+	assert.Equal(t, (400 * consts.Minute).String(), sink.gain(world, oil), "増える量は燃料の残り")
 
 	require.NoError(t, sink.feed(world, oil))
 	assert.Equal(t, 400, world.Components.Charge.Get(lantern).Current)
@@ -144,7 +144,7 @@ func TestLightDrainSink_空の燃料へ抜いてログを出し灯りが0にな�
 	world.Components.Charge.Get(oil).Current = 0
 	sink := LightDrainSink(world, lantern)
 	require.True(t, sink.accepts(world, oil))
-	assert.Equal(t, (consts.Turn(600) * consts.Minute).String(), sink.gain(world, oil), "抜ける量は灯りの残量")
+	assert.Equal(t, (600 * consts.Minute).String(), sink.gain(world, oil), "抜ける量は灯りの残量")
 
 	require.NoError(t, sink.feed(world, oil))
 
