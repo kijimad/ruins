@@ -72,7 +72,7 @@ func (k InteractionKind) Config() InteractionConfig {
 	case InteractionStorage, InteractionIgnite, InteractionFeedFuel:
 		return InteractionConfig{ActivationRange: ActivationRangeAdjacent, ActivationWay: ActivationWayManual}
 	case InteractionOpenCubeMenu:
-		// 設備は通れるので、上に立っても使える
+		// 操縦盤の上に立って運転を始めるので、上からも開ける
 		return InteractionConfig{ActivationRange: ActivationRangeSameOrAdjacent, ActivationWay: ActivationWayManual}
 	}
 	return InteractionConfig{}
