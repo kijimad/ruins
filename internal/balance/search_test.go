@@ -3,6 +3,7 @@ package balance
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
@@ -100,7 +101,7 @@ func TestParetoFront_非劣集合を返す(t *testing.T) {
 	master := loadTestMaster(t)
 	base := ruinsDay20PowerRatio(master)
 	// プレイヤー武器と敵武器を動かし、序盤day1・中盤day10・終盤day20の目標逸脱を目的にする。
-	front := ParetoFront(master, []string{raw.BareHands, BaselineEnemyAttack}, []float64{0.8, 1.0, 1.5}, []int{1, 10, 20})
+	front := ParetoFront(master, []string{raw.BareHands, BaselineEnemyAttack}, []float64{0.8, 1.0, 1.5}, []consts.DayNumber{1, 10, 20})
 	require.NotEmpty(t, front, "非劣集合は空でない")
 	for _, p := range front {
 		assert.Len(t, p.Deviations, 3, "代表日3つ分の逸脱を持つ")

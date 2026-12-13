@@ -43,7 +43,7 @@ func ExpectedTTKWithSkill(attacker, defender CombatantStats, weapon WeaponStats,
 // DayMetric は1日ぶんの序盤戦闘の難易度指標。危険度から敵プールを引き、
 // プレイヤーと敵の期待撃破ターンを重み付き期待で評価する。
 type DayMetric struct {
-	Day        int     // 何日目か
+	Day        consts.DayNumber
 	Danger     int     // その日の危険度
 	PlayerTTK  float64 // プレイヤーが敵を倒す期待ターン。小さいほど有利
 	EnemyTTK   float64 // 敵がプレイヤーを倒す期待ターン。大きいほど安全
@@ -65,8 +65,8 @@ func DifficultyCurveWithSkill(master rawschema.Raws, player CombatantStats, play
 	}
 
 	out := make([]DayMetric, 0, days)
-	for day := 1; day <= days; day++ {
-		danger := int(query.DangerLevelForDay(consts.DayNumber(day)))
+	for day := consts.DayNumber(1); day <= consts.DayNumber(days); day++ {
+		danger := int(query.DangerLevelForDay(day))
 
 		var wSum, playerTTKSum, enemyTTKSum float64
 		for _, entry := range raw.EnemyEntriesAt(table, danger) {

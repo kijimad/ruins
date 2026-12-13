@@ -54,7 +54,7 @@ func RepresentativeBuilds(master rawschema.Raws) ([]BuildProfile, error) {
 // DaySpreadRow は代表ビルド間の、ある日の戦力比の幅。強武器ほど戦力比が上がるので、最大は最強ビルド、
 // 最小は下限ビルドに対応する。幅が広いほどビルド次第で難易度が大きく振れる。
 type DaySpreadRow struct {
-	Day      int
+	Day      consts.DayNumber
 	MinRatio float64
 	MaxRatio float64
 }
@@ -83,7 +83,7 @@ func BuildSpread(master rawschema.Raws, profiles []BuildProfile, enemyTableName 
 			mn = math.Min(mn, r)
 			mx = math.Max(mx, r)
 		}
-		out = append(out, DaySpreadRow{Day: i + 1, MinRatio: mn, MaxRatio: mx})
+		out = append(out, DaySpreadRow{Day: consts.DayNumber(i + 1), MinRatio: mn, MaxRatio: mx})
 	}
 	return out, nil
 }
@@ -91,8 +91,8 @@ func BuildSpread(master rawschema.Raws, profiles []BuildProfile, enemyTableName 
 // StageSpread は1つのゲーム段階での、代表ビルド間の戦力比の幅の最大と、その許容幅。
 type StageSpread struct {
 	Stage     string
-	FromDay   int
-	ToDay     int
+	FromDay   consts.DayNumber
+	ToDay     consts.DayNumber
 	MaxSpread float64 // 段階内の日で最大の戦力比の幅
 	Tolerance float64 // 許容する幅
 }
@@ -105,7 +105,7 @@ func (s StageSpread) InRange() bool {
 // stageBands はゲーム段階の日範囲とブレの許容幅。後半ほどバフで開きやすいので許容を絞る。設計仮説で見直す。
 var stageBands = []struct {
 	name     string
-	from, to int
+	from, to consts.DayNumber
 	tol      float64
 }{
 	{"序盤", 1, 7, 2.0},
@@ -120,7 +120,7 @@ func StageSpreads(master rawschema.Raws, profiles []BuildProfile, enemyTableName
 	if err != nil {
 		return nil, err
 	}
-	byDay := make(map[int]float64, len(spread))
+	byDay := make(map[consts.DayNumber]float64, len(spread))
 	for _, r := range spread {
 		byDay[r.Day] = r.Spread()
 	}

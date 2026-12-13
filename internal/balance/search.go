@@ -4,6 +4,7 @@ import (
 	"maps"
 	"math"
 
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
@@ -85,7 +86,7 @@ type ParetoPoint struct {
 
 // combatDeviations は現行 master の廃墟カーブで、代表日ごとの目標戦力比からの逸脱の絶対値を返す。
 // すべての代表日で導出できたときだけ ok を true にする。
-func combatDeviations(master rawschema.Raws, repDays []int) ([]float64, bool) {
+func combatDeviations(master rawschema.Raws, repDays []consts.DayNumber) ([]float64, bool) {
 	player, err := LoadCombatantFromMember(master, BaselinePlayer)
 	if err != nil {
 		return nil, false
@@ -94,22 +95,22 @@ func combatDeviations(master rawschema.Raws, repDays []int) ([]float64, bool) {
 	if err != nil {
 		return nil, false
 	}
-	maxDay := 0
+	maxDay := consts.DayNumber(0)
 	for _, d := range repDays {
 		if d > maxDay {
 			maxDay = d
 		}
 	}
-	curve, err := DifficultyCurve(master, player, weapon, BaselineAreaTable, maxDay)
+	curve, err := DifficultyCurve(master, player, weapon, BaselineAreaTable, int(maxDay))
 	if err != nil {
 		return nil, false
 	}
 	devs := make([]float64, len(repDays))
 	for i, d := range repDays {
-		if d < 1 || d > len(curve) {
+		if d < 1 || int(d) > len(curve) {
 			return nil, false
 		}
-		devs[i] = math.Abs(curve[d-1].PowerRatio - TargetPowerRatio(d))
+		devs[i] = math.Abs(curve[int(d)-1].PowerRatio - TargetPowerRatio(d))
 	}
 	return devs, true
 }
@@ -149,7 +150,7 @@ func dominates(a, b []float64) bool {
 // ParetoFront は knobs×levels の格子で武器ダメージ倍率を動かし、代表日 repDays の目標逸脱の非劣な点集合を返す。
 // 複数日のトレードオフは逸脱ベクトルの非劣集合で初めて意味を持つ。withScaledMeleeDamages が master を書き換えるので
 // この格子ループは並行化しない。並行なら格子点ごとに独立した master をロードすること。
-func ParetoFront(master rawschema.Raws, knobs []string, levels []float64, repDays []int) []ParetoPoint {
+func ParetoFront(master rawschema.Raws, knobs []string, levels []float64, repDays []consts.DayNumber) []ParetoPoint {
 	combos := gridFactors(knobs, levels)
 	points := make([]ParetoPoint, 0, len(combos))
 	for _, factors := range combos {

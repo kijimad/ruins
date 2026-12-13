@@ -12,8 +12,8 @@ func TestExpectedSkillLevelAtDay_攻撃頻度と日数で単調に伸びる(t *t
 	t.Parallel()
 	// 攻撃頻度が同じなら日が進むほどスキルは非減少。
 	prev := 0
-	for day := 1; day <= 21; day++ {
-		lv := ExpectedSkillLevelAtDay(0, DefaultAttacksPerDay, day)
+	for days := 1; days <= 21; days++ {
+		lv := ExpectedSkillLevelAtDay(0, DefaultAttacksPerDay, days)
 		assert.GreaterOrEqual(t, lv, prev, "日が進むとスキルは非減少")
 		prev = lv
 	}
