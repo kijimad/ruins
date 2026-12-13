@@ -174,6 +174,6 @@ func logSlowPass(world w.World, from, to consts.Coord[consts.Tile]) {
 		}
 	}
 	gamelog.New(query.GetGameLog(world)).
-		Markup(query.T(world, "Slowed by %s.", gamelog.Tag("item", query.GetEntityName(obstacle, world)))).
+		Markup(query.T(world, "Slowed by %s.", query.GetEntityName(obstacle, world))).
 		Log()
 }
