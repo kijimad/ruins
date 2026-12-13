@@ -31,7 +31,7 @@ func (sys *LightDrainSystem) Update(world w.World) error {
 		player = gc.InvalidEntity
 	}
 	var lit []ecs.Entity
-	q := query.ActiveFilter1[gc.Charge](world).Query()
+	q := query.ActiveFilter2[gc.Charge, gc.LightSource](world).Query()
 	for q.Next() {
 		e := q.Entity()
 		if query.LightLit(world, player, e) {
