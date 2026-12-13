@@ -736,3 +736,24 @@ func TestExecuteInteraction_Ignite_火種が無ければ炉の給油メニュー
 	require.ErrorIs(t, err, errNoFireStarter)
 	assert.Nil(t, lifecycle.ConsumeStateChange(world))
 }
+
+func TestLightHearth_火の入っている炉には火を入れ直さない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	torch, ok := query.FireStarterOf(world, player)
+	require.True(t, ok)
+	world.Components.Charge.Get(torch).Current = 600
+	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
+	require.NoError(t, err)
+	world.Components.Burning.Add(hearth, &gc.Burning{Remaining: 5})
+	fuel := world.ECS.NewEntity()
+	world.Components.Material.Add(fuel, &gc.Material{Kind: "wood"})
+	world.Components.Weight.Add(fuel, &gc.Weight{Milligram: 200 * consts.MilligramPerGram})
+
+	require.ErrorIs(t, LightHearth(world, player, hearth, fuel), errHearthNotUnlit)
+	assert.Equal(t, consts.Turn(5), world.Components.Burning.Get(hearth).Remaining)
+	assert.Equal(t, 600, world.Components.Charge.Get(torch).Current)
+	assert.True(t, world.ECS.Alive(fuel))
+}

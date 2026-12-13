@@ -27,6 +27,8 @@ var (
 	errNoDungeonDestination = errors.New("dungeon entrance has no destination dungeon definition")
 	// errNoFireStarter は火をつける火種を持たないときに返す
 	errNoFireStarter = errors.New("no fire starter to ignite with")
+	// errHearthNotUnlit は火を入れる対象が火の入っていない炉でないときに返す
+	errHearthNotUnlit = errors.New("target is not an unlit hearth")
 	// errIgniteNoPosition は着火の対象が位置を持たないときに返す
 	errIgniteNoPosition = errors.New("ignite target has no position")
 	// errNoFuelToIgnite は着火の対象のマスに燃える物が無いときに返す
@@ -192,6 +194,9 @@ func executeIgnite(actor, target ecs.Entity, world w.World) (*ActionResult, erro
 
 // LightHearth は火の入っていない炉 hearth へ fuel をくべて火を入れる。actor の火種を使い、残量を持てば減らす
 func LightHearth(world w.World, actor, hearth, fuel ecs.Entity) error {
+	if !query.IsUnlitHearth(world, hearth) {
+		return errHearthNotUnlit
+	}
 	starter, ok := query.FireStarterOf(world, actor)
 	if !ok {
 		return errNoFireStarter

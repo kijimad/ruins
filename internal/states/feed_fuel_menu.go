@@ -43,7 +43,7 @@ type FuelSink struct {
 }
 
 // FireFuelSink は火をくべ先にする。増える量は燃焼ターン数で表す。火の入っていない炉なら、最初にくべた燃料で火を入れる。
-// メニュー表示中に火が燃え尽きても AddFuel が何もしないので、火の状態はここで確かめない
+// メニューを開いている間はターンが進まず火が燃え尽きないので、くべるたびに火の状態を確かめ直さない
 func FireFuelSink(fire ecs.Entity) FuelSink {
 	return FuelSink{
 		title: func(world w.World) string {
