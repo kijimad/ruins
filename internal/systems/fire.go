@@ -12,7 +12,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// FireSystem は燃えている火を毎ターン進める。残量を一定量減らし、尽きたら Burning を外して火が消える。
+// FireSystem は燃えている火を毎ターン進める。残量を一定量減らし、尽きたら火が消える。炉は残り、Burning だけを外す。
 // 火は燃料を貯めず残量だけを持つ。燃料は着火や給油のときに残ターン数へ畳み込まれる。
 // 燃え尽きたら Dead にするだけ。燃焼も暖房も灯りも、同じターンの turn-end で dead_cleanup が
 // 火のエンティティごと除去することで止まる。個々の component は外さない。
@@ -35,6 +35,12 @@ func (sys *FireSystem) Update(world w.World) error {
 	for _, fire := range fires {
 		burning := world.Components.Burning.Get(fire)
 		burning.Remaining--
+		if burning.Remaining <= 0 && world.Components.Hearth.Has(fire) {
+			// 炉は燃え尽きても残り、火の入っていない炉に戻る。熱源と灯りは Burning が無いと効かない
+			world.Components.Burning.Remove(fire)
+			query.GetVisionState(world).RequestUpdate()
+			continue
+		}
 		if burning.Remaining <= 0 {
 			// 燃料が尽きた。prop の行が燃え残りを持てば火のあった座標へ落とし、Dead にする。
 			// Dead は同じターンの turn-end で dead_cleanup が火のエンティティごと除去する。Burning・HeatSource・

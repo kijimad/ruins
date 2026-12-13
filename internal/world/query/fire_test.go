@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
@@ -118,4 +119,42 @@ func TestFireStarterOf_尽きた火種は選ばない(t *testing.T) {
 	got, ok := query.FireStarterOf(world, player)
 	require.True(t, ok)
 	assert.Equal(t, full, got, "残量の少ない順でも、尽きた物は飛ばす")
+}
+
+func TestBurnEfficiency_炉は炉の効率を使い地面直の火は定数を使う(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		id   string
+		want int
+	}{
+		{id: "fire", want: query.GroundBurnEfficiency},
+		{id: "brazier", want: 100},
+		{id: "fireplace", want: 150},
+	}
+	for _, tt := range tests {
+		t.Run(tt.id, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			fire, err := lifecycle.SpawnProp(world, tt.id, 3, 3)
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, query.BurnEfficiency(world, fire))
+		})
+	}
+}
+
+func TestIsUnlitHearth_炉の熱と灯りは火の入っている間だけ効く(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	hearth, err := lifecycle.SpawnProp(world, "fireplace", 3, 3)
+	require.NoError(t, err)
+	player := world.ECS.NewEntity()
+
+	assert.True(t, query.IsUnlitHearth(world, hearth))
+	assert.Zero(t, query.HeatSourceWarmthAt(world, 4, 3))
+	assert.False(t, query.LightLit(world, player, hearth))
+
+	world.Components.Burning.Add(hearth, &gc.Burning{Remaining: 5})
+	assert.False(t, query.IsUnlitHearth(world, hearth))
+	assert.InDelta(t, 1.0, query.HeatSourceWarmthAt(world, 4, 3), 1e-9)
+	assert.True(t, query.LightLit(world, player, hearth))
 }

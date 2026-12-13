@@ -724,15 +724,15 @@ func TestFacilityTemplates_家と宿の絵に備え付けが出る(t *testing.T)
 	}
 
 	for _, fac := range []string{"house", "ryokan", "minshuku"} {
-		names := loader.FacilityChunkNames(fac)
-		require.NotEmpty(t, names, fac)
-		for _, name := range names {
+		expanded := 0
+		for _, name := range loader.FacilityChunkNames(fac) {
 			chunks, err := loader.GetChunks(name)
 			require.NoError(t, err)
 			for _, chunk := range chunks {
 				if chunk.Facility != fac {
 					continue
 				}
+				expanded++
 				for seed := range uint64(20) {
 					cells, err := chunk.ExpandWithPlacements(loader, seed)
 					require.NoError(t, err)
@@ -755,5 +755,6 @@ func TestFacilityTemplates_家と宿の絵に備え付けが出る(t *testing.T)
 				}
 			}
 		}
+		assert.Positive(t, expanded, fac)
 	}
 }

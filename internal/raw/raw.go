@@ -880,6 +880,9 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	entitySpec.LightSource = toGCLightSource(propRaw.LightSource)
 	entitySpec.HeatSource = toGCHeatSource(propRaw.HeatSource)
 	entitySpec.Bedding = toGCBedding(propRaw.Bedding)
+	if propRaw.Hearth != nil {
+		entitySpec.Hearth = &gc.Hearth{Efficiency: propRaw.Hearth.Efficiency}
+	}
 
 	if propRaw.EnemySpawner != nil {
 		entitySpec.EnemySpawner = &gc.EnemySpawner{}

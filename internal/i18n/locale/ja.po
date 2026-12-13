@@ -5951,6 +5951,9 @@ msgstr "燃料をくべる(%s)"
 msgid "Burning, %s left"
 msgstr "燃焼中 残り%s"
 
+msgid "Not lit"
+msgstr "火が入っていない"
+
 msgid "No fuel to add"
 msgstr "足す燃料がない"
 

@@ -89,7 +89,7 @@ func appendFeedFuelActions(world w.World, playerGrid *gc.GridElement, actions []
 	return actions
 }
 
-// appendIgniteActions は火種を持つとき、隣接タイルの燃焼物へ着火するアクションをタイルごとに1つ足す。
+// appendIgniteActions は火種を持つとき、隣接タイルの燃焼物へ着火するアクションをタイルごとに1つ足す。隣接の火の入っていない炉にも1つずつ足す。
 // 足元は自分が燃えるため対象にしない。同じタイルに複数の燃料があっても着火は1タイル1回にまとめる。
 // 着火の可否は火種の所持だけで判定する。火種を消費するかは別の関心で、ここでは扱わない。
 func appendIgniteActions(world w.World, player ecs.Entity, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
@@ -122,6 +122,19 @@ func appendIgniteActions(world w.World, player ecs.Entity, playerGrid *gc.GridEl
 		actions = append(actions, InteractionAction{
 			Label:       query.T(world, "Light fire (%s)", dirLabel),
 			Target:      rep,
+			Interaction: gc.InteractionIgnite,
+		})
+	}
+	hearthQuery := query.ActiveFilter2[gc.Hearth, gc.GridElement](world).Without(ecs.C[gc.Burning]()).Query()
+	for hearthQuery.Next() {
+		grid := world.Components.GridElement.Get(hearthQuery.Entity())
+		if !geometry.IsAdjacent(playerGrid.Coord, grid.Coord) {
+			continue
+		}
+		dirLabel := query.T(world, activity.GetDirectionLabel(playerGrid, grid))
+		actions = append(actions, InteractionAction{
+			Label:       query.T(world, "Light fire (%s)", dirLabel),
+			Target:      hearthQuery.Entity(),
 			Interaction: gc.InteractionIgnite,
 		})
 	}

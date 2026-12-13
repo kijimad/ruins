@@ -25,6 +25,8 @@ var (
 	errTalkInteractionNoDialog = errors.New("TalkInteraction but no Dialog component")
 	// errNoDungeonDestination は遺跡の入口が行き先の遺跡を持たないときに返す
 	errNoDungeonDestination = errors.New("dungeon entrance has no destination dungeon definition")
+	// errNoFireStarter は火をつける火種を持たないときに返す
+	errNoFireStarter = errors.New("no fire starter to ignite with")
 	// errIgniteNoPosition は着火の対象が位置を持たないときに返す
 	errIgniteNoPosition = errors.New("ignite target has no position")
 	// errNoFuelToIgnite は着火の対象のマスに燃える物が無いときに返す
@@ -144,13 +146,17 @@ func executeItem(actor ecs.Entity, target ecs.Entity, world w.World) (*ActionRes
 // タイルへ炎だけを立て、タイル上の燃焼物をすべて残ターン数へ畳み込んで燃やし始める。
 // 石組などの構造物は伴わず、地面で燃える火そのものを生む。
 // 足元でなく隣接タイルに火が立つのは、足元だと自分が燃えるため。使った火種が残量を持てば減らす。
+// target が炉なら、炉へくべる燃料を選ぶメニューを開く。火は最初にくべた燃料で LightHearth が入れる
 func executeIgnite(actor, target ecs.Entity, world w.World) (*ActionResult, error) {
+	if world.Components.Hearth.Has(target) {
+		return executeFeedFuel(target, world)
+	}
 	if !world.Components.GridElement.Has(target) {
 		return nil, errIgniteNoPosition
 	}
 	starter, ok := query.FireStarterOf(world, actor)
 	if !ok {
-		return nil, fmt.Errorf("no fire starter to ignite with")
+		return nil, errNoFireStarter
 	}
 	coord := world.Components.GridElement.Get(target).Coord
 
@@ -182,6 +188,21 @@ func executeIgnite(actor, target ecs.Entity, world w.World) (*ActionResult, erro
 	}
 
 	return &ActionResult{Success: true, ActivityName: gc.BehaviorIgnite, Message: "lit a fire"}, nil
+}
+
+// LightHearth は火の入っていない炉 hearth へ fuel をくべて火を入れる。actor の火種を使い、残量を持てば減らす
+func LightHearth(world w.World, actor, hearth, fuel ecs.Entity) error {
+	starter, ok := query.FireStarterOf(world, actor)
+	if !ok {
+		return errNoFireStarter
+	}
+	world.Components.Burning.Add(hearth, &gc.Burning{})
+	lifecycle.AddFuel(world, hearth, fuel)
+	query.GetVisionState(world).RequestUpdate()
+	if world.Components.Charge.Has(starter) {
+		gameaction.ConsumeCharge(world, starter, igniteChargeCost)
+	}
+	return nil
 }
 
 // fieldFuelOnTile は指定タイルの地面にある燃焼物を集めて返す。

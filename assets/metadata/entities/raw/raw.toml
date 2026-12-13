@@ -24785,9 +24785,11 @@
   name = "Fireplace"
   remainsId = "stone_rubble"
   seeThrough = true
+  [props.hearth]
+    efficiency = 150
   [props.heatSource]
     radius = 3
-    warmth = 0.8
+    warmth = 1.0
   [props.lightSource]
     color = "orange4"
     radius = 4
@@ -25428,6 +25430,8 @@
   name = "Brazier"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.hearth]
+    efficiency = 100
   [props.heatSource]
     radius = 2
     warmth = 0.6

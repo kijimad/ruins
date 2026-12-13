@@ -86,6 +86,21 @@ func TestFireSystem_Update(t *testing.T) {
 		assert.Equal(t, 1, ashesAt, "燃え尽きた跡には灰が1つ残るべき")
 	})
 
+	t.Run("炉は燃え尽きても残り、火の入っていない炉に戻る", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		sys := &FireSystem{}
+
+		hearth, err := lifecycle.SpawnProp(world, "fireplace", 3, 3)
+		require.NoError(t, err)
+		world.Components.Burning.Add(hearth, &gc.Burning{Remaining: 1})
+
+		require.NoError(t, sys.Update(world))
+		assert.False(t, world.Components.Burning.Has(hearth))
+		assert.False(t, world.Components.Dead.Has(hearth))
+		assert.True(t, query.IsUnlitHearth(world, hearth))
+	})
+
 	t.Run("座標を持たない火は灰を残さない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
