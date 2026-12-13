@@ -324,7 +324,7 @@ func TestFacility_枠は設備として置くことも移すことも戻すこ�
 	require.ErrorIs(t, removeErr, ErrFrameNotFacility)
 }
 
-func TestPlaceFacility_燃料を使う設備は持ち物の間も設備のスイッチを持つ(t *testing.T) {
+func TestPlaceFacility_燃料を使う設備は持ち物の間も設備のスイッチを持ち装着しても消えたまま(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
 	lamp, err := SpawnBackpackItem(world, "deployable_lamp", 1)

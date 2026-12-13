@@ -63,7 +63,7 @@ func (tb *ToggleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.
 // Start はBehaviorの実装
 func (tb *ToggleBehavior) Start(comp *gc.Activity, actor ecs.Entity, _ w.World) error {
 	if p, ok := comp.Params.(*gc.ConsumeParams); ok {
-		log.Debug("toggle started", "actor", actor, "item", p.Target)
+		log.Debug("toggle started", "actor", actor, "target", p.Target)
 	}
 	return nil
 }
