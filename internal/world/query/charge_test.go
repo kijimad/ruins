@@ -45,8 +45,9 @@ func TestTransferablePercent(t *testing.T) {
 		want     int
 	}{
 		{name: "移せる量を受ける側の上限に対する百分率で返す", from: gc.Charge{Max: 300, Current: 300}, to: gc.Charge{Max: 600, Current: 0}, want: 50},
-		{name: "受ける側の空きで止まる", from: gc.Charge{Max: 300, Current: 300}, to: gc.Charge{Max: 600, Current: 500}, want: 17},
-		{name: "1に満たない端数は切り上げる", from: gc.Charge{Max: 300, Current: 1}, to: gc.Charge{Max: 600, Current: 0}, want: 1},
+		{name: "受ける側の空きで止まる", from: gc.Charge{Max: 300, Current: 300}, to: gc.Charge{Max: 600, Current: 500}, want: 16},
+		{name: "端数は切り捨てる", from: gc.Charge{Max: 300, Current: 179}, to: gc.Charge{Max: 180, Current: 1}, want: 99},
+		{name: "1に満たなければ1にする", from: gc.Charge{Max: 300, Current: 1}, to: gc.Charge{Max: 600, Current: 0}, want: 1},
 		{name: "満タンなら0", from: gc.Charge{Max: 300, Current: 300}, to: gc.Charge{Max: 600, Current: 600}, want: 0},
 	}
 	for _, tt := range tests {

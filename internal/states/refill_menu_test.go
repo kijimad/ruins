@@ -85,7 +85,7 @@ func TestLightFuelSink_燃料の残りが足りなければ満タンにならず
 	require.NoError(t, err)
 	world.Components.Charge.Get(oil).Current = 400
 	sink := LightFuelSink(world, lantern)
-	assert.Equal(t, "+27%", sink.gain(world, oil), "増える量は燃料の残りを灯りの上限に対する割合で表し、切り上げる")
+	assert.Equal(t, "+26%", sink.gain(world, oil), "増える量は燃料の残りを灯りの上限に対する割合で表し、端数は切り捨てる")
 
 	require.NoError(t, sink.feed(world, oil))
 	assert.Equal(t, 400, world.Components.Charge.Get(lantern).Current)

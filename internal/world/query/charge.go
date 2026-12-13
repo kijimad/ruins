@@ -47,11 +47,14 @@ func TransferableCharge(world w.World, from, to ecs.Entity) int {
 	return max(0, min(toCharge.Max-toCharge.Current, fromCharge.Current))
 }
 
-// TransferablePercent は from から to へ移せる量を、to の上限に対する百分率で返す。移せる量があれば1以上になるよう切り上げる。
+// TransferablePercent は from から to へ移せる量を、to の上限に対する百分率で返す。端数は切り捨て、移せる量があれば1以上にする。
 // from と to は Charge を持つ
 func TransferablePercent(world w.World, from, to ecs.Entity) int {
-	toMax := world.Components.Charge.Get(to).Max
-	return (TransferableCharge(world, from, to)*100 + toMax - 1) / toMax
+	amount := TransferableCharge(world, from, to)
+	if amount == 0 {
+		return 0
+	}
+	return max(1, amount*100/world.Components.Charge.Get(to).Max)
 }
 
 // ChargeKindOf は item が残量を移し合う燃料の種別を返す。灯りは受ける種別、燃料は自分の種別を返し、どちらでもなければ ok が偽

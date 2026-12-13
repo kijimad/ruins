@@ -8,6 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -57,4 +58,14 @@ func TestCubeInfoState_Menu_見出しつきの自動のページ行数を渡す(
 	st := &CubeInfoState{}
 
 	assert.Equal(t, menuloop.ItemsPerPageAutoHeader, st.Menu(CubeInfoProps{}).ItemsPerPage)
+}
+
+func TestCubeFuelSink_見出しは燃料タンクを熱量で出す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
+	require.NoError(t, err)
+	world.Components.Charge.Get(cube).Current = 1200
+
+	assert.Equal(t, query.T(world, "Fuel %s", consts.Heat(1200).String()+" / 3000"), CubeFuelSink(cube).title(world))
 }
