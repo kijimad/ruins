@@ -297,7 +297,7 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		plannerType := PlannerType{
 			Name:           "test_no_rooms",
 			EnemyTableName: "normal",
-			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 4},
+			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 1},
 			Danger:         1,
 		}
 
@@ -312,7 +312,14 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		err = planner.PlanMeta(&chain.PlanData)
 
 		require.NoError(t, err)
-		assert.NotEmpty(t, chain.PlanData.NPCs, "部屋が無くてもマップ全体から配置される")
+		require.Len(t, chain.PlanData.NPCs, 5, "部屋が無くても要求数をすべてマップ全体から配置する")
+		coords := map[consts.Coord[consts.Tile]]bool{}
+		for _, npc := range chain.PlanData.NPCs {
+			tile := chain.PlanData.Tiles[chain.PlanData.Level.CoordToIndex(npc.Coord)]
+			assert.NotNil(t, tile.Passable, "NPC(%d,%d)が通れないタイルにある", npc.X, npc.Y)
+			coords[npc.Coord] = true
+		}
+		assert.Len(t, coords, 5, "NPC同士が同じタイルに重ならない")
 	})
 
 	t.Run("パックサイズが複数ならクラスタメンバーをまとめて配置する", func(t *testing.T) {
