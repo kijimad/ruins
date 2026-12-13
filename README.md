@@ -116,6 +116,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 | status | Document | Progress | tags |
 |---|---|---|---|
 | draft | [借りる建物に備え付けを持たせ、場所に意味を出す](docs/design/261207234441.md) | 0/6 | gamedesign, worldgen, item |
+| draft | [残量は1つのまま、減らす側が量を決める](docs/design/261213121912.md) | 0/9 | refactor, ecs, item |
 
 
 ## References
