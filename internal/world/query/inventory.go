@@ -82,8 +82,8 @@ func LoadedAmmoName(world w.World, fire *gc.Fire) string {
 	return T(world, raw.ItemName(world.Resources.RawMaster, fire.LoadedAmmo))
 }
 
-// FireStarterOf は owner が着火に使う火種を返す。残量を持たない物、オフの物、オンの物の順に選び、
-// 同じ順位なら残量の少ない物を選ぶ。照らしている灯りを削らずに済むよう、オフの物から使う。
+// FireStarterOf は owner が着火に使う火種を返す。残量を持たない物、照らしていない物、照らしている物の順に選び、
+// 同じ順位なら残量の少ない物を選ぶ。照らしている灯りを削らずに済むよう、照らしていない物から使う。
 // 減るのを1本に集め、ほかを新品のまま束ねてクラフトの材料にも使えるようにする
 func FireStarterOf(world w.World, owner ecs.Entity) (ecs.Entity, bool) {
 	best := gc.InvalidEntity
@@ -103,7 +103,7 @@ func FireStarterOf(world w.World, owner ecs.Entity) (ecs.Entity, bool) {
 		switch {
 		case charge < 0:
 			rank = 0
-		case IsOn(world, owner, e):
+		case LightLit(world, owner, e):
 			rank = 2
 		}
 		if best == gc.InvalidEntity || rank < bestRank || (rank == bestRank && charge < bestCharge) {

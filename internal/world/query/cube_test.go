@@ -221,6 +221,22 @@ func TestCubeFuelTotal_キューブでなければ0(t *testing.T) {
 	assert.Equal(t, []consts.Heat{0, 0}, []consts.Heat{query.CubeFuelTotal(world, plain), query.CubeFuelTotal(world, light)}, "残量を持つ灯りも燃料ポイントとして数えない")
 }
 
+func TestCubeFuelTank_現在値と上限を熱量で返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 3, Y: 3})
+	require.NoError(t, err)
+	world.Components.Charge.Get(cube).Current = 1200
+	light := world.ECS.NewEntity()
+	world.Components.Charge.Add(light, &gc.Charge{Max: 1000, Current: 800})
+
+	tank, ok := query.CubeFuelTank(world, cube)
+	require.True(t, ok)
+	assert.Equal(t, gc.Pool[consts.Heat]{Max: consts.CubeFuelCapacityBase, Current: 1200}, tank)
+	_, ok = query.CubeFuelTank(world, light)
+	assert.False(t, ok, "キューブでない物は残量を持っても燃料タンクでない")
+}
+
 func TestDiscoveredChunks_StageFieldが無ければnil(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

@@ -727,7 +727,7 @@ func TestApplyHit_属性の耐性で減ったらログに出す(t *testing.T) {
 	}
 }
 
-func TestApplyAttackDamage_武器の残量を本来の用途かで減らす(t *testing.T) {
+func TestApplyAttackDamage_武器の残量を対象で決まる量だけ減らす(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name   string
@@ -740,7 +740,8 @@ func TestApplyAttackDamage_武器の残量を本来の用途かで減らす(t *t
 		{name: "斧で木を殴ると1減る", weapon: "axe", prop: "tree_a", want: 1},
 		{name: "斧で岩を殴ると2減る", weapon: "axe", prop: "rock", want: 2},
 		{name: "剣で木を殴ると2減る", weapon: "iron_sword", prop: "tree_a", want: 2},
-		{name: "松明で敵を攻撃しても減らない", weapon: "torch", want: 0},
+		{name: "松明で敵を攻撃すると1減る", weapon: "torch", want: 1},
+		{name: "松明で木を殴ると2減る", weapon: "torch", prop: "tree_a", want: 2},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -795,4 +796,80 @@ func TestApplyAttackDamage_武器の残量が尽きると壊れて素手に戻�
 	_, _, weapon, err = getAttackParams(player, world)
 	require.NoError(t, err)
 	assert.Equal(t, gc.InvalidEntity, weapon, "壊れた後は素手で攻撃する")
+}
+
+func TestApplyAttackDamage_松明が尽きると消えて灯りと視界を計算し直させる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	require.NoError(t, lifecycle.UnequipAll(world, player))
+	torch, err := lifecycle.SpawnBackpackItem(world, "torch", 1)
+	require.NoError(t, err)
+	lifecycle.MoveToEquip(world, torch, player, gc.SlotHand1)
+	query.GetHandSelection(world).Slot = gc.SlotHand1
+	world.Components.Charge.Get(torch).Current = 1
+	tree, err := lifecycle.SpawnProp(world, "tree_a", 10, 9)
+	require.NoError(t, err)
+	attack, name, weapon, err := getAttackParams(player, world)
+	require.NoError(t, err)
+	require.Equal(t, torch, weapon)
+	require.Equal(t, 2, attackChargeCost(world, weapon, tree), "木に合わない物で殴ると2減らそうとする")
+	world.Components.StatsChanged.Remove(player)
+	query.GetVisionState(world).ConsumePendingUpdate()
+
+	require.NoError(t, applyAttackDamage(player, tree, world, weapon, attack, name, 0, 0))
+
+	assert.False(t, world.ECS.Alive(torch), "0で止まって尽き、消える")
+	assert.True(t, world.Components.StatsChanged.Has(player), "装備の灯りを写し直させる")
+	assert.True(t, query.GetVisionState(world).ConsumePendingUpdate(), "視界を計算し直させる")
+}
+
+func TestApplyAttackDamage_武器の実体が無い攻撃は持ち物の残量を減らさない(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name     string
+		attacker func(world w.World, player ecs.Entity) ecs.Entity
+		target   func(world w.World, player ecs.Entity) ecs.Entity
+	}{
+		{
+			name:     "素手",
+			attacker: func(_ w.World, player ecs.Entity) ecs.Entity { return player },
+			target: func(world w.World, _ ecs.Entity) ecs.Entity {
+				enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 10, Y: 9}, "bat")
+				require.NoError(t, err)
+				return enemy
+			},
+		},
+		{
+			name: "敵の CommandTable の攻撃",
+			attacker: func(world w.World, _ ecs.Entity) ecs.Entity {
+				enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 10, Y: 9}, "bat")
+				require.NoError(t, err)
+				return enemy
+			},
+			target: func(_ w.World, player ecs.Entity) ecs.Entity { return player },
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			require.NoError(t, err)
+			require.NoError(t, lifecycle.UnequipAll(world, player))
+			torch, err := lifecycle.SpawnBackpackItem(world, "torch", 1)
+			require.NoError(t, err)
+			require.NoError(t, lifecycle.MoveToBackpack(world, torch, player))
+			attacker := tt.attacker(world, player)
+			target := tt.target(world, player)
+			attack, name, weapon, err := getAttackParams(attacker, world)
+			require.NoError(t, err)
+			require.Equal(t, gc.InvalidEntity, weapon)
+
+			require.NoError(t, applyAttackDamage(attacker, target, world, weapon, attack, name, 0, 0))
+
+			assert.Equal(t, 600, world.Components.Charge.Get(torch).Current)
+		})
+	}
 }

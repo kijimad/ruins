@@ -244,7 +244,7 @@ func runTurnEndSystems(world w.World) error {
 		&HealthRegenSystem{},
 		&ConditionSystem{},
 		&FireSystem{},
-		&WhileOnChargeSystem{},
+		&LightDrainSystem{},
 		&CubeControlsSystem{},
 		&DeployedFuelSystem{},
 		// DeployedFuelSystem が戻した燃料を同じターンのうちに設備が使えるよう、その後に回す

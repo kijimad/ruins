@@ -38,6 +38,7 @@ func TestCubeInfoItems_車体の大きさと総重量と燃料を出す(t *testi
 	world := testutil.InitTestWorld(t)
 	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
+	world.Components.Charge.Get(cube).Current = 1200
 
 	items := cubeInfoItems(world, cube)
 	got := make(map[string]string, len(items))
@@ -48,6 +49,7 @@ func TestCubeInfoItems_車体の大きさと総重量と燃料を出す(t *testi
 	}
 	assert.Equal(t, []string{"Body size", "Total weight", "Fuel"}, labels, "車体の大きさ・総重量・燃料の3行")
 	assert.Equal(t, "3x4", got["Body size"], "最初の車体は幅3×長さ4")
+	assert.Equal(t, consts.Heat(1200).String()+" / 3000", got["Fuel"], "現在値は熱量の印付き、上限は数だけ")
 }
 
 func TestCubeInfoState_Menu_見出しつきの自動のページ行数を渡す(t *testing.T) {

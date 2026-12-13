@@ -6,8 +6,6 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
-	w "github.com/kijimaD/ruins/internal/world"
-	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -39,72 +37,27 @@ func TestChargeRatio(t *testing.T) {
 	}
 }
 
-func TestChargeTriggerOf(t *testing.T) {
+func TestTransferablePercent(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name  string
-		build func(world w.World, e ecs.Entity)
-		want  ChargeTrigger
+		name     string
+		from, to gc.Charge
+		want     int
 	}{
-		{name: "光源を持つ物はオンの間に減る", build: func(world w.World, e ecs.Entity) {
-			world.Components.Charge.Add(e, &gc.Charge{Max: 600, Current: 600})
-			world.Components.LightSource.Add(e, &gc.LightSource{Radius: 6, Enabled: true})
-		}, want: ChargeTriggerWhileOn},
-		{name: "ほかは使うたびに減る", build: func(world w.World, e ecs.Entity) {
-			world.Components.Charge.Add(e, &gc.Charge{Max: 150, Current: 150})
-		}, want: ChargeTriggerOnUse},
-		{name: "残量を持たない物は減らない", build: func(world w.World, e ecs.Entity) {
-			world.Components.LightSource.Add(e, &gc.LightSource{Radius: 6, Enabled: true})
-		}, want: ChargeTriggerNone},
-		{name: "キューブの燃料ポイントは使っても減らない", build: func(world w.World, e ecs.Entity) {
-			world.Components.Charge.Add(e, &gc.Charge{Max: 3000, Current: 3000})
-			world.Components.Cube.Add(e, &gc.Cube{})
-		}, want: ChargeTriggerNone},
+		{name: "移せる量を受ける側の上限に対する百分率で返す", from: gc.Charge{Max: 300, Current: 300}, to: gc.Charge{Max: 600, Current: 0}, want: 50},
+		{name: "受ける側の空きで止まる", from: gc.Charge{Max: 300, Current: 300}, to: gc.Charge{Max: 600, Current: 500}, want: 17},
+		{name: "1に満たない端数は切り上げる", from: gc.Charge{Max: 300, Current: 1}, to: gc.Charge{Max: 600, Current: 0}, want: 1},
+		{name: "満タンなら0", from: gc.Charge{Max: 300, Current: 300}, to: gc.Charge{Max: 600, Current: 600}, want: 0},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			e := world.ECS.NewEntity()
-			tt.build(world, e)
-			assert.Equal(t, tt.want, ChargeTriggerOf(world, e))
-		})
-	}
-	t.Run("武器の実体が無ければ減らない", func(t *testing.T) {
-		t.Parallel()
-		assert.Equal(t, ChargeTriggerNone, ChargeTriggerOf(testutil.InitTestWorld(t), gc.InvalidEntity))
-	})
-}
-
-func TestIsOn(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name  string
-		build func(world w.World, e ecs.Entity)
-		want  bool
-	}{
-		{name: "床で点いた灯りはオン", build: func(world w.World, e ecs.Entity) {
-			world.Components.Charge.Add(e, &gc.Charge{Max: 600, Current: 600})
-			world.Components.LightSource.Add(e, &gc.LightSource{Radius: 6, Enabled: true})
-			world.Components.GridElement.Add(e, &gc.GridElement{})
-		}, want: true},
-		{name: "ほかの者のバックパックの灯りはオフ", build: func(world w.World, e ecs.Entity) {
-			world.Components.Charge.Add(e, &gc.Charge{Max: 600, Current: 600})
-			world.Components.LightSource.Add(e, &gc.LightSource{Radius: 6, Enabled: true})
-			world.Components.LocationInBackpack.Add(e, &gc.LocationInBackpack{Owner: world.ECS.NewEntity()})
-		}, want: false},
-		{name: "光源を持たない物はオフ", build: func(world w.World, e ecs.Entity) {
-			world.Components.Charge.Add(e, &gc.Charge{Max: 150, Current: 150})
-			world.Components.GridElement.Add(e, &gc.GridElement{})
-		}, want: false},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			world := testutil.InitTestWorld(t)
-			e := world.ECS.NewEntity()
-			tt.build(world, e)
-			assert.Equal(t, tt.want, IsOn(world, gc.InvalidEntity, e))
+			from := world.ECS.NewEntity()
+			world.Components.Charge.Add(from, &tt.from)
+			to := world.ECS.NewEntity()
+			world.Components.Charge.Add(to, &tt.to)
+			assert.Equal(t, tt.want, TransferablePercent(world, from, to))
 		})
 	}
 }

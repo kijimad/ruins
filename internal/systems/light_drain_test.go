@@ -13,13 +13,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestWhileOnChargeSystem_床で点いた松明は燃え尽きて消える(t *testing.T) {
+func TestLightDrainSystem_床で点いた松明は燃え尽きて消える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	torch, err := lifecycle.SpawnFieldItem(world, "torch", 3, 4, 1)
 	require.NoError(t, err)
 	world.Components.Charge.Get(torch).Current = 2
-	sys := &WhileOnChargeSystem{}
+	sys := &LightDrainSystem{}
 
 	require.NoError(t, sys.Update(world))
 	assert.Equal(t, 1, world.Components.Charge.Get(torch).Current, "照らしている間は1分に1減る")
@@ -32,7 +32,7 @@ func TestWhileOnChargeSystem_床で点いた松明は燃え尽きて消える(t 
 	assert.True(t, query.GetVisionState(world).ConsumePendingUpdate(), "消えると視界を計算し直させる")
 }
 
-func TestWhileOnChargeSystem_照らしている灯りだけが減る(t *testing.T) {
+func TestLightDrainSystem_照らしている灯りだけが減る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -48,13 +48,13 @@ func TestWhileOnChargeSystem_照らしている灯りだけが減る(t *testing.
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.MoveToBackpack(world, others, world.ECS.NewEntity()))
 
-	require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
+	require.NoError(t, (&LightDrainSystem{}).Update(world))
 	assert.Equal(t, 600, world.Components.Charge.Get(switchedOff).Current, "スイッチを切った床の灯りは減らない")
 	assert.Equal(t, 599, world.Components.Charge.Get(carried).Current, "プレイヤーのバックパックの松明は照らして減る")
 	assert.Equal(t, 600, world.Components.Charge.Get(others).Current, "ほかの者のバックパックの松明は照らさず減らない")
 }
 
-func TestWhileOnChargeSystem_手持ち欄の灯りは2本とも燃え尽きる(t *testing.T) {
+func TestLightDrainSystem_手持ち欄の灯りは2本とも燃え尽きる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -71,7 +71,7 @@ func TestWhileOnChargeSystem_手持ち欄の灯りは2本とも燃え尽きる(t
 	}
 	world.Components.StatsChanged.Remove(player)
 
-	require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
+	require.NoError(t, (&LightDrainSystem{}).Update(world))
 	for _, torch := range torches {
 		assert.False(t, world.ECS.Alive(torch), "同じターンに2本とも燃え尽きる")
 	}
@@ -81,7 +81,7 @@ func TestWhileOnChargeSystem_手持ち欄の灯りは2本とも燃え尽きる(t
 	assert.Equal(t, query.T(world, "%s is used up.", "Torch"), entries[0].Text())
 }
 
-func TestWhileOnChargeSystem_束で床に置いた松明はどれも減る(t *testing.T) {
+func TestLightDrainSystem_束で床に置いた松明はどれも減る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -92,14 +92,14 @@ func TestWhileOnChargeSystem_束で床に置いた松明はどれも減る(t *te
 	require.Len(t, torches, 3)
 
 	lifecycle.MoveUnitsToField(world, torch, 1, consts.Coord[consts.Tile]{X: 6, Y: 5}, player)
-	require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
+	require.NoError(t, (&LightDrainSystem{}).Update(world))
 
 	for _, e := range torches {
 		assert.Equal(t, 599, world.Components.Charge.Get(e).Current, "床に置いた束はどれも照らして減る")
 	}
 }
 
-func TestWhileOnChargeSystem_切ったランタンは持っていても減らない(t *testing.T) {
+func TestLightDrainSystem_切ったランタンは持っていても減らない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -110,31 +110,31 @@ func TestWhileOnChargeSystem_切ったランタンは持っていても減らな
 	require.NoError(t, err)
 	world.Components.ItemSwitch.Get(on).On = true
 
-	require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
+	require.NoError(t, (&LightDrainSystem{}).Update(world))
 	assert.Equal(t, 1500, world.Components.Charge.Get(off).Current, "切ったランタンは減らない")
 	assert.Equal(t, 1499, world.Components.Charge.Get(on).Current, "点けたランタンは減る")
 }
 
-func TestWhileOnChargeSystem_床に置いたオンのランタンは減る(t *testing.T) {
+func TestLightDrainSystem_床に置いたオンのランタンは減る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	lantern, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 3, 4, 1)
 	require.NoError(t, err)
 	world.Components.ItemSwitch.Get(lantern).On = true
 
-	require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
+	require.NoError(t, (&LightDrainSystem{}).Update(world))
 	assert.Equal(t, 1499, world.Components.Charge.Get(lantern).Current, "床でもオンなら照らして減る")
 }
 
-func TestWhileOnChargeSystem_分の切れ目のターンにだけ減る(t *testing.T) {
+func TestLightDrainSystem_切れ目のターンにだけ減る(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name string
 		turn consts.Turn
 		want int
 	}{
-		{"分の切れ目のターンは減る", consts.Minute, 1499},
-		{"分の途中のターンは減らない", consts.Minute + 1, 1500},
+		{"切れ目のターンは減る", lightDrainInterval, 1499},
+		{"切れ目の途中のターンは減らない", lightDrainInterval + 1, 1500},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -145,8 +145,19 @@ func TestWhileOnChargeSystem_分の切れ目のターンにだけ減る(t *testi
 			world.Components.ItemSwitch.Get(lantern).On = true
 			query.GetGameTime(world).TotalTurns = tt.turn
 
-			require.NoError(t, (&WhileOnChargeSystem{}).Update(world))
+			require.NoError(t, (&LightDrainSystem{}).Update(world))
 			assert.Equal(t, tt.want, world.Components.Charge.Get(lantern).Current)
 		})
 	}
+}
+
+func TestLightDrainSystem_キューブの残量は減らない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 3, Y: 3})
+	require.NoError(t, err)
+	world.Components.Charge.Get(cube).Current = 100
+
+	require.NoError(t, (&LightDrainSystem{}).Update(world))
+	assert.Equal(t, 100, world.Components.Charge.Get(cube).Current)
 }

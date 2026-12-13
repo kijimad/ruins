@@ -108,14 +108,15 @@ func cubeInfoItems(world w.World, cube ecs.Entity) []statusItemData {
 	}
 	lo, hi := query.BodyBounds(world, cube)
 	weight := query.CubeWeight(world, cube)
+	tank, _ := query.CubeFuelTank(world, cube)
 	return []statusItemData{
 		{Label: query.T(world, "Body size"), Value: fmt.Sprintf("%dx%d", hi.X-lo.X+1, hi.Y-lo.Y+1)},
 		{Label: query.T(world, "Total weight"), Value: weight.KgString()},
-		{Label: query.T(world, "Fuel"), Value: cubeFuelText(*world.Components.Charge.Get(cube))},
+		{Label: query.T(world, "Fuel"), Value: cubeFuelText(tank)},
 	}
 }
 
 // cubeFuelText はキューブの燃料ポイントを現在値と上限で整形する。
-func cubeFuelText(charge gc.Charge) string {
-	return fmt.Sprintf("%s / %d", consts.Heat(charge.Current).String(), charge.Max)
+func cubeFuelText(tank gc.Pool[consts.Heat]) string {
+	return fmt.Sprintf("%s / %d", tank.Current.String(), tank.Max)
 }

@@ -15,7 +15,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// igniteChargeCost は着火で火種の残量が減る量。30分ぶん
+// igniteChargeCost は着火で火種の残量が減る量。火を点ける手間を残量で払う
 const igniteChargeCost = 30
 
 var (

@@ -58,8 +58,8 @@ func InitializeSystems(world w.World) (map[string]w.Updater, map[string]w.Render
 	fireSystem := &FireSystem{}
 	updaters[fireSystem.String()] = fireSystem
 
-	whileOnChargeSystem := &WhileOnChargeSystem{}
-	updaters[whileOnChargeSystem.String()] = whileOnChargeSystem
+	lightDrainSystem := &LightDrainSystem{}
+	updaters[lightDrainSystem.String()] = lightDrainSystem
 
 	facilityFuelSystem := &FacilityFuelSystem{}
 	updaters[facilityFuelSystem.String()] = facilityFuelSystem

@@ -254,7 +254,7 @@ func applyAttackDamage(actor, target ecs.Entity, world w.World, weapon ecs.Entit
 		return fmt.Errorf("attack must not be nil")
 	}
 	// 減らす量は殴る前の対象で決め、武器は最後に減らす。先に消すと、壊したときの産出が武器の道具の値を読めない
-	if query.ChargeTriggerOf(world, weapon) == query.ChargeTriggerOnUse {
+	if weapon != gc.InvalidEntity && world.Components.Charge.Has(weapon) {
 		defer gameaction.ConsumeCharge(world, weapon, attackChargeCost(world, weapon, target))
 	}
 

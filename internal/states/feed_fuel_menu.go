@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/inputmapper"
@@ -63,7 +62,8 @@ func FireFuelSink(fire ecs.Entity) FuelSink {
 func CubeFuelSink(cube ecs.Entity) FuelSink {
 	return FuelSink{
 		title: func(world w.World) string {
-			return query.T(world, "Fuel %s", cubeFuelText(*world.Components.Charge.Get(cube)))
+			tank, _ := query.CubeFuelTank(world, cube)
+			return query.T(world, "Fuel %s", cubeFuelText(tank))
 		},
 		accepts: query.IsCombustible,
 		gain: func(world w.World, fuel ecs.Entity) string {
@@ -81,6 +81,7 @@ func CubeFuelSink(cube ecs.Entity) FuelSink {
 }
 
 // LightFuelSink は満たせる灯りをくべ先にする。燃料の残量を移すので、1つで満タンになるとは限らない。満タンになったらメニューを閉じる。
+// 増える量は灯りの上限に対する割合で表す。
 // メニューを開いている間はターンが進まず灯りが消えないので、灯りの生存は確かめない
 func LightFuelSink(world w.World, light ecs.Entity) FuelSink {
 	want, refillable := query.AcceptedFuelOf(world, light)
@@ -92,7 +93,7 @@ func LightFuelSink(world w.World, light ecs.Entity) FuelSink {
 			return refillable && query.FuelKindMatches(world, want, fuel) && world.Components.Charge.Get(fuel).Current > 0
 		},
 		gain: func(world w.World, fuel ecs.Entity) string {
-			return consts.Minutes(query.TransferableCharge(world, fuel, light)).Turns().String()
+			return fmt.Sprintf("+%d%%", query.TransferablePercent(world, fuel, light))
 		},
 		feed: func(world w.World, fuel ecs.Entity) error {
 			_, err := gameaction.TransferCharge(world, fuel, light)
@@ -111,7 +112,8 @@ func LightFuelSink(world w.World, light ecs.Entity) FuelSink {
 	}
 }
 
-// LightDrainSink は灯りの残量を抜いて入れる、同じ種別の満タンでない燃料を並べる。灯りが0になるか、抜く先が無くなったらメニューを閉じる
+// LightDrainSink は灯りの残量を抜いて入れる、同じ種別の満タンでない燃料を並べる。灯りが0になるか、抜く先が無くなったらメニューを閉じる。
+// 増える量は入れ物の上限に対する割合で表す
 func LightDrainSink(world w.World, light ecs.Entity) FuelSink {
 	want, refillable := query.AcceptedFuelOf(world, light)
 	var sink FuelSink
@@ -127,7 +129,7 @@ func LightDrainSink(world w.World, light ecs.Entity) FuelSink {
 			return charge.Current < charge.Max
 		},
 		gain: func(world w.World, container ecs.Entity) string {
-			return consts.Minutes(query.TransferableCharge(world, light, container)).Turns().String()
+			return fmt.Sprintf("+%d%%", query.TransferablePercent(world, light, container))
 		},
 		feed: func(world w.World, container ecs.Entity) error {
 			if _, err := gameaction.TransferCharge(world, light, container); err != nil {
