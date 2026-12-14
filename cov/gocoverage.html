@@ -395,13 +395,13 @@
 				
 				<option value="file169">github.com/kijimaD/ruins/internal/mapplanner/forest_planner.go (99.3%)</option>
 				
-				<option value="file170">github.com/kijimaD/ruins/internal/mapplanner/hostile_npc_planner.go (54.1%)</option>
+				<option value="file170">github.com/kijimaD/ruins/internal/mapplanner/hostile_npc_planner.go (85.2%)</option>
 				
-				<option value="file171">github.com/kijimaD/ruins/internal/mapplanner/item_planner.go (63.6%)</option>
+				<option value="file171">github.com/kijimaD/ruins/internal/mapplanner/item_planner.go (65.5%)</option>
 				
 				<option value="file172">github.com/kijimaD/ruins/internal/mapplanner/layout.go (92.9%)</option>
 				
-				<option value="file173">github.com/kijimaD/ruins/internal/mapplanner/lib.go (90.6%)</option>
+				<option value="file173">github.com/kijimaD/ruins/internal/mapplanner/lib.go (91.4%)</option>
 				
 				<option value="file174">github.com/kijimaD/ruins/internal/mapplanner/line_corridor.go (100.0%)</option>
 				
@@ -415,7 +415,7 @@
 				
 				<option value="file179">github.com/kijimaD/ruins/internal/mapplanner/rect_room.go (100.0%)</option>
 				
-				<option value="file180">github.com/kijimaD/ruins/internal/mapplanner/resolve.go (85.7%)</option>
+				<option value="file180">github.com/kijimaD/ruins/internal/mapplanner/resolve.go (95.2%)</option>
 				
 				<option value="file181">github.com/kijimaD/ruins/internal/mapplanner/room_draw.go (100.0%)</option>
 				
@@ -21973,7 +21973,7 @@ func (n *HostileNPCPlanner) PlanMeta(planData *MetaPlan) error {
 
         <span class="cov8" title="1">entries, err := resolveEnemyEntries(planData.RawMaster, n.plannerType.EnemyTableName, int(n.plannerType.Danger))
         if err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov8" title="1">return err
 </span>        }
         <span class="cov8" title="1">if len(entries) == 0 </span>{
                 <span class="cov8" title="1">return nil
@@ -21990,7 +21990,7 @@ func (n *HostileNPCPlanner) PlanMeta(planData *MetaPlan) error {
 </span>        }
 
         // 部屋がない場合はフォールバック
-        <span class="cov0" title="0">return n.planWithRandomPosition(planData, entries, total)</span>
+        <span class="cov8" title="1">return n.planWithRandomPosition(planData, entries, total)</span>
 }
 
 // planWithRoomCluster は部屋を選び、同種の敵をクラスタとしてまとめて配置する
@@ -22018,7 +22018,7 @@ func (n *HostileNPCPlanner) planWithRoomCluster(planData *MetaPlan, entries []Sp
                 <span class="cov8" title="1">packSize := entry.PackSize(planData.RNG)
                 remaining := total - placed
                 if packSize &gt; remaining </span>{
-                        <span class="cov0" title="0">packSize = remaining
+                        <span class="cov8" title="1">packSize = remaining
 </span>                }
 
                 // パックの最初の1体を部屋内でランダムに配置する
@@ -22036,12 +22036,12 @@ func (n *HostileNPCPlanner) planWithRoomCluster(planData *MetaPlan, entries []Sp
 </span>
                 // 残りのパックメンバーはアンカーの近くに配置する
                 <span class="cov8" title="1">for i := 1; i &lt; packSize; i++ </span>{
-                        <span class="cov0" title="0">tx, ty, nearErr := findPosition(planData, n.world, nearSelector(anchorX, anchorY, clusterRadius, room, maxRoomAttempts))
+                        <span class="cov8" title="1">tx, ty, nearErr := findPosition(planData, n.world, nearSelector(anchorX, anchorY, clusterRadius, room, maxRoomAttempts))
                         if nearErr != nil </span>{
                                 <span class="cov0" title="0">failCount++
                                 break</span>
                         }
-                        <span class="cov0" title="0">planData.NPCs = append(planData.NPCs, NPCSpec{
+                        <span class="cov8" title="1">planData.NPCs = append(planData.NPCs, NPCSpec{
                                 Coord: consts.Coord[consts.Tile]{X: tx, Y: ty},
                                 Name:  entry.Name,
                         })
@@ -22058,28 +22058,28 @@ func (n *HostileNPCPlanner) planWithRoomCluster(planData *MetaPlan, entries []Sp
 
 // planWithRandomPosition は部屋がない場合のフォールバック。マップ全体からランダムに配置する
 func (n *HostileNPCPlanner) planWithRandomPosition(planData *MetaPlan, entries []SpawnEntry, total int) error {
-        <span class="cov0" title="0">selector := onMapSelector(maxHostileNPCFailCount)
+        <span class="cov8" title="1">selector := onMapSelector(maxHostileNPCFailCount)
         placed := 0
 </span>
-        <span class="cov0" title="0">for placed &lt; total </span>{
-                <span class="cov0" title="0">entry, ok := selectSpawnEntry(entries, planData.RNG)
+        <span class="cov8" title="1">for placed &lt; total </span>{
+                <span class="cov8" title="1">entry, ok := selectSpawnEntry(entries, planData.RNG)
                 if !ok </span>{
-                        <span class="cov0" title="0">break</span>
+                        <span class="cov8" title="1">break</span>
                 }
 
-                <span class="cov0" title="0">tx, ty, posErr := findPosition(planData, n.world, selector)
+                <span class="cov8" title="1">tx, ty, posErr := findPosition(planData, n.world, selector)
                 if posErr != nil </span>{
                         <span class="cov0" title="0">log.Printf("HostileNPCPlanner: reached max attempts placing hostile NPCs. placed: %d/%d", placed, total)
                         break</span>
                 }
 
-                <span class="cov0" title="0">planData.NPCs = append(planData.NPCs, NPCSpec{
+                <span class="cov8" title="1">planData.NPCs = append(planData.NPCs, NPCSpec{
                         Coord: consts.Coord[consts.Tile]{X: tx, Y: ty},
                         Name:  entry.Name,
                 })
                 placed++</span>
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 </pre>
 		
@@ -22136,7 +22136,7 @@ func NewItemPlanner(world w.World, plannerType PlannerType) *ItemPlanner {
 func (i *ItemPlanner) PlanMeta(planData *MetaPlan) error {
         <span class="cov8" title="1">sources, err := resolveItemSources(planData.RawMaster, i.plannerType.ItemTableName, int(i.plannerType.Danger))
         if err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov8" title="1">return err
 </span>        }
         <span class="cov8" title="1">if len(sources) == 0 </span>{
                 <span class="cov8" title="1">return nil
@@ -22793,7 +22793,7 @@ func NewRandomPlanner(raws rawschema.Raws, width consts.Tile, height consts.Tile
 func selectSpawnEntry(entries []SpawnEntry, rng *rand.Rand) (SpawnEntry, bool) {
         <span class="cov8" title="1">i, ok := consts.Pick(rng, entries, func(e SpawnEntry) float64 </span>{ <span class="cov8" title="1">return e.Weight }</span>)
         <span class="cov8" title="1">if !ok </span>{
-                <span class="cov0" title="0">return SpawnEntry{}, false
+                <span class="cov8" title="1">return SpawnEntry{}, false
 </span>        }
         <span class="cov8" title="1">return entries[i], true</span>
 }
@@ -23587,7 +23587,7 @@ func resolveEnemyEntries(rawMaster *rawschema.Raws, tableName string, danger int
 </span>        }
         <span class="cov8" title="1">enemyTable, err := raw.GetEnemyTable(*rawMaster, tableName)
         if err != nil </span>{
-                <span class="cov0" title="0">return nil, fmt.Errorf("enemy table not found: %s: %w", tableName, err)
+                <span class="cov8" title="1">return nil, fmt.Errorf("enemy table not found: %s: %w", tableName, err)
 </span>        }
         <span class="cov8" title="1">result := make([]SpawnEntry, 0, len(enemyTable.Entries))
         for _, entry := range raw.EnemyEntriesAt(enemyTable, danger) </span>{
@@ -23615,7 +23615,7 @@ func resolveItemSources(rawMaster *rawschema.Raws, tableName string, danger int)
 </span>        }
         <span class="cov8" title="1">itemTable, err := raw.GetItemTable(*rawMaster, tableName)
         if err != nil </span>{
-                <span class="cov0" title="0">return nil, fmt.Errorf("item table not found: %s: %w", tableName, err)
+                <span class="cov8" title="1">return nil, fmt.Errorf("item table not found: %s: %w", tableName, err)
 </span>        }
         <span class="cov8" title="1">result := make([]itemGroupRef, 0, len(itemTable.Entries))
         for _, entry := range raw.ItemEntriesAt(itemTable, danger) </span>{
