@@ -3,6 +3,9 @@ package mapplanner
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
@@ -239,6 +242,166 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 			assert.LessOrEqual(t, len(species), 1, "部屋(%d,%d)-(%d,%d)内に異種の敵が混在している", room.Min.X, room.Min.Y, room.Max.X, room.Max.Y)
 		}
 	})
+
+	t.Run("敵テーブルが存在しなければテーブル未検出のエラーを返す", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		plannerType := PlannerType{
+			Name:           "test_missing_table",
+			EnemyTableName: "no_such_table",
+			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 4},
+			Danger:         1,
+		}
+
+		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
+		require.NoError(t, err)
+		chain.PlanData.RawMaster = CreateTestRawMaster()
+		require.NoError(t, chain.Plan())
+
+		planner := NewHostileNPCPlanner(world, plannerType)
+		err = planner.PlanMeta(&chain.PlanData)
+
+		var notFound raw.KeyNotFoundError
+		require.ErrorAs(t, err, &notFound)
+		assert.Equal(t, raw.KeyNotFoundError{Key: "no_such_table", Collection: "EnemyTables"}, notFound)
+	})
+
+	t.Run("危険度がどのエントリの範囲にも入らなければ配置しない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		// 「通常」テーブルの全エントリのMaxDangerは最大50なので、危険度100ではどれも対象にならない
+		plannerType := PlannerType{
+			Name:           "test_danger_out_of_range",
+			EnemyTableName: "normal",
+			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 4},
+			Danger:         100,
+		}
+
+		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
+		require.NoError(t, err)
+		chain.PlanData.RawMaster = CreateTestRawMaster()
+		require.NoError(t, chain.Plan())
+
+		planner := NewHostileNPCPlanner(world, plannerType)
+		err = planner.PlanMeta(&chain.PlanData)
+
+		require.NoError(t, err)
+		assert.Empty(t, chain.PlanData.NPCs)
+	})
+
+	t.Run("部屋が無ければマップ全体からランダムに配置する", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		plannerType := PlannerType{
+			Name:           "test_no_rooms",
+			EnemyTableName: "normal",
+			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 1},
+			Danger:         1,
+		}
+
+		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
+		require.NoError(t, err)
+		chain.PlanData.RawMaster = CreateTestRawMaster()
+		require.NoError(t, chain.Plan())
+		require.NotEmpty(t, chain.PlanData.Rooms, "フォールバック確認のため部屋を手で除く前提を確かめる")
+		chain.PlanData.Rooms = nil
+
+		planner := NewHostileNPCPlanner(world, plannerType)
+		err = planner.PlanMeta(&chain.PlanData)
+
+		require.NoError(t, err)
+		require.Len(t, chain.PlanData.NPCs, 5, "部屋が無くても要求数をすべてマップ全体から配置する")
+		coords := map[consts.Coord[consts.Tile]]bool{}
+		for _, npc := range chain.PlanData.NPCs {
+			tile := chain.PlanData.Tiles[chain.PlanData.Level.CoordToIndex(npc.Coord)]
+			assert.NotNil(t, tile.Passable, "NPC(%d,%d)が通れないタイルにある", npc.X, npc.Y)
+			coords[npc.Coord] = true
+		}
+		assert.Len(t, coords, 5, "NPC同士が同じタイルに重ならない")
+	})
+
+	t.Run("パックサイズが複数ならクラスタメンバーをまとめて配置する", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		raws := CreateTestRawMaster()
+		packEntries := append(*raws.EnemyTables, rawschema.EnemyTable{
+			Id:   "pack_test",
+			Name: "pack_test",
+			Entries: []rawschema.EnemyTableEntry{
+				// "3d1" は1面ダイス3個の和、常に3固定で群れ3体を表す
+				{Id: "slime", Weight: 1.0, MinDanger: 1, MaxDanger: 10, Pack: "3d1"},
+			},
+		})
+		raws.EnemyTables = &packEntries
+
+		plannerType := PlannerType{
+			Name:           "test_pack_cluster",
+			EnemyTableName: "pack_test",
+			EnemyCount:     rawschema.RandInt{Base: 3, Spread: 1},
+			Danger:         1,
+		}
+
+		chain, err := newLayoutChain(*raws, "big_room", 40, 40, 12345)
+		require.NoError(t, err)
+		chain.PlanData.RawMaster = raws
+		require.NoError(t, chain.Plan())
+		require.NotEmpty(t, chain.PlanData.Rooms)
+
+		planner := NewHostileNPCPlanner(world, plannerType)
+		err = planner.PlanMeta(&chain.PlanData)
+
+		require.NoError(t, err)
+		require.Len(t, chain.PlanData.NPCs, 3, "群れ3体がすべて配置される")
+		for _, npc := range chain.PlanData.NPCs {
+			assert.Equal(t, "slime", npc.Name)
+		}
+		// 最初の1体をアンカーとし、残りがnearSelectorの探索範囲であるclusterRadius以内に収まることを確かめる。
+		// パック内ループを消して外側ループだけで1体ずつ置いても件数とNameは変わらないため、この確認が必要
+		anchor := chain.PlanData.NPCs[0]
+		ext := consts.Coord[consts.Tile]{X: clusterRadius, Y: clusterRadius}
+		for _, npc := range chain.PlanData.NPCs[1:] {
+			assert.True(t, geometry.WithinRect(npc.Coord, anchor.Coord, ext), "NPC(%d,%d)がクラスタ半径内に収まる", npc.X, npc.Y)
+		}
+	})
+
+	t.Run("パックサイズが残り数を上回れば残り数に切り詰める", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		raws := CreateTestRawMaster()
+		packEntries := append(*raws.EnemyTables, rawschema.EnemyTable{
+			Id:   "pack_test_over",
+			Name: "pack_test_over",
+			Entries: []rawschema.EnemyTableEntry{
+				// 群れ3体だが残り数が2なので、2体で打ち切られる
+				{Id: "slime", Weight: 1.0, MinDanger: 1, MaxDanger: 10, Pack: "3d1"},
+			},
+		})
+		raws.EnemyTables = &packEntries
+
+		plannerType := PlannerType{
+			Name:           "test_pack_clamp",
+			EnemyTableName: "pack_test_over",
+			EnemyCount:     rawschema.RandInt{Base: 2, Spread: 1},
+			Danger:         1,
+		}
+
+		chain, err := newLayoutChain(*raws, "big_room", 40, 40, 12345)
+		require.NoError(t, err)
+		chain.PlanData.RawMaster = raws
+		require.NoError(t, chain.Plan())
+		require.NotEmpty(t, chain.PlanData.Rooms)
+
+		planner := NewHostileNPCPlanner(world, plannerType)
+		err = planner.PlanMeta(&chain.PlanData)
+
+		require.NoError(t, err)
+		require.Len(t, chain.PlanData.NPCs, 2, "要求数2に切り詰められる")
+	})
 }
 
 func TestHostileNPCPlanner_表があり数が無ければエラー(t *testing.T) {
@@ -251,4 +414,21 @@ func TestHostileNPCPlanner_表があり数が無ければエラー(t *testing.T)
 
 	planner := NewHostileNPCPlanner(world, PlannerType{Name: "test", EnemyTableName: "normal", Danger: 1})
 	require.ErrorIs(t, planner.PlanMeta(&chain.PlanData), ErrFloorCountUnset)
+}
+
+func TestHostileNPCPlanner_planWithRandomPosition_重みが全て0なら配置せず終える(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
+	require.NoError(t, err)
+	chain.PlanData.RawMaster = CreateTestRawMaster()
+	require.NoError(t, chain.Plan())
+
+	planner := NewHostileNPCPlanner(world, PlannerType{Name: "test", EnemyTableName: "normal", Danger: 1})
+	entries := []SpawnEntry{{Name: "slime", Weight: 0}}
+
+	require.NoError(t, planner.planWithRandomPosition(&chain.PlanData, entries, 5))
+
+	assert.Empty(t, chain.PlanData.NPCs, "重み0のエントリしか無ければ抽選できず配置しない")
 }
