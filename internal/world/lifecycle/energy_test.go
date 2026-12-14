@@ -38,13 +38,15 @@ func TestAddFuel_炉とキューブは燃やせる物の熱量を受ける(t *te
 	assert.False(t, world.Components.Switch.Get(hearth).On, "入れても点かない")
 }
 
+// 灯りを持たないキューブへくべ、くべ先でなく燃えた松明の側が視界の写し直しを要求するのを確かめる
 func TestAddFuel_点いた松明をくべると持ち主と視界に写し直させる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	hearth, err := lifecycle.SpawnProp(world, "brazier", 6, 5)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
+	world.Components.EnergyStore.Get(cube).Amount = 0
 	torch, err := lifecycle.SpawnBackpackItem(world, "torch", 1)
 	require.NoError(t, err)
 	world.Components.Switch.Get(torch).On = true
@@ -52,7 +54,7 @@ func TestAddFuel_点いた松明をくべると持ち主と視界に写し直さ
 	query.GetVisionState(world).ConsumePendingUpdate()
 
 	assert.Equal(t, []bool{true, false, true, true}, []bool{
-		lifecycle.AddFuel(world, hearth, torch),
+		lifecycle.AddFuel(world, cube, torch),
 		world.ECS.Alive(torch),
 		world.Components.StatsChanged.Has(player),
 		query.GetVisionState(world).ConsumePendingUpdate(),

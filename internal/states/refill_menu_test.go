@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -84,7 +83,7 @@ func TestStoreFillSink_燃料の残りが足りなければ満タンにならず
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(oil).Amount = gc.EnergyAmount(400)
 	sink := StoreFillSink(world, lantern)
-	assert.Equal(t, (400 * consts.Minute).String(), sink.gain(world, oil), "増える量は燃料の残り")
+	assert.Equal(t, "400", sink.gain(world, oil), "増える量は燃料の残り")
 
 	require.NoError(t, sink.feed(world, oil))
 	assert.Equal(t, gc.EnergyAmount(400), world.Components.EnergyStore.Get(lantern).Amount)
@@ -121,7 +120,7 @@ func TestStoreFillSink_満タンなら燃料を使わずログだけ出す(t *te
 	oil, err := lifecycle.SpawnBackpackItem(world, "lamp_oil", 1)
 	require.NoError(t, err)
 	sink := StoreFillSink(world, lantern)
-	assert.Equal(t, consts.Turn(0).String(), sink.gain(world, oil), "満タンなら増える量は0")
+	assert.Equal(t, "0", sink.gain(world, oil), "満タンなら増える量は0")
 
 	require.NoError(t, sink.feed(world, oil))
 	assert.True(t, world.ECS.Alive(oil), "燃料は使わない")
@@ -140,7 +139,7 @@ func TestStoreDrainSink_空の燃料へ抜いてログを出し灯りが0にな�
 	world.Components.EnergyStore.Get(oil).Amount = gc.EnergyAmount(0)
 	sink := StoreDrainSink(world, lantern)
 	require.True(t, sink.accepts(world, oil))
-	assert.Equal(t, (600 * consts.Minute).String(), sink.gain(world, oil), "抜ける量は灯りの残量")
+	assert.Equal(t, "600", sink.gain(world, oil), "抜ける量は灯りの残量")
 
 	require.NoError(t, sink.feed(world, oil))
 
