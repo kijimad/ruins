@@ -86,11 +86,12 @@ func SyncLight(world w.World, entity ecs.Entity) {
 	query.GetVisionState(world).RequestUpdate()
 }
 
-// burnFuel は燃やした item を片付ける。ためるだけの入れ物は中身だけが燃え、空で残る。ほかの物は消える
+// burnFuel は燃やした item を片付ける。ためるだけの入れ物は中身だけが燃え、空で残る。ほかの物は消え、灯りなら持ち主と視界に写し直させる
 func burnFuel(world w.World, item ecs.Entity) {
 	if query.IsEnergyContainer(world, item) {
 		world.Components.EnergyStore.Get(item).Amount = 0
 		return
 	}
+	SyncLight(world, item)
 	RemoveItem(world, item)
 }

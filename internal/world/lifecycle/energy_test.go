@@ -38,6 +38,27 @@ func TestAddFuel_炉とキューブは燃やせる物の熱量を受ける(t *te
 	assert.False(t, world.Components.Switch.Get(hearth).On, "入れても点かない")
 }
 
+func TestAddFuel_点いた松明をくべると持ち主と視界に写し直させる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	hearth, err := lifecycle.SpawnProp(world, "brazier", 6, 5)
+	require.NoError(t, err)
+	torch, err := lifecycle.SpawnBackpackItem(world, "torch", 1)
+	require.NoError(t, err)
+	world.Components.Switch.Get(torch).On = true
+	world.Components.StatsChanged.Remove(player)
+	query.GetVisionState(world).ConsumePendingUpdate()
+
+	assert.Equal(t, []bool{true, false, true, true}, []bool{
+		lifecycle.AddFuel(world, hearth, torch),
+		world.ECS.Alive(torch),
+		world.Components.StatsChanged.Has(player),
+		query.GetVisionState(world).ConsumePendingUpdate(),
+	})
+}
+
 func TestAddFuel_上限まで満ちたキューブには入れない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

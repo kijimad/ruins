@@ -67,15 +67,30 @@ func GetInteractionActions(world w.World) []InteractionAction {
 	return appendEnergyActions(world, gridElement, actions)
 }
 
+// energyActionKey はマスと束のキーの組。同じマスに積んだ同じ物の行を1つにまとめる
+type energyActionKey struct {
+	coord consts.Coord[consts.Tile]
+	stack query.StackKey
+}
+
 // appendEnergyActions は足元と隣のマスに置いてある物へ、点け消しと入れるアクションを足す。
-// スイッチを持つ物は点けるか消すかを、置物とキューブがためる物は入れるを出す。床に落ちた物へは入れず、拾って補充メニューから入れる
+// スイッチを持つ物は点けるか消すかを、置物とキューブがためる物は入れるを出す。床に落ちた物へは入れず、拾って補充メニューから入れる。
+// 同じマスに積んだ同じ物は、先に見つけた1つだけを出す
 func appendEnergyActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
+	seen := map[energyActionKey]bool{}
 	q := query.ActiveFilter1[gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		e := q.Entity()
 		grid := world.Components.GridElement.Get(e)
 		if geometry.ChebyshevDistance(playerGrid.Coord, grid.Coord) > 1 {
 			continue
+		}
+		if stack, ok := query.StackKeyOf(world, e); ok {
+			key := energyActionKey{coord: grid.Coord, stack: stack}
+			if seen[key] {
+				continue
+			}
+			seen[key] = true
 		}
 		dirLabel := query.T(world, activity.GetDirectionLabel(playerGrid, grid))
 		if world.Components.Switch.Has(e) {

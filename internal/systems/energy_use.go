@@ -46,10 +46,8 @@ func (sys *EnergyUseSystem) Update(world w.World) error {
 	slices.SortFunc(on, func(a, b ecs.Entity) int { return cmp.Compare(a.ID(), b.ID()) })
 	used := make([]energyUse, 0, len(on))
 	for _, consumer := range on {
-		if !world.Components.GridElement.Has(consumer) {
-			if _, carried := query.Carrier(world, consumer); !carried {
-				continue
-			}
+		if !query.IsPlacedOrCarried(world, consumer) {
+			continue
 		}
 		source, ok := query.EnergySourceOf(world, consumer)
 		if !ok {

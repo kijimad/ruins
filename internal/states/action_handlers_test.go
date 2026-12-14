@@ -513,6 +513,17 @@ func TestGetInteractionActions_点け消しと入れる(t *testing.T) {
 		assert.Equal(t, []action{{gc.InteractionToggle, lantern}}, kinds(GetInteractionActions(world)))
 	})
 
+	t.Run("同じマスに積んだ同じ物は1行にまとめ、点けた物と消えた物は分ける", func(t *testing.T) {
+		t.Parallel()
+		world := setup(t)
+		torch, err := lifecycle.SpawnFieldItem(world, "torch", 6, 5, 3)
+		require.NoError(t, err)
+		assert.Len(t, kinds(GetInteractionActions(world)), 1)
+
+		world.Components.Switch.Get(torch).On = true
+		assert.Len(t, kinds(GetInteractionActions(world)), 2)
+	})
+
 	t.Run("キューブには入れるが出る", func(t *testing.T) {
 		t.Parallel()
 		world := setup(t)

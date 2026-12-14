@@ -25,6 +25,11 @@ func IsWorking(world w.World, entity ecs.Entity) bool {
 			return false
 		}
 	}
+	return IsPlacedOrCarried(world, entity)
+}
+
+// IsPlacedOrCarried は entity がマスに置いてあるか、持たれているかを返す。収納の中の物は偽
+func IsPlacedOrCarried(world w.World, entity ecs.Entity) bool {
 	if world.Components.GridElement.Has(entity) {
 		return true
 	}
