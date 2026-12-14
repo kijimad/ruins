@@ -198,3 +198,40 @@ func TestNestFacility_入口は1つでスポナーと報酬を奥で守る(t *te
 	}
 	assert.Equal(t, map[bool]int{true: 1, false: 1}, doorways, "縄張りに入る報酬の小部屋の出入口は左右に1つずつ")
 }
+
+// TestIsWastelandChunk_帯が無ければfalse は、現ステージが帯データを持たない間は
+// 荒れ地判定を試みないことを固定する。
+func TestIsWastelandChunk_帯が無ければfalse(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	assert.False(t, IsWastelandChunk(world, 0, 0))
+}
+
+// TestIsWastelandChunk_chunkTypeAtの荒れ地判定と一致する は、帯のNorthIndexを踏まえた絶対チャンク座標への
+// 変換後、chunkTypeAtを直接呼んだ荒れ地判定と常に一致することを固定する。
+func TestIsWastelandChunk_chunkTypeAtの荒れ地判定と一致する(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	sb := query.EnsureSeamlessBand(world)
+	sb.RunSeed = 12345
+	sb.Cols = 7
+	sb.NorthIndex = 3
+
+	raws := world.Resources.RawMaster
+	var sawWasteland, sawOther bool
+	for row := consts.Chunk(-80); row < 10; row++ {
+		for col := range sb.Cols {
+			c := consts.Coord[consts.Chunk]{X: col, Y: row - sb.NorthIndex}
+			want := chunkTypeAt(raws, sb.RunSeed, c, sb.Cols, 0) == chunkWasteland
+			if want {
+				sawWasteland = true
+			} else {
+				sawOther = true
+			}
+			assert.Equal(t, want, IsWastelandChunk(world, col, row), "col=%d row=%d", col, row)
+		}
+	}
+	require.True(t, sawWasteland, "荒れ地のチャンクがある")
+	require.True(t, sawOther, "荒れ地以外のチャンクもある")
+}

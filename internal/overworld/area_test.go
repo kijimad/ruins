@@ -4,8 +4,11 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -50,4 +53,44 @@ func TestAreaAt_区域だけが区域ごとのキーを持つ(t *testing.T) {
 	require.Positive(t, urban, "区域のチャンクがある")
 	require.Positive(t, wasteland, "荒れ地のチャンクがある")
 	assert.Equal(t, 1, crash, "墜落現場は開始チャンクの1つだけ")
+}
+
+// TestPlayerArea_オーバーワールド以外ならfalse は、現ステージが帯データを持たない間は
+// マクロ地図のスプラッシュ判定を走らせないことを固定する。
+func TestPlayerArea_オーバーワールド以外ならfalse(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	_, ok := PlayerArea(world)
+	assert.False(t, ok)
+}
+
+// TestPlayerArea_帯はあってもプレイヤーや寸法が無ければfalse は、帯データはあっても
+// プレイヤーが居ないか帯の寸法が未確定の間は区域を引けないことを固定する。
+func TestPlayerArea_帯はあってもプレイヤーや寸法が無ければfalse(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	query.EnsureSeamlessBand(world)
+
+	_, ok := PlayerArea(world)
+	assert.False(t, ok, "ChunkWが未確定でプレイヤーも居ない")
+}
+
+// TestPlayerArea_プレイヤーの帯ローカル座標から区域を返す は、帯が確定した後は
+// プレイヤーの帯ローカル座標をチャンク座標に変換して AreaAt を直接呼んだ場合と同じ区域を返すことを固定する。
+func TestPlayerArea_プレイヤーの帯ローカル座標から区域を返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	require.NoError(t, NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 99}).Start(world))
+
+	sb := query.GetSeamlessBand(world)
+	require.NotNil(t, sb)
+	tile, ok := query.PlayerBandTile(world)
+	require.True(t, ok)
+	wantCoord := consts.Coord[consts.Chunk]{X: consts.Chunk(int(tile.X) / int(sb.ChunkW)), Y: sb.AbsChunkRow(tile.Y)}
+	want := AreaAt(world.Resources.RawMaster, sb.RunSeed, wantCoord, sb.Cols, sb.SpawnChunkY())
+
+	got, ok := PlayerArea(world)
+	require.True(t, ok)
+	assert.Equal(t, want, got)
 }
