@@ -65,15 +65,27 @@ func TestPlayerArea_オーバーワールド以外ならfalse(t *testing.T) {
 	assert.False(t, ok)
 }
 
-// TestPlayerArea_帯はあってもプレイヤーや寸法が無ければfalse は、帯データはあっても
-// プレイヤーが居ないか帯の寸法が未確定の間は区域を引けないことを固定する。
-func TestPlayerArea_帯はあってもプレイヤーや寸法が無ければfalse(t *testing.T) {
+// TestPlayerArea_帯はあってもプレイヤーが居なければfalse は、帯データはあっても
+// プレイヤーが居ない間は区域を引けないことを固定する。
+func TestPlayerArea_帯はあってもプレイヤーが居なければfalse(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	query.EnsureSeamlessBand(world)
 
 	_, ok := PlayerArea(world)
-	assert.False(t, ok, "ChunkWが未確定でプレイヤーも居ない")
+	assert.False(t, ok, "プレイヤーが居ない")
+}
+
+// TestPlayerArea_プレイヤーが居てもChunkWが未確定ならfalse は、ゼロ除算を防ぐガードが
+// 効いていることを固定する。ガードが外れると ChunkW==0 での除算で panic する。
+func TestPlayerArea_プレイヤーが居てもChunkWが未確定ならfalse(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	require.NoError(t, NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 99}).Start(world))
+	query.GetSeamlessBand(world).ChunkW = 0
+
+	_, ok := PlayerArea(world)
+	assert.False(t, ok, "ChunkWが未確定")
 }
 
 // TestPlayerArea_プレイヤーの帯ローカル座標から区域を返す は、帯が確定した後は
