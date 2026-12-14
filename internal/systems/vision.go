@@ -288,7 +288,7 @@ func isTileVisibleByRaycast(player, target consts.Coord[consts.WorldPixel], bloc
 	return bresenhamLineOfSight(playerTileX, playerTileY, targetTileX, targetTileY, blockIndex)
 }
 
-// bresenhamLineOfSight はブレゼンハムアルゴリズムを使用したタイルベース視線判定
+// bresenhamLineOfSight はブレゼンハムアルゴリズムを使用したタイルベース視線判定。起点と終点のタイルは遮らない
 func bresenhamLineOfSight(x0, y0, x1, y1 int, blockIndex map[gc.GridElement]bool) bool {
 	dx := geometry.Abs(x1 - x0)
 	dy := geometry.Abs(y1 - y0)
@@ -314,8 +314,7 @@ func bresenhamLineOfSight(x0, y0, x1, y1 int, blockIndex map[gc.GridElement]bool
 			return true
 		}
 
-		// 現在のタイルが視界を遮るかチェック
-		if blockIndex[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}}] {
+		if (x != x0 || y != y0) && blockIndex[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}}] {
 			return false
 		}
 

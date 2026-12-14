@@ -339,6 +339,17 @@ func TestBresenhamLineOfSight(t *testing.T) {
 		assert.False(t, bresenhamLineOfSight(0, 0, 5, 5, blockIndex))
 	})
 
+	t.Run("起点の遮蔽物は遮蔽しない", func(t *testing.T) {
+		t.Parallel()
+		// 通れて見通せない置物の上に立つと、起点のタイルが遮蔽物として登録される
+		blockIndex := map[gc.GridElement]bool{
+			{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}}: true,
+		}
+
+		assert.True(t, bresenhamLineOfSight(0, 0, 3, 1, blockIndex))
+		assert.True(t, bresenhamLineOfSight(0, 0, -2, 0, blockIndex))
+	})
+
 	t.Run("ターゲット位置の壁は遮蔽しない", func(t *testing.T) {
 		t.Parallel()
 		// ターゲット自体が壁でも到達判定が先なので見える

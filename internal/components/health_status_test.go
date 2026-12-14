@@ -382,6 +382,20 @@ func TestHealthStatus_BloodLoss(t *testing.T) {
 		assert.Equal(t, 0, drain)
 	})
 
+	t.Run("最も血液量を下げる不調が死因を持たなければ失血を返す", func(t *testing.T) {
+		t.Parallel()
+		defs := NewConditionDefs(map[ConditionType]ConditionDef{
+			ConditionType("with_cause"):    {BloodDropPerSeverity: 25, Cause: CauseHypothermia},
+			ConditionType("without_cause"): {BloodDropPerSeverity: 30},
+		}, [BodyPartCount]BodyPartDef{}, nil)
+		hs := &HealthStatus{}
+		hs.Parts[BodyPartHead].SetCondition(HealthCondition{Type: ConditionType("with_cause"), Timer: 90, Severity: SeveritySevere})
+		hs.Parts[BodyPartWholeBody].SetCondition(HealthCondition{Type: ConditionType("without_cause"), Timer: 90, Severity: SeveritySevere})
+		drain, cause := hs.BloodLossHPDrain(defs)
+		assert.Positive(t, drain)
+		assert.Equal(t, CauseBloodLoss, cause)
+	})
+
 	t.Run("重症の低体温は凍死の死因で血液量経由に殺す", func(t *testing.T) {
 		t.Parallel()
 		hs := &HealthStatus{}
