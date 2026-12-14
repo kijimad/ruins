@@ -1137,6 +1137,11 @@ import (
 		charge!: _ @rawgen(-)
 	}
 
+	// 耐久とためた量は同じ残りとして束ねと表示に出るので、1つの行は片方だけを持つ
+	if charge != _|_ {
+		energyStore_absent: true & energyStore == _|_ @rawgen(-)
+	}
+
 	// ためる物と、働いている間に使う物
 	energyStore?:    #EnergyStore
 	energyConsumer?: #EnergyConsumer

@@ -204,6 +204,7 @@ func TestValidate_ためて使う物(t *testing.T) {
 		{name: "ためずに使う車載の設備は通る", item: item(func(it *rawschema.Item) { it.EnergyStore = nil; it.Deployable = &rawschema.Deployable{} }), want: nil},
 		{name: "ためる種別と使う種別は揃える", item: item(func(it *rawschema.Item) { it.EnergyConsumer.Kind = rawschema.EnergyKindElectric }), want: []string{"items.1.energyKind_match"}},
 		{name: "生成時の量は上限を超えない", item: item(func(it *rawschema.Item) { it.EnergyStore.Initial = &initial }), want: []string{"items.1.deployable", "items.1.energyStore.initial_le_max"}},
+		{name: "ためる物は耐久を持たない", item: item(func(it *rawschema.Item) { it.Charge = &rawschema.Charge{Max: 10} }), want: []string{"items.1.energyStore_absent"}},
 		{name: "照らす設備は使う物を持つ", item: item(func(it *rawschema.Item) {
 			it.EnergyStore, it.EnergyConsumer = nil, nil
 			it.Deployable = &rawschema.Deployable{LightSource: &rawschema.LightSource{Radius: 4, Color: rawschema.PaletteColorWhite}}

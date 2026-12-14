@@ -125,6 +125,19 @@ func TestTransferEnergy(t *testing.T) {
 	assert.True(t, world.Components.StatsChanged.Has(player), "灯りの残りが変わると持ち主に写し直させる")
 }
 
+func TestDrainEnergy(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
+	require.NoError(t, err)
+	world.Components.EnergyStore.Get(cube).Amount = 4
+
+	lifecycle.DrainEnergy(world, cube, 3)
+	first := world.Components.EnergyStore.Get(cube).Amount
+	lifecycle.DrainEnergy(world, cube, 3)
+	assert.Equal(t, []gc.EnergyAmount{1, 0}, []gc.EnergyAmount{first, world.Components.EnergyStore.Get(cube).Amount}, "足りなければ残りを全部引く")
+}
+
 func TestConsumeEnergy(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

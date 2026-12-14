@@ -15,13 +15,20 @@ import (
 )
 
 // EnergyUseSystem は分の切れ目のターンに、働いている EnergyConsumer ごとに引き先から PerMinute を引く。
-// 足りないか、引いて尽きたらスイッチを切る。止まる物がクエリの順で変わらないよう、エンティティの ID の順に引く。
+// 足りなければ残りを全部引き、引き終えてから引き先が空の物をすべて切る。キューブを分け合う設備は、
+// 先に引き終えた物も一緒に切れる。止まる物がクエリの順で変わらないよう、エンティティの ID の順に引く。
 // 退避中のステージの物は減らない
 type EnergyUseSystem struct{}
 
 // String はシステム名を返す
 func (sys *EnergyUseSystem) String() string {
 	return "EnergyUseSystem"
+}
+
+// energyUse は引いた物と、その引き先の組
+type energyUse struct {
+	consumer ecs.Entity
+	source   ecs.Entity
 }
 
 // Update は点いている物を集めてから引く。引き先のキューブを導くのに別のクエリを回すので、走査の外で引く
@@ -37,6 +44,7 @@ func (sys *EnergyUseSystem) Update(world w.World) error {
 		}
 	}
 	slices.SortFunc(on, func(a, b ecs.Entity) int { return cmp.Compare(a.ID(), b.ID()) })
+	used := make([]energyUse, 0, len(on))
 	for _, consumer := range on {
 		if !world.Components.GridElement.Has(consumer) {
 			if _, carried := query.Carrier(world, consumer); !carried {
@@ -48,15 +56,17 @@ func (sys *EnergyUseSystem) Update(world w.World) error {
 			switchOffWithLog(world, consumer, "%s went out because it is off the cube body.")
 			continue
 		}
-		if lifecycle.ConsumeEnergy(world, source, world.Components.EnergyConsumer.Get(consumer).PerMinute) &&
-			world.Components.EnergyStore.Get(source).Amount > 0 {
-			continue
+		lifecycle.DrainEnergy(world, source, world.Components.EnergyConsumer.Get(consumer).PerMinute)
+		used = append(used, energyUse{consumer: consumer, source: source})
+	}
+	for _, u := range used {
+		switch {
+		case world.Components.EnergyStore.Get(u.source).Amount > 0:
+		case u.source != u.consumer:
+			switchOffWithLog(world, u.consumer, "%s went out because the cube is out of fuel.")
+		default:
+			switchOffWithLog(world, u.consumer, "%s ran out.")
 		}
-		if source != consumer {
-			switchOffWithLog(world, consumer, "%s went out because the cube is out of fuel.")
-			continue
-		}
-		switchOffWithLog(world, consumer, "%s ran out.")
 	}
 	return nil
 }

@@ -48,6 +48,12 @@ func TransferEnergy(world w.World, from, to ecs.Entity) gc.EnergyAmount {
 	return moved
 }
 
+// DrainEnergy は store から amount を引く。足りなければ残りを全部引いて空にする
+func DrainEnergy(world w.World, store ecs.Entity, amount gc.EnergyAmount) {
+	energy := world.Components.EnergyStore.Get(store)
+	energy.Amount = max(energy.Amount-amount, 0)
+}
+
 // ConsumeEnergy は store から amount を引く。足りていれば引いて true、足りなければ何も引かず false を返す
 func ConsumeEnergy(world w.World, store ecs.Entity, amount gc.EnergyAmount) bool {
 	if amount <= 0 {

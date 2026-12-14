@@ -24,7 +24,7 @@ func TestEnergyUseSystem_車体の暖房はキューブから引く(t *testing.T
 	}{
 		{"点けている暖房は1分に3使う", true, 100, 97, true},
 		{"ちょうど足りる燃料なら使って尽きて消える", true, 3, 0, false},
-		{"足りなければ使わず消える", true, 2, 2, false},
+		{"足りなければ残りを使い切って消える", true, 2, 0, false},
 		{"消えている暖房は使わない", false, 100, 100, false},
 	}
 	for _, tt := range tests {
@@ -111,7 +111,11 @@ func TestEnergyUseSystem_収納の中の物は引かない(t *testing.T) {
 	world.Components.Switch.Get(lantern).On = true
 
 	require.NoError(t, (&EnergyUseSystem{}).Update(world))
-	assert.Equal(t, gc.EnergyAmount(1500), world.Components.EnergyStore.Get(lantern).Amount)
+	assert.Equal(t, []any{gc.EnergyAmount(1500), true, false}, []any{
+		world.Components.EnergyStore.Get(lantern).Amount,
+		query.IsSwitchedOn(world, lantern),
+		query.IsWorking(world, lantern),
+	}, "収納の中では点いたまま働かず、取り出すとまた働く")
 }
 
 func TestEnergyUseSystem_持っている灯りが尽きるとスイッチが切れて空で残る(t *testing.T) {
@@ -150,7 +154,7 @@ func TestEnergyUseSystem_炉は尽きてもスイッチが切れて残る(t *tes
 	assert.Empty(t, query.GetGameLog(world).GetHistory(), "置いてある炉が尽きてもログを出さない")
 }
 
-func TestEnergyUseSystem_足りないときはIDの若い設備から使う(t *testing.T) {
+func TestEnergyUseSystem_キューブが尽きると分け合う設備がすべて消える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -171,12 +175,15 @@ func TestEnergyUseSystem_足りないときはIDの若い設備から使う(t *t
 	world.Components.EnergyStore.Get(cube).Amount = 3
 
 	require.NoError(t, (&EnergyUseSystem{}).Update(world))
-	assert.Equal(t, []any{gc.EnergyAmount(2), true, false}, []any{
+	assert.Equal(t, []any{gc.EnergyAmount(0), false, false}, []any{
 		world.Components.EnergyStore.Get(cube).Amount,
 		query.IsSwitchedOn(world, lamp),
 		query.IsSwitchedOn(world, heater),
-	}, "作業灯が1使い、残り2ではストーブに足りない")
-	assert.Equal(t, []string{query.T(world, "%s went out because the cube is out of fuel.", "Space Heater")}, query.GetGameLog(world).GetHistory())
+	}, "作業灯が1使い、ストーブが残りの2を使い切る")
+	assert.Equal(t, []string{
+		query.T(world, "%s went out because the cube is out of fuel.", "Work Lamp"),
+		query.T(world, "%s went out because the cube is out of fuel.", "Space Heater"),
+	}, query.GetGameLog(world).GetHistory())
 }
 
 func TestEnergyUseSystem_車体から外れた設備は消して外れたとログに出す(t *testing.T) {
