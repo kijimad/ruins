@@ -147,12 +147,16 @@ func TestAddableHeat(t *testing.T) {
 	require.NoError(t, err)
 	torch, err := lifecycle.SpawnFieldItem(world, "torch", 1, 1, 1)
 	require.NoError(t, err)
-	world.Components.EnergyStore.Get(torch).Amount = 595
+	capacity, ok := query.EnergyCapacity(world, torch)
+	require.True(t, ok)
 
-	assert.Equal(t, []gc.EnergyAmount{gc.EnergyAmount(query.HeatContent(world, firewood)), 5}, []gc.EnergyAmount{
-		query.AddableHeat(world, hearth, firewood),
-		query.AddableHeat(world, torch, firewood),
-	}, "上限の無い炉には薪の熱量がそのまま、上限600の松明には空きの5だけ入る")
+	unbounded := query.AddableHeat(world, hearth, firewood)
+	world.Components.EnergyStore.Get(torch).Amount = capacity - 5
+	almostFull := query.AddableHeat(world, torch, firewood)
+	world.Components.EnergyStore.Get(torch).Amount = capacity
+	full := query.AddableHeat(world, torch, firewood)
+	assert.Equal(t, []gc.EnergyAmount{gc.EnergyAmount(query.HeatContent(world, firewood)), 5, 0}, []gc.EnergyAmount{unbounded, almostFull, full},
+		"上限の無い炉には薪の熱量がそのまま、上限のある松明には空きの分だけ入り、満タンなら0")
 }
 
 func TestTransferableEnergy(t *testing.T) {
