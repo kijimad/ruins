@@ -448,9 +448,9 @@ func TestGetSameTileManualActions(t *testing.T) {
 	})
 }
 
-// TestGetInteractionActions_点け消しと入れる は、足元と隣に置いてある物へ点け消しと入れるが出ることを確認する。
-// 点け消しはスイッチを持つ物に、入れるは置物とキューブがためる物に出す
-func TestGetInteractionActions_点け消しと入れる(t *testing.T) {
+// TestGetInteractionActions_点け消し は、足元と隣に置いてあるスイッチを持つ物へ点け消しが出ることを確認する。
+// 入れる・抜くは補充メニューが受け持つので、行動のメニューには出さない
+func TestGetInteractionActions_点け消し(t *testing.T) {
 	t.Parallel()
 
 	type action struct {
@@ -460,7 +460,7 @@ func TestGetInteractionActions_点け消しと入れる(t *testing.T) {
 	kinds := func(actions []InteractionAction) []action {
 		var got []action
 		for _, a := range actions {
-			if a.Interaction == gc.InteractionToggle || a.Interaction == gc.InteractionFeedFuel {
+			if a.Interaction == gc.InteractionToggle {
 				got = append(got, action{a.Interaction, a.Target})
 			}
 		}
@@ -475,14 +475,14 @@ func TestGetInteractionActions_点け消しと入れる(t *testing.T) {
 		return world
 	}
 
-	t.Run("隣の炉には点けると入れるが出て、点けると消すに替わる", func(t *testing.T) {
+	t.Run("隣の炉には点けるが出て、点けると消すに替わる", func(t *testing.T) {
 		t.Parallel()
 		world := setup(t)
 		hearth, err := lifecycle.SpawnProp(world, "brazier", 6, 5)
 		require.NoError(t, err)
 
 		actions := GetInteractionActions(world)
-		assert.Equal(t, []action{{gc.InteractionToggle, hearth}, {gc.InteractionFeedFuel, hearth}}, kinds(actions))
+		assert.Equal(t, []action{{gc.InteractionToggle, hearth}}, kinds(actions))
 		assert.Equal(t, query.T(world, "Switch on %s (%s)", "Brazier", query.T(world, "right")), actions[0].Label)
 
 		world.Components.Switch.Get(hearth).On = true
@@ -494,7 +494,7 @@ func TestGetInteractionActions_点け消しと入れる(t *testing.T) {
 		world := setup(t)
 		hearth, err := lifecycle.SpawnProp(world, "hearth", 5, 5)
 		require.NoError(t, err)
-		assert.Equal(t, []action{{gc.InteractionToggle, hearth}, {gc.InteractionFeedFuel, hearth}}, kinds(GetInteractionActions(world)))
+		assert.Equal(t, []action{{gc.InteractionToggle, hearth}}, kinds(GetInteractionActions(world)))
 	})
 
 	t.Run("2マス離れた物には出さない", func(t *testing.T) {
@@ -505,7 +505,7 @@ func TestGetInteractionActions_点け消しと入れる(t *testing.T) {
 		assert.Empty(t, kinds(GetInteractionActions(world)))
 	})
 
-	t.Run("床に落ちた灯りは点け消しだけ出し、入れるは補充メニューに任せる", func(t *testing.T) {
+	t.Run("床に落ちた灯りにも出す", func(t *testing.T) {
 		t.Parallel()
 		world := setup(t)
 		lantern, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 6, 5, 1)
@@ -523,14 +523,6 @@ func TestGetInteractionActions_点け消しと入れる(t *testing.T) {
 		world.Components.Switch.Get(torch).On = true
 		assert.Len(t, kinds(GetInteractionActions(world)), 2)
 	})
-
-	t.Run("キューブには入れるが出る", func(t *testing.T) {
-		t.Parallel()
-		world := setup(t)
-		cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
-		require.NoError(t, err)
-		assert.Equal(t, []action{{gc.InteractionFeedFuel, cube}}, kinds(GetInteractionActions(world)))
-	})
 }
 
 // actionKinds は InteractionAction の種別だけを取り出す
@@ -544,7 +536,7 @@ func actionKinds(actions []InteractionAction) []gc.InteractionKind {
 
 // TestGetInteractionActions_隣接のキューブはメニューだけを出す は、隣接の space メニューにキューブ
 // メニューが出て、歩き込みで発動する入れ替えは出ないことを固定する。
-func TestGetInteractionActions_隣接のキューブはメニューと入れるを出す(t *testing.T) {
+func TestGetInteractionActions_隣接のキューブはメニューだけを出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -552,7 +544,7 @@ func TestGetInteractionActions_隣接のキューブはメニューと入れる�
 	_, err = lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 6, Y: 5})
 	require.NoError(t, err)
 
-	assert.Equal(t, []gc.InteractionKind{gc.InteractionOpenCubeMenu, gc.InteractionFeedFuel}, actionKinds(GetInteractionActions(world)))
+	assert.Equal(t, []gc.InteractionKind{gc.InteractionOpenCubeMenu}, actionKinds(GetInteractionActions(world)))
 }
 
 func TestStartPickup(t *testing.T) {

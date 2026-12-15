@@ -147,7 +147,7 @@ func TestInteractionKind_ConfigConsistency(t *testing.T) {
 		InteractionPortalNext, InteractionPortalPrev, InteractionDungeonEnter,
 		InteractionDoor, InteractionTalk, InteractionItem,
 		InteractionStorage, InteractionMelee,
-		InteractionToggle, InteractionFeedFuel,
+		InteractionToggle,
 		InteractionOpenCubeMenu,
 	}
 

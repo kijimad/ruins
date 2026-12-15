@@ -249,7 +249,7 @@ func showTileInteractionMessage(world w.World, playerGrid *gc.GridElement) {
 					Markup(query.T(world, "There is a ruins entrance. Press Enter to enter.")).
 					Log()
 				logged[entity] = true
-			case gc.InteractionDoor, gc.InteractionTalk, gc.InteractionStorage, gc.InteractionMelee, gc.InteractionToggle, gc.InteractionFeedFuel,
+			case gc.InteractionDoor, gc.InteractionTalk, gc.InteractionStorage, gc.InteractionMelee, gc.InteractionToggle,
 				gc.InteractionOpenCubeMenu:
 				// 足元ログを出さない種類。default を置かず exhaustive に全種別を
 				// 明示させ、新しい InteractionKind の対応漏れを lint で検知する

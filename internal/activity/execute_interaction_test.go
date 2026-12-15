@@ -434,21 +434,3 @@ func TestExecuteInteraction_Prop(t *testing.T) {
 		require.Error(t, err)
 	})
 }
-
-// TestExecuteInteraction_FeedFuel_給油メニューを開くイベントを積む は、給油の相互作用が
-// 入れる先のためる物を載せた OpenFeedFuel リクエストを積むことを確認する。
-func TestExecuteInteraction_FeedFuel_給油メニューを開くイベントを積む(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	hearth, err := lifecycle.SpawnProp(world, "fireplace", 6, 5)
-	require.NoError(t, err)
-
-	actor := world.ECS.NewEntity()
-	res, err := ExecuteInteraction(actor, hearth, gc.InteractionFeedFuel, world)
-	require.NoError(t, err)
-	require.True(t, res.Success)
-
-	req := lifecycle.ConsumeStateChange(world)
-	require.NotNil(t, req, "給油メニューを開くリクエストが積まれる")
-	assert.Equal(t, gc.OpenFeedFuel{Store: hearth}, req.Payload, "入れる先が載る")
-}

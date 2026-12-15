@@ -6,7 +6,6 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
-	"github.com/kijimaD/ruins/internal/geometry"
 	"github.com/kijimaD/ruins/internal/i18n"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -57,18 +56,10 @@ func (tb *ToggleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.
 	if !world.Components.Switch.Has(p.Target) {
 		return errToggleNoSwitch
 	}
-	if !query.CarriedBy(world, p.Target, actor) && !withinReach(world, actor, p.Target) {
+	if !query.InReach(world, actor, p.Target) {
 		return errToggleOutOfReach
 	}
 	return nil
-}
-
-// withinReach は target が actor の足元か隣のマスに置いてあるかを返す
-func withinReach(world w.World, actor, target ecs.Entity) bool {
-	if !world.Components.GridElement.Has(actor) || !world.Components.GridElement.Has(target) {
-		return false
-	}
-	return geometry.ChebyshevDistance(world.Components.GridElement.Get(actor).Coord, world.Components.GridElement.Get(target).Coord) <= 1
 }
 
 // Start はBehaviorの実装

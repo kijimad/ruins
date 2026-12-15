@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -14,10 +15,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestRefillableItems_持っている物のうちためて使う物を満タンの物も含めて並べる(t *testing.T) {
+func TestRefillTargets_手が届くためる物のうち入れ物でない物を満タンの物も含めて並べる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	world.Components.Player.Add(world.ECS.NewEntity(), &gc.Player{})
+	player := world.ECS.NewEntity()
+	world.Components.Player.Add(player, &gc.Player{})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
 	used, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(used).Amount = 100
@@ -27,11 +30,17 @@ func TestRefillableItems_持っている物のうちためて使う物を満タ�
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnBackpackItem(world, "lamp_oil", 1)
 	require.NoError(t, err)
-	floor, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 1, 1, 1)
+	near, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 6, 5, 1)
 	require.NoError(t, err)
-	world.Components.EnergyStore.Get(floor).Amount = 100
+	_, err = lifecycle.SpawnFieldItem(world, "hand_lantern", 7, 5, 1)
+	require.NoError(t, err)
+	hearth, err := lifecycle.SpawnProp(world, "brazier", 5, 4)
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 4, Y: 6})
+	require.NoError(t, err)
 
-	assert.ElementsMatch(t, []ecs.Entity{used, full, torch}, refillableItems(world), "ためるだけの灯油と床のランタンは並べない")
+	assert.ElementsMatch(t, []ecs.Entity{used, full, torch, near, hearth, cube}, refillTargets(world),
+		"持っている物と、足元か隣の灯り・炉・キューブを並べる。入れ物の灯油と2マス先の灯りは並べない")
 }
 
 func TestStoreFillSink_油をためる物は同じ種別の入れ物からだけ入れられる(t *testing.T) {

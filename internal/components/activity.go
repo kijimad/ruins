@@ -60,8 +60,6 @@ const (
 	BehaviorShoot     BehaviorName = "Shoot"
 	BehaviorThrow     BehaviorName = "Throw"
 	BehaviorReload    BehaviorName = "Reload"
-	// BehaviorFeedFuel は置いてある物やキューブへ入れる給油メニューを開く。ExecuteInteraction が直接処理する
-	BehaviorFeedFuel BehaviorName = "FeedFuel"
 	// BehaviorSleep は疲労が抜けるまで眠り続ける。外因で中断される
 	BehaviorSleep BehaviorName = "Sleep"
 	// BehaviorDisassemble は所持品のアイテムを材質の素材に戻す

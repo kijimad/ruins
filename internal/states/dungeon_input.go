@@ -311,10 +311,6 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 			func() (es.State[w.World], error) { return &PickupMenuState{}, nil },
 			func() (es.State[w.World], error) { return NewStorageMenuState(p.StorageEntity) },
 		}}, nil
-	case gc.OpenFeedFuel:
-		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{
-			func() (es.State[w.World], error) { return NewFeedFuelMenuState(StoreFillSink(world, p.Store)) },
-		}}, nil
 	case gc.DebugJumpToDistrict:
 		if st.driver == nil || !query.IsOnOverworld(world) {
 			return es.Transition[w.World]{}, fmt.Errorf("jumping to a district requires the overworld")

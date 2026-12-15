@@ -64,21 +64,20 @@ func GetInteractionActions(world w.World) []InteractionAction {
 		}
 	}
 
-	return appendEnergyActions(world, gridElement, actions)
+	return appendToggleActions(world, gridElement, actions)
 }
 
-// energyActionKey はマスと束のキーの組。同じマスに積んだ同じ物の行を1つにまとめる
-type energyActionKey struct {
+// toggleActionKey はマスと束のキーの組。同じマスに積んだ同じ物の行を1つにまとめる
+type toggleActionKey struct {
 	coord consts.Coord[consts.Tile]
 	stack query.StackKey
 }
 
-// appendEnergyActions は足元と隣のマスに置いてある物へ、点け消しと入れるアクションを足す。
-// スイッチを持つ物は点けるか消すかを、置物とキューブがためる物は入れるを出す。床に落ちた物へは入れず、拾って補充メニューから入れる。
+// appendToggleActions は足元と隣のマスに置いてあるスイッチを持つ物へ、点けるか消すかのアクションを足す。
 // 同じマスに積んだ同じ物は、先に見つけた1つだけを出す
-func appendEnergyActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
-	seen := map[energyActionKey]bool{}
-	q := query.ActiveFilter1[gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
+func appendToggleActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
+	seen := map[toggleActionKey]bool{}
+	q := query.ActiveFilter2[gc.Switch, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		e := q.Entity()
 		grid := world.Components.GridElement.Get(e)
@@ -86,27 +85,18 @@ func appendEnergyActions(world w.World, playerGrid *gc.GridElement, actions []In
 			continue
 		}
 		if stack, ok := query.StackKeyOf(world, e); ok {
-			key := energyActionKey{coord: grid.Coord, stack: stack}
+			key := toggleActionKey{coord: grid.Coord, stack: stack}
 			if seen[key] {
 				continue
 			}
 			seen[key] = true
 		}
 		dirLabel := query.T(world, activity.GetDirectionLabel(playerGrid, grid))
-		if world.Components.Switch.Has(e) {
-			label := query.T(world, "Switch on %s (%s)", query.GetEntityName(e, world), dirLabel)
-			if query.IsSwitchedOn(world, e) {
-				label = query.T(world, "Switch off %s (%s)", query.GetEntityName(e, world), dirLabel)
-			}
-			actions = append(actions, InteractionAction{Label: label, Target: e, Interaction: gc.InteractionToggle})
+		label := query.T(world, "Switch on %s (%s)", query.GetEntityName(e, world), dirLabel)
+		if query.IsSwitchedOn(world, e) {
+			label = query.T(world, "Switch off %s (%s)", query.GetEntityName(e, world), dirLabel)
 		}
-		if world.Components.EnergyStore.Has(e) && !world.Components.Item.Has(e) {
-			actions = append(actions, InteractionAction{
-				Label:       query.T(world, "Add fuel to %s (%s)", query.GetEntityName(e, world), dirLabel),
-				Target:      e,
-				Interaction: gc.InteractionFeedFuel,
-			})
-		}
+		actions = append(actions, InteractionAction{Label: label, Target: e, Interaction: gc.InteractionToggle})
 	}
 	return actions
 }
@@ -280,8 +270,8 @@ func getInteractionActions(world w.World, interactable *gc.Interactable, interac
 		case gc.InteractionItem, gc.InteractionMelee, gc.InteractionStorage:
 			// アクションメニューに出さない種類。default を置かず exhaustive に全種別を
 			// 明示させ、新しい InteractionKind の対応漏れを lint で検知する
-		case gc.InteractionToggle, gc.InteractionFeedFuel:
-			// 点け消しと入れるは Interactable でなく appendEnergyActions が足元と隣を走査して組む。
+		case gc.InteractionToggle:
+			// 点け消しは Interactable でなく appendToggleActions が足元と隣を走査して組む。
 			// ここには来ないが exhaustive のため case を明示する
 		}
 	}

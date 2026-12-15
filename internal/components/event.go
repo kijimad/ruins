@@ -38,11 +38,6 @@ type OpenStorage struct {
 	StorageEntity ecs.Entity // 収納コンテナのエンティティ
 }
 
-// OpenFeedFuel は給油メニューを開く。入れる先のためる物 Store を運ぶ
-type OpenFeedFuel struct {
-	Store ecs.Entity // 入れる先のためる物
-}
-
 // OpenCubeMenu は移動拠点キューブのメニューを開く。対象のキューブ Cube を運ぶ
 type OpenCubeMenu struct {
 	Cube ecs.Entity // メニューを開くキューブ
@@ -58,7 +53,6 @@ func (WarpAscend) isStatePayload()          {}
 func (WarpDungeonEnter) isStatePayload()    {}
 func (ShowDialog) isStatePayload()          {}
 func (OpenStorage) isStatePayload()         {}
-func (OpenFeedFuel) isStatePayload()        {}
 func (OpenCubeMenu) isStatePayload()        {}
 func (Escape) isStatePayload()              {}
 func (DebugJumpToDistrict) isStatePayload() {}
@@ -101,11 +95,6 @@ func ShowDialogEvent(messageKey string, speaker ecs.Entity) StateChangeRequest {
 // OpenStorageEvent は収納メニューを開くリクエストを生成する
 func OpenStorageEvent(storage ecs.Entity) StateChangeRequest {
 	return StateChangeRequest{Payload: OpenStorage{StorageEntity: storage}}
-}
-
-// OpenFeedFuelEvent は store へ入れる給油メニューを開くリクエストを生成する
-func OpenFeedFuelEvent(store ecs.Entity) StateChangeRequest {
-	return StateChangeRequest{Payload: OpenFeedFuel{Store: store}}
 }
 
 // OpenCubeMenuEvent は移動拠点キューブのメニューを開くリクエストを生成する

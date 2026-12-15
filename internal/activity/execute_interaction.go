@@ -66,8 +66,6 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 		return executePortal(world, gc.OpenCubeMenuEvent(cube), "cube menu state change request error", "opened cube menu")
 	case gc.InteractionToggle:
 		return Execute(NewToggleActivity(target), actor, world)
-	case gc.InteractionFeedFuel:
-		return executeFeedFuel(target, world)
 	}
 	// default を置かず exhaustive に全種別を強制する。未知入力は raw/save 由来でありうるので
 	// panic せず error で loud に落とす
@@ -129,14 +127,6 @@ func executeTalk(actor ecs.Entity, npcEntity ecs.Entity, world w.World) (*Action
 
 func executeItem(actor ecs.Entity, target ecs.Entity, world w.World) (*ActionResult, error) {
 	return Execute(NewPickupStackActivity(world, target, query.GetEntityCount(world, target)), actor, world)
-}
-
-// executeFeedFuel は target がためる物への給油メニューを開く。実際に入れる操作はメニューが担う
-func executeFeedFuel(target ecs.Entity, world w.World) (*ActionResult, error) {
-	if err := lifecycle.RequestStateChange(world, gc.OpenFeedFuelEvent(target)); err != nil {
-		return nil, fmt.Errorf("feed fuel menu state change request error: %w", err)
-	}
-	return &ActionResult{Success: true, ActivityName: gc.BehaviorFeedFuel, Message: "opened fuel feeding"}, nil
 }
 
 // executeStorage はまだ探していない収納なら探すアクティビティを始め、探し終えた収納なら収納画面を開く

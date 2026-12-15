@@ -7358,9 +7358,6 @@ msgstr "%sを点ける(%s)"
 msgid "Switch off %s (%s)"
 msgstr "%sを消す(%s)"
 
-msgid "Add fuel to %s (%s)"
-msgstr "%sに燃料を入れる(%s)"
-
 msgid "Fill %s (%s)"
 msgstr "%sに入れる(%s)"
 

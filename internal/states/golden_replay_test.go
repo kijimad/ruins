@@ -492,7 +492,8 @@ var goldenCases = []struct {
 		steps: []replayStep{{shot: true}},
 	},
 	// RefillMenu は補充メニューの満たすタブと抜くタブを固定する。減ったランタンは両方で選べる。満タンの懐中電灯は、
-	// 満たすタブでは満タンなので、抜くタブでは抜いて入れる電池を持たないので、無効の色で選べない行になる
+	// 満たすタブでは満タンなので、抜くタブでは抜いて入れる電池を持たないので、無効の色で選べない行になる。
+	// 隣に置いた火鉢も並び、満たすタブでは燃やせる持ち物で選べ、熱は抜けないので抜くタブでは選べない行になる
 	{
 		name: "RefillMenu",
 		build: func(world w.World) ([]es.State[w.World], error) {
@@ -509,6 +510,9 @@ var goldenCases = []struct {
 				return nil, err
 			}
 			world.Components.EnergyStore.Get(oil).Amount = 700
+			if _, err := lifecycle.SpawnProp(world, "brazier", 6, 5); err != nil {
+				return nil, err
+			}
 			s, err := gs.NewRefillMenuState()
 			return []es.State[w.World]{s}, err
 		},

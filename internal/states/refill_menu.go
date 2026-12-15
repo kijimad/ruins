@@ -17,7 +17,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// RefillMenuState は補充メニュー。満たすタブと抜くタブに、持っている物のうちためて使う物を並べ、選ぶと燃料を選ぶ給油メニューを開く
+// RefillMenuState は補充メニュー。満たすタブと抜くタブに、手が届くためる物を並べ、選ぶと燃料を選ぶ給油メニューを開く
 type RefillMenuState struct {
 	es.BaseState[w.World]
 	detail overlay.Detail
@@ -122,7 +122,7 @@ func (st *RefillMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 
 // Fetch は世界から表示 props を構築する
 func (st *RefillMenuState) Fetch(world w.World) (RefillProps, error) {
-	stores := refillableItems(world)
+	stores := refillTargets(world)
 	tabs := make([]refillTab, len(refillTabSpecs))
 	for i, spec := range refillTabSpecs {
 		tabs[i].Label = spec.label(world)
@@ -207,18 +207,20 @@ func carriesAccepted(world w.World, sink FuelSink) bool {
 	return false
 }
 
-// refillableItems はプレイヤーが持つ物のうち、自分にためて使う物を満タンの物も含めて返す
-func refillableItems(world w.World) []ecs.Entity {
+// refillTargets はプレイヤーの手が届くためる物のうち、入れ物でない物を満タンの物も含めて返す。
+// 持っている灯り、足元か隣に置いてある炉や灯り、キューブが並ぶ
+func refillTargets(world w.World) []ecs.Entity {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return nil
 	}
-	var items []ecs.Entity
-	q := query.ActiveFilter2[gc.EnergyStore, gc.EnergyConsumer](world).Query()
+	var targets []ecs.Entity
+	q := query.ActiveFilter1[gc.EnergyStore](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
-		if query.CarriedBy(world, q.Entity(), player) {
-			items = append(items, q.Entity())
+		e := q.Entity()
+		if !query.IsEnergyContainer(world, e) && query.InReach(world, player, e) {
+			targets = append(targets, e)
 		}
 	}
-	return query.SortEntities(world, items)
+	return query.SortEntities(world, targets)
 }
