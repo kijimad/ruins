@@ -375,6 +375,15 @@ func TestValidate_背を壁に向けて立つ置物を通れるようにする�
 	assert.Equal(t, []string{"props.0.passableAbsent"}, ce.Paths())
 }
 
+func TestValidate_絵を切り替える置物はスイッチを持つ(t *testing.T) {
+	t.Parallel()
+	var ce *rawcheck.Error
+	require.ErrorAs(t, rawcheck.Validate(makeRefRaws(func(r *rawschema.Raws) {
+		(*r.Props)[0].SwitchSpriteKey = new("hearth_on")
+	})), &ce)
+	assert.Equal(t, []string{"props.0.switch"}, ce.Paths())
+}
+
 func TestValidate_水の深さは水のタイルにだけ書ける(t *testing.T) {
 	t.Parallel()
 	raws := makeRefRaws(func(r *rawschema.Raws) {

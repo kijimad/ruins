@@ -528,7 +528,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 		if !projector.TileOnScreen(g.Coord, render3d.BillboardHeight) {
 			continue
 		}
-		sr := world.Components.SpriteRender.Get(e)
+		sr := spriteOf(world, e)
 		atlas, ux, uy, uw, uh, ok := sys.spriteRect(world, sr)
 		if !ok {
 			continue

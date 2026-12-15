@@ -39,6 +39,7 @@ type EntitySpec struct {
 	Position           *Position
 	GridElement        *GridElement
 	SpriteRender       *SpriteRender
+	SwitchSprite       *SwitchSprite
 	Visibility         *Visibility
 	Passage            *Passage
 	Door               *Door
@@ -144,6 +145,7 @@ type Components struct {
 	Position           *ecs.Map[Position]
 	GridElement        *ecs.Map[GridElement]
 	SpriteRender       *ecs.Map[SpriteRender]
+	SwitchSprite       *ecs.Map[SwitchSprite]
 	Visibility         *ecs.Map[Visibility]
 	Passage            *ecs.Map[Passage]
 	Door               *ecs.Map[Door]
@@ -249,6 +251,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Position = ecs.NewMap[Position](world)
 	c.GridElement = ecs.NewMap[GridElement](world)
 	c.SpriteRender = ecs.NewMap[SpriteRender](world)
+	c.SwitchSprite = ecs.NewMap[SwitchSprite](world)
 	c.Visibility = ecs.NewMap[Visibility](world)
 	c.Passage = ecs.NewMap[Passage](world)
 	c.Door = ecs.NewMap[Door](world)
@@ -356,6 +359,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Position, entity, spec.Position)
 	addComp(c.GridElement, entity, spec.GridElement)
 	addComp(c.SpriteRender, entity, spec.SpriteRender)
+	addComp(c.SwitchSprite, entity, spec.SwitchSprite)
 	addComp(c.Visibility, entity, spec.Visibility)
 	addComp(c.Passage, entity, spec.Passage)
 	addComp(c.Door, entity, spec.Door)

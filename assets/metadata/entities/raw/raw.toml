@@ -23348,6 +23348,7 @@
   name = "Hearth"
   remainsId = "stone_rubble"
   seeThrough = true
+  switchSpriteKey = "hearth_on"
   [props.energyConsumer]
     ignite = true
     kind = "heat"

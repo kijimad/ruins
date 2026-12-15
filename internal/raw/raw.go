@@ -850,6 +850,9 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 		spriteRender.AnimKeys = animKeys
 	}
 	entitySpec.SpriteRender = &spriteRender
+	if propRaw.SwitchSpriteKey != nil {
+		entitySpec.SwitchSprite = &gc.SwitchSprite{Key: *propRaw.SwitchSpriteKey}
+	}
 
 	entitySpec.Passage = toGCPassage(propRaw.Passable)
 	entitySpec.Visibility = &gc.Visibility{SeeThrough: propRaw.SeeThrough}
