@@ -11,8 +11,8 @@ type EnergyStore struct {
 	Amount EnergyAmount
 }
 
-// EnergyConsumer は働いている間、同じ種別の引き先から毎分 PerMinute を引く。
-// Ignite が真の物は、点けるのに火種が要る
+// EnergyConsumer は使い方の決まり。働いている間、同じ種別の引き先から毎分 PerMinute を引く。
+// 引き先は自分の EnergyStore か、無ければ載せたキューブ。Ignite が真の物は、点けるのに火種が要る
 type EnergyConsumer struct {
 	Kind      rawschema.EnergyKind
 	PerMinute EnergyAmount

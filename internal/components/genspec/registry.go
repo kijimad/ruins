@@ -66,8 +66,8 @@ var Registry = []Def{
 	{Field: "VisualEffects"},   // 紐づくビジュアルエフェクトを管理する
 	{Field: "TileEnvironment"}, // タイルの環境属性。囲われ・水・植生・雪の解けやすさ
 	{Field: "HeatSource"},      // 近接するキャラの低体温を回復する熱源の設定を保持する
-	{Field: "EnergyStore"},     // ためた量と種別を保持する。保存する
-	{Field: "EnergyConsumer"},  // 働いている間に毎分使う種別と量を保持する
+	{Field: "EnergyStore"},     // ためた量と種別。使うと減り入れると増える状態で、保存する
+	{Field: "EnergyConsumer"},  // 働いている間に引き先から毎分引く量と種別、火種が要るか。raw から決まる使い方で、状態を持たない
 
 	// stage ================
 	{Field: "StageBound"},       // 束縛先ステージを保持する。往復するステージの同定に使う
