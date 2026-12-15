@@ -447,7 +447,7 @@
 				
 				<option value="file195">github.com/kijimaD/ruins/internal/messagedata/message.go (100.0%)</option>
 				
-				<option value="file196">github.com/kijimaD/ruins/internal/overworld/area.go (57.7%)</option>
+				<option value="file196">github.com/kijimaD/ruins/internal/overworld/area.go (88.5%)</option>
 				
 				<option value="file197">github.com/kijimaD/ruins/internal/overworld/building.go (90.0%)</option>
 				
@@ -465,7 +465,7 @@
 				
 				<option value="file204">github.com/kijimaD/ruins/internal/overworld/facility_loot.go (85.7%)</option>
 				
-				<option value="file205">github.com/kijimaD/ruins/internal/overworld/facility_place.go (80.0%)</option>
+				<option value="file205">github.com/kijimaD/ruins/internal/overworld/facility_place.go (88.3%)</option>
 				
 				<option value="file206">github.com/kijimaD/ruins/internal/overworld/facility_template.go (90.4%)</option>
 				
@@ -26969,15 +26969,15 @@ func AreaAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], c
 
 // PlayerArea はプレイヤーのいるチャンクのエリアを返す。地上にいないかプレイヤーがいなければ ok=false
 func PlayerArea(world w.World) (Area, bool) {
-        <span class="cov0" title="0">if !query.IsOnOverworld(world) </span>{
-                <span class="cov0" title="0">return Area{}, false
+        <span class="cov8" title="1">if !query.IsOnOverworld(world) </span>{
+                <span class="cov8" title="1">return Area{}, false
 </span>        }
-        <span class="cov0" title="0">sb := query.GetSeamlessBand(world)
+        <span class="cov8" title="1">sb := query.GetSeamlessBand(world)
         tile, ok := query.PlayerBandTile(world)
         if sb == nil || !ok || sb.ChunkW &lt;= 0 </span>{
-                <span class="cov0" title="0">return Area{}, false
+                <span class="cov8" title="1">return Area{}, false
 </span>        }
-        <span class="cov0" title="0">c := consts.Coord[consts.Chunk]{X: consts.Chunk(int(tile.X) / int(sb.ChunkW)), Y: sb.AbsChunkRow(tile.Y)}
+        <span class="cov8" title="1">c := consts.Coord[consts.Chunk]{X: consts.Chunk(int(tile.X) / int(sb.ChunkW)), Y: sb.AbsChunkRow(tile.Y)}
         return AreaAt(world.Resources.RawMaster, sb.RunSeed, c, sb.Cols, sb.SpawnChunkY()), true</span>
 }
 
@@ -28694,11 +28694,11 @@ func FacilitySize(fac string, seed uint64) (consts.Coord[consts.Tile], error) {
 
 // IsWastelandChunk は帯ローカルのチャンク (col, row) が荒れ地かを返す
 func IsWastelandChunk(world w.World, col, row consts.Chunk) bool {
-        <span class="cov0" title="0">sb := query.GetSeamlessBand(world)
+        <span class="cov8" title="1">sb := query.GetSeamlessBand(world)
         if sb == nil </span>{
-                <span class="cov0" title="0">return false
+                <span class="cov8" title="1">return false
 </span>        }
-        <span class="cov0" title="0">c := consts.Coord[consts.Chunk]{X: col, Y: row - sb.NorthIndex}
+        <span class="cov8" title="1">c := consts.Coord[consts.Chunk]{X: col, Y: row - sb.NorthIndex}
         return chunkTypeAt(world.Resources.RawMaster, sb.RunSeed, c, sb.Cols, spawnRowOf(world)) == chunkWasteland</span>
 }
 
