@@ -1,22 +1,26 @@
 package systems
 
 import (
+	"os"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/testutil"
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+// TestMain はebitenグラフィックスコンテキスト内で全テストを実行する。
+// screen.At によるピクセル読み取りが ebiten の実行状態に依存するため必要
+func TestMain(m *testing.M) {
+	os.Exit(testutil.RunTestMain(m))
+}
 
 func TestHUDRenderingSystem_Update_nilレシーバは何もしない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 
 	var sys *HUDRenderingSystem
-	assert.NotPanics(t, func() {
-		require.NoError(t, sys.Update(world))
-	})
+	require.NoError(t, sys.Update(world))
 }
 
 func TestHUDRenderingSystem_Update_enabledがfalseなら何もしない(t *testing.T) {
@@ -26,9 +30,7 @@ func TestHUDRenderingSystem_Update_enabledがfalseなら何もしない(t *testi
 	sys := NewHUDRenderingSystem(world)
 	sys.enabled = false
 
-	assert.NotPanics(t, func() {
-		require.NoError(t, sys.Update(world))
-	})
+	require.NoError(t, sys.Update(world))
 }
 
 func TestHUDRenderingSystem_Update_enabledなら各ウィジェットを更新する(t *testing.T) {
@@ -37,9 +39,7 @@ func TestHUDRenderingSystem_Update_enabledなら各ウィジェットを更新�
 
 	sys := NewHUDRenderingSystem(world)
 
-	assert.NotPanics(t, func() {
-		require.NoError(t, sys.Update(world))
-	})
+	require.NoError(t, sys.Update(world))
 }
 
 func TestHUDRenderingSystem_Draw_nilレシーバは何もしない(t *testing.T) {
@@ -47,9 +47,7 @@ func TestHUDRenderingSystem_Draw_nilレシーバは何もしない(t *testing.T)
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 
 	var sys *HUDRenderingSystem
-	assert.NotPanics(t, func() {
-		require.NoError(t, sys.Draw(world, ebiten.NewImage(320, 240)))
-	})
+	require.NoError(t, sys.Draw(world, ebiten.NewImage(320, 240)))
 }
 
 func TestHUDRenderingSystem_Draw_enabledがfalseなら描画しない(t *testing.T) {
@@ -59,9 +57,13 @@ func TestHUDRenderingSystem_Draw_enabledがfalseなら描画しない(t *testing
 	sys := NewHUDRenderingSystem(world)
 	sys.enabled = false
 
-	assert.NotPanics(t, func() {
-		require.NoError(t, sys.Draw(world, ebiten.NewImage(320, 240)))
-	})
+	screen := ebiten.NewImage(960, 720)
+	require.NoError(t, sys.Draw(world, screen))
+
+	// HPゲージの枠線はenabledなら必ず描く。その位置のアルファが0のままなら、
+	// 何も描いていないと言える
+	_, _, _, a := screen.At(10, 17).RGBA()
+	require.Zero(t, a, "enabledがfalseなら描画しない")
 }
 
 func TestHUDRenderingSystem_Draw_enabledならウィジェットを順に描画する(t *testing.T) {
@@ -70,7 +72,11 @@ func TestHUDRenderingSystem_Draw_enabledならウィジェットを順に描画�
 
 	sys := NewHUDRenderingSystem(world)
 
-	assert.NotPanics(t, func() {
-		require.NoError(t, sys.Draw(world, ebiten.NewImage(960, 720)))
-	})
+	screen := ebiten.NewImage(960, 720)
+	require.NoError(t, sys.Draw(world, screen))
+
+	// HPゲージの枠線は(gaugeBaseX, gaugeBaseY)を起点に描かれる。枠線が不透明なら、
+	// ウィジェットが実際に描画されたと言える
+	_, _, _, a := screen.At(10, 17).RGBA()
+	require.NotZero(t, a, "enabledならウィジェットを描画する")
 }
