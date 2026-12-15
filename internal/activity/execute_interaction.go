@@ -33,9 +33,8 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 		return nil, fmt.Errorf("invalid ActivationWay: %w", err)
 	}
 
-	// 運転している間は操縦盤のほかの設備を使わない。隣に停めた別のキューブの操縦盤も、そこから設備を変えられるので使わせない。
-	// 点け消しは設備を変えないので運転中もできる
-	if driven, driving := query.DrivenCube(world); driving && interaction != gc.InteractionToggle && world.Components.Deployable.Has(target) && world.Components.Prop.Has(target) && !isSeatOf(world, target, driven) {
+	// 運転している間は操縦盤のほかの設備を使わない。隣に停めた別のキューブの操縦盤も、そこから設備を変えられるので使わせない
+	if driven, driving := query.DrivenCube(world); driving && world.Components.Deployable.Has(target) && world.Components.Prop.Has(target) && !isSeatOf(world, target, driven) {
 		msg := query.T(world, "You cannot use facilities while driving.")
 		gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
 		return &ActionResult{Success: false, State: gc.ActivityStateCanceled, Message: msg}, nil
