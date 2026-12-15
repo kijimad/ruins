@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/kijimaD/ruins/internal/activity"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	es "github.com/kijimaD/ruins/internal/engine/states"
@@ -29,15 +28,6 @@ func TestGolden_Remains(t *testing.T) {
 
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	// 最初の松明をマッチで点けて、写す物を照らす
-	for _, stack := range query.BackpackStacks(world, player) {
-		if query.GetEntityID(stack.Rep, world) == "torch" {
-			_, err := activity.Execute(activity.NewToggleActivity(stack.Rep), player, world)
-			require.NoError(t, err)
-		}
-	}
-	// 視界は灯りを持ち主へ写す前に回るので、写した灯りで見え方を計算し直すまで1フレーム進める
-	require.NoError(t, sm.Update(world))
 	pc := world.Components.GridElement.Get(player).Coord
 
 	for i, id := range []string{"wood_splinters", "metal_fragments", "stone_rubble"} {

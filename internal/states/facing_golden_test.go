@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
@@ -32,15 +31,6 @@ func TestGolden_Facing_SideOn(t *testing.T) {
 
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	// 最初の松明をマッチで点けて、写す物を照らす
-	for _, stack := range query.BackpackStacks(world, player) {
-		if query.GetEntityID(stack.Rep, world) == "torch" {
-			_, err := activity.Execute(activity.NewToggleActivity(stack.Rep), player, world)
-			require.NoError(t, err)
-		}
-	}
-	// 視界は灯りを持ち主へ写す前に回るので、写した灯りで見え方を計算し直すまで1フレーム進める
-	require.NoError(t, sm.Update(world))
 	pc := world.Components.GridElement.Get(player).Coord
 	for i := range 2 {
 		e, err := lifecycle.SpawnProp(world, "closet", pc.X, pc.Y-2+consts.Tile(i))
