@@ -88,21 +88,14 @@ func TestPlayerArea_プレイヤーが居てもChunkWが未確定ならfalse(t *
 	assert.False(t, ok, "ChunkWが未確定")
 }
 
-// TestPlayerArea_プレイヤーの帯ローカル座標から区域を返す は、帯が確定した後は
-// プレイヤーの帯ローカル座標をチャンク座標に変換して AreaAt を直接呼んだ場合と同じ区域を返すことを固定する。
-func TestPlayerArea_プレイヤーの帯ローカル座標から区域を返す(t *testing.T) {
+// TestPlayerArea_開始直後は墜落現場の区域を返す は、プレイヤーの帯ローカル座標を
+// チャンク座標に変換し、開始チャンクの区域を引くことを固定する。
+func TestPlayerArea_開始直後は墜落現場の区域を返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	require.NoError(t, NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 99}).Start(world))
 
-	sb := query.GetSeamlessBand(world)
-	require.NotNil(t, sb)
-	tile, ok := query.PlayerBandTile(world)
-	require.True(t, ok)
-	wantCoord := consts.Coord[consts.Chunk]{X: consts.Chunk(int(tile.X) / int(sb.ChunkW)), Y: sb.AbsChunkRow(tile.Y)}
-	want := AreaAt(world.Resources.RawMaster, sb.RunSeed, wantCoord, sb.Cols, sb.SpawnChunkY())
-
 	got, ok := PlayerArea(world)
 	require.True(t, ok)
-	assert.Equal(t, want, got)
+	assert.Equal(t, Area{Name: "Crash Site"}, got)
 }
