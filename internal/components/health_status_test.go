@@ -389,6 +389,7 @@ func TestHealthStatus_BloodLoss(t *testing.T) {
 			ConditionType("without_cause"): {BloodDropPerSeverity: 30},
 		}, [BodyPartCount]BodyPartDef{}, nil)
 		hs := &HealthStatus{}
+		// 死因を持つ不調を先に回る部位へ置く。後ろに置くと直す前のコードでも通ってしまう
 		hs.Parts[BodyPartHead].SetCondition(HealthCondition{Type: ConditionType("with_cause"), Timer: 90, Severity: SeveritySevere})
 		hs.Parts[BodyPartWholeBody].SetCondition(HealthCondition{Type: ConditionType("without_cause"), Timer: 90, Severity: SeveritySevere})
 		drain, cause := hs.BloodLossHPDrain(defs)
