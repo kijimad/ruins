@@ -1,7 +1,7 @@
 package activity
 
 import (
-	"fmt"
+	"errors"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -12,6 +12,13 @@ import (
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
+)
+
+var (
+	// errToggleNoSwitch は点け消しの対象がスイッチを持たないときに返す
+	errToggleNoSwitch = errors.New("target has no switch")
+	// errToggleOutOfReach は点け消しの対象を持っておらず、隣にも足元にも無いときに返す
+	errToggleOutOfReach = errors.New("target is neither carried nor within reach")
 )
 
 // ToggleBehavior は持っている物か、隣か足元に置いてある物のスイッチを点け消しする行動
@@ -48,10 +55,10 @@ func (tb *ToggleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.
 		return ErrParamsTypeMismatch
 	}
 	if !world.Components.Switch.Has(p.Target) {
-		return fmt.Errorf("target has no switch")
+		return errToggleNoSwitch
 	}
 	if !query.CarriedBy(world, p.Target, actor) && !withinReach(world, actor, p.Target) {
-		return fmt.Errorf("target is neither carried nor within reach")
+		return errToggleOutOfReach
 	}
 	return nil
 }
@@ -80,7 +87,7 @@ func (tb *ToggleBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 		return ErrParamsTypeMismatch
 	}
 	if !world.Components.Switch.Has(p.Target) {
-		return fmt.Errorf("target has no switch")
+		return errToggleNoSwitch
 	}
 	sw := world.Components.Switch.Get(p.Target)
 	name := gamelog.Tag("item", query.GetEntityName(p.Target, world))

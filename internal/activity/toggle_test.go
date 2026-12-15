@@ -7,6 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -38,29 +39,46 @@ func TestToggleBehavior_持っている物のスイッチを点け消しする(t
 
 func TestToggleBehavior_Validate(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-	require.NoError(t, err)
-	others, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 20, 20, 1)
-	require.NoError(t, err)
-	require.NoError(t, lifecycle.MoveToBackpack(world, others, world.ECS.NewEntity()))
-	near, err := lifecycle.SpawnProp(world, "brazier", 6, 6)
-	require.NoError(t, err)
-	under, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 5, 5, 1)
-	require.NoError(t, err)
-	far, err := lifecycle.SpawnProp(world, "brazier", 7, 5)
-	require.NoError(t, err)
-	noSwitch, err := lifecycle.SpawnProp(world, "burning_wreck", 4, 4)
-	require.NoError(t, err)
+	tests := []struct {
+		name    string
+		spawn   func(world w.World) (ecs.Entity, error)
+		wantErr error
+	}{
+		{"自分が持っている灯り", func(world w.World) (ecs.Entity, error) {
+			return lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
+		}, nil},
+		{"隣の炉", func(world w.World) (ecs.Entity, error) {
+			return lifecycle.SpawnProp(world, "brazier", 6, 6)
+		}, nil},
+		{"足元の灯り", func(world w.World) (ecs.Entity, error) {
+			return lifecycle.SpawnFieldItem(world, "hand_lantern", 5, 5, 1)
+		}, nil},
+		{"ほかの人が持っている灯り", func(world w.World) (ecs.Entity, error) {
+			lantern, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 20, 20, 1)
+			if err != nil {
+				return lantern, err
+			}
+			return lantern, lifecycle.MoveToBackpack(world, lantern, world.ECS.NewEntity())
+		}, errToggleOutOfReach},
+		{"2マス離れた炉", func(world w.World) (ecs.Entity, error) {
+			return lifecycle.SpawnProp(world, "brazier", 7, 5)
+		}, errToggleOutOfReach},
+		{"スイッチの無い置物", func(world w.World) (ecs.Entity, error) {
+			return lifecycle.SpawnProp(world, "burning_wreck", 4, 4)
+		}, errToggleNoSwitch},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			require.NoError(t, err)
+			target, err := tt.spawn(world)
+			require.NoError(t, err)
 
-	tb := &ToggleBehavior{}
-	assert.Equal(t, []bool{false, true, true, false, false}, []bool{
-		tb.Validate(NewToggleActivity(others), player, world) == nil,
-		tb.Validate(NewToggleActivity(near), player, world) == nil,
-		tb.Validate(NewToggleActivity(under), player, world) == nil,
-		tb.Validate(NewToggleActivity(far), player, world) == nil,
-		tb.Validate(NewToggleActivity(noSwitch), player, world) == nil,
-	}, "持っている物か、隣か足元に置いてあるスイッチだけを点け消しできる")
+			assert.ErrorIs(t, (&ToggleBehavior{}).Validate(NewToggleActivity(target), player, world), tt.wantErr)
+		})
+	}
 }
 
 func TestToggleBehavior_残りが無ければ点かない(t *testing.T) {
