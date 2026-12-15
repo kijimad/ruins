@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/inputmapper"
@@ -58,7 +59,7 @@ func StoreFillSink(world w.World, store ecs.Entity) FuelSink {
 		},
 		gain: func(world w.World, fuel ecs.Entity) string {
 			if heat {
-				return query.HeatContent(world, fuel).String()
+				return consts.Heat(query.AddableHeat(world, store, fuel)).String()
 			}
 			return strconv.Itoa(int(query.TransferableEnergy(world, fuel, store)))
 		},

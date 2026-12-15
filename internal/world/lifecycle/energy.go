@@ -14,16 +14,9 @@ func AddFuel(world w.World, store ecs.Entity, fuel ecs.Entity) bool {
 	if !world.Components.EnergyStore.Has(store) || world.Components.EnergyStore.Get(store).Kind != rawschema.EnergyKindHeat || store == fuel {
 		return false
 	}
-	heat := gc.EnergyAmount(query.HeatContent(world, fuel))
-	if heat <= 0 {
+	added := query.AddableHeat(world, store, fuel)
+	if added <= 0 {
 		return false
-	}
-	added := heat
-	if space, bounded := query.EnergySpace(world, store); bounded {
-		if space <= 0 {
-			return false
-		}
-		added = min(heat, space)
 	}
 	world.Components.EnergyStore.Get(store).Amount += added
 	burnFuel(world, fuel)

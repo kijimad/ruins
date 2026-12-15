@@ -96,6 +96,15 @@ func IsEnergyContainer(world w.World, entity ecs.Entity) bool {
 	return world.Components.EnergyStore.Has(entity) && !world.Components.EnergyConsumer.Has(entity) && !world.Components.Cube.Has(entity)
 }
 
+// AddableHeat は燃やせる fuel を熱のためる store へ入れたときに増える熱量を返す。上限があれば空きで削る
+func AddableHeat(world w.World, store, fuel ecs.Entity) gc.EnergyAmount {
+	heat := gc.EnergyAmount(HeatContent(world, fuel))
+	if space, bounded := EnergySpace(world, store); bounded {
+		return min(heat, space)
+	}
+	return heat
+}
+
 // TransferableEnergy は同じ種別の from から to へ移せる量を返す。to の空きと from の残りの少ない方で、移せなければ0
 func TransferableEnergy(world w.World, from, to ecs.Entity) gc.EnergyAmount {
 	if from == to || !world.Components.EnergyStore.Has(from) || !world.Components.EnergyStore.Has(to) {

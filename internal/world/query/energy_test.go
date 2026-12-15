@@ -138,6 +138,23 @@ func TestRemaining(t *testing.T) {
 	assert.Equal(t, []string{"750", "20", ""}, []string{query.RemainingMarker(world, lantern), query.RemainingMarker(world, broom), query.RemainingMarker(world, bread)})
 }
 
+func TestAddableHeat(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	firewood, err := lifecycle.SpawnFieldItem(world, "firewood", 1, 1, 1)
+	require.NoError(t, err)
+	hearth, err := lifecycle.SpawnProp(world, "brazier", 2, 2)
+	require.NoError(t, err)
+	torch, err := lifecycle.SpawnFieldItem(world, "torch", 1, 1, 1)
+	require.NoError(t, err)
+	world.Components.EnergyStore.Get(torch).Amount = 595
+
+	assert.Equal(t, []gc.EnergyAmount{gc.EnergyAmount(query.HeatContent(world, firewood)), 5}, []gc.EnergyAmount{
+		query.AddableHeat(world, hearth, firewood),
+		query.AddableHeat(world, torch, firewood),
+	}, "上限の無い炉には薪の熱量がそのまま、上限600の松明には空きの5だけ入る")
+}
+
 func TestTransferableEnergy(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
