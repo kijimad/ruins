@@ -228,25 +228,13 @@ func (sys *RenderSpriteSystem) renderObjectLayer(world w.World, screen *ebiten.I
 			continue
 		}
 
-		spriteRender := spriteOf(world, entity)
+		spriteRender := query.SpriteOf(world, entity)
 		pos := &gc.Position{Coord: consts.TileCenterToWorld(gridElement.Coord)}
 		if err := sys.drawImage(world, screen, spriteRender, pos, 0, camera, false); err != nil {
 			return err
 		}
 	}
 	return nil
-}
-
-// spriteOf は entity の今描く絵を返す。働いて絵が切り替わっていれば、キーだけを替えた写しを返す
-func spriteOf(world w.World, entity ecs.Entity) *gc.SpriteRender {
-	sr := world.Components.SpriteRender.Get(entity)
-	key := query.SpriteKeyOf(world, entity)
-	if key == sr.SpriteKey {
-		return sr
-	}
-	switched := *sr
-	switched.SpriteKey = key
-	return &switched
 }
 
 // renderShadows は物体と壁の影を描画する

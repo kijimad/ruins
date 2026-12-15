@@ -28,10 +28,10 @@ func itemMenuColumns(trailing ...styled.Col) []styled.Col {
 	return append([]styled.Col{styled.Icon(), styled.Name()}, trailing...)
 }
 
-// menuIcon は entity のスプライトを一覧のアイコン列の大きさで返す。縮小はリソース側が
+// menuIcon は entity の今描く絵を一覧のアイコン列の大きさで返す。縮小はリソース側が
 // 一度だけ済ませるので、描画は等倍になる
 func menuIcon(world w.World, e ecs.Entity) *ebiten.Image {
-	return world.Resources.Sprites.Sized(world.Components.SpriteRender.Get(e), theme.MenuIconW)
+	return world.Resources.Sprites.Sized(query.SpriteOf(world, e), theme.MenuIconW)
 }
 
 // itemIconCell は entity のアイコンのセルを返す。残量を持つ物は、アイコンの下端に HUD と同じ残量のゲージを重ねる

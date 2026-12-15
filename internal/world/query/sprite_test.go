@@ -39,3 +39,17 @@ func TestSpriteKeyOf(t *testing.T) {
 		})
 	}
 }
+
+func TestSpriteOf_切り替えた絵はいつもの絵を書き換えず写しで返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	brazier, err := lifecycle.SpawnProp(world, "brazier", 3, 3)
+	require.NoError(t, err)
+	world.Components.EnergyStore.Get(brazier).Amount = 10
+	world.Components.Switch.Get(brazier).On = true
+
+	assert.Equal(t, []string{"brazier_on", "brazier"}, []string{
+		query.SpriteOf(world, brazier).SpriteKey,
+		world.Components.SpriteRender.Get(brazier).SpriteKey,
+	})
+}

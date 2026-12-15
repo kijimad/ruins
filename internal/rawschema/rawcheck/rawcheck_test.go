@@ -384,6 +384,16 @@ func TestValidate_絵を切り替える置物はスイッチを持つ(t *testing
 	assert.Equal(t, []string{"props.0.switch"}, ce.Paths())
 }
 
+func TestValidate_絵を切り替える置物は絵を1つ以上並べる(t *testing.T) {
+	t.Parallel()
+	var ce *rawcheck.Error
+	require.ErrorAs(t, rawcheck.Validate(makeRefRaws(func(r *rawschema.Raws) {
+		(*r.Props)[0].Switch = &rawschema.Switch{}
+		(*r.Props)[0].SwitchSpriteKeys = &[]rawschema.SpriteKey{}
+	})), &ce)
+	assert.Equal(t, []string{"props.0.switchSpriteKeys_nonEmpty"}, ce.Paths())
+}
+
 func TestValidate_水の深さは水のタイルにだけ書ける(t *testing.T) {
 	t.Parallel()
 	raws := makeRefRaws(func(r *rawschema.Raws) {
