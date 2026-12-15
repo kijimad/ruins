@@ -53,3 +53,9 @@ func TestSpriteOf_切り替えた絵はいつもの絵を書き換えず写し�
 		world.Components.SpriteRender.Get(brazier).SpriteKey,
 	})
 }
+
+func TestSpriteOf_絵を持たない物はnil(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	assert.Nil(t, query.SpriteOf(world, world.ECS.NewEntity()))
+}

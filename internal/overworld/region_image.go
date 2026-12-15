@@ -42,7 +42,7 @@ func RenderRegion(world w.World, area image.Rectangle, tilePx int) (*image.RGBA,
 		if !(image.Point{X: int(ge.X), Y: int(ge.Y)}).In(area) {
 			continue
 		}
-		ents = append(ents, ent{g: ge, sr: *world.Components.SpriteRender.Get(e)})
+		ents = append(ents, ent{g: ge, sr: *query.SpriteOf(world, e)})
 	}
 	slices.SortStableFunc(ents, func(a, b ent) int {
 		if c := cmp.Compare(a.sr.Depth.Rank(), b.sr.Depth.Rank()); c != 0 {
