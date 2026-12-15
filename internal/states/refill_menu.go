@@ -43,11 +43,13 @@ type refillTab struct {
 	Rows  []refillRow
 }
 
-// refillTabSpec は補充メニューの1タブの振る舞い。タブの番号で引く。sinkOf は物を選んだときに開く給油メニューのくべ先を作り、
-// movable はその物の側で移せる量があるかを返す
+// refillTabSpec は補充メニューの1タブの振る舞い。タブの番号で引く
 type refillTabSpec struct {
-	label   func(world w.World) string
-	sinkOf  func(world w.World, store ecs.Entity) FuelSink
+	// label はタブの見出しを返す
+	label func(world w.World) string
+	// sinkOf は物を選んだときに開く給油メニューのくべ先を作る
+	sinkOf func(world w.World, store ecs.Entity) FuelSink
+	// movable はその物の側で移せる量があるかを返す
 	movable func(world w.World, store ecs.Entity) bool
 }
 
