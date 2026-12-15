@@ -108,7 +108,7 @@ func (st *RefillMenuState) KeyBindings() []keybind.Binding {
 	return detailOpenBindings
 }
 
-// DoAction はActionを実行する。選んだ灯りのくべ先で給油メニューを開く
+// DoAction はActionを実行する。選んだためる物のくべ先で給油メニューを開く
 func (st *RefillMenuState) DoAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
 	switch action {
 	case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
@@ -165,7 +165,7 @@ func (st *RefillMenuState) Menu(props RefillProps) menuloop.MenuConfig {
 	return menuloop.MenuConfig{Key: "refill", TabCount: len(props.Tabs), ItemCounts: counts, ItemsPerPage: menuloop.ItemsPerPageAuto, Skips: skips}
 }
 
-// ViewUI はタブと、アイコンとゲージ付きの灯りの一覧を組む
+// ViewUI はタブと、アイコンとゲージ付きのためる物の一覧を組む
 func (st *RefillMenuState) ViewUI(world w.World, env menuloop.Env, props RefillProps, cursor menuloop.Selection) uicore.Drawable {
 	res := env.Frame.UI
 	labels := make([]string, len(props.Tabs))
@@ -200,7 +200,7 @@ func (st *RefillMenuState) selected() (int, refillRow, bool) {
 	return cursor.TabIndex, rows[cursor.ItemIndex], true
 }
 
-// selectedEntity は現在カーソルが当たっている灯りを返す
+// selectedEntity は現在カーソルが当たっているためる物を返す
 func (st *RefillMenuState) selectedEntity() (ecs.Entity, bool) {
 	_, row, ok := st.selected()
 	return row.Entity, ok
