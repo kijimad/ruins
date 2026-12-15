@@ -65,7 +65,7 @@ type LocatedStackKey struct {
 }
 
 // LocatedStackKeyOf は entity の LocatedStackKey を返す。持たれていれば持ち主を、置いてあればマスを入れる。
-// 束になりえない物は ok が偽
+// 収納の中の物は場所を区別しないので、呼ぶ側が置き場所で絞る。束になりえない物は ok が偽
 func LocatedStackKeyOf(world w.World, entity ecs.Entity) (LocatedStackKey, bool) {
 	stack, ok := StackKeyOf(world, entity)
 	if !ok {

@@ -255,7 +255,7 @@ func CubeHoldsBand(world w.World) bool {
 }
 
 // BlockedWhileDriving は運転している間に target を使えないかを返す。運転している間は、運転しているキューブの操縦盤のほかは、
-// キューブも車載の設備も使わない。隣に停めた別のキューブの操縦盤も、そこから設備を変えられるので使わせない
+// キューブも、どこに置いた設備も使わない。隣に停めた別のキューブの操縦盤も、そこから設備を変えられるので使わせない
 func BlockedWhileDriving(world w.World, target ecs.Entity) bool {
 	driven, driving := DrivenCube(world)
 	if !driving {
