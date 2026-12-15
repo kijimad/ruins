@@ -1553,9 +1553,9 @@ import (
 		energyKind_match: true & energyStore.kind == energyConsumer.kind @rawgen(-)
 	}
 
-	// 働いている間に、いつもの絵の代わりに描く絵。点け消しする置物だけが持つ
-	switchSpriteKey?: #SpriteKey
-	if switchSpriteKey != _|_ {
+	// 働いている間に、いつもの絵の代わりに描く絵。2つ以上並べるとコマ送りする。点け消しする置物だけが持つ
+	switchSpriteKeys?: [...#SpriteKey]
+	if switchSpriteKeys != _|_ {
 		switch!: _ @rawgen(-)
 	}
 

@@ -379,7 +379,7 @@ func TestValidate_絵を切り替える置物はスイッチを持つ(t *testing
 	t.Parallel()
 	var ce *rawcheck.Error
 	require.ErrorAs(t, rawcheck.Validate(makeRefRaws(func(r *rawschema.Raws) {
-		(*r.Props)[0].SwitchSpriteKey = new("hearth_on")
+		(*r.Props)[0].SwitchSpriteKeys = &[]rawschema.SpriteKey{"hearth_on_0"}
 	})), &ce)
 	assert.Equal(t, []string{"props.0.switch"}, ce.Paths())
 }

@@ -21,9 +21,11 @@ func TestSpriteKeyOf(t *testing.T) {
 		want   string
 	}{
 		{"消えた石組はいつもの絵", "hearth", false, 10, "hearth"},
-		{"点いた石組は点いた絵", "hearth", true, 10, "hearth_on"},
+		{"点いた石組は点いた絵の最初のコマ", "hearth", true, 10, "hearth_on_0"},
 		{"点いていても空の石組はいつもの絵", "hearth", true, 0, "hearth"},
-		{"切り替える絵を持たない火鉢は点いてもいつもの絵", "brazier", true, 10, "brazier"},
+		{"消えた暖炉はいつもの絵", "fireplace", false, 10, "fireplace"},
+		{"点いた暖炉は点いた絵", "fireplace", true, 10, "fireplace_on"},
+		{"点いた火鉢は点いた絵", "brazier", true, 10, "brazier_on"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

@@ -23348,7 +23348,7 @@
   name = "Hearth"
   remainsId = "stone_rubble"
   seeThrough = true
-  switchSpriteKey = "hearth_on"
+  switchSpriteKeys = ["hearth_on_0", "hearth_on_1"]
   [props.energyConsumer]
     ignite = true
     kind = "heat"
@@ -24814,6 +24814,7 @@
   name = "Fireplace"
   remainsId = "stone_rubble"
   seeThrough = true
+  switchSpriteKeys = ["fireplace_on"]
   [props.energyConsumer]
     ignite = true
     kind = "heat"
@@ -25464,6 +25465,7 @@
   name = "Brazier"
   remainsId = "metal_fragments"
   seeThrough = true
+  switchSpriteKeys = ["brazier_on"]
   [props.energyConsumer]
     ignite = true
     kind = "heat"

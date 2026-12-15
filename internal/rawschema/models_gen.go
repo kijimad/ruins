@@ -2359,8 +2359,8 @@ type Prop struct {
 	// Switch 点け消しと、ためて使う物。持ち物と同じ決まりで働く。置物は自分にためて使う
 	Switch *Switch `json:"switch,omitempty"`
 
-	// SwitchSpriteKey 働いている間に、いつもの絵の代わりに描く絵。点け消しする置物だけが持つ
-	SwitchSpriteKey *SpriteKey `json:"switchSpriteKey,omitempty"`
+	// SwitchSpriteKeys 働いている間に、いつもの絵の代わりに描く絵。2つ以上並べるとコマ送りする。点け消しする置物だけが持つ
+	SwitchSpriteKeys *[]SpriteKey `json:"switchSpriteKeys,omitempty"`
 
 	WarpNextTrigger *WarpNextTriggerRaw `json:"warpNextTrigger,omitempty"`
 
