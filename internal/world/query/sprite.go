@@ -9,11 +9,11 @@ import (
 // SpriteKeyOf は entity の今描く絵のキーを返す。SwitchSprite を持ち働いていればその絵、ほかは SpriteRender の絵。
 // 絵を持たなければ空
 func SpriteKeyOf(world w.World, entity ecs.Entity) string {
-	if world.Components.SwitchSprite.Has(entity) && IsWorking(world, entity) {
-		return world.Components.SwitchSprite.Get(entity).Key
-	}
 	if !world.Components.SpriteRender.Has(entity) {
 		return ""
+	}
+	if world.Components.SwitchSprite.Has(entity) && IsWorking(world, entity) {
+		return world.Components.SwitchSprite.Get(entity).Key
 	}
 	return world.Components.SpriteRender.Get(entity).SpriteKey
 }

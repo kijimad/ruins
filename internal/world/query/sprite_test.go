@@ -54,8 +54,11 @@ func TestSpriteOf_切り替えた絵はいつもの絵を書き換えず写し�
 	})
 }
 
-func TestSpriteOf_絵を持たない物はnil(t *testing.T) {
+func TestSpriteOf_絵を持たない物はnilでキーは空(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	assert.Nil(t, query.SpriteOf(world, world.ECS.NewEntity()))
+	e := world.ECS.NewEntity()
+	world.Components.SwitchSprite.Add(e, &gc.SwitchSprite{Key: "hearth_on_0"})
+	assert.Nil(t, query.SpriteOf(world, e))
+	assert.Empty(t, query.SpriteKeyOf(world, e))
 }
