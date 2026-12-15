@@ -48,7 +48,7 @@ func TestStatsChangedSystem_APClamp(t *testing.T) {
 }
 
 // TestStatsChangedSystem_持っている光源をプレイヤーへ転写する は携行光源の中核を固定する。
-// 持っている松明を点けるとプレイヤーの LightSource が点灯し半径が写り、手放すと消灯する。
+// 持っている点いた松明の半径がプレイヤーの LightSource に写り、消すか手放すと消灯する。
 func TestStatsChangedSystem_持っている光源をプレイヤーへ転写する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
@@ -57,10 +57,11 @@ func TestStatsChangedSystem_持っている光源をプレイヤーへ転写す�
 
 	sys := &StatsChangedSystem{}
 
-	// 最初の松明は生成時はオフなので照らさない
+	// 最初の松明は点いて渡るので照らす
 	require.NoError(t, sys.Update(world))
 	require.True(t, world.Components.LightSource.Has(player))
-	assert.False(t, world.Components.LightSource.Get(player).Enabled, "消えた松明は照らさない")
+	ls := world.Components.LightSource.Get(player)
+	assert.Equal(t, []any{true, 6}, []any{ls.Enabled, int(ls.Radius)}, "点いた松明の半径がプレイヤーへ写る")
 
 	var torch ecs.Entity
 	for _, stack := range query.BackpackStacks(world, player) {
@@ -69,15 +70,14 @@ func TestStatsChangedSystem_持っている光源をプレイヤーへ転写す�
 		}
 	}
 	require.NotEqual(t, ecs.Entity{}, torch)
-	world.Components.Switch.Get(torch).On = true
-	lifecycle.SyncLight(world, torch)
+	lifecycle.SwitchOff(world, torch)
 	require.NoError(t, sys.Update(world))
-	ls := world.Components.LightSource.Get(player)
-	assert.Equal(t, []any{true, 6}, []any{ls.Enabled, int(ls.Radius)}, "点けた松明の半径がプレイヤーへ写る")
+	assert.False(t, world.Components.LightSource.Get(player).Enabled, "消すと消灯する")
 
+	world.Components.Switch.Get(torch).On = true
 	lifecycle.MoveUnitsToField(world, torch, 1, consts.Coord[consts.Tile]{X: 5, Y: 5}, player)
 	require.NoError(t, sys.Update(world))
-	assert.False(t, world.Components.LightSource.Get(player).Enabled, "手放すと消灯する")
+	assert.False(t, world.Components.LightSource.Get(player).Enabled, "点いたまま手放しても消灯する")
 }
 
 func TestStatsChangedSystem_装備が無ければスポーン時と同じHP上限になる(t *testing.T) {

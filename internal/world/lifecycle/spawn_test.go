@@ -40,6 +40,23 @@ func TestSpawnPlayer_初期治療キットを持つ(t *testing.T) {
 	assert.Equal(t, 1, counts["splint"], "骨折用の添え木を1つ持つ")
 }
 
+func TestSpawnPlayer_初期の松明は点いて渡る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+
+	var torchOn []bool
+	q := ecs.NewFilter1[gc.LocationInBackpack](world.ECS).Query()
+	for q.Next() {
+		e := q.Entity()
+		if world.Components.LocationInBackpack.Get(e).Owner == player && world.Components.RawID.Get(e).ID == "torch" {
+			torchOn = append(torchOn, world.Components.Switch.Get(e).On)
+		}
+	}
+	assert.Equal(t, []bool{true}, torchOn)
+}
+
 func TestSetMaxStats(t *testing.T) {
 	t.Parallel()
 	tests := []struct {

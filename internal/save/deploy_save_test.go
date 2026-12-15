@@ -125,6 +125,6 @@ func TestSaveWorld_点け消しとためて使う物をロードで復元する(
 		{ID: "deployable_heater", Switch: gc.Switch{On: true}, Consumer: gc.EnergyConsumer{Kind: rawschema.EnergyKindHeat, PerMinute: 3}},
 		{ID: "hand_lantern", Switch: gc.Switch{On: true}, Store: &gc.EnergyStore{Kind: rawschema.EnergyKindOil, Amount: 700}, Consumer: gc.EnergyConsumer{Kind: rawschema.EnergyKindOil, PerMinute: 1}},
 		{ID: "brazier", Switch: gc.Switch{On: false}, Store: &gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: 40}, Consumer: gc.EnergyConsumer{Kind: rawschema.EnergyKindHeat, PerMinute: 1, Ignite: true}},
-		{ID: "torch", Switch: gc.Switch{On: false}, Store: &gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: 600}, Consumer: gc.EnergyConsumer{Kind: rawschema.EnergyKindHeat, PerMinute: 1, Ignite: true}},
+		{ID: "torch", Switch: gc.Switch{On: true}, Store: &gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: 600}, Consumer: gc.EnergyConsumer{Kind: rawschema.EnergyKindHeat, PerMinute: 1, Ignite: true}},
 	}, got, "最初の松明も含め、スイッチ・ためた量・使う量が戻る")
 }

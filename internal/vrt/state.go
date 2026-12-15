@@ -16,7 +16,6 @@ import (
 
 	"github.com/kijimaD/ruins/internal/world/gameaction"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
-	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/require"
 )
 
@@ -105,13 +104,6 @@ func InitReplayWorld(tb testing.TB) w.World {
 	professions := raw.PtrSlice(world.Resources.RawMaster.Professions)
 	if len(professions) > 0 {
 		require.NoError(tb, gameaction.ApplyProfession(world, player, professions[0]))
-	}
-	// 持っている灯りは生成時はオフなので、点けておいて写す物を照らす
-	for _, stack := range query.BackpackStacks(world, player) {
-		if world.Components.Switch.Has(stack.Rep) && world.Components.LightSource.Has(stack.Rep) {
-			world.Components.Switch.Get(stack.Rep).On = true
-			lifecycle.SyncLight(world, stack.Rep)
-		}
 	}
 
 	for _, updater := range []w.Updater{

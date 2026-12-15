@@ -84,7 +84,15 @@ func SpawnPlayer(world w.World, pos consts.Coord[consts.Tile], name string) (ecs
 	return playerEntity, nil
 }
 
-// giveStartingGear は member の行の初期装備を装備させ、初期アイテムをバックパックへ持たせる。
+// SwitchOnStartingLight は初期の持ち物として渡す item が灯りなら点ける。生成時はオフなので、始めてすぐ周りが見えるよう渡す側で点ける
+func SwitchOnStartingLight(world w.World, item ecs.Entity) {
+	if world.Components.Switch.Has(item) && world.Components.LightSource.Has(item) {
+		world.Components.Switch.Get(item).On = true
+		SyncLight(world, item)
+	}
+}
+
+// giveStartingGear は member の行の初期装備を装備させ、初期アイテムをバックパックへ持たせる。灯りは点けて渡す。
 // 所有者は生成中の member と確定しているので、世界からの検索を挟まず直接持たせる
 func giveStartingGear(world w.World, owner ecs.Entity, name string) error {
 	member, err := raw.FindMember(world.Resources.RawMaster, name)
@@ -114,6 +122,7 @@ func giveStartingGear(world w.World, owner ecs.Entity, name string) error {
 			if err := MoveToBackpack(world, item, owner); err != nil {
 				return fmt.Errorf("failed to give starting %s: %w", it.Name, err)
 			}
+			SwitchOnStartingLight(world, item)
 		}
 	}
 	return nil
