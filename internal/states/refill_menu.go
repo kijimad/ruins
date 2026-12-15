@@ -5,7 +5,6 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
@@ -221,13 +220,6 @@ func carriesAccepted(world w.World, sink FuelSink) bool {
 	return false
 }
 
-// refillTargetKey は持っているかとマスと束のキーの組。同じ所にある同じ物の行を1つにまとめる
-type refillTargetKey struct {
-	carried bool
-	coord   consts.Coord[consts.Tile]
-	stack   query.StackKey
-}
-
 // refillTargets はプレイヤーの手が届くためる物のうち、入れ物でない物を満タンの物も含めて返す。
 // 持っている灯り、足元か隣に置いてある炉や灯り、キューブが並ぶ。運転している間に使えない物は並べない。
 // 同じ所にある同じ物は、先に見つけた1つだけを並べる
@@ -236,7 +228,7 @@ func refillTargets(world w.World) []ecs.Entity {
 	if err != nil {
 		return nil
 	}
-	seen := map[refillTargetKey]bool{}
+	seen := map[query.LocatedStackKey]bool{}
 	var targets []ecs.Entity
 	q := query.ActiveFilter1[gc.EnergyStore](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
@@ -244,11 +236,7 @@ func refillTargets(world w.World) []ecs.Entity {
 		if query.IsEnergyContainer(world, e) || !query.InReach(world, player, e) || query.BlockedWhileDriving(world, e) {
 			continue
 		}
-		if stack, ok := query.StackKeyOf(world, e); ok {
-			key := refillTargetKey{carried: query.CarriedBy(world, e, player), stack: stack}
-			if world.Components.GridElement.Has(e) {
-				key.coord = world.Components.GridElement.Get(e).Coord
-			}
+		if key, ok := query.LocatedStackKeyOf(world, e); ok {
 			if seen[key] {
 				continue
 			}

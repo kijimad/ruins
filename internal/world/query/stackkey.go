@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
@@ -54,6 +55,30 @@ func equipFingerprint(world w.World, entity ecs.Entity) string {
 		fp += fmt.Sprintf("w%+v", *world.Components.Wearable.Get(entity))
 	}
 	return fp
+}
+
+// LocatedStackKey は持ち主かマスと、束のキーの組。同じ所にある同じ物を1つにまとめるのに使う
+type LocatedStackKey struct {
+	Owner ecs.Entity
+	Coord consts.Coord[consts.Tile]
+	Stack StackKey
+}
+
+// LocatedStackKeyOf は entity の LocatedStackKey を返す。持たれていれば持ち主を、置いてあればマスを入れる。
+// 束になりえない物は ok が偽
+func LocatedStackKeyOf(world w.World, entity ecs.Entity) (LocatedStackKey, bool) {
+	stack, ok := StackKeyOf(world, entity)
+	if !ok {
+		return LocatedStackKey{}, false
+	}
+	key := LocatedStackKey{Stack: stack}
+	if owner, carried := Carrier(world, entity); carried {
+		key.Owner = owner
+	}
+	if world.Components.GridElement.Has(entity) {
+		key.Coord = world.Components.GridElement.Get(entity).Coord
+	}
+	return key, true
 }
 
 // SameStack は a と b が同一スタックに束ねられるかを返す。StackKey の等価そのもの。

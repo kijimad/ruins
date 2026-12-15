@@ -513,6 +513,21 @@ func TestGetInteractionActions_点け消し(t *testing.T) {
 		assert.Equal(t, []action{{gc.InteractionToggle, lantern}}, kinds(GetInteractionActions(world)))
 	})
 
+	t.Run("運転している間は車載の設備に出さない", func(t *testing.T) {
+		t.Parallel()
+		world := setup(t)
+		cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
+		require.NoError(t, err)
+		lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
+		require.NoError(t, err)
+		_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 4, Y: 6})
+		require.NoError(t, err)
+		parked := kinds(GetInteractionActions(world))
+
+		lifecycle.StartDriving(world, cube)
+		assert.Equal(t, [][]action{{{gc.InteractionToggle, lamp}}, nil}, [][]action{parked, kinds(GetInteractionActions(world))})
+	})
+
 	t.Run("同じマスに積んだ同じ物は1行にまとめ、点けた物と消えた物は分ける", func(t *testing.T) {
 		t.Parallel()
 		world := setup(t)

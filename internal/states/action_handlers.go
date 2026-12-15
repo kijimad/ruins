@@ -67,25 +67,18 @@ func GetInteractionActions(world w.World) []InteractionAction {
 	return appendToggleActions(world, gridElement, actions)
 }
 
-// toggleActionKey はマスと束のキーの組。同じマスに積んだ同じ物の行を1つにまとめる
-type toggleActionKey struct {
-	coord consts.Coord[consts.Tile]
-	stack query.StackKey
-}
-
 // appendToggleActions は足元と隣のマスに置いてあるスイッチを持つ物へ、点けるか消すかのアクションを足す。
-// 同じマスに積んだ同じ物は、先に見つけた1つだけを出す
+// 同じマスに積んだ同じ物は、先に見つけた1つだけを出す。運転している間に使えない物は出さない
 func appendToggleActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
-	seen := map[toggleActionKey]bool{}
+	seen := map[query.LocatedStackKey]bool{}
 	q := query.ActiveFilter2[gc.Switch, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		e := q.Entity()
 		grid := world.Components.GridElement.Get(e)
-		if geometry.ChebyshevDistance(playerGrid.Coord, grid.Coord) > 1 {
+		if geometry.ChebyshevDistance(playerGrid.Coord, grid.Coord) > 1 || query.BlockedWhileDriving(world, e) {
 			continue
 		}
-		if stack, ok := query.StackKeyOf(world, e); ok {
-			key := toggleActionKey{coord: grid.Coord, stack: stack}
+		if key, ok := query.LocatedStackKeyOf(world, e); ok {
 			if seen[key] {
 				continue
 			}
