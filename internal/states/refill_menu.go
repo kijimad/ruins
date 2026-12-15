@@ -5,10 +5,12 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -47,6 +49,8 @@ type refillTab struct {
 type refillTabSpec struct {
 	// label はタブの見出しを返す
 	label func(world w.World) string
+	// lists はその物をこのタブに並べるかを返す。並べても移せない物は、選べない行として出す
+	lists func(world w.World, store ecs.Entity) bool
 	// sinkOf は物を選んだときに開く給油メニューのくべ先を作る
 	sinkOf func(world w.World, store ecs.Entity) FuelSink
 	// movable はその物の側で移せる量があるかを返す
@@ -56,6 +60,7 @@ type refillTabSpec struct {
 var refillTabSpecs = []refillTabSpec{
 	{
 		label:  func(world w.World) string { return query.T(world, "Fill") },
+		lists:  func(w.World, ecs.Entity) bool { return true },
 		sinkOf: StoreFillSink,
 		movable: func(world w.World, store ecs.Entity) bool {
 			space, bounded := query.EnergySpace(world, store)
@@ -63,7 +68,11 @@ var refillTabSpecs = []refillTabSpec{
 		},
 	},
 	{
-		label:  func(world w.World) string { return query.T(world, "Drain") },
+		label: func(world w.World) string { return query.T(world, "Drain") },
+		// 熱は抜けないので、熱をためる物は並べない
+		lists: func(world w.World, store ecs.Entity) bool {
+			return world.Components.EnergyStore.Get(store).Kind != rawschema.EnergyKindHeat
+		},
 		sinkOf: StoreDrainSink,
 		movable: func(world w.World, store ecs.Entity) bool {
 			return world.Components.EnergyStore.Get(store).Amount > 0
@@ -129,6 +138,9 @@ func (st *RefillMenuState) Fetch(world w.World) (RefillProps, error) {
 	for i, spec := range refillTabSpecs {
 		tabs[i].Label = spec.label(world)
 		for _, store := range stores {
+			if !spec.lists(world, store) {
+				continue
+			}
 			tabs[i].Rows = append(tabs[i].Rows, refillRow{Entity: store, Disabled: !spec.selectable(world, store)})
 		}
 	}
@@ -209,20 +221,40 @@ func carriesAccepted(world w.World, sink FuelSink) bool {
 	return false
 }
 
+// refillTargetKey は持っているかとマスと束のキーの組。同じ所にある同じ物の行を1つにまとめる
+type refillTargetKey struct {
+	carried bool
+	coord   consts.Coord[consts.Tile]
+	stack   query.StackKey
+}
+
 // refillTargets はプレイヤーの手が届くためる物のうち、入れ物でない物を満タンの物も含めて返す。
-// 持っている灯り、足元か隣に置いてある炉や灯り、キューブが並ぶ
+// 持っている灯り、足元か隣に置いてある炉や灯り、キューブが並ぶ。運転している間に使えない物は並べない。
+// 同じ所にある同じ物は、先に見つけた1つだけを並べる
 func refillTargets(world w.World) []ecs.Entity {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return nil
 	}
+	seen := map[refillTargetKey]bool{}
 	var targets []ecs.Entity
 	q := query.ActiveFilter1[gc.EnergyStore](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		e := q.Entity()
-		if !query.IsEnergyContainer(world, e) && query.InReach(world, player, e) {
-			targets = append(targets, e)
+		if query.IsEnergyContainer(world, e) || !query.InReach(world, player, e) || query.BlockedWhileDriving(world, e) {
+			continue
 		}
+		if stack, ok := query.StackKeyOf(world, e); ok {
+			key := refillTargetKey{carried: query.CarriedBy(world, e, player), stack: stack}
+			if world.Components.GridElement.Has(e) {
+				key.coord = world.Components.GridElement.Get(e).Coord
+			}
+			if seen[key] {
+				continue
+			}
+			seen[key] = true
+		}
+		targets = append(targets, e)
 	}
 	return query.SortEntities(world, targets)
 }

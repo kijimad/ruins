@@ -33,8 +33,7 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 		return nil, fmt.Errorf("invalid ActivationWay: %w", err)
 	}
 
-	// 運転している間は操縦盤のほかの設備を使わない。隣に停めた別のキューブの操縦盤も、そこから設備を変えられるので使わせない
-	if driven, driving := query.DrivenCube(world); driving && world.Components.Deployable.Has(target) && world.Components.Prop.Has(target) && !isSeatOf(world, target, driven) {
+	if query.BlockedWhileDriving(world, target) {
 		msg := query.T(world, "You cannot use facilities while driving.")
 		gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
 		return &ActionResult{Success: false, State: gc.ActivityStateCanceled, Message: msg}, nil
@@ -142,10 +141,4 @@ func executeStorage(actor, storageEntity ecs.Entity, world w.World) (*ActionResu
 
 func executeMelee(actor ecs.Entity, target ecs.Entity, world w.World) (*ActionResult, error) {
 	return Execute(NewMeleeActivity(target), actor, world)
-}
-
-// isSeatOf は facility が cube の操縦盤かを返す
-func isSeatOf(world w.World, facility, cube ecs.Entity) bool {
-	seat, ok := query.CubeControlsOf(world, cube)
-	return ok && seat == facility
 }

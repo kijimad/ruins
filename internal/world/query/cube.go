@@ -254,6 +254,23 @@ func CubeHoldsBand(world w.World) bool {
 	return HasParkedCube(world) && !driven
 }
 
+// BlockedWhileDriving は運転している間に target を使えないかを返す。運転している間は、運転しているキューブの操縦盤のほかは、
+// キューブも車載の設備も使わない。隣に停めた別のキューブの操縦盤も、そこから設備を変えられるので使わせない
+func BlockedWhileDriving(world w.World, target ecs.Entity) bool {
+	driven, driving := DrivenCube(world)
+	if !driving {
+		return false
+	}
+	if world.Components.Cube.Has(target) {
+		return true
+	}
+	if !world.Components.Deployable.Has(target) || !world.Components.Prop.Has(target) {
+		return false
+	}
+	seat, ok := CubeControlsOf(world, driven)
+	return !ok || seat != target
+}
+
 // CubeControlsOf は cube の操縦盤を返す。操縦盤は1台に1つで、車体の範囲にある。無ければ ok=false
 func CubeControlsOf(world w.World, cube ecs.Entity) (ecs.Entity, bool) {
 	for _, f := range BodyFacilities(world, cube) {
