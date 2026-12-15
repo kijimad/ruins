@@ -2362,9 +2362,6 @@ type Prop struct {
 	WarpNextTrigger *WarpNextTriggerRaw `json:"warpNextTrigger,omitempty"`
 
 	WarpPrevTrigger *WarpPrevTriggerRaw `json:"warpPrevTrigger,omitempty"`
-
-	// WorkingAnimKeys 働いている間に重ねて描く絵
-	WorkingAnimKeys *[]SpriteKey `json:"workingAnimKeys,omitempty"`
 }
 
 // PropSpot 基準点から相対の位置に置くエンティティ1個

@@ -233,21 +233,8 @@ func (sys *RenderSpriteSystem) renderObjectLayer(world w.World, screen *ebiten.I
 		if err := sys.drawImage(world, screen, spriteRender, pos, 0, camera, false); err != nil {
 			return err
 		}
-		if overlay, ok := workingOverlay(world, entity, spriteRender); ok {
-			if err := sys.drawImage(world, screen, &overlay, pos, 0, camera, false); err != nil {
-				return err
-			}
-		}
 	}
 	return nil
-}
-
-// workingOverlay は働いている entity に重ねて描く絵を返す。重ねる絵を持たないか、働いていなければ ok は偽
-func workingOverlay(world w.World, entity ecs.Entity, sr *gc.SpriteRender) (gc.SpriteRender, bool) {
-	if len(sr.WorkingAnimKeys) == 0 || !query.IsWorking(world, entity) {
-		return gc.SpriteRender{}, false
-	}
-	return gc.SpriteRender{SpriteSheetName: sr.SpriteSheetName, SpriteKey: sr.WorkingKey, Depth: rawschema.SpriteDepthRug}, true
 }
 
 // renderShadows は物体と壁の影を描画する

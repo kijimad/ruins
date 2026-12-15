@@ -42,19 +42,20 @@ func (sys *AnimationSystem) Update(world w.World) error {
 		entity := spriteQuery.Entity()
 		spriteRender := world.Components.SpriteRender.Get(entity)
 
-		if len(spriteRender.AnimKeys) > 0 {
-			spriteRender.SpriteKey = sys.frameOf(spriteRender.AnimKeys)
+		// AnimKeysが空ならアニメーションなし
+		if len(spriteRender.AnimKeys) == 0 {
+			continue
 		}
-		if len(spriteRender.WorkingAnimKeys) > 0 {
-			spriteRender.WorkingKey = sys.frameOf(spriteRender.WorkingAnimKeys)
-		}
+
+		// アニメーション速度を計算（総時間を固定してフレーム数で割る）
+		numFrames := int64(len(spriteRender.AnimKeys))
+		frameInterval := TotalAnimationDuration / numFrames
+
+		// フレームインデックスを計算
+		frameIndex := (sys.animationCounter / frameInterval) % numFrames
+
+		// SpriteKeyを更新
+		spriteRender.SpriteKey = spriteRender.AnimKeys[frameIndex]
 	}
 	return nil
-}
-
-// frameOf は keys のうち今のフレームで描くキーを返す。総時間を固定してフレーム数で割る
-func (sys *AnimationSystem) frameOf(keys []string) string {
-	numFrames := int64(len(keys))
-	frameInterval := TotalAnimationDuration / numFrames
-	return keys[(sys.animationCounter/frameInterval)%numFrames]
 }

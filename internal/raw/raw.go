@@ -849,10 +849,6 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	if animKeys := PtrSlice(propRaw.AnimKeys); len(animKeys) > 0 {
 		spriteRender.AnimKeys = animKeys
 	}
-	if keys := PtrSlice(propRaw.WorkingAnimKeys); len(keys) > 0 {
-		spriteRender.WorkingAnimKeys = keys
-		spriteRender.WorkingKey = keys[0]
-	}
 	entitySpec.SpriteRender = &spriteRender
 
 	entitySpec.Passage = toGCPassage(propRaw.Passable)

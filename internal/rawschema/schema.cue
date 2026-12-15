@@ -1553,9 +1553,6 @@ import (
 		energyKind_match: true & energyStore.kind == energyConsumer.kind @rawgen(-)
 	}
 
-	// 働いている間に重ねて描く絵
-	workingAnimKeys?: [...#SpriteKey]
-
 	// 壊れたときに足元へ残す跡。省くと何も残さない
 	remainsId?: #EntityID
 	if remainsId != _|_ {
