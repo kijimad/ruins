@@ -117,6 +117,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 |---|---|---|---|
 | accepted | [燃料や電気で働く物を、ためる・使う・点け消しの1つの決まりに揃える](docs/design/261213191817.md) | 0/11 | refactor, ecs, item |
 | draft | [借りる建物に備え付けを持たせ、場所に意味を出す](docs/design/261207234441.md) | 5/9 | gamedesign, worldgen, item |
+| draft | [運転している間は運転しかできないようにする](docs/design/261215205820.md) | 0/9 | gamedesign, ui, movement |
 
 
 ## References
