@@ -30,7 +30,7 @@ func TestHUDRenderingSystem_Draw_nilレシーバは何もしない(t *testing.T)
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 
 	var sys *HUDRenderingSystem
-	require.NoError(t, sys.Draw(world, ebiten.NewImage(320, 240)))
+	require.NoError(t, sys.Draw(world, ebiten.NewImage(960, 720)))
 }
 
 func TestHUDRenderingSystem_Draw_パニックせず完了する(t *testing.T) {

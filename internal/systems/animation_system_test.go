@@ -15,14 +15,14 @@ func TestAnimationSystem_Update_DisableAnimationなら何もしない(t *testing
 	world.Resources.Config.DisableAnimation = true
 
 	e := world.ECS.NewEntity()
-	world.Components.SpriteRender.Add(e, &gc.SpriteRender{SpriteKey: "a", AnimKeys: []string{"a", "b", "c"}})
+	world.Components.SpriteRender.Add(e, &gc.SpriteRender{SpriteKey: "init", AnimKeys: []string{"a", "b", "c"}})
 
 	sys := NewAnimationSystem()
 	for range 50 {
 		require.NoError(t, sys.Update(world))
 	}
 
-	assert.Equal(t, "a", world.Components.SpriteRender.Get(e).SpriteKey, "無効化中はSpriteKeyが進まない")
+	assert.Equal(t, "init", world.Components.SpriteRender.Get(e).SpriteKey, "無効化中はSpriteKeyが進まない")
 }
 
 func TestAnimationSystem_Update_AnimKeysが空ならスキップ(t *testing.T) {
