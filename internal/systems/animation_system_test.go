@@ -62,7 +62,7 @@ func TestAnimationSystem_Update_フレームインデックスがアニメーシ
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
 			e := world.ECS.NewEntity()
-			world.Components.SpriteRender.Add(e, &gc.SpriteRender{SpriteKey: "k0", AnimKeys: []string{"k0", "k1", "k2"}})
+			world.Components.SpriteRender.Add(e, &gc.SpriteRender{SpriteKey: "init", AnimKeys: []string{"k0", "k1", "k2"}})
 
 			sys := NewAnimationSystem()
 			for range tt.updates {
@@ -78,14 +78,17 @@ func TestAnimationSystem_Update_Suspendedエンティティは対象外(t *testi
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
+	active := world.ECS.NewEntity()
+	world.Components.SpriteRender.Add(active, &gc.SpriteRender{SpriteKey: "init", AnimKeys: []string{"k0", "k1"}})
 	suspended := world.ECS.NewEntity()
-	world.Components.SpriteRender.Add(suspended, &gc.SpriteRender{SpriteKey: "k0", AnimKeys: []string{"k0", "k1"}})
+	world.Components.SpriteRender.Add(suspended, &gc.SpriteRender{SpriteKey: "init", AnimKeys: []string{"k0", "k1"}})
 	world.Components.Suspended.Add(suspended, &gc.Suspended{})
 
 	sys := NewAnimationSystem()
-	for range 100 {
+	for range 60 {
 		require.NoError(t, sys.Update(world))
 	}
 
-	assert.Equal(t, "k0", world.Components.SpriteRender.Get(suspended).SpriteKey, "退避中のエンティティは更新しない")
+	assert.Equal(t, "k1", world.Components.SpriteRender.Get(active).SpriteKey)
+	assert.Equal(t, "init", world.Components.SpriteRender.Get(suspended).SpriteKey)
 }
