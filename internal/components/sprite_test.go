@@ -45,4 +45,14 @@ func TestTexture_UnmarshalText(t *testing.T) {
 		assert.Nil(t, tex.Image)
 		assert.Nil(t, tex.Source)
 	})
+
+	t.Run("画像として読めないファイルはデコードエラー", func(t *testing.T) {
+		t.Parallel()
+		var tex Texture
+		err := tex.UnmarshalText([]byte("metadata/fonts/fonts.toml"))
+
+		require.Error(t, err)
+		assert.Nil(t, tex.Image)
+		assert.Nil(t, tex.Source)
+	})
 }
