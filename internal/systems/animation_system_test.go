@@ -85,7 +85,7 @@ func TestAnimationSystem_Update_Suspendedエンティティは対象外(t *testi
 	world.Components.Suspended.Add(suspended, &gc.Suspended{})
 
 	sys := NewAnimationSystem()
-	for range 60 {
+	for range 90 {
 		require.NoError(t, sys.Update(world))
 	}
 
