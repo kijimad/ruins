@@ -280,7 +280,7 @@ func TestBuildBlockViewIndex(t *testing.T) {
 	})
 }
 
-func TestCalculateTileVisibility_チャンク境界をまたいで視線が通り壁で遮られる(t *testing.T) {
+func TestFieldOfView_チャンク境界をまたいで視線が通り壁で遮られる(t *testing.T) {
 	t.Parallel()
 
 	// オーバーワールドは複数チャンクを1つのステージに束ねるため、視界はチャンク境界を透過する。
@@ -292,19 +292,18 @@ func TestCalculateTileVisibility_チャンク境界をまたいで視線が通�
 	radius := consts.WorldPixel(8 * int(consts.TileSize))
 	target := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: chunkW + 3, Y: 10}} // 隣チャンク側
 
-	lookup := func(vis []TileVisibility, g gc.GridElement) (visible bool, found bool) {
-		for _, v := range vis {
-			if v.Col == int(g.X) && v.Row == int(g.Y) {
-				return v.Visible, true
+	lookup := func(blockIndex map[gc.GridElement]bool, g gc.GridElement) (visible bool, found bool) {
+		fieldOfView(playerPos, radius, blocksIn(blockIndex), func(c plane.Coord[consts.Tile], v bool) {
+			if c == g.Coord {
+				visible, found = v, true
 			}
-		}
-		return false, false
+		})
+		return visible, found
 	}
 
 	t.Run("遮蔽が無ければ隣チャンク側が見える", func(t *testing.T) {
 		t.Parallel()
-		vis := calculateTileVisibilityWithDistance(playerPos, radius, map[gc.GridElement]bool{})
-		visible, found := lookup(vis, target)
+		visible, found := lookup(map[gc.GridElement]bool{}, target)
 		require.True(t, found, "対象タイルが視界走査範囲に入る")
 		assert.True(t, visible, "境界の向こう側のタイルが見える")
 	})
@@ -314,60 +313,9 @@ func TestCalculateTileVisibility_チャンク境界をまたいで視線が通�
 		blockIndex := map[gc.GridElement]bool{
 			{Coord: plane.Coord[consts.Tile]{X: chunkW, Y: 10}}: true, // 境界 x=chunkW 上の壁
 		}
-		vis := calculateTileVisibilityWithDistance(playerPos, radius, blockIndex)
-		visible, found := lookup(vis, target)
+		visible, found := lookup(blockIndex, target)
 		require.True(t, found, "対象タイルが視界走査範囲に入る")
 		assert.False(t, visible, "境界上の壁の向こうは見えない")
-	})
-}
-
-func TestBresenhamLineOfSight(t *testing.T) {
-	t.Parallel()
-
-	t.Run("遮蔽物がなければ見える", func(t *testing.T) {
-		t.Parallel()
-		blockIndex := map[gc.GridElement]bool{}
-
-		assert.True(t, bresenhamLineOfSight(0, 0, 5, 5, blockIndex))
-	})
-
-	t.Run("途中に壁があれば見えない", func(t *testing.T) {
-		t.Parallel()
-		blockIndex := map[gc.GridElement]bool{
-			{Coord: plane.Coord[consts.Tile]{X: 2, Y: 2}}: true,
-		}
-
-		assert.False(t, bresenhamLineOfSight(0, 0, 5, 5, blockIndex))
-	})
-
-	t.Run("起点の遮蔽物は遮蔽しない", func(t *testing.T) {
-		t.Parallel()
-		// 通れて見通せない置物の上に立つと、起点のタイルが遮蔽物として登録される
-		blockIndex := map[gc.GridElement]bool{
-			{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}}: true,
-		}
-
-		assert.True(t, bresenhamLineOfSight(0, 0, 3, 1, blockIndex))
-		assert.True(t, bresenhamLineOfSight(0, 0, -2, 0, blockIndex))
-	})
-
-	t.Run("ターゲット位置の壁は遮蔽しない", func(t *testing.T) {
-		t.Parallel()
-		// ターゲット自体が壁でも到達判定が先なので見える
-		blockIndex := map[gc.GridElement]bool{
-			{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}}: true,
-		}
-
-		assert.True(t, bresenhamLineOfSight(0, 0, 3, 3, blockIndex))
-	})
-
-	t.Run("隣接タイルは常に見える", func(t *testing.T) {
-		t.Parallel()
-		// 隣接はbresenhamの最初のステップでターゲット到達する
-		blockIndex := map[gc.GridElement]bool{}
-
-		assert.True(t, bresenhamLineOfSight(5, 5, 6, 5, blockIndex))
-		assert.True(t, bresenhamLineOfSight(5, 5, 5, 6, blockIndex))
 	})
 }
 
@@ -396,14 +344,14 @@ func TestCalculateLightSourceDarkness_壁が光を遮る(t *testing.T) {
 	t.Run("壁の手前のタイルは照らされる", func(t *testing.T) {
 		t.Parallel()
 		world := setup(t)
-		info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 6, Y: 5}, wall, 0.0, [3]float64{1, 1, 1})
+		info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[consts.Tile]{X: 6, Y: 5}, blocksIn(wall), 0.0, [3]float64{1, 1, 1})
 		assert.Less(t, info.Darkness, 1.0, "手前のタイルは光が届き暗闇が解消される")
 	})
 
 	t.Run("壁の裏のタイルは照らされない", func(t *testing.T) {
 		t.Parallel()
 		world := setup(t)
-		info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 9, Y: 5}, wall, 0.0, [3]float64{1, 1, 1})
+		info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[consts.Tile]{X: 9, Y: 5}, blocksIn(wall), 0.0, [3]float64{1, 1, 1})
 		assert.Equal(t, 1.0, info.Darkness, "壁の裏は光が遮られ完全に暗いまま")
 		// 光が寄与しないと RGB は 0 のまま。A は常に 255 が入るので RGB だけを見る。
 		// Darkness=1.0 なら描画側が色を無視するため、この色は実効に影響しない
@@ -414,7 +362,7 @@ func TestCalculateLightSourceDarkness_壁が光を遮る(t *testing.T) {
 		t.Parallel()
 		world := setup(t)
 		// 壁を除いた同座標で照らされることを示し、暗いのは距離でなく遮蔽が原因だと確定する
-		info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 9, Y: 5}, map[gc.GridElement]bool{}, 0.0, [3]float64{1, 1, 1})
+		info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[consts.Tile]{X: 9, Y: 5}, blocksIn(map[gc.GridElement]bool{}), 0.0, [3]float64{1, 1, 1})
 		assert.Less(t, info.Darkness, 1.0, "壁が無ければ壁の裏と同じ位置でも照らされる")
 	})
 }
@@ -440,8 +388,8 @@ func TestCalculateLightSourceDarkness_明るさの合成(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		addLight(world, 5, 5)
-		near := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 6, Y: 5}, noWall, 0.0, [3]float64{1, 1, 1})
-		far := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 13, Y: 5}, noWall, 0.0, [3]float64{1, 1, 1})
+		near := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[consts.Tile]{X: 6, Y: 5}, blocksIn(noWall), 0.0, [3]float64{1, 1, 1})
+		far := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[consts.Tile]{X: 13, Y: 5}, blocksIn(noWall), 0.0, [3]float64{1, 1, 1})
 		assert.Less(t, near.Darkness, far.Darkness, "近いタイルの方が暗さが小さい")
 	})
 
@@ -450,12 +398,12 @@ func TestCalculateLightSourceDarkness_明るさの合成(t *testing.T) {
 		// プラトー外の距離8で、1灯と2灯を比べる。加算されるので2灯の方が暗さが小さい
 		one := testutil.InitTestWorld(t)
 		addLight(one, 5, 5)
-		darknessOne := calculateLightSourceDarkness(collectLitLights(one), plane.Coord[int]{X: 13, Y: 5}, noWall, 0.0, [3]float64{1, 1, 1}).Darkness
+		darknessOne := calculateLightSourceDarkness(collectLitLights(one), plane.Coord[consts.Tile]{X: 13, Y: 5}, blocksIn(noWall), 0.0, [3]float64{1, 1, 1}).Darkness
 
 		two := testutil.InitTestWorld(t)
 		addLight(two, 5, 5)
 		addLight(two, 21, 5)
-		darknessTwo := calculateLightSourceDarkness(collectLitLights(two), plane.Coord[int]{X: 13, Y: 5}, noWall, 0.0, [3]float64{1, 1, 1}).Darkness
+		darknessTwo := calculateLightSourceDarkness(collectLitLights(two), plane.Coord[consts.Tile]{X: 13, Y: 5}, blocksIn(noWall), 0.0, [3]float64{1, 1, 1}).Darkness
 
 		assert.Less(t, darknessTwo, darknessOne, "2灯に照らされると加算で明るくなる")
 	})
@@ -464,7 +412,7 @@ func TestCalculateLightSourceDarkness_明るさの合成(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		// 光源を置かない。暗さ = 1 - 環境光
-		info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 5, Y: 5}, noWall, 0.3, [3]float64{1, 1, 1})
+		info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[consts.Tile]{X: 5, Y: 5}, blocksIn(noWall), 0.3, [3]float64{1, 1, 1})
 		assert.InDelta(t, 0.7, info.Darkness, 1e-9, "光が無ければ暗さは環境光で決まる")
 	})
 }
@@ -488,8 +436,8 @@ func TestCalculateLightSourceDarkness_明るい環境光では光源が何も足
 
 	// 光源の中心タイルを、白い環境光の明暗2条件で見る
 	const brightAmbient = 0.9
-	bright := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 5, Y: 5}, noWall, brightAmbient, [3]float64{1, 1, 1})
-	dark := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 5, Y: 5}, noWall, 0.06, [3]float64{1, 1, 1})
+	bright := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[consts.Tile]{X: 5, Y: 5}, blocksIn(noWall), brightAmbient, [3]float64{1, 1, 1})
+	dark := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[consts.Tile]{X: 5, Y: 5}, blocksIn(noWall), 0.06, [3]float64{1, 1, 1})
 
 	// 明るい屋外では火は色も明るさも足さない。色は環境光色、暗さは環境光だけで決まる
 	assert.Equal(t, color.RGBA{R: 255, G: 255, B: 255, A: 255}, bright.Color, "火の色が乗らず環境光色のまま")
@@ -517,7 +465,7 @@ func TestCalculateLightSourceDarkness_抑制時は有彩の環境光色をその
 
 	// 暖色の環境光。lightFadeHigh 以上の明るさなので火は寄与せず、環境光色がそのまま出る
 	warm := [3]float64{1.0, 0.72, 0.52}
-	info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 5, Y: 5}, noWall, 0.9, warm)
+	info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[consts.Tile]{X: 5, Y: 5}, blocksIn(noWall), 0.9, warm)
 	assert.Equal(t, color.RGBA{R: 255, G: 183, B: 132, A: 255}, info.Color, "抑制時は白でなく環境光の暖色をそのまま返す")
 }
 

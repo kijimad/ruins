@@ -8,7 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 )
 
-// 視界再計算 calculateTileVisibilityWithDistance の実寸を測るベンチ。半径は実ゲームと同じ
+// 視界再計算 fieldOfView の実寸を測るベンチ。半径は実ゲームと同じ
 // VisionRadiusTiles=40。荒れ地は壁が無くレイが最後まで伸びる最悪ケース、市街地は建物で
 // レイが早期終了しつつ blockIndex 参照が重いケース。視界更新は毎ターンここを丸ごと引き直すので、
 // 1回のコストが体感に直結する。回帰の番人として置く。
@@ -50,9 +50,15 @@ func benchVision(b *testing.B, block map[gc.GridElement]bool) {
 	b.Helper()
 	pos := benchPlayerPos()
 	radius := consts.WorldPixel(consts.VisionRadiusTiles) * consts.TileSize
+	blocks := blocksIn(block)
+	visible := 0
 	b.ResetTimer()
 	for range b.N {
-		calculateTileVisibilityWithDistance(pos, radius, block)
+		fieldOfView(pos, radius, blocks, func(_ plane.Coord[consts.Tile], v bool) {
+			if v {
+				visible++
+			}
+		})
 	}
 }
 

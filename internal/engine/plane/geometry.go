@@ -19,42 +19,14 @@ func IsAdjacent[T Numeric](a, b Coord[T]) bool {
 	return dx <= 1 && dy <= 1
 }
 
-// Line はBresenhamアルゴリズムで2点間の座標列を返す。始点と終点は含まない。
-// 純粋な整数グリッドのアルゴリズムなので、ドメイン単位でなく Coord[int] で扱う
-func Line(from, to Coord[int]) []Coord[int] {
-	var points []Coord[int]
-
-	dx := Abs(to.X - from.X)
-	dy := Abs(to.Y - from.Y)
-	sx := 1
-	if from.X > to.X {
-		sx = -1
-	}
-	sy := 1
-	if from.Y > to.Y {
-		sy = -1
-	}
-	err := dx - dy
-
-	cur := from
-	for {
-		if cur != from && cur != to {
-			points = append(points, cur)
-		}
-		if cur == to {
-			break
-		}
-		e2 := 2 * err
-		if e2 > -dy {
-			err -= dy
-			cur.X += sx
-		}
-		if e2 < dx {
-			err += dx
-			cur.Y += sy
-		}
-	}
-
+// Line はブレゼンハムの線で2点間の座標列を返す。始点と終点は含まない
+func Line[T ~int](from, to Coord[T]) []Coord[T] {
+	var points []Coord[T]
+	// 遮らないと答えて間のマスを全て集める
+	LineOfSight(from, to, func(c Coord[T]) bool {
+		points = append(points, c)
+		return false
+	})
 	return points
 }
 
