@@ -418,7 +418,7 @@ func TestRefillMenuState_隣の燃料の蓄えから携行缶へ詰めると蓄�
 	assert.True(t, sink.done(world), "満ちた携行缶のほかに詰める先が無いので閉じる")
 }
 
-func TestStoreDrainSink_燃料の蓄えは尽きたら閉じ戻らない(t *testing.T) {
+func TestStoreDrainSink_燃料の蓄えは尽きたら閉じる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	world.Components.Player.Add(world.ECS.NewEntity(), &gc.Player{})
