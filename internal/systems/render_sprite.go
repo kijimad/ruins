@@ -228,7 +228,7 @@ func (sys *RenderSpriteSystem) renderObjectLayer(world w.World, screen *ebiten.I
 			continue
 		}
 
-		spriteRender := world.Components.SpriteRender.Get(entity)
+		spriteRender := query.SpriteOf(world, entity)
 		pos := &gc.Position{Coord: consts.TileCenterToWorld(gridElement.Coord)}
 		if err := sys.drawImage(world, screen, spriteRender, pos, 0, camera, false); err != nil {
 			return err

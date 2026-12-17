@@ -28,13 +28,10 @@ func FindStackInInventory(world w.World, id string) (ecs.Entity, bool) {
 	return gc.InvalidEntity, false
 }
 
-// partlyUsed は entity が残量を持ち、上限まで残っていないかを返す
+// partlyUsed は entity が残りを持ち、上限まで残っていないかを返す
 func partlyUsed(world w.World, entity ecs.Entity) bool {
-	if !world.Components.Charge.Has(entity) {
-		return false
-	}
-	charge := world.Components.Charge.Get(entity)
-	return charge.Current < charge.Max
+	current, capacity, ok := Remaining(world, entity)
+	return ok && capacity > 0 && current < capacity
 }
 
 // FindAmmoInInventory は口径タグで owner のバックパック内の弾薬アイテムを検索する。
@@ -82,32 +79,31 @@ func LoadedAmmoName(world w.World, fire *gc.Fire) string {
 	return T(world, raw.ItemName(world.Resources.RawMaster, fire.LoadedAmmo))
 }
 
-// FireStarterOf は owner が着火に使う火種を返す。残量を持たない物、オフの物、オンの物の順に選び、
-// 同じ順位なら残量の少ない物を選ぶ。照らしている灯りを削らずに済むよう、オフの物から使う。
-// 減るのを1本に集め、ほかを新品のまま束ねてクラフトの材料にも使えるようにする
+// FireStarterOf は owner が火を点けるのに使う火種を返す。使い切りの物、消えている物、働いている物の順に選び、
+// 同じ順位なら残りの少ない物を選ぶ。照らしているライターを削らずに済むよう、消えている物から使う。
+// 減るのを1つに集め、ほかを満タンのまま束ねられるようにする。油の足りない物は使えない
 func FireStarterOf(world w.World, owner ecs.Entity) (ecs.Entity, bool) {
 	best := gc.InvalidEntity
-	bestRank, bestCharge := 0, 0
+	bestRank, bestAmount := 0, gc.EnergyAmount(0)
 	q := ecs.NewFilter1[gc.FireStarter](world.ECS).Query()
 	for q.Next() {
 		e := q.Entity()
 		if !CarriedBy(world, e, owner) {
 			continue
 		}
-		charge := chargeKey(world, e)
-		// 尽きて残った満たせる物は火を点けられない
-		if charge == 0 {
-			continue
+		rank, amount := 0, gc.EnergyAmount(0)
+		if world.Components.EnergyStore.Has(e) {
+			amount = world.Components.EnergyStore.Get(e).Amount
+			if amount < IgniteEnergyCost {
+				continue
+			}
+			rank = 1
+			if IsWorking(world, e) {
+				rank = 2
+			}
 		}
-		rank := 1
-		switch {
-		case charge < 0:
-			rank = 0
-		case IsOn(world, owner, e):
-			rank = 2
-		}
-		if best == gc.InvalidEntity || rank < bestRank || (rank == bestRank && charge < bestCharge) {
-			best, bestRank, bestCharge = e, rank, charge
+		if best == gc.InvalidEntity || rank < bestRank || (rank == bestRank && amount < bestAmount) {
+			best, bestRank, bestAmount = e, rank, amount
 		}
 	}
 	return best, best != gc.InvalidEntity
@@ -134,7 +130,7 @@ func FormatNameCount(name string, count int) string {
 func ItemLabel(world w.World, entity ecs.Entity, count int) string {
 	var label strings.Builder
 	label.WriteString(FormatNameCount(GetEntityName(entity, world), count))
-	for _, marker := range []string{ChargeMarker(world, entity), FreshnessMarker(world, entity), SwitchMarker(world, entity)} {
+	for _, marker := range []string{RemainingMarker(world, entity), FreshnessMarker(world, entity), SwitchMarker(world, entity)} {
 		if marker != "" {
 			label.WriteString(" (" + marker + ")")
 		}

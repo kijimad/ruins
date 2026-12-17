@@ -93,7 +93,7 @@ func updateCharacterStats(world w.World, entity ecs.Entity) {
 		lightQuery := query.ActiveFilter1[gc.LightSource](world).Query()
 		for lightQuery.Next() {
 			litem := lightQuery.Entity()
-			if !query.CarriedBy(world, litem, entity) || !query.LightLit(world, entity, litem) {
+			if !query.CarriedBy(world, litem, entity) || !query.LightLit(world, litem) {
 				continue
 			}
 			src := world.Components.LightSource.Get(litem)
@@ -148,9 +148,10 @@ func updateCharacterStats(world w.World, entity ecs.Entity) {
 	}
 }
 
-// updateCubeFuelCapacity はキューブの燃料タンクの上限を計算し直し、現在値を切り詰める。
+// updateCubeFuelCapacity はモジュールを外して上限が下がったときに、キューブにためた量を上限で切り詰める。
 func updateCubeFuelCapacity(world w.World, cube ecs.Entity) {
-	tank := world.Components.Charge.Get(cube)
-	tank.Max = int(query.CubeFuelCapacity(world, cube))
-	tank.Current = min(tank.Current, tank.Max)
+	if capacity, ok := query.EnergyCapacity(world, cube); ok && world.Components.EnergyStore.Has(cube) {
+		store := world.Components.EnergyStore.Get(cube)
+		store.Amount = min(store.Amount, capacity)
+	}
 }

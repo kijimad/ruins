@@ -4,6 +4,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -39,7 +40,7 @@ func SpawnCube(world w.World, seat consts.Coord[consts.Tile]) (ecs.Entity, error
 	entitySpec.GridElement = &gc.GridElement{Coord: seat}
 	entitySpec.Cube = &gc.Cube{}
 	entitySpec.Deployed = &gc.Deployed{}
-	entitySpec.Charge = &gc.Charge{Max: int(consts.CubeFuelCapacityBase), Current: int(consts.CubeFuelCapacityBase)}
+	entitySpec.EnergyStore = &gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: gc.EnergyAmount(consts.CubeFuelCapacityBase)}
 	entitySpec.LocationOnField = &gc.LocationOnField{}
 	entitySpec.StageBound = &gc.StageBound{Key: gc.NewOverworldStage()}
 	entitySpec.WeightCapacity = &gc.WeightCapacity{Max: consts.Milligram(consts.CubeWeightCapacityKg * consts.MilligramPerKg)}

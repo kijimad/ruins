@@ -247,14 +247,14 @@ func elementMult(target ecs.Entity, element rawschema.Element, world w.World) co
 }
 
 // applyAttackDamage は命中を判定し、当たれば applyHit で与える。外れたらログと見た目の効果を出す。
-// 近接・射撃・投げるが使う。weapon は攻撃に使った武器の実体で、残量を持てば当たっても外れても最後に減らす。
+// 近接・射撃・投げるが使う。weapon は攻撃に使った武器の実体で、耐久を持てば当たっても外れても最後に減らす。
 // 武器の実体を持たない攻撃は gc.InvalidEntity を渡す
 func applyAttackDamage(actor, target ecs.Entity, world w.World, weapon ecs.Entity, attack gc.Attacker, attackMethodName i18n.Msgid, hitRateModifier int, damageModifier int) error {
 	if attack == nil {
 		return fmt.Errorf("attack must not be nil")
 	}
 	// 減らす量は殴る前の対象で決め、武器は最後に減らす。先に消すと、壊したときの産出が武器の道具の値を読めない
-	if query.ChargeTriggerOf(world, weapon) == query.ChargeTriggerOnUse {
+	if weapon != gc.InvalidEntity && world.Components.Charge.Has(weapon) {
 		defer gameaction.ConsumeCharge(world, weapon, attackChargeCost(world, weapon, target))
 	}
 

@@ -41,7 +41,7 @@ func SortEntities(world w.World, entities []ecs.Entity) []ecs.Entity {
 			return c
 		}
 		// 残量の多い物を上に置く
-		return cmp.Compare(chargeKey(world, b), chargeKey(world, a))
+		return cmp.Compare(remainingKey(world, b), remainingKey(world, a))
 	})
 
 	return named

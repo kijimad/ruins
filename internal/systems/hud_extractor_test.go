@@ -443,10 +443,14 @@ func TestTemperatureArrow_熱源のそばでは赤の上向き(t *testing.T) {
 	world, e := newColdPlayer(t)
 
 	// 環境の冷えを上回る暖かさになるよう焚き火を2つ隣接させる
-	_, err := lifecycle.SpawnProp(world, "fire", 6, 5)
+	hearth1, err := lifecycle.SpawnProp(world, "hearth", 6, 5)
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnProp(world, "fire", 4, 5)
+	world.Components.EnergyStore.Get(hearth1).Amount = 60
+	world.Components.Switch.Get(hearth1).On = true
+	hearth2, err := lifecycle.SpawnProp(world, "hearth", 4, 5)
 	require.NoError(t, err)
+	world.Components.EnergyStore.Get(hearth2).Amount = 60
+	world.Components.Switch.Get(hearth2).On = true
 	grid := world.Components.GridElement.Get(e)
 	temp, err := query.AmbientTemperatureAt(world, grid.X, grid.Y)
 	require.NoError(t, err)
@@ -587,7 +591,7 @@ func TestExtractCubeStatus_燃料ゲージは燃料ポイントの割合(t *test
 			world := testutil.InitTestWorld(t)
 			cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
 			require.NoError(t, err)
-			world.Components.Charge.Get(cube).Current = tt.current
+			world.Components.EnergyStore.Get(cube).Amount = gc.EnergyAmount(tt.current)
 
 			got := extractCubeStatus(world)
 

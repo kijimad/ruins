@@ -64,13 +64,14 @@ func TestSelectedHeld(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	torch := query.GetHeld(world, player)[0]
-	require.NotNil(t, torch, "初期装備の松明はスロット1にある")
+	broom, err := lifecycle.SpawnBackpackItem(world, "broom", 1)
+	require.NoError(t, err)
+	lifecycle.MoveToEquip(world, broom, player, gc.SlotHand1)
 
 	query.GetHandSelection(world).Slot = gc.SlotHand1
 	got, ok := query.SelectedHeld(world, player)
 	assert.True(t, ok)
-	assert.Equal(t, *torch, got)
+	assert.Equal(t, broom, got)
 
 	query.GetHandSelection(world).Slot = gc.SlotHand2
 	_, ok = query.SelectedHeld(world, player)
@@ -87,11 +88,14 @@ func TestGetHeld_装備した武器を欄の順で返す(t *testing.T) {
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
-	// SpawnPlayer は初期装備の松明をスロット1に武器として装備する
+	broom, err := lifecycle.SpawnBackpackItem(world, "broom", 1)
+	require.NoError(t, err)
+	lifecycle.MoveToEquip(world, broom, player, gc.SlotHand1)
+
 	weapons := query.GetHeld(world, player)
 	require.Len(t, weapons, 5)
-	require.NotNil(t, weapons[0], "スロット1に初期装備の松明が入っている")
-	assert.True(t, query.IsHoldable(world, *weapons[0]), "松明は近接コンポーネントを持つので武器と判定される")
+	require.NotNil(t, weapons[0], "スロット1に装備した箒が入っている")
+	assert.True(t, query.IsHoldable(world, *weapons[0]), "箒は近接コンポーネントを持つので武器と判定される")
 	for i := 1; i < 5; i++ {
 		assert.Nil(t, weapons[i], "スロット%dは空", i+1)
 	}

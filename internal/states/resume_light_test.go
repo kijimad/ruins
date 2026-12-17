@@ -19,9 +19,14 @@ func TestSaveLoad_保留中のダーティフラグを保存し再導出で松�
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	// SpawnPlayer は松明を初期装備し StatsChanged と WeightDirty を立てる。転写・再計算はまだ走らない
+	// SpawnPlayer は最初の持ち物を持たせ StatsChanged と WeightDirty を立てる。転写・再計算はまだ走らない
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
+	for _, stack := range query.BackpackStacks(world, player) {
+		if world.Components.LightSource.Has(stack.Rep) {
+			world.Components.Switch.Get(stack.Rep).On = true
+		}
+	}
 	require.True(t, world.Components.StatsChanged.Has(player), "転写前は StatsChanged が保留")
 	require.True(t, world.Components.WeightDirty.Has(player), "再計算前は WeightDirty が保留")
 	require.False(t, world.Components.LightSource.Get(player).Enabled, "転写前の派生光源は消灯")

@@ -32,9 +32,6 @@ func NewCubeMenuState(cube ecs.Entity) (es.State[w.World], error) {
 			}})
 		}
 		choices = append(choices,
-			Choice{Label: query.T(world, "Fuel"), Run: pushChoice(func() (es.State[w.World], error) {
-				return NewFeedFuelMenuState(CubeFuelSink(cube))
-			})},
 			Choice{Label: query.T(world, "Module"), Run: pushChoice(func() (es.State[w.World], error) {
 				return NewCubeModuleMenuState(cube)
 			})},

@@ -198,10 +198,10 @@ func TestSpawn_同じ種なら見つかる物の残量も同じになる(t *test
 		require.NoError(t, err)
 
 		var got []int
-		q := ecs.NewFilter2[gc.Charge, gc.RawID](world.ECS).Query()
+		q := ecs.NewFilter2[gc.EnergyStore, gc.RawID](world.ECS).Query()
 		for q.Next() {
 			if world.Components.RawID.Get(q.Entity()).ID == "battery" {
-				got = append(got, world.Components.Charge.Get(q.Entity()).Current)
+				got = append(got, int(world.Components.EnergyStore.Get(q.Entity()).Amount))
 			}
 		}
 		return got

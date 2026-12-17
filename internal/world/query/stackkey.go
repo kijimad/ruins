@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
@@ -17,12 +18,12 @@ type StackKey struct {
 	RawID          string                     // 生成元の同定キー。まず品種が一致すること
 	FreshnessStage rawschema.FreshnessStageId // 腐敗品の鮮度段階。非腐敗品は空文字
 	Equip          string                     // 装備の個体差の指紋。性能の違う同名装備を束ねない。非装備は空文字
-	Charge         int                        // 残量の現在値。使いかけの物を束ねない。照らしている灯りは毎ターン変わる。残量を持たない物は -1
+	Remaining      int                        // 残りの量。使いかけの物を束ねない。働いている灯りは毎分変わる。残りを持たない物は -1
 	SwitchOn       bool                       // スイッチを持つ物はオンか。点けた物と消した物を束ねない
 }
 
 // StackKeyOf は entity のスタック同一性キーを返す。スタック同一判定の唯一の権威。
-// RawID に加え、腐敗品なら現在の鮮度段階を、装備なら性能の指紋を、残量を持つ物なら残量を、スイッチを持つ物ならオンかを含める。
+// RawID に加え、腐敗品なら現在の鮮度段階を、装備なら性能の指紋を、残りを持つ物なら残りの量を、スイッチを持つ物ならオンかを含める。
 // RawID を持たない実体はスタックになりえないので ok=false を返す。raw 定義を経ない
 // 実行時生成の実体、死亡フェードアウトのエフェクト等がこれにあたる
 func StackKeyOf(world w.World, entity ecs.Entity) (StackKey, bool) {
@@ -34,17 +35,9 @@ func StackKeyOf(world w.World, entity ecs.Entity) (StackKey, bool) {
 		key.FreshnessStage = stage
 	}
 	key.Equip = equipFingerprint(world, entity)
-	key.Charge = chargeKey(world, entity)
+	key.Remaining = remainingKey(world, entity)
 	key.SwitchOn = IsSwitchedOn(world, entity)
 	return key, true
-}
-
-// chargeKey は残量の現在値を返す。残量を持たなければ -1
-func chargeKey(world w.World, entity ecs.Entity) int {
-	if !world.Components.Charge.Has(entity) {
-		return -1
-	}
-	return world.Components.Charge.Get(entity).Current
 }
 
 // equipFingerprint は装備の性能を1つの文字列に畳む。クラフトの乱数化で同名でも性能が
@@ -62,6 +55,30 @@ func equipFingerprint(world w.World, entity ecs.Entity) string {
 		fp += fmt.Sprintf("w%+v", *world.Components.Wearable.Get(entity))
 	}
 	return fp
+}
+
+// LocatedStackKey は持ち主かマスと、束のキーの組。同じ所にある同じ物を1つにまとめるのに使う
+type LocatedStackKey struct {
+	Owner ecs.Entity
+	Coord consts.Coord[consts.Tile]
+	Stack StackKey
+}
+
+// LocatedStackKeyOf は entity の LocatedStackKey を返す。持たれていれば持ち主を、置いてあればマスを入れる。
+// 収納の中の物は場所を区別しないので、呼ぶ側が置き場所で絞る。束になりえない物は ok が偽
+func LocatedStackKeyOf(world w.World, entity ecs.Entity) (LocatedStackKey, bool) {
+	stack, ok := StackKeyOf(world, entity)
+	if !ok {
+		return LocatedStackKey{}, false
+	}
+	key := LocatedStackKey{Stack: stack}
+	if owner, carried := Carrier(world, entity); carried {
+		key.Owner = owner
+	}
+	if world.Components.GridElement.Has(entity) {
+		key.Coord = world.Components.GridElement.Get(entity).Coord
+	}
+	return key, true
 }
 
 // SameStack は a と b が同一スタックに束ねられるかを返す。StackKey の等価そのもの。

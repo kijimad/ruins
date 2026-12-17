@@ -369,7 +369,7 @@ func TestSameStack_残量(t *testing.T) {
 	newTorch := func(world w.World, current int) ecs.Entity {
 		e := world.ECS.NewEntity()
 		world.Components.RawID.Add(e, &gc.RawID{ID: "torch"})
-		world.Components.Charge.Add(e, &gc.Charge{Max: 600, Current: current})
+		world.Components.EnergyStore.Add(e, &gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: gc.EnergyAmount(current)})
 		return e
 	}
 
@@ -396,7 +396,7 @@ func TestSameStack_スイッチ(t *testing.T) {
 	newLamp := func(world w.World, on bool) ecs.Entity {
 		e := world.ECS.NewEntity()
 		world.Components.RawID.Add(e, &gc.RawID{ID: "hand_lantern"})
-		world.Components.ItemSwitch.Add(e, &gc.ItemSwitch{On: on})
+		world.Components.Switch.Add(e, &gc.Switch{On: on})
 		return e
 	}
 

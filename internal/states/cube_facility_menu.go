@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
@@ -192,38 +191,21 @@ func newCubeTileMenuState(cube ecs.Entity, coord consts.Coord[consts.Tile]) es.S
 	}
 }
 
-// newCubeFacilityCellMenuState は車体の設備のマスで、点け消しするか外すかを選ぶメニューを開くファクトリを返す
+// newCubeFacilityCellMenuState は車体の設備のマスで、外すかを選ぶメニューを開くファクトリを返す。点け消しは隣に立って行う
 func newCubeFacilityCellMenuState(facility ecs.Entity) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return NewChoiceMenu(func(world w.World) (string, []Choice) {
-			var choices []Choice
-			if world.Components.FacilitySwitch.Has(facility) {
-				label := query.T(world, "Switch on")
-				if query.IsSwitchedOn(world, facility) {
-					label = query.T(world, "Switch off")
-				}
-				choices = append(choices, Choice{Label: label, Run: func(world w.World) (es.Transition[w.World], error) {
-					player, err := query.GetPlayerEntity(world)
-					if err != nil {
-						return es.Transition[w.World]{}, err
-					}
-					if _, err := activity.Execute(activity.NewToggleActivity(facility), player, world); err != nil {
-						return es.Transition[w.World]{}, err
-					}
-					return es.Transition[w.World]{Type: es.TransPop}, nil
-				}})
-			}
-			choices = append(choices,
-				Choice{Label: query.T(world, "Remove facility"), Run: func(world w.World) (es.Transition[w.World], error) {
+			choices := []Choice{
+				{Label: query.T(world, "Remove facility"), Run: func(world w.World) (es.Transition[w.World], error) {
 					if err := removeFacility(world, facility); err != nil {
 						return es.Transition[w.World]{}, err
 					}
 					return es.Transition[w.World]{Type: es.TransPop}, nil
 				}},
-				Choice{Label: query.T(world, "Close"), Run: func(_ w.World) (es.Transition[w.World], error) {
+				{Label: query.T(world, "Close"), Run: func(_ w.World) (es.Transition[w.World], error) {
 					return es.Transition[w.World]{Type: es.TransPop}, nil
 				}},
-			)
+			}
 			return query.GetEntityName(facility, world), choices
 		}), nil
 	}

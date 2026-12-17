@@ -34,7 +34,6 @@ func TestNewCubeMenuState_立ち位置と運転の状態で項目を絞る(t *te
 	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
 	parkedTail := func(world w.World) []string {
 		return []string{
-			query.T(world, "Fuel"),
 			query.T(world, "Module"),
 			query.T(world, "Facility"),
 			query.T(world, "Info"),

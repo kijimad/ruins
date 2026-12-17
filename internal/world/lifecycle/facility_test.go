@@ -324,18 +324,17 @@ func TestFacility_枠は設備として置くことも移すことも戻すこ�
 	require.ErrorIs(t, removeErr, ErrFrameNotFacility)
 }
 
-func TestPlaceFacility_燃料を使う設備は持ち物の間も設備のスイッチを持ち装着しても消えたまま(t *testing.T) {
+func TestPlaceFacility_燃料を使う設備は持ち物の間もスイッチを持ち装着しても消えたまま(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
 	lamp, err := SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	carried := []any{world.Components.ItemSwitch.Has(lamp), *world.Components.FacilitySwitch.Get(lamp)}
+	carried := *world.Components.Switch.Get(lamp)
 
 	_, err = PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 
-	assert.Equal(t, []any{false, gc.FacilitySwitch{On: false}}, carried)
-	assert.Equal(t, gc.FacilitySwitch{On: false}, *world.Components.FacilitySwitch.Get(lamp))
+	assert.Equal(t, []gc.Switch{{On: false}, {On: false}}, []gc.Switch{carried, *world.Components.Switch.Get(lamp)})
 }
 
 func TestRemoveFacility_点けた設備は消して戻す(t *testing.T) {
@@ -347,12 +346,12 @@ func TestRemoveFacility_点けた設備は消して戻す(t *testing.T) {
 	require.NoError(t, err)
 	_, err = PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
-	world.Components.FacilitySwitch.Get(lamp).On = true
+	world.Components.Switch.Get(lamp).On = true
 
 	query.GetVisionState(world).ConsumePendingUpdate()
 
 	require.NoError(t, RemoveFacility(world, lamp, player))
-	assert.False(t, query.LightLit(world, player, lamp), "持ち物の中では照らさない")
+	assert.False(t, query.LightLit(world, lamp), "持ち物の中では照らさない")
 	assert.True(t, query.GetVisionState(world).ConsumePendingUpdate(), "灯りが消えたので視界を計算し直す")
 }
 
@@ -363,7 +362,7 @@ func TestMoveFacility_点けた灯りを移すと視界を計算し直す(t *tes
 	require.NoError(t, err)
 	_, err = PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
-	world.Components.FacilitySwitch.Get(lamp).On = true
+	world.Components.Switch.Get(lamp).On = true
 	query.GetVisionState(world).ConsumePendingUpdate()
 
 	require.NoError(t, MoveFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 8, Y: 12}))

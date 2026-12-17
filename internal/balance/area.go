@@ -48,9 +48,9 @@ func FoodDays(p Params, nutrition int) float64 {
 	return float64(nutrition) / (p.TurnsPerDay * hungerDrainPerTurn(p))
 }
 
-// FuelNights は熱 heat で、地面に直に起こした火を何晩絶やさずにいられるかを返す
+// FuelNights は熱 heat で、炉の火を何晩絶やさずにいられるかを返す
 func FuelNights(heat consts.Heat) float64 {
-	return float64(heat.BurnTurns(query.GroundBurnEfficiency)) / nightTurns
+	return float64(heat.BurnTurns(hearthPerMinute)) / nightTurns
 }
 
 // AreaSupplySample は1つの種と北の深さで測ったエリアの量

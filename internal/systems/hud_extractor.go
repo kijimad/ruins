@@ -149,7 +149,7 @@ func extractCubeStatus(world w.World) hud.CubeStatusData {
 	if !ok {
 		return hud.CubeStatusData{}
 	}
-	fuel, _ := query.ChargeRatio(world, cube)
+	fuel, _ := query.RemainingRatio(world, cube)
 	return hud.CubeStatusData{
 		Visible:   true,
 		Name:      query.GetEntityName(cube, world),
@@ -315,7 +315,7 @@ func extractHandSlotsData(world w.World) hud.HandSlotsData {
 					spriteSheet = spriteRender.SpriteSheetName
 					spriteName = spriteRender.SpriteKey
 				}
-				chargeRatio, hasCharge = query.ChargeRatio(world, *item)
+				chargeRatio, hasCharge = query.RemainingRatio(world, *item)
 			}
 
 			slots = append(slots, hud.HandSlotInfo{

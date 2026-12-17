@@ -55,20 +55,11 @@ func InitializeSystems(world w.World) (map[string]w.Updater, map[string]w.Render
 	conditionSystem := &ConditionSystem{}
 	updaters[conditionSystem.String()] = conditionSystem
 
-	fireSystem := &FireSystem{}
-	updaters[fireSystem.String()] = fireSystem
-
-	whileOnChargeSystem := &WhileOnChargeSystem{}
-	updaters[whileOnChargeSystem.String()] = whileOnChargeSystem
-
-	facilityFuelSystem := &FacilityFuelSystem{}
-	updaters[facilityFuelSystem.String()] = facilityFuelSystem
+	energyUseSystem := &EnergyUseSystem{}
+	updaters[energyUseSystem.String()] = energyUseSystem
 
 	cubeControlsSystem := &CubeControlsSystem{}
 	updaters[cubeControlsSystem.String()] = cubeControlsSystem
-
-	deployedFuelSystem := &DeployedFuelSystem{}
-	updaters[deployedFuelSystem.String()] = deployedFuelSystem
 
 	enemySpawnerSystem := &EnemySpawnerSystem{}
 	updaters[enemySpawnerSystem.String()] = enemySpawnerSystem

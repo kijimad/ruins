@@ -68,6 +68,14 @@ type SpriteSheet struct {
 	Sprites map[string]Sprite
 }
 
+// SwitchSprite は点け消しで絵が切り替わる物に付く。働いている間は SpriteRender の絵の代わりに Key の絵を描く
+type SwitchSprite struct {
+	// 今描く絵のキー。AnimKeys があればアニメーションのシステムがコマを選ぶ
+	Key string
+	// コマ送りする絵のキーの一覧。空ならコマ送りしない
+	AnimKeys []string
+}
+
 // SpriteRender component
 // コンポーネントはセーブ&ロード時のシリアライズが必要なので、ファイル類をそのまま保存できない
 type SpriteRender struct {

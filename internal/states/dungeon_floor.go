@@ -111,12 +111,10 @@ func (st *DungeonState) spawnFloor(world w.World, depth int, def *dungeon.Dungeo
 		upStair = e
 	}
 
-	// デバッグの街ステージには長く燃える火を hearth の上へ自動設置する。適温を確保して睡眠を入ってすぐ試せる。
-	// 火の燃える残りは実行時の状態で raw に書けないので、ここで付ける
+	// デバッグの街ステージの石組は長く燃える量を入れて点けておく。適温を確保して睡眠を入ってすぐ試せる。
+	// 生成時はオフの決まりがあるので raw に書けず、ここで点ける
 	if def.Name() == dungeon.DebugTownID {
-		if err := spawnDebugStageFire(world); err != nil {
-			return zero, noEntity, err
-		}
+		lightDebugStageHearth(world)
 	}
 
 	// 生成物(上り階段を含む)をこのステージへ束縛して識別できるようにする
@@ -125,34 +123,21 @@ func (st *DungeonState) spawnFloor(world w.World, depth int, def *dungeon.Dungeo
 	return start, upStair, nil
 }
 
-// debugStageFireBurnTurns はデバッグ街の火が燃え続けるターン数。睡眠テスト中に消えない長さにする
-const debugStageFireBurnTurns = 7 * consts.Day
+// debugStageFireMinutes はデバッグ街の石組が燃え続ける分数。睡眠テスト中に消えない長さにする
+const debugStageFireMinutes = 7 * 24 * 60
 
-// spawnDebugStageFire はテンプレートが置いた hearth の上へ長く燃える火を置く。
-// 石組の中で火を焚く見た目になり、本番の着火と同じく fire prop へ Burning を付ける。
-// hearth が無ければ何もしない
-func spawnDebugStageFire(world w.World) error {
-	var coord consts.Coord[consts.Tile]
-	found := false
-	q := query.ActiveFilter2[gc.RawID, gc.GridElement](world).Query()
+// lightDebugStageHearth はテンプレートが置いた石組に長く燃える量を入れて点ける。石組が無ければ何もしない
+func lightDebugStageHearth(world w.World) {
+	q := query.ActiveFilter3[gc.RawID, gc.EnergyStore, gc.Switch](world).Query()
 	for q.Next() {
 		e := q.Entity()
 		if world.Components.RawID.Get(e).ID == "hearth" {
-			coord = world.Components.GridElement.Get(e).Coord
-			found = true
+			world.Components.EnergyStore.Get(e).Amount = debugStageFireMinutes
+			world.Components.Switch.Get(e).On = true
 			q.Close()
-			break
+			return
 		}
 	}
-	if !found {
-		return nil
-	}
-	fire, err := lifecycle.SpawnProp(world, "fire", coord.X, coord.Y)
-	if err != nil {
-		return fmt.Errorf("failed to spawn debug stage fire: %w", err)
-	}
-	world.Components.Burning.Add(fire, &gc.Burning{Remaining: debugStageFireBurnTurns})
-	return nil
 }
 
 // descend は1つ下の階へ swapTo で移動する。現階を退避し、未訪問なら生成、訪問済みなら再稼働する。
