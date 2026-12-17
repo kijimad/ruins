@@ -4,21 +4,18 @@
 
 FROM golang:1.27-bookworm AS base
 RUN apt update && apt install -y \
-    gcc \
-    libc6-dev \
-    libgl1-mesa-dev \
-    libxcursor-dev \
-    libxi-dev \
-    libxinerama-dev \
-    libxrandr-dev \
-    libxxf86vm-dev \
-    libasound2-dev \
-    pkg-config \
-    xorg-dev \
-    libx11-dev \
-    libopenal-dev \
-    xz-utils \
-    xvfb
+    libx11-6 \
+    libgl1 \
+    libglx-mesa0 \
+    libgl1-mesa-dri \
+    libxcursor1 \
+    libxi6 \
+    libxinerama1 \
+    libxrandr2 \
+    libxrender1 \
+    libxext6 \
+    xvfb \
+    xz-utils
 
 ARG UPX_VERSION=5.0.1
 RUN curl -fsSL "https://github.com/upx/upx/releases/download/v${UPX_VERSION}/upx-${UPX_VERSION}-amd64_linux.tar.xz" \
