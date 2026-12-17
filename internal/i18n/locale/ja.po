@@ -6917,6 +6917,15 @@ msgstr "灯油"
 msgid "A can of lamp oil. Its oil can be poured into an oil lantern and drained back out, and it burns well on a fire."
 msgstr "灯油の缶。油のランタンへ注ぎ、また抜き取れる。火にくべてもよく燃える。"
 
+msgid "Fuel Can"
+msgstr "携行缶"
+
+msgid "A steel jerry can for carrying fuel oil. Fill it from a fuel reserve, then pour it into an oil lantern or burn it in a hearth or the cube."
+msgstr "燃料の油を運ぶ鋼の携行缶。燃料の蓄えから詰め、油のランタンへ注ぐか、炉やキューブにくべる。"
+
+msgid "Fuel Reserve"
+msgstr "燃料の蓄え"
+
 msgid "Battery"
 msgstr "電池"
 

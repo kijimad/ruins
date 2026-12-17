@@ -91,9 +91,10 @@ func EnergySpace(world w.World, store ecs.Entity) (gc.EnergyAmount, bool) {
 	return max(0, capacity-world.Components.EnergyStore.Get(store).Amount), true
 }
 
-// IsEnergyContainer は entity が、ためるだけで自分では使わない入れ物かを返す。ランプ油や電池がそうで、燃やすと中身だけが燃えて空で残る
+// IsEnergyContainer は entity が、ためるだけで自分では使わない持ち運べる入れ物かを返す。ランプ油や電池や携行缶がそうで、
+// 燃やすと中身だけが燃えて空で残る。燃料の蓄えのような置き物は入れ物でなく、補充メニューで入れる先と抜く元になる
 func IsEnergyContainer(world w.World, entity ecs.Entity) bool {
-	return world.Components.EnergyStore.Has(entity) && !world.Components.EnergyConsumer.Has(entity) && !world.Components.Cube.Has(entity)
+	return world.Components.Item.Has(entity) && world.Components.EnergyStore.Has(entity) && !world.Components.EnergyConsumer.Has(entity)
 }
 
 // AddableHeat は燃やせる fuel を熱のためる store へ入れたときに増える熱量を返す。上限があれば空きで削る
