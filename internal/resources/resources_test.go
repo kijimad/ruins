@@ -61,20 +61,3 @@ func TestSetSpriteSheets_シートと解決キャッシュの両方を更新す�
 	require.NotNil(t, resolvedUnderB)
 	assert.NotSame(t, cachedUnderA, resolvedUnderB)
 }
-
-func TestInitializeResources_エラーなくフィールドを置き換える(t *testing.T) {
-	t.Parallel()
-
-	r := &Resources{}
-	// 事前に値を入れておき、InitializeResources で上書きされることを確認する
-	r.SetScreenDimensions(100, 100)
-
-	err := r.InitializeResources()
-
-	require.NoError(t, err)
-	assert.NotNil(t, r.SpriteSheets)
-	// SetScreenDimensions で設定した値は *r 全体の置き換えにより消える
-	w, h := r.GetScreenDimensions()
-	assert.Zero(t, w)
-	assert.Zero(t, h)
-}

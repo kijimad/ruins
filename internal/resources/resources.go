@@ -12,7 +12,6 @@ import (
 )
 
 // Resources はゲーム固有のリソース管理を担当する
-// engine/resources.ResourceProviderインターフェースを実装する
 type Resources struct {
 	ScreenDimensions ScreenDimensions
 	SpriteSheets     map[string]components.SpriteSheet
@@ -58,12 +57,6 @@ func (r *Resources) SetScreenDimensions(width, height int) {
 func (r *Resources) SetSpriteSheets(sheets map[string]components.SpriteSheet) {
 	r.SpriteSheets = sheets
 	r.Sprites.SetSheets(sheets)
-}
-
-// InitializeResources は engine/resources.ResourceInitializer インターフェースを実装する
-func (r *Resources) InitializeResources() error {
-	*r = *InitGameResources()
-	return nil
 }
 
 // InitGameResources はゲームリソースを初期化する
