@@ -137,8 +137,7 @@ func TestRenderBaselineMarkdown_不明なプレイヤーはエラーを伝播す
 
 func TestRenderWeaponRestriction_該当武器が無ければ何も書かない(t *testing.T) {
 	t.Parallel()
-	// day20の危険度に該当しないMinDanger/MaxDangerを持つ敵しかいないテーブルでは
-	// WeaponRestrictionValues が空を返し、renderWeaponRestriction は何も書かず早期returnする。
+	// day20 の危険度に該当する敵がいないテーブル
 	raws := rawschema.Raws{
 		Members:     &[]rawschema.Member{{Id: BaselinePlayer, Name: "Ash"}},
 		BodyAttacks: &[]rawschema.BodyAttack{{Id: raw.BareHands, Name: "Bare hands", Melee: rawschema.Melee{Accuracy: 100, Damage: 3}}},
@@ -154,8 +153,7 @@ func TestRenderWeaponRestriction_該当武器が無ければ何も書かない(t
 
 func TestRenderViability_評価武器が無ければ何も書かない(t *testing.T) {
 	t.Parallel()
-	// 同上の理由でWeaponRestrictionValuesが空になり、WeaponViability の Total が0になるため
-	// renderViability は何も書かず早期returnする。
+	// day20 の危険度に該当する敵がいないテーブル
 	raws := rawschema.Raws{
 		Members:     &[]rawschema.Member{{Id: BaselinePlayer, Name: "Ash"}},
 		BodyAttacks: &[]rawschema.BodyAttack{{Id: raw.BareHands, Name: "Bare hands", Melee: rawschema.Melee{Accuracy: 100, Damage: 3}}},
