@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -91,4 +92,79 @@ func TestMedian(t *testing.T) {
 	assert.InDelta(t, 2.0, median([]float64{2}), 1e-9, "要素1つはその値")
 	assert.InDelta(t, 3.0, median([]float64{5, 1, 3}), 1e-9, "奇数個は並べた中央")
 	assert.InDelta(t, 2.5, median([]float64{1, 2, 3, 4}), 1e-9, "偶数個は中央2つの平均")
+}
+
+func TestBaseline_不明なプレイヤーはエラー(t *testing.T) {
+	t.Parallel()
+	master := loadTestMaster(t)
+	weapon, err := LoadWeaponFromBodyAttack(master, raw.BareHands)
+	require.NoError(t, err)
+	_, err = Baseline(master, "nonexistent_player", weapon, BaselineAreaTable, BaselineDays)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "nonexistent_player", Collection: "Members"}, notFound)
+}
+
+func TestBaseline_不明な敵テーブルはエラー(t *testing.T) {
+	t.Parallel()
+	master := loadTestMaster(t)
+	weapon, err := LoadWeaponFromBodyAttack(master, raw.BareHands)
+	require.NoError(t, err)
+	_, err = Baseline(master, BaselinePlayer, weapon, "nonexistent_table", BaselineDays)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "nonexistent_table", Collection: "EnemyTables"}, notFound)
+}
+
+func TestRenderBaselineMarkdown_不明な攻撃IDはエラー(t *testing.T) {
+	t.Parallel()
+	master := loadTestMaster(t)
+	_, err := RenderBaselineMarkdown(master, "ash", "nonexistent_attack", 21)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "nonexistent_attack", Collection: "BodyAttacks"}, notFound)
+}
+
+func TestRenderBaselineMarkdown_不明なプレイヤーはエラーを伝播する(t *testing.T) {
+	t.Parallel()
+	// renderBaselineTables 内の Baseline の失敗が RenderBaselineMarkdown まで伝播することを確かめる。
+	master := loadTestMaster(t)
+	_, err := RenderBaselineMarkdown(master, "nonexistent_player", "bare_hands", 21)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "nonexistent_player", Collection: "Members"}, notFound)
+}
+
+func TestRenderWeaponRestriction_該当武器が無ければ何も書かない(t *testing.T) {
+	t.Parallel()
+	// day20の危険度に該当しないMinDanger/MaxDangerを持つ敵しかいないテーブルでは
+	// WeaponRestrictionValues が空を返し、renderWeaponRestriction は何も書かず早期returnする。
+	raws := rawschema.Raws{
+		Members:     &[]rawschema.Member{{Id: BaselinePlayer, Name: "Ash"}},
+		BodyAttacks: &[]rawschema.BodyAttack{{Id: raw.BareHands, Name: "Bare hands", Melee: rawschema.Melee{Accuracy: 100, Damage: 3}}},
+		EnemyTables: &[]rawschema.EnemyTable{{Id: BaselineAreaTable, Entries: []rawschema.EnemyTableEntry{
+			{Id: "ghost", MinDanger: 100, MaxDanger: 200, Weight: 1},
+		}}},
+	}
+	var b strings.Builder
+	err := renderWeaponRestriction(&b, raws)
+	require.NoError(t, err)
+	assert.Empty(t, b.String(), "該当武器が無ければ見出しも含め何も書かない")
+}
+
+func TestRenderViability_評価武器が無ければ何も書かない(t *testing.T) {
+	t.Parallel()
+	// 同上の理由でWeaponRestrictionValuesが空になり、WeaponViability の Total が0になるため
+	// renderViability は何も書かず早期returnする。
+	raws := rawschema.Raws{
+		Members:     &[]rawschema.Member{{Id: BaselinePlayer, Name: "Ash"}},
+		BodyAttacks: &[]rawschema.BodyAttack{{Id: raw.BareHands, Name: "Bare hands", Melee: rawschema.Melee{Accuracy: 100, Damage: 3}}},
+		EnemyTables: &[]rawschema.EnemyTable{{Id: BaselineAreaTable, Entries: []rawschema.EnemyTableEntry{
+			{Id: "ghost", MinDanger: 100, MaxDanger: 200, Weight: 1},
+		}}},
+	}
+	var b strings.Builder
+	err := renderViability(&b, raws)
+	require.NoError(t, err)
+	assert.Empty(t, b.String(), "評価対象の武器が無ければ見出しも含め何も書かない")
 }
