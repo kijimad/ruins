@@ -14,8 +14,8 @@ import (
 const (
 	// maxSignatureRows はテストの失敗の表に載せる行の上限
 	maxSignatureRows = 50
-	// maxNoteRunes は注記とクラッシュの1行目を表に載せるときの長さの上限
-	maxNoteRunes = 60
+	// maxCellRunes は表のセル1つに載せる長さの上限
+	maxCellRunes = 60
 	day          = 24 * time.Hour
 )
 
@@ -174,7 +174,7 @@ func writeCauses(b *strings.Builder, records []*record) {
 		l := rows[k]
 		note := ""
 		if len(l.last.annotations) > 0 {
-			note = truncate(l.last.annotations[0], maxNoteRunes)
+			note = l.last.annotations[0]
 		}
 		fmt.Fprintf(b, "| %s | %s | %s | %d | %s | %s |\n", cell(k.job), k.cause, cell(k.step), l.count, cell(note), l.link())
 	}
@@ -216,16 +216,17 @@ func writeSignatures(b *strings.Builder, records []*record) {
 			break
 		}
 		rw := rows[s]
-		fmt.Fprintf(b, "| %s | %s | %s | %d | %d | %s |\n", cell(s.pkg), cell(s.test), cell(truncate(s.detail, maxNoteRunes)), rw.count, len(rw.branches), rw.link())
+		fmt.Fprintf(b, "| %s | %s | %s | %d | %d | %s |\n", cell(s.pkg), cell(s.test), cell(s.detail), rw.count, len(rw.branches), rw.link())
 	}
 }
 
-// cell は fork の PR も書ける文字列をコードスパンで囲み、@ の通知やリンクとして解釈させない
+// cell は fork の PR も書ける文字列を、長さを切ってコードスパンで囲み、@ の通知やリンクとして解釈させない
 func cell(s string) string {
 	if s == "" {
 		return ""
 	}
-	return "`" + strings.NewReplacer("`", "'", "|", `\|`, "\r\n", " ", "\n", " ").Replace(s) + "`"
+	s = strings.NewReplacer("`", "'", "\r\n", " ", "\n", " ").Replace(truncate(s, maxCellRunes))
+	return "`" + strings.ReplaceAll(s, "|", `\|`) + "`"
 }
 
 func truncate(s string, n int) string {

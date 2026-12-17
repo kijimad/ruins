@@ -10,16 +10,20 @@ set -euo pipefail
 days="${FLAKE_DAYS:-14}"
 title="CI のフレーク集計"
 repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
-since=$(date -u -d "${days} days ago" +%Y-%m-%dT%H:%M:%SZ)
+now=$(date -u +%s)
 
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 mkdir -p "$dir/logs"
 
-# created で絞ると1,000件までしか返らない
-gh api --paginate -X GET "repos/${repo}/actions/workflows/check.yml/runs" \
-	-f created=">=${since}" -f status=completed -f per_page=100 \
-	--jq '.workflow_runs[] | {node_id, head_branch}' >"$dir/runs.jsonl"
+# created で絞ると1回に1,000件までしか返らないので、1日ずつ引く
+for i in $(seq "$days" -1 1); do
+	from=$(date -u -d "@$((now - i * 86400))" +%Y-%m-%dT%H:%M:%SZ)
+	to=$(date -u -d "@$((now - (i - 1) * 86400))" +%Y-%m-%dT%H:%M:%SZ)
+	gh api --paginate -X GET "repos/${repo}/actions/workflows/check.yml/runs" \
+		-f created="${from}..${to}" -f status=completed -f per_page=100 \
+		--jq '.workflow_runs[] | {node_id, head_branch}'
+done | sort -u >"$dir/runs.jsonl"
 
 # REST は1時間1,000要求までなので、ジョブと注記は GraphQL で引く。50件より多く渡すと 502 が返りやすい。
 # PR の実行は checkSuite の branch が空になるので、ブランチは REST の実行一覧から引く
@@ -57,7 +61,7 @@ jq -c -s '. as $r | range(0; length; 50) | [$r[.:. + 50][].node_id]' "$dir/runs.
 
 # 通信切れと停止はテストの出力が残らない
 jq -r 'select(.conclusion == "failure" or .conclusion == "timed_out")
-	| select([.annotations[].message | test("lost communication|shutdown signal|exit code 143")] | any | not)
+	| select([.annotations[].message | test("lost communication with the server|received a shutdown signal|exit code 143")] | any | not)
 	| .id' "$dir/jobs.jsonl" | sort -u |
 	while read -r job; do
 		gh api --allow-escape-sequences "repos/${repo}/actions/jobs/${job}/logs" >"$dir/logs/${job}.log" 2>/dev/null ||
