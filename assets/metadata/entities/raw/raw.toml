@@ -10679,7 +10679,7 @@
   id = "matches"
   material = "wood"
   name = "Matches"
-  spriteKey = "cardboard_box"
+  spriteKey = "matchbox"
   spriteSheetName = "field"
   value = 1
   weight = "5 g"
@@ -10690,7 +10690,7 @@
   id = "lighter"
   material = "metal"
   name = "Lighter"
-  spriteKey = "old_lamp"
+  spriteKey = "oil_lighter"
   spriteSheetName = "field"
   value = 40
   weight = "50 g"
