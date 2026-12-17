@@ -5,7 +5,6 @@ import (
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -31,12 +30,6 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 	}
 	if err := config.ActivationWay.Valid(); err != nil {
 		return nil, fmt.Errorf("invalid ActivationWay: %w", err)
-	}
-
-	if query.BlockedWhileDriving(world, target) {
-		msg := query.T(world, "You cannot use facilities while driving.")
-		gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
-		return &ActionResult{Success: false, State: gc.ActivityStateCanceled, Message: msg}, nil
 	}
 
 	switch interaction {

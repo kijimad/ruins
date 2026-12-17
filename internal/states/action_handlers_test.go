@@ -513,21 +513,6 @@ func TestGetInteractionActions_点け消し(t *testing.T) {
 		assert.Equal(t, []action{{gc.InteractionToggle, lantern}}, kinds(GetInteractionActions(world)))
 	})
 
-	t.Run("運転している間は車載の設備に出さない", func(t *testing.T) {
-		t.Parallel()
-		world := setup(t)
-		cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
-		require.NoError(t, err)
-		lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
-		require.NoError(t, err)
-		_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 4, Y: 6})
-		require.NoError(t, err)
-		parked := kinds(GetInteractionActions(world))
-
-		lifecycle.StartDriving(world, cube)
-		assert.Equal(t, [][]action{{{gc.InteractionToggle, lamp}}, nil}, [][]action{parked, kinds(GetInteractionActions(world))})
-	})
-
 	t.Run("同じマスに積んだ同じ物は1行にまとめ、点けた物と消えた物は分ける", func(t *testing.T) {
 		t.Parallel()
 		world := setup(t)
@@ -538,6 +523,57 @@ func TestGetInteractionActions_点け消し(t *testing.T) {
 		world.Components.Switch.Get(torch).On = true
 		assert.Len(t, kinds(GetInteractionActions(world)), 2)
 	})
+}
+
+// TestGetInteractionActions_運転している間も届く設備を使える は、運転している間も、操縦盤の隣の設備と、
+// 斜め隣に並べた停めたキューブの操縦盤が候補に出て、隣の収納を開けることを固定する
+func TestGetInteractionActions_運転している間も届く設備を使える(t *testing.T) {
+	t.Parallel()
+	at := func(x, y consts.Tile) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: x, Y: y} }
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, at(10, 10), "ash")
+	require.NoError(t, err)
+	parked, err := lifecycle.SpawnCube(world, at(11, 9))
+	require.NoError(t, err)
+	lifecycle.TurnCube(world, parked, at(0, 1))
+	driven, err := lifecycle.SpawnCube(world, at(10, 10))
+	require.NoError(t, err)
+	storageItem, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
+	require.NoError(t, err)
+	storage, err := lifecycle.PlaceFacility(world, driven, storageItem, at(9, 10))
+	require.NoError(t, err)
+	lampItem, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
+	require.NoError(t, err)
+	lamp, err := lifecycle.PlaceFacility(world, driven, lampItem, at(10, 11))
+	require.NoError(t, err)
+	drivenSeat, ok := query.CubeControlsOf(world, driven)
+	require.True(t, ok)
+	parkedSeat, ok := query.CubeControlsOf(world, parked)
+	require.True(t, ok)
+	lifecycle.StartDriving(world, driven)
+	require.True(t, query.PlayerOnCubeControls(world, driven))
+
+	type action struct {
+		Kind   gc.InteractionKind
+		Target ecs.Entity
+	}
+	actions := GetInteractionActions(world)
+	got := make([]action, 0, len(actions))
+	for _, a := range actions {
+		got = append(got, action{a.Interaction, a.Target})
+	}
+	assert.ElementsMatch(t, []action{
+		{gc.InteractionOpenCubeMenu, drivenSeat},
+		{gc.InteractionOpenCubeMenu, parkedSeat},
+		{gc.InteractionToggle, lamp},
+	}, got)
+
+	assert.Equal(t, []InteractionAction{
+		{Label: "Open Storage Crate (empty) (left)", Target: storage, Interaction: gc.InteractionStorage},
+	}, nearbyPickupActions(world))
+	result, err := activity.ExecuteInteraction(player, storage, gc.InteractionStorage, world)
+	require.NoError(t, err)
+	assert.Equal(t, []any{true, gc.BehaviorStorage}, []any{result.Success, result.ActivityName})
 }
 
 // actionKinds は InteractionAction の種別だけを取り出す

@@ -166,7 +166,7 @@ func TestToggleBehavior_車体に置いた設備は隣から点け消しし持�
 	assert.Equal(t, query.T(world, "%s is not on a cube body.", "Work Lamp"), query.GetGameLog(world).GetRecentEntries(1)[0].Text())
 }
 
-func TestExecuteInteraction_Toggle_運転中は設備を点け消しできない(t *testing.T) {
+func TestExecuteInteraction_Toggle_運転中も設備を点け消しできる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
@@ -181,6 +181,5 @@ func TestExecuteInteraction_Toggle_運転中は設備を点け消しできない
 
 	res, err := ExecuteInteraction(player, lamp, gc.InteractionToggle, world)
 	require.NoError(t, err)
-	assert.Equal(t, []bool{false, false}, []bool{res.Success, query.IsSwitchedOn(world, lamp)})
-	assert.Equal(t, query.T(world, "You cannot use facilities while driving."), query.GetGameLog(world).GetRecentEntries(1)[0].Text())
+	assert.Equal(t, []bool{true, true}, []bool{res.Success, query.IsSwitchedOn(world, lamp)})
 }
