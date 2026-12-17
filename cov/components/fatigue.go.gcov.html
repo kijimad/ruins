@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">84.6&nbsp;%</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
             <td class="headerCovTableEntry">13</td>
-            <td class="headerCovTableEntry">11</td>
+            <td class="headerCovTableEntry">13</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 13:22:42</td>
+            <td class="headerValue">2026-12-17 13:23:47</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -89,8 +89,8 @@
 <span id="L27"><span class="lineNum">      27</span>              : // FatigueSeverity は疲労段階を過労の不調の重症度へ写す。ok=false なら不調は立たない</span>
 <span id="L28"><span class="lineNum">      28</span>              : func (f *Fatigue) FatigueSeverity(defs NeedDefs) (Severity, bool) {</span>
 <span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         if f.Max &lt;= 0 {</span></span>
-<span id="L30"><span class="lineNum">      30</span> <span class="tlaUNC">           0 :                 return SeverityNone, false</span></span>
-<span id="L31"><span class="lineNum">      31</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :                 return SeverityNone, false</span></span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :         s := defs.fatigueStage(float64(f.Current) / float64(f.Max))</span></span>
 <span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :         return s.Condition, s.Condition != SeverityNone</span></span>
 <span id="L34"><span class="lineNum">      34</span>              : }</span>
