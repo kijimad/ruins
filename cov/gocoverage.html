@@ -659,7 +659,7 @@
 				
 				<option value="file301">github.com/kijimaD/ruins/internal/steam/steam_disabled.go (50.0%)</option>
 				
-				<option value="file302">github.com/kijimaD/ruins/internal/systems/animation_system.go (12.5%)</option>
+				<option value="file302">github.com/kijimaD/ruins/internal/systems/animation_system.go (100.0%)</option>
 				
 				<option value="file303">github.com/kijimaD/ruins/internal/systems/area_entry.go (93.8%)</option>
 				
@@ -679,7 +679,7 @@
 				
 				<option value="file311">github.com/kijimaD/ruins/internal/systems/deployed_fuel.go (100.0%)</option>
 				
-				<option value="file312">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.9%)</option>
+				<option value="file312">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.4%)</option>
 				
 				<option value="file313">github.com/kijimaD/ruins/internal/systems/facility_fuel.go (100.0%)</option>
 				
@@ -693,7 +693,7 @@
 				
 				<option value="file318">github.com/kijimaD/ruins/internal/systems/hud_extractor.go (92.6%)</option>
 				
-				<option value="file319">github.com/kijimaD/ruins/internal/systems/hud_rendering.go (19.4%)</option>
+				<option value="file319">github.com/kijimaD/ruins/internal/systems/hud_rendering.go (100.0%)</option>
 				
 				<option value="file320">github.com/kijimaD/ruins/internal/systems/hunger.go (100.0%)</option>
 				
@@ -51083,33 +51083,33 @@ func (sys AnimationSystem) String() string {
 // Update は全エンティティのスプライトアニメーションを更新する
 // w.Updater interfaceを実装
 func (sys *AnimationSystem) Update(world w.World) error {
-        <span class="cov0" title="0">if world.Resources.Config.DisableAnimation </span>{
-                <span class="cov0" title="0">return nil
+        <span class="cov8" title="1">if world.Resources.Config.DisableAnimation </span>{
+                <span class="cov8" title="1">return nil
 </span>        }
 
-        <span class="cov0" title="0">sys.animationCounter++
+        <span class="cov8" title="1">sys.animationCounter++
 </span>
-        <span class="cov0" title="0">spriteQuery := query.ActiveFilter1[gc.SpriteRender](world).Query()
+        <span class="cov8" title="1">spriteQuery := query.ActiveFilter1[gc.SpriteRender](world).Query()
         for spriteQuery.Next() </span>{
-                <span class="cov0" title="0">entity := spriteQuery.Entity()
+                <span class="cov8" title="1">entity := spriteQuery.Entity()
                 spriteRender := world.Components.SpriteRender.Get(entity)
 </span>
                 // AnimKeysが空ならアニメーションなし
-                <span class="cov0" title="0">if len(spriteRender.AnimKeys) == 0 </span>{
-                        <span class="cov0" title="0">continue</span>
+                <span class="cov8" title="1">if len(spriteRender.AnimKeys) == 0 </span>{
+                        <span class="cov8" title="1">continue</span>
                 }
 
                 // アニメーション速度を計算（総時間を固定してフレーム数で割る）
-                <span class="cov0" title="0">numFrames := int64(len(spriteRender.AnimKeys))
+                <span class="cov8" title="1">numFrames := int64(len(spriteRender.AnimKeys))
                 frameInterval := TotalAnimationDuration / numFrames
 </span>
                 // フレームインデックスを計算
-                <span class="cov0" title="0">frameIndex := (sys.animationCounter / frameInterval) % numFrames
+                <span class="cov8" title="1">frameIndex := (sys.animationCounter / frameInterval) % numFrames
 </span>
                 // SpriteKeyを更新
-                <span class="cov0" title="0">spriteRender.SpriteKey = spriteRender.AnimKeys[frameIndex]</span>
+                <span class="cov8" title="1">spriteRender.SpriteKey = spriteRender.AnimKeys[frameIndex]</span>
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 </pre>
 		
@@ -52228,7 +52228,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
                         if !query.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov0" title="0">return false
+                                <span class="cov8" title="1">return false
 </span>                        }
                 }
         }
@@ -53223,62 +53223,62 @@ func (sys HUDRenderingSystem) String() string {
 // Draw はHUD描画を行う
 // w.Renderer interfaceを実装
 func (sys *HUDRenderingSystem) Draw(world w.World, screen *ebiten.Image) error {
-        <span class="cov0" title="0">sys.Run(world, screen)
+        <span class="cov8" title="1">sys.Run(world, screen)
         return nil
 </span>}
 
 // Update はHUDシステム全体を更新する
 // w.Updater interfaceを実装
 func (sys *HUDRenderingSystem) Update(world w.World) error {
-        <span class="cov0" title="0">if sys == nil || !sys.enabled </span>{
-                <span class="cov0" title="0">return nil
+        <span class="cov8" title="1">if sys == nil || !sys.enabled </span>{
+                <span class="cov8" title="1">return nil
 </span>        }
 
         // 各ウィジェットの更新処理
-        <span class="cov0" title="0">if sys.gameInfo != nil </span>{
-                <span class="cov0" title="0">sys.gameInfo.Update(world)
+        <span class="cov8" title="1">if sys.gameInfo != nil </span>{
+                <span class="cov8" title="1">sys.gameInfo.Update(world)
 </span>        }
-        <span class="cov0" title="0">if sys.macroMap != nil </span>{
-                <span class="cov0" title="0">sys.macroMap.Update(world)
+        <span class="cov8" title="1">if sys.macroMap != nil </span>{
+                <span class="cov8" title="1">sys.macroMap.Update(world)
 </span>        }
-        <span class="cov0" title="0">if sys.debugOverlay != nil </span>{
-                <span class="cov0" title="0">sys.debugOverlay.Update(world)
+        <span class="cov8" title="1">if sys.debugOverlay != nil </span>{
+                <span class="cov8" title="1">sys.debugOverlay.Update(world)
 </span>        }
-        <span class="cov0" title="0">if sys.messageArea != nil </span>{
-                <span class="cov0" title="0">sys.messageArea.Update()
+        <span class="cov8" title="1">if sys.messageArea != nil </span>{
+                <span class="cov8" title="1">sys.messageArea.Update()
 </span>        }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
 // Run はHUD描画システムのメイン処理を実行する
 // worldからデータを抽出し、HUDを描画する
 func (sys *HUDRenderingSystem) Run(world w.World, screen *ebiten.Image) {
-        <span class="cov0" title="0">if sys == nil || !sys.enabled </span>{
-                <span class="cov0" title="0">return
+        <span class="cov8" title="1">if sys == nil || !sys.enabled </span>{
+                <span class="cov8" title="1">return
 </span>        }
 
         // worldから全HUDデータを一括抽出
-        <span class="cov0" title="0">hudData := ExtractHUDData(world)
+        <span class="cov8" title="1">hudData := ExtractHUDData(world)
         cv := uicore.NewEbitenCanvas(screen)
 </span>
         // 各ウィジェットにデータを渡して描画する。描画順がある
-        <span class="cov0" title="0">if sys.macroMap != nil </span>{
-                <span class="cov0" title="0">sys.macroMap.Draw(cv, hudData.MacroMap)
+        <span class="cov8" title="1">if sys.macroMap != nil </span>{
+                <span class="cov8" title="1">sys.macroMap.Draw(cv, hudData.MacroMap)
 </span>        }
-        <span class="cov0" title="0">if sys.debugOverlay != nil </span>{
-                <span class="cov0" title="0">sys.debugOverlay.Draw(screen, hudData.DebugOverlay)
+        <span class="cov8" title="1">if sys.debugOverlay != nil </span>{
+                <span class="cov8" title="1">sys.debugOverlay.Draw(screen, hudData.DebugOverlay)
 </span>        }
-        <span class="cov0" title="0">if sys.messageArea != nil </span>{
-                <span class="cov0" title="0">sys.messageArea.Draw(cv, hudData.MessageData)
+        <span class="cov8" title="1">if sys.messageArea != nil </span>{
+                <span class="cov8" title="1">sys.messageArea.Draw(cv, hudData.MessageData)
 </span>        }
-        <span class="cov0" title="0">if sys.handSlots != nil </span>{
-                <span class="cov0" title="0">sys.handSlots.Draw(cv, hudData.HandSlotsData, world)
+        <span class="cov8" title="1">if sys.handSlots != nil </span>{
+                <span class="cov8" title="1">sys.handSlots.Draw(cv, hudData.HandSlotsData, world)
 </span>        }
-        <span class="cov0" title="0">if sys.statusBadges != nil </span>{
-                <span class="cov0" title="0">sys.statusBadges.Draw(cv, hudData.StatusBadgesData)
+        <span class="cov8" title="1">if sys.statusBadges != nil </span>{
+                <span class="cov8" title="1">sys.statusBadges.Draw(cv, hudData.StatusBadgesData)
 </span>        }
-        <span class="cov0" title="0">if sys.gameInfo != nil </span>{
-                <span class="cov0" title="0">sys.gameInfo.Draw(cv, hudData.GameInfo)
+        <span class="cov8" title="1">if sys.gameInfo != nil </span>{
+                <span class="cov8" title="1">sys.gameInfo.Draw(cv, hudData.GameInfo)
 </span>        }
 }
 </pre>
