@@ -128,3 +128,32 @@ func TestSaveWorld_点け消しとためて使う物をロードで復元する(
 		{ID: "torch", Switch: gc.Switch{On: true}, Store: &gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: 600}, Consumer: gc.EnergyConsumer{Kind: rawschema.EnergyKindHeat, PerMinute: 1, Ignite: true}},
 	}, got, "最初の松明も含め、スイッチ・ためた量・使う量が戻る")
 }
+
+func TestSaveWorld_燃料の蓄えと携行缶の残りをロードで復元する(t *testing.T) {
+	t.Parallel()
+	sm, err := NewSerializationManager(WithSaveDir(t.TempDir()))
+	require.NoError(t, err)
+	world := testutil.InitTestWorld(t)
+	world.Components.Player.Add(world.ECS.NewEntity(), &gc.Player{})
+	reserve, err := lifecycle.SpawnProp(world, "fuel_reserve", 3, 3)
+	require.NoError(t, err)
+	world.Components.EnergyStore.Get(reserve).Amount = 17000
+	can, err := lifecycle.SpawnBackpackItem(world, "fuel_can", 1)
+	require.NoError(t, err)
+	world.Components.EnergyStore.Get(can).Amount = 4321
+	require.NoError(t, sm.SaveWorld(world, "slot1"))
+
+	fresh := testutil.InitTestWorld(t)
+	require.NoError(t, sm.LoadWorld(fresh, "slot1"))
+
+	got := map[string]gc.EnergyStore{}
+	q := ecs.NewFilter2[gc.RawID, gc.EnergyStore](fresh.ECS).Query()
+	for q.Next() {
+		id, store := q.Get()
+		got[id.ID] = *store
+	}
+	assert.Equal(t, map[string]gc.EnergyStore{
+		"fuel_reserve": {Kind: rawschema.EnergyKindOil, Amount: 17000},
+		"fuel_can":     {Kind: rawschema.EnergyKindOil, Amount: 4321},
+	}, got)
+}

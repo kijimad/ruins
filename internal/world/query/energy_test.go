@@ -138,6 +138,31 @@ func TestRemaining(t *testing.T) {
 	assert.Equal(t, []string{"750", "20", ""}, []string{query.RemainingMarker(world, lantern), query.RemainingMarker(world, broom), query.RemainingMarker(world, bread)})
 }
 
+func TestIsEnergyContainer(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	world.Components.Player.Add(world.ECS.NewEntity(), &gc.Player{})
+	oil, err := lifecycle.SpawnBackpackItem(world, "lamp_oil", 1)
+	require.NoError(t, err)
+	can, err := lifecycle.SpawnBackpackItem(world, "fuel_can", 1)
+	require.NoError(t, err)
+	battery, err := lifecycle.SpawnBackpackItem(world, "battery", 1)
+	require.NoError(t, err)
+	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
+	require.NoError(t, err)
+	reserve, err := lifecycle.SpawnProp(world, "fuel_reserve", 1, 1)
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
+	require.NoError(t, err)
+
+	got := map[ecs.Entity]bool{}
+	for _, e := range []ecs.Entity{oil, can, battery, lantern, reserve, cube} {
+		got[e] = query.IsEnergyContainer(world, e)
+	}
+	assert.Equal(t, map[ecs.Entity]bool{oil: true, can: true, battery: true, lantern: false, reserve: false, cube: false}, got,
+		"入れ物は、ためるだけの持ち物。使う灯り、置き物の蓄え、キューブは入れ物でない")
+}
+
 func TestAddableHeat(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

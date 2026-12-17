@@ -9922,6 +9922,11 @@
     pack = "1d1"
     weight = 1
 
+  [[itemGroups.entries]]
+    id = "fuel_can"
+    pack = "1d1"
+    weight = 1
+
 [[itemGroups]]
   id = "seafood"
   name = "海産物"
@@ -20266,6 +20271,20 @@
   [items.deployable]
     [items.deployable.frame]
 
+[[items]]
+  description = "A steel jerry can for carrying fuel oil. Fill it from a fuel reserve, then pour it into an oil lantern or burn it in a hearth or the cube."
+  id = "fuel_can"
+  material = "oil"
+  name = "Fuel Can"
+  spriteKey = "fuel_can"
+  spriteSheetName = "field"
+  value = 60
+  weight = "5 kg"
+  [items.energyStore]
+    initial = 0
+    kind = "oil"
+    max = 6000
+
 [[layouts]]
   id = "small_room"
   start = "rect_rooms"
@@ -25853,6 +25872,21 @@
   [props.spriteRender]
     depth = "floor"
     spriteKey = "bollard"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "据え付けの燃料タンク。携行缶に油を詰めて運べる。使うと減り、時間では満ちない"
+  hp = 60
+  id = "fuel_reserve"
+  name = "Fuel Reserve"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.energyStore]
+    kind = "oil"
+    max = 24000
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "fuel_reserve"
     spriteSheetName = "field"
 
 [[recipes]]

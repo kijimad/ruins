@@ -170,3 +170,7 @@ id = "bollard"
 [palette.props."l"]
 tile = "pavement"
 id = "fallen_signboard"
+
+[palette.props."F"]
+tile = "pavement"
+candidates = [{ id = "fuel_reserve", weight = 1 }, { id = "null", weight = 1 }]

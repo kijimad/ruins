@@ -210,6 +210,7 @@ func TestGetItemValue_ためるだけの入れ物は中身の割合を掛ける(
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
 			item := world.ECS.NewEntity()
+			world.Components.Item.Add(item, &gc.Item{})
 			world.Components.RawID.Add(item, &gc.RawID{ID: tt.rawID})
 			world.Components.Value.Add(item, &gc.Value{Value: 30})
 			world.Components.EnergyStore.Add(item, &gc.EnergyStore{Kind: rawschema.EnergyKindElectric, Amount: tt.amount})
