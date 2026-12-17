@@ -146,12 +146,7 @@ func SnowRankAt(world w.World, x, y consts.Tile) float64 {
 		absY = int(sb.LocalToAbsY(y))
 	}
 	ax := int(x)
-	gx, gy := plane.FloorDiv(ax, snowPatchSize), plane.FloorDiv(absY, snowPatchSize)
-	fx := smoothstep(float64(ax-gx*snowPatchSize) / snowPatchSize)
-	fy := smoothstep(float64(absY-gy*snowPatchSize) / snowPatchSize)
-	top := lerp(unitHash(gx, gy), unitHash(gx+1, gy), fx)
-	bottom := lerp(unitHash(gx, gy+1), unitHash(gx+1, gy+1), fx)
-	patch := lerp(top, bottom, fy)
+	patch := plane.ValueNoise(0, plane.Coord[int]{X: ax, Y: absY}, snowPatchSize)
 	return (1-snowJitterWeight)*patch + snowJitterWeight*unitHash(ax*snowPatchSize+1, absY*snowPatchSize+1)
 }
 
@@ -160,10 +155,6 @@ func unitHash(x, y int) float64 {
 	h := random.Mix2D(0, x, y)
 	return float64(h>>11) / (1 << 53)
 }
-
-func smoothstep(t float64) float64 { return t * t * (3 - 2*t) }
-
-func lerp(a, b, t float64) float64 { return a + (b-a)*t }
 
 // snowEdgeWidth は雪の塊の縁で、量が0から1まで変わる順位の幅。縁ほど薄く積もり、境目がぼける
 const snowEdgeWidth = 0.25

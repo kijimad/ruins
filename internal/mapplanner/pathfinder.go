@@ -32,57 +32,9 @@ func (pf *PathFinder) IsWalkable(pos plane.Coord[consts.Tile]) bool {
 	return pf.planData.Tiles[idx].Passable != nil
 }
 
-// FindPath はBFSでスタート地点からゴールまでのパスを探索する。
-// 上下左右の4方向移動のみサポートする。到達できない場合は空を返す
+// FindPath は上下左右の4方向でスタート地点からゴールまでのパスを探索する。到達できない場合は空を返す
 func (pf *PathFinder) FindPath(start, goal plane.Coord[consts.Tile]) []plane.Coord[consts.Tile] {
-	if !pf.IsWalkable(start) || !pf.IsWalkable(goal) {
-		return nil
-	}
-
-	// parent はパス復元用、visited は探索済み。どちらもタイル座標をキーにする
-	parent := map[plane.Coord[consts.Tile]]plane.Coord[consts.Tile]{}
-	visited := map[plane.Coord[consts.Tile]]bool{start: true}
-	queue := []plane.Coord[consts.Tile]{start}
-
-	for len(queue) > 0 {
-		cur := queue[0]
-		queue = queue[1:]
-
-		if cur == goal {
-			return pf.reconstructPath(parent, start, goal)
-		}
-
-		for _, d := range fourDirs {
-			next := cur.Add(d)
-			// IsWalkable が境界外を false にするので境界チェックは兼ねる
-			if visited[next] || !pf.IsWalkable(next) {
-				continue
-			}
-			visited[next] = true
-			parent[next] = cur
-			queue = append(queue, next)
-		}
-	}
-
-	return nil
-}
-
-// reconstructPath は親マップからスタート→ゴール順のパスを復元する
-func (pf *PathFinder) reconstructPath(parent map[plane.Coord[consts.Tile]]plane.Coord[consts.Tile], start, goal plane.Coord[consts.Tile]) []plane.Coord[consts.Tile] {
-	var path []plane.Coord[consts.Tile]
-	for cur := goal; ; cur = parent[cur] {
-		path = append(path, cur)
-		if cur == start {
-			break
-		}
-	}
-
-	// スタートからゴールの順序にする
-	for i, j := 0, len(path)-1; i < j; i, j = i+1, j-1 {
-		path[i], path[j] = path[j], path[i]
-	}
-
-	return path
+	return plane.FindPath(start, goal, pf.IsWalkable)
 }
 
 // IsReachable はスタート地点からゴール地点まで到達可能かを判定する

@@ -46,7 +46,7 @@ func rawTerrainAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chun
 	if reg.Lake != nil && lakeField(runSeed, x, y) > reg.Lake.Threshold {
 		return terrainLake, reg
 	}
-	if reg.Forest != nil && noiseAt(runSeed^forestNoiseChannel, x/forestCell, y/forestCell) > reg.Forest.Threshold {
+	if reg.Forest != nil && plane.ValueNoiseAt(runSeed^forestNoiseChannel, plane.Coord[float64]{X: x / forestCell, Y: y / forestCell}) > reg.Forest.Threshold {
 		return terrainForest, reg
 	}
 	return terrainOpen, reg
@@ -55,7 +55,7 @@ func rawTerrainAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chun
 // lakeField は湖のノイズを、チャンクの単位で測った位置 (x, y) で返す。チャンクの真ん中で閾値を超えれば湖のチャンクになり、
 // 湖の岸はタイルの細かさで測った同じノイズの等高線になる
 func lakeField(runSeed uint64, x, y float64) float64 {
-	return noiseAt(runSeed^lakeNoiseChannel, x/lakeCell, y/lakeCell)
+	return plane.ValueNoiseAt(runSeed^lakeNoiseChannel, plane.Coord[float64]{X: x / lakeCell, Y: y / lakeCell})
 }
 
 // terrainAt は幹線を通した後のチャンク c の地形と、c の行が属するリージョンを返す。幹線の通る湖のチャンクは陸にする

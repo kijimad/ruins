@@ -411,7 +411,7 @@ func (rp *soloPlanner) planConvergeAction(world w.World, entity ecs.Entity, solo
 // 値に1を足して測る。自分の立つマスの値は、自分がいることで重く数えられているので使わない。地図で下れない、
 // すなわち地図の届かないマスにいるか的の上にいるなら、見えた相手を追う。相手が的の上にいるなら、地図が扉や置物を
 // 壊す道で導くので追わない
-func closerThanMapTarget(world w.World, m *gc.DistanceMap, grid *gc.GridElement, steps []plane.Coord[consts.Tile], target ecs.Entity) bool {
+func closerThanMapTarget(world w.World, m *plane.DistanceMap[consts.Tile], grid *gc.GridElement, steps []plane.Coord[consts.Tile], target ecs.Entity) bool {
 	if len(steps) == 0 {
 		return true
 	}

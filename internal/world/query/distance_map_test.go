@@ -30,7 +30,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		world.Components.HP.Add(door, &gc.HP{})
 		world.Components.GridElement.Add(door, &gc.GridElement{Coord: at(2, 0)})
 
-		m := &gc.DistanceMap{}
+		m := &plane.DistanceMap[consts.Tile]{}
 		buildDistanceMap(world, m, []plane.Coord[consts.Tile]{at(0, 0)})
 		d, ok := m.Dist(at(3, 0))
 		require.True(t, ok)
@@ -52,7 +52,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		world.Components.RawID.Add(hedge, &gc.RawID{ID: "hedge"})
 		world.Components.GridElement.Add(hedge, &gc.GridElement{Coord: at(1, 0)})
 
-		m := &gc.DistanceMap{}
+		m := &plane.DistanceMap[consts.Tile]{}
 		buildDistanceMap(world, m, []plane.Coord[consts.Tile]{at(0, 0)})
 		d, ok := m.Dist(at(2, 0))
 		require.True(t, ok)
@@ -72,7 +72,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		world.Components.RawID.Add(fence, &gc.RawID{ID: "chain_link_fence"})
 		world.Components.GridElement.Add(fence, &gc.GridElement{Coord: at(1, 0)})
 
-		m := &gc.DistanceMap{}
+		m := &plane.DistanceMap[consts.Tile]{}
 		buildDistanceMap(world, m, []plane.Coord[consts.Tile]{at(0, 0)})
 		_, ok := m.Dist(at(1, 0))
 		assert.False(t, ok, "金網のマスは道に入らない")
@@ -94,7 +94,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		world.Components.EnemySpawner.Add(spawner, &gc.EnemySpawner{})
 		world.Components.GridElement.Add(spawner, &gc.GridElement{Coord: at(1, 0)})
 
-		m := &gc.DistanceMap{}
+		m := &plane.DistanceMap[consts.Tile]{}
 		buildDistanceMap(world, m, []plane.Coord[consts.Tile]{at(0, 0)})
 		_, ok := m.Dist(at(1, 0))
 		assert.False(t, ok, "スポナーのマスは道に入らない")
@@ -118,7 +118,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		si.Blocked = map[gc.GridElement]bool{}
 		si.Characters = map[gc.GridElement]ecs.Entity{{Coord: at(1, 0)}: ally, {Coord: at(1, 1)}: beast, {Coord: at(0, 1)}: enemy}
 
-		m := &gc.DistanceMap{}
+		m := &plane.DistanceMap[consts.Tile]{}
 		buildDistanceMap(world, m, []plane.Coord[consts.Tile]{at(0, 0)})
 		dAlly, _ := m.Dist(at(1, 0))
 		dBeast, _ := m.Dist(at(1, 1))
@@ -153,7 +153,7 @@ func BenchmarkBuildDistanceMap(b *testing.B) {
 		}
 	}
 	targets := []plane.Coord[consts.Tile]{{X: size / 2, Y: size / 2}}
-	m := &gc.DistanceMap{}
+	m := &plane.DistanceMap[consts.Tile]{}
 	buildDistanceMap(world, m, targets)
 	b.ResetTimer()
 	for b.Loop() {

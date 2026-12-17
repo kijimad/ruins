@@ -11,7 +11,7 @@ import (
 
 // GetRaidDistanceMap はシングルトンから、RaidTargets の的からの距離の地図を取得する。未構築なら作る。手番の外で引くと
 // 前の手番の地図が返る
-func GetRaidDistanceMap(world w.World) *gc.DistanceMap {
+func GetRaidDistanceMap(world w.World) *plane.DistanceMap[consts.Tile] {
 	m := GetSingleton[gc.RaidDistanceMap](world, world.Components.RaidDistanceMap)
 	if m == nil {
 		return nil
@@ -34,7 +34,7 @@ func InvalidateRaidDistanceMap(world w.World) {
 // gc.DistanceMapObstacleCost か通れないかに閉じる。空いたマスとプレイヤー側のマスは重み1にし、殴る相手を避けない。
 // プレイヤー側でないキャラクターのマスと、道具の要らない HP を持つ置物のマスは重み gc.DistanceMapObstacleCost にし、
 // 壊して進ませる。壁や地形、スポナー、道具が無いと削れない置物は通れない
-func buildDistanceMap(world w.World, m *gc.DistanceMap, targets []plane.Coord[consts.Tile]) {
+func buildDistanceMap(world w.World, m *plane.DistanceMap[consts.Tile], targets []plane.Coord[consts.Tile]) {
 	m.Built = true
 	si := GetSpatialIndex(world)
 	if si == nil {

@@ -77,7 +77,7 @@ func (s lakeShape) depth(p plane.Coord[consts.Tile]) float64 {
 	}
 	fx, fy := (float64(p.X)+0.5)/float64(s.chunkW), (float64(p.Y)+0.5)/float64(s.chunkH)
 	iso := (lakeField(s.runSeed, fx, fy) - s.threshold) * lakeCell * float64(min(s.chunkW, s.chunkH))
-	return min(dist, iso) - 2*float64(s.water.ShoreWobble)*valueNoise(s.runSeed^lakeShoreChannel, p, consts.Tile(s.water.ShoreCell))
+	return min(dist, iso) - 2*float64(s.water.ShoreWobble)*plane.ValueNoise(s.runSeed^lakeShoreChannel, p, consts.Tile(s.water.ShoreCell))
 }
 
 // tileAt は絶対タイル座標 p に置く水面か桟橋のタイルを返す。陸なら ok=false

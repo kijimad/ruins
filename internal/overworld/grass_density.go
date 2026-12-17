@@ -16,7 +16,7 @@ const (
 
 // grassPatchFactor は絶対タイル座標 p の草の密度倍率を返す。値ノイズ n の 3n² で、平均はおよそ0.9
 func grassPatchFactor(seed uint64, p plane.Coord[consts.Tile]) float64 {
-	n := valueNoise(seed, p, grassPatchCell)
+	n := plane.ValueNoise(seed, p, grassPatchCell)
 	return 3 * n * n
 }
 
