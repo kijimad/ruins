@@ -64,6 +64,17 @@ func TestFadeAnimation_Update(t *testing.T) {
 		assert.False(t, active)
 		assert.InDelta(t, 0.0, a.Alpha, 0.01)
 	})
+
+	t.Run("フェードイン時間0なら開始直後からAlphaが1.0になる", func(t *testing.T) {
+		t.Parallel()
+		a := FadeAnimation{
+			FadeInMs: 0, HoldMs: 100, FadeOutMs: 100,
+			TotalMs: 200, RemainingMs: 200, Alpha: 0,
+		}
+		active := a.Update(1)
+		assert.True(t, active)
+		assert.InDelta(t, 1.0, a.Alpha, 0.01)
+	})
 }
 
 func TestNewDamageEffect(t *testing.T) {

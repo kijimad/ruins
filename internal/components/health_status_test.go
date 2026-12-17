@@ -349,6 +349,7 @@ func TestConditionDefs_BloodDrop(t *testing.T) {
 	assert.Equal(t, 0, drop(HealthCondition{Type: ConditionType("liver_illness"), Severity: SeverityMedium}), "中度の病気は落とさない")
 	assert.Equal(t, 0, drop(HealthCondition{Type: ConditionType("liver_illness"), Severity: SeveritySevere, TendQuality: 100}), "治療した病気は落とさない")
 	assert.Equal(t, 66, drop(HealthCondition{Type: ConditionType("hypothermia"), Severity: SeveritySevere}), "重症の低体温は 22*3 の循環低下")
+	assert.Equal(t, 0, drop(HealthCondition{Type: ConditionType("unknown"), Severity: SeveritySevere}), "未登録の不調は失血しない")
 }
 
 func TestHealthStatus_BloodLoss(t *testing.T) {

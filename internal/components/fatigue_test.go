@@ -41,18 +41,20 @@ func TestFatigue_FatigueSeverity(t *testing.T) {
 
 	tests := []struct {
 		name    string
+		max     int
 		current int
 		wantSev Severity
 		wantOK  bool
 	}{
-		{"快調は過労なし", 0, SeverityNone, false},
-		{"疲労は軽度の過労", 600, SeverityMinor, true},
-		{"過労は中度の過労", 900, SeverityMedium, true},
+		{"快調は過労なし", 1000, 0, SeverityNone, false},
+		{"疲労は軽度の過労", 1000, 600, SeverityMinor, true},
+		{"過労は中度の過労", 1000, 900, SeverityMedium, true},
+		{"Maxが0なら過労なし", 0, 900, SeverityNone, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			f := &Fatigue{Max: 1000, Current: tt.current}
+			f := &Fatigue{Max: tt.max, Current: tt.current}
 			sev, ok := f.FatigueSeverity(testNeedDefs)
 			assert.Equal(t, tt.wantOK, ok)
 			assert.Equal(t, tt.wantSev, sev)
