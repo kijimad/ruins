@@ -221,7 +221,7 @@ func carriesAccepted(world w.World, sink FuelSink) bool {
 }
 
 // refillTargets はプレイヤーの手が届くためる物のうち、入れ物でない物を満タンの物も含めて返す。
-// 持っている灯り、足元か隣に置いてある炉や灯り、キューブが並ぶ。運転している間に使えない物は並べない。
+// 持っている灯り、足元か隣に置いてある炉や灯り、キューブが並ぶ。
 // 同じ所にある同じ物は、先に見つけた1つだけを並べる
 func refillTargets(world w.World) []ecs.Entity {
 	player, err := query.GetPlayerEntity(world)
@@ -233,7 +233,7 @@ func refillTargets(world w.World) []ecs.Entity {
 	q := query.ActiveFilter1[gc.EnergyStore](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		e := q.Entity()
-		if query.IsEnergyContainer(world, e) || !query.InReach(world, player, e) || query.BlockedWhileDriving(world, e) {
+		if query.IsEnergyContainer(world, e) || !query.InReach(world, player, e) {
 			continue
 		}
 		if key, ok := query.LocatedStackKeyOf(world, e); ok {

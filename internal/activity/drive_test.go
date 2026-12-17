@@ -127,26 +127,6 @@ func TestExecuteDriveAction_運転の1歩は動いた先の車体で一番大き
 	assert.Equal(t, consts.StandardActionCost+100, apBefore-world.Components.TurnBased.Get(player).AP.Current, "車体の角が椅子の上を通る")
 }
 
-func TestExecuteInteraction_運転している間は操縦盤のほかの設備を使わない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
-	player, err := lifecycle.SpawnPlayer(world, center, "ash")
-	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, center)
-	require.NoError(t, err)
-	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
-	storage, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 8, Y: 13})
-	require.True(t, ok)
-	lifecycle.StartDriving(world, cube)
-
-	result, err := ExecuteInteraction(player, storage, gc.InteractionStorage, world)
-	require.NoError(t, err)
-
-	assert.False(t, result.Success)
-	assert.Equal(t, []string{query.T(world, "You cannot use facilities while driving.")}, query.GetGameLog(world).GetHistory())
-}
-
 func TestExecuteMoveAction_操縦盤から外れていれば車体を停めて歩く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
@@ -167,27 +147,6 @@ func TestExecuteMoveAction_操縦盤から外れていれば車体を停めて�
 		world.Components.GridElement.Get(player).Coord,
 	}, "車体は動かず、プレイヤーが歩く")
 	assert.True(t, world.Components.Deployed.Has(cube), "車体を停める")
-}
-
-func TestExecuteInteraction_運転している間は隣に停めた別のキューブの操縦盤を使わない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
-	player, err := lifecycle.SpawnPlayer(world, center, "ash")
-	require.NoError(t, err)
-	driven, err := lifecycle.SpawnCube(world, center)
-	require.NoError(t, err)
-	parked, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 14, Y: 10})
-	require.NoError(t, err)
-	lifecycle.StartDriving(world, driven)
-	seat, ok := query.CubeControlsOf(world, parked)
-	require.True(t, ok)
-
-	result, err := ExecuteInteraction(player, seat, gc.InteractionOpenCubeMenu, world)
-	require.NoError(t, err)
-
-	assert.False(t, result.Success)
-	assert.Equal(t, []string{query.T(world, "You cannot use facilities while driving.")}, query.GetGameLog(world).GetHistory())
 }
 
 func TestExecuteInteraction_遺跡へ入るときは運転しているキューブを停める(t *testing.T) {

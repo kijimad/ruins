@@ -43,17 +43,13 @@ func TestRefillTargets_手が届くためる物のうち入れ物でない物を
 		"持っている物と、足元か隣の灯り・炉・キューブを並べる。入れ物の灯油と2マス先の灯りは並べない")
 }
 
-func TestRefillTargets_運転している間はキューブと車載の設備を並べず持ち物だけを並べる(t *testing.T) {
+func TestRefillTargets_運転している間もキューブを並べる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
 	world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
 	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
-	require.NoError(t, err)
-	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
-	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	hearth, err := lifecycle.SpawnProp(world, "brazier", 11, 10)
 	require.NoError(t, err)
@@ -62,7 +58,7 @@ func TestRefillTargets_運転している間はキューブと車載の設備を
 	lifecycle.StartDriving(world, cube)
 
 	require.True(t, query.PlayerOnCubeControls(world, cube))
-	assert.ElementsMatch(t, []ecs.Entity{lantern, hearth}, refillTargets(world), "隣に置いた炉は車載の設備でないので並ぶ")
+	assert.ElementsMatch(t, []ecs.Entity{cube, hearth, lantern}, refillTargets(world))
 }
 
 func TestRefillTargets_同じ所にある同じ物は1行にまとめる(t *testing.T) {

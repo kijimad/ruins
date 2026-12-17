@@ -149,7 +149,7 @@ func BodyFacilities(world w.World, cube ecs.Entity) []ecs.Entity {
 }
 
 // otherBodies は self 以外のキューブの車体のマスと、その上下左右の隣のマスを合わせて返す。車体は位置から導くので、
-// 2つの車体が隣り合うと枠がつながって1つの車体になってしまう。隣も含めて避ければ、車体どうしは必ず1マス離れる
+// 2つの車体が隣り合うと枠がつながって1つの車体になってしまう。隣も含めて避ければ、車体どうしは上下左右では必ず1マス離れる
 func otherBodies(world w.World, self ecs.Entity) TileSet {
 	return otherBodiesIn(world, frameTiles(world), self)
 }
