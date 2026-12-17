@@ -407,6 +407,7 @@ func TestRefillMenuState_隣の燃料の蓄えから携行缶へ詰めると蓄�
 	st := &RefillMenuState{}
 	props, err := st.Fetch(world)
 	require.NoError(t, err)
+	require.Equal(t, []refillRow{{Entity: reserve}}, props.Tabs[0].Rows, "満たすタブにも隣の蓄えが選べる行で並ぶ")
 	require.Equal(t, []refillRow{{Entity: reserve}}, props.Tabs[1].Rows, "抜くタブに隣の蓄えが選べる行で並ぶ")
 
 	sink := StoreDrainSink(world, reserve)
@@ -433,5 +434,26 @@ func TestStoreDrainSink_燃料の蓄えは尽きたら閉じる(t *testing.T) {
 
 	assert.Equal(t, gc.EnergyAmount(0), world.Components.EnergyStore.Get(reserve).Amount)
 	assert.Equal(t, gc.EnergyAmount(2000), world.Components.EnergyStore.Get(can).Amount)
+	assert.True(t, sink.done(world))
+}
+
+func TestStoreFillSink_携行缶の油を燃料の蓄えへ戻し満ちたら閉じる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	world.Components.Player.Add(world.ECS.NewEntity(), &gc.Player{})
+	reserve, err := lifecycle.SpawnProp(world, "fuel_reserve", 6, 5)
+	require.NoError(t, err)
+	world.Components.EnergyStore.Get(reserve).Amount = 23000
+	can, err := lifecycle.SpawnBackpackItem(world, "fuel_can", 1)
+	require.NoError(t, err)
+	world.Components.EnergyStore.Get(can).Amount = 6000
+	sink := StoreFillSink(world, reserve)
+	require.True(t, sink.accepts(world, can))
+	assert.Equal(t, "1000", sink.gain(world, can), "蓄えの空きの分だけ戻す")
+
+	require.NoError(t, sink.feed(world, can))
+
+	assert.Equal(t, gc.EnergyAmount(24000), world.Components.EnergyStore.Get(reserve).Amount)
+	assert.Equal(t, gc.EnergyAmount(5000), world.Components.EnergyStore.Get(can).Amount)
 	assert.True(t, sink.done(world))
 }

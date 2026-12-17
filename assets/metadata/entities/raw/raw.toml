@@ -25875,7 +25875,7 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "据え付けの燃料タンク。携行缶に油を詰めて運べる。使うと減り、尽きたら戻らない"
+  description = "据え付けの燃料タンク。携行缶に油を詰めて運べる。使うと減り、時間では満ちない"
   hp = 60
   id = "fuel_reserve"
   name = "Fuel Reserve"
