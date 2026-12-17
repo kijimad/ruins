@@ -25,30 +25,10 @@ gh api --paginate -X GET "repos/${repo}/actions/workflows/check.yml/runs" \
 	-f created=">=${since}" -f status=completed -f per_page=100 \
 	--jq '.workflow_runs[] | {node_id, head_branch}' >"$dir/runs.jsonl"
 
-# PR の実行は checkSuite の branch が空になるので、ブランチは REST の実行一覧から引く。
-# checkType: ALL で再実行の前の試行も取る
-query='query($ids: [ID!]!) {
-  nodes(ids: $ids) {
-    ... on WorkflowRun {
-      id
-      checkSuite {
-        all: checkRuns(first: 100, filterBy: {checkType: ALL}) {
-          nodes { databaseId name conclusion completedAt url }
-        }
-        failed: checkRuns(first: 20, filterBy: {checkType: ALL, conclusions: [FAILURE, TIMED_OUT]}) {
-          nodes {
-            databaseId
-            annotations(first: 10) { nodes { message annotationLevel } }
-            steps(first: 50) { nodes { name conclusion } }
-          }
-        }
-      }
-    }
-  }
-}'
+# PR の実行は checkSuite の branch が空になるので、ブランチは REST の実行一覧から引く
 jq -c -s '. as $r | range(0; length; 50) | [$r[.:. + 50][].node_id]' "$dir/runs.jsonl" |
 	while read -r ids; do
-		body=$(jq -n --arg q "$query" --argjson ids "$ids" '{query: $q, variables: {ids: $ids}}')
+		body=$(jq -n --rawfile q scripts/flake_report.graphql --argjson ids "$ids" '{query: $q, variables: {ids: $ids}}')
 		for attempt in 1 2 3; do
 			if echo "$body" | gh api graphql --input -; then
 				break

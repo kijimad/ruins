@@ -1,0 +1,20 @@
+# flake_report.sh が50実行ずつ渡す。checkType: ALL で再実行の前の試行も取る
+query($ids: [ID!]!) {
+  nodes(ids: $ids) {
+    ... on WorkflowRun {
+      id
+      checkSuite {
+        all: checkRuns(first: 100, filterBy: {checkType: ALL}) {
+          nodes { databaseId name conclusion completedAt url }
+        }
+        failed: checkRuns(first: 20, filterBy: {checkType: ALL, conclusions: [FAILURE, TIMED_OUT]}) {
+          nodes {
+            databaseId
+            annotations(first: 10) { nodes { message annotationLevel } }
+            steps(first: 50) { nodes { name conclusion } }
+          }
+        }
+      }
+    }
+  }
+}

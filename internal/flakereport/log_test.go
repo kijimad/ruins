@@ -58,6 +58,21 @@ func TestParseLog(t *testing.T) {
 			want: []signature{{pkg: "internal/c", test: "TestC"}},
 		},
 		{
+			name: "時間切れは最後に動いたテストでなく止まったテストの名前を返す",
+			log: "=== RUN   TestHang\n" +
+				"=== RUN   TestLater\n" +
+				"panic: test timed out after 1h0m0s\n" +
+				"\trunning tests:\n" +
+				"\t\tTestHang (59m43s)\n" +
+				"FAIL\tgithub.com/kijimaD/ruins/internal/t\t3600.1s\n",
+			want: []signature{{pkg: "internal/t", test: "TestHang", detail: "panic: test timed out after 1h0m0s"}},
+		},
+		{
+			name: "ビルドに失敗したパッケージはその旨を内容に入れる",
+			log:  "FAIL\tgithub.com/kijimaD/ruins/internal/b [build failed]\n",
+			want: []signature{{pkg: "internal/b", detail: "build failed"}},
+		},
+		{
 			name: "パッケージの区切りまで届かずに切れた出力は返さない",
 			log:  "=== RUN   TestD\n--- FAIL: TestD (0.00s)\n",
 			want: nil,

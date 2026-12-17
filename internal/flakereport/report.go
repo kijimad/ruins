@@ -2,6 +2,7 @@ package flakereport
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"io"
 	"maps"
@@ -18,9 +19,15 @@ const (
 	day          = 24 * time.Hour
 )
 
+// errInvalidDays は days が前半と後半に等分できないときに返す
+var errInvalidDays = errors.New("days must be an even number of 2 or more")
+
 // Write は dir の取得結果を読み、now から days 日前までの集計を Markdown で w に書く。
 // 失敗率は直近の days/2 日とその前の days/2 日を並べる。
 func Write(w io.Writer, dir string, now time.Time, days int) error {
+	if days < 2 || days%2 != 0 {
+		return fmt.Errorf("%w: %d", errInvalidDays, days)
+	}
 	records, err := load(dir)
 	if err != nil {
 		return err
@@ -41,7 +48,10 @@ func render(w io.Writer, records []*record, now time.Time, days int) error {
 
 	var b strings.Builder
 	fmt.Fprintf(&b, "# CI のフレーク集計\n\n")
-	fmt.Fprintf(&b, "check.yml の直近 %d 日の実行を schedule の workflow が毎日集計し、この本文を上書きする。生成 %s。\n\n", half*2, now.UTC().Format("2006-01-02 15:04 UTC"))
+	fmt.Fprintf(&b, "check.yml の直近 %d 日の実行を schedule の workflow が毎日集計し、この本文を上書きする。生成 %s。\n\n", days, now.UTC().Format("2006-01-02 15:04 UTC"))
+	if n := countMissingLogs(inWindow); n > 0 {
+		fmt.Fprintf(&b, "ログを取れなかった失敗が %d 件ある。その分は失敗の型が other になり、テストの失敗の表から漏れる。\n\n", n)
+	}
 	writeRates(&b, inWindow, recentFrom, half)
 	writeCauses(&b, inWindow)
 	writeSignatures(&b, inWindow)
@@ -49,7 +59,27 @@ func render(w io.Writer, records []*record, now time.Time, days int) error {
 	return err
 }
 
+// countMissingLogs はログを読むはずだったのに無かった失敗を数える。
+// 通信切れと停止はテストの出力が残らないので、ログを取りに行かない。
+func countMissingLogs(records []*record) int {
+	n := 0
+	for _, r := range records {
+		if r.failed && !r.hasLog && r.cause != causeRunnerLost && r.cause != causeShutdown {
+			n++
+		}
+	}
+	return n
+}
+
 type rate struct{ failed, total int }
+
+// ratio は母数が無いとき -1 を返し、並べたとき末尾に寄せる
+func (r rate) ratio() float64 {
+	if r.total == 0 {
+		return -1
+	}
+	return float64(r.failed) / float64(r.total)
+}
 
 func (r rate) String() string {
 	if r.total == 0 {
@@ -82,7 +112,7 @@ func writeRates(b *strings.Builder, records []*record, recentFrom time.Time, hal
 	sorted := slices.Collect(maps.Values(rows))
 	slices.SortFunc(sorted, func(a, b *row) int {
 		return cmp.Or(
-			cmp.Compare(b.recent.failed*a.recent.total, a.recent.failed*b.recent.total),
+			cmp.Compare(b.recent.ratio(), a.recent.ratio()),
 			cmp.Compare(a.name, b.name),
 		)
 	})
@@ -90,7 +120,7 @@ func writeRates(b *strings.Builder, records []*record, recentFrom time.Time, hal
 	fmt.Fprintf(b, "## ジョブの失敗率\n\n")
 	fmt.Fprintf(b, "| ジョブ | 直近 %d 日 | その前の %d 日 |\n|---|---|---|\n", half, half)
 	for _, rw := range sorted {
-		fmt.Fprintf(b, "| %s | %s | %s |\n", escape(rw.name), rw.recent, rw.older)
+		fmt.Fprintf(b, "| %s | %s | %s |\n", cell(rw.name), rw.recent, rw.older)
 	}
 	b.WriteString("\n")
 }
@@ -147,7 +177,7 @@ func writeCauses(b *strings.Builder, records []*record) {
 		if len(l.last.annotations) > 0 {
 			note = truncate(l.last.annotations[0], maxNoteRunes)
 		}
-		fmt.Fprintf(b, "| %s | %s | %s | %d | %s | %s |\n", escape(k.job), k.cause, escape(k.step), l.count, escape(note), l.link())
+		fmt.Fprintf(b, "| %s | %s | %s | %d | %s | %s |\n", cell(k.job), k.cause, cell(k.step), l.count, cell(note), l.link())
 	}
 	b.WriteString("\n")
 }
@@ -187,13 +217,17 @@ func writeSignatures(b *strings.Builder, records []*record) {
 			break
 		}
 		rw := rows[s]
-		fmt.Fprintf(b, "| %s | %s | %s | %d | %d | %s |\n", escape(s.pkg), escape(s.test), escape(s.detail), rw.count, len(rw.branches), rw.link())
+		fmt.Fprintf(b, "| %s | %s | %s | %d | %d | %s |\n", cell(s.pkg), cell(s.test), cell(s.detail), rw.count, len(rw.branches), rw.link())
 	}
 }
 
-// escape は表のセルを壊す縦棒と改行を置き換える
-func escape(s string) string {
-	return strings.NewReplacer("|", `\|`, "\r\n", " ", "\n", " ").Replace(s)
+// cell はログや注記から来た文字列を表のセルに載せる。fork の PR も書ける文字列なので、
+// コードスパンで囲んで @ の通知や画像やリンクとして解釈させない。
+func cell(s string) string {
+	if s == "" {
+		return ""
+	}
+	return "`" + strings.NewReplacer("`", "'", "|", `\|`, "\r\n", " ", "\n", " ").Replace(s) + "`"
 }
 
 func truncate(s string, n int) string {

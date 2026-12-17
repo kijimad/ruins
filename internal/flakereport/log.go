@@ -14,9 +14,10 @@ const modulePrefix = "github.com/kijimaD/ruins/"
 var (
 	timestampRe = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z `)
 	ansiRe      = regexp.MustCompile("\x1b\\[[0-9;]*[A-Za-z]")
-	pkgEndRe    = regexp.MustCompile(`^(ok|FAIL|\?)\s*\t(\S+)`)
+	pkgEndRe    = regexp.MustCompile(`^(ok|FAIL|\?)\s*\t(\S+)(?:\s+\[(build failed|setup failed)\])?`)
 	failRe      = regexp.MustCompile(`^\s*--- FAIL: (\S+)`)
 	runRe       = regexp.MustCompile(`^=== (?:RUN|CONT|NAME)\s+(\S+)`)
+	runningRe   = regexp.MustCompile(`^\s+(\S+) \(`)
 	crashRe     = regexp.MustCompile(`^(panic: |fatal error: |SIG[A-Z]+: |WARNING: DATA RACE)`)
 	hexRe       = regexp.MustCompile(`0x[0-9a-f]+`)
 )
@@ -35,6 +36,9 @@ func parseLog(r io.Reader) ([]signature, error) {
 		failed  []string
 		lastRun string
 		crash   string
+		// running は時間切れの panic が出す running tests: の次の行、つまり止まったテストの名前を読むときだけ true になる。
+		// 並列に動くテストでは最後の === RUN が止まったテストと一致しないので、こちらを優先する。
+		running bool
 	)
 	br := bufio.NewReader(r)
 	for {
@@ -42,6 +46,13 @@ func parseLog(r io.Reader) ([]signature, error) {
 		if raw != "" {
 			line := normalizeLine(raw)
 			switch {
+			case running:
+				if m := runningRe.FindStringSubmatch(line); m != nil {
+					lastRun = m[1]
+				}
+				running = false
+			case strings.TrimSpace(line) == "running tests:":
+				running = true
 			case failRe.MatchString(line):
 				failed = append(failed, failRe.FindStringSubmatch(line)[1])
 			case runRe.MatchString(line):
@@ -50,6 +61,9 @@ func parseLog(r io.Reader) ([]signature, error) {
 				crash = hexRe.ReplaceAllString(line, "0x?")
 			case pkgEndRe.MatchString(line):
 				m := pkgEndRe.FindStringSubmatch(line)
+				if crash == "" {
+					crash = m[3]
+				}
 				if m[1] == "FAIL" {
 					sigs = append(sigs, packageSignatures(strings.TrimPrefix(m[2], modulePrefix), failed, lastRun, crash)...)
 				}

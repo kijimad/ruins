@@ -48,6 +48,7 @@ type record struct {
 	failed      bool
 	cause       cause
 	failedStep  string
+	hasLog      bool
 	annotations []string
 	signatures  []signature
 }
@@ -89,7 +90,7 @@ func load(dir string) ([]*record, error) {
 }
 
 func loadFailure(dir string, j job) (*record, error) {
-	sigs, err := readSignatures(filepath.Join(dir, "logs", strconv.FormatInt(j.ID, 10)+".log"))
+	sigs, hasLog, err := readSignatures(filepath.Join(dir, "logs", strconv.FormatInt(j.ID, 10)+".log"))
 	if err != nil {
 		return nil, err
 	}
@@ -110,21 +111,24 @@ func loadFailure(dir string, j job) (*record, error) {
 		failed:      true,
 		cause:       classify(anns, sigs),
 		failedStep:  failedStep,
+		hasLog:      hasLog,
 		annotations: anns,
 		signatures:  sigs,
 	}, nil
 }
 
-func readSignatures(path string) ([]signature, error) {
+// readSignatures はログを読む。ログが無ければ found を false にして返す
+func readSignatures(path string) (sigs []signature, found bool, err error) {
 	f, err := os.Open(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, nil
+		return nil, false, nil
 	}
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	defer func() { _ = f.Close() }()
-	return parseLog(f)
+	sigs, err = parseLog(f)
+	return sigs, true, err
 }
 
 // classify は注記と signature から失敗の型を決める。

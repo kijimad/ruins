@@ -7,6 +7,10 @@ on:
     - cron: '17 0 * * *'
   workflow_dispatch:
 
+# 手動の実行と schedule が重なって Issue が2つ作られないよう、1本ずつ動かす
+concurrency:
+  group: flake-report
+
 jobs:
   report:
     runs-on: ubuntu-24.04
