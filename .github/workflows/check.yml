@@ -101,8 +101,7 @@ jobs:
         # race検出付きで実行し、データ競合を検出する。
         run: make test RACE=-race
         env:
-          # -race の states.test は GC の余白込みで RSS が 13GB を超え、16GB のランナーごと落ちる。
-          # 上限を置くと GC が早めに回り、ピークが半分になる。上限はテストバイナリごとに効く
+          # -race の states.test がランナーのメモリを使い切るので、GC を早めに回す
           GOMEMLIMIT: 3GiB
 
   grill-branch:
