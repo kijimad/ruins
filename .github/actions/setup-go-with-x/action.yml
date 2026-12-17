@@ -6,7 +6,6 @@ runs:
     - name: prepare display
       shell: bash
       run: |
-        # Ebiten v2.10 は pure Go でビルドでき、実行時の X11 と Mesa はイメージに入っているので apt を使わない。
         # golden は Mesa の描画に依存するので、ずれを切り分けられるよう版を残す
         dpkg-query -W -f='${Package} ${Version}\n' 'libgl1-mesa-dri' 'libglx-mesa0' 'mesa-libgallium*' || true
         # 仮想ディスプレイはここでは起動しない。make の各ターゲットが xvfb-run -a で
