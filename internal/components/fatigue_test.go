@@ -49,7 +49,7 @@ func TestFatigue_FatigueSeverity(t *testing.T) {
 		{"快調は過労なし", 1000, 0, SeverityNone, false},
 		{"疲労は軽度の過労", 1000, 600, SeverityMinor, true},
 		{"過労は中度の過労", 1000, 900, SeverityMedium, true},
-		{"Maxが0なら過労なし", 0, 0, SeverityNone, false},
+		{"Maxが0なら過労なし", 0, 900, SeverityNone, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
