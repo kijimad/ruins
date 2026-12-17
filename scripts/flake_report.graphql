@@ -1,4 +1,4 @@
-# flake_report.sh が50実行ずつ渡す。checkType: ALL で再実行の前の試行も取る
+# checkType: ALL で再実行の前の試行も取る
 query($ids: [ID!]!) {
   nodes(ids: $ids) {
     ... on WorkflowRun {

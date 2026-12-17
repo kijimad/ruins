@@ -36,8 +36,7 @@ func parseLog(r io.Reader) ([]signature, error) {
 		failed  []string
 		lastRun string
 		crash   string
-		// running は時間切れの panic が出す running tests: の次の行、つまり止まったテストの名前を読むときだけ true になる。
-		// 並列に動くテストでは最後の === RUN が止まったテストと一致しないので、こちらを優先する。
+		// 並列のテストでは最後の === RUN が止まったテストと一致しないので、時間切れの running tests: の次の行を優先する
 		running bool
 	)
 	br := bufio.NewReader(r)
@@ -45,12 +44,11 @@ func parseLog(r io.Reader) ([]signature, error) {
 		raw, err := br.ReadString('\n')
 		if raw != "" {
 			line := normalizeLine(raw)
+			afterRunning := running
+			running = false
 			switch {
-			case running:
-				if m := runningRe.FindStringSubmatch(line); m != nil {
-					lastRun = m[1]
-				}
-				running = false
+			case afterRunning && runningRe.MatchString(line):
+				lastRun = runningRe.FindStringSubmatch(line)[1]
 			case strings.TrimSpace(line) == "running tests:":
 				running = true
 			case failRe.MatchString(line):
@@ -85,8 +83,7 @@ func normalizeLine(raw string) string {
 	return ansiRe.ReplaceAllString(line, "")
 }
 
-// packageSignatures は1つの失敗したパッケージの signature を作る。
-// 親テストは子が落ちると必ず落ちるので、子を持つ名前は除いて末端だけを残す。
+// packageSignatures は1つの失敗したパッケージの signature を、失敗したテストの末端ごとに作る
 func packageSignatures(pkg string, failed []string, lastRun, crash string) []signature {
 	if len(failed) == 0 {
 		return []signature{{pkg: pkg, test: lastRun, detail: crash}}

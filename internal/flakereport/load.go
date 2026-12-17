@@ -53,8 +53,7 @@ type record struct {
 	signatures  []signature
 }
 
-// load は dir の jobs.jsonl を読み、失敗したジョブには注記とログから型と signature を付ける。
-// 成功と失敗のどちらでもないジョブは返さない。
+// load は dir の jobs.jsonl を読み、成功と失敗のジョブを返す
 func load(dir string) ([]*record, error) {
 	f, err := os.Open(filepath.Join(dir, "jobs.jsonl"))
 	if err != nil {
@@ -98,7 +97,7 @@ func loadFailure(dir string, j job) (*record, error) {
 	for _, a := range j.Annotations {
 		anns = append(anns, a.Message)
 	}
-	// 通信切れのジョブは動いていた step の結論が空や cancelled のまま残るので、failure に限らず探す
+	// 通信切れのジョブは動いていた step の結論が failure にならない
 	failedStep := ""
 	for _, s := range j.Steps {
 		if s.Conclusion != "success" && s.Conclusion != "skipped" {
@@ -131,8 +130,7 @@ func readSignatures(path string) (sigs []signature, found bool, err error) {
 	return sigs, true, err
 }
 
-// classify は注記と signature から失敗の型を決める。
-// 通信切れと停止はテストの出力が途中で切れるので、ログより注記を先に見る。
+// classify は注記と signature から失敗の型を決める
 func classify(anns []string, sigs []signature) cause {
 	for _, a := range anns {
 		if strings.Contains(a, "lost communication with the server") {

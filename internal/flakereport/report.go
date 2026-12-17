@@ -12,9 +12,9 @@ import (
 )
 
 const (
-	// maxSignatureRows は本文が長くなりすぎないよう、テストの失敗の表に載せる行の上限
+	// maxSignatureRows はテストの失敗の表に載せる行の上限
 	maxSignatureRows = 50
-	// maxNoteRunes は注記を表に載せるときの長さの上限
+	// maxNoteRunes は注記とクラッシュの1行目を表に載せるときの長さの上限
 	maxNoteRunes = 60
 	day          = 24 * time.Hour
 )
@@ -59,8 +59,7 @@ func render(w io.Writer, records []*record, now time.Time, days int) error {
 	return err
 }
 
-// countMissingLogs はログを読むはずだったのに無かった失敗を数える。
-// 通信切れと停止はテストの出力が残らないので、ログを取りに行かない。
+// countMissingLogs はログを取りに行ったのに無かった失敗を数える
 func countMissingLogs(records []*record) int {
 	n := 0
 	for _, r := range records {
@@ -217,12 +216,11 @@ func writeSignatures(b *strings.Builder, records []*record) {
 			break
 		}
 		rw := rows[s]
-		fmt.Fprintf(b, "| %s | %s | %s | %d | %d | %s |\n", cell(s.pkg), cell(s.test), cell(s.detail), rw.count, len(rw.branches), rw.link())
+		fmt.Fprintf(b, "| %s | %s | %s | %d | %d | %s |\n", cell(s.pkg), cell(s.test), cell(truncate(s.detail, maxNoteRunes)), rw.count, len(rw.branches), rw.link())
 	}
 }
 
-// cell はログや注記から来た文字列を表のセルに載せる。fork の PR も書ける文字列なので、
-// コードスパンで囲んで @ の通知や画像やリンクとして解釈させない。
+// cell は fork の PR も書ける文字列をコードスパンで囲み、@ の通知やリンクとして解釈させない
 func cell(s string) string {
 	if s == "" {
 		return ""
