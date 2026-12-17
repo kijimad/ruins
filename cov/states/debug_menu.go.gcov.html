@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryLo">33.3&nbsp;%</td>
-            <td class="headerCovTableEntry">246</td>
+            <td class="headerCovTableEntryLo">33.2&nbsp;%</td>
+            <td class="headerCovTableEntry">247</td>
             <td class="headerCovTableEntry">82</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -419,55 +419,56 @@
 <span id="L357"><span class="lineNum">     357</span> <span class="tlaUNC">           0 :                 {&quot;healing_potion&quot;, 3},</span></span>
 <span id="L358"><span class="lineNum">     358</span> <span class="tlaUNC">           0 :                 {&quot;grenade&quot;, 1},</span></span>
 <span id="L359"><span class="lineNum">     359</span> <span class="tlaUNC">           0 :                 {&quot;torch&quot;, 1},</span></span>
-<span id="L360"><span class="lineNum">     360</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L361"><span class="lineNum">     361</span> <span class="tlaUNC">           0 :         for _, item := range items {</span></span>
-<span id="L362"><span class="lineNum">     362</span> <span class="tlaUNC">           0 :                 if _, err := lifecycle.SpawnStorageItem(world, item.name, item.count, storageEntity); err != nil {</span></span>
-<span id="L363"><span class="lineNum">     363</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;failed to spawn storage item: %w&quot;, err)</span></span>
-<span id="L364"><span class="lineNum">     364</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L365"><span class="lineNum">     365</span>              :         }</span>
-<span id="L366"><span class="lineNum">     366</span> <span class="tlaUNC">           0 :         return nil</span></span>
-<span id="L367"><span class="lineNum">     367</span>              : }</span>
-<span id="L368"><span class="lineNum">     368</span>              : </span>
-<span id="L369"><span class="lineNum">     369</span>              : // spawnEnemyNearPlayer はプレイヤーから少し離れた位置に敵をスポーンする</span>
-<span id="L370"><span class="lineNum">     370</span>              : func spawnEnemyNearPlayer(world w.World, name string) error {</span>
-<span id="L371"><span class="lineNum">     371</span> <span class="tlaUNC">           0 :         playerGrid, err := playerGridElement(world)</span></span>
-<span id="L372"><span class="lineNum">     372</span> <span class="tlaUNC">           0 :         if err != nil {</span></span>
-<span id="L373"><span class="lineNum">     373</span> <span class="tlaUNC">           0 :                 return err</span></span>
-<span id="L374"><span class="lineNum">     374</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L375"><span class="lineNum">     375</span> <span class="tlaUNC">           0 :         _, err = lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: playerGrid.X + 8, Y: playerGrid.Y}, name)</span></span>
-<span id="L376"><span class="lineNum">     376</span> <span class="tlaUNC">           0 :         return err</span></span>
-<span id="L377"><span class="lineNum">     377</span>              : }</span>
-<span id="L378"><span class="lineNum">     378</span>              : </span>
-<span id="L379"><span class="lineNum">     379</span>              : // debugKillNearbyEnemiesRange はデバッグで倒す敵の、プレイヤーからのチェビシェフ距離の上限</span>
-<span id="L380"><span class="lineNum">     380</span>              : const debugKillNearbyEnemiesRange consts.Tile = 30</span>
-<span id="L381"><span class="lineNum">     381</span>              : </span>
-<span id="L382"><span class="lineNum">     382</span>              : // debugKillNearbyEnemies はデバッグでプレイヤーの近くの敵を倒す。囲まれずに周りを見て回るため</span>
-<span id="L383"><span class="lineNum">     383</span>              : func debugKillNearbyEnemies(world w.World) error {</span>
-<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">           1 :         player, err := query.GetPlayerEntity(world)</span></span>
-<span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L386"><span class="lineNum">     386</span> <span class="tlaUNC">           0 :                 return err</span></span>
-<span id="L387"><span class="lineNum">     387</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L388"><span class="lineNum">     388</span> <span class="tlaGNC">           1 :         center := world.Components.GridElement.Get(player).Coord</span></span>
-<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">           1 :         var targets []ecs.Entity</span></span>
-<span id="L390"><span class="lineNum">     390</span> <span class="tlaGNC">           1 :         q := query.ActiveFilter3[gc.FactionEnemy, gc.GridElement, gc.HP](world).Query()</span></span>
-<span id="L391"><span class="lineNum">     391</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
-<span id="L392"><span class="lineNum">     392</span> <span class="tlaGNC">           1 :                 p := world.Components.GridElement.Get(q.Entity()).Coord</span></span>
-<span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">           1 :                 if max(geometry.Abs(p.X-center.X), geometry.Abs(p.Y-center.Y)) &lt;= debugKillNearbyEnemiesRange {</span></span>
-<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">           1 :                         targets = append(targets, q.Entity())</span></span>
-<span id="L395"><span class="lineNum">     395</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L396"><span class="lineNum">     396</span>              :         }</span>
-<span id="L397"><span class="lineNum">     397</span> <span class="tlaGNC">           1 :         for _, e := range targets {</span></span>
-<span id="L398"><span class="lineNum">     398</span> <span class="tlaGNC">           1 :                 gameaction.ApplyDamage(world, e, world.Components.HP.Get(e).Current, player)</span></span>
-<span id="L399"><span class="lineNum">     399</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L400"><span class="lineNum">     400</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L401"><span class="lineNum">     401</span>              : }</span>
-<span id="L402"><span class="lineNum">     402</span>              : </span>
-<span id="L403"><span class="lineNum">     403</span>              : // debugToggleInvincible はデバッグでプレイヤーの無敵を切り替える。無敵の間は DebugInvincibleSystem がプレイヤーを満たす</span>
-<span id="L404"><span class="lineNum">     404</span>              : func debugToggleInvincible(world w.World) error {</span>
-<span id="L405"><span class="lineNum">     405</span> <span class="tlaGNC">           1 :         cfg := world.Resources.Config</span></span>
-<span id="L406"><span class="lineNum">     406</span> <span class="tlaGNC">           1 :         cfg.DebugInvincible = !cfg.DebugInvincible</span></span>
-<span id="L407"><span class="lineNum">     407</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L408"><span class="lineNum">     408</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L360"><span class="lineNum">     360</span> <span class="tlaUNC">           0 :                 {&quot;lighter&quot;, 1},</span></span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L362"><span class="lineNum">     362</span> <span class="tlaUNC">           0 :         for _, item := range items {</span></span>
+<span id="L363"><span class="lineNum">     363</span> <span class="tlaUNC">           0 :                 if _, err := lifecycle.SpawnStorageItem(world, item.name, item.count, storageEntity); err != nil {</span></span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;failed to spawn storage item: %w&quot;, err)</span></span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L366"><span class="lineNum">     366</span>              :         }</span>
+<span id="L367"><span class="lineNum">     367</span> <span class="tlaUNC">           0 :         return nil</span></span>
+<span id="L368"><span class="lineNum">     368</span>              : }</span>
+<span id="L369"><span class="lineNum">     369</span>              : </span>
+<span id="L370"><span class="lineNum">     370</span>              : // spawnEnemyNearPlayer はプレイヤーから少し離れた位置に敵をスポーンする</span>
+<span id="L371"><span class="lineNum">     371</span>              : func spawnEnemyNearPlayer(world w.World, name string) error {</span>
+<span id="L372"><span class="lineNum">     372</span> <span class="tlaUNC">           0 :         playerGrid, err := playerGridElement(world)</span></span>
+<span id="L373"><span class="lineNum">     373</span> <span class="tlaUNC">           0 :         if err != nil {</span></span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaUNC">           0 :                 return err</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaUNC">           0 :         _, err = lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: playerGrid.X + 8, Y: playerGrid.Y}, name)</span></span>
+<span id="L377"><span class="lineNum">     377</span> <span class="tlaUNC">           0 :         return err</span></span>
+<span id="L378"><span class="lineNum">     378</span>              : }</span>
+<span id="L379"><span class="lineNum">     379</span>              : </span>
+<span id="L380"><span class="lineNum">     380</span>              : // debugKillNearbyEnemiesRange はデバッグで倒す敵の、プレイヤーからのチェビシェフ距離の上限</span>
+<span id="L381"><span class="lineNum">     381</span>              : const debugKillNearbyEnemiesRange consts.Tile = 30</span>
+<span id="L382"><span class="lineNum">     382</span>              : </span>
+<span id="L383"><span class="lineNum">     383</span>              : // debugKillNearbyEnemies はデバッグでプレイヤーの近くの敵を倒す。囲まれずに周りを見て回るため</span>
+<span id="L384"><span class="lineNum">     384</span>              : func debugKillNearbyEnemies(world w.World) error {</span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">           1 :         player, err := query.GetPlayerEntity(world)</span></span>
+<span id="L386"><span class="lineNum">     386</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L387"><span class="lineNum">     387</span> <span class="tlaUNC">           0 :                 return err</span></span>
+<span id="L388"><span class="lineNum">     388</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">           1 :         center := world.Components.GridElement.Get(player).Coord</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaGNC">           1 :         var targets []ecs.Entity</span></span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaGNC">           1 :         q := query.ActiveFilter3[gc.FactionEnemy, gc.GridElement, gc.HP](world).Query()</span></span>
+<span id="L392"><span class="lineNum">     392</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">           1 :                 p := world.Components.GridElement.Get(q.Entity()).Coord</span></span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">           1 :                 if max(geometry.Abs(p.X-center.X), geometry.Abs(p.Y-center.Y)) &lt;= debugKillNearbyEnemiesRange {</span></span>
+<span id="L395"><span class="lineNum">     395</span> <span class="tlaGNC">           1 :                         targets = append(targets, q.Entity())</span></span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L397"><span class="lineNum">     397</span>              :         }</span>
+<span id="L398"><span class="lineNum">     398</span> <span class="tlaGNC">           1 :         for _, e := range targets {</span></span>
+<span id="L399"><span class="lineNum">     399</span> <span class="tlaGNC">           1 :                 gameaction.ApplyDamage(world, e, world.Components.HP.Get(e).Current, player)</span></span>
+<span id="L400"><span class="lineNum">     400</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L402"><span class="lineNum">     402</span>              : }</span>
+<span id="L403"><span class="lineNum">     403</span>              : </span>
+<span id="L404"><span class="lineNum">     404</span>              : // debugToggleInvincible はデバッグでプレイヤーの無敵を切り替える。無敵の間は DebugInvincibleSystem がプレイヤーを満たす</span>
+<span id="L405"><span class="lineNum">     405</span>              : func debugToggleInvincible(world w.World) error {</span>
+<span id="L406"><span class="lineNum">     406</span> <span class="tlaGNC">           1 :         cfg := world.Resources.Config</span></span>
+<span id="L407"><span class="lineNum">     407</span> <span class="tlaGNC">           1 :         cfg.DebugInvincible = !cfg.DebugInvincible</span></span>
+<span id="L408"><span class="lineNum">     408</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>
             </tr>

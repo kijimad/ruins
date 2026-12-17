@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -309,14 +309,14 @@
 <span id="L247"><span class="lineNum">     247</span>              : }</span>
 <span id="L248"><span class="lineNum">     248</span>              : </span>
 <span id="L249"><span class="lineNum">     249</span>              : // applyAttackDamage は命中を判定し、当たれば applyHit で与える。外れたらログと見た目の効果を出す。</span>
-<span id="L250"><span class="lineNum">     250</span>              : // 近接・射撃・投げるが使う。weapon は攻撃に使った武器の実体で、残量を持てば当たっても外れても最後に減らす。</span>
+<span id="L250"><span class="lineNum">     250</span>              : // 近接・射撃・投げるが使う。weapon は攻撃に使った武器の実体で、耐久を持てば当たっても外れても最後に減らす。</span>
 <span id="L251"><span class="lineNum">     251</span>              : // 武器の実体を持たない攻撃は gc.InvalidEntity を渡す</span>
 <span id="L252"><span class="lineNum">     252</span>              : func applyAttackDamage(actor, target ecs.Entity, world w.World, weapon ecs.Entity, attack gc.Attacker, attackMethodName i18n.Msgid, hitRateModifier int, damageModifier int) error {</span>
 <span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :         if attack == nil {</span></span>
 <span id="L254"><span class="lineNum">     254</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;attack must not be nil&quot;)</span></span>
 <span id="L255"><span class="lineNum">     255</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L256"><span class="lineNum">     256</span>              :         // 減らす量は殴る前の対象で決め、武器は最後に減らす。先に消すと、壊したときの産出が武器の道具の値を読めない</span>
-<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">           1 :         if query.ChargeTriggerOf(world, weapon) == query.ChargeTriggerOnUse {</span></span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">           1 :         if weapon != gc.InvalidEntity &amp;&amp; world.Components.Charge.Has(weapon) {</span></span>
 <span id="L258"><span class="lineNum">     258</span> <span class="tlaGNC">           1 :                 defer gameaction.ConsumeCharge(world, weapon, attackChargeCost(world, weapon, target))</span></span>
 <span id="L259"><span class="lineNum">     259</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L260"><span class="lineNum">     260</span>              : </span>

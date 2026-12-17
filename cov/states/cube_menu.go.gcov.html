@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryLo">67.7&nbsp;%</td>
-            <td class="headerCovTableEntry">31</td>
+            <td class="headerCovTableEntryLo">72.4&nbsp;%</td>
+            <td class="headerCovTableEntry">29</td>
             <td class="headerCovTableEntry">21</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -94,32 +94,29 @@
 <span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :                         }})</span></span>
 <span id="L33"><span class="lineNum">      33</span>              :                 }</span>
 <span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :                 choices = append(choices,</span></span>
-<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :                         Choice{Label: query.T(world, &quot;Fuel&quot;), Run: pushChoice(func() (es.State[w.World], error) {</span></span>
-<span id="L36"><span class="lineNum">      36</span> <span class="tlaUNC">           0 :                                 return NewFeedFuelMenuState(CubeFuelSink(cube))</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :                         Choice{Label: query.T(world, &quot;Module&quot;), Run: pushChoice(func() (es.State[w.World], error) {</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaUNC">           0 :                                 return NewCubeModuleMenuState(cube)</span></span>
 <span id="L37"><span class="lineNum">      37</span> <span class="tlaUNC">           0 :                         })},</span></span>
-<span id="L38"><span class="lineNum">      38</span>              :                         Choice{Label: query.T(world, &quot;Module&quot;), Run: pushChoice(func() (es.State[w.World], error) {</span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :                                 return NewCubeModuleMenuState(cube)</span></span>
+<span id="L38"><span class="lineNum">      38</span>              :                         Choice{Label: query.T(world, &quot;Facility&quot;), Run: pushChoice(func() (es.State[w.World], error) {</span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :                                 return NewCubeFacilityMenuState(cube)</span></span>
 <span id="L40"><span class="lineNum">      40</span> <span class="tlaUNC">           0 :                         })},</span></span>
-<span id="L41"><span class="lineNum">      41</span>              :                         Choice{Label: query.T(world, &quot;Facility&quot;), Run: pushChoice(func() (es.State[w.World], error) {</span>
-<span id="L42"><span class="lineNum">      42</span> <span class="tlaUNC">           0 :                                 return NewCubeFacilityMenuState(cube)</span></span>
+<span id="L41"><span class="lineNum">      41</span>              :                         Choice{Label: query.T(world, &quot;Info&quot;), Run: pushChoice(func() (es.State[w.World], error) {</span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaUNC">           0 :                                 return NewCubeInfoState(cube)</span></span>
 <span id="L43"><span class="lineNum">      43</span> <span class="tlaUNC">           0 :                         })},</span></span>
-<span id="L44"><span class="lineNum">      44</span>              :                         Choice{Label: query.T(world, &quot;Info&quot;), Run: pushChoice(func() (es.State[w.World], error) {</span>
-<span id="L45"><span class="lineNum">      45</span> <span class="tlaUNC">           0 :                                 return NewCubeInfoState(cube)</span></span>
-<span id="L46"><span class="lineNum">      46</span> <span class="tlaUNC">           0 :                         })},</span></span>
-<span id="L47"><span class="lineNum">      47</span>              :                         closeChoice,</span>
-<span id="L48"><span class="lineNum">      48</span>              :                 )</span>
-<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :                 return query.T(world, &quot;Cube&quot;), choices</span></span>
-<span id="L50"><span class="lineNum">      50</span>              :         }), nil</span>
-<span id="L51"><span class="lineNum">      51</span>              : }</span>
-<span id="L52"><span class="lineNum">      52</span>              : </span>
-<span id="L53"><span class="lineNum">      53</span>              : // canStartDriving は「運転する」を出すかを返す。プレイヤーが cube の操縦盤の上にいて、どのキューブも運転していないときだけ出す。</span>
-<span id="L54"><span class="lineNum">      54</span>              : // そのため、Deployed が無いキューブではプレイヤーが操縦盤の上にいる、という決まりが崩れない</span>
-<span id="L55"><span class="lineNum">      55</span>              : func canStartDriving(world w.World, cube ecs.Entity) bool {</span>
-<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :         if _, driven := query.DrivenCube(world); driven {</span></span>
-<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :                 return false</span></span>
-<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 :         return query.PlayerOnCubeControls(world, cube)</span></span>
-<span id="L60"><span class="lineNum">      60</span>              : }</span>
+<span id="L44"><span class="lineNum">      44</span>              :                         closeChoice,</span>
+<span id="L45"><span class="lineNum">      45</span>              :                 )</span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :                 return query.T(world, &quot;Cube&quot;), choices</span></span>
+<span id="L47"><span class="lineNum">      47</span>              :         }), nil</span>
+<span id="L48"><span class="lineNum">      48</span>              : }</span>
+<span id="L49"><span class="lineNum">      49</span>              : </span>
+<span id="L50"><span class="lineNum">      50</span>              : // canStartDriving は「運転する」を出すかを返す。プレイヤーが cube の操縦盤の上にいて、どのキューブも運転していないときだけ出す。</span>
+<span id="L51"><span class="lineNum">      51</span>              : // そのため、Deployed が無いキューブではプレイヤーが操縦盤の上にいる、という決まりが崩れない</span>
+<span id="L52"><span class="lineNum">      52</span>              : func canStartDriving(world w.World, cube ecs.Entity) bool {</span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :         if _, driven := query.DrivenCube(world); driven {</span></span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :                 return false</span></span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :         return query.PlayerOnCubeControls(world, cube)</span></span>
+<span id="L57"><span class="lineNum">      57</span>              : }</span>
         </pre>
               </td>
             </tr>

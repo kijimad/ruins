@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryLo">72.5&nbsp;%</td>
+            <td class="headerCovTableEntryLo">71.6&nbsp;%</td>
             <td class="headerCovTableEntry">218</td>
-            <td class="headerCovTableEntry">158</td>
+            <td class="headerCovTableEntry">156</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -332,8 +332,8 @@
 <span id="L270"><span class="lineNum">     270</span> <span class="tlaGNC">           1 :         for i, item := range held {</span></span>
 <span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">           1 :                 name := &quot;&quot;</span></span>
 <span id="L272"><span class="lineNum">     272</span> <span class="tlaGNC">           1 :                 if item != nil {</span></span>
-<span id="L273"><span class="lineNum">     273</span> <span class="tlaGNC">           1 :                         name = query.GetEntityName(*item, world)</span></span>
-<span id="L274"><span class="lineNum">     274</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L273"><span class="lineNum">     273</span> <span class="tlaUNC">           0 :                         name = query.GetEntityName(*item, world)</span></span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L275"><span class="lineNum">     275</span> <span class="tlaGNC">           1 :                 items = append(items, equipItemData{SlotLabel: query.T(world, &quot;Hand %d&quot;, i+1), ItemName: name, SlotNumber: gc.SlotHand1 + gc.EquipmentSlotNumber(i), Entity: item, Character: character})</span></span>
 <span id="L276"><span class="lineNum">     276</span>              :         }</span>
 <span id="L277"><span class="lineNum">     277</span>              : </span>

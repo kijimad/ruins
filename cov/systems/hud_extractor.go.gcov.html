@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -211,7 +211,7 @@
 <span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
 <span id="L150"><span class="lineNum">     150</span> <span class="tlaUNC">           0 :                 return hud.CubeStatusData{}</span></span>
 <span id="L151"><span class="lineNum">     151</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">           1 :         fuel, _ := query.ChargeRatio(world, cube)</span></span>
+<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">           1 :         fuel, _ := query.RemainingRatio(world, cube)</span></span>
 <span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">           1 :         return hud.CubeStatusData{</span></span>
 <span id="L154"><span class="lineNum">     154</span> <span class="tlaGNC">           1 :                 Visible:   true,</span></span>
 <span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">           1 :                 Name:      query.GetEntityName(cube, world),</span></span>
@@ -377,7 +377,7 @@
 <span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">           1 :                                         spriteSheet = spriteRender.SpriteSheetName</span></span>
 <span id="L316"><span class="lineNum">     316</span> <span class="tlaGNC">           1 :                                         spriteName = spriteRender.SpriteKey</span></span>
 <span id="L317"><span class="lineNum">     317</span> <span class="tlaGNC">           1 :                                 }</span></span>
-<span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">           1 :                                 chargeRatio, hasCharge = query.ChargeRatio(world, *item)</span></span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">           1 :                                 chargeRatio, hasCharge = query.RemainingRatio(world, *item)</span></span>
 <span id="L319"><span class="lineNum">     319</span>              :                         }</span>
 <span id="L320"><span class="lineNum">     320</span>              : </span>
 <span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">           1 :                         slots = append(slots, hud.HandSlotInfo{</span></span>

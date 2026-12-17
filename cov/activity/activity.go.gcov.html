@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -128,7 +128,7 @@
 <span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :                 return &amp;SearchBehavior{}, nil</span></span>
 <span id="L67"><span class="lineNum">      67</span>              :         case gc.BehaviorToggle:</span>
 <span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :                 return &amp;ToggleBehavior{}, nil</span></span>
-<span id="L69"><span class="lineNum">      69</span> <span class="tlaUNC">           0 :         case gc.BehaviorPortal, gc.BehaviorStorage, gc.BehaviorIgnite, gc.BehaviorFeedFuel:</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaUNC">           0 :         case gc.BehaviorPortal, gc.BehaviorStorage:</span></span>
 <span id="L70"><span class="lineNum">      70</span>              :                 // ExecuteInteraction が直接処理する結果ラベルで、対応する Behavior 実装は持たない</span>
 <span id="L71"><span class="lineNum">      71</span>              :         }</span>
 <span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :         return nil, fmt.Errorf(&quot;%w: %s&quot;, ErrBehaviorUnregistered, name)</span></span>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -290,7 +290,7 @@
 <span id="L228"><span class="lineNum">     228</span> <span class="tlaUNC">           0 :                         continue</span></span>
 <span id="L229"><span class="lineNum">     229</span>              :                 }</span>
 <span id="L230"><span class="lineNum">     230</span>              : </span>
-<span id="L231"><span class="lineNum">     231</span> <span class="tlaUNC">           0 :                 spriteRender := world.Components.SpriteRender.Get(entity)</span></span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaUNC">           0 :                 spriteRender := query.SpriteOf(world, entity)</span></span>
 <span id="L232"><span class="lineNum">     232</span> <span class="tlaUNC">           0 :                 pos := &amp;gc.Position{Coord: consts.TileCenterToWorld(gridElement.Coord)}</span></span>
 <span id="L233"><span class="lineNum">     233</span> <span class="tlaUNC">           0 :                 if err := sys.drawImage(world, screen, spriteRender, pos, 0, camera, false); err != nil {</span></span>
 <span id="L234"><span class="lineNum">     234</span> <span class="tlaUNC">           0 :                         return err</span></span>

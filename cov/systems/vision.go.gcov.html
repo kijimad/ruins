@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryLo">72.1&nbsp;%</td>
-            <td class="headerCovTableEntry">272</td>
-            <td class="headerCovTableEntry">196</td>
+            <td class="headerCovTableEntryLo">71.6&nbsp;%</td>
+            <td class="headerCovTableEntry">268</td>
+            <td class="headerCovTableEntry">192</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -492,100 +492,96 @@
 <span id="L430"><span class="lineNum">     430</span>              : // collectLitLights は位置を持ち今照らしている光源を集める。タイルごとに走査しないよう視界の計算の先頭で1度だけ呼ぶ。</span>
 <span id="L431"><span class="lineNum">     431</span>              : // 手持ち欄の灯りは位置を持たず、プレイヤー自身の光源を通して照らす</span>
 <span id="L432"><span class="lineNum">     432</span>              : func collectLitLights(world w.World) []litLight {</span>
-<span id="L433"><span class="lineNum">     433</span> <span class="tlaGNC">           1 :         player, err := query.GetPlayerEntity(world)</span></span>
-<span id="L434"><span class="lineNum">     434</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L435"><span class="lineNum">     435</span> <span class="tlaGNC">           1 :                 player = ecs.Entity{}</span></span>
-<span id="L436"><span class="lineNum">     436</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L437"><span class="lineNum">     437</span> <span class="tlaGNC">           1 :         var lights []litLight</span></span>
-<span id="L438"><span class="lineNum">     438</span> <span class="tlaGNC">           1 :         lightQuery := query.ActiveFilter2[gc.LightSource, gc.GridElement](world).Query()</span></span>
-<span id="L439"><span class="lineNum">     439</span> <span class="tlaGNC">           1 :         for lightQuery.Next() {</span></span>
-<span id="L440"><span class="lineNum">     440</span> <span class="tlaGNC">           1 :                 e := lightQuery.Entity()</span></span>
-<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">           1 :                 if !query.LightLit(world, player, e) {</span></span>
-<span id="L442"><span class="lineNum">     442</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L443"><span class="lineNum">     443</span>              :                 }</span>
-<span id="L444"><span class="lineNum">     444</span> <span class="tlaGNC">           1 :                 ls, pos := lightQuery.Get()</span></span>
-<span id="L445"><span class="lineNum">     445</span> <span class="tlaGNC">           1 :                 lights = append(lights, litLight{pos: *pos, light: *ls})</span></span>
-<span id="L446"><span class="lineNum">     446</span>              :         }</span>
-<span id="L447"><span class="lineNum">     447</span> <span class="tlaGNC">           1 :         return lights</span></span>
-<span id="L448"><span class="lineNum">     448</span>              : }</span>
-<span id="L449"><span class="lineNum">     449</span>              : </span>
-<span id="L450"><span class="lineNum">     450</span>              : // calculateLightSourceDarkness はタイルの明るさを光源の加算合成で求め、暗さ=1-明るさで返す。</span>
-<span id="L451"><span class="lineNum">     451</span>              : // 環境光を基底に、各光源を減衰と suppress で絞って足し込む。壁で視線が遮られた光源は寄与しない。</span>
-<span id="L452"><span class="lineNum">     452</span>              : func calculateLightSourceDarkness(lights []litLight, tile consts.Coord[int], blockIndex map[gc.GridElement]bool, ambient float64, ambientColor [3]float64) gc.LightInfo {</span>
-<span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">           1 :         acc := ambientLight(ambient, ambientColor)</span></span>
-<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L455"><span class="lineNum">     455</span>              :         // 環境光で光源の寄与を絞る係数。lightFadeLow 以下で満額、lightFadeHigh 以上で 0。明るさと色の両方にかける</span>
-<span id="L456"><span class="lineNum">     456</span> <span class="tlaGNC">           1 :         suppress := 1 - smoothstep(lightFadeLow, lightFadeHigh, ambient)</span></span>
-<span id="L457"><span class="lineNum">     457</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L458"><span class="lineNum">     458</span> <span class="tlaGNC">           1 :         for i := range lights {</span></span>
-<span id="L459"><span class="lineNum">     459</span> <span class="tlaGNC">           1 :                 lightSource, lightGrid := &amp;lights[i].light, lights[i].pos</span></span>
-<span id="L460"><span class="lineNum">     460</span> <span class="tlaGNC">           1 :                 distance := geometry.Distance(float64(tile.X), float64(tile.Y), float64(lightGrid.X), float64(lightGrid.Y))</span></span>
-<span id="L461"><span class="lineNum">     461</span> <span class="tlaGNC">           1 :                 if distance &gt; float64(lightSource.Radius) {</span></span>
-<span id="L462"><span class="lineNum">     462</span> <span class="tlaUNC">           0 :                         continue</span></span>
+<span id="L433"><span class="lineNum">     433</span> <span class="tlaGNC">           1 :         var lights []litLight</span></span>
+<span id="L434"><span class="lineNum">     434</span> <span class="tlaGNC">           1 :         lightQuery := query.ActiveFilter2[gc.LightSource, gc.GridElement](world).Query()</span></span>
+<span id="L435"><span class="lineNum">     435</span> <span class="tlaGNC">           1 :         for lightQuery.Next() {</span></span>
+<span id="L436"><span class="lineNum">     436</span> <span class="tlaGNC">           1 :                 e := lightQuery.Entity()</span></span>
+<span id="L437"><span class="lineNum">     437</span> <span class="tlaGNC">           1 :                 if !query.LightLit(world, e) {</span></span>
+<span id="L438"><span class="lineNum">     438</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L439"><span class="lineNum">     439</span>              :                 }</span>
+<span id="L440"><span class="lineNum">     440</span> <span class="tlaGNC">           1 :                 ls, pos := lightQuery.Get()</span></span>
+<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">           1 :                 lights = append(lights, litLight{pos: *pos, light: *ls})</span></span>
+<span id="L442"><span class="lineNum">     442</span>              :         }</span>
+<span id="L443"><span class="lineNum">     443</span> <span class="tlaGNC">           1 :         return lights</span></span>
+<span id="L444"><span class="lineNum">     444</span>              : }</span>
+<span id="L445"><span class="lineNum">     445</span>              : </span>
+<span id="L446"><span class="lineNum">     446</span>              : // calculateLightSourceDarkness はタイルの明るさを光源の加算合成で求め、暗さ=1-明るさで返す。</span>
+<span id="L447"><span class="lineNum">     447</span>              : // 環境光を基底に、各光源を減衰と suppress で絞って足し込む。壁で視線が遮られた光源は寄与しない。</span>
+<span id="L448"><span class="lineNum">     448</span>              : func calculateLightSourceDarkness(lights []litLight, tile consts.Coord[int], blockIndex map[gc.GridElement]bool, ambient float64, ambientColor [3]float64) gc.LightInfo {</span>
+<span id="L449"><span class="lineNum">     449</span> <span class="tlaGNC">           1 :         acc := ambientLight(ambient, ambientColor)</span></span>
+<span id="L450"><span class="lineNum">     450</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L451"><span class="lineNum">     451</span>              :         // 環境光で光源の寄与を絞る係数。lightFadeLow 以下で満額、lightFadeHigh 以上で 0。明るさと色の両方にかける</span>
+<span id="L452"><span class="lineNum">     452</span> <span class="tlaGNC">           1 :         suppress := 1 - smoothstep(lightFadeLow, lightFadeHigh, ambient)</span></span>
+<span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">           1 :         for i := range lights {</span></span>
+<span id="L455"><span class="lineNum">     455</span> <span class="tlaGNC">           1 :                 lightSource, lightGrid := &amp;lights[i].light, lights[i].pos</span></span>
+<span id="L456"><span class="lineNum">     456</span> <span class="tlaGNC">           1 :                 distance := geometry.Distance(float64(tile.X), float64(tile.Y), float64(lightGrid.X), float64(lightGrid.Y))</span></span>
+<span id="L457"><span class="lineNum">     457</span> <span class="tlaGNC">           1 :                 if distance &gt; float64(lightSource.Radius) {</span></span>
+<span id="L458"><span class="lineNum">     458</span> <span class="tlaUNC">           0 :                         continue</span></span>
+<span id="L459"><span class="lineNum">     459</span>              :                 }</span>
+<span id="L460"><span class="lineNum">     460</span>              :                 // 光源からタイルへの視線が壁で遮られているなら光は届かない。壁の裏へ漏らさない。</span>
+<span id="L461"><span class="lineNum">     461</span> <span class="tlaGNC">           1 :                 if !bresenhamLineOfSight(int(lightGrid.X), int(lightGrid.Y), tile.X, tile.Y, blockIndex) {</span></span>
+<span id="L462"><span class="lineNum">     462</span> <span class="tlaGNC">           1 :                         continue</span></span>
 <span id="L463"><span class="lineNum">     463</span>              :                 }</span>
-<span id="L464"><span class="lineNum">     464</span>              :                 // 光源からタイルへの視線が壁で遮られているなら光は届かない。壁の裏へ漏らさない。</span>
-<span id="L465"><span class="lineNum">     465</span> <span class="tlaGNC">           1 :                 if !bresenhamLineOfSight(int(lightGrid.X), int(lightGrid.Y), tile.X, tile.Y, blockIndex) {</span></span>
-<span id="L466"><span class="lineNum">     466</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L467"><span class="lineNum">     467</span>              :                 }</span>
-<span id="L468"><span class="lineNum">     468</span>              : </span>
-<span id="L469"><span class="lineNum">     469</span>              :                 // 中心1タイルまでは最大の明るさにする</span>
-<span id="L470"><span class="lineNum">     470</span> <span class="tlaGNC">           1 :                 if distance &lt; 1.0 {</span></span>
-<span id="L471"><span class="lineNum">     471</span> <span class="tlaGNC">           1 :                         distance = 1.0</span></span>
-<span id="L472"><span class="lineNum">     472</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L473"><span class="lineNum">     473</span> <span class="tlaGNC">           1 :                 nd := distance / float64(lightSource.Radius)</span></span>
-<span id="L474"><span class="lineNum">     474</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L475"><span class="lineNum">     475</span>              :                 // 平坦な床を照らす見た目にする。半径の内側 lightPlateau までは一様に明るく、</span>
-<span id="L476"><span class="lineNum">     476</span>              :                 // 外縁だけ滑らかに0へ落とす。中心だけ極端に明るい逆二乗だと、トップダウンでは</span>
-<span id="L477"><span class="lineNum">     477</span>              :                 // 光った球のように見えてしまうのを避ける</span>
-<span id="L478"><span class="lineNum">     478</span> <span class="tlaGNC">           1 :                 atten := 1.0 - smoothstep(lightPlateau, 1.0, nd)</span></span>
-<span id="L479"><span class="lineNum">     479</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L480"><span class="lineNum">     480</span> <span class="tlaGNC">           1 :                 acc = acc.addSource(lightSource.Color, atten*suppress)</span></span>
-<span id="L481"><span class="lineNum">     481</span>              :         }</span>
-<span id="L482"><span class="lineNum">     482</span>              : </span>
-<span id="L483"><span class="lineNum">     483</span> <span class="tlaGNC">           1 :         info := acc.resolve()</span></span>
-<span id="L484"><span class="lineNum">     484</span> <span class="tlaGNC">           1 :         info.Ambient = ambient</span></span>
-<span id="L485"><span class="lineNum">     485</span> <span class="tlaGNC">           1 :         return info</span></span>
-<span id="L486"><span class="lineNum">     486</span>              : }</span>
-<span id="L487"><span class="lineNum">     487</span>              : </span>
-<span id="L488"><span class="lineNum">     488</span>              : // 各タイル状態の暗闇の強さ</span>
-<span id="L489"><span class="lineNum">     489</span>              : const (</span>
-<span id="L490"><span class="lineNum">     490</span>              :         DarknessVisible    VisibleDarkness    = 0.15</span>
-<span id="L491"><span class="lineNum">     491</span>              :         DarknessRemembered RememberedDarkness = 0.75</span>
-<span id="L492"><span class="lineNum">     492</span>              : )</span>
-<span id="L493"><span class="lineNum">     493</span>              : </span>
-<span id="L494"><span class="lineNum">     494</span>              : // ライティングの調整値</span>
-<span id="L495"><span class="lineNum">     495</span>              : const (</span>
-<span id="L496"><span class="lineNum">     496</span>              :         // dungeonAmbient はダンジョンの環境光。松明が無いと見えないくらい暗い</span>
-<span id="L497"><span class="lineNum">     497</span>              :         dungeonAmbient = 0.06</span>
-<span id="L498"><span class="lineNum">     498</span>              :         // lightFadeLow は光源のフェードの下端。これ以下の環境光では光源が満額効く</span>
-<span id="L499"><span class="lineNum">     499</span>              :         lightFadeLow = 0.45</span>
-<span id="L500"><span class="lineNum">     500</span>              :         // lightFadeHigh は光源のフェードの上端。これ以上の環境光では光源が明るさも色も足さない。</span>
-<span id="L501"><span class="lineNum">     501</span>              :         // ここで消えた明るさは render3d.go の dayOverbright が日中の底上げで補う</span>
-<span id="L502"><span class="lineNum">     502</span>              :         lightFadeHigh = 0.8</span>
-<span id="L503"><span class="lineNum">     503</span>              :         // visibilityThreshold はこの明るさ未満のタイルを見えないとみなす境界。視界を光の届く範囲へ寄せる</span>
-<span id="L504"><span class="lineNum">     504</span>              :         visibilityThreshold = 0.10</span>
-<span id="L505"><span class="lineNum">     505</span>              :         // lightPlateau は光源の平坦域。正規化距離がこの値までは一様に明るく、外縁で滑らかに落とす</span>
-<span id="L506"><span class="lineNum">     506</span>              :         lightPlateau = 0.45</span>
-<span id="L507"><span class="lineNum">     507</span>              : )</span>
-<span id="L508"><span class="lineNum">     508</span>              : </span>
-<span id="L509"><span class="lineNum">     509</span>              : // smoothstep は edge0..edge1 を 0..1 へ滑らかに写す。両端の傾きが0のS字。</span>
-<span id="L510"><span class="lineNum">     510</span>              : func smoothstep(edge0, edge1, x float64) float64 {</span>
-<span id="L511"><span class="lineNum">     511</span> <span class="tlaGNC">           1 :         t := (x - edge0) / (edge1 - edge0)</span></span>
-<span id="L512"><span class="lineNum">     512</span> <span class="tlaGNC">           1 :         t = math.Max(0, math.Min(1, t))</span></span>
-<span id="L513"><span class="lineNum">     513</span> <span class="tlaGNC">           1 :         return t * t * (3 - 2*t)</span></span>
-<span id="L514"><span class="lineNum">     514</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L515"><span class="lineNum">     515</span>              : </span>
-<span id="L516"><span class="lineNum">     516</span>              : // buildBlockViewIndex は見通せない地形と置物のタイル座標をインデックス化する</span>
-<span id="L517"><span class="lineNum">     517</span>              : func buildBlockViewIndex(world w.World) map[gc.GridElement]bool {</span>
-<span id="L518"><span class="lineNum">     518</span> <span class="tlaGNC">           1 :         index := make(map[gc.GridElement]bool)</span></span>
-<span id="L519"><span class="lineNum">     519</span> <span class="tlaGNC">           1 :         q := query.ActiveFilter2[gc.GridElement, gc.Visibility](world).Without(ecs.C[gc.Dead]()).Query()</span></span>
-<span id="L520"><span class="lineNum">     520</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
-<span id="L521"><span class="lineNum">     521</span> <span class="tlaGNC">           1 :                 if !world.Components.Visibility.Get(q.Entity()).SeeThrough {</span></span>
-<span id="L522"><span class="lineNum">     522</span> <span class="tlaGNC">           1 :                         index[*world.Components.GridElement.Get(q.Entity())] = true</span></span>
-<span id="L523"><span class="lineNum">     523</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L524"><span class="lineNum">     524</span>              :         }</span>
-<span id="L525"><span class="lineNum">     525</span> <span class="tlaGNC">           1 :         return index</span></span>
-<span id="L526"><span class="lineNum">     526</span>              : }</span>
+<span id="L464"><span class="lineNum">     464</span>              : </span>
+<span id="L465"><span class="lineNum">     465</span>              :                 // 中心1タイルまでは最大の明るさにする</span>
+<span id="L466"><span class="lineNum">     466</span> <span class="tlaGNC">           1 :                 if distance &lt; 1.0 {</span></span>
+<span id="L467"><span class="lineNum">     467</span> <span class="tlaGNC">           1 :                         distance = 1.0</span></span>
+<span id="L468"><span class="lineNum">     468</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L469"><span class="lineNum">     469</span> <span class="tlaGNC">           1 :                 nd := distance / float64(lightSource.Radius)</span></span>
+<span id="L470"><span class="lineNum">     470</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L471"><span class="lineNum">     471</span>              :                 // 平坦な床を照らす見た目にする。半径の内側 lightPlateau までは一様に明るく、</span>
+<span id="L472"><span class="lineNum">     472</span>              :                 // 外縁だけ滑らかに0へ落とす。中心だけ極端に明るい逆二乗だと、トップダウンでは</span>
+<span id="L473"><span class="lineNum">     473</span>              :                 // 光った球のように見えてしまうのを避ける</span>
+<span id="L474"><span class="lineNum">     474</span> <span class="tlaGNC">           1 :                 atten := 1.0 - smoothstep(lightPlateau, 1.0, nd)</span></span>
+<span id="L475"><span class="lineNum">     475</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L476"><span class="lineNum">     476</span> <span class="tlaGNC">           1 :                 acc = acc.addSource(lightSource.Color, atten*suppress)</span></span>
+<span id="L477"><span class="lineNum">     477</span>              :         }</span>
+<span id="L478"><span class="lineNum">     478</span>              : </span>
+<span id="L479"><span class="lineNum">     479</span> <span class="tlaGNC">           1 :         info := acc.resolve()</span></span>
+<span id="L480"><span class="lineNum">     480</span> <span class="tlaGNC">           1 :         info.Ambient = ambient</span></span>
+<span id="L481"><span class="lineNum">     481</span> <span class="tlaGNC">           1 :         return info</span></span>
+<span id="L482"><span class="lineNum">     482</span>              : }</span>
+<span id="L483"><span class="lineNum">     483</span>              : </span>
+<span id="L484"><span class="lineNum">     484</span>              : // 各タイル状態の暗闇の強さ</span>
+<span id="L485"><span class="lineNum">     485</span>              : const (</span>
+<span id="L486"><span class="lineNum">     486</span>              :         DarknessVisible    VisibleDarkness    = 0.15</span>
+<span id="L487"><span class="lineNum">     487</span>              :         DarknessRemembered RememberedDarkness = 0.75</span>
+<span id="L488"><span class="lineNum">     488</span>              : )</span>
+<span id="L489"><span class="lineNum">     489</span>              : </span>
+<span id="L490"><span class="lineNum">     490</span>              : // ライティングの調整値</span>
+<span id="L491"><span class="lineNum">     491</span>              : const (</span>
+<span id="L492"><span class="lineNum">     492</span>              :         // dungeonAmbient はダンジョンの環境光。松明が無いと見えないくらい暗い</span>
+<span id="L493"><span class="lineNum">     493</span>              :         dungeonAmbient = 0.06</span>
+<span id="L494"><span class="lineNum">     494</span>              :         // lightFadeLow は光源のフェードの下端。これ以下の環境光では光源が満額効く</span>
+<span id="L495"><span class="lineNum">     495</span>              :         lightFadeLow = 0.45</span>
+<span id="L496"><span class="lineNum">     496</span>              :         // lightFadeHigh は光源のフェードの上端。これ以上の環境光では光源が明るさも色も足さない。</span>
+<span id="L497"><span class="lineNum">     497</span>              :         // ここで消えた明るさは render3d.go の dayOverbright が日中の底上げで補う</span>
+<span id="L498"><span class="lineNum">     498</span>              :         lightFadeHigh = 0.8</span>
+<span id="L499"><span class="lineNum">     499</span>              :         // visibilityThreshold はこの明るさ未満のタイルを見えないとみなす境界。視界を光の届く範囲へ寄せる</span>
+<span id="L500"><span class="lineNum">     500</span>              :         visibilityThreshold = 0.10</span>
+<span id="L501"><span class="lineNum">     501</span>              :         // lightPlateau は光源の平坦域。正規化距離がこの値までは一様に明るく、外縁で滑らかに落とす</span>
+<span id="L502"><span class="lineNum">     502</span>              :         lightPlateau = 0.45</span>
+<span id="L503"><span class="lineNum">     503</span>              : )</span>
+<span id="L504"><span class="lineNum">     504</span>              : </span>
+<span id="L505"><span class="lineNum">     505</span>              : // smoothstep は edge0..edge1 を 0..1 へ滑らかに写す。両端の傾きが0のS字。</span>
+<span id="L506"><span class="lineNum">     506</span>              : func smoothstep(edge0, edge1, x float64) float64 {</span>
+<span id="L507"><span class="lineNum">     507</span> <span class="tlaGNC">           1 :         t := (x - edge0) / (edge1 - edge0)</span></span>
+<span id="L508"><span class="lineNum">     508</span> <span class="tlaGNC">           1 :         t = math.Max(0, math.Min(1, t))</span></span>
+<span id="L509"><span class="lineNum">     509</span> <span class="tlaGNC">           1 :         return t * t * (3 - 2*t)</span></span>
+<span id="L510"><span class="lineNum">     510</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L511"><span class="lineNum">     511</span>              : </span>
+<span id="L512"><span class="lineNum">     512</span>              : // buildBlockViewIndex は見通せない地形と置物のタイル座標をインデックス化する</span>
+<span id="L513"><span class="lineNum">     513</span>              : func buildBlockViewIndex(world w.World) map[gc.GridElement]bool {</span>
+<span id="L514"><span class="lineNum">     514</span> <span class="tlaGNC">           1 :         index := make(map[gc.GridElement]bool)</span></span>
+<span id="L515"><span class="lineNum">     515</span> <span class="tlaGNC">           1 :         q := query.ActiveFilter2[gc.GridElement, gc.Visibility](world).Without(ecs.C[gc.Dead]()).Query()</span></span>
+<span id="L516"><span class="lineNum">     516</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
+<span id="L517"><span class="lineNum">     517</span> <span class="tlaGNC">           1 :                 if !world.Components.Visibility.Get(q.Entity()).SeeThrough {</span></span>
+<span id="L518"><span class="lineNum">     518</span> <span class="tlaGNC">           1 :                         index[*world.Components.GridElement.Get(q.Entity())] = true</span></span>
+<span id="L519"><span class="lineNum">     519</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L520"><span class="lineNum">     520</span>              :         }</span>
+<span id="L521"><span class="lineNum">     521</span> <span class="tlaGNC">           1 :         return index</span></span>
+<span id="L522"><span class="lineNum">     522</span>              : }</span>
         </pre>
               </td>
             </tr>

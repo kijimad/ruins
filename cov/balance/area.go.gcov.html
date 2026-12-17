@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -110,9 +110,9 @@
 <span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         return float64(nutrition) / (p.TurnsPerDay * hungerDrainPerTurn(p))</span></span>
 <span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L50"><span class="lineNum">      50</span>              : </span>
-<span id="L51"><span class="lineNum">      51</span>              : // FuelNights は熱 heat で、地面に直に起こした火を何晩絶やさずにいられるかを返す</span>
+<span id="L51"><span class="lineNum">      51</span>              : // FuelNights は熱 heat で、炉の火を何晩絶やさずにいられるかを返す</span>
 <span id="L52"><span class="lineNum">      52</span>              : func FuelNights(heat consts.Heat) float64 {</span>
-<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :         return float64(heat.BurnTurns(query.GroundBurnEfficiency)) / nightTurns</span></span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :         return float64(heat.BurnTurns(hearthPerMinute)) / nightTurns</span></span>
 <span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L55"><span class="lineNum">      55</span>              : </span>
 <span id="L56"><span class="lineNum">      56</span>              : // AreaSupplySample は1つの種と北の深さで測ったエリアの量</span>

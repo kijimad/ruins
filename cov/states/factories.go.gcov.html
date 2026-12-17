@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -452,7 +452,7 @@
 <span id="L390"><span class="lineNum">     390</span> <span class="tlaUNC">           0 :         return &quot;&quot;, interactionActionChoices(GetSameTileManualActions(world))</span></span>
 <span id="L391"><span class="lineNum">     391</span> <span class="tlaUNC">           0 : }</span></span>
 <span id="L392"><span class="lineNum">     392</span>              : </span>
-<span id="L393"><span class="lineNum">     393</span>              : // NewFeedFuelMenuState は給油メニューを作る。くべ先は呼ぶ側が FireFuelSink・CubeFuelSink で決める。</span>
+<span id="L393"><span class="lineNum">     393</span>              : // NewFeedFuelMenuState は給油メニューを作る。くべ先は呼ぶ側が StoreFillSink・StoreDrainSink で決める。</span>
 <span id="L394"><span class="lineNum">     394</span>              : func NewFeedFuelMenuState(sink FuelSink) (es.State[w.World], error) {</span>
 <span id="L395"><span class="lineNum">     395</span> <span class="tlaGNC">           1 :         return &amp;FeedFuelMenuState{sink: sink}, nil</span></span>
 <span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">           1 : }</span></span>

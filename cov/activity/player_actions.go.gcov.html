@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -311,7 +311,7 @@
 <span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">           1 :                                         Markup(query.T(world, &quot;There is a ruins entrance. Press Enter to enter.&quot;)).</span></span>
 <span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">           1 :                                         Log()</span></span>
 <span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 :                                 logged[entity] = true</span></span>
-<span id="L252"><span class="lineNum">     252</span>              :                         case gc.InteractionDoor, gc.InteractionTalk, gc.InteractionStorage, gc.InteractionMelee, gc.InteractionIgnite, gc.InteractionFeedFuel,</span>
+<span id="L252"><span class="lineNum">     252</span>              :                         case gc.InteractionDoor, gc.InteractionTalk, gc.InteractionStorage, gc.InteractionMelee, gc.InteractionToggle,</span>
 <span id="L253"><span class="lineNum">     253</span> <span class="tlaUNC">           0 :                                 gc.InteractionOpenCubeMenu:</span></span>
 <span id="L254"><span class="lineNum">     254</span>              :                                 // 足元ログを出さない種類。default を置かず exhaustive に全種別を</span>
 <span id="L255"><span class="lineNum">     255</span>              :                                 // 明示させ、新しい InteractionKind の対応漏れを lint で検知する</span>

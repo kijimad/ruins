@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -368,10 +368,10 @@
 <span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :         return SpecRow{Label: query.T(world, &quot;Material&quot;), Value: query.T(world, world.Resources.MaterialDefs[material.Kind].Name)}</span></span>
 <span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L308"><span class="lineNum">     308</span>              : </span>
-<span id="L309"><span class="lineNum">     309</span>              : // fuelRow は燃料の熱量の1行を返す。燃やしたとき火へ移す熱量で、燃焼時間の目安になる。</span>
+<span id="L309"><span class="lineNum">     309</span>              : // fuelRow は燃料の熱量の1行を返す。燃やしたとき炉やキューブへ入る熱量で、燃焼時間の目安になる。</span>
 <span id="L310"><span class="lineNum">     310</span>              : // 値の無い見出し行は置かず、材質の行と並べて読ませる。熱量は保持せず材質と重量から導く</span>
 <span id="L311"><span class="lineNum">     311</span>              : func fuelRow(world w.World, heat consts.Heat) SpecRow {</span>
-<span id="L312"><span class="lineNum">     312</span>              :         // 熱量は炎アイコンで見せる。満burn時の燃焼ターン数に等しく、地面直の火では効率で減る</span>
+<span id="L312"><span class="lineNum">     312</span>              :         // 熱量は炎アイコンで見せる。毎分1を使う炉で燃える分数に等しい</span>
 <span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">           1 :         return SpecRow{Label: query.T(world, &quot;Fuel&quot;), Value: heat.String()}</span></span>
 <span id="L314"><span class="lineNum">     314</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L315"><span class="lineNum">     315</span>              : </span>

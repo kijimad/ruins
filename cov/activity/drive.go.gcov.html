@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -199,7 +199,7 @@
 <span id="L137"><span class="lineNum">     137</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L138"><span class="lineNum">     138</span> <span class="tlaUNC">           0 :                 return false</span></span>
 <span id="L139"><span class="lineNum">     139</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           1 :         if !lifecycle.ConsumeCubeFuel(world, cube, cost) {</span></span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           1 :         if !lifecycle.ConsumeEnergy(world, cube, gc.EnergyAmount(cost)) {</span></span>
 <span id="L141"><span class="lineNum">     141</span> <span class="tlaUNC">           0 :                 return false</span></span>
 <span id="L142"><span class="lineNum">     142</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">           1 :         grid := world.Components.GridElement.Get(player)</span></span>
@@ -214,7 +214,7 @@
 <span id="L152"><span class="lineNum">     152</span>              : // いれば、または燃料が足りなければ回らず false を返す</span>
 <span id="L153"><span class="lineNum">     153</span>              : func turnDrivenCube(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) bool {</span>
 <span id="L154"><span class="lineNum">     154</span> <span class="tlaGNC">           1 :         cost, err := checkDrive(world, &amp;gc.DriveParams{Cube: cube, Dir: to, Turn: true})</span></span>
-<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">           1 :         if err != nil || !lifecycle.ConsumeCubeFuel(world, cube, cost) {</span></span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">           1 :         if err != nil || !lifecycle.ConsumeEnergy(world, cube, gc.EnergyAmount(cost)) {</span></span>
 <span id="L156"><span class="lineNum">     156</span> <span class="tlaUNC">           0 :                 return false</span></span>
 <span id="L157"><span class="lineNum">     157</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           1 :         lifecycle.TurnCube(world, cube, to)</span></span>

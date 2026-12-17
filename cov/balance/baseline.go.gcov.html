@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -289,7 +289,7 @@
 <span id="L227"><span class="lineNum">     227</span> <span class="tlaGNC">           1 :                 {&quot;wood 10kg&quot;, fmt.Sprintf(&quot;%d&quot;, materials.HeatOf(&quot;wood&quot;, 10*consts.MilligramPerKg)), fmt.Sprintf(&quot;%.0f&quot;, DriveRangeTiles(materials.HeatOf(&quot;wood&quot;, 10*consts.MilligramPerKg), 0))},</span></span>
 <span id="L228"><span class="lineNum">     228</span> <span class="tlaGNC">           1 :         })</span></span>
 <span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L230"><span class="lineNum">     230</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;同じ燃料は火にくべると燃焼ターンになる。地面直の火は熱量の半分を時間へ変える。\n\n&quot;)</span></span>
+<span id="L230"><span class="lineNum">     230</span> <span class="tlaGNC">           1 :         fmt.Fprintf(&amp;b, &quot;同じ燃料は炉に入れると燃焼ターンになる。炉は毎分1を使うので熱量1が1分になる。\n\n&quot;)</span></span>
 <span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">           1 :         writeMDTable(&amp;b, []string{&quot;燃料&quot;, &quot;燃焼ターン&quot;}, []tw.Align{alignL, alignR}, [][]string{</span></span>
 <span id="L232"><span class="lineNum">     232</span> <span class="tlaGNC">           1 :                 {&quot;oil 10kg&quot;, fmt.Sprintf(&quot;%d&quot;, FuelBurnTurns(materials, &quot;oil&quot;, 10))},</span></span>
 <span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">           1 :                 {&quot;wood 10kg&quot;, fmt.Sprintf(&quot;%d&quot;, FuelBurnTurns(materials, &quot;wood&quot;, 10))},</span></span>

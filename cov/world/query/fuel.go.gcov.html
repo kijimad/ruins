@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 11:41:06</td>
+            <td class="headerValue">2026-12-17 13:22:42</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -68,7 +68,7 @@
 <span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
 <span id="L7"><span class="lineNum">       7</span>              : )</span>
 <span id="L8"><span class="lineNum">       8</span>              : </span>
-<span id="L9"><span class="lineNum">       9</span>              : // HeatContent はエンティティの燃焼熱量を Material と Weight から導く。燃料の行の物は残量の割合を掛ける。</span>
+<span id="L9"><span class="lineNum">       9</span>              : // HeatContent はエンティティの燃焼熱量を Material と Weight から導く。ためるだけの入れ物は中身の割合を掛ける。</span>
 <span id="L10"><span class="lineNum">      10</span>              : // 値を保持せず読み取り時に算出する。どちらかの component を欠けば0</span>
 <span id="L11"><span class="lineNum">      11</span>              : func HeatContent(world w.World, entity ecs.Entity) consts.Heat {</span>
 <span id="L12"><span class="lineNum">      12</span> <span class="tlaGNC">           1 :         if !world.Components.Material.Has(entity) || !world.Components.Weight.Has(entity) {</span></span>
@@ -77,15 +77,15 @@
 <span id="L15"><span class="lineNum">      15</span> <span class="tlaGNC">           1 :         kind := world.Components.Material.Get(entity).Kind</span></span>
 <span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">           1 :         weight := world.Components.Weight.Get(entity).Milligram</span></span>
 <span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">           1 :         heat := world.Resources.MaterialDefs.HeatOf(kind, weight)</span></span>
-<span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">           1 :         if _, fuel := FuelKindOf(world, entity); !fuel || heat &lt;= 0 {</span></span>
+<span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">           1 :         if !IsEnergyContainer(world, entity) || heat &lt;= 0 {</span></span>
 <span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 :                 return heat</span></span>
 <span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L21"><span class="lineNum">      21</span>              :         // 丸めで0になると燃やせる物から外れるので、残量があれば1は残す</span>
-<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         charge := world.Components.Charge.Get(entity)</span></span>
-<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :         if charge.Current &lt;= 0 {</span></span>
+<span id="L21"><span class="lineNum">      21</span>              :         // 丸めで0になると燃やせる物から外れるので、中身があれば1は残す</span>
+<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         current, capacity, _ := Remaining(world, entity)</span></span>
+<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :         if current &lt;= 0 || capacity &lt;= 0 {</span></span>
 <span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :                 return 0</span></span>
 <span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         return max(1, heat*consts.Heat(charge.Current)/consts.Heat(charge.Max))</span></span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         return max(1, heat*consts.Heat(current)/consts.Heat(capacity))</span></span>
 <span id="L27"><span class="lineNum">      27</span>              : }</span>
 <span id="L28"><span class="lineNum">      28</span>              : </span>
 <span id="L29"><span class="lineNum">      29</span>              : // IsCombustible は燃やせるか、すなわち燃焼熱量が正かを返す。可燃マーカーの代わりに使う</span>
