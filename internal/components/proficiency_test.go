@@ -34,6 +34,13 @@ func TestSkillDefsProficiencyValue_AllSkillsZero(t *testing.T) {
 	assert.Equal(t, 100, value(rawschema.ProficiencyIdHeavyArmor))
 }
 
+func TestSkillDefsProficiencyValue_skillsがnilなら能力値の加算も行わない(t *testing.T) {
+	t.Parallel()
+
+	abils := &Abilities{Strength: Ability{Total: 10}}
+	assert.Equal(t, 100, int(testSkillDefs.ProficiencyValue(nil, abils, HealthyBodyFuncs(), rawschema.ProficiencyIdSwordDamage)), "skillsがnilだとスキルも能力値も加算せず基準値のまま")
+}
+
 func TestSkillDefsProficiencyValue_SkillEffects(t *testing.T) {
 	t.Parallel()
 

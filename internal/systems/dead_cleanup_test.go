@@ -304,18 +304,6 @@ func setMemberRemains(world w.World, id string, remainsID *string) {
 	world.Resources.RawMaster.Members = &members
 }
 
-// setPropRemains は world の raw の置物の行 id の跡を remainsID にする。ほかの world と共有する行の表は書き換えず、
-// 写しを差し替える
-func setPropRemains(world w.World, id, remainsID string) {
-	props := slices.Clone(raw.PtrSlice(world.Resources.RawMaster.Props))
-	for i := range props {
-		if props[i].Id == id {
-			props[i].RemainsId = &remainsID
-		}
-	}
-	world.Resources.RawMaster.Props = &props
-}
-
 func TestDeadCleanupSystem_死んだ敵と壊れた物の座標に行の跡を置く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
@@ -399,30 +387,6 @@ func TestDeadCleanupSystem_置物の行が無い置物はエラーを返す(t *t
 	var keyErr raw.KeyNotFoundError
 	require.ErrorAs(t, (&DeadCleanupSystem{}).Update(world), &keyErr)
 	assert.Equal(t, raw.KeyNotFoundError{Key: "no_such_prop", Collection: "Props"}, keyErr)
-}
-
-func TestDeadCleanupSystem_燃え尽きた火は燃え残りと跡の両方を残す(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	setPropRemains(world, "fire", "stone_rubble")
-	coord := consts.Coord[consts.Tile]{X: 4, Y: 7}
-	// 着火と同じく、火の置物に残ターン数を付けて燃やす
-	fire, err := lifecycle.SpawnProp(world, "fire", coord.X, coord.Y)
-	require.NoError(t, err)
-	world.Components.Burning.Add(fire, &gc.Burning{Remaining: 1})
-
-	require.NoError(t, (&FireSystem{}).Update(world))
-	require.NoError(t, (&DeadCleanupSystem{}).Update(world))
-
-	assert.Equal(t, map[consts.Coord[consts.Tile]]i18n.Msgid{coord: "Stone Rubble"}, remainsByCoord(world))
-	var ashes []consts.Coord[consts.Tile]
-	q := query.ActiveFilter2[gc.GridElement, gc.RawID](world).Query()
-	for q.Next() {
-		if world.Components.RawID.Get(q.Entity()).ID == "ashes" {
-			ashes = append(ashes, world.Components.GridElement.Get(q.Entity()).Coord)
-		}
-	}
-	assert.Equal(t, []consts.Coord[consts.Tile]{coord}, ashes)
 }
 
 func TestDeadCleanupSystem_地面の飾りは跡を置かずに消える(t *testing.T) {

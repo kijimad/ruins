@@ -56,10 +56,12 @@ func (b LineCorridorPlanner) BuildCorridors(planData *MetaPlan) {
 			centerPoints := createLShapedCorridor(centerStart, centerEnd)
 
 			// サイドのL字型廊下を生成する
-			corridorWidth := b.Width
+			// 偶数幅は中心線より正の側へ1マス多く広げる
+			lo := -(b.Width - 1) / 2
+			hi := lo + b.Width - 1
 			var sidePoints []consts.Coord[consts.Tile]
-			for offsetX := -(corridorWidth / 2); offsetX <= corridorWidth/2; offsetX++ {
-				for offsetY := -(corridorWidth / 2); offsetY <= corridorWidth/2; offsetY++ {
+			for offsetX := lo; offsetX <= hi; offsetX++ {
+				for offsetY := lo; offsetY <= hi; offsetY++ {
 					if offsetX == 0 && offsetY == 0 {
 						continue
 					}

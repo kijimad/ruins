@@ -78,6 +78,27 @@ func TestApplyProfession(t *testing.T) {
 		assert.Equal(t, i18n.Msgid("Wooden Sword"), name.Name, "指定した装備アイテムが HAND1 に装備されるべき")
 	})
 
+	t.Run("初期の灯りは点けて渡す", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+		require.NoError(t, err)
+		prof := newTestProfession()
+		prof.Items = []rawschema.ProfessionItem{{Name: "torch", Count: 1}, {Name: "matches", Count: 1}}
+		prof.Equips = nil
+		require.NoError(t, ApplyProfession(world, player, prof))
+
+		torch, ok := query.FindStackInInventory(world, "torch")
+		require.True(t, ok)
+		matches, ok := query.FindStackInInventory(world, "matches")
+		require.True(t, ok)
+		assert.Equal(t, []bool{true, false, true}, []bool{
+			query.IsSwitchedOn(world, torch),
+			world.Components.Switch.Has(matches),
+			world.Components.StatsChanged.Has(player),
+		}, "松明は点いて渡り、スイッチの無いマッチはそのまま。持ち主に灯りを写し直させる")
+	})
+
 	t.Run("再適用すると能力値と職業IDが上書きされる", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)

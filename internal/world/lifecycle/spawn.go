@@ -84,7 +84,15 @@ func SpawnPlayer(world w.World, pos consts.Coord[consts.Tile], name string) (ecs
 	return playerEntity, nil
 }
 
-// giveStartingGear は member の行の初期装備を装備させ、初期アイテムをバックパックへ持たせる。
+// SwitchOnStartingLight は初期の持ち物として渡す item が灯りなら点ける。生成時はオフなので、始めてすぐ周りが見えるよう渡す側で点ける
+func SwitchOnStartingLight(world w.World, item ecs.Entity) {
+	if world.Components.Switch.Has(item) && world.Components.LightSource.Has(item) {
+		world.Components.Switch.Get(item).On = true
+		SyncLight(world, item)
+	}
+}
+
+// giveStartingGear は member の行の初期装備を装備させ、初期アイテムをバックパックへ持たせる。灯りは点けて渡す。
 // 所有者は生成中の member と確定しているので、世界からの検索を挟まず直接持たせる
 func giveStartingGear(world w.World, owner ecs.Entity, name string) error {
 	member, err := raw.FindMember(world.Resources.RawMaster, name)
@@ -114,6 +122,7 @@ func giveStartingGear(world w.World, owner ecs.Entity, name string) error {
 			if err := MoveToBackpack(world, item, owner); err != nil {
 				return fmt.Errorf("failed to give starting %s: %w", it.Name, err)
 			}
+			SwitchOnStartingLight(world, item)
 		}
 	}
 	return nil
@@ -318,13 +327,13 @@ func SpawnStorageItem(world w.World, itemName string, count int, storage ecs.Ent
 	return items[len(items)-1], nil
 }
 
-// SpawnStorageLoot は見つかる物として収納内にアイテムを count 個生成する。燃料と燃料を受ける灯りは rng でランダムな残量にする
+// SpawnStorageLoot は見つかる物として収納内にアイテムを count 個生成する。上限のあるためる物は rng でランダムな残りにする
 func SpawnStorageLoot(world w.World, itemName string, count int, storage ecs.Entity, rng *rand.Rand) error {
 	items, err := spawnStorageItems(world, itemName, count, storage)
 	if err != nil {
 		return err
 	}
-	randomizeLootCharge(world, items, rng)
+	randomizeLootEnergy(world, items, rng)
 	return nil
 }
 
@@ -357,13 +366,13 @@ func SpawnFieldItem(world w.World, itemName string, x consts.Tile, y consts.Tile
 	return items[len(items)-1], nil
 }
 
-// SpawnFieldLoot は見つかる物としてフィールド上に同じ位置へアイテムを count 個生成する。燃料と燃料を受ける灯りは rng でランダムな残量にする
+// SpawnFieldLoot は見つかる物としてフィールド上に同じ位置へアイテムを count 個生成する。上限のあるためる物は rng でランダムな残りにする
 func SpawnFieldLoot(world w.World, itemName string, x consts.Tile, y consts.Tile, count int, rng *rand.Rand) error {
 	items, err := spawnFieldItems(world, itemName, x, y, count)
 	if err != nil {
 		return err
 	}
-	randomizeLootCharge(world, items, rng)
+	randomizeLootEnergy(world, items, rng)
 	return nil
 }
 
@@ -385,19 +394,22 @@ func spawnFieldItems(world w.World, itemName string, x consts.Tile, y consts.Til
 	return items, nil
 }
 
-// lootChargeSteps は見つかる物の残量の段階の数。1個ずつ一様に引くと残量ごとに別の束になり、拾った物がほぼ1個ずつ並ぶ
-const lootChargeSteps = 4
+// lootEnergySteps は見つかる物の残りの段階の数。1個ずつ一様に引くと残りごとに別の束になり、拾った物がほぼ1個ずつ並ぶ
+const lootEnergySteps = 4
 
-// randomizeLootCharge は items のうち残量を移し合う燃料と灯りの残量を、上限の 1/4 刻みの段階から1個ずつ引く。
-// 上限が小さくても残量0の物は作らない
-func randomizeLootCharge(world w.World, items []ecs.Entity, rng *rand.Rand) {
+// randomizeLootEnergy は items のうち上限のあるためる物の残りを、上限の 1/4 刻みの段階から1個ずつ引く。
+// 上限が小さくても残り0の物は作らない
+func randomizeLootEnergy(world w.World, items []ecs.Entity, rng *rand.Rand) {
 	for _, item := range items {
-		if _, ok := query.ChargeKindOf(world, item); !ok {
+		if !world.Components.EnergyStore.Has(item) {
 			continue
 		}
-		charge := world.Components.Charge.Get(item)
-		step := rng.IntN(lootChargeSteps) + 1
-		charge.Current = max(1, charge.Max*step/lootChargeSteps)
+		capacity, ok := query.EnergyCapacity(world, item)
+		if !ok {
+			continue
+		}
+		step := gc.EnergyAmount(rng.IntN(lootEnergySteps) + 1)
+		world.Components.EnergyStore.Get(item).Amount = max(1, capacity*step/lootEnergySteps)
 	}
 }
 

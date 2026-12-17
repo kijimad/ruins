@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -28,7 +29,7 @@ func TestSpawnCube_停めたキューブと枠と前の列の右端の操縦盤�
 		world.Components.WeightCapacity.Has(cube),
 		world.Components.StageBound.Has(cube),
 	}, "車体の位置、停めた状態、燃料タンクの収納を持ち、帯へ束縛される")
-	assert.Equal(t, gc.Charge{Max: int(consts.CubeFuelCapacityBase), Current: int(consts.CubeFuelCapacityBase)}, *world.Components.Charge.Get(cube), "基準容量で満タン")
+	assert.Equal(t, gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: gc.EnergyAmount(consts.CubeFuelCapacityBase)}, *world.Components.EnergyStore.Get(cube), "熱を基準容量で満タンにためる")
 	assert.Equal(t, center, world.Components.GridElement.Get(cube).Coord)
 	_, isCategorized := world.Components.CategoryOf(gc.FieldLookCategoryKey, cube)
 	assert.False(t, isCategorized, "キャラクターでも置物でもないので見回しに出ない")
@@ -185,7 +186,7 @@ func TestTurnCube_点けた灯りを載せて向き直ると視界を計算し�
 			require.NoError(t, err)
 			_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
 			require.NoError(t, err)
-			world.Components.FacilitySwitch.Get(lamp).On = tt.on
+			world.Components.Switch.Get(lamp).On = tt.on
 			query.GetVisionState(world).ConsumePendingUpdate()
 
 			lifecycle.TurnCube(world, cube, consts.Coord[consts.Tile]{X: 1})

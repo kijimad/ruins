@@ -48,11 +48,13 @@ func ApplyProfession(world w.World, player ecs.Entity, prof rawschema.Profession
 	// 属性値変更後にHP/APを再計算
 	_ = lifecycle.FullRecover(world, player)
 
-	// 初期アイテムをバックパックに付与
+	// 初期アイテムをバックパックに付与する。灯りは点けて渡し、始めてすぐ周りが見えるようにする
 	for _, profItem := range prof.Items {
-		if _, err := lifecycle.SpawnBackpackItem(world, profItem.Name, profItem.Count); err != nil {
+		item, err := lifecycle.SpawnBackpackItem(world, profItem.Name, profItem.Count)
+		if err != nil {
 			return fmt.Errorf("%w: %s: %w", errProfessionItem, profItem.Name, err)
 		}
+		lifecycle.SwitchOnStartingLight(world, item)
 	}
 
 	// 初期装備を付与して装備する

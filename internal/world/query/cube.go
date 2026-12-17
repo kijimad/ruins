@@ -189,12 +189,12 @@ func CubesOnStage(world w.World) []ecs.Entity {
 	return out
 }
 
-// CubeFuelTotal はキューブに貯めた燃料ポイントを返す。キューブでなければ0。
+// CubeFuelTotal はキューブにためた熱量を返す。キューブでなければ0。
 func CubeFuelTotal(world w.World, cube ecs.Entity) consts.Heat {
-	if !world.Components.Cube.Has(cube) {
+	if !world.Components.Cube.Has(cube) || !world.Components.EnergyStore.Has(cube) {
 		return 0
 	}
-	return consts.Heat(world.Components.Charge.Get(cube).Current)
+	return consts.Heat(world.Components.EnergyStore.Get(cube).Amount)
 }
 
 // ActiveCube は現ステージで、プレイヤーにとっての今のキューブを返す。運転しているキューブがあればそれを、無ければ
@@ -252,6 +252,23 @@ func DrivenCube(world w.World) (ecs.Entity, bool) {
 func CubeHoldsBand(world w.World) bool {
 	_, driven := DrivenCube(world)
 	return HasParkedCube(world) && !driven
+}
+
+// BlockedWhileDriving は運転している間に target を使えないかを返す。運転している間は、運転しているキューブの操縦盤のほかは、
+// キューブも、どこに置いた設備も使わない。隣に停めた別のキューブの操縦盤も、そこから設備を変えられるので使わせない
+func BlockedWhileDriving(world w.World, target ecs.Entity) bool {
+	driven, driving := DrivenCube(world)
+	if !driving {
+		return false
+	}
+	if world.Components.Cube.Has(target) {
+		return true
+	}
+	if !world.Components.Deployable.Has(target) || !world.Components.Prop.Has(target) {
+		return false
+	}
+	seat, ok := CubeControlsOf(world, driven)
+	return !ok || seat != target
 }
 
 // CubeControlsOf は cube の操縦盤を返す。操縦盤は1台に1つで、車体の範囲にある。無ければ ok=false

@@ -401,6 +401,7 @@ func (hs *HealthStatus) bloodLossCause(defs ConditionDefs) DeathCause {
 			c := &hs.Parts[i].Conditions[j]
 			if d := defs.BloodDrop(c); d > best {
 				best = d
+				cause = CauseBloodLoss
 				if def := defs.conds[c.Type]; def.Cause != "" {
 					cause = def.Cause
 				}

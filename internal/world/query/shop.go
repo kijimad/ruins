@@ -44,15 +44,17 @@ func SellPrice(world w.World, player ecs.Entity, entity ecs.Entity, count int) c
 	return consts.Currency(ProficiencyValue(world, player, rawschema.ProficiencyIdSellPrice).ApplyInt(int(price)))
 }
 
-// GetItemValue はアイテムの基本価値を取得する。燃料の行の物は残量の割合を掛け、空の燃料は価値0になる
+// GetItemValue はアイテムの基本価値を取得する。ためるだけの入れ物は中身の割合を掛け、空の入れ物は価値0になる
 func GetItemValue(world w.World, entity ecs.Entity) int {
 	if !world.Components.Value.Has(entity) {
 		return 0
 	}
 	value := world.Components.Value.Get(entity).Value
-	if _, fuel := FuelKindOf(world, entity); fuel {
-		charge := world.Components.Charge.Get(entity)
-		return value * charge.Current / charge.Max
+	if !IsEnergyContainer(world, entity) {
+		return value
+	}
+	if current, capacity, _ := Remaining(world, entity); capacity > 0 {
+		return value * current / capacity
 	}
 	return value
 }

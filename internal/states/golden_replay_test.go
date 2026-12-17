@@ -476,20 +476,24 @@ var goldenCases = []struct {
 			{action: inputmapper.ActionMenuTabNext, shot: true, suffix: "Store"},
 		},
 	},
-	// FeedFuelMenu は火への給油メニューを固定する。収納やインベントリと同じ item-row 形式で、
-	// アイコン・名前の先頭に右寄せの追加ターン数列が並ぶ。プレイヤーの初期バックパックの食料が燃料になる。
+	// FeedFuelMenu は炉への給油メニューを固定する。収納やインベントリと同じ item-row 形式で、
+	// アイコン・名前の先頭に右寄せの増える熱量の列が並ぶ。プレイヤーの初期バックパックの燃やせる物が燃料になる。
 	{
 		name: "FeedFuelMenu",
 		build: func(world w.World) ([]es.State[w.World], error) {
-			fire := world.ECS.NewEntity()
-			world.Components.Burning.Add(fire, &gc.Burning{Remaining: 300})
-			s, err := gs.NewFeedFuelMenuState(gs.FireFuelSink(fire))
+			hearth, err := lifecycle.SpawnProp(world, "brazier", 1, 1)
+			if err != nil {
+				return nil, err
+			}
+			world.Components.EnergyStore.Get(hearth).Amount = 300
+			s, err := gs.NewFeedFuelMenuState(gs.StoreFillSink(world, hearth))
 			return []es.State[w.World]{s}, err
 		},
 		steps: []replayStep{{shot: true}},
 	},
 	// RefillMenu は補充メニューの満たすタブと抜くタブを固定する。減ったランタンは両方で選べる。満タンの懐中電灯は、
-	// 満たすタブでは満タンなので、抜くタブでは抜いて入れる電池を持たないので、無効の色で選べない行になる
+	// 満たすタブでは満タンなので、抜くタブでは抜いて入れる電池を持たないので、無効の色で選べない行になる。
+	// 隣に置いた火鉢も並び、満たすタブでは燃やせる持ち物で選べる。熱は抜けないので、火鉢と松明は抜くタブに並ばない
 	{
 		name: "RefillMenu",
 		build: func(world w.World) ([]es.State[w.World], error) {
@@ -497,7 +501,7 @@ var goldenCases = []struct {
 			if err != nil {
 				return nil, err
 			}
-			world.Components.Charge.Get(lantern).Current = 600
+			world.Components.EnergyStore.Get(lantern).Amount = 600
 			if _, err := lifecycle.SpawnBackpackItem(world, "flashlight", 1); err != nil {
 				return nil, err
 			}
@@ -505,7 +509,10 @@ var goldenCases = []struct {
 			if err != nil {
 				return nil, err
 			}
-			world.Components.Charge.Get(oil).Current = 700
+			world.Components.EnergyStore.Get(oil).Amount = 700
+			if _, err := lifecycle.SpawnProp(world, "brazier", 6, 5); err != nil {
+				return nil, err
+			}
 			s, err := gs.NewRefillMenuState()
 			return []es.State[w.World]{s}, err
 		},

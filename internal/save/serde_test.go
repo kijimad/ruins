@@ -3,6 +3,7 @@ package save
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -224,6 +225,31 @@ func TestSerde_HandSelectionPersists(t *testing.T) {
 	require.NoError(t, manager.LoadWorld(newWorld, "hand"))
 
 	assert.Equal(t, gc.SlotHand4, query.GetHandSelection(newWorld).Slot, "選択中の手持ち欄が復元される")
+}
+
+func TestSerde_睡眠中にセーブしてもロード後は眠っていない(t *testing.T) {
+	t.Parallel()
+	testDir := t.TempDir()
+	manager, err := NewSerializationManager(WithSaveDir(testDir))
+	require.NoError(t, err)
+
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	comp := activity.NewSleepActivity()
+	world.Components.Activity.Add(player, comp)
+	require.NoError(t, (&activity.SleepBehavior{}).Start(comp, player, world))
+	require.True(t, world.Components.Sleeping.Has(player))
+
+	require.NoError(t, manager.SaveWorld(world, "sleeping"))
+
+	newWorld := testutil.InitTestWorld(t)
+	require.NoError(t, manager.LoadWorld(newWorld, "sleeping"))
+	restored, err := query.GetPlayerEntity(newWorld)
+	require.NoError(t, err)
+
+	assert.Nil(t, query.GetActivity(newWorld, restored), "実行中の睡眠は保存しない")
+	assert.False(t, newWorld.Components.Sleeping.Has(restored), "睡眠の印も睡眠と一緒に消える")
 }
 
 // TestSerde_GameTimePersists はゲーム内時間がセーブ・ロードで復元されることを検証する。

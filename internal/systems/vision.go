@@ -288,7 +288,7 @@ func isTileVisibleByRaycast(player, target consts.Coord[consts.WorldPixel], bloc
 	return bresenhamLineOfSight(playerTileX, playerTileY, targetTileX, targetTileY, blockIndex)
 }
 
-// bresenhamLineOfSight はブレゼンハムアルゴリズムを使用したタイルベース視線判定
+// bresenhamLineOfSight はブレゼンハムアルゴリズムを使用したタイルベース視線判定。起点と終点のタイルは遮らない
 func bresenhamLineOfSight(x0, y0, x1, y1 int, blockIndex map[gc.GridElement]bool) bool {
 	dx := geometry.Abs(x1 - x0)
 	dy := geometry.Abs(y1 - y0)
@@ -314,8 +314,7 @@ func bresenhamLineOfSight(x0, y0, x1, y1 int, blockIndex map[gc.GridElement]bool
 			return true
 		}
 
-		// 現在のタイルが視界を遮るかチェック
-		if blockIndex[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}}] {
+		if (x != x0 || y != y0) && blockIndex[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}}] {
 			return false
 		}
 
@@ -430,15 +429,11 @@ type litLight struct {
 // collectLitLights は位置を持ち今照らしている光源を集める。タイルごとに走査しないよう視界の計算の先頭で1度だけ呼ぶ。
 // 手持ち欄の灯りは位置を持たず、プレイヤー自身の光源を通して照らす
 func collectLitLights(world w.World) []litLight {
-	player, err := query.GetPlayerEntity(world)
-	if err != nil {
-		player = ecs.Entity{}
-	}
 	var lights []litLight
 	lightQuery := query.ActiveFilter2[gc.LightSource, gc.GridElement](world).Query()
 	for lightQuery.Next() {
 		e := lightQuery.Entity()
-		if !query.LightLit(world, player, e) {
+		if !query.LightLit(world, e) {
 			continue
 		}
 		ls, pos := lightQuery.Get()

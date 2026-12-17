@@ -59,8 +59,11 @@ func TestDungeonState_DoAction_ShiftGは品物が1つでも拾うメニューを
 func TestDungeonState_DoAction_数字キーで手持ち欄を選び装備中の武器名を出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
+	bat, err := lifecycle.SpawnBackpackItem(world, "nail_bat", 1)
+	require.NoError(t, err)
+	lifecycle.MoveToEquip(world, bat, player, gc.SlotHand1)
 	st := &DungeonState{}
 
 	_, err = st.DoAction(world, ActionSwitchHandSlot2)
@@ -71,7 +74,7 @@ func TestDungeonState_DoAction_数字キーで手持ち欄を選び装備中の�
 	_, err = st.DoAction(world, ActionSwitchHandSlot1)
 	require.NoError(t, err)
 	assert.Equal(t, gc.SlotHand1, query.GetHandSelection(world).Slot)
-	assert.Equal(t, []string{"Readied Torch."}, query.GetGameLog(world).GetHistory(), "初期装備の松明を構える")
+	assert.Equal(t, []string{"Readied Nail Bat."}, query.GetGameLog(world).GetHistory(), "装備した釘バットを構える")
 }
 
 func TestDungeonState_sleepConfirmChoices_オートセーブを切っていれば眠ったあと元の画面へ戻る(t *testing.T) {

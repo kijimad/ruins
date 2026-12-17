@@ -390,7 +390,7 @@ func sameTileActionChoices(world w.World) (string, []Choice) {
 	return "", interactionActionChoices(GetSameTileManualActions(world))
 }
 
-// NewFeedFuelMenuState は給油メニューを作る。くべ先は呼ぶ側が FireFuelSink・CubeFuelSink で決める。
+// NewFeedFuelMenuState は給油メニューを作る。くべ先は呼ぶ側が StoreFillSink・StoreDrainSink で決める。
 func NewFeedFuelMenuState(sink FuelSink) (es.State[w.World], error) {
 	return &FeedFuelMenuState{sink: sink}, nil
 }

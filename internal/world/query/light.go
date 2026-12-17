@@ -5,22 +5,9 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// LightLit は light が今照らしているかを返す。点いていて、スイッチを持つならオンで、炉なら火が入っていて、残量が残り、
-// 床か holder の持ち物にあるときに照らす。視界と減らす処理はプレイヤーを holder に渡す
-func LightLit(world w.World, holder, light ecs.Entity) bool {
-	if !world.Components.LightSource.Has(light) || !world.Components.LightSource.Get(light).Enabled {
-		return false
-	}
-	if IsSwitchedOff(world, light) || IsUnlitHearth(world, light) {
-		return false
-	}
-	if world.Components.Charge.Has(light) && world.Components.Charge.Get(light).Current <= 0 {
-		return false
-	}
-	if world.Components.GridElement.Has(light) {
-		return true
-	}
-	return CarriedBy(world, light, holder)
+// LightLit は light が今照らしているかを返す。点いている光源で、働いているときに照らす
+func LightLit(world w.World, light ecs.Entity) bool {
+	return world.Components.LightSource.Has(light) && world.Components.LightSource.Get(light).Enabled && IsWorking(world, light)
 }
 
 // CarriedBy は item が owner のバックパックか装備にあるかを返す

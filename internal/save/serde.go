@@ -42,6 +42,7 @@ func skipComponents() []ecs.Comp {
 		ecs.C[gc.StateChangeRequest](), // イベント・毎ターン消費
 		ecs.C[gc.Dead](),               // 一時・毎ターン掃除
 		ecs.C[gc.Activity](),           // 実行中アクティビティ・毎ターン変動
+		ecs.C[gc.Sleeping](),           // 睡眠の Activity と対で付け外しする。Activity と一緒に消す
 		ecs.C[gc.LastActivity](),       // ターン進行で消費
 		ecs.C[gc.UserSettings](),       // config 由来のランタイムミラー。ロード時に config から再構築
 	}

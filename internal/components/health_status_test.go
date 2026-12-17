@@ -349,6 +349,7 @@ func TestConditionDefs_BloodDrop(t *testing.T) {
 	assert.Equal(t, 0, drop(HealthCondition{Type: ConditionType("liver_illness"), Severity: SeverityMedium}), "中度の病気は落とさない")
 	assert.Equal(t, 0, drop(HealthCondition{Type: ConditionType("liver_illness"), Severity: SeveritySevere, TendQuality: 100}), "治療した病気は落とさない")
 	assert.Equal(t, 66, drop(HealthCondition{Type: ConditionType("hypothermia"), Severity: SeveritySevere}), "重症の低体温は 22*3 の循環低下")
+	assert.Equal(t, 0, drop(HealthCondition{Type: ConditionType("unknown"), Severity: SeveritySevere}), "未登録の不調は失血しない")
 }
 
 func TestHealthStatus_BloodLoss(t *testing.T) {
@@ -380,6 +381,21 @@ func TestHealthStatus_BloodLoss(t *testing.T) {
 		assert.Equal(t, 100, int(hs.BodyFuncs(testDefs).Blood))
 		drain, _ := hs.BloodLossHPDrain(testDefs)
 		assert.Equal(t, 0, drain)
+	})
+
+	t.Run("最も血液量を下げる不調が死因を持たなければ失血を返す", func(t *testing.T) {
+		t.Parallel()
+		defs := NewConditionDefs(map[ConditionType]ConditionDef{
+			ConditionType("with_cause"):    {BloodDropPerSeverity: 25, Cause: CauseHypothermia},
+			ConditionType("without_cause"): {BloodDropPerSeverity: 30},
+		}, [BodyPartCount]BodyPartDef{}, nil)
+		hs := &HealthStatus{}
+		// 死因を持つ不調を先に回る部位へ置く。後ろに置くと直す前のコードでも通ってしまう
+		hs.Parts[BodyPartHead].SetCondition(HealthCondition{Type: ConditionType("with_cause"), Timer: 90, Severity: SeveritySevere})
+		hs.Parts[BodyPartWholeBody].SetCondition(HealthCondition{Type: ConditionType("without_cause"), Timer: 90, Severity: SeveritySevere})
+		drain, cause := hs.BloodLossHPDrain(defs)
+		assert.Positive(t, drain)
+		assert.Equal(t, CauseBloodLoss, cause)
 	})
 
 	t.Run("重症の低体温は凍死の死因で血液量経由に殺す", func(t *testing.T) {

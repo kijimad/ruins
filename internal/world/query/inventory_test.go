@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -226,11 +227,11 @@ func TestItemLabel(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	battery := world.ECS.NewEntity()
 	world.Components.Name.Add(battery, &gc.Name{Name: "Battery"})
-	world.Components.Charge.Add(battery, &gc.Charge{Current: 750, Max: 1000})
+	world.Components.EnergyStore.Add(battery, &gc.EnergyStore{Kind: rawschema.EnergyKindElectric, Amount: 750})
 	lantern := world.ECS.NewEntity()
 	world.Components.Name.Add(lantern, &gc.Name{Name: "Lantern"})
-	world.Components.Charge.Add(lantern, &gc.Charge{Current: 600, Max: 1500})
-	world.Components.ItemSwitch.Add(lantern, &gc.ItemSwitch{})
+	world.Components.EnergyStore.Add(lantern, &gc.EnergyStore{Kind: rawschema.EnergyKindOil, Amount: 600})
+	world.Components.Switch.Add(lantern, &gc.Switch{})
 	stone := world.ECS.NewEntity()
 	world.Components.Name.Add(stone, &gc.Name{Name: "Stone"})
 

@@ -24,13 +24,13 @@ func TestToolDamageMultiplier(t *testing.T) {
 		{"斧で木を殴るとグレード2で3倍", "axe", "tree_a", 3},
 		{"モンキーレンチで木箱を殴るとグレード1で2倍", "monkey_wrench", "wooden_crate", 2},
 		{"斧で木箱を殴っても分類が違うので1倍", "axe", "wooden_crate", 1},
-		{"道具が必須の木を松明で殴ると0倍", "torch", "tree_a", 0},
+		{"道具が必須の木を釘バットで殴ると0倍", "nail_bat", "tree_a", 0},
 		{"つるはしで岩を殴るとグレード2で3倍", "pickaxe", "rock", 3},
 		{"金槌で岩を殴るとグレード1で2倍", "hammer", "rock", 2},
 		{"ブロックハンマーで岩を殴るとグレード1で2倍", "block_hammer", "rock", 2},
 		{"ストームハンマーで岩を殴るとグレード1で2倍", "storm_hammer", "rock", 2},
-		{"道具が必須の岩を松明で殴ると0倍", "torch", "rock", 0},
-		{"道具が必須でない木箱を松明で殴ると1倍", "torch", "wooden_crate", 1},
+		{"道具が必須の岩を釘バットで殴ると0倍", "nail_bat", "rock", 0},
+		{"道具が必須でない木箱を釘バットで殴ると1倍", "nail_bat", "wooden_crate", 1},
 		{"分解定義の無いpropは1倍", "axe", "carpet", 1},
 	}
 	for _, tt := range tests {
@@ -135,8 +135,8 @@ func TestSalvageRoll(t *testing.T) {
 		{"つるはしで岩を壊すと全枠を出し道具を使う", "pickaxe", "rock", 2, true, true},
 		{"モンキーレンチで木箱を壊すと全枠を出し道具を使う", "monkey_wrench", "wooden_crate", 1, true, true},
 		{"斧で木箱を壊すと分類が違うので回収だけ", "axe", "wooden_crate", 0, false, false},
-		{"松明で木箱を壊すと回収だけ", "torch", "wooden_crate", 0, false, false},
-		{"道具の分類が無い灌木は松明でも全枠を出す", "torch", "bush", 0, true, false},
+		{"釘バットで木箱を壊すと回収だけ", "nail_bat", "wooden_crate", 0, false, false},
+		{"道具の分類が無い灌木は釘バットでも全枠を出す", "nail_bat", "bush", 0, true, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -169,7 +169,7 @@ func TestApplyAttackDamage_壊すと産出を落とす(t *testing.T) {
 	}{
 		{"斧で木を壊すと薪を落とすが機械スキルは伸びない", "axe", "tree_a", "firewood", false},
 		{"モンキーレンチで木箱を壊すと機械スキルが伸びる", "monkey_wrench", "wooden_crate", "", true},
-		{"松明で灌木を壊すと枝を落とし機械スキルは伸びない", "torch", "bush", "branch", false},
+		{"釘バットで灌木を壊すと枝を落とし機械スキルは伸びない", "nail_bat", "bush", "branch", false},
 		{"つるはしで岩を壊すと機械スキルは伸びない", "pickaxe", "rock", "", false},
 	}
 	for _, tt := range tests {

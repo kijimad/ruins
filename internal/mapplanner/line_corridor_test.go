@@ -1,6 +1,7 @@
 package mapplanner
 
 import (
+	"fmt"
 	"math/rand/v2"
 	"testing"
 
@@ -82,6 +83,45 @@ func TestLineCorridorPlanner_NarrowAtRoomBoundary(t *testing.T) {
 		assert.Equal(t, 3, midFloorCount,
 			"部屋から離れた中間地点では廊下は3タイル幅であるべき（実際: %d）", midFloorCount)
 	})
+}
+
+func TestLineCorridorPlanner_Width(t *testing.T) {
+	t.Parallel()
+
+	for _, width := range []int{1, 2, 3, 4} {
+		t.Run(fmt.Sprintf("幅%dの廊下は途中で%dマスになる", width, width), func(t *testing.T) {
+			t.Parallel()
+
+			const mapW, mapH = 40, 30
+			tiles := make([]rawschema.Tile, mapW*mapH)
+			for i := range tiles {
+				tiles[i] = rawschema.Tile{Id: "wall", Name: "wall"}
+			}
+			// 2つの部屋を横に並べ、中心の高さを揃えて廊下をまっすぐにする
+			rooms := []gc.Rect{
+				{Min: consts.Coord[consts.Tile]{X: 2, Y: 10}, Max: consts.Coord[consts.Tile]{X: 5, Y: 14}},
+				{Min: consts.Coord[consts.Tile]{X: 30, Y: 10}, Max: consts.Coord[consts.Tile]{X: 34, Y: 14}},
+			}
+			mp := &MetaPlan{
+				Level:     gc.Level{TileWidth: mapW, TileHeight: mapH},
+				Tiles:     tiles,
+				Rooms:     rooms,
+				RNG:       rand.New(rand.NewPCG(1, 2)),
+				RawMaster: CreateTestRawMaster(),
+			}
+
+			LineCorridorPlanner{FloorTile: consts.TileNameFloor, WallTile: "wall", Width: width}.BuildCorridors(mp)
+
+			const midX = 18
+			floorCount := 0
+			for y := range mapH {
+				if mp.Tiles[y*mapW+midX].Id != "wall" {
+					floorCount++
+				}
+			}
+			assert.Equal(t, width, floorCount)
+		})
+	}
 }
 
 func TestIsAdjacentToRoom(t *testing.T) {

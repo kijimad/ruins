@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -17,7 +18,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// RefillMenuState は補充メニュー。満たすタブと抜くタブに持っている灯りを並べ、選ぶと燃料を選ぶ給油メニューを開く
+// RefillMenuState は補充メニュー。満たすタブと抜くタブに、手が届くためる物を並べ、選ぶと燃料を選ぶ給油メニューを開く
 type RefillMenuState struct {
 	es.BaseState[w.World]
 	detail overlay.Detail
@@ -43,24 +44,38 @@ type refillTab struct {
 	Rows  []refillRow
 }
 
-// refillTabSpec は補充メニューの1タブの振る舞い。タブの番号で引く。sinkOf は灯りを選んだときに開く給油メニューのくべ先を作り、
-// amount は灯りの側で移せる量の上限を返し、0なら選べない
+// refillTabSpec は補充メニューの1タブの振る舞い。タブの番号で引く
 type refillTabSpec struct {
-	label  func(world w.World) string
-	sinkOf func(world w.World, light ecs.Entity) FuelSink
-	amount func(charge gc.Charge) int
+	// label はタブの見出しを返す
+	label func(world w.World) string
+	// lists はその物をこのタブに並べるかを返す。並べても移せない物は、選べない行として出す
+	lists func(world w.World, store ecs.Entity) bool
+	// sinkOf は物を選んだときに開く給油メニューのくべ先を作る
+	sinkOf func(world w.World, store ecs.Entity) FuelSink
+	// movable はその物の側で移せる量があるかを返す
+	movable func(world w.World, store ecs.Entity) bool
 }
 
 var refillTabSpecs = []refillTabSpec{
 	{
 		label:  func(world w.World) string { return query.T(world, "Fill") },
-		sinkOf: LightFuelSink,
-		amount: func(c gc.Charge) int { return c.Max - c.Current },
+		lists:  func(w.World, ecs.Entity) bool { return true },
+		sinkOf: StoreFillSink,
+		movable: func(world w.World, store ecs.Entity) bool {
+			space, bounded := query.EnergySpace(world, store)
+			return !bounded || space > 0
+		},
 	},
 	{
-		label:  func(world w.World) string { return query.T(world, "Drain") },
-		sinkOf: LightDrainSink,
-		amount: func(c gc.Charge) int { return c.Current },
+		label: func(world w.World) string { return query.T(world, "Drain") },
+		// 熱は抜けないので、熱をためる物は並べない
+		lists: func(world w.World, store ecs.Entity) bool {
+			return world.Components.EnergyStore.Get(store).Kind != rawschema.EnergyKindHeat
+		},
+		sinkOf: StoreDrainSink,
+		movable: func(world w.World, store ecs.Entity) bool {
+			return world.Components.EnergyStore.Get(store).Amount > 0
+		},
 	},
 }
 
@@ -93,7 +108,7 @@ func (st *RefillMenuState) KeyBindings() []keybind.Binding {
 	return detailOpenBindings
 }
 
-// DoAction はActionを実行する。選んだ灯りのくべ先で給油メニューを開く
+// DoAction はActionを実行する。選んだためる物のくべ先で給油メニューを開く
 func (st *RefillMenuState) DoAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
 	switch action {
 	case inputmapper.ActionMenuCancel, inputmapper.ActionCloseMenu:
@@ -117,20 +132,23 @@ func (st *RefillMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 
 // Fetch は世界から表示 props を構築する
 func (st *RefillMenuState) Fetch(world w.World) (RefillProps, error) {
-	lights := refillableItems(world)
+	stores := refillTargets(world)
 	tabs := make([]refillTab, len(refillTabSpecs))
 	for i, spec := range refillTabSpecs {
 		tabs[i].Label = spec.label(world)
-		for _, light := range lights {
-			tabs[i].Rows = append(tabs[i].Rows, refillRow{Entity: light, Disabled: !spec.selectable(world, light)})
+		for _, store := range stores {
+			if !spec.lists(world, store) {
+				continue
+			}
+			tabs[i].Rows = append(tabs[i].Rows, refillRow{Entity: store, Disabled: !spec.selectable(world, store)})
 		}
 	}
 	return RefillProps{Tabs: tabs}, nil
 }
 
-// selectable は灯りの light をこのタブで選べるかを返す。灯りの側で移せる量があり、持ち物に sinkOf が受ける物があるとき選べる
-func (spec refillTabSpec) selectable(world w.World, light ecs.Entity) bool {
-	return spec.amount(*world.Components.Charge.Get(light)) > 0 && carriesAccepted(world, spec.sinkOf(world, light))
+// selectable は store をこのタブで選べるかを返す。store の側で移せる量があり、持ち物に sinkOf が受ける物があるとき選べる
+func (spec refillTabSpec) selectable(world w.World, store ecs.Entity) bool {
+	return spec.movable(world, store) && carriesAccepted(world, spec.sinkOf(world, store))
 }
 
 // Menu はタブごとの一覧の構成を返す。選べない行はカーソルを飛ばす
@@ -147,7 +165,7 @@ func (st *RefillMenuState) Menu(props RefillProps) menuloop.MenuConfig {
 	return menuloop.MenuConfig{Key: "refill", TabCount: len(props.Tabs), ItemCounts: counts, ItemsPerPage: menuloop.ItemsPerPageAuto, Skips: skips}
 }
 
-// ViewUI はタブと、アイコンとゲージ付きの灯りの一覧を組む
+// ViewUI はタブと、アイコンとゲージ付きのためる物の一覧を組む
 func (st *RefillMenuState) ViewUI(world w.World, env menuloop.Env, props RefillProps, cursor menuloop.Selection) uicore.Drawable {
 	res := env.Frame.UI
 	labels := make([]string, len(props.Tabs))
@@ -182,7 +200,7 @@ func (st *RefillMenuState) selected() (int, refillRow, bool) {
 	return cursor.TabIndex, rows[cursor.ItemIndex], true
 }
 
-// selectedEntity は現在カーソルが当たっている灯りを返す
+// selectedEntity は現在カーソルが当たっているためる物を返す
 func (st *RefillMenuState) selectedEntity() (ecs.Entity, bool) {
 	_, row, ok := st.selected()
 	return row.Entity, ok
@@ -202,22 +220,29 @@ func carriesAccepted(world w.World, sink FuelSink) bool {
 	return false
 }
 
-// refillableItems はプレイヤーが持つ物のうち、燃料を受ける灯りを満タンの物も含めて返す
-func refillableItems(world w.World) []ecs.Entity {
+// refillTargets はプレイヤーの手が届くためる物のうち、入れ物でない物を満タンの物も含めて返す。
+// 持っている灯り、足元か隣に置いてある炉や灯り、キューブが並ぶ。運転している間に使えない物は並べない。
+// 同じ所にある同じ物は、先に見つけた1つだけを並べる
+func refillTargets(world w.World) []ecs.Entity {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil {
 		return nil
 	}
-	var items []ecs.Entity
-	q := query.ActiveFilter1[gc.Charge](world).Query()
+	seen := map[query.LocatedStackKey]bool{}
+	var targets []ecs.Entity
+	q := query.ActiveFilter1[gc.EnergyStore](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		e := q.Entity()
-		if !query.CarriedBy(world, e, player) {
+		if query.IsEnergyContainer(world, e) || !query.InReach(world, player, e) || query.BlockedWhileDriving(world, e) {
 			continue
 		}
-		if _, ok := query.AcceptedFuelOf(world, e); ok {
-			items = append(items, e)
+		if key, ok := query.LocatedStackKeyOf(world, e); ok {
+			if seen[key] {
+				continue
+			}
+			seen[key] = true
 		}
+		targets = append(targets, e)
 	}
-	return query.SortEntities(world, items)
+	return query.SortEntities(world, targets)
 }

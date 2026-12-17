@@ -47,8 +47,8 @@ func TestStatsChangedSystem_APClamp(t *testing.T) {
 	})
 }
 
-// TestStatsChangedSystem_装備した光源をプレイヤーへ転写する は携行光源の中核を固定する。
-// トーチを装備するとプレイヤーの LightSource が点灯し半径が写り、外すと消灯する。
+// TestStatsChangedSystem_持っている光源をプレイヤーへ転写する は携行光源の中核を固定する。
+// 持っている点いた松明の半径がプレイヤーの LightSource に写り、消すか手放すと消灯する。
 func TestStatsChangedSystem_持っている光源をプレイヤーへ転写する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
@@ -57,24 +57,27 @@ func TestStatsChangedSystem_持っている光源をプレイヤーへ転写す�
 
 	sys := &StatsChangedSystem{}
 
-	// SpawnPlayer は松明を初期装備し StatsChanged を立てる。処理すると光源が点灯する
+	// 最初の松明は点いて渡るので照らす
 	require.NoError(t, sys.Update(world))
 	require.True(t, world.Components.LightSource.Has(player))
 	ls := world.Components.LightSource.Get(player)
-	assert.True(t, ls.Enabled, "松明を装備しているので点灯する")
-	assert.Equal(t, 6, int(ls.Radius), "松明の半径がプレイヤーへ写る")
+	assert.Equal(t, []any{true, 6}, []any{ls.Enabled, int(ls.Radius)}, "点いた松明の半径がプレイヤーへ写る")
 
-	require.NoError(t, lifecycle.UnequipAll(world, player))
-	require.NoError(t, sys.Update(world))
-	assert.True(t, world.Components.LightSource.Get(player).Enabled, "バックパックの松明も照らす")
-
+	var torch ecs.Entity
 	for _, stack := range query.BackpackStacks(world, player) {
 		if world.Components.LightSource.Has(stack.Rep) {
-			lifecycle.MoveUnitsToField(world, stack.Rep, stack.Count, consts.Coord[consts.Tile]{X: 5, Y: 5}, player)
+			torch = stack.Rep
 		}
 	}
+	require.NotEqual(t, ecs.Entity{}, torch)
+	lifecycle.SwitchOff(world, torch)
 	require.NoError(t, sys.Update(world))
-	assert.False(t, world.Components.LightSource.Get(player).Enabled, "手放すと消灯する")
+	assert.False(t, world.Components.LightSource.Get(player).Enabled, "消すと消灯する")
+
+	world.Components.Switch.Get(torch).On = true
+	lifecycle.MoveUnitsToField(world, torch, 1, consts.Coord[consts.Tile]{X: 5, Y: 5}, player)
+	require.NoError(t, sys.Update(world))
+	assert.False(t, world.Components.LightSource.Get(player).Enabled, "点いたまま手放しても消灯する")
 }
 
 func TestStatsChangedSystem_装備が無ければスポーン時と同じHP上限になる(t *testing.T) {
@@ -262,14 +265,15 @@ func TestStatsChangedSystem_モジュールの着脱でキューブの燃料タ�
 	// 装着で上限が伸びる。満タンだった現在値はそのまま
 	lifecycle.MoveToInstalled(world, module, cube, 0)
 	require.NoError(t, sys.Update(world))
-	assert.Equal(t, gc.Charge{Max: int(consts.CubeFuelCapacityBase + 1500), Current: int(consts.CubeFuelCapacityBase)}, *world.Components.Charge.Get(cube))
+	capacity, _ := query.EnergyCapacity(world, cube)
+	assert.Equal(t, []gc.EnergyAmount{gc.EnergyAmount(consts.CubeFuelCapacityBase + 1500), gc.EnergyAmount(consts.CubeFuelCapacityBase)}, []gc.EnergyAmount{capacity, world.Components.EnergyStore.Get(cube).Amount})
 	assert.False(t, world.Components.StatsChanged.Has(cube), "処理後は印を外す")
 
 	// 上限まで給油してから外すと、下がった上限まで切り詰める
-	world.Components.Charge.Get(cube).Current = int(consts.CubeFuelCapacityBase + 1500)
+	world.Components.EnergyStore.Get(cube).Amount = gc.EnergyAmount(consts.CubeFuelCapacityBase + 1500)
 	require.NoError(t, lifecycle.MoveToBackpack(world, module, player))
 	require.NoError(t, sys.Update(world))
-	assert.Equal(t, gc.Charge{Max: int(consts.CubeFuelCapacityBase), Current: int(consts.CubeFuelCapacityBase)}, *world.Components.Charge.Get(cube))
+	assert.Equal(t, gc.EnergyAmount(consts.CubeFuelCapacityBase), world.Components.EnergyStore.Get(cube).Amount)
 }
 
 func TestStatsChangedSystem_能力値と燃料タンクを両方持つ実体はどちらも計算し直す(t *testing.T) {
@@ -278,12 +282,12 @@ func TestStatsChangedSystem_能力値と燃料タンクを両方持つ実体は�
 	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	world.Components.Abilities.Add(cube, &gc.Abilities{Agility: gc.Ability{Base: 5}})
-	*world.Components.Charge.Get(cube) = gc.Charge{Max: 1, Current: 1}
+	world.Components.EnergyStore.Get(cube).Amount = gc.EnergyAmount(consts.CubeFuelCapacityBase) + 100
 	world.Components.StatsChanged.Add(cube, &gc.StatsChanged{})
 
 	require.NoError(t, (&StatsChangedSystem{}).Update(world))
 
 	assert.Equal(t, 5, world.Components.Abilities.Get(cube).Agility.Total)
-	assert.Equal(t, int(consts.CubeFuelCapacityBase), world.Components.Charge.Get(cube).Max)
+	assert.Equal(t, gc.EnergyAmount(consts.CubeFuelCapacityBase), world.Components.EnergyStore.Get(cube).Amount, "上限で切り詰める")
 	assert.False(t, world.Components.StatsChanged.Has(cube))
 }

@@ -6147,12 +6147,6 @@
   name = "Rotten"
   nutritionPercent = 30
 
-[[fuelKinds]]
-  id = "oil"
-
-[[fuelKinds]]
-  id = "battery"
-
 [[gladeSteps]]
   id = "forest_glades"
   [gladeSteps.spots]
@@ -7914,11 +7908,6 @@
 [[itemGroups]]
   id = "early_melee_weapon"
   name = "序盤近接武器"
-
-  [[itemGroups.entries]]
-    id = "torch"
-    pack = "1d1"
-    weight = 1.5
 
   [[itemGroups.entries]]
     id = "broom"
@@ -10660,7 +10649,7 @@
     weight = 1
 
 [[items]]
-  description = "A lit torch. Serves as light, weapon, and a way to set fuel alight."
+  description = "A torch. Light it with a fire starter. Anything that burns can be added to keep it going."
   id = "torch"
   material = "wood"
   name = "Torch"
@@ -10668,21 +10657,49 @@
   spriteSheetName = "field"
   value = 15
   weight = "500 g"
-  [items.charge]
+  [items.energyConsumer]
+    ignite = true
+    kind = "heat"
+    perMinute = 1
+  [items.energyStore]
+    kind = "heat"
     max = 600
-  [items.fireStarter]
   [items.lightSource]
     color = "orange5"
     radius = 6
-  [items.melee]
-    accuracy = 90
-    attackCategory = "fist"
-    attackCount = 1
-    cost = 1
-    damage = 5
-    element = "NONE"
-    targetGroup = "ENEMY"
-    targetNum = "SINGLE"
+  [items.switch]
+
+[[items]]
+  description = "A box of matches. Each one lights a fire once and is gone."
+  id = "matches"
+  material = "wood"
+  name = "Matches"
+  spriteKey = "cardboard_box"
+  spriteSheetName = "field"
+  value = 1
+  weight = "5 g"
+  [items.fireStarter]
+
+[[items]]
+  description = "An oil lighter. Lights a fire with a little oil, and burns as a small light. Refill it with lamp oil."
+  id = "lighter"
+  material = "metal"
+  name = "Lighter"
+  spriteKey = "old_lamp"
+  spriteSheetName = "field"
+  value = 40
+  weight = "50 g"
+  [items.energyConsumer]
+    kind = "oil"
+    perMinute = 1
+  [items.energyStore]
+    kind = "oil"
+    max = 300
+  [items.fireStarter]
+  [items.lightSource]
+    color = "orange5"
+    radius = 2
+  [items.switch]
 
 [[items]]
   description = "An oil lantern with a carry handle. Burns long and can be refilled with lamp oil. Heavy enough to swing."
@@ -10693,8 +10710,11 @@
   spriteSheetName = "field"
   value = 60
   weight = "1500 g"
-  [items.charge]
-    acceptedFuel = "oil"
+  [items.energyConsumer]
+    kind = "oil"
+    perMinute = 1
+  [items.energyStore]
+    kind = "oil"
     max = 1500
   [items.lightSource]
     color = "orange5"
@@ -10710,8 +10730,11 @@
   spriteSheetName = "field"
   value = 80
   weight = "300 g"
-  [items.charge]
-    acceptedFuel = "battery"
+  [items.energyConsumer]
+    kind = "electric"
+    perMinute = 1
+  [items.energyStore]
+    kind = "electric"
     max = 1000
   [items.lightSource]
     color = "white"
@@ -10727,10 +10750,9 @@
   spriteSheetName = "field"
   value = 20
   weight = "500 g"
-  [items.charge]
-    max = 1500
-  [items.refill]
+  [items.energyStore]
     kind = "oil"
+    max = 1500
 
 [[items]]
   description = "A battery. Its charge can be moved into a flashlight and drawn back out."
@@ -10741,10 +10763,9 @@
   spriteSheetName = "field"
   value = 30
   weight = "50 g"
-  [items.charge]
+  [items.energyStore]
+    kind = "electric"
     max = 1000
-  [items.refill]
-    kind = "battery"
 
 [[items]]
   description = "A long-handled cleaning tool. Its reach makes it a surprisingly usable bludgeon."
@@ -18126,10 +18147,13 @@
   value = 70
   weight = "3 kg"
   [items.deployable]
-    fuelPerMinute = 1
     [items.deployable.lightSource]
       color = "white"
       radius = 4
+  [items.energyConsumer]
+    kind = "heat"
+    perMinute = 1
+  [items.switch]
 
 [[items]]
   description = "A compact electric heater. Place it on your cube's body and switch it on to warm the area. It draws on the cube's fuel while on."
@@ -18141,10 +18165,13 @@
   value = 100
   weight = "7 kg"
   [items.deployable]
-    fuelPerMinute = 3
     [items.deployable.heatSource]
       radius = 2
       warmth = 0.5
+  [items.energyConsumer]
+    kind = "heat"
+    perMinute = 3
+  [items.switch]
 
 [[items]]
   description = "A finely decorated ceramic pot, prized as an antique."
@@ -21092,9 +21119,13 @@
     strength = 5
     vitality = 5
 
-  [[members.startingEquips]]
+  [[members.startingItems]]
+    count = 1
     name = "torch"
-    slot = "HAND1"
+
+  [[members.startingItems]]
+    count = 10
+    name = "matches"
 
   [[members.startingItems]]
     count = 2
@@ -23102,6 +23133,10 @@
     name = "torch"
 
   [[professions.items]]
+    count = 10
+    name = "matches"
+
+  [[professions.items]]
     count = 1
     name = "hand_lantern"
 
@@ -23307,36 +23342,30 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "焚き火の石組。火を囲う据え付けの構造物。火が消えても残る"
+  description = "焚き火の石組。燃やせる物を入れ、火種で点けて焚く野外の炉。暖を取り、周囲を照らす"
   hp = 20
   id = "hearth"
   name = "Hearth"
   remainsId = "stone_rubble"
   seeThrough = true
-  [props.spriteRender]
-    depth = "floor"
-    spriteKey = "hearth"
-    spriteSheetName = "field"
-
-[[props]]
-  animKeys = ["fire_0", "fire_1"]
-  burnoutItem = "ashes"
-  description = "地面で燃える火。燃料を継がなければ燃え尽きて消える。暖を取り、周囲を照らす"
-  hp = 9999
-  id = "fire"
-  name = "Fire"
-  remainsId = "scorch_mark"
-  seeThrough = true
+  switchSpriteKeys = ["hearth_on_0", "hearth_on_1"]
+  [props.energyConsumer]
+    ignite = true
+    kind = "heat"
+    perMinute = 1
+  [props.energyStore]
+    kind = "heat"
   [props.heatSource]
     radius = 2
     warmth = 0.75
   [props.lightSource]
     color = "orange4"
-    radius = 5
+    radius = 4
   [props.spriteRender]
-    depth = "rug"
-    spriteKey = "fire_0"
+    depth = "floor"
+    spriteKey = "hearth"
     spriteSheetName = "field"
+  [props.switch]
 
 [[props]]
   description = "濃茶の木枠に色とりどりの本がぎっしり詰まった本棚。書斎・図書室"
@@ -24779,17 +24808,22 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "石とレンガの暖炉。中に薪や火。居間の暖房。かすかに温もりが残る"
+  description = "石とレンガの暖炉。燃やせる物を入れ、火種で点けると居間を暖める"
   hp = 40
   id = "fireplace"
   name = "Fireplace"
   remainsId = "stone_rubble"
   seeThrough = true
-  [props.hearth]
-    efficiency = 150
+  switchSpriteKeys = ["fireplace_on"]
+  [props.energyConsumer]
+    ignite = true
+    kind = "heat"
+    perMinute = 1
+  [props.energyStore]
+    kind = "heat"
   [props.heatSource]
-    radius = 3
-    warmth = 1.0
+    radius = 2
+    warmth = 0.75
   [props.lightSource]
     color = "orange4"
     radius = 4
@@ -24797,6 +24831,7 @@
     depth = "taller"
     spriteKey = "fireplace"
     spriteSheetName = "field"
+  [props.switch]
 
 [[props]]
   description = "緑色のドラム缶に毒々しい液体。危険物"
@@ -25424,17 +25459,22 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "火鉢。暖と光を放つ"
+  description = "火鉢。燃やせる物を入れ、火種で点けると暖と光を放つ"
   hp = 10
   id = "brazier"
   name = "Brazier"
   remainsId = "metal_fragments"
   seeThrough = true
-  [props.hearth]
-    efficiency = 100
+  switchSpriteKeys = ["brazier_on"]
+  [props.energyConsumer]
+    ignite = true
+    kind = "heat"
+    perMinute = 1
+  [props.energyStore]
+    kind = "heat"
   [props.heatSource]
     radius = 2
-    warmth = 0.6
+    warmth = 0.75
   [props.lightSource]
     color = "orange4"
     radius = 4
@@ -25442,6 +25482,7 @@
     depth = "taller"
     spriteKey = "brazier"
     spriteSheetName = "field"
+  [props.switch]
 
 [[props]]
   description = "床置きランプ。光を放つ"
@@ -25656,13 +25697,10 @@
     maxWeight = "200 kg"
 
 [[props]]
-  description = "墜落した乗り物の燃え続ける残骸。暖と光を放つ。燃料は要らない。仮画像"
+  description = "墜落した乗り物の燃え続ける残骸。光を放つ。燃料は要らない。仮画像"
   id = "burning_wreck"
   name = "Burning Wreckage"
   seeThrough = true
-  [props.heatSource]
-    radius = 2
-    warmth = 0.6
   [props.lightSource]
     color = "orange4"
     radius = 4
