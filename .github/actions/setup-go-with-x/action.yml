@@ -1,14 +1,13 @@
 name: 'Setup Go for Ebiten'
-description: 'Ebiten 用のコンパイル・起動に必要な複雑なセットアップを行う'
+description: 'Ebiten のビルドとテストに使う Go と画面まわりを整える'
 runs:
   using: "composite"
   steps:
-    - name: install dependencies
+    - name: prepare display
       shell: bash
       run: |
-        sudo apt update -y
-        sudo apt install -y libc6-dev libglu1-mesa-dev libgl1-mesa-dev libxcursor-dev libxi-dev libxinerama-dev libxrandr-dev libxxf86vm-dev libasound2-dev pkg-config
-        # Mesa は apt で最新を入れるので、同じイメージでも上がりうる。golden のずれを切り分けられるよう版を残す
+        # Ebiten v2.10 は pure Go でビルドでき、実行時の X11 と Mesa はイメージに入っているので apt を使わない。
+        # golden は Mesa の描画に依存するので、ずれを切り分けられるよう版を残す
         dpkg-query -W -f='${Package} ${Version}\n' 'libgl1-mesa-dri' 'libglx-mesa0' 'mesa-libgallium*' || true
         # 仮想ディスプレイはここでは起動しない。make の各ターゲットが xvfb-run -a で
         # その都度立てるため、ここでも Xvfb :99 を立てると画面が二重になり、xvfb-run が

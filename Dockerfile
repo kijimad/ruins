@@ -3,22 +3,8 @@
 ########
 
 FROM golang:1.27-bookworm AS base
-RUN apt update && apt install -y \
-    gcc \
-    libc6-dev \
-    libgl1-mesa-dev \
-    libxcursor-dev \
-    libxi-dev \
-    libxinerama-dev \
-    libxrandr-dev \
-    libxxf86vm-dev \
-    libasound2-dev \
-    pkg-config \
-    xorg-dev \
-    libx11-dev \
-    libopenal-dev \
-    xz-utils \
-    xvfb
+# upx の展開に xz が要る
+RUN apt update && apt install -y xz-utils
 
 ARG UPX_VERSION=5.0.1
 RUN curl -fsSL "https://github.com/upx/upx/releases/download/v${UPX_VERSION}/upx-${UPX_VERSION}-amd64_linux.tar.xz" \
