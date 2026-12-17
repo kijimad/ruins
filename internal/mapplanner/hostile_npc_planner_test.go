@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -314,7 +314,7 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 
 		require.NoError(t, err)
 		require.Len(t, chain.PlanData.NPCs, 5, "部屋が無くても要求数をすべてマップ全体から配置する")
-		coords := map[consts.Coord[consts.Tile]]bool{}
+		coords := map[plane.Coord[consts.Tile]]bool{}
 		for _, npc := range chain.PlanData.NPCs {
 			tile := chain.PlanData.Tiles[chain.PlanData.Level.CoordToIndex(npc.Coord)]
 			assert.NotNil(t, tile.Passable, "NPC(%d,%d)が通れないタイルにある", npc.X, npc.Y)
@@ -362,9 +362,9 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		// 最初の1体をアンカーとし、残りがnearSelectorの探索範囲であるclusterRadius以内に収まることを確かめる。
 		// パック内ループを消して外側ループだけで1体ずつ置いても件数とNameは変わらないため、この確認が必要
 		anchor := chain.PlanData.NPCs[0]
-		ext := consts.Coord[consts.Tile]{X: clusterRadius, Y: clusterRadius}
+		ext := plane.Coord[consts.Tile]{X: clusterRadius, Y: clusterRadius}
 		for _, npc := range chain.PlanData.NPCs[1:] {
-			assert.True(t, geometry.WithinRect(npc.Coord, anchor.Coord, ext), "NPC(%d,%d)がクラスタ半径内に収まる", npc.X, npc.Y)
+			assert.True(t, plane.WithinRect(npc.Coord, anchor.Coord, ext), "NPC(%d,%d)がクラスタ半径内に収まる", npc.X, npc.Y)
 		}
 	})
 

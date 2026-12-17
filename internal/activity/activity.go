@@ -3,6 +3,7 @@ package activity
 import (
 	"fmt"
 
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -210,10 +211,10 @@ func Cancel(comp *gc.Activity, reason i18n.Msgid) {
 
 // requireDestination はActivityのPlaceParamsからタイル座標を取得する。
 // PlaceParamsが未設定の場合はエラーを返す
-func requireDestination(comp *gc.Activity) (consts.Coord[consts.Tile], error) {
+func requireDestination(comp *gc.Activity) (plane.Coord[consts.Tile], error) {
 	p, ok := comp.Params.(*gc.PlaceParams)
 	if !ok {
-		return consts.Coord[consts.Tile]{}, ErrParamsTypeMismatch
+		return plane.Coord[consts.Tile]{}, ErrParamsTypeMismatch
 	}
-	return consts.Coord[consts.Tile]{X: p.Destination.X, Y: p.Destination.Y}, nil
+	return plane.Coord[consts.Tile]{X: p.Destination.X, Y: p.Destination.Y}, nil
 }

@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -15,15 +16,15 @@ import (
 )
 
 // spawnTestCube はプレイヤーを離れた所に置き、操縦盤を seat に置いたキューブを作る
-func spawnTestCube(t *testing.T, world w.World, seat consts.Coord[consts.Tile]) ecs.Entity {
+func spawnTestCube(t *testing.T, world w.World, seat plane.Coord[consts.Tile]) ecs.Entity {
 	t.Helper()
 	cube, err := lifecycle.SpawnCube(world, seat)
 	require.NoError(t, err)
 	return cube
 }
 
-func at(x, y int) consts.Coord[consts.Tile] {
-	return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+func at(x, y int) plane.Coord[consts.Tile] {
+	return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 }
 
 func TestBodyTiles_操縦盤からつながる枠のマスが車体になる(t *testing.T) {
@@ -33,7 +34,7 @@ func TestBodyTiles_操縦盤からつながる枠のマスが車体になる(t *
 	_, err := lifecycle.SpawnProp(world, "carpet", 20, 20)
 	require.NoError(t, err)
 
-	assert.ElementsMatch(t, []consts.Coord[consts.Tile]{
+	assert.ElementsMatch(t, []plane.Coord[consts.Tile]{
 		at(8, 10), at(9, 10), at(10, 10),
 		at(8, 11), at(9, 11), at(10, 11),
 		at(8, 12), at(9, 12), at(10, 12),
@@ -47,7 +48,7 @@ func TestBodySpaceFree(t *testing.T) {
 	tests := []struct {
 		name  string
 		setup func(t *testing.T, world w.World)
-		dir   consts.Coord[consts.Tile]
+		dir   plane.Coord[consts.Tile]
 		want  bool
 	}{
 		{"空きなら走れる", func(*testing.T, w.World) {}, east, true},
@@ -136,7 +137,7 @@ func TestTurnSweep_回り終えたマスと回る途中に通るマスを返す(
 	world := testutil.InitTestWorld(t)
 	cube := spawnTestCube(t, world, at(10, 10))
 
-	assert.ElementsMatch(t, []consts.Coord[consts.Tile]{
+	assert.ElementsMatch(t, []plane.Coord[consts.Tile]{
 		at(7, 8), at(8, 8), at(9, 8), at(10, 8),
 		at(7, 9), at(8, 9), at(9, 9), at(10, 9),
 		at(6, 10), at(7, 10), at(8, 10), at(9, 10), at(10, 10),
@@ -168,7 +169,7 @@ func TestCanRemoveFrame_外すと車体が分かれる枠は外せない(t *test
 	require.NoError(t, err)
 	cube := spawnTestCube(t, world, at(10, 10))
 	// 2列目の両端を外すと、真ん中のマスだけが前と後ろをつなぐ
-	for _, c := range []consts.Coord[consts.Tile]{at(8, 11), at(10, 11)} {
+	for _, c := range []plane.Coord[consts.Tile]{at(8, 11), at(10, 11)} {
 		require.NoError(t, lifecycle.RemoveFrame(world, cube, c, player))
 	}
 
@@ -210,12 +211,12 @@ func TestCanAddFrame_落ちている物のあるマスには置けない(t *test
 func TestIsInstalledFacility(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube := spawnTestCube(t, world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube := spawnTestCube(t, world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	installed, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, installed, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, cube, installed, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	carried, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)

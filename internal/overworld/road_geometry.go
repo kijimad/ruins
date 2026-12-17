@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
@@ -32,7 +33,7 @@ func span(orient roadOrient, fixed, a, b consts.Tile) roadSeg {
 }
 
 // roadDirToward は c から隣のチャンク n への方角を返す
-func roadDirToward(c, n consts.Coord[consts.Chunk]) RoadDir {
+func roadDirToward(c, n plane.Coord[consts.Chunk]) RoadDir {
 	switch {
 	case n.Y < c.Y:
 		return RoadN
@@ -60,7 +61,7 @@ type classedSegs struct {
 
 // roadSegsAt は c が道のチャンクなら、出入り口を道の種類ごとに分けて道の辺にする。幅の広い道を先に、同じ幅なら raw の行の順に並べる。
 // 道は土のマスだけを置き換えるので、先に敷いた広い道の上には狭い道が敷かれず、交差点は広い道のまま残る
-func roadSegsAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk, chunkW, chunkH consts.Tile) ([]classedSegs, bool, error) {
+func roadSegsAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, chunkW, chunkH consts.Tile) ([]classedSegs, bool, error) {
 	ports, ok := roadAt(raws, runSeed, c, cols, spawnRow)
 	if !ok {
 		return nil, false, nil
@@ -119,7 +120,7 @@ func roadSegsAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk
 // 中心まで行って戻る切れ端を残さない。狭い道は広い道の折れる点から自分の列まで寄る。
 // 折れる点に置く一番広い道の四角がチャンクの縁からはみ出さないよう、点は縁から半幅より内へ寄せる。道の幅はチャンクの1辺より狭い前提で、
 // 広いと寄せる先が縁の外になる
-func roadHub(ports []lanedPort, chunkW, chunkH consts.Tile) consts.Coord[consts.Tile] {
+func roadHub(ports []lanedPort, chunkW, chunkH consts.Tile) plane.Coord[consts.Tile] {
 	widestAll := 0
 	for _, p := range ports {
 		widestAll = max(widestAll, p.width)
@@ -144,13 +145,13 @@ func roadHub(ports []lanedPort, chunkW, chunkH consts.Tile) consts.Coord[consts.
 		}
 		return min(max(v, wd/2), size-(wd-wd/2))
 	}
-	return consts.Coord[consts.Tile]{X: at(RoadN|RoadS, chunkW), Y: at(RoadW|RoadE, chunkH)}
+	return plane.Coord[consts.Tile]{X: at(RoadN|RoadS, chunkW), Y: at(RoadW|RoadE, chunkH)}
 }
 
 // roadChunkSegs は道のチャンク c の中に描く道の辺を、絶対タイル座標で返す。各出入り口の位置から縁に垂直に、チャンクの中の折れる点 hub の
 // 行か列まで進み、折れる点まで折れる。各辺は折れる点にある幅 width の四角まで含めるので、折れる所や交わる所が欠けない。
 // 出入り口の辺は隣のチャンクへ続くので、縁の外へ1マス延ばす。交わりの四角から隣へ道が続くと分かり、延ばしたマスは描くときに外す
-func roadChunkSegs(c consts.Coord[consts.Chunk], ports []lanedPort, hub consts.Coord[consts.Tile], width int, chunkW, chunkH consts.Tile) []roadSeg {
+func roadChunkSegs(c plane.Coord[consts.Chunk], ports []lanedPort, hub plane.Coord[consts.Tile], width int, chunkW, chunkH consts.Tile) []roadSeg {
 	wd := consts.Tile(width)
 	lo, hi := wd/2, wd-wd/2-1
 	x0, y0 := c.X.Tiles(chunkW), c.Y.Tiles(chunkH)

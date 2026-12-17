@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -424,7 +425,7 @@ func TestGetAttackParams_プレイヤーが装備した近接武器のパラメ�
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	weapon, err := lifecycle.SpawnBackpackItem(world, "nail_bat", 1)
@@ -461,7 +462,7 @@ func TestGetAttackParams_プレイヤーが近接攻撃を持つ物を選んで�
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			// プレイヤーは生成時に松明を手持ち欄1へ装備している。外してから持たせる
 			require.NoError(t, lifecycle.UnequipAll(world, player))
@@ -483,7 +484,7 @@ func TestGetAttackParams_敵はCommandTableから攻撃を取得する(t *testin
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "bat")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "bat")
 	require.NoError(t, err)
 
 	attack, name, _, err := getAttackParams(enemy, world)
@@ -535,9 +536,9 @@ func TestMeleeBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, "bat")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "bat")
 		require.NoError(t, err)
 		// applyAttackDamageの命中判定がRNGに依存するため、固定シードで命中を保証する
 		world.Resources.Config.RNG = rand.New(rand.NewPCG(7, 0))
@@ -556,7 +557,7 @@ func TestMeleeBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		comp := &gc.Activity{
@@ -576,9 +577,9 @@ func TestMeleeBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 20, Y: 20}, "bat")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 20, Y: 20}, "bat")
 		require.NoError(t, err)
 
 		comp := NewMeleeActivity(enemy)
@@ -598,7 +599,7 @@ func TestMeleeBehavior_canAttack(t *testing.T) {
 	t.Run("Paramsの型が不一致ならfalse", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		comp := &gc.Activity{Params: &gc.MoveParams{}}
@@ -610,9 +611,9 @@ func TestMeleeBehavior_canAttack(t *testing.T) {
 	t.Run("Validateが通ればtrue", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, "bat")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "bat")
 		require.NoError(t, err)
 
 		comp := NewMeleeActivity(enemy)
@@ -658,7 +659,7 @@ func TestApplyAttackDamage_道具が必須のprop(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			require.NoError(t, lifecycle.UnequipAll(world, player))
 			weapon, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
@@ -705,7 +706,7 @@ func TestApplyHit_属性の耐性で減ったらログに出す(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			world.Components.Skills.Get(player).Get("fire_resist").Value = 5
 			attacker := world.ECS.NewEntity()
@@ -745,7 +746,7 @@ func TestApplyAttackDamage_武器の残量を本来の用途かで減らす(t *t
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			require.NoError(t, lifecycle.UnequipAll(world, player))
 			item, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
@@ -754,7 +755,7 @@ func TestApplyAttackDamage_武器の残量を本来の用途かで減らす(t *t
 			query.GetHandSelection(world).Slot = gc.SlotHand1
 			var target ecs.Entity
 			if tt.prop == "" {
-				target, err = lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 10, Y: 9}, "bat")
+				target, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 9}, "bat")
 			} else {
 				target, err = lifecycle.SpawnProp(world, tt.prop, 10, 9)
 			}
@@ -774,7 +775,7 @@ func TestApplyAttackDamage_武器の残量を本来の用途かで減らす(t *t
 func TestApplyAttackDamage_武器の残量が尽きると壊れて素手に戻る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.UnequipAll(world, player))
 	sword, err := lifecycle.SpawnBackpackItem(world, "iron_sword", 1)
@@ -782,7 +783,7 @@ func TestApplyAttackDamage_武器の残量が尽きると壊れて素手に戻�
 	lifecycle.MoveToEquip(world, sword, player, gc.SlotHand1)
 	query.GetHandSelection(world).Slot = gc.SlotHand1
 	world.Components.Charge.Get(sword).Current = 1
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 10, Y: 9}, "bat")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 9}, "bat")
 	require.NoError(t, err)
 	attack, name, weapon, err := getAttackParams(player, world)
 	require.NoError(t, err)

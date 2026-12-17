@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/formula"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -25,7 +26,7 @@ func setupShootingWorld(t *testing.T) (world iw.World, player, enemy, weaponEnti
 	world = testutil.InitTestWorld(t)
 
 	// プレイヤーを生成
-	p, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	p, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	// ハンドガンを生成して装備
@@ -43,11 +44,11 @@ func setupShootingWorld(t *testing.T) (world iw.World, player, enemy, weaponEnti
 	require.NoError(t, err)
 
 	// 敵を生成（射程内）
-	e, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	e, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 	require.NoError(t, err)
 
 	// 敵の位置を探索済みにする
-	query.GetCurrentStageField(world).ExploredTiles[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 13, Y: 10}}] = true
+	query.GetCurrentStageField(world).ExploredTiles[gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 13, Y: 10}}] = true
 
 	return world, p, e, we
 }
@@ -111,7 +112,7 @@ func TestShootBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		we, err := lifecycle.SpawnBackpackItem(world, "handgun", 1)
@@ -120,7 +121,7 @@ func TestShootBehavior_Validate(t *testing.T) {
 		query.GetHandSelection(world).Slot = gc.SlotHand1
 
 		// ハンドガンの最大射程(8)より遠くに配置
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 20, Y: 10}, "fireball")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 20, Y: 10}, "fireball")
 		require.NoError(t, err)
 
 		sa := &ShootBehavior{}
@@ -137,7 +138,7 @@ func TestShootBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// 近接武器（木刀）を装備
@@ -146,7 +147,7 @@ func TestShootBehavior_Validate(t *testing.T) {
 		lifecycle.MoveToEquip(world, we, player, gc.SlotHand1)
 		query.GetHandSelection(world).Slot = gc.SlotHand1
 
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 12, Y: 10}, "fireball")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 12, Y: 10}, "fireball")
 		require.NoError(t, err)
 
 		sa := &ShootBehavior{}
@@ -165,7 +166,7 @@ func TestShootBehavior_Validate(t *testing.T) {
 
 		// 射線上に壁を配置
 		wall := world.ECS.NewEntity()
-		world.Components.GridElement.Add(wall, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}})
+		world.Components.GridElement.Add(wall, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}})
 		world.Components.Tile.Add(wall, &gc.Tile{})
 		world.Components.Passage.Add(wall, &gc.Passage{})
 		world.Components.Visibility.Add(wall, &gc.Visibility{})
@@ -321,7 +322,7 @@ func TestExecute_Shoot(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		we, err := lifecycle.SpawnBackpackItem(world, "wooden_sword", 1)
@@ -329,7 +330,7 @@ func TestExecute_Shoot(t *testing.T) {
 		lifecycle.MoveToEquip(world, we, player, gc.SlotHand1)
 		query.GetHandSelection(world).Slot = gc.SlotHand1
 
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 12, Y: 10}, "fireball")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 12, Y: 10}, "fireball")
 		require.NoError(t, err)
 
 		_, err = Execute(NewShootActivity(enemy), player, world)
@@ -355,7 +356,7 @@ func TestCanShootTarget(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		we, err := lifecycle.SpawnBackpackItem(world, "handgun", 1)
 		require.NoError(t, err)
@@ -363,7 +364,7 @@ func TestCanShootTarget(t *testing.T) {
 		query.GetHandSelection(world).Slot = gc.SlotHand1
 
 		// ハンドガン最大射程(8)より遠く
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 20, Y: 10}, "fireball")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 20, Y: 10}, "fireball")
 		require.NoError(t, err)
 
 		assert.False(t, CanShootTarget(player, enemy, world))
@@ -374,7 +375,7 @@ func TestCanShootTarget(t *testing.T) {
 		world, player, enemy, _ := setupShootingWorld(t)
 
 		wall := world.ECS.NewEntity()
-		world.Components.GridElement.Add(wall, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}})
+		world.Components.GridElement.Add(wall, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}})
 		world.Components.Tile.Add(wall, &gc.Tile{})
 		world.Components.Passage.Add(wall, &gc.Passage{})
 		world.Components.Visibility.Add(wall, &gc.Visibility{})
@@ -401,9 +402,9 @@ func TestEntityDistance(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		a := world.ECS.NewEntity()
-		world.Components.GridElement.Add(a, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+		world.Components.GridElement.Add(a, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 		b := world.ECS.NewEntity()
-		world.Components.GridElement.Add(b, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+		world.Components.GridElement.Add(b, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 
 		assert.Equal(t, 0.0, EntityDistance(a, b, world))
 	})
@@ -413,9 +414,9 @@ func TestEntityDistance(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		a := world.ECS.NewEntity()
-		world.Components.GridElement.Add(a, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(a, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 		b := world.ECS.NewEntity()
-		world.Components.GridElement.Add(b, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 0}})
+		world.Components.GridElement.Add(b, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 0}})
 
 		assert.Equal(t, 3.0, EntityDistance(a, b, world))
 	})
@@ -425,9 +426,9 @@ func TestEntityDistance(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		a := world.ECS.NewEntity()
-		world.Components.GridElement.Add(a, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(a, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 		b := world.ECS.NewEntity()
-		world.Components.GridElement.Add(b, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 4}})
+		world.Components.GridElement.Add(b, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 4}})
 
 		assert.Equal(t, 5.0, EntityDistance(a, b, world))
 	})
@@ -453,9 +454,9 @@ func TestCheckLineOfSight(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		actor := world.ECS.NewEntity()
-		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 		target := world.ECS.NewEntity()
-		world.Components.GridElement.Add(target, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 0}})
+		world.Components.GridElement.Add(target, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 0}})
 
 		blocked, coverCount := checkLineOfSight(actor, target, world)
 		assert.False(t, blocked)
@@ -467,12 +468,12 @@ func TestCheckLineOfSight(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		actor := world.ECS.NewEntity()
-		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 		target := world.ECS.NewEntity()
-		world.Components.GridElement.Add(target, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 0}})
+		world.Components.GridElement.Add(target, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 0}})
 
 		wall := world.ECS.NewEntity()
-		world.Components.GridElement.Add(wall, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 0}})
+		world.Components.GridElement.Add(wall, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 0}})
 		world.Components.Tile.Add(wall, &gc.Tile{})
 		world.Components.Passage.Add(wall, &gc.Passage{})
 		world.Components.Visibility.Add(wall, &gc.Visibility{})
@@ -486,13 +487,13 @@ func TestCheckLineOfSight(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		actor := world.ECS.NewEntity()
-		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 		target := world.ECS.NewEntity()
-		world.Components.GridElement.Add(target, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 0}})
+		world.Components.GridElement.Add(target, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 0}})
 
 		// 通れないが見通せる置物 → 遮蔽物
 		cover := world.ECS.NewEntity()
-		world.Components.GridElement.Add(cover, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 2, Y: 0}})
+		world.Components.GridElement.Add(cover, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 0}})
 		world.Components.Prop.Add(cover, &gc.Prop{})
 		world.Components.Passage.Add(cover, &gc.Passage{})
 		world.Components.Visibility.Add(cover, &gc.Visibility{SeeThrough: true})
@@ -507,13 +508,13 @@ func TestCheckLineOfSight(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		actor := world.ECS.NewEntity()
-		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 		target := world.ECS.NewEntity()
-		world.Components.GridElement.Add(target, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 0}})
+		world.Components.GridElement.Add(target, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 0}})
 
 		// 茂みやシャッターのように、通れるが視線は通らない置物
 		thicket := world.ECS.NewEntity()
-		world.Components.GridElement.Add(thicket, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 2, Y: 0}})
+		world.Components.GridElement.Add(thicket, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 0}})
 		world.Components.Prop.Add(thicket, &gc.Prop{})
 		world.Components.Visibility.Add(thicket, &gc.Visibility{})
 		world.Components.Passage.Add(thicket, &gc.Passage{Passable: true, Cost: 60})
@@ -528,12 +529,12 @@ func TestCheckLineOfSight(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		actor := world.ECS.NewEntity()
-		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 		target := world.ECS.NewEntity()
-		world.Components.GridElement.Add(target, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 0}})
+		world.Components.GridElement.Add(target, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 0}})
 
 		shelf := world.ECS.NewEntity()
-		world.Components.GridElement.Add(shelf, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 2, Y: 0}})
+		world.Components.GridElement.Add(shelf, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 0}})
 		world.Components.Prop.Add(shelf, &gc.Prop{})
 		world.Components.Passage.Add(shelf, &gc.Passage{})
 		world.Components.Visibility.Add(shelf, &gc.Visibility{})
@@ -549,17 +550,17 @@ func TestCheckLineOfSight(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		actor := world.ECS.NewEntity()
-		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 		target := world.ECS.NewEntity()
-		world.Components.GridElement.Add(target, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 0}})
+		world.Components.GridElement.Add(target, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 0}})
 
 		character := world.ECS.NewEntity()
-		world.Components.GridElement.Add(character, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 1, Y: 0}})
+		world.Components.GridElement.Add(character, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 0}})
 		item := world.ECS.NewEntity()
-		world.Components.GridElement.Add(item, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 2, Y: 0}})
+		world.Components.GridElement.Add(item, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 0}})
 		world.Components.Item.Add(item, &gc.Item{})
 		floor := world.ECS.NewEntity()
-		world.Components.GridElement.Add(floor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 0}})
+		world.Components.GridElement.Add(floor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 0}})
 		world.Components.Tile.Add(floor, &gc.Tile{})
 		world.Components.Passage.Add(floor, &gc.Passage{Passable: true})
 		world.Components.Visibility.Add(floor, &gc.Visibility{SeeThrough: true})
@@ -580,9 +581,9 @@ func TestCalculateRangedHitModifier(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		actor := world.ECS.NewEntity()
-		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 		target := world.ECS.NewEntity()
-		world.Components.GridElement.Add(target, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 0}})
+		world.Components.GridElement.Add(target, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 0}})
 
 		fire := &gc.Fire{AttackCategory: rawschema.AttackCategoryHandgun}
 		mod := calculateRangedHitModifier(actor, target, fire, world)
@@ -594,10 +595,10 @@ func TestCalculateRangedHitModifier(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		actor := world.ECS.NewEntity()
-		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 		// ハンドガン: 最適射程3, ペナルティ8%/tile → 距離6なら(6-3)*8=24%ペナルティ
 		target := world.ECS.NewEntity()
-		world.Components.GridElement.Add(target, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 6, Y: 0}})
+		world.Components.GridElement.Add(target, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 6, Y: 0}})
 
 		fire := &gc.Fire{AttackCategory: rawschema.AttackCategoryHandgun}
 		mod := calculateRangedHitModifier(actor, target, fire, world)
@@ -609,12 +610,12 @@ func TestCalculateRangedHitModifier(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		actor := world.ECS.NewEntity()
-		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 		target := world.ECS.NewEntity()
-		world.Components.GridElement.Add(target, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 0}})
+		world.Components.GridElement.Add(target, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 0}})
 
 		cover := world.ECS.NewEntity()
-		world.Components.GridElement.Add(cover, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 2, Y: 0}})
+		world.Components.GridElement.Add(cover, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 0}})
 		world.Components.Prop.Add(cover, &gc.Prop{})
 		world.Components.Passage.Add(cover, &gc.Passage{})
 		world.Components.Visibility.Add(cover, &gc.Visibility{SeeThrough: true})
@@ -643,7 +644,7 @@ func TestGetEquippedFire(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		query.GetHandSelection(world).Slot = gc.SlotHand1
 
@@ -671,13 +672,13 @@ func TestCalculateShootHitRate(t *testing.T) {
 		worldNear, playerNear, _, _ := setupShootingWorld(t)
 
 		// 近い敵（距離3）
-		nearEnemy, err := lifecycle.SpawnEnemy(worldNear, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+		nearEnemy, err := lifecycle.SpawnEnemy(worldNear, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 		require.NoError(t, err)
 		nearRate := CalculateShootHitRate(playerNear, nearEnemy, worldNear)
 
 		// 遠い敵用のWorldを別に構築
 		worldFar, playerFar, _, _ := setupShootingWorld(t)
-		farEnemy, err := lifecycle.SpawnEnemy(worldFar, consts.Coord[consts.Tile]{X: 17, Y: 10}, "fireball")
+		farEnemy, err := lifecycle.SpawnEnemy(worldFar, plane.Coord[consts.Tile]{X: 17, Y: 10}, "fireball")
 		require.NoError(t, err)
 		farRate := CalculateShootHitRate(playerFar, farEnemy, worldFar)
 

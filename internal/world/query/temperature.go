@@ -6,7 +6,8 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
@@ -145,7 +146,7 @@ func SnowRankAt(world w.World, x, y consts.Tile) float64 {
 		absY = int(sb.LocalToAbsY(y))
 	}
 	ax := int(x)
-	gx, gy := consts.FloorDiv(ax, snowPatchSize), consts.FloorDiv(absY, snowPatchSize)
+	gx, gy := plane.FloorDiv(ax, snowPatchSize), plane.FloorDiv(absY, snowPatchSize)
 	fx := smoothstep(float64(ax-gx*snowPatchSize) / snowPatchSize)
 	fy := smoothstep(float64(absY-gy*snowPatchSize) / snowPatchSize)
 	top := lerp(unitHash(gx, gy), unitHash(gx+1, gy), fx)
@@ -156,7 +157,7 @@ func SnowRankAt(world w.World, x, y consts.Tile) float64 {
 
 // unitHash は格子点 (x, y) から 0 以上 1 未満の決定的な値を返す
 func unitHash(x, y int) float64 {
-	h := consts.Mix2D(0, x, y)
+	h := random.Mix2D(0, x, y)
 	return float64(h>>11) / (1 << 53)
 }
 
@@ -194,8 +195,8 @@ func NorthDepthChunks(world w.World, y consts.Tile) int {
 	if sb == nil || sb.ChunkH <= 0 || sb.Rows <= 0 {
 		return 0
 	}
-	// 絶対 Y は北側で負になりうるので consts.FloorDiv でチャンク境界を連続させる
-	currentChunkY := consts.FloorDiv(int(sb.LocalToAbsY(y)), int(sb.ChunkH))
+	// 絶対 Y は北側で負になりうるので plane.FloorDiv でチャンク境界を連続させる
+	currentChunkY := plane.FloorDiv(int(sb.LocalToAbsY(y)), int(sb.ChunkH))
 	if depth := int(sb.SpawnChunkY()) - currentChunkY; depth > 0 {
 		return depth
 	}
@@ -342,7 +343,7 @@ func TileEnvironmentAt(world w.World, x, y consts.Tile) gc.TileEnvironment {
 // HeatSourceWarmthAt はタイル座標に届く全熱源の暖かさ合計を返す。暖かさは1分に上げる体温の量。
 // 各熱源は半径内で距離によらず一律に効き、半径外は効かない。複数の熱源は加算する。働いている熱源だけが効く。
 func HeatSourceWarmthAt(world w.World, x, y consts.Tile) float64 {
-	at := consts.Coord[consts.Tile]{X: x, Y: y}
+	at := plane.Coord[consts.Tile]{X: x, Y: y}
 	var warmth float64
 	heatQuery := ActiveFilter2[gc.HeatSource, gc.GridElement](world).Query()
 	defer heatQuery.Close()
@@ -350,7 +351,7 @@ func HeatSourceWarmthAt(world w.World, x, y consts.Tile) float64 {
 		entity := heatQuery.Entity()
 		src := world.Components.HeatSource.Get(entity)
 		grid := world.Components.GridElement.Get(entity)
-		if geometry.ChebyshevDistance(at, grid.Coord) <= int(src.Radius) && IsWorking(world, entity) {
+		if plane.Chebyshev(at, grid.Coord) <= int(src.Radius) && IsWorking(world, entity) {
 			warmth += src.Warmth
 		}
 	}

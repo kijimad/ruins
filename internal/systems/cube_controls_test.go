@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -13,14 +14,14 @@ import (
 
 func TestRunTurnEndSystems_登録したCubeControlsSystemが操縦盤から外れた運転を停める(t *testing.T) {
 	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	tests := []struct {
 		name       string
-		player     consts.Coord[consts.Tile]
+		player     plane.Coord[consts.Tile]
 		wantParked bool
 	}{
 		{"操縦盤の上なら運転したまま", center, false},
-		{"操縦盤から外れていれば停める", center.Add(consts.Coord[consts.Tile]{X: 5}), true},
+		{"操縦盤から外れていれば停める", center.Add(plane.Coord[consts.Tile]{X: 5}), true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

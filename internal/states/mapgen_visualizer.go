@@ -9,6 +9,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/mapspawner"
@@ -191,7 +192,7 @@ func (st *MapGenVisualizerState) revealAllTiles(world w.World) {
 	vs.VisibleTiles = make(map[gc.GridElement]bool)
 	for y := consts.Tile(0); y < st.mapHeight; y++ {
 		for x := consts.Tile(0); x < st.mapWidth; x++ {
-			vs.VisibleTiles[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}}] = true
+			vs.VisibleTiles[gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}}] = true
 		}
 	}
 }

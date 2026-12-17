@@ -3,6 +3,7 @@ package activity
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/mlange-42/ark/ecs"
 
@@ -59,7 +60,7 @@ func TestReloadBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		we, err := lifecycle.SpawnBackpackItem(world, "handgun", 1)
@@ -83,7 +84,7 @@ func TestReloadBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		we, err := lifecycle.SpawnBackpackItem(world, "wooden_sword", 1)
@@ -103,7 +104,7 @@ func TestReloadBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		we, err := lifecycle.SpawnBackpackItem(world, "crystal_staff", 1)
 		require.NoError(t, err)
@@ -121,7 +122,7 @@ func TestReloadBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		we, err := lifecycle.SpawnBackpackItem(world, "handgun", 1)
 		require.NoError(t, err)
@@ -191,7 +192,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		we, err := lifecycle.SpawnBackpackItem(world, "handgun", 1)
@@ -229,7 +230,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		we, err := lifecycle.SpawnBackpackItem(world, "hunter_bow", 1)
 		require.NoError(t, err)
@@ -259,7 +260,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		we, err := lifecycle.SpawnBackpackItem(world, "handgun", 1)
 		require.NoError(t, err)
@@ -301,7 +302,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		we, err := lifecycle.SpawnBackpackItem(world, "handgun", 1)
 		require.NoError(t, err)
@@ -336,7 +337,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		we, err := lifecycle.SpawnBackpackItem(world, "handgun", 1)
 		require.NoError(t, err)
@@ -370,7 +371,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		we, err := lifecycle.SpawnBackpackItem(world, "handgun", 1)
 		require.NoError(t, err)
@@ -408,7 +409,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		we, err := lifecycle.SpawnBackpackItem(world, "handgun", 1)
 		require.NoError(t, err)
@@ -443,7 +444,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		we, err := lifecycle.SpawnBackpackItem(world, "handgun", 1)
 		require.NoError(t, err)
@@ -592,7 +593,7 @@ func TestReloadBehavior_Validate_敵が隣接していると開始できない(t
 	fire.Magazine = 0
 
 	// プレイヤー{10,10}の隣接タイルに敵を置く
-	_, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
+	_, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
 	require.NoError(t, err)
 
 	ra := &ReloadBehavior{}
@@ -618,7 +619,7 @@ func TestReloadBehavior_DoTurn_敵が接近すると中断する(t *testing.T) {
 	require.Equal(t, gc.ActivityStateRunning, comp.State, "敵がいなければ装填を続ける")
 
 	// 装填の途中で敵が隣接タイルまで近づいてきた
-	_, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 10, Y: 11}, "fireball")
+	_, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 11}, "fireball")
 	require.NoError(t, err)
 
 	require.NoError(t, ra.DoTurn(comp, player, world))

@@ -6,9 +6,9 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/formula"
 	"github.com/kijimaD/ruins/internal/gamelog"
-	"github.com/kijimaD/ruins/internal/geometry"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -178,7 +178,7 @@ func (ab *MeleeBehavior) isInRange(attacker, target ecs.Entity, world w.World) b
 	}
 	targetGrid := world.Components.GridElement.Get(target)
 
-	distance := geometry.Distance(float64(attackerGrid.X), float64(attackerGrid.Y), float64(targetGrid.X), float64(targetGrid.Y))
+	distance := plane.Distance(float64(attackerGrid.X), float64(attackerGrid.Y), float64(targetGrid.X), float64(targetGrid.Y))
 
 	// TODO: 遠距離武器の場合は射程を武器から取得
 	return distance <= MeleeAttackRange

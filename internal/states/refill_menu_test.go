@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -20,7 +21,7 @@ func TestRefillTargets_手が届くためる物のうち入れ物でない物を
 	world := testutil.InitTestWorld(t)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
-	world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	used, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(used).Amount = 100
@@ -36,7 +37,7 @@ func TestRefillTargets_手が届くためる物のうち入れ物でない物を
 	require.NoError(t, err)
 	hearth, err := lifecycle.SpawnProp(world, "brazier", 5, 4)
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 4, Y: 6})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 4, Y: 6})
 	require.NoError(t, err)
 
 	assert.ElementsMatch(t, []ecs.Entity{used, full, torch, near, hearth, cube}, refillTargets(world),
@@ -48,8 +49,8 @@ func TestRefillTargets_運転している間もキューブを並べる(t *testi
 	world := testutil.InitTestWorld(t)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
-	world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	hearth, err := lifecycle.SpawnProp(world, "brazier", 11, 10)
 	require.NoError(t, err)
@@ -66,7 +67,7 @@ func TestRefillTargets_同じ所にある同じ物は1行にまとめる(t *test
 	world := testutil.InitTestWorld(t)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
-	world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	_, err := lifecycle.SpawnFieldItem(world, "hand_lantern", 6, 5, 3)
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnBackpackItem(world, "hand_lantern", 2)
@@ -396,7 +397,7 @@ func TestRefillMenuState_隣の燃料の蓄えから携行缶へ詰めると蓄�
 	world := testutil.InitTestWorld(t)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
-	world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	reserve, err := lifecycle.SpawnProp(world, "fuel_reserve", 6, 5)
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(reserve).Amount = 10000

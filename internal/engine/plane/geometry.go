@@ -1,10 +1,6 @@
-package geometry
+package plane
 
-import (
-	"math"
-
-	"github.com/kijimaD/ruins/internal/consts"
-)
+import "math"
 
 // Distance は2点間のユークリッド距離を返す
 func Distance(x0, y0, x1, y1 float64) float64 {
@@ -14,7 +10,7 @@ func Distance(x0, y0, x1, y1 float64) float64 {
 }
 
 // IsAdjacent は2点が隣接しているかを判定する。チェビシェフ距離が1以下で同一座標でない場合にtrueを返す
-func IsAdjacent[T consts.Numeric](a, b consts.Coord[T]) bool {
+func IsAdjacent[T Numeric](a, b Coord[T]) bool {
 	dx := Abs(a.X - b.X)
 	dy := Abs(a.Y - b.Y)
 	if dx == 0 && dy == 0 {
@@ -23,10 +19,10 @@ func IsAdjacent[T consts.Numeric](a, b consts.Coord[T]) bool {
 	return dx <= 1 && dy <= 1
 }
 
-// BresenhamLine はBresenhamアルゴリズムで2点間の座標列を返す。始点と終点は含まない。
+// Line はBresenhamアルゴリズムで2点間の座標列を返す。始点と終点は含まない。
 // 純粋な整数グリッドのアルゴリズムなので、ドメイン単位でなく Coord[int] で扱う
-func BresenhamLine(from, to consts.Coord[int]) []consts.Coord[int] {
-	var points []consts.Coord[int]
+func Line(from, to Coord[int]) []Coord[int] {
+	var points []Coord[int]
 
 	dx := Abs(to.X - from.X)
 	dy := Abs(to.Y - from.Y)
@@ -62,8 +58,8 @@ func BresenhamLine(from, to consts.Coord[int]) []consts.Coord[int] {
 	return points
 }
 
-// ChebyshevDistance は2点間のチェビシェフ距離を返す。距離はタイル数などの int
-func ChebyshevDistance[T consts.Numeric](a, b consts.Coord[T]) int {
+// Chebyshev は2点間のチェビシェフ距離を返す。距離はタイル数などの int
+func Chebyshev[T Numeric](a, b Coord[T]) int {
 	dx := Abs(a.X - b.X)
 	dy := Abs(a.Y - b.Y)
 	if dx > dy {
@@ -73,12 +69,12 @@ func ChebyshevDistance[T consts.Numeric](a, b consts.Coord[T]) int {
 }
 
 // WithinRect は center から見て coord が縦横別の半径 ext の矩形に入るかを返す。境界を含む。
-func WithinRect[T consts.Numeric](coord, center, ext consts.Coord[T]) bool {
+func WithinRect[T Numeric](coord, center, ext Coord[T]) bool {
 	return Abs(coord.X-center.X) <= ext.X && Abs(coord.Y-center.Y) <= ext.Y
 }
 
-// Abs は絶対値を返す。int だけでなく consts.Tile/WorldPixel などの単位型でも使える
-func Abs[T consts.Numeric](x T) T {
+// Abs は絶対値を返す。基底が int か float64 の名前付きの型でも使える
+func Abs[T Numeric](x T) T {
 	if x < 0 {
 		return -x
 	}

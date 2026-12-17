@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -20,7 +21,7 @@ func TestApplyHealing(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		entity, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
+		entity, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
 		require.NoError(t, err)
 		hp := world.Components.HP.Get(entity)
 		hp.Max = 100
@@ -36,7 +37,7 @@ func TestApplyHealing(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		entity, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
+		entity, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
 		require.NoError(t, err)
 		hp := world.Components.HP.Get(entity)
 		hp.Max = 100
@@ -53,7 +54,7 @@ func TestApplyHealing(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// SpawnEnemy が FullRecover で満タンにするため、満タン状態は手で作らない
-		entity, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
+		entity, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
 		require.NoError(t, err)
 
 		actual := ApplyHealing(world, entity, 10)
@@ -126,7 +127,7 @@ func TestApplyDamage_Prop(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		source, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		source, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 
 		// crate は HP30 の破壊可能プロップ
@@ -144,7 +145,7 @@ func TestApplyDamage_Prop(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		source, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		source, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 
 		prop, err := lifecycle.SpawnProp(world, "crate", 5, 5)
@@ -163,7 +164,7 @@ func TestApplyDamage_Prop(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		source, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		source, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 
 		prop, err := lifecycle.SpawnProp(world, "crate", 5, 5)
@@ -181,7 +182,7 @@ func TestApplyDamage_Prop(t *testing.T) {
 func TestApplyDamage_プレイヤーが置物を壊すと壊れたログが出る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	prop, err := lifecycle.SpawnProp(world, "crate", 2, 1)
 	require.NoError(t, err)

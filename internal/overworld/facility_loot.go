@@ -5,6 +5,8 @@ import (
 	"math/rand/v2"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -13,7 +15,7 @@ import (
 )
 
 // spawnFieldLoot は item group から1山を引き、pos の床へ置く。地上なので深度は扱わない
-func spawnFieldLoot(world w.World, groupID string, pos consts.Coord[consts.Tile], rng *rand.Rand) error {
+func spawnFieldLoot(world w.World, groupID string, pos plane.Coord[consts.Tile], rng *rand.Rand) error {
 	draws, err := raw.SelectFromItemGroup(world.Resources.RawMaster, groupID, rng)
 	if err != nil {
 		return err
@@ -30,7 +32,7 @@ func spawnFieldLoot(world w.World, groupID string, pos consts.Coord[consts.Tile]
 }
 
 // spawnFacilityBeing は施設 fac の敵の表から危険度で1体を引き、建物の中の pos へ置く。危険度帯に該当が無ければ置かない。
-func spawnFacilityBeing(world w.World, fac string, danger consts.Danger, pos consts.Coord[consts.Tile], rng *rand.Rand) error {
+func spawnFacilityBeing(world w.World, fac string, danger consts.Danger, pos plane.Coord[consts.Tile], rng *rand.Rand) error {
 	table, err := urbanEnemyTableFor(world.Resources.RawMaster, fac)
 	if err != nil {
 		return err
@@ -71,9 +73,9 @@ func populateStorageLoot(world w.World, entity ecs.Entity, propName, tableID, fa
 	if err != nil {
 		return err
 	}
-	lootDice := consts.Dice{Base: 1, Sides: 1}
+	lootDice := random.Dice{Base: 1, Sides: 1}
 	if propRaw.Storage.LootCount != nil {
-		d, err := consts.ParseDice(*propRaw.Storage.LootCount)
+		d, err := random.ParseDice(*propRaw.Storage.LootCount)
 		if err != nil {
 			return fmt.Errorf("invalid lootCount notation for storage '%s': %w", propName, err)
 		}

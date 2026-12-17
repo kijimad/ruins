@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/stretchr/testify/assert"
@@ -17,10 +18,10 @@ func TestApplyDamage_プレイヤーが関与しない場合でもpanicせず死
 	world := testutil.InitTestWorld(t)
 
 	// 攻撃側と被弾側をどちらも敵にする。プレイヤーは一切関与しない
-	source, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 3, Y: 3}, "bat")
+	source, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 3, Y: 3}, "bat")
 	require.NoError(t, err)
 
-	target, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 4, Y: 4}, "bat")
+	target, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "bat")
 	require.NoError(t, err)
 
 	// 一撃で倒せるよう被弾側のHPを低く設定する

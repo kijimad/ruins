@@ -6,6 +6,7 @@ import (
 	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -177,7 +178,7 @@ func TestBuildDaylightPercentIndex_屋根の下のタイルだけを日照を受
 	world.Components.TileEnvironment.Get(partial).Shelter = rawschema.Partial
 
 	assert.Equal(t, map[gc.GridElement]int{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 0}}: 25,
-		{Coord: consts.Coord[consts.Tile]{X: 2, Y: 0}}: 60,
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 0}}: 25,
+		{Coord: plane.Coord[consts.Tile]{X: 2, Y: 0}}: 60,
 	}, buildDaylightPercentIndex(world))
 }

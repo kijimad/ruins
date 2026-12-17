@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/overworld"
 )
 
@@ -82,22 +83,22 @@ type DebugOverlayData struct {
 
 // AIStateInfo はAI状態の情報
 type AIStateInfo struct {
-	Screen    consts.Coord[consts.ScreenPixel] // 画面上の座標
-	StateText string                           // 状態テキスト
+	Screen    plane.Coord[consts.ScreenPixel] // 画面上の座標
+	StateText string                          // 状態テキスト
 }
 
 // VisionRangeInfo は視界範囲の情報
 type VisionRangeInfo struct {
-	Screen       consts.Coord[consts.ScreenPixel] // 中心の画面座標
-	ScaledRadius float32                          // スケール済み半径
+	Screen       plane.Coord[consts.ScreenPixel] // 中心の画面座標
+	ScaledRadius float32                         // スケール済み半径
 }
 
 // HPDisplayInfo はHP表示の情報
 type HPDisplayInfo struct {
-	Screen     consts.Coord[consts.ScreenPixel] // 画面上の座標
-	CurrentHP  int                              // 現在のHP
-	MaxHP      int                              // 最大HP
-	EntityName string                           // エンティティ名（デバッグ用）
+	Screen     plane.Coord[consts.ScreenPixel] // 画面上の座標
+	CurrentHP  int                             // 現在のHP
+	MaxHP      int                             // 最大HP
+	EntityName string                          // エンティティ名（デバッグ用）
 }
 
 // MessageData はメッセージ表示に必要なデータ

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -31,7 +32,7 @@ func cubeMenuLabels(t *testing.T, world w.World, cube ecs.Entity) []string {
 
 func TestNewCubeMenuState_立ち位置と運転の状態で項目を絞る(t *testing.T) {
 	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	parkedTail := func(world w.World) []string {
 		return []string{
 			query.T(world, "Module"),
@@ -55,7 +56,7 @@ func TestNewCubeMenuState_立ち位置と運転の状態で項目を絞る(t *te
 	t.Run("操縦盤の隣からは運転するを出さない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, center.Add(consts.Coord[consts.Tile]{X: 1}), "ash")
+		_, err := lifecycle.SpawnPlayer(world, center.Add(plane.Coord[consts.Tile]{X: 1}), "ash")
 		require.NoError(t, err)
 		cube, err := lifecycle.SpawnCube(world, center)
 		require.NoError(t, err)
@@ -70,7 +71,7 @@ func TestNewCubeMenuState_立ち位置と運転の状態で項目を絞る(t *te
 		require.NoError(t, err)
 		cube, err := lifecycle.SpawnCube(world, center)
 		require.NoError(t, err)
-		other, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 20, Y: 10})
+		other, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 20, Y: 10})
 		require.NoError(t, err)
 		lifecycle.StartDriving(world, other)
 
@@ -93,7 +94,7 @@ func TestNewCubeMenuState_立ち位置と運転の状態で項目を絞る(t *te
 func TestNewCubeMenuState_運転するとやめるで停めた印を付け外しし閉じる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, center)

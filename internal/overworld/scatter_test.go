@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -42,39 +43,39 @@ func newDirtChunk(t *testing.T, world w.World) chunkGeom {
 }
 
 // firstWastelandChunk は scatterTestSeed のもとで最初に見つかる wasteland チャンク座標を返す。
-func firstWastelandChunk(t *testing.T) consts.Coord[consts.Chunk] {
+func firstWastelandChunk(t *testing.T) plane.Coord[consts.Chunk] {
 	t.Helper()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	for cx := range consts.Chunk(200) {
-		c := consts.Coord[consts.Chunk]{X: cx, Y: 0}
+		c := plane.Coord[consts.Chunk]{X: cx, Y: 0}
 		if chunkTypeAt(raws, scatterTestSeed, c, scatterTestRows, 0) == chunkWasteland {
 			return c
 		}
 	}
 	require.FailNow(t, "wasteland チャンクが見つからない")
-	return consts.Coord[consts.Chunk]{}
+	return plane.Coord[consts.Chunk]{}
 }
 
 // firstNonWastelandChunk は scatterTestSeed のもとで最初に見つかる、散布しない集落か点在ランドマークのチャンク座標を返す。
-func firstNonWastelandChunk(t *testing.T) consts.Coord[consts.Chunk] {
+func firstNonWastelandChunk(t *testing.T) plane.Coord[consts.Chunk] {
 	t.Helper()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	// 道と墜落現場は荒れ地と同じく散布するので、散布しない集落と点在ランドマークを探す
 	for cy := range consts.Chunk(200) {
 		for cx := range scatterTestRows {
-			c := consts.Coord[consts.Chunk]{X: cx, Y: -cy}
+			c := plane.Coord[consts.Chunk]{X: cx, Y: -cy}
 			if k := chunkTypeAt(raws, scatterTestSeed, c, scatterTestRows, 0); k == chunkSettlement || k == chunkLandmark {
 				return c
 			}
 		}
 	}
 	require.FailNow(t, "集落か点在ランドマークのチャンクが見つからない")
-	return consts.Coord[consts.Chunk]{}
+	return plane.Coord[consts.Chunk]{}
 }
 
 // propAt は配置済み prop の座標と名前。散布結果の比較に使う。
 type propAt struct {
-	pos  consts.Coord[consts.Tile]
+	pos  plane.Coord[consts.Tile]
 	id   string
 	name string
 }
@@ -113,8 +114,8 @@ func collectProps(world w.World) []propAt {
 
 // collectBlockingTiles は通れない地形と置物の占有タイルを集める。通行性の flood 判定で
 // 壁として扱うのはこれだけで、歩行可能な草地や plant・moving_stone は含まない。
-func collectBlockingTiles(world w.World) map[consts.Coord[consts.Tile]]bool {
-	blocked := make(map[consts.Coord[consts.Tile]]bool)
+func collectBlockingTiles(world w.World) map[plane.Coord[consts.Tile]]bool {
+	blocked := make(map[plane.Coord[consts.Tile]]bool)
 	query.ForEachImpassable(world, func(e ecs.Entity) {
 		blocked[world.Components.GridElement.Get(e).Coord] = true
 	})
@@ -210,12 +211,12 @@ func TestScatterFeature_外周は空けて横断できる(t *testing.T) {
 
 	// 外周1タイルの環は候補から外れるので常に空く。西端から東端、北端から南端の双方へ到達できる
 	for y := range scatterTestChunk {
-		assert.False(t, blocked[consts.Coord[consts.Tile]{X: 0, Y: y}], "西端の列は空く")
-		assert.False(t, blocked[consts.Coord[consts.Tile]{X: scatterTestChunk - 1, Y: y}], "東端の列は空く")
+		assert.False(t, blocked[plane.Coord[consts.Tile]{X: 0, Y: y}], "西端の列は空く")
+		assert.False(t, blocked[plane.Coord[consts.Tile]{X: scatterTestChunk - 1, Y: y}], "東端の列は空く")
 	}
 	for x := range scatterTestChunk {
-		assert.False(t, blocked[consts.Coord[consts.Tile]{X: x, Y: 0}], "北端の行は空く")
-		assert.False(t, blocked[consts.Coord[consts.Tile]{X: x, Y: scatterTestChunk - 1}], "南端の行は空く")
+		assert.False(t, blocked[plane.Coord[consts.Tile]{X: x, Y: 0}], "北端の行は空く")
+		assert.False(t, blocked[plane.Coord[consts.Tile]{X: x, Y: scatterTestChunk - 1}], "南端の行は空く")
 	}
 	assert.True(t, floodCrosses(blocked, scatterTestChunk, scatterTestChunk, true), "西端から東端へ到達できる")
 	assert.True(t, floodCrosses(blocked, scatterTestChunk, scatterTestChunk, false), "北端から南端へ到達できる")
@@ -223,10 +224,10 @@ func TestScatterFeature_外周は空けて横断できる(t *testing.T) {
 
 // floodCrosses は blocked を壁として、horizontal なら西端の列から東端へ、そうでなければ北端の行から
 // 南端へ、4近傍 flood-fill で到達できるかを返す。隊商が縦横どちらにも横断できることの検証に使う。
-func floodCrosses(blocked map[consts.Coord[consts.Tile]]bool, cw, ch consts.Tile, horizontal bool) bool {
-	visited := make(map[consts.Coord[consts.Tile]]bool)
-	var stack []consts.Coord[consts.Tile]
-	push := func(p consts.Coord[consts.Tile]) {
+func floodCrosses(blocked map[plane.Coord[consts.Tile]]bool, cw, ch consts.Tile, horizontal bool) bool {
+	visited := make(map[plane.Coord[consts.Tile]]bool)
+	var stack []plane.Coord[consts.Tile]
+	push := func(p plane.Coord[consts.Tile]) {
 		if !blocked[p] && !visited[p] {
 			visited[p] = true
 			stack = append(stack, p)
@@ -234,14 +235,14 @@ func floodCrosses(blocked map[consts.Coord[consts.Tile]]bool, cw, ch consts.Tile
 	}
 	if horizontal {
 		for y := range ch {
-			push(consts.Coord[consts.Tile]{X: 0, Y: y})
+			push(plane.Coord[consts.Tile]{X: 0, Y: y})
 		}
 	} else {
 		for x := range cw {
-			push(consts.Coord[consts.Tile]{X: x, Y: 0})
+			push(plane.Coord[consts.Tile]{X: x, Y: 0})
 		}
 	}
-	dirs := []consts.Coord[consts.Tile]{{X: 1}, {X: -1}, {Y: 1}, {Y: -1}}
+	dirs := []plane.Coord[consts.Tile]{{X: 1}, {X: -1}, {Y: 1}, {Y: -1}}
 	for len(stack) > 0 {
 		cur := stack[len(stack)-1]
 		stack = stack[:len(stack)-1]
@@ -249,7 +250,7 @@ func floodCrosses(blocked map[consts.Coord[consts.Tile]]bool, cw, ch consts.Tile
 			return true
 		}
 		for _, d := range dirs {
-			n := consts.Coord[consts.Tile]{X: cur.X + d.X, Y: cur.Y + d.Y}
+			n := plane.Coord[consts.Tile]{X: cur.X + d.X, Y: cur.Y + d.Y}
 			if n.X < 0 || n.X >= cw || n.Y < 0 || n.Y >= ch {
 				continue
 			}
@@ -299,14 +300,14 @@ func TestPickScatterEntry_bigAllowed偽はBigを外す(t *testing.T) {
 func TestOnBigPhase_位相0のタイルだけ真(t *testing.T) {
 	t.Parallel()
 	// (x + 2y) mod 3 == 0 のタイルだけ真
-	assert.True(t, onBigPhase(consts.Coord[consts.Tile]{X: 0, Y: 0}))
-	assert.True(t, onBigPhase(consts.Coord[consts.Tile]{X: 3, Y: 0}))
-	assert.True(t, onBigPhase(consts.Coord[consts.Tile]{X: 1, Y: 1}), "1+2=3 は位相0")
-	assert.False(t, onBigPhase(consts.Coord[consts.Tile]{X: 1, Y: 0}))
-	assert.False(t, onBigPhase(consts.Coord[consts.Tile]{X: 2, Y: 0}))
+	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 0, Y: 0}))
+	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 3, Y: 0}))
+	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 1, Y: 1}), "1+2=3 は位相0")
+	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: 1, Y: 0}))
+	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: 2, Y: 0}))
 	// 負の座標でも周期が連続する
-	assert.True(t, onBigPhase(consts.Coord[consts.Tile]{X: -3, Y: 0}))
-	assert.False(t, onBigPhase(consts.Coord[consts.Tile]{X: -1, Y: 0}))
+	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: -3, Y: 0}))
+	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: -1, Y: 0}))
 }
 
 // TestOutdoorZoneAt_道と集落の近傍は道沿い は、道と集落のチャンクが道沿いゾーンになり、奥地の
@@ -329,7 +330,7 @@ func TestOutdoorZoneAt_道と集落の近傍は道沿い(t *testing.T) {
 	foundWild := false
 	for cy := range consts.Chunk(100) {
 		for cx := range wideCols {
-			if outdoorZoneAt(raws, scatterTestSeed, consts.Coord[consts.Chunk]{X: cx, Y: cy}, wideCols, 0) == zoneWild {
+			if outdoorZoneAt(raws, scatterTestSeed, plane.Coord[consts.Chunk]{X: cx, Y: cy}, wideCols, 0) == zoneWild {
 				foundWild = true
 			}
 		}
@@ -342,12 +343,12 @@ func TestOutdoorZoneAt_道と集落の近傍は道沿い(t *testing.T) {
 func TestChebToSeg_線分までのチェビシェフ距離(t *testing.T) {
 	t.Parallel()
 	// 水平線分 y=0, x in [0,10]
-	assert.Equal(t, consts.Tile(0), chebToHSeg(consts.Coord[consts.Tile]{X: 5, Y: 0}, 0, 0, 10), "線分上は0")
-	assert.Equal(t, consts.Tile(5), chebToHSeg(consts.Coord[consts.Tile]{X: 5, Y: 5}, 0, 0, 10), "内側は直交距離")
-	assert.Equal(t, consts.Tile(5), chebToHSeg(consts.Coord[consts.Tile]{X: 15, Y: 0}, 0, 0, 10), "端の外は水平はみ出し")
+	assert.Equal(t, consts.Tile(0), chebToHSeg(plane.Coord[consts.Tile]{X: 5, Y: 0}, 0, 0, 10), "線分上は0")
+	assert.Equal(t, consts.Tile(5), chebToHSeg(plane.Coord[consts.Tile]{X: 5, Y: 5}, 0, 0, 10), "内側は直交距離")
+	assert.Equal(t, consts.Tile(5), chebToHSeg(plane.Coord[consts.Tile]{X: 15, Y: 0}, 0, 0, 10), "端の外は水平はみ出し")
 	// 垂直線分 x=0, y in [0,10]
-	assert.Equal(t, consts.Tile(0), chebToVSeg(consts.Coord[consts.Tile]{X: 0, Y: 5}, 0, 0, 10), "線分上は0")
-	assert.Equal(t, consts.Tile(3), chebToVSeg(consts.Coord[consts.Tile]{X: 3, Y: 5}, 0, 0, 10), "内側は直交距離")
+	assert.Equal(t, consts.Tile(0), chebToVSeg(plane.Coord[consts.Tile]{X: 0, Y: 5}, 0, 0, 10), "線分上は0")
+	assert.Equal(t, consts.Tile(3), chebToVSeg(plane.Coord[consts.Tile]{X: 3, Y: 5}, 0, 0, 10), "内側は直交距離")
 }
 
 func TestScatterCatalogFrom_全outdoorZoneに散布行がある(t *testing.T) {
@@ -398,7 +399,7 @@ func TestOutdoorZoneAt_リージョンが出さない区域の当選の隣は道
 	}
 	const cols consts.Chunk = 9
 	r := districtsFrom(rawschema.Raws{Districts: &[]rawschema.District{town}})[0].slotIn(scatterTestSeed, 2, cols)
-	c := consts.Coord[consts.Chunk]{X: r.anchor.X + r.w, Y: r.anchor.Y}
+	c := plane.Coord[consts.Chunk]{X: r.anchor.X + r.w, Y: r.anchor.Y}
 	if c.X >= cols {
 		c.X = r.anchor.X - 1
 	}
@@ -416,7 +417,7 @@ func TestPlaceScatterEntry_置いた置物と衛星をチャンクの置物の�
 		require.NoError(t, err)
 	}
 	ix := &tileIndex{world: world, loX: 0, hiX: 4}
-	at := func(x consts.Tile) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: x} }
+	at := func(x consts.Tile) plane.Coord[consts.Tile] { return plane.Coord[consts.Tile]{X: x} }
 	// 索引を先に作り、置いた後に addProp で足されることを見る
 	require.False(t, ix.hasProp(at(1)))
 

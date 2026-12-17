@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
@@ -51,7 +52,7 @@ func NextWeather(defs gc.WeatherDefs, current gc.WeatherKind, season gc.Season, 
 			defs.Kinds[kind].SeasonWeights[season] *
 			placeFactor(defs, northDepth, kind)
 	}
-	i, ok := consts.Pick(rng, weights[:], func(w float64) float64 { return w })
+	i, ok := random.Pick(rng, weights[:], func(w float64) float64 { return w })
 	if !ok {
 		return current
 	}

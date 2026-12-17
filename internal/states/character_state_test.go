@@ -3,6 +3,7 @@ package states
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/menuloop"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -20,7 +21,7 @@ import (
 func TestEquipableForSlot_所持する装備品が候補に出る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnBackpackItem(world, "iron_sword", 1)
 	require.NoError(t, err)
@@ -46,7 +47,7 @@ func TestCharacterState_装備の欄は手持ち5と防具7の合計12(t *testin
 	state := &CharacterState{}
 	world := testutil.InitTestWorld(t)
 	require.NoError(t, state.OnStart(world))
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	props, err := state.Fetch(world)
@@ -60,7 +61,7 @@ func TestCharacterState_情報タブは能力スキル効果健康基本の5つ(
 	state := &CharacterState{}
 	world := testutil.InitTestWorld(t)
 	require.NoError(t, state.OnStart(world))
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	props, err := state.Fetch(world)
@@ -78,7 +79,7 @@ func TestCharacterState_スキルタブはカテゴリ見出しを含む(t *test
 	state := &CharacterState{}
 	world := testutil.InitTestWorld(t)
 	require.NoError(t, state.OnStart(world))
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	props, err := state.Fetch(world)
@@ -105,7 +106,7 @@ func TestCharacterState_健康タブは不調の概要と影響を詳細に持�
 	state := &CharacterState{}
 	world := testutil.InitTestWorld(t)
 	require.NoError(t, state.OnStart(world))
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	world.Components.HealthStatus.Get(player).Parts[gc.BodyPartArms].SetCondition(gc.HealthCondition{
@@ -191,7 +192,7 @@ func TestCharacterState_過労の詳細は重症度と意識代謝の低下を�
 	state := &CharacterState{}
 	world := testutil.InitTestWorld(t)
 	require.NoError(t, state.OnStart(world))
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	// 疲労を過労域まで積む。比率 0.8 以上で Exhausted になり重症度 Medium の過労が導出される
@@ -253,7 +254,7 @@ func TestCharacterState_過労の詳細は重症度と意識代謝の低下を�
 func TestDetailPageCount_componentが多いレイガンは複数ページになる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	entity, err := lifecycle.SpawnBackpackItem(world, "ray_gun", 1)
 	require.NoError(t, err)

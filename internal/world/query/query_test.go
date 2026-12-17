@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
@@ -165,11 +166,11 @@ func TestGetEntitiesAt(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 
 	e1 := world.ECS.NewEntity()
-	world.Components.GridElement.Add(e1, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(e1, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	e2 := world.ECS.NewEntity()
-	world.Components.GridElement.Add(e2, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(e2, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	e3 := world.ECS.NewEntity()
-	world.Components.GridElement.Add(e3, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+	world.Components.GridElement.Add(e3, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 
 	entities := GetEntitiesAt(world, consts.Tile(5), consts.Tile(5))
 	assert.Len(t, entities, 2)
@@ -181,7 +182,7 @@ func TestGetEntitiesAt(t *testing.T) {
 func TestPickablesAt_拾得可能なエンティティだけを返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	tile := consts.Coord[consts.Tile]{X: 3, Y: 4}
+	tile := plane.Coord[consts.Tile]{X: 3, Y: 4}
 
 	pickable := world.ECS.NewEntity()
 	world.Components.GridElement.Add(pickable, &gc.GridElement{Coord: tile})
@@ -196,7 +197,7 @@ func TestPickablesAt_拾得可能なエンティティだけを返す(t *testing
 	world.Components.Visibility.Add(prop, &gc.Visibility{})
 
 	otherTile := world.ECS.NewEntity()
-	world.Components.GridElement.Add(otherTile, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 9, Y: 9}})
+	world.Components.GridElement.Add(otherTile, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 9, Y: 9}})
 	world.Components.LocationOnField.Add(otherTile, &gc.LocationOnField{})
 
 	result := PickablesAt(world, tile)

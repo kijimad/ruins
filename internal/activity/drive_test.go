@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -18,7 +19,7 @@ import (
 func TestExecuteDriveAction_上の入力で車体と設備とプレイヤーを前へ1歩動かし燃料を使う(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, center)
@@ -34,8 +35,8 @@ func TestExecuteDriveAction_上の入力で車体と設備とプレイヤーを�
 	require.NoError(t, err)
 	require.True(t, handled)
 
-	north := consts.Coord[consts.Tile]{Y: -1}
-	assert.Equal(t, []consts.Coord[consts.Tile]{center.Add(north), center.Add(north), {X: 9, Y: 12}}, []consts.Coord[consts.Tile]{
+	north := plane.Coord[consts.Tile]{Y: -1}
+	assert.Equal(t, []plane.Coord[consts.Tile]{center.Add(north), center.Add(north), {X: 9, Y: 12}}, []plane.Coord[consts.Tile]{
 		world.Components.GridElement.Get(cube).Coord,
 		world.Components.GridElement.Get(player).Coord,
 		world.Components.GridElement.Get(loose).Coord,
@@ -43,14 +44,14 @@ func TestExecuteDriveAction_上の入力で車体と設備とプレイヤーを�
 	seat, ok := query.FacilityAt(world, center.Add(north))
 	require.True(t, ok)
 	assert.True(t, world.Components.CubeControls.Has(seat), "操縦盤は一緒に動き、プレイヤーはその上にいる")
-	_, ok = query.FacilityAt(world, consts.Coord[consts.Tile]{X: 8, Y: 12})
+	_, ok = query.FacilityAt(world, plane.Coord[consts.Tile]{X: 8, Y: 12})
 	assert.True(t, ok, "容器も相対位置を保って動く")
 	assert.Equal(t, fuel-cost, query.CubeFuelTotal(world, cube), "1歩ぶんの燃料を使う")
 }
 
 func TestExecuteDriveAction_運転できないときは動かず燃料も使わない(t *testing.T) {
 	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	tests := []struct {
 		name  string
 		setup func(t *testing.T, world w.World, cube ecs.Entity)
@@ -77,7 +78,7 @@ func TestExecuteDriveAction_運転できないときは動かず燃料も使わ�
 			name: "車体の中の敵の方へ動く",
 			setup: func(t *testing.T, world w.World, _ ecs.Entity) {
 				t.Helper()
-				_, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 9, Y: 11}, "fireball")
+				_, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 9, Y: 11}, "fireball")
 				require.NoError(t, err)
 				query.InvalidateSpatialIndex(world)
 			},
@@ -110,7 +111,7 @@ func TestExecuteDriveAction_運転できないときは動かず燃料も使わ�
 func TestExecuteDriveAction_運転の1歩は動いた先の車体で一番大きい移動コストを足す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, center)
@@ -130,8 +131,8 @@ func TestExecuteDriveAction_運転の1歩は動いた先の車体で一番大き
 func TestExecuteMoveAction_操縦盤から外れていれば車体を停めて歩く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
-	player, err := lifecycle.SpawnPlayer(world, center.Add(consts.Coord[consts.Tile]{X: 1, Y: 1}), "ash")
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center.Add(plane.Coord[consts.Tile]{X: 1, Y: 1}), "ash")
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, center)
 	require.NoError(t, err)
@@ -142,7 +143,7 @@ func TestExecuteMoveAction_操縦盤から外れていれば車体を停めて�
 	require.False(t, handled, "操縦盤の上にいないので運転の入力にしない")
 	require.NoError(t, ExecuteMoveAction(world, gc.DirectionRight))
 
-	assert.Equal(t, []consts.Coord[consts.Tile]{center, {X: 12, Y: 11}}, []consts.Coord[consts.Tile]{
+	assert.Equal(t, []plane.Coord[consts.Tile]{center, {X: 12, Y: 11}}, []plane.Coord[consts.Tile]{
 		world.Components.GridElement.Get(cube).Coord,
 		world.Components.GridElement.Get(player).Coord,
 	}, "車体は動かず、プレイヤーが歩く")
@@ -152,7 +153,7 @@ func TestExecuteMoveAction_操縦盤から外れていれば車体を停めて�
 func TestExecuteInteraction_遺跡へ入るときは運転しているキューブを停める(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, center)
@@ -170,7 +171,7 @@ func TestExecuteInteraction_遺跡へ入るときは運転しているキュー�
 func TestExecuteDriveAction_右の入力は操縦盤を中心に右へ90度向き直り動かない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, center)
@@ -184,12 +185,12 @@ func TestExecuteDriveAction_右の入力は操縦盤を中心に右へ90度向�
 	require.NoError(t, err)
 	require.True(t, handled)
 
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 1}, query.CubeFacing(world, cube), "東を向く")
-	assert.Equal(t, []consts.Coord[consts.Tile]{center, center}, []consts.Coord[consts.Tile]{
+	assert.Equal(t, plane.Coord[consts.Tile]{X: 1}, query.CubeFacing(world, cube), "東を向く")
+	assert.Equal(t, []plane.Coord[consts.Tile]{center, center}, []plane.Coord[consts.Tile]{
 		world.Components.GridElement.Get(cube).Coord,
 		world.Components.GridElement.Get(player).Coord,
 	}, "操縦盤とプレイヤーは動かない")
-	_, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 7, Y: 8})
+	_, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 7, Y: 8})
 	assert.True(t, ok, "後ろの左の容器は、操縦盤を中心に回ったマスへ移る")
 	assert.Equal(t, fuel-cost, query.CubeFuelTotal(world, cube), "向き直りも1歩と同じ燃料を使う")
 }
@@ -197,7 +198,7 @@ func TestExecuteDriveAction_右の入力は操縦盤を中心に右へ90度向�
 func TestExecuteDriveAction_向き直った先が塞がっていれば回らず燃料も使わない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, center)
@@ -213,7 +214,7 @@ func TestExecuteDriveAction_向き直った先が塞がっていれば回らず�
 	require.NoError(t, err)
 	require.True(t, handled)
 
-	assert.Equal(t, consts.Coord[consts.Tile]{Y: -1}, query.CubeFacing(world, cube), "北を向いたまま")
+	assert.Equal(t, plane.Coord[consts.Tile]{Y: -1}, query.CubeFacing(world, cube), "北を向いたまま")
 	assert.Equal(t, fuel, query.CubeFuelTotal(world, cube))
 	assert.Equal(t, []string{query.T(world, "The cube cannot move that way.")}, query.GetGameLog(world).GetHistory())
 }
@@ -221,7 +222,7 @@ func TestExecuteDriveAction_向き直った先が塞がっていれば回らず�
 func TestExecuteDriveAction_回る途中に塞ぐ物があれば回らない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, center)
@@ -236,41 +237,41 @@ func TestExecuteDriveAction_回る途中に塞ぐ物があれば回らない(t *
 	require.NoError(t, err)
 	require.True(t, handled)
 
-	assert.Equal(t, consts.Coord[consts.Tile]{Y: -1}, query.CubeFacing(world, cube), "北を向いたまま")
+	assert.Equal(t, plane.Coord[consts.Tile]{Y: -1}, query.CubeFacing(world, cube), "北を向いたまま")
 	assert.Equal(t, []string{query.T(world, "The cube cannot move that way.")}, query.GetGameLog(world).GetHistory())
 }
 
 func TestDriveCube_停めたキューブは動かさない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, center)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
 
-	moved := driveCube(world, cube, consts.Coord[consts.Tile]{Y: -1})
+	moved := driveCube(world, cube, plane.Coord[consts.Tile]{Y: -1})
 
 	assert.Equal(t, []any{false, center}, []any{moved, world.Components.GridElement.Get(cube).Coord}, "操縦盤の上にいても、運転を始めていなければ動かない")
 }
 
 func TestExecuteDriveAction_矢印は車体から見た前後と左右の向き直りになる(t *testing.T) {
 	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
-	north := consts.Coord[consts.Tile]{Y: -1}
-	east := consts.Coord[consts.Tile]{X: 1}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	north := plane.Coord[consts.Tile]{Y: -1}
+	east := plane.Coord[consts.Tile]{X: 1}
 	tests := []struct {
 		name   string
-		facing consts.Coord[consts.Tile]
+		facing plane.Coord[consts.Tile]
 		input  gc.Direction
-		want   []consts.Coord[consts.Tile]
+		want   []plane.Coord[consts.Tile]
 	}{
-		{name: "下は向きを変えずに後ろへ1歩", facing: north, input: gc.DirectionDown, want: []consts.Coord[consts.Tile]{{X: 10, Y: 11}, north}},
-		{name: "左は左へ90度向き直る", facing: north, input: gc.DirectionLeft, want: []consts.Coord[consts.Tile]{center, {X: -1}}},
-		{name: "東を向いていれば上は東へ1歩", facing: east, input: gc.DirectionUp, want: []consts.Coord[consts.Tile]{{X: 11, Y: 10}, east}},
-		{name: "東を向いていれば右は南へ向き直る", facing: east, input: gc.DirectionRight, want: []consts.Coord[consts.Tile]{center, {Y: 1}}},
-		{name: "斜めは何もしない", facing: north, input: gc.DirectionUpRight, want: []consts.Coord[consts.Tile]{center, north}},
+		{name: "下は向きを変えずに後ろへ1歩", facing: north, input: gc.DirectionDown, want: []plane.Coord[consts.Tile]{{X: 10, Y: 11}, north}},
+		{name: "左は左へ90度向き直る", facing: north, input: gc.DirectionLeft, want: []plane.Coord[consts.Tile]{center, {X: -1}}},
+		{name: "東を向いていれば上は東へ1歩", facing: east, input: gc.DirectionUp, want: []plane.Coord[consts.Tile]{{X: 11, Y: 10}, east}},
+		{name: "東を向いていれば右は南へ向き直る", facing: east, input: gc.DirectionRight, want: []plane.Coord[consts.Tile]{center, {Y: 1}}},
+		{name: "斜めは何もしない", facing: north, input: gc.DirectionUpRight, want: []plane.Coord[consts.Tile]{center, north}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -288,7 +289,7 @@ func TestExecuteDriveAction_矢印は車体から見た前後と左右の向き�
 			require.NoError(t, err)
 
 			assert.True(t, handled)
-			assert.Equal(t, tt.want, []consts.Coord[consts.Tile]{world.Components.GridElement.Get(cube).Coord, query.CubeFacing(world, cube)})
+			assert.Equal(t, tt.want, []plane.Coord[consts.Tile]{world.Components.GridElement.Get(cube).Coord, query.CubeFacing(world, cube)})
 		})
 	}
 }
@@ -296,7 +297,7 @@ func TestExecuteDriveAction_矢印は車体から見た前後と左右の向き�
 func TestExecuteDriveAction_運転していなければ受けない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnCube(world, center)

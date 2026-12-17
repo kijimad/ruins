@@ -2,6 +2,7 @@ package overworld
 
 import (
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -31,7 +32,7 @@ const (
 
 // rawTerrainAt は幹線を通す前のチャンク c の地形と、c の行が属するリージョンを返す。湖を森より先に見る。
 // リージョンの表が無い raws では地形を置かない
-func rawTerrainAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (terrainKind, *rawschema.Region) {
+func rawTerrainAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (terrainKind, *rawschema.Region) {
 	reg := query.RegionsOf(raws, runSeed).At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, c.Y)))
 	if reg == nil {
 		return terrainOpen, nil
@@ -58,7 +59,7 @@ func lakeField(runSeed uint64, x, y float64) float64 {
 }
 
 // terrainAt は幹線を通した後のチャンク c の地形と、c の行が属するリージョンを返す。幹線の通る湖のチャンクは陸にする
-func terrainAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (terrainKind, *rawschema.Region) {
+func terrainAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (terrainKind, *rawschema.Region) {
 	t, reg := rawTerrainAt(raws, runSeed, c, cols, spawnRow)
 	if t == terrainLake && onTrunk(raws, runSeed, c, cols, spawnRow) {
 		return terrainOpen, reg
@@ -67,13 +68,13 @@ func terrainAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk]
 }
 
 // isLake は c が道の計画で見る湖のチャンクかを返す。区域と集落は置かず、道はほかに回り込めないときだけ通す
-func isLake(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) bool {
+func isLake(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) bool {
 	t, _ := terrainAt(raws, runSeed, c, cols, spawnRow)
 	return t == terrainLake
 }
 
 // shownTerrainAt は描くチャンク c の地形と、c の行が属するリージョンを返す。道が通る湖のチャンクは堤として陸に描く
-func shownTerrainAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (terrainKind, *rawschema.Region) {
+func shownTerrainAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (terrainKind, *rawschema.Region) {
 	t, reg := terrainAt(raws, runSeed, c, cols, spawnRow)
 	if t != terrainLake {
 		return t, reg

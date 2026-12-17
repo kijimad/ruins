@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
@@ -44,11 +45,11 @@ func PerishRate(world w.World, entity ecs.Entity) (float64, bool) {
 
 // placeOf は item が置かれたマスを返す。地面ならそのマス、持ち物と装備なら持つ者のマス、
 // 収納ならその収納のマスになる
-func placeOf(world w.World, item ecs.Entity) (consts.Coord[consts.Tile], bool) {
+func placeOf(world w.World, item ecs.Entity) (plane.Coord[consts.Tile], bool) {
 	e := item
 	for range placeSearchDepth {
 		if !world.ECS.Alive(e) {
-			return consts.Coord[consts.Tile]{}, false
+			return plane.Coord[consts.Tile]{}, false
 		}
 		if world.Components.GridElement.Has(e) {
 			return world.Components.GridElement.Get(e).Coord, true
@@ -61,10 +62,10 @@ func placeOf(world w.World, item ecs.Entity) (consts.Coord[consts.Tile], bool) {
 		case world.Components.LocationInStorage.Has(e):
 			e = world.Components.LocationInStorage.Get(e).Owner
 		default:
-			return consts.Coord[consts.Tile]{}, false
+			return plane.Coord[consts.Tile]{}, false
 		}
 	}
-	return consts.Coord[consts.Tile]{}, false
+	return plane.Coord[consts.Tile]{}, false
 }
 
 // EffectiveRot は now 時点の累積劣化量を返す。Perishable の RotAccrued に、RotUpdatedTurn からの

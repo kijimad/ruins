@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
@@ -45,7 +46,7 @@ func eastWestConnected(plan *mapplanner.MetaPlan, w, h int) bool {
 		if x < 0 || x >= w || y < 0 || y >= h {
 			return false
 		}
-		return plan.Tiles[plan.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})].Passable != nil
+		return plan.Tiles[plan.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})].Passable != nil
 	}
 	visited := make([]bool, w*h)
 	var queue [][2]int

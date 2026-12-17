@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/save"
 	gssys "github.com/kijimaD/ruins/internal/systems"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -20,7 +21,7 @@ func TestSaveLoad_保留中のダーティフラグを保存し再導出で松�
 
 	world := testutil.InitTestWorld(t)
 	// SpawnPlayer は最初の持ち物を持たせ StatsChanged と WeightDirty を立てる。転写・再計算はまだ走らない
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	for _, stack := range query.BackpackStacks(world, player) {
 		if world.Components.LightSource.Has(stack.Rep) {

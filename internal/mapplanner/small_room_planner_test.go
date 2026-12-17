@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/stretchr/testify/require"
 
 	"github.com/stretchr/testify/assert"
@@ -110,7 +111,7 @@ func TestSmallRoomPlanner(t *testing.T) {
 			hasFloor := false
 			for x := room.Min.X; x <= room.Max.X && !hasFloor; x++ {
 				for y := room.Min.Y; y <= room.Max.Y && !hasFloor; y++ {
-					idx := chain.PlanData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: x, Y: y})
+					idx := chain.PlanData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: x, Y: y})
 					if idx >= 0 && int(idx) < len(chain.PlanData.Tiles) {
 						if chain.PlanData.Tiles[idx].Passable != nil {
 							hasFloor = true

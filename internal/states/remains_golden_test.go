@@ -6,6 +6,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	gs "github.com/kijimaD/ruins/internal/states"
@@ -31,14 +32,14 @@ func TestGolden_Remains(t *testing.T) {
 	pc := world.Components.GridElement.Get(player).Coord
 
 	for i, id := range []string{"wood_splinters", "metal_fragments", "stone_rubble"} {
-		_, err := lifecycle.SpawnRemains(world, id, consts.Coord[consts.Tile]{X: pc.X + 2, Y: pc.Y - 1 + consts.Tile(i)})
+		_, err := lifecycle.SpawnRemains(world, id, plane.Coord[consts.Tile]{X: pc.X + 2, Y: pc.Y - 1 + consts.Tile(i)})
 		require.NoError(t, err)
 	}
 	for i, id := range []string{"red_blood_stain", "green_blood_stain", "blue_blood_stain", "oil_stain", "slime_puddle", "scorch_mark", "ectoplasm"} {
-		_, err := lifecycle.SpawnRemains(world, id, consts.Coord[consts.Tile]{X: pc.X + consts.Tile(i%3), Y: pc.Y - 3 + consts.Tile(i/3)})
+		_, err := lifecycle.SpawnRemains(world, id, plane.Coord[consts.Tile]{X: pc.X + consts.Tile(i%3), Y: pc.Y - 3 + consts.Tile(i/3)})
 		require.NoError(t, err)
 	}
-	warp := consts.Coord[consts.Tile]{X: pc.X + 1, Y: pc.Y + 1}
+	warp := plane.Coord[consts.Tile]{X: pc.X + 1, Y: pc.Y + 1}
 	_, err = lifecycle.SpawnProp(world, "warp_next", warp.X, warp.Y)
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnRemains(world, "wood_splinters", warp)

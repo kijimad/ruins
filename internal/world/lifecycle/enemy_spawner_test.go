@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -32,11 +33,11 @@ func TestSpawnProp_スポナーは置いた時の暦から次に足す時と最�
 func TestSpawnNestEnemy_縄張りの中心をスポナーのマスにする(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	at := consts.Coord[consts.Tile]{X: 5, Y: 5}
+	at := plane.Coord[consts.Tile]{X: 5, Y: 5}
 	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", at.X, at.Y)
 	require.NoError(t, err)
 
-	enemy, err := lifecycle.SpawnNestEnemy(world, spawner, consts.Coord[consts.Tile]{X: 8, Y: 5}, "stray_dog")
+	enemy, err := lifecycle.SpawnNestEnemy(world, spawner, plane.Coord[consts.Tile]{X: 8, Y: 5}, "stray_dog")
 
 	require.NoError(t, err)
 	solo := world.Components.SoloAI.Get(enemy)

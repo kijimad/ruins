@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -83,7 +84,7 @@ func TestTileEnvironmentAt(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		tile := world.ECS.NewEntity()
-		world.Components.GridElement.Add(tile, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+		world.Components.GridElement.Add(tile, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 		world.Components.TileEnvironment.Add(tile, &gc.TileEnvironment{
 			Shelter: rawschema.Indoor,
 		})
@@ -98,7 +99,7 @@ func TestTileEnvironmentAt(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		tile := world.ECS.NewEntity()
-		world.Components.GridElement.Add(tile, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+		world.Components.GridElement.Add(tile, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 		world.Components.TileEnvironment.Add(tile, &gc.TileEnvironment{
 			Shelter: rawschema.Outdoor,
 			Water:   rawschema.Nearby,
@@ -160,7 +161,7 @@ func TestAmbientAt_立つ所の環境と気温を返す(t *testing.T) {
 	query.GetGameTime(world).TotalTurns = gc.StartTurnAt(gc.SeasonStartDay(gc.SeasonWinter), gc.TimeDay)
 	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage(coldDungeonName, 1)
 	tile := world.ECS.NewEntity()
-	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 	world.Components.TileEnvironment.Add(tile, &gc.TileEnvironment{Shelter: rawschema.Indoor})
 
 	env, temp, ok := query.AmbientAt(world, 0, 0)
@@ -188,7 +189,7 @@ func TestAmbientTemperatureAt_ダンジョンの囲われたタイルは世界�
 	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage(coldDungeonName, 1)
 
 	tile := world.ECS.NewEntity()
-	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 	world.Components.TileEnvironment.Add(tile, &gc.TileEnvironment{Shelter: rawschema.Indoor})
 
 	temp, err := query.AmbientTemperatureAt(world, 0, 0)
@@ -215,7 +216,7 @@ func TestAmbientTemperatureAt_オーバーワールドの屋内タイルは世�
 	query.EnsureSeamlessBand(world)
 
 	tile := world.ECS.NewEntity()
-	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 	world.Components.TileEnvironment.Add(tile, &gc.TileEnvironment{Shelter: rawschema.Indoor})
 
 	temp, err := query.AmbientTemperatureAt(world, 0, 0)
@@ -231,7 +232,7 @@ func TestAmbientTemperatureAt_温暖時も屋内は屋外より寒くならな�
 	query.EnsureSeamlessBand(world)
 
 	tile := world.ECS.NewEntity()
-	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 	world.Components.TileEnvironment.Add(tile, &gc.TileEnvironment{Shelter: rawschema.Indoor})
 
 	temp, err := query.AmbientTemperatureAt(world, 0, 0)
@@ -247,7 +248,7 @@ func TestAmbientTemperatureAt_熱源は環境気温を押し上げる(t *testing
 	query.EnsureSeamlessBand(world)
 
 	fire := world.ECS.NewEntity()
-	world.Components.GridElement.Add(fire, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+	world.Components.GridElement.Add(fire, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 	world.Components.HeatSource.Add(fire, &gc.HeatSource{Radius: 2, Warmth: 0.75})
 
 	temp, err := query.AmbientTemperatureAt(world, 1, 0)
@@ -263,7 +264,7 @@ func TestAmbientTemperatureAt_半屋外タイルは世界温度を中間の強�
 	query.EnsureSeamlessBand(world)
 
 	tile := world.ECS.NewEntity()
-	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 	world.Components.TileEnvironment.Add(tile, &gc.TileEnvironment{Shelter: rawschema.Partial})
 
 	temp, err := query.AmbientTemperatureAt(world, 0, 0)
@@ -289,7 +290,7 @@ func TestAmbientTemperatureAt_冬の屋内は屋外より暖かい(t *testing.T)
 		query.GetGameTime(world).TotalTurns = winterNoon
 		query.GetDungeon(world).CurrentStage = gc.NewDungeonStage(coldDungeonName, 1)
 		tile := world.ECS.NewEntity()
-		world.Components.GridElement.Add(tile, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(tile, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 		world.Components.TileEnvironment.Add(tile, &gc.TileEnvironment{Shelter: rawschema.Indoor})
 		temp, err := query.AmbientTemperatureAt(world, 0, 0)
 		require.NoError(t, err)
@@ -319,7 +320,7 @@ func TestHeatSourceWarmthAt_半径内は一律で効き半径外は無視する(
 
 	addHeatSource := func(x, y, radius consts.Tile, warmth float64) {
 		e := world.ECS.NewEntity()
-		world.Components.GridElement.Add(e, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}})
+		world.Components.GridElement.Add(e, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}})
 		world.Components.HeatSource.Add(e, &gc.HeatSource{Radius: radius, Warmth: warmth})
 	}
 	addHeatSource(5, 5, 2, 0.6)
@@ -339,7 +340,7 @@ func TestHeatSourceWarmthAt_複数の熱源を加算する(t *testing.T) {
 
 	addHeatSource := func(x, y, radius consts.Tile, warmth float64) {
 		e := world.ECS.NewEntity()
-		world.Components.GridElement.Add(e, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}})
+		world.Components.GridElement.Add(e, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}})
 		world.Components.HeatSource.Add(e, &gc.HeatSource{Radius: radius, Warmth: warmth})
 	}
 	addHeatSource(5, 5, 1, 0.5)
@@ -374,7 +375,7 @@ func TestHeatSourceWarmthAt_働いている熱源だけが効く(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
 			e := world.ECS.NewEntity()
-			world.Components.GridElement.Add(e, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+			world.Components.GridElement.Add(e, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 			world.Components.HeatSource.Add(e, &gc.HeatSource{Radius: 1, Warmth: 0.5})
 			tt.add(world, e)
 

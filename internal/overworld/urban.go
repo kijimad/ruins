@@ -7,6 +7,8 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -66,18 +68,18 @@ func zoneCatalogFrom(raws rawschema.Raws) zoneCatalog {
 const zoneChoiceShift = 32
 
 // zoneAt は区域の中の座標 l の地区を返す。並べ方で層を決め、層の候補から区域の seed で1つ選ぶ
-func (r districtSite) zoneAt(l consts.Coord[consts.Chunk]) rawschema.ZoneId {
+func (r districtSite) zoneAt(l plane.Coord[consts.Chunk]) rawschema.ZoneId {
 	zones := r.kind.Layers[r.layerAt(l)].Zones
 	return zones[(r.seed>>zoneChoiceShift)%uint64(len(zones))]
 }
 
 // scatterAt は区域の中の座標 l の層が撒く散布の種類を返す。区域の中の座標だけで呼ぶ
-func (r districtSite) scatterAt(l consts.Coord[consts.Chunk]) *rawschema.EntityID {
+func (r districtSite) scatterAt(l plane.Coord[consts.Chunk]) *rawschema.EntityID {
 	return r.kind.Layers[r.layerAt(l)].Scatter
 }
 
 // layerAt は区域の中の座標 l が属する層の添字を、区域の並べ方に従って返す
-func (r districtSite) layerAt(l consts.Coord[consts.Chunk]) int {
+func (r districtSite) layerAt(l plane.Coord[consts.Chunk]) int {
 	switch r.kind.Pattern {
 	case rawschema.DistrictPatternRings:
 		if inCore(l.X, l.Y, r.w, r.h) {
@@ -127,7 +129,7 @@ func rowsLayer(layers []rawschema.DistrictLayer, ly, ch consts.Chunk) int {
 // rollFacilityInZone は地区の重み表から、規模 span と危険度 danger の足切りを通った施設 id を重みで抽選する。exclude の施設は引かない
 func rollFacilityInZone(rng *rand.Rand, cat zoneCatalog, z rawschema.ZoneId, span consts.Chunk, danger consts.Danger, exclude string) string {
 	zc := cat[z]
-	i, ok := consts.Pick(rng, zc, func(f facilityWeight) float64 {
+	i, ok := random.Pick(rng, zc, func(f facilityWeight) float64 {
 		if span < f.minSpan || danger < f.minDanger || f.kind == exclude {
 			return 0
 		}
@@ -142,7 +144,7 @@ func rollFacilityInZone(rng *rand.Rand, cat zoneCatalog, z rawschema.ZoneId, spa
 
 // urbanFacilityAt は区域 r の中のチャンク c の記号の id を返す。施設を建てるチャンクは施設 id で、地図表示と生成の両方が使う。
 // 施設を建てない自然の地面のチャンクは空を返す
-func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtSite, c consts.Coord[consts.Chunk], spawnRow consts.Chunk) string {
+func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtSite, c plane.Coord[consts.Chunk], spawnRow consts.Chunk) string {
 	if !r.builds(r.local(c)) {
 		return ""
 	}
@@ -151,7 +153,7 @@ func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtSite, c con
 
 // place は c が市街地の建物チャンクなら自分の建物を描く。各チャンクは自己完結するので
 // 生成順に依存しない。
-func (urbanFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
+func (urbanFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
 	raws := world.Resources.RawMaster
 	r, ok := districtAt(raws, runSeed, c, cols, spawnRowOf(world))
 	if !ok {
@@ -163,26 +165,26 @@ func (urbanFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.C
 	}
 	lots := lotsOf(raws, zoneCatalogFrom(raws), r, spawnRowOf(world))
 	lot := lotAt(lots, l)
-	var fence []consts.Coord[consts.Tile]
+	var fence []plane.Coord[consts.Tile]
 	fenceProp := ""
 	if r.kind.Fence != nil {
 		north, south := gateColumns(r, lots)
 		fence = districtFence(r, l, g.chunkW, g.chunkH, north-r.anchor.X, south-r.anchor.X)
 		fenceProp = *r.kind.Fence
 	}
-	enemies, err := consts.ParseDice(r.kind.StreetEnemies)
+	enemies, err := random.ParseDice(r.kind.StreetEnemies)
 	if err != nil {
 		return fmt.Errorf("district %q street enemies: %w", r.kind.Id, err)
 	}
 	bands := streetsOf(r, lots).chunkBands(l)
-	return renderUrbanChunk(world, g, consts.Mix2D(r.seed, l.X, l.Y), enemies, lot, l.Sub(lot.anchor), urbanDangerAt(world, c), fence, fenceProp, streetTilesOf(r.kind), bands)
+	return renderUrbanChunk(world, g, random.Mix2D(r.seed, l.X, l.Y), enemies, lot, l.Sub(lot.anchor), urbanDangerAt(world, c), fence, fenceProp, streetTilesOf(r.kind), bands)
 }
 
 // gateColumns は区域 r の北と南の門の絶対チャンク列を、区域を埋めた区画 lots から返す。塀の門と、道の計画が道をつなぐ所に使う。
 // 真ん中の列を覆う区画の西の端の列で、区画の西の帯は街路なので、門から区域の中の街路へ入れる
 func gateColumns(r districtSite, lots []buildingLot) (north, south consts.Chunk) {
 	column := func(y consts.Chunk) consts.Chunk {
-		l := consts.Coord[consts.Chunk]{X: r.w / 2, Y: y}
+		l := plane.Coord[consts.Chunk]{X: r.w / 2, Y: y}
 		// 自然の地面は区画を持たないので真ん中の列を門にする
 		if !r.builds(l) {
 			return r.anchor.X + l.X
@@ -195,15 +197,15 @@ func gateColumns(r districtSite, lots []buildingLot) (north, south consts.Chunk)
 // districtFence は区域の中のチャンク l に置く塀のマスを、チャンク内の座標で返す。塀は区域の外周を巡り、
 // 区域の中の列 northGate と southGate の北と南の端に、街路の幅だけ門を開ける。東と南の辺には街路が無いので、
 // 建物の区画の外側の1列に置く
-func districtFence(r districtSite, l consts.Coord[consts.Chunk], chunkW, chunkH consts.Tile, northGate, southGate consts.Chunk) []consts.Coord[consts.Tile] {
+func districtFence(r districtSite, l plane.Coord[consts.Chunk], chunkW, chunkH consts.Tile, northGate, southGate consts.Chunk) []plane.Coord[consts.Tile] {
 	northOpen := l.X == northGate && l.Y == 0
 	southOpen := l.X == southGate && l.Y == r.h-1
-	var out []consts.Coord[consts.Tile]
+	var out []plane.Coord[consts.Tile]
 	add := func(x, y consts.Tile) {
 		if ((northOpen && y == 0) || (southOpen && y == chunkH-1)) && x < urbanStreetW {
 			return
 		}
-		out = append(out, consts.Coord[consts.Tile]{X: x, Y: y})
+		out = append(out, plane.Coord[consts.Tile]{X: x, Y: y})
 	}
 	for y := range chunkH {
 		for x := range chunkW {
@@ -221,7 +223,7 @@ func districtFence(r districtSite, l consts.Coord[consts.Chunk], chunkW, chunkH 
 
 // urbanDangerAt はチャンクの敵抽選に使う危険度を返す。北進度(空間)と日数(時間)の高い方。
 // c.Y は絶対チャンク行なので consts.NorthDepth へそのまま渡せ、生成の再訪一致を壊さない。
-func urbanDangerAt(world w.World, c consts.Coord[consts.Chunk]) consts.Danger {
+func urbanDangerAt(world w.World, c plane.Coord[consts.Chunk]) consts.Danger {
 	danger := query.DangerLevelAt(world)
 	if sb := query.GetSeamlessBand(world); sb != nil {
 		if d := query.DangerLevelForDepth(consts.NorthDepth(sb.SpawnChunkY(), c.Y)); d > danger {
@@ -233,7 +235,7 @@ func urbanDangerAt(world w.World, c consts.Coord[consts.Chunk]) consts.Danger {
 
 // renderUrbanChunk は1チャンクに街路と施設の絵と塀を置き、街路に enemies 体の敵を湧かせる。塀はチャンク内の座標と家具 fenceProp で受ける。
 // bands はチャンクの北西の隅に集まる帯のうち街路のもの
-func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies consts.Dice, lot buildingLot, l consts.Coord[consts.Chunk], danger consts.Danger, fence []consts.Coord[consts.Tile], fenceProp string, streets streetTiles, bands chunkStreetBands) error {
+func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Dice, lot buildingLot, l plane.Coord[consts.Chunk], danger consts.Danger, fence []plane.Coord[consts.Tile], fenceProp string, streets streetTiles, bands chunkStreetBands) error {
 	// ストリーム識別子 0x2 は建物幾何と敵配置。施設抽選の 0x1、施設の絵の 0x3 と分けて相互干渉を避ける
 	rng := rand.New(rand.NewPCG(seed, 0x2))
 	loader, err := maptemplate.FacilityTemplates()
@@ -255,7 +257,7 @@ func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies consts.Di
 	}
 	fac := lot.facility
 	for _, p := range fence {
-		pos := consts.Coord[consts.Tile]{X: g.offsetX + p.X, Y: g.offsetY + p.Y}
+		pos := plane.Coord[consts.Tile]{X: g.offsetX + p.X, Y: g.offsetY + p.Y}
 		occupied[pos] = true
 		// 建物の外壁が敷地の外周に来れば、外壁を塀の代わりにする
 		if isWall(p.X, p.Y) || g.tiles.hasProp(pos) {
@@ -272,7 +274,7 @@ func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies consts.Di
 
 // planUrbanChunk は区画 lot の中の座標 l のチャンクに置くマスと、マスを置くチャンク内の原点を返す。部屋の絵を持つ施設は
 // 部屋と帯でチャンク全体を組み、それ以外は街路の帯の内側に1棟の絵を置く。厚い壁の塊の内側は虚空にする
-func planUrbanChunk(raws rawschema.Raws, loader *maptemplate.TemplateLoader, lot buildingLot, l consts.Coord[consts.Chunk], chunkW, chunkH consts.Tile, seed uint64, rng *rand.Rand, streets streetTiles, bands chunkStreetBands) ([][]maptemplate.MapCell, consts.Tile, error) {
+func planUrbanChunk(raws rawschema.Raws, loader *maptemplate.TemplateLoader, lot buildingLot, l plane.Coord[consts.Chunk], chunkW, chunkH consts.Tile, seed uint64, rng *rand.Rand, streets streetTiles, bands chunkStreetBands) ([][]maptemplate.MapCell, consts.Tile, error) {
 	isTall, blocks := tileIsTall(raws), tileBlocksPass(raws)
 	if loader.HasRooms(lot.facility) {
 		if lot.facesWater && lot.turns != 0 {
@@ -306,8 +308,8 @@ func planUrbanChunk(raws rawschema.Raws, loader *maptemplate.TemplateLoader, lot
 }
 
 // facilityArtCenter は施設の絵の真ん中をチャンクの中の座標で返す。絵は北と西の街路の帯の内側に置くので、帯の分だけ南東にずれる
-func facilityArtCenter(chunkW, chunkH consts.Tile) consts.Coord[consts.Tile] {
-	return consts.Coord[consts.Tile]{X: urbanStreetW + (chunkW-urbanStreetW)/2, Y: urbanStreetW + (chunkH-urbanStreetW)/2}
+func facilityArtCenter(chunkW, chunkH consts.Tile) plane.Coord[consts.Tile] {
+	return plane.Coord[consts.Tile]{X: urbanStreetW + (chunkW-urbanStreetW)/2, Y: urbanStreetW + (chunkH-urbanStreetW)/2}
 }
 
 // drawUrbanStreets はチャンクの北辺と西辺の帯のうち、街路の帯を描く。建物区画のタイルは建物の生成が描くので触らない
@@ -322,7 +324,7 @@ func drawUrbanStreets(world w.World, g chunkGeom, streets streetTiles, bands chu
 			if t == maptemplate.GroundTerrain {
 				continue
 			}
-			if _, err := replaceTile(world, tiles, consts.Coord[consts.Tile]{X: g.offsetX + lx, Y: g.offsetY + ly}, t); err != nil {
+			if _, err := replaceTile(world, tiles, plane.Coord[consts.Tile]{X: g.offsetX + lx, Y: g.offsetY + ly}, t); err != nil {
 				return fmt.Errorf("failed to place urban street (x=%d, y=%d): %w", g.offsetX+lx, g.offsetY+ly, err)
 			}
 		}
@@ -465,7 +467,7 @@ func streetBandTerrain(pos, width consts.Tile, s streetTiles, nearLine, farLine 
 
 // spawnUrbanEnemies はチャンクに敵を enemies 体湧かせる。種類は敵テーブルから危険度で重み抽選する。
 // 壁マスに埋まる位置は避ける。危険度は呼び出し側が北進度と日数から決める。
-func spawnUrbanEnemies(world w.World, g chunkGeom, rng *rand.Rand, enemies consts.Dice, fac string, danger consts.Danger, isWall func(lx, ly consts.Tile) bool, occupied map[consts.Coord[consts.Tile]]bool) error {
+func spawnUrbanEnemies(world w.World, g chunkGeom, rng *rand.Rand, enemies random.Dice, fac string, danger consts.Danger, isWall func(lx, ly consts.Tile) bool, occupied map[plane.Coord[consts.Tile]]bool) error {
 	enemyTable, err := urbanEnemyTableFor(world.Resources.RawMaster, fac)
 	if err != nil {
 		return fmt.Errorf("failed to get urban enemy table: %w", err)
@@ -486,7 +488,7 @@ func spawnUrbanEnemies(world w.World, g chunkGeom, rng *rand.Rand, enemies const
 		for range urbanSpawnTries {
 			lx := consts.Tile(rng.IntN(int(g.chunkW)))
 			ly := consts.Tile(rng.IntN(int(g.chunkH)))
-			pos := consts.Coord[consts.Tile]{X: g.offsetX + lx, Y: g.offsetY + ly}
+			pos := plane.Coord[consts.Tile]{X: g.offsetX + lx, Y: g.offsetY + ly}
 			if isWall(lx, ly) || occupied[pos] {
 				continue
 			}
@@ -511,7 +513,7 @@ type tileIndex struct {
 	world    w.World
 	loX, hiX consts.Tile
 	tiles    map[gc.GridElement]ecs.Entity
-	props    map[consts.Coord[consts.Tile]]bool
+	props    map[plane.Coord[consts.Tile]]bool
 }
 
 // get はタイルの索引を返す。未構築なら、最初に呼んだ地物が範囲を走査して作る
@@ -523,9 +525,9 @@ func (ix *tileIndex) get() map[gc.GridElement]ecs.Entity {
 }
 
 // hasProp は pos に置物があるかを返す
-func (ix *tileIndex) hasProp(pos consts.Coord[consts.Tile]) bool {
+func (ix *tileIndex) hasProp(pos plane.Coord[consts.Tile]) bool {
 	if ix.props == nil {
-		ix.props = map[consts.Coord[consts.Tile]]bool{}
+		ix.props = map[plane.Coord[consts.Tile]]bool{}
 		q := query.ActiveFilter2[gc.GridElement, gc.Prop](ix.world).Query()
 		for q.Next() {
 			if g := ix.world.Components.GridElement.Get(q.Entity()); g.X >= ix.loX && g.X < ix.hiX {
@@ -537,7 +539,7 @@ func (ix *tileIndex) hasProp(pos consts.Coord[consts.Tile]) bool {
 }
 
 // addProp は pos に置いた実体 e が置物で、索引の範囲の中なら索引に足す。索引が未構築なら、後の構築の走査が e を拾う
-func (ix *tileIndex) addProp(e ecs.Entity, pos consts.Coord[consts.Tile]) {
+func (ix *tileIndex) addProp(e ecs.Entity, pos plane.Coord[consts.Tile]) {
 	if ix.props != nil && pos.X >= ix.loX && pos.X < ix.hiX && ix.world.Components.Prop.Has(e) {
 		ix.props[pos] = true
 	}
@@ -560,7 +562,7 @@ func tileEntitiesInRange(world w.World, loX, hiX consts.Tile) map[gc.GridElement
 // replaceTile は座標のタイルを取り除き、tileName のタイルへ置き換える。
 // オートタイルのタイルは添字を仮の 0 で置き、後段の RecalcAutotileInRect が実状態から揃える。
 // 単一の絵柄のタイルは添字を付けない。付けると絵の名前に添字が付き、絵が引けずに描かれない
-func replaceTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos consts.Coord[consts.Tile], tileName string) (ecs.Entity, error) {
+func replaceTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileName string) (ecs.Entity, error) {
 	row, err := raw.GetTile(world.Resources.RawMaster, tileName)
 	if err != nil {
 		return ecs.Entity{}, err
@@ -573,7 +575,7 @@ func replaceTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos consts.
 }
 
 // replaceTileIndexed は replaceTile と同じく置き換え、オートタイル添字 index を渡す。オートタイルしないタイルは nil を渡す
-func replaceTileIndexed(world w.World, tiles map[gc.GridElement]ecs.Entity, pos consts.Coord[consts.Tile], tileName string, index *int) (ecs.Entity, error) {
+func replaceTileIndexed(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileName string, index *int) (ecs.Entity, error) {
 	g := gc.GridElement{Coord: pos}
 	if e, ok := tiles[g]; ok && world.ECS.Alive(e) {
 		world.ECS.RemoveEntity(e)

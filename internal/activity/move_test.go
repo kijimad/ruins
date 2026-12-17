@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -19,12 +20,12 @@ func TestMoveBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorMove,
-			Params:       &gc.MoveParams{Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}}},
+			Params:       &gc.MoveParams{Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}}},
 		}
 
 		ma := &MoveBehavior{}
@@ -36,7 +37,7 @@ func TestMoveBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		comp := &gc.Activity{
@@ -58,7 +59,7 @@ func TestMoveBehavior_Validate(t *testing.T) {
 
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorMove,
-			Params:       &gc.MoveParams{Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}}},
+			Params:       &gc.MoveParams{Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}}},
 		}
 
 		ma := &MoveBehavior{}
@@ -92,13 +93,13 @@ func TestMoveBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorMove,
 			State:        gc.ActivityStateRunning,
-			Params:       &gc.MoveParams{Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}}},
+			Params:       &gc.MoveParams{Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}}},
 		}
 
 		ma := &MoveBehavior{}
@@ -117,7 +118,7 @@ func TestMoveBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		comp := &gc.Activity{
@@ -143,7 +144,7 @@ func TestMoveBehavior_DoTurn(t *testing.T) {
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorMove,
 			State:        gc.ActivityStateRunning,
-			Params:       &gc.MoveParams{Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}}},
+			Params:       &gc.MoveParams{Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}}},
 		}
 
 		ma := &MoveBehavior{}
@@ -162,7 +163,7 @@ func TestCanMoveTo(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// プレイヤーの右側(11, 10)に壁を配置
@@ -173,14 +174,14 @@ func TestCanMoveTo(t *testing.T) {
 		_, err = lifecycle.SpawnTile(world, "wall", 10, 9, nil)
 		require.NoError(t, err)
 
-		from := consts.Coord[consts.Tile]{X: 10, Y: 10}
+		from := plane.Coord[consts.Tile]{X: 10, Y: 10}
 
 		// 左側(9, 10)への移動は可能なはず
-		canMove := query.CanMoveTo(world, consts.Coord[consts.Tile]{X: 9, Y: 10}, from, player)
+		canMove := query.CanMoveTo(world, plane.Coord[consts.Tile]{X: 9, Y: 10}, from, player)
 		assert.True(t, canMove, "左側への移動は可能なはず")
 
 		// 下側(10, 11)への移動は可能なはず
-		canMove = query.CanMoveTo(world, consts.Coord[consts.Tile]{X: 10, Y: 11}, from, player)
+		canMove = query.CanMoveTo(world, plane.Coord[consts.Tile]{X: 10, Y: 11}, from, player)
 		assert.True(t, canMove, "下側への移動は可能なはず")
 	})
 
@@ -188,7 +189,7 @@ func TestCanMoveTo(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// プレイヤーの右側(11, 10)に壁を配置
@@ -199,14 +200,14 @@ func TestCanMoveTo(t *testing.T) {
 		_, err = lifecycle.SpawnTile(world, "wall", 10, 9, nil)
 		require.NoError(t, err)
 
-		from := consts.Coord[consts.Tile]{X: 10, Y: 10}
+		from := plane.Coord[consts.Tile]{X: 10, Y: 10}
 
 		// 右側(11, 10)への移動は壁によってブロックされるはず
-		canMove := query.CanMoveTo(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, from, player)
+		canMove := query.CanMoveTo(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, from, player)
 		assert.False(t, canMove, "右側の壁に移動は不可なはず")
 
 		// 上側(10, 9)への移動は壁によってブロックされるはず
-		canMove = query.CanMoveTo(world, consts.Coord[consts.Tile]{X: 10, Y: 9}, from, player)
+		canMove = query.CanMoveTo(world, plane.Coord[consts.Tile]{X: 10, Y: 9}, from, player)
 		assert.False(t, canMove, "上側の壁に移動は不可なはず")
 	})
 
@@ -214,7 +215,7 @@ func TestCanMoveTo(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// 全方向に壁を配置
@@ -227,17 +228,17 @@ func TestCanMoveTo(t *testing.T) {
 		_, err = lifecycle.SpawnTile(world, "wall", 10, 11, nil) // 下
 		require.NoError(t, err)
 
-		from := consts.Coord[consts.Tile]{X: 10, Y: 10}
+		from := plane.Coord[consts.Tile]{X: 10, Y: 10}
 
 		// 全方向への移動が不可能になるはず
 		directions := []struct {
 			name string
-			to   consts.Coord[consts.Tile]
+			to   plane.Coord[consts.Tile]
 		}{
-			{"右", consts.Coord[consts.Tile]{X: 11, Y: 10}},
-			{"左", consts.Coord[consts.Tile]{X: 9, Y: 10}},
-			{"上", consts.Coord[consts.Tile]{X: 10, Y: 9}},
-			{"下", consts.Coord[consts.Tile]{X: 10, Y: 11}},
+			{"右", plane.Coord[consts.Tile]{X: 11, Y: 10}},
+			{"左", plane.Coord[consts.Tile]{X: 9, Y: 10}},
+			{"上", plane.Coord[consts.Tile]{X: 10, Y: 9}},
+			{"下", plane.Coord[consts.Tile]{X: 10, Y: 11}},
 		}
 
 		for _, dir := range directions {
@@ -250,7 +251,7 @@ func TestCanMoveTo(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// 右(11,10)と上(10,9)に壁を配置
@@ -260,7 +261,7 @@ func TestCanMoveTo(t *testing.T) {
 		require.NoError(t, err)
 
 		// 右上(11,9)への斜め移動は不可（右と上の両方が壁）
-		canMove := query.CanMoveTo(world, consts.Coord[consts.Tile]{X: 11, Y: 9}, consts.Coord[consts.Tile]{X: 10, Y: 10}, player)
+		canMove := query.CanMoveTo(world, plane.Coord[consts.Tile]{X: 11, Y: 9}, plane.Coord[consts.Tile]{X: 10, Y: 10}, player)
 		assert.False(t, canMove, "隣接2方向が両方壁なら斜め移動は不可")
 	})
 
@@ -268,7 +269,7 @@ func TestCanMoveTo(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// 右(11,10)にだけ壁を配置
@@ -276,7 +277,7 @@ func TestCanMoveTo(t *testing.T) {
 		require.NoError(t, err)
 
 		// 右上(11,9)への斜め移動は可能（上方向は空いている）
-		canMove := query.CanMoveTo(world, consts.Coord[consts.Tile]{X: 11, Y: 9}, consts.Coord[consts.Tile]{X: 10, Y: 10}, player)
+		canMove := query.CanMoveTo(world, plane.Coord[consts.Tile]{X: 11, Y: 9}, plane.Coord[consts.Tile]{X: 10, Y: 10}, player)
 		assert.True(t, canMove, "隣接1方向のみ壁なら斜め移動は可能")
 	})
 }
@@ -356,7 +357,7 @@ func TestMoveBehavior_手間取るマスのログ(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
 
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			for _, p := range tt.tiles {
 				_, err := lifecycle.SpawnTile(world, p.id, p.x, 10, nil)
@@ -368,7 +369,7 @@ func TestMoveBehavior_手間取るマスのログ(t *testing.T) {
 			}
 
 			for _, x := range tt.path {
-				_, err = Execute(NewMoveActivity(gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: 10}}), player, world)
+				_, err = Execute(NewMoveActivity(gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: 10}}), player, world)
 				require.NoError(t, err)
 			}
 

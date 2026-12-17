@@ -3,6 +3,7 @@ package mapplanner
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 )
 
 // DoorPlanner は部屋の入口にランダムにドアを配置するプランナー。
@@ -32,7 +33,7 @@ func (p DoorPlanner) PlanMeta(mp *MetaPlan) error {
 			}
 
 			mp.Doors = append(mp.Doors, DoorSpec{
-				Coord:       consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
+				Coord:       plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
 				Orientation: doorOrientation(mp, x, y, width),
 			})
 		}

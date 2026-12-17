@@ -8,6 +8,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/config"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/maingame"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -98,7 +99,7 @@ func InitReplayWorld(tb testing.TB) w.World {
 
 	name, err := raw.PlayerMemberID(world.Resources.RawMaster)
 	require.NoError(tb, err)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, name)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, name)
 	require.NoError(tb, err)
 
 	professions := raw.PtrSlice(world.Resources.RawMaster.Professions)

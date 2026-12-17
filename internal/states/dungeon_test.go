@@ -8,6 +8,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/inputmapper"
@@ -108,7 +109,7 @@ func TestDoActionMovementActions(t *testing.T) {
 
 			initialX, initialY := 10, 10
 			world := testutil.InitTestWorld(t)
-			playerEntity, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: consts.Tile(initialX), Y: consts.Tile(initialY)}, "ash")
+			playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: consts.Tile(initialX), Y: consts.Tile(initialY)}, "ash")
 			require.NoError(t, err)
 
 			state := &DungeonState{}
@@ -193,7 +194,7 @@ func TestDoActionTurnManagement(t *testing.T) {
 			var playerEntity ecs.Entity
 			if tt.isMoveAction {
 				var err error
-				playerEntity, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: consts.Tile(initialX), Y: consts.Tile(initialY)}, "ash")
+				playerEntity, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: consts.Tile(initialX), Y: consts.Tile(initialY)}, "ash")
 				require.NoError(t, err)
 			}
 
@@ -325,7 +326,7 @@ func TestDoActionRotate_回してから直進で斜めに動く(t *testing.T) {
 
 	initialX, initialY := 10, 10
 	world := testutil.InitTestWorld(t)
-	playerEntity, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: consts.Tile(initialX), Y: consts.Tile(initialY)}, "ash")
+	playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: consts.Tile(initialX), Y: consts.Tile(initialY)}, "ash")
 	require.NoError(t, err)
 
 	state := &DungeonState{}
@@ -429,7 +430,7 @@ func TestDungeonState_OnStartResume_PreservesWorld(t *testing.T) {
 	world.Resources.UIResources.Text = &uiresource.TextResources{}
 
 	// 復元済みワールドを模す。プレイヤーを既知の位置に置き、地形代わりの固定物を配置する
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	prop, err := lifecycle.SpawnProp(world, "wooden_crate", 6, 6)
 	require.NoError(t, err)

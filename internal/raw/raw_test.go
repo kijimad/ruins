@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/assets"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	"github.com/BurntSushi/toml"
@@ -1361,7 +1362,7 @@ func TestNewRemainsSpec_無い跡の行はエラー(t *testing.T) {
 
 	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
-	_, err = NewRemainsSpec(raws, "no_such_remains", consts.Coord[consts.Tile]{})
+	_, err = NewRemainsSpec(raws, "no_such_remains", plane.Coord[consts.Tile]{})
 	assert.ErrorIs(t, err, KeyNotFoundError{Key: "no_such_remains", Collection: "Remains"})
 }
 
@@ -1374,7 +1375,7 @@ func TestNewRemainsSpec_座標から決定的に形を選ぶ(t *testing.T) {
 	require.NoError(t, err)
 	require.Greater(t, len(remains.SpriteKeys), 1, "複数の形を持つ跡であることが前提")
 
-	spec, err := NewRemainsSpec(raws, "red_blood_stain", consts.Coord[consts.Tile]{X: 3, Y: 7})
+	spec, err := NewRemainsSpec(raws, "red_blood_stain", plane.Coord[consts.Tile]{X: 3, Y: 7})
 	require.NoError(t, err)
 	require.NotNil(t, spec.SpriteRender)
 	assert.Equal(t, gc.EntitySpec{
@@ -1388,7 +1389,7 @@ func TestNewRemainsSpec_座標から決定的に形を選ぶ(t *testing.T) {
 		Remains: &gc.Remains{},
 	}, spec)
 
-	pickKeys := func(coord func(i int) consts.Coord[consts.Tile]) map[string]struct{} {
+	pickKeys := func(coord func(i int) plane.Coord[consts.Tile]) map[string]struct{} {
 		picked := map[string]struct{}{}
 		for i := range 16 {
 			spec1, err := NewRemainsSpec(raws, "red_blood_stain", coord(i))
@@ -1401,9 +1402,9 @@ func TestNewRemainsSpec_座標から決定的に形を選ぶ(t *testing.T) {
 		}
 		return picked
 	}
-	alongX := pickKeys(func(i int) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: consts.Tile(i), Y: 7} })
+	alongX := pickKeys(func(i int) plane.Coord[consts.Tile] { return plane.Coord[consts.Tile]{X: consts.Tile(i), Y: 7} })
 	assert.Greater(t, len(alongX), 1, "X が変わると違う形を選ぶ")
-	alongY := pickKeys(func(i int) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: 3, Y: consts.Tile(i)} })
+	alongY := pickKeys(func(i int) plane.Coord[consts.Tile] { return plane.Coord[consts.Tile]{X: 3, Y: consts.Tile(i)} })
 	assert.Greater(t, len(alongY), 1, "Y が変わると違う形を選ぶ")
 }
 

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -23,8 +24,8 @@ func TestStreetsOf_つなぐ並べ方は門から全ての入口へ1つの網で
 	for seed := uint64(1); seed <= 8; seed++ {
 		for y := consts.Chunk(-300); y <= 0; y++ {
 			for x := range cols {
-				r, ok := districtAt(raws, seed, consts.Coord[consts.Chunk]{X: x, Y: y}, cols, 0)
-				if !ok || r.kind.StreetLayout == nil || *r.kind.StreetLayout != rawschema.StreetLayoutConnected || r.anchor != (consts.Coord[consts.Chunk]{X: x, Y: y}) {
+				r, ok := districtAt(raws, seed, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, 0)
+				if !ok || r.kind.StreetLayout == nil || *r.kind.StreetLayout != rawschema.StreetLayoutConnected || r.anchor != (plane.Coord[consts.Chunk]{X: x, Y: y}) {
 					continue
 				}
 				sites = append(sites, r)
@@ -38,7 +39,7 @@ func TestStreetsOf_つなぐ並べ方は門から全ての入口へ1つの網で
 		s := streetsOf(r, lots)
 		require.False(t, s.all)
 
-		var missing []consts.Coord[consts.Chunk]
+		var missing []plane.Coord[consts.Chunk]
 		for _, b := range lots {
 			if !s.has(streetBand{l: b.anchor.Add(b.entrance())}) {
 				missing = append(missing, b.anchor)
@@ -47,11 +48,11 @@ func TestStreetsOf_つなぐ並べ方は門から全ての入口へ1つの網で
 		assert.Empty(t, missing, "%s: 全ての区画の入口の前が街路", r.kind.Id)
 
 		north, south := gateColumns(r, lots)
-		start := streetBand{l: consts.Coord[consts.Chunk]{X: north - r.anchor.X}, west: true}
+		start := streetBand{l: plane.Coord[consts.Chunk]{X: north - r.anchor.X}, west: true}
 		require.True(t, s.has(start), "%s: 北の門の帯が街路", r.kind.Id)
 		assert.True(t, s.chunkBands(start.l).northWest, "%s: 北の門の隅は区域の外へ道が続く", r.kind.Id)
-		assert.True(t, s.has(streetBand{l: consts.Coord[consts.Chunk]{X: south - r.anchor.X, Y: r.h - 1}, west: true}), "%s: 南の門の帯が街路", r.kind.Id)
-		reached := map[consts.Coord[consts.Chunk]]bool{}
+		assert.True(t, s.has(streetBand{l: plane.Coord[consts.Chunk]{X: south - r.anchor.X, Y: r.h - 1}, west: true}), "%s: 南の門の帯が街路", r.kind.Id)
+		reached := map[plane.Coord[consts.Chunk]]bool{}
 		for _, c := range start.ends() {
 			reached[c] = true
 		}

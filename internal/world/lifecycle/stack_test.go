@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
@@ -13,7 +14,7 @@ import (
 func TestGetAmount(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	_, err = SpawnBackpackItem(world, "iron", 10)
@@ -31,7 +32,7 @@ func TestGetAmount(t *testing.T) {
 func TestPlusMinusAmount(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	_, err = SpawnBackpackItem(world, "iron", 10)
@@ -65,7 +66,7 @@ func TestChangeStackCount_未所持アイテムの操作(t *testing.T) {
 	t.Run("未所持で正の値を指定すると新規に生成される", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 
 		require.NoError(t, ChangeStackCount(world, "healing_potion", 3))
@@ -90,7 +91,7 @@ func TestMoveStack_スタックを丸ごと移動先へ運ぶ(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	player, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	rep, err := SpawnBackpackItem(world, "iron", 3)
@@ -98,7 +99,7 @@ func TestMoveStack_スタックを丸ごと移動先へ運ぶ(t *testing.T) {
 	require.Equal(t, 3, query.GetEntityCount(world, rep), "最初はバックパックに3個")
 
 	// バックパック -> フィールド。全個体に GridElement が付き、同タイルの1スタックになる
-	moved := MoveUnitsToField(world, rep, 3, consts.Coord[consts.Tile]{X: 5, Y: 5}, player)
+	moved := MoveUnitsToField(world, rep, 3, plane.Coord[consts.Tile]{X: 5, Y: 5}, player)
 	assert.Equal(t, 3, moved, "3個とも落とす")
 	assert.Equal(t, 3, query.GetEntityCount(world, rep), "床でも同種3個のスタック")
 	assert.True(t, world.Components.LocationOnField.Has(rep))

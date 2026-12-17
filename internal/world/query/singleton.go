@@ -3,6 +3,7 @@ package query
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/i18n"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -197,7 +198,7 @@ func GetSpatialIndex(world w.World) *gc.SpatialIndex {
 }
 
 // PassCostAt は c へ移るときに標準の移動に足す移動コストを返す。空間インデックスが無ければ 0 を返す
-func PassCostAt(world w.World, c consts.Coord[consts.Tile]) int {
+func PassCostAt(world w.World, c plane.Coord[consts.Tile]) int {
 	si := GetSpatialIndex(world)
 	if si == nil {
 		return 0
@@ -208,7 +209,7 @@ func PassCostAt(world w.World, c consts.Coord[consts.Tile]) int {
 
 // CostliestPassageAt は c のマスで移動コストを持つ物のうち、一番コストの大きい物を返す。
 // 同じコストなら RawID の順で選び、引くたびに同じ物を返す。空間インデックスが無いか、移動コストの無いマスなら false を返す
-func CostliestPassageAt(world w.World, c consts.Coord[consts.Tile]) (ecs.Entity, bool) {
+func CostliestPassageAt(world w.World, c plane.Coord[consts.Tile]) (ecs.Entity, bool) {
 	si := GetSpatialIndex(world)
 	if si == nil {
 		return ecs.Entity{}, false
@@ -258,7 +259,7 @@ func InvalidateSpatialIndex(world w.World) {
 // 無効化→全再構築のチャーンを避けるための入口。
 // インデックスが未構築なら何もしないため、
 // 意図的に GetSpatialIndex ではなく GetSingleton を使う。
-func UpdateCharacterPositionInIndex(world w.World, entity ecs.Entity, from, to consts.Coord[consts.Tile]) {
+func UpdateCharacterPositionInIndex(world w.World, entity ecs.Entity, from, to plane.Coord[consts.Tile]) {
 	si := GetSingleton[gc.SpatialIndex](world, world.Components.SpatialIndex)
 	if si == nil {
 		return

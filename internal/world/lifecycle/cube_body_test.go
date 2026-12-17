@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -17,7 +18,7 @@ import (
 func TestSpawnCube_停めたキューブと枠と前の列の右端の操縦盤を作る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 7, Y: 8}
+	center := plane.Coord[consts.Tile]{X: 7, Y: 8}
 
 	cube, err := lifecycle.SpawnCube(world, center)
 	require.NoError(t, err)
@@ -54,12 +55,12 @@ func TestSpawnCube_停めたキューブと枠と前の列の右端の操縦盤�
 func TestLoadDefaultCubeCargo_容器を置き既定の貨物を入れる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 7, Y: 8})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 7, Y: 8})
 	require.NoError(t, err)
 
 	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
 
-	storage, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 5, Y: 11})
+	storage, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 5, Y: 11})
 	require.True(t, ok, "容器は車体の後ろの左")
 	assert.Equal(t, "deployable_storage", query.GetEntityID(storage, world))
 	items := query.GetStorageItems(world, storage)
@@ -70,7 +71,7 @@ func TestLoadDefaultCubeCargo_容器を置き既定の貨物を入れる(t *test
 func TestStartDriving_StopDriving(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 7, Y: 8})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 7, Y: 8})
 	require.NoError(t, err)
 
 	lifecycle.StartDriving(world, cube)
@@ -85,7 +86,7 @@ func TestStartDriving_StopDriving(t *testing.T) {
 func TestShiftCube_車体の設備と容器の中身だけを動かす(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 7, Y: 8})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 7, Y: 8})
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
 	loose, err := lifecycle.SpawnFieldItem(world, "bread", 6, 9, 1)
@@ -93,19 +94,19 @@ func TestShiftCube_車体の設備と容器の中身だけを動かす(t *testin
 	outside, err := lifecycle.SpawnProp(world, "carpet", 9, 8)
 	require.NoError(t, err)
 
-	lifecycle.ShiftCube(world, cube, consts.Coord[consts.Tile]{X: 0, Y: -2})
+	lifecycle.ShiftCube(world, cube, plane.Coord[consts.Tile]{X: 0, Y: -2})
 
-	coords := make([]consts.Coord[consts.Tile], 0, 3)
+	coords := make([]plane.Coord[consts.Tile], 0, 3)
 	coords = append(coords, world.Components.GridElement.Get(cube).Coord)
 	for _, e := range []ecs.Entity{loose, outside} {
 		coords = append(coords, world.Components.GridElement.Get(e).Coord)
 	}
-	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 7, Y: 6}, {X: 6, Y: 9}, {X: 9, Y: 8}}, coords,
+	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 7, Y: 6}, {X: 6, Y: 9}, {X: 9, Y: 8}}, coords,
 		"キューブは動き、車体にただ置いた物と車体の外の置物は残る")
-	seat, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 7, Y: 6})
+	seat, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 7, Y: 6})
 	require.True(t, ok, "操縦盤は一緒に動く")
 	assert.True(t, world.Components.CubeControls.Has(seat))
-	storage, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 5, Y: 9})
+	storage, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 5, Y: 9})
 	require.True(t, ok, "容器は相対位置を保って動く")
 	assert.Len(t, query.GetStorageItems(world, storage), 1, "容器の中身は容器に属したまま")
 }
@@ -113,7 +114,7 @@ func TestShiftCube_車体の設備と容器の中身だけを動かす(t *testin
 func TestShiftCube_床に落とした設備のアイテムは車体の設備にしない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 7, Y: 8})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 7, Y: 8})
 	require.NoError(t, err)
 	weight := query.CubeWeight(world, cube)
 	dropped, err := lifecycle.SpawnFieldItem(world, "deployable_storage", 6, 9, 1)
@@ -121,13 +122,13 @@ func TestShiftCube_床に落とした設備のアイテムは車体の設備に�
 	require.True(t, world.Components.Deployable.Has(dropped), "前提: 設備のアイテム")
 
 	assert.Equal(t, weight, query.CubeWeight(world, cube), "重さに数えない")
-	lifecycle.ShiftCube(world, cube, consts.Coord[consts.Tile]{X: 0, Y: -2})
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 6, Y: 9}, world.Components.GridElement.Get(dropped).Coord, "車体と一緒に動かない")
+	lifecycle.ShiftCube(world, cube, plane.Coord[consts.Tile]{X: 0, Y: -2})
+	assert.Equal(t, plane.Coord[consts.Tile]{X: 6, Y: 9}, world.Components.GridElement.Get(dropped).Coord, "車体と一緒に動かない")
 }
 
 func TestTurnCube_操縦盤を移すと新しい操縦盤のマスを中心に回る(t *testing.T) {
 	t.Parallel()
-	at := func(x, y consts.Tile) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: x, Y: y} }
+	at := func(x, y consts.Tile) plane.Coord[consts.Tile] { return plane.Coord[consts.Tile]{X: x, Y: y} }
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
 	require.NoError(t, err)
@@ -148,17 +149,17 @@ func TestTurnCube_操縦盤を移すと新しい操縦盤のマスを中心に�
 func TestTurnCube_東へ向き直ると枠のマスが操縦盤を中心に回る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 
-	lifecycle.TurnCube(world, cube, consts.Coord[consts.Tile]{X: 1})
+	lifecycle.TurnCube(world, cube, plane.Coord[consts.Tile]{X: 1})
 
-	var want []consts.Coord[consts.Tile]
+	var want []plane.Coord[consts.Tile]
 	for x := consts.Tile(7); x <= 10; x++ {
 		for y := consts.Tile(8); y <= 10; y++ {
-			want = append(want, consts.Coord[consts.Tile]{X: x, Y: y})
+			want = append(want, plane.Coord[consts.Tile]{X: x, Y: y})
 		}
 	}
 	assert.ElementsMatch(t, want, query.BodyTiles(world, cube), "北を向いた幅3×長さ4の車体が、東を向いて操縦盤から西へ伸びる長さ4×幅3になる")
@@ -178,18 +179,18 @@ func TestTurnCube_点けた灯りを載せて向き直ると視界を計算し�
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 			require.NoError(t, err)
-			cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+			cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 			require.NoError(t, err)
 			lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 			require.NoError(t, err)
-			_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+			_, err = lifecycle.PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
 			require.NoError(t, err)
 			world.Components.Switch.Get(lamp).On = tt.on
 			query.GetVisionState(world).ConsumePendingUpdate()
 
-			lifecycle.TurnCube(world, cube, consts.Coord[consts.Tile]{X: 1})
+			lifecycle.TurnCube(world, cube, plane.Coord[consts.Tile]{X: 1})
 			assert.Equal(t, tt.want, query.GetVisionState(world).ConsumePendingUpdate())
 		})
 	}

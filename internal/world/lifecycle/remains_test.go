@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -16,7 +17,7 @@ import (
 func TestSpawnRemains_跡の行から跡の段で描く跡を置く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	coord := consts.Coord[consts.Tile]{X: 3, Y: 4}
+	coord := plane.Coord[consts.Tile]{X: 3, Y: 4}
 
 	e, err := SpawnRemains(world, "oil_stain", coord)
 	require.NoError(t, err)
@@ -33,7 +34,7 @@ func TestSpawnRemains_跡の行から跡の段で描く跡を置く(t *testing.T
 func TestPlaceFacility_跡のマスに装着できる(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
-	coord := consts.Coord[consts.Tile]{X: 9, Y: 11}
+	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}
 	_, err := SpawnRemains(world, "wood_splinters", coord)
 	require.NoError(t, err)
 	item, err := SpawnBackpackItem(world, "deployable_storage", 1)
@@ -48,17 +49,17 @@ func TestPlaceFacility_跡のマスに装着できる(t *testing.T) {
 func TestShiftCube_跡と草はその場に残る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	remains, err := SpawnRemains(world, "wood_splinters", consts.Coord[consts.Tile]{X: 9, Y: 12})
+	remains, err := SpawnRemains(world, "wood_splinters", plane.Coord[consts.Tile]{X: 9, Y: 12})
 	require.NoError(t, err)
 	grass, err := SpawnDecor(world, "grass", 10, 12)
 	require.NoError(t, err)
 
-	ShiftCube(world, cube, consts.Coord[consts.Tile]{X: 0, Y: -1})
+	ShiftCube(world, cube, plane.Coord[consts.Tile]{X: 0, Y: -1})
 
-	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 9, Y: 12}, {X: 10, Y: 12}},
-		[]consts.Coord[consts.Tile]{world.Components.GridElement.Get(remains).Coord, world.Components.GridElement.Get(grass).Coord},
+	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 9, Y: 12}, {X: 10, Y: 12}},
+		[]plane.Coord[consts.Tile]{world.Components.GridElement.Get(remains).Coord, world.Components.GridElement.Get(grass).Coord},
 		"跡と草は設備でないので車体と一緒に動かない")
 }
 
@@ -68,7 +69,7 @@ func TestSpawnRemains_形を行の候補から座標で選ぶ(t *testing.T) {
 
 	got := map[string]bool{}
 	for i := range 100 {
-		e, err := SpawnRemains(world, "red_blood_stain", consts.Coord[consts.Tile]{X: consts.Tile(i), Y: 0})
+		e, err := SpawnRemains(world, "red_blood_stain", plane.Coord[consts.Tile]{X: consts.Tile(i), Y: 0})
 		require.NoError(t, err)
 		got[world.Components.SpriteRender.Get(e).SpriteKey] = true
 	}
@@ -76,9 +77,9 @@ func TestSpawnRemains_形を行の候補から座標で選ぶ(t *testing.T) {
 		"blood_red_a": true, "blood_red_b": true, "blood_red_c": true, "blood_red_d": true, "blood_red_e": true,
 	}, got, "100マスに置けば5つの形が全て選ばれる")
 
-	a, err := SpawnRemains(world, "red_blood_stain", consts.Coord[consts.Tile]{X: 3, Y: 9})
+	a, err := SpawnRemains(world, "red_blood_stain", plane.Coord[consts.Tile]{X: 3, Y: 9})
 	require.NoError(t, err)
-	b, err := SpawnRemains(world, "red_blood_stain", consts.Coord[consts.Tile]{X: 3, Y: 9})
+	b, err := SpawnRemains(world, "red_blood_stain", plane.Coord[consts.Tile]{X: 3, Y: 9})
 	require.NoError(t, err)
 	assert.Equal(t, world.Components.SpriteRender.Get(a).SpriteKey, world.Components.SpriteRender.Get(b).SpriteKey, "同じマスなら同じ形")
 }
@@ -93,13 +94,13 @@ func TestSpawnDecor_置物でない飾りとして置く(t *testing.T) {
 	assert.True(t, world.Components.Decor.Has(grass))
 	assert.False(t, world.Components.Prop.Has(grass), "置物を数える処理に入らない")
 	assert.False(t, world.Components.LocationOnField.Has(grass), "地面の物を数える処理に入らない")
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 3, Y: 4}, world.Components.GridElement.Get(grass).Coord)
+	assert.Equal(t, plane.Coord[consts.Tile]{X: 3, Y: 4}, world.Components.GridElement.Get(grass).Coord)
 }
 
 func TestPlaceFacility_草のマスに装着できる(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
-	coord := consts.Coord[consts.Tile]{X: 9, Y: 11}
+	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}
 	_, err := SpawnDecor(world, "grass", coord.X, coord.Y)
 	require.NoError(t, err)
 	item, err := SpawnBackpackItem(world, "deployable_storage", 1)

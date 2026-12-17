@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -100,7 +101,7 @@ func TestPerishRateAt(t *testing.T) {
 func TestPerishRate_持ち物は持つ者のマスの気温で決まる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	bread, err := lifecycle.SpawnBackpackItem(world, "bread", 1)
 	require.NoError(t, err)
@@ -158,7 +159,7 @@ func TestPerishRate_ダンジョンが無ければ気温が決まらない(t *te
 func TestPerishRate_持ち主が消えると置き場所が決まらない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	bread, err := lifecycle.SpawnBackpackItem(world, "bread", 1)
 	require.NoError(t, err)

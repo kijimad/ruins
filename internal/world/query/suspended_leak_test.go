@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -19,7 +20,7 @@ var (
 )
 
 // addLeakChar は指定座標・ステージのキャラクターを作る。SoloAI で索引上キャラクター扱いになる
-func addLeakChar(t *testing.T, world w.World, coord consts.Coord[consts.Tile], stage gc.StageKey, suspended bool) ecs.Entity {
+func addLeakChar(t *testing.T, world w.World, coord plane.Coord[consts.Tile], stage gc.StageKey, suspended bool) ecs.Entity {
 	t.Helper()
 	e := world.ECS.NewEntity()
 	world.Components.GridElement.Add(e, &gc.GridElement{Coord: coord})
@@ -36,7 +37,7 @@ func addLeakChar(t *testing.T, world w.World, coord consts.Coord[consts.Tile], s
 func TestSuspended_同座標でも現ステージだけが見える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	pos := consts.Coord[consts.Tile]{X: 5, Y: 5}
+	pos := plane.Coord[consts.Tile]{X: 5, Y: 5}
 
 	active := addLeakChar(t, world, pos, leakStageA, false)
 	suspended := addLeakChar(t, world, pos, leakStageB, true)
@@ -55,7 +56,7 @@ func TestSuspended_同座標でも現ステージだけが見える(t *testing.T
 	assert.Equal(t, active, got, "索引の占有は現ステージのエンティティ")
 
 	// FindNearestEntity: 退避中エンティティは最近傍にならない
-	from := &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 6, Y: 5}}
+	from := &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 6, Y: 5}}
 	nearest, _, _ := query.FindNearestEntity(world, ecs.Entity{}, from, func(e ecs.Entity) bool {
 		return world.Components.SoloAI.Has(e)
 	})
@@ -68,8 +69,8 @@ func TestSuspended_APは退避中に回復しない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	active := addLeakChar(t, world, consts.Coord[consts.Tile]{X: 5, Y: 5}, leakStageA, false)
-	suspended := addLeakChar(t, world, consts.Coord[consts.Tile]{X: 6, Y: 6}, leakStageB, true)
+	active := addLeakChar(t, world, plane.Coord[consts.Tile]{X: 5, Y: 5}, leakStageA, false)
+	suspended := addLeakChar(t, world, plane.Coord[consts.Tile]{X: 6, Y: 6}, leakStageB, true)
 
 	// 両者に空のTurnBasedを付け、APを0にしておく
 	world.Components.TurnBased.Add(active, &gc.TurnBased{})

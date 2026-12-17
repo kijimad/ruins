@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -36,7 +37,7 @@ func MoveUnitsToStorage(world w.World, rep ecs.Entity, count int, storage ecs.En
 }
 
 // MoveUnitsToField は rep と同一スタックのうち count 個を指定タイルへ落とす。移した個数を返す
-func MoveUnitsToField(world w.World, rep ecs.Entity, count int, coord consts.Coord[consts.Tile], previousOwner ecs.Entity) int {
+func MoveUnitsToField(world w.World, rep ecs.Entity, count int, coord plane.Coord[consts.Tile], previousOwner ecs.Entity) int {
 	return MoveMembersToField(world, query.StackUnits(world, rep, count), coord, previousOwner)
 }
 
@@ -72,7 +73,7 @@ func MoveMembersToStorage(world w.World, members []ecs.Entity, storage ecs.Entit
 
 // MoveMembersToField は members を全て指定タイルへ落とす。各個体に GridElement を付け、床の同一スタックへ束ねる。
 // GridElement 付与を移動と対にしてここへ集約し、片方だけ忘れて床に出ないバグを防ぐ。移した個数を返す。
-func MoveMembersToField(world w.World, members []ecs.Entity, coord consts.Coord[consts.Tile], previousOwner ecs.Entity) int {
+func MoveMembersToField(world w.World, members []ecs.Entity, coord plane.Coord[consts.Tile], previousOwner ecs.Entity) int {
 	for _, member := range members {
 		MoveToField(world, member, &previousOwner)
 		world.Components.GridElement.Add(member, &gc.GridElement{Coord: coord})
@@ -126,7 +127,7 @@ func SpillStorageItems(world w.World, storage ecs.Entity, x consts.Tile, y const
 		}
 	}
 	for _, item := range items {
-		world.Components.GridElement.Add(item, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}})
+		world.Components.GridElement.Add(item, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}})
 		MoveToField(world, item, &storage)
 	}
 }
@@ -228,7 +229,7 @@ func MoveToInstalled(world w.World, entity ecs.Entity, cube ecs.Entity, slot int
 var errPlayerNotPlaceable = errors.New("no player entity with required components found")
 
 // MovePlayerToPosition は既存のプレイヤーエンティティを指定位置に移動させる
-func MovePlayerToPosition(world w.World, pos consts.Coord[consts.Tile]) error {
+func MovePlayerToPosition(world w.World, pos plane.Coord[consts.Tile]) error {
 	var playerEntity ecs.Entity
 	var found bool
 

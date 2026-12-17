@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 )
 
 // タイル世界の高さ。タイル1個分を 1.0 として測る
@@ -44,13 +45,13 @@ type Projector struct {
 	target Vec
 	sw, sh int
 	// visMin と visMax は高さ 0 から maxStandHeight までの層のうち、視錐台に入りうるタイルを包む矩形。両端を含む
-	visMin, visMax consts.Coord[consts.Tile]
+	visMin, visMax plane.Coord[consts.Tile]
 }
 
 // NewProjector は視点からの投影を組む。
 //
 // orbit はカメラの向きと距離、center は注視するタイルで、通常はプレイヤーの立つタイルを渡す。
-func NewProjector(orbit gc.Camera, center consts.Coord[consts.Tile], sw, sh int) Projector {
+func NewProjector(orbit gc.Camera, center plane.Coord[consts.Tile], sw, sh int) Projector {
 	target := Vec{float64(center.X) + 0.5, cameraTargetHeight, float64(center.Y) + 0.5}
 	yaw, pitch := orbit.Yaw(), orbit.Pitch
 	// カメラはプレイヤーの南側から北を見下ろす。画面の上を北に合わせ、北上のミニマップと向きをそろえる
@@ -74,7 +75,7 @@ func NewProjector(orbit gc.Camera, center consts.Coord[consts.Tile], sw, sh int)
 // visibleTileRect は視錐台と高さ 0 から maxStandHeight までの層の重なりを包むタイルの矩形を返す。
 // 重なりは凸なので、その頂点は層の中にある視錐台の隅か、視錐台の辺と層の面の交点のどちらかになる。
 // それらの点の範囲を外へ1タイル広げて包む。重ならなければ min が max を超える空の矩形を返す
-func visibleTileRect(eye, target Vec, aspect float64) (consts.Coord[consts.Tile], consts.Coord[consts.Tile]) {
+func visibleTileRect(eye, target Vec, aspect float64) (plane.Coord[consts.Tile], plane.Coord[consts.Tile]) {
 	f := norm(sub(target, eye))
 	s := norm(cross(f, Vec{0, 1, 0}))
 	u := cross(s, f)
@@ -116,10 +117,10 @@ func visibleTileRect(eye, target Vec, aspect float64) (consts.Coord[consts.Tile]
 		}
 	}
 	if minX > maxX {
-		return consts.Coord[consts.Tile]{X: 1, Y: 1}, consts.Coord[consts.Tile]{}
+		return plane.Coord[consts.Tile]{X: 1, Y: 1}, plane.Coord[consts.Tile]{}
 	}
-	return consts.Coord[consts.Tile]{X: consts.Tile(math.Floor(minX)) - 1, Y: consts.Tile(math.Floor(minZ)) - 1},
-		consts.Coord[consts.Tile]{X: consts.Tile(math.Floor(maxX)) + 1, Y: consts.Tile(math.Floor(maxZ)) + 1}
+	return plane.Coord[consts.Tile]{X: consts.Tile(math.Floor(minX)) - 1, Y: consts.Tile(math.Floor(minZ)) - 1},
+		plane.Coord[consts.Tile]{X: consts.Tile(math.Floor(maxX)) + 1, Y: consts.Tile(math.Floor(maxZ)) + 1}
 }
 
 // FacesCamera は外から見て時計回りに張った面 q が、カメラに表を向けているかを返す
@@ -139,12 +140,12 @@ func (p Projector) Depth(v Vec) float64 {
 }
 
 // Point は3D空間の点をスクリーン座標へ写す。カメラ後方なら ok=false
-func (p Projector) Point(v Vec) (consts.Coord[consts.ScreenPixel], bool) {
+func (p Projector) Point(v Vec) (plane.Coord[consts.ScreenPixel], bool) {
 	cx, cy, _, cw := apply(p.vp, v)
 	if cw <= minDepth {
-		return consts.Coord[consts.ScreenPixel]{}, false
+		return plane.Coord[consts.ScreenPixel]{}, false
 	}
-	return consts.Coord[consts.ScreenPixel]{
+	return plane.Coord[consts.ScreenPixel]{
 		X: consts.ScreenPixel((cx/cw*0.5 + 0.5) * float64(p.sw)),
 		Y: consts.ScreenPixel((1 - (cy/cw*0.5 + 0.5)) * float64(p.sh)),
 	}, true
@@ -152,14 +153,14 @@ func (p Projector) Point(v Vec) (consts.Coord[consts.ScreenPixel], bool) {
 
 // TileCenter はタイル中心をスクリーン座標へ写す。
 // height はタイル上面の高さで、床なら 0、壁なら WallHeight を渡す。カメラ後方なら ok=false。
-func (p Projector) TileCenter(c consts.Coord[consts.Tile], height float64) (consts.Coord[consts.ScreenPixel], bool) {
+func (p Projector) TileCenter(c plane.Coord[consts.Tile], height float64) (plane.Coord[consts.ScreenPixel], bool) {
 	return p.Point(Vec{float64(c.X) + 0.5, height, float64(c.Y) + 0.5})
 }
 
 // TileCorners はタイルの四隅を高さ height でスクリーン座標へ写す。並びは北西・北東・南東・南西。
 // 透視投影ではタイルが台形になるので、タイルを囲う枠はこの4点を結んで描く。
 // 4隅すべて投影できたときだけ ok=true を返す。
-func (p Projector) TileCorners(c consts.Coord[consts.Tile], height float64) ([4]consts.Coord[consts.ScreenPixel], bool) {
+func (p Projector) TileCorners(c plane.Coord[consts.Tile], height float64) ([4]plane.Coord[consts.ScreenPixel], bool) {
 	fx, fz := float64(c.X), float64(c.Y)
 	src := [4]Vec{
 		{fx, height, fz},
@@ -167,7 +168,7 @@ func (p Projector) TileCorners(c consts.Coord[consts.Tile], height float64) ([4]
 		{fx + 1, height, fz + 1},
 		{fx, height, fz + 1},
 	}
-	var out [4]consts.Coord[consts.ScreenPixel]
+	var out [4]plane.Coord[consts.ScreenPixel]
 	for i, v := range src {
 		sp, ok := p.Point(v)
 		if !ok {
@@ -180,7 +181,7 @@ func (p Projector) TileCorners(c consts.Coord[consts.Tile], height float64) ([4]
 
 // TileOnScreen はタイル c が画面に掛かるかを返す。先に映りうる範囲の矩形の外を整数の比較で落とし、
 // 中のタイルだけ8隅を投影して確かめる。topHeight が maxStandHeight を超えるときは矩形で落とさない
-func (p Projector) TileOnScreen(c consts.Coord[consts.Tile], topHeight float64) bool {
+func (p Projector) TileOnScreen(c plane.Coord[consts.Tile], topHeight float64) bool {
 	if topHeight <= maxStandHeight && !p.inVisibleRect(c) {
 		return false
 	}
@@ -188,7 +189,7 @@ func (p Projector) TileOnScreen(c consts.Coord[consts.Tile], topHeight float64) 
 }
 
 // inVisibleRect はタイル c が映りうる範囲の矩形に入るかを返す
-func (p Projector) inVisibleRect(c consts.Coord[consts.Tile]) bool {
+func (p Projector) inVisibleRect(c plane.Coord[consts.Tile]) bool {
 	return c.X >= p.visMin.X && c.X <= p.visMax.X && c.Y >= p.visMin.Y && c.Y <= p.visMax.Y
 }
 
@@ -199,7 +200,7 @@ func (p Projector) inVisibleRect(c consts.Coord[consts.Tile]) bool {
 // 近平面をまたぐタイルは一部の隅がカメラ後方で投影が破綻するため、bbox を信じず保守的に描く。
 // 全隅がカメラ後方のときだけ確実に落とす。bbox はタイルの実クアッドを必ず包むので、映るタイルを
 // 誤って落とすことはなく、映らないタイルを稀に残すだけ。ゆえに描画結果は変わらない。
-func (p Projector) boxOnScreen(c consts.Coord[consts.Tile], topHeight float64) bool {
+func (p Projector) boxOnScreen(c plane.Coord[consts.Tile], topHeight float64) bool {
 	fx, fz := float64(c.X), float64(c.Y)
 	corners := [8]Vec{
 		{fx, 0, fz}, {fx + 1, 0, fz}, {fx + 1, 0, fz + 1}, {fx, 0, fz + 1},
@@ -235,6 +236,6 @@ func (p Projector) boxOnScreen(c consts.Coord[consts.Tile], topHeight float64) b
 
 // BillboardTop はタイルに立つ立て板の頭をスクリーン座標へ写す。
 // エンティティの上へ出すダメージテキストやHP表示の基準点にする。
-func (p Projector) BillboardTop(c consts.Coord[consts.Tile]) (consts.Coord[consts.ScreenPixel], bool) {
+func (p Projector) BillboardTop(c plane.Coord[consts.Tile]) (plane.Coord[consts.ScreenPixel], bool) {
 	return p.Point(Vec{float64(c.X) + 0.5, BillboardHeight, float64(c.Y) + 0.5})
 }

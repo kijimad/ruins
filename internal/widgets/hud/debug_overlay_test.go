@@ -5,6 +5,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/loader"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/stretchr/testify/assert"
@@ -52,13 +53,13 @@ func TestDebugOverlay_Draw_有効ならAI状態と視界円とHPを描く(t *tes
 	overlay.Draw(screen, DebugOverlayData{
 		Enabled: true,
 		AIStates: []AIStateInfo{
-			{Screen: consts.Coord[consts.ScreenPixel]{X: 50, Y: 50}, StateText: "Idle"},
+			{Screen: plane.Coord[consts.ScreenPixel]{X: 50, Y: 50}, StateText: "Idle"},
 		},
 		VisionRanges: []VisionRangeInfo{
-			{Screen: consts.Coord[consts.ScreenPixel]{X: 50, Y: 50}, ScaledRadius: 10},
+			{Screen: plane.Coord[consts.ScreenPixel]{X: 50, Y: 50}, ScaledRadius: 10},
 		},
 		HPDisplays: []HPDisplayInfo{
-			{Screen: consts.Coord[consts.ScreenPixel]{X: 50, Y: 50}, CurrentHP: 5, MaxHP: 10},
+			{Screen: plane.Coord[consts.ScreenPixel]{X: 50, Y: 50}, CurrentHP: 5, MaxHP: 10},
 		},
 	})
 

@@ -11,6 +11,8 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -19,19 +21,19 @@ import (
 
 // PropsSpec はProps配置仕様を表す
 type PropsSpec struct {
-	consts.Coord[consts.Tile]
+	plane.Coord[consts.Tile]
 	Name string // Prop名
 }
 
 // DecorSpec は地面の飾りの配置仕様を表す
 type DecorSpec struct {
-	consts.Coord[consts.Tile]
+	plane.Coord[consts.Tile]
 	Name string // 地面の飾りの id
 }
 
 // DoorSpec はドア配置仕様を表す
 type DoorSpec struct {
-	consts.Coord[consts.Tile]
+	plane.Coord[consts.Tile]
 	Orientation gc.DoorOrientation
 }
 
@@ -62,7 +64,7 @@ type MetaPlan struct {
 	// Environments は Tiles と同じ並びのタイルの環境。EnvironmentPlanner が計算する。計算前は nil
 	Environments []gc.TileEnvironment
 	// NextPortals は次の階へ進むポータルリスト
-	NextPortals []consts.Coord[consts.Tile]
+	NextPortals []plane.Coord[consts.Tile]
 	// NPCs は配置予定のNPCリスト
 	NPCs []NPCSpec
 	// Items は配置予定のアイテムリスト
@@ -81,7 +83,7 @@ type MetaPlan struct {
 
 // IsSpawnableTile は指定タイル座標がスポーン可能かを返す
 func (bm MetaPlan) IsSpawnableTile(_ w.World, tx consts.Tile, ty consts.Tile) bool {
-	pos := consts.Coord[consts.Tile]{X: tx, Y: ty}
+	pos := plane.Coord[consts.Tile]{X: tx, Y: ty}
 	idx := bm.Level.CoordToIndex(pos)
 	tile := bm.Tiles[idx]
 	// 通行不可なのでスポーン不可
@@ -98,7 +100,7 @@ func (bm MetaPlan) IsSpawnableTile(_ w.World, tx consts.Tile, ty consts.Tile) bo
 }
 
 // existPlannedEntityOnTile は指定座標に計画済みエンティティがあるかをチェック
-func (bm MetaPlan) existPlannedEntityOnTile(pos consts.Coord[consts.Tile]) bool {
+func (bm MetaPlan) existPlannedEntityOnTile(pos plane.Coord[consts.Tile]) bool {
 	return slices.Contains(bm.NextPortals, pos) ||
 		slices.ContainsFunc(bm.NPCs, func(npc NPCSpec) bool { return npc.Coord == pos }) ||
 		slices.ContainsFunc(bm.Items, func(item ItemSpec) bool { return item.Coord == pos }) ||
@@ -182,7 +184,7 @@ func (bm MetaPlan) AdjacentAnyFloor(idx gc.TileIdx) bool {
 			continue
 		}
 
-		neighborIdx := bm.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(nx), Y: consts.Tile(ny)})
+		neighborIdx := bm.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(nx), Y: consts.Tile(ny)})
 		tile := bm.Tiles[neighborIdx]
 
 		// 歩行可能
@@ -226,7 +228,7 @@ func NewPlannerChain(width consts.Tile, height consts.Tile, seed uint64) *Planne
 			Rooms:       []gc.Rect{},
 			Corridors:   [][]gc.TileIdx{},
 			RNG:         rand.New(rand.NewPCG(seed, seed+1)),
-			NextPortals: []consts.Coord[consts.Tile]{},
+			NextPortals: []plane.Coord[consts.Tile]{},
 			NPCs:        []NPCSpec{},
 			Items:       []ItemSpec{},
 			Props:       []PropsSpec{},
@@ -292,7 +294,7 @@ type MetaMapPlanner interface {
 type SpawnEntry struct {
 	Name   string
 	Weight float64
-	Pack   consts.Dice // 1山あたりの個数
+	Pack   random.Dice // 1山あたりの個数
 }
 
 // PackSize はダイス表記からパックサイズを抽選する
@@ -358,7 +360,7 @@ func NewRandomPlanner(raws rawschema.Raws, width consts.Tile, height consts.Tile
 
 // selectSpawnEntry はSpawnEntryリストから重み付き抽選で1つ選択する
 func selectSpawnEntry(entries []SpawnEntry, rng *rand.Rand) (SpawnEntry, bool) {
-	i, ok := consts.Pick(rng, entries, func(e SpawnEntry) float64 { return e.Weight })
+	i, ok := random.Pick(rng, entries, func(e SpawnEntry) float64 { return e.Weight })
 	if !ok {
 		return SpawnEntry{}, false
 	}
@@ -368,7 +370,7 @@ func selectSpawnEntry(entries []SpawnEntry, rng *rand.Rand) (SpawnEntry, bool) {
 // selectRoom は部屋リストから面積で重み付けして1つ選択し、部屋とそのインデックスを返す
 // 大きな部屋ほど選ばれやすくなり、配置可能タイル数に比例した自然な分布になる
 func (bm *MetaPlan) selectRoom() (gc.Rect, int, bool) {
-	i, ok := consts.Pick(bm.RNG, bm.Rooms, func(r gc.Rect) float64 {
+	i, ok := random.Pick(bm.RNG, bm.Rooms, func(r gc.Rect) float64 {
 		w, h := int(r.Width()), int(r.Height())
 		if w <= 0 || h <= 0 {
 			return 0
@@ -444,6 +446,6 @@ func (bm *MetaPlan) isInAnyRoom(x, y consts.Tile) bool {
 
 // GetPlayerStartPosition はプレイヤーの開始位置を取得する
 // ポータルへの到達性も確認し、到達可能な位置を返す
-func (bm *MetaPlan) GetPlayerStartPosition() (consts.Coord[consts.Tile], error) {
+func (bm *MetaPlan) GetPlayerStartPosition() (plane.Coord[consts.Tile], error) {
 	return NewPathFinder(bm).FindPlayerStartPosition()
 }

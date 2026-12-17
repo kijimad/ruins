@@ -8,6 +8,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/mapspawner"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -45,8 +46,8 @@ func dungeonStageKey(defName string, depth int) gc.StageKey {
 // spawnFloor は depth のフロアを生成して world に配置し、生成物に StageBound を付ける。
 // プレイヤー開始位置と、開始位置に置いた上り階段エンティティを返す。上り階段には呼び出し側が
 // 戻り先を結線する。プレイヤー配置・探索リセット・現ステージ更新は呼び出し側が行う
-func (st *DungeonState) spawnFloor(world w.World, depth int, def *dungeon.DungeonDefinition, key gc.StageKey) (consts.Coord[consts.Tile], ecs.Entity, error) {
-	var zero consts.Coord[consts.Tile]
+func (st *DungeonState) spawnFloor(world w.World, depth int, def *dungeon.DungeonDefinition, key gc.StageKey) (plane.Coord[consts.Tile], ecs.Entity, error) {
+	var zero plane.Coord[consts.Tile]
 	var noEntity ecs.Entity
 
 	stageSeed := world.Resources.Config.RNG.Uint64()
@@ -154,7 +155,7 @@ func (st *DungeonState) descend(world w.World) error {
 
 	// 生成は swapTo の callback で行う。未訪問のときだけ呼ばれる。
 	// def 参照も生成時だけに閉じ、訪問済みの再稼働では不要にする
-	var playerPos consts.Coord[consts.Tile]
+	var playerPos plane.Coord[consts.Tile]
 	var generated bool
 	if err := stage.SwapTo(world, target, func(world w.World, key gc.StageKey) error {
 		def, err := resolveDungeonDefinition(world, defName)
@@ -199,9 +200,9 @@ func (st *DungeonState) descend(world w.World) error {
 // 退避中ステージのポータルは ActiveFilter で除外される。先着1件を採用するが、途中 return せず
 // 反復は最後まで続ける。Ark のワールドロックを外すため。実ゲームでは各ステージにポータルは
 // 1つなので先着で一意に定まる
-func findPortal(world w.World, kind gc.InteractionKind) (ecs.Entity, consts.Coord[consts.Tile], bool) {
+func findPortal(world w.World, kind gc.InteractionKind) (ecs.Entity, plane.Coord[consts.Tile], bool) {
 	var found ecs.Entity
-	var pos consts.Coord[consts.Tile]
+	var pos plane.Coord[consts.Tile]
 	ok := false
 	q := query.ActiveFilter2[gc.Interactable, gc.GridElement](world).Query()
 	for q.Next() {
@@ -216,14 +217,14 @@ func findPortal(world w.World, kind gc.InteractionKind) (ecs.Entity, consts.Coor
 }
 
 // findPortalPosition は findPortal のうち位置だけを返す薄いラッパー。
-func findPortalPosition(world w.World, kind gc.InteractionKind) (consts.Coord[consts.Tile], bool) {
+func findPortalPosition(world w.World, kind gc.InteractionKind) (plane.Coord[consts.Tile], bool) {
 	_, pos, ok := findPortal(world, kind)
 	return pos, ok
 }
 
 // setPortalConnection はポータルに行き先ステージと着地座標を結線する。
 // 生成時に両端を結線し、以降の往復は探索でなくこの結線から行き先を引く。
-func setPortalConnection(world w.World, portal ecs.Entity, target gc.StageKey, coord consts.Coord[consts.Tile]) error {
+func setPortalConnection(world w.World, portal ecs.Entity, target gc.StageKey, coord plane.Coord[consts.Tile]) error {
 	return gc.Upsert(world.ECS, world.Components.PortalConnection, portal, &gc.PortalConnection{Stage: target, Coord: coord})
 }
 
@@ -303,7 +304,7 @@ func (st *DungeonState) enterDungeonWith(world w.World, defName string, builderT
 		return nil
 	}
 
-	var landing consts.Coord[consts.Tile]
+	var landing plane.Coord[consts.Tile]
 	var generated bool
 	if err := stage.SwapTo(world, target, func(world w.World, key gc.StageKey) error {
 		def, derr := resolveDungeonDefinition(world, defName)

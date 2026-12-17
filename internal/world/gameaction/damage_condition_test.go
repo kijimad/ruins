@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -19,7 +20,7 @@ func TestApplyConditionDamage(t *testing.T) {
 	t.Run("HPを削る", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		entity, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
+		entity, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
 		require.NoError(t, err)
 		hp := world.Components.HP.Get(entity)
 		hp.Max = 100
@@ -34,7 +35,7 @@ func TestApplyConditionDamage(t *testing.T) {
 	t.Run("致死ダメージでDeadが付く", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		entity, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
+		entity, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
 		require.NoError(t, err)
 		hp := world.Components.HP.Get(entity)
 		hp.Max = 100
@@ -49,7 +50,7 @@ func TestApplyConditionDamage(t *testing.T) {
 	t.Run("倒れた者は削らず数字も浮かべない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		entity, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
+		entity, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
 		require.NoError(t, err)
 		world.Components.HP.Get(entity).Current = 10
 		countEffects := func() int {
@@ -73,7 +74,7 @@ func TestApplyConditionDamage(t *testing.T) {
 	t.Run("プレイヤーが倒れると死因を記録する", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		world.Components.HP.Get(player).Current = 3
 
@@ -88,7 +89,7 @@ func TestApplyConditionDamage(t *testing.T) {
 	t.Run("敵が倒れても死因は記録しない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		entity, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
+		entity, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
 		require.NoError(t, err)
 		world.Components.HP.Get(entity).Current = 1
 
@@ -107,9 +108,9 @@ func TestApplyDamage_HPが尽きた死因はinjuryを記録する(t *testing.T) 
 	t.Run("敵の攻撃で倒れたプレイヤーは injury", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, "bat")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "bat")
 		require.NoError(t, err)
 		world.Components.HP.Get(player).Current = 3
 
@@ -124,7 +125,7 @@ func TestApplyDamage_HPが尽きた死因はinjuryを記録する(t *testing.T) 
 	t.Run("自傷で倒れたプレイヤーも injury", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		world.Components.HP.Get(player).Current = 3
 
@@ -139,9 +140,9 @@ func TestApplyDamage_HPが尽きた死因はinjuryを記録する(t *testing.T) 
 	t.Run("敵が倒れても死因は記録しない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
 		require.NoError(t, err)
 		world.Components.HP.Get(enemy).Current = 1
 

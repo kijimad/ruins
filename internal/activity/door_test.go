@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -22,10 +23,10 @@ func TestOpenDoorBehavior(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		// SpawnDoor は閉じた扉を実コンポーネント一式で生成する
-		door, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
+		door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 
 		result, err := Execute(NewOpenDoorActivity(door), player, world)
@@ -46,12 +47,12 @@ func TestOpenDoorBehavior(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// 扉でないエンティティを対象にする
 		wall := world.ECS.NewEntity()
-		world.Components.GridElement.Add(wall, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}})
+		world.Components.GridElement.Add(wall, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}})
 		world.Components.Tile.Add(wall, &gc.Tile{})
 		world.Components.Passage.Add(wall, &gc.Passage{})
 		world.Components.Visibility.Add(wall, &gc.Visibility{})
@@ -69,7 +70,7 @@ func TestOpenDoorBehavior(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// ゼロ値Entityは扉ではない
@@ -128,7 +129,7 @@ func TestOpenDoorBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		door, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
+		door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 		require.NoError(t, lifecycle.OpenDoor(world, door))
 		// 準備で立った視界更新要求を捨て、DoTurn 自体が要求するかだけを見る
@@ -151,10 +152,10 @@ func TestCloseDoorBehavior(t *testing.T) {
 
 	// newOpenDoor はプレイヤーを扉の隣接マスに置き、doorCoord に開いた扉を用意する。
 	// 本番と同じ spawn 関数で生成し、扉が実コンポーネント一式を持つ状態で検証する
-	newOpenDoor := func(t *testing.T, world w.World, doorCoord consts.Coord[consts.Tile]) (player, door ecs.Entity) {
+	newOpenDoor := func(t *testing.T, world w.World, doorCoord plane.Coord[consts.Tile]) (player, door ecs.Entity) {
 		t.Helper()
 		var err error
-		player, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: doorCoord.X - 1, Y: doorCoord.Y}, "ash")
+		player, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: doorCoord.X - 1, Y: doorCoord.Y}, "ash")
 		require.NoError(t, err)
 		door, err = lifecycle.SpawnDoor(world, doorCoord, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
@@ -166,7 +167,7 @@ func TestCloseDoorBehavior(t *testing.T) {
 	t.Run("無人の扉は閉じられる", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		doorCoord := consts.Coord[consts.Tile]{X: 11, Y: 10}
+		doorCoord := plane.Coord[consts.Tile]{X: 11, Y: 10}
 		player, door := newOpenDoor(t, world, doorCoord)
 
 		result, err := Execute(NewCloseDoorActivity(door), player, world)
@@ -179,7 +180,7 @@ func TestCloseDoorBehavior(t *testing.T) {
 	t.Run("扉のマスにキャラがいると閉じられない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		doorCoord := consts.Coord[consts.Tile]{X: 11, Y: 10}
+		doorCoord := plane.Coord[consts.Tile]{X: 11, Y: 10}
 		player, door := newOpenDoor(t, world, doorCoord)
 
 		// 扉のマスに敵を置く。空間インデックスに反映させるため無効化する
@@ -199,7 +200,7 @@ func TestCloseDoorBehavior(t *testing.T) {
 	t.Run("扉のマスにアイテムがあると閉じられない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		doorCoord := consts.Coord[consts.Tile]{X: 11, Y: 10}
+		doorCoord := plane.Coord[consts.Tile]{X: 11, Y: 10}
 		player, door := newOpenDoor(t, world, doorCoord)
 
 		// 扉のマスにフィールドアイテムを置く
@@ -286,7 +287,7 @@ func TestCloseDoorBehavior_DoTurn(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// SpawnDoor は閉じた扉を作る
-		door, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
+		door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 		// 準備で立った視界更新要求を捨て、DoTurn 自体が要求するかだけを見る
 		query.GetVisionState(world).ConsumePendingUpdate()

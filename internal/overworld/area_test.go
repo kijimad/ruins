@@ -5,6 +5,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -22,7 +23,7 @@ func TestAreaAt_区域だけが区域ごとのキーを持つ(t *testing.T) {
 	var wasteland, urban, crash int
 	for y := consts.Chunk(-80); y < 10; y++ {
 		for x := range cols {
-			c := consts.Coord[consts.Chunk]{X: x, Y: y}
+			c := plane.Coord[consts.Chunk]{X: x, Y: y}
 			area := AreaAt(raws, runSeed, c, cols, 0)
 			switch chunkTypeAt(raws, runSeed, c, cols, 0) {
 			case chunkCrashSite:

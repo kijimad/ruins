@@ -7,6 +7,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/inputmapper"
@@ -37,7 +38,7 @@ func TestMenuSelectAmount_ShiftEnterは個数を選び素のEnterは決める(t 
 func TestItemActionState_ShiftEnterで束から選んだ数だけ置く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnBackpackItem(world, "healing_potion", 5)
 	require.NoError(t, err)
@@ -67,7 +68,7 @@ func TestItemActionState_ShiftEnterで束から選んだ数だけ置く(t *testi
 func TestStorageMenuState_ShiftEnterの上限は収納に入る数(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	rep, err := lifecycle.SpawnBackpackItem(world, "healing_potion", 5)
 	require.NoError(t, err)
@@ -110,7 +111,7 @@ func TestStorageMenuState_ShiftEnterで1個しか入らなければ窓を開か�
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t, testutil.WithUI())
-			_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 			require.NoError(t, err)
 			rep, err := lifecycle.SpawnBackpackItem(world, "healing_potion", 5)
 			require.NoError(t, err)
@@ -141,7 +142,7 @@ func TestStorageMenuState_ShiftEnterで1個しか入らなければ窓を開か�
 func TestShopMenuState_ShiftEnterの上限は払える数(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	merchant := world.ECS.NewEntity()
 	rep, err := lifecycle.SpawnStorageItem(world, "wooden_sword", 5, merchant)
@@ -172,7 +173,7 @@ func TestShopMenuState_ShiftEnterの上限は払える数(t *testing.T) {
 func TestShopMenuState_買値が0円ならShiftEnterの上限は束の数(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	// 交渉Lv60 で買値倍率が負になり、0円として扱う
 	world.Components.Skills.Get(player).Get("negotiation").Value = 60
@@ -201,7 +202,7 @@ func TestShopMenuState_買値が0円ならShiftEnterの上限は束の数(t *tes
 func TestPickupMenuState_ShiftEnterで束から選んだ数だけ拾う(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnFieldItem(world, "healing_potion", 5, 5, 5)
 	require.NoError(t, err)
@@ -221,7 +222,7 @@ func TestPickupMenuState_ShiftEnterで束から選んだ数だけ拾う(t *testi
 	}
 
 	assert.Equal(t, es.TransNone, tr.Type, "床に残りがあるのでメニューに留まる")
-	assert.Len(t, query.PickablesAt(world, consts.Coord[consts.Tile]{X: 5, Y: 5}), 2, "床に2個残る")
+	assert.Len(t, query.PickablesAt(world, plane.Coord[consts.Tile]{X: 5, Y: 5}), 2, "床に2個残る")
 	got, ok := query.FindStackInInventory(world, "healing_potion")
 	require.True(t, ok)
 	assert.Equal(t, 3, query.GetEntityCount(world, got), "3個拾う")
@@ -230,7 +231,7 @@ func TestPickupMenuState_ShiftEnterで束から選んだ数だけ拾う(t *testi
 func TestPickupMenuState_1個の束はShiftEnterでも窓を開かずに拾う(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnFieldItem(world, "healing_potion", 5, 5, 1)
 	require.NoError(t, err)
@@ -251,13 +252,13 @@ func TestPickupMenuState_1個の束はShiftEnterでも窓を開かずに拾う(t
 
 	assert.False(t, st.amount.Active(), "窓は開かない")
 	assert.Equal(t, es.TransPop, tr.Type, "拾う物が無くなったので閉じる")
-	assert.Empty(t, query.PickablesAt(world, consts.Coord[consts.Tile]{X: 5, Y: 5}))
+	assert.Empty(t, query.PickablesAt(world, plane.Coord[consts.Tile]{X: 5, Y: 5}))
 }
 
 func TestPickupMenuState_数を選ぶ窓は数と矢印とヘルプへの入口だけを出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnFieldItem(world, "healing_potion", 5, 5, 5)
 	require.NoError(t, err)
@@ -284,7 +285,7 @@ func TestPickupMenuState_数を選ぶ窓は数と矢印とヘルプへの入口�
 func TestPickupMenuState_収納の行はShiftEnterでもEnterと同じく開く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 	require.NoError(t, err)
@@ -314,7 +315,7 @@ func TestPickupMenuState_収納の行はShiftEnterでもEnterと同じく開く(
 func TestStorageMenuState_Enterで束が丸ごと入らなければ入れずにログを出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	rep, err := lifecycle.SpawnBackpackItem(world, "healing_potion", 5)
 	require.NoError(t, err)

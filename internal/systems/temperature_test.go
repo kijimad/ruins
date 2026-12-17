@@ -8,6 +8,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 
@@ -141,7 +142,7 @@ func TestTemperatureSystem_Update(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		setStage(world, gc.NewDungeonStage(coldDungeonName, 1)) // 基本気温0度
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 		require.NoError(t, err)
 
 		sys := &TemperatureSystem{}
@@ -176,7 +177,7 @@ func TestTemperatureSystem_Update(t *testing.T) {
 		// FactionAlly を持たない敵。HealthStatus と GridElement は持つが体温の生存機構の対象外
 		enemy := world.ECS.NewEntity()
 		world.Components.HealthStatus.Add(enemy, &gc.HealthStatus{})
-		world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 
 		sys := &TemperatureSystem{}
 		for range 30 {
@@ -206,7 +207,7 @@ func TestTemperatureSystem_Update_熱源のそばは体温の低下が緩む(t *
 	run := func(withBonfire bool) float64 {
 		world := testutil.InitTestWorld(t)
 		setStage(world, gc.NewDungeonStage(coldDungeonName, 1))
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 		if withBonfire {
 			// プレイヤーの隣に焚き火。raw の heatSource から熱源になる
@@ -231,7 +232,7 @@ func TestBodyTempRate_寒い環境では負になる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	setStage(world, gc.NewDungeonStage(coldDungeonName, 1))
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 	require.NoError(t, err)
 
 	assert.Negative(t, bodyTempRate(world, player), "寒い環境では体温が下降する")
@@ -241,7 +242,7 @@ func TestBodyTempRate_冷えた体は熱源のそばで温まる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	setStage(world, gc.NewDungeonStage(coldDungeonName, 1))
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	world.Components.HealthStatus.Get(player).BodyTempOffset = -3.0
 
@@ -262,7 +263,7 @@ func TestBodyTempRate_平熱以上では熱源が効かない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	setStage(world, gc.NewDungeonStage("debug_town", 1))
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	hearth4, err := lifecycle.SpawnProp(world, "hearth", 6, 5)
@@ -277,7 +278,7 @@ func TestBodyTempRate_外因が無ければ平熱へ戻る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	setStage(world, gc.NewDungeonStage("debug_town", 1))
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	hs := world.Components.HealthStatus.Get(player)
 
@@ -303,7 +304,7 @@ func TestTemperatureSystem_重症低体温はHPを削る(t *testing.T) {
 	t.Run("重症の低体温は失血でHPを削る", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 		setHypothermiaTimer(world.Components.HealthStatus.Get(player), 100)
 		hpBefore := world.Components.HP.Get(player).Current
@@ -317,7 +318,7 @@ func TestTemperatureSystem_重症低体温はHPを削る(t *testing.T) {
 	t.Run("中度では減らない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 		setHypothermiaTimer(world.Components.HealthStatus.Get(player), 60)
 		hpBefore := world.Components.HP.Get(player).Current
@@ -413,7 +414,7 @@ func TestSurvival_デバッグの無敵ではターンの終わりにプレイ�
 	setStage(world, gc.NewDungeonStage(coldDungeonName, 1))
 	world.Resources.Config.DebugInvincible = true
 	world.Updaters, world.Renderers = InitializeSystems(world)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 	require.NoError(t, err)
 
 	for range 50 {

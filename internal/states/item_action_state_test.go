@@ -8,6 +8,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/activity"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
@@ -27,7 +28,7 @@ func TestExecRead_スキル不足でもゲームを止めない(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	// rifle Lv2 が要る本。新規プレイヤーは rifle 0 なので読めない
@@ -134,7 +135,7 @@ func TestAcceptEatUse_食べると使うの対象は効果の組で決まる(t *
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 			require.NoError(t, err)
 			entity, err := lifecycle.SpawnBackpackItem(world, tt.item, 1)
 			require.NoError(t, err)
@@ -148,7 +149,7 @@ func TestExecEat_食べるの動詞は食べるの行動を動かす(t *testing.
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	world.Components.Hunger.Get(player).Current = 100
 	bread, err := lifecycle.SpawnBackpackItem(world, "bread", 1)
@@ -177,7 +178,7 @@ func TestExecThrow_狙う画面へ切り替える(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	stone, err := lifecycle.SpawnBackpackItem(world, "stone", 1)
 	require.NoError(t, err)
@@ -197,14 +198,14 @@ func TestThrowMode_unavailable(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	stone, err := lifecycle.SpawnBackpackItem(world, "stone", 1)
 	require.NoError(t, err)
 	mode := throwMode{item: stone}
 
 	assert.Empty(t, mode.unavailable(world, player))
-	lifecycle.MoveMembersToField(world, []ecs.Entity{stone}, consts.Coord[consts.Tile]{X: 2, Y: 2}, player)
+	lifecycle.MoveMembersToField(world, []ecs.Entity{stone}, plane.Coord[consts.Tile]{X: 2, Y: 2}, player)
 	assert.Equal(t, query.T(world, "Nothing to throw"), mode.unavailable(world, player))
 }
 
@@ -212,9 +213,9 @@ func TestThrowMode_射程内の敵を狙える(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 	require.NoError(t, err)
 	stone, err := lifecycle.SpawnBackpackItem(world, "stone", 1)
 	require.NoError(t, err)
@@ -230,7 +231,7 @@ func TestThrowMode_drawSource_画面を開いたときの威力を出す(t *test
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	stone, err := lifecycle.SpawnBackpackItem(world, "stone", 1)
 	require.NoError(t, err)
@@ -243,7 +244,7 @@ func TestThrowMode_drawSource_画面を開いたときの威力を出す(t *test
 func TestExecUse_スイッチを持つ物は点け消しする(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
@@ -258,7 +259,7 @@ func TestExecUse_スイッチを持つ物は点け消しする(t *testing.T) {
 func TestItemMenuRow_スイッチを持つ物はオンかオフかを添える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
@@ -272,7 +273,7 @@ func TestItemMenuRow_スイッチを持つ物はオンかオフかを添える(t
 func TestItemMenuRow_持ち物の設備は使うの対象にならない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
@@ -283,7 +284,7 @@ func TestItemMenuRow_持ち物の設備は使うの対象にならない(t *test
 func TestItemMenuRow_残量を持つ物は残量の数を添える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	battery, err := lifecycle.SpawnBackpackItem(world, "battery", 2)
 	require.NoError(t, err)

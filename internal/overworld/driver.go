@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -119,7 +120,7 @@ func (dr *Driver) startInitialBand(world w.World) error {
 	// プレイヤーを開始チャンクの真ん中に一番近い歩行可能タイルへ湧かせる。開始チャンクは墜落現場で、
 	// 絵の真ん中を歩ける地面にしてある。居なければ生成、居れば移動
 	start := spawnChunkOf(sb.Cols, sb.SpawnChunkY())
-	center := consts.Coord[consts.Tile]{
+	center := plane.Coord[consts.Tile]{
 		X: start.X.Tiles(chunkW) + chunkW/2,
 		Y: start.Y.Tiles(chunkH) + chunkH/2,
 	}
@@ -138,7 +139,7 @@ func (dr *Driver) startInitialBand(world w.World) error {
 
 	// 停めたキューブを、プレイヤーの近くで車体が空く場所へ1台置く。容器と既定の貨物を載せておく
 	query.InvalidateSpatialIndex(world)
-	cubeAt, ok := query.FindBodySpace(world, gc.InvalidEntity, spawn.Add(consts.Coord[consts.Tile]{X: cubeSpawnOffset}), query.DefaultBodyShape(), cubeSpawnReach)
+	cubeAt, ok := query.FindBodySpace(world, gc.InvalidEntity, spawn.Add(plane.Coord[consts.Tile]{X: cubeSpawnOffset}), query.DefaultBodyShape(), cubeSpawnReach)
 	if !ok {
 		return fmt.Errorf("no space to place the cube near %s", spawn)
 	}
@@ -164,14 +165,14 @@ const (
 // walkableSpawnNear は center から外側のリングへ順に探し、通れる最初のタイル座標を返す。
 // 開始チャンクが荒れ地でなく建物でも、プレイヤーを壁の中へ湧かせないための安全策。
 // 帯は全域が dirt で埋まり歩行可能タイルが必ず近くにあるため、見つからなければ中央を返す。
-func walkableSpawnNear(world w.World, center consts.Coord[consts.Tile]) consts.Coord[consts.Tile] {
+func walkableSpawnNear(world w.World, center plane.Coord[consts.Tile]) plane.Coord[consts.Tile] {
 	blocked := make(map[gc.GridElement]bool)
 	query.ForEachImpassable(world, func(e ecs.Entity) {
 		blocked[*world.Components.GridElement.Get(e)] = true
 	})
 	x0, y0 := int(center.X), int(center.Y)
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+	at := func(x, y int) plane.Coord[consts.Tile] {
+		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 	isBlocked := func(x, y int) bool { return blocked[gc.GridElement{Coord: at(x, y)}] }
 	for r := range 100 {
@@ -200,7 +201,7 @@ func (dr *Driver) generateBandChunks(world w.World, chunkW, chunkH consts.Tile) 
 	for cy := range dr.band.Rows() {
 		for i := range dr.band.Cols() {
 			// X は有界なので絶対チャンク列はそのまま i。Y は北進ぶん負へずらした絶対チャンク行
-			c := consts.Coord[consts.Chunk]{X: i, Y: cy - dr.band.NorthIndex()}
+			c := plane.Coord[consts.Chunk]{X: i, Y: cy - dr.band.NorthIndex()}
 			if err := dr.gen(c, i.Tiles(chunkW), cy.Tiles(chunkH)); err != nil {
 				return fmt.Errorf("failed to generate chunk (x=%d, y=%d): %w", c.X, c.Y, err)
 			}

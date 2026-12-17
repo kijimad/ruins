@@ -5,8 +5,8 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/gamelog"
-	"github.com/kijimaD/ruins/internal/geometry"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -161,12 +161,12 @@ func explode(world w.World, actor, target ecs.Entity, attack gc.ThrowAttack, nam
 }
 
 // blastVictims は center から縦横斜めに radius マス以内にいる、HP を持ち死んでいない者を集める。壁は爆風を遮らない
-func blastVictims(world w.World, center consts.Coord[consts.Tile], radius int) []ecs.Entity {
+func blastVictims(world w.World, center plane.Coord[consts.Tile], radius int) []ecs.Entity {
 	var victims []ecs.Entity
 	q := query.ActiveFilter2[gc.GridElement, gc.HP](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		grid, _ := q.Get()
-		if geometry.ChebyshevDistance(grid.Coord, center) <= radius {
+		if plane.Chebyshev(grid.Coord, center) <= radius {
 			victims = append(victims, q.Entity())
 		}
 	}

@@ -6,7 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 	w "github.com/kijimaD/ruins/internal/world"
 
@@ -192,7 +192,7 @@ func EntityDistance(a, b ecs.Entity, world w.World) float64 {
 	}
 	aPos := world.Components.GridElement.Get(a)
 	bPos := world.Components.GridElement.Get(b)
-	return geometry.Distance(float64(aPos.X), float64(aPos.Y), float64(bPos.X), float64(bPos.Y))
+	return plane.Distance(float64(aPos.X), float64(aPos.Y), float64(bPos.X), float64(bPos.Y))
 }
 
 // checkLineOfSight は射線上の壁と遮蔽物を1パスでチェックする。
@@ -204,7 +204,7 @@ func checkLineOfSight(actor, target ecs.Entity, world w.World) (blocked bool, co
 	aPos := world.Components.GridElement.Get(actor)
 	tPos := world.Components.GridElement.Get(target)
 
-	points := geometry.BresenhamLine(consts.Coord[int]{X: int(aPos.X), Y: int(aPos.Y)}, consts.Coord[int]{X: int(tPos.X), Y: int(tPos.Y)})
+	points := plane.Line(plane.Coord[int]{X: int(aPos.X), Y: int(aPos.Y)}, plane.Coord[int]{X: int(tPos.X), Y: int(tPos.Y)})
 	for _, p := range points {
 		entities := query.GetEntitiesAt(world, consts.Tile(p.X), consts.Tile(p.Y))
 		for _, e := range entities {

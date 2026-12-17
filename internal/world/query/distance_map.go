@@ -3,6 +3,7 @@ package query
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
@@ -33,7 +34,7 @@ func InvalidateRaidDistanceMap(world w.World) {
 // gc.DistanceMapObstacleCost か通れないかに閉じる。空いたマスとプレイヤー側のマスは重み1にし、殴る相手を避けない。
 // プレイヤー側でないキャラクターのマスと、道具の要らない HP を持つ置物のマスは重み gc.DistanceMapObstacleCost にし、
 // 壊して進ませる。壁や地形、スポナー、道具が無いと削れない置物は通れない
-func buildDistanceMap(world w.World, m *gc.DistanceMap, targets []consts.Coord[consts.Tile]) {
+func buildDistanceMap(world w.World, m *gc.DistanceMap, targets []plane.Coord[consts.Tile]) {
 	m.Built = true
 	si := GetSpatialIndex(world)
 	if si == nil {

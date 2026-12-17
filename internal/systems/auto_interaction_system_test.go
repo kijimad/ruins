@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -33,7 +34,7 @@ func TestAutoInteractionSystem_OutOfRange(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 
 	// プレイヤーを作成
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	// 範囲外にフィールドアイテムを置く。プレイヤーから距離が2以上
@@ -56,7 +57,7 @@ func TestAutoInteractionSystem_ManualWay(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 
 	// プレイヤーを作成
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	// フィールドアイテムはInteractionItem=Manual方式。プレイヤーと同じタイルに置く
@@ -81,11 +82,11 @@ func TestAutoInteractionSystem_OnCollisionWay(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 
 	// プレイヤーを作成
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	// OnCollision方式の扉をプレイヤーと隣接して置く
-	door, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
+	door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
 
 	// システム実行
@@ -104,12 +105,12 @@ func TestAutoInteractionSystem_InvalidRange(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 
 	// プレイヤーを作成
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	// 未知の種類（平坦化によりゼロ値=無効なConfigになる）のトリガーを作成
 	triggerEntity := world.ECS.NewEntity()
-	world.Components.GridElement.Add(triggerEntity, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+	world.Components.GridElement.Add(triggerEntity, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 	world.Components.Interactable.Add(triggerEntity, &gc.Interactable{
 		Interactions: []gc.InteractionKind{gc.InteractionKind("UNKNOWN")},
 	})

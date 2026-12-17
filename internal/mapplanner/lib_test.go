@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/stretchr/testify/assert"
@@ -53,7 +54,7 @@ func newRandomPositionNearTestPlan(centerFloor bool, centerX, centerY consts.Til
 		tiles[i] = plan.GetTile("wall")
 	}
 	if centerFloor {
-		idx := plan.Level.CoordToIndex(consts.Coord[consts.Tile]{X: centerX, Y: centerY})
+		idx := plan.Level.CoordToIndex(plane.Coord[consts.Tile]{X: centerX, Y: centerY})
 		tiles[idx] = plan.GetTile("floor")
 	}
 	return plan
@@ -64,7 +65,7 @@ func TestMetaPlan_randomPositionNear_中心が部屋内かつスポーン可能�
 
 	centerX, centerY := consts.Tile(2), consts.Tile(2)
 	plan := newRandomPositionNearTestPlan(true, centerX, centerY)
-	room := gc.Rect{Min: consts.Coord[consts.Tile]{X: 1, Y: 1}, Max: consts.Coord[consts.Tile]{X: 3, Y: 3}}
+	room := gc.Rect{Min: plane.Coord[consts.Tile]{X: 1, Y: 1}, Max: plane.Coord[consts.Tile]{X: 3, Y: 3}}
 
 	// radius=0 なので候補座標は常に中心そのものになり、乱数に依存せず決定的に検証できる
 	tx, ty, ok := plan.randomPositionNear(centerX, centerY, 0, room, w.World{}, 1)
@@ -78,7 +79,7 @@ func TestMetaPlan_randomPositionNear_スポーン不可なタイルなら試行�
 
 	centerX, centerY := consts.Tile(2), consts.Tile(2)
 	plan := newRandomPositionNearTestPlan(false, centerX, centerY) // 中心を壁のままにする
-	room := gc.Rect{Min: consts.Coord[consts.Tile]{X: 1, Y: 1}, Max: consts.Coord[consts.Tile]{X: 3, Y: 3}}
+	room := gc.Rect{Min: plane.Coord[consts.Tile]{X: 1, Y: 1}, Max: plane.Coord[consts.Tile]{X: 3, Y: 3}}
 
 	tx, ty, ok := plan.randomPositionNear(centerX, centerY, 0, room, w.World{}, 3)
 	assert.False(t, ok)
@@ -92,7 +93,7 @@ func TestMetaPlan_randomPositionNear_部屋の範囲外の座標は候補から�
 	// 中心(0,0)は床にしてスポーン可能にするが、部屋の範囲外なので選ばれてはいけない
 	centerX, centerY := consts.Tile(0), consts.Tile(0)
 	plan := newRandomPositionNearTestPlan(true, centerX, centerY)
-	room := gc.Rect{Min: consts.Coord[consts.Tile]{X: 1, Y: 1}, Max: consts.Coord[consts.Tile]{X: 3, Y: 3}}
+	room := gc.Rect{Min: plane.Coord[consts.Tile]{X: 1, Y: 1}, Max: plane.Coord[consts.Tile]{X: 3, Y: 3}}
 
 	tx, ty, ok := plan.randomPositionNear(centerX, centerY, 0, room, w.World{}, 3)
 	assert.False(t, ok)
@@ -121,7 +122,7 @@ func TestMetaPlan_UpTile_上端は地図の外の通れないタイルを返す(
 	t.Parallel()
 
 	plan := newEdgeTileTestPlan()
-	topIdx := plan.Level.CoordToIndex(consts.Coord[consts.Tile]{X: 1, Y: 0})
+	topIdx := plan.Level.CoordToIndex(plane.Coord[consts.Tile]{X: 1, Y: 0})
 
 	tile := plan.UpTile(topIdx)
 
@@ -132,7 +133,7 @@ func TestMetaPlan_UpTile_境界外でなければ上のタイルを返す(t *tes
 	t.Parallel()
 
 	plan := newEdgeTileTestPlan()
-	centerIdx := plan.Level.CoordToIndex(consts.Coord[consts.Tile]{X: 1, Y: 1})
+	centerIdx := plan.Level.CoordToIndex(plane.Coord[consts.Tile]{X: 1, Y: 1})
 
 	tile := plan.UpTile(centerIdx)
 
@@ -143,7 +144,7 @@ func TestMetaPlan_DownTile_下端は地図の外の通れないタイルを返�
 	t.Parallel()
 
 	plan := newEdgeTileTestPlan()
-	bottomIdx := plan.Level.CoordToIndex(consts.Coord[consts.Tile]{X: 1, Y: 2})
+	bottomIdx := plan.Level.CoordToIndex(plane.Coord[consts.Tile]{X: 1, Y: 2})
 
 	tile := plan.DownTile(bottomIdx)
 
@@ -154,7 +155,7 @@ func TestMetaPlan_DownTile_境界外でなければ下のタイルを返す(t *t
 	t.Parallel()
 
 	plan := newEdgeTileTestPlan()
-	centerIdx := plan.Level.CoordToIndex(consts.Coord[consts.Tile]{X: 1, Y: 1})
+	centerIdx := plan.Level.CoordToIndex(plane.Coord[consts.Tile]{X: 1, Y: 1})
 
 	tile := plan.DownTile(centerIdx)
 
@@ -165,7 +166,7 @@ func TestMetaPlan_LeftTile_左端は地図の外の通れないタイルを返�
 	t.Parallel()
 
 	plan := newEdgeTileTestPlan()
-	leftIdx := plan.Level.CoordToIndex(consts.Coord[consts.Tile]{X: 0, Y: 1})
+	leftIdx := plan.Level.CoordToIndex(plane.Coord[consts.Tile]{X: 0, Y: 1})
 
 	tile := plan.LeftTile(leftIdx)
 
@@ -176,7 +177,7 @@ func TestMetaPlan_LeftTile_境界外でなければ左のタイルを返す(t *t
 	t.Parallel()
 
 	plan := newEdgeTileTestPlan()
-	centerIdx := plan.Level.CoordToIndex(consts.Coord[consts.Tile]{X: 1, Y: 1})
+	centerIdx := plan.Level.CoordToIndex(plane.Coord[consts.Tile]{X: 1, Y: 1})
 
 	tile := plan.LeftTile(centerIdx)
 
@@ -187,7 +188,7 @@ func TestMetaPlan_RightTile_右端は地図の外の通れないタイルを返�
 	t.Parallel()
 
 	plan := newEdgeTileTestPlan()
-	rightIdx := plan.Level.CoordToIndex(consts.Coord[consts.Tile]{X: 2, Y: 1})
+	rightIdx := plan.Level.CoordToIndex(plane.Coord[consts.Tile]{X: 2, Y: 1})
 
 	tile := plan.RightTile(rightIdx)
 
@@ -198,7 +199,7 @@ func TestMetaPlan_RightTile_境界外でなければ右のタイルを返す(t *
 	t.Parallel()
 
 	plan := newEdgeTileTestPlan()
-	centerIdx := plan.Level.CoordToIndex(consts.Coord[consts.Tile]{X: 1, Y: 1})
+	centerIdx := plan.Level.CoordToIndex(plane.Coord[consts.Tile]{X: 1, Y: 1})
 
 	tile := plan.RightTile(centerIdx)
 
@@ -208,12 +209,12 @@ func TestMetaPlan_RightTile_境界外でなければ右のタイルを返す(t *
 func TestMetaPlan_existPlannedEntityOnTile_計画済みの種類ごとに座標が重なれば真を返す(t *testing.T) {
 	t.Parallel()
 
-	pos := consts.Coord[consts.Tile]{X: 2, Y: 3}
+	pos := plane.Coord[consts.Tile]{X: 2, Y: 3}
 	tests := []struct {
 		name string
 		plan MetaPlan
 	}{
-		{"次のポータル", MetaPlan{NextPortals: []consts.Coord[consts.Tile]{pos}}},
+		{"次のポータル", MetaPlan{NextPortals: []plane.Coord[consts.Tile]{pos}}},
 		{"NPC", MetaPlan{NPCs: []NPCSpec{{Coord: pos}}}},
 		{"アイテム", MetaPlan{Items: []ItemSpec{{Coord: pos}}}},
 		{"Prop", MetaPlan{Props: []PropsSpec{{Coord: pos}}}},
@@ -230,21 +231,21 @@ func TestMetaPlan_existPlannedEntityOnTile_計画済みの種類ごとに座標�
 func TestMetaPlan_existPlannedEntityOnTile_座標が重ならなければ偽を返す(t *testing.T) {
 	t.Parallel()
 
-	other := consts.Coord[consts.Tile]{X: 9, Y: 9}
+	other := plane.Coord[consts.Tile]{X: 9, Y: 9}
 	plan := MetaPlan{
-		NextPortals: []consts.Coord[consts.Tile]{other},
+		NextPortals: []plane.Coord[consts.Tile]{other},
 		NPCs:        []NPCSpec{{Coord: other}},
 		Items:       []ItemSpec{{Coord: other}},
 		Props:       []PropsSpec{{Coord: other}},
 		Doors:       []DoorSpec{{Coord: other}},
 	}
-	assert.False(t, plan.existPlannedEntityOnTile(consts.Coord[consts.Tile]{X: 2, Y: 3}))
+	assert.False(t, plan.existPlannedEntityOnTile(plane.Coord[consts.Tile]{X: 2, Y: 3}))
 }
 
 func TestMetaPlan_IsSpawnableTile(t *testing.T) {
 	t.Parallel()
 
-	pos := consts.Coord[consts.Tile]{X: 1, Y: 1}
+	pos := plane.Coord[consts.Tile]{X: 1, Y: 1}
 	tests := []struct {
 		name  string
 		setup func(*MetaPlan)

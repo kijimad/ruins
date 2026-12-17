@@ -1,13 +1,16 @@
 package components
 
-import "github.com/kijimaD/ruins/internal/consts"
+import (
+	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+)
 
 // DistanceMapObstacleCost は、壊せる置物やキャラクターのいるマスへ入る重み。空いたマスの重み1より大きいので、下る者は
 // 近い回り道があればそちらを通り、無ければそのマスの手前で待つ
 const DistanceMapObstacleCost = 5
 
 // distanceMapDirs は距離の地図を広げ、下る8方向
-var distanceMapDirs = [...]consts.Coord[consts.Tile]{
+var distanceMapDirs = [...]plane.Coord[consts.Tile]{
 	{X: 0, Y: -1}, {X: 0, Y: 1}, {X: -1, Y: 0}, {X: 1, Y: 0},
 	{X: -1, Y: -1}, {X: 1, Y: -1}, {X: -1, Y: 1}, {X: 1, Y: 1},
 }
@@ -56,17 +59,17 @@ func (m *DistanceMap) Reset(width, height consts.Tile) {
 }
 
 // Index は c の添字を返す
-func (m *DistanceMap) Index(c consts.Coord[consts.Tile]) int {
+func (m *DistanceMap) Index(c plane.Coord[consts.Tile]) int {
 	return int(c.Y)*int(m.Width) + int(c.X)
 }
 
 // InBounds は c が地図の中かを返す
-func (m *DistanceMap) InBounds(c consts.Coord[consts.Tile]) bool {
+func (m *DistanceMap) InBounds(c plane.Coord[consts.Tile]) bool {
 	return c.X >= 0 && c.Y >= 0 && c.X < m.Width && c.Y < m.Height
 }
 
 // Spread は書き出した重みで、的 targets から距離を広げる。斜めは縦横の隣がどちらも Blocked なら抜けない
-func (m *DistanceMap) Spread(targets []consts.Coord[consts.Tile]) {
+func (m *DistanceMap) Spread(targets []plane.Coord[consts.Tile]) {
 	// 重みは1か DistanceMapObstacleCost なので、距離ごとのバケツを輪にして持てば足りる
 	for i := range m.buckets {
 		m.buckets[i] = m.buckets[i][:0]
@@ -120,7 +123,7 @@ func (m *DistanceMap) Spread(targets []consts.Coord[consts.Tile]) {
 }
 
 // Dist は c の距離を返す。届かないマスと地図の外は false
-func (m *DistanceMap) Dist(c consts.Coord[consts.Tile]) (int32, bool) {
+func (m *DistanceMap) Dist(c plane.Coord[consts.Tile]) (int32, bool) {
 	if !m.InBounds(c) {
 		return 0, false
 	}
@@ -132,7 +135,7 @@ func (m *DistanceMap) Dist(c consts.Coord[consts.Tile]) (int32, bool) {
 // 一番小さい値に from へ入る重さを足したものなので、from に誰もいなかったときの距離と比べれば、一番小さい隣だけが
 // 残る。斜めは広げるときと同じ規則で選ぶ。下る隣が無ければ空を返す。from は通れるマスである前提で、通れないマスに
 // 立つと距離の同じ隣まで返す
-func (m *DistanceMap) Steps(from consts.Coord[consts.Tile], buf []consts.Coord[consts.Tile]) []consts.Coord[consts.Tile] {
+func (m *DistanceMap) Steps(from plane.Coord[consts.Tile], buf []plane.Coord[consts.Tile]) []plane.Coord[consts.Tile] {
 	steps := buf[:0]
 	d, ok := m.Dist(from)
 	if !ok {
@@ -150,9 +153,9 @@ func (m *DistanceMap) Steps(from consts.Coord[consts.Tile], buf []consts.Coord[c
 
 // canPassDiagonal は広げるときと同じく、縦横の隣がどちらも通れないマスなら斜めに抜けさせない。下る先が地図の
 // 中にあるので、縦横の隣も地図の中にある
-func (m *DistanceMap) canPassDiagonal(from, d consts.Coord[consts.Tile]) bool {
+func (m *DistanceMap) canPassDiagonal(from, d plane.Coord[consts.Tile]) bool {
 	if d.X == 0 || d.Y == 0 {
 		return true
 	}
-	return !m.Blocked[m.Index(from.Add(consts.Coord[consts.Tile]{X: d.X}))] || !m.Blocked[m.Index(from.Add(consts.Coord[consts.Tile]{Y: d.Y}))]
+	return !m.Blocked[m.Index(from.Add(plane.Coord[consts.Tile]{X: d.X}))] || !m.Blocked[m.Index(from.Add(plane.Coord[consts.Tile]{Y: d.Y}))]
 }

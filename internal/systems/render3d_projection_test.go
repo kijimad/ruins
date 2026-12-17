@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/render3d"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -19,7 +20,7 @@ func TestBuildScene_世界描画と重ねる側が同じ投影を使う(t *testi
 	// 投影の組み立てが2箇所に分かれると、片方だけ直して片方が取り残される
 	world := testutil.InitTestWorld(t)
 	world.Resources.SetScreenDimensions(960, 720)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 25, Y: 25}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 25, Y: 25}, "ash")
 	require.NoError(t, err)
 
 	camera := query.GetPlayerCamera(world)

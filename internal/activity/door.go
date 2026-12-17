@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 
@@ -175,7 +176,7 @@ func (cdb *CloseDoorBehavior) Validate(comp *gc.Activity, _ ecs.Entity, world w.
 }
 
 // doorTileOccupied は扉の座標にキャラクターか拾えるアイテムがいるかを返す
-func doorTileOccupied(world w.World, coord consts.Coord[consts.Tile]) bool {
+func doorTileOccupied(world w.World, coord plane.Coord[consts.Tile]) bool {
 	// si は現ステージのフィールドが無いときだけ nil。扉閉鎖では実際には nil にならない
 	if si := query.GetSpatialIndex(world); si != nil {
 		if _, ok := si.CharacterAt(coord); ok {

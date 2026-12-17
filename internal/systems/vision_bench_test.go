@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 )
 
 // 視界再計算 calculateTileVisibilityWithDistance の実寸を測るベンチ。半径は実ゲームと同じ
@@ -16,9 +17,9 @@ import (
 const benchPlayerTile = 60
 
 // benchPlayerPos はプレイヤーのワールドピクセル座標(タイル中心)を返す。
-func benchPlayerPos() consts.Coord[consts.WorldPixel] {
+func benchPlayerPos() plane.Coord[consts.WorldPixel] {
 	c := benchPlayerTile*int(consts.TileSize) + int(consts.TileSize)/2
-	return consts.Coord[consts.WorldPixel]{X: consts.WorldPixel(c), Y: consts.WorldPixel(c)}
+	return plane.Coord[consts.WorldPixel]{X: consts.WorldPixel(c), Y: consts.WorldPixel(c)}
 }
 
 // cityBlockIndex は市街地を模した blockIndex を作る。5×5 の壁枠の建物を 8 タイル間隔で敷き、
@@ -37,7 +38,7 @@ func cityBlockIndex() map[gc.GridElement]bool {
 					if x == benchPlayerTile && y == benchPlayerTile {
 						continue // プレイヤー位置は空ける
 					}
-					idx[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}}] = true
+					idx[gc.GridElement{Coord: plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}}] = true
 				}
 			}
 		}

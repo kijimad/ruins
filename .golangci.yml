@@ -233,16 +233,6 @@ linters:
             - "github.com/mlange-42/ark/ecs"
             - "github.com/kijimaD/ruins/internal/engine$"
             - "github.com/kijimaD/ruins/internal/engine/"
-        # geometry は純粋アルゴリズム。ドメインに依存させない
-        geometry_guard:
-          list-mode: strict
-          files:
-            - "**/internal/geometry/**"
-            - "!$test"
-          allow:
-            - "$gostd"
-            - "github.com/kijimaD/ruins/internal/consts$"
-            - "github.com/kijimaD/ruins/internal/consts/"
         # consts は最下層の単位・座標型。ドメインに依存させない
         consts_guard:
           list-mode: strict
@@ -253,6 +243,10 @@ linters:
             - "$gostd"
             - "github.com/kijimaD/ruins/internal/consts$"
             - "github.com/kijimaD/ruins/internal/consts/"
+            - "github.com/kijimaD/ruins/internal/engine/plane$"
+            - "github.com/kijimaD/ruins/internal/engine/plane/"
+            - "github.com/kijimaD/ruins/internal/engine/random$"
+            - "github.com/kijimaD/ruins/internal/engine/random/"
         # formula はゲーム計算ロジック。純粋に保ちドメインに依存させない
         formula_guard:
           list-mode: strict

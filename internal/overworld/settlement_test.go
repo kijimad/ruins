@@ -6,6 +6,8 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -25,12 +27,12 @@ func TestSettlementFeature_集落のチャンクに施設を置く(t *testing.T)
 		t.Run(id, func(t *testing.T) {
 			t.Parallel()
 			var seed uint64
-			var c consts.Coord[consts.Chunk]
+			var c plane.Coord[consts.Chunk]
 		search:
 			for s := uint64(1); s < 500; s++ {
 				for y := range consts.Chunk(30) {
 					for x := range cols {
-						cc := consts.Coord[consts.Chunk]{X: x, Y: y}
+						cc := plane.Coord[consts.Chunk]{X: x, Y: y}
 						if chunkTypeAt(raws, s, cc, cols, 0) == chunkSettlement && settlementAt(raws, s, cc).Id == id {
 							seed, c = s, cc
 							break search
@@ -65,7 +67,7 @@ func TestSettlementFeature_集落でないチャンクには何も置かない(t
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	chunkW, chunkH, cols, _ := dungeon.DungeonOverworld.BandShape()
-	c := consts.Coord[consts.Chunk]{Y: 1}
+	c := plane.Coord[consts.Chunk]{Y: 1}
 	for chunkTypeAt(raws, 123, c, cols, 0) == chunkSettlement {
 		c.Y++
 	}
@@ -97,14 +99,14 @@ func TestSettlementAt_重みの比で種類を選ぶ(t *testing.T) {
 	got := map[string]int{}
 	for x := range consts.Chunk(10) {
 		for y := range consts.Chunk(10) {
-			got[settlementAt(raws, 7, consts.Coord[consts.Chunk]{X: x, Y: y}).Id]++
+			got[settlementAt(raws, 7, plane.Coord[consts.Chunk]{X: x, Y: y}).Id]++
 		}
 	}
 	want := map[string]int{}
 	for x := range consts.Chunk(10) {
 		for y := range consts.Chunk(10) {
 			id := "farmstead"
-			if consts.Mix2D(7^placementOf(raws, rawschema.PointFeatureKindSettlement).Salt, x, y)%10 < 6 {
+			if random.Mix2D(7^placementOf(raws, rawschema.PointFeatureKindSettlement).Salt, x, y)%10 < 6 {
 				id = "dwelling"
 			}
 			want[id]++
@@ -156,10 +158,10 @@ func TestCenterOrigin(t *testing.T) {
 	tests := []struct {
 		name string
 		w, h int
-		want consts.Coord[consts.Tile]
+		want plane.Coord[consts.Tile]
 	}{
-		{name: "偶数の幅は左右に同じだけ空ける", w: 20, h: 20, want: consts.Coord[consts.Tile]{X: 2, Y: 2}},
-		{name: "奇数の幅は半分を切り捨てて西と北に1マス多く空ける", w: 13, h: 11, want: consts.Coord[consts.Tile]{X: 6, Y: 7}},
+		{name: "偶数の幅は左右に同じだけ空ける", w: 20, h: 20, want: plane.Coord[consts.Tile]{X: 2, Y: 2}},
+		{name: "奇数の幅は半分を切り捨てて西と北に1マス多く空ける", w: 13, h: 11, want: plane.Coord[consts.Tile]{X: 6, Y: 7}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

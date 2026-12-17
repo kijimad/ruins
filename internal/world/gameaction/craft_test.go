@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -15,7 +16,7 @@ import (
 func TestCanCraft(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	material, _ := lifecycle.SpawnBackpackItem(world, "wooden_stick", 5)
@@ -40,7 +41,7 @@ func TestCanCraft(t *testing.T) {
 func TestCanCraft_材料が一部だけあると不可(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	// 実消費量はクラフト倍率込みなので CanCraft と同じ式で求め、
@@ -68,7 +69,7 @@ func TestCanCraft_材料が一部だけあると不可(t *testing.T) {
 func TestCraft(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	_, err = Craft(world, "存在しない武器")
@@ -93,7 +94,7 @@ func TestCraft_StackTwice(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 
 	// 統合はowner(プレイヤー)配下でのみ行われるため、プレイヤーを用意する
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 	require.NoError(t, err)
 
 	// 回復薬は緑ハーブ×1・黄ハーブ×1でクラフトできるスタックアイテム
@@ -115,7 +116,7 @@ func TestCraft_クラフト倍率で実消費量が減る(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	// 木刀は木の棒×2が基本必要量。ちょうどだけ持たせる
@@ -146,7 +147,7 @@ func TestCraft_射撃武器をクラフトするとMeleeとFireの両方に乱�
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	required := requiredMaterials(world, "ray_gun")
@@ -182,7 +183,7 @@ func TestCraft_防具をクラフトするとWearableに乱数調整が入る(t 
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	required := requiredMaterials(world, "western_armor")

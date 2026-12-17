@@ -4,6 +4,7 @@ import (
 	"image/color"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 )
 
 // TileIdx はタイル番号
@@ -84,16 +85,16 @@ type Level struct {
 }
 
 // CoordToIndex はタイル座標から、タイルスライスのインデックスを求める
-func (l *Level) CoordToIndex(pos consts.Coord[consts.Tile]) TileIdx {
+func (l *Level) CoordToIndex(pos plane.Coord[consts.Tile]) TileIdx {
 	return TileIdx(int(pos.Y)*int(l.TileWidth) + int(pos.X))
 }
 
 // IndexToCoord はタイルスライスのインデックスからタイル座標を求める。CoordToIndex の逆操作
-func (l *Level) IndexToCoord(idx TileIdx) consts.Coord[consts.Tile] {
+func (l *Level) IndexToCoord(idx TileIdx) plane.Coord[consts.Tile] {
 	x := consts.Tile(int(idx) % int(l.TileWidth))
 	y := consts.Tile(int(idx) / int(l.TileWidth))
 
-	return consts.Coord[consts.Tile]{X: x, Y: y}
+	return plane.Coord[consts.Tile]{X: x, Y: y}
 }
 
 // Width はステージ幅。横の全体ピクセル数

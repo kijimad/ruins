@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -139,7 +140,7 @@ func (cubeCoreEffect) apply(_ *ConsumeBehavior, _ *gc.Activity, actor, _ ecs.Ent
 const cubeAssemblyReach consts.Tile = 3
 
 // cubeAssemblySpace は actor の近くで、最初の形の車体を置ける操縦盤のマスを返す
-func cubeAssemblySpace(world w.World, actor ecs.Entity) (consts.Coord[consts.Tile], bool) {
+func cubeAssemblySpace(world w.World, actor ecs.Entity) (plane.Coord[consts.Tile], bool) {
 	from := world.Components.GridElement.Get(actor).Coord
 	return query.FindBodySpace(world, gc.InvalidEntity, from, query.DefaultBodyShape(), cubeAssemblyReach)
 }

@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -16,7 +17,7 @@ import (
 func TestSearchBehavior_容量10kgごとに1ターンかけて探し終えると収納を開く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 	require.NoError(t, err)
@@ -42,7 +43,7 @@ func TestSearchBehavior_容量10kgごとに1ターンかけて探し終えると
 func TestSearchBehavior_Validate_探し終えた収納は探せない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 	require.NoError(t, err)
@@ -55,7 +56,7 @@ func TestSearchBehavior_Validate_探し終えた収納は探せない(t *testing
 func TestSearchBehavior_Validate_収納でない対象は探せない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	chair, err := lifecycle.SpawnProp(world, "chair", 10, 9)
 	require.NoError(t, err)
@@ -68,7 +69,7 @@ func TestSearchBehavior_Validate_収納でない対象は探せない(t *testing
 func TestExecuteInteraction_まだ探していない収納は探すアクティビティを始める(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 	require.NoError(t, err)
@@ -84,11 +85,11 @@ func TestExecuteInteraction_まだ探していない収納は探すアクティ�
 func TestSearchBehavior_Validate_敵が近いと探せない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
+	_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
 	require.NoError(t, err)
 
 	var ue *UserError
@@ -99,7 +100,7 @@ func TestSearchBehavior_Validate_敵が近いと探せない(t *testing.T) {
 func TestSearchBehavior_DoTurn_敵が近づくと中断し収納はまだ探していないまま残る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 	require.NoError(t, err)
@@ -108,7 +109,7 @@ func TestSearchBehavior_DoTurn_敵が近づくと中断し収納はまだ探し�
 	comp := NewSearchActivity(crate, world)
 	require.NoError(t, b.Validate(comp, player, world))
 	require.NoError(t, b.Start(comp, player, world))
-	_, err = lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
+	_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
 	require.NoError(t, err)
 	require.NoError(t, b.DoTurn(comp, player, world))
 
@@ -120,7 +121,7 @@ func TestSearchBehavior_DoTurn_敵が近づくと中断し収納はまだ探し�
 func TestSearchBehavior_DoTurn_収納が消えると中断する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 	require.NoError(t, err)
@@ -148,7 +149,7 @@ func TestSearchBehavior_Canceled(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 			require.NoError(t, err)
@@ -166,7 +167,7 @@ func TestSearchBehavior_Canceled(t *testing.T) {
 func TestExecuteInteraction_1ターンで探し終える収納はその場で開く要求を出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 	require.NoError(t, err)
@@ -185,7 +186,7 @@ func TestExecuteInteraction_1ターンで探し終える収納はその場で開
 func TestExecuteInteraction_複数ターンかけて探し終えると開く要求を出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 	require.NoError(t, err)

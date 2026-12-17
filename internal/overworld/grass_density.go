@@ -2,6 +2,8 @@ package overworld
 
 import (
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 )
 
 // 草の茂みの濃淡を決める定数
@@ -13,12 +15,12 @@ const (
 )
 
 // grassPatchFactor は絶対タイル座標 p の草の密度倍率を返す。値ノイズ n の 3n² で、平均はおよそ0.9
-func grassPatchFactor(seed uint64, p consts.Coord[consts.Tile]) float64 {
+func grassPatchFactor(seed uint64, p plane.Coord[consts.Tile]) float64 {
 	n := valueNoise(seed, p, grassPatchCell)
 	return 3 * n * n
 }
 
 // placesGrass は絶対タイル座標 p に草を置くかを、密度 density と茂みの倍率から決める
-func placesGrass(seed uint64, density float64, p consts.Coord[consts.Tile]) bool {
-	return consts.HashRoll(consts.Mix2D(seed, p.X, p.Y)).Float64() < density*grassPatchFactor(seed^grassNoiseChannel, p)
+func placesGrass(seed uint64, density float64, p plane.Coord[consts.Tile]) bool {
+	return random.HashRoll(random.Mix2D(seed, p.X, p.Y)).Float64() < density*grassPatchFactor(seed^grassNoiseChannel, p)
 }

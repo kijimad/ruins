@@ -5,6 +5,8 @@ import (
 	"math/rand/v2"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -16,12 +18,12 @@ import (
 
 // landmarkKindAt は当選チャンクに置くランドマークの施設の id を、行が属するリージョンの目印の重みで抽選する。
 // 行が属するリージョンが無ければ ok=false。リージョンの表が無い raws では目印を置かない
-func landmarkKindAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], spawnRow consts.Chunk) (string, bool) {
+func landmarkKindAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], spawnRow consts.Chunk) (string, bool) {
 	reg := query.RegionsOf(raws, runSeed).At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, c.Y)))
 	if reg == nil {
 		return "", false
 	}
-	i, ok := consts.Pick(consts.HashRoll(consts.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindLandmark).Salt, c.X, c.Y)), reg.Landmarks, func(l rawschema.RegionLandmark) float64 { return float64(l.Weight) })
+	i, ok := random.Pick(random.HashRoll(random.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindLandmark).Salt, c.X, c.Y)), reg.Landmarks, func(l rawschema.RegionLandmark) float64 { return float64(l.Weight) })
 	if !ok {
 		// リージョンが目印を1つ以上持ち、重みが1以上であることを raw のスキーマが保証する
 		panic("landmarkKindAt: no landmark to pick")
@@ -37,11 +39,11 @@ const landmarkMargin consts.Tile = 1
 
 // landmarkOrigins は幅 w 高さ h の絵の原点の候補を、チャンク内の座標で北西から順に返す。絵はチャンクの縁から
 // landmarkMargin 以上離す
-func landmarkOrigins(w, h, chunkW, chunkH consts.Tile) []consts.Coord[consts.Tile] {
-	var out []consts.Coord[consts.Tile]
+func landmarkOrigins(w, h, chunkW, chunkH consts.Tile) []plane.Coord[consts.Tile] {
+	var out []plane.Coord[consts.Tile]
 	for oy := landmarkMargin; oy+h+landmarkMargin <= chunkH; oy++ {
 		for ox := landmarkMargin; ox+w+landmarkMargin <= chunkW; ox++ {
-			out = append(out, consts.Coord[consts.Tile]{X: ox, Y: oy})
+			out = append(out, plane.Coord[consts.Tile]{X: ox, Y: oy})
 		}
 	}
 	return out
@@ -50,7 +52,7 @@ func landmarkOrigins(w, h, chunkW, chunkH consts.Tile) []consts.Coord[consts.Til
 // place は当選チャンクの荒れ地に、ランドマークの施設の絵を1つ置く。景色の脇役なので主役の地物には譲り、構図を
 // 壊さない。地物の優先度は chunkTypeAt が一元管理するので、ランドマークは「このチャンクの種別が
 // ランドマークか」を問い合わせるだけにする。上位地物を足しても chunkTypeAt を直せば済む。
-func (wildernessLandmarkFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
+func (wildernessLandmarkFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
 	spawnRow := spawnRowOf(world)
 	if chunkTypeAt(world.Resources.RawMaster, runSeed, c, cols, spawnRow) != chunkLandmark {
 		return nil
@@ -59,7 +61,7 @@ func (wildernessLandmarkFeature) place(world w.World, runSeed uint64, c consts.C
 	if err != nil {
 		return fmt.Errorf("failed to load facility templates: %w", err)
 	}
-	seed := consts.Mix2D(runSeed^placementOf(world.Resources.RawMaster, rawschema.PointFeatureKindLandmark).Salt, c.X, c.Y)
+	seed := random.Mix2D(runSeed^placementOf(world.Resources.RawMaster, rawschema.PointFeatureKindLandmark).Salt, c.X, c.Y)
 	// ストリーム 0 は絵と原点の抽選。spawnFacility が戦利品と敵に使う 0x4 と 0x5 と分ける
 	rng := rand.New(rand.NewPCG(seed, 0))
 	fac, ok := landmarkKindAt(world.Resources.RawMaster, runSeed, c, spawnRow)

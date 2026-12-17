@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
@@ -13,8 +14,8 @@ import (
 
 func TestBuildDistanceMap(t *testing.T) {
 	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+	at := func(x, y int) plane.Coord[consts.Tile] {
+		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 
 	t.Run("HP を持つ通れない置物は重く、壁は通れない", func(t *testing.T) {
@@ -30,7 +31,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		world.Components.GridElement.Add(door, &gc.GridElement{Coord: at(2, 0)})
 
 		m := &gc.DistanceMap{}
-		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)})
+		buildDistanceMap(world, m, []plane.Coord[consts.Tile]{at(0, 0)})
 		d, ok := m.Dist(at(3, 0))
 		require.True(t, ok)
 		assert.Equal(t, int32(1+gc.DistanceMapObstacleCost+1), d, "扉を壊して抜ける")
@@ -52,7 +53,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		world.Components.GridElement.Add(hedge, &gc.GridElement{Coord: at(1, 0)})
 
 		m := &gc.DistanceMap{}
-		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)})
+		buildDistanceMap(world, m, []plane.Coord[consts.Tile]{at(0, 0)})
 		d, ok := m.Dist(at(2, 0))
 		require.True(t, ok)
 		assert.Equal(t, int32(gc.DistanceMapObstacleCost+1), d, "生け垣を壊して抜ける")
@@ -72,7 +73,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		world.Components.GridElement.Add(fence, &gc.GridElement{Coord: at(1, 0)})
 
 		m := &gc.DistanceMap{}
-		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)})
+		buildDistanceMap(world, m, []plane.Coord[consts.Tile]{at(0, 0)})
 		_, ok := m.Dist(at(1, 0))
 		assert.False(t, ok, "金網のマスは道に入らない")
 		d, ok := m.Dist(at(2, 0))
@@ -94,13 +95,13 @@ func TestBuildDistanceMap(t *testing.T) {
 		world.Components.GridElement.Add(spawner, &gc.GridElement{Coord: at(1, 0)})
 
 		m := &gc.DistanceMap{}
-		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)})
+		buildDistanceMap(world, m, []plane.Coord[consts.Tile]{at(0, 0)})
 		_, ok := m.Dist(at(1, 0))
 		assert.False(t, ok, "スポナーのマスは道に入らない")
 		d, ok := m.Dist(at(2, 0))
 		require.True(t, ok)
 		assert.Equal(t, int32(2), d, "下の段を回り道して着く")
-		assert.Equal(t, []consts.Coord[consts.Tile]{at(1, 1)}, m.Steps(at(2, 0), nil), "スポナーの奥から下る一歩は回り道の側")
+		assert.Equal(t, []plane.Coord[consts.Tile]{at(1, 1)}, m.Steps(at(2, 0), nil), "スポナーの奥から下る一歩は回り道の側")
 	})
 
 	t.Run("襲撃の敵の規則では、狙うプレイヤー側のマスは軽く、敵同士と中立のマスは重い", func(t *testing.T) {
@@ -118,7 +119,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		si.Characters = map[gc.GridElement]ecs.Entity{{Coord: at(1, 0)}: ally, {Coord: at(1, 1)}: beast, {Coord: at(0, 1)}: enemy}
 
 		m := &gc.DistanceMap{}
-		buildDistanceMap(world, m, []consts.Coord[consts.Tile]{at(0, 0)})
+		buildDistanceMap(world, m, []plane.Coord[consts.Tile]{at(0, 0)})
 		dAlly, _ := m.Dist(at(1, 0))
 		dBeast, _ := m.Dist(at(1, 1))
 		dEnemy, _ := m.Dist(at(0, 1))
@@ -148,10 +149,10 @@ func BenchmarkBuildDistanceMap(b *testing.B) {
 	si.Characters = map[gc.GridElement]ecs.Entity{}
 	for y := 0; y < size; y += 6 {
 		for x := range size - 3 {
-			si.Blocked[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(x + y%12/6*3), Y: consts.Tile(y)}}] = true
+			si.Blocked[gc.GridElement{Coord: plane.Coord[consts.Tile]{X: consts.Tile(x + y%12/6*3), Y: consts.Tile(y)}}] = true
 		}
 	}
-	targets := []consts.Coord[consts.Tile]{{X: size / 2, Y: size / 2}}
+	targets := []plane.Coord[consts.Tile]{{X: size / 2, Y: size / 2}}
 	m := &gc.DistanceMap{}
 	buildDistanceMap(world, m, targets)
 	b.ResetTimer()

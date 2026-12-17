@@ -6,6 +6,7 @@ import (
 	"math/rand/v2"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 )
@@ -82,7 +83,7 @@ var ErrInvalidYieldCount = errors.New("invalid disassembly yield count notation"
 // rollCount は産出個数をダイス表記から抽選する。表記は raw ロード時の検証で担保済みだが、
 // 万一パースに失敗したら 0 個を黙って返さず error を返し、呼び出し側で気づけるようにする。
 func rollCount(rng *rand.Rand, count rawschema.Dice) (int, error) {
-	d, err := consts.ParseDice(count)
+	d, err := random.ParseDice(count)
 	if err != nil {
 		return 0, fmt.Errorf("%w: %q: %w", ErrInvalidYieldCount, count, err)
 	}

@@ -8,6 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -28,7 +29,7 @@ func TestExecuteMoveAction(t *testing.T) {
 
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
-		world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+		world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 		world.Components.TurnBased.Add(player, &gc.TurnBased{})
 
 		// 移動を実行
@@ -89,7 +90,7 @@ func TestExecuteMoveAction(t *testing.T) {
 
 				player := world.ECS.NewEntity()
 				world.Components.Player.Add(player, &gc.Player{})
-				world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+				world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 				world.Components.TurnBased.Add(player, &gc.TurnBased{})
 
 				require.NoError(t, activity.ExecuteMoveAction(world, tt.direction))
@@ -108,7 +109,7 @@ func TestExecuteMoveAction(t *testing.T) {
 		// プレイヤーを作成（AP.Current >= 0 なら行動可能）
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
-		world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+		world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 		world.Components.TurnBased.Add(player, &gc.TurnBased{
 			AP: gc.IntPool{Current: 50, Max: 50},
 		})
@@ -166,9 +167,9 @@ func TestExecuteMoveActionWithEnemy(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		world.Resources.Config.RNG = rand.New(rand.NewPCG(42, 0))
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 10, Y: 9}, "fireball")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 9}, "fireball")
 		require.NoError(t, err)
 		enemyHP := world.Components.HP.Get(enemy)
 		initialEnemyHP := enemyHP.Current
@@ -193,7 +194,7 @@ func TestExecuteMoveActionWithEnemy(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		world.Resources.Config.RNG = rand.New(rand.NewPCG(42, 0))
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// 重度の低体温を設定
@@ -205,7 +206,7 @@ func TestExecuteMoveActionWithEnemy(t *testing.T) {
 		})
 
 		// 上方向に攻撃対象を置く。ハンドルは使わないので捨てる
-		_, err = lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 10, Y: 9}, "fireball")
+		_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 9}, "fireball")
 		require.NoError(t, err)
 		turnBased := world.Components.TurnBased.Get(player)
 		initialAP := turnBased.AP.Current
@@ -231,9 +232,9 @@ func TestDeadEnemyInteraction(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		world.Resources.Config.RNG = rand.New(rand.NewPCG(42, 0))
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 10, Y: 9}, "fireball")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 9}, "fireball")
 		require.NoError(t, err)
 		world.Components.Dead.Add(enemy, &gc.Dead{})
 
@@ -253,9 +254,9 @@ func TestDeadEnemyInteraction(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		world.Resources.Config.RNG = rand.New(rand.NewPCG(42, 0))
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 10, Y: 9}, "fireball")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 9}, "fireball")
 		require.NoError(t, err)
 		enemyHP := world.Components.HP.Get(enemy)
 		enemyHP.Current = 1
@@ -284,15 +285,15 @@ func TestGetInteractionActions_Prop(t *testing.T) {
 	t.Run("隣接の扉にだけ操作を出す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
-		door, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 10, Y: 9}, gc.DoorOrientationHorizontal)
+		door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 10, Y: 9}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnProp(world, "wooden_crate", 10, 11)
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnDecor(world, "grass", 11, 10)
 		require.NoError(t, err)
-		_, err = lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 9, Y: 10}, "fireball")
+		_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 9, Y: 10}, "fireball")
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnFieldItem(world, "bread", 10, 10, 1)
 		require.NoError(t, err)
@@ -308,11 +309,11 @@ func TestGetInteractionActions_Prop(t *testing.T) {
 
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
-		world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+		world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 
 		// 上り階段はプレイヤーと同じタイル。SameTile 発動
 		stairs := world.ECS.NewEntity()
-		world.Components.GridElement.Add(stairs, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+		world.Components.GridElement.Add(stairs, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 		world.Components.Interactable.Add(stairs, &gc.Interactable{
 			Interactions: []gc.InteractionKind{gc.InteractionPortalPrev},
 		})
@@ -328,12 +329,12 @@ func TestGetInteractionActions_Prop(t *testing.T) {
 
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
-		world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+		world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 
 		// 拾得(SameTile)と会話(Adjacent)を併せ持つ実体を隣接タイルへ。発動範囲は相互作用ごとに
 		// 判定するので、隣接では隣接発動の会話だけが出て、直上でしか発動しない拾得は出ない
 		hybrid := world.ECS.NewEntity()
-		world.Components.GridElement.Add(hybrid, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 11}})
+		world.Components.GridElement.Add(hybrid, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 11}})
 		world.Components.LocationOnField.Add(hybrid, &gc.LocationOnField{})
 		world.Components.Interactable.Add(hybrid, &gc.Interactable{
 			Interactions: []gc.InteractionKind{gc.InteractionItem, gc.InteractionTalk},
@@ -353,11 +354,11 @@ func TestGetInteractionActions_Prop(t *testing.T) {
 
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
-		world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+		world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 		world.Components.TurnBased.Add(player, &gc.TurnBased{})
 
 		prop := world.ECS.NewEntity()
-		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 9}})
+		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 9}})
 		world.Components.Name.Add(prop, &gc.Name{Name: "木箱"})
 		world.Components.Prop.Add(prop, &gc.Prop{})
 		world.Components.Passage.Add(prop, &gc.Passage{})
@@ -386,12 +387,12 @@ func TestGetSameTileManualActions(t *testing.T) {
 	t.Run("足元の手動の相互作用を出す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnFieldItem(world, "healing_potion", 10, 10, 1)
 		require.NoError(t, err)
 		portal := world.ECS.NewEntity()
-		world.Components.GridElement.Add(portal, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+		world.Components.GridElement.Add(portal, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 		world.Components.Interactable.Add(portal, &gc.Interactable{
 			Interactions: []gc.InteractionKind{gc.InteractionPortalNext},
 		})
@@ -407,10 +408,10 @@ func TestGetSameTileManualActions(t *testing.T) {
 
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
-		world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+		world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 
 		portal := world.ECS.NewEntity()
-		world.Components.GridElement.Add(portal, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}})
+		world.Components.GridElement.Add(portal, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}})
 		world.Components.Interactable.Add(portal, &gc.Interactable{
 			Interactions: []gc.InteractionKind{gc.InteractionPortalNext},
 		})
@@ -425,11 +426,11 @@ func TestGetSameTileManualActions(t *testing.T) {
 
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
-		world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+		world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 
 		// OnCollisionの扉（SameTileではなくAdjacentだが念のため）
 		door := world.ECS.NewEntity()
-		world.Components.GridElement.Add(door, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+		world.Components.GridElement.Add(door, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 		world.Components.Interactable.Add(door, &gc.Interactable{
 			Interactions: []gc.InteractionKind{gc.InteractionDoor},
 		})
@@ -471,7 +472,7 @@ func TestGetInteractionActions_点け消し(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
-		world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+		world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 		return world
 	}
 
@@ -529,7 +530,7 @@ func TestGetInteractionActions_点け消し(t *testing.T) {
 // 斜め隣に並べた停めたキューブの操縦盤が候補に出て、隣の収納を開けることを固定する
 func TestGetInteractionActions_運転している間も届く設備を使える(t *testing.T) {
 	t.Parallel()
-	at := func(x, y consts.Tile) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: x, Y: y} }
+	at := func(x, y consts.Tile) plane.Coord[consts.Tile] { return plane.Coord[consts.Tile]{X: x, Y: y} }
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, at(10, 10), "ash")
 	require.NoError(t, err)
@@ -590,9 +591,9 @@ func actionKinds(actions []InteractionAction) []gc.InteractionKind {
 func TestGetInteractionActions_隣接のキューブはメニューだけを出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 6, Y: 5})
+	_, err = lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 6, Y: 5})
 	require.NoError(t, err)
 
 	assert.Equal(t, []gc.InteractionKind{gc.InteractionOpenCubeMenu}, actionKinds(GetInteractionActions(world)))
@@ -604,7 +605,7 @@ func TestStartPickup(t *testing.T) {
 	t.Run("拾えるものが無ければ何もしない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		trans, err := startPickup(world)
@@ -617,7 +618,7 @@ func TestStartPickup(t *testing.T) {
 	t.Run("足元のアイテム1つはそのまま拾う", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		item, err := lifecycle.SpawnFieldItem(world, "healing_potion", 10, 10, 1)
 		require.NoError(t, err)
@@ -632,7 +633,7 @@ func TestStartPickup(t *testing.T) {
 	t.Run("収納は1つでも拾うメニューで選ばせる", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		crate, err := lifecycle.SpawnProp(world, "wooden_crate", 9, 9)
 		require.NoError(t, err)
@@ -649,7 +650,7 @@ func TestStartPickup(t *testing.T) {
 	t.Run("複数あれば拾うメニューを開く", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnFieldItem(world, "healing_potion", 10, 10, 1)
 		require.NoError(t, err)
@@ -670,7 +671,7 @@ func TestPickup(t *testing.T) {
 	t.Run("アイテムを拾っても残りがあれば閉じず、最後の1つで閉じる", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		first, err := lifecycle.SpawnFieldItem(world, "healing_potion", 10, 10, 1)
 		require.NoError(t, err)
@@ -696,7 +697,7 @@ func TestPickup(t *testing.T) {
 	t.Run("探し終えた収納は選ぶとメニューを閉じ、収納を開く要求を出す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 		require.NoError(t, err)
@@ -716,7 +717,7 @@ func TestPickup(t *testing.T) {
 	t.Run("まだ探していない収納は選ぶとメニューを閉じて探し始める", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 		require.NoError(t, err)
@@ -765,7 +766,7 @@ func TestStorageLabel(t *testing.T) {
 
 func TestStartPickup_周囲8タイルのアイテム1つはそのまま拾う(t *testing.T) {
 	t.Parallel()
-	for _, d := range []consts.Coord[consts.Tile]{
+	for _, d := range []plane.Coord[consts.Tile]{
 		{X: -1, Y: -1}, {X: 0, Y: -1}, {X: 1, Y: -1},
 		{X: -1, Y: 0}, {X: 1, Y: 0},
 		{X: -1, Y: 1}, {X: 0, Y: 1}, {X: 1, Y: 1},
@@ -773,7 +774,7 @@ func TestStartPickup_周囲8タイルのアイテム1つはそのまま拾う(t 
 		t.Run(fmt.Sprintf("dx=%d,dy=%d", d.X, d.Y), func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			item, err := lifecycle.SpawnFieldItem(world, "healing_potion", 10+d.X, 10+d.Y, 1)
 			require.NoError(t, err)
@@ -790,7 +791,7 @@ func TestStartPickup_周囲8タイルのアイテム1つはそのまま拾う(t 
 func TestNearbyPickupActions(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 	require.NoError(t, err)
@@ -827,7 +828,7 @@ func TestNearbyPickupActions(t *testing.T) {
 func TestNearbyPickupActions_乗った箱の収納を足元として出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 10)
 	require.NoError(t, err)
@@ -862,11 +863,11 @@ func TestHandleStateChangeRequest_収納は拾うメニューの上に開く(t *
 func TestPickup_敵が近くて探せない収納を選ぶと一覧に残る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
+	_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
 	require.NoError(t, err)
 
 	rows := nearbyPickupActions(world)

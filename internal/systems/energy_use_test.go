@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -31,13 +32,13 @@ func TestEnergyUseSystem_車体の暖房はキューブから引く(t *testing.T
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 			require.NoError(t, err)
-			cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+			cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 			require.NoError(t, err)
 			heater, err := lifecycle.SpawnBackpackItem(world, "deployable_heater", 1)
 			require.NoError(t, err)
-			_, err = lifecycle.PlaceFacility(world, cube, heater, consts.Coord[consts.Tile]{X: 9, Y: 11})
+			_, err = lifecycle.PlaceFacility(world, cube, heater, plane.Coord[consts.Tile]{X: 9, Y: 11})
 			require.NoError(t, err)
 			world.Components.Switch.Get(heater).On = tt.on
 			world.Components.EnergyStore.Get(cube).Amount = tt.fuel
@@ -76,7 +77,7 @@ func TestEnergyUseSystem_分の切れ目のターンにだけ引く(t *testing.T
 func TestEnergyUseSystem_持ち物と床の物と炉が同じ決まりで引く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	carriedOn, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
@@ -121,7 +122,7 @@ func TestEnergyUseSystem_収納の中の物は引かない(t *testing.T) {
 func TestEnergyUseSystem_持っている灯りが尽きるとスイッチが切れて空で残る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
@@ -157,18 +158,18 @@ func TestEnergyUseSystem_炉は尽きてもスイッチが切れて残る(t *tes
 func TestEnergyUseSystem_キューブが尽きると分け合う設備がすべて消える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
 	heater, err := lifecycle.SpawnBackpackItem(world, "deployable_heater", 1)
 	require.NoError(t, err)
 	require.Less(t, lamp.ID(), heater.ID())
-	_, err = lifecycle.PlaceFacility(world, cube, heater, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, cube, heater, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 8, Y: 12})
+	_, err = lifecycle.PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 8, Y: 12})
 	require.NoError(t, err)
 	world.Components.Switch.Get(lamp).On = true
 	world.Components.Switch.Get(heater).On = true
@@ -189,16 +190,16 @@ func TestEnergyUseSystem_キューブが尽きると分け合う設備がすべ�
 func TestEnergyUseSystem_車体から外れた設備は消して外れたとログに出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	world.Components.Switch.Get(lamp).On = true
-	world.Components.GridElement.Get(lamp).Coord = consts.Coord[consts.Tile]{X: 30, Y: 30}
+	world.Components.GridElement.Get(lamp).Coord = plane.Coord[consts.Tile]{X: 30, Y: 30}
 
 	require.NoError(t, (&EnergyUseSystem{}).Update(world))
 	assert.False(t, query.IsSwitchedOn(world, lamp))
@@ -208,13 +209,13 @@ func TestEnergyUseSystem_車体から外れた設備は消して外れたとロ�
 func TestRunTurnEndSystems_登録したEnergyUseSystemが点けた物から引く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	world.Components.Switch.Get(lamp).On = true
 	before := world.Components.EnergyStore.Get(cube).Amount
@@ -232,28 +233,28 @@ func TestRunTurnEndSystems_登録したEnergyUseSystemが点けた物から引�
 func TestCollectLitLights_車体の作業灯は点けている間だけ照らす(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 
 	assert.Empty(t, collectLitLights(world), "消えている間は照らさない")
 	world.Components.Switch.Get(lamp).On = true
 	lights := collectLitLights(world)
 	require.Len(t, lights, 1)
-	assert.Equal(t, []any{consts.Coord[consts.Tile]{X: 9, Y: 11}, consts.Tile(4)}, []any{lights[0].pos.Coord, lights[0].light.Radius})
+	assert.Equal(t, []any{plane.Coord[consts.Tile]{X: 9, Y: 11}, consts.Tile(4)}, []any{lights[0].pos.Coord, lights[0].light.Radius})
 }
 
 func TestCollectLitLights_車体のマスに落ちたアイテムの設備は点けてもキューブから引かず照らさない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnFieldItem(world, "deployable_lamp", 9, 11, 1)
 	require.NoError(t, err)

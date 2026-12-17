@@ -8,6 +8,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/formula"
 	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -53,7 +54,7 @@ func SpawnTile(world w.World, tileName string, x consts.Tile, y consts.Tile, aut
 }
 
 // SpawnPlayer はプレイヤーキャラクターを生成する
-func SpawnPlayer(world w.World, pos consts.Coord[consts.Tile], name string) (ecs.Entity, error) {
+func SpawnPlayer(world w.World, pos plane.Coord[consts.Tile], name string) (ecs.Entity, error) {
 	entitySpec, err := raw.NewPlayerSpec(world.Resources.RawMaster, name)
 	if err != nil {
 		return gc.InvalidEntity, fmt.Errorf("%w: %w", ErrMemberGeneration, err)
@@ -129,7 +130,7 @@ func giveStartingGear(world w.World, owner ecs.Entity, name string) error {
 }
 
 // SpawnNeutralNPC はフィールド上に中立NPCを生成する（会話可能なNPC用）
-func SpawnNeutralNPC(world w.World, pos consts.Coord[consts.Tile], name string) (ecs.Entity, error) {
+func SpawnNeutralNPC(world w.World, pos plane.Coord[consts.Tile], name string) (ecs.Entity, error) {
 	entitySpec, err := raw.NewMemberSpec(world.Resources.RawMaster, name)
 	if err != nil {
 		return gc.InvalidEntity, fmt.Errorf("failed to generate neutral NPC: %w", err)
@@ -170,7 +171,7 @@ func SpawnNeutralNPC(world w.World, pos consts.Coord[consts.Tile], name string) 
 }
 
 // SpawnEnemy はフィールド上に敵キャラクターを生成する
-func SpawnEnemy(world w.World, pos consts.Coord[consts.Tile], name string) (ecs.Entity, error) {
+func SpawnEnemy(world w.World, pos plane.Coord[consts.Tile], name string) (ecs.Entity, error) {
 	entitySpec, err := raw.NewEnemySpec(world.Resources.RawMaster, name)
 	if err != nil {
 		return gc.InvalidEntity, fmt.Errorf("%w: %w", ErrEnemyGeneration, err)
@@ -388,7 +389,7 @@ func spawnFieldItems(world w.World, itemName string, x consts.Tile, y consts.Til
 			return nil, err
 		}
 		MoveToField(world, item, nil)
-		world.Components.GridElement.Add(item, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}})
+		world.Components.GridElement.Add(item, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}})
 		items = append(items, item)
 	}
 	return items, nil

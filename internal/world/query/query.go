@@ -6,7 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -68,7 +68,7 @@ func IsPickable(entity ecs.Entity, world w.World) bool {
 // PickablesAt は指定タイル上の拾得可能なエンティティを返す。拾得アクションの構築側が
 // 「どのタイルを拾うか」から「どのエンティティを拾うか」へ解決するのに使う。
 // タイル上のエンティティ列挙は共通の GetEntitiesAt に委ね、拾得可否だけを重ねる。
-func PickablesAt(world w.World, tile consts.Coord[consts.Tile]) []ecs.Entity {
+func PickablesAt(world w.World, tile plane.Coord[consts.Tile]) []ecs.Entity {
 	var result []ecs.Entity
 	for _, entity := range GetEntitiesAt(world, tile.X, tile.Y) {
 		if IsPickable(entity, world) {
@@ -84,9 +84,9 @@ func IsInActivationRange(playerGrid, triggerGrid *gc.GridElement, activationRang
 	case gc.ActivationRangeSameTile:
 		return playerGrid.X == triggerGrid.X && playerGrid.Y == triggerGrid.Y
 	case gc.ActivationRangeAdjacent:
-		return geometry.IsAdjacent(playerGrid.Coord, triggerGrid.Coord)
+		return plane.IsAdjacent(playerGrid.Coord, triggerGrid.Coord)
 	case gc.ActivationRangeSameOrAdjacent:
-		return playerGrid.Coord == triggerGrid.Coord || geometry.IsAdjacent(playerGrid.Coord, triggerGrid.Coord)
+		return playerGrid.Coord == triggerGrid.Coord || plane.IsAdjacent(playerGrid.Coord, triggerGrid.Coord)
 	default:
 		return false
 	}

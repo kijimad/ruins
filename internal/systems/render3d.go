@@ -12,6 +12,7 @@ import (
 	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/render3d"
@@ -218,7 +219,7 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 	visTint := sys.visTintFunc(world)
 	// 前フレームのバッファを [:0] で使い回す。追記で伸びた容量を最後に持ち越す。
 	// 霧は場面の一番奥にあるので先頭に積み、並べ替えずに最初に描く
-	quads := fog.collectBank(sys.quads[:0], projector, func(c consts.Coord[consts.Tile]) bool {
+	quads := fog.collectBank(sys.quads[:0], projector, func(c plane.Coord[consts.Tile]) bool {
 		_, _, visible := visTint(&gc.GridElement{Coord: c})
 		return visible
 	})
@@ -317,7 +318,7 @@ func (sys *Render3DSystem) visTintFunc(world w.World) tintFunc {
 }
 
 // collectTiles は床と壁のクアッドを quads へ追記して返す。
-func (sys *Render3DSystem) collectTiles(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc, walls map[consts.Coord[consts.Tile]]bool) []r3quad {
+func (sys *Render3DSystem) collectTiles(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc, walls map[plane.Coord[consts.Tile]]bool) []r3quad {
 	snow := sys.newSnowLayer(world)
 	tileQ := query.ActiveFilter3[gc.SpriteRender, gc.GridElement, gc.Tile](world).Query()
 	for tileQ.Next() {
@@ -374,7 +375,7 @@ func (sys *Render3DSystem) newSnowLayer(world w.World) *snowLayer {
 }
 
 // amount は地面 e に積もる雪の量を返す。通れて屋根の無い地面のときだけ正になり、タイルの解けやすさの分だけ減る
-func (l *snowLayer) amount(world w.World, e ecs.Entity, c consts.Coord[consts.Tile]) float64 {
+func (l *snowLayer) amount(world w.World, e ecs.Entity, c plane.Coord[consts.Tile]) float64 {
 	if !world.Components.Passage.Has(e) || !world.Components.Passage.Get(e).Passable || !world.Components.TileEnvironment.Has(e) {
 		return 0
 	}
@@ -392,7 +393,7 @@ func (l *snowLayer) amount(world w.World, e ecs.Entity, c consts.Coord[consts.Ti
 
 // add は地面 e の上に、積もる量を透明度にした雪の層を重ねる。雪の段で、地面より後、跡や床の模様より先に描く。
 // 雪の絵は白に近く、日中の底上げで 1.0 を超えると影の色まで白に潰れるので、色味を保ったまま最大の成分を 1.0 に抑える
-func (l *snowLayer) add(out *[]r3quad, world w.World, e ecs.Entity, c consts.Coord[consts.Tile], tint [3]float64) {
+func (l *snowLayer) add(out *[]r3quad, world w.World, e ecs.Entity, c plane.Coord[consts.Tile], tint [3]float64) {
 	if !l.ok {
 		return
 	}
@@ -411,20 +412,20 @@ func (l *snowLayer) add(out *[]r3quad, world w.World, e ecs.Entity, c consts.Coo
 }
 
 // addWall は壁1マスの天面と、隣が壁でない側だけの側面を積む。
-func (sys *Render3DSystem) addWall(out *[]r3quad, walls map[consts.Coord[consts.Tile]]bool, c consts.Coord[consts.Tile], fx, fz float64, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64) {
+func (sys *Render3DSystem) addWall(out *[]r3quad, walls map[plane.Coord[consts.Tile]]bool, c plane.Coord[consts.Tile], fx, fz float64, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64) {
 	// 天面は真上視点なので既存テクスチャをそのまま貼り、側面はフラット単色にする。
 	// 面ごとのシェード 天面0.95・南北0.6・東西0.78 は疑似方向光源で、平板な側面に陰影を付けて立体に見せる
 	sys.addQuad(out, render3d.At(fx, render3d.WallHeight, fz), render3d.At(fx+1, render3d.WallHeight, fz), render3d.At(fx+1, render3d.WallHeight, fz+1), render3d.At(fx, render3d.WallHeight, fz+1), atlas, ux, uy, uw, uh, scaleCol(tint, 0.95))
-	if !walls[c.Add(consts.Coord[consts.Tile]{X: 0, Y: -1})] {
+	if !walls[c.Add(plane.Coord[consts.Tile]{X: 0, Y: -1})] {
 		sys.addFlatQuad(out, render3d.At(fx, 0, fz), render3d.At(fx+1, 0, fz), render3d.At(fx+1, render3d.WallHeight, fz), render3d.At(fx, render3d.WallHeight, fz), atlas, ux, uy, uw, uh, scaleCol(tint, 0.6))
 	}
-	if !walls[c.Add(consts.Coord[consts.Tile]{X: 0, Y: 1})] {
+	if !walls[c.Add(plane.Coord[consts.Tile]{X: 0, Y: 1})] {
 		sys.addFlatQuad(out, render3d.At(fx+1, 0, fz+1), render3d.At(fx, 0, fz+1), render3d.At(fx, render3d.WallHeight, fz+1), render3d.At(fx+1, render3d.WallHeight, fz+1), atlas, ux, uy, uw, uh, scaleCol(tint, 0.6))
 	}
-	if !walls[c.Add(consts.Coord[consts.Tile]{X: -1, Y: 0})] {
+	if !walls[c.Add(plane.Coord[consts.Tile]{X: -1, Y: 0})] {
 		sys.addFlatQuad(out, render3d.At(fx, 0, fz+1), render3d.At(fx, 0, fz), render3d.At(fx, render3d.WallHeight, fz), render3d.At(fx, render3d.WallHeight, fz+1), atlas, ux, uy, uw, uh, scaleCol(tint, 0.78))
 	}
-	if !walls[c.Add(consts.Coord[consts.Tile]{X: 1, Y: 0})] {
+	if !walls[c.Add(plane.Coord[consts.Tile]{X: 1, Y: 0})] {
 		sys.addFlatQuad(out, render3d.At(fx+1, 0, fz), render3d.At(fx+1, 0, fz+1), render3d.At(fx+1, render3d.WallHeight, fz+1), render3d.At(fx+1, render3d.WallHeight, fz), atlas, ux, uy, uw, uh, scaleCol(tint, 0.78))
 	}
 }
@@ -432,7 +433,7 @@ func (sys *Render3DSystem) addWall(out *[]r3quad, walls map[consts.Coord[consts.
 // collectBillboards はタイル以外のエンティティを SpriteRender.Shape の形で積む。省けばカメラを向く立て板、
 // inset は壁にはめる板、facing は置き方 Pose に合わせて立てる閉じた板にし、Pose が無ければ立て板にする。flat は地面に寝かせる。
 // linked は描けるマスの linked の隣へ中心から伸ばす格子の板にする
-func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc, walls, insets map[consts.Coord[consts.Tile]]bool, poses map[consts.Coord[consts.Tile]]gc.Pose, linked map[consts.Coord[consts.Tile]]bool) []r3quad {
+func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc, walls, insets map[plane.Coord[consts.Tile]]bool, poses map[plane.Coord[consts.Tile]]gc.Pose, linked map[plane.Coord[consts.Tile]]bool) []r3quad {
 	right := projector.Right()
 	// addObject は1つの物のクアッドを積む。どの形で抜けても、呼ぶ側が積んだ分にまとめて記憶の印を付けられる
 	addObject := func(quads []r3quad, e ecs.Entity, g *gc.GridElement, sr *gc.SpriteRender, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64, vis bool) []r3quad {
@@ -461,7 +462,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 		if sr.Shape == rawschema.Linked {
 			// 壁と同じく動かない仕切りなので、記憶エリアにも描く。まだ見ていないマスの柵の在りかを板の伸び方で明かさないよう、
 			// 描けるマスの隣だけをつなぐ
-			known := func(n consts.Coord[consts.Tile]) bool {
+			known := func(n plane.Coord[consts.Tile]) bool {
 				if !linked[n] {
 					return false
 				}
@@ -492,7 +493,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 			tint = withSelfMinBrightness(tint)
 		}
 		if f, ok := poses[g.Coord]; ok && sr.Shape == rawschema.Facing {
-			drawn := func(n consts.Coord[consts.Tile]) bool {
+			drawn := func(n plane.Coord[consts.Tile]) bool {
 				_, _, v := visTint(&gc.GridElement{Coord: n})
 				return v && projector.TileOnScreen(n, render3d.BillboardHeight)
 			}
@@ -552,8 +553,8 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 }
 
 // linkedAt は linked の置物がある座標の集合を返す
-func linkedAt(world w.World) map[consts.Coord[consts.Tile]]bool {
-	linked := map[consts.Coord[consts.Tile]]bool{}
+func linkedAt(world w.World) map[plane.Coord[consts.Tile]]bool {
+	linked := map[plane.Coord[consts.Tile]]bool{}
 	q := query.ActiveFilter2[gc.SpriteRender, gc.GridElement](world).Without(ecs.C[gc.Tile]()).Query()
 	for q.Next() {
 		if world.Components.SpriteRender.Get(q.Entity()).Shape == rawschema.Linked {
@@ -572,7 +573,7 @@ type linkedSpan struct {
 
 // linkedSpans はマス c の格子の板を返す。東西と南北の両方につなぐ隣 linked があれば、隣のある方向へだけ中心から端まで伸ばす。
 // 片方の軸だけなら、その軸に沿ってマスの端から端まで渡す。隣が無ければ東西に渡す
-func linkedSpans(c consts.Coord[consts.Tile], linked func(consts.Coord[consts.Tile]) bool) []linkedSpan {
+func linkedSpans(c plane.Coord[consts.Tile], linked func(plane.Coord[consts.Tile]) bool) []linkedSpan {
 	east, west := linked(c.Add(consts.East.Delta())), linked(c.Add(consts.West.Delta()))
 	north, south := linked(c.Add(consts.North.Delta())), linked(c.Add(consts.South.Delta()))
 	ew, ns := east || west, north || south
@@ -600,7 +601,7 @@ func linkedSpans(c consts.Coord[consts.Tile], linked func(consts.Coord[consts.Ti
 }
 
 // addLinkedSpan は格子の板を1枚積む。中身を塗らず絵だけを貼るので、絵の透けた所から向こうが見える
-func (sys *Render3DSystem) addLinkedSpan(out *[]r3quad, c consts.Coord[consts.Tile], s linkedSpan, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64) {
+func (sys *Render3DSystem) addLinkedSpan(out *[]r3quad, c plane.Coord[consts.Tile], s linkedSpan, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64) {
 	const h = render3d.WallHeight
 	at := func(along, y float64) render3d.Vec {
 		if s.northSouth {
@@ -624,8 +625,8 @@ const (
 )
 
 // posesAt は置き方 Pose を持つエンティティの、座標ごとの置き方を返す。板の端を隣とつなぐのに使う
-func posesAt(world w.World) map[consts.Coord[consts.Tile]]gc.Pose {
-	poses := map[consts.Coord[consts.Tile]]gc.Pose{}
+func posesAt(world w.World) map[plane.Coord[consts.Tile]]gc.Pose {
+	poses := map[plane.Coord[consts.Tile]]gc.Pose{}
 	q := query.ActiveFilter2[gc.Pose, gc.GridElement](world).Query()
 	for q.Next() {
 		poses[world.Components.GridElement.Get(q.Entity()).Coord] = *world.Components.Pose.Get(q.Entity())
@@ -635,13 +636,13 @@ func posesAt(world w.World) map[consts.Coord[consts.Tile]]gc.Pose {
 
 // facingFaces は置き方 f の置物の面を返す。平均色で塗った閉じた6面の板の正面と背面に、外向きに絵を貼る。
 // 同じ置き方の隣が描かれ drawn、接するときは、重なってちらつかないよう端を省く
-func facingFaces(c consts.Coord[consts.Tile], f gc.Pose, poses map[consts.Coord[consts.Tile]]gc.Pose, drawn func(consts.Coord[consts.Tile]) bool) []insetFace {
+func facingFaces(c plane.Coord[consts.Tile], f gc.Pose, poses map[plane.Coord[consts.Tile]]gc.Pose, drawn func(plane.Coord[consts.Tile]) bool) []insetFace {
 	const h = render3d.WallHeight
 	turns := quarterTurns(f.Facing)
 	connected := func(side consts.Cardinal) bool {
 		local := side.Delta()
 		for range turns {
-			local = consts.Coord[consts.Tile]{X: -local.Y, Y: local.X}
+			local = plane.Coord[consts.Tile]{X: -local.Y, Y: local.X}
 		}
 		n, ok := poses[c.Add(local)]
 		return ok && n.Facing == f.Facing && n.Anchor == f.Anchor && drawn(c.Add(local))
@@ -694,8 +695,8 @@ type insetFace struct {
 }
 
 // closedInsets は閉じている壁にはめる置物の座標の集合を返す
-func closedInsets(world w.World) map[consts.Coord[consts.Tile]]bool {
-	insets := map[consts.Coord[consts.Tile]]bool{}
+func closedInsets(world w.World) map[plane.Coord[consts.Tile]]bool {
+	insets := map[plane.Coord[consts.Tile]]bool{}
 	// はめ込みは置物だけが持つ。種類で絞り、毎フレーム地面のタイルまで回さない
 	q := query.ActiveFilter3[gc.SpriteRender, gc.GridElement, gc.Passage](world).With(ecs.C[gc.Prop]()).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
@@ -720,9 +721,9 @@ func (c connections) alongX() bool {
 }
 
 // insetConnections は c の置物が、隣の壁 walls か閉じている壁にはめる置物 insets とつながるかを返す
-func insetConnections(walls, insets map[consts.Coord[consts.Tile]]bool, c consts.Coord[consts.Tile]) connections {
+func insetConnections(walls, insets map[plane.Coord[consts.Tile]]bool, c plane.Coord[consts.Tile]) connections {
 	at := func(dx, dy consts.Tile) bool {
-		n := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
+		n := c.Add(plane.Coord[consts.Tile]{X: dx, Y: dy})
 		return walls[n] || insets[n]
 	}
 	return connections{north: at(0, -1), east: at(1, 0), south: at(0, 1), west: at(-1, 0)}
@@ -730,7 +731,7 @@ func insetConnections(walls, insets map[consts.Coord[consts.Tile]]bool, c consts
 
 // insetFaces は閉じた壁にはめる置物の面を返す。つながる向きに並ぶ板にし、つながりが無ければ東西に並べ、
 // つながる端を省く。南北の板は東西の板をタイルの中心で回して作る
-func insetFaces(c consts.Coord[consts.Tile], conn connections) []insetFace {
+func insetFaces(c plane.Coord[consts.Tile], conn connections) []insetFace {
 	alongX := conn.alongX()
 	var faces []insetFace
 	if alongX {
@@ -754,7 +755,7 @@ const openInsetGap = 0.08
 
 // openInsetFaces は開いた扉の面を返す。閉じた板を90度回して開口部と直角に立て、つながる壁の脇へ寄せる。
 // 東西に並ぶ扉は東だけとつながるとき東、それ以外は西の脇へ寄せ、南北に並ぶ扉は南だけとつながるとき南、それ以外は北へ寄せる
-func openInsetFaces(c consts.Coord[consts.Tile], conn connections) []insetFace {
+func openInsetFaces(c plane.Coord[consts.Tile], conn connections) []insetFace {
 	alongX := conn.alongX()
 	first, second := conn.west, conn.east
 	if !alongX {
@@ -914,8 +915,8 @@ func (sys *Render3DSystem) emit(screen *ebiten.Image, quads []r3quad, projector 
 const maxVertsPerBatch = 65535
 
 // emitQuad は1クアッドを三角形2枚として頂点バッファへ積む。画面外の頂点があれば捨てる。
-func (sys *Render3DSystem) emitQuad(verts *[]ebiten.Vertex, inds *[]uint16, q *r3quad, project func(render3d.Vec) (consts.Coord[consts.ScreenPixel], bool), fog sceneFog) {
-	var sp [4]consts.Coord[consts.ScreenPixel]
+func (sys *Render3DSystem) emitQuad(verts *[]ebiten.Vertex, inds *[]uint16, q *r3quad, project func(render3d.Vec) (plane.Coord[consts.ScreenPixel], bool), fog sceneFog) {
+	var sp [4]plane.Coord[consts.ScreenPixel]
 	for k, p := range q.p {
 		screenPos, ok := project(p)
 		if !ok {

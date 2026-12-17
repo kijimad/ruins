@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -180,18 +181,18 @@ func TestRemainsAt(t *testing.T) {
 	tests := []struct {
 		name      string
 		suspended bool
-		at        consts.Coord[consts.Tile]
+		at        plane.Coord[consts.Tile]
 		want      bool
 	}{
-		{"同じマスの跡を返す", false, consts.Coord[consts.Tile]{X: 3, Y: 4}, true},
-		{"違うマスの跡は返さない", false, consts.Coord[consts.Tile]{X: 4, Y: 4}, false},
-		{"退避中のステージの跡は返さない", true, consts.Coord[consts.Tile]{X: 3, Y: 4}, false},
+		{"同じマスの跡を返す", false, plane.Coord[consts.Tile]{X: 3, Y: 4}, true},
+		{"違うマスの跡は返さない", false, plane.Coord[consts.Tile]{X: 4, Y: 4}, false},
+		{"退避中のステージの跡は返さない", true, plane.Coord[consts.Tile]{X: 3, Y: 4}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			e, err := lifecycle.SpawnRemains(world, "oil_stain", consts.Coord[consts.Tile]{X: 3, Y: 4})
+			e, err := lifecycle.SpawnRemains(world, "oil_stain", plane.Coord[consts.Tile]{X: 3, Y: 4})
 			require.NoError(t, err)
 			if tt.suspended {
 				world.Components.Suspended.Add(e, &gc.Suspended{})

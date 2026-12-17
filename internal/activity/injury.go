@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -53,12 +53,12 @@ func applyInjury(actor, target ecs.Entity, world w.World, attack gc.Attacker) {
 }
 
 // hitPart は怪我 ct が起こりうる部位から、命中の重みで部位を1つ引く。
-func hitPart(r consts.Roller, defs gc.ConditionDefs, ct gc.ConditionType) gc.BodyPart {
+func hitPart(r random.Roller, defs gc.ConditionDefs, ct gc.ConditionType) gc.BodyPart {
 	parts := make([]gc.BodyPart, gc.BodyPartCount)
 	for p := range gc.BodyPartCount {
 		parts[p] = p
 	}
-	i, ok := consts.Pick(r, parts, func(p gc.BodyPart) float64 {
+	i, ok := random.Pick(r, parts, func(p gc.BodyPart) float64 {
 		if !defs.CanAffect(ct, p) {
 			return 0
 		}

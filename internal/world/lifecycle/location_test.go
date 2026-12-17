@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -50,7 +51,7 @@ func TestMoveToField_所有者からの移送で現ステージへ束縛する(t
 	query.SetDungeon(world, &gc.Dungeon{CurrentStage: stageKey})
 
 	owner := world.ECS.NewEntity()
-	_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	item, err := SpawnBackpackItem(world, "iron", 1)
@@ -69,11 +70,11 @@ func TestMovePlayerToPosition(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// プレイヤーを移動
-		err = MovePlayerToPosition(world, consts.Coord[consts.Tile]{X: 10, Y: 15})
+		err = MovePlayerToPosition(world, plane.Coord[consts.Tile]{X: 10, Y: 15})
 		require.NoError(t, err)
 
 		// 位置が更新されていることを確認
@@ -87,7 +88,7 @@ func TestMovePlayerToPosition(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// プレイヤーなしで実行
-		err := MovePlayerToPosition(world, consts.Coord[consts.Tile]{X: 10, Y: 15})
+		err := MovePlayerToPosition(world, plane.Coord[consts.Tile]{X: 10, Y: 15})
 		require.ErrorIs(t, err, errPlayerNotPlaceable)
 	})
 
@@ -96,11 +97,11 @@ func TestMovePlayerToPosition(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// 必須コンポーネントの欠落を作るため GridElement を外す
-		player, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 		ensureRemoved(world.Components.GridElement, player)
 
-		err = MovePlayerToPosition(world, consts.Coord[consts.Tile]{X: 10, Y: 15})
+		err = MovePlayerToPosition(world, plane.Coord[consts.Tile]{X: 10, Y: 15})
 		require.ErrorIs(t, err, errPlayerNotPlaceable)
 	})
 }
@@ -183,7 +184,7 @@ func TestMoveToEquip(t *testing.T) {
 		require.NoError(t, MoveToBackpack(world, torch, owner))
 		assert.True(t, query.LightLit(world, torch), "背負っても照らす")
 
-		MoveUnitsToField(world, torch, 1, consts.Coord[consts.Tile]{X: 3, Y: 4}, owner)
+		MoveUnitsToField(world, torch, 1, plane.Coord[consts.Tile]{X: 3, Y: 4}, owner)
 		assert.True(t, query.LightLit(world, torch), "床に戻すとまた照らす")
 	})
 
@@ -218,7 +219,7 @@ func TestUnequipAll(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+		player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 		require.NoError(t, err)
 
 		// 実アイテムをスポーンし、実経路で装備する
@@ -260,7 +261,7 @@ func TestUnequipAll(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+		player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 		require.NoError(t, err)
 		// プレイヤーは1体という不変条件があるため、別の所有者は素のエンティティで表す。
 		// UnequipAll の関心は所有者の分離で、所有者がプレイヤーである必要はない
@@ -290,7 +291,7 @@ func TestMoveToInstalled(t *testing.T) {
 	world.Components.CubeModule.Add(item, &gc.CubeModule{FuelCapacityBonus: 100})
 	// 排他と GridElement 除去を確かめるため、バックパックと座標を持たせてから装着する
 	require.NoError(t, MoveToBackpack(world, item, player))
-	world.Components.GridElement.Add(item, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 3}})
+	world.Components.GridElement.Add(item, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}})
 
 	MoveToInstalled(world, item, cube, 2)
 

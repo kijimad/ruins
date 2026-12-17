@@ -14,6 +14,7 @@ import (
 	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -317,7 +318,7 @@ func (sys *RenderSpriteSystem) renderShadows(world w.World, screen *ebiten.Image
 		}
 
 		// 下のタイルを検索
-		belowPos := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: grid.X, Y: grid.Y + 1}}
+		belowPos := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: grid.X, Y: grid.Y + 1}}
 		belowTileEntity, foundBelow := tileMap[belowPos]
 
 		if !foundBelow {
@@ -437,7 +438,7 @@ func (sys *RenderSpriteSystem) renderDarkness(world w.World, screen *ebiten.Imag
 	pix := sys.darknessPix
 	for j := range mh {
 		for i := range mw {
-			grid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(minX + i), Y: consts.Tile(minY + j)}}
+			grid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: consts.Tile(minX + i), Y: consts.Tile(minY + j)}}
 			var darkness float64
 			switch v := tileRenderAt(tileRenderMap, grid).(type) {
 			case TileRenderVisible:

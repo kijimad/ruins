@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -17,7 +18,7 @@ func TestCameraSystem_SnapsToPlayerPosition(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	// カメラの初期位置は原点
@@ -49,8 +50,8 @@ func TestCameraSystem_NoPlayer(t *testing.T) {
 	cameraEntity := world.ECS.NewEntity()
 	camera := &gc.Camera{
 		Scale:  1.0,
-		Pos:    consts.Coord[consts.WorldPixel]{X: consts.WorldPixel(initialX), Y: consts.WorldPixel(initialY)},
-		Target: consts.Coord[consts.WorldPixel]{X: consts.WorldPixel(initialX), Y: consts.WorldPixel(initialY)},
+		Pos:    plane.Coord[consts.WorldPixel]{X: consts.WorldPixel(initialX), Y: consts.WorldPixel(initialY)},
+		Target: plane.Coord[consts.WorldPixel]{X: consts.WorldPixel(initialX), Y: consts.WorldPixel(initialY)},
 	}
 	world.Components.Camera.Add(cameraEntity, camera)
 
@@ -68,7 +69,7 @@ func TestCameraSystem_NoCamera(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	sys := &CameraSystem{}
@@ -80,7 +81,7 @@ func TestCameraSystem_FollowsPlayerMovement(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	cameraEntity := world.ECS.NewEntity()

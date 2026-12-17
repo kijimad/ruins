@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -119,7 +120,7 @@ func TestNextWetness(t *testing.T) {
 func TestWetnessSystem_地上の雨で濡れる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	query.EnsureSeamlessBand(world)
 	query.GetWeather(world).Current = gc.WeatherRain
@@ -140,7 +141,7 @@ func TestWetnessSystem_防水で濡れる量が減る(t *testing.T) {
 	var outdoorTemp int
 	wetAfterRain := func(waterproof int) int {
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 		query.EnsureSeamlessBand(world)
 		query.GetWeather(world).Current = gc.WeatherRain
@@ -164,7 +165,7 @@ func TestWetnessSystem_防水で濡れる量が減る(t *testing.T) {
 func TestWetnessSystem_屋根の下では降る物で濡れない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	at := consts.Coord[consts.Tile]{X: 5, Y: 5}
+	at := plane.Coord[consts.Tile]{X: 5, Y: 5}
 	player, err := lifecycle.SpawnPlayer(world, at, "ash")
 	require.NoError(t, err)
 	query.EnsureSeamlessBand(world)
@@ -183,7 +184,7 @@ func TestWetnessSystem_屋根の下では降る物で濡れない(t *testing.T) 
 func TestWetnessSystem_乾いていく途中で段階が下がってもログを出さない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	query.GetWeather(world).Current = gc.WeatherClear
 	query.GetGameTime(world).TotalTurns = 625
@@ -203,7 +204,7 @@ func TestWetnessSystem_乾いていく途中で段階が下がってもログを
 func TestWetnessSystem_地上の外では降る物で濡れない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	query.GetWeather(world).Current = gc.WeatherThunderstorm
 	query.GetGameTime(world).TotalTurns = 625
@@ -218,7 +219,7 @@ func TestWetnessSystem_地上の外では降る物で濡れない(t *testing.T) 
 func TestWetnessSystem_深い水に入ると一気に濡れて段階のログが1回だけ出る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	at := consts.Coord[consts.Tile]{X: 5, Y: 5}
+	at := plane.Coord[consts.Tile]{X: 5, Y: 5}
 	player, err := lifecycle.SpawnPlayer(world, at, "ash")
 	require.NoError(t, err)
 	tile := world.ECS.NewEntity()
@@ -236,7 +237,7 @@ func TestWetnessSystem_深い水に入ると一気に濡れて段階のログが
 func TestWetnessSystem_乾ききったときだけ乾いたログを出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	query.GetUserSettings(world).Language = "en"
 	query.GetWeather(world).Current = gc.WeatherClear

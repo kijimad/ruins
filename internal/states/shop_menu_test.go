@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -31,7 +32,7 @@ func TestShopMenuState_FetchProps(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	require.NoError(t, state.OnStart(world))
 	// ショップはプレイヤーが居て初めて開く。価格はプレイヤーの交渉スキルから決まるため必須
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	props, err := state.Fetch(world)
@@ -53,7 +54,7 @@ func TestShopMenuState_FetchProps_同一スタックは1行で額と個数は全
 	state := &ShopMenuState{merchant: merchant}
 	require.NoError(t, state.OnStart(world))
 
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	// 同一品種5個を在庫へ。買いタブでは1行に束ねられる
@@ -149,7 +150,7 @@ func TestShopMenuState_buildItemListUI_商品ありで行を組む(t *testing.T)
 
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	e, err := lifecycle.SpawnBackpackItem(world, "healing_potion", 3)
 	require.NoError(t, err)

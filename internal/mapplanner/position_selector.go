@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
@@ -55,14 +56,14 @@ func nearSelector(centerX, centerY consts.Tile, radius int, room gc.Rect, maxAtt
 }
 
 // reachableSelector はマップ全体からランダムに選び、部屋内かつプレイヤーから到達可能な位置を返す
-func reachableSelector(pf *PathFinder, playerPos consts.Coord[consts.Tile], maxAttempts int) positionSelector {
+func reachableSelector(pf *PathFinder, playerPos plane.Coord[consts.Tile], maxAttempts int) positionSelector {
 	return func(planData *MetaPlan, world w.World) (consts.Tile, consts.Tile, bool) {
 		for range maxAttempts {
 			x := consts.Tile(planData.RNG.IntN(int(planData.Level.TileWidth)))
 			y := consts.Tile(planData.RNG.IntN(int(planData.Level.TileHeight)))
 			if planData.IsSpawnableTile(world, x, y) &&
 				planData.isInAnyRoom(x, y) &&
-				pf.IsReachable(playerPos, consts.Coord[consts.Tile]{X: x, Y: y}) {
+				pf.IsReachable(playerPos, plane.Coord[consts.Tile]{X: x, Y: y}) {
 				return x, y, true
 			}
 		}
@@ -72,7 +73,7 @@ func reachableSelector(pf *PathFinder, playerPos consts.Coord[consts.Tile], maxA
 
 // minDistanceReachableSelector はマップ全体からランダムに選び、
 // 部屋内かつ全基準点から到達可能かつ最低歩数以上離れた位置を返す
-func minDistanceReachableSelector(pf *PathFinder, referencePoints []consts.Coord[consts.Tile], minDist int, maxAttempts int) positionSelector {
+func minDistanceReachableSelector(pf *PathFinder, referencePoints []plane.Coord[consts.Tile], minDist int, maxAttempts int) positionSelector {
 	return func(planData *MetaPlan, world w.World) (consts.Tile, consts.Tile, bool) {
 		for range maxAttempts {
 			x := consts.Tile(planData.RNG.IntN(int(planData.Level.TileWidth)))
@@ -82,7 +83,7 @@ func minDistanceReachableSelector(pf *PathFinder, referencePoints []consts.Coord
 			}
 			farEnough := true
 			for _, ref := range referencePoints {
-				path := pf.FindPath(ref, consts.Coord[consts.Tile]{X: x, Y: y})
+				path := pf.FindPath(ref, plane.Coord[consts.Tile]{X: x, Y: y})
 				if len(path) == 0 || len(path) < minDist {
 					farEnough = false
 					break

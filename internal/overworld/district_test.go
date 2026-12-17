@@ -7,6 +7,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -66,7 +67,7 @@ func TestDistrictAt_チャンクを含む区域を返す(t *testing.T) {
 
 	for y := consts.Chunk(14); y < 21; y++ {
 		for x := range cols {
-			c := consts.Coord[consts.Chunk]{X: x, Y: y}
+			c := plane.Coord[consts.Chunk]{X: x, Y: y}
 			r, ok := districtAt(raws, 42, c, cols, farSpawnRow)
 			require.Equal(t, want.contains(c), ok, "%v", c)
 			if ok {
@@ -79,16 +80,16 @@ func TestDistrictAt_チャンクを含む区域を返す(t *testing.T) {
 func TestDistrictSite_distance(t *testing.T) {
 	t.Parallel()
 
-	r := districtSite{anchor: consts.Coord[consts.Chunk]{X: 2, Y: 3}, w: 2, h: 3}
+	r := districtSite{anchor: plane.Coord[consts.Chunk]{X: 2, Y: 3}, w: 2, h: 3}
 	for _, tt := range []struct {
-		c    consts.Coord[consts.Chunk]
+		c    plane.Coord[consts.Chunk]
 		want consts.Chunk
 	}{
-		{consts.Coord[consts.Chunk]{X: 3, Y: 5}, 0},
-		{consts.Coord[consts.Chunk]{X: 1, Y: 4}, 1},
-		{consts.Coord[consts.Chunk]{X: 6, Y: 4}, 3},
-		{consts.Coord[consts.Chunk]{X: 0, Y: 0}, 3},
-		{consts.Coord[consts.Chunk]{X: 3, Y: 8}, 3},
+		{plane.Coord[consts.Chunk]{X: 3, Y: 5}, 0},
+		{plane.Coord[consts.Chunk]{X: 1, Y: 4}, 1},
+		{plane.Coord[consts.Chunk]{X: 6, Y: 4}, 3},
+		{plane.Coord[consts.Chunk]{X: 0, Y: 0}, 3},
+		{plane.Coord[consts.Chunk]{X: 3, Y: 8}, 3},
 	} {
 		assert.Equal(t, tt.want, r.distance(tt.c), "%v", tt.c)
 	}
@@ -109,14 +110,14 @@ func TestDistrictAt_先の種類の区域と重なるか接する後の種類の
 		campus := ds[0].slotIn(seed, 0, cols)
 		for y := range consts.Chunk(9) {
 			for x := range cols {
-				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				r, ok := districtAt(raws, seed, c, cols, farSpawnRow)
 				if campus.contains(c) {
 					require.True(t, ok)
 					assert.Equal(t, "lab_campus", r.kind.Id, "seed=%d %v", seed, c)
 					continue
 				}
-				town := ds[1].slotIn(seed, consts.FloorDiv(y, 3), cols)
+				town := ds[1].slotIn(seed, plane.FloorDiv(y, 3), cols)
 				assert.Equal(t, town.contains(c) && !town.near(campus), ok, "seed=%d %v", seed, c)
 			}
 		}
@@ -152,7 +153,7 @@ func TestDistrictSite_appears(t *testing.T) {
 			t.Parallel()
 			r := districtSite{
 				kind:   &rawschema.District{Id: tt.kind},
-				anchor: consts.Coord[consts.Chunk]{Y: tt.north},
+				anchor: plane.Coord[consts.Chunk]{Y: tt.north},
 				w:      2,
 				h:      2,
 			}
@@ -210,9 +211,9 @@ func TestDistrictAt_リージョンが出さない先の種類の区域は後の
 	for seed := range uint64(30) {
 		for y := range consts.Chunk(9) {
 			for x := range cols {
-				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				r, ok := districtAt(raws, seed, c, cols, farSpawnRow)
-				require.Equal(t, town.slotIn(seed, consts.FloorDiv(y, 3), cols).contains(c), ok, "seed=%d %v", seed, c)
+				require.Equal(t, town.slotIn(seed, plane.FloorDiv(y, 3), cols).contains(c), ok, "seed=%d %v", seed, c)
 				if ok {
 					assert.Equal(t, "town", r.kind.Id)
 				}
@@ -246,7 +247,7 @@ func TestDistricts_seed100個の全てで通信施設が起点から北へ90チ�
 		found := false
 		for depth := consts.Chunk(0); depth <= within && !found; depth++ {
 			for x := range cols {
-				c := consts.Coord[consts.Chunk]{X: x, Y: spawnRow - depth}
+				c := plane.Coord[consts.Chunk]{X: x, Y: spawnRow - depth}
 				if r, ok := districtAt(raws, seed, c, cols, spawnRow); ok && urbanFacilityAt(raws, cat, r, c, spawnRow) == "comms" {
 					found = true
 					break
@@ -291,7 +292,7 @@ func TestDistricts_リージョンが出す区域は種の大半でそのリー�
 				tries[key]++
 				spacing := consts.Chunk(d.row.Spacing)
 				// 起点の行0より北は負の行で、深さ k の行は -k
-				for ry := consts.FloorDiv(-to, spacing) - 1; ry <= consts.FloorDiv(-from, spacing)+1; ry++ {
+				for ry := plane.FloorDiv(-to, spacing) - 1; ry <= plane.FloorDiv(-from, spacing)+1; ry++ {
 					r := q.site(i, ry)
 					depth := consts.NorthDepth(0, r.anchor.Y)
 					if depth >= from && depth < to && q.shows(r, i) {
@@ -323,7 +324,7 @@ func TestDistricts_発射場はどの種でもちょうど1つ果ての始まり
 		require.True(t, ok, "seed=%d", seed)
 		from := query.MinDepthForDanger(lo)
 		var depths []consts.Chunk
-		for ry := consts.FloorDiv(-(from + 60), spacing); ry <= consts.FloorDiv(-from, spacing)+1; ry++ {
+		for ry := plane.FloorDiv(-(from + 60), spacing); ry <= plane.FloorDiv(-from, spacing)+1; ry++ {
 			if r := q.site(0, ry); q.shows(r, 0) {
 				depths = append(depths, consts.NorthDepth(0, r.anchor.Y)-from)
 			}
@@ -351,7 +352,7 @@ func TestDistricts_研究所の敷地はどの種でも研究圏に1つ以上出
 		require.True(t, ok, "seed=%d", seed)
 		from := query.MinDepthForDanger(lo)
 		found := false
-		for ry := consts.FloorDiv(-(from+18), spacing) - 1; ry <= consts.FloorDiv(-from, spacing)+1 && !found; ry++ {
+		for ry := plane.FloorDiv(-(from+18), spacing) - 1; ry <= plane.FloorDiv(-from, spacing)+1 && !found; ry++ {
 			r := q.site(i, ry)
 			found = plan.At(query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y))).Id == "research" && q.shows(r, i)
 		}
@@ -373,7 +374,7 @@ func TestDistrictAt_後ろの行の種類を足しても前の行の種類の区
 		prefix.Districts = &rows
 		for y := consts.Chunk(-150); y < 5; y++ {
 			for x := range cols {
-				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				before, okBefore := districtAt(prefix, seed, c, cols, 0)
 				after, okAfter := districtAt(raws, seed, c, cols, 0)
 				if okBefore {

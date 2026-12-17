@@ -5,7 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
@@ -39,7 +39,7 @@ func (f ForestPlanner) PlanInitial(planData *MetaPlan) error {
 		centerY := y + clearingHeight/2
 		radius := math.Min(float64(clearingWidth), float64(clearingHeight)) / 2.0
 
-		clearing := gc.Rect{Min: consts.Coord[consts.Tile]{X: consts.Tile(centerX - int(radius)), Y: consts.Tile(centerY - int(radius))}, Max: consts.Coord[consts.Tile]{X: consts.Tile(centerX + int(radius)), Y: consts.Tile(centerY + int(radius))}}
+		clearing := gc.Rect{Min: plane.Coord[consts.Tile]{X: consts.Tile(centerX - int(radius)), Y: consts.Tile(centerY - int(radius))}, Max: plane.Coord[consts.Tile]{X: consts.Tile(centerX + int(radius)), Y: consts.Tile(centerY + int(radius))}}
 
 		planData.Rooms = append(planData.Rooms, clearing)
 	}
@@ -71,10 +71,10 @@ func (f ForestTerrain) createCircularClearing(planData *MetaPlan, clearing gc.Re
 
 	for x := clearing.Min.X - 1; x <= clearing.Max.X+1; x++ {
 		for y := clearing.Min.Y - 1; y <= clearing.Max.Y+1; y++ {
-			distance := geometry.Distance(float64(x), float64(y), centerX, centerY)
+			distance := plane.Distance(float64(x), float64(y), centerX, centerY)
 
 			if distance <= radius {
-				idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: x, Y: y})
+				idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: x, Y: y})
 				planData.Tiles[idx] = planData.GetTile(f.Tiles.Floor)
 			}
 		}
@@ -94,7 +94,7 @@ func (f ForestTrees) PlanMeta(planData *MetaPlan) error {
 
 	for x := 1; x < width-1; x++ {
 		for y := 1; y < height-1; y++ {
-			idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
+			idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
 
 			if planData.Tiles[idx].Passable != nil {
 				// 空き地の近くでは木の密度を下げる
@@ -126,7 +126,7 @@ func (f ForestTrees) calculateTreeDensity(planData *MetaPlan, x, y int) float64 
 		centerX := float64(clearing.Min.X+clearing.Max.X) / 2.0
 		centerY := float64(clearing.Min.Y+clearing.Max.Y) / 2.0
 
-		distance := geometry.Distance(float64(x), float64(y), centerX, centerY)
+		distance := plane.Distance(float64(x), float64(y), centerX, centerY)
 
 		if distance < minDistanceToClearing {
 			minDistanceToClearing = distance
@@ -155,7 +155,7 @@ func (f ForestTrees) placeLargeTree(planData *MetaPlan, centerX, centerY int) {
 			x, y := centerX+dx, centerY+dy
 
 			if x >= 0 && x < width && y >= 0 && y < height {
-				idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
+				idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
 
 				if planData.Tiles[idx].Passable != nil && planData.RNG.Float64() < 0.7 {
 					planData.Tiles[idx] = planData.GetTile(f.Tiles.Wall)
@@ -210,7 +210,7 @@ func (f ForestPaths) createGuaranteedVerticalPath(planData *MetaPlan, width, hei
 		for dx := -1; dx <= 1; dx++ {
 			x := pathX + dx
 			if x >= 0 && x < width {
-				idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
+				idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
 				planData.Tiles[idx] = planData.GetTile(f.Row.Tile)
 			}
 		}
@@ -234,7 +234,7 @@ func (f ForestPaths) shouldCreatePath(planData *MetaPlan, room1, room2 gc.Rect) 
 	center2X := float64(room2.Min.X+room2.Max.X) / 2.0
 	center2Y := float64(room2.Min.Y+room2.Max.Y) / 2.0
 
-	distance := geometry.Distance(center1X, center1Y, center2X, center2Y)
+	distance := plane.Distance(center1X, center1Y, center2X, center2Y)
 
 	// 近い空き地ほど繋がりやすい
 	if distance < 15 {
@@ -277,7 +277,7 @@ func (f ForestPaths) createNaturalPath(planData *MetaPlan, room1, room2 gc.Rect)
 			for dy := -1; dy <= 1; dy++ {
 				nx, ny := x+dx, y+dy
 				if nx >= 0 && nx < width && ny >= 0 && ny < height {
-					idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(nx), Y: consts.Tile(ny)})
+					idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(nx), Y: consts.Tile(ny)})
 
 					// 70%の確率で通路を作成（自然な感じに）
 					if planData.RNG.Float64() < 0.7 {
@@ -318,9 +318,9 @@ func (f ForestWildlife) PlanMeta(planData *MetaPlan) error {
 				nx, ny := x+dx, y+dy
 				// 上端・下端行には描画しない（ForestPathsで保証した接続性を壊さないため）
 				if nx >= 0 && nx < width && ny > 0 && ny < height-1 {
-					distance := geometry.Distance(float64(nx), float64(ny), float64(x), float64(y))
+					distance := plane.Distance(float64(nx), float64(ny), float64(x), float64(y))
 					if distance <= float64(radius) {
-						idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(nx), Y: consts.Tile(ny)})
+						idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(nx), Y: consts.Tile(ny)})
 						planData.Tiles[idx] = planData.GetTile(f.Tiles.Floor)
 					}
 				}

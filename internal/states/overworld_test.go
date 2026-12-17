@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
 	gs "github.com/kijimaD/ruins/internal/systems"
@@ -134,7 +135,7 @@ func TestOverworldState_オーバーレイ往復でフィールドエンティ�
 
 	// フィールド上に敵を1体置く
 	const enemyX, enemyY consts.Tile = 20, 12
-	enemy := world.Components.GridElement.NewEntity(&gc.GridElement{Coord: consts.Coord[consts.Tile]{X: enemyX, Y: enemyY}})
+	enemy := world.Components.GridElement.NewEntity(&gc.GridElement{Coord: plane.Coord[consts.Tile]{X: enemyX, Y: enemyY}})
 	world.Components.SoloAI.Add(enemy, &gc.SoloAI{})
 	world.Components.FactionEnemy.Add(enemy, &gc.FactionEnemy{})
 

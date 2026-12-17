@@ -5,7 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 )
 
 // LineCorridorPlanner は直線廊下を生成するビルダー。
@@ -34,7 +34,7 @@ func (b LineCorridorPlanner) BuildCorridors(planData *MetaPlan) {
 			isExist := connected[j]
 			if i != j && !isExist {
 				oCenterX, oCenterY := otherRoom.Center()
-				distance := geometry.Distance(float64(centerX), float64(centerY), float64(oCenterX), float64(oCenterY))
+				distance := plane.Distance(float64(centerX), float64(centerY), float64(oCenterX), float64(oCenterY))
 				roomDistances[j] = float64(distance)
 			}
 		}
@@ -51,22 +51,22 @@ func (b LineCorridorPlanner) BuildCorridors(planData *MetaPlan) {
 			destCenterX, destCenterY := planData.Rooms[closestIdx].Center()
 
 			// 中心線のL字型廊下を生成する
-			centerStart := consts.Coord[consts.Tile]{X: centerX, Y: centerY}
-			centerEnd := consts.Coord[consts.Tile]{X: destCenterX, Y: destCenterY}
+			centerStart := plane.Coord[consts.Tile]{X: centerX, Y: centerY}
+			centerEnd := plane.Coord[consts.Tile]{X: destCenterX, Y: destCenterY}
 			centerPoints := createLShapedCorridor(centerStart, centerEnd)
 
 			// サイドのL字型廊下を生成する
 			// 偶数幅は中心線より正の側へ1マス多く広げる
 			lo := -(b.Width - 1) / 2
 			hi := lo + b.Width - 1
-			var sidePoints []consts.Coord[consts.Tile]
+			var sidePoints []plane.Coord[consts.Tile]
 			for offsetX := lo; offsetX <= hi; offsetX++ {
 				for offsetY := lo; offsetY <= hi; offsetY++ {
 					if offsetX == 0 && offsetY == 0 {
 						continue
 					}
-					start := consts.Coord[consts.Tile]{X: centerX + consts.Tile(offsetX), Y: centerY + consts.Tile(offsetY)}
-					end := consts.Coord[consts.Tile]{X: destCenterX + consts.Tile(offsetX), Y: destCenterY + consts.Tile(offsetY)}
+					start := plane.Coord[consts.Tile]{X: centerX + consts.Tile(offsetX), Y: centerY + consts.Tile(offsetY)}
+					end := plane.Coord[consts.Tile]{X: destCenterX + consts.Tile(offsetX), Y: destCenterY + consts.Tile(offsetY)}
 					sidePoints = append(sidePoints, createLShapedCorridor(start, end)...)
 				}
 			}
@@ -117,8 +117,8 @@ func isAdjacentToRoom(rooms []gc.Rect, x, y int) bool {
 }
 
 // createLShapedCorridor は横と縦のみのL字型廊下を生成する
-func createLShapedCorridor(start, end consts.Coord[consts.Tile]) []consts.Coord[consts.Tile] {
-	var points []consts.Coord[consts.Tile]
+func createLShapedCorridor(start, end plane.Coord[consts.Tile]) []plane.Coord[consts.Tile] {
+	var points []plane.Coord[consts.Tile]
 
 	// 開始点から水平に移動
 	current := start

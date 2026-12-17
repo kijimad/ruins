@@ -2,6 +2,7 @@ package components
 
 import (
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -30,8 +31,8 @@ type SoloAI struct {
 	SubState              AIStateSubState
 	StartSubStateTurn     consts.Turn
 	DurationSubStateTurns consts.Turn
-	Origin                consts.Coord[consts.Tile] // パトロール原点のタイル座標
-	PatrolDir             consts.Coord[consts.Tile] // パトロール方向。各成分は -1/0/1
+	Origin                plane.Coord[consts.Tile] // パトロール原点のタイル座標
+	PatrolDir             plane.Coord[consts.Tile] // パトロール方向。各成分は -1/0/1
 	TargetEntity          *ecs.Entity
 }
 

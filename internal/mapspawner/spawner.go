@@ -6,6 +6,8 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -122,12 +124,12 @@ func spawnNPCs(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY co
 
 		x, y := int(npc.X)+int(offsetX), int(npc.Y)+int(offsetY)
 		if member.FactionType != nil && *member.FactionType == rawschema.FactionNeutral {
-			_, err := lifecycle.SpawnNeutralNPC(world, consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}, npc.Name)
+			_, err := lifecycle.SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}, npc.Name)
 			if err != nil {
 				return fmt.Errorf("failed to spawn neutral NPC (%d, %d): %w", x, y, err)
 			}
 		} else {
-			_, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}, npc.Name)
+			_, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}, npc.Name)
 			if err != nil {
 				return fmt.Errorf("failed to spawn enemy NPC (%d, %d): %w", x, y, err)
 			}
@@ -179,7 +181,7 @@ func spawnProps(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY c
 			return fmt.Errorf("failed to spawn props (%d, %d): %w", prop.X, prop.Y, err)
 		}
 
-		if f, ok := poses[consts.Coord[consts.Tile]{X: prop.X, Y: prop.Y}]; ok && propRaw.SpriteRender.HasShape(rawschema.Facing) {
+		if f, ok := poses[plane.Coord[consts.Tile]{X: prop.X, Y: prop.Y}]; ok && propRaw.SpriteRender.HasShape(rawschema.Facing) {
 			world.Components.Pose.Add(propEntity, &f)
 		}
 
@@ -206,7 +208,7 @@ func spawnProps(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY c
 func spawnDoors(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY consts.Tile) error {
 	for _, door := range metaPlan.Doors {
 		tileX, tileY := door.X+offsetX, door.Y+offsetY
-		_, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: tileX, Y: tileY}, door.Orientation)
+		_, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: tileX, Y: tileY}, door.Orientation)
 		if err != nil {
 			return fmt.Errorf("failed to spawn door (%d, %d): %w", door.X, door.Y, err)
 		}
@@ -228,15 +230,15 @@ func spawnPortals(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY
 }
 
 // planPoses は計画の facing の置物ごとの置き方を返す
-func planPoses(metaPlan *mapplanner.MetaPlan) (map[consts.Coord[consts.Tile]]gc.Pose, error) {
-	facers := map[consts.Coord[consts.Tile]]bool{}
-	blockers := map[consts.Coord[consts.Tile]]bool{}
+func planPoses(metaPlan *mapplanner.MetaPlan) (map[plane.Coord[consts.Tile]]gc.Pose, error) {
+	facers := map[plane.Coord[consts.Tile]]bool{}
+	blockers := map[plane.Coord[consts.Tile]]bool{}
 	for _, prop := range metaPlan.Props {
 		propRaw, err := raw.GetProp(*metaPlan.RawMaster, prop.Name)
 		if err != nil {
 			return nil, fmt.Errorf("failed to get props (%s): %w", prop.Name, err)
 		}
-		c := consts.Coord[consts.Tile]{X: prop.X, Y: prop.Y}
+		c := plane.Coord[consts.Tile]{X: prop.X, Y: prop.Y}
 		isFacing := propRaw.SpriteRender.HasShape(rawschema.Facing)
 		if isFacing {
 			facers[c] = true
@@ -244,7 +246,7 @@ func planPoses(metaPlan *mapplanner.MetaPlan) (map[consts.Coord[consts.Tile]]gc.
 		blockers[c] = blockers[c] || isFacing || propRaw.Passable == nil
 	}
 	width, height := metaPlan.Level.TileWidth, metaPlan.Level.TileHeight
-	wall := func(c consts.Coord[consts.Tile]) bool {
+	wall := func(c plane.Coord[consts.Tile]) bool {
 		return c.X >= 0 && c.Y >= 0 && c.X < width && c.Y < height && metaPlan.Tiles[int(c.Y*width+c.X)].Passable == nil
 	}
 	return mapplanner.RowPoses(facers, blockers, wall), nil
@@ -277,9 +279,9 @@ func populateStorageLoot(world w.World, metaPlan *mapplanner.MetaPlan, storageEn
 	}
 
 	// ルート数はダイス表記で決める。省略時は1個
-	lootDice := consts.Dice{Base: 1, Sides: 1}
+	lootDice := random.Dice{Base: 1, Sides: 1}
 	if propRaw.Storage.LootCount != nil {
-		d, err := consts.ParseDice(*propRaw.Storage.LootCount)
+		d, err := random.ParseDice(*propRaw.Storage.LootCount)
 		if err != nil {
 			return fmt.Errorf("%w for container %q: %w", errInvalidLootCount, propRaw.Name, err)
 		}

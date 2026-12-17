@@ -7,7 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/logger"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -66,15 +66,15 @@ func runAPLoop(world w.World, entity ecs.Entity, planner Planner, log *logger.Lo
 }
 
 // eightDirections は隣接8方向の座標差分を定義する
-var eightDirections = []consts.Coord[consts.Tile]{
+var eightDirections = []plane.Coord[consts.Tile]{
 	{X: -1, Y: -1}, {X: 0, Y: -1}, {X: 1, Y: -1},
 	{X: -1, Y: 0}, {X: 1, Y: 0},
 	{X: -1, Y: 1}, {X: 0, Y: 1}, {X: 1, Y: 1},
 }
 
 // calculateMoveCandidates はターゲットに向かう移動候補を計算する
-func calculateMoveCandidates(delta consts.Coord[consts.Tile]) []consts.Coord[consts.Tile] {
-	var candidates []consts.Coord[consts.Tile]
+func calculateMoveCandidates(delta plane.Coord[consts.Tile]) []plane.Coord[consts.Tile] {
+	var candidates []plane.Coord[consts.Tile]
 	dx, dy := delta.X, delta.Y
 
 	switch {
@@ -87,38 +87,38 @@ func calculateMoveCandidates(delta consts.Coord[consts.Tile]) []consts.Coord[con
 		if dy < 0 {
 			moveY = -1
 		}
-		candidates = append(candidates, consts.Coord[consts.Tile]{X: moveX, Y: moveY})
+		candidates = append(candidates, plane.Coord[consts.Tile]{X: moveX, Y: moveY})
 
-		if geometry.Abs(dx) > geometry.Abs(dy) {
-			candidates = append(candidates, consts.Coord[consts.Tile]{X: moveX, Y: 0})
-			candidates = append(candidates, consts.Coord[consts.Tile]{X: 0, Y: moveY})
+		if plane.Abs(dx) > plane.Abs(dy) {
+			candidates = append(candidates, plane.Coord[consts.Tile]{X: moveX, Y: 0})
+			candidates = append(candidates, plane.Coord[consts.Tile]{X: 0, Y: moveY})
 		} else {
-			candidates = append(candidates, consts.Coord[consts.Tile]{X: 0, Y: moveY})
-			candidates = append(candidates, consts.Coord[consts.Tile]{X: moveX, Y: 0})
+			candidates = append(candidates, plane.Coord[consts.Tile]{X: 0, Y: moveY})
+			candidates = append(candidates, plane.Coord[consts.Tile]{X: moveX, Y: 0})
 		}
 	case dx != 0:
 		moveX := consts.Tile(1)
 		if dx < 0 {
 			moveX = -1
 		}
-		candidates = append(candidates, consts.Coord[consts.Tile]{X: moveX, Y: 0})
-		candidates = append(candidates, consts.Coord[consts.Tile]{X: 0, Y: 1})
-		candidates = append(candidates, consts.Coord[consts.Tile]{X: 0, Y: -1})
+		candidates = append(candidates, plane.Coord[consts.Tile]{X: moveX, Y: 0})
+		candidates = append(candidates, plane.Coord[consts.Tile]{X: 0, Y: 1})
+		candidates = append(candidates, plane.Coord[consts.Tile]{X: 0, Y: -1})
 	case dy != 0:
 		moveY := consts.Tile(1)
 		if dy < 0 {
 			moveY = -1
 		}
-		candidates = append(candidates, consts.Coord[consts.Tile]{X: 0, Y: moveY})
-		candidates = append(candidates, consts.Coord[consts.Tile]{X: 1, Y: 0})
-		candidates = append(candidates, consts.Coord[consts.Tile]{X: -1, Y: 0})
+		candidates = append(candidates, plane.Coord[consts.Tile]{X: 0, Y: moveY})
+		candidates = append(candidates, plane.Coord[consts.Tile]{X: 1, Y: 0})
+		candidates = append(candidates, plane.Coord[consts.Tile]{X: -1, Y: 0})
 	}
 
 	return candidates
 }
 
 // tryMoveCandidates は移動候補を順に試行し、最初に移動可能な方向へ移動するアクションを返す
-func tryMoveCandidates(world w.World, entity ecs.Entity, from *gc.GridElement, candidates []consts.Coord[consts.Tile]) (*gc.Activity, bool) {
+func tryMoveCandidates(world w.World, entity ecs.Entity, from *gc.GridElement, candidates []plane.Coord[consts.Tile]) (*gc.Activity, bool) {
 	fromPos := from.Coord
 	for _, c := range candidates {
 		dest := fromPos.Add(c)
@@ -130,7 +130,7 @@ func tryMoveCandidates(world w.World, entity ecs.Entity, from *gc.GridElement, c
 }
 
 // moveAction は指定座標への移動アクションを生成する
-func moveAction(dest consts.Coord[consts.Tile]) *gc.Activity {
+func moveAction(dest plane.Coord[consts.Tile]) *gc.Activity {
 	return activity.NewMoveActivity(gc.GridElement{Coord: dest})
 }
 
@@ -140,8 +140,8 @@ func waitAction() *gc.Activity {
 }
 
 // shuffledEightDirections は8方向をシャッフルして返す
-func shuffledEightDirections(rng *rand.Rand) []consts.Coord[consts.Tile] {
-	shuffled := make([]consts.Coord[consts.Tile], len(eightDirections))
+func shuffledEightDirections(rng *rand.Rand) []plane.Coord[consts.Tile] {
+	shuffled := make([]plane.Coord[consts.Tile], len(eightDirections))
 	copy(shuffled, eightDirections)
 	for i := len(shuffled) - 1; i > 0; i-- {
 		j := rng.IntN(i + 1)
@@ -152,5 +152,5 @@ func shuffledEightDirections(rng *rand.Rand) []consts.Coord[consts.Tile] {
 
 // isAdjacent は2つのタイルが隣接しているかを判定する
 func isAdjacent(a, b *gc.GridElement) bool {
-	return geometry.IsAdjacent(a.Coord, b.Coord)
+	return plane.IsAdjacent(a.Coord, b.Coord)
 }

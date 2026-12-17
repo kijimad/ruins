@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
@@ -20,7 +21,7 @@ func TestRoadCrossings_曲がり角は両方の帯の位置を持つ(t *testing.
 		span(orientHorizontal, 12, 10, 20),
 	}
 	got := roadCrossings(segs, 10)
-	at := func(x, y consts.Tile) streetCross { return got[consts.Coord[consts.Tile]{X: x, Y: y}] }
+	at := func(x, y consts.Tile) streetCross { return got[plane.Coord[consts.Tile]{X: x, Y: y}] }
 
 	assert.Equal(t, map[string]streetCross{
 		"南北の帯の西の端":     {acrossEW: -1, acrossNS: 0},
@@ -46,12 +47,12 @@ func TestRoadFeature_狭い道は広い道の車道を残し歩道を抜けて�
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	const cols consts.Chunk = 15
 	var seed uint64
-	var c consts.Coord[consts.Chunk]
+	var c plane.Coord[consts.Chunk]
 	found := false
 	for s := uint64(0); s < 50 && !found; s++ {
 		for y := consts.Chunk(-40); y <= 0 && !found; y++ {
 			for x := range cols {
-				ports, ok := roadAt(raws, s, consts.Coord[consts.Chunk]{X: x, Y: y}, cols, 0)
+				ports, ok := roadAt(raws, s, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, 0)
 				if !ok {
 					continue
 				}
@@ -60,7 +61,7 @@ func TestRoadFeature_狭い道は広い道の車道を残し歩道を抜けて�
 					roads[p.road] = true
 				}
 				if len(roads) >= 2 {
-					seed, c, found = s, consts.Coord[consts.Chunk]{X: x, Y: y}, true
+					seed, c, found = s, plane.Coord[consts.Chunk]{X: x, Y: y}, true
 					break
 				}
 			}
@@ -78,11 +79,11 @@ func TestRoadFeature_狭い道は広い道の車道を残し歩道を抜けて�
 	require.Len(t, classed, 2)
 	wide, narrow := classed[0], classed[1]
 	require.Greater(t, wide.spec.width, narrow.spec.width, "前提: 広い道が先に並ぶ")
-	lo := consts.Coord[consts.Tile]{X: c.X.Tiles(g.chunkW), Y: c.Y.Tiles(g.chunkH)}
+	lo := plane.Coord[consts.Tile]{X: c.X.Tiles(g.chunkW), Y: c.Y.Tiles(g.chunkH)}
 	narrowBand := roadCrossings(narrow.segs, narrow.spec.width)
 	edgeTiles := map[string]bool{wide.spec.tiles.sidewalk: true, wide.spec.tiles.verge: true}
 	tiles := g.tiles.get()
-	want, got := map[consts.Coord[consts.Tile]]string{}, map[consts.Coord[consts.Tile]]string{}
+	want, got := map[plane.Coord[consts.Tile]]string{}, map[plane.Coord[consts.Tile]]string{}
 	opened := 0
 	for p, cross := range roadCrossings(wide.segs, wide.spec.width) {
 		local := p.Sub(lo)
@@ -106,11 +107,11 @@ func TestRoadCrossings_チャンクの縁にかかる交わりは出入り口の
 	t.Parallel()
 
 	const side consts.Tile = 30
-	c := consts.Coord[consts.Chunk]{}
+	c := plane.Coord[consts.Chunk]{}
 	s := streetTiles{street: "asphalt", sidewalk: "sidewalk", sidewalkW: 2}
 	edge := func(ports []lanedPort) string {
 		segs := roadChunkSegs(c, ports, roadHub(ports, side, side), 10, side, side)
-		return crossTerrain(roadCrossings(segs, 10)[consts.Coord[consts.Tile]{X: 0, Y: side / 2}], 10, s)
+		return crossTerrain(roadCrossings(segs, 10)[plane.Coord[consts.Tile]{X: 0, Y: side / 2}], 10, s)
 	}
 	assert.Equal(t, map[string]string{
 		"西の出入り口がある": "asphalt",

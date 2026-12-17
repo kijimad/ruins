@@ -7,6 +7,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -107,9 +108,9 @@ func TestHasStock_在庫を持つmemberだけが店を開く(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	merchant, err := lifecycle.SpawnNeutralNPC(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "merchant")
+	merchant, err := lifecycle.SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "merchant")
 	require.NoError(t, err)
-	soldier, err := lifecycle.SpawnNeutralNPC(world, consts.Coord[consts.Tile]{X: 2, Y: 1}, "old_soldier")
+	soldier, err := lifecycle.SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: 2, Y: 1}, "old_soldier")
 	require.NoError(t, err)
 
 	assert.Equal(t, []bool{true, false}, []bool{hasStock(world, merchant), hasStock(world, soldier)})

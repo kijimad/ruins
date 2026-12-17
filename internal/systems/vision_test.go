@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 
@@ -20,7 +21,7 @@ func TestComputeTileRenderMap(t *testing.T) {
 	t.Run("視界内タイルはTileRenderVisibleになる", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		grid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}}
+		grid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}}
 		query.GetVisionState(world).VisibleTiles = map[gc.GridElement]bool{grid: true}
 		query.GetCurrentStageField(world).ExploredTiles[grid] = true
 
@@ -33,7 +34,7 @@ func TestComputeTileRenderMap(t *testing.T) {
 	t.Run("記憶済みだが見えないタイルはTileRenderRememberedになる", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		grid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 3}}
+		grid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}}
 		query.GetVisionState(world).VisibleTiles = map[gc.GridElement]bool{}
 		query.GetCurrentStageField(world).ExploredTiles[grid] = true
 
@@ -46,7 +47,7 @@ func TestComputeTileRenderMap(t *testing.T) {
 	t.Run("未探索かつ不可視のタイルはマップに含まれない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		grid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}
+		grid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}}
 		query.GetVisionState(world).VisibleTiles = map[gc.GridElement]bool{}
 
 		result := computeTileRenderMap(world, nil)
@@ -57,7 +58,7 @@ func TestComputeTileRenderMap(t *testing.T) {
 	t.Run("光源があるタイルは光源色が設定される", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		grid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}}
+		grid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}}
 		query.GetVisionState(world).VisibleTiles = map[gc.GridElement]bool{grid: true}
 
 		lights := map[gc.GridElement]gc.LightInfo{
@@ -82,7 +83,7 @@ func TestComputeTileRenderMap_視界と記憶で暗さの値が変わる(t *test
 	t.Run("視界内タイルにはDarknessVisibleが設定される", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		grid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}}
+		grid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}}
 		query.GetVisionState(world).VisibleTiles = map[gc.GridElement]bool{grid: true}
 
 		result := computeTileRenderMap(world, nil)
@@ -95,7 +96,7 @@ func TestComputeTileRenderMap_視界と記憶で暗さの値が変わる(t *test
 	t.Run("記憶済みタイルにはDarknessRememberedが設定される", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		grid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 3}}
+		grid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}}
 		query.GetVisionState(world).VisibleTiles = map[gc.GridElement]bool{}
 		query.GetCurrentStageField(world).ExploredTiles[grid] = true
 
@@ -112,7 +113,7 @@ func TestComputeTileRenderMap_可視は記憶済みより優先される(t *test
 
 	// 可視タイルが記憶済みタイルより優先されることを保証する
 	world := testutil.InitTestWorld(t)
-	grid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}}
+	grid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}}
 	query.GetVisionState(world).VisibleTiles = map[gc.GridElement]bool{grid: true}
 	query.GetCurrentStageField(world).ExploredTiles[grid] = true
 
@@ -128,7 +129,7 @@ func TestComputeTileRenderMap_光源の暗さ境界で光源色の有無が変�
 	t.Run("光源Darkness=1.0では光源色が設定されない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		grid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}}
+		grid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}}
 		query.GetVisionState(world).VisibleTiles = map[gc.GridElement]bool{grid: true}
 
 		lights := map[gc.GridElement]gc.LightInfo{
@@ -149,7 +150,7 @@ func TestComputeTileRenderMap_光源の暗さ境界で光源色の有無が変�
 	t.Run("光源Darkness=0.99では光源色が設定される", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		grid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 7, Y: 7}}
+		grid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 7, Y: 7}}
 		query.GetVisionState(world).VisibleTiles = map[gc.GridElement]bool{grid: true}
 
 		lights := map[gc.GridElement]gc.LightInfo{
@@ -182,9 +183,9 @@ func TestComputeTileRenderMap_可視と記憶済みと未探索が混在する(t
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	visible := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}}
-	remembered := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 2, Y: 2}}
-	unknown := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 3}}
+	visible := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}}
+	remembered := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 2}}
+	unknown := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}}
 
 	query.GetVisionState(world).VisibleTiles = map[gc.GridElement]bool{visible: true}
 	query.GetCurrentStageField(world).ExploredTiles[visible] = true
@@ -204,8 +205,8 @@ func TestComputeTileRenderMap_マップ外座標も除外せず含める(t *test
 	// computeTileRenderMapは境界チェックを行わない。
 	// マップ外座標の除外はrenderDarkness側で行う
 	world := testutil.InitTestWorld(t)
-	insideGrid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}}
-	outsideGrid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 99, Y: 99}}
+	insideGrid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}}
+	outsideGrid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 99, Y: 99}}
 
 	query.GetVisionState(world).VisibleTiles = map[gc.GridElement]bool{
 		insideGrid:  true,
@@ -225,11 +226,11 @@ func TestIsInMapBounds_範囲内は真で範囲外と負座標は偽(t *testing.
 
 	level := gc.Level{TileWidth: 10, TileHeight: 5}
 
-	assert.True(t, isInMapBounds(gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}}, level))
-	assert.True(t, isInMapBounds(gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 9, Y: 4}}, level))
-	assert.False(t, isInMapBounds(gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 0}}, level))
-	assert.False(t, isInMapBounds(gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 5}}, level))
-	assert.False(t, isInMapBounds(gc.GridElement{Coord: consts.Coord[consts.Tile]{X: -1, Y: 0}}, level))
+	assert.True(t, isInMapBounds(gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}}, level))
+	assert.True(t, isInMapBounds(gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 9, Y: 4}}, level))
+	assert.False(t, isInMapBounds(gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 0}}, level))
+	assert.False(t, isInMapBounds(gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 5}}, level))
+	assert.False(t, isInMapBounds(gc.GridElement{Coord: plane.Coord[consts.Tile]{X: -1, Y: 0}}, level))
 }
 
 func TestBuildBlockViewIndex(t *testing.T) {
@@ -239,21 +240,21 @@ func TestBuildBlockViewIndex(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		wallGrid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 4}}
+		wallGrid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 4}}
 		wallEntity := world.ECS.NewEntity()
 		world.Components.GridElement.Add(wallEntity, &wallGrid)
 		world.Components.Tile.Add(wallEntity, &gc.Tile{})
 		world.Components.Passage.Add(wallEntity, &gc.Passage{})
 		world.Components.Visibility.Add(wallEntity, &gc.Visibility{})
 
-		shelfGrid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 4, Y: 4}}
+		shelfGrid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 4, Y: 4}}
 		shelfEntity := world.ECS.NewEntity()
 		world.Components.GridElement.Add(shelfEntity, &shelfGrid)
 		world.Components.Prop.Add(shelfEntity, &gc.Prop{})
 		world.Components.Passage.Add(shelfEntity, &gc.Passage{})
 		world.Components.Visibility.Add(shelfEntity, &gc.Visibility{})
 
-		floorGrid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 6}}
+		floorGrid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 6}}
 		floorEntity := world.ECS.NewEntity()
 		world.Components.GridElement.Add(floorEntity, &floorGrid)
 		world.Components.Tile.Add(floorEntity, &gc.Tile{})
@@ -262,7 +263,7 @@ func TestBuildBlockViewIndex(t *testing.T) {
 
 		// キャラクターは見通しの印を持たないが視界を遮らない
 		character := world.ECS.NewEntity()
-		world.Components.GridElement.Add(character, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 6, Y: 6}})
+		world.Components.GridElement.Add(character, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 6, Y: 6}})
 
 		index := buildBlockViewIndex(world)
 
@@ -286,10 +287,10 @@ func TestCalculateTileVisibility_チャンク境界をまたいで視線が通�
 	// 視界にはチャンク固有の境界ロジックが無く絶対座標で動くことを、境界座標 x=chunkW を跨ぐ
 	// 水平視線で固定する。遮蔽が無ければ向こう側が見え、境界上の壁で遮られる。
 	const chunkW consts.Tile = 30 // 東西チャンク境界の座標
-	playerTile := consts.Coord[consts.Tile]{X: chunkW - 2, Y: 10}
+	playerTile := plane.Coord[consts.Tile]{X: chunkW - 2, Y: 10}
 	playerPos := consts.TileCenterToWorld(playerTile)
 	radius := consts.WorldPixel(8 * int(consts.TileSize))
-	target := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: chunkW + 3, Y: 10}} // 隣チャンク側
+	target := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: chunkW + 3, Y: 10}} // 隣チャンク側
 
 	lookup := func(vis []TileVisibility, g gc.GridElement) (visible bool, found bool) {
 		for _, v := range vis {
@@ -311,7 +312,7 @@ func TestCalculateTileVisibility_チャンク境界をまたいで視線が通�
 	t.Run("境界上の壁で視線が遮られる", func(t *testing.T) {
 		t.Parallel()
 		blockIndex := map[gc.GridElement]bool{
-			{Coord: consts.Coord[consts.Tile]{X: chunkW, Y: 10}}: true, // 境界 x=chunkW 上の壁
+			{Coord: plane.Coord[consts.Tile]{X: chunkW, Y: 10}}: true, // 境界 x=chunkW 上の壁
 		}
 		vis := calculateTileVisibilityWithDistance(playerPos, radius, blockIndex)
 		visible, found := lookup(vis, target)
@@ -333,7 +334,7 @@ func TestBresenhamLineOfSight(t *testing.T) {
 	t.Run("途中に壁があれば見えない", func(t *testing.T) {
 		t.Parallel()
 		blockIndex := map[gc.GridElement]bool{
-			{Coord: consts.Coord[consts.Tile]{X: 2, Y: 2}}: true,
+			{Coord: plane.Coord[consts.Tile]{X: 2, Y: 2}}: true,
 		}
 
 		assert.False(t, bresenhamLineOfSight(0, 0, 5, 5, blockIndex))
@@ -343,7 +344,7 @@ func TestBresenhamLineOfSight(t *testing.T) {
 		t.Parallel()
 		// 通れて見通せない置物の上に立つと、起点のタイルが遮蔽物として登録される
 		blockIndex := map[gc.GridElement]bool{
-			{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}}: true,
+			{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}}: true,
 		}
 
 		assert.True(t, bresenhamLineOfSight(0, 0, 3, 1, blockIndex))
@@ -354,7 +355,7 @@ func TestBresenhamLineOfSight(t *testing.T) {
 		t.Parallel()
 		// ターゲット自体が壁でも到達判定が先なので見える
 		blockIndex := map[gc.GridElement]bool{
-			{Coord: consts.Coord[consts.Tile]{X: 3, Y: 3}}: true,
+			{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}}: true,
 		}
 
 		assert.True(t, bresenhamLineOfSight(0, 0, 3, 3, blockIndex))
@@ -378,7 +379,7 @@ func TestCalculateLightSourceDarkness_壁が光を遮る(t *testing.T) {
 	setup := func(t *testing.T) w.World {
 		t.Helper()
 		world := testutil.InitTestWorld(t)
-		lightGrid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}}
+		lightGrid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}}
 		lightEntity := world.ECS.NewEntity()
 		world.Components.GridElement.Add(lightEntity, &lightGrid)
 		world.Components.LightSource.Add(lightEntity, &gc.LightSource{
@@ -389,20 +390,20 @@ func TestCalculateLightSourceDarkness_壁が光を遮る(t *testing.T) {
 		return world
 	}
 	wall := map[gc.GridElement]bool{
-		{Coord: consts.Coord[consts.Tile]{X: 7, Y: 5}}: true,
+		{Coord: plane.Coord[consts.Tile]{X: 7, Y: 5}}: true,
 	}
 
 	t.Run("壁の手前のタイルは照らされる", func(t *testing.T) {
 		t.Parallel()
 		world := setup(t)
-		info := calculateLightSourceDarkness(collectLitLights(world), consts.Coord[int]{X: 6, Y: 5}, wall, 0.0, [3]float64{1, 1, 1})
+		info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 6, Y: 5}, wall, 0.0, [3]float64{1, 1, 1})
 		assert.Less(t, info.Darkness, 1.0, "手前のタイルは光が届き暗闇が解消される")
 	})
 
 	t.Run("壁の裏のタイルは照らされない", func(t *testing.T) {
 		t.Parallel()
 		world := setup(t)
-		info := calculateLightSourceDarkness(collectLitLights(world), consts.Coord[int]{X: 9, Y: 5}, wall, 0.0, [3]float64{1, 1, 1})
+		info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 9, Y: 5}, wall, 0.0, [3]float64{1, 1, 1})
 		assert.Equal(t, 1.0, info.Darkness, "壁の裏は光が遮られ完全に暗いまま")
 		// 光が寄与しないと RGB は 0 のまま。A は常に 255 が入るので RGB だけを見る。
 		// Darkness=1.0 なら描画側が色を無視するため、この色は実効に影響しない
@@ -413,7 +414,7 @@ func TestCalculateLightSourceDarkness_壁が光を遮る(t *testing.T) {
 		t.Parallel()
 		world := setup(t)
 		// 壁を除いた同座標で照らされることを示し、暗いのは距離でなく遮蔽が原因だと確定する
-		info := calculateLightSourceDarkness(collectLitLights(world), consts.Coord[int]{X: 9, Y: 5}, map[gc.GridElement]bool{}, 0.0, [3]float64{1, 1, 1})
+		info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 9, Y: 5}, map[gc.GridElement]bool{}, 0.0, [3]float64{1, 1, 1})
 		assert.Less(t, info.Darkness, 1.0, "壁が無ければ壁の裏と同じ位置でも照らされる")
 	})
 }
@@ -425,7 +426,7 @@ func TestCalculateLightSourceDarkness_明るさの合成(t *testing.T) {
 
 	noWall := map[gc.GridElement]bool{}
 	addLight := func(world w.World, x, y int) {
-		grid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}}
+		grid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}}
 		e := world.ECS.NewEntity()
 		world.Components.GridElement.Add(e, &grid)
 		world.Components.LightSource.Add(e, &gc.LightSource{
@@ -439,8 +440,8 @@ func TestCalculateLightSourceDarkness_明るさの合成(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		addLight(world, 5, 5)
-		near := calculateLightSourceDarkness(collectLitLights(world), consts.Coord[int]{X: 6, Y: 5}, noWall, 0.0, [3]float64{1, 1, 1})
-		far := calculateLightSourceDarkness(collectLitLights(world), consts.Coord[int]{X: 13, Y: 5}, noWall, 0.0, [3]float64{1, 1, 1})
+		near := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 6, Y: 5}, noWall, 0.0, [3]float64{1, 1, 1})
+		far := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 13, Y: 5}, noWall, 0.0, [3]float64{1, 1, 1})
 		assert.Less(t, near.Darkness, far.Darkness, "近いタイルの方が暗さが小さい")
 	})
 
@@ -449,12 +450,12 @@ func TestCalculateLightSourceDarkness_明るさの合成(t *testing.T) {
 		// プラトー外の距離8で、1灯と2灯を比べる。加算されるので2灯の方が暗さが小さい
 		one := testutil.InitTestWorld(t)
 		addLight(one, 5, 5)
-		darknessOne := calculateLightSourceDarkness(collectLitLights(one), consts.Coord[int]{X: 13, Y: 5}, noWall, 0.0, [3]float64{1, 1, 1}).Darkness
+		darknessOne := calculateLightSourceDarkness(collectLitLights(one), plane.Coord[int]{X: 13, Y: 5}, noWall, 0.0, [3]float64{1, 1, 1}).Darkness
 
 		two := testutil.InitTestWorld(t)
 		addLight(two, 5, 5)
 		addLight(two, 21, 5)
-		darknessTwo := calculateLightSourceDarkness(collectLitLights(two), consts.Coord[int]{X: 13, Y: 5}, noWall, 0.0, [3]float64{1, 1, 1}).Darkness
+		darknessTwo := calculateLightSourceDarkness(collectLitLights(two), plane.Coord[int]{X: 13, Y: 5}, noWall, 0.0, [3]float64{1, 1, 1}).Darkness
 
 		assert.Less(t, darknessTwo, darknessOne, "2灯に照らされると加算で明るくなる")
 	})
@@ -463,7 +464,7 @@ func TestCalculateLightSourceDarkness_明るさの合成(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		// 光源を置かない。暗さ = 1 - 環境光
-		info := calculateLightSourceDarkness(collectLitLights(world), consts.Coord[int]{X: 5, Y: 5}, noWall, 0.3, [3]float64{1, 1, 1})
+		info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 5, Y: 5}, noWall, 0.3, [3]float64{1, 1, 1})
 		assert.InDelta(t, 0.7, info.Darkness, 1e-9, "光が無ければ暗さは環境光で決まる")
 	})
 }
@@ -475,7 +476,7 @@ func TestCalculateLightSourceDarkness_明るい環境光では光源が何も足
 
 	noWall := map[gc.GridElement]bool{}
 	world := testutil.InitTestWorld(t)
-	grid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}}
+	grid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}}
 	e := world.ECS.NewEntity()
 	world.Components.GridElement.Add(e, &grid)
 	// 火を模した暖色の光源
@@ -487,8 +488,8 @@ func TestCalculateLightSourceDarkness_明るい環境光では光源が何も足
 
 	// 光源の中心タイルを、白い環境光の明暗2条件で見る
 	const brightAmbient = 0.9
-	bright := calculateLightSourceDarkness(collectLitLights(world), consts.Coord[int]{X: 5, Y: 5}, noWall, brightAmbient, [3]float64{1, 1, 1})
-	dark := calculateLightSourceDarkness(collectLitLights(world), consts.Coord[int]{X: 5, Y: 5}, noWall, 0.06, [3]float64{1, 1, 1})
+	bright := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 5, Y: 5}, noWall, brightAmbient, [3]float64{1, 1, 1})
+	dark := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 5, Y: 5}, noWall, 0.06, [3]float64{1, 1, 1})
 
 	// 明るい屋外では火は色も明るさも足さない。色は環境光色、暗さは環境光だけで決まる
 	assert.Equal(t, color.RGBA{R: 255, G: 255, B: 255, A: 255}, bright.Color, "火の色が乗らず環境光色のまま")
@@ -505,7 +506,7 @@ func TestCalculateLightSourceDarkness_抑制時は有彩の環境光色をその
 
 	noWall := map[gc.GridElement]bool{}
 	world := testutil.InitTestWorld(t)
-	grid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}}
+	grid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}}
 	e := world.ECS.NewEntity()
 	world.Components.GridElement.Add(e, &grid)
 	world.Components.LightSource.Add(e, &gc.LightSource{
@@ -516,15 +517,15 @@ func TestCalculateLightSourceDarkness_抑制時は有彩の環境光色をその
 
 	// 暖色の環境光。lightFadeHigh 以上の明るさなので火は寄与せず、環境光色がそのまま出る
 	warm := [3]float64{1.0, 0.72, 0.52}
-	info := calculateLightSourceDarkness(collectLitLights(world), consts.Coord[int]{X: 5, Y: 5}, noWall, 0.9, warm)
+	info := calculateLightSourceDarkness(collectLitLights(world), plane.Coord[int]{X: 5, Y: 5}, noWall, 0.9, warm)
 	assert.Equal(t, color.RGBA{R: 255, G: 183, B: 132, A: 255}, info.Color, "抑制時は白でなく環境光の暖色をそのまま返す")
 }
 
 func TestTileRenderAt(t *testing.T) {
 	t.Parallel()
 
-	present := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}}
-	absent := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 2, Y: 2}}
+	present := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}}
+	absent := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 2}}
 	visible := TileRenderVisible{Darkness: DarknessVisible}
 	m := map[gc.GridElement]TileRenderInfo{present: visible}
 
@@ -545,10 +546,10 @@ func TestCollectLitLights_点いた光源だけを集める(t *testing.T) {
 	for i, enabled := range []bool{true, false} {
 		e := world.ECS.NewEntity()
 		world.Components.LightSource.Add(e, &gc.LightSource{Radius: 4, Enabled: enabled})
-		world.Components.GridElement.Add(e, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(i), Y: 0}})
+		world.Components.GridElement.Add(e, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: consts.Tile(i), Y: 0}})
 	}
 
 	lights := collectLitLights(world)
 	require.Len(t, lights, 1)
-	assert.Equal(t, gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}}, lights[0].pos)
+	assert.Equal(t, gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}}, lights[0].pos)
 }

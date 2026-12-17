@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/job"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/mapplanner"
@@ -105,7 +106,7 @@ func (s remainsOverworldState) OnStart(world w.World) error {
 	}
 	pc := world.Components.GridElement.Get(player).Coord
 	for dx, id := range map[consts.Tile]string{-5: "wood_splinters", 5: "metal_fragments", 6: "stone_rubble"} {
-		if _, err := lifecycle.SpawnRemains(world, id, consts.Coord[consts.Tile]{X: pc.X + dx, Y: pc.Y}); err != nil {
+		if _, err := lifecycle.SpawnRemains(world, id, plane.Coord[consts.Tile]{X: pc.X + dx, Y: pc.Y}); err != nil {
 			return err
 		}
 	}
@@ -129,7 +130,7 @@ func (s indoorOverworldState) OnStart(world w.World) error {
 		return err
 	}
 	from := world.Components.GridElement.Get(player).Coord
-	var best consts.Coord[consts.Tile]
+	var best plane.Coord[consts.Tile]
 	bestDist := -1
 	q := query.ActiveFilter2[gc.GridElement, gc.TileEnvironment](world).Query()
 	for q.Next() {

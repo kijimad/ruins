@@ -8,6 +8,8 @@ import (
 	"sync"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -24,7 +26,7 @@ type district struct {
 type districtSite struct {
 	// kind は区域の種類の行。raw の表の要素を指すので、同じ raw から引いた当選どうしを == で比べられる
 	kind   *rawschema.District
-	anchor consts.Coord[consts.Chunk]
+	anchor plane.Coord[consts.Chunk]
 	w, h   consts.Chunk
 	// seed は区域の中の地区と施設を引く種
 	seed uint64
@@ -120,8 +122,8 @@ func (d district) slotIn(runSeed uint64, ry, cols consts.Chunk) districtSite {
 // はみ出さないので、チャンクを含む区域はそのチャンクの行が属する枠だけを見れば決まる。
 // 列は乱数で引く。幹線の脇へ寄せるのは siteFinder が行う
 func (d district) drawSlot(runSeed uint64, ry, cols consts.Chunk) districtSite {
-	rng := rand.New(rand.NewPCG(consts.Mix2D(runSeed^d.salt, ry, 0), 0))
-	i, ok := consts.Pick(rng, d.row.Sizes, func(s rawschema.DistrictSize) float64 { return float64(s.Weight) })
+	rng := rand.New(rand.NewPCG(random.Mix2D(runSeed^d.salt, ry, 0), 0))
+	i, ok := random.Pick(rng, d.row.Sizes, func(s rawschema.DistrictSize) float64 { return float64(s.Weight) })
 	if !ok {
 		// 大きさの候補が1つ以上あり重みが1以上であることを raw のスキーマが保証する
 		panic("district has no size: " + d.row.Id)
@@ -130,7 +132,7 @@ func (d district) drawSlot(runSeed uint64, ry, cols consts.Chunk) districtSite {
 	// 全幅に詰めた区域は帯を東西に塞ぎ、道の網が切れる。区域の幅が地上の列数より狭いことはテストで確かめている
 	w := min(consts.Chunk(size.W), cols)
 	h := consts.Chunk(size.H)
-	anchor := consts.Coord[consts.Chunk]{
+	anchor := plane.Coord[consts.Chunk]{
 		X: consts.Chunk(rng.IntN(int(cols-w) + 1)),
 		Y: ry*consts.Chunk(d.row.Spacing) + consts.Chunk(rng.IntN(d.row.Spacing-d.row.Separation-size.H+1)),
 	}
@@ -140,7 +142,7 @@ func (d district) drawSlot(runSeed uint64, ry, cols consts.Chunk) districtSite {
 		w:      w,
 		h:      h,
 		// 区域の中の施設を引く種は、幹線の脇へ寄せる前の列から作る。寄せても区域の中の並びは変わらない
-		seed:    consts.Mix2D(runSeed^d.salt, anchor.X, anchor.Y),
+		seed:    random.Mix2D(runSeed^d.salt, anchor.X, anchor.Y),
 		salt:    d.salt,
 		runSeed: runSeed,
 		cols:    cols,
@@ -214,7 +216,7 @@ func (q siteFinder) place(i int, base districtSite) districtSite {
 	rows := []consts.Chunk{base.anchor.Y}
 	if base.kind.Shore != nil && *base.kind.Shore {
 		spacing := consts.Chunk(base.kind.Spacing)
-		top := consts.FloorDiv(base.anchor.Y, spacing) * spacing
+		top := plane.FloorDiv(base.anchor.Y, spacing) * spacing
 		rows = rows[:0]
 		for y := top; y+base.h <= top+spacing-consts.Chunk(base.kind.Separation); y++ {
 			rows = append(rows, y)
@@ -276,7 +278,7 @@ func (q siteFinder) columnsBeside(r districtSite) ([]consts.Chunk, bool) {
 // 全て湖のチャンクであることを求め、北の門を持たない
 func (q siteFinder) fitsTerrain(r districtSite) bool {
 	lake := func(x, y consts.Chunk) bool {
-		return isLake(q.raws, q.runSeed, consts.Coord[consts.Chunk]{X: x, Y: y}, q.cols, q.spawnRow)
+		return isLake(q.raws, q.runSeed, plane.Coord[consts.Chunk]{X: x, Y: y}, q.cols, q.spawnRow)
 	}
 	shore := r.kind.Shore != nil && *r.kind.Shore
 	for x := r.anchor.X; x < r.anchor.X+r.w; x++ {
@@ -302,8 +304,8 @@ func abs(v consts.Chunk) consts.Chunk {
 }
 
 // siteAt は種類 i の、c の行が属する枠の区域を返す。区域が c を含まなければ ok=false
-func (q siteFinder) siteAt(i int, c consts.Coord[consts.Chunk]) (districtSite, bool) {
-	r := q.site(i, consts.FloorDiv(c.Y, consts.Chunk(q.ds[i].row.Spacing)))
+func (q siteFinder) siteAt(i int, c plane.Coord[consts.Chunk]) (districtSite, bool) {
+	r := q.site(i, plane.FloorDiv(c.Y, consts.Chunk(q.ds[i].row.Spacing)))
 	return r, r.contains(c)
 }
 
@@ -311,7 +313,7 @@ func (q siteFinder) siteAt(i int, c consts.Coord[consts.Chunk]) (districtSite, b
 // 種類の違う区域が重なるか隙間なく接すれば、raw の行の順で先の種類を残し、後の種類の区域は
 // 丸ごと出さない。街路の途中に塀が刺さった半端な区域を作らず、区域の間に道が通る隙間を残すため。同じ理由で、開始の行
 // spawnRow から決まる開始チャンクに重なるか接する区域も丸ごと出さない
-func districtAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (districtSite, bool) {
+func districtAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (districtSite, bool) {
 	q := newSiteFinder(raws, runSeed, cols, spawnRow)
 	for i := range q.ds {
 		r, ok := q.siteAt(i, c)
@@ -333,7 +335,7 @@ func (q siteFinder) shows(r districtSite, i int) bool {
 func (q siteFinder) nearAny(r districtSite, i int) bool {
 	for j := range i {
 		spacing := consts.Chunk(q.ds[j].row.Spacing)
-		for ry := consts.FloorDiv(r.anchor.Y-1, spacing); ry <= consts.FloorDiv(r.anchor.Y+r.h, spacing); ry++ {
+		for ry := plane.FloorDiv(r.anchor.Y-1, spacing); ry <= plane.FloorDiv(r.anchor.Y+r.h, spacing); ry++ {
 			if o := q.site(j, ry); o.appears(q.plan, q.runSeed, q.cols, q.spawnRow) && o.near(r) {
 				return true
 			}
@@ -376,7 +378,7 @@ func (d district) onceSite(plan query.RegionPlan, runSeed uint64, cols, spawnRow
 		}
 	}
 	y0 := spawnRow - query.MinDepthForDanger(lo)
-	ry := consts.FloorDiv(y0, consts.Chunk(d.row.Spacing))
+	ry := plane.FloorDiv(y0, consts.Chunk(d.row.Spacing))
 	if r := d.slotIn(runSeed, ry, cols); r.anchor.Y <= y0 {
 		return r, true
 	}
@@ -389,12 +391,12 @@ func (r districtSite) near(o districtSite) bool {
 }
 
 // contains は c が区域の中かを返す
-func (r districtSite) contains(c consts.Coord[consts.Chunk]) bool {
+func (r districtSite) contains(c plane.Coord[consts.Chunk]) bool {
 	return c.X >= r.anchor.X && c.X < r.anchor.X+r.w && c.Y >= r.anchor.Y && c.Y < r.anchor.Y+r.h
 }
 
 // local は c の区域の中の座標を返す
-func (r districtSite) local(c consts.Coord[consts.Chunk]) consts.Coord[consts.Chunk] {
+func (r districtSite) local(c plane.Coord[consts.Chunk]) plane.Coord[consts.Chunk] {
 	return c.Sub(r.anchor)
 }
 
@@ -412,7 +414,7 @@ func (r districtSite) span() consts.Chunk {
 }
 
 // distance は c から区域までのチェビシェフ距離。区域の中なら0
-func (r districtSite) distance(c consts.Coord[consts.Chunk]) consts.Chunk {
+func (r districtSite) distance(c plane.Coord[consts.Chunk]) consts.Chunk {
 	dx := max(r.anchor.X-c.X, 0, c.X-(r.anchor.X+r.w-1))
 	dy := max(r.anchor.Y-c.Y, 0, c.Y-(r.anchor.Y+r.h-1))
 	return max(dx, dy)

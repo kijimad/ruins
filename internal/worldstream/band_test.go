@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -76,36 +77,36 @@ func TestBand_ShiftNorth(t *testing.T) {
 	visState := query.GetVisionState(world)
 
 	// プレイヤーは北チャンクへ踏み込んでいる（localY=90）
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 30, Y: 90}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 30, Y: 90}, "ash")
 	require.NoError(t, err)
 	// 南端チャンク [200,300) の敵 → 破棄される
-	southEnemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 30, Y: 250}, "fireball")
+	southEnemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 30, Y: 250}, "fireball")
 	require.NoError(t, err)
 	// 北チャンク [0,100) の敵 → 残ってリベースされる
-	northEnemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 30, Y: 50}, "fireball")
+	northEnemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 30, Y: 50}, "fireball")
 	require.NoError(t, err)
 
 	// 探索済み: 中央(30,150)は生存→(30,250)へ、南寄り(30,250)は破棄ゾーンへ落ちて消える
 	field.ExploredTiles = map[gc.GridElement]bool{
-		{Coord: consts.Coord[consts.Tile]{X: 30, Y: 150}}: true,
-		{Coord: consts.Coord[consts.Tile]{X: 30, Y: 250}}: true,
+		{Coord: plane.Coord[consts.Tile]{X: 30, Y: 150}}: true,
+		{Coord: plane.Coord[consts.Tile]{X: 30, Y: 250}}: true,
 	}
 	// 視界も付け替え対象（チラつき防止のためクリアでなく平行移動する）
-	visState.VisibleTiles = map[gc.GridElement]bool{{Coord: consts.Coord[consts.Tile]{X: 30, Y: 150}}: true}
+	visState.VisibleTiles = map[gc.GridElement]bool{{Coord: plane.Coord[consts.Tile]{X: 30, Y: 150}}: true}
 	// 光源キャッシュもチラつき防止のため付け替え対象。値は問わずキーの追従だけ見る
-	visState.LightSourceCache = map[gc.GridElement]gc.LightInfo{{Coord: consts.Coord[consts.Tile]{X: 30, Y: 150}}: {Darkness: 0.5}}
+	visState.LightSourceCache = map[gc.GridElement]gc.LightInfo{{Coord: plane.Coord[consts.Tile]{X: 30, Y: 150}}: {Darkness: 0.5}}
 
 	b := worldstream.NewBand(60, 100, 1, 3)
 	require.True(t, b.ShouldShiftNorth(90), "前提: 北シフト条件を満たす")
 
-	var gotCoord consts.Coord[consts.Chunk]
+	var gotCoord plane.Coord[consts.Chunk]
 	var gotOffsetX, gotOffsetY consts.Tile
-	gen := func(c consts.Coord[consts.Chunk], offsetX, offsetY consts.Tile) error {
+	gen := func(c plane.Coord[consts.Chunk], offsetX, offsetY consts.Tile) error {
 		gotCoord = c
 		gotOffsetX = offsetX
 		gotOffsetY = offsetY
 		// 北端に新チャンクのタイルを1枚だけ置く（マーカー）
-		world.Components.GridElement.NewEntity(&gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: offsetY + 5}})
+		world.Components.GridElement.NewEntity(&gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: offsetY + 5}})
 		return nil
 	}
 
@@ -123,24 +124,24 @@ func TestBand_ShiftNorth(t *testing.T) {
 	assert.Equal(t, consts.Tile(150), world.Components.GridElement.Get(northEnemy).Y, "北敵もリベースされる")
 
 	// 生成呼び出し: 北端の絶対チャンク Y=-northIndex=-1, offsetY=0。1列帯なので X=0, offsetX=0
-	assert.Equal(t, consts.Coord[consts.Chunk]{X: 0, Y: -1}, gotCoord, "新チャンクの絶対座標")
+	assert.Equal(t, plane.Coord[consts.Chunk]{X: 0, Y: -1}, gotCoord, "新チャンクの絶対座標")
 	assert.Equal(t, consts.Tile(0), gotOffsetX, "1列帯の横オフセットは0")
 	assert.Equal(t, consts.Tile(0), gotOffsetY, "北スラブのオフセットは0")
 
 	// ExploredTiles 追従: (30,150)→(30,250) 生存、(30,250)→(30,350) は帯外で破棄
-	assert.True(t, field.ExploredTiles[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 30, Y: 250}}], "中央の探索済みは付け替わって残る")
-	assert.False(t, field.ExploredTiles[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 30, Y: 150}}], "元キーは残らない")
-	assert.NotContains(t, field.ExploredTiles, gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 30, Y: 350}}, "帯外へリベースされた探索済みはキーごと破棄される")
+	assert.True(t, field.ExploredTiles[gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 30, Y: 250}}], "中央の探索済みは付け替わって残る")
+	assert.False(t, field.ExploredTiles[gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 30, Y: 150}}], "元キーは残らない")
+	assert.NotContains(t, field.ExploredTiles, gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 30, Y: 350}}, "帯外へリベースされた探索済みはキーごと破棄される")
 	assert.Len(t, field.ExploredTiles, 1, "帯外に落ちた探索済みキーは捨てられる")
 
 	// 視界も付け替えられる（クリアでなく平行移動。シフトフレームの暗転＝チラつきを防ぐ）
-	assert.True(t, visState.VisibleTiles[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 30, Y: 250}}], "VisibleTiles も付け替わって残る")
-	assert.False(t, visState.VisibleTiles[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 30, Y: 150}}], "元キーは残らない")
+	assert.True(t, visState.VisibleTiles[gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 30, Y: 250}}], "VisibleTiles も付け替わって残る")
+	assert.False(t, visState.VisibleTiles[gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 30, Y: 150}}], "元キーは残らない")
 
 	// LightSourceCache も同じく付け替えられる。VisibleTiles と揃ってチラつきを防ぐ要のロジック
-	_, lightMoved := visState.LightSourceCache[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 30, Y: 250}}]
+	_, lightMoved := visState.LightSourceCache[gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 30, Y: 250}}]
 	assert.True(t, lightMoved, "LightSourceCache も付け替わって残る")
-	assert.NotContains(t, visState.LightSourceCache, gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 30, Y: 150}}, "元キーは残らない")
+	assert.NotContains(t, visState.LightSourceCache, gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 30, Y: 150}}, "元キーは残らない")
 
 	// 壁配置が帯ローカル座標に対して変わったので、視界の強制再計算を要求する。
 	// 立てないと VisionSystem のレイキャストキャッシュが旧壁配置の遮蔽結果を再利用し、幽霊影が出る
@@ -155,7 +156,7 @@ func TestBand_ShiftNorth_gen関数のエラーを伝播する(t *testing.T) {
 	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: 60, TileHeight: 300}))
 
 	errGen := errors.New("生成失敗")
-	gen := func(_ consts.Coord[consts.Chunk], _, _ consts.Tile) error {
+	gen := func(_ plane.Coord[consts.Chunk], _, _ consts.Tile) error {
 		return errGen
 	}
 
@@ -176,7 +177,7 @@ func TestBand_ShiftNorth_未束縛ステージでは座標マップ追従をス�
 	require.Nil(t, query.GetCurrentStageField(world), "前提: 切り替え後は現ステージのStageFieldが無い")
 
 	genCalled := false
-	gen := func(_ consts.Coord[consts.Chunk], _, _ consts.Tile) error {
+	gen := func(_ plane.Coord[consts.Chunk], _, _ consts.Tile) error {
 		genCalled = true
 		return nil
 	}

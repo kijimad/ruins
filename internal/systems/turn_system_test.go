@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -24,7 +25,7 @@ func TestTurnSystem_Update(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// ターン状態を設定
@@ -47,7 +48,7 @@ func TestTurnSystem_Update(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// 上限を超える待機を設定し、1フレームで焼き切らず持ち越すことを確かめる
@@ -84,7 +85,7 @@ func TestTurnSystem_Update(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// ターン状態を設定
@@ -108,7 +109,7 @@ func TestTurnSystem_Update(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// ダンジョンには必ずプレイヤーが居る
-		_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// ターン状態を設定
@@ -166,7 +167,7 @@ func TestDeadCleanupInDungeonFrame(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		turnBased := world.Components.TurnBased.Get(player)
@@ -177,7 +178,7 @@ func TestDeadCleanupInDungeonFrame(t *testing.T) {
 		turnState.Phase = gc.TurnPhasePlayer
 
 		// 敵を作成してDeadコンポーネントを付与（射撃で倒された状態を模擬）
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 8, Y: 8}, "moss_turtle")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 8, Y: 8}, "moss_turtle")
 		require.NoError(t, err)
 		world.Components.Dead.Add(enemy, &gc.Dead{})
 
@@ -194,7 +195,7 @@ func TestDeadCleanupInDungeonFrame(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		turnBased := world.Components.TurnBased.Get(player)
@@ -205,7 +206,7 @@ func TestDeadCleanupInDungeonFrame(t *testing.T) {
 		turnState.Phase = gc.TurnPhasePlayer
 
 		// 1回目の行動: 敵1を倒す
-		enemy1, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 8, Y: 8}, "moss_turtle")
+		enemy1, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 8, Y: 8}, "moss_turtle")
 		require.NoError(t, err)
 		world.Components.Dead.Add(enemy1, &gc.Dead{})
 
@@ -220,7 +221,7 @@ func TestDeadCleanupInDungeonFrame(t *testing.T) {
 			"APが残っているのでPlayerPhaseのまま")
 
 		// 2回目の行動: 敵2を倒す
-		enemy2, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 9, Y: 9}, "moss_turtle")
+		enemy2, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 9, Y: 9}, "moss_turtle")
 		require.NoError(t, err)
 		world.Components.Dead.Add(enemy2, &gc.Dead{})
 
@@ -244,7 +245,7 @@ func TestProcessTurnEnd(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		world.Updaters = make(map[string]w.Updater)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// APをマイナスに設定
@@ -309,7 +310,7 @@ func TestPlayerHasActivity(t *testing.T) {
 	t.Run("プレイヤーはいるがアクティビティ中でない場合はfalse", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		assert.False(t, playerHasActivity(world))
@@ -318,7 +319,7 @@ func TestPlayerHasActivity(t *testing.T) {
 	t.Run("プレイヤーがアクティビティ実行中ならtrue", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		require.NoError(t, query.SetActivity(world, player, &gc.Activity{BehaviorName: gc.BehaviorSleep, State: gc.ActivityStateRunning}))
 
@@ -328,7 +329,7 @@ func TestPlayerHasActivity(t *testing.T) {
 	t.Run("プレイヤーのアクティビティが完了済みならfalse", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		require.NoError(t, query.SetActivity(world, player, &gc.Activity{BehaviorName: gc.BehaviorSleep, State: gc.ActivityStateCompleted}))
 
@@ -353,7 +354,7 @@ func TestProcessPlayerContinuousActivity(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		result, err := processPlayerContinuousActivity(world)
@@ -366,7 +367,7 @@ func TestProcessPlayerContinuousActivity(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// 継続アクションを設定
@@ -409,7 +410,7 @@ func TestColdPlayerCanAct(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// プレイヤーを生成
-		playerEntity, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// TurnBasedコンポーネントの存在確認
@@ -431,7 +432,7 @@ func TestColdPlayerCanAct(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// プレイヤーを生成
-		playerEntity, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// 重度の低体温を設定
@@ -460,7 +461,7 @@ func TestColdPlayerCanAct(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// プレイヤーを生成
-		playerEntity, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// APをマイナスに設定
@@ -477,7 +478,7 @@ func TestColdPlayerCanAct(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// プレイヤーを生成
-		playerEntity, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// APを0に設定
@@ -494,7 +495,7 @@ func TestColdPlayerCanAct(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// プレイヤーを生成
-		playerEntity, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// 初期APを確認
@@ -516,7 +517,7 @@ func TestColdPlayerCanAct(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// プレイヤーを生成
-		playerEntity, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// 通常時のSpeedを計算
@@ -544,7 +545,7 @@ func TestColdPlayerCanAct(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// プレイヤーを生成
-		playerEntity, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// 重度の低体温を設定
@@ -604,7 +605,7 @@ func TestColdPlayerCanAct(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// プレイヤーを生成
-		playerEntity, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// 重度の低体温 + 飢餓
@@ -631,7 +632,7 @@ func TestColdPlayerCanAct(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// プレイヤーを生成
-		playerEntity, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// 重度の低体温を設定
@@ -667,7 +668,7 @@ func TestAIEntityActuallyMoves(t *testing.T) {
 	world.Updaters = make(map[string]w.Updater)
 
 	// プレイヤーを配置（AI処理で必要）
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	// AIエンティティを手動で作成（Driving状態で即座に移動するように設定）
@@ -675,7 +676,7 @@ func TestAIEntityActuallyMoves(t *testing.T) {
 	enemy := world.ECS.NewEntity()
 	world.Components.Name.Add(enemy, &gc.Name{Name: "テスト敵"})
 	world.Components.FactionEnemy.Add(enemy, &gc.FactionEnemy{})
-	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(enemyX), Y: consts.Tile(enemyY)}})
+	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: consts.Tile(enemyX), Y: consts.Tile(enemyY)}})
 	world.Components.SoloAI.Add(enemy, &gc.SoloAI{
 		CombatDefault:         rawschema.Attack,
 		CombatCurrent:         rawschema.Attack,
@@ -726,11 +727,11 @@ func TestSpawnedEnemyMoves(t *testing.T) {
 	// 苔亀のwander移動は80%待機の確率的挙動のため、シードを固定してflaky化を防ぐ
 	world.Resources.Config.RNG = rand.New(rand.NewPCG(1, 0))
 
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	// SpawnEnemyで実際の敵を生成
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 20, Y: 20}, "moss_turtle")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 20, Y: 20}, "moss_turtle")
 	require.NoError(t, err)
 
 	initialGrid := world.Components.GridElement.Get(enemy)
@@ -781,10 +782,10 @@ func TestFullTurnCycleWithAI(t *testing.T) {
 	// 苔亀のwander移動は80%待機の確率的挙動のため、シードを固定してflaky化を防ぐ
 	world.Resources.Config.RNG = rand.New(rand.NewPCG(1, 0))
 
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 20, Y: 20}, "moss_turtle")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 20, Y: 20}, "moss_turtle")
 	require.NoError(t, err)
 
 	// Waiting期間をスキップ
@@ -840,7 +841,7 @@ func TestPatrolMovement(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	world.Updaters = make(map[string]w.Updater)
 
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	// Patrol移動のAIエンティティを作成する。PatrolDirX=1で右に進む
@@ -848,7 +849,7 @@ func TestPatrolMovement(t *testing.T) {
 	enemy := world.ECS.NewEntity()
 	world.Components.Name.Add(enemy, &gc.Name{Name: "パトロール敵"})
 	world.Components.FactionEnemy.Add(enemy, &gc.FactionEnemy{})
-	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(enemyX), Y: consts.Tile(enemyY)}})
+	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: consts.Tile(enemyX), Y: consts.Tile(enemyY)}})
 	world.Components.SoloAI.Add(enemy, &gc.SoloAI{
 		CombatDefault:         rawschema.Attack,
 		CombatCurrent:         rawschema.Attack,
@@ -856,8 +857,8 @@ func TestPatrolMovement(t *testing.T) {
 		SubState:              gc.AIStateDriving,
 		StartSubStateTurn:     1,
 		DurationSubStateTurns: 100,
-		Origin:                consts.Coord[consts.Tile]{X: consts.Tile(enemyX), Y: consts.Tile(enemyY)},
-		PatrolDir:             consts.Coord[consts.Tile]{X: 1, Y: 0},
+		Origin:                plane.Coord[consts.Tile]{X: consts.Tile(enemyX), Y: consts.Tile(enemyY)},
+		PatrolDir:             plane.Coord[consts.Tile]{X: 1, Y: 0},
 		ViewDistance:          5,
 	})
 	world.Components.TurnBased.Add(enemy, &gc.TurnBased{
@@ -897,7 +898,7 @@ func TestTerritorialMovement(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	world.Updaters = make(map[string]w.Updater)
 
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	// Territorial移動のAIエンティティを作成する
@@ -905,7 +906,7 @@ func TestTerritorialMovement(t *testing.T) {
 	enemy := world.ECS.NewEntity()
 	world.Components.Name.Add(enemy, &gc.Name{Name: "縄張り敵"})
 	world.Components.FactionEnemy.Add(enemy, &gc.FactionEnemy{})
-	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(spawnX), Y: consts.Tile(spawnY)}})
+	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: consts.Tile(spawnX), Y: consts.Tile(spawnY)}})
 	world.Components.SoloAI.Add(enemy, &gc.SoloAI{
 		CombatDefault:         rawschema.Attack,
 		CombatCurrent:         rawschema.Attack,
@@ -913,7 +914,7 @@ func TestTerritorialMovement(t *testing.T) {
 		SubState:              gc.AIStateDriving,
 		StartSubStateTurn:     1,
 		DurationSubStateTurns: 100,
-		Origin:                consts.Coord[consts.Tile]{X: consts.Tile(spawnX), Y: consts.Tile(spawnY)},
+		Origin:                plane.Coord[consts.Tile]{X: consts.Tile(spawnX), Y: consts.Tile(spawnY)},
 		ViewDistance:          5,
 	})
 	world.Components.TurnBased.Add(enemy, &gc.TurnBased{

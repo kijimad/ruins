@@ -8,6 +8,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -29,7 +30,7 @@ func TestLoadWorld_地上に置いた置き物は読み込んで地上へ戻っ�
 	cube, ok := query.ActiveCube(world)
 	require.True(t, ok)
 	// 停めたキューブは読み込んだ後に帯を止め、置いた行が流れて消えないようにする
-	var placedAt consts.Coord[consts.Tile]
+	var placedAt plane.Coord[consts.Tile]
 	found := false
 	for _, c := range query.BodyTiles(world, cube) {
 		if !found && lifecycle.FacilityCellFree(world, cube, c) {

@@ -1,4 +1,4 @@
-package consts
+package random
 
 import (
 	"errors"

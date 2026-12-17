@@ -6,6 +6,7 @@ import (
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -24,14 +25,14 @@ func TestSerdeWholeWorldRoundtrip(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 
-	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 8, Y: 8}, "fireball")
+	_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 8, Y: 8}, "fireball")
 	require.NoError(t, err)
 	// 回復薬は平坦化された ProvidesHealing を持つ。serde 往復で保存されることを確認する
 	_, err = lifecycle.SpawnFieldItem(world, "healing_potion", 3, 3, 2)
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 4, Y: 4}, gc.DoorOrientationHorizontal)
+	_, err = lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnProp(world, "wooden_crate", 6, 6)
 	require.NoError(t, err)
@@ -93,7 +94,7 @@ func TestSerde_DungeonLocationPersists(t *testing.T) {
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	dungeonState := query.GetDungeon(world)
@@ -129,7 +130,7 @@ func TestSerde_StageBoundとSuspendedが往復する(t *testing.T) {
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	key := gc.NewDungeonStage("テスト遺跡", 2)
@@ -173,9 +174,9 @@ func TestSerde_SoloAITargetEntityRemaps(t *testing.T) {
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 8, Y: 8}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 8, Y: 8}, "fireball")
 	require.NoError(t, err)
 
 	// 敵のSoloAIがプレイヤーを標的にしている戦闘中状態を作る
@@ -215,7 +216,7 @@ func TestSerde_HandSelectionPersists(t *testing.T) {
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	query.GetHandSelection(world).Slot = gc.SlotHand4
 
@@ -234,7 +235,7 @@ func TestSerde_睡眠中にセーブしてもロード後は眠っていない(t
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	comp := activity.NewSleepActivity()
 	world.Components.Activity.Add(player, comp)
@@ -261,7 +262,7 @@ func TestSerde_GameTimePersists(t *testing.T) {
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	query.GetGameTime(world).TotalTurns = 1234
 
@@ -282,7 +283,7 @@ func TestSerde_Weatherが往復する(t *testing.T) {
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	weather := query.GetWeather(world)
 	weather.Current = gc.WeatherBlizzard
@@ -305,7 +306,7 @@ func TestSerde_Searchedが往復する(t *testing.T) {
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnProp(world, "wooden_crate", 3, 3)
 	require.NoError(t, err)
@@ -317,7 +318,7 @@ func TestSerde_Searchedが往復する(t *testing.T) {
 	newWorld := testutil.InitTestWorld(t)
 	require.NoError(t, manager.LoadWorld(newWorld, "searched"))
 
-	got := map[consts.Coord[consts.Tile]]bool{}
+	got := map[plane.Coord[consts.Tile]]bool{}
 	q := ecs.NewFilter2[gc.RawID, gc.GridElement](newWorld.ECS).Query()
 	for q.Next() {
 		e := q.Entity()
@@ -325,7 +326,7 @@ func TestSerde_Searchedが往復する(t *testing.T) {
 			got[newWorld.Components.GridElement.Get(e).Coord] = newWorld.Components.Searched.Has(e)
 		}
 	}
-	assert.Equal(t, map[consts.Coord[consts.Tile]]bool{{X: 3, Y: 3}: false, {X: 4, Y: 3}: true}, got)
+	assert.Equal(t, map[plane.Coord[consts.Tile]]bool{{X: 3, Y: 3}: false, {X: 4, Y: 3}: true}, got)
 }
 
 func TestSerde_PassageとVisibilityが往復する(t *testing.T) {
@@ -335,7 +336,7 @@ func TestSerde_PassageとVisibilityが往復する(t *testing.T) {
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	for i, id := range []string{"moving_stone", "fence", "bookshelf"} {
 		_, err = lifecycle.SpawnProp(world, id, consts.Tile(3+i), 3)
@@ -370,7 +371,7 @@ func TestSerde_EnemySpawnerが往復する(t *testing.T) {
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	query.GetGameTime(world).TotalTurns = gc.StartTurnAt(5, gc.TimeDawn)
 	spawner, err := lifecycle.SpawnProp(world, "enemy_spawner", 3, 3)
@@ -399,7 +400,7 @@ func TestSerde_Perishableが往復する(t *testing.T) {
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	query.GetGameTime(world).TotalTurns = 700
 	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
@@ -435,7 +436,7 @@ func TestSerde_不調と治療アイテムが往復する(t *testing.T) {
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	// 治療の質を持つ切り傷を付ける。TendQuality が保存経路を通るか確かめる
 	world.Components.HealthStatus.Get(player).Parts[gc.BodyPartArms].SetCondition(

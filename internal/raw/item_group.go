@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 
-	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
@@ -34,7 +34,7 @@ func SelectFromItemGroup(raws rawschema.Raws, id string, rng *rand.Rand) ([]Draw
 
 // drawGroup は重み比で1エントリを選び、その pack ぶんを返す。
 func drawGroup(entries []rawschema.ItemGroupEntry, rng *rand.Rand) ([]DrawnItem, error) {
-	i, ok := consts.Pick(rng, entries, func(e rawschema.ItemGroupEntry) float64 { return e.Weight })
+	i, ok := random.Pick(rng, entries, func(e rawschema.ItemGroupEntry) float64 { return e.Weight })
 	if !ok {
 		return nil, nil
 	}
@@ -65,7 +65,7 @@ func drawCollection(entries []rawschema.ItemCollectionEntry, rng *rand.Rand) ([]
 // rollPack は pack のダイス表記を振って個数を返す。pack は必須で、空表記や不正表記は ParseDice が弾く。
 // ロード時に Dice スカラーの @pattern が全 pack を検証するので、正常データでは実行時にエラーにならない。
 func rollPack(pack rawschema.Dice, rng *rand.Rand) (int, error) {
-	d, err := consts.ParseDice(pack)
+	d, err := random.ParseDice(pack)
 	if err != nil {
 		return 0, fmt.Errorf("%w %q: %w", errInvalidPackDice, pack, err)
 	}

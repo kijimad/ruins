@@ -7,6 +7,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
@@ -333,20 +334,20 @@ func TestExtractDebugOverlay(t *testing.T) {
 
 		camera := world.ECS.NewEntity()
 		world.Components.Camera.Add(camera, &gc.Camera{Scale: 1.0, Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist})
-		world.Components.GridElement.Add(camera, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(camera, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 
 		soloAI := world.ECS.NewEntity()
-		world.Components.GridElement.Add(soloAI, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 2, Y: 0}})
+		world.Components.GridElement.Add(soloAI, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 0}})
 		world.Components.SoloAI.Add(soloAI, &gc.SoloAI{SubState: gc.AIStateChasing, ViewDistance: 5})
 
 		enemy := world.ECS.NewEntity()
-		world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 1, Y: 0}})
+		world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 0}})
 		world.Components.HP.Add(enemy, &gc.HP{Current: 3, Max: 10})
 		world.Components.Name.Add(enemy, &gc.Name{Name: "敵"})
 
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
-		world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}})
+		world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
 		world.Components.HP.Add(player, &gc.HP{Current: 40, Max: 40})
 
 		data := extractDebugOverlay(world)
@@ -379,7 +380,7 @@ func TestExtractHUDData_全カテゴリのデータを集約する(t *testing.T)
 	world.Components.HP.Add(player, &gc.HP{Current: 10, Max: 10})
 	world.Components.WeightCapacity.Add(player, &gc.WeightCapacity{Current: 0, Max: 100})
 	world.Components.Wallet.Add(player, &gc.Wallet{Currency: 500})
-	world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}})
 
 	data := ExtractHUDData(world)
 
@@ -395,7 +396,7 @@ func newColdPlayer(t *testing.T) (w.World, ecs.Entity) {
 	t.Helper()
 	world := testutil.InitTestWorld(t)
 	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage("dead_forest", 1)
-	e, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	e, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	hs := world.Components.HealthStatus.Get(e)
 	hs.BodyTempOffset = -3.0
@@ -503,7 +504,7 @@ func TestTemperatureArrow_状態が無くても寒い環境なら早期警告を
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage("dead_forest", 1)
-	e, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	e, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	temp, err := query.AmbientTemperatureAt(world, 5, 5)
 	require.NoError(t, err)
@@ -589,7 +590,7 @@ func TestExtractCubeStatus_燃料ゲージは燃料ポイントの割合(t *test
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
+			cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
 			require.NoError(t, err)
 			world.Components.EnergyStore.Get(cube).Amount = gc.EnergyAmount(tt.current)
 

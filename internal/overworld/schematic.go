@@ -10,6 +10,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/colors"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
@@ -93,13 +94,13 @@ const (
 // chunkTypeAt は c の種別を返す純関数。全チャンクを漏れなく分類し、当たる地物が無ければ明示的に
 // 荒れ地を返す。優先度は墜落現場 > 市街地 > 道 > 集落 > 点在ランドマーク > 荒れ地。道と集落は計画区間の計画から引き、重ならない。
 // 地図も生成もこの分類を唯一の源にするので、地図の記号と実体が食い違わない。spawnRow は開始の行で、開始チャンクを決める
-func chunkTypeAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) chunkType {
+func chunkTypeAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) chunkType {
 	kind, _ := classifyChunk(raws, runSeed, c, cols, spawnRow)
 	return kind
 }
 
 // classifyChunk は c の種別と、市街地ならその区域を返す。区域を引き直さずに使いたい呼び出し側が使う
-func classifyChunk(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (chunkType, districtSite) {
+func classifyChunk(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (chunkType, districtSite) {
 	if c == spawnChunkOf(cols, spawnRow) {
 		return chunkCrashSite, districtSite{}
 	}
@@ -122,7 +123,7 @@ func classifyChunk(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Ch
 }
 
 // chunkPlace は1チャンクの種別を地図記号で返す純関数。
-func chunkPlace(raws rawschema.Raws, cat zoneCatalog, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) rune {
+func chunkPlace(raws rawschema.Raws, cat zoneCatalog, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) rune {
 	switch chunkTypeAt(raws, runSeed, c, cols, spawnRow) {
 	case chunkCrashSite:
 		if g, ok := glyphByID(raws, crashSiteAt(raws, runSeed, c).Id); ok {
@@ -158,7 +159,7 @@ func chunkPlace(raws rawschema.Raws, cat zoneCatalog, runSeed uint64, c consts.C
 }
 
 // terrainGlyphChunk は持ち主の行を持たないチャンク c の記号の種類を、下地の地形から返す
-func terrainGlyphChunk(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) rawschema.GlyphChunk {
+func terrainGlyphChunk(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) rawschema.GlyphChunk {
 	switch t, _ := shownTerrainAt(raws, runSeed, c, cols, spawnRow); t {
 	case terrainForest:
 		return rawschema.GlyphChunkForest

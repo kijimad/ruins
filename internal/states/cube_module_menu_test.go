@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -90,7 +91,7 @@ func TestApplyCubeModuleChoice_プレイヤー不在はエラー(t *testing.T) {
 func TestApplyCubeModuleChoice_バックパックから装着する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
@@ -111,7 +112,7 @@ func TestApplyCubeModuleChoice_バックパックから装着する(t *testing.T
 func TestApplyCubeModuleChoice_外してバックパックへ戻す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
@@ -131,7 +132,7 @@ func TestApplyCubeModuleChoice_外してバックパックへ戻す(t *testing.T
 func TestApplyCubeModuleChoice_スロットを外しても他は繰り上がらない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})

@@ -3,14 +3,14 @@ package components
 import (
 	"fmt"
 
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 
-	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
 // Pool は最大値と現在値を持つようなパラメータ
-type Pool[T consts.Numeric] struct {
+type Pool[T plane.Numeric] struct {
 	Max     T // 最大値
 	Current T // 現在値
 }

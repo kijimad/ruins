@@ -4,6 +4,7 @@ import (
 	"image/color"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
@@ -59,9 +60,9 @@ type MacroCell struct {
 
 // MacroView はマクロ地図の描画モデル。表示範囲内のチャンク格子と、マーカーの表示範囲ローカル座標を持つ。
 type MacroView struct {
-	Cells      [][]MacroCell                // [row][col] の種別文字格子
-	PlayerCell *consts.Coord[consts.Chunk]  // 表示範囲ローカル (列,行)。nil ならプレイヤーは表示範囲外か不在
-	CubeCells  []consts.Coord[consts.Chunk] // 表示範囲ローカルのキューブ位置。表示範囲内のものだけ
+	Cells      [][]MacroCell               // [row][col] の種別文字格子
+	PlayerCell *plane.Coord[consts.Chunk]  // 表示範囲ローカル (列,行)。nil ならプレイヤーは表示範囲外か不在
+	CubeCells  []plane.Coord[consts.Chunk] // 表示範囲ローカルのキューブ位置。表示範囲内のものだけ
 }
 
 // BuildMacroView は帯のプリミティブとプレイヤー・キューブのタイル座標から、指定表示範囲の描画モデルを組む。
@@ -76,10 +77,10 @@ func BuildMacroView(
 	northIndex, spawnRow consts.Chunk,
 	chunkW, chunkH consts.Tile,
 	area MacroRange,
-	playerTile consts.Coord[consts.Tile],
+	playerTile plane.Coord[consts.Tile],
 	hasPlayer bool,
-	cubeTiles []consts.Coord[consts.Tile],
-	discovered map[consts.Coord[consts.Chunk]]bool,
+	cubeTiles []plane.Coord[consts.Tile],
+	discovered map[plane.Coord[consts.Chunk]]bool,
 ) MacroView {
 	cols := max(area.Cols, 1)
 	rows := max(area.Rows, 1)
@@ -95,7 +96,7 @@ func BuildMacroView(
 	for cy := range rows {
 		cells[cy] = make([]MacroCell, cols)
 		for i := range cols {
-			c := consts.Coord[consts.Chunk]{X: area.OriginX + i, Y: area.OriginY + cy}
+			c := plane.Coord[consts.Chunk]{X: area.OriginX + i, Y: area.OriginY + cy}
 			glyph := chunkPlace(raws, cat, runSeed, c, cols, spawnRow)
 			col, hasCol := colorOf[glyph]
 			cells[cy][i] = MacroCell{
@@ -108,7 +109,7 @@ func BuildMacroView(
 		}
 	}
 
-	toCell := func(t consts.Coord[consts.Tile]) (consts.Coord[consts.Chunk], bool) {
+	toCell := func(t plane.Coord[consts.Tile]) (plane.Coord[consts.Chunk], bool) {
 		return macroCellOf(t, northIndex, chunkW, chunkH, area)
 	}
 
@@ -129,17 +130,17 @@ func BuildMacroView(
 }
 
 // macroCellOf は帯ローカルなタイル座標 t を、表示範囲 area のローカルのチャンクセルへ移す。表示範囲外なら false を返す
-func macroCellOf(t consts.Coord[consts.Tile], northIndex consts.Chunk, chunkW, chunkH consts.Tile, area MacroRange) (consts.Coord[consts.Chunk], bool) {
+func macroCellOf(t plane.Coord[consts.Tile], northIndex consts.Chunk, chunkW, chunkH consts.Tile, area MacroRange) (plane.Coord[consts.Chunk], bool) {
 	col := consts.Chunk(int(t.X)/int(chunkW)) - area.OriginX
 	row := consts.Chunk(int(t.Y)/int(chunkH)) - northIndex - area.OriginY
 	if col >= 0 && col < max(area.Cols, 1) && row >= 0 && row < max(area.Rows, 1) {
-		return consts.Coord[consts.Chunk]{X: col, Y: row}, true
+		return plane.Coord[consts.Chunk]{X: col, Y: row}, true
 	}
-	return consts.Coord[consts.Chunk]{}, false
+	return plane.Coord[consts.Chunk]{}, false
 }
 
 // MarkNests はスポナーのあるチャンクを巣の記号にして開放する。巣は帯ができた後に現れるので、位置から決める記号の格子には出ない
-func (v *MacroView) MarkNests(raws rawschema.Raws, northIndex consts.Chunk, chunkW, chunkH consts.Tile, area MacroRange, nestTiles []consts.Coord[consts.Tile]) {
+func (v *MacroView) MarkNests(raws rawschema.Raws, northIndex consts.Chunk, chunkW, chunkH consts.Tile, area MacroRange, nestTiles []plane.Coord[consts.Tile]) {
 	g, ok := glyphByID(raws, nestGlyphID)
 	if !ok {
 		return

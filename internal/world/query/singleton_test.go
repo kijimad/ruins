@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -178,7 +179,7 @@ func TestUpdateCharacterPositionInIndex_コンポーネントが無ければ何�
 
 	e := world.ECS.NewEntity()
 	assert.NotPanics(t, func() {
-		UpdateCharacterPositionInIndex(world, e, consts.Coord[consts.Tile]{X: 0, Y: 0}, consts.Coord[consts.Tile]{X: 1, Y: 0})
+		UpdateCharacterPositionInIndex(world, e, plane.Coord[consts.Tile]{X: 0, Y: 0}, plane.Coord[consts.Tile]{X: 1, Y: 0})
 	})
 }
 

@@ -8,6 +8,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/mapplanner"
@@ -186,7 +187,7 @@ func BenchmarkRemains(b *testing.B) {
 		require.NoError(b, err)
 		pc := world.Components.GridElement.Get(player).Coord
 		for i := range n {
-			c := consts.Coord[consts.Tile]{X: pc.X - 20 + consts.Tile(i%40), Y: pc.Y - 12 + consts.Tile(i/40)}
+			c := plane.Coord[consts.Tile]{X: pc.X - 20 + consts.Tile(i%40), Y: pc.Y - 12 + consts.Tile(i/40)}
 			_, err := lifecycle.SpawnRemains(world, "red_blood_stain", c)
 			require.NoError(b, err)
 		}

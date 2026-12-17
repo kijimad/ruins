@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -33,7 +34,7 @@ func composeBuilding(t *testing.T, raws rawschema.Raws, loader *maptemplate.Temp
 	}
 	for ly := range b.h {
 		for lx := range b.w {
-			c, _, err := planUrbanChunk(raws, loader, b, consts.Coord[consts.Chunk]{X: lx, Y: ly}, testChunkSide, testChunkSide, b.seed, nil, streetTiles{street: consts.TileNameRoad, verge: "grass_green"}, allStreetBands)
+			c, _, err := planUrbanChunk(raws, loader, b, plane.Coord[consts.Chunk]{X: lx, Y: ly}, testChunkSide, testChunkSide, b.seed, nil, streetTiles{street: consts.TileNameRoad, verge: "grass_green"}, allStreetBands)
 			require.NoError(t, err)
 			for y, row := range c {
 				copy(cells[int(ly)*side+y][int(lx)*side:], row)
@@ -122,7 +123,7 @@ func TestFacilityRooms_区画が要る辺の組の絵を持ち辺の種類どお
 			}
 			for ly := range b.h {
 				for lx := range b.w {
-					for _, edges := range possibleRoomEdges(b, consts.Coord[consts.Chunk]{X: lx, Y: ly}) {
+					for _, edges := range possibleRoomEdges(b, plane.Coord[consts.Chunk]{X: lx, Y: ly}) {
 						needed[edges] = true
 					}
 				}
@@ -172,7 +173,7 @@ func TestLotsOf_区域を同じ地区の中の区画で隙間なく埋める(t *
 	for _, d := range ds {
 		for seed := range uint64(40) {
 			r := d.slotIn(seed, 0, 7)
-			covered := map[consts.Coord[consts.Chunk]]int{}
+			covered := map[plane.Coord[consts.Chunk]]int{}
 			for _, b := range lotsOf(raws, cat, r, 0) {
 				if b.w*b.h > 1 {
 					big++
@@ -180,7 +181,7 @@ func TestLotsOf_区域を同じ地区の中の区画で隙間なく埋める(t *
 				z := r.zoneAt(b.anchor)
 				for dy := range b.h {
 					for dx := range b.w {
-						c := b.anchor.Add(consts.Coord[consts.Chunk]{X: dx, Y: dy})
+						c := b.anchor.Add(plane.Coord[consts.Chunk]{X: dx, Y: dy})
 						covered[c]++
 						assert.Equal(t, z, r.zoneAt(c), "区画は1つの地区に収まる")
 					}
@@ -189,7 +190,7 @@ func TestLotsOf_区域を同じ地区の中の区画で隙間なく埋める(t *
 			land := 0
 			for y := range r.h {
 				for x := range r.w {
-					if r.builds(consts.Coord[consts.Chunk]{X: x, Y: y}) {
+					if r.builds(plane.Coord[consts.Chunk]{X: x, Y: y}) {
 						land++
 					}
 				}
@@ -210,7 +211,7 @@ func TestBuildingLot_roomEdges_外周は壁で入口と迷路の扉を開ける(
 	doors := 0
 	for ly := range b.h {
 		for lx := range b.w {
-			l := consts.Coord[consts.Chunk]{X: lx, Y: ly}
+			l := plane.Coord[consts.Chunk]{X: lx, Y: ly}
 			e := b.roomEdges(l)
 			if lx == 0 {
 				assert.Equal(t, maptemplate.EdgeWall, e[3])
@@ -250,14 +251,14 @@ func TestBuildingLot_roomEdges_吹き抜けは外周が壁で内側の辺が全�
 		O = maptemplate.EdgeOpen
 	)
 	hall := buildingLot{w: 3, h: 2, interior: rawschema.FacilityInteriorHall, seed: 7}
-	got := map[consts.Coord[consts.Chunk]][4]maptemplate.EdgeKind{}
+	got := map[plane.Coord[consts.Chunk]][4]maptemplate.EdgeKind{}
 	for ly := range hall.h {
 		for lx := range hall.w {
-			l := consts.Coord[consts.Chunk]{X: lx, Y: ly}
+			l := plane.Coord[consts.Chunk]{X: lx, Y: ly}
 			got[l] = hall.roomEdges(l)
 		}
 	}
-	assert.Equal(t, map[consts.Coord[consts.Chunk]][4]maptemplate.EdgeKind{
+	assert.Equal(t, map[plane.Coord[consts.Chunk]][4]maptemplate.EdgeKind{
 		{X: 0, Y: 0}: {W, O, O, W},
 		{X: 1, Y: 0}: {D, O, O, O},
 		{X: 2, Y: 0}: {W, W, O, O},
@@ -354,13 +355,13 @@ func TestFacilities_2チャンク以上になりうる施設は部屋の絵を�
 // largestFittingFootprint は施設 fac の大きさの候補のうち、施設が建つ地区を囲む矩形に収まる一番大きい面積を返す
 func largestFittingFootprint(raws rawschema.Raws, r districtSite, fac string) consts.Chunk {
 	f, _ := raw.GetFacility(raws, fac)
-	minC, maxC := consts.Coord[consts.Chunk]{X: r.w, Y: r.h}, consts.Coord[consts.Chunk]{X: -1, Y: -1}
+	minC, maxC := plane.Coord[consts.Chunk]{X: r.w, Y: r.h}, plane.Coord[consts.Chunk]{X: -1, Y: -1}
 	for _, fz := range f.Zones {
 		for y := range r.h {
 			for x := range r.w {
-				if r.zoneAt(consts.Coord[consts.Chunk]{X: x, Y: y}) == fz.Zone {
-					minC = consts.Coord[consts.Chunk]{X: min(minC.X, x), Y: min(minC.Y, y)}
-					maxC = consts.Coord[consts.Chunk]{X: max(maxC.X, x), Y: max(maxC.Y, y)}
+				if r.zoneAt(plane.Coord[consts.Chunk]{X: x, Y: y}) == fz.Zone {
+					minC = plane.Coord[consts.Chunk]{X: min(minC.X, x), Y: min(minC.Y, y)}
+					maxC = plane.Coord[consts.Chunk]{X: max(maxC.X, x), Y: max(maxC.Y, y)}
 				}
 			}
 		}
@@ -381,8 +382,8 @@ func largestFittingFootprint(raws rawschema.Raws, r districtSite, fac string) co
 // possibleRoomEdges は区画 b の中の座標 l のチャンクが、seed によらず取りうる北・東・南・西の辺の組を全て返す。
 // 区画の外へ向く辺は壁で、北の辺の真ん中の列だけ入口の扉になる。内側の辺は吹き抜けなら吹き抜け、迷路なら壁か扉で、
 // 迷路は全域木なので全ての部屋が扉を1つ以上持つ
-func possibleRoomEdges(b buildingLot, l consts.Coord[consts.Chunk]) [][4]maptemplate.EdgeKind {
-	dirs := [4]consts.Coord[consts.Chunk]{{Y: -1}, {X: 1}, {Y: 1}, {X: -1}}
+func possibleRoomEdges(b buildingLot, l plane.Coord[consts.Chunk]) [][4]maptemplate.EdgeKind {
+	dirs := [4]plane.Coord[consts.Chunk]{{Y: -1}, {X: 1}, {Y: 1}, {X: -1}}
 	var choices [4][]maptemplate.EdgeKind
 	for i, d := range dirs {
 		n := l.Add(d)
@@ -477,7 +478,7 @@ func TestRoomChunkCells_区画の内側の中庭は歩道も中央線も持た�
 	s := int(urbanStreetW)
 	for ly := range b.h {
 		for lx := range b.w {
-			c, _, err := planUrbanChunk(raws, loader, b, consts.Coord[consts.Chunk]{X: lx, Y: ly}, testChunkSide, testChunkSide, b.seed, nil, streets, allStreetBands)
+			c, _, err := planUrbanChunk(raws, loader, b, plane.Coord[consts.Chunk]{X: lx, Y: ly}, testChunkSide, testChunkSide, b.seed, nil, streets, allStreetBands)
 			require.NoError(t, err)
 			for y, row := range c {
 				for x, cell := range row {
@@ -506,8 +507,8 @@ func TestRoomChunkCells_街路の無い区画の外周の隅は下地のまま�
 	loader, err := maptemplate.FacilityTemplates()
 	require.NoError(t, err)
 	b := buildingLot{facility: "lab_main", w: 3, h: 3, interior: rawschema.FacilityInteriorRooms, seed: 1}
-	got := map[consts.Coord[consts.Chunk]]map[string]bool{}
-	for _, l := range []consts.Coord[consts.Chunk]{{X: 1, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}} {
+	got := map[plane.Coord[consts.Chunk]]map[string]bool{}
+	for _, l := range []plane.Coord[consts.Chunk]{{X: 1, Y: 0}, {X: 0, Y: 1}, {X: 1, Y: 1}} {
 		c, _, err := planUrbanChunk(raws, loader, b, l, testChunkSide, testChunkSide, b.seed, nil, streetTiles{street: "asphalt"}, chunkStreetBands{})
 		require.NoError(t, err)
 		corner := map[string]bool{}
@@ -518,7 +519,7 @@ func TestRoomChunkCells_街路の無い区画の外周の隅は下地のまま�
 		}
 		got[l] = corner
 	}
-	assert.Equal(t, map[consts.Coord[consts.Chunk]]map[string]bool{
+	assert.Equal(t, map[plane.Coord[consts.Chunk]]map[string]bool{
 		{X: 1, Y: 0}: {maptemplate.GroundTerrain: true},
 		{X: 0, Y: 1}: {maptemplate.GroundTerrain: true},
 		{X: 1, Y: 1}: {"asphalt": true},

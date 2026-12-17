@@ -6,7 +6,7 @@ import (
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/logger"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -188,7 +188,7 @@ func (rp *soloPlanner) planChaseAction(world w.World, aiEntity, playerEntity ecs
 	dx := playerGrid.X - aiGrid.X
 	dy := playerGrid.Y - aiGrid.Y
 
-	candidates := calculateMoveCandidates(consts.Coord[consts.Tile]{X: dx, Y: dy})
+	candidates := calculateMoveCandidates(plane.Coord[consts.Tile]{X: dx, Y: dy})
 	if b, ok := tryMoveCandidates(world, aiEntity, aiGrid, candidates); ok {
 		return b
 	}
@@ -202,7 +202,7 @@ func (rp *soloPlanner) planFleeAction(world w.World, aiEntity, playerEntity ecs.
 	dx := aiGrid.X - playerGrid.X
 	dy := aiGrid.Y - playerGrid.Y
 
-	candidates := calculateMoveCandidates(consts.Coord[consts.Tile]{X: dx, Y: dy})
+	candidates := calculateMoveCandidates(plane.Coord[consts.Tile]{X: dx, Y: dy})
 	if b, ok := tryMoveCandidates(world, aiEntity, aiGrid, candidates); ok {
 		return b
 	}
@@ -260,7 +260,7 @@ func (rp *soloPlanner) planWallHugAction(world w.World, aiEntity ecs.Entity, aiG
 	si := query.GetSpatialIndex(world)
 
 	type scoredDir struct {
-		consts.Coord[consts.Tile]
+		plane.Coord[consts.Tile]
 		score int
 	}
 	var candidates []scoredDir
@@ -274,7 +274,7 @@ func (rp *soloPlanner) planWallHugAction(world w.World, aiEntity ecs.Entity, aiG
 		}
 
 		wallCount := 0
-		for _, adj := range []consts.Coord[consts.Tile]{{X: 0, Y: -1}, {X: 0, Y: 1}, {X: -1, Y: 0}, {X: 1, Y: 0}} {
+		for _, adj := range []plane.Coord[consts.Tile]{{X: 0, Y: -1}, {X: 0, Y: 1}, {X: -1, Y: 0}, {X: 1, Y: 0}} {
 			if si.IsBlocked(dest.Add(adj)) {
 				wallCount++
 			}
@@ -300,7 +300,7 @@ func (rp *soloPlanner) planWallHugAction(world w.World, aiEntity ecs.Entity, aiG
 	}
 	chosen := tied[rp.rng.IntN(len(tied))]
 
-	return moveAction(consts.Coord[consts.Tile]{X: from.X + chosen.X, Y: from.Y + chosen.Y})
+	return moveAction(plane.Coord[consts.Tile]{X: from.X + chosen.X, Y: from.Y + chosen.Y})
 }
 
 func (rp *soloPlanner) planSwarmAction(world w.World, aiEntity ecs.Entity, aiGrid *gc.GridElement) *gc.Activity {
@@ -315,7 +315,7 @@ func (rp *soloPlanner) planSwarmAction(world w.World, aiEntity ecs.Entity, aiGri
 	dx := nearestGrid.X - aiGrid.X
 	dy := nearestGrid.Y - aiGrid.Y
 
-	candidates := calculateMoveCandidates(consts.Coord[consts.Tile]{X: dx, Y: dy})
+	candidates := calculateMoveCandidates(plane.Coord[consts.Tile]{X: dx, Y: dy})
 	if b, ok := tryMoveCandidates(world, aiEntity, aiGrid, candidates); ok {
 		return b
 	}
@@ -345,7 +345,7 @@ func (rp *soloPlanner) planPatrolAction(world w.World, aiEntity ecs.Entity, solo
 // planTerritorialAction は縄張りの中を歩く。縄張りの外で相手を見失ったら、道を探して縄張りへ戻る
 func (rp *soloPlanner) planTerritorialAction(world w.World, aiEntity ecs.Entity, solo *gc.SoloAI, grid *gc.GridElement) *gc.Activity {
 	from := grid.Coord
-	if geometry.ChebyshevDistance(from, solo.Origin) > int(consts.TerritorialRadius) {
+	if plane.Chebyshev(from, solo.Origin) > int(consts.TerritorialRadius) {
 		next, result := stepIntoTerritory(world, aiEntity, from, solo.Origin)
 		switch result {
 		case territoryMove:
@@ -362,8 +362,8 @@ func (rp *soloPlanner) planTerritorialAction(world w.World, aiEntity ecs.Entity,
 	for _, d := range shuffledEightDirections(rp.rng) {
 		dest := from.Add(d)
 
-		dx := geometry.Abs(dest.X - solo.Origin.X)
-		dy := geometry.Abs(dest.Y - solo.Origin.Y)
+		dx := plane.Abs(dest.X - solo.Origin.X)
+		dy := plane.Abs(dest.Y - solo.Origin.Y)
 		if dx > consts.TerritorialRadius || dy > consts.TerritorialRadius {
 			continue
 		}
@@ -381,7 +381,7 @@ func (rp *soloPlanner) planTerritorialAction(world w.World, aiEntity ecs.Entity,
 // 進む。仲間に塞がれた隣は飛ばし、試す隣が残らなければ待つ
 func (rp *soloPlanner) planConvergeAction(world w.World, entity ecs.Entity, solo *gc.SoloAI, grid *gc.GridElement) *gc.Activity {
 	m := query.GetRaidDistanceMap(world)
-	var buf [8]consts.Coord[consts.Tile]
+	var buf [8]plane.Coord[consts.Tile]
 	steps := m.Steps(grid.Coord, buf[:0])
 	if target := rp.findNearestHostile(world, entity); target != nil && rp.visionSystem.CanSeeTarget(world, entity, *target, solo.ViewDistance) && closerThanMapTarget(world, m, grid, steps, *target) {
 		return rp.planChaseAction(world, entity, *target, grid)
@@ -411,7 +411,7 @@ func (rp *soloPlanner) planConvergeAction(world w.World, entity ecs.Entity, solo
 // 値に1を足して測る。自分の立つマスの値は、自分がいることで重く数えられているので使わない。地図で下れない、
 // すなわち地図の届かないマスにいるか的の上にいるなら、見えた相手を追う。相手が的の上にいるなら、地図が扉や置物を
 // 壊す道で導くので追わない
-func closerThanMapTarget(world w.World, m *gc.DistanceMap, grid *gc.GridElement, steps []consts.Coord[consts.Tile], target ecs.Entity) bool {
+func closerThanMapTarget(world w.World, m *gc.DistanceMap, grid *gc.GridElement, steps []plane.Coord[consts.Tile], target ecs.Entity) bool {
 	if len(steps) == 0 {
 		return true
 	}
@@ -420,5 +420,5 @@ func closerThanMapTarget(world w.World, m *gc.DistanceMap, grid *gc.GridElement,
 		return false
 	}
 	toTarget, _ := m.Dist(steps[0])
-	return geometry.ChebyshevDistance(grid.Coord, at) < int(toTarget)+1
+	return plane.Chebyshev(grid.Coord, at) < int(toTarget)+1
 }

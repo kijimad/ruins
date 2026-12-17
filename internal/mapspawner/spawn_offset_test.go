@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -92,7 +93,7 @@ func TestSpawnAt_NPC生成エラーを伝播する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.NPCs = []mapplanner.NPCSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないNPC"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないNPC"},
 	}
 
 	level, err := SpawnAt(world, plan, 0, 0)
@@ -110,7 +111,7 @@ func TestSpawnAt_アイテム生成エラーを伝播する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Items = []mapplanner.ItemSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないアイテム", Count: 1},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないアイテム", Count: 1},
 	}
 
 	level, err := SpawnAt(world, plan, 0, 0)
@@ -128,7 +129,7 @@ func TestSpawnAt_Props生成エラーを伝播する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Props = []mapplanner.PropsSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないprops"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないprops"},
 	}
 
 	level, err := SpawnAt(world, plan, 0, 0)
@@ -144,7 +145,7 @@ func TestSpawnAt_地面の飾り生成エラーを伝播する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Decors = []mapplanner.DecorSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しない飾り"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しない飾り"},
 	}
 
 	level, err := SpawnAt(world, plan, 0, 0)
@@ -161,7 +162,7 @@ func TestSpawnAt_扉生成エラーを伝播する(t *testing.T) {
 	world.Resources.RawMaster = rawschema.Raws{}
 	plan := newTestSpawnPlan(world)
 	plan.Doors = []mapplanner.DoorSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Orientation: gc.DoorOrientationHorizontal},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Orientation: gc.DoorOrientationHorizontal},
 	}
 
 	level, err := SpawnAt(world, plan, 0, 0)
@@ -177,7 +178,7 @@ func TestSpawnAt_ポータル生成エラーを伝播する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	world.Resources.RawMaster = rawschema.Raws{}
 	plan := newTestSpawnPlan(world)
-	plan.NextPortals = []consts.Coord[consts.Tile]{{X: 1, Y: 1}}
+	plan.NextPortals = []plane.Coord[consts.Tile]{{X: 1, Y: 1}}
 
 	level, err := SpawnAt(world, plan, 0, 0)
 	var notFound raw.KeyNotFoundError
@@ -192,7 +193,7 @@ func TestSpawn_同じ種なら見つかる物の残量も同じになる(t *test
 		world := testutil.InitTestWorld(t)
 		plan, err := mapplanner.Plan(world, 20, 20, seed, mapplanner.LayoutPlannerType("small_room"))
 		require.NoError(t, err)
-		plan.Items = append(plan.Items, mapplanner.ItemSpec{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "battery", Count: 8})
+		plan.Items = append(plan.Items, mapplanner.ItemSpec{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "battery", Count: 8})
 
 		_, err = Spawn(world, plan)
 		require.NoError(t, err)

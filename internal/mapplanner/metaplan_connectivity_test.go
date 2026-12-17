@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -105,6 +106,6 @@ func assertMapConnectivity(t *testing.T, plan *MetaPlan) {
 }
 
 // countReachableTiles はBFSで指定位置から到達可能な歩行可能タイル数を返す
-func countReachableTiles(pf *PathFinder, start consts.Coord[consts.Tile]) int {
+func countReachableTiles(pf *PathFinder, start plane.Coord[consts.Tile]) int {
 	return pf.countReachableFrom(start)
 }

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/sebdah/goldie/v2"
@@ -25,7 +26,7 @@ func TestGolden_Scatter(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	gen := NewChunkGen(world, 67, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField)
 	for i := range cols {
-		require.NoError(t, gen(consts.Coord[consts.Chunk]{X: i}, i.Tiles(chunkW), 0))
+		require.NoError(t, gen(plane.Coord[consts.Chunk]{X: i}, i.Tiles(chunkW), 0))
 	}
 
 	img, err := RenderRegion(world, image.Rect(0, 0, int(cols)*int(chunkW), int(chunkH)), RegionSpritePx)

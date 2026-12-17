@@ -3,6 +3,7 @@ package gameaction
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	"github.com/kijimaD/ruins/internal/consts"
@@ -46,7 +47,7 @@ func TestApplyProfession(t *testing.T) {
 	t.Run("能力値スキル装備アイテムが反映される", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 		require.NoError(t, err)
 
 		prof := newTestProfession()
@@ -81,7 +82,7 @@ func TestApplyProfession(t *testing.T) {
 	t.Run("初期の灯りは点けて渡す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 		require.NoError(t, err)
 		prof := newTestProfession()
 		prof.Items = []rawschema.ProfessionItem{{Name: "torch", Count: 1}, {Name: "matches", Count: 1}}
@@ -102,7 +103,7 @@ func TestApplyProfession(t *testing.T) {
 	t.Run("再適用すると能力値と職業IDが上書きされる", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 		require.NoError(t, err)
 
 		first := newTestProfession()
@@ -126,7 +127,7 @@ func TestApplyProfession(t *testing.T) {
 		t.Run("実データの職業を適用できる/"+prof.Id, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 			require.NoError(t, err)
 			require.NoError(t, ApplyProfession(world, player, prof))
 		})
@@ -167,7 +168,7 @@ func TestApplyProfession(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 			require.NoError(t, err)
 
 			prof := newTestProfession()
@@ -181,7 +182,7 @@ func TestApplyProfession(t *testing.T) {
 	t.Run("死亡したエンティティへの適用はエラーを返す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 		require.NoError(t, err)
 		world.ECS.RemoveEntity(player)
 

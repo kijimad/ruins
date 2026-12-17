@@ -8,6 +8,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -79,7 +80,7 @@ func TestCaveCellularAutomata_PlanMeta_閾値以上の床領域だけを部屋�
 		{
 			name:         "6マスは閾値6に届く",
 			minRoomTiles: 6,
-			want:         []gc.Rect{{Min: consts.Coord[consts.Tile]{X: 1, Y: 1}, Max: consts.Coord[consts.Tile]{X: 3, Y: 2}}},
+			want:         []gc.Rect{{Min: plane.Coord[consts.Tile]{X: 1, Y: 1}, Max: plane.Coord[consts.Tile]{X: 3, Y: 2}}},
 		},
 	}
 
@@ -119,7 +120,7 @@ func TestCaveCellularAutomata_PlanMeta_長方形でない床領域は外接矩�
 	require.NoError(t, automata.PlanMeta(mp))
 
 	assert.Equal(t, []gc.Rect{
-		{Min: consts.Coord[consts.Tile]{X: 1, Y: 1}, Max: consts.Coord[consts.Tile]{X: 2, Y: 2}},
+		{Min: plane.Coord[consts.Tile]{X: 1, Y: 1}, Max: plane.Coord[consts.Tile]{X: 2, Y: 2}},
 	}, mp.Rooms)
 }
 
@@ -138,8 +139,8 @@ func TestCaveCellularAutomata_PlanMeta_斜めにだけ接する床は別の部�
 
 	// 部屋は x を外側に回す走査で見つけた順に並び、ConnectRooms はこの順に結ぶ
 	assert.Equal(t, []gc.Rect{
-		{Min: consts.Coord[consts.Tile]{X: 1, Y: 1}, Max: consts.Coord[consts.Tile]{X: 1, Y: 1}},
-		{Min: consts.Coord[consts.Tile]{X: 2, Y: 2}, Max: consts.Coord[consts.Tile]{X: 2, Y: 2}},
+		{Min: plane.Coord[consts.Tile]{X: 1, Y: 1}, Max: plane.Coord[consts.Tile]{X: 1, Y: 1}},
+		{Min: plane.Coord[consts.Tile]{X: 2, Y: 2}, Max: plane.Coord[consts.Tile]{X: 2, Y: 2}},
 	}, mp.Rooms)
 }
 
@@ -216,7 +217,7 @@ func TestConnectRooms_PlanMeta_部屋が1つ以下なら何もしない(t *testi
 	t.Run("部屋が1個", func(t *testing.T) {
 		t.Parallel()
 		mp := newFilledPlan(10, 10, testLayoutTiles.Wall)
-		mp.Rooms = []gc.Rect{{Min: consts.Coord[consts.Tile]{X: 2, Y: 2}, Max: consts.Coord[consts.Tile]{X: 4, Y: 4}}}
+		mp.Rooms = []gc.Rect{{Min: plane.Coord[consts.Tile]{X: 2, Y: 2}, Max: plane.Coord[consts.Tile]{X: 4, Y: 4}}}
 		before := slices.Clone(mp.Tiles)
 
 		require.NoError(t, connect.PlanMeta(mp))
@@ -228,8 +229,8 @@ func TestConnectRooms_PlanMeta_部屋が1つ以下なら何もしない(t *testi
 func TestConnectRooms_PlanMeta_2つの部屋をL字トンネルで繋ぐ(t *testing.T) {
 	t.Parallel()
 
-	roomA := gc.Rect{Min: consts.Coord[consts.Tile]{X: 2, Y: 2}, Max: consts.Coord[consts.Tile]{X: 4, Y: 4}}
-	roomB := gc.Rect{Min: consts.Coord[consts.Tile]{X: 14, Y: 6}, Max: consts.Coord[consts.Tile]{X: 16, Y: 8}}
+	roomA := gc.Rect{Min: plane.Coord[consts.Tile]{X: 2, Y: 2}, Max: plane.Coord[consts.Tile]{X: 4, Y: 4}}
+	roomB := gc.Rect{Min: plane.Coord[consts.Tile]{X: 14, Y: 6}, Max: plane.Coord[consts.Tile]{X: 16, Y: 8}}
 
 	// 1歩進んでから掘るので始点の中心は掘られない。水平の帯は終点の x まで、垂直の帯は終点の y まで伸びる
 	tests := []struct {
@@ -294,9 +295,9 @@ func TestConnectRooms_PlanMeta_3つの部屋は隣り合う組だけ繋ぐ(t *te
 	mp := newFilledPlan(30, 10, testLayoutTiles.Wall)
 	// room2 の中心の y を room1・room3 とずらす。room1→room3 を直接繋ぐ誤った実装なら
 	// x=21,y=3 が一直線に掘られるが、room1→room2→room3 の経路では壁のまま残る
-	room1 := gc.Rect{Min: consts.Coord[consts.Tile]{X: 2, Y: 2}, Max: consts.Coord[consts.Tile]{X: 4, Y: 4}}
-	room2 := gc.Rect{Min: consts.Coord[consts.Tile]{X: 14, Y: 6}, Max: consts.Coord[consts.Tile]{X: 16, Y: 8}}
-	room3 := gc.Rect{Min: consts.Coord[consts.Tile]{X: 26, Y: 2}, Max: consts.Coord[consts.Tile]{X: 28, Y: 4}}
+	room1 := gc.Rect{Min: plane.Coord[consts.Tile]{X: 2, Y: 2}, Max: plane.Coord[consts.Tile]{X: 4, Y: 4}}
+	room2 := gc.Rect{Min: plane.Coord[consts.Tile]{X: 14, Y: 6}, Max: plane.Coord[consts.Tile]{X: 16, Y: 8}}
+	room3 := gc.Rect{Min: plane.Coord[consts.Tile]{X: 26, Y: 2}, Max: plane.Coord[consts.Tile]{X: 28, Y: 4}}
 	mp.Rooms = []gc.Rect{room1, room2, room3}
 
 	connect := ConnectRooms{Tiles: testLayoutTiles}
@@ -320,7 +321,7 @@ func TestConnectRooms_PlanMeta_トンネルは外周の壁を侵さない(t *tes
 	t.Parallel()
 
 	at := func(x, y consts.Tile) gc.Rect {
-		return gc.Rect{Min: consts.Coord[consts.Tile]{X: x, Y: y}, Max: consts.Coord[consts.Tile]{X: x, Y: y}}
+		return gc.Rect{Min: plane.Coord[consts.Tile]{X: x, Y: y}, Max: plane.Coord[consts.Tile]{X: x, Y: y}}
 	}
 
 	tests := []struct {

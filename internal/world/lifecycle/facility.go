@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -18,13 +19,13 @@ var ErrCubeControlsFixed = errors.New("controls cannot be removed")
 var ErrFacilityNotEmpty = errors.New("facility storage is not empty")
 
 // FacilityCellFree は車体のマスが設備を置ける空きかを返す。判定は query.BodyView.CellFree と同じ
-func FacilityCellFree(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile]) bool {
+func FacilityCellFree(world w.World, cube ecs.Entity, coord plane.Coord[consts.Tile]) bool {
 	return query.NewBodyView(world, cube).CellFree(world, coord)
 }
 
 // PlaceFacility は装着アイテムをキューブの車体の coord へ装着する。実体は削除せず、Item を外し Prop を
 // 付けてロケーションをフィールドへ移す。マスが空いていなければ装着せず error を返す。
-func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord consts.Coord[consts.Tile]) (ecs.Entity, error) {
+func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord plane.Coord[consts.Tile]) (ecs.Entity, error) {
 	if !world.Components.Deployable.Has(item) {
 		return gc.InvalidEntity, fmt.Errorf("place facility: item is not deployable")
 	}
@@ -76,7 +77,7 @@ func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error
 
 // MoveFacility は車体の設備を同じ車体の coord のマスへ移す。操縦盤を移すと、キューブの位置も coord へ移る。キューブの位置は
 // 操縦盤のマスで、車体はそこからつながる枠として導くため。設備がその車体に無いか、マスが空いていなければ移さず error を返す
-func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord consts.Coord[consts.Tile]) error {
+func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord plane.Coord[consts.Tile]) error {
 	// 枠を移すと元のマスの床が抜け、車体が切れることがある
 	if world.Components.CubeFrame.Has(facility) {
 		return ErrFrameNotFacility
@@ -113,7 +114,7 @@ var ErrFrameNotPlaceable = errors.New("frame is not placeable here")
 var ErrFrameNotRemovable = errors.New("frame is not removable")
 
 // PlaceFrame はバックパックの枠のアイテムを、cube の車体の隣の coord へ置き足す。置けないマスなら置かず error を返す
-func PlaceFrame(world w.World, cube ecs.Entity, item ecs.Entity, coord consts.Coord[consts.Tile]) error {
+func PlaceFrame(world w.World, cube ecs.Entity, item ecs.Entity, coord plane.Coord[consts.Tile]) error {
 	if !world.Components.CubeFrame.Has(item) || !world.Components.LocationInBackpack.Has(item) {
 		return fmt.Errorf("place frame: item is not a frame in backpack")
 	}
@@ -129,7 +130,7 @@ func PlaceFrame(world w.World, cube ecs.Entity, item ecs.Entity, coord consts.Co
 }
 
 // RemoveFrame は cube の車体の coord の枠を、プレイヤーのバックパックへ戻す。外せない枠なら戻さず error を返す
-func RemoveFrame(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile], player ecs.Entity) error {
+func RemoveFrame(world w.World, cube ecs.Entity, coord plane.Coord[consts.Tile], player ecs.Entity) error {
 	if !query.CanRemoveFrame(world, cube, coord) {
 		return ErrFrameNotRemovable
 	}

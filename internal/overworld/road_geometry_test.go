@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -14,7 +15,7 @@ func TestRoadChunkSegs(t *testing.T) {
 	t.Parallel()
 	// チャンク (1,2) の中心は (36,60)。幅4の帯は中心線の -2 から +1 なので、中心の四角は 34 から 37。
 	// 出入り口の辺はチャンクの縁の外へ1マス延びる
-	c := consts.Coord[consts.Chunk]{X: 1, Y: 2}
+	c := plane.Coord[consts.Chunk]{X: 1, Y: 2}
 	tests := []struct {
 		name  string
 		ports []lanedPort
@@ -52,11 +53,11 @@ func TestRoadChunkSegs(t *testing.T) {
 
 func TestRoadHub_種類の違う道は同じ点で折れ狭い道が広い道の折れる所まで届く(t *testing.T) {
 	t.Parallel()
-	c := consts.Coord[consts.Chunk]{X: 1, Y: 2}
+	c := plane.Coord[consts.Chunk]{X: 1, Y: 2}
 	trunk := []lanedPort{{dir: RoadW, at: 12}, {dir: RoadN, at: urbanStreetW / 2}}
 	lane := []lanedPort{{dir: RoadE, at: 7}}
 	hub := roadHub(append(slices.Clone(trunk), lane...), 24, 24)
-	assert.Equal(t, consts.Coord[consts.Tile]{X: urbanStreetW / 2, Y: 12}, hub)
+	assert.Equal(t, plane.Coord[consts.Tile]{X: urbanStreetW / 2, Y: 12}, hub)
 
 	// 幹線は門の列で北へ折れ、砂利道は東の縁から門の列まで来て、中心の行の幹線へ折れる
 	assert.Equal(t, []roadSeg{
@@ -74,7 +75,7 @@ func TestRoadHub_種類の違う道は同じ点で折れ狭い道が広い道の
 func TestRoadSegsAt_門の列で折れる幹線のチャンクでは砂利道も同じ列で折れて幹線に重なる(t *testing.T) {
 	t.Parallel()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	c := consts.Coord[consts.Chunk]{X: 3, Y: -8}
+	c := plane.Coord[consts.Chunk]{X: 3, Y: -8}
 	ports, ok := roadAt(raws, 7, c, 15, 0)
 	require.True(t, ok)
 	require.ElementsMatch(t, []roadPort{
@@ -105,11 +106,11 @@ func TestRoadSegsAt_門の列で折れる幹線のチャンクでは砂利道も
 
 func TestRoadHub_南北の出入り口が別の列なら幅の広い道の列で折れる(t *testing.T) {
 	t.Parallel()
-	got := map[string]consts.Coord[consts.Tile]{
+	got := map[string]plane.Coord[consts.Tile]{
 		"門へ折れる幹線と南の集落への砂利道": roadHub([]lanedPort{{dir: RoadW, at: 15, width: 10}, {dir: RoadN, at: urbanStreetW / 2, width: 10}, {dir: RoadS, at: 9, width: 4}}, 30, 30),
 		"幹線どうしが別の列":         roadHub([]lanedPort{{dir: RoadN, at: 15, width: 10}, {dir: RoadS, at: urbanStreetW / 2, width: 10}}, 30, 30),
 	}
-	assert.Equal(t, map[string]consts.Coord[consts.Tile]{
+	assert.Equal(t, map[string]plane.Coord[consts.Tile]{
 		"門へ折れる幹線と南の集落への砂利道": {X: urbanStreetW / 2, Y: 15},
 		"幹線どうしが別の列":         {X: 15, Y: 15},
 	}, got)
@@ -119,12 +120,12 @@ func TestRoadHub_南北の出入り口が別の列なら幅の広い道の列で
 // 縁の近くで砂利道が入るとき、折れる点を幹線の半幅まで内へ寄せることと、門の列で折れる点は動かないことを固定する
 func TestRoadHub_縁の近くの狭い道で折れても広い道の四角は縁からはみ出さない(t *testing.T) {
 	t.Parallel()
-	got := map[string]consts.Coord[consts.Tile]{
+	got := map[string]plane.Coord[consts.Tile]{
 		"北の縁の近く": roadHub([]lanedPort{{dir: RoadN, at: 15, width: 10}, {dir: RoadS, at: 15, width: 10}, {dir: RoadE, at: 2, width: 4}}, 30, 30),
 		"南の縁の近く": roadHub([]lanedPort{{dir: RoadN, at: 15, width: 10}, {dir: RoadS, at: 15, width: 10}, {dir: RoadE, at: 28, width: 4}}, 30, 30),
 		"門の列":    roadHub([]lanedPort{{dir: RoadW, at: 15, width: 10}, {dir: RoadN, at: urbanStreetW / 2, width: 10}}, 30, 30),
 	}
-	assert.Equal(t, map[string]consts.Coord[consts.Tile]{
+	assert.Equal(t, map[string]plane.Coord[consts.Tile]{
 		"北の縁の近く": {X: 15, Y: 5},
 		"南の縁の近く": {X: 15, Y: 25},
 		"門の列":    {X: urbanStreetW / 2, Y: 15},

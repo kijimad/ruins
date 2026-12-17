@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -127,7 +128,7 @@ func TestBigRoomPlannerBoundaries(t *testing.T) {
 	// 部屋の内部が床になっているか
 	for x := room.Min.X; x <= room.Max.X; x++ {
 		for y := room.Min.Y; y <= room.Max.Y; y++ {
-			idx := chain.PlanData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: x, Y: y})
+			idx := chain.PlanData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: x, Y: y})
 			require.Equal(t, "floor", chain.PlanData.Tiles[idx].Name,
 				"部屋内部[%d,%d]が床でない", x, y)
 		}
@@ -140,13 +141,13 @@ func TestBigRoomPlannerBoundaries(t *testing.T) {
 		}
 		// 左辺
 		if x := room.Min.X - 1; x >= 0 {
-			idx := chain.PlanData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: x, Y: y})
+			idx := chain.PlanData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: x, Y: y})
 			require.Equal(t, "wall", chain.PlanData.Tiles[idx].Name,
 				"部屋左辺壁[%d,%d]が壁でない", x, y)
 		}
 		// 右辺
 		if x := room.Max.X + 1; int(x) < int(width) {
-			idx := chain.PlanData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: x, Y: y})
+			idx := chain.PlanData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: x, Y: y})
 			require.Equal(t, "wall", chain.PlanData.Tiles[idx].Name,
 				"部屋右辺壁[%d,%d]が壁でない", x, y)
 		}
@@ -154,13 +155,13 @@ func TestBigRoomPlannerBoundaries(t *testing.T) {
 	for x := room.Min.X; x <= room.Max.X; x++ {
 		// 上辺
 		if y := room.Min.Y - 1; y >= 0 {
-			idx := chain.PlanData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: x, Y: y})
+			idx := chain.PlanData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: x, Y: y})
 			require.Equal(t, "wall", chain.PlanData.Tiles[idx].Name,
 				"部屋上辺壁[%d,%d]が壁でない", x, y)
 		}
 		// 下辺
 		if y := room.Max.Y + 1; int(y) < int(height) {
-			idx := chain.PlanData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: x, Y: y})
+			idx := chain.PlanData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: x, Y: y})
 			require.Equal(t, "wall", chain.PlanData.Tiles[idx].Name,
 				"部屋下辺壁[%d,%d]が壁でない", x, y)
 		}
@@ -173,7 +174,7 @@ func TestBigRoomDraw_drawBasicBigRoom_部屋の周りの通れないマスだけ
 	planData := &MetaPlan{
 		Level:     gc.Level{TileWidth: 5, TileHeight: 5},
 		Tiles:     make([]rawschema.Tile, 25),
-		Rooms:     []gc.Rect{{Min: consts.Coord[consts.Tile]{X: 1, Y: 1}, Max: consts.Coord[consts.Tile]{X: 3, Y: 3}}},
+		Rooms:     []gc.Rect{{Min: plane.Coord[consts.Tile]{X: 1, Y: 1}, Max: plane.Coord[consts.Tile]{X: 3, Y: 3}}},
 		RawMaster: CreateTestRawMaster(),
 	}
 	for i := range planData.Tiles {

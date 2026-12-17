@@ -8,6 +8,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -46,7 +47,7 @@ func hasPortalPrev(world w.World) bool {
 func TestRoundTrip_実生成で往復し現物が復元される(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	d := query.GetDungeon(world)
@@ -98,7 +99,7 @@ func TestEnterDungeon_遺跡へ入り上り階段が入口へ結線される(t *
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	entrancePos := consts.Coord[consts.Tile]{X: 4, Y: 4}
+	entrancePos := plane.Coord[consts.Tile]{X: 4, Y: 4}
 	player, err := lifecycle.SpawnPlayer(world, entrancePos, "ash")
 	require.NoError(t, err)
 
@@ -154,7 +155,7 @@ func TestEnterDungeon_入口の北進深度が危険度に反映される(t *tes
 	sb.ChunkH = 10
 	sb.Rows = 20
 
-	entrancePos := consts.Coord[consts.Tile]{X: 4, Y: 10}
+	entrancePos := plane.Coord[consts.Tile]{X: 4, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, entrancePos, "ash")
 	require.NoError(t, err)
 
@@ -186,14 +187,14 @@ func TestDescend_現階を退避し訪問済み階を再稼働する(t *testing.
 
 	// 実フロア相当。2階には上り階段があり、再訪でプレイヤーはそこへ配置される
 	upStair := world.ECS.NewEntity()
-	world.Components.GridElement.Add(upStair, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(upStair, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	world.Components.Interactable.Add(upStair, &gc.Interactable{
 		Interactions: []gc.InteractionKind{gc.InteractionPortalPrev},
 	})
 	world.Components.StageBound.Add(upStair, &gc.StageBound{Key: dungeonStageKey(dungeon.DebugID, 2)})
 	world.Components.Suspended.Add(upStair, &gc.Suspended{})
 
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	st := &DungeonState{Depth: 1}
@@ -203,7 +204,7 @@ func TestDescend_現階を退避し訪問済み階を再稼働する(t *testing.
 	assert.True(t, world.Components.Suspended.Has(floor1), "降りた1階は退避される")
 	assert.True(t, world.ECS.Alive(floor1), "1階のエンティティは破棄されず現物が残る")
 	assert.False(t, world.Components.Suspended.Has(floor2), "再訪する2階は再稼働される")
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 5, Y: 5}, world.Components.GridElement.Get(player).Coord, "再訪でプレイヤーは2階の上り階段へ")
+	assert.Equal(t, plane.Coord[consts.Tile]{X: 5, Y: 5}, world.Components.GridElement.Get(player).Coord, "再訪でプレイヤーは2階の上り階段へ")
 
 	// 深度と現ステージが更新される
 	assert.Equal(t, 2, st.Depth)
@@ -223,11 +224,11 @@ func TestAscend_上り先の下り階段へ戻る(t *testing.T) {
 	floor2 := addStageEntity(t, world, dungeonStageKey(dungeon.DebugID, 2))
 
 	// 戻り先。1階の下り階段の位置
-	stairsPos := consts.Coord[consts.Tile]{X: 7, Y: 8}
+	stairsPos := plane.Coord[consts.Tile]{X: 7, Y: 8}
 
 	// 2階の上り階段。生成時に結線された戻り先(1階・下り階段位置)を持つ
 	upStair := world.ECS.NewEntity()
-	world.Components.GridElement.Add(upStair, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 3}})
+	world.Components.GridElement.Add(upStair, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}})
 	world.Components.Interactable.Add(upStair, &gc.Interactable{
 		Interactions: []gc.InteractionKind{gc.InteractionPortalPrev},
 	})
@@ -239,7 +240,7 @@ func TestAscend_上り先の下り階段へ戻る(t *testing.T) {
 	world.Components.Suspended.Add(floor1, &gc.Suspended{})
 
 	// プレイヤーは2階の適当な位置にいる
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
 	st := &DungeonState{Depth: 2}

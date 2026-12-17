@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -118,8 +119,8 @@ func TestNextRaidTurn(t *testing.T) {
 
 func TestSpawnerTiles(t *testing.T) {
 	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+	at := func(x, y int) plane.Coord[consts.Tile] {
+		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 
 	t.Run("壊れていないスポナーの位置を返し、壊れたスポナーは除く", func(t *testing.T) {
@@ -133,7 +134,7 @@ func TestSpawnerTiles(t *testing.T) {
 
 		got := query.SpawnerTiles(world)
 
-		assert.Equal(t, []consts.Coord[consts.Tile]{at(5, 5)}, got)
+		assert.Equal(t, []plane.Coord[consts.Tile]{at(5, 5)}, got)
 	})
 
 	t.Run("退避中のステージのスポナーは除く", func(t *testing.T) {
@@ -145,7 +146,7 @@ func TestSpawnerTiles(t *testing.T) {
 		require.NoError(t, err)
 		world.Components.Suspended.Add(suspended, &gc.Suspended{})
 
-		assert.Equal(t, []consts.Coord[consts.Tile]{at(5, 5)}, query.SpawnerTiles(world))
+		assert.Equal(t, []plane.Coord[consts.Tile]{at(5, 5)}, query.SpawnerTiles(world))
 	})
 
 	t.Run("スポナーが無ければ空", func(t *testing.T) {
@@ -157,8 +158,8 @@ func TestSpawnerTiles(t *testing.T) {
 
 func TestRaidTargets(t *testing.T) {
 	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+	at := func(x, y int) plane.Coord[consts.Tile] {
+		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 
 	t.Run("キューブがあってもプレイヤーを的にする", func(t *testing.T) {
@@ -168,7 +169,7 @@ func TestRaidTargets(t *testing.T) {
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnCube(world, at(10, 10))
 		require.NoError(t, err)
-		assert.Equal(t, []consts.Coord[consts.Tile]{at(5, 5)}, query.RaidTargets(world))
+		assert.Equal(t, []plane.Coord[consts.Tile]{at(5, 5)}, query.RaidTargets(world))
 	})
 
 	t.Run("プレイヤーがいなければ空", func(t *testing.T) {

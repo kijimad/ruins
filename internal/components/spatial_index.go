@@ -2,6 +2,7 @@ package components
 
 import (
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/mlange-42/ark/ecs"
 )
 
@@ -35,7 +36,7 @@ func NewSpatialIndex() *SpatialIndex {
 
 // IsBlocked は指定タイルが通れない地形か置物を持つかをO(1)で判定する。
 // 未構築の場合はfalseを返す
-func (si *SpatialIndex) IsBlocked(pos consts.Coord[consts.Tile]) bool {
+func (si *SpatialIndex) IsBlocked(pos plane.Coord[consts.Tile]) bool {
 	if !si.Built {
 		return false
 	}
@@ -43,7 +44,7 @@ func (si *SpatialIndex) IsBlocked(pos consts.Coord[consts.Tile]) bool {
 }
 
 // CharacterAt は指定タイルのキャラクターを返す
-func (si *SpatialIndex) CharacterAt(pos consts.Coord[consts.Tile]) (ecs.Entity, bool) {
+func (si *SpatialIndex) CharacterAt(pos plane.Coord[consts.Tile]) (ecs.Entity, bool) {
 	entity, ok := si.Characters[GridElement{Coord: pos}]
 	return entity, ok
 }
@@ -53,7 +54,7 @@ func (si *SpatialIndex) CharacterAt(pos consts.Coord[consts.Tile]) (ecs.Entity, 
 // from タイルの登録が自分自身のときだけ削除し、位置入れ替えで別キャラが入った場合を壊さない
 // 2体をどちらの順で更新しても最終状態が正しくなる。
 // 未構築の場合は何もしない。次回アクセス時に真から再構築される。
-func (si *SpatialIndex) MoveCharacter(from, to consts.Coord[consts.Tile], e ecs.Entity) {
+func (si *SpatialIndex) MoveCharacter(from, to plane.Coord[consts.Tile], e ecs.Entity) {
 	if !si.Built {
 		return
 	}

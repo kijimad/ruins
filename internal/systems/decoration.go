@@ -10,7 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/render3d"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -39,8 +39,8 @@ func (sys *Render3DSystem) collectDecorations(world w.World, quads []r3quad, pro
 		return quads
 	}
 	pc := world.Components.GridElement.Get(player).Coord
-	near := func(c consts.Coord[consts.Tile]) bool {
-		return geometry.ChebyshevDistance(pc, c) <= itemMarkerProximity
+	near := func(c plane.Coord[consts.Tile]) bool {
+		return plane.Chebyshev(pc, c) <= itemMarkerProximity
 	}
 	markers := itemMarkerTiles(world, near)
 
@@ -49,7 +49,7 @@ func (sys *Render3DSystem) collectDecorations(world w.World, quads []r3quad, pro
 	var iw, ih int
 	for dy := -itemMarkerProximity; dy <= itemMarkerProximity; dy++ {
 		for dx := -itemMarkerProximity; dx <= itemMarkerProximity; dx++ {
-			c := consts.Coord[consts.Tile]{X: pc.X + consts.Tile(dx), Y: pc.Y + consts.Tile(dy)}
+			c := plane.Coord[consts.Tile]{X: pc.X + consts.Tile(dx), Y: pc.Y + consts.Tile(dy)}
 			if !markers[c] {
 				continue
 			}
@@ -75,11 +75,11 @@ func (sys *Render3DSystem) collectDecorations(world w.World, quads []r3quad, pro
 // 空の収納には出さず、手に入る物がある合図にそろえる。
 // 同種スタックは1スプライトと個数表示で見えて隠れないので出さず、異なる品種が重なって下が隠れたマスだけを指す。
 // 品種数はスタック同一性で束ねたスタック数として導出する。within は調べるマスを絞る述語。
-func itemMarkerTiles(world w.World, within func(consts.Coord[consts.Tile]) bool) map[consts.Coord[consts.Tile]]bool {
-	markers := map[consts.Coord[consts.Tile]]bool{}
+func itemMarkerTiles(world w.World, within func(plane.Coord[consts.Tile]) bool) map[plane.Coord[consts.Tile]]bool {
+	markers := map[plane.Coord[consts.Tile]]bool{}
 
 	// 拾えるフィールドアイテムをマスごとに集める。Item を持つフィールド物が拾える物
-	itemsByTile := map[consts.Coord[consts.Tile]][]ecs.Entity{}
+	itemsByTile := map[plane.Coord[consts.Tile]][]ecs.Entity{}
 	itemQuery := query.ActiveFilter2[gc.LocationOnField, gc.GridElement](world).With(ecs.C[gc.Item]()).Query()
 	for itemQuery.Next() {
 		e := itemQuery.Entity()
@@ -151,7 +151,7 @@ func itemMarkerImage(face text.Face) *ebiten.Image {
 // appendTileBillboard はマスのビルボード右上隅を基準に、画像1枚をカメラ正面の板として quads へ足す。
 // ワールド空間の板なので emit の深度ソートで手前の壁に隠れる。height はビルボード高に対する実寸で、
 // 投影後の見かけの大きさは奥行きやズームに追従する。col は乗算 tint。導出系の装飾はこの幾何を共有する。
-func (sys *Render3DSystem) appendTileBillboard(quads []r3quad, projector render3d.Projector, c consts.Coord[consts.Tile], img *ebiten.Image, iw, ih int, height float64, col [3]float64) []r3quad {
+func (sys *Render3DSystem) appendTileBillboard(quads []r3quad, projector render3d.Projector, c plane.Coord[consts.Tile], img *ebiten.Image, iw, ih int, height float64, col [3]float64) []r3quad {
 	// collectBillboards と同じ幾何でビルボード右上隅の world 座標を組む
 	const bw = 0.45
 	right := projector.Right()

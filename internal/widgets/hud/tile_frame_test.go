@@ -6,6 +6,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -14,7 +15,7 @@ func TestTileFrame_四辺を線で結ぶ(t *testing.T) {
 	t.Parallel()
 
 	screen := ebiten.NewImage(14, 14)
-	corners := [4]consts.Coord[consts.ScreenPixel]{
+	corners := [4]plane.Coord[consts.ScreenPixel]{
 		{X: 2, Y: 2},   // 北西
 		{X: 10, Y: 2},  // 北東
 		{X: 10, Y: 10}, // 南東

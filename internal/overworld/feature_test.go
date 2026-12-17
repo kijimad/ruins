@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/stretchr/testify/assert"
 )
@@ -14,11 +15,11 @@ func TestPlacementAt(t *testing.T) {
 	p := overworld.Placement{Spacing: 8, Separation: 2, Salt: 0x99}
 
 	// winners は cols 列・slots 個の枠ぶんを走査し、当選チャンクを返す
-	winners := func(cols consts.Chunk, slots int) []consts.Coord[consts.Chunk] {
-		var got []consts.Coord[consts.Chunk]
+	winners := func(cols consts.Chunk, slots int) []plane.Coord[consts.Chunk] {
+		var got []plane.Coord[consts.Chunk]
 		for y := consts.Chunk(0); y < p.Spacing*consts.Chunk(slots); y++ {
 			for x := range cols {
-				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				if p.At(42, c, cols) {
 					got = append(got, c)
 				}

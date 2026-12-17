@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -19,7 +20,7 @@ func TestAddFuel_炉とキューブは燃やせる物の熱量を受ける(t *te
 	world := testutil.InitTestWorld(t)
 	hearth, err := lifecycle.SpawnProp(world, "fireplace", 2, 2)
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(cube).Amount = 0
 	// wood 200/kg × 50g で熱量10
@@ -42,9 +43,9 @@ func TestAddFuel_炉とキューブは燃やせる物の熱量を受ける(t *te
 func TestAddFuel_点いた松明をくべると持ち主と視界に写し直させる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(cube).Amount = 0
 	torch, err := lifecycle.SpawnBackpackItem(world, "torch", 1)
@@ -64,7 +65,7 @@ func TestAddFuel_点いた松明をくべると持ち主と視界に写し直さ
 func TestAddFuel_上限まで満ちたキューブには入れない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	fuel := world.ECS.NewEntity()
 	world.Components.Material.Add(fuel, &gc.Material{Kind: "wood"})
@@ -101,13 +102,13 @@ func TestAddFuel_灯油は中身の割合の熱を足して空で残る(t *testi
 	// 灯油は満タンで熱 500。半分なら 250
 	assert.Equal(t, gc.EnergyAmount(250), world.Components.EnergyStore.Get(hearth).Amount, "熱は燃やす前の中身で測る")
 	require.True(t, world.ECS.Alive(oil))
-	assert.Equal(t, []any{gc.EnergyAmount(0), consts.Coord[consts.Tile]{X: 3, Y: 4}}, []any{world.Components.EnergyStore.Get(oil).Amount, world.Components.GridElement.Get(oil).Coord})
+	assert.Equal(t, []any{gc.EnergyAmount(0), plane.Coord[consts.Tile]{X: 3, Y: 4}}, []any{world.Components.EnergyStore.Get(oil).Amount, world.Components.GridElement.Get(oil).Coord})
 }
 
 func TestAddFuel_バックパックの松明をくべると持ち主に灯りを写し直させる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	torch, err := lifecycle.SpawnBackpackItem(world, "torch", 1)
 	require.NoError(t, err)
@@ -123,7 +124,7 @@ func TestAddFuel_バックパックの松明をくべると持ち主に灯りを
 func TestTransferEnergy(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
@@ -151,7 +152,7 @@ func TestTransferEnergy(t *testing.T) {
 func TestDrainEnergy(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(cube).Amount = 4
 
@@ -164,7 +165,7 @@ func TestDrainEnergy(t *testing.T) {
 func TestConsumeEnergy(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(cube).Amount = 10
 

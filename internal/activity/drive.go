@@ -3,6 +3,7 @@ package activity
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -47,11 +48,11 @@ func driveParamsFor(world w.World, cube ecs.Entity, input gc.Direction) (*gc.Dri
 	case gc.DirectionUp:
 		return &gc.DriveParams{Cube: cube, Dir: f}, true
 	case gc.DirectionDown:
-		return &gc.DriveParams{Cube: cube, Dir: consts.Coord[consts.Tile]{X: -f.X, Y: -f.Y}}, true
+		return &gc.DriveParams{Cube: cube, Dir: plane.Coord[consts.Tile]{X: -f.X, Y: -f.Y}}, true
 	case gc.DirectionLeft:
-		return &gc.DriveParams{Cube: cube, Dir: consts.Coord[consts.Tile]{X: f.Y, Y: -f.X}, Turn: true}, true
+		return &gc.DriveParams{Cube: cube, Dir: plane.Coord[consts.Tile]{X: f.Y, Y: -f.X}, Turn: true}, true
 	case gc.DirectionRight:
-		return &gc.DriveParams{Cube: cube, Dir: consts.Coord[consts.Tile]{X: -f.Y, Y: f.X}, Turn: true}, true
+		return &gc.DriveParams{Cube: cube, Dir: plane.Coord[consts.Tile]{X: -f.Y, Y: f.X}, Turn: true}, true
 	case gc.DirectionNone, gc.DirectionUpLeft, gc.DirectionUpRight, gc.DirectionDownLeft, gc.DirectionDownRight:
 		return nil, false
 	}
@@ -115,7 +116,7 @@ func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 	dir := p.Dir
 	if p.Turn {
 		tiles = query.TurnSweep(world, p.Cube, p.Dir)
-		dir = consts.Coord[consts.Tile]{}
+		dir = plane.Coord[consts.Tile]{}
 	}
 	if !query.BodySpaceFree(world, p.Cube, tiles, dir) {
 		return 0, &UserError{Msg: query.T(world, "The cube cannot move that way.")}
@@ -128,7 +129,7 @@ func checkDrive(world w.World, p *gc.DriveParams) (consts.Heat, error) {
 }
 
 // driveCube は運転しているキューブと車体の設備とプレイヤーを1歩 dir へ動かす。動けなければ false を返す
-func driveCube(world w.World, cube ecs.Entity, dir consts.Coord[consts.Tile]) bool {
+func driveCube(world w.World, cube ecs.Entity, dir plane.Coord[consts.Tile]) bool {
 	cost, err := checkDrive(world, &gc.DriveParams{Cube: cube, Dir: dir})
 	if err != nil {
 		return false
@@ -150,7 +151,7 @@ func driveCube(world w.World, cube ecs.Entity, dir consts.Coord[consts.Tile]) bo
 
 // turnDrivenCube は運転しているキューブを、操縦盤を中心に向き to へ90度向き直らせる。回る途中か回った先が塞がって
 // いれば、または燃料が足りなければ回らず false を返す
-func turnDrivenCube(world w.World, cube ecs.Entity, to consts.Coord[consts.Tile]) bool {
+func turnDrivenCube(world w.World, cube ecs.Entity, to plane.Coord[consts.Tile]) bool {
 	cost, err := checkDrive(world, &gc.DriveParams{Cube: cube, Dir: to, Turn: true})
 	if err != nil || !lifecycle.ConsumeEnergy(world, cube, gc.EnergyAmount(cost)) {
 		return false

@@ -7,6 +7,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/render3d"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -17,9 +18,9 @@ import (
 // cubeView は地上のキューブを描くための状態。車体のマスごとの回し方と、キューブごとの見た目の角度を持つ
 type cubeView struct {
 	// tiles は車体の各マスの回し方。フレームごとに作り直す
-	tiles map[consts.Coord[consts.Tile]]bodyXform
+	tiles map[plane.Coord[consts.Tile]]bodyXform
 	// deckOrder は甲板を描く順に並べたマス。フレームをまたいで確保を使い回す
-	deckOrder []consts.Coord[consts.Tile]
+	deckOrder []plane.Coord[consts.Tile]
 	// angles はキューブごとの今の見た目の角度。判定の向きへ少しずつ寄せる
 	angles map[ecs.Entity]float64
 }
@@ -43,7 +44,7 @@ func (x bodyXform) apply(px, pz float64) (float64, float64) {
 const cubeTurnRate = 0.2
 
 // facingAngle は前の向きを、北を0とする時計回りの角度にする
-func facingAngle(f consts.Coord[consts.Tile]) float64 {
+func facingAngle(f plane.Coord[consts.Tile]) float64 {
 	return math.Atan2(float64(f.X), -float64(f.Y))
 }
 
@@ -53,7 +54,7 @@ func (v *cubeView) update(world w.World) {
 		v.angles = map[ecs.Entity]float64{}
 	}
 	if v.tiles == nil {
-		v.tiles = map[consts.Coord[consts.Tile]]bodyXform{}
+		v.tiles = map[plane.Coord[consts.Tile]]bodyXform{}
 	}
 	clear(v.tiles)
 	cubes := query.CubesOnStage(world)
@@ -110,7 +111,7 @@ func (v *cubeView) update(world w.World) {
 
 // carried は、マス c の物 e が車体と一緒に回る設備なら、その回し方を返す。車体の上にいる敵や落ちている物は
 // 論理のマスごと回らないので回さない
-func (v *cubeView) carried(world w.World, e ecs.Entity, c consts.Coord[consts.Tile]) (bodyXform, bool) {
+func (v *cubeView) carried(world w.World, e ecs.Entity, c plane.Coord[consts.Tile]) (bodyXform, bool) {
 	xf, ok := v.tiles[c]
 	if !ok || !movesWithBody(world, e) {
 		return bodyXform{}, false
@@ -119,7 +120,7 @@ func (v *cubeView) carried(world w.World, e ecs.Entity, c consts.Coord[consts.Ti
 }
 
 // markerAt は、マス c の上の印を設備と一緒に回すなら、その回し方を返す。印はマスに付くので、設備のマスの印は設備と回す
-func (v *cubeView) markerAt(c consts.Coord[consts.Tile]) (bodyXform, bool) {
+func (v *cubeView) markerAt(c plane.Coord[consts.Tile]) (bodyXform, bool) {
 	xf, ok := v.tiles[c]
 	if !ok || !xf.facility {
 		return bodyXform{}, false
@@ -129,12 +130,12 @@ func (v *cubeView) markerAt(c consts.Coord[consts.Tile]) (bodyXform, bool) {
 
 // deckTiles は甲板を描くマスを、描く順に返す。甲板は段と depth が同じなので、奥行きが並ぶと足した順が残る。
 // 描く順が回ごとに変わらないよう、マスの順に並べる。確保は使い回す
-func (v *cubeView) deckTiles() []consts.Coord[consts.Tile] {
+func (v *cubeView) deckTiles() []plane.Coord[consts.Tile] {
 	tiles := v.deckOrder[:0]
 	for c := range v.tiles {
 		tiles = append(tiles, c)
 	}
-	slices.SortFunc(tiles, func(a, b consts.Coord[consts.Tile]) int {
+	slices.SortFunc(tiles, func(a, b plane.Coord[consts.Tile]) int {
 		if a.Y != b.Y {
 			return cmp.Compare(a.Y, b.Y)
 		}
@@ -145,7 +146,7 @@ func (v *cubeView) deckTiles() []consts.Coord[consts.Tile] {
 }
 
 // at は車体のマス c の回し方を返す
-func (v *cubeView) at(c consts.Coord[consts.Tile]) bodyXform {
+func (v *cubeView) at(c plane.Coord[consts.Tile]) bodyXform {
 	return v.tiles[c]
 }
 

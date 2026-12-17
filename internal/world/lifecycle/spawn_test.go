@@ -7,6 +7,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -25,7 +26,7 @@ func TestSpawnPlayer_初期治療キットを持つ(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	counts := map[string]int{}
@@ -43,7 +44,7 @@ func TestSpawnPlayer_初期治療キットを持つ(t *testing.T) {
 func TestSpawnPlayer_初期の松明は点いて渡る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	var torchOn []bool
@@ -204,7 +205,7 @@ func TestSpawnEnemyHasAI(t *testing.T) {
 	world.Resources.SpriteSheets = spriteSheets
 
 	// NPCを生成（タイル座標で指定）
-	_, err := SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "fireball")
+	_, err := SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "fireball")
 	require.NoError(t, err)
 
 	// AIコンポーネントを持つエンティティが存在することを確認
@@ -232,7 +233,7 @@ func TestSpawnEnemy_WithDropTable(t *testing.T) {
 	world.Resources.SpriteSheets = spriteSheets
 
 	// 「火の玉」を生成（DropTableが定義されている敵）
-	enemy, err := SpawnEnemy(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "fireball")
+	enemy, err := SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "fireball")
 	require.NoError(t, err, "火の玉の生成に失敗")
 
 	// DropTableコンポーネントが付与されていることを確認
@@ -254,7 +255,7 @@ func TestSpawnEnemy_AI(t *testing.T) {
 	}
 	world.Resources.SpriteSheets = spriteSheets
 
-	enemy, err := SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "fireball")
+	enemy, err := SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "fireball")
 	require.NoError(t, err)
 
 	assert.True(t, world.Components.SoloAI.Has(enemy))
@@ -270,7 +271,7 @@ func TestSpawnItem(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 
 		item, err := SpawnBackpackItem(world, "healing_potion", 5)
@@ -284,7 +285,7 @@ func TestSpawnItem(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 
 		item, err := SpawnBackpackItem(world, "wooden_sword", 1)
@@ -297,7 +298,7 @@ func TestSpawnItem(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 
 		// raw 由来のスポーン品は性能が同一なので、武器でも同一スタックになり一覧では1行になる。
@@ -326,7 +327,7 @@ func TestSpawnItem(t *testing.T) {
 	t.Run("存在しないアイテム名を指定するとエラー", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 
 		_, err = SpawnBackpackItem(world, "存在しないアイテム", 1)
@@ -350,7 +351,7 @@ func TestSpawnDoor(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		door, err := SpawnDoor(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, gc.DoorOrientationVertical)
+		door, err := SpawnDoor(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, gc.DoorOrientationVertical)
 		require.NoError(t, err, "SpawnDoor should not return an error")
 
 		// SpriteRenderを確認（entity=0は有効なエンティティIDなので、コンポーネントの存在でチェック）
@@ -375,7 +376,7 @@ func TestSpawnDoor(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		door, err := SpawnDoor(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, gc.DoorOrientationHorizontal)
+		door, err := SpawnDoor(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 
 		// SpriteRenderを確認
@@ -392,7 +393,7 @@ func TestDoor_開閉で高さが切り替わる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	door, err := SpawnDoor(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, gc.DoorOrientationHorizontal)
+	door, err := SpawnDoor(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
 
 	// 閉じた扉は高さのある障壁で、ドロップシャドウを落とす高さ
@@ -415,7 +416,7 @@ func TestSpawnVisualEffect(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		entity := world.ECS.NewEntity()
-		world.Components.GridElement.Add(entity, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+		world.Components.GridElement.Add(entity, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 
 		effect := gc.NewHealEffect(10)
 		SpawnVisualEffect(entity, effect, world)
@@ -452,7 +453,7 @@ func TestSpawnNeutralNPC_商人を生成すると在庫と会話データを持�
 
 	world := testutil.InitTestWorld(t)
 
-	npc, err := SpawnNeutralNPC(world, consts.Coord[consts.Tile]{X: 3, Y: 4}, "merchant")
+	npc, err := SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: 3, Y: 4}, "merchant")
 	require.NoError(t, err)
 
 	require.True(t, world.Components.FactionNeutral.Has(npc), "中立派閥を持つ")
@@ -460,7 +461,7 @@ func TestSpawnNeutralNPC_商人を生成すると在庫と会話データを持�
 	assert.Equal(t, "merchant_greeting", world.Components.Dialog.Get(npc).MessageKey)
 
 	require.True(t, world.Components.GridElement.Has(npc))
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 3, Y: 4}, world.Components.GridElement.Get(npc).Coord)
+	assert.Equal(t, plane.Coord[consts.Tile]{X: 3, Y: 4}, world.Components.GridElement.Get(npc).Coord)
 
 	require.True(t, world.Components.HP.Has(npc))
 	hp := world.Components.HP.Get(npc)
@@ -469,7 +470,7 @@ func TestSpawnNeutralNPC_商人を生成すると在庫と会話データを持�
 	require.True(t, world.Components.SoloAI.Has(npc), "移動パターンを持つのでAIを持つ")
 	solo := world.Components.SoloAI.Get(npc)
 	assert.Equal(t, gc.AIStateWaiting, solo.SubState)
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 3, Y: 4}, solo.Origin, "生成位置がパトロール原点になる")
+	assert.Equal(t, plane.Coord[consts.Tile]{X: 3, Y: 4}, solo.Origin, "生成位置がパトロール原点になる")
 	assert.Equal(t, consts.AIVisionDistance, solo.ViewDistance)
 
 	stockTotal, _ := merchantStockTotal(t, world)
@@ -481,7 +482,7 @@ func TestSpawnNeutralNPC_商人以外は在庫を積まない(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 
-	npc, err := SpawnNeutralNPC(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "old_soldier")
+	npc, err := SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "old_soldier")
 	require.NoError(t, err)
 
 	require.True(t, world.Components.FactionNeutral.Has(npc))
@@ -494,7 +495,7 @@ func TestSpawnNeutralNPC_中立でないメンバーはエラーになる(t *tes
 
 	world := testutil.InitTestWorld(t)
 
-	_, err := SpawnNeutralNPC(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+	_, err := SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 
 	require.ErrorIs(t, err, errNotNeutralNPC)
 }
@@ -504,7 +505,7 @@ func TestSpawnNeutralNPC_存在しない名前はエラーになる(t *testing.T
 
 	world := testutil.InitTestWorld(t)
 
-	_, err := SpawnNeutralNPC(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "no_such_member")
+	_, err := SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "no_such_member")
 
 	require.ErrorAs(t, err, new(raw.KeyNotFoundError))
 }
@@ -536,7 +537,7 @@ func TestSpawnFieldItem_保存期間なしは腐敗しない(t *testing.T) {
 func TestMoveToBackpack_1個1エンティティなので合流しない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	owner, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	owner, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	// 同じ品を2つ拾ってバックパックへ移す。統合はせず2エンティティのまま残る。
@@ -609,7 +610,7 @@ func TestSpawnPlayer_存在しない名前はエラーになる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "存在しないキャラ")
+	_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "存在しないキャラ")
 
 	require.ErrorIs(t, err, ErrMemberGeneration)
 	var keyErr raw.KeyNotFoundError
@@ -622,7 +623,7 @@ func TestSpawnEnemy_存在しない名前はエラーになる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	_, err := SpawnEnemy(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "存在しない敵")
+	_, err := SpawnEnemy(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "存在しない敵")
 
 	require.ErrorIs(t, err, ErrEnemyGeneration)
 	var keyErr raw.KeyNotFoundError
@@ -743,7 +744,7 @@ func TestSpawnSplashText_画面中央にスプラッシュ効果を生成する(
 			require.Equal(t, 1, entityCount, "専用エンティティを1つだけ生成する")
 			require.NotNil(t, found, "エフェクトエンティティが生成される")
 			assert.Equal(t, "はじまり", found.Text)
-			assert.Equal(t, consts.Coord[float64]{X: 400, Y: 240}, found.Offset)
+			assert.Equal(t, plane.Coord[float64]{X: 400, Y: 240}, found.Offset)
 			assert.Equal(t, tt.wantFace, found.Face)
 		})
 	}

@@ -8,6 +8,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -669,7 +670,7 @@ func reachableFromEdge(cells [][]maptemplate.MapCell, blocks func(x, y int) bool
 func TestTileIndex_範囲の置物と後から足した置物だけを置物のあるマスとして返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	at := func(x consts.Tile) consts.Coord[consts.Tile] { return consts.Coord[consts.Tile]{X: x} }
+	at := func(x consts.Tile) plane.Coord[consts.Tile] { return plane.Coord[consts.Tile]{X: x} }
 	for _, x := range []consts.Tile{1, 7} {
 		_, err := lifecycle.SpawnProp(world, "window", x, 0)
 		require.NoError(t, err)
@@ -704,8 +705,8 @@ func TestTileIndex_索引を作る前に足した置物は作るときの走査�
 	ix := &tileIndex{world: world, loX: 0, hiX: 5}
 	prop, err := lifecycle.SpawnProp(world, "window", 2, 0)
 	require.NoError(t, err)
-	ix.addProp(prop, consts.Coord[consts.Tile]{X: 2})
-	assert.True(t, ix.hasProp(consts.Coord[consts.Tile]{X: 2}))
+	ix.addProp(prop, plane.Coord[consts.Tile]{X: 2})
+	assert.True(t, ix.hasProp(plane.Coord[consts.Tile]{X: 2}))
 }
 
 // TestFacilityTemplates_家と宿の備え付けは出る絵と出ない絵がある は家と宿の絵を部品まで展開し、暖炉が0か1つで、

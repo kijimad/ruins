@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/stretchr/testify/assert"
@@ -64,7 +65,7 @@ func TestNearSelector_中心座標がスポーン可能なら中心を返す(t *
 	t.Parallel()
 
 	plan := newSelectorTestPlan(true)
-	room := gc.Rect{Min: consts.Coord[consts.Tile]{X: 1, Y: 1}, Max: consts.Coord[consts.Tile]{X: 3, Y: 3}}
+	room := gc.Rect{Min: plane.Coord[consts.Tile]{X: 1, Y: 1}, Max: plane.Coord[consts.Tile]{X: 3, Y: 3}}
 	// radius=0 なので候補座標は常に中心そのものになる
 	sel := nearSelector(2, 2, 0, room, 1)
 

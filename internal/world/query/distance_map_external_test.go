@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -17,8 +18,8 @@ import (
 // マスは、地図では壊しに行く下る先になり、CanMoveTo では通れないので、この盤面には置かない
 func TestGetRaidDistanceMap_斜めの隣はCanMoveToでも通れる(t *testing.T) {
 	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+	at := func(x, y int) plane.Coord[consts.Tile] {
+		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, at(0, 0), "ash")
@@ -27,7 +28,7 @@ func TestGetRaidDistanceMap_斜めの隣はCanMoveToでも通れる(t *testing.T
 	si.Built, si.MapWidth, si.MapHeight = true, 8, 8
 	si.Characters = map[gc.GridElement]ecs.Entity{}
 	si.Blocked = map[gc.GridElement]bool{}
-	for _, c := range []consts.Coord[consts.Tile]{at(2, 1), at(1, 2), at(4, 3), at(3, 4), at(5, 5), at(6, 2), at(2, 6)} {
+	for _, c := range []plane.Coord[consts.Tile]{at(2, 1), at(1, 2), at(4, 3), at(3, 4), at(5, 5), at(6, 2), at(2, 6)} {
 		si.Blocked[gc.GridElement{Coord: c}] = true
 	}
 

@@ -6,7 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -38,7 +38,7 @@ func TestEnemySpawnerSystem_現れる夜明けに的の北の荒れ地のチャ�
 	assert.LessOrEqual(t, north, spawnerMaxChunks, "北へ7チャンクまで")
 	assert.True(t, overworld.IsWastelandChunk(world, consts.Chunk(at.X/30), consts.Chunk(at.Y/30)), "荒れ地のチャンクに置く")
 	assert.Equal(t, []consts.Tile{14, 11}, []consts.Tile{at.X % 30, at.Y % 30}, "巣の建物の絵をチャンクの中央にそろえる")
-	for _, d := range []consts.Coord[consts.Tile]{{X: -1, Y: -1}, {Y: -1}, {X: 1, Y: -1}, {X: -1}, {X: 1}, {X: -1, Y: 1}, {Y: 1}, {X: 1, Y: 1}} {
+	for _, d := range []plane.Coord[consts.Tile]{{X: -1, Y: -1}, {Y: -1}, {X: 1, Y: -1}, {X: -1}, {X: 1}, {X: -1, Y: 1}, {Y: 1}, {X: 1, Y: 1}} {
 		c := at.Add(d)
 		assert.False(t, query.GetSpatialIndex(world).IsBlocked(c), "周りの8マスは通れる: %v", c)
 	}
@@ -47,7 +47,7 @@ func TestEnemySpawnerSystem_現れる夜明けに的の北の荒れ地のチャ�
 	pq := ecs.NewFilter3[gc.Prop, gc.RawID, gc.GridElement](world.ECS).Query()
 	for pq.Next() {
 		_, id, g := pq.Get()
-		if id.ID == "ammo_crate" && geometry.ChebyshevDistance(at, g.Coord) <= 10 {
+		if id.ID == "ammo_crate" && plane.Chebyshev(at, g.Coord) <= 10 {
 			crates++
 		}
 	}
@@ -65,7 +65,7 @@ func TestEnemySpawnerSystem_現れる夜明けに的の北の荒れ地のチャ�
 			continue
 		}
 		nest++
-		assert.LessOrEqual(t, geometry.ChebyshevDistance(at, g.Coord), int(consts.TerritorialRadius), "縄張りの中に湧く")
+		assert.LessOrEqual(t, plane.Chebyshev(at, g.Coord), int(consts.TerritorialRadius), "縄張りの中に湧く")
 	}
 	assert.Equal(t, initial, nest)
 	assert.Equal(t, []string{"Something has taken root to the north. A swarm may come from it."}, logTexts(world))
@@ -181,7 +181,7 @@ func TestEnemySpawnerSystem_過ぎた足す時は1回だけ足して今より後
 func TestEnemySpawnerSystem_地上にいなければ現れない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 25, Y: 25}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 25, Y: 25}, "ash")
 	require.NoError(t, err)
 	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
 
@@ -208,8 +208,8 @@ func TestFindSpawnerTile_帯が小さく北に余地が無ければ北の端の1
 func TestIsNestSite(t *testing.T) {
 	t.Parallel()
 	const size = 20
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+	at := func(x, y int) plane.Coord[consts.Tile] {
+		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 	tests := []struct {
 		name  string

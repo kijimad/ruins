@@ -6,6 +6,7 @@ import (
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -16,8 +17,8 @@ import (
 
 // 既定カメラでは上矢印が北、下矢印が南のタイルを指す
 var (
-	northOfPlayer = consts.Coord[consts.Tile]{X: 10, Y: 9}
-	southOfPlayer = consts.Coord[consts.Tile]{X: 10, Y: 11}
+	northOfPlayer = plane.Coord[consts.Tile]{X: 10, Y: 9}
+	southOfPlayer = plane.Coord[consts.Tile]{X: 10, Y: 11}
 )
 
 func TestStartDirectionAction(t *testing.T) {
@@ -26,7 +27,7 @@ func TestStartDirectionAction(t *testing.T) {
 	t.Run("候補が無ければ行動しない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		trans, err := startDirectionAction(world, attackAction(world))
@@ -39,7 +40,7 @@ func TestStartDirectionAction(t *testing.T) {
 	t.Run("候補が1つなら選ばせずに実行する", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnProp(world, "wooden_crate", northOfPlayer.X, northOfPlayer.Y)
 		require.NoError(t, err)
@@ -56,7 +57,7 @@ func TestStartDirectionAction(t *testing.T) {
 	t.Run("候補が複数なら方向選択を開く", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnProp(world, "wooden_crate", northOfPlayer.X, northOfPlayer.Y)
 		require.NoError(t, err)
@@ -77,7 +78,7 @@ func TestDirectionSelectState_doAction(t *testing.T) {
 	t.Run("候補の向きを選ぶと実行して閉じる", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnProp(world, "wooden_crate", northOfPlayer.X, northOfPlayer.Y)
 		require.NoError(t, err)
@@ -99,7 +100,7 @@ func TestDirectionSelectState_doAction(t *testing.T) {
 	t.Run("候補でない向きは無視して開いたままにする", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnProp(world, "wooden_crate", northOfPlayer.X, northOfPlayer.Y)
 		require.NoError(t, err)
@@ -119,7 +120,7 @@ func TestDirectionSelectState_doAction(t *testing.T) {
 	t.Run("Escでは行動せずに閉じる", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnProp(world, "wooden_crate", northOfPlayer.X, northOfPlayer.Y)
 		require.NoError(t, err)

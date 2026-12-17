@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -76,7 +77,7 @@ func TestResetExploredTiles(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	query.GetCurrentStageField(world).ExploredTiles = map[gc.GridElement]bool{
-		{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}}: true,
+		{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}}: true,
 	}
 
 	ResetExploredTiles(world)
@@ -89,18 +90,18 @@ func TestBind(t *testing.T) {
 
 	// 生成物相当。GridElement を持ち StageBound なし
 	tile := world.ECS.NewEntity()
-	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}})
+	world.Components.GridElement.Add(tile, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}})
 	enemy := world.ECS.NewEntity()
-	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 2, Y: 2}})
+	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 2}})
 
 	// Player はステージをまたいで生きるので束縛しない
 	player := world.ECS.NewEntity()
-	world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 3}})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}})
 	world.Components.Player.Add(player, &gc.Player{})
 
 	// 既に別ステージに束縛されたエンティティは上書きしない
 	existing := world.ECS.NewEntity()
-	world.Components.GridElement.Add(existing, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 4, Y: 4}})
+	world.Components.GridElement.Add(existing, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 4, Y: 4}})
 	world.Components.StageBound.Add(existing, &gc.StageBound{Key: stageB})
 
 	Bind(world, stageA)
@@ -146,7 +147,7 @@ func TestSwapTo_未タグの湧きエンティティを現ステージへ回収�
 
 	// プレイ中に湧いた未束縛のフィールドエンティティ。ドロップや置いたアイテム相当
 	drop := world.ECS.NewEntity()
-	world.Components.GridElement.Add(drop, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 3}})
+	world.Components.GridElement.Add(drop, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}})
 
 	require.NoError(t, SwapTo(world, stageB, func(world w.World, key gc.StageKey) error {
 		addStageEntity(t, world, key)
@@ -168,7 +169,7 @@ func TestSwapTo_生成失敗時は現ステージを壊さない(t *testing.T) {
 	// 現ステージ A の StageField に探索履歴を持たせる
 	field := query.EnsureStageField(world, stageA)
 	field.ExploredTiles = map[gc.GridElement]bool{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}}: true,
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}}: true,
 	}
 
 	// 未訪問 B への生成が失敗する
@@ -209,7 +210,7 @@ func TestSwapTo_探索履歴をリセットする(t *testing.T) {
 	d.CurrentStage = stageA
 	// 現ステージ A の StageField に探索履歴を持たせる
 	query.EnsureStageField(world, stageA).ExploredTiles = map[gc.GridElement]bool{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}}: true,
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}}: true,
 	}
 
 	// 生成した階にも StageField を用意する。実ゲームでは spawnFloor が StageField を作る
