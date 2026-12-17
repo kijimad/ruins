@@ -42,6 +42,10 @@ grill: ## 全テストを時間予算いっぱい反復してフレーキーを�
 	RUINS_LOG_LEVEL=ignore $(SOFTWARE_GL) \
 	$(BWRAP_CMD) scripts/grill.sh
 
+.PHONY: flake-report
+flake-report: ## CI の失敗を集計して表示する。FLAKE_PUBLISH=1 で固定の Issue の本文を上書きする
+	@./scripts/flake_report.sh
+
 .PHONY: bench
 bench: ## ベンチマークを全て実行する。反復数は GOFLAGS=-count=N で変える
 	RUINS_LOG_LEVEL=ignore \
