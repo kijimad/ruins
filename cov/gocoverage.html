@@ -73,7 +73,7 @@
 				
 				<option value="file8">github.com/kijimaD/ruins/internal/activity/errors.go (100.0%)</option>
 				
-				<option value="file9">github.com/kijimaD/ruins/internal/activity/execute_interaction.go (77.8%)</option>
+				<option value="file9">github.com/kijimaD/ruins/internal/activity/execute_interaction.go (78.0%)</option>
 				
 				<option value="file10">github.com/kijimaD/ruins/internal/activity/injury.go (93.5%)</option>
 				
@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/kijimaD/ruins/internal/aiinput/errors.go (100.0%)</option>
 				
-				<option value="file29">github.com/kijimaD/ruins/internal/aiinput/planner.go (91.0%)</option>
+				<option value="file29">github.com/kijimaD/ruins/internal/aiinput/planner.go (89.6%)</option>
 				
 				<option value="file30">github.com/kijimaD/ruins/internal/aiinput/planner_solo.go (91.8%)</option>
 				
@@ -677,7 +677,7 @@
 				
 				<option value="file310">github.com/kijimaD/ruins/internal/systems/decoration.go (46.7%)</option>
 				
-				<option value="file311">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.9%)</option>
+				<option value="file311">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.4%)</option>
 				
 				<option value="file312">github.com/kijimaD/ruins/internal/systems/energy_use.go (100.0%)</option>
 				
@@ -867,7 +867,7 @@
 				
 				<option value="file405">github.com/kijimaD/ruins/internal/world/query/body_funcs.go (100.0%)</option>
 				
-				<option value="file406">github.com/kijimaD/ruins/internal/world/query/cube.go (78.7%)</option>
+				<option value="file406">github.com/kijimaD/ruins/internal/world/query/cube.go (74.8%)</option>
 				
 				<option value="file407">github.com/kijimaD/ruins/internal/world/query/cube_body.go (76.2%)</option>
 				
@@ -2876,7 +2876,6 @@ import (
         "fmt"
 
         gc "github.com/kijimaD/ruins/internal/components"
-        "github.com/kijimaD/ruins/internal/gamelog"
         w "github.com/kijimaD/ruins/internal/world"
 
         "github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -2904,12 +2903,6 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
                 <span class="cov0" title="0">return nil, fmt.Errorf("invalid ActivationWay: %w", err)
 </span>        }
 
-        <span class="cov8" title="1">if query.BlockedWhileDriving(world, target) </span>{
-                <span class="cov8" title="1">msg := query.T(world, "You cannot use facilities while driving.")
-                gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
-                return &amp;ActionResult{Success: false, State: gc.ActivityStateCanceled, Message: msg}, nil
-</span>        }
-
         <span class="cov8" title="1">switch interaction </span>{
         case gc.InteractionPortalNext:
                 // 共存方式の下り。同一 State 内 swapTo で現階を退避し、再訪で復元できる
@@ -2935,7 +2928,7 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 </span>                }
                 <span class="cov0" title="0">return executePortal(world, gc.OpenCubeMenuEvent(cube), "cube menu state change request error", "opened cube menu")</span>
         case gc.InteractionToggle:
-                <span class="cov0" title="0">return Execute(NewToggleActivity(target), actor, world)</span>
+                <span class="cov8" title="1">return Execute(NewToggleActivity(target), actor, world)</span>
         }
         // default を置かず exhaustive に全種別を強制する。未知入力は raw/save 由来でありうるので
         // panic せず error で loud に落とす
@@ -6343,7 +6336,7 @@ func calculateMoveCandidates(delta consts.Coord[consts.Tile]) []consts.Coord[con
         case dy != 0:
                 <span class="cov8" title="1">moveY := consts.Tile(1)
                 if dy &lt; 0 </span>{
-                        <span class="cov8" title="1">moveY = -1
+                        <span class="cov0" title="0">moveY = -1
 </span>                }
                 <span class="cov8" title="1">candidates = append(candidates, consts.Coord[consts.Tile]{X: 0, Y: moveY})
                 candidates = append(candidates, consts.Coord[consts.Tile]{X: 1, Y: 0})
@@ -41002,14 +40995,14 @@ func GetInteractionActions(world w.World) []InteractionAction {
 }
 
 // appendToggleActions は足元と隣のマスに置いてあるスイッチを持つ物へ、点けるか消すかのアクションを足す。
-// 同じマスに積んだ同じ物は、先に見つけた1つだけを出す。運転している間に使えない物は出さない
+// 同じマスに積んだ同じ物は、先に見つけた1つだけを出す
 func appendToggleActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
         <span class="cov8" title="1">seen := map[query.LocatedStackKey]bool{}
         q := query.ActiveFilter2[gc.Switch, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
         for q.Next() </span>{
                 <span class="cov8" title="1">e := q.Entity()
                 grid := world.Components.GridElement.Get(e)
-                if geometry.ChebyshevDistance(playerGrid.Coord, grid.Coord) &gt; 1 || query.BlockedWhileDriving(world, e) </span>{
+                if geometry.ChebyshevDistance(playerGrid.Coord, grid.Coord) &gt; 1 </span>{
                         <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">if key, ok := query.LocatedStackKeyOf(world, e); ok </span>{
@@ -49132,7 +49125,7 @@ func carriesAccepted(world w.World, sink FuelSink) bool {
 }
 
 // refillTargets はプレイヤーの手が届くためる物のうち、入れ物でない物を満タンの物も含めて返す。
-// 持っている灯り、足元か隣に置いてある炉や灯り、キューブが並ぶ。運転している間に使えない物は並べない。
+// 持っている灯り、足元か隣に置いてある炉や灯り、キューブが並ぶ。
 // 同じ所にある同じ物は、先に見つけた1つだけを並べる
 func refillTargets(world w.World) []ecs.Entity {
         <span class="cov8" title="1">player, err := query.GetPlayerEntity(world)
@@ -49144,7 +49137,7 @@ func refillTargets(world w.World) []ecs.Entity {
         q := query.ActiveFilter1[gc.EnergyStore](world).Without(ecs.C[gc.Dead]()).Query()
         for q.Next() </span>{
                 <span class="cov8" title="1">e := q.Entity()
-                if query.IsEnergyContainer(world, e) || !query.InReach(world, player, e) || query.BlockedWhileDriving(world, e) </span>{
+                if query.IsEnergyContainer(world, e) || !query.InReach(world, player, e) </span>{
                         <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">if key, ok := query.LocatedStackKeyOf(world, e); ok </span>{
@@ -52023,7 +52016,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
                         if !query.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov0" title="0">return false
+                                <span class="cov8" title="1">return false
 </span>                        }
                 }
         }
@@ -65716,28 +65709,11 @@ func CubeHoldsBand(world w.World) bool {
         return HasParkedCube(world) &amp;&amp; !driven
 </span>}
 
-// BlockedWhileDriving は運転している間に target を使えないかを返す。運転している間は、運転しているキューブの操縦盤のほかは、
-// キューブも、どこに置いた設備も使わない。隣に停めた別のキューブの操縦盤も、そこから設備を変えられるので使わせない
-func BlockedWhileDriving(world w.World, target ecs.Entity) bool {
-        <span class="cov8" title="1">driven, driving := DrivenCube(world)
-        if !driving </span>{
-                <span class="cov8" title="1">return false
-</span>        }
-        <span class="cov8" title="1">if world.Components.Cube.Has(target) </span>{
-                <span class="cov8" title="1">return true
-</span>        }
-        <span class="cov8" title="1">if !world.Components.Deployable.Has(target) || !world.Components.Prop.Has(target) </span>{
-                <span class="cov8" title="1">return false
-</span>        }
-        <span class="cov8" title="1">seat, ok := CubeControlsOf(world, driven)
-        return !ok || seat != target</span>
-}
-
 // CubeControlsOf は cube の操縦盤を返す。操縦盤は1台に1つで、車体の範囲にある。無ければ ok=false
 func CubeControlsOf(world w.World, cube ecs.Entity) (ecs.Entity, bool) {
-        <span class="cov8" title="1">for _, f := range BodyFacilities(world, cube) </span>{
-                <span class="cov8" title="1">if world.Components.CubeControls.Has(f) </span>{
-                        <span class="cov8" title="1">return f, true
+        <span class="cov0" title="0">for _, f := range BodyFacilities(world, cube) </span>{
+                <span class="cov0" title="0">if world.Components.CubeControls.Has(f) </span>{
+                        <span class="cov0" title="0">return f, true
 </span>                }
         }
         <span class="cov0" title="0">return gc.InvalidEntity, false</span>
@@ -65906,7 +65882,7 @@ func BodyFacilities(world w.World, cube ecs.Entity) []ecs.Entity {
 }
 
 // otherBodies は self 以外のキューブの車体のマスと、その上下左右の隣のマスを合わせて返す。車体は位置から導くので、
-// 2つの車体が隣り合うと枠がつながって1つの車体になってしまう。隣も含めて避ければ、車体どうしは必ず1マス離れる
+// 2つの車体が隣り合うと枠がつながって1つの車体になってしまう。隣も含めて避ければ、車体どうしは上下左右では必ず1マス離れる
 func otherBodies(world w.World, self ecs.Entity) TileSet {
         <span class="cov8" title="1">return otherBodiesIn(world, frameTiles(world), self)
 </span>}

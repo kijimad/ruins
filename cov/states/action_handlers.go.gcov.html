@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 13:31:49</td>
+            <td class="headerValue">2026-12-17 14:26:14</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -130,14 +130,14 @@
 <span id="L68"><span class="lineNum">      68</span>              : }</span>
 <span id="L69"><span class="lineNum">      69</span>              : </span>
 <span id="L70"><span class="lineNum">      70</span>              : // appendToggleActions は足元と隣のマスに置いてあるスイッチを持つ物へ、点けるか消すかのアクションを足す。</span>
-<span id="L71"><span class="lineNum">      71</span>              : // 同じマスに積んだ同じ物は、先に見つけた1つだけを出す。運転している間に使えない物は出さない</span>
+<span id="L71"><span class="lineNum">      71</span>              : // 同じマスに積んだ同じ物は、先に見つけた1つだけを出す</span>
 <span id="L72"><span class="lineNum">      72</span>              : func appendToggleActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {</span>
 <span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :         seen := map[query.LocatedStackKey]bool{}</span></span>
 <span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :         q := query.ActiveFilter2[gc.Switch, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()</span></span>
 <span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
 <span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :                 e := q.Entity()</span></span>
 <span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">           1 :                 grid := world.Components.GridElement.Get(e)</span></span>
-<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :                 if geometry.ChebyshevDistance(playerGrid.Coord, grid.Coord) &gt; 1 || query.BlockedWhileDriving(world, e) {</span></span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :                 if geometry.ChebyshevDistance(playerGrid.Coord, grid.Coord) &gt; 1 {</span></span>
 <span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :                         continue</span></span>
 <span id="L80"><span class="lineNum">      80</span>              :                 }</span>
 <span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :                 if key, ok := query.LocatedStackKeyOf(world, e); ok {</span></span>

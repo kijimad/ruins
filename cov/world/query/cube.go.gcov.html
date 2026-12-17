@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">78.4&nbsp;%</td>
-            <td class="headerCovTableEntry">167</td>
-            <td class="headerCovTableEntry">131</td>
+            <td class="headerCovTableEntryLo">74.2&nbsp;%</td>
+            <td class="headerCovTableEntry">155</td>
+            <td class="headerCovTableEntry">115</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 13:31:49</td>
+            <td class="headerValue">2026-12-17 14:26:14</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -316,43 +316,26 @@
 <span id="L254"><span class="lineNum">     254</span> <span class="tlaUNC">           0 :         return HasParkedCube(world) &amp;&amp; !driven</span></span>
 <span id="L255"><span class="lineNum">     255</span> <span class="tlaUNC">           0 : }</span></span>
 <span id="L256"><span class="lineNum">     256</span>              : </span>
-<span id="L257"><span class="lineNum">     257</span>              : // BlockedWhileDriving は運転している間に target を使えないかを返す。運転している間は、運転しているキューブの操縦盤のほかは、</span>
-<span id="L258"><span class="lineNum">     258</span>              : // キューブも、どこに置いた設備も使わない。隣に停めた別のキューブの操縦盤も、そこから設備を変えられるので使わせない</span>
-<span id="L259"><span class="lineNum">     259</span>              : func BlockedWhileDriving(world w.World, target ecs.Entity) bool {</span>
-<span id="L260"><span class="lineNum">     260</span> <span class="tlaGNC">           1 :         driven, driving := DrivenCube(world)</span></span>
-<span id="L261"><span class="lineNum">     261</span> <span class="tlaGNC">           1 :         if !driving {</span></span>
-<span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">           1 :                 return false</span></span>
-<span id="L263"><span class="lineNum">     263</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L264"><span class="lineNum">     264</span> <span class="tlaGNC">           1 :         if world.Components.Cube.Has(target) {</span></span>
-<span id="L265"><span class="lineNum">     265</span> <span class="tlaGNC">           1 :                 return true</span></span>
-<span id="L266"><span class="lineNum">     266</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L267"><span class="lineNum">     267</span> <span class="tlaGNC">           1 :         if !world.Components.Deployable.Has(target) || !world.Components.Prop.Has(target) {</span></span>
-<span id="L268"><span class="lineNum">     268</span> <span class="tlaGNC">           1 :                 return false</span></span>
-<span id="L269"><span class="lineNum">     269</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L270"><span class="lineNum">     270</span> <span class="tlaGNC">           1 :         seat, ok := CubeControlsOf(world, driven)</span></span>
-<span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">           1 :         return !ok || seat != target</span></span>
-<span id="L272"><span class="lineNum">     272</span>              : }</span>
-<span id="L273"><span class="lineNum">     273</span>              : </span>
-<span id="L274"><span class="lineNum">     274</span>              : // CubeControlsOf は cube の操縦盤を返す。操縦盤は1台に1つで、車体の範囲にある。無ければ ok=false</span>
-<span id="L275"><span class="lineNum">     275</span>              : func CubeControlsOf(world w.World, cube ecs.Entity) (ecs.Entity, bool) {</span>
-<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">           1 :         for _, f := range BodyFacilities(world, cube) {</span></span>
-<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">           1 :                 if world.Components.CubeControls.Has(f) {</span></span>
-<span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">           1 :                         return f, true</span></span>
-<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L280"><span class="lineNum">     280</span>              :         }</span>
-<span id="L281"><span class="lineNum">     281</span> <span class="tlaUNC">           0 :         return gc.InvalidEntity, false</span></span>
-<span id="L282"><span class="lineNum">     282</span>              : }</span>
-<span id="L283"><span class="lineNum">     283</span>              : </span>
-<span id="L284"><span class="lineNum">     284</span>              : // PlayerOnCubeControls はプレイヤーが cube の操縦盤の上にいるかを返す。運転しているキューブではこれが真であることを</span>
-<span id="L285"><span class="lineNum">     285</span>              : // 決まりとし、運転の1歩はプレイヤーを車体と同じだけ動かす</span>
-<span id="L286"><span class="lineNum">     286</span>              : func PlayerOnCubeControls(world w.World, cube ecs.Entity) bool {</span>
-<span id="L287"><span class="lineNum">     287</span> <span class="tlaUNC">           0 :         player, err := GetPlayerEntity(world)</span></span>
-<span id="L288"><span class="lineNum">     288</span> <span class="tlaUNC">           0 :         if err != nil {</span></span>
-<span id="L289"><span class="lineNum">     289</span> <span class="tlaUNC">           0 :                 return false</span></span>
-<span id="L290"><span class="lineNum">     290</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L291"><span class="lineNum">     291</span> <span class="tlaUNC">           0 :         seat, ok := CubeControlsOf(world, cube)</span></span>
-<span id="L292"><span class="lineNum">     292</span> <span class="tlaUNC">           0 :         return ok &amp;&amp; world.Components.GridElement.Get(seat).Coord == world.Components.GridElement.Get(player).Coord</span></span>
-<span id="L293"><span class="lineNum">     293</span>              : }</span>
+<span id="L257"><span class="lineNum">     257</span>              : // CubeControlsOf は cube の操縦盤を返す。操縦盤は1台に1つで、車体の範囲にある。無ければ ok=false</span>
+<span id="L258"><span class="lineNum">     258</span>              : func CubeControlsOf(world w.World, cube ecs.Entity) (ecs.Entity, bool) {</span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaUNC">           0 :         for _, f := range BodyFacilities(world, cube) {</span></span>
+<span id="L260"><span class="lineNum">     260</span> <span class="tlaUNC">           0 :                 if world.Components.CubeControls.Has(f) {</span></span>
+<span id="L261"><span class="lineNum">     261</span> <span class="tlaUNC">           0 :                         return f, true</span></span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L263"><span class="lineNum">     263</span>              :         }</span>
+<span id="L264"><span class="lineNum">     264</span> <span class="tlaUNC">           0 :         return gc.InvalidEntity, false</span></span>
+<span id="L265"><span class="lineNum">     265</span>              : }</span>
+<span id="L266"><span class="lineNum">     266</span>              : </span>
+<span id="L267"><span class="lineNum">     267</span>              : // PlayerOnCubeControls はプレイヤーが cube の操縦盤の上にいるかを返す。運転しているキューブではこれが真であることを</span>
+<span id="L268"><span class="lineNum">     268</span>              : // 決まりとし、運転の1歩はプレイヤーを車体と同じだけ動かす</span>
+<span id="L269"><span class="lineNum">     269</span>              : func PlayerOnCubeControls(world w.World, cube ecs.Entity) bool {</span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaUNC">           0 :         player, err := GetPlayerEntity(world)</span></span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaUNC">           0 :         if err != nil {</span></span>
+<span id="L272"><span class="lineNum">     272</span> <span class="tlaUNC">           0 :                 return false</span></span>
+<span id="L273"><span class="lineNum">     273</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaUNC">           0 :         seat, ok := CubeControlsOf(world, cube)</span></span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaUNC">           0 :         return ok &amp;&amp; world.Components.GridElement.Get(seat).Coord == world.Components.GridElement.Get(player).Coord</span></span>
+<span id="L276"><span class="lineNum">     276</span>              : }</span>
         </pre>
               </td>
             </tr>
