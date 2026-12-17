@@ -24,7 +24,6 @@ jobs:
       - name: Generate coverage report
         run: |
           # lcovインストール
-          sudo apt update -y
           sudo apt install -y lcov
           go install github.com/jandelgado/gcov2lcov@v1.1.1
           # レポート生成

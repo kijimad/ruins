@@ -3,9 +3,12 @@ description: 'Ebiten のビルドとテストに使う Go と画面まわりを�
 runs:
   using: "composite"
   steps:
-    - name: prepare display
+    - name: install runtime libraries
       shell: bash
       run: |
+        sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
+        sudo apt update -y
+        sudo apt install -y libx11-6 libgl1 libglx-mesa0 libgl1-mesa-dri libxcursor1 libxi6 libxinerama1 libxrandr2 libxrender1 libxext6 xvfb
         # golden は Mesa の描画に依存するので、ずれを切り分けられるよう版を残す
         dpkg-query -W -f='${Package} ${Version}\n' 'libgl1-mesa-dri' 'libglx-mesa0' 'mesa-libgallium*' || true
         # 仮想ディスプレイはここでは起動しない。make の各ターゲットが xvfb-run -a で
