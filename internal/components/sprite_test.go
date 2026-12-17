@@ -51,8 +51,7 @@ func TestTexture_UnmarshalText(t *testing.T) {
 		var tex Texture
 		err := tex.UnmarshalText([]byte("metadata/fonts/fonts.toml"))
 
-		require.Error(t, err)
-		assert.NotErrorIs(t, err, fs.ErrNotExist, "ファイルは存在するのでデコードエラーであるはず")
+		require.ErrorIs(t, err, image.ErrFormat)
 		assert.Nil(t, tex.Image)
 		assert.Nil(t, tex.Source)
 	})
