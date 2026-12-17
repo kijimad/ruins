@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/kijimaD/ruins/internal/aiinput/errors.go (100.0%)</option>
 				
-				<option value="file29">github.com/kijimaD/ruins/internal/aiinput/planner.go (91.0%)</option>
+				<option value="file29">github.com/kijimaD/ruins/internal/aiinput/planner.go (89.6%)</option>
 				
 				<option value="file30">github.com/kijimaD/ruins/internal/aiinput/planner_solo.go (91.8%)</option>
 				
@@ -223,7 +223,7 @@
 				
 				<option value="file83">github.com/kijimaD/ruins/internal/components/hand_selection.go (100.0%)</option>
 				
-				<option value="file84">github.com/kijimaD/ruins/internal/components/health_status.go (96.2%)</option>
+				<option value="file84">github.com/kijimaD/ruins/internal/components/health_status.go (96.3%)</option>
 				
 				<option value="file85">github.com/kijimaD/ruins/internal/components/hunger.go (100.0%)</option>
 				
@@ -677,7 +677,7 @@
 				
 				<option value="file310">github.com/kijimaD/ruins/internal/systems/decoration.go (46.7%)</option>
 				
-				<option value="file311">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.4%)</option>
+				<option value="file311">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.9%)</option>
 				
 				<option value="file312">github.com/kijimaD/ruins/internal/systems/energy_use.go (100.0%)</option>
 				
@@ -6343,7 +6343,7 @@ func calculateMoveCandidates(delta consts.Coord[consts.Tile]) []consts.Coord[con
         case dy != 0:
                 <span class="cov8" title="1">moveY := consts.Tile(1)
                 if dy &lt; 0 </span>{
-                        <span class="cov8" title="1">moveY = -1
+                        <span class="cov0" title="0">moveY = -1
 </span>                }
                 <span class="cov8" title="1">candidates = append(candidates, consts.Coord[consts.Tile]{X: 0, Y: moveY})
                 candidates = append(candidates, consts.Coord[consts.Tile]{X: 1, Y: 0})
@@ -13888,6 +13888,7 @@ func (hs *HealthStatus) bloodLossCause(defs ConditionDefs) DeathCause {
                         <span class="cov8" title="1">c := &amp;hs.Parts[i].Conditions[j]
                         if d := defs.BloodDrop(c); d &gt; best </span>{
                                 <span class="cov8" title="1">best = d
+                                cause = CauseBloodLoss
                                 if def := defs.conds[c.Type]; def.Cause != "" </span>{
                                         <span class="cov8" title="1">cause = def.Cause
 </span>                                }
@@ -22826,10 +22827,12 @@ func (b LineCorridorPlanner) BuildCorridors(planData *MetaPlan) {
                         centerPoints := createLShapedCorridor(centerStart, centerEnd)
 </span>
                         // サイドのL字型廊下を生成する
-                        <span class="cov8" title="1">corridorWidth := b.Width
+                        // 偶数幅は中心線より正の側へ1マス多く広げる
+                        <span class="cov8" title="1">lo := -(b.Width - 1) / 2
+                        hi := lo + b.Width - 1
                         var sidePoints []consts.Coord[consts.Tile]
-                        for offsetX := -(corridorWidth / 2); offsetX &lt;= corridorWidth/2; offsetX++ </span>{
-                                <span class="cov8" title="1">for offsetY := -(corridorWidth / 2); offsetY &lt;= corridorWidth/2; offsetY++ </span>{
+                        for offsetX := lo; offsetX &lt;= hi; offsetX++ </span>{
+                                <span class="cov8" title="1">for offsetY := lo; offsetY &lt;= hi; offsetY++ </span>{
                                         <span class="cov8" title="1">if offsetX == 0 &amp;&amp; offsetY == 0 </span>{
                                                 <span class="cov8" title="1">continue</span>
                                         }
@@ -40578,6 +40581,7 @@ func skipComponents() []ecs.Comp {
                 ecs.C[gc.StateChangeRequest](), // イベント・毎ターン消費
                 ecs.C[gc.Dead](),               // 一時・毎ターン掃除
                 ecs.C[gc.Activity](),           // 実行中アクティビティ・毎ターン変動
+                ecs.C[gc.Sleeping](),           // 睡眠の Activity と対で付け外しする。Activity と一緒に消す
                 ecs.C[gc.LastActivity](),       // ターン進行で消費
                 ecs.C[gc.UserSettings](),       // config 由来のランタイムミラー。ロード時に config から再構築
 </span>        }
@@ -52019,7 +52023,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
                         if !query.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov8" title="1">return false
+                                <span class="cov0" title="0">return false
 </span>                        }
                 }
         }
@@ -55974,7 +55978,7 @@ func isTileVisibleByRaycast(player, target consts.Coord[consts.WorldPixel], bloc
         <span class="cov8" title="1">return bresenhamLineOfSight(playerTileX, playerTileY, targetTileX, targetTileY, blockIndex)</span>
 }
 
-// bresenhamLineOfSight はブレゼンハムアルゴリズムを使用したタイルベース視線判定
+// bresenhamLineOfSight はブレゼンハムアルゴリズムを使用したタイルベース視線判定。起点と終点のタイルは遮らない
 func bresenhamLineOfSight(x0, y0, x1, y1 int, blockIndex map[gc.GridElement]bool) bool {
         <span class="cov8" title="1">dx := geometry.Abs(x1 - x0)
         dy := geometry.Abs(y1 - y0)
@@ -56000,8 +56004,7 @@ func bresenhamLineOfSight(x0, y0, x1, y1 int, blockIndex map[gc.GridElement]bool
                         <span class="cov8" title="1">return true
 </span>                }
 
-                // 現在のタイルが視界を遮るかチェック
-                <span class="cov8" title="1">if blockIndex[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}}] </span>{
+                <span class="cov8" title="1">if (x != x0 || y != y0) &amp;&amp; blockIndex[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}}] </span>{
                         <span class="cov8" title="1">return false
 </span>                }
 

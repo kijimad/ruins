@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryHi">96.1&nbsp;%</td>
-            <td class="headerCovTableEntry">206</td>
-            <td class="headerCovTableEntry">198</td>
+            <td class="headerCovTableEntry">207</td>
+            <td class="headerCovTableEntry">199</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-17 13:23:47</td>
+            <td class="headerValue">2026-12-17 13:27:26</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -463,110 +463,111 @@
 <span id="L401"><span class="lineNum">     401</span> <span class="tlaGNC">           1 :                         c := &amp;hs.Parts[i].Conditions[j]</span></span>
 <span id="L402"><span class="lineNum">     402</span> <span class="tlaGNC">           1 :                         if d := defs.BloodDrop(c); d &gt; best {</span></span>
 <span id="L403"><span class="lineNum">     403</span> <span class="tlaGNC">           1 :                                 best = d</span></span>
-<span id="L404"><span class="lineNum">     404</span> <span class="tlaGNC">           1 :                                 if def := defs.conds[c.Type]; def.Cause != &quot;&quot; {</span></span>
-<span id="L405"><span class="lineNum">     405</span> <span class="tlaGNC">           1 :                                         cause = def.Cause</span></span>
-<span id="L406"><span class="lineNum">     406</span> <span class="tlaGNC">           1 :                                 }</span></span>
-<span id="L407"><span class="lineNum">     407</span>              :                         }</span>
-<span id="L408"><span class="lineNum">     408</span>              :                 }</span>
-<span id="L409"><span class="lineNum">     409</span>              :         }</span>
-<span id="L410"><span class="lineNum">     410</span> <span class="tlaGNC">           1 :         return cause</span></span>
-<span id="L411"><span class="lineNum">     411</span>              : }</span>
-<span id="L412"><span class="lineNum">     412</span>              : </span>
-<span id="L413"><span class="lineNum">     413</span>              : // IsHPDraining はいま HP を削る要因があるかを返す。血液量が危険域なら削っている。</span>
-<span id="L414"><span class="lineNum">     414</span>              : // 削っているあいだは自然回復を止め、減っているのを読み取れるようにする</span>
-<span id="L415"><span class="lineNum">     415</span>              : func (hs *HealthStatus) IsHPDraining(defs ConditionDefs) bool {</span>
-<span id="L416"><span class="lineNum">     416</span> <span class="tlaGNC">           1 :         drain, _ := hs.BloodLossHPDrain(defs)</span></span>
-<span id="L417"><span class="lineNum">     417</span> <span class="tlaGNC">           1 :         return drain &gt; 0</span></span>
-<span id="L418"><span class="lineNum">     418</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L419"><span class="lineNum">     419</span>              : </span>
-<span id="L420"><span class="lineNum">     420</span>              : // BodyFuncs は不調から身体機能の一式を導出する。保存済みの値でなく Timer と Severity から計算する。</span>
-<span id="L421"><span class="lineNum">     421</span>              : // 部位ごとの不調が対応機能を下げ、痛みと全身性の不調が意識を下げ、意識を全体乗数として局所機能へ掛ける。</span>
-<span id="L422"><span class="lineNum">     422</span>              : // needConds に全身性の不調を渡すと保存された不調と一緒に集約する。渡さなければ保存された不調だけで導出する</span>
-<span id="L423"><span class="lineNum">     423</span>              : func (hs *HealthStatus) BodyFuncs(defs ConditionDefs, needConds ...HealthCondition) BodyFuncs {</span>
-<span id="L424"><span class="lineNum">     424</span> <span class="tlaGNC">           1 :         pain := 0</span></span>
-<span id="L425"><span class="lineNum">     425</span> <span class="tlaGNC">           1 :         bloodDrop := 0</span></span>
-<span id="L426"><span class="lineNum">     426</span> <span class="tlaGNC">           1 :         var manip, moving, sight, systemic int // 各機能の低下量</span></span>
-<span id="L427"><span class="lineNum">     427</span> <span class="tlaGNC">           1 :         for i := range hs.Parts {</span></span>
-<span id="L428"><span class="lineNum">     428</span> <span class="tlaGNC">           1 :                 for j := range hs.Parts[i].Conditions {</span></span>
-<span id="L429"><span class="lineNum">     429</span> <span class="tlaGNC">           1 :                         cond := &amp;hs.Parts[i].Conditions[j]</span></span>
-<span id="L430"><span class="lineNum">     430</span> <span class="tlaGNC">           1 :                         p, drop := defs.severityImpact(cond)</span></span>
-<span id="L431"><span class="lineNum">     431</span> <span class="tlaGNC">           1 :                         pain += p</span></span>
-<span id="L432"><span class="lineNum">     432</span> <span class="tlaGNC">           1 :                         bloodDrop += defs.BloodDrop(cond)</span></span>
-<span id="L433"><span class="lineNum">     433</span> <span class="tlaGNC">           1 :                         switch bodyPartFunction(BodyPart(i)) {</span></span>
-<span id="L434"><span class="lineNum">     434</span>              :                         case BodyFuncManipulation:</span>
-<span id="L435"><span class="lineNum">     435</span> <span class="tlaGNC">           1 :                                 manip += drop</span></span>
-<span id="L436"><span class="lineNum">     436</span>              :                         case BodyFuncMoving:</span>
-<span id="L437"><span class="lineNum">     437</span> <span class="tlaGNC">           1 :                                 moving += drop</span></span>
-<span id="L438"><span class="lineNum">     438</span>              :                         case BodyFuncSight:</span>
-<span id="L439"><span class="lineNum">     439</span> <span class="tlaGNC">           1 :                                 sight += drop</span></span>
-<span id="L440"><span class="lineNum">     440</span>              :                         case BodyFuncConsciousness:</span>
-<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">           1 :                                 systemic += drop</span></span>
-<span id="L442"><span class="lineNum">     442</span> <span class="tlaUNC">           0 :                         case BodyFuncMetabolism:</span></span>
-<span id="L443"><span class="lineNum">     443</span>              :                                 // 代謝は部位に割り当てない。疲労・空腹の不調から下記で導く</span>
-<span id="L444"><span class="lineNum">     444</span>              :                         }</span>
-<span id="L445"><span class="lineNum">     445</span>              :                 }</span>
-<span id="L446"><span class="lineNum">     446</span>              :         }</span>
-<span id="L447"><span class="lineNum">     447</span>              : </span>
-<span id="L448"><span class="lineNum">     448</span>              :         // 疲労・空腹の不調は全身性。意識へ集約し、代謝を下げる量 needDrop としても集計する</span>
-<span id="L449"><span class="lineNum">     449</span> <span class="tlaGNC">           1 :         needDrop := 0</span></span>
-<span id="L450"><span class="lineNum">     450</span> <span class="tlaGNC">           1 :         for i := range needConds {</span></span>
-<span id="L451"><span class="lineNum">     451</span> <span class="tlaGNC">           1 :                 p, drop := defs.severityImpact(&amp;needConds[i])</span></span>
-<span id="L452"><span class="lineNum">     452</span> <span class="tlaGNC">           1 :                 pain += p</span></span>
-<span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">           1 :                 systemic += drop</span></span>
-<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">           1 :                 needDrop += drop</span></span>
-<span id="L455"><span class="lineNum">     455</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L456"><span class="lineNum">     456</span>              : </span>
-<span id="L457"><span class="lineNum">     457</span> <span class="tlaGNC">           1 :         pain = clamp(pain, 0, 100)</span></span>
-<span id="L458"><span class="lineNum">     458</span> <span class="tlaGNC">           1 :         // 意識は全身性の低下と痛みで下がる。怪我・病気・過労・栄養失調がすべて systemic へ集約されている</span></span>
-<span id="L459"><span class="lineNum">     459</span> <span class="tlaGNC">           1 :         consciousness := clamp(100-systemic-pain/painConsciousnessDivisor, 0, 100)</span></span>
-<span id="L460"><span class="lineNum">     460</span> <span class="tlaGNC">           1 :         // 局所機能は低下を引いたうえで意識を全体乗数として掛ける</span></span>
-<span id="L461"><span class="lineNum">     461</span> <span class="tlaGNC">           1 :         withConsciousness := func(local int) consts.Percent {</span></span>
-<span id="L462"><span class="lineNum">     462</span> <span class="tlaGNC">           1 :                 return consts.Percent(clamp(local, 0, 100) * consciousness / 100)</span></span>
-<span id="L463"><span class="lineNum">     463</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L464"><span class="lineNum">     464</span> <span class="tlaGNC">           1 :         return BodyFuncs{</span></span>
-<span id="L465"><span class="lineNum">     465</span> <span class="tlaGNC">           1 :                 Pain:          consts.Percent(pain),</span></span>
-<span id="L466"><span class="lineNum">     466</span> <span class="tlaGNC">           1 :                 Blood:         consts.Percent(clamp(100-bloodDrop, 0, 100)),</span></span>
-<span id="L467"><span class="lineNum">     467</span> <span class="tlaGNC">           1 :                 Consciousness: consts.Percent(consciousness),</span></span>
-<span id="L468"><span class="lineNum">     468</span> <span class="tlaGNC">           1 :                 Manipulation:  withConsciousness(100 - manip),</span></span>
-<span id="L469"><span class="lineNum">     469</span> <span class="tlaGNC">           1 :                 Moving:        withConsciousness(100 - moving),</span></span>
-<span id="L470"><span class="lineNum">     470</span> <span class="tlaGNC">           1 :                 Sight:         withConsciousness(100 - sight),</span></span>
-<span id="L471"><span class="lineNum">     471</span> <span class="tlaGNC">           1 :                 // 代謝は回復の身体機能側。過労・栄養失調でだけ下がり、痛み・全身病は含めない</span></span>
-<span id="L472"><span class="lineNum">     472</span> <span class="tlaGNC">           1 :                 Metabolism: consts.Percent(clamp(100-needDrop, 0, 100)),</span></span>
-<span id="L473"><span class="lineNum">     473</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L474"><span class="lineNum">     474</span>              : }</span>
-<span id="L475"><span class="lineNum">     475</span>              : </span>
-<span id="L476"><span class="lineNum">     476</span>              : // ConsciousnessDrops は意識を下げる不調由来の内訳を返す。全身性の低下ぶんと痛みぶんに分けて返す。</span>
-<span id="L477"><span class="lineNum">     477</span>              : // 疲労・空腹は量由来で保存しないため含めない。呼び出し側が量から足す。内訳表示に使う</span>
-<span id="L478"><span class="lineNum">     478</span>              : func (hs *HealthStatus) ConsciousnessDrops(defs ConditionDefs) (systemic, pain int) {</span>
-<span id="L479"><span class="lineNum">     479</span> <span class="tlaGNC">           1 :         rawPain := 0</span></span>
-<span id="L480"><span class="lineNum">     480</span> <span class="tlaGNC">           1 :         for i := range hs.Parts {</span></span>
-<span id="L481"><span class="lineNum">     481</span> <span class="tlaGNC">           1 :                 for j := range hs.Parts[i].Conditions {</span></span>
-<span id="L482"><span class="lineNum">     482</span> <span class="tlaGNC">           1 :                         cond := &amp;hs.Parts[i].Conditions[j]</span></span>
-<span id="L483"><span class="lineNum">     483</span> <span class="tlaGNC">           1 :                         p, drop := defs.severityImpact(cond)</span></span>
-<span id="L484"><span class="lineNum">     484</span> <span class="tlaGNC">           1 :                         rawPain += p</span></span>
-<span id="L485"><span class="lineNum">     485</span> <span class="tlaGNC">           1 :                         if bodyPartFunction(BodyPart(i)) == BodyFuncConsciousness {</span></span>
-<span id="L486"><span class="lineNum">     486</span> <span class="tlaGNC">           1 :                                 systemic += drop</span></span>
-<span id="L487"><span class="lineNum">     487</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L488"><span class="lineNum">     488</span>              :                 }</span>
-<span id="L489"><span class="lineNum">     489</span>              :         }</span>
-<span id="L490"><span class="lineNum">     490</span> <span class="tlaGNC">           1 :         return systemic, clamp(rawPain, 0, 100) / painConsciousnessDivisor</span></span>
-<span id="L491"><span class="lineNum">     491</span>              : }</span>
-<span id="L492"><span class="lineNum">     492</span>              : </span>
-<span id="L493"><span class="lineNum">     493</span>              : // LocalDrop は指定した局所身体機能を下げる部位の不調ぶんを返す。意識の 全体乗数を掛ける前の局所低下で、</span>
-<span id="L494"><span class="lineNum">     494</span>              : // 局所機能の内訳表示に使う。全身性の Consciousness を渡すと 0 を返す</span>
-<span id="L495"><span class="lineNum">     495</span>              : func (hs *HealthStatus) LocalDrop(defs ConditionDefs, bf BodyFuncKind) int {</span>
-<span id="L496"><span class="lineNum">     496</span> <span class="tlaGNC">           1 :         drop := 0</span></span>
-<span id="L497"><span class="lineNum">     497</span> <span class="tlaGNC">           1 :         for i := range hs.Parts {</span></span>
-<span id="L498"><span class="lineNum">     498</span> <span class="tlaGNC">           1 :                 if bodyPartFunction(BodyPart(i)) != bf {</span></span>
-<span id="L499"><span class="lineNum">     499</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L500"><span class="lineNum">     500</span>              :                 }</span>
-<span id="L501"><span class="lineNum">     501</span> <span class="tlaGNC">           1 :                 for j := range hs.Parts[i].Conditions {</span></span>
-<span id="L502"><span class="lineNum">     502</span> <span class="tlaGNC">           1 :                         _, d := defs.severityImpact(&amp;hs.Parts[i].Conditions[j])</span></span>
-<span id="L503"><span class="lineNum">     503</span> <span class="tlaGNC">           1 :                         drop += d</span></span>
-<span id="L504"><span class="lineNum">     504</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L505"><span class="lineNum">     505</span>              :         }</span>
-<span id="L506"><span class="lineNum">     506</span> <span class="tlaGNC">           1 :         return drop</span></span>
-<span id="L507"><span class="lineNum">     507</span>              : }</span>
+<span id="L404"><span class="lineNum">     404</span> <span class="tlaGNC">           1 :                                 cause = CauseBloodLoss</span></span>
+<span id="L405"><span class="lineNum">     405</span> <span class="tlaGNC">           1 :                                 if def := defs.conds[c.Type]; def.Cause != &quot;&quot; {</span></span>
+<span id="L406"><span class="lineNum">     406</span> <span class="tlaGNC">           1 :                                         cause = def.Cause</span></span>
+<span id="L407"><span class="lineNum">     407</span> <span class="tlaGNC">           1 :                                 }</span></span>
+<span id="L408"><span class="lineNum">     408</span>              :                         }</span>
+<span id="L409"><span class="lineNum">     409</span>              :                 }</span>
+<span id="L410"><span class="lineNum">     410</span>              :         }</span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaGNC">           1 :         return cause</span></span>
+<span id="L412"><span class="lineNum">     412</span>              : }</span>
+<span id="L413"><span class="lineNum">     413</span>              : </span>
+<span id="L414"><span class="lineNum">     414</span>              : // IsHPDraining はいま HP を削る要因があるかを返す。血液量が危険域なら削っている。</span>
+<span id="L415"><span class="lineNum">     415</span>              : // 削っているあいだは自然回復を止め、減っているのを読み取れるようにする</span>
+<span id="L416"><span class="lineNum">     416</span>              : func (hs *HealthStatus) IsHPDraining(defs ConditionDefs) bool {</span>
+<span id="L417"><span class="lineNum">     417</span> <span class="tlaGNC">           1 :         drain, _ := hs.BloodLossHPDrain(defs)</span></span>
+<span id="L418"><span class="lineNum">     418</span> <span class="tlaGNC">           1 :         return drain &gt; 0</span></span>
+<span id="L419"><span class="lineNum">     419</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L420"><span class="lineNum">     420</span>              : </span>
+<span id="L421"><span class="lineNum">     421</span>              : // BodyFuncs は不調から身体機能の一式を導出する。保存済みの値でなく Timer と Severity から計算する。</span>
+<span id="L422"><span class="lineNum">     422</span>              : // 部位ごとの不調が対応機能を下げ、痛みと全身性の不調が意識を下げ、意識を全体乗数として局所機能へ掛ける。</span>
+<span id="L423"><span class="lineNum">     423</span>              : // needConds に全身性の不調を渡すと保存された不調と一緒に集約する。渡さなければ保存された不調だけで導出する</span>
+<span id="L424"><span class="lineNum">     424</span>              : func (hs *HealthStatus) BodyFuncs(defs ConditionDefs, needConds ...HealthCondition) BodyFuncs {</span>
+<span id="L425"><span class="lineNum">     425</span> <span class="tlaGNC">           1 :         pain := 0</span></span>
+<span id="L426"><span class="lineNum">     426</span> <span class="tlaGNC">           1 :         bloodDrop := 0</span></span>
+<span id="L427"><span class="lineNum">     427</span> <span class="tlaGNC">           1 :         var manip, moving, sight, systemic int // 各機能の低下量</span></span>
+<span id="L428"><span class="lineNum">     428</span> <span class="tlaGNC">           1 :         for i := range hs.Parts {</span></span>
+<span id="L429"><span class="lineNum">     429</span> <span class="tlaGNC">           1 :                 for j := range hs.Parts[i].Conditions {</span></span>
+<span id="L430"><span class="lineNum">     430</span> <span class="tlaGNC">           1 :                         cond := &amp;hs.Parts[i].Conditions[j]</span></span>
+<span id="L431"><span class="lineNum">     431</span> <span class="tlaGNC">           1 :                         p, drop := defs.severityImpact(cond)</span></span>
+<span id="L432"><span class="lineNum">     432</span> <span class="tlaGNC">           1 :                         pain += p</span></span>
+<span id="L433"><span class="lineNum">     433</span> <span class="tlaGNC">           1 :                         bloodDrop += defs.BloodDrop(cond)</span></span>
+<span id="L434"><span class="lineNum">     434</span> <span class="tlaGNC">           1 :                         switch bodyPartFunction(BodyPart(i)) {</span></span>
+<span id="L435"><span class="lineNum">     435</span>              :                         case BodyFuncManipulation:</span>
+<span id="L436"><span class="lineNum">     436</span> <span class="tlaGNC">           1 :                                 manip += drop</span></span>
+<span id="L437"><span class="lineNum">     437</span>              :                         case BodyFuncMoving:</span>
+<span id="L438"><span class="lineNum">     438</span> <span class="tlaGNC">           1 :                                 moving += drop</span></span>
+<span id="L439"><span class="lineNum">     439</span>              :                         case BodyFuncSight:</span>
+<span id="L440"><span class="lineNum">     440</span> <span class="tlaGNC">           1 :                                 sight += drop</span></span>
+<span id="L441"><span class="lineNum">     441</span>              :                         case BodyFuncConsciousness:</span>
+<span id="L442"><span class="lineNum">     442</span> <span class="tlaGNC">           1 :                                 systemic += drop</span></span>
+<span id="L443"><span class="lineNum">     443</span> <span class="tlaUNC">           0 :                         case BodyFuncMetabolism:</span></span>
+<span id="L444"><span class="lineNum">     444</span>              :                                 // 代謝は部位に割り当てない。疲労・空腹の不調から下記で導く</span>
+<span id="L445"><span class="lineNum">     445</span>              :                         }</span>
+<span id="L446"><span class="lineNum">     446</span>              :                 }</span>
+<span id="L447"><span class="lineNum">     447</span>              :         }</span>
+<span id="L448"><span class="lineNum">     448</span>              : </span>
+<span id="L449"><span class="lineNum">     449</span>              :         // 疲労・空腹の不調は全身性。意識へ集約し、代謝を下げる量 needDrop としても集計する</span>
+<span id="L450"><span class="lineNum">     450</span> <span class="tlaGNC">           1 :         needDrop := 0</span></span>
+<span id="L451"><span class="lineNum">     451</span> <span class="tlaGNC">           1 :         for i := range needConds {</span></span>
+<span id="L452"><span class="lineNum">     452</span> <span class="tlaGNC">           1 :                 p, drop := defs.severityImpact(&amp;needConds[i])</span></span>
+<span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">           1 :                 pain += p</span></span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">           1 :                 systemic += drop</span></span>
+<span id="L455"><span class="lineNum">     455</span> <span class="tlaGNC">           1 :                 needDrop += drop</span></span>
+<span id="L456"><span class="lineNum">     456</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L457"><span class="lineNum">     457</span>              : </span>
+<span id="L458"><span class="lineNum">     458</span> <span class="tlaGNC">           1 :         pain = clamp(pain, 0, 100)</span></span>
+<span id="L459"><span class="lineNum">     459</span> <span class="tlaGNC">           1 :         // 意識は全身性の低下と痛みで下がる。怪我・病気・過労・栄養失調がすべて systemic へ集約されている</span></span>
+<span id="L460"><span class="lineNum">     460</span> <span class="tlaGNC">           1 :         consciousness := clamp(100-systemic-pain/painConsciousnessDivisor, 0, 100)</span></span>
+<span id="L461"><span class="lineNum">     461</span> <span class="tlaGNC">           1 :         // 局所機能は低下を引いたうえで意識を全体乗数として掛ける</span></span>
+<span id="L462"><span class="lineNum">     462</span> <span class="tlaGNC">           1 :         withConsciousness := func(local int) consts.Percent {</span></span>
+<span id="L463"><span class="lineNum">     463</span> <span class="tlaGNC">           1 :                 return consts.Percent(clamp(local, 0, 100) * consciousness / 100)</span></span>
+<span id="L464"><span class="lineNum">     464</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L465"><span class="lineNum">     465</span> <span class="tlaGNC">           1 :         return BodyFuncs{</span></span>
+<span id="L466"><span class="lineNum">     466</span> <span class="tlaGNC">           1 :                 Pain:          consts.Percent(pain),</span></span>
+<span id="L467"><span class="lineNum">     467</span> <span class="tlaGNC">           1 :                 Blood:         consts.Percent(clamp(100-bloodDrop, 0, 100)),</span></span>
+<span id="L468"><span class="lineNum">     468</span> <span class="tlaGNC">           1 :                 Consciousness: consts.Percent(consciousness),</span></span>
+<span id="L469"><span class="lineNum">     469</span> <span class="tlaGNC">           1 :                 Manipulation:  withConsciousness(100 - manip),</span></span>
+<span id="L470"><span class="lineNum">     470</span> <span class="tlaGNC">           1 :                 Moving:        withConsciousness(100 - moving),</span></span>
+<span id="L471"><span class="lineNum">     471</span> <span class="tlaGNC">           1 :                 Sight:         withConsciousness(100 - sight),</span></span>
+<span id="L472"><span class="lineNum">     472</span> <span class="tlaGNC">           1 :                 // 代謝は回復の身体機能側。過労・栄養失調でだけ下がり、痛み・全身病は含めない</span></span>
+<span id="L473"><span class="lineNum">     473</span> <span class="tlaGNC">           1 :                 Metabolism: consts.Percent(clamp(100-needDrop, 0, 100)),</span></span>
+<span id="L474"><span class="lineNum">     474</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L475"><span class="lineNum">     475</span>              : }</span>
+<span id="L476"><span class="lineNum">     476</span>              : </span>
+<span id="L477"><span class="lineNum">     477</span>              : // ConsciousnessDrops は意識を下げる不調由来の内訳を返す。全身性の低下ぶんと痛みぶんに分けて返す。</span>
+<span id="L478"><span class="lineNum">     478</span>              : // 疲労・空腹は量由来で保存しないため含めない。呼び出し側が量から足す。内訳表示に使う</span>
+<span id="L479"><span class="lineNum">     479</span>              : func (hs *HealthStatus) ConsciousnessDrops(defs ConditionDefs) (systemic, pain int) {</span>
+<span id="L480"><span class="lineNum">     480</span> <span class="tlaGNC">           1 :         rawPain := 0</span></span>
+<span id="L481"><span class="lineNum">     481</span> <span class="tlaGNC">           1 :         for i := range hs.Parts {</span></span>
+<span id="L482"><span class="lineNum">     482</span> <span class="tlaGNC">           1 :                 for j := range hs.Parts[i].Conditions {</span></span>
+<span id="L483"><span class="lineNum">     483</span> <span class="tlaGNC">           1 :                         cond := &amp;hs.Parts[i].Conditions[j]</span></span>
+<span id="L484"><span class="lineNum">     484</span> <span class="tlaGNC">           1 :                         p, drop := defs.severityImpact(cond)</span></span>
+<span id="L485"><span class="lineNum">     485</span> <span class="tlaGNC">           1 :                         rawPain += p</span></span>
+<span id="L486"><span class="lineNum">     486</span> <span class="tlaGNC">           1 :                         if bodyPartFunction(BodyPart(i)) == BodyFuncConsciousness {</span></span>
+<span id="L487"><span class="lineNum">     487</span> <span class="tlaGNC">           1 :                                 systemic += drop</span></span>
+<span id="L488"><span class="lineNum">     488</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L489"><span class="lineNum">     489</span>              :                 }</span>
+<span id="L490"><span class="lineNum">     490</span>              :         }</span>
+<span id="L491"><span class="lineNum">     491</span> <span class="tlaGNC">           1 :         return systemic, clamp(rawPain, 0, 100) / painConsciousnessDivisor</span></span>
+<span id="L492"><span class="lineNum">     492</span>              : }</span>
+<span id="L493"><span class="lineNum">     493</span>              : </span>
+<span id="L494"><span class="lineNum">     494</span>              : // LocalDrop は指定した局所身体機能を下げる部位の不調ぶんを返す。意識の 全体乗数を掛ける前の局所低下で、</span>
+<span id="L495"><span class="lineNum">     495</span>              : // 局所機能の内訳表示に使う。全身性の Consciousness を渡すと 0 を返す</span>
+<span id="L496"><span class="lineNum">     496</span>              : func (hs *HealthStatus) LocalDrop(defs ConditionDefs, bf BodyFuncKind) int {</span>
+<span id="L497"><span class="lineNum">     497</span> <span class="tlaGNC">           1 :         drop := 0</span></span>
+<span id="L498"><span class="lineNum">     498</span> <span class="tlaGNC">           1 :         for i := range hs.Parts {</span></span>
+<span id="L499"><span class="lineNum">     499</span> <span class="tlaGNC">           1 :                 if bodyPartFunction(BodyPart(i)) != bf {</span></span>
+<span id="L500"><span class="lineNum">     500</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L501"><span class="lineNum">     501</span>              :                 }</span>
+<span id="L502"><span class="lineNum">     502</span> <span class="tlaGNC">           1 :                 for j := range hs.Parts[i].Conditions {</span></span>
+<span id="L503"><span class="lineNum">     503</span> <span class="tlaGNC">           1 :                         _, d := defs.severityImpact(&amp;hs.Parts[i].Conditions[j])</span></span>
+<span id="L504"><span class="lineNum">     504</span> <span class="tlaGNC">           1 :                         drop += d</span></span>
+<span id="L505"><span class="lineNum">     505</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L506"><span class="lineNum">     506</span>              :         }</span>
+<span id="L507"><span class="lineNum">     507</span> <span class="tlaGNC">           1 :         return drop</span></span>
+<span id="L508"><span class="lineNum">     508</span>              : }</span>
         </pre>
               </td>
             </tr>
