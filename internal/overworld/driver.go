@@ -270,11 +270,10 @@ func (dr *Driver) dropCubesInSouthRow(world w.World) {
 	for _, cube := range query.CubesOnStage(world) {
 		if dr.bodyInSouthRow(world, cube) {
 			drop = append(drop, cube)
+			drop = append(drop, query.BodyFacilities(world, cube)...)
 		}
 	}
-	for _, cube := range drop {
-		lifecycle.Destroy(world, append([]ecs.Entity{cube}, query.BodyFacilities(world, cube)...))
-	}
+	lifecycle.Destroy(world, drop)
 	if len(drop) > 0 {
 		query.InvalidateSpatialIndex(world)
 	}
