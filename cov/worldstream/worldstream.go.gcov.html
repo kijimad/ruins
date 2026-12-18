@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
-            <td class="headerCovTableEntry">39</td>
-            <td class="headerCovTableEntry">39</td>
+            <td class="headerCovTableEntry">34</td>
+            <td class="headerCovTableEntry">34</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 17:02:27</td>
+            <td class="headerValue">2026-12-18 17:14:43</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -109,7 +109,7 @@
 <span id="L47"><span class="lineNum">      47</span>              : // RemoveEntitiesInYRange は GridElement.Y が [loY, hiY) にあるエンティティを削除する。</span>
 <span id="L48"><span class="lineNum">      48</span>              : //</span>
 <span id="L49"><span class="lineNum">      49</span>              : // 帯シフト時の南端チャンク破棄の原子操作で、破棄対象の領域を消去する。keep が true を返す</span>
-<span id="L50"><span class="lineNum">      50</span>              : // エンティティは削除しない。プレイヤーなど残すべきものが該当する。削除した数を返す。</span>
+<span id="L50"><span class="lineNum">      50</span>              : // エンティティは削除しない。プレイヤーなど残すべきものが該当する。範囲で選んで消した実体の数を返し、一緒に消える持ち物は数に入らない。</span>
 <span id="L51"><span class="lineNum">      51</span>              : // 反復中の削除を避けるため、対象を収集してから削除する。</span>
 <span id="L52"><span class="lineNum">      52</span>              : func RemoveEntitiesInYRange(world w.World, loY, hiY consts.Tile, keep func(ecs.Entity) bool) int {</span>
 <span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :         var toRemove []ecs.Entity</span></span>
@@ -126,25 +126,17 @@
 <span id="L64"><span class="lineNum">      64</span>              :                 }</span>
 <span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :                 toRemove = append(toRemove, entity)</span></span>
 <span id="L66"><span class="lineNum">      66</span>              :         }</span>
-<span id="L67"><span class="lineNum">      67</span>              :         // 消える所有者の収納在庫も道連れにする。商人の在庫は GridElement を持たず座標カリングでは</span>
-<span id="L68"><span class="lineNum">      68</span>              :         // 拾われないため、所有者を消すときに一緒に消さないと死んだ所有者を指す孤児になり、serde で保存され蓄積する</span>
-<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :         lifecycle.RemoveOwnedEntities(world, toRemove)</span></span>
-<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :         for _, entity := range toRemove {</span></span>
-<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :                 if world.ECS.Alive(entity) {</span></span>
-<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :                         world.ECS.RemoveEntity(entity)</span></span>
-<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L75"><span class="lineNum">      75</span>              :         }</span>
-<span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :         return len(toRemove)</span></span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :         lifecycle.Destroy(world, toRemove)</span></span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :         return len(toRemove)</span></span>
+<span id="L69"><span class="lineNum">      69</span>              : }</span>
+<span id="L70"><span class="lineNum">      70</span>              : </span>
+<span id="L71"><span class="lineNum">      71</span>              : // KeepPlayer は「プレイヤーは残す」keep 述語を返す。</span>
+<span id="L72"><span class="lineNum">      72</span>              : // 南端破棄でプレイヤーを巻き込まないための定型。</span>
+<span id="L73"><span class="lineNum">      73</span>              : func KeepPlayer(world w.World) func(ecs.Entity) bool {</span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :         return func(entity ecs.Entity) bool {</span></span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :                 return world.Components.Player.Has(entity)</span></span>
+<span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L77"><span class="lineNum">      77</span>              : }</span>
-<span id="L78"><span class="lineNum">      78</span>              : </span>
-<span id="L79"><span class="lineNum">      79</span>              : // KeepPlayer は「プレイヤーは残す」keep 述語を返す。</span>
-<span id="L80"><span class="lineNum">      80</span>              : // 南端破棄でプレイヤーを巻き込まないための定型。</span>
-<span id="L81"><span class="lineNum">      81</span>              : func KeepPlayer(world w.World) func(ecs.Entity) bool {</span>
-<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           1 :         return func(entity ecs.Entity) bool {</span></span>
-<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">           1 :                 return world.Components.Player.Has(entity)</span></span>
-<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L85"><span class="lineNum">      85</span>              : }</span>
         </pre>
               </td>
             </tr>

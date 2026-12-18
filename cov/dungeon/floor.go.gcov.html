@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 17:02:27</td>
+            <td class="headerValue">2026-12-18 17:14:43</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -416,20 +416,20 @@
 <span id="L354"><span class="lineNum">     354</span>              : //</span>
 <span id="L355"><span class="lineNum">     355</span>              : // 共存方式では StageKey が永続し、再訪時 SwapTo は再生成せず既存ステージを resume する。</span>
 <span id="L356"><span class="lineNum">     356</span>              : // プランナーを変えて見た目を試すこの用途では、それだと最初に作った階が resume され続けて</span>
-<span id="L357"><span class="lineNum">     357</span>              : // 変わらない。そこで既存の階を Purge してから作り直す。現在地がその遺跡かどうかで分岐する。</span>
+<span id="L357"><span class="lineNum">     357</span>              : // 変わらない。そこで既存の階を捨ててから作り直す。現在地がその遺跡かどうかで分岐する。</span>
 <span id="L358"><span class="lineNum">     358</span>              : func Rebuild(world w.World, defName string, planner mapplanner.PlannerType) error {</span>
 <span id="L359"><span class="lineNum">     359</span> <span class="tlaGNC">           1 :         target := gc.NewDungeonStage(defName, 1)</span></span>
 <span id="L360"><span class="lineNum">     360</span> <span class="tlaGNC">           1 :         from := query.GetDungeon(world).CurrentStage</span></span>
 <span id="L361"><span class="lineNum">     361</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L362"><span class="lineNum">     362</span> <span class="tlaGNC">           1 :         if from != target {</span></span>
 <span id="L363"><span class="lineNum">     363</span>              :                 // 他ステージから入る。既存のデバッグ階を消してから通常の進入経路に載せる。</span>
-<span id="L364"><span class="lineNum">     364</span>              :                 // Purge 済みなので SwapTo は resume でなく generate を通り、新プランナーで作り直す</span>
-<span id="L365"><span class="lineNum">     365</span> <span class="tlaGNC">           1 :                 stage.Purge(world, target)</span></span>
+<span id="L364"><span class="lineNum">     364</span>              :                 // 捨てたので SwapTo は resume でなく generate を通り、新プランナーで作り直す</span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaGNC">           1 :                 lifecycle.Destroy(world, stage.BoundEntities(world, target))</span></span>
 <span id="L366"><span class="lineNum">     366</span> <span class="tlaGNC">           1 :                 return enterWith(world, defName, planner)</span></span>
 <span id="L367"><span class="lineNum">     367</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L368"><span class="lineNum">     368</span>              : </span>
 <span id="L369"><span class="lineNum">     369</span>              :         // 既にその遺跡にいる。SwapTo は自己スワップを前提としないので、その場で作り直す。</span>
-<span id="L370"><span class="lineNum">     370</span>              :         // 上り階段の戻り先結線を引き継がないと Ascend が結線なしで失敗するため、Purge 前に控える</span>
+<span id="L370"><span class="lineNum">     370</span>              :         // 上り階段の戻り先結線を引き継がないと Ascend が結線なしで失敗するため、捨てる前に控える</span>
 <span id="L371"><span class="lineNum">     371</span> <span class="tlaGNC">           1 :         def, err := GetDungeonDefinition(world.Resources.RawMaster, defName)</span></span>
 <span id="L372"><span class="lineNum">     372</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L373"><span class="lineNum">     373</span> <span class="tlaUNC">           0 :                 return err</span></span>
@@ -442,7 +442,7 @@
 <span id="L380"><span class="lineNum">     380</span> <span class="tlaGNC">           1 :                 carriedBack = &amp;conn</span></span>
 <span id="L381"><span class="lineNum">     381</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L382"><span class="lineNum">     382</span>              : </span>
-<span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">           1 :         stage.Purge(world, target)</span></span>
+<span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">           1 :         lifecycle.Destroy(world, stage.BoundEntities(world, target))</span></span>
 <span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">           1 :         landing, upStair, err := spawnFloor(world, def, target)</span></span>
 <span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L386"><span class="lineNum">     386</span> <span class="tlaUNC">           0 :                 return err</span></span>

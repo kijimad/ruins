@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">79.4&nbsp;%</td>
-            <td class="headerCovTableEntry">160</td>
-            <td class="headerCovTableEntry">127</td>
+            <td class="headerCovTableEntryMed">78.8&nbsp;%</td>
+            <td class="headerCovTableEntry">156</td>
+            <td class="headerCovTableEntry">123</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 17:02:27</td>
+            <td class="headerValue">2026-12-18 17:14:43</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -332,41 +332,36 @@
 <span id="L270"><span class="lineNum">     270</span> <span class="tlaGNC">           1 :         for _, cube := range query.CubesOnStage(world) {</span></span>
 <span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">           1 :                 if dr.bodyInSouthRow(world, cube) {</span></span>
 <span id="L272"><span class="lineNum">     272</span> <span class="tlaGNC">           1 :                         drop = append(drop, cube)</span></span>
-<span id="L273"><span class="lineNum">     273</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L274"><span class="lineNum">     274</span>              :         }</span>
-<span id="L275"><span class="lineNum">     275</span> <span class="tlaGNC">           1 :         for _, cube := range drop {</span></span>
-<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">           1 :                 owned := append([]ecs.Entity{cube}, query.BodyFacilities(world, cube)...)</span></span>
-<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">           1 :                 lifecycle.RemoveOwnedEntities(world, owned)</span></span>
-<span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">           1 :                 for _, e := range owned {</span></span>
-<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :                         world.ECS.RemoveEntity(e)</span></span>
-<span id="L280"><span class="lineNum">     280</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L281"><span class="lineNum">     281</span>              :         }</span>
-<span id="L282"><span class="lineNum">     282</span> <span class="tlaGNC">           1 :         if len(drop) &gt; 0 {</span></span>
-<span id="L283"><span class="lineNum">     283</span> <span class="tlaGNC">           1 :                 query.InvalidateSpatialIndex(world)</span></span>
-<span id="L284"><span class="lineNum">     284</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L285"><span class="lineNum">     285</span>              : }</span>
-<span id="L286"><span class="lineNum">     286</span>              : </span>
-<span id="L287"><span class="lineNum">     287</span>              : // warnStrandedCube は次の北シフトで破棄される南端の行に車体が掛かるキューブがあればログで警告する。</span>
-<span id="L288"><span class="lineNum">     288</span>              : func (dr *Driver) warnStrandedCube(world w.World) {</span>
-<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">           1 :         for _, cube := range query.CubesOnStage(world) {</span></span>
-<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :                 if dr.bodyInSouthRow(world, cube) {</span></span>
-<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :                         gamelog.New(query.GetGameLog(world)).</span></span>
-<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :                                 Markup(query.T(world, &quot;The cube is too far behind. Go further north and it will be left behind.&quot;)).</span></span>
-<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :                                 Log()</span></span>
-<span id="L294"><span class="lineNum">     294</span> <span class="tlaGNC">           1 :                         return</span></span>
-<span id="L295"><span class="lineNum">     295</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L296"><span class="lineNum">     296</span>              :         }</span>
-<span id="L297"><span class="lineNum">     297</span>              : }</span>
-<span id="L298"><span class="lineNum">     298</span>              : </span>
-<span id="L299"><span class="lineNum">     299</span>              : // bodyInSouthRow は cube の車体のマスが1つでも南端の行に掛かるかを返す</span>
-<span id="L300"><span class="lineNum">     300</span>              : func (dr *Driver) bodyInSouthRow(world w.World, cube ecs.Entity) bool {</span>
-<span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">           1 :         for _, t := range query.BodyTiles(world, cube) {</span></span>
-<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 :                 if dr.band.InSouthRow(t.Y) {</span></span>
-<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :                         return true</span></span>
-<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L305"><span class="lineNum">     305</span>              :         }</span>
-<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :         return false</span></span>
-<span id="L307"><span class="lineNum">     307</span>              : }</span>
+<span id="L273"><span class="lineNum">     273</span> <span class="tlaGNC">           1 :                         drop = append(drop, query.BodyFacilities(world, cube)...)</span></span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L275"><span class="lineNum">     275</span>              :         }</span>
+<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">           1 :         lifecycle.Destroy(world, drop)</span></span>
+<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">           1 :         if len(drop) &gt; 0 {</span></span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">           1 :                 query.InvalidateSpatialIndex(world)</span></span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L280"><span class="lineNum">     280</span>              : }</span>
+<span id="L281"><span class="lineNum">     281</span>              : </span>
+<span id="L282"><span class="lineNum">     282</span>              : // warnStrandedCube は次の北シフトで破棄される南端の行に車体が掛かるキューブがあればログで警告する。</span>
+<span id="L283"><span class="lineNum">     283</span>              : func (dr *Driver) warnStrandedCube(world w.World) {</span>
+<span id="L284"><span class="lineNum">     284</span> <span class="tlaGNC">           1 :         for _, cube := range query.CubesOnStage(world) {</span></span>
+<span id="L285"><span class="lineNum">     285</span> <span class="tlaGNC">           1 :                 if dr.bodyInSouthRow(world, cube) {</span></span>
+<span id="L286"><span class="lineNum">     286</span> <span class="tlaGNC">           1 :                         gamelog.New(query.GetGameLog(world)).</span></span>
+<span id="L287"><span class="lineNum">     287</span> <span class="tlaGNC">           1 :                                 Markup(query.T(world, &quot;The cube is too far behind. Go further north and it will be left behind.&quot;)).</span></span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">           1 :                                 Log()</span></span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">           1 :                         return</span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L291"><span class="lineNum">     291</span>              :         }</span>
+<span id="L292"><span class="lineNum">     292</span>              : }</span>
+<span id="L293"><span class="lineNum">     293</span>              : </span>
+<span id="L294"><span class="lineNum">     294</span>              : // bodyInSouthRow は cube の車体のマスが1つでも南端の行に掛かるかを返す</span>
+<span id="L295"><span class="lineNum">     295</span>              : func (dr *Driver) bodyInSouthRow(world w.World, cube ecs.Entity) bool {</span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">           1 :         for _, t := range query.BodyTiles(world, cube) {</span></span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaGNC">           1 :                 if dr.band.InSouthRow(t.Y) {</span></span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaGNC">           1 :                         return true</span></span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L300"><span class="lineNum">     300</span>              :         }</span>
+<span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">           1 :         return false</span></span>
+<span id="L302"><span class="lineNum">     302</span>              : }</span>
         </pre>
               </td>
             </tr>
