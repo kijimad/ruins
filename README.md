@@ -116,6 +116,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 | status | Document | Progress | tags |
 |---|---|---|---|
 | in-progress | [ゲームを知らないエンジンの層を足し、実行順と画面の境界を整える](docs/design/261215221039.md) | 21/22 | refactor, ecs, ci |
+| draft | [デバッグの作り直しで遺跡をまるごと消し、出口と結線を保つ](docs/design/261219000506.md) | 0/5 | worldgen |
 
 
 ## References
