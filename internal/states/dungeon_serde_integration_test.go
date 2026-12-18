@@ -114,7 +114,7 @@ func TestPhaseG_多層の共存がセーブロードを跨いで保持され順�
 	require.NoError(t, dungeon.Enter(world, dungeon.DebugID))
 	require.NoError(t, dungeon.Descend(world))
 
-	// 遺跡の全フロアは定義名付きキーで一貫して識別される。enterDungeon が作る1階も
+	// 遺跡の全フロアは定義名付きキーで一貫して識別される。dungeon.Enter が作る1階も
 	// Descend が作る深い階も同じ gc.NewDungeonStage で揃うため、上り階段の結線が正しい階を指す。
 	floor1Key := gc.NewDungeonStage(dungeon.DebugID, 1)
 	floor2Key := gc.NewDungeonStage(dungeon.DebugID, 2)
@@ -238,7 +238,7 @@ func TestPhaseG_遺跡内で保存しロード復元しても現ステージが�
 }
 
 // TestDebug_遺跡進入イベントで正規経路を通って遺跡へ入る は、デバッグの任意ダンジョン進入が
-// 共存前のフロアジャンプでなく、正規の WarpDungeonEnter→enterDungeon(SwapTo)経路を通ることを固定する。
+// 共存前のフロアジャンプでなく、正規の WarpDungeonEnter→dungeon.Enter(SwapTo)経路を通ることを固定する。
 func TestDebug_遺跡進入イベントで正規経路を通って遺跡へ入る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
@@ -269,7 +269,7 @@ func TestDebug_遺跡進入イベントで正規経路を通って遺跡へ入�
 }
 
 // TestDebug_プランナー指定進入で指定プランナーが固定される は、デバッグのプランナー単位進入が
-// WarpDungeonEnterWithPlannerEvent→enterDebugPlannerFloor を通り、指定プランナーで生成することを固定する。
+// WarpDungeonEnterWithPlannerEvent→dungeon.Rebuild を通り、指定プランナーで生成することを固定する。
 func TestDebug_プランナー指定進入で指定プランナーが固定される(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
@@ -288,6 +288,7 @@ func TestDebug_プランナー指定進入で指定プランナーが固定さ�
 
 	ruinKey := gc.NewDungeonStage(dungeon.DebugID, 1)
 	assert.Equal(t, ruinKey, query.GetDungeon(world).CurrentStage, "正規経路でデバッグ遺跡1階へ入る")
+	assert.Equal(t, mapplanner.LayoutPlannerType("big_room").Name, query.GetDungeonVisit(world).Planner, "指定した大部屋プランナーが固定される")
 
 	// 不明なプランナー名は握り潰さず error にする
 	require.NoError(t, lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, "存在しないプランナー")))
@@ -323,10 +324,11 @@ func TestDebug_プランナー指定は選ぶたびにフロアを作り直す(t
 	_, err = st.handleStateChangeRequest(world)
 	require.NoError(t, err)
 	assert.Equal(t, ruinKey, query.GetDungeon(world).CurrentStage, "現ステージはデバッグ遺跡1階のまま")
+	assert.Equal(t, mapplanner.LayoutPlannerType("small_room").Name, query.GetDungeonVisit(world).Planner, "小部屋プランナーに切り替わる")
 	assert.False(t, world.ECS.Alive(sample), "旧フロアは Purge され残らない")
 	require.NotEmpty(t, stage.BoundEntities(world, ruinKey), "作り直したフロアが存在する")
 
-	// 作り直した階でも上り階段の戻り先が引き継がれ、ascend できる
+	// 作り直した階でも上り階段の戻り先が引き継がれ、Ascend できる
 	handled, err := dungeon.Ascend(world)
 	require.NoError(t, err)
 	assert.True(t, handled, "作り直した階からオーバーワールドへ戻れる")

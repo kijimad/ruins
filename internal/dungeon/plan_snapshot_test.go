@@ -1,0 +1,40 @@
+package dungeon
+
+import (
+	"testing"
+
+	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestSpawnPlanSnapshot_範囲の外の段はエラー(t *testing.T) {
+	t.Parallel()
+
+	for _, index := range []int{-1, 1 << 20} {
+		world := testutil.InitTestWorld(t)
+		_, err := SpawnPlanSnapshot(world, mapplanner.LayoutPlannerType("small_room"), 1, index)
+		require.ErrorIs(t, err, errSnapshotOutOfRange, "index=%d", index)
+	}
+}
+
+func TestSpawnPlanSnapshot_テンプレートの計画は自分の寸法で全てのマスを見せる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
+	require.NoError(t, err)
+
+	got, err := SpawnPlanSnapshot(world, mapplanner.LayoutPlannerType("office_building"), 1, 0)
+	require.NoError(t, err)
+
+	require.NotEqual(t, plane.Coord[consts.Tile]{X: consts.MapTileWidth, Y: consts.MapTileHeight}, plane.Coord[consts.Tile]{X: got.Width, Y: got.Height}, "前提: テンプレートは渡した寸法と違う寸法を持つ")
+	assert.Len(t, query.GetVisionState(world).VisibleTiles, int(got.Width)*int(got.Height), "計画の寸法の全てのマスを見せる")
+	assert.Positive(t, got.Count)
+	assert.NotEmpty(t, got.Label)
+	assert.Equal(t, hiddenPlayerCoord, world.Components.GridElement.Get(player).Coord, "プレイヤーは地図の外へ出す")
+}
