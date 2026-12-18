@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"runtime/trace"
+	"slices"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
@@ -83,18 +84,19 @@ func (s *Schedule[W, S]) Run(world W, stage S) error {
 		err := sys.Update(world)
 		r.End()
 		if err != nil {
-			return err
+			return fmt.Errorf("%s:%s: %w", stage, sys, err)
 		}
 	}
 	return nil
 }
 
-// Systems は段に並んだシステムを並びの順に返す。宣言していない段は空
+// Systems は段に並んだシステムを並びの順に返す。宣言していない段は空。
+// 並びと、段の経路で働く実体を確かめるのに使う。返す並びは写しなので、書き換えても段に効かない
 func (s *Schedule[W, S]) Systems(stage S) []System[W] {
 	if s == nil {
 		return nil
 	}
-	return s.stages[stage]
+	return slices.Clone(s.stages[stage])
 }
 
 // Drawing は段ごとに回す描画のシステムの並びを持つ。nil は何も描かない
@@ -125,7 +127,7 @@ func (d *Drawing[W, S]) Draw(world W, screen *ebiten.Image, stage S) error {
 		err := sys.Draw(world, screen)
 		r.End()
 		if err != nil {
-			return err
+			return fmt.Errorf("%s:%s: %w", stage, sys, err)
 		}
 	}
 	return nil

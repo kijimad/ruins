@@ -46,6 +46,20 @@ func TestLineOfSight(t *testing.T) {
 		assert.True(t, LineOfSight(Coord[int]{X: 5, Y: 5}, Coord[int]{X: 6, Y: 5}, blocks))
 	})
 
+	t.Run("始点と終点が同じなら間のマスが無いので見える", func(t *testing.T) {
+		t.Parallel()
+		c := Coord[int]{X: 3, Y: 3}
+		assert.True(t, LineOfSight(c, c, blocksAt(c)))
+	})
+
+	t.Run("縦と横のまっすぐな線は軸の上だけを通る", func(t *testing.T) {
+		t.Parallel()
+		assert.Equal(t, []Coord[int]{{X: 2, Y: 1}, {X: 2, Y: 2}}, Line(Coord[int]{X: 2, Y: 0}, Coord[int]{X: 2, Y: 3}))
+		assert.Equal(t, []Coord[int]{{X: 1, Y: 2}, {X: 0, Y: 2}}, Line(Coord[int]{X: 2, Y: 2}, Coord[int]{X: -1, Y: 2}))
+		assert.False(t, LineOfSight(Coord[int]{X: 2, Y: 0}, Coord[int]{X: 2, Y: 3}, blocksAt(Coord[int]{X: 2, Y: 2})))
+		assert.True(t, LineOfSight(Coord[int]{X: 2, Y: 0}, Coord[int]{X: 2, Y: 3}, blocksAt(Coord[int]{X: 3, Y: 2})), "軸の外のマスは見ない")
+	})
+
 	t.Run("Line の通るマスで遮る", func(t *testing.T) {
 		t.Parallel()
 		from, to := Coord[int]{X: 0, Y: 0}, Coord[int]{X: 7, Y: 3}

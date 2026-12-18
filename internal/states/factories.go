@@ -118,7 +118,7 @@ func newGameState(world w.World) es.StateFactory[w.World] {
 			return &DungeonState{
 				DefinitionName:      dungeon.DungeonOverworld.Name(),
 				Floors:              dungeon.NewDriver(0, mapplanner.PlannerType{}),
-				planner:             mapplanner.PlannerTypeOverworldField,
+				overworldPlanner:    mapplanner.PlannerTypeOverworldField,
 				overworldDefinition: dungeon.DungeonOverworld,
 				driver:              driver,
 				showOpening:         !world.Resources.Config.SkipOpening,

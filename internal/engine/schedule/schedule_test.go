@@ -53,6 +53,9 @@ func TestSchedule_Run_段に並べた順に回す(t *testing.T) {
 	require.NoError(t, s.Run(&log, late))
 	assert.Equal(t, []string{"update:b", "update:a", "update:a"}, log)
 	assert.Equal(t, []System[*[]string]{b, a}, s.Systems(early))
+
+	s.Systems(early)[0] = a
+	assert.Equal(t, []System[*[]string]{b, a}, s.Systems(early), "返した並びを書き換えても段は変わらない")
 }
 
 func TestSchedule_Run_エラーで止める(t *testing.T) {
@@ -63,7 +66,9 @@ func TestSchedule_Run_エラーで止める(t *testing.T) {
 	s, err := New(Updates[*[]string](early, &recorder{name: "a", log: &log, err: boom}, &recorder{name: "b", log: &log}))
 	require.NoError(t, err)
 
-	require.ErrorIs(t, s.Run(&log, early), boom)
+	err = s.Run(&log, early)
+	require.ErrorIs(t, err, boom)
+	assert.Equal(t, "early:a: boom", err.Error(), "どの段のどのシステムで起きたかを付ける")
 	assert.Equal(t, []string{"update:a"}, log)
 }
 

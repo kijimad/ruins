@@ -33,11 +33,12 @@ type DungeonState struct {
 	// 復元済みのワールド（地形・エンティティ・プレイヤー位置）をそのまま使う
 	Resume bool
 
-	// planner・newGame・driver・overworldDefinition はオーバーワールドモードのときだけ使う。
+	// overworldPlanner・newGame・driver・overworldDefinition はオーバーワールドモードのときだけ使う。
+	// overworldPlanner は帯の生成に使い、遺跡の階のプランナーは Floors が持つ。
 	// 帯固有のロジックは overworld.Driver に閉じ込め、DungeonState は保持と委譲だけ行う
-	planner mapplanner.PlannerType
-	newGame *overworld.NewGameParams // 新規開始の帯パラメータ。ロード復元では nil
-	driver  *overworld.Driver        // OnStart で構成する帯ドライバ。通常ダンジョンでは nil
+	overworldPlanner mapplanner.PlannerType
+	newGame          *overworld.NewGameParams // 新規開始の帯パラメータ。ロード復元では nil
+	driver           *overworld.Driver        // OnStart で構成する帯ドライバ。通常ダンジョンでは nil
 	// overworldDefinition はオーバーワールドの種別。非 nil ならこの State は帯モード。
 	// 種別を State が直接持つことで、登録表に無いテスト用の種別も注入できる
 	overworldDefinition *dungeon.OverworldDefinition
@@ -73,7 +74,7 @@ func NewOverworldState(planner mapplanner.PlannerType, definition *dungeon.Overw
 			// overworldDefinition を持たせることで OnStart が帯モードへ分岐する
 			DefinitionName:      definition.Name(),
 			Floors:              dungeon.NewDriver(0, mapplanner.PlannerType{}),
-			planner:             planner,
+			overworldPlanner:    planner,
 			newGame:             params,
 			overworldDefinition: definition,
 		}, nil
@@ -113,7 +114,7 @@ func (st *DungeonState) OnStart(world w.World) error {
 		if st.driver != nil {
 			return nil
 		}
-		st.driver = overworld.NewDriver(st.planner, st.overworldDefinition, st.newGame)
+		st.driver = overworld.NewDriver(st.overworldPlanner, st.overworldDefinition, st.newGame)
 		return st.driver.Start(world)
 	}
 
