@@ -19,10 +19,10 @@ type Resources struct {
 	Sprites          *SpriteStore // スプライトから解決した画像のキャッシュ。等倍と縮小の両方を持つ
 	UIResources      uiresource.UIResources
 	RawMaster        rawschema.Raws
-	raw.Defs
-	I18N            i18n.Catalog   // 国際化のマスタ。全言語の訳を持つ読み取り専用データ。現在言語は UserSettings が持ち query.T が引く
-	Config          *config.Config // 実行設定。起動時に注入する
-	SingletonEntity ecs.Entity     // シングルトンエンティティIDキャッシュ
+	raw.Defs                        // 欄は昇格して読む。同じ名前の欄を Resources に直に足すと、そちらが黙って読まれる
+	I18N             i18n.Catalog   // 国際化のマスタ。全言語の訳を持つ読み取り専用データ。現在言語は UserSettings が持ち query.T が引く
+	Config           *config.Config // 実行設定。起動時に注入する
+	SingletonEntity  ecs.Entity     // シングルトンエンティティIDキャッシュ
 
 	// Input は1フレームぶんの入力を読む元。再生ドライバだけが Action 列を返す Source を差し、
 	// キー入力を経由せず本番フローを駆動する。Keyboard は Source の有無によらず常に入れる。

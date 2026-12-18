@@ -47,7 +47,7 @@ func ReleaseTerritoriesOutside(world w.World, height consts.Tile) {
 // RemoveEntitiesInYRange は GridElement.Y が [loY, hiY) にあるエンティティを削除する。
 //
 // 帯シフト時の南端チャンク破棄の原子操作で、破棄対象の領域を消去する。keep が true を返す
-// エンティティは削除しない。プレイヤーなど残すべきものが該当する。削除した数を返す。
+// エンティティは削除しない。プレイヤーなど残すべきものが該当する。範囲で選んで消した実体の数を返し、一緒に消える持ち物は数に入らない。
 // 反復中の削除を避けるため、対象を収集してから削除する。
 func RemoveEntitiesInYRange(world w.World, loY, hiY consts.Tile, keep func(ecs.Entity) bool) int {
 	var toRemove []ecs.Entity
