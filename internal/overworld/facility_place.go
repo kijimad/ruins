@@ -60,12 +60,7 @@ func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger const
 		}
 		toRemove = append(toRemove, e)
 	}
-	lifecycle.RemoveOwnedEntities(world, toRemove)
-	for _, e := range toRemove {
-		if world.ECS.Alive(e) {
-			world.ECS.RemoveEntity(e)
-		}
-	}
+	lifecycle.Destroy(world, toRemove)
 	query.InvalidateSpatialIndex(world)
 
 	g := chunkGeom{offsetX: ox, offsetY: oy, chunkW: width, chunkH: height, tiles: &tileIndex{world: world, loX: ox, hiX: ox + width}}

@@ -245,8 +245,8 @@ func TestRefillMenuState_Fetch(t *testing.T) {
 			got := make([]refillRow, 0, len(props.Tabs))
 			for _, tab := range props.Tabs {
 				labels = append(labels, tab.Label)
-				require.Len(t, tab.Rows, 1)
-				got = append(got, tab.Rows[0])
+				require.Len(t, tab.Items, 1)
+				got = append(got, tab.Items[0])
 			}
 			assert.Equal(t, []string{query.T(world, "Fill"), query.T(world, "Drain")}, labels)
 			assert.Equal(t, expected, got)
@@ -263,8 +263,8 @@ func TestRefillMenuState_灯りを持たなければどのタブも空(t *testin
 
 	require.NoError(t, err)
 	require.Len(t, props.Tabs, 2)
-	assert.Empty(t, props.Tabs[0].Rows)
-	assert.Empty(t, props.Tabs[1].Rows)
+	assert.Empty(t, props.Tabs[0].Items)
+	assert.Empty(t, props.Tabs[1].Items)
 }
 
 func TestRefillMenuState_選べる灯りを選ぶと給油メニューへ進み選べない灯りでは進まない(t *testing.T) {
@@ -408,8 +408,8 @@ func TestRefillMenuState_隣の燃料の蓄えから携行缶へ詰めると蓄�
 	st := &RefillMenuState{}
 	props, err := st.Fetch(world)
 	require.NoError(t, err)
-	require.Equal(t, []refillRow{{Entity: reserve}}, props.Tabs[0].Rows, "満たすタブにも隣の蓄えが選べる行で並ぶ")
-	require.Equal(t, []refillRow{{Entity: reserve}}, props.Tabs[1].Rows, "抜くタブに隣の蓄えが選べる行で並ぶ")
+	require.Equal(t, []refillRow{{Entity: reserve}}, props.Tabs[0].Items, "満たすタブにも隣の蓄えが選べる行で並ぶ")
+	require.Equal(t, []refillRow{{Entity: reserve}}, props.Tabs[1].Items, "抜くタブに隣の蓄えが選べる行で並ぶ")
 
 	sink := StoreDrainSink(world, reserve)
 	assert.Equal(t, "5000", sink.gain(world, can), "携行缶の空きの分だけ詰める")

@@ -3,7 +3,6 @@ package stage
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	w "github.com/kijimaD/ruins/internal/world"
-	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -16,6 +15,19 @@ func BoundEntities(world w.World, key gc.StageKey) []ecs.Entity {
 	q := ecs.NewFilter1[gc.StageBound](world.ECS).Query()
 	for q.Next() {
 		if world.Components.StageBound.Get(q.Entity()).Key == key {
+			bound = append(bound, q.Entity())
+		}
+	}
+	return bound
+}
+
+// BoundEntitiesNamed は名前 name の全てのステージ、すなわち遺跡 name の全ての階に束縛されたエンティティを返す。
+// 途中 return するとワールドをロックしたまま残すため、クエリは最後まで反復する
+func BoundEntitiesNamed(world w.World, name string) []ecs.Entity {
+	var bound []ecs.Entity
+	q := ecs.NewFilter1[gc.StageBound](world.ECS).Query()
+	for q.Next() {
+		if world.Components.StageBound.Get(q.Entity()).Key.Name == name {
 			bound = append(bound, q.Entity())
 		}
 	}
@@ -47,25 +59,6 @@ func resume(world w.World, key gc.StageKey) {
 // 訪問済みかどうかの判定に使う。生成済みなら true
 func exists(world w.World, key gc.StageKey) bool {
 	return len(BoundEntities(world, key)) > 0
-}
-
-// PurgeNamed は名前 name の全てのステージ、すなわち遺跡 name の全ての階のエンティティを world から完全に除去する
-func PurgeNamed(world w.World, name string) {
-	var bound []ecs.Entity
-	q := ecs.NewFilter1[gc.StageBound](world.ECS).Query()
-	for q.Next() {
-		if world.Components.StageBound.Get(q.Entity()).Key.Name == name {
-			bound = append(bound, q.Entity())
-		}
-	}
-	// 消える所有者の収納在庫も道連れにする。在庫は GridElement も StageBound も持たず
-	// この走査に載らないため、所有者だけ消すと死んだ所有者を指す孤児になり serde で蓄積する
-	lifecycle.RemoveOwnedEntities(world, bound)
-	for _, e := range bound {
-		if world.ECS.Alive(e) {
-			world.ECS.RemoveEntity(e)
-		}
-	}
 }
 
 // ResetExploredTiles は現ステージの探索履歴を空にする。ステージへ入り直すたびにリセットする方針。

@@ -59,22 +59,26 @@ func TestExists(t *testing.T) {
 	assert.False(t, exists(world, stageAbsent), "未訪問ステージは存在しない")
 }
 
-func TestPurgeNamed(t *testing.T) {
+func TestBoundEntities_指定したステージに束縛した実体だけを集める(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	a1 := addStageEntity(t, world, stageA)
+	addStageEntity(t, world, stageB)
+	world.ECS.NewEntity()
+
+	assert.Equal(t, []ecs.Entity{a1}, BoundEntities(world, stageA))
+}
+
+func TestBoundEntitiesNamed_同じ名前の全ての階に束縛した実体を集める(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	a1 := addStageEntity(t, world, stageA)
 	b1 := addStageEntity(t, world, stageB)
-	absent1 := addStageEntity(t, world, stageAbsent)
-	overworld := addStageEntity(t, world, gc.NewOverworldStage())
-	other := world.ECS.NewEntity()
+	addStageEntity(t, world, stageAbsent)
+	addStageEntity(t, world, gc.NewOverworldStage())
+	world.ECS.NewEntity()
 
-	PurgeNamed(world, stageA.Name)
-
-	assert.False(t, world.ECS.Alive(a1), "1階は消える")
-	assert.False(t, world.ECS.Alive(b1), "同じ名前の2階も消える")
-	assert.True(t, world.ECS.Alive(absent1), "別の名前の遺跡は残る")
-	assert.True(t, world.ECS.Alive(overworld), "地上は残る")
-	assert.True(t, world.ECS.Alive(other), "StageBound なしは残る")
+	assert.ElementsMatch(t, []ecs.Entity{a1, b1}, BoundEntitiesNamed(world, stageA.Name))
 }
 
 func TestResetExploredTiles(t *testing.T) {
@@ -224,23 +228,4 @@ func TestSwapTo_探索履歴をリセットする(t *testing.T) {
 		return nil
 	}))
 	assert.Empty(t, query.GetCurrentStageField(world).ExploredTiles, "swap で現ステージの探索履歴は空になる")
-}
-
-// TestPurgeNamed_所有者と一緒に収納在庫も消す は、PurgeNamed が消す所有者の収納在庫を道連れにする
-// ことを固定する。在庫は GridElement も StageBound も持たず所有者だけで紐づくため、
-// 一緒に消さないと死んだ所有者を指す孤児として world に残り serde で蓄積する
-func TestPurgeNamed_所有者と一緒に収納在庫も消す(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	key := gc.NewDungeonStage("テスト遺跡", 1)
-
-	merchant := world.ECS.NewEntity()
-	world.Components.StageBound.Add(merchant, &gc.StageBound{Key: key})
-	item := world.ECS.NewEntity()
-	world.Components.LocationInStorage.Add(item, &gc.LocationInStorage{Owner: merchant})
-
-	PurgeNamed(world, key.Name)
-
-	assert.False(t, world.ECS.Alive(merchant), "所有者は消える")
-	assert.False(t, world.ECS.Alive(item), "所有者の収納在庫も道連れに消える")
 }

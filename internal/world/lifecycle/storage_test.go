@@ -1,11 +1,15 @@
 package lifecycle
 
 import (
+	"math/rand/v2"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
+	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -426,4 +430,93 @@ func TestMoveToStorage_DoesNotMergeAcrossStorages(t *testing.T) {
 		}
 	}
 	assert.Equal(t, 2, countB, "木箱Bの回復薬は影響を受けない")
+}
+
+func TestFillStorage_失敗した段のエラーを返し収納のままにする(t *testing.T) {
+	t.Parallel()
+	// 実在しない物を引く表。物を作る段まで進めば、その段で失敗する
+	raws := rawschema.Raws{
+		ItemTables: &[]rawschema.ItemTable{{
+			Id:      "test_item_table",
+			Entries: []rawschema.ItemTableEntry{{Id: "test_item_group", Weight: 1, MinDanger: 1, MaxDanger: 5}},
+		}},
+		ItemGroups: &[]rawschema.ItemGroup{{
+			Id:      "test_item_group",
+			Entries: []rawschema.ItemGroupEntry{{Id: "nonexistent_item", Weight: 1, Pack: "1d1"}},
+		}},
+	}
+	tests := []struct {
+		name      string
+		tableID   string
+		lootCount *string
+		danger    consts.Danger
+		want      error
+	}{
+		{name: "戦利品表が無ければエラー", tableID: "存在しない表", danger: 1, want: raw.KeyNotFoundError{Key: "存在しない表", Collection: "ItemTables"}},
+		{name: "件数の表記が不正ならエラー", tableID: "test_item_table", lootCount: new("不正な表記"), danger: 1, want: errInvalidLootCount},
+		{name: "危険度が表の下限より低ければ抽選に失敗する", tableID: "test_item_table", danger: 0, want: errDrawLoot},
+		{name: "引いた物を作れなければエラー", tableID: "test_item_table", danger: 3, want: raw.KeyNotFoundError{Key: "nonexistent_item", Collection: "Items"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			crate, err := SpawnProp(world, "wooden_crate", 0, 0)
+			require.NoError(t, err)
+			world.Resources.RawMaster = raws
+			prop := rawschema.Prop{Name: "wooden_crate", Storage: &rawschema.StorageRaw{LootCount: tt.lootCount}}
+
+			err = FillStorage(world, crate, prop, tt.tableID, tt.danger, rand.New(rand.NewPCG(1, 1)))
+
+			require.ErrorIs(t, err, tt.want)
+			assert.Equal(t, []gc.InteractionKind{gc.InteractionMelee, gc.InteractionStorage}, world.Components.Interactable.Get(crate).Interactions)
+		})
+	}
+}
+
+func TestFillStorage_何も引けなければ開けない置物にする(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	crate, err := SpawnProp(world, "wooden_crate", 0, 0)
+	require.NoError(t, err)
+	require.Equal(t, []gc.InteractionKind{gc.InteractionMelee, gc.InteractionStorage}, world.Components.Interactable.Get(crate).Interactions, "前提: 木箱は殴れる収納")
+	world.Resources.RawMaster = rawschema.Raws{
+		ItemTables: &[]rawschema.ItemTable{{
+			Id:      "test_item_table",
+			Entries: []rawschema.ItemTableEntry{{Id: "test_item_group", Weight: 1, MinDanger: 1, MaxDanger: 5}},
+		}},
+	}
+	prop := rawschema.Prop{Name: "wooden_crate", Storage: &rawschema.StorageRaw{}}
+
+	require.NoError(t, FillStorage(world, crate, prop, "test_item_table", 99, rand.New(rand.NewPCG(1, 1))))
+
+	assert.False(t, query.HasStorageItems(world, crate))
+	assert.Equal(t, []gc.InteractionKind{gc.InteractionMelee}, world.Components.Interactable.Get(crate).Interactions)
+}
+
+func TestFillStorage_件数のダイスの範囲で表から引いて入れる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	prop, err := raw.GetProp(world.Resources.RawMaster, "wooden_crate")
+	require.NoError(t, err)
+	require.NotNil(t, prop.Storage.LootTableId)
+	require.NotNil(t, prop.Storage.LootCount)
+	crate, err := SpawnProp(world, "wooden_crate", 0, 0)
+	require.NoError(t, err)
+
+	require.NoError(t, FillStorage(world, crate, prop, *prop.Storage.LootTableId, 1, rand.New(rand.NewPCG(1, 1))))
+
+	count := 0
+	q := ecs.NewFilter1[gc.LocationInStorage](world.ECS).Query()
+	for q.Next() {
+		if world.Components.LocationInStorage.Get(q.Entity()).Owner == crate {
+			count++
+		}
+	}
+	// 上限と下限は raw の件数の表記から導くので、データを変えてもテストが追従する
+	dice, err := random.ParseDice(*prop.Storage.LootCount)
+	require.NoError(t, err)
+	assert.GreaterOrEqual(t, count, dice.Min())
+	assert.LessOrEqual(t, count, dice.Max())
+	assert.Equal(t, []gc.InteractionKind{gc.InteractionMelee, gc.InteractionStorage}, world.Components.Interactable.Get(crate).Interactions)
 }

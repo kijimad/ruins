@@ -104,9 +104,8 @@ type StorageProps struct {
 }
 
 type storageTabData struct {
-	ID    tabID
-	Label string
-	Items []itemRowData
+	ID tabID
+	menuloop.Tab[itemRowData]
 }
 
 // Fetch は世界から表示 props を構築する。menuloop.Model の Model 部にあたる。
@@ -126,10 +125,7 @@ func (st *StorageMenuState) Fetch(world w.World) (StorageProps, error) {
 
 // Menu は一覧の構成を返す。menuloop.Model の Menu 部にあたる
 func (st *StorageMenuState) Menu(props StorageProps) menuloop.MenuConfig {
-	itemCounts := make([]int, len(props.Tabs))
-	for i, tab := range props.Tabs {
-		itemCounts[i] = len(tab.Items)
-	}
+	itemCounts := menuloop.ItemCounts(props.Tabs)
 	return menuloop.MenuConfig{Key: "storage", TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAuto}
 }
 
@@ -157,14 +153,11 @@ func (st *StorageMenuState) toStorageItemData(world w.World, stacks []query.Stac
 func (st *StorageMenuState) selectedRow() (tabID, itemRowData, bool) {
 	props := st.screen.Props()
 	cursor := st.screen.Selection()
-	if cursor.TabIndex >= len(props.Tabs) {
+	row, ok := menuloop.SelectedItem(props.Tabs, cursor)
+	if !ok {
 		return "", itemRowData{}, false
 	}
-	tab := props.Tabs[cursor.TabIndex]
-	if cursor.ItemIndex >= len(tab.Items) {
-		return "", itemRowData{}, false
-	}
-	return tab.ID, tab.Items[cursor.ItemIndex], true
+	return props.Tabs[cursor.TabIndex].ID, row, true
 }
 
 // executeTransfer は選択中の束を丸ごと出し入れする。入れる側は束が丸ごと入らなければ何もしない
@@ -242,10 +235,7 @@ func (st *StorageMenuState) transfer(world w.World, id tabID, rep ecs.Entity, co
 // 詳細モーダルは ScreenRenderer として Screen が本体の上へ重ねる。
 func (st *StorageMenuState) ViewUI(world w.World, env menuloop.Env, props StorageProps, cursor menuloop.Selection) uicore.Drawable {
 	res := env.Frame.UI
-	labels := make([]string, len(props.Tabs))
-	for i, tab := range props.Tabs {
-		labels[i] = tab.Label
-	}
+	labels := menuloop.TabLabels(props.Tabs)
 	content, pager := st.buildActiveListUI(world, props, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
 	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
 }
@@ -266,14 +256,6 @@ func (st *StorageMenuState) buildActiveListUI(world w.World, props StorageProps,
 
 // selectedEntity は現在カーソルが当たっているアイテムのエンティティを返す
 func (st *StorageMenuState) selectedEntity() (ecs.Entity, bool) {
-	props := st.screen.Props()
-	cursor := st.screen.Selection()
-	if cursor.TabIndex >= len(props.Tabs) {
-		return ecs.Entity{}, false
-	}
-	items := props.Tabs[cursor.TabIndex].Items
-	if cursor.ItemIndex >= len(items) {
-		return ecs.Entity{}, false
-	}
-	return items[cursor.ItemIndex].Entity, true
+	_, row, ok := st.selectedRow()
+	return row.Entity, ok
 }

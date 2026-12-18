@@ -364,7 +364,7 @@ func demolish(world w.World, defName string) (gc.PortalConnection, bool) {
 		}
 	}
 
-	stage.PurgeNamed(world, defName)
+	lifecycle.Destroy(world, stage.BoundEntitiesNamed(world, defName))
 
 	var linked []ecs.Entity
 	q := ecs.NewFilter1[gc.PortalConnection](world.ECS).Query()

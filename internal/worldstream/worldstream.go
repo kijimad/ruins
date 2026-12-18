@@ -47,7 +47,7 @@ func ReleaseTerritoriesOutside(world w.World, height consts.Tile) {
 // RemoveEntitiesInYRange は GridElement.Y が [loY, hiY) にあるエンティティを削除する。
 //
 // 帯シフト時の南端チャンク破棄の原子操作で、破棄対象の領域を消去する。keep が true を返す
-// エンティティは削除しない。プレイヤーなど残すべきものが該当する。削除した数を返す。
+// エンティティは削除しない。プレイヤーなど残すべきものが該当する。範囲で選んで消した実体の数を返し、一緒に消える持ち物は数に入らない。
 // 反復中の削除を避けるため、対象を収集してから削除する。
 func RemoveEntitiesInYRange(world w.World, loY, hiY consts.Tile, keep func(ecs.Entity) bool) int {
 	var toRemove []ecs.Entity
@@ -64,15 +64,7 @@ func RemoveEntitiesInYRange(world w.World, loY, hiY consts.Tile, keep func(ecs.E
 		}
 		toRemove = append(toRemove, entity)
 	}
-	// 消える所有者の収納在庫も道連れにする。商人の在庫は GridElement を持たず座標カリングでは
-	// 拾われないため、所有者を消すときに一緒に消さないと死んだ所有者を指す孤児になり、serde で保存され蓄積する
-	lifecycle.RemoveOwnedEntities(world, toRemove)
-
-	for _, entity := range toRemove {
-		if world.ECS.Alive(entity) {
-			world.ECS.RemoveEntity(entity)
-		}
-	}
+	lifecycle.Destroy(world, toRemove)
 	return len(toRemove)
 }
 

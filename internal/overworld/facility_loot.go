@@ -6,7 +6,6 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
-	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -69,18 +68,6 @@ func populateStorageLoot(world w.World, entity ecs.Entity, propName, tableID, fa
 		lifecycle.StripEmptyStorage(world, entity)
 		return nil
 	}
-	itemTable, err := raw.GetItemTable(world.Resources.RawMaster, tableID)
-	if err != nil {
-		return err
-	}
-	lootDice := random.Dice{Base: 1, Sides: 1}
-	if propRaw.Storage.LootCount != nil {
-		d, err := random.ParseDice(*propRaw.Storage.LootCount)
-		if err != nil {
-			return fmt.Errorf("invalid lootCount notation for storage '%s': %w", propName, err)
-		}
-		lootDice = d
-	}
 	danger := query.DangerLevelAt(world)
 	if sb := query.GetSeamlessBand(world); sb != nil {
 		depth := consts.NorthDepth(sb.SpawnChunkY(), sb.AbsChunkRow(world.Components.GridElement.Get(entity).Y))
@@ -88,18 +75,5 @@ func populateStorageLoot(world w.World, entity ecs.Entity, propName, tableID, fa
 			danger = d
 		}
 	}
-	n := lootDice.Roll(rng)
-	for range n {
-		draws, err := raw.DrawFromItemTable(world.Resources.RawMaster, itemTable, rng, int(danger))
-		if err != nil {
-			return err
-		}
-		for _, d := range draws {
-			if err := lifecycle.SpawnStorageLoot(world, d.Name, d.Count, entity, rng); err != nil {
-				return err
-			}
-		}
-	}
-	lifecycle.StripEmptyStorage(world, entity)
-	return nil
+	return lifecycle.FillStorage(world, entity, propRaw, tableID, danger, rng)
 }

@@ -76,20 +76,14 @@ func (st *CubeInfoState) Fetch(world w.World) (CubeInfoProps, error) {
 
 // Menu はタブ構成を返す。見出し行が無いのでスキップは不要
 func (st *CubeInfoState) Menu(props CubeInfoProps) menuloop.MenuConfig {
-	itemCounts := make([]int, len(props.Tabs))
-	for i, tab := range props.Tabs {
-		itemCounts[i] = len(tab.Items)
-	}
+	itemCounts := menuloop.ItemCounts(props.Tabs)
 	return menuloop.MenuConfig{Key: cubeInfoMenuKey, TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAutoHeader}
 }
 
 // ViewUI はタブ帯つきの情報表を組む
 func (st *CubeInfoState) ViewUI(world w.World, env menuloop.Env, props CubeInfoProps, cursor menuloop.Selection) uicore.Drawable {
 	res := env.Frame.UI
-	labels := make([]string, len(props.Tabs))
-	for i, tab := range props.Tabs {
-		labels[i] = tab.Label
-	}
+	labels := menuloop.TabLabels(props.Tabs)
 	tabIndex := cursor.TabIndex
 	if tabIndex >= len(props.Tabs) {
 		tabIndex = 0

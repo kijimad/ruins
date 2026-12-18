@@ -7,13 +7,12 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
-	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
-	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -265,168 +264,30 @@ func TestPopulateStorageLoot_未知のルートテーブルはエラー(t *testi
 	assert.Equal(t, raw.KeyNotFoundError{Key: "存在しないテーブル", Collection: "ItemTables"}, notFound)
 }
 
-// newTestLootRaws は populateStorageLoot の危険度・アイテム解決の分岐を狙うための
-// 最小のItemTable/ItemGroupを持つRawMasterを生成する。エントリは実在しない
-// "nonexistent_item" を参照するため、実際のスポーンではworld側のRawMasterで解決に失敗する。
-func newTestLootRaws() rawschema.Raws {
-	return rawschema.Raws{
-		ItemTables: &[]rawschema.ItemTable{
-			{
-				Id: "test_item_table",
-				Entries: []rawschema.ItemTableEntry{
-					{Id: "test_item_group", Weight: 1, MinDanger: 1, MaxDanger: 5},
-				},
-			},
-		},
-		ItemGroups: &[]rawschema.ItemGroup{
-			{
-				Id: "test_item_group",
-				Entries: []rawschema.ItemGroupEntry{
-					{Id: "nonexistent_item", Weight: 1, Pack: "1d1"},
-				},
-			},
-		},
-	}
-}
-
-func TestPopulateStorageLoot_LootCount表記が不正ならエラー(t *testing.T) {
+func TestPopulateStorageLoot_計画の危険度で引く(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	raws := newTestLootRaws()
-	plan := newTestSpawnPlan(world)
-	plan.RawMaster = &raws
-	plan.RNG = rand.New(rand.NewPCG(1, 1))
-	plan.Danger = 1
-
-	propRaw := rawschema.Prop{
-		Storage: &rawschema.StorageRaw{
-			LootTableId: new("test_item_table"),
-			LootCount:   new("不正な表記"),
-		},
+	// 実在しない物を引く表。計画の危険度が渡らずに表の範囲の中で引けば、物を作る段で失敗する
+	world.Resources.RawMaster = rawschema.Raws{
+		ItemTables: &[]rawschema.ItemTable{{
+			Id:      "test_item_table",
+			Entries: []rawschema.ItemTableEntry{{Id: "test_item_group", Weight: 1, MinDanger: 1, MaxDanger: 5}},
+		}},
+		ItemGroups: &[]rawschema.ItemGroup{{
+			Id:      "test_item_group",
+			Entries: []rawschema.ItemGroupEntry{{Id: "nonexistent_item", Weight: 1, Pack: "1d1"}},
+		}},
 	}
-	storageEntity := world.ECS.NewEntity()
-
-	err := populateStorageLoot(world, plan, storageEntity, propRaw)
-	require.ErrorIs(t, err, errInvalidLootCount)
-}
-
-func TestPopulateStorageLoot_危険度が最小値未満ならエラー(t *testing.T) {
-	t.Parallel()
-
-	world := testutil.InitTestWorld(t)
-	raws := newTestLootRaws()
 	plan := newTestSpawnPlan(world)
-	plan.RawMaster = &raws
 	plan.RNG = rand.New(rand.NewPCG(1, 1))
-	plan.Danger = 0 // MinDanger(1)未満
+	plan.Danger = 99
 
 	propRaw := rawschema.Prop{
 		Storage: &rawschema.StorageRaw{LootTableId: new("test_item_table")},
 	}
 	storageEntity := world.ECS.NewEntity()
 
-	err := populateStorageLoot(world, plan, storageEntity, propRaw)
-	require.ErrorIs(t, err, errDrawLoot)
-}
-
-func TestPopulateStorageLoot_危険度がテーブル範囲外ならアイテムを収納しない(t *testing.T) {
-	t.Parallel()
-
-	world := testutil.InitTestWorld(t)
-	raws := newTestLootRaws()
-	plan := newTestSpawnPlan(world)
-	plan.RawMaster = &raws
-	plan.RNG = rand.New(rand.NewPCG(1, 1))
-	plan.Danger = 99 // エントリのMaxDanger(5)を超える
-
-	propRaw := rawschema.Prop{
-		Storage: &rawschema.StorageRaw{LootTableId: new("test_item_table")},
-	}
-	storageEntity := world.ECS.NewEntity()
-
-	err := populateStorageLoot(world, plan, storageEntity, propRaw)
-	require.NoError(t, err, "候補が無い場合はエラーにせず何も収納しない")
-
-	query := ecs.NewFilter1[gc.LocationInStorage](world.ECS).Query()
-	count := 0
-	for query.Next() {
-		count++
-	}
-	assert.Equal(t, 0, count, "危険度が範囲外なら何も収納されない")
-}
-
-func TestPopulateStorageLoot_何も入らなければ開けない置物にする(t *testing.T) {
-	t.Parallel()
-
-	world := testutil.InitTestWorld(t)
-	raws := newTestLootRaws()
-	plan := newTestSpawnPlan(world)
-	plan.RawMaster = &raws
-	plan.RNG = rand.New(rand.NewPCG(1, 1))
-	plan.Danger = 99 // エントリのMaxDanger(5)を超え、何も引けない
-
-	propRaw := rawschema.Prop{
-		Storage: &rawschema.StorageRaw{LootTableId: new("test_item_table")},
-	}
-	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 0, 0)
-	require.NoError(t, err)
-	require.Equal(t, []gc.InteractionKind{gc.InteractionMelee, gc.InteractionStorage}, world.Components.Interactable.Get(crate).Interactions, "前提: 木箱は殴れる収納")
-
-	require.NoError(t, populateStorageLoot(world, plan, crate, propRaw))
-	assert.Equal(t, []gc.InteractionKind{gc.InteractionMelee}, world.Components.Interactable.Get(crate).Interactions)
-}
-
-func TestPopulateStorageLoot_アイテム生成に失敗したらエラー(t *testing.T) {
-	t.Parallel()
-
-	world := testutil.InitTestWorld(t)
-	raws := newTestLootRaws()
-	plan := newTestSpawnPlan(world)
-	plan.RawMaster = &raws // アイテム解決用。実体スポーンはworld側のRawMasterで行われる
-	plan.RNG = rand.New(rand.NewPCG(1, 1))
-	plan.Danger = 3 // エントリのMinDanger(1)〜MaxDanger(5)の範囲内
-
-	propRaw := rawschema.Prop{
-		Storage: &rawschema.StorageRaw{LootTableId: new("test_item_table")},
-	}
-	storageEntity := world.ECS.NewEntity()
-
-	err := populateStorageLoot(world, plan, storageEntity, propRaw)
-	var notFound raw.KeyNotFoundError
-	require.ErrorAs(t, err, &notFound)
-	assert.Equal(t, raw.KeyNotFoundError{Key: "nonexistent_item", Collection: "Items"}, notFound)
-}
-
-func TestPopulateStorageLoot_ルートテーブルからアイテムを収納する(t *testing.T) {
-	t.Parallel()
-
-	world := testutil.InitTestWorld(t)
-	plan := newTestSpawnPlan(world)
-	plan.RNG = rand.New(rand.NewPCG(1, 1))
-	plan.Danger = 1
-
-	propRaw, err := raw.GetProp(world.Resources.RawMaster, "wooden_crate")
-	require.NoError(t, err)
-	require.NotNil(t, propRaw.Storage)
-
-	storageEntity := world.ECS.NewEntity()
-
-	err = populateStorageLoot(world, plan, storageEntity, propRaw)
-	require.NoError(t, err)
-
-	query := ecs.NewFilter1[gc.LocationInStorage](world.ECS).Query()
-	count := 0
-	for query.Next() {
-		loc := world.Components.LocationInStorage.Get(query.Entity())
-		if loc.Owner == storageEntity {
-			count++
-		}
-	}
-	// 上限・下限は raw の lootCount 表記から導く。データを変えてもテストが追従する
-	require.NotNil(t, propRaw.Storage.LootCount)
-	lootDice, err := random.ParseDice(*propRaw.Storage.LootCount)
-	require.NoError(t, err)
-	assert.GreaterOrEqual(t, count, lootDice.Min(), "ルート数の下限以上のアイテムが収納される")
-	assert.LessOrEqual(t, count, lootDice.Max(), "ルート数の上限以下のアイテムが収納される")
+	require.NoError(t, populateStorageLoot(world, plan, storageEntity, propRaw))
+	assert.False(t, query.HasStorageItems(world, storageEntity))
 }

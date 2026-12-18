@@ -154,7 +154,7 @@ func (st *DungeonState) completeSwap(world w.World) (es.Transition[w.World], err
 //
 // 共存方式ではオーバーワールドと遺跡が同一 world に共存し、退避中ステージも保持するため、
 // ここでは何もしない。world を捨てるのは新しいゲームを始める・ロードのときで、
-// world.ResetForNewGame と save の ECS.Reset が担う。遺跡単位の破棄が要る場合は stage.PurgeNamed を呼ぶ。
+// world.ResetForNewGame と save の ECS.Reset が担う。遺跡単位の破棄が要る場合は stage.BoundEntitiesNamed で集めて lifecycle.Destroy で消す。
 func (st *DungeonState) OnStop(_ w.World) error { return nil }
 
 // checkPlayerDeath はプレイヤーの死亡状態をチェックする。Update フローの述語
