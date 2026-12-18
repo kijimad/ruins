@@ -6,7 +6,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/random"
 )
 
-// ValueNoise は間隔 cell の格子点の乱数を滑らかに補間し、[0, 1) を返す
+// ValueNoise は間隔 cell の格子点の乱数を滑らかに補間し、[0, 1) を返す。cell は正の数で渡す
 func ValueNoise[T ~int](seed uint64, p Coord[T], cell T) float64 {
 	cx, cy := FloorDiv(p.X, cell), FloorDiv(p.Y, cell)
 	fx := smoothstep(float64(p.X-cx*cell) / float64(cell))

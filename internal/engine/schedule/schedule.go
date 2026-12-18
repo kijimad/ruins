@@ -5,18 +5,17 @@ import (
 	"errors"
 	"fmt"
 	"runtime/trace"
-	"slices"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
 
 var (
-	// ErrStageNotDeclared は宣言していない段を回したときに返す
-	ErrStageNotDeclared = errors.New("stage not declared")
-	// ErrStageDeclaredTwice は同じ段を2度宣言したときに返す
-	ErrStageDeclaredTwice = errors.New("stage declared twice")
-	// ErrEmptyStage はシステムを1つも並べない段を宣言したときに返す
-	ErrEmptyStage = errors.New("stage has no systems")
+	// ErrPassNotDeclared は宣言していない段を回したときに返す
+	ErrPassNotDeclared = errors.New("pass not declared")
+	// ErrPassDeclaredTwice は同じ段を2度宣言したときに返す
+	ErrPassDeclaredTwice = errors.New("pass declared twice")
+	// ErrEmptyPass はシステムを1つも並べない段を宣言したときに返す
+	ErrEmptyPass = errors.New("pass has no systems")
 	// ErrSystemListedTwice は1つの段に同じ名前のシステムを2度並べたときに返す
 	ErrSystemListedTwice = errors.New("system listed twice")
 )
@@ -33,58 +32,65 @@ type Drawer[W any] interface {
 	Draw(world W, screen *ebiten.Image) error
 }
 
-// Stage は段の名前。トレースの区切りの名前の前置きに使う
-type Stage interface {
+// Pass は段の名前。トレースの区切りの名前の前置きに使う
+type Pass interface {
 	comparable
 	String() string
 }
 
 // Entry は1つの段の並び
-type Entry[S Stage, T interface{ String() string }] struct {
-	stage   S
+type Entry[P Pass, T interface{ String() string }] struct {
+	pass    P
 	systems []T
 }
 
 // Updates は更新の段の並びを作る
-func Updates[W any, S Stage](stage S, systems ...System[W]) Entry[S, System[W]] {
-	return Entry[S, System[W]]{stage: stage, systems: systems}
+func Updates[W any, P Pass](pass P, systems ...System[W]) Entry[P, System[W]] {
+	return Entry[P, System[W]]{pass: pass, systems: systems}
 }
 
 // Draws は描画の段の並びを作る
-func Draws[W any, S Stage](stage S, drawers ...Drawer[W]) Entry[S, Drawer[W]] {
-	return Entry[S, Drawer[W]]{stage: stage, systems: drawers}
+func Draws[W any, P Pass](pass P, drawers ...Drawer[W]) Entry[P, Drawer[W]] {
+	return Entry[P, Drawer[W]]{pass: pass, systems: drawers}
+}
+
+// slot は段に並んだシステムと、トレースの区切りの名前。名前は組むときに1度だけ作り、回すたびに確保しない
+type slot[T any] struct {
+	sys    T
+	region string
 }
 
 // Schedule は段ごとに回す更新のシステムの並びを持つ。nil は何も回さない
-type Schedule[W any, S Stage] struct {
-	stages map[S][]System[W]
+type Schedule[W any, P Pass] struct {
+	passes map[P][]slot[System[W]]
 }
 
-// New は並びを受け取り、空の段、同じ段の2度の宣言、1つの段に同じ名前のシステムを2度並べたものをエラーにする
-func New[W any, S Stage](entries ...Entry[S, System[W]]) (*Schedule[W, S], error) {
-	stages, err := collect(entries)
+// New は並びを受け取り、空の段、同じ段の2度の宣言、1つの段に同じ名前のシステムを2度並べたものをエラーにする。
+// 同じ実体を別の段に並べるのは許す
+func New[W any, P Pass](entries ...Entry[P, System[W]]) (*Schedule[W, P], error) {
+	passes, err := collect(entries)
 	if err != nil {
 		return nil, err
 	}
-	return &Schedule[W, S]{stages: stages}, nil
+	return &Schedule[W, P]{passes: passes}, nil
 }
 
 // Run は段に並んだシステムを順に回す。宣言していない段はエラーにする
-func (s *Schedule[W, S]) Run(world W, stage S) error {
+func (s *Schedule[W, P]) Run(world W, pass P) error {
 	if s == nil {
 		return nil
 	}
-	systems, ok := s.stages[stage]
+	slots, ok := s.passes[pass]
 	if !ok {
-		return fmt.Errorf("%w: %s", ErrStageNotDeclared, stage)
+		return fmt.Errorf("%w: %s", ErrPassNotDeclared, pass)
 	}
-	for _, sys := range systems {
+	for _, sl := range slots {
 		// ループの中で End を呼ぶ。defer だと関数を抜けるまで区切りが閉じず重なる
-		r := trace.StartRegion(context.Background(), stage.String()+":"+sys.String())
-		err := sys.Update(world)
+		r := trace.StartRegion(context.Background(), sl.region)
+		err := sl.sys.Update(world)
 		r.End()
 		if err != nil {
-			return fmt.Errorf("%s:%s: %w", stage, sys, err)
+			return fmt.Errorf("%s: %w", sl.region, err)
 		}
 	}
 	return nil
@@ -92,65 +98,72 @@ func (s *Schedule[W, S]) Run(world W, stage S) error {
 
 // Systems は段に並んだシステムを並びの順に返す。宣言していない段は空。
 // 並びと、段の経路で働く実体を確かめるのに使う。返す並びは写しなので、書き換えても段に効かない
-func (s *Schedule[W, S]) Systems(stage S) []System[W] {
+func (s *Schedule[W, P]) Systems(pass P) []System[W] {
 	if s == nil {
 		return nil
 	}
-	return slices.Clone(s.stages[stage])
+	slots := s.passes[pass]
+	systems := make([]System[W], 0, len(slots))
+	for _, sl := range slots {
+		systems = append(systems, sl.sys)
+	}
+	return systems
 }
 
 // Drawing は段ごとに回す描画のシステムの並びを持つ。nil は何も描かない
-type Drawing[W any, S Stage] struct {
-	stages map[S][]Drawer[W]
+type Drawing[W any, P Pass] struct {
+	passes map[P][]slot[Drawer[W]]
 }
 
 // NewDrawing は並びを受け取り、New と同じ規則で確かめる
-func NewDrawing[W any, S Stage](entries ...Entry[S, Drawer[W]]) (*Drawing[W, S], error) {
-	stages, err := collect(entries)
+func NewDrawing[W any, P Pass](entries ...Entry[P, Drawer[W]]) (*Drawing[W, P], error) {
+	passes, err := collect(entries)
 	if err != nil {
 		return nil, err
 	}
-	return &Drawing[W, S]{stages: stages}, nil
+	return &Drawing[W, P]{passes: passes}, nil
 }
 
 // Draw は段に並んだシステムで screen へ順に描く。宣言していない段はエラーにする
-func (d *Drawing[W, S]) Draw(world W, screen *ebiten.Image, stage S) error {
+func (d *Drawing[W, P]) Draw(world W, screen *ebiten.Image, pass P) error {
 	if d == nil {
 		return nil
 	}
-	drawers, ok := d.stages[stage]
+	slots, ok := d.passes[pass]
 	if !ok {
-		return fmt.Errorf("%w: %s", ErrStageNotDeclared, stage)
+		return fmt.Errorf("%w: %s", ErrPassNotDeclared, pass)
 	}
-	for _, sys := range drawers {
-		r := trace.StartRegion(context.Background(), stage.String()+":"+sys.String())
-		err := sys.Draw(world, screen)
+	for _, sl := range slots {
+		r := trace.StartRegion(context.Background(), sl.region)
+		err := sl.sys.Draw(world, screen)
 		r.End()
 		if err != nil {
-			return fmt.Errorf("%s:%s: %w", stage, sys, err)
+			return fmt.Errorf("%s: %w", sl.region, err)
 		}
 	}
 	return nil
 }
 
-func collect[S Stage, T interface{ String() string }](entries []Entry[S, T]) (map[S][]T, error) {
-	stages := make(map[S][]T, len(entries))
+func collect[P Pass, T interface{ String() string }](entries []Entry[P, T]) (map[P][]slot[T], error) {
+	passes := make(map[P][]slot[T], len(entries))
 	for _, e := range entries {
-		if _, dup := stages[e.stage]; dup {
-			return nil, fmt.Errorf("%w: %s", ErrStageDeclaredTwice, e.stage)
+		if _, dup := passes[e.pass]; dup {
+			return nil, fmt.Errorf("%w: %s", ErrPassDeclaredTwice, e.pass)
 		}
 		if len(e.systems) == 0 {
-			return nil, fmt.Errorf("%w: %s", ErrEmptyStage, e.stage)
+			return nil, fmt.Errorf("%w: %s", ErrEmptyPass, e.pass)
 		}
 		seen := make(map[string]bool, len(e.systems))
+		slots := make([]slot[T], 0, len(e.systems))
 		for _, sys := range e.systems {
 			name := sys.String()
 			if seen[name] {
-				return nil, fmt.Errorf("%w: %s in %s", ErrSystemListedTwice, name, e.stage)
+				return nil, fmt.Errorf("%w: %s in %s", ErrSystemListedTwice, name, e.pass)
 			}
 			seen[name] = true
+			slots = append(slots, slot[T]{sys: sys, region: e.pass.String() + ":" + name})
 		}
-		stages[e.stage] = e.systems
+		passes[e.pass] = slots
 	}
-	return stages, nil
+	return passes, nil
 }

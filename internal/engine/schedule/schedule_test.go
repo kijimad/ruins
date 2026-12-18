@@ -9,15 +9,15 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-type stage int
+type pass int
 
 const (
-	early stage = iota
+	early pass = iota
 	late
 	unused
 )
 
-func (s stage) String() string { return [...]string{"early", "late", "unused"}[s] }
+func (s pass) String() string { return [...]string{"early", "late", "unused"}[s] }
 
 type recorder struct {
 	name string
@@ -79,14 +79,14 @@ func TestSchedule_Run_宣言していない段はエラー(t *testing.T) {
 	s, err := New(Updates[*[]string](early, &recorder{name: "a", log: &log}))
 	require.NoError(t, err)
 
-	require.ErrorIs(t, s.Run(&log, unused), ErrStageNotDeclared)
+	require.ErrorIs(t, s.Run(&log, unused), ErrPassNotDeclared)
 }
 
 func TestSchedule_nilは何も回さない(t *testing.T) {
 	t.Parallel()
 
-	var s *Schedule[*[]string, stage]
-	var d *Drawing[*[]string, stage]
+	var s *Schedule[*[]string, pass]
+	var d *Drawing[*[]string, pass]
 	var log []string
 	require.NoError(t, s.Run(&log, early))
 	require.NoError(t, d.Draw(&log, nil, early))
@@ -101,12 +101,12 @@ func TestNew_並びの誤りをエラーにする(t *testing.T) {
 	a := &recorder{name: "a", log: &log}
 	tests := []struct {
 		name    string
-		entries []Entry[stage, System[*[]string]]
+		entries []Entry[pass, System[*[]string]]
 		want    error
 	}{
-		{"空の段", []Entry[stage, System[*[]string]]{Updates[*[]string](early)}, ErrEmptyStage},
-		{"同じ段の2度の宣言", []Entry[stage, System[*[]string]]{Updates[*[]string](early, a), Updates[*[]string](early, a)}, ErrStageDeclaredTwice},
-		{"1つの段に同じシステム", []Entry[stage, System[*[]string]]{Updates[*[]string](early, a, &recorder{name: "a", log: &log})}, ErrSystemListedTwice},
+		{"空の段", []Entry[pass, System[*[]string]]{Updates[*[]string](early)}, ErrEmptyPass},
+		{"同じ段の2度の宣言", []Entry[pass, System[*[]string]]{Updates[*[]string](early, a), Updates[*[]string](early, a)}, ErrPassDeclaredTwice},
+		{"1つの段に同じシステム", []Entry[pass, System[*[]string]]{Updates[*[]string](early, a, &recorder{name: "a", log: &log})}, ErrSystemListedTwice},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -126,12 +126,30 @@ func TestDrawing_Draw_段に並べた順に描く(t *testing.T) {
 
 	require.NoError(t, d.Draw(&log, nil, late))
 	assert.Equal(t, []string{"draw:a", "draw:b"}, log)
-	require.ErrorIs(t, d.Draw(&log, nil, early), ErrStageNotDeclared)
+	require.ErrorIs(t, d.Draw(&log, nil, early), ErrPassNotDeclared)
 }
 
 func TestNewDrawing_空の段はエラー(t *testing.T) {
 	t.Parallel()
 
 	_, err := NewDrawing(Draws[*[]string](early))
-	require.ErrorIs(t, err, ErrEmptyStage)
+	require.ErrorIs(t, err, ErrEmptyPass)
 }
+
+// BenchmarkSchedule_Run は段を回す手間と確保を測る。トレースの区切りの名前は組むときに作るので、確保は0になる
+func BenchmarkSchedule_Run(b *testing.B) {
+	var log []string
+	s, err := New(Updates[*[]string](early, noop{name: "a"}, noop{name: "b"}))
+	require.NoError(b, err)
+
+	b.ReportAllocs()
+	for b.Loop() {
+		_ = s.Run(&log, early)
+	}
+}
+
+type noop struct{ name string }
+
+func (n noop) String() string { return n.name }
+
+func (noop) Update(*[]string) error { return nil }
