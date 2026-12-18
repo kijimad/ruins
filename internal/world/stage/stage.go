@@ -49,11 +49,15 @@ func exists(world w.World, key gc.StageKey) bool {
 	return len(BoundEntities(world, key)) > 0
 }
 
-// Purge は指定ステージのエンティティを world から完全に除去する。
-// 特定ステージだけの破棄に使う。遺跡からオーバーワールドへ戻る際など、
-// 一部ステージだけを捨て、残りを共存させたまま離脱するときに呼ぶ
-func Purge(world w.World, key gc.StageKey) {
-	bound := BoundEntities(world, key)
+// PurgeNamed は名前 name の全てのステージ、すなわち遺跡 name の全ての階のエンティティを world から完全に除去する
+func PurgeNamed(world w.World, name string) {
+	var bound []ecs.Entity
+	q := ecs.NewFilter1[gc.StageBound](world.ECS).Query()
+	for q.Next() {
+		if world.Components.StageBound.Get(q.Entity()).Key.Name == name {
+			bound = append(bound, q.Entity())
+		}
+	}
 	// 消える所有者の収納在庫も道連れにする。在庫は GridElement も StageBound も持たず
 	// この走査に載らないため、所有者だけ消すと死んだ所有者を指す孤児になり serde で蓄積する
 	lifecycle.RemoveOwnedEntities(world, bound)

@@ -57,7 +57,7 @@ func TestRoundTrip_実生成で往復し現物が復元される(t *testing.T) {
 
 	// floor1 を実生成する。UI は使わない
 	key1 := gc.NewDungeonStage(DebugID, 1)
-	pos1, _, err := spawnFloor(world, dungeonDef, key1)
+	pos1, _, err := spawnFloor(world, dungeonDef, key1, *query.GetDungeonVisit(world))
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.MovePlayerToPosition(world, pos1))
 	d.CurrentStage = key1
@@ -262,6 +262,130 @@ func TestRebuild_選んだプランナーで作り直す(t *testing.T) {
 	assert.Equal(t, ruinKey, query.GetDungeon(world).CurrentStage)
 	assert.Equal(t, "small_room", query.GetDungeonVisit(world).Planner, "小部屋プランナーに切り替わる")
 	assert.Equal(t, 1, query.GetDungeon(world).CurrentStage.Depth)
+}
+
+func TestRebuild_2階から作り直すと出口が地上の入口を指す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	entrancePos := plane.Coord[consts.Tile]{X: 4, Y: 4}
+	player, err := lifecycle.SpawnPlayer(world, entrancePos, "ash")
+	require.NoError(t, err)
+	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
+	require.NoError(t, Enter(world, DebugID))
+	require.NoError(t, Descend(world))
+
+	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
+
+	assert.Equal(t, gc.NewDungeonStage(DebugID, 1), query.GetDungeon(world).CurrentStage)
+	upStair, _, ok := findPortal(world, gc.InteractionPortalPrev)
+	require.True(t, ok)
+	require.True(t, world.Components.PortalConnection.Has(upStair))
+	assert.Equal(t, gc.PortalConnection{Stage: gc.NewOverworldStage(), Coord: entrancePos}, *world.Components.PortalConnection.Get(upStair))
+
+	handled, err := Ascend(world)
+	require.NoError(t, err)
+	require.True(t, handled)
+	assert.Equal(t, gc.NewOverworldStage(), query.GetDungeon(world).CurrentStage)
+	assert.Equal(t, entrancePos, world.Components.GridElement.Get(player).Coord)
+}
+
+func TestRebuild_下の階を消し降りると新しい階を作る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
+	require.NoError(t, err)
+	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
+	require.NoError(t, Enter(world, DebugID))
+	require.NoError(t, Descend(world))
+	floor2Key := gc.NewDungeonStage(DebugID, 2)
+	oldFloor2 := stage.BoundEntities(world, floor2Key)
+	require.NotEmpty(t, oldFloor2)
+	handled, err := Ascend(world)
+	require.NoError(t, err)
+	require.True(t, handled)
+
+	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
+
+	for _, e := range oldFloor2 {
+		assert.False(t, world.ECS.Alive(e), "作り直す前の2階は消える")
+	}
+	assert.Empty(t, stage.BoundEntities(world, floor2Key))
+	downPos, ok := findPortalPosition(world, gc.InteractionPortalNext)
+	require.True(t, ok)
+
+	require.NoError(t, Descend(world))
+	assert.Equal(t, floor2Key, query.GetDungeon(world).CurrentStage)
+	assert.NotEmpty(t, stage.BoundEntities(world, floor2Key), "降りると2階を作る")
+
+	handled, err = Ascend(world)
+	require.NoError(t, err)
+	require.True(t, handled)
+	assert.Equal(t, gc.NewDungeonStage(DebugID, 1), query.GetDungeon(world).CurrentStage)
+	assert.Equal(t, downPos, world.Components.GridElement.Get(player).Coord, "新しい1階の下り階段へ戻る")
+}
+
+func TestRebuild_別の遺跡の出口を入口の戻り先へ付け替える(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	entrancePos := plane.Coord[consts.Tile]{X: 4, Y: 4}
+	player, err := lifecycle.SpawnPlayer(world, entrancePos, "ash")
+	require.NoError(t, err)
+	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
+	require.NoError(t, Enter(world, DebugID))
+	require.NoError(t, Descend(world))
+	require.NoError(t, Enter(world, DebugTownID))
+	townKey := gc.NewDungeonStage(DebugTownID, 1)
+	townUpStair, _, ok := findPortal(world, gc.InteractionPortalPrev)
+	require.True(t, ok)
+	townPos := world.Components.GridElement.Get(player).Coord
+
+	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
+
+	assert.Equal(t, gc.PortalConnection{Stage: gc.NewOverworldStage(), Coord: entrancePos}, *world.Components.PortalConnection.Get(townUpStair))
+
+	handled, err := Ascend(world)
+	require.NoError(t, err)
+	require.True(t, handled)
+	assert.Equal(t, townKey, query.GetDungeon(world).CurrentStage)
+	assert.Equal(t, townPos, world.Components.GridElement.Get(player).Coord)
+
+	handled, err = Ascend(world)
+	require.NoError(t, err)
+	require.True(t, handled)
+	assert.Equal(t, gc.NewOverworldStage(), query.GetDungeon(world).CurrentStage)
+	assert.Equal(t, entrancePos, world.Components.GridElement.Get(player).Coord)
+}
+
+func TestRebuild_入口の戻り先を持たない遺跡を指す結線は外れる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
+	require.NoError(t, err)
+	require.NoError(t, Start(world, Floor{Name: DebugID, Depth: 1}))
+	require.NoError(t, Enter(world, DebugTownID))
+	townUpStair, _, ok := findPortal(world, gc.InteractionPortalPrev)
+	require.True(t, ok)
+	require.True(t, world.Components.PortalConnection.Has(townUpStair))
+
+	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
+
+	assert.True(t, world.ECS.Alive(townUpStair))
+	assert.False(t, world.Components.PortalConnection.Has(townUpStair))
+}
+
+func TestRebuild_その場で作り直すと床に置いた物が消える(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
+	require.NoError(t, err)
+	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
+	require.NoError(t, Enter(world, DebugID))
+	dropped := world.ECS.NewEntity()
+	world.Components.GridElement.Add(dropped, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
+
+	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
+
+	assert.False(t, world.ECS.Alive(dropped))
 }
 
 func TestEnter_同じ遺跡の中から入り直しても危険度を引き直さない(t *testing.T) {

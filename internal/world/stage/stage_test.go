@@ -59,18 +59,22 @@ func TestExists(t *testing.T) {
 	assert.False(t, exists(world, stageAbsent), "未訪問ステージは存在しない")
 }
 
-func TestPurge(t *testing.T) {
+func TestPurgeNamed(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	a1 := addStageEntity(t, world, stageA)
 	b1 := addStageEntity(t, world, stageB)
+	absent1 := addStageEntity(t, world, stageAbsent)
+	overworld := addStageEntity(t, world, gc.NewOverworldStage())
 	other := world.ECS.NewEntity()
 
-	Purge(world, stageA)
-	assert.False(t, world.ECS.Alive(a1), "離脱ステージのエンティティは除去される")
-	assert.True(t, world.ECS.Alive(b1), "別ステージは残る")
+	PurgeNamed(world, stageA.Name)
+
+	assert.False(t, world.ECS.Alive(a1), "1階は消える")
+	assert.False(t, world.ECS.Alive(b1), "同じ名前の2階も消える")
+	assert.True(t, world.ECS.Alive(absent1), "別の名前の遺跡は残る")
+	assert.True(t, world.ECS.Alive(overworld), "地上は残る")
 	assert.True(t, world.ECS.Alive(other), "StageBound なしは残る")
-	assert.False(t, exists(world, stageA))
 }
 
 func TestResetExploredTiles(t *testing.T) {
@@ -222,20 +226,20 @@ func TestSwapTo_探索履歴をリセットする(t *testing.T) {
 	assert.Empty(t, query.GetCurrentStageField(world).ExploredTiles, "swap で現ステージの探索履歴は空になる")
 }
 
-// TestPurge_所有者と一緒に収納在庫も消す は、Purge が消す所有者の収納在庫を道連れにする
+// TestPurgeNamed_所有者と一緒に収納在庫も消す は、PurgeNamed が消す所有者の収納在庫を道連れにする
 // ことを固定する。在庫は GridElement も StageBound も持たず所有者だけで紐づくため、
 // 一緒に消さないと死んだ所有者を指す孤児として world に残り serde で蓄積する
-func TestPurge_所有者と一緒に収納在庫も消す(t *testing.T) {
+func TestPurgeNamed_所有者と一緒に収納在庫も消す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	key := gc.NewOverworldStage()
+	key := gc.NewDungeonStage("テスト遺跡", 1)
 
 	merchant := world.ECS.NewEntity()
 	world.Components.StageBound.Add(merchant, &gc.StageBound{Key: key})
 	item := world.ECS.NewEntity()
 	world.Components.LocationInStorage.Add(item, &gc.LocationInStorage{Owner: merchant})
 
-	Purge(world, key)
+	PurgeNamed(world, key.Name)
 
 	assert.False(t, world.ECS.Alive(merchant), "所有者は消える")
 	assert.False(t, world.ECS.Alive(item), "所有者の収納在庫も道連れに消える")
