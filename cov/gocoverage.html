@@ -475,7 +475,7 @@
 				
 				<option value="file209">github.com/kijimaD/ruins/internal/overworld/driver.go (86.0%)</option>
 				
-				<option value="file210">github.com/kijimaD/ruins/internal/overworld/facility_loot.go (89.5%)</option>
+				<option value="file210">github.com/kijimaD/ruins/internal/overworld/facility_loot.go (86.8%)</option>
 				
 				<option value="file211">github.com/kijimaD/ruins/internal/overworld/facility_place.go (87.7%)</option>
 				
@@ -521,7 +521,7 @@
 				
 				<option value="file232">github.com/kijimaD/ruins/internal/overworld/trunk.go (97.5%)</option>
 				
-				<option value="file233">github.com/kijimaD/ruins/internal/overworld/urban.go (93.2%)</option>
+				<option value="file233">github.com/kijimaD/ruins/internal/overworld/urban.go (92.8%)</option>
 				
 				<option value="file234">github.com/kijimaD/ruins/internal/raw/defs.go (0.0%)</option>
 				
@@ -29306,7 +29306,7 @@ func spawnFacilityBeing(world w.World, fac string, danger consts.Danger, pos pla
                 <span class="cov0" title="0">return err
 </span>        }
         <span class="cov8" title="1">if name == "" </span>{
-                <span class="cov8" title="1">return nil
+                <span class="cov0" title="0">return nil
 </span>        }
         <span class="cov8" title="1">_, err = lifecycle.SpawnEnemy(world, pos, name)
         return err</span>
@@ -33635,7 +33635,7 @@ func spawnUrbanEnemies(world w.World, g chunkGeom, rng *rand.Rand, enemies rando
                         <span class="cov0" title="0">return fmt.Errorf("failed to select urban enemy: %w", err)
 </span>                }
                 <span class="cov8" title="1">if enemyName == "" </span>{
-                        <span class="cov8" title="1">continue</span> // 危険度帯に該当する敵がいなければこの1体は諦める
+                        <span class="cov0" title="0">continue</span> // 危険度帯に該当する敵がいなければこの1体は諦める
                 }
                 // 敵は街路に湧かせ、建物の footprint と壁の上は避ける。占有は footprint 全域に及ぶので、一度引いて
                 // 塞がっていたら目標数を満たすよう空きが出るまで位置を引き直す。試行を尽くしても空かなければその
