@@ -341,12 +341,12 @@ func TestDebug_区域へ飛ぶイベントで北の区域の手前まで帯を�
 	updates, draws, serr := gs.NewSchedule(world)
 	require.NoError(t, serr)
 	world.Schedule, world.Drawing = updates, draws
-	// 研究所の敷地は幅7なので、幹線の脇に入る本番と同じ15列にする
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 15, 9), &overworld.NewGameParams{RunSeed: 5})
+	// 飛ぶ行の数だけ北の行を作るので、墜落現場に近い農場へ飛ぶ
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 7, 9), &overworld.NewGameParams{RunSeed: 5})
 	require.NoError(t, drv.Start(world))
 	before := drv.NorthIndex()
 
-	require.NoError(t, lifecycle.RequestStateChange(world, gc.DebugJumpToDistrictEvent("lab_campus")))
+	require.NoError(t, lifecycle.RequestStateChange(world, gc.DebugJumpToDistrictEvent("farm")))
 	st := &DungeonState{driver: drv}
 	_, err := st.handleStateChangeRequest(world)
 	require.NoError(t, err)

@@ -88,10 +88,10 @@ func TestFormatAreaLabel(t *testing.T) {
 func TestPassTurnEnd_区域に入るとAreaEntrySystemがスプラッシュを出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	// 研究所の敷地は幅7なので、幹線の脇に入る本番と同じ15列にする
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 15, 9), &overworld.NewGameParams{RunSeed: 5})
+	// 飛ぶ行の数だけ北の行を作るので、墜落現場に近い農場へ飛ぶ
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 7, 9), &overworld.NewGameParams{RunSeed: 5})
 	require.NoError(t, drv.Start(world))
-	require.NoError(t, drv.JumpToDistrict(world, "lab_campus"))
+	require.NoError(t, drv.JumpToDistrict(world, "farm"))
 	updates, draws, err := NewSchedule(world)
 	require.NoError(t, err)
 	world.Schedule, world.Drawing = updates, draws
@@ -119,7 +119,7 @@ func TestPassTurnEnd_区域に入るとAreaEntrySystemがスプラッシュを�
 	query.GetGameTime(world).TotalTurns++
 	inside, ok := overworld.PlayerArea(world)
 	require.True(t, ok)
-	require.Equal(t, "lab_campus", inside.Key.District, "1マス北は研究所の敷地")
+	require.Equal(t, "farm", inside.Key.District, "1マス北は農場")
 	require.NotEqual(t, outside.Key, inside.Key, "前提: 区域の外から入る")
 	require.NoError(t, world.Schedule.Run(world, w.PassTurnEnd))
 
