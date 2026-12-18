@@ -14,8 +14,7 @@ func TestDistanceMap(t *testing.T) {
 	}
 	wall := func(m *DistanceMap[tile], cs ...Coord[tile]) {
 		for _, c := range cs {
-			m.Cost[m.Index(c)] = 0
-			m.Blocked[m.Index(c)] = true
+			m.Block(c)
 		}
 	}
 
@@ -56,7 +55,7 @@ func TestDistanceMap(t *testing.T) {
 		t.Parallel()
 		m := &DistanceMap[tile]{}
 		m.Reset(5, 3)
-		m.Cost[m.Index(at(2, 1))] = obstacleCost
+		m.SetCost(at(2, 1), obstacleCost)
 		m.Spread([]Coord[tile]{at(0, 1)})
 		assert.Equal(t, []Coord[tile]{at(1, 1), at(1, 0), at(1, 2)}, m.Steps(at(2, 1), nil), "横と後ろの列は、重さ5の自分のマスより近くても下る隣に入れない")
 	})
@@ -65,7 +64,7 @@ func TestDistanceMap(t *testing.T) {
 		t.Parallel()
 		m := &DistanceMap[tile]{}
 		m.Reset(5, 1)
-		m.Cost[m.Index(at(1, 0))] = obstacleCost
+		m.SetCost(at(1, 0), obstacleCost)
 		m.Spread([]Coord[tile]{at(0, 0)})
 		assert.Equal(t, []Coord[tile]{at(1, 0)}, m.Steps(at(2, 0), nil), "塞がれていても替わりの隣は無く、呼ぶ側は待つ")
 	})

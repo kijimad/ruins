@@ -189,7 +189,8 @@ func TestProcessor_襲撃の敵がいる手番だけ距離の地図を作る(t *
 	require.NoError(t, err)
 	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 30, Y: 30}, "stray_dog")
 	require.NoError(t, err)
-	m := query.GetRaidDistanceMap(world)
+	query.GetRaidDistanceMap(world)
+	m := query.GetSingleton[gc.RaidDistanceMap](world, world.Components.RaidDistanceMap)
 	require.True(t, m.Built, "前の手番の地図")
 
 	require.NoError(t, NewProcessor(newTestRNG()).ProcessAll(world))

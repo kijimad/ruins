@@ -18,6 +18,7 @@ func GetRaidDistanceMap(world w.World) *plane.DistanceMap[consts.Tile] {
 	}
 	if !m.Built {
 		buildDistanceMap(world, &m.DistanceMap, RaidTargets(world))
+		m.Built = true
 	}
 	return &m.DistanceMap
 }
@@ -35,7 +36,6 @@ func InvalidateRaidDistanceMap(world w.World) {
 // プレイヤー側でないキャラクターのマスと、道具の要らない HP を持つ置物のマスは重み gc.DistanceMapObstacleCost にし、
 // 壊して進ませる。壁や地形、スポナー、道具が無いと削れない置物は通れない
 func buildDistanceMap(world w.World, m *plane.DistanceMap[consts.Tile], targets []plane.Coord[consts.Tile]) {
-	m.Built = true
 	si := GetSpatialIndex(world)
 	if si == nil {
 		m.Reset(0, 0)
@@ -43,19 +43,16 @@ func buildDistanceMap(world w.World, m *plane.DistanceMap[consts.Tile], targets 
 	}
 	m.Reset(si.MapWidth, si.MapHeight)
 	for g, blocked := range si.Blocked {
-		if !blocked || !m.InBounds(g.Coord) {
-			continue
+		if blocked {
+			m.Block(g.Coord)
 		}
-		i := m.Index(g.Coord)
-		m.Cost[i] = 0
-		m.Blocked[i] = true
 	}
 	// 道具が無いと削れない置物は、殴っても進めないので塞いだままにし、門や扉へ回らせる。raw の行は id ごとに1度だけ引く
 	needsTool := map[string]bool{}
 	q := ActiveFilter3[gc.Prop, gc.HP, gc.GridElement](world).Without(ecs.C[gc.EnemySpawner]()).Query()
 	for q.Next() {
 		_, _, g := q.Get()
-		if !m.InBounds(g.Coord) || !m.Blocked[m.Index(g.Coord)] {
+		if !m.Blocked(g.Coord) {
 			continue
 		}
 		id := GetEntityID(q.Entity(), world)
@@ -66,17 +63,17 @@ func buildDistanceMap(world w.World, m *plane.DistanceMap[consts.Tile], targets 
 			needsTool[id] = need
 		}
 		if !need {
-			m.Cost[m.Index(g.Coord)] = gc.DistanceMapObstacleCost
+			m.SetCost(g.Coord, gc.DistanceMapObstacleCost)
 		}
 	}
 	for g, e := range si.Characters {
-		if !m.InBounds(g.Coord) || m.Blocked[m.Index(g.Coord)] {
+		if m.Blocked(g.Coord) {
 			continue
 		}
 		if IsAlly(world, e) {
 			continue
 		}
-		m.Cost[m.Index(g.Coord)] = gc.DistanceMapObstacleCost
+		m.SetCost(g.Coord, gc.DistanceMapObstacleCost)
 	}
 	m.Spread(targets)
 }
