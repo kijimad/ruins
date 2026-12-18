@@ -66,7 +66,7 @@ func SetupStateMachine(t *testing.T, world w.World, buildStates func(w.World) []
 }
 
 // loadMu は maingame.InitWorld の構築を直列化する。フォント以外にもスプライトシートや
-// システム登録など多数の構築を含み、並行実行の安全は保証されない。
+// システムの段の組み立てなど多数の構築を含み、並行実行の安全は保証されない。
 var loadMu sync.Mutex
 
 // InitReplayWorld は実プレイの再現に使うフルゲーム構成のワールドを固定シードで初期化する。

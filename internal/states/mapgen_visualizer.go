@@ -19,7 +19,7 @@ type MapGenVisualizerState struct {
 	es.BaseState[w.World]
 	// PlannerType は使用するプランナータイプ
 	PlannerType mapplanner.PlannerType
-	// Seed は計画の乱数シード
+	// Seed は計画の乱数シード。0 もそのまま種として使う
 	Seed uint64
 	// SnapshotIndex は表示するスナップショットのインデックス
 	SnapshotIndex int

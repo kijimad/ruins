@@ -13,7 +13,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// VisionSystem はタイルごとの視界を計算するUpdaterシステム。
+// VisionSystem はタイルごとの視界を計算するシステム。
 // 計算結果の光源情報は VisionState シングルトンに書き込み、描画側はそこから参照する。
 type VisionSystem struct {
 	// プレイヤー位置キャッシュ（タイル移動ごとに更新）

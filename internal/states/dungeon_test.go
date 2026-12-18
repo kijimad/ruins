@@ -414,8 +414,8 @@ func TestDungeonState_OnStartResume_PreservesWorld(t *testing.T) {
 	// プレイヤーが再配置されず、元の位置(5,5)を保つ
 	require.True(t, world.ECS.Alive(player), "プレイヤーが生存している")
 	grid := world.Components.GridElement.Get(player)
-	assert.Equal(t, 5, int(grid.X), "復帰モードではプレイヤーが再配置されない")
-	assert.Equal(t, 5, int(grid.Y), "復帰モードではプレイヤーが再配置されない")
+	assert.Equal(t, 5, int(grid.X), "作る階を持たない OnStart はプレイヤーを置き直さない")
+	assert.Equal(t, 5, int(grid.Y), "作る階を持たない OnStart はプレイヤーを置き直さない")
 
 	// 復元済みの地形（固定物）が再生成で破棄されずに残る
 	assert.True(t, world.ECS.Alive(prop), "復元済みエンティティが保持される")
