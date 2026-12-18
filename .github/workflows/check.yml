@@ -95,8 +95,8 @@ jobs:
         run: make test
       - uses: k1LoW/octocov-action@v1
 
-  race-check:
-    # 全テストを -race で回す。PR では grill-branch が変えたテストを -race で繰り返すので、main への push だけで回す
+  race-all:
+    # 全テストを -race で1回回す。PR では race-changed が変えたテストを繰り返すので、main への push だけで回す
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     permissions:
@@ -104,17 +104,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-go-with-x
-      - name: Flaky check
-        # race検出付きで実行し、データ競合を検出する。
+      - name: race all tests
         run: make test RACE=-race
         env:
           # -race の states.test がランナーのメモリを使い切るので、GC を早めに回す
           GOMEMLIMIT: 3GiB
 
-  grill-branch:
-    # ブランチで変更したテストを反復実行し、フレーキーテストをマージ前に炙り出す。
-    # 変更されたテストが無ければ何もせず成功する。main への push では diff が
-    # 常に空なので、PR のときだけ動かして全履歴 fetch を省く
+  race-changed:
+    # ブランチで変えたテストを -race で繰り返し、フレーキーテストをマージ前に炙り出す。
+    # main への push では diff が常に空なので、PR のときだけ動かして全履歴 fetch を省く
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     permissions:
@@ -124,7 +122,7 @@ jobs:
         with:
           fetch-depth: 0 # origin/main との diff に履歴が要る
       - uses: ./.github/actions/setup-go-with-x
-      - name: grill changed tests
+      - name: race changed tests
         run: make grill-branch
         env:
           # -race の states.test がランナーのメモリを使い切るので、GC を早めに回す
