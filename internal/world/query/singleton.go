@@ -29,6 +29,11 @@ func GetDungeon(world w.World) *gc.Dungeon {
 	return GetSingleton[gc.Dungeon](world, world.Components.Dungeon)
 }
 
+// GetDungeonVisit はシングルトンから今入っている遺跡の訪れを取得する
+func GetDungeonVisit(world w.World) *gc.DungeonVisit {
+	return GetSingleton[gc.DungeonVisit](world, world.Components.DungeonVisit)
+}
+
 // GetHandSelection はシングルトンから選択中の手持ち欄を取得する
 func GetHandSelection(world w.World) *gc.HandSelection {
 	return GetSingleton[gc.HandSelection](world, world.Components.HandSelection)

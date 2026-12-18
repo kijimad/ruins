@@ -18,6 +18,11 @@ var (
 	ErrEmptyPass = errors.New("pass has no systems")
 	// ErrSystemListedTwice は1つの段に同じ名前のシステムを2度並べたときに返す
 	ErrSystemListedTwice = errors.New("system listed twice")
+	// ErrNilSystem は段に nil のシステムを並べたときに返す。interface そのものが nil のものだけを見分け、
+	// 型付きの nil のポインタは見分けない
+	ErrNilSystem = errors.New("nil system")
+	// ErrNotBuilt は組んでいない nil の並びを回したときに返す
+	ErrNotBuilt = errors.New("schedule not built")
 )
 
 // System は段に並べる更新のシステム
@@ -60,12 +65,13 @@ type slot[T any] struct {
 	region string
 }
 
-// Schedule は段ごとに回す更新のシステムの並びを持つ。nil は何も回さない
+// Schedule は段ごとに回す更新のシステムの並びを持つ
 type Schedule[W any, P Pass] struct {
 	passes map[P][]slot[System[W]]
 }
 
-// New は並びを受け取り、空の段、同じ段の2度の宣言、1つの段に同じ名前のシステムを2度並べたものをエラーにする。
+// New は並びを受け取り、空の段、同じ段の2度の宣言、nil のシステム、1つの段に同じ名前のシステムを2度並べたものを
+// エラーにする。
 // 同じ実体を別の段に並べるのは許す
 func New[W any, P Pass](entries ...Entry[P, System[W]]) (*Schedule[W, P], error) {
 	passes, err := collect(entries)
@@ -75,10 +81,10 @@ func New[W any, P Pass](entries ...Entry[P, System[W]]) (*Schedule[W, P], error)
 	return &Schedule[W, P]{passes: passes}, nil
 }
 
-// Run は段に並んだシステムを順に回す。宣言していない段はエラーにする
+// Run は段に並んだシステムを順に回す。組んでいない nil の並びと、宣言していない段はエラーにする
 func (s *Schedule[W, P]) Run(world W, pass P) error {
 	if s == nil {
-		return nil
+		return fmt.Errorf("%w: %s", ErrNotBuilt, pass)
 	}
 	slots, ok := s.passes[pass]
 	if !ok {
@@ -96,7 +102,7 @@ func (s *Schedule[W, P]) Run(world W, pass P) error {
 	return nil
 }
 
-// Systems は段に並んだシステムを並びの順に返す。宣言していない段は空。
+// Systems は段に並んだシステムを並びの順に返す。nil の並びと宣言していない段は空。
 // 並びと、段の経路で働く実体を確かめるのに使う。返す並びは写しなので、書き換えても段に効かない
 func (s *Schedule[W, P]) Systems(pass P) []System[W] {
 	if s == nil {
@@ -110,7 +116,7 @@ func (s *Schedule[W, P]) Systems(pass P) []System[W] {
 	return systems
 }
 
-// Drawing は段ごとに回す描画のシステムの並びを持つ。nil は何も描かない
+// Drawing は段ごとに回す描画のシステムの並びを持つ
 type Drawing[W any, P Pass] struct {
 	passes map[P][]slot[Drawer[W]]
 }
@@ -124,10 +130,10 @@ func NewDrawing[W any, P Pass](entries ...Entry[P, Drawer[W]]) (*Drawing[W, P], 
 	return &Drawing[W, P]{passes: passes}, nil
 }
 
-// Draw は段に並んだシステムで screen へ順に描く。宣言していない段はエラーにする
+// Draw は段に並んだシステムで screen へ順に描く。組んでいない nil の並びと、宣言していない段はエラーにする
 func (d *Drawing[W, P]) Draw(world W, screen *ebiten.Image, pass P) error {
 	if d == nil {
-		return nil
+		return fmt.Errorf("%w: %s", ErrNotBuilt, pass)
 	}
 	slots, ok := d.passes[pass]
 	if !ok {
@@ -156,6 +162,9 @@ func collect[P Pass, T interface{ String() string }](entries []Entry[P, T]) (map
 		seen := make(map[string]bool, len(e.systems))
 		slots := make([]slot[T], 0, len(e.systems))
 		for _, sys := range e.systems {
+			if any(sys) == nil {
+				return nil, fmt.Errorf("%w: in %s", ErrNilSystem, e.pass)
+			}
 			name := sys.String()
 			if seen[name] {
 				return nil, fmt.Errorf("%w: %s in %s", ErrSystemListedTwice, name, e.pass)

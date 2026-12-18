@@ -82,14 +82,14 @@ func TestSchedule_Run_宣言していない段はエラー(t *testing.T) {
 	require.ErrorIs(t, s.Run(&log, unused), ErrPassNotDeclared)
 }
 
-func TestSchedule_nilは何も回さない(t *testing.T) {
+func TestSchedule_組んでいないnilはエラー(t *testing.T) {
 	t.Parallel()
 
 	var s *Schedule[*[]string, pass]
 	var d *Drawing[*[]string, pass]
 	var log []string
-	require.NoError(t, s.Run(&log, early))
-	require.NoError(t, d.Draw(&log, nil, early))
+	require.ErrorIs(t, s.Run(&log, early), ErrNotBuilt)
+	require.ErrorIs(t, d.Draw(&log, nil, early), ErrNotBuilt)
 	assert.Empty(t, s.Systems(early))
 	assert.Empty(t, log)
 }
@@ -107,6 +107,7 @@ func TestNew_並びの誤りをエラーにする(t *testing.T) {
 		{"空の段", []Entry[pass, System[*[]string]]{Updates[*[]string](early)}, ErrEmptyPass},
 		{"同じ段の2度の宣言", []Entry[pass, System[*[]string]]{Updates[*[]string](early, a), Updates[*[]string](early, a)}, ErrPassDeclaredTwice},
 		{"1つの段に同じシステム", []Entry[pass, System[*[]string]]{Updates[*[]string](early, a, &recorder{name: "a", log: &log})}, ErrSystemListedTwice},
+		{"nil のシステム", []Entry[pass, System[*[]string]]{Updates[*[]string](early, a, nil)}, ErrNilSystem},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

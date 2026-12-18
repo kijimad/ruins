@@ -28,7 +28,7 @@ func TestDungeonResume_視界を強制再計算する(t *testing.T) {
 	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage(dungeon.DebugID, 3)
 	query.GetVisionState(world).ConsumePendingUpdate()
 
-	st := &gs.DungeonState{Floors: dungeon.NewDriver(3, mapplanner.PlannerTypeRandom), DefinitionName: dungeon.DebugID, Resume: true}
+	st := &gs.DungeonState{}
 	require.NoError(t, st.OnStart(world))
 
 	assert.True(t, query.GetVisionState(world).ConsumePendingUpdate(), "通常ダンジョンの復帰は視界を強制再計算する")

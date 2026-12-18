@@ -21,7 +21,7 @@ import (
 func TestGolden_ItemMarker(t *testing.T) {
 	t.Parallel()
 	world := vrt.InitReplayWorld(t)
-	sm, err := es.Init(&gs.DungeonState{Floors: dungeon.NewDriver(1, mapplanner.LayoutPlannerType("small_room")), DefinitionName: dungeon.DebugID}, world)
+	sm, err := es.Init(&gs.DungeonState{NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")}}, world)
 	require.NoError(t, err)
 	// プレイヤー生成と視界確定のため数フレーム回す
 	for range 5 {

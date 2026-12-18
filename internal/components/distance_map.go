@@ -12,6 +12,8 @@ const DistanceMapObstacleCost = 5
 // RaidDistanceMap は襲撃の的から現ステージの各マスへの距離の地図を保持するシングルトン
 type RaidDistanceMap struct {
 	plane.DistanceMap[consts.Tile]
+	// Built は今の手番の地図を作ったか。偽なら次に引いたときに作る
+	Built bool
 }
 
 // NewRaidDistanceMap は未構築の空の地図を作る

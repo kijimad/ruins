@@ -14,8 +14,7 @@ func TestDistanceMap(t *testing.T) {
 	}
 	wall := func(m *DistanceMap[tile], cs ...Coord[tile]) {
 		for _, c := range cs {
-			m.Cost[m.Index(c)] = 0
-			m.Blocked[m.Index(c)] = true
+			m.Block(c)
 		}
 	}
 
@@ -56,7 +55,7 @@ func TestDistanceMap(t *testing.T) {
 		t.Parallel()
 		m := &DistanceMap[tile]{}
 		m.Reset(5, 3)
-		m.Cost[m.Index(at(2, 1))] = obstacleCost
+		m.SetCost(at(2, 1), obstacleCost)
 		m.Spread([]Coord[tile]{at(0, 1)})
 		assert.Equal(t, []Coord[tile]{at(1, 1), at(1, 0), at(1, 2)}, m.Steps(at(2, 1), nil), "横と後ろの列は、重さ5の自分のマスより近くても下る隣に入れない")
 	})
@@ -65,7 +64,7 @@ func TestDistanceMap(t *testing.T) {
 		t.Parallel()
 		m := &DistanceMap[tile]{}
 		m.Reset(5, 1)
-		m.Cost[m.Index(at(1, 0))] = obstacleCost
+		m.SetCost(at(1, 0), obstacleCost)
 		m.Spread([]Coord[tile]{at(0, 0)})
 		assert.Equal(t, []Coord[tile]{at(1, 0)}, m.Steps(at(2, 0), nil), "塞がれていても替わりの隣は無く、呼ぶ側は待つ")
 	})
@@ -131,3 +130,45 @@ func TestDistanceMap(t *testing.T) {
 
 // obstacleCost は塞ぐ物のあるマスの重み
 const obstacleCost = 5
+
+func TestDistanceMap_障害物の有無が変わっても使い回した地図は作り直した地図と同じ距離になる(t *testing.T) {
+	t.Parallel()
+
+	const size = 6
+	build := func(m *DistanceMap[tile], obstacle bool) {
+		m.Reset(size, size)
+		m.Block(Coord[tile]{X: 2, Y: 1})
+		if obstacle {
+			m.SetCost(Coord[tile]{X: 2, Y: 2}, obstacleCost)
+			m.SetCost(Coord[tile]{X: 3, Y: 4}, obstacleCost)
+		}
+		m.Spread([]Coord[tile]{{X: 0, Y: 0}})
+	}
+	dists := func(m *DistanceMap[tile]) []int32 {
+		out := make([]int32, 0, size*size)
+		for y := range tile(size) {
+			for x := range tile(size) {
+				d, _ := m.Dist(Coord[tile]{X: x, Y: y})
+				out = append(out, d)
+			}
+		}
+		return out
+	}
+
+	reused := &DistanceMap[tile]{}
+	for _, obstacle := range []bool{true, false, true, false} {
+		fresh := &DistanceMap[tile]{}
+		build(fresh, obstacle)
+		build(reused, obstacle)
+		assert.Equal(t, dists(fresh), dists(reused), "障害物=%v", obstacle)
+	}
+}
+
+func TestDistanceMap_SetCost_1未満の重みはpanicする(t *testing.T) {
+	t.Parallel()
+
+	m := &DistanceMap[tile]{}
+	m.Reset(2, 2)
+	assert.Panics(t, func() { m.SetCost(Coord[tile]{X: 0, Y: 0}, 0) })
+	assert.Panics(t, func() { m.SetCost(Coord[tile]{X: 0, Y: 0}, -1) })
+}

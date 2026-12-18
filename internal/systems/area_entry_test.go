@@ -3,6 +3,7 @@ package systems
 import (
 	"testing"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/plane"
@@ -10,6 +11,8 @@ import (
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -82,23 +85,43 @@ func TestFormatAreaLabel(t *testing.T) {
 	})
 }
 
-func TestPassTurnEnd_AreaEntrySystemが地上で回る(t *testing.T) {
+func TestPassTurnEnd_区域に入るとAreaEntrySystemがスプラッシュを出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 1), &overworld.NewGameParams{RunSeed: 42})
+	// 研究所の敷地は幅7なので、幹線の脇に入る本番と同じ15列にする
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 15, 9), &overworld.NewGameParams{RunSeed: 5})
 	require.NoError(t, drv.Start(world))
-	var err error
-	world.Schedule, world.Drawing, err = NewSchedule(world)
+	require.NoError(t, drv.JumpToDistrict(world, "lab_campus"))
+	updates, draws, err := NewSchedule(world)
 	require.NoError(t, err)
-	var sys *AreaEntrySystem
-	for _, s := range world.Schedule.Systems(w.PassTurnEnd) {
-		if a, ok := s.(*AreaEntrySystem); ok {
-			sys = a
+	world.Schedule, world.Drawing = updates, draws
+	splashes := func() int {
+		n := 0
+		q := ecs.NewFilter1[gc.VisualEffects](world.ECS).Query()
+		for q.Next() {
+			for _, e := range q.Get().Effects {
+				if _, ok := e.(*gc.SplashTextEffect); ok {
+					n++
+				}
+			}
 		}
+		return n
 	}
-	require.NotNil(t, sys, "ターンの終わりの段に並ぶ")
 
+	outside, ok := overworld.PlayerArea(world)
+	require.True(t, ok)
+	require.NoError(t, world.Schedule.Run(world, w.PassTurnEnd))
+	before := splashes()
+
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	world.Components.GridElement.Get(player).Y--
+	query.GetGameTime(world).TotalTurns++
+	inside, ok := overworld.PlayerArea(world)
+	require.True(t, ok)
+	require.Equal(t, "lab_campus", inside.Key.District, "1マス北は研究所の敷地")
+	require.NotEqual(t, outside.Key, inside.Key, "前提: 区域の外から入る")
 	require.NoError(t, world.Schedule.Run(world, w.PassTurnEnd))
 
-	assert.True(t, sys.observed, "ターンの終わりにエリアを観測する")
+	assert.Equal(t, before+1, splashes(), "区域に入ったターンの終わりにスプラッシュを出す")
 }

@@ -3,6 +3,8 @@ package states
 import (
 	"testing"
 
+	gs "github.com/kijimaD/ruins/internal/systems"
+
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/mapplanner"
@@ -53,12 +55,13 @@ func TestPhaseG_遺跡滞在中にセーブロードしても共存が復元さ�
 	require.Positive(t, owTotal, "街+帯がオーバーワールドへ束縛されている")
 	require.Zero(t, owSuspended, "進入前はオーバーワールドが稼働している")
 
-	// 遺跡へ入る。オーバーワールド State の Driver はプランナーを持たず、遺跡定義で生成する。
-	st := &DungeonState{Floors: dungeon.NewDriver(0, mapplanner.PlannerType{}), DefinitionName: dungeon.DungeonOverworld.Name()}
-	require.NoError(t, st.Floors.Enter(world, dungeon.DebugID))
+	// 遺跡へ入る。プランナーは遺跡定義のプールから選ぶ
+	require.NoError(t, dungeon.Enter(world, dungeon.DebugID))
 
 	ruinKey := gc.NewDungeonStage(dungeon.DebugID, 1)
 	require.Equal(t, ruinKey, query.GetDungeon(world).CurrentStage, "現ステージは遺跡1階")
+	visit := *query.GetDungeonVisit(world)
+	require.NotZero(t, visit.Danger, "入るときに危険度を決める")
 
 	// セーブして別 world へロードする。共存状態がまるごと往復する。
 	manager, err := save.NewSerializationManager(save.WithSaveDir(t.TempDir()))
@@ -70,6 +73,7 @@ func TestPhaseG_遺跡滞在中にセーブロードしても共存が復元さ�
 
 	// 現ステージが遺跡のまま復元される
 	assert.Equal(t, ruinKey, query.GetDungeon(newWorld).CurrentStage, "現ステージ=遺跡1階が復元される")
+	assert.Equal(t, visit, *query.GetDungeonVisit(newWorld), "遺跡の危険度とプランナーが残り、続きの階を同じ決まりで作る")
 
 	// 退避中のオーバーワールド+街が現物として残り、すべて退避されたまま復元される
 	owSuspended, owTotal = suspendedCount(newWorld, gc.NewOverworldStage())
@@ -80,8 +84,7 @@ func TestPhaseG_遺跡滞在中にセーブロードしても共存が復元さ�
 	require.NotEmpty(t, stage.BoundEntities(newWorld, ruinKey), "遺跡1階が現物として復元される")
 
 	// ロード後に上り階段で地上へ戻る。結線が serde を跨いで保たれている
-	st2 := &DungeonState{Floors: dungeon.NewDriver(query.GetDungeon(newWorld).CurrentStage.Depth, mapplanner.PlannerTypeRandom)}
-	handled, aerr := st2.Floors.Ascend(newWorld)
+	handled, aerr := dungeon.Ascend(newWorld)
 	require.NoError(t, aerr)
 	require.True(t, handled, "ロード後も上り階段の結線をたどって地上へ戻れる")
 	assert.Equal(t, gc.NewOverworldStage(), query.GetDungeon(newWorld).CurrentStage, "地上へ戻る")
@@ -108,9 +111,8 @@ func TestPhaseG_多層の共存がセーブロードを跨いで保持され順�
 	require.NoError(t, drv.Start(world))
 
 	// 遺跡へ入り、さらに1つ深い階へ降りる。3ステージが共存する。
-	st := &DungeonState{Floors: dungeon.NewDriver(0, mapplanner.PlannerType{}), DefinitionName: dungeon.DungeonOverworld.Name()}
-	require.NoError(t, st.Floors.Enter(world, dungeon.DebugID))
-	require.NoError(t, st.Floors.Descend(world))
+	require.NoError(t, dungeon.Enter(world, dungeon.DebugID))
+	require.NoError(t, dungeon.Descend(world))
 
 	// 遺跡の全フロアは定義名付きキーで一貫して識別される。enterDungeon が作る1階も
 	// Descend が作る深い階も同じ gc.NewDungeonStage で揃うため、上り階段の結線が正しい階を指す。
@@ -140,13 +142,12 @@ func TestPhaseG_多層の共存がセーブロードを跨いで保持され順�
 	require.NotEmpty(t, stage.BoundEntities(newWorld, floor2Key), "遺跡2階が現物として復元される")
 
 	// 上り階段を2回たどり、遺跡2階 → 遺跡1階 → 地上 と順に戻れる。
-	st2 := &DungeonState{Floors: dungeon.NewDriver(query.GetDungeon(newWorld).CurrentStage.Depth, mapplanner.PlannerTypeRandom)}
-	handled, aerr := st2.Floors.Ascend(newWorld)
+	handled, aerr := dungeon.Ascend(newWorld)
 	require.NoError(t, aerr)
 	require.True(t, handled, "遺跡2階から1階へ上れる")
 	assert.Equal(t, floor1Key, query.GetDungeon(newWorld).CurrentStage, "遺跡1階へ戻る")
 
-	handled, aerr = st2.Floors.Ascend(newWorld)
+	handled, aerr = dungeon.Ascend(newWorld)
 	require.NoError(t, aerr)
 	require.True(t, handled, "遺跡1階から地上へ上れる")
 	assert.Equal(t, gc.NewOverworldStage(), query.GetDungeon(newWorld).CurrentStage, "地上へ戻る")
@@ -170,12 +171,10 @@ func TestPhaseG_遺跡から地上へ戻ると帯寸法と視界が復元され�
 	require.NoError(t, err)
 
 	// 遺跡へ入る。Level が遺跡寸法に置き換わる。
-	st := &DungeonState{Floors: dungeon.NewDriver(0, mapplanner.PlannerType{}), DefinitionName: dungeon.DungeonOverworld.Name()}
-	require.NoError(t, st.Floors.Enter(world, dungeon.DebugID))
+	require.NoError(t, dungeon.Enter(world, dungeon.DebugID))
 
 	// 上り階段で密集した街へ戻る。帰還が失敗しないこと。
-	st2 := &DungeonState{Floors: dungeon.NewDriver(query.GetDungeon(world).CurrentStage.Depth, mapplanner.PlannerTypeRandom)}
-	handled, aerr := st2.Floors.Ascend(world)
+	handled, aerr := dungeon.Ascend(world)
 	require.NoError(t, aerr, "密集した着地点でも帰還が失敗しない")
 	require.True(t, handled, "上り階段の結線で地上へ戻れる")
 
@@ -208,8 +207,7 @@ func TestPhaseG_遺跡内で保存しロード復元しても現ステージが�
 	require.NoError(t, drv.Start(world))
 
 	// 遺跡へ入る。現ステージは遺跡、帯データはオーバーワールドの StageField ごと退避される。
-	st := &DungeonState{Floors: dungeon.NewDriver(0, mapplanner.PlannerType{}), DefinitionName: dungeon.DungeonOverworld.Name()}
-	require.NoError(t, st.Floors.Enter(world, dungeon.DebugID))
+	require.NoError(t, dungeon.Enter(world, dungeon.DebugID))
 	ruinKey := gc.NewDungeonStage(dungeon.DebugID, 1)
 	require.Equal(t, ruinKey, query.GetDungeon(world).CurrentStage)
 
@@ -243,7 +241,10 @@ func TestPhaseG_遺跡内で保存しロード復元しても現ステージが�
 // 共存前のフロアジャンプでなく、正規の WarpDungeonEnter→enterDungeon(SwapTo)経路を通ることを固定する。
 func TestDebug_遺跡進入イベントで正規経路を通って遺跡へ入る(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	updates, draws, serr := gs.NewSchedule(world)
+	require.NoError(t, serr)
+	world.Schedule, world.Drawing = updates, draws
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 1), &overworld.NewGameParams{RunSeed: 9})
 	require.NoError(t, drv.Start(world))
 
@@ -251,7 +252,7 @@ func TestDebug_遺跡進入イベントで正規経路を通って遺跡へ入�
 	require.NoError(t, lifecycle.RequestStateChange(world, gc.WarpDungeonEnterEvent(dungeon.DebugID)))
 
 	// ゲームへ戻った DungeonState が積まれたイベントを処理する
-	st := &DungeonState{Floors: dungeon.NewDriver(0, mapplanner.PlannerType{}), DefinitionName: dungeon.DungeonOverworld.Name()}
+	st := &DungeonState{}
 	_, err := st.handleStateChangeRequest(world)
 	require.NoError(t, err)
 
@@ -271,14 +272,17 @@ func TestDebug_遺跡進入イベントで正規経路を通って遺跡へ入�
 // WarpDungeonEnterWithPlannerEvent→enterDebugPlannerFloor を通り、指定プランナーで生成することを固定する。
 func TestDebug_プランナー指定進入で指定プランナーが固定される(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	updates, draws, serr := gs.NewSchedule(world)
+	require.NoError(t, serr)
+	world.Schedule, world.Drawing = updates, draws
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 1), &overworld.NewGameParams{RunSeed: 11})
 	require.NoError(t, drv.Start(world))
 
 	// デバッグのプランナー選択相当: 大部屋を固定してデバッグ遺跡へ入る
 	require.NoError(t, lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, mapplanner.LayoutPlannerType("big_room").Name)))
 
-	st := &DungeonState{Floors: dungeon.NewDriver(0, mapplanner.PlannerType{}), DefinitionName: dungeon.DungeonOverworld.Name()}
+	st := &DungeonState{}
 	_, err := st.handleStateChangeRequest(world)
 	require.NoError(t, err)
 
@@ -296,10 +300,13 @@ func TestDebug_プランナー指定進入で指定プランナーが固定さ�
 // StageKey が永続するため素朴な再進入では最初の階が resume され「全部同じ」になる回帰の番人。
 func TestDebug_プランナー指定は選ぶたびにフロアを作り直す(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	updates, draws, serr := gs.NewSchedule(world)
+	require.NoError(t, serr)
+	world.Schedule, world.Drawing = updates, draws
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 1), &overworld.NewGameParams{RunSeed: 13})
 	require.NoError(t, drv.Start(world))
-	st := &DungeonState{Floors: dungeon.NewDriver(0, mapplanner.PlannerType{}), DefinitionName: dungeon.DungeonOverworld.Name()}
+	st := &DungeonState{}
 	ruinKey := gc.NewDungeonStage(dungeon.DebugID, 1)
 
 	// 1回目: オーバーワールドから大部屋を選んでデバッグ遺跡へ入る
@@ -320,7 +327,7 @@ func TestDebug_プランナー指定は選ぶたびにフロアを作り直す(t
 	require.NotEmpty(t, stage.BoundEntities(world, ruinKey), "作り直したフロアが存在する")
 
 	// 作り直した階でも上り階段の戻り先が引き継がれ、ascend できる
-	handled, err := st.Floors.Ascend(world)
+	handled, err := dungeon.Ascend(world)
 	require.NoError(t, err)
 	assert.True(t, handled, "作り直した階からオーバーワールドへ戻れる")
 	assert.Equal(t, gc.NewOverworldStage(), query.GetDungeon(world).CurrentStage, "戻り先はオーバーワールド")
@@ -328,14 +335,17 @@ func TestDebug_プランナー指定は選ぶたびにフロアを作り直す(t
 
 func TestDebug_区域へ飛ぶイベントで北の区域の手前まで帯を進める(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	updates, draws, serr := gs.NewSchedule(world)
+	require.NoError(t, serr)
+	world.Schedule, world.Drawing = updates, draws
 	// 研究所の敷地は幅7なので、幹線の脇に入る本番と同じ15列にする
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 15, 9), &overworld.NewGameParams{RunSeed: 5})
 	require.NoError(t, drv.Start(world))
 	before := drv.NorthIndex()
 
 	require.NoError(t, lifecycle.RequestStateChange(world, gc.DebugJumpToDistrictEvent("lab_campus")))
-	st := &DungeonState{Floors: dungeon.NewDriver(0, mapplanner.PlannerType{}), DefinitionName: dungeon.DungeonOverworld.Name(), driver: drv}
+	st := &DungeonState{driver: drv}
 	_, err := st.handleStateChangeRequest(world)
 	require.NoError(t, err)
 

@@ -41,9 +41,9 @@ func hasPortalPrev(world w.World) bool {
 	return found
 }
 
-// TestDriver_RoundTrip_実生成で往復し現物が復元される は実際のマップ生成を通して往復を検証する。
+// TestRoundTrip_実生成で往復し現物が復元される は実際のマップ生成を通して往復を検証する。
 // 降りると現階が退避され現物が残り、上ると同じ現物が復元される。共存方式の実挙動。
-func TestDriver_RoundTrip_実生成で往復し現物が復元される(t *testing.T) {
+func TestRoundTrip_実生成で往復し現物が復元される(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
@@ -55,11 +55,9 @@ func TestDriver_RoundTrip_実生成で往復し現物が復元される(t *testi
 	dungeonDef, ok := def.(*DungeonDefinition)
 	require.True(t, ok)
 
-	dr := NewDriver(1, mapplanner.PlannerTypeRandom)
-
 	// floor1 を実生成する。OnStart の生成部相当で、UI は使わない
 	key1 := gc.NewDungeonStage(DebugID, 1)
-	pos1, _, err := dr.spawnFloor(world, 1, dungeonDef, key1)
+	pos1, _, err := spawnFloor(world, dungeonDef, key1)
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.MovePlayerToPosition(world, pos1))
 	d.CurrentStage = key1
@@ -68,8 +66,8 @@ func TestDriver_RoundTrip_実生成で往復し現物が復元される(t *testi
 	require.NotEmpty(t, floor1, "floor1 が生成されている")
 	assert.True(t, hasPortalPrev(world), "floor1 にも上り階段(ダンジョン脱出口)がある")
 
-	require.NoError(t, dr.Descend(world))
-	require.Equal(t, 2, dr.depth)
+	require.NoError(t, Descend(world))
+	require.Equal(t, 2, query.GetDungeon(world).CurrentStage.Depth)
 	require.Equal(t, gc.NewDungeonStage(DebugID, 2), d.CurrentStage)
 
 	// floor1 の現物が残り、すべて退避されている
@@ -80,10 +78,10 @@ func TestDriver_RoundTrip_実生成で往復し現物が復元される(t *testi
 	require.NotEmpty(t, stage.BoundEntities(world, gc.NewDungeonStage(DebugID, 2)), "floor2 が生成されている")
 	assert.True(t, hasPortalPrev(world), "floor2 に上り階段がある")
 
-	handled, aerr := dr.Ascend(world)
+	handled, aerr := Ascend(world)
 	require.NoError(t, aerr)
 	require.True(t, handled, "上り階段の結線をたどって上れる")
-	require.Equal(t, 1, dr.depth)
+	require.Equal(t, 1, query.GetDungeon(world).CurrentStage.Depth)
 	require.Equal(t, key1, d.CurrentStage)
 	assert.Len(t, stage.BoundEntities(world, key1), len(floor1), "上って戻っても floor1 は同じ現物")
 	for _, e := range stage.BoundEntities(world, key1) {
@@ -91,10 +89,10 @@ func TestDriver_RoundTrip_実生成で往復し現物が復元される(t *testi
 	}
 }
 
-// TestDriver_Enter_遺跡へ入り上り階段が入口へ結線される は、オーバーワールドから遺跡へ入ると
+// TestEnter_遺跡へ入り上り階段が入口へ結線される は、オーバーワールドから遺跡へ入ると
 // 帯が退避され遺跡1階が生成され、遺跡の上り階段が入った入口座標へ結線されること、そして
 // その上り階段でオーバーワールドの入口へ正確に戻れることを実生成で検証する。
-func TestDriver_Enter_遺跡へ入り上り階段が入口へ結線される(t *testing.T) {
+func TestEnter_遺跡へ入り上り階段が入口へ結線される(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
@@ -110,13 +108,12 @@ func TestDriver_Enter_遺跡へ入り上り階段が入口へ結線される(t *
 	defName := DebugID
 	// 本番同様、オーバーワールド State は BuilderType を持たない。ゼロ値のまま遺跡生成へ
 	// 流れると PlannerFunc が nil で panic するため、その回帰も兼ねる
-	dr := NewDriver(0, mapplanner.PlannerType{})
-	require.NoError(t, dr.Enter(world, defName))
+	require.NoError(t, Enter(world, defName))
 
 	// 遺跡1階が現ステージ、オーバーワールドは退避
 	dungeonKey := gc.NewDungeonStage(defName, 1)
 	assert.Equal(t, dungeonKey, d.CurrentStage, "現ステージは遺跡1階")
-	assert.Equal(t, 1, dr.depth)
+	assert.Equal(t, 1, query.GetDungeon(world).CurrentStage.Depth)
 	assert.True(t, world.Components.Suspended.Has(band), "オーバーワールド帯は退避される")
 	assert.NotEmpty(t, stage.BoundEntities(world, dungeonKey), "遺跡1階が生成されている")
 
@@ -129,18 +126,18 @@ func TestDriver_Enter_遺跡へ入り上り階段が入口へ結線される(t *
 	assert.Equal(t, entrancePos, conn.Coord, "入った入口座標へ結線される")
 
 	// 上り階段で exit → オーバーワールドへ戻り、入口へ配置される
-	handled, aerr := dr.Ascend(world)
+	handled, aerr := Ascend(world)
 	require.NoError(t, aerr)
 	require.True(t, handled, "上り階段の結線で地上へ戻れる")
 	assert.Equal(t, gc.NewOverworldStage(), d.CurrentStage, "地上へ戻る")
-	assert.Equal(t, 0, dr.depth, "地上の深度は0")
+	assert.Equal(t, 0, query.GetDungeon(world).CurrentStage.Depth, "地上の深度は0")
 	assert.False(t, world.Components.Suspended.Has(band), "オーバーワールド帯が再稼働する")
 	assert.Equal(t, entrancePos, world.Components.GridElement.Get(player).Coord, "入った入口へ戻る")
 }
 
-// TestDriver_Enter_入口の北進深度が危険度に反映される は、深い北で入った遺跡ほど危険度が上がる結合を固定する。
-// 単体では見えない「入口座標→深度→dr.danger」の伝播を、深度版が日数版を上回る北位置で確かめる。
-func TestDriver_Enter_入口の北進深度が危険度に反映される(t *testing.T) {
+// TestEnter_入口の北進深度が危険度に反映される は、深い北で入った遺跡ほど危険度が上がる結合を固定する。
+// 単体では見えない「入口座標→深度→訪れの危険度」の伝播を、深度版が日数版を上回る北位置で確かめる。
+func TestEnter_入口の北進深度が危険度に反映される(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
@@ -162,16 +159,15 @@ func TestDriver_Enter_入口の北進深度が危険度に反映される(t *tes
 	depthDanger := query.DangerLevelForDepth(9)
 	require.Greater(t, depthDanger, dayDanger, "深度が日数を上回る前提を確かめる")
 
-	dr := NewDriver(0, mapplanner.PlannerType{})
-	require.NoError(t, dr.Enter(world, DebugID))
+	require.NoError(t, Enter(world, DebugID))
 
-	assert.Equal(t, depthDanger, dr.danger, "入口の深度で危険度が引き直される")
+	assert.Equal(t, depthDanger, query.GetDungeonVisit(world).Danger, "入口の深度で危険度が引き直される")
 }
 
-// TestDriver_Descend_現階を退避し訪問済み階を再稼働する は共存方式の下りを検証する。
+// TestDescend_現階を退避し訪問済み階を再稼働する は共存方式の下りを検証する。
 // 訪問済みの階へ降りると、現階は破棄されず退避され、行き先は再生成でなく再稼働される。
 // これが「行き来しても保持」の実挙動。実生成を通らない resume 経路で orchestration を確かめる。
-func TestDriver_Descend_現階を退避し訪問済み階を再稼働する(t *testing.T) {
+func TestDescend_現階を退避し訪問済み階を再稼働する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
@@ -196,8 +192,7 @@ func TestDriver_Descend_現階を退避し訪問済み階を再稼働する(t *t
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
-	dr := NewDriver(1, mapplanner.PlannerTypeRandom)
-	require.NoError(t, dr.Descend(world))
+	require.NoError(t, Descend(world))
 
 	// 現階は退避され現物が残る。行き先は再稼働される
 	assert.True(t, world.Components.Suspended.Has(floor1), "降りた1階は退避される")
@@ -206,14 +201,13 @@ func TestDriver_Descend_現階を退避し訪問済み階を再稼働する(t *t
 	assert.Equal(t, plane.Coord[consts.Tile]{X: 5, Y: 5}, world.Components.GridElement.Get(player).Coord, "再訪でプレイヤーは2階の上り階段へ")
 
 	// 深度と現ステージが更新される
-	assert.Equal(t, 2, dr.depth)
 	assert.Equal(t, 2, query.GetDungeon(world).CurrentStage.Depth)
 	assert.Equal(t, gc.NewDungeonStage(DebugID, 2), query.GetDungeon(world).CurrentStage)
 }
 
-// TestDriver_Ascend_上り先の下り階段へ戻る は上りで訪問済み階を再稼働し、
+// TestAscend_上り先の下り階段へ戻る は上りで訪問済み階を再稼働し、
 // プレイヤーを元々降りてきた下り階段へ戻すことを検証する。
-func TestDriver_Ascend_上り先の下り階段へ戻る(t *testing.T) {
+func TestAscend_上り先の下り階段へ戻る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
@@ -242,19 +236,18 @@ func TestDriver_Ascend_上り先の下り階段へ戻る(t *testing.T) {
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
-	dr := NewDriver(2, mapplanner.PlannerTypeRandom)
-	handled, aerr := dr.Ascend(world)
+	handled, aerr := Ascend(world)
 	require.NoError(t, aerr)
 	require.True(t, handled, "結線をたどって上れる")
 
 	// 2階退避、1階再稼働、深度1、プレイヤーは結線の戻り先へ
 	assert.True(t, world.Components.Suspended.Has(floor2), "上った2階は退避される")
 	assert.False(t, world.Components.Suspended.Has(floor1), "1階は再稼働される")
-	assert.Equal(t, 1, dr.depth)
+	assert.Equal(t, 1, query.GetDungeon(world).CurrentStage.Depth)
 	assert.Equal(t, stairsPos, world.Components.GridElement.Get(player).Coord, "プレイヤーは結線した戻り先へ戻る")
 }
 
-func TestDriver_Rebuild_選んだプランナーで作り直す(t *testing.T) {
+func TestRebuild_選んだプランナーで作り直す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
@@ -262,13 +255,76 @@ func TestDriver_Rebuild_選んだプランナーで作り直す(t *testing.T) {
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	ruinKey := gc.NewDungeonStage(DebugID, 1)
 
-	dr := NewDriver(0, mapplanner.PlannerType{})
-	require.NoError(t, dr.Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
+	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
 	assert.Equal(t, ruinKey, query.GetDungeon(world).CurrentStage)
-	assert.Equal(t, mapplanner.LayoutPlannerType("big_room").Name, dr.planner.Name, "指定した大部屋プランナーが固定される")
+	assert.Equal(t, "big_room", query.GetDungeonVisit(world).Planner, "指定した大部屋プランナーが固定される")
 
-	require.NoError(t, dr.Rebuild(world, DebugID, mapplanner.LayoutPlannerType("small_room")))
+	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("small_room")))
 	assert.Equal(t, ruinKey, query.GetDungeon(world).CurrentStage)
-	assert.Equal(t, mapplanner.LayoutPlannerType("small_room").Name, dr.planner.Name, "小部屋プランナーに切り替わる")
-	assert.Equal(t, 1, dr.depth)
+	assert.Equal(t, "small_room", query.GetDungeonVisit(world).Planner, "小部屋プランナーに切り替わる")
+	assert.Equal(t, 1, query.GetDungeon(world).CurrentStage.Depth)
+}
+
+func TestEnter_同じ遺跡の中から入り直しても危険度を引き直さない(t *testing.T) {
+	t.Parallel()
+
+	t.Run("1階からは何もしない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
+		require.NoError(t, err)
+		query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
+		require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
+		before := *query.GetDungeonVisit(world)
+		require.NotZero(t, before.Danger)
+
+		require.NoError(t, Enter(world, DebugID))
+
+		assert.Equal(t, gc.NewDungeonStage(DebugID, 1), query.GetDungeon(world).CurrentStage)
+		assert.Equal(t, before, *query.GetDungeonVisit(world), "危険度もプランナーも変えない")
+	})
+
+	t.Run("深い階からは1階へ戻り、危険度を保つ", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
+		require.NoError(t, err)
+		query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
+		require.NoError(t, Enter(world, DebugID))
+		require.NoError(t, Descend(world))
+		// 日数から引き直すと変わる値にしておく
+		const danger = 42
+		query.GetDungeonVisit(world).Danger = danger
+
+		require.NoError(t, Enter(world, DebugID))
+
+		assert.Equal(t, gc.NewDungeonStage(DebugID, 1), query.GetDungeon(world).CurrentStage)
+		assert.Equal(t, gc.DungeonVisit{Danger: danger}, *query.GetDungeonVisit(world), "危険度は保ち、プランナーは呼び出しの指定に従う")
+	})
+}
+
+func TestDescend_訪れの危険度とプランナーで下の階を作る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
+	require.NoError(t, err)
+	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
+	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
+	before := *query.GetDungeonVisit(world)
+
+	require.NoError(t, Descend(world))
+
+	assert.Equal(t, gc.NewDungeonStage(DebugID, 2), query.GetDungeon(world).CurrentStage)
+	assert.Equal(t, before, *query.GetDungeonVisit(world), "降りても遺跡の訪れは変わらない")
+}
+
+func TestStart_日数から危険度を決めて訪れに書く(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
+	require.NoError(t, err)
+
+	require.NoError(t, Start(world, Floor{Name: DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")}))
+
+	assert.Equal(t, gc.DungeonVisit{Danger: query.DangerLevelAt(world), Planner: "small_room"}, *query.GetDungeonVisit(world))
 }

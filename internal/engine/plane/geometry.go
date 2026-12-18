@@ -40,11 +40,6 @@ func Chebyshev[T Numeric](a, b Coord[T]) int {
 	return int(dy)
 }
 
-// WithinRect は center から見て coord が縦横別の半径 ext の矩形に入るかを返す。境界を含む。
-func WithinRect[T Numeric](coord, center, ext Coord[T]) bool {
-	return Abs(coord.X-center.X) <= ext.X && Abs(coord.Y-center.Y) <= ext.Y
-}
-
 // Abs は絶対値を返す。基底が int か float64 の名前付きの型でも使える
 func Abs[T Numeric](x T) T {
 	if x < 0 {

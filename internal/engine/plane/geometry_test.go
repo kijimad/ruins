@@ -88,32 +88,4 @@ func TestAbs(t *testing.T) {
 	assert.Equal(t, 0, Abs(0))
 }
 
-func TestWithinRect(t *testing.T) {
-	t.Parallel()
-
-	center := Coord[tile]{X: 10, Y: 10}
-	// 東西3・南北1の横長で縦横別の内外を確かめる
-	ext := Coord[tile]{X: 3, Y: 1}
-
-	tests := []struct {
-		name  string
-		coord Coord[tile]
-		want  bool
-	}{
-		{"中心は内", Coord[tile]{X: 10, Y: 10}, true},
-		{"東の境界は内", Coord[tile]{X: 13, Y: 10}, true},
-		{"東の境界外は外", Coord[tile]{X: 14, Y: 10}, false},
-		{"西の境界は内", Coord[tile]{X: 7, Y: 10}, true},
-		{"南北の境界は内", Coord[tile]{X: 10, Y: 11}, true},
-		{"南北の境界外は外", Coord[tile]{X: 10, Y: 12}, false},
-		{"横は入るが縦で外れる角", Coord[tile]{X: 13, Y: 12}, false},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			assert.Equal(t, tt.want, WithinRect(tt.coord, center, ext))
-		})
-	}
-}
-
 type tile int

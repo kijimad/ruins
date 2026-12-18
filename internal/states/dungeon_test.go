@@ -389,38 +389,8 @@ func TestDoActionUIActionsAlwaysWork(t *testing.T) {
 	}
 }
 
-// TestNewDungeonState_WithResume はセーブ復帰用のDungeonStateが正しく構築されることを検証する。
-// ロードコールバックは復元済みDungeon.Depth/DefinitionNameからこの経路で復帰する。
-func TestNewDungeonState_WithResume(t *testing.T) {
-	t.Parallel()
-
-	factory := NewDungeonState(3, WithDefinitionName("遺跡"), WithResume())
-	state, err := factory()
-	require.NoError(t, err)
-
-	ds, ok := state.(*DungeonState)
-	require.True(t, ok, "DungeonStateが生成される")
-	assert.True(t, ds.Resume, "WithResumeでResumeフラグが立つ")
-	assert.Equal(t, 3, ds.Floors.Depth(), "階層が設定される")
-	assert.Equal(t, "遺跡", ds.DefinitionName, "ダンジョン定義名が設定される")
-}
-
-// TestNewDungeonState_DefaultNotResume は通常生成では復帰モードにならないことを検証する。
-func TestNewDungeonState_DefaultNotResume(t *testing.T) {
-	t.Parallel()
-
-	factory := NewDungeonState(1)
-	state, err := factory()
-	require.NoError(t, err)
-
-	ds, ok := state.(*DungeonState)
-	require.True(t, ok)
-	assert.False(t, ds.Resume, "通常生成はResumeフラグが立たない（再生成される）")
-}
-
-// TestDungeonState_OnStartResume_PreservesWorld は復帰モードの OnStart が
+// TestDungeonState_OnStartResume_PreservesWorld は作る階を持たない OnStart が
 // マップ再生成・プレイヤー再配置を行わず、復元済みワールドをそのまま使うことを検証する。
-// フラグの有無だけでなく、再生成スキップという中核挙動を確認する。
 func TestDungeonState_OnStartResume_PreservesWorld(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
@@ -435,7 +405,8 @@ func TestDungeonState_OnStartResume_PreservesWorld(t *testing.T) {
 	prop, err := lifecycle.SpawnProp(world, "wooden_crate", 6, 6)
 	require.NoError(t, err)
 
-	factory := NewDungeonState(0, WithDefinitionName(dungeon.DebugID), WithResume())
+	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage(dungeon.DebugID, 1)
+	factory := NewDungeonState()
 	state, err := factory()
 	require.NoError(t, err)
 	require.NoError(t, state.OnStart(world))

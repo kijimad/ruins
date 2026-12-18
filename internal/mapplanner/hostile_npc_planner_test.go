@@ -362,9 +362,8 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		// 最初の1体をアンカーとし、残りがnearSelectorの探索範囲であるclusterRadius以内に収まることを確かめる。
 		// パック内ループを消して外側ループだけで1体ずつ置いても件数とNameは変わらないため、この確認が必要
 		anchor := chain.PlanData.NPCs[0]
-		ext := plane.Coord[consts.Tile]{X: clusterRadius, Y: clusterRadius}
 		for _, npc := range chain.PlanData.NPCs[1:] {
-			assert.True(t, plane.WithinRect(npc.Coord, anchor.Coord, ext), "NPC(%d,%d)がクラスタ半径内に収まる", npc.X, npc.Y)
+			assert.LessOrEqual(t, plane.Chebyshev(npc.Coord, anchor.Coord), clusterRadius, "NPC(%d,%d)がクラスタ半径内に収まる", npc.X, npc.Y)
 		}
 	})
 

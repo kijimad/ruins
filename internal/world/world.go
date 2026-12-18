@@ -70,9 +70,9 @@ type World struct {
 	ECS        *ecs.World
 	Components *gc.Components
 	Resources  *resources.Resources
-	// Schedule は更新の段の並び。nil なら何も回さない
+	// Schedule は更新の段の並び。maingame が組む。段を回すテストは自分で組んで入れる
 	Schedule *schedule.Schedule[World, Pass]
-	// Drawing は描画の段の並び。nil なら何も描かない
+	// Drawing は描画の段の並び。Schedule と一緒に組む
 	Drawing *schedule.Drawing[World, DrawPass]
 }
 
@@ -102,6 +102,7 @@ func (world World) InitSingleton() {
 		Store: gamelog.NewSafeSlice(gamelog.GameLogMaxSize),
 	})
 	world.Components.Dungeon.Add(singleton, gc.NewDungeon())
+	world.Components.DungeonVisit.Add(singleton, &gc.DungeonVisit{})
 	world.Components.TurnState.Add(singleton, gc.NewTurnState())
 	world.Components.SpatialIndex.Add(singleton, gc.NewSpatialIndex())
 	world.Components.RaidDistanceMap.Add(singleton, gc.NewRaidDistanceMap())
