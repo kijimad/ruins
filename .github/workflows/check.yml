@@ -96,6 +96,8 @@ jobs:
       - uses: k1LoW/octocov-action@v1
 
   race-check:
+    # 全テストを -race で回す。PR では grill-branch が変えたテストを -race で繰り返すので、main への push だけで回す
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
