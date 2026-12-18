@@ -323,7 +323,7 @@ func TestDebug_プランナー指定は選ぶたびにフロアを作り直す(t
 	_, err = st.handleStateChangeRequest(world)
 	require.NoError(t, err)
 	assert.Equal(t, ruinKey, query.GetDungeon(world).CurrentStage, "現ステージはデバッグ遺跡1階のまま")
-	assert.False(t, world.ECS.Alive(sample), "旧フロアは Purge され残らない")
+	assert.False(t, world.ECS.Alive(sample), "旧フロアは捨てられ残らない")
 	require.NotEmpty(t, stage.BoundEntities(world, ruinKey), "作り直したフロアが存在する")
 
 	// 作り直した階でも上り階段の戻り先が引き継がれ、ascend できる
