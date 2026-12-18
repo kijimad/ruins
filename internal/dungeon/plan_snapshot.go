@@ -78,7 +78,8 @@ func SpawnPlanSnapshot(world w.World, planner mapplanner.PlannerType, seed uint6
 	return PlanSnapshot{Label: snap.Label, Count: len(chain.Snapshots), Width: width, Height: height}, nil
 }
 
-// ClearPlanSnapshot は SpawnPlanSnapshot が置いた物を消す。プレイヤーと、プレイヤーの持ち物は残す。
+// ClearPlanSnapshot は、プレイヤーとプレイヤーの持ち物を除いて、地図の上の物と描く物を全て消す。
+// SpawnPlanSnapshot が置いた物だけを選ぶのでなく全てを消すので、地図生成の可視化のための world で使う。
 // クエリの反復中は world がロックされるので、集めてから消す
 func ClearPlanSnapshot(world w.World) {
 	var toRemove []ecs.Entity
