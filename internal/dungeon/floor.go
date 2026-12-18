@@ -34,7 +34,7 @@ func Start(world w.World, f Floor) error {
 	if err != nil {
 		return err
 	}
-	visit(world, f.Planner, 0)
+	visit(world, f.Planner, query.DangerLevelAt(world))
 	key := gc.NewDungeonStage(f.Name, f.Depth)
 	playerPos, _, err := spawnFloor(world, def, key)
 	if err != nil {
@@ -81,11 +81,11 @@ func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey) (plane.C
 	builderType.EnemyCount = def.EnemyCount()
 	builderType.ItemCount = def.ItemCount()
 	builderType.Ground = def.Ground()
-	// 危険度は enterWith が入口深度込みで決め、遺跡の全階で使う。未設定の経路だけ日数版で補い、続く階でも使う
-	if v.Danger == 0 {
-		v.Danger = query.DangerLevelAt(world)
-	}
+	// 危険度は遺跡へ入る経路が訪れに決める。訪れを決めずに階を作ったときだけ日数から補い、訪れは書き換えない
 	builderType.Danger = v.Danger
+	if builderType.Danger == 0 {
+		builderType.Danger = query.DangerLevelAt(world)
+	}
 
 	plan, err := mapplanner.Plan(world, consts.MapTileWidth, consts.MapTileHeight, stageSeed, builderType)
 	if err != nil {
@@ -147,7 +147,7 @@ func lightDebugStageHearth(world w.World) {
 }
 
 // visit は今の遺跡の訪れを、planner と危険度 danger で決め直す。planner が Random かゼロ値なら、階ごとに
-// 遺跡の定義のプールから選ぶ。danger が0なら次に階を作るときに日数から決める
+// 遺跡の定義のプールから選ぶ。訪れを書き換えるのはここだけにする
 func visit(world w.World, planner mapplanner.PlannerType, danger consts.Danger) {
 	v := query.GetDungeonVisit(world)
 	v.Danger = danger
@@ -287,7 +287,7 @@ func Enter(world w.World, defName string) error {
 }
 
 // enterWith はプランナーを固定して遺跡へ入る。planner が Random か未設定なら遺跡定義のプールから選ぶ。
-// 共存機構の往復は Enter と同じ
+// 共存機構の往復は Enter と同じ。同じ遺跡の深い階から入り直すときは、危険度は保ち、プランナーは planner に従う
 func enterWith(world w.World, defName string, planner mapplanner.PlannerType) error {
 	fromStage := query.GetDungeon(world).CurrentStage
 	target := gc.NewDungeonStage(defName, 1)

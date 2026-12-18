@@ -18,7 +18,8 @@ var (
 	ErrEmptyPass = errors.New("pass has no systems")
 	// ErrSystemListedTwice は1つの段に同じ名前のシステムを2度並べたときに返す
 	ErrSystemListedTwice = errors.New("system listed twice")
-	// ErrNilSystem は段に nil のシステムを並べたときに返す
+	// ErrNilSystem は段に nil のシステムを並べたときに返す。interface そのものが nil のものだけを見分け、
+	// 型付きの nil のポインタは見分けない
 	ErrNilSystem = errors.New("nil system")
 	// ErrNotBuilt は組んでいない nil の並びを回したときに返す
 	ErrNotBuilt = errors.New("schedule not built")

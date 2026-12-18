@@ -317,3 +317,14 @@ func TestDescend_訪れの危険度とプランナーで下の階を作る(t *te
 	assert.Equal(t, gc.NewDungeonStage(DebugID, 2), query.GetDungeon(world).CurrentStage)
 	assert.Equal(t, before, *query.GetDungeonVisit(world), "降りても遺跡の訪れは変わらない")
 }
+
+func TestStart_日数から危険度を決めて訪れに書く(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
+	require.NoError(t, err)
+
+	require.NoError(t, Start(world, Floor{Name: DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")}))
+
+	assert.Equal(t, gc.DungeonVisit{Danger: query.DangerLevelAt(world), Planner: "small_room"}, *query.GetDungeonVisit(world))
+}
