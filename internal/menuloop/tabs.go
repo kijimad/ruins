@@ -8,7 +8,7 @@ type Tab[R any] struct {
 
 func (t Tab[R]) tab() Tab[R] { return t }
 
-// TabOf は Tab を埋め込んだ型が満たす
+// TabOf は Tab を埋め込んだ型だけが満たす。メソッドが小文字なので、ほかのパッケージの型は埋め込み以外では満たせない
 type TabOf[R any] interface {
 	tab() Tab[R]
 }

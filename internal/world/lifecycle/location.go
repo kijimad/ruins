@@ -283,6 +283,9 @@ func RemoveItem(world w.World, item ecs.Entity) {
 // 持ち主だけを消すと死んだ持ち主を指す孤児として world に残り、セーブに溜まる。足元へ出したい物は、呼ぶ前に移しておく。
 // 生きていない実体は飛ばす
 func Destroy(world w.World, entities []ecs.Entity) {
+	if len(entities) == 0 {
+		return
+	}
 	doomed := make(map[ecs.Entity]bool, len(entities))
 	order := make([]ecs.Entity, 0, len(entities))
 	for _, e := range entities {

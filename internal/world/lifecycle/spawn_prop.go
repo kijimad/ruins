@@ -25,14 +25,14 @@ var (
 )
 
 // FillStorage は収納 storage に、置物の行 prop の件数のダイスの回数だけ戦利品表 tableID から危険度 danger で引いて入れる。
-// 件数を持たない行は1回引く。何も入らなければ開けない置物にする
+// prop は収納を持つ行に限る。件数を持たない行は1回引く。何も入らなければ開けない置物にする
 func FillStorage(world w.World, storage ecs.Entity, prop rawschema.Prop, tableID string, danger consts.Danger, rng *rand.Rand) error {
 	table, err := raw.GetItemTable(world.Resources.RawMaster, tableID)
 	if err != nil {
 		return fmt.Errorf("failed to get ItemTable '%s': %w", tableID, err)
 	}
 	dice := random.Dice{Base: 1, Sides: 1}
-	if prop.Storage != nil && prop.Storage.LootCount != nil {
+	if prop.Storage.LootCount != nil {
 		d, err := random.ParseDice(*prop.Storage.LootCount)
 		if err != nil {
 			return fmt.Errorf("%w for container %q: %w", ErrInvalidLootCount, prop.Name, err)
