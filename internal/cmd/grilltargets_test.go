@@ -109,6 +109,25 @@ func TestX(t T) {
 			want: []string{"-run=^(TestC)$ ./internal/p"},
 		},
 		{
+			name: "importのパスを同じ名前の別のパッケージへ差し替えるとパッケージ全体を回す",
+			files: []grillFile{{
+				path: "internal/p/a_test.go",
+				base: []byte("package p\n\nimport \"github.com/a/assert\"\n\nfunc TestA(t *testing.T) { assert.True(t, true) }\n"),
+				head: []byte("package p\n\nimport \"github.com/b/assert\"\n\nfunc TestA(t *testing.T) { assert.True(t, true) }\n"),
+			}},
+			want: []string{"./internal/p"},
+		},
+		{
+			name:  "go:embedの変更はパッケージ全体を回す",
+			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(head + "//go:embed a.txt\nvar data string\n"), head: []byte(head + "//go:embed b.txt\nvar data string\n")}},
+			want:  []string{"./internal/p"},
+		},
+		{
+			name:  "ベンチの変更は何も回さない",
+			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(head + "func BenchmarkA(b *testing.B) {}\n"), head: []byte(head + "func BenchmarkA(b *testing.B) { b.Loop() }\n")}},
+			want:  nil,
+		},
+		{
 			name:  "パッケージ名の切り替えはパッケージ全体を回す",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte(strings.Replace(base, "package p", "package p_test", 1))}},
 			want:  []string{"./internal/p"},
@@ -155,4 +174,11 @@ func TestGrillTargets_パースできないファイルはエラーを返す(t *
 	_, err := grillTargets([]grillFile{{path: "internal/p/a_test.go", head: []byte("package p\n\nfunc {")}})
 	var syntaxErr scanner.ErrorList
 	require.ErrorAs(t, err, &syntaxErr)
+}
+
+func TestRunGrillTargets_基点が無ければ使い方のエラーを返す(t *testing.T) {
+	t.Parallel()
+
+	err := CmdGrillTargets.Run(t.Context(), []string{"grilltargets"})
+	require.ErrorIs(t, err, errGrillTargetsUsage)
 }

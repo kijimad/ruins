@@ -115,6 +115,8 @@ jobs:
     # main への push では diff が常に空なので、PR のときだけ動かして全履歴 fetch を省く
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
+    # 重いテストを30回回すと6時間の上限まで runner を握るので、早く分かるよう明示的に落とす
+    timeout-minutes: 180
     permissions:
       contents: read
     steps:

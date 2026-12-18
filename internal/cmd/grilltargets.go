@@ -68,14 +68,16 @@ func changedTestFiles(ctx context.Context, base string) ([]grillFile, error) {
 		return nil, err
 	}
 	from := strings.TrimSpace(string(mb))
-	status, err := gitOutput(ctx, "diff", "--no-renames", "--name-status", from, "HEAD", "--", "*_test.go")
+	// -z にしないと、ASCII でないパスが引用符付きで出て git show に渡せない
+	status, err := gitOutput(ctx, "diff", "-z", "--no-renames", "--name-status", from, "HEAD", "--", "*_test.go")
 	if err != nil {
 		return nil, err
 	}
+	fields := strings.Split(strings.TrimSuffix(string(status), "\x00"), "\x00")
 	var files []grillFile
-	for line := range strings.Lines(string(status)) {
-		st, p, ok := strings.Cut(strings.TrimSpace(line), "\t")
-		if !ok || strings.HasPrefix(p, grillExcludedDir+"/") {
+	for i := 0; i+1 < len(fields); i += 2 {
+		st, p := fields[i], fields[i+1]
+		if strings.HasPrefix(p, grillExcludedDir+"/") {
 			continue
 		}
 		f := grillFile{path: p}
@@ -110,7 +112,8 @@ func gitOutput(ctx context.Context, args ...string) ([]byte, error) {
 
 // grillTargets は変えたテストファイルから go test の引数を1行ずつ返す。
 // Test・Example・Fuzz 関数だけが変わったパッケージは、その名前を -run で選ぶ。
-// それ以外の宣言・副作用の import・ビルド条件が変わったか、ファイルを消したパッケージは、
+// それ以外の宣言・副作用の import・ビルド条件・ディレクティブが変わったか、import のパスを差し替えたか、
+// ファイルを消したパッケージは、
 // どのテストに効くか分からないので全体を回す。何も回さないなら空を返す。
 func grillTargets(files []grillFile) ([]string, error) {
 	whole := map[string]bool{}
@@ -129,7 +132,7 @@ func grillTargets(files []grillFile) ([]string, error) {
 		if err != nil {
 			return nil, err
 		}
-		if (f.base != nil && base.pkg != head.pkg) || !slices.Equal(base.rest, head.rest) {
+		if (f.base != nil && base.pkg != head.pkg) || !slices.Equal(base.rest, head.rest) || importsReplaced(base.imports, head.imports) {
 			whole[pkg] = true
 			continue
 		}
@@ -163,13 +166,23 @@ func grillTargets(files []grillFile) ([]string, error) {
 
 // testFileDecls はテストファイルの宣言を整形した文字列。rest はテスト関数以外の宣言・副作用の import・ビルド条件を並べ替えたもの。
 type testFileDecls struct {
-	pkg   string
-	tests map[string]string
-	rest  []string
+	pkg     string
+	imports []string
+	tests   map[string]string
+	rest    []string
+}
+
+// importsReplaced は import のパスを消しつつ別のパスを足したかを返す。
+// 足しただけ、消しただけなら、それを使うテストの変更として現れる。
+// 同じ名前で別のパッケージへ差し替えると、テストの字面が同じでも意味が変わる。
+func importsReplaced(base, head []string) bool {
+	removed := slices.ContainsFunc(base, func(p string) bool { return !slices.Contains(head, p) })
+	added := slices.ContainsFunc(head, func(p string) bool { return !slices.Contains(base, p) })
+	return removed && added
 }
 
 // parseTestFile は src を宣言ごとに整形する。src が nil なら空を返す。
-// doc コメントは比べないよう外す。
+// doc コメントは比べないよう外し、その中の //go: のディレクティブだけを残す。ベンチは go test が回さないので比べない。
 func parseTestFile(name string, src []byte) (testFileDecls, error) {
 	d := testFileDecls{tests: map[string]string{}}
 	if src == nil {
@@ -191,6 +204,7 @@ func parseTestFile(name string, src []byte) (testFileDecls, error) {
 		}
 	}
 	for _, imp := range f.Imports {
+		d.imports = append(d.imports, imp.Path.Value)
 		if imp.Name != nil && (imp.Name.Name == "_" || imp.Name.Name == ".") {
 			d.rest = append(d.rest, imp.Name.Name+" "+imp.Path.Value)
 		}
@@ -202,12 +216,17 @@ func parseTestFile(name string, src []byte) (testFileDecls, error) {
 			if decl.Tok == token.IMPORT {
 				continue
 			}
+			buf.WriteString(directives(decl.Doc))
 			decl.Doc = nil
 			if err := printer.Fprint(&buf, fset, decl); err != nil {
 				return d, err
 			}
 			d.rest = append(d.rest, buf.String())
 		case *ast.FuncDecl:
+			if decl.Recv == nil && hasTestPrefix(decl.Name.Name, "Benchmark") {
+				continue
+			}
+			buf.WriteString(directives(decl.Doc))
 			decl.Doc = nil
 			if err := printer.Fprint(&buf, fset, decl); err != nil {
 				return d, err
@@ -219,23 +238,35 @@ func parseTestFile(name string, src []byte) (testFileDecls, error) {
 			}
 		}
 	}
+	slices.Sort(d.imports)
 	slices.Sort(d.rest)
 	return d, nil
 }
 
-// isTestFuncName は go test が名前で選ぶ関数かを返す。接頭辞の直後が小文字なら go test はテストとみなさない。
-// TestMain は全てのテストに効くので含めない。
+func directives(doc *ast.CommentGroup) string {
+	if doc == nil {
+		return ""
+	}
+	var b strings.Builder
+	for _, c := range doc.List {
+		if strings.HasPrefix(c.Text, "//go:") {
+			b.WriteString(c.Text + "\n")
+		}
+	}
+	return b.String()
+}
+
+// isTestFuncName は go test が名前で選ぶ関数かを返す。TestMain は全てのテストに効くので含めない。
 func isTestFuncName(name string) bool {
-	if name == "TestMain" {
+	return name != "TestMain" && (hasTestPrefix(name, "Test") || hasTestPrefix(name, "Example") || hasTestPrefix(name, "Fuzz"))
+}
+
+// hasTestPrefix は name が go test の決まりで prefix の関数かを返す。接頭辞の直後が小文字なら go test はそうみなさない。
+func hasTestPrefix(name, prefix string) bool {
+	rest, ok := strings.CutPrefix(name, prefix)
+	if !ok {
 		return false
 	}
-	for _, prefix := range []string{"Test", "Example", "Fuzz"} {
-		rest, ok := strings.CutPrefix(name, prefix)
-		if !ok {
-			continue
-		}
-		r, _ := utf8.DecodeRuneInString(rest)
-		return rest == "" || !unicode.IsLower(r)
-	}
-	return false
+	r, _ := utf8.DecodeRuneInString(rest)
+	return rest == "" || !unicode.IsLower(r)
 }
