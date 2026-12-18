@@ -309,9 +309,9 @@
 				
 				<option value="file126">github.com/kijimaD/ruins/internal/dungeon/definition.go (95.0%)</option>
 				
-				<option value="file127">github.com/kijimaD/ruins/internal/dungeon/floor.go (79.6%)</option>
+				<option value="file127">github.com/kijimaD/ruins/internal/dungeon/floor.go (85.6%)</option>
 				
-				<option value="file128">github.com/kijimaD/ruins/internal/dungeon/plan_snapshot.go (61.4%)</option>
+				<option value="file128">github.com/kijimaD/ruins/internal/dungeon/plan_snapshot.go (63.6%)</option>
 				
 				<option value="file129">github.com/kijimaD/ruins/internal/dungeon/registry.go (93.8%)</option>
 				
@@ -17400,9 +17400,10 @@ func Start(world w.World, f Floor) error {
         if err != nil </span>{
                 <span class="cov0" title="0">return err
 </span>        }
-        <span class="cov8" title="1">visit(world, f.Planner, query.DangerLevelAt(world))
+        <span class="cov8" title="1">v := newVisit(f.Planner, query.DangerLevelAt(world))
+        *query.GetDungeonVisit(world) = v
         key := gc.NewDungeonStage(f.Name, f.Depth)
-        playerPos, _, err := spawnFloor(world, def, key)
+        playerPos, _, err := spawnFloor(world, def, key, v)
         if err != nil </span>{
                 <span class="cov0" title="0">return err
 </span>        }
@@ -17414,15 +17415,14 @@ func Start(world w.World, f Floor) error {
         return nil</span>
 }
 
-// spawnFloor は階 key を、今の遺跡の訪れの危険度とプランナーで生成して world に配置し、生成物に StageBound を付ける。
+// spawnFloor は階 key を、訪れ v の危険度とプランナーで生成して world に配置し、生成物に StageBound を付ける。
 // プレイヤー開始位置と、開始位置に置いた上り階段エンティティを返す。上り階段には呼び出し側が
 // 戻り先を結線する。プレイヤー配置・探索リセット・現ステージ更新は呼び出し側が行う
-func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey) (plane.Coord[consts.Tile], ecs.Entity, error) {
+func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey, v gc.DungeonVisit) (plane.Coord[consts.Tile], ecs.Entity, error) {
         <span class="cov8" title="1">var zero plane.Coord[consts.Tile]
         var noEntity ecs.Entity
 </span>
-        <span class="cov8" title="1">v := query.GetDungeonVisit(world)
-        stageSeed := world.Resources.Config.RNG.Uint64()
+        <span class="cov8" title="1">stageSeed := world.Resources.Config.RNG.Uint64()
         stageRNG := rand.New(rand.NewPCG(stageSeed, 0))
 </span>
         // ビルダータイプを決定する。訪れがプランナーを持たなければ、定義のプランナープールから選ぶ
@@ -17486,7 +17486,7 @@ func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey) (plane.C
         // デバッグの街ステージの石組は長く燃える量を入れて点けておく。適温を確保して睡眠を入ってすぐ試せる。
         // 生成時はオフの決まりがあるので raw に書けず、ここで点ける
         <span class="cov8" title="1">if def.Name() == DebugTownID </span>{
-                <span class="cov0" title="0">lightDebugStageHearth(world)
+                <span class="cov8" title="1">lightDebugStageHearth(world)
 </span>        }
 
         // 生成物(上り階段を含む)をこのステージへ束縛して識別できるようにする
@@ -17500,11 +17500,11 @@ const debugStageFireMinutes = 7 * 24 * 60
 
 // lightDebugStageHearth はテンプレートが置いた石組に長く燃える量を入れて点ける。石組が無ければ何もしない
 func lightDebugStageHearth(world w.World) {
-        <span class="cov0" title="0">q := query.ActiveFilter3[gc.RawID, gc.EnergyStore, gc.Switch](world).Query()
+        <span class="cov8" title="1">q := query.ActiveFilter3[gc.RawID, gc.EnergyStore, gc.Switch](world).Query()
         for q.Next() </span>{
-                <span class="cov0" title="0">e := q.Entity()
+                <span class="cov8" title="1">e := q.Entity()
                 if world.Components.RawID.Get(e).ID == "hearth" </span>{
-                        <span class="cov0" title="0">world.Components.EnergyStore.Get(e).Amount = debugStageFireMinutes
+                        <span class="cov8" title="1">world.Components.EnergyStore.Get(e).Amount = debugStageFireMinutes
                         world.Components.Switch.Get(e).On = true
                         q.Close()
                         return
@@ -17512,15 +17512,14 @@ func lightDebugStageHearth(world w.World) {
         }
 }
 
-// visit は今の遺跡の訪れを、planner と危険度 danger で決め直す。planner が Random かゼロ値なら、階ごとに
-// 遺跡の定義のプールから選ぶ。訪れを書き換えるのはここだけにする
-func visit(world w.World, planner mapplanner.PlannerType, danger consts.Danger) {
-        <span class="cov8" title="1">v := query.GetDungeonVisit(world)
-        v.Danger = danger
-        v.Planner = ""
+// newVisit は planner と危険度 danger の訪れを返す。planner が Random かゼロ値なら、階ごとに
+// 遺跡の定義のプールから選ぶ
+func newVisit(planner mapplanner.PlannerType, danger consts.Danger) gc.DungeonVisit {
+        <span class="cov8" title="1">v := gc.DungeonVisit{Danger: danger}
         if planner.PlannerFunc != nil &amp;&amp; planner.Name != mapplanner.PlannerTypeRandom.Name </span>{
                 <span class="cov8" title="1">v.Planner = planner.Name
 </span>        }
+        <span class="cov8" title="1">return v</span>
 }
 
 // Descend は1つ下の階へ SwapTo で移動する。現階を退避し、未訪問なら生成、訪問済みなら再稼働する。
@@ -17544,7 +17543,7 @@ func Descend(world w.World) error {
                 if err != nil </span>{
                         <span class="cov0" title="0">return err
 </span>                }
-                <span class="cov8" title="1">start, upStair, err := spawnFloor(world, def, key)
+                <span class="cov8" title="1">start, upStair, err := spawnFloor(world, def, key, *query.GetDungeonVisit(world))
                 if err != nil </span>{
                         <span class="cov0" title="0">return err
 </span>                }
@@ -17679,7 +17678,8 @@ func enterWith(world w.World, defName string, planner mapplanner.PlannerType) er
                         <span class="cov8" title="1">danger = max(danger, query.DangerLevelForDepth(consts.NorthDepth(sb.SpawnChunkY(), sb.AbsChunkRow(fromPos.Y))))
 </span>                }
         }
-        <span class="cov8" title="1">visit(world, planner, danger)
+        <span class="cov8" title="1">v := newVisit(planner, danger)
+        *query.GetDungeonVisit(world) = v
 </span>
         <span class="cov8" title="1">var landing plane.Coord[consts.Tile]
         var generated bool
@@ -17688,7 +17688,7 @@ func enterWith(world w.World, defName string, planner mapplanner.PlannerType) er
                 if derr != nil </span>{
                         <span class="cov0" title="0">return derr
 </span>                }
-                <span class="cov8" title="1">start, upStair, serr := spawnFloor(world, def, key)
+                <span class="cov8" title="1">start, upStair, serr := spawnFloor(world, def, key, v)
                 if serr != nil </span>{
                         <span class="cov0" title="0">return serr
 </span>                }
@@ -17716,48 +17716,74 @@ func enterWith(world w.World, defName string, planner mapplanner.PlannerType) er
         <span class="cov8" title="1">return lifecycle.MovePlayerToPosition(world, pos)</span>
 }
 
-// Rebuild はデバッグ遺跡1階を指定プランナーで毎回作り直して入る。
-//
-// 共存方式では StageKey が永続し、再訪時 SwapTo は再生成せず既存ステージを resume する。
-// プランナーを変えて見た目を試すこの用途では、それだと最初に作った階が resume され続けて
-// 変わらない。そこで既存の階を捨ててから作り直す。現在地がその遺跡かどうかで分岐する。
-func Rebuild(world w.World, defName string, planner mapplanner.PlannerType) error {
-        <span class="cov8" title="1">target := gc.NewDungeonStage(defName, 1)
-        from := query.GetDungeon(world).CurrentStage
+// demolish は遺跡 defName の全ての階を消し、遺跡の入口の戻り先を返す。入口の戻り先は1階の上り階段の結線で、
+// 無ければ偽を返す。ほかのステージに残る、この遺跡を指す結線は、入口の戻り先へ付け替え、無ければ外す
+func demolish(world w.World, defName string) (gc.PortalConnection, bool) {
+        // 1階は退避中のことがあるので、稼働中だけを見る findPortal でなく束縛から探す。結線を持つのは上り階段だけ
+        <span class="cov8" title="1">var back gc.PortalConnection
+        found := false
+        for _, e := range stage.BoundEntities(world, gc.NewDungeonStage(defName, 1)) </span>{
+                <span class="cov8" title="1">if world.Components.PortalConnection.Has(e) </span>{
+                        <span class="cov8" title="1">back = *world.Components.PortalConnection.Get(e)
+                        found = true
+                        break</span>
+                }
+        }
+
+        <span class="cov8" title="1">lifecycle.Destroy(world, stage.BoundEntitiesNamed(world, defName))
 </span>
-        <span class="cov8" title="1">if from != target </span>{
-                // 他ステージから入る。既存のデバッグ階を消してから通常の進入経路に載せる。
-                // 捨てたので SwapTo は resume でなく generate を通り、新プランナーで作り直す
-                <span class="cov8" title="1">lifecycle.Destroy(world, stage.BoundEntities(world, target))
+        <span class="cov8" title="1">var linked []ecs.Entity
+        q := ecs.NewFilter1[gc.PortalConnection](world.ECS).Query()
+        for q.Next() </span>{
+                <span class="cov8" title="1">if world.Components.PortalConnection.Get(q.Entity()).Stage.Name == defName </span>{
+                        <span class="cov8" title="1">linked = append(linked, q.Entity())
+</span>                }
+        }
+        <span class="cov8" title="1">for _, e := range linked </span>{
+                <span class="cov8" title="1">if found </span>{
+                        <span class="cov8" title="1">*world.Components.PortalConnection.Get(e) = back
+</span>                } else {
+                        <span class="cov8" title="1">world.Components.PortalConnection.Remove(e)
+</span>                }
+        }
+        <span class="cov8" title="1">return back, found</span>
+}
+
+// Rebuild は遺跡 defName の階を全て消し、1階を planner で作り直して入る。
+//
+// 共存方式では StageKey が永続し、再訪時 SwapTo は再生成せず既存ステージを resume する。プランナーを変えて
+// 見た目を試す用途では、それだと最初に作った階が resume され続けて変わらないので、全ての階を消す。
+// 遺跡の中から作り直すと、出口は元の入口の戻り先を引き継ぎ、危険度を保つ。外から作り直すと、ふつうの進入と同じく、
+// 出口は今いる場所を指し、危険度を引き直す
+func Rebuild(world w.World, defName string, planner mapplanner.PlannerType) error {
+        <span class="cov8" title="1">from := query.GetDungeon(world).CurrentStage
+        if from.Name != defName </span>{
+                <span class="cov8" title="1">demolish(world, defName)
                 return enterWith(world, defName, planner)
 </span>        }
 
-        // 既にその遺跡にいる。SwapTo は自己スワップを前提としないので、その場で作り直す。
-        // 上り階段の戻り先結線を引き継がないと Ascend が結線なしで失敗するため、捨てる前に控える
         <span class="cov8" title="1">def, err := GetDungeonDefinition(world.Resources.RawMaster, defName)
         if err != nil </span>{
                 <span class="cov0" title="0">return err
 </span>        }
-        // 危険度は今の訪れのまま、プランナーだけを選び直す
-        <span class="cov8" title="1">visit(world, planner, query.GetDungeonVisit(world).Danger)
-        var carriedBack *gc.PortalConnection
-        if up, _, ok := findPortal(world, gc.InteractionPortalPrev); ok &amp;&amp; world.Components.PortalConnection.Has(up) </span>{
-                <span class="cov8" title="1">conn := *world.Components.PortalConnection.Get(up)
-                carriedBack = &amp;conn
-</span>        }
-
-        <span class="cov8" title="1">lifecycle.Destroy(world, stage.BoundEntities(world, target))
-        landing, upStair, err := spawnFloor(world, def, target)
+        // 今いる階に置いた物を束縛し、階と一緒に消して新しい1階へ持ち込まない
+        <span class="cov8" title="1">stage.Bind(world, from)
+        back, hasBack := demolish(world, defName)
+</span>
+        // 生成は今いる階が1階のキーで、その StageField が消えた状態で走らせる
+        <span class="cov8" title="1">target := gc.NewDungeonStage(defName, 1)
+        query.GetDungeon(world).CurrentStage = target
+        v := newVisit(planner, query.GetDungeonVisit(world).Danger)
+        landing, upStair, err := spawnFloor(world, def, target, v)
         if err != nil </span>{
                 <span class="cov0" title="0">return err
 </span>        }
-        // 控えた戻り先を新しい上り階段へ移す。これで作り直しても元の階へ Ascend できる
-        <span class="cov8" title="1">if carriedBack != nil </span>{
-                <span class="cov8" title="1">if cerr := setPortalConnection(world, upStair, carriedBack.Stage, carriedBack.Coord); cerr != nil </span>{
+        <span class="cov8" title="1">if hasBack </span>{
+                <span class="cov8" title="1">if cerr := setPortalConnection(world, upStair, back.Stage, back.Coord); cerr != nil </span>{
                         <span class="cov0" title="0">return cerr
 </span>                }
         }
-        <span class="cov8" title="1">stage.ResetExploredTiles(world)
+        <span class="cov8" title="1">*query.GetDungeonVisit(world) = v
         query.InvalidateSpatialIndex(world)
         return lifecycle.MovePlayerToPosition(world, landing)</span>
 }
@@ -17842,7 +17868,7 @@ func SpawnPlanSnapshot(world w.World, planner mapplanner.PlannerType, seed uint6
         // 計画の前のフェーズの空のタイルは void で描く
         <span class="cov8" title="1">for i := range tiles </span>{
                 <span class="cov8" title="1">if tiles[i].Id == "" </span>{
-                        <span class="cov0" title="0">tiles[i] = plan.GetTile("void")
+                        <span class="cov8" title="1">tiles[i] = plan.GetTile("void")
 </span>                }
         }
         <span class="cov8" title="1">if _, err := mapspawner.Spawn(world, plan); err != nil </span>{
@@ -45706,7 +45732,7 @@ func (st *DungeonState) completeSwap(world w.World) (es.Transition[w.World], err
 //
 // 共存方式ではオーバーワールドと遺跡が同一 world に共存し、退避中ステージも保持するため、
 // ここでは何もしない。world を捨てるのは新しいゲームを始める・ロードのときで、
-// world.ResetForNewGame と save の ECS.Reset が担う。ステージ単位の破棄が要る場合は stage.BoundEntities で集めて lifecycle.Destroy で消す。
+// world.ResetForNewGame と save の ECS.Reset が担う。ステージ単位の破棄が要る場合は stage.BoundEntities、遺跡単位なら stage.BoundEntitiesNamed で集めて lifecycle.Destroy で消す。
 func (st *DungeonState) OnStop(_ w.World) error { <span class="cov0" title="0">return nil }</span>
 
 // checkPlayerDeath はプレイヤーの死亡状態をチェックする。Update フローの述語
@@ -69324,6 +69350,19 @@ func BoundEntities(world w.World, key gc.StageKey) []ecs.Entity {
         q := ecs.NewFilter1[gc.StageBound](world.ECS).Query()
         for q.Next() </span>{
                 <span class="cov8" title="1">if world.Components.StageBound.Get(q.Entity()).Key == key </span>{
+                        <span class="cov8" title="1">bound = append(bound, q.Entity())
+</span>                }
+        }
+        <span class="cov8" title="1">return bound</span>
+}
+
+// BoundEntitiesNamed は名前 name の全てのステージ、すなわち遺跡 name の全ての階に束縛されたエンティティを返す。
+// 途中 return するとワールドをロックしたまま残すため、クエリは最後まで反復する
+func BoundEntitiesNamed(world w.World, name string) []ecs.Entity {
+        <span class="cov8" title="1">var bound []ecs.Entity
+        q := ecs.NewFilter1[gc.StageBound](world.ECS).Query()
+        for q.Next() </span>{
+                <span class="cov8" title="1">if world.Components.StageBound.Get(q.Entity()).Key.Name == name </span>{
                         <span class="cov8" title="1">bound = append(bound, q.Entity())
 </span>                }
         }
