@@ -3,6 +3,8 @@ package states
 import (
 	"testing"
 
+	gs "github.com/kijimaD/ruins/internal/systems"
+
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/mapplanner"
@@ -243,7 +245,10 @@ func TestPhaseG_遺跡内で保存しロード復元しても現ステージが�
 // 共存前のフロアジャンプでなく、正規の WarpDungeonEnter→enterDungeon(SwapTo)経路を通ることを固定する。
 func TestDebug_遺跡進入イベントで正規経路を通って遺跡へ入る(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	updates, draws, serr := gs.NewSchedule(world)
+	require.NoError(t, serr)
+	world.Schedule, world.Drawing = updates, draws
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 1), &overworld.NewGameParams{RunSeed: 9})
 	require.NoError(t, drv.Start(world))
 
@@ -271,7 +276,10 @@ func TestDebug_遺跡進入イベントで正規経路を通って遺跡へ入�
 // WarpDungeonEnterWithPlannerEvent→enterDebugPlannerFloor を通り、指定プランナーで生成することを固定する。
 func TestDebug_プランナー指定進入で指定プランナーが固定される(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	updates, draws, serr := gs.NewSchedule(world)
+	require.NoError(t, serr)
+	world.Schedule, world.Drawing = updates, draws
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 1), &overworld.NewGameParams{RunSeed: 11})
 	require.NoError(t, drv.Start(world))
 
@@ -296,7 +304,10 @@ func TestDebug_プランナー指定進入で指定プランナーが固定さ�
 // StageKey が永続するため素朴な再進入では最初の階が resume され「全部同じ」になる回帰の番人。
 func TestDebug_プランナー指定は選ぶたびにフロアを作り直す(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	updates, draws, serr := gs.NewSchedule(world)
+	require.NoError(t, serr)
+	world.Schedule, world.Drawing = updates, draws
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 1), &overworld.NewGameParams{RunSeed: 13})
 	require.NoError(t, drv.Start(world))
 	st := &DungeonState{Floors: dungeon.NewDriver(0, mapplanner.PlannerType{}), DefinitionName: dungeon.DungeonOverworld.Name()}
@@ -328,7 +339,10 @@ func TestDebug_プランナー指定は選ぶたびにフロアを作り直す(t
 
 func TestDebug_区域へ飛ぶイベントで北の区域の手前まで帯を進める(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	updates, draws, serr := gs.NewSchedule(world)
+	require.NoError(t, serr)
+	world.Schedule, world.Drawing = updates, draws
 	// 研究所の敷地は幅7なので、幹線の脇に入る本番と同じ15列にする
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 15, 9), &overworld.NewGameParams{RunSeed: 5})
 	require.NoError(t, drv.Start(world))

@@ -82,14 +82,14 @@ func TestSchedule_Run_宣言していない段はエラー(t *testing.T) {
 	require.ErrorIs(t, s.Run(&log, unused), ErrPassNotDeclared)
 }
 
-func TestSchedule_nilは何も回さない(t *testing.T) {
+func TestSchedule_組んでいないnilはエラー(t *testing.T) {
 	t.Parallel()
 
 	var s *Schedule[*[]string, pass]
 	var d *Drawing[*[]string, pass]
 	var log []string
-	require.NoError(t, s.Run(&log, early))
-	require.NoError(t, d.Draw(&log, nil, early))
+	require.ErrorIs(t, s.Run(&log, early), ErrNotBuilt)
+	require.ErrorIs(t, d.Draw(&log, nil, early), ErrNotBuilt)
 	assert.Empty(t, s.Systems(early))
 	assert.Empty(t, log)
 }

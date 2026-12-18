@@ -46,7 +46,10 @@ func TestTurnSystem_Update(t *testing.T) {
 
 	t.Run("継続アクション中は1フレームで上限ぶん早送りし超過は次フレームへ持ち越す", func(t *testing.T) {
 		t.Parallel()
-		world := testutil.InitTestWorld(t)
+		world := testutil.InitTestWorld(t, testutil.WithUI())
+		updates, draws, serr := NewSchedule(world)
+		require.NoError(t, serr)
+		world.Schedule, world.Drawing = updates, draws
 
 		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
@@ -126,7 +129,12 @@ func TestTurnSystem_Update(t *testing.T) {
 
 	t.Run("TurnEndから新しいターンへ遷移", func(t *testing.T) {
 		t.Parallel()
-		world := testutil.InitTestWorld(t)
+		world := testutil.InitTestWorld(t, testutil.WithUI())
+		updates, draws, serr := NewSchedule(world)
+		require.NoError(t, serr)
+		world.Schedule, world.Drawing = updates, draws
+		_, serr = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		require.NoError(t, serr)
 
 		// ターン状態を設定
 		turnState := query.GetTurnState(world)
@@ -241,7 +249,10 @@ func TestProcessTurnEnd(t *testing.T) {
 
 	t.Run("ターン終了時にAPが回復する", func(t *testing.T) {
 		t.Parallel()
-		world := testutil.InitTestWorld(t)
+		world := testutil.InitTestWorld(t, testutil.WithUI())
+		updates, draws, serr := NewSchedule(world)
+		require.NoError(t, serr)
+		world.Schedule, world.Drawing = updates, draws
 
 		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
@@ -770,7 +781,10 @@ func TestSpawnedEnemyMoves(t *testing.T) {
 func TestFullTurnCycleWithAI(t *testing.T) {
 	t.Parallel()
 
-	world := testutil.InitTestWorld(t)
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	updates, draws, serr := NewSchedule(world)
+	require.NoError(t, serr)
+	world.Schedule, world.Drawing = updates, draws
 
 	// 苔亀のwander移動は80%待機の確率的挙動のため、シードを固定してflaky化を防ぐ
 	world.Resources.Config.RNG = rand.New(rand.NewPCG(1, 0))
