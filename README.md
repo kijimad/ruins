@@ -115,7 +115,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| in-progress | [ゲームを知らないエンジンの層を足し、実行順と画面の境界を整える](docs/design/261215221039.md) | 19/22 | refactor, ecs, ci |
+| in-progress | [ゲームを知らないエンジンの層を足し、実行順と画面の境界を整える](docs/design/261215221039.md) | 20/22 | refactor, ecs, ci |
 
 
 ## References
