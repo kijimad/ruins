@@ -273,8 +273,14 @@ func TestRebuild_2階から作り直すと出口が地上の入口を指す(t *t
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	require.NoError(t, Enter(world, DebugID))
 	require.NoError(t, Descend(world))
+	oldFloors := stage.BoundEntitiesNamed(world, DebugID)
+	require.NotEmpty(t, oldFloors)
 
 	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
+
+	for _, e := range oldFloors {
+		assert.False(t, world.ECS.Alive(e), "退避中の1階も今いた2階も消える")
+	}
 
 	assert.Equal(t, gc.NewDungeonStage(DebugID, 1), query.GetDungeon(world).CurrentStage)
 	upStair, _, ok := findPortal(world, gc.InteractionPortalPrev)
