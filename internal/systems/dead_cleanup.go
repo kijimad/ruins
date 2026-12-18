@@ -19,13 +19,13 @@ import (
 type DeadCleanupSystem struct{}
 
 // String はシステム名を返す
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys DeadCleanupSystem) String() string {
 	return "DeadCleanupSystem"
 }
 
 // Update は Dead を持つ実体を、足元に落とし物と跡を出してから消す
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys *DeadCleanupSystem) Update(world w.World) error {
 	logger := logger.New(logger.CategorySystem)
 

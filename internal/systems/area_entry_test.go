@@ -82,19 +82,23 @@ func TestFormatAreaLabel(t *testing.T) {
 	})
 }
 
-func TestRunTurnEndSystems_登録したAreaEntrySystemが地上で回る(t *testing.T) {
+func TestPassTurnEnd_AreaEntrySystemが地上で回る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 1), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
-	updaters, _ := InitializeSystems(world)
-	name := AreaEntrySystem{}.String()
-	sys, ok := updaters[name].(*AreaEntrySystem)
-	require.True(t, ok, "InitializeSystems に登録する")
-	// ほかのターン終わりの system はこの world では回らないので、登録したものだけを置く
-	world.Updaters = map[string]w.Updater{name: sys}
+	var err error
+	world.Schedule, world.Drawing, err = NewSchedule(world)
+	require.NoError(t, err)
+	var sys *AreaEntrySystem
+	for _, s := range world.Schedule.Systems(w.PassTurnEnd) {
+		if a, ok := s.(*AreaEntrySystem); ok {
+			sys = a
+		}
+	}
+	require.NotNil(t, sys, "ターンの終わりの段に並ぶ")
 
-	require.NoError(t, runTurnEndSystems(world))
+	require.NoError(t, world.Schedule.Run(world, w.PassTurnEnd))
 
 	assert.True(t, sys.observed, "ターンの終わりにエリアを観測する")
 }

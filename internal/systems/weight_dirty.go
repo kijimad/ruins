@@ -13,13 +13,13 @@ import (
 type WeightDirtySystem struct{}
 
 // String はシステム名を返す
-// w.Updater interfaceを実装する
+// schedule.System を満たす
 func (sys WeightDirtySystem) String() string {
 	return "WeightDirtySystem"
 }
 
 // Update はWeightDirtyフラグをチェックし、対象エンティティの重量を再計算する
-// w.Updater interfaceを実装する
+// schedule.System を満たす
 func (sys *WeightDirtySystem) Update(world w.World) error {
 	// WeightDirtyマーカーが付いたエンティティを収集する。
 	var changedEntities []ecs.Entity

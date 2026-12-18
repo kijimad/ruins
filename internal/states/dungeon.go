@@ -13,7 +13,6 @@ import (
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
-	gs "github.com/kijimaD/ruins/internal/systems"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
@@ -174,10 +173,7 @@ func (st *DungeonState) OnStart(world w.World) error {
 // 入れ替え直後の1フレームが旧ステージの視点・視界のまま描かれてチラつく
 func (st *DungeonState) completeSwap(world w.World) (es.Transition[w.World], error) {
 	query.GetVisionState(world).RequestUpdate()
-	if err := (&gs.VisionSystem{}).Update(world); err != nil {
-		return es.Transition[w.World]{}, err
-	}
-	if err := (&gs.CameraSystem{}).Update(world); err != nil {
+	if err := world.Schedule.Run(world, w.PassRefocus); err != nil {
 		return es.Transition[w.World]{}, err
 	}
 	return es.Transition[w.World]{Type: es.TransNone}, nil
@@ -219,21 +215,7 @@ func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
 		}
 	}
 
-	if err := runUpdaters(world,
-		&gs.AnimationSystem{},
-		&gs.TurnSystem{},
-		// 死者回収は Dead マーカーの反応系。プレイヤーは1ターンに複数回行動できるので毎フレーム回す。
-		// TurnSystem の後に置き、このフレームの AI ターンで死んだ敵も同フレームで撤去する
-		&gs.DeadCleanupSystem{},
-		// 死の判定より前に、デバッグの無敵のプレイヤーを満たして起こす
-		&gs.DebugInvincibleSystem{},
-		&gs.VisionSystem{},
-		&gs.CameraSystem{},
-		&gs.HUDRenderingSystem{},
-		&gs.StatsChangedSystem{},
-		&gs.WeightDirtySystem{},
-		&gs.VisualEffectSystem{},
-	); err != nil {
+	if err := world.Schedule.Run(world, w.PassFrame); err != nil {
 		return es.Transition[w.World]{}, err
 	}
 
@@ -269,9 +251,9 @@ func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
 			return es.Transition[w.World]{}, serr
 		}
 		if shifted {
-			// リベースでプレイヤーが中央へ動くが、カメラは Update 内で既に旧位置に合わせた後。
-			// カメラを再センタリングしないと、シフトしたフレームで視点がジャンプしてチラつく
-			if err := (&gs.CameraSystem{}).Update(world); err != nil {
+			// リベースでプレイヤーが中央へ動くが、視界とカメラは Update 内で既に旧位置に合わせた後。
+			// 合わせ直さないと、シフトしたフレームで視点がジャンプしてチラつく
+			if err := world.Schedule.Run(world, w.PassRefocus); err != nil {
 				return es.Transition[w.World]{}, err
 			}
 		}
@@ -295,30 +277,9 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 	}
 	// 時間帯の色は vision の環境光として per-tile に効く。全画面フィルタは松明で照らした
 	// タイルまで暗くするので掛けない。HUD レイヤは screen へ等倍で描き読みやすさを保つ
-	if err := drawRenderers(world, screen,
-		&gs.WeatherScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{}); err != nil {
+	if err := world.Drawing.Draw(world, screen, w.DrawOverlay); err != nil {
 		return err
 	}
 	drawBusy(world, screen, &st.busyClock)
-	return nil
-}
-
-// drawRenderers は登録済みのレンダラを順に target へ描く。未登録のものは飛ばす。
-func drawRenderers(world w.World, target *ebiten.Image, renderers ...w.Renderer) error {
-	for _, renderer := range renderers {
-		name := renderer.String()
-		sys, ok := world.Renderers[name]
-		if !ok {
-			// 未登録は描画されず無音で消える。登録漏れをエラーで表面化させる
-			return fmt.Errorf("renderer not registered: %s", name)
-		}
-		r := trace.StartRegion(context.Background(), "draw:"+name)
-		err := sys.Draw(world, target)
-		r.End()
-		if err != nil {
-			return err
-		}
-	}
-
 	return nil
 }

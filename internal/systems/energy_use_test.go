@@ -206,7 +206,7 @@ func TestEnergyUseSystem_車体から外れた設備は消して外れたとロ�
 	assert.Equal(t, []string{query.T(world, "%s went out because it is off the cube body.", "Work Lamp")}, query.GetGameLog(world).GetHistory())
 }
 
-func TestRunTurnEndSystems_登録したEnergyUseSystemが点けた物から引く(t *testing.T) {
+func TestPassTurnEnd_EnergyUseSystemが点けた物から引く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -220,13 +220,10 @@ func TestRunTurnEndSystems_登録したEnergyUseSystemが点けた物から引�
 	world.Components.Switch.Get(lamp).On = true
 	before := world.Components.EnergyStore.Get(cube).Amount
 
-	updaters, _ := InitializeSystems(world)
-	name := (&EnergyUseSystem{}).String()
-	sys, ok := updaters[name].(*EnergyUseSystem)
-	require.True(t, ok, "InitializeSystems に登録する")
-	world.Updaters = map[string]w.Updater{name: sys}
+	world.Schedule, world.Drawing, err = NewSchedule(world)
+	require.NoError(t, err)
 
-	require.NoError(t, runTurnEndSystems(world))
+	require.NoError(t, world.Schedule.Run(world, w.PassTurnEnd))
 	assert.Equal(t, before-1, world.Components.EnergyStore.Get(cube).Amount)
 }
 

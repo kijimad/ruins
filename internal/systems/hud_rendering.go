@@ -38,20 +38,20 @@ func NewHUDRenderingSystem(world w.World) *HUDRenderingSystem {
 }
 
 // String はシステム名を返す
-// w.Updater と w.Renderer のインターフェースを実装する
+// schedule.System と schedule.Drawer のインターフェースを実装する
 func (sys HUDRenderingSystem) String() string {
 	return "HUDRenderingSystem"
 }
 
 // Draw はHUD描画を行う
-// w.Renderer interfaceを実装
+// schedule.Drawer を満たす
 func (sys *HUDRenderingSystem) Draw(world w.World, screen *ebiten.Image) error {
 	sys.Run(world, screen)
 	return nil
 }
 
 // Update はHUDシステム全体を更新する
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys *HUDRenderingSystem) Update(world w.World) error {
 	if sys == nil || !sys.enabled {
 		return nil

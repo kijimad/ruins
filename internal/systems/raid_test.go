@@ -240,25 +240,21 @@ func TestRaidSystem_夜が明けても襲撃に出た敵は襲撃の動きのま
 	assert.Equal(t, rawschema.Converge, world.Components.SoloAI.Get(enemy).Movement)
 }
 
-func TestRunTurnEndSystems_登録したスポナーと襲撃のシステムが働く(t *testing.T) {
+func TestPassTurnEnd_スポナーと襲撃のシステムが働く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("o", 0, 30, 30, 5, 5), &overworld.NewGameParams{RunSeed: 42})
 	require.NoError(t, drv.Start(world))
-	updaters, _ := InitializeSystems(world)
-	world.Updaters = map[string]w.Updater{}
-	for _, name := range []string{(&EnemySpawnerSystem{}).String(), (&RaidSystem{}).String()} {
-		sys, ok := updaters[name]
-		require.True(t, ok, "InitializeSystems に %s を登録する", name)
-		world.Updaters[name] = sys
-	}
+	var err error
+	world.Schedule, world.Drawing, err = NewSchedule(world)
+	require.NoError(t, err)
 
 	query.GetGameTime(world).TotalTurns = spawnerAppearTurn
-	require.NoError(t, runTurnEndSystems(world))
+	require.NoError(t, world.Schedule.Run(world, w.PassTurnEnd))
 	require.NotEmpty(t, spawnerEntities(world), "スポナーが現れる")
 
 	query.GetGameTime(world).TotalTurns = query.FirstRaidTurn(spawnerAppearTurn)
-	require.NoError(t, runTurnEndSystems(world))
+	require.NoError(t, world.Schedule.Run(world, w.PassTurnEnd))
 	assert.NotEmpty(t, raiderTiles(world), "襲撃に来る")
 }
 

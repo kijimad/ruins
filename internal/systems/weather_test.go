@@ -13,8 +13,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestWeatherSystem_スペルが尽きると次の天候へ遷移する は、runTurnEndSystems から呼ばれる WeatherSystem が
-// 実際にスペルを進めることを固定する。登録漏れで天候が一度も動かない回帰を捕まえる。
+// TestWeatherSystem_スペルが尽きると次の天候へ遷移する は、ターンの終わりの段で回る WeatherSystem が
+// 実際にスペルを進めることを固定する。
 func TestWeatherSystem_スペルが尽きると次の天候へ遷移する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

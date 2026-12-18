@@ -413,14 +413,16 @@ func TestSurvival_デバッグの無敵ではターンの終わりにプレイ�
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	setStage(world, gc.NewDungeonStage(coldDungeonName, 1))
 	world.Resources.Config.DebugInvincible = true
-	world.Updaters, world.Renderers = InitializeSystems(world)
+	var err error
+	world.Schedule, world.Drawing, err = NewSchedule(world)
+	require.NoError(t, err)
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 	require.NoError(t, err)
 
 	for range 50 {
 		progressTurnHunger(world)
 		progressTurnFatigue(world)
-		require.NoError(t, runTurnEndSystems(world))
+		require.NoError(t, world.Schedule.Run(world, w.PassTurnEnd))
 		query.GetTurnState(world).TurnNumber++
 	}
 	hunger := world.Components.Hunger.Get(player)

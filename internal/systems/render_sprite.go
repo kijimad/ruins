@@ -101,14 +101,14 @@ func inViewport(grid *gc.GridElement, minX, maxX, minY, maxY int) bool {
 const viewportCullMargin consts.Tile = 2
 
 // String はシステム名を返す
-// w.Renderer interfaceを実装
+// schedule.Drawer を満たす
 func (sys RenderSpriteSystem) String() string {
 	return "RenderSpriteSystem"
 }
 
 // Draw は (下) タイル -> 影 -> スプライト -> 暗闇 (上) の順に表示する。
 // 暗闇を最後に重ねることで、床だけでなく影もスプライトも同じ暗さで減光する。
-// w.Renderer interfaceを実装
+// schedule.Drawer を満たす
 func (sys *RenderSpriteSystem) Draw(world w.World, screen *ebiten.Image) error {
 	// VisionSystemが計算した光源情報を取得する
 	tileRenderMap := computeTileRenderMap(world, query.GetVisionState(world).LightSourceCache)

@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestRunTurnEndSystems_登録したCubeControlsSystemが操縦盤から外れた運転を停める(t *testing.T) {
+func TestPassTurnEnd_CubeControlsSystemが操縦盤から外れた運転を停める(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	tests := []struct {
@@ -33,13 +33,10 @@ func TestRunTurnEndSystems_登録したCubeControlsSystemが操縦盤から外�
 			require.NoError(t, err)
 			lifecycle.StartDriving(world, cube)
 
-			updaters, _ := InitializeSystems(world)
-			name := (&CubeControlsSystem{}).String()
-			sys, ok := updaters[name].(*CubeControlsSystem)
-			require.True(t, ok, "InitializeSystems に登録する")
-			world.Updaters = map[string]w.Updater{name: sys}
+			world.Schedule, world.Drawing, err = NewSchedule(world)
+			require.NoError(t, err)
 
-			require.NoError(t, runTurnEndSystems(world))
+			require.NoError(t, world.Schedule.Run(world, w.PassTurnEnd))
 			assert.Equal(t, tt.wantParked, world.Components.Deployed.Has(cube))
 		})
 	}

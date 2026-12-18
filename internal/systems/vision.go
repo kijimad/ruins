@@ -27,13 +27,13 @@ func NewVisionSystem() *VisionSystem {
 }
 
 // String はシステム名を返す
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys VisionSystem) String() string {
 	return "VisionSystem"
 }
 
 // Update は視界計算を行う
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys *VisionSystem) Update(world w.World) error {
 	// プレイヤー位置を取得
 	var playerGridElement *gc.GridElement

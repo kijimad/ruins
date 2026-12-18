@@ -41,7 +41,7 @@ type Render3DSystem struct {
 	cube cubeView
 }
 
-// String は w.Renderer を満たす。
+// String は schedule.Drawer を満たす。
 func (sys *Render3DSystem) String() string { return "Render3DSystem" }
 
 // --- クアッド ---
@@ -196,7 +196,7 @@ func avgSpriteColor(atlas *ebiten.Image, x, y, w, h float64) [3]float64 {
 	return res
 }
 
-// Draw は w.Renderer を満たす。3Dシーンを screen へ描く。
+// Draw は schedule.Drawer を満たす。3Dシーンを screen へ描く。
 func (sys *Render3DSystem) Draw(world w.World, screen *ebiten.Image) error {
 	quads, projector, fog, err := sys.buildScene(world)
 	if err != nil {

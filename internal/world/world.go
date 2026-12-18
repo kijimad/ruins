@@ -2,33 +2,67 @@
 package world
 
 import (
+	"fmt"
 	"time"
 
-	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/config"
+	"github.com/kijimaD/ruins/internal/engine/schedule"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/resources"
 	"github.com/mlange-42/ark/ecs"
 )
 
-// Updater はロジック更新を行うシステム
-// Systemを再利用して状態を保持するのに使う
-type Updater interface {
-	// String はシステム名を返す
-	String() string
+// Pass は更新のシステムを回す段
+type Pass int
 
-	// Update はゲームロジックの更新処理を行う
-	Update(world World) error
+// 更新の段
+const (
+	// PassFrame は探索の画面で毎フレーム回す
+	PassFrame Pass = iota
+	// PassTurnEnd はターンの終わりに回す
+	PassTurnEnd
+	// PassDerive は派生の値を作り直す。メニューの画面が毎フレーム回す
+	PassDerive
+	// PassRefocus はプレイヤーが跳んだ後に、視界とカメラを合わせ直す
+	PassRefocus
+)
+
+// String はトレースの区切りの前置きになる段の名前を返す
+func (p Pass) String() string {
+	switch p {
+	case PassFrame:
+		return "frame"
+	case PassTurnEnd:
+		return "turnend"
+	case PassDerive:
+		return "derive"
+	case PassRefocus:
+		return "refocus"
+	}
+	return fmt.Sprintf("Pass(%d)", int(p))
 }
 
-// Renderer は描画を行うシステム
-type Renderer interface {
-	// String はシステム名を返す
-	String() string
+// DrawPass は描画のシステムを回す段
+type DrawPass int
 
-	// Draw は描画処理を行う
-	Draw(world World, screen *ebiten.Image) error
+// 描画の段
+const (
+	// DrawOverlay は探索の画面で、3Dの世界の上に天候・HUD・視覚効果を重ねる
+	DrawOverlay DrawPass = iota
+	// DrawSprites は地図生成の可視化でスプライトを描く
+	DrawSprites
+)
+
+// String はトレースの区切りの前置きになる段の名前を返す
+func (p DrawPass) String() string {
+	switch p {
+	case DrawOverlay:
+		return "draw"
+	case DrawSprites:
+		return "sprites"
+	}
+	return fmt.Sprintf("DrawPass(%d)", int(p))
 }
 
 // World はゲーム全体に必要な情報を保持する
@@ -36,8 +70,10 @@ type World struct {
 	ECS        *ecs.World
 	Components *gc.Components
 	Resources  *resources.Resources
-	Updaters   map[string]Updater
-	Renderers  map[string]Renderer
+	// Schedule は更新の段の並び。nil なら何も回さない
+	Schedule *schedule.Schedule[World, Pass]
+	// Drawing は描画の段の並び。nil なら何も描かない
+	Drawing *schedule.Drawing[World, DrawPass]
 }
 
 // InitWorld は初期化する。config はシングルトンの初期化で読むので、構築前に渡す。
@@ -51,8 +87,6 @@ func InitWorld(c *gc.Components, cfg *config.Config) (World, error) {
 		ECS:        arkWorld,
 		Components: c,
 		Resources:  resources.InitGameResources(),
-		Updaters:   make(map[string]Updater),
-		Renderers:  make(map[string]Renderer),
 	}
 	world.Resources.Config = cfg
 

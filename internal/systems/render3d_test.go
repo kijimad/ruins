@@ -91,7 +91,7 @@ func TestNormalizeLight(t *testing.T) {
 	})
 }
 
-// TestRender3DSystem_String は w.Renderer の識別名を固定する。
+// TestRender3DSystem_String は識別名を固定する。
 func TestRender3DSystem_String(t *testing.T) {
 	t.Parallel()
 	assert.Equal(t, "Render3DSystem", (&Render3DSystem{}).String())

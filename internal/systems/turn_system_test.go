@@ -127,7 +127,6 @@ func TestTurnSystem_Update(t *testing.T) {
 	t.Run("TurnEndから新しいターンへ遷移", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		world.Updaters = make(map[string]w.Updater)
 
 		// ターン状態を設定
 		turnState := query.GetTurnState(world)
@@ -243,7 +242,6 @@ func TestProcessTurnEnd(t *testing.T) {
 	t.Run("ターン終了時にAPが回復する", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		world.Updaters = make(map[string]w.Updater)
 
 		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
@@ -259,17 +257,15 @@ func TestProcessTurnEnd(t *testing.T) {
 		assert.Greater(t, turnBased.AP.Current, -100, "APが回復するべき")
 	})
 
-	t.Run("登録されたシステムが実行される", func(t *testing.T) {
+	t.Run("ターンの終わりの段を回す", func(t *testing.T) {
 		t.Parallel()
-		world := testutil.InitTestWorld(t)
-
-		// テスト用にUpdatersを設定
-		world.Updaters = make(map[string]w.Updater)
-		deadCleanup := &DeadCleanupSystem{}
-		world.Updaters[deadCleanup.String()] = deadCleanup
-
-		err := processTurnEnd(world)
+		world := testutil.InitTestWorld(t, testutil.WithUI())
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
+		world.Schedule, world.Drawing, err = NewSchedule(world)
+		require.NoError(t, err)
+
+		require.NoError(t, processTurnEnd(world))
 	})
 }
 
@@ -665,7 +661,6 @@ func TestAIEntityActuallyMoves(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	world.Updaters = make(map[string]w.Updater)
 
 	// プレイヤーを配置（AI処理で必要）
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -722,7 +717,6 @@ func TestSpawnedEnemyMoves(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	world.Updaters = make(map[string]w.Updater)
 
 	// 苔亀のwander移動は80%待機の確率的挙動のため、シードを固定してflaky化を防ぐ
 	world.Resources.Config.RNG = rand.New(rand.NewPCG(1, 0))
@@ -777,7 +771,6 @@ func TestFullTurnCycleWithAI(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	world.Updaters = make(map[string]w.Updater)
 
 	// 苔亀のwander移動は80%待機の確率的挙動のため、シードを固定してflaky化を防ぐ
 	world.Resources.Config.RNG = rand.New(rand.NewPCG(1, 0))
@@ -839,7 +832,6 @@ func TestPatrolMovement(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	world.Updaters = make(map[string]w.Updater)
 
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
@@ -896,7 +888,6 @@ func TestTerritorialMovement(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	world.Updaters = make(map[string]w.Updater)
 
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)

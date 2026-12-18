@@ -13,7 +13,6 @@ import (
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/mapspawner"
-	gs "github.com/kijimaD/ruins/internal/systems"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -91,11 +90,8 @@ func (st *MapGenVisualizerState) Update(_ w.World) (es.Transition[w.World], erro
 
 // Draw はスプライトとHUDを描画する
 func (st *MapGenVisualizerState) Draw(world w.World, screen *ebiten.Image) error {
-	// RenderSpriteSystemで描画する
-	if sys, ok := world.Renderers[(&gs.RenderSpriteSystem{}).String()]; ok {
-		if err := sys.Draw(world, screen); err != nil {
-			return err
-		}
+	if err := world.Drawing.Draw(world, screen, w.DrawSprites); err != nil {
+		return err
 	}
 
 	// HUD: フェーズ情報を表示する

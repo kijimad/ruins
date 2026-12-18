@@ -11,13 +11,13 @@ import (
 type DebugInvincibleSystem struct{}
 
 // String はシステム名を返す
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys DebugInvincibleSystem) String() string {
 	return "DebugInvincibleSystem"
 }
 
 // Update はデバッグの無敵の間、プレイヤーを満たす
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys *DebugInvincibleSystem) Update(world w.World) error {
 	cfg := world.Resources.Config
 	if cfg == nil || !cfg.DebugInvincible {

@@ -23,13 +23,13 @@ func NewAnimationSystem() *AnimationSystem {
 }
 
 // String はシステム名を返す
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys AnimationSystem) String() string {
 	return "AnimationSystem"
 }
 
 // Update は全エンティティのスプライトアニメーションを更新する
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys *AnimationSystem) Update(world w.World) error {
 	if world.Resources.Config.DisableAnimation {
 		return nil

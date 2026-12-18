@@ -12,7 +12,6 @@ import (
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/maingame"
 	"github.com/kijimaD/ruins/internal/raw"
-	gs "github.com/kijimaD/ruins/internal/systems"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/gameaction"
@@ -107,13 +106,6 @@ func InitReplayWorld(tb testing.TB) w.World {
 		require.NoError(tb, gameaction.ApplyProfession(world, player, professions[0]))
 	}
 
-	for _, updater := range []w.Updater{
-		&gs.StatsChangedSystem{},
-		&gs.WeightDirtySystem{},
-	} {
-		if sys, ok := world.Updaters[updater.String()]; ok {
-			require.NoError(tb, sys.Update(world))
-		}
-	}
+	require.NoError(tb, world.Schedule.Run(world, w.PassDerive))
 	return world
 }

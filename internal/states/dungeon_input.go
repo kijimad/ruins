@@ -4,7 +4,6 @@ import (
 	"fmt"
 
 	"github.com/kijimaD/ruins/internal/i18n"
-	gs "github.com/kijimaD/ruins/internal/systems"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/activity"
@@ -318,8 +317,8 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 		if err := st.driver.JumpToDistrict(world, p.DistrictID); err != nil {
 			return es.Transition[w.World]{}, err
 		}
-		// 帯を進めるとプレイヤーが動くので、カメラを合わせ直す
-		if err := (&gs.CameraSystem{}).Update(world); err != nil {
+		// 帯を進めるとプレイヤーが動くので、視界とカメラを合わせ直す
+		if err := world.Schedule.Run(world, w.PassRefocus); err != nil {
 			return es.Transition[w.World]{}, err
 		}
 		return es.Transition[w.World]{Type: es.TransNone}, nil
