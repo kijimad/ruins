@@ -1,6 +1,7 @@
 package dungeon
 
 import (
+	"errors"
 	"fmt"
 	"math/rand/v2"
 	"slices"
@@ -16,6 +17,12 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
+// errSnapshotOutOfRange は計画に無い段を頼んだときに返す
+var errSnapshotOutOfRange = errors.New("snapshot index out of range")
+
+// hiddenPlayerCoord は地図の外の座標。地図生成の可視化で、プレイヤーを描かせないために置く
+var hiddenPlayerCoord = plane.Coord[consts.Tile]{X: -100, Y: -100}
+
 // PlanSnapshot は world に置いた、地図の計画の途中の段
 type PlanSnapshot struct {
 	// Label は段の名前
@@ -27,8 +34,12 @@ type PlanSnapshot struct {
 }
 
 // SpawnPlanSnapshot は planner で seed の計画を段ごとに記録しながら立て、index 番目の段の途中の姿を world に置く。
-// 地図生成の過程を見せるためのもので、全てのマスを見えるようにし、プレイヤーを地図の外へ出す
+// 地図生成の過程を見せるためのもので、全てのマスを見えるようにし、プレイヤーを地図の外へ出す。
+// 計画に無い段を頼むとエラーを返す。負の index は計画を立てる前に弾く
 func SpawnPlanSnapshot(world w.World, planner mapplanner.PlannerType, seed uint64, index int) (PlanSnapshot, error) {
+	if index < 0 {
+		return PlanSnapshot{}, fmt.Errorf("%w: %d", errSnapshotOutOfRange, index)
+	}
 	chain, err := mapplanner.BuildChain(world, consts.MapTileWidth, consts.MapTileHeight, seed, planner)
 	if err != nil {
 		return PlanSnapshot{}, fmt.Errorf("failed to create PlannerChain: %w", err)
@@ -37,8 +48,8 @@ func SpawnPlanSnapshot(world w.World, planner mapplanner.PlannerType, seed uint6
 	if err := chain.Plan(); err != nil {
 		return PlanSnapshot{}, fmt.Errorf("failed to execute plan: %w", err)
 	}
-	if index < 0 || index >= len(chain.Snapshots) {
-		return PlanSnapshot{}, fmt.Errorf("SnapshotIndex %d out of range, snapshot count %d", index, len(chain.Snapshots))
+	if index >= len(chain.Snapshots) {
+		return PlanSnapshot{}, fmt.Errorf("%w: %d of %d", errSnapshotOutOfRange, index, len(chain.Snapshots))
 	}
 
 	width, height := chain.PlanData.Level.TileWidth, chain.PlanData.Level.TileHeight
@@ -125,8 +136,6 @@ func hidePlayer(world w.World) {
 	playerQuery := ecs.NewFilter2[gc.Player, gc.GridElement](world.ECS).Query()
 	for playerQuery.Next() {
 		entity := playerQuery.Entity()
-		ge := world.Components.GridElement.Get(entity)
-		ge.X = -100
-		ge.Y = -100
+		world.Components.GridElement.Get(entity).Coord = hiddenPlayerCoord
 	}
 }

@@ -55,7 +55,7 @@ func TestRoundTrip_実生成で往復し現物が復元される(t *testing.T) {
 	dungeonDef, ok := def.(*DungeonDefinition)
 	require.True(t, ok)
 
-	// floor1 を実生成する。OnStart の生成部相当で、UI は使わない
+	// floor1 を実生成する。UI は使わない
 	key1 := gc.NewDungeonStage(DebugID, 1)
 	pos1, _, err := spawnFloor(world, dungeonDef, key1)
 	require.NoError(t, err)
@@ -106,8 +106,7 @@ func TestEnter_遺跡へ入り上り階段が入口へ結線される(t *testing
 	band := addStageEntity(t, world, gc.NewOverworldStage())
 
 	defName := DebugID
-	// 本番同様、オーバーワールド State は BuilderType を持たない。ゼロ値のまま遺跡生成へ
-	// 流れると PlannerFunc が nil で panic するため、その回帰も兼ねる
+	// Enter はプランナーを固定せず、遺跡の定義のプールから選んで作る
 	require.NoError(t, Enter(world, defName))
 
 	// 遺跡1階が現ステージ、オーバーワールドは退避

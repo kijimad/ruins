@@ -19,7 +19,7 @@ func TestSpawnPlanSnapshot_範囲の外の段はエラー(t *testing.T) {
 	for _, index := range []int{-1, 1 << 20} {
 		world := testutil.InitTestWorld(t)
 		_, err := SpawnPlanSnapshot(world, mapplanner.LayoutPlannerType("small_room"), 1, index)
-		require.Error(t, err, "index=%d", index)
+		require.ErrorIs(t, err, errSnapshotOutOfRange, "index=%d", index)
 	}
 }
 
@@ -36,5 +36,5 @@ func TestSpawnPlanSnapshot_テンプレートの計画は自分の寸法で全�
 	assert.Len(t, query.GetVisionState(world).VisibleTiles, int(got.Width)*int(got.Height), "計画の寸法の全てのマスを見せる")
 	assert.Positive(t, got.Count)
 	assert.NotEmpty(t, got.Label)
-	assert.Equal(t, plane.Coord[consts.Tile]{X: -100, Y: -100}, world.Components.GridElement.Get(player).Coord, "プレイヤーは地図の外へ出す")
+	assert.Equal(t, hiddenPlayerCoord, world.Components.GridElement.Get(player).Coord, "プレイヤーは地図の外へ出す")
 }
