@@ -18,10 +18,10 @@ import (
 )
 
 var (
-	// ErrInvalidLootCount は収納の置物の行の件数の表記が不正なときに返す
-	ErrInvalidLootCount = errors.New("invalid lootCount notation")
-	// ErrDrawLoot は戦利品表からの抽選に失敗したときに返す
-	ErrDrawLoot = errors.New("failed to draw item")
+	// errInvalidLootCount は収納の置物の行の件数の表記が不正なときに返す
+	errInvalidLootCount = errors.New("invalid lootCount notation")
+	// errDrawLoot は戦利品表からの抽選に失敗したときに返す
+	errDrawLoot = errors.New("failed to draw item")
 )
 
 // FillStorage は収納 storage に、置物の行 prop の件数のダイスの回数だけ戦利品表 tableID から危険度 danger で引いて入れる。
@@ -35,14 +35,14 @@ func FillStorage(world w.World, storage ecs.Entity, prop rawschema.Prop, tableID
 	if prop.Storage.LootCount != nil {
 		d, err := random.ParseDice(*prop.Storage.LootCount)
 		if err != nil {
-			return fmt.Errorf("%w for container %q: %w", ErrInvalidLootCount, prop.Name, err)
+			return fmt.Errorf("%w for container %q: %w", errInvalidLootCount, prop.Name, err)
 		}
 		dice = d
 	}
 	for range dice.Roll(rng) {
 		draws, err := raw.DrawFromItemTable(world.Resources.RawMaster, table, rng, int(danger))
 		if err != nil {
-			return fmt.Errorf("%w: %w", ErrDrawLoot, err)
+			return fmt.Errorf("%w: %w", errDrawLoot, err)
 		}
 		for _, d := range draws {
 			if err := SpawnStorageLoot(world, d.Name, d.Count, storage, rng); err != nil {

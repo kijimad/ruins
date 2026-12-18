@@ -341,12 +341,11 @@ func (st *ItemActionState) executeSelected(world w.World) (es.Transition[w.World
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	}
 
-	props := st.screen.Props()
-	tab := props.Tabs[cursor.TabIndex]
-	if cursor.ItemIndex >= len(tab.Items) {
+	entity, ok := st.selectedEntity()
+	if !ok {
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	}
-	return verb.Exec(world, tab.Items[cursor.ItemIndex].Entity)
+	return verb.Exec(world, entity)
 }
 
 // executeSelectedUnits は選択中の束から動かす個数を選ぶ窓を開き、選んだ数で現在の動詞を適用する。
