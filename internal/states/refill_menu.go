@@ -39,10 +39,7 @@ type RefillProps struct {
 }
 
 // refillTab は補充メニューの1タブの表示。props は前の値と DeepEqual で比べて描き直すかを決めるので、値だけを持つ
-type refillTab struct {
-	Label string
-	Rows  []refillRow
-}
+type refillTab = menuloop.Tab[refillRow]
 
 // refillTabSpec は補充メニューの1タブの振る舞い。タブの番号で引く
 type refillTabSpec struct {
@@ -140,7 +137,7 @@ func (st *RefillMenuState) Fetch(world w.World) (RefillProps, error) {
 			if !spec.lists(world, store) {
 				continue
 			}
-			tabs[i].Rows = append(tabs[i].Rows, refillRow{Entity: store, Disabled: !spec.selectable(world, store)})
+			tabs[i].Items = append(tabs[i].Items, refillRow{Entity: store, Disabled: !spec.selectable(world, store)})
 		}
 	}
 	return RefillProps{Tabs: tabs}, nil
@@ -156,9 +153,9 @@ func (st *RefillMenuState) Menu(props RefillProps) menuloop.MenuConfig {
 	counts := make([]int, len(props.Tabs))
 	skips := make([][]bool, len(props.Tabs))
 	for i, tab := range props.Tabs {
-		counts[i] = len(tab.Rows)
-		skips[i] = make([]bool, len(tab.Rows))
-		for j, row := range tab.Rows {
+		counts[i] = len(tab.Items)
+		skips[i] = make([]bool, len(tab.Items))
+		for j, row := range tab.Items {
 			skips[i][j] = row.Disabled
 		}
 	}
@@ -168,16 +165,13 @@ func (st *RefillMenuState) Menu(props RefillProps) menuloop.MenuConfig {
 // ViewUI はタブと、アイコンとゲージ付きのためる物の一覧を組む
 func (st *RefillMenuState) ViewUI(world w.World, env menuloop.Env, props RefillProps, cursor menuloop.Selection) uicore.Drawable {
 	res := env.Frame.UI
-	labels := make([]string, len(props.Tabs))
-	for i, tab := range props.Tabs {
-		labels[i] = tab.Label
-	}
+	labels := menuloop.TabLabels(props.Tabs)
 	var content []uicore.Drawable
 	var pager string
 	if cursor.TabIndex < len(props.Tabs) {
 		tab := props.Tabs[cursor.TabIndex]
-		rows := make([]menuframe.Row, len(tab.Rows))
-		for i, r := range tab.Rows {
+		rows := make([]menuframe.Row, len(tab.Items))
+		for i, r := range tab.Items {
 			rows[i] = itemMenuRow(world, r.Entity, 1)
 			rows[i].Disabled = r.Disabled
 		}
@@ -188,16 +182,12 @@ func (st *RefillMenuState) ViewUI(world w.World, env menuloop.Env, props RefillP
 
 // selected は現在カーソルが当たっているタブの番号と行を返す
 func (st *RefillMenuState) selected() (int, refillRow, bool) {
-	props := st.screen.Props()
 	cursor := st.screen.Selection()
-	if cursor.TabIndex >= len(props.Tabs) {
+	row, ok := menuloop.SelectedItem(st.screen.Props().Tabs, cursor)
+	if !ok {
 		return 0, refillRow{}, false
 	}
-	rows := props.Tabs[cursor.TabIndex].Rows
-	if cursor.ItemIndex < 0 || cursor.ItemIndex >= len(rows) {
-		return 0, refillRow{}, false
-	}
-	return cursor.TabIndex, rows[cursor.ItemIndex], true
+	return cursor.TabIndex, row, true
 }
 
 // selectedEntity は現在カーソルが当たっているためる物を返す

@@ -383,10 +383,9 @@ type ItemActionProps struct {
 }
 
 type verbTabData struct {
-	ID    verbID
-	Label string
-	Key   string // タブ見出しに添える直達ショートカット表記
-	Items []itemRowData
+	ID  verbID
+	Key string // タブ見出しに添える直達ショートカット表記
+	menuloop.Tab[itemRowData]
 }
 
 // Fetch は世界から表示 props を構築する。menuloop.Model の Model 部にあたる。
@@ -435,10 +434,7 @@ func newItemActionEntry(world w.World, stack query.Stack) itemRowData {
 
 // Menu は一覧の構成を返す。menuloop.Model の Menu 部にあたる
 func (st *ItemActionState) Menu(props ItemActionProps) menuloop.MenuConfig {
-	itemCounts := make([]int, len(props.Tabs))
-	for i, tab := range props.Tabs {
-		itemCounts[i] = len(tab.Items)
-	}
+	itemCounts := menuloop.ItemCounts(props.Tabs)
 	return menuloop.MenuConfig{Key: itemActionMenuKey, TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAuto, InitialTab: verbTabIndex(st.initialVerb)}
 }
 
@@ -473,14 +469,9 @@ func (st *ItemActionState) buildItemListUI(world w.World, props ItemActionProps,
 
 // selectedEntity は現在カーソルが当たっているアイテムのエンティティを返す
 func (st *ItemActionState) selectedEntity() (ecs.Entity, bool) {
-	props := st.screen.Props()
-	cursor := st.screen.Selection()
-	if cursor.TabIndex >= len(props.Tabs) {
+	row, ok := menuloop.SelectedItem(st.screen.Props().Tabs, st.screen.Selection())
+	if !ok {
 		return gc.InvalidEntity, false
 	}
-	items := props.Tabs[cursor.TabIndex].Items
-	if cursor.ItemIndex >= len(items) {
-		return gc.InvalidEntity, false
-	}
-	return items[cursor.ItemIndex].Entity, true
+	return row.Entity, true
 }
