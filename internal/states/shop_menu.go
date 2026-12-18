@@ -102,9 +102,8 @@ type ShopProps struct {
 }
 
 type shopTabData struct {
-	ID    string
-	Label string
-	Items []shopItemData
+	ID string
+	menuloop.Tab[shopItemData]
 }
 
 // shopItemData は一覧1行分。1行は1スタックで、売買はスタック丸ごと行う。
@@ -137,10 +136,7 @@ func (st *ShopMenuState) Fetch(world w.World) (ShopProps, error) {
 
 // Menu は一覧の構成を返す。menuloop.Model の Menu 部にあたる
 func (st *ShopMenuState) Menu(props ShopProps) menuloop.MenuConfig {
-	itemCounts := make([]int, len(props.Tabs))
-	for i, tab := range props.Tabs {
-		itemCounts[i] = len(tab.Items)
-	}
+	itemCounts := menuloop.ItemCounts(props.Tabs)
 	return menuloop.MenuConfig{Key: "shop", TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAuto}
 }
 
@@ -266,16 +262,7 @@ func (st *ShopMenuState) trade(world w.World, item shopItemData, count int) erro
 
 // selectedShopItem は現在カーソルが当たっている行を返す
 func (st *ShopMenuState) selectedShopItem() (shopItemData, bool) {
-	props := st.screen.Props()
-	cursor := st.screen.Selection()
-	if cursor.TabIndex >= len(props.Tabs) {
-		return shopItemData{}, false
-	}
-	items := props.Tabs[cursor.TabIndex].Items
-	if cursor.ItemIndex >= len(items) {
-		return shopItemData{}, false
-	}
-	return items[cursor.ItemIndex], true
+	return menuloop.SelectedItem(st.screen.Props().Tabs, st.screen.Selection())
 }
 
 // ================
@@ -285,10 +272,7 @@ func (st *ShopMenuState) selectedShopItem() (shopItemData, bool) {
 // ViewUI は購入・売却タブとアイコン付き商品一覧を組む。
 func (st *ShopMenuState) ViewUI(world w.World, env menuloop.Env, props ShopProps, cursor menuloop.Selection) uicore.Drawable {
 	res := env.Frame.UI
-	labels := make([]string, len(props.Tabs))
-	for i, tab := range props.Tabs {
-		labels[i] = tab.Label
-	}
+	labels := menuloop.TabLabels(props.Tabs)
 	content, pager := st.buildItemListUI(world, props.Tabs, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
 	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
 }

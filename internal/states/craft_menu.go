@@ -93,9 +93,8 @@ type CraftProps struct {
 }
 
 type craftTabData struct {
-	ID    string
-	Label string
-	Items []craftItemData
+	ID string
+	menuloop.Tab[craftItemData]
 }
 
 type craftItemData struct {
@@ -117,10 +116,7 @@ func (st *CraftMenuState) Fetch(world w.World) (CraftProps, error) {
 
 // Menu は一覧の構成を返す。menuloop.Model の Menu 部にあたる
 func (st *CraftMenuState) Menu(props CraftProps) menuloop.MenuConfig {
-	itemCounts := make([]int, len(props.Tabs))
-	for i, tab := range props.Tabs {
-		itemCounts[i] = len(tab.Items)
-	}
+	itemCounts := menuloop.ItemCounts(props.Tabs)
 	return menuloop.MenuConfig{Key: "craft", TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAuto}
 }
 
@@ -214,16 +210,7 @@ func (st *CraftMenuState) craftSelected(world w.World) error {
 
 // selectedRecipe は現在カーソルが当たっているレシピを返す
 func (st *CraftMenuState) selectedRecipe() (craftItemData, bool) {
-	props := st.screen.Props()
-	cursor := st.screen.Selection()
-	if cursor.TabIndex >= len(props.Tabs) {
-		return craftItemData{}, false
-	}
-	items := props.Tabs[cursor.TabIndex].Items
-	if cursor.ItemIndex >= len(items) {
-		return craftItemData{}, false
-	}
-	return items[cursor.ItemIndex], true
+	return menuloop.SelectedItem(st.screen.Props().Tabs, st.screen.Selection())
 }
 
 // ================
@@ -233,10 +220,7 @@ func (st *CraftMenuState) selectedRecipe() (craftItemData, bool) {
 // ViewUI はカテゴリタブとクラフト可否印つきレシピ一覧を組む。
 func (st *CraftMenuState) ViewUI(world w.World, env menuloop.Env, props CraftProps, cursor menuloop.Selection) uicore.Drawable {
 	res := env.Frame.UI
-	labels := make([]string, len(props.Tabs))
-	for i, tab := range props.Tabs {
-		labels[i] = tab.Label
-	}
+	labels := menuloop.TabLabels(props.Tabs)
 	content, pager := st.buildItemListUI(world, props.Tabs, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
 	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
 }

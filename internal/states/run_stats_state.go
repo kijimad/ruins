@@ -43,10 +43,7 @@ type RunStatsProps struct {
 }
 
 // statsTab は統計画面の1タブ。見出しと2列テーブルの行を持つ
-type statsTab struct {
-	Label string
-	Items []statusItemData
-}
+type statsTab = menuloop.Tab[statusItemData]
 
 var _ es.State[w.World] = &RunStatsState{}
 
@@ -119,20 +116,14 @@ func (st *RunStatsState) Fetch(world w.World) (RunStatsProps, error) {
 
 // Menu は読み取り専用のタブ構成を返す。見出し行が無いのでスキップは不要
 func (st *RunStatsState) Menu(props RunStatsProps) menuloop.MenuConfig {
-	itemCounts := make([]int, len(props.Tabs))
-	for i, tab := range props.Tabs {
-		itemCounts[i] = len(tab.Items)
-	}
+	itemCounts := menuloop.ItemCounts(props.Tabs)
 	return menuloop.MenuConfig{Key: runStatsMenuKey, TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAutoHeader}
 }
 
 // ViewUI はステータス表を組む。結果画面はタブ帯なしの枠、道中の統計画面はタブ帯つきの枠に載せる
 func (st *RunStatsState) ViewUI(world w.World, env menuloop.Env, props RunStatsProps, cursor menuloop.Selection) uicore.Drawable {
 	res := env.Frame.UI
-	labels := make([]string, len(props.Tabs))
-	for i, tab := range props.Tabs {
-		labels[i] = tab.Label
-	}
+	labels := menuloop.TabLabels(props.Tabs)
 	tabIndex := cursor.TabIndex
 	if tabIndex >= len(props.Tabs) {
 		tabIndex = 0

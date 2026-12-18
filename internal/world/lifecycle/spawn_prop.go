@@ -2,17 +2,57 @@ package lifecycle
 
 import (
 	"errors"
+	"fmt"
+	"math/rand/v2"
 	"slices"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
+
+var (
+	// errInvalidLootCount は収納の置物の行の件数の表記が不正なときに返す
+	errInvalidLootCount = errors.New("invalid lootCount notation")
+	// errDrawLoot は戦利品表からの抽選に失敗したときに返す
+	errDrawLoot = errors.New("failed to draw item")
+)
+
+// FillStorage は収納 storage に、置物の行 prop の件数のダイスの回数だけ戦利品表 tableID から危険度 danger で引いて入れる。
+// prop は収納を持つ行に限る。件数を持たない行は1回引く。何も入らなければ開けない置物にする
+func FillStorage(world w.World, storage ecs.Entity, prop rawschema.Prop, tableID string, danger consts.Danger, rng *rand.Rand) error {
+	table, err := raw.GetItemTable(world.Resources.RawMaster, tableID)
+	if err != nil {
+		return fmt.Errorf("failed to get ItemTable '%s': %w", tableID, err)
+	}
+	dice := random.Dice{Base: 1, Sides: 1}
+	if prop.Storage.LootCount != nil {
+		d, err := random.ParseDice(*prop.Storage.LootCount)
+		if err != nil {
+			return fmt.Errorf("%w for container %q: %w", errInvalidLootCount, prop.Name, err)
+		}
+		dice = d
+	}
+	for range dice.Roll(rng) {
+		draws, err := raw.DrawFromItemTable(world.Resources.RawMaster, table, rng, int(danger))
+		if err != nil {
+			return fmt.Errorf("%w: %w", errDrawLoot, err)
+		}
+		for _, d := range draws {
+			if err := SpawnStorageLoot(world, d.Name, d.Count, storage, rng); err != nil {
+				return fmt.Errorf("failed to spawn item '%s': %w", d.Name, err)
+			}
+		}
+	}
+	StripEmptyStorage(world, storage)
+	return nil
+}
 
 // StripEmptyStorage は中身の無い収納から収納の相互作用を外し、ただの置物にする。生成の時だけ呼ぶ。プレイヤーの収納に
 // 呼ぶと、空のときに開けなくなる。他の相互作用は残し、残りが無ければ Interactable ごと外す

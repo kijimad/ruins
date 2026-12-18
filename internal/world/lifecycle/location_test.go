@@ -337,10 +337,10 @@ func TestClearLocation_装備とモジュールを外すと移動先に依らず
 	})
 }
 
-func TestRemoveOwnedEntities(t *testing.T) {
+func TestDestroy(t *testing.T) {
 	t.Parallel()
 
-	t.Run("owner指定なしでは何も削除しない", func(t *testing.T) {
+	t.Run("空の指定では何も消さない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
@@ -348,25 +348,12 @@ func TestRemoveOwnedEntities(t *testing.T) {
 		item, err := SpawnStorageItem(world, "wooden_sword", 1, storage)
 		require.NoError(t, err)
 
-		RemoveOwnedEntities(world, nil)
+		Destroy(world, nil)
 
-		assert.True(t, world.ECS.Alive(item), "owner未指定では在庫は残る")
+		assert.Equal(t, []bool{true, true}, []bool{world.ECS.Alive(storage), world.ECS.Alive(item)})
 	})
 
-	t.Run("指定した所有者の収納在庫を削除する", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-
-		storage := world.ECS.NewEntity()
-		item, err := SpawnStorageItem(world, "wooden_sword", 1, storage)
-		require.NoError(t, err)
-
-		RemoveOwnedEntities(world, []ecs.Entity{storage})
-
-		assert.False(t, world.ECS.Alive(item), "指定した所有者の在庫は削除される")
-	})
-
-	t.Run("指定していない所有者の収納在庫は残る", func(t *testing.T) {
+	t.Run("指定した持ち主と収納の中身を消し、ほかの持ち主の物は残す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
@@ -377,26 +364,60 @@ func TestRemoveOwnedEntities(t *testing.T) {
 		itemB, err := SpawnStorageItem(world, "wooden_sword", 1, storageB)
 		require.NoError(t, err)
 
-		RemoveOwnedEntities(world, []ecs.Entity{storageA})
+		Destroy(world, []ecs.Entity{storageA})
 
-		assert.False(t, world.ECS.Alive(itemA), "指定した所有者Aの在庫は削除される")
-		assert.True(t, world.ECS.Alive(itemB), "指定していない所有者Bの在庫は残る")
+		assert.Equal(t,
+			[]bool{false, false, true, true},
+			[]bool{world.ECS.Alive(storageA), world.ECS.Alive(itemA), world.ECS.Alive(storageB), world.ECS.Alive(itemB)})
 	})
 
-	t.Run("燃料タンクの中身と装着モジュールも道連れにする", func(t *testing.T) {
+	t.Run("収納の中身・装着したモジュール・バックパックの中身・装備を消す", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		owner := world.ECS.NewEntity()
+		fuel, err := SpawnStorageItem(world, "wooden_sword", 1, owner)
+		require.NoError(t, err)
+		module, err := spawnItemBase(world, "wooden_sword")
+		require.NoError(t, err)
+		MoveToInstalled(world, module, owner, 0)
+		carried, err := SpawnItemInBackpack(world, "torch", 1, owner)
+		require.NoError(t, err)
+		worn, err := spawnItemBase(world, "wooden_sword")
+		require.NoError(t, err)
+		MoveToEquip(world, worn, owner, gc.SlotHand1)
+
+		Destroy(world, []ecs.Entity{owner})
+
+		assert.Equal(t,
+			[]bool{false, false, false, false, false},
+			[]bool{world.ECS.Alive(owner), world.ECS.Alive(fuel), world.ECS.Alive(module), world.ECS.Alive(carried), world.ECS.Alive(worn)})
+	})
+
+	t.Run("持つ物がさらに持つ物もたどって消す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
 		cube := world.ECS.NewEntity()
-		fuel, err := SpawnStorageItem(world, "wooden_sword", 1, cube)
-		require.NoError(t, err)
 		module, err := spawnItemBase(world, "wooden_sword")
 		require.NoError(t, err)
 		MoveToInstalled(world, module, cube, 0)
+		inner, err := SpawnStorageItem(world, "torch", 1, module)
+		require.NoError(t, err)
 
-		RemoveOwnedEntities(world, []ecs.Entity{cube})
+		Destroy(world, []ecs.Entity{cube})
 
-		assert.Equal(t, []bool{false, false}, []bool{world.ECS.Alive(fuel), world.ECS.Alive(module)}, "座標を持たない所有物は道連れ")
+		assert.Equal(t, []bool{false, false, false}, []bool{world.ECS.Alive(cube), world.ECS.Alive(module), world.ECS.Alive(inner)})
+	})
+
+	t.Run("同じ実体を2度渡しても消せる", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		e := world.ECS.NewEntity()
+
+		require.NotPanics(t, func() { Destroy(world, []ecs.Entity{e, e}) })
+		assert.False(t, world.ECS.Alive(e))
 	})
 }
 

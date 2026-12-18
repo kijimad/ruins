@@ -354,20 +354,20 @@ func enterWith(world w.World, defName string, planner mapplanner.PlannerType) er
 //
 // 共存方式では StageKey が永続し、再訪時 SwapTo は再生成せず既存ステージを resume する。
 // プランナーを変えて見た目を試すこの用途では、それだと最初に作った階が resume され続けて
-// 変わらない。そこで既存の階を Purge してから作り直す。現在地がその遺跡かどうかで分岐する。
+// 変わらない。そこで既存の階を捨ててから作り直す。現在地がその遺跡かどうかで分岐する。
 func Rebuild(world w.World, defName string, planner mapplanner.PlannerType) error {
 	target := gc.NewDungeonStage(defName, 1)
 	from := query.GetDungeon(world).CurrentStage
 
 	if from != target {
 		// 他ステージから入る。既存のデバッグ階を消してから通常の進入経路に載せる。
-		// Purge 済みなので SwapTo は resume でなく generate を通り、新プランナーで作り直す
-		stage.Purge(world, target)
+		// 捨てたので SwapTo は resume でなく generate を通り、新プランナーで作り直す
+		lifecycle.Destroy(world, stage.BoundEntities(world, target))
 		return enterWith(world, defName, planner)
 	}
 
 	// 既にその遺跡にいる。SwapTo は自己スワップを前提としないので、その場で作り直す。
-	// 上り階段の戻り先結線を引き継がないと Ascend が結線なしで失敗するため、Purge 前に控える
+	// 上り階段の戻り先結線を引き継がないと Ascend が結線なしで失敗するため、捨てる前に控える
 	def, err := GetDungeonDefinition(world.Resources.RawMaster, defName)
 	if err != nil {
 		return err
@@ -380,7 +380,7 @@ func Rebuild(world w.World, defName string, planner mapplanner.PlannerType) erro
 		carriedBack = &conn
 	}
 
-	stage.Purge(world, target)
+	lifecycle.Destroy(world, stage.BoundEntities(world, target))
 	landing, upStair, err := spawnFloor(world, def, target)
 	if err != nil {
 		return err

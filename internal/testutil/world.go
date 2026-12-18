@@ -20,8 +20,7 @@ import (
 var (
 	rawMasterOnce sync.Once
 	rawMaster     rawschema.Raws
-	conditionDefs gc.ConditionDefs
-	skillDefs     gc.SkillDefs
+	defs          raw.Defs
 	errRawMaster  error
 )
 
@@ -88,23 +87,12 @@ func InitTestWorld(tb testing.TB, opts ...Option) w.World {
 	rawMasterOnce.Do(func() {
 		rawMaster, errRawMaster = loader.LoadRaws()
 		if errRawMaster == nil {
-			conditionDefs, errRawMaster = raw.NewConditionDefs(rawMaster)
-		}
-		if errRawMaster == nil {
-			skillDefs, errRawMaster = raw.NewSkillDefs(rawMaster)
+			defs, errRawMaster = raw.NewDefs(rawMaster)
 		}
 	})
 	require.NoError(tb, errRawMaster, "failed to load RawMaster")
 	world.Resources.RawMaster = rawMaster
-	world.Resources.ConditionDefs = conditionDefs
-	world.Resources.SkillDefs = skillDefs
-	world.Resources.WeatherDefs = raw.NewWeatherDefs(rawMaster)
-	world.Resources.TileEnvDefs = raw.NewTileEnvDefs(rawMaster)
-	world.Resources.NeedDefs = raw.NewNeedDefs(rawMaster)
-	materialDefs, err := raw.NewMaterialDefs(rawMaster)
-	require.NoError(tb, err)
-	world.Resources.MaterialDefs = materialDefs
-	world.Resources.CalendarDefs = raw.NewCalendarDefs(rawMaster)
+	world.Resources.Defs = defs
 
 	// テスト用スプライトシートを初期化
 	spriteSheets := map[string]gc.SpriteSheet{

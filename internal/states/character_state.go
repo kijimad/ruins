@@ -226,15 +226,11 @@ func (st *CharacterState) detailContent(world w.World) (overlay.DetailContent, b
 		return overlay.DetailContent{Name: slot.SlotLabel, Desc: query.T(world, "Nothing equipped")}, true
 	default:
 		infoIdx := cursor.TabIndex - charFirstInfoTab
-		if infoIdx < 0 || infoIdx >= len(props.InfoTabs) {
+		item, ok := menuloop.SelectedItem(props.InfoTabs, menuloop.Selection{TabIndex: infoIdx, ItemIndex: cursor.ItemIndex})
+		if !ok {
 			return overlay.DetailContent{}, false
 		}
-		tab := props.InfoTabs[infoIdx]
-		if cursor.ItemIndex >= len(tab.Items) {
-			return overlay.DetailContent{}, false
-		}
-		item := tab.Items[cursor.ItemIndex]
-		if tab.ID == tabHealth {
+		if props.InfoTabs[infoIdx].ID == tabHealth {
 			return healthDetailContent(world, item), true
 		}
 		return infoDetailContent(item), true
