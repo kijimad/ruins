@@ -223,12 +223,7 @@ func (st *MapGenVisualizerState) clearEntities(world w.World) {
 			toRemove = append(toRemove, entity)
 		}
 	}
-	lifecycle.RemoveOwnedEntities(world, toRemove)
-	for _, entity := range toRemove {
-		if world.ECS.Alive(entity) {
-			world.ECS.RemoveEntity(entity)
-		}
-	}
+	lifecycle.Destroy(world, toRemove)
 
 	query.InvalidateSpatialIndex(world)
 }

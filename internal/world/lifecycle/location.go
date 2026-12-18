@@ -278,37 +278,52 @@ func RemoveItem(world w.World, item ecs.Entity) {
 	}
 }
 
-// RemoveOwnedEntities は owners のいずれかが所有する、座標を持たないロケーションの実体を削除する。
-// 収納在庫 LocationInStorage と装着モジュール LocationInstalled はどちらも
-// GridElement を持たず、座標カリングやステージ束縛の走査に載らない。所有者を消すときに一緒に消さないと、
-// 死んだ所有者を指す孤児として world に残り serde で蓄積する。反復中の削除を避け、収集してから削除する。
-func RemoveOwnedEntities(world w.World, owners []ecs.Entity) {
-	if len(owners) == 0 {
-		return
-	}
-	ownerSet := make(map[ecs.Entity]bool, len(owners))
-	for _, o := range owners {
-		ownerSet[o] = true
-	}
-
-	var toRemove []ecs.Entity
-	qs := ecs.NewFilter1[gc.LocationInStorage](world.ECS).Query()
-	for qs.Next() {
-		e := qs.Entity()
-		if ownerSet[world.Components.LocationInStorage.Get(e).Owner] {
-			toRemove = append(toRemove, e)
+// Destroy は entities と、それらが持つ物を world から消す。持つ物は収納の中身・装着したモジュール・バックパックの中身・
+// 装備で、持つ物がさらに持つ物もたどって消す。持つ物は GridElement を持たず、座標やステージで集める走査に載らないので、
+// 持ち主だけを消すと死んだ持ち主を指す孤児として world に残り、セーブに溜まる。足元へ出したい物は、呼ぶ前に移しておく。
+// 生きていない実体は飛ばす
+func Destroy(world w.World, entities []ecs.Entity) {
+	doomed := make(map[ecs.Entity]bool, len(entities))
+	order := make([]ecs.Entity, 0, len(entities))
+	for _, e := range entities {
+		if !doomed[e] {
+			doomed[e] = true
+			order = append(order, e)
 		}
 	}
-	qi := ecs.NewFilter1[gc.LocationInstalled](world.ECS).Query()
-	for qi.Next() {
-		e := qi.Entity()
-		if ownerSet[world.Components.LocationInstalled.Get(e).Owner] {
-			toRemove = append(toRemove, e)
+	for grew := true; grew; {
+		grew = false
+		for _, e := range ownedBy(world, doomed) {
+			if !doomed[e] {
+				doomed[e] = true
+				order = append(order, e)
+				grew = true
+			}
 		}
 	}
-	for _, e := range toRemove {
+	for _, e := range order {
 		if world.ECS.Alive(e) {
 			world.ECS.RemoveEntity(e)
 		}
 	}
+}
+
+// ownedBy は owners のどれかを持ち主とする物を返す
+func ownedBy(world w.World, owners map[ecs.Entity]bool) []ecs.Entity {
+	var out []ecs.Entity
+	out = appendOwned(world, owners, out, func(l *gc.LocationInStorage) ecs.Entity { return l.Owner })
+	out = appendOwned(world, owners, out, func(l *gc.LocationInstalled) ecs.Entity { return l.Owner })
+	out = appendOwned(world, owners, out, func(l *gc.LocationInBackpack) ecs.Entity { return l.Owner })
+	out = appendOwned(world, owners, out, func(l *gc.LocationEquipped) ecs.Entity { return l.Owner })
+	return out
+}
+
+func appendOwned[L any](world w.World, owners map[ecs.Entity]bool, out []ecs.Entity, owner func(*L) ecs.Entity) []ecs.Entity {
+	q := ecs.NewFilter1[L](world.ECS).Query()
+	for q.Next() {
+		if owners[owner(q.Get())] {
+			out = append(out, q.Entity())
+		}
+	}
+	return out
 }

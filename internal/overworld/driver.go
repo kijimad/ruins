@@ -273,11 +273,7 @@ func (dr *Driver) dropCubesInSouthRow(world w.World) {
 		}
 	}
 	for _, cube := range drop {
-		owned := append([]ecs.Entity{cube}, query.BodyFacilities(world, cube)...)
-		lifecycle.RemoveOwnedEntities(world, owned)
-		for _, e := range owned {
-			world.ECS.RemoveEntity(e)
-		}
+		lifecycle.Destroy(world, append([]ecs.Entity{cube}, query.BodyFacilities(world, cube)...))
 	}
 	if len(drop) > 0 {
 		query.InvalidateSpatialIndex(world)

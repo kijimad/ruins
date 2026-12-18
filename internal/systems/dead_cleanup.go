@@ -121,9 +121,7 @@ func (sys *DeadCleanupSystem) Update(world w.World) error {
 		}
 	}
 
-	for _, entity := range toDelete {
-		world.ECS.RemoveEntity(entity)
-	}
+	lifecycle.Destroy(world, toDelete)
 
 	if len(toDelete) > 0 {
 		logger.Debug("Dead cleanup completed", "deleted_count", len(toDelete))
