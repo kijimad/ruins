@@ -6,6 +6,7 @@ import (
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/keybind"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/widgets/uiresource"
 	"github.com/mlange-42/ark/ecs"
@@ -18,16 +19,10 @@ type Resources struct {
 	Sprites          *SpriteStore // スプライトから解決した画像のキャッシュ。等倍と縮小の両方を持つ
 	UIResources      uiresource.UIResources
 	RawMaster        rawschema.Raws
-	ConditionDefs    components.ConditionDefs
-	SkillDefs        components.SkillDefs
-	WeatherDefs      components.WeatherDefs
-	TileEnvDefs      components.TileEnvDefs
-	NeedDefs         components.NeedDefs
-	MaterialDefs     components.MaterialDefs
-	CalendarDefs     components.CalendarDefs
-	I18N             i18n.Catalog   // 国際化のマスタ。全言語の訳を持つ読み取り専用データ。現在言語は UserSettings が持ち query.T が引く
-	Config           *config.Config // 実行設定。起動時に注入する
-	SingletonEntity  ecs.Entity     // シングルトンエンティティIDキャッシュ
+	raw.Defs
+	I18N            i18n.Catalog   // 国際化のマスタ。全言語の訳を持つ読み取り専用データ。現在言語は UserSettings が持ち query.T が引く
+	Config          *config.Config // 実行設定。起動時に注入する
+	SingletonEntity ecs.Entity     // シングルトンエンティティIDキャッシュ
 
 	// Input は1フレームぶんの入力を読む元。再生ドライバだけが Action 列を返す Source を差し、
 	// キー入力を経由せず本番フローを駆動する。Keyboard は Source の有無によらず常に入れる。

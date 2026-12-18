@@ -93,19 +93,9 @@ func newOverworldWorld() (w.World, error) {
 		return w.World{}, err
 	}
 	world.Resources.RawMaster = rw
-	if world.Resources.ConditionDefs, err = raw.NewConditionDefs(rw); err != nil {
+	if world.Resources.Defs, err = raw.NewDefs(rw); err != nil {
 		return w.World{}, err
 	}
-	if world.Resources.SkillDefs, err = raw.NewSkillDefs(rw); err != nil {
-		return w.World{}, err
-	}
-	if world.Resources.MaterialDefs, err = raw.NewMaterialDefs(rw); err != nil {
-		return w.World{}, err
-	}
-	world.Resources.WeatherDefs = raw.NewWeatherDefs(rw)
-	world.Resources.TileEnvDefs = raw.NewTileEnvDefs(rw)
-	world.Resources.NeedDefs = raw.NewNeedDefs(rw)
-	world.Resources.CalendarDefs = raw.NewCalendarDefs(rw)
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	return world, nil
 }
