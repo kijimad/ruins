@@ -359,18 +359,23 @@ func TestRebuild_別の遺跡の出口を入口の戻り先へ付け替える(t 
 func TestRebuild_入口の戻り先を持たない遺跡を指す結線は外れる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
 	require.NoError(t, err)
 	require.NoError(t, Start(world, Floor{Name: DebugID, Depth: 1}))
 	require.NoError(t, Enter(world, DebugTownID))
 	townUpStair, _, ok := findPortal(world, gc.InteractionPortalPrev)
 	require.True(t, ok)
 	require.True(t, world.Components.PortalConnection.Has(townUpStair))
+	townPos := world.Components.GridElement.Get(player).Coord
 
 	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
 
 	assert.True(t, world.ECS.Alive(townUpStair))
 	assert.False(t, world.Components.PortalConnection.Has(townUpStair))
+	// 外から作り直した遺跡の出口は、ふつうの進入と同じく今いた街を指す
+	upStair, _, ok := findPortal(world, gc.InteractionPortalPrev)
+	require.True(t, ok)
+	assert.Equal(t, gc.PortalConnection{Stage: gc.NewDungeonStage(DebugTownID, 1), Coord: townPos}, *world.Components.PortalConnection.Get(upStair))
 }
 
 func TestRebuild_その場で作り直すと床に置いた物が消える(t *testing.T) {
