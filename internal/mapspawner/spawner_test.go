@@ -295,7 +295,7 @@ func TestPopulateStorageLoot_LootCount表記が不正ならエラー(t *testing.
 	world := testutil.InitTestWorld(t)
 	raws := newTestLootRaws()
 	plan := newTestSpawnPlan(world)
-	plan.RawMaster = &raws
+	world.Resources.RawMaster = raws
 	plan.RNG = rand.New(rand.NewPCG(1, 1))
 	plan.Danger = 1
 
@@ -308,7 +308,7 @@ func TestPopulateStorageLoot_LootCount表記が不正ならエラー(t *testing.
 	storageEntity := world.ECS.NewEntity()
 
 	err := populateStorageLoot(world, plan, storageEntity, propRaw)
-	require.ErrorIs(t, err, errInvalidLootCount)
+	require.ErrorIs(t, err, lifecycle.ErrInvalidLootCount)
 }
 
 func TestPopulateStorageLoot_危険度が最小値未満ならエラー(t *testing.T) {
@@ -317,7 +317,7 @@ func TestPopulateStorageLoot_危険度が最小値未満ならエラー(t *testi
 	world := testutil.InitTestWorld(t)
 	raws := newTestLootRaws()
 	plan := newTestSpawnPlan(world)
-	plan.RawMaster = &raws
+	world.Resources.RawMaster = raws
 	plan.RNG = rand.New(rand.NewPCG(1, 1))
 	plan.Danger = 0 // MinDanger(1)未満
 
@@ -327,7 +327,7 @@ func TestPopulateStorageLoot_危険度が最小値未満ならエラー(t *testi
 	storageEntity := world.ECS.NewEntity()
 
 	err := populateStorageLoot(world, plan, storageEntity, propRaw)
-	require.ErrorIs(t, err, errDrawLoot)
+	require.ErrorIs(t, err, lifecycle.ErrDrawLoot)
 }
 
 func TestPopulateStorageLoot_危険度がテーブル範囲外ならアイテムを収納しない(t *testing.T) {
@@ -336,7 +336,7 @@ func TestPopulateStorageLoot_危険度がテーブル範囲外ならアイテム
 	world := testutil.InitTestWorld(t)
 	raws := newTestLootRaws()
 	plan := newTestSpawnPlan(world)
-	plan.RawMaster = &raws
+	world.Resources.RawMaster = raws
 	plan.RNG = rand.New(rand.NewPCG(1, 1))
 	plan.Danger = 99 // エントリのMaxDanger(5)を超える
 
@@ -362,7 +362,6 @@ func TestPopulateStorageLoot_何も入らなければ開けない置物にする
 	world := testutil.InitTestWorld(t)
 	raws := newTestLootRaws()
 	plan := newTestSpawnPlan(world)
-	plan.RawMaster = &raws
 	plan.RNG = rand.New(rand.NewPCG(1, 1))
 	plan.Danger = 99 // エントリのMaxDanger(5)を超え、何も引けない
 
@@ -373,6 +372,7 @@ func TestPopulateStorageLoot_何も入らなければ開けない置物にする
 	require.NoError(t, err)
 	require.Equal(t, []gc.InteractionKind{gc.InteractionMelee, gc.InteractionStorage}, world.Components.Interactable.Get(crate).Interactions, "前提: 木箱は殴れる収納")
 
+	world.Resources.RawMaster = raws
 	require.NoError(t, populateStorageLoot(world, plan, crate, propRaw))
 	assert.Equal(t, []gc.InteractionKind{gc.InteractionMelee}, world.Components.Interactable.Get(crate).Interactions)
 }
@@ -383,7 +383,7 @@ func TestPopulateStorageLoot_アイテム生成に失敗したらエラー(t *te
 	world := testutil.InitTestWorld(t)
 	raws := newTestLootRaws()
 	plan := newTestSpawnPlan(world)
-	plan.RawMaster = &raws // アイテム解決用。実体スポーンはworld側のRawMasterで行われる
+	world.Resources.RawMaster = raws
 	plan.RNG = rand.New(rand.NewPCG(1, 1))
 	plan.Danger = 3 // エントリのMinDanger(1)〜MaxDanger(5)の範囲内
 

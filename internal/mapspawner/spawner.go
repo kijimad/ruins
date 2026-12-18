@@ -7,7 +7,6 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
-	"github.com/kijimaD/ruins/internal/engine/random"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -22,10 +21,6 @@ var (
 	errUnsupportedTile = errors.New("unsupported tile id")
 	// errInvalidItemCount はアイテムの個数が0以下のときに返す
 	errInvalidItemCount = errors.New("invalid item count")
-	// errInvalidLootCount は収納propのルート数の表記が不正なときに返す
-	errInvalidLootCount = errors.New("invalid lootCount notation")
-	// errDrawLoot はルートテーブルからの抽選に失敗したときに返す
-	errDrawLoot = errors.New("failed to draw item")
 )
 
 // Spawn はMetaPlanからレベルを生成する
@@ -270,40 +265,7 @@ func detectPropDoorOrientation(metaPlan *mapplanner.MetaPlan, x, y int) gc.DoorO
 	return gc.DoorOrientationHorizontal
 }
 
-// populateStorageLoot は収納propにルートテーブルからアイテムを格納する。何も入らなければ開けない置物にする
+// populateStorageLoot は収納propに、行の戦利品表から生成中のフロアの危険度で引いて入れる
 func populateStorageLoot(world w.World, metaPlan *mapplanner.MetaPlan, storageEntity ecs.Entity, propRaw rawschema.Prop) error {
-	tableName := *propRaw.Storage.LootTableId
-	itemTable, err := raw.GetItemTable(*metaPlan.RawMaster, tableName)
-	if err != nil {
-		return fmt.Errorf("failed to get ItemTable '%s': %w", tableName, err)
-	}
-
-	// ルート数はダイス表記で決める。省略時は1個
-	lootDice := random.Dice{Base: 1, Sides: 1}
-	if propRaw.Storage.LootCount != nil {
-		d, err := random.ParseDice(*propRaw.Storage.LootCount)
-		if err != nil {
-			return fmt.Errorf("%w for container %q: %w", errInvalidLootCount, propRaw.Name, err)
-		}
-		lootDice = d
-	}
-	lootCount := lootDice.Roll(metaPlan.RNG)
-
-	// 危険度は生成中フロアのプランから取る。
-	danger := metaPlan.Danger
-
-	for range lootCount {
-		draws, err := raw.DrawFromItemTable(*metaPlan.RawMaster, itemTable, metaPlan.RNG, int(danger))
-		if err != nil {
-			return fmt.Errorf("%w: %w", errDrawLoot, err)
-		}
-		for _, d := range draws {
-			if err := lifecycle.SpawnStorageLoot(world, d.Name, d.Count, storageEntity, metaPlan.RNG); err != nil {
-				return fmt.Errorf("failed to spawn item '%s': %w", d.Name, err)
-			}
-		}
-	}
-	lifecycle.StripEmptyStorage(world, storageEntity)
-
-	return nil
+	return lifecycle.FillStorage(world, storageEntity, propRaw, *propRaw.Storage.LootTableId, metaPlan.Danger, metaPlan.RNG)
 }
