@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
-            <td class="headerCovTableEntry">22</td>
-            <td class="headerCovTableEntry">22</td>
+            <td class="headerCovTableEntry">11</td>
+            <td class="headerCovTableEntry">11</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -62,93 +62,61 @@
 <pre class="source">
 <span id="L1"><span class="lineNum">       1</span>              : package consts</span>
 <span id="L2"><span class="lineNum">       2</span>              : </span>
-<span id="L3"><span class="lineNum">       3</span>              : import &quot;fmt&quot;</span>
-<span id="L4"><span class="lineNum">       4</span>              : </span>
-<span id="L5"><span class="lineNum">       5</span>              : // Numeric は int または float64 を基底型とする数値型を表す汎用制約</span>
-<span id="L6"><span class="lineNum">       6</span>              : type Numeric interface {</span>
-<span id="L7"><span class="lineNum">       7</span>              :         ~int | ~float64</span>
-<span id="L8"><span class="lineNum">       8</span>              : }</span>
-<span id="L9"><span class="lineNum">       9</span>              : </span>
-<span id="L10"><span class="lineNum">      10</span>              : // Coord は2次元座標を表すジェネリック型</span>
-<span id="L11"><span class="lineNum">      11</span>              : type Coord[T Numeric] struct {</span>
-<span id="L12"><span class="lineNum">      12</span>              :         X T</span>
-<span id="L13"><span class="lineNum">      13</span>              :         Y T</span>
-<span id="L14"><span class="lineNum">      14</span>              : }</span>
+<span id="L3"><span class="lineNum">       3</span>              : import (</span>
+<span id="L4"><span class="lineNum">       4</span>              :         &quot;fmt&quot;</span>
+<span id="L5"><span class="lineNum">       5</span>              : </span>
+<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/plane&quot;</span>
+<span id="L7"><span class="lineNum">       7</span>              : )</span>
+<span id="L8"><span class="lineNum">       8</span>              : </span>
+<span id="L9"><span class="lineNum">       9</span>              : // TileCenterToWorld はタイル座標を、そのタイル中心のワールドピクセル座標へ変換する。</span>
+<span id="L10"><span class="lineNum">      10</span>              : // スプライトはタイル中心に合わせて配置するため中心へ半タイルぶんずらす。</span>
+<span id="L11"><span class="lineNum">      11</span>              : func TileCenterToWorld(grid plane.Coord[Tile]) plane.Coord[WorldPixel] {</span>
+<span id="L12"><span class="lineNum">      12</span> <span class="tlaGNC">           1 :         half := TileSize / 2</span></span>
+<span id="L13"><span class="lineNum">      13</span> <span class="tlaGNC">           1 :         return plane.Coord[WorldPixel]{X: WorldPixel(grid.X)*TileSize + half, Y: WorldPixel(grid.Y)*TileSize + half}</span></span>
+<span id="L14"><span class="lineNum">      14</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L15"><span class="lineNum">      15</span>              : </span>
-<span id="L16"><span class="lineNum">      16</span>              : // String は (x,y) 形式の文字列を返す。ログや座標表示の整形を一箇所に集約する。</span>
-<span id="L17"><span class="lineNum">      17</span>              : func (c Coord[T]) String() string {</span>
-<span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">           1 :         return fmt.Sprintf(&quot;(%v,%v)&quot;, c.X, c.Y)</span></span>
-<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L20"><span class="lineNum">      20</span>              : </span>
-<span id="L21"><span class="lineNum">      21</span>              : // Add は2つの座標を成分ごとに加算した座標を返す。</span>
-<span id="L22"><span class="lineNum">      22</span>              : func (c Coord[T]) Add(o Coord[T]) Coord[T] {</span>
-<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :         return Coord[T]{X: c.X + o.X, Y: c.Y + o.Y}</span></span>
-<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L16"><span class="lineNum">      16</span>              : // AbsTileY は南北の絶対タイル Y 座標。</span>
+<span id="L17"><span class="lineNum">      17</span>              : //</span>
+<span id="L18"><span class="lineNum">      18</span>              : // 北が上すなわち -Y で、奥へ進むほど負へ無限に伸びる絶対軸。帯ローカルの GridElement.Y とは別物で、</span>
+<span id="L19"><span class="lineNum">      19</span>              : // GridElement.Y は常に 0..rows*chunkH の有界。絶対と局所の取り違えを Go の型で弾くための別名型。</span>
+<span id="L20"><span class="lineNum">      20</span>              : // 帯原点はこの絶対軸で扱う。東西はストリーミングせず幅固定なので、絶対軸は Y のみで足りる。</span>
+<span id="L21"><span class="lineNum">      21</span>              : //</span>
+<span id="L22"><span class="lineNum">      22</span>              : // worldstream の帯ドライバも components の永続状態 SeamlessBand も同じ絶対軸を扱うため、</span>
+<span id="L23"><span class="lineNum">      23</span>              : // 双方から import できる leaf の consts に置く。これで境界のキャストを無くせる。</span>
+<span id="L24"><span class="lineNum">      24</span>              : type AbsTileY int</span>
 <span id="L25"><span class="lineNum">      25</span>              : </span>
-<span id="L26"><span class="lineNum">      26</span>              : // Sub は成分ごとに減算した座標を返す。</span>
-<span id="L27"><span class="lineNum">      27</span>              : func (c Coord[T]) Sub(o Coord[T]) Coord[T] {</span>
-<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :         return Coord[T]{X: c.X - o.X, Y: c.Y - o.Y}</span></span>
-<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L30"><span class="lineNum">      30</span>              : </span>
-<span id="L31"><span class="lineNum">      31</span>              : // TileCenterToWorld はタイル座標を、そのタイル中心のワールドピクセル座標へ変換する。</span>
-<span id="L32"><span class="lineNum">      32</span>              : // スプライトはタイル中心に合わせて配置するため中心へ半タイルぶんずらす。</span>
-<span id="L33"><span class="lineNum">      33</span>              : func TileCenterToWorld(grid Coord[Tile]) Coord[WorldPixel] {</span>
-<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         half := TileSize / 2</span></span>
-<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         return Coord[WorldPixel]{X: WorldPixel(grid.X)*TileSize + half, Y: WorldPixel(grid.Y)*TileSize + half}</span></span>
-<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L37"><span class="lineNum">      37</span>              : </span>
-<span id="L38"><span class="lineNum">      38</span>              : // AbsTileY は南北の絶対タイル Y 座標。</span>
-<span id="L39"><span class="lineNum">      39</span>              : //</span>
-<span id="L40"><span class="lineNum">      40</span>              : // 北が上すなわち -Y で、奥へ進むほど負へ無限に伸びる絶対軸。帯ローカルの GridElement.Y とは別物で、</span>
-<span id="L41"><span class="lineNum">      41</span>              : // GridElement.Y は常に 0..rows*chunkH の有界。絶対と局所の取り違えを Go の型で弾くための別名型。</span>
-<span id="L42"><span class="lineNum">      42</span>              : // 帯原点はこの絶対軸で扱う。東西はストリーミングせず幅固定なので、絶対軸は Y のみで足りる。</span>
-<span id="L43"><span class="lineNum">      43</span>              : //</span>
-<span id="L44"><span class="lineNum">      44</span>              : // worldstream の帯ドライバも components の永続状態 SeamlessBand も同じ絶対軸を扱うため、</span>
-<span id="L45"><span class="lineNum">      45</span>              : // 双方から import できる leaf の consts に置く。これで境界のキャストを無くせる。</span>
-<span id="L46"><span class="lineNum">      46</span>              : type AbsTileY int</span>
-<span id="L47"><span class="lineNum">      47</span>              : </span>
-<span id="L48"><span class="lineNum">      48</span>              : // BandOriginY は北進チャンク数 northIndex と帯高 chunkH から帯の絶対原点 Y を返す。</span>
-<span id="L49"><span class="lineNum">      49</span>              : // 帯ローカル Y=0 すなわち北端が絶対軸で指す位置。北は -Y なので northIndex ぶん負へ伸びる。</span>
-<span id="L50"><span class="lineNum">      50</span>              : // worldstream と components の双方が同じ式を要るので、両者が import する leaf の consts を単一出典にする。</span>
-<span id="L51"><span class="lineNum">      51</span>              : func BandOriginY(northIndex Chunk, chunkH Tile) AbsTileY {</span>
-<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :         return AbsTileY(-int(northIndex.Tiles(chunkH)))</span></span>
-<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L54"><span class="lineNum">      54</span>              : </span>
-<span id="L55"><span class="lineNum">      55</span>              : // FloorDiv は負の被除数でも床方向へ丸める整数除算。Go の / はゼロ方向へ丸めるので負側で境界が</span>
-<span id="L56"><span class="lineNum">      56</span>              : // 二重になるのを防ぐ。北側の負座標のチャンク割り・枠割りで query と overworld が共有する。</span>
-<span id="L57"><span class="lineNum">      57</span>              : func FloorDiv[T ~int](a, b T) T {</span>
-<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :         q := a / b</span></span>
-<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 :         if (a%b != 0) &amp;&amp; ((a &lt; 0) != (b &lt; 0)) {</span></span>
-<span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 :                 q--</span></span>
-<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :         return q</span></span>
-<span id="L63"><span class="lineNum">      63</span>              : }</span>
-<span id="L64"><span class="lineNum">      64</span>              : </span>
-<span id="L65"><span class="lineNum">      65</span>              : // Cardinal は地図の東西南北のどれかの向き。北は Y が減る向き。画面の上下左右と斜めを表す移動の向きとは別</span>
-<span id="L66"><span class="lineNum">      66</span>              : type Cardinal int</span>
-<span id="L67"><span class="lineNum">      67</span>              : </span>
-<span id="L68"><span class="lineNum">      68</span>              : // 東西南北の向き</span>
-<span id="L69"><span class="lineNum">      69</span>              : const (</span>
-<span id="L70"><span class="lineNum">      70</span>              :         North Cardinal = iota</span>
-<span id="L71"><span class="lineNum">      71</span>              :         East</span>
-<span id="L72"><span class="lineNum">      72</span>              :         South</span>
-<span id="L73"><span class="lineNum">      73</span>              :         West</span>
-<span id="L74"><span class="lineNum">      74</span>              : )</span>
-<span id="L75"><span class="lineNum">      75</span>              : </span>
-<span id="L76"><span class="lineNum">      76</span>              : // Delta はその向きの隣のマスへのずれを返す</span>
-<span id="L77"><span class="lineNum">      77</span>              : func (c Cardinal) Delta() Coord[Tile] {</span>
-<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :         switch c {</span></span>
-<span id="L79"><span class="lineNum">      79</span>              :         case North:</span>
-<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 :                 return Coord[Tile]{X: 0, Y: -1}</span></span>
-<span id="L81"><span class="lineNum">      81</span>              :         case East:</span>
-<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           1 :                 return Coord[Tile]{X: 1, Y: 0}</span></span>
-<span id="L83"><span class="lineNum">      83</span>              :         case South:</span>
-<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :                 return Coord[Tile]{X: 0, Y: 1}</span></span>
-<span id="L85"><span class="lineNum">      85</span>              :         case West:</span>
-<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">           1 :                 return Coord[Tile]{X: -1, Y: 0}</span></span>
-<span id="L87"><span class="lineNum">      87</span>              :         }</span>
-<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">           1 :         panic(fmt.Sprintf(&quot;unknown cardinal: %d&quot;, int(c)))</span></span>
-<span id="L89"><span class="lineNum">      89</span>              : }</span>
+<span id="L26"><span class="lineNum">      26</span>              : // BandOriginY は北進チャンク数 northIndex と帯高 chunkH から帯の絶対原点 Y を返す。</span>
+<span id="L27"><span class="lineNum">      27</span>              : // 帯ローカル Y=0 すなわち北端が絶対軸で指す位置。北は -Y なので northIndex ぶん負へ伸びる。</span>
+<span id="L28"><span class="lineNum">      28</span>              : // worldstream と components の双方が同じ式を要るので、両者が import する leaf の consts を単一出典にする。</span>
+<span id="L29"><span class="lineNum">      29</span>              : func BandOriginY(northIndex Chunk, chunkH Tile) AbsTileY {</span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         return AbsTileY(-int(northIndex.Tiles(chunkH)))</span></span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L32"><span class="lineNum">      32</span>              : </span>
+<span id="L33"><span class="lineNum">      33</span>              : // Cardinal は地図の東西南北のどれかの向き。北は Y が減る向き。画面の上下左右と斜めを表す移動の向きとは別</span>
+<span id="L34"><span class="lineNum">      34</span>              : type Cardinal int</span>
+<span id="L35"><span class="lineNum">      35</span>              : </span>
+<span id="L36"><span class="lineNum">      36</span>              : // 東西南北の向き</span>
+<span id="L37"><span class="lineNum">      37</span>              : const (</span>
+<span id="L38"><span class="lineNum">      38</span>              :         North Cardinal = iota</span>
+<span id="L39"><span class="lineNum">      39</span>              :         East</span>
+<span id="L40"><span class="lineNum">      40</span>              :         South</span>
+<span id="L41"><span class="lineNum">      41</span>              :         West</span>
+<span id="L42"><span class="lineNum">      42</span>              : )</span>
+<span id="L43"><span class="lineNum">      43</span>              : </span>
+<span id="L44"><span class="lineNum">      44</span>              : // Delta はその向きの隣のマスへのずれを返す</span>
+<span id="L45"><span class="lineNum">      45</span>              : func (c Cardinal) Delta() plane.Coord[Tile] {</span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :         switch c {</span></span>
+<span id="L47"><span class="lineNum">      47</span>              :         case North:</span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :                 return plane.Coord[Tile]{X: 0, Y: -1}</span></span>
+<span id="L49"><span class="lineNum">      49</span>              :         case East:</span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :                 return plane.Coord[Tile]{X: 1, Y: 0}</span></span>
+<span id="L51"><span class="lineNum">      51</span>              :         case South:</span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :                 return plane.Coord[Tile]{X: 0, Y: 1}</span></span>
+<span id="L53"><span class="lineNum">      53</span>              :         case West:</span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :                 return plane.Coord[Tile]{X: -1, Y: 0}</span></span>
+<span id="L55"><span class="lineNum">      55</span>              :         }</span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :         panic(fmt.Sprintf(&quot;unknown cardinal: %d&quot;, int(c)))</span></span>
+<span id="L57"><span class="lineNum">      57</span>              : }</span>
         </pre>
               </td>
             </tr>

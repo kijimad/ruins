@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -66,9 +66,9 @@
 <span id="L4"><span class="lineNum">       4</span>              :         &quot;github.com/kijimaD/ruins/internal/activity&quot;</span>
 <span id="L5"><span class="lineNum">       5</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
 <span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
-<span id="L7"><span class="lineNum">       7</span>              :         es &quot;github.com/kijimaD/ruins/internal/engine/states&quot;</span>
-<span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/gamelog&quot;</span>
-<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/geometry&quot;</span>
+<span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/plane&quot;</span>
+<span id="L8"><span class="lineNum">       8</span>              :         es &quot;github.com/kijimaD/ruins/internal/engine/states&quot;</span>
+<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/gamelog&quot;</span>
 <span id="L10"><span class="lineNum">      10</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
 <span id="L11"><span class="lineNum">      11</span>              : </span>
 <span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/world/query&quot;</span>
@@ -137,7 +137,7 @@
 <span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
 <span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :                 e := q.Entity()</span></span>
 <span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">           1 :                 grid := world.Components.GridElement.Get(e)</span></span>
-<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :                 if geometry.ChebyshevDistance(playerGrid.Coord, grid.Coord) &gt; 1 {</span></span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :                 if plane.Chebyshev(playerGrid.Coord, grid.Coord) &gt; 1 {</span></span>
 <span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :                         continue</span></span>
 <span id="L80"><span class="lineNum">      80</span>              :                 }</span>
 <span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :                 if key, ok := query.LocatedStackKeyOf(world, e); ok {</span></span>
@@ -235,7 +235,7 @@
 <span id="L173"><span class="lineNum">     173</span> <span class="tlaGNC">           1 :         var actions []InteractionAction</span></span>
 <span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">           1 :         for dy := consts.Tile(-1); dy &lt;= 1; dy++ {</span></span>
 <span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">           1 :                 for dx := consts.Tile(-1); dx &lt;= 1; dx++ {</span></span>
-<span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :                         c := consts.Coord[consts.Tile]{X: playerGrid.X + dx, Y: playerGrid.Y + dy}</span></span>
+<span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :                         c := plane.Coord[consts.Tile]{X: playerGrid.X + dx, Y: playerGrid.Y + dy}</span></span>
 <span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">           1 :                         dirLabel := query.T(world, activity.GetDirectionLabel(playerGrid, &amp;gc.GridElement{Coord: c}))</span></span>
 <span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">           1 :                         if storage, ok := interactableAt(world, c, gc.InteractionStorage); ok {</span></span>
 <span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">           1 :                                 actions = append(actions, InteractionAction{</span></span>

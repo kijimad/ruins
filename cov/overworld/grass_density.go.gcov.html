@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -64,26 +64,28 @@
 <span id="L2"><span class="lineNum">       2</span>              : </span>
 <span id="L3"><span class="lineNum">       3</span>              : import (</span>
 <span id="L4"><span class="lineNum">       4</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
-<span id="L5"><span class="lineNum">       5</span>              : )</span>
-<span id="L6"><span class="lineNum">       6</span>              : </span>
-<span id="L7"><span class="lineNum">       7</span>              : // 草の茂みの濃淡を決める定数</span>
-<span id="L8"><span class="lineNum">       8</span>              : const (</span>
-<span id="L9"><span class="lineNum">       9</span>              :         // grassPatchCell は茂みの大きさを決める格子の間隔。ノイズの値をこの間隔の格子点に置き、間を補間する</span>
-<span id="L10"><span class="lineNum">      10</span>              :         grassPatchCell consts.Tile = 8</span>
-<span id="L11"><span class="lineNum">      11</span>              :         // grassNoiseChannel は茂みのノイズを他の抽選と無相関にするハッシュチャネル</span>
-<span id="L12"><span class="lineNum">      12</span>              :         grassNoiseChannel uint64 = 0x67726173735f6e7a // &quot;grass_nz&quot;</span>
-<span id="L13"><span class="lineNum">      13</span>              : )</span>
-<span id="L14"><span class="lineNum">      14</span>              : </span>
-<span id="L15"><span class="lineNum">      15</span>              : // grassPatchFactor は絶対タイル座標 p の草の密度倍率を返す。値ノイズ n の 3n² で、平均はおよそ0.9</span>
-<span id="L16"><span class="lineNum">      16</span>              : func grassPatchFactor(seed uint64, p consts.Coord[consts.Tile]) float64 {</span>
-<span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">           1 :         n := valueNoise(seed, p, grassPatchCell)</span></span>
-<span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">           1 :         return 3 * n * n</span></span>
-<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L20"><span class="lineNum">      20</span>              : </span>
-<span id="L21"><span class="lineNum">      21</span>              : // placesGrass は絶対タイル座標 p に草を置くかを、密度 density と茂みの倍率から決める</span>
-<span id="L22"><span class="lineNum">      22</span>              : func placesGrass(seed uint64, density float64, p consts.Coord[consts.Tile]) bool {</span>
-<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :         return consts.HashRoll(consts.Mix2D(seed, p.X, p.Y)).Float64() &lt; density*grassPatchFactor(seed^grassNoiseChannel, p)</span></span>
-<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L5"><span class="lineNum">       5</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/plane&quot;</span>
+<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/random&quot;</span>
+<span id="L7"><span class="lineNum">       7</span>              : )</span>
+<span id="L8"><span class="lineNum">       8</span>              : </span>
+<span id="L9"><span class="lineNum">       9</span>              : // 草の茂みの濃淡を決める定数</span>
+<span id="L10"><span class="lineNum">      10</span>              : const (</span>
+<span id="L11"><span class="lineNum">      11</span>              :         // grassPatchCell は茂みの大きさを決める格子の間隔。ノイズの値をこの間隔の格子点に置き、間を補間する</span>
+<span id="L12"><span class="lineNum">      12</span>              :         grassPatchCell consts.Tile = 8</span>
+<span id="L13"><span class="lineNum">      13</span>              :         // grassNoiseChannel は茂みのノイズを他の抽選と無相関にするハッシュチャネル</span>
+<span id="L14"><span class="lineNum">      14</span>              :         grassNoiseChannel uint64 = 0x67726173735f6e7a // &quot;grass_nz&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>              : )</span>
+<span id="L16"><span class="lineNum">      16</span>              : </span>
+<span id="L17"><span class="lineNum">      17</span>              : // grassPatchFactor は絶対タイル座標 p の草の密度倍率を返す。値ノイズ n の 3n² で、平均はおよそ0.9</span>
+<span id="L18"><span class="lineNum">      18</span>              : func grassPatchFactor(seed uint64, p plane.Coord[consts.Tile]) float64 {</span>
+<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 :         n := plane.ValueNoise(seed, p, grassPatchCell)</span></span>
+<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :         return 3 * n * n</span></span>
+<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L22"><span class="lineNum">      22</span>              : </span>
+<span id="L23"><span class="lineNum">      23</span>              : // placesGrass は絶対タイル座標 p に草を置くかを、密度 density と茂みの倍率から決める</span>
+<span id="L24"><span class="lineNum">      24</span>              : func placesGrass(seed uint64, density float64, p plane.Coord[consts.Tile]) bool {</span>
+<span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 :         return random.HashRoll(random.Mix2D(seed, p.X, p.Y)).Float64() &lt; density*grassPatchFactor(seed^grassNoiseChannel, p)</span></span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>
             </tr>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -65,7 +65,7 @@
 <span id="L3"><span class="lineNum">       3</span>              : import (</span>
 <span id="L4"><span class="lineNum">       4</span>              :         &quot;image/color&quot;</span>
 <span id="L5"><span class="lineNum">       5</span>              : </span>
-<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
+<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/plane&quot;</span>
 <span id="L7"><span class="lineNum">       7</span>              : )</span>
 <span id="L8"><span class="lineNum">       8</span>              : </span>
 <span id="L9"><span class="lineNum">       9</span>              : // VisualEffect はビジュアルエフェクトのインターフェース</span>
@@ -121,7 +121,7 @@
 <span id="L59"><span class="lineNum">      59</span>              :         // DamageText ではエンティティ基準のワールドピクセルオフセット、カメラ変換を通る。</span>
 <span id="L60"><span class="lineNum">      60</span>              :         // SplashText では画面直描きのスクリーン位置。両者で意味が違うので Coord[float64] のまま置く。</span>
 <span id="L61"><span class="lineNum">      61</span>              :         // 単位型を付けるにはエフェクト種別ごとに Offset を分ける設計変更が要る。</span>
-<span id="L62"><span class="lineNum">      62</span>              :         Offset consts.Coord[float64]</span>
+<span id="L62"><span class="lineNum">      62</span>              :         Offset plane.Coord[float64]</span>
 <span id="L63"><span class="lineNum">      63</span>              :         Text   string     // 表示テキスト</span>
 <span id="L64"><span class="lineNum">      64</span>              :         Color  color.RGBA // 表示色</span>
 <span id="L65"><span class="lineNum">      65</span>              : }</span>

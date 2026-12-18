@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -65,8 +65,8 @@
 <span id="L3"><span class="lineNum">       3</span>              : import (</span>
 <span id="L4"><span class="lineNum">       4</span>              :         &quot;fmt&quot;</span>
 <span id="L5"><span class="lineNum">       5</span>              : </span>
-<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/i18n&quot;</span>
-<span id="L7"><span class="lineNum">       7</span>              :         gs &quot;github.com/kijimaD/ruins/internal/systems&quot;</span>
+<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/dungeon&quot;</span>
+<span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/i18n&quot;</span>
 <span id="L8"><span class="lineNum">       8</span>              : </span>
 <span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/hajimehoshi/ebiten/v2&quot;</span>
 <span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/activity&quot;</span>
@@ -333,7 +333,7 @@
 <span id="L271"><span class="lineNum">     271</span>              :                 }}, nil</span>
 <span id="L272"><span class="lineNum">     272</span>              :         case gc.WarpDescend:</span>
 <span id="L273"><span class="lineNum">     273</span>              :                 // 共存方式の下り。同一 State 内で swapTo する。現階は退避され再訪で復元できる</span>
-<span id="L274"><span class="lineNum">     274</span> <span class="tlaUNC">           0 :                 if err := st.descend(world); err != nil {</span></span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaUNC">           0 :                 if err := dungeon.Descend(world); err != nil {</span></span>
 <span id="L275"><span class="lineNum">     275</span> <span class="tlaUNC">           0 :                         return es.Transition[w.World]{}, err</span></span>
 <span id="L276"><span class="lineNum">     276</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L277"><span class="lineNum">     277</span> <span class="tlaUNC">           0 :                 return st.completeSwap(world)</span></span>
@@ -341,7 +341,7 @@
 <span id="L279"><span class="lineNum">     279</span>              :                 // 上り階段に結線があればそこへ移動する。浅い階でも遺跡→地上でも同一機構。</span>
 <span id="L280"><span class="lineNum">     280</span>              :                 // 全ダンジョンはオーバーワールド入口から入り、生成時に戻り先が結線される。よって</span>
 <span id="L281"><span class="lineNum">     281</span>              :                 // handled=false は結線焼き込みの取りこぼし＝バグであり、黙って握り潰さず error で落とす</span>
-<span id="L282"><span class="lineNum">     282</span> <span class="tlaUNC">           0 :                 handled, err := st.ascend(world)</span></span>
+<span id="L282"><span class="lineNum">     282</span> <span class="tlaUNC">           0 :                 handled, err := dungeon.Ascend(world)</span></span>
 <span id="L283"><span class="lineNum">     283</span> <span class="tlaUNC">           0 :                 if err != nil {</span></span>
 <span id="L284"><span class="lineNum">     284</span> <span class="tlaUNC">           0 :                         return es.Transition[w.World]{}, err</span></span>
 <span id="L285"><span class="lineNum">     285</span> <span class="tlaUNC">           0 :                 }</span></span>
@@ -358,12 +358,12 @@
 <span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">           1 :                                 return es.Transition[w.World]{}, fmt.Errorf(&quot;unknown planner name: %s&quot;, p.PlannerName)</span></span>
 <span id="L297"><span class="lineNum">     297</span> <span class="tlaGNC">           1 :                         }</span></span>
 <span id="L298"><span class="lineNum">     298</span>              :                         // デバッグはプランナーを変えて見た目を試す用途なので、選ぶたびに作り直す</span>
-<span id="L299"><span class="lineNum">     299</span> <span class="tlaGNC">           1 :                         if err := st.enterDebugPlannerFloor(world, p.DefinitionName, builderType); err != nil {</span></span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaGNC">           1 :                         if err := dungeon.Rebuild(world, p.DefinitionName, builderType); err != nil {</span></span>
 <span id="L300"><span class="lineNum">     300</span> <span class="tlaUNC">           0 :                                 return es.Transition[w.World]{}, err</span></span>
 <span id="L301"><span class="lineNum">     301</span> <span class="tlaUNC">           0 :                         }</span></span>
 <span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 :                         return st.completeSwap(world)</span></span>
 <span id="L303"><span class="lineNum">     303</span>              :                 }</span>
-<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :                 if err := st.enterDungeon(world, p.DefinitionName); err != nil {</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :                 if err := dungeon.Enter(world, p.DefinitionName); err != nil {</span></span>
 <span id="L305"><span class="lineNum">     305</span> <span class="tlaUNC">           0 :                         return es.Transition[w.World]{}, err</span></span>
 <span id="L306"><span class="lineNum">     306</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 :                 return st.completeSwap(world)</span></span>
@@ -380,8 +380,8 @@
 <span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">           1 :                 if err := st.driver.JumpToDistrict(world, p.DistrictID); err != nil {</span></span>
 <span id="L319"><span class="lineNum">     319</span> <span class="tlaUNC">           0 :                         return es.Transition[w.World]{}, err</span></span>
 <span id="L320"><span class="lineNum">     320</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L321"><span class="lineNum">     321</span>              :                 // 帯を進めるとプレイヤーが動くので、カメラを合わせ直す</span>
-<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">           1 :                 if err := (&amp;gs.CameraSystem{}).Update(world); err != nil {</span></span>
+<span id="L321"><span class="lineNum">     321</span>              :                 // 帯を進めるとプレイヤーが動くので、視界とカメラを合わせ直す</span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">           1 :                 if err := world.Schedule.Run(world, w.PassRefocus); err != nil {</span></span>
 <span id="L323"><span class="lineNum">     323</span> <span class="tlaUNC">           0 :                         return es.Transition[w.World]{}, err</span></span>
 <span id="L324"><span class="lineNum">     324</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 :                 return es.Transition[w.World]{Type: es.TransNone}, nil</span></span>

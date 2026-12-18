@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -68,8 +68,8 @@
 <span id="L6"><span class="lineNum">       6</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
 <span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
 <span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/dungeon&quot;</span>
-<span id="L9"><span class="lineNum">       9</span>              :         es &quot;github.com/kijimaD/ruins/internal/engine/states&quot;</span>
-<span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/geometry&quot;</span>
+<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/plane&quot;</span>
+<span id="L10"><span class="lineNum">      10</span>              :         es &quot;github.com/kijimaD/ruins/internal/engine/states&quot;</span>
 <span id="L11"><span class="lineNum">      11</span>              :         mapplanner &quot;github.com/kijimaD/ruins/internal/mapplanner&quot;</span>
 <span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/messagedata&quot;</span>
 <span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/kijimaD/ruins/internal/raw&quot;</span>
@@ -223,7 +223,7 @@
 <span id="L161"><span class="lineNum">     161</span>              :         }...)</span>
 <span id="L162"><span class="lineNum">     162</span>              : </span>
 <span id="L163"><span class="lineNum">     163</span>              :         // 絵を使わない間取りごとにデバッグ遺跡へ入る選択肢を平坦に追加する。マップ生成の見た目を試す用途。</span>
-<span id="L164"><span class="lineNum">     164</span>              :         // TransReplace ではなく TransPop でゲームへ戻し、DungeonState.Update が enterDungeonWith を指定プランナーで通す</span>
+<span id="L164"><span class="lineNum">     164</span>              :         // TransReplace ではなく TransPop でゲームへ戻し、DungeonState.Update が dungeon.Rebuild を指定プランナーで通す</span>
 <span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :         for _, pt := range mapplanner.ProceduralPlannerTypes(world.Resources.RawMaster) {</span></span>
 <span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :                 choices = append(choices, Choice{Label: &quot;Generate debug dungeon &quot; + pt.Name, Run: popAfter(func(world w.World) error {</span></span>
 <span id="L167"><span class="lineNum">     167</span> <span class="tlaUNC">           0 :                         return lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, pt.Name))</span></span>
@@ -435,7 +435,7 @@
 <span id="L373"><span class="lineNum">     373</span> <span class="tlaUNC">           0 :         if err != nil {</span></span>
 <span id="L374"><span class="lineNum">     374</span> <span class="tlaUNC">           0 :                 return err</span></span>
 <span id="L375"><span class="lineNum">     375</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L376"><span class="lineNum">     376</span> <span class="tlaUNC">           0 :         _, err = lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: playerGrid.X + 8, Y: playerGrid.Y}, name)</span></span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaUNC">           0 :         _, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: playerGrid.X + 8, Y: playerGrid.Y}, name)</span></span>
 <span id="L377"><span class="lineNum">     377</span> <span class="tlaUNC">           0 :         return err</span></span>
 <span id="L378"><span class="lineNum">     378</span>              : }</span>
 <span id="L379"><span class="lineNum">     379</span>              : </span>
@@ -453,7 +453,7 @@
 <span id="L391"><span class="lineNum">     391</span> <span class="tlaGNC">           1 :         q := query.ActiveFilter3[gc.FactionEnemy, gc.GridElement, gc.HP](world).Query()</span></span>
 <span id="L392"><span class="lineNum">     392</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
 <span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">           1 :                 p := world.Components.GridElement.Get(q.Entity()).Coord</span></span>
-<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">           1 :                 if max(geometry.Abs(p.X-center.X), geometry.Abs(p.Y-center.Y)) &lt;= debugKillNearbyEnemiesRange {</span></span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">           1 :                 if max(plane.Abs(p.X-center.X), plane.Abs(p.Y-center.Y)) &lt;= debugKillNearbyEnemiesRange {</span></span>
 <span id="L395"><span class="lineNum">     395</span> <span class="tlaGNC">           1 :                         targets = append(targets, q.Entity())</span></span>
 <span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L397"><span class="lineNum">     397</span>              :         }</span>

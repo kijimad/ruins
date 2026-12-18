@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -77,7 +77,7 @@
 <span id="L15"><span class="lineNum">      15</span>              :         &quot;unicode/utf8&quot;</span>
 <span id="L16"><span class="lineNum">      16</span>              : </span>
 <span id="L17"><span class="lineNum">      17</span>              :         &quot;github.com/kijimaD/ruins/assets&quot;</span>
-<span id="L18"><span class="lineNum">      18</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
+<span id="L18"><span class="lineNum">      18</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/random&quot;</span>
 <span id="L19"><span class="lineNum">      19</span>              :         &quot;github.com/pelletier/go-toml/v2&quot;</span>
 <span id="L20"><span class="lineNum">      20</span>              : )</span>
 <span id="L21"><span class="lineNum">      21</span>              : </span>
@@ -598,7 +598,7 @@
 <span id="L536"><span class="lineNum">     536</span>              :                         }</span>
 <span id="L537"><span class="lineNum">     537</span>              :                 }</span>
 <span id="L538"><span class="lineNum">     538</span>              :         }</span>
-<span id="L539"><span class="lineNum">     539</span> <span class="tlaGNC">           2 :         i, ok := consts.Pick(rand.New(rand.NewPCG(seed, mixSeed(seed, 0))), choices, func(c roomChoice) float64 { return float64(c.chunk.Weight) })</span></span>
+<span id="L539"><span class="lineNum">     539</span> <span class="tlaGNC">           2 :         i, ok := random.Pick(rand.New(rand.NewPCG(seed, mixSeed(seed, 0))), choices, func(c roomChoice) float64 { return float64(c.chunk.Weight) })</span></span>
 <span id="L540"><span class="lineNum">     540</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
 <span id="L541"><span class="lineNum">     541</span> <span class="tlaGNC">           1 :                 return nil, nil, fmt.Errorf(&quot;facility '%s' room %v: %w&quot;, facility, edges, errNoChunkCandidate)</span></span>
 <span id="L542"><span class="lineNum">     542</span> <span class="tlaGNC">           1 :         }</span></span>
@@ -801,7 +801,7 @@
 <span id="L739"><span class="lineNum">     739</span>              : </span>
 <span id="L740"><span class="lineNum">     740</span>              : // selectChunkByWeightFromList はChunkTemplateのリストから重み付きランダム選択する</span>
 <span id="L741"><span class="lineNum">     741</span>              : func (l *TemplateLoader) selectChunkByWeightFromList(candidates []*ChunkTemplate, rng *rand.Rand) (*ChunkTemplate, error) {</span>
-<span id="L742"><span class="lineNum">     742</span> <span class="tlaGNC">           2 :         i, ok := consts.Pick(rng, candidates, func(c *ChunkTemplate) float64 { return float64(c.Weight) })</span></span>
+<span id="L742"><span class="lineNum">     742</span> <span class="tlaGNC">           2 :         i, ok := random.Pick(rng, candidates, func(c *ChunkTemplate) float64 { return float64(c.Weight) })</span></span>
 <span id="L743"><span class="lineNum">     743</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
 <span id="L744"><span class="lineNum">     744</span> <span class="tlaGNC">           1 :                 return nil, errNoChunkCandidate</span></span>
 <span id="L745"><span class="lineNum">     745</span> <span class="tlaGNC">           1 :         }</span></span>
@@ -926,7 +926,7 @@
 <span id="L864"><span class="lineNum">     864</span> <span class="tlaGNC">           1 :                         if !ok {</span></span>
 <span id="L865"><span class="lineNum">     865</span> <span class="tlaGNC">           1 :                                 continue</span></span>
 <span id="L866"><span class="lineNum">     866</span>              :                         }</span>
-<span id="L867"><span class="lineNum">     867</span> <span class="tlaGNC">           2 :                         i, ok := consts.Pick(rng, entry.Chunks, func(c WeightedChunkRef) float64 { return float64(c.Weight) })</span></span>
+<span id="L867"><span class="lineNum">     867</span> <span class="tlaGNC">           2 :                         i, ok := random.Pick(rng, entry.Chunks, func(c WeightedChunkRef) float64 { return float64(c.Weight) })</span></span>
 <span id="L868"><span class="lineNum">     868</span> <span class="tlaGNC">           1 :                         if !ok {</span></span>
 <span id="L869"><span class="lineNum">     869</span> <span class="tlaUNC">           0 :                                 return fmt.Errorf(&quot;chunk '%s' nested %q: %w&quot;, t.Name, ch, errNoChunkCandidate)</span></span>
 <span id="L870"><span class="lineNum">     870</span> <span class="tlaUNC">           0 :                         }</span></span>

@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryHi">95.8&nbsp;%</td>
-            <td class="headerCovTableEntry">167</td>
+            <td class="headerCovTableEntryHi">94.7&nbsp;%</td>
+            <td class="headerCovTableEntry">169</td>
             <td class="headerCovTableEntry">160</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -65,310 +65,316 @@
 <span id="L3"><span class="lineNum">       3</span>              : import (</span>
 <span id="L4"><span class="lineNum">       4</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
 <span id="L5"><span class="lineNum">       5</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
-<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/gamelog&quot;</span>
-<span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/i18n&quot;</span>
-<span id="L8"><span class="lineNum">       8</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
-<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
-<span id="L10"><span class="lineNum">      10</span>              : )</span>
-<span id="L11"><span class="lineNum">      11</span>              : </span>
-<span id="L12"><span class="lineNum">      12</span>              : // GetSingleton はシングルトンエンティティからコンポーネントを取得する。未初期化の場合はnilを返す</span>
-<span id="L13"><span class="lineNum">      13</span>              : func GetSingleton[T any](world w.World, comp *ecs.Map[T]) *T {</span>
-<span id="L14"><span class="lineNum">      14</span> <span class="tlaGNC">           1 :         if !comp.Has(world.Resources.SingletonEntity) {</span></span>
-<span id="L15"><span class="lineNum">      15</span> <span class="tlaGNC">           1 :                 return nil</span></span>
-<span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">           1 :         return comp.Get(world.Resources.SingletonEntity)</span></span>
-<span id="L18"><span class="lineNum">      18</span>              : }</span>
-<span id="L19"><span class="lineNum">      19</span>              : </span>
-<span id="L20"><span class="lineNum">      20</span>              : // GetTurnState はシングルトンエンティティからターン状態を取得する</span>
-<span id="L21"><span class="lineNum">      21</span>              : func GetTurnState(world w.World) *gc.TurnState {</span>
-<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.TurnState](world, world.Components.TurnState)</span></span>
-<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L24"><span class="lineNum">      24</span>              : </span>
-<span id="L25"><span class="lineNum">      25</span>              : // GetDungeon はシングルトンエンティティからDungeonを取得する</span>
-<span id="L26"><span class="lineNum">      26</span>              : // ダンジョン未開始の場合はnilを返す</span>
-<span id="L27"><span class="lineNum">      27</span>              : func GetDungeon(world w.World) *gc.Dungeon {</span>
-<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.Dungeon](world, world.Components.Dungeon)</span></span>
-<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L30"><span class="lineNum">      30</span>              : </span>
-<span id="L31"><span class="lineNum">      31</span>              : // GetHandSelection はシングルトンから選択中の手持ち欄を取得する</span>
-<span id="L32"><span class="lineNum">      32</span>              : func GetHandSelection(world w.World) *gc.HandSelection {</span>
-<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.HandSelection](world, world.Components.HandSelection)</span></span>
-<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L35"><span class="lineNum">      35</span>              : </span>
-<span id="L36"><span class="lineNum">      36</span>              : // GetGameTime はシングルトンからゲーム内時間を取得する</span>
-<span id="L37"><span class="lineNum">      37</span>              : func GetGameTime(world w.World) *gc.GameTime {</span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.GameTime](world, world.Components.GameTime)</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L40"><span class="lineNum">      40</span>              : </span>
-<span id="L41"><span class="lineNum">      41</span>              : // GetPlayTime はシングルトンからプレイ実時間の計測状態を取得する。プレイ時間は pt.Elapsed() で読む</span>
-<span id="L42"><span class="lineNum">      42</span>              : func GetPlayTime(world w.World) *gc.PlayTime {</span>
-<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.PlayTime](world, world.Components.PlayTime)</span></span>
-<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L45"><span class="lineNum">      45</span>              : </span>
-<span id="L46"><span class="lineNum">      46</span>              : // GetVisionState はシングルトンから視界計算の一時状態を取得する</span>
-<span id="L47"><span class="lineNum">      47</span>              : func GetVisionState(world w.World) *gc.VisionState {</span>
-<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.VisionState](world, world.Components.VisionState)</span></span>
-<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L50"><span class="lineNum">      50</span>              : </span>
-<span id="L51"><span class="lineNum">      51</span>              : // GetUserSettings はシングルトンからグローバル設定を取得する</span>
-<span id="L52"><span class="lineNum">      52</span>              : func GetUserSettings(world w.World) *gc.UserSettings {</span>
-<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.UserSettings](world, world.Components.UserSettings)</span></span>
-<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L55"><span class="lineNum">      55</span>              : </span>
-<span id="L56"><span class="lineNum">      56</span>              : // GetRunStats はシングルトンから run 統計を取得する</span>
-<span id="L57"><span class="lineNum">      57</span>              : func GetRunStats(world w.World) *gc.RunStats {</span>
-<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.RunStats](world, world.Components.RunStats)</span></span>
-<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L60"><span class="lineNum">      60</span>              : </span>
-<span id="L61"><span class="lineNum">      61</span>              : // T は現在の設定言語での msgid の訳を返す。現在言語は UserSettings、マスタは Resources.I18N から引く。</span>
-<span id="L62"><span class="lineNum">      62</span>              : // args を渡すと訳を書式として整形する。&quot;%s攻撃力&quot; のようにデータ値を差し込む訳に使う。</span>
-<span id="L63"><span class="lineNum">      63</span>              : func T(world w.World, msgid i18n.Msgid, args ...any) string {</span>
-<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :         var lang string</span></span>
-<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :         if s := GetUserSettings(world); s != nil {</span></span>
-<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :                 lang = s.Language</span></span>
-<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :         return world.Resources.I18N.Translate(lang, msgid, args...)</span></span>
-<span id="L69"><span class="lineNum">      69</span>              : }</span>
-<span id="L70"><span class="lineNum">      70</span>              : </span>
-<span id="L71"><span class="lineNum">      71</span>              : // Translator は msgid を現在の設定言語へ訳す関数を返す。差し込む値を持たない基盤の文言に使う</span>
-<span id="L72"><span class="lineNum">      72</span>              : func Translator(world w.World) func(msgid string) string {</span>
-<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           2 :         return func(msgid string) string { return T(world, i18n.Msgid(msgid)) }</span></span>
-<span id="L74"><span class="lineNum">      74</span>              : }</span>
-<span id="L75"><span class="lineNum">      75</span>              : </span>
-<span id="L76"><span class="lineNum">      76</span>              : // stageFieldEntity は key に束縛された StageField エンティティを返す。</span>
-<span id="L77"><span class="lineNum">      77</span>              : // クエリ反復は途中 return するとワールドロックが残るため、最後まで回してから返す。</span>
-<span id="L78"><span class="lineNum">      78</span>              : func stageFieldEntity(world w.World, key gc.StageKey) (ecs.Entity, bool) {</span>
-<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :         var found ecs.Entity</span></span>
-<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 :         ok := false</span></span>
-<span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :         q := ecs.NewFilter2[gc.StageField, gc.StageBound](world.ECS).Query()</span></span>
-<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
-<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">           1 :                 if !ok &amp;&amp; world.Components.StageBound.Get(q.Entity()).Key == key {</span></span>
-<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :                         found = q.Entity()</span></span>
-<span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">           1 :                         ok = true</span></span>
-<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L87"><span class="lineNum">      87</span>              :         }</span>
-<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">           1 :         return found, ok</span></span>
-<span id="L89"><span class="lineNum">      89</span>              : }</span>
-<span id="L90"><span class="lineNum">      90</span>              : </span>
-<span id="L91"><span class="lineNum">      91</span>              : // currentStageEntity は現ステージ CurrentStage のStageField エンティティを返す。</span>
-<span id="L92"><span class="lineNum">      92</span>              : func currentStageEntity(world w.World) (ecs.Entity, bool) {</span>
-<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">           1 :         return stageFieldEntity(world, GetDungeon(world).CurrentStage)</span></span>
-<span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L95"><span class="lineNum">      95</span>              : </span>
-<span id="L96"><span class="lineNum">      96</span>              : // ensureStageFieldEntity は key に束縛された StageField エンティティを確保して返す。</span>
-<span id="L97"><span class="lineNum">      97</span>              : // 無ければ生成する。返り値は必ず生存エンティティなので、呼び出し側は Has/Get を安全に使える。</span>
-<span id="L98"><span class="lineNum">      98</span>              : func ensureStageFieldEntity(world w.World, key gc.StageKey) ecs.Entity {</span>
-<span id="L99"><span class="lineNum">      99</span> <span class="tlaGNC">           1 :         if e, ok := stageFieldEntity(world, key); ok {</span></span>
-<span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">           1 :                 return e</span></span>
-<span id="L101"><span class="lineNum">     101</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L102"><span class="lineNum">     102</span> <span class="tlaGNC">           1 :         e := world.ECS.NewEntity()</span></span>
-<span id="L103"><span class="lineNum">     103</span> <span class="tlaGNC">           1 :         world.Components.StageBound.Add(e, &amp;gc.StageBound{Key: key})</span></span>
-<span id="L104"><span class="lineNum">     104</span> <span class="tlaGNC">           1 :         world.Components.StageField.Add(e, gc.NewStageField())</span></span>
-<span id="L105"><span class="lineNum">     105</span> <span class="tlaGNC">           1 :         return e</span></span>
-<span id="L106"><span class="lineNum">     106</span>              : }</span>
-<span id="L107"><span class="lineNum">     107</span>              : </span>
-<span id="L108"><span class="lineNum">     108</span>              : // EnsureStageField は key に束縛された StageField を確保して返す。無ければ生成する。</span>
-<span id="L109"><span class="lineNum">     109</span>              : // ステージ生成時に呼び、そのステージのフィールド寸法などを書き込む。</span>
-<span id="L110"><span class="lineNum">     110</span>              : // StageBound を直接付けるため、生成物を束縛する stage.Bind の対象からは外れる。</span>
-<span id="L111"><span class="lineNum">     111</span>              : func EnsureStageField(world w.World, key gc.StageKey) *gc.StageField {</span>
-<span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">           1 :         return world.Components.StageField.Get(ensureStageFieldEntity(world, key))</span></span>
-<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L114"><span class="lineNum">     114</span>              : </span>
-<span id="L115"><span class="lineNum">     115</span>              : // GetCurrentStageField は現ステージの StageField を返す。未生成なら nil。</span>
-<span id="L116"><span class="lineNum">     116</span>              : func GetCurrentStageField(world w.World) *gc.StageField {</span>
-<span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">           1 :         e, ok := currentStageEntity(world)</span></span>
-<span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
-<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :                 return nil</span></span>
-<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :         return world.Components.StageField.Get(e)</span></span>
-<span id="L122"><span class="lineNum">     122</span>              : }</span>
-<span id="L123"><span class="lineNum">     123</span>              : </span>
-<span id="L124"><span class="lineNum">     124</span>              : // GetSeamlessBand は現ステージが持つ帯の永続状態を返す。持たなければ nil。</span>
-<span id="L125"><span class="lineNum">     125</span>              : // nil はオーバーワールドでないことを意味する。</span>
-<span id="L126"><span class="lineNum">     126</span>              : func GetSeamlessBand(world w.World) *gc.SeamlessBand {</span>
-<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">           1 :         e, ok := currentStageEntity(world)</span></span>
-<span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">           1 :         if !ok || !world.Components.SeamlessBand.Has(e) {</span></span>
-<span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">           1 :                 return nil</span></span>
-<span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :         return world.Components.SeamlessBand.Get(e)</span></span>
-<span id="L132"><span class="lineNum">     132</span>              : }</span>
-<span id="L133"><span class="lineNum">     133</span>              : </span>
-<span id="L134"><span class="lineNum">     134</span>              : // EnsureSeamlessBand は現ステージの StageField エンティティに帯の永続状態を確保して返す。</span>
-<span id="L135"><span class="lineNum">     135</span>              : // オーバーワールドを現ステージに確定してから呼ぶ。以後この帯データの有無が</span>
-<span id="L136"><span class="lineNum">     136</span>              : // オーバーワールド判定を兼ねる。</span>
-<span id="L137"><span class="lineNum">     137</span>              : func EnsureSeamlessBand(world w.World) *gc.SeamlessBand {</span>
-<span id="L138"><span class="lineNum">     138</span> <span class="tlaGNC">           1 :         e := ensureStageFieldEntity(world, GetDungeon(world).CurrentStage)</span></span>
-<span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">           1 :         if !world.Components.SeamlessBand.Has(e) {</span></span>
-<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           1 :                 world.Components.SeamlessBand.Add(e, &amp;gc.SeamlessBand{})</span></span>
-<span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 :         return world.Components.SeamlessBand.Get(e)</span></span>
-<span id="L143"><span class="lineNum">     143</span>              : }</span>
-<span id="L144"><span class="lineNum">     144</span>              : </span>
-<span id="L145"><span class="lineNum">     145</span>              : // IsOnOverworld は現在地がオーバーワールドかを返す。オーバーワールド固有の振る舞い</span>
-<span id="L146"><span class="lineNum">     146</span>              : // すなわち帯シフトの gate に使い、場所判定をこの1関数へ集約する。</span>
-<span id="L147"><span class="lineNum">     147</span>              : //</span>
-<span id="L148"><span class="lineNum">     148</span>              : // 種別・深度・名前で判定せず、現ステージの StageField エンティティが帯データ SeamlessBand を持つかで判定する。</span>
-<span id="L149"><span class="lineNum">     149</span>              : // オーバーワールドもダンジョン階も同じ「ステージ」で、違いは保有データだけという設計に従う。</span>
-<span id="L150"><span class="lineNum">     150</span>              : // 帯データは遺跡進入で退避され現ステージから外れるため、遺跡内へ効果が漏れない。</span>
-<span id="L151"><span class="lineNum">     151</span>              : func IsOnOverworld(world w.World) bool {</span>
-<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">           1 :         e, ok := currentStageEntity(world)</span></span>
-<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">           1 :         return ok &amp;&amp; world.Components.SeamlessBand.Has(e)</span></span>
-<span id="L154"><span class="lineNum">     154</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L155"><span class="lineNum">     155</span>              : </span>
-<span id="L156"><span class="lineNum">     156</span>              : // GetGameLog はシングルトンエンティティからGameLogストアを取得する</span>
-<span id="L157"><span class="lineNum">     157</span>              : func GetGameLog(world w.World) *gamelog.SafeSlice {</span>
-<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           1 :         gl := GetSingleton[gc.GameLog](world, world.Components.GameLog)</span></span>
-<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">           1 :         if gl == nil {</span></span>
-<span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">           1 :                 return nil</span></span>
-<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">           1 :         return gl.Store</span></span>
-<span id="L163"><span class="lineNum">     163</span>              : }</span>
-<span id="L164"><span class="lineNum">     164</span>              : </span>
-<span id="L165"><span class="lineNum">     165</span>              : // SetDungeon はシングルトンエンティティにDungeonを設定する。</span>
-<span id="L166"><span class="lineNum">     166</span>              : // nilを渡すとダンジョン未開始として扱い、コンポーネントを取り除く</span>
-<span id="L167"><span class="lineNum">     167</span>              : func SetDungeon(world w.World, dungeon *gc.Dungeon) {</span>
-<span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">           1 :         entity := world.Resources.SingletonEntity</span></span>
-<span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">           1 :         comp := world.Components.Dungeon</span></span>
-<span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">           1 :         if dungeon == nil {</span></span>
-<span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">           1 :                 if comp.Has(entity) {</span></span>
-<span id="L172"><span class="lineNum">     172</span> <span class="tlaGNC">           1 :                         comp.Remove(entity)</span></span>
-<span id="L173"><span class="lineNum">     173</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">           1 :                 return</span></span>
-<span id="L175"><span class="lineNum">     175</span>              :         }</span>
-<span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :         if comp.Has(entity) {</span></span>
-<span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">           1 :                 comp.Set(entity, dungeon)</span></span>
-<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">           1 :         } else {</span></span>
-<span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">           1 :                 comp.Add(entity, dungeon)</span></span>
-<span id="L180"><span class="lineNum">     180</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L181"><span class="lineNum">     181</span>              : }</span>
-<span id="L182"><span class="lineNum">     182</span>              : </span>
-<span id="L183"><span class="lineNum">     183</span>              : // GetSpatialIndex はシングルトンから空間インデックスを取得する</span>
-<span id="L184"><span class="lineNum">     184</span>              : // 未構築の場合は構築する</span>
-<span id="L185"><span class="lineNum">     185</span>              : func GetSpatialIndex(world w.World) *gc.SpatialIndex {</span>
-<span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">           1 :         si := GetSingleton[gc.SpatialIndex](world, world.Components.SpatialIndex)</span></span>
-<span id="L187"><span class="lineNum">     187</span> <span class="tlaGNC">           1 :         if si == nil {</span></span>
-<span id="L188"><span class="lineNum">     188</span> <span class="tlaGNC">           1 :                 return nil</span></span>
-<span id="L189"><span class="lineNum">     189</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L190"><span class="lineNum">     190</span> <span class="tlaGNC">           1 :         if !si.Built {</span></span>
-<span id="L191"><span class="lineNum">     191</span> <span class="tlaGNC">           1 :                 buildSpatialIndex(world, si)</span></span>
-<span id="L192"><span class="lineNum">     192</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">           1 :         if si.MapWidth == 0 || si.MapHeight == 0 {</span></span>
+<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/plane&quot;</span>
+<span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/gamelog&quot;</span>
+<span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/i18n&quot;</span>
+<span id="L9"><span class="lineNum">       9</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
+<span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
+<span id="L11"><span class="lineNum">      11</span>              : )</span>
+<span id="L12"><span class="lineNum">      12</span>              : </span>
+<span id="L13"><span class="lineNum">      13</span>              : // GetSingleton はシングルトンエンティティからコンポーネントを取得する。未初期化の場合はnilを返す</span>
+<span id="L14"><span class="lineNum">      14</span>              : func GetSingleton[T any](world w.World, comp *ecs.Map[T]) *T {</span>
+<span id="L15"><span class="lineNum">      15</span> <span class="tlaGNC">           1 :         if !comp.Has(world.Resources.SingletonEntity) {</span></span>
+<span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">           1 :                 return nil</span></span>
+<span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">           1 :         return comp.Get(world.Resources.SingletonEntity)</span></span>
+<span id="L19"><span class="lineNum">      19</span>              : }</span>
+<span id="L20"><span class="lineNum">      20</span>              : </span>
+<span id="L21"><span class="lineNum">      21</span>              : // GetTurnState はシングルトンエンティティからターン状態を取得する</span>
+<span id="L22"><span class="lineNum">      22</span>              : func GetTurnState(world w.World) *gc.TurnState {</span>
+<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.TurnState](world, world.Components.TurnState)</span></span>
+<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L25"><span class="lineNum">      25</span>              : </span>
+<span id="L26"><span class="lineNum">      26</span>              : // GetDungeon はシングルトンエンティティからDungeonを取得する</span>
+<span id="L27"><span class="lineNum">      27</span>              : // ダンジョン未開始の場合はnilを返す</span>
+<span id="L28"><span class="lineNum">      28</span>              : func GetDungeon(world w.World) *gc.Dungeon {</span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.Dungeon](world, world.Components.Dungeon)</span></span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L31"><span class="lineNum">      31</span>              : </span>
+<span id="L32"><span class="lineNum">      32</span>              : // GetDungeonVisit はシングルトンから今入っている遺跡の訪れを取得する</span>
+<span id="L33"><span class="lineNum">      33</span>              : func GetDungeonVisit(world w.World) *gc.DungeonVisit {</span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaUNC">           0 :         return GetSingleton[gc.DungeonVisit](world, world.Components.DungeonVisit)</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L36"><span class="lineNum">      36</span>              : </span>
+<span id="L37"><span class="lineNum">      37</span>              : // GetHandSelection はシングルトンから選択中の手持ち欄を取得する</span>
+<span id="L38"><span class="lineNum">      38</span>              : func GetHandSelection(world w.World) *gc.HandSelection {</span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.HandSelection](world, world.Components.HandSelection)</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L41"><span class="lineNum">      41</span>              : </span>
+<span id="L42"><span class="lineNum">      42</span>              : // GetGameTime はシングルトンからゲーム内時間を取得する</span>
+<span id="L43"><span class="lineNum">      43</span>              : func GetGameTime(world w.World) *gc.GameTime {</span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.GameTime](world, world.Components.GameTime)</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L46"><span class="lineNum">      46</span>              : </span>
+<span id="L47"><span class="lineNum">      47</span>              : // GetPlayTime はシングルトンからプレイ実時間の計測状態を取得する。プレイ時間は pt.Elapsed() で読む</span>
+<span id="L48"><span class="lineNum">      48</span>              : func GetPlayTime(world w.World) *gc.PlayTime {</span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.PlayTime](world, world.Components.PlayTime)</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L51"><span class="lineNum">      51</span>              : </span>
+<span id="L52"><span class="lineNum">      52</span>              : // GetVisionState はシングルトンから視界計算の一時状態を取得する</span>
+<span id="L53"><span class="lineNum">      53</span>              : func GetVisionState(world w.World) *gc.VisionState {</span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.VisionState](world, world.Components.VisionState)</span></span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L56"><span class="lineNum">      56</span>              : </span>
+<span id="L57"><span class="lineNum">      57</span>              : // GetUserSettings はシングルトンからグローバル設定を取得する</span>
+<span id="L58"><span class="lineNum">      58</span>              : func GetUserSettings(world w.World) *gc.UserSettings {</span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.UserSettings](world, world.Components.UserSettings)</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L61"><span class="lineNum">      61</span>              : </span>
+<span id="L62"><span class="lineNum">      62</span>              : // GetRunStats はシングルトンから run 統計を取得する</span>
+<span id="L63"><span class="lineNum">      63</span>              : func GetRunStats(world w.World) *gc.RunStats {</span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :         return GetSingleton[gc.RunStats](world, world.Components.RunStats)</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L66"><span class="lineNum">      66</span>              : </span>
+<span id="L67"><span class="lineNum">      67</span>              : // T は現在の設定言語での msgid の訳を返す。現在言語は UserSettings、マスタは Resources.I18N から引く。</span>
+<span id="L68"><span class="lineNum">      68</span>              : // args を渡すと訳を書式として整形する。&quot;%s攻撃力&quot; のようにデータ値を差し込む訳に使う。</span>
+<span id="L69"><span class="lineNum">      69</span>              : func T(world w.World, msgid i18n.Msgid, args ...any) string {</span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :         var lang string</span></span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :         if s := GetUserSettings(world); s != nil {</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :                 lang = s.Language</span></span>
+<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :         return world.Resources.I18N.Translate(lang, msgid, args...)</span></span>
+<span id="L75"><span class="lineNum">      75</span>              : }</span>
+<span id="L76"><span class="lineNum">      76</span>              : </span>
+<span id="L77"><span class="lineNum">      77</span>              : // Translator は msgid を現在の設定言語へ訳す関数を返す。差し込む値を持たない基盤の文言に使う</span>
+<span id="L78"><span class="lineNum">      78</span>              : func Translator(world w.World) func(msgid string) string {</span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           2 :         return func(msgid string) string { return T(world, i18n.Msgid(msgid)) }</span></span>
+<span id="L80"><span class="lineNum">      80</span>              : }</span>
+<span id="L81"><span class="lineNum">      81</span>              : </span>
+<span id="L82"><span class="lineNum">      82</span>              : // stageFieldEntity は key に束縛された StageField エンティティを返す。</span>
+<span id="L83"><span class="lineNum">      83</span>              : // クエリ反復は途中 return するとワールドロックが残るため、最後まで回してから返す。</span>
+<span id="L84"><span class="lineNum">      84</span>              : func stageFieldEntity(world w.World, key gc.StageKey) (ecs.Entity, bool) {</span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">           1 :         var found ecs.Entity</span></span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">           1 :         ok := false</span></span>
+<span id="L87"><span class="lineNum">      87</span> <span class="tlaGNC">           1 :         q := ecs.NewFilter2[gc.StageField, gc.StageBound](world.ECS).Query()</span></span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
+<span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">           1 :                 if !ok &amp;&amp; world.Components.StageBound.Get(q.Entity()).Key == key {</span></span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">           1 :                         found = q.Entity()</span></span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">           1 :                         ok = true</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L93"><span class="lineNum">      93</span>              :         }</span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">           1 :         return found, ok</span></span>
+<span id="L95"><span class="lineNum">      95</span>              : }</span>
+<span id="L96"><span class="lineNum">      96</span>              : </span>
+<span id="L97"><span class="lineNum">      97</span>              : // currentStageEntity は現ステージ CurrentStage のStageField エンティティを返す。</span>
+<span id="L98"><span class="lineNum">      98</span>              : func currentStageEntity(world w.World) (ecs.Entity, bool) {</span>
+<span id="L99"><span class="lineNum">      99</span> <span class="tlaGNC">           1 :         return stageFieldEntity(world, GetDungeon(world).CurrentStage)</span></span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L101"><span class="lineNum">     101</span>              : </span>
+<span id="L102"><span class="lineNum">     102</span>              : // ensureStageFieldEntity は key に束縛された StageField エンティティを確保して返す。</span>
+<span id="L103"><span class="lineNum">     103</span>              : // 無ければ生成する。返り値は必ず生存エンティティなので、呼び出し側は Has/Get を安全に使える。</span>
+<span id="L104"><span class="lineNum">     104</span>              : func ensureStageFieldEntity(world w.World, key gc.StageKey) ecs.Entity {</span>
+<span id="L105"><span class="lineNum">     105</span> <span class="tlaGNC">           1 :         if e, ok := stageFieldEntity(world, key); ok {</span></span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaGNC">           1 :                 return e</span></span>
+<span id="L107"><span class="lineNum">     107</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L108"><span class="lineNum">     108</span> <span class="tlaGNC">           1 :         e := world.ECS.NewEntity()</span></span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">           1 :         world.Components.StageBound.Add(e, &amp;gc.StageBound{Key: key})</span></span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaGNC">           1 :         world.Components.StageField.Add(e, gc.NewStageField())</span></span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 :         return e</span></span>
+<span id="L112"><span class="lineNum">     112</span>              : }</span>
+<span id="L113"><span class="lineNum">     113</span>              : </span>
+<span id="L114"><span class="lineNum">     114</span>              : // EnsureStageField は key に束縛された StageField を確保して返す。無ければ生成する。</span>
+<span id="L115"><span class="lineNum">     115</span>              : // ステージ生成時に呼び、そのステージのフィールド寸法などを書き込む。</span>
+<span id="L116"><span class="lineNum">     116</span>              : // StageBound を直接付けるため、生成物を束縛する stage.Bind の対象からは外れる。</span>
+<span id="L117"><span class="lineNum">     117</span>              : func EnsureStageField(world w.World, key gc.StageKey) *gc.StageField {</span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">           1 :         return world.Components.StageField.Get(ensureStageFieldEntity(world, key))</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L120"><span class="lineNum">     120</span>              : </span>
+<span id="L121"><span class="lineNum">     121</span>              : // GetCurrentStageField は現ステージの StageField を返す。未生成なら nil。</span>
+<span id="L122"><span class="lineNum">     122</span>              : func GetCurrentStageField(world w.World) *gc.StageField {</span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">           1 :         e, ok := currentStageEntity(world)</span></span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           1 :                 return nil</span></span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">           1 :         return world.Components.StageField.Get(e)</span></span>
+<span id="L128"><span class="lineNum">     128</span>              : }</span>
+<span id="L129"><span class="lineNum">     129</span>              : </span>
+<span id="L130"><span class="lineNum">     130</span>              : // GetSeamlessBand は現ステージが持つ帯の永続状態を返す。持たなければ nil。</span>
+<span id="L131"><span class="lineNum">     131</span>              : // nil はオーバーワールドでないことを意味する。</span>
+<span id="L132"><span class="lineNum">     132</span>              : func GetSeamlessBand(world w.World) *gc.SeamlessBand {</span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">           1 :         e, ok := currentStageEntity(world)</span></span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">           1 :         if !ok || !world.Components.SeamlessBand.Has(e) {</span></span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">           1 :                 return nil</span></span>
+<span id="L136"><span class="lineNum">     136</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L137"><span class="lineNum">     137</span> <span class="tlaGNC">           1 :         return world.Components.SeamlessBand.Get(e)</span></span>
+<span id="L138"><span class="lineNum">     138</span>              : }</span>
+<span id="L139"><span class="lineNum">     139</span>              : </span>
+<span id="L140"><span class="lineNum">     140</span>              : // EnsureSeamlessBand は現ステージの StageField エンティティに帯の永続状態を確保して返す。</span>
+<span id="L141"><span class="lineNum">     141</span>              : // オーバーワールドを現ステージに確定してから呼ぶ。以後この帯データの有無が</span>
+<span id="L142"><span class="lineNum">     142</span>              : // オーバーワールド判定を兼ねる。</span>
+<span id="L143"><span class="lineNum">     143</span>              : func EnsureSeamlessBand(world w.World) *gc.SeamlessBand {</span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">           1 :         e := ensureStageFieldEntity(world, GetDungeon(world).CurrentStage)</span></span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 :         if !world.Components.SeamlessBand.Has(e) {</span></span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">           1 :                 world.Components.SeamlessBand.Add(e, &amp;gc.SeamlessBand{})</span></span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :         return world.Components.SeamlessBand.Get(e)</span></span>
+<span id="L149"><span class="lineNum">     149</span>              : }</span>
+<span id="L150"><span class="lineNum">     150</span>              : </span>
+<span id="L151"><span class="lineNum">     151</span>              : // IsOnOverworld は現在地がオーバーワールドかを返す。オーバーワールド固有の振る舞い</span>
+<span id="L152"><span class="lineNum">     152</span>              : // すなわち帯シフトの gate に使い、場所判定をこの1関数へ集約する。</span>
+<span id="L153"><span class="lineNum">     153</span>              : //</span>
+<span id="L154"><span class="lineNum">     154</span>              : // 種別・深度・名前で判定せず、現ステージの StageField エンティティが帯データ SeamlessBand を持つかで判定する。</span>
+<span id="L155"><span class="lineNum">     155</span>              : // オーバーワールドもダンジョン階も同じ「ステージ」で、違いは保有データだけという設計に従う。</span>
+<span id="L156"><span class="lineNum">     156</span>              : // 帯データは遺跡進入で退避され現ステージから外れるため、遺跡内へ効果が漏れない。</span>
+<span id="L157"><span class="lineNum">     157</span>              : func IsOnOverworld(world w.World) bool {</span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           1 :         e, ok := currentStageEntity(world)</span></span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">           1 :         return ok &amp;&amp; world.Components.SeamlessBand.Has(e)</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L161"><span class="lineNum">     161</span>              : </span>
+<span id="L162"><span class="lineNum">     162</span>              : // GetGameLog はシングルトンエンティティからGameLogストアを取得する</span>
+<span id="L163"><span class="lineNum">     163</span>              : func GetGameLog(world w.World) *gamelog.SafeSlice {</span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           1 :         gl := GetSingleton[gc.GameLog](world, world.Components.GameLog)</span></span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :         if gl == nil {</span></span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :                 return nil</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">           1 :         return gl.Store</span></span>
+<span id="L169"><span class="lineNum">     169</span>              : }</span>
+<span id="L170"><span class="lineNum">     170</span>              : </span>
+<span id="L171"><span class="lineNum">     171</span>              : // SetDungeon はシングルトンエンティティにDungeonを設定する。</span>
+<span id="L172"><span class="lineNum">     172</span>              : // nilを渡すとダンジョン未開始として扱い、コンポーネントを取り除く</span>
+<span id="L173"><span class="lineNum">     173</span>              : func SetDungeon(world w.World, dungeon *gc.Dungeon) {</span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">           1 :         entity := world.Resources.SingletonEntity</span></span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">           1 :         comp := world.Components.Dungeon</span></span>
+<span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :         if dungeon == nil {</span></span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">           1 :                 if comp.Has(entity) {</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">           1 :                         comp.Remove(entity)</span></span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L180"><span class="lineNum">     180</span> <span class="tlaGNC">           1 :                 return</span></span>
+<span id="L181"><span class="lineNum">     181</span>              :         }</span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaGNC">           1 :         if comp.Has(entity) {</span></span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaGNC">           1 :                 comp.Set(entity, dungeon)</span></span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">           1 :         } else {</span></span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaGNC">           1 :                 comp.Add(entity, dungeon)</span></span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L187"><span class="lineNum">     187</span>              : }</span>
+<span id="L188"><span class="lineNum">     188</span>              : </span>
+<span id="L189"><span class="lineNum">     189</span>              : // GetSpatialIndex はシングルトンから空間インデックスを取得する</span>
+<span id="L190"><span class="lineNum">     190</span>              : // 未構築の場合は構築する</span>
+<span id="L191"><span class="lineNum">     191</span>              : func GetSpatialIndex(world w.World) *gc.SpatialIndex {</span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaGNC">           1 :         si := GetSingleton[gc.SpatialIndex](world, world.Components.SpatialIndex)</span></span>
+<span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">           1 :         if si == nil {</span></span>
 <span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">           1 :                 return nil</span></span>
 <span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L196"><span class="lineNum">     196</span> <span class="tlaGNC">           1 :         return si</span></span>
-<span id="L197"><span class="lineNum">     197</span>              : }</span>
-<span id="L198"><span class="lineNum">     198</span>              : </span>
-<span id="L199"><span class="lineNum">     199</span>              : // PassCostAt は c へ移るときに標準の移動に足す移動コストを返す。空間インデックスが無ければ 0 を返す</span>
-<span id="L200"><span class="lineNum">     200</span>              : func PassCostAt(world w.World, c consts.Coord[consts.Tile]) int {</span>
-<span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">           1 :         si := GetSpatialIndex(world)</span></span>
-<span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">           1 :         if si == nil {</span></span>
-<span id="L203"><span class="lineNum">     203</span> <span class="tlaGNC">           1 :                 return 0</span></span>
-<span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">           1 :         buildPassCosts(world, si)</span></span>
-<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">           1 :         return si.PassCosts[gc.GridElement{Coord: c}]</span></span>
-<span id="L207"><span class="lineNum">     207</span>              : }</span>
-<span id="L208"><span class="lineNum">     208</span>              : </span>
-<span id="L209"><span class="lineNum">     209</span>              : // CostliestPassageAt は c のマスで移動コストを持つ物のうち、一番コストの大きい物を返す。</span>
-<span id="L210"><span class="lineNum">     210</span>              : // 同じコストなら RawID の順で選び、引くたびに同じ物を返す。空間インデックスが無いか、移動コストの無いマスなら false を返す</span>
-<span id="L211"><span class="lineNum">     211</span>              : func CostliestPassageAt(world w.World, c consts.Coord[consts.Tile]) (ecs.Entity, bool) {</span>
-<span id="L212"><span class="lineNum">     212</span> <span class="tlaUNC">           0 :         si := GetSpatialIndex(world)</span></span>
-<span id="L213"><span class="lineNum">     213</span> <span class="tlaUNC">           0 :         if si == nil {</span></span>
-<span id="L214"><span class="lineNum">     214</span> <span class="tlaUNC">           0 :                 return ecs.Entity{}, false</span></span>
-<span id="L215"><span class="lineNum">     215</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L216"><span class="lineNum">     216</span> <span class="tlaUNC">           0 :         buildPassCosts(world, si)</span></span>
-<span id="L217"><span class="lineNum">     217</span> <span class="tlaUNC">           0 :         e, ok := si.CostliestPassages[gc.GridElement{Coord: c}]</span></span>
-<span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 :         return e, ok</span></span>
-<span id="L219"><span class="lineNum">     219</span>              : }</span>
-<span id="L220"><span class="lineNum">     220</span>              : </span>
-<span id="L221"><span class="lineNum">     221</span>              : // buildPassCosts は未構築なら移動コストの表を作る。床を全て回すので、引かれたときに1回だけ作る</span>
-<span id="L222"><span class="lineNum">     222</span>              : func buildPassCosts(world w.World, si *gc.SpatialIndex) {</span>
-<span id="L223"><span class="lineNum">     223</span> <span class="tlaGNC">           1 :         if si.PassCosts != nil {</span></span>
-<span id="L224"><span class="lineNum">     224</span> <span class="tlaGNC">           1 :                 return</span></span>
-<span id="L225"><span class="lineNum">     225</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L226"><span class="lineNum">     226</span> <span class="tlaGNC">           1 :         si.PassCosts = map[gc.GridElement]int{}</span></span>
-<span id="L227"><span class="lineNum">     227</span> <span class="tlaGNC">           1 :         si.CostliestPassages = map[gc.GridElement]ecs.Entity{}</span></span>
-<span id="L228"><span class="lineNum">     228</span> <span class="tlaGNC">           1 :         q := ActiveFilter2[gc.GridElement, gc.Passage](world).Without(ecs.C[gc.Dead]()).Query()</span></span>
-<span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
-<span id="L230"><span class="lineNum">     230</span> <span class="tlaGNC">           1 :                 e := q.Entity()</span></span>
-<span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">           1 :                 passage := world.Components.Passage.Get(e)</span></span>
-<span id="L232"><span class="lineNum">     232</span> <span class="tlaGNC">           1 :                 if !passage.Passable || passage.Cost &lt;= 0 {</span></span>
-<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L234"><span class="lineNum">     234</span>              :                 }</span>
-<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">           1 :                 g := *world.Components.GridElement.Get(e)</span></span>
-<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">           1 :                 si.PassCosts[g] += passage.Cost</span></span>
-<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">           1 :                 cur, ok := si.CostliestPassages[g]</span></span>
-<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           1 :                 if !ok {</span></span>
-<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">           1 :                         si.CostliestPassages[g] = e</span></span>
-<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L241"><span class="lineNum">     241</span>              :                 }</span>
-<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">           1 :                 most := world.Components.Passage.Get(cur).Cost</span></span>
-<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">           1 :                 if passage.Cost &gt; most || (passage.Cost == most &amp;&amp; GetEntityID(e, world) &lt; GetEntityID(cur, world)) {</span></span>
-<span id="L244"><span class="lineNum">     244</span> <span class="tlaGNC">           1 :                         si.CostliestPassages[g] = e</span></span>
-<span id="L245"><span class="lineNum">     245</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L246"><span class="lineNum">     246</span>              :         }</span>
-<span id="L247"><span class="lineNum">     247</span>              : }</span>
-<span id="L248"><span class="lineNum">     248</span>              : </span>
-<span id="L249"><span class="lineNum">     249</span>              : // InvalidateSpatialIndex は空間インデックスを無効化する。次回アクセス時に再構築される</span>
-<span id="L250"><span class="lineNum">     250</span>              : func InvalidateSpatialIndex(world w.World) {</span>
-<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 :         si := GetSingleton[gc.SpatialIndex](world, world.Components.SpatialIndex)</span></span>
-<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">           1 :         if si != nil {</span></span>
-<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :                 si.Invalidate()</span></span>
-<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L255"><span class="lineNum">     255</span>              : }</span>
-<span id="L256"><span class="lineNum">     256</span>              : </span>
-<span id="L257"><span class="lineNum">     257</span>              : // UpdateCharacterPositionInIndex は移動に伴い空間インデックスのキャラ位置を増分更新する。</span>
-<span id="L258"><span class="lineNum">     258</span>              : // 無効化→全再構築のチャーンを避けるための入口。</span>
-<span id="L259"><span class="lineNum">     259</span>              : // インデックスが未構築なら何もしないため、</span>
-<span id="L260"><span class="lineNum">     260</span>              : // 意図的に GetSpatialIndex ではなく GetSingleton を使う。</span>
-<span id="L261"><span class="lineNum">     261</span>              : func UpdateCharacterPositionInIndex(world w.World, entity ecs.Entity, from, to consts.Coord[consts.Tile]) {</span>
-<span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">           1 :         si := GetSingleton[gc.SpatialIndex](world, world.Components.SpatialIndex)</span></span>
-<span id="L263"><span class="lineNum">     263</span> <span class="tlaGNC">           1 :         if si == nil {</span></span>
-<span id="L264"><span class="lineNum">     264</span> <span class="tlaGNC">           1 :                 return</span></span>
-<span id="L265"><span class="lineNum">     265</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L266"><span class="lineNum">     266</span> <span class="tlaGNC">           1 :         si.MoveCharacter(from, to, entity)</span></span>
-<span id="L267"><span class="lineNum">     267</span>              : }</span>
-<span id="L268"><span class="lineNum">     268</span>              : </span>
-<span id="L269"><span class="lineNum">     269</span>              : // buildSpatialIndex は壁・キャラクター・プレイヤーの位置をスキャンしてインデックスを構築する</span>
-<span id="L270"><span class="lineNum">     270</span>              : func buildSpatialIndex(world w.World, si *gc.SpatialIndex) {</span>
-<span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">           1 :         dungeon := GetDungeon(world)</span></span>
-<span id="L272"><span class="lineNum">     272</span> <span class="tlaGNC">           1 :         field := GetCurrentStageField(world)</span></span>
-<span id="L273"><span class="lineNum">     273</span> <span class="tlaGNC">           1 :         if dungeon == nil || field == nil {</span></span>
-<span id="L274"><span class="lineNum">     274</span> <span class="tlaGNC">           1 :                 return</span></span>
-<span id="L275"><span class="lineNum">     275</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">           1 :         si.MapWidth = field.Level.TileWidth</span></span>
-<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">           1 :         si.MapHeight = field.Level.TileHeight</span></span>
-<span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">           1 :         si.Blocked = make(map[gc.GridElement]bool)</span></span>
-<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :         si.PassCosts = nil</span></span>
-<span id="L280"><span class="lineNum">     280</span> <span class="tlaGNC">           1 :         si.CostliestPassages = nil</span></span>
-<span id="L281"><span class="lineNum">     281</span> <span class="tlaGNC">           1 :         si.Characters = make(map[gc.GridElement]ecs.Entity)</span></span>
-<span id="L282"><span class="lineNum">     282</span> <span class="tlaGNC">           1 :         si.PlayerEntity = nil</span></span>
-<span id="L283"><span class="lineNum">     283</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L284"><span class="lineNum">     284</span> <span class="tlaGNC">           1 :         ForEachImpassable(world, func(e ecs.Entity) {</span></span>
-<span id="L285"><span class="lineNum">     285</span> <span class="tlaGNC">           1 :                 si.Blocked[*world.Components.GridElement.Get(e)] = true</span></span>
-<span id="L286"><span class="lineNum">     286</span> <span class="tlaGNC">           1 :         })</span></span>
-<span id="L287"><span class="lineNum">     287</span>              : </span>
-<span id="L288"><span class="lineNum">     288</span>              :         // キャラクター位置のインデックス構築。退避中ステージのキャラクターは現ステージに混ぜない</span>
-<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">           1 :         characterQuery := ActiveFilter1[gc.GridElement](world).Query()</span></span>
-<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :         for characterQuery.Next() {</span></span>
-<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :                 entity := characterQuery.Entity()</span></span>
-<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :                 if world.Components.Dead.Has(entity) {</span></span>
-<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L294"><span class="lineNum">     294</span>              :                 }</span>
-<span id="L295"><span class="lineNum">     295</span> <span class="tlaGNC">           1 :                 isCharacter := world.Components.Player.Has(entity) ||</span></span>
-<span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">           1 :                         world.Components.SoloAI.Has(entity)</span></span>
-<span id="L297"><span class="lineNum">     297</span> <span class="tlaGNC">           1 :                 if !isCharacter {</span></span>
-<span id="L298"><span class="lineNum">     298</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L299"><span class="lineNum">     299</span>              :                 }</span>
-<span id="L300"><span class="lineNum">     300</span> <span class="tlaGNC">           1 :                 grid := world.Components.GridElement.Get(entity)</span></span>
-<span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">           1 :                 si.Characters[*grid] = entity</span></span>
-<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 :                 if world.Components.Player.Has(entity) {</span></span>
-<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :                         si.PlayerEntity = new(entity)</span></span>
-<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L305"><span class="lineNum">     305</span>              :         }</span>
-<span id="L306"><span class="lineNum">     306</span>              : </span>
-<span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 :         si.Built = true</span></span>
-<span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">           1 :         si.BuildCount++ // 再構築チャーン検知用の累積カウンタ</span></span>
-<span id="L309"><span class="lineNum">     309</span>              : }</span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaGNC">           1 :         if !si.Built {</span></span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaGNC">           1 :                 buildSpatialIndex(world, si)</span></span>
+<span id="L198"><span class="lineNum">     198</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L199"><span class="lineNum">     199</span> <span class="tlaGNC">           1 :         if si.MapWidth == 0 || si.MapHeight == 0 {</span></span>
+<span id="L200"><span class="lineNum">     200</span> <span class="tlaGNC">           1 :                 return nil</span></span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">           1 :         return si</span></span>
+<span id="L203"><span class="lineNum">     203</span>              : }</span>
+<span id="L204"><span class="lineNum">     204</span>              : </span>
+<span id="L205"><span class="lineNum">     205</span>              : // PassCostAt は c へ移るときに標準の移動に足す移動コストを返す。空間インデックスが無ければ 0 を返す</span>
+<span id="L206"><span class="lineNum">     206</span>              : func PassCostAt(world w.World, c plane.Coord[consts.Tile]) int {</span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">           1 :         si := GetSpatialIndex(world)</span></span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">           1 :         if si == nil {</span></span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaGNC">           1 :                 return 0</span></span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaGNC">           1 :         buildPassCosts(world, si)</span></span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaGNC">           1 :         return si.PassCosts[gc.GridElement{Coord: c}]</span></span>
+<span id="L213"><span class="lineNum">     213</span>              : }</span>
+<span id="L214"><span class="lineNum">     214</span>              : </span>
+<span id="L215"><span class="lineNum">     215</span>              : // CostliestPassageAt は c のマスで移動コストを持つ物のうち、一番コストの大きい物を返す。</span>
+<span id="L216"><span class="lineNum">     216</span>              : // 同じコストなら RawID の順で選び、引くたびに同じ物を返す。空間インデックスが無いか、移動コストの無いマスなら false を返す</span>
+<span id="L217"><span class="lineNum">     217</span>              : func CostliestPassageAt(world w.World, c plane.Coord[consts.Tile]) (ecs.Entity, bool) {</span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 :         si := GetSpatialIndex(world)</span></span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaUNC">           0 :         if si == nil {</span></span>
+<span id="L220"><span class="lineNum">     220</span> <span class="tlaUNC">           0 :                 return ecs.Entity{}, false</span></span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaUNC">           0 :         buildPassCosts(world, si)</span></span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaUNC">           0 :         e, ok := si.CostliestPassages[gc.GridElement{Coord: c}]</span></span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaUNC">           0 :         return e, ok</span></span>
+<span id="L225"><span class="lineNum">     225</span>              : }</span>
+<span id="L226"><span class="lineNum">     226</span>              : </span>
+<span id="L227"><span class="lineNum">     227</span>              : // buildPassCosts は未構築なら移動コストの表を作る。床を全て回すので、引かれたときに1回だけ作る</span>
+<span id="L228"><span class="lineNum">     228</span>              : func buildPassCosts(world w.World, si *gc.SpatialIndex) {</span>
+<span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">           1 :         if si.PassCosts != nil {</span></span>
+<span id="L230"><span class="lineNum">     230</span> <span class="tlaGNC">           1 :                 return</span></span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaGNC">           1 :         si.PassCosts = map[gc.GridElement]int{}</span></span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">           1 :         si.CostliestPassages = map[gc.GridElement]ecs.Entity{}</span></span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">           1 :         q := ActiveFilter2[gc.GridElement, gc.Passage](world).Without(ecs.C[gc.Dead]()).Query()</span></span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">           1 :                 e := q.Entity()</span></span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">           1 :                 passage := world.Components.Passage.Get(e)</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           1 :                 if !passage.Passable || passage.Cost &lt;= 0 {</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L240"><span class="lineNum">     240</span>              :                 }</span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">           1 :                 g := *world.Components.GridElement.Get(e)</span></span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">           1 :                 si.PassCosts[g] += passage.Cost</span></span>
+<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">           1 :                 cur, ok := si.CostliestPassages[g]</span></span>
+<span id="L244"><span class="lineNum">     244</span> <span class="tlaGNC">           1 :                 if !ok {</span></span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaGNC">           1 :                         si.CostliestPassages[g] = e</span></span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L247"><span class="lineNum">     247</span>              :                 }</span>
+<span id="L248"><span class="lineNum">     248</span> <span class="tlaGNC">           1 :                 most := world.Components.Passage.Get(cur).Cost</span></span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">           1 :                 if passage.Cost &gt; most || (passage.Cost == most &amp;&amp; GetEntityID(e, world) &lt; GetEntityID(cur, world)) {</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">           1 :                         si.CostliestPassages[g] = e</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L252"><span class="lineNum">     252</span>              :         }</span>
+<span id="L253"><span class="lineNum">     253</span>              : }</span>
+<span id="L254"><span class="lineNum">     254</span>              : </span>
+<span id="L255"><span class="lineNum">     255</span>              : // InvalidateSpatialIndex は空間インデックスを無効化する。次回アクセス時に再構築される</span>
+<span id="L256"><span class="lineNum">     256</span>              : func InvalidateSpatialIndex(world w.World) {</span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">           1 :         si := GetSingleton[gc.SpatialIndex](world, world.Components.SpatialIndex)</span></span>
+<span id="L258"><span class="lineNum">     258</span> <span class="tlaGNC">           1 :         if si != nil {</span></span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaGNC">           1 :                 si.Invalidate()</span></span>
+<span id="L260"><span class="lineNum">     260</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L261"><span class="lineNum">     261</span>              : }</span>
+<span id="L262"><span class="lineNum">     262</span>              : </span>
+<span id="L263"><span class="lineNum">     263</span>              : // UpdateCharacterPositionInIndex は移動に伴い空間インデックスのキャラ位置を増分更新する。</span>
+<span id="L264"><span class="lineNum">     264</span>              : // 無効化→全再構築のチャーンを避けるための入口。</span>
+<span id="L265"><span class="lineNum">     265</span>              : // インデックスが未構築なら何もしないため、</span>
+<span id="L266"><span class="lineNum">     266</span>              : // 意図的に GetSpatialIndex ではなく GetSingleton を使う。</span>
+<span id="L267"><span class="lineNum">     267</span>              : func UpdateCharacterPositionInIndex(world w.World, entity ecs.Entity, from, to plane.Coord[consts.Tile]) {</span>
+<span id="L268"><span class="lineNum">     268</span> <span class="tlaGNC">           1 :         si := GetSingleton[gc.SpatialIndex](world, world.Components.SpatialIndex)</span></span>
+<span id="L269"><span class="lineNum">     269</span> <span class="tlaGNC">           1 :         if si == nil {</span></span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaGNC">           1 :                 return</span></span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L272"><span class="lineNum">     272</span> <span class="tlaGNC">           1 :         si.MoveCharacter(from, to, entity)</span></span>
+<span id="L273"><span class="lineNum">     273</span>              : }</span>
+<span id="L274"><span class="lineNum">     274</span>              : </span>
+<span id="L275"><span class="lineNum">     275</span>              : // buildSpatialIndex は壁・キャラクター・プレイヤーの位置をスキャンしてインデックスを構築する</span>
+<span id="L276"><span class="lineNum">     276</span>              : func buildSpatialIndex(world w.World, si *gc.SpatialIndex) {</span>
+<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">           1 :         dungeon := GetDungeon(world)</span></span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">           1 :         field := GetCurrentStageField(world)</span></span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :         if dungeon == nil || field == nil {</span></span>
+<span id="L280"><span class="lineNum">     280</span> <span class="tlaGNC">           1 :                 return</span></span>
+<span id="L281"><span class="lineNum">     281</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L282"><span class="lineNum">     282</span> <span class="tlaGNC">           1 :         si.MapWidth = field.Level.TileWidth</span></span>
+<span id="L283"><span class="lineNum">     283</span> <span class="tlaGNC">           1 :         si.MapHeight = field.Level.TileHeight</span></span>
+<span id="L284"><span class="lineNum">     284</span> <span class="tlaGNC">           1 :         si.Blocked = make(map[gc.GridElement]bool)</span></span>
+<span id="L285"><span class="lineNum">     285</span> <span class="tlaGNC">           1 :         si.PassCosts = nil</span></span>
+<span id="L286"><span class="lineNum">     286</span> <span class="tlaGNC">           1 :         si.CostliestPassages = nil</span></span>
+<span id="L287"><span class="lineNum">     287</span> <span class="tlaGNC">           1 :         si.Characters = make(map[gc.GridElement]ecs.Entity)</span></span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">           1 :         si.PlayerEntity = nil</span></span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :         ForEachImpassable(world, func(e ecs.Entity) {</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :                 si.Blocked[*world.Components.GridElement.Get(e)] = true</span></span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :         })</span></span>
+<span id="L293"><span class="lineNum">     293</span>              : </span>
+<span id="L294"><span class="lineNum">     294</span>              :         // キャラクター位置のインデックス構築。退避中ステージのキャラクターは現ステージに混ぜない</span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaGNC">           1 :         characterQuery := ActiveFilter1[gc.GridElement](world).Query()</span></span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">           1 :         for characterQuery.Next() {</span></span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaGNC">           1 :                 entity := characterQuery.Entity()</span></span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaGNC">           1 :                 if world.Components.Dead.Has(entity) {</span></span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L300"><span class="lineNum">     300</span>              :                 }</span>
+<span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">           1 :                 isCharacter := world.Components.Player.Has(entity) ||</span></span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 :                         world.Components.SoloAI.Has(entity)</span></span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :                 if !isCharacter {</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L305"><span class="lineNum">     305</span>              :                 }</span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :                 grid := world.Components.GridElement.Get(entity)</span></span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 :                 si.Characters[*grid] = entity</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">           1 :                 if world.Components.Player.Has(entity) {</span></span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaGNC">           1 :                         si.PlayerEntity = new(entity)</span></span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L311"><span class="lineNum">     311</span>              :         }</span>
+<span id="L312"><span class="lineNum">     312</span>              : </span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">           1 :         si.Built = true</span></span>
+<span id="L314"><span class="lineNum">     314</span> <span class="tlaGNC">           1 :         si.BuildCount++ // 再構築チャーン検知用の累積カウンタ</span></span>
+<span id="L315"><span class="lineNum">     315</span>              : }</span>
         </pre>
               </td>
             </tr>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -68,7 +68,7 @@
 <span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/activity&quot;</span>
 <span id="L7"><span class="lineNum">       7</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
 <span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
-<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/geometry&quot;</span>
+<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/plane&quot;</span>
 <span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/logger&quot;</span>
 <span id="L11"><span class="lineNum">      11</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
 <span id="L12"><span class="lineNum">      12</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
@@ -250,7 +250,7 @@
 <span id="L188"><span class="lineNum">     188</span> <span class="tlaGNC">           1 :         dx := playerGrid.X - aiGrid.X</span></span>
 <span id="L189"><span class="lineNum">     189</span> <span class="tlaGNC">           1 :         dy := playerGrid.Y - aiGrid.Y</span></span>
 <span id="L190"><span class="lineNum">     190</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L191"><span class="lineNum">     191</span> <span class="tlaGNC">           1 :         candidates := calculateMoveCandidates(consts.Coord[consts.Tile]{X: dx, Y: dy})</span></span>
+<span id="L191"><span class="lineNum">     191</span> <span class="tlaGNC">           1 :         candidates := calculateMoveCandidates(plane.Coord[consts.Tile]{X: dx, Y: dy})</span></span>
 <span id="L192"><span class="lineNum">     192</span> <span class="tlaGNC">           1 :         if b, ok := tryMoveCandidates(world, aiEntity, aiGrid, candidates); ok {</span></span>
 <span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">           1 :                 return b</span></span>
 <span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">           1 :         }</span></span>
@@ -264,7 +264,7 @@
 <span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">           1 :         dx := aiGrid.X - playerGrid.X</span></span>
 <span id="L203"><span class="lineNum">     203</span> <span class="tlaGNC">           1 :         dy := aiGrid.Y - playerGrid.Y</span></span>
 <span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">           1 :         candidates := calculateMoveCandidates(consts.Coord[consts.Tile]{X: dx, Y: dy})</span></span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">           1 :         candidates := calculateMoveCandidates(plane.Coord[consts.Tile]{X: dx, Y: dy})</span></span>
 <span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">           1 :         if b, ok := tryMoveCandidates(world, aiEntity, aiGrid, candidates); ok {</span></span>
 <span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">           1 :                 return b</span></span>
 <span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">           1 :         }</span></span>
@@ -322,7 +322,7 @@
 <span id="L260"><span class="lineNum">     260</span> <span class="tlaGNC">           1 :         si := query.GetSpatialIndex(world)</span></span>
 <span id="L261"><span class="lineNum">     261</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">           1 :         type scoredDir struct {</span></span>
-<span id="L263"><span class="lineNum">     263</span> <span class="tlaGNC">           1 :                 consts.Coord[consts.Tile]</span></span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaGNC">           1 :                 plane.Coord[consts.Tile]</span></span>
 <span id="L264"><span class="lineNum">     264</span> <span class="tlaGNC">           1 :                 score int</span></span>
 <span id="L265"><span class="lineNum">     265</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L266"><span class="lineNum">     266</span> <span class="tlaGNC">           1 :         var candidates []scoredDir</span></span>
@@ -336,7 +336,7 @@
 <span id="L274"><span class="lineNum">     274</span>              :                 }</span>
 <span id="L275"><span class="lineNum">     275</span>              : </span>
 <span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">           1 :                 wallCount := 0</span></span>
-<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">           1 :                 for _, adj := range []consts.Coord[consts.Tile]{{X: 0, Y: -1}, {X: 0, Y: 1}, {X: -1, Y: 0}, {X: 1, Y: 0}} {</span></span>
+<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">           1 :                 for _, adj := range []plane.Coord[consts.Tile]{{X: 0, Y: -1}, {X: 0, Y: 1}, {X: -1, Y: 0}, {X: 1, Y: 0}} {</span></span>
 <span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">           1 :                         if si.IsBlocked(dest.Add(adj)) {</span></span>
 <span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :                                 wallCount++</span></span>
 <span id="L280"><span class="lineNum">     280</span> <span class="tlaGNC">           1 :                         }</span></span>
@@ -362,7 +362,7 @@
 <span id="L300"><span class="lineNum">     300</span>              :         }</span>
 <span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">           1 :         chosen := tied[rp.rng.IntN(len(tied))]</span></span>
 <span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :         return moveAction(consts.Coord[consts.Tile]{X: from.X + chosen.X, Y: from.Y + chosen.Y})</span></span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :         return moveAction(plane.Coord[consts.Tile]{X: from.X + chosen.X, Y: from.Y + chosen.Y})</span></span>
 <span id="L304"><span class="lineNum">     304</span>              : }</span>
 <span id="L305"><span class="lineNum">     305</span>              : </span>
 <span id="L306"><span class="lineNum">     306</span>              : func (rp *soloPlanner) planSwarmAction(world w.World, aiEntity ecs.Entity, aiGrid *gc.GridElement) *gc.Activity {</span>
@@ -377,7 +377,7 @@
 <span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">           1 :         dx := nearestGrid.X - aiGrid.X</span></span>
 <span id="L316"><span class="lineNum">     316</span> <span class="tlaGNC">           1 :         dy := nearestGrid.Y - aiGrid.Y</span></span>
 <span id="L317"><span class="lineNum">     317</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">           1 :         candidates := calculateMoveCandidates(consts.Coord[consts.Tile]{X: dx, Y: dy})</span></span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">           1 :         candidates := calculateMoveCandidates(plane.Coord[consts.Tile]{X: dx, Y: dy})</span></span>
 <span id="L319"><span class="lineNum">     319</span> <span class="tlaGNC">           1 :         if b, ok := tryMoveCandidates(world, aiEntity, aiGrid, candidates); ok {</span></span>
 <span id="L320"><span class="lineNum">     320</span> <span class="tlaGNC">           1 :                 return b</span></span>
 <span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">           1 :         }</span></span>
@@ -407,7 +407,7 @@
 <span id="L345"><span class="lineNum">     345</span>              : // planTerritorialAction は縄張りの中を歩く。縄張りの外で相手を見失ったら、道を探して縄張りへ戻る</span>
 <span id="L346"><span class="lineNum">     346</span>              : func (rp *soloPlanner) planTerritorialAction(world w.World, aiEntity ecs.Entity, solo *gc.SoloAI, grid *gc.GridElement) *gc.Activity {</span>
 <span id="L347"><span class="lineNum">     347</span> <span class="tlaGNC">           1 :         from := grid.Coord</span></span>
-<span id="L348"><span class="lineNum">     348</span> <span class="tlaGNC">           1 :         if geometry.ChebyshevDistance(from, solo.Origin) &gt; int(consts.TerritorialRadius) {</span></span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaGNC">           1 :         if plane.Chebyshev(from, solo.Origin) &gt; int(consts.TerritorialRadius) {</span></span>
 <span id="L349"><span class="lineNum">     349</span> <span class="tlaGNC">           1 :                 next, result := stepIntoTerritory(world, aiEntity, from, solo.Origin)</span></span>
 <span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">           1 :                 switch result {</span></span>
 <span id="L351"><span class="lineNum">     351</span>              :                 case territoryMove:</span>
@@ -424,8 +424,8 @@
 <span id="L362"><span class="lineNum">     362</span> <span class="tlaGNC">           1 :         for _, d := range shuffledEightDirections(rp.rng) {</span></span>
 <span id="L363"><span class="lineNum">     363</span> <span class="tlaGNC">           1 :                 dest := from.Add(d)</span></span>
 <span id="L364"><span class="lineNum">     364</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L365"><span class="lineNum">     365</span> <span class="tlaGNC">           1 :                 dx := geometry.Abs(dest.X - solo.Origin.X)</span></span>
-<span id="L366"><span class="lineNum">     366</span> <span class="tlaGNC">           1 :                 dy := geometry.Abs(dest.Y - solo.Origin.Y)</span></span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaGNC">           1 :                 dx := plane.Abs(dest.X - solo.Origin.X)</span></span>
+<span id="L366"><span class="lineNum">     366</span> <span class="tlaGNC">           1 :                 dy := plane.Abs(dest.Y - solo.Origin.Y)</span></span>
 <span id="L367"><span class="lineNum">     367</span> <span class="tlaGNC">           1 :                 if dx &gt; consts.TerritorialRadius || dy &gt; consts.TerritorialRadius {</span></span>
 <span id="L368"><span class="lineNum">     368</span> <span class="tlaGNC">           1 :                         continue</span></span>
 <span id="L369"><span class="lineNum">     369</span>              :                 }</span>
@@ -443,7 +443,7 @@
 <span id="L381"><span class="lineNum">     381</span>              : // 進む。仲間に塞がれた隣は飛ばし、試す隣が残らなければ待つ</span>
 <span id="L382"><span class="lineNum">     382</span>              : func (rp *soloPlanner) planConvergeAction(world w.World, entity ecs.Entity, solo *gc.SoloAI, grid *gc.GridElement) *gc.Activity {</span>
 <span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">           1 :         m := query.GetRaidDistanceMap(world)</span></span>
-<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">           1 :         var buf [8]consts.Coord[consts.Tile]</span></span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">           1 :         var buf [8]plane.Coord[consts.Tile]</span></span>
 <span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">           1 :         steps := m.Steps(grid.Coord, buf[:0])</span></span>
 <span id="L386"><span class="lineNum">     386</span> <span class="tlaGNC">           1 :         if target := rp.findNearestHostile(world, entity); target != nil &amp;&amp; rp.visionSystem.CanSeeTarget(world, entity, *target, solo.ViewDistance) &amp;&amp; closerThanMapTarget(world, m, grid, steps, *target) {</span></span>
 <span id="L387"><span class="lineNum">     387</span> <span class="tlaUNC">           0 :                 return rp.planChaseAction(world, entity, *target, grid)</span></span>
@@ -473,7 +473,7 @@
 <span id="L411"><span class="lineNum">     411</span>              : // 値に1を足して測る。自分の立つマスの値は、自分がいることで重く数えられているので使わない。地図で下れない、</span>
 <span id="L412"><span class="lineNum">     412</span>              : // すなわち地図の届かないマスにいるか的の上にいるなら、見えた相手を追う。相手が的の上にいるなら、地図が扉や置物を</span>
 <span id="L413"><span class="lineNum">     413</span>              : // 壊す道で導くので追わない</span>
-<span id="L414"><span class="lineNum">     414</span>              : func closerThanMapTarget(world w.World, m *gc.DistanceMap, grid *gc.GridElement, steps []consts.Coord[consts.Tile], target ecs.Entity) bool {</span>
+<span id="L414"><span class="lineNum">     414</span>              : func closerThanMapTarget(world w.World, m *plane.DistanceMap[consts.Tile], grid *gc.GridElement, steps []plane.Coord[consts.Tile], target ecs.Entity) bool {</span>
 <span id="L415"><span class="lineNum">     415</span> <span class="tlaGNC">           1 :         if len(steps) == 0 {</span></span>
 <span id="L416"><span class="lineNum">     416</span> <span class="tlaUNC">           0 :                 return true</span></span>
 <span id="L417"><span class="lineNum">     417</span> <span class="tlaUNC">           0 :         }</span></span>
@@ -482,7 +482,7 @@
 <span id="L420"><span class="lineNum">     420</span> <span class="tlaGNC">           1 :                 return false</span></span>
 <span id="L421"><span class="lineNum">     421</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L422"><span class="lineNum">     422</span> <span class="tlaUNC">           0 :         toTarget, _ := m.Dist(steps[0])</span></span>
-<span id="L423"><span class="lineNum">     423</span> <span class="tlaUNC">           0 :         return geometry.ChebyshevDistance(grid.Coord, at) &lt; int(toTarget)+1</span></span>
+<span id="L423"><span class="lineNum">     423</span> <span class="tlaUNC">           0 :         return plane.Chebyshev(grid.Coord, at) &lt; int(toTarget)+1</span></span>
 <span id="L424"><span class="lineNum">     424</span>              : }</span>
         </pre>
               </td>

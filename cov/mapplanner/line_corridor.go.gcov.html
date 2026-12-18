@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -67,7 +67,7 @@
 <span id="L5"><span class="lineNum">       5</span>              : </span>
 <span id="L6"><span class="lineNum">       6</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
 <span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
-<span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/geometry&quot;</span>
+<span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/plane&quot;</span>
 <span id="L9"><span class="lineNum">       9</span>              : )</span>
 <span id="L10"><span class="lineNum">      10</span>              : </span>
 <span id="L11"><span class="lineNum">      11</span>              : // LineCorridorPlanner は直線廊下を生成するビルダー。</span>
@@ -96,7 +96,7 @@
 <span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :                         isExist := connected[j]</span></span>
 <span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :                         if i != j &amp;&amp; !isExist {</span></span>
 <span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :                                 oCenterX, oCenterY := otherRoom.Center()</span></span>
-<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :                                 distance := geometry.Distance(float64(centerX), float64(centerY), float64(oCenterX), float64(oCenterY))</span></span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :                                 distance := plane.Distance(float64(centerX), float64(centerY), float64(oCenterX), float64(oCenterY))</span></span>
 <span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :                                 roomDistances[j] = float64(distance)</span></span>
 <span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                         }</span></span>
 <span id="L40"><span class="lineNum">      40</span>              :                 }</span>
@@ -113,22 +113,22 @@
 <span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :                         destCenterX, destCenterY := planData.Rooms[closestIdx].Center()</span></span>
 <span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L53"><span class="lineNum">      53</span>              :                         // 中心線のL字型廊下を生成する</span>
-<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :                         centerStart := consts.Coord[consts.Tile]{X: centerX, Y: centerY}</span></span>
-<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :                         centerEnd := consts.Coord[consts.Tile]{X: destCenterX, Y: destCenterY}</span></span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :                         centerStart := plane.Coord[consts.Tile]{X: centerX, Y: centerY}</span></span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :                         centerEnd := plane.Coord[consts.Tile]{X: destCenterX, Y: destCenterY}</span></span>
 <span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :                         centerPoints := createLShapedCorridor(centerStart, centerEnd)</span></span>
 <span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L58"><span class="lineNum">      58</span>              :                         // サイドのL字型廊下を生成する</span>
 <span id="L59"><span class="lineNum">      59</span>              :                         // 偶数幅は中心線より正の側へ1マス多く広げる</span>
 <span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 :                         lo := -(b.Width - 1) / 2</span></span>
 <span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :                         hi := lo + b.Width - 1</span></span>
-<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :                         var sidePoints []consts.Coord[consts.Tile]</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :                         var sidePoints []plane.Coord[consts.Tile]</span></span>
 <span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :                         for offsetX := lo; offsetX &lt;= hi; offsetX++ {</span></span>
 <span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :                                 for offsetY := lo; offsetY &lt;= hi; offsetY++ {</span></span>
 <span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :                                         if offsetX == 0 &amp;&amp; offsetY == 0 {</span></span>
 <span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :                                                 continue</span></span>
 <span id="L67"><span class="lineNum">      67</span>              :                                         }</span>
-<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :                                         start := consts.Coord[consts.Tile]{X: centerX + consts.Tile(offsetX), Y: centerY + consts.Tile(offsetY)}</span></span>
-<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :                                         end := consts.Coord[consts.Tile]{X: destCenterX + consts.Tile(offsetX), Y: destCenterY + consts.Tile(offsetY)}</span></span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :                                         start := plane.Coord[consts.Tile]{X: centerX + consts.Tile(offsetX), Y: centerY + consts.Tile(offsetY)}</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :                                         end := plane.Coord[consts.Tile]{X: destCenterX + consts.Tile(offsetX), Y: destCenterY + consts.Tile(offsetY)}</span></span>
 <span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :                                         sidePoints = append(sidePoints, createLShapedCorridor(start, end)...)</span></span>
 <span id="L71"><span class="lineNum">      71</span>              :                                 }</span>
 <span id="L72"><span class="lineNum">      72</span>              :                         }</span>
@@ -179,8 +179,8 @@
 <span id="L117"><span class="lineNum">     117</span>              : }</span>
 <span id="L118"><span class="lineNum">     118</span>              : </span>
 <span id="L119"><span class="lineNum">     119</span>              : // createLShapedCorridor は横と縦のみのL字型廊下を生成する</span>
-<span id="L120"><span class="lineNum">     120</span>              : func createLShapedCorridor(start, end consts.Coord[consts.Tile]) []consts.Coord[consts.Tile] {</span>
-<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :         var points []consts.Coord[consts.Tile]</span></span>
+<span id="L120"><span class="lineNum">     120</span>              : func createLShapedCorridor(start, end plane.Coord[consts.Tile]) []plane.Coord[consts.Tile] {</span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :         var points []plane.Coord[consts.Tile]</span></span>
 <span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L123"><span class="lineNum">     123</span>              :         // 開始点から水平に移動</span>
 <span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :         current := start</span></span>

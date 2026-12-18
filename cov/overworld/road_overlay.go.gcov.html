@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -64,45 +64,46 @@
 <span id="L2"><span class="lineNum">       2</span>              : </span>
 <span id="L3"><span class="lineNum">       3</span>              : import (</span>
 <span id="L4"><span class="lineNum">       4</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
-<span id="L5"><span class="lineNum">       5</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
-<span id="L6"><span class="lineNum">       6</span>              : )</span>
-<span id="L7"><span class="lineNum">       7</span>              : </span>
-<span id="L8"><span class="lineNum">       8</span>              : // マクロ地図に道を重ねるための算出。道タイルを生成せず、各チャンクをどの方角へ抜けるかをビット集合で表す。</span>
-<span id="L9"><span class="lineNum">       9</span>              : </span>
-<span id="L10"><span class="lineNum">      10</span>              : // RoadDir はチャンクを通る道が接続する方角のビット集合。線分描画で、セル中央からどの辺の</span>
-<span id="L11"><span class="lineNum">      11</span>              : // 中点へ線を引くかを表す。0 は道なし。</span>
-<span id="L12"><span class="lineNum">      12</span>              : type RoadDir uint8</span>
-<span id="L13"><span class="lineNum">      13</span>              : </span>
-<span id="L14"><span class="lineNum">      14</span>              : const (</span>
-<span id="L15"><span class="lineNum">      15</span>              :         // RoadN は上、Y-1 の隣へ抜ける。</span>
-<span id="L16"><span class="lineNum">      16</span>              :         RoadN RoadDir = 1 &lt;&lt; iota</span>
-<span id="L17"><span class="lineNum">      17</span>              :         // RoadS は下、Y+1 の隣へ抜ける。</span>
-<span id="L18"><span class="lineNum">      18</span>              :         RoadS</span>
-<span id="L19"><span class="lineNum">      19</span>              :         // RoadE は右、X+1 の隣へ抜ける。</span>
-<span id="L20"><span class="lineNum">      20</span>              :         RoadE</span>
-<span id="L21"><span class="lineNum">      21</span>              :         // RoadW は左、X-1 の隣へ抜ける。</span>
-<span id="L22"><span class="lineNum">      22</span>              :         RoadW</span>
-<span id="L23"><span class="lineNum">      23</span>              : )</span>
-<span id="L24"><span class="lineNum">      24</span>              : </span>
-<span id="L25"><span class="lineNum">      25</span>              : // Any は道が1方角でも接続するかを返す。0 は道なしの空集合。</span>
-<span id="L26"><span class="lineNum">      26</span>              : func (d RoadDir) Any() bool {</span>
-<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :         return d != 0</span></span>
-<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L29"><span class="lineNum">      29</span>              : </span>
-<span id="L30"><span class="lineNum">      30</span>              : // buildRoadOverlay は表示範囲の道のチャンクが道でつながる方角を、絶対チャンク座標をキーに算出する。舗装 road.go と同じく</span>
-<span id="L31"><span class="lineNum">      31</span>              : // 計画区間の計画を引くので、地図に出る道と舗装される道が一致する。生成を伴わない純関数。</span>
-<span id="L32"><span class="lineNum">      32</span>              : func buildRoadOverlay(raws rawschema.Raws, runSeed uint64, area MacroRange, cols, spawnRow consts.Chunk) map[consts.Coord[consts.Chunk]]RoadDir {</span>
-<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :         overlay := map[consts.Coord[consts.Chunk]]RoadDir{}</span></span>
-<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         for y := area.OriginY; y &lt; area.OriginY+area.Rows; y++ {</span></span>
-<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :                 for x := area.OriginX; x &lt; area.OriginX+area.Cols; x++ {</span></span>
-<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :                         c := consts.Coord[consts.Chunk]{X: x, Y: y}</span></span>
-<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :                         if ports, ok := roadAt(raws, runSeed, c, cols, spawnRow); ok {</span></span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :                                 overlay[c] = portDirs(ports)</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L40"><span class="lineNum">      40</span>              :                 }</span>
-<span id="L41"><span class="lineNum">      41</span>              :         }</span>
-<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         return overlay</span></span>
-<span id="L43"><span class="lineNum">      43</span>              : }</span>
+<span id="L5"><span class="lineNum">       5</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/plane&quot;</span>
+<span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
+<span id="L7"><span class="lineNum">       7</span>              : )</span>
+<span id="L8"><span class="lineNum">       8</span>              : </span>
+<span id="L9"><span class="lineNum">       9</span>              : // マクロ地図に道を重ねるための算出。道タイルを生成せず、各チャンクをどの方角へ抜けるかをビット集合で表す。</span>
+<span id="L10"><span class="lineNum">      10</span>              : </span>
+<span id="L11"><span class="lineNum">      11</span>              : // RoadDir はチャンクを通る道が接続する方角のビット集合。線分描画で、セル中央からどの辺の</span>
+<span id="L12"><span class="lineNum">      12</span>              : // 中点へ線を引くかを表す。0 は道なし。</span>
+<span id="L13"><span class="lineNum">      13</span>              : type RoadDir uint8</span>
+<span id="L14"><span class="lineNum">      14</span>              : </span>
+<span id="L15"><span class="lineNum">      15</span>              : const (</span>
+<span id="L16"><span class="lineNum">      16</span>              :         // RoadN は上、Y-1 の隣へ抜ける。</span>
+<span id="L17"><span class="lineNum">      17</span>              :         RoadN RoadDir = 1 &lt;&lt; iota</span>
+<span id="L18"><span class="lineNum">      18</span>              :         // RoadS は下、Y+1 の隣へ抜ける。</span>
+<span id="L19"><span class="lineNum">      19</span>              :         RoadS</span>
+<span id="L20"><span class="lineNum">      20</span>              :         // RoadE は右、X+1 の隣へ抜ける。</span>
+<span id="L21"><span class="lineNum">      21</span>              :         RoadE</span>
+<span id="L22"><span class="lineNum">      22</span>              :         // RoadW は左、X-1 の隣へ抜ける。</span>
+<span id="L23"><span class="lineNum">      23</span>              :         RoadW</span>
+<span id="L24"><span class="lineNum">      24</span>              : )</span>
+<span id="L25"><span class="lineNum">      25</span>              : </span>
+<span id="L26"><span class="lineNum">      26</span>              : // Any は道が1方角でも接続するかを返す。0 は道なしの空集合。</span>
+<span id="L27"><span class="lineNum">      27</span>              : func (d RoadDir) Any() bool {</span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :         return d != 0</span></span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L30"><span class="lineNum">      30</span>              : </span>
+<span id="L31"><span class="lineNum">      31</span>              : // buildRoadOverlay は表示範囲の道のチャンクが道でつながる方角を、絶対チャンク座標をキーに算出する。舗装 road.go と同じく</span>
+<span id="L32"><span class="lineNum">      32</span>              : // 計画区間の計画を引くので、地図に出る道と舗装される道が一致する。生成を伴わない純関数。</span>
+<span id="L33"><span class="lineNum">      33</span>              : func buildRoadOverlay(raws rawschema.Raws, runSeed uint64, area MacroRange, cols, spawnRow consts.Chunk) map[plane.Coord[consts.Chunk]]RoadDir {</span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         overlay := map[plane.Coord[consts.Chunk]]RoadDir{}</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         for y := area.OriginY; y &lt; area.OriginY+area.Rows; y++ {</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :                 for x := area.OriginX; x &lt; area.OriginX+area.Cols; x++ {</span></span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :                         c := plane.Coord[consts.Chunk]{X: x, Y: y}</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :                         if ports, ok := roadAt(raws, runSeed, c, cols, spawnRow); ok {</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                                 overlay[c] = portDirs(ports)</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L41"><span class="lineNum">      41</span>              :                 }</span>
+<span id="L42"><span class="lineNum">      42</span>              :         }</span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         return overlay</span></span>
+<span id="L44"><span class="lineNum">      44</span>              : }</span>
         </pre>
               </td>
             </tr>

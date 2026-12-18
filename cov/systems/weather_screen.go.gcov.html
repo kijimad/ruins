@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -127,7 +127,7 @@
 <span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :         return [4]float32{float32(f[0]), float32(f[1]), float32(f[2]), a}</span></span>
 <span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L67"><span class="lineNum">      67</span>              : </span>
-<span id="L68"><span class="lineNum">      68</span>              : // Draw は w.Renderer を満たす</span>
+<span id="L68"><span class="lineNum">      68</span>              : // Draw は schedule.Drawer を満たす</span>
 <span id="L69"><span class="lineNum">      69</span>              : func (sys *WeatherScreenSystem) Draw(world w.World, screen *ebiten.Image) error {</span>
 <span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :         fall, flash := weatherAt(world)</span></span>
 <span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :         // Draw は表示のフレームごとに呼ばれるので、描いた回数でなく Update の回数で進める。速さが画面のリフレッシュレートで変わらない</span></span>

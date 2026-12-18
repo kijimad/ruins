@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -72,7 +72,7 @@
 <span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/colors&quot;</span>
 <span id="L11"><span class="lineNum">      11</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
 <span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
-<span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/kijimaD/ruins/internal/geometry&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/plane&quot;</span>
 <span id="L14"><span class="lineNum">      14</span>              :         &quot;github.com/kijimaD/ruins/internal/render3d&quot;</span>
 <span id="L15"><span class="lineNum">      15</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/theme&quot;</span>
 <span id="L16"><span class="lineNum">      16</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/uicore&quot;</span>
@@ -101,8 +101,8 @@
 <span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :                 return quads</span></span>
 <span id="L40"><span class="lineNum">      40</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         pc := world.Components.GridElement.Get(player).Coord</span></span>
-<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         near := func(c consts.Coord[consts.Tile]) bool {</span></span>
-<span id="L43"><span class="lineNum">      43</span> <span class="tlaUNC">           0 :                 return geometry.ChebyshevDistance(pc, c) &lt;= itemMarkerProximity</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         near := func(c plane.Coord[consts.Tile]) bool {</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaUNC">           0 :                 return plane.Chebyshev(pc, c) &lt;= itemMarkerProximity</span></span>
 <span id="L44"><span class="lineNum">      44</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         markers := itemMarkerTiles(world, near)</span></span>
 <span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 : </span></span>
@@ -111,7 +111,7 @@
 <span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         var iw, ih int</span></span>
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :         for dy := -itemMarkerProximity; dy &lt;= itemMarkerProximity; dy++ {</span></span>
 <span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :                 for dx := -itemMarkerProximity; dx &lt;= itemMarkerProximity; dx++ {</span></span>
-<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :                         c := consts.Coord[consts.Tile]{X: pc.X + consts.Tile(dx), Y: pc.Y + consts.Tile(dy)}</span></span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :                         c := plane.Coord[consts.Tile]{X: pc.X + consts.Tile(dx), Y: pc.Y + consts.Tile(dy)}</span></span>
 <span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :                         if !markers[c] {</span></span>
 <span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :                                 continue</span></span>
 <span id="L55"><span class="lineNum">      55</span>              :                         }</span>
@@ -137,11 +137,11 @@
 <span id="L75"><span class="lineNum">      75</span>              : // 空の収納には出さず、手に入る物がある合図にそろえる。</span>
 <span id="L76"><span class="lineNum">      76</span>              : // 同種スタックは1スプライトと個数表示で見えて隠れないので出さず、異なる品種が重なって下が隠れたマスだけを指す。</span>
 <span id="L77"><span class="lineNum">      77</span>              : // 品種数はスタック同一性で束ねたスタック数として導出する。within は調べるマスを絞る述語。</span>
-<span id="L78"><span class="lineNum">      78</span>              : func itemMarkerTiles(world w.World, within func(consts.Coord[consts.Tile]) bool) map[consts.Coord[consts.Tile]]bool {</span>
-<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :         markers := map[consts.Coord[consts.Tile]]bool{}</span></span>
+<span id="L78"><span class="lineNum">      78</span>              : func itemMarkerTiles(world w.World, within func(plane.Coord[consts.Tile]) bool) map[plane.Coord[consts.Tile]]bool {</span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :         markers := map[plane.Coord[consts.Tile]]bool{}</span></span>
 <span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L81"><span class="lineNum">      81</span>              :         // 拾えるフィールドアイテムをマスごとに集める。Item を持つフィールド物が拾える物</span>
-<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           1 :         itemsByTile := map[consts.Coord[consts.Tile]][]ecs.Entity{}</span></span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           1 :         itemsByTile := map[plane.Coord[consts.Tile]][]ecs.Entity{}</span></span>
 <span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">           1 :         itemQuery := query.ActiveFilter2[gc.LocationOnField, gc.GridElement](world).With(ecs.C[gc.Item]()).Query()</span></span>
 <span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :         for itemQuery.Next() {</span></span>
 <span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">           1 :                 e := itemQuery.Entity()</span></span>
@@ -213,7 +213,7 @@
 <span id="L151"><span class="lineNum">     151</span>              : // appendTileBillboard はマスのビルボード右上隅を基準に、画像1枚をカメラ正面の板として quads へ足す。</span>
 <span id="L152"><span class="lineNum">     152</span>              : // ワールド空間の板なので emit の深度ソートで手前の壁に隠れる。height はビルボード高に対する実寸で、</span>
 <span id="L153"><span class="lineNum">     153</span>              : // 投影後の見かけの大きさは奥行きやズームに追従する。col は乗算 tint。導出系の装飾はこの幾何を共有する。</span>
-<span id="L154"><span class="lineNum">     154</span>              : func (sys *Render3DSystem) appendTileBillboard(quads []r3quad, projector render3d.Projector, c consts.Coord[consts.Tile], img *ebiten.Image, iw, ih int, height float64, col [3]float64) []r3quad {</span>
+<span id="L154"><span class="lineNum">     154</span>              : func (sys *Render3DSystem) appendTileBillboard(quads []r3quad, projector render3d.Projector, c plane.Coord[consts.Tile], img *ebiten.Image, iw, ih int, height float64, col [3]float64) []r3quad {</span>
 <span id="L155"><span class="lineNum">     155</span>              :         // collectBillboards と同じ幾何でビルボード右上隅の world 座標を組む</span>
 <span id="L156"><span class="lineNum">     156</span> <span class="tlaUNC">           0 :         const bw = 0.45</span></span>
 <span id="L157"><span class="lineNum">     157</span> <span class="tlaUNC">           0 :         right := projector.Right()</span></span>

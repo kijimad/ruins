@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -68,7 +68,7 @@
 <span id="L6"><span class="lineNum">       6</span>              : </span>
 <span id="L7"><span class="lineNum">       7</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
 <span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
-<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/geometry&quot;</span>
+<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/plane&quot;</span>
 <span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/i18n&quot;</span>
 <span id="L11"><span class="lineNum">      11</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
 <span id="L12"><span class="lineNum">      12</span>              : </span>
@@ -254,7 +254,7 @@
 <span id="L192"><span class="lineNum">     192</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">           1 :         aPos := world.Components.GridElement.Get(a)</span></span>
 <span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">           1 :         bPos := world.Components.GridElement.Get(b)</span></span>
-<span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">           1 :         return geometry.Distance(float64(aPos.X), float64(aPos.Y), float64(bPos.X), float64(bPos.Y))</span></span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">           1 :         return plane.Distance(float64(aPos.X), float64(aPos.Y), float64(bPos.X), float64(bPos.Y))</span></span>
 <span id="L196"><span class="lineNum">     196</span>              : }</span>
 <span id="L197"><span class="lineNum">     197</span>              : </span>
 <span id="L198"><span class="lineNum">     198</span>              : // checkLineOfSight は射線上の壁と遮蔽物を1パスでチェックする。</span>
@@ -266,7 +266,7 @@
 <span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">           1 :         aPos := world.Components.GridElement.Get(actor)</span></span>
 <span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">           1 :         tPos := world.Components.GridElement.Get(target)</span></span>
 <span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">           1 :         points := geometry.BresenhamLine(consts.Coord[int]{X: int(aPos.X), Y: int(aPos.Y)}, consts.Coord[int]{X: int(tPos.X), Y: int(tPos.Y)})</span></span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">           1 :         points := plane.Line(plane.Coord[int]{X: int(aPos.X), Y: int(aPos.Y)}, plane.Coord[int]{X: int(tPos.X), Y: int(tPos.Y)})</span></span>
 <span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">           1 :         for _, p := range points {</span></span>
 <span id="L209"><span class="lineNum">     209</span> <span class="tlaGNC">           1 :                 entities := query.GetEntitiesAt(world, consts.Tile(p.X), consts.Tile(p.Y))</span></span>
 <span id="L210"><span class="lineNum">     210</span> <span class="tlaGNC">           1 :                 for _, e := range entities {</span></span>

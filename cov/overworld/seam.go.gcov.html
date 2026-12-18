@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-18 12:17:33</td>
+            <td class="headerValue">2026-12-18 16:04:58</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -68,80 +68,81 @@
 <span id="L6"><span class="lineNum">       6</span>              : </span>
 <span id="L7"><span class="lineNum">       7</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
 <span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
-<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/mapplanner&quot;</span>
-<span id="L10"><span class="lineNum">      10</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
-<span id="L11"><span class="lineNum">      11</span>              :         &quot;github.com/kijimaD/ruins/internal/world/query&quot;</span>
-<span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
-<span id="L13"><span class="lineNum">      13</span>              : )</span>
-<span id="L14"><span class="lineNum">      14</span>              : </span>
-<span id="L15"><span class="lineNum">      15</span>              : // RecalcAutotileInRect は矩形 [lo, hi) のタイルのオートタイルを、実エンティティの近傍から計算し直す。</span>
-<span id="L16"><span class="lineNum">      16</span>              : // 近傍を引くため矩形の外側1マスも集めるが、書き換えるのは矩形の中だけにする。</span>
-<span id="L17"><span class="lineNum">      17</span>              : // チャンクを作った後は、チャンクを1マス広げた矩形を渡す。地物が置き換えたタイル自身と、隣のチャンクとの継ぎ目の</span>
-<span id="L18"><span class="lineNum">      18</span>              : // 両側がそろう。チャンクは隣を void として独立に作るので、継ぎ目は隣ができた後に計算し直すまで端の絵のまま残る。</span>
-<span id="L19"><span class="lineNum">      19</span>              : // 隣のチャンクがまだ無い側は外側のマスにタイルが無く、何も書き換えない</span>
-<span id="L20"><span class="lineNum">      20</span>              : func RecalcAutotileInRect(world w.World, lo, hi consts.Coord[consts.Tile]) {</span>
-<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 :         tiles := make(map[gc.GridElement]ecs.Entity)</span></span>
-<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         q := query.ActiveFilter3[gc.GridElement, gc.SpriteRender, gc.Tile](world).Query()</span></span>
-<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
-<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :                 e := q.Entity()</span></span>
-<span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 :                 g := *world.Components.GridElement.Get(e)</span></span>
-<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :                 if g.X &gt;= lo.X-1 &amp;&amp; g.X &lt;= hi.X &amp;&amp; g.Y &gt;= lo.Y-1 &amp;&amp; g.Y &lt;= hi.Y {</span></span>
-<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :                         tiles[g] = e</span></span>
-<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L29"><span class="lineNum">      29</span>              :         }</span>
-<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         idOf := func(g gc.GridElement) (string, bool) {</span></span>
-<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :                 e, ok := tiles[g]</span></span>
-<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :                 if !ok || !world.Components.RawID.Has(e) {</span></span>
-<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :                         return &quot;&quot;, false</span></span>
-<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :                 return world.Components.RawID.Get(e).ID, true</span></span>
-<span id="L36"><span class="lineNum">      36</span>              :         }</span>
-<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :         for g, e := range tiles {</span></span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :                 if g.X &lt; lo.X || g.X &gt;= hi.X || g.Y &lt; lo.Y || g.Y &gt;= hi.Y {</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L40"><span class="lineNum">      40</span>              :                 }</span>
-<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :                 recalcTileAutotile(world, e, g, idOf)</span></span>
-<span id="L42"><span class="lineNum">      42</span>              :         }</span>
-<span id="L43"><span class="lineNum">      43</span>              : }</span>
-<span id="L44"><span class="lineNum">      44</span>              : </span>
-<span id="L45"><span class="lineNum">      45</span>              : // recalcTileAutotile は1タイルのオートタイル SpriteKey を4近傍から再計算する。</span>
-<span id="L46"><span class="lineNum">      46</span>              : func recalcTileAutotile(world w.World, e ecs.Entity, g gc.GridElement, idOf func(gc.GridElement) (string, bool)) {</span>
-<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         if !world.Components.RawID.Has(e) {</span></span>
-<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :                 return</span></span>
-<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :         self := world.Components.RawID.Get(e).ID</span></span>
-<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :         sr := world.Components.SpriteRender.Get(e)</span></span>
-<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :         base, ok := autotileBase(sr.SpriteKey)</span></span>
-<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
-<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :                 return // オートタイルでないタイルはスキップする。数値サフィックスが無い void 等が該当する</span></span>
-<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L56"><span class="lineNum">      56</span>              : </span>
-<span id="L57"><span class="lineNum">      57</span>              :         // 同 id タイルとだけ接続する。表示名は色違いをまとめるので接続判定には使わない。ビット割り当ては</span>
-<span id="L58"><span class="lineNum">      58</span>              :         // mapplanner.AutoTileBits に集約し、生成時の CalculateAutoTileIndex と継ぎ目再計算でビットがずれない</span>
-<span id="L59"><span class="lineNum">      59</span>              :         // ようにする。</span>
-<span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 :         same := func(x, y consts.Tile) bool {</span></span>
-<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :                 n, ok := idOf(gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}})</span></span>
-<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :                 return ok &amp;&amp; n == self</span></span>
-<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :         up := same(g.X, g.Y-1)</span></span>
-<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :         right := same(g.X+1, g.Y)</span></span>
-<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :         down := same(g.X, g.Y+1)</span></span>
-<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :         left := same(g.X-1, g.Y)</span></span>
-<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :         bit := int(mapplanner.AutoTileBits(up, right, down, left))</span></span>
-<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :         sr.SpriteKey = base + &quot;_&quot; + strconv.Itoa(bit)</span></span>
-<span id="L70"><span class="lineNum">      70</span>              : }</span>
-<span id="L71"><span class="lineNum">      71</span>              : </span>
-<span id="L72"><span class="lineNum">      72</span>              : // autotileBase は &quot;dirt_15&quot; → (&quot;dirt&quot;, true) を返す。サフィックスが数値でなければ false。</span>
-<span id="L73"><span class="lineNum">      73</span>              : func autotileBase(key string) (string, bool) {</span>
-<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :         base, suffix, found := strings.CutLast(key, &quot;_&quot;)</span></span>
-<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :         if !found {</span></span>
-<span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, false</span></span>
-<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :         if _, err := strconv.Atoi(suffix); err != nil {</span></span>
-<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, false</span></span>
-<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :         return base, true</span></span>
-<span id="L82"><span class="lineNum">      82</span>              : }</span>
+<span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/plane&quot;</span>
+<span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/mapplanner&quot;</span>
+<span id="L11"><span class="lineNum">      11</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
+<span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/world/query&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              : )</span>
+<span id="L15"><span class="lineNum">      15</span>              : </span>
+<span id="L16"><span class="lineNum">      16</span>              : // RecalcAutotileInRect は矩形 [lo, hi) のタイルのオートタイルを、実エンティティの近傍から計算し直す。</span>
+<span id="L17"><span class="lineNum">      17</span>              : // 近傍を引くため矩形の外側1マスも集めるが、書き換えるのは矩形の中だけにする。</span>
+<span id="L18"><span class="lineNum">      18</span>              : // チャンクを作った後は、チャンクを1マス広げた矩形を渡す。地物が置き換えたタイル自身と、隣のチャンクとの継ぎ目の</span>
+<span id="L19"><span class="lineNum">      19</span>              : // 両側がそろう。チャンクは隣を void として独立に作るので、継ぎ目は隣ができた後に計算し直すまで端の絵のまま残る。</span>
+<span id="L20"><span class="lineNum">      20</span>              : // 隣のチャンクがまだ無い側は外側のマスにタイルが無く、何も書き換えない</span>
+<span id="L21"><span class="lineNum">      21</span>              : func RecalcAutotileInRect(world w.World, lo, hi plane.Coord[consts.Tile]) {</span>
+<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         tiles := make(map[gc.GridElement]ecs.Entity)</span></span>
+<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :         q := query.ActiveFilter3[gc.GridElement, gc.SpriteRender, gc.Tile](world).Query()</span></span>
+<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
+<span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 :                 e := q.Entity()</span></span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :                 g := *world.Components.GridElement.Get(e)</span></span>
+<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :                 if g.X &gt;= lo.X-1 &amp;&amp; g.X &lt;= hi.X &amp;&amp; g.Y &gt;= lo.Y-1 &amp;&amp; g.Y &lt;= hi.Y {</span></span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :                         tiles[g] = e</span></span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L30"><span class="lineNum">      30</span>              :         }</span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         idOf := func(g gc.GridElement) (string, bool) {</span></span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :                 e, ok := tiles[g]</span></span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :                 if !ok || !world.Components.RawID.Has(e) {</span></span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :                         return &quot;&quot;, false</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :                 return world.Components.RawID.Get(e).ID, true</span></span>
+<span id="L37"><span class="lineNum">      37</span>              :         }</span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         for g, e := range tiles {</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                 if g.X &lt; lo.X || g.X &gt;= hi.X || g.Y &lt; lo.Y || g.Y &gt;= hi.Y {</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L41"><span class="lineNum">      41</span>              :                 }</span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :                 recalcTileAutotile(world, e, g, idOf)</span></span>
+<span id="L43"><span class="lineNum">      43</span>              :         }</span>
+<span id="L44"><span class="lineNum">      44</span>              : }</span>
+<span id="L45"><span class="lineNum">      45</span>              : </span>
+<span id="L46"><span class="lineNum">      46</span>              : // recalcTileAutotile は1タイルのオートタイル SpriteKey を4近傍から再計算する。</span>
+<span id="L47"><span class="lineNum">      47</span>              : func recalcTileAutotile(world w.World, e ecs.Entity, g gc.GridElement, idOf func(gc.GridElement) (string, bool)) {</span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         if !world.Components.RawID.Has(e) {</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :                 return</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :         self := world.Components.RawID.Get(e).ID</span></span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :         sr := world.Components.SpriteRender.Get(e)</span></span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :         base, ok := autotileBase(sr.SpriteKey)</span></span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :                 return // オートタイルでないタイルはスキップする。数値サフィックスが無い void 等が該当する</span></span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L57"><span class="lineNum">      57</span>              : </span>
+<span id="L58"><span class="lineNum">      58</span>              :         // 同 id タイルとだけ接続する。表示名は色違いをまとめるので接続判定には使わない。ビット割り当ては</span>
+<span id="L59"><span class="lineNum">      59</span>              :         // mapplanner.AutoTileBits に集約し、生成時の CalculateAutoTileIndex と継ぎ目再計算でビットがずれない</span>
+<span id="L60"><span class="lineNum">      60</span>              :         // ようにする。</span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :         same := func(x, y consts.Tile) bool {</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :                 n, ok := idOf(gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}})</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :                 return ok &amp;&amp; n == self</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :         up := same(g.X, g.Y-1)</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :         right := same(g.X+1, g.Y)</span></span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :         down := same(g.X, g.Y+1)</span></span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :         left := same(g.X-1, g.Y)</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :         bit := int(mapplanner.AutoTileBits(up, right, down, left))</span></span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :         sr.SpriteKey = base + &quot;_&quot; + strconv.Itoa(bit)</span></span>
+<span id="L71"><span class="lineNum">      71</span>              : }</span>
+<span id="L72"><span class="lineNum">      72</span>              : </span>
+<span id="L73"><span class="lineNum">      73</span>              : // autotileBase は &quot;dirt_15&quot; → (&quot;dirt&quot;, true) を返す。サフィックスが数値でなければ false。</span>
+<span id="L74"><span class="lineNum">      74</span>              : func autotileBase(key string) (string, bool) {</span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :         base, suffix, found := strings.CutLast(key, &quot;_&quot;)</span></span>
+<span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :         if !found {</span></span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, false</span></span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :         if _, err := strconv.Atoi(suffix); err != nil {</span></span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, false</span></span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           1 :         return base, true</span></span>
+<span id="L83"><span class="lineNum">      83</span>              : }</span>
         </pre>
               </td>
             </tr>
