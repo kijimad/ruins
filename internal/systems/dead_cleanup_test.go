@@ -282,6 +282,25 @@ func TestDeadCleanupSystem_壊れた収納propは中身を足元へ出す(t *tes
 	assert.False(t, world.Components.LocationInStorage.Has(item), "収納内位置は解除される")
 }
 
+func TestDeadCleanupSystem_死んだ敵のバックパックの中身を足元へ出す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	pos := plane.Coord[consts.Tile]{X: 5, Y: 5}
+	bat, err := lifecycle.SpawnEnemy(world, pos, "bat")
+	require.NoError(t, err)
+	item, err := lifecycle.SpawnItemInBackpack(world, "torch", 1, bat)
+	require.NoError(t, err)
+	world.Components.Dead.Add(bat, &gc.Dead{})
+
+	require.NoError(t, (&DeadCleanupSystem{}).Update(world))
+
+	assert.False(t, world.ECS.Alive(bat))
+	// Destroy は持ち主のバックパックの中身も消すので、その前に足元へ移していなければここで落ちる
+	require.True(t, world.ECS.Alive(item))
+	assert.True(t, world.Components.LocationOnField.Has(item))
+	assert.Equal(t, pos, world.Components.GridElement.Get(item).Coord)
+}
+
 // remainsByCoord は置かれた跡を座標から名前への対応で集める
 func remainsByCoord(world w.World) map[plane.Coord[consts.Tile]]i18n.Msgid {
 	got := map[plane.Coord[consts.Tile]]i18n.Msgid{}
