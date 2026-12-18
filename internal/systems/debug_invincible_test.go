@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/gameaction"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -17,9 +18,9 @@ func TestDebugInvincibleSystem_致死の一撃で倒れたプレイヤーを満�
 
 	world := testutil.InitTestWorld(t)
 	world.Resources.Config.DebugInvincible = true
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, "bat")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "bat")
 	require.NoError(t, err)
 	world.Components.HealthStatus.Get(player).BodyTempOffset = -3
 	world.Components.HealthStatus.Get(player).Parts[gc.BodyPartArms].AddCondition(gc.HealthCondition{Type: gc.ConditionType("fracture"), Severity: gc.SeveritySevere})
@@ -55,7 +56,7 @@ func TestDebugInvincibleSystem_無敵でなければ何もしない(t *testing.T
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	world.Components.HP.Get(player).Current = 1
 	world.Components.Dead.Add(player, &gc.Dead{})

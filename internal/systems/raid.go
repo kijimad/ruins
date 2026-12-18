@@ -7,8 +7,8 @@ import (
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/gamelog"
-	"github.com/kijimaD/ruins/internal/geometry"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -87,7 +87,7 @@ func sendRaid(world w.World, spawner ecs.Entity) int {
 		if solo.Movement == rawschema.Converge || solo.Origin != center || !query.IsEnemy(world, q.Entity()) {
 			continue
 		}
-		if d := geometry.ChebyshevDistance(center, g.Coord); d <= int(sp.Radius) {
+		if d := plane.Chebyshev(center, g.Coord); d <= int(sp.Radius) {
 			inside = append(inside, member{solo, d})
 		}
 	}

@@ -17,13 +17,13 @@ type AreaEntrySystem struct {
 }
 
 // String はシステム名を返す
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys AreaEntrySystem) String() string {
 	return "AreaEntrySystem"
 }
 
 // Update はプレイヤーのエリアを前回と比べ、別のエリアに入ったらスプラッシュを出す
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys *AreaEntrySystem) Update(world w.World) error {
 	area, ok := overworld.PlayerArea(world)
 	if !ok {

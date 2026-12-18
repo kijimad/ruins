@@ -2,7 +2,7 @@ package query
 
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -30,7 +30,7 @@ func FindNearestEntity(world w.World, self ecs.Entity, from *gc.GridElement, mat
 			continue
 		}
 		grid := world.Components.GridElement.Get(entity)
-		dist := geometry.ChebyshevDistance(from.Coord, grid.Coord)
+		dist := plane.Chebyshev(from.Coord, grid.Coord)
 		if nearestDist < 0 || dist < nearestDist {
 			nearestEntity = new(entity)
 			nearestGrid = grid
@@ -70,7 +70,7 @@ func FindNearestCharacter(world w.World, self ecs.Entity, from *gc.GridElement, 
 			continue
 		}
 		grid := world.Components.GridElement.Get(entity)
-		dist := geometry.ChebyshevDistance(from.Coord, grid.Coord)
+		dist := plane.Chebyshev(from.Coord, grid.Coord)
 		if !found || dist < nearestDist || (dist == nearestDist && entity.ID() < nearest.ID()) {
 			nearest = entity
 			nearestGrid = grid

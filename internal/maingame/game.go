@@ -200,7 +200,10 @@ func InitWorld(cfg *config.Config) (w.World, error) {
 	}
 	world.Resources.UIResources = uir
 
-	world.Updaters, world.Renderers = gs.InitializeSystems(world)
+	world.Schedule, world.Drawing, err = gs.NewSchedule(world)
+	if err != nil {
+		return w.World{}, err
+	}
 
 	return world, nil
 }

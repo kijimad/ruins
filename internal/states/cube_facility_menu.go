@@ -7,6 +7,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/inputmapper"
@@ -26,8 +27,8 @@ import (
 type CubeFacilityMenuState struct {
 	es.BaseState[w.World]
 	cube   ecs.Entity
-	cursor consts.Coord[consts.Tile] // キューブ中心からの相対オフセット
-	moving ecs.Entity                // 移している操縦盤。移していなければ InvalidEntity
+	cursor plane.Coord[consts.Tile] // キューブ中心からの相対オフセット
+	moving ecs.Entity               // 移している操縦盤。移していなければ InvalidEntity
 }
 
 var _ es.State[w.World] = &CubeFacilityMenuState{}
@@ -92,9 +93,9 @@ func (st *CubeFacilityMenuState) doAction(world w.World, action inputmapper.Acti
 }
 
 // gridBounds は設備画面に並べるマスの左上と右下を返す。車体を囲む長方形に、枠を置き足せる外周を1マス足す
-func (st *CubeFacilityMenuState) gridBounds(world w.World) (consts.Coord[consts.Tile], consts.Coord[consts.Tile]) {
+func (st *CubeFacilityMenuState) gridBounds(world w.World) (plane.Coord[consts.Tile], plane.Coord[consts.Tile]) {
 	lo, hi := query.BodyBounds(world, st.cube)
-	one := consts.Coord[consts.Tile]{X: 1, Y: 1}
+	one := plane.Coord[consts.Tile]{X: 1, Y: 1}
 	return lo.Sub(one), hi.Add(one)
 }
 
@@ -102,7 +103,7 @@ func (st *CubeFacilityMenuState) gridBounds(world w.World) (consts.Coord[consts.
 func (st *CubeFacilityMenuState) moveCursor(world w.World, dx consts.Tile, dy consts.Tile) {
 	lo, hi := st.gridBounds(world)
 	base := world.Components.GridElement.Get(st.cube).Coord
-	next := base.Add(st.cursor).Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
+	next := base.Add(st.cursor).Add(plane.Coord[consts.Tile]{X: dx, Y: dy})
 	if next.X < lo.X || next.X > hi.X || next.Y < lo.Y || next.Y > hi.Y {
 		return
 	}
@@ -121,7 +122,7 @@ func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.Worl
 				return es.Transition[w.World]{}, err
 			}
 			// 操縦盤を移すとキューブの位置も移り、カーソルはその位置からの差なので、操縦盤の上へ戻す
-			st.cursor = consts.Coord[consts.Tile]{}
+			st.cursor = plane.Coord[consts.Tile]{}
 			st.moving = gc.InvalidEntity
 		}
 		return st.ConsumeTransition(), nil
@@ -162,7 +163,7 @@ func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.Worl
 }
 
 // newCubeTileMenuState は車体の空きマスで、設備を置くか枠を外すかを選ぶメニューを開くファクトリを返す
-func newCubeTileMenuState(cube ecs.Entity, coord consts.Coord[consts.Tile]) es.StateFactory[w.World] {
+func newCubeTileMenuState(cube ecs.Entity, coord plane.Coord[consts.Tile]) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return NewChoiceMenu(func(world w.World) (string, []Choice) {
 			var choices []Choice
@@ -230,7 +231,7 @@ func removeFacility(world w.World, prop ecs.Entity) error {
 }
 
 // cellKindAt は coord のマスの見た目種別と、Used のとき装着されている設備を返す。装着でない prop や壁は障害物。
-func (st *CubeFacilityMenuState) cellKindAt(world w.World, v query.BodyView, coord consts.Coord[consts.Tile]) (hud.FacilityCellKind, ecs.Entity) {
+func (st *CubeFacilityMenuState) cellKindAt(world w.World, v query.BodyView, coord plane.Coord[consts.Tile]) (hud.FacilityCellKind, ecs.Entity) {
 	if !v.InBody(coord) {
 		if v.CanAddFrame(world, coord) {
 			return hud.FacilityCellAddable, ecs.Entity{}
@@ -257,7 +258,7 @@ func (st *CubeFacilityMenuState) Draw(world w.World, screen *ebiten.Image) error
 	cells := make([]hud.FacilityCell, 0, cols*rows)
 	for row := range rows {
 		for col := range cols {
-			coord := lo.Add(consts.Coord[consts.Tile]{X: consts.Tile(col), Y: consts.Tile(row)})
+			coord := lo.Add(plane.Coord[consts.Tile]{X: consts.Tile(col), Y: consts.Tile(row)})
 			kind, facility := st.cellKindAt(world, view, coord)
 			cells = append(cells, hud.FacilityCell{Kind: kind, Icon: st.iconFor(world, kind, facility)})
 		}
@@ -290,7 +291,7 @@ func (st *CubeFacilityMenuState) iconFor(world w.World, kind hud.FacilityCellKin
 }
 
 // cursorContent はカーソルのマスの内容名を返す
-func (st *CubeFacilityMenuState) cursorContent(world w.World, v query.BodyView, coord consts.Coord[consts.Tile]) string {
+func (st *CubeFacilityMenuState) cursorContent(world w.World, v query.BodyView, coord plane.Coord[consts.Tile]) string {
 	if st.moving != gc.InvalidEntity {
 		return query.T(world, "Choose where to move the controls")
 	}
@@ -314,7 +315,7 @@ func (st *CubeFacilityMenuState) cursorContent(world w.World, v query.BodyView, 
 type CubeFacilitySelectState struct {
 	es.BaseState[w.World]
 	cube   ecs.Entity
-	coord  consts.Coord[consts.Tile]
+	coord  plane.Coord[consts.Tile]
 	screen *menuloop.Screen[w.World, CubeFacilitySelectProps]
 }
 
@@ -326,7 +327,7 @@ type CubeFacilitySelectProps struct {
 }
 
 // newCubeFacilitySelectState は coord への装着アイテム選択を開くファクトリを返す
-func newCubeFacilitySelectState(cube ecs.Entity, coord consts.Coord[consts.Tile]) es.StateFactory[w.World] {
+func newCubeFacilitySelectState(cube ecs.Entity, coord plane.Coord[consts.Tile]) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return &CubeFacilitySelectState{cube: cube, coord: coord}, nil
 	}
@@ -393,7 +394,7 @@ func (st *CubeFacilitySelectState) DoAction(world w.World, action inputmapper.Ac
 
 // placeFacilityChoice は候補一覧の idx を coord へ装着する。範囲外の idx は装着せず nil を返す。
 // 画面の選択状態から装着を切り出し、UI ループを介さずに装着ロジックを試験できるようにする。
-func placeFacilityChoice(world w.World, cube ecs.Entity, coord consts.Coord[consts.Tile], candidates []ecs.Entity, idx int) error {
+func placeFacilityChoice(world w.World, cube ecs.Entity, coord plane.Coord[consts.Tile], candidates []ecs.Entity, idx int) error {
 	if idx < 0 || idx >= len(candidates) {
 		return nil
 	}

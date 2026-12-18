@@ -11,6 +11,8 @@ import (
 	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
@@ -733,7 +735,7 @@ func NewTileSpec(raws rawschema.Raws, name string, x, y consts.Tile, autoTileInd
 	entitySpec.Name = &gc.Name{Name: i18n.Msgid(tileRaw.Name)}
 	entitySpec.RawID = &gc.RawID{ID: tileRaw.Id}
 	entitySpec.Description = &gc.Description{Description: i18n.Msgid(tileRaw.Description)}
-	entitySpec.GridElement = &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}}
+	entitySpec.GridElement = &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}}
 
 	// SpriteRenderを設定
 	sprite := toGCSpriteRender(tileRaw.SpriteRender)
@@ -816,13 +818,13 @@ func GetRemains(raws rawschema.Raws, id string) (rawschema.Remains, error) {
 }
 
 // NewRemainsSpec は跡の行から、coord に置く跡の EntitySpec を組む。形は座標の撹拌で選び、ゲームの乱数を消費しない
-func NewRemainsSpec(raws rawschema.Raws, id string, coord consts.Coord[consts.Tile]) (gc.EntitySpec, error) {
+func NewRemainsSpec(raws rawschema.Raws, id string, coord plane.Coord[consts.Tile]) (gc.EntitySpec, error) {
 	r, err := GetRemains(raws, id)
 	if err != nil {
 		return gc.EntitySpec{}, err
 	}
 	// CUE が候補を1つ以上に縛る
-	h := consts.Mix2D(0, coord.X, coord.Y)
+	h := random.Mix2D(0, coord.X, coord.Y)
 	key := r.SpriteKeys[h%uint64(len(r.SpriteKeys))]
 	return gc.EntitySpec{
 		Name:         &gc.Name{Name: i18n.Msgid(r.Name)},
@@ -996,7 +998,7 @@ func GetProfession(raws rawschema.Raws, id string) (rawschema.Profession, error)
 
 // SelectCommandByWeight はコマンドテーブルから行を重み付きランダムに選ぶ。重みを持つ行が無ければ ok は偽
 func SelectCommandByWeight(ct rawschema.CommandTable, rng *rand.Rand) (rawschema.CommandTableEntry, bool) {
-	i, ok := consts.Pick(rng, ct.Entries, func(e rawschema.CommandTableEntry) float64 { return e.Weight })
+	i, ok := random.Pick(rng, ct.Entries, func(e rawschema.CommandTableEntry) float64 { return e.Weight })
 	if !ok {
 		return rawschema.CommandTableEntry{}, false
 	}
@@ -1053,7 +1055,7 @@ func SelectDropByWeight(dt rawschema.DropTable, rng *rand.Rand) (string, error) 
 	for _, e := range dt.Entries {
 		weights = append(weights, e.Weight)
 	}
-	i, ok := consts.Pick(rng, weights, func(w float64) float64 { return w })
+	i, ok := random.Pick(rng, weights, func(w float64) float64 { return w })
 	if !ok || i == 0 {
 		return "", nil
 	}
@@ -1101,7 +1103,7 @@ func DrawFromItemTable(raws rawschema.Raws, it rawschema.ItemTable, rng *rand.Ra
 		return nil, err
 	}
 	entries := ItemEntriesAt(it, danger)
-	i, ok := consts.Pick(rng, entries, func(e rawschema.ItemTableEntry) float64 { return e.Weight })
+	i, ok := random.Pick(rng, entries, func(e rawschema.ItemTableEntry) float64 { return e.Weight })
 	if !ok {
 		return nil, nil
 	}
@@ -1114,7 +1116,7 @@ func SelectEnemyByWeight(et rawschema.EnemyTable, rng *rand.Rand, danger int) (s
 		return "", err
 	}
 	entries := EnemyEntriesAt(et, danger)
-	i, ok := consts.Pick(rng, entries, func(e rawschema.EnemyTableEntry) float64 { return e.Weight })
+	i, ok := random.Pick(rng, entries, func(e rawschema.EnemyTableEntry) float64 { return e.Weight })
 	if !ok {
 		return "", nil
 	}

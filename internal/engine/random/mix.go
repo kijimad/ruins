@@ -1,4 +1,4 @@
-package consts
+package random
 
 // Mix64 は splitmix64 の仕上げで x を撹拌する
 func Mix64(x uint64) uint64 {

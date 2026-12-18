@@ -3,6 +3,7 @@ package activity
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -65,7 +66,7 @@ func TestReadBehavior_Validate_RequiredLevelNotMet(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	world.Components.Skills.Add(actor, gc.NewSkills())
 
 	bookEntity := world.ECS.NewEntity()
@@ -87,7 +88,7 @@ func TestReadBehavior_Validate_RequiredLevelMet(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 
 	skills := gc.NewSkills()
 	skills.Get("sword").Value = 3
@@ -111,7 +112,7 @@ func TestReadBehavior_Validate_Success(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 
 	bookEntity := world.ECS.NewEntity()
 	book := &gc.Book{
@@ -131,7 +132,7 @@ func TestReadBehavior_DoTurn_AdvancesProgress(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	world.Components.Skills.Add(actor, gc.NewSkills())
 	world.Components.Abilities.Add(actor, &gc.Abilities{})
 
@@ -162,7 +163,7 @@ func TestReadBehavior_DoTurn_GainsSkillExp(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 
 	skills := gc.NewSkills()
 	world.Components.Skills.Add(actor, skills)
@@ -194,7 +195,7 @@ func TestReadBehavior_DoTurn_NoExpWhenTooHard(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 
 	skills := gc.NewSkills()
 	world.Components.Skills.Add(actor, skills)
@@ -227,7 +228,7 @@ func TestReadBehavior_DoTurn_CompletesWhenEffortReached(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	world.Components.Skills.Add(actor, gc.NewSkills())
 	world.Components.Abilities.Add(actor, &gc.Abilities{})
 
@@ -260,10 +261,10 @@ func TestReadBehavior_DoTurn_CanceledByEnemy(t *testing.T) {
 	actor := world.ECS.NewEntity()
 	world.Components.Player.Add(actor, &gc.Player{})
 	world.Components.FactionAlly.Add(actor, &gc.FactionAlly{})
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 
 	// 隣に敵を配置する
-	_, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 6, Y: 5}, "fireball")
+	_, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 6, Y: 5}, "fireball")
 	require.NoError(t, err)
 
 	bookEntity := world.ECS.NewEntity()
@@ -293,7 +294,7 @@ func TestReadBehavior_DoTurn_SkillLevelUp(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	world.Components.Player.Add(actor, &gc.Player{})
 
 	skills := gc.NewSkills()
@@ -329,7 +330,7 @@ func TestReadBehavior_NoSkillsComponent(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	// Skillsコンポーネントなし → panicしない
 
 	bookEntity := world.ECS.NewEntity()

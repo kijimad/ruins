@@ -15,13 +15,13 @@ import (
 type StatsChangedSystem struct{}
 
 // String はシステム名を返す
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys StatsChangedSystem) String() string {
 	return "StatsChangedSystem"
 }
 
 // Update はステータス再計算フラグをチェックし、必要に応じてステータスを再計算する
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys *StatsChangedSystem) Update(world w.World) error {
 	var targets []ecs.Entity
 	q := query.ActiveFilter1[gc.StatsChanged](world).Query()

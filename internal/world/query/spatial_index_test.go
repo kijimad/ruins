@@ -6,6 +6,7 @@ import (
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -19,7 +20,7 @@ import (
 func spawnCharacterAt(world w.World, x, y consts.Tile) ecs.Entity {
 	e := world.ECS.NewEntity()
 	world.Components.SoloAI.Add(e, &gc.SoloAI{})
-	world.Components.GridElement.Add(e, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}})
+	world.Components.GridElement.Add(e, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}})
 	return e
 }
 
@@ -27,7 +28,7 @@ func TestGetSpatialIndex_キャラクターは通れないマスに含まれな�
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	other := spawnCharacterAt(world, 11, 10)
@@ -54,20 +55,20 @@ func TestBuildSpatialIndex_退避中エンティティは索引に含まれな�
 	world := testutil.InitTestWorld(t)
 
 	// 現ステージの敵。索引に載るべき
-	activePos := consts.Coord[consts.Tile]{X: 5, Y: 5}
+	activePos := plane.Coord[consts.Tile]{X: 5, Y: 5}
 	active := world.ECS.NewEntity()
 	world.Components.GridElement.Add(active, &gc.GridElement{Coord: activePos})
 	world.Components.SoloAI.Add(active, &gc.SoloAI{})
 
 	// 退避中ステージの敵。索引に載らないべき
-	suspendedPos := consts.Coord[consts.Tile]{X: 6, Y: 6}
+	suspendedPos := plane.Coord[consts.Tile]{X: 6, Y: 6}
 	suspendedChar := world.ECS.NewEntity()
 	world.Components.GridElement.Add(suspendedChar, &gc.GridElement{Coord: suspendedPos})
 	world.Components.SoloAI.Add(suspendedChar, &gc.SoloAI{})
 	world.Components.Suspended.Add(suspendedChar, &gc.Suspended{})
 
 	// 退避中の障害物。通れないマスの索引に載らないべき
-	wallPos := consts.Coord[consts.Tile]{X: 7, Y: 7}
+	wallPos := plane.Coord[consts.Tile]{X: 7, Y: 7}
 	wall := world.ECS.NewEntity()
 	world.Components.GridElement.Add(wall, &gc.GridElement{Coord: wallPos})
 	world.Components.Tile.Add(wall, &gc.Tile{})
@@ -90,14 +91,14 @@ func TestBuildSpatialIndex_障害物とDeadの除外(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	wallPos := consts.Coord[consts.Tile]{X: 3, Y: 3}
+	wallPos := plane.Coord[consts.Tile]{X: 3, Y: 3}
 	wall := world.ECS.NewEntity()
 	world.Components.GridElement.Add(wall, &gc.GridElement{Coord: wallPos})
 	world.Components.Tile.Add(wall, &gc.Tile{})
 	world.Components.Passage.Add(wall, &gc.Passage{})
 	world.Components.Visibility.Add(wall, &gc.Visibility{})
 
-	deadWallPos := consts.Coord[consts.Tile]{X: 4, Y: 4}
+	deadWallPos := plane.Coord[consts.Tile]{X: 4, Y: 4}
 	deadWall := world.ECS.NewEntity()
 	world.Components.GridElement.Add(deadWall, &gc.GridElement{Coord: deadWallPos})
 	world.Components.Tile.Add(deadWall, &gc.Tile{})
@@ -105,7 +106,7 @@ func TestBuildSpatialIndex_障害物とDeadの除外(t *testing.T) {
 	world.Components.Visibility.Add(deadWall, &gc.Visibility{})
 	world.Components.Dead.Add(deadWall, &gc.Dead{})
 
-	deadCharPos := consts.Coord[consts.Tile]{X: 5, Y: 5}
+	deadCharPos := plane.Coord[consts.Tile]{X: 5, Y: 5}
 	deadChar := spawnCharacterAt(world, deadCharPos.X, deadCharPos.Y)
 	world.Components.Dead.Add(deadChar, &gc.Dead{})
 
@@ -123,7 +124,7 @@ func TestUpdateCharacterPositionInIndex_増分更新でBuiltを保つ(t *testing
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	si := query.GetSpatialIndex(world)
@@ -131,12 +132,12 @@ func TestUpdateCharacterPositionInIndex_増分更新でBuiltを保つ(t *testing
 	require.True(t, si.Built)
 
 	// (10,10) -> (11,10) へ増分更新する（無効化しない）
-	query.UpdateCharacterPositionInIndex(world, player, consts.Coord[consts.Tile]{X: 10, Y: 10}, consts.Coord[consts.Tile]{X: 11, Y: 10})
+	query.UpdateCharacterPositionInIndex(world, player, plane.Coord[consts.Tile]{X: 10, Y: 10}, plane.Coord[consts.Tile]{X: 11, Y: 10})
 
 	assert.True(t, si.Built, "増分更新は再構築を起こさずBuiltを保つ")
-	_, oldOccupied := si.CharacterAt(consts.Coord[consts.Tile]{X: 10, Y: 10})
+	_, oldOccupied := si.CharacterAt(plane.Coord[consts.Tile]{X: 10, Y: 10})
 	assert.False(t, oldOccupied, "旧タイルは空になる")
-	got, newOccupied := si.CharacterAt(consts.Coord[consts.Tile]{X: 11, Y: 10})
+	got, newOccupied := si.CharacterAt(plane.Coord[consts.Tile]{X: 11, Y: 10})
 	assert.True(t, newOccupied, "新タイルにキャラがいる")
 	assert.Equal(t, player, got, "新タイルは移動したエンティティ")
 }
@@ -145,7 +146,7 @@ func TestUpdateCharacterPositionInIndex_入れ替えは順序非依存(t *testin
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	other := spawnCharacterAt(world, 12, 10)
 
@@ -175,7 +176,7 @@ func TestSpatialIndex_移動で再構築チャーンが起きない(t *testing.T
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	si := query.GetSpatialIndex(world)
@@ -187,7 +188,7 @@ func TestSpatialIndex_移動で再構築チャーンが起きない(t *testing.T
 	const steps = 5
 	for range steps {
 		grid := world.Components.GridElement.Get(player)
-		dest := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: grid.X + 1, Y: grid.Y}}
+		dest := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: grid.X + 1, Y: grid.Y}}
 		_, err := activity.Execute(activity.NewMoveActivity(dest), player, world)
 		require.NoError(t, err)
 	}
@@ -196,7 +197,7 @@ func TestSpatialIndex_移動で再構築チャーンが起きない(t *testing.T
 		"移動は増分更新され、空間インデックスの再構築チャーンを起こさない（旧実装なら移動数だけ増える）")
 
 	// 位置もインデックスに正しく反映されている
-	got, ok := si.CharacterAt(consts.Coord[consts.Tile]{X: 15, Y: 10})
+	got, ok := si.CharacterAt(plane.Coord[consts.Tile]{X: 15, Y: 10})
 	assert.True(t, ok, "移動後の位置がインデックスに反映されている")
 	assert.Equal(t, player, got, "移動先タイルはプレイヤー")
 }
@@ -205,7 +206,7 @@ func TestInvalidateSpatialIndex_全マップがクリアされる(t *testing.T) 
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	_ = spawnCharacterAt(world, 11, 10)

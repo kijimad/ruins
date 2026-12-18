@@ -2,6 +2,7 @@ package components
 
 import (
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -129,9 +130,9 @@ func (*CloseDoorParams) isActivityParams() {}
 
 // DriveParams はキューブを運転する1歩のパラメータ。
 type DriveParams struct {
-	Cube ecs.Entity                // 運転しているキューブ
-	Dir  consts.Coord[consts.Tile] // 動かす向き。Turn なら向き直る先の向き
-	Turn bool                      // 動かずに、操縦盤を中心に Dir の向きへ90度向き直る
+	Cube ecs.Entity               // 運転しているキューブ
+	Dir  plane.Coord[consts.Tile] // 動かす向き。Turn なら向き直る先の向き
+	Turn bool                     // 動かずに、操縦盤を中心に Dir の向きへ90度向き直る
 }
 
 func (*DriveParams) isActivityParams() {}

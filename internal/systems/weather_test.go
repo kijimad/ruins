@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -12,12 +13,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestWeatherSystem_スペルが尽きると次の天候へ遷移する は、runTurnEndSystems から呼ばれる WeatherSystem が
-// 実際にスペルを進めることを固定する。登録漏れで天候が一度も動かない回帰を捕まえる。
+// TestWeatherSystem_スペルが尽きると次の天候へ遷移する は、ターンの終わりの段で回る WeatherSystem が
+// 実際にスペルを進めることを固定する。
 func TestWeatherSystem_スペルが尽きると次の天候へ遷移する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	query.EnsureSeamlessBand(world)
 
@@ -35,7 +36,7 @@ func TestWeatherSystem_スペルが尽きると次の天候へ遷移する(t *te
 func TestWeatherSystem_スペルが続く間は遷移しない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	query.EnsureSeamlessBand(world)
 
@@ -73,7 +74,7 @@ func TestPlayerNorthDepth(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		sb := query.EnsureSeamlessBand(world)
 		sb.ChunkH, sb.Rows = 30, 3
-		_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 15}, "ash")
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 15}, "ash")
 		require.NoError(t, err)
 
 		assert.Equal(t, query.NorthDepthChunks(world, 15), playerNorthDepth(world))

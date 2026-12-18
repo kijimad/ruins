@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -20,13 +21,13 @@ func TestPickupBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		_, err = lifecycle.SpawnFieldItem(world, "wooden_sword", 10, 10, 1)
 		require.NoError(t, err)
 
-		comp := NewPickupTileActivity(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+		comp := NewPickupTileActivity(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 
 		pa := &PickupBehavior{}
 		err = pa.Validate(comp, player, world)
@@ -37,7 +38,7 @@ func TestPickupBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// アイテムは別のタイルにある
@@ -45,7 +46,7 @@ func TestPickupBehavior_Validate(t *testing.T) {
 		require.NoError(t, err)
 
 		// 対象タイルには拾えるものがないので Targets が空になる
-		comp := NewPickupTileActivity(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+		comp := NewPickupTileActivity(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 
 		pa := &PickupBehavior{}
 		err = pa.Validate(comp, player, world)
@@ -57,7 +58,7 @@ func TestPickupBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// PickupParams が付かない不正なアクティビティは型アサートで弾かれる
@@ -96,13 +97,13 @@ func TestPickupBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		item, err := lifecycle.SpawnFieldItem(world, "wooden_sword", 10, 10, 1)
 		require.NoError(t, err)
 
-		comp := NewPickupTileActivity(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+		comp := NewPickupTileActivity(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 
 		pa := &PickupBehavior{}
 		err = pa.DoTurn(comp, player, world)
@@ -120,14 +121,14 @@ func TestPickupBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// 別のタイルにアイテムがある
 		_, err = lifecycle.SpawnFieldItem(world, "wooden_sword", 20, 20, 1)
 		require.NoError(t, err)
 
-		comp := NewPickupTileActivity(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+		comp := NewPickupTileActivity(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 
 		pa := &PickupBehavior{}
 		err = pa.DoTurn(comp, player, world)
@@ -140,7 +141,7 @@ func TestPickupBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// PickupParams が付かない不正なアクティビティは DoTurn でキャンセルへ落ちる
@@ -164,7 +165,7 @@ func TestPickupBehavior_DoTurn_Target(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		item1, err := lifecycle.SpawnFieldItem(world, "wooden_sword", 10, 10, 1)
@@ -196,7 +197,7 @@ func TestNewPickupStackActivity_同一スタックをまとめて拾う(t *testi
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	// 同一品種3個を同じタイルへ。代表1個を対象にスタック丸ごと拾う
@@ -212,14 +213,14 @@ func TestNewPickupStackActivity_同一スタックをまとめて拾う(t *testi
 	// 代表を含むスタック全部がバックパックへ移る。表示の個数と拾う個数が揃う
 	assert.Equal(t, 3, query.GetEntityCount(world, rep), "3個ともバックパックのスタックになる")
 	assert.True(t, world.Components.LocationInBackpack.Has(rep))
-	assert.Empty(t, query.PickablesAt(world, consts.Coord[consts.Tile]{X: 10, Y: 10}), "床に拾える物は残らない")
+	assert.Empty(t, query.PickablesAt(world, plane.Coord[consts.Tile]{X: 10, Y: 10}), "床に拾える物は残らない")
 }
 
 func TestNewPickupStackActivity_束から個数を選んで拾う(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	rep, err := lifecycle.SpawnFieldItem(world, "wooden_sword", 10, 10, 5)
 	require.NoError(t, err)
@@ -227,7 +228,7 @@ func TestNewPickupStackActivity_束から個数を選んで拾う(t *testing.T) 
 	comp := NewPickupStackActivity(world, rep, 2)
 	require.NoError(t, (&PickupBehavior{}).DoTurn(comp, player, world))
 
-	assert.Len(t, query.PickablesAt(world, consts.Coord[consts.Tile]{X: 10, Y: 10}), 3, "床に3個残る")
+	assert.Len(t, query.PickablesAt(world, plane.Coord[consts.Tile]{X: 10, Y: 10}), 3, "床に3個残る")
 	got, ok := query.FindStackInInventory(world, "wooden_sword")
 	require.True(t, ok)
 	assert.Equal(t, 2, query.GetEntityCount(world, got), "バックパックに2個入る")
@@ -241,7 +242,7 @@ func TestPickupBehavior_Validate_Target(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		item, err := lifecycle.SpawnFieldItem(world, "wooden_sword", 10, 10, 1)
@@ -258,7 +259,7 @@ func TestPickupBehavior_Validate_Target(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		prop := world.ECS.NewEntity()
@@ -266,7 +267,7 @@ func TestPickupBehavior_Validate_Target(t *testing.T) {
 		world.Components.Passage.Add(prop, &gc.Passage{})
 		world.Components.Visibility.Add(prop, &gc.Visibility{})
 		world.Components.Name.Add(prop, &gc.Name{Name: "テスト設置物"})
-		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 		world.Components.LocationOnField.Add(prop, &gc.LocationOnField{})
 
 		comp := NewPickupStackActivity(world, prop, query.GetEntityCount(world, prop))
@@ -285,7 +286,7 @@ func TestPickupBehavior_Validate_Prop(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		prop := world.ECS.NewEntity()
@@ -293,11 +294,11 @@ func TestPickupBehavior_Validate_Prop(t *testing.T) {
 		world.Components.Passage.Add(prop, &gc.Passage{})
 		world.Components.Visibility.Add(prop, &gc.Visibility{})
 		world.Components.Name.Add(prop, &gc.Name{Name: "テスト設置物"})
-		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 		world.Components.LocationOnField.Add(prop, &gc.LocationOnField{})
 
 		// 設置物は PickablesAt で除かれ Targets が空になる
-		comp := NewPickupTileActivity(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+		comp := NewPickupTileActivity(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 
 		pa := &PickupBehavior{}
 		err = pa.Validate(comp, player, world)
@@ -309,7 +310,7 @@ func TestPickupBehavior_Validate_Prop(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		_, err = lifecycle.SpawnFieldItem(world, "wooden_sword", 5, 5, 1)
@@ -320,10 +321,10 @@ func TestPickupBehavior_Validate_Prop(t *testing.T) {
 		world.Components.Passage.Add(prop, &gc.Passage{})
 		world.Components.Visibility.Add(prop, &gc.Visibility{})
 		world.Components.Name.Add(prop, &gc.Name{Name: "テスト設置物"})
-		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 		world.Components.Interactable.Add(prop, &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionMelee}})
 
-		comp := NewPickupTileActivity(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
+		comp := NewPickupTileActivity(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
 
 		pa := &PickupBehavior{}
 		err = pa.Validate(comp, player, world)
@@ -338,7 +339,7 @@ func TestPickupBehavior_DoTurn_Prop(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 8, Y: 6}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 8, Y: 6}, "ash")
 		require.NoError(t, err)
 
 		prop := world.ECS.NewEntity()
@@ -347,10 +348,10 @@ func TestPickupBehavior_DoTurn_Prop(t *testing.T) {
 		world.Components.Visibility.Add(prop, &gc.Visibility{})
 		world.Components.Name.Add(prop, &gc.Name{Name: "テスト設置物"})
 		world.Components.HP.Add(prop, &gc.HP{Max: 10, Current: 10})
-		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 8, Y: 6}})
+		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 8, Y: 6}})
 		world.Components.LocationOnField.Add(prop, &gc.LocationOnField{})
 
-		comp := NewPickupTileActivity(world, consts.Coord[consts.Tile]{X: 8, Y: 6})
+		comp := NewPickupTileActivity(world, plane.Coord[consts.Tile]{X: 8, Y: 6})
 
 		pa := &PickupBehavior{}
 		err = pa.DoTurn(comp, player, world)

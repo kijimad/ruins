@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"math"
 
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	"github.com/kijimaD/ruins/internal/consts"
@@ -76,8 +77,8 @@ type Camera struct {
 	// Scale/Pos/Target は真上から見下ろす2D描画のカメラ。ズーム率とワールドピクセルの位置。
 	// 追従のため、位置は実際値と目標値を別々に持つ
 	Scale  float64
-	Pos    consts.Coord[consts.WorldPixel]
-	Target consts.Coord[consts.WorldPixel]
+	Pos    plane.Coord[consts.WorldPixel]
+	Target plane.Coord[consts.WorldPixel]
 
 	// Orient は水平向き、Pitch は見下ろし角のラジアン、Dist は注視点からカメラまでのタイル数
 	Orient      Orient

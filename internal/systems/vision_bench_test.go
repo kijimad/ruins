@@ -5,9 +5,10 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 )
 
-// 視界再計算 calculateTileVisibilityWithDistance の実寸を測るベンチ。半径は実ゲームと同じ
+// 視界再計算 fieldOfView の実寸を測るベンチ。半径は実ゲームと同じ
 // VisionRadiusTiles=40。荒れ地は壁が無くレイが最後まで伸びる最悪ケース、市街地は建物で
 // レイが早期終了しつつ blockIndex 参照が重いケース。視界更新は毎ターンここを丸ごと引き直すので、
 // 1回のコストが体感に直結する。回帰の番人として置く。
@@ -16,9 +17,9 @@ import (
 const benchPlayerTile = 60
 
 // benchPlayerPos はプレイヤーのワールドピクセル座標(タイル中心)を返す。
-func benchPlayerPos() consts.Coord[consts.WorldPixel] {
+func benchPlayerPos() plane.Coord[consts.WorldPixel] {
 	c := benchPlayerTile*int(consts.TileSize) + int(consts.TileSize)/2
-	return consts.Coord[consts.WorldPixel]{X: consts.WorldPixel(c), Y: consts.WorldPixel(c)}
+	return plane.Coord[consts.WorldPixel]{X: consts.WorldPixel(c), Y: consts.WorldPixel(c)}
 }
 
 // cityBlockIndex は市街地を模した blockIndex を作る。5×5 の壁枠の建物を 8 タイル間隔で敷き、
@@ -37,7 +38,7 @@ func cityBlockIndex() map[gc.GridElement]bool {
 					if x == benchPlayerTile && y == benchPlayerTile {
 						continue // プレイヤー位置は空ける
 					}
-					idx[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}}] = true
+					idx[gc.GridElement{Coord: plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}}] = true
 				}
 			}
 		}
@@ -49,9 +50,15 @@ func benchVision(b *testing.B, block map[gc.GridElement]bool) {
 	b.Helper()
 	pos := benchPlayerPos()
 	radius := consts.WorldPixel(consts.VisionRadiusTiles) * consts.TileSize
+	blocks := blocksIn(block)
+	visible := 0
 	b.ResetTimer()
 	for range b.N {
-		calculateTileVisibilityWithDistance(pos, radius, block)
+		fieldOfView(pos, radius, blocks, func(_ plane.Coord[consts.Tile], v bool) {
+			if v {
+				visible++
+			}
+		})
 	}
 }
 

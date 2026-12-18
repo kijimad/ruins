@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -17,7 +18,7 @@ import (
 // チャンクを作った後は、チャンクを1マス広げた矩形を渡す。地物が置き換えたタイル自身と、隣のチャンクとの継ぎ目の
 // 両側がそろう。チャンクは隣を void として独立に作るので、継ぎ目は隣ができた後に計算し直すまで端の絵のまま残る。
 // 隣のチャンクがまだ無い側は外側のマスにタイルが無く、何も書き換えない
-func RecalcAutotileInRect(world w.World, lo, hi consts.Coord[consts.Tile]) {
+func RecalcAutotileInRect(world w.World, lo, hi plane.Coord[consts.Tile]) {
 	tiles := make(map[gc.GridElement]ecs.Entity)
 	q := query.ActiveFilter3[gc.GridElement, gc.SpriteRender, gc.Tile](world).Query()
 	for q.Next() {
@@ -58,7 +59,7 @@ func recalcTileAutotile(world w.World, e ecs.Entity, g gc.GridElement, idOf func
 	// mapplanner.AutoTileBits に集約し、生成時の CalculateAutoTileIndex と継ぎ目再計算でビットがずれない
 	// ようにする。
 	same := func(x, y consts.Tile) bool {
-		n, ok := idOf(gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}})
+		n, ok := idOf(gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}})
 		return ok && n == self
 	}
 	up := same(g.X, g.Y-1)

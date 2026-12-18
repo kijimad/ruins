@@ -4,7 +4,7 @@ import (
 	"strconv"
 
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -37,7 +37,7 @@ func InReach(world w.World, actor, target ecs.Entity) bool {
 	if !world.Components.GridElement.Has(actor) || !world.Components.GridElement.Has(target) {
 		return false
 	}
-	return geometry.ChebyshevDistance(world.Components.GridElement.Get(actor).Coord, world.Components.GridElement.Get(target).Coord) <= 1
+	return plane.Chebyshev(world.Components.GridElement.Get(actor).Coord, world.Components.GridElement.Get(target).Coord) <= 1
 }
 
 // IsPlacedOrCarried は entity がマスに置いてあるか、持たれているかを返す。収納の中の物は偽

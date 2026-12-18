@@ -5,6 +5,7 @@ import (
 	"sync"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -51,8 +52,8 @@ func RegionsOf(raws rawschema.Raws, runSeed uint64) RegionPlan {
 	}
 	var p RegionPlan
 	for _, st := range raw.RegionStages(raws) {
-		roll := consts.HashRoll(consts.Mix2D(runSeed^regionSalt, int(st.MinDanger), 0))
-		i, ok := consts.Pick(roll, st.Regions, func(r *rawschema.Region) float64 { return float64(r.Weight) })
+		roll := random.HashRoll(random.Mix2D(runSeed^regionSalt, int(st.MinDanger), 0))
+		i, ok := random.Pick(roll, st.Regions, func(r *rawschema.Region) float64 { return float64(r.Weight) })
 		if !ok {
 			// 段は1行以上を持ち、重みが1以上であることを raw のスキーマが保証する
 			panic("region stage has no region")

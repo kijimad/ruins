@@ -11,7 +11,6 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
-	gs "github.com/kijimaD/ruins/internal/systems"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
@@ -57,7 +56,7 @@ func (st *StorageMenuState) OnStart(_ w.World) error {
 // Update はゲームステートの更新処理を行う
 func (st *StorageMenuState) Update(world w.World) (es.Transition[w.World], error) {
 	// 収納の出し入れで所持品が変わると WeightDirty が立つ。再計算を回して総重量表示を更新する
-	if err := runUpdaters(world, &gs.WeightDirtySystem{}); err != nil {
+	if err := world.Schedule.Run(world, w.PassDerive); err != nil {
 		return es.Transition[w.World]{}, err
 	}
 	return st.screen.Update(world)

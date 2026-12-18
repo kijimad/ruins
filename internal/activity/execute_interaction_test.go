@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -76,10 +77,10 @@ func TestExecuteInteraction_Door(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
-		doorEntity, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
+		doorEntity, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 
 		// ExecuteInteractionを実行
@@ -98,10 +99,10 @@ func TestExecuteInteraction_Door(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
-		doorEntity, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
+		doorEntity, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 		world.Components.Door.Get(doorEntity).IsOpen = true
 
@@ -124,11 +125,11 @@ func TestExecuteInteraction_Talk(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	// 商人は Dialog と FactionNeutral を持つ
-	npcEntity, err := lifecycle.SpawnNeutralNPC(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, "merchant")
+	npcEntity, err := lifecycle.SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "merchant")
 	require.NoError(t, err)
 
 	// ExecuteInteractionを実行
@@ -149,11 +150,11 @@ func TestExecuteInteraction_Item(t *testing.T) {
 	// 素のエンティティを使う
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
-	world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 
 	// アイテムを作成
 	itemEntity := world.ECS.NewEntity()
-	world.Components.GridElement.Add(itemEntity, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+	world.Components.GridElement.Add(itemEntity, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 	world.Components.Interactable.Add(itemEntity, &gc.Interactable{
 		Interactions: []gc.InteractionKind{gc.InteractionItem},
 	})
@@ -176,9 +177,9 @@ func TestExecuteInteraction_Melee(t *testing.T) {
 	// プレイヤーを作成（攻撃手段なし）
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
-	world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 
-	enemyEntity, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
+	enemyEntity, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
 	require.NoError(t, err)
 
 	// 攻撃能力を欠くのは不変条件違反なのでシステムエラーとして伝播する
@@ -198,7 +199,7 @@ func TestExecuteInteraction_Melee_BareHands(t *testing.T) {
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
 	world.Components.TurnBased.Add(player, &gc.TurnBased{})
-	world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 	world.Components.Abilities.Add(player, &gc.Abilities{
 		Strength:  gc.Ability{Base: 5, Total: 5},
 		Dexterity: gc.Ability{Base: 5, Total: 5},
@@ -208,7 +209,7 @@ func TestExecuteInteraction_Melee_BareHands(t *testing.T) {
 
 	// 敵を作成
 	enemyEntity := world.ECS.NewEntity()
-	world.Components.GridElement.Add(enemyEntity, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}})
+	world.Components.GridElement.Add(enemyEntity, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}})
 	world.Components.Interactable.Add(enemyEntity, &gc.Interactable{
 		Interactions: []gc.InteractionKind{gc.InteractionMelee},
 	})
@@ -266,11 +267,11 @@ func TestExecuteInteraction_Door_NoDoorComponent(t *testing.T) {
 
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
-	world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 
 	// DoorInteractionを持つがDoorコンポーネントがないエンティティ
 	doorEntity := world.ECS.NewEntity()
-	world.Components.GridElement.Add(doorEntity, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}})
+	world.Components.GridElement.Add(doorEntity, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}})
 	world.Components.Interactable.Add(doorEntity, &gc.Interactable{
 		Interactions: []gc.InteractionKind{gc.InteractionDoor},
 	})
@@ -288,11 +289,11 @@ func TestExecuteInteraction_Talk_NoDialogComponent(t *testing.T) {
 
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
-	world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 
 	// TalkInteractionを持つがDialogコンポーネントがないエンティティ
 	npcEntity := world.ECS.NewEntity()
-	world.Components.GridElement.Add(npcEntity, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}})
+	world.Components.GridElement.Add(npcEntity, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}})
 	world.Components.Interactable.Add(npcEntity, &gc.Interactable{
 		Interactions: []gc.InteractionKind{gc.InteractionTalk},
 	})
@@ -338,7 +339,7 @@ func TestExecuteInteraction_Storage_未探索の収納は探索アクティビ�
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	storageEntity := world.ECS.NewEntity()
@@ -374,7 +375,7 @@ func TestExecuteInteraction_Prop(t *testing.T) {
 
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
-		world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+		world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 		world.Components.Abilities.Add(player, &gc.Abilities{
 			Strength:  gc.Ability{Base: 5, Total: 5},
 			Dexterity: gc.Ability{Base: 5, Total: 5},
@@ -382,7 +383,7 @@ func TestExecuteInteraction_Prop(t *testing.T) {
 		world.Components.TurnBased.Add(player, &gc.TurnBased{})
 
 		prop := world.ECS.NewEntity()
-		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}})
+		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}})
 		world.Components.Name.Add(prop, &gc.Name{Name: "木箱"})
 		world.Components.Prop.Add(prop, &gc.Prop{})
 		world.Components.Passage.Add(prop, &gc.Passage{})
@@ -410,14 +411,14 @@ func TestExecuteInteraction_Prop(t *testing.T) {
 
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
-		world.Components.GridElement.Add(player, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}})
+		world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 		world.Components.Abilities.Add(player, &gc.Abilities{
 			Strength:  gc.Ability{Base: 5, Total: 5},
 			Dexterity: gc.Ability{Base: 5, Total: 5},
 		})
 
 		prop := world.ECS.NewEntity()
-		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}})
+		world.Components.GridElement.Add(prop, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}})
 		world.Components.Name.Add(prop, &gc.Name{Name: "壊れた木箱"})
 		world.Components.Prop.Add(prop, &gc.Prop{})
 		world.Components.Passage.Add(prop, &gc.Passage{})

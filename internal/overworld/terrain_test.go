@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -20,7 +21,7 @@ func TestRawTerrainAt_開始チャンクの周りは森も湖も置かない(t *
 		s := spawnChunkOf(planTestCols, planTestSpawn)
 		for dy := -terrainSpawnClear; dy <= terrainSpawnClear; dy++ {
 			for dx := -terrainSpawnClear; dx <= terrainSpawnClear; dx++ {
-				kind, _ := rawTerrainAt(raws, seed, s.Add(consts.Coord[consts.Chunk]{X: dx, Y: dy}), planTestCols, planTestSpawn)
+				kind, _ := rawTerrainAt(raws, seed, s.Add(plane.Coord[consts.Chunk]{X: dx, Y: dy}), planTestCols, planTestSpawn)
 				got[kind]++
 			}
 		}
@@ -34,7 +35,7 @@ func TestRawTerrainAt_森も湖も出る(t *testing.T) {
 	got := map[terrainKind]bool{}
 	for y := planTestTop; y <= planTestBottom; y++ {
 		for x := range planTestCols {
-			kind, _ := rawTerrainAt(raws, 0, consts.Coord[consts.Chunk]{X: x, Y: y}, planTestCols, planTestSpawn)
+			kind, _ := rawTerrainAt(raws, 0, plane.Coord[consts.Chunk]{X: x, Y: y}, planTestCols, planTestSpawn)
 			got[kind] = true
 		}
 	}
@@ -66,19 +67,19 @@ func TestTrunkX_湖を通らずに計画区間を抜けられるなら幹線は�
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	lo, hi, _ := trunkColumns(planTestCols)
 	rows := consts.Chunk(raws.RoadNetwork.SpanRows)
-	dry, wet := 0, []consts.Coord[consts.Chunk](nil)
+	dry, wet := 0, []plane.Coord[consts.Chunk](nil)
 	for seed := range uint64(20) {
-		lake := func(c consts.Coord[consts.Chunk]) bool {
+		lake := func(c plane.Coord[consts.Chunk]) bool {
 			kind, _ := rawTerrainAt(raws, seed, c, planTestCols, planTestSpawn)
 			return kind == terrainLake
 		}
-		for k := consts.FloorDiv(planTestTop, rows); k <= consts.FloorDiv(planTestBottom, rows); k++ {
+		for k := plane.FloorDiv(planTestTop, rows); k <= plane.FloorDiv(planTestBottom, rows); k++ {
 			top, bottom := k*rows, (k+1)*rows-1
-			from := consts.Coord[consts.Chunk]{X: trunkAnchor(raws, seed, bottom+1, planTestCols, planTestSpawn), Y: bottom}
-			to := consts.Coord[consts.Chunk]{X: trunkAnchor(raws, seed, top, planTestCols, planTestSpawn), Y: top}
+			from := plane.Coord[consts.Chunk]{X: trunkAnchor(raws, seed, bottom+1, planTestCols, planTestSpawn), Y: bottom}
+			to := plane.Coord[consts.Chunk]{X: trunkAnchor(raws, seed, top, planTestCols, planTestSpawn), Y: top}
 			// 幹線と同じく北と東西へだけ進み、湖でないチャンクだけを通って北の境目へ抜けられるか
-			seen := map[consts.Coord[consts.Chunk]]bool{from: !lake(from)}
-			queue := []consts.Coord[consts.Chunk]{from}
+			seen := map[plane.Coord[consts.Chunk]]bool{from: !lake(from)}
+			queue := []plane.Coord[consts.Chunk]{from}
 			for len(queue) > 0 && seen[from] {
 				c := queue[0]
 				queue = queue[1:]
@@ -96,7 +97,7 @@ func TestTrunkX_湖を通らずに計画区間を抜けられるなら幹線は�
 			dry++
 			for y := top; y <= bottom; y++ {
 				for x := lo; x <= hi; x++ {
-					if c := (consts.Coord[consts.Chunk]{X: x, Y: y}); lake(c) && onTrunk(raws, seed, c, planTestCols, planTestSpawn) {
+					if c := (plane.Coord[consts.Chunk]{X: x, Y: y}); lake(c) && onTrunk(raws, seed, c, planTestCols, planTestSpawn) {
 						wet = append(wet, c)
 					}
 				}
@@ -104,7 +105,7 @@ func TestTrunkX_湖を通らずに計画区間を抜けられるなら幹線は�
 		}
 	}
 	require.Positive(t, dry, "前提: 湖を通らずに抜けられる計画区間がある")
-	assert.Equal(t, []consts.Coord[consts.Chunk](nil), wet)
+	assert.Equal(t, []plane.Coord[consts.Chunk](nil), wet)
 }
 
 func TestShownTerrainAt_区域と集落と目印は湖に置かず道の通る湖は陸に描く(t *testing.T) {
@@ -118,7 +119,7 @@ func TestShownTerrainAt_区域と集落と目印は湖に置かず道の通る�
 	for seed := range uint64(10) {
 		for y := planTestTop; y <= planTestBottom; y++ {
 			for x := range planTestCols {
-				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				if !isLake(raws, seed, c, planTestCols, planTestSpawn) {
 					continue
 				}
@@ -136,7 +137,7 @@ func TestScatterZoneAt_森のチャンクはリージョンの森の散布を撒
 	got := map[outdoorZone]bool{}
 	for y := planTestTop; y <= planTestBottom; y++ {
 		for x := range planTestCols {
-			c := consts.Coord[consts.Chunk]{X: x, Y: y}
+			c := plane.Coord[consts.Chunk]{X: x, Y: y}
 			if kind, reg := terrainAt(raws, 0, c, planTestCols, planTestSpawn); kind == terrainForest {
 				require.NotNil(t, reg.Forest)
 				got[scatterZoneAt(raws, 0, c, planTestCols, planTestSpawn)] = true
@@ -152,7 +153,7 @@ func TestTerrainGlyphChunk_下地の地形ごとの記号の種類(t *testing.T)
 	got := map[terrainKind]rawschema.GlyphChunk{}
 	for y := planTestTop; y <= planTestBottom; y++ {
 		for x := range planTestCols {
-			c := consts.Coord[consts.Chunk]{X: x, Y: y}
+			c := plane.Coord[consts.Chunk]{X: x, Y: y}
 			kind, _ := terrainAt(raws, 0, c, planTestCols, planTestSpawn)
 			got[kind] = terrainGlyphChunk(raws, 0, c, planTestCols, planTestSpawn)
 		}

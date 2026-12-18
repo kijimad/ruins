@@ -3,6 +3,7 @@ package mapplanner
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
@@ -44,7 +45,7 @@ func (c CaveCellularAutomata) PlanMeta(planData *MetaPlan) error {
 
 		for x := range width {
 			for y := range height {
-				idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
+				idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
 
 				// 左右端は壁にする
 				// 上下端はオートマトンのルールに任せる
@@ -86,7 +87,7 @@ func (c CaveCellularAutomata) countWallsInRadius(planData *MetaPlan, centerX, ce
 				continue
 			}
 
-			idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
+			idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
 			if planData.Tiles[idx].Passable == nil {
 				wallCount++
 			}
@@ -105,7 +106,7 @@ func (c CaveCellularAutomata) extractCaveRooms(planData *MetaPlan) {
 	// 連結している床領域を見つけて部屋として登録
 	for x := range width {
 		for y := range height {
-			idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
+			idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
 
 			if planData.Tiles[idx].Passable != nil && !visited[idx] {
 				// 洪水塗りつぶしで連結領域を見つける
@@ -134,7 +135,7 @@ func (c CaveCellularAutomata) extractCaveRooms(planData *MetaPlan) {
 					}
 
 					// 部屋として登録
-					room := gc.Rect{Min: consts.Coord[consts.Tile]{X: consts.Tile(minX), Y: consts.Tile(minY)}, Max: consts.Coord[consts.Tile]{X: consts.Tile(maxX), Y: consts.Tile(maxY)}}
+					room := gc.Rect{Min: plane.Coord[consts.Tile]{X: consts.Tile(minX), Y: consts.Tile(minY)}, Max: plane.Coord[consts.Tile]{X: consts.Tile(maxX), Y: consts.Tile(maxY)}}
 
 					planData.Rooms = append(planData.Rooms, room)
 				}
@@ -150,7 +151,7 @@ func (c CaveCellularAutomata) floodFill(planData *MetaPlan, startX, startY int, 
 	var result []int
 	var queue [][2]int
 
-	startIdx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(startX), Y: consts.Tile(startY)})
+	startIdx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(startX), Y: consts.Tile(startY)})
 	queue = append(queue, [2]int{startX, startY})
 	visited[startIdx] = true
 
@@ -162,7 +163,7 @@ func (c CaveCellularAutomata) floodFill(planData *MetaPlan, startX, startY int, 
 		queue = queue[1:]
 
 		x, y := current[0], current[1]
-		idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
+		idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
 		result = append(result, int(idx))
 
 		// 隣接タイルをチェック
@@ -170,7 +171,7 @@ func (c CaveCellularAutomata) floodFill(planData *MetaPlan, startX, startY int, 
 			nx, ny := x+dir[0], y+dir[1]
 
 			if nx >= 0 && nx < width && ny >= 0 && ny < height {
-				nIdx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(nx), Y: consts.Tile(ny)})
+				nIdx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(nx), Y: consts.Tile(ny)})
 
 				if !visited[nIdx] && planData.Tiles[nIdx].Passable != nil {
 					visited[nIdx] = true
@@ -200,7 +201,7 @@ func (c Widen) PlanMeta(planData *MetaPlan) error {
 
 	for x := 1; x < width-1; x++ {
 		for y := 1; y < height-1; y++ {
-			idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
+			idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
 
 			// 現在が壁で、隣接に床がある場合
 			if planData.Tiles[idx].Passable == nil {
@@ -230,7 +231,7 @@ func (c Widen) countAdjacentFloors(planData *MetaPlan, centerX, centerY int) int
 		x, y := centerX+dir[0], centerY+dir[1]
 
 		if x >= 0 && x < width && y >= 0 && y < height {
-			idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
+			idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
 			if planData.Tiles[idx].Passable != nil {
 				count++
 			}
@@ -254,7 +255,7 @@ func (c ScatterWalls) PlanMeta(planData *MetaPlan) error {
 	// 床タイルの一部を鍾乳石（壁）に変換
 	for x := 2; x < width-2; x++ {
 		for y := 2; y < height-2; y++ {
-			idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
+			idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
 
 			if planData.Tiles[idx].Passable != nil {
 				if planData.RNG.Float64() < c.Row.Chance {
@@ -313,7 +314,7 @@ func (c ConnectRooms) createCaveTunnel(planData *MetaPlan, room1, room2 gc.Rect)
 		for dy := -1; dy <= 1; dy++ {
 			y := currentY + dy
 			if y >= 1 && y < height-1 && currentX >= 1 && currentX < width-1 {
-				idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(currentX), Y: consts.Tile(y)})
+				idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(currentX), Y: consts.Tile(y)})
 				planData.Tiles[idx] = planData.GetTile(c.Tiles.Floor)
 			}
 		}
@@ -331,7 +332,7 @@ func (c ConnectRooms) createCaveTunnel(planData *MetaPlan, room1, room2 gc.Rect)
 		for dx := -1; dx <= 1; dx++ {
 			x := currentX + dx
 			if x >= 1 && x < width-1 && currentY >= 1 && currentY < height-1 {
-				idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(currentY)})
+				idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(currentY)})
 				planData.Tiles[idx] = planData.GetTile(c.Tiles.Floor)
 			}
 		}

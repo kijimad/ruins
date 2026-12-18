@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -20,9 +21,9 @@ func TestSaveWorld_停めているか運転しているかをロードで復元�
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	_, err = lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	_, err = lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	driven, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 20, Y: 10})
+	driven, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 20, Y: 10})
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, driven)
 	require.NoError(t, sm.SaveWorld(world, "slot1"))
@@ -30,13 +31,13 @@ func TestSaveWorld_停めているか運転しているかをロードで復元�
 	fresh := testutil.InitTestWorld(t)
 	require.NoError(t, sm.LoadWorld(fresh, "slot1"))
 
-	parked := map[consts.Coord[consts.Tile]]bool{}
+	parked := map[plane.Coord[consts.Tile]]bool{}
 	q := ecs.NewFilter2[gc.Cube, gc.GridElement](fresh.ECS).Query()
 	for q.Next() {
 		_, g := q.Get()
 		parked[g.Coord] = fresh.Components.Deployed.Has(q.Entity())
 	}
-	assert.Equal(t, map[consts.Coord[consts.Tile]]bool{{X: 10, Y: 10}: true, {X: 20, Y: 10}: false}, parked)
+	assert.Equal(t, map[plane.Coord[consts.Tile]]bool{{X: 10, Y: 10}: true, {X: 20, Y: 10}: false}, parked)
 }
 
 func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復元する(t *testing.T) {
@@ -45,7 +46,7 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
 	world.Components.EnergyStore.Get(cube).Amount = 1234
@@ -57,7 +58,7 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 	loaded, ok := query.ActiveCube(fresh)
 	require.True(t, ok)
 	assert.Equal(t, gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: 1234}, *fresh.Components.EnergyStore.Get(loaded))
-	got := map[consts.Coord[consts.Tile]]string{}
+	got := map[plane.Coord[consts.Tile]]string{}
 	var contents []string
 	frames := 0
 	for _, f := range query.BodyFacilities(fresh, loaded) {
@@ -70,7 +71,7 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 			contents = append(contents, query.GetEntityID(item, fresh))
 		}
 	}
-	assert.Equal(t, map[consts.Coord[consts.Tile]]string{
+	assert.Equal(t, map[plane.Coord[consts.Tile]]string{
 		{X: 10, Y: 10}: "deployable_cube_controls",
 		{X: 8, Y: 13}:  "deployable_storage",
 	}, got, "操縦盤と容器が相対位置を保って戻る")
@@ -84,13 +85,13 @@ func TestSaveWorld_点け消しとためて使う物をロードで復元する(
 	require.NoError(t, err)
 
 	world := testutil.InitTestWorld(t)
-	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	heater, err := lifecycle.SpawnBackpackItem(world, "deployable_heater", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, heater, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, cube, heater, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	world.Components.Switch.Get(heater).On = true
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)

@@ -256,7 +256,7 @@ import (
 // 会話の1ページ。英語の msgid で、表示のとき query.T で訳す。<keyword> などのマークアップを含められる
 #DialoguePage: string & strings.MinRunes(1)
 
-// ダイス表記の個数指定。固定値も 1d1 のように書く。consts.ParseDice でパースする
+// ダイス表記の個数指定。固定値も 1d1 のように書く。random.ParseDice でパースする
 #Dice: string & =~"^[1-9][0-9]*d[1-9][0-9]*([+-][0-9]+)?$"
 
 // 分解定義。これを持つ prop は殴って壊すと産出を落とす。toolCategory の道具を構えて壊すと多く得る

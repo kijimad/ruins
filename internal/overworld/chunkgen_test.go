@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -24,7 +25,7 @@ func TestNewChunkGen_オフセット配置(t *testing.T) {
 	const chunkW, chunkH consts.Tile = 30, 30
 	gen := overworld.NewChunkGen(world, 123, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField)
 
-	require.NoError(t, gen(consts.Coord[consts.Chunk]{X: 2}, 60, 0)) // X=2 を offsetX=60 へ
+	require.NoError(t, gen(plane.Coord[consts.Chunk]{X: 2}, 60, 0)) // X=2 を offsetX=60 へ
 
 	query := ecs.NewFilter1[gc.GridElement](world.ECS).Query()
 	count := 0
@@ -44,11 +45,11 @@ func TestNewChunkGen_生成物をオーバーワールドへ束縛する(t *test
 	const chunkW, chunkH consts.Tile = 30, 30
 
 	// プレイヤーはステージをまたぐ訪問者で束縛されない
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	gen := overworld.NewChunkGen(world, 123, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField)
-	require.NoError(t, gen(consts.Coord[consts.Chunk]{}, 0, 0))
+	require.NoError(t, gen(plane.Coord[consts.Chunk]{}, 0, 0))
 
 	overworldKey := gc.NewOverworldStage()
 
@@ -77,7 +78,7 @@ func TestNewChunkGen_決定的レイアウト(t *testing.T) {
 	collect := func() []gc.GridElement {
 		world := testutil.InitTestWorld(t)
 		gen := overworld.NewChunkGen(world, 999, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField)
-		require.NoError(t, gen(consts.Coord[consts.Chunk]{X: 7}, 0, 0))
+		require.NoError(t, gen(plane.Coord[consts.Chunk]{X: 7}, 0, 0))
 
 		var walls []gc.GridElement
 		q := ecs.NewFilter2[gc.GridElement, gc.Passage](world.ECS).Query()
@@ -114,10 +115,10 @@ func TestShiftNorth_実チャンク生成との統合(t *testing.T) {
 	gen := overworld.NewChunkGen(world, 555, chunkW, chunkH, cols, mapplanner.PlannerTypeOverworldField)
 	// 初期帯: rows チャンクを各行スロットへ生成
 	for cy := range consts.Chunk(rows) {
-		require.NoError(t, gen(consts.Coord[consts.Chunk]{Y: cy}, 0, cy.Tiles(chunkH)))
+		require.NoError(t, gen(plane.Coord[consts.Chunk]{Y: cy}, 0, cy.Tiles(chunkH)))
 	}
 	// プレイヤーを中央行の北端に置く（localY=0 → 北シフト条件）
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: chunkW / 2, Y: 0}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: chunkW / 2, Y: 0}, "ash")
 	require.NoError(t, err)
 
 	band := worldstream.NewBand(chunkW, chunkH, cols, rows)
@@ -153,8 +154,8 @@ func TestChunkType_集落は枠に1つまで(t *testing.T) {
 	counts := map[consts.Chunk]int{}
 	for y := consts.Chunk(-40); y < 40; y++ {
 		for x := range cols {
-			if overworld.IsSettlementChunk(raws, 123, consts.Coord[consts.Chunk]{X: x, Y: y}, cols) {
-				counts[consts.FloorDiv(y, slotSpan)]++
+			if overworld.IsSettlementChunk(raws, 123, plane.Coord[consts.Chunk]{X: x, Y: y}, cols) {
+				counts[plane.FloorDiv(y, slotSpan)]++
 			}
 		}
 	}
@@ -171,7 +172,7 @@ func TestNewChunkGen_生成は時間に依存しない(t *testing.T) {
 	t.Parallel()
 
 	const chunkW, chunkH consts.Tile = 30, 30
-	c := consts.Coord[consts.Chunk]{X: 3}
+	c := plane.Coord[consts.Chunk]{X: 3}
 
 	collect := func(advanceTurns consts.Turn) ([]gc.GridElement, []string) {
 		world := testutil.InitTestWorld(t)
@@ -212,7 +213,7 @@ func TestNewChunkGen_生成した地形と置物は全て通り方と見通し�
 	world := testutil.InitTestWorld(t)
 	gen := overworld.NewChunkGen(world, 999, 24, 24, 1, mapplanner.PlannerTypeOverworldField)
 	for x := range consts.Chunk(8) {
-		require.NoError(t, gen(consts.Coord[consts.Chunk]{X: x}, 0, 0))
+		require.NoError(t, gen(plane.Coord[consts.Chunk]{X: x}, 0, 0))
 	}
 
 	var missing []gc.GridElement

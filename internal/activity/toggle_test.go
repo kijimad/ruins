@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -18,7 +19,7 @@ import (
 func TestToggleBehavior_持っている物のスイッチを点け消しする(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
@@ -71,7 +72,7 @@ func TestToggleBehavior_Validate(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 			require.NoError(t, err)
 			target, err := tt.spawn(world)
 			require.NoError(t, err)
@@ -84,7 +85,7 @@ func TestToggleBehavior_Validate(t *testing.T) {
 func TestToggleBehavior_残りが無ければ点かない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
@@ -114,11 +115,11 @@ func TestToggleBehavior_火種の要る炉は火種を使って点ける(t *test
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t, testutil.WithUI())
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 			require.NoError(t, err)
 			for _, stack := range query.BackpackStacks(world, player) {
 				if world.Components.FireStarter.Has(stack.Rep) {
-					lifecycle.MoveUnitsToField(world, stack.Rep, stack.Count, consts.Coord[consts.Tile]{X: 30, Y: 30}, player)
+					lifecycle.MoveUnitsToField(world, stack.Rep, stack.Count, plane.Coord[consts.Tile]{X: 30, Y: 30}, player)
 				}
 			}
 			hearth, err := lifecycle.SpawnProp(world, "brazier", 6, 5)
@@ -147,13 +148,13 @@ func TestToggleBehavior_火種の要る炉は火種を使って点ける(t *test
 func TestToggleBehavior_車体に置いた設備は隣から点け消しし持ち物の設備はキューブから引けない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	placed, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, placed, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, cube, placed, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	carried, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
@@ -169,13 +170,13 @@ func TestToggleBehavior_車体に置いた設備は隣から点け消しし持�
 func TestExecuteInteraction_Toggle_運転中も設備を点け消しできる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, cube)
 

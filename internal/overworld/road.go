@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
@@ -16,7 +17,7 @@ import (
 type roadFeature struct{}
 
 // place は道のチャンクに、各出入り口から中心まで道を舗装する。道の種類ごとに、幅の広い道から敷く
-func (roadFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
+func (roadFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
 	classed, ok, err := roadSegsAt(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world), g.chunkW, g.chunkH)
 	if err != nil || !ok {
 		return err
@@ -66,7 +67,7 @@ func roadIndex(raws rawschema.Raws, id rawschema.EntityID) (int, bool) {
 // drawRoadSegments は道の辺 segs のうち、チャンク c に含まれるマスだけを描き方 spec で舗装する。既存タイルが土のマスだけを
 // 置き換える。幅は中心線に対し進行方向と垂直へ広げ、偶数なら中心からわずかに片側へ寄せる。
 // 歩道と中央線は区域の街路と同じく帯を横切る位置で塗り分け、辺の帯が重なる角は交差点として塗る
-func drawRoadSegments(world w.World, tiles map[gc.GridElement]ecs.Entity, segs []roadSeg, spec roadSpec, c consts.Coord[consts.Chunk], g chunkGeom, over map[string]bool) error {
+func drawRoadSegments(world w.World, tiles map[gc.GridElement]ecs.Entity, segs []roadSeg, spec roadSpec, c plane.Coord[consts.Chunk], g chunkGeom, over map[string]bool) error {
 	earth := earthTilesOf(world.Resources.RawMaster)
 	loX, loY := c.X.Tiles(g.chunkW), c.Y.Tiles(g.chunkH)
 	for p, cross := range roadCrossings(segs, spec.width) {
@@ -75,7 +76,7 @@ func drawRoadSegments(world w.World, tiles map[gc.GridElement]ecs.Entity, segs [
 		}
 		wx := g.offsetX + (p.X - loX)
 		wy := g.offsetY + (p.Y - loY)
-		if err := paveEarthTile(world, tiles, earth, over, consts.Coord[consts.Tile]{X: wx, Y: wy}, crossTerrain(cross, spec.width, spec.tiles)); err != nil {
+		if err := paveEarthTile(world, tiles, earth, over, plane.Coord[consts.Tile]{X: wx, Y: wy}, crossTerrain(cross, spec.width, spec.tiles)); err != nil {
 			return fmt.Errorf("failed to pave road (x=%d, y=%d): %w", wx, wy, err)
 		}
 	}
@@ -84,15 +85,15 @@ func drawRoadSegments(world w.World, tiles map[gc.GridElement]ecs.Entity, segs [
 
 // roadCrossings は道の辺 segs を幅 width の帯に広げ、マスごとに東西と南北の帯を横切る位置を絶対タイル座標で返す。
 // 進行軸に沿って可変軸を進め、垂直に幅ぶん広げる。帯の重なる交わりの四角のマスは両方の位置と、四角の外へ道が続く向きを持つ
-func roadCrossings(segs []roadSeg, width consts.Tile) map[consts.Coord[consts.Tile]]streetCross {
-	out := map[consts.Coord[consts.Tile]]streetCross{}
+func roadCrossings(segs []roadSeg, width consts.Tile) map[plane.Coord[consts.Tile]]streetCross {
+	out := map[plane.Coord[consts.Tile]]streetCross{}
 	for _, seg := range segs {
 		for v := seg.lo; v <= seg.hi; v++ {
 			for w := range width {
 				off := w - width/2
-				p := consts.Coord[consts.Tile]{X: v, Y: seg.fixed + off}
+				p := plane.Coord[consts.Tile]{X: v, Y: seg.fixed + off}
 				if seg.orient == orientVertical {
-					p = consts.Coord[consts.Tile]{X: seg.fixed + off, Y: v}
+					p = plane.Coord[consts.Tile]{X: seg.fixed + off, Y: v}
 				}
 				c, ok := out[p]
 				if !ok {
@@ -114,10 +115,10 @@ func roadCrossings(segs []roadSeg, width consts.Tile) map[consts.Coord[consts.Ti
 		}
 		top, left := p.Y-c.acrossEW, p.X-c.acrossNS
 		c.open = [numDirections]bool{
-			hasNS(out, consts.Coord[consts.Tile]{X: p.X, Y: top - 1}),
-			hasEW(out, consts.Coord[consts.Tile]{X: left + width, Y: p.Y}),
-			hasNS(out, consts.Coord[consts.Tile]{X: p.X, Y: top + width}),
-			hasEW(out, consts.Coord[consts.Tile]{X: left - 1, Y: p.Y}),
+			hasNS(out, plane.Coord[consts.Tile]{X: p.X, Y: top - 1}),
+			hasEW(out, plane.Coord[consts.Tile]{X: left + width, Y: p.Y}),
+			hasNS(out, plane.Coord[consts.Tile]{X: p.X, Y: top + width}),
+			hasEW(out, plane.Coord[consts.Tile]{X: left - 1, Y: p.Y}),
 		}
 		out[p] = c
 	}
@@ -125,20 +126,20 @@ func roadCrossings(segs []roadSeg, width consts.Tile) map[consts.Coord[consts.Ti
 }
 
 // hasNS は p が南北に延びる帯に入るかを返す
-func hasNS(out map[consts.Coord[consts.Tile]]streetCross, p consts.Coord[consts.Tile]) bool {
+func hasNS(out map[plane.Coord[consts.Tile]]streetCross, p plane.Coord[consts.Tile]) bool {
 	c, ok := out[p]
 	return ok && c.acrossNS >= 0
 }
 
 // hasEW は p が東西に延びる帯に入るかを返す
-func hasEW(out map[consts.Coord[consts.Tile]]streetCross, p consts.Coord[consts.Tile]) bool {
+func hasEW(out map[plane.Coord[consts.Tile]]streetCross, p plane.Coord[consts.Tile]) bool {
 	c, ok := out[p]
 	return ok && c.acrossEW >= 0
 }
 
 // paveEarthTile は座標のタイルが土の地面か、置き換えてよいタイル over のときだけ道のタイル tile へ置き換える。
 // それ以外のタイルは他の地物の生成物なので触らない。
-func paveEarthTile(world w.World, tiles map[gc.GridElement]ecs.Entity, earth earthTiles, over map[string]bool, pos consts.Coord[consts.Tile], tile string) error {
+func paveEarthTile(world w.World, tiles map[gc.GridElement]ecs.Entity, earth earthTiles, over map[string]bool, pos plane.Coord[consts.Tile], tile string) error {
 	if !earth.at(world, tiles, pos) && !over[tileIDAt(world, tiles, pos)] {
 		return nil
 	}

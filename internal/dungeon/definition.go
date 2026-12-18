@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	"github.com/kijimaD/ruins/internal/consts"
@@ -77,7 +78,7 @@ func (d *DungeonDefinition) SelectPlanner(rng *rand.Rand) (mapplanner.PlannerTyp
 		return mapplanner.PlannerType{}, fmt.Errorf("PlannerPool is empty: %s", d.name)
 	}
 
-	i, ok := consts.Pick(rng, d.plannerPool, func(pw PlannerWeight) float64 { return pw.Weight })
+	i, ok := random.Pick(rng, d.plannerPool, func(pw PlannerWeight) float64 { return pw.Weight })
 	if !ok {
 		return mapplanner.PlannerType{}, fmt.Errorf("PlannerPool total weight is 0: %s", d.name)
 	}

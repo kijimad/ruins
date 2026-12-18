@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/mlange-42/ark/ecs"
 )
 
@@ -16,7 +17,7 @@ import (
 // |   |
 // -----
 type Position struct {
-	consts.Coord[consts.WorldPixel]
+	plane.Coord[consts.WorldPixel]
 }
 
 // GridElement はフィールド上にグリッドに沿って存在する
@@ -27,13 +28,13 @@ type Position struct {
 // |   |
 // -----
 type GridElement struct {
-	consts.Coord[consts.Tile]
+	plane.Coord[consts.Tile]
 }
 
 // Rect は矩形を表す構造体。Min が左上、Max が右下の隅
 type Rect struct {
-	Min consts.Coord[consts.Tile]
-	Max consts.Coord[consts.Tile]
+	Min plane.Coord[consts.Tile]
+	Max plane.Coord[consts.Tile]
 }
 
 // Center は矩形の中心座標を返す
@@ -70,7 +71,7 @@ type Renderable struct{}
 // Cube は移動拠点キューブであることを示すマーカー。SpawnCube が付与し、熱をためる EnergyStore を一緒に持たせる。
 type Cube struct {
 	// Facing は車体の前の向き。東西南北のどれかで、ゼロなら北
-	Facing consts.Coord[consts.Tile]
+	Facing plane.Coord[consts.Tile]
 }
 
 // CubeCore はキューブの核に付くマーカー。使うと隣に新しいキューブが組み上がる
@@ -129,26 +130,26 @@ const (
 )
 
 // GetDelta は方向から移動量をタイル座標の差分として取得する。各成分は -1/0/1
-func (d Direction) GetDelta() consts.Coord[consts.Tile] {
+func (d Direction) GetDelta() plane.Coord[consts.Tile] {
 	switch d {
 	case DirectionUp:
-		return consts.Coord[consts.Tile]{X: 0, Y: -1}
+		return plane.Coord[consts.Tile]{X: 0, Y: -1}
 	case DirectionDown:
-		return consts.Coord[consts.Tile]{X: 0, Y: 1}
+		return plane.Coord[consts.Tile]{X: 0, Y: 1}
 	case DirectionLeft:
-		return consts.Coord[consts.Tile]{X: -1, Y: 0}
+		return plane.Coord[consts.Tile]{X: -1, Y: 0}
 	case DirectionRight:
-		return consts.Coord[consts.Tile]{X: 1, Y: 0}
+		return plane.Coord[consts.Tile]{X: 1, Y: 0}
 	case DirectionUpLeft:
-		return consts.Coord[consts.Tile]{X: -1, Y: -1}
+		return plane.Coord[consts.Tile]{X: -1, Y: -1}
 	case DirectionUpRight:
-		return consts.Coord[consts.Tile]{X: 1, Y: -1}
+		return plane.Coord[consts.Tile]{X: 1, Y: -1}
 	case DirectionDownLeft:
-		return consts.Coord[consts.Tile]{X: -1, Y: 1}
+		return plane.Coord[consts.Tile]{X: -1, Y: 1}
 	case DirectionDownRight:
-		return consts.Coord[consts.Tile]{X: 1, Y: 1}
+		return plane.Coord[consts.Tile]{X: 1, Y: 1}
 	default:
-		return consts.Coord[consts.Tile]{X: 0, Y: 0}
+		return plane.Coord[consts.Tile]{X: 0, Y: 0}
 	}
 }
 

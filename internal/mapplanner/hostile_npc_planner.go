@@ -6,6 +6,7 @@ import (
 	"log"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
@@ -21,7 +22,7 @@ const (
 
 // NPCSpec はNPC配置仕様を表す
 type NPCSpec struct {
-	consts.Coord[consts.Tile]
+	plane.Coord[consts.Tile]
 	Name string // NPCタイプ
 }
 
@@ -103,7 +104,7 @@ func (n *HostileNPCPlanner) planWithRoomCluster(planData *MetaPlan, entries []Sp
 			continue
 		}
 		planData.NPCs = append(planData.NPCs, NPCSpec{
-			Coord: consts.Coord[consts.Tile]{X: anchorX, Y: anchorY},
+			Coord: plane.Coord[consts.Tile]{X: anchorX, Y: anchorY},
 			Name:  entry.Name,
 		})
 		placed++
@@ -117,7 +118,7 @@ func (n *HostileNPCPlanner) planWithRoomCluster(planData *MetaPlan, entries []Sp
 				break
 			}
 			planData.NPCs = append(planData.NPCs, NPCSpec{
-				Coord: consts.Coord[consts.Tile]{X: tx, Y: ty},
+				Coord: plane.Coord[consts.Tile]{X: tx, Y: ty},
 				Name:  entry.Name,
 			})
 			placed++
@@ -149,7 +150,7 @@ func (n *HostileNPCPlanner) planWithRandomPosition(planData *MetaPlan, entries [
 		}
 
 		planData.NPCs = append(planData.NPCs, NPCSpec{
-			Coord: consts.Coord[consts.Tile]{X: tx, Y: ty},
+			Coord: plane.Coord[consts.Tile]{X: tx, Y: ty},
 			Name:  entry.Name,
 		})
 		placed++

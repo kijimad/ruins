@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
 )
@@ -53,7 +54,7 @@ func TestEvaluateSleepConditions_疲労と安全を反映する(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	// 過労へ追い込む。Current を上限にして GetLevel が Exhausted を返すようにする
 	world.Components.Fatigue.Add(actor, &gc.Fatigue{Current: 2000, Max: 2000})
 

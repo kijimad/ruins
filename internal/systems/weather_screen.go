@@ -65,7 +65,7 @@ func vertexColor(c color.RGBA, a float32) [4]float32 {
 	return [4]float32{float32(f[0]), float32(f[1]), float32(f[2]), a}
 }
 
-// Draw は w.Renderer を満たす
+// Draw は schedule.Drawer を満たす
 func (sys *WeatherScreenSystem) Draw(world w.World, screen *ebiten.Image) error {
 	fall, flash := weatherAt(world)
 	// Draw は表示のフレームごとに呼ばれるので、描いた回数でなく Update の回数で進める。速さが画面のリフレッシュレートで変わらない

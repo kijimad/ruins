@@ -5,6 +5,8 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/mapspawner"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -18,14 +20,14 @@ import (
 // 帯ローカルの (offsetX, offsetY) へ配置する。南北は北へ無限にストリーミングし、東西は帯の列数に有界。
 // cols は帯の列数で当選列の抽選に使う。
 func NewChunkGen(world w.World, runSeed uint64, chunkW, chunkH consts.Tile, cols consts.Chunk, planner mapplanner.PlannerType) worldstream.ChunkGen {
-	return func(c consts.Coord[consts.Chunk], offsetX, offsetY consts.Tile) error {
+	return func(c plane.Coord[consts.Chunk], offsetX, offsetY consts.Tile) error {
 		zone, ok := raw.GetScatterZone(world.Resources.RawMaster, string(scatterZoneAt(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world))))
 		if !ok {
 			return fmt.Errorf("chunk (x=%d, y=%d): %w", c.X, c.Y, errScatterZoneMissing)
 		}
 		zoned := planner
 		zoned.Ground = zone.Ground
-		plan, err := mapplanner.Plan(world, chunkW, chunkH, consts.Mix2D(runSeed, c.X, c.Y), zoned)
+		plan, err := mapplanner.Plan(world, chunkW, chunkH, random.Mix2D(runSeed, c.X, c.Y), zoned)
 		if err != nil {
 			return fmt.Errorf("failed to generate chunk (x=%d, y=%d): %w", c.X, c.Y, err)
 		}
@@ -41,7 +43,7 @@ func NewChunkGen(world w.World, runSeed uint64, chunkW, chunkH consts.Tile, cols
 		// シフトで生成される新チャンクもここで束縛される。Player・既束縛は
 		// Bind が自然に除外する
 		stage.Bind(world, gc.NewOverworldStage())
-		RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: offsetX - 1, Y: offsetY - 1}, consts.Coord[consts.Tile]{X: offsetX + chunkW + 1, Y: offsetY + chunkH + 1})
+		RecalcAutotileInRect(world, plane.Coord[consts.Tile]{X: offsetX - 1, Y: offsetY - 1}, plane.Coord[consts.Tile]{X: offsetX + chunkW + 1, Y: offsetY + chunkH + 1})
 		return nil
 	}
 }

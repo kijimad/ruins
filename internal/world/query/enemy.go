@@ -5,7 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -46,8 +46,8 @@ func GetVisibleEnemies(world w.World) ([]ecs.Entity, error) {
 
 // IsInVision はプレイヤーから指定座標が現在見えるかをチェックする。
 // リアルタイムの可視性データを使用し、暗闇のタイルは見えないと判定する
-func IsInVision(world w.World, player, target consts.Coord[consts.Tile]) bool {
-	distanceInPixels := geometry.Distance(float64(player.X), float64(player.Y), float64(target.X), float64(target.Y)) * float64(consts.TileSize)
+func IsInVision(world w.World, player, target plane.Coord[consts.Tile]) bool {
+	distanceInPixels := plane.Distance(float64(player.X), float64(player.Y), float64(target.X), float64(target.Y)) * float64(consts.TileSize)
 	visionRadius := float64(consts.VisionRadiusTiles) * float64(consts.TileSize)
 
 	if distanceInPixels > visionRadius {

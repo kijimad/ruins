@@ -147,6 +147,18 @@ linters:
               desc: 部品は画面制御に依存しない
             - pkg: "github.com/kijimaD/ruins/internal/maingame"
               desc: 部品は組み立て層に依存しない
+        # 画面は世界を組み立てる規則の手順を持たない。階の生成と入れ替えと、地図生成の途中の姿を置くのは
+        # dungeon の関数が組み、画面は呼ぶだけにする
+        states_rule_guard:
+          list-mode: lax
+          files:
+            - "**/internal/states/**"
+            - "!$test"
+          deny:
+            - pkg: "github.com/kijimaD/ruins/internal/world/stage"
+              desc: ステージの入れ替えは規則の側が組む。画面は降りる・上がる・入るを呼ぶ
+            - pkg: "github.com/kijimaD/ruins/internal/mapspawner"
+              desc: 階の生成は規則の側が組む
         # UI の基盤層の依存辺を層図どおりに固定する。theme は色の基盤 colors だけ、styled は theme のみ。
         # 層の全体像は internal/widgets/menuframe のパッケージコメントを参照
         ui_theme_guard:
@@ -233,16 +245,6 @@ linters:
             - "github.com/mlange-42/ark/ecs"
             - "github.com/kijimaD/ruins/internal/engine$"
             - "github.com/kijimaD/ruins/internal/engine/"
-        # geometry は純粋アルゴリズム。ドメインに依存させない
-        geometry_guard:
-          list-mode: strict
-          files:
-            - "**/internal/geometry/**"
-            - "!$test"
-          allow:
-            - "$gostd"
-            - "github.com/kijimaD/ruins/internal/consts$"
-            - "github.com/kijimaD/ruins/internal/consts/"
         # consts は最下層の単位・座標型。ドメインに依存させない
         consts_guard:
           list-mode: strict
@@ -253,6 +255,10 @@ linters:
             - "$gostd"
             - "github.com/kijimaD/ruins/internal/consts$"
             - "github.com/kijimaD/ruins/internal/consts/"
+            - "github.com/kijimaD/ruins/internal/engine/plane$"
+            - "github.com/kijimaD/ruins/internal/engine/plane/"
+            - "github.com/kijimaD/ruins/internal/engine/random$"
+            - "github.com/kijimaD/ruins/internal/engine/random/"
         # formula はゲーム計算ロジック。純粋に保ちドメインに依存させない
         formula_guard:
           list-mode: strict

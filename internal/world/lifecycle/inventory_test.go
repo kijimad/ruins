@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -33,7 +34,7 @@ func TestChangeItemCount(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 
 		item, err := SpawnBackpackItem(world, "wooden_sword", 1)
@@ -51,7 +52,7 @@ func TestChangeItemCount(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 
 		item, err := SpawnBackpackItem(world, "healing_potion", 5)
@@ -69,7 +70,7 @@ func TestChangeItemCount(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 
 		item, err := SpawnBackpackItem(world, "healing_potion", 3)
@@ -87,7 +88,7 @@ func TestChangeItemCount(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 
 		item, err := SpawnBackpackItem(world, "healing_potion", 2)
@@ -106,7 +107,7 @@ func TestChangeItemCount(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 
 		item, err := SpawnBackpackItem(world, "healing_potion", 3)
@@ -124,7 +125,7 @@ func TestChangeItemCount(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 
 		item, err := SpawnBackpackItem(world, "wooden_sword", 1)
@@ -138,7 +139,7 @@ func TestChangeItemCount(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+		player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 		require.NoError(t, err)
 
 		item, err := SpawnBackpackItem(world, "wooden_sword", 1)

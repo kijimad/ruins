@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -41,7 +42,7 @@ func TestLevel_CoordToIndex(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tt.expected, level.CoordToIndex(consts.Coord[consts.Tile]{X: tt.tx, Y: tt.ty}))
+			assert.Equal(t, tt.expected, level.CoordToIndex(plane.Coord[consts.Tile]{X: tt.tx, Y: tt.ty}))
 		})
 	}
 }
@@ -80,8 +81,8 @@ func TestLevel_CoordToIndex_and_IndexToCoord_roundtrip(t *testing.T) {
 
 	for ty := consts.Tile(0); ty < level.TileHeight; ty++ {
 		for tx := consts.Tile(0); tx < level.TileWidth; tx++ {
-			idx := level.CoordToIndex(consts.Coord[consts.Tile]{X: tx, Y: ty})
-			assert.Equal(t, consts.Coord[consts.Tile]{X: tx, Y: ty}, level.IndexToCoord(idx))
+			idx := level.CoordToIndex(plane.Coord[consts.Tile]{X: tx, Y: ty})
+			assert.Equal(t, plane.Coord[consts.Tile]{X: tx, Y: ty}, level.IndexToCoord(idx))
 		}
 	}
 }

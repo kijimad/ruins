@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/mlange-42/ark/ecs"
@@ -101,7 +102,7 @@ func TestVisualEffectSystem_DamageEffect(t *testing.T) {
 	// ダメージエフェクトをGridElement付きで作成
 	damageEffect := gc.NewDamageEffect(99, rawschema.ElementNONE, consts.PercentBase)
 	entity := world.ECS.NewEntity()
-	world.Components.GridElement.Add(entity, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 4}})
+	world.Components.GridElement.Add(entity, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 4}})
 	world.Components.VisualEffects.Add(entity, &gc.VisualEffects{
 		Effects: []gc.VisualEffect{damageEffect},
 	})
@@ -135,7 +136,7 @@ func TestVisualEffectSystem_MissEffect(t *testing.T) {
 
 	missEffect := gc.NewMissEffect()
 	entity := world.ECS.NewEntity()
-	world.Components.GridElement.Add(entity, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(entity, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	world.Components.VisualEffects.Add(entity, &gc.VisualEffects{
 		Effects: []gc.VisualEffect{missEffect},
 	})
@@ -161,7 +162,7 @@ func TestVisualEffectSystem_HealEffect(t *testing.T) {
 
 	healEffect := gc.NewHealEffect(30)
 	entity := world.ECS.NewEntity()
-	world.Components.GridElement.Add(entity, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 2, Y: 3}})
+	world.Components.GridElement.Add(entity, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 3}})
 	world.Components.VisualEffects.Add(entity, &gc.VisualEffects{
 		Effects: []gc.VisualEffect{healEffect},
 	})
@@ -185,7 +186,7 @@ func TestVisualEffectSystem_MultipleEffectsOnEntity(t *testing.T) {
 
 	// 1つのエンティティに複数エフェクトを付与
 	entity := world.ECS.NewEntity()
-	world.Components.GridElement.Add(entity, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 3}})
+	world.Components.GridElement.Add(entity, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}})
 	world.Components.VisualEffects.Add(entity, &gc.VisualEffects{
 		Effects: []gc.VisualEffect{
 			gc.NewDamageEffect(50, rawschema.ElementNONE, consts.PercentBase),
@@ -216,12 +217,12 @@ func TestVisualEffectSystem_DamageEffectCompletion(t *testing.T) {
 			TotalMs: 800, RemainingMs: 1,
 		},
 		TextProperties: gc.TextProperties{
-			Text: "1", Offset: consts.Coord[float64]{Y: -8},
+			Text: "1", Offset: plane.Coord[float64]{Y: -8},
 		},
 		VelocityY: -0.5,
 	}
 	entity := world.ECS.NewEntity()
-	world.Components.GridElement.Add(entity, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}})
+	world.Components.GridElement.Add(entity, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}})
 	world.Components.VisualEffects.Add(entity, &gc.VisualEffects{
 		Effects: []gc.VisualEffect{effect},
 	})
@@ -249,7 +250,7 @@ func TestVisualEffectSystem_EffectCompletion(t *testing.T) {
 		},
 		TextProperties: gc.TextProperties{
 			Text:   "テスト",
-			Offset: consts.Coord[float64]{X: 100, Y: 100},
+			Offset: plane.Coord[float64]{X: 100, Y: 100},
 		},
 	}
 	effectEntity := world.ECS.NewEntity()

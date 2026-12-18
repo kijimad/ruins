@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
@@ -12,7 +13,7 @@ import (
 
 func TestPassCostAt(t *testing.T) {
 	t.Parallel()
-	at := consts.Coord[consts.Tile]{X: 3, Y: 3}
+	at := plane.Coord[consts.Tile]{X: 3, Y: 3}
 
 	t.Run("空間インデックスが構築できなければ地形があっても0", func(t *testing.T) {
 		t.Parallel()

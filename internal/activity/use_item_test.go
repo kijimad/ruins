@@ -7,6 +7,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -227,7 +228,7 @@ func TestConsumeBehavior_DoTurn(t *testing.T) {
 	t.Run("回復アイテムを使用してHPが回復する", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 		hp := world.Components.HP.Get(player)
 		hp.Max = 100
@@ -253,7 +254,7 @@ func TestConsumeBehavior_DoTurn(t *testing.T) {
 	t.Run("治療アイテムを使用して不調が治る", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 		world.Components.HealthStatus.Get(player).Parts[gc.BodyPartLegs].SetCondition(
 			gc.HealthCondition{Type: gc.ConditionType("fracture"), Timer: 60, Severity: gc.TimerToSeverity(60)})
@@ -306,7 +307,7 @@ func TestConsumeBehavior_Validate(t *testing.T) {
 	t.Run("空腹度回復アイテムは使用前検証を通る", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		item, err := lifecycle.SpawnBackpackItem(world, "almond", 1)
@@ -702,28 +703,28 @@ func TestConsumeBehavior_logItemUse(t *testing.T) {
 func TestUseItem_キューブの核を使うと近くに車体が空く場所へキューブが組み上がる(t *testing.T) {
 	t.Parallel()
 	// 3マスおきに物を置くと、近くのどの幅3×長さ4の車体にも物が入る
-	lattice := make([]consts.Coord[consts.Tile], 0, 49)
+	lattice := make([]plane.Coord[consts.Tile], 0, 49)
 	for _, y := range []consts.Tile{0, 3, 6, 9, 12, 15, 18} {
 		for _, x := range []consts.Tile{0, 3, 6, 9, 12, 15, 18} {
-			lattice = append(lattice, consts.Coord[consts.Tile]{X: x, Y: y})
+			lattice = append(lattice, plane.Coord[consts.Tile]{X: x, Y: y})
 		}
 	}
-	at := consts.Coord[consts.Tile]{X: 10, Y: 10}
-	far := consts.Coord[consts.Tile]{X: 15, Y: 15}
-	near := consts.Coord[consts.Tile]{X: 11, Y: 10}
+	at := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	far := plane.Coord[consts.Tile]{X: 15, Y: 15}
+	near := plane.Coord[consts.Tile]{X: 11, Y: 10}
 	tests := []struct {
 		name         string
 		overworld    bool
-		cubes        []consts.Coord[consts.Tile]
-		items        []consts.Coord[consts.Tile]
-		wantCubes    []consts.Coord[consts.Tile]
+		cubes        []plane.Coord[consts.Tile]
+		items        []plane.Coord[consts.Tile]
+		wantCubes    []plane.Coord[consts.Tile]
 		wantCoreLeft bool
 		wantLog      i18n.Msgid
 	}{
-		{"地上でキューブが無ければプレイヤーの足元に操縦盤が来るよう組み上がる", true, nil, nil, []consts.Coord[consts.Tile]{at}, false, "A new cube has been assembled."},
-		{"地上でキューブが居ても2台目が組み上がる", true, []consts.Coord[consts.Tile]{far}, nil, []consts.Coord[consts.Tile]{far, at}, false, "A new cube has been assembled."},
-		{"近くのキューブの車体とは重ならない", true, []consts.Coord[consts.Tile]{near}, nil, []consts.Coord[consts.Tile]{near, {X: 7, Y: 7}}, false, "A new cube has been assembled."},
-		{"落ちている物が車体に入る場所は飛ばす", true, nil, []consts.Coord[consts.Tile]{{X: 9, Y: 12}}, []consts.Coord[consts.Tile]{{X: 8, Y: 8}}, false, "A new cube has been assembled."},
+		{"地上でキューブが無ければプレイヤーの足元に操縦盤が来るよう組み上がる", true, nil, nil, []plane.Coord[consts.Tile]{at}, false, "A new cube has been assembled."},
+		{"地上でキューブが居ても2台目が組み上がる", true, []plane.Coord[consts.Tile]{far}, nil, []plane.Coord[consts.Tile]{far, at}, false, "A new cube has been assembled."},
+		{"近くのキューブの車体とは重ならない", true, []plane.Coord[consts.Tile]{near}, nil, []plane.Coord[consts.Tile]{near, {X: 7, Y: 7}}, false, "A new cube has been assembled."},
+		{"落ちている物が車体に入る場所は飛ばす", true, nil, []plane.Coord[consts.Tile]{{X: 9, Y: 12}}, []plane.Coord[consts.Tile]{{X: 8, Y: 8}}, false, "A new cube has been assembled."},
 		{"近くに空きが無ければ組み上がらず核も残る", true, nil, lattice, nil, true, "There is no room to assemble the cube."},
 		{"地上でなければ組み上がらず核も残る", false, nil, nil, nil, true, "The cube can only be assembled outdoors."},
 	}
@@ -734,7 +735,7 @@ func TestUseItem_キューブの核を使うと近くに車体が空く場所へ
 			if tt.overworld {
 				*query.EnsureSeamlessBand(world) = gc.SeamlessBand{Active: true, ChunkW: 20, ChunkH: 20, Cols: 1, Rows: 1}
 			}
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			for _, c := range tt.cubes {
 				_, err := lifecycle.SpawnCube(world, c)
@@ -774,7 +775,7 @@ func TestUseItem_満腹なら食べずにログを出す(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 			require.NoError(t, err)
 			world.Components.Hunger.Get(player).Current = tt.current
 			item, err := lifecycle.SpawnBackpackItem(world, "almond", 1)
@@ -822,7 +823,7 @@ func TestConsumeBehavior_Validate_食べるの組の効果を持たない物は�
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	bandage, err := lifecycle.SpawnBackpackItem(world, "bandage", 1)
 	require.NoError(t, err)
@@ -835,7 +836,7 @@ func TestCanEatUse_食べられる物と使える物はすべて消費物(t *tes
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	for _, it := range raw.PtrSlice(world.Resources.RawMaster.Items) {
 		item, err := lifecycle.SpawnBackpackItem(world, it.Id, 1)

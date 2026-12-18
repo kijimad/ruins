@@ -7,6 +7,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
 )
@@ -24,8 +25,8 @@ func TestLineCorridorPlanner_NarrowAtRoomBoundary(t *testing.T) {
 		}
 
 		// 2つの部屋を縦に配置する。廊下が上下に接続される
-		room1 := gc.Rect{Min: consts.Coord[consts.Tile]{X: 8, Y: 2}, Max: consts.Coord[consts.Tile]{X: 12, Y: 5}}
-		room2 := gc.Rect{Min: consts.Coord[consts.Tile]{X: 8, Y: 14}, Max: consts.Coord[consts.Tile]{X: 12, Y: 17}}
+		room1 := gc.Rect{Min: plane.Coord[consts.Tile]{X: 8, Y: 2}, Max: plane.Coord[consts.Tile]{X: 12, Y: 5}}
+		room2 := gc.Rect{Min: plane.Coord[consts.Tile]{X: 8, Y: 14}, Max: plane.Coord[consts.Tile]{X: 12, Y: 17}}
 		rooms := []gc.Rect{room1, room2}
 
 		// 部屋の内部を床にする
@@ -99,8 +100,8 @@ func TestLineCorridorPlanner_Width(t *testing.T) {
 			}
 			// 2つの部屋を横に並べ、中心の高さを揃えて廊下をまっすぐにする
 			rooms := []gc.Rect{
-				{Min: consts.Coord[consts.Tile]{X: 2, Y: 10}, Max: consts.Coord[consts.Tile]{X: 5, Y: 14}},
-				{Min: consts.Coord[consts.Tile]{X: 30, Y: 10}, Max: consts.Coord[consts.Tile]{X: 34, Y: 14}},
+				{Min: plane.Coord[consts.Tile]{X: 2, Y: 10}, Max: plane.Coord[consts.Tile]{X: 5, Y: 14}},
+				{Min: plane.Coord[consts.Tile]{X: 30, Y: 10}, Max: plane.Coord[consts.Tile]{X: 34, Y: 14}},
 			}
 			mp := &MetaPlan{
 				Level:     gc.Level{TileWidth: mapW, TileHeight: mapH},
@@ -127,7 +128,7 @@ func TestLineCorridorPlanner_Width(t *testing.T) {
 func TestIsAdjacentToRoom(t *testing.T) {
 	t.Parallel()
 
-	rooms := []gc.Rect{{Min: consts.Coord[consts.Tile]{X: 3, Y: 3}, Max: consts.Coord[consts.Tile]{X: 6, Y: 6}}}
+	rooms := []gc.Rect{{Min: plane.Coord[consts.Tile]{X: 3, Y: 3}, Max: plane.Coord[consts.Tile]{X: 6, Y: 6}}}
 
 	tests := []struct {
 		name     string

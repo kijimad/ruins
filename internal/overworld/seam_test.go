@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -28,14 +29,14 @@ func TestChunkGen_継ぎ目は生成順に依存しない(t *testing.T) {
 	// 西→東の順（通常の初期生成・東シフト相当）
 	wEast := testutil.InitTestWorld(t)
 	genA := overworld.NewChunkGen(wEast, runSeed, chunkW, chunkH, 1, planner)
-	require.NoError(t, genA(consts.Coord[consts.Chunk]{X: 0}, 0, 0))
-	require.NoError(t, genA(consts.Coord[consts.Chunk]{X: 1}, chunkW, 0))
+	require.NoError(t, genA(plane.Coord[consts.Chunk]{X: 0}, 0, 0))
+	require.NoError(t, genA(plane.Coord[consts.Chunk]{X: 1}, chunkW, 0))
 
 	// 東→西の順（西シフト相当: 東チャンクが既に在り、後から西端を生成）
 	wWest := testutil.InitTestWorld(t)
 	genB := overworld.NewChunkGen(wWest, runSeed, chunkW, chunkH, 1, planner)
-	require.NoError(t, genB(consts.Coord[consts.Chunk]{X: 1}, chunkW, 0))
-	require.NoError(t, genB(consts.Coord[consts.Chunk]{X: 0}, 0, 0))
+	require.NoError(t, genB(plane.Coord[consts.Chunk]{X: 1}, chunkW, 0))
+	require.NoError(t, genB(plane.Coord[consts.Chunk]{X: 0}, 0, 0))
 
 	// 境界2列(chunkW-1 = 西チャンク東端, chunkW = 東チャンク西端)の SpriteKey が一致する
 	for _, x := range []consts.Tile{chunkW - 1, chunkW} {
@@ -80,7 +81,7 @@ func TestRecalcAutotileInRect_東西境界は隣を見て再計算する(t *test
 	}
 
 	// 境界の2列だけを矩形にする
-	overworld.RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: boundaryX - 1}, consts.Coord[consts.Tile]{X: boundaryX + 1, Y: 100})
+	overworld.RecalcAutotileInRect(world, plane.Coord[consts.Tile]{X: boundaryX - 1}, plane.Coord[consts.Tile]{X: boundaryX + 1, Y: 100})
 
 	// 境界タイル (boundaryX-1, 5) と (boundaryX, 5) は4近傍すべて dirt なので _15 になる
 	for _, bx := range []consts.Tile{boundaryX - 1, boundaryX} {
@@ -116,7 +117,7 @@ func TestRecalcAutotileInRect_南北境界は隣を見て再計算する(t *test
 	}
 
 	// 境界の2行だけを矩形にする
-	overworld.RecalcAutotileInRect(world, consts.Coord[consts.Tile]{Y: boundaryY - 1}, consts.Coord[consts.Tile]{X: 100, Y: boundaryY + 1})
+	overworld.RecalcAutotileInRect(world, plane.Coord[consts.Tile]{Y: boundaryY - 1}, plane.Coord[consts.Tile]{X: 100, Y: boundaryY + 1})
 
 	// 境界タイル (5, boundaryY-1) と (5, boundaryY) は4近傍すべて dirt なので _15 になる
 	for _, by := range []consts.Tile{boundaryY - 1, boundaryY} {
@@ -138,14 +139,14 @@ func TestChunkGen_縦の継ぎ目は生成順に依存しない(t *testing.T) {
 	// 上→下の順
 	wTop := testutil.InitTestWorld(t)
 	genA := overworld.NewChunkGen(wTop, runSeed, chunkW, chunkH, 1, planner)
-	require.NoError(t, genA(consts.Coord[consts.Chunk]{X: 0, Y: 0}, 0, 0))
-	require.NoError(t, genA(consts.Coord[consts.Chunk]{X: 0, Y: 1}, 0, chunkH))
+	require.NoError(t, genA(plane.Coord[consts.Chunk]{X: 0, Y: 0}, 0, 0))
+	require.NoError(t, genA(plane.Coord[consts.Chunk]{X: 0, Y: 1}, 0, chunkH))
 
 	// 下→上の順
 	wBottom := testutil.InitTestWorld(t)
 	genB := overworld.NewChunkGen(wBottom, runSeed, chunkW, chunkH, 1, planner)
-	require.NoError(t, genB(consts.Coord[consts.Chunk]{X: 0, Y: 1}, 0, chunkH))
-	require.NoError(t, genB(consts.Coord[consts.Chunk]{X: 0, Y: 0}, 0, 0))
+	require.NoError(t, genB(plane.Coord[consts.Chunk]{X: 0, Y: 1}, 0, chunkH))
+	require.NoError(t, genB(plane.Coord[consts.Chunk]{X: 0, Y: 0}, 0, 0))
 
 	// 境界2行(chunkH-1 = 上チャンク南端, chunkH = 下チャンク北端)の SpriteKey が一致する
 	for _, y := range []consts.Tile{chunkH - 1, chunkH} {
@@ -172,7 +173,7 @@ func TestRecalcAutotileInRect_境界の隣接方向が正しいビットにな�
 			_, err := lifecycle.SpawnTile(world, "dirt", x, 5, new(0))
 			require.NoError(t, err)
 		}
-		overworld.RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: boundaryX - 1}, consts.Coord[consts.Tile]{X: boundaryX + 1, Y: 100})
+		overworld.RecalcAutotileInRect(world, plane.Coord[consts.Tile]{X: boundaryX - 1}, plane.Coord[consts.Tile]{X: boundaryX + 1, Y: 100})
 		// 西端は右(=seam越しの東端)だけ dirt → 右ビット2
 		assert.Truef(t, strings.HasSuffix(spriteKeyAt(t, world, boundaryX-1, 5), "_2"),
 			"右だけ接続は _2。実際: %s", spriteKeyAt(t, world, boundaryX-1, 5))
@@ -189,7 +190,7 @@ func TestRecalcAutotileInRect_境界の隣接方向が正しいビットにな�
 			_, err := lifecycle.SpawnTile(world, "dirt", 5, y, new(0))
 			require.NoError(t, err)
 		}
-		overworld.RecalcAutotileInRect(world, consts.Coord[consts.Tile]{Y: boundaryY - 1}, consts.Coord[consts.Tile]{X: 100, Y: boundaryY + 1})
+		overworld.RecalcAutotileInRect(world, plane.Coord[consts.Tile]{Y: boundaryY - 1}, plane.Coord[consts.Tile]{X: 100, Y: boundaryY + 1})
 		// 北端は下(=seam越しの南端)だけ dirt → 下ビット4
 		assert.Truef(t, strings.HasSuffix(spriteKeyAt(t, world, 5, boundaryY-1), "_4"),
 			"下だけ接続は _4。実際: %s", spriteKeyAt(t, world, 5, boundaryY-1))
@@ -212,14 +213,14 @@ func TestRecalcAutotileInRect_非オートタイルは再計算されない(t *t
 	require.NoError(t, err)
 
 	voidE := world.ECS.NewEntity()
-	world.Components.GridElement.Add(voidE, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: boundaryX, Y: 5}})
+	world.Components.GridElement.Add(voidE, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: boundaryX, Y: 5}})
 	world.Components.SpriteRender.Add(voidE, &gc.SpriteRender{SpriteKey: "void"})
 	world.Components.Tile.Add(voidE, &gc.Tile{})
 	world.Components.Passage.Add(voidE, &gc.Passage{})
 	world.Components.Visibility.Add(voidE, &gc.Visibility{})
 	world.Components.Name.Add(voidE, &gc.Name{Name: "void"})
 
-	overworld.RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: boundaryX - 1}, consts.Coord[consts.Tile]{X: boundaryX + 1, Y: 100})
+	overworld.RecalcAutotileInRect(world, plane.Coord[consts.Tile]{X: boundaryX - 1}, plane.Coord[consts.Tile]{X: boundaryX + 1, Y: 100})
 
 	assert.Equal(t, "void", spriteKeyAt(t, world, boundaryX, 5),
 		"数値サフィックスの無いタイルは再計算対象でも SpriteKey を変えない")
@@ -236,7 +237,7 @@ func TestRecalcAutotileInRect_座標0近傍の境界でも破綻しない(t *tes
 		_, err := lifecycle.SpawnTile(world, "dirt", x, 5, new(0))
 		require.NoError(t, err)
 	}
-	overworld.RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: boundaryX - 1}, consts.Coord[consts.Tile]{X: boundaryX + 1, Y: 100})
+	overworld.RecalcAutotileInRect(world, plane.Coord[consts.Tile]{X: boundaryX - 1}, plane.Coord[consts.Tile]{X: boundaryX + 1, Y: 100})
 
 	// x=0 は右(x=1)だけ接続 → _2。左(x=-1)は不在で無視され、負座標でも破綻しない
 	assert.Truef(t, strings.HasSuffix(spriteKeyAt(t, world, 0, 5), "_2"),
@@ -272,7 +273,7 @@ func TestRecalcAutotileInRect_隣のチャンクがまだ無い縁は作った�
 	_, err = lifecycle.SpawnTile(world, "dirt", 1, 5, new(8))
 	require.NoError(t, err)
 
-	overworld.RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: -1, Y: 4}, consts.Coord[consts.Tile]{X: 3, Y: 7})
+	overworld.RecalcAutotileInRect(world, plane.Coord[consts.Tile]{X: -1, Y: 4}, plane.Coord[consts.Tile]{X: 3, Y: 7})
 
 	got := map[consts.Tile]string{}
 	for x := consts.Tile(-1); x <= 2; x++ {

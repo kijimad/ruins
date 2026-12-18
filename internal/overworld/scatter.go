@@ -7,7 +7,8 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -144,7 +145,7 @@ func groundCoverEntries(rows []rawschema.GroundCoverEntry) []scatterEntry {
 // 開けた地形を足すときは、chunkTypeAt に種別を足したうえでここへ case を1つ加え、対応するカタログと
 // 必要なら地面の塗りを用意する。建物・道・ランドマークなど開けていないチャンクは散布しないので default で
 // false を返す。chunkType の一部だけを扱うので、exhaustive を強制せず default を残す。
-func scatterCatalogForChunk(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (scatterCatalog, bool, error) {
+func scatterCatalogForChunk(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) (scatterCatalog, bool, error) {
 	kind, r := classifyChunk(raws, runSeed, c, cols, spawnRow)
 	switch kind {
 	case chunkWasteland, chunkCrashSite, chunkRoad:
@@ -171,7 +172,7 @@ type openTerrainFeature struct{}
 // どのチャンクを散布するかとカタログの選択は scatterCatalogForChunk に集約する。草と土の飾りは絶対タイル
 // 座標の、置物はチャンク相対座標と絶対チャンク seed の純関数で選び、帯の整列がずれても再訪一致する。
 // 地面判定と占有は帯ローカルの実エンティティで引き、経路判定は絶対タイル座標で道の直線と比べる。
-func (openTerrainFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
+func (openTerrainFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
 	cat, ok, err := scatterCatalogForChunk(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world))
 	if err != nil || !ok {
 		return err
@@ -182,7 +183,7 @@ func (openTerrainFeature) place(world w.World, runSeed uint64, c consts.Coord[co
 		cat:      cat,
 		occupied: blockedTilesInChunk(world, g),
 		earth:    earthTilesOf(world.Resources.RawMaster),
-		lo:       consts.Coord[consts.Tile]{X: c.X.Tiles(g.chunkW), Y: c.Y.Tiles(g.chunkH)},
+		lo:       plane.Coord[consts.Tile]{X: c.X.Tiles(g.chunkW), Y: c.Y.Tiles(g.chunkH)},
 	}
 	if err := sc.scatterDecors(runSeed); err != nil {
 		return err
@@ -201,19 +202,19 @@ type scatterChunk struct {
 	cat      scatterCatalog
 	occupied map[gc.GridElement]bool
 	earth    earthTiles
-	lo       consts.Coord[consts.Tile]
+	lo       plane.Coord[consts.Tile]
 }
 
-func (sc scatterChunk) bandLocal(rel consts.Coord[consts.Tile]) consts.Coord[consts.Tile] {
-	return consts.Coord[consts.Tile]{X: sc.g.offsetX + rel.X, Y: sc.g.offsetY + rel.Y}
+func (sc scatterChunk) bandLocal(rel plane.Coord[consts.Tile]) plane.Coord[consts.Tile] {
+	return plane.Coord[consts.Tile]{X: sc.g.offsetX + rel.X, Y: sc.g.offsetY + rel.Y}
 }
 
-func (sc scatterChunk) absTile(rel consts.Coord[consts.Tile]) consts.Coord[consts.Tile] {
-	return consts.Coord[consts.Tile]{X: sc.lo.X + rel.X, Y: sc.lo.Y + rel.Y}
+func (sc scatterChunk) absTile(rel plane.Coord[consts.Tile]) plane.Coord[consts.Tile] {
+	return plane.Coord[consts.Tile]{X: sc.lo.X + rel.X, Y: sc.lo.Y + rel.Y}
 }
 
 // accept はチャンク相対の rel が土系の地面かつ非占有かを返す。占有は通れない壁と、先に撒いた草・置物を含む
-func (sc scatterChunk) accept(rel consts.Coord[consts.Tile]) bool {
+func (sc scatterChunk) accept(rel plane.Coord[consts.Tile]) bool {
 	bl := sc.bandLocal(rel)
 	return sc.earth.at(sc.world, sc.g.tiles.get(), bl) && !sc.occupied[gc.GridElement{Coord: bl}]
 }
@@ -224,7 +225,7 @@ func (sc scatterChunk) scatterDecors(runSeed uint64) error {
 	grassSeed := runSeed ^ scatterSalt ^ scatterGrassChannel
 	for y := range sc.g.chunkH {
 		for x := range sc.g.chunkW {
-			rel := consts.Coord[consts.Tile]{X: x, Y: y}
+			rel := plane.Coord[consts.Tile]{X: x, Y: y}
 			abs := sc.absTile(rel)
 			if !sc.accept(rel) {
 				continue
@@ -232,9 +233,9 @@ func (sc scatterChunk) scatterDecors(runSeed uint64) error {
 			var name string
 			switch {
 			case placesGrass(grassSeed, sc.cat.GrassDensity, abs):
-				name = pickScatterEntry(sc.cat.Grass, true, consts.Mix2D(grassSeed^scatterVariantChannel, abs.X, abs.Y)).Ref
-			case consts.HashRoll(consts.Mix2D(grassSeed^scatterSoilChannel, abs.X, abs.Y)).Float64() < sc.cat.SoilDensity:
-				name = pickScatterEntry(sc.cat.Soil, true, consts.Mix2D(grassSeed^scatterSoilChannel^scatterVariantChannel, abs.X, abs.Y)).Ref
+				name = pickScatterEntry(sc.cat.Grass, true, random.Mix2D(grassSeed^scatterVariantChannel, abs.X, abs.Y)).Ref
+			case random.HashRoll(random.Mix2D(grassSeed^scatterSoilChannel, abs.X, abs.Y)).Float64() < sc.cat.SoilDensity:
+				name = pickScatterEntry(sc.cat.Soil, true, random.Mix2D(grassSeed^scatterSoilChannel^scatterVariantChannel, abs.X, abs.Y)).Ref
 			default:
 				continue
 			}
@@ -251,8 +252,8 @@ func (sc scatterChunk) scatterDecors(runSeed uint64) error {
 }
 
 // scatterProps は木・低木・岩の置物を疎に撒く。Big の大物は位相 0 かつ経路外のタイルにだけ乗せ、二段で通行性を担保する
-func (sc scatterChunk) scatterProps(runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk) error {
-	selSeed := consts.Mix2D(runSeed^scatterSalt, c.X, c.Y)
+func (sc scatterChunk) scatterProps(runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk) error {
+	selSeed := random.Mix2D(runSeed^scatterSalt, c.X, c.Y)
 	propCount := int(math.Round(float64(sc.g.chunkW) * float64(sc.g.chunkH) * sc.cat.PropDensity))
 	// 道のチャンクなら、その中の道の辺の近くに大物を置かない
 	classed, _, err := roadSegsAt(sc.world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(sc.world), sc.g.chunkW, sc.g.chunkH)
@@ -265,7 +266,7 @@ func (sc scatterChunk) scatterProps(runSeed uint64, c consts.Coord[consts.Chunk]
 	}
 	for _, rel := range scatterTiles(sc.g.chunkW, sc.g.chunkH, sc.accept, selSeed, propCount) {
 		bigAllowed := onBigPhase(rel) && !onScatterRoute(route, sc.absTile(rel))
-		roll := consts.Mix2D(selSeed, rel.X, rel.Y)
+		roll := random.Mix2D(selSeed, rel.X, rel.Y)
 		entry := pickScatterEntry(sc.cat.Entries, bigAllowed, roll)
 		if entry.Ref == "" {
 			continue // null 重み。ここは置かない
@@ -280,7 +281,7 @@ func (sc scatterChunk) scatterProps(runSeed uint64, c consts.Coord[consts.Chunk]
 // placeScatterEntry は anchor へ prop を1個置き、Satellites を anchor 相対へ順に置く。anchor が
 // 先に占有されていれば丸ごと諦める。衛星は土系の地面かつ非占有のタイルにだけ置き、収まらない衛星は
 // 落とす。anchor だけ置いて衛星を諦める「尽きたら諦める」方針にする。
-func placeScatterEntry(world w.World, ix *tileIndex, earth earthTiles, occupied map[gc.GridElement]bool, entry scatterEntry, origin consts.Coord[consts.Tile]) error {
+func placeScatterEntry(world w.World, ix *tileIndex, earth earthTiles, occupied map[gc.GridElement]bool, entry scatterEntry, origin plane.Coord[consts.Tile]) error {
 	// scatterTiles は選定時点の occupied で候補を絞るが、その後この関数が衛星を置いて occupied を更新する。
 	// 同じ scatterTiles が返した後続の anchor が、先の entry の衛星に占有されうるので入口で再確認する。
 	if occupied[gc.GridElement{Coord: origin}] {
@@ -293,7 +294,7 @@ func placeScatterEntry(world w.World, ix *tileIndex, earth earthTiles, occupied 
 	ix.addProp(anchor, origin)
 	occupied[gc.GridElement{Coord: origin}] = true
 	for _, s := range entry.Satellites {
-		pos := consts.Coord[consts.Tile]{X: origin.X + s.dx, Y: origin.Y + s.dy}
+		pos := plane.Coord[consts.Tile]{X: origin.X + s.dx, Y: origin.Y + s.dy}
 		key := gc.GridElement{Coord: pos}
 		if occupied[key] || !earth.at(world, ix.get(), pos) {
 			continue
@@ -311,7 +312,7 @@ func placeScatterEntry(world w.World, ix *tileIndex, earth earthTiles, occupied 
 // pickScatterEntry は重み付きで散布物を1つ選ぶ。bigAllowed が偽なら Big の大物を候補から外し、
 // 実効的に大物を1位相かつ経路外へ寄せる。候補が無ければゼロ値を返す。
 func pickScatterEntry(entries []scatterEntry, bigAllowed bool, h uint64) scatterEntry {
-	i, ok := consts.Pick(consts.HashRoll(h), entries, func(e scatterEntry) float64 {
+	i, ok := random.Pick(random.HashRoll(h), entries, func(e scatterEntry) float64 {
 		if e.Big && !bigAllowed {
 			return 0
 		}
@@ -326,7 +327,7 @@ func pickScatterEntry(entries []scatterEntry, bigAllowed bool, h uint64) scatter
 // scatterZoneAt は荒れ地のチャンク c に撒く散布の行を返す。森のチャンクはリージョンの森の散布を引く。ほかは道沿いか奥地かを
 // outdoorZoneAt で決め、チャンクの行が属するリージョンの散布の行を引く。リージョンの表が無い raws では、道沿いと奥地の名前の行を引く。
 // 区域は北の端の行でリージョンを決めるので、境目をまたぐ区域の南の部分の周りでは、区域の顔ぶれと散布のリージョンがずれる
-func scatterZoneAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) outdoorZone {
+func scatterZoneAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) outdoorZone {
 	t, reg := terrainAt(raws, runSeed, c, cols, spawnRow)
 	if t == terrainForest {
 		return outdoorZone(reg.Forest.Scatter)
@@ -343,10 +344,10 @@ func scatterZoneAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Ch
 
 // outdoorZoneAt は wasteland チャンクのゾーンを返す。道・集落・区域の近傍を道沿いにし、それ以外を奥地にする。
 // 道と集落は計画区間の計画から生成せずに引く
-func outdoorZoneAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) outdoorZone {
+func outdoorZoneAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) outdoorZone {
 	for dy := -scatterRoadsideRange; dy <= scatterRoadsideRange; dy++ {
 		for dx := -scatterRoadsideRange; dx <= scatterRoadsideRange; dx++ {
-			n := c.Add(consts.Coord[consts.Chunk]{X: dx, Y: dy})
+			n := c.Add(plane.Coord[consts.Chunk]{X: dx, Y: dy})
 			plan := planAt(raws, runSeed, n.Y, cols, spawnRow)
 			if _, road := plan.roads[n]; road || plan.settlements[n] != 0 {
 				return zoneRoadside
@@ -357,7 +358,7 @@ func outdoorZoneAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Ch
 	// 開始チャンクとの距離や先の種類との重なりで出ない当選は数える
 	q := newSiteFinder(raws, runSeed, cols, spawnRow)
 	for i, d := range q.ds {
-		ry := consts.FloorDiv(c.Y, consts.Chunk(d.row.Spacing))
+		ry := plane.FloorDiv(c.Y, consts.Chunk(d.row.Spacing))
 		for _, pr := range []consts.Chunk{ry - 1, ry, ry + 1} {
 			if r := q.site(i, pr); r.appears(q.plan, runSeed, cols, spawnRow) && r.distance(c) <= scatterRoadsideRange {
 				return zoneRoadside
@@ -370,7 +371,7 @@ func outdoorZoneAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Ch
 // onBigPhase は相対タイルが大物を乗せる位相かを返す。パリティ格子 (x+y)%2 を一般の P 位相へ広げたもの。
 // 相対座標で判定するのでチャンクごとに同じ格子が並び、帯の整列に依らず決定的になる。
 // 負の座標でも周期が途切れないよう剰余を床方向へ寄せる。
-func onBigPhase(rel consts.Coord[consts.Tile]) bool {
+func onBigPhase(rel plane.Coord[consts.Tile]) bool {
 	m := (rel.X + scatterBigPhaseK*rel.Y) % scatterBigPhaseMod
 	if m < 0 {
 		m += scatterBigPhaseMod
@@ -379,7 +380,7 @@ func onBigPhase(rel consts.Coord[consts.Tile]) bool {
 }
 
 // onScatterRoute は絶対タイル pos が道の辺 route からバッファ以内かを返す
-func onScatterRoute(route []roadSeg, pos consts.Coord[consts.Tile]) bool {
+func onScatterRoute(route []roadSeg, pos plane.Coord[consts.Tile]) bool {
 	for _, seg := range route {
 		var d consts.Tile
 		if seg.orient == orientHorizontal {
@@ -410,12 +411,12 @@ func blockedTilesInChunk(world w.World, g chunkGeom) map[gc.GridElement]bool {
 }
 
 // at は帯ローカル座標 pos のタイルが土の地面かを返す。道や壁、他の地物が置いたタイルは土でない
-func (e earthTiles) at(world w.World, tiles map[gc.GridElement]ecs.Entity, pos consts.Coord[consts.Tile]) bool {
+func (e earthTiles) at(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile]) bool {
 	return e[tileIDAt(world, tiles, pos)]
 }
 
 // tileIDAt は帯ローカル座標 pos のタイル id を返す。タイルが無ければ空文字。
-func tileIDAt(world w.World, tiles map[gc.GridElement]ecs.Entity, pos consts.Coord[consts.Tile]) string {
+func tileIDAt(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile]) string {
 	e, ok := tiles[gc.GridElement{Coord: pos}]
 	if !ok || !world.ECS.Alive(e) || !world.Components.RawID.Has(e) {
 		return ""
@@ -424,7 +425,7 @@ func tileIDAt(world w.World, tiles map[gc.GridElement]ecs.Entity, pos consts.Coo
 }
 
 // chebToHSeg は点 p から水平線分、y=segY で x が [x0, x1]、までのチェビシェフ距離を返す。
-func chebToHSeg(p consts.Coord[consts.Tile], segY, x0, x1 consts.Tile) consts.Tile {
+func chebToHSeg(p plane.Coord[consts.Tile], segY, x0, x1 consts.Tile) consts.Tile {
 	lo, hi := min(x0, x1), max(x0, x1)
 	var dx consts.Tile
 	if p.X < lo {
@@ -432,11 +433,11 @@ func chebToHSeg(p consts.Coord[consts.Tile], segY, x0, x1 consts.Tile) consts.Ti
 	} else if p.X > hi {
 		dx = p.X - hi
 	}
-	return max(dx, geometry.Abs(p.Y-segY))
+	return max(dx, plane.Abs(p.Y-segY))
 }
 
 // chebToVSeg は点 p から垂直線分、x=segX で y が [y0, y1]、までのチェビシェフ距離を返す。
-func chebToVSeg(p consts.Coord[consts.Tile], segX, y0, y1 consts.Tile) consts.Tile {
+func chebToVSeg(p plane.Coord[consts.Tile], segX, y0, y1 consts.Tile) consts.Tile {
 	lo, hi := min(y0, y1), max(y0, y1)
 	var dy consts.Tile
 	if p.Y < lo {
@@ -444,5 +445,5 @@ func chebToVSeg(p consts.Coord[consts.Tile], segX, y0, y1 consts.Tile) consts.Ti
 	} else if p.Y > hi {
 		dy = p.Y - hi
 	}
-	return max(dy, geometry.Abs(p.X-segX))
+	return max(dy, plane.Abs(p.X-segX))
 }

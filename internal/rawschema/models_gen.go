@@ -585,7 +585,7 @@ type Dialogue struct {
 // DialoguePage 会話の1ページ。英語の msgid で、表示のとき query.T で訳す。<keyword> などのマークアップを含められる
 type DialoguePage = string
 
-// Dice ダイス表記の個数指定。固定値も 1d1 のように書く。consts.ParseDice でパースする
+// Dice ダイス表記の個数指定。固定値も 1d1 のように書く。random.ParseDice でパースする
 type Dice = string
 
 // Disassembly 分解定義。これを持つ prop は殴って壊すと産出を落とす。toolCategory の道具を構えて壊すと多く得る

@@ -8,6 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/inputmapper"
@@ -25,14 +26,14 @@ import (
 type directionAction struct {
 	prompt   string
 	emptyMsg string
-	accepts  func(world w.World, c consts.Coord[consts.Tile]) bool
-	run      func(world w.World, c consts.Coord[consts.Tile]) error
+	accepts  func(world w.World, c plane.Coord[consts.Tile]) bool
+	run      func(world w.World, c plane.Coord[consts.Tile]) error
 }
 
 // directionOption は選択キーと、そのキーが指す候補タイルの組
 type directionOption struct {
 	action inputmapper.ActionID
-	tile   consts.Coord[consts.Tile]
+	tile   plane.Coord[consts.Tile]
 }
 
 // startDirectionAction は候補が無ければログを出し、1つならそのまま実行し、複数なら DirectionSelectState を開く
@@ -155,11 +156,11 @@ func attackAction(world w.World) directionAction {
 	return directionAction{
 		prompt:   query.T(world, "Attack which direction?"),
 		emptyMsg: query.T(world, "There is nothing to attack nearby."),
-		accepts: func(world w.World, c consts.Coord[consts.Tile]) bool {
+		accepts: func(world w.World, c plane.Coord[consts.Tile]) bool {
 			_, ok := meleeTargetAt(world, c)
 			return ok
 		},
-		run: func(world w.World, c consts.Coord[consts.Tile]) error {
+		run: func(world w.World, c plane.Coord[consts.Tile]) error {
 			player, err := query.GetPlayerEntity(world)
 			if err != nil {
 				return err
@@ -175,7 +176,7 @@ func attackAction(world w.World) directionAction {
 }
 
 // meleeTargetAt はタイル上の近接攻撃の対象を返す。歩ける岩などの prop と敵が重なるので、prop でない相手を優先する
-func meleeTargetAt(world w.World, c consts.Coord[consts.Tile]) (ecs.Entity, bool) {
+func meleeTargetAt(world w.World, c plane.Coord[consts.Tile]) (ecs.Entity, bool) {
 	var prop ecs.Entity
 	found := false
 	for _, e := range query.GetEntitiesAt(world, c.X, c.Y) {
@@ -194,7 +195,7 @@ func meleeTargetAt(world w.World, c consts.Coord[consts.Tile]) (ecs.Entity, bool
 }
 
 // interactableAt はタイル上で相互作用 kind を受け付ける生存中のエンティティを返す
-func interactableAt(world w.World, c consts.Coord[consts.Tile], kind gc.InteractionKind) (ecs.Entity, bool) {
+func interactableAt(world w.World, c plane.Coord[consts.Tile], kind gc.InteractionKind) (ecs.Entity, bool) {
 	for _, e := range query.GetEntitiesAt(world, c.X, c.Y) {
 		if world.Components.Dead.Has(e) || !world.Components.Interactable.Has(e) {
 			continue

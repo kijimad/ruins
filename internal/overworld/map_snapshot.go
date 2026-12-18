@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
@@ -25,8 +26,8 @@ type mapRecorder struct {
 type mapSnapshot struct {
 	label    string
 	placed   map[chunkType]bool
-	roads    map[consts.Coord[consts.Chunk]][]roadPort
-	reserved map[consts.Coord[consts.Chunk]]bool
+	roads    map[plane.Coord[consts.Chunk]][]roadPort
+	reserved map[plane.Coord[consts.Chunk]]bool
 }
 
 // place はチャンクの種類 kind を置いた段階として、label の名前で写しを残す
@@ -54,7 +55,7 @@ func (r *mapRecorder) snapshot(label string, plan *roadPlan) {
 	if r == nil {
 		return
 	}
-	roads := make(map[consts.Coord[consts.Chunk]][]roadPort, len(plan.roads))
+	roads := make(map[plane.Coord[consts.Chunk]][]roadPort, len(plan.roads))
 	for c, ports := range plan.roads {
 		roads[c] = slices.Clone(ports)
 	}
@@ -82,7 +83,7 @@ func MapSnapshots(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.
 		return nil
 	}
 	rows := consts.Chunk(network.SpanRows)
-	k := consts.FloorDiv(y, rows)
+	k := plane.FloorDiv(y, rows)
 	rec := &mapRecorder{}
 	plan := planSpan(raws, runSeed, network, k, cols, spawnRow, rec)
 	rec.place("landmarks", plan, chunkLandmark)
@@ -97,7 +98,7 @@ func MapSnapshots(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.
 	for cy := range rows {
 		done[cy] = make([]finished, cols)
 		for x := range cols {
-			c := consts.Coord[consts.Chunk]{X: x, Y: k*rows + cy}
+			c := plane.Coord[consts.Chunk]{X: x, Y: k*rows + cy}
 			done[cy][x] = finished{kind: chunkTypeAt(raws, runSeed, c, cols, spawnRow), glyph: chunkPlace(raws, cat, runSeed, c, cols, spawnRow)}
 		}
 	}
@@ -110,7 +111,7 @@ func MapSnapshots(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.
 		for cy := range rows {
 			cells[cy] = make([]MacroCell, cols)
 			for x := range cols {
-				c := consts.Coord[consts.Chunk]{X: x, Y: k*rows + cy}
+				c := plane.Coord[consts.Chunk]{X: x, Y: k*rows + cy}
 				f := done[cy][x]
 				glyph := wasteland
 				switch {

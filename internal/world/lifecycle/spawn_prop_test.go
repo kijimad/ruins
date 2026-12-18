@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -43,7 +44,7 @@ func TestOpenDoor_開くと通行と視界を遮らなくなる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	door, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 3, Y: 4}, gc.DoorOrientationHorizontal)
+	door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 3, Y: 4}, gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
 	require.False(t, world.Components.Passage.Get(door).Passable, "生成直後は通行不可")
 	require.False(t, world.Components.Visibility.Get(door).SeeThrough, "生成直後は視界を遮る")
@@ -60,7 +61,7 @@ func TestOpenDoor_縦向きの扉は縦向きのスプライトになる(t *test
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	door, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 3, Y: 4}, gc.DoorOrientationVertical)
+	door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 3, Y: 4}, gc.DoorOrientationVertical)
 	require.NoError(t, err)
 
 	require.NoError(t, lifecycle.OpenDoor(world, door))
@@ -82,7 +83,7 @@ func TestCloseDoor_閉じると通行不可と視界遮断に戻る(t *testing.T
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	door, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 3, Y: 4}, gc.DoorOrientationHorizontal)
+	door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 3, Y: 4}, gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.OpenDoor(world, door))
 
@@ -107,7 +108,7 @@ func TestCloseDoor_扉でないエンティティはエラーになる(t *testin
 func TestSpawnDoor_扉は殴って壊せる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	door, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 3, Y: 4}, gc.DoorOrientationHorizontal)
+	door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 3, Y: 4}, gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
 
 	require.True(t, world.Components.HP.Has(door), "扉は HP を持ち破壊できる")
@@ -120,7 +121,7 @@ func TestSpawnDoor_扉のHPはrawのdoor定義と一致する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	door, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 3, Y: 4}, gc.DoorOrientationHorizontal)
+	door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 3, Y: 4}, gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
 
 	// bespoke な SpawnDoor の doorHP が raw の door prop から乖離したら失敗する。
@@ -135,7 +136,7 @@ func TestOpenDoor_扉を開け閉めしても床の囲われは変わらない(t
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	pos := consts.Coord[consts.Tile]{X: 3, Y: 4}
+	pos := plane.Coord[consts.Tile]{X: 3, Y: 4}
 	floor, err := lifecycle.SpawnTile(world, consts.TileNameFloor, pos.X, pos.Y, new(0))
 	require.NoError(t, err)
 	outside, err := lifecycle.SpawnTile(world, consts.TileNameRoad, pos.X, pos.Y+1, new(0))

@@ -14,6 +14,7 @@ import (
 	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -100,14 +101,14 @@ func inViewport(grid *gc.GridElement, minX, maxX, minY, maxY int) bool {
 const viewportCullMargin consts.Tile = 2
 
 // String はシステム名を返す
-// w.Renderer interfaceを実装
+// schedule.Drawer を満たす
 func (sys RenderSpriteSystem) String() string {
 	return "RenderSpriteSystem"
 }
 
 // Draw は (下) タイル -> 影 -> スプライト -> 暗闇 (上) の順に表示する。
 // 暗闇を最後に重ねることで、床だけでなく影もスプライトも同じ暗さで減光する。
-// w.Renderer interfaceを実装
+// schedule.Drawer を満たす
 func (sys *RenderSpriteSystem) Draw(world w.World, screen *ebiten.Image) error {
 	// VisionSystemが計算した光源情報を取得する
 	tileRenderMap := computeTileRenderMap(world, query.GetVisionState(world).LightSourceCache)
@@ -317,7 +318,7 @@ func (sys *RenderSpriteSystem) renderShadows(world w.World, screen *ebiten.Image
 		}
 
 		// 下のタイルを検索
-		belowPos := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: grid.X, Y: grid.Y + 1}}
+		belowPos := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: grid.X, Y: grid.Y + 1}}
 		belowTileEntity, foundBelow := tileMap[belowPos]
 
 		if !foundBelow {
@@ -437,7 +438,7 @@ func (sys *RenderSpriteSystem) renderDarkness(world w.World, screen *ebiten.Imag
 	pix := sys.darknessPix
 	for j := range mh {
 		for i := range mw {
-			grid := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(minX + i), Y: consts.Tile(minY + j)}}
+			grid := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: consts.Tile(minX + i), Y: consts.Tile(minY + j)}}
 			var darkness float64
 			switch v := tileRenderAt(tileRenderMap, grid).(type) {
 			case TileRenderVisible:

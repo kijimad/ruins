@@ -5,6 +5,7 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
@@ -42,7 +43,7 @@ func TestItemActionShortcut_動詞Actionでタブへジャンプする(t *testin
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnBackpackItem(world, "healing_potion", 3)
 	require.NoError(t, err)

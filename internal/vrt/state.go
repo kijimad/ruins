@@ -8,10 +8,10 @@ import (
 
 	"github.com/kijimaD/ruins/internal/config"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/maingame"
 	"github.com/kijimaD/ruins/internal/raw"
-	gs "github.com/kijimaD/ruins/internal/systems"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/gameaction"
@@ -66,7 +66,7 @@ func SetupStateMachine(t *testing.T, world w.World, buildStates func(w.World) []
 }
 
 // loadMu は maingame.InitWorld の構築を直列化する。フォント以外にもスプライトシートや
-// システム登録など多数の構築を含み、並行実行の安全は保証されない。
+// システムの段の組み立てなど多数の構築を含み、並行実行の安全は保証されない。
 var loadMu sync.Mutex
 
 // InitReplayWorld は実プレイの再現に使うフルゲーム構成のワールドを固定シードで初期化する。
@@ -98,7 +98,7 @@ func InitReplayWorld(tb testing.TB) w.World {
 
 	name, err := raw.PlayerMemberID(world.Resources.RawMaster)
 	require.NoError(tb, err)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, name)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, name)
 	require.NoError(tb, err)
 
 	professions := raw.PtrSlice(world.Resources.RawMaster.Professions)
@@ -106,13 +106,6 @@ func InitReplayWorld(tb testing.TB) w.World {
 		require.NoError(tb, gameaction.ApplyProfession(world, player, professions[0]))
 	}
 
-	for _, updater := range []w.Updater{
-		&gs.StatsChangedSystem{},
-		&gs.WeightDirtySystem{},
-	} {
-		if sys, ok := world.Updaters[updater.String()]; ok {
-			require.NoError(tb, sys.Update(world))
-		}
-	}
+	require.NoError(tb, world.Schedule.Run(world, w.PassDerive))
 	return world
 }

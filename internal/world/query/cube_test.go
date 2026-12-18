@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -38,9 +39,9 @@ func TestDriveFuelCost(t *testing.T) {
 func TestCubeFuelCapacity_基準に装着中モジュールのボーナスを足す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 3, Y: 3})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 3, Y: 3})
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	for slot, id := range []string{"cube_fuel_module", "cube_fuel_module"} {
 		m, err := lifecycle.SpawnBackpackItem(world, id, 1)
@@ -65,7 +66,7 @@ func addCubeStorageItem(t *testing.T, world w.World, cube ecs.Entity, kind rawsc
 func TestCubeFuelTotal_燃料ポイントを返し収納の可燃物は数えない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 3, Y: 3})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 3, Y: 3})
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(cube).Amount = 1200
 	addCubeStorageItem(t, world, cube, "coal", consts.Milligram(2*consts.MilligramPerKg))
@@ -155,14 +156,14 @@ func TestBackpackDeployables_バックパックの装着アイテムだけ返す
 func TestFacilityAt_フィールドの装着設備だけを引く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	coord := consts.Coord[consts.Tile]{X: 9, Y: 11}
+	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}
 	_, err = lifecycle.PlaceFacility(world, cube, item, coord)
 	require.NoError(t, err)
 
@@ -173,7 +174,7 @@ func TestFacilityAt_フィールドの装着設備だけを引く(t *testing.T) 
 	// バックパックの装着は座標を持たないので引かれない。空きマスも引かれない
 	_, err = lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
-	_, ok = query.FacilityAt(world, consts.Coord[consts.Tile]{X: 11, Y: 11})
+	_, ok = query.FacilityAt(world, plane.Coord[consts.Tile]{X: 11, Y: 11})
 	assert.False(t, ok, "設備が無いマスは引かない")
 }
 
@@ -198,16 +199,16 @@ func TestDiscoveredChunks_北進ぶん絶対チャンク行をずらす(t *testi
 	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 	field := query.EnsureStageField(world, gc.NewOverworldStage())
 	field.ExploredTiles = map[gc.GridElement]bool{
-		{Coord: consts.Coord[consts.Tile]{X: 15, Y: 35}}: true,
-		{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}}:   true,
+		{Coord: plane.Coord[consts.Tile]{X: 15, Y: 35}}: true,
+		{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}}:   true,
 	}
 	sb := &gc.SeamlessBand{ChunkW: 10, ChunkH: 10, NorthIndex: 2}
 
 	got := query.DiscoveredChunks(world, sb)
 
 	// col = tileX/chunkW。row = tileY/chunkH - NorthIndex。北へ進んだぶん絶対チャンク行が負へずれる
-	assert.True(t, got[consts.Coord[consts.Chunk]{X: 1, Y: 1}], "(15,35)は列1・行(3-2)=1")
-	assert.True(t, got[consts.Coord[consts.Chunk]{X: 0, Y: -2}], "(5,5)は列0・行(0-2)=-2")
+	assert.True(t, got[plane.Coord[consts.Chunk]{X: 1, Y: 1}], "(15,35)は列1・行(3-2)=1")
+	assert.True(t, got[plane.Coord[consts.Chunk]{X: 0, Y: -2}], "(5,5)は列0・行(0-2)=-2")
 	assert.Len(t, got, 2, "探索済みタイルを含むチャンクだけ返す")
 }
 
@@ -250,12 +251,12 @@ func TestCubeTiles_キューブのタイル座標だけ集める(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	_, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 3, Y: 4})
+	_, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 3, Y: 4})
 	require.NoError(t, err)
 	other := world.ECS.NewEntity()
-	world.Components.GridElement.Add(other, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}})
+	world.Components.GridElement.Add(other, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}})
 
-	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 3, Y: 4}}, query.CubeTiles(world))
+	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 3, Y: 4}}, query.CubeTiles(world))
 }
 
 func TestPlayerBandTile(t *testing.T) {
@@ -272,12 +273,12 @@ func TestPlayerBandTile(t *testing.T) {
 	t.Run("プレイヤーの帯ローカル座標を返す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 7, Y: 9}, "ash")
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 7, Y: 9}, "ash")
 		require.NoError(t, err)
 
 		coord, ok := query.PlayerBandTile(world)
 		require.True(t, ok)
-		assert.Equal(t, consts.Coord[consts.Tile]{X: 7, Y: 9}, coord)
+		assert.Equal(t, plane.Coord[consts.Tile]{X: 7, Y: 9}, coord)
 	})
 }
 
@@ -288,7 +289,7 @@ func TestHasParkedCube_DrivenCube_停めているか運転しているかで分�
 	got := make([]bool, 0, 7)
 	got = append(got, query.HasParkedCube(world), driven0)
 
-	parked, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 3, Y: 3})
+	parked, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 3, Y: 3})
 	require.NoError(t, err)
 	_, driven1 := query.DrivenCube(world)
 	got = append(got, query.HasParkedCube(world), driven1)
@@ -309,13 +310,13 @@ func TestHasParkedCube_DrivenCube_停めているか運転しているかで分�
 func TestActiveCube_運転しているキューブか無ければプレイヤーに一番近いキューブを返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 20, Y: 10}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 20, Y: 10}, "ash")
 	require.NoError(t, err)
 	_, ok := query.ActiveCube(world)
 	require.False(t, ok, "キューブがいなければ返さない")
-	far, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 10})
+	far, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 10})
 	require.NoError(t, err)
-	near, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 17, Y: 10})
+	near, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 17, Y: 10})
 	require.NoError(t, err)
 
 	parked, ok := query.ActiveCube(world)
@@ -330,7 +331,7 @@ func TestActiveCube_運転しているキューブか無ければプレイヤー
 func TestCubeWeight_車体の設備と容器の中身を合算する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
 

@@ -6,8 +6,8 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/gamelog"
-	"github.com/kijimaD/ruins/internal/geometry"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -125,7 +125,7 @@ func appearSpawner(world w.World) error {
 
 // placeNest は的から北の荒れ地のチャンクに、巣の建物の絵をチャンクの中央にそろえて置き、絵の中のスポナーを返す。
 // 置けるチャンクが無ければ false を返す
-func placeNest(world w.World, center consts.Coord[consts.Tile]) (ecs.Entity, bool, error) {
+func placeNest(world w.World, center plane.Coord[consts.Tile]) (ecs.Entity, bool, error) {
 	sb := query.GetSeamlessBand(world)
 	if sb == nil || sb.ChunkH <= 0 {
 		return ecs.Entity{}, false, nil
@@ -147,7 +147,7 @@ func placeNest(world w.World, center consts.Coord[consts.Tile]) (ecs.Entity, boo
 		if !isNestSite(world, at, ox, oy, width, height, filled) {
 			continue
 		}
-		mid := consts.Coord[consts.Tile]{X: ox + width/2, Y: oy + height/2}
+		mid := plane.Coord[consts.Tile]{X: ox + width/2, Y: oy + height/2}
 		if err := overworld.PlaceFacilityAt(world, nestFacility, ox, oy, nestDanger(world, mid), seed); err != nil {
 			return ecs.Entity{}, false, err
 		}
@@ -162,7 +162,7 @@ func placeNest(world w.World, center consts.Coord[consts.Tile]) (ecs.Entity, boo
 
 // nestChunks は中心 center から北へ spawnerMinChunks から spawnerMaxChunks チャンクの間の、荒れ地のチャンクを帯ローカルの
 // チャンク座標で返す。北に余地が無ければ返さず、開けた地面に置く道筋に任せる
-func nestChunks(world w.World, center consts.Coord[consts.Tile]) []consts.Coord[consts.Chunk] {
+func nestChunks(world w.World, center plane.Coord[consts.Tile]) []plane.Coord[consts.Chunk] {
 	sb := query.GetSeamlessBand(world)
 	row := consts.Chunk(int(center.Y) / int(sb.ChunkH))
 	col := consts.Chunk(int(center.X) / int(sb.ChunkW))
@@ -170,11 +170,11 @@ func nestChunks(world w.World, center consts.Coord[consts.Tile]) []consts.Coord[
 	if hi < lo {
 		return nil
 	}
-	var out []consts.Coord[consts.Chunk]
+	var out []plane.Coord[consts.Chunk]
 	for r := lo; r <= hi; r++ {
 		for c := max(col-spawnerSideChunks, 0); c <= min(col+spawnerSideChunks, sb.Cols-1); c++ {
 			if overworld.IsWastelandChunk(world, c, r) {
-				out = append(out, consts.Coord[consts.Chunk]{X: c, Y: r})
+				out = append(out, plane.Coord[consts.Chunk]{X: c, Y: r})
 			}
 		}
 	}
@@ -183,12 +183,12 @@ func nestChunks(world w.World, center consts.Coord[consts.Tile]) []consts.Coord[
 
 // isNestSite は区画に巣の建物を置けるかを返す。通れない地形、扉、キャラクター、床のアイテム、中身の入った収納のある区画と、
 // ほかのスポナーに近い区画には置かない
-func isNestSite(world w.World, at map[consts.Coord[consts.Tile]][]ecs.Entity, ox, oy, width, height consts.Tile, filled map[ecs.Entity]bool) bool {
+func isNestSite(world w.World, at map[plane.Coord[consts.Tile]][]ecs.Entity, ox, oy, width, height consts.Tile, filled map[ecs.Entity]bool) bool {
 	si := query.GetSpatialIndex(world)
 	if si == nil || ox < 1 || oy < 1 || ox+width > si.MapWidth-1 || oy+height > si.MapHeight-1 {
 		return false
 	}
-	if !farFromSpawners(world, consts.Coord[consts.Tile]{X: ox + width/2, Y: oy + height/2}) {
+	if !farFromSpawners(world, plane.Coord[consts.Tile]{X: ox + width/2, Y: oy + height/2}) {
 		return false
 	}
 	// キューブの車体はキャラクターでも置物でもないので、マスの物とは別に重なりを見る
@@ -197,7 +197,7 @@ func isNestSite(world w.World, at map[consts.Coord[consts.Tile]][]ecs.Entity, ox
 	}
 	for y := oy; y < oy+height; y++ {
 		for x := ox; x < ox+width; x++ {
-			c := consts.Coord[consts.Tile]{X: x, Y: y}
+			c := plane.Coord[consts.Tile]{X: x, Y: y}
 			if _, ok := si.CharacterAt(c); ok {
 				return false
 			}
@@ -215,8 +215,8 @@ func isNestSite(world w.World, at map[consts.Coord[consts.Tile]][]ecs.Entity, ox
 }
 
 // entitiesByTile は位置を持つ実体をマスごとにまとめて返す
-func entitiesByTile(world w.World) map[consts.Coord[consts.Tile]][]ecs.Entity {
-	out := map[consts.Coord[consts.Tile]][]ecs.Entity{}
+func entitiesByTile(world w.World) map[plane.Coord[consts.Tile]][]ecs.Entity {
+	out := map[plane.Coord[consts.Tile]][]ecs.Entity{}
 	q := query.ActiveFilter1[gc.GridElement](world).Query()
 	for q.Next() {
 		c := q.Get().Coord
@@ -236,11 +236,11 @@ func filledContainers(world w.World) map[ecs.Entity]bool {
 }
 
 // farFromSpawners は c がどのスポナーからも nestSpacing 以上離れているかを返す
-func farFromSpawners(world w.World, c consts.Coord[consts.Tile]) bool {
+func farFromSpawners(world w.World, c plane.Coord[consts.Tile]) bool {
 	q := query.ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		_, g := q.Get()
-		if geometry.ChebyshevDistance(c, g.Coord) < int(nestSpacing) {
+		if plane.Chebyshev(c, g.Coord) < int(nestSpacing) {
 			q.Close()
 			return false
 		}
@@ -263,26 +263,26 @@ func findPlacedSpawner(world w.World, ox, oy, width, height consts.Tile) (ecs.En
 }
 
 // findSpawnerTile は的から北で、周りの8マスも空いた開けた地面を探す
-func findSpawnerTile(world w.World, center consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], bool) {
+func findSpawnerTile(world w.World, center plane.Coord[consts.Tile]) (plane.Coord[consts.Tile], bool) {
 	for range spawnerTries {
 		c, ok := northTile(world, center)
 		if !ok {
-			return consts.Coord[consts.Tile]{}, false
+			return plane.Coord[consts.Tile]{}, false
 		}
 		if isOpenGround(world, c) && farFromSpawners(world, c) {
 			return c, true
 		}
 	}
-	return consts.Coord[consts.Tile]{}, false
+	return plane.Coord[consts.Tile]{}, false
 }
 
 // northTile は中心 center から北へ spawnerMinChunks から spawnerMaxChunks チャンクの間のマスを1つ引く。北に余地が無ければ
 // 帯の北の端の1チャンクから引く
-func northTile(world w.World, center consts.Coord[consts.Tile]) (consts.Coord[consts.Tile], bool) {
+func northTile(world w.World, center plane.Coord[consts.Tile]) (plane.Coord[consts.Tile], bool) {
 	si := query.GetSpatialIndex(world)
 	sb := query.GetSeamlessBand(world)
 	if si == nil || sb == nil || sb.ChunkH <= 0 {
-		return consts.Coord[consts.Tile]{}, false
+		return plane.Coord[consts.Tile]{}, false
 	}
 	lo := max(center.Y-spawnerMaxChunks*sb.ChunkH, 1)
 	hi := center.Y - spawnerMinChunks*sb.ChunkH
@@ -292,20 +292,20 @@ func northTile(world w.World, center consts.Coord[consts.Tile]) (consts.Coord[co
 	left := max(center.X-spawnerSideChunks*sb.ChunkW, 1)
 	right := min(center.X+spawnerSideChunks*sb.ChunkW, si.MapWidth-2)
 	if hi < lo || right < left {
-		return consts.Coord[consts.Tile]{}, false
+		return plane.Coord[consts.Tile]{}, false
 	}
 	rng := world.Resources.Config.RNG
-	return consts.Coord[consts.Tile]{
+	return plane.Coord[consts.Tile]{
 		X: left + consts.Tile(rng.IntN(int(right-left)+1)),
 		Y: lo + consts.Tile(rng.IntN(int(hi-lo)+1)),
 	}, true
 }
 
 // isOpenGround は c とその周りの8マスが全て、通れて誰もいないかを返す
-func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
+func isOpenGround(world w.World, c plane.Coord[consts.Tile]) bool {
 	for dy := consts.Tile(-1); dy <= 1; dy++ {
 		for dx := consts.Tile(-1); dx <= 1; dx++ {
-			at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
+			at := c.Add(plane.Coord[consts.Tile]{X: dx, Y: dy})
 			if !query.CanMoveTo(world, at, at, ecs.Entity{}) {
 				return false
 			}
@@ -325,10 +325,10 @@ func addNestEnemies(world w.World, spawner ecs.Entity, count int) error {
 	rng := world.Resources.Config.RNG
 	r := int(consts.TerritorialRadius)
 	for range count {
-		var at consts.Coord[consts.Tile]
+		var at plane.Coord[consts.Tile]
 		found := false
 		for range spawnerTries {
-			c := center.Add(consts.Coord[consts.Tile]{X: consts.Tile(rng.IntN(2*r+1) - r), Y: consts.Tile(rng.IntN(2*r+1) - r)})
+			c := center.Add(plane.Coord[consts.Tile]{X: consts.Tile(rng.IntN(2*r+1) - r), Y: consts.Tile(rng.IntN(2*r+1) - r)})
 			if c != center && query.CanMoveTo(world, c, c, ecs.Entity{}) {
 				at, found = c, true
 				break
@@ -373,7 +373,7 @@ func spawnerCap(world w.World, spawner ecs.Entity) int {
 }
 
 // nestDanger は位置 at の北の深さから危険度を返す
-func nestDanger(world w.World, at consts.Coord[consts.Tile]) consts.Danger {
+func nestDanger(world w.World, at plane.Coord[consts.Tile]) consts.Danger {
 	sb := query.GetSeamlessBand(world)
 	if sb == nil || sb.ChunkH <= 0 {
 		return consts.MinDanger

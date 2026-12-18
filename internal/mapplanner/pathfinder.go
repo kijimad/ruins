@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 )
 
 // PathFinder はパスファインディング機能を提供する
@@ -18,10 +19,10 @@ func NewPathFinder(planData *MetaPlan) *PathFinder {
 }
 
 // fourDirs は上下左右の4方向のタイル差分
-var fourDirs = []consts.Coord[consts.Tile]{{X: 0, Y: 1}, {X: 1, Y: 0}, {X: 0, Y: -1}, {X: -1, Y: 0}}
+var fourDirs = []plane.Coord[consts.Tile]{{X: 0, Y: 1}, {X: 1, Y: 0}, {X: 0, Y: -1}, {X: -1, Y: 0}}
 
 // IsWalkable は指定座標が歩行可能かを判定する
-func (pf *PathFinder) IsWalkable(pos consts.Coord[consts.Tile]) bool {
+func (pf *PathFinder) IsWalkable(pos plane.Coord[consts.Tile]) bool {
 	// 境界チェック
 	if pos.X < 0 || pos.X >= pf.planData.Level.TileWidth || pos.Y < 0 || pos.Y >= pf.planData.Level.TileHeight {
 		return false
@@ -31,72 +32,24 @@ func (pf *PathFinder) IsWalkable(pos consts.Coord[consts.Tile]) bool {
 	return pf.planData.Tiles[idx].Passable != nil
 }
 
-// FindPath はBFSでスタート地点からゴールまでのパスを探索する。
-// 上下左右の4方向移動のみサポートする。到達できない場合は空を返す
-func (pf *PathFinder) FindPath(start, goal consts.Coord[consts.Tile]) []consts.Coord[consts.Tile] {
-	if !pf.IsWalkable(start) || !pf.IsWalkable(goal) {
-		return nil
-	}
-
-	// parent はパス復元用、visited は探索済み。どちらもタイル座標をキーにする
-	parent := map[consts.Coord[consts.Tile]]consts.Coord[consts.Tile]{}
-	visited := map[consts.Coord[consts.Tile]]bool{start: true}
-	queue := []consts.Coord[consts.Tile]{start}
-
-	for len(queue) > 0 {
-		cur := queue[0]
-		queue = queue[1:]
-
-		if cur == goal {
-			return pf.reconstructPath(parent, start, goal)
-		}
-
-		for _, d := range fourDirs {
-			next := cur.Add(d)
-			// IsWalkable が境界外を false にするので境界チェックは兼ねる
-			if visited[next] || !pf.IsWalkable(next) {
-				continue
-			}
-			visited[next] = true
-			parent[next] = cur
-			queue = append(queue, next)
-		}
-	}
-
-	return nil
-}
-
-// reconstructPath は親マップからスタート→ゴール順のパスを復元する
-func (pf *PathFinder) reconstructPath(parent map[consts.Coord[consts.Tile]]consts.Coord[consts.Tile], start, goal consts.Coord[consts.Tile]) []consts.Coord[consts.Tile] {
-	var path []consts.Coord[consts.Tile]
-	for cur := goal; ; cur = parent[cur] {
-		path = append(path, cur)
-		if cur == start {
-			break
-		}
-	}
-
-	// スタートからゴールの順序にする
-	for i, j := 0, len(path)-1; i < j; i, j = i+1, j-1 {
-		path[i], path[j] = path[j], path[i]
-	}
-
-	return path
+// FindPath は上下左右の4方向でスタート地点からゴールまでのパスを探索する。到達できない場合は空を返す
+func (pf *PathFinder) FindPath(start, goal plane.Coord[consts.Tile]) []plane.Coord[consts.Tile] {
+	return plane.FindPath(start, goal, pf.IsWalkable)
 }
 
 // IsReachable はスタート地点からゴール地点まで到達可能かを判定する
-func (pf *PathFinder) IsReachable(start, goal consts.Coord[consts.Tile]) bool {
+func (pf *PathFinder) IsReachable(start, goal plane.Coord[consts.Tile]) bool {
 	return len(pf.FindPath(start, goal)) > 0
 }
 
 // countReachableFrom は指定位置からBFSで到達可能な歩行可能タイル数を返す
-func (pf *PathFinder) countReachableFrom(start consts.Coord[consts.Tile]) int {
+func (pf *PathFinder) countReachableFrom(start plane.Coord[consts.Tile]) int {
 	if !pf.IsWalkable(start) {
 		return 0
 	}
 
-	visited := map[consts.Coord[consts.Tile]]bool{start: true}
-	queue := []consts.Coord[consts.Tile]{start}
+	visited := map[plane.Coord[consts.Tile]]bool{start: true}
+	queue := []plane.Coord[consts.Tile]{start}
 	count := 0
 
 	for len(queue) > 0 {
@@ -117,7 +70,7 @@ func (pf *PathFinder) countReachableFrom(start consts.Coord[consts.Tile]) int {
 }
 
 // hasAdjacentFreeTile は隣接4方向のうち少なくとも1つが歩行可能かつ計画済みエンティティがないかを判定する
-func (pf *PathFinder) hasAdjacentFreeTile(pos consts.Coord[consts.Tile]) bool {
+func (pf *PathFinder) hasAdjacentFreeTile(pos plane.Coord[consts.Tile]) bool {
 	for _, d := range fourDirs {
 		next := pos.Add(d)
 		if pf.IsWalkable(next) && !pf.planData.existPlannedEntityOnTile(next) {
@@ -132,12 +85,12 @@ func (pf *PathFinder) hasAdjacentFreeTile(pos consts.Coord[consts.Tile]) bool {
 const minReachableTiles = 100
 
 // FindPlayerStartPosition はプレイヤーの開始位置を探す
-func (pf *PathFinder) FindPlayerStartPosition() (consts.Coord[consts.Tile], error) {
+func (pf *PathFinder) FindPlayerStartPosition() (plane.Coord[consts.Tile], error) {
 	planData := pf.planData
 
 	// SpawnPointsが設定されていればそれを使用（テンプレートマップ用）
 	if len(planData.SpawnPoints) > 0 {
-		return consts.Coord[consts.Tile]{X: consts.Tile(planData.SpawnPoints[0].X), Y: consts.Tile(planData.SpawnPoints[0].Y)}, nil
+		return plane.Coord[consts.Tile]{X: consts.Tile(planData.SpawnPoints[0].X), Y: consts.Tile(planData.SpawnPoints[0].Y)}, nil
 	}
 
 	// プロシージャルマップ用: 歩行可能でポータルに到達可能な位置を探す
@@ -145,7 +98,7 @@ func (pf *PathFinder) FindPlayerStartPosition() (consts.Coord[consts.Tile], erro
 	height := planData.Level.TileHeight
 
 	// 候補位置を試す（中央から外側へ）
-	attempts := []consts.Coord[consts.Tile]{
+	attempts := []plane.Coord[consts.Tile]{
 		{X: width / 2, Y: height / 2},
 		{X: width / 4, Y: height / 4},
 		{X: 3 * width / 4, Y: height / 4},
@@ -169,11 +122,11 @@ func (pf *PathFinder) FindPlayerStartPosition() (consts.Coord[consts.Tile], erro
 		}
 	}
 
-	return consts.Coord[consts.Tile]{}, fmt.Errorf("no walkable tile that can reach a portal found")
+	return plane.Coord[consts.Tile]{}, fmt.Errorf("no walkable tile that can reach a portal found")
 }
 
 // isValidSpawnPosition は指定位置がスポーン可能かつ十分な広さに到達可能かを判定する
-func (pf *PathFinder) isValidSpawnPosition(pos consts.Coord[consts.Tile]) bool {
+func (pf *PathFinder) isValidSpawnPosition(pos plane.Coord[consts.Tile]) bool {
 	planData := pf.planData
 	idx := planData.Level.CoordToIndex(pos)
 	if int(idx) >= len(planData.Tiles) || planData.Tiles[idx].Passable == nil {

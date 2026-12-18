@@ -3,6 +3,7 @@ package query
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -143,7 +144,7 @@ func TestStackMembers_床は同じタイルの同種だけ束ねる(t *testing.T
 		e := world.ECS.NewEntity()
 		world.Components.RawID.Add(e, &gc.RawID{ID: id})
 		world.Components.LocationOnField.Add(e, &gc.LocationOnField{})
-		world.Components.GridElement.Add(e, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}})
+		world.Components.GridElement.Add(e, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}})
 		return e
 	}
 

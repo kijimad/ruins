@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/formula"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -24,7 +25,7 @@ func TestStatsChangedSystem_APClamp(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// プレイヤーを作成
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// 現在APを非常に高い値に設定（通常ではありえない値）
@@ -52,7 +53,7 @@ func TestStatsChangedSystem_APClamp(t *testing.T) {
 func TestStatsChangedSystem_持っている光源をプレイヤーへ転写する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	sys := &StatsChangedSystem{}
@@ -75,7 +76,7 @@ func TestStatsChangedSystem_持っている光源をプレイヤーへ転写す�
 	assert.False(t, world.Components.LightSource.Get(player).Enabled, "消すと消灯する")
 
 	world.Components.Switch.Get(torch).On = true
-	lifecycle.MoveUnitsToField(world, torch, 1, consts.Coord[consts.Tile]{X: 5, Y: 5}, player)
+	lifecycle.MoveUnitsToField(world, torch, 1, plane.Coord[consts.Tile]{X: 5, Y: 5}, player)
 	require.NoError(t, sys.Update(world))
 	assert.False(t, world.Components.LightSource.Get(player).Enabled, "点いたまま手放しても消灯する")
 }
@@ -83,7 +84,7 @@ func TestStatsChangedSystem_持っている光源をプレイヤーへ転写す�
 func TestStatsChangedSystem_装備が無ければスポーン時と同じHP上限になる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "fireball")
 	require.NoError(t, err)
 	var equipped []ecs.Entity
 	eq := ecs.NewFilter1[gc.LocationEquipped](world.ECS).Query()
@@ -254,9 +255,9 @@ func TestStatsChangedSystem_同アーキタイプ複数体でHPを取り違え�
 func TestStatsChangedSystem_モジュールの着脱でキューブの燃料タンクの上限を計算し直す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	module, err := lifecycle.SpawnBackpackItem(world, "cube_fuel_module", 1)
 	require.NoError(t, err)
@@ -279,7 +280,7 @@ func TestStatsChangedSystem_モジュールの着脱でキューブの燃料タ�
 func TestStatsChangedSystem_能力値と燃料タンクを両方持つ実体はどちらも計算し直す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	world.Components.Abilities.Add(cube, &gc.Abilities{Agility: gc.Ability{Base: 5}})
 	world.Components.EnergyStore.Get(cube).Amount = gc.EnergyAmount(consts.CubeFuelCapacityBase) + 100

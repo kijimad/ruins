@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 )
@@ -22,7 +23,7 @@ func TestNewSpatialIndex_未構築の空インデックスを返す(t *testing.T
 func TestSpatialIndex_IsBlocked(t *testing.T) {
 	t.Parallel()
 
-	pos := consts.Coord[consts.Tile]{X: 1, Y: 2}
+	pos := plane.Coord[consts.Tile]{X: 1, Y: 2}
 
 	t.Run("未構築ならfalseを返す", func(t *testing.T) {
 		t.Parallel()
@@ -52,7 +53,7 @@ func TestSpatialIndex_IsBlocked(t *testing.T) {
 func TestSpatialIndex_CharacterAt(t *testing.T) {
 	t.Parallel()
 
-	pos := consts.Coord[consts.Tile]{X: 3, Y: 4}
+	pos := plane.Coord[consts.Tile]{X: 3, Y: 4}
 
 	t.Run("登録されたタイルはエンティティとtrueを返す", func(t *testing.T) {
 		t.Parallel()
@@ -75,8 +76,8 @@ func TestSpatialIndex_CharacterAt(t *testing.T) {
 func TestSpatialIndex_MoveCharacter(t *testing.T) {
 	t.Parallel()
 
-	from := consts.Coord[consts.Tile]{X: 0, Y: 0}
-	to := consts.Coord[consts.Tile]{X: 1, Y: 0}
+	from := plane.Coord[consts.Tile]{X: 0, Y: 0}
+	to := plane.Coord[consts.Tile]{X: 1, Y: 0}
 
 	t.Run("未構築なら何もしない", func(t *testing.T) {
 		t.Parallel()

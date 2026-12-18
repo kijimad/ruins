@@ -3,7 +3,7 @@ package mapplanner
 import (
 	"fmt"
 
-	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
@@ -21,7 +21,7 @@ func resolveEnemyEntries(rawMaster *rawschema.Raws, tableName string, danger int
 	}
 	result := make([]SpawnEntry, 0, len(enemyTable.Entries))
 	for _, entry := range raw.EnemyEntriesAt(enemyTable, danger) {
-		pack, err := consts.ParseDice(entry.Pack)
+		pack, err := random.ParseDice(entry.Pack)
 		if err != nil {
 			return nil, fmt.Errorf("enemy table '%s' entry '%s' has invalid pack notation: %w", tableName, entry.Id, err)
 		}

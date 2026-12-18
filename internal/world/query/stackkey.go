@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
@@ -60,7 +61,7 @@ func equipFingerprint(world w.World, entity ecs.Entity) string {
 // LocatedStackKey は持ち主かマスと、束のキーの組。同じ所にある同じ物を1つにまとめるのに使う
 type LocatedStackKey struct {
 	Owner ecs.Entity
-	Coord consts.Coord[consts.Tile]
+	Coord plane.Coord[consts.Tile]
 	Stack StackKey
 }
 

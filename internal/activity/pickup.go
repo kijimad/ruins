@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 
@@ -36,7 +37,7 @@ func (pb *PickupBehavior) Name() gc.BehaviorName {
 
 // NewPickupTileActivity は指定タイル上の拾得可能なエンティティを全部拾う拾得アクティビティを組む。
 // 何を拾うかはここで解決して Targets に確定させる。behavior はタイル走査を持たない。
-func NewPickupTileActivity(world w.World, tile consts.Coord[consts.Tile]) *gc.Activity {
+func NewPickupTileActivity(world w.World, tile plane.Coord[consts.Tile]) *gc.Activity {
 	comp := NewActivity(gc.BehaviorPickup, 0)
 	comp.Params = &gc.PickupParams{Targets: query.PickablesAt(world, tile)}
 	return comp

@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -86,7 +87,7 @@ func expectedDraws(master rawschema.Raws, id string) ([]expectedDraw, bool) {
 
 // expectedPack は pack のダイスの期待値を返す。解釈できない表記は0。
 func expectedPack(pack rawschema.Dice) float64 {
-	d, err := consts.ParseDice(pack)
+	d, err := random.ParseDice(pack)
 	if err != nil {
 		return 0
 	}

@@ -3,6 +3,7 @@ package worldstream
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -25,7 +26,7 @@ type Band struct {
 // ChunkGen はチャンク座標 c の地形を帯ローカルの (offsetX, offsetY) 位置へ生成・配置する。
 // 呼び出し側が引数からの決定的生成と mapspawner.SpawnAt を実装する。
 // worldstream を mapplanner/mapspawner に依存させないための注入点。
-type ChunkGen func(c consts.Coord[consts.Chunk], offsetX, offsetY consts.Tile) error
+type ChunkGen func(c plane.Coord[consts.Chunk], offsetX, offsetY consts.Tile) error
 
 // NewBand は幅 chunkW・高さ chunkH のチャンクを横 cols 列・縦 rows 行並べた帯を northIndex=0 で作る。
 // rows は奇数を推奨する。cols=1 なら1列の帯になる。
@@ -89,7 +90,7 @@ func (b *Band) ShiftNorth(world w.World, gen ChunkGen) error {
 	b.northIndex++
 	newChunkY := -b.northIndex
 	for cx := range b.cols {
-		if err := gen(consts.Coord[consts.Chunk]{X: cx, Y: newChunkY}, cx.Tiles(b.chunkW), 0); err != nil {
+		if err := gen(plane.Coord[consts.Chunk]{X: cx, Y: newChunkY}, cx.Tiles(b.chunkW), 0); err != nil {
 			return err
 		}
 	}
@@ -128,7 +129,7 @@ func translateTileKeyMap[V any](src map[gc.GridElement]V, dx, dy consts.Tile, ke
 	}
 	dst := make(map[gc.GridElement]V, len(src))
 	for k, v := range src {
-		nk := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: k.X + dx, Y: k.Y + dy}}
+		nk := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: k.X + dx, Y: k.Y + dy}}
 		if keep != nil && !keep(nk) {
 			continue
 		}

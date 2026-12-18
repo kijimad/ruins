@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/render3d"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -36,7 +37,7 @@ func TestWorldProjector_カメラを回すと投影が追随する(t *testing.T)
 	require.NoError(t, err)
 	camera := query.GetPlayerCamera(world)
 	require.NotNil(t, camera)
-	far := consts.Coord[consts.Tile]{X: 25, Y: 20}
+	far := plane.Coord[consts.Tile]{X: 25, Y: 20}
 
 	projector, err := render3d.WorldProjector(world)
 	require.NoError(t, err)
@@ -69,7 +70,7 @@ func TestWorldProjector_プレイヤーが複数いるとエラー(t *testing.T)
 	world.Resources.SetScreenDimensions(screenW, screenH)
 	_, err := lifecycle.SpawnPlayer(world, playerTile, "ash")
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 26, Y: 25}, "ash")
+	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 26, Y: 25}, "ash")
 	require.NoError(t, err)
 
 	_, err = render3d.WorldProjector(world)
@@ -95,9 +96,9 @@ func TestTileTopHeight_壁は天面床は地面の高さになる(t *testing.T) 
 	require.NoError(t, err)
 
 	// 壁は箱として描かれるので、カーソルは天面へ描かないと箱に埋もれる
-	assert.InDelta(t, render3d.WallHeight, render3d.TileTopHeight(world, consts.Coord[consts.Tile]{X: 25, Y: 24}), 1e-9)
-	assert.InDelta(t, 0.0, render3d.TileTopHeight(world, consts.Coord[consts.Tile]{X: 25, Y: 23}), 1e-9)
-	assert.InDelta(t, 0.0, render3d.TileTopHeight(world, consts.Coord[consts.Tile]{X: 40, Y: 40}), 1e-9)
+	assert.InDelta(t, render3d.WallHeight, render3d.TileTopHeight(world, plane.Coord[consts.Tile]{X: 25, Y: 24}), 1e-9)
+	assert.InDelta(t, 0.0, render3d.TileTopHeight(world, plane.Coord[consts.Tile]{X: 25, Y: 23}), 1e-9)
+	assert.InDelta(t, 0.0, render3d.TileTopHeight(world, plane.Coord[consts.Tile]{X: 40, Y: 40}), 1e-9)
 }
 
 func TestIsBoxTile_通行を塞ぐだけの物は箱にならない(t *testing.T) {
@@ -106,11 +107,11 @@ func TestIsBoxTile_通行を塞ぐだけの物は箱にならない(t *testing.T
 	// 閉じた扉は通れないが Tile ではないので箱として描かれない。
 	// 通行不能をそのまま壁とみなすと、箱の無い場所へカーソルが浮く
 	world := testutil.InitTestWorld(t)
-	door, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 25, Y: 24}, 0)
+	door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 25, Y: 24}, 0)
 	require.NoError(t, err)
 	require.False(t, world.Components.Passage.Get(door).Passable)
 
-	assert.False(t, render3d.IsBoxTile(world, consts.Coord[consts.Tile]{X: 25, Y: 24}))
+	assert.False(t, render3d.IsBoxTile(world, plane.Coord[consts.Tile]{X: 25, Y: 24}))
 }
 
 func TestBoxTileSet_箱になるタイルだけを集める(t *testing.T) {
@@ -124,6 +125,6 @@ func TestBoxTileSet_箱になるタイルだけを集める(t *testing.T) {
 
 	// 壁の側面を省く判定と、タイルを指す判定が同じ集合を見る
 	walls := render3d.BoxTileSet(world)
-	assert.True(t, walls[consts.Coord[consts.Tile]{X: 25, Y: 24}])
-	assert.False(t, walls[consts.Coord[consts.Tile]{X: 25, Y: 23}])
+	assert.True(t, walls[plane.Coord[consts.Tile]{X: 25, Y: 24}])
+	assert.False(t, walls[plane.Coord[consts.Tile]{X: 25, Y: 23}])
 }

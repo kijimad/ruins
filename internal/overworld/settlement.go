@@ -6,6 +6,8 @@ import (
 	"slices"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -16,7 +18,7 @@ import (
 // 施設は扉が道の側を向く向きで置き、チャンクの縁から施設の玄関まで道を伸ばす
 type settlementFeature struct{}
 
-func (settlementFeature) place(world w.World, runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
+func (settlementFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
 	raws := world.Resources.RawMaster
 	if chunkTypeAt(raws, runSeed, c, cols, spawnRowOf(world)) != chunkSettlement {
 		return nil
@@ -44,21 +46,21 @@ type settlementLayout struct {
 	fac    string
 	seed   uint64
 	cells  [][]maptemplate.MapCell
-	origin consts.Coord[consts.Tile] // 絵の左上のチャンクの中の座標
-	facing RoadDir                   // 道のある側
+	origin plane.Coord[consts.Tile] // 絵の左上のチャンクの中の座標
+	facing RoadDir                  // 道のある側
 	// entrance は道のある側の縁に沿った玄関の位置。チャンクの中の座標
 	entrance consts.Tile
 }
 
 // settlementLayoutAt は集落 c の施設の絵を引き、扉が道の側を向く向きで中央に置いた形を返す。集落の生成と、集落へ向かう道の両方が
 // これを引くので、道は玄関に着く
-func settlementLayoutAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk, chunkW, chunkH consts.Tile) (settlementLayout, error) {
+func settlementLayoutAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, chunkW, chunkH consts.Tile) (settlementLayout, error) {
 	loader, err := maptemplate.FacilityTemplates()
 	if err != nil {
 		return settlementLayout{}, fmt.Errorf("failed to load facility templates: %w", err)
 	}
 	fac := settlementAt(raws, runSeed, c).Facility
-	seed := consts.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindSettlement).Salt, c.X, c.Y)
+	seed := random.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindSettlement).Salt, c.X, c.Y)
 	// seed は settlementAt が種類を選ぶ値と同じだが、ストリーム 0 で絵の抽選に分ける。spawnFacility は戦利品と敵に 0x4 と 0x5 を使う
 	rng := rand.New(rand.NewPCG(seed, 0))
 	_, base, err := loader.FacilityChunk(fac, rng.Uint64())
@@ -68,7 +70,7 @@ func settlementLayoutAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[cons
 	facing := settlementFacing(raws, runSeed, c, cols, spawnRow)
 	fence := fenceOf(raws)
 	cells := facingCells(base, facing, rng, fence)
-	origin := consts.Coord[consts.Tile]{X: chunkW/2 - consts.Tile(len(cells[0]))/2, Y: chunkH/2 - consts.Tile(len(cells))/2}
+	origin := plane.Coord[consts.Tile]{X: chunkW/2 - consts.Tile(len(cells[0]))/2, Y: chunkH/2 - consts.Tile(len(cells))/2}
 	along := origin.X
 	if facing == RoadW || facing == RoadE {
 		along = origin.Y
@@ -77,7 +79,7 @@ func settlementLayoutAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[cons
 }
 
 // drivewaySegs はチャンクの縁から施設の絵の手前まで、玄関の位置を通る道の辺を絶対タイル座標で返す。絵の中は施設の柵や地面のままにする
-func (l settlementLayout) drivewaySegs(c consts.Coord[consts.Chunk], chunkW, chunkH consts.Tile) []roadSeg {
+func (l settlementLayout) drivewaySegs(c plane.Coord[consts.Chunk], chunkW, chunkH consts.Tile) []roadSeg {
 	x0, y0 := c.X.Tiles(chunkW), c.Y.Tiles(chunkH)
 	w, h := consts.Tile(len(l.cells[0])), consts.Tile(len(l.cells))
 	var seg roadSeg
@@ -199,13 +201,13 @@ func fenceOf(raws rawschema.Raws) func(maptemplate.MapCell) bool {
 // settlementAt は集落の種類を raw の settlements の行から重みの比で選ぶ。純粋に (runSeed, 座標) の
 // 関数で、地図の分類と生成の両方がこれを使うので種類の見た目と実体が一致する。
 // 行は読み込み時に1つ以上あり、重みは1以上であることを検証している。
-func settlementAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk]) rawschema.Settlement {
+func settlementAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk]) rawschema.Settlement {
 	rows := raw.PtrSlice(raws.Settlements)
 	total := 0
 	for i := range rows {
 		total += int(rows[i].Weight)
 	}
-	roll := int(consts.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindSettlement).Salt, c.X, c.Y) % uint64(total))
+	roll := int(random.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindSettlement).Salt, c.X, c.Y) % uint64(total))
 	for i := range rows {
 		roll -= int(rows[i].Weight)
 		if roll < 0 {

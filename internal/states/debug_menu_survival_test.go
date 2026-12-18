@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
@@ -30,11 +31,11 @@ func TestDebugKillNearbyEnemies_近くの敵だけを倒す(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	near, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 10 + debugKillNearbyEnemiesRange, Y: 10}, "bat")
+	near, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10 + debugKillNearbyEnemiesRange, Y: 10}, "bat")
 	require.NoError(t, err)
-	far, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11 + debugKillNearbyEnemiesRange, Y: 10}, "bat")
+	far, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11 + debugKillNearbyEnemiesRange, Y: 10}, "bat")
 	require.NoError(t, err)
 
 	require.NoError(t, debugKillNearbyEnemies(world))
@@ -100,7 +101,7 @@ func TestDebugInflictConditions_部位を書いた不調は最初の部位にほ
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	require.NoError(t, debugInflictConditions(world))
@@ -127,7 +128,7 @@ func TestDebugSetWetness_濡らして乾かす(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	wetness := world.Components.Wetness.Get(player)
 

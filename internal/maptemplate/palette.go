@@ -9,9 +9,8 @@ import (
 	"slices"
 	"unicode/utf8"
 
-	"github.com/kijimaD/ruins/internal/consts"
-
 	"github.com/kijimaD/ruins/assets"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/pelletier/go-toml/v2"
 )
 
@@ -364,7 +363,7 @@ func (p *Palette) GetProp(char string, rng *rand.Rand) (id, lootTable string, ok
 	if len(entry.Candidates) == 0 {
 		return entry.ID, entry.LootTable, true
 	}
-	i, _ := consts.Pick(rng, entry.Candidates, func(c WeightedID) float64 { return float64(c.Weight) })
+	i, _ := random.Pick(rng, entry.Candidates, func(c WeightedID) float64 { return float64(c.Weight) })
 	if entry.Candidates[i].ID == nullCandidate {
 		return "", "", false
 	}

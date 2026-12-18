@@ -3,6 +3,7 @@ package query
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -78,7 +79,7 @@ func StorableCount(world w.World, storage ecs.Entity, items []ecs.Entity) int {
 }
 
 // RemainsAt は coord にある跡を返す。無ければ false
-func RemainsAt(world w.World, coord consts.Coord[consts.Tile]) (ecs.Entity, bool) {
+func RemainsAt(world w.World, coord plane.Coord[consts.Tile]) (ecs.Entity, bool) {
 	q := ActiveFilter2[gc.GridElement, gc.Remains](world).Query()
 	defer q.Close()
 	for q.Next() {

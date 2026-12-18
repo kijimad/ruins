@@ -9,6 +9,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
@@ -26,7 +27,7 @@ import (
 // カーソルをマップ上で動かしてタイル・エンティティ情報を確認できる
 type LookAroundState struct {
 	es.BaseState[w.World]
-	cursor       consts.Coord[consts.Tile]
+	cursor       plane.Coord[consts.Tile]
 	blinkCounter int
 }
 

@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -41,7 +42,7 @@ func TestSpawnProps_未知のprops名はエラー(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Props = []mapplanner.PropsSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないprops"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないprops"},
 	}
 
 	err := spawnProps(world, plan, 0, 0)
@@ -56,7 +57,7 @@ func TestSpawnDecors_地面の飾りをオフセット込みで置く(t *testing
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Decors = []mapplanner.DecorSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 2, Y: 3}, Name: "weeds"},
+		{Coord: plane.Coord[consts.Tile]{X: 2, Y: 3}, Name: "weeds"},
 	}
 
 	require.NoError(t, spawnDecors(world, plan, 10, 20))
@@ -66,7 +67,7 @@ func TestSpawnDecors_地面の飾りをオフセット込みで置く(t *testing
 	for q.Next() {
 		e := q.Entity()
 		assert.False(t, world.Components.Prop.Has(e))
-		assert.Equal(t, consts.Coord[consts.Tile]{X: 12, Y: 23}, world.Components.GridElement.Get(e).Coord)
+		assert.Equal(t, plane.Coord[consts.Tile]{X: 12, Y: 23}, world.Components.GridElement.Get(e).Coord)
 		got = append(got, world.Components.RawID.Get(e).ID)
 	}
 	assert.Equal(t, []string{"weeds"}, got)
@@ -78,7 +79,7 @@ func TestSpawnProps_有効なpropsをオフセット込みで生成する(t *tes
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Props = []mapplanner.PropsSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 2, Y: 3}, Name: "alarm_clock"},
+		{Coord: plane.Coord[consts.Tile]{X: 2, Y: 3}, Name: "alarm_clock"},
 	}
 
 	err := spawnProps(world, plan, 10, 20)
@@ -101,7 +102,7 @@ func TestSpawnProps_扉は向きを設定して閉じた状態で生成される
 	world := testutil.InitTestWorld(t)
 	plan := newTestDoorPlan(world)
 	plan.Props = []mapplanner.PropsSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "door"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "door"},
 	}
 
 	err := spawnProps(world, plan, 0, 0)
@@ -128,7 +129,7 @@ func TestSpawnProps_収納propはルートテーブルからアイテムを収�
 	plan.RNG = rand.New(rand.NewPCG(1, 1))
 	plan.Danger = 1
 	plan.Props = []mapplanner.PropsSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 4, Y: 4}, Name: "wooden_crate"},
+		{Coord: plane.Coord[consts.Tile]{X: 4, Y: 4}, Name: "wooden_crate"},
 	}
 
 	err := spawnProps(world, plan, 0, 0)
@@ -155,7 +156,7 @@ func TestSpawnProps_収納アイテム生成の失敗を伝播する(t *testing.
 	}
 	plan.RawMaster = &customRaws
 	plan.Props = []mapplanner.PropsSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "wooden_crate"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "wooden_crate"},
 	}
 
 	err := spawnProps(world, plan, 0, 0)
@@ -177,8 +178,8 @@ func TestSpawnProps_棚の向きを地図を作るときに決めて付ける(t 
 		RawMaster: &world.Resources.RawMaster,
 		Tiles:     tiles,
 		Props: []mapplanner.PropsSpec{
-			{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "book_shelf_2"},
-			{Coord: consts.Coord[consts.Tile]{X: 2, Y: 1}, Name: "book_shelf_2"},
+			{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "book_shelf_2"},
+			{Coord: plane.Coord[consts.Tile]{X: 2, Y: 1}, Name: "book_shelf_2"},
 		},
 	}
 	require.NoError(t, spawnProps(world, plan, 0, 0))
@@ -206,13 +207,13 @@ func TestPlanPoses_同じマスの置物はどれか1つが塞げば塞がりに
 			RawMaster: &world.Resources.RawMaster,
 			Tiles:     tiles,
 			Props: []mapplanner.PropsSpec{
-				{Coord: consts.Coord[consts.Tile]{X: 1, Y: 0}, Name: order[0]},
-				{Coord: consts.Coord[consts.Tile]{X: 1, Y: 0}, Name: order[1]},
-				{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "book_shelf_2"},
+				{Coord: plane.Coord[consts.Tile]{X: 1, Y: 0}, Name: order[0]},
+				{Coord: plane.Coord[consts.Tile]{X: 1, Y: 0}, Name: order[1]},
+				{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "book_shelf_2"},
 			},
 		}
 		got, err := planPoses(plan)
 		require.NoError(t, err)
-		assert.Equal(t, map[consts.Coord[consts.Tile]]gc.Pose{{X: 1, Y: 1}: {Facing: consts.South, Anchor: gc.AnchorBack}}, got, "%v", order)
+		assert.Equal(t, map[plane.Coord[consts.Tile]]gc.Pose{{X: 1, Y: 1}: {Facing: consts.South, Anchor: gc.AnchorBack}}, got, "%v", order)
 	}
 }

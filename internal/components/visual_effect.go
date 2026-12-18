@@ -3,7 +3,7 @@ package components
 import (
 	"image/color"
 
-	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 )
 
 // VisualEffect はビジュアルエフェクトのインターフェース
@@ -59,7 +59,7 @@ type TextProperties struct {
 	// DamageText ではエンティティ基準のワールドピクセルオフセット、カメラ変換を通る。
 	// SplashText では画面直描きのスクリーン位置。両者で意味が違うので Coord[float64] のまま置く。
 	// 単位型を付けるにはエフェクト種別ごとに Offset を分ける設計変更が要る。
-	Offset consts.Coord[float64]
+	Offset plane.Coord[float64]
 	Text   string     // 表示テキスト
 	Color  color.RGBA // 表示色
 }

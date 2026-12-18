@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 
@@ -159,7 +160,7 @@ const minSlowPassCost = 50
 
 // logSlowPass は to のマスで払う足しの移動コストが下限以上なら、手間取る物をゲームログに出す。
 // from も下限以上で、一番コストの大きい物が同じ種別なら、続けて渡っているので出さない
-func logSlowPass(world w.World, from, to consts.Coord[consts.Tile]) {
+func logSlowPass(world w.World, from, to plane.Coord[consts.Tile]) {
 	if query.PassCostAt(world, to) < minSlowPassCost {
 		return
 	}

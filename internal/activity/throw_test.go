@@ -7,6 +7,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/formula"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -33,7 +34,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 			name: "バックパックから消えた物は投げられない",
 			item: "stone",
 			setup: func(_ *testing.T, world iw.World, _, _, item ecs.Entity) {
-				lifecycle.MoveMembersToField(world, []ecs.Entity{item}, consts.Coord[consts.Tile]{X: 1, Y: 1}, ecs.Entity{})
+				lifecycle.MoveMembersToField(world, []ecs.Entity{item}, plane.Coord[consts.Tile]{X: 1, Y: 1}, ecs.Entity{})
 			},
 			wantErr: errThrowItemNotInBackpack,
 		},
@@ -51,7 +52,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 			item: "stone",
 			setup: func(_ *testing.T, world iw.World, _, _, _ ecs.Entity) {
 				wall := world.ECS.NewEntity()
-				world.Components.GridElement.Add(wall, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}})
+				world.Components.GridElement.Add(wall, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}})
 				world.Components.Tile.Add(wall, &gc.Tile{})
 				world.Components.Passage.Add(wall, &gc.Passage{})
 				world.Components.Visibility.Add(wall, &gc.Visibility{})
@@ -70,7 +71,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 			name: "射程の外の敵には投げられない",
 			item: "stone",
 			setup: func(_ *testing.T, world iw.World, _, enemy, _ ecs.Entity) {
-				world.Components.GridElement.Get(enemy).Coord = consts.Coord[consts.Tile]{X: 20, Y: 10}
+				world.Components.GridElement.Get(enemy).Coord = plane.Coord[consts.Tile]{X: 20, Y: 10}
 			},
 			wantErr: errThrowOutOfRange,
 		},
@@ -87,9 +88,9 @@ func TestThrowBehavior_Validate(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
-			enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+			enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 			require.NoError(t, err)
 			item, err := lifecycle.SpawnBackpackItem(world, tt.item, 1)
 			require.NoError(t, err)
@@ -110,9 +111,9 @@ func TestThrowBehavior_DoTurn_投げた物は無くなる(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 	require.NoError(t, err)
 	stone, err := lifecycle.SpawnBackpackItem(world, "stone", 1)
 	require.NoError(t, err)
@@ -128,14 +129,14 @@ func TestThrowBehavior_DoTurn_構えた武器の残量は減らない(t *testing
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.UnequipAll(world, player))
 	sword, err := lifecycle.SpawnBackpackItem(world, "iron_sword", 1)
 	require.NoError(t, err)
 	lifecycle.MoveToEquip(world, sword, player, gc.SlotHand1)
 	query.GetHandSelection(world).Slot = gc.SlotHand1
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 	require.NoError(t, err)
 	stone, err := lifecycle.SpawnBackpackItem(world, "stone", 1)
 	require.NoError(t, err)
@@ -162,9 +163,9 @@ func TestThrowBehavior_DoTurn_積み重なった物は1つだけ減る(t *testin
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 	require.NoError(t, err)
 	grenade, err := lifecycle.SpawnBackpackItem(world, "grenade", 1)
 	require.NoError(t, err)
@@ -179,9 +180,9 @@ func TestThrowBehavior_DoTurn_威力0の物は傷を負わせずスキルも伸�
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 	require.NoError(t, err)
 	smoke, err := lifecycle.SpawnBackpackItem(world, "smoke_bomb", 1)
 	require.NoError(t, err)
@@ -207,9 +208,9 @@ func TestThrowBehavior_DoTurn_当たると傷を負わせ物は無くなる(t *t
 
 	world := testutil.InitTestWorld(t)
 	world.Resources.Config.RNG = rand.New(alwaysLowSource{})
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 	require.NoError(t, err)
 	stone, err := lifecycle.SpawnBackpackItem(world, "stone", 1)
 	require.NoError(t, err)
@@ -225,13 +226,13 @@ func TestThrowBehavior_DoTurn_爆風は範囲の者すべてに効き範囲の�
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	target, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	target, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 	require.NoError(t, err)
-	beside, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 14, Y: 11}, "fireball")
+	beside, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 14, Y: 11}, "fireball")
 	require.NoError(t, err)
-	outside, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 15, Y: 10}, "fireball")
+	outside, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 15, Y: 10}, "fireball")
 	require.NoError(t, err)
 	grenade, err := lifecycle.SpawnBackpackItem(world, "grenade", 1)
 	require.NoError(t, err)
@@ -251,9 +252,9 @@ func TestThrowBehavior_DoTurn_爆風は投げた本人も巻き込む(t *testing
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
 	require.NoError(t, err)
 	grenade, err := lifecycle.SpawnBackpackItem(world, "grenade", 1)
 	require.NoError(t, err)
@@ -269,9 +270,9 @@ func TestThrowBehavior_DoTurn_自分の爆風で倒れても物を消して終�
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
 	require.NoError(t, err)
 	grenade, err := lifecycle.SpawnBackpackItem(world, "grenade", 1)
 	require.NoError(t, err)
@@ -289,9 +290,9 @@ func TestThrowBehavior_DoTurn_毒の爆風は毒を付け重ねない(t *testing
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 	require.NoError(t, err)
 	world.Components.HP.Get(enemy).Current = 1000
 	world.Components.HP.Get(enemy).Max = 1000
@@ -318,9 +319,9 @@ func TestExplode(t *testing.T) {
 	t.Run("威力0でも爆風の不調は付く", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 		require.NoError(t, err)
 		hp := world.Components.HP.Get(enemy).Current
 
@@ -332,7 +333,7 @@ func TestExplode(t *testing.T) {
 	t.Run("自分だけを傷つけてもスキルは伸びない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		exp := world.Components.Skills.Get(player).Get("throw").Exp.Current
 
@@ -343,9 +344,9 @@ func TestExplode(t *testing.T) {
 	t.Run("爆風で倒れた者には不調を付けない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 		require.NoError(t, err)
 		world.Components.HP.Get(enemy).Current = 1
 
@@ -357,9 +358,9 @@ func TestExplode(t *testing.T) {
 	t.Run("ほかの者を傷つけるとスキルが伸びる", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 		require.NoError(t, err)
 		exp := world.Components.Skills.Get(player).Get("throw").Exp.Current
 
@@ -373,9 +374,9 @@ func TestCalculateThrowHitRate_爆ぜる物は100(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 	require.NoError(t, err)
 
 	assert.Equal(t, 100, CalculateThrowHitRate(player, enemy, gc.ThrowAttack{Damage: 20, Accuracy: 10, Blast: &gc.Blast{Radius: 1}}, world))
@@ -387,14 +388,14 @@ func TestExplode_構えた道具は置物に効かせない(t *testing.T) {
 	t.Run("構えた合う道具があっても道具が必須の木は削れない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		require.NoError(t, lifecycle.UnequipAll(world, player))
 		axe, err := lifecycle.SpawnBackpackItem(world, "axe", 1)
 		require.NoError(t, err)
 		lifecycle.MoveToEquip(world, axe, player, gc.SlotHand1)
 		query.GetHandSelection(world).Slot = gc.SlotHand1
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 		require.NoError(t, err)
 		tree, err := lifecycle.SpawnProp(world, "tree_a", 13, 9)
 		require.NoError(t, err)
@@ -408,14 +409,14 @@ func TestExplode_構えた道具は置物に効かせない(t *testing.T) {
 	t.Run("合う道具を構えていても道具のスキルは伸びない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		require.NoError(t, lifecycle.UnequipAll(world, player))
 		wrench, err := lifecycle.SpawnBackpackItem(world, "monkey_wrench", 1)
 		require.NoError(t, err)
 		lifecycle.MoveToEquip(world, wrench, player, gc.SlotHand1)
 		query.GetHandSelection(world).Slot = gc.SlotHand1
-		enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+		enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 		require.NoError(t, err)
 		crate, err := lifecycle.SpawnProp(world, "wooden_crate", 13, 9)
 		require.NoError(t, err)
@@ -436,9 +437,9 @@ func TestExplode_構えた道具は置物に効かせない(t *testing.T) {
 func TestExplode_閃光弾は範囲の者の目をくらませる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 14, Y: 10}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 14, Y: 10}, "fireball")
 	require.NoError(t, err)
 	flashbang, err := lifecycle.SpawnBackpackItem(world, "flashbang", 1)
 	require.NoError(t, err)
@@ -462,7 +463,7 @@ func TestThrowBehavior_Validate_Paramsの型が違うとエラー(t *testing.T) 
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	comp := &gc.Activity{BehaviorName: gc.BehaviorThrow}
 
@@ -474,7 +475,7 @@ func TestThrowBehavior_DoTurn_Paramsの型が違うとエラー(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	comp := &gc.Activity{BehaviorName: gc.BehaviorThrow}
 
@@ -487,9 +488,9 @@ func TestThrowBehavior_DoTurn_重すぎる物は投げられない(t *testing.T)
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 	require.NoError(t, err)
 	bed, err := lifecycle.SpawnBackpackItem(world, "deployable_bed", 1)
 	require.NoError(t, err)
@@ -502,9 +503,9 @@ func TestLogThrow_プレイヤー以外が投げてもログに出さない(t *t
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 	require.NoError(t, err)
 	item, err := lifecycle.SpawnBackpackItem(world, "stone", 1)
 	require.NoError(t, err)
@@ -519,9 +520,9 @@ func TestCalculateThrowHitRate_爆ぜない物は命中率の計算に委ねる(
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 	require.NoError(t, err)
 
 	attack := gc.ThrowAttack{Damage: 3, Accuracy: 40}
@@ -546,7 +547,7 @@ func TestCanThrowItem(t *testing.T) {
 			name: "バックパックに無い物は投げられない",
 			item: "stone",
 			setup: func(world iw.World, item ecs.Entity) {
-				lifecycle.MoveMembersToField(world, []ecs.Entity{item}, consts.Coord[consts.Tile]{X: 1, Y: 1}, ecs.Entity{})
+				lifecycle.MoveMembersToField(world, []ecs.Entity{item}, plane.Coord[consts.Tile]{X: 1, Y: 1}, ecs.Entity{})
 			},
 			want: false,
 		},
@@ -555,7 +556,7 @@ func TestCanThrowItem(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			item, err := lifecycle.SpawnBackpackItem(world, tt.item, 1)
 			require.NoError(t, err)
@@ -590,9 +591,9 @@ func TestCanThrowTarget(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
-			enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
+			enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 			require.NoError(t, err)
 			item, err := lifecycle.SpawnBackpackItem(world, "stone", 1)
 			require.NoError(t, err)
@@ -608,11 +609,11 @@ func TestCanThrowTarget(t *testing.T) {
 func TestExplode_閃光弾は半径2までの者の目を本人も含めてくらませる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	target, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 12, Y: 10}, "fireball")
+	target, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 12, Y: 10}, "fireball")
 	require.NoError(t, err)
-	far, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 15, Y: 10}, "fireball")
+	far, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 15, Y: 10}, "fireball")
 	require.NoError(t, err)
 	flashbang, err := lifecycle.SpawnBackpackItem(world, "flashbang", 1)
 	require.NoError(t, err)
@@ -631,7 +632,7 @@ func TestExplode_閃光弾は半径2までの者の目を本人も含めてく�
 func TestBlastVictims_キューブと車体の設備は巻き込まない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, center)

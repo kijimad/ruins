@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -21,7 +22,7 @@ func TestMoveToStorage(t *testing.T) {
 	require.NoError(t, err)
 
 	// アイテムを生成してバックパックに配置
-	playerEntity, err2 := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	playerEntity, err2 := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err2)
 	item, err := SpawnFieldItem(world, "healing_potion", consts.Tile(0), consts.Tile(0), 1)
 	require.NoError(t, err)
@@ -154,7 +155,7 @@ func TestMoveToStorage_SetsWeightDirtyOnPreviousOwner(t *testing.T) {
 	storageEntity, err := SpawnProp(world, "wooden_crate", consts.Tile(0), consts.Tile(0))
 	require.NoError(t, err)
 
-	playerEntity, err2 := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	playerEntity, err2 := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err2)
 	item, err := SpawnFieldItem(world, "healing_potion", consts.Tile(0), consts.Tile(0), 1)
 	require.NoError(t, err)
@@ -177,7 +178,7 @@ func TestMoveToBackpack_SetsWeightDirtyOnPreviousStorage(t *testing.T) {
 	storageEntity, err := SpawnProp(world, "wooden_crate", consts.Tile(0), consts.Tile(0))
 	require.NoError(t, err)
 
-	playerEntity, err2 := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	playerEntity, err2 := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err2)
 	item, err := SpawnFieldItem(world, "healing_potion", consts.Tile(0), consts.Tile(0), 1)
 	require.NoError(t, err)
@@ -197,7 +198,7 @@ func TestMoveToField_SetsWeightDirtyOnPreviousOwner(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	playerEntity, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	playerEntity, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	item, err := SpawnFieldItem(world, "healing_potion", consts.Tile(0), consts.Tile(0), 1)
 	require.NoError(t, err)
@@ -218,7 +219,7 @@ func TestMoveToStorage_ThenBackToBackpack(t *testing.T) {
 	storageEntity, err := SpawnProp(world, "wooden_crate", consts.Tile(0), consts.Tile(0))
 	require.NoError(t, err)
 
-	playerEntity, err2 := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	playerEntity, err2 := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err2)
 	item, err := SpawnFieldItem(world, "healing_potion", consts.Tile(0), consts.Tile(0), 1)
 	require.NoError(t, err)
@@ -239,7 +240,7 @@ func TestMoveToBackpack_MergesStackFromStorage(t *testing.T) {
 	storageEntity, err := SpawnProp(world, "wooden_crate", consts.Tile(0), consts.Tile(0))
 	require.NoError(t, err)
 
-	playerEntity, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	playerEntity, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	// バックパックに回復薬 x3 を配置
@@ -270,7 +271,7 @@ func TestMoveToBackpack_NoMergeForNonStack(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	// 非スタックアイテムを2つバックパックに配置
@@ -300,7 +301,7 @@ func TestMoveToStorage_MergesStack(t *testing.T) {
 	storageEntity, err := SpawnProp(world, "wooden_crate", consts.Tile(0), consts.Tile(0))
 	require.NoError(t, err)
 
-	_, err = SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err = SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	// 収納に回復薬 x3 を配置
@@ -394,7 +395,7 @@ func TestMoveToStorage_DoesNotMergeAcrossStorages(t *testing.T) {
 	storageB, err := SpawnProp(world, "wooden_crate", consts.Tile(1), consts.Tile(0))
 	require.NoError(t, err)
 
-	_, err = SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err = SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	// 木箱Aに回復薬 x3、木箱Bに回復薬 x2

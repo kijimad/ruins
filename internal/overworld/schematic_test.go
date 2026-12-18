@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
@@ -26,13 +27,13 @@ func TestGlyphInfo_凡例の全記号に色が設定されている(t *testing.T
 }
 
 // findUrbanChunk は市街地の建物チャンクになる seed と座標を探す。
-func findUrbanChunk(t *testing.T, raws rawschema.Raws, rows consts.Chunk) (uint64, consts.Coord[consts.Chunk]) {
+func findUrbanChunk(t *testing.T, raws rawschema.Raws, rows consts.Chunk) (uint64, plane.Coord[consts.Chunk]) {
 	t.Helper()
 	cat := zoneCatalogFrom(raws)
 	for s := uint64(1); s < 500; s++ {
 		for y := range rows {
 			for x := range consts.Chunk(12) {
-				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				if r, ok := districtAt(raws, s, c, rows, 0); ok && urbanFacilityAt(raws, cat, r, c, 0) != "" {
 					return s, c
 				}
@@ -40,7 +41,7 @@ func findUrbanChunk(t *testing.T, raws rawschema.Raws, rows consts.Chunk) (uint6
 		}
 	}
 	require.Fail(t, "前提: 市街地チャンクを持つ seed が見つかる")
-	return 0, consts.Coord[consts.Chunk]{}
+	return 0, plane.Coord[consts.Chunk]{}
 }
 
 func TestChunkPlace_市街地の建物チャンクは施設種別の文字を返す(t *testing.T) {
@@ -85,7 +86,7 @@ func TestChunkPlace_集落が地物の文字で出る(t *testing.T) {
 	for s := uint64(1); s < 400 && !found; s++ {
 		for y := range rows {
 			for x := range consts.Chunk(8) {
-				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				// 市街地に上書きされないチャンクだけ見る
 				if _, ok := districtAt(raws, s, c, rows, 0); ok {
 					continue
@@ -116,7 +117,7 @@ func TestChunkPlace_全チャンクが登録済みの記号を引く(t *testing.
 	for s := uint64(1); s < 100; s++ {
 		for y := range rows {
 			for x := range consts.Chunk(12) {
-				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				require.NotEqualf(t, placeUnknownGlyph, chunkPlace(raws, cat, s, c, rows, 0), "seed=%d c=%v", s, c)
 			}
 		}

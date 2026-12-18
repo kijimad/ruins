@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -16,8 +17,8 @@ import (
 
 func TestPlanRaidAction(t *testing.T) {
 	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+	at := func(x, y int) plane.Coord[consts.Tile] {
+		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 	targetAt := at(20, 20)
 
@@ -83,8 +84,8 @@ func TestPlanRaidAction(t *testing.T) {
 
 func TestPlanRaidAction_道の上の扉を殴る(t *testing.T) {
 	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+	at := func(x, y int) plane.Coord[consts.Tile] {
+		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, at(20, 20), "ash")
@@ -112,8 +113,8 @@ func TestPlanRaidAction_道の上の扉を殴る(t *testing.T) {
 
 func TestPlanRaidAction_細い通路で前に仲間がいれば待つ(t *testing.T) {
 	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+	at := func(x, y int) plane.Coord[consts.Tile] {
+		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, at(20, 20), "ash")
@@ -138,8 +139,8 @@ func TestPlanRaidAction_細い通路で前に仲間がいれば待つ(t *testing
 
 func TestPlanRaidAction_開けた所では前の仲間の横へ回り込む(t *testing.T) {
 	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+	at := func(x, y int) plane.Coord[consts.Tile] {
+		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, at(20, 20), "ash")
@@ -166,13 +167,13 @@ func TestPlanRaidAction_開けた所では前の仲間の横へ回り込む(t *t
 func TestCullDistantSolo_襲撃の敵は圏外でも残す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")
 	require.NoError(t, err)
-	far := consts.Coord[consts.Tile]{X: consts.Tile(activationRadius + 5), Y: 0}
+	far := plane.Coord[consts.Tile]{X: consts.Tile(activationRadius + 5), Y: 0}
 	raider, err := lifecycle.SpawnEnemy(world, far, "stray_dog")
 	require.NoError(t, err)
 	world.Components.SoloAI.Get(raider).Movement = rawschema.Converge
-	ordinary, err := lifecycle.SpawnEnemy(world, far.Add(consts.Coord[consts.Tile]{Y: 1}), "stray_dog")
+	ordinary, err := lifecycle.SpawnEnemy(world, far.Add(plane.Coord[consts.Tile]{Y: 1}), "stray_dog")
 	require.NoError(t, err)
 
 	kept, err := cullDistantSolo(world, []ecs.Entity{raider, ordinary})
@@ -183,12 +184,13 @@ func TestCullDistantSolo_襲撃の敵は圏外でも残す(t *testing.T) {
 func TestProcessor_襲撃の敵がいる手番だけ距離の地図を作る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	playerAt := consts.Coord[consts.Tile]{X: 2, Y: 2}
+	playerAt := plane.Coord[consts.Tile]{X: 2, Y: 2}
 	_, err := lifecycle.SpawnPlayer(world, playerAt, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 30, Y: 30}, "stray_dog")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 30, Y: 30}, "stray_dog")
 	require.NoError(t, err)
-	m := query.GetRaidDistanceMap(world)
+	query.GetRaidDistanceMap(world)
+	m := query.GetSingleton[gc.RaidDistanceMap](world, world.Components.RaidDistanceMap)
 	require.True(t, m.Built, "前の手番の地図")
 
 	require.NoError(t, NewProcessor(newTestRNG()).ProcessAll(world))
@@ -204,8 +206,8 @@ func TestProcessor_襲撃の敵がいる手番だけ距離の地図を作る(t *
 
 func TestPlanConvergeAction_地図のあとで塞がれたマスは飛ばす(t *testing.T) {
 	t.Parallel()
-	at := func(x, y int) consts.Coord[consts.Tile] {
-		return consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+	at := func(x, y int) plane.Coord[consts.Tile] {
+		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 	}
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, at(20, 20), "ash")

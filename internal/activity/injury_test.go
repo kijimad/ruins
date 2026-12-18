@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -70,7 +71,7 @@ func TestApplyInjury(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	// 初回の判定が 15% 未満になる種で、1回の命中で確実に怪我を付ける。
@@ -144,7 +145,7 @@ func TestApplyInjury_敵も同じ機構で怪我を負う(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 8, Y: 8}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 8, Y: 8}, "fireball")
 	require.NoError(t, err)
 
 	// 敵はプレイヤーと同じ共通土台で健康・効率機構を持つ

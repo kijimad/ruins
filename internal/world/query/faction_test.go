@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -19,7 +20,7 @@ func TestIsAreaSafe(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		assert.True(t, query.IsAreaSafe(world, player))
@@ -29,12 +30,12 @@ func TestIsAreaSafe(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		enemy := world.ECS.NewEntity()
 		world.Components.FactionEnemy.Add(enemy, &gc.FactionEnemy{})
-		world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}})
+		world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}})
 
 		assert.False(t, query.IsAreaSafe(world, player))
 	})
@@ -43,12 +44,12 @@ func TestIsAreaSafe(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		enemy := world.ECS.NewEntity()
 		world.Components.FactionEnemy.Add(enemy, &gc.FactionEnemy{})
-		world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 15, Y: 15}})
+		world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 15, Y: 15}})
 
 		assert.True(t, query.IsAreaSafe(world, player))
 	})
@@ -57,16 +58,16 @@ func TestIsAreaSafe(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		enemy1 := world.ECS.NewEntity()
 		world.Components.FactionEnemy.Add(enemy1, &gc.FactionEnemy{})
-		world.Components.GridElement.Add(enemy1, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}})
+		world.Components.GridElement.Add(enemy1, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}})
 
 		enemy2 := world.ECS.NewEntity()
 		world.Components.FactionEnemy.Add(enemy2, &gc.FactionEnemy{})
-		world.Components.GridElement.Add(enemy2, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 9, Y: 10}})
+		world.Components.GridElement.Add(enemy2, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 9, Y: 10}})
 
 		assert.False(t, query.IsAreaSafe(world, player), "近くに複数の敵がいれば危険")
 	})

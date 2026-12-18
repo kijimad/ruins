@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -31,7 +32,7 @@ func TestCarrier(t *testing.T) {
 			world.Components.LocationEquipped.Add(i, &gc.LocationEquipped{Owner: o, EquipmentSlot: gc.SlotHand1})
 		}, want: func(o ecs.Entity) result { return result{carrier: o, ok: true} }},
 		{name: "床のアイテムは持ち主が無い", place: func(i, _ ecs.Entity, world w.World) {
-			world.Components.GridElement.Add(i, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}})
+			world.Components.GridElement.Add(i, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}})
 		}, want: func(ecs.Entity) result { return result{} }},
 		{name: "どこにも無いアイテムは持ち主が無い", place: func(_, _ ecs.Entity, _ w.World) {}, want: func(ecs.Entity) result { return result{} }},
 	}

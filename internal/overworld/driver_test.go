@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/save"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -38,7 +39,7 @@ func TestDriver_Start_プレイヤー先在でもキューブをスポーンす�
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	// 本番はキャラ作成で先にプレイヤーが湧く。その状況を再現する
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, testCols, testRows), &NewGameParams{RunSeed: 777})
@@ -107,7 +108,7 @@ func TestDriver_MaybeShift_停めている間はシフトせず運転すると�
 	assert.Equal(t, 0, int(s.NorthIndex()))
 	at := world.Components.GridElement.Get(player).Coord
 	assert.Equal(t, consts.Tile(0), at.Y)
-	assert.False(t, query.CanMoveTo(world, consts.Coord[consts.Tile]{X: at.X, Y: -1}, at, player), "停めている間は北の端から先へ進めない")
+	assert.False(t, query.CanMoveTo(world, plane.Coord[consts.Tile]{X: at.X, Y: -1}, at, player), "停めている間は北の端から先へ進めない")
 
 	lifecycle.StartDriving(world, cube)
 	shifted, err = s.MaybeShift(world)
@@ -125,7 +126,7 @@ func TestDriver_MaybeShift_停めたキューブがあっても別のキュー�
 	parked, ok := query.ActiveCube(world)
 	require.True(t, ok)
 	at := world.Components.GridElement.Get(parked).Coord
-	second, err := lifecycle.SpawnCube(world, at.Add(consts.Coord[consts.Tile]{X: 4}))
+	second, err := lifecycle.SpawnCube(world, at.Add(plane.Coord[consts.Tile]{X: 4}))
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, second)
 	player, err := query.GetPlayerEntity(world)
@@ -292,14 +293,14 @@ func TestNewChunkGen_集落は種別分類と一致し帯へ束縛される(t *t
 	const cols consts.Chunk = 3
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	var seed uint64
-	var c consts.Coord[consts.Chunk]
+	var c plane.Coord[consts.Chunk]
 	found := false
 	for s := uint64(1); s < 500 && !found; s++ {
 		for y := range consts.Chunk(12) {
 			for x := range cols {
 				// 帯を作らずに生成するので、生成の側は開始の行を0とみなす
-				if !found && chunkTypeAt(raws, s, consts.Coord[consts.Chunk]{X: x, Y: y}, cols, 0) == chunkSettlement {
-					seed, c, found = s, consts.Coord[consts.Chunk]{X: x, Y: y}, true
+				if !found && chunkTypeAt(raws, s, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, 0) == chunkSettlement {
+					seed, c, found = s, plane.Coord[consts.Chunk]{X: x, Y: y}, true
 				}
 			}
 		}
@@ -427,7 +428,7 @@ func TestDriver_シフト後もタイルは座標ごとに1枚(t *testing.T) {
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	var seed uint64
 	for s := uint64(1); s < 500; s++ {
-		if _, ok := districtAt(raws, s, consts.Coord[consts.Chunk]{Y: -3}, testCols, gc.SeamlessBand{Rows: testRows}.SpawnChunkY()); ok {
+		if _, ok := districtAt(raws, s, plane.Coord[consts.Chunk]{Y: -3}, testCols, gc.SeamlessBand{Rows: testRows}.SpawnChunkY()); ok {
 			seed = s
 			break
 		}
@@ -468,13 +469,13 @@ func TestWalkableSpawnNear_壁に囲まれた中心でも歩行可能タイル�
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 
 	// 中心とその 3×3 近傍を通れない壁で埋める。raw に依存せず直接コンポーネントを付ける
-	blockedCoords := map[consts.Coord[consts.Tile]]bool{}
+	blockedCoords := map[plane.Coord[consts.Tile]]bool{}
 	for dy := consts.Tile(-1); dy <= 1; dy++ {
 		for dx := consts.Tile(-1); dx <= 1; dx++ {
-			pos := consts.Coord[consts.Tile]{X: center.X + dx, Y: center.Y + dy}
+			pos := plane.Coord[consts.Tile]{X: center.X + dx, Y: center.Y + dy}
 			e := world.ECS.NewEntity()
 			world.Components.GridElement.Add(e, &gc.GridElement{Coord: pos})
 			world.Components.Tile.Add(e, &gc.Tile{})
@@ -514,7 +515,7 @@ func TestDriver_MaybeShift_キューブが南端の行に入ると警告する(t
 			lifecycle.StartDriving(world, driven)
 			cube, ok := query.ActiveCube(world)
 			require.True(t, ok)
-			lifecycle.ShiftCube(world, cube, consts.Coord[consts.Tile]{Y: tt.cubeY - world.Components.GridElement.Get(cube).Y})
+			lifecycle.ShiftCube(world, cube, plane.Coord[consts.Tile]{Y: tt.cubeY - world.Components.GridElement.Get(cube).Y})
 			player, err := query.GetPlayerEntity(world)
 			require.NoError(t, err)
 			world.Components.GridElement.Get(player).Y = 0
@@ -544,7 +545,7 @@ func TestDriver_MaybeShift_南端の行に掛かる停めた車体は設備ご�
 	lifecycle.StartDriving(world, driven)
 	// 中心は南端の行の1つ上で、車体の南の行だけが南端の行に掛かる
 	southTop := testChunkH * consts.Tile(testRows-1)
-	left, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 3, Y: southTop - 1})
+	left, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 3, Y: southTop - 1})
 	require.NoError(t, err)
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)

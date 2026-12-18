@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -18,7 +19,7 @@ import (
 func TestIsWorking(t *testing.T) {
 	t.Parallel()
 	floor := func(e, _ ecs.Entity, world w.World) {
-		world.Components.GridElement.Add(e, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}})
+		world.Components.GridElement.Add(e, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}})
 	}
 	tests := []struct {
 		name   string
@@ -63,7 +64,7 @@ func TestLightLit_消えた光源は働いていても照らさない(t *testing
 	world := testutil.InitTestWorld(t)
 	light := world.ECS.NewEntity()
 	world.Components.LightSource.Add(light, &gc.LightSource{Radius: 4, Enabled: false})
-	world.Components.GridElement.Add(light, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}})
+	world.Components.GridElement.Add(light, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}})
 	assert.False(t, query.LightLit(world, light))
 	world.Components.LightSource.Get(light).Enabled = true
 	assert.True(t, query.LightLit(world, light))
@@ -72,13 +73,13 @@ func TestLightLit_消えた光源は働いていても照らさない(t *testing
 func TestEnergySourceOf(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	installed, err := lifecycle.SpawnBackpackItem(world, "deployable_heater", 1)
 	require.NoError(t, err)
-	_, err = lifecycle.PlaceFacility(world, cube, installed, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = lifecycle.PlaceFacility(world, cube, installed, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	dropped, err := lifecycle.SpawnFieldItem(world, "deployable_heater", 11, 11, 1)
 	require.NoError(t, err)
@@ -152,7 +153,7 @@ func TestIsEnergyContainer(t *testing.T) {
 	require.NoError(t, err)
 	reserve, err := lifecycle.SpawnProp(world, "fuel_reserve", 1, 1)
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 
 	got := map[ecs.Entity]bool{}

@@ -3,6 +3,7 @@ package activity
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -39,7 +40,7 @@ func TestSleepBehavior_入眠するとSleepingが付く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	// 疲労段階を Tired にして眠れるようにする
 	world.Components.Fatigue.Add(actor, &gc.Fatigue{Current: 1200, Max: 2000})
 	makeSleepableWarm(world)
@@ -54,7 +55,7 @@ func TestSleepBehavior_普通の疲労でも眠れる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	// Normal 段階。30〜50% の比率。Rested だけが弾かれるので Normal は眠れる
 	world.Components.Fatigue.Add(actor, &gc.Fatigue{Current: 800, Max: 2000})
 	require.Equal(t, rawschema.FatigueStageIdNormal, world.Components.Fatigue.Get(actor).GetLevel(world.Resources.NeedDefs), "前提: Normal 段階")
@@ -70,11 +71,11 @@ func TestSleepBehavior_足元の寝具品質を写す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	world.Components.Fatigue.Add(actor, &gc.Fatigue{Current: 1200, Max: 2000})
 
 	bed := world.ECS.NewEntity()
-	world.Components.GridElement.Add(bed, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(bed, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	world.Components.Bedding.Add(bed, &gc.Bedding{Quality: 150})
 	makeSleepableWarm(world)
 
@@ -88,7 +89,7 @@ func TestSleepBehavior_中断すると起床処理が走り理由が記録され
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	world.Components.Fatigue.Add(actor, &gc.Fatigue{Current: 1200, Max: 2000})
 	// 入眠時は満腹にして眠れるようにする。飢餓は Validate では見ず DoTurn で中断する
 	world.Components.Hunger.Add(actor, &gc.Hunger{Current: 400, Max: 500})
@@ -252,7 +253,7 @@ func TestSleepBehavior_DoTurn_低体温が発症すると起床して中断理�
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
 	// IsAreaSafe は GridElement が無いと不在扱いで安全と判定しないため、周辺に敵のいない座標を与える
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	world.Components.Fatigue.Add(actor, &gc.Fatigue{Current: 1000, Max: 2000})
 	hs := &gc.HealthStatus{}
 	hs.Parts[gc.BodyPartWholeBody].SetCondition(gc.HealthCondition{
@@ -272,9 +273,9 @@ func TestSleepBehavior_DoTurn_低体温が発症すると起床して中断理�
 func TestSleepBehavior_DoTurn_敵が近いと起床して中断理由が記録される(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	actor, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	actor, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
+	_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "fireball")
 	require.NoError(t, err)
 	// SpawnPlayerが既にFatigueを付けているので、上書きでなく既存コンポーネントの値を変える
 	world.Components.Fatigue.Get(actor).Current = 1000
@@ -291,7 +292,7 @@ func TestSleepBehavior_DoTurn_疲労が尽きると完了する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	world.Components.Fatigue.Add(actor, &gc.Fatigue{Current: 0, Max: 2000})
 
 	sb := &SleepBehavior{}
@@ -305,7 +306,7 @@ func TestSleepBehavior_DoTurn_疲労が残っていれば眠り続ける(t *test
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	world.Components.Fatigue.Add(actor, &gc.Fatigue{Current: 500, Max: 2000})
 
 	sb := &SleepBehavior{}

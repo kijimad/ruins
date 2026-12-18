@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -21,13 +22,13 @@ import (
 const landmarkTestCols consts.Chunk = 3
 
 // findLandmarkChunk は点在ランドマークが当選し、他の地物に譲らないチャンクと seed を探す。
-func findLandmarkChunk(t *testing.T) (uint64, consts.Coord[consts.Chunk]) {
+func findLandmarkChunk(t *testing.T) (uint64, plane.Coord[consts.Chunk]) {
 	t.Helper()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	for s := uint64(1); s < 200; s++ {
 		for y := range consts.Chunk(30) {
 			for x := range landmarkTestCols {
-				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				// 帯を作らずに置くので、生成の側は開始の行を0とみなし、真ん中の列の行0は墜落現場になる。西の列には幹線が通る
 				if chunkTypeAt(raws, s, c, landmarkTestCols, 0) != chunkLandmark {
 					continue
@@ -37,13 +38,13 @@ func findLandmarkChunk(t *testing.T) (uint64, consts.Coord[consts.Chunk]) {
 		}
 	}
 	require.Fail(t, "前提: ランドマークだけが当選するチャンクが見つかる")
-	return 0, consts.Coord[consts.Chunk]{}
+	return 0, plane.Coord[consts.Chunk]{}
 }
 
 // landmarkEntities は名前を持つエンティティを 座標 → 名前 の対応で集める。座標を文字列へ畳まず
-// consts.Coord をそのまま map のキーにするので、桁や区切りの表記に依存せず整列も要らない。
-func landmarkEntities(world w.World) map[consts.Coord[consts.Tile]]string {
-	got := map[consts.Coord[consts.Tile]]string{}
+// plane.Coord をそのまま map のキーにするので、桁や区切りの表記に依存せず整列も要らない。
+func landmarkEntities(world w.World) map[plane.Coord[consts.Tile]]string {
+	got := map[plane.Coord[consts.Tile]]string{}
 	q := ecs.NewFilter2[gc.GridElement, gc.Name](world.ECS).Query()
 	for q.Next() {
 		e := q.Entity()
@@ -57,7 +58,7 @@ func TestWildernessLandmark_原野の当選チャンクに小構造物が決定�
 
 	seed, c := findLandmarkChunk(t)
 
-	build := func() map[consts.Coord[consts.Tile]]string {
+	build := func() map[plane.Coord[consts.Tile]]string {
 		world := testutil.InitTestWorld(t)
 		for y := range consts.Tile(50) {
 			for x := range consts.Tile(50) {
@@ -163,10 +164,10 @@ func TestLandmarkOrigins_縁から間を空けた位置だけを返す(t *testin
 	got := landmarkOrigins(5, 4, 20, 20)
 
 	// 縁から1マス空けるので、原点の列は1から14、行は1から15になる
-	var want []consts.Coord[consts.Tile]
+	var want []plane.Coord[consts.Tile]
 	for y := consts.Tile(1); y <= 15; y++ {
 		for x := consts.Tile(1); x <= 14; x++ {
-			want = append(want, consts.Coord[consts.Tile]{X: x, Y: y})
+			want = append(want, plane.Coord[consts.Tile]{X: x, Y: y})
 		}
 	}
 	assert.Equal(t, want, got)
@@ -175,7 +176,7 @@ func TestLandmarkOrigins_縁から間を空けた位置だけを返す(t *testin
 func TestLandmarkKindAt_リージョンの表が無ければ目印を置かない(t *testing.T) {
 	t.Parallel()
 
-	kind, ok := landmarkKindAt(rawschema.Raws{}, 1, consts.Coord[consts.Chunk]{X: 3, Y: -5}, 0)
+	kind, ok := landmarkKindAt(rawschema.Raws{}, 1, plane.Coord[consts.Chunk]{X: 3, Y: -5}, 0)
 	assert.False(t, ok)
 	assert.Empty(t, kind)
 }

@@ -3,6 +3,7 @@ package activity
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -137,7 +138,7 @@ func TestActivityDoTurn(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	actor := world.ECS.NewEntity()
 	// 長い待機の敵接近チェックは位置を前提とするため、実際のアクターと同様に座標を与える
-	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	behavior := &WaitBehavior{}
 	comp := NewActivity(gc.BehaviorWait, 3)
 
@@ -305,12 +306,12 @@ func TestRequireDestination(t *testing.T) {
 	t.Run("PlaceParamsがあれば座標を返す", func(t *testing.T) {
 		t.Parallel()
 		comp := &gc.Activity{Params: &gc.PlaceParams{
-			Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 7}},
+			Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 7}},
 		}}
 
 		coord, err := requireDestination(comp)
 		require.NoError(t, err)
-		assert.Equal(t, consts.Coord[consts.Tile]{X: 3, Y: 7}, coord)
+		assert.Equal(t, plane.Coord[consts.Tile]{X: 3, Y: 7}, coord)
 	})
 
 	t.Run("PlaceParamsが無ければエラーを返す", func(t *testing.T) {

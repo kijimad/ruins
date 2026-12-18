@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
@@ -68,10 +69,10 @@ func (p *TemplatePlanner) PlanMeta(metaPlan *MetaPlan) error {
 			if cell.Prop != "" {
 				switch cell.Prop {
 				case "warp_next":
-					metaPlan.NextPortals = append(metaPlan.NextPortals, consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
+					metaPlan.NextPortals = append(metaPlan.NextPortals, plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
 				default:
 					metaPlan.Props = append(metaPlan.Props, PropsSpec{
-						Coord: consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
+						Coord: plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
 						Name:  cell.Prop,
 					})
 				}
@@ -79,14 +80,14 @@ func (p *TemplatePlanner) PlanMeta(metaPlan *MetaPlan) error {
 
 			if cell.Decor != "" {
 				metaPlan.Decors = append(metaPlan.Decors, DecorSpec{
-					Coord: consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
+					Coord: plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
 					Name:  cell.Decor,
 				})
 			}
 
 			if cell.NPC != "" {
 				metaPlan.NPCs = append(metaPlan.NPCs, NPCSpec{
-					Coord: consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
+					Coord: plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
 					Name:  cell.NPC,
 				})
 			}

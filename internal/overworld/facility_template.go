@@ -7,6 +7,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -56,14 +57,14 @@ func cachedPropRows(raws rawschema.Raws) func(id string) (rawschema.Prop, error)
 }
 
 // centerOrigin は絵 cells をチャンクの真ん中に置く原点を、チャンク内の座標で返す
-func centerOrigin(g chunkGeom, cells [][]maptemplate.MapCell) consts.Coord[consts.Tile] {
-	return consts.Coord[consts.Tile]{X: g.chunkW/2 - consts.Tile(len(cells[0]))/2, Y: g.chunkH/2 - consts.Tile(len(cells))/2}
+func centerOrigin(g chunkGeom, cells [][]maptemplate.MapCell) plane.Coord[consts.Tile] {
+	return plane.Coord[consts.Tile]{X: g.chunkW/2 - consts.Tile(len(cells[0]))/2, Y: g.chunkH/2 - consts.Tile(len(cells))/2}
 }
 
 // spawnFacility は施設の絵のマスを、チャンク内の区画の左上 (ox, oy) から実体として置く。
 // 扉は左右か上下の壁から向きを決める。
 // 壁判定の関数と占有したマスを返し、後段の街路の敵が建物の上に湧かないようにする
-func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox, oy consts.Tile, fac string, danger consts.Danger, seed uint64) (func(lx, ly consts.Tile) bool, map[consts.Coord[consts.Tile]]bool, error) {
+func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox, oy consts.Tile, fac string, danger consts.Danger, seed uint64) (func(lx, ly consts.Tile) bool, map[plane.Coord[consts.Tile]]bool, error) {
 	if int(oy)+len(cells) > int(g.chunkH) || int(ox)+len(cells[0]) > int(g.chunkW) {
 		return nil, nil, fmt.Errorf("facility %q %dx%d at %d,%d, chunk %dx%d: %w", fac, len(cells[0]), len(cells), ox, oy, g.chunkW, g.chunkH, errFacilityOutOfChunk)
 	}
@@ -122,12 +123,12 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 	}
 
 	tiles := g.tiles.get()
-	occupied := make(map[consts.Coord[consts.Tile]]bool)
+	occupied := make(map[plane.Coord[consts.Tile]]bool)
 	lootRNG := rand.New(rand.NewPCG(seed, 0x4))
 	beingRNG := rand.New(rand.NewPCG(seed, 0x5))
 	for y, row := range cells {
 		for x, cell := range row {
-			pos := consts.Coord[consts.Tile]{X: g.offsetX + ox + consts.Tile(x), Y: g.offsetY + oy + consts.Tile(y)}
+			pos := plane.Coord[consts.Tile]{X: g.offsetX + ox + consts.Tile(x), Y: g.offsetY + oy + consts.Tile(y)}
 			occupied[pos] = true
 
 			if cell.Terrain == maptemplate.GroundTerrain {
@@ -155,7 +156,7 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 			if left && right {
 				orientation = gc.DoorOrientationVertical
 			}
-			if err := spawnFacilityCell(world, g.tiles, cell, pos, orientation, poses[consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}], fac, danger, lootRNG, beingRNG); err != nil {
+			if err := spawnFacilityCell(world, g.tiles, cell, pos, orientation, poses[plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}], fac, danger, lootRNG, beingRNG); err != nil {
 				return nil, nil, err
 			}
 		}
@@ -166,7 +167,7 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 }
 
 // checkFacilityGround は下地を残すマス pos の下に、土の地面のタイルが置かれていることを確かめる
-func checkFacilityGround(world w.World, tiles map[gc.GridElement]ecs.Entity, pos consts.Coord[consts.Tile], tileOf func(string) (rawschema.Tile, error)) error {
+func checkFacilityGround(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileOf func(string) (rawschema.Tile, error)) error {
 	e, ok := tiles[gc.GridElement{Coord: pos}]
 	if !ok || !world.ECS.Alive(e) || !world.Components.RawID.Has(e) {
 		return errFacilityGroundNotEarth
@@ -182,7 +183,7 @@ func checkFacilityGround(world w.World, tiles map[gc.GridElement]ecs.Entity, pos
 }
 
 // spawnFacilityTile はタイルの行 t を pos へ置く。行の生成の仕様が別のタイルを指せばそれを置き、オートタイルしないタイルは添字を付けない
-func spawnFacilityTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos consts.Coord[consts.Tile], t rawschema.Tile) error {
+func spawnFacilityTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], t rawschema.Tile) error {
 	name := t.Id
 	if t.Spawn != nil && t.Spawn.Tile != nil {
 		name = *t.Spawn.Tile
@@ -198,7 +199,7 @@ func spawnFacilityTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos c
 }
 
 // spawnFacilityCell はマスの扉、家具と収納の中身、地面の飾り、床の戦利品、敵を pos へ置く。扉の向きは呼び出し側が壁から決める
-func spawnFacilityCell(world w.World, ix *tileIndex, cell maptemplate.MapCell, pos consts.Coord[consts.Tile], orientation gc.DoorOrientation, pose *gc.Pose, fac string, danger consts.Danger, lootRNG, beingRNG *rand.Rand) error {
+func spawnFacilityCell(world w.World, ix *tileIndex, cell maptemplate.MapCell, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation, pose *gc.Pose, fac string, danger consts.Danger, lootRNG, beingRNG *rand.Rand) error {
 	switch {
 	case cell.Prop == "door":
 		door, err := lifecycle.SpawnDoor(world, pos, orientation)
@@ -240,9 +241,9 @@ func spawnFacilityCell(world w.World, ix *tileIndex, cell maptemplate.MapCell, p
 }
 
 // cellPoses は施設の絵の facing の置物ごとの置き方を返す。絵の外は塞がりに数えない
-func cellPoses(cells [][]maptemplate.MapCell, wallAt func(x, y int) bool, propOf func(id string) (rawschema.Prop, error)) (map[consts.Coord[consts.Tile]]*gc.Pose, error) {
-	facers := map[consts.Coord[consts.Tile]]bool{}
-	blockers := map[consts.Coord[consts.Tile]]bool{}
+func cellPoses(cells [][]maptemplate.MapCell, wallAt func(x, y int) bool, propOf func(id string) (rawschema.Prop, error)) (map[plane.Coord[consts.Tile]]*gc.Pose, error) {
+	facers := map[plane.Coord[consts.Tile]]bool{}
+	blockers := map[plane.Coord[consts.Tile]]bool{}
 	for y, row := range cells {
 		for x, cell := range row {
 			if cell.Prop == "" {
@@ -252,7 +253,7 @@ func cellPoses(cells [][]maptemplate.MapCell, wallAt func(x, y int) bool, propOf
 			if err != nil {
 				return nil, fmt.Errorf("prop at %d,%d: %w", x, y, err)
 			}
-			c := consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+			c := plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 			isFacing := prop.SpriteRender.HasShape(rawschema.Facing)
 			if isFacing {
 				facers[c] = true
@@ -260,8 +261,8 @@ func cellPoses(cells [][]maptemplate.MapCell, wallAt func(x, y int) bool, propOf
 			blockers[c] = blockers[c] || isFacing || prop.Passable == nil
 		}
 	}
-	poses := map[consts.Coord[consts.Tile]]*gc.Pose{}
-	wall := func(c consts.Coord[consts.Tile]) bool { return wallAt(int(c.X), int(c.Y)) }
+	poses := map[plane.Coord[consts.Tile]]*gc.Pose{}
+	wall := func(c plane.Coord[consts.Tile]) bool { return wallAt(int(c.X), int(c.Y)) }
 	for c, f := range mapplanner.RowPoses(facers, blockers, wall) {
 		poses[c] = &f
 	}

@@ -4,12 +4,13 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestScatterTiles(t *testing.T) {
 	t.Parallel()
-	all := func(consts.Coord[consts.Tile]) bool { return true }
+	all := func(plane.Coord[consts.Tile]) bool { return true }
 
 	t.Run("同じseedは同じタイルを同じ順で返す", func(t *testing.T) {
 		t.Parallel()
@@ -23,7 +24,7 @@ func TestScatterTiles(t *testing.T) {
 	})
 	t.Run("acceptを満たす外周より内側のタイルだけを全て返す", func(t *testing.T) {
 		t.Parallel()
-		got := scatterTiles(5, 4, func(v consts.Coord[consts.Tile]) bool { return v.X != 2 }, 7, 100)
-		assert.ElementsMatch(t, []consts.Coord[consts.Tile]{{X: 1, Y: 1}, {X: 3, Y: 1}, {X: 1, Y: 2}, {X: 3, Y: 2}}, got)
+		got := scatterTiles(5, 4, func(v plane.Coord[consts.Tile]) bool { return v.X != 2 }, 7, 100)
+		assert.ElementsMatch(t, []plane.Coord[consts.Tile]{{X: 1, Y: 1}, {X: 3, Y: 1}, {X: 1, Y: 2}, {X: 3, Y: 2}}, got)
 	})
 }

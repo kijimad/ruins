@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -20,7 +21,7 @@ func TestDropBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		item, err := lifecycle.SpawnBackpackItem(world, "wooden_sword", 1)
@@ -28,7 +29,7 @@ func TestDropBehavior_Validate(t *testing.T) {
 
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 1},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 1},
 		}
 
 		da := &DropBehavior{}
@@ -40,7 +41,7 @@ func TestDropBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		comp := &gc.Activity{
@@ -56,14 +57,14 @@ func TestDropBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// バックパック外のアイテムを手動で作成
 		item := world.ECS.NewEntity()
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 1},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 1},
 		}
 
 		da := &DropBehavior{}
@@ -77,14 +78,14 @@ func TestDropBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		item, err := lifecycle.SpawnBackpackItem(world, "wooden_sword", 1)
 		require.NoError(t, err)
 
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}}},
 		}
 
 		da := &DropBehavior{}
@@ -96,7 +97,7 @@ func TestDropBehavior_Validate(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// 値型パラメータでは目的地未指定を表せない。ドロップ対象と目的地は構築関数が必ずまとめて渡す。
@@ -115,12 +116,12 @@ func TestNewDropActivity(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	item, err := lifecycle.SpawnBackpackItem(world, "wooden_sword", 1)
 	require.NoError(t, err)
 
-	dest := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 3, Y: 4}}
+	dest := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 4}}
 	comp := NewDropActivity(item, dest, query.GetEntityCount(world, item))
 
 	assert.Equal(t, gc.BehaviorDrop, comp.BehaviorName)
@@ -154,7 +155,7 @@ func TestDropBehavior_performDrop(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		item, err := lifecycle.SpawnBackpackItem(world, "wooden_sword", 1)
@@ -162,7 +163,7 @@ func TestDropBehavior_performDrop(t *testing.T) {
 
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 1},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 1},
 		}
 
 		da := &DropBehavior{}
@@ -189,7 +190,7 @@ func TestDropBehavior_performDrop(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// 同一スタック3個をバックパックへ。代表1個をドロップ対象にする
@@ -199,7 +200,7 @@ func TestDropBehavior_performDrop(t *testing.T) {
 
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: rep, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 3},
+			Params:       &gc.PlaceParams{Target: rep, Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 3},
 		}
 
 		da := &DropBehavior{}
@@ -224,18 +225,18 @@ func TestDropBehavior_performDrop(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		rep, err := lifecycle.SpawnBackpackItem(world, "wooden_sword", 5)
 		require.NoError(t, err)
 
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: rep, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 2},
+			Params:       &gc.PlaceParams{Target: rep, Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 2},
 		}
 		require.NoError(t, (&DropBehavior{}).performDrop(comp, player, world))
 
-		assert.Len(t, query.PickablesAt(world, consts.Coord[consts.Tile]{X: 10, Y: 10}), 2, "床に2個出る")
+		assert.Len(t, query.PickablesAt(world, plane.Coord[consts.Tile]{X: 10, Y: 10}), 2, "床に2個出る")
 		left, ok := query.FindStackInInventory(world, "wooden_sword")
 		require.True(t, ok)
 		assert.Equal(t, 3, query.GetEntityCount(world, left), "バックパックに3個残る")
@@ -246,7 +247,7 @@ func TestDropBehavior_performDrop(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// PlaceParams が付かない不正なアクティビティは performDrop でも弾かれる
@@ -267,7 +268,7 @@ func TestDropBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		item, err := lifecycle.SpawnBackpackItem(world, "wooden_sword", 1)
@@ -276,7 +277,7 @@ func TestDropBehavior_DoTurn(t *testing.T) {
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
 			State:        gc.ActivityStateRunning,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 1},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}}, Count: 1},
 		}
 
 		da := &DropBehavior{}
@@ -290,7 +291,7 @@ func TestDropBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// PlaceParams が付かない不正なアクティビティは DoTurn でエラーを返す
@@ -314,7 +315,7 @@ func TestDropBehavior_performDrop_AdjacentTile(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		item, err := lifecycle.SpawnBackpackItem(world, "wooden_sword", 1)
@@ -323,7 +324,7 @@ func TestDropBehavior_performDrop_AdjacentTile(t *testing.T) {
 		// プレイヤーの右隣にドロップ
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}}, Count: 1},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}}, Count: 1},
 		}
 
 		da := &DropBehavior{}
@@ -341,7 +342,7 @@ func TestDropBehavior_performDrop_AdjacentTile(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		item, err := lifecycle.SpawnBackpackItem(world, "wooden_sword", 1)
@@ -350,7 +351,7 @@ func TestDropBehavior_performDrop_AdjacentTile(t *testing.T) {
 		// 右下斜めにドロップ
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 11}}, Count: 1},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 11}}, Count: 1},
 		}
 
 		da := &DropBehavior{}
@@ -370,7 +371,7 @@ func TestDropBehavior_FixtureDerivedItem(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// 設置物を拾った状態をシミュレート: Prop+Item+Passableがバックパックにある
@@ -384,7 +385,7 @@ func TestDropBehavior_FixtureDerivedItem(t *testing.T) {
 		// ドロップ実行
 		comp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
-			Params:       &gc.PlaceParams{Target: prop, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}}, Count: 1},
+			Params:       &gc.PlaceParams{Target: prop, Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}}, Count: 1},
 		}
 
 		da := &DropBehavior{}
@@ -411,14 +412,14 @@ func TestPickupAndDropRoundTrip(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		item, err := lifecycle.SpawnFieldItem(world, "wooden_sword", 10, 10, 1)
 		require.NoError(t, err)
 
 		// 拾う。拾得対象は構築時にタイルから解決する
-		pickupComp := NewPickupTileActivity(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+		pickupComp := NewPickupTileActivity(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 
 		pa := &PickupBehavior{}
 		err = pa.DoTurn(pickupComp, player, world)
@@ -431,7 +432,7 @@ func TestPickupAndDropRoundTrip(t *testing.T) {
 		dropComp := &gc.Activity{
 			BehaviorName: gc.BehaviorDrop,
 			State:        gc.ActivityStateRunning,
-			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 9, Y: 9}}, Count: 1},
+			Params:       &gc.PlaceParams{Target: item, Destination: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 9, Y: 9}}, Count: 1},
 		}
 
 		da := &DropBehavior{}

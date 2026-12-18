@@ -3,15 +3,15 @@ package query
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
 
 // CubeTiles はキューブのタイル座標を集めて返す。マクロ地図のマーカー用。
 // 位置は GridElement から常に導けるので保持せず、読み取り時に集める。
-func CubeTiles(world w.World) []consts.Coord[consts.Tile] {
-	var out []consts.Coord[consts.Tile]
+func CubeTiles(world w.World) []plane.Coord[consts.Tile] {
+	var out []plane.Coord[consts.Tile]
 	q := ActiveFilter2[gc.GridElement, gc.Cube](world).Query()
 	for q.Next() {
 		out = append(out, world.Components.GridElement.Get(q.Entity()).Coord)
@@ -22,27 +22,27 @@ func CubeTiles(world w.World) []consts.Coord[consts.Tile] {
 // DiscoveredChunks は探索済みタイルを含むチャンクの集合を絶対チャンク座標で返す。タイル単位の
 // フォグ ExploredTiles をチャンク粒度へ畳み込み、マクロ地図のフォグにする。StageField が無ければ nil。
 // 全画面の地形俯瞰図と HUD の右上地図が同じフォグを共有する。
-func DiscoveredChunks(world w.World, sb *gc.SeamlessBand) map[consts.Coord[consts.Chunk]]bool {
+func DiscoveredChunks(world w.World, sb *gc.SeamlessBand) map[plane.Coord[consts.Chunk]]bool {
 	field := GetCurrentStageField(world)
 	if field == nil {
 		return nil
 	}
-	out := make(map[consts.Coord[consts.Chunk]]bool)
+	out := make(map[plane.Coord[consts.Chunk]]bool)
 	// ChunkW は帯が有効なら正なのでゼロ除算しない。X は有界なので絶対チャンク列はタイルを幅で割るだけ。
 	// Y は AbsChunkRow が帯ローカルの非負タイル行を絶対チャンク行へ移す。単一出どころを共有する
 	for tile := range field.ExploredTiles {
 		col := consts.Chunk(int(tile.X) / int(sb.ChunkW))
-		out[consts.Coord[consts.Chunk]{X: col, Y: sb.AbsChunkRow(tile.Y)}] = true
+		out[plane.Coord[consts.Chunk]{X: col, Y: sb.AbsChunkRow(tile.Y)}] = true
 	}
 	return out
 }
 
 // PlayerBandTile はプレイヤーの帯ローカルなタイル座標を返す。プレイヤーが居なければ ok=false。
 // マクロ地図のプレイヤーマーカーを置くのに使う。
-func PlayerBandTile(world w.World) (consts.Coord[consts.Tile], bool) {
+func PlayerBandTile(world w.World) (plane.Coord[consts.Tile], bool) {
 	player, err := GetPlayerEntity(world)
 	if err != nil || !world.Components.GridElement.Has(player) {
-		return consts.Coord[consts.Tile]{}, false
+		return plane.Coord[consts.Tile]{}, false
 	}
 	return world.Components.GridElement.Get(player).Coord, true
 }
@@ -107,7 +107,7 @@ func BackpackDeployables(world w.World, player ecs.Entity) []ecs.Entity {
 // FacilityAt は指定タイルのフィールドにある装着設備を返す。車体の枠は設備に数えない。
 // フィールドに装着されている Deployable だけを対象にするので、grass など装着でない prop は撤去できない。
 // LocationOnField を明示して確認し、座標だけ残った別ロケーションの実体を誤って引かない。
-func FacilityAt(world w.World, coord consts.Coord[consts.Tile]) (ecs.Entity, bool) {
+func FacilityAt(world w.World, coord plane.Coord[consts.Tile]) (ecs.Entity, bool) {
 	for _, e := range GetEntitiesAt(world, coord.X, coord.Y) {
 		if world.Components.CubeFrame.Has(e) {
 			continue
@@ -120,28 +120,28 @@ func FacilityAt(world w.World, coord consts.Coord[consts.Tile]) (ecs.Entity, boo
 }
 
 // CubeFacing は車体の前の向きを返す。向きを持たなければ北
-func CubeFacing(world w.World, cube ecs.Entity) consts.Coord[consts.Tile] {
+func CubeFacing(world w.World, cube ecs.Entity) plane.Coord[consts.Tile] {
 	if !world.Components.Cube.Has(cube) {
-		return consts.Coord[consts.Tile]{Y: -1}
+		return plane.Coord[consts.Tile]{Y: -1}
 	}
 	f := world.Components.Cube.Get(cube).Facing
-	if f == (consts.Coord[consts.Tile]{}) {
-		return consts.Coord[consts.Tile]{Y: -1}
+	if f == (plane.Coord[consts.Tile]{}) {
+		return plane.Coord[consts.Tile]{Y: -1}
 	}
 	return f
 }
 
 // RotateAround は p を pivot の周りに、向き from から向き to へ回した位置を返す。向きは東西南北のどれか
-func RotateAround(p, pivot, from, to consts.Coord[consts.Tile]) consts.Coord[consts.Tile] {
+func RotateAround(p, pivot, from, to plane.Coord[consts.Tile]) plane.Coord[consts.Tile] {
 	d := p.Sub(pivot)
 	switch to {
 	case from:
-	case consts.Coord[consts.Tile]{X: -from.Y, Y: from.X}:
-		d = consts.Coord[consts.Tile]{X: -d.Y, Y: d.X}
-	case consts.Coord[consts.Tile]{X: from.Y, Y: -from.X}:
-		d = consts.Coord[consts.Tile]{X: d.Y, Y: -d.X}
+	case plane.Coord[consts.Tile]{X: -from.Y, Y: from.X}:
+		d = plane.Coord[consts.Tile]{X: -d.Y, Y: d.X}
+	case plane.Coord[consts.Tile]{X: from.Y, Y: -from.X}:
+		d = plane.Coord[consts.Tile]{X: d.Y, Y: -d.X}
 	default:
-		d = consts.Coord[consts.Tile]{X: -d.X, Y: -d.Y}
+		d = plane.Coord[consts.Tile]{X: -d.X, Y: -d.Y}
 	}
 	return pivot.Add(d)
 }
@@ -218,7 +218,7 @@ func ActiveCube(world w.World) (ecs.Entity, bool) {
 	q := ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
 	for q.Next() {
 		_, g := q.Get()
-		d := geometry.ChebyshevDistance(from, g.Coord)
+		d := plane.Chebyshev(from, g.Coord)
 		if best == gc.InvalidEntity || d < bestDist {
 			best, bestDist = q.Entity(), d
 		}

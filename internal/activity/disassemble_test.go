@@ -3,6 +3,7 @@ package activity
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -27,7 +28,7 @@ func itemCount(t *testing.T, world w.World, id string) int {
 func TestDisassembleBehavior_重さ1kgごとに1ターンかけて材質の素材に戻す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
 	require.NoError(t, err)
@@ -54,7 +55,7 @@ func TestDisassembleBehavior_Validate(t *testing.T) {
 	t.Run("戻し先の素材そのものは分解できない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		scrap, err := lifecycle.SpawnBackpackItem(world, "scrap_iron", 1)
 		require.NoError(t, err)
@@ -67,7 +68,7 @@ func TestDisassembleBehavior_Validate(t *testing.T) {
 	t.Run("所持品に無いアイテムは分解できない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		onField, err := lifecycle.SpawnFieldItem(world, "hammer", 11, 10, 1)
 		require.NoError(t, err)
@@ -81,7 +82,7 @@ func TestDisassembleBehavior_Validate(t *testing.T) {
 func TestDisassembleBehavior_DoTurn_途中でアイテムが無くなると中断する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
 	require.NoError(t, err)
@@ -100,7 +101,7 @@ func TestDisassembleBehavior_DoTurn_途中でアイテムが無くなると中�
 func TestDisassembleBehavior_DoTurn_途中で敵が近づくと中断する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
 	require.NoError(t, err)
@@ -112,7 +113,7 @@ func TestDisassembleBehavior_DoTurn_途中で敵が近づくと中断する(t *t
 	require.NoError(t, b.DoTurn(comp, player, world))
 	require.Equal(t, gc.ActivityStateRunning, comp.State)
 
-	_, err = lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 10, Y: 11}, "fireball")
+	_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 11}, "fireball")
 	require.NoError(t, err)
 	require.NoError(t, b.DoTurn(comp, player, world))
 
@@ -127,7 +128,7 @@ func TestDisassembleBehavior_Canceled(t *testing.T) {
 	t.Run("対象が残っていれば名前を出す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
 		require.NoError(t, err)
@@ -140,7 +141,7 @@ func TestDisassembleBehavior_Canceled(t *testing.T) {
 	t.Run("対象が消えていれば名前を出さない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
 		require.NoError(t, err)

@@ -8,6 +8,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -28,14 +29,14 @@ func isHostile(world w.World, e ecs.Entity) bool {
 }
 
 // snapshotWorld は全タイルの SpriteKey とソート済みの敵座標を集める。
-func snapshotWorld(world w.World) (map[gc.GridElement]string, []consts.Coord[consts.Tile]) {
+func snapshotWorld(world w.World) (map[gc.GridElement]string, []plane.Coord[consts.Tile]) {
 	tiles := map[gc.GridElement]string{}
 	tq := ecs.NewFilter3[gc.GridElement, gc.SpriteRender, gc.Tile](world.ECS).Query()
 	for tq.Next() {
 		e := tq.Entity()
 		tiles[*world.Components.GridElement.Get(e)] = world.Components.SpriteRender.Get(e).SpriteKey
 	}
-	var enemies []consts.Coord[consts.Tile]
+	var enemies []plane.Coord[consts.Tile]
 	nq := ecs.NewFilter2[gc.GridElement, gc.Name](world.ECS).Query()
 	for nq.Next() {
 		e := nq.Entity()
@@ -76,7 +77,7 @@ func TestNewChunkGen_市街地の断片は生成順に依存しない(t *testing
 	const window = 16 // 区域の枠1つぶん
 	const runSeed uint64 = 77
 
-	build := func(reverse bool) (map[gc.GridElement]string, []consts.Coord[consts.Tile], []string) {
+	build := func(reverse bool) (map[gc.GridElement]string, []plane.Coord[consts.Tile], []string) {
 		world := testutil.InitTestWorld(t)
 		gen := overworld.NewChunkGen(world, runSeed, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField)
 		// 区域は Y 方向の枠に並ぶので Y 方向に生成する
@@ -85,7 +86,7 @@ func TestNewChunkGen_市街地の断片は生成順に依存しない(t *testing
 			if reverse {
 				y = window - 1 - i
 			}
-			require.NoError(t, gen(consts.Coord[consts.Chunk]{Y: consts.Chunk(y)}, 0, consts.Tile(y)*chunkH))
+			require.NoError(t, gen(plane.Coord[consts.Chunk]{Y: consts.Chunk(y)}, 0, consts.Tile(y)*chunkH))
 		}
 		tiles, enemies := snapshotWorld(world)
 		return tiles, enemies, snapshotNamed(world)
@@ -108,7 +109,7 @@ func TestNewChunkGen_市街地に敵が湧き帯へ束縛される(t *testing.T)
 	world := testutil.InitTestWorld(t)
 	gen := overworld.NewChunkGen(world, 77, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField)
 	for i := range 32 {
-		require.NoError(t, gen(consts.Coord[consts.Chunk]{Y: consts.Chunk(i)}, 0, consts.Tile(i)*chunkH))
+		require.NoError(t, gen(plane.Coord[consts.Chunk]{Y: consts.Chunk(i)}, 0, consts.Tile(i)*chunkH))
 	}
 
 	found := 0
@@ -136,7 +137,7 @@ func TestNewChunkGen_市街地の建物に見える扉が置かれる(t *testing
 	world := testutil.InitTestWorld(t)
 	gen := overworld.NewChunkGen(world, 77, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField)
 	for i := range 16 {
-		require.NoError(t, gen(consts.Coord[consts.Chunk]{Y: consts.Chunk(i)}, 0, consts.Tile(i)*chunkH))
+		require.NoError(t, gen(plane.Coord[consts.Chunk]{Y: consts.Chunk(i)}, 0, consts.Tile(i)*chunkH))
 	}
 
 	doors := 0

@@ -98,6 +98,7 @@ type EntitySpec struct {
 	LastActivity       *LastActivity
 	GameLog            *GameLog
 	Dungeon            *Dungeon
+	DungeonVisit       *DungeonVisit
 	TurnState          *TurnState
 	SpatialIndex       *SpatialIndex
 	RaidDistanceMap    *RaidDistanceMap
@@ -204,6 +205,7 @@ type Components struct {
 	LastActivity       *ecs.Map[LastActivity]
 	GameLog            *ecs.Map[GameLog]
 	Dungeon            *ecs.Map[Dungeon]
+	DungeonVisit       *ecs.Map[DungeonVisit]
 	TurnState          *ecs.Map[TurnState]
 	SpatialIndex       *ecs.Map[SpatialIndex]
 	RaidDistanceMap    *ecs.Map[RaidDistanceMap]
@@ -310,6 +312,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.LastActivity = ecs.NewMap[LastActivity](world)
 	c.GameLog = ecs.NewMap[GameLog](world)
 	c.Dungeon = ecs.NewMap[Dungeon](world)
+	c.DungeonVisit = ecs.NewMap[DungeonVisit](world)
 	c.TurnState = ecs.NewMap[TurnState](world)
 	c.SpatialIndex = ecs.NewMap[SpatialIndex](world)
 	c.RaidDistanceMap = ecs.NewMap[RaidDistanceMap](world)
@@ -418,6 +421,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.LastActivity, entity, spec.LastActivity)
 	addComp(c.GameLog, entity, spec.GameLog)
 	addComp(c.Dungeon, entity, spec.Dungeon)
+	addComp(c.DungeonVisit, entity, spec.DungeonVisit)
 	addComp(c.TurnState, entity, spec.TurnState)
 	addComp(c.SpatialIndex, entity, spec.SpatialIndex)
 	addComp(c.RaidDistanceMap, entity, spec.RaidDistanceMap)

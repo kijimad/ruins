@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -18,9 +19,9 @@ func TestTranslateAllEntities(t *testing.T) {
 
 	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: consts.Tile(100), TileHeight: consts.Tile(60)}))
 
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 20, Y: 15}, "fireball")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 20, Y: 15}, "fireball")
 	require.NoError(t, err)
 
 	// 西へ5・南へ2 平行移動（帯リベース相当）
@@ -33,17 +34,17 @@ func TestTranslateAllEntities(t *testing.T) {
 	eg := world.Components.GridElement.Get(enemy)
 	assert.Equal(t, consts.Tile(15), eg.X, "敵X も同じ dx で移動する")
 	assert.Equal(t, consts.Tile(17), eg.Y, "敵Y も同じ dy で移動する")
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 15, Y: 17}, world.Components.SoloAI.Get(enemy).Origin, "縄張りの中心も同じだけずれる")
+	assert.Equal(t, plane.Coord[consts.Tile]{X: 15, Y: 17}, world.Components.SoloAI.Get(enemy).Origin, "縄張りの中心も同じだけずれる")
 }
 
 func TestReleaseTerritoriesOutside(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: consts.Tile(100), TileHeight: consts.Tile(60)}))
-	inside, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 20, Y: 40}, "fireball")
+	inside, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 20, Y: 40}, "fireball")
 	require.NoError(t, err)
-	outside, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 20, Y: 50}, "fireball")
+	outside, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 20, Y: 50}, "fireball")
 	require.NoError(t, err)
-	patrol, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 30, Y: 50}, "fireball")
+	patrol, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 30, Y: 50}, "fireball")
 	require.NoError(t, err)
 	world.Components.SoloAI.Get(inside).Movement = rawschema.Territorial
 	world.Components.SoloAI.Get(outside).Movement = rawschema.Territorial
@@ -66,13 +67,13 @@ func TestRemoveEntitiesInYRange(t *testing.T) {
 	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: consts.Tile(100), TileHeight: consts.Tile(60)}))
 
 	// プレイヤーは範囲内 [0,10) に居るが keep で残す
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 3, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 3, Y: 5}, "ash")
 	require.NoError(t, err)
 	// 範囲内の敵 → 削除される
-	inside, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 2, Y: 5}, "fireball")
+	inside, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 2, Y: 5}, "fireball")
 	require.NoError(t, err)
 	// 範囲外の敵 → 残る
-	outside, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 15, Y: 15}, "fireball")
+	outside, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 15, Y: 15}, "fireball")
 	require.NoError(t, err)
 
 	removed := worldstream.RemoveEntitiesInYRange(world, 0, 10, worldstream.KeepPlayer(world))
@@ -87,13 +88,13 @@ func TestRemoveEntitiesInYRange_境界は半開区間(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: consts.Tile(100), TileHeight: consts.Tile(60)}))
-	if _, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 50}, "ash"); err != nil {
+	if _, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 50}, "ash"); err != nil {
 		require.NoError(t, err)
 	}
 
-	atLo, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 0}, "fireball") // lo は含む
+	atLo, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 0}, "fireball") // lo は含む
 	require.NoError(t, err)
-	atHi, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 10}, "fireball") // hi は含まない
+	atHi, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 10}, "fireball") // hi は含まない
 	require.NoError(t, err)
 
 	removed := worldstream.RemoveEntitiesInYRange(world, 0, 10, nil)
@@ -113,7 +114,7 @@ func TestRemoveEntitiesInYRange_所有者の収納在庫も道連れにする(t 
 
 	// 所有者はフィールド上。在庫は GridElement を持たず収納にある
 	owner := world.ECS.NewEntity()
-	world.Components.GridElement.Add(owner, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 2, Y: 5}})
+	world.Components.GridElement.Add(owner, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 5}})
 	stock, err := lifecycle.SpawnStorageItem(world, "wooden_sword", 1, owner)
 	require.NoError(t, err)
 	require.False(t, world.Components.GridElement.Has(stock), "在庫は座標を持たない")
@@ -133,7 +134,7 @@ func TestRemoveEntitiesInYRange_範囲外の所有者の在庫は残す(t *testi
 	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: consts.Tile(100), TileHeight: consts.Tile(60)}))
 
 	owner := world.ECS.NewEntity()
-	world.Components.GridElement.Add(owner, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 50}}) // 範囲外
+	world.Components.GridElement.Add(owner, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 50}}) // 範囲外
 	stock, err := lifecycle.SpawnStorageItem(world, "wooden_sword", 1, owner)
 	require.NoError(t, err)
 

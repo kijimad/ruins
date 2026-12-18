@@ -33,7 +33,7 @@ import (
 type TurnSystem struct{}
 
 // String はシステム名を返す
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys TurnSystem) String() string {
 	return "TurnSystem"
 }
@@ -49,7 +49,7 @@ func (sys TurnSystem) String() string {
 const fastForwardTurnsPerFrame = 3 * consts.Minute
 
 // Update はターン管理を行う
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys *TurnSystem) Update(world w.World) error {
 	turnState := query.GetTurnState(world)
 
@@ -226,44 +226,7 @@ func processTurnEnd(world w.World) error {
 	// 疲労を1ターンにつき1回進める。睡眠中は蓄積せず減る
 	progressTurnFatigue(world)
 
-	return runTurnEndSystems(world)
-}
-
-// runTurnEndSystems はターン終了時に実行するシステム群を呼び出す。
-// DeadCleanupSystem は dungeon 側で毎フレーム走るが、fast-forward は1フレームで複数ターンを回すため、
-// 各ターンで回収できるようここでも回す。
-func runTurnEndSystems(world w.World) error {
-	for _, updater := range []w.Updater{
-		&AutoInteractionSystem{},
-		// 気温が天候を読むので TemperatureSystem より前に天候を進める
-		&WeatherSystem{},
-		// 濡れは天候で決まり体温に効くので、天候の後、体温の前に進める
-		&WetnessSystem{},
-		&TemperatureSystem{},
-		&PerishSystem{},
-		&HealthRegenSystem{},
-		&ConditionSystem{},
-		&CubeControlsSystem{},
-		// 引き先のキューブを車体から導くので、操縦盤とキューブの位置を揃えた後に回す
-		&EnergyUseSystem{},
-		&EnemySpawnerSystem{},
-		&RaidSystem{},
-		&DeadCleanupSystem{},
-		&DebugInvincibleSystem{},
-		&AreaEntrySystem{},
-	} {
-		name := updater.String()
-		if sys, ok := world.Updaters[name]; ok {
-			r := trace.StartRegion(context.Background(), "turnend:"+name)
-			err := sys.Update(world)
-			r.End()
-			if err != nil {
-				return err
-			}
-		}
-	}
-
-	return nil
+	return world.Schedule.Run(world, w.PassTurnEnd)
 }
 
 // processPlayerContinuousActivity はプレイヤーの継続アクションを1ステップ処理する。

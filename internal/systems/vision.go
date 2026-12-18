@@ -7,17 +7,17 @@ import (
 	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/geometry"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
 
-// VisionSystem はタイルごとの視界を計算するUpdaterシステム。
+// VisionSystem はタイルごとの視界を計算するシステム。
 // 計算結果の光源情報は VisionState シングルトンに書き込み、描画側はそこから参照する。
 type VisionSystem struct {
 	// プレイヤー位置キャッシュ（タイル移動ごとに更新）
-	lastPlayer    consts.Coord[consts.WorldPixel]
+	lastPlayer    plane.Coord[consts.WorldPixel]
 	isInitialized bool
 }
 
@@ -27,13 +27,13 @@ func NewVisionSystem() *VisionSystem {
 }
 
 // String はシステム名を返す
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys VisionSystem) String() string {
 	return "VisionSystem"
 }
 
 // Update は視界計算を行う
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys *VisionSystem) Update(world w.World) error {
 	// プレイヤー位置を取得
 	var playerGridElement *gc.GridElement
@@ -62,8 +62,8 @@ func (sys *VisionSystem) Update(world w.World) error {
 	// 移動ごとの視界更新判定（移動ごとに更新）
 	const updateThreshold = int(consts.TileSize)
 	needsUpdate := !sys.isInitialized ||
-		geometry.Abs(int(playerPos.X-sys.lastPlayer.X)) >= updateThreshold ||
-		geometry.Abs(int(playerPos.Y-sys.lastPlayer.Y)) >= updateThreshold
+		plane.Abs(int(playerPos.X-sys.lastPlayer.X)) >= updateThreshold ||
+		plane.Abs(int(playerPos.Y-sys.lastPlayer.Y)) >= updateThreshold
 
 	// 外部から要求された視界更新を消費する
 	if vs.ConsumePendingUpdate() {
@@ -78,7 +78,7 @@ func (sys *VisionSystem) Update(world w.World) error {
 	blockViewIndex := buildBlockViewIndex(world)
 
 	visionRadius := consts.WorldPixel(visionRadiusTiles(world)) * consts.TileSize
-	visibilityData := calculateTileVisibilityWithDistance(playerPos, visionRadius, blockViewIndex)
+	blocks := blocksIn(blockViewIndex)
 
 	// 光源情報を更新前にクリアする
 	vs.LightSourceCache = make(map[gc.GridElement]gc.LightInfo)
@@ -99,43 +99,36 @@ func (sys *VisionSystem) Update(world w.World) error {
 	}
 	lights := collectLitLights(world)
 	visibleTiles := make(map[gc.GridElement]bool)
-	for _, tileData := range visibilityData {
-		if !tileData.Visible {
-			continue
+	fieldOfView(playerPos, visionRadius, blocks, func(c plane.Coord[consts.Tile], visible bool) {
+		if !visible {
+			return
 		}
-		gridElement := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(tileData.Col), Y: consts.Tile(tileData.Row)}}
+		gridElement := gc.GridElement{Coord: c}
 		if !isInMapBounds(gridElement, field.Level) {
-			continue
+			return
 		}
 
 		tileAmbient := ambient
 		if p, ok := daylightPercents[gridElement]; ok {
 			tileAmbient = shelteredAmbient(ambient, p)
 		}
-		info := calculateLightSourceDarkness(lights, consts.Coord[int]{X: tileData.Col, Y: tileData.Row}, blockViewIndex, tileAmbient, ambientColor)
+		info := calculateLightSourceDarkness(lights, c, blocks, tileAmbient, ambientColor)
 		// 明るさが閾値未満なら見えない。視界を光の届く範囲へ寄せる。
 		// 見えないタイルは記憶側へ回るので、暗所の敵やアイテムは自然に隠れる。
 		// 足元の1マスは手探りで分かるので暗くても見える
 		if 1.0-info.Darkness < visibilityThreshold && gridElement != *playerGridElement {
-			continue
+			return
 		}
 		vs.LightSourceCache[gridElement] = info
 		field.ExploredTiles[gridElement] = true
 		visibleTiles[gridElement] = true
-	}
+	})
 	vs.VisibleTiles = visibleTiles
 
 	sys.lastPlayer = playerPos
 	sys.isInitialized = true
 
 	return nil
-}
-
-// TileVisibility はレイキャストによるタイルの可視性判定結果を表す
-type TileVisibility struct {
-	Row     int
-	Col     int
-	Visible bool
 }
 
 type (
@@ -223,110 +216,29 @@ func isInMapBounds(grid gc.GridElement, level gc.Level) bool {
 	return grid.X >= 0 && grid.X < level.TileWidth && grid.Y >= 0 && grid.Y < level.TileHeight
 }
 
-// calculateTileVisibilityWithDistance はレイキャストでタイルごとの可視性と距離を計算する。
-// 結果はキーで引かず順に走査するだけなので、マップでなくスライスで返す。座標は各要素の
-// Row・Col が持つ。タイルごとの文字列キー生成を避け、視界内タイル数ぶんの alloc を無くす。
-func calculateTileVisibilityWithDistance(playerPos consts.Coord[consts.WorldPixel], radius consts.WorldPixel, blockIndex map[gc.GridElement]bool) []TileVisibility {
-	// プレイヤーの位置からタイル座標を計算
-	playerTileX := int(playerPos.X) / int(consts.TileSize)
-	playerTileY := int(playerPos.Y) / int(consts.TileSize)
-
-	// 視界範囲を分割して段階的処理（視界範囲最適化）
-	maxTileDistance := int(radius)/int(consts.TileSize) + 2
-
-	// 走査する正方形のタイル数を上限に事前確保し、追加時の再確保を避ける
-	side := 2*maxTileDistance + 1
-	visibility := make([]TileVisibility, 0, side*side)
-
-	// タイルベース視界判定（Dark Days Ahead風）
-
-	for dx := -maxTileDistance; dx <= maxTileDistance; dx++ {
-		for dy := -maxTileDistance; dy <= maxTileDistance; dy++ {
-			tileX := playerTileX + dx
-			tileY := playerTileY + dy
-
-			// タイルの中心座標を計算
-			tileCenter := consts.TileCenterToWorld(consts.Coord[consts.Tile]{X: consts.Tile(tileX), Y: consts.Tile(tileY)})
-
-			// プレイヤーからタイル中心への距離をチェック（平方根計算の最適化）
-			dxF := float64(tileCenter.X - playerPos.X)
-			dyF := float64(tileCenter.Y - playerPos.Y)
-			distanceSquared := dxF*dxF + dyF*dyF
-			radiusSquared := float64(radius) * float64(radius)
-
-			// 視界範囲内のタイルのみ処理
-			if distanceSquared <= radiusSquared {
-				visible := isTileVisibleByRaycast(playerPos, tileCenter, blockIndex)
-
-				visibility = append(visibility, TileVisibility{
-					Row:     tileY,
-					Col:     tileX,
-					Visible: visible,
-				})
-			}
-			// 視界外のタイルは処理しない（最適化）
-		}
+// fieldOfView は playerPos から radius の円の中のマスを調べ、見えるかを visit に渡す。
+// 円はタイルの中心とプレイヤーのピクセル位置の距離で測る
+func fieldOfView(playerPos plane.Coord[consts.WorldPixel], radius consts.WorldPixel, blocks func(plane.Coord[consts.Tile]) bool, visit func(c plane.Coord[consts.Tile], visible bool)) {
+	origin := plane.Coord[consts.Tile]{
+		X: consts.Tile(int(playerPos.X) / int(consts.TileSize)),
+		Y: consts.Tile(int(playerPos.Y) / int(consts.TileSize)),
 	}
-
-	return visibility
+	// 円に掛かるマスを取りこぼさないよう、四角は半径より2マス広く取る
+	reach := consts.Tile(int(radius)/int(consts.TileSize) + 2)
+	radiusSquared := float64(radius) * float64(radius)
+	within := func(c plane.Coord[consts.Tile]) bool {
+		center := consts.TileCenterToWorld(c)
+		dx := float64(center.X - playerPos.X)
+		dy := float64(center.Y - playerPos.Y)
+		return dx*dx+dy*dy <= radiusSquared
+	}
+	plane.FieldOfView(origin, reach, within, blocks, visit)
 }
 
-// isTileVisibleByRaycast はタイルベース視界判定
-func isTileVisibleByRaycast(player, target consts.Coord[consts.WorldPixel], blockIndex map[gc.GridElement]bool) bool {
-	// タイル座標に変換
-	playerTileX := int(player.X / consts.TileSize)
-	playerTileY := int(player.Y / consts.TileSize)
-	targetTileX := int(target.X / consts.TileSize)
-	targetTileY := int(target.Y / consts.TileSize)
-
-	// 同じタイルまたは隣接タイルは常に見える
-	if geometry.Abs(targetTileX-playerTileX) <= 1 && geometry.Abs(targetTileY-playerTileY) <= 1 {
-		return true
-	}
-
-	// ブレゼンハムのライン描画アルゴリズムでタイルベースの視線判定
-	return bresenhamLineOfSight(playerTileX, playerTileY, targetTileX, targetTileY, blockIndex)
-}
-
-// bresenhamLineOfSight はブレゼンハムアルゴリズムを使用したタイルベース視線判定。起点と終点のタイルは遮らない
-func bresenhamLineOfSight(x0, y0, x1, y1 int, blockIndex map[gc.GridElement]bool) bool {
-	dx := geometry.Abs(x1 - x0)
-	dy := geometry.Abs(y1 - y0)
-
-	var sx, sy int
-	if x0 < x1 {
-		sx = 1
-	} else {
-		sx = -1
-	}
-	if y0 < y1 {
-		sy = 1
-	} else {
-		sy = -1
-	}
-
-	err := dx - dy
-	x, y := x0, y0
-
-	for {
-		// ターゲットに到達したら見える
-		if x == x1 && y == y1 {
-			return true
-		}
-
-		if (x != x0 || y != y0) && blockIndex[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}}] {
-			return false
-		}
-
-		e2 := 2 * err
-		if e2 > -dy {
-			err -= dy
-			x += sx
-		}
-		if e2 < dx {
-			err += dx
-			y += sy
-		}
+// blocksIn は index に載ったマスを遮るマスとして答える
+func blocksIn(index map[gc.GridElement]bool) func(plane.Coord[consts.Tile]) bool {
+	return func(c plane.Coord[consts.Tile]) bool {
+		return index[gc.GridElement{Coord: c}]
 	}
 }
 
@@ -444,7 +356,7 @@ func collectLitLights(world w.World) []litLight {
 
 // calculateLightSourceDarkness はタイルの明るさを光源の加算合成で求め、暗さ=1-明るさで返す。
 // 環境光を基底に、各光源を減衰と suppress で絞って足し込む。壁で視線が遮られた光源は寄与しない。
-func calculateLightSourceDarkness(lights []litLight, tile consts.Coord[int], blockIndex map[gc.GridElement]bool, ambient float64, ambientColor [3]float64) gc.LightInfo {
+func calculateLightSourceDarkness(lights []litLight, tile plane.Coord[consts.Tile], blocks func(plane.Coord[consts.Tile]) bool, ambient float64, ambientColor [3]float64) gc.LightInfo {
 	acc := ambientLight(ambient, ambientColor)
 
 	// 環境光で光源の寄与を絞る係数。lightFadeLow 以下で満額、lightFadeHigh 以上で 0。明るさと色の両方にかける
@@ -452,12 +364,12 @@ func calculateLightSourceDarkness(lights []litLight, tile consts.Coord[int], blo
 
 	for i := range lights {
 		lightSource, lightGrid := &lights[i].light, lights[i].pos
-		distance := geometry.Distance(float64(tile.X), float64(tile.Y), float64(lightGrid.X), float64(lightGrid.Y))
+		distance := plane.Distance(float64(tile.X), float64(tile.Y), float64(lightGrid.X), float64(lightGrid.Y))
 		if distance > float64(lightSource.Radius) {
 			continue
 		}
 		// 光源からタイルへの視線が壁で遮られているなら光は届かない。壁の裏へ漏らさない。
-		if !bresenhamLineOfSight(int(lightGrid.X), int(lightGrid.Y), tile.X, tile.Y, blockIndex) {
+		if !plane.LineOfSight(lightGrid.Coord, tile, blocks) {
 			continue
 		}
 

@@ -8,6 +8,8 @@ import (
 	"slices"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -23,7 +25,7 @@ var errRoomFacilityNotNorthWater = errors.New("room facility lot faces water on 
 // buildingLot は区域の中の建物の区画。区域の中の座標 anchor から w×h チャンク広がり、施設を1つ建てる
 type buildingLot struct {
 	facility string
-	anchor   consts.Coord[consts.Chunk]
+	anchor   plane.Coord[consts.Chunk]
 	w, h     consts.Chunk
 	interior rawschema.FacilityInterior
 	seed     uint64
@@ -43,10 +45,10 @@ func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow const
 	for i := range rows {
 		facilities[rows[i].Id] = &rows[i]
 	}
-	taken := map[consts.Coord[consts.Chunk]]bool{}
+	taken := map[plane.Coord[consts.Chunk]]bool{}
 	builds := r.buildSet()
 	free := func(x, y consts.Chunk, z rawschema.ZoneId) bool {
-		c := consts.Coord[consts.Chunk]{X: x, Y: y}
+		c := plane.Coord[consts.Chunk]{X: x, Y: y}
 		return x < r.w && y < r.h && !taken[c] && builds[c] && r.zoneAt(c) == z
 	}
 	fits := func(x, y, w, h consts.Chunk, z rawschema.ZoneId) bool {
@@ -61,17 +63,17 @@ func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow const
 	}
 
 	var lots []buildingLot
-	place := func(f rawschema.Facility, anchor consts.Coord[consts.Chunk], w, h consts.Chunk) {
+	place := func(f rawschema.Facility, anchor plane.Coord[consts.Chunk], w, h consts.Chunk) {
 		interior := rawschema.FacilityInteriorRooms
 		if f.Interior != nil {
 			interior = *f.Interior
 		}
 		for dy := range h {
 			for dx := range w {
-				taken[anchor.Add(consts.Coord[consts.Chunk]{X: dx, Y: dy})] = true
+				taken[anchor.Add(plane.Coord[consts.Chunk]{X: dx, Y: dy})] = true
 			}
 		}
-		lot := buildingLot{facility: f.Id, anchor: anchor, w: w, h: h, interior: interior, seed: consts.Mix2D(r.seed, anchor.X, anchor.Y)}
+		lot := buildingLot{facility: f.Id, anchor: anchor, w: w, h: h, interior: interior, seed: random.Mix2D(r.seed, anchor.X, anchor.Y)}
 		if d, ok := r.waterSide(raws, spawnRow, anchor.Add(lot.entrance())); ok {
 			lot.facesWater, lot.turns = true, quarterTurnsToward(d)
 		}
@@ -84,14 +86,14 @@ func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow const
 	}
 	for y := range r.h {
 		for x := range r.w {
-			l := consts.Coord[consts.Chunk]{X: x, Y: y}
+			l := plane.Coord[consts.Chunk]{X: x, Y: y}
 			if taken[l] || !builds[l] {
 				continue
 			}
 			z := r.zoneAt(l)
 			// 施設抽選は建物幾何と別の乱数ストリームにして、片方を変えても他方が動かないようにする。
 			// ストリーム識別子 0x1 は施設抽選、0x2 は建物幾何と敵配置。renderUrbanChunk と揃える
-			frng := rand.New(rand.NewPCG(consts.Mix2D(r.seed, x, y), 0x1))
+			frng := rand.New(rand.NewPCG(random.Mix2D(r.seed, x, y), 0x1))
 			id := rollFacilityInZone(frng, cat, z, r.span(), danger, r.landmark())
 			row, ok := facilities[id]
 			if !ok {
@@ -100,7 +102,7 @@ func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow const
 			}
 			f := *row
 			fps := facilityFootprints(f)
-			i, _ := consts.Pick(frng, fps, func(fp rawschema.FacilityFootprint) float64 { return float64(fp.Weight) })
+			i, _ := random.Pick(frng, fps, func(fp rawschema.FacilityFootprint) float64 { return float64(fp.Weight) })
 			w, h := consts.Chunk(fps[i].W), consts.Chunk(fps[i].H)
 			for !fits(x, y, w, h, z) {
 				if w >= h && w > 1 {
@@ -117,12 +119,12 @@ func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow const
 
 // landmarkLot は区域の主の施設 f を、施設が建つ地区の真ん中へ置く区画を返す。大きさは候補のうち一番大きい面積から順に、候補が無ければ 1×1 で、
 // 地区に収まるものを選ぶ。真ん中に建てられなければ、同じ順の大きさで真ん中に一番近い建てられる区画に置き、同じ近さなら北の、次に西の区画を選ぶ。区域の作りがその地区を割り振らないか、どの大きさの候補も入らなければ置かない
-func landmarkLot(r districtSite, f rawschema.Facility, fits func(x, y, w, h consts.Chunk, z rawschema.ZoneId) bool) (consts.Coord[consts.Chunk], consts.Chunk, consts.Chunk, bool) {
+func landmarkLot(r districtSite, f rawschema.Facility, fits func(x, y, w, h consts.Chunk, z rawschema.ZoneId) bool) (plane.Coord[consts.Chunk], consts.Chunk, consts.Chunk, bool) {
 	for _, fz := range f.Zones {
-		var cells []consts.Coord[consts.Chunk]
+		var cells []plane.Coord[consts.Chunk]
 		for y := range r.h {
 			for x := range r.w {
-				if c := (consts.Coord[consts.Chunk]{X: x, Y: y}); r.zoneAt(c) == fz.Zone {
+				if c := (plane.Coord[consts.Chunk]{X: x, Y: y}); r.zoneAt(c) == fz.Zone {
 					cells = append(cells, c)
 				}
 			}
@@ -132,8 +134,8 @@ func landmarkLot(r districtSite, f rawschema.Facility, fits func(x, y, w, h cons
 		}
 		minC, maxC := cells[0], cells[0]
 		for _, c := range cells {
-			minC = consts.Coord[consts.Chunk]{X: min(minC.X, c.X), Y: min(minC.Y, c.Y)}
-			maxC = consts.Coord[consts.Chunk]{X: max(maxC.X, c.X), Y: max(maxC.Y, c.Y)}
+			minC = plane.Coord[consts.Chunk]{X: min(minC.X, c.X), Y: min(minC.Y, c.Y)}
+			maxC = plane.Coord[consts.Chunk]{X: max(maxC.X, c.X), Y: max(maxC.Y, c.Y)}
 		}
 		fps := slices.Clone(facilityFootprints(f))
 		slices.SortStableFunc(fps, func(a, b rawschema.FacilityFootprint) int { return b.W*b.H - a.W*a.H })
@@ -142,12 +144,12 @@ func landmarkLot(r districtSite, f rawschema.Facility, fits func(x, y, w, h cons
 			x := minC.X + (maxC.X-minC.X+1-w)/2
 			y := minC.Y + (maxC.Y-minC.Y+1-h)/2
 			if x >= 0 && y >= 0 && fits(x, y, w, h, fz.Zone) {
-				return consts.Coord[consts.Chunk]{X: x, Y: y}, w, h, true
+				return plane.Coord[consts.Chunk]{X: x, Y: y}, w, h, true
 			}
 		}
 		for _, fp := range fps {
 			w, h := consts.Chunk(fp.W), consts.Chunk(fp.H)
-			best, bestDist := consts.Coord[consts.Chunk]{}, -1
+			best, bestDist := plane.Coord[consts.Chunk]{}, -1
 			for _, c := range cells {
 				dx, dy := int(2*c.X+w-1-minC.X-maxC.X), int(2*c.Y+h-1-minC.Y-maxC.Y)
 				if d := dx*dx + dy*dy; fits(c.X, c.Y, w, h, fz.Zone) && (bestDist < 0 || d < bestDist) {
@@ -159,21 +161,21 @@ func landmarkLot(r districtSite, f rawschema.Facility, fits func(x, y, w, h cons
 			}
 		}
 	}
-	return consts.Coord[consts.Chunk]{}, 0, 0, false
+	return plane.Coord[consts.Chunk]{}, 0, 0, false
 }
 
 // builds は区域の中の座標 l に施設を建てるかを返す
-func (r districtSite) builds(l consts.Coord[consts.Chunk]) bool {
+func (r districtSite) builds(l plane.Coord[consts.Chunk]) bool {
 	return r.buildSet()[l]
 }
 
 // buildSet は区域の中で施設を建てる座標の集合を返す。施設の数を絞った層で選ばれなかったチャンクは自然の地面にする。
-func (r districtSite) buildSet() map[consts.Coord[consts.Chunk]]bool {
-	set := map[consts.Coord[consts.Chunk]]bool{}
-	chosen := map[int][]consts.Coord[consts.Chunk]{}
+func (r districtSite) buildSet() map[plane.Coord[consts.Chunk]]bool {
+	set := map[plane.Coord[consts.Chunk]]bool{}
+	chosen := map[int][]plane.Coord[consts.Chunk]{}
 	for y := range r.h {
 		for x := range r.w {
-			l := consts.Coord[consts.Chunk]{X: x, Y: y}
+			l := plane.Coord[consts.Chunk]{X: x, Y: y}
 			i := r.layerAt(l)
 			lots := r.kind.Layers[i].Lots
 			if lots == nil {
@@ -192,30 +194,30 @@ func (r districtSite) buildSet() map[consts.Coord[consts.Chunk]]bool {
 }
 
 // lotChunks は層 i のチャンクのうち、施設を建てる n チャンクを返す。道の来る南の辺の中央に近い順に選び、同じ近さなら区域の seed で並べる
-func (r districtSite) lotChunks(i, n int) []consts.Coord[consts.Chunk] {
-	var cs []consts.Coord[consts.Chunk]
+func (r districtSite) lotChunks(i, n int) []plane.Coord[consts.Chunk] {
+	var cs []plane.Coord[consts.Chunk]
 	for y := range r.h {
 		for x := range r.w {
-			if l := (consts.Coord[consts.Chunk]{X: x, Y: y}); r.layerAt(l) == i {
+			if l := (plane.Coord[consts.Chunk]{X: x, Y: y}); r.layerAt(l) == i {
 				cs = append(cs, l)
 			}
 		}
 	}
-	gate := consts.Coord[consts.Chunk]{X: r.w / 2, Y: r.h - 1}
-	dist := func(l consts.Coord[consts.Chunk]) consts.Chunk {
+	gate := plane.Coord[consts.Chunk]{X: r.w / 2, Y: r.h - 1}
+	dist := func(l plane.Coord[consts.Chunk]) consts.Chunk {
 		return max(l.X-gate.X, gate.X-l.X) + gate.Y - l.Y
 	}
-	slices.SortFunc(cs, func(a, b consts.Coord[consts.Chunk]) int {
+	slices.SortFunc(cs, func(a, b plane.Coord[consts.Chunk]) int {
 		if d := dist(a) - dist(b); d != 0 {
 			return int(d)
 		}
-		return cmp.Compare(consts.Mix2D(r.seed, a.X, a.Y), consts.Mix2D(r.seed, b.X, b.Y))
+		return cmp.Compare(random.Mix2D(r.seed, a.X, a.Y), random.Mix2D(r.seed, b.X, b.Y))
 	})
 	return cs[:min(n, len(cs))]
 }
 
 // lotAt は builds が真の座標 l を含む区画を返す
-func lotAt(lots []buildingLot, l consts.Coord[consts.Chunk]) buildingLot {
+func lotAt(lots []buildingLot, l plane.Coord[consts.Chunk]) buildingLot {
 	for _, b := range lots {
 		if l.X >= b.anchor.X && l.X < b.anchor.X+b.w && l.Y >= b.anchor.Y && l.Y < b.anchor.Y+b.h {
 			return b
@@ -225,18 +227,18 @@ func lotAt(lots []buildingLot, l consts.Coord[consts.Chunk]) buildingLot {
 }
 
 // entrance は区画の中で入口の扉を開けるチャンクを返す。北の辺の真ん中の列
-func (b buildingLot) entrance() consts.Coord[consts.Chunk] {
-	return consts.Coord[consts.Chunk]{X: b.w / 2}
+func (b buildingLot) entrance() plane.Coord[consts.Chunk] {
+	return plane.Coord[consts.Chunk]{X: b.w / 2}
 }
 
 // roomEdges は区画の中の座標 l のチャンクの、北・東・南・西の辺の種類を返す。区画の外へ向く辺は壁で、
 // 北の辺の真ん中の列にだけ入口の扉を開ける。区画の内側の辺は、hall なら吹き抜け、rooms なら迷路の扉か壁
-func (b buildingLot) roomEdges(l consts.Coord[consts.Chunk]) [4]maptemplate.EdgeKind {
-	var doors map[[2]consts.Coord[consts.Chunk]]bool
+func (b buildingLot) roomEdges(l plane.Coord[consts.Chunk]) [4]maptemplate.EdgeKind {
+	var doors map[[2]plane.Coord[consts.Chunk]]bool
 	if b.interior == rawschema.FacilityInteriorRooms {
 		doors = b.mazeDoors()
 	}
-	edge := func(d consts.Coord[consts.Chunk]) maptemplate.EdgeKind {
+	edge := func(d plane.Coord[consts.Chunk]) maptemplate.EdgeKind {
 		n := l.Add(d)
 		if n.X < 0 || n.Y < 0 || n.X >= b.w || n.Y >= b.h {
 			return maptemplate.EdgeWall
@@ -250,10 +252,10 @@ func (b buildingLot) roomEdges(l consts.Coord[consts.Chunk]) [4]maptemplate.Edge
 		return maptemplate.EdgeWall
 	}
 	edges := [4]maptemplate.EdgeKind{
-		edge(consts.Coord[consts.Chunk]{Y: -1}),
-		edge(consts.Coord[consts.Chunk]{X: 1}),
-		edge(consts.Coord[consts.Chunk]{Y: 1}),
-		edge(consts.Coord[consts.Chunk]{X: -1}),
+		edge(plane.Coord[consts.Chunk]{Y: -1}),
+		edge(plane.Coord[consts.Chunk]{X: 1}),
+		edge(plane.Coord[consts.Chunk]{Y: 1}),
+		edge(plane.Coord[consts.Chunk]{X: -1}),
 	}
 	if l == b.entrance() {
 		edges[0] = maptemplate.EdgeDoor
@@ -263,14 +265,14 @@ func (b buildingLot) roomEdges(l consts.Coord[consts.Chunk]) [4]maptemplate.Edge
 
 // mazeDoors は区画の中のチャンクを節にした全域木の辺を返す。入口のチャンクから、区画の seed で順を混ぜた
 // 深さ優先でたどる。どの部屋にも入口から扉を通って入れる
-func (b buildingLot) mazeDoors() map[[2]consts.Coord[consts.Chunk]]bool {
+func (b buildingLot) mazeDoors() map[[2]plane.Coord[consts.Chunk]]bool {
 	rng := rand.New(rand.NewPCG(b.seed, 0x6))
-	doors := map[[2]consts.Coord[consts.Chunk]]bool{}
-	seen := map[consts.Coord[consts.Chunk]]bool{}
-	var visit func(c consts.Coord[consts.Chunk])
-	visit = func(c consts.Coord[consts.Chunk]) {
+	doors := map[[2]plane.Coord[consts.Chunk]]bool{}
+	seen := map[plane.Coord[consts.Chunk]]bool{}
+	var visit func(c plane.Coord[consts.Chunk])
+	visit = func(c plane.Coord[consts.Chunk]) {
 		seen[c] = true
-		dirs := []consts.Coord[consts.Chunk]{{Y: -1}, {X: 1}, {Y: 1}, {X: -1}}
+		dirs := []plane.Coord[consts.Chunk]{{Y: -1}, {X: 1}, {Y: 1}, {X: -1}}
 		rng.Shuffle(len(dirs), func(i, j int) { dirs[i], dirs[j] = dirs[j], dirs[i] })
 		for _, d := range dirs {
 			n := c.Add(d)
@@ -281,23 +283,23 @@ func (b buildingLot) mazeDoors() map[[2]consts.Coord[consts.Chunk]]bool {
 			visit(n)
 		}
 	}
-	visit(consts.Coord[consts.Chunk]{X: b.w / 2})
+	visit(plane.Coord[consts.Chunk]{X: b.w / 2})
 	return doors
 }
 
 // edgeKey は隣り合う2チャンクの辺を、向きに依らない鍵にする
-func edgeKey(a, b consts.Coord[consts.Chunk]) [2]consts.Coord[consts.Chunk] {
+func edgeKey(a, b plane.Coord[consts.Chunk]) [2]plane.Coord[consts.Chunk] {
 	if a.Y < b.Y || a.Y == b.Y && a.X < b.X {
-		return [2]consts.Coord[consts.Chunk]{a, b}
+		return [2]plane.Coord[consts.Chunk]{a, b}
 	}
-	return [2]consts.Coord[consts.Chunk]{b, a}
+	return [2]plane.Coord[consts.Chunk]{b, a}
 }
 
 // roomChunkCells は区画 b の中の座標 l のチャンクの部屋の絵を引き、北と西の帯と合わせてチャンク全体のマスを組む。
 // 帯は区画の外周なら街路、内側なら隣の部屋との繋ぎにする。isTall は高さのある地形かを返す
-func roomChunkCells(loader *maptemplate.TemplateLoader, b buildingLot, l consts.Coord[consts.Chunk], chunkW, chunkH consts.Tile, streets streetTiles, bands chunkStreetBands, isTall func(terrain string) bool) ([][]maptemplate.MapCell, error) {
+func roomChunkCells(loader *maptemplate.TemplateLoader, b buildingLot, l plane.Coord[consts.Chunk], chunkW, chunkH consts.Tile, streets streetTiles, bands chunkStreetBands, isTall func(terrain string) bool) ([][]maptemplate.MapCell, error) {
 	edges := b.roomEdges(l)
-	_, room, err := loader.FacilityRoom(b.facility, edges, consts.Mix2D(b.seed, l.X, l.Y))
+	_, room, err := loader.FacilityRoom(b.facility, edges, random.Mix2D(b.seed, l.X, l.Y))
 	if err != nil {
 		return nil, err
 	}
@@ -356,7 +358,7 @@ func roomWall(room [][]maptemplate.MapCell, isTall func(terrain string) bool) st
 // 帯の交わる角でつながって扉の通路から入れる。
 // 吹き抜けの広間の帯は床にする。
 // 帯の壁は部屋の壁の地形 wallTerrain で描く
-func drawRoomStrips(cells, room [][]maptemplate.MapCell, b buildingLot, l consts.Coord[consts.Chunk], edges [4]maptemplate.EdgeKind, wallTerrain string) {
+func drawRoomStrips(cells, room [][]maptemplate.MapCell, b buildingLot, l plane.Coord[consts.Chunk], edges [4]maptemplate.EdgeKind, wallTerrain string) {
 	s := int(urbanStreetW)
 	h, w := len(cells), len(cells[0])
 	wall := maptemplate.MapCell{Terrain: wallTerrain}

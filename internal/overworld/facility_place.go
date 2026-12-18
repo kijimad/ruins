@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -14,12 +15,12 @@ import (
 )
 
 // FacilitySize は施設 fac の絵の幅と高さを返す
-func FacilitySize(fac string, seed uint64) (consts.Coord[consts.Tile], error) {
+func FacilitySize(fac string, seed uint64) (plane.Coord[consts.Tile], error) {
 	cells, err := facilityCells(fac, seed)
 	if err != nil {
-		return consts.Coord[consts.Tile]{}, err
+		return plane.Coord[consts.Tile]{}, err
 	}
-	return consts.Coord[consts.Tile]{X: consts.Tile(len(cells[0])), Y: consts.Tile(len(cells))}, nil
+	return plane.Coord[consts.Tile]{X: consts.Tile(len(cells[0])), Y: consts.Tile(len(cells))}, nil
 }
 
 // IsWastelandChunk は帯ローカルのチャンク (col, row) が荒れ地かを返す
@@ -28,7 +29,7 @@ func IsWastelandChunk(world w.World, col, row consts.Chunk) bool {
 	if sb == nil {
 		return false
 	}
-	c := consts.Coord[consts.Chunk]{X: col, Y: row - sb.NorthIndex}
+	c := plane.Coord[consts.Chunk]{X: col, Y: row - sb.NorthIndex}
 	return chunkTypeAt(world.Resources.RawMaster, sb.RunSeed, c, sb.Cols, spawnRowOf(world)) == chunkWasteland
 }
 
@@ -40,7 +41,7 @@ func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger const
 		return err
 	}
 	width, height := consts.Tile(len(cells[0])), consts.Tile(len(cells))
-	inRect := func(c consts.Coord[consts.Tile]) bool {
+	inRect := func(c plane.Coord[consts.Tile]) bool {
 		return c.X >= ox && c.X < ox+width && c.Y >= oy && c.Y < oy+height
 	}
 	if query.CubeBodyOverlapsRect(world, ox, oy, width, height) {
@@ -72,7 +73,7 @@ func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger const
 	if _, _, err := spawnFacility(world, g, cells, 0, 0, fac, danger, seed); err != nil {
 		return err
 	}
-	RecalcAutotileInRect(world, consts.Coord[consts.Tile]{X: ox - 1, Y: oy - 1}, consts.Coord[consts.Tile]{X: ox + width + 1, Y: oy + height + 1})
+	RecalcAutotileInRect(world, plane.Coord[consts.Tile]{X: ox - 1, Y: oy - 1}, plane.Coord[consts.Tile]{X: ox + width + 1, Y: oy + height + 1})
 	stage.Bind(world, gc.NewOverworldStage())
 	query.InvalidateSpatialIndex(world)
 	query.InvalidateRaidDistanceMap(world)
@@ -90,7 +91,7 @@ func keepGroundTiles(world w.World, tiles map[gc.GridElement]ecs.Entity, cells [
 			if cell.Terrain != maptemplate.GroundTerrain {
 				continue
 			}
-			e, ok := tiles[gc.GridElement{Coord: consts.Coord[consts.Tile]{X: ox + consts.Tile(x), Y: oy + consts.Tile(y)}}]
+			e, ok := tiles[gc.GridElement{Coord: plane.Coord[consts.Tile]{X: ox + consts.Tile(x), Y: oy + consts.Tile(y)}}]
 			if ok && world.ECS.Alive(e) && world.Components.RawID.Has(e) {
 				out[y][x].Terrain = world.Components.RawID.Get(e).ID
 			}

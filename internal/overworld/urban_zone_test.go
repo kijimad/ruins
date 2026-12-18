@@ -8,6 +8,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -20,22 +21,22 @@ import (
 func TestInCore_大きい区域ほど中心が広い(t *testing.T) {
 	t.Parallel()
 
-	downtowns := func(w, h consts.Chunk) []consts.Coord[consts.Chunk] {
-		var out []consts.Coord[consts.Chunk]
+	downtowns := func(w, h consts.Chunk) []plane.Coord[consts.Chunk] {
+		var out []plane.Coord[consts.Chunk]
 		for ly := range h {
 			for lx := range w {
 				if inCore(lx, ly, w, h) {
-					out = append(out, consts.Coord[consts.Chunk]{X: lx, Y: ly})
+					out = append(out, plane.Coord[consts.Chunk]{X: lx, Y: ly})
 				}
 			}
 		}
 		return out
 	}
 	assert.Empty(t, downtowns(2, 2))
-	assert.Equal(t, []consts.Coord[consts.Chunk]{{X: 1, Y: 1}}, downtowns(3, 3))
+	assert.Equal(t, []plane.Coord[consts.Chunk]{{X: 1, Y: 1}}, downtowns(3, 3))
 	assert.Empty(t, downtowns(4, 3), "中心の列が無い")
-	assert.Equal(t, []consts.Coord[consts.Chunk]{{X: 1, Y: 1}, {X: 2, Y: 1}, {X: 1, Y: 2}, {X: 2, Y: 2}}, downtowns(4, 4))
-	assert.Equal(t, []consts.Coord[consts.Chunk]{
+	assert.Equal(t, []plane.Coord[consts.Chunk]{{X: 1, Y: 1}, {X: 2, Y: 1}, {X: 1, Y: 2}, {X: 2, Y: 2}}, downtowns(4, 4))
+	assert.Equal(t, []plane.Coord[consts.Chunk]{
 		{X: 1, Y: 1}, {X: 2, Y: 1}, {X: 3, Y: 1},
 		{X: 1, Y: 2}, {X: 2, Y: 2}, {X: 3, Y: 2},
 		{X: 1, Y: 3}, {X: 2, Y: 3}, {X: 3, Y: 3},
@@ -48,7 +49,7 @@ func TestDistrictSite_zoneAt_層の候補を区域のseedで1つ選ぶ(t *testin
 	town := &rawschema.District{Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers}
 	zones := func(seed uint64) []rawschema.ZoneId {
 		r := districtSite{kind: town, w: 3, h: 3, seed: seed}
-		return []rawschema.ZoneId{r.zoneAt(consts.Coord[consts.Chunk]{X: 0, Y: 0}), r.zoneAt(consts.Coord[consts.Chunk]{X: 1, Y: 1})}
+		return []rawschema.ZoneId{r.zoneAt(plane.Coord[consts.Chunk]{X: 0, Y: 0}), r.zoneAt(plane.Coord[consts.Chunk]{X: 1, Y: 1})}
 	}
 	assert.Equal(t, []rawschema.ZoneId{"residential", "downtown"}, zones(0))
 	assert.Equal(t, []rawschema.ZoneId{"industrial", "downtown"}, zones(1<<zoneChoiceShift))
@@ -119,7 +120,7 @@ func TestLotsOf_施設の深さは起点の行から測った区域の北の端�
 		{Id: "comms", Zones: []rawschema.FacilityZone{{Zone: "residential", Weight: 1000, MinSpan: 1, MinDanger: new(2)}}},
 	}}
 	cat := zoneCatalogFrom(raws)
-	r := districtSite{kind: town, anchor: consts.Coord[consts.Chunk]{X: 0, Y: -2}, w: 2, h: 2, seed: 1}
+	r := districtSite{kind: town, anchor: plane.Coord[consts.Chunk]{X: 0, Y: -2}, w: 2, h: 2, seed: 1}
 	facilities := func(spawnRow consts.Chunk) []string {
 		got := map[string]bool{}
 		for _, l := range lotsOf(raws, cat, r, spawnRow) {
@@ -174,10 +175,10 @@ func TestUrbanZoning_隣接同種率が独立期待を上回る(t *testing.T) {
 	sameAdj, totalAdj := 0, 0
 
 	for s := uint64(1); s <= 120; s++ {
-		grid := map[consts.Coord[consts.Chunk]]string{}
+		grid := map[plane.Coord[consts.Chunk]]string{}
 		for y := range rows {
 			for x := range consts.Chunk(60) {
-				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				if r, ok := districtAt(raws, s, c, rows, farSpawnRow); ok {
 					k := urbanFacilityAt(raws, cat, r, c, 0)
 					grid[c] = k
@@ -188,7 +189,7 @@ func TestUrbanZoning_隣接同種率が独立期待を上回る(t *testing.T) {
 		}
 		// 直交隣接の同種を数える。東と南だけ見て各ペアを一度ずつ数える
 		for c, k := range grid {
-			for _, n := range []consts.Coord[consts.Chunk]{{X: c.X + 1, Y: c.Y}, {X: c.X, Y: c.Y + 1}} {
+			for _, n := range []plane.Coord[consts.Chunk]{{X: c.X + 1, Y: c.Y}, {X: c.X, Y: c.Y + 1}} {
 				if nk, ok := grid[n]; ok {
 					totalAdj++
 					if nk == k {
@@ -246,7 +247,7 @@ func TestDistrictSite_zoneAt_区域が割り振る地区はrawの地区の一覧
 				r := districtSite{kind: d.row, w: consts.Chunk(size.W), h: consts.Chunk(size.H), seed: seed << zoneChoiceShift}
 				for ly := range r.h {
 					for lx := range r.w {
-						got[r.zoneAt(consts.Coord[consts.Chunk]{X: lx, Y: ly})] = true
+						got[r.zoneAt(plane.Coord[consts.Chunk]{X: lx, Y: ly})] = true
 					}
 				}
 			}
@@ -260,7 +261,7 @@ func TestDistrictFence_外周を巡り門の列の南北に門を開ける(t *te
 
 	const w, h consts.Tile = 12, 5
 	r := districtSite{w: 3, h: 2}
-	render := func(l consts.Coord[consts.Chunk]) []string {
+	render := func(l plane.Coord[consts.Chunk]) []string {
 		rows := make([][]byte, h)
 		for y := range rows {
 			rows[y] = []byte("............")
@@ -275,10 +276,10 @@ func TestDistrictFence_外周を巡り門の列の南北に門を開ける(t *te
 		return out
 	}
 	// 街路の幅 urbanStreetW は10。門の列 lx=1 の北の端の行と南の端の行だけ、西の10マスを開ける
-	assert.Equal(t, []string{"ffffffffffff", "f...........", "f...........", "f...........", "f..........."}, render(consts.Coord[consts.Chunk]{X: 0, Y: 0}))
-	assert.Equal(t, []string{"..........ff", "............", "............", "............", "............"}, render(consts.Coord[consts.Chunk]{X: 1, Y: 0}))
-	assert.Equal(t, []string{"............", "............", "............", "............", "..........ff"}, render(consts.Coord[consts.Chunk]{X: 1, Y: 1}))
-	assert.Equal(t, []string{"...........f", "...........f", "...........f", "...........f", "ffffffffffff"}, render(consts.Coord[consts.Chunk]{X: 2, Y: 1}))
+	assert.Equal(t, []string{"ffffffffffff", "f...........", "f...........", "f...........", "f..........."}, render(plane.Coord[consts.Chunk]{X: 0, Y: 0}))
+	assert.Equal(t, []string{"..........ff", "............", "............", "............", "............"}, render(plane.Coord[consts.Chunk]{X: 1, Y: 0}))
+	assert.Equal(t, []string{"............", "............", "............", "............", "..........ff"}, render(plane.Coord[consts.Chunk]{X: 1, Y: 1}))
+	assert.Equal(t, []string{"...........f", "...........f", "...........f", "...........f", "ffffffffffff"}, render(plane.Coord[consts.Chunk]{X: 2, Y: 1}))
 }
 
 func TestStreetTerrain_植え込みは帯の両端で角は道(t *testing.T) {
@@ -387,7 +388,7 @@ func TestReplaceTile_単一の絵柄のタイルは添字を付けずオート�
 
 	got := map[string]string{}
 	for i, name := range []string{"asphalt", consts.TileNameRoad} {
-		e, err := replaceTile(world, tiles, consts.Coord[consts.Tile]{X: consts.Tile(i), Y: 0}, name)
+		e, err := replaceTile(world, tiles, plane.Coord[consts.Tile]{X: consts.Tile(i), Y: 0}, name)
 		require.NoError(t, err)
 		got[name] = world.Components.SpriteRender.Get(e).SpriteKey
 	}
@@ -399,7 +400,7 @@ func TestReplaceTile_無いタイル名はエラーを返し元のタイルを�
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	tiles := map[gc.GridElement]ecs.Entity{}
-	pos := consts.Coord[consts.Tile]{}
+	pos := plane.Coord[consts.Tile]{}
 	before, err := replaceTile(world, tiles, pos, "asphalt")
 	require.NoError(t, err)
 

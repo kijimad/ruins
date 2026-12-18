@@ -7,6 +7,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -43,7 +44,7 @@ func TestSpawnFieldLoot_床に戦利品が出る(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	rng := rand.New(rand.NewPCG(1, 0x4))
 
-	pos := consts.Coord[consts.Tile]{X: 0, Y: 0}
+	pos := plane.Coord[consts.Tile]{X: 0, Y: 0}
 	require.NoError(t, spawnFieldLoot(world, "healing_item", pos, rng))
 	assert.Positive(t, countFieldItems(world), "loot group から床にアイテムが1つ以上出る")
 }
@@ -53,7 +54,7 @@ func TestSpawnFieldLoot_未存在グループはエラー(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	rng := rand.New(rand.NewPCG(1, 0x4))
-	pos := consts.Coord[consts.Tile]{X: 0, Y: 0}
+	pos := plane.Coord[consts.Tile]{X: 0, Y: 0}
 	require.Error(t, spawnFieldLoot(world, "no_such_group", pos, rng))
 }
 
@@ -143,7 +144,7 @@ func TestSpawnInteriorBeing(t *testing.T) {
 		for _, e := range table.Entries {
 			members[e.Id] = true
 		}
-		pos := consts.Coord[consts.Tile]{X: 3, Y: 4}
+		pos := plane.Coord[consts.Tile]{X: 3, Y: 4}
 		require.NoError(t, spawnFacilityBeing(world, "store", raw.MinDanger, pos, rand.New(rand.NewPCG(1, 0x5))))
 
 		var got []string
@@ -160,6 +161,6 @@ func TestSpawnInteriorBeing(t *testing.T) {
 	t.Run("未登録の施設はエラー", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		require.Error(t, spawnFacilityBeing(world, "no_such", raw.MinDanger, consts.Coord[consts.Tile]{X: 3, Y: 4}, rand.New(rand.NewPCG(1, 0x5))))
+		require.Error(t, spawnFacilityBeing(world, "no_such", raw.MinDanger, plane.Coord[consts.Tile]{X: 3, Y: 4}, rand.New(rand.NewPCG(1, 0x5))))
 	})
 }

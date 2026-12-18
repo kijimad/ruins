@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/job"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/mapplanner"
@@ -105,7 +106,7 @@ func (s remainsOverworldState) OnStart(world w.World) error {
 	}
 	pc := world.Components.GridElement.Get(player).Coord
 	for dx, id := range map[consts.Tile]string{-5: "wood_splinters", 5: "metal_fragments", 6: "stone_rubble"} {
-		if _, err := lifecycle.SpawnRemains(world, id, consts.Coord[consts.Tile]{X: pc.X + dx, Y: pc.Y}); err != nil {
+		if _, err := lifecycle.SpawnRemains(world, id, plane.Coord[consts.Tile]{X: pc.X + dx, Y: pc.Y}); err != nil {
 			return err
 		}
 	}
@@ -129,7 +130,7 @@ func (s indoorOverworldState) OnStart(world w.World) error {
 		return err
 	}
 	from := world.Components.GridElement.Get(player).Coord
-	var best consts.Coord[consts.Tile]
+	var best plane.Coord[consts.Tile]
 	bestDist := -1
 	q := query.ActiveFilter2[gc.GridElement, gc.TileEnvironment](world).Query()
 	for q.Next() {
@@ -401,9 +402,7 @@ var goldenCases = []struct {
 		name: "LookAround",
 		build: func(w.World) ([]es.State[w.World], error) {
 			return []es.State[w.World]{&gs.DungeonState{
-				Depth:          1,
-				DefinitionName: dungeon.DebugID,
-				BuilderType:    mapplanner.LayoutPlannerType("small_room"),
+				NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")},
 			}, &gs.LookAroundState{}}, nil
 		},
 		steps: []replayStep{
@@ -443,9 +442,7 @@ var goldenCases = []struct {
 		name: "Shooting",
 		build: func(w.World) ([]es.State[w.World], error) {
 			return []es.State[w.World]{&gs.DungeonState{
-				Depth:          1,
-				DefinitionName: dungeon.DebugID,
-				BuilderType:    mapplanner.LayoutPlannerType("small_room"),
+				NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")},
 			}, gs.NewTargetingState(gs.ShootMode{})}, nil
 		},
 		steps: []replayStep{{shot: true}},
@@ -584,9 +581,7 @@ var goldenCases = []struct {
 			}
 			st, err := gs.NewJobState("Saving", saveManager.SaveJob(world, "slot1"), func(error) (es.Transition[w.World], error) { return es.Transition[w.World]{Type: es.TransPop}, nil })()
 			return []es.State[w.World]{&gs.DungeonState{
-				Depth:          1,
-				DefinitionName: dungeon.DebugID,
-				BuilderType:    mapplanner.LayoutPlannerType("small_room"),
+				NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")},
 			}, st}, err
 		},
 		steps: []replayStep{{shot: true}},
@@ -736,9 +731,7 @@ var goldenCases = []struct {
 		name: "Dungeon",
 		build: func(w.World) ([]es.State[w.World], error) {
 			return []es.State[w.World]{&gs.DungeonState{
-				Depth:          1,
-				DefinitionName: dungeon.DebugID,
-				BuilderType:    mapplanner.LayoutPlannerType("small_room"),
+				NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")},
 			}}, nil
 		},
 		steps: []replayStep{{shot: true}},
@@ -757,9 +750,7 @@ var goldenCases = []struct {
 				hs.Parts[part].SetCondition(gc.HealthCondition{Type: gc.ConditionType("fracture"), Timer: 60, Severity: gc.TimerToSeverity(60)})
 			}
 			return []es.State[w.World]{&gs.DungeonState{
-				Depth:          1,
-				DefinitionName: dungeon.DebugID,
-				BuilderType:    mapplanner.LayoutPlannerType("small_room"),
+				NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")},
 			}}, nil
 		},
 		steps: []replayStep{{shot: true}},
@@ -798,9 +789,7 @@ var goldenCases = []struct {
 		name: "KeyHelp",
 		build: func(w.World) ([]es.State[w.World], error) {
 			return []es.State[w.World]{&gs.DungeonState{
-				Depth:          1,
-				DefinitionName: dungeon.DebugID,
-				BuilderType:    mapplanner.LayoutPlannerType("small_room"),
+				NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")},
 			}}, nil
 		},
 		steps: []replayStep{
@@ -813,9 +802,7 @@ var goldenCases = []struct {
 		name: "DungeonMenu",
 		build: func(w.World) ([]es.State[w.World], error) {
 			return []es.State[w.World]{&gs.DungeonState{
-				Depth:          1,
-				DefinitionName: dungeon.DebugID,
-				BuilderType:    mapplanner.LayoutPlannerType("small_room"),
+				NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")},
 			}}, nil
 		},
 		steps: []replayStep{

@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
 )
@@ -31,7 +32,7 @@ func TestViewportTileBounds(t *testing.T) {
 	t.Run("カメラの位置とスケールを考慮する", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		camera := &gc.Camera{Scale: 2.0, Pos: consts.Coord[consts.WorldPixel]{X: 320, Y: 320}}
+		camera := &gc.Camera{Scale: 2.0, Pos: plane.Coord[consts.WorldPixel]{X: 320, Y: 320}}
 
 		minX, maxX, minY, maxY := viewportTileBounds(world, 0, camera)
 
@@ -65,37 +66,37 @@ func TestInViewport(t *testing.T) {
 	}{
 		{
 			name: "範囲内",
-			grid: &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}},
+			grid: &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}},
 			want: true,
 		},
 		{
 			name: "X下限ちょうどは含む",
-			grid: &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 5}},
+			grid: &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 5}},
 			want: true,
 		},
 		{
 			name: "X上限ちょうどは含む",
-			grid: &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 5}},
+			grid: &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 5}},
 			want: true,
 		},
 		{
 			name: "X下限未満は範囲外",
-			grid: &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: -1, Y: 5}},
+			grid: &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: -1, Y: 5}},
 			want: false,
 		},
 		{
 			name: "X上限超過は範囲外",
-			grid: &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 5}},
+			grid: &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 5}},
 			want: false,
 		},
 		{
 			name: "Y下限未満は範囲外",
-			grid: &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: -1}},
+			grid: &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: -1}},
 			want: false,
 		},
 		{
 			name: "Y上限超過は範囲外",
-			grid: &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 11}},
+			grid: &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 11}},
 			want: false,
 		},
 	}

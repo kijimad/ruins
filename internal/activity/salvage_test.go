@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -37,7 +38,7 @@ func TestToolDamageMultiplier(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			weapon, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
 			require.NoError(t, err)
@@ -64,7 +65,7 @@ func TestToolGrade_物を持たない攻撃は道具なしを返す(t *testing.T
 func TestDropSalvage_分解定義が無ければ何もせず終わる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	target, err := lifecycle.SpawnProp(world, "carpet", 10, 9)
 	require.NoError(t, err)
@@ -72,7 +73,7 @@ func TestDropSalvage_分解定義が無ければ何もせず終わる(t *testing
 	err = dropSalvage(world, player, gc.InvalidEntity, target)
 
 	require.NoError(t, err)
-	assert.Empty(t, query.PickablesAt(world, consts.Coord[consts.Tile]{X: 10, Y: 9}), "分解定義が無いので産出を落とさない")
+	assert.Empty(t, query.PickablesAt(world, plane.Coord[consts.Tile]{X: 10, Y: 9}), "分解定義が無いので産出を落とさない")
 }
 
 func TestGainSkillExp_Skillsコンポーネントが無ければ何もしない(t *testing.T) {
@@ -88,7 +89,7 @@ func TestGainSkillExp_Skillsコンポーネントが無ければ何もしない(
 func TestGainSkillExp_スキルが上がるとStatsChangedを付ける(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	world.Components.Skills.Get(player).Get("mechanic").Exp.Current = gc.LevelUpExp - 1
 	world.Components.StatsChanged.Remove(player)
@@ -102,7 +103,7 @@ func TestGainSkillExp_スキルが上がるとStatsChangedを付ける(t *testin
 func TestGainSkillExp_既にStatsChangedが付いていれば二重に付けない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	world.Components.Skills.Get(player).Get("mechanic").Exp.Current = gc.LevelUpExp - 1
 	require.True(t, world.Components.StatsChanged.Has(player), "spawn時に既にStatsChangedが付いている前提")
@@ -142,7 +143,7 @@ func TestSalvageRoll(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			weapon, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
 			require.NoError(t, err)
@@ -176,7 +177,7 @@ func TestApplyAttackDamage_壊すと産出を落とす(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			require.NoError(t, lifecycle.UnequipAll(world, player))
 			weapon, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
@@ -199,7 +200,7 @@ func TestApplyAttackDamage_壊すと産出を落とす(t *testing.T) {
 			require.True(t, world.Components.Dead.Has(target))
 
 			if tt.wantDrop != "" {
-				drops := query.PickablesAt(world, consts.Coord[consts.Tile]{X: 10, Y: 9})
+				drops := query.PickablesAt(world, plane.Coord[consts.Tile]{X: 10, Y: 9})
 				require.NotEmpty(t, drops, "確定枠があるので必ず落とす")
 				for _, d := range drops {
 					assert.Equal(t, tt.wantDrop, query.GetEntityID(d, world))
@@ -214,7 +215,7 @@ func TestApplyAttackDamage_壊すと産出を落とす(t *testing.T) {
 func TestApplyAttackDamage_つるはしで岩を壊すと石を落とす(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.UnequipAll(world, player))
 	pickaxe, err := lifecycle.SpawnBackpackItem(world, "pickaxe", 1)
@@ -235,7 +236,7 @@ func TestApplyAttackDamage_つるはしで岩を壊すと石を落とす(t *test
 	}
 	require.True(t, world.Components.Dead.Has(rock))
 
-	pickables := query.PickablesAt(world, consts.Coord[consts.Tile]{X: 10, Y: 9})
+	pickables := query.PickablesAt(world, plane.Coord[consts.Tile]{X: 10, Y: 9})
 	ids := make([]string, 0, len(pickables))
 	for _, e := range pickables {
 		ids = append(ids, query.GetEntityID(e, world))

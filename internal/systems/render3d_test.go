@@ -8,6 +8,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/render3d"
@@ -90,7 +91,7 @@ func TestNormalizeLight(t *testing.T) {
 	})
 }
 
-// TestRender3DSystem_String は w.Renderer の識別名を固定する。
+// TestRender3DSystem_String は識別名を固定する。
 func TestRender3DSystem_String(t *testing.T) {
 	t.Parallel()
 	assert.Equal(t, "Render3DSystem", (&Render3DSystem{}).String())
@@ -110,9 +111,9 @@ func TestVisTintFunc_受ける環境光が強いタイルだけを持ち上げ�
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	outdoor := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 0, Y: 0}}
-	indoor := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 1, Y: 0}}
-	unlit := gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 2, Y: 0}}
+	outdoor := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}}
+	indoor := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 0}}
+	unlit := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 0}}
 	vs := query.GetVisionState(world)
 	vs.VisibleTiles = map[gc.GridElement]bool{outdoor: true, indoor: true, unlit: true}
 	white := color.RGBA{R: 255, G: 255, B: 255, A: 255}
@@ -166,7 +167,7 @@ func TestSortQuadsByDepth_奥行き同値はdepthの大きい方を手前にす�
 
 func TestCollectCubeDecks(t *testing.T) {
 	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 	// 枠の絵は raw の cube_frame の絵
@@ -198,7 +199,7 @@ func TestCollectCubeDecks(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		deckSheet(world)
-		_, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: center.X + 500, Y: center.Y + 500})
+		_, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: center.X + 500, Y: center.Y + 500})
 		require.NoError(t, err)
 
 		sys := &Render3DSystem{}
@@ -209,7 +210,7 @@ func TestCollectCubeDecks(t *testing.T) {
 
 func TestCollectBillboards_寝かせる形のpropは地面に寝かせる(t *testing.T) {
 	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 
@@ -235,7 +236,7 @@ func TestCollectBillboards_寝かせる形のpropは地面に寝かせる(t *tes
 
 func TestCollectBillboards_視界の外では跡を描かず床の模様は描く(t *testing.T) {
 	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	remembered := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, false }
 
@@ -248,7 +249,7 @@ func TestCollectBillboards_視界の外では跡を描かず床の模様は描�
 	})
 	_, err := lifecycle.SpawnDecor(world, "soil_crack", center.X, center.Y)
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnRemains(world, "oil_stain", consts.Coord[consts.Tile]{X: center.X + 1, Y: center.Y})
+	_, err = lifecycle.SpawnRemains(world, "oil_stain", plane.Coord[consts.Tile]{X: center.X + 1, Y: center.Y})
 	require.NoError(t, err)
 	sys := &Render3DSystem{}
 
@@ -273,7 +274,7 @@ func TestSnowLayer_道は行の解けやすさの分だけ薄く積もる(t *tes
 	require.NoError(t, err)
 
 	layer := (&Render3DSystem{}).newSnowLayer(world)
-	assert.InDelta(t, float64(100-*row.SnowMeltPercent)/100, layer.amount(world, tile, consts.Coord[consts.Tile]{X: 3, Y: 3}), 1e-9)
+	assert.InDelta(t, float64(100-*row.SnowMeltPercent)/100, layer.amount(world, tile, plane.Coord[consts.Tile]{X: 3, Y: 3}), 1e-9)
 }
 
 func TestSnowLayer_水面には積もらない(t *testing.T) {
@@ -291,7 +292,7 @@ func TestSnowLayer_水面には積もらない(t *testing.T) {
 		x := consts.Tile(3 + i)
 		tile, err := lifecycle.SpawnTile(world, name, x, 3, nil)
 		require.NoError(t, err)
-		amounts = append(amounts, layer.amount(world, tile, consts.Coord[consts.Tile]{X: x, Y: 3}))
+		amounts = append(amounts, layer.amount(world, tile, plane.Coord[consts.Tile]{X: x, Y: 3}))
 	}
 	assert.Equal(t, []float64{0, 0}, amounts)
 }
@@ -330,7 +331,7 @@ func TestSnowLayer_屋根の無い通れる地面にだけ量を重ねる(t *tes
 			world.Components.TileEnvironment.Get(tile).SnowMeltPercent = tt.melt
 
 			layer := (&Render3DSystem{}).newSnowLayer(world)
-			assert.InDelta(t, tt.want, layer.amount(world, tile, consts.Coord[consts.Tile]{X: 3, Y: 3}), 1e-9)
+			assert.InDelta(t, tt.want, layer.amount(world, tile, plane.Coord[consts.Tile]{X: 3, Y: 3}), 1e-9)
 		})
 	}
 }
@@ -359,7 +360,7 @@ func TestSnowLayer_日中の底上げを越えない色で重ねる(t *testing.T
 			layer := &snowLayer{sys: &Render3DSystem{}, ok: true, fractions: map[consts.Tile]float64{}}
 
 			var quads []r3quad
-			layer.add(&quads, world, tile, consts.Coord[consts.Tile]{X: 3, Y: 3}, tt.tint)
+			layer.add(&quads, world, tile, plane.Coord[consts.Tile]{X: 3, Y: 3}, tt.tint)
 
 			require.Len(t, quads, 1)
 			assert.InDeltaSlice(t, tt.want, quads[0].col[:], 1e-9)
@@ -384,15 +385,15 @@ func assertFacesInDelta(t *testing.T, want, got []insetFace, msg string) {
 func TestInsetConnections_隣の壁と閉じた壁にはめる置物につながる(t *testing.T) {
 	t.Parallel()
 
-	walls := map[consts.Coord[consts.Tile]]bool{{X: 24, Y: 25}: true}
-	insets := map[consts.Coord[consts.Tile]]bool{{X: 26, Y: 25}: true}
-	assert.Equal(t, connections{east: true, west: true}, insetConnections(walls, insets, consts.Coord[consts.Tile]{X: 25, Y: 25}))
+	walls := map[plane.Coord[consts.Tile]]bool{{X: 24, Y: 25}: true}
+	insets := map[plane.Coord[consts.Tile]]bool{{X: 26, Y: 25}: true}
+	assert.Equal(t, connections{east: true, west: true}, insetConnections(walls, insets, plane.Coord[consts.Tile]{X: 25, Y: 25}))
 }
 
 func TestOpenInsetFaces_開いた扉は開口部と直角に立て蝶番の壁の脇へ寄せる(t *testing.T) {
 	t.Parallel()
 
-	c := consts.Coord[consts.Tile]{X: 5, Y: 5}
+	c := plane.Coord[consts.Tile]{X: 5, Y: 5}
 	near, far := openInsetGap, openInsetGap+insetThickness
 	tests := []struct {
 		name                   string
@@ -426,7 +427,7 @@ func TestOpenInsetFaces_開いた扉は開口部と直角に立て蝶番の壁�
 func TestInsetFaces_つながる向きに並ぶ薄い板になる(t *testing.T) {
 	t.Parallel()
 
-	c := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	c := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	top := insetFace{p: [4]render3d.Vec{render3d.At(25, 1, 25.4), render3d.At(26, 1, 25.4), render3d.At(26, 1, 25.6), render3d.At(25, 1, 25.6)}, flat: true}
 	north := insetFace{p: [4]render3d.Vec{render3d.At(26, 1, 25.4), render3d.At(25, 1, 25.4), render3d.At(25, 0, 25.4), render3d.At(26, 0, 25.4)}}
 	south := insetFace{p: [4]render3d.Vec{render3d.At(25, 1, 25.6), render3d.At(26, 1, 25.6), render3d.At(26, 0, 25.6), render3d.At(25, 0, 25.6)}}
@@ -464,9 +465,9 @@ func TestClosedInsets_閉じた壁にはめる置物だけを集める(t *testin
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 3, Y: 3}, gc.DoorOrientationHorizontal)
+	_, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 3, Y: 3}, gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
-	opened, err := lifecycle.SpawnDoor(world, consts.Coord[consts.Tile]{X: 4, Y: 3}, gc.DoorOrientationHorizontal)
+	opened, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 4, Y: 3}, gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.OpenDoor(world, opened))
 	_, err = lifecycle.SpawnProp(world, "window", 5, 3)
@@ -474,12 +475,12 @@ func TestClosedInsets_閉じた壁にはめる置物だけを集める(t *testin
 	_, err = lifecycle.SpawnProp(world, "barrel", 6, 3)
 	require.NoError(t, err)
 
-	assert.Equal(t, map[consts.Coord[consts.Tile]]bool{{X: 3, Y: 3}: true, {X: 5, Y: 3}: true}, closedInsets(world))
+	assert.Equal(t, map[plane.Coord[consts.Tile]]bool{{X: 3, Y: 3}: true, {X: 5, Y: 3}: true}, closedInsets(world))
 }
 
 func TestCollectBillboards_開いた扉は壁の脇へ開いた板で描く(t *testing.T) {
 	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 
@@ -514,7 +515,7 @@ func TestCollectBillboards_開いた扉は壁の脇へ開いた板で描く(t *t
 
 func TestCollectBillboards_前後方向に沿うfacingの置物は表の絵だけを積む(t *testing.T) {
 	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 
@@ -527,7 +528,7 @@ func TestCollectBillboards_前後方向に沿うfacingの置物は表の絵だ�
 	r3flatColor.Store(flatColorKey{sheet, 0, 0, 32, 32}, [3]float64{0.5, 0.5, 0.5})
 	// 北を見るカメラの左に、東を向いた押し入れを置く
 	closet := world.ECS.NewEntity()
-	world.Components.GridElement.Add(closet, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 22, Y: 22}})
+	world.Components.GridElement.Add(closet, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 22, Y: 22}})
 	world.Components.SpriteRender.Add(closet, &gc.SpriteRender{SpriteSheetName: "field", SpriteKey: "closet", Shape: rawschema.Facing})
 	world.Components.Pose.Add(closet, &gc.Pose{Facing: consts.East})
 	sys := &Render3DSystem{}
@@ -543,7 +544,7 @@ func TestCollectBillboards_前後方向に沿うfacingの置物は表の絵だ�
 
 func TestCollectBillboards_記憶エリアの開いた扉は閉じた形で描く(t *testing.T) {
 	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	remembered := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, false }
 
@@ -575,11 +576,11 @@ func TestCollectBillboards_記憶エリアの開いた扉は閉じた形で描�
 func TestFacingFaces_閉じた板の正面と背面に絵を貼る(t *testing.T) {
 	t.Parallel()
 
-	c := consts.Coord[consts.Tile]{X: 5, Y: 5}
+	c := plane.Coord[consts.Tile]{X: 5, Y: 5}
 	westBacked := gc.Pose{Facing: consts.West, Anchor: gc.AnchorBack}
 	// 北の隣と接するので北の端を省く
-	all := func(consts.Coord[consts.Tile]) bool { return true }
-	faces := facingFaces(c, westBacked, map[consts.Coord[consts.Tile]]gc.Pose{c: westBacked, {X: 5, Y: 4}: westBacked}, all)
+	all := func(plane.Coord[consts.Tile]) bool { return true }
+	faces := facingFaces(c, westBacked, map[plane.Coord[consts.Tile]]gc.Pose{c: westBacked, {X: 5, Y: 4}: westBacked}, all)
 	require.Len(t, faces, 7)
 	for _, f := range faces[:5] {
 		assert.True(t, f.flat)
@@ -593,23 +594,23 @@ func TestFacingFaces_閉じた板の正面と背面に絵を貼る(t *testing.T)
 	}, faces[5:], "絵は板の西の正面と東の背面から、外向きに少し浮かせて貼る")
 
 	alone := gc.Pose{Facing: consts.South}
-	assert.Len(t, facingFaces(c, alone, map[consts.Coord[consts.Tile]]gc.Pose{c: alone}, all), 8)
+	assert.Len(t, facingFaces(c, alone, map[plane.Coord[consts.Tile]]gc.Pose{c: alone}, all), 8)
 
 	north := gc.Pose{Facing: consts.North}
 	assertFacesInDelta(t, []insetFace{
 		{p: [4]render3d.Vec{render3d.At(6, 1, 5.39), render3d.At(5, 1, 5.39), render3d.At(5, 0, 5.39), render3d.At(6, 0, 5.39)}},
-	}, facingFaces(c, north, map[consts.Coord[consts.Tile]]gc.Pose{c: north}, all)[6:7], "北向きの正面")
+	}, facingFaces(c, north, map[plane.Coord[consts.Tile]]gc.Pose{c: north}, all)[6:7], "北向きの正面")
 	east := gc.Pose{Facing: consts.East}
 	assertFacesInDelta(t, []insetFace{
 		{p: [4]render3d.Vec{render3d.At(5.61, 1, 6), render3d.At(5.61, 1, 5), render3d.At(5.61, 0, 5), render3d.At(5.61, 0, 6)}},
-	}, facingFaces(c, east, map[consts.Coord[consts.Tile]]gc.Pose{c: east}, all)[6:7], "東向きの正面")
+	}, facingFaces(c, east, map[plane.Coord[consts.Tile]]gc.Pose{c: east}, all)[6:7], "東向きの正面")
 
 	// 北の隣が視界の外で描かれなければ、北の端を省かず板を閉じる
-	hidden := func(n consts.Coord[consts.Tile]) bool { return n != consts.Coord[consts.Tile]{X: 5, Y: 4} }
-	assert.Len(t, facingFaces(c, westBacked, map[consts.Coord[consts.Tile]]gc.Pose{c: westBacked, {X: 5, Y: 4}: westBacked}, hidden), 8)
+	hidden := func(n plane.Coord[consts.Tile]) bool { return n != plane.Coord[consts.Tile]{X: 5, Y: 4} }
+	assert.Len(t, facingFaces(c, westBacked, map[plane.Coord[consts.Tile]]gc.Pose{c: westBacked, {X: 5, Y: 4}: westBacked}, hidden), 8)
 
 	// 区画の境などで隣が同じ向きでも寄せる位置が違えば、継ぎ目に穴が開かないよう端を閉じる
-	assert.Len(t, facingFaces(c, westBacked, map[consts.Coord[consts.Tile]]gc.Pose{c: westBacked, {X: 5, Y: 4}: {Facing: consts.West}}, all), 8)
+	assert.Len(t, facingFaces(c, westBacked, map[plane.Coord[consts.Tile]]gc.Pose{c: westBacked, {X: 5, Y: 4}: {Facing: consts.West}}, all), 8)
 }
 
 func TestPosesAt_地図を作るときに決めた向きを座標ごとに集める(t *testing.T) {
@@ -622,12 +623,12 @@ func TestPosesAt_地図を作るときに決めた向きを座標ごとに集め
 	_, err = lifecycle.SpawnProp(world, "book_shelf_2", 4, 3)
 	require.NoError(t, err)
 
-	assert.Equal(t, map[consts.Coord[consts.Tile]]gc.Pose{{X: 3, Y: 3}: {Facing: consts.West, Anchor: gc.AnchorBack}}, posesAt(world))
+	assert.Equal(t, map[plane.Coord[consts.Tile]]gc.Pose{{X: 3, Y: 3}: {Facing: consts.West, Anchor: gc.AnchorBack}}, posesAt(world))
 }
 
 func TestCollectBillboards_同じマスのテーブルとアイテムはアイテムを手前に描く(t *testing.T) {
 	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 
@@ -653,7 +654,7 @@ func TestCollectBillboards_同じマスのテーブルとアイテムはアイ�
 
 func TestCollectBillboards_同じマスのアイテムとプレイヤーはプレイヤーを手前に描く(t *testing.T) {
 	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 
@@ -681,7 +682,7 @@ func TestCollectBillboards_同じマスのアイテムとプレイヤーはプ�
 func TestLinkedSpans(t *testing.T) {
 	t.Parallel()
 
-	c := consts.Coord[consts.Tile]{X: 5, Y: 5}
+	c := plane.Coord[consts.Tile]{X: 5, Y: 5}
 	tests := []struct {
 		name      string
 		neighbors []consts.Cardinal
@@ -698,18 +699,18 @@ func TestLinkedSpans(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			linked := map[consts.Coord[consts.Tile]]bool{c: true}
+			linked := map[plane.Coord[consts.Tile]]bool{c: true}
 			for _, d := range tt.neighbors {
 				linked[c.Add(d.Delta())] = true
 			}
-			assert.Equal(t, tt.want, linkedSpans(c, func(n consts.Coord[consts.Tile]) bool { return linked[n] }))
+			assert.Equal(t, tt.want, linkedSpans(c, func(n plane.Coord[consts.Tile]) bool { return linked[n] }))
 		})
 	}
 }
 
 func TestCollectBillboards_柵は描けるマスの隣とだけつなぐ(t *testing.T) {
 	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	east, south := center.Add(consts.East.Delta()), center.Add(consts.South.Delta())
 	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 
@@ -720,7 +721,7 @@ func TestCollectBillboards_柵は描けるマスの隣とだけつなぐ(t *test
 			Sprites: map[string]gc.Sprite{"fence": {Width: 32, Height: 32}},
 		},
 	})
-	for _, c := range []consts.Coord[consts.Tile]{center, east, south} {
+	for _, c := range []plane.Coord[consts.Tile]{center, east, south} {
 		_, err := lifecycle.SpawnProp(world, "fence", c.X, c.Y)
 		require.NoError(t, err)
 	}
@@ -729,7 +730,7 @@ func TestCollectBillboards_柵は描けるマスの隣とだけつなぐ(t *test
 	inCenter := func(q r3quad) bool {
 		return q.p[0].X >= 25 && q.p[0].X <= 25.5 && q.p[0].Z >= 25 && q.p[0].Z <= 25.5
 	}
-	centerQuads := func(known func(consts.Coord[consts.Tile]) bool) []r3quad {
+	centerQuads := func(known func(plane.Coord[consts.Tile]) bool) []r3quad {
 		vis := func(g *gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, known(g.Coord), true }
 		var got []r3quad
 		for _, q := range sys.collectBillboards(world, nil, projector, vis, nil, nil, nil, linkedAt(world)) {
@@ -740,7 +741,7 @@ func TestCollectBillboards_柵は描けるマスの隣とだけつなぐ(t *test
 		return got
 	}
 
-	corner := centerQuads(func(consts.Coord[consts.Tile]) bool { return true })
+	corner := centerQuads(func(plane.Coord[consts.Tile]) bool { return true })
 	require.Len(t, corner, 2, "角は東と南へ半分ずつ伸ばす")
 	assert.Equal(t, [4]render3d.Vec{render3d.At(25.5, 1, 25.5), render3d.At(26, 1, 25.5), render3d.At(26, 0, 25.5), render3d.At(25.5, 0, 25.5)}, corner[0].p)
 	assert.Equal(t, [4]render3d.Vec{render3d.At(25.5, 1, 25.5), render3d.At(25.5, 1, 26), render3d.At(25.5, 0, 26), render3d.At(25.5, 0, 25.5)}, corner[1].p)
@@ -750,25 +751,25 @@ func TestCollectBillboards_柵は描けるマスの隣とだけつなぐ(t *test
 		assert.Equal(t, rawschema.SpriteDepthTaller.Rank(), q.depth)
 	}
 
-	southUnseen := centerQuads(func(c consts.Coord[consts.Tile]) bool { return c != south })
+	southUnseen := centerQuads(func(c plane.Coord[consts.Tile]) bool { return c != south })
 	require.Len(t, southUnseen, 1, "見ていない南の柵とはつながず、東西に渡す")
 	assert.Equal(t, [4]render3d.Vec{render3d.At(25, 1, 25.5), render3d.At(26, 1, 25.5), render3d.At(26, 0, 25.5), render3d.At(25, 0, 25.5)}, southUnseen[0].p)
 	assert.InDelta(t, 2*half, southUnseen[0].uv[1][0]-southUnseen[0].uv[0][0], 1e-9, "端から端までの板は半分の板の倍の幅の絵を貼る")
 	assert.InDelta(t, corner[0].uv[1][0], southUnseen[0].uv[1][0], 1e-9, "東の半分の板は絵の右半分を貼る")
 
-	assert.Empty(t, centerQuads(func(c consts.Coord[consts.Tile]) bool { return c != center }), "描けないマスの柵は板を積まない")
+	assert.Empty(t, centerQuads(func(c plane.Coord[consts.Tile]) bool { return c != center }), "描けないマスの柵は板を積まない")
 }
 
 func TestSlabFaces_絵の面はどの向きでもカメラに1枚だけ表を向ける(t *testing.T) {
 	t.Parallel()
 
 	// 板を画面の中心から外して置く。目が板の表と裏の面のあいだに入ると、どちらの面も見えず0枚になる
-	c := consts.Coord[consts.Tile]{X: 5, Y: 5}
-	center := consts.Coord[consts.Tile]{X: 8, Y: 9}
-	all := func(consts.Coord[consts.Tile]) bool { return true }
+	c := plane.Coord[consts.Tile]{X: 5, Y: 5}
+	center := plane.Coord[consts.Tile]{X: 8, Y: 9}
+	all := func(plane.Coord[consts.Tile]) bool { return true }
 	facing := func(dir consts.Cardinal) []insetFace {
 		pose := gc.Pose{Facing: dir}
-		return facingFaces(c, pose, map[consts.Coord[consts.Tile]]gc.Pose{c: pose}, all)
+		return facingFaces(c, pose, map[plane.Coord[consts.Tile]]gc.Pose{c: pose}, all)
 	}
 	tests := []struct {
 		name  string
@@ -820,25 +821,25 @@ func TestWithSelfMinBrightness(t *testing.T) {
 func TestCubeViewUpdate_設備のマスに印を付け枠の絵を床にする(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 3, Y: 3}, "ash")
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 3, Y: 3}, "ash")
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, center)
 	require.NoError(t, err)
-	lifecycle.TurnCube(world, cube, consts.Coord[consts.Tile]{X: 1})
+	lifecycle.TurnCube(world, cube, plane.Coord[consts.Tile]{X: 1})
 
 	var v cubeView
 	v.update(world)
 	require.Len(t, v.tiles, 12, "車体の12マスすべてに表がある")
 
-	at := func(x, y consts.Tile) bodyXform { return v.tiles[consts.Coord[consts.Tile]{X: x, Y: y}] }
+	at := func(x, y consts.Tile) bodyXform { return v.tiles[plane.Coord[consts.Tile]{X: x, Y: y}] }
 	assert.Equal(t, []bool{true, false}, []bool{at(10, 10).facility, at(8, 9).facility}, "操縦盤のマスは設備、枠だけのマスは設備でない")
 	assert.Equal(t, "cube_frame", at(8, 9).floor.SpriteKey, "床は置いた枠の絵")
 }
 
 func TestCollectBillboards_床に落とした枠のアイテムは描き置いた枠は描かない(t *testing.T) {
 	t.Parallel()
-	center := consts.Coord[consts.Tile]{X: 25, Y: 25}
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 	world := testutil.InitTestWorld(t)
@@ -861,10 +862,10 @@ func TestCollectBillboards_床に落とした枠のアイテムは描き置い�
 func TestCubeViewUpdate_置いた枠の上に落とした枠があっても床は置いた枠の絵(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	cube, err := lifecycle.SpawnCube(world, center)
 	require.NoError(t, err)
-	at := consts.Coord[consts.Tile]{X: 8, Y: 12}
+	at := plane.Coord[consts.Tile]{X: 8, Y: 12}
 	dropped, err := lifecycle.SpawnFieldItem(world, "cube_frame", at.X, at.Y, 1)
 	require.NoError(t, err)
 	world.Components.SpriteRender.Get(dropped).SpriteKey = "dropped"
@@ -879,14 +880,14 @@ func TestCubeViewUpdate_置いた枠の上に落とした枠があっても床�
 func TestCubeView_車体と一緒に回すのは設備とその上の印だけ(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	cube, err := lifecycle.SpawnCube(world, center)
 	require.NoError(t, err)
 	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
-	storageAt := consts.Coord[consts.Tile]{X: 8, Y: 13}
+	storageAt := plane.Coord[consts.Tile]{X: 8, Y: 13}
 	storage, ok := query.FacilityAt(world, storageAt)
 	require.True(t, ok)
-	looseAt := consts.Coord[consts.Tile]{X: 9, Y: 12}
+	looseAt := plane.Coord[consts.Tile]{X: 9, Y: 12}
 	loose, err := lifecycle.SpawnFieldItem(world, "bread", looseAt.X, looseAt.Y, 1)
 	require.NoError(t, err)
 

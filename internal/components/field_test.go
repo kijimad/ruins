@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -30,7 +31,7 @@ func TestDirection_GetDelta(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			want := consts.Coord[consts.Tile]{X: consts.Tile(tt.wantX), Y: consts.Tile(tt.wantY)}
+			want := plane.Coord[consts.Tile]{X: consts.Tile(tt.wantX), Y: consts.Tile(tt.wantY)}
 			assert.Equal(t, want, tt.dir.GetDelta())
 		})
 	}
@@ -41,7 +42,7 @@ func TestRect_Center(t *testing.T) {
 
 	t.Run("偶数サイズ", func(t *testing.T) {
 		t.Parallel()
-		r := &Rect{Min: consts.Coord[consts.Tile]{X: 0, Y: 0}, Max: consts.Coord[consts.Tile]{X: 10, Y: 10}}
+		r := &Rect{Min: plane.Coord[consts.Tile]{X: 0, Y: 0}, Max: plane.Coord[consts.Tile]{X: 10, Y: 10}}
 		x, y := r.Center()
 		assert.Equal(t, 5, int(x))
 		assert.Equal(t, 5, int(y))
@@ -49,7 +50,7 @@ func TestRect_Center(t *testing.T) {
 
 	t.Run("奇数サイズ", func(t *testing.T) {
 		t.Parallel()
-		r := &Rect{Min: consts.Coord[consts.Tile]{X: 1, Y: 2}, Max: consts.Coord[consts.Tile]{X: 4, Y: 7}}
+		r := &Rect{Min: plane.Coord[consts.Tile]{X: 1, Y: 2}, Max: plane.Coord[consts.Tile]{X: 4, Y: 7}}
 		x, y := r.Center()
 		assert.Equal(t, 2, int(x))
 		assert.Equal(t, 4, int(y))
@@ -57,7 +58,7 @@ func TestRect_Center(t *testing.T) {
 
 	t.Run("ゼロサイズ", func(t *testing.T) {
 		t.Parallel()
-		r := &Rect{Min: consts.Coord[consts.Tile]{X: 5, Y: 3}, Max: consts.Coord[consts.Tile]{X: 5, Y: 3}}
+		r := &Rect{Min: plane.Coord[consts.Tile]{X: 5, Y: 3}, Max: plane.Coord[consts.Tile]{X: 5, Y: 3}}
 		x, y := r.Center()
 		assert.Equal(t, 5, int(x))
 		assert.Equal(t, 3, int(y))
@@ -67,13 +68,13 @@ func TestRect_Center(t *testing.T) {
 func TestRect_Width(t *testing.T) {
 	t.Parallel()
 
-	r := &Rect{Min: consts.Coord[consts.Tile]{X: 2, Y: 0}, Max: consts.Coord[consts.Tile]{X: 10, Y: 0}}
+	r := &Rect{Min: plane.Coord[consts.Tile]{X: 2, Y: 0}, Max: plane.Coord[consts.Tile]{X: 10, Y: 0}}
 	assert.Equal(t, consts.Tile(9), r.Width())
 }
 
 func TestRect_Height(t *testing.T) {
 	t.Parallel()
 
-	r := &Rect{Min: consts.Coord[consts.Tile]{X: 0, Y: 3}, Max: consts.Coord[consts.Tile]{X: 0, Y: 9}}
+	r := &Rect{Min: plane.Coord[consts.Tile]{X: 0, Y: 3}, Max: plane.Coord[consts.Tile]{X: 0, Y: 9}}
 	assert.Equal(t, consts.Tile(7), r.Height())
 }

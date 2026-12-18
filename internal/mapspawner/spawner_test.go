@@ -6,6 +6,8 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -33,7 +35,7 @@ func TestSpawnNPCs_未知のNPC名はエラー(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.NPCs = []mapplanner.NPCSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないNPC"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないNPC"},
 	}
 
 	err := spawnNPCs(world, plan, 0, 0)
@@ -48,7 +50,7 @@ func TestSpawnNPCs_中立NPCを生成する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.NPCs = []mapplanner.NPCSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 3, Y: 4}, Name: "merchant"},
+		{Coord: plane.Coord[consts.Tile]{X: 3, Y: 4}, Name: "merchant"},
 	}
 
 	err := spawnNPCs(world, plan, 0, 0)
@@ -68,7 +70,7 @@ func TestSpawnNPCs_敵NPCを生成する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.NPCs = []mapplanner.NPCSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 2, Y: 2}, Name: "glow_bug"},
+		{Coord: plane.Coord[consts.Tile]{X: 2, Y: 2}, Name: "glow_bug"},
 	}
 
 	err := spawnNPCs(world, plan, 0, 0)
@@ -88,7 +90,7 @@ func TestSpawnNPCs_オフセットが座標に加算される(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.NPCs = []mapplanner.NPCSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 2, Y: 3}, Name: "merchant"},
+		{Coord: plane.Coord[consts.Tile]{X: 2, Y: 3}, Name: "merchant"},
 	}
 
 	err := spawnNPCs(world, plan, 100, 200)
@@ -111,7 +113,7 @@ func TestSpawnItems_個数0以下はエラー(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Items = []mapplanner.ItemSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "wooden_sword", Count: 0},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "wooden_sword", Count: 0},
 	}
 
 	err := spawnItems(world, plan, 0, 0)
@@ -124,7 +126,7 @@ func TestSpawnItems_未知のアイテム名はエラー(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Items = []mapplanner.ItemSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないアイテム", Count: 1},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないアイテム", Count: 1},
 	}
 
 	err := spawnItems(world, plan, 0, 0)
@@ -139,7 +141,7 @@ func TestSpawnItems_有効なアイテムを生成する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Items = []mapplanner.ItemSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 4, Y: 4}, Name: "wooden_sword", Count: 1},
+		{Coord: plane.Coord[consts.Tile]{X: 4, Y: 4}, Name: "wooden_sword", Count: 1},
 	}
 
 	err := spawnItems(world, plan, 10, 20)
@@ -162,7 +164,7 @@ func TestSpawnDecors_未知の飾り名はエラー(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Decors = []mapplanner.DecorSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しない飾り"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しない飾り"},
 	}
 
 	err := spawnDecors(world, plan, 0, 0)
@@ -179,7 +181,7 @@ func TestSpawnDoors_doorの行が無いとエラー(t *testing.T) {
 	world.Resources.RawMaster = rawschema.Raws{}
 	plan := newTestSpawnPlan(world)
 	plan.Doors = []mapplanner.DoorSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Orientation: gc.DoorOrientationHorizontal},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Orientation: gc.DoorOrientationHorizontal},
 	}
 
 	err := spawnDoors(world, plan, 0, 0)
@@ -194,7 +196,7 @@ func TestSpawnPortals_warp_nextの行が無いとエラー(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	world.Resources.RawMaster = rawschema.Raws{}
 	plan := newTestSpawnPlan(world)
-	plan.NextPortals = []consts.Coord[consts.Tile]{{X: 1, Y: 1}}
+	plan.NextPortals = []plane.Coord[consts.Tile]{{X: 1, Y: 1}}
 
 	err := spawnPortals(world, plan, 0, 0)
 	var notFound raw.KeyNotFoundError
@@ -230,7 +232,7 @@ func TestSpawnNPCs_中立NPCが対話データを持たないとエラー(t *tes
 
 	plan := newTestSpawnPlan(world)
 	plan.NPCs = []mapplanner.NPCSpec{
-		{Coord: consts.Coord[consts.Tile]{X: 1, Y: 1}, Name: "no_dialog_neutral"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "no_dialog_neutral"},
 	}
 
 	err = spawnNPCs(world, plan, 0, 0)
@@ -423,7 +425,7 @@ func TestPopulateStorageLoot_ルートテーブルからアイテムを収納す
 	}
 	// 上限・下限は raw の lootCount 表記から導く。データを変えてもテストが追従する
 	require.NotNil(t, propRaw.Storage.LootCount)
-	lootDice, err := consts.ParseDice(*propRaw.Storage.LootCount)
+	lootDice, err := random.ParseDice(*propRaw.Storage.LootCount)
 	require.NoError(t, err)
 	assert.GreaterOrEqual(t, count, lootDice.Min(), "ルート数の下限以上のアイテムが収納される")
 	assert.LessOrEqual(t, count, lootDice.Max(), "ルート数の上限以下のアイテムが収納される")

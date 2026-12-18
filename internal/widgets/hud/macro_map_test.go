@@ -8,6 +8,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/loader"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -99,7 +100,7 @@ func TestMacroMap_Draw_現在地は三角ポインタで描く(t *testing.T) {
 
 	view := overworld.MacroView{
 		Cells:      [][]overworld.MacroCell{{{Glyph: '.', Discovered: true}}},
-		PlayerCell: &consts.Coord[consts.Chunk]{X: 0, Y: 0},
+		PlayerCell: &plane.Coord[consts.Chunk]{X: 0, Y: 0},
 	}
 	m.Draw(cv, MacroMapData{
 		HasBand:      true,
@@ -126,7 +127,7 @@ func TestDrawMapGrid_現在地ポインタは画面の上へ進む方角を指�
 			cv := &fakeCanvas{}
 			view := overworld.MacroView{
 				Cells:      [][]overworld.MacroCell{{{Glyph: '.', Discovered: true}}},
-				PlayerCell: &consts.Coord[consts.Chunk]{X: 0, Y: 0},
+				PlayerCell: &plane.Coord[consts.Chunk]{X: 0, Y: 0},
 			}
 			DrawMapGrid(cv, view, MapGridStyle{CellPx: cell, MinGlyphPx: 999, PlayerFacing: facing})
 
@@ -208,7 +209,7 @@ func TestDrawMapGrid_キューブは縁取り付きの記号で描く(t *testing
 
 	view := overworld.MacroView{
 		Cells:     [][]overworld.MacroCell{{{Glyph: '.', Discovered: true}}},
-		CubeCells: []consts.Coord[consts.Chunk]{{X: 0, Y: 0}},
+		CubeCells: []plane.Coord[consts.Chunk]{{X: 0, Y: 0}},
 	}
 	DrawMapGrid(cv, view, MapGridStyle{CellPx: 20, MinGlyphPx: 999})
 

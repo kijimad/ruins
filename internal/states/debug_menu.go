@@ -6,8 +6,8 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
-	"github.com/kijimaD/ruins/internal/geometry"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/messagedata"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -161,7 +161,7 @@ func debugMenuChoices(world w.World) []Choice {
 	}...)
 
 	// 絵を使わない間取りごとにデバッグ遺跡へ入る選択肢を平坦に追加する。マップ生成の見た目を試す用途。
-	// TransReplace ではなく TransPop でゲームへ戻し、DungeonState.Update が enterDungeonWith を指定プランナーで通す
+	// TransReplace ではなく TransPop でゲームへ戻し、DungeonState.Update が dungeon.Rebuild を指定プランナーで通す
 	for _, pt := range mapplanner.ProceduralPlannerTypes(world.Resources.RawMaster) {
 		choices = append(choices, Choice{Label: "Generate debug dungeon " + pt.Name, Run: popAfter(func(world w.World) error {
 			return lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, pt.Name))
@@ -373,7 +373,7 @@ func spawnEnemyNearPlayer(world w.World, name string) error {
 	if err != nil {
 		return err
 	}
-	_, err = lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: playerGrid.X + 8, Y: playerGrid.Y}, name)
+	_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: playerGrid.X + 8, Y: playerGrid.Y}, name)
 	return err
 }
 
@@ -391,7 +391,7 @@ func debugKillNearbyEnemies(world w.World) error {
 	q := query.ActiveFilter3[gc.FactionEnemy, gc.GridElement, gc.HP](world).Query()
 	for q.Next() {
 		p := world.Components.GridElement.Get(q.Entity()).Coord
-		if max(geometry.Abs(p.X-center.X), geometry.Abs(p.Y-center.Y)) <= debugKillNearbyEnemiesRange {
+		if max(plane.Abs(p.X-center.X), plane.Abs(p.Y-center.Y)) <= debugKillNearbyEnemiesRange {
 			targets = append(targets, q.Entity())
 		}
 	}

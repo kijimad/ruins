@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -49,7 +50,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 		world.Components.GridElement.Get(player).Y -= chunkH
 		// 車体の設備も一緒に動かす。残すと南端の行に入って消え、容器の中身も失われる
 		for _, cube := range query.CubesOnStage(world) {
-			lifecycle.ShiftCube(world, cube, consts.Coord[consts.Tile]{Y: -chunkH})
+			lifecycle.ShiftCube(world, cube, plane.Coord[consts.Tile]{Y: -chunkH})
 		}
 		dr.dropCubesInSouthRow(world)
 		if err := dr.band.ShiftNorth(world, dr.gen); err != nil {
@@ -60,7 +61,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 	query.InvalidateSpatialIndex(world)
 
 	rowTop := world.Components.GridElement.Get(player).Y / chunkH * chunkH
-	gate := consts.Coord[consts.Tile]{X: (r.anchor.X + r.w/2).Tiles(sb.ChunkW) + urbanStreetW/2, Y: rowTop}
+	gate := plane.Coord[consts.Tile]{X: (r.anchor.X + r.w/2).Tiles(sb.ChunkW) + urbanStreetW/2, Y: rowTop}
 	spawn := walkableSpawnNear(world, gate)
 	if err := lifecycle.MovePlayerToPosition(world, spawn); err != nil {
 		return err
@@ -69,7 +70,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 	// プレイヤーを操縦盤の上へ移し、操縦盤に立っている決まりを保つ
 	query.InvalidateSpatialIndex(world)
 	for _, cube := range query.CubesOnStage(world) {
-		to, ok := query.FindBodySpace(world, cube, spawn.Add(consts.Coord[consts.Tile]{X: cubeSpawnOffset}), query.BodyShape(world, cube), cubeSpawnReach)
+		to, ok := query.FindBodySpace(world, cube, spawn.Add(plane.Coord[consts.Tile]{X: cubeSpawnOffset}), query.BodyShape(world, cube), cubeSpawnReach)
 		if !ok {
 			// プレイヤーはもう操縦盤から離れたので、運転したまま残すと操縦盤に立っている決まりが崩れる
 			lifecycle.StopDriving(world, cube)
@@ -93,7 +94,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 // nearestDistrictNorth は絶対チャンク行 playerRow より北にある種類 d の区域のうち、一番近いものを返す。
 // 種類の違う区域との重なりや、リージョンが出さない区域は飛ばす。k は raw の行の順の種類の添字
 func nearestDistrictNorth(q siteFinder, k int, playerRow consts.Chunk) (districtSite, bool) {
-	start := consts.FloorDiv(playerRow, consts.Chunk(q.ds[k].row.Spacing))
+	start := plane.FloorDiv(playerRow, consts.Chunk(q.ds[k].row.Spacing))
 	for i := range consts.Chunk(districtJumpSearch) {
 		r := q.site(k, start-i)
 		if r.anchor.Y+r.h >= playerRow {

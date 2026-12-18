@@ -7,6 +7,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -33,7 +34,7 @@ func TestPlanAt_道の出入り口の先は道か行き先につながる(t *tes
 	for seed := range uint64(20) {
 		for y := planTestTop; y <= planTestBottom; y++ {
 			for x := range planTestCols {
-				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				ports, ok := roadAt(raws, seed, c, planTestCols, planTestSpawn)
 				if !ok {
 					continue
@@ -66,7 +67,7 @@ func TestPlanAt_区域と集落と墜落現場に道が届く(t *testing.T) {
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	network := *raws.RoadNetwork
-	reached := func(seed uint64, c consts.Coord[consts.Chunk], want RoadDir, lane portLane, road rawschema.EntityID) bool {
+	reached := func(seed uint64, c plane.Coord[consts.Chunk], want RoadDir, lane portLane, road rawschema.EntityID) bool {
 		ports, ok := roadAt(raws, seed, c, planTestCols, planTestSpawn)
 		return ok && slices.Contains(ports, roadPort{dir: want, lane: lane, road: road})
 	}
@@ -81,18 +82,18 @@ func TestPlanAt_区域と集落と墜落現場に道が届く(t *testing.T) {
 			north, south := gateColumns(r, lotsOf(raws, zoneCatalogFrom(raws), r, planTestSpawn))
 			// 湖に接する区域の北は湖なので、北の門を持たない
 			if r.kind.Shore == nil || !*r.kind.Shore {
-				assert.True(t, reached(seed, consts.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, RoadS, laneGate, roadOr(r.kind.Road, network)),
+				assert.True(t, reached(seed, plane.Coord[consts.Chunk]{X: north, Y: r.anchor.Y - 1}, RoadS, laneGate, roadOr(r.kind.Road, network)),
 					"seed=%d 区域 %s %v の北の門", seed, r.kind.Id, r.anchor)
 			}
-			assert.True(t, reached(seed, consts.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, RoadN, laneGate, roadOr(r.kind.Road, network)),
+			assert.True(t, reached(seed, plane.Coord[consts.Chunk]{X: south, Y: r.anchor.Y + r.h}, RoadN, laneGate, roadOr(r.kind.Road, network)),
 				"seed=%d 区域 %s %v の南の門", seed, r.kind.Id, r.anchor)
 		}
 		// 墜落現場は北か南の隣に、墜落現場の行が指す道の出入り口がある
 		s := spawnChunkOf(planTestCols, planTestSpawn)
 		crash := roadOr(crashSiteAt(raws, seed, s).Road, network)
 		assert.True(t,
-			reached(seed, consts.Coord[consts.Chunk]{X: s.X, Y: s.Y - 1}, RoadS, laneCenter, crash) ||
-				reached(seed, consts.Coord[consts.Chunk]{X: s.X, Y: s.Y + 1}, RoadN, laneCenter, crash),
+			reached(seed, plane.Coord[consts.Chunk]{X: s.X, Y: s.Y - 1}, RoadS, laneCenter, crash) ||
+				reached(seed, plane.Coord[consts.Chunk]{X: s.X, Y: s.Y + 1}, RoadN, laneCenter, crash),
 			"seed=%d 墜落現場", seed)
 		// 集落は道のある側の隣に、集落へ向かう出入り口がある
 		for y := planTestTop; y <= planTestBottom; y++ {
@@ -116,12 +117,12 @@ func TestPlanAt_幹線は計画区間の境目で途切れない(t *testing.T) {
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	rows := consts.Chunk(raws.RoadNetwork.SpanRows)
 	for seed := range uint64(20) {
-		for k := consts.FloorDiv(planTestTop, rows) + 1; k <= consts.FloorDiv(planTestBottom, rows); k++ {
+		for k := plane.FloorDiv(planTestTop, rows) + 1; k <= plane.FloorDiv(planTestBottom, rows); k++ {
 			b := k * rows
 			x, ok := trunkX(raws, seed, b, planTestCols, planTestSpawn)
 			require.True(t, ok)
-			below, _ := roadAt(raws, seed, consts.Coord[consts.Chunk]{X: x, Y: b}, planTestCols, planTestSpawn)
-			above, _ := roadAt(raws, seed, consts.Coord[consts.Chunk]{X: x, Y: b - 1}, planTestCols, planTestSpawn)
+			below, _ := roadAt(raws, seed, plane.Coord[consts.Chunk]{X: x, Y: b}, planTestCols, planTestSpawn)
+			above, _ := roadAt(raws, seed, plane.Coord[consts.Chunk]{X: x, Y: b - 1}, planTestCols, planTestSpawn)
 			assert.Contains(t, below, roadPort{dir: RoadN, road: raws.RoadNetwork.Trunk}, "seed=%d 境目 %d の南", seed, b)
 			assert.Contains(t, above, roadPort{dir: RoadS, road: raws.RoadNetwork.Trunk}, "seed=%d 境目 %d の北", seed, b)
 		}
@@ -245,12 +246,12 @@ func TestNewChunkGen_集落の扉は道の側を向き道が集落の縁まで�
 	const chunkW, chunkH consts.Tile = 30, 30
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	var seed uint64
-	var s consts.Coord[consts.Chunk]
+	var s plane.Coord[consts.Chunk]
 	var facing RoadDir
 	for sd := uint64(1); sd < 50 && facing == 0; sd++ {
 		for y := consts.Chunk(1); y < 9 && facing == 0; y++ {
 			for x := range planTestCols {
-				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				// 帯を作らずに生成するので、生成の側は開始の行を0とみなす
 				if f := settlementFacing(raws, sd, c, planTestCols, 0); f != 0 && chunkTypeAt(raws, sd, c, planTestCols, 0) == chunkSettlement {
 					seed, s, facing = sd, c, f
@@ -264,33 +265,33 @@ func TestNewChunkGen_集落の扉は道の側を向き道が集落の縁まで�
 	world := testutil.InitTestWorld(t)
 	gen := NewChunkGen(world, seed, chunkW, chunkH, planTestCols, mapplanner.PlannerTypeOverworldField)
 	road := s.Add(stepOf(facing))
-	for _, c := range []consts.Coord[consts.Chunk]{s, road} {
+	for _, c := range []plane.Coord[consts.Chunk]{s, road} {
 		require.NoError(t, gen(c, c.X.Tiles(chunkW), c.Y.Tiles(chunkH)))
 	}
 
 	// 道は、道のチャンクの集落に面する縁から、集落の施設の絵の手前まで、玄関の位置を通って舗装される
 	l, err := settlementLayoutAt(raws, seed, s, planTestCols, 0, chunkW, chunkH)
 	require.NoError(t, err)
-	s0 := consts.Coord[consts.Tile]{X: s.X.Tiles(chunkW), Y: s.Y.Tiles(chunkH)}
+	s0 := plane.Coord[consts.Tile]{X: s.X.Tiles(chunkW), Y: s.Y.Tiles(chunkH)}
 	w, h := consts.Tile(len(l.cells[0])), consts.Tile(len(l.cells))
 	// path は道のチャンクの縁のマスから、施設の絵の手前のマスまで、集落のチャンクの中の座標で並べる
-	var path []consts.Coord[consts.Tile]
+	var path []plane.Coord[consts.Tile]
 	switch facing {
 	case RoadN:
 		for y := consts.Tile(-1); y < l.origin.Y; y++ {
-			path = append(path, consts.Coord[consts.Tile]{X: l.entrance, Y: y})
+			path = append(path, plane.Coord[consts.Tile]{X: l.entrance, Y: y})
 		}
 	case RoadS:
 		for y := l.origin.Y + h; y <= chunkH; y++ {
-			path = append(path, consts.Coord[consts.Tile]{X: l.entrance, Y: y})
+			path = append(path, plane.Coord[consts.Tile]{X: l.entrance, Y: y})
 		}
 	case RoadW:
 		for x := consts.Tile(-1); x < l.origin.X; x++ {
-			path = append(path, consts.Coord[consts.Tile]{X: x, Y: l.entrance})
+			path = append(path, plane.Coord[consts.Tile]{X: x, Y: l.entrance})
 		}
 	case RoadE:
 		for x := l.origin.X + w; x <= chunkW; x++ {
-			path = append(path, consts.Coord[consts.Tile]{X: x, Y: l.entrance})
+			path = append(path, plane.Coord[consts.Tile]{X: x, Y: l.entrance})
 		}
 	}
 	tiles := (&tileIndex{world: world, loX: 0, hiX: planTestCols.Tiles(chunkW)}).get()
@@ -385,17 +386,17 @@ func TestPlanAt_道の網は区域の門と墜落現場を通ってひとつな�
 	top, bottom := -5*rows, rows-1
 	for seed := range uint64(20) {
 		// 区域は門の出入り口どうしを、墜落現場は隣の出入り口どうしを、通り抜けとしてつなぐ
-		roads := map[consts.Coord[consts.Chunk]][]roadPort{}
+		roads := map[plane.Coord[consts.Chunk]][]roadPort{}
 		for y := top; y <= bottom; y++ {
 			for x := range planTestCols {
-				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				if ports, ok := roadAt(raws, seed, c, planTestCols, planTestSpawn); ok {
 					roads[c] = ports
 				}
 			}
 		}
 		require.NotEmpty(t, roads, "前提: seed=%d に道がある", seed)
-		through := map[string][]consts.Coord[consts.Chunk]{}
+		through := map[string][]plane.Coord[consts.Chunk]{}
 		for c, ports := range roads {
 			for _, p := range ports {
 				n := c.Add(stepOf(p.dir))
@@ -410,14 +411,14 @@ func TestPlanAt_道の網は区域の門と墜落現場を通ってひとつな�
 				}
 			}
 		}
-		var start consts.Coord[consts.Chunk]
+		var start plane.Coord[consts.Chunk]
 		for c := range roads {
 			start = c
 			break
 		}
-		seen := map[consts.Coord[consts.Chunk]]bool{start: true}
-		queue := []consts.Coord[consts.Chunk]{start}
-		visit := func(n consts.Coord[consts.Chunk]) {
+		seen := map[plane.Coord[consts.Chunk]]bool{start: true}
+		queue := []plane.Coord[consts.Chunk]{start}
+		visit := func(n plane.Coord[consts.Chunk]) {
 			if _, ok := roads[n]; ok && !seen[n] {
 				seen[n] = true
 				queue = append(queue, n)
@@ -506,13 +507,13 @@ func TestPlanAt_リージョンの表だけを替えると区域の出方と道�
 	const cols consts.Chunk = 15
 	// 郊外に町が出る種とチャンクを探す
 	var seed uint64
-	var c consts.Coord[consts.Chunk]
+	var c plane.Coord[consts.Chunk]
 	found := false
 	for s := uint64(1); s < 200 && !found; s++ {
 		for y := consts.Chunk(-14); y < -2 && !found; y++ {
 			for x := range cols {
-				if r, ok := districtAt(raws, s, consts.Coord[consts.Chunk]{X: x, Y: y}, cols, 0); ok && r.kind.Id == "town" {
-					seed, c, found = s, consts.Coord[consts.Chunk]{X: x, Y: y}, true
+				if r, ok := districtAt(raws, s, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, 0); ok && r.kind.Id == "town" {
+					seed, c, found = s, plane.Coord[consts.Chunk]{X: x, Y: y}, true
 					break
 				}
 			}
@@ -545,11 +546,11 @@ func TestPlanAt_幹線の道は狭い道を通らずに幹線へつながる(t *
 	trunk := raws.RoadNetwork.Trunk
 	margin := consts.Chunk(raws.RoadNetwork.SpanRows)
 	for seed := range uint64(20) {
-		var queue []consts.Coord[consts.Chunk]
-		all := map[consts.Coord[consts.Chunk]]bool{}
+		var queue []plane.Coord[consts.Chunk]
+		all := map[plane.Coord[consts.Chunk]]bool{}
 		for y := planTestTop - margin; y <= planTestBottom+margin; y++ {
 			for x := range planTestCols {
-				c := consts.Coord[consts.Chunk]{X: x, Y: y}
+				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				ports, _ := roadAt(raws, seed, c, planTestCols, planTestSpawn)
 				if slices.ContainsFunc(ports, func(p roadPort) bool { return p.road == trunk }) {
 					all[c] = true
@@ -559,7 +560,7 @@ func TestPlanAt_幹線の道は狭い道を通らずに幹線へつながる(t *
 				}
 			}
 		}
-		reached := map[consts.Coord[consts.Chunk]]bool{}
+		reached := map[plane.Coord[consts.Chunk]]bool{}
 		for _, c := range queue {
 			reached[c] = true
 		}
@@ -576,7 +577,7 @@ func TestPlanAt_幹線の道は狭い道を通らずに幹線へつながる(t *
 				queue = append(queue, n)
 			}
 		}
-		var unreached []consts.Coord[consts.Chunk]
+		var unreached []plane.Coord[consts.Chunk]
 		for c := range all {
 			if c.Y >= planTestTop && c.Y <= planTestBottom && !reached[c] {
 				unreached = append(unreached, c)
@@ -592,9 +593,9 @@ func TestConnectNodes_つなげない広い道の行き先があっても狭い�
 	t.Parallel()
 
 	// 5×1 の帯の西端を網にし、東端の広い道の行き先は手前のチャンクを塞いで届かなくする
-	at := func(x consts.Chunk) consts.Coord[consts.Chunk] { return consts.Coord[consts.Chunk]{X: x} }
-	g := spanGrid{top: 0, bottom: 0, cols: 5, blocked: map[consts.Coord[consts.Chunk]]bool{at(3): true}}
-	plan := &roadPlan{roads: map[consts.Coord[consts.Chunk]][]roadPort{}}
+	at := func(x consts.Chunk) plane.Coord[consts.Chunk] { return plane.Coord[consts.Chunk]{X: x} }
+	g := spanGrid{top: 0, bottom: 0, cols: 5, blocked: map[plane.Coord[consts.Chunk]]bool{at(3): true}}
+	plan := &roadPlan{roads: map[plane.Coord[consts.Chunk]][]roadPort{}}
 	start := []planNode{{terms: []planTerminal{{c: at(0)}}}}
 	nodes := []planNode{
 		{terms: []planTerminal{{c: at(4), port: roadPort{dir: RoadN, road: "wide"}}}, road: "wide", width: 10},
@@ -602,7 +603,7 @@ func TestConnectNodes_つなげない広い道の行き先があっても狭い�
 	}
 	connectNodes(plan, g, start, nodes, nil)
 
-	assert.Equal(t, map[consts.Coord[consts.Chunk]][]roadPort{
+	assert.Equal(t, map[plane.Coord[consts.Chunk]][]roadPort{
 		at(0): {{dir: RoadE, road: "narrow"}},
 		at(1): {{dir: RoadW, road: "narrow"}, {dir: RoadE, road: "narrow"}},
 		at(2): {{dir: RoadW, road: "narrow"}, {dir: RoadN, road: "narrow"}},

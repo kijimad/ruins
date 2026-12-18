@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
@@ -41,7 +42,7 @@ func (p *PortalPlanner) PlanMeta(planData *MetaPlan) error {
 	}
 
 	// 最低距離付きセレクタを優先し、失敗時は距離制約なしにフォールバック
-	refs := []consts.Coord[consts.Tile]{playerPos}
+	refs := []plane.Coord[consts.Tile]{playerPos}
 	distSelector := minDistanceReachableSelector(pathFinder, refs, minPortalDistance, maxPortalPlacementAttempts)
 	fallbackSelector := reachableSelector(pathFinder, playerPos, maxPortalPlacementAttempts)
 
@@ -50,7 +51,7 @@ func (p *PortalPlanner) PlanMeta(planData *MetaPlan) error {
 	if err != nil {
 		return fmt.Errorf("%w: failed to place NextPortal (%d attempts)", ErrConnectivity, maxPortalPlacementAttempts)
 	}
-	nextPortalPos := consts.Coord[consts.Tile]{X: x, Y: y}
+	nextPortalPos := plane.Coord[consts.Tile]{X: x, Y: y}
 	planData.NextPortals = append(planData.NextPortals, nextPortalPos)
 
 	return nil

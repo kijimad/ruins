@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -66,7 +67,7 @@ func TestBuyStock(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// SpawnPlayer は Wallet を備えるので、所持金は Get して上書きする
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 		world.Components.Wallet.Get(player).Currency = 1000
 
@@ -90,7 +91,7 @@ func TestBuyStock(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 		world.Components.Wallet.Get(player).Currency = 10
 
@@ -107,7 +108,7 @@ func TestBuyStock(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 		world.Components.Wallet.Get(player).Currency = 1000
 
@@ -130,7 +131,7 @@ func TestBuyStock(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 		world.Components.Wallet.Get(player).Currency = 1000
 		merchant := world.ECS.NewEntity()
@@ -151,7 +152,7 @@ func TestBuyStock(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 		world.Components.Wallet.Get(player).Currency = 1000
 		merchant := world.ECS.NewEntity()
@@ -172,7 +173,7 @@ func TestBuyStock(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 		// 1個分は払えるが3個分には足りない額にする
 		world.Components.Wallet.Get(player).Currency = query.CalculateBuyPrice(woodenSwordValue) * 2
@@ -195,7 +196,7 @@ func TestBuyStock(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// query.Player は Player と FactionAlly を要求する。SpawnPlayer が両方備える
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 		world.Components.Wallet.Get(player).Currency = 1000
 
@@ -222,7 +223,7 @@ func TestSellStock(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 		world.Components.Wallet.Get(player).Currency = 0
 
@@ -245,7 +246,7 @@ func TestSellStock(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 		world.Components.Wallet.Get(player).Currency = 0
 		merchant := world.ECS.NewEntity()
@@ -266,7 +267,7 @@ func TestSellStock(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 		require.NoError(t, err)
 		world.Components.Wallet.Get(player).Currency = 0
 
@@ -303,7 +304,7 @@ func TestBuySellStock_個数が1未満なら何も動かさずエラーを返す
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 			require.NoError(t, err)
 			world.Components.Wallet.Get(player).Currency = 1000
 			merchant := world.ECS.NewEntity()

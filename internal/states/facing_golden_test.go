@@ -7,6 +7,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
@@ -23,7 +24,7 @@ import (
 func TestGolden_Facing_SideOn(t *testing.T) {
 	t.Parallel()
 	world := vrt.InitReplayWorld(t)
-	sm, err := es.Init(&gs.DungeonState{Depth: 1, DefinitionName: dungeon.DebugID, BuilderType: mapplanner.LayoutPlannerType("small_room")}, world)
+	sm, err := es.Init(&gs.DungeonState{NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")}}, world)
 	require.NoError(t, err)
 	for range 5 {
 		require.NoError(t, sm.Update(world))
@@ -77,7 +78,7 @@ func TestGolden_Inset_OpenDoor(t *testing.T) {
 	at := world.Components.GridElement.Get(door).Coord
 	si := query.GetSpatialIndex(world)
 	moved := false
-	for _, d := range []consts.Coord[consts.Tile]{{Y: 2}, {Y: -2}, {X: 2}, {X: -2}} {
+	for _, d := range []plane.Coord[consts.Tile]{{Y: 2}, {Y: -2}, {X: 2}, {X: -2}} {
 		if c := at.Add(d); !si.IsBlocked(c) {
 			require.NoError(t, lifecycle.MovePlayerToPosition(world, c))
 			moved = true

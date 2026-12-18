@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -22,7 +23,7 @@ func TestDungeonState_DoAction_拾得は継続アクティビティ中に中断�
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	query.GetTurnState(world).Phase = gc.TurnPhasePlayer
 
@@ -42,7 +43,7 @@ func TestDungeonState_DoAction_拾得は継続アクティビティ中に中断�
 func TestDungeonState_DoAction_ShiftGは品物が1つでも拾うメニューを開く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	query.GetTurnState(world).Phase = gc.TurnPhasePlayer
 	_, err = lifecycle.SpawnFieldItem(world, "healing_potion", 5, 5, 3)
@@ -53,13 +54,13 @@ func TestDungeonState_DoAction_ShiftGは品物が1つでも拾うメニューを
 	require.NoError(t, err)
 
 	assert.Equal(t, es.TransPush, tr.Type, "すぐ拾わずにメニューを開く")
-	assert.Len(t, query.PickablesAt(world, consts.Coord[consts.Tile]{X: 5, Y: 5}), 3, "まだ拾わない")
+	assert.Len(t, query.PickablesAt(world, plane.Coord[consts.Tile]{X: 5, Y: 5}), 3, "まだ拾わない")
 }
 
 func TestDungeonState_DoAction_数字キーで手持ち欄を選び装備中の武器名を出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	bat, err := lifecycle.SpawnBackpackItem(world, "nail_bat", 1)
 	require.NoError(t, err)
@@ -82,7 +83,7 @@ func TestDungeonState_sleepConfirmChoices_オートセーブを切っていれ�
 	world := testutil.InitTestWorld(t)
 	world.Resources.Config.SaveLoadEnabled = true
 	world.Resources.Config.DisableAutoSave = true
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	f := world.Components.Fatigue.Get(player)
 	f.Current = f.Max * 3 / 4

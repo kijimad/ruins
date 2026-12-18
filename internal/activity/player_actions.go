@@ -3,6 +3,7 @@ package activity
 import (
 	"fmt"
 
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -102,7 +103,7 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 
 // logBlockers は c で通行を塞ぐタイルと置物の名前を出す。黙って止まると、何に塞がれたか分からないため。
 // 移動キーは押し続けるとリピートし、止まってもターンが進まないので、前の歩き込みで出した文が最新の行なら重ねない
-func logBlockers(world w.World, c consts.Coord[consts.Tile]) {
+func logBlockers(world w.World, c plane.Coord[consts.Tile]) {
 	var msgs []string
 	query.ForEachImpassable(world, func(e ecs.Entity) {
 		if world.Components.GridElement.Get(e).Coord == c {

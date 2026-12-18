@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -41,28 +42,28 @@ func TestPathFinder_IsWalkable(t *testing.T) {
 	pf := NewPathFinder(planData)
 
 	// 境界外テスト
-	assert.False(t, pf.IsWalkable(consts.Coord[consts.Tile]{X: -1, Y: 0}), "Expected (-1, 0) to be not walkable")
-	assert.False(t, pf.IsWalkable(consts.Coord[consts.Tile]{X: 0, Y: -1}), "Expected (0, -1) to be not walkable")
-	assert.False(t, pf.IsWalkable(consts.Coord[consts.Tile]{X: 5, Y: 0}), "Expected (5, 0) to be not walkable")
-	assert.False(t, pf.IsWalkable(consts.Coord[consts.Tile]{X: 0, Y: 5}), "Expected (0, 5) to be not walkable")
+	assert.False(t, pf.IsWalkable(plane.Coord[consts.Tile]{X: -1, Y: 0}), "Expected (-1, 0) to be not walkable")
+	assert.False(t, pf.IsWalkable(plane.Coord[consts.Tile]{X: 0, Y: -1}), "Expected (0, -1) to be not walkable")
+	assert.False(t, pf.IsWalkable(plane.Coord[consts.Tile]{X: 5, Y: 0}), "Expected (5, 0) to be not walkable")
+	assert.False(t, pf.IsWalkable(plane.Coord[consts.Tile]{X: 0, Y: 5}), "Expected (0, 5) to be not walkable")
 
 	// 壁タイルテスト（デフォルト）
-	assert.False(t, pf.IsWalkable(consts.Coord[consts.Tile]{X: 1, Y: 1}), "Expected wall tile to be not walkable")
+	assert.False(t, pf.IsWalkable(plane.Coord[consts.Tile]{X: 1, Y: 1}), "Expected wall tile to be not walkable")
 
 	// 床タイルに変更してテスト
-	idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: 1, Y: 1})
+	idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: 1, Y: 1})
 	planData.Tiles[idx] = planData.GetTile("floor")
-	assert.True(t, pf.IsWalkable(consts.Coord[consts.Tile]{X: 1, Y: 1}), "Expected floor tile to be walkable")
+	assert.True(t, pf.IsWalkable(plane.Coord[consts.Tile]{X: 1, Y: 1}), "Expected floor tile to be walkable")
 
 	// ワープタイルテスト
-	idx = planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: 2, Y: 2})
+	idx = planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: 2, Y: 2})
 	planData.Tiles[idx] = planData.GetTile("floor")
-	assert.True(t, pf.IsWalkable(consts.Coord[consts.Tile]{X: 2, Y: 2}), "Expected warp next tile to be walkable")
+	assert.True(t, pf.IsWalkable(plane.Coord[consts.Tile]{X: 2, Y: 2}), "Expected warp next tile to be walkable")
 
 	// 脱出タイルテスト
-	idx = planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: 3, Y: 3})
+	idx = planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: 3, Y: 3})
 	planData.Tiles[idx] = planData.GetTile("floor")
-	assert.True(t, pf.IsWalkable(consts.Coord[consts.Tile]{X: 3, Y: 3}), "Expected warp escape tile to be walkable")
+	assert.True(t, pf.IsWalkable(plane.Coord[consts.Tile]{X: 3, Y: 3}), "Expected warp escape tile to be walkable")
 }
 
 func TestPathFinder_FindPath_SimplePath(t *testing.T) {
@@ -73,17 +74,17 @@ func TestPathFinder_FindPath_SimplePath(t *testing.T) {
 	// 簡単な一直線のパスを作成
 	// (1,1) -> (1,2) -> (1,3)
 	for y := 1; y <= 3; y++ {
-		idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: 1, Y: consts.Tile(y)})
+		idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: 1, Y: consts.Tile(y)})
 		planData.Tiles[idx] = planData.GetTile("floor")
 	}
 
-	path := pf.FindPath(consts.Coord[consts.Tile]{X: 1, Y: 1}, consts.Coord[consts.Tile]{X: 1, Y: 3})
+	path := pf.FindPath(plane.Coord[consts.Tile]{X: 1, Y: 1}, plane.Coord[consts.Tile]{X: 1, Y: 3})
 
 	expectedLength := 3 // スタート、中間、ゴール
 	require.Len(t, path, expectedLength, "パス長が期待値と異なる")
 
 	// パスの内容を検証
-	expected := []consts.Coord[consts.Tile]{{X: 1, Y: 1}, {X: 1, Y: 2}, {X: 1, Y: 3}}
+	expected := []plane.Coord[consts.Tile]{{X: 1, Y: 1}, {X: 1, Y: 2}, {X: 1, Y: 3}}
 	assert.Equal(t, expected, path, "パスの内容が期待値と異なる")
 }
 
@@ -93,10 +94,10 @@ func TestPathFinder_FindPath_NoPath(t *testing.T) {
 	pf := NewPathFinder(planData)
 
 	// スタート地点のみ床にする（ゴールは壁のまま）
-	idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: 1, Y: 1})
+	idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: 1, Y: 1})
 	planData.Tiles[idx] = planData.GetTile("floor")
 
-	path := pf.FindPath(consts.Coord[consts.Tile]{X: 1, Y: 1}, consts.Coord[consts.Tile]{X: 3, Y: 3})
+	path := pf.FindPath(plane.Coord[consts.Tile]{X: 1, Y: 1}, plane.Coord[consts.Tile]{X: 3, Y: 3})
 
 	assert.Empty(t, path, "パスが存在しないはずなのに見つかった")
 }
@@ -108,19 +109,19 @@ func TestPathFinder_FindPath_LShapedPath(t *testing.T) {
 
 	// L字型のパスを作成
 	// (1,1) -> (1,2) -> (2,2) -> (3,2)
-	positions := []consts.Coord[int]{{X: 1, Y: 1}, {X: 1, Y: 2}, {X: 2, Y: 2}, {X: 3, Y: 2}}
+	positions := []plane.Coord[int]{{X: 1, Y: 1}, {X: 1, Y: 2}, {X: 2, Y: 2}, {X: 3, Y: 2}}
 	for _, pos := range positions {
-		idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(pos.X), Y: consts.Tile(pos.Y)})
+		idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(pos.X), Y: consts.Tile(pos.Y)})
 		planData.Tiles[idx] = planData.GetTile("floor")
 	}
 
-	path := pf.FindPath(consts.Coord[consts.Tile]{X: 1, Y: 1}, consts.Coord[consts.Tile]{X: 3, Y: 2})
+	path := pf.FindPath(plane.Coord[consts.Tile]{X: 1, Y: 1}, plane.Coord[consts.Tile]{X: 3, Y: 2})
 
 	require.Len(t, path, 4, "パス長が期待値と異なる")
 
 	// スタートとゴールが正しいことを確認
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 1, Y: 1}, path[0], "スタートが期待値と異なる")
-	assert.Equal(t, consts.Coord[consts.Tile]{X: 3, Y: 2}, path[len(path)-1], "ゴールが期待値と異なる")
+	assert.Equal(t, plane.Coord[consts.Tile]{X: 1, Y: 1}, path[0], "スタートが期待値と異なる")
+	assert.Equal(t, plane.Coord[consts.Tile]{X: 3, Y: 2}, path[len(path)-1], "ゴールが期待値と異なる")
 }
 
 func TestPathFinder_IsReachable(t *testing.T) {
@@ -129,17 +130,17 @@ func TestPathFinder_IsReachable(t *testing.T) {
 	pf := NewPathFinder(planData)
 
 	// パスを作成
-	positions := []consts.Coord[int]{{X: 1, Y: 1}, {X: 1, Y: 2}, {X: 2, Y: 2}}
+	positions := []plane.Coord[int]{{X: 1, Y: 1}, {X: 1, Y: 2}, {X: 2, Y: 2}}
 	for _, pos := range positions {
-		idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(pos.X), Y: consts.Tile(pos.Y)})
+		idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(pos.X), Y: consts.Tile(pos.Y)})
 		planData.Tiles[idx] = planData.GetTile("floor")
 	}
 
 	// 到達可能なテスト
-	assert.True(t, pf.IsReachable(consts.Coord[consts.Tile]{X: 1, Y: 1}, consts.Coord[consts.Tile]{X: 2, Y: 2}), "Expected (1,1) to (2,2) to be reachable")
+	assert.True(t, pf.IsReachable(plane.Coord[consts.Tile]{X: 1, Y: 1}, plane.Coord[consts.Tile]{X: 2, Y: 2}), "Expected (1,1) to (2,2) to be reachable")
 
 	// 到達不可能なテスト
-	assert.False(t, pf.IsReachable(consts.Coord[consts.Tile]{X: 1, Y: 1}, consts.Coord[consts.Tile]{X: 3, Y: 3}), "Expected (1,1) to (3,3) to be not reachable")
+	assert.False(t, pf.IsReachable(plane.Coord[consts.Tile]{X: 1, Y: 1}, plane.Coord[consts.Tile]{X: 3, Y: 3}), "Expected (1,1) to (3,3) to be not reachable")
 }
 
 // TestFindPlayerStartPosition_AvoidsNPCs はプレイヤーのスポーン位置がNPCと重複しないことを検証する
@@ -164,17 +165,17 @@ func TestFindPlayerStartPosition_AvoidsNPCs(t *testing.T) {
 	// 内側を床にする
 	for y := 1; y < height-1; y++ {
 		for x := 1; x < width-1; x++ {
-			idx := planData.Level.CoordToIndex(consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
+			idx := planData.Level.CoordToIndex(plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
 			tiles[idx] = planData.GetTile("floor")
 		}
 	}
 
 	// ポータルを配置
-	planData.NextPortals = []consts.Coord[consts.Tile]{{X: 1, Y: 1}}
+	planData.NextPortals = []plane.Coord[consts.Tile]{{X: 1, Y: 1}}
 
 	// 中央付近にNPCを配置してプレイヤーの最優先候補位置を塞ぐ
 	planData.NPCs = []NPCSpec{
-		{Coord: consts.Coord[consts.Tile]{X: consts.Tile(width / 2), Y: consts.Tile(height / 2)}, Name: "test"},
+		{Coord: plane.Coord[consts.Tile]{X: consts.Tile(width / 2), Y: consts.Tile(height / 2)}, Name: "test"},
 	}
 
 	pf := NewPathFinder(planData)

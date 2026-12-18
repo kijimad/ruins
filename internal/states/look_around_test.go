@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -18,7 +19,7 @@ func TestLookAroundState_OnStart(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 
-	playerEntity, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 7}, "ash")
+	playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 7}, "ash")
 	require.NoError(t, err)
 
 	state := &LookAroundState{}
@@ -143,7 +144,7 @@ func TestLookAroundState_CursorMovement(t *testing.T) {
 			query.GetCurrentStageField(world).Level.TileHeight = consts.Tile(tt.mapHeight)
 
 			state := &LookAroundState{
-				cursor: consts.Coord[consts.Tile]{X: consts.Tile(tt.startX), Y: consts.Tile(tt.startY)},
+				cursor: plane.Coord[consts.Tile]{X: consts.Tile(tt.startX), Y: consts.Tile(tt.startY)},
 			}
 
 			state.moveCursor(world, tt.move)

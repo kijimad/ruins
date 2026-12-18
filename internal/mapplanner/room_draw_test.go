@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -28,12 +29,12 @@ func TestRoomDraw_マップ角に接する部屋の角タイルもfloor化する
 	}{
 		{
 			name:      "左上角に密着する部屋の角idx0がfloorになる",
-			room:      gc.Rect{Min: consts.Coord[consts.Tile]{X: 0, Y: 0}, Max: consts.Coord[consts.Tile]{X: 2, Y: 2}},
+			room:      gc.Rect{Min: plane.Coord[consts.Tile]{X: 0, Y: 0}, Max: plane.Coord[consts.Tile]{X: 2, Y: 2}},
 			cornerIdx: 0,
 		},
 		{
 			name:      "右下角に密着する部屋の角idxW*H-1がfloorになる",
-			room:      gc.Rect{Min: consts.Coord[consts.Tile]{X: 2, Y: 2}, Max: consts.Coord[consts.Tile]{X: 4, Y: 4}},
+			room:      gc.Rect{Min: plane.Coord[consts.Tile]{X: 2, Y: 2}, Max: plane.Coord[consts.Tile]{X: 4, Y: 4}},
 			cornerIdx: gc.TileIdx(width*height - 1),
 		},
 	}

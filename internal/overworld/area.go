@@ -2,6 +2,7 @@ package overworld
 
 import (
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -12,7 +13,7 @@ import (
 // AreaKey は区域の同一性。区域の種類と原点で決まり、同じ種類の別の区域と区別する。ゼロ値は区域でないことを表す
 type AreaKey struct {
 	District string
-	Anchor   consts.Coord[consts.Chunk]
+	Anchor   plane.Coord[consts.Chunk]
 }
 
 // Area は地上のチャンクの場所。区域・集落・目印・荒れ地のいずれか
@@ -24,7 +25,7 @@ type Area struct {
 
 // AreaAt はチャンク c のエリアを返す。区域の Key は種類と原点から作り、同じ種類の別の区域と区別する。
 // 墜落現場・集落・目印は1チャンクの小さな場所なので、荒れ地と同じく Key を持たない
-func AreaAt(raws rawschema.Raws, runSeed uint64, c consts.Coord[consts.Chunk], cols, spawnRow consts.Chunk) Area {
+func AreaAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) Area {
 	kind, r := classifyChunk(raws, runSeed, c, cols, spawnRow)
 	switch kind {
 	case chunkCrashSite:
@@ -58,7 +59,7 @@ func PlayerArea(world w.World) (Area, bool) {
 	if sb == nil || !ok || sb.ChunkW <= 0 {
 		return Area{}, false
 	}
-	c := consts.Coord[consts.Chunk]{X: consts.Chunk(int(tile.X) / int(sb.ChunkW)), Y: sb.AbsChunkRow(tile.Y)}
+	c := plane.Coord[consts.Chunk]{X: consts.Chunk(int(tile.X) / int(sb.ChunkW)), Y: sb.AbsChunkRow(tile.Y)}
 	return AreaAt(world.Resources.RawMaster, sb.RunSeed, c, sb.Cols, sb.SpawnChunkY()), true
 }
 

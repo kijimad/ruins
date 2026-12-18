@@ -60,36 +60,10 @@ func NewCharacterState() (es.State[w.World], error) {
 	return &CharacterState{}, nil
 }
 
-// DungeonStateOption はDungeonStateのオプション設定関数
-type DungeonStateOption func(*DungeonState)
-
-// WithDefinitionName はダンジョン定義名を設定するオプション
-func WithDefinitionName(name string) DungeonStateOption {
-	return func(ds *DungeonState) {
-		ds.DefinitionName = name
-	}
-}
-
-// WithResume はセーブから復帰するモードにするオプション。
-// マップの再生成・プレイヤー再配置を行わず、復元済みのワールドをそのまま使う
-func WithResume() DungeonStateOption {
-	return func(ds *DungeonState) {
-		ds.Resume = true
-	}
-}
-
-// NewDungeonState はDungeonStateインスタンスを作成するファクトリー関数
-// デフォルトではBuilderTypeはPlannerTypeRandomになる
-func NewDungeonState(depth int, opts ...DungeonStateOption) es.StateFactory[w.World] {
+// NewDungeonState は world の現ステージの遺跡を映す DungeonState を作るファクトリー関数
+func NewDungeonState() es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
-		ds := &DungeonState{
-			Depth:       depth,
-			BuilderType: mapplanner.PlannerTypeRandom,
-		}
-		for _, opt := range opts {
-			opt(ds)
-		}
-		return ds, nil
+		return &DungeonState{}, nil
 	}
 }
 
@@ -117,8 +91,7 @@ func newGameState(world w.World) es.StateFactory[w.World] {
 		// 生成を終えたドライバを渡すので、地上の画面は生成しない
 		overworldState := func() (es.State[w.World], error) {
 			return &DungeonState{
-				DefinitionName:      dungeon.DungeonOverworld.Name(),
-				planner:             mapplanner.PlannerTypeOverworldField,
+				overworldPlanner:    mapplanner.PlannerTypeOverworldField,
 				overworldDefinition: dungeon.DungeonOverworld,
 				driver:              driver,
 				showOpening:         !world.Resources.Config.SkipOpening,
@@ -280,14 +253,13 @@ func loadJobState(world w.World, saveManager *save.SerializationManager, slotNam
 
 // newResumeStateFactory はロード復元時の復帰先ステートを保存内容から選ぶ。
 // 現ステージが帯データを持つ、すなわちオーバーワールドなら OverworldState で復帰して帯を
-// 再構築し、通常ダンジョンなら DungeonState で復帰する。定義名・深度から再生成はしない。
+// 再構築し、通常ダンジョンなら DungeonState で復帰する。復元済みの現ステージをそのまま映し、再生成はしない。
 func newResumeStateFactory(world w.World) es.StateFactory[w.World] {
 	if query.IsOnOverworld(world) {
 		// ロード復元。帯形状は SeamlessBand から復元するので params は nil。種別はマスタを渡す
 		return NewOverworldState(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, nil)
 	}
-	d := query.GetDungeon(world)
-	return NewDungeonState(d.CurrentStage.Depth, WithDefinitionName(d.CurrentStage.Name), WithResume())
+	return NewDungeonState()
 }
 
 // ErrNoContinuePoint は継続できるセーブが無いことを表す。エラーではなく、呼び出し側はこれを見て

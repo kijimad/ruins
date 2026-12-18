@@ -4,9 +4,9 @@ import (
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/gamelog"
-	"github.com/kijimaD/ruins/internal/geometry"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -75,7 +75,7 @@ func appendToggleActions(world w.World, playerGrid *gc.GridElement, actions []In
 	for q.Next() {
 		e := q.Entity()
 		grid := world.Components.GridElement.Get(e)
-		if geometry.ChebyshevDistance(playerGrid.Coord, grid.Coord) > 1 {
+		if plane.Chebyshev(playerGrid.Coord, grid.Coord) > 1 {
 			continue
 		}
 		if key, ok := query.LocatedStackKeyOf(world, e); ok {
@@ -173,7 +173,7 @@ func nearbyPickupActions(world w.World) []InteractionAction {
 	var actions []InteractionAction
 	for dy := consts.Tile(-1); dy <= 1; dy++ {
 		for dx := consts.Tile(-1); dx <= 1; dx++ {
-			c := consts.Coord[consts.Tile]{X: playerGrid.X + dx, Y: playerGrid.Y + dy}
+			c := plane.Coord[consts.Tile]{X: playerGrid.X + dx, Y: playerGrid.Y + dy}
 			dirLabel := query.T(world, activity.GetDirectionLabel(playerGrid, &gc.GridElement{Coord: c}))
 			if storage, ok := interactableAt(world, c, gc.InteractionStorage); ok {
 				actions = append(actions, InteractionAction{

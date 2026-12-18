@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -17,9 +18,9 @@ import (
 func parkedCubeWithPlayer(t *testing.T) (w.World, ecs.Entity) {
 	t.Helper()
 	world := testutil.InitTestWorld(t)
-	_, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	return world, cube
 }
@@ -34,7 +35,7 @@ func TestPlaceFacility(t *testing.T) {
 	require.True(t, world.Components.WeightCapacity.Has(item), "収納設備は容量を持つ")
 	query.InvalidateSpatialIndex(world)
 
-	coord := consts.Coord[consts.Tile]{X: 9, Y: 11}
+	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}
 	placed, err := PlaceFacility(world, cube, item, coord)
 	require.NoError(t, err)
 
@@ -53,7 +54,7 @@ func TestPlaceFacility_装着でないアイテムは装着しない(t *testing.
 	world, cube := parkedCubeWithPlayer(t)
 	item, err := SpawnBackpackItem(world, "wooden_sword", 1)
 	require.NoError(t, err)
-	_, err = PlaceFacility(world, cube, item, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = PlaceFacility(world, cube, item, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.Error(t, err, "Deployable でないアイテムは装着できない")
 }
 
@@ -63,7 +64,7 @@ func TestPlaceFacility_バックパック以外からは装着しない(t *testi
 	// ロケーションを持たない装着アイテム。バックパック以外からの装着は前提違反で error
 	item, err := spawnItemBase(world, "deployable_storage")
 	require.NoError(t, err)
-	_, err = PlaceFacility(world, cube, item, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = PlaceFacility(world, cube, item, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.Error(t, err, "バックパック以外の装着は装着できない")
 }
 
@@ -88,7 +89,7 @@ func TestPlaceFacility_塞がったマスには装着しない(t *testing.T) {
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
 
-	_, err = PlaceFacility(world, cube, item, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = PlaceFacility(world, cube, item, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.Error(t, err, "塞がったマスへは装着できない")
 	assert.True(t, world.Components.LocationInBackpack.Has(item), "装着できなければバックパックに残る")
 }
@@ -98,9 +99,9 @@ func TestFacilityCellFree_車体の外と操縦盤のマスは空きとみなさ
 	world, cube := parkedCubeWithPlayer(t)
 
 	got := []bool{
-		FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 8, Y: 13}),
-		FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 11, Y: 10}),
-		FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 10, Y: 10}),
+		FacilityCellFree(world, cube, plane.Coord[consts.Tile]{X: 8, Y: 13}),
+		FacilityCellFree(world, cube, plane.Coord[consts.Tile]{X: 11, Y: 10}),
+		FacilityCellFree(world, cube, plane.Coord[consts.Tile]{X: 10, Y: 10}),
 	}
 	assert.Equal(t, []bool{true, false, false}, got, "車体の角は空き、車体の外は空きでない、中心は操縦盤があるので空きでない")
 }
@@ -108,7 +109,7 @@ func TestFacilityCellFree_車体の外と操縦盤のマスは空きとみなさ
 func TestFacilityCellFree_プレイヤー以外のキャラがいるマスには装着できない(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
-	coord := consts.Coord[consts.Tile]{X: 9, Y: 11}
+	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}
 	require.True(t, FacilityCellFree(world, cube, coord), "敵を出す前は空いているはず")
 
 	_, err := SpawnEnemy(world, coord, "fireball")
@@ -126,23 +127,23 @@ func TestFacilityCellFree_退避中ステージのpropは障害物にしない(t
 	world.Components.Suspended.Add(prop, &gc.Suspended{})
 	query.InvalidateSpatialIndex(world)
 
-	assert.True(t, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 9, Y: 11}))
+	assert.True(t, FacilityCellFree(world, cube, plane.Coord[consts.Tile]{X: 9, Y: 11}))
 }
 
 func TestFacilityCellFree_マップの大きさが0だと空きなしとみなす(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: 0, TileHeight: 0}))
-	cube, err := SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	require.Nil(t, query.GetSpatialIndex(world))
 
-	assert.False(t, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 9, Y: 11}), "マップの大きさが0のときは安全側に倒して空きなしにする")
+	assert.False(t, FacilityCellFree(world, cube, plane.Coord[consts.Tile]{X: 9, Y: 11}), "マップの大きさが0のときは安全側に倒して空きなしにする")
 }
 
 func TestFacilityCellFree_壁のマスには装着できない(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
-	coord := consts.Coord[consts.Tile]{X: 9, Y: 11}
+	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}
 	require.True(t, FacilityCellFree(world, cube, coord), "壁を置く前は空いているはず")
 
 	_, err := SpawnTile(world, consts.TileNameWall, coord.X, coord.Y, nil)
@@ -156,11 +157,11 @@ func TestFacilityCellFree_propは対象マスにあるときだけ塞ぐ(t *test
 	t.Parallel()
 	tests := []struct {
 		name string
-		prop consts.Coord[consts.Tile]
+		prop plane.Coord[consts.Tile]
 		want bool
 	}{
-		{name: "対象マスのpropは塞ぐ", prop: consts.Coord[consts.Tile]{X: 9, Y: 11}, want: false},
-		{name: "別マスのpropは塞がない", prop: consts.Coord[consts.Tile]{X: 12, Y: 11}, want: true},
+		{name: "対象マスのpropは塞ぐ", prop: plane.Coord[consts.Tile]{X: 9, Y: 11}, want: false},
+		{name: "別マスのpropは塞がない", prop: plane.Coord[consts.Tile]{X: 12, Y: 11}, want: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -170,7 +171,7 @@ func TestFacilityCellFree_propは対象マスにあるときだけ塞ぐ(t *test
 			require.NoError(t, err)
 			query.InvalidateSpatialIndex(world)
 
-			assert.Equal(t, tt.want, FacilityCellFree(world, cube, consts.Coord[consts.Tile]{X: 9, Y: 11}))
+			assert.Equal(t, tt.want, FacilityCellFree(world, cube, plane.Coord[consts.Tile]{X: 9, Y: 11}))
 		})
 	}
 }
@@ -184,7 +185,7 @@ func TestRemoveFacility(t *testing.T) {
 	item, err := SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
-	placed, err := PlaceFacility(world, cube, item, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	placed, err := PlaceFacility(world, cube, item, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 
 	require.NoError(t, RemoveFacility(world, placed, player))
@@ -204,7 +205,7 @@ func TestPlaceFacility_置いた収納は探し終えた印を往復でも保つ
 	item, err := SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
-	coord := consts.Coord[consts.Tile]{X: 9, Y: 11}
+	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}
 	placed, err := PlaceFacility(world, cube, item, coord)
 	require.NoError(t, err)
 	assert.True(t, world.Components.Searched.Has(placed), "置いた収納は探さずに開ける")
@@ -224,7 +225,7 @@ func TestPlaceFacility_置いた設備のマスは塞がない(t *testing.T) {
 	item, err := SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
-	coord := consts.Coord[consts.Tile]{X: 9, Y: 11}
+	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}
 	_, err = PlaceFacility(world, cube, item, coord)
 	require.NoError(t, err)
 
@@ -241,7 +242,7 @@ func TestRemoveFacility_中身が残ると撤去しない(t *testing.T) {
 	item, err := SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
-	placed, err := PlaceFacility(world, cube, item, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	placed, err := PlaceFacility(world, cube, item, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 
 	// 設備の収納に1つ入れる
@@ -268,23 +269,23 @@ func TestRemoveFacility_操縦盤は戻さない(t *testing.T) {
 func TestMoveFacility(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
-	seat, ok := query.FacilityAt(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	seat, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.True(t, ok)
 
-	require.NoError(t, MoveFacility(world, cube, seat, consts.Coord[consts.Tile]{X: 8, Y: 12}))
-	require.Error(t, MoveFacility(world, cube, seat, consts.Coord[consts.Tile]{X: 12, Y: 11}), "車体の外へは移さない")
+	require.NoError(t, MoveFacility(world, cube, seat, plane.Coord[consts.Tile]{X: 8, Y: 12}))
+	require.Error(t, MoveFacility(world, cube, seat, plane.Coord[consts.Tile]{X: 12, Y: 11}), "車体の外へは移さない")
 
-	assert.Equal(t, []consts.Coord[consts.Tile]{{X: 8, Y: 12}, {X: 8, Y: 12}}, []consts.Coord[consts.Tile]{world.Components.GridElement.Get(seat).Coord, world.Components.GridElement.Get(cube).Coord}, "キューブの位置も操縦盤に合わせて動く")
+	assert.Equal(t, []plane.Coord[consts.Tile]{{X: 8, Y: 12}, {X: 8, Y: 12}}, []plane.Coord[consts.Tile]{world.Components.GridElement.Get(seat).Coord, world.Components.GridElement.Get(cube).Coord}, "キューブの位置も操縦盤に合わせて動く")
 }
 
 func TestFrame_置いた枠の上に落とした枠のアイテムは外す対象にも空きにもならない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	at := consts.Coord[consts.Tile]{X: 8, Y: 13}
+	at := plane.Coord[consts.Tile]{X: 8, Y: 13}
 	dropped, err := SpawnFieldItem(world, "cube_frame", at.X, at.Y, 1)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
@@ -300,23 +301,23 @@ func TestFrame_置いた枠の上に落とした枠のアイテムは外す対�
 func TestFacility_枠は設備として置くことも移すことも戻すこともできない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	item, err := SpawnItemInBackpack(world, "cube_frame", 1, player)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
 	var placed ecs.Entity
 	for _, f := range query.BodyFacilities(world, cube) {
-		if query.IsPlacedFrame(world, f) && world.Components.GridElement.Get(f).Coord == (consts.Coord[consts.Tile]{X: 8, Y: 10}) {
+		if query.IsPlacedFrame(world, f) && world.Components.GridElement.Get(f).Coord == (plane.Coord[consts.Tile]{X: 8, Y: 10}) {
 			placed = f
 		}
 	}
 	require.True(t, world.ECS.Alive(placed))
 
-	_, placeErr := PlaceFacility(world, cube, item, consts.Coord[consts.Tile]{X: 9, Y: 11})
-	moveErr := MoveFacility(world, cube, placed, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, placeErr := PlaceFacility(world, cube, item, plane.Coord[consts.Tile]{X: 9, Y: 11})
+	moveErr := MoveFacility(world, cube, placed, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	removeErr := RemoveFacility(world, placed, player)
 
 	require.ErrorIs(t, placeErr, ErrFrameNotFacility)
@@ -331,7 +332,7 @@ func TestPlaceFacility_燃料を使う設備は持ち物の間もスイッチを
 	require.NoError(t, err)
 	carried := *world.Components.Switch.Get(lamp)
 
-	_, err = PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 
 	assert.Equal(t, []gc.Switch{{On: false}, {On: false}}, []gc.Switch{carried, *world.Components.Switch.Get(lamp)})
@@ -344,7 +345,7 @@ func TestRemoveFacility_点けた設備は消して戻す(t *testing.T) {
 	require.NoError(t, err)
 	lamp, err := SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	_, err = PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	world.Components.Switch.Get(lamp).On = true
 
@@ -360,12 +361,12 @@ func TestMoveFacility_点けた灯りを移すと視界を計算し直す(t *tes
 	world, cube := parkedCubeWithPlayer(t)
 	lamp, err := SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	_, err = PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	world.Components.Switch.Get(lamp).On = true
 	query.GetVisionState(world).ConsumePendingUpdate()
 
-	require.NoError(t, MoveFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 8, Y: 12}))
+	require.NoError(t, MoveFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 8, Y: 12}))
 	assert.True(t, query.GetVisionState(world).ConsumePendingUpdate())
 }
 
@@ -374,10 +375,10 @@ func TestMoveFacility_消えた灯りを移しても視界を計算し直さな�
 	world, cube := parkedCubeWithPlayer(t)
 	lamp, err := SpawnBackpackItem(world, "deployable_lamp", 1)
 	require.NoError(t, err)
-	_, err = PlaceFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	_, err = PlaceFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	query.GetVisionState(world).ConsumePendingUpdate()
 
-	require.NoError(t, MoveFacility(world, cube, lamp, consts.Coord[consts.Tile]{X: 8, Y: 12}))
+	require.NoError(t, MoveFacility(world, cube, lamp, plane.Coord[consts.Tile]{X: 8, Y: 12}))
 	assert.False(t, query.GetVisionState(world).ConsumePendingUpdate())
 }

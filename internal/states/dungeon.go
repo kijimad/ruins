@@ -8,19 +8,16 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
-	gs "github.com/kijimaD/ruins/internal/systems"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
-	"github.com/kijimaD/ruins/internal/world/stage"
 )
 
 // DungeonState はダンジョン探索中のゲームステート
@@ -28,23 +25,16 @@ type DungeonState struct {
 	es.BaseState[w.World]
 	// baseImage は下に敷く背景
 	baseImage *ebiten.Image
-	Depth     int
-	// Danger はこの遺跡の危険度。最初のフロア生成時に確定し全階で共有する。階を降りても変わらない。
-	// ゼロ値は未確定を表す。
-	Danger consts.Danger
-	// BuilderType は使用するマップビルダーのタイプ（BuilderTypeRandom の場合はランダム選択）
-	BuilderType mapplanner.PlannerType
-	// DefinitionName はダンジョン定義名。設定されていればOnStartでリソースに反映する
-	DefinitionName string
-	// Resume はセーブからの復帰モード。trueならマップ再生成とプレイヤー再配置を行わず、
-	// 復元済みのワールド（地形・エンティティ・プレイヤー位置）をそのまま使う
-	Resume bool
+	// NewFloor は OnStart で作る遺跡の階。nil なら作らず、world の現ステージの遺跡をそのまま映す。
+	// 地上から入る階と、読み込みから戻る階は world が持つので、ここを使うのはテストが階を用意するときだけになる
+	NewFloor *dungeon.Floor
 
-	// planner・newGame・driver・overworldDefinition はオーバーワールドモードのときだけ使う。
+	// overworldPlanner・newGame・driver・overworldDefinition はオーバーワールドモードのときだけ使う。
+	// overworldPlanner は帯の生成に使い、遺跡の階のプランナーは world の DungeonVisit が持つ。
 	// 帯固有のロジックは overworld.Driver に閉じ込め、DungeonState は保持と委譲だけ行う
-	planner mapplanner.PlannerType
-	newGame *overworld.NewGameParams // 新規開始の帯パラメータ。ロード復元では nil
-	driver  *overworld.Driver        // OnStart で構成する帯ドライバ。通常ダンジョンでは nil
+	overworldPlanner mapplanner.PlannerType
+	newGame          *overworld.NewGameParams // 新規開始の帯パラメータ。ロード復元では nil
+	driver           *overworld.Driver        // OnStart で構成する帯ドライバ。通常ダンジョンでは nil
 	// overworldDefinition はオーバーワールドの種別。非 nil ならこの State は帯モード。
 	// 種別を State が直接持つことで、登録表に無いテスト用の種別も注入できる
 	overworldDefinition *dungeon.OverworldDefinition
@@ -78,8 +68,7 @@ func NewOverworldState(planner mapplanner.PlannerType, definition *dungeon.Overw
 	return func() (es.State[w.World], error) {
 		return &DungeonState{
 			// overworldDefinition を持たせることで OnStart が帯モードへ分岐する
-			DefinitionName:      definition.Name(),
-			planner:             planner,
+			overworldPlanner:    planner,
 			newGame:             params,
 			overworldDefinition: definition,
 		}, nil
@@ -119,39 +108,20 @@ func (st *DungeonState) OnStart(world w.World) error {
 		if st.driver != nil {
 			return nil
 		}
-		st.driver = overworld.NewDriver(st.planner, st.overworldDefinition, st.newGame)
+		st.driver = overworld.NewDriver(st.overworldPlanner, st.overworldDefinition, st.newGame)
 		return st.driver.Start(world)
 	}
 
-	// 進入先の遺跡定義名を決める。State に明示指定があればそれを使い、無ければ現ステージ、
-	// すなわち今いる遺跡の名前を引き継ぐ。ダンジョン定義名は CurrentStage.Name から導出する。
-	defName := st.DefinitionName
-	if defName == "" {
-		defName = query.GetDungeon(world).CurrentStage.Name
+	if st.NewFloor != nil {
+		if err := dungeon.Start(world, *st.NewFloor); err != nil {
+			return err
+		}
 	}
-	// ダンジョン種別を取得する。ここは Seamless 判定を抜けた通常ダンジョンなので DungeonDefinition のはず
-	def, err := resolveDungeonDefinition(world, defName)
+	// 遺跡の名前と深さは現ステージのキーが持つ。ここは Seamless 判定を抜けた遺跡なので DungeonDefinition のはず
+	current := query.GetDungeon(world).CurrentStage
+	def, err := dungeon.GetDungeonDefinition(world.Resources.RawMaster, current.Name)
 	if err != nil {
 		return err
-	}
-	// 単一フロアを新規生成して現ステージに確定する。初回進入や golden の単発描画で使う。
-	// これは共存を作らない: 他ステージの suspend も上り階段の結線もしないので、ゲーム中の
-	// 階層移動(地上⇄遺跡・階の上り下り)には使わないこと。それらは enterDungeon/descend の
-	// SwapTo を通し、退避と結線を伴って往復する。
-	// 復帰モードでは再生成せず、復元済みの地形・エンティティ・プレイヤー位置をそのまま使う
-	if !st.Resume {
-		key := dungeonStageKey(defName, st.Depth)
-		playerPos, _, err := st.spawnFloor(world, st.Depth, def, key)
-		if err != nil {
-			return err
-		}
-		// プレイヤーを配置する
-		if err := lifecycle.MovePlayerToPosition(world, playerPos); err != nil {
-			return err
-		}
-		// フロア移動時に探索済みマップをリセットし、現ステージを確定する
-		stage.ResetExploredTiles(world)
-		query.GetDungeon(world).CurrentStage = key
 	}
 
 	// 前フロア・復元前のSpatialIndexが残っている可能性があるため無効化して作り直す。
@@ -160,8 +130,8 @@ func (st *DungeonState) OnStart(world w.World) error {
 	query.InvalidateSpatialIndex(world)
 
 	titleText := query.T(world, def.DisplayName())
-	if st.Depth > 0 {
-		titleText = fmt.Sprintf("%s %dF", query.T(world, def.DisplayName()), st.Depth)
+	if current.Depth > 0 {
+		titleText = fmt.Sprintf("%s %dF", query.T(world, def.DisplayName()), current.Depth)
 	}
 	lifecycle.SpawnSplashText(world, titleText)
 
@@ -174,10 +144,7 @@ func (st *DungeonState) OnStart(world w.World) error {
 // 入れ替え直後の1フレームが旧ステージの視点・視界のまま描かれてチラつく
 func (st *DungeonState) completeSwap(world w.World) (es.Transition[w.World], error) {
 	query.GetVisionState(world).RequestUpdate()
-	if err := (&gs.VisionSystem{}).Update(world); err != nil {
-		return es.Transition[w.World]{}, err
-	}
-	if err := (&gs.CameraSystem{}).Update(world); err != nil {
+	if err := world.Schedule.Run(world, w.PassRefocus); err != nil {
 		return es.Transition[w.World]{}, err
 	}
 	return es.Transition[w.World]{Type: es.TransNone}, nil
@@ -219,21 +186,7 @@ func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
 		}
 	}
 
-	if err := runUpdaters(world,
-		&gs.AnimationSystem{},
-		&gs.TurnSystem{},
-		// 死者回収は Dead マーカーの反応系。プレイヤーは1ターンに複数回行動できるので毎フレーム回す。
-		// TurnSystem の後に置き、このフレームの AI ターンで死んだ敵も同フレームで撤去する
-		&gs.DeadCleanupSystem{},
-		// 死の判定より前に、デバッグの無敵のプレイヤーを満たして起こす
-		&gs.DebugInvincibleSystem{},
-		&gs.VisionSystem{},
-		&gs.CameraSystem{},
-		&gs.HUDRenderingSystem{},
-		&gs.StatsChangedSystem{},
-		&gs.WeightDirtySystem{},
-		&gs.VisualEffectSystem{},
-	); err != nil {
+	if err := world.Schedule.Run(world, w.PassFrame); err != nil {
 		return es.Transition[w.World]{}, err
 	}
 
@@ -269,9 +222,9 @@ func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
 			return es.Transition[w.World]{}, serr
 		}
 		if shifted {
-			// リベースでプレイヤーが中央へ動くが、カメラは Update 内で既に旧位置に合わせた後。
-			// カメラを再センタリングしないと、シフトしたフレームで視点がジャンプしてチラつく
-			if err := (&gs.CameraSystem{}).Update(world); err != nil {
+			// リベースでプレイヤーが中央へ動くが、視界とカメラは Update 内で既に旧位置に合わせた後。
+			// 合わせ直さないと、シフトしたフレームで視点がジャンプしてチラつく
+			if err := world.Schedule.Run(world, w.PassRefocus); err != nil {
 				return es.Transition[w.World]{}, err
 			}
 		}
@@ -295,30 +248,9 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 	}
 	// 時間帯の色は vision の環境光として per-tile に効く。全画面フィルタは松明で照らした
 	// タイルまで暗くするので掛けない。HUD レイヤは screen へ等倍で描き読みやすさを保つ
-	if err := drawRenderers(world, screen,
-		&gs.WeatherScreenSystem{}, &gs.HUDRenderingSystem{}, &gs.VisualEffectSystem{}); err != nil {
+	if err := world.Drawing.Draw(world, screen, w.DrawOverlay); err != nil {
 		return err
 	}
 	drawBusy(world, screen, &st.busyClock)
-	return nil
-}
-
-// drawRenderers は登録済みのレンダラを順に target へ描く。未登録のものは飛ばす。
-func drawRenderers(world w.World, target *ebiten.Image, renderers ...w.Renderer) error {
-	for _, renderer := range renderers {
-		name := renderer.String()
-		sys, ok := world.Renderers[name]
-		if !ok {
-			// 未登録は描画されず無音で消える。登録漏れをエラーで表面化させる
-			return fmt.Errorf("renderer not registered: %s", name)
-		}
-		r := trace.StartRegion(context.Background(), "draw:"+name)
-		err := sys.Draw(world, target)
-		r.End()
-		if err != nil {
-			return err
-		}
-	}
-
 	return nil
 }

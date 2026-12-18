@@ -8,6 +8,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/mapplanner"
@@ -44,7 +45,7 @@ func BenchmarkDungeonFrame(b *testing.B) {
 	for i := range benchDungeons {
 		bld := &benchDungeons[i]
 		world := vrt.InitReplayWorld(b)
-		sm, err := es.Init(&gs.DungeonState{Depth: 1, DefinitionName: dungeon.DebugID, BuilderType: bld.bt}, world)
+		sm, err := es.Init(&gs.DungeonState{NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: bld.bt}}, world)
 		require.NoError(b, err)
 		for range 5 {
 			require.NoError(b, sm.Update(world))
@@ -79,7 +80,7 @@ func BenchmarkTurn(b *testing.B) {
 	for i := range benchDungeons {
 		bld := &benchDungeons[i]
 		world := vrt.InitReplayWorld(b)
-		sm, err := es.Init(&gs.DungeonState{Depth: 1, DefinitionName: dungeon.DebugID, BuilderType: bld.bt}, world)
+		sm, err := es.Init(&gs.DungeonState{NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: bld.bt}}, world)
 		require.NoError(b, err)
 		// 毎フレーム待機を供給し、プレイヤーが行動してターンが進むようにする
 		world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return gs.ActionWait, true }
@@ -176,7 +177,7 @@ func BenchmarkOverworldTurn(b *testing.B) {
 func BenchmarkRemains(b *testing.B) {
 	for _, n := range []int{0, 300, 1000} {
 		world := vrt.InitReplayWorld(b)
-		sm, err := es.Init(&gs.DungeonState{Depth: 1, DefinitionName: dungeon.DebugID, BuilderType: mapplanner.LayoutPlannerType("big_room")}, world)
+		sm, err := es.Init(&gs.DungeonState{NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("big_room")}}, world)
 		require.NoError(b, err)
 		world.Resources.Input.Source = func() (inputmapper.ActionID, bool) { return gs.ActionWait, true }
 		for range 5 {
@@ -186,7 +187,7 @@ func BenchmarkRemains(b *testing.B) {
 		require.NoError(b, err)
 		pc := world.Components.GridElement.Get(player).Coord
 		for i := range n {
-			c := consts.Coord[consts.Tile]{X: pc.X - 20 + consts.Tile(i%40), Y: pc.Y - 12 + consts.Tile(i/40)}
+			c := plane.Coord[consts.Tile]{X: pc.X - 20 + consts.Tile(i%40), Y: pc.Y - 12 + consts.Tile(i/40)}
 			_, err := lifecycle.SpawnRemains(world, "red_blood_stain", c)
 			require.NoError(b, err)
 		}

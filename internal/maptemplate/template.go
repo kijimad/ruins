@@ -15,7 +15,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/kijimaD/ruins/assets"
-	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/pelletier/go-toml/v2"
 )
 
@@ -536,7 +536,7 @@ func (l *TemplateLoader) FacilityRoom(facility string, edges [4]EdgeKind, seed u
 			}
 		}
 	}
-	i, ok := consts.Pick(rand.New(rand.NewPCG(seed, mixSeed(seed, 0))), choices, func(c roomChoice) float64 { return float64(c.chunk.Weight) })
+	i, ok := random.Pick(rand.New(rand.NewPCG(seed, mixSeed(seed, 0))), choices, func(c roomChoice) float64 { return float64(c.chunk.Weight) })
 	if !ok {
 		return nil, nil, fmt.Errorf("facility '%s' room %v: %w", facility, edges, errNoChunkCandidate)
 	}
@@ -739,7 +739,7 @@ func (l *TemplateLoader) buildMergedPalette(paletteNames []string) *Palette {
 
 // selectChunkByWeightFromList はChunkTemplateのリストから重み付きランダム選択する
 func (l *TemplateLoader) selectChunkByWeightFromList(candidates []*ChunkTemplate, rng *rand.Rand) (*ChunkTemplate, error) {
-	i, ok := consts.Pick(rng, candidates, func(c *ChunkTemplate) float64 { return float64(c.Weight) })
+	i, ok := random.Pick(rng, candidates, func(c *ChunkTemplate) float64 { return float64(c.Weight) })
 	if !ok {
 		return nil, errNoChunkCandidate
 	}
@@ -864,7 +864,7 @@ func (t *ChunkTemplate) expandNested(loader *TemplateLoader, palette *Palette, c
 			if !ok {
 				continue
 			}
-			i, ok := consts.Pick(rng, entry.Chunks, func(c WeightedChunkRef) float64 { return float64(c.Weight) })
+			i, ok := random.Pick(rng, entry.Chunks, func(c WeightedChunkRef) float64 { return float64(c.Weight) })
 			if !ok {
 				return fmt.Errorf("chunk '%s' nested %q: %w", t.Name, ch, errNoChunkCandidate)
 			}

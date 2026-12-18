@@ -1,4 +1,4 @@
-package consts
+package random
 
 // Roller は [0, 1) の小数を1つ返す。*rand.Rand はそのまま満たす。
 type Roller interface {

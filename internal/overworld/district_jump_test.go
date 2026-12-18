@@ -7,6 +7,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -37,9 +38,9 @@ func TestDriver_JumpToDistrict_北で一番近い区域の南の門の前へ行�
 		row := sb.AbsChunkRow(pg.Y)
 		col := consts.Chunk(pg.X / testChunkW)
 		assert.Less(t, row, before, "北へ進む")
-		r, ok := districtAt(raws, sb.RunSeed, consts.Coord[consts.Chunk]{X: col, Y: row - 1}, cols, sb.SpawnChunkY())
+		r, ok := districtAt(raws, sb.RunSeed, plane.Coord[consts.Chunk]{X: col, Y: row - 1}, cols, sb.SpawnChunkY())
 		require.True(t, ok, "プレイヤーのすぐ北が区域")
-		assert.Equal(t, consts.Coord[consts.Chunk]{X: r.anchor.X + r.w/2, Y: r.anchor.Y + r.h}, consts.Coord[consts.Chunk]{X: col, Y: row}, "区域の南の端の真ん中の列のすぐ外")
+		assert.Equal(t, plane.Coord[consts.Chunk]{X: r.anchor.X + r.w/2, Y: r.anchor.Y + r.h}, plane.Coord[consts.Chunk]{X: col, Y: row}, "区域の南の端の真ん中の列のすぐ外")
 		assert.Equal(t, rows/2, consts.Chunk(pg.Y/testChunkH), "帯の中央の行に留まる")
 		assert.Len(t, query.CubeTiles(world), 1, "キューブを連れていく")
 	}
@@ -56,13 +57,13 @@ func TestDriver_JumpToDistrict_キューブが2台あっても重ならず設備
 	first, ok := query.ActiveCube(world)
 	require.True(t, ok)
 	at := world.Components.GridElement.Get(first).Coord
-	second, err := lifecycle.SpawnCube(world, at.Add(consts.Coord[consts.Tile]{X: 5}))
+	second, err := lifecycle.SpawnCube(world, at.Add(plane.Coord[consts.Tile]{X: 5}))
 	require.NoError(t, err)
 
 	require.NoError(t, s.JumpToDistrict(world, "lab_campus"))
 
 	cubes := []ecs.Entity{first, second}
-	bodies := map[consts.Coord[consts.Tile]]int{}
+	bodies := map[plane.Coord[consts.Tile]]int{}
 	for _, cube := range cubes {
 		for _, c := range query.BodyTiles(world, cube) {
 			bodies[c]++

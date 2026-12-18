@@ -9,6 +9,7 @@ import (
 	text "github.com/hajimehoshi/ebiten/v2/text/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/inputmapper"
@@ -127,7 +128,7 @@ func (st *CharacterJobState) handleSelection(world w.World) (es.Transition[w.Wor
 	if err != nil {
 		return es.Transition[w.World]{}, err
 	}
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, memberID)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, memberID)
 	if err != nil {
 		return es.Transition[w.World]{}, fmt.Errorf("failed to spawn player: %w", err)
 	}

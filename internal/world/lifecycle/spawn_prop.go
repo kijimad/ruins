@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -92,7 +93,7 @@ func SpawnProp(world w.World, propName string, x consts.Tile, y consts.Tile) (ec
 		return gc.InvalidEntity, err
 	}
 
-	entitySpec.GridElement = &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}}
+	entitySpec.GridElement = &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}}
 	entitySpec.LocationOnField = &gc.LocationOnField{}
 	if entitySpec.EnemySpawner != nil {
 		scheduleEnemySpawner(entitySpec.EnemySpawner, query.GetGameTime(world).TotalTurns)
@@ -109,7 +110,7 @@ func SpawnDecor(world w.World, id string, x consts.Tile, y consts.Tile) (ecs.Ent
 	if err != nil {
 		return gc.InvalidEntity, err
 	}
-	entitySpec.GridElement = &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}}
+	entitySpec.GridElement = &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}}
 	return world.Components.AddEntity(world.ECS, &entitySpec), nil
 }
 
@@ -120,7 +121,7 @@ func SpawnDungeonEntrance(world w.World, x consts.Tile, y consts.Tile, definitio
 	if err != nil {
 		return gc.InvalidEntity, err
 	}
-	entitySpec.GridElement = &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: x, Y: y}}
+	entitySpec.GridElement = &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}}
 	entitySpec.LocationOnField = &gc.LocationOnField{}
 	entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionDungeonEnter}}
 	entitySpec.DungeonEntrance = &gc.DungeonEntrance{DefinitionName: definitionName}
@@ -132,7 +133,7 @@ func SpawnDungeonEntrance(world w.World, x consts.Tile, y consts.Tile, definitio
 }
 
 // SpawnDoor は raw の door prop から扉を生成し、向きに合わせて閉じた姿にする
-func SpawnDoor(world w.World, pos consts.Coord[consts.Tile], orientation gc.DoorOrientation) (ecs.Entity, error) {
+func SpawnDoor(world w.World, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation) (ecs.Entity, error) {
 	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, "door")
 	if err != nil {
 		return gc.InvalidEntity, err

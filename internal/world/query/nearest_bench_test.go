@@ -7,6 +7,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -21,14 +22,14 @@ import (
 func BenchmarkFindNearest(b *testing.B) {
 	for _, tiles := range []int{0, 2500} {
 		world := testutil.InitTestWorld(b, testutil.WithStageLevel(gc.Level{TileWidth: consts.Tile(200), TileHeight: consts.Tile(200)}))
-		_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 100, Y: 100}, "ash")
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 100, Y: 100}, "ash")
 		require.NoError(b, err)
 
 		// キャラクター（敵）を散らす
 		rng := rand.New(rand.NewPCG(1, 2))
 		var self ecs.Entity
 		for i := range 20 {
-			e, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: consts.Tile(rng.IntN(200)), Y: consts.Tile(rng.IntN(200))}, "fireball")
+			e, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: consts.Tile(rng.IntN(200)), Y: consts.Tile(rng.IntN(200))}, "fireball")
 			require.NoError(b, err)
 			if i == 0 {
 				self = e
@@ -37,7 +38,7 @@ func BenchmarkFindNearest(b *testing.B) {
 
 		// 床タイルを模した GridElement エンティティ（キャラクターではない＝インデックス Characters に入らない）
 		for range tiles {
-			world.Components.GridElement.NewEntity(&gc.GridElement{Coord: consts.Coord[consts.Tile]{X: consts.Tile(rng.IntN(200)), Y: consts.Tile(rng.IntN(200))}})
+			world.Components.GridElement.NewEntity(&gc.GridElement{Coord: plane.Coord[consts.Tile]{X: consts.Tile(rng.IntN(200)), Y: consts.Tile(rng.IntN(200))}})
 		}
 
 		selfGrid := world.Components.GridElement.Get(self)

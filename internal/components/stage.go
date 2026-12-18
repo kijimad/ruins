@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 )
 
 // overworldStageName はオーバーワールド帯ステージの固定名。ダンジョン定義 DungeonOverworld.Name と
@@ -87,7 +88,7 @@ type PortalConnection struct {
 	// Stage は行き先ステージ
 	Stage StageKey
 	// Coord は行き先ステージ内の着地座標
-	Coord consts.Coord[consts.Tile]
+	Coord plane.Coord[consts.Tile]
 }
 
 // DungeonEntrance は遺跡入口プロップが、どの遺跡定義へ入るかを保持する。

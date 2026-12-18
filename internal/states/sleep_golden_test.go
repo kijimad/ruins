@@ -19,7 +19,7 @@ import (
 func TestGolden_Sleeping(t *testing.T) {
 	t.Parallel()
 	world := vrt.InitReplayWorld(t)
-	sm, err := es.Init(&gs.DungeonState{Depth: 1, DefinitionName: dungeon.DebugID, BuilderType: mapplanner.LayoutPlannerType("small_room")}, world)
+	sm, err := es.Init(&gs.DungeonState{NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")}}, world)
 	require.NoError(t, err)
 	for range 5 {
 		require.NoError(t, sm.Update(world))

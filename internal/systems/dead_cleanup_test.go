@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/activity"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -26,12 +27,12 @@ func TestDeadCleanupSystem(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 
 	// 1. 通常の敵（AI）エンティティ - 削除されるべき
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 3, Y: 3}, "moss_turtle")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 3, Y: 3}, "moss_turtle")
 	require.NoError(t, err)
 	world.Components.Dead.Add(enemy, &gc.Dead{})
 
 	// 2. プレイヤーエンティティ - 削除されないべき
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	world.Components.Dead.Add(player, &gc.Dead{})
 
@@ -42,7 +43,7 @@ func TestDeadCleanupSystem(t *testing.T) {
 	world.Components.Dead.Add(otherDead, &gc.Dead{})
 
 	// 4. 生きているエンティティ - 削除されないべき
-	alive, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 7, Y: 7}, "moss_turtle")
+	alive, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 7, Y: 7}, "moss_turtle")
 	require.NoError(t, err)
 
 	// DeadCleanupSystemを実行
@@ -73,12 +74,12 @@ func TestDeadCleanupSystem_EnemiesKilledStat(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 
 	// 敵の死は撃破としてカウントされる
-	enemy, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 3, Y: 3}, "moss_turtle")
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 3, Y: 3}, "moss_turtle")
 	require.NoError(t, err)
 	world.Components.Dead.Add(enemy, &gc.Dead{})
 
 	// プレイヤーの死はカウントしない
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	world.Components.Dead.Add(player, &gc.Dead{})
 
@@ -140,7 +141,7 @@ func TestDeadCleanupSystem_WithDropTable(t *testing.T) {
 	world.Components.Name.Add(enemy, &gc.Name{Name: "灰の偶像"})
 	world.Components.Dead.Add(enemy, &gc.Dead{})
 	world.Components.DropTable.Add(enemy, &gc.DropTable{Name: "ash_idol"})
-	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 
 	// DeadCleanupSystem実行前のアイテムエンティティ数をカウント
 	itemCountBefore := 0
@@ -181,7 +182,7 @@ func TestDeadCleanupSystem_WithDropTableDrops(t *testing.T) {
 	world.Components.Name.Add(enemy, &gc.Name{Name: "火の玉"})
 	world.Components.Dead.Add(enemy, &gc.Dead{})
 	world.Components.DropTable.Add(enemy, &gc.DropTable{Name: "fireball"})
-	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 
 	// 実行前のアイテム数
 	itemCountBefore := 0
@@ -214,7 +215,7 @@ func TestDeadCleanupSystem_WithoutDropTable(t *testing.T) {
 	enemy := world.ECS.NewEntity()
 	world.Components.Name.Add(enemy, &gc.Name{Name: "火の玉"})
 	world.Components.Dead.Add(enemy, &gc.Dead{})
-	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 
 	// 実行前のアイテム数
 	itemCountBefore := 0
@@ -282,8 +283,8 @@ func TestDeadCleanupSystem_壊れた収納propは中身を足元へ出す(t *tes
 }
 
 // remainsByCoord は置かれた跡を座標から名前への対応で集める
-func remainsByCoord(world w.World) map[consts.Coord[consts.Tile]]i18n.Msgid {
-	got := map[consts.Coord[consts.Tile]]i18n.Msgid{}
+func remainsByCoord(world w.World) map[plane.Coord[consts.Tile]]i18n.Msgid {
+	got := map[plane.Coord[consts.Tile]]i18n.Msgid{}
 	q := query.ActiveFilter3[gc.GridElement, gc.Name, gc.Remains](world).Query()
 	for q.Next() {
 		e := q.Entity()
@@ -315,19 +316,19 @@ func TestDeadCleanupSystem_死んだ敵と壊れた物の座標に行の跡を�
 	chair, err := lifecycle.SpawnProp(world, "chair", 3, 3)
 	require.NoError(t, err)
 	world.Components.Dead.Add(chair, &gc.Dead{})
-	bat, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
+	bat, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "bat")
 	require.NoError(t, err)
 	world.Components.Dead.Add(bat, &gc.Dead{})
-	turtle, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 7, Y: 7}, "moss_turtle")
+	turtle, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 7, Y: 7}, "moss_turtle")
 	require.NoError(t, err)
 	world.Components.Dead.Add(turtle, &gc.Dead{})
 	other := world.ECS.NewEntity()
-	world.Components.GridElement.Add(other, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 9, Y: 9}})
+	world.Components.GridElement.Add(other, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 9, Y: 9}})
 	world.Components.Dead.Add(other, &gc.Dead{})
 
 	require.NoError(t, (&DeadCleanupSystem{}).Update(world))
 
-	assert.Equal(t, map[consts.Coord[consts.Tile]]i18n.Msgid{
+	assert.Equal(t, map[plane.Coord[consts.Tile]]i18n.Msgid{
 		{X: 3, Y: 3}: "Wood Splinters",
 		{X: 5, Y: 5}: "Blood Stain",
 	}, remainsByCoord(world))
@@ -337,9 +338,9 @@ func TestDeadCleanupSystem_跡のあるマスには重ねて置かない(t *test
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	_, err := lifecycle.SpawnRemains(world, "stone_rubble", consts.Coord[consts.Tile]{X: 2, Y: 2})
+	_, err := lifecycle.SpawnRemains(world, "stone_rubble", plane.Coord[consts.Tile]{X: 2, Y: 2})
 	require.NoError(t, err)
-	turtle, err := lifecycle.SpawnEnemy(world, consts.Coord[consts.Tile]{X: 2, Y: 2}, "moss_turtle")
+	turtle, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 2, Y: 2}, "moss_turtle")
 	require.NoError(t, err)
 	world.Components.Dead.Add(turtle, &gc.Dead{})
 	// 同じ tick に同じマスで2つ壊れる
@@ -352,28 +353,28 @@ func TestDeadCleanupSystem_跡のあるマスには重ねて置かない(t *test
 	require.NoError(t, (&DeadCleanupSystem{}).Update(world))
 
 	got := remainsByCoord(world)
-	assert.ElementsMatch(t, []consts.Coord[consts.Tile]{{X: 2, Y: 2}, {X: 4, Y: 4}}, slices.Collect(maps.Keys(got)))
-	assert.Equal(t, i18n.Msgid("Stone Rubble"), got[consts.Coord[consts.Tile]{X: 2, Y: 2}], "先にあった跡が残る")
+	assert.ElementsMatch(t, []plane.Coord[consts.Tile]{{X: 2, Y: 2}, {X: 4, Y: 4}}, slices.Collect(maps.Keys(got)))
+	assert.Equal(t, i18n.Msgid("Stone Rubble"), got[plane.Coord[consts.Tile]{X: 2, Y: 2}], "先にあった跡が残る")
 }
 
 func TestDeadCleanupSystem_キューブに置いた設備は跡を置かずに消える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, consts.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
-	facility, err := lifecycle.PlaceFacility(world, cube, item, consts.Coord[consts.Tile]{X: 9, Y: 11})
+	facility, err := lifecycle.PlaceFacility(world, cube, item, plane.Coord[consts.Tile]{X: 9, Y: 11})
 	require.NoError(t, err)
 	world.Components.Dead.Add(facility, &gc.Dead{})
 
 	require.NoError(t, (&DeadCleanupSystem{}).Update(world))
 
 	assert.False(t, world.ECS.Alive(facility))
-	assert.Equal(t, map[consts.Coord[consts.Tile]]i18n.Msgid{}, remainsByCoord(world))
+	assert.Equal(t, map[plane.Coord[consts.Tile]]i18n.Msgid{}, remainsByCoord(world))
 }
 
 func TestDeadCleanupSystem_置物の行が無い置物はエラーを返す(t *testing.T) {
@@ -399,5 +400,5 @@ func TestDeadCleanupSystem_地面の飾りは跡を置かずに消える(t *test
 	require.NoError(t, (&DeadCleanupSystem{}).Update(world))
 
 	assert.False(t, world.ECS.Alive(grass))
-	assert.Equal(t, map[consts.Coord[consts.Tile]]i18n.Msgid{}, remainsByCoord(world))
+	assert.Equal(t, map[plane.Coord[consts.Tile]]i18n.Msgid{}, remainsByCoord(world))
 }

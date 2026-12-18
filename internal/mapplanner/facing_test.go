@@ -6,13 +6,14 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestRowPoses_並びごとに背が塞がり前が空く側を向く(t *testing.T) {
 	t.Parallel()
 
-	type coord = consts.Coord[consts.Tile]
+	type coord = plane.Coord[consts.Tile]
 	set := func(cs ...coord) map[coord]bool {
 		m := map[coord]bool{}
 		for _, c := range cs {

@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -28,7 +29,7 @@ func TestChunkTypeAt_開始チャンクは墜落現場で区域が重ならな�
 		assert.Equal(t, chunkCrashSite, chunkTypeAt(raws, seed, start, cols, spawnRow), "seed=%d", seed)
 		for y := spawnRow - 20; y <= spawnRow+20; y++ {
 			for x := range cols {
-				r, ok := districtAt(raws, seed, consts.Coord[consts.Chunk]{X: x, Y: y}, cols, spawnRow)
+				r, ok := districtAt(raws, seed, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, spawnRow)
 				if ok {
 					assert.False(t, r.contains(start), "seed=%d 区域 %v は開始チャンクを含まない", seed, r.anchor)
 				}
@@ -61,7 +62,7 @@ func TestCrashSites_全ての絵は奇数の大きさでチャンクに収まる
 
 // crashSiteGroundNames は墜落現場の地面のタイルに載る、タイル以外の名前を集める
 func crashSiteGroundNames(world w.World) []string {
-	ground := map[consts.Coord[consts.Tile]]bool{}
+	ground := map[plane.Coord[consts.Tile]]bool{}
 	tiles := ecs.NewFilter2[gc.GridElement, gc.Tile](world.ECS).Query()
 	for tiles.Next() {
 		e := tiles.Entity()
@@ -106,7 +107,7 @@ func TestDriver_Start_墜落現場で始まる(t *testing.T) {
 		require.NoError(t, s.Start(world))
 
 		start := spawnChunkOf(cols, query.GetSeamlessBand(world).SpawnChunkY())
-		center := consts.Coord[consts.Tile]{X: start.X.Tiles(chunkW) + chunkW/2, Y: start.Y.Tiles(chunkH) + chunkH/2}
+		center := plane.Coord[consts.Tile]{X: start.X.Tiles(chunkW) + chunkW/2, Y: start.Y.Tiles(chunkH) + chunkH/2}
 		player, err := query.GetPlayerEntity(world)
 		require.NoError(t, err)
 		assert.Equal(t, center, world.Components.GridElement.Get(player).Coord, "seed=%d プレイヤーは絵の真ん中に立つ", seed)

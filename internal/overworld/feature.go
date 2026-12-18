@@ -2,6 +2,8 @@ package overworld
 
 import (
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -25,21 +27,21 @@ type Placement struct {
 // Y は枠で割り、オフセットを [0, Spacing-Separation) から引く。X は帯が [0, cols) に
 // 有界なので枠で割らず、帯の全列から当選列を1つ引く。こうしないと列数より大きい
 // オフセットを引いた枠の当選が帯の外へ落ち、列数の少ない帯に地物がほぼ出なくなる。
-func (p Placement) At(runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk) bool {
-	return c == p.WinnerOf(runSeed, consts.FloorDiv(c.Y, p.Spacing), cols)
+func (p Placement) At(runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk) bool {
+	return c == p.WinnerOf(runSeed, plane.FloorDiv(c.Y, p.Spacing), cols)
 }
 
 // WinnerOf は枠 ry の当選チャンク座標を返す。生成を伴わない純関数なので、
 // 道の結線や情報サービスが近傍の地物位置を「生成せずに算出」する基盤になる。
-func (p Placement) WinnerOf(runSeed uint64, ry, cols consts.Chunk) consts.Coord[consts.Chunk] {
+func (p Placement) WinnerOf(runSeed uint64, ry, cols consts.Chunk) plane.Coord[consts.Chunk] {
 	// Spacing <= Separation だと差が負になり uint64 キャストで巨大値へアンダーフローし、
 	// オフセット抽選が壊れる。raw のスキーマが separation < spacing を保証するので never として弾く
 	if p.Spacing <= p.Separation {
 		panic("Placement: Spacing must be greater than Separation")
 	}
 	span := uint64(p.Spacing - p.Separation)
-	h := consts.Mix2D(runSeed^p.Salt, ry, 0)
-	return consts.Coord[consts.Chunk]{
+	h := random.Mix2D(runSeed^p.Salt, ry, 0)
+	return plane.Coord[consts.Chunk]{
 		X: consts.Chunk((h / span) % uint64(cols)),
 		Y: ry*p.Spacing + consts.Chunk(h%span),
 	}
@@ -56,7 +58,7 @@ type chunkGeom struct {
 // feature は1種類の地物。c がその地物に該当するかを runSeed・座標・cols の純関数で判定し、
 // 該当すれば中身を配置する。種類の追加は実装を1つ足すことに還元し、分岐は増やさない。
 type feature interface {
-	place(world w.World, runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error
+	place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error
 }
 
 // features は登録済みの地物一覧。種類を増やすときはここへ実装を足す。施設の絵は下地を残す地形のマスに
@@ -104,7 +106,7 @@ func placementFrom(f rawschema.PointFeature) Placement {
 
 // PlaceFeatures は登録済みの地物を評価し、該当チャンクへ中身を配置する。
 // 判定はすべて runSeed・座標・cols・開始の行の純関数で、開始チャンクの特例は分類の中にだけ置く。
-func PlaceFeatures(world w.World, runSeed uint64, c consts.Coord[consts.Chunk], cols consts.Chunk, offsetX, offsetY, chunkW, chunkH consts.Tile) error {
+func PlaceFeatures(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, offsetX, offsetY, chunkW, chunkH consts.Tile) error {
 	g := chunkGeom{
 		offsetX: offsetX, offsetY: offsetY, chunkW: chunkW, chunkH: chunkH,
 		tiles: &tileIndex{world: world, loX: offsetX, hiX: offsetX + chunkW},

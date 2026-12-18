@@ -7,6 +7,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"github.com/kijimaD/ruins/internal/colors"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
@@ -50,7 +51,7 @@ func NewSplashTextEffect(textStr string, face text.Face, screenW, screenH int) *
 			Alpha:       0.0,
 		},
 		TextProperties: TextProperties{
-			Offset: consts.Coord[float64]{X: float64(screenW) / 2, Y: float64(screenH) * 2 / 5},
+			Offset: plane.Coord[float64]{X: float64(screenW) / 2, Y: float64(screenH) * 2 / 5},
 			Text:   textStr,
 			Color:  splashTextColor,
 		},
@@ -80,7 +81,7 @@ func NewDamageEffect(damage int, element rawschema.Element, elementMult consts.P
 			Alpha:       0.0,
 		},
 		TextProperties: TextProperties{
-			Offset: consts.Coord[float64]{X: 0, Y: -8},
+			Offset: plane.Coord[float64]{X: 0, Y: -8},
 			Text:   text,
 			Color:  elementDamageColor(element),
 		},
@@ -147,7 +148,7 @@ func NewMissEffect() *DamageTextEffect {
 			Alpha:       0.0,
 		},
 		TextProperties: TextProperties{
-			Offset: consts.Coord[float64]{X: 0, Y: -8},
+			Offset: plane.Coord[float64]{X: 0, Y: -8},
 			Text:   "MISS",
 			Color:  damageMissColor,
 		},
@@ -168,7 +169,7 @@ func NewHealEffect(amount int) *DamageTextEffect {
 			Alpha:       0.0,
 		},
 		TextProperties: TextProperties{
-			Offset: consts.Coord[float64]{X: 0, Y: -8},
+			Offset: plane.Coord[float64]{X: 0, Y: -8},
 			Text:   fmt.Sprintf("+%d", amount),
 			Color:  damageHealColor,
 		},

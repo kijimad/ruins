@@ -3,6 +3,7 @@ package query
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -36,8 +37,8 @@ func FirstRaidTurn(appear consts.Turn) consts.Turn {
 }
 
 // SpawnerTiles は帯の中の壊れていないスポナーの位置を返す
-func SpawnerTiles(world w.World) []consts.Coord[consts.Tile] {
-	var out []consts.Coord[consts.Tile]
+func SpawnerTiles(world w.World) []plane.Coord[consts.Tile] {
+	var out []plane.Coord[consts.Tile]
 	q := ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		_, g := q.Get()
@@ -75,12 +76,12 @@ func NextRaidTurn(world w.World, turn consts.Turn) (consts.Turn, bool) {
 
 // RaidTargets は襲撃の敵が狙う的の位置を返す。今の段では敵はプレイヤーだけを攻撃するので、プレイヤーの位置にする。
 // プレイヤーがいなければ空を返す
-func RaidTargets(world w.World) []consts.Coord[consts.Tile] {
+func RaidTargets(world w.World) []plane.Coord[consts.Tile] {
 	player, err := GetPlayerEntity(world)
 	if err != nil || !world.Components.GridElement.Has(player) {
 		return nil
 	}
-	return []consts.Coord[consts.Tile]{world.Components.GridElement.Get(player).Coord}
+	return []plane.Coord[consts.Tile]{world.Components.GridElement.Get(player).Coord}
 }
 
 // dayAndOffset は経過ターンを、何日目かとその日の中のターンに分ける

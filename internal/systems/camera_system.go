@@ -12,13 +12,13 @@ import (
 type CameraSystem struct{}
 
 // String はシステム名を返す
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys CameraSystem) String() string {
 	return "CameraSystem"
 }
 
 // Update はカメラをプレイヤーの位置へ合わせる
-// w.Updater interfaceを実装
+// schedule.System を満たす
 func (sys *CameraSystem) Update(world w.World) error {
 	var playerGridElement *gc.GridElement
 

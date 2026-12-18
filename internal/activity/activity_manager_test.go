@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 
@@ -254,10 +255,10 @@ func TestProcessContinuousActivities(t *testing.T) {
 	// 長い待機の敵接近チェックは位置を前提とするため、実際のアクターと同様に座標を与える
 	actor1 := world.ECS.NewEntity()
 	world.Components.TurnBased.Add(actor1, &gc.TurnBased{})
-	world.Components.GridElement.Add(actor1, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 5, Y: 5}})
+	world.Components.GridElement.Add(actor1, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 	actor2 := world.ECS.NewEntity()
 	world.Components.TurnBased.Add(actor2, &gc.TurnBased{})
-	world.Components.GridElement.Add(actor2, &gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 6, Y: 5}})
+	world.Components.GridElement.Add(actor2, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 6, Y: 5}})
 
 	// 短いアクティビティと長いアクティビティを開始
 	shortComp := NewActivity(gc.BehaviorWait, 2) // 2ターンで完了
@@ -353,14 +354,14 @@ func TestConsumePassCost_移動コストのある移動先(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// 通常移動のAP消費を記録する。
 		// ExecuteはArchetypeを変える構造変更を伴うため、TurnBasedは都度取り直す
 		apBefore := world.Components.TurnBased.Get(player).AP.Current
 
-		_, err = Execute(NewMoveActivity(gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 11, Y: 10}}), player, world)
+		_, err = Execute(NewMoveActivity(gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}}), player, world)
 		require.NoError(t, err)
 
 		normalCost := apBefore - world.Components.TurnBased.Get(player).AP.Current
@@ -371,7 +372,7 @@ func TestConsumePassCost_移動コストのある移動先(t *testing.T) {
 		_, err = lifecycle.SpawnProp(world, "moving_stone", 12, 10)
 		require.NoError(t, err)
 
-		_, err = Execute(NewMoveActivity(gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 12, Y: 10}}), player, world)
+		_, err = Execute(NewMoveActivity(gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 12, Y: 10}}), player, world)
 		require.NoError(t, err)
 
 		modCost := apBefore - world.Components.TurnBased.Get(player).AP.Current
@@ -400,7 +401,7 @@ func TestLastActivity(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		_, err = Execute(NewWaitActivity(1), player, world)
@@ -421,7 +422,7 @@ func TestLastActivity(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
 		// 待機
@@ -439,7 +440,7 @@ func TestLastActivity(t *testing.T) {
 		assert.Equal(t, expected, result)
 
 		// 移動
-		_, err = Execute(NewMoveActivity(gc.GridElement{Coord: consts.Coord[consts.Tile]{X: 10, Y: 9}}), player, world)
+		_, err = Execute(NewMoveActivity(gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 9}}), player, world)
 		require.NoError(t, err)
 
 		result = GetLastResult(player, world)
@@ -456,7 +457,7 @@ func TestLastActivity(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 		require.NoError(t, err)
 
 		// 存在しないターゲットへの攻撃（失敗する）
@@ -542,7 +543,7 @@ func TestExecute_コンポーネントがnilならエラーを返す(t *testing.
 func TestExecute_DoTurnが失敗するとエラーを返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 
 	// Validate は会話と中立だけを見る。名前を持たない相手は DoTurn で失敗する

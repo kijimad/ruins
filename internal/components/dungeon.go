@@ -4,6 +4,7 @@ import (
 	"image/color"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 )
 
 // TileIdx はタイル番号
@@ -69,6 +70,17 @@ type Dungeon struct {
 	CurrentStage StageKey
 }
 
+// DungeonVisit は今入っている遺跡の訪れを持つシングルトン。遺跡へ入るたびに決め直し、その遺跡の全ての階を
+// 作るときに使う。読み込みの後も同じ遺跡の続きの階を同じ決まりで作れるよう保存する。地上へ戻っても前の遺跡の
+// 値が残るので、遺跡へ入る経路は階を作る前にかならず決め直す
+type DungeonVisit struct {
+	// Danger は遺跡の危険度。決めた危険度は consts.MinDanger 以上なので、0 は決めていないことだけを表す。
+	// 0 なら階を作るたびに日数から決める
+	Danger consts.Danger
+	// Planner は階を作るプランナーの名前。空なら遺跡の定義のプールから選ぶ
+	Planner string
+}
+
 // NewDungeon は初期化されたDungeonを返す
 func NewDungeon() *Dungeon {
 	return &Dungeon{}
@@ -84,16 +96,16 @@ type Level struct {
 }
 
 // CoordToIndex はタイル座標から、タイルスライスのインデックスを求める
-func (l *Level) CoordToIndex(pos consts.Coord[consts.Tile]) TileIdx {
+func (l *Level) CoordToIndex(pos plane.Coord[consts.Tile]) TileIdx {
 	return TileIdx(int(pos.Y)*int(l.TileWidth) + int(pos.X))
 }
 
 // IndexToCoord はタイルスライスのインデックスからタイル座標を求める。CoordToIndex の逆操作
-func (l *Level) IndexToCoord(idx TileIdx) consts.Coord[consts.Tile] {
+func (l *Level) IndexToCoord(idx TileIdx) plane.Coord[consts.Tile] {
 	x := consts.Tile(int(idx) % int(l.TileWidth))
 	y := consts.Tile(int(idx) / int(l.TileWidth))
 
-	return consts.Coord[consts.Tile]{X: x, Y: y}
+	return plane.Coord[consts.Tile]{X: x, Y: y}
 }
 
 // Width はステージ幅。横の全体ピクセル数

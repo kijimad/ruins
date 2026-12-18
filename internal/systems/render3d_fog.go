@@ -5,6 +5,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/render3d"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -73,7 +74,7 @@ func (f sceneFog) amount(p render3d.Vec) float64 {
 
 // outside は c のマスの中心が霧の端より外にあるかを返す。霧の端は視界の半径なので、外のマスは今見えることが無い。
 // 外の記憶のマスを描くと、霧の床の輪の上や、筒が立たない方向の黒い背景の上に浮く。地上で描く物はこれで外を落とす
-func (f sceneFog) outside(c consts.Coord[consts.Tile]) bool {
+func (f sceneFog) outside(c plane.Coord[consts.Tile]) bool {
 	return f.enabled && math.Hypot(float64(c.X)+0.5-f.cx, float64(c.Y)+0.5-f.cz) > f.end
 }
 
@@ -94,7 +95,7 @@ func (f sceneFog) clip(t tintFunc) tintFunc {
 // 視界が霧の端まで届く方向にだけ積む。板ごとに霧の端の1マス内側のマスが見えているかを seen で確かめ、壁の陰や地図の外には立てない。
 // 見えるマスは中心が視界の半径以内なので、遮る物が無ければそのマスは必ず見えている。
 // 床の輪と筒は場面より先に描く。半径の内側の物は霧より手前にあり、外の物は霧の濃さが1で霧と同じ色なので、前後を比べなくてよい。筒は内側の面がカメラを向く板だけを積む。吹雪で筒が狭まりカメラが筒の外に出ても、手前の板が場面を隠さない
-func (f sceneFog) collectBank(quads []r3quad, projector render3d.Projector, seen func(consts.Coord[consts.Tile]) bool) []r3quad {
+func (f sceneFog) collectBank(quads []r3quad, projector render3d.Projector, seen func(plane.Coord[consts.Tile]) bool) []r3quad {
 	if !f.enabled {
 		return quads
 	}
@@ -108,7 +109,7 @@ func (f sceneFog) collectBank(quads []r3quad, projector render3d.Projector, seen
 	seenAt := make([]bool, segments)
 	for i := range segments {
 		mid := render3d.Scale(render3d.Add(at(i, inner, 0), at(i+1, inner, 0)), 0.5)
-		seenAt[i] = seen(consts.Coord[consts.Tile]{X: consts.Tile(math.Floor(mid.X)), Y: consts.Tile(math.Floor(mid.Z))})
+		seenAt[i] = seen(plane.Coord[consts.Tile]{X: consts.Tile(math.Floor(mid.X)), Y: consts.Tile(math.Floor(mid.Z))})
 		if !seenAt[i] {
 			continue
 		}

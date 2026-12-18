@@ -118,6 +118,7 @@ var Registry = []Def{
 	// singleton ================
 	{Field: "GameLog"},         // ゲームログストレージを保持するシングルトン
 	{Field: "Dungeon"},         // ダンジョン状態を保持するシングルトン
+	{Field: "DungeonVisit"},    // 今入っている遺跡の危険度とプランナーを保持するシングルトン。serde 保存
 	{Field: "TurnState"},       // ターン状態を保持するシングルトン
 	{Field: "SpatialIndex"},    // 空間インデックスを保持するシングルトン
 	{Field: "RaidDistanceMap"}, // 襲撃の的からの距離の地図を保持するシングルトン

@@ -7,6 +7,8 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -25,12 +27,12 @@ const outdoorLootItemChannel uint64 = 0x6c6f6f745f69746d // "loot_itm"
 // occupied は草・樹木の散布と共有して重なりを避ける。group は散布ゾーン行の lootGroup から引き、
 // 抽選は建物 loot と同じ raw.SelectFromItemGroup で行い、深度は扱わない。乱数は
 // 散布とは別の salt から引き、地物や建物 loot の消費順と干渉させない。同一 seed で同一結果、再訪で一致する。
-func scatterOutdoorLoot(world w.World, runSeed uint64, c consts.Coord[consts.Chunk], g chunkGeom, cat scatterCatalog, accept func(consts.Coord[consts.Tile]) bool, occupied map[gc.GridElement]bool) error {
+func scatterOutdoorLoot(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], g chunkGeom, cat scatterCatalog, accept func(plane.Coord[consts.Tile]) bool, occupied map[gc.GridElement]bool) error {
 	groupID := cat.LootGroup
 
 	// タイル選択の seed とアイテム抽選の rng を別チャネルにする。同一 seed だと「どこに置くか」と「何を置くか」が
 	// 相関しうるので、アイテム側は専用チャネルを XOR して無相関にする
-	selSeed := consts.Mix2D(runSeed^outdoorLootSalt, c.X, c.Y)
+	selSeed := random.Mix2D(runSeed^outdoorLootSalt, c.X, c.Y)
 	rng := rand.New(rand.NewPCG(selSeed^outdoorLootItemChannel, outdoorLootSalt))
 	// 置くタイル数は散布ゾーンの密度から面積で導く。反復乱数でなく密度で決めるので純関数のまま
 	count := int(math.Round(float64(g.chunkW) * float64(g.chunkH) * cat.LootDensity))
@@ -43,7 +45,7 @@ func scatterOutdoorLoot(world w.World, runSeed uint64, c consts.Coord[consts.Chu
 		if len(draws) == 0 {
 			continue // 屑物 group は確率が低く、何も出ないタイルが多い。そのタイルは空けておく
 		}
-		bl := consts.Coord[consts.Tile]{X: g.offsetX + rel.X, Y: g.offsetY + rel.Y}
+		bl := plane.Coord[consts.Tile]{X: g.offsetX + rel.X, Y: g.offsetY + rel.Y}
 		for _, d := range draws {
 			if d.Name == "" {
 				continue

@@ -1,9 +1,8 @@
-package geometry
+package plane
 
 import (
 	"testing"
 
-	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -50,25 +49,25 @@ func TestIsAdjacent(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			a := consts.Coord[int]{X: tt.x0, Y: tt.y0}
-			b := consts.Coord[int]{X: tt.x1, Y: tt.y1}
+			a := Coord[int]{X: tt.x0, Y: tt.y0}
+			b := Coord[int]{X: tt.x1, Y: tt.y1}
 			assert.Equal(t, tt.expected, IsAdjacent(a, b))
 		})
 	}
 }
 
-func TestBresenhamLine(t *testing.T) {
+func TestLine(t *testing.T) {
 	t.Parallel()
 
 	t.Run("隣接は空", func(t *testing.T) {
 		t.Parallel()
-		points := BresenhamLine(consts.Coord[int]{X: 0, Y: 0}, consts.Coord[int]{X: 1, Y: 0})
+		points := Line(Coord[int]{X: 0, Y: 0}, Coord[int]{X: 1, Y: 0})
 		assert.Empty(t, points)
 	})
 
 	t.Run("水平線は始点終点を含まない", func(t *testing.T) {
 		t.Parallel()
-		points := BresenhamLine(consts.Coord[int]{X: 0, Y: 0}, consts.Coord[int]{X: 3, Y: 0})
+		points := Line(Coord[int]{X: 0, Y: 0}, Coord[int]{X: 3, Y: 0})
 		assert.Len(t, points, 2)
 		assert.Equal(t, 1, points[0].X)
 		assert.Equal(t, 2, points[1].X)
@@ -76,7 +75,7 @@ func TestBresenhamLine(t *testing.T) {
 
 	t.Run("同じ座標なら空", func(t *testing.T) {
 		t.Parallel()
-		points := BresenhamLine(consts.Coord[int]{X: 5, Y: 5}, consts.Coord[int]{X: 5, Y: 5})
+		points := Line(Coord[int]{X: 5, Y: 5}, Coord[int]{X: 5, Y: 5})
 		assert.Empty(t, points)
 	})
 }
@@ -89,30 +88,4 @@ func TestAbs(t *testing.T) {
 	assert.Equal(t, 0, Abs(0))
 }
 
-func TestWithinRect(t *testing.T) {
-	t.Parallel()
-
-	center := consts.Coord[consts.Tile]{X: 10, Y: 10}
-	// 東西3・南北1の横長で縦横別の内外を確かめる
-	ext := consts.Coord[consts.Tile]{X: 3, Y: 1}
-
-	tests := []struct {
-		name  string
-		coord consts.Coord[consts.Tile]
-		want  bool
-	}{
-		{"中心は内", consts.Coord[consts.Tile]{X: 10, Y: 10}, true},
-		{"東の境界は内", consts.Coord[consts.Tile]{X: 13, Y: 10}, true},
-		{"東の境界外は外", consts.Coord[consts.Tile]{X: 14, Y: 10}, false},
-		{"西の境界は内", consts.Coord[consts.Tile]{X: 7, Y: 10}, true},
-		{"南北の境界は内", consts.Coord[consts.Tile]{X: 10, Y: 11}, true},
-		{"南北の境界外は外", consts.Coord[consts.Tile]{X: 10, Y: 12}, false},
-		{"横は入るが縦で外れる角", consts.Coord[consts.Tile]{X: 13, Y: 12}, false},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			assert.Equal(t, tt.want, WithinRect(tt.coord, center, ext))
-		})
-	}
-}
+type tile int

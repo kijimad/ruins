@@ -3,6 +3,7 @@ package mapplanner
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
@@ -32,7 +33,7 @@ func (b RectRoomPlanner) PlanRooms(planData *MetaPlan) {
 	bottomW := b.Row.RoomSize.Roll(planData.RNG)
 	bottomH := b.Row.RoomSize.Roll(planData.RNG)
 	bottomX := planData.RNG.IntN(width)
-	rooms = append(rooms, gc.Rect{Min: consts.Coord[consts.Tile]{X: consts.Tile(bottomX), Y: consts.Tile(max(height-bottomH, 0))}, Max: consts.Coord[consts.Tile]{X: consts.Tile(min(bottomX+bottomW, width) - 1), Y: consts.Tile(height - 1)}})
+	rooms = append(rooms, gc.Rect{Min: plane.Coord[consts.Tile]{X: consts.Tile(bottomX), Y: consts.Tile(max(height-bottomH, 0))}, Max: plane.Coord[consts.Tile]{X: consts.Tile(min(bottomX+bottomW, width) - 1), Y: consts.Tile(height - 1)}})
 
 	// 残りの部屋はランダム配置
 	maxRooms := b.Row.Rooms.Roll(planData.RNG)
@@ -49,6 +50,6 @@ func (b RectRoomPlanner) createRoom(planData *MetaPlan, width, height, y int) gc
 	x := planData.RNG.IntN(width)
 	w := b.Row.RoomSize.Roll(planData.RNG)
 	h := b.Row.RoomSize.Roll(planData.RNG)
-	return gc.Rect{Min: consts.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(max(y, 0))}, Max: consts.Coord[consts.Tile]{X: consts.Tile(min(x+w, width) - 1), Y: consts.Tile(min(y+h, height) - 1)}}
+	return gc.Rect{Min: plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(max(y, 0))}, Max: plane.Coord[consts.Tile]{X: consts.Tile(min(x+w, width) - 1), Y: consts.Tile(min(y+h, height) - 1)}}
 
 }

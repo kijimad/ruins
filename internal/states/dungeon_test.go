@@ -8,6 +8,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/input"
 	"github.com/kijimaD/ruins/internal/inputmapper"
@@ -108,7 +109,7 @@ func TestDoActionMovementActions(t *testing.T) {
 
 			initialX, initialY := 10, 10
 			world := testutil.InitTestWorld(t)
-			playerEntity, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: consts.Tile(initialX), Y: consts.Tile(initialY)}, "ash")
+			playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: consts.Tile(initialX), Y: consts.Tile(initialY)}, "ash")
 			require.NoError(t, err)
 
 			state := &DungeonState{}
@@ -193,7 +194,7 @@ func TestDoActionTurnManagement(t *testing.T) {
 			var playerEntity ecs.Entity
 			if tt.isMoveAction {
 				var err error
-				playerEntity, err = lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: consts.Tile(initialX), Y: consts.Tile(initialY)}, "ash")
+				playerEntity, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: consts.Tile(initialX), Y: consts.Tile(initialY)}, "ash")
 				require.NoError(t, err)
 			}
 
@@ -325,7 +326,7 @@ func TestDoActionRotate_回してから直進で斜めに動く(t *testing.T) {
 
 	initialX, initialY := 10, 10
 	world := testutil.InitTestWorld(t)
-	playerEntity, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: consts.Tile(initialX), Y: consts.Tile(initialY)}, "ash")
+	playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: consts.Tile(initialX), Y: consts.Tile(initialY)}, "ash")
 	require.NoError(t, err)
 
 	state := &DungeonState{}
@@ -388,38 +389,8 @@ func TestDoActionUIActionsAlwaysWork(t *testing.T) {
 	}
 }
 
-// TestNewDungeonState_WithResume はセーブ復帰用のDungeonStateが正しく構築されることを検証する。
-// ロードコールバックは復元済みDungeon.Depth/DefinitionNameからこの経路で復帰する。
-func TestNewDungeonState_WithResume(t *testing.T) {
-	t.Parallel()
-
-	factory := NewDungeonState(3, WithDefinitionName("遺跡"), WithResume())
-	state, err := factory()
-	require.NoError(t, err)
-
-	ds, ok := state.(*DungeonState)
-	require.True(t, ok, "DungeonStateが生成される")
-	assert.True(t, ds.Resume, "WithResumeでResumeフラグが立つ")
-	assert.Equal(t, 3, ds.Depth, "階層が設定される")
-	assert.Equal(t, "遺跡", ds.DefinitionName, "ダンジョン定義名が設定される")
-}
-
-// TestNewDungeonState_DefaultNotResume は通常生成では復帰モードにならないことを検証する。
-func TestNewDungeonState_DefaultNotResume(t *testing.T) {
-	t.Parallel()
-
-	factory := NewDungeonState(1)
-	state, err := factory()
-	require.NoError(t, err)
-
-	ds, ok := state.(*DungeonState)
-	require.True(t, ok)
-	assert.False(t, ds.Resume, "通常生成はResumeフラグが立たない（再生成される）")
-}
-
-// TestDungeonState_OnStartResume_PreservesWorld は復帰モードの OnStart が
+// TestDungeonState_OnStartResume_PreservesWorld は作る階を持たない OnStart が
 // マップ再生成・プレイヤー再配置を行わず、復元済みワールドをそのまま使うことを検証する。
-// フラグの有無だけでなく、再生成スキップという中核挙動を確認する。
 func TestDungeonState_OnStartResume_PreservesWorld(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
@@ -429,12 +400,13 @@ func TestDungeonState_OnStartResume_PreservesWorld(t *testing.T) {
 	world.Resources.UIResources.Text = &uiresource.TextResources{}
 
 	// 復元済みワールドを模す。プレイヤーを既知の位置に置き、地形代わりの固定物を配置する
-	player, err := lifecycle.SpawnPlayer(world, consts.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	prop, err := lifecycle.SpawnProp(world, "wooden_crate", 6, 6)
 	require.NoError(t, err)
 
-	factory := NewDungeonState(0, WithDefinitionName(dungeon.DebugID), WithResume())
+	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage(dungeon.DebugID, 1)
+	factory := NewDungeonState()
 	state, err := factory()
 	require.NoError(t, err)
 	require.NoError(t, state.OnStart(world))
@@ -442,8 +414,8 @@ func TestDungeonState_OnStartResume_PreservesWorld(t *testing.T) {
 	// プレイヤーが再配置されず、元の位置(5,5)を保つ
 	require.True(t, world.ECS.Alive(player), "プレイヤーが生存している")
 	grid := world.Components.GridElement.Get(player)
-	assert.Equal(t, 5, int(grid.X), "復帰モードではプレイヤーが再配置されない")
-	assert.Equal(t, 5, int(grid.Y), "復帰モードではプレイヤーが再配置されない")
+	assert.Equal(t, 5, int(grid.X), "作る階を持たない OnStart はプレイヤーを置き直さない")
+	assert.Equal(t, 5, int(grid.Y), "作る階を持たない OnStart はプレイヤーを置き直さない")
 
 	// 復元済みの地形（固定物）が再生成で破棄されずに残る
 	assert.True(t, world.ECS.Alive(prop), "復元済みエンティティが保持される")
