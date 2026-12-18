@@ -119,6 +119,9 @@ jobs:
       - uses: ./.github/actions/setup-go-with-x
       - name: grill changed tests
         run: make grill-branch
+        env:
+          # -race の states.test がランナーのメモリを使い切るので、GC を早めに回す
+          GOMEMLIMIT: 3GiB
 
   bench-compare:
     # main と PR のベンチを同一 runner で順に走らせて比較する。結果を sticky コメントへ出し、sec/op の
