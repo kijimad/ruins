@@ -44,7 +44,7 @@ func TestBaseline_行数と範囲判定(t *testing.T) {
 func TestRenderBaselineMarkdown_全区画とテーブル順を含む(t *testing.T) {
 	t.Parallel()
 	master := loadTestMaster(t)
-	md, err := RenderBaselineMarkdown(master, "ash", "bare_hands", 21)
+	md, err := RenderBaselineMarkdown(master, BaselinePlayer, raw.BareHands, BaselineDays)
 	require.NoError(t, err)
 
 	// 見出しと各セクションが出る
@@ -119,7 +119,7 @@ func TestBaseline_不明な敵テーブルはエラー(t *testing.T) {
 func TestRenderBaselineMarkdown_不明な攻撃IDはエラー(t *testing.T) {
 	t.Parallel()
 	master := loadTestMaster(t)
-	_, err := RenderBaselineMarkdown(master, "ash", "nonexistent_attack", 21)
+	_, err := RenderBaselineMarkdown(master, BaselinePlayer, "nonexistent_attack", BaselineDays)
 	var notFound raw.KeyNotFoundError
 	require.ErrorAs(t, err, &notFound)
 	assert.Equal(t, raw.KeyNotFoundError{Key: "nonexistent_attack", Collection: "BodyAttacks"}, notFound)
@@ -127,9 +127,8 @@ func TestRenderBaselineMarkdown_不明な攻撃IDはエラー(t *testing.T) {
 
 func TestRenderBaselineMarkdown_不明なプレイヤーはエラーを伝播する(t *testing.T) {
 	t.Parallel()
-	// renderBaselineTables 内の Baseline の失敗が RenderBaselineMarkdown まで伝播することを確かめる。
 	master := loadTestMaster(t)
-	_, err := RenderBaselineMarkdown(master, "nonexistent_player", "bare_hands", 21)
+	_, err := RenderBaselineMarkdown(master, "nonexistent_player", raw.BareHands, BaselineDays)
 	var notFound raw.KeyNotFoundError
 	require.ErrorAs(t, err, &notFound)
 	assert.Equal(t, raw.KeyNotFoundError{Key: "nonexistent_player", Collection: "Members"}, notFound)
@@ -137,7 +136,6 @@ func TestRenderBaselineMarkdown_不明なプレイヤーはエラーを伝播す
 
 func TestRenderWeaponRestriction_該当武器が無ければ何も書かない(t *testing.T) {
 	t.Parallel()
-	// day20 の危険度に該当する敵がいないテーブル
 	raws := rawschema.Raws{
 		Members:     &[]rawschema.Member{{Id: BaselinePlayer, Name: "Ash"}},
 		BodyAttacks: &[]rawschema.BodyAttack{{Id: raw.BareHands, Name: "Bare hands", Melee: rawschema.Melee{Accuracy: 100, Damage: 3}}},
@@ -153,7 +151,6 @@ func TestRenderWeaponRestriction_該当武器が無ければ何も書かない(t
 
 func TestRenderViability_評価武器が無ければ何も書かない(t *testing.T) {
 	t.Parallel()
-	// day20 の危険度に該当する敵がいないテーブル
 	raws := rawschema.Raws{
 		Members:     &[]rawschema.Member{{Id: BaselinePlayer, Name: "Ash"}},
 		BodyAttacks: &[]rawschema.BodyAttack{{Id: raw.BareHands, Name: "Bare hands", Melee: rawschema.Melee{Accuracy: 100, Damage: 3}}},
