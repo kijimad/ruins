@@ -51,7 +51,7 @@ func TestDriver_JumpToDistrict_北で一番近い区域の南の門の前へ行�
 func TestDriver_JumpToDistrict_キューブが2台あっても重ならず設備と一緒に置く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	// 飛ぶ行の数だけ北の行を作るので、墜落現場に近い農場へ飛ぶ
+	// 飛ぶ行と帯の列の数だけチャンクを作るので、墜落現場に近い農場へ狭い7列で飛ぶ
 	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, 7, 9), &NewGameParams{RunSeed: 5})
 	require.NoError(t, s.Start(world))
 	first, ok := query.ActiveCube(world)

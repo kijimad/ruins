@@ -88,7 +88,7 @@ func TestFormatAreaLabel(t *testing.T) {
 func TestPassTurnEnd_区域に入るとAreaEntrySystemがスプラッシュを出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	// 飛ぶ行の数だけ北の行を作るので、墜落現場に近い農場へ飛ぶ
+	// 飛ぶ行と帯の列の数だけチャンクを作るので、墜落現場に近い農場へ狭い7列で飛ぶ
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 7, 9), &overworld.NewGameParams{RunSeed: 5})
 	require.NoError(t, drv.Start(world))
 	require.NoError(t, drv.JumpToDistrict(world, "farm"))
