@@ -147,7 +147,7 @@ linters:
               desc: 部品は画面制御に依存しない
             - pkg: "github.com/kijimaD/ruins/internal/maingame"
               desc: 部品は組み立て層に依存しない
-        # 画面は世界を組み立てる規則の手順を持たない。階の生成と入れ替えは dungeon.Driver が組み、画面は呼ぶだけにする。
+        # 画面は世界を組み立てる規則の手順を持たない。階の生成と入れ替えは dungeon の関数が組み、画面は呼ぶだけにする。
         # デバッグ画面と地図生成の可視化は世界をじかに組むのが役目なので外す
         states_rule_guard:
           list-mode: lax

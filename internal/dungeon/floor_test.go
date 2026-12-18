@@ -265,20 +265,42 @@ func TestRebuild_選んだプランナーで作り直す(t *testing.T) {
 	assert.Equal(t, 1, query.GetDungeon(world).CurrentStage.Depth)
 }
 
-func TestEnter_今いる遺跡へ入り直しても訪れを変えない(t *testing.T) {
+func TestEnter_同じ遺跡の中から入り直しても危険度を引き直さない(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
-	require.NoError(t, err)
-	query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
-	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
-	before := *query.GetDungeonVisit(world)
-	require.NotZero(t, before.Danger)
 
-	require.NoError(t, Enter(world, DebugID))
+	t.Run("1階からは何もしない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
+		require.NoError(t, err)
+		query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
+		require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
+		before := *query.GetDungeonVisit(world)
+		require.NotZero(t, before.Danger)
 
-	assert.Equal(t, gc.NewDungeonStage(DebugID, 1), query.GetDungeon(world).CurrentStage)
-	assert.Equal(t, before, *query.GetDungeonVisit(world), "自分の場所へ入り直すときは危険度もプランナーも引き直さない")
+		require.NoError(t, Enter(world, DebugID))
+
+		assert.Equal(t, gc.NewDungeonStage(DebugID, 1), query.GetDungeon(world).CurrentStage)
+		assert.Equal(t, before, *query.GetDungeonVisit(world), "危険度もプランナーも変えない")
+	})
+
+	t.Run("深い階からは1階へ戻り、危険度を保つ", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 4, Y: 4}, "ash")
+		require.NoError(t, err)
+		query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
+		require.NoError(t, Enter(world, DebugID))
+		require.NoError(t, Descend(world))
+		// 日数から引き直すと変わる値にしておく
+		const danger = 42
+		query.GetDungeonVisit(world).Danger = danger
+
+		require.NoError(t, Enter(world, DebugID))
+
+		assert.Equal(t, gc.NewDungeonStage(DebugID, 1), query.GetDungeon(world).CurrentStage)
+		assert.Equal(t, gc.DungeonVisit{Danger: danger}, *query.GetDungeonVisit(world), "危険度は保ち、プランナーは呼び出しの指定に従う")
+	})
 }
 
 func TestDescend_訪れの危険度とプランナーで下の階を作る(t *testing.T) {

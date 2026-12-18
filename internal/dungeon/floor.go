@@ -304,10 +304,14 @@ func enterWith(world w.World, defName string, planner mapplanner.PlannerType) er
 	// 入口のオーバーワールド座標。swapTo 前に値でコピーする
 	fromPos := world.Components.GridElement.Get(player).Coord
 
-	// 危険度は入口の北進度と日数の高い方で進入ごとに引き直し、遺跡の全階で使う。swapTo 前の入口座標 fromPos から引く
-	danger := query.DangerLevelAt(world)
-	if sb := query.GetSeamlessBand(world); sb != nil {
-		danger = max(danger, query.DangerLevelForDepth(consts.NorthDepth(sb.SpawnChunkY(), sb.AbsChunkRow(fromPos.Y))))
+	// 危険度は遺跡の外から入るたびに、入口の北進度と日数の高い方で引き直し、遺跡の全階で使う。swapTo 前の入口座標
+	// fromPos から引く。同じ遺跡の深い階から入り直すときは、入口の座標が無いので引き直さない
+	danger := query.GetDungeonVisit(world).Danger
+	if fromStage.Name != defName {
+		danger = query.DangerLevelAt(world)
+		if sb := query.GetSeamlessBand(world); sb != nil {
+			danger = max(danger, query.DangerLevelForDepth(consts.NorthDepth(sb.SpawnChunkY(), sb.AbsChunkRow(fromPos.Y))))
+		}
 	}
 	visit(world, planner, danger)
 

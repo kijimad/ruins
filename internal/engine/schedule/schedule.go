@@ -18,6 +18,8 @@ var (
 	ErrEmptyPass = errors.New("pass has no systems")
 	// ErrSystemListedTwice は1つの段に同じ名前のシステムを2度並べたときに返す
 	ErrSystemListedTwice = errors.New("system listed twice")
+	// ErrNilSystem は段に nil のシステムを並べたときに返す
+	ErrNilSystem = errors.New("nil system")
 	// ErrNotBuilt は組んでいない nil の並びを回したときに返す
 	ErrNotBuilt = errors.New("schedule not built")
 )
@@ -67,7 +69,8 @@ type Schedule[W any, P Pass] struct {
 	passes map[P][]slot[System[W]]
 }
 
-// New は並びを受け取り、空の段、同じ段の2度の宣言、1つの段に同じ名前のシステムを2度並べたものをエラーにする。
+// New は並びを受け取り、空の段、同じ段の2度の宣言、nil のシステム、1つの段に同じ名前のシステムを2度並べたものを
+// エラーにする。
 // 同じ実体を別の段に並べるのは許す
 func New[W any, P Pass](entries ...Entry[P, System[W]]) (*Schedule[W, P], error) {
 	passes, err := collect(entries)
@@ -158,6 +161,9 @@ func collect[P Pass, T interface{ String() string }](entries []Entry[P, T]) (map
 		seen := make(map[string]bool, len(e.systems))
 		slots := make([]slot[T], 0, len(e.systems))
 		for _, sys := range e.systems {
+			if any(sys) == nil {
+				return nil, fmt.Errorf("%w: in %s", ErrNilSystem, e.pass)
+			}
 			name := sys.String()
 			if seen[name] {
 				return nil, fmt.Errorf("%w: %s in %s", ErrSystemListedTwice, name, e.pass)

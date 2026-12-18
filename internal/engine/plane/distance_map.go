@@ -1,5 +1,7 @@
 package plane
 
+import "fmt"
+
 // distanceMapDirs は距離の地図を広げ、下る8方向
 var distanceMapDirs = [...]Coord[int]{
 	{X: 0, Y: -1}, {X: 0, Y: 1}, {X: -1, Y: 0}, {X: 1, Y: 0},
@@ -7,16 +9,19 @@ var distanceMapDirs = [...]Coord[int]{
 }
 
 // DistanceMap は的から各マスへの重み付きの距離。下る者は値が小さくなる隣へ進む。全員が同じ1枚を下るので、
-// 1体ごとに道を探さずに済む。Reset で寸法を決め、Block と SetCost でマスを書き、Spread で広げてから引く
+// 1体ごとに道を探さずに済む。Reset で寸法を決め、Block と SetCost でマスを書き、Spread で広げてから引く。
+// 距離ごとのバケツの輪で広げるので、重みは小さい正の整数を想定する。輪の長さは重みの最大で決まる
 type DistanceMap[T ~int] struct {
 	width, height T
 	// cost は各マスへ入る重み。添字は y*width+x。0 は通れない
 	cost []int32
 	// blocked は塞がったマス。斜めの角を抜けられるかの判定に使い、重みとは別に持つ
 	blocked []bool
+	// maxCost は書いた重みの最大。Spread のバケツの輪の長さを決める
+	maxCost int32
 	// dist は各マスの距離。届かないマスは負
 	dist []int32
-	// buckets は距離ごとのバケツの輪。輪の長さは重みの最大より1つ長い。作るたびに使い回す
+	// buckets は距離ごとのバケツの輪。重みの最大より1つ長い先頭だけを使う。伸ばすだけで縮めず、作るたびに使い回す
 	buckets [][]int32
 }
 
@@ -30,6 +35,7 @@ func (m *DistanceMap[T]) Reset(width, height T) {
 		m.dist = make([]int32, n)
 	}
 	m.cost, m.blocked, m.dist = m.cost[:n], m.blocked[:n], m.dist[:n]
+	m.maxCost = 1
 	for i := range m.cost {
 		m.cost[i] = 1
 		m.blocked[i] = false
@@ -46,13 +52,17 @@ func (m *DistanceMap[T]) Block(c Coord[T]) {
 	m.blocked[m.index(c)] = true
 }
 
-// SetCost は c へ入る重みを cost にする。塞がったマスに重みを付けると、壊して通れるが斜めの角は塞ぐマスになる。
-// 地図の外は無視する
+// SetCost は c へ入る重みを cost にする。cost は1以上で、通れなくするには Block を使う。塞がったマスに重みを
+// 付けると、壊して通れるが斜めの角は塞ぐマスになる。地図の外は無視する
 func (m *DistanceMap[T]) SetCost(c Coord[T], cost int32) {
+	if cost < 1 {
+		panic(fmt.Sprintf("distance map cost must be at least 1: %d", cost))
+	}
 	if !m.inBounds(c) {
 		return
 	}
 	m.cost[m.index(c)] = cost
+	m.maxCost = max(m.maxCost, cost)
 }
 
 // Blocked は c が塞がったマスかを返す。地図の外は偽
@@ -71,14 +81,11 @@ func (m *DistanceMap[T]) inBounds(c Coord[T]) bool {
 // Spread は書いた重みで、的 targets から距離を広げる。斜めは縦横の隣がどちらも塞がっていれば抜けない
 func (m *DistanceMap[T]) Spread(targets []Coord[T]) {
 	// 1歩で増える距離は重みの最大までなので、距離ごとのバケツを輪にして持てば足りる
-	maxCost := int32(1)
-	for _, c := range m.cost {
-		maxCost = max(maxCost, c)
+	ring := int(m.maxCost) + 1
+	for len(m.buckets) < ring {
+		m.buckets = append(m.buckets, nil)
 	}
-	if len(m.buckets) != int(maxCost)+1 {
-		m.buckets = make([][]int32, maxCost+1)
-	}
-	for i := range m.buckets {
+	for i := range ring {
 		m.buckets[i] = m.buckets[i][:0]
 	}
 	pending := 0
@@ -93,7 +100,7 @@ func (m *DistanceMap[T]) Spread(targets []Coord[T]) {
 	}
 	width := int(m.width)
 	for d := int32(0); pending > 0; d++ {
-		slot := int(d) % len(m.buckets)
+		slot := int(d) % ring
 		cur := m.buckets[slot]
 		pending -= len(cur)
 		for _, ci := range cur {
@@ -119,12 +126,12 @@ func (m *DistanceMap[T]) Spread(targets []Coord[T]) {
 					continue
 				}
 				m.dist[ni] = nd
-				ns := int(nd) % len(m.buckets)
+				ns := int(nd) % ring
 				m.buckets[ns] = append(m.buckets[ns], int32(ni))
 				pending++
 			}
 		}
-		// 広げる先は d+1 から d+maxCost で、同じ輪の位置へは積まれないので、空にして使い回す
+		// 広げる先は d+1 から d+m.maxCost で、同じ輪の位置へは積まれないので、空にして使い回す
 		m.buckets[slot] = cur[:0]
 	}
 }

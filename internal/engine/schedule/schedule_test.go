@@ -107,6 +107,7 @@ func TestNew_並びの誤りをエラーにする(t *testing.T) {
 		{"空の段", []Entry[pass, System[*[]string]]{Updates[*[]string](early)}, ErrEmptyPass},
 		{"同じ段の2度の宣言", []Entry[pass, System[*[]string]]{Updates[*[]string](early, a), Updates[*[]string](early, a)}, ErrPassDeclaredTwice},
 		{"1つの段に同じシステム", []Entry[pass, System[*[]string]]{Updates[*[]string](early, a, &recorder{name: "a", log: &log})}, ErrSystemListedTwice},
+		{"nil のシステム", []Entry[pass, System[*[]string]]{Updates[*[]string](early, a, nil)}, ErrNilSystem},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
