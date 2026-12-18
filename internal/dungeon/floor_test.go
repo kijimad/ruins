@@ -275,8 +275,13 @@ func TestRebuild_2階から作り直すと出口が地上の入口を指す(t *t
 	require.NoError(t, Descend(world))
 	oldFloors := stage.BoundEntitiesNamed(world, DebugID)
 	require.NotEmpty(t, oldFloors)
+	// 日数から引き直すと変わる値にしておく
+	const danger = 42
+	query.GetDungeonVisit(world).Danger = danger
 
 	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
+
+	assert.Equal(t, gc.DungeonVisit{Danger: danger, Planner: "big_room"}, *query.GetDungeonVisit(world), "危険度を保ち、プランナーだけを替える")
 
 	for _, e := range oldFloors {
 		assert.False(t, world.ECS.Alive(e), "退避中の1階も今いた2階も消える")
