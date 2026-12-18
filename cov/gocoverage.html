@@ -125,7 +125,7 @@
 				
 				<option value="file34">github.com/kijimaD/ruins/internal/balance/area.go (100.0%)</option>
 				
-				<option value="file35">github.com/kijimaD/ruins/internal/balance/baseline.go (92.1%)</option>
+				<option value="file35">github.com/kijimaD/ruins/internal/balance/baseline.go (94.0%)</option>
 				
 				<option value="file36">github.com/kijimaD/ruins/internal/balance/boundary.go (100.0%)</option>
 				
@@ -671,7 +671,7 @@
 				
 				<option value="file307">github.com/kijimaD/ruins/internal/systems/decoration.go (46.7%)</option>
 				
-				<option value="file308">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.4%)</option>
+				<option value="file308">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.9%)</option>
 				
 				<option value="file309">github.com/kijimaD/ruins/internal/systems/energy_use.go (100.0%)</option>
 				
@@ -7194,11 +7194,11 @@ type BaselineRow struct {
 func Baseline(master rawschema.Raws, playerName string, weapon WeaponStats, enemyTableName string, days int) ([]BaselineRow, error) {
         <span class="cov8" title="1">player, err := LoadCombatantFromMember(master, playerName)
         if err != nil </span>{
-                <span class="cov0" title="0">return nil, err
+                <span class="cov8" title="1">return nil, err
 </span>        }
         <span class="cov8" title="1">curve, err := DifficultyCurve(master, player, weapon, enemyTableName, days)
         if err != nil </span>{
-                <span class="cov0" title="0">return nil, err
+                <span class="cov8" title="1">return nil, err
 </span>        }
         <span class="cov8" title="1">rows := make([]BaselineRow, len(curve))
         for i, m := range curve </span>{
@@ -7219,7 +7219,7 @@ func Baseline(master rawschema.Raws, playerName string, weapon WeaponStats, enem
 func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, days int) (string, error) {
         <span class="cov8" title="1">weapon, err := LoadWeaponFromBodyAttack(master, attackID)
         if err != nil </span>{
-                <span class="cov0" title="0">return "", err
+                <span class="cov8" title="1">return "", err
 </span>        }
         <span class="cov8" title="1">var b strings.Builder
         fmt.Fprintf(&amp;b, "# バランスベースライン\n\n")
@@ -7249,7 +7249,7 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, 
         fmt.Fprintf(&amp;b, "目標帯は day1=2.5 から day20=1.3 へ下げ、許容幅±%.1f。目標は設計仮説でプレイで見直す。判定「内」が目標帯の中、「外」が外。\n\n", targetBand)
 </span>
         <span class="cov8" title="1">if err := renderBaselineTables(&amp;b, master, playerName, weapon, days); err != nil </span>{
-                <span class="cov0" title="0">return "", err
+                <span class="cov8" title="1">return "", err
 </span>        }
 
         // 戦闘リスク。期待値の比でなく、分布から突然死の確率を測る
@@ -7448,7 +7448,7 @@ func renderBaselineTables(b *strings.Builder, master rawschema.Raws, playerName 
         <span class="cov8" title="1">for _, table := range tables </span>{
                 <span class="cov8" title="1">rows, err := Baseline(master, playerName, weapon, table.Id, days)
                 if err != nil </span>{
-                        <span class="cov0" title="0">return err
+                        <span class="cov8" title="1">return err
 </span>                }
                 <span class="cov8" title="1">fmt.Fprintf(b, "### %s (%s)\n\n", table.Name, table.Id)
                 var curveRows [][]string
@@ -7609,7 +7609,7 @@ func renderWeaponRestriction(b *strings.Builder, master rawschema.Raws) error {
                 <span class="cov0" title="0">return err
 </span>        }
         <span class="cov8" title="1">if len(values) == 0 </span>{
-                <span class="cov0" title="0">return nil
+                <span class="cov8" title="1">return nil
 </span>        }
         <span class="cov8" title="1">fmt.Fprintf(b, "## 要素の劣化量（武器を素手へ制限・廃墟day%d）\n\n", day)
         fmt.Fprintf(b, "**概要**: 各武器(近接・遠距離)を持たせたときの死亡確率と、素手へ制限したときの死亡確率の上昇量。上昇量が大きいほどその武器は必須で、\n")
@@ -7657,7 +7657,7 @@ func renderViability(b *strings.Builder, master rawschema.Raws) error {
                 <span class="cov0" title="0">return err
 </span>        }
         <span class="cov8" title="1">if s.Total == 0 </span>{
-                <span class="cov0" title="0">return nil
+                <span class="cov8" title="1">return nil
 </span>        }
         <span class="cov8" title="1">fmt.Fprintf(b, "## 武器の viability（廃墟day%d）\n\n", day)
         fmt.Fprintf(b, "**概要**: プレイヤーは全選択肢が等価な symmetry を嫌い、どれも使えるが差がある viability を好む。\n")
@@ -51901,7 +51901,7 @@ func isOpenGround(world w.World, c consts.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(consts.Coord[consts.Tile]{X: dx, Y: dy})
                         if !query.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov8" title="1">return false
+                                <span class="cov0" title="0">return false
 </span>                        }
                 }
         }
