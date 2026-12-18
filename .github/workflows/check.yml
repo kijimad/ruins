@@ -96,7 +96,7 @@ jobs:
       - uses: k1LoW/octocov-action@v1
 
   race-all:
-    # 全テストを -race で1回回す。PR では race-changed が変えたテストを繰り返すので、main への push だけで回す
+    # 全テストを -race で1回実行する。PR では race-changed が変えたテストを繰り返すので、main への push だけで実行する
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     permissions:
@@ -107,7 +107,7 @@ jobs:
       - name: race all tests
         run: make test RACE=-race
         env:
-          # -race の states.test がランナーのメモリを使い切るので、GC を早めに回す
+          # -race の states.test がランナーのメモリを使い切るので、GC を早めに始める
           GOMEMLIMIT: 3GiB
 
   race-changed:
@@ -115,7 +115,7 @@ jobs:
     # main への push では diff が常に空なので、PR のときだけ動かして全履歴 fetch を省く
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
-    # 重いテストを30回回すと6時間の上限まで runner を握るので、早く分かるよう明示的に落とす
+    # 重いテストを30回実行すると6時間の上限まで runner を握るので、早く分かるよう明示的に落とす
     timeout-minutes: 180
     permissions:
       contents: read
@@ -127,7 +127,7 @@ jobs:
       - name: race changed tests
         run: make grill-branch
         env:
-          # -race の states.test がランナーのメモリを使い切るので、GC を早めに回す
+          # -race の states.test がランナーのメモリを使い切るので、GC を早めに始める
           GOMEMLIMIT: 3GiB
 
   bench-compare:

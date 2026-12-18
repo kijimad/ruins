@@ -87,7 +87,7 @@ func changedTestFiles(ctx context.Context, base string) ([]grillFile, error) {
 			}
 		}
 		if st == "D" {
-			// ディレクトリごと消したパッケージは回せない
+			// ディレクトリごと消したパッケージは実行できない
 			if _, err := os.Stat(path.Dir(p)); err != nil {
 				continue
 			}
@@ -114,7 +114,7 @@ func gitOutput(ctx context.Context, args ...string) ([]byte, error) {
 // Test・Example・Fuzz 関数だけが変わったパッケージは、その名前を -run で選ぶ。
 // それ以外の宣言・副作用の import・ビルド条件・ディレクティブが変わったか、import のパスを差し替えたか、
 // ファイルを消したパッケージは、
-// どのテストに効くか分からないので全体を回す。何も回さないなら空を返す。
+// どのテストに効くか分からないので全体を実行する。実行するものが無ければ空を返す。
 func grillTargets(files []grillFile) ([]string, error) {
 	whole := map[string]bool{}
 	named := map[string][]string{}
@@ -158,7 +158,7 @@ func grillTargets(files []grillFile) ([]string, error) {
 	if len(pkgs) > 0 {
 		slices.Sort(names)
 		slices.Sort(pkgs)
-		// 別のパッケージで同じ名前に当たっても余分に回るだけになる
+		// 別のパッケージで同じ名前に当たっても余分に実行するだけになる
 		lines = append(lines, "-run=^("+strings.Join(slices.Compact(names), "|")+")$ "+strings.Join(pkgs, " "))
 	}
 	return lines, nil
@@ -182,7 +182,7 @@ func importsReplaced(base, head []string) bool {
 }
 
 // parseTestFile は src を宣言ごとに整形する。src が nil なら空を返す。
-// doc コメントは比べないよう外し、その中の //go: のディレクティブだけを残す。ベンチは go test が回さないので比べない。
+// doc コメントは比べないよう外し、その中の //go: のディレクティブだけを残す。ベンチは -bench を付けない go test では実行されないので比べない。
 func parseTestFile(name string, src []byte) (testFileDecls, error) {
 	d := testFileDecls{tests: map[string]string{}}
 	if src == nil {
