@@ -8,7 +8,6 @@ import (
 
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
@@ -19,7 +18,6 @@ import (
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
-	"github.com/kijimaD/ruins/internal/world/stage"
 )
 
 // DungeonState はダンジョン探索中のゲームステート
@@ -27,12 +25,8 @@ type DungeonState struct {
 	es.BaseState[w.World]
 	// baseImage は下に敷く背景
 	baseImage *ebiten.Image
-	Depth     int
-	// Danger はこの遺跡の危険度。最初のフロア生成時に確定し全階で共有する。階を降りても変わらない。
-	// ゼロ値は未確定を表す。
-	Danger consts.Danger
-	// BuilderType は使用するマップビルダーのタイプ（BuilderTypeRandom の場合はランダム選択）
-	BuilderType mapplanner.PlannerType
+	// Floors は遺跡の階を生成し入れ替える。地上の画面も遺跡へ入るときに使う
+	Floors *dungeon.Driver
 	// DefinitionName はダンジョン定義名。設定されていればOnStartでリソースに反映する
 	DefinitionName string
 	// Resume はセーブからの復帰モード。trueならマップ再生成とプレイヤー再配置を行わず、
@@ -78,6 +72,7 @@ func NewOverworldState(planner mapplanner.PlannerType, definition *dungeon.Overw
 		return &DungeonState{
 			// overworldDefinition を持たせることで OnStart が帯モードへ分岐する
 			DefinitionName:      definition.Name(),
+			Floors:              dungeon.NewDriver(0, mapplanner.PlannerType{}),
 			planner:             planner,
 			newGame:             params,
 			overworldDefinition: definition,
@@ -129,28 +124,15 @@ func (st *DungeonState) OnStart(world w.World) error {
 		defName = query.GetDungeon(world).CurrentStage.Name
 	}
 	// ダンジョン種別を取得する。ここは Seamless 判定を抜けた通常ダンジョンなので DungeonDefinition のはず
-	def, err := resolveDungeonDefinition(world, defName)
+	def, err := dungeon.GetDungeonDefinition(world.Resources.RawMaster, defName)
 	if err != nil {
 		return err
 	}
-	// 単一フロアを新規生成して現ステージに確定する。初回進入や golden の単発描画で使う。
-	// これは共存を作らない: 他ステージの suspend も上り階段の結線もしないので、ゲーム中の
-	// 階層移動(地上⇄遺跡・階の上り下り)には使わないこと。それらは enterDungeon/descend の
-	// SwapTo を通し、退避と結線を伴って往復する。
 	// 復帰モードでは再生成せず、復元済みの地形・エンティティ・プレイヤー位置をそのまま使う
 	if !st.Resume {
-		key := dungeonStageKey(defName, st.Depth)
-		playerPos, _, err := st.spawnFloor(world, st.Depth, def, key)
-		if err != nil {
+		if err := st.Floors.Start(world, defName); err != nil {
 			return err
 		}
-		// プレイヤーを配置する
-		if err := lifecycle.MovePlayerToPosition(world, playerPos); err != nil {
-			return err
-		}
-		// フロア移動時に探索済みマップをリセットし、現ステージを確定する
-		stage.ResetExploredTiles(world)
-		query.GetDungeon(world).CurrentStage = key
 	}
 
 	// 前フロア・復元前のSpatialIndexが残っている可能性があるため無効化して作り直す。
@@ -159,8 +141,8 @@ func (st *DungeonState) OnStart(world w.World) error {
 	query.InvalidateSpatialIndex(world)
 
 	titleText := query.T(world, def.DisplayName())
-	if st.Depth > 0 {
-		titleText = fmt.Sprintf("%s %dF", query.T(world, def.DisplayName()), st.Depth)
+	if depth := st.Floors.Depth(); depth > 0 {
+		titleText = fmt.Sprintf("%s %dF", query.T(world, def.DisplayName()), depth)
 	}
 	lifecycle.SpawnSplashText(world, titleText)
 

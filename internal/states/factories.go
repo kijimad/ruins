@@ -79,12 +79,11 @@ func WithResume() DungeonStateOption {
 }
 
 // NewDungeonState はDungeonStateインスタンスを作成するファクトリー関数
-// デフォルトではBuilderTypeはPlannerTypeRandomになる
+// 階は遺跡定義のプールから選んだプランナーで作る
 func NewDungeonState(depth int, opts ...DungeonStateOption) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		ds := &DungeonState{
-			Depth:       depth,
-			BuilderType: mapplanner.PlannerTypeRandom,
+			Floors: dungeon.NewDriver(depth, mapplanner.PlannerTypeRandom),
 		}
 		for _, opt := range opts {
 			opt(ds)
@@ -118,6 +117,7 @@ func newGameState(world w.World) es.StateFactory[w.World] {
 		overworldState := func() (es.State[w.World], error) {
 			return &DungeonState{
 				DefinitionName:      dungeon.DungeonOverworld.Name(),
+				Floors:              dungeon.NewDriver(0, mapplanner.PlannerType{}),
 				planner:             mapplanner.PlannerTypeOverworldField,
 				overworldDefinition: dungeon.DungeonOverworld,
 				driver:              driver,

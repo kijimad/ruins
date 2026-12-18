@@ -147,6 +147,20 @@ linters:
               desc: 部品は画面制御に依存しない
             - pkg: "github.com/kijimaD/ruins/internal/maingame"
               desc: 部品は組み立て層に依存しない
+        # 画面は世界を組み立てる規則の手順を持たない。階の生成と入れ替えは dungeon.Driver が組み、画面は呼ぶだけにする。
+        # デバッグ画面と地図生成の可視化は世界をじかに組むのが役目なので外す
+        states_rule_guard:
+          list-mode: lax
+          files:
+            - "**/internal/states/**"
+            - "!$test"
+            - "!**/internal/states/debug_menu.go"
+            - "!**/internal/states/mapgen_visualizer.go"
+          deny:
+            - pkg: "github.com/kijimaD/ruins/internal/world/stage"
+              desc: ステージの入れ替えは規則の側が組む。画面は降りる・上がる・入るを呼ぶ
+            - pkg: "github.com/kijimaD/ruins/internal/mapspawner"
+              desc: 階の生成は規則の側が組む
         # UI の基盤層の依存辺を層図どおりに固定する。theme は色の基盤 colors だけ、styled は theme のみ。
         # 層の全体像は internal/widgets/menuframe のパッケージコメントを参照
         ui_theme_guard:

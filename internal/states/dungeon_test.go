@@ -401,7 +401,7 @@ func TestNewDungeonState_WithResume(t *testing.T) {
 	ds, ok := state.(*DungeonState)
 	require.True(t, ok, "DungeonStateが生成される")
 	assert.True(t, ds.Resume, "WithResumeでResumeフラグが立つ")
-	assert.Equal(t, 3, ds.Depth, "階層が設定される")
+	assert.Equal(t, 3, ds.Floors.Depth(), "階層が設定される")
 	assert.Equal(t, "遺跡", ds.DefinitionName, "ダンジョン定義名が設定される")
 }
 

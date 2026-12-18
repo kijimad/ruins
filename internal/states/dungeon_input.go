@@ -270,7 +270,7 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 		}}, nil
 	case gc.WarpDescend:
 		// 共存方式の下り。同一 State 内で swapTo する。現階は退避され再訪で復元できる
-		if err := st.descend(world); err != nil {
+		if err := st.Floors.Descend(world); err != nil {
 			return es.Transition[w.World]{}, err
 		}
 		return st.completeSwap(world)
@@ -278,7 +278,7 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 		// 上り階段に結線があればそこへ移動する。浅い階でも遺跡→地上でも同一機構。
 		// 全ダンジョンはオーバーワールド入口から入り、生成時に戻り先が結線される。よって
 		// handled=false は結線焼き込みの取りこぼし＝バグであり、黙って握り潰さず error で落とす
-		handled, err := st.ascend(world)
+		handled, err := st.Floors.Ascend(world)
 		if err != nil {
 			return es.Transition[w.World]{}, err
 		}
@@ -295,12 +295,12 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 				return es.Transition[w.World]{}, fmt.Errorf("unknown planner name: %s", p.PlannerName)
 			}
 			// デバッグはプランナーを変えて見た目を試す用途なので、選ぶたびに作り直す
-			if err := st.enterDebugPlannerFloor(world, p.DefinitionName, builderType); err != nil {
+			if err := st.Floors.Rebuild(world, p.DefinitionName, builderType); err != nil {
 				return es.Transition[w.World]{}, err
 			}
 			return st.completeSwap(world)
 		}
-		if err := st.enterDungeon(world, p.DefinitionName); err != nil {
+		if err := st.Floors.Enter(world, p.DefinitionName); err != nil {
 			return es.Transition[w.World]{}, err
 		}
 		return st.completeSwap(world)

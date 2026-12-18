@@ -21,7 +21,7 @@ import (
 func TestGolden_Remains(t *testing.T) {
 	t.Parallel()
 	world := vrt.InitReplayWorld(t)
-	sm, err := es.Init(&gs.DungeonState{Depth: 1, DefinitionName: dungeon.DebugID, BuilderType: mapplanner.LayoutPlannerType("small_room")}, world)
+	sm, err := es.Init(&gs.DungeonState{Floors: dungeon.NewDriver(1, mapplanner.LayoutPlannerType("small_room")), DefinitionName: dungeon.DebugID}, world)
 	require.NoError(t, err)
 	for range 5 {
 		require.NoError(t, sm.Update(world))

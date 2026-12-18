@@ -120,9 +120,8 @@ func TestPlayScenario_ダンジョンをAction列で駆動する(t *testing.T) {
 	game := replay.PlayScenario(t,
 		func(_ w.World) []es.State[w.World] {
 			return []es.State[w.World]{&states.DungeonState{
-				Depth:          1,
+				Floors:         dungeon.NewDriver(1, mapplanner.LayoutPlannerType("small_room")),
 				DefinitionName: dungeon.DebugID,
-				BuilderType:    mapplanner.LayoutPlannerType("small_room"),
 			}}
 		},
 		[]inputmapper.ActionID{
