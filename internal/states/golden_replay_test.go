@@ -402,8 +402,7 @@ var goldenCases = []struct {
 		name: "LookAround",
 		build: func(w.World) ([]es.State[w.World], error) {
 			return []es.State[w.World]{&gs.DungeonState{
-				Floors:         dungeon.NewDriver(1, mapplanner.LayoutPlannerType("small_room")),
-				DefinitionName: dungeon.DebugID,
+				NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")},
 			}, &gs.LookAroundState{}}, nil
 		},
 		steps: []replayStep{
@@ -443,8 +442,7 @@ var goldenCases = []struct {
 		name: "Shooting",
 		build: func(w.World) ([]es.State[w.World], error) {
 			return []es.State[w.World]{&gs.DungeonState{
-				Floors:         dungeon.NewDriver(1, mapplanner.LayoutPlannerType("small_room")),
-				DefinitionName: dungeon.DebugID,
+				NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")},
 			}, gs.NewTargetingState(gs.ShootMode{})}, nil
 		},
 		steps: []replayStep{{shot: true}},
@@ -583,8 +581,7 @@ var goldenCases = []struct {
 			}
 			st, err := gs.NewJobState("Saving", saveManager.SaveJob(world, "slot1"), func(error) (es.Transition[w.World], error) { return es.Transition[w.World]{Type: es.TransPop}, nil })()
 			return []es.State[w.World]{&gs.DungeonState{
-				Floors:         dungeon.NewDriver(1, mapplanner.LayoutPlannerType("small_room")),
-				DefinitionName: dungeon.DebugID,
+				NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")},
 			}, st}, err
 		},
 		steps: []replayStep{{shot: true}},
@@ -734,8 +731,7 @@ var goldenCases = []struct {
 		name: "Dungeon",
 		build: func(w.World) ([]es.State[w.World], error) {
 			return []es.State[w.World]{&gs.DungeonState{
-				Floors:         dungeon.NewDriver(1, mapplanner.LayoutPlannerType("small_room")),
-				DefinitionName: dungeon.DebugID,
+				NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")},
 			}}, nil
 		},
 		steps: []replayStep{{shot: true}},
@@ -754,8 +750,7 @@ var goldenCases = []struct {
 				hs.Parts[part].SetCondition(gc.HealthCondition{Type: gc.ConditionType("fracture"), Timer: 60, Severity: gc.TimerToSeverity(60)})
 			}
 			return []es.State[w.World]{&gs.DungeonState{
-				Floors:         dungeon.NewDriver(1, mapplanner.LayoutPlannerType("small_room")),
-				DefinitionName: dungeon.DebugID,
+				NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")},
 			}}, nil
 		},
 		steps: []replayStep{{shot: true}},
@@ -794,8 +789,7 @@ var goldenCases = []struct {
 		name: "KeyHelp",
 		build: func(w.World) ([]es.State[w.World], error) {
 			return []es.State[w.World]{&gs.DungeonState{
-				Floors:         dungeon.NewDriver(1, mapplanner.LayoutPlannerType("small_room")),
-				DefinitionName: dungeon.DebugID,
+				NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")},
 			}}, nil
 		},
 		steps: []replayStep{
@@ -808,8 +802,7 @@ var goldenCases = []struct {
 		name: "DungeonMenu",
 		build: func(w.World) ([]es.State[w.World], error) {
 			return []es.State[w.World]{&gs.DungeonState{
-				Floors:         dungeon.NewDriver(1, mapplanner.LayoutPlannerType("small_room")),
-				DefinitionName: dungeon.DebugID,
+				NewFloor: &dungeon.Floor{Name: dungeon.DebugID, Depth: 1, Planner: mapplanner.LayoutPlannerType("small_room")},
 			}}, nil
 		},
 		steps: []replayStep{

@@ -70,6 +70,15 @@ type Dungeon struct {
 	CurrentStage StageKey
 }
 
+// DungeonVisit は今入っている遺跡の訪れを持つシングルトン。遺跡へ入るたびに決め直し、その遺跡の全ての階を
+// 作るときに使う。読み込みの後も同じ遺跡の続きの階を同じ決まりで作れるよう保存する
+type DungeonVisit struct {
+	// Danger は遺跡の危険度。0 なら次に階を作るときに日数から決める
+	Danger consts.Danger
+	// Planner は階を作るプランナーの名前。空なら遺跡の定義のプールから選ぶ
+	Planner string
+}
+
 // NewDungeon は初期化されたDungeonを返す
 func NewDungeon() *Dungeon {
 	return &Dungeon{}

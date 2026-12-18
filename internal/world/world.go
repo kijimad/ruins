@@ -102,6 +102,7 @@ func (world World) InitSingleton() {
 		Store: gamelog.NewSafeSlice(gamelog.GameLogMaxSize),
 	})
 	world.Components.Dungeon.Add(singleton, gc.NewDungeon())
+	world.Components.DungeonVisit.Add(singleton, &gc.DungeonVisit{})
 	world.Components.TurnState.Add(singleton, gc.NewTurnState())
 	world.Components.SpatialIndex.Add(singleton, gc.NewSpatialIndex())
 	world.Components.RaidDistanceMap.Add(singleton, gc.NewRaidDistanceMap())

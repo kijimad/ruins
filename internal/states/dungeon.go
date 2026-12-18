@@ -25,16 +25,12 @@ type DungeonState struct {
 	es.BaseState[w.World]
 	// baseImage は下に敷く背景
 	baseImage *ebiten.Image
-	// Floors は遺跡の階を生成し入れ替える。地上の画面も遺跡へ入るときに使う
-	Floors *dungeon.Driver
-	// DefinitionName はダンジョン定義名。設定されていればOnStartでリソースに反映する
-	DefinitionName string
-	// Resume はセーブからの復帰モード。trueならマップ再生成とプレイヤー再配置を行わず、
-	// 復元済みのワールド（地形・エンティティ・プレイヤー位置）をそのまま使う
-	Resume bool
+	// NewFloor は OnStart で作る遺跡の階。nil なら作らず、world の現ステージの遺跡をそのまま映す。
+	// 地上から入る階と、読み込みから戻る階は world が持つので、ここを使うのはテストが階を用意するときだけになる
+	NewFloor *dungeon.Floor
 
 	// overworldPlanner・newGame・driver・overworldDefinition はオーバーワールドモードのときだけ使う。
-	// overworldPlanner は帯の生成に使い、遺跡の階のプランナーは Floors が持つ。
+	// overworldPlanner は帯の生成に使い、遺跡の階のプランナーは world の DungeonVisit が持つ。
 	// 帯固有のロジックは overworld.Driver に閉じ込め、DungeonState は保持と委譲だけ行う
 	overworldPlanner mapplanner.PlannerType
 	newGame          *overworld.NewGameParams // 新規開始の帯パラメータ。ロード復元では nil
@@ -72,8 +68,6 @@ func NewOverworldState(planner mapplanner.PlannerType, definition *dungeon.Overw
 	return func() (es.State[w.World], error) {
 		return &DungeonState{
 			// overworldDefinition を持たせることで OnStart が帯モードへ分岐する
-			DefinitionName:      definition.Name(),
-			Floors:              dungeon.NewDriver(0, mapplanner.PlannerType{}),
 			overworldPlanner:    planner,
 			newGame:             params,
 			overworldDefinition: definition,
@@ -118,22 +112,16 @@ func (st *DungeonState) OnStart(world w.World) error {
 		return st.driver.Start(world)
 	}
 
-	// 進入先の遺跡定義名を決める。State に明示指定があればそれを使い、無ければ現ステージ、
-	// すなわち今いる遺跡の名前を引き継ぐ。ダンジョン定義名は CurrentStage.Name から導出する。
-	defName := st.DefinitionName
-	if defName == "" {
-		defName = query.GetDungeon(world).CurrentStage.Name
-	}
-	// ダンジョン種別を取得する。ここは Seamless 判定を抜けた通常ダンジョンなので DungeonDefinition のはず
-	def, err := dungeon.GetDungeonDefinition(world.Resources.RawMaster, defName)
-	if err != nil {
-		return err
-	}
-	// 復帰モードでは再生成せず、復元済みの地形・エンティティ・プレイヤー位置をそのまま使う
-	if !st.Resume {
-		if err := st.Floors.Start(world, defName); err != nil {
+	if st.NewFloor != nil {
+		if err := dungeon.Start(world, *st.NewFloor); err != nil {
 			return err
 		}
+	}
+	// 遺跡の名前と深さは現ステージのキーが持つ。ここは Seamless 判定を抜けた遺跡なので DungeonDefinition のはず
+	current := query.GetDungeon(world).CurrentStage
+	def, err := dungeon.GetDungeonDefinition(world.Resources.RawMaster, current.Name)
+	if err != nil {
+		return err
 	}
 
 	// 前フロア・復元前のSpatialIndexが残っている可能性があるため無効化して作り直す。
@@ -142,8 +130,8 @@ func (st *DungeonState) OnStart(world w.World) error {
 	query.InvalidateSpatialIndex(world)
 
 	titleText := query.T(world, def.DisplayName())
-	if depth := st.Floors.Depth(); depth > 0 {
-		titleText = fmt.Sprintf("%s %dF", query.T(world, def.DisplayName()), depth)
+	if current.Depth > 0 {
+		titleText = fmt.Sprintf("%s %dF", query.T(world, def.DisplayName()), current.Depth)
 	}
 	lifecycle.SpawnSplashText(world, titleText)
 
