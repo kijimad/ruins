@@ -14,6 +14,7 @@
 //   - PlannerWeight: マップ種類と出現重みのペア
 //   - Start・Enter・Rebuild・Descend・Ascend: 遺跡へ入る・降りる・上がるときに階を生成し、ステージを入れ替える。
 //     状態は持たず、今いる階は現ステージのキーから、遺跡の危険度とプランナーは DungeonVisit から引く。画面は呼ぶだけにする
+//   - SpawnPlanSnapshot・ClearPlanSnapshot: 地図の計画を段ごとに記録して立て、途中の段の姿を world に置き、消す。地図生成の可視化に使う
 //
 // # マスタとプレイ固有データの分離
 //
