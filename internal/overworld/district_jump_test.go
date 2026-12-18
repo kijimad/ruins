@@ -51,8 +51,8 @@ func TestDriver_JumpToDistrict_北で一番近い区域の南の門の前へ行�
 func TestDriver_JumpToDistrict_キューブが2台あっても重ならず設備と一緒に置く(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	// 研究所の敷地は幅7なので、幹線の脇に入る本番と同じ15列にする
-	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, 15, 9), &NewGameParams{RunSeed: 5})
+	// 飛ぶ行と帯の列の数だけチャンクを作るので、墜落現場に近い農場へ狭い7列で飛ぶ
+	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, testChunkW, testChunkH, 7, 9), &NewGameParams{RunSeed: 5})
 	require.NoError(t, s.Start(world))
 	first, ok := query.ActiveCube(world)
 	require.True(t, ok)
@@ -60,7 +60,7 @@ func TestDriver_JumpToDistrict_キューブが2台あっても重ならず設備
 	second, err := lifecycle.SpawnCube(world, at.Add(plane.Coord[consts.Tile]{X: 5}))
 	require.NoError(t, err)
 
-	require.NoError(t, s.JumpToDistrict(world, "lab_campus"))
+	require.NoError(t, s.JumpToDistrict(world, "farm"))
 
 	cubes := []ecs.Entity{first, second}
 	bodies := map[plane.Coord[consts.Tile]]int{}
