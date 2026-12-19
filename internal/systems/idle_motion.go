@@ -14,9 +14,9 @@ import (
 // idlePhaseStep は entity の ID 1つあたりにずらす揺れの位相のフレーム数。素数にして、周期の約数と揃わないようにする
 const idlePhaseStep = 37
 
-// idleOffset は回数 tick の揺れを、右へずらす dx、上へずらす dy、中ほどより上を持ち上げる swell の画素で返す。
+// idleOffset は回数 tick の揺れを、右へずらす dx、上へずらす dy、中ほどより上を下げる sink の画素で返す。
 // 揺れは回数0で0になり、最大の幅へ届いて0へ戻る
-func idleOffset(m gc.IdleMotion, tick int64) (dx, dy, swell int) {
+func idleOffset(m gc.IdleMotion, tick int64) (dx, dy, sink int) {
 	if m.Period <= 0 {
 		return 0, 0, 0
 	}
@@ -34,16 +34,16 @@ func idleOffset(m gc.IdleMotion, tick int64) (dx, dy, swell int) {
 		}
 	}
 	scale := func(n int) int { return int(math.Round(v * float64(n))) }
-	return scale(m.ShiftX), scale(m.ShiftY), scale(m.Swell)
+	return scale(m.ShiftX), scale(m.ShiftY), scale(m.Sink)
 }
 
 // appendIdle は d を揺れの分だけずらして積む。ずらしは絵の画素の整数で掛け、引き伸ばさない。
-// swell があれば絵を上下2枚に分け、中ほどの行から swell 行を含む上の矩形を swell 画素持ち上げる。
-// 持ち上げた隙間には上の矩形に含めた行が入るので、絵は足元を動かさずに swell 画素だけ縦に伸びる
-func appendIdle(draws []spriteDraw, d spriteDraw, dx, dy, swell int) []spriteDraw {
+// sink があれば絵を上下2枚に分け、中ほどの行より上の矩形を sink 画素下げ、下の矩形は上から sink 行を削って元の位置に置く。
+// どの行も一度しか写らず、絵は足元を動かさずに sink 画素だけ縦に縮む
+func appendIdle(draws []spriteDraw, d spriteDraw, dx, dy, sink int) []spriteDraw {
 	h := d.src.Dy()
 	mid := h / 2
-	swell = min(swell, h-mid)
+	sink = min(sink, h-mid)
 	shifted := func(src image.Rectangle, x, y int) spriteDraw {
 		s := d
 		s.src = src
@@ -53,12 +53,12 @@ func appendIdle(draws []spriteDraw, d spriteDraw, dx, dy, swell int) []spriteDra
 		s.geo = g
 		return s
 	}
-	if swell == 0 {
+	if sink == 0 {
 		return append(draws, shifted(d.src, dx, -dy))
 	}
-	upper := image.Rect(d.src.Min.X, d.src.Min.Y, d.src.Max.X, d.src.Min.Y+mid+swell)
-	lower := image.Rect(d.src.Min.X, d.src.Min.Y+mid, d.src.Max.X, d.src.Max.Y)
-	return append(draws, shifted(upper, dx, -dy-swell), shifted(lower, dx, mid-dy))
+	upper := image.Rect(d.src.Min.X, d.src.Min.Y, d.src.Max.X, d.src.Min.Y+mid)
+	lower := image.Rect(d.src.Min.X, d.src.Min.Y+mid+sink, d.src.Max.X, d.src.Max.Y)
+	return append(draws, shifted(upper, dx, sink-dy), shifted(lower, dx, mid+sink-dy))
 }
 
 // appendMoving は形の無い物の d を積む。IdleMotion を持ち死んでいない物は、今の Update の回数 now の待機の揺れを足す。
@@ -67,6 +67,6 @@ func appendMoving(world w.World, draws []spriteDraw, e ecs.Entity, d spriteDraw,
 	if world.Resources.Config.DisableAnimation || !world.Components.IdleMotion.Has(e) || world.Components.Dead.Has(e) {
 		return append(draws, d)
 	}
-	dx, dy, swell := idleOffset(*world.Components.IdleMotion.Get(e), now+int64(e.ID())*idlePhaseStep)
-	return appendIdle(draws, d, dx, dy, swell)
+	dx, dy, sink := idleOffset(*world.Components.IdleMotion.Get(e), now+int64(e.ID())*idlePhaseStep)
+	return appendIdle(draws, d, dx, dy, sink)
 }

@@ -6167,8 +6167,8 @@
 
 [[idleMotions]]
   id = "breathe"
-  period = 100
-  swell = 3
+  period = 120
+  sink = 2
   wave = "smooth"
 
 [[idleMotions]]

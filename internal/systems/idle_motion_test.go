@@ -16,25 +16,25 @@ import (
 
 func TestIdleOffset(t *testing.T) {
 	t.Parallel()
-	breathe := gc.IdleMotion{Period: 150, Wave: rawschema.IdleWaveSmooth, Swell: 1}
+	breathe := gc.IdleMotion{Period: 120, Wave: rawschema.IdleWaveSmooth, Sink: 2}
 	vibrate := gc.IdleMotion{Period: 6, Wave: rawschema.IdleWaveStep, ShiftX: 2, ShiftY: 1}
 
 	t.Run("なめらかな波は満ち引きし半周で最大の幅に届く", func(t *testing.T) {
 		t.Parallel()
-		ticks := []int64{0, 37, 38, 75, 112, 113, 150, -75}
+		ticks := []int64{0, 10, 30, 60, 90, 110, 120, -60}
 		got := make([][3]int, 0, len(ticks))
 		for _, tick := range ticks {
-			dx, dy, swell := idleOffset(breathe, tick)
-			got = append(got, [3]int{dx, dy, swell})
+			dx, dy, sink := idleOffset(breathe, tick)
+			got = append(got, [3]int{dx, dy, sink})
 		}
-		assert.Equal(t, [][3]int{{0, 0, 0}, {0, 0, 0}, {0, 0, 1}, {0, 0, 1}, {0, 0, 1}, {0, 0, 0}, {0, 0, 0}, {0, 0, 1}}, got)
+		assert.Equal(t, [][3]int{{0, 0, 0}, {0, 0, 0}, {0, 0, 1}, {0, 0, 2}, {0, 0, 1}, {0, 0, 0}, {0, 0, 0}, {0, 0, 2}}, got)
 	})
 	t.Run("段の波は周期の前半を0、後半を最大の幅にする", func(t *testing.T) {
 		t.Parallel()
 		got := make([][3]int, 0, 7)
 		for tick := range int64(7) {
-			dx, dy, swell := idleOffset(vibrate, tick)
-			got = append(got, [3]int{dx, dy, swell})
+			dx, dy, sink := idleOffset(vibrate, tick)
+			got = append(got, [3]int{dx, dy, sink})
 		}
 		assert.Equal(t, [][3]int{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {2, 1, 0}, {2, 1, 0}, {2, 1, 0}, {0, 0, 0}}, got)
 	})
@@ -61,11 +61,11 @@ func TestAppendIdle(t *testing.T) {
 			{src, [2]float64{2 + 2.0/32, 3 - 1.0/32}, [2]float64{3 + 2.0/32, 4 - 1.0/32}},
 		}, placed(appendIdle(nil, d, 2, 1, 0)))
 	})
-	t.Run("持ち上げは上下2枚に分け足元を動かさない", func(t *testing.T) {
+	t.Run("沈みは上下2枚に分け足元を動かさずどの行も一度だけ写す", func(t *testing.T) {
 		t.Parallel()
 		assert.Equal(t, [][3]any{
-			{image.Rect(32, 0, 64, 17), [2]float64{2, 3 - 1.0/32}, [2]float64{3, 3.5}},
-			{image.Rect(32, 16, 64, 32), [2]float64{2, 3.5}, [2]float64{3, 4}},
+			{image.Rect(32, 0, 64, 16), [2]float64{2, 3 + 1.0/32}, [2]float64{3, 3.5 + 1.0/32}},
+			{image.Rect(32, 17, 64, 32), [2]float64{2, 3 + 17.0/32}, [2]float64{3, 4}},
 		}, placed(appendIdle(nil, d, 0, 0, 1)))
 	})
 }
@@ -89,8 +89,8 @@ func TestAppendMoving(t *testing.T) {
 		world.Resources.Config.DisableAnimation = false
 		slime, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "slime")
 		require.NoError(t, err)
-		// slime の breathe は100フレームで1周する。位相を足して50になる回数は、持ち上げが最大の3画素になる
-		now := 50 - int64(slime.ID())*idlePhaseStep
+		// slime の breathe は120フレームで1周する。位相を足して60になる回数は、沈みが最大の2画素になる
+		now := 60 - int64(slime.ID())*idlePhaseStep
 		draws := appendMoving(world, nil, slime, d, now)
 		out := make([][3]any, 0, len(draws))
 		for _, s := range draws {
@@ -99,8 +99,8 @@ func TestAppendMoving(t *testing.T) {
 			out = append(out, [3]any{s.src, [2]float64{x0, y0}, [2]float64{x1, y1}})
 		}
 		assert.Equal(t, [][3]any{
-			{image.Rect(0, 0, 32, 19), [2]float64{1, 1 - 3.0/32}, [2]float64{2, 1.5}},
-			{image.Rect(0, 16, 32, 32), [2]float64{1, 1.5}, [2]float64{2, 2}},
+			{image.Rect(0, 0, 32, 16), [2]float64{1, 1 + 2.0/32}, [2]float64{2, 1.5 + 2.0/32}},
+			{image.Rect(0, 18, 32, 32), [2]float64{1, 1 + 18.0/32}, [2]float64{2, 2}},
 		}, out)
 	})
 	t.Run("死んだ物は揺らさない", func(t *testing.T) {

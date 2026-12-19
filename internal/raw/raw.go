@@ -515,7 +515,7 @@ func NewMemberSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 			Wave:   motion.Wave,
 			ShiftX: deref(motion.ShiftX),
 			ShiftY: deref(motion.ShiftY),
-			Swell:  deref(motion.Swell),
+			Sink:   deref(motion.Sink),
 		}
 	}
 	entitySpec.Abilities = &gc.Abilities{

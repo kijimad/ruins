@@ -997,7 +997,7 @@ import (
 	wave!:   #IdleWave
 	shiftX?: #IdleShift
 	shiftY?: #IdleShift
-	swell?:  #IdleShift
+	sink?:   #IdleShift
 }
 
 // 待機の揺れ方の id

@@ -394,7 +394,7 @@ func TestNewMemberSpec_揺れ方の行を写す(t *testing.T) {
 id = "breathe"
 period = 150
 wave = "smooth"
-swell = 1
+sink = 1
 
 [[Members]]
 Name = "キャラ"
@@ -415,7 +415,7 @@ Defense = 0
 
 	entitySpec, err := NewMemberSpec(raws, "キャラ")
 	require.NoError(t, err)
-	assert.Equal(t, &gc.IdleMotion{Period: 150, Wave: rawschema.IdleWaveSmooth, Swell: 1}, entitySpec.IdleMotion)
+	assert.Equal(t, &gc.IdleMotion{Period: 150, Wave: rawschema.IdleWaveSmooth, Sink: 1}, entitySpec.IdleMotion)
 }
 
 func TestNewMemberSpec_揺れ方を省くと動かない(t *testing.T) {

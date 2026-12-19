@@ -86,8 +86,8 @@ type IdleMotion struct {
 	ShiftX int
 	// ShiftY は上へずらす最大の画素数
 	ShiftY int
-	// Swell は絵の中ほどの行より上を持ち上げる最大の画素数。足元は動かさない
-	Swell int
+	// Sink は絵の中ほどの行より上を下げる最大の画素数。足元は動かさない
+	Sink int
 }
 
 // SpriteRender component

@@ -1505,7 +1505,7 @@ type IdleMotion struct {
 
 	ShiftY *IdleShift `json:"shiftY,omitempty"`
 
-	Swell *IdleShift `json:"swell,omitempty"`
+	Sink *IdleShift `json:"sink,omitempty"`
 
 	Wave IdleWave `json:"wave"`
 }
