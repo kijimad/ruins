@@ -1,6 +1,6 @@
 ---
 name: new-design-doc
-description: docs/design/yymmddhhmmss.md の設計ドキュメントを規約どおり雛形展開して作成し、設計の判断基準を示す。新しい設計を書き起こすときに使う
+description: docs/design/yymmddhhmmss.md の設計ドキュメントを規約どおり雛形展開して作成し、設計の判断基準を示す。設計ドキュメントを書く・直すとき、仕様の決め方に迷ったときに使う
 ---
 
 # 設計ドキュメント作成
