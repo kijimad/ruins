@@ -264,13 +264,18 @@ func CubeControlsOf(world w.World, cube ecs.Entity) (ecs.Entity, bool) {
 	return gc.InvalidEntity, false
 }
 
+// OnCubeControls は coord が cube の操縦盤のマスかを返す。操縦盤が無ければ偽
+func OnCubeControls(world w.World, cube ecs.Entity, coord plane.Coord[consts.Tile]) bool {
+	seat, ok := CubeControlsOf(world, cube)
+	return ok && world.Components.GridElement.Get(seat).Coord == coord
+}
+
 // PlayerOnCubeControls はプレイヤーが cube の操縦盤の上にいるかを返す。運転しているキューブではこれが真であることを
 // 決まりとし、運転の1歩はプレイヤーを車体と同じだけ動かす
 func PlayerOnCubeControls(world w.World, cube ecs.Entity) bool {
 	player, err := GetPlayerEntity(world)
-	if err != nil {
+	if err != nil || !world.Components.GridElement.Has(player) {
 		return false
 	}
-	seat, ok := CubeControlsOf(world, cube)
-	return ok && world.Components.GridElement.Get(seat).Coord == world.Components.GridElement.Get(player).Coord
+	return OnCubeControls(world, cube, world.Components.GridElement.Get(player).Coord)
 }

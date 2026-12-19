@@ -289,6 +289,27 @@ func TestPlaceFacility_操縦盤を置き直すとキューブの位置がその
 	assert.Equal(t, []any{seat, true, to}, []any{got, ok, world.Components.GridElement.Get(cube).Coord})
 }
 
+func TestPlaceFacility_操縦盤を置き直すと元のマスの枠を外せる(t *testing.T) {
+	t.Parallel()
+	world, cube := parkedCubeWithPlayer(t)
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	at := world.Components.GridElement.Get(cube).Coord
+	seat, ok := query.FacilityAt(world, at)
+	require.True(t, ok)
+	require.NoError(t, RemoveFacility(world, seat, player))
+	before := query.CanRemoveFrame(world, cube, at)
+
+	_, err = PlaceFacility(world, cube, seat, at.Add(plane.Coord[consts.Tile]{X: -1}))
+	require.NoError(t, err)
+	after := query.CanRemoveFrame(world, cube, at)
+	tiles := len(query.BodyTiles(world, cube))
+	require.NoError(t, RemoveFrame(world, cube, at, player))
+
+	assert.Equal(t, []any{false, true, tiles - 1}, []any{before, after, len(query.BodyTiles(world, cube))},
+		"キューブの位置のマスの枠は外せず、操縦盤を置き直して位置が移ると外せ、外しても車体は分かれない")
+}
+
 func TestPlaceFacility_操縦盤のある車体へ2つ目の操縦盤は置けない(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)

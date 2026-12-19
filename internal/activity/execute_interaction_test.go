@@ -512,3 +512,17 @@ func TestExecuteInteraction_OpenCubeMenu_停めたキューブだけメニュー
 	_, err = ExecuteInteraction(player, cube, gc.InteractionOpenCubeMenu, world)
 	require.ErrorIs(t, err, errCubeDriving)
 }
+
+func TestExecuteInteraction_OpenCubeMenu_車体の外からは開かない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center.Add(plane.Coord[consts.Tile]{X: 1}), "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
+	require.NoError(t, err)
+
+	_, err = ExecuteInteraction(player, cube, gc.InteractionOpenCubeMenu, world)
+	require.ErrorIs(t, err, errNotOnCubeBody)
+	assert.Nil(t, lifecycle.ConsumeStateChange(world), "メニューを開く要求を出さない")
+}

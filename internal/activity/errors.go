@@ -47,7 +47,8 @@ var (
 	// キューブ関連エラー
 	errTargetNotCube     = errors.New("target is not a cube")
 	errCubeDriving       = errors.New("cube is being driven")
-	errNotOnCubeControls = errors.New("player is not on the cube controls")
+	errNotOnCubeControls = errors.New("actor is not on the cube controls")
+	errNotOnCubeBody     = errors.New("actor is not on the cube body")
 	errAnotherCubeDriven = errors.New("another cube is being driven")
 
 	// 投げる関連エラー
