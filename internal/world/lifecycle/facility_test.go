@@ -34,6 +34,7 @@ func TestPlaceFacility(t *testing.T) {
 	require.True(t, world.Components.Deployable.Has(item), "装着アイテムは Deployable を持つ")
 	require.True(t, world.Components.StorageCapacity.Has(item), "収納設備は容量を持つ")
 	query.InvalidateSpatialIndex(world)
+	spriteKey := world.Components.SpriteRender.Get(item).SpriteKey
 
 	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}
 	placed, err := PlaceFacility(world, cube, item, coord)
@@ -47,6 +48,7 @@ func TestPlaceFacility(t *testing.T) {
 	assert.True(t, world.Components.Prop.Has(item), "装着すると造作(Prop)になる")
 	assert.False(t, world.Components.Item.Has(item), "フィールドでは Item でない")
 	assert.False(t, query.IsPickable(item, world), "造作なので歩いて拾えない")
+	assert.Equal(t, spriteKey, world.Components.SpriteRender.Get(item).SpriteKey, "置いても持ち物のときの絵のまま")
 }
 
 func TestPlaceFacility_装着でないアイテムは装着しない(t *testing.T) {

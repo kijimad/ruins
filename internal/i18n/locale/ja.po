@@ -2157,6 +2157,9 @@ msgstr "仕事机"
 msgid "Steel Chest"
 msgstr "鉄の収納箱"
 
+msgid "Steel Workbench"
+msgstr "鉄の工作台"
+
 msgid "Fireplace"
 msgstr "暖炉"
 

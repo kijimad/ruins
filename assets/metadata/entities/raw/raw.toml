@@ -25872,7 +25872,7 @@
   description = "万力を付けた鋼の工作台。奥の板に工具が掛かる。工場や作業場"
   hp = 30
   id = "workbench"
-  name = "Workbench"
+  name = "Steel Workbench"
   remainsId = "metal_fragments"
   seeThrough = true
   [props.disassembly]
