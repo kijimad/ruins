@@ -17,8 +17,11 @@ import (
 // snowLayer は1回の描画で地面に重ねる雪の層。雪の割合はその日の平均気温から決まり行ごとに同じなので、
 // 行ごとに1回だけ求める
 type snowLayer struct {
-	atlas     *ebiten.Image
-	src       image.Rectangle
+	// atlas は雪の絵を含む画像。nil なら雪を重ねない
+	atlas *ebiten.Image
+	// src は atlas の中の雪の絵の矩形
+	src image.Rectangle
+	// fractions は行ごとの雪の割合。行の y で引き、求めた行だけを持つ
 	fractions map[consts.Tile]float64
 }
 

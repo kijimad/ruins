@@ -11,7 +11,10 @@ import (
 type Projector struct {
 	// origin はタイル (0,0) の北西の角が来る画面の位置
 	origin plane.Coord[consts.ScreenPixel]
-	sw, sh int
+	// sw は画面の幅。見えるタイルの範囲を求めるのに使う
+	sw int
+	// sh は画面の高さ
+	sh int
 }
 
 // NewProjector は center のタイルの中心が画面の中心に来る投影を組む

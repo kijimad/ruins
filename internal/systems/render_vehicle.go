@@ -25,9 +25,16 @@ type cubeView struct {
 	angles map[ecs.Entity]float64
 }
 
-// bodyXform は車体のマスを描くための、そのキューブの回す中心と角度と、マスの性質
+// bodyXform は車体のマスを描くための、そのキューブの回し方と、マスの性質
 type bodyXform struct {
-	cx, cz, sin, cos float64
+	// cx は回す中心のタイル座標の x。操縦盤のマスの中心
+	cx float64
+	// cz は回す中心のタイル座標の y
+	cz float64
+	// sin は見た目の角度の正弦
+	sin float64
+	// cos は見た目の角度の余弦
+	cos float64
 	// floor はそのマスに置いた枠の絵。甲板として敷く
 	floor gc.SpriteRender
 	// facility は車体と一緒に回る設備が置かれたマスか

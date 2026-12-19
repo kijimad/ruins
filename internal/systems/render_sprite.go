@@ -32,9 +32,10 @@ type RenderSpriteSystem struct {
 
 	// draws はフレームごとに作り直す描く物の列。容量をフレーム間で使い回す
 	draws []spriteDraw
-	// verts と inds は描くときにまとめる頂点の列。容量をフレーム間で使い回す
+	// verts は描くときにまとめる頂点の列。容量をフレーム間で使い回す
 	verts []ebiten.Vertex
-	inds  []uint16
+	// inds は verts を三角形に組む添字の列。容量をフレーム間で使い回す
+	inds []uint16
 	// cube は地上のキューブの描き方。物を置く位置をここに聞く
 	cube cubeView
 }
@@ -53,25 +54,38 @@ const (
 	drawLayerMarker
 )
 
-// spriteDraw は描く絵1枚。atlas は絵を含む画像で、src はその中の絵の矩形。geo は src の左上を原点とする絵の画素を
-// タイル座標へ写し、画面への変換は描くときに spriteView が足す
+// spriteDraw は描く絵1枚
 type spriteDraw struct {
-	atlas      *ebiten.Image
-	src        image.Rectangle
-	geo        ebiten.GeoM
-	tint       [3]float64
-	alpha      float64
+	// atlas は絵を含む画像
+	atlas *ebiten.Image
+	// src は atlas の中の絵の矩形
+	src image.Rectangle
+	// geo は src の左上を原点とする絵の画素をタイル座標へ写す。画面への変換は描くときに spriteView が足す
+	geo ebiten.GeoM
+	// tint は絵に掛ける乗算色
+	tint [3]float64
+	// alpha は不透明度
+	alpha float64
+	// remembered は記憶のマスの絵か。真ならセピアに染める
 	remembered bool
-	layer      int
-	depth      int
+	// layer は描く段で、drawLayer の定数のどれか
+	layer int
+	// depth は同じ段の中で描く順。SpriteRender.Depth の Rank
+	depth int
 }
 
-// spriteView はタイル座標を画面へ写す変換。タイル (0,0) の北西の角が来る画面の位置と、1タイルの画面上の幅を持つ。
-// lo と hi は描くタイルの矩形で、両端を含む
+// spriteView はタイル座標を画面へ写す変換と、描くタイルの矩形
 type spriteView struct {
-	ox, oy float64
-	tile   float64
-	lo, hi plane.Coord[consts.Tile]
+	// ox はタイル (0,0) の北西の角が来る画面の x
+	ox float64
+	// oy はタイル (0,0) の北西の角が来る画面の y
+	oy float64
+	// tile は1タイルの画面上の幅
+	tile float64
+	// lo は描くタイルの矩形の北西の角。矩形に含む
+	lo plane.Coord[consts.Tile]
+	// hi は描くタイルの矩形の南東の角。矩形に含む
+	hi plane.Coord[consts.Tile]
 }
 
 // viewMargin は描くタイルの矩形を画面に掛かるタイルより広げる幅。向き直る車体のマスは元のマスの外へはみ出す

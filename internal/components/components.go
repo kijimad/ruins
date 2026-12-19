@@ -40,11 +40,13 @@ func addComp[T any](m *ecs.Map[T], entity ecs.Entity, v *T) {
 }
 
 // Camera はプレイヤーの視点。フィールドはプレイヤーの立つタイルを中心に等倍で描くので、
-// 位置とズーム率は地図生成の可視化だけが使う。追従のため、位置は実際値と目標値を別々に持つ
+// 位置とズーム率は地図生成の可視化だけが使う
 type Camera struct {
 	// Scale は地図生成の可視化だけが使うズーム率。フィールドは等倍で描く
-	Scale  float64
-	Pos    plane.Coord[consts.WorldPixel]
+	Scale float64
+	// Pos は画面の中心に写すワールドの位置
+	Pos plane.Coord[consts.WorldPixel]
+	// Target は Pos を寄せる先の位置。CameraSystem が Pos へ写す
 	Target plane.Coord[consts.WorldPixel]
 }
 

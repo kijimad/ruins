@@ -14,13 +14,20 @@ import (
 // fogStartRatio は視界の半径のうち霧がかかり始める割合。ここから半径の端に向けて霧が濃くなる
 const fogStartRatio = 0.7
 
-// sceneFog は視界の端の霧。プレイヤーから start までは霧が無く、end で霧の色だけになる。
-// 霧は今見えているマスにだけかかる。まだ見ていないマスは描かないので、背景のまま残る
+// sceneFog は視界の端の霧。霧は今見えているマスにだけかかる。まだ見ていないマスは描かないので、背景のまま残る
 type sceneFog struct {
-	enabled    bool
-	color      [3]float64
-	cx, cy     float64
-	start, end float64
+	// enabled は霧をかけるか
+	enabled bool
+	// color は霧の色
+	color [3]float64
+	// cx は距離を測る中心のタイル座標の x。プレイヤーの立つマスの中心
+	cx float64
+	// cy は距離を測る中心のタイル座標の y
+	cy float64
+	// start は霧がかかり始める中心からの距離。ここまでは霧が無い
+	start float64
+	// end は霧の色だけになる中心からの距離
+	end float64
 }
 
 // fogOf は地上の霧を返す。霧の色は白に地上の日照と環境光の色を掛け、夜は暗くなる。地上でない場所では霧をかけない

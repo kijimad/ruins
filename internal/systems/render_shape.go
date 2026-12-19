@@ -27,11 +27,14 @@ func linkedAt(world w.World, view spriteView) map[plane.Coord[consts.Tile]]bool 
 	return linked
 }
 
-// linkedSpan はマスの中で板が占める範囲。northSouth なら北から南へ、そうでなければ西から東へ、from から to までを占める。
-// 絵も同じ割合で切り出す
+// linkedSpan はマスの中で板が占める範囲。絵も同じ割合で切り出す
 type linkedSpan struct {
+	// northSouth は板が北から南へ伸びるか。偽なら西から東へ伸びる
 	northSouth bool
-	from, to   float64
+	// from は板の始まり。マスの北か西の端を0、反対の端を1とする割合
+	from float64
+	// to は板の終わり。from と同じ割合で測る
+	to float64
 }
 
 // linkedSpans はマス c の格子の板を返す。東西と南北の両方につなぐ隣 linked があれば、隣のある方向へだけ中心から端まで伸ばす。
@@ -89,7 +92,14 @@ const openInsetGap = 0.08
 
 // connections は壁にはめる置物が、北・東・南・西の隣とつながるか
 type connections struct {
-	north, east, south, west bool
+	// north は北の隣とつながるか
+	north bool
+	// east は東の隣とつながるか
+	east bool
+	// south は南の隣とつながるか
+	south bool
+	// west は西の隣とつながるか
+	west bool
 }
 
 // alongX は、つながりから壁にはめる置物が東西に並ぶかを返す。東西のどちらかとつながるか、どの向きともつながらなければ東西に並べる
