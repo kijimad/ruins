@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryHi">93.5&nbsp;%</td>
-            <td class="headerCovTableEntry">62</td>
-            <td class="headerCovTableEntry">58</td>
+            <td class="headerCovTableEntryHi">93.4&nbsp;%</td>
+            <td class="headerCovTableEntry">61</td>
+            <td class="headerCovTableEntry">57</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-19 10:13:25</td>
+            <td class="headerValue">2026-12-19 11:12:56</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -169,24 +169,23 @@
 <span id="L107"><span class="lineNum">     107</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L108"><span class="lineNum">     108</span>              :         // 格子・道・キューブ・現在地を DrawMapGrid で描く。ミニマップは記号表示に閾値を持つ</span>
 <span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">           1 :         DrawMapGrid(cv, m.data.View, MapGridStyle{</span></span>
-<span id="L110"><span class="lineNum">     110</span> <span class="tlaGNC">           1 :                 OriginX:      offX,</span></span>
-<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 :                 OriginY:      offY,</span></span>
-<span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">           1 :                 CellPx:       cellPx,</span></span>
-<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">           1 :                 MinGlyphPx:   m.data.Config.MinGlyphPx,</span></span>
-<span id="L114"><span class="lineNum">     114</span> <span class="tlaGNC">           1 :                 GlyphFace:    m.face,</span></span>
-<span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">           1 :                 PlayerFacing: m.data.PlayerFacing,</span></span>
-<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">           1 :         })</span></span>
-<span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L118"><span class="lineNum">     118</span>              : </span>
-<span id="L119"><span class="lineNum">     119</span>              : // Children は uicore.Widget を満たす。子は持たない。</span>
-<span id="L120"><span class="lineNum">     120</span> <span class="tlaUNC">           0 : func (m *macroPanelWidget) Children() []uicore.Widget { return nil }</span></span>
-<span id="L121"><span class="lineNum">     121</span>              : </span>
-<span id="L122"><span class="lineNum">     122</span>              : // drawCenteredGlyph はセルの中央に1文字を描く。字形の外接矩形を測って四辺の余白を揃えるので、</span>
-<span id="L123"><span class="lineNum">     123</span>              : // フォントの行メトリクスでなく実際の字形がセル中央へ来る。小さいセルでも記号が上下へ偏らない。</span>
-<span id="L124"><span class="lineNum">     124</span>              : func drawCenteredGlyph(cv uicore.Canvas, s string, face text.Face, x, y, cell int, col color.Color) {</span>
-<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           1 :         tw, th := uicore.MeasureText(s, face)</span></span>
-<span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">           1 :         cv.DrawText(image.Pt(x+(cell-tw)/2, y+(cell-th)/2), s, face, col)</span></span>
-<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaGNC">           1 :                 OriginX:    offX,</span></span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 :                 OriginY:    offY,</span></span>
+<span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">           1 :                 CellPx:     cellPx,</span></span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">           1 :                 MinGlyphPx: m.data.Config.MinGlyphPx,</span></span>
+<span id="L114"><span class="lineNum">     114</span> <span class="tlaGNC">           1 :                 GlyphFace:  m.face,</span></span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">           1 :         })</span></span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L117"><span class="lineNum">     117</span>              : </span>
+<span id="L118"><span class="lineNum">     118</span>              : // Children は uicore.Widget を満たす。子は持たない。</span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaUNC">           0 : func (m *macroPanelWidget) Children() []uicore.Widget { return nil }</span></span>
+<span id="L120"><span class="lineNum">     120</span>              : </span>
+<span id="L121"><span class="lineNum">     121</span>              : // drawCenteredGlyph はセルの中央に1文字を描く。字形の外接矩形を測って四辺の余白を揃えるので、</span>
+<span id="L122"><span class="lineNum">     122</span>              : // フォントの行メトリクスでなく実際の字形がセル中央へ来る。小さいセルでも記号が上下へ偏らない。</span>
+<span id="L123"><span class="lineNum">     123</span>              : func drawCenteredGlyph(cv uicore.Canvas, s string, face text.Face, x, y, cell int, col color.Color) {</span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :         tw, th := uicore.MeasureText(s, face)</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           1 :         cv.DrawText(image.Pt(x+(cell-tw)/2, y+(cell-th)/2), s, face, col)</span></span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>
             </tr>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-19 10:13:25</td>
+            <td class="headerValue">2026-12-19 11:12:56</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -67,11 +67,11 @@
 <span id="L5"><span class="lineNum">       5</span>              : // depthOrder は段を描く順。先にあるほど先に、つまり下に描く</span>
 <span id="L6"><span class="lineNum">       6</span>              : var depthOrder = []SpriteDepth{</span>
 <span id="L7"><span class="lineNum">       7</span>              :         SpriteDepthFloor,   // 床</span>
-<span id="L8"><span class="lineNum">       8</span>              :         SpriteDepthSnow,    // 地面に重ねる雪の層。3D の描画だけが使い、実体は持たない</span>
+<span id="L8"><span class="lineNum">       8</span>              :         SpriteDepthSnow,    // 地面に重ねる雪の層。描画だけが使い、実体は持たない</span>
 <span id="L9"><span class="lineNum">       9</span>              :         SpriteDepthRemains, // 敵や物が消えた跡</span>
 <span id="L10"><span class="lineNum">      10</span>              :         SpriteDepthDecal,   // 床の模様。例: 土のしみ、ワープホール</span>
 <span id="L11"><span class="lineNum">      11</span>              :         SpriteDepthRug,     // 床に置く低いもの。例: 焚き火、開いた扉</span>
-<span id="L12"><span class="lineNum">      12</span>              :         SpriteDepthTaller,  // 高さのあるもの。例: テーブル、棚、閉じた扉、壁と虚空のタイル。高さのあるタイルは 3D で箱として描く</span>
+<span id="L12"><span class="lineNum">      12</span>              :         SpriteDepthTaller,  // 高さのあるもの。例: テーブル、棚、閉じた扉、壁と虚空のタイル</span>
 <span id="L13"><span class="lineNum">      13</span>              :         SpriteDepthItem,    // 拾えるアイテム。テーブルのような高さのある置物と同じマスにあっても、その上に出す</span>
 <span id="L14"><span class="lineNum">      14</span>              :         SpriteDepthPlayer,  // 操作キャラ。最も手前に描く</span>
 <span id="L15"><span class="lineNum">      15</span>              : }</span>

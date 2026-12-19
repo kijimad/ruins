@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryLo">41.0&nbsp;%</td>
-            <td class="headerCovTableEntry">188</td>
+            <td class="headerCovTableEntryLo">41.4&nbsp;%</td>
+            <td class="headerCovTableEntry">186</td>
             <td class="headerCovTableEntry">77</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-19 10:13:25</td>
+            <td class="headerValue">2026-12-19 11:12:56</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -73,7 +73,7 @@
 <span id="L11"><span class="lineNum">      11</span>              :         es &quot;github.com/kijimaD/ruins/internal/engine/states&quot;</span>
 <span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/inputmapper&quot;</span>
 <span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/kijimaD/ruins/internal/keybind&quot;</span>
-<span id="L14"><span class="lineNum">      14</span>              :         &quot;github.com/kijimaD/ruins/internal/render3d&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              :         &quot;github.com/kijimaD/ruins/internal/tileview&quot;</span>
 <span id="L15"><span class="lineNum">      15</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/hud&quot;</span>
 <span id="L16"><span class="lineNum">      16</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/theme&quot;</span>
 <span id="L17"><span class="lineNum">      17</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/uicore&quot;</span>
@@ -274,147 +274,144 @@
 <span id="L212"><span class="lineNum">     212</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L213"><span class="lineNum">     213</span> <span class="tlaUNC">           0 :         targetCoord := world.Components.GridElement.Get(target).Coord</span></span>
 <span id="L214"><span class="lineNum">     214</span> <span class="tlaUNC">           0 : </span></span>
-<span id="L215"><span class="lineNum">     215</span> <span class="tlaUNC">           0 :         projector, err := render3d.WorldProjector(world)</span></span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaUNC">           0 :         projector, err := tileview.WorldProjector(world)</span></span>
 <span id="L216"><span class="lineNum">     216</span> <span class="tlaUNC">           0 :         if err != nil {</span></span>
 <span id="L217"><span class="lineNum">     217</span> <span class="tlaUNC">           0 :                 return err</span></span>
 <span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L219"><span class="lineNum">     219</span> <span class="tlaUNC">           0 :         corners, ok := projector.TileCorners(targetCoord, render3d.TileTopHeight(world, targetCoord))</span></span>
-<span id="L220"><span class="lineNum">     220</span> <span class="tlaUNC">           0 :         if !ok {</span></span>
-<span id="L221"><span class="lineNum">     221</span> <span class="tlaUNC">           0 :                 return nil</span></span>
-<span id="L222"><span class="lineNum">     222</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L223"><span class="lineNum">     223</span>              : </span>
-<span id="L224"><span class="lineNum">     224</span> <span class="tlaUNC">           0 :         cursorColor := theme.CursorShoot</span></span>
-<span id="L225"><span class="lineNum">     225</span> <span class="tlaUNC">           0 :         if !world.Resources.Config.DisableAnimation {</span></span>
-<span id="L226"><span class="lineNum">     226</span> <span class="tlaUNC">           0 :                 cursorColor = hud.ScaleAlpha(cursorColor, 0.6+0.4*math.Sin(float64(st.blinkCounter)*0.15))</span></span>
-<span id="L227"><span class="lineNum">     227</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L228"><span class="lineNum">     228</span> <span class="tlaUNC">           0 :         hud.TileFrame(screen, corners, cursorFrameWidth, cursorColor)</span></span>
-<span id="L229"><span class="lineNum">     229</span> <span class="tlaUNC">           0 :         return nil</span></span>
-<span id="L230"><span class="lineNum">     230</span>              : }</span>
-<span id="L231"><span class="lineNum">     231</span>              : </span>
-<span id="L232"><span class="lineNum">     232</span>              : // drawShootingPanel は射撃情報パネルを描画する</span>
-<span id="L233"><span class="lineNum">     233</span>              : func (st *TargetingState) drawShootingPanel(world w.World, screen *ebiten.Image) error {</span>
-<span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">           1 :         face := world.Resources.UIResources.Text.BodyFace</span></span>
-<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">           1 :         const panelHeight = 250</span></span>
-<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">           1 :         panel := hud.NewInfoPanel(uicore.NewEbitenCanvas(screen), hud.Chrome{}, face, screen.Bounds().Dx(), panelHeight)</span></span>
-<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           1 :         drawText := panel.Line</span></span>
-<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">           1 :         playerEntity, err := query.GetPlayerEntity(world)</span></span>
-<span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L242"><span class="lineNum">     242</span> <span class="tlaUNC">           0 :                 drawText(query.T(world, &quot;Error: player not found&quot;))</span></span>
-<span id="L243"><span class="lineNum">     243</span> <span class="tlaUNC">           0 :                 return err</span></span>
-<span id="L244"><span class="lineNum">     244</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L245"><span class="lineNum">     245</span>              : </span>
-<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">           1 :         drawText(st.mode.title(world))</span></span>
-<span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">           1 :         panel.Gap(5)</span></span>
-<span id="L248"><span class="lineNum">     248</span> <span class="tlaGNC">           1 :         st.mode.drawSource(world, playerEntity, drawText)</span></span>
-<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">           1 :         panel.Gap(5)</span></span>
-<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L251"><span class="lineNum">     251</span>              :         // ターゲット情報</span>
-<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">           1 :         if msg := st.mode.unavailable(world, playerEntity); msg != &quot;&quot; {</span></span>
-<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :                 drawText(msg)</span></span>
-<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :         } else if len(st.enemies) == 0 {</span></span>
-<span id="L255"><span class="lineNum">     255</span> <span class="tlaUNC">           0 :                 drawText(st.mode.noTarget(world))</span></span>
-<span id="L256"><span class="lineNum">     256</span> <span class="tlaUNC">           0 :         } else {</span></span>
-<span id="L257"><span class="lineNum">     257</span> <span class="tlaUNC">           0 :                 target := st.enemies[st.targetIndex]</span></span>
-<span id="L258"><span class="lineNum">     258</span> <span class="tlaUNC">           0 :                 st.drawTargetInfo(world, target, drawText)</span></span>
-<span id="L259"><span class="lineNum">     259</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L260"><span class="lineNum">     260</span>              : </span>
-<span id="L261"><span class="lineNum">     261</span>              :         // 操作説明</span>
-<span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">           1 :         panel.SeekBottom(30)</span></span>
-<span id="L263"><span class="lineNum">     263</span> <span class="tlaGNC">           1 :         drawText(st.mode.help(world))</span></span>
-<span id="L264"><span class="lineNum">     264</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L265"><span class="lineNum">     265</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L266"><span class="lineNum">     266</span>              : }</span>
-<span id="L267"><span class="lineNum">     267</span>              : </span>
-<span id="L268"><span class="lineNum">     268</span>              : // drawTargetInfo はターゲット情報を描画する。キャッシュ済みの値を使用する</span>
-<span id="L269"><span class="lineNum">     269</span>              : func (st *TargetingState) drawTargetInfo(world w.World, target ecs.Entity, drawText func(string)) {</span>
-<span id="L270"><span class="lineNum">     270</span> <span class="tlaUNC">           0 :         drawText(fmt.Sprintf(&quot;%s: %s (%d/%d)&quot;, query.T(world, &quot;Target&quot;),</span></span>
-<span id="L271"><span class="lineNum">     271</span> <span class="tlaUNC">           0 :                 query.GetEntityName(target, world),</span></span>
-<span id="L272"><span class="lineNum">     272</span> <span class="tlaUNC">           0 :                 st.targetIndex+1, len(st.enemies)))</span></span>
-<span id="L273"><span class="lineNum">     273</span> <span class="tlaUNC">           0 : </span></span>
-<span id="L274"><span class="lineNum">     274</span>              :         // HP</span>
-<span id="L275"><span class="lineNum">     275</span> <span class="tlaUNC">           0 :         if world.Components.HP.Has(target) {</span></span>
-<span id="L276"><span class="lineNum">     276</span> <span class="tlaUNC">           0 :                 hp := world.Components.HP.Get(target)</span></span>
-<span id="L277"><span class="lineNum">     277</span> <span class="tlaUNC">           0 :                 drawText(fmt.Sprintf(&quot;%s: %d/%d&quot;, query.T(world, &quot;HP&quot;), hp.Current, hp.Max))</span></span>
-<span id="L278"><span class="lineNum">     278</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L279"><span class="lineNum">     279</span>              : </span>
-<span id="L280"><span class="lineNum">     280</span> <span class="tlaUNC">           0 :         drawText(fmt.Sprintf(&quot;%s: %d%%&quot;, query.T(world, &quot;Hit rate&quot;), st.cachedHitRate))</span></span>
-<span id="L281"><span class="lineNum">     281</span> <span class="tlaUNC">           0 :         drawText(fmt.Sprintf(&quot;%s: %.1f&quot;, query.T(world, &quot;Distance&quot;), st.cachedDistance))</span></span>
-<span id="L282"><span class="lineNum">     282</span>              : }</span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaUNC">           0 :         corners := projector.TileCorners(targetCoord)</span></span>
+<span id="L220"><span class="lineNum">     220</span> <span class="tlaUNC">           0 : </span></span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaUNC">           0 :         cursorColor := theme.CursorShoot</span></span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaUNC">           0 :         if !world.Resources.Config.DisableAnimation {</span></span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaUNC">           0 :                 cursorColor = hud.ScaleAlpha(cursorColor, 0.6+0.4*math.Sin(float64(st.blinkCounter)*0.15))</span></span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaUNC">           0 :         hud.TileFrame(screen, corners, cursorFrameWidth, cursorColor)</span></span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaUNC">           0 :         return nil</span></span>
+<span id="L227"><span class="lineNum">     227</span>              : }</span>
+<span id="L228"><span class="lineNum">     228</span>              : </span>
+<span id="L229"><span class="lineNum">     229</span>              : // drawShootingPanel は射撃情報パネルを描画する</span>
+<span id="L230"><span class="lineNum">     230</span>              : func (st *TargetingState) drawShootingPanel(world w.World, screen *ebiten.Image) error {</span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">           1 :         face := world.Resources.UIResources.Text.BodyFace</span></span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">           1 :         const panelHeight = 250</span></span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">           1 :         panel := hud.NewInfoPanel(uicore.NewEbitenCanvas(screen), hud.Chrome{}, face, screen.Bounds().Dx(), panelHeight)</span></span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">           1 :         drawText := panel.Line</span></span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">           1 :         playerEntity, err := query.GetPlayerEntity(world)</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaUNC">           0 :                 drawText(query.T(world, &quot;Error: player not found&quot;))</span></span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaUNC">           0 :                 return err</span></span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L242"><span class="lineNum">     242</span>              : </span>
+<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">           1 :         drawText(st.mode.title(world))</span></span>
+<span id="L244"><span class="lineNum">     244</span> <span class="tlaGNC">           1 :         panel.Gap(5)</span></span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaGNC">           1 :         st.mode.drawSource(world, playerEntity, drawText)</span></span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">           1 :         panel.Gap(5)</span></span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L248"><span class="lineNum">     248</span>              :         // ターゲット情報</span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">           1 :         if msg := st.mode.unavailable(world, playerEntity); msg != &quot;&quot; {</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">           1 :                 drawText(msg)</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 :         } else if len(st.enemies) == 0 {</span></span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaUNC">           0 :                 drawText(st.mode.noTarget(world))</span></span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaUNC">           0 :         } else {</span></span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaUNC">           0 :                 target := st.enemies[st.targetIndex]</span></span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaUNC">           0 :                 st.drawTargetInfo(world, target, drawText)</span></span>
+<span id="L256"><span class="lineNum">     256</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L257"><span class="lineNum">     257</span>              : </span>
+<span id="L258"><span class="lineNum">     258</span>              :         // 操作説明</span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaGNC">           1 :         panel.SeekBottom(30)</span></span>
+<span id="L260"><span class="lineNum">     260</span> <span class="tlaGNC">           1 :         drawText(st.mode.help(world))</span></span>
+<span id="L261"><span class="lineNum">     261</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L263"><span class="lineNum">     263</span>              : }</span>
+<span id="L264"><span class="lineNum">     264</span>              : </span>
+<span id="L265"><span class="lineNum">     265</span>              : // drawTargetInfo はターゲット情報を描画する。キャッシュ済みの値を使用する</span>
+<span id="L266"><span class="lineNum">     266</span>              : func (st *TargetingState) drawTargetInfo(world w.World, target ecs.Entity, drawText func(string)) {</span>
+<span id="L267"><span class="lineNum">     267</span> <span class="tlaUNC">           0 :         drawText(fmt.Sprintf(&quot;%s: %s (%d/%d)&quot;, query.T(world, &quot;Target&quot;),</span></span>
+<span id="L268"><span class="lineNum">     268</span> <span class="tlaUNC">           0 :                 query.GetEntityName(target, world),</span></span>
+<span id="L269"><span class="lineNum">     269</span> <span class="tlaUNC">           0 :                 st.targetIndex+1, len(st.enemies)))</span></span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaUNC">           0 : </span></span>
+<span id="L271"><span class="lineNum">     271</span>              :         // HP</span>
+<span id="L272"><span class="lineNum">     272</span> <span class="tlaUNC">           0 :         if world.Components.HP.Has(target) {</span></span>
+<span id="L273"><span class="lineNum">     273</span> <span class="tlaUNC">           0 :                 hp := world.Components.HP.Get(target)</span></span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaUNC">           0 :                 drawText(fmt.Sprintf(&quot;%s: %d/%d&quot;, query.T(world, &quot;HP&quot;), hp.Current, hp.Max))</span></span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L276"><span class="lineNum">     276</span>              : </span>
+<span id="L277"><span class="lineNum">     277</span> <span class="tlaUNC">           0 :         drawText(fmt.Sprintf(&quot;%s: %d%%&quot;, query.T(world, &quot;Hit rate&quot;), st.cachedHitRate))</span></span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaUNC">           0 :         drawText(fmt.Sprintf(&quot;%s: %.1f&quot;, query.T(world, &quot;Distance&quot;), st.cachedDistance))</span></span>
+<span id="L279"><span class="lineNum">     279</span>              : }</span>
+<span id="L280"><span class="lineNum">     280</span>              : </span>
+<span id="L281"><span class="lineNum">     281</span>              : // ShootMode は装備中の遠距離武器で撃つ狙い方。R でリロードする</span>
+<span id="L282"><span class="lineNum">     282</span>              : type ShootMode struct{}</span>
 <span id="L283"><span class="lineNum">     283</span>              : </span>
-<span id="L284"><span class="lineNum">     284</span>              : // ShootMode は装備中の遠距離武器で撃つ狙い方。R でリロードする</span>
-<span id="L285"><span class="lineNum">     285</span>              : type ShootMode struct{}</span>
+<span id="L284"><span class="lineNum">     284</span>              : // shootBindings は射撃の束縛。狙う画面の共通の束縛に、R のリロードを足す</span>
+<span id="L285"><span class="lineNum">     285</span>              : var shootBindings = append(slices.Clone(targetingBindings), keybind.Binding{Key: ebiten.KeyR, Action: ActionReload})</span>
 <span id="L286"><span class="lineNum">     286</span>              : </span>
-<span id="L287"><span class="lineNum">     287</span>              : // shootBindings は射撃の束縛。狙う画面の共通の束縛に、R のリロードを足す</span>
-<span id="L288"><span class="lineNum">     288</span>              : var shootBindings = append(slices.Clone(targetingBindings), keybind.Binding{Key: ebiten.KeyR, Action: ActionReload})</span>
-<span id="L289"><span class="lineNum">     289</span>              : </span>
-<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 : func (ShootMode) bindings() []keybind.Binding { return shootBindings }</span></span>
-<span id="L291"><span class="lineNum">     291</span>              : </span>
-<span id="L292"><span class="lineNum">     292</span>              : func (ShootMode) canTarget(world w.World, player, target ecs.Entity) bool {</span>
-<span id="L293"><span class="lineNum">     293</span> <span class="tlaUNC">           0 :         return activity.CanShootTarget(player, target, world)</span></span>
-<span id="L294"><span class="lineNum">     294</span> <span class="tlaUNC">           0 : }</span></span>
-<span id="L295"><span class="lineNum">     295</span>              : </span>
-<span id="L296"><span class="lineNum">     296</span>              : func (ShootMode) hitRate(world w.World, player, target ecs.Entity) int {</span>
-<span id="L297"><span class="lineNum">     297</span> <span class="tlaUNC">           0 :         return activity.CalculateShootHitRate(player, target, world)</span></span>
-<span id="L298"><span class="lineNum">     298</span> <span class="tlaUNC">           0 : }</span></span>
-<span id="L299"><span class="lineNum">     299</span>              : </span>
-<span id="L300"><span class="lineNum">     300</span>              : func (ShootMode) execute(world w.World, player, target ecs.Entity) error {</span>
-<span id="L301"><span class="lineNum">     301</span> <span class="tlaUNC">           0 :         _, err := activity.Execute(activity.NewShootActivity(target), player, world)</span></span>
-<span id="L302"><span class="lineNum">     302</span> <span class="tlaUNC">           0 :         return err</span></span>
-<span id="L303"><span class="lineNum">     303</span> <span class="tlaUNC">           0 : }</span></span>
-<span id="L304"><span class="lineNum">     304</span>              : </span>
-<span id="L305"><span class="lineNum">     305</span>              : func (ShootMode) handle(world w.World, player ecs.Entity, action inputmapper.ActionID) (bool, error) {</span>
-<span id="L306"><span class="lineNum">     306</span> <span class="tlaUNC">           0 :         if action != ActionReload {</span></span>
-<span id="L307"><span class="lineNum">     307</span> <span class="tlaUNC">           0 :                 return false, nil</span></span>
-<span id="L308"><span class="lineNum">     308</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L309"><span class="lineNum">     309</span> <span class="tlaUNC">           0 :         _, err := activity.Execute(activity.NewReloadActivity(player, world), player, world)</span></span>
-<span id="L310"><span class="lineNum">     310</span> <span class="tlaUNC">           0 :         return true, err</span></span>
-<span id="L311"><span class="lineNum">     311</span>              : }</span>
-<span id="L312"><span class="lineNum">     312</span>              : </span>
-<span id="L313"><span class="lineNum">     313</span> <span class="tlaUNC">           0 : func (ShootMode) noTarget(world w.World) string { return query.T(world, &quot;No shooting target&quot;) }</span></span>
-<span id="L314"><span class="lineNum">     314</span>              : </span>
-<span id="L315"><span class="lineNum">     315</span>              : func (ShootMode) help(world w.World) string {</span>
-<span id="L316"><span class="lineNum">     316</span> <span class="tlaGNC">           1 :         return query.T(world, &quot;Tab: Switch  Enter: Fire  R: Reload  Esc: Back&quot;)</span></span>
-<span id="L317"><span class="lineNum">     317</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L318"><span class="lineNum">     318</span>              : </span>
-<span id="L319"><span class="lineNum">     319</span>              : // unavailable は選択中の武器で撃てない理由を返す。撃てるなら空文字</span>
-<span id="L320"><span class="lineNum">     320</span>              : func (ShootMode) unavailable(world w.World, playerEntity ecs.Entity) string {</span>
-<span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">           1 :         weapon, ok := query.SelectedHeld(world, playerEntity)</span></span>
-<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">           1 :         if !ok || !world.Components.Fire.Has(weapon) {</span></span>
-<span id="L323"><span class="lineNum">     323</span> <span class="tlaGNC">           1 :                 return query.T(world, &quot;No ranged weapon equipped&quot;)</span></span>
+<span id="L287"><span class="lineNum">     287</span> <span class="tlaGNC">           1 : func (ShootMode) bindings() []keybind.Binding { return shootBindings }</span></span>
+<span id="L288"><span class="lineNum">     288</span>              : </span>
+<span id="L289"><span class="lineNum">     289</span>              : func (ShootMode) canTarget(world w.World, player, target ecs.Entity) bool {</span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaUNC">           0 :         return activity.CanShootTarget(player, target, world)</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L292"><span class="lineNum">     292</span>              : </span>
+<span id="L293"><span class="lineNum">     293</span>              : func (ShootMode) hitRate(world w.World, player, target ecs.Entity) int {</span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaUNC">           0 :         return activity.CalculateShootHitRate(player, target, world)</span></span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L296"><span class="lineNum">     296</span>              : </span>
+<span id="L297"><span class="lineNum">     297</span>              : func (ShootMode) execute(world w.World, player, target ecs.Entity) error {</span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaUNC">           0 :         _, err := activity.Execute(activity.NewShootActivity(target), player, world)</span></span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaUNC">           0 :         return err</span></span>
+<span id="L300"><span class="lineNum">     300</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L301"><span class="lineNum">     301</span>              : </span>
+<span id="L302"><span class="lineNum">     302</span>              : func (ShootMode) handle(world w.World, player ecs.Entity, action inputmapper.ActionID) (bool, error) {</span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaUNC">           0 :         if action != ActionReload {</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaUNC">           0 :                 return false, nil</span></span>
+<span id="L305"><span class="lineNum">     305</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaUNC">           0 :         _, err := activity.Execute(activity.NewReloadActivity(player, world), player, world)</span></span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaUNC">           0 :         return true, err</span></span>
+<span id="L308"><span class="lineNum">     308</span>              : }</span>
+<span id="L309"><span class="lineNum">     309</span>              : </span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaUNC">           0 : func (ShootMode) noTarget(world w.World) string { return query.T(world, &quot;No shooting target&quot;) }</span></span>
+<span id="L311"><span class="lineNum">     311</span>              : </span>
+<span id="L312"><span class="lineNum">     312</span>              : func (ShootMode) help(world w.World) string {</span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">           1 :         return query.T(world, &quot;Tab: Switch  Enter: Fire  R: Reload  Esc: Back&quot;)</span></span>
+<span id="L314"><span class="lineNum">     314</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L315"><span class="lineNum">     315</span>              : </span>
+<span id="L316"><span class="lineNum">     316</span>              : // unavailable は選択中の武器で撃てない理由を返す。撃てるなら空文字</span>
+<span id="L317"><span class="lineNum">     317</span>              : func (ShootMode) unavailable(world w.World, playerEntity ecs.Entity) string {</span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">           1 :         weapon, ok := query.SelectedHeld(world, playerEntity)</span></span>
+<span id="L319"><span class="lineNum">     319</span> <span class="tlaGNC">           1 :         if !ok || !world.Components.Fire.Has(weapon) {</span></span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaGNC">           1 :                 return query.T(world, &quot;No ranged weapon equipped&quot;)</span></span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">           1 :         if fire := world.Components.Fire.Get(weapon); fire.UsesAmmo() &amp;&amp; fire.Magazine &lt;= 0 {</span></span>
+<span id="L323"><span class="lineNum">     323</span> <span class="tlaGNC">           1 :                 return query.T(world, &quot;Not loaded&quot;)</span></span>
 <span id="L324"><span class="lineNum">     324</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 :         if fire := world.Components.Fire.Get(weapon); fire.UsesAmmo() &amp;&amp; fire.Magazine &lt;= 0 {</span></span>
-<span id="L326"><span class="lineNum">     326</span> <span class="tlaGNC">           1 :                 return query.T(world, &quot;Not loaded&quot;)</span></span>
-<span id="L327"><span class="lineNum">     327</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">           1 :         return &quot;&quot;</span></span>
-<span id="L329"><span class="lineNum">     329</span>              : }</span>
-<span id="L330"><span class="lineNum">     330</span>              : </span>
-<span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">           1 : func (ShootMode) title(world w.World) string { return query.T(world, &quot;== Shooting Mode ==&quot;) }</span></span>
-<span id="L332"><span class="lineNum">     332</span>              : </span>
-<span id="L333"><span class="lineNum">     333</span>              : // drawSource は選んだ欄の射撃武器と残弾、弾を使わない武器なら残量を描く。射撃を持たない物は射撃に使えないので出さない</span>
-<span id="L334"><span class="lineNum">     334</span>              : func (ShootMode) drawSource(world w.World, playerEntity ecs.Entity, drawText func(string)) {</span>
-<span id="L335"><span class="lineNum">     335</span> <span class="tlaGNC">           1 :         weapon, ok := query.SelectedHeld(world, playerEntity)</span></span>
-<span id="L336"><span class="lineNum">     336</span> <span class="tlaGNC">           1 :         if !ok || !world.Components.Fire.Has(weapon) {</span></span>
-<span id="L337"><span class="lineNum">     337</span> <span class="tlaGNC">           1 :                 drawText(query.T(world, &quot;Weapon: none&quot;))</span></span>
-<span id="L338"><span class="lineNum">     338</span> <span class="tlaGNC">           1 :                 return</span></span>
-<span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">           1 :         fire := world.Components.Fire.Get(weapon)</span></span>
-<span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">           1 :         drawText(fmt.Sprintf(&quot;%s: %s&quot;, query.T(world, &quot;Weapon&quot;), query.GetEntityName(weapon, world)))</span></span>
-<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">           1 :         // 弾を使わない武器は撃つたびに残量が減るので、残弾の代わりに残量を出す</span></span>
-<span id="L343"><span class="lineNum">     343</span> <span class="tlaGNC">           1 :         if !fire.UsesAmmo() {</span></span>
-<span id="L344"><span class="lineNum">     344</span> <span class="tlaGNC">           1 :                 if world.Components.Charge.Has(weapon) {</span></span>
-<span id="L345"><span class="lineNum">     345</span> <span class="tlaGNC">           1 :                         charge := world.Components.Charge.Get(weapon)</span></span>
-<span id="L346"><span class="lineNum">     346</span> <span class="tlaGNC">           1 :                         drawText(fmt.Sprintf(&quot;%s: %d/%d&quot;, query.T(world, &quot;Durability&quot;), charge.Current, charge.Max))</span></span>
-<span id="L347"><span class="lineNum">     347</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L348"><span class="lineNum">     348</span> <span class="tlaGNC">           1 :                 return</span></span>
-<span id="L349"><span class="lineNum">     349</span>              :         }</span>
-<span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">           1 :         ammo := fmt.Sprintf(&quot;%s: %d/%d&quot;, query.T(world, &quot;Ammo&quot;), fire.Magazine, fire.MagazineSize)</span></span>
-<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">           1 :         if fire.LoadedAmmo != &quot;&quot; {</span></span>
-<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">           1 :                 ammo += &quot; &quot; + query.LoadedAmmoName(world, fire)</span></span>
-<span id="L353"><span class="lineNum">     353</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L354"><span class="lineNum">     354</span> <span class="tlaGNC">           1 :         drawText(ammo)</span></span>
-<span id="L355"><span class="lineNum">     355</span>              : }</span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 :         return &quot;&quot;</span></span>
+<span id="L326"><span class="lineNum">     326</span>              : }</span>
+<span id="L327"><span class="lineNum">     327</span>              : </span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">           1 : func (ShootMode) title(world w.World) string { return query.T(world, &quot;== Shooting Mode ==&quot;) }</span></span>
+<span id="L329"><span class="lineNum">     329</span>              : </span>
+<span id="L330"><span class="lineNum">     330</span>              : // drawSource は選んだ欄の射撃武器と残弾、弾を使わない武器なら残量を描く。射撃を持たない物は射撃に使えないので出さない</span>
+<span id="L331"><span class="lineNum">     331</span>              : func (ShootMode) drawSource(world w.World, playerEntity ecs.Entity, drawText func(string)) {</span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaGNC">           1 :         weapon, ok := query.SelectedHeld(world, playerEntity)</span></span>
+<span id="L333"><span class="lineNum">     333</span> <span class="tlaGNC">           1 :         if !ok || !world.Components.Fire.Has(weapon) {</span></span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaGNC">           1 :                 drawText(query.T(world, &quot;Weapon: none&quot;))</span></span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaGNC">           1 :                 return</span></span>
+<span id="L336"><span class="lineNum">     336</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L337"><span class="lineNum">     337</span> <span class="tlaGNC">           1 :         fire := world.Components.Fire.Get(weapon)</span></span>
+<span id="L338"><span class="lineNum">     338</span> <span class="tlaGNC">           1 :         drawText(fmt.Sprintf(&quot;%s: %s&quot;, query.T(world, &quot;Weapon&quot;), query.GetEntityName(weapon, world)))</span></span>
+<span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">           1 :         // 弾を使わない武器は撃つたびに残量が減るので、残弾の代わりに残量を出す</span></span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">           1 :         if !fire.UsesAmmo() {</span></span>
+<span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">           1 :                 if world.Components.Charge.Has(weapon) {</span></span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">           1 :                         charge := world.Components.Charge.Get(weapon)</span></span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaGNC">           1 :                         drawText(fmt.Sprintf(&quot;%s: %d/%d&quot;, query.T(world, &quot;Durability&quot;), charge.Current, charge.Max))</span></span>
+<span id="L344"><span class="lineNum">     344</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L345"><span class="lineNum">     345</span> <span class="tlaGNC">           1 :                 return</span></span>
+<span id="L346"><span class="lineNum">     346</span>              :         }</span>
+<span id="L347"><span class="lineNum">     347</span> <span class="tlaGNC">           1 :         ammo := fmt.Sprintf(&quot;%s: %d/%d&quot;, query.T(world, &quot;Ammo&quot;), fire.Magazine, fire.MagazineSize)</span></span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaGNC">           1 :         if fire.LoadedAmmo != &quot;&quot; {</span></span>
+<span id="L349"><span class="lineNum">     349</span> <span class="tlaGNC">           1 :                 ammo += &quot; &quot; + query.LoadedAmmoName(world, fire)</span></span>
+<span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">           1 :         drawText(ammo)</span></span>
+<span id="L352"><span class="lineNum">     352</span>              : }</span>
         </pre>
               </td>
             </tr>
