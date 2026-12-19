@@ -81,7 +81,27 @@ func TestAppendMoving(t *testing.T) {
 		world.Resources.Config.DisableAnimation = true
 		slime, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "slime")
 		require.NoError(t, err)
-		assert.Equal(t, []spriteDraw{d}, appendMoving(world, nil, slime, d))
+		assert.Equal(t, []spriteDraw{d}, appendMoving(world, nil, slime, d, 0))
+	})
+	t.Run("生きた物はIDで位相をずらした回数で揺らす", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		world.Resources.Config.DisableAnimation = false
+		slime, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "slime")
+		require.NoError(t, err)
+		// slime の breathe は100フレームで1周する。位相を足して50になる回数は、持ち上げが最大の3画素になる
+		now := 50 - int64(slime.ID())*idlePhaseStep
+		draws := appendMoving(world, nil, slime, d, now)
+		out := make([][3]any, 0, len(draws))
+		for _, s := range draws {
+			x0, y0 := s.geo.Apply(0, 0)
+			x1, y1 := s.geo.Apply(float64(s.src.Dx()), float64(s.src.Dy()))
+			out = append(out, [3]any{s.src, [2]float64{x0, y0}, [2]float64{x1, y1}})
+		}
+		assert.Equal(t, [][3]any{
+			{image.Rect(0, 0, 32, 19), [2]float64{1, 1 - 3.0/32}, [2]float64{2, 1.5}},
+			{image.Rect(0, 16, 32, 32), [2]float64{1, 1.5}, [2]float64{2, 2}},
+		}, out)
 	})
 	t.Run("死んだ物は揺らさない", func(t *testing.T) {
 		t.Parallel()
@@ -90,6 +110,6 @@ func TestAppendMoving(t *testing.T) {
 		slime, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "slime")
 		require.NoError(t, err)
 		world.Components.Dead.Add(slime, &gc.Dead{})
-		assert.Equal(t, []spriteDraw{d}, appendMoving(world, nil, slime, d))
+		assert.Equal(t, []spriteDraw{d}, appendMoving(world, nil, slime, d, 0))
 	})
 }

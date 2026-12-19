@@ -14,15 +14,6 @@ import (
 // idlePhaseStep は entity の ID 1つあたりにずらす揺れの位相のフレーム数。素数にして、周期の約数と揃わないようにする
 const idlePhaseStep = 37
 
-// idleTick は e の揺れを求める回数を返す。動かすなら ok=true。アニメーションを止める設定では動かさない。
-// 全員が同じ拍で揺れないよう、ID から位相をずらす
-func idleTick(world w.World, e ecs.Entity) (int64, bool) {
-	if world.Resources.Config.DisableAnimation {
-		return 0, false
-	}
-	return ebiten.Tick() + int64(e.ID())*idlePhaseStep, true
-}
-
 // idleOffset は回数 tick の揺れを、右へずらす dx、上へずらす dy、中ほどより上を持ち上げる swell の画素で返す。
 // 揺れは回数0で0になり、最大の幅へ届いて0へ戻る
 func idleOffset(m gc.IdleMotion, tick int64) (dx, dy, swell int) {
@@ -70,15 +61,12 @@ func appendIdle(draws []spriteDraw, d spriteDraw, dx, dy, swell int) []spriteDra
 	return append(draws, shifted(upper, dx, -dy-swell), shifted(lower, dx, mid-dy))
 }
 
-// appendMoving は形の無い物の d を積む。IdleMotion を持ち死んでいない物は待機の揺れを足す
-func appendMoving(world w.World, draws []spriteDraw, e ecs.Entity, d spriteDraw) []spriteDraw {
-	if !world.Components.IdleMotion.Has(e) || world.Components.Dead.Has(e) {
+// appendMoving は形の無い物の d を積む。IdleMotion を持ち死んでいない物は、今の Update の回数 now の待機の揺れを足す。
+// アニメーションを止める設定では揺らさない。全員が同じ拍で揺れないよう、ID から位相をずらす
+func appendMoving(world w.World, draws []spriteDraw, e ecs.Entity, d spriteDraw, now int64) []spriteDraw {
+	if world.Resources.Config.DisableAnimation || !world.Components.IdleMotion.Has(e) || world.Components.Dead.Has(e) {
 		return append(draws, d)
 	}
-	tick, ok := idleTick(world, e)
-	if !ok {
-		return append(draws, d)
-	}
-	dx, dy, swell := idleOffset(*world.Components.IdleMotion.Get(e), tick)
+	dx, dy, swell := idleOffset(*world.Components.IdleMotion.Get(e), now+int64(e.ID())*idlePhaseStep)
 	return appendIdle(draws, d, dx, dy, swell)
 }
