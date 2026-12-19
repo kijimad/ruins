@@ -402,7 +402,7 @@ func TestValidateCubes_最初の設備(t *testing.T) {
 	}{
 		{name: "収納に中身を入れるのは通る", facility: rawschema.CubeStartingFacility{Id: "storage", Contents: []rawschema.EntityID{"bread"}}},
 		{name: "中身の無い設備は通る", facility: rawschema.CubeStartingFacility{Id: "lamp"}},
-		{name: "収納でない設備に中身を入れるとエラー", facility: rawschema.CubeStartingFacility{Id: "lamp", Contents: []rawschema.EntityID{"bread"}}, wantErr: errCubeStartingFacility},
+		{name: "収納でない設備に中身を入れるとエラー", facility: rawschema.CubeStartingFacility{Id: "lamp", Contents: []rawschema.EntityID{"bread"}}, wantErr: errCubeStartingNoStorage},
 		{name: "装着できない物はエラー", facility: rawschema.CubeStartingFacility{Id: "bread"}, wantErr: errCubeStartingFacility},
 		{name: "操縦盤はエラー", facility: rawschema.CubeStartingFacility{Id: "controls"}, wantErr: errCubeStartingFacility},
 		{name: "枠はエラー", facility: rawschema.CubeStartingFacility{Id: "frame"}, wantErr: errCubeStartingFacility},

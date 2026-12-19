@@ -59,7 +59,8 @@ func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord plane.
 }
 
 // RemoveFacility は装着した設備をプレイヤーのバックパックへ戻す。実体は削除せず、Prop を外し Item を付けて
-// 移す。点け消しする設備は消して戻す。操縦盤も戻せ、戻した車体は置き直すまで運転できない。
+// 移す。点け消しする設備は消して戻す。操縦盤も戻せ、戻した車体は置き直すまで運転できない。キューブの位置は外した操縦盤のマスに残り、
+// そのマスの枠は CanRemoveFrame が外させないので、車体はそこからつながる枠として導き続けられる。
 // 収納に中身が残るときは孤児化を避けるため戻さず error を返す
 func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error {
 	if !world.Components.Deployable.Has(facility) {

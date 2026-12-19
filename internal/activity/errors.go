@@ -45,7 +45,10 @@ var (
 	ErrShootNoFireWeapon = errors.New("no ranged weapon equipped")
 
 	// キューブ関連エラー
-	errTargetNotCube = errors.New("target is not a cube")
+	errTargetNotCube     = errors.New("target is not a cube")
+	errCubeDriving       = errors.New("cube is being driven")
+	errNotOnCubeControls = errors.New("player is not on the cube controls")
+	errAnotherCubeDriven = errors.New("another cube is being driven")
 
 	// 投げる関連エラー
 	errThrowItemNotInBackpack = errors.New("thrown item is not in the actor's backpack")

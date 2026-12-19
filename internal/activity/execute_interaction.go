@@ -54,12 +54,23 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 		if !world.Components.Cube.Has(target) {
 			return nil, errTargetNotCube
 		}
+		// 運転している間に設備を動かすと、プレイヤーが操縦盤から外れる
+		if !world.Components.Deployed.Has(target) {
+			return nil, errCubeDriving
+		}
 		return executePortal(world, gc.OpenCubeMenuEvent(target), "cube menu state change request error", "opened cube menu")
 	case gc.InteractionDrive:
 		if !world.Components.Cube.Has(target) {
 			return nil, errTargetNotCube
 		}
 		if world.Components.Deployed.Has(target) {
+			// 運転しているキューブではプレイヤーが操縦盤の上にいて、運転するのは1台だけ、という決まりを守る
+			if !query.PlayerOnCubeControls(world, target) {
+				return nil, errNotOnCubeControls
+			}
+			if _, driven := query.DrivenCube(world); driven {
+				return nil, errAnotherCubeDriven
+			}
 			lifecycle.StartDriving(world, target)
 		} else {
 			lifecycle.StopDriving(world, target)

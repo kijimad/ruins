@@ -16,7 +16,8 @@ var (
 	errDoorStepNotDoor               = errors.New("door step prop has no door")
 	errDungeonPortalNoTrigger        = errors.New("dungeon portal prop has no warp trigger")
 	errCubePartWrongKind             = errors.New("cube part item is not the required deployable")
-	errCubeStartingFacility          = errors.New("cube starting facility is not a facility that holds its contents")
+	errCubeStartingFacility          = errors.New("cube starting facility is not a facility")
+	errCubeStartingNoStorage         = errors.New("cube starting facility has contents but no storage")
 	errDistrictSizeOutOfSlot         = errors.New("district size does not fit in its slot")
 	errDistrictTooShort              = errors.New("district is shorter than its layers")
 	errDistrictLayers                = errors.New("district layers do not fit its pattern")
@@ -140,10 +141,13 @@ func validateCubes(raws rawschema.Raws) error {
 			if !ok {
 				return fmt.Errorf("cube %q starting facility: %w", c.Id, NewKeyNotFoundError(f.Id, "Items"))
 			}
-			// 操縦盤と枠は車体の決まりで置くので、最初の設備にしない。中身を入れるなら収納が要る
+			// 操縦盤と枠は車体の決まりで置くので、最初の設備にしない
 			d := item.Deployable
-			if d == nil || d.CubeControls != nil || d.Frame != nil || len(f.Contents) > 0 && d.Storage == nil {
+			if d == nil || d.CubeControls != nil || d.Frame != nil {
 				return fmt.Errorf("cube %q starting facility %q: %w", c.Id, f.Id, errCubeStartingFacility)
+			}
+			if len(f.Contents) > 0 && d.Storage == nil {
+				return fmt.Errorf("cube %q starting facility %q: %w", c.Id, f.Id, errCubeStartingNoStorage)
 			}
 		}
 	}
