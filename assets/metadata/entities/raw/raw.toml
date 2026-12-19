@@ -18324,7 +18324,7 @@
   id = "tank_model"
   material = "metal"
   name = "Tank Model"
-  spriteKey = "light_tank"
+  spriteKey = "tank_model"
   spriteSheetName = "field"
   value = 200
   weight = "1 kg"
@@ -20240,7 +20240,7 @@
   id = "cube_core"
   material = "metal"
   name = "Cube Core"
-  spriteKey = "cube_float_0"
+  spriteKey = "cube_float"
   spriteSheetName = "field"
   value = 1100
   weight = "8 kg"
@@ -21157,7 +21157,7 @@
   name = "Ash"
   needs = ["hunger", "fatigue", "wetness", "body_temp"]
   player = true
-  spriteKey = "player_0"
+  spriteKey = "player"
   spriteSheetName = "field"
   startingCube = "cube"
   [members.abilities]
@@ -21249,7 +21249,7 @@
   movementPattern = "swarm"
   name = "Slime"
   remainsId = "slime_puddle"
-  spriteKey = "slime_0"
+  spriteKey = "slime"
   spriteSheetName = "field"
   [members.abilities]
     agility = 2
@@ -21394,7 +21394,7 @@
   movementPattern = "wander"
   name = "Merchant"
   remainsId = "red_blood_stain"
-  spriteKey = "merchant_0"
+  spriteKey = "merchant"
   spriteSheetName = "field"
   [members.abilities]
     agility = 8
@@ -21521,7 +21521,7 @@
   movementPattern = "wallHug"
   name = "Shadow Rat"
   remainsId = "red_blood_stain"
-  spriteKey = "slime_0"
+  spriteKey = "slime"
   spriteSheetName = "field"
   [members.abilities]
     agility = 4
@@ -21560,7 +21560,7 @@
   movementPattern = "random"
   name = "Dark Doctor"
   remainsId = "red_blood_stain"
-  spriteKey = "dark_doctor_0"
+  spriteKey = "dark_doctor"
   spriteSheetName = "field"
   [members.abilities]
     agility = 4
@@ -21725,7 +21725,7 @@
   movementPattern = "random"
   name = "Floating Eye"
   remainsId = "blue_blood_stain"
-  spriteKey = "red_ball_0"
+  spriteKey = "red_ball"
   spriteSheetName = "field"
   [members.abilities]
     agility = 3
@@ -21743,7 +21743,7 @@
   movementPattern = "random"
   name = "Fireball"
   remainsId = "scorch_mark"
-  spriteKey = "red_ball_0"
+  spriteKey = "red_ball"
   spriteSheetName = "field"
   [members.abilities]
     agility = 4
@@ -21931,7 +21931,7 @@
   movementPattern = "wander"
   name = "Old Soldier"
   remainsId = "red_blood_stain"
-  spriteKey = "old_soldier_0"
+  spriteKey = "old_soldier"
   spriteSheetName = "field"
   [members.abilities]
     agility = 10
@@ -22044,7 +22044,7 @@
   movementPattern = "random"
   name = "Light Tank"
   remainsId = "oil_stain"
-  spriteKey = "light_tank_0"
+  spriteKey = "light_tank"
   spriteSheetName = "field"
   [members.abilities]
     agility = 4
