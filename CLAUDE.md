@@ -48,7 +48,7 @@ PR を作ったら、レビュー対応に進まず報告して止まる。人�
 - `ruins-review`: レビュー観点（徹底的・批判的に。Ark strict semantics・serde 安全性・型アサーション等）
 - `ruins-cue`: raw の CUE スキーマの規約と生成手順（型と制約の書き方・`@rawgen` 属性・整数の幅・必須と任意・参照と重複の検査・検証のテスト）
 - `add-component`: ECS のコンポーネントとクエリの設計の指針と追加手順（形の見直し・クエリとアクセス・登録表 + `make generate`・serde 除外）
-- `new-design-doc`: 設計ドキュメント作成（採番・雛形・必須セクション・進捗）
+- `new-design-doc`: 設計ドキュメント作成（採番・雛形・必須セクション・進捗・判断基準）
 - `manage-skill`: 学びから skill を新規作成・更新する（下記「フィードバックの昇格」を実行する手順）
 - `post-merge`: PRマージ後の後片付け（worktree破棄・コード知識グラフの更新）
 - `review-response`: PR のレビュー指摘への対応（指摘ごとの判断・対応した項目と対応しない項目を理由付きで PR の description に追記・直すべき指摘が無くなるまで回す手順）
