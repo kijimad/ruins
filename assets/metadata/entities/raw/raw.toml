@@ -25549,6 +25549,7 @@
   id = "dungeon_entrance"
   name = "Ruins Entrance"
   seeThrough = true
+  [props.dungeonEntrance]
   [props.passable]
   [props.spriteRender]
     depth = "decal"

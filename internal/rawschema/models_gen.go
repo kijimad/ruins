@@ -858,6 +858,9 @@ type Dungeon struct {
 	PrevPortal EntityID `json:"prevPortal"`
 }
 
+// DungeonEntranceRaw 遺跡の入口。触れると、置いたときに決めた遺跡へ入る
+type DungeonEntranceRaw = map[string]interface{}
+
 // DungeonPlannerWeight ダンジョンの間取りと、フロアごとに選ばれる重み
 type DungeonPlannerWeight struct {
 	// Id 間取りの表の行の id
@@ -2377,6 +2380,8 @@ type Prop struct {
 	Disassembly *Disassembly `json:"disassembly,omitempty"`
 
 	Door *DoorRaw `json:"door,omitempty"`
+
+	DungeonEntrance *DungeonEntranceRaw `json:"dungeonEntrance,omitempty"`
 
 	EnemySpawner *EnemySpawnerRaw `json:"enemySpawner,omitempty"`
 

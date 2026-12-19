@@ -7,11 +7,14 @@ import (
 	"image/draw"
 	"image/png"
 	"io/fs"
+	"path"
 	"slices"
+	"strings"
 
 	"github.com/kijimaD/ruins/assets"
 	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	xdraw "golang.org/x/image/draw"
@@ -31,8 +34,9 @@ func RenderRegion(world w.World, area image.Rectangle, tilePx int) (*image.RGBA,
 	draw.Draw(img, img.Bounds(), image.NewUniform(regionBackground), image.Point{}, draw.Src)
 
 	type ent struct {
-		g  gc.GridElement
-		sr gc.SpriteRender
+		g    gc.GridElement
+		sr   gc.SpriteRender
+		tile bool
 	}
 	var ents []ent
 	q := query.ActiveFilter2[gc.GridElement, gc.SpriteRender](world).Query()
@@ -42,14 +46,14 @@ func RenderRegion(world w.World, area image.Rectangle, tilePx int) (*image.RGBA,
 		if !(image.Point{X: int(ge.X), Y: int(ge.Y)}).In(area) {
 			continue
 		}
-		ents = append(ents, ent{g: ge, sr: *query.SpriteOf(world, e)})
+		ents = append(ents, ent{g: ge, sr: *query.SpriteOf(world, e), tile: world.Components.Tile.Has(e)})
 	}
 	slices.SortStableFunc(ents, func(a, b ent) int {
 		if c := cmp.Compare(a.sr.Depth.Rank(), b.sr.Depth.Rank()); c != 0 {
 			return c
 		}
-		if aTile, bTile := a.sr.SpriteSheetName == "tile", b.sr.SpriteSheetName == "tile"; aTile != bTile {
-			if aTile {
+		if a.tile != b.tile {
+			if a.tile {
 				return -1
 			}
 			return 1
@@ -60,7 +64,7 @@ func RenderRegion(world w.World, area image.Rectangle, tilePx int) (*image.RGBA,
 		return cmp.Compare(a.g.X, b.g.X)
 	})
 
-	sprites := &regionSprites{px: tilePx, cache: map[string]image.Image{}}
+	sprites := &regionSprites{px: tilePx, dirs: spriteDirs(world), cache: map[string]image.Image{}}
 	for i := range ents {
 		spr, ok, err := sprites.load(ents[i].sr)
 		if err != nil {
@@ -79,28 +83,34 @@ func RenderRegion(world w.World, area image.Rectangle, tilePx int) (*image.RGBA,
 // regionSprites は RenderRegion が引いたスプライトを、px 四方に拡縮して覚えておく
 type regionSprites struct {
 	px    int
+	dirs  map[string]string
 	cache map[string]image.Image
 }
 
-// load は SpriteRender の指すスプライトを返す。タイルは tiles、置物は single の画像から引く。
+// spriteDirs は raw の spriteSheets の行から、シート名ごとの1枚ずつの PNG の置き場を返す。
+// シートは file/textures/dist/<名>.json に詰めた物で、元の PNG は file/textures/<名>/ にある
+func spriteDirs(world w.World) map[string]string {
+	dirs := map[string]string{}
+	for _, s := range raw.PtrSlice(world.Resources.RawMaster.SpriteSheets) {
+		dirs[s.Name] = "file/textures/" + strings.TrimSuffix(path.Base(s.Path), ".json") + "/"
+	}
+	return dirs
+}
+
+// load は SpriteRender の指すスプライトを、シートの元の PNG の置き場から引く。
 // 画像の無いスプライトは ok が偽で、描かない
 func (s *regionSprites) load(sr gc.SpriteRender) (img image.Image, ok bool, err error) {
-	var dir string
-	switch sr.SpriteSheetName {
-	case "tile":
-		dir = "file/textures/tiles/"
-	case "field":
-		dir = "file/textures/single/"
-	default:
+	dir, known := s.dirs[sr.SpriteSheetName]
+	if !known {
 		return nil, false, nil
 	}
-	path := dir + sr.SpriteKey + "_.png"
-	if im, cached := s.cache[path]; cached {
+	file := dir + sr.SpriteKey + "_.png"
+	if im, cached := s.cache[file]; cached {
 		return im, im != nil, nil
 	}
-	f, err := assets.FS.Open(path)
+	f, err := assets.FS.Open(file)
 	if errors.Is(err, fs.ErrNotExist) {
-		s.cache[path] = nil
+		s.cache[file] = nil
 		return nil, false, nil
 	}
 	if err != nil {
@@ -116,6 +126,6 @@ func (s *regionSprites) load(sr gc.SpriteRender) (img image.Image, ok bool, err 
 		xdraw.NearestNeighbor.Scale(small, small.Bounds(), im, im.Bounds(), draw.Src, nil)
 		im = small
 	}
-	s.cache[path] = im
+	s.cache[file] = im
 	return im, true, nil
 }

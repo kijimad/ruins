@@ -77,7 +77,7 @@ func SpawnPlanSnapshot(world w.World, planner mapplanner.PlannerType, seed uint6
 	// 計画の前のフェーズの空のタイルは void で描く
 	for i := range tiles {
 		if tiles[i].Id == "" {
-			tiles[i] = plan.GetTile("void")
+			tiles[i] = plan.GetTile(consts.TileNameVoid)
 		}
 	}
 	if _, err := mapspawner.Spawn(world, plan); err != nil {

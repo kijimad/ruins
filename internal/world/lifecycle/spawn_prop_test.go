@@ -21,7 +21,7 @@ func TestSpawnDungeonEntrance_ダンジョンポータルと同じアニメフ�
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	e, err := lifecycle.SpawnDungeonEntrance(world, 5, 5, "亡者の森")
+	e, err := lifecycle.SpawnDungeonEntrance(world, "dungeon_entrance", 5, 5, "亡者の森")
 	require.NoError(t, err)
 
 	require.True(t, world.Components.SpriteRender.Has(e), "スプライトを持つ")

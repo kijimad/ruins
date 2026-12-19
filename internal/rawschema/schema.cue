@@ -1590,6 +1590,7 @@ import (
 	enemySpawner?:    #EnemySpawnerRaw
 	warpNextTrigger?: #WarpNextTriggerRaw
 	warpPrevTrigger?: #WarpPrevTriggerRaw
+	dungeonEntrance?: #DungeonEntranceRaw
 	storage?:         #StorageRaw
 	disassembly?:     #Disassembly
 
@@ -2161,6 +2162,9 @@ import (
 
 // 前階層ワープトリガー
 #WarpPrevTriggerRaw: {}
+
+// 遺跡の入口。触れると、置いたときに決めた遺跡へ入る
+#DungeonEntranceRaw: {}
 
 // 水がタイルの気温に足す補正
 #WaterEffect: {

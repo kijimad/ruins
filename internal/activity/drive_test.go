@@ -159,7 +159,7 @@ func TestExecuteInteraction_遺跡へ入るときは運転しているキュー�
 	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, cube)
-	entrance, err := lifecycle.SpawnDungeonEntrance(world, center.X, center.Y, "亡者の森")
+	entrance, err := lifecycle.SpawnDungeonEntrance(world, "dungeon_entrance", center.X, center.Y, "亡者の森")
 	require.NoError(t, err)
 
 	_, err = ExecuteInteraction(player, entrance, gc.InteractionDungeonEnter, world)

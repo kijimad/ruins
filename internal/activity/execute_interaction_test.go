@@ -23,7 +23,7 @@ func TestExecuteInteraction_DungeonEnter_進入先の遺跡名を要求に載せ
 	world := testutil.InitTestWorld(t)
 
 	actor := world.ECS.NewEntity()
-	entrance, err := lifecycle.SpawnDungeonEntrance(world, 5, 5, "森")
+	entrance, err := lifecycle.SpawnDungeonEntrance(world, "dungeon_entrance", 5, 5, "森")
 	require.NoError(t, err)
 
 	_, err = ExecuteInteraction(actor, entrance, gc.InteractionDungeonEnter, world)

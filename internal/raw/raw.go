@@ -907,6 +907,10 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 		interactions = append(interactions, gc.InteractionPortalPrev)
 	}
 
+	if propRaw.DungeonEntrance != nil {
+		interactions = append(interactions, gc.InteractionDungeonEnter)
+	}
+
 	if propRaw.Storage != nil {
 		mg, err := consts.ParseWeight(propRaw.Storage.MaxWeight)
 		if err != nil {
