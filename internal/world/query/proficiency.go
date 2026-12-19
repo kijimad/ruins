@@ -33,6 +33,14 @@ func ProficiencyValue(world w.World, entity ecs.Entity, key rawschema.Proficienc
 	return world.Resources.SkillDefs.ProficiencyValue(skills, abils, bodyFuncs, key)
 }
 
+// proficiencyValueWith は導いた能力値 abils を使い、ProficiencyValue と同じ値を返す。abils は能力値を持たなければ nil
+func proficiencyValueWith(world w.World, entity ecs.Entity, abils *gc.AbilityTotals, key rawschema.ProficiencyId) consts.Percent {
+	if !world.Components.Skills.Has(entity) {
+		return consts.PercentBase
+	}
+	return world.Resources.SkillDefs.ProficiencyValue(world.Components.Skills.Get(entity), abils, EffectiveBodyFuncs(world, entity), key)
+}
+
 // ProficiencySources は key の効果倍率の内訳を都度計算して返す。詳細モーダルの表示用。
 // Skills が無ければ空を返す
 func ProficiencySources(world w.World, entity ecs.Entity, key rawschema.ProficiencyId) []gc.ProficiencySource {

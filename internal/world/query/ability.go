@@ -6,32 +6,57 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// AbilitiesOf は entity の能力値に、装備している物の補正を足して導く。Abilities を持たなければ ok は偽
+// AbilitiesOf は entity の能力値に、装備している物の補正を足して導く。現ステージの装備だけを数える。
+// Abilities を持たなければ ok は偽
 func AbilitiesOf(world w.World, entity ecs.Entity) (gc.AbilityTotals, bool) {
 	if !world.Components.Abilities.Has(entity) {
 		return gc.AbilityTotals{}, false
 	}
-	abils := world.Components.Abilities.Get(entity)
-	totals := gc.AbilityTotals{
-		Vitality:  gc.AbilityValue{Base: abils.Vitality.Base},
-		Strength:  gc.AbilityValue{Base: abils.Strength.Base},
-		Sensation: gc.AbilityValue{Base: abils.Sensation.Base},
-		Dexterity: gc.AbilityValue{Base: abils.Dexterity.Base},
-		Agility:   gc.AbilityValue{Base: abils.Agility.Base},
-		Defense:   gc.AbilityValue{Base: abils.Defense.Base},
-	}
+	var modifiers gc.AbilityTotals
 	q := ActiveFilter2[gc.LocationEquipped, gc.Wearable](world).Query()
 	for q.Next() {
 		equipped, wearable := q.Get()
-		if equipped.Owner != entity {
-			continue
+		if equipped.Owner == entity {
+			addWearable(&modifiers, wearable)
 		}
-		totals.Defense.Modifier += wearable.Defense
-		totals.Vitality.Modifier += wearable.EquipBonus.Vitality
-		totals.Strength.Modifier += wearable.EquipBonus.Strength
-		totals.Sensation.Modifier += wearable.EquipBonus.Sensation
-		totals.Dexterity.Modifier += wearable.EquipBonus.Dexterity
-		totals.Agility.Modifier += wearable.EquipBonus.Agility
 	}
-	return totals, true
+	return abilitiesWith(world, entity, modifiers)
+}
+
+// equipModifiersByOwner は現ステージの装備の補正を持ち主ごとに1回の走査で集める。
+// 多くの体の能力値を続けて導くときに使い、体ごとに装備を走査し直さない
+func equipModifiersByOwner(world w.World) map[ecs.Entity]gc.AbilityTotals {
+	byOwner := map[ecs.Entity]gc.AbilityTotals{}
+	q := ActiveFilter2[gc.LocationEquipped, gc.Wearable](world).Query()
+	for q.Next() {
+		equipped, wearable := q.Get()
+		modifiers := byOwner[equipped.Owner]
+		addWearable(&modifiers, wearable)
+		byOwner[equipped.Owner] = modifiers
+	}
+	return byOwner
+}
+
+// abilitiesWith は entity の素の能力値に、集めた補正 modifiers の Modifier を足す
+func abilitiesWith(world w.World, entity ecs.Entity, modifiers gc.AbilityTotals) (gc.AbilityTotals, bool) {
+	if !world.Components.Abilities.Has(entity) {
+		return gc.AbilityTotals{}, false
+	}
+	abils := world.Components.Abilities.Get(entity)
+	modifiers.Vitality.Base = abils.Vitality.Base
+	modifiers.Strength.Base = abils.Strength.Base
+	modifiers.Sensation.Base = abils.Sensation.Base
+	modifiers.Dexterity.Base = abils.Dexterity.Base
+	modifiers.Agility.Base = abils.Agility.Base
+	modifiers.Defense.Base = abils.Defense.Base
+	return modifiers, true
+}
+
+func addWearable(totals *gc.AbilityTotals, wearable *gc.Wearable) {
+	totals.Defense.Modifier += wearable.Defense
+	totals.Vitality.Modifier += wearable.EquipBonus.Vitality
+	totals.Strength.Modifier += wearable.EquipBonus.Strength
+	totals.Sensation.Modifier += wearable.EquipBonus.Sensation
+	totals.Dexterity.Modifier += wearable.EquipBonus.Dexterity
+	totals.Agility.Modifier += wearable.EquipBonus.Agility
 }

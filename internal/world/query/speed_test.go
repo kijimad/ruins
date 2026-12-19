@@ -149,7 +149,8 @@ func TestOverweightPenalty(t *testing.T) {
 		world.Components.Weight.Add(load, &gc.Weight{Milligram: consts.MustParseWeight("8 kg")})
 		world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: entity})
 
-		penalty := calculateOverweightPenalty(world, entity)
+		limit, _ := CarryLimit(world, entity)
+		penalty := overweightPenalty(limit, CarriedWeight(world, entity))
 		assert.Equal(t, 0, penalty)
 	})
 
@@ -163,7 +164,8 @@ func TestOverweightPenalty(t *testing.T) {
 		world.Components.Weight.Add(load, &gc.Weight{Milligram: consts.MustParseWeight("15 kg")})
 		world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: entity})
 
-		penalty := calculateOverweightPenalty(world, entity)
+		limit, _ := CarryLimit(world, entity)
+		penalty := overweightPenalty(limit, CarriedWeight(world, entity))
 		// 50 * 25 / 100 = 12.5 -> -12
 		assert.Equal(t, -12, penalty)
 	})
@@ -178,7 +180,8 @@ func TestOverweightPenalty(t *testing.T) {
 		world.Components.Weight.Add(load, &gc.Weight{Milligram: consts.MustParseWeight("50 kg")}) // 400%超過
 		world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: entity})
 
-		penalty := calculateOverweightPenalty(world, entity)
+		limit, _ := CarryLimit(world, entity)
+		penalty := overweightPenalty(limit, CarriedWeight(world, entity))
 		// 最大-75
 		assert.Equal(t, -75, penalty)
 	})
@@ -194,7 +197,8 @@ func TestOverweightPenalty(t *testing.T) {
 		world.Components.Weight.Add(load, &gc.Weight{Milligram: consts.MustParseWeight("15 kg")})
 		world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: enemy})
 
-		assert.Equal(t, -12, calculateOverweightPenalty(world, enemy))
+		limit, _ := CarryLimit(world, enemy)
+		assert.Equal(t, -12, overweightPenalty(limit, CarriedWeight(world, enemy)))
 	})
 
 	t.Run("能力値を持たなければ当たらない", func(t *testing.T) {
@@ -206,6 +210,7 @@ func TestOverweightPenalty(t *testing.T) {
 		world.Components.Weight.Add(load, &gc.Weight{Milligram: consts.MustParseWeight("15 kg")})
 		world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: entity})
 
-		assert.Equal(t, 0, calculateOverweightPenalty(world, entity))
+		limit, _ := CarryLimit(world, entity)
+		assert.Equal(t, 0, overweightPenalty(limit, CarriedWeight(world, entity)))
 	})
 }
