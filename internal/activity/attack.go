@@ -199,24 +199,22 @@ func getBareHandsAttack(world w.World) (gc.Attacker, i18n.Msgid, error) {
 	return melee, name, nil
 }
 
-// getAttackParams は攻撃者の武器から攻撃パラメータと攻撃方法名と武器の実体を取得する。
-// 素手や敵の攻撃表の攻撃は武器の実体を持たないので gc.InvalidEntity を返す
+// getAttackParams は攻撃者の攻撃パラメータと攻撃方法名と武器の実体を取得する。選んだ手に近接武器を持てばそれで、
+// 持たなければ攻撃表で、攻撃表も無ければ能力値を持つ体の素手で殴る。
+// 素手や攻撃表の攻撃は武器の実体を持たないので gc.InvalidEntity を返す
 func getAttackParams(attacker ecs.Entity, world w.World) (gc.Attacker, i18n.Msgid, ecs.Entity, error) {
-	if world.Components.Player.Has(attacker) {
-		weapon, ok := query.SelectedHeld(world, attacker)
-		if !ok || !world.Components.Melee.Has(weapon) {
-			attack, name, err := getBareHandsAttack(world)
-			return attack, name, gc.InvalidEntity, err
-		}
+	if weapon, ok := query.SelectedHeld(world, attacker); ok && world.Components.Melee.Has(weapon) {
 		attack, name, err := query.GetMeleeFromWeapon(world, weapon)
 		return attack, name, weapon, err
 	}
-
 	if world.Components.CommandTable.Has(attacker) {
 		attack, name, err := query.GetAttackFromCommandTable(world, attacker)
 		return attack, name, gc.InvalidEntity, err
 	}
-
+	if world.Components.Abilities.Has(attacker) {
+		attack, name, err := getBareHandsAttack(world)
+		return attack, name, gc.InvalidEntity, err
+	}
 	return nil, "", gc.InvalidEntity, ErrNoAttackSource
 }
 

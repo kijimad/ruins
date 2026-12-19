@@ -480,6 +480,36 @@ func TestGetAttackParams_プレイヤーが近接攻撃を持つ物を選んで�
 	}
 }
 
+func TestGetAttackParams_プレイヤーでない者も選んだ手の近接武器で殴る(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	npc := world.ECS.NewEntity()
+	world.Components.Abilities.Add(npc, &gc.Abilities{})
+	weapon, err := lifecycle.SpawnBackpackItem(world, "nail_bat", 1)
+	require.NoError(t, err)
+	lifecycle.MoveToEquip(world, weapon, npc, gc.SlotHand1)
+	query.GetHandSelection(world).Slot = gc.SlotHand1
+
+	_, name, got, err := getAttackParams(npc, world)
+	require.NoError(t, err)
+	assert.Equal(t, []any{weapon, i18n.Msgid("Nail Bat")}, []any{got, name})
+}
+
+func TestGetAttackParams_武器も攻撃表も無ければ能力値を持つ体の素手で殴る(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	npc := world.ECS.NewEntity()
+	world.Components.Abilities.Add(npc, &gc.Abilities{})
+
+	_, name, got, err := getAttackParams(npc, world)
+	require.NoError(t, err)
+	assert.Equal(t, []any{gc.InvalidEntity, i18n.Msgid("Bare Hands")}, []any{got, name})
+}
+
 func TestGetAttackParams_敵はCommandTableから攻撃を取得する(t *testing.T) {
 	t.Parallel()
 
@@ -508,7 +538,7 @@ func TestGetAttackParams_CommandTableを引けなければエラーを返す(t *
 	assert.Equal(t, raw.KeyNotFoundError{Key: "no_such_table", Collection: "CommandTables"}, notFound)
 }
 
-func TestGetAttackParams_プレイヤーでも敵でもない場合はエラーになる(t *testing.T) {
+func TestGetAttackParams_武器も攻撃表も能力値も持たなければエラーになる(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
