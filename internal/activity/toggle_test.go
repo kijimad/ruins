@@ -64,7 +64,7 @@ func TestToggleBehavior_Validate(t *testing.T) {
 			return lifecycle.SpawnProp(world, "brazier", 7, 5)
 		}, errToggleOutOfReach},
 		{"スイッチの無い置物", func(world w.World) (ecs.Entity, error) {
-			return lifecycle.SpawnProp(world, "burning_wreck", 4, 4)
+			return lifecycle.SpawnProp(world, "floor_lamp", 4, 4)
 		}, errToggleNoSwitch},
 	}
 	for _, tt := range tests {

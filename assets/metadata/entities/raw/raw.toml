@@ -25673,19 +25673,6 @@
     maxWeight = "200 kg"
 
 [[props]]
-  description = "墜落した乗り物の燃え続ける残骸。光を放つ。燃料は要らない。仮画像"
-  id = "burning_wreck"
-  name = "Burning Wreckage"
-  seeThrough = true
-  [props.lightSource]
-    color = "orange4"
-    radius = 4
-  [props.spriteRender]
-    depth = "taller"
-    spriteKey = "burning_wreck"
-    spriteSheetName = "field"
-
-[[props]]
   description = "墜落した乗り物の残骸。通れるが遅い。こじ開ける道具で解体すると素材が取れる。仮画像"
   hp = 10
   id = "wreck_debris"

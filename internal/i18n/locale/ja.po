@@ -6773,9 +6773,6 @@ msgstr "墜落の窪み"
 msgid "Scorched Ground"
 msgstr "焦げた地面"
 
-msgid "Burning Wreckage"
-msgstr "燃える残骸"
-
 msgid "Wreckage"
 msgstr "残骸"
 

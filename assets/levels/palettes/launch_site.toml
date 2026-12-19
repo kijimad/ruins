@@ -261,7 +261,7 @@ id = "wreck_debris"
 
 [palette.props."7"]
 tile = "crater_ground"
-id = "burning_wreck"
+id = "wreck_debris"
 
 [palette.props."8"]
 tile = "scorched_ground"

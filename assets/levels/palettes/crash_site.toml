@@ -7,10 +7,6 @@ description = "宇宙船が墜落した開始の現場"
 "c" = "crater_ground"
 "s" = "scorched_ground"
 
-[palette.props."F"]
-tile = "scorched_ground"
-id = "burning_wreck"
-
 [palette.props."W"]
 tile = "scorched_ground"
 id = "wreck_debris"
