@@ -9,6 +9,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -464,14 +465,14 @@ func lightsDigest(lights []litLight) uint64 {
 }
 
 // opaqueDigest はタイル以外の見通せない物の位置を、並びによらない1つの値に畳む。
-// 地上のタイルは20万を超えるので毎フレームは走査しない
+// 地上のタイルは20万を超えるので毎フレームは走査しない。数千の物を毎フレーム畳むので、maphash より軽い撹拌を使う
 func opaqueDigest(world w.World) uint64 {
 	var sum uint64
 	q := query.ActiveFilter2[gc.GridElement, gc.Visibility](world).Without(ecs.C[gc.Tile](), ecs.C[gc.Dead]()).Query()
 	for q.Next() {
 		grid, visibility := q.Get()
 		if !visibility.SeeThrough {
-			sum += maphash.Comparable(digestSeed, *grid)
+			sum += random.Mix2D(0, grid.X, grid.Y)
 		}
 	}
 	return sum
