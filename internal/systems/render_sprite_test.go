@@ -315,3 +315,28 @@ func TestCollectShadows_車体の枠は影を落とさず設備だけが影を�
 		{atlas: whitePixel(), src: whitePixelRect, geo: fitRect(1, 1, 25.125, 25.5, 0.75, 0.5), alpha: moverShadowAlpha, layer: drawLayerShadow},
 	}, draws, "操縦盤のマスだけに影を落とす")
 }
+
+func TestCollectShadows_壁の影は見えている南の床にだけ落とす(t *testing.T) {
+	t.Parallel()
+	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 20, Y: 20}}
+	// 8,6 の床だけが見えていない
+	visible := func(g *gc.GridElement) ([3]float64, bool, bool) {
+		v := g.Coord != plane.Coord[consts.Tile]{X: 8, Y: 6}
+		return [3]float64{1, 1, 1}, v, v
+	}
+	world := testutil.InitTestWorld(t)
+	for _, x := range []consts.Tile{5, 8} {
+		_, err := lifecycle.SpawnTile(world, consts.TileNameWall, x, 5, nil)
+		require.NoError(t, err)
+		_, err = lifecycle.SpawnTile(world, consts.TileNameFloor, x, 6, nil)
+		require.NoError(t, err)
+	}
+
+	sys := &RenderSpriteSystem{}
+	sys.cube.update(world)
+	draws := sys.collectShadows(world, nil, view, visible)
+
+	assert.Equal(t, []spriteDraw{
+		{atlas: whitePixel(), src: whitePixelRect, geo: fitRect(1, 1, 5, 6, 1, 0.5), alpha: wallShadowAlpha, layer: drawLayerShadow},
+	}, draws)
+}

@@ -283,11 +283,13 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 			draws = append(draws, d)
 		case rawschema.Linked:
 			// まだ見ていないマスの柵の在りかを板の伸び方で明かさないよう、描けるマスの隣だけをつなぐ
+			var ge gc.GridElement
 			known := func(n plane.Coord[consts.Tile]) bool {
 				if !linked[n] {
 					return false
 				}
-				_, ok, _ := visTint(&gc.GridElement{Coord: n})
+				ge.Coord = n
+				_, ok, _ := visTint(&ge)
 				return ok
 			}
 			for _, s := range linkedSpans(g.Coord, known) {
@@ -395,8 +397,10 @@ func (sys *RenderSpriteSystem) collectShadows(world w.World, draws []spriteDraw,
 		if !view.contains(g.Coord) || !visible(g) {
 			continue
 		}
-		below, ok := floors[g.Add(consts.South.Delta())]
-		if !ok || world.Components.SpriteRender.Get(below).Depth != rawschema.SpriteDepthFloor || isWall(world, below) {
+		// 見えていない南のマスに影を落とすと、まだ見ていないマスが床だと明かしてしまう
+		south := gc.GridElement{Coord: g.Add(consts.South.Delta())}
+		below, ok := floors[south.Coord]
+		if !ok || !visible(&south) || world.Components.SpriteRender.Get(below).Depth != rawschema.SpriteDepthFloor || isWall(world, below) {
 			continue
 		}
 		draws = append(draws, shadow(float64(g.X), float64(g.Y)+1, 1, 0.5, wallShadowAlpha))
