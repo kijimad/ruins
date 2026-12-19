@@ -10,9 +10,9 @@ import (
 	"go/printer"
 	"go/token"
 	"maps"
-	"os"
 	"os/exec"
 	"path"
+	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
@@ -98,8 +98,8 @@ func changedTestFiles(ctx context.Context, base string) ([]grillFile, error) {
 			}
 		}
 		if st == "D" {
-			// ディレクトリごと消したパッケージは実行できない
-			if _, err := os.Stat(path.Dir(p)); err != nil {
+			// Go のファイルが残っていないディレクトリは go test が no Go files で落ちる
+			if goFiles, _ := filepath.Glob(filepath.Join(path.Dir(p), "*.go")); len(goFiles) == 0 {
 				continue
 			}
 		} else if f.head, err = gitOutput(ctx, "show", "HEAD:"+p); err != nil {
@@ -183,7 +183,8 @@ func grillTargets(files []grillFile) (grillTargetSet, error) {
 // パッケージ全体は count 回、名前で選んだテストは namedCount 回実行する。
 // 1行を1つのプロセスで実行する。-count で1つのプロセスに重ねると、反復ぶん積み上がったメモリで runner が強制終了される。
 // 名前で選んだテストは軽いので GOMAXPROCS を全コア・1・2 と巡回させ、スケジューリングを揺らす。
-// パッケージ全体は全コアのままにする。go の -p も GOMAXPROCS に従うので、1 にすると直列になり大きく延びる。
+// go の -p は GOMAXPROCS に従うので、ビルドとパッケージの並列が落ちないよう全コアに固定する。
+// パッケージ全体は全コアのままにする。並列のテストが多く、1 にすると大きく延びる。
 func grillPlan(t grillTargetSet, count, namedCount, nproc int) []string {
 	var lines []string
 	for round := 1; round <= max(count, namedCount); round++ {
@@ -191,8 +192,8 @@ func grillPlan(t grillTargetSet, count, namedCount, nproc int) []string {
 			lines = append(lines, fmt.Sprintf("%d %d %s", round, nproc, strings.Join(t.whole, " ")))
 		}
 		if len(t.named) > 0 && round <= namedCount {
-			procs := [3]int{2, nproc, 1}[round%3]
-			lines = append(lines, fmt.Sprintf("%d %d -run=%s %s", round, procs, t.run, strings.Join(t.named, " ")))
+			procs := [3]int{nproc, 1, 2}[(round-1)%3]
+			lines = append(lines, fmt.Sprintf("%d %d -p=%d -run=%s %s", round, procs, nproc, t.run, strings.Join(t.named, " ")))
 		}
 	}
 	return lines

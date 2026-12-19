@@ -137,6 +137,11 @@ func TestX(t T) {
 			want:  grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
+			name:  "Fuzz関数の変更はその名前を選ぶ",
+			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(head + "func FuzzA(f *testing.F) {}\n"), head: []byte(head + "func FuzzA(f *testing.F) { f.Add(1) }\n")}},
+			want:  grillTargetSet{run: `^(FuzzA)$`, named: []string{"./internal/p"}},
+		},
+		{
 			name:  "ベンチの変更は何も実行しない",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(head + "func BenchmarkA(b *testing.B) {}\n"), head: []byte(head + "func BenchmarkA(b *testing.B) { b.Loop() }\n")}},
 			want:  grillTargetSet{},
@@ -209,10 +214,10 @@ func TestGrillPlan(t *testing.T) {
 			name:    "パッケージ全体は全コアで count 回、名前で選んだものは GOMAXPROCS を巡回させて namedCount 回",
 			targets: grillTargetSet{whole: []string{"./a", "./b"}, run: "^(TestX)$", named: []string{"./c"}},
 			want: []string{
-				"1 8 ./a ./b", "1 8 -run=^(TestX)$ ./c",
-				"2 8 ./a ./b", "2 1 -run=^(TestX)$ ./c",
-				"3 2 -run=^(TestX)$ ./c",
-				"4 8 -run=^(TestX)$ ./c",
+				"1 8 ./a ./b", "1 8 -p=8 -run=^(TestX)$ ./c",
+				"2 8 ./a ./b", "2 1 -p=8 -run=^(TestX)$ ./c",
+				"3 2 -p=8 -run=^(TestX)$ ./c",
+				"4 8 -p=8 -run=^(TestX)$ ./c",
 			},
 		},
 		{
