@@ -18,7 +18,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 		return rawschema.Tile{Id: id, Name: id, Description: id, SpriteRender: render(id), Spawn: spawn}
 	}
 	raws := rawschema.Raws{
-		ToolCategories: &[]rawschema.ToolCategory{{Id: "mining"}},
+		ToolCategories: &[]rawschema.ToolCategory{{Id: "mining", Name: "Mining"}},
 		AmmoKinds:      &[]rawschema.AmmoKind{{Id: "9mm"}},
 		CrashSites:     &[]rawschema.CrashSite{{Id: "house", Weight: 1, Road: new(rawschema.EntityID("lane"))}},
 		Zones:          &[]rawschema.Zone{{Id: "residential"}, {Id: "downtown"}},
@@ -248,6 +248,12 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"材質の分解の戻し先", func(r *rawschema.Raws) { (*r.Materials)[0].Disassembly.Item = "none" }, "materials.0.disassembly.item_ref"},
 		{"レシピの産物", func(r *rawschema.Raws) { (*r.Recipes)[0].Id = "none" }, "recipes.0.id_ref"},
 		{"レシピの素材", func(r *rawschema.Raws) { (*r.Recipes)[0].Inputs[0].Id = "none" }, "recipes.0.inputs.0.id_ref"},
+		{"レシピの道具の分類", func(r *rawschema.Raws) {
+			(*r.Recipes)[0].Tools = &[]rawschema.ToolRequirement{{Category: "none", Grade: 1}}
+		}, "recipes.0.tools.0.category_ref"},
+		{"置物の道具の分類", func(r *rawschema.Raws) {
+			(*r.Props)[0].Tool = &rawschema.Tool{Categories: []rawschema.ToolCategoryId{"none"}, Grade: 1}
+		}, "props.0.tool.categories_ref.0"},
 		{"攻撃種別の怪我", func(r *rawschema.Raws) { (*r.AttackTypes)[0].Injury = "bruise" }, "attackTypes.0.injury_ref"},
 		{"爆風に怪我を付ける", func(r *rawschema.Raws) {
 			injury := (*r.AttackTypes)[0].Injury

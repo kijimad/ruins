@@ -1185,7 +1185,7 @@ import (
 	fire?:              #Fire
 	book?:              #Book
 
-	// 道具の性質。合う物を殴って壊すと速く多く得る
+	// 道具の性質。合う物を殴って壊すと速く多く得て、手の届く範囲にあればクラフトの要求を満たす
 	tool?: #Tool
 
 	// 携行光源。装備すると owner を照らす
@@ -1610,6 +1610,8 @@ import (
 	dungeonEntrance?: #DungeonEntranceRaw
 	storage?:         #StorageRaw
 	disassembly?:     #Disassembly
+	// 道具の性質。働いていて手の届く範囲にあればクラフトの要求を満たす
+	tool?: #Tool
 
 	// 点け消しと、ためて使う物。持ち物と同じ決まりで働く。置物は自分にためて使う
 	switch?:         #Switch
@@ -1844,10 +1846,13 @@ import (
 
 // レシピ
 #Recipe: {
-	id!:     #EntityID
-	id_ref:  _itemIDs[id] @rawgen(-)
-	name!:   #EntityName
-	inputs!: [...#RecipeInput]
+	id!:    #EntityID
+	id_ref: _itemIDs[id] @rawgen(-)
+	name!:  #EntityName
+	// 材料は1つ以上。道具だけでは作れない
+	inputs!: [...#RecipeInput] & [_, ...]
+	// 要る道具。手の届く範囲で働いている物の道具から満たす
+	tools?: [...#ToolRequirement]
 }
 
 // レシピ素材
@@ -2155,9 +2160,17 @@ import (
 	grade!:         #ToolGrade
 }
 
+// クラフトに要る道具1つ。手の届く道具のうち category を持つ物の段が grade 以上なら満たす
+#ToolRequirement: {
+	category!:    #ToolCategoryId
+	category_ref: _toolCategoryIDs[category] @rawgen(-)
+	grade!:       #ToolGrade
+}
+
 // 道具の分類の表。合う道具で壊したときに伸ばすスキルを持ち、省くと伸びない。分類を足すときは raw にこの表の行を1つ足す
 #ToolCategory: {
 	id!:    #ToolCategoryId
+	name!:  #EntityName
 	skill?: #SkillId
 	if skill != _|_ {
 		skill_ref: _skillIDs[skill] @rawgen(-)
@@ -2167,7 +2180,7 @@ import (
 // 道具の分類の id
 #ToolCategoryId: #TableId
 
-// 道具のグレード。高いほど速く壊し多く得る
+// 道具のグレード。高いほど速く壊し多く得て、段を要するクラフトを満たす
 #ToolGrade: int & >=1 & <=3
 
 // AI視界距離（タイル単位）

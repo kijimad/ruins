@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -21,18 +22,18 @@ func TestCanCraft(t *testing.T) {
 
 	material, _ := lifecycle.SpawnBackpackItem(world, "wooden_stick", 5)
 
-	canCraft, err := CanCraft(world, player, "wooden_sword")
+	canCraft, err := CanCraft(world, player, "wooden_sword", nil)
 	assert.True(t, canCraft, "十分な素材があるときはクラフト可能であるべき")
 	require.NoError(t, err, "十分な素材があるときはエラーが発生してはいけない")
 
 	// 実消費量はスキルと能力で変動するので、素材無しの状態で判定する
 	require.NoError(t, lifecycle.ChangeItemCount(world, material, -5))
 
-	canCraft, err = CanCraft(world, player, "wooden_sword")
+	canCraft, err = CanCraft(world, player, "wooden_sword", nil)
 	assert.False(t, canCraft, "素材が無いときはクラフト不可能であるべき")
 	require.NoError(t, err, "素材が無くてもエラーは発生しないべき")
 
-	canCraft, err = CanCraft(world, player, "存在しない武器")
+	canCraft, err = CanCraft(world, player, "存在しない武器", nil)
 	assert.False(t, canCraft, "存在しないレシピはクラフト不可能であるべき")
 	require.Error(t, err, "存在しないレシピでエラーが発生するべき")
 	require.ErrorIs(t, err, errRecipeNotFound, "レシピ不存在のエラーを返すべき")
@@ -46,7 +47,9 @@ func TestCanCraft_材料が一部だけあると不可(t *testing.T) {
 
 	// 実消費量はクラフト倍率込みなので CanCraft と同じ式で求め、
 	// その1個手前だけ持たせて在庫はあるが足りない状態にする
-	required := requiredMaterials(world, "western_armor")
+	recipe, ok := recipeOf(world, "western_armor")
+	require.True(t, ok)
+	required := recipe.Inputs
 	require.Len(t, required, 1, "このテストは素材が1種類のレシピを前提にする")
 	craftCostPct, _ := craftMods(world, player)
 	consumed := craftConsumedAmount(craftCostPct, required[0].Amount)
@@ -54,14 +57,14 @@ func TestCanCraft_材料が一部だけあると不可(t *testing.T) {
 	_, err = lifecycle.SpawnBackpackItem(world, required[0].ID, consumed-1)
 	require.NoError(t, err)
 
-	canCraft, err := CanCraft(world, player, "western_armor")
+	canCraft, err := CanCraft(world, player, "western_armor", nil)
 	assert.False(t, canCraft, "素材を一部だけ持っているときはクラフト不可能であるべき")
 	require.NoError(t, err, "素材不足はエラーではなくfalseで表すべき")
 
 	// 不足分を1個足して実消費量ちょうどにすると、量で判定している境界の反対側も確かめられる
 	_, err = lifecycle.SpawnBackpackItem(world, required[0].ID, 1)
 	require.NoError(t, err)
-	canCraft, err = CanCraft(world, player, "western_armor")
+	canCraft, err = CanCraft(world, player, "western_armor", nil)
 	assert.True(t, canCraft, "実消費量ちょうどならクラフト可能であるべき")
 	require.NoError(t, err)
 }
@@ -78,7 +81,7 @@ func TestCraft(t *testing.T) {
 
 	_, err = Craft(world, player, "wooden_sword")
 	require.Error(t, err, "素材不足でエラーが返されるべき")
-	require.ErrorIs(t, err, errInsufficientMaterials, "素材不足のエラーを返すべき")
+	require.ErrorIs(t, err, errCannotCraft, "素材不足のエラーを返すべき")
 
 	_, _ = lifecycle.SpawnBackpackItem(world, "wooden_stick", 5)
 	result, err := Craft(world, player, "wooden_sword")
@@ -120,9 +123,9 @@ func TestCraft_クラフト倍率で実消費量が減る(t *testing.T) {
 	require.NoError(t, err)
 
 	// 木刀は木の棒×2が基本必要量。ちょうどだけ持たせる
-	required := requiredMaterials(world, "wooden_sword")
-	require.NotEmpty(t, required)
-	for _, in := range required {
+	recipe, ok := recipeOf(world, "wooden_sword")
+	require.True(t, ok)
+	for _, in := range recipe.Inputs {
 		_, err = lifecycle.SpawnBackpackItem(world, in.ID, in.Amount)
 		require.NoError(t, err)
 	}
@@ -150,9 +153,9 @@ func TestCraft_射撃武器をクラフトするとMeleeとFireの両方に乱�
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
-	required := requiredMaterials(world, "ray_gun")
-	require.NotEmpty(t, required)
-	for _, in := range required {
+	recipe, ok := recipeOf(world, "ray_gun")
+	require.True(t, ok)
+	for _, in := range recipe.Inputs {
 		_, err = lifecycle.SpawnBackpackItem(world, in.ID, in.Amount)
 		require.NoError(t, err)
 	}
@@ -186,9 +189,9 @@ func TestCraft_防具をクラフトするとWearableに乱数調整が入る(t 
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 
-	required := requiredMaterials(world, "western_armor")
-	require.NotEmpty(t, required)
-	for _, in := range required {
+	recipe, ok := recipeOf(world, "western_armor")
+	require.True(t, ok)
+	for _, in := range recipe.Inputs {
 		_, err = lifecycle.SpawnBackpackItem(world, in.ID, in.Amount)
 		require.NoError(t, err)
 	}
@@ -202,4 +205,105 @@ func TestCraft_防具をクラフトするとWearableに乱数調整が入る(t 
 	wearable := world.Components.Wearable.Get(result)
 	assert.GreaterOrEqual(t, wearable.Defense, 8-4)
 	assert.LessOrEqual(t, wearable.Defense, 8+15)
+}
+
+func TestCanCraft_要る道具の段と比べる(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		grades map[rawschema.ToolCategoryId]int
+		want   bool
+	}{
+		{name: "道具が無ければ不可", grades: nil, want: false},
+		{name: "段が足りなければ不可", grades: map[rawschema.ToolCategoryId]int{"heating": 1, "cookware": 1}, want: false},
+		{name: "片方の分類が無ければ不可", grades: map[rawschema.ToolCategoryId]int{"heating": 2}, want: false},
+		{name: "どちらも段を満たせば可", grades: map[rawschema.ToolCategoryId]int{"heating": 2, "cookware": 1}, want: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			raws := world.Resources.RawMaster
+			raws.Recipes = &[]rawschema.Recipe{{
+				Id: "smoked_fish", Name: "Smoked Fish",
+				Inputs: []rawschema.RecipeInput{{Id: "salmon", Amount: 1}},
+				Tools:  &[]rawschema.ToolRequirement{{Category: "heating", Grade: 2}, {Category: "cookware", Grade: 1}},
+			}}
+			world.Resources.RawMaster = raws
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+			require.NoError(t, err)
+			_, err = lifecycle.SpawnBackpackItem(world, "salmon", 1)
+			require.NoError(t, err)
+
+			got, err := CanCraft(world, player, "smoked_fish", tt.grades)
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func TestCanCraft_病気を起こしうる鮮度の材料しか無ければ不可(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	raws := world.Resources.RawMaster
+	raws.Recipes = &[]rawschema.Recipe{{Id: "smoked_fish", Name: "Smoked Fish", Inputs: []rawschema.RecipeInput{{Id: "salmon", Amount: 1}}}}
+	world.Resources.RawMaster = raws
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	require.NoError(t, err)
+	salmon, err := lifecycle.SpawnBackpackItem(world, "salmon", 1)
+	require.NoError(t, err)
+	perishable := world.Components.Perishable.Get(salmon)
+	perishable.RotAccrued = perishable.StageLength * 100
+
+	got, err := CanCraft(world, player, "smoked_fish", nil)
+	require.NoError(t, err)
+	assert.False(t, got)
+}
+
+func TestCraft_actorの持ち物から材料を引き出来た物もactorに作る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	require.NoError(t, err)
+	actor := world.ECS.NewEntity()
+	_, err = lifecycle.SpawnItemInBackpack(world, "green_herb", 1, actor)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnItemInBackpack(world, "yellow_herb", 1, actor)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnBackpackItem(world, "green_herb", 1)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnBackpackItem(world, "yellow_herb", 1)
+	require.NoError(t, err)
+
+	result, err := Craft(world, actor, "healing_potion")
+	require.NoError(t, err)
+
+	assert.Equal(t, actor, world.Components.LocationInBackpack.Get(result).Owner)
+	_, found := query.FindStackInInventory(world, actor, "green_herb")
+	assert.False(t, found, "actor の材料を使う")
+	_, found = query.FindStackInInventory(world, player, "green_herb")
+	assert.True(t, found, "プレイヤーの材料は残る")
+}
+
+func TestCraft_道具が足りなければ作らず材料も減らさない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	raws := world.Resources.RawMaster
+	raws.Recipes = &[]rawschema.Recipe{{
+		Id: "smoked_fish", Name: "Smoked Fish",
+		Inputs: []rawschema.RecipeInput{{Id: "salmon", Amount: 1}},
+		Tools:  &[]rawschema.ToolRequirement{{Category: "heating", Grade: 1}},
+	}}
+	world.Resources.RawMaster = raws
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	require.NoError(t, err)
+	salmon, err := lifecycle.SpawnBackpackItem(world, "salmon", 1)
+	require.NoError(t, err)
+
+	result, err := Craft(world, player, "smoked_fish")
+	require.ErrorIs(t, err, errCannotCraft)
+	assert.Equal(t, gc.InvalidEntity, result)
+	assert.True(t, world.ECS.Alive(salmon), "材料は減らない")
+	_, found := query.FindStackInInventory(world, player, "smoked_fish")
+	assert.False(t, found, "出来た物は作らない")
 }

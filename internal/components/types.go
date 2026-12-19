@@ -41,6 +41,17 @@ type RecipeInput struct {
 	Amount int    // 必要量
 }
 
+// ToolRequirement はクラフトに要る道具1つ。手の届く道具のうち Category を持つ物の段が Grade 以上なら満たす
+type ToolRequirement struct {
+	Category rawschema.ToolCategoryId
+	Grade    int
+}
+
+// MetBy は分類ごとの道具の段 grades がこの要求を満たすかを返す。クラフトの判定と詳細の表示が同じ比べ方を通る
+func (r ToolRequirement) MetBy(grades map[rawschema.ToolCategoryId]int) bool {
+	return grades[r.Category] >= r.Grade
+}
+
 // EquipBonus は装備品のオプショナルな性能。武器・防具で共通する
 type EquipBonus struct {
 	Vitality  int // 体力ボーナス

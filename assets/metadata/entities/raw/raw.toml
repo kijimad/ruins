@@ -29284,21 +29284,26 @@
 
 [[toolCategories]]
   id = "prying"
+  name = "Prying"
   skill = "mechanic"
 
 [[toolCategories]]
   id = "precision"
+  name = "Precision"
   skill = "mechanic"
 
 [[toolCategories]]
   id = "cutting"
+  name = "Cutting"
   skill = "mechanic"
 
 [[toolCategories]]
   id = "chopping"
+  name = "Chopping"
 
 [[toolCategories]]
   id = "mining"
+  name = "Mining"
 
 [[trailSteps]]
   id = "forest_trails"

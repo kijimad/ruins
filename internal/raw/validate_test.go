@@ -153,7 +153,7 @@ func TestSchema_制約の違反を位置で返す(t *testing.T) {
 					i.Melee = nil
 					i.Tool = &rawschema.Tool{Categories: []rawschema.ToolCategoryId{"chopping"}, Grade: 1}
 				})
-				r.ToolCategories = &[]rawschema.ToolCategory{{Id: "chopping"}}
+				r.ToolCategories = &[]rawschema.ToolCategory{{Id: "chopping", Name: "Chopping"}}
 				return r
 			}(),
 			wantPath: "items.0.melee",

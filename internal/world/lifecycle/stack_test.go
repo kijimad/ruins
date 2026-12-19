@@ -79,10 +79,9 @@ func TestChangeStackCount_未所持アイテムの操作(t *testing.T) {
 	t.Run("未所持で負の値を指定するとエラー", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
-		require.NoError(t, err)
+		player := world.ECS.NewEntity()
 
-		err = ChangeStackCount(world, player, "healing_potion", -1)
+		err := ChangeStackCount(world, player, "healing_potion", -1)
 		require.ErrorIs(t, err, errStackNotFound)
 	})
 }
