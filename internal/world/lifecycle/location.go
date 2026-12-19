@@ -18,8 +18,6 @@ func MoveToBackpack(world w.World, entity ecs.Entity, owner ecs.Entity) error {
 	clearLocation(world, entity)
 	world.Components.LocationInBackpack.Add(entity, &gc.LocationInBackpack{Owner: owner})
 	ensureRemoved(world.Components.GridElement, entity)
-	EnsureMarker(world, world.Components.StatsChanged, owner, &gc.StatsChanged{})
-	EnsureMarker(world, world.Components.WeightDirty, owner, &gc.WeightDirty{})
 	return nil
 }
 
@@ -91,19 +89,16 @@ func MoveToEquip(world w.World, entity ecs.Entity, owner ecs.Entity, slot gc.Equ
 	})
 	ensureRemoved(world.Components.GridElement, entity)
 	refitOwner(world, owner)
-	EnsureMarker(world, world.Components.StatsChanged, owner, &gc.StatsChanged{})
-	EnsureMarker(world, world.Components.WeightDirty, owner, &gc.WeightDirty{})
 }
 
 // MoveToField はエンティティをフィールドに移動する。
-// previousOwnerは移動元の所有者で、nilでなければWeightDirtyマーカーを付与する。
+// previousOwnerは移動元の所有者で、nilでなければ実行時の移送として現ステージへ束縛する。
 // 新規生成時など前のOwnerが存在しない場合はnilを渡す
 func MoveToField(world w.World, entity ecs.Entity, previousOwner *ecs.Entity) {
 	clearLocation(world, entity)
 	world.Components.LocationOnField.Add(entity, &gc.LocationOnField{})
 	// フィールド配置ではGridElement（座標）を残す
 	if previousOwner != nil {
-		EnsureMarker(world, world.Components.WeightDirty, *previousOwner, &gc.WeightDirty{})
 		// 所有者からフィールドへ移す実行時の移送は現ステージに属す。すぐ現ステージへ束縛し、
 		// 置いた物が総重量など現ステージのクエリに即座に乗るようにする。次の swap を待つ遅延束縛
 		// では、内部で置いた物が退場するまで総重量に現れない。
@@ -140,7 +135,6 @@ func MoveToStorage(world w.World, entity ecs.Entity, storage ecs.Entity) error {
 	clearLocation(world, entity)
 	world.Components.LocationInStorage.Add(entity, &gc.LocationInStorage{Owner: storage})
 	ensureRemoved(world.Components.GridElement, entity)
-	EnsureMarker(world, world.Components.WeightDirty, storage, &gc.WeightDirty{})
 	return nil
 }
 
@@ -186,29 +180,14 @@ func ensureRemoved[T any](comp *ecs.Map[T], entity ecs.Entity) {
 
 // clearLocation はエンティティの既存の位置コンポーネントをすべて取り除く。
 // 排他制御のため、新しい位置を設定する前に呼ぶ（内部用）。
-// 移動元にOwnerがある場合はそのOwnerに WeightDirty マーカーを付与する。装備とモジュールなら StatsChanged も付ける。
 // 装備かモジュールを外したら、位置を外したあとに持ち主の上限を合わせ直す
 func clearLocation(world w.World, entity ecs.Entity) {
 	var refit []ecs.Entity
-	if world.Components.LocationInBackpack.Has(entity) {
-		owner := world.Components.LocationInBackpack.Get(entity).Owner
-		EnsureMarker(world, world.Components.WeightDirty, owner, &gc.WeightDirty{})
-	}
 	if world.Components.LocationEquipped.Has(entity) {
-		owner := world.Components.LocationEquipped.Get(entity).Owner
-		refit = append(refit, owner)
-		EnsureMarker(world, world.Components.StatsChanged, owner, &gc.StatsChanged{})
-		EnsureMarker(world, world.Components.WeightDirty, owner, &gc.WeightDirty{})
-	}
-	if world.Components.LocationInStorage.Has(entity) {
-		owner := world.Components.LocationInStorage.Get(entity).Owner
-		EnsureMarker(world, world.Components.WeightDirty, owner, &gc.WeightDirty{})
+		refit = append(refit, world.Components.LocationEquipped.Get(entity).Owner)
 	}
 	if world.Components.LocationInstalled.Has(entity) {
-		owner := world.Components.LocationInstalled.Get(entity).Owner
-		refit = append(refit, owner)
-		EnsureMarker(world, world.Components.StatsChanged, owner, &gc.StatsChanged{})
-		EnsureMarker(world, world.Components.WeightDirty, owner, &gc.WeightDirty{})
+		refit = append(refit, world.Components.LocationInstalled.Get(entity).Owner)
 	}
 
 	ensureRemoved(world.Components.LocationInBackpack, entity)
@@ -230,8 +209,6 @@ func MoveToInstalled(world w.World, entity ecs.Entity, cube ecs.Entity, slot int
 	world.Components.LocationInstalled.Add(entity, &gc.LocationInstalled{Owner: cube, Slot: slot})
 	ensureRemoved(world.Components.GridElement, entity)
 	refitOwner(world, cube)
-	EnsureMarker(world, world.Components.StatsChanged, cube, &gc.StatsChanged{})
-	EnsureMarker(world, world.Components.WeightDirty, cube, &gc.WeightDirty{})
 }
 
 // errPlayerNotPlaceable は座標・スプライト・カメラのそろったプレイヤーがいないときに返す

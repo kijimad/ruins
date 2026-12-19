@@ -134,19 +134,13 @@ func CalculateSpeed(world w.World, entity ecs.Entity) int {
 
 // calculateOverweightPenalty は過積載によるSpeedペナルティを計算する
 func calculateOverweightPenalty(world w.World, entity ecs.Entity) int {
-	cw := world.Components.WeightCapacity.Get(entity)
-	if cw == nil {
+	limit, ok := CarryLimit(world, entity)
+	if !ok || limit <= 0 {
 		return 0
 	}
-	if cw.Max == 0 {
+	carried := CarriedWeight(world, entity)
+	if carried <= limit {
 		return 0
 	}
-
-	if cw.Current > cw.Max {
-		overweight := cw.Current - cw.Max
-		penalty := min(int((overweight*25)/cw.Max), 75)
-		return -penalty
-	}
-
-	return 0
+	return -min(int((carried-limit)*25/limit), 75)
 }

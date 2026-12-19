@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
 )
@@ -71,7 +72,10 @@ func TestCalculateSpeed(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		entity := world.ECS.NewEntity()
-		world.Components.WeightCapacity.Add(entity, &gc.WeightCapacity{Max: 100, Current: 150}) // 50%超過
+		world.Components.Abilities.Add(entity, &gc.Abilities{}) // 運べる重さは基本の10kg
+		load := world.ECS.NewEntity()
+		world.Components.Weight.Add(load, &gc.Weight{Milligram: consts.MustParseWeight("15 kg")}) // 50%超過
+		world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: entity})
 
 		speed := CalculateSpeed(world, entity)
 		// 基本100 - 超過ペナルティ(50*25/100=12) = 88
@@ -120,8 +124,11 @@ func TestCalculateSpeed(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		entity := world.ECS.NewEntity()
-		world.Components.Hunger.Add(entity, &gc.Hunger{Current: 5, Max: 100})                   // 飢餓(-20)
-		world.Components.WeightCapacity.Add(entity, &gc.WeightCapacity{Max: 100, Current: 400}) // 大幅超過（最大-75）
+		world.Components.Hunger.Add(entity, &gc.Hunger{Current: 5, Max: 100}) // 飢餓(-20)
+		world.Components.Abilities.Add(entity, &gc.Abilities{})               // 運べる重さは基本の10kg
+		load := world.ECS.NewEntity()
+		world.Components.Weight.Add(load, &gc.Weight{Milligram: consts.MustParseWeight("40 kg")}) // 大幅超過（最大-75）
+		world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: entity})
 
 		speed := CalculateSpeed(world, entity)
 		// ペナルティが大きくても最小値25を下回らない
@@ -137,7 +144,10 @@ func TestOverweightPenalty(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		entity := world.ECS.NewEntity()
-		world.Components.WeightCapacity.Add(entity, &gc.WeightCapacity{Max: 100, Current: 80})
+		world.Components.Abilities.Add(entity, &gc.Abilities{}) // 運べる重さは基本の10kg
+		load := world.ECS.NewEntity()
+		world.Components.Weight.Add(load, &gc.Weight{Milligram: consts.MustParseWeight("8 kg")})
+		world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: entity})
 
 		penalty := calculateOverweightPenalty(world, entity)
 		assert.Equal(t, 0, penalty)
@@ -148,7 +158,10 @@ func TestOverweightPenalty(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		entity := world.ECS.NewEntity()
-		world.Components.WeightCapacity.Add(entity, &gc.WeightCapacity{Max: 100, Current: 150})
+		world.Components.Abilities.Add(entity, &gc.Abilities{}) // 運べる重さは基本の10kg
+		load := world.ECS.NewEntity()
+		world.Components.Weight.Add(load, &gc.Weight{Milligram: consts.MustParseWeight("15 kg")})
+		world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: entity})
 
 		penalty := calculateOverweightPenalty(world, entity)
 		// 50 * 25 / 100 = 12.5 -> -12
@@ -160,10 +173,39 @@ func TestOverweightPenalty(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		entity := world.ECS.NewEntity()
-		world.Components.WeightCapacity.Add(entity, &gc.WeightCapacity{Max: 100, Current: 500}) // 400%超過
+		world.Components.Abilities.Add(entity, &gc.Abilities{}) // 運べる重さは基本の10kg
+		load := world.ECS.NewEntity()
+		world.Components.Weight.Add(load, &gc.Weight{Milligram: consts.MustParseWeight("50 kg")}) // 400%超過
+		world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: entity})
 
 		penalty := calculateOverweightPenalty(world, entity)
 		// 最大-75
 		assert.Equal(t, -75, penalty)
+	})
+
+	t.Run("敵にもバックパックの重さで当たる", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		enemy := world.ECS.NewEntity()
+		world.Components.FactionEnemy.Add(enemy, &gc.FactionEnemy{})
+		world.Components.Abilities.Add(enemy, &gc.Abilities{}) // 運べる重さは基本の10kg
+		load := world.ECS.NewEntity()
+		world.Components.Weight.Add(load, &gc.Weight{Milligram: consts.MustParseWeight("15 kg")})
+		world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: enemy})
+
+		assert.Equal(t, -12, calculateOverweightPenalty(world, enemy))
+	})
+
+	t.Run("能力値を持たなければ当たらない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		entity := world.ECS.NewEntity()
+		load := world.ECS.NewEntity()
+		world.Components.Weight.Add(load, &gc.Weight{Milligram: consts.MustParseWeight("15 kg")})
+		world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: entity})
+
+		assert.Equal(t, 0, calculateOverweightPenalty(world, entity))
 	})
 }

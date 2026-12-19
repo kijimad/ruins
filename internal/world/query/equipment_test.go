@@ -220,7 +220,6 @@ func TestEquipDisarm(t *testing.T) {
 	// 装備されたことを確認
 	assert.True(t, world.Components.LocationEquipped.Has(item), "アイテムが装備されていない")
 	assert.False(t, world.Components.LocationInBackpack.Has(item), "アイテムがまだバックパックにある")
-	assert.True(t, world.Components.StatsChanged.Has(owner), "オーナーにステータス再計算フラグが設定されていない")
 
 	equipped := world.Components.LocationEquipped.Get(item)
 	assert.Equal(t, owner, equipped.Owner, "オーナーが正しく設定されていない")
@@ -232,7 +231,6 @@ func TestEquipDisarm(t *testing.T) {
 	// 装備が外されたことを確認
 	assert.False(t, world.Components.LocationEquipped.Has(item), "アイテムがまだ装備されている")
 	assert.True(t, world.Components.LocationInBackpack.Has(item), "アイテムがバックパックに戻っていない")
-	assert.True(t, world.Components.StatsChanged.Has(owner), "オーナーにステータス再計算フラグが設定されていない")
 
 	// クリーンアップ
 	world.ECS.RemoveEntity(item)

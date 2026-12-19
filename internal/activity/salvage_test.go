@@ -86,32 +86,16 @@ func TestGainSkillExp_Skillsコンポーネントが無ければ何もしない(
 	assert.Empty(t, query.GetGameLog(world).GetRecentEntries(10), "Skillsが無ければスキルアップのログを出さない")
 }
 
-func TestGainSkillExp_スキルが上がるとStatsChangedを付ける(t *testing.T) {
+func TestGainSkillExp_経験が溜まるとスキルが上がる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 	require.NoError(t, err)
 	world.Components.Skills.Get(player).Get("mechanic").Exp.Current = gc.LevelUpExp - 1
-	world.Components.StatsChanged.Remove(player)
 
 	gainSkillExp(player, world, "mechanic")
 
-	assert.True(t, world.Components.StatsChanged.Has(player))
 	assert.Equal(t, 1, world.Components.Skills.Get(player).Get("mechanic").Value)
-}
-
-func TestGainSkillExp_既にStatsChangedが付いていれば二重に付けない(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
-	require.NoError(t, err)
-	world.Components.Skills.Get(player).Get("mechanic").Exp.Current = gc.LevelUpExp - 1
-	require.True(t, world.Components.StatsChanged.Has(player), "spawn時に既にStatsChangedが付いている前提")
-
-	assert.NotPanics(t, func() { gainSkillExp(player, world, "mechanic") })
-
-	require.True(t, world.Components.StatsChanged.Has(player))
-	assert.Equal(t, 1, world.Components.Skills.Get(player).Get("mechanic").Value, "スキルアップ自体は起こる")
 }
 
 func TestSkillValueOf_Skillsコンポーネントが無ければ0(t *testing.T) {

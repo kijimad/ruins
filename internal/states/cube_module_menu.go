@@ -48,10 +48,6 @@ func (st *CubeModuleMenuState) OnStart(_ w.World) error {
 
 // Update はゲームステートの更新処理を行う
 func (st *CubeModuleMenuState) Update(world w.World) (es.Transition[w.World], error) {
-	// モジュールの着脱で燃料タンクの上限と重量が変わるので再計算を回す
-	if err := world.Schedule.Run(world, w.PassDerive); err != nil {
-		return es.Transition[w.World]{}, err
-	}
 	return st.screen.Update(world)
 }
 

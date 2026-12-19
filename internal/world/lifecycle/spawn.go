@@ -75,7 +75,6 @@ func SpawnPlayer(world w.World, pos plane.Coord[consts.Tile], name string) (ecs.
 	if err := FullRecover(world, playerEntity); err != nil {
 		return gc.InvalidEntity, fmt.Errorf("player recovery failed: %w", err)
 	}
-	world.Components.WeightDirty.Add(playerEntity, &gc.WeightDirty{})
 
 	if err := giveStartingGear(world, playerEntity, name); err != nil {
 		return gc.InvalidEntity, err

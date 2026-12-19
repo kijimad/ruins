@@ -118,7 +118,6 @@ func TestSetMaxStats(t *testing.T) {
 			})
 
 			world.Components.HP.Add(entity, &gc.HP{Current: 0, Max: 0})
-			world.Components.WeightCapacity.Add(entity, &gc.WeightCapacity{})
 
 			err := setMaxStats(world, entity)
 			require.NoError(t, err)
@@ -167,7 +166,6 @@ func TestFullRecover(t *testing.T) {
 		Defense:   gc.Ability{Base: 5},
 	})
 	world.Components.HP.Add(entity, &gc.HP{Current: 0, Max: 0})
-	world.Components.WeightCapacity.Add(entity, &gc.WeightCapacity{})
 
 	err := FullRecover(world, entity)
 	require.NoError(t, err, "FullRecoverがエラーを返すべきではない")

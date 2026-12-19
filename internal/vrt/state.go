@@ -106,6 +106,5 @@ func InitReplayWorld(tb testing.TB) w.World {
 		require.NoError(tb, gameaction.ApplyProfession(world, player, professions[0]))
 	}
 
-	require.NoError(tb, world.Schedule.Run(world, w.PassDerive))
 	return world
 }

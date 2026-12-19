@@ -91,9 +91,10 @@ func (st *CharacterState) createBasicItems(world w.World, playerEntity ecs.Entit
 		hp := world.Components.HP.Get(playerEntity)
 		items = append(items, statusItemData{Label: query.T(world, "HP"), Value: fmt.Sprintf("%d", hp.Max), Description: query.T(world, "HP. You die at 0")})
 	}
-	if query.AliveHas(world, world.Components.WeightCapacity, playerEntity) {
-		cw := world.Components.WeightCapacity.Get(playerEntity)
-		items = append(items, statusItemData{Label: query.T(world, "Max weight"), Value: cw.Max.KgString(), Description: query.T(world, "Maximum weight you can carry")})
+	if world.ECS.Alive(playerEntity) {
+		if limit, ok := query.CarryLimit(world, playerEntity); ok {
+			items = append(items, statusItemData{Label: query.T(world, "Max weight"), Value: limit.KgString(), Description: query.T(world, "Maximum weight you can carry")})
+		}
 	}
 	if query.AliveHas(world, world.Components.Hunger, playerEntity) {
 		hunger := world.Components.Hunger.Get(playerEntity)

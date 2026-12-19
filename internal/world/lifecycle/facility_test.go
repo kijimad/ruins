@@ -32,7 +32,7 @@ func TestPlaceFacility(t *testing.T) {
 	item, err := SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
 	require.True(t, world.Components.Deployable.Has(item), "装着アイテムは Deployable を持つ")
-	require.True(t, world.Components.WeightCapacity.Has(item), "収納設備は容量を持つ")
+	require.True(t, world.Components.StorageCapacity.Has(item), "収納設備は容量を持つ")
 	query.InvalidateSpatialIndex(world)
 
 	coord := plane.Coord[consts.Tile]{X: 9, Y: 11}

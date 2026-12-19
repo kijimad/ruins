@@ -98,10 +98,6 @@ func gainSkillExp(actor ecs.Entity, world w.World, skillID rawschema.SkillId) {
 	}
 
 	if skill.GainExp(s, abilityValue) {
-		// 同一ターン内の別処理が既にマーカーを付けていることがあるため、二重付与を避ける
-		if !world.Components.StatsChanged.Has(actor) {
-			world.Components.StatsChanged.Add(actor, &gc.StatsChanged{})
-		}
 		gamelog.New(query.GetGameLog(world)).
 			Markup(query.T(world, "%s skill rose to %d", world.Resources.SkillDefs.Name(skillID), s.Value)).
 			Log()

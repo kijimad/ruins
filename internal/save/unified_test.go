@@ -163,7 +163,6 @@ func createComplexDeterministicWorld(t *testing.T) w.World {
 		Defense:   gc.Ability{Base: 5},
 	})
 	world.Components.HP.Add(player, &gc.HP{Current: 100, Max: 100})
-	world.Components.WeightCapacity.Add(player, &gc.WeightCapacity{})
 
 	// 武器1: 木刀
 	sword := world.ECS.NewEntity()
@@ -226,7 +225,6 @@ func createComplexDeterministicWorld(t *testing.T) w.World {
 			Defense:   gc.Ability{Base: 5 + i},
 		})
 		world.Components.HP.Add(npc, &gc.HP{Current: 100 + i*10, Max: 100 + i*10})
-		world.Components.WeightCapacity.Add(npc, &gc.WeightCapacity{})
 	}
 
 	// マテリアル

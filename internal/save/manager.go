@@ -15,7 +15,7 @@ import (
 	"github.com/kijimaD/ruins/internal/world/query"
 )
 
-const saveDataVersion = "3.4.0"
+const saveDataVersion = "3.5.0"
 
 const maxAutoSaves = 4
 

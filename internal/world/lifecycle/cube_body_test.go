@@ -27,7 +27,7 @@ func TestSpawnCube_停めたキューブと枠と前の列の右端の操縦盤�
 		world.Components.Cube.Has(cube),
 		world.Components.Deployed.Has(cube),
 		world.Components.LocationOnField.Has(cube),
-		world.Components.WeightCapacity.Has(cube),
+		world.Components.StorageCapacity.Has(cube),
 		world.Components.StageBound.Has(cube),
 	}, "車体の位置、停めた状態、燃料タンクの収納を持ち、帯へ束縛される")
 	assert.Equal(t, gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: gc.EnergyAmount(consts.CubeFuelCapacityBase)}, *world.Components.EnergyStore.Get(cube), "熱を基準容量で満タンにためる")

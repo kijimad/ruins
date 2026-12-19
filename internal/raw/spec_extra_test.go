@@ -183,8 +183,8 @@ maxWeight = "50 kg"
 
 	require.NotNil(t, spec.Deployable, "装着マーカーが付く")
 	require.NotNil(t, spec.Item, "バックパック形態のアイテムとして生成する")
-	require.NotNil(t, spec.WeightCapacity, "装着定義の容量から収納容量を持つ")
-	assert.Equal(t, consts.MustParseWeight("50 kg"), spec.WeightCapacity.Max)
+	require.NotNil(t, spec.StorageCapacity, "装着定義の容量から収納容量を持つ")
+	assert.Equal(t, consts.MustParseWeight("50 kg"), spec.StorageCapacity.Max)
 	// 装着は開ける相互作用にし、フィールドで拾える相互作用は与えない
 	assert.Contains(t, spec.Interactable.Interactions, gc.InteractionStorage)
 	assert.NotContains(t, spec.Interactable.Interactions, gc.InteractionItem)
@@ -234,7 +234,7 @@ quality = 120
 	require.NoError(t, err)
 
 	// 能力は独立した枝なので両立する
-	require.NotNil(t, spec.WeightCapacity, "収納を持つ")
+	require.NotNil(t, spec.StorageCapacity, "収納を持つ")
 	require.NotNil(t, spec.Bedding, "寝具を持つ")
 	assert.Equal(t, consts.Percent(120), spec.Bedding.Quality)
 }

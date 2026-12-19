@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/formula"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -164,8 +165,7 @@ func TestMoveToEquip(t *testing.T) {
 		assert.False(t, world.Components.LocationOnField.Has(item), "フィールドの位置情報は排他的に外れる")
 		assert.False(t, world.Components.GridElement.Has(item), "装備するとGridElementは外れる")
 
-		assert.True(t, world.Components.StatsChanged.Has(owner), "所有者にStatsChangedが付与される")
-		assert.True(t, world.Components.WeightDirty.Has(owner), "所有者にWeightDirtyが付与される")
+		assert.Equal(t, query.GetEntityWeight(world, item), query.CarriedWeight(world, owner), "所有者の重さに数える")
 	})
 
 	t.Run("灯りは置き場所で照らすかが決まる", func(t *testing.T) {
@@ -188,7 +188,7 @@ func TestMoveToEquip(t *testing.T) {
 		assert.True(t, query.LightLit(world, torch), "床に戻すとまた照らす")
 	})
 
-	t.Run("バックパックから装備すると元オーナーと新オーナーの両方にWeightDirtyが付く", func(t *testing.T) {
+	t.Run("バックパックから別の持ち主が装備すると重さが移る", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
@@ -207,8 +207,7 @@ func TestMoveToEquip(t *testing.T) {
 		assert.Equal(t, newOwner, loc.Owner)
 
 		assert.False(t, world.Components.LocationInBackpack.Has(item), "バックパックの位置情報は排他的に外れる")
-		assert.True(t, world.Components.WeightDirty.Has(prevOwner), "元オーナーにWeightDirtyが付与される")
-		assert.True(t, world.Components.WeightDirty.Has(newOwner), "新オーナーにWeightDirtyが付与される")
+		assert.Equal(t, []consts.Milligram{0, query.GetEntityWeight(world, item)}, []consts.Milligram{query.CarriedWeight(world, prevOwner), query.CarriedWeight(world, newOwner)})
 	})
 }
 
@@ -300,40 +299,42 @@ func TestMoveToInstalled(t *testing.T) {
 	assert.Equal(t, 2, world.Components.LocationInstalled.Get(item).Slot, "指定スロットが入る")
 	assert.False(t, world.Components.LocationInBackpack.Has(item), "他ロケーションと排他")
 	assert.False(t, world.Components.GridElement.Has(item), "GridElement は外れる")
-	assert.True(t, world.Components.StatsChanged.Has(cube), "キューブに StatsChanged が付く")
-	assert.True(t, world.Components.WeightDirty.Has(cube), "キューブに WeightDirty が付く")
+	assert.Equal(t, consts.Milligram(0), query.CarriedWeight(world, cube), "装着した設備の重さは数えない")
 }
 
-func TestClearLocation_装備とモジュールを外すと移動先に依らず元の持ち主にStatsChangedを付ける(t *testing.T) {
+func TestClearLocation_装備とモジュールを外すと移動先に依らず元の持ち主を合わせ直す(t *testing.T) {
 	t.Parallel()
 
 	t.Run("装備品を収納へ移す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		owner := world.ECS.NewEntity()
+		world.Components.Abilities.Add(owner, &gc.Abilities{Vitality: gc.Ability{Base: 10}})
+		world.Components.HP.Add(owner, &gc.HP{})
 		storage := world.ECS.NewEntity()
-		item, err := spawnItemBase(world, "wooden_sword")
-		require.NoError(t, err)
-		MoveToEquip(world, item, owner, gc.SlotHand1)
-		world.Components.StatsChanged.Remove(owner)
+		armor := world.ECS.NewEntity()
+		world.Components.Wearable.Add(armor, &gc.Wearable{EquipBonus: gc.EquipBonus{Vitality: 10}})
+		MoveToEquip(world, armor, owner, gc.SlotTorso)
 
-		require.NoError(t, MoveToStorage(world, item, storage))
+		require.NoError(t, MoveToStorage(world, armor, storage))
 
-		assert.True(t, world.Components.StatsChanged.Has(owner))
+		assert.Equal(t, formula.CalcHP(10, 0, 0), world.Components.HP.Get(owner).Max)
 	})
 
 	t.Run("モジュールを地面へ移す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		cube := world.ECS.NewEntity()
+		cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
+		require.NoError(t, err)
 		item, err := spawnItemBase(world, "cube_fuel_module")
 		require.NoError(t, err)
 		MoveToInstalled(world, item, cube, 0)
-		world.Components.StatsChanged.Remove(cube)
+		capacity, _ := query.EnergyCapacity(world, cube)
+		world.Components.EnergyStore.Get(cube).Amount = capacity
 
 		MoveToField(world, item, nil)
 
-		assert.True(t, world.Components.StatsChanged.Has(cube))
+		assert.Equal(t, gc.EnergyAmount(consts.CubeFuelCapacityBase), world.Components.EnergyStore.Get(cube).Amount)
 	})
 }
 
@@ -428,7 +429,7 @@ func TestEnsureMarker_死亡エンティティには何もしない(t *testing.T
 	world.ECS.RemoveEntity(e)
 
 	require.NotPanics(t, func() {
-		EnsureMarker(world, world.Components.WeightDirty, e, &gc.WeightDirty{})
+		EnsureMarker(world, world.Components.Searched, e, &gc.Searched{})
 	}, "死亡エンティティへの問い合わせはArkがパニックするため早期returnで吸収する")
 }
 
@@ -436,17 +437,16 @@ func TestRemoveItem(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name      string
-		place     func(world w.World, item, owner ecs.Entity)
-		wantMarks bool
+		name  string
+		place func(world w.World, item, owner ecs.Entity)
 	}{
-		{name: "装備した物は持ち主に計算し直させる", place: func(world w.World, item, owner ecs.Entity) {
+		{name: "装備した物は持ち主の重さから外れる", place: func(world w.World, item, owner ecs.Entity) {
 			MoveToEquip(world, item, owner, gc.SlotHand1)
-		}, wantMarks: true},
-		{name: "背負った物は持ち主に計算し直させる", place: func(world w.World, item, owner ecs.Entity) {
+		}},
+		{name: "背負った物は持ち主の重さから外れる", place: func(world w.World, item, owner ecs.Entity) {
 			require.NoError(t, MoveToBackpack(world, item, owner))
-		}, wantMarks: true},
-		{name: "床の物はそのまま消える", place: func(w.World, ecs.Entity, ecs.Entity) {}, wantMarks: false},
+		}},
+		{name: "床の物はそのまま消える", place: func(w.World, ecs.Entity, ecs.Entity) {}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -456,14 +456,11 @@ func TestRemoveItem(t *testing.T) {
 			item, err := SpawnFieldItem(world, "torch", 3, 4, 1)
 			require.NoError(t, err)
 			tt.place(world, item, owner)
-			if world.Components.WeightDirty.Has(owner) {
-				world.Components.WeightDirty.Remove(owner)
-			}
 
 			RemoveItem(world, item)
 
 			assert.False(t, world.ECS.Alive(item))
-			assert.Equal(t, tt.wantMarks, world.Components.WeightDirty.Has(owner))
+			assert.Equal(t, consts.Milligram(0), query.CarriedWeight(world, owner))
 		})
 	}
 }

@@ -122,7 +122,6 @@ func TestThrowBehavior_DoTurn_投げた物は無くなる(t *testing.T) {
 	require.NoError(t, (&ThrowBehavior{}).DoTurn(comp, player, world))
 	assert.Equal(t, gc.ActivityStateCompleted, comp.State)
 	assert.False(t, world.ECS.Alive(stone), "当たっても外れても無くなる")
-	assert.True(t, world.Components.WeightDirty.Has(player), "持ち主の重さを計算し直す")
 }
 
 func TestThrowBehavior_DoTurn_構えた武器の残量は減らない(t *testing.T) {
