@@ -21,6 +21,19 @@ func BoundEntities(world w.World, key gc.StageKey) []ecs.Entity {
 	return bound
 }
 
+// BoundEntitiesNamed は名前 name の全てのステージ、すなわち遺跡 name の全ての階に束縛されたエンティティを返す。
+// 途中 return するとワールドをロックしたまま残すため、クエリは最後まで反復する
+func BoundEntitiesNamed(world w.World, name string) []ecs.Entity {
+	var bound []ecs.Entity
+	q := ecs.NewFilter1[gc.StageBound](world.ECS).Query()
+	for q.Next() {
+		if world.Components.StageBound.Get(q.Entity()).Key.Name == name {
+			bound = append(bound, q.Entity())
+		}
+	}
+	return bound
+}
+
 // suspend は指定ステージのエンティティを退避する。
 // Suspended マーカーを付け、ステージ跨ぎのシステムの対象から外す。
 // 既に Suspended のエンティティへの二重付与は避ける

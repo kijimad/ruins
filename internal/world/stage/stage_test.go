@@ -69,6 +69,18 @@ func TestBoundEntities_指定したステージに束縛した実体だけを集
 	assert.Equal(t, []ecs.Entity{a1}, BoundEntities(world, stageA))
 }
 
+func TestBoundEntitiesNamed_同じ名前の全ての階に束縛した実体を集める(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	a1 := addStageEntity(t, world, stageA)
+	b1 := addStageEntity(t, world, stageB)
+	addStageEntity(t, world, stageAbsent)
+	addStageEntity(t, world, gc.NewOverworldStage())
+	world.ECS.NewEntity()
+
+	assert.ElementsMatch(t, []ecs.Entity{a1, b1}, BoundEntitiesNamed(world, stageA.Name))
+}
+
 func TestResetExploredTiles(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

@@ -34,9 +34,10 @@ func Start(world w.World, f Floor) error {
 	if err != nil {
 		return err
 	}
-	visit(world, f.Planner, query.DangerLevelAt(world))
+	v := newVisit(f.Planner, query.DangerLevelAt(world))
+	*query.GetDungeonVisit(world) = v
 	key := gc.NewDungeonStage(f.Name, f.Depth)
-	playerPos, _, err := spawnFloor(world, def, key)
+	playerPos, _, err := spawnFloor(world, def, key, v)
 	if err != nil {
 		return err
 	}
@@ -48,14 +49,13 @@ func Start(world w.World, f Floor) error {
 	return nil
 }
 
-// spawnFloor は階 key を、今の遺跡の訪れの危険度とプランナーで生成して world に配置し、生成物に StageBound を付ける。
+// spawnFloor は階 key を、訪れ v の危険度とプランナーで生成して world に配置し、生成物に StageBound を付ける。
 // プレイヤー開始位置と、開始位置に置いた上り階段エンティティを返す。上り階段には呼び出し側が
 // 戻り先を結線する。プレイヤー配置・探索リセット・現ステージ更新は呼び出し側が行う
-func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey) (plane.Coord[consts.Tile], ecs.Entity, error) {
+func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey, v gc.DungeonVisit) (plane.Coord[consts.Tile], ecs.Entity, error) {
 	var zero plane.Coord[consts.Tile]
 	var noEntity ecs.Entity
 
-	v := query.GetDungeonVisit(world)
 	stageSeed := world.Resources.Config.RNG.Uint64()
 	stageRNG := rand.New(rand.NewPCG(stageSeed, 0))
 
@@ -146,15 +146,14 @@ func lightDebugStageHearth(world w.World) {
 	}
 }
 
-// visit は今の遺跡の訪れを、planner と危険度 danger で決め直す。planner が Random かゼロ値なら、階ごとに
-// 遺跡の定義のプールから選ぶ。訪れを書き換えるのはここだけにする
-func visit(world w.World, planner mapplanner.PlannerType, danger consts.Danger) {
-	v := query.GetDungeonVisit(world)
-	v.Danger = danger
-	v.Planner = ""
+// newVisit は planner と危険度 danger の訪れを返す。planner が Random かゼロ値なら、階ごとに
+// 遺跡の定義のプールから選ぶ
+func newVisit(planner mapplanner.PlannerType, danger consts.Danger) gc.DungeonVisit {
+	v := gc.DungeonVisit{Danger: danger}
 	if planner.PlannerFunc != nil && planner.Name != mapplanner.PlannerTypeRandom.Name {
 		v.Planner = planner.Name
 	}
+	return v
 }
 
 // Descend は1つ下の階へ SwapTo で移動する。現階を退避し、未訪問なら生成、訪問済みなら再稼働する。
@@ -178,7 +177,7 @@ func Descend(world w.World) error {
 		if err != nil {
 			return err
 		}
-		start, upStair, err := spawnFloor(world, def, key)
+		start, upStair, err := spawnFloor(world, def, key, *query.GetDungeonVisit(world))
 		if err != nil {
 			return err
 		}
@@ -313,7 +312,8 @@ func enterWith(world w.World, defName string, planner mapplanner.PlannerType) er
 			danger = max(danger, query.DangerLevelForDepth(consts.NorthDepth(sb.SpawnChunkY(), sb.AbsChunkRow(fromPos.Y))))
 		}
 	}
-	visit(world, planner, danger)
+	v := newVisit(planner, danger)
+	*query.GetDungeonVisit(world) = v
 
 	var landing plane.Coord[consts.Tile]
 	var generated bool
@@ -322,7 +322,7 @@ func enterWith(world w.World, defName string, planner mapplanner.PlannerType) er
 		if derr != nil {
 			return derr
 		}
-		start, upStair, serr := spawnFloor(world, def, key)
+		start, upStair, serr := spawnFloor(world, def, key, v)
 		if serr != nil {
 			return serr
 		}
@@ -350,48 +350,74 @@ func enterWith(world w.World, defName string, planner mapplanner.PlannerType) er
 	return lifecycle.MovePlayerToPosition(world, pos)
 }
 
-// Rebuild はデバッグ遺跡1階を指定プランナーで毎回作り直して入る。
-//
-// 共存方式では StageKey が永続し、再訪時 SwapTo は再生成せず既存ステージを resume する。
-// プランナーを変えて見た目を試すこの用途では、それだと最初に作った階が resume され続けて
-// 変わらない。そこで既存の階を捨ててから作り直す。現在地がその遺跡かどうかで分岐する。
-func Rebuild(world w.World, defName string, planner mapplanner.PlannerType) error {
-	target := gc.NewDungeonStage(defName, 1)
-	from := query.GetDungeon(world).CurrentStage
+// demolish は遺跡 defName の全ての階を消し、遺跡の入口の戻り先を返す。入口の戻り先は1階の上り階段の結線で、
+// 無ければ偽を返す。ほかのステージに残る、この遺跡を指す結線は、入口の戻り先へ付け替え、無ければ外す
+func demolish(world w.World, defName string) (gc.PortalConnection, bool) {
+	// 1階は退避中のことがあるので、稼働中だけを見る findPortal でなく束縛から探す。結線を持つのは上り階段だけ
+	var back gc.PortalConnection
+	found := false
+	for _, e := range stage.BoundEntities(world, gc.NewDungeonStage(defName, 1)) {
+		if world.Components.PortalConnection.Has(e) {
+			back = *world.Components.PortalConnection.Get(e)
+			found = true
+			break
+		}
+	}
 
-	if from != target {
-		// 他ステージから入る。既存のデバッグ階を消してから通常の進入経路に載せる。
-		// 捨てたので SwapTo は resume でなく generate を通り、新プランナーで作り直す
-		lifecycle.Destroy(world, stage.BoundEntities(world, target))
+	lifecycle.Destroy(world, stage.BoundEntitiesNamed(world, defName))
+
+	var linked []ecs.Entity
+	q := ecs.NewFilter1[gc.PortalConnection](world.ECS).Query()
+	for q.Next() {
+		if world.Components.PortalConnection.Get(q.Entity()).Stage.Name == defName {
+			linked = append(linked, q.Entity())
+		}
+	}
+	for _, e := range linked {
+		if found {
+			*world.Components.PortalConnection.Get(e) = back
+		} else {
+			world.Components.PortalConnection.Remove(e)
+		}
+	}
+	return back, found
+}
+
+// Rebuild は遺跡 defName の階を全て消し、1階を planner で作り直して入る。
+//
+// 共存方式では StageKey が永続し、再訪時 SwapTo は再生成せず既存ステージを resume する。プランナーを変えて
+// 見た目を試す用途では、それだと最初に作った階が resume され続けて変わらないので、全ての階を消す。
+// 遺跡の中から作り直すと、出口は元の入口の戻り先を引き継ぎ、危険度を保つ。外から作り直すと、ふつうの進入と同じく、
+// 出口は今いる場所を指し、危険度を引き直す
+func Rebuild(world w.World, defName string, planner mapplanner.PlannerType) error {
+	from := query.GetDungeon(world).CurrentStage
+	if from.Name != defName {
+		demolish(world, defName)
 		return enterWith(world, defName, planner)
 	}
 
-	// 既にその遺跡にいる。SwapTo は自己スワップを前提としないので、その場で作り直す。
-	// 上り階段の戻り先結線を引き継がないと Ascend が結線なしで失敗するため、捨てる前に控える
 	def, err := GetDungeonDefinition(world.Resources.RawMaster, defName)
 	if err != nil {
 		return err
 	}
-	// 危険度は今の訪れのまま、プランナーだけを選び直す
-	visit(world, planner, query.GetDungeonVisit(world).Danger)
-	var carriedBack *gc.PortalConnection
-	if up, _, ok := findPortal(world, gc.InteractionPortalPrev); ok && world.Components.PortalConnection.Has(up) {
-		conn := *world.Components.PortalConnection.Get(up)
-		carriedBack = &conn
-	}
+	// 今いる階に置いた物を束縛し、階と一緒に消して新しい1階へ持ち込まない
+	stage.Bind(world, from)
+	back, hasBack := demolish(world, defName)
 
-	lifecycle.Destroy(world, stage.BoundEntities(world, target))
-	landing, upStair, err := spawnFloor(world, def, target)
+	// 生成は今いる階が1階のキーで、その StageField が消えた状態で走らせる
+	target := gc.NewDungeonStage(defName, 1)
+	query.GetDungeon(world).CurrentStage = target
+	v := newVisit(planner, query.GetDungeonVisit(world).Danger)
+	landing, upStair, err := spawnFloor(world, def, target, v)
 	if err != nil {
 		return err
 	}
-	// 控えた戻り先を新しい上り階段へ移す。これで作り直しても元の階へ Ascend できる
-	if carriedBack != nil {
-		if cerr := setPortalConnection(world, upStair, carriedBack.Stage, carriedBack.Coord); cerr != nil {
+	if hasBack {
+		if cerr := setPortalConnection(world, upStair, back.Stage, back.Coord); cerr != nil {
 			return cerr
 		}
 	}
-	stage.ResetExploredTiles(world)
+	*query.GetDungeonVisit(world) = v
 	query.InvalidateSpatialIndex(world)
 	return lifecycle.MovePlayerToPosition(world, landing)
 }

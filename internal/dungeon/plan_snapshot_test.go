@@ -3,6 +3,7 @@ package dungeon
 import (
 	"testing"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
@@ -37,4 +38,17 @@ func TestSpawnPlanSnapshot_テンプレートの計画は自分の寸法で全�
 	assert.Positive(t, got.Count)
 	assert.NotEmpty(t, got.Label)
 	assert.Equal(t, hiddenPlayerCoord, world.Components.GridElement.Get(player).Coord, "プレイヤーは地図の外へ出す")
+}
+
+func TestSpawnPlanSnapshot_置いた後は空間の索引を作り直させる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	query.GetSpatialIndex(world)
+	si := query.GetSingleton[gc.SpatialIndex](world, world.Components.SpatialIndex)
+	require.True(t, si.Built, "前提: 置く前に索引を作ってある")
+
+	_, err := SpawnPlanSnapshot(world, mapplanner.LayoutPlannerType("small_room"), 1, 0)
+	require.NoError(t, err)
+
+	assert.False(t, si.Built, "置く前に作った索引を使い続けない")
 }
