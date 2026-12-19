@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/urfave/cli/v3"
 )
 
 func TestGrillTargets(t *testing.T) {
@@ -209,8 +210,16 @@ func TestRunGrillTargets_使い方のエラーを返す(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			err := CmdGrillTargets.Run(t.Context(), tt.args)
-			require.ErrorIs(t, err, errGrillTargetsUsage)
+			// cli.Command は Run で状態を持つので、並列のサブテストで共有しない
+			app := &cli.Command{
+				Name: "grilltargets",
+				Flags: []cli.Flag{
+					&cli.IntFlag{Name: grillCountFlag, Value: 3},
+					&cli.IntFlag{Name: grillNamedCountFlag, Value: 30},
+				},
+				Action: runGrillTargets,
+			}
+			require.ErrorIs(t, app.Run(t.Context(), tt.args), errGrillTargetsUsage)
 		})
 	}
 }

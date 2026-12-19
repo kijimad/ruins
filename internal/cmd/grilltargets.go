@@ -93,18 +93,23 @@ func changedTestFiles(ctx context.Context, base string) ([]grillFile, error) {
 			continue
 		}
 		f := grillFile{path: p}
-		if st != "A" {
-			if f.base, err = gitOutput(ctx, "show", from+":"+p); err != nil {
-				return nil, err
-			}
-		}
-		if st == "D" {
+		switch st {
+		case "D":
 			// Go のファイルが残っていないディレクトリは go test が no Go files で落ちる
 			if goFiles, _ := filepath.Glob(filepath.Join(path.Dir(p), "*.go")); len(goFiles) == 0 {
 				continue
 			}
-		} else if f.head, err = gitOutput(ctx, "show", "HEAD:"+p); err != nil {
-			return nil, err
+		case "A":
+			if f.head, err = gitOutput(ctx, "show", "HEAD:"+p); err != nil {
+				return nil, err
+			}
+		default:
+			if f.base, err = gitOutput(ctx, "show", from+":"+p); err != nil {
+				return nil, err
+			}
+			if f.head, err = gitOutput(ctx, "show", "HEAD:"+p); err != nil {
+				return nil, err
+			}
 		}
 		files = append(files, f)
 	}
@@ -134,6 +139,7 @@ type grillTargetSet struct {
 // それ以外の宣言・副作用の import・ビルド条件・ディレクティブが変わったか、import のパスを差し替えたか、
 // ファイルを消したパッケージは、
 // どのテストに効くか分からないので全体を実行する。実行するものが無ければ空を返す。
+// Test 関数は互いを呼ばない前提で、変えた関数を呼ぶほかの Test 関数は選ばない。
 func grillTargets(files []grillFile) (grillTargetSet, error) {
 	whole := map[string]bool{}
 	named := map[string][]string{}
