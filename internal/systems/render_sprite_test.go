@@ -74,7 +74,7 @@ func TestSortDraws_段とDepthの順に並べ同じなら記憶のマスを先�
 	assert.Equal(t, []float64{2, 4, 6, 3, 5, 1}, got)
 }
 
-func TestCollectObjects_寝かせる形の置物は地面の段に1マスで描く(t *testing.T) {
+func TestCollectObjects_床の模様と跡の段の物は地面の段に1マスで描く(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
@@ -82,16 +82,26 @@ func TestCollectObjects_寝かせる形の置物は地面の段に1マスで描�
 
 	world := testutil.InitTestWorld(t)
 	world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
-		"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"soil_crack": {Width: 32, Height: 32}}},
+		"field": {
+			Texture: gc.Texture{Image: ebiten.NewImage(32, 32)},
+			Sprites: map[string]gc.Sprite{"soil_crack": {Width: 32, Height: 32}, "oil_stain": {Width: 32, Height: 32}},
+		},
 	})
 	_, err := lifecycle.SpawnDecor(world, "soil_crack", center.X, center.Y)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnRemains(world, "oil_stain", plane.Coord[consts.Tile]{X: center.X + 1, Y: center.Y})
 	require.NoError(t, err)
 
 	draws := (&RenderSpriteSystem{}).collectObjects(world, nil, view, visible, nil, nil)
 
-	require.Len(t, draws, 1)
-	assert.Equal(t, []any{fitRect(32, 32, 25, 25, 1, 1), drawLayerGround, rawschema.SpriteDepthDecal.Rank(), false},
-		[]any{draws[0].geo, draws[0].layer, draws[0].depth, draws[0].remembered})
+	got := make([][]any, 0, len(draws))
+	for _, d := range draws {
+		got = append(got, []any{d.geo, d.layer, d.depth, d.remembered})
+	}
+	assert.ElementsMatch(t, [][]any{
+		{fitRect(32, 32, 25, 25, 1, 1), drawLayerGround, rawschema.SpriteDepthDecal.Rank(), false},
+		{fitRect(32, 32, 26, 25, 1, 1), drawLayerGround, rawschema.SpriteDepthRemains.Rank(), false},
+	}, got)
 }
 
 func TestCollectObjects_記憶のマスでは跡と動く物を描かず床の模様をセピアで描く(t *testing.T) {
