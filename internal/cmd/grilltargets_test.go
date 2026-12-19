@@ -66,6 +66,16 @@ func TestX(t T) {
 			want:  grillTargetSet{},
 		},
 		{
+			name:  "ヘルパーの本文のコメント行を消しても何も実行しない",
+			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(strings.Replace(base, "\tx++\n", "\t// note\n\tx++\n", 1)), head: []byte(base)}},
+			want:  grillTargetSet{},
+		},
+		{
+			name:  "ヘルパーの本文に空行を足しても何も実行しない",
+			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte(strings.Replace(base, "\tx++\n", "\n\tx++\n", 1))}},
+			want:  grillTargetSet{},
+		},
+		{
 			name:  "ヘルパーの1行を消すとパッケージ全体を実行する",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte(strings.Replace(base, "\tx++\n", "", 1))}},
 			want:  grillTargetSet{whole: []string{"./internal/p"}},
@@ -141,6 +151,11 @@ func TestX(t T) {
 			name:  "Fuzz関数の変更はその名前を選ぶ",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(head + "func FuzzA(f *testing.F) {}\n"), head: []byte(head + "func FuzzA(f *testing.F) { f.Add(1) }\n")}},
 			want:  grillTargetSet{run: `^(FuzzA)$`, named: []string{"./internal/p"}},
+		},
+		{
+			name:  "まとめたvarの中のgo:embedの変更はパッケージ全体を実行する",
+			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(head + "var (\n\t//go:embed a.txt\n\tdata string\n)\n"), head: []byte(head + "var (\n\t//go:embed b.txt\n\tdata string\n)\n")}},
+			want:  grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
 			name:  "ベンチの変更は何も実行しない",

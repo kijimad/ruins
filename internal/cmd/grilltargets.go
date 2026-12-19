@@ -7,12 +7,11 @@ import (
 	"fmt"
 	"go/ast"
 	"go/parser"
-	"go/printer"
+	"go/scanner"
 	"go/token"
 	"maps"
 	"os/exec"
 	"path"
-	"path/filepath"
 	"runtime"
 	"slices"
 	"strings"
@@ -96,7 +95,11 @@ func changedTestFiles(ctx context.Context, base string) ([]grillFile, error) {
 		switch st {
 		case "D":
 			// Go のファイルが残っていないディレクトリは go test が no Go files で落ちる
-			if goFiles, _ := filepath.Glob(filepath.Join(path.Dir(p), "*.go")); len(goFiles) == 0 {
+			left, err := gitOutput(ctx, "ls-tree", "-z", "--name-only", "HEAD", "--", path.Dir(p)+"/")
+			if err != nil {
+				return nil, err
+			}
+			if !slices.ContainsFunc(strings.Split(string(left), "\x00"), func(n string) bool { return strings.HasSuffix(n, ".go") }) {
 				continue
 			}
 		case "A":
@@ -223,8 +226,8 @@ func importsReplaced(base, head []string) bool {
 	return removed && added
 }
 
-// parseTestFile は src を宣言ごとに整形する。src が nil なら空を返す。
-// doc コメントは比べないよう外し、その中の //go: のディレクティブだけを残す。ベンチは -bench を付けない go test では実行されないので比べない。
+// parseTestFile は src を宣言ごとに字句の並びにする。src が nil なら空を返す。
+// doc コメントは比べず、その中の //go: のディレクティブだけを残す。ベンチは -bench を付けない go test では実行されないので比べない。
 func parseTestFile(name string, src []byte) (testFileDecls, error) {
 	d := testFileDecls{tests: map[string]string{}}
 	if src == nil {
@@ -256,42 +259,51 @@ func parseTestFile(name string, src []byte) (testFileDecls, error) {
 		}
 	}
 	for _, decl := range f.Decls {
-		var buf bytes.Buffer
 		switch decl := decl.(type) {
 		case *ast.GenDecl:
 			if decl.Tok == token.IMPORT {
 				continue
 			}
-			buf.WriteString(directives(decl.Doc))
-			decl.Doc = nil
-			if err := printer.Fprint(&buf, fset, decl); err != nil {
-				return d, err
-			}
-			d.rest = append(d.rest, buf.String())
+			d.rest = append(d.rest, directives(decl.Doc)+declTokens(fset, src, decl, false))
 		case *ast.FuncDecl:
 			if decl.Recv == nil && hasTestPrefix(decl.Name.Name, "Benchmark") {
 				continue
 			}
-			buf.WriteString(directives(decl.Doc))
-			decl.Doc = nil
-			// 宣言だけを出すと本文のコメントが落ちる。Example は本文の // Output: が期待値なので残す
-			var node any = decl
-			if decl.Recv == nil && hasTestPrefix(decl.Name.Name, "Example") {
-				node = &printer.CommentedNode{Node: decl, Comments: f.Comments}
-			}
-			if err := printer.Fprint(&buf, fset, node); err != nil {
-				return d, err
-			}
+			// Example は本文の // Output: が期待値なのでコメントも比べる
+			isExample := decl.Recv == nil && hasTestPrefix(decl.Name.Name, "Example")
+			text := directives(decl.Doc) + declTokens(fset, src, decl, isExample)
 			if decl.Recv == nil && isTestFuncName(decl.Name.Name) {
-				d.tests[decl.Name.Name] = buf.String()
+				d.tests[decl.Name.Name] = text
 			} else {
-				d.rest = append(d.rest, buf.String())
+				d.rest = append(d.rest, text)
 			}
 		}
 	}
 	slices.Sort(d.imports)
 	slices.Sort(d.rest)
 	return d, nil
+}
+
+// declTokens は src の node の範囲を字句に分けて連ねる。位置・空行・コメントに左右されない。
+// //go: のディレクティブは常に、ほかのコメントは withComments のときだけ含める。
+func declTokens(fset *token.FileSet, src []byte, node ast.Node, withComments bool) string {
+	body := src[fset.Position(node.Pos()).Offset:fset.Position(node.End()).Offset]
+	var sc scanner.Scanner
+	sc.Init(token.NewFileSet().AddFile("", -1, len(body)), body, nil, scanner.ScanComments)
+	var b strings.Builder
+	for {
+		_, tok, lit := sc.Scan()
+		switch {
+		case tok == token.EOF:
+			return b.String()
+		case tok == token.COMMENT && !withComments && !strings.HasPrefix(lit, "//go:"):
+			continue
+		case tok == token.SEMICOLON:
+			// 改行から補われた ; は lit が改行になる
+			lit = ";"
+		}
+		b.WriteString(tok.String() + " " + lit + "\n")
+	}
 }
 
 func directives(doc *ast.CommentGroup) string {
