@@ -291,15 +291,15 @@ func (st *CraftMenuState) detailContent(world w.World) (overlay.DetailContent, b
 		}
 		if len(spec.Recipe.Tools) > 0 {
 			rows = append(rows, entityspec.SpecRow{Label: query.T(world, "Tools"), Header: true})
-		}
-		grades := st.screen.Props().ToolGrades
-		for _, tool := range spec.Recipe.Tools {
-			rowColor := theme.StatusDanger
-			if tool.MetBy(grades) {
-				rowColor = theme.StatusSuccess
+			grades := st.screen.Props().ToolGrades
+			for _, tool := range spec.Recipe.Tools {
+				rowColor := theme.StatusDanger
+				if tool.MetBy(grades) {
+					rowColor = theme.StatusSuccess
+				}
+				label := query.T(world, raw.ToolCategoryName(world.Resources.RawMaster, tool.Category))
+				rows = append(rows, entityspec.SpecRow{Label: label, Value: fmt.Sprintf("%d / %d", tool.Grade, grades[tool.Category]), Color: &rowColor})
 			}
-			label := query.T(world, raw.ToolCategoryName(world.Resources.RawMaster, tool.Category))
-			rows = append(rows, entityspec.SpecRow{Label: label, Value: fmt.Sprintf("%d / %d", tool.Grade, grades[tool.Category]), Color: &rowColor})
 		}
 	}
 	rows = append(rows, entityspec.SpecRowsFromSpec(world, spec)...)
