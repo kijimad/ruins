@@ -60,12 +60,8 @@ func (mb *MoveBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.Wo
 	}
 
 	// 所持重量が最大の1.5倍を超えていたら動けない
-	if world.Components.WeightCapacity.Has(actor) {
-		cw := world.Components.WeightCapacity.Get(actor)
-		overweightLimit := cw.Max * 3 / 2
-		if cw.Current > overweightLimit {
-			return &UserError{Msg: query.T(world, "Too heavy to move")}
-		}
+	if limit, ok := query.CarryLimit(world, actor); ok && query.CarriedWeight(world, actor) > limit*3/2 {
+		return &UserError{Msg: query.T(world, "Too heavy to move")}
 	}
 
 	return nil

@@ -9,11 +9,9 @@ import (
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
-// Ability は変動するパラメータ値
+// Ability は能力値の素の値。装備の補正を足した値は AbilityTotals で読む
 type Ability struct {
-	Base     int // 固有の値
-	Modifier int // 装備や健康状態で変動する値
-	Total    int // 計算した現在値。算出される値のメモ
+	Base int
 }
 
 // Abilities はエンティティが持つ能力値。各種計算式で使う
@@ -55,21 +53,35 @@ func AbilityName(id rawschema.AbilityId) i18n.Msgid {
 	return name
 }
 
-// ValueOf は指定された能力値IDに対応するTotal値を返す
-func (a *Abilities) ValueOf(id rawschema.AbilityId) int {
+// AbilityTotals は装備の補正を足した能力値。読むたびに導き、保存しない
+type AbilityTotals struct {
+	Vitality, Strength, Sensation, Dexterity, Agility, Defense AbilityValue
+}
+
+// AbilityValue は1つの能力値の素の値と装備の補正
+type AbilityValue struct {
+	Base     int
+	Modifier int
+}
+
+// Total は装備の補正を足した能力値を返す
+func (v AbilityValue) Total() int { return v.Base + v.Modifier }
+
+// ValueOf は指定された能力値IDの補正込みの値を返す
+func (a *AbilityTotals) ValueOf(id rawschema.AbilityId) int {
 	switch id {
 	case rawschema.Str:
-		return a.Strength.Total
+		return a.Strength.Total()
 	case rawschema.Sen:
-		return a.Sensation.Total
+		return a.Sensation.Total()
 	case rawschema.Dex:
-		return a.Dexterity.Total
+		return a.Dexterity.Total()
 	case rawschema.Agi:
-		return a.Agility.Total
+		return a.Agility.Total()
 	case rawschema.Vit:
-		return a.Vitality.Total
+		return a.Vitality.Total()
 	case rawschema.Def:
-		return a.Defense.Total
+		return a.Defense.Total()
 	default:
 		return 0
 	}

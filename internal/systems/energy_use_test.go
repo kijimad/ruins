@@ -122,22 +122,18 @@ func TestEnergyUseSystem_収納の中の物は引かない(t *testing.T) {
 func TestEnergyUseSystem_持っている灯りが尽きるとスイッチが切れて空で残る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
 	world.Components.Switch.Get(lantern).On = true
 	world.Components.EnergyStore.Get(lantern).Amount = 1
-	world.Components.StatsChanged.Remove(player)
-	query.GetVisionState(world).ConsumePendingUpdate()
 
 	require.NoError(t, (&EnergyUseSystem{}).Update(world))
-	assert.Equal(t, []any{true, gc.EnergyAmount(0), false, true, true}, []any{
+	assert.Equal(t, []any{true, gc.EnergyAmount(0), false}, []any{
 		world.ECS.Alive(lantern),
 		world.Components.EnergyStore.Get(lantern).Amount,
 		query.IsSwitchedOn(world, lantern),
-		world.Components.StatsChanged.Has(player),
-		query.GetVisionState(world).ConsumePendingUpdate(),
 	})
 	assert.Equal(t, []string{query.T(world, "%s ran out.", "Hand Lantern")}, query.GetGameLog(world).GetHistory())
 }
@@ -230,8 +226,11 @@ func TestPassTurnEnd_EnergyUseSystemが点けた物から引く(t *testing.T) {
 func TestCollectLitLights_車体の作業灯は点けている間だけ照らす(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
+	for _, stack := range query.BackpackStacks(world, player) {
+		lifecycle.SwitchOff(world, stack.Rep)
+	}
 	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnBackpackItem(world, "deployable_lamp", 1)
@@ -249,8 +248,11 @@ func TestCollectLitLights_車体の作業灯は点けている間だけ照らす
 func TestCollectLitLights_車体のマスに落ちたアイテムの設備は点けてもキューブから引かず照らさない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
+	for _, stack := range query.BackpackStacks(world, player) {
+		lifecycle.SwitchOff(world, stack.Rep)
+	}
 	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	lamp, err := lifecycle.SpawnFieldItem(world, "deployable_lamp", 9, 11, 1)

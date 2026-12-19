@@ -9,8 +9,11 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/mlange-42/ark/ecs"
 
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/kijimaD/ruins/internal/world/stage"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -500,4 +503,138 @@ func TestCollectLitLights_点いた光源だけを集める(t *testing.T) {
 	lights := collectLitLights(world)
 	require.Len(t, lights, 1)
 	assert.Equal(t, gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}}, lights[0].pos)
+}
+
+func TestCollectLitLights_持っている点いた灯りを持ち主の位置で照らす(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	var torch ecs.Entity
+	for _, stack := range query.BackpackStacks(world, player) {
+		if world.Components.LightSource.Has(stack.Rep) {
+			torch = stack.Rep
+		}
+	}
+	require.NotEqual(t, ecs.Entity{}, torch)
+	torchLight := *world.Components.LightSource.Get(torch)
+
+	assert.Equal(t, []litLight{{pos: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}}, light: torchLight}}, collectLitLights(world), "最初の松明は点いて渡るので照らす")
+
+	lifecycle.SwitchOff(world, torch)
+	assert.Empty(t, collectLitLights(world), "消すと照らさない")
+
+	world.Components.Switch.Get(torch).On = true
+	lifecycle.MoveUnitsToField(world, torch, 1, plane.Coord[consts.Tile]{X: 7, Y: 5}, player)
+	assert.Equal(t, []litLight{{pos: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 7, Y: 5}}, light: torchLight}}, collectLitLights(world), "点いたまま手放すと置いた所で照らす")
+}
+
+func TestCollectLitLights_プレイヤーでない持ち主の灯りも照らす(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 3, Y: 4}, "bat")
+	require.NoError(t, err)
+	torch, err := lifecycle.SpawnItemInBackpack(world, "torch", 1, enemy)
+	require.NoError(t, err)
+	lifecycle.SwitchOnStartingLight(world, torch)
+
+	assert.Equal(t, []litLight{{pos: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 4}}, light: *world.Components.LightSource.Get(torch)}}, collectLitLights(world))
+}
+
+func TestCollectLitLights_持ち主の灯りと持った灯りは明るい方の1つだけを残す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	owner := world.ECS.NewEntity()
+	world.Components.GridElement.Add(owner, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 2}})
+	own := gc.LightSource{Radius: 2, Color: color.RGBA{R: 1, A: 255}, Enabled: true}
+	world.Components.LightSource.Add(owner, &own)
+	torch, err := lifecycle.SpawnItemInBackpack(world, "torch", 1, owner)
+	require.NoError(t, err)
+	pos := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 2}}
+
+	assert.Equal(t, []litLight{{pos: pos, light: own}}, collectLitLights(world), "消えた松明は比べない")
+
+	lifecycle.SwitchOnStartingLight(world, torch)
+	assert.Equal(t, []litLight{{pos: pos, light: *world.Components.LightSource.Get(torch)}}, collectLitLights(world), "持った松明の方が明るければ置き換える")
+
+	world.Components.LightSource.Get(owner).Radius = 20
+	assert.Equal(t, []litLight{{pos: pos, light: gc.LightSource{Radius: 20, Color: own.Color, Enabled: true}}}, collectLitLights(world), "自分の灯りの方が明るければ残す")
+}
+
+func TestCollectLitLights_位置を持たない持ち主の灯りは照らさない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	owner := world.ECS.NewEntity()
+	torch, err := lifecycle.SpawnItemInBackpack(world, "torch", 1, owner)
+	require.NoError(t, err)
+	lifecycle.SwitchOnStartingLight(world, torch)
+	placed := world.ECS.NewEntity()
+	world.Components.GridElement.Add(placed, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}})
+	lamp := gc.LightSource{Radius: 3, Enabled: true}
+	world.Components.LightSource.Add(placed, &lamp)
+
+	assert.Equal(t, []litLight{{pos: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}}, light: lamp}}, collectLitLights(world))
+}
+
+func TestCollectLitLights_拾った灯りは拾ったステージを離れても持ち主の位置で照らす(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	first, second := gc.NewDungeonStage("テスト遺跡", 1), gc.NewDungeonStage("テスト遺跡", 2)
+	query.GetDungeon(world).CurrentStage = first
+	player := world.ECS.NewEntity()
+	world.Components.Player.Add(player, &gc.Player{})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}})
+	torch, err := lifecycle.SpawnFieldItem(world, "torch", 3, 3, 1)
+	require.NoError(t, err)
+	lifecycle.SwitchOnStartingLight(world, torch)
+	lamp := world.ECS.NewEntity()
+	world.Components.GridElement.Add(lamp, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}})
+	world.Components.LightSource.Add(lamp, &gc.LightSource{Radius: 3, Enabled: true})
+	stage.Bind(world, first)
+	require.NoError(t, lifecycle.MoveToBackpack(world, torch, player))
+
+	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
+
+	assert.Equal(t, []litLight{{pos: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}}, light: *world.Components.LightSource.Get(torch)}}, collectLitLights(world), "置いた灯りは退避し、持った松明は持ち主と一緒に来る")
+}
+
+// 計算し直したかは、見えるマスを空にしておき、埋め直されたかで確かめる
+func TestVisionSystem_入力が変わったときだけ計算し直す(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name   string
+		change func(world w.World)
+		redone bool
+	}{
+		{name: "何も変えない", change: func(w.World) {}, redone: false},
+		{name: "灯りを点ける", change: func(world w.World) {
+			lamp := world.ECS.NewEntity()
+			world.Components.GridElement.Add(lamp, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 12, Y: 10}})
+			world.Components.LightSource.Add(lamp, &gc.LightSource{Radius: 3, Enabled: true})
+		}, redone: true},
+		{name: "見通せない物を置く", change: func(world w.World) {
+			wall := world.ECS.NewEntity()
+			world.Components.GridElement.Add(wall, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}})
+			world.Components.Visibility.Add(wall, &gc.Visibility{SeeThrough: false})
+		}, redone: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			player := world.ECS.NewEntity()
+			world.Components.Player.Add(player, &gc.Player{})
+			world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
+			sys := NewVisionSystem()
+			require.NoError(t, sys.Update(world))
+			vs := query.GetVisionState(world)
+			require.NotEmpty(t, vs.VisibleTiles, "前提として最初の計算で見えるマスがある")
+			vs.VisibleTiles = map[gc.GridElement]bool{}
+
+			tc.change(world)
+			require.NoError(t, sys.Update(world))
+
+			assert.Equal(t, tc.redone, len(vs.VisibleTiles) > 0)
+		})
+	}
 }

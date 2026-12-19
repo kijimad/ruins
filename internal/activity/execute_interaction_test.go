@@ -201,10 +201,10 @@ func TestExecuteInteraction_Melee_BareHands(t *testing.T) {
 	world.Components.TurnBased.Add(player, &gc.TurnBased{})
 	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 	world.Components.Abilities.Add(player, &gc.Abilities{
-		Strength:  gc.Ability{Base: 5, Total: 5},
-		Dexterity: gc.Ability{Base: 5, Total: 5},
-		Agility:   gc.Ability{Base: 5, Total: 5},
-		Defense:   gc.Ability{Base: 0, Total: 0},
+		Strength:  gc.Ability{Base: 5},
+		Dexterity: gc.Ability{Base: 5},
+		Agility:   gc.Ability{Base: 5},
+		Defense:   gc.Ability{Base: 0},
 	})
 
 	// 敵を作成
@@ -215,10 +215,10 @@ func TestExecuteInteraction_Melee_BareHands(t *testing.T) {
 	})
 	world.Components.Name.Add(enemyEntity, &gc.Name{Name: "テスト敵"})
 	world.Components.Abilities.Add(enemyEntity, &gc.Abilities{
-		Strength:  gc.Ability{Base: 1, Total: 1},
-		Dexterity: gc.Ability{Base: 1, Total: 1},
-		Agility:   gc.Ability{Base: 1, Total: 1},
-		Defense:   gc.Ability{Base: 0, Total: 0},
+		Strength:  gc.Ability{Base: 1},
+		Dexterity: gc.Ability{Base: 1},
+		Agility:   gc.Ability{Base: 1},
+		Defense:   gc.Ability{Base: 0},
 	})
 	world.Components.HP.Add(enemyEntity, &gc.HP{Max: 10, Current: 10})
 
@@ -377,8 +377,8 @@ func TestExecuteInteraction_Prop(t *testing.T) {
 		world.Components.Player.Add(player, &gc.Player{})
 		world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 		world.Components.Abilities.Add(player, &gc.Abilities{
-			Strength:  gc.Ability{Base: 5, Total: 5},
-			Dexterity: gc.Ability{Base: 5, Total: 5},
+			Strength:  gc.Ability{Base: 5},
+			Dexterity: gc.Ability{Base: 5},
 		})
 		world.Components.TurnBased.Add(player, &gc.TurnBased{})
 
@@ -413,8 +413,8 @@ func TestExecuteInteraction_Prop(t *testing.T) {
 		world.Components.Player.Add(player, &gc.Player{})
 		world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 		world.Components.Abilities.Add(player, &gc.Abilities{
-			Strength:  gc.Ability{Base: 5, Total: 5},
-			Dexterity: gc.Ability{Base: 5, Total: 5},
+			Strength:  gc.Ability{Base: 5},
+			Dexterity: gc.Ability{Base: 5},
 		})
 
 		prop := world.ECS.NewEntity()

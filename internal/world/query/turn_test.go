@@ -144,3 +144,33 @@ func TestRestoreAllActionPoints(t *testing.T) {
 	assert.Positive(t, tb.AP.Current, "APが回復している")
 	assert.LessOrEqual(t, tb.AP.Current, initialMax, "APは最大値を超えない")
 }
+
+func TestRestoreAllActionPoints_持ち主ごとに集めた装備と重さで1体ずつ導いた値と同じになる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	light := world.ECS.NewEntity()
+	world.Components.Abilities.Add(light, &gc.Abilities{Agility: gc.Ability{Base: 5}})
+	world.Components.TurnBased.Add(light, &gc.TurnBased{})
+	ring := world.ECS.NewEntity()
+	world.Components.Wearable.Add(ring, &gc.Wearable{EquipBonus: gc.EquipBonus{Agility: 10}})
+	world.Components.LocationEquipped.Add(ring, &gc.LocationEquipped{Owner: light})
+	heavy := world.ECS.NewEntity()
+	world.Components.Abilities.Add(heavy, &gc.Abilities{Agility: gc.Ability{Base: 5}})
+	world.Components.TurnBased.Add(heavy, &gc.TurnBased{})
+	load := world.ECS.NewEntity()
+	world.Components.Weight.Add(load, &gc.Weight{Milligram: consts.MustParseWeight("15 kg")})
+	world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: heavy})
+	want := map[string][2]int{
+		"light": {query.CalculateMaxActionPoints(world, light), query.CalculateSpeed(world, light)},
+		"heavy": {query.CalculateMaxActionPoints(world, heavy), query.CalculateSpeed(world, heavy)},
+	}
+
+	query.RestoreAllActionPoints(world)
+
+	lightTB, heavyTB := world.Components.TurnBased.Get(light), world.Components.TurnBased.Get(heavy)
+	assert.Equal(t, want, map[string][2]int{
+		"light": {lightTB.AP.Max, lightTB.Speed},
+		"heavy": {heavyTB.AP.Max, heavyTB.Speed},
+	})
+	assert.Equal(t, map[string][2]int{"light": {145, 130}, "heavy": {115, 98}}, want)
+}

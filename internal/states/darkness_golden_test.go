@@ -36,7 +36,6 @@ func TestGolden_PitchDark(t *testing.T) {
 	for _, e := range lit {
 		world.Components.LightSource.Remove(e)
 	}
-	query.GetVisionState(world).RequestUpdate()
 	for range 2 {
 		require.NoError(t, sm.Update(world))
 	}
@@ -60,7 +59,6 @@ func TestVisionSystem_光源が無ければ足元の1マスだけが見える(t 
 	for _, e := range lit {
 		world.Components.LightSource.Remove(e)
 	}
-	query.GetVisionState(world).RequestUpdate()
 
 	require.NoError(t, systems.NewVisionSystem().Update(world))
 

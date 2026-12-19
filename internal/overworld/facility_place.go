@@ -72,7 +72,6 @@ func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger const
 	stage.Bind(world, gc.NewOverworldStage())
 	query.InvalidateSpatialIndex(world)
 	query.InvalidateRaidDistanceMap(world)
-	query.GetVisionState(world).RequestUpdate()
 	return nil
 }
 

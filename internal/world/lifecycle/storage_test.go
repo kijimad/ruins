@@ -72,133 +72,60 @@ func TestGetStorageItems(t *testing.T) {
 	assert.Len(t, items, 2)
 }
 
-func TestGetStorageCurrentWeight(t *testing.T) {
+func TestCarriedWeight_収納の中身の重さを数える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
 	storageEntity, err := SpawnProp(world, "wooden_crate", consts.Tile(0), consts.Tile(0))
 	require.NoError(t, err)
+	assert.Equal(t, consts.Milligram(0), query.CarriedWeight(world, storageEntity), "空の収納の重量は0")
 
-	// 空の収納の重量は0
-	assert.Equal(t, consts.Milligram(0), query.GetStorageCurrentWeight(world, storageEntity))
-
-	// 重さを持つアイテムを収納に入れる
 	item, err := SpawnFieldItem(world, "healing_potion", consts.Tile(0), consts.Tile(0), 1)
 	require.NoError(t, err)
 	require.NoError(t, MoveToStorage(world, item, storageEntity))
 
-	// WeightDirtySystemが行う処理を手動で実行
-	query.UpdateWeightCapacity(world, storageEntity)
-
-	weight := query.GetStorageCurrentWeight(world, storageEntity)
-	assert.Greater(t, weight, consts.Milligram(0), "アイテムの重量が反映されるべき")
+	assert.Equal(t, query.GetEntityWeight(world, item), query.CarriedWeight(world, storageEntity))
 }
 
-func TestCanAddToStorage(t *testing.T) {
+func TestMoveToStorage_持ち主から収納へ重さが移る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
 	storageEntity, err := SpawnProp(world, "wooden_crate", consts.Tile(0), consts.Tile(0))
 	require.NoError(t, err)
-
-	// 空の収納にはアイテムを追加できる
-	item, err := SpawnFieldItem(world, "healing_potion", consts.Tile(0), consts.Tile(0), 1)
+	playerEntity, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	assert.True(t, query.CanAddToStorage(world, storageEntity, item))
-}
-
-func TestCanAddToStorage_OverWeight(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-
-	storageEntity, err := SpawnProp(world, "wooden_crate", consts.Tile(0), consts.Tile(0))
-	require.NoError(t, err)
-
-	// WeightCapacityの最大重量を超えるまでアイテムを追加する
-	wc := world.Components.WeightCapacity.Get(storageEntity)
-	maxWeight := wc.Max
-
-	// 重量がmaxWeight+1kgのアイテムを作って追加不可を確認
-	item, err := SpawnFieldItem(world, "healing_potion", consts.Tile(0), consts.Tile(0), 1)
-	require.NoError(t, err)
-
-	// アイテムの重量を超過させるためにmaxWeightを0にする
-	wc.Max = 0
-	assert.False(t, query.CanAddToStorage(world, storageEntity, item), "重量超過時は追加不可")
-
-	// 元に戻す
-	wc.Max = maxWeight
-	assert.True(t, query.CanAddToStorage(world, storageEntity, item), "容量内なら追加可能")
-}
-
-func TestMoveToStorage_SetsWeightDirtyOnStorage(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-
-	storageEntity, err := SpawnProp(world, "wooden_crate", consts.Tile(0), consts.Tile(0))
-	require.NoError(t, err)
-
-	item, err := SpawnFieldItem(world, "healing_potion", consts.Tile(0), consts.Tile(0), 1)
-	require.NoError(t, err)
-
-	// マーカーを事前にクリア
-	if world.Components.WeightDirty.Has(storageEntity) {
-		world.Components.WeightDirty.Remove(storageEntity)
-	}
-	assert.False(t, world.Components.WeightDirty.Has(storageEntity))
-
-	require.NoError(t, MoveToStorage(world, item, storageEntity))
-
-	assert.True(t, world.Components.WeightDirty.Has(storageEntity), "MoveToStorageは収納エンティティにWeightDirtyを付与するべき")
-}
-
-func TestMoveToStorage_SetsWeightDirtyOnPreviousOwner(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-
-	storageEntity, err := SpawnProp(world, "wooden_crate", consts.Tile(0), consts.Tile(0))
-	require.NoError(t, err)
-
-	playerEntity, err2 := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-	require.NoError(t, err2)
 	item, err := SpawnFieldItem(world, "healing_potion", consts.Tile(0), consts.Tile(0), 1)
 	require.NoError(t, err)
 	require.NoError(t, MoveToBackpack(world, item, playerEntity))
+	before := query.CarriedWeight(world, playerEntity)
+	weight := query.GetEntityWeight(world, item)
 
-	// マーカーをクリア
-	world.Components.WeightDirty.Remove(playerEntity)
-
-	// バックパック→収納に移動すると、元のOwner（Player）にもWeightDirtyが付与される
 	require.NoError(t, MoveToStorage(world, item, storageEntity))
 
-	assert.True(t, world.Components.WeightDirty.Has(playerEntity), "移動元のOwnerにWeightDirtyが付与されるべき")
-	assert.True(t, world.Components.WeightDirty.Has(storageEntity), "移動先の収納にWeightDirtyが付与されるべき")
+	assert.Equal(t, []consts.Milligram{before - weight, weight}, []consts.Milligram{query.CarriedWeight(world, playerEntity), query.CarriedWeight(world, storageEntity)})
 }
 
-func TestMoveToBackpack_SetsWeightDirtyOnPreviousStorage(t *testing.T) {
+func TestMoveToBackpack_収納から持ち主へ重さが移る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
 	storageEntity, err := SpawnProp(world, "wooden_crate", consts.Tile(0), consts.Tile(0))
 	require.NoError(t, err)
-
-	playerEntity, err2 := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
-	require.NoError(t, err2)
+	playerEntity, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
 	item, err := SpawnFieldItem(world, "healing_potion", consts.Tile(0), consts.Tile(0), 1)
 	require.NoError(t, err)
 	require.NoError(t, MoveToStorage(world, item, storageEntity))
+	before := query.CarriedWeight(world, playerEntity)
+	weight := query.GetEntityWeight(world, item)
 
-	// マーカーをクリア
-	world.Components.WeightDirty.Remove(storageEntity)
-
-	// 収納→バックパックに移動すると、元のOwner（Storage）にWeightDirtyが付与される
 	require.NoError(t, MoveToBackpack(world, item, playerEntity))
 
-	assert.True(t, world.Components.WeightDirty.Has(storageEntity), "移動元の収納にWeightDirtyが付与されるべき")
-	assert.True(t, world.Components.WeightDirty.Has(playerEntity), "移動先のPlayerにWeightDirtyが付与されるべき")
+	assert.Equal(t, []consts.Milligram{before + weight, 0}, []consts.Milligram{query.CarriedWeight(world, playerEntity), query.CarriedWeight(world, storageEntity)})
 }
 
-func TestMoveToField_SetsWeightDirtyOnPreviousOwner(t *testing.T) {
+func TestMoveToField_持ち主の重さから外れる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
@@ -207,13 +134,11 @@ func TestMoveToField_SetsWeightDirtyOnPreviousOwner(t *testing.T) {
 	item, err := SpawnFieldItem(world, "healing_potion", consts.Tile(0), consts.Tile(0), 1)
 	require.NoError(t, err)
 	require.NoError(t, MoveToBackpack(world, item, playerEntity))
-
-	// マーカーをクリア
-	world.Components.WeightDirty.Remove(playerEntity)
+	before := query.CarriedWeight(world, playerEntity)
 
 	MoveToField(world, item, &playerEntity)
 
-	assert.True(t, world.Components.WeightDirty.Has(playerEntity), "MoveToFieldは元のOwnerにWeightDirtyを付与するべき")
+	assert.Equal(t, before-query.GetEntityWeight(world, item), query.CarriedWeight(world, playerEntity))
 }
 
 func TestMoveToStorage_ThenBackToBackpack(t *testing.T) {

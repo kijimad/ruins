@@ -44,8 +44,8 @@ func (b *SearchBehavior) Name() gc.BehaviorName {
 // NewSearchActivity は収納 target を探すアクティビティを組む。容量10kgごとに1ターンかかり、10kgに満たない端数は数えない。最低1ターン
 func NewSearchActivity(target ecs.Entity, world w.World) *gc.Activity {
 	turns := 1
-	if world.ECS.Alive(target) && world.Components.WeightCapacity.Has(target) {
-		turns = max(1, int(world.Components.WeightCapacity.Get(target).Max/searchPerTurn))
+	if world.ECS.Alive(target) && world.Components.StorageCapacity.Has(target) {
+		turns = max(1, int(world.Components.StorageCapacity.Get(target).Max/searchPerTurn))
 	}
 	comp := NewActivity(gc.BehaviorSearch, turns)
 	comp.Params = &gc.SearchParams{Target: target}

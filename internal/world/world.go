@@ -22,8 +22,6 @@ const (
 	PassFrame Pass = iota
 	// PassTurnEnd はターンの終わりに回す
 	PassTurnEnd
-	// PassDerive は派生の値を作り直す。メニューの画面が毎フレーム回す
-	PassDerive
 	// PassRefocus はプレイヤーが跳んだ後に、視界とカメラを合わせ直す
 	PassRefocus
 )
@@ -35,8 +33,6 @@ func (p Pass) String() string {
 		return "frame"
 	case PassTurnEnd:
 		return "turnend"
-	case PassDerive:
-		return "derive"
 	case PassRefocus:
 		return "refocus"
 	}

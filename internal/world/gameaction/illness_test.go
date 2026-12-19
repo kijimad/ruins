@@ -24,7 +24,6 @@ func TestContractIllness(t *testing.T) {
 	cond := world.Components.HealthStatus.Get(player).Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("liver_illness"))
 	require.NotNil(t, cond, "全身に病気が付く")
 	assert.True(t, cond.IsActive(), "発症済みで即座に効く")
-	assert.True(t, world.Components.StatsChanged.Has(player), "StatsChanged を立てる")
 
 	// 既に罹患していれば重ねて発症させない
 	again := ContractIllness(world, player, gc.ConditionType("liver_illness"))
@@ -62,17 +61,15 @@ func TestContractIllness_部位を書いた不調はその部位に付ける(t *
 	assert.Nil(t, hs.Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("daze")))
 }
 
-func TestContractIllness_StatsChangedが無ければ付与する(t *testing.T) {
+func TestContractIllness_HealthStatusだけを持つ実体にも発症する(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
 	entity := world.ECS.NewEntity()
 	world.Components.HealthStatus.Add(entity, &gc.HealthStatus{})
-	require.False(t, world.Components.StatsChanged.Has(entity), "前提として StatsChanged を持たない")
 
 	contracted := ContractIllness(world, entity, gc.ConditionType("liver_illness"))
 	assert.True(t, contracted, "発症する")
-	assert.True(t, world.Components.StatsChanged.Has(entity), "StatsChanged を持たない対象にも新たに付与する")
 	cond := world.Components.HealthStatus.Get(entity).Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("liver_illness"))
 	require.NotNil(t, cond, "全身に病気が付く")
 }
@@ -83,5 +80,4 @@ func TestContractIllness_HealthStatusなしは何もしない(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	entity := world.ECS.NewEntity()
 	assert.False(t, ContractIllness(world, entity, gc.ConditionType("liver_illness")))
-	assert.False(t, world.Components.StatsChanged.Has(entity))
 }

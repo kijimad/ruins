@@ -132,7 +132,7 @@ func TestGrowWeaponSkill_GainsExp(t *testing.T) {
 	world.Components.Skills.Add(actor, skills)
 
 	abils := &gc.Abilities{
-		Strength: gc.Ability{Total: 0},
+		Strength: gc.Ability{Base: 0},
 	}
 	world.Components.Abilities.Add(actor, abils)
 
@@ -157,7 +157,7 @@ func TestGrowWeaponSkill_LevelUpRecalculates(t *testing.T) {
 	world.Components.Skills.Add(actor, skills)
 
 	abils := &gc.Abilities{
-		Strength: gc.Ability{Total: 5},
+		Strength: gc.Ability{Base: 5},
 	}
 	world.Components.Abilities.Add(actor, abils)
 
@@ -195,7 +195,7 @@ func TestGrowWeaponSkill_Fire(t *testing.T) {
 	world.Components.Skills.Add(actor, skills)
 
 	abils := &gc.Abilities{
-		Sensation: gc.Ability{Total: 10},
+		Sensation: gc.Ability{Base: 10},
 	}
 	world.Components.Abilities.Add(actor, abils)
 
@@ -219,7 +219,7 @@ func TestGrowWeaponSkill_敵は成長しない(t *testing.T) {
 
 	skills := gc.NewSkills()
 	world.Components.Skills.Add(actor, skills)
-	abils := &gc.Abilities{Sensation: gc.Ability{Total: 10}}
+	abils := &gc.Abilities{Sensation: gc.Ability{Base: 10}}
 	world.Components.Abilities.Add(actor, abils)
 
 	growWeaponSkill(actor, world, &gc.Fire{AttackCategory: rawschema.AttackCategoryRifle})
@@ -238,7 +238,7 @@ func TestGrowWeaponSkill_OnlyAffectsMatchingSkill(t *testing.T) {
 	world.Components.Skills.Add(actor, skills)
 
 	abils := &gc.Abilities{
-		Strength: gc.Ability{Total: 5},
+		Strength: gc.Ability{Base: 5},
 	}
 	world.Components.Abilities.Add(actor, abils)
 
@@ -263,7 +263,7 @@ func TestGrowWeaponSkill_MaxLevelStopsGrowth(t *testing.T) {
 	world.Components.Skills.Add(actor, skills)
 
 	abils := &gc.Abilities{
-		Strength: gc.Ability{Total: 10},
+		Strength: gc.Ability{Base: 10},
 	}
 	world.Components.Abilities.Add(actor, abils)
 
@@ -286,7 +286,7 @@ func TestGrowWeaponSkill_LevelUpWithHealthStatus(t *testing.T) {
 	world.Components.Skills.Add(actor, skills)
 
 	abils := &gc.Abilities{
-		Strength: gc.Ability{Total: 5},
+		Strength: gc.Ability{Base: 5},
 	}
 	world.Components.Abilities.Add(actor, abils)
 
@@ -322,7 +322,7 @@ func TestApplyAttackDamage_InterruptsActivity(t *testing.T) {
 		target := world.ECS.NewEntity()
 		world.Components.HP.Add(target, &gc.HP{Current: 100, Max: 100})
 		world.Components.Abilities.Add(target, &gc.Abilities{
-			Agility: gc.Ability{Total: 0},
+			Agility: gc.Ability{Base: 0},
 		})
 
 		// 中断可能なアクティビティ（休息）を設定
@@ -333,8 +333,8 @@ func TestApplyAttackDamage_InterruptsActivity(t *testing.T) {
 		// 攻撃者をセットアップ（命中率を最大にするため高い器用度）
 		attacker := world.ECS.NewEntity()
 		world.Components.Abilities.Add(attacker, &gc.Abilities{
-			Strength:  gc.Ability{Total: 50},
-			Dexterity: gc.Ability{Total: 99},
+			Strength:  gc.Ability{Base: 50},
+			Dexterity: gc.Ability{Base: 99},
 		})
 
 		melee := &gc.Melee{
@@ -356,7 +356,7 @@ func TestApplyAttackDamage_InterruptsActivity(t *testing.T) {
 		target := world.ECS.NewEntity()
 		world.Components.HP.Add(target, &gc.HP{Current: 10000, Max: 10000})
 		world.Components.Abilities.Add(target, &gc.Abilities{
-			Agility: gc.Ability{Total: 0},
+			Agility: gc.Ability{Base: 0},
 		})
 
 		// 中断不可のアクティビティ（攻撃）を設定
@@ -366,8 +366,8 @@ func TestApplyAttackDamage_InterruptsActivity(t *testing.T) {
 
 		attacker := world.ECS.NewEntity()
 		world.Components.Abilities.Add(attacker, &gc.Abilities{
-			Strength:  gc.Ability{Total: 50},
-			Dexterity: gc.Ability{Total: 99},
+			Strength:  gc.Ability{Base: 50},
+			Dexterity: gc.Ability{Base: 99},
 		})
 
 		melee := &gc.Melee{
@@ -391,7 +391,7 @@ func TestApplyAttackDamage_InterruptsActivity(t *testing.T) {
 		target := world.ECS.NewEntity()
 		world.Components.HP.Add(target, &gc.HP{Current: 1, Max: 100})
 		world.Components.Abilities.Add(target, &gc.Abilities{
-			Agility: gc.Ability{Total: 0},
+			Agility: gc.Ability{Base: 0},
 		})
 
 		// 中断不可のアクティビティ（攻撃）を設定
@@ -401,8 +401,8 @@ func TestApplyAttackDamage_InterruptsActivity(t *testing.T) {
 
 		attacker := world.ECS.NewEntity()
 		world.Components.Abilities.Add(attacker, &gc.Abilities{
-			Strength:  gc.Ability{Total: 50},
-			Dexterity: gc.Ability{Total: 99},
+			Strength:  gc.Ability{Base: 50},
+			Dexterity: gc.Ability{Base: 99},
 		})
 
 		melee := &gc.Melee{
@@ -633,7 +633,7 @@ func TestGrowWeaponSkill_UnknownWeaponType(t *testing.T) {
 	world.Components.Skills.Add(actor, skills)
 
 	abils := &gc.Abilities{
-		Strength: gc.Ability{Total: 5},
+		Strength: gc.Ability{Base: 5},
 	}
 	world.Components.Abilities.Add(actor, abils)
 
@@ -710,7 +710,7 @@ func TestApplyHit_属性の耐性で減ったらログに出す(t *testing.T) {
 			require.NoError(t, err)
 			world.Components.Skills.Get(player).Get("fire_resist").Value = 5
 			attacker := world.ECS.NewEntity()
-			world.Components.Abilities.Add(attacker, &gc.Abilities{Strength: gc.Ability{Total: 10}})
+			world.Components.Abilities.Add(attacker, &gc.Abilities{Strength: gc.Ability{Base: 10}})
 			melee := &gc.Melee{Damage: 10, Element: tt.element, AttackCategory: rawschema.AttackCategoryFist}
 			before := query.GetGameLog(world).Count()
 

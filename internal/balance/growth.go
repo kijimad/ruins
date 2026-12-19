@@ -37,7 +37,7 @@ func SkillLevelAfterAttacks(abilityValue, attacks int) int {
 func SkillDamagePercent(defs gc.SkillDefs, skillLevel int) consts.Percent {
 	skills := gc.NewSkills()
 	skills.Get("fist").Value = skillLevel
-	return defs.ProficiencyValue(skills, &gc.Abilities{}, gc.HealthyBodyFuncs(), rawschema.ProficiencyIdFistDamage)
+	return defs.ProficiencyValue(skills, &gc.AbilityTotals{}, gc.HealthyBodyFuncs(), rawschema.ProficiencyIdFistDamage)
 }
 
 // SkillDamageMultiplier は SkillDamagePercent を等倍1.0基準の float で見た値。表示や概算に使う。

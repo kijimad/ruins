@@ -21,7 +21,7 @@ var Registry = []Def{
 	{Field: "EscapeDevice"},       // 脱出の装置のマーカー。使うとクリアになる
 	{Field: "CubeCore"},           // キューブの核のマーカー。使うと隣に新しいキューブが組み上がる
 	{Field: "Perishable"},         // 腐敗する食料の累積の劣化と保存期間と劣化の速さを保持する
-	{Field: "WeightCapacity"},     // 所持・格納の重量容量を表す
+	{Field: "StorageCapacity"},    // 収納とキューブに入る重さの上限を表す
 	{Field: "Melee"},              // 近接攻撃の性能を保持する
 	{Field: "Fire"},               // 遠距離攻撃の性能と弾薬を保持する
 	{Field: "Value"},              // アイテムの基本価値を表す
@@ -98,8 +98,6 @@ var Registry = []Def{
 
 	// event ================
 	{Field: "StateChangeRequest"}, // ステート遷移リクエストを運ぶ
-	{Field: "StatsChanged"},       // ステータス再計算が必要なことを示すダーティフラグ
-	{Field: "WeightDirty"},        // 重量再計算が必要なことを示すダーティフラグ
 	{Field: "ProvidesHealing"},    // HP回復の性質を保持する
 	{Field: "ProvidesNutrition"},  // 空腹度回復の性質を保持する
 	{Field: "Remedy"},             // 不調を治療する性質を保持する

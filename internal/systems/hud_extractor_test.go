@@ -88,7 +88,10 @@ func TestExtractGameInfo(t *testing.T) {
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
 		world.Components.HP.Add(player, &gc.HP{Current: 30, Max: 50})
-		world.Components.WeightCapacity.Add(player, &gc.WeightCapacity{Current: 1000, Max: 5000})
+		world.Components.Abilities.Add(player, &gc.Abilities{})
+		load := world.ECS.NewEntity()
+		world.Components.Weight.Add(load, &gc.Weight{Milligram: 1000})
+		world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: player})
 
 		info := extractGameInfo(world, hud.DefaultMessageAreaConfig.Height())
 
@@ -96,7 +99,7 @@ func TestExtractGameInfo(t *testing.T) {
 		assert.Equal(t, 30, info.PlayerHP)
 		assert.Equal(t, 50, info.PlayerMaxHP)
 		assert.Equal(t, consts.Milligram(1000), info.PlayerWeight)
-		assert.Equal(t, consts.Milligram(5000), info.PlayerMaxWeight)
+		assert.Equal(t, consts.MustParseWeight("10 kg"), info.PlayerMaxWeight, "能力値が0なら運べる重さは基本の10kg")
 		assert.Equal(t, 800, info.ScreenDimensions.Width)
 		assert.Equal(t, 600, info.ScreenDimensions.Height)
 
@@ -373,7 +376,7 @@ func TestExtractHUDData_全カテゴリのデータを集約する(t *testing.T)
 	world.Components.Player.Add(player, &gc.Player{})
 	world.Components.FactionAlly.Add(player, &gc.FactionAlly{})
 	world.Components.HP.Add(player, &gc.HP{Current: 10, Max: 10})
-	world.Components.WeightCapacity.Add(player, &gc.WeightCapacity{Current: 0, Max: 100})
+	world.Components.Abilities.Add(player, &gc.Abilities{})
 	world.Components.Wallet.Add(player, &gc.Wallet{Currency: 500})
 	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}})
 

@@ -49,16 +49,19 @@ func extractGameInfo(world w.World, messageAreaHeight int) hud.GameInfoData {
 	var ambientTempColor color.RGBA
 	var ambientShelterLabel string
 	var currency consts.Currency
-	playerQuery := ecs.NewFilter3[gc.Player, gc.HP, gc.WeightCapacity](world.ECS).Query()
+	playerQuery := ecs.NewFilter2[gc.Player, gc.HP](world.ECS).Query()
 	for playerQuery.Next() {
 		entity := playerQuery.Entity()
+		limit, ok := query.CarryLimit(world, entity)
+		if !ok {
+			continue
+		}
 		hp := world.Components.HP.Get(entity)
-		cw := world.Components.WeightCapacity.Get(entity)
 		currency = query.GetCurrency(world, entity)
 		playerHP = hp.Current
 		playerMaxHP = hp.Max
-		playerWeight = cw.Current
-		playerMaxWeight = cw.Max
+		playerWeight = query.CarriedWeight(world, entity)
+		playerMaxWeight = limit
 		if world.Components.HealthStatus.Has(entity) {
 			// セーブ由来のオフセットはクランプ幅の外でありうるので、割合を 0..1 に収める
 			offset := world.Components.HealthStatus.Get(entity).BodyTempOffset

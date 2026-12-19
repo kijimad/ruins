@@ -93,11 +93,10 @@ func TestApplyProfession(t *testing.T) {
 		require.True(t, ok)
 		matches, ok := query.FindStackInInventory(world, "matches")
 		require.True(t, ok)
-		assert.Equal(t, []bool{true, false, true}, []bool{
+		assert.Equal(t, []bool{true, false}, []bool{
 			query.IsSwitchedOn(world, torch),
 			world.Components.Switch.Has(matches),
-			world.Components.StatsChanged.Has(player),
-		}, "松明は点いて渡り、スイッチの無いマッチはそのまま。持ち主に灯りを写し直させる")
+		}, "松明は点いて渡り、スイッチの無いマッチはそのまま")
 	})
 
 	t.Run("再適用すると能力値と職業IDが上書きされる", func(t *testing.T) {

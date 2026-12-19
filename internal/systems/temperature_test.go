@@ -99,28 +99,6 @@ func TestUpdateTemperatureConditions(t *testing.T) {
 		assert.InDelta(t, 1.0/float64(consts.Minute), deepTimer, 1e-9, "超過3°Cで1分の上限1.0に達する")
 	})
 
-	t.Run("Severity変化時にtrueを返す", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		hs := &gc.HealthStatus{BodyTempOffset: -3.0}
-		hs.Parts[gc.BodyPartWholeBody].SetCondition(gc.HealthCondition{
-			Type:     gc.ConditionType("hypothermia"),
-			Severity: gc.SeverityNone,
-			Timer:    24.75,
-		})
-
-		hasChange := updateTemperatureConditions(world, hs, false, 100)
-		assert.True(t, hasChange)
-	})
-
-	t.Run("Severity変化がない場合はfalseを返す", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		hs := &gc.HealthStatus{}
-
-		hasChange := updateTemperatureConditions(world, hs, false, 100)
-		assert.False(t, hasChange)
-	})
 }
 
 func TestTemperatureSystem_Update(t *testing.T) {

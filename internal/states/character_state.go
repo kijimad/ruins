@@ -105,10 +105,6 @@ func (st *CharacterState) OnStart(_ w.World) error {
 
 // Update はステートの更新処理を Screen へ委譲する
 func (st *CharacterState) Update(world w.World) (es.Transition[w.World], error) {
-	// 装備の着脱でステータスと重量が変わる。再計算を回して表示を更新する
-	if err := world.Schedule.Run(world, w.PassDerive); err != nil {
-		return es.Transition[w.World]{}, err
-	}
 	return st.screen.Update(world)
 }
 

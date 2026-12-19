@@ -55,10 +55,6 @@ func (st *StorageMenuState) OnStart(_ w.World) error {
 
 // Update はゲームステートの更新処理を行う
 func (st *StorageMenuState) Update(world w.World) (es.Transition[w.World], error) {
-	// 収納の出し入れで所持品が変わると WeightDirty が立つ。再計算を回して総重量表示を更新する
-	if err := world.Schedule.Run(world, w.PassDerive); err != nil {
-		return es.Transition[w.World]{}, err
-	}
 	return st.screen.Update(world)
 }
 

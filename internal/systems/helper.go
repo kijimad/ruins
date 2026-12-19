@@ -11,8 +11,6 @@ func NewSchedule(world w.World) (*schedule.Schedule[w.World, w.Pass], *schedule.
 	camera := &CameraSystem{}
 	hud := NewHUDRenderingSystem(world)
 	effect := &VisualEffectSystem{}
-	stats := &StatsChangedSystem{}
-	weight := &WeightDirtySystem{}
 	deadCleanup := &DeadCleanupSystem{}
 	debugInvincible := &DebugInvincibleSystem{}
 
@@ -28,8 +26,6 @@ func NewSchedule(world w.World) (*schedule.Schedule[w.World, w.Pass], *schedule.
 			vision,
 			camera,
 			hud,
-			stats,
-			weight,
 			effect,
 		),
 		schedule.Updates[w.World](w.PassTurnEnd,
@@ -52,7 +48,6 @@ func NewSchedule(world w.World) (*schedule.Schedule[w.World, w.Pass], *schedule.
 			debugInvincible,
 			&AreaEntrySystem{},
 		),
-		schedule.Updates[w.World](w.PassDerive, stats, weight),
 		schedule.Updates[w.World](w.PassRefocus, vision, camera),
 	)
 	if err != nil {

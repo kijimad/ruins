@@ -24,7 +24,7 @@ func TestMetabolism(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		entity := world.ECS.NewEntity()
-		world.Components.Abilities.Add(entity, &gc.Abilities{Vitality: gc.Ability{Total: 10}})
+		world.Components.Abilities.Add(entity, &gc.Abilities{Vitality: gc.Ability{Base: 10}})
 
 		// 100 + VIT*3 = 130
 		assert.Equal(t, consts.Percent(130), Metabolism(world, entity))
@@ -74,7 +74,7 @@ func TestMetabolism(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		entity := world.ECS.NewEntity()
-		world.Components.Abilities.Add(entity, &gc.Abilities{Vitality: gc.Ability{Total: 10}})
+		world.Components.Abilities.Add(entity, &gc.Abilities{Vitality: gc.Ability{Base: 10}})
 		world.Components.Hunger.Add(entity, &gc.Hunger{Current: 20, Max: 100}) // 飢餓
 
 		// 熟練(100 + VIT*3=130) × capacity80 = 104
@@ -86,7 +86,7 @@ func TestMetabolism(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		entity := world.ECS.NewEntity()
 		// 健康状態の低下で VIT 合計が負になっても代謝は 0 で止まる
-		world.Components.Abilities.Add(entity, &gc.Abilities{Vitality: gc.Ability{Total: -40}})
+		world.Components.Abilities.Add(entity, &gc.Abilities{Vitality: gc.Ability{Base: -40}})
 
 		// 100 + (-40*3) = -20 → 0 にクランプ
 		assert.Equal(t, consts.Percent(0), Metabolism(world, entity))

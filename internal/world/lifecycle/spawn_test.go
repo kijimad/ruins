@@ -109,28 +109,27 @@ func TestSetMaxStats(t *testing.T) {
 
 			entity := world.ECS.NewEntity()
 			world.Components.Abilities.Add(entity, &gc.Abilities{
-				Vitality:  gc.Ability{Base: tt.vitality, Total: 0},
-				Strength:  gc.Ability{Base: tt.strength, Total: 0},
-				Sensation: gc.Ability{Base: tt.sensation, Total: 0},
-				Dexterity: gc.Ability{Base: tt.dexterity, Total: 0},
-				Agility:   gc.Ability{Base: tt.agility, Total: 0},
-				Defense:   gc.Ability{Base: 5, Total: 0},
+				Vitality:  gc.Ability{Base: tt.vitality},
+				Strength:  gc.Ability{Base: tt.strength},
+				Sensation: gc.Ability{Base: tt.sensation},
+				Dexterity: gc.Ability{Base: tt.dexterity},
+				Agility:   gc.Ability{Base: tt.agility},
+				Defense:   gc.Ability{Base: 5},
 			})
 
 			world.Components.HP.Add(entity, &gc.HP{Current: 0, Max: 0})
-			world.Components.WeightCapacity.Add(entity, &gc.WeightCapacity{})
 
 			err := setMaxStats(world, entity)
 			require.NoError(t, err)
 
 			hp := world.Components.HP.Get(entity)
-			abils := world.Components.Abilities.Get(entity)
+			abils, _ := query.AbilitiesOf(world, entity)
 
-			assert.Equal(t, tt.vitality, abils.Vitality.Total, "体力のTotal値が正しく初期化されていない")
-			assert.Equal(t, tt.strength, abils.Strength.Total, "力のTotal値が正しく初期化されていない")
-			assert.Equal(t, tt.sensation, abils.Sensation.Total, "感覚のTotal値が正しく初期化されていない")
-			assert.Equal(t, tt.dexterity, abils.Dexterity.Total, "器用さのTotal値が正しく初期化されていない")
-			assert.Equal(t, tt.agility, abils.Agility.Total, "素早さのTotal値が正しく初期化されていない")
+			assert.Equal(t, tt.vitality, abils.Vitality.Total(), "体力のTotal値が正しく初期化されていない")
+			assert.Equal(t, tt.strength, abils.Strength.Total(), "力のTotal値が正しく初期化されていない")
+			assert.Equal(t, tt.sensation, abils.Sensation.Total(), "感覚のTotal値が正しく初期化されていない")
+			assert.Equal(t, tt.dexterity, abils.Dexterity.Total(), "器用さのTotal値が正しく初期化されていない")
+			assert.Equal(t, tt.agility, abils.Agility.Total(), "素早さのTotal値が正しく初期化されていない")
 
 			assert.Equal(t, tt.expectedHP, hp.Max, "最大HPの計算が正しくない: %s", tt.description)
 			assert.Equal(t, tt.expectedHP, hp.Current, "現在HPが最大HPと同じでない: %s", tt.description)
@@ -159,24 +158,23 @@ func TestFullRecover(t *testing.T) {
 	// テスト用エンティティを作成
 	entity := world.ECS.NewEntity()
 	world.Components.Abilities.Add(entity, &gc.Abilities{
-		Vitality:  gc.Ability{Base: 10, Total: 0},
-		Strength:  gc.Ability{Base: 8, Total: 0},
-		Sensation: gc.Ability{Base: 7, Total: 0},
-		Dexterity: gc.Ability{Base: 6, Total: 0},
-		Agility:   gc.Ability{Base: 9, Total: 0},
-		Defense:   gc.Ability{Base: 5, Total: 0},
+		Vitality:  gc.Ability{Base: 10},
+		Strength:  gc.Ability{Base: 8},
+		Sensation: gc.Ability{Base: 7},
+		Dexterity: gc.Ability{Base: 6},
+		Agility:   gc.Ability{Base: 9},
+		Defense:   gc.Ability{Base: 5},
 	})
 	world.Components.HP.Add(entity, &gc.HP{Current: 0, Max: 0})
-	world.Components.WeightCapacity.Add(entity, &gc.WeightCapacity{})
 
 	err := FullRecover(world, entity)
 	require.NoError(t, err, "FullRecoverがエラーを返すべきではない")
 
 	hp := world.Components.HP.Get(entity)
-	abils := world.Components.Abilities.Get(entity)
+	abils, _ := query.AbilitiesOf(world, entity)
 
-	assert.Equal(t, 10, abils.Vitality.Total, "体力のTotal値が正しく設定されていない")
-	assert.Equal(t, 8, abils.Strength.Total, "力のTotal値が正しく設定されていない")
+	assert.Equal(t, 10, abils.Vitality.Total(), "体力のTotal値が正しく設定されていない")
+	assert.Equal(t, 8, abils.Strength.Total(), "力のTotal値が正しく設定されていない")
 
 	expectedHP := 30 + 10*8 + 8 + 7 // 30 + 95 = 125
 	assert.Equal(t, expectedHP, hp.Max, "最大HPが正しく計算されていない")

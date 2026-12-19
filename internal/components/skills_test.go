@@ -10,13 +10,13 @@ import (
 func TestValueOf(t *testing.T) {
 	t.Parallel()
 
-	abils := &Abilities{
-		Strength:  Ability{Total: 10},
-		Sensation: Ability{Total: 8},
-		Dexterity: Ability{Total: 6},
-		Agility:   Ability{Total: 12},
-		Vitality:  Ability{Total: 15},
-		Defense:   Ability{Total: 5},
+	abils := &AbilityTotals{
+		Strength:  AbilityValue{Base: 10},
+		Sensation: AbilityValue{Base: 8},
+		Dexterity: AbilityValue{Base: 6},
+		Agility:   AbilityValue{Base: 12},
+		Vitality:  AbilityValue{Base: 15},
+		Defense:   AbilityValue{Base: 5},
 	}
 
 	tests := []struct {

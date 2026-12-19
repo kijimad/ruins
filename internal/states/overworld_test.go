@@ -44,8 +44,8 @@ func TestOverworldState_ロード復元で視界が再計算され真っ暗に�
 	require.NoError(t, vs.Update(world))
 	require.NotEmpty(t, visState.VisibleTiles, "前提: 初回で視界が埋まる")
 
-	// ロードを模す: serde は VisibleTiles を空へ初期化する（json:"-"）
-	visState.VisibleTiles = map[gc.GridElement]bool{}
+	// ロードを模す: serde は VisionState を保存せず、空で作り直す
+	*visState = *gc.NewVisionState()
 
 	// ロード復帰の OnStart（sb.Active ブランチ）。プレイヤーは動かさない
 	require.NoError(t, st.OnStart(world))

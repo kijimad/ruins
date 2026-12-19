@@ -681,8 +681,8 @@ MaxWeight = "20 kg"
 	entitySpec, err := NewPropSpec(raws, "木箱")
 	require.NoError(t, err)
 
-	assert.NotNil(t, entitySpec.WeightCapacity, "Storage付きPropにはWeightCapacityコンポーネントが設定されるべき")
-	assert.Equal(t, consts.MustParseWeight("20 kg"), entitySpec.WeightCapacity.Max)
+	assert.NotNil(t, entitySpec.StorageCapacity, "Storage付きPropにはStorageCapacityコンポーネントが設定されるべき")
+	assert.Equal(t, consts.MustParseWeight("20 kg"), entitySpec.StorageCapacity.Max)
 
 	require.NotNil(t, entitySpec.Interactable, "Storage付きPropにはInteractableが設定されるべき")
 	assert.Contains(t, entitySpec.Interactable.Interactions, gc.InteractionStorage, "Storage付きPropにはStorageInteractionが設定されるべき")
@@ -737,7 +737,7 @@ Depth = "decal"
 	entitySpec, err := NewPropSpec(raws, "テーブル")
 	require.NoError(t, err)
 
-	assert.Nil(t, entitySpec.WeightCapacity, "Storage定義のないPropにはWeightCapacityコンポーネントが設定されないべき")
+	assert.Nil(t, entitySpec.StorageCapacity, "Storage定義のないPropにはStorageCapacityコンポーネントが設定されないべき")
 }
 
 func TestMemberCombatPolicy(t *testing.T) {
