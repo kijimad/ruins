@@ -77,6 +77,20 @@ func TestRealData_プレイヤーの行は全ての欲求を持つ(t *testing.T)
 	assert.ElementsMatch(t, rawschema.MemberNeedValues(), PtrSlice(player.Needs))
 }
 
+func TestRealData_欲求を持つのはプレイヤーだけ(t *testing.T) {
+	t.Parallel()
+
+	master, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+	var got []string
+	for _, m := range PtrSlice(master.Members) {
+		if len(PtrSlice(m.Needs)) > 0 {
+			got = append(got, m.Id)
+		}
+	}
+	assert.ElementsMatch(t, []string{"ash"}, got, "AI は食べず眠らず暖まらないので、欲求を持たせると弱る一方になる")
+}
+
 func TestSchema_正常なアイテムは通る(t *testing.T) {
 	t.Parallel()
 

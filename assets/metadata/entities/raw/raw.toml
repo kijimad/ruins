@@ -21193,7 +21193,6 @@
   id = "bat"
   movementPattern = "random"
   name = "Bat"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "dream_fly"
   spriteSheetName = "field"
@@ -21213,7 +21212,6 @@
   id = "gorilla"
   movementPattern = "random"
   name = "Gorilla"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "gorilla"
   spriteSheetName = "field"
@@ -21255,7 +21253,6 @@
   id = "slime"
   movementPattern = "swarm"
   name = "Slime"
-  needs = ["hunger", "fatigue", "wetness"]
   remainsId = "slime_puddle"
   spriteKey = "slime_0"
   spriteSheetName = "field"
@@ -21275,7 +21272,6 @@
   id = "rat"
   movementPattern = "random"
   name = "Rat"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "penguin"
   spriteSheetName = "field"
@@ -21295,7 +21291,6 @@
   id = "pink_slime"
   movementPattern = "swarm"
   name = "Pink Slime"
-  needs = ["hunger", "fatigue", "wetness"]
   remainsId = "slime_puddle"
   spriteKey = "pink_ball"
   spriteSheetName = "field"
@@ -21315,7 +21310,6 @@
   id = "penguin"
   movementPattern = "random"
   name = "Penguin"
-  needs = ["hunger", "fatigue", "wetness"]
   remainsId = "red_blood_stain"
   spriteKey = "penguin"
   spriteSheetName = "field"
@@ -21335,7 +21329,6 @@
   id = "three_headed_dragon"
   movementPattern = "random"
   name = "Three Headed Dragon"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "threehead_dragon"
   spriteSheetName = "field"
@@ -21355,7 +21348,6 @@
   id = "glow_bug"
   movementPattern = "random"
   name = "Glow Bug"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "green_blood_stain"
   spriteKey = "golden_slime"
   spriteSheetName = "field"
@@ -21374,7 +21366,6 @@
   id = "frozen_hunter"
   movementPattern = "random"
   name = "Frozen Hunter"
-  needs = ["hunger", "fatigue", "wetness"]
   remainsId = "red_blood_stain"
   spriteKey = "crystal_zombie"
   spriteSheetName = "field"
@@ -21415,7 +21406,6 @@
   id = "merchant"
   movementPattern = "wander"
   name = "Merchant"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "merchant_0"
   spriteSheetName = "field"
@@ -21472,7 +21462,6 @@
   id = "dream_moth"
   movementPattern = "random"
   name = "Dream Moth"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "green_blood_stain"
   spriteKey = "dream_fly"
   spriteSheetName = "field"
@@ -21492,7 +21481,6 @@
   id = "dream_whale"
   movementPattern = "random"
   name = "Dream Whale"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "blue_blood_stain"
   spriteKey = "dream_whale"
   spriteSheetName = "field"
@@ -21512,7 +21500,6 @@
   id = "giant_bee"
   movementPattern = "random"
   name = "Giant Bee"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "green_blood_stain"
   spriteKey = "dream_fly"
   spriteSheetName = "field"
@@ -21532,7 +21519,6 @@
   id = "shadow_priest"
   movementPattern = "random"
   name = "Shadow Priest"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "shadow_priest"
   spriteSheetName = "field"
@@ -21552,7 +21538,6 @@
   id = "shadow_rat"
   movementPattern = "wallHug"
   name = "Shadow Rat"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "slime_0"
   spriteSheetName = "field"
@@ -21594,7 +21579,6 @@
   id = "dark_doctor"
   movementPattern = "random"
   name = "Dark Doctor"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "dark_doctor_0"
   spriteSheetName = "field"
@@ -21652,7 +21636,6 @@
   id = "poison_mushroom"
   movementPattern = "random"
   name = "Poison Mushroom"
-  needs = ["hunger", "fatigue", "wetness"]
   remainsId = "slime_puddle"
   spriteKey = "tree_monster"
   spriteSheetName = "field"
@@ -21672,7 +21655,6 @@
   id = "poison_frog"
   movementPattern = "random"
   name = "Poison Frog"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "green_blood_stain"
   spriteKey = "dark_clab"
   spriteSheetName = "field"
@@ -21692,7 +21674,6 @@
   id = "poison_spider"
   movementPattern = "wallHug"
   name = "Poison Spider"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "blue_blood_stain"
   spriteKey = "black_spider"
   spriteSheetName = "field"
@@ -21731,7 +21712,6 @@
   id = "ice_dog"
   movementPattern = "random"
   name = "Ice Dog"
-  needs = ["hunger", "fatigue", "wetness"]
   remainsId = "blue_blood_stain"
   spriteKey = "ice_dog"
   spriteSheetName = "field"
@@ -21814,7 +21794,6 @@
   id = "fire_cat"
   movementPattern = "random"
   name = "Fire Cat"
-  needs = ["hunger", "fatigue", "wetness"]
   remainsId = "red_blood_stain"
   spriteKey = "fire_cat"
   spriteSheetName = "field"
@@ -21875,7 +21854,6 @@
   id = "ash_bug"
   movementPattern = "random"
   name = "Ash Bug"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "green_blood_stain"
   spriteKey = "golden_slime"
   spriteSheetName = "field"
@@ -21955,7 +21933,6 @@
   id = "green_devourer"
   movementPattern = "random"
   name = "Green Devourer"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "green_blood_stain"
   spriteKey = "green_eater"
   spriteSheetName = "field"
@@ -21975,7 +21952,6 @@
   id = "green_dragon"
   movementPattern = "random"
   name = "Green Dragon"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "green_dinosaurs"
   spriteSheetName = "field"
@@ -21994,7 +21970,6 @@
   id = "old_soldier"
   movementPattern = "wander"
   name = "Old Soldier"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "old_soldier_0"
   spriteSheetName = "field"
@@ -22016,7 +21991,6 @@
   id = "moss_turtle"
   movementPattern = "wander"
   name = "Moss Turtle"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "dark_clab"
   spriteSheetName = "field"
@@ -22036,7 +22010,6 @@
   id = "rainbow_dragon"
   movementPattern = "random"
   name = "Rainbow Dragon"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "rainbow_dragon"
   spriteSheetName = "field"
@@ -22056,7 +22029,6 @@
   id = "butterfly"
   movementPattern = "random"
   name = "Butterfly"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "green_blood_stain"
   spriteKey = "butterfly"
   spriteSheetName = "field"
@@ -22161,7 +22133,6 @@
   id = "stray_dog"
   movementPattern = "territorial"
   name = "Stray Dog"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "ice_dog"
   spriteSheetName = "field"
@@ -22181,7 +22152,6 @@
   id = "gold_slime"
   movementPattern = "swarm"
   name = "Gold Slime"
-  needs = ["hunger", "fatigue", "wetness"]
   remainsId = "slime_puddle"
   spriteKey = "golden_slime"
   spriteSheetName = "field"
@@ -22258,7 +22228,6 @@
   id = "dark_crab"
   movementPattern = "random"
   name = "Dark Crab"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "blue_blood_stain"
   spriteKey = "dark_clab"
   spriteSheetName = "field"
@@ -22278,7 +22247,6 @@
   id = "guard_soldier"
   movementPattern = "stationary"
   name = "Guard Soldier"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "guard_soldier"
   spriteSheetName = "field"
@@ -22336,7 +22304,6 @@
   id = "blue_beast"
   movementPattern = "random"
   name = "Blue Beast"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "blue_blood_stain"
   spriteKey = "blue_beast"
   spriteSheetName = "field"
@@ -22413,7 +22380,6 @@
   id = "ash_wolf"
   movementPattern = "territorial"
   name = "Ash Wolf"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "blue_beast"
   spriteSheetName = "field"
@@ -22433,7 +22399,6 @@
   id = "razor_hound"
   movementPattern = "random"
   name = "Razor Hound"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "ice_dog"
   spriteSheetName = "field"
@@ -22472,7 +22437,6 @@
   id = "ember_moth"
   movementPattern = "random"
   name = "Ember Moth"
-  needs = ["hunger", "fatigue", "wetness"]
   remainsId = "scorch_mark"
   spriteKey = "butterfly"
   spriteSheetName = "field"
@@ -22511,7 +22475,6 @@
   id = "frost_lurker"
   movementPattern = "patrol"
   name = "Frost Lurker"
-  needs = ["hunger", "fatigue", "wetness"]
   remainsId = "blue_blood_stain"
   spriteKey = "frost_lurker"
   spriteSheetName = "field"
@@ -22531,7 +22494,6 @@
   id = "venom_crawler"
   movementPattern = "wander"
   name = "Venom Crawler"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "green_blood_stain"
   spriteKey = "venom_crawler"
   spriteSheetName = "field"
@@ -22551,7 +22513,6 @@
   id = "bleeding_hound"
   movementPattern = "patrol"
   name = "Bleeding Hound"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "bleeding_hound"
   spriteSheetName = "field"
@@ -22590,7 +22551,6 @@
   id = "static_mite"
   movementPattern = "wander"
   name = "Static Mite"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "green_blood_stain"
   spriteKey = "static_mite"
   spriteSheetName = "field"
@@ -22610,7 +22570,6 @@
   id = "chill_slime"
   movementPattern = "random"
   name = "Chill Slime"
-  needs = ["hunger", "fatigue", "wetness"]
   remainsId = "slime_puddle"
   spriteKey = "chill_slime"
   spriteSheetName = "field"
@@ -22630,7 +22589,6 @@
   id = "sunbug"
   movementPattern = "wander"
   name = "Sunbug"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "green_blood_stain"
   spriteKey = "sunbug"
   spriteSheetName = "field"
@@ -22688,7 +22646,6 @@
   id = "storm_drake"
   movementPattern = "patrol"
   name = "Storm Drake"
-  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   remainsId = "red_blood_stain"
   spriteKey = "storm_drake"
   spriteSheetName = "field"
@@ -22727,7 +22684,6 @@
   id = "ember_imp"
   movementPattern = "wander"
   name = "Ember Imp"
-  needs = ["hunger", "fatigue", "wetness"]
   remainsId = "red_blood_stain"
   spriteKey = "ember_imp"
   spriteSheetName = "field"

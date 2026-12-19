@@ -1917,7 +1917,7 @@ type Member struct {
 
 	Name EntityName `json:"name"`
 
-	// Needs 体が持つ欲求。持つ欲求だけが進み、体の訴えになる。生き物に書き、機械や霊には書かない
+	// Needs 体が持つ欲求。持つ欲求だけが進み、体の訴えになる。食べる・眠る・暖まる道を持つ者だけに書く。AI はその道を持たないので、AI で動く者には書かない
 	Needs *[]MemberNeed `json:"needs,omitempty"`
 
 	Player *IsPlayer `json:"player,omitempty"`

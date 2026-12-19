@@ -1460,7 +1460,7 @@ import (
 	id!:     #EntityID
 	name!:   #EntityName
 	player?: #IsPlayer
-	// 体が持つ欲求。持つ欲求だけが進み、体の訴えになる。生き物に書き、機械や霊には書かない
+	// 体が持つ欲求。持つ欲求だけが進み、体の訴えになる。食べる・眠る・暖まる道を持つ者だけに書く。AI はその道を持たないので、AI で動く者には書かない
 	needs?:           [...#MemberNeed]
 	abilities!:       #Abilities
 	spriteSheetName!: #SpriteSheetName
