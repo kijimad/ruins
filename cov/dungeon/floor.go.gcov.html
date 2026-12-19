@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">77.8&nbsp;%</td>
-            <td class="headerCovTableEntry">261</td>
-            <td class="headerCovTableEntry">203</td>
+            <td class="headerCovTableEntryMed">78.3&nbsp;%</td>
+            <td class="headerCovTableEntry">258</td>
+            <td class="headerCovTableEntry">202</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-19 06:37:57</td>
+            <td class="headerValue">2026-12-19 10:13:25</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -329,160 +329,154 @@
 <span id="L267"><span class="lineNum">     267</span> <span class="tlaUNC">           0 :                 return false, err</span></span>
 <span id="L268"><span class="lineNum">     268</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L269"><span class="lineNum">     269</span>              : </span>
-<span id="L270"><span class="lineNum">     270</span>              :         // SwapTo 後は現ステージ=target なので現在地で判定する</span>
-<span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">           1 :         if query.IsOnOverworld(world) {</span></span>
-<span id="L272"><span class="lineNum">     272</span>              :                 // 地上の StageField が resume で帯寸法の Level を戻すため寸法の手復元は不要。視界だけ強制再計算する</span>
-<span id="L273"><span class="lineNum">     273</span> <span class="tlaUNC">           0 :                 query.GetVisionState(world).RequestUpdate()</span></span>
-<span id="L274"><span class="lineNum">     274</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaGNC">           1 :         if err := lifecycle.MovePlayerToPosition(world, conn.Coord); err != nil {</span></span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaUNC">           0 :                 return false, err</span></span>
+<span id="L272"><span class="lineNum">     272</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L273"><span class="lineNum">     273</span> <span class="tlaGNC">           1 :         return true, nil</span></span>
+<span id="L274"><span class="lineNum">     274</span>              : }</span>
 <span id="L275"><span class="lineNum">     275</span>              : </span>
-<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">           1 :         if err := lifecycle.MovePlayerToPosition(world, conn.Coord); err != nil {</span></span>
-<span id="L277"><span class="lineNum">     277</span> <span class="tlaUNC">           0 :                 return false, err</span></span>
-<span id="L278"><span class="lineNum">     278</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :         return true, nil</span></span>
-<span id="L280"><span class="lineNum">     280</span>              : }</span>
+<span id="L276"><span class="lineNum">     276</span>              : // Enter はオーバーワールドから遺跡へ入る。現在地、すなわち入口座標を上り階段へ結線して戻れるようにする。</span>
+<span id="L277"><span class="lineNum">     277</span>              : // Descend の遺跡版で、行き先が1つ深い階でなく遺跡1階になる。プランナーは遺跡定義のプールから選ぶ</span>
+<span id="L278"><span class="lineNum">     278</span>              : func Enter(world w.World, defName string) error {</span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :         return enterWith(world, defName, mapplanner.PlannerTypeRandom)</span></span>
+<span id="L280"><span class="lineNum">     280</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L281"><span class="lineNum">     281</span>              : </span>
-<span id="L282"><span class="lineNum">     282</span>              : // Enter はオーバーワールドから遺跡へ入る。現在地、すなわち入口座標を上り階段へ結線して戻れるようにする。</span>
-<span id="L283"><span class="lineNum">     283</span>              : // Descend の遺跡版で、行き先が1つ深い階でなく遺跡1階になる。プランナーは遺跡定義のプールから選ぶ</span>
-<span id="L284"><span class="lineNum">     284</span>              : func Enter(world w.World, defName string) error {</span>
-<span id="L285"><span class="lineNum">     285</span> <span class="tlaGNC">           1 :         return enterWith(world, defName, mapplanner.PlannerTypeRandom)</span></span>
-<span id="L286"><span class="lineNum">     286</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L287"><span class="lineNum">     287</span>              : </span>
-<span id="L288"><span class="lineNum">     288</span>              : // enterWith はプランナーを固定して遺跡へ入る。planner が Random か未設定なら遺跡定義のプールから選ぶ。</span>
-<span id="L289"><span class="lineNum">     289</span>              : // 共存機構の往復は Enter と同じ。同じ遺跡の深い階から入り直すときは、危険度は保ち、プランナーは planner に従う</span>
-<span id="L290"><span class="lineNum">     290</span>              : func enterWith(world w.World, defName string, planner mapplanner.PlannerType) error {</span>
-<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :         fromStage := query.GetDungeon(world).CurrentStage</span></span>
-<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :         target := gc.NewDungeonStage(defName, 1)</span></span>
-<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :         // 既にその遺跡1階にいるなら自己スワップになるので何もしない。デバッグ進入で</span></span>
-<span id="L294"><span class="lineNum">     294</span>              :         // 今いる遺跡を選んだ場合など。SwapTo は自己スワップを前提としない</span>
-<span id="L295"><span class="lineNum">     295</span> <span class="tlaGNC">           1 :         if fromStage == target {</span></span>
-<span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">           1 :                 return nil</span></span>
-<span id="L297"><span class="lineNum">     297</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L298"><span class="lineNum">     298</span>              : </span>
-<span id="L299"><span class="lineNum">     299</span> <span class="tlaGNC">           1 :         player, err := query.GetPlayerEntity(world)</span></span>
-<span id="L300"><span class="lineNum">     300</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L301"><span class="lineNum">     301</span> <span class="tlaUNC">           0 :                 return err</span></span>
-<span id="L302"><span class="lineNum">     302</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L303"><span class="lineNum">     303</span>              :         // 入口のオーバーワールド座標。swapTo 前に値でコピーする</span>
-<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :         fromPos := world.Components.GridElement.Get(player).Coord</span></span>
-<span id="L305"><span class="lineNum">     305</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L306"><span class="lineNum">     306</span>              :         // 危険度は遺跡の外から入るたびに、入口の北進度と日数の高い方で引き直し、遺跡の全階で使う。swapTo 前の入口座標</span>
-<span id="L307"><span class="lineNum">     307</span>              :         // fromPos から引く。同じ遺跡の深い階から入り直すときは、入口の座標が無いので引き直さない</span>
-<span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">           1 :         danger := query.GetDungeonVisit(world).Danger</span></span>
-<span id="L309"><span class="lineNum">     309</span> <span class="tlaGNC">           1 :         if fromStage.Name != defName {</span></span>
-<span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">           1 :                 danger = query.DangerLevelAt(world)</span></span>
-<span id="L311"><span class="lineNum">     311</span> <span class="tlaGNC">           1 :                 if sb := query.GetSeamlessBand(world); sb != nil {</span></span>
-<span id="L312"><span class="lineNum">     312</span> <span class="tlaGNC">           1 :                         danger = max(danger, query.DangerLevelForDepth(consts.NorthDepth(sb.SpawnChunkY(), sb.AbsChunkRow(fromPos.Y))))</span></span>
-<span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L314"><span class="lineNum">     314</span>              :         }</span>
-<span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">           1 :         v := newVisit(planner, danger)</span></span>
-<span id="L316"><span class="lineNum">     316</span> <span class="tlaGNC">           1 :         *query.GetDungeonVisit(world) = v</span></span>
-<span id="L317"><span class="lineNum">     317</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">           1 :         var landing plane.Coord[consts.Tile]</span></span>
-<span id="L319"><span class="lineNum">     319</span> <span class="tlaGNC">           1 :         var generated bool</span></span>
-<span id="L320"><span class="lineNum">     320</span> <span class="tlaGNC">           1 :         if err := stage.SwapTo(world, target, func(world w.World, key gc.StageKey) error {</span></span>
-<span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">           1 :                 def, derr := GetDungeonDefinition(world.Resources.RawMaster, defName)</span></span>
-<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">           1 :                 if derr != nil {</span></span>
-<span id="L323"><span class="lineNum">     323</span> <span class="tlaUNC">           0 :                         return derr</span></span>
-<span id="L324"><span class="lineNum">     324</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 :                 start, upStair, serr := spawnFloor(world, def, key, v)</span></span>
-<span id="L326"><span class="lineNum">     326</span> <span class="tlaGNC">           1 :                 if serr != nil {</span></span>
-<span id="L327"><span class="lineNum">     327</span> <span class="tlaUNC">           0 :                         return serr</span></span>
-<span id="L328"><span class="lineNum">     328</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L329"><span class="lineNum">     329</span>              :                 // 遺跡の上り階段(=出口)に、入ってきたオーバーワールドの入口座標を結線する。</span>
-<span id="L330"><span class="lineNum">     330</span>              :                 // これで exit は入った入口へ正確に戻れる。入口が複数でも曖昧にならない</span>
-<span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">           1 :                 if cerr := setPortalConnection(world, upStair, fromStage, fromPos); cerr != nil {</span></span>
-<span id="L332"><span class="lineNum">     332</span> <span class="tlaUNC">           0 :                         return cerr</span></span>
-<span id="L333"><span class="lineNum">     333</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L334"><span class="lineNum">     334</span> <span class="tlaGNC">           1 :                 landing = start</span></span>
-<span id="L335"><span class="lineNum">     335</span> <span class="tlaGNC">           1 :                 generated = true</span></span>
-<span id="L336"><span class="lineNum">     336</span> <span class="tlaGNC">           1 :                 return nil</span></span>
-<span id="L337"><span class="lineNum">     337</span>              :         }); err != nil {</span>
-<span id="L338"><span class="lineNum">     338</span> <span class="tlaUNC">           0 :                 return err</span></span>
-<span id="L339"><span class="lineNum">     339</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L340"><span class="lineNum">     340</span>              : </span>
-<span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">           1 :         if generated {</span></span>
-<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">           1 :                 return lifecycle.MovePlayerToPosition(world, landing)</span></span>
-<span id="L343"><span class="lineNum">     343</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L344"><span class="lineNum">     344</span>              :         // 再訪。遺跡の上り階段(入口)へ戻す。訪問済みなら必ず存在するはず。</span>
-<span id="L345"><span class="lineNum">     345</span>              :         // 無ければプレイヤーが元座標に取り残されるので silent にせず error にする</span>
-<span id="L346"><span class="lineNum">     346</span> <span class="tlaGNC">           1 :         pos, ok := findPortalPosition(world, gc.InteractionPortalPrev)</span></span>
-<span id="L347"><span class="lineNum">     347</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
-<span id="L348"><span class="lineNum">     348</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;no up stairs found in revisited ruins: %s&quot;, defName)</span></span>
-<span id="L349"><span class="lineNum">     349</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">           1 :         return lifecycle.MovePlayerToPosition(world, pos)</span></span>
-<span id="L351"><span class="lineNum">     351</span>              : }</span>
-<span id="L352"><span class="lineNum">     352</span>              : </span>
-<span id="L353"><span class="lineNum">     353</span>              : // demolish は遺跡 defName の全ての階を消し、遺跡の入口の戻り先を返す。入口の戻り先は1階の上り階段の結線で、</span>
-<span id="L354"><span class="lineNum">     354</span>              : // 無ければ偽を返す。ほかのステージに残る、この遺跡を指す結線は、入口の戻り先へ付け替え、無ければ外す</span>
-<span id="L355"><span class="lineNum">     355</span>              : func demolish(world w.World, defName string) (gc.PortalConnection, bool) {</span>
-<span id="L356"><span class="lineNum">     356</span>              :         // 1階は退避中のことがあるので、稼働中だけを見る findPortal でなく束縛から探す。結線を持つのは上り階段だけ</span>
-<span id="L357"><span class="lineNum">     357</span> <span class="tlaGNC">           1 :         var back gc.PortalConnection</span></span>
-<span id="L358"><span class="lineNum">     358</span> <span class="tlaGNC">           1 :         found := false</span></span>
-<span id="L359"><span class="lineNum">     359</span> <span class="tlaGNC">           1 :         for _, e := range stage.BoundEntities(world, gc.NewDungeonStage(defName, 1)) {</span></span>
-<span id="L360"><span class="lineNum">     360</span> <span class="tlaGNC">           1 :                 if world.Components.PortalConnection.Has(e) {</span></span>
-<span id="L361"><span class="lineNum">     361</span> <span class="tlaGNC">           1 :                         back = *world.Components.PortalConnection.Get(e)</span></span>
-<span id="L362"><span class="lineNum">     362</span> <span class="tlaGNC">           1 :                         found = true</span></span>
-<span id="L363"><span class="lineNum">     363</span> <span class="tlaGNC">           1 :                         break</span></span>
-<span id="L364"><span class="lineNum">     364</span>              :                 }</span>
-<span id="L365"><span class="lineNum">     365</span>              :         }</span>
-<span id="L366"><span class="lineNum">     366</span>              : </span>
-<span id="L367"><span class="lineNum">     367</span> <span class="tlaGNC">           1 :         lifecycle.Destroy(world, stage.BoundEntitiesNamed(world, defName))</span></span>
-<span id="L368"><span class="lineNum">     368</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L369"><span class="lineNum">     369</span> <span class="tlaGNC">           1 :         var linked []ecs.Entity</span></span>
-<span id="L370"><span class="lineNum">     370</span> <span class="tlaGNC">           1 :         q := ecs.NewFilter1[gc.PortalConnection](world.ECS).Query()</span></span>
-<span id="L371"><span class="lineNum">     371</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
-<span id="L372"><span class="lineNum">     372</span> <span class="tlaGNC">           1 :                 if world.Components.PortalConnection.Get(q.Entity()).Stage.Name == defName {</span></span>
-<span id="L373"><span class="lineNum">     373</span> <span class="tlaGNC">           1 :                         linked = append(linked, q.Entity())</span></span>
-<span id="L374"><span class="lineNum">     374</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L375"><span class="lineNum">     375</span>              :         }</span>
-<span id="L376"><span class="lineNum">     376</span> <span class="tlaGNC">           1 :         for _, e := range linked {</span></span>
-<span id="L377"><span class="lineNum">     377</span> <span class="tlaGNC">           1 :                 if found {</span></span>
-<span id="L378"><span class="lineNum">     378</span> <span class="tlaGNC">           1 :                         *world.Components.PortalConnection.Get(e) = back</span></span>
-<span id="L379"><span class="lineNum">     379</span> <span class="tlaGNC">           1 :                 } else {</span></span>
-<span id="L380"><span class="lineNum">     380</span> <span class="tlaGNC">           1 :                         world.Components.PortalConnection.Remove(e)</span></span>
-<span id="L381"><span class="lineNum">     381</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L382"><span class="lineNum">     382</span>              :         }</span>
-<span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">           1 :         return back, found</span></span>
-<span id="L384"><span class="lineNum">     384</span>              : }</span>
-<span id="L385"><span class="lineNum">     385</span>              : </span>
-<span id="L386"><span class="lineNum">     386</span>              : // Rebuild は遺跡 defName の階を全て消し、1階を planner で作り直して入る。</span>
-<span id="L387"><span class="lineNum">     387</span>              : //</span>
-<span id="L388"><span class="lineNum">     388</span>              : // 共存方式では StageKey が永続し、再訪時 SwapTo は再生成せず既存ステージを resume する。プランナーを変えて</span>
-<span id="L389"><span class="lineNum">     389</span>              : // 見た目を試す用途では、それだと最初に作った階が resume され続けて変わらないので、全ての階を消す。</span>
-<span id="L390"><span class="lineNum">     390</span>              : // 遺跡の中から作り直すと、出口は元の入口の戻り先を引き継ぎ、危険度を保つ。外から作り直すと、ふつうの進入と同じく、</span>
-<span id="L391"><span class="lineNum">     391</span>              : // 出口は今いる場所を指し、危険度を引き直す</span>
-<span id="L392"><span class="lineNum">     392</span>              : func Rebuild(world w.World, defName string, planner mapplanner.PlannerType) error {</span>
-<span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">           1 :         from := query.GetDungeon(world).CurrentStage</span></span>
-<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">           1 :         if from.Name != defName {</span></span>
-<span id="L395"><span class="lineNum">     395</span> <span class="tlaGNC">           1 :                 demolish(world, defName)</span></span>
-<span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">           1 :                 return enterWith(world, defName, planner)</span></span>
-<span id="L397"><span class="lineNum">     397</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L398"><span class="lineNum">     398</span>              : </span>
-<span id="L399"><span class="lineNum">     399</span> <span class="tlaGNC">           1 :         def, err := GetDungeonDefinition(world.Resources.RawMaster, defName)</span></span>
-<span id="L400"><span class="lineNum">     400</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L401"><span class="lineNum">     401</span> <span class="tlaUNC">           0 :                 return err</span></span>
-<span id="L402"><span class="lineNum">     402</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L403"><span class="lineNum">     403</span>              :         // 今いる階に置いた物を束縛し、階と一緒に消して新しい1階へ持ち込まない</span>
-<span id="L404"><span class="lineNum">     404</span> <span class="tlaGNC">           1 :         stage.Bind(world, from)</span></span>
-<span id="L405"><span class="lineNum">     405</span> <span class="tlaGNC">           1 :         back, hasBack := demolish(world, defName)</span></span>
-<span id="L406"><span class="lineNum">     406</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L407"><span class="lineNum">     407</span>              :         // 生成は今いる階が1階のキーで、その StageField が消えた状態で走らせる</span>
-<span id="L408"><span class="lineNum">     408</span> <span class="tlaGNC">           1 :         target := gc.NewDungeonStage(defName, 1)</span></span>
-<span id="L409"><span class="lineNum">     409</span> <span class="tlaGNC">           1 :         query.GetDungeon(world).CurrentStage = target</span></span>
-<span id="L410"><span class="lineNum">     410</span> <span class="tlaGNC">           1 :         v := newVisit(planner, query.GetDungeonVisit(world).Danger)</span></span>
-<span id="L411"><span class="lineNum">     411</span> <span class="tlaGNC">           1 :         landing, upStair, err := spawnFloor(world, def, target, v)</span></span>
-<span id="L412"><span class="lineNum">     412</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L413"><span class="lineNum">     413</span> <span class="tlaUNC">           0 :                 return err</span></span>
-<span id="L414"><span class="lineNum">     414</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L415"><span class="lineNum">     415</span> <span class="tlaGNC">           1 :         if hasBack {</span></span>
-<span id="L416"><span class="lineNum">     416</span> <span class="tlaGNC">           1 :                 if cerr := setPortalConnection(world, upStair, back.Stage, back.Coord); cerr != nil {</span></span>
-<span id="L417"><span class="lineNum">     417</span> <span class="tlaUNC">           0 :                         return cerr</span></span>
-<span id="L418"><span class="lineNum">     418</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L419"><span class="lineNum">     419</span>              :         }</span>
-<span id="L420"><span class="lineNum">     420</span> <span class="tlaGNC">           1 :         *query.GetDungeonVisit(world) = v</span></span>
-<span id="L421"><span class="lineNum">     421</span> <span class="tlaGNC">           1 :         query.InvalidateSpatialIndex(world)</span></span>
-<span id="L422"><span class="lineNum">     422</span> <span class="tlaGNC">           1 :         return lifecycle.MovePlayerToPosition(world, landing)</span></span>
-<span id="L423"><span class="lineNum">     423</span>              : }</span>
+<span id="L282"><span class="lineNum">     282</span>              : // enterWith はプランナーを固定して遺跡へ入る。planner が Random か未設定なら遺跡定義のプールから選ぶ。</span>
+<span id="L283"><span class="lineNum">     283</span>              : // 共存機構の往復は Enter と同じ。同じ遺跡の深い階から入り直すときは、危険度は保ち、プランナーは planner に従う</span>
+<span id="L284"><span class="lineNum">     284</span>              : func enterWith(world w.World, defName string, planner mapplanner.PlannerType) error {</span>
+<span id="L285"><span class="lineNum">     285</span> <span class="tlaGNC">           1 :         fromStage := query.GetDungeon(world).CurrentStage</span></span>
+<span id="L286"><span class="lineNum">     286</span> <span class="tlaGNC">           1 :         target := gc.NewDungeonStage(defName, 1)</span></span>
+<span id="L287"><span class="lineNum">     287</span> <span class="tlaGNC">           1 :         // 既にその遺跡1階にいるなら自己スワップになるので何もしない。デバッグ進入で</span></span>
+<span id="L288"><span class="lineNum">     288</span>              :         // 今いる遺跡を選んだ場合など。SwapTo は自己スワップを前提としない</span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">           1 :         if fromStage == target {</span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :                 return nil</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L292"><span class="lineNum">     292</span>              : </span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :         player, err := query.GetPlayerEntity(world)</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaUNC">           0 :                 return err</span></span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L297"><span class="lineNum">     297</span>              :         // 入口のオーバーワールド座標。swapTo 前に値でコピーする</span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaGNC">           1 :         fromPos := world.Components.GridElement.Get(player).Coord</span></span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L300"><span class="lineNum">     300</span>              :         // 危険度は遺跡の外から入るたびに、入口の北進度と日数の高い方で引き直し、遺跡の全階で使う。swapTo 前の入口座標</span>
+<span id="L301"><span class="lineNum">     301</span>              :         // fromPos から引く。同じ遺跡の深い階から入り直すときは、入口の座標が無いので引き直さない</span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 :         danger := query.GetDungeonVisit(world).Danger</span></span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :         if fromStage.Name != defName {</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :                 danger = query.DangerLevelAt(world)</span></span>
+<span id="L305"><span class="lineNum">     305</span> <span class="tlaGNC">           1 :                 if sb := query.GetSeamlessBand(world); sb != nil {</span></span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :                         danger = max(danger, query.DangerLevelForDepth(consts.NorthDepth(sb.SpawnChunkY(), sb.AbsChunkRow(fromPos.Y))))</span></span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L308"><span class="lineNum">     308</span>              :         }</span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaGNC">           1 :         v := newVisit(planner, danger)</span></span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">           1 :         *query.GetDungeonVisit(world) = v</span></span>
+<span id="L311"><span class="lineNum">     311</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaGNC">           1 :         var landing plane.Coord[consts.Tile]</span></span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">           1 :         var generated bool</span></span>
+<span id="L314"><span class="lineNum">     314</span> <span class="tlaGNC">           1 :         if err := stage.SwapTo(world, target, func(world w.World, key gc.StageKey) error {</span></span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">           1 :                 def, derr := GetDungeonDefinition(world.Resources.RawMaster, defName)</span></span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaGNC">           1 :                 if derr != nil {</span></span>
+<span id="L317"><span class="lineNum">     317</span> <span class="tlaUNC">           0 :                         return derr</span></span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L319"><span class="lineNum">     319</span> <span class="tlaGNC">           1 :                 start, upStair, serr := spawnFloor(world, def, key, v)</span></span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaGNC">           1 :                 if serr != nil {</span></span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaUNC">           0 :                         return serr</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L323"><span class="lineNum">     323</span>              :                 // 遺跡の上り階段(=出口)に、入ってきたオーバーワールドの入口座標を結線する。</span>
+<span id="L324"><span class="lineNum">     324</span>              :                 // これで exit は入った入口へ正確に戻れる。入口が複数でも曖昧にならない</span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 :                 if cerr := setPortalConnection(world, upStair, fromStage, fromPos); cerr != nil {</span></span>
+<span id="L326"><span class="lineNum">     326</span> <span class="tlaUNC">           0 :                         return cerr</span></span>
+<span id="L327"><span class="lineNum">     327</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">           1 :                 landing = start</span></span>
+<span id="L329"><span class="lineNum">     329</span> <span class="tlaGNC">           1 :                 generated = true</span></span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaGNC">           1 :                 return nil</span></span>
+<span id="L331"><span class="lineNum">     331</span>              :         }); err != nil {</span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaUNC">           0 :                 return err</span></span>
+<span id="L333"><span class="lineNum">     333</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L334"><span class="lineNum">     334</span>              : </span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaGNC">           1 :         if generated {</span></span>
+<span id="L336"><span class="lineNum">     336</span> <span class="tlaGNC">           1 :                 return lifecycle.MovePlayerToPosition(world, landing)</span></span>
+<span id="L337"><span class="lineNum">     337</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L338"><span class="lineNum">     338</span>              :         // 再訪。遺跡の上り階段(入口)へ戻す。訪問済みなら必ず存在するはず。</span>
+<span id="L339"><span class="lineNum">     339</span>              :         // 無ければプレイヤーが元座標に取り残されるので silent にせず error にする</span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">           1 :         pos, ok := findPortalPosition(world, gc.InteractionPortalPrev)</span></span>
+<span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;no up stairs found in revisited ruins: %s&quot;, defName)</span></span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L344"><span class="lineNum">     344</span> <span class="tlaGNC">           1 :         return lifecycle.MovePlayerToPosition(world, pos)</span></span>
+<span id="L345"><span class="lineNum">     345</span>              : }</span>
+<span id="L346"><span class="lineNum">     346</span>              : </span>
+<span id="L347"><span class="lineNum">     347</span>              : // demolish は遺跡 defName の全ての階を消し、遺跡の入口の戻り先を返す。入口の戻り先は1階の上り階段の結線で、</span>
+<span id="L348"><span class="lineNum">     348</span>              : // 無ければ偽を返す。ほかのステージに残る、この遺跡を指す結線は、入口の戻り先へ付け替え、無ければ外す</span>
+<span id="L349"><span class="lineNum">     349</span>              : func demolish(world w.World, defName string) (gc.PortalConnection, bool) {</span>
+<span id="L350"><span class="lineNum">     350</span>              :         // 1階は退避中のことがあるので、稼働中だけを見る findPortal でなく束縛から探す。結線を持つのは上り階段だけ</span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">           1 :         var back gc.PortalConnection</span></span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">           1 :         found := false</span></span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaGNC">           1 :         for _, e := range stage.BoundEntities(world, gc.NewDungeonStage(defName, 1)) {</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaGNC">           1 :                 if world.Components.PortalConnection.Has(e) {</span></span>
+<span id="L355"><span class="lineNum">     355</span> <span class="tlaGNC">           1 :                         back = *world.Components.PortalConnection.Get(e)</span></span>
+<span id="L356"><span class="lineNum">     356</span> <span class="tlaGNC">           1 :                         found = true</span></span>
+<span id="L357"><span class="lineNum">     357</span> <span class="tlaGNC">           1 :                         break</span></span>
+<span id="L358"><span class="lineNum">     358</span>              :                 }</span>
+<span id="L359"><span class="lineNum">     359</span>              :         }</span>
+<span id="L360"><span class="lineNum">     360</span>              : </span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaGNC">           1 :         lifecycle.Destroy(world, stage.BoundEntitiesNamed(world, defName))</span></span>
+<span id="L362"><span class="lineNum">     362</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L363"><span class="lineNum">     363</span> <span class="tlaGNC">           1 :         var linked []ecs.Entity</span></span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaGNC">           1 :         q := ecs.NewFilter1[gc.PortalConnection](world.ECS).Query()</span></span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
+<span id="L366"><span class="lineNum">     366</span> <span class="tlaGNC">           1 :                 if world.Components.PortalConnection.Get(q.Entity()).Stage.Name == defName {</span></span>
+<span id="L367"><span class="lineNum">     367</span> <span class="tlaGNC">           1 :                         linked = append(linked, q.Entity())</span></span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L369"><span class="lineNum">     369</span>              :         }</span>
+<span id="L370"><span class="lineNum">     370</span> <span class="tlaGNC">           1 :         for _, e := range linked {</span></span>
+<span id="L371"><span class="lineNum">     371</span> <span class="tlaGNC">           1 :                 if found {</span></span>
+<span id="L372"><span class="lineNum">     372</span> <span class="tlaGNC">           1 :                         *world.Components.PortalConnection.Get(e) = back</span></span>
+<span id="L373"><span class="lineNum">     373</span> <span class="tlaGNC">           1 :                 } else {</span></span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaGNC">           1 :                         world.Components.PortalConnection.Remove(e)</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L376"><span class="lineNum">     376</span>              :         }</span>
+<span id="L377"><span class="lineNum">     377</span> <span class="tlaGNC">           1 :         return back, found</span></span>
+<span id="L378"><span class="lineNum">     378</span>              : }</span>
+<span id="L379"><span class="lineNum">     379</span>              : </span>
+<span id="L380"><span class="lineNum">     380</span>              : // Rebuild は遺跡 defName の階を全て消し、1階を planner で作り直して入る。</span>
+<span id="L381"><span class="lineNum">     381</span>              : //</span>
+<span id="L382"><span class="lineNum">     382</span>              : // 共存方式では StageKey が永続し、再訪時 SwapTo は再生成せず既存ステージを resume する。プランナーを変えて</span>
+<span id="L383"><span class="lineNum">     383</span>              : // 見た目を試す用途では、それだと最初に作った階が resume され続けて変わらないので、全ての階を消す。</span>
+<span id="L384"><span class="lineNum">     384</span>              : // 遺跡の中から作り直すと、出口は元の入口の戻り先を引き継ぎ、危険度を保つ。外から作り直すと、ふつうの進入と同じく、</span>
+<span id="L385"><span class="lineNum">     385</span>              : // 出口は今いる場所を指し、危険度を引き直す</span>
+<span id="L386"><span class="lineNum">     386</span>              : func Rebuild(world w.World, defName string, planner mapplanner.PlannerType) error {</span>
+<span id="L387"><span class="lineNum">     387</span> <span class="tlaGNC">           1 :         from := query.GetDungeon(world).CurrentStage</span></span>
+<span id="L388"><span class="lineNum">     388</span> <span class="tlaGNC">           1 :         if from.Name != defName {</span></span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">           1 :                 demolish(world, defName)</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaGNC">           1 :                 return enterWith(world, defName, planner)</span></span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L392"><span class="lineNum">     392</span>              : </span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">           1 :         def, err := GetDungeonDefinition(world.Resources.RawMaster, defName)</span></span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L395"><span class="lineNum">     395</span> <span class="tlaUNC">           0 :                 return err</span></span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L397"><span class="lineNum">     397</span>              :         // 今いる階に置いた物を束縛し、階と一緒に消して新しい1階へ持ち込まない</span>
+<span id="L398"><span class="lineNum">     398</span> <span class="tlaGNC">           1 :         stage.Bind(world, from)</span></span>
+<span id="L399"><span class="lineNum">     399</span> <span class="tlaGNC">           1 :         back, hasBack := demolish(world, defName)</span></span>
+<span id="L400"><span class="lineNum">     400</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L401"><span class="lineNum">     401</span>              :         // 生成は今いる階が1階のキーで、その StageField が消えた状態で走らせる</span>
+<span id="L402"><span class="lineNum">     402</span> <span class="tlaGNC">           1 :         target := gc.NewDungeonStage(defName, 1)</span></span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaGNC">           1 :         query.GetDungeon(world).CurrentStage = target</span></span>
+<span id="L404"><span class="lineNum">     404</span> <span class="tlaGNC">           1 :         v := newVisit(planner, query.GetDungeonVisit(world).Danger)</span></span>
+<span id="L405"><span class="lineNum">     405</span> <span class="tlaGNC">           1 :         landing, upStair, err := spawnFloor(world, def, target, v)</span></span>
+<span id="L406"><span class="lineNum">     406</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L407"><span class="lineNum">     407</span> <span class="tlaUNC">           0 :                 return err</span></span>
+<span id="L408"><span class="lineNum">     408</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaGNC">           1 :         if hasBack {</span></span>
+<span id="L410"><span class="lineNum">     410</span> <span class="tlaGNC">           1 :                 if cerr := setPortalConnection(world, upStair, back.Stage, back.Coord); cerr != nil {</span></span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaUNC">           0 :                         return cerr</span></span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L413"><span class="lineNum">     413</span>              :         }</span>
+<span id="L414"><span class="lineNum">     414</span> <span class="tlaGNC">           1 :         *query.GetDungeonVisit(world) = v</span></span>
+<span id="L415"><span class="lineNum">     415</span> <span class="tlaGNC">           1 :         query.InvalidateSpatialIndex(world)</span></span>
+<span id="L416"><span class="lineNum">     416</span> <span class="tlaGNC">           1 :         return lifecycle.MovePlayerToPosition(world, landing)</span></span>
+<span id="L417"><span class="lineNum">     417</span>              : }</span>
         </pre>
               </td>
             </tr>

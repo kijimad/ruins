@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
-            <td class="headerCovTableEntry">11</td>
-            <td class="headerCovTableEntry">11</td>
+            <td class="headerCovTableEntry">10</td>
+            <td class="headerCovTableEntry">10</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-19 06:37:57</td>
+            <td class="headerValue">2026-12-19 10:13:25</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -62,42 +62,53 @@
 <pre class="source">
 <span id="L1"><span class="lineNum">       1</span>              : package components</span>
 <span id="L2"><span class="lineNum">       2</span>              : </span>
-<span id="L3"><span class="lineNum">       3</span>              : // VisionState は視界計算の一時状態を保持するシングルトン。</span>
-<span id="L4"><span class="lineNum">       4</span>              : // 毎フレーム・視界更新のたびに再構築されるので serde 対象外にする。</span>
-<span id="L5"><span class="lineNum">       5</span>              : type VisionState struct {</span>
-<span id="L6"><span class="lineNum">       6</span>              :         // VisibleTiles は現在フレームで実際に見えているタイル。struct キーのため serde 不可</span>
-<span id="L7"><span class="lineNum">       7</span>              :         VisibleTiles map[GridElement]bool</span>
-<span id="L8"><span class="lineNum">       8</span>              :         // LightSourceCache は視界内タイルの光源情報。視界更新のたびに再構築される</span>
-<span id="L9"><span class="lineNum">       9</span>              :         LightSourceCache map[GridElement]LightInfo</span>
-<span id="L10"><span class="lineNum">      10</span>              :         // pendingUpdate は次フレームで視界を再計算するか。遮蔽が変わる操作も変わらない操作も</span>
-<span id="L11"><span class="lineNum">      11</span>              :         // 一律に再計算を要求する。更新の強さを段階に分けず常に作り直すことで、更新種別の取り違えで</span>
-<span id="L12"><span class="lineNum">      12</span>              :         // 古い遮蔽が残り幽霊影が出る不具合を構造的に無くす。RequestUpdate で上げ ConsumePendingUpdate</span>
-<span id="L13"><span class="lineNum">      13</span>              :         // で下げる状態機械にして、生の代入で不変条件を破れないよう private にする。</span>
-<span id="L14"><span class="lineNum">      14</span>              :         pendingUpdate bool</span>
-<span id="L15"><span class="lineNum">      15</span>              : }</span>
-<span id="L16"><span class="lineNum">      16</span>              : </span>
-<span id="L17"><span class="lineNum">      17</span>              : // RequestUpdate は次フレームの視界再計算を要求する。</span>
-<span id="L18"><span class="lineNum">      18</span>              : func (vs *VisionState) RequestUpdate() {</span>
-<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 :         vs.pendingUpdate = true</span></span>
-<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L21"><span class="lineNum">      21</span>              : </span>
-<span id="L22"><span class="lineNum">      22</span>              : // ConsumePendingUpdate は要求された視界更新を消費する。要求が立っていれば true を返して下げ、</span>
-<span id="L23"><span class="lineNum">      23</span>              : // 無ければ false を返す。視界を再計算するかの判定に使う。</span>
-<span id="L24"><span class="lineNum">      24</span>              : func (vs *VisionState) ConsumePendingUpdate() bool {</span>
-<span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 :         if !vs.pendingUpdate {</span></span>
-<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :                 return false</span></span>
-<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :         vs.pendingUpdate = false</span></span>
-<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         return true</span></span>
-<span id="L30"><span class="lineNum">      30</span>              : }</span>
-<span id="L31"><span class="lineNum">      31</span>              : </span>
-<span id="L32"><span class="lineNum">      32</span>              : // NewVisionState は初期化された VisionState を返す</span>
-<span id="L33"><span class="lineNum">      33</span>              : func NewVisionState() *VisionState {</span>
-<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         return &amp;VisionState{</span></span>
-<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :                 VisibleTiles:     make(map[GridElement]bool),</span></span>
-<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :                 LightSourceCache: make(map[GridElement]LightInfo),</span></span>
+<span id="L3"><span class="lineNum">       3</span>              : import &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
+<span id="L4"><span class="lineNum">       4</span>              : </span>
+<span id="L5"><span class="lineNum">       5</span>              : // VisionState は視界計算の一時状態を保持するシングルトン。</span>
+<span id="L6"><span class="lineNum">       6</span>              : // 毎フレーム・視界更新のたびに再構築されるので serde 対象外にする。</span>
+<span id="L7"><span class="lineNum">       7</span>              : type VisionState struct {</span>
+<span id="L8"><span class="lineNum">       8</span>              :         // VisibleTiles は現在フレームで実際に見えているタイル。struct キーのため serde 不可</span>
+<span id="L9"><span class="lineNum">       9</span>              :         VisibleTiles map[GridElement]bool</span>
+<span id="L10"><span class="lineNum">      10</span>              :         // LightSourceCache は視界内タイルの光源情報。視界更新のたびに再構築される</span>
+<span id="L11"><span class="lineNum">      11</span>              :         LightSourceCache map[GridElement]LightInfo</span>
+<span id="L12"><span class="lineNum">      12</span>              :         // inputs は前に視界を計算したときの入力</span>
+<span id="L13"><span class="lineNum">      13</span>              :         inputs VisionInputs</span>
+<span id="L14"><span class="lineNum">      14</span>              :         // computed は一度でも視界を計算したか。ロードと新しいゲームでは VisionState ごと作り直すので、最初のフレームで必ず計算する</span>
+<span id="L15"><span class="lineNum">      15</span>              :         computed bool</span>
+<span id="L16"><span class="lineNum">      16</span>              : }</span>
+<span id="L17"><span class="lineNum">      17</span>              : </span>
+<span id="L18"><span class="lineNum">      18</span>              : // VisionInputs は視界を決める入力。前に計算したときと同じなら計算し直さない。</span>
+<span id="L19"><span class="lineNum">      19</span>              : // タイルの見通しは含めない。タイルが変わるときは Stage か Player か Turn が同時に変わる</span>
+<span id="L20"><span class="lineNum">      20</span>              : type VisionInputs struct {</span>
+<span id="L21"><span class="lineNum">      21</span>              :         Stage        StageKey</span>
+<span id="L22"><span class="lineNum">      22</span>              :         Player       GridElement</span>
+<span id="L23"><span class="lineNum">      23</span>              :         Turn         consts.Turn</span>
+<span id="L24"><span class="lineNum">      24</span>              :         Ambient      float64</span>
+<span id="L25"><span class="lineNum">      25</span>              :         AmbientColor [3]float64</span>
+<span id="L26"><span class="lineNum">      26</span>              :         Radius       consts.Tile</span>
+<span id="L27"><span class="lineNum">      27</span>              :         // Lights は点いた灯りの位置と光を畳んだ値</span>
+<span id="L28"><span class="lineNum">      28</span>              :         Lights uint64</span>
+<span id="L29"><span class="lineNum">      29</span>              :         // Opaque はタイル以外の見通せない物の位置を畳んだ値</span>
+<span id="L30"><span class="lineNum">      30</span>              :         Opaque uint64</span>
+<span id="L31"><span class="lineNum">      31</span>              : }</span>
+<span id="L32"><span class="lineNum">      32</span>              : </span>
+<span id="L33"><span class="lineNum">      33</span>              : // ChangeInputs は入力を in に置き換え、前に計算したときから変わったかを返す。変わったときだけ視界を計算し直す</span>
+<span id="L34"><span class="lineNum">      34</span>              : func (vs *VisionState) ChangeInputs(in VisionInputs) bool {</span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         if vs.computed &amp;&amp; vs.inputs == in {</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :                 return false</span></span>
 <span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L38"><span class="lineNum">      38</span>              : }</span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         vs.inputs = in</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         vs.computed = true</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         return true</span></span>
+<span id="L41"><span class="lineNum">      41</span>              : }</span>
+<span id="L42"><span class="lineNum">      42</span>              : </span>
+<span id="L43"><span class="lineNum">      43</span>              : // NewVisionState は初期化された VisionState を返す</span>
+<span id="L44"><span class="lineNum">      44</span>              : func NewVisionState() *VisionState {</span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         return &amp;VisionState{</span></span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :                 VisibleTiles:     make(map[GridElement]bool),</span></span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :                 LightSourceCache: make(map[GridElement]LightInfo),</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L49"><span class="lineNum">      49</span>              : }</span>
         </pre>
               </td>
             </tr>

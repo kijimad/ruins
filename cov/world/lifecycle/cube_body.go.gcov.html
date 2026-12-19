@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">81.5&nbsp;%</td>
-            <td class="headerCovTableEntry">65</td>
-            <td class="headerCovTableEntry">53</td>
+            <td class="headerCovTableEntryMed">81.2&nbsp;%</td>
+            <td class="headerCovTableEntry">64</td>
+            <td class="headerCovTableEntry">52</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-19 06:37:57</td>
+            <td class="headerValue">2026-12-19 10:13:25</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -106,7 +106,7 @@
 <span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         entitySpec.EnergyStore = &amp;gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: gc.EnergyAmount(consts.CubeFuelCapacityBase)}</span></span>
 <span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         entitySpec.LocationOnField = &amp;gc.LocationOnField{}</span></span>
 <span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :         entitySpec.StageBound = &amp;gc.StageBound{Key: gc.NewOverworldStage()}</span></span>
-<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         entitySpec.WeightCapacity = &amp;gc.WeightCapacity{Max: consts.Milligram(consts.CubeWeightCapacityKg * consts.MilligramPerKg)}</span></span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         entitySpec.StorageCapacity = &amp;gc.StorageCapacity{Max: consts.Milligram(consts.CubeWeightCapacityKg * consts.MilligramPerKg)}</span></span>
 <span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         // 操縦盤を最初に作る。途中で失敗しても、操縦盤の無い枠だけが残ることはない</span></span>
 <span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         if _, err := spawnFacility(world, cubeControlsItem, seat); err != nil {</span></span>
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaUNC">           0 :                 return gc.InvalidEntity, err</span></span>
@@ -179,10 +179,9 @@
 <span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">           1 :         for _, f := range facilities {</span></span>
 <span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">           1 :                 fg := world.Components.GridElement.Get(f)</span></span>
 <span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :                 fg.Coord = query.RotateAround(fg.Coord, pivot, from, to)</span></span>
-<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :                 requestVisionIfLit(world, f)</span></span>
-<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 :         world.Components.Cube.Get(cube).Facing = to</span></span>
-<span id="L123"><span class="lineNum">     123</span>              : }</span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :         world.Components.Cube.Get(cube).Facing = to</span></span>
+<span id="L122"><span class="lineNum">     122</span>              : }</span>
         </pre>
               </td>
             </tr>

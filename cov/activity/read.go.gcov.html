@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-19 06:37:57</td>
+            <td class="headerValue">2026-12-19 10:13:25</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -309,10 +309,10 @@
 <span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">           1 :         if book.Skill == nil {</span></span>
 <span id="L248"><span class="lineNum">     248</span> <span class="tlaUNC">           0 :                 return 0</span></span>
 <span id="L249"><span class="lineNum">     249</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">           1 :         if !world.Components.Abilities.Has(actor) {</span></span>
-<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 :                 return 0</span></span>
-<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :         abils := world.Components.Abilities.Get(actor)</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">           1 :         abils, ok := query.AbilitiesOf(world, actor)</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">           1 :                 return 0</span></span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :         ablID := world.Resources.SkillDefs.Ability(book.Skill.TargetSkill)</span></span>
 <span id="L255"><span class="lineNum">     255</span> <span class="tlaGNC">           1 :         return abils.ValueOf(ablID)</span></span>
 <span id="L256"><span class="lineNum">     256</span>              : }</span>

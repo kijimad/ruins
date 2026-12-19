@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-19 06:37:57</td>
+            <td class="headerValue">2026-12-19 10:13:25</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -99,7 +99,7 @@
 <span id="L37"><span class="lineNum">      37</span>              : func SkillDamagePercent(defs gc.SkillDefs, skillLevel int) consts.Percent {</span>
 <span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         skills := gc.NewSkills()</span></span>
 <span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         skills.Get(&quot;fist&quot;).Value = skillLevel</span></span>
-<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         return defs.ProficiencyValue(skills, &amp;gc.Abilities{}, gc.HealthyBodyFuncs(), rawschema.ProficiencyIdFistDamage)</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         return defs.ProficiencyValue(skills, &amp;gc.AbilityTotals{}, gc.HealthyBodyFuncs(), rawschema.ProficiencyIdFistDamage)</span></span>
 <span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L42"><span class="lineNum">      42</span>              : </span>
 <span id="L43"><span class="lineNum">      43</span>              : // SkillDamageMultiplier は SkillDamagePercent を等倍1.0基準の float で見た値。表示や概算に使う。</span>
