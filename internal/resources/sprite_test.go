@@ -255,6 +255,27 @@ func TestSilhouetteOf_透明でない画素を不透明な白にする(t *testin
 	assert.Equal(t, []uint8{255, 255, 255, 255, 0, 0, 0, 0, 255, 255, 255, 255}, got.Pix)
 }
 
+func TestSilhouetteOf_NRGBAでない画像も同じ形にする(t *testing.T) {
+	t.Parallel()
+	src := image.NewRGBA(image.Rect(4, 2, 7, 3))
+	src.SetRGBA(5, 2, color.RGBA{R: 10, G: 20, B: 30, A: 255})
+
+	got := silhouetteOf(src)
+	assert.Equal(t, []uint8{0, 0, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0}, got.Pix)
+}
+
+func TestSpriteStoreSilhouette_同じシートは作り直さずシートを差し替えると作り直す(t *testing.T) {
+	t.Parallel()
+	sheets := map[string]components.SpriteSheet{"field": {Name: "field", Texture: components.Texture{Source: image.NewNRGBA(image.Rect(0, 0, 2, 2))}}}
+	s := NewSpriteStore()
+	s.SetSheets(sheets)
+	first := s.Silhouette("field")
+	again := s.Silhouette("field")
+	s.SetSheets(sheets)
+	rebuilt := s.Silhouette("field")
+	assert.Equal(t, [2]bool{true, false}, [2]bool{first == again, first == rebuilt})
+}
+
 func TestSpriteStoreSilhouette_CPU側の画像が無いシートはnil(t *testing.T) {
 	t.Parallel()
 	s := NewSpriteStore()

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"image/color"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"golang.org/x/image/draw"
@@ -103,13 +104,22 @@ func (s *SpriteStore) Silhouette(sheet string) *ebiten.Image {
 
 // silhouetteOf は src の透明でない画素を不透明な白にし、残りを透明にした画像を返す。左上を原点に置き直す。
 // 半透明の画素も不透明にするので、端をぼかした絵では外枠が太る。ドット絵だけを前提にする
+// 画素ごとに interface を通して色を読むと確保が画素の数だけ出るので、NRGBA にそろえてから並びの透明度を直に読む
 func silhouetteOf(src image.Image) *image.NRGBA {
 	b := src.Bounds()
+	n, ok := src.(*image.NRGBA)
+	if !ok {
+		n = image.NewNRGBA(b)
+		draw.Draw(n, b, src, b.Min, draw.Src)
+	}
+	// 不透明な色は乗算済みでもそうでなくても成分が同じなので、そのまま写せる
+	white := color.NRGBA(colors.White)
 	out := image.NewNRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
 	for y := range b.Dy() {
+		row := n.Pix[n.PixOffset(b.Min.X, b.Min.Y+y):]
 		for x := range b.Dx() {
-			if _, _, _, a := src.At(b.Min.X+x, b.Min.Y+y).RGBA(); a > 0 {
-				out.Set(x, y, colors.White)
+			if row[x*4+3] > 0 {
+				out.SetNRGBA(x, y, white)
 			}
 		}
 	}
