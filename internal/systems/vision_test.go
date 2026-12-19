@@ -13,6 +13,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/kijimaD/ruins/internal/world/stage"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -558,4 +559,41 @@ func TestCollectLitLights_持ち主の灯りと持った灯りは明るい方の
 
 	world.Components.LightSource.Get(owner).Radius = 20
 	assert.Equal(t, []litLight{{pos: pos, light: gc.LightSource{Radius: 20, Color: own.Color, Enabled: true}}}, collectLitLights(world), "自分の灯りの方が明るければ残す")
+}
+
+func TestCollectLitLights_位置を持たない持ち主の灯りは照らさない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	owner := world.ECS.NewEntity()
+	torch, err := lifecycle.SpawnItemInBackpack(world, "torch", 1, owner)
+	require.NoError(t, err)
+	lifecycle.SwitchOnStartingLight(world, torch)
+	placed := world.ECS.NewEntity()
+	world.Components.GridElement.Add(placed, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}})
+	lamp := gc.LightSource{Radius: 3, Enabled: true}
+	world.Components.LightSource.Add(placed, &lamp)
+
+	assert.Equal(t, []litLight{{pos: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}}, light: lamp}}, collectLitLights(world))
+}
+
+func TestCollectLitLights_拾った灯りは拾ったステージを離れても持ち主の位置で照らす(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	first, second := gc.NewDungeonStage("テスト遺跡", 1), gc.NewDungeonStage("テスト遺跡", 2)
+	query.GetDungeon(world).CurrentStage = first
+	player := world.ECS.NewEntity()
+	world.Components.Player.Add(player, &gc.Player{})
+	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}})
+	torch, err := lifecycle.SpawnFieldItem(world, "torch", 3, 3, 1)
+	require.NoError(t, err)
+	lifecycle.SwitchOnStartingLight(world, torch)
+	lamp := world.ECS.NewEntity()
+	world.Components.GridElement.Add(lamp, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}})
+	world.Components.LightSource.Add(lamp, &gc.LightSource{Radius: 3, Enabled: true})
+	stage.Bind(world, first)
+	require.NoError(t, lifecycle.MoveToBackpack(world, torch, player))
+
+	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
+
+	assert.Equal(t, []litLight{{pos: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}}, light: *world.Components.LightSource.Get(torch)}}, collectLitLights(world), "置いた灯りは退避し、持った松明は持ち主と一緒に来る")
 }

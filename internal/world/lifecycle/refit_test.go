@@ -9,7 +9,9 @@ import (
 	"github.com/kijimaD/ruins/internal/formula"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/kijimaD/ruins/internal/world/stage"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -137,4 +139,39 @@ func TestRefitOwner_能力値と燃料タンクを両方持つ実体はどちら
 
 	assert.Equal(t, gc.IntPool{Current: 115, Max: 115}, world.Components.TurnBased.Get(cube).AP)
 	assert.Equal(t, gc.EnergyAmount(consts.CubeFuelCapacityBase), world.Components.EnergyStore.Get(cube).Amount, "上限で切り詰める")
+}
+
+func TestRemoveItem_持ち主が先に消えた物も消せる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	owner := world.ECS.NewEntity()
+	world.Components.Abilities.Add(owner, &gc.Abilities{})
+	armor := world.ECS.NewEntity()
+	world.Components.Wearable.Add(armor, &gc.Wearable{EquipmentCategory: rawschema.EquipmentCategoryTORSO})
+	MoveToEquip(world, armor, owner, gc.SlotTorso)
+	world.ECS.RemoveEntity(owner)
+
+	RemoveItem(world, armor)
+
+	assert.Equal(t, []bool{false, false}, []bool{world.ECS.Alive(owner), world.ECS.Alive(armor)})
+}
+
+func TestAbilitiesOf_拾ったステージを離れても装備の補正を数える(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	first, second := gc.NewDungeonStage("テスト遺跡", 1), gc.NewDungeonStage("テスト遺跡", 2)
+	query.GetDungeon(world).CurrentStage = first
+	player := world.ECS.NewEntity()
+	world.Components.Abilities.Add(player, &gc.Abilities{Agility: gc.Ability{Base: 5}})
+	ring := world.ECS.NewEntity()
+	world.Components.GridElement.Add(ring, &gc.GridElement{})
+	world.Components.LocationOnField.Add(ring, &gc.LocationOnField{})
+	world.Components.Wearable.Add(ring, &gc.Wearable{EquipmentCategory: rawschema.EquipmentCategoryJEWELRY, EquipBonus: gc.EquipBonus{Agility: 10}})
+	stage.Bind(world, first)
+	MoveToEquip(world, ring, player, gc.SlotJewelry)
+
+	require.NoError(t, stage.SwapTo(world, second, func(w.World, gc.StageKey) error { return nil }))
+
+	abils, _ := query.AbilitiesOf(world, player)
+	assert.Equal(t, gc.AbilityValue{Base: 5, Modifier: 10}, abils.Agility)
 }

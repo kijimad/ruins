@@ -26,11 +26,11 @@ func proficiencyInputs(world w.World, entity ecs.Entity) (skills *gc.Skills, abi
 // 適用と表示の両方がこの1関数を読むので、両者は同じ値になる。
 // Skills が無ければ等倍を返し、呼び出し側の存在ガードは不要
 func ProficiencyValue(world w.World, entity ecs.Entity, key rawschema.ProficiencyId) consts.Percent {
-	skills, abils, bodyFuncs := proficiencyInputs(world, entity)
-	if skills == nil {
-		return consts.PercentBase
+	var abils *gc.AbilityTotals
+	if totals, ok := AbilitiesOf(world, entity); ok {
+		abils = &totals
 	}
-	return world.Resources.SkillDefs.ProficiencyValue(skills, abils, bodyFuncs, key)
+	return proficiencyValueWith(world, entity, abils, key)
 }
 
 // proficiencyValueWith は導いた能力値 abils を使い、ProficiencyValue と同じ値を返す。abils は能力値を持たなければ nil

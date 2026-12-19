@@ -6,14 +6,15 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// AbilitiesOf は entity の能力値に、装備している物の補正を足して導く。現ステージの装備だけを数える。
-// Abilities を持たなければ ok は偽
+// AbilitiesOf は entity の能力値に、装備している物の補正を足して導く。Abilities を持たなければ ok は偽。
+// 退避中のステージに束縛された装備も数える。拾った物は拾ったステージの StageBound を持ったままなので、
+// 現ステージだけを数えると別のステージへ移ったとたんに補正が消える。持ち主で絞るので、ほかの体の装備は混ざらない
 func AbilitiesOf(world w.World, entity ecs.Entity) (gc.AbilityTotals, bool) {
 	if !world.Components.Abilities.Has(entity) {
 		return gc.AbilityTotals{}, false
 	}
 	var modifiers gc.AbilityTotals
-	q := ActiveFilter2[gc.LocationEquipped, gc.Wearable](world).Query()
+	q := ecs.NewFilter2[gc.LocationEquipped, gc.Wearable](world.ECS).Query()
 	for q.Next() {
 		equipped, wearable := q.Get()
 		if equipped.Owner == entity {
@@ -23,11 +24,11 @@ func AbilitiesOf(world w.World, entity ecs.Entity) (gc.AbilityTotals, bool) {
 	return abilitiesWith(world, entity, modifiers)
 }
 
-// equipModifiersByOwner は現ステージの装備の補正を持ち主ごとに1回の走査で集める。
+// equipModifiersByOwner は AbilitiesOf と同じ装備の補正を、持ち主ごとに1回の走査で集める。
 // 多くの体の能力値を続けて導くときに使い、体ごとに装備を走査し直さない
 func equipModifiersByOwner(world w.World) map[ecs.Entity]gc.AbilityTotals {
 	byOwner := map[ecs.Entity]gc.AbilityTotals{}
-	q := ActiveFilter2[gc.LocationEquipped, gc.Wearable](world).Query()
+	q := ecs.NewFilter2[gc.LocationEquipped, gc.Wearable](world.ECS).Query()
 	for q.Next() {
 		equipped, wearable := q.Get()
 		modifiers := byOwner[equipped.Owner]

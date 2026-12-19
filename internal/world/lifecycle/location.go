@@ -253,6 +253,10 @@ func RemoveItem(world w.World, item ecs.Entity) {
 // 古い位置を外したあとと、新しい位置を付けたあとに呼ぶ。
 // 始めるときに職業で能力値を書き換えたあとは FullRecover が上限を作り直す
 func refitOwner(world w.World, owner ecs.Entity) {
+	// 持ち主だけを消した物は死んだ持ち主を指したまま残りうる。Ark は死んだ実体の Has でパニックする
+	if !world.ECS.Alive(owner) {
+		return
+	}
 	refitPools(world, owner)
 	clampEnergyStore(world, owner)
 }
