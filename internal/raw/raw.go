@@ -528,6 +528,18 @@ func NewMemberSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	// 戦闘者共通の健康機構。不調が身体機能を下げ、命中や速度へ効く
 	entitySpec.Skills = gc.NewSkills()
 	entitySpec.HealthStatus = &gc.HealthStatus{}
+	for _, need := range PtrSlice(member.Needs) {
+		switch need {
+		case rawschema.MemberNeedHunger:
+			entitySpec.Hunger = gc.NewHunger()
+		case rawschema.MemberNeedFatigue:
+			entitySpec.Fatigue = gc.NewFatigue()
+		case rawschema.MemberNeedWetness:
+			entitySpec.Wetness = gc.NewWetness()
+		case rawschema.MemberNeedBodyTemp:
+			entitySpec.BodyTemp = &gc.BodyTemp{}
+		}
+	}
 	if member.Player != nil && *member.Player {
 		entitySpec.Player = &gc.Player{}
 	}
@@ -590,9 +602,6 @@ func NewPlayerSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	}
 	entitySpec.FactionAlly = &gc.FactionAlly{}
 	entitySpec.Player = &gc.Player{}
-	entitySpec.Hunger = gc.NewHunger()
-	entitySpec.Fatigue = gc.NewFatigue()
-	entitySpec.Wetness = gc.NewWetness()
 	entitySpec.SoloAI = nil
 	return entitySpec, nil
 }

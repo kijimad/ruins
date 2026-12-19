@@ -1874,6 +1874,9 @@ type Member struct {
 
 	Name EntityName `json:"name"`
 
+	// Needs 体が持つ欲求。持つ欲求だけが進み、体の訴えになる。生き物に書き、機械や霊には書かない
+	Needs *[]MemberNeed `json:"needs,omitempty"`
+
 	Player *IsPlayer `json:"player,omitempty"`
 
 	// RemainsId 死んだときに足元へ残す跡。省くと何も残さない
@@ -1896,6 +1899,38 @@ type Member struct {
 	Stock *[]ProfessionItem `json:"stock,omitempty"`
 
 	ViewDistance *ViewDistance `json:"viewDistance,omitempty"`
+}
+
+// MemberNeed member の体が持つ欲求
+type MemberNeed string
+
+// Defines values for MemberNeed.
+const (
+	MemberNeedBodyTemp MemberNeed = "body_temp"
+	MemberNeedFatigue  MemberNeed = "fatigue"
+	MemberNeedHunger   MemberNeed = "hunger"
+	MemberNeedWetness  MemberNeed = "wetness"
+)
+
+// Valid indicates whether the value is a known member of the MemberNeed enum.
+func (e MemberNeed) Valid() bool {
+	switch e {
+	case MemberNeedBodyTemp:
+		return true
+	case MemberNeedFatigue:
+		return true
+	case MemberNeedHunger:
+		return true
+	case MemberNeedWetness:
+		return true
+	default:
+		return false
+	}
+}
+
+// MemberNeedValues は MemberNeed の値を、スキーマに書いた順に返す。
+func MemberNeedValues() []MemberNeed {
+	return []MemberNeed{MemberNeedHunger, MemberNeedFatigue, MemberNeedWetness, MemberNeedBodyTemp}
 }
 
 // MessageKey メッセージリソースのキー

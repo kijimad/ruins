@@ -396,8 +396,8 @@ func newColdPlayer(t *testing.T) (w.World, ecs.Entity) {
 	query.GetDungeon(world).CurrentStage = gc.NewDungeonStage("dead_forest", 1)
 	e, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
+	world.Components.BodyTemp.Get(e).Offset = -3.0
 	hs := world.Components.HealthStatus.Get(e)
-	hs.BodyTempOffset = -3.0
 	hs.Parts[gc.BodyPartWholeBody].UpdateConditionTimer(gc.ConditionType("hypothermia"), 40)
 	return world, e
 }
@@ -417,10 +417,10 @@ func TestExtractGameInfo_異常な体温オフセットでも割合を0から1�
 	world, e := newColdPlayer(t)
 
 	// セーブの編集などでクランプ幅の外の値が入っても、ゲージ描画が枠外へ出ない
-	world.Components.HealthStatus.Get(e).BodyTempOffset = -100
+	world.Components.BodyTemp.Get(e).Offset = -100
 	assert.InDelta(t, 0.0, extractGameInfo(world, hud.DefaultMessageAreaConfig.Height()).BodyTempRatio, 1e-9)
 
-	world.Components.HealthStatus.Get(e).BodyTempOffset = 100
+	world.Components.BodyTemp.Get(e).Offset = 100
 	assert.InDelta(t, 1.0, extractGameInfo(world, hud.DefaultMessageAreaConfig.Height()).BodyTempRatio, 1e-9)
 }
 
@@ -491,6 +491,7 @@ func TestTemperatureArrow_吹きさらしの風で下を向く(t *testing.T) {
 			e := world.ECS.NewEntity()
 			world.Components.Player.Add(e, &gc.Player{})
 			world.Components.HealthStatus.Add(e, &gc.HealthStatus{})
+			world.Components.BodyTemp.Add(e, &gc.BodyTemp{})
 			world.Components.GridElement.Add(e, &gc.GridElement{})
 
 			assert.Equal(t, tt.want, temperatureArrow(world, e, 13, gc.TileEnvironment{Shelter: rawschema.Outdoor}))

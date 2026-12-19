@@ -36,9 +36,11 @@ func (sys *DebugInvincibleSystem) Update(world w.World) error {
 			hp := world.Components.HP.Get(p)
 			hp.Current = hp.Max
 		}
+		if world.Components.BodyTemp.Has(p) {
+			world.Components.BodyTemp.Get(p).Offset = 0
+		}
 		if world.Components.HealthStatus.Has(p) {
 			hs := world.Components.HealthStatus.Get(p)
-			hs.BodyTempOffset = 0
 			for i := range hs.Parts {
 				hs.Parts[i].Conditions = nil
 			}

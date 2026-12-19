@@ -93,6 +93,7 @@ var Registry = []Def{
 	{Field: "Dead"},           // 死亡状態であることを示す
 	{Field: "TurnBased"},      // アクションポイントを管理する
 	{Field: "HealthStatus"},   // 部位ごとの健康状態を保持する
+	{Field: "BodyTemp"},       // 体温を保つ体の、平熱からのずれを保持する
 	{Field: "Skills"},         // スキルセットを保持する
 
 	// event ================

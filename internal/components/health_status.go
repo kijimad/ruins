@@ -338,8 +338,12 @@ func (bph *BodyPartHealth) UpdateConditionTimer(condType ConditionType, delta fl
 // HealthStatus は部位ごとの健康状態を管理するコンポーネント
 type HealthStatus struct {
 	Parts [BodyPartCount]BodyPartHealth
-	// BodyTempOffset は平熱からの体温のずれ。摂氏。0 が平熱かつ上限で、寒さで負へ動く
-	BodyTempOffset float64
+}
+
+// BodyTemp は体温を保つ体が持つ、平熱からの体温のずれ。持つ者だけが環境で冷え、低体温になる
+type BodyTemp struct {
+	// Offset は平熱からのずれ。摂氏。0 が平熱かつ上限で、寒さで負へ動く
+	Offset float64
 }
 
 // bloodCriticalThreshold は血液量がこれを下回ると失血で HP が減り始める割合。

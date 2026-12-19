@@ -863,3 +863,25 @@ func TestLoadFromFile_存在しないパスはエラー(t *testing.T) {
 	_, err := LoadFromFile("metadata/entities/raw/存在しない.toml")
 	require.Error(t, err)
 }
+
+func TestNewMemberSpec_行の欲求だけを持たせる(t *testing.T) {
+	t.Parallel()
+
+	raws := rawschema.Raws{Members: &[]rawschema.Member{
+		{Id: "犬", Needs: &[]rawschema.MemberNeed{rawschema.MemberNeedHunger, rawschema.MemberNeedFatigue, rawschema.MemberNeedWetness, rawschema.MemberNeedBodyTemp}},
+		{Id: "氷の犬", Needs: &[]rawschema.MemberNeed{rawschema.MemberNeedHunger}},
+		{Id: "戦車"},
+	}}
+	has := func(id string) []bool {
+		t.Helper()
+		spec, err := NewMemberSpec(raws, id)
+		require.NoError(t, err)
+		return []bool{spec.Hunger != nil, spec.Fatigue != nil, spec.Wetness != nil, spec.BodyTemp != nil}
+	}
+
+	assert.Equal(t, [][]bool{
+		{true, true, true, true},
+		{true, false, false, false},
+		{false, false, false, false},
+	}, [][]bool{has("犬"), has("氷の犬"), has("戦車")})
+}

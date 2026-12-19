@@ -67,6 +67,16 @@ func TestRealData_壊せる置物の行は構造物を除いて跡を持つ(t *t
 		"壊れない階段や入口のほかは、壊したときに跡が出るよう remainsId を持つ")
 }
 
+func TestRealData_プレイヤーの行は全ての欲求を持つ(t *testing.T) {
+	t.Parallel()
+
+	master, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+	player, err := PlayerMember(master)
+	require.NoError(t, err)
+	assert.ElementsMatch(t, rawschema.MemberNeedValues(), PtrSlice(player.Needs))
+}
+
 func TestSchema_正常なアイテムは通る(t *testing.T) {
 	t.Parallel()
 

@@ -50,15 +50,15 @@ func (sys *TemperatureSystem) Update(world w.World) error {
 		return errors.New("dungeon resource is not set")
 	}
 
-	// 体温の生存機構はプレイヤーと味方だけに適用する。空腹・疲労と同じく敵には効かせない
-	healthQuery := query.ActiveFilter3[gc.HealthStatus, gc.GridElement, gc.FactionAlly](world).Query()
+	// 体温を保つ体を持つ者だけが冷える。機械や霊のように体温を持たない者は冷えない
+	healthQuery := query.ActiveFilter3[gc.HealthStatus, gc.BodyTemp, gc.GridElement](world).Query()
 	for healthQuery.Next() {
 		entity := healthQuery.Entity()
-		hs := world.Components.HealthStatus.Get(entity)
+		hs, bt, _ := healthQuery.Get()
 
 		// 体温を環境レートの1ターンぶん動かす。1分の量を1分のターン数 consts.Minute で割る
 		rate := bodyTempRate(world, entity) / float64(consts.Minute)
-		hs.BodyTempOffset = math.Max(bodyTempMin, math.Min(bodyTempMax, hs.BodyTempOffset+rate))
+		bt.Offset = math.Max(bodyTempMin, math.Min(bodyTempMax, bt.Offset+rate))
 
 		isPlayer := world.Components.Player.Has(entity)
 
@@ -66,7 +66,7 @@ func (sys *TemperatureSystem) Update(world w.World) error {
 		coldProgressPct := query.ProficiencyValue(world, entity, rawschema.ProficiencyIdColdProgress)
 
 		// 体温の帯判定から健康状態を更新
-		updateTemperatureConditions(world, hs, isPlayer, coldProgressPct)
+		updateTemperatureConditions(world, hs, bt.Offset, isPlayer, coldProgressPct)
 	}
 
 	return nil
@@ -75,7 +75,7 @@ func (sys *TemperatureSystem) Update(world w.World) error {
 // bodyTempRate は現在地の環境が1分に動かす体温の変化量を返す。温まる向きが正。
 // 立っている所の気温を求めて bodyTempRateAt に渡す
 func bodyTempRate(world w.World, entity ecs.Entity) float64 {
-	if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) {
+	if !world.Components.BodyTemp.Has(entity) || !world.Components.GridElement.Has(entity) {
 		return 0
 	}
 	grid := world.Components.GridElement.Get(entity)
@@ -89,12 +89,12 @@ func bodyTempRate(world w.World, entity ecs.Entity) float64 {
 // bodyTempRateAt は立っている所の環境 env と、そこから求めた気温 ambientTemp から、1分に動く体温の変化量を返す。温まる向きが正。
 // Update の適用と HUD のトレンド矢印が同じこの関数を読む。HUD は求めた気温を使い回してタイルの走査を減らす
 func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int, env gc.TileEnvironment) float64 {
-	if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) {
+	if !world.Components.BodyTemp.Has(entity) || !world.Components.GridElement.Has(entity) {
 		return 0
 	}
 	grid := world.Components.GridElement.Get(entity)
 	insulation := query.EffectiveInsulation(world, entity, env)
-	offset := world.Components.HealthStatus.Get(entity).BodyTempOffset
+	offset := world.Components.BodyTemp.Get(entity).Offset
 
 	var rate float64
 	if cold := calcBodyTempRate(ambientTemp + insulation.Cold); cold < 0 {
@@ -115,9 +115,9 @@ func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int, env gc.Ti
 // - 帯の外では超過に応じてタイマーが進み、帯の中では自然回復する。
 // - isPlayerがtrueの場合、状態変化時にログを出力する。
 // - coldProgressPctは低体温進行倍率%。100が基準で、低いほど進行が遅くなる。
-func updateTemperatureConditions(world w.World, hs *gc.HealthStatus, isPlayer bool, coldProgressPct consts.Percent) {
+// - offset は平熱からの体温のずれ。
+func updateTemperatureConditions(world w.World, hs *gc.HealthStatus, offset float64, isPlayer bool, coldProgressPct consts.Percent) {
 	partHealth := &hs.Parts[gc.BodyPartWholeBody]
-	offset := hs.BodyTempOffset
 
 	var changes []gc.SeverityChange
 

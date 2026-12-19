@@ -83,6 +83,7 @@ type EntitySpec struct {
 	Dead               *Dead
 	TurnBased          *TurnBased
 	HealthStatus       *HealthStatus
+	BodyTemp           *BodyTemp
 	Skills             *Skills
 	StateChangeRequest *StateChangeRequest
 	ProvidesHealing    *ProvidesHealing
@@ -187,6 +188,7 @@ type Components struct {
 	Dead               *ecs.Map[Dead]
 	TurnBased          *ecs.Map[TurnBased]
 	HealthStatus       *ecs.Map[HealthStatus]
+	BodyTemp           *ecs.Map[BodyTemp]
 	Skills             *ecs.Map[Skills]
 	StateChangeRequest *ecs.Map[StateChangeRequest]
 	ProvidesHealing    *ecs.Map[ProvidesHealing]
@@ -291,6 +293,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Dead = ecs.NewMap[Dead](world)
 	c.TurnBased = ecs.NewMap[TurnBased](world)
 	c.HealthStatus = ecs.NewMap[HealthStatus](world)
+	c.BodyTemp = ecs.NewMap[BodyTemp](world)
 	c.Skills = ecs.NewMap[Skills](world)
 	c.StateChangeRequest = ecs.NewMap[StateChangeRequest](world)
 	c.ProvidesHealing = ecs.NewMap[ProvidesHealing](world)
@@ -397,6 +400,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Dead, entity, spec.Dead)
 	addComp(c.TurnBased, entity, spec.TurnBased)
 	addComp(c.HealthStatus, entity, spec.HealthStatus)
+	addComp(c.BodyTemp, entity, spec.BodyTemp)
 	addComp(c.Skills, entity, spec.Skills)
 	addComp(c.StateChangeRequest, entity, spec.StateChangeRequest)
 	addComp(c.ProvidesHealing, entity, spec.ProvidesHealing)

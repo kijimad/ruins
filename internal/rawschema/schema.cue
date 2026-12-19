@@ -1413,6 +1413,9 @@ import (
 	disassembly?: #MaterialDisassembly
 }
 
+// member の体が持つ欲求
+#MemberNeed: "hunger" | "fatigue" | "wetness" | "body_temp" @rawgen(prefix)
+
 // 材質の id
 #MaterialId: #TableId
 
@@ -1442,9 +1445,11 @@ import (
 
 // メンバー
 #Member: {
-	id!:              #EntityID
-	name!:            #EntityName
-	player?:          #IsPlayer
+	id!:     #EntityID
+	name!:   #EntityName
+	player?: #IsPlayer
+	// 体が持つ欲求。持つ欲求だけが進み、体の訴えになる。生き物に書き、機械や霊には書かない
+	needs?:           [...#MemberNeed]
 	abilities!:       #Abilities
 	spriteSheetName!: #SpriteSheetName
 	spriteKey!:       #SpriteKey
