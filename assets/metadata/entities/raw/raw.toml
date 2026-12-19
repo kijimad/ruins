@@ -21151,7 +21151,6 @@
   name = "Liquid"
 
 [[members]]
-  animKeys = ["player_0", "player_1"]
   combatPolicy = "ignore"
   id = "ash"
   movementPattern = "random"
@@ -21186,7 +21185,6 @@
     name = "splint"
 
 [[members]]
-  animKeys = ["dream_fly"]
   combatPolicy = "attack"
   commandTableId = "bat"
   dropTableId = "bat"
@@ -21205,7 +21203,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["gorilla"]
   combatPolicy = "attack"
   commandTableId = "gorilla"
   dropTableId = "gorilla"
@@ -21224,7 +21221,6 @@
     vitality = 4
 
 [[members]]
-  animKeys = ["cherokee"]
   combatPolicy = "attack"
   commandTableId = "jeep"
   dropTableId = "jeep"
@@ -21246,7 +21242,6 @@
     radius = 4
 
 [[members]]
-  animKeys = ["slime_0", "slime_1"]
   combatPolicy = "attack"
   commandTableId = "slime"
   dropTableId = "slime"
@@ -21265,7 +21260,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["penguin"]
   combatPolicy = "evade"
   commandTableId = "rat"
   dropTableId = "rat"
@@ -21284,7 +21278,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["pink_ball"]
   combatPolicy = "attack"
   commandTableId = "pink_slime"
   dropTableId = "pink_slime"
@@ -21303,7 +21296,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["penguin"]
   combatPolicy = "attack"
   commandTableId = "penguin"
   dropTableId = "penguin"
@@ -21322,7 +21314,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["threehead_dragon"]
   combatPolicy = "attack"
   commandTableId = "three_headed_dragon"
   dropTableId = "three_headed_dragon"
@@ -21341,7 +21332,6 @@
     vitality = 6
 
 [[members]]
-  animKeys = ["golden_slime"]
   combatPolicy = "attack"
   commandTableId = "glow_bug"
   dropTableId = "glow_bug"
@@ -21360,7 +21350,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["slime_0", "slime_1"]
   combatPolicy = "attack"
   commandTableId = "frozen_hunter"
   id = "frozen_hunter"
@@ -21378,7 +21367,6 @@
     vitality = 40
 
 [[members]]
-  animKeys = ["chemical_tank"]
   combatPolicy = "attack"
   commandTableId = "chemical_tank"
   dropTableId = "chemical_tank"
@@ -21400,7 +21388,6 @@
     radius = 4
 
 [[members]]
-  animKeys = ["merchant_0", "merchant_1"]
   combatPolicy = "ignore"
   factionType = "FactionNeutral"
   id = "merchant"
@@ -21455,7 +21442,6 @@
     name = "army_shooting_manual"
 
 [[members]]
-  animKeys = ["dream_fly"]
   combatPolicy = "attack"
   commandTableId = "dream_moth"
   dropTableId = "dream_moth"
@@ -21474,7 +21460,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dream_whale"]
   combatPolicy = "attack"
   commandTableId = "dream_whale"
   dropTableId = "dream_whale"
@@ -21493,7 +21478,6 @@
     vitality = 5
 
 [[members]]
-  animKeys = ["dream_fly"]
   combatPolicy = "attack"
   commandTableId = "giant_bee"
   dropTableId = "giant_bee"
@@ -21512,7 +21496,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["shadow_priest"]
   combatPolicy = "attack"
   commandTableId = "shadow_priest"
   dropTableId = "shadow_priest"
@@ -21531,7 +21514,6 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["slime_0", "slime_1"]
   combatPolicy = "attack"
   commandTableId = "shadow_rat"
   dropTableId = "shadow_rat"
@@ -21550,7 +21532,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["old_tank"]
   combatPolicy = "attack"
   commandTableId = "old_tank"
   dropTableId = "old_tank"
@@ -21572,7 +21553,6 @@
     radius = 3
 
 [[members]]
-  animKeys = ["dark_doctor_0", "dark_doctor_1"]
   combatPolicy = "attack"
   commandTableId = "dark_doctor"
   dropTableId = "dark_doctor"
@@ -21591,7 +21571,6 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["skeleton"]
   combatPolicy = "attack"
   commandTableId = "decayed_soldier"
   dropTableId = "decayed_soldier"
@@ -21610,7 +21589,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["tree_monster"]
   combatPolicy = "attack"
   commandTableId = "tree_spirit"
   dropTableId = "tree_spirit"
@@ -21629,7 +21607,6 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["tree_monster"]
   combatPolicy = "attack"
   commandTableId = "poison_mushroom"
   dropTableId = "poison_mushroom"
@@ -21648,7 +21625,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dark_clab"]
   combatPolicy = "attack"
   commandTableId = "poison_frog"
   dropTableId = "poison_frog"
@@ -21667,7 +21643,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["black_spider"]
   combatPolicy = "attack"
   commandTableId = "poison_spider"
   dropTableId = "poison_spider"
@@ -21686,7 +21661,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["crystal_ghost"]
   combatPolicy = "attack"
   commandTableId = "crystal_wraith"
   dropTableId = "crystal_wraith"
@@ -21705,7 +21679,6 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["ice_dog"]
   combatPolicy = "attack"
   commandTableId = "ice_dog"
   dropTableId = "ice_dog"
@@ -21724,7 +21697,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["ice_tank"]
   combatPolicy = "attack"
   commandTableId = "frozen_tank"
   dropTableId = "frozen_tank"
@@ -21746,7 +21718,6 @@
     radius = 4
 
 [[members]]
-  animKeys = ["red_ball_0"]
   combatPolicy = "attack"
   commandTableId = "floating_eye"
   dropTableId = "floating_eye"
@@ -21765,7 +21736,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["red_ball_0", "red_ball_1"]
   combatPolicy = "attack"
   commandTableId = "fireball"
   dropTableId = "fireball"
@@ -21787,7 +21757,6 @@
     radius = 6
 
 [[members]]
-  animKeys = ["fire_cat"]
   combatPolicy = "attack"
   commandTableId = "fire_cat"
   dropTableId = "fire_cat"
@@ -21806,7 +21775,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["magic_ring"]
   combatPolicy = "attack"
   commandTableId = "ash_idol"
   dropTableId = "ash_idol"
@@ -21825,7 +21793,6 @@
     vitality = 7
 
 [[members]]
-  animKeys = ["gray_tank"]
   combatPolicy = "attack"
   commandTableId = "gray_tank"
   dropTableId = "gray_tank"
@@ -21847,7 +21814,6 @@
     radius = 4
 
 [[members]]
-  animKeys = ["golden_slime"]
   combatPolicy = "attack"
   commandTableId = "ash_bug"
   dropTableId = "ash_bug"
@@ -21866,7 +21832,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["desert_tank"]
   combatPolicy = "attack"
   commandTableId = "desert_tank"
   dropTableId = "desert_tank"
@@ -21888,7 +21853,6 @@
     radius = 4
 
 [[members]]
-  animKeys = ["dragon_head"]
   combatPolicy = "attack"
   commandTableId = "dragon_head"
   dropTableId = "dragon_head"
@@ -21907,7 +21871,6 @@
     vitality = 5
 
 [[members]]
-  animKeys = ["violet_ball"]
   combatPolicy = "attack"
   commandTableId = "purple_floater"
   dropTableId = "purple_floater"
@@ -21926,7 +21889,6 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["green_eater"]
   combatPolicy = "attack"
   commandTableId = "green_devourer"
   dropTableId = "green_devourer"
@@ -21945,7 +21907,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["green_dinosaurs"]
   combatPolicy = "attack"
   commandTableId = "green_dragon"
   dropTableId = "green_dragon"
@@ -21964,7 +21925,6 @@
     vitality = 5
 
 [[members]]
-  animKeys = ["old_soldier_0", "old_soldier_1"]
   combatPolicy = "ignore"
   factionType = "FactionNeutral"
   id = "old_soldier"
@@ -21984,7 +21944,6 @@
     messageKey = "old_soldier_greeting"
 
 [[members]]
-  animKeys = ["dark_clab"]
   combatPolicy = "ignore"
   commandTableId = "moss_turtle"
   dropTableId = "moss_turtle"
@@ -22003,7 +21962,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["rainbow_dragon"]
   combatPolicy = "attack"
   commandTableId = "rainbow_dragon"
   dropTableId = "rainbow_dragon"
@@ -22022,7 +21980,6 @@
     vitality = 5
 
 [[members]]
-  animKeys = ["butterfly"]
   combatPolicy = "attack"
   commandTableId = "butterfly"
   dropTableId = "butterfly"
@@ -22041,7 +21998,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["red_tank"]
   combatPolicy = "attack"
   commandTableId = "red_tank"
   dropTableId = "red_tank"
@@ -22063,7 +22019,6 @@
     radius = 4
 
 [[members]]
-  animKeys = ["redline_man"]
   combatPolicy = "attack"
   commandTableId = "red_line_man"
   dropTableId = "red_line_man"
@@ -22082,7 +22037,6 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["light_tank_0", "light_tank_1"]
   combatPolicy = "attack"
   commandTableId = "light_tank"
   dropTableId = "light_tank"
@@ -22104,7 +22058,6 @@
     radius = 4
 
 [[members]]
-  animKeys = ["canon_tank"]
   combatPolicy = "attack"
   commandTableId = "heavy_artillery_tank"
   dropTableId = "heavy_artillery_tank"
@@ -22126,7 +22079,6 @@
     radius = 5
 
 [[members]]
-  animKeys = ["ice_dog"]
   combatPolicy = "attack"
   commandTableId = "stray_dog"
   dropTableId = "stray_dog"
@@ -22145,7 +22097,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["golden_slime"]
   combatPolicy = "attack"
   commandTableId = "gold_slime"
   dropTableId = "gold_slime"
@@ -22164,7 +22115,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["canon_tank"]
   combatPolicy = "attack"
   commandTableId = "iron_sentinel"
   dropTableId = "iron_sentinel"
@@ -22183,7 +22133,6 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["black_zombie"]
   combatPolicy = "attack"
   commandTableId = "rusted_doll"
   dropTableId = "rusted_doll"
@@ -22202,7 +22151,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["armor_ghost"]
   combatPolicy = "attack"
   commandTableId = "armor_ghost"
   dropTableId = "armor_ghost"
@@ -22221,7 +22169,6 @@
     vitality = 4
 
 [[members]]
-  animKeys = ["dark_clab"]
   combatPolicy = "attack"
   commandTableId = "dark_crab"
   dropTableId = "dark_crab"
@@ -22240,7 +22187,6 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["guard_soldier"]
   combatPolicy = "attack"
   commandTableId = "guard_soldier"
   dropTableId = "guard_soldier"
@@ -22259,7 +22205,6 @@
     vitality = 4
 
 [[members]]
-  animKeys = ["tesla_coil_ball"]
   combatPolicy = "attack"
   commandTableId = "shock_orb"
   dropTableId = "shock_orb"
@@ -22278,7 +22223,6 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["blue_human"]
   combatPolicy = "attack"
   commandTableId = "blue_figure"
   dropTableId = "blue_figure"
@@ -22297,7 +22241,6 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["blue_beast"]
   combatPolicy = "attack"
   commandTableId = "blue_beast"
   dropTableId = "blue_beast"
@@ -22316,7 +22259,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["skeleton"]
   combatPolicy = "attack"
   commandTableId = "skeleton_soldier"
   dropTableId = "skeleton_soldier"
@@ -22335,7 +22277,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["black_zombie"]
   combatPolicy = "attack"
   commandTableId = "black_corpse"
   dropTableId = "black_corpse"
@@ -22354,7 +22295,6 @@
     vitality = 4
 
 [[members]]
-  animKeys = ["skeleton"]
   combatPolicy = "attack"
   commandTableId = "veteran_husk"
   dropTableId = "skeleton_soldier"
@@ -22373,7 +22313,6 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["blue_beast"]
   combatPolicy = "attack"
   commandTableId = "ash_wolf"
   dropTableId = "stray_dog"
@@ -22392,7 +22331,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["ice_dog"]
   combatPolicy = "attack"
   commandTableId = "bat"
   dropTableId = "bat"
@@ -22411,7 +22349,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["old_tank"]
   combatPolicy = "attack"
   commandTableId = "iron_sentinel"
   dropTableId = "iron_sentinel"
@@ -22430,7 +22367,6 @@
     vitality = 5
 
 [[members]]
-  animKeys = ["butterfly"]
   combatPolicy = "attack"
   commandTableId = "fire_cat"
   dropTableId = "fire_cat"
@@ -22449,7 +22385,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["spark_wisp"]
   combatPolicy = "attack"
   commandTableId = "ct_spark_wisp"
   dropTableId = "bat"
@@ -22468,7 +22403,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["frost_lurker"]
   combatPolicy = "attack"
   commandTableId = "ct_frost_lurker"
   dropTableId = "slime"
@@ -22487,7 +22421,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["venom_crawler"]
   combatPolicy = "attack"
   commandTableId = "ct_venom_crawler"
   dropTableId = "slime"
@@ -22506,7 +22439,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["bleeding_hound"]
   combatPolicy = "attack"
   commandTableId = "ct_bleeding_hound"
   dropTableId = "rat"
@@ -22525,7 +22457,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["prism_eye"]
   combatPolicy = "attack"
   commandTableId = "ct_prism_eye"
   dropTableId = "slime"
@@ -22544,7 +22475,6 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["static_mite"]
   combatPolicy = "attack"
   commandTableId = "ct_static_mite"
   dropTableId = "bat"
@@ -22563,7 +22493,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["chill_slime"]
   combatPolicy = "attack"
   commandTableId = "ct_chill_slime"
   dropTableId = "slime"
@@ -22582,7 +22511,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["sunbug"]
   combatPolicy = "attack"
   commandTableId = "ct_sunbug"
   dropTableId = "bat"
@@ -22601,7 +22529,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["paralyzer"]
   combatPolicy = "attack"
   commandTableId = "ct_paralyzer"
   dropTableId = "slime"
@@ -22620,7 +22547,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["curse_wraith"]
   combatPolicy = "attack"
   commandTableId = "ct_curse_wraith"
   dropTableId = "slime"
@@ -22639,7 +22565,6 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["storm_drake"]
   combatPolicy = "attack"
   commandTableId = "ct_storm_drake"
   dropTableId = "slime"
@@ -22658,7 +22583,6 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["glacier_golem"]
   combatPolicy = "attack"
   commandTableId = "ct_glacier_golem"
   dropTableId = "slime"
@@ -22677,7 +22601,6 @@
     vitality = 4
 
 [[members]]
-  animKeys = ["ember_imp"]
   combatPolicy = "attack"
   commandTableId = "ct_ember_imp"
   dropTableId = "bat"
@@ -22696,7 +22619,6 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["dozer"]
   combatPolicy = "attack"
   commandTableId = "ct_dozer"
   dropTableId = "slime"
@@ -22715,7 +22637,6 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["blinder"]
   combatPolicy = "attack"
   commandTableId = "ct_blinder"
   dropTableId = "bat"

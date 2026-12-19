@@ -1608,8 +1608,6 @@ type IsPlayer = bool
 type Item struct {
 	Ammo *Ammo `json:"ammo,omitempty"`
 
-	AnimKeys *[]SpriteKey `json:"animKeys,omitempty"`
-
 	Book *Book `json:"book,omitempty"`
 
 	// Charge 耐久。武器・道具の行は必ず持つ。持たないと尽きずに使い続けられる
@@ -1894,8 +1892,6 @@ type Melee struct {
 // Member メンバー
 type Member struct {
 	Abilities Abilities `json:"abilities"`
-
-	AnimKeys *[]SpriteKey `json:"animKeys,omitempty"`
 
 	CombatPolicy *CombatPolicyType `json:"combatPolicy,omitempty"`
 

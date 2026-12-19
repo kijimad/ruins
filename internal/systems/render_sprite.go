@@ -49,6 +49,7 @@ const (
 	drawLayerVehicle
 	drawLayerOnVehicle
 	drawLayerShadow
+	drawLayerOutline
 	drawLayerStanding
 	drawLayerFog
 	drawLayerMarker
@@ -337,6 +338,9 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 			}
 			if onBody {
 				d.geo.Concat(xf.geoM())
+			}
+			if outlined(world, e) {
+				draws = appendOutline(draws, d, world.Resources.Sprites.Silhouette(sr.SpriteSheetName))
 			}
 			draws = append(draws, d)
 		}
