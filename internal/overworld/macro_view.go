@@ -6,14 +6,12 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/world/query"
 )
 
 // マクロ地図の描画モデル。1チャンク=1セルの地形俯瞰を、描画基盤に依らない形で表す。
 // 全画面の俯瞰図も HUD の右上地図も、この同じモデルを各自の基盤で描く。ピクセルの描き方は
 // 共有せず、どのチャンクに何が立ちマーカーが表示範囲のどこに来るかというモデルだけを共有する。
-
-// nestGlyphID は俯瞰図で巣の記号を引く mapGlyphs の id
-const nestGlyphID = "nest"
 
 // MacroMargin は帯の南北へ足す余白チャンク数。北はこの先の地形を先読みし、南は通った地形を見返せる。
 // 全画面図も HUD もこの余白ぶん広い表示範囲を描く。
@@ -139,14 +137,14 @@ func macroCellOf(t plane.Coord[consts.Tile], northIndex consts.Chunk, chunkW, ch
 	return plane.Coord[consts.Chunk]{}, false
 }
 
-// MarkNests はスポナーのあるチャンクを巣の記号にして開放する。巣は帯ができた後に現れるので、位置から決める記号の格子には出ない
-func (v *MacroView) MarkNests(raws rawschema.Raws, northIndex consts.Chunk, chunkW, chunkH consts.Tile, area MacroRange, nestTiles []plane.Coord[consts.Tile]) {
-	g, ok := glyphByID(raws, nestGlyphID)
-	if !ok {
-		return
-	}
-	for _, t := range nestTiles {
-		c, ok := macroCellOf(t, northIndex, chunkW, chunkH, area)
+// MarkNests はスポナーのあるチャンクを、巣として建てる施設の記号にして開放する。巣は帯ができた後に現れるので、位置から決める記号の格子には出ない
+func (v *MacroView) MarkNests(raws rawschema.Raws, northIndex consts.Chunk, chunkW, chunkH consts.Tile, area MacroRange, nests []query.Nest) {
+	for _, n := range nests {
+		g, ok := glyphByID(raws, n.Facility)
+		if !ok {
+			continue
+		}
+		c, ok := macroCellOf(n.Tile, northIndex, chunkW, chunkH, area)
 		if !ok {
 			continue
 		}

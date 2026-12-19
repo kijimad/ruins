@@ -138,7 +138,7 @@ func extractMacroMapData(world w.World) hud.MacroMapData {
 		world.Resources.RawMaster, sb.RunSeed, sb.NorthIndex, sb.SpawnChunkY(), sb.ChunkW, sb.ChunkH,
 		area, playerTile, hasPlayer, query.CubeTiles(world), query.DiscoveredChunks(world, sb),
 	)
-	view.MarkNests(world.Resources.RawMaster, sb.NorthIndex, sb.ChunkW, sb.ChunkH, area, query.SpawnerTiles(world))
+	view.MarkNests(world.Resources.RawMaster, sb.NorthIndex, sb.ChunkW, sb.ChunkH, area, query.Nests(world))
 	return hud.MacroMapData{HasBand: true, View: view, Config: config, Screen: screen, Cube: extractCubeStatus(world)}
 }
 

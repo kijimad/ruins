@@ -868,7 +868,13 @@ func ElementValues() []Element {
 }
 
 // EnemySpawnerRaw 巣の敵を呼び続けるスポナー
-type EnemySpawnerRaw = map[string]interface{}
+type EnemySpawnerRaw struct {
+	// EnemyTable 湧かせる敵を引く enemyTables の id
+	EnemyTable EntityID `json:"enemyTable"`
+
+	// Facility 巣として建てる施設。絵はこのスポナーを含む。俯瞰図には施設の記号を出す
+	Facility EntityID `json:"facility"`
+}
 
 // EnemyTable 敵テーブル
 type EnemyTable struct {

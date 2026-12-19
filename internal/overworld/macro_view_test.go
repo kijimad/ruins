@@ -7,6 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -130,7 +131,7 @@ func TestMacroView_MarkNests_スポナーのあるチャンクを巣の記号に
 	view := BuildMacroView(raws, 1, 0, 0, 10, 10, area, plane.Coord[consts.Tile]{}, false, nil, nil)
 	before := view.Cells[0][0]
 
-	view.MarkNests(raws, 0, 10, 10, area, []plane.Coord[consts.Tile]{{X: 25, Y: 15}, {X: 99, Y: 99}})
+	view.MarkNests(raws, 0, 10, 10, area, []query.Nest{{Tile: plane.Coord[consts.Tile]{X: 25, Y: 15}, Facility: "nest"}, {Tile: plane.Coord[consts.Tile]{X: 99, Y: 99}, Facility: "nest"}})
 
 	got := view.Cells[1][2]
 	assert.Equal(t, []any{'&', true, true}, []any{got.Glyph, got.HasColor, got.Discovered}, "スポナーのチャンクは巣の記号で開放する")

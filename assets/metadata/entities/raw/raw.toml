@@ -24588,6 +24588,8 @@
   remainsId = "stone_rubble"
   seeThrough = true
   [props.enemySpawner]
+    enemyTable = "nest"
+    facility = "nest"
   [props.lightSource]
     color = "red3"
     radius = 2

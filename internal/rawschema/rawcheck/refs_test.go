@@ -82,8 +82,9 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 		MapGlyphs: &[]rawschema.MapGlyph{{Id: "house", Glyph: "h", Name: "House", Color: rawschema.PaletteColorGray6}},
 		Props: &[]rawschema.Prop{{
 			Id: "bed", Name: "Bed", Description: "Bed", SpriteRender: render("bed"),
-			Hp:        new(rawschema.HitPoints(1)),
-			RemainsId: new("splinters"),
+			Hp:           new(rawschema.HitPoints(1)),
+			RemainsId:    new("splinters"),
+			EnemySpawner: &rawschema.EnemySpawnerRaw{EnemyTable: "wild", Facility: "house"},
 			Disassembly: &rawschema.Disassembly{
 				Yields: []rawschema.DisassemblyYield{{Id: "iron", Count: "1d1"}},
 				Bonus:  &[]rawschema.DisassemblyBonus{{Id: "iron", Count: "1d1"}},
@@ -200,6 +201,8 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"幹線の道", func(r *rawschema.Raws) { r.RoadNetwork.Trunk = "none" }, "roadNetwork.trunk_ref"},
 		{"区域へ向かう道", func(r *rawschema.Raws) { (*r.Districts)[0].Road = new(rawschema.EntityID("none")) }, "districts.0.road_ref"},
 		{"集落へ向かう道", func(r *rawschema.Raws) { (*r.Settlements)[0].Road = new(rawschema.EntityID("none")) }, "settlements.0.road_ref"},
+		{"スポナーの敵テーブル", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.EnemyTable = "none" }, "props.0.enemySpawner.enemyTable_ref"},
+		{"スポナーの巣の施設", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.Facility = "none" }, "props.0.enemySpawner.facility_ref"},
 		{"扉を置く段の扉", func(r *rawschema.Raws) { (*r.DoorSteps)[0].PropId = "none" }, "doorSteps.0.propId_ref"},
 		{"ダンジョンの次の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].NextPortal = "none" }, "dungeons.0.nextPortal_ref"},
 		{"ダンジョンの上の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].PrevPortal = "none" }, "dungeons.0.prevPortal_ref"},

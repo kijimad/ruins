@@ -881,7 +881,7 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	applyEnergy(&entitySpec, propRaw.Switch, propRaw.EnergyStore, propRaw.EnergyConsumer)
 
 	if propRaw.EnemySpawner != nil {
-		entitySpec.EnemySpawner = &gc.EnemySpawner{}
+		entitySpec.EnemySpawner = &gc.EnemySpawner{EnemyTable: propRaw.EnemySpawner.EnemyTable, Facility: propRaw.EnemySpawner.Facility}
 	}
 
 	if propRaw.WarpNextTrigger != nil {

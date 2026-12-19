@@ -24,9 +24,11 @@ func TestSpawnProp_スポナーは置いた時の暦から次に足す時と最�
 
 	require.NoError(t, err)
 	assert.Equal(t, gc.EnemySpawner{
-		Radius:    consts.TerritorialRadius + 2,
-		NextSpawn: appear + lifecycle.SpawnerAddEvery,
-		NextRaid:  query.FirstRaidTurn(appear),
+		EnemyTable: "nest",
+		Facility:   "nest",
+		Radius:     consts.TerritorialRadius + 2,
+		NextSpawn:  appear + lifecycle.SpawnerAddEvery,
+		NextRaid:   query.FirstRaidTurn(appear),
 	}, *world.Components.EnemySpawner.Get(spawner))
 }
 

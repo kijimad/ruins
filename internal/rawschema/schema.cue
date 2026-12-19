@@ -799,7 +799,14 @@ import (
 #Element: "NONE" | "FIRE" | "THUNDER" | "CHILL" | "PHOTON" @rawgen(prefix)
 
 // 巣の敵を呼び続けるスポナー
-#EnemySpawnerRaw: {}
+#EnemySpawnerRaw: {
+	// 湧かせる敵を引く enemyTables の id
+	enemyTable!:    #EntityID
+	enemyTable_ref: _enemyTableIDs[enemyTable] @rawgen(-)
+	// 巣として建てる施設。絵はこのスポナーを含む。俯瞰図には施設の記号を出す
+	facility!:    #EntityID
+	facility_ref: _facilityIDs[facility] @rawgen(-)
+}
 
 // 敵テーブル
 #EnemyTable: {

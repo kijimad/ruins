@@ -117,7 +117,7 @@ func TestNextRaidTurn(t *testing.T) {
 	})
 }
 
-func TestSpawnerTiles(t *testing.T) {
+func TestNests(t *testing.T) {
 	t.Parallel()
 	at := func(x, y int) plane.Coord[consts.Tile] {
 		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
@@ -132,9 +132,9 @@ func TestSpawnerTiles(t *testing.T) {
 		require.NoError(t, err)
 		world.Components.Dead.Add(broken, &gc.Dead{})
 
-		got := query.SpawnerTiles(world)
+		got := query.Nests(world)
 
-		assert.Equal(t, []plane.Coord[consts.Tile]{at(5, 5)}, got)
+		assert.Equal(t, []query.Nest{{Tile: at(5, 5), Facility: "nest"}}, got)
 	})
 
 	t.Run("退避中のステージのスポナーは除く", func(t *testing.T) {
@@ -146,13 +146,13 @@ func TestSpawnerTiles(t *testing.T) {
 		require.NoError(t, err)
 		world.Components.Suspended.Add(suspended, &gc.Suspended{})
 
-		assert.Equal(t, []plane.Coord[consts.Tile]{at(5, 5)}, query.SpawnerTiles(world))
+		assert.Equal(t, []query.Nest{{Tile: at(5, 5), Facility: "nest"}}, query.Nests(world))
 	})
 
 	t.Run("スポナーが無ければ空", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		assert.Empty(t, query.SpawnerTiles(world))
+		assert.Empty(t, query.Nests(world))
 	})
 }
 
