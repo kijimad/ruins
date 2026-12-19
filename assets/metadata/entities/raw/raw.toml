@@ -23290,6 +23290,9 @@
     spriteKey = "hearth"
     spriteSheetName = "field"
   [props.switch]
+  [props.tool]
+    categories = ["heating"]
+    grade = 1
 
 [[props]]
   description = "濃茶の木枠に色とりどりの本がぎっしり詰まった本棚。書斎・図書室"
@@ -24738,6 +24741,9 @@
     spriteKey = "fireplace"
     spriteSheetName = "field"
   [props.switch]
+  [props.tool]
+    categories = ["heating"]
+    grade = 1
 
 [[props]]
   description = "緑色のドラム缶に毒々しい液体。危険物"
@@ -25382,6 +25388,9 @@
     spriteKey = "brazier"
     spriteSheetName = "field"
   [props.switch]
+  [props.tool]
+    categories = ["heating"]
+    grade = 1
 
 [[props]]
   description = "床置きランプ。光を放つ"
@@ -29143,6 +29152,10 @@
 [[toolCategories]]
   id = "mining"
   name = "Mining"
+
+[[toolCategories]]
+  id = "heating"
+  name = "Heating"
 
 [[trailSteps]]
   id = "forest_trails"
