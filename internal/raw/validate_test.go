@@ -67,31 +67,6 @@ func TestRealData_壊せる置物の行は構造物を除いて跡を持つ(t *t
 		"壊れない階段や入口のほかは、壊したときに跡が出るよう remainsId を持つ")
 }
 
-func TestValidateFlatShapes(t *testing.T) {
-	t.Parallel()
-
-	prop := func(depth rawschema.SpriteDepth, shape *rawschema.SpriteShape) rawschema.Raws {
-		return rawschema.Raws{Props: &[]rawschema.Prop{{Id: "p", SpriteRender: rawschema.SpriteRender{Depth: depth, Shape: shape}}}}
-	}
-	tests := []struct {
-		name    string
-		raws    rawschema.Raws
-		wantErr error
-	}{
-		{"床の模様の段を寝かせる", prop(rawschema.SpriteDepthDecal, new(rawschema.Flat)), nil},
-		{"床の段を立てる", prop(rawschema.SpriteDepthFloor, nil), nil},
-		{"床の模様の段を立てるとエラー", prop(rawschema.SpriteDepthDecal, nil), errFlatDepthMismatch},
-		{"高さのある段を寝かせるとエラー", prop(rawschema.SpriteDepthTaller, new(rawschema.Flat)), errFlatDepthMismatch},
-		{"床の模様の段の飾りを立てるとエラー", rawschema.Raws{Decors: &[]rawschema.Decor{{Id: "d", SpriteRender: rawschema.SpriteRender{Depth: rawschema.SpriteDepthDecal}}}}, errFlatDepthMismatch},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			assert.ErrorIs(t, validateFlatShapes(tt.raws), tt.wantErr)
-		})
-	}
-}
-
 func TestSchema_正常なアイテムは通る(t *testing.T) {
 	t.Parallel()
 

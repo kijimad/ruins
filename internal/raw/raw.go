@@ -825,7 +825,7 @@ func NewRemainsSpec(raws rawschema.Raws, id string, coord plane.Coord[consts.Til
 	key := r.SpriteKeys[h%uint64(len(r.SpriteKeys))]
 	return gc.EntitySpec{
 		Name:         &gc.Name{Name: i18n.Msgid(r.Name)},
-		SpriteRender: &gc.SpriteRender{SpriteSheetName: r.SpriteSheetName, SpriteKey: key, Depth: rawschema.SpriteDepthRemains, Shape: rawschema.Flat},
+		SpriteRender: &gc.SpriteRender{SpriteSheetName: r.SpriteSheetName, SpriteKey: key, Depth: rawschema.SpriteDepthRemains},
 		Remains:      &gc.Remains{},
 	}, nil
 }

@@ -1384,7 +1384,6 @@ func TestNewRemainsSpec_座標から決定的に形を選ぶ(t *testing.T) {
 			SpriteSheetName: remains.SpriteSheetName,
 			SpriteKey:       spec.SpriteRender.SpriteKey,
 			Depth:           rawschema.SpriteDepthRemains,
-			Shape:           rawschema.Flat,
 		},
 		Remains: &gc.Remains{},
 	}, spec)

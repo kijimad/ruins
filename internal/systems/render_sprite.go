@@ -253,8 +253,8 @@ func tilesInView(world w.World, view spriteView) (map[plane.Coord[consts.Tile]]e
 	return tiles, walls
 }
 
-// collectObjects はタイル以外の物を SpriteRender.Shape の形で積む。
-// 動かない仕切りの inset と linked と、地面に寝かせる flat は記憶のマスにも描き、それ以外は今見えているマスにだけ描く
+// collectObjects はタイル以外の物を SpriteRender.Shape の形で積む。段が床の模様か跡の物は形を見ずに地面の段に描く。
+// 動かない仕切りの inset と linked と、地面の段の物は記憶のマスにも描き、それ以外は今見えているマスにだけ描く
 func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw, view spriteView, visTint tintFunc, walls, linked map[plane.Coord[consts.Tile]]bool) []spriteDraw {
 	q := query.ActiveFilter2[gc.SpriteRender, gc.GridElement](world).Without(ecs.C[gc.Tile]()).Query()
 	for q.Next() {
@@ -277,8 +277,7 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 		}
 		d := spriteDraw{atlas: atlas, src: src, geo: fitTile(src, g.Coord), tint: tint, alpha: 1, remembered: !vis, layer: drawLayerStanding, depth: sr.Depth.Rank()}
 		xf, onBody := sys.cube.carried(world, e, g.Coord)
-		switch sr.Shape {
-		case rawschema.Flat:
+		if sr.Depth == rawschema.SpriteDepthDecal || sr.Depth == rawschema.SpriteDepthRemains {
 			// 跡はプレイ中に増えるので、視界の外で増えた跡を見せないよう、見えているタイルにだけ描く
 			if !vis && world.Components.Remains.Has(e) {
 				continue
@@ -289,6 +288,9 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 				d.layer = drawLayerOnVehicle
 			}
 			draws = append(draws, d)
+			continue
+		}
+		switch sr.Shape {
 		case rawschema.Linked:
 			// まだ見ていないマスの柵の在りかを板の伸び方で明かさないよう、描けるマスの隣だけをつなぐ
 			var ge gc.GridElement
@@ -311,7 +313,7 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 				d.geo = openInsetGeoM(src.Dx(), src.Dy(), g.Coord, insetConnections(walls, g.Coord))
 			}
 			draws = append(draws, d)
-		case "", rawschema.Facing:
+		case "":
 			// 動く物や拾える物は、記憶のマスに描くと今の在りかを見せてしまう
 			if !vis {
 				continue
