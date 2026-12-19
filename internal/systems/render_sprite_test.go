@@ -340,3 +340,40 @@ func TestCollectShadows_壁の影は見えている南の床にだけ落とす(t
 		{atlas: whitePixel(), src: whitePixelRect, geo: fitRect(1, 1, 5, 6, 1, 0.5), alpha: wallShadowAlpha, layer: drawLayerShadow},
 	}, draws)
 }
+
+func TestBatch_画像か記憶の印が変わるか頂点の上限の手前で区切る(t *testing.T) {
+	t.Parallel()
+	a, b := ebiten.NewImage(1, 1), ebiten.NewImage(1, 1)
+	quad := func(atlas *ebiten.Image, remembered bool) spriteDraw {
+		return spriteDraw{atlas: atlas, src: whitePixelRect, geo: fitRect(1, 1, 0, 0, 1, 1), alpha: 1, remembered: remembered}
+	}
+	names := map[*ebiten.Image]string{a: "a", b: "b"}
+	type batch struct {
+		atlas      string
+		remembered bool
+		quads      int
+	}
+	full := make([]spriteDraw, maxVertsPerBatch/4+1)
+	for i := range full {
+		full[i] = quad(a, false)
+	}
+	for _, tc := range []struct {
+		name  string
+		draws []spriteDraw
+		want  []batch
+	}{
+		{"画像が変わる", []spriteDraw{quad(a, false), quad(a, false), quad(b, false), quad(a, false)}, []batch{{"a", false, 2}, {"b", false, 1}, {"a", false, 1}}},
+		{"記憶の印が変わる", []spriteDraw{quad(a, true), quad(a, false), quad(a, false)}, []batch{{"a", true, 1}, {"a", false, 2}}},
+		{"頂点の上限", full, []batch{{"a", false, maxVertsPerBatch / 4}, {"a", false, 1}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			var got []batch
+			sys := &RenderSpriteSystem{}
+			sys.batch(spriteView{tile: 32}, tc.draws, func(atlas *ebiten.Image, remembered bool, _ []ebiten.Vertex, inds []uint16) {
+				got = append(got, batch{names[atlas], remembered, len(inds) / 6})
+			})
+			assert.Equal(t, tc.want, got)
+		})
+	}
+}

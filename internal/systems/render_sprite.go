@@ -163,7 +163,8 @@ func (sys *RenderSpriteSystem) buildScene(world w.World) (spriteView, []spriteDr
 }
 
 // sortDraws は描く物を段の順に、同じ段は SpriteRender.Depth の順に並べる。同じ段と Depth では記憶のマスの物を先にし、
-// 残りは積んだ順を保つ。記憶のマスと見えているマスは重ならないので、まとめて描けるよう寄せても見た目は変わらない
+// 残りは積んだ順を保つ。記憶のマスと見えているマスは、向き直りの途中の甲板を除いて重ならず、重なっても見えている側が上に来るので、
+// まとめて描けるよう寄せても見た目は崩れない
 func sortDraws(draws []spriteDraw) {
 	slices.SortStableFunc(draws, func(a, b spriteDraw) int {
 		return cmp.Or(cmp.Compare(a.layer, b.layer), cmp.Compare(a.depth, b.depth), -compareBool(a.remembered, b.remembered))
@@ -458,6 +459,18 @@ var sepiaColorM = func() colorm.ColorM {
 // emit は並べ終えた描く物を、同じ画像と同じ記憶の印が続く間は頂点をまとめて1回で描く。記憶のマスは色行列でセピアに染める。
 // 絵ごとに描くと描画の命令が描く物の数だけ積まれ、まとめられない
 func (sys *RenderSpriteSystem) emit(screen *ebiten.Image, view spriteView, draws []spriteDraw) {
+	sys.batch(view, draws, func(atlas *ebiten.Image, remembered bool, verts []ebiten.Vertex, inds []uint16) {
+		if remembered {
+			colorm.DrawTriangles(screen, verts, inds, atlas, sepiaColorM, &colorm.DrawTrianglesOptions{ColorScaleMode: ebiten.ColorScaleModePremultipliedAlpha})
+			return
+		}
+		screen.DrawTriangles(verts, inds, atlas, &ebiten.DrawTrianglesOptions{ColorScaleMode: ebiten.ColorScaleModePremultipliedAlpha})
+	})
+}
+
+// batch は描く物を画面の頂点にし、画像か記憶の印が変わるか、頂点が maxVertsPerBatch を超える手前で区切って flush へ渡す。
+// 頂点の色は乗算色に不透明度を掛けた値にする
+func (sys *RenderSpriteSystem) batch(view spriteView, draws []spriteDraw, flush func(atlas *ebiten.Image, remembered bool, verts []ebiten.Vertex, inds []uint16)) {
 	var toScreen ebiten.GeoM
 	toScreen.Scale(view.tile, view.tile)
 	toScreen.Translate(view.ox, view.oy)
@@ -465,21 +478,16 @@ func (sys *RenderSpriteSystem) emit(screen *ebiten.Image, view spriteView, draws
 	verts, inds := sys.verts[:0], sys.inds[:0]
 	var atlas *ebiten.Image
 	var remembered bool
-	flush := func() {
-		if len(inds) == 0 {
-			return
-		}
-		if remembered {
-			colorm.DrawTriangles(screen, verts, inds, atlas, sepiaColorM, &colorm.DrawTrianglesOptions{ColorScaleMode: ebiten.ColorScaleModePremultipliedAlpha})
-		} else {
-			screen.DrawTriangles(verts, inds, atlas, &ebiten.DrawTrianglesOptions{ColorScaleMode: ebiten.ColorScaleModePremultipliedAlpha})
+	send := func() {
+		if len(inds) > 0 {
+			flush(atlas, remembered, verts, inds)
 		}
 		verts, inds = verts[:0], inds[:0]
 	}
 	for i := range draws {
 		d := &draws[i]
 		if d.atlas != atlas || d.remembered != remembered || len(verts)+4 > maxVertsPerBatch {
-			flush()
+			send()
 			atlas, remembered = d.atlas, d.remembered
 		}
 		geo := d.geo
@@ -497,7 +505,7 @@ func (sys *RenderSpriteSystem) emit(screen *ebiten.Image, view spriteView, draws
 		}
 		inds = append(inds, base, base+1, base+2, base, base+2, base+3)
 	}
-	flush()
+	send()
 	sys.verts, sys.inds = verts, inds
 }
 
