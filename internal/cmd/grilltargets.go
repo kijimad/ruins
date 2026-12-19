@@ -40,11 +40,11 @@ const (
 	grillNamedCountFlag = "named-count"
 )
 
-// grillExcludedDir はテストの対象から外すディレクトリ。Go の型を生成するだけのコマンドで、make test も外している。
+// grillExcludedDir はテストの対象から外すディレクトリ。Makefile の GO_TEST_PKGS と揃える。
 const grillExcludedDir = "internal/rawschema/gen"
 
-// errGrillTargetsUsage は基点が渡されないときに返す
-var errGrillTargetsUsage = errors.New("usage: grilltargets <base>")
+// errGrillTargetsUsage は基点が渡されないか、回数が1未満のときに返す
+var errGrillTargetsUsage = errors.New("usage: grilltargets [--count N] [--named-count N] <base>, N >= 1")
 
 // grillFile は1つのテストファイルの base と HEAD の中身。nil はその版にファイルが無いことを表す。
 type grillFile struct {
@@ -53,7 +53,8 @@ type grillFile struct {
 }
 
 func runGrillTargets(ctx context.Context, cmd *cli.Command) error {
-	if cmd.Args().Len() != 1 {
+	count, namedCount := cmd.Int(grillCountFlag), cmd.Int(grillNamedCountFlag)
+	if cmd.Args().Len() != 1 || count < 1 || namedCount < 1 {
 		return errGrillTargetsUsage
 	}
 	files, err := changedTestFiles(ctx, cmd.Args().Get(0))
@@ -64,7 +65,7 @@ func runGrillTargets(ctx context.Context, cmd *cli.Command) error {
 	if err != nil {
 		return err
 	}
-	for _, line := range grillPlan(targets, cmd.Int(grillCountFlag), cmd.Int(grillNamedCountFlag), runtime.NumCPU()) {
+	for _, line := range grillPlan(targets, count, namedCount, runtime.NumCPU()) {
 		if _, err := fmt.Fprintln(cmd.Writer, line); err != nil {
 			return err
 		}
@@ -183,7 +184,7 @@ func grillTargets(files []grillFile) (grillTargetSet, error) {
 // パッケージ全体は count 回、名前で選んだテストは namedCount 回実行する。
 // 1行を1つのプロセスで実行する。-count で1つのプロセスに重ねると、反復ぶん積み上がったメモリで runner が強制終了される。
 // 名前で選んだテストは軽いので GOMAXPROCS を全コア・1・2 と巡回させ、スケジューリングを揺らす。
-// go の -p は GOMAXPROCS に従うので、ビルドとパッケージの並列が落ちないよう全コアに固定する。
+// go の -p と -parallel は GOMAXPROCS に従うので全コアに固定し、揺らすのは実行するスレッドの数だけにする。
 // パッケージ全体は全コアのままにする。並列のテストが多く、1 にすると大きく延びる。
 func grillPlan(t grillTargetSet, count, namedCount, nproc int) []string {
 	var lines []string
@@ -193,7 +194,7 @@ func grillPlan(t grillTargetSet, count, namedCount, nproc int) []string {
 		}
 		if len(t.named) > 0 && round <= namedCount {
 			procs := [3]int{nproc, 1, 2}[(round-1)%3]
-			lines = append(lines, fmt.Sprintf("%d %d -p=%d -run=%s %s", round, procs, nproc, t.run, strings.Join(t.named, " ")))
+			lines = append(lines, fmt.Sprintf("%d %d -p=%d -parallel=%d -run=%s %s", round, procs, nproc, nproc, t.run, strings.Join(t.named, " ")))
 		}
 	}
 	return lines

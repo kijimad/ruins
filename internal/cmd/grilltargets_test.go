@@ -195,11 +195,24 @@ func TestGrillTargets_パースできないファイルはエラーを返す(t *
 	require.ErrorAs(t, err, &syntaxErr)
 }
 
-func TestRunGrillTargets_基点が無ければ使い方のエラーを返す(t *testing.T) {
+func TestRunGrillTargets_使い方のエラーを返す(t *testing.T) {
 	t.Parallel()
 
-	err := CmdGrillTargets.Run(t.Context(), []string{"grilltargets"})
-	require.ErrorIs(t, err, errGrillTargetsUsage)
+	tests := []struct {
+		name string
+		args []string
+	}{
+		{name: "基点が無い", args: []string{"grilltargets"}},
+		{name: "回数が0", args: []string{"grilltargets", "--count", "0", "origin/main"}},
+		{name: "名前で選ぶ回数が負", args: []string{"grilltargets", "--named-count", "-1", "origin/main"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			err := CmdGrillTargets.Run(t.Context(), tt.args)
+			require.ErrorIs(t, err, errGrillTargetsUsage)
+		})
+	}
 }
 
 func TestGrillPlan(t *testing.T) {
@@ -214,10 +227,10 @@ func TestGrillPlan(t *testing.T) {
 			name:    "パッケージ全体は全コアで count 回、名前で選んだものは GOMAXPROCS を巡回させて namedCount 回",
 			targets: grillTargetSet{whole: []string{"./a", "./b"}, run: "^(TestX)$", named: []string{"./c"}},
 			want: []string{
-				"1 8 ./a ./b", "1 8 -p=8 -run=^(TestX)$ ./c",
-				"2 8 ./a ./b", "2 1 -p=8 -run=^(TestX)$ ./c",
-				"3 2 -p=8 -run=^(TestX)$ ./c",
-				"4 8 -p=8 -run=^(TestX)$ ./c",
+				"1 8 ./a ./b", "1 8 -p=8 -parallel=8 -run=^(TestX)$ ./c",
+				"2 8 ./a ./b", "2 1 -p=8 -parallel=8 -run=^(TestX)$ ./c",
+				"3 2 -p=8 -parallel=8 -run=^(TestX)$ ./c",
+				"4 8 -p=8 -parallel=8 -run=^(TestX)$ ./c",
 			},
 		},
 		{
