@@ -1941,11 +1941,11 @@ msgstr "工事看板"
 msgid "Crate"
 msgstr "木箱"
 
-msgid "Storage Crate"
-msgstr "保管木箱"
+msgid "Storage Chest"
+msgstr "保管箱"
 
-msgid "A storage crate. Place it on your cube's body to hold cargo."
-msgstr "保管用の木箱。キューブの車体に置くと貨物を入れられる。"
+msgid "A storage chest. Place it on your cube's body to hold cargo."
+msgstr "保管用の鉄の箱。キューブの車体に置くと貨物を入れられる。"
 
 msgid "Camp Lantern"
 msgstr "野営ランタン"
@@ -2153,6 +2153,9 @@ msgstr "二人がけのソファ"
 
 msgid "Work Desk"
 msgstr "仕事机"
+
+msgid "Steel Chest"
+msgstr "鉄の収納箱"
 
 msgid "Fireplace"
 msgstr "暖炉"

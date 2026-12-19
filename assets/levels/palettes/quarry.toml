@@ -53,7 +53,7 @@ lootTable = "power_control"
 
 [palette.props."Y"]
 tile = "floor_concrete"
-id = "work_desk"
+id = "workbench"
 
 [palette.props."h"]
 tile = "floor_concrete"

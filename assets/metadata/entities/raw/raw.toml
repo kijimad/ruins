@@ -18091,11 +18091,11 @@
     fuelCapacityBonus = 1500
 
 [[items]]
-  description = "A storage crate. Place it on your cube's body to hold cargo."
+  description = "A storage chest. Place it on your cube's body to hold cargo."
   id = "deployable_storage"
-  material = "wood"
-  name = "Storage Crate"
-  spriteKey = "wooden_crate"
+  material = "metal"
+  name = "Storage Chest"
+  spriteKey = "steel_chest"
   spriteSheetName = "field"
   value = 60
   weight = "5 kg"
@@ -18108,7 +18108,7 @@
   id = "deployable_bed"
   material = "cloth"
   name = "Camp Bed"
-  spriteKey = "bed"
+  spriteKey = "camp_bed"
   spriteSheetName = "field"
   value = 90
   weight = "6 kg"
@@ -18121,7 +18121,7 @@
   id = "deployable_workbench"
   material = "metal"
   name = "Workbench"
-  spriteKey = "work_desk"
+  spriteKey = "workbench"
   spriteSheetName = "field"
   value = 120
   weight = "8 kg"
@@ -25842,6 +25842,50 @@
   [props.spriteRender]
     depth = "taller"
     spriteKey = "fuel_reserve"
+    spriteSheetName = "field"
+
+[[props]]
+  description = "灰色の鋼の収納箱。留め金の付いた蓋。工場や倉庫の保管用"
+  hp = 30
+  id = "steel_chest"
+  name = "Steel Chest"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "scrap_iron"
+  [props.passable]
+    cost = 100
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "steel_chest"
+    spriteSheetName = "field"
+  [props.storage]
+    lootCount = "2d3"
+    lootTableId = "depot_storage"
+    maxWeight = "40 kg"
+
+[[props]]
+  description = "万力を付けた鋼の工作台。奥の板に工具が掛かる。工場や作業場"
+  hp = 30
+  id = "workbench"
+  name = "Workbench"
+  remainsId = "metal_fragments"
+  seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "scrap_iron"
+  [props.passable]
+    cost = 100
+  [props.spriteRender]
+    depth = "taller"
+    spriteKey = "workbench"
     spriteSheetName = "field"
 
 [[recipes]]
