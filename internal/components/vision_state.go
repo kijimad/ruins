@@ -9,9 +9,9 @@ type VisionState struct {
 	VisibleTiles map[GridElement]bool
 	// LightSourceCache は視界内タイルの光源情報。視界更新のたびに再構築される
 	LightSourceCache map[GridElement]LightInfo
-	// inputs は前に視界を計算したときの入力。computed が偽なら一度も計算していない。
-	// ロードと新しいゲームでは VisionState ごと作り直すので、最初のフレームで必ず計算する
-	inputs   VisionInputs
+	// inputs は前に視界を計算したときの入力
+	inputs VisionInputs
+	// computed は一度でも視界を計算したか。ロードと新しいゲームでは VisionState ごと作り直すので、最初のフレームで必ず計算する
 	computed bool
 }
 
