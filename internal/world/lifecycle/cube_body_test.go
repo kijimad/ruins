@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -163,4 +164,21 @@ func TestTurnCube_東へ向き直ると枠のマスが操縦盤を中心に回�
 		}
 	}
 	assert.ElementsMatch(t, want, query.BodyTiles(world, cube), "北を向いた幅3×長さ4の車体が、東を向いて操縦盤から西へ伸びる長さ4×幅3になる")
+}
+
+// TestCubes_最初の設備は車体の最初の形に入る は、実データのキューブの最初の設備の位置が、操縦盤のマスを除く車体の最初の形の
+// マスにあることを確かめる。車体の最初の形は Go にあり raw の読み込みでは確かめられないので、ここで止める
+func TestCubes_最初の設備は車体の最初の形に入る(t *testing.T) {
+	t.Parallel()
+	shape := map[plane.Coord[consts.Tile]]bool{}
+	for _, o := range query.DefaultBodyShape() {
+		shape[o] = true
+	}
+	delete(shape, plane.Coord[consts.Tile]{})
+	for _, c := range raw.PtrSlice(testutil.InitTestWorld(t).Resources.RawMaster.Cubes) {
+		for _, f := range c.StartingFacilities {
+			at := plane.Coord[consts.Tile]{X: consts.Tile(f.X), Y: consts.Tile(f.Y)}
+			assert.True(t, shape[at], "キューブ %s の最初の設備 %s の位置 %s", c.Id, f.Id, at)
+		}
+	}
 }
