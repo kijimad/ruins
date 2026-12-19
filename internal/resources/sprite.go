@@ -101,7 +101,8 @@ func (s *SpriteStore) Silhouette(sheet string) *ebiten.Image {
 	return img
 }
 
-// silhouetteOf は src の透明でない画素を不透明な白にし、残りを透明にした画像を返す。左上を原点に置き直す
+// silhouetteOf は src の透明でない画素を不透明な白にし、残りを透明にした画像を返す。左上を原点に置き直す。
+// 半透明の画素も不透明にするので、端をぼかした絵では外枠が太る。ドット絵だけを前提にする
 func silhouetteOf(src image.Image) *image.NRGBA {
 	b := src.Bounds()
 	out := image.NewNRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))

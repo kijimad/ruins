@@ -4,9 +4,14 @@ import (
 	"image"
 	"testing"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestAppendOutline(t *testing.T) {
@@ -35,4 +40,26 @@ func TestAppendOutline(t *testing.T) {
 		t.Parallel()
 		assert.Equal(t, []spriteDraw{d}, appendOutline([]spriteDraw{d}, d, nil))
 	})
+}
+
+func TestOutlined_ターンで動き死んでいない物だけを囲う(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	require.NoError(t, err)
+	slime, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 2, Y: 1}, "slime")
+	require.NoError(t, err)
+	corpse, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 3, Y: 1}, "slime")
+	require.NoError(t, err)
+	world.Components.Dead.Add(corpse, &gc.Dead{})
+	hearth, err := lifecycle.SpawnProp(world, "hearth", 4, 1)
+	require.NoError(t, err)
+	potion, err := lifecycle.SpawnFieldItem(world, "healing_potion", 5, 1, 1)
+	require.NoError(t, err)
+
+	got := map[string]bool{}
+	for name, e := range map[string]ecs.Entity{"player": player, "slime": slime, "corpse": corpse, "hearth": hearth, "potion": potion} {
+		got[name] = outlined(world, e)
+	}
+	assert.Equal(t, map[string]bool{"player": true, "slime": true, "corpse": false, "hearth": false, "potion": false}, got)
 }
