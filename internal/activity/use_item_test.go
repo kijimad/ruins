@@ -417,7 +417,7 @@ func TestConsumeBehavior_applyNutrition_鮮度で栄養が変わる(t *testing.T
 
 	tests := []struct {
 		name        string
-		now         consts.Turn // 生成は TotalTurns=0。bread の StageLength は 1500分
+		elapsed     consts.Turn // 生成からの経過。bread の StageLength は 1500分
 		startHunger int
 		wantHunger  int
 	}{
@@ -431,7 +431,7 @@ func TestConsumeBehavior_applyNutrition_鮮度で栄養が変わる(t *testing.T
 			world := testutil.InitTestWorld(t)
 			bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
 			require.NoError(t, err)
-			query.GetGameTime(world).TotalTurns = tt.now
+			query.GetGameTime(world).TotalTurns += tt.elapsed
 
 			actor := world.ECS.NewEntity()
 			hunger := gc.NewHunger()
@@ -452,7 +452,7 @@ func TestConsumeBehavior_applyNutrition_鮮度で減っても最低1は与える
 	world := testutil.InitTestWorld(t)
 	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
 	require.NoError(t, err)
-	query.GetGameTime(world).TotalTurns = 2 * 1500 * consts.Minute // 腐敗
+	query.GetGameTime(world).TotalTurns += 2 * 1500 * consts.Minute // 腐敗
 
 	actor := world.ECS.NewEntity()
 	hunger := gc.NewHunger()
@@ -483,7 +483,7 @@ func TestConsumeBehavior_applyNutrition_腐敗食は食中毒を起こしうる(
 			world := testutil.InitTestWorld(t)
 			bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
 			require.NoError(t, err)
-			query.GetGameTime(world).TotalTurns = 2 * 1500 * consts.Minute // 腐敗
+			query.GetGameTime(world).TotalTurns += 2 * 1500 * consts.Minute // 腐敗
 			world.Resources.Config.RNG = rand.New(rand.NewPCG(tt.seed, 0))
 
 			// Player を付けないのでログ経路を避けつつ、HealthStatus で発症先を用意する
@@ -508,9 +508,9 @@ func TestConsumeBehavior_食べたログに鮮度が出る(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name string
-		now  consts.Turn // 生成は TotalTurns=0。bread の StageLength は 1500分
-		want string
+		name    string
+		elapsed consts.Turn // 生成からの経過。bread の StageLength は 1500分
+		want    string
 	}{
 		{"新鮮", 0, "fresh"},
 		{"劣化", 1500 * consts.Minute, "old"},
@@ -522,7 +522,7 @@ func TestConsumeBehavior_食べたログに鮮度が出る(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
 			require.NoError(t, err)
-			query.GetGameTime(world).TotalTurns = tt.now
+			query.GetGameTime(world).TotalTurns += tt.elapsed
 
 			actor := world.ECS.NewEntity()
 			world.Components.Player.Add(actor, &gc.Player{})

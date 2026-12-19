@@ -345,9 +345,10 @@ func TestUpdateSpec_鮮度を表示する(t *testing.T) {
 	e := world.ECS.NewEntity()
 	// StageLength=10 に対し RotAccrued=15 は [10,20) の範囲なので劣化段階になる
 	world.Components.Perishable.Add(e, &gc.Perishable{
-		RotAccrued:  15,
-		StageLength: 10,
-		Rate:        1,
+		RotAccrued:     15,
+		RotUpdatedTurn: query.GetGameTime(world).TotalTurns,
+		StageLength:    10,
+		Rate:           1,
 	})
 
 	labels := uicore.CollectLabels(entityspec.BuildSpecPanel(entityspec.SpecRows(world, e), nil))

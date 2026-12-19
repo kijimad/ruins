@@ -24,12 +24,17 @@ const TurnsPerTimeOfDay = consts.Day / 6
 
 // GameTime はゲーム内時間を管理する
 type GameTime struct {
-	TotalTurns consts.Turn // run 開始からの経過ターン数
+	TotalTurns consts.Turn // 1日目の夜明けからの経過ターン数。run は RunStartTurn から始まる
 }
 
 // GetTimeOfDay は現在の時間帯を返す
 func (gt *GameTime) GetTimeOfDay() TimeOfDay {
 	return TimeOfDay(gt.TotalTurns % consts.Day / TurnsPerTimeOfDay)
+}
+
+// RunStartTurn は run を始める経過ターンを返す。ターン0の夜明けの始まりは日照が夜と同じ暗さなので、1日目の朝の中心から始める
+func RunStartTurn() consts.Turn {
+	return MidTurnAt(1, TimeMorning)
 }
 
 // StartTurnAt は day 日目の時間帯 tod が始まる経過ターンを返す
