@@ -293,5 +293,5 @@ func TestLoadRaws_人と敵はすべて待機の揺れ方を持つ(t *testing.T)
 		}
 		counts[id]++
 	}
-	assert.Equal(t, map[string]int{"breathe": 67, "vibrate": 12}, counts)
+	assert.Equal(t, map[string]int{"breathe": 50, "float": 17, "vibrate": 12}, counts)
 }
