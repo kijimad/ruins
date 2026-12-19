@@ -78,7 +78,9 @@ func executeOpenCubeMenu(actor, cube ecs.Entity, world w.World) (*ActionResult, 
 }
 
 // executeDrive は actor が cube の運転を始めるかやめる。運転しているキューブでは運転する者が操縦盤の上にいて、
-// 運転するのは1台だけ、という決まりを守るため、始めるのは操縦盤の上に立ち、ほかに運転しているキューブが無いときだけにする
+// 運転するのは1台だけ、という決まりを守るため、始めるのは操縦盤の上に立ち、ほかに運転しているキューブが無いときだけにする。
+// やめるのは立ち位置を見ない。運転している間は運転する者が操縦盤の上にいる決まりなので、やめて崩れる決まりが無い。
+// 運転の1歩は入力で動かす者を車体と一緒に動かすので、actor は入力で動かす者を前提にする
 func executeDrive(actor, cube ecs.Entity, world w.World) (*ActionResult, error) {
 	if !world.Components.Cube.Has(cube) {
 		return nil, errTargetNotCube
