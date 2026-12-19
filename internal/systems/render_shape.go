@@ -14,13 +14,14 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// linkedAt は linked の置物がある座標の集合を返す
-func linkedAt(world w.World) map[plane.Coord[consts.Tile]]bool {
+// linkedAt は画面に掛かるマスのうち、linked の置物がある座標の集合を返す
+func linkedAt(world w.World, view spriteView) map[plane.Coord[consts.Tile]]bool {
 	linked := map[plane.Coord[consts.Tile]]bool{}
 	q := query.ActiveFilter2[gc.SpriteRender, gc.GridElement](world).Without(ecs.C[gc.Tile]()).Query()
 	for q.Next() {
-		if world.Components.SpriteRender.Get(q.Entity()).Shape == rawschema.Linked {
-			linked[world.Components.GridElement.Get(q.Entity()).Coord] = true
+		c := world.Components.GridElement.Get(q.Entity()).Coord
+		if view.contains(c) && world.Components.SpriteRender.Get(q.Entity()).Shape == rawschema.Linked {
+			linked[c] = true
 		}
 	}
 	return linked

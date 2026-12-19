@@ -152,7 +152,7 @@ func (sys *RenderSpriteSystem) buildScene(world w.World) (spriteView, []spriteDr
 	draws := sys.draws[:0]
 	draws = sys.collectTiles(world, draws, view, visTint)
 	sys.cube.update(world)
-	draws = sys.collectObjects(world, draws, view, visTint, walls, linkedAt(world))
+	draws = sys.collectObjects(world, draws, view, visTint, walls, linkedAt(world, view))
 	draws = sys.collectCubeDecks(world, draws, view, visTint)
 	draws = sys.collectShadows(world, draws, view, visTint)
 	draws = collectFog(draws, view, fog, visTint)
@@ -299,8 +299,8 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 				draws = append(draws, span)
 			}
 		case rawschema.Inset:
-			// 視界の外の開け閉めを見せないよう、記憶のマスでは閉じた形にする
-			if vis && world.Components.Passage.Has(e) && world.Components.Passage.Get(e).Passable {
+			// 開け閉めで絵が差し替わるので、記憶のマスでも今の開閉で描く。絵と形を揃えるため、開いていれば記憶のマスでも板にする
+			if world.Components.Passage.Has(e) && world.Components.Passage.Get(e).Passable {
 				d.geo = openInsetGeoM(src.Dx(), src.Dy(), g.Coord, insetConnections(walls, g.Coord))
 			}
 			draws = append(draws, d)
@@ -401,6 +401,9 @@ func (sys *RenderSpriteSystem) collectShadows(world w.World, draws []spriteDraw,
 		// 見えていない南のマスに影を落とすと、まだ見ていないマスが床だと明かしてしまう
 		south := gc.GridElement{Coord: g.Add(consts.South.Delta())}
 		below, ok := floors[south.Coord]
+		if _, onDeck := sys.cube.tiles[south.Coord]; onDeck {
+			continue
+		}
 		if !ok || !visible(&south) || world.Components.SpriteRender.Get(below).Depth != rawschema.SpriteDepthFloor || isWall(world, below) {
 			continue
 		}

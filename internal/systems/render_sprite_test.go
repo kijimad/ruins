@@ -119,7 +119,7 @@ func TestCollectObjects_記憶のマスでは跡と動く物を描かず床の�
 	assert.Equal(t, []any{rawschema.SpriteDepthDecal.Rank(), true}, []any{draws[0].depth, draws[0].remembered})
 }
 
-func TestCollectObjects_開いた扉は見えていれば壁の脇の細い板に記憶のマスでは閉じた形で描く(t *testing.T) {
+func TestCollectObjects_開いた扉は見えていても記憶のマスでも壁の脇の細い板に描く(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
@@ -130,7 +130,7 @@ func TestCollectObjects_開いた扉は見えていれば壁の脇の細い板�
 		want    ebiten.GeoM
 	}{
 		{"見えている", true, openInsetGeoM(32, 32, center, connections{})},
-		{"記憶のマス", false, fitRect(32, 32, 25, 25, 1, 1)},
+		{"記憶のマス", false, openInsetGeoM(32, 32, center, connections{})},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
@@ -316,16 +316,16 @@ func TestCollectShadows_車体の枠は影を落とさず設備だけが影を�
 	}, draws, "操縦盤のマスだけに影を落とす")
 }
 
-func TestCollectShadows_壁の影は見えている南の床にだけ落とす(t *testing.T) {
+func TestCollectShadows_壁の影は見えている南の床にだけ落とし甲板には落とさない(t *testing.T) {
 	t.Parallel()
 	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 20, Y: 20}}
-	// 8,6 の床だけが見えていない
+	// 8,6 の床だけが見えていない。11,6 は車体の甲板
 	visible := func(g *gc.GridElement) ([3]float64, bool, bool) {
 		v := g.Coord != plane.Coord[consts.Tile]{X: 8, Y: 6}
 		return [3]float64{1, 1, 1}, v, v
 	}
 	world := testutil.InitTestWorld(t)
-	for _, x := range []consts.Tile{5, 8} {
+	for _, x := range []consts.Tile{5, 8, 11} {
 		_, err := lifecycle.SpawnTile(world, consts.TileNameWall, x, 5, nil)
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnTile(world, consts.TileNameFloor, x, 6, nil)
@@ -333,7 +333,7 @@ func TestCollectShadows_壁の影は見えている南の床にだけ落とす(t
 	}
 
 	sys := &RenderSpriteSystem{}
-	sys.cube.update(world)
+	sys.cube.tiles = map[plane.Coord[consts.Tile]]bodyXform{{X: 11, Y: 6}: {}}
 	draws := sys.collectShadows(world, nil, view, visible)
 
 	assert.Equal(t, []spriteDraw{
