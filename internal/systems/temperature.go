@@ -51,7 +51,6 @@ func (sys *TemperatureSystem) Update(world w.World) error {
 	}
 
 	// 体温の生存機構はプレイヤーと味方だけに適用する。空腹・疲労と同じく敵には効かせない
-	var toMark []ecs.Entity
 	healthQuery := query.ActiveFilter3[gc.HealthStatus, gc.GridElement, gc.FactionAlly](world).Query()
 	for healthQuery.Next() {
 		entity := healthQuery.Entity()
@@ -67,18 +66,7 @@ func (sys *TemperatureSystem) Update(world w.World) error {
 		coldProgressPct := query.ProficiencyValue(world, entity, rawschema.ProficiencyIdColdProgress)
 
 		// 体温の帯判定から健康状態を更新
-		hasChange := updateTemperatureConditions(world, hs, isPlayer, coldProgressPct)
-
-		// 状態変化があれば属性を再計算
-		if isPlayer && hasChange {
-			toMark = append(toMark, entity)
-		}
-	}
-
-	for _, entity := range toMark {
-		if !world.Components.StatsChanged.Has(entity) {
-			world.Components.StatsChanged.Add(entity, &gc.StatsChanged{})
-		}
+		updateTemperatureConditions(world, hs, isPlayer, coldProgressPct)
 	}
 
 	return nil
@@ -127,9 +115,7 @@ func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int, env gc.Ti
 // - 帯の外では超過に応じてタイマーが進み、帯の中では自然回復する。
 // - isPlayerがtrueの場合、状態変化時にログを出力する。
 // - coldProgressPctは低体温進行倍率%。100が基準で、低いほど進行が遅くなる。
-// - 戻り値: 状態のSeverityが変化した場合trueを返す
-func updateTemperatureConditions(world w.World, hs *gc.HealthStatus, isPlayer bool, coldProgressPct consts.Percent) bool {
-	hasChange := false
+func updateTemperatureConditions(world w.World, hs *gc.HealthStatus, isPlayer bool, coldProgressPct consts.Percent) {
 	partHealth := &hs.Parts[gc.BodyPartWholeBody]
 	offset := hs.BodyTempOffset
 
@@ -146,15 +132,10 @@ func updateTemperatureConditions(world w.World, hs *gc.HealthStatus, isPlayer bo
 	}
 
 	for _, change := range changes {
-		if change.Prev != change.Current {
-			hasChange = true
-			if isPlayer {
-				logTemperatureChange(world, change.Current, change.Prev)
-			}
+		if change.Prev != change.Current && isPlayer {
+			logTemperatureChange(world, change.Current, change.Prev)
 		}
 	}
-
-	return hasChange
 }
 
 // timerProgress は正常帯からの超過 excess °C に応じた、1分のタイマー進行量を返す。

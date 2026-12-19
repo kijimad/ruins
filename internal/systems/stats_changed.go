@@ -3,7 +3,6 @@ package systems
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/formula"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -35,16 +34,12 @@ func (sys *StatsChangedSystem) Update(world w.World) error {
 		if world.Components.Abilities.Has(entity) {
 			updateCharacterStats(world, entity)
 		}
-		if world.Components.Cube.Has(entity) {
-			updateCubeFuelCapacity(world, entity)
-		}
 	}
 	return nil
 }
 
-// updateCharacterStats は能力値から HP・AP の上限を作り直し、持っている光源をプレイヤーへ写す。
+// updateCharacterStats は持っている光源をプレイヤーへ写し、重さを計算し直させる。
 func updateCharacterStats(world w.World, entity ecs.Entity) {
-	abils, _ := query.AbilitiesOf(world, entity)
 
 	// 持っている光源をプレイヤー自身の LightSource へ写す。持ち物は位置を持たず vision に
 	// 拾われないので、位置を持つプレイヤーが代わりに光源になる。複数あれば最も明るいもの。
@@ -71,33 +66,10 @@ func updateCharacterStats(world w.World, entity ecs.Entity) {
 		query.GetVisionState(world).RequestUpdate()
 	}
 
-	if world.Components.HP.Has(entity) {
-		hp := world.Components.HP.Get(entity)
-		hp.Max = formula.CalcHP(abils.Vitality.Total(), abils.Strength.Total(), abils.Sensation.Total())
-		hp.Current = min(hp.Max, hp.Current)
-	}
-
 	if world.Components.WeightCapacity.Has(entity) {
 		// 所持重量を再計算する。力が変化した場合に最大重量が変わるので
 		if !world.Components.WeightDirty.Has(entity) {
 			world.Components.WeightDirty.Add(entity, &gc.WeightDirty{})
 		}
-	}
-
-	if world.Components.TurnBased.Has(entity) {
-		maxAP := query.CalculateMaxActionPoints(world, entity)
-		turnBased := world.Components.TurnBased.Get(entity)
-		turnBased.AP.Max = maxAP
-		if turnBased.AP.Current > maxAP {
-			turnBased.AP.Current = maxAP
-		}
-	}
-}
-
-// updateCubeFuelCapacity はモジュールを外して上限が下がったときに、キューブにためた量を上限で切り詰める。
-func updateCubeFuelCapacity(world w.World, cube ecs.Entity) {
-	if capacity, ok := query.EnergyCapacity(world, cube); ok && world.Components.EnergyStore.Has(cube) {
-		store := world.Components.EnergyStore.Get(cube)
-		store.Amount = min(store.Amount, capacity)
 	}
 }

@@ -1,0 +1,140 @@
+package lifecycle
+
+import (
+	"testing"
+
+	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/formula"
+	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestMoveToBackpack_装備を外した直後にAPを上限で切り詰める(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player := world.ECS.NewEntity()
+	world.Components.Abilities.Add(player, &gc.Abilities{Agility: gc.Ability{Base: 5}, Dexterity: gc.Ability{Base: 5}})
+	world.Components.TurnBased.Add(player, &gc.TurnBased{})
+	ring := world.ECS.NewEntity()
+	world.Components.Wearable.Add(ring, &gc.Wearable{EquipmentCategory: rawschema.EquipmentCategoryJEWELRY, EquipBonus: gc.EquipBonus{Agility: 10}})
+	MoveToEquip(world, ring, player, gc.SlotJewelry)
+	ap := &world.Components.TurnBased.Get(player).AP
+	ap.Current = ap.Max
+
+	require.NoError(t, MoveToBackpack(world, ring, player))
+
+	// AP = 100 + 素早さ5*3 + 器用さ5 = 120
+	assert.Equal(t, gc.IntPool{Current: 120, Max: 120}, world.Components.TurnBased.Get(player).AP)
+}
+
+func TestMoveToEquip_装備の出し入れでAPの上限を作り直す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player := world.ECS.NewEntity()
+	world.Components.Abilities.Add(player, &gc.Abilities{
+		Vitality:  gc.Ability{Base: 10},
+		Strength:  gc.Ability{Base: 5},
+		Sensation: gc.Ability{Base: 5},
+		Dexterity: gc.Ability{Base: 5},
+		Agility:   gc.Ability{Base: 5},
+	})
+	initialAP := query.CalculateMaxActionPoints(world, player)
+	world.Components.TurnBased.Add(player, &gc.TurnBased{AP: gc.IntPool{Current: initialAP, Max: initialAP}})
+	ring := world.ECS.NewEntity()
+	world.Components.Wearable.Add(ring, &gc.Wearable{EquipmentCategory: rawschema.EquipmentCategoryJEWELRY, EquipBonus: gc.EquipBonus{Agility: 10}})
+
+	MoveToEquip(world, ring, player, gc.SlotJewelry)
+	assert.Greater(t, world.Components.TurnBased.Get(player).AP.Max, initialAP, "装備追加でAP.Maxが増加する")
+
+	require.NoError(t, MoveToBackpack(world, ring, player))
+	assert.Equal(t, initialAP, world.Components.TurnBased.Get(player).AP.Max, "装備を外すとAP.Maxが元に戻る")
+}
+
+func TestMoveToBackpack_装備を外した直後にHPの上限が下がる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player := world.ECS.NewEntity()
+	world.Components.Abilities.Add(player, &gc.Abilities{Vitality: gc.Ability{Base: 10}, Strength: gc.Ability{Base: 5}, Sensation: gc.Ability{Base: 5}})
+	world.Components.HP.Add(player, &gc.HP{})
+	armor := world.ECS.NewEntity()
+	world.Components.Wearable.Add(armor, &gc.Wearable{EquipmentCategory: rawschema.EquipmentCategoryTORSO, EquipBonus: gc.EquipBonus{Vitality: 10}})
+
+	MoveToEquip(world, armor, player, gc.SlotTorso)
+	hp := world.Components.HP.Get(player)
+	hp.Current = hp.Max
+	assert.Equal(t, formula.CalcHP(20, 5, 5), hp.Max, "装備追加でHP.Maxが増加する")
+
+	require.NoError(t, MoveToBackpack(world, armor, player))
+	assert.Equal(t, gc.HP{Current: formula.CalcHP(10, 5, 5), Max: formula.CalcHP(10, 5, 5)}, *world.Components.HP.Get(player))
+}
+
+func TestRemoveItem_装備した物を消した直後にHPの上限が下がる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player := world.ECS.NewEntity()
+	world.Components.Abilities.Add(player, &gc.Abilities{Vitality: gc.Ability{Base: 10}, Strength: gc.Ability{Base: 5}, Sensation: gc.Ability{Base: 5}})
+	world.Components.HP.Add(player, &gc.HP{})
+	armor := world.ECS.NewEntity()
+	world.Components.Wearable.Add(armor, &gc.Wearable{EquipmentCategory: rawschema.EquipmentCategoryTORSO, EquipBonus: gc.EquipBonus{Vitality: 10}})
+	MoveToEquip(world, armor, player, gc.SlotTorso)
+	hp := world.Components.HP.Get(player)
+	hp.Current = hp.Max
+
+	RemoveItem(world, armor)
+
+	assert.False(t, world.ECS.Alive(armor))
+	assert.Equal(t, gc.HP{Current: formula.CalcHP(10, 5, 5), Max: formula.CalcHP(10, 5, 5)}, *world.Components.HP.Get(player))
+}
+
+func TestRefitOwner_装備が無ければスポーン時と同じHP上限になる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	enemy, err := SpawnEnemy(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "fireball")
+	require.NoError(t, err)
+	spawned := world.Components.HP.Get(enemy).Max
+
+	refitOwner(world, enemy)
+
+	assert.Equal(t, spawned, world.Components.HP.Get(enemy).Max)
+}
+
+func TestMoveToInstalled_モジュールの着脱でキューブの燃料を上限で切り詰める(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	require.NoError(t, err)
+	cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
+	require.NoError(t, err)
+	module, err := SpawnBackpackItem(world, "cube_fuel_module", 1)
+	require.NoError(t, err)
+
+	// 装着で上限が伸びる。満タンだった現在値はそのまま
+	MoveToInstalled(world, module, cube, 0)
+	capacity, _ := query.EnergyCapacity(world, cube)
+	assert.Equal(t, []gc.EnergyAmount{gc.EnergyAmount(consts.CubeFuelCapacityBase + 1500), gc.EnergyAmount(consts.CubeFuelCapacityBase)}, []gc.EnergyAmount{capacity, world.Components.EnergyStore.Get(cube).Amount})
+
+	// 上限まで給油してから外すと、下がった上限まで切り詰める
+	world.Components.EnergyStore.Get(cube).Amount = gc.EnergyAmount(consts.CubeFuelCapacityBase + 1500)
+	require.NoError(t, MoveToBackpack(world, module, player))
+	assert.Equal(t, gc.EnergyAmount(consts.CubeFuelCapacityBase), world.Components.EnergyStore.Get(cube).Amount)
+}
+
+func TestRefitOwner_能力値と燃料タンクを両方持つ実体はどちらも合わせ直す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
+	require.NoError(t, err)
+	world.Components.Abilities.Add(cube, &gc.Abilities{Agility: gc.Ability{Base: 5}})
+	world.Components.TurnBased.Add(cube, &gc.TurnBased{AP: gc.IntPool{Current: 999, Max: 999}})
+	world.Components.EnergyStore.Get(cube).Amount = gc.EnergyAmount(consts.CubeFuelCapacityBase) + 100
+
+	refitOwner(world, cube)
+
+	assert.Equal(t, gc.IntPool{Current: 115, Max: 115}, world.Components.TurnBased.Get(cube).AP)
+	assert.Equal(t, gc.EnergyAmount(consts.CubeFuelCapacityBase), world.Components.EnergyStore.Get(cube).Amount, "上限で切り詰める")
+}

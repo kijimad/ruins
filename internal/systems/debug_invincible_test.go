@@ -32,10 +32,6 @@ func TestDebugInvincibleSystem_致死の一撃で倒れたプレイヤーを満�
 	gameaction.ApplyDamage(world, enemy, 1, player)
 	require.True(t, world.Components.Dead.Has(player))
 
-	if world.Components.StatsChanged.Has(player) {
-		world.Components.StatsChanged.Remove(player)
-	}
-
 	require.NoError(t, (&DebugInvincibleSystem{}).Update(world))
 	hp := world.Components.HP.Get(player)
 	hunger := world.Components.Hunger.Get(player)
@@ -45,7 +41,6 @@ func TestDebugInvincibleSystem_致死の一撃で倒れたプレイヤーを満�
 	for _, part := range world.Components.HealthStatus.Get(player).Parts {
 		assert.Empty(t, part.Conditions, "怪我も治す")
 	}
-	assert.True(t, world.Components.StatsChanged.Has(player), "不調を消したら能力値を計算し直させる")
 	assert.Equal(t, hunger.Max, hunger.Current)
 	assert.Zero(t, world.Components.Fatigue.Get(player).Current)
 	enemyHP := world.Components.HP.Get(enemy)

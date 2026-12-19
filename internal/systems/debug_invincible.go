@@ -39,16 +39,8 @@ func (sys *DebugInvincibleSystem) Update(world w.World) error {
 		if world.Components.HealthStatus.Has(p) {
 			hs := world.Components.HealthStatus.Get(p)
 			hs.BodyTempOffset = 0
-			healed := false
 			for i := range hs.Parts {
-				if len(hs.Parts[i].Conditions) > 0 {
-					hs.Parts[i].Conditions = nil
-					healed = true
-				}
-			}
-			// 不調は能力値を下げるので、消したら能力値を計算し直させる
-			if healed && !world.Components.StatsChanged.Has(p) {
-				world.Components.StatsChanged.Add(p, &gc.StatsChanged{})
+				hs.Parts[i].Conditions = nil
 			}
 		}
 		if world.Components.Hunger.Has(p) {
