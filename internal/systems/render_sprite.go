@@ -234,7 +234,8 @@ func (sys *RenderSpriteSystem) collectTiles(world w.World, draws []spriteDraw, v
 }
 
 // tilesInView は描く矩形の中のタイルを座標ごとに集め、描画の段が高さのあるもの taller のタイルの座標を walls に集める。
-// walls は扉がつながる壁を探すのに、tiles は壁の影を落とす床を探すのに使う
+// walls は扉がつながる壁を探すのに、tiles は壁の影を落とす床を探すのに使う。矩形の南の端の壁は南隣が引けず影を落とさないが、
+// 矩形は画面より viewMargin だけ広いので画面には出ない
 func tilesInView(world w.World, view spriteView) (map[plane.Coord[consts.Tile]]ecs.Entity, map[plane.Coord[consts.Tile]]bool) {
 	tiles := map[plane.Coord[consts.Tile]]ecs.Entity{}
 	walls := map[plane.Coord[consts.Tile]]bool{}

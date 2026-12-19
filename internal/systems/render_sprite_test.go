@@ -12,6 +12,7 @@ import (
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/tileview"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -309,7 +310,8 @@ func TestCollectShadows_車体の枠は影を落とさず設備だけが影を�
 
 	sys := &RenderSpriteSystem{}
 	sys.cube.update(world)
-	draws := sys.collectShadows(world, nil, view, visible, nil)
+	tiles, _ := tilesInView(world, view)
+	draws := sys.collectShadows(world, nil, view, visible, tiles)
 
 	assert.Equal(t, []spriteDraw{
 		{atlas: whitePixel(), src: whitePixelRect, geo: fitRect(1, 1, 25.125, 25.5, 0.75, 0.5), alpha: moverShadowAlpha, layer: drawLayerShadow},
@@ -377,4 +379,21 @@ func TestBatch_画像か記憶の印が変わるか頂点の上限の手前で�
 			assert.Equal(t, tc.want, got)
 		})
 	}
+}
+
+func TestTilesInView_描く矩形の中のタイルと背の高いタイルを集める(t *testing.T) {
+	t.Parallel()
+	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 10, Y: 10}}
+	world := testutil.InitTestWorld(t)
+	wall, err := lifecycle.SpawnTile(world, consts.TileNameWall, 1, 1, nil)
+	require.NoError(t, err)
+	floor, err := lifecycle.SpawnTile(world, consts.TileNameFloor, 2, 1, nil)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnTile(world, consts.TileNameWall, 11, 1, nil)
+	require.NoError(t, err)
+
+	tiles, walls := tilesInView(world, view)
+
+	assert.Equal(t, map[plane.Coord[consts.Tile]]ecs.Entity{{X: 1, Y: 1}: wall, {X: 2, Y: 1}: floor}, tiles)
+	assert.Equal(t, map[plane.Coord[consts.Tile]]bool{{X: 1, Y: 1}: true}, walls)
 }
