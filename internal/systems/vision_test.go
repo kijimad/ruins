@@ -597,3 +597,44 @@ func TestCollectLitLights_拾った灯りは拾ったステージを離れても
 
 	assert.Equal(t, []litLight{{pos: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 3}}, light: *world.Components.LightSource.Get(torch)}}, collectLitLights(world), "置いた灯りは退避し、持った松明は持ち主と一緒に来る")
 }
+
+// 計算し直したかは、見えるマスを空にしておき、埋め直されたかで確かめる
+func TestVisionSystem_入力が変わったときだけ計算し直す(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name   string
+		change func(world w.World)
+		redone bool
+	}{
+		{name: "何も変えない", change: func(w.World) {}, redone: false},
+		{name: "灯りを点ける", change: func(world w.World) {
+			lamp := world.ECS.NewEntity()
+			world.Components.GridElement.Add(lamp, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 12, Y: 10}})
+			world.Components.LightSource.Add(lamp, &gc.LightSource{Radius: 3, Enabled: true})
+		}, redone: true},
+		{name: "見通せない物を置く", change: func(world w.World) {
+			wall := world.ECS.NewEntity()
+			world.Components.GridElement.Add(wall, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 10}})
+			world.Components.Visibility.Add(wall, &gc.Visibility{SeeThrough: false})
+		}, redone: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			player := world.ECS.NewEntity()
+			world.Components.Player.Add(player, &gc.Player{})
+			world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
+			sys := NewVisionSystem()
+			require.NoError(t, sys.Update(world))
+			vs := query.GetVisionState(world)
+			require.NotEmpty(t, vs.VisibleTiles, "前提として最初の計算で見えるマスがある")
+			vs.VisibleTiles = map[gc.GridElement]bool{}
+
+			tc.change(world)
+			require.NoError(t, sys.Update(world))
+
+			assert.Equal(t, tc.redone, len(vs.VisibleTiles) > 0)
+		})
+	}
+}
