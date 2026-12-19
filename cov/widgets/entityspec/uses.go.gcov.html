@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-19 14:17:01</td>
+            <td class="headerValue">2026-12-19 16:15:01</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -98,7 +98,7 @@
 <span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L37"><span class="lineNum">      37</span>              :         // 道具は専用コンポーネントを持たず raw 定義の有無で判定する</span>
 <span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         if _, ok := raw.FindTool(world.Resources.RawMaster, query.GetEntityID(e, world)); ok {</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                 uses = append(uses, query.T(world, &quot;Breaks objects efficiently&quot;))</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                 uses = append(uses, query.T(world, &quot;Usable as a tool&quot;))</span></span>
 <span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         if len(uses) == 0 {</span></span>
 <span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :                 return nil</span></span>

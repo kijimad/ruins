@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">85.9&nbsp;%</td>
+            <td class="headerCovTableEntryHi">93.5&nbsp;%</td>
             <td class="headerCovTableEntry">92</td>
-            <td class="headerCovTableEntry">79</td>
+            <td class="headerCovTableEntry">86</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-19 14:17:01</td>
+            <td class="headerValue">2026-12-19 16:15:01</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -93,13 +93,13 @@
 <span id="L31"><span class="lineNum">      31</span>              : </span>
 <span id="L32"><span class="lineNum">      32</span>              : // InReach は actor の手が target に届くかを返す。actor が持っているか、足元か隣のマスに置いてあれば届く</span>
 <span id="L33"><span class="lineNum">      33</span>              : func InReach(world w.World, actor, target ecs.Entity) bool {</span>
-<span id="L34"><span class="lineNum">      34</span> <span class="tlaUNC">           0 :         if CarriedBy(world, target, actor) {</span></span>
-<span id="L35"><span class="lineNum">      35</span> <span class="tlaUNC">           0 :                 return true</span></span>
-<span id="L36"><span class="lineNum">      36</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L37"><span class="lineNum">      37</span> <span class="tlaUNC">           0 :         if !world.Components.GridElement.Has(actor) || !world.Components.GridElement.Has(target) {</span></span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaUNC">           0 :                 return false</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L40"><span class="lineNum">      40</span> <span class="tlaUNC">           0 :         return plane.Chebyshev(world.Components.GridElement.Get(actor).Coord, world.Components.GridElement.Get(target).Coord) &lt;= 1</span></span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         if CarriedBy(world, target, actor) {</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :                 return true</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :         if !world.Components.GridElement.Has(actor) || !world.Components.GridElement.Has(target) {</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :                 return false</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         return plane.Chebyshev(world.Components.GridElement.Get(actor).Coord, world.Components.GridElement.Get(target).Coord) &lt;= 1</span></span>
 <span id="L41"><span class="lineNum">      41</span>              : }</span>
 <span id="L42"><span class="lineNum">      42</span>              : </span>
 <span id="L43"><span class="lineNum">      43</span>              : // IsPlacedOrCarried は entity がマスに置いてあるか、持たれているかを返す。収納の中の物は偽</span>
