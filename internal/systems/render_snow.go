@@ -1,6 +1,8 @@
 package systems
 
 import (
+	"image"
+
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -15,7 +17,8 @@ import (
 // snowLayer は1回の描画で地面に重ねる雪の層。雪の割合はその日の平均気温から決まり行ごとに同じなので、
 // 行ごとに1回だけ求める
 type snowLayer struct {
-	img       *ebiten.Image
+	atlas     *ebiten.Image
+	src       image.Rectangle
 	fractions map[consts.Tile]float64
 }
 
@@ -26,7 +29,7 @@ func newSnowLayer(world w.World) *snowLayer {
 	if err != nil {
 		return l
 	}
-	l.img = spriteImage(world, &gc.SpriteRender{SpriteSheetName: row.SpriteRender.SpriteSheetName, SpriteKey: row.SpriteRender.SpriteKey})
+	l.atlas, l.src, _ = spriteRect(world, &gc.SpriteRender{SpriteSheetName: row.SpriteRender.SpriteSheetName, SpriteKey: row.SpriteRender.SpriteKey})
 	return l
 }
 
@@ -50,7 +53,7 @@ func (l *snowLayer) amount(world w.World, e ecs.Entity, c plane.Coord[consts.Til
 // add は地面 e の上に、積もる量を不透明度にした雪の絵を重ねる。雪の段で、地面より後、跡や床の模様より先に描く。
 // 雪の絵は白に近く、日中の底上げで 1.0 を超えると影の色まで白に潰れるので、色味を保ったまま最大の成分を 1.0 に抑える
 func (l *snowLayer) add(draws []spriteDraw, world w.World, e ecs.Entity, c plane.Coord[consts.Tile], tint [3]float64, remembered bool) []spriteDraw {
-	if l.img == nil {
+	if l.atlas == nil {
 		return draws
 	}
 	a := l.amount(world, e, c)
@@ -61,7 +64,7 @@ func (l *snowLayer) add(draws []spriteDraw, world w.World, e ecs.Entity, c plane
 		tint = scaleCol(tint, 1/m)
 	}
 	return append(draws, spriteDraw{
-		img: l.img, geo: fitTile(l.img, c), tint: tint, alpha: a, remembered: remembered,
+		atlas: l.atlas, src: l.src, geo: fitTile(l.src, c), tint: tint, alpha: a, remembered: remembered,
 		layer: drawLayerGround, depth: rawschema.SpriteDepthSnow.Rank(),
 	})
 }

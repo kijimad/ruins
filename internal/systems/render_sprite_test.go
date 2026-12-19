@@ -53,7 +53,7 @@ func TestCameraView(t *testing.T) {
 	}
 }
 
-func TestSortDraws_段の順に並べ同じ段はDepthの順で積んだ順を保つ(t *testing.T) {
+func TestSortDraws_段とDepthの順に並べ同じなら記憶のマスを先にし積んだ順を保つ(t *testing.T) {
 	t.Parallel()
 
 	draws := []spriteDraw{
@@ -62,6 +62,7 @@ func TestSortDraws_段の順に並べ同じ段はDepthの順で積んだ順を�
 		{layer: drawLayerStanding, depth: 1, alpha: 3},
 		{layer: drawLayerVehicle, depth: 0, alpha: 4},
 		{layer: drawLayerStanding, depth: 1, alpha: 5},
+		{layer: drawLayerStanding, depth: 1, alpha: 6, remembered: true},
 	}
 	sortDraws(draws)
 
@@ -69,7 +70,7 @@ func TestSortDraws_段の順に並べ同じ段はDepthの順で積んだ順を�
 	for i, d := range draws {
 		got[i] = d.alpha
 	}
-	assert.Equal(t, []float64{2, 4, 3, 5, 1}, got)
+	assert.Equal(t, []float64{2, 4, 6, 3, 5, 1}, got)
 }
 
 func TestCollectObjects_寝かせる形の置物は地面の段に1マスで描く(t *testing.T) {
@@ -177,14 +178,15 @@ func TestCollectObjects_柵は描けるマスの隣とだけつなぐ(t *testing
 			})
 			fence, err := lifecycle.SpawnProp(world, "fence", center.X, center.Y)
 			require.NoError(t, err)
-			img := spriteImage(world, world.Components.SpriteRender.Get(fence))
+			_, src, ok := spriteRect(world, world.Components.SpriteRender.Get(fence))
+			require.True(t, ok)
 			visTint := func(g *gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, tt.known(g.Coord), true }
 
 			draws := (&RenderSpriteSystem{}).collectObjects(world, nil, view, visTint, nil, linked)
 
 			var want, got []ebiten.GeoM
 			for _, s := range tt.want {
-				_, g := linkedSpanSprite(img, center, s)
+				_, g := linkedSpanSprite(src, center, s)
 				want = append(want, g)
 			}
 			for _, d := range draws {
@@ -260,9 +262,8 @@ func TestCollectCubeDecks(t *testing.T) {
 func TestSepiaColorM_色を抜いた明るさを記憶のセピアで染める(t *testing.T) {
 	t.Parallel()
 
-	cm := sepiaColorM([3]float64{0.5, 0.5, 0.5}, 1)
-	r, g, b, a := cm.Apply(color.RGBA{R: 255, G: 0, B: 0, A: 255}).RGBA()
-	luma := lumaWeights[0] * 0.5
+	r, g, b, a := sepiaColorM.Apply(color.RGBA{R: 255, G: 0, B: 0, A: 255}).RGBA()
+	luma := lumaWeights[0]
 	want := []float64{rememberedColor[0] * luma, rememberedColor[1] * luma, rememberedColor[2] * luma, 1}
 	assert.InDeltaSlice(t, want, []float64{float64(r) / 0xffff, float64(g) / 0xffff, float64(b) / 0xffff, float64(a) / 0xffff}, 1.0/255)
 }
@@ -295,4 +296,22 @@ func TestIsWall(t *testing.T) {
 			assert.Equal(t, tc.want, isWall(world, e))
 		})
 	}
+}
+
+func TestCollectShadows_車体の枠は影を落とさず設備だけが影を落とす(t *testing.T) {
+	t.Parallel()
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
+	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
+	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+
+	sys := &RenderSpriteSystem{}
+	sys.cube.update(world)
+	draws := sys.collectShadows(world, nil, view, visible)
+
+	assert.Equal(t, []spriteDraw{
+		{atlas: whitePixel(), src: whitePixelRect, geo: fitRect(1, 1, 25.125, 25.5, 0.75, 0.5), alpha: moverShadowAlpha, layer: drawLayerShadow},
+	}, draws, "操縦盤のマスだけに影を落とす")
 }

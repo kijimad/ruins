@@ -92,7 +92,7 @@ func TestCollectFog_見えているマスに霧の濃さの不透明度で霧の
 
 	// 0 と 1 のマスは霧の始まりより内側で、2 は記憶のマスなので重ねない
 	assert.Equal(t, []spriteDraw{
-		{img: whitePixel(), geo: fitRect(1, 1, 3, 0, 1, 1), tint: fog.color, alpha: 1, layer: drawLayerFog},
+		{atlas: whitePixel(), src: whitePixelRect, geo: fitRect(1, 1, 3, 0, 1, 1), tint: fog.color, alpha: 1, layer: drawLayerFog},
 	}, collectFog(nil, view, fog, visTint))
 	assert.Empty(t, collectFog(nil, view, sceneFog{}, visTint), "霧が無ければ重ねない")
 }

@@ -57,12 +57,13 @@ func (sys *RenderSpriteSystem) collectDecorations(world w.World, draws []spriteD
 					return draws
 				}
 			}
-			geo := itemMarkerGeoM(img.Bounds().Dx(), img.Bounds().Dy(), c)
+			src := img.Bounds()
+			geo := itemMarkerGeoM(src.Dx(), src.Dy(), c)
 			if xf, ok := sys.cube.markerAt(c); ok {
 				geo.Concat(xf.geoM())
 			}
 			// 視界内のマスにしか出さないので満照で浮かせる
-			draws = append(draws, spriteDraw{img: img, geo: geo, tint: [3]float64{1, 1, 1}, alpha: 1, layer: drawLayerMarker})
+			draws = append(draws, spriteDraw{atlas: img, src: src, geo: geo, tint: [3]float64{1, 1, 1}, alpha: 1, layer: drawLayerMarker})
 		}
 	}
 	return draws

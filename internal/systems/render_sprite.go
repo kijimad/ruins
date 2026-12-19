@@ -2,6 +2,7 @@ package systems
 
 import (
 	"cmp"
+	"image"
 	"math"
 	"slices"
 	"strconv"
@@ -31,6 +32,9 @@ type RenderSpriteSystem struct {
 
 	// draws はフレームごとに作り直す描く物の列。容量をフレーム間で使い回す
 	draws []spriteDraw
+	// verts と inds は描くときにまとめる頂点の列。容量をフレーム間で使い回す
+	verts []ebiten.Vertex
+	inds  []uint16
 	// cube は地上のキューブの描き方。物を置く位置をここに聞く
 	cube cubeView
 }
@@ -49,9 +53,11 @@ const (
 	drawLayerMarker
 )
 
-// spriteDraw は描く絵1枚。geo は絵の画素をタイル座標へ写し、画面への変換は描くときに spriteView が足す
+// spriteDraw は描く絵1枚。atlas は絵を含む画像で、src はその中の絵の矩形。geo は src の左上を原点とする絵の画素を
+// タイル座標へ写し、画面への変換は描くときに spriteView が足す
 type spriteDraw struct {
-	img        *ebiten.Image
+	atlas      *ebiten.Image
+	src        image.Rectangle
 	geo        ebiten.GeoM
 	tint       [3]float64
 	alpha      float64
@@ -123,7 +129,7 @@ func (sys *RenderSpriteSystem) Draw(world w.World, screen *ebiten.Image) error {
 	if err != nil {
 		return err
 	}
-	emitSprites(screen, view, draws)
+	sys.emit(screen, view, draws)
 	if world.Resources.Config.ShowMapDebug {
 		drawAutotileNumbers(world, screen, view)
 	}
@@ -148,7 +154,7 @@ func (sys *RenderSpriteSystem) buildScene(world w.World) (spriteView, []spriteDr
 	sys.cube.update(world)
 	draws = sys.collectObjects(world, draws, view, visTint, walls, linkedAt(world))
 	draws = sys.collectCubeDecks(world, draws, view, visTint)
-	draws = collectShadows(world, draws, view, visTint)
+	draws = sys.collectShadows(world, draws, view, visTint)
 	draws = collectFog(draws, view, fog, visTint)
 	draws = sys.collectDecorations(world, draws)
 	sortDraws(draws)
@@ -156,11 +162,24 @@ func (sys *RenderSpriteSystem) buildScene(world w.World) (spriteView, []spriteDr
 	return view, draws, nil
 }
 
-// sortDraws は描く物を段の順に、同じ段は SpriteRender.Depth の順に並べる。同じ段と Depth の物は積んだ順を保つ
+// sortDraws は描く物を段の順に、同じ段は SpriteRender.Depth の順に並べる。同じ段と Depth では記憶のマスの物を先にし、
+// 残りは積んだ順を保つ。記憶のマスと見えているマスは重ならないので、まとめて描けるよう寄せても見た目は変わらない
 func sortDraws(draws []spriteDraw) {
 	slices.SortStableFunc(draws, func(a, b spriteDraw) int {
-		return cmp.Or(cmp.Compare(a.layer, b.layer), cmp.Compare(a.depth, b.depth))
+		return cmp.Or(cmp.Compare(a.layer, b.layer), cmp.Compare(a.depth, b.depth), -compareBool(a.remembered, b.remembered))
 	})
+}
+
+// compareBool は偽を真より小さいとして比べる
+func compareBool(a, b bool) int {
+	switch {
+	case a == b:
+		return 0
+	case a:
+		return 1
+	default:
+		return -1
+	}
 }
 
 // fitRect は w×h の絵をタイル座標の矩形へ写す。矩形は北西の角 (x, y) と幅 sw・高さ sh で表す
@@ -171,18 +190,21 @@ func fitRect(w, h int, x, y, sw, sh float64) ebiten.GeoM {
 	return g
 }
 
-// fitTile は絵をタイル c の1マスへ写す
-func fitTile(img *ebiten.Image, c plane.Coord[consts.Tile]) ebiten.GeoM {
-	b := img.Bounds()
-	return fitRect(b.Dx(), b.Dy(), float64(c.X), float64(c.Y), 1, 1)
+// fitTile は矩形 src の絵をタイル c の1マスへ写す
+func fitTile(src image.Rectangle, c plane.Coord[consts.Tile]) ebiten.GeoM {
+	return fitRect(src.Dx(), src.Dy(), float64(c.X), float64(c.Y), 1, 1)
 }
 
-// spriteImage は SpriteRender の絵を返す。引けなければ nil
-func spriteImage(world w.World, sr *gc.SpriteRender) *ebiten.Image {
+// spriteRect は SpriteRender の絵を含む画像と、その中の絵の矩形を返す。引けなければ ok=false
+func spriteRect(world w.World, sr *gc.SpriteRender) (*ebiten.Image, image.Rectangle, bool) {
 	if sr == nil {
-		return nil
+		return nil, image.Rectangle{}, false
 	}
-	return world.Resources.Sprites.Image(sr)
+	tex, rect, ok := world.Resources.Sprites.Rect(sr)
+	if !ok || tex.Image == nil {
+		return nil, image.Rectangle{}, false
+	}
+	return tex.Image, rect, true
 }
 
 // collectTiles は床と壁のタイルと、地面に積もる雪を積む
@@ -200,11 +222,11 @@ func (sys *RenderSpriteSystem) collectTiles(world w.World, draws []spriteDraw, v
 			continue
 		}
 		sr := world.Components.SpriteRender.Get(e)
-		img := spriteImage(world, sr)
-		if img == nil {
+		atlas, src, ok := spriteRect(world, sr)
+		if !ok {
 			continue
 		}
-		draws = append(draws, spriteDraw{img: img, geo: fitTile(img, g.Coord), tint: tint, alpha: 1, remembered: !vis, layer: drawLayerGround, depth: sr.Depth.Rank()})
+		draws = append(draws, spriteDraw{atlas: atlas, src: src, geo: fitTile(src, g.Coord), tint: tint, alpha: 1, remembered: !vis, layer: drawLayerGround, depth: sr.Depth.Rank()})
 		draws = snow.add(draws, world, e, g.Coord, tint, !vis)
 	}
 	return draws
@@ -241,11 +263,11 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 			continue
 		}
 		sr := query.SpriteOf(world, e)
-		img := spriteImage(world, sr)
-		if img == nil {
+		atlas, src, ok := spriteRect(world, sr)
+		if !ok {
 			continue
 		}
-		d := spriteDraw{img: img, geo: fitTile(img, g.Coord), tint: tint, alpha: 1, remembered: !vis, layer: drawLayerStanding, depth: sr.Depth.Rank()}
+		d := spriteDraw{atlas: atlas, src: src, geo: fitTile(src, g.Coord), tint: tint, alpha: 1, remembered: !vis, layer: drawLayerStanding, depth: sr.Depth.Rank()}
 		xf, onBody := sys.cube.carried(world, e, g.Coord)
 		switch sr.Shape {
 		case rawschema.Flat:
@@ -270,14 +292,13 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 			}
 			for _, s := range linkedSpans(g.Coord, known) {
 				span := d
-				span.img, span.geo = linkedSpanSprite(img, g.Coord, s)
+				span.src, span.geo = linkedSpanSprite(src, g.Coord, s)
 				draws = append(draws, span)
 			}
 		case rawschema.Inset:
 			// 視界の外の開け閉めを見せないよう、記憶のマスでは閉じた形にする
 			if vis && world.Components.Passage.Has(e) && world.Components.Passage.Get(e).Passable {
-				b := img.Bounds()
-				d.geo = openInsetGeoM(b.Dx(), b.Dy(), g.Coord, insetConnections(walls, g.Coord))
+				d.geo = openInsetGeoM(src.Dx(), src.Dy(), g.Coord, insetConnections(walls, g.Coord))
 			}
 			draws = append(draws, d)
 		case "", rawschema.Facing:
@@ -310,13 +331,13 @@ func (sys *RenderSpriteSystem) collectCubeDecks(world w.World, draws []spriteDra
 			continue
 		}
 		xf := sys.cube.at(c)
-		img := spriteImage(world, &xf.floor)
-		if img == nil {
+		atlas, src, ok := spriteRect(world, &xf.floor)
+		if !ok {
 			continue
 		}
-		geo := fitTile(img, c)
+		geo := fitTile(src, c)
 		geo.Concat(xf.geoM())
-		draws = append(draws, spriteDraw{img: img, geo: geo, tint: tint, alpha: 1, remembered: !vis, layer: drawLayerVehicle, depth: rawschema.SpriteDepthRug.Rank()})
+		draws = append(draws, spriteDraw{atlas: atlas, src: src, geo: geo, tint: tint, alpha: 1, remembered: !vis, layer: drawLayerVehicle, depth: rawschema.SpriteDepthRug.Rank()})
 	}
 	return draws
 }
@@ -327,14 +348,15 @@ const (
 	moverShadowAlpha = 120.0 / 255
 )
 
-// collectShadows は今見えているマスの、高さのある物の足元と、床に面した壁の南に影を積む
-func collectShadows(world w.World, draws []spriteDraw, view spriteView, visTint tintFunc) []spriteDraw {
+// collectShadows は今見えているマスの、高さのある物の足元と、床に面した壁の南に影を積む。
+// 甲板として描く枠は床なので影を落とさず、車体と一緒に回る設備の影は設備と一緒に回す
+func (sys *RenderSpriteSystem) collectShadows(world w.World, draws []spriteDraw, view spriteView, visTint tintFunc) []spriteDraw {
 	visible := func(g *gc.GridElement) bool {
 		_, _, v := visTint(g)
 		return v
 	}
 	shadow := func(x, y, sw, sh, alpha float64) spriteDraw {
-		return spriteDraw{img: whitePixel(), geo: fitRect(1, 1, x, y, sw, sh), alpha: alpha, layer: drawLayerShadow}
+		return spriteDraw{atlas: whitePixel(), src: whitePixelRect, geo: fitRect(1, 1, x, y, sw, sh), alpha: alpha, layer: drawLayerShadow}
 	}
 	mq := query.ActiveFilter2[gc.SpriteRender, gc.GridElement](world).Query()
 	for mq.Next() {
@@ -342,11 +364,18 @@ func collectShadows(world w.World, draws []spriteDraw, view spriteView, visTint 
 		if !world.Components.TurnBased.Has(e) && !world.Components.Prop.Has(e) {
 			continue
 		}
+		if sys.cube.drawsAsDeck(world, e) {
+			continue
+		}
 		sr, g := mq.Get()
 		if sr.Depth.Rank() <= rawschema.SpriteDepthRug.Rank() || !view.contains(g.Coord) || !visible(g) {
 			continue
 		}
-		draws = append(draws, shadow(float64(g.X)+0.125, float64(g.Y)+0.5, 0.75, 0.5, moverShadowAlpha))
+		d := shadow(float64(g.X)+0.125, float64(g.Y)+0.5, 0.75, 0.5, moverShadowAlpha)
+		if xf, ok := sys.cube.carried(world, e, g.Coord); ok {
+			d.geo.Concat(xf.geoM())
+		}
+		draws = append(draws, d)
 	}
 
 	floors := map[plane.Coord[consts.Tile]]ecs.Entity{}
@@ -391,7 +420,7 @@ func collectFog(draws []spriteDraw, view spriteView, fog sceneFog, visTint tintF
 			if _, _, v := visTint(&ge); !v {
 				continue
 			}
-			draws = append(draws, spriteDraw{img: whitePixel(), geo: fitRect(1, 1, float64(x), float64(y), 1, 1), tint: fog.color, alpha: a, layer: drawLayerFog})
+			draws = append(draws, spriteDraw{atlas: whitePixel(), src: whitePixelRect, geo: fitRect(1, 1, float64(x), float64(y), 1, 1), tint: fog.color, alpha: a, layer: drawLayerFog})
 		}
 	}
 	return draws
@@ -405,41 +434,67 @@ func isWall(world w.World, e ecs.Entity) bool {
 	return !world.Components.Passage.Get(e).Passable && !world.Components.Visibility.Get(e).SeeThrough
 }
 
+// whitePixelRect は whitePixel の矩形
+var whitePixelRect = image.Rect(0, 0, 1, 1)
+
 // lumaWeights は色から明るさを取り出す重み
 var lumaWeights = [3]float64{0.299, 0.587, 0.114}
 
-// sepiaColorM は乗算色 tint を掛けた色から明るさを取り出し、記憶のセピアで染める色行列を返す
-func sepiaColorM(tint [3]float64, alpha float64) colorm.ColorM {
+// sepiaColorM は色を抜いた明るさを記憶のセピアで染める色行列。乗算色は頂点の色で後から掛かる
+var sepiaColorM = func() colorm.ColorM {
 	var cm colorm.ColorM
 	for i := range 3 {
 		for j := range 3 {
-			cm.SetElement(i, j, rememberedColor[i]*lumaWeights[j]*tint[j])
+			cm.SetElement(i, j, rememberedColor[i]*lumaWeights[j])
 		}
 	}
-	cm.SetElement(3, 3, alpha)
 	return cm
-}
+}()
 
-// emitSprites は並べ終えた描く物を順に screen へ描く。記憶のマスは色行列でセピアに染め、それ以外は乗算色を掛ける
-func emitSprites(screen *ebiten.Image, view spriteView, draws []spriteDraw) {
+// emit は並べ終えた描く物を、同じ画像と同じ記憶の印が続く間は頂点をまとめて1回で描く。記憶のマスは色行列でセピアに染める。
+// 絵ごとに描くと描画の命令が描く物の数だけ積まれ、まとめられない
+func (sys *RenderSpriteSystem) emit(screen *ebiten.Image, view spriteView, draws []spriteDraw) {
 	var toScreen ebiten.GeoM
 	toScreen.Scale(view.tile, view.tile)
 	toScreen.Translate(view.ox, view.oy)
-	op := &ebiten.DrawImageOptions{}
+
+	verts, inds := sys.verts[:0], sys.inds[:0]
+	var atlas *ebiten.Image
+	var remembered bool
+	flush := func() {
+		if len(inds) == 0 {
+			return
+		}
+		if remembered {
+			colorm.DrawTriangles(screen, verts, inds, atlas, sepiaColorM, &colorm.DrawTrianglesOptions{ColorScaleMode: ebiten.ColorScaleModePremultipliedAlpha})
+		} else {
+			screen.DrawTriangles(verts, inds, atlas, &ebiten.DrawTrianglesOptions{ColorScaleMode: ebiten.ColorScaleModePremultipliedAlpha})
+		}
+		verts, inds = verts[:0], inds[:0]
+	}
 	for i := range draws {
 		d := &draws[i]
+		if d.atlas != atlas || d.remembered != remembered || len(verts)+4 > maxVertsPerBatch {
+			flush()
+			atlas, remembered = d.atlas, d.remembered
+		}
 		geo := d.geo
 		geo.Concat(toScreen)
-		if d.remembered {
-			colorm.DrawImage(screen, d.img, sepiaColorM(d.tint, d.alpha), &colorm.DrawImageOptions{GeoM: geo})
-			continue
+		w, h := float64(d.src.Dx()), float64(d.src.Dy())
+		r, g, b, a := float32(d.tint[0]*d.alpha), float32(d.tint[1]*d.alpha), float32(d.tint[2]*d.alpha), float32(d.alpha)
+		base := uint16(len(verts))
+		for _, p := range [4][2]float64{{0, 0}, {w, 0}, {w, h}, {0, h}} {
+			x, y := geo.Apply(p[0], p[1])
+			verts = append(verts, ebiten.Vertex{
+				DstX: float32(x), DstY: float32(y),
+				SrcX: float32(d.src.Min.X) + float32(p[0]), SrcY: float32(d.src.Min.Y) + float32(p[1]),
+				ColorR: r, ColorG: g, ColorB: b, ColorA: a,
+			})
 		}
-		op.GeoM = geo
-		op.ColorScale.Reset()
-		op.ColorScale.Scale(float32(d.tint[0]), float32(d.tint[1]), float32(d.tint[2]), 1)
-		op.ColorScale.ScaleAlpha(float32(d.alpha))
-		screen.DrawImage(d.img, op)
+		inds = append(inds, base, base+1, base+2, base, base+2, base+3)
 	}
+	flush()
+	sys.verts, sys.inds = verts, inds
 }
 
 // drawAutotileNumbers はデバッグ用に、オートタイルの添字をタイルの左上に出す。オートタイルの絵は名前の末尾に数の添字を持つ

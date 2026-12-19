@@ -1,10 +1,10 @@
 package systems
 
 import (
+	"image"
 	"math"
 	"testing"
 
-	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/stretchr/testify/assert"
@@ -78,27 +78,26 @@ func TestOpenInsetGeoM_開いた扉は開口部と直角の細い板にして蝶
 func TestLinkedSpanSprite_絵の割合を切り出して板の範囲へ写す(t *testing.T) {
 	t.Parallel()
 
-	img := ebiten.NewImage(32, 32)
+	b := image.Rect(64, 32, 96, 64)
 	c := plane.Coord[consts.Tile]{X: 5, Y: 5}
 	tests := []struct {
 		name                   string
 		span                   linkedSpan
-		width                  int
+		sub                    image.Rectangle
 		minX, maxX, minY, maxY float64
 	}{
-		{"東西に渡す板は絵の全幅をマスの全幅へ", linkedSpan{from: 0, to: 1}, 32, 5, 6, 5, 6},
-		{"東へ伸ばす半分の板は絵の右半分を東半分へ", linkedSpan{from: 0.5, to: 1}, 16, 5.5, 6, 5, 6},
-		{"南へ伸ばす半分の板は絵を回して南半分へ", linkedSpan{northSouth: true, from: 0.5, to: 1}, 16, 5, 6, 5.5, 6},
+		{"東西に渡す板は絵の全幅をマスの全幅へ", linkedSpan{from: 0, to: 1}, b, 5, 6, 5, 6},
+		{"東へ伸ばす半分の板は絵の右半分を東半分へ", linkedSpan{from: 0.5, to: 1}, image.Rect(80, 32, 96, 64), 5.5, 6, 5, 6},
+		{"南へ伸ばす半分の板は絵を回して南半分へ", linkedSpan{northSouth: true, from: 0.5, to: 1}, image.Rect(80, 32, 96, 64), 5, 6, 5.5, 6},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			sub, g := linkedSpanSprite(img, c, tt.span)
-			b := sub.Bounds()
+			sub, g := linkedSpanSprite(b, c, tt.span)
 			x0, y0 := g.Apply(0, 0)
-			x1, y1 := g.Apply(float64(b.Dx()), float64(b.Dy()))
+			x1, y1 := g.Apply(float64(sub.Dx()), float64(sub.Dy()))
 			got := []float64{math.Min(x0, x1), math.Max(x0, x1), math.Min(y0, y1), math.Max(y0, y1)}
-			assert.Equal(t, tt.width, b.Dx())
+			assert.Equal(t, tt.sub, sub)
 			assert.InDeltaSlice(t, []float64{tt.minX, tt.maxX, tt.minY, tt.maxY}, got, 1e-9)
 		})
 	}

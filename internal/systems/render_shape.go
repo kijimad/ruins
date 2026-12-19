@@ -62,15 +62,12 @@ func linkedSpans(c plane.Coord[consts.Tile], linked func(plane.Coord[consts.Tile
 	}
 }
 
-// linkedSpanSprite は格子の板1枚の絵と写し方を返す。絵の横の from から to までを切り出し、南北の板は90度回して縦に並べる
-func linkedSpanSprite(img *ebiten.Image, c plane.Coord[consts.Tile], s linkedSpan) (*ebiten.Image, ebiten.GeoM) {
-	b := img.Bounds()
+// linkedSpanSprite は格子の板1枚の絵の矩形と写し方を返す。矩形 b の絵の横の from から to までを切り出し、
+// 南北の板は90度回して縦に並べる
+func linkedSpanSprite(b image.Rectangle, c plane.Coord[consts.Tile], s linkedSpan) (image.Rectangle, ebiten.GeoM) {
 	x0 := b.Min.X + int(math.Round(float64(b.Dx())*s.from))
 	x1 := b.Min.X + int(math.Round(float64(b.Dx())*s.to))
-	sub, ok := img.SubImage(image.Rect(x0, b.Min.Y, x1, b.Max.Y)).(*ebiten.Image)
-	if !ok {
-		return img, fitTile(img, c)
-	}
+	sub := image.Rect(x0, b.Min.Y, x1, b.Max.Y)
 	if !s.northSouth {
 		return sub, fitRect(x1-x0, b.Dy(), float64(c.X)+s.from, float64(c.Y), s.to-s.from, 1)
 	}

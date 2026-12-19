@@ -1,6 +1,7 @@
 package systems
 
 import (
+	"image"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -114,7 +115,7 @@ func TestSnowLayerAdd_日中の底上げを越えない色で積もる量の不�
 			tile, err := lifecycle.SpawnTile(world, consts.TileNameDirt, 3, 3, nil)
 			require.NoError(t, err)
 			world.Components.TileEnvironment.Get(tile).SnowMeltPercent = 75
-			layer := &snowLayer{img: ebiten.NewImage(32, 32), fractions: map[consts.Tile]float64{}}
+			layer := &snowLayer{atlas: ebiten.NewImage(32, 32), src: image.Rect(0, 0, 32, 32), fractions: map[consts.Tile]float64{}}
 
 			draws := layer.add(nil, world, tile, plane.Coord[consts.Tile]{X: 3, Y: 3}, tt.tint, false)
 
