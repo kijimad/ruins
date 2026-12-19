@@ -381,3 +381,26 @@ func TestConditionDeathCauseValues_不調の死因はどれも死因の定数に
 	assert.Equal(t, []gc.DeathCause{gc.CauseHypothermia, gc.CauseIllness, gc.CauseBloodLoss}, got,
 		"raw の値をそのまま死因にするので、列挙値と定数の文字列が一致しないと表示名が引けない")
 }
+
+func TestNewConditionDefs_部位の身体機能を行から引く(t *testing.T) {
+	t.Parallel()
+
+	master, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+	defs, err := NewConditionDefs(master)
+	require.NoError(t, err)
+	got := map[gc.BodyPart]gc.BodyFuncKind{}
+	for bp := range gc.BodyPartCount {
+		_, f, _ := defs.BodyFuncImpact(&gc.HealthCondition{}, bp)
+		got[bp] = f
+	}
+	assert.Equal(t, map[gc.BodyPart]gc.BodyFuncKind{
+		gc.BodyPartHead:      gc.BodyFuncSight,
+		gc.BodyPartTorso:     gc.BodyFuncConsciousness,
+		gc.BodyPartArms:      gc.BodyFuncManipulation,
+		gc.BodyPartHands:     gc.BodyFuncManipulation,
+		gc.BodyPartLegs:      gc.BodyFuncMoving,
+		gc.BodyPartFeet:      gc.BodyFuncMoving,
+		gc.BodyPartWholeBody: gc.BodyFuncConsciousness,
+	}, got)
+}

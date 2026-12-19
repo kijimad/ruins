@@ -27,8 +27,9 @@ type ConditionDef struct {
 
 // BodyPartDef は部位ごとの定義。raw の bodyParts の1行から組み立てる
 type BodyPartDef struct {
-	Name      i18n.Msgid // 表示名
-	HitWeight float64    // 戦闘の命中抽選での重み。0 なら命中先にならない
+	Name      i18n.Msgid   // 表示名
+	HitWeight float64      // 戦闘の命中抽選での重み。0 なら命中先にならない
+	BodyFunc  BodyFuncKind // この部位の不調が下げる身体機能
 }
 
 // ConditionDefs は状態種類ごとの定義、部位ごとの命中の重み、攻撃種別ごとの怪我の表。

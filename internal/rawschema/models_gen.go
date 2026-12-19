@@ -254,8 +254,43 @@ type BodyAttack struct {
 	Name EntityName `json:"name"`
 }
 
+// BodyFunc 部位の不調が下げる身体機能
+type BodyFunc string
+
+// Defines values for BodyFunc.
+const (
+	BodyFuncConsciousness BodyFunc = "consciousness"
+	BodyFuncManipulation  BodyFunc = "manipulation"
+	BodyFuncMoving        BodyFunc = "moving"
+	BodyFuncSight         BodyFunc = "sight"
+)
+
+// Valid indicates whether the value is a known member of the BodyFunc enum.
+func (e BodyFunc) Valid() bool {
+	switch e {
+	case BodyFuncConsciousness:
+		return true
+	case BodyFuncManipulation:
+		return true
+	case BodyFuncMoving:
+		return true
+	case BodyFuncSight:
+		return true
+	default:
+		return false
+	}
+}
+
+// BodyFuncValues は BodyFunc の値を、スキーマに書いた順に返す。
+func BodyFuncValues() []BodyFunc {
+	return []BodyFunc{BodyFuncConsciousness, BodyFuncManipulation, BodyFuncMoving, BodyFuncSight}
+}
+
 // BodyPart 部位。部位の集合と身体機能との対応は Go が持ち、raw は表示名と命中の重みを持つ
 type BodyPart struct {
+	// BodyFunc この部位の不調が下げる身体機能
+	BodyFunc BodyFunc `json:"bodyFunc"`
+
 	// HitWeight 戦闘の命中抽選の重み。0 は命中先にならない
 	HitWeight EntryWeight `json:"hitWeight"`
 

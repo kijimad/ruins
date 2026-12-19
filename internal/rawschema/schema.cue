@@ -103,7 +103,12 @@ import (
 
 	// 戦闘の命中抽選の重み。0 は命中先にならない
 	hitWeight!: #EntryWeight
+	// この部位の不調が下げる身体機能
+	bodyFunc!: #BodyFunc
 }
+
+// 部位の不調が下げる身体機能
+#BodyFunc: "consciousness" | "manipulation" | "moving" | "sight" @rawgen(prefix)
 
 // 部位の id
 #BodyPartId: #TableId

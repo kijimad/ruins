@@ -97,7 +97,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			},
 		}},
 		Conditions: &[]rawschema.Condition{{Id: "fracture", Name: "Fracture", Description: "Fracture", Parts: &[]rawschema.BodyPartId{"arm"}}},
-		BodyParts:  &[]rawschema.BodyPart{{Id: "arm", Name: "Arm", HitWeight: 1}},
+		BodyParts:  &[]rawschema.BodyPart{{Id: "arm", Name: "Arm", HitWeight: 1, BodyFunc: rawschema.BodyFuncManipulation}},
 		Skills: &[]rawschema.Skill{{
 			Id: "sword", Name: "Sword", Summary: "Sword", GainedBy: "Sword", Effect: "Sword", Ability: rawschema.Str, Category: "combat",
 			Proficiencies: &[]rawschema.SkillProficiency{{Id: rawschema.ProficiencyIdSwordDamage}},

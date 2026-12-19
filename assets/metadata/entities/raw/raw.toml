@@ -339,36 +339,43 @@
     targetNum = "SINGLE"
 
 [[bodyParts]]
+  bodyFunc = "sight"
   hitWeight = 2.0
   id = "head"
   name = "Head"
 
 [[bodyParts]]
+  bodyFunc = "consciousness"
   hitWeight = 4.0
   id = "torso"
   name = "Torso"
 
 [[bodyParts]]
+  bodyFunc = "manipulation"
   hitWeight = 3.0
   id = "arm"
   name = "Arm"
 
 [[bodyParts]]
+  bodyFunc = "manipulation"
   hitWeight = 1.0
   id = "hand"
   name = "Hand"
 
 [[bodyParts]]
+  bodyFunc = "moving"
   hitWeight = 3.0
   id = "leg"
   name = "Leg"
 
 [[bodyParts]]
+  bodyFunc = "moving"
   hitWeight = 1.0
   id = "foot"
   name = "Foot"
 
 [[bodyParts]]
+  bodyFunc = "consciousness"
   hitWeight = 0.0
   id = "whole_body"
   name = "Whole body"

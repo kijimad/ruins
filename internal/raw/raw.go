@@ -1148,6 +1148,14 @@ func SelectEnemyByWeight(et rawschema.EnemyTable, rng *rand.Rand, danger int) (s
 	return entries[i].Id, nil
 }
 
+// bodyFuncKinds は raw の部位の身体機能を、身体機能の区分へ写す
+var bodyFuncKinds = map[rawschema.BodyFunc]gc.BodyFuncKind{
+	rawschema.BodyFuncConsciousness: gc.BodyFuncConsciousness,
+	rawschema.BodyFuncManipulation:  gc.BodyFuncManipulation,
+	rawschema.BodyFuncMoving:        gc.BodyFuncMoving,
+	rawschema.BodyFuncSight:         gc.BodyFuncSight,
+}
+
 // NewConditionDefs は raw の conditions、bodyParts、attackTypes から不調の定義の表を組み立てる。
 // 参照の実在は rawcheck のスキーマの検証が確かめる前提で、見つからない部位はエラーにする
 func NewConditionDefs(raws rawschema.Raws) (gc.ConditionDefs, error) {
@@ -1157,7 +1165,7 @@ func NewConditionDefs(raws rawschema.Raws) (gc.ConditionDefs, error) {
 		if !ok {
 			return gc.ConditionDefs{}, NewKeyNotFoundError(row.Id, "BodyParts")
 		}
-		parts[bp] = gc.BodyPartDef{Name: i18n.Msgid(row.Name), HitWeight: row.HitWeight}
+		parts[bp] = gc.BodyPartDef{Name: i18n.Msgid(row.Name), HitWeight: row.HitWeight, BodyFunc: bodyFuncKinds[row.BodyFunc]}
 	}
 
 	conditions := PtrSlice(raws.Conditions)

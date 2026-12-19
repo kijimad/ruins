@@ -124,26 +124,21 @@ const (
 	BodyFuncMetabolism    BodyFuncKind = "Metabolism"    // 回復の身体機能側
 )
 
-// bodyPartMeta は部位ごとの静的情報
-type bodyPartMeta struct {
-	id       string       // raw の bodyParts の id
-	bodyFunc BodyFuncKind // この部位の不調が下げる身体機能
+// bodyPartIDs は部位と raw の bodyParts の id の対応の唯一の表。部位階層は持たず平坦に持つ。
+// 部位が下げる身体機能は raw の行が持つ
+var bodyPartIDs = [BodyPartCount]string{
+	BodyPartHead:      "head",
+	BodyPartTorso:     "torso",
+	BodyPartArms:      "arm",
+	BodyPartHands:     "hand",
+	BodyPartLegs:      "leg",
+	BodyPartFeet:      "foot",
+	BodyPartWholeBody: "whole_body",
 }
 
-// bodyPartMetas は部位ごとの静的情報の唯一の表。部位階層は持たず平坦に持つ。
-var bodyPartMetas = [BodyPartCount]bodyPartMeta{
-	BodyPartHead:      {id: "head", bodyFunc: BodyFuncSight},
-	BodyPartTorso:     {id: "torso", bodyFunc: BodyFuncConsciousness},
-	BodyPartArms:      {id: "arm", bodyFunc: BodyFuncManipulation},
-	BodyPartHands:     {id: "hand", bodyFunc: BodyFuncManipulation},
-	BodyPartLegs:      {id: "leg", bodyFunc: BodyFuncMoving},
-	BodyPartFeet:      {id: "foot", bodyFunc: BodyFuncMoving},
-	BodyPartWholeBody: {id: "whole_body", bodyFunc: BodyFuncConsciousness},
-}
-
-// bodyPartFunction は部位が下げる身体機能を返す
-func bodyPartFunction(part BodyPart) BodyFuncKind {
-	return bodyPartMetas[part].bodyFunc
+// bodyPartFunction は部位が下げる身体機能を、raw の部位の行から返す
+func (d ConditionDefs) bodyPartFunction(part BodyPart) BodyFuncKind {
+	return d.parts[part].BodyFunc
 }
 
 // HealthyBodyFuncs は不調が無いときの身体機能を返す。HealthStatus を持たない対象の既定
@@ -158,7 +153,7 @@ const treatedPenaltyRemain consts.Percent = 50
 // BodyFuncImpact は不調1件が身体機能へ与える影響を返す。
 // 身体機能は部位で定まり重症度に依らない。drop が0なら影響なし
 func (d ConditionDefs) BodyFuncImpact(cond *HealthCondition, part BodyPart) (pain int, bodyFunc BodyFuncKind, drop int) {
-	bodyFunc = bodyPartFunction(part)
+	bodyFunc = d.bodyPartFunction(part)
 	pain, drop = d.severityImpact(cond)
 	return pain, bodyFunc, drop
 }
@@ -435,7 +430,7 @@ func (hs *HealthStatus) BodyFuncs(defs ConditionDefs, needConds ...HealthConditi
 			p, drop := defs.severityImpact(cond)
 			pain += p
 			bloodDrop += defs.BloodDrop(cond)
-			switch bodyPartFunction(BodyPart(i)) {
+			switch defs.bodyPartFunction(BodyPart(i)) {
 			case BodyFuncManipulation:
 				manip += drop
 			case BodyFuncMoving:
@@ -487,7 +482,7 @@ func (hs *HealthStatus) ConsciousnessDrops(defs ConditionDefs) (systemic, pain i
 			cond := &hs.Parts[i].Conditions[j]
 			p, drop := defs.severityImpact(cond)
 			rawPain += p
-			if bodyPartFunction(BodyPart(i)) == BodyFuncConsciousness {
+			if defs.bodyPartFunction(BodyPart(i)) == BodyFuncConsciousness {
 				systemic += drop
 			}
 		}
@@ -500,7 +495,7 @@ func (hs *HealthStatus) ConsciousnessDrops(defs ConditionDefs) (systemic, pain i
 func (hs *HealthStatus) LocalDrop(defs ConditionDefs, bf BodyFuncKind) int {
 	drop := 0
 	for i := range hs.Parts {
-		if bodyPartFunction(BodyPart(i)) != bf {
+		if defs.bodyPartFunction(BodyPart(i)) != bf {
 			continue
 		}
 		for j := range hs.Parts[i].Conditions {
