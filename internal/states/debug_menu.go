@@ -128,8 +128,12 @@ func debugMenuChoices(world w.World) []Choice {
 		{Label: "Messages", Header: true},
 		{Label: "Message display test", Run: pushMessage(messagedata.NewSystemMessage("The game was saved automatically.\n\nYour progress has been recorded safely."))},
 		{Label: "Item acquisition event", Run: func(world w.World) (es.Transition[w.World], error) {
+			player, err := query.GetPlayerEntity(world)
+			if err != nil {
+				return es.Transition[w.World]{}, err
+			}
 			for id, count := range map[string]int{"iron": 1, "wooden_stick": 1, "ferrite_core": 2} {
-				if err := lifecycle.ChangeStackCount(world, id, count); err != nil {
+				if err := lifecycle.ChangeStackCount(world, player, id, count); err != nil {
 					return es.Transition[w.World]{}, fmt.Errorf("failed to add item: %w", err)
 				}
 			}

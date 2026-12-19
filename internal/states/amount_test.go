@@ -60,7 +60,7 @@ func TestItemActionState_ShiftEnterで束から選んだ数だけ置く(t *testi
 
 	assert.Equal(t, es.TransPop, tr.Type, "置いたらダンジョンへ戻る")
 	assert.Len(t, query.PickablesAt(world, world.Components.GridElement.Get(player).Coord), 4, "足元に4個置く")
-	left, ok := query.FindStackInInventory(world, "healing_potion")
+	left, ok := query.FindStackInInventory(world, player, "healing_potion")
 	require.True(t, ok)
 	assert.Equal(t, 1, query.GetEntityCount(world, left), "バックパックに1個残る")
 }
@@ -68,7 +68,7 @@ func TestItemActionState_ShiftEnterで束から選んだ数だけ置く(t *testi
 func TestStorageMenuState_ShiftEnterの上限は収納に入る数(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	rep, err := lifecycle.SpawnBackpackItem(world, "healing_potion", 5)
 	require.NoError(t, err)
@@ -91,7 +91,7 @@ func TestStorageMenuState_ShiftEnterの上限は収納に入る数(t *testing.T)
 	}
 
 	assert.Len(t, query.GetStorageItems(world, storage), 3, "上限の3個を超えて増やせず、3個入る")
-	left, ok := query.FindStackInInventory(world, "healing_potion")
+	left, ok := query.FindStackInInventory(world, player, "healing_potion")
 	require.True(t, ok)
 	assert.Equal(t, 2, query.GetEntityCount(world, left), "バックパックに2個残る")
 }
@@ -164,7 +164,7 @@ func TestShopMenuState_ShiftEnterの上限は払える数(t *testing.T) {
 	}
 
 	assert.Len(t, query.GetStorageItems(world, merchant), 3, "在庫に3個残る")
-	got, ok := query.FindStackInInventory(world, "wooden_sword")
+	got, ok := query.FindStackInInventory(world, player, "wooden_sword")
 	require.True(t, ok)
 	assert.Equal(t, 2, query.GetEntityCount(world, got), "払える2個を買う")
 	assert.Equal(t, consts.Currency(0), query.GetCurrency(world, player))
@@ -195,14 +195,14 @@ func TestShopMenuState_買値が0円ならShiftEnterの上限は束の数(t *tes
 		require.NoError(t, err)
 	}
 
-	got, ok := query.FindStackInInventory(world, "wooden_sword")
+	got, ok := query.FindStackInInventory(world, player, "wooden_sword")
 	require.True(t, ok)
 	assert.Equal(t, 5, query.GetEntityCount(world, got), "上限の束の数を買う")
 }
 func TestPickupMenuState_ShiftEnterで束から選んだ数だけ拾う(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnFieldItem(world, "healing_potion", 5, 5, 5)
 	require.NoError(t, err)
@@ -223,7 +223,7 @@ func TestPickupMenuState_ShiftEnterで束から選んだ数だけ拾う(t *testi
 
 	assert.Equal(t, es.TransNone, tr.Type, "床に残りがあるのでメニューに留まる")
 	assert.Len(t, query.PickablesAt(world, plane.Coord[consts.Tile]{X: 5, Y: 5}), 2, "床に2個残る")
-	got, ok := query.FindStackInInventory(world, "healing_potion")
+	got, ok := query.FindStackInInventory(world, player, "healing_potion")
 	require.True(t, ok)
 	assert.Equal(t, 3, query.GetEntityCount(world, got), "3個拾う")
 }

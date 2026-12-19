@@ -110,6 +110,15 @@ func ItemName(raws rawschema.Raws, id string) i18n.Msgid {
 	return i18n.Msgid(item.Name)
 }
 
+// ToolCategoryName は道具の分類の表示名の msgid を返す。表に無い分類は id をそのまま返す
+func ToolCategoryName(raws rawschema.Raws, id rawschema.ToolCategoryId) i18n.Msgid {
+	category, ok := FindByKey(raws.ToolCategories, func(c rawschema.ToolCategory) string { return c.Id }, id)
+	if !ok {
+		return i18n.Msgid(id)
+	}
+	return i18n.Msgid(category.Name)
+}
+
 // FindMember は指定された名前のメンバー定義を検索する
 func FindMember(raws rawschema.Raws, name string) (rawschema.Member, error) {
 	member, ok := FindByKey(raws.Members, func(m rawschema.Member) string { return m.Id }, name)
@@ -449,6 +458,9 @@ func NewRecipeSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	entitySpec.Recipe = &gc.Recipe{}
 	for _, input := range recipe.Inputs {
 		entitySpec.Recipe.Inputs = append(entitySpec.Recipe.Inputs, gc.RecipeInput{ID: input.Id, Amount: input.Amount})
+	}
+	for _, tool := range PtrSlice(recipe.Tools) {
+		entitySpec.Recipe.Tools = append(entitySpec.Recipe.Tools, gc.ToolRequirement{Category: tool.Category, Grade: tool.Grade})
 	}
 
 	// 説明文や分類のため、マッチしたitemの定義から持ってくる

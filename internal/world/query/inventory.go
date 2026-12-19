@@ -13,19 +13,27 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// FindStackInInventory は RawID でバックパック内のスタックアイテムを1つ返す。
+// FindStackInInventory は RawID で owner のバックパック内のスタックアイテムを1つ返す。
 // クラフトの個数照会や消費の起点に使う。残量を持つ物は新品だけを選び、使いかけの物は材料にしない。
-// 鮮度による束の分割は合流側の query.SameStack が担うため、ここは鮮度を見ない。腐敗食は鮮度違いの別束が複数ありうる点に注意する。
-func FindStackInInventory(world w.World, id string) (ecs.Entity, bool) {
+// 食べると病気を起こしうる鮮度の段階の物も選ばない。料理で新しく作った物が、材料の病気を消す近道にならないようにする。
+// 鮮度による束の分割は合流側の query.SameStack が担うため、鮮度違いの別束が複数ありうる点に注意する。
+func FindStackInInventory(world w.World, owner ecs.Entity, id string) (ecs.Entity, bool) {
 	q := ecs.NewFilter2[gc.LocationInBackpack, gc.RawID](world.ECS).Query()
 	for q.Next() {
+		loc, rawID := q.Get()
 		entity := q.Entity()
-		if world.Components.RawID.Get(entity).ID == id && !partlyUsed(world, entity) {
+		if loc.Owner == owner && rawID.ID == id && !partlyUsed(world, entity) && !mayCauseIllness(world, entity) {
 			q.Close()
 			return entity, true
 		}
 	}
 	return gc.InvalidEntity, false
+}
+
+// mayCauseIllness は entity の今の鮮度の段階が、食べると病気を起こしうるかを返す。腐らない物は偽
+func mayCauseIllness(world w.World, entity ecs.Entity) bool {
+	stage, ok := FreshnessStageOf(world, entity)
+	return ok && world.Resources.NeedDefs.FreshnessOf(stage).IllnessChancePercent > 0
 }
 
 // partlyUsed は entity が残りを持ち、上限まで残っていないかを返す
