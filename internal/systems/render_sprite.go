@@ -147,14 +147,14 @@ func (sys *RenderSpriteSystem) buildScene(world w.World) (spriteView, []spriteDr
 		return spriteView{}, nil, err
 	}
 	visTint := fog.clip(visTintFunc(world))
-	walls := tallTileSet(world, view)
+	tiles, walls := tilesInView(world, view)
 
 	draws := sys.draws[:0]
 	draws = sys.collectTiles(world, draws, view, visTint)
 	sys.cube.update(world)
 	draws = sys.collectObjects(world, draws, view, visTint, walls, linkedAt(world, view))
 	draws = sys.collectCubeDecks(world, draws, view, visTint)
-	draws = sys.collectShadows(world, draws, view, visTint)
+	draws = sys.collectShadows(world, draws, view, visTint, tiles)
 	draws = collectFog(draws, view, fog, visTint)
 	draws = sys.collectDecorations(world, draws)
 	sortDraws(draws)
@@ -233,17 +233,23 @@ func (sys *RenderSpriteSystem) collectTiles(world w.World, draws []spriteDraw, v
 	return draws
 }
 
-// tallTileSet は描く矩形の中で、描画の段が高さのあるもの taller のタイルの座標を集める。扉がつながる壁を探すのに使う
-func tallTileSet(world w.World, view spriteView) map[plane.Coord[consts.Tile]]bool {
+// tilesInView は描く矩形の中のタイルを座標ごとに集め、描画の段が高さのあるもの taller のタイルの座標を walls に集める。
+// walls は扉がつながる壁を探すのに、tiles は壁の影を落とす床を探すのに使う
+func tilesInView(world w.World, view spriteView) (map[plane.Coord[consts.Tile]]ecs.Entity, map[plane.Coord[consts.Tile]]bool) {
+	tiles := map[plane.Coord[consts.Tile]]ecs.Entity{}
 	walls := map[plane.Coord[consts.Tile]]bool{}
 	q := query.ActiveFilter2[gc.GridElement, gc.SpriteRender](world).With(ecs.C[gc.Tile]()).Query()
 	for q.Next() {
 		g, sr := q.Get()
-		if sr.Depth == rawschema.SpriteDepthTaller && view.contains(g.Coord) {
+		if !view.contains(g.Coord) {
+			continue
+		}
+		tiles[g.Coord] = q.Entity()
+		if sr.Depth == rawschema.SpriteDepthTaller {
 			walls[g.Coord] = true
 		}
 	}
-	return walls
+	return tiles, walls
 }
 
 // collectObjects はタイル以外の物を SpriteRender.Shape の形で積む。
@@ -352,8 +358,8 @@ const (
 )
 
 // collectShadows は今見えているマスの、高さのある物の足元と、床に面した壁の南に影を積む。
-// 甲板として描く枠は床なので影を落とさず、車体と一緒に回る設備の影は設備と一緒に回す
-func (sys *RenderSpriteSystem) collectShadows(world w.World, draws []spriteDraw, view spriteView, visTint tintFunc) []spriteDraw {
+// 甲板として描く枠は床なので影を落とさず、車体と一緒に回る設備の影は設備と一緒に回す。tiles は描く矩形の中のタイル
+func (sys *RenderSpriteSystem) collectShadows(world w.World, draws []spriteDraw, view spriteView, visTint tintFunc, tiles map[plane.Coord[consts.Tile]]ecs.Entity) []spriteDraw {
 	visible := func(g *gc.GridElement) bool {
 		_, _, v := visTint(g)
 		return v
@@ -381,14 +387,6 @@ func (sys *RenderSpriteSystem) collectShadows(world w.World, draws []spriteDraw,
 		draws = append(draws, d)
 	}
 
-	floors := map[plane.Coord[consts.Tile]]ecs.Entity{}
-	tq := query.ActiveFilter3[gc.GridElement, gc.SpriteRender, gc.Tile](world).Query()
-	for tq.Next() {
-		g := world.Components.GridElement.Get(tq.Entity())
-		if view.contains(g.Coord) {
-			floors[g.Coord] = tq.Entity()
-		}
-	}
 	wq := query.ActiveFilter4[gc.SpriteRender, gc.GridElement, gc.Passage, gc.Visibility](world).Without(ecs.C[gc.Dead]()).Query()
 	for wq.Next() {
 		sr, g, passage, visibility := wq.Get()
@@ -400,7 +398,7 @@ func (sys *RenderSpriteSystem) collectShadows(world w.World, draws []spriteDraw,
 		}
 		// 見えていない南のマスに影を落とすと、まだ見ていないマスが床だと明かしてしまう
 		south := gc.GridElement{Coord: g.Add(consts.South.Delta())}
-		below, ok := floors[south.Coord]
+		below, ok := tiles[south.Coord]
 		if _, onDeck := sys.cube.tiles[south.Coord]; onDeck {
 			continue
 		}

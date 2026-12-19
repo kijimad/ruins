@@ -309,7 +309,7 @@ func TestCollectShadows_車体の枠は影を落とさず設備だけが影を�
 
 	sys := &RenderSpriteSystem{}
 	sys.cube.update(world)
-	draws := sys.collectShadows(world, nil, view, visible)
+	draws := sys.collectShadows(world, nil, view, visible, nil)
 
 	assert.Equal(t, []spriteDraw{
 		{atlas: whitePixel(), src: whitePixelRect, geo: fitRect(1, 1, 25.125, 25.5, 0.75, 0.5), alpha: moverShadowAlpha, layer: drawLayerShadow},
@@ -334,7 +334,8 @@ func TestCollectShadows_壁の影は見えている南の床にだけ落とし�
 
 	sys := &RenderSpriteSystem{}
 	sys.cube.tiles = map[plane.Coord[consts.Tile]]bodyXform{{X: 11, Y: 6}: {}}
-	draws := sys.collectShadows(world, nil, view, visible)
+	tiles, _ := tilesInView(world, view)
+	draws := sys.collectShadows(world, nil, view, visible, tiles)
 
 	assert.Equal(t, []spriteDraw{
 		{atlas: whitePixel(), src: whitePixelRect, geo: fitRect(1, 1, 5, 6, 1, 0.5), alpha: wallShadowAlpha, layer: drawLayerShadow},
