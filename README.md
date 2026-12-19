@@ -115,7 +115,8 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| in-progress | [ゲームを知らないエンジンの層を足し、実行順と画面の境界を整える](docs/design/261215221039.md) | 21/22 | refactor, ecs, ci |
+| in-progress | [ゲームを知らないエンジンの層を足し、実行順と画面の境界を整える](docs/design/261215221039.md) | 22/22 | refactor, ecs, ci |
+| draft | [再計算の印 StatsChanged と WeightDirty を無くし、派生の値を読むときに導く](docs/design/261219020355.md) | 0/23 | refactor, ecs, save |
 | draft | [世界の描画を3Dから真上の2Dへ戻す](docs/design/261219130821.md) | 0/4 | ui, refactor, perf |
 
 
