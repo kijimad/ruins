@@ -105,11 +105,15 @@ type craftItemData struct {
 
 // Fetch は世界から表示 props を構築する。menuloop.Model の Model 部にあたる
 func (st *CraftMenuState) Fetch(world w.World) (CraftProps, error) {
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return CraftProps{}, err
+	}
 	return CraftProps{
 		Tabs: []craftTabData{
-			{ID: "consumables", Label: query.T(world, "Consumables"), Items: st.createMenuItems(world, st.queryMenuConsumable(world))},
-			{ID: "weapons", Label: query.T(world, "Weapons"), Items: st.createMenuItems(world, st.queryMenuWeapon(world))},
-			{ID: "wearables", Label: query.T(world, "Armor"), Items: st.createMenuItems(world, st.queryMenuWearable(world))},
+			{ID: "consumables", Label: query.T(world, "Consumables"), Items: st.createMenuItems(world, player, st.queryMenuConsumable(world))},
+			{ID: "weapons", Label: query.T(world, "Weapons"), Items: st.createMenuItems(world, player, st.queryMenuWeapon(world))},
+			{ID: "wearables", Label: query.T(world, "Armor"), Items: st.createMenuItems(world, player, st.queryMenuWearable(world))},
 		},
 	}, nil
 }
@@ -120,11 +124,11 @@ func (st *CraftMenuState) Menu(props CraftProps) menuloop.MenuConfig {
 	return menuloop.MenuConfig{Key: "craft", TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAuto}
 }
 
-func (st *CraftMenuState) createMenuItems(world w.World, recipeIDs []string) []craftItemData {
+func (st *CraftMenuState) createMenuItems(world w.World, crafter ecs.Entity, recipeIDs []string) []craftItemData {
 	items := make([]craftItemData, len(recipeIDs))
 
 	for i, recipeID := range recipeIDs {
-		canCraft, _ := gameaction.CanCraft(world, recipeID)
+		canCraft, _ := gameaction.CanCraft(world, crafter, recipeID)
 		// レシピ id は生成アイテム id と一致する。表示名はアイテムの英語名を翻訳して出し、材料表示と経路を揃える
 		items[i] = craftItemData{
 			RecipeID:   recipeID,
@@ -199,7 +203,11 @@ func (st *CraftMenuState) craftSelected(world w.World) error {
 	if !ok || !item.CanCraft {
 		return nil
 	}
-	resultEntity, err := gameaction.Craft(world, item.RecipeID)
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return err
+	}
+	resultEntity, err := gameaction.Craft(world, player, item.RecipeID)
 	if err != nil {
 		return fmt.Errorf("failed to craft: %w", err)
 	}
@@ -257,11 +265,15 @@ func (st *CraftMenuState) detailContent(world w.World) (overlay.DetailContent, b
 	// 必要材料を先頭に置き、所持数が足りていれば成功色、足りなければ警告色で示す。
 	// その後ろに生成物の性能行を続ける
 	var rows []entityspec.SpecRow
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return overlay.DetailContent{}, false
+	}
 	if spec.Recipe != nil {
 		rows = append(rows, entityspec.SpecRow{Label: query.T(world, "Materials"), Header: true})
 		for _, in := range spec.Recipe.Inputs {
 			owned := 0
-			if entity, found := query.FindStackInInventory(world, in.ID); found {
+			if entity, found := query.FindStackInInventory(world, player, in.ID); found {
 				owned = query.GetEntityCount(world, entity)
 			}
 			rowColor := theme.StatusDanger

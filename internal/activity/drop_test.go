@@ -211,7 +211,7 @@ func TestDropBehavior_performDrop(t *testing.T) {
 		assert.True(t, world.Components.LocationOnField.Has(rep))
 
 		// 同種はバックパックに残らない
-		_, ok := query.FindStackInInventory(world, "wooden_sword")
+		_, ok := query.FindStackInInventory(world, player, "wooden_sword")
 		assert.False(t, ok, "スタック丸ごと落ちるのでバックパックに同種は残らない")
 
 		// ログは個数3を表記する
@@ -237,7 +237,7 @@ func TestDropBehavior_performDrop(t *testing.T) {
 		require.NoError(t, (&DropBehavior{}).performDrop(comp, player, world))
 
 		assert.Len(t, query.PickablesAt(world, plane.Coord[consts.Tile]{X: 10, Y: 10}), 2, "床に2個出る")
-		left, ok := query.FindStackInInventory(world, "wooden_sword")
+		left, ok := query.FindStackInInventory(world, player, "wooden_sword")
 		require.True(t, ok)
 		assert.Equal(t, 3, query.GetEntityCount(world, left), "バックパックに3個残る")
 		assert.Equal(t, []string{query.T(world, "Dropped %s.", query.FormatNameCount(query.GetEntityName(rep, world), 2))}, query.GetGameLog(world).GetRecent(1), "ログは落とした2個を出す")

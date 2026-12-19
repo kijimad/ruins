@@ -229,7 +229,7 @@ func TestNewPickupStackActivity_束から個数を選んで拾う(t *testing.T) 
 	require.NoError(t, (&PickupBehavior{}).DoTurn(comp, player, world))
 
 	assert.Len(t, query.PickablesAt(world, plane.Coord[consts.Tile]{X: 10, Y: 10}), 3, "床に3個残る")
-	got, ok := query.FindStackInInventory(world, "wooden_sword")
+	got, ok := query.FindStackInInventory(world, player, "wooden_sword")
 	require.True(t, ok)
 	assert.Equal(t, 2, query.GetEntityCount(world, got), "バックパックに2個入る")
 	assert.Equal(t, []string{query.T(world, "%s picked up %s.", query.GetEntityName(player, world), query.FormatNameCount(query.GetEntityName(rep, world), 2))}, query.GetGameLog(world).GetRecent(1), "ログは拾った2個を出す")

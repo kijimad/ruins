@@ -68,7 +68,7 @@ func TestApplyProfession(t *testing.T) {
 		skills := world.Components.Skills.Get(player)
 		assert.Equal(t, 5, skills.Get("sword").Value, "職業のスキル初期値が反映されるべき")
 
-		item, ok := query.FindStackInInventory(world, "wooden_stick")
+		item, ok := query.FindStackInInventory(world, player, "wooden_stick")
 		require.True(t, ok, "初期アイテムがバックパックに生成されるべき")
 		assert.Equal(t, 3, query.GetEntityCount(world, item), "指定した個数の初期アイテムが生成されるべき")
 
@@ -89,9 +89,9 @@ func TestApplyProfession(t *testing.T) {
 		prof.Equips = nil
 		require.NoError(t, ApplyProfession(world, player, prof))
 
-		torch, ok := query.FindStackInInventory(world, "torch")
+		torch, ok := query.FindStackInInventory(world, player, "torch")
 		require.True(t, ok)
-		matches, ok := query.FindStackInInventory(world, "matches")
+		matches, ok := query.FindStackInInventory(world, player, "matches")
 		require.True(t, ok)
 		assert.Equal(t, []bool{true, false}, []bool{
 			query.IsSwitchedOn(world, torch),

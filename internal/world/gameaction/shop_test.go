@@ -142,7 +142,7 @@ func TestBuyStock(t *testing.T) {
 		require.NoError(t, BuyStock(world, player, rep, 2))
 
 		assert.Len(t, query.GetStorageItems(world, merchant), 1, "在庫に1個残る")
-		got, ok := query.FindStackInInventory(world, "wooden_sword")
+		got, ok := query.FindStackInInventory(world, player, "wooden_sword")
 		require.True(t, ok)
 		assert.Equal(t, 2, query.GetEntityCount(world, got), "バックパックに2個入る")
 		assert.Equal(t, 1000-expected, query.GetCurrency(world, player))
@@ -163,7 +163,7 @@ func TestBuyStock(t *testing.T) {
 		require.NoError(t, BuyStock(world, player, rep, 10))
 
 		assert.Empty(t, query.GetStorageItems(world, merchant), "在庫は空になる")
-		got, ok := query.FindStackInInventory(world, "wooden_sword")
+		got, ok := query.FindStackInInventory(world, player, "wooden_sword")
 		require.True(t, ok)
 		assert.Equal(t, 3, query.GetEntityCount(world, got), "バックパックに3個入る")
 		assert.Equal(t, 1000-expected, query.GetCurrency(world, player))
@@ -257,7 +257,7 @@ func TestSellStock(t *testing.T) {
 		require.NoError(t, SellStock(world, player, merchant, rep, 2))
 
 		assert.Len(t, query.GetStorageItems(world, merchant), 2, "在庫に2個並ぶ")
-		left, ok := query.FindStackInInventory(world, "wooden_sword")
+		left, ok := query.FindStackInInventory(world, player, "wooden_sword")
 		require.True(t, ok)
 		assert.Equal(t, 3, query.GetEntityCount(world, left), "バックパックに3個残る")
 		assert.Equal(t, expected, query.GetCurrency(world, player))
@@ -284,7 +284,7 @@ func TestSellStock(t *testing.T) {
 		assert.True(t, world.Components.LocationInStorage.Has(rep))
 		assert.Equal(t, expected, query.GetCurrency(world, player))
 		// バックパックに同種は残らない
-		_, found := query.FindStackInInventory(world, "wooden_sword")
+		_, found := query.FindStackInInventory(world, player, "wooden_sword")
 		assert.False(t, found)
 	})
 }
