@@ -386,6 +386,42 @@ func TestValidateCubes(t *testing.T) {
 	}
 }
 
+func TestValidateCubes_最初の設備(t *testing.T) {
+	t.Parallel()
+	items := &[]rawschema.Item{
+		{Id: "controls", Deployable: &rawschema.Deployable{CubeControls: &rawschema.CubeControls{}}},
+		{Id: "frame", Deployable: &rawschema.Deployable{Frame: &rawschema.CubeFrame{}}},
+		{Id: "storage", Deployable: &rawschema.Deployable{Storage: &rawschema.StorageRaw{}}},
+		{Id: "lamp", Deployable: &rawschema.Deployable{}},
+		{Id: "bread"},
+	}
+	tests := []struct {
+		name     string
+		facility rawschema.CubeStartingFacility
+		wantErr  error
+	}{
+		{name: "収納に中身を入れるのは通る", facility: rawschema.CubeStartingFacility{Id: "storage", Contents: []rawschema.EntityID{"bread"}}},
+		{name: "中身の無い設備は通る", facility: rawschema.CubeStartingFacility{Id: "lamp"}},
+		{name: "収納でない設備に中身を入れるとエラー", facility: rawschema.CubeStartingFacility{Id: "lamp", Contents: []rawschema.EntityID{"bread"}}, wantErr: errCubeStartingFacility},
+		{name: "装着できない物はエラー", facility: rawschema.CubeStartingFacility{Id: "bread"}, wantErr: errCubeStartingFacility},
+		{name: "操縦盤はエラー", facility: rawschema.CubeStartingFacility{Id: "controls"}, wantErr: errCubeStartingFacility},
+		{name: "枠はエラー", facility: rawschema.CubeStartingFacility{Id: "frame"}, wantErr: errCubeStartingFacility},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			err := validateCubes(rawschema.Raws{Items: items, Cubes: &[]rawschema.Cube{{
+				Id: "cube", Controls: "controls", Frame: "frame", StartingFacilities: []rawschema.CubeStartingFacility{tt.facility},
+			}}})
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+		})
+	}
+}
+
 func TestValidateGrounds(t *testing.T) {
 	t.Parallel()
 

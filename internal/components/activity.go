@@ -43,7 +43,7 @@ type BehaviorName string
 // BehaviorName の定義
 const (
 	BehaviorMove BehaviorName = "Move"
-	// BehaviorDrive は運転しているキューブを1歩動かす
+	// BehaviorDrive は運転しているキューブを1歩動かす。運転を始めるかやめる相互作用の結果の名前にも使う
 	BehaviorDrive     BehaviorName = "Drive"
 	BehaviorMelee     BehaviorName = "Melee"
 	BehaviorRest      BehaviorName = "Rest"

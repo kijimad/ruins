@@ -64,7 +64,7 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 		} else {
 			lifecycle.StopDriving(world, target)
 		}
-		return &ActionResult{Success: true, ActivityName: gc.BehaviorPortal, Message: "toggled driving"}, nil
+		return &ActionResult{Success: true, ActivityName: gc.BehaviorDrive, Message: "toggled driving"}, nil
 	case gc.InteractionToggle:
 		return Execute(NewToggleActivity(target), actor, world)
 	}
