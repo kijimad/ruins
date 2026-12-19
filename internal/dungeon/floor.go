@@ -81,6 +81,7 @@ func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey, v gc.Dun
 	builderType.EnemyCount = def.EnemyCount()
 	builderType.ItemCount = def.ItemCount()
 	builderType.Ground = def.Ground()
+	builderType.NextPortal = def.NextPortal()
 	// 危険度は遺跡へ入る経路が訪れに決める。訪れを決めずに階を作ったときだけ日数から補い、訪れは書き換えない
 	builderType.Danger = v.Danger
 	if builderType.Danger == 0 {
@@ -110,7 +111,7 @@ func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey, v gc.Dun
 	// 最上階(floor 1)では上り階段がダンジョン脱出口を兼ねる。町(depth 0)には置かない
 	var upStair ecs.Entity
 	if key.Depth > 0 {
-		e, err := lifecycle.SpawnProp(world, "warp_prev", start.X, start.Y)
+		e, err := lifecycle.SpawnProp(world, def.PrevPortal(), start.X, start.Y)
 		if err != nil {
 			return zero, noEntity, err
 		}

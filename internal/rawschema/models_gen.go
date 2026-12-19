@@ -814,8 +814,14 @@ type Dungeon struct {
 
 	Name EntityName `json:"name"`
 
+	// NextPortal 次の階へ進むポータルの置物。warpNextTrigger を持つ行を指す
+	NextPortal EntityID `json:"nextPortal"`
+
 	// Planners フロアの間取りの抽選表。行の順に重みを積む
 	Planners []DungeonPlannerWeight `json:"planners"`
+
+	// PrevPortal 1つ上の階へ戻るポータルの置物。warpPrevTrigger を持つ行を指す
+	PrevPortal EntityID `json:"prevPortal"`
 }
 
 // DungeonPlannerWeight ダンジョンの間取りと、フロアごとに選ばれる重み

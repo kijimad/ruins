@@ -22,7 +22,9 @@ func TestSpawnAt_オフセット配置(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	const wdt, hgt consts.Tile = 20, 20
-	plan, err := mapplanner.Plan(world, wdt, hgt, 1, mapplanner.LayoutPlannerType("small_room"))
+	pt := mapplanner.LayoutPlannerType("small_room")
+	pt.NextPortal = "warp_next"
+	plan, err := mapplanner.Plan(world, wdt, hgt, 1, pt)
 	require.NoError(t, err)
 
 	const offX, offY consts.Tile = 100, 50
@@ -48,7 +50,9 @@ func TestSpawn_オフセットなしは原点配置(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	const wdt, hgt consts.Tile = 20, 20
-	plan, err := mapplanner.Plan(world, wdt, hgt, 1, mapplanner.LayoutPlannerType("small_room"))
+	pt := mapplanner.LayoutPlannerType("small_room")
+	pt.NextPortal = "warp_next"
+	plan, err := mapplanner.Plan(world, wdt, hgt, 1, pt)
 	require.NoError(t, err)
 
 	_, err = Spawn(world, plan)
@@ -178,7 +182,7 @@ func TestSpawnAt_ポータル生成エラーを伝播する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	world.Resources.RawMaster = rawschema.Raws{}
 	plan := newTestSpawnPlan(world)
-	plan.NextPortals = []plane.Coord[consts.Tile]{{X: 1, Y: 1}}
+	plan.NextPortals = []mapplanner.PortalSpec{{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "warp_next"}}
 
 	level, err := SpawnAt(world, plan, 0, 0)
 	var notFound raw.KeyNotFoundError
@@ -191,7 +195,9 @@ func TestSpawn_同じ種なら見つかる物の残量も同じになる(t *test
 	t.Parallel()
 	charges := func(seed uint64) []int {
 		world := testutil.InitTestWorld(t)
-		plan, err := mapplanner.Plan(world, 20, 20, seed, mapplanner.LayoutPlannerType("small_room"))
+		pt := mapplanner.LayoutPlannerType("small_room")
+		pt.NextPortal = "warp_next"
+		plan, err := mapplanner.Plan(world, 20, 20, seed, pt)
 		require.NoError(t, err)
 		plan.Items = append(plan.Items, mapplanner.ItemSpec{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "battery", Count: 8})
 

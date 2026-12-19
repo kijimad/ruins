@@ -97,9 +97,9 @@ func assertMapConnectivity(t *testing.T, plan *MetaPlan) {
 	// NextPortalが存在し、到達可能であること
 	require.NotEmpty(t, plan.NextPortals, "NextPortalが存在しない")
 	for i, portal := range plan.NextPortals {
-		assert.True(t, pf.IsWalkable(portal),
+		assert.True(t, pf.IsWalkable(portal.Coord),
 			"NextPortal[%d](%d,%d)が歩行不可タイル上にある", i, portal.X, portal.Y)
-		assert.True(t, pf.IsReachable(playerPos, portal),
+		assert.True(t, pf.IsReachable(playerPos, portal.Coord),
 			"NextPortal[%d](%d,%d)にプレイヤー(%d,%d)から到達不可", i, portal.X, portal.Y, playerPos.X, playerPos.Y)
 	}
 

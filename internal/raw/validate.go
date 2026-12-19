@@ -14,6 +14,7 @@ import (
 var (
 	errZoneNoBaseFacility            = errors.New("zone has no base facility")
 	errDoorStepNotDoor               = errors.New("door step prop has no door")
+	errDungeonPortalNoTrigger        = errors.New("dungeon portal prop has no warp trigger")
 	errDistrictSizeOutOfSlot         = errors.New("district size does not fit in its slot")
 	errDistrictTooShort              = errors.New("district is shorter than its layers")
 	errDistrictLayers                = errors.New("district layers do not fit its pattern")
@@ -64,6 +65,7 @@ func validateRules(raws rawschema.Raws) error {
 		validateGrounds,
 		validateNeedStages,
 		validateDoorSteps,
+		validateDungeonPortals,
 	}
 	for _, v := range validators {
 		if err := v(raws); err != nil {
@@ -82,6 +84,27 @@ func validateDoorSteps(raws rawschema.Raws) error {
 		}
 		if prop.Door == nil {
 			return fmt.Errorf("door step %q prop %q: %w", step.Id, step.PropId, errDoorStepNotDoor)
+		}
+	}
+	return nil
+}
+
+// validateDungeonPortals はダンジョンが指すポータルの置物が、向きに合うワープの欄を持つことを検証する
+func validateDungeonPortals(raws rawschema.Raws) error {
+	for _, d := range PtrSlice(raws.Dungeons) {
+		next, err := GetProp(raws, d.NextPortal)
+		if err != nil {
+			return fmt.Errorf("dungeon %q next portal: %w", d.Id, err)
+		}
+		if next.WarpNextTrigger == nil {
+			return fmt.Errorf("dungeon %q next portal %q: %w", d.Id, d.NextPortal, errDungeonPortalNoTrigger)
+		}
+		prev, err := GetProp(raws, d.PrevPortal)
+		if err != nil {
+			return fmt.Errorf("dungeon %q prev portal: %w", d.Id, err)
+		}
+		if prev.WarpPrevTrigger == nil {
+			return fmt.Errorf("dungeon %q prev portal %q: %w", d.Id, d.PrevPortal, errDungeonPortalNoTrigger)
 		}
 	}
 	return nil

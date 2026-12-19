@@ -109,6 +109,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			Id: "forest", Name: "Forest", Description: "Forest", ImageKey: "forest", EnemyTable: "wild", ItemTable: "chest",
 			Planners:   []rawschema.DungeonPlannerWeight{{Id: "cave", Weight: 1}},
 			EnemyCount: rawschema.RandInt{Base: 1, Spread: 1}, ItemCount: rawschema.RandInt{Base: 1, Spread: 1},
+			NextPortal: "bed", PrevPortal: "bed",
 		}},
 		Settlements: &[]rawschema.Settlement{{Id: "dwelling", Weight: 1, Facility: "house", Road: new(rawschema.EntityID("lane"))}},
 		Dialogues:   &[]rawschema.Dialogue{{Id: "greeting", Pages: []rawschema.DialoguePage{"Hi."}}},
@@ -120,6 +121,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 		NoiseStarts:    &[]rawschema.NoiseStart{{Id: "noise", WallChance: 0.3}},
 		TemplateStarts: &[]rawschema.TemplateStart{{Id: "town", Template: "town"}},
 		WidenSteps:     &[]rawschema.WidenStep{{Id: "widen", Chance: 0.3}},
+		DoorSteps:      &[]rawschema.DoorStep{{Id: "doors", Chance: 0.8, PropId: "bed"}},
 		TrailSteps:     &[]rawschema.TrailStep{{Id: "trail", Tile: "floor"}},
 	}
 	mutate(&raws)
@@ -198,6 +200,9 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"幹線の道", func(r *rawschema.Raws) { r.RoadNetwork.Trunk = "none" }, "roadNetwork.trunk_ref"},
 		{"区域へ向かう道", func(r *rawschema.Raws) { (*r.Districts)[0].Road = new(rawschema.EntityID("none")) }, "districts.0.road_ref"},
 		{"集落へ向かう道", func(r *rawschema.Raws) { (*r.Settlements)[0].Road = new(rawschema.EntityID("none")) }, "settlements.0.road_ref"},
+		{"扉を置く段の扉", func(r *rawschema.Raws) { (*r.DoorSteps)[0].PropId = "none" }, "doorSteps.0.propId_ref"},
+		{"ダンジョンの次の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].NextPortal = "none" }, "dungeons.0.nextPortal_ref"},
+		{"ダンジョンの上の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].PrevPortal = "none" }, "dungeons.0.prevPortal_ref"},
 		{"墜落現場へ向かう道", func(r *rawschema.Raws) { (*r.CrashSites)[0].Road = new(rawschema.EntityID("none")) }, "crashSites.0.road_ref"},
 		{"計画区間の行数が集落のリージョンの行数で割り切れない", func(r *rawschema.Raws) { r.RoadNetwork.SpanRows = 4 }, "roadSpanRows_divisible.settlement"},
 		{"散布ゾーンの下地のタイル", func(r *rawschema.Raws) { (*r.ScatterZones)[0].Ground = "none" }, "scatterZones.0.ground_ref"},

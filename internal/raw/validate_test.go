@@ -303,6 +303,35 @@ func TestValidateDoorSteps(t *testing.T) {
 	}
 }
 
+func TestValidateDungeonPortals(t *testing.T) {
+	t.Parallel()
+	props := &[]rawschema.Prop{
+		{Id: "warp_next", WarpNextTrigger: &rawschema.WarpNextTriggerRaw{}},
+		{Id: "warp_prev", WarpPrevTrigger: &rawschema.WarpPrevTriggerRaw{}},
+	}
+	tests := []struct {
+		name    string
+		next    string
+		prev    string
+		wantErr error
+	}{
+		{name: "向きに合うワープを指せば通る", next: "warp_next", prev: "warp_prev"},
+		{name: "次の階へ戻るポータルを指すとエラー", next: "warp_prev", prev: "warp_prev", wantErr: errDungeonPortalNoTrigger},
+		{name: "上の階へ進むポータルを指すとエラー", next: "warp_next", prev: "warp_next", wantErr: errDungeonPortalNoTrigger},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			err := validateDungeonPortals(rawschema.Raws{Props: props, Dungeons: &[]rawschema.Dungeon{{Id: "ruins", NextPortal: tt.next, PrevPortal: tt.prev}}})
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+		})
+	}
+}
+
 func TestValidateGrounds(t *testing.T) {
 	t.Parallel()
 

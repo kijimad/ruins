@@ -31,6 +31,12 @@ type DecorSpec struct {
 	Name string // 地面の飾りの id
 }
 
+// PortalSpec は次の階へ進むポータルの配置仕様
+type PortalSpec struct {
+	plane.Coord[consts.Tile]
+	Name string // ポータルの置物の行 id
+}
+
 // DoorSpec はドア配置仕様を表す
 type DoorSpec struct {
 	plane.Coord[consts.Tile]
@@ -65,7 +71,7 @@ type MetaPlan struct {
 	// Environments は Tiles と同じ並びのタイルの環境。EnvironmentPlanner が計算する。計算前は nil
 	Environments []gc.TileEnvironment
 	// NextPortals は次の階へ進むポータルリスト
-	NextPortals []plane.Coord[consts.Tile]
+	NextPortals []PortalSpec
 	// NPCs は配置予定のNPCリスト
 	NPCs []NPCSpec
 	// Items は配置予定のアイテムリスト
@@ -100,9 +106,18 @@ func (bm MetaPlan) IsSpawnableTile(_ w.World, tx consts.Tile, ty consts.Tile) bo
 	return true
 }
 
+// isNextPortal は置物の行 id が次の階へ進むポータルかを、行の warpNextTrigger の欄で返す。raw の無い計画と raw に無い id は偽
+func (bm MetaPlan) isNextPortal(id string) bool {
+	if bm.RawMaster == nil {
+		return false
+	}
+	prop, err := raw.GetProp(*bm.RawMaster, id)
+	return err == nil && prop.WarpNextTrigger != nil
+}
+
 // existPlannedEntityOnTile は指定座標に計画済みエンティティがあるかをチェック
 func (bm MetaPlan) existPlannedEntityOnTile(pos plane.Coord[consts.Tile]) bool {
-	return slices.Contains(bm.NextPortals, pos) ||
+	return slices.ContainsFunc(bm.NextPortals, func(portal PortalSpec) bool { return portal.Coord == pos }) ||
 		slices.ContainsFunc(bm.NPCs, func(npc NPCSpec) bool { return npc.Coord == pos }) ||
 		slices.ContainsFunc(bm.Items, func(item ItemSpec) bool { return item.Coord == pos }) ||
 		slices.ContainsFunc(bm.Props, func(prop PropsSpec) bool { return prop.Coord == pos }) ||
@@ -229,7 +244,7 @@ func NewPlannerChain(width consts.Tile, height consts.Tile, seed uint64) *Planne
 			Rooms:       []gc.Rect{},
 			Corridors:   [][]gc.TileIdx{},
 			RNG:         rand.New(rand.NewPCG(seed, seed+1)),
-			NextPortals: []plane.Coord[consts.Tile]{},
+			NextPortals: []PortalSpec{},
 			NPCs:        []NPCSpec{},
 			Items:       []ItemSpec{},
 			Props:       []PropsSpec{},
@@ -319,6 +334,8 @@ type PlannerType struct {
 	Danger consts.Danger
 	// 地面を埋める下地のタイル。地上と森の間取りが使い、空ならエラーにする
 	Ground string
+	// NextPortal は手続きで置く、次の階へ進むポータルの置物の行 id
+	NextPortal string
 	// プランナー関数。間取りの行は raws から引く
 	PlannerFunc func(raws rawschema.Raws, width consts.Tile, height consts.Tile, seed uint64) (*PlannerChain, error)
 }

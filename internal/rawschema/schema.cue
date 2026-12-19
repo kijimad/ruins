@@ -543,6 +543,13 @@ import (
 	itemTable_ref: _itemTableIDs[itemTable] @rawgen(-)
 	baseTemp!:     #StageBaseTemp
 
+	// 次の階へ進むポータルの置物。warpNextTrigger を持つ行を指す
+	nextPortal!:    #EntityID
+	nextPortal_ref: _propIDs[nextPortal] @rawgen(-)
+	// 1つ上の階へ戻るポータルの置物。warpPrevTrigger を持つ行を指す
+	prevPortal!:    #EntityID
+	prevPortal_ref: _propIDs[prevPortal] @rawgen(-)
+
 	// フロアの間取りの抽選表。行の順に重みを積む
 	planners!: [...#DungeonPlannerWeight] & [_, ...]
 	// 遺跡の入口がこのダンジョンを引く重み。0 はデバッグで名前を指して入るだけの行で、一覧と試算に出さない

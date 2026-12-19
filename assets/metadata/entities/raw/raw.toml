@@ -3000,6 +3000,8 @@
   imageKey = "forest1"
   itemTable = "forest"
   name = "Dead forest"
+  nextPortal = "warp_next"
+  prevPortal = "warp_prev"
   [dungeons.enemyCount]
     base = 5
     spread = 4
@@ -3028,6 +3030,8 @@
   imageKey = "cave1"
   itemTable = "cave"
   name = "Ash cave"
+  nextPortal = "warp_next"
+  prevPortal = "warp_prev"
   [dungeons.enemyCount]
     base = 5
     spread = 4
@@ -3056,6 +3060,8 @@
   imageKey = "city1"
   itemTable = "ruins_area"
   name = "Forgotten ruins"
+  nextPortal = "warp_next"
+  prevPortal = "warp_prev"
   [dungeons.enemyCount]
     base = 5
     spread = 4
@@ -3085,6 +3091,8 @@
   imageKey = "forest1"
   itemTable = "forest"
   name = "Debug"
+  nextPortal = "warp_next"
+  prevPortal = "warp_prev"
   [dungeons.enemyCount]
     base = 5
     spread = 4
@@ -3105,6 +3113,8 @@
   imageKey = "forest1"
   itemTable = "none"
   name = "Debug town"
+  nextPortal = "warp_next"
+  prevPortal = "warp_prev"
   [dungeons.enemyCount]
     base = 0
     spread = 1

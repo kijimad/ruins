@@ -67,14 +67,11 @@ func (p *TemplatePlanner) PlanMeta(metaPlan *MetaPlan) error {
 	for y, row := range p.ResolvedMap {
 		for x, cell := range row {
 			if cell.Prop != "" {
-				switch cell.Prop {
-				case "warp_next":
-					metaPlan.NextPortals = append(metaPlan.NextPortals, plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)})
-				default:
-					metaPlan.Props = append(metaPlan.Props, PropsSpec{
-						Coord: plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
-						Name:  cell.Prop,
-					})
+				pos := plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+				if metaPlan.isNextPortal(cell.Prop) {
+					metaPlan.NextPortals = append(metaPlan.NextPortals, PortalSpec{Coord: pos, Name: cell.Prop})
+				} else {
+					metaPlan.Props = append(metaPlan.Props, PropsSpec{Coord: pos, Name: cell.Prop})
 				}
 			}
 

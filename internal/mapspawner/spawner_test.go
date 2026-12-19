@@ -195,7 +195,7 @@ func TestSpawnPortals_warp_nextの行が無いとエラー(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	world.Resources.RawMaster = rawschema.Raws{}
 	plan := newTestSpawnPlan(world)
-	plan.NextPortals = []plane.Coord[consts.Tile]{{X: 1, Y: 1}}
+	plan.NextPortals = []mapplanner.PortalSpec{{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "warp_next"}}
 
 	err := spawnPortals(world, plan, 0, 0)
 	var notFound raw.KeyNotFoundError
