@@ -592,6 +592,13 @@ import (
 // ためて使う物の種別。熱は燃やせる物を何でも受け、油と電気は同じ種別どうしで移し合う
 #EnergyKind: "heat" | "oil" | "electric" @rawgen(prefix)
 
+// ためる物の種別ごとの決まり。raw の energyKinds の行で、種別1つに行1つ
+#EnergyKindRow: {
+	id!: #EnergyKind
+	// 燃やせる物をくべてためる。くべた量はほかの入れ物へ移せず、抜けない。偽なら同じ種別の入れ物どうしで移し、抜ける
+	burnsFuel!: bool
+}
+
 // ためる量
 #EnergyAmount: int & >=0
 
@@ -1700,6 +1707,7 @@ import (
 	attackTypes?:      [...#AttackType]
 	weathers?:         [...#Weather]
 	shelterEffects?:   [...#ShelterEffect]
+	energyKinds?:      [...#EnergyKindRow]
 	waterEffects?:     [...#WaterEffect]
 	foliageEffects?:   [...#Foliage]
 	hungerStages?:     [...#HungerStage]
@@ -1777,6 +1785,7 @@ import (
 	tileIds_unique:           {for i, x in tiles {(x.id): i}}              @rawgen(-)
 	propIds_unique:           {for i, x in props {(x.id): i}}              @rawgen(-)
 	cubeIds_unique:           {for i, x in cubes {(x.id): i}}              @rawgen(-)
+	energyKindIds_unique:     {for i, x in energyKinds {(x.id): i}}        @rawgen(-)
 
 	layoutIds_unique: {for i, x in layouts {(x.id): i}} @rawgen(-)
 

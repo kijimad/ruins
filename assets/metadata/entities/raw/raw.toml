@@ -4577,6 +4577,18 @@
     pack = "1d1"
     weight = 0.8
 
+[[energyKinds]]
+  burnsFuel = true
+  id = "heat"
+
+[[energyKinds]]
+  burnsFuel = false
+  id = "oil"
+
+[[energyKinds]]
+  burnsFuel = false
+  id = "electric"
+
 [[facilities]]
   enemyTable = "house_enemies"
   id = "house"

@@ -1014,6 +1014,14 @@ func EnergyKindValues() []EnergyKind {
 	return []EnergyKind{EnergyKindHeat, EnergyKindOil, EnergyKindElectric}
 }
 
+// EnergyKindRow ためる物の種別ごとの決まり。raw の energyKinds の行で、種別1つに行1つ
+type EnergyKindRow struct {
+	// BurnsFuel 燃やせる物をくべてためる。くべた量はほかの入れ物へ移せず、抜けない。偽なら同じ種別の入れ物どうしで移し、抜ける
+	BurnsFuel bool `json:"burnsFuel"`
+
+	Id EnergyKind `json:"id"`
+}
+
 // EnergyStore ためる物。種別ごとに単位が違い、熱は熱量、油と電気は灯りが1分に使う量
 type EnergyStore struct {
 	// Initial 生成時の量。省くと上限まで、上限も無ければ0
@@ -2566,6 +2574,8 @@ type Raws struct {
 	Dungeons *[]Dungeon `json:"dungeons,omitempty"`
 
 	EnemyTables *[]EnemyTable `json:"enemyTables,omitempty"`
+
+	EnergyKinds *[]EnergyKindRow `json:"energyKinds,omitempty"`
 
 	Facilities *[]Facility `json:"facilities,omitempty"`
 

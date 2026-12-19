@@ -845,6 +845,12 @@ func NewRemainsSpec(raws rawschema.Raws, id string, coord plane.Coord[consts.Til
 	}, nil
 }
 
+// BurnsFuel は種別 kind のためる物が、燃やせる物をくべてためる種別かを、raw の energyKinds の行から返す。行が無ければ偽
+func BurnsFuel(raws rawschema.Raws, kind rawschema.EnergyKind) bool {
+	row, ok := FindByKey(raws.EnergyKinds, func(r rawschema.EnergyKindRow) string { return string(r.Id) }, string(kind))
+	return ok && row.BurnsFuel
+}
+
 // GetCube は指定した id のキューブの行を取得する
 func GetCube(raws rawschema.Raws, id string) (rawschema.Cube, error) {
 	cube, ok := FindByKey(raws.Cubes, func(c rawschema.Cube) string { return c.Id }, id)

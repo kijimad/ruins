@@ -11,7 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
-	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/styled"
@@ -45,7 +45,7 @@ type FuelSink struct {
 // 油と電気をためる物は同じ種別の入れ物から移す。上限まで満ちたらメニューを閉じる。
 // メニューを開いている間はターンが進まないので、くべるたびに store の状態を確かめ直さない
 func StoreFillSink(world w.World, store ecs.Entity) FuelSink {
-	heat := world.Components.EnergyStore.Get(store).Kind == rawschema.EnergyKindHeat
+	heat := raw.BurnsFuel(world.Resources.RawMaster, world.Components.EnergyStore.Get(store).Kind)
 	return FuelSink{
 		title: func(world w.World) string {
 			return query.T(world, "Fill %s (%s)", query.GetEntityName(store, world), energyText(world, store))
