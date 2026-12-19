@@ -1,6 +1,8 @@
 package query
 
 import (
+	"errors"
+
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
@@ -262,6 +264,45 @@ func CubeControlsOf(world w.World, cube ecs.Entity) (ecs.Entity, bool) {
 		}
 	}
 	return gc.InvalidEntity, false
+}
+
+// キューブのメニューを開くことと運転を始めることを弾く理由
+var (
+	// ErrCubeDriving はキューブを運転している間にメニューを開こうとしたか、運転を始め直そうとしたことを表す
+	ErrCubeDriving = errors.New("cube is being driven")
+	// ErrNotOnCubeBody は車体のマスに立たずにメニューを開こうとしたことを表す
+	ErrNotOnCubeBody = errors.New("not on the cube body")
+	// ErrNotOnCubeControls は操縦盤の上に立たずに運転を始めようとしたことを表す
+	ErrNotOnCubeControls = errors.New("not on the cube controls")
+	// ErrAnotherCubeDriven はほかのキューブを運転している間に運転を始めようとしたことを表す
+	ErrAnotherCubeDriven = errors.New("another cube is being driven")
+)
+
+// CanOpenCubeMenu は coord に立つ者が cube のメニューを開けるかを返す。開けなければ理由を返す。
+// 開けるのは停めたキューブの車体のマスに立つときだけ。運転している間に設備を動かすと、運転する者が操縦盤から外れる
+func CanOpenCubeMenu(world w.World, cube ecs.Entity, coord plane.Coord[consts.Tile]) error {
+	if !world.Components.Deployed.Has(cube) {
+		return ErrCubeDriving
+	}
+	if !InCubeBody(world, cube, coord) {
+		return ErrNotOnCubeBody
+	}
+	return nil
+}
+
+// CanStartDriving は coord に立つ者が cube の運転を始められるかを返す。始められなければ理由を返す。
+// 運転しているキューブでは運転する者が操縦盤の上にいて、運転するのは1台だけ、という決まりを守る
+func CanStartDriving(world w.World, cube ecs.Entity, coord plane.Coord[consts.Tile]) error {
+	if !world.Components.Deployed.Has(cube) {
+		return ErrCubeDriving
+	}
+	if _, driven := DrivenCube(world); driven {
+		return ErrAnotherCubeDriven
+	}
+	if !OnCubeControls(world, cube, coord) {
+		return ErrNotOnCubeControls
+	}
+	return nil
 }
 
 // OnCubeControls は coord が cube の操縦盤のマスかを返す。操縦盤が無ければ偽

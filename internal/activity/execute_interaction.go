@@ -62,23 +62,21 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 	return nil, fmt.Errorf("unknown interaction type: %s", interaction)
 }
 
-// executeOpenCubeMenu は、停めたキューブ cube の車体のマスに立つ actor のために、キューブのメニューを開く要求を出す。
-// 運転している間は開かない。設備を動かすと、運転する者が操縦盤から外れるため
+// executeOpenCubeMenu は actor のために、キューブのメニューを開く要求を出す。開けるかは query.CanOpenCubeMenu が決める
 func executeOpenCubeMenu(actor, cube ecs.Entity, world w.World) (*ActionResult, error) {
 	if !world.Components.Cube.Has(cube) {
 		return nil, errTargetNotCube
 	}
-	if !world.Components.Deployed.Has(cube) {
-		return nil, errCubeDriving
+	if !world.Components.GridElement.Has(actor) {
+		return nil, query.ErrNotOnCubeBody
 	}
-	if !world.Components.GridElement.Has(actor) || !query.InCubeBody(world, cube, world.Components.GridElement.Get(actor).Coord) {
-		return nil, errNotOnCubeBody
+	if err := query.CanOpenCubeMenu(world, cube, world.Components.GridElement.Get(actor).Coord); err != nil {
+		return nil, err
 	}
 	return executePortal(world, gc.OpenCubeMenuEvent(cube), "cube menu state change request error", "opened cube menu")
 }
 
-// executeDrive は actor が cube の運転を始めるかやめる。運転しているキューブでは運転する者が操縦盤の上にいて、
-// 運転するのは1台だけ、という決まりを守るため、始めるのは操縦盤の上に立ち、ほかに運転しているキューブが無いときだけにする。
+// executeDrive は actor が cube の運転を始めるかやめる。始められるかは query.CanStartDriving が決める。
 // やめるのは立ち位置を見ない。運転している間は運転する者が操縦盤の上にいる決まりなので、やめて崩れる決まりが無い。
 // 運転の1歩は入力で動かす者を車体と一緒に動かすので、actor は入力で動かす者を前提にする
 func executeDrive(actor, cube ecs.Entity, world w.World) (*ActionResult, error) {
@@ -86,11 +84,11 @@ func executeDrive(actor, cube ecs.Entity, world w.World) (*ActionResult, error) 
 		return nil, errTargetNotCube
 	}
 	if world.Components.Deployed.Has(cube) {
-		if _, driven := query.DrivenCube(world); driven {
-			return nil, errAnotherCubeDriven
+		if !world.Components.GridElement.Has(actor) {
+			return nil, query.ErrNotOnCubeControls
 		}
-		if !world.Components.GridElement.Has(actor) || !query.OnCubeControls(world, cube, world.Components.GridElement.Get(actor).Coord) {
-			return nil, errNotOnCubeControls
+		if err := query.CanStartDriving(world, cube, world.Components.GridElement.Get(actor).Coord); err != nil {
+			return nil, err
 		}
 		lifecycle.StartDriving(world, cube)
 	} else {

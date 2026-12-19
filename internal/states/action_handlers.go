@@ -67,29 +67,20 @@ func GetInteractionActions(world w.World) []InteractionAction {
 	return appendCubeActions(world, gridElement, appendToggleActions(world, gridElement, actions))
 }
 
-// appendCubeActions は、足元が車体のマスにあるキューブのアクションを足す。停めたキューブなら、車体のどのマスからも
-// キューブのメニューを開ける。操縦盤の上なら運転を始めるかやめる。操縦盤は運転のためだけに使う。
-// 運転している間はメニューを出さない。設備を動かして操縦盤から外れるのを防ぐ
+// appendCubeActions は、足元のキューブのアクションを足す。出すかは実行と同じ query.CanOpenCubeMenu と query.CanStartDriving が決める。
+// 停めたキューブなら車体のどのマスからもメニューを開け、操縦盤の上なら運転を始める。運転している間は操縦盤の上で運転をやめる
 func appendCubeActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
-	_, anyDriven := query.DrivenCube(world)
 	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
 	for q.Next() {
 		cube := q.Entity()
-		if !query.InCubeBody(world, cube, playerGrid.Coord) {
-			continue
-		}
-		parked := world.Components.Deployed.Has(cube)
-		if parked {
+		if query.CanOpenCubeMenu(world, cube, playerGrid.Coord) == nil {
 			actions = append(actions, InteractionAction{Label: query.T(world, "Open cube menu"), Target: cube, Interaction: gc.InteractionOpenCubeMenu})
 		}
-		if !query.PlayerOnCubeControls(world, cube) {
-			continue
-		}
 		switch {
-		case !parked:
-			actions = append(actions, InteractionAction{Label: query.T(world, "Stop driving"), Target: cube, Interaction: gc.InteractionDrive})
-		case !anyDriven:
+		case query.CanStartDriving(world, cube, playerGrid.Coord) == nil:
 			actions = append(actions, InteractionAction{Label: query.T(world, "Drive"), Target: cube, Interaction: gc.InteractionDrive})
+		case !world.Components.Deployed.Has(cube) && query.OnCubeControls(world, cube, playerGrid.Coord):
+			actions = append(actions, InteractionAction{Label: query.T(world, "Stop driving"), Target: cube, Interaction: gc.InteractionDrive})
 		}
 	}
 	return actions

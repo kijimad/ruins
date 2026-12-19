@@ -457,6 +457,21 @@ func TestExecuteInteraction_Drive_操縦盤の上で運転を始めてやめる(
 	assert.Equal(t, []bool{false, true}, parked)
 }
 
+func TestExecuteInteraction_Drive_やめるのは操縦盤の外からでもできる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center.Add(plane.Coord[consts.Tile]{X: -1}), "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
+	require.NoError(t, err)
+	lifecycle.StartDriving(world, cube)
+
+	_, err = ExecuteInteraction(player, cube, gc.InteractionDrive, world)
+	require.NoError(t, err)
+	assert.True(t, world.Components.Deployed.Has(cube))
+}
+
 func TestExecuteInteraction_Drive_運転の決まりを破る呼び出しは弾く(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
@@ -468,13 +483,13 @@ func TestExecuteInteraction_Drive_運転の決まりを破る呼び出しは弾�
 		wantErr error
 	}{
 		{name: "キューブでない対象", at: center, setup: func(*testing.T, w.World) {}, target: func(_, player ecs.Entity) ecs.Entity { return player }, wantErr: errTargetNotCube},
-		{name: "操縦盤の上にいない", at: center.Add(plane.Coord[consts.Tile]{X: -1}), setup: func(*testing.T, w.World) {}, target: func(cube, _ ecs.Entity) ecs.Entity { return cube }, wantErr: errNotOnCubeControls},
+		{name: "操縦盤の上にいない", at: center.Add(plane.Coord[consts.Tile]{X: -1}), setup: func(*testing.T, w.World) {}, target: func(cube, _ ecs.Entity) ecs.Entity { return cube }, wantErr: query.ErrNotOnCubeControls},
 		{name: "ほかのキューブを運転している", at: center, setup: func(t *testing.T, world w.World) {
 			t.Helper()
 			other, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 30, Y: 10})
 			require.NoError(t, err)
 			lifecycle.StartDriving(world, other)
-		}, target: func(cube, _ ecs.Entity) ecs.Entity { return cube }, wantErr: errAnotherCubeDriven},
+		}, target: func(cube, _ ecs.Entity) ecs.Entity { return cube }, wantErr: query.ErrAnotherCubeDriven},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -510,7 +525,7 @@ func TestExecuteInteraction_OpenCubeMenu_停めたキューブだけメニュー
 
 	lifecycle.StartDriving(world, cube)
 	_, err = ExecuteInteraction(player, cube, gc.InteractionOpenCubeMenu, world)
-	require.ErrorIs(t, err, errCubeDriving)
+	require.ErrorIs(t, err, query.ErrCubeDriving)
 }
 
 func TestExecuteInteraction_OpenCubeMenu_車体の外からは開かない(t *testing.T) {
@@ -523,6 +538,6 @@ func TestExecuteInteraction_OpenCubeMenu_車体の外からは開かない(t *te
 	require.NoError(t, err)
 
 	_, err = ExecuteInteraction(player, cube, gc.InteractionOpenCubeMenu, world)
-	require.ErrorIs(t, err, errNotOnCubeBody)
+	require.ErrorIs(t, err, query.ErrNotOnCubeBody)
 	assert.Nil(t, lifecycle.ConsumeStateChange(world), "メニューを開く要求を出さない")
 }
