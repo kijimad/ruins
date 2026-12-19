@@ -100,6 +100,12 @@ func TestToolGradesInReach(t *testing.T) {
 			require.NoError(t, err)
 			world.Components.Charge.Get(e).Current = 1
 		}, want: map[rawschema.ToolCategoryId]int{"mining": 1}},
+		{name: "スイッチがオフの持ち物は数えない", build: func(t *testing.T, world w.World, actor ecs.Entity) {
+			t.Helper()
+			e, err := lifecycle.SpawnItemInBackpack(world, "hammer", 1, actor)
+			require.NoError(t, err)
+			world.Components.Switch.Add(e, &gc.Switch{On: false})
+		}, want: map[rawschema.ToolCategoryId]int{}},
 		{name: "ほかの者の持ち物は数えない", build: func(t *testing.T, world w.World, _ ecs.Entity) {
 			t.Helper()
 			_, err := lifecycle.SpawnItemInBackpack(world, "hammer", 1, world.ECS.NewEntity())
