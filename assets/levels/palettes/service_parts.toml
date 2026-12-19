@@ -66,10 +66,6 @@ id = "gauge_machine"
 tile = "floor_concrete"
 id = "wreck_debris"
 
-[palette.props."U"]
-tile = "floor_concrete"
-id = "burning_wreck"
-
 [palette.props."D"]
 tile = "floor_linoleum"
 id = "desk"

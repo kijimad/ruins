@@ -114,7 +114,7 @@ func TestDriver_Start_墜落現場で始まる(t *testing.T) {
 
 		playerName := string(world.Components.Name.Get(player).Name)
 		assert.ElementsMatch(t,
-			[]string{playerName, "Cube", "Cube Controls", "Storage Chest", "Burning Wreckage", "Wreckage", "Wreckage", "Wreckage", "Cargo Pod"},
+			[]string{playerName, "Cube", "Cube Controls", "Storage Chest", "Wreckage", "Wreckage", "Wreckage", "Wreckage", "Cargo Pod"},
 			crashSiteGroundNames(world),
 			"seed=%d 墜落現場の地面には絵の置物とプレイヤーとキューブと車体の設備だけが載り、散布物も戦利品も敵も載らない", seed)
 		assert.ElementsMatch(t, []string{"Bandage", "Ration Bar", "Camp Bed", "Work Lamp", "Space Heater", "Iron Knife"}, cargoPodContents(world), "seed=%d", seed)
