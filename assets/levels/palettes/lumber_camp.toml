@@ -34,7 +34,7 @@ candidates = [{ id = "gauge_machine", weight = 2 }, { id = "generator_yellow", w
 
 [palette.props."W"]
 tile = "floor_concrete"
-id = "work_desk"
+id = "workbench"
 
 [palette.props."L"]
 tile = "floor_concrete"
