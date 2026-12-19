@@ -93,7 +93,9 @@ func validateDoorSteps(raws rawschema.Raws) error {
 
 // validateDungeonPortals はダンジョンが指すポータルの置物が、向きに合うワープの欄を持つことを検証する
 func validateDungeonPortals(raws rawschema.Raws) error {
-	for _, d := range PtrSlice(raws.Dungeons) {
+	dungeons := PtrSlice(raws.Dungeons)
+	for i := range dungeons {
+		d := &dungeons[i]
 		next, err := GetProp(raws, d.NextPortal)
 		if err != nil {
 			return fmt.Errorf("dungeon %q next portal: %w", d.Id, err)
