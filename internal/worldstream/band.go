@@ -115,9 +115,6 @@ func (b *Band) rebaseCoordMaps(world w.World, dy consts.Tile) {
 	vs := query.GetVisionState(world)
 	vs.VisibleTiles = translateTileKeyMap(vs.VisibleTiles, 0, dy, inBand)
 	vs.LightSourceCache = translateTileKeyMap(vs.LightSourceCache, 0, dy, inBand)
-	// シフトで帯ローカル座標に対する壁配置が変わるため、視界の強制再計算を要求する。
-	// これにより VisionSystem は壁配置依存のレイキャストキャッシュも破棄する
-	vs.RequestUpdate()
 	query.InvalidateSpatialIndex(world)
 }
 

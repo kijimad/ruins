@@ -87,7 +87,6 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 		}
 	}
 	query.InvalidateSpatialIndex(world)
-	query.GetVisionState(world).RequestUpdate()
 	return nil
 }
 

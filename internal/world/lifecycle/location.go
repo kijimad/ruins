@@ -195,9 +195,6 @@ func clearLocation(world w.World, entity ecs.Entity) {
 	ensureRemoved(world.Components.LocationOnField, entity)
 	ensureRemoved(world.Components.LocationInStorage, entity)
 	ensureRemoved(world.Components.LocationInstalled, entity)
-	if world.Components.LightSource.Has(entity) {
-		query.GetVisionState(world).RequestUpdate()
-	}
 	for _, owner := range refit {
 		refitOwner(world, owner)
 	}

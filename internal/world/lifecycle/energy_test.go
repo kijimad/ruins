@@ -39,8 +39,7 @@ func TestAddFuel_炉とキューブは燃やせる物の熱量を受ける(t *te
 	assert.False(t, world.Components.Switch.Get(hearth).On, "入れても点かない")
 }
 
-// 灯りを持たないキューブへくべ、くべ先でなく燃えた松明の側が視界の計算し直しを要求するのを確かめる
-func TestAddFuel_点いた松明をくべると視界を計算し直させる(t *testing.T) {
+func TestAddFuel_点いた松明をキューブにくべると燃えて消える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
@@ -51,12 +50,10 @@ func TestAddFuel_点いた松明をくべると視界を計算し直させる(t 
 	torch, err := lifecycle.SpawnBackpackItem(world, "torch", 1)
 	require.NoError(t, err)
 	world.Components.Switch.Get(torch).On = true
-	query.GetVisionState(world).ConsumePendingUpdate()
 
-	assert.Equal(t, []bool{true, false, true}, []bool{
+	assert.Equal(t, []bool{true, false}, []bool{
 		lifecycle.AddFuel(world, cube, torch),
 		world.ECS.Alive(torch),
-		query.GetVisionState(world).ConsumePendingUpdate(),
 	})
 }
 

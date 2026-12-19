@@ -143,9 +143,6 @@ func TestBand_ShiftNorth(t *testing.T) {
 	assert.True(t, lightMoved, "LightSourceCache も付け替わって残る")
 	assert.NotContains(t, visState.LightSourceCache, gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 30, Y: 150}}, "元キーは残らない")
 
-	// 壁配置が帯ローカル座標に対して変わったので、視界の強制再計算を要求する。
-	// 立てないと VisionSystem のレイキャストキャッシュが旧壁配置の遮蔽結果を再利用し、幽霊影が出る
-	assert.True(t, visState.ConsumePendingUpdate(), "シフト後は視界の強制再計算が要求される")
 }
 
 // TestBand_ShiftNorth_gen関数のエラーを伝播する は、チャンク生成が失敗したら

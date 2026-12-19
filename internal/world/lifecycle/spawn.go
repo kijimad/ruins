@@ -88,7 +88,6 @@ func SpawnPlayer(world w.World, pos plane.Coord[consts.Tile], name string) (ecs.
 func SwitchOnStartingLight(world w.World, item ecs.Entity) {
 	if world.Components.Switch.Has(item) && world.Components.LightSource.Has(item) {
 		world.Components.Switch.Get(item).On = true
-		SyncLight(world, item)
 	}
 }
 

@@ -1,5 +1,7 @@
 package components
 
+import "github.com/kijimaD/ruins/internal/consts"
+
 // VisionState は視界計算の一時状態を保持するシングルトン。
 // 毎フレーム・視界更新のたびに再構築されるので serde 対象外にする。
 type VisionState struct {
@@ -7,25 +9,34 @@ type VisionState struct {
 	VisibleTiles map[GridElement]bool
 	// LightSourceCache は視界内タイルの光源情報。視界更新のたびに再構築される
 	LightSourceCache map[GridElement]LightInfo
-	// pendingUpdate は次フレームで視界を再計算するか。遮蔽が変わる操作も変わらない操作も
-	// 一律に再計算を要求する。更新の強さを段階に分けず常に作り直すことで、更新種別の取り違えで
-	// 古い遮蔽が残り幽霊影が出る不具合を構造的に無くす。RequestUpdate で上げ ConsumePendingUpdate
-	// で下げる状態機械にして、生の代入で不変条件を破れないよう private にする。
-	pendingUpdate bool
+	// inputs は前に視界を計算したときの入力。computed が偽なら一度も計算していない。
+	// ロードと新しいゲームでは VisionState ごと作り直すので、最初のフレームで必ず計算する
+	inputs   VisionInputs
+	computed bool
 }
 
-// RequestUpdate は次フレームの視界再計算を要求する。
-func (vs *VisionState) RequestUpdate() {
-	vs.pendingUpdate = true
+// VisionInputs は視界を決める入力。前に計算したときと同じなら計算し直さない。
+// タイルの見通しは含めない。タイルが変わるときは Stage か Player か Turn が同時に変わる
+type VisionInputs struct {
+	Stage        StageKey
+	Player       GridElement
+	Turn         consts.Turn
+	Ambient      float64
+	AmbientColor [3]float64
+	Radius       consts.Tile
+	// Lights は点いた灯りの位置と光を畳んだ値
+	Lights uint64
+	// Opaque はタイル以外の見通せない物の位置を畳んだ値
+	Opaque uint64
 }
 
-// ConsumePendingUpdate は要求された視界更新を消費する。要求が立っていれば true を返して下げ、
-// 無ければ false を返す。視界を再計算するかの判定に使う。
-func (vs *VisionState) ConsumePendingUpdate() bool {
-	if !vs.pendingUpdate {
+// ChangeInputs は入力を in に置き換え、前に計算したときから変わったかを返す。変わったときだけ視界を計算し直す
+func (vs *VisionState) ChangeInputs(in VisionInputs) bool {
+	if vs.computed && vs.inputs == in {
 		return false
 	}
-	vs.pendingUpdate = false
+	vs.inputs = in
+	vs.computed = true
 	return true
 }
 

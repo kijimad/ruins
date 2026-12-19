@@ -128,14 +128,12 @@ func TestEnergyUseSystem_持っている灯りが尽きるとスイッチが切�
 	require.NoError(t, err)
 	world.Components.Switch.Get(lantern).On = true
 	world.Components.EnergyStore.Get(lantern).Amount = 1
-	query.GetVisionState(world).ConsumePendingUpdate()
 
 	require.NoError(t, (&EnergyUseSystem{}).Update(world))
-	assert.Equal(t, []any{true, gc.EnergyAmount(0), false, true}, []any{
+	assert.Equal(t, []any{true, gc.EnergyAmount(0), false}, []any{
 		world.ECS.Alive(lantern),
 		world.Components.EnergyStore.Get(lantern).Amount,
 		query.IsSwitchedOn(world, lantern),
-		query.GetVisionState(world).ConsumePendingUpdate(),
 	})
 	assert.Equal(t, []string{query.T(world, "%s ran out.", "Hand Lantern")}, query.GetGameLog(world).GetHistory())
 }

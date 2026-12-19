@@ -98,7 +98,6 @@ func (tb *ToggleBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 		useFireStarter(world, starter)
 	}
 	sw.On = true
-	lifecycle.SyncLight(world, p.Target)
 	logger.Markup(query.T(world, "You switched on %s.", name)).Log()
 	return nil
 }
