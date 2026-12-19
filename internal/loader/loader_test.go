@@ -194,8 +194,8 @@ var externallyReferencedSprites = []string{}
 var knownOrphanSprites = []string{"doctor_0", "doctor_1"}
 
 // TestSpriteOrphan は field/tile シートの全スプライトが raw から参照されることを検証する。
-// 参照とは spriteKey の直接一致、animKeys、オートタイル(base_N の base が key)、
-// アニメ(base_0 が key)のいずれか。参照の無いスプライトは孤児で、新規混入を防ぐ。
+// 参照とは spriteKey の直接一致、animKeys、オートタイル(base_N の base が key)のいずれか。
+// 参照の無いスプライトは孤児で、新規混入を防ぐ。
 // Go や scene から参照される正当なものは externallyReferencedSprites、既存の未整理孤児は
 // knownOrphanSprites に載せる。bg シートは scene 状態が名前で引く別機構なので対象外。
 func TestSpriteOrphan(t *testing.T) {
@@ -220,7 +220,6 @@ func TestSpriteOrphan(t *testing.T) {
 	// Item と Member と跡はフラット、Prop と Tile と飾りは SpriteRender ネスト
 	for _, it := range raw.PtrSlice(rawMaster.Items) {
 		add(it.SpriteKey)
-		addAnim(it.AnimKeys)
 	}
 	for _, pr := range raw.PtrSlice(rawMaster.Props) {
 		add(pr.SpriteRender.SpriteKey)
@@ -232,7 +231,6 @@ func TestSpriteOrphan(t *testing.T) {
 	}
 	for _, mb := range raw.PtrSlice(rawMaster.Members) {
 		add(mb.SpriteKey)
-		addAnim(mb.AnimKeys)
 	}
 	for _, d := range raw.PtrSlice(rawMaster.Decors) {
 		add(d.SpriteRender.SpriteKey)
@@ -251,7 +249,7 @@ func TestSpriteOrphan(t *testing.T) {
 		if i := strings.LastIndex(s, "_"); i >= 0 {
 			if _, convErr := strconv.Atoi(s[i+1:]); convErr == nil {
 				base := s[:i]
-				if keys[base] || keys[base+"_0"] {
+				if keys[base] {
 					return true
 				}
 			}
@@ -280,4 +278,20 @@ func TestSpriteOrphan(t *testing.T) {
 	sort.Strings(orphans)
 	assert.Empty(t, orphans,
 		"raw から参照されない孤児スプライト。raw に登録するか、Go/scene 参照なら externallyReferencedSprites、意図的に未使用なら knownOrphanSprites に追加せよ")
+}
+
+func TestLoadRaws_人と敵はすべて待機の揺れ方を持つ(t *testing.T) {
+	t.Parallel()
+	rawMaster, err := LoadRaws()
+	require.NoError(t, err)
+
+	counts := map[string]int{}
+	for _, mb := range raw.PtrSlice(rawMaster.Members) {
+		id := "none"
+		if mb.IdleMotion != nil {
+			id = *mb.IdleMotion
+		}
+		counts[id]++
+	}
+	assert.Equal(t, map[string]int{"breathe": 50, "float": 17, "vibrate": 12}, counts)
 }

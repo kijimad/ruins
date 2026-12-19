@@ -387,120 +387,85 @@ Description = "正常なタイル"
 	assert.Len(t, PtrSlice(raws.Tiles), 1, "タイルが1つ読み込まれるべき")
 }
 
-func TestItemWithAnimKeys(t *testing.T) {
+func TestNewMemberSpec_揺れ方の行を写す(t *testing.T) {
 	t.Parallel()
 	str := `
-[[Items]]
-Name = "アニメーションアイテム"
-id = "アニメーションアイテム"
-Description = "2フレームアニメーションするアイテム"
-SpriteSheetName = "field"
-SpriteKey = "item_0"
-AnimKeys = ["item_0", "item_1"]
-`
-	raws, err := DecodeRaws(str)
-	require.NoError(t, err)
+[[IdleMotions]]
+id = "breathe"
+period = 150
+wave = "smooth"
+sink = 1
 
-	// AnimKeysが正しく読み込まれていることを確認
-	items := PtrSlice(raws.Items)
-	assert.Len(t, items, 1)
-	item := items[0]
-	assert.Equal(t, []string{"item_0", "item_1"}, PtrSlice(item.AnimKeys))
-
-	// NewItemSpecでAnimKeysがSpriteRenderに設定されることを確認
-	entitySpec, err := NewItemSpec(raws, "アニメーションアイテム")
-	require.NoError(t, err)
-	assert.NotNil(t, entitySpec.SpriteRender)
-	assert.Equal(t, []string{"item_0", "item_1"}, entitySpec.SpriteRender.AnimKeys)
-}
-
-func TestItemWithoutAnimKeys(t *testing.T) {
-	t.Parallel()
-	str := `
-[[Items]]
-Name = "静的アイテム"
-id = "静的アイテム"
-Description = "アニメーションしないアイテム"
-SpriteSheetName = "field"
-SpriteKey = "static_item"
-`
-	raws, err := DecodeRaws(str)
-	require.NoError(t, err)
-
-	// AnimKeysが指定されていない場合はnil
-	item := PtrSlice(raws.Items)[0]
-	assert.Nil(t, item.AnimKeys)
-
-	// NewItemSpecでもAnimKeysはnil
-	entitySpec, err := NewItemSpec(raws, "静的アイテム")
-	require.NoError(t, err)
-	assert.NotNil(t, entitySpec.SpriteRender)
-	assert.Nil(t, entitySpec.SpriteRender.AnimKeys)
-}
-
-func TestMemberWithAnimKeys(t *testing.T) {
-	t.Parallel()
-	str := `
 [[Members]]
-Name = "アニメーションキャラ"
-id = "アニメーションキャラ"
-Player = true
+Name = "キャラ"
+id = "キャラ"
 SpriteSheetName = "field"
 SpriteKey = "player_0"
-AnimKeys = ["player_0", "player_1"]
+idleMotion = "breathe"
 [Members.Abilities]
-Vitality = 50
-Strength = 50
+Vitality = 5
+Strength = 5
 Sensation = 5
-Dexterity = 6
+Dexterity = 5
 Agility = 5
 Defense = 0
 `
 	raws, err := DecodeRaws(str)
 	require.NoError(t, err)
 
-	// AnimKeysが正しく読み込まれていることを確認
-	members := PtrSlice(raws.Members)
-	assert.Len(t, members, 1)
-	member := members[0]
-	assert.Equal(t, []string{"player_0", "player_1"}, PtrSlice(member.AnimKeys))
-
-	// NewPlayerSpecでAnimKeysがSpriteRenderに設定されることを確認
-	entitySpec, err := NewPlayerSpec(raws, "アニメーションキャラ")
+	entitySpec, err := NewMemberSpec(raws, "キャラ")
 	require.NoError(t, err)
-	assert.NotNil(t, entitySpec.SpriteRender)
-	assert.Equal(t, []string{"player_0", "player_1"}, entitySpec.SpriteRender.AnimKeys)
+	assert.Equal(t, &gc.IdleMotion{Period: 150, Wave: rawschema.IdleWaveSmooth, Sink: 1}, entitySpec.IdleMotion)
 }
 
-func TestMemberWithoutAnimKeys(t *testing.T) {
+func TestNewMemberSpec_揺れ方を省くと動かない(t *testing.T) {
 	t.Parallel()
 	str := `
 [[Members]]
-Name = "静的キャラ"
-id = "静的キャラ"
-Player = true
+Name = "キャラ"
+id = "キャラ"
 SpriteSheetName = "field"
-SpriteKey = "static_player"
+SpriteKey = "player_0"
 [Members.Abilities]
-Vitality = 50
-Strength = 50
+Vitality = 5
+Strength = 5
 Sensation = 5
-Dexterity = 6
+Dexterity = 5
 Agility = 5
 Defense = 0
 `
 	raws, err := DecodeRaws(str)
 	require.NoError(t, err)
 
-	// AnimKeysが指定されていない場合はnil
-	member := PtrSlice(raws.Members)[0]
-	assert.Nil(t, member.AnimKeys)
-
-	// NewPlayerSpecでもAnimKeysはnil
-	entitySpec, err := NewPlayerSpec(raws, "静的キャラ")
+	entitySpec, err := NewMemberSpec(raws, "キャラ")
 	require.NoError(t, err)
-	assert.NotNil(t, entitySpec.SpriteRender)
-	assert.Nil(t, entitySpec.SpriteRender.AnimKeys)
+	assert.Nil(t, entitySpec.IdleMotion)
+}
+
+func TestNewMemberSpec_無い揺れ方はエラー(t *testing.T) {
+	t.Parallel()
+	str := `
+[[Members]]
+Name = "キャラ"
+id = "キャラ"
+SpriteSheetName = "field"
+SpriteKey = "player_0"
+idleMotion = "none"
+[Members.Abilities]
+Vitality = 5
+Strength = 5
+Sensation = 5
+Dexterity = 5
+Agility = 5
+Defense = 0
+`
+	raws, err := DecodeRaws(str)
+	require.NoError(t, err)
+
+	_, err = NewMemberSpec(raws, "キャラ")
+	var notFound KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, KeyNotFoundError{Key: "none", Collection: "IdleMotions"}, notFound)
 }
 
 func TestPropWithAnimKeys(t *testing.T) {
@@ -763,7 +728,6 @@ Name = "テスト敵"
 id = "テスト敵"
 SpriteSheetName = "field"
 SpriteKey = "enemy"
-AnimKeys = ["enemy_0", "enemy_1"]
 CombatPolicy = "` + tt.combatPolicy + `"
 [Members.Abilities]
 Vitality = 10
@@ -795,7 +759,6 @@ Name = "態度なし"
 id = "態度なし"
 SpriteSheetName = "field"
 SpriteKey = "enemy"
-AnimKeys = ["enemy_0"]
 [Members.Abilities]
 Vitality = 10
 Strength = 5
@@ -836,7 +799,6 @@ Name = "テスト敵"
 id = "テスト敵"
 SpriteSheetName = "field"
 SpriteKey = "enemy"
-AnimKeys = ["enemy_0"]
 movementPattern = "` + tt.strategy + `"
 [Members.Abilities]
 Vitality = 10
@@ -1098,7 +1060,6 @@ Name = "パターンなし"
 id = "パターンなし"
 SpriteSheetName = "field"
 SpriteKey = "enemy"
-AnimKeys = ["enemy_0"]
 [Members.Abilities]
 Vitality = 10
 Strength = 5
