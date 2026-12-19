@@ -48,8 +48,10 @@ type DrawPass int
 
 // 描画の段
 const (
-	// DrawOverlay は探索の画面で、3Dの世界の上に天候・HUD・視覚効果を重ねる
-	DrawOverlay DrawPass = iota
+	// DrawField は探索の画面で、世界を真上から描く
+	DrawField DrawPass = iota
+	// DrawOverlay は探索の画面で、世界の上に天候・HUD・視覚効果を重ねる
+	DrawOverlay
 	// DrawSprites は地図生成の可視化でスプライトを描く
 	DrawSprites
 )
@@ -57,6 +59,8 @@ const (
 // String はトレースの区切りの前置きになる段の名前を返す
 func (p DrawPass) String() string {
 	switch p {
+	case DrawField:
+		return "field"
 	case DrawOverlay:
 		return "draw"
 	case DrawSprites:

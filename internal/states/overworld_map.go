@@ -7,7 +7,6 @@ import (
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
@@ -28,7 +27,6 @@ type OverworldMapState struct {
 	es.BaseState[w.World]
 
 	view   overworld.MacroView // プレイヤー中心のチャンク俯瞰。glyph 格子とマーカー
-	facing gc.Orient           // カメラの水平向き。現在地ポインタが指す方角
 	cellPx consts.ScreenPixel  // 1チャンクのセル寸法。表示範囲の半径の算出と描画で共有する
 	body   uicore.Drawable     // モーダルのパネル。初回 Draw で1度組み以後描く
 }
@@ -98,12 +96,6 @@ func (st *OverworldMapState) OnStart(world w.World) error {
 		area, playerTile, hasPlayer, query.CubeTiles(world), query.DiscoveredChunks(world, sb),
 	)
 	st.view.MarkNests(world.Resources.RawMaster, sb.NorthIndex, sb.ChunkW, sb.ChunkH, area, query.SpawnerTiles(world))
-
-	// カメラ不在時は北を既定にする
-	st.facing = 0
-	if cam := query.GetPlayerCamera(world); cam != nil {
-		st.facing = cam.Orient
-	}
 	return nil
 }
 
@@ -174,12 +166,11 @@ func (st *OverworldMapState) renderMap(world w.World, dst *ebiten.Image) {
 	const originY consts.ScreenPixel = 8
 	// 格子・道・キューブ・現在地を hud.DrawMapGrid で描く。全画面図は常に記号を出す
 	hud.DrawMapGrid(cv, st.view, hud.MapGridStyle{
-		OriginX:      int(originX),
-		OriginY:      int(originY),
-		CellPx:       int(cell),
-		MinGlyphPx:   0,
-		GlyphFace:    glyphFace,
-		PlayerFacing: st.facing,
+		OriginX:    int(originX),
+		OriginY:    int(originY),
+		CellPx:     int(cell),
+		MinGlyphPx: 0,
+		GlyphFace:  glyphFace,
 	})
 
 	hud.DrawMapLegend(cv, st.view.Legend(world.Resources.RawMaster), func(msgid string) string { return query.T(world, i18n.Msgid(msgid)) }, face, glyphFace, int(originY)+len(st.view.Cells)*int(cell)+16)

@@ -48,15 +48,11 @@ var dungeonBindings = []keybind.Binding{
 	{Key: ebiten.KeyT, Shift: keybind.ShiftForbidden, Action: ActionVerbUse, Label: "Use"},
 	{Key: ebiten.KeyT, Shift: keybind.ShiftRequired, Action: ActionVerbThrow, Label: "Throw"},
 	{Key: ebiten.KeyB, Action: ActionSleep, Label: "Sleep"},
-	// 移動。WASD は動詞へ空けるため矢印キーのみを使う。斜めへは視点を回してから直進する
+	// 移動。WASD は動詞へ空けるため矢印キーのみを使う
 	{Key: ebiten.KeyUp, Press: keybind.PressRepeat, Action: ActionMoveNorth, Label: "Move"},
 	{Key: ebiten.KeyDown, Press: keybind.PressRepeat, Action: ActionMoveSouth, Label: "Move"},
 	{Key: ebiten.KeyLeft, Press: keybind.PressRepeat, Action: ActionMoveWest, Label: "Move"},
 	{Key: ebiten.KeyRight, Press: keybind.PressRepeat, Action: ActionMoveEast, Label: "Move"},
-	// 視点回転。左の Z を反時計回り、右の C を時計回りにしてキーの左右と回る向きをそろえる。
-	// JIS でズレる記号は避ける
-	{Key: ebiten.KeyZ, Action: ActionRotateLeft, Label: "Rotate"},
-	{Key: ebiten.KeyC, Action: ActionRotateRight, Label: "Rotate"},
 	// 待機・足元の相互作用
 	{Key: ebiten.KeyPeriod, Press: keybind.PressRepeat, Action: ActionWait, Label: "Wait"},
 	{Key: ebiten.KeyEnter, Action: ActionInteract, Label: "Use here"},
@@ -93,18 +89,13 @@ func (st *DungeonState) readAction(world w.World) (inputmapper.ActionID, bool) {
 	return keybind.ReadInput(world.Resources.Input, dungeonTable)
 }
 
-// moveDir は移動方向を3Dカメラの向きへ回して合わせる。
-func (st *DungeonState) moveDir(world w.World, base gc.Direction) gc.Direction {
-	return st.three.moveDir(world, base)
-}
-
-// move は矢印の入力 base を、運転中なら車体から見た運転の1手に、そうでなければ視点で回した向きへの1歩にする
+// move は矢印の入力 base を、運転中なら車体から見た運転の1手に、そうでなければその向きへの1歩にする
 func (st *DungeonState) move(world w.World, base gc.Direction) error {
 	handled, err := activity.ExecuteDriveAction(world, base)
 	if handled {
 		return err
 	}
-	return activity.ExecuteMoveAction(world, st.moveDir(world, base))
+	return activity.ExecuteMoveAction(world, base)
 }
 
 // DoAction はActionを実行する
@@ -114,9 +105,8 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 	// UI系アクションは常に実行可能
 	switch action {
 	case ActionOpenDungeonMenu, ActionOpenDebugMenu, ActionOpenInventory, ActionOpenInteractionMenu, ActionOpenFieldInfo, ActionOpenOverworldMap, inputmapper.ActionOpenKeyHelp, ActionShoot,
-		ActionVerbExamine, ActionVerbPlace, ActionVerbConsume, ActionVerbRead, ActionVerbUse, ActionVerbDisassemble, ActionVerbThrow,
-		ActionRotateLeft, ActionRotateRight:
-		// UI系と視点操作はターンを消費しないのでターンチェック不要
+		ActionVerbExamine, ActionVerbPlace, ActionVerbConsume, ActionVerbRead, ActionVerbUse, ActionVerbDisassemble, ActionVerbThrow:
+		// UI系はターンを消費しないのでターンチェック不要
 	default:
 		// ゲーム内アクション（移動、攻撃など）はターンチェックが必要
 		if !query.CanPlayerAct(world) {
@@ -186,13 +176,6 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 		return es.Transition[w.World]{Type: es.TransNone}, st.move(world, gc.DirectionRight)
 	case ActionMoveWest:
 		return es.Transition[w.World]{Type: es.TransNone}, st.move(world, gc.DirectionLeft)
-	// 視点回転。回してから直進すると斜めの world 方向へ動ける
-	case ActionRotateLeft:
-		st.three.rotate(world, 1)
-		return es.Transition[w.World]{Type: es.TransNone}, nil
-	case ActionRotateRight:
-		st.three.rotate(world, -1)
-		return es.Transition[w.World]{Type: es.TransNone}, nil
 	case ActionWait:
 		if err := activity.ExecuteWaitAction(world); err != nil {
 			return es.Transition[w.World]{Type: es.TransNone}, err

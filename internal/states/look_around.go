@@ -101,14 +101,9 @@ func (st *LookAroundState) doAction(world w.World, action inputmapper.ActionID) 
 	return st.ConsumeTransition(), nil
 }
 
-// moveCursor はカーソルを移動する。押した向きはカメラの水平角で回し、画面の上下左右に合わせる。
-// カメラが回転していても、右キーで画面の右にあるタイルへ動く。
+// moveCursor はカーソルを押した向きへ1マス動かす
 func (st *LookAroundState) moveCursor(world w.World, base gc.Direction) {
-	var yaw float64
-	if camera := query.GetPlayerCamera(world); camera != nil {
-		yaw = camera.Yaw()
-	}
-	next := st.cursor.Add(gc.RotateScreenDir(base, yaw).GetDelta())
+	next := st.cursor.Add(base.GetDelta())
 
 	field := query.GetCurrentStageField(world)
 	if field == nil {
@@ -134,17 +129,13 @@ func (st *LookAroundState) Draw(world w.World, screen *ebiten.Image) error {
 // cursorFrameWidth はカーソル枠の線の太さ
 const cursorFrameWidth = 3
 
-// drawCursor はカーソルを描画する。
-// タイルは透視投影で台形になるので、投影した四隅を線で結んで実際の輪郭に合わせる。
+// drawCursor はカーソルの枠をタイルの四隅に合わせて描画する
 func (st *LookAroundState) drawCursor(world w.World, screen *ebiten.Image) error {
-	projector, err := tileview.WorldPerspectiveProjector(world)
+	projector, err := tileview.WorldProjector(world)
 	if err != nil {
 		return err
 	}
-	corners, ok := projector.TileCorners(st.cursor, tileview.TileTopHeight(world, st.cursor))
-	if !ok {
-		return nil
-	}
+	corners := projector.TileCorners(st.cursor)
 
 	cursorColor := theme.CursorLook
 	// 点滅エフェクト: アルファ値を変化させる。アニメーション無効時は固定値

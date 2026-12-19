@@ -1,9 +1,7 @@
 package states
 
 import (
-	"context"
 	"fmt"
-	"runtime/trace"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -38,9 +36,6 @@ type DungeonState struct {
 	// overworldDefinition はオーバーワールドの種別。非 nil ならこの State は帯モード。
 	// 種別を State が直接持つことで、登録表に無いテスト用の種別も注入できる
 	overworldDefinition *dungeon.OverworldDefinition
-
-	// three は3D表示の状態と操作。3D固有のものは dungeon3D に隔離する
-	three dungeon3D
 
 	// showOpening は newGameState が config.SkipOpening から決める。初回 Update で重ねた後は false にし、再入では出さない
 	showOpening bool
@@ -174,9 +169,6 @@ func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
 	// プレイ時間を読む画面も、読む前に数える
 	query.GetPlayTime(world).Tick(time.Now())
 
-	// カメラのポインタ操作は3Dへ委譲する。キー操作は束縛表を通して DoAction に届く
-	st.three.update(world)
-
 	// キー入力をActionに変換
 	if action, ok := st.readAction(world); ok {
 		if transition, err := st.DoAction(world, action); err != nil {
@@ -233,17 +225,12 @@ func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
 }
 
 // Draw はゲームステートの描画処理を行う。世界と HUD を screen へ描く。
-// フィールドのライティングは vision が壁遮蔽込みで計算した per-tile の暗さを
-// Render3DSystem が描く。地上は時間帯の色フィルタを世界へ一様に掛ける。
+// フィールドのライティングは vision が壁遮蔽込みで計算したタイルごとの暗さと光の色で、RenderSpriteSystem が描く。
 func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 	if st.baseImage != nil {
 		screen.DrawImage(st.baseImage, nil)
 	}
-	// まず世界レイヤを screen へローポリ3Dで描く。フォグと壁遮蔽は vision の per-tile 暗さで表現する
-	r := trace.StartRegion(context.Background(), "draw:3D")
-	err := st.three.draw(world, screen)
-	r.End()
-	if err != nil {
+	if err := world.Drawing.Draw(world, screen, w.DrawField); err != nil {
 		return err
 	}
 	// 時間帯の色は vision の環境光として per-tile に効く。全画面フィルタは松明で照らした

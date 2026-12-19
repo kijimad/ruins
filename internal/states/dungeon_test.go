@@ -278,7 +278,7 @@ func TestDungeonBindings_WASDは動詞のキー(t *testing.T) {
 }
 
 // TestDungeonBindings_同時押しは片方だけ効く は2キー同時押しで1方向だけが返ることを検証する。
-// 斜め移動は無く、斜めへは視点を回してから直進する
+// 斜め移動は無い
 func TestDungeonBindings_同時押しは片方だけ効く(t *testing.T) {
 	t.Parallel()
 
@@ -290,60 +290,6 @@ func TestDungeonBindings_同時押しは片方だけ効く(t *testing.T) {
 	assert.True(t, ok)
 	// 表で先にある方向、つまり上が返る
 	assert.Equal(t, ActionMoveNorth, action)
-}
-
-// TestDungeonBindings_視点回転 は Z/C が回転 Action に変換されることを検証する。
-// 左の Z が反時計回り、右の C が時計回り
-func TestDungeonBindings_視点回転(t *testing.T) {
-	t.Parallel()
-
-	tests := []struct {
-		name     string
-		key      ebiten.Key
-		expected inputmapper.ActionID
-	}{
-		{"Zで反時計回り", ebiten.KeyZ, ActionRotateLeft},
-		{"Cで時計回り", ebiten.KeyC, ActionRotateRight},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			mock := input.MockKeyboard{}
-			mock[tt.key] = 1
-
-			action, ok := keybind.Convert(mock, dungeonTable)
-			assert.True(t, ok)
-			assert.Equal(t, tt.expected, action)
-		})
-	}
-}
-
-// TestDoActionRotate_回してから直進で斜めに動く は回転 Action と直進の合成で
-// world の斜め方向へ移動できることを検証する。斜め移動キーの代替経路
-func TestDoActionRotate_回してから直進で斜めに動く(t *testing.T) {
-	t.Parallel()
-
-	initialX, initialY := 10, 10
-	world := testutil.InitTestWorld(t)
-	playerEntity, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: consts.Tile(initialX), Y: consts.Tile(initialY)}, "ash")
-	require.NoError(t, err)
-
-	state := &DungeonState{}
-
-	// 反時計回りに45度回す。回転はターンを消費しない
-	transition, err := state.DoAction(world, ActionRotateLeft)
-	require.NoError(t, err)
-	assert.Equal(t, es.TransNone, transition.Type)
-
-	// 画面上方向への直進が、回したカメラでは world の左上へスナップする
-	_, err = state.DoAction(world, ActionMoveNorth)
-	require.NoError(t, err)
-
-	grid := world.Components.GridElement.Get(playerEntity)
-	require.NotNil(t, grid)
-	assert.Equal(t, initialX-1, int(grid.X))
-	assert.Equal(t, initialY-1, int(grid.Y))
 }
 
 // TestDoActionUIActionsAlwaysWork はUI系アクションはターンフェーズに関わらず動作する

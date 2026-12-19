@@ -1,113 +1,270 @@
 package systems
 
 import (
+	"image/color"
 	"testing"
 
+	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/tileview"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-// 期待値の根拠。testutil.InitTestWorld が画面を 960x720 に固定し、consts.TileSize は 32。
-// scale=1 では halfW=480 halfH=360 で、maxX=480/32+margin、maxY=360/32+margin になる。
-// margin=2 なら maxX=17 maxY=13 で、min は原点対称に符号反転する。scale=2 では画面幅を半分に見るので
-// halfW=240 halfH=180 になり、カメラ位置 320 を足して割ると 2,17,4,15 になる。
-func TestViewportTileBounds(t *testing.T) {
+func TestProjectorView_平行投影の原点と画面に掛かるタイルを広げた矩形で写す(t *testing.T) {
 	t.Parallel()
 
-	t.Run("カメラがnilのときは原点基準で計算する", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-
-		minX, maxX, minY, maxY := viewportTileBounds(world, 2, nil)
-
-		assert.Equal(t, -17, minX)
-		assert.Equal(t, 17, maxX)
-		assert.Equal(t, -13, minY)
-		assert.Equal(t, 13, maxY)
-	})
-
-	t.Run("カメラの位置とスケールを考慮する", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		camera := &gc.Camera{Scale: 2.0, Pos: plane.Coord[consts.WorldPixel]{X: 320, Y: 320}}
-
-		minX, maxX, minY, maxY := viewportTileBounds(world, 0, camera)
-
-		assert.Equal(t, 2, minX)
-		assert.Equal(t, 17, maxX)
-		assert.Equal(t, 4, minY)
-		assert.Equal(t, 15, maxY)
-	})
-
-	t.Run("スケールが0以下なら1.0として扱う", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		camera := &gc.Camera{Scale: 0}
-
-		minX, maxX, minY, maxY := viewportTileBounds(world, 2, camera)
-
-		assert.Equal(t, -17, minX)
-		assert.Equal(t, 17, maxX)
-		assert.Equal(t, -13, minY)
-		assert.Equal(t, 13, maxY)
-	})
+	assert.Equal(t, spriteView{
+		ox: -336, oy: -456, tile: 32,
+		lo: plane.Coord[consts.Tile]{X: 8, Y: 12},
+		hi: plane.Coord[consts.Tile]{X: 42, Y: 38},
+	}, projectorView(tileview.NewProjector(plane.Coord[consts.Tile]{X: 25, Y: 25}, 960, 720)))
 }
 
-func TestInViewport(t *testing.T) {
+func TestCameraView(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name string
-		grid *gc.GridElement
-		want bool
+		name   string
+		camera gc.Camera
+		want   spriteView
 	}{
 		{
-			name: "範囲内",
-			grid: &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}},
-			want: true,
+			name:   "ズーム率の分だけタイルを大きく写しカメラの位置を画面の中心に置く",
+			camera: gc.Camera{Scale: 2, Pos: plane.Coord[consts.WorldPixel]{X: 320, Y: 320}},
+			want:   spriteView{ox: -320, oy: -400, tile: 64, lo: plane.Coord[consts.Tile]{X: 3, Y: 4}, hi: plane.Coord[consts.Tile]{X: 17, Y: 15}},
 		},
 		{
-			name: "X下限ちょうどは含む",
-			grid: &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 5}},
-			want: true,
-		},
-		{
-			name: "X上限ちょうどは含む",
-			grid: &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 5}},
-			want: true,
-		},
-		{
-			name: "X下限未満は範囲外",
-			grid: &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: -1, Y: 5}},
-			want: false,
-		},
-		{
-			name: "X上限超過は範囲外",
-			grid: &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 11, Y: 5}},
-			want: false,
-		},
-		{
-			name: "Y下限未満は範囲外",
-			grid: &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: -1}},
-			want: false,
-		},
-		{
-			name: "Y上限超過は範囲外",
-			grid: &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 11}},
-			want: false,
+			name:   "ズーム率が0なら等倍で写す",
+			camera: gc.Camera{},
+			want:   spriteView{ox: 320, oy: 240, tile: 32, lo: plane.Coord[consts.Tile]{X: -12, Y: -10}, hi: plane.Coord[consts.Tile]{X: 12, Y: 9}},
 		},
 	}
-
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			got := inViewport(tt.grid, 0, 10, 0, 10)
-			assert.Equal(t, tt.want, got)
+			assert.Equal(t, tt.want, cameraView(tt.camera, 640, 480))
 		})
 	}
+}
+
+func TestSortDraws_段の順に並べ同じ段はDepthの順で積んだ順を保つ(t *testing.T) {
+	t.Parallel()
+
+	draws := []spriteDraw{
+		{layer: drawLayerStanding, depth: 2, alpha: 1},
+		{layer: drawLayerGround, depth: 5, alpha: 2},
+		{layer: drawLayerStanding, depth: 1, alpha: 3},
+		{layer: drawLayerVehicle, depth: 0, alpha: 4},
+		{layer: drawLayerStanding, depth: 1, alpha: 5},
+	}
+	sortDraws(draws)
+
+	got := make([]float64, len(draws))
+	for i, d := range draws {
+		got[i] = d.alpha
+	}
+	assert.Equal(t, []float64{2, 4, 3, 5, 1}, got)
+}
+
+func TestCollectObjects_寝かせる形の置物は地面の段に1マスで描く(t *testing.T) {
+	t.Parallel()
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
+	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
+	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
+
+	world := testutil.InitTestWorld(t)
+	world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
+		"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"soil_crack": {Width: 32, Height: 32}}},
+	})
+	_, err := lifecycle.SpawnDecor(world, "soil_crack", center.X, center.Y)
+	require.NoError(t, err)
+
+	draws := (&RenderSpriteSystem{}).collectObjects(world, nil, view, visible, nil, nil)
+
+	require.Len(t, draws, 1)
+	assert.Equal(t, []any{fitRect(32, 32, 25, 25, 1, 1), drawLayerGround, rawschema.SpriteDepthDecal.Rank(), false},
+		[]any{draws[0].geo, draws[0].layer, draws[0].depth, draws[0].remembered})
+}
+
+func TestCollectObjects_記憶のマスでは跡と動く物を描かず床の模様をセピアで描く(t *testing.T) {
+	t.Parallel()
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
+	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
+	remembered := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, false }
+
+	world := testutil.InitTestWorld(t)
+	world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
+		"field": {
+			Texture: gc.Texture{Image: ebiten.NewImage(32, 32)},
+			Sprites: map[string]gc.Sprite{"soil_crack": {Width: 32, Height: 32}, "oil_stain": {Width: 32, Height: 32}, "donut": {Width: 32, Height: 32}},
+		},
+	})
+	_, err := lifecycle.SpawnDecor(world, "soil_crack", center.X, center.Y)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnRemains(world, "oil_stain", plane.Coord[consts.Tile]{X: center.X + 1, Y: center.Y})
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnFieldItem(world, "donut", center.X+2, center.Y, 1)
+	require.NoError(t, err)
+
+	draws := (&RenderSpriteSystem{}).collectObjects(world, nil, view, remembered, nil, nil)
+
+	require.Len(t, draws, 1, "記憶しているマスには床の模様だけを描く")
+	assert.Equal(t, []any{rawschema.SpriteDepthDecal.Rank(), true}, []any{draws[0].depth, draws[0].remembered})
+}
+
+func TestCollectObjects_開いた扉は見えていれば壁の脇の細い板に記憶のマスでは閉じた形で描く(t *testing.T) {
+	t.Parallel()
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
+	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
+
+	for _, tc := range []struct {
+		name    string
+		visible bool
+		want    ebiten.GeoM
+	}{
+		{"見えている", true, openInsetGeoM(32, 32, center, connections{})},
+		{"記憶のマス", false, fitRect(32, 32, 25, 25, 1, 1)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
+				"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"door_vertical_closed": {Width: 32, Height: 32}}},
+			})
+			door, err := lifecycle.SpawnDoor(world, center, gc.DoorOrientationHorizontal)
+			require.NoError(t, err)
+			require.NoError(t, lifecycle.OpenDoor(world, door))
+			visTint := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, tc.visible }
+
+			draws := (&RenderSpriteSystem{}).collectObjects(world, nil, view, visTint, nil, nil)
+
+			require.Len(t, draws, 1)
+			assert.Equal(t, tc.want, draws[0].geo)
+		})
+	}
+}
+
+func TestCollectObjects_柵は描けるマスの隣とだけつなぐ(t *testing.T) {
+	t.Parallel()
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
+	east, south := center.Add(consts.East.Delta()), center.Add(consts.South.Delta())
+	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
+	linked := map[plane.Coord[consts.Tile]]bool{center: true, east: true, south: true}
+
+	tests := []struct {
+		name  string
+		known func(plane.Coord[consts.Tile]) bool
+		want  []linkedSpan
+	}{
+		{"角は東と南へ半分ずつ伸ばす", func(plane.Coord[consts.Tile]) bool { return true },
+			[]linkedSpan{{from: 0.5, to: 1}, {northSouth: true, from: 0.5, to: 1}}},
+		{"見ていない南の柵とはつながず、東西に渡す", func(c plane.Coord[consts.Tile]) bool { return c != south },
+			[]linkedSpan{{from: 0, to: 1}}},
+		{"描けないマスの柵は板を積まない", func(c plane.Coord[consts.Tile]) bool { return c != center }, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
+				"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"fence": {Width: 32, Height: 32}}},
+			})
+			fence, err := lifecycle.SpawnProp(world, "fence", center.X, center.Y)
+			require.NoError(t, err)
+			img := spriteImage(world, world.Components.SpriteRender.Get(fence))
+			visTint := func(g *gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, tt.known(g.Coord), true }
+
+			draws := (&RenderSpriteSystem{}).collectObjects(world, nil, view, visTint, nil, linked)
+
+			var want, got []ebiten.GeoM
+			for _, s := range tt.want {
+				_, g := linkedSpanSprite(img, center, s)
+				want = append(want, g)
+			}
+			for _, d := range draws {
+				got = append(got, d.geo)
+			}
+			assert.Equal(t, want, got)
+		})
+	}
+}
+
+func TestCollectObjects_床に落とした枠のアイテムは描き置いた枠は描かない(t *testing.T) {
+	t.Parallel()
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
+	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
+	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
+	world := testutil.InitTestWorld(t)
+	world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
+		"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"cube_frame": {Width: 32, Height: 32}}},
+	})
+	_, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	_, err = lifecycle.SpawnFieldItem(world, "cube_frame", center.X+3, center.Y, 1)
+	require.NoError(t, err)
+
+	sys := &RenderSpriteSystem{}
+	sys.cube.update(world)
+	draws := sys.collectObjects(world, nil, view, visible, nil, nil)
+
+	require.Len(t, draws, 1, "絵があるのは枠だけ。車体の12枚の枠は甲板で描き、落とした1枚だけ積む")
+	assert.Equal(t, []any{fitRect(32, 32, 28, 25, 1, 1), drawLayerStanding}, []any{draws[0].geo, draws[0].layer})
+}
+
+func TestCollectCubeDecks(t *testing.T) {
+	t.Parallel()
+	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
+	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
+	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
+
+	t.Run("車体のマスごとに枠の絵を甲板の段で敷く", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
+			"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"cube_frame": {Width: 32, Height: 32}}},
+		})
+		_, err := lifecycle.SpawnCube(world, center)
+		require.NoError(t, err)
+
+		sys := &RenderSpriteSystem{}
+		sys.cube.update(world)
+		draws := sys.collectCubeDecks(world, nil, view, visible)
+
+		require.Len(t, draws, 12, "最初の車体は幅3×長さ4")
+		for _, d := range draws {
+			assert.Equal(t, []any{drawLayerVehicle, rawschema.SpriteDepthRug.Rank()}, []any{d.layer, d.depth})
+		}
+	})
+
+	t.Run("描く矩形の外の車体は積まない", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
+			"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"cube_frame": {Width: 32, Height: 32}}},
+		})
+		_, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: center.X + 500, Y: center.Y + 500})
+		require.NoError(t, err)
+
+		sys := &RenderSpriteSystem{}
+		sys.cube.update(world)
+		assert.Empty(t, sys.collectCubeDecks(world, nil, view, visible))
+	})
+}
+
+func TestSepiaColorM_色を抜いた明るさを記憶のセピアで染める(t *testing.T) {
+	t.Parallel()
+
+	cm := sepiaColorM([3]float64{0.5, 0.5, 0.5}, 1)
+	r, g, b, a := cm.Apply(color.RGBA{R: 255, G: 0, B: 0, A: 255}).RGBA()
+	luma := lumaWeights[0] * 0.5
+	want := []float64{rememberedColor[0] * luma, rememberedColor[1] * luma, rememberedColor[2] * luma, 1}
+	assert.InDeltaSlice(t, want, []float64{float64(r) / 0xffff, float64(g) / 0xffff, float64(b) / 0xffff, float64(a) / 0xffff}, 1.0/255)
 }
 
 func TestIsWall(t *testing.T) {

@@ -63,11 +63,9 @@ func SpawnPlayer(world w.World, pos plane.Coord[consts.Tile], name string) (ecs.
 	entitySpec.GridElement = &gc.GridElement{Coord: pos}
 	center := consts.TileCenterToWorld(pos)
 	entitySpec.Camera = &gc.Camera{
-		Scale:  gc.CameraDefaultScale,
+		Scale:  1,
 		Pos:    center,
 		Target: center,
-		Pitch:  gc.CameraDefaultPitch,
-		Dist:   gc.CameraDefaultDist,
 	}
 	entitySpec.Wallet = &gc.Wallet{Currency: 10000}
 	playerEntity := world.Components.AddEntity(world.ECS, &entitySpec)

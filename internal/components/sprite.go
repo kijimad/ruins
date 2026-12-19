@@ -87,7 +87,7 @@ type SpriteRender struct {
 	AnimKeys []string
 	// 描画の段。描く順は段の Rank で決まる
 	Depth rawschema.SpriteDepth
-	// 3D で立てる形。空ならカメラを向く立て板
+	// 置物の形。空なら見えているマスにだけ絵をそのまま描く
 	Shape rawschema.SpriteShape
 	// Draw options（実行時の描画オプション。serde対象外）
 	Options ebiten.DrawImageOptions `json:"-"`

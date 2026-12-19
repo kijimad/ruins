@@ -212,14 +212,11 @@ func (st *TargetingState) drawTargetCursor(world w.World, screen *ebiten.Image) 
 	}
 	targetCoord := world.Components.GridElement.Get(target).Coord
 
-	projector, err := tileview.WorldPerspectiveProjector(world)
+	projector, err := tileview.WorldProjector(world)
 	if err != nil {
 		return err
 	}
-	corners, ok := projector.TileCorners(targetCoord, tileview.TileTopHeight(world, targetCoord))
-	if !ok {
-		return nil
-	}
+	corners := projector.TileCorners(targetCoord)
 
 	cursorColor := theme.CursorShoot
 	if !world.Resources.Config.DisableAnimation {

@@ -1,0 +1,87 @@
+package systems
+
+import (
+	"math"
+	"testing"
+
+	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestCubeViewUpdate_設備のマスに印を付け枠の絵を床にする(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 3, Y: 3}, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	lifecycle.TurnCube(world, cube, plane.Coord[consts.Tile]{X: 1})
+
+	var v cubeView
+	v.update(world)
+	require.Len(t, v.tiles, 12, "車体の12マスすべてに表がある")
+
+	at := func(x, y consts.Tile) bodyXform { return v.tiles[plane.Coord[consts.Tile]{X: x, Y: y}] }
+	assert.Equal(t, []bool{true, false}, []bool{at(10, 10).facility, at(8, 9).facility}, "操縦盤のマスは設備、枠だけのマスは設備でない")
+	assert.Equal(t, "cube_frame", at(8, 9).floor.SpriteKey, "床は置いた枠の絵")
+}
+
+func TestCubeViewUpdate_置いた枠の上に落とした枠があっても床は置いた枠の絵(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	at := plane.Coord[consts.Tile]{X: 8, Y: 12}
+	dropped, err := lifecycle.SpawnFieldItem(world, "cube_frame", at.X, at.Y, 1)
+	require.NoError(t, err)
+	world.Components.SpriteRender.Get(dropped).SpriteKey = "dropped"
+	require.True(t, query.InCubeBody(world, cube, at))
+
+	var v cubeView
+	v.update(world)
+
+	assert.Equal(t, "cube_frame", v.tiles[at].floor.SpriteKey)
+}
+
+func TestCubeView_車体と一緒に回すのは設備とその上の印だけ(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	cube, err := lifecycle.SpawnCube(world, center)
+	require.NoError(t, err)
+	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+	storageAt := plane.Coord[consts.Tile]{X: 8, Y: 13}
+	storage, ok := query.FacilityAt(world, storageAt)
+	require.True(t, ok)
+	looseAt := plane.Coord[consts.Tile]{X: 9, Y: 12}
+	loose, err := lifecycle.SpawnFieldItem(world, "bread", looseAt.X, looseAt.Y, 1)
+	require.NoError(t, err)
+
+	var v cubeView
+	v.update(world)
+
+	_, storageCarried := v.carried(world, storage, storageAt)
+	_, looseCarried := v.carried(world, loose, looseAt)
+	_, storageMarker := v.markerAt(storageAt)
+	_, looseMarker := v.markerAt(looseAt)
+	assert.Equal(t, []bool{true, false, true, false}, []bool{storageCarried, looseCarried, storageMarker, looseMarker})
+}
+
+func TestBodyXformGeoM_applyと同じ回し方で点を写す(t *testing.T) {
+	t.Parallel()
+
+	xf := bodyXform{cx: 10.5, cz: 10.5, sin: math.Sin(math.Pi / 3), cos: math.Cos(math.Pi / 3)}
+	g := xf.geoM()
+	for _, p := range [][2]float64{{10.5, 10.5}, {12, 10}, {9, 13.25}} {
+		wx, wy := xf.apply(p[0], p[1])
+		gx, gy := g.Apply(p[0], p[1])
+		assert.InDeltaSlice(t, []float64{wx, wy}, []float64{gx, gy}, 1e-9)
+	}
+}

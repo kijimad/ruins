@@ -2,24 +2,21 @@ package hud
 
 import (
 	"image"
-	"math"
 
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/overworld"
 	theme "github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 )
 
-// MapGridStyle はチャンク俯瞰グリッドを描くのに地図ごとに変わる値。寸法・フォント・現在地の向きを持つ。
+// MapGridStyle はチャンク俯瞰グリッドを描くのに地図ごとに変わる値。寸法とフォントを持つ。
 // 色とキューブ・ポインタの意匠は地図で揃えるため DrawMapGrid が共通に決め、ここには持たせない。
 type MapGridStyle struct {
 	OriginX, OriginY int       // グリッド左上のピクセル
 	CellPx           int       // 1セルの辺
 	MinGlyphPx       int       // セル辺がこれ以上のときセル記号を重ねる。0 なら常に描く。キューブと現在地の印は閾値によらず常に描く
 	GlyphFace        text.Face // セル記号とキューブに使うフォント
-	PlayerFacing     gc.Orient // 現在地ポインタの向き
 }
 
 // DrawMapGrid はチャンク俯瞰の格子・道・キューブ・現在地ポインタを cv へ描く。ミニマップと全画面図が
@@ -53,11 +50,11 @@ func DrawMapGrid(cv uicore.Canvas, view overworld.MacroView, style MapGridStyle)
 		y := style.OriginY + int(c.Y)*style.CellPx
 		drawCubeMarker(cv, style.GlyphFace, x, y, style.CellPx)
 	}
-	// 現在地。上向きの三角形を向きだけ回して位置と向きを兼ねる
+	// 現在地。北を指す針で示す
 	if view.PlayerCell != nil {
 		cx := float64(style.OriginX + int(view.PlayerCell.X)*style.CellPx + style.CellPx/2)
 		cy := float64(style.OriginY + int(view.PlayerCell.Y)*style.CellPx + style.CellPx/2)
-		drawPlayerMarker(cv, cx, cy, float64(style.CellPx), style.PlayerFacing)
+		drawPlayerMarker(cv, cx, cy, float64(style.CellPx))
 	}
 }
 
@@ -68,21 +65,19 @@ const (
 )
 
 // drawPlayerMarker は現在地を上下対称の二色針で描く。中央で背中合わせの2つの三角を並べ、
-// 前方の針先を金、後方をシルバーにして向きの前後を示す。無回転で北(上)を指し、向きだけ回す。
-func drawPlayerMarker(cv uicore.Canvas, cx, cy, cell float64, facing gc.Orient) {
+// 北を指す針先を金、南をシルバーにする
+func drawPlayerMarker(cv uicore.Canvas, cx, cy, cell float64) {
 	// 中央原点のローカル頂点。y は下向きなので前方(北)は負
 	fwd := [2]float64{0, -cell * playerMarkerTip} // 前方の針先
 	back := [2]float64{0, cell * playerMarkerTip} // 後方の針先
 	left := [2]float64{-cell * playerMarkerHalf, 0}
 	right := [2]float64{cell * playerMarkerHalf, 0}
 
-	// 3D のカメラは Orient が増えるほど北→西→南と反時計回りに向くので、画面では -Yaw 回す
-	sin, cos := math.Sin(-facing.Yaw()), math.Cos(-facing.Yaw())
-	rot := func(v [2]float64) [2]float32 {
-		return [2]float32{float32(cx + v[0]*cos - v[1]*sin), float32(cy + v[0]*sin + v[1]*cos)}
+	at := func(v [2]float64) [2]float32 {
+		return [2]float32{float32(cx + v[0]), float32(cy + v[1])}
 	}
-	cv.FillTriangle(rot(fwd), rot(left), rot(right), theme.OverworldMapMarkerFront) // 前方=金
-	cv.FillTriangle(rot(back), rot(left), rot(right), theme.OverworldMapMarkerBack) // 後方=シルバー
+	cv.FillTriangle(at(fwd), at(left), at(right), theme.OverworldMapMarkerFront)
+	cv.FillTriangle(at(back), at(left), at(right), theme.OverworldMapMarkerBack)
 }
 
 // DrawMapLegend は記号 glyphs の色・種別名の対応を地図の下へ並べて描く。色見本に格子と同じ記号を重ね、

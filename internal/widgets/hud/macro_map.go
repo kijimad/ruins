@@ -107,12 +107,11 @@ func (m *macroPanelWidget) Draw(cv uicore.Canvas) {
 
 	// 格子・道・キューブ・現在地を DrawMapGrid で描く。ミニマップは記号表示に閾値を持つ
 	DrawMapGrid(cv, m.data.View, MapGridStyle{
-		OriginX:      offX,
-		OriginY:      offY,
-		CellPx:       cellPx,
-		MinGlyphPx:   m.data.Config.MinGlyphPx,
-		GlyphFace:    m.face,
-		PlayerFacing: m.data.PlayerFacing,
+		OriginX:    offX,
+		OriginY:    offY,
+		CellPx:     cellPx,
+		MinGlyphPx: m.data.Config.MinGlyphPx,
+		GlyphFace:  m.face,
 	})
 }
 

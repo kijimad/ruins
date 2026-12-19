@@ -37,7 +37,6 @@ func TestGolden_PitchDark(t *testing.T) {
 		world.Components.LightSource.Remove(e)
 	}
 	query.GetVisionState(world).RequestUpdate()
-	query.GetPlayerCamera(world).Dist = 6
 	for range 2 {
 		require.NoError(t, sm.Update(world))
 	}
