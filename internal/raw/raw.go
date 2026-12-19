@@ -505,19 +505,6 @@ func NewMemberSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 		SpriteKey:       member.SpriteKey,
 		Depth:           rawschema.SpriteDepthPlayer,
 	}
-	if member.IdleMotion != nil {
-		motion, ok := FindByKey(raws.IdleMotions, func(m rawschema.IdleMotion) string { return m.Id }, *member.IdleMotion)
-		if !ok {
-			return gc.EntitySpec{}, NewKeyNotFoundError(*member.IdleMotion, "IdleMotions")
-		}
-		entitySpec.IdleMotion = &gc.IdleMotion{
-			Period: motion.Period,
-			Wave:   motion.Wave,
-			ShiftX: deref(motion.ShiftX),
-			ShiftY: deref(motion.ShiftY),
-			Sink:   deref(motion.Sink),
-		}
-	}
 	entitySpec.Abilities = &gc.Abilities{
 		Vitality:  gc.Ability{Base: member.Abilities.Vitality},
 		Strength:  gc.Ability{Base: member.Abilities.Strength},

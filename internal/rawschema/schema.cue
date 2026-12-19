@@ -989,29 +989,6 @@ import (
 // キューブの核。使うと隣に新しいキューブが組み上がる
 #CubeCore: {}
 
-// 待機の揺れ方の表。raw の idleMotions の行で、待機中に元の絵を描くときにずらす幅と周期を持つ。
-// 揺れ方を足すときは raw にこの表の行を1つ足す
-#IdleMotion: {
-	id!:     #IdleMotionId
-	period!: #IdlePeriod
-	wave!:   #IdleWave
-	shiftX?: #IdleShift
-	shiftY?: #IdleShift
-	sink?:   #IdleShift
-}
-
-// 待機の揺れ方の id
-#IdleMotionId: #TableId
-
-// 揺れの1周のフレーム数
-#IdlePeriod: int & >=2 & <=600
-
-// 揺れでずらす最大の画素数
-#IdleShift: int & >=0 & <=4
-
-// 揺れの波形。smooth はなめらかに満ち引きし、step は周期の前半を0、後半を最大の幅にする
-#IdleWave: "smooth" | "step" @rawgen(prefix)
-
 // タイルの植生の表。raw の foliageEffects の行で、植生がタイルの気温に足す補正を持つ。植生を足すときは raw にこの表の行を1つ足す
 #Foliage: {
 	id!:           #FoliageId
@@ -1429,12 +1406,6 @@ import (
 	viewDistance?:    #ViewDistance
 	dialog?:          #Dialog
 
-	// 省くと待機中に動かない
-	idleMotion?: #IdleMotionId
-	if idleMotion != _|_ {
-		idleMotion_ref: _idleMotionIDs[idleMotion] @rawgen(-)
-	}
-
 	// プレイヤーキャラクターでは省略可能
 	commandTableId?: #EntityID
 	if commandTableId != _|_ {
@@ -1663,7 +1634,6 @@ import (
 	shelterEffects?:   [...#ShelterEffect]
 	waterEffects?:     [...#WaterEffect]
 	foliageEffects?:   [...#Foliage]
-	idleMotions?:      [...#IdleMotion]
 	hungerStages?:     [...#HungerStage]
 	fatigueStages?:    [...#FatigueStage]
 	wetnessStages?:    [...#WetnessStage]
@@ -1710,7 +1680,6 @@ import (
 	zoneIds_unique:           {for i, x in zones {(x.id): i}}              @rawgen(-)
 	materialIds_unique:       {for i, x in materials {(x.id): i}}          @rawgen(-)
 	foliageEffectIds_unique:  {for i, x in foliageEffects {(x.id): i}}     @rawgen(-)
-	idleMotionIds_unique:     {for i, x in idleMotions {(x.id): i}}        @rawgen(-)
 	districtIds_unique:       {for i, x in districts {(x.id): i}}          @rawgen(-)
 	regionIds_unique:         {for i, x in regions {(x.id): i}}            @rawgen(-)
 	remainsIds_unique:        {for i, x in remains {(x.id): i}}            @rawgen(-)

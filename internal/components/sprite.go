@@ -76,20 +76,6 @@ type SwitchSprite struct {
 	AnimKeys []string
 }
 
-// IdleMotion は待機中に元の1枚の絵を描くときにずらして動かす揺れ方を持つ。揺れは描くときに今のフレームから導く
-type IdleMotion struct {
-	// Period は1周のフレーム数
-	Period int
-	// Wave は揺れの波形
-	Wave rawschema.IdleWave
-	// ShiftX は右へずらす最大の画素数
-	ShiftX int
-	// ShiftY は上へずらす最大の画素数
-	ShiftY int
-	// Sink は絵の中ほどの行より上を下げる最大の画素数。足元は動かさない
-	Sink int
-}
-
 // SpriteRender component
 // コンポーネントはセーブ&ロード時のシリアライズが必要なので、ファイル類をそのまま保存できない
 type SpriteRender struct {

@@ -1494,57 +1494,6 @@ func HungerStageIdValues() []HungerStageId {
 	return []HungerStageId{HungerStageIdSatiated, HungerStageIdNormal, HungerStageIdHungry, HungerStageIdStarving}
 }
 
-// IdleMotion 待機の揺れ方の表。raw の idleMotions の行で、待機中に元の絵を描くときにずらす幅と周期を持つ。
-// 揺れ方を足すときは raw にこの表の行を1つ足す
-type IdleMotion struct {
-	Id IdleMotionId `json:"id"`
-
-	Period IdlePeriod `json:"period"`
-
-	ShiftX *IdleShift `json:"shiftX,omitempty"`
-
-	ShiftY *IdleShift `json:"shiftY,omitempty"`
-
-	Sink *IdleShift `json:"sink,omitempty"`
-
-	Wave IdleWave `json:"wave"`
-}
-
-// IdleMotionId 待機の揺れ方の id
-type IdleMotionId = TableId
-
-// IdlePeriod 揺れの1周のフレーム数
-type IdlePeriod = int
-
-// IdleShift 揺れでずらす最大の画素数
-type IdleShift = int
-
-// IdleWave 揺れの波形。smooth はなめらかに満ち引きし、step は周期の前半を0、後半を最大の幅にする
-type IdleWave string
-
-// Defines values for IdleWave.
-const (
-	IdleWaveSmooth IdleWave = "smooth"
-	IdleWaveStep   IdleWave = "step"
-)
-
-// Valid indicates whether the value is a known member of the IdleWave enum.
-func (e IdleWave) Valid() bool {
-	switch e {
-	case IdleWaveSmooth:
-		return true
-	case IdleWaveStep:
-		return true
-	default:
-		return false
-	}
-}
-
-// IdleWaveValues は IdleWave の値を、スキーマに書いた順に返す。
-func IdleWaveValues() []IdleWave {
-	return []IdleWave{IdleWaveSmooth, IdleWaveStep}
-}
-
 // IllnessChancePercent 病気を起こす確率。百分率
 type IllnessChancePercent = int
 
@@ -1862,9 +1811,6 @@ type Member struct {
 	FactionType *FactionMemberType `json:"factionType,omitempty"`
 
 	Id EntityID `json:"id"`
-
-	// IdleMotion 省くと待機中に動かない
-	IdleMotion *IdleMotionId `json:"idleMotion,omitempty"`
 
 	LightSource *LightSource `json:"lightSource,omitempty"`
 
@@ -2499,8 +2445,6 @@ type Raws struct {
 	GladeSteps *[]GladeStep `json:"gladeSteps,omitempty"`
 
 	HungerStages *[]HungerStage `json:"hungerStages,omitempty"`
-
-	IdleMotions *[]IdleMotion `json:"idleMotions,omitempty"`
 
 	ItemCollections *[]ItemCollection `json:"itemCollections,omitempty"`
 

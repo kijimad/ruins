@@ -49,6 +49,7 @@ const (
 	drawLayerVehicle
 	drawLayerOnVehicle
 	drawLayerShadow
+	drawLayerOutline
 	drawLayerStanding
 	drawLayerFog
 	drawLayerMarker
@@ -270,7 +271,6 @@ func tilesInView(world w.World, view spriteView) (map[plane.Coord[consts.Tile]]e
 // collectObjects はタイル以外の物を SpriteRender.Shape の形で積む。段が床の模様か跡の物は形を見ずに地面の段に描く。
 // 動かない仕切りの inset と linked と、地面の段の物は記憶のマスにも描き、それ以外は今見えているマスにだけ描く
 func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw, view spriteView, visTint tintFunc, walls, linked map[plane.Coord[consts.Tile]]bool) []spriteDraw {
-	now := ebiten.Tick()
 	q := query.ActiveFilter2[gc.SpriteRender, gc.GridElement](world).Without(ecs.C[gc.Tile]()).Query()
 	for q.Next() {
 		e := q.Entity()
@@ -339,7 +339,10 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 			if onBody {
 				d.geo.Concat(xf.geoM())
 			}
-			draws = appendMoving(world, draws, e, d, now)
+			if world.Components.TurnBased.Has(e) && !world.Components.Dead.Has(e) {
+				draws = appendOutline(draws, d, world.Resources.Sprites.Silhouette(sr.SpriteSheetName))
+			}
+			draws = append(draws, d)
 		}
 	}
 	return draws

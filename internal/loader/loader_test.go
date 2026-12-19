@@ -279,19 +279,3 @@ func TestSpriteOrphan(t *testing.T) {
 	assert.Empty(t, orphans,
 		"raw から参照されない孤児スプライト。raw に登録するか、Go/scene 参照なら externallyReferencedSprites、意図的に未使用なら knownOrphanSprites に追加せよ")
 }
-
-func TestLoadRaws_人と敵はすべて待機の揺れ方を持つ(t *testing.T) {
-	t.Parallel()
-	rawMaster, err := LoadRaws()
-	require.NoError(t, err)
-
-	counts := map[string]int{}
-	for _, mb := range raw.PtrSlice(rawMaster.Members) {
-		id := "none"
-		if mb.IdleMotion != nil {
-			id = *mb.IdleMotion
-		}
-		counts[id]++
-	}
-	assert.Equal(t, map[string]int{"breathe": 50, "float": 17, "vibrate": 12}, counts)
-}

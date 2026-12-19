@@ -46,7 +46,6 @@ var Registry = []Def{
 	{Field: "GridElement"},     // フィールド上のグリッド座標を保持する
 	{Field: "SpriteRender"},    // スプライト描画情報を保持する
 	{Field: "SwitchSprite"},    // 働いている間にいつもの絵の代わりに描く絵のキーを保持する
-	{Field: "IdleMotion"},      // 待機中に絵をずらして動かす揺れ方を保持する
 	{Field: "Visibility"},      // 見通せるかを示す
 	{Field: "Passage"},         // 通れるかと移動コストを示す
 	{Field: "Door"},            // 開閉可能な扉であることを表す

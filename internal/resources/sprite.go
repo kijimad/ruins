@@ -8,6 +8,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"golang.org/x/image/draw"
 
+	"github.com/kijimaD/ruins/internal/colors"
 	"github.com/kijimaD/ruins/internal/components"
 )
 
@@ -19,8 +20,9 @@ var errNilSpriteRender = errors.New("sprite render is nil")
 //
 // world ごとに持つ。グローバルな可変状態を作らず、並行して走るテストが互いの画像を混ぜない。
 type SpriteStore struct {
-	sheets map[string]components.SpriteSheet
-	images map[spriteKey]*ebiten.Image
+	sheets      map[string]components.SpriteSheet
+	images      map[spriteKey]*ebiten.Image
+	silhouettes map[string]*ebiten.Image
 }
 
 // spriteKey は解決結果を一意に決める組。size=0 は等倍、正の size は同じスプライトの縮小を表す。
@@ -32,7 +34,7 @@ type spriteKey struct {
 
 // NewSpriteStore は空のスプライト置き場を作る。
 func NewSpriteStore() *SpriteStore {
-	return &SpriteStore{images: map[spriteKey]*ebiten.Image{}}
+	return &SpriteStore{images: map[spriteKey]*ebiten.Image{}, silhouettes: map[string]*ebiten.Image{}}
 }
 
 // SetSheets は解決元のスプライトシートを差し替える。Resources.SetSpriteSheets から呼ぶ。
@@ -40,6 +42,7 @@ func NewSpriteStore() *SpriteStore {
 func (s *SpriteStore) SetSheets(sheets map[string]components.SpriteSheet) {
 	s.sheets = sheets
 	s.images = map[spriteKey]*ebiten.Image{}
+	s.silhouettes = map[string]*ebiten.Image{}
 }
 
 // Image は sr が指すスプライトの等倍の部分画像を返す。解決できなければ nil を返し、描かない行として扱わせる。
@@ -79,6 +82,37 @@ func (s *SpriteStore) Sized(sr *components.SpriteRender, size int) *ebiten.Image
 	}
 	s.images[key] = img
 	return img
+}
+
+// Silhouette は sheet の画像の、透明でない画素を不透明な白にし、残りを透明にした画像を返す。
+// 画素の並びは元の画像と同じなので、Rect の矩形をそのまま使える。頂点の色を掛けて、絵の形に沿った色の面を描くのに使う。
+// シートが無いか CPU 側の画像を持たなければ nil を返す
+func (s *SpriteStore) Silhouette(sheet string) *ebiten.Image {
+	if img, ok := s.silhouettes[sheet]; ok {
+		return img
+	}
+	sh, ok := s.sheets[sheet]
+	if !ok || sh.Texture.Source == nil {
+		return nil
+	}
+	// 元のテクスチャと同じく、内部のアトラスへ載せないよう unmanaged にする。理由は components.Texture.UnmarshalText に書いた
+	img := ebiten.NewImageFromImageWithOptions(silhouetteOf(sh.Texture.Source), &ebiten.NewImageFromImageOptions{Unmanaged: true})
+	s.silhouettes[sheet] = img
+	return img
+}
+
+// silhouetteOf は src の透明でない画素を不透明な白にし、残りを透明にした画像を返す。左上を原点に置き直す
+func silhouetteOf(src image.Image) *image.NRGBA {
+	b := src.Bounds()
+	out := image.NewNRGBA(image.Rect(0, 0, b.Dx(), b.Dy()))
+	for y := range b.Dy() {
+		for x := range b.Dx() {
+			if _, _, _, a := src.At(b.Min.X+x, b.Min.Y+y).RGBA(); a > 0 {
+				out.Set(x, y, colors.White)
+			}
+		}
+	}
+	return out
 }
 
 // Rect は sr が指すスプライトのテクスチャと、その中の切り出し矩形を返す。解決できなければ ok=false。
