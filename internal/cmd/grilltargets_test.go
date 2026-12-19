@@ -37,67 +37,67 @@ func TestX(t T) {
 	tests := []struct {
 		name  string
 		files []grillFile
-		want  []string
+		want  grillTargetSet
 	}{
 		{
 			name:  "Test関数の中の変更はその名前だけを選ぶ",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte(strings.Replace(base, "_ = 1", "_ = 2", 1))}},
-			want:  []string{"-run=^(TestA)$ ./internal/p"},
+			want:  grillTargetSet{run: `^(TestA)$`, named: []string{"./internal/p"}},
 		},
 		{
 			name:  "Test関数の中の1行を消すとその名前を選ぶ",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte(strings.Replace(base, "\t_ = 1\n", "", 1))}},
-			want:  []string{"-run=^(TestA)$ ./internal/p"},
+			want:  grillTargetSet{run: `^(TestA)$`, named: []string{"./internal/p"}},
 		},
 		{
 			name:  "Test関数を足すとその名前を選ぶ",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte(base + "\nfunc TestC(t *testing.T) {}\n")}},
-			want:  []string{"-run=^(TestC)$ ./internal/p"},
+			want:  grillTargetSet{run: `^(TestC)$`, named: []string{"./internal/p"}},
 		},
 		{
 			name:  "Test関数を消しただけなら何も実行しない",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte(strings.Replace(base, "func TestB(t *testing.T) {}\n", "", 1))}},
-			want:  nil,
+			want:  grillTargetSet{},
 		},
 		{
 			name:  "docコメントだけの変更は何も実行しない",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte(strings.Replace(base, "helper を呼ぶ", "helper の値を捨てる", 1))}},
-			want:  nil,
+			want:  grillTargetSet{},
 		},
 		{
 			name:  "ヘルパーの1行を消すとパッケージ全体を実行する",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte(strings.Replace(base, "\tx++\n", "", 1))}},
-			want:  []string{"./internal/p"},
+			want:  grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
 			name:  "文字列の中のfuncの下を変えるとパッケージ全体を実行する",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte(strings.Replace(base, "\tbody\n", "\tbody2\n", 1))}},
-			want:  []string{"./internal/p"},
+			want:  grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
 			name:  "TestMainの変更はパッケージ全体を実行する",
 			files: []grillFile{{path: "internal/p/main_test.go", base: []byte(head + "func TestMain(m *testing.M) { m.Run() }\n"), head: []byte(head + "func TestMain(m *testing.M) { _ = m.Run() }\n")}},
-			want:  []string{"./internal/p"},
+			want:  grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
 			name:  "接頭辞の直後が小文字の関数はヘルパーとしてパッケージ全体を実行する",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte(base + "\nfunc Testdata() int { return 1 }\n")}},
-			want:  []string{"./internal/p"},
+			want:  grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
 			name:  "メソッドの変更はパッケージ全体を実行する",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte(base + "\ntype s struct{}\n\nfunc (s) TestM() {}\n")}},
-			want:  []string{"./internal/p"},
+			want:  grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
 			name:  "ビルド条件の変更はパッケージ全体を実行する",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte("//go:build linux\n\n" + base)}},
-			want:  []string{"./internal/p"},
+			want:  grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
 			name:  "副作用のimportを足すとパッケージ全体を実行する",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte(strings.Replace(base, "import \"testing\"", "import (\n\t_ \"embed\"\n\t\"testing\"\n)", 1))}},
-			want:  []string{"./internal/p"},
+			want:  grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
 			name: "名前付きでないimportを足してもTest関数だけを選ぶ",
@@ -106,7 +106,7 @@ func TestX(t T) {
 				base: []byte(base),
 				head: []byte(strings.Replace(base, "import \"testing\"", "import (\n\t\"strings\"\n\t\"testing\"\n)", 1) + "\nfunc TestC(t *testing.T) { _ = strings.ToUpper(\"a\") }\n"),
 			}},
-			want: []string{"-run=^(TestC)$ ./internal/p"},
+			want: grillTargetSet{run: `^(TestC)$`, named: []string{"./internal/p"}},
 		},
 		{
 			name: "importのパスを同じ名前の別のパッケージへ差し替えるとパッケージ全体を実行する",
@@ -115,37 +115,37 @@ func TestX(t T) {
 				base: []byte("package p\n\nimport \"github.com/a/assert\"\n\nfunc TestA(t *testing.T) { assert.True(t, true) }\n"),
 				head: []byte("package p\n\nimport \"github.com/b/assert\"\n\nfunc TestA(t *testing.T) { assert.True(t, true) }\n"),
 			}},
-			want: []string{"./internal/p"},
+			want: grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
 			name:  "go:embedの変更はパッケージ全体を実行する",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(head + "//go:embed a.txt\nvar data string\n"), head: []byte(head + "//go:embed b.txt\nvar data string\n")}},
-			want:  []string{"./internal/p"},
+			want:  grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
 			name:  "ベンチの変更は何も実行しない",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(head + "func BenchmarkA(b *testing.B) {}\n"), head: []byte(head + "func BenchmarkA(b *testing.B) { b.Loop() }\n")}},
-			want:  nil,
+			want:  grillTargetSet{},
 		},
 		{
 			name:  "パッケージ名の切り替えはパッケージ全体を実行する",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(base), head: []byte(strings.Replace(base, "package p", "package p_test", 1))}},
-			want:  []string{"./internal/p"},
+			want:  grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
 			name:  "Test関数だけの新しいファイルはその名前を選ぶ",
 			files: []grillFile{{path: "internal/p/new_test.go", head: []byte(head + "func TestN(t *testing.T) {}\n")}},
-			want:  []string{"-run=^(TestN)$ ./internal/p"},
+			want:  grillTargetSet{run: `^(TestN)$`, named: []string{"./internal/p"}},
 		},
 		{
 			name:  "ヘルパーを持つ新しいファイルはパッケージ全体を実行する",
 			files: []grillFile{{path: "internal/p/new_test.go", head: []byte(head + "func newHelper() {}\n\nfunc TestN(t *testing.T) { newHelper() }\n")}},
-			want:  []string{"./internal/p"},
+			want:  grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
 			name:  "ファイルを消すとパッケージ全体を実行する",
 			files: []grillFile{{path: "internal/p/main_test.go", base: []byte(head + "func TestMain(m *testing.M) { m.Run() }\n")}},
-			want:  []string{"./internal/p"},
+			want:  grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
 			name: "全体を実行するパッケージと名前で選ぶパッケージを分けて並べる",
@@ -155,7 +155,7 @@ func TestX(t T) {
 				{path: "internal/p/b_test.go", base: []byte(base), head: []byte(strings.Replace(base, "_ = 1", "_ = 2", 1))},
 				{path: "internal/r/a_test.go", base: []byte(base), head: []byte(base + "\nfunc TestC(t *testing.T) {}\n")},
 			},
-			want: []string{"./internal/p", "-run=^(TestA|TestC)$ ./internal/q ./internal/r"},
+			want: grillTargetSet{whole: []string{"./internal/p"}, run: `^(TestA|TestC)$`, named: []string{"./internal/q", "./internal/r"}},
 		},
 	}
 	for _, tt := range tests {
@@ -181,4 +181,41 @@ func TestRunGrillTargets_基点が無ければ使い方のエラーを返す(t *
 
 	err := CmdGrillTargets.Run(t.Context(), []string{"grilltargets"})
 	require.ErrorIs(t, err, errGrillTargetsUsage)
+}
+
+func TestGrillPlan(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		targets grillTargetSet
+		want    []string
+	}{
+		{
+			name:    "パッケージ全体は全コアで count 回、名前で選んだものは GOMAXPROCS を巡回させて namedCount 回",
+			targets: grillTargetSet{whole: []string{"./a", "./b"}, run: "^(TestX)$", named: []string{"./c"}},
+			want: []string{
+				"1 8 ./a ./b", "1 8 -run=^(TestX)$ ./c",
+				"2 8 ./a ./b", "2 1 -run=^(TestX)$ ./c",
+				"3 2 -run=^(TestX)$ ./c",
+				"4 8 -run=^(TestX)$ ./c",
+			},
+		},
+		{
+			name:    "パッケージ全体だけなら count 回で終わる",
+			targets: grillTargetSet{whole: []string{"./a"}},
+			want:    []string{"1 8 ./a", "2 8 ./a"},
+		},
+		{
+			name:    "実行するものが無ければ空",
+			targets: grillTargetSet{},
+			want:    nil,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, grillPlan(tt.targets, 2, 4, 8))
+		})
+	}
 }

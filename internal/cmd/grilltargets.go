@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path"
+	"runtime"
 	"slices"
 	"strings"
 	"unicode"
@@ -21,13 +22,23 @@ import (
 	"github.com/urfave/cli/v3"
 )
 
-// CmdGrillTargets は base から HEAD までに変えたテストを選び、go test に渡す引数を1行ずつ出すサブコマンド。
+// CmdGrillTargets は base から HEAD までに変えたテストを選び、繰り返す全ての回の実行を1行ずつ出すサブコマンド。
+// 1行は「回の番号 GOMAXPROCS go test の引数」で、空白で区切る。
 var CmdGrillTargets = &cli.Command{
 	Name:      "grilltargets",
-	Usage:     "print go test arguments for the tests changed since base, one invocation per line",
+	Usage:     "print every run of the tests changed since base as: round GOMAXPROCS go-test-args",
 	ArgsUsage: "<base>",
-	Action:    runGrillTargets,
+	Flags: []cli.Flag{
+		&cli.IntFlag{Name: grillCountFlag, Usage: "runs of packages tested as a whole", Value: 3, Sources: cli.EnvVars("GRILL_COUNT")},
+		&cli.IntFlag{Name: grillNamedCountFlag, Usage: "runs of tests selected by name", Value: 30, Sources: cli.EnvVars("GRILL_NAMED_COUNT")},
+	},
+	Action: runGrillTargets,
 }
+
+const (
+	grillCountFlag      = "count"
+	grillNamedCountFlag = "named-count"
+)
 
 // grillExcludedDir はテストの対象から外すディレクトリ。Go の型を生成するだけのコマンドで、make test も外している。
 const grillExcludedDir = "internal/rawschema/gen"
@@ -49,11 +60,11 @@ func runGrillTargets(ctx context.Context, cmd *cli.Command) error {
 	if err != nil {
 		return err
 	}
-	lines, err := grillTargets(files)
+	targets, err := grillTargets(files)
 	if err != nil {
 		return err
 	}
-	for _, line := range lines {
+	for _, line := range grillPlan(targets, cmd.Int(grillCountFlag), cmd.Int(grillNamedCountFlag), runtime.NumCPU()) {
 		if _, err := fmt.Fprintln(cmd.Writer, line); err != nil {
 			return err
 		}
@@ -110,12 +121,19 @@ func gitOutput(ctx context.Context, args ...string) ([]byte, error) {
 	return out, nil
 }
 
-// grillTargets は変えたテストファイルから go test の引数を1行ずつ返す。
+// grillTargetSet は実行するテスト。whole はパッケージ全体を実行するパッケージ、named は run の名前で選ぶパッケージ。
+type grillTargetSet struct {
+	whole []string
+	run   string
+	named []string
+}
+
+// grillTargets は変えたテストファイルから実行するテストを選ぶ。
 // Test・Example・Fuzz 関数だけが変わったパッケージは、その名前を -run で選ぶ。
 // それ以外の宣言・副作用の import・ビルド条件・ディレクティブが変わったか、import のパスを差し替えたか、
 // ファイルを消したパッケージは、
 // どのテストに効くか分からないので全体を実行する。実行するものが無ければ空を返す。
-func grillTargets(files []grillFile) ([]string, error) {
+func grillTargets(files []grillFile) (grillTargetSet, error) {
 	whole := map[string]bool{}
 	named := map[string][]string{}
 	for _, f := range files {
@@ -126,11 +144,11 @@ func grillTargets(files []grillFile) ([]string, error) {
 		}
 		base, err := parseTestFile(f.path, f.base)
 		if err != nil {
-			return nil, err
+			return grillTargetSet{}, err
 		}
 		head, err := parseTestFile(f.path, f.head)
 		if err != nil {
-			return nil, err
+			return grillTargetSet{}, err
 		}
 		if (f.base != nil && base.pkg != head.pkg) || !slices.Equal(base.rest, head.rest) || importsReplaced(base.imports, head.imports) {
 			whole[pkg] = true
@@ -143,25 +161,41 @@ func grillTargets(files []grillFile) ([]string, error) {
 		}
 	}
 
-	var lines []string
-	if len(whole) > 0 {
-		lines = append(lines, strings.Join(slices.Sorted(maps.Keys(whole)), " "))
-	}
-	var names, pkgs []string
+	t := grillTargetSet{whole: slices.Sorted(maps.Keys(whole))}
+	var names []string
 	for pkg, ns := range named {
 		if whole[pkg] {
 			continue
 		}
-		pkgs = append(pkgs, pkg)
+		t.named = append(t.named, pkg)
 		names = append(names, ns...)
 	}
-	if len(pkgs) > 0 {
+	if len(t.named) > 0 {
 		slices.Sort(names)
-		slices.Sort(pkgs)
+		slices.Sort(t.named)
 		// 別のパッケージで同じ名前に当たっても余分に実行するだけになる
-		lines = append(lines, "-run=^("+strings.Join(slices.Compact(names), "|")+")$ "+strings.Join(pkgs, " "))
+		t.run = "^(" + strings.Join(slices.Compact(names), "|") + ")$"
 	}
-	return lines, nil
+	return t, nil
+}
+
+// grillPlan は繰り返す全ての回の実行を「回の番号 GOMAXPROCS go test の引数」の行で返す。
+// パッケージ全体は count 回、名前で選んだテストは namedCount 回実行する。
+// 1行を1つのプロセスで実行する。-count で1つのプロセスに重ねると、反復ぶん積み上がったメモリで runner が強制終了される。
+// 名前で選んだテストは軽いので GOMAXPROCS を全コア・1・2 と巡回させ、スケジューリングを揺らす。
+// パッケージ全体は全コアのままにする。go の -p も GOMAXPROCS に従うので、1 にすると直列になり大きく延びる。
+func grillPlan(t grillTargetSet, count, namedCount, nproc int) []string {
+	var lines []string
+	for round := 1; round <= max(count, namedCount); round++ {
+		if len(t.whole) > 0 && round <= count {
+			lines = append(lines, fmt.Sprintf("%d %d %s", round, nproc, strings.Join(t.whole, " ")))
+		}
+		if len(t.named) > 0 && round <= namedCount {
+			procs := [3]int{2, nproc, 1}[round%3]
+			lines = append(lines, fmt.Sprintf("%d %d -run=%s %s", round, procs, t.run, strings.Join(t.named, " ")))
+		}
+	}
+	return lines
 }
 
 // testFileDecls はテストファイルの宣言を整形した文字列。rest はテスト関数以外の宣言・副作用の import・ビルド条件を並べ替えたもの。
