@@ -67,6 +67,7 @@ type Visibility struct {
 type Renderable struct{}
 
 // Cube は移動拠点キューブであることを示すマーカー。SpawnCube が付与し、熱をためる EnergyStore を一緒に持たせる。
+// 車体を持つキューブは、Deployed を持つ停めた状態か、持たない運転している状態のどちらかにある。
 type Cube struct {
 	// Facing は車体の前の向き。東西南北のどれかで、ゼロなら北
 	Facing plane.Coord[consts.Tile]
