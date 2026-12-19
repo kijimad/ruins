@@ -17,29 +17,29 @@ import (
 
 // クラフトのエラー。呼び出し側とテストが errors.Is で同定できるよう sentinel にする。
 var (
-	errRecipeNotFound        = errors.New("recipe not found")
-	errInsufficientMaterials = errors.New("insufficient materials")
+	errRecipeNotFound = errors.New("recipe not found")
+	errCannotCraft    = errors.New("insufficient materials or tools")
 )
 
-// Craft はアイテムをクラフトする
-func Craft(world w.World, name string) (ecs.Entity, error) {
-	canCraft, err := CanCraft(world, name)
+// Craft は actor がアイテムをクラフトする。材料は actor のバックパックから引き、出来た物も actor のバックパックに作る
+func Craft(world w.World, actor ecs.Entity, name string) (ecs.Entity, error) {
+	canCraft, err := CanCraft(world, actor, name, query.ToolGradesInReach(world, actor))
 	if err != nil {
 		return gc.InvalidEntity, err
 	}
 	if !canCraft {
-		return gc.InvalidEntity, errInsufficientMaterials
+		return gc.InvalidEntity, errCannotCraft
 	}
 
-	craftCostPct, smithQualityPct := playerCraftMods(world)
+	craftCostPct, smithQualityPct := craftMods(world, actor)
 
 	// 完成品を生成する前に素材を消費する。生成が先だと、CraftCost が100%を超えて消費が
 	// 失敗したとき完成品だけが手元に残る。CanCraft と同じ実消費量を先に引くことで整合させる
-	if err := consumeMaterials(world, name, craftCostPct); err != nil {
+	if err := consumeMaterials(world, actor, name, craftCostPct); err != nil {
 		return gc.InvalidEntity, fmt.Errorf("failed to consume materials: %w", err)
 	}
 
-	resultEntity, err := lifecycle.SpawnBackpackItem(world, name, 1)
+	resultEntity, err := lifecycle.SpawnItemInBackpack(world, name, 1, actor)
 	if err != nil {
 		return gc.InvalidEntity, fmt.Errorf("failed to generate item: %w", err)
 	}
@@ -48,17 +48,18 @@ func Craft(world w.World, name string) (ecs.Entity, error) {
 	return resultEntity, nil
 }
 
-// CanCraft は所持数と実消費量を比較してクラフト可能か判定する。実消費量は CraftCost 倍率込みで、
-// consumeMaterials と同じ式にして判定と消費のズレをなくす
-func CanCraft(world w.World, name string) (bool, error) {
-	required := requiredMaterials(world, name)
-	if len(required) == 0 {
+// CanCraft は actor の所持数と実消費量を比べ、grades の道具の段がレシピの要る道具を満たすかを判定する。
+// 実消費量は CraftCost 倍率込みで、consumeMaterials と同じ式にして判定と消費のズレをなくす。
+// grades はレシピによらないので、呼び出し側が ToolGradesInReach で1回だけ集めて渡す
+func CanCraft(world w.World, actor ecs.Entity, name string, grades map[rawschema.ToolCategoryId]int) (bool, error) {
+	recipe, ok := recipeOf(world, name)
+	if !ok {
 		return false, fmt.Errorf("%w: %s", errRecipeNotFound, name)
 	}
 
-	craftCostPct, _ := playerCraftMods(world)
-	for _, recipeInput := range required {
-		entity, found := query.FindStackInInventory(world, recipeInput.ID)
+	craftCostPct, _ := craftMods(world, actor)
+	for _, recipeInput := range recipe.Inputs {
+		entity, found := query.FindStackInInventory(world, actor, recipeInput.ID)
 		if !found {
 			return false, nil
 		}
@@ -67,19 +68,19 @@ func CanCraft(world w.World, name string) (bool, error) {
 			return false, nil
 		}
 	}
+	for _, tool := range recipe.Tools {
+		if !tool.MetBy(grades) {
+			return false, nil
+		}
+	}
 
 	return true, nil
 }
 
-// playerCraftMods はプレイヤーのクラフト倍率を返す。プレイヤーが無ければ基準値
-func playerCraftMods(world w.World) (craftCost, smithQuality consts.Percent) {
-	craftCost, smithQuality = consts.PercentBase, consts.PercentBase
-	player, err := query.GetPlayerEntity(world)
-	if err == nil {
-		craftCost = query.ProficiencyValue(world, player, rawschema.ProficiencyIdCraftCost)
-		smithQuality = query.ProficiencyValue(world, player, rawschema.ProficiencyIdSmithQuality)
-	}
-	return craftCost, smithQuality
+// craftMods は actor のクラフト倍率を返す
+func craftMods(world w.World, actor ecs.Entity) (craftCost, smithQuality consts.Percent) {
+	return query.ProficiencyValue(world, actor, rawschema.ProficiencyIdCraftCost),
+		query.ProficiencyValue(world, actor, rawschema.ProficiencyIdSmithQuality)
 }
 
 // craftConsumedAmount は CraftCost 倍率を掛けた実消費量。最低でも1は消費する
@@ -87,33 +88,29 @@ func craftConsumedAmount(craftCostPct consts.Percent, amount int) int {
 	return max(craftCostPct.ApplyInt(amount), 1)
 }
 
-// consumeMaterials はアイテムクラフトに必要な素材を消費する。
+// consumeMaterials は actor のバックパックからクラフトに必要な素材を消費する。
 // craftCostPctは素材消費量の倍率%で、100が基準。低いほど素材が節約できる。
-func consumeMaterials(world w.World, goal string, craftCostPct consts.Percent) error {
-	for _, recipeInput := range requiredMaterials(world, goal) {
+func consumeMaterials(world w.World, actor ecs.Entity, goal string, craftCostPct consts.Percent) error {
+	recipe, ok := recipeOf(world, goal)
+	if !ok {
+		return fmt.Errorf("%w: %s", errRecipeNotFound, goal)
+	}
+	for _, recipeInput := range recipe.Inputs {
 		consumed := craftConsumedAmount(craftCostPct, recipeInput.Amount)
-		err := lifecycle.ChangeStackCount(world, recipeInput.ID, -consumed)
-		if err != nil {
+		if err := lifecycle.ChangeStackCount(world, actor, recipeInput.ID, -consumed); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// requiredMaterials は指定したレシピに必要な素材一覧
-func requiredMaterials(world w.World, need string) []gc.RecipeInput {
-	rawMaster := world.Resources.RawMaster
-
-	spec, err := raw.NewRecipeSpec(rawMaster, need)
-	if err != nil {
-		return []gc.RecipeInput{}
+// recipeOf は name のレシピを返す。レシピが無ければ ok は偽
+func recipeOf(world w.World, name string) (*gc.Recipe, bool) {
+	spec, err := raw.NewRecipeSpec(world.Resources.RawMaster, name)
+	if err != nil || spec.Recipe == nil {
+		return nil, false
 	}
-
-	if spec.Recipe == nil {
-		return []gc.RecipeInput{}
-	}
-
-	return spec.Recipe.Inputs
+	return spec.Recipe, true
 }
 
 // randomize はアイテムにランダム値を設定する。

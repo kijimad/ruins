@@ -6146,8 +6146,26 @@ msgstr "装備できる"
 msgid "Deployable"
 msgstr "装着できる"
 
-msgid "Breaks objects efficiently"
-msgstr "物を効率よく壊せる"
+msgid "Usable as a tool"
+msgstr "道具になる"
+
+msgid "Tools"
+msgstr "道具"
+
+msgid "Prying"
+msgstr "こじ開け"
+
+msgid "Precision"
+msgstr "精密作業"
+
+msgid "Cutting"
+msgstr "切断"
+
+msgid "Chopping"
+msgstr "伐採"
+
+msgid "Mining"
+msgstr "掘削"
 
 msgid "Cleaver"
 msgstr "クリーバー"

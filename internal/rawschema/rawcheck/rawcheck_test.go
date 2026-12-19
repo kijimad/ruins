@@ -375,6 +375,23 @@ func TestValidate_床の模様の段に形を書くと位置で返す(t *testing
 	assert.Equal(t, []string{"props.0.spriteRender.shapeAbsent"}, ce.Paths())
 }
 
+func TestValidate_レシピは材料を1つ以上持つ(t *testing.T) {
+	t.Parallel()
+	var ce *rawcheck.Error
+	require.ErrorAs(t, rawcheck.Validate(makeRefRaws(func(r *rawschema.Raws) {
+		(*r.Recipes)[0].Inputs = []rawschema.RecipeInput{}
+	})), &ce)
+	assert.Equal(t, []string{"recipes.0.inputs"}, ce.Paths())
+}
+
+func TestValidate_道具の要るレシピと道具を出す置物は通る(t *testing.T) {
+	t.Parallel()
+	assert.NoError(t, rawcheck.Validate(makeRefRaws(func(r *rawschema.Raws) {
+		(*r.Recipes)[0].Tools = &[]rawschema.ToolRequirement{{Category: "mining", Grade: 1}}
+		(*r.Props)[0].Tool = &rawschema.Tool{Categories: []rawschema.ToolCategoryId{"mining"}, Grade: 1}
+	})))
+}
+
 func TestValidate_絵を切り替える置物はスイッチを持つ(t *testing.T) {
 	t.Parallel()
 	var ce *rawcheck.Error

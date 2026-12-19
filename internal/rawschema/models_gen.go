@@ -1575,7 +1575,7 @@ type Item struct {
 	// Throw 投げたときの値。書かない物は重さから導く
 	Throw *Throw `json:"throw,omitempty"`
 
-	// Tool 道具の性質。合う物を殴って壊すと速く多く得る
+	// Tool 道具の性質。合う物を殴って壊すと速く多く得て、手の届く範囲にあればクラフトの要求を満たす
 	Tool *Tool `json:"tool,omitempty"`
 
 	Value ItemValue `json:"value"`
@@ -2362,6 +2362,9 @@ type Prop struct {
 	// SwitchSpriteKeys 働いている間に、いつもの絵の代わりに描く絵。2つ以上並べるとコマ送りする。点け消しする置物だけが持つ
 	SwitchSpriteKeys *[]SpriteKey `json:"switchSpriteKeys,omitempty"`
 
+	// Tool 道具の性質。働いていて手の届く範囲にあればクラフトの要求を満たす
+	Tool *Tool `json:"tool,omitempty"`
+
 	WarpNextTrigger *WarpNextTriggerRaw `json:"warpNextTrigger,omitempty"`
 
 	WarpPrevTrigger *WarpPrevTriggerRaw `json:"warpPrevTrigger,omitempty"`
@@ -2540,9 +2543,13 @@ type ReadingEffort = int
 type Recipe struct {
 	Id EntityID `json:"id"`
 
+	// Inputs 材料は1つ以上。道具だけでは作れない
 	Inputs []RecipeInput `json:"inputs"`
 
 	Name EntityName `json:"name"`
+
+	// Tools 要る道具。手の届く範囲で働いている物の道具から満たす
+	Tools *[]ToolRequirement `json:"tools,omitempty"`
 }
 
 // RecipeInput レシピ素材
@@ -3386,14 +3393,23 @@ type Tool struct {
 type ToolCategory struct {
 	Id ToolCategoryId `json:"id"`
 
+	Name EntityName `json:"name"`
+
 	Skill *SkillId `json:"skill,omitempty"`
 }
 
 // ToolCategoryId 道具の分類の id
 type ToolCategoryId = TableId
 
-// ToolGrade 道具のグレード。高いほど速く壊し多く得る
+// ToolGrade 道具のグレード。高いほど速く壊し多く得て、段を要するクラフトを満たす
 type ToolGrade = int
+
+// ToolRequirement クラフトに要る道具1つ。手の届く道具のうち category を持つ物の段が grade 以上なら満たす
+type ToolRequirement struct {
+	Category ToolCategoryId `json:"category"`
+
+	Grade ToolGrade `json:"grade"`
+}
 
 // TrailStep 上端から下端への小道と、部屋どうしの小道を引く段
 type TrailStep struct {

@@ -162,9 +162,10 @@ type Weight struct {
 	consts.Milligram
 }
 
-// Recipe はクラフトに必要な素材
+// Recipe はクラフトに必要な素材と道具
 type Recipe struct {
 	Inputs []RecipeInput
+	Tools  []ToolRequirement
 }
 
 // Ammo は弾薬アイテムの性能を定義する
