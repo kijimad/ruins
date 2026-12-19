@@ -2,6 +2,7 @@ package resources
 
 import (
 	"image"
+	"image/color"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -241,4 +242,43 @@ func TestSpriteStoreSized_縦長の矩形は縦を基準に縮める(t *testing.
 	require.NotNil(t, img)
 	assert.Equal(t, 20, img.Bounds().Dy())
 	assert.Equal(t, 10, img.Bounds().Dx())
+}
+
+func TestSilhouetteOf_透明でない画素を不透明な白にする(t *testing.T) {
+	t.Parallel()
+	src := image.NewNRGBA(image.Rect(4, 2, 7, 3))
+	src.SetNRGBA(4, 2, color.NRGBA{R: 200, G: 10, B: 30, A: 255})
+	src.SetNRGBA(6, 2, color.NRGBA{R: 1, G: 2, B: 3, A: 10})
+
+	got := silhouetteOf(src)
+	assert.Equal(t, image.Rect(0, 0, 3, 1), got.Bounds())
+	assert.Equal(t, []uint8{255, 255, 255, 255, 0, 0, 0, 0, 255, 255, 255, 255}, got.Pix)
+}
+
+func TestSilhouetteOf_NRGBAでない画像も同じ形にする(t *testing.T) {
+	t.Parallel()
+	src := image.NewRGBA(image.Rect(4, 2, 7, 3))
+	src.SetRGBA(5, 2, color.RGBA{R: 10, G: 20, B: 30, A: 255})
+
+	got := silhouetteOf(src)
+	assert.Equal(t, []uint8{0, 0, 0, 0, 255, 255, 255, 255, 0, 0, 0, 0}, got.Pix)
+}
+
+func TestSpriteStoreSilhouette_同じシートは作り直さずシートを差し替えると作り直す(t *testing.T) {
+	t.Parallel()
+	sheets := map[string]components.SpriteSheet{"field": {Name: "field", Texture: components.Texture{Source: image.NewNRGBA(image.Rect(0, 0, 2, 2))}}}
+	s := NewSpriteStore()
+	s.SetSheets(sheets)
+	first := s.Silhouette("field")
+	again := s.Silhouette("field")
+	s.SetSheets(sheets)
+	rebuilt := s.Silhouette("field")
+	assert.Equal(t, [2]bool{true, false}, [2]bool{first == again, first == rebuilt})
+}
+
+func TestSpriteStoreSilhouette_CPU側の画像が無いシートはnil(t *testing.T) {
+	t.Parallel()
+	s := NewSpriteStore()
+	s.SetSheets(map[string]components.SpriteSheet{"field": {Name: "field"}})
+	assert.Equal(t, []*ebiten.Image{nil, nil}, []*ebiten.Image{s.Silhouette("field"), s.Silhouette("none")})
 }

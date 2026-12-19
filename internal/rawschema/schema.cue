@@ -1106,7 +1106,6 @@ import (
 	description!:     #EntityDescription
 	spriteSheetName!: #SpriteSheetName
 	spriteKey!:       #SpriteKey
-	animKeys?:        [...#SpriteKey]
 	value!:           #ItemValue
 
 	// アイテム重量
@@ -1400,7 +1399,6 @@ import (
 	abilities!:       #Abilities
 	spriteSheetName!: #SpriteSheetName
 	spriteKey!:       #SpriteKey
-	animKeys?:        [...#SpriteKey]
 	lightSource?:     #LightSource
 	factionType?:     #FactionMemberType
 	combatPolicy?:    #CombatPolicyType

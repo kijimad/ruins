@@ -277,7 +277,6 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	entitySpec.SpriteRender = &gc.SpriteRender{
 		SpriteSheetName: spriteSheetName,
 		SpriteKey:       spriteKey,
-		AnimKeys:        PtrSlice(item.AnimKeys),
 		Depth:           rawschema.SpriteDepthItem,
 	}
 
@@ -516,7 +515,6 @@ func NewMemberSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	entitySpec.SpriteRender = &gc.SpriteRender{
 		SpriteSheetName: member.SpriteSheetName,
 		SpriteKey:       member.SpriteKey,
-		AnimKeys:        PtrSlice(member.AnimKeys),
 		Depth:           rawschema.SpriteDepthPlayer,
 	}
 	entitySpec.Abilities = &gc.Abilities{
