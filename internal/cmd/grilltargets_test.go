@@ -118,6 +118,20 @@ func TestX(t T) {
 			want: grillTargetSet{whole: []string{"./internal/p"}},
 		},
 		{
+			name: "importの別名の付け替えはパッケージ全体を実行する",
+			files: []grillFile{{
+				path: "internal/p/a_test.go",
+				base: []byte("package p\n\nimport (\n\ta \"x\"\n\tb \"y\"\n)\n\nfunc TestA(t *testing.T) { a.F(); b.F() }\n"),
+				head: []byte("package p\n\nimport (\n\ta \"y\"\n\tb \"x\"\n)\n\nfunc TestA(t *testing.T) { a.F(); b.F() }\n"),
+			}},
+			want: grillTargetSet{whole: []string{"./internal/p"}},
+		},
+		{
+			name:  "Exampleの出力のコメントの変更はその名前を選ぶ",
+			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(head + "func ExampleA() {\n\tprintln(1)\n\t// Output: 1\n}\n"), head: []byte(head + "func ExampleA() {\n\tprintln(1)\n\t// Output: 2\n}\n")}},
+			want:  grillTargetSet{run: `^(ExampleA)$`, named: []string{"./internal/p"}},
+		},
+		{
 			name:  "go:embedの変更はパッケージ全体を実行する",
 			files: []grillFile{{path: "internal/p/a_test.go", base: []byte(head + "//go:embed a.txt\nvar data string\n"), head: []byte(head + "//go:embed b.txt\nvar data string\n")}},
 			want:  grillTargetSet{whole: []string{"./internal/p"}},

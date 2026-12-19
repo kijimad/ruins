@@ -206,7 +206,7 @@ type testFileDecls struct {
 	rest    []string
 }
 
-// importsReplaced は import のパスを消しつつ別のパスを足したかを返す。
+// importsReplaced は import を消しつつ別の import を足したかを返す。別名の付け替えも差し替えとみなす。
 // 足しただけ、消しただけなら、それを使うテストの変更として現れる。
 // 同じ名前で別のパッケージへ差し替えると、テストの字面が同じでも意味が変わる。
 func importsReplaced(base, head []string) bool {
@@ -238,8 +238,12 @@ func parseTestFile(name string, src []byte) (testFileDecls, error) {
 		}
 	}
 	for _, imp := range f.Imports {
-		d.imports = append(d.imports, imp.Path.Value)
-		if imp.Name != nil && (imp.Name.Name == "_" || imp.Name.Name == ".") {
+		if imp.Name == nil {
+			d.imports = append(d.imports, imp.Path.Value)
+			continue
+		}
+		d.imports = append(d.imports, imp.Name.Name+" "+imp.Path.Value)
+		if imp.Name.Name == "_" || imp.Name.Name == "." {
 			d.rest = append(d.rest, imp.Name.Name+" "+imp.Path.Value)
 		}
 	}
@@ -262,7 +266,12 @@ func parseTestFile(name string, src []byte) (testFileDecls, error) {
 			}
 			buf.WriteString(directives(decl.Doc))
 			decl.Doc = nil
-			if err := printer.Fprint(&buf, fset, decl); err != nil {
+			// 宣言だけを出すと本文のコメントが落ちる。Example は本文の // Output: が期待値なので残す
+			var node any = decl
+			if decl.Recv == nil && hasTestPrefix(decl.Name.Name, "Example") {
+				node = &printer.CommentedNode{Node: decl, Comments: f.Comments}
+			}
+			if err := printer.Fprint(&buf, fset, node); err != nil {
 				return d, err
 			}
 			if decl.Recv == nil && isTestFuncName(decl.Name.Name) {
