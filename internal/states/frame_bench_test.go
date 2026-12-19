@@ -40,6 +40,7 @@ var benchDungeons = []struct {
 // 注意：steady-state（入力待ち）では TurnSystem は Player フェーズで待機し AI フェーズは走らない。
 // つまり Update 計測は「通常プレイの Update（AIスパイクを含まない）」を表し、Draw との比が
 // 通常プレイで描画が占める割合を示す。AIスパイク自体は BenchmarkProcessAll で別途計測している。
+// Draw は塗り終えるまでを測る。CI の llvmpipe では塗りも CPU が担うので、GPU のある実機より描画の割合が大きく出る。
 // custom metric "gridEnts" は GridElement を持つエンティティ数（≒タイル数）で、Draw のスケール要因。
 func BenchmarkDungeonFrame(b *testing.B) {
 	for i := range benchDungeons {
