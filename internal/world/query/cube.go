@@ -279,7 +279,8 @@ var (
 )
 
 // CanOpenCubeMenu は coord に立つ者が cube のメニューを開けるかを返す。開けなければ理由を返す。
-// 開けるのは停めたキューブの車体のマスに立つときだけ。運転している間に設備を動かすと、運転する者が操縦盤から外れる
+// 開けるのは停めたキューブの車体のマスに立つときだけ。このキューブを運転している間に設備を動かすと、運転する者が操縦盤から外れる。
+// ほかのキューブを運転している間も開ける。車体どうしは離して置くので、運転する者が停めた車体のマスに立つことは無い
 func CanOpenCubeMenu(world w.World, cube ecs.Entity, coord plane.Coord[consts.Tile]) error {
 	if !world.Components.Deployed.Has(cube) {
 		return ErrCubeDriving

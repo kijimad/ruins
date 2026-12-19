@@ -379,8 +379,18 @@ func TestCanOpenCubeMenu_CanStartDriving_弾く理由を返す(t *testing.T) {
 			require.NoError(t, err)
 			tt.setup(t, world, cube)
 
-			assert.Equal(t, []error{tt.wantMenu, tt.wantDrive},
-				[]error{query.CanOpenCubeMenu(world, cube, tt.coord), query.CanStartDriving(world, cube, tt.coord)})
+			for _, c := range []struct {
+				got, want error
+			}{
+				{query.CanOpenCubeMenu(world, cube, tt.coord), tt.wantMenu},
+				{query.CanStartDriving(world, cube, tt.coord), tt.wantDrive},
+			} {
+				if c.want == nil {
+					require.NoError(t, c.got)
+				} else {
+					require.ErrorIs(t, c.got, c.want)
+				}
+			}
 		})
 	}
 }
