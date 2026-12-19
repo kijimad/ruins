@@ -338,7 +338,7 @@ func (sys *RenderSpriteSystem) collectObjects(world w.World, draws []spriteDraw,
 			if onBody {
 				d.geo.Concat(xf.geoM())
 			}
-			draws = append(draws, d)
+			draws = appendMoving(world, draws, e, d)
 		}
 	}
 	return draws

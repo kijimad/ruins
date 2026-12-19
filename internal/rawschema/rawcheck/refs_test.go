@@ -23,6 +23,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 		CrashSites:     &[]rawschema.CrashSite{{Id: "house", Weight: 1, Road: new(rawschema.EntityID("lane"))}},
 		Zones:          &[]rawschema.Zone{{Id: "residential"}, {Id: "downtown"}},
 		FoliageEffects: &[]rawschema.Foliage{{Id: "grass", TempModifier: -1}},
+		IdleMotions:    &[]rawschema.IdleMotion{{Id: "breathe", Period: 150, Wave: rawschema.IdleWaveSmooth}},
 		Materials:      &[]rawschema.Material{{Id: "metal", Name: "Metal", Disassembly: &rawschema.MaterialDisassembly{Item: "iron", PerWeight: "1 kg"}}},
 		Recipes:        &[]rawschema.Recipe{{Id: "iron", Name: "Iron", Inputs: []rawschema.RecipeInput{{Id: "iron", Amount: 1}}}},
 		Items: &[]rawschema.Item{{
@@ -35,6 +36,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 		}},
 		Members: &[]rawschema.Member{{
 			Id: "slime", Name: "Slime", SpriteSheetName: "field", SpriteKey: "slime",
+			IdleMotion:     new(rawschema.IdleMotionId("breathe")),
 			CommandTableId: new("fists"),
 			DropTableId:    new("remains"),
 			RemainsId:      new("splinters"),
@@ -175,6 +177,7 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		}, "districts.0.layers.0.scatter_ref"},
 		{"アイテムの材質", func(r *rawschema.Raws) { (*r.Items)[0].Material = new("none") }, "itemMaterials_ref.iron"},
 		{"タイルの植生", func(r *rawschema.Raws) { (*r.Tiles)[1].Foliage = new("none") }, "tiles.1.foliage_ref"},
+		{"メンバーの待機の揺れ方", func(r *rawschema.Raws) { (*r.Members)[0].IdleMotion = new(rawschema.IdleMotionId("none")) }, "members.0.idleMotion_ref"},
 		{"分解の道具の分類", func(r *rawschema.Raws) { (*r.Props)[0].Disassembly.ToolCategory = new("none") }, "props.0.disassembly.toolCategory_ref"},
 		{"弾の口径", func(r *rawschema.Raws) {
 			(*r.Items)[0].Ammo = &rawschema.Ammo{AmmoTag: "none", DamageBonus: 1, AccuracyBonus: 1}
@@ -288,6 +291,7 @@ func TestValidate_idが重複すると重複のidの位置で返す(t *testing.T
 		{"地区", func(r *rawschema.Raws) { *r.Zones = append(*r.Zones, (*r.Zones)[0]) }, "zoneIds_unique.residential"},
 		{"材質", func(r *rawschema.Raws) { *r.Materials = append(*r.Materials, (*r.Materials)[0]) }, "materialIds_unique.metal"},
 		{"植生", func(r *rawschema.Raws) { *r.FoliageEffects = append(*r.FoliageEffects, (*r.FoliageEffects)[0]) }, "foliageEffectIds_unique.grass"},
+		{"待機の揺れ方", func(r *rawschema.Raws) { *r.IdleMotions = append(*r.IdleMotions, (*r.IdleMotions)[0]) }, "idleMotionIds_unique.breathe"},
 		{"道具の分類", func(r *rawschema.Raws) { *r.ToolCategories = append(*r.ToolCategories, (*r.ToolCategories)[0]) }, "toolCategoryIds_unique.mining"},
 		{"弾の口径", func(r *rawschema.Raws) { *r.AmmoKinds = append(*r.AmmoKinds, (*r.AmmoKinds)[0]) }, `ammoKindIds_unique."9mm"`},
 		{"集落", func(r *rawschema.Raws) { *r.Settlements = append(*r.Settlements, (*r.Settlements)[0]) }, "settlementIds_unique.dwelling"},

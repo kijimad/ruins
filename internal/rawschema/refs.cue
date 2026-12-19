@@ -31,6 +31,7 @@ mapGlyphs?:        _
 scatterZones?:     _
 materials?:        _
 foliageEffects?:   _
+idleMotions?:      _
 skills?:           _
 skillCategories?:  _
 dialogues?:        _
@@ -64,6 +65,7 @@ _mapGlyphIDs:     {for x in mapGlyphs {(x.id): true}}
 _scatterZoneIDs:  {for x in scatterZones {(x.id): true}}
 _materialIDs:     {for x in materials {(x.id): true}}
 _foliageIDs:      {for x in foliageEffects {(x.id): true}}
+_idleMotionIDs:   {for x in idleMotions {(x.id): true}}
 _memberIDs:       {for x in members {(x.id): true}}
 _commandTableIDs: {for x in commandTables {(x.id): true}}
 _dropTableIDs:    {for x in dropTables {(x.id): true}}

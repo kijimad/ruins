@@ -6165,6 +6165,18 @@
   severity = "medium"
   wakesSleeper = true
 
+[[idleMotions]]
+  id = "breathe"
+  period = 150
+  swell = 1
+  wave = "smooth"
+
+[[idleMotions]]
+  id = "vibrate"
+  period = 6
+  shiftY = 1
+  wave = "step"
+
 [[itemCollections]]
   id = "materials"
   name = "素材類"
@@ -21107,9 +21119,9 @@
   name = "Liquid"
 
 [[members]]
-  animKeys = ["player_0", "player_1"]
   combatPolicy = "ignore"
   id = "ash"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Ash"
   player = true
@@ -21140,11 +21152,11 @@
     name = "splint"
 
 [[members]]
-  animKeys = ["dream_fly"]
   combatPolicy = "attack"
   commandTableId = "bat"
   dropTableId = "bat"
   id = "bat"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Bat"
   remainsId = "red_blood_stain"
@@ -21159,11 +21171,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["gorilla"]
   combatPolicy = "attack"
   commandTableId = "gorilla"
   dropTableId = "gorilla"
   id = "gorilla"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Gorilla"
   remainsId = "red_blood_stain"
@@ -21178,11 +21190,11 @@
     vitality = 4
 
 [[members]]
-  animKeys = ["cherokee"]
   combatPolicy = "attack"
   commandTableId = "jeep"
   dropTableId = "jeep"
   id = "jeep"
+  idleMotion = "vibrate"
   movementPattern = "random"
   name = "Jeep"
   remainsId = "oil_stain"
@@ -21200,11 +21212,11 @@
     radius = 4
 
 [[members]]
-  animKeys = ["slime_0", "slime_1"]
   combatPolicy = "attack"
   commandTableId = "slime"
   dropTableId = "slime"
   id = "slime"
+  idleMotion = "breathe"
   movementPattern = "swarm"
   name = "Slime"
   remainsId = "slime_puddle"
@@ -21219,11 +21231,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["penguin"]
   combatPolicy = "evade"
   commandTableId = "rat"
   dropTableId = "rat"
   id = "rat"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Rat"
   remainsId = "red_blood_stain"
@@ -21238,11 +21250,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["pink_ball"]
   combatPolicy = "attack"
   commandTableId = "pink_slime"
   dropTableId = "pink_slime"
   id = "pink_slime"
+  idleMotion = "breathe"
   movementPattern = "swarm"
   name = "Pink Slime"
   remainsId = "slime_puddle"
@@ -21257,11 +21269,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["penguin"]
   combatPolicy = "attack"
   commandTableId = "penguin"
   dropTableId = "penguin"
   id = "penguin"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Penguin"
   remainsId = "red_blood_stain"
@@ -21276,11 +21288,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["threehead_dragon"]
   combatPolicy = "attack"
   commandTableId = "three_headed_dragon"
   dropTableId = "three_headed_dragon"
   id = "three_headed_dragon"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Three Headed Dragon"
   remainsId = "red_blood_stain"
@@ -21295,11 +21307,11 @@
     vitality = 6
 
 [[members]]
-  animKeys = ["golden_slime"]
   combatPolicy = "attack"
   commandTableId = "glow_bug"
   dropTableId = "glow_bug"
   id = "glow_bug"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Glow Bug"
   remainsId = "green_blood_stain"
@@ -21314,10 +21326,10 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["slime_0", "slime_1"]
   combatPolicy = "attack"
   commandTableId = "frozen_hunter"
   id = "frozen_hunter"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Frozen Hunter"
   remainsId = "red_blood_stain"
@@ -21332,11 +21344,11 @@
     vitality = 40
 
 [[members]]
-  animKeys = ["chemical_tank"]
   combatPolicy = "attack"
   commandTableId = "chemical_tank"
   dropTableId = "chemical_tank"
   id = "chemical_tank"
+  idleMotion = "vibrate"
   movementPattern = "random"
   name = "Chemical Tank"
   remainsId = "oil_stain"
@@ -21354,10 +21366,10 @@
     radius = 4
 
 [[members]]
-  animKeys = ["merchant_0", "merchant_1"]
   combatPolicy = "ignore"
   factionType = "FactionNeutral"
   id = "merchant"
+  idleMotion = "breathe"
   movementPattern = "wander"
   name = "Merchant"
   remainsId = "red_blood_stain"
@@ -21409,11 +21421,11 @@
     name = "army_shooting_manual"
 
 [[members]]
-  animKeys = ["dream_fly"]
   combatPolicy = "attack"
   commandTableId = "dream_moth"
   dropTableId = "dream_moth"
   id = "dream_moth"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Dream Moth"
   remainsId = "green_blood_stain"
@@ -21428,11 +21440,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dream_whale"]
   combatPolicy = "attack"
   commandTableId = "dream_whale"
   dropTableId = "dream_whale"
   id = "dream_whale"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Dream Whale"
   remainsId = "blue_blood_stain"
@@ -21447,11 +21459,11 @@
     vitality = 5
 
 [[members]]
-  animKeys = ["dream_fly"]
   combatPolicy = "attack"
   commandTableId = "giant_bee"
   dropTableId = "giant_bee"
   id = "giant_bee"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Giant Bee"
   remainsId = "green_blood_stain"
@@ -21466,11 +21478,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["shadow_priest"]
   combatPolicy = "attack"
   commandTableId = "shadow_priest"
   dropTableId = "shadow_priest"
   id = "shadow_priest"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Shadow Priest"
   remainsId = "red_blood_stain"
@@ -21485,11 +21497,11 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["slime_0", "slime_1"]
   combatPolicy = "attack"
   commandTableId = "shadow_rat"
   dropTableId = "shadow_rat"
   id = "shadow_rat"
+  idleMotion = "breathe"
   movementPattern = "wallHug"
   name = "Shadow Rat"
   remainsId = "red_blood_stain"
@@ -21504,11 +21516,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["old_tank"]
   combatPolicy = "attack"
   commandTableId = "old_tank"
   dropTableId = "old_tank"
   id = "old_tank"
+  idleMotion = "vibrate"
   movementPattern = "random"
   name = "Old Tank"
   remainsId = "oil_stain"
@@ -21526,11 +21538,11 @@
     radius = 3
 
 [[members]]
-  animKeys = ["dark_doctor_0", "dark_doctor_1"]
   combatPolicy = "attack"
   commandTableId = "dark_doctor"
   dropTableId = "dark_doctor"
   id = "dark_doctor"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Dark Doctor"
   remainsId = "red_blood_stain"
@@ -21545,11 +21557,11 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["skeleton"]
   combatPolicy = "attack"
   commandTableId = "decayed_soldier"
   dropTableId = "decayed_soldier"
   id = "decayed_soldier"
+  idleMotion = "breathe"
   movementPattern = "patrol"
   name = "Decayed Soldier"
   remainsId = "red_blood_stain"
@@ -21564,11 +21576,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["tree_monster"]
   combatPolicy = "attack"
   commandTableId = "tree_spirit"
   dropTableId = "tree_spirit"
   id = "tree_spirit"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Tree Spirit"
   remainsId = "wood_splinters"
@@ -21583,11 +21595,11 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["tree_monster"]
   combatPolicy = "attack"
   commandTableId = "poison_mushroom"
   dropTableId = "poison_mushroom"
   id = "poison_mushroom"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Poison Mushroom"
   remainsId = "slime_puddle"
@@ -21602,11 +21614,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["dark_clab"]
   combatPolicy = "attack"
   commandTableId = "poison_frog"
   dropTableId = "poison_frog"
   id = "poison_frog"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Poison Frog"
   remainsId = "green_blood_stain"
@@ -21621,11 +21633,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["black_spider"]
   combatPolicy = "attack"
   commandTableId = "poison_spider"
   dropTableId = "poison_spider"
   id = "poison_spider"
+  idleMotion = "breathe"
   movementPattern = "wallHug"
   name = "Poison Spider"
   remainsId = "blue_blood_stain"
@@ -21640,11 +21652,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["crystal_ghost"]
   combatPolicy = "attack"
   commandTableId = "crystal_wraith"
   dropTableId = "crystal_wraith"
   id = "crystal_wraith"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Crystal Wraith"
   remainsId = "ectoplasm"
@@ -21659,11 +21671,11 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["ice_dog"]
   combatPolicy = "attack"
   commandTableId = "ice_dog"
   dropTableId = "ice_dog"
   id = "ice_dog"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Ice Dog"
   remainsId = "blue_blood_stain"
@@ -21678,11 +21690,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["ice_tank"]
   combatPolicy = "attack"
   commandTableId = "frozen_tank"
   dropTableId = "frozen_tank"
   id = "frozen_tank"
+  idleMotion = "vibrate"
   movementPattern = "random"
   name = "Frozen Tank"
   remainsId = "oil_stain"
@@ -21700,11 +21712,11 @@
     radius = 4
 
 [[members]]
-  animKeys = ["red_ball_0"]
   combatPolicy = "attack"
   commandTableId = "floating_eye"
   dropTableId = "floating_eye"
   id = "floating_eye"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Floating Eye"
   remainsId = "blue_blood_stain"
@@ -21719,11 +21731,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["red_ball_0", "red_ball_1"]
   combatPolicy = "attack"
   commandTableId = "fireball"
   dropTableId = "fireball"
   id = "fireball"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Fireball"
   remainsId = "scorch_mark"
@@ -21741,11 +21753,11 @@
     radius = 6
 
 [[members]]
-  animKeys = ["fire_cat"]
   combatPolicy = "attack"
   commandTableId = "fire_cat"
   dropTableId = "fire_cat"
   id = "fire_cat"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Fire Cat"
   remainsId = "red_blood_stain"
@@ -21760,11 +21772,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["magic_ring"]
   combatPolicy = "attack"
   commandTableId = "ash_idol"
   dropTableId = "ash_idol"
   id = "ash_idol"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Ash Idol"
   remainsId = "scorch_mark"
@@ -21779,11 +21791,11 @@
     vitality = 7
 
 [[members]]
-  animKeys = ["gray_tank"]
   combatPolicy = "attack"
   commandTableId = "gray_tank"
   dropTableId = "gray_tank"
   id = "gray_tank"
+  idleMotion = "vibrate"
   movementPattern = "random"
   name = "Gray Tank"
   remainsId = "oil_stain"
@@ -21801,11 +21813,11 @@
     radius = 4
 
 [[members]]
-  animKeys = ["golden_slime"]
   combatPolicy = "attack"
   commandTableId = "ash_bug"
   dropTableId = "ash_bug"
   id = "ash_bug"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Ash Bug"
   remainsId = "green_blood_stain"
@@ -21820,11 +21832,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["desert_tank"]
   combatPolicy = "attack"
   commandTableId = "desert_tank"
   dropTableId = "desert_tank"
   id = "desert_tank"
+  idleMotion = "vibrate"
   movementPattern = "random"
   name = "Desert Tank"
   remainsId = "oil_stain"
@@ -21842,11 +21854,11 @@
     radius = 4
 
 [[members]]
-  animKeys = ["dragon_head"]
   combatPolicy = "attack"
   commandTableId = "dragon_head"
   dropTableId = "dragon_head"
   id = "dragon_head"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Dragon Head"
   remainsId = "red_blood_stain"
@@ -21861,11 +21873,11 @@
     vitality = 5
 
 [[members]]
-  animKeys = ["violet_ball"]
   combatPolicy = "attack"
   commandTableId = "purple_floater"
   dropTableId = "purple_floater"
   id = "purple_floater"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Purple Floater"
   remainsId = "blue_blood_stain"
@@ -21880,11 +21892,11 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["green_eater"]
   combatPolicy = "attack"
   commandTableId = "green_devourer"
   dropTableId = "green_devourer"
   id = "green_devourer"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Green Devourer"
   remainsId = "green_blood_stain"
@@ -21899,11 +21911,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["green_dinosaurs"]
   combatPolicy = "attack"
   commandTableId = "green_dragon"
   dropTableId = "green_dragon"
   id = "green_dragon"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Green Dragon"
   remainsId = "red_blood_stain"
@@ -21918,10 +21930,10 @@
     vitality = 5
 
 [[members]]
-  animKeys = ["old_soldier_0", "old_soldier_1"]
   combatPolicy = "ignore"
   factionType = "FactionNeutral"
   id = "old_soldier"
+  idleMotion = "breathe"
   movementPattern = "wander"
   name = "Old Soldier"
   remainsId = "red_blood_stain"
@@ -21938,11 +21950,11 @@
     messageKey = "old_soldier_greeting"
 
 [[members]]
-  animKeys = ["dark_clab"]
   combatPolicy = "ignore"
   commandTableId = "moss_turtle"
   dropTableId = "moss_turtle"
   id = "moss_turtle"
+  idleMotion = "breathe"
   movementPattern = "wander"
   name = "Moss Turtle"
   remainsId = "red_blood_stain"
@@ -21957,11 +21969,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["rainbow_dragon"]
   combatPolicy = "attack"
   commandTableId = "rainbow_dragon"
   dropTableId = "rainbow_dragon"
   id = "rainbow_dragon"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Rainbow Dragon"
   remainsId = "red_blood_stain"
@@ -21976,11 +21988,11 @@
     vitality = 5
 
 [[members]]
-  animKeys = ["butterfly"]
   combatPolicy = "attack"
   commandTableId = "butterfly"
   dropTableId = "butterfly"
   id = "butterfly"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Butterfly"
   remainsId = "green_blood_stain"
@@ -21995,11 +22007,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["red_tank"]
   combatPolicy = "attack"
   commandTableId = "red_tank"
   dropTableId = "red_tank"
   id = "red_tank"
+  idleMotion = "vibrate"
   movementPattern = "random"
   name = "Red Tank"
   remainsId = "oil_stain"
@@ -22017,11 +22029,11 @@
     radius = 4
 
 [[members]]
-  animKeys = ["redline_man"]
   combatPolicy = "attack"
   commandTableId = "red_line_man"
   dropTableId = "red_line_man"
   id = "red_line_man"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Red Line Man"
   remainsId = "red_blood_stain"
@@ -22036,11 +22048,11 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["light_tank_0", "light_tank_1"]
   combatPolicy = "attack"
   commandTableId = "light_tank"
   dropTableId = "light_tank"
   id = "light_tank"
+  idleMotion = "vibrate"
   movementPattern = "random"
   name = "Light Tank"
   remainsId = "oil_stain"
@@ -22058,11 +22070,11 @@
     radius = 4
 
 [[members]]
-  animKeys = ["canon_tank"]
   combatPolicy = "attack"
   commandTableId = "heavy_artillery_tank"
   dropTableId = "heavy_artillery_tank"
   id = "heavy_artillery_tank"
+  idleMotion = "vibrate"
   movementPattern = "random"
   name = "Heavy Artillery Tank"
   remainsId = "oil_stain"
@@ -22080,11 +22092,11 @@
     radius = 5
 
 [[members]]
-  animKeys = ["ice_dog"]
   combatPolicy = "attack"
   commandTableId = "stray_dog"
   dropTableId = "stray_dog"
   id = "stray_dog"
+  idleMotion = "breathe"
   movementPattern = "territorial"
   name = "Stray Dog"
   remainsId = "red_blood_stain"
@@ -22099,11 +22111,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["golden_slime"]
   combatPolicy = "attack"
   commandTableId = "gold_slime"
   dropTableId = "gold_slime"
   id = "gold_slime"
+  idleMotion = "breathe"
   movementPattern = "swarm"
   name = "Gold Slime"
   remainsId = "slime_puddle"
@@ -22118,11 +22130,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["canon_tank"]
   combatPolicy = "attack"
   commandTableId = "iron_sentinel"
   dropTableId = "iron_sentinel"
   id = "iron_sentinel"
+  idleMotion = "vibrate"
   movementPattern = "stationary"
   name = "Iron Sentinel"
   remainsId = "oil_stain"
@@ -22137,11 +22149,11 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["black_zombie"]
   combatPolicy = "attack"
   commandTableId = "rusted_doll"
   dropTableId = "rusted_doll"
   id = "rusted_doll"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Rusted Doll"
   remainsId = "oil_stain"
@@ -22156,11 +22168,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["armor_ghost"]
   combatPolicy = "attack"
   commandTableId = "armor_ghost"
   dropTableId = "armor_ghost"
   id = "armor_ghost"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Armor Ghost"
   remainsId = "ectoplasm"
@@ -22175,11 +22187,11 @@
     vitality = 4
 
 [[members]]
-  animKeys = ["dark_clab"]
   combatPolicy = "attack"
   commandTableId = "dark_crab"
   dropTableId = "dark_crab"
   id = "dark_crab"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Dark Crab"
   remainsId = "blue_blood_stain"
@@ -22194,11 +22206,11 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["guard_soldier"]
   combatPolicy = "attack"
   commandTableId = "guard_soldier"
   dropTableId = "guard_soldier"
   id = "guard_soldier"
+  idleMotion = "breathe"
   movementPattern = "stationary"
   name = "Guard Soldier"
   remainsId = "red_blood_stain"
@@ -22213,11 +22225,11 @@
     vitality = 4
 
 [[members]]
-  animKeys = ["tesla_coil_ball"]
   combatPolicy = "attack"
   commandTableId = "shock_orb"
   dropTableId = "shock_orb"
   id = "shock_orb"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Shock Orb"
   remainsId = "scorch_mark"
@@ -22232,11 +22244,11 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["blue_human"]
   combatPolicy = "attack"
   commandTableId = "blue_figure"
   dropTableId = "blue_figure"
   id = "blue_figure"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Blue Figure"
   remainsId = "blue_blood_stain"
@@ -22251,11 +22263,11 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["blue_beast"]
   combatPolicy = "attack"
   commandTableId = "blue_beast"
   dropTableId = "blue_beast"
   id = "blue_beast"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Blue Beast"
   remainsId = "blue_blood_stain"
@@ -22270,11 +22282,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["skeleton"]
   combatPolicy = "attack"
   commandTableId = "skeleton_soldier"
   dropTableId = "skeleton_soldier"
   id = "skeleton_soldier"
+  idleMotion = "breathe"
   movementPattern = "patrol"
   name = "Skeleton Soldier"
   remainsId = "ectoplasm"
@@ -22289,11 +22301,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["black_zombie"]
   combatPolicy = "attack"
   commandTableId = "black_corpse"
   dropTableId = "black_corpse"
   id = "black_corpse"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Black Corpse"
   remainsId = "red_blood_stain"
@@ -22308,11 +22320,11 @@
     vitality = 4
 
 [[members]]
-  animKeys = ["skeleton"]
   combatPolicy = "attack"
   commandTableId = "veteran_husk"
   dropTableId = "skeleton_soldier"
   id = "veteran_husk"
+  idleMotion = "breathe"
   movementPattern = "patrol"
   name = "Veteran Husk"
   remainsId = "red_blood_stain"
@@ -22327,11 +22339,11 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["blue_beast"]
   combatPolicy = "attack"
   commandTableId = "ash_wolf"
   dropTableId = "stray_dog"
   id = "ash_wolf"
+  idleMotion = "breathe"
   movementPattern = "territorial"
   name = "Ash Wolf"
   remainsId = "red_blood_stain"
@@ -22346,11 +22358,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["ice_dog"]
   combatPolicy = "attack"
   commandTableId = "bat"
   dropTableId = "bat"
   id = "razor_hound"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Razor Hound"
   remainsId = "red_blood_stain"
@@ -22365,11 +22377,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["old_tank"]
   combatPolicy = "attack"
   commandTableId = "iron_sentinel"
   dropTableId = "iron_sentinel"
   id = "rust_golem"
+  idleMotion = "vibrate"
   movementPattern = "stationary"
   name = "Rust Golem"
   remainsId = "metal_fragments"
@@ -22384,11 +22396,11 @@
     vitality = 5
 
 [[members]]
-  animKeys = ["butterfly"]
   combatPolicy = "attack"
   commandTableId = "fire_cat"
   dropTableId = "fire_cat"
   id = "ember_moth"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Ember Moth"
   remainsId = "scorch_mark"
@@ -22403,11 +22415,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["spark_wisp"]
   combatPolicy = "attack"
   commandTableId = "ct_spark_wisp"
   dropTableId = "bat"
   id = "spark_wisp"
+  idleMotion = "breathe"
   movementPattern = "wander"
   name = "Spark Wisp"
   remainsId = "scorch_mark"
@@ -22422,11 +22434,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["frost_lurker"]
   combatPolicy = "attack"
   commandTableId = "ct_frost_lurker"
   dropTableId = "slime"
   id = "frost_lurker"
+  idleMotion = "breathe"
   movementPattern = "patrol"
   name = "Frost Lurker"
   remainsId = "blue_blood_stain"
@@ -22441,11 +22453,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["venom_crawler"]
   combatPolicy = "attack"
   commandTableId = "ct_venom_crawler"
   dropTableId = "slime"
   id = "venom_crawler"
+  idleMotion = "breathe"
   movementPattern = "wander"
   name = "Venom Crawler"
   remainsId = "green_blood_stain"
@@ -22460,11 +22472,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["bleeding_hound"]
   combatPolicy = "attack"
   commandTableId = "ct_bleeding_hound"
   dropTableId = "rat"
   id = "bleeding_hound"
+  idleMotion = "breathe"
   movementPattern = "patrol"
   name = "Bleeding Hound"
   remainsId = "red_blood_stain"
@@ -22479,11 +22491,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["prism_eye"]
   combatPolicy = "attack"
   commandTableId = "ct_prism_eye"
   dropTableId = "slime"
   id = "prism_eye"
+  idleMotion = "breathe"
   movementPattern = "stationary"
   name = "Prism Eye"
   remainsId = "blue_blood_stain"
@@ -22498,11 +22510,11 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["static_mite"]
   combatPolicy = "attack"
   commandTableId = "ct_static_mite"
   dropTableId = "bat"
   id = "static_mite"
+  idleMotion = "breathe"
   movementPattern = "wander"
   name = "Static Mite"
   remainsId = "green_blood_stain"
@@ -22517,11 +22529,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["chill_slime"]
   combatPolicy = "attack"
   commandTableId = "ct_chill_slime"
   dropTableId = "slime"
   id = "chill_slime"
+  idleMotion = "breathe"
   movementPattern = "random"
   name = "Chill Slime"
   remainsId = "slime_puddle"
@@ -22536,11 +22548,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["sunbug"]
   combatPolicy = "attack"
   commandTableId = "ct_sunbug"
   dropTableId = "bat"
   id = "sunbug"
+  idleMotion = "breathe"
   movementPattern = "wander"
   name = "Sunbug"
   remainsId = "green_blood_stain"
@@ -22555,11 +22567,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["paralyzer"]
   combatPolicy = "attack"
   commandTableId = "ct_paralyzer"
   dropTableId = "slime"
   id = "paralyzer"
+  idleMotion = "breathe"
   movementPattern = "patrol"
   name = "Paralyzer"
   remainsId = "green_blood_stain"
@@ -22574,11 +22586,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["curse_wraith"]
   combatPolicy = "attack"
   commandTableId = "ct_curse_wraith"
   dropTableId = "slime"
   id = "curse_wraith"
+  idleMotion = "breathe"
   movementPattern = "wander"
   name = "Curse Wraith"
   remainsId = "ectoplasm"
@@ -22593,11 +22605,11 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["storm_drake"]
   combatPolicy = "attack"
   commandTableId = "ct_storm_drake"
   dropTableId = "slime"
   id = "storm_drake"
+  idleMotion = "breathe"
   movementPattern = "patrol"
   name = "Storm Drake"
   remainsId = "red_blood_stain"
@@ -22612,11 +22624,11 @@
     vitality = 3
 
 [[members]]
-  animKeys = ["glacier_golem"]
   combatPolicy = "attack"
   commandTableId = "ct_glacier_golem"
   dropTableId = "slime"
   id = "glacier_golem"
+  idleMotion = "breathe"
   movementPattern = "stationary"
   name = "Glacier Golem"
   remainsId = "stone_rubble"
@@ -22631,11 +22643,11 @@
     vitality = 4
 
 [[members]]
-  animKeys = ["ember_imp"]
   combatPolicy = "attack"
   commandTableId = "ct_ember_imp"
   dropTableId = "bat"
   id = "ember_imp"
+  idleMotion = "breathe"
   movementPattern = "wander"
   name = "Ember Imp"
   remainsId = "red_blood_stain"
@@ -22650,11 +22662,11 @@
     vitality = 1
 
 [[members]]
-  animKeys = ["dozer"]
   combatPolicy = "attack"
   commandTableId = "ct_dozer"
   dropTableId = "slime"
   id = "dozer"
+  idleMotion = "vibrate"
   movementPattern = "random"
   name = "Dozer"
   remainsId = "oil_stain"
@@ -22669,11 +22681,11 @@
     vitality = 2
 
 [[members]]
-  animKeys = ["blinder"]
   combatPolicy = "attack"
   commandTableId = "ct_blinder"
   dropTableId = "bat"
   id = "blinder"
+  idleMotion = "breathe"
   movementPattern = "wander"
   name = "Blinder"
   remainsId = "red_blood_stain"
