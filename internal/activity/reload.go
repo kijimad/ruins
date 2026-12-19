@@ -204,8 +204,8 @@ func (rb *ReloadBehavior) calcEffortPerTurn(actor ecs.Entity, fire *gc.Fire, wor
 	effort := BaseReloadEffort
 
 	// DEXを加算
-	if world.Components.Abilities.Has(actor) {
-		effort += world.Components.Abilities.Get(actor).Dexterity.Total
+	if abils, ok := query.AbilitiesOf(world, actor); ok {
+		effort += abils.Dexterity.Total()
 	}
 
 	// 武器スキルレベルを加算

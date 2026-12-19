@@ -53,10 +53,6 @@ func (st *ShopMenuState) OnStart(_ w.World) error {
 
 // Update はゲームステートの更新処理を行う
 func (st *ShopMenuState) Update(world w.World) (es.Transition[w.World], error) {
-	// 売買で所持品が変わると WeightDirty が立つ。この画面でも再計算を回し、総重量の表示を売買のたびに更新する
-	if err := world.Schedule.Run(world, w.PassDerive); err != nil {
-		return es.Transition[w.World]{}, err
-	}
 	return st.screen.Update(world)
 }
 

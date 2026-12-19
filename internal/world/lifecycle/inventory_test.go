@@ -135,7 +135,7 @@ func TestChangeItemCount(t *testing.T) {
 		require.ErrorIs(t, err, errZeroCountChange)
 	})
 
-	t.Run("プレイヤーがいる場合はWeightDirtyフラグが立つ", func(t *testing.T) {
+	t.Run("消費すると持ち主の重さが減る", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
@@ -144,16 +144,13 @@ func TestChangeItemCount(t *testing.T) {
 
 		item, err := SpawnBackpackItem(world, "wooden_sword", 1)
 		require.NoError(t, err)
+		before := query.CarriedWeight(world, player)
+		itemWeight := query.GetEntityWeight(world, item)
 
-		// スポーンや配置で立った WeightDirty を一旦落とし、消費操作だけで再び立つことを検証する
-		ensureRemoved(world.Components.WeightDirty, player)
-
-		// 1個消費
 		err = ChangeItemCount(world, item, -1)
 		require.NoError(t, err)
 
-		// WeightDirtyフラグが立っていることを確認
-		assert.True(t, world.Components.WeightDirty.Has(player), "WeightDirtyフラグが立つべき")
+		assert.Equal(t, before-itemWeight, query.CarriedWeight(world, player))
 	})
 
 	t.Run("収納アイテムを増やすと収納へ同種を生成する", func(t *testing.T) {

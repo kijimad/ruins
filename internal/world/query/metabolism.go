@@ -25,8 +25,8 @@ func RecoverySources(world w.World, entity ecs.Entity) []gc.ProficiencySource {
 
 	// 熟練側。基準 100 に VIT・睡眠を積む
 	prof := int(consts.PercentBase)
-	if world.Components.Abilities.Has(entity) {
-		vit := world.Components.Abilities.Get(entity).Vitality.Total
+	if abils, ok := AbilitiesOf(world, entity); ok {
+		vit := abils.Vitality.Total()
 		if v := vit * metabolismVitBonus; v != 0 {
 			srcs = append(srcs, gc.ProficiencySource{Kind: gc.SourceAbility, Ability: rawschema.Vit, Amount: vit, Value: v})
 			prof += v

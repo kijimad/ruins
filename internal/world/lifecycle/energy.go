@@ -20,7 +20,6 @@ func AddFuel(world w.World, store ecs.Entity, fuel ecs.Entity) bool {
 	}
 	world.Components.EnergyStore.Get(store).Amount += added
 	burnFuel(world, fuel)
-	SyncLight(world, store)
 	return true
 }
 
@@ -36,8 +35,6 @@ func TransferEnergy(world w.World, from, to ecs.Entity) gc.EnergyAmount {
 	if world.Components.EnergyStore.Get(from).Amount <= 0 {
 		SwitchOff(world, from)
 	}
-	SyncLight(world, from)
-	SyncLight(world, to)
 	return moved
 }
 
@@ -59,32 +56,19 @@ func ConsumeEnergy(world w.World, store ecs.Entity, amount gc.EnergyAmount) bool
 	return true
 }
 
-// SwitchOff は entity のスイッチを切る。灯りなら持ち主と視界に写し直させる。スイッチを持たないかオフなら何もしない
+// SwitchOff は entity のスイッチを切る。スイッチを持たないかオフなら何もしない
 func SwitchOff(world w.World, entity ecs.Entity) {
 	if !query.IsSwitchedOn(world, entity) {
 		return
 	}
 	world.Components.Switch.Get(entity).On = false
-	SyncLight(world, entity)
 }
 
-// SyncLight は灯りの entity が照らすかどうかが変わりうるとき、持ち主に灯りを写し直させ、視界を計算し直させる。灯りでない物には何もしない
-func SyncLight(world w.World, entity ecs.Entity) {
-	if !world.Components.LightSource.Has(entity) {
-		return
-	}
-	if owner, carried := query.Carrier(world, entity); carried {
-		EnsureMarker(world, world.Components.StatsChanged, owner, &gc.StatsChanged{})
-	}
-	query.GetVisionState(world).RequestUpdate()
-}
-
-// burnFuel は燃やした item を片付ける。ためるだけの入れ物は中身だけが燃え、空で残る。ほかの物は消え、灯りなら持ち主と視界に写し直させる
+// burnFuel は燃やした item を片付ける。ためるだけの入れ物は中身だけが燃え、空で残る。ほかの物は消える
 func burnFuel(world w.World, item ecs.Entity) {
 	if query.IsEnergyContainer(world, item) {
 		world.Components.EnergyStore.Get(item).Amount = 0
 		return
 	}
-	SyncLight(world, item)
 	RemoveItem(world, item)
 }

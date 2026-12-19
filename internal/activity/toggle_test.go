@@ -23,11 +23,10 @@ func TestToggleBehavior_持っている物のスイッチを点け消しする(t
 	require.NoError(t, err)
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
-	world.Components.StatsChanged.Remove(player)
 
 	_, err = Execute(NewToggleActivity(lantern), player, world)
 	require.NoError(t, err)
-	assert.Equal(t, []bool{true, true}, []bool{query.IsSwitchedOn(world, lantern), world.Components.StatsChanged.Has(player)}, "点けると持ち主に灯りを写し直させる")
+	assert.True(t, query.IsSwitchedOn(world, lantern))
 
 	_, err = Execute(NewToggleActivity(lantern), player, world)
 	require.NoError(t, err)

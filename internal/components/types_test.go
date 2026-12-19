@@ -41,43 +41,11 @@ func TestPool(t *testing.T) {
 	})
 }
 
-func TestAbility(t *testing.T) {
+func TestAbilityValue_Total(t *testing.T) {
 	t.Parallel()
-	t.Run("create ability", func(t *testing.T) {
-		t.Parallel()
-		abil := Ability{
-			Base:     10,
-			Modifier: 5,
-			Total:    15,
-		}
-		assert.Equal(t, 10, abil.Base, "基本値が正しく設定されない")
-		assert.Equal(t, 5, abil.Modifier, "修正値が正しく設定されない")
-		assert.Equal(t, 15, abil.Total, "合計値が正しく設定されない")
-	})
-
-	t.Run("negative modifier", func(t *testing.T) {
-		t.Parallel()
-		abil := Ability{
-			Base:     20,
-			Modifier: -5,
-			Total:    15,
-		}
-		assert.Equal(t, 20, abil.Base, "基本値が正しく設定されない")
-		assert.Equal(t, -5, abil.Modifier, "負の修正値が正しく設定されない")
-		assert.Equal(t, 15, abil.Total, "負の修正値を含む合計値が正しくない")
-	})
-
-	t.Run("zero values", func(t *testing.T) {
-		t.Parallel()
-		abil := Ability{
-			Base:     0,
-			Modifier: 0,
-			Total:    0,
-		}
-		assert.Equal(t, 0, abil.Base, "ゼロの基本値が正しく設定されない")
-		assert.Equal(t, 0, abil.Modifier, "ゼロの修正値が正しく設定されない")
-		assert.Equal(t, 0, abil.Total, "ゼロの合計値が正しく設定されない")
-	})
+	assert.Equal(t, 15, AbilityValue{Base: 10, Modifier: 5}.Total())
+	assert.Equal(t, 15, AbilityValue{Base: 20, Modifier: -5}.Total(), "負の補正を引く")
+	assert.Equal(t, 0, AbilityValue{}.Total())
 }
 
 func TestRecipeInput(t *testing.T) {

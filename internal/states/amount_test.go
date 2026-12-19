@@ -74,7 +74,7 @@ func TestStorageMenuState_ShiftEnterの上限は収納に入る数(t *testing.T)
 	require.NoError(t, err)
 	storage := world.ECS.NewEntity()
 	// 3個ぶんの重さだけ入る
-	world.Components.WeightCapacity.Add(storage, &gc.WeightCapacity{Max: query.GetEntityWeight(world, rep) * 3})
+	world.Components.StorageCapacity.Add(storage, &gc.StorageCapacity{Max: query.GetEntityWeight(world, rep) * 3})
 
 	st := &StorageMenuState{storageEntity: storage}
 	require.NoError(t, st.OnStart(world))
@@ -116,7 +116,7 @@ func TestStorageMenuState_ShiftEnterで1個しか入らなければ窓を開か�
 			rep, err := lifecycle.SpawnBackpackItem(world, "healing_potion", 5)
 			require.NoError(t, err)
 			storage := world.ECS.NewEntity()
-			world.Components.WeightCapacity.Add(storage, &gc.WeightCapacity{Max: query.GetEntityWeight(world, rep) * consts.Milligram(tt.fits)})
+			world.Components.StorageCapacity.Add(storage, &gc.StorageCapacity{Max: query.GetEntityWeight(world, rep) * consts.Milligram(tt.fits)})
 
 			st := &StorageMenuState{storageEntity: storage}
 			require.NoError(t, st.OnStart(world))
@@ -320,7 +320,7 @@ func TestStorageMenuState_Enterで束が丸ごと入らなければ入れずに�
 	rep, err := lifecycle.SpawnBackpackItem(world, "healing_potion", 5)
 	require.NoError(t, err)
 	storage := world.ECS.NewEntity()
-	world.Components.WeightCapacity.Add(storage, &gc.WeightCapacity{Max: query.GetEntityWeight(world, rep) * 3})
+	world.Components.StorageCapacity.Add(storage, &gc.StorageCapacity{Max: query.GetEntityWeight(world, rep) * 3})
 
 	st := &StorageMenuState{storageEntity: storage}
 	require.NoError(t, st.OnStart(world))

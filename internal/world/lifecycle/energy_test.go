@@ -39,11 +39,10 @@ func TestAddFuel_炉とキューブは燃やせる物の熱量を受ける(t *te
 	assert.False(t, world.Components.Switch.Get(hearth).On, "入れても点かない")
 }
 
-// 灯りを持たないキューブへくべ、くべ先でなく燃えた松明の側が視界の写し直しを要求するのを確かめる
-func TestAddFuel_点いた松明をくべると持ち主と視界に写し直させる(t *testing.T) {
+func TestAddFuel_点いた松明をキューブにくべると燃えて消える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithUI())
-	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
@@ -51,14 +50,10 @@ func TestAddFuel_点いた松明をくべると持ち主と視界に写し直さ
 	torch, err := lifecycle.SpawnBackpackItem(world, "torch", 1)
 	require.NoError(t, err)
 	world.Components.Switch.Get(torch).On = true
-	world.Components.StatsChanged.Remove(player)
-	query.GetVisionState(world).ConsumePendingUpdate()
 
-	assert.Equal(t, []bool{true, false, true, true}, []bool{
+	assert.Equal(t, []bool{true, false}, []bool{
 		lifecycle.AddFuel(world, cube, torch),
 		world.ECS.Alive(torch),
-		world.Components.StatsChanged.Has(player),
-		query.GetVisionState(world).ConsumePendingUpdate(),
 	})
 }
 
@@ -105,26 +100,24 @@ func TestAddFuel_灯油は中身の割合の熱を足して空で残る(t *testi
 	assert.Equal(t, []any{gc.EnergyAmount(0), plane.Coord[consts.Tile]{X: 3, Y: 4}}, []any{world.Components.EnergyStore.Get(oil).Amount, world.Components.GridElement.Get(oil).Coord})
 }
 
-func TestAddFuel_バックパックの松明をくべると持ち主に灯りを写し直させる(t *testing.T) {
+func TestAddFuel_バックパックの松明をくべると燃えて消える(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	torch, err := lifecycle.SpawnBackpackItem(world, "torch", 1)
 	require.NoError(t, err)
 	hearth, err := lifecycle.SpawnProp(world, "brazier", 6, 5)
 	require.NoError(t, err)
-	world.Components.StatsChanged.Remove(player)
 
 	require.True(t, lifecycle.AddFuel(world, hearth, torch))
 	assert.False(t, world.ECS.Alive(torch))
-	assert.True(t, world.Components.StatsChanged.Has(player), "くべた松明の灯りを外す")
 }
 
 func TestTransferEnergy(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	lantern, err := lifecycle.SpawnBackpackItem(world, "hand_lantern", 1)
 	require.NoError(t, err)
@@ -144,9 +137,7 @@ func TestTransferEnergy(t *testing.T) {
 		query.IsSwitchedOn(world, lantern),
 	}, "抜いて尽きたランタンはスイッチが切れる")
 
-	world.Components.StatsChanged.Remove(player)
 	assert.Equal(t, gc.EnergyAmount(1500), lifecycle.TransferEnergy(world, oil, lantern), "渡す側の残りまで満たす")
-	assert.True(t, world.Components.StatsChanged.Has(player), "灯りの残りが変わると持ち主に写し直させる")
 }
 
 func TestDrainEnergy(t *testing.T) {

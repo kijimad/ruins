@@ -17,7 +17,7 @@ type EntitySpec struct {
 	EscapeDevice       *EscapeDevice
 	CubeCore           *CubeCore
 	Perishable         *Perishable
-	WeightCapacity     *WeightCapacity
+	StorageCapacity    *StorageCapacity
 	Melee              *Melee
 	Fire               *Fire
 	Value              *Value
@@ -86,8 +86,6 @@ type EntitySpec struct {
 	HealthStatus       *HealthStatus
 	Skills             *Skills
 	StateChangeRequest *StateChangeRequest
-	StatsChanged       *StatsChanged
-	WeightDirty        *WeightDirty
 	ProvidesHealing    *ProvidesHealing
 	ProvidesNutrition  *ProvidesNutrition
 	Remedy             *Remedy
@@ -124,7 +122,7 @@ type Components struct {
 	EscapeDevice       *ecs.Map[EscapeDevice]
 	CubeCore           *ecs.Map[CubeCore]
 	Perishable         *ecs.Map[Perishable]
-	WeightCapacity     *ecs.Map[WeightCapacity]
+	StorageCapacity    *ecs.Map[StorageCapacity]
 	Melee              *ecs.Map[Melee]
 	Fire               *ecs.Map[Fire]
 	Value              *ecs.Map[Value]
@@ -193,8 +191,6 @@ type Components struct {
 	HealthStatus       *ecs.Map[HealthStatus]
 	Skills             *ecs.Map[Skills]
 	StateChangeRequest *ecs.Map[StateChangeRequest]
-	StatsChanged       *ecs.Map[StatsChanged]
-	WeightDirty        *ecs.Map[WeightDirty]
 	ProvidesHealing    *ecs.Map[ProvidesHealing]
 	ProvidesNutrition  *ecs.Map[ProvidesNutrition]
 	Remedy             *ecs.Map[Remedy]
@@ -231,7 +227,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.EscapeDevice = ecs.NewMap[EscapeDevice](world)
 	c.CubeCore = ecs.NewMap[CubeCore](world)
 	c.Perishable = ecs.NewMap[Perishable](world)
-	c.WeightCapacity = ecs.NewMap[WeightCapacity](world)
+	c.StorageCapacity = ecs.NewMap[StorageCapacity](world)
 	c.Melee = ecs.NewMap[Melee](world)
 	c.Fire = ecs.NewMap[Fire](world)
 	c.Value = ecs.NewMap[Value](world)
@@ -300,8 +296,6 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.HealthStatus = ecs.NewMap[HealthStatus](world)
 	c.Skills = ecs.NewMap[Skills](world)
 	c.StateChangeRequest = ecs.NewMap[StateChangeRequest](world)
-	c.StatsChanged = ecs.NewMap[StatsChanged](world)
-	c.WeightDirty = ecs.NewMap[WeightDirty](world)
 	c.ProvidesHealing = ecs.NewMap[ProvidesHealing](world)
 	c.ProvidesNutrition = ecs.NewMap[ProvidesNutrition](world)
 	c.Remedy = ecs.NewMap[Remedy](world)
@@ -340,7 +334,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.EscapeDevice, entity, spec.EscapeDevice)
 	addComp(c.CubeCore, entity, spec.CubeCore)
 	addComp(c.Perishable, entity, spec.Perishable)
-	addComp(c.WeightCapacity, entity, spec.WeightCapacity)
+	addComp(c.StorageCapacity, entity, spec.StorageCapacity)
 	addComp(c.Melee, entity, spec.Melee)
 	addComp(c.Fire, entity, spec.Fire)
 	addComp(c.Value, entity, spec.Value)
@@ -409,8 +403,6 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.HealthStatus, entity, spec.HealthStatus)
 	addComp(c.Skills, entity, spec.Skills)
 	addComp(c.StateChangeRequest, entity, spec.StateChangeRequest)
-	addComp(c.StatsChanged, entity, spec.StatsChanged)
-	addComp(c.WeightDirty, entity, spec.WeightDirty)
 	addComp(c.ProvidesHealing, entity, spec.ProvidesHealing)
 	addComp(c.ProvidesNutrition, entity, spec.ProvidesNutrition)
 	addComp(c.Remedy, entity, spec.Remedy)

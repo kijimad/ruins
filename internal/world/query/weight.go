@@ -15,64 +15,60 @@ const (
 	strengthWeightMultiplier = consts.Milligram(2 * consts.MilligramPerKg)
 )
 
-// UpdateWeightCapacity はエンティティのWeightCapacityを更新する。
-// PlayerはAbilitiesからMaxを計算し、Backpack+Equippedの重量をCurrentに設定する。
-// StorageはMaxを変更せず、LocationInStorageの重量をCurrentに設定する
-func UpdateWeightCapacity(world w.World, entity ecs.Entity) {
-	if !world.Components.WeightCapacity.Has(entity) {
-		return
+// CarriedWeight は owner が持つ物の重さの合計を返す。バックパック・装備・収納の位置で絞って走査する。
+// 収納とキューブの中身の重さもこれで数える。装着した設備の重さは数えない
+func CarriedWeight(world w.World, owner ecs.Entity) consts.Milligram {
+	return ownedWeight[gc.LocationInBackpack](world, owner, func(l *gc.LocationInBackpack) ecs.Entity { return l.Owner }) +
+		ownedWeight[gc.LocationEquipped](world, owner, func(l *gc.LocationEquipped) ecs.Entity { return l.Owner }) +
+		ownedWeight[gc.LocationInStorage](world, owner, func(l *gc.LocationInStorage) ecs.Entity { return l.Owner })
+}
+
+// carriedWeightByOwner は CarriedWeight と同じ物の重さを、持ち主ごとに1回の走査で集める
+func carriedWeightByOwner(world w.World) map[ecs.Entity]consts.Milligram {
+	byOwner := map[ecs.Entity]consts.Milligram{}
+	addOwnedWeights[gc.LocationInBackpack](world, byOwner, func(l *gc.LocationInBackpack) ecs.Entity { return l.Owner })
+	addOwnedWeights[gc.LocationEquipped](world, byOwner, func(l *gc.LocationEquipped) ecs.Entity { return l.Owner })
+	addOwnedWeights[gc.LocationInStorage](world, byOwner, func(l *gc.LocationInStorage) ecs.Entity { return l.Owner })
+	return byOwner
+}
+
+func addOwnedWeights[L any](world w.World, byOwner map[ecs.Entity]consts.Milligram, ownerOf func(*L) ecs.Entity) {
+	q := ecs.NewFilter2[L, gc.Weight](world.ECS).Query()
+	for q.Next() {
+		loc, weight := q.Get()
+		byOwner[ownerOf(loc)] += weight.Milligram
 	}
+}
 
-	wc := world.Components.WeightCapacity.Get(entity)
-
-	// Abilitiesを持つエンティティはMaxを再計算する（Player用）
-	if world.Components.Abilities.Has(entity) {
-		abilities := world.Components.Abilities.Get(entity)
-		maxWeight := calculateMaxCarryingWeight(abilities)
-		maxWeight = consts.Milligram(ProficiencyValue(world, entity, rawschema.ProficiencyIdMaxWeight).ApplyInt(int(maxWeight)))
-		wc.Max = maxWeight
+// ownedWeight は位置 L にあり、持ち主が owner の物の重さを足す。退避中のステージにある物も数える
+func ownedWeight[L any](world w.World, owner ecs.Entity, ownerOf func(*L) ecs.Entity) consts.Milligram {
+	var total consts.Milligram
+	q := ecs.NewFilter2[L, gc.Weight](world.ECS).Query()
+	for q.Next() {
+		loc, weight := q.Get()
+		if ownerOf(loc) == owner {
+			total += weight.Milligram
+		}
 	}
+	return total
+}
 
-	// Currentを再計算する
-	wc.Current = calculateOwnedWeight(world, entity)
+// CarryLimit は過積載にならずに運べる重さを、筋力と熟練度から導く。能力値を持たなければ ok は偽
+func CarryLimit(world w.World, entity ecs.Entity) (limit consts.Milligram, ok bool) {
+	abilities, ok := AbilitiesOf(world, entity)
+	if !ok {
+		return 0, false
+	}
+	return carryLimitWith(world, entity, &abilities), true
+}
+
+// carryLimitWith は導いた能力値 abilities から運べる重さを求める
+func carryLimitWith(world w.World, entity ecs.Entity, abilities *gc.AbilityTotals) consts.Milligram {
+	limit := calculateMaxCarryingWeight(*abilities)
+	return consts.Milligram(proficiencyValueWith(world, entity, abilities, rawschema.ProficiencyIdMaxWeight).ApplyInt(int(limit)))
 }
 
 // calculateMaxCarryingWeight は筋力ステータスから所持可能重量を計算する
-func calculateMaxCarryingWeight(abilities *gc.Abilities) consts.Milligram {
-	if abilities == nil {
-		return baseCarryingWeight
-	}
-	// Total は StatsChangedSystem の集計後にだけ正しい。装備補正込みの現在値を
-	// Base + Modifier から直接求め、集計の実行順に依存しないようにする
-	strength := abilities.Strength.Base + abilities.Strength.Modifier
-	return baseCarryingWeight + consts.Milligram(strength)*strengthWeightMultiplier
-}
-
-// calculateOwnedWeight はエンティティが所有するアイテムの総重量を計算する。
-// Backpack内、装備中、Storage内のアイテムをOwnerで判定して合算する
-func calculateOwnedWeight(world w.World, entity ecs.Entity) consts.Milligram {
-	var totalWeight consts.Milligram
-
-	weightQuery := ecs.NewFilter1[gc.Weight](world.ECS).Query()
-	for weightQuery.Next() {
-		itemEntity := weightQuery.Entity()
-		switch {
-		case world.Components.LocationInBackpack.Has(itemEntity):
-			if world.Components.LocationInBackpack.Get(itemEntity).Owner == entity {
-				totalWeight += GetEntityWeight(world, itemEntity)
-			}
-		case world.Components.LocationEquipped.Has(itemEntity):
-			if world.Components.LocationEquipped.Get(itemEntity).Owner == entity {
-				totalWeight += GetEntityWeight(world, itemEntity)
-			}
-		case world.Components.LocationInStorage.Has(itemEntity):
-			if world.Components.LocationInStorage.Get(itemEntity).Owner == entity {
-				totalWeight += GetEntityWeight(world, itemEntity)
-			}
-		case world.Components.LocationOnField.Has(itemEntity):
-			// フィールド上に落ちているアイテムは所持していないので所持重量に含めない
-		}
-	}
-
-	return totalWeight
+func calculateMaxCarryingWeight(abilities gc.AbilityTotals) consts.Milligram {
+	return baseCarryingWeight + consts.Milligram(abilities.Strength.Total())*strengthWeightMultiplier
 }

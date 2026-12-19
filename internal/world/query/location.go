@@ -44,34 +44,17 @@ func GetEntityWeight(world w.World, entity ecs.Entity) consts.Milligram {
 	return world.Components.Weight.Get(entity).Milligram
 }
 
-// GetStorageCurrentWeight は収納の現在重量を返す
-func GetStorageCurrentWeight(world w.World, storage ecs.Entity) consts.Milligram {
-	if !world.Components.WeightCapacity.Has(storage) {
-		return 0
-	}
-	return world.Components.WeightCapacity.Get(storage).Current
-}
-
-// CanAddToStorage は収納にアイテムを追加できるか判定する
-func CanAddToStorage(world w.World, storage ecs.Entity, item ecs.Entity) bool {
-	if !world.Components.WeightCapacity.Has(storage) {
-		return false
-	}
-	wc := world.Components.WeightCapacity.Get(storage)
-	return wc.Current+GetEntityWeight(world, item) <= wc.Max
-}
-
 // StorableCount は items の先頭から何個まで収納に追加できるかを、合計重量で数えて返す。
 // 束から個数を選んで入れるときの上限に使い、items には同じ束の実体を渡す。重さの上限を持たない収納には入れられないので0を返す
 func StorableCount(world w.World, storage ecs.Entity, items []ecs.Entity) int {
-	if !world.Components.WeightCapacity.Has(storage) {
+	if !world.Components.StorageCapacity.Has(storage) {
 		return 0
 	}
-	wc := world.Components.WeightCapacity.Get(storage)
-	total := wc.Current
+	limit := world.Components.StorageCapacity.Get(storage).Max
+	total := CarriedWeight(world, storage)
 	for i, it := range items {
 		total += GetEntityWeight(world, it)
-		if total > wc.Max {
+		if total > limit {
 			return i
 		}
 	}

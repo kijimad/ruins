@@ -106,7 +106,7 @@ func (sys *TurnSystem) fastForwardActivity(world w.World, turnState *gc.TurnStat
 	return nil
 }
 
-// runAIPhase は全AI・NPCを一括処理し、視界の再計算を要求する。
+// runAIPhase は全AI・NPCを一括処理する。
 func runAIPhase(world w.World) error {
 	region := trace.StartRegion(context.Background(), "turn:AI")
 	defer region.End()
@@ -115,8 +115,6 @@ func runAIPhase(world w.World) error {
 	if err := processAITurn(world); err != nil {
 		return err
 	}
-	// AIターン完了後に視界を再計算させる
-	query.GetVisionState(world).RequestUpdate()
 	return nil
 }
 

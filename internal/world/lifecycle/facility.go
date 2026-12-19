@@ -92,16 +92,8 @@ func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord pla
 	if world.Components.CubeControls.Has(facility) {
 		world.Components.GridElement.Get(cube).Coord = coord
 	}
-	requestVisionIfLit(world, facility)
 	query.InvalidateSpatialIndex(world)
 	return nil
-}
-
-// requestVisionIfLit は点いている灯りの設備を動かすときに視界を計算し直させる。視界はプレイヤーが動くまで前の灯りのまま残るため
-func requestVisionIfLit(world w.World, facility ecs.Entity) {
-	if world.Components.LightSource.Has(facility) && query.IsSwitchedOn(world, facility) {
-		query.GetVisionState(world).RequestUpdate()
-	}
 }
 
 // ErrFrameNotFacility は枠を設備として置いたり移したりしようとしたときのエラー

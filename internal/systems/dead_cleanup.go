@@ -99,7 +99,7 @@ func (sys *DeadCleanupSystem) Update(world w.World) error {
 		}
 		coord := world.Components.GridElement.Get(entity).Coord
 		// 収納 prop を壊した時に中身を足元へ出し、失わせない
-		if world.Components.WeightCapacity.Has(entity) {
+		if world.Components.StorageCapacity.Has(entity) {
 			lifecycle.SpillStorageItems(world, entity, coord.X, coord.Y)
 		}
 		owner := entity

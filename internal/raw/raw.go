@@ -413,7 +413,7 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 		if err != nil {
 			return fmt.Errorf("item '%s' deployable storage: %w", name, err)
 		}
-		entitySpec.WeightCapacity = &gc.WeightCapacity{Max: mg}
+		entitySpec.StorageCapacity = &gc.StorageCapacity{Max: mg}
 		entitySpec.Interactable.Interactions = append(entitySpec.Interactable.Interactions, gc.InteractionStorage)
 		// プレイヤーが置く収納なので、中身を探す手間は要らない
 		entitySpec.Searched = &gc.Searched{}
@@ -516,7 +516,6 @@ func NewMemberSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 		Defense:   gc.Ability{Base: member.Abilities.Defense},
 	}
 	entitySpec.HP = &gc.HP{}
-	entitySpec.WeightCapacity = &gc.WeightCapacity{}
 	// 体重は能力値の体格から算出する。売買や運搬で member 自身の重量として扱う
 	entitySpec.Weight = &gc.Weight{Milligram: entitySpec.Abilities.BodyWeight()}
 
@@ -588,8 +587,6 @@ func NewPlayerSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	entitySpec.Hunger = gc.NewHunger()
 	entitySpec.Fatigue = gc.NewFatigue()
 	entitySpec.Wetness = gc.NewWetness()
-	// 装備した灯りを StatsChangedSystem が写す入れ物。装備するまで消えている
-	entitySpec.LightSource = &gc.LightSource{}
 	entitySpec.SoloAI = nil
 	return entitySpec, nil
 }
@@ -900,7 +897,7 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 		if err != nil {
 			return gc.EntitySpec{}, fmt.Errorf("container '%s' max weight: %w", name, err)
 		}
-		entitySpec.WeightCapacity = &gc.WeightCapacity{Max: mg}
+		entitySpec.StorageCapacity = &gc.StorageCapacity{Max: mg}
 		interactions = append(interactions, gc.InteractionStorage)
 	}
 

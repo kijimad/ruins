@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 
-	gc "github.com/kijimaD/ruins/internal/components"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -37,17 +36,6 @@ func ChangeItemCount(world w.World, entity ecs.Entity, delta int) error {
 		if err := removeFromStack(world, entity, -delta); err != nil {
 			return err
 		}
-	}
-
-	// インベントリ変動フラグを立てる。反復中の構造変更を避けるため、
-	// プレイヤーを一旦集めてからマーカーを付ける。
-	var players []ecs.Entity
-	playerQuery := ecs.NewFilter1[gc.Player](world.ECS).Query()
-	for playerQuery.Next() {
-		players = append(players, playerQuery.Entity())
-	}
-	for _, playerEntity := range players {
-		EnsureMarker(world, world.Components.WeightDirty, playerEntity, &gc.WeightDirty{})
 	}
 
 	return nil

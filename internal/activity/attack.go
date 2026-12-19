@@ -332,21 +332,20 @@ func attackChargeCost(world w.World, weapon, target ecs.Entity) int {
 
 // calculateHitRate は命中率を算出する。ダイスロールなしの純粋な計算で、UI表示と命中判定の両方で使用する
 func calculateHitRate(attacker, target ecs.Entity, world w.World, attack gc.Attacker, modifier int) int {
-	if !world.Components.Abilities.Has(attacker) {
+	attackerAbils, ok := query.AbilitiesOf(world, attacker)
+	if !ok {
 		return formula.BaseHitRate
 	}
-	attackerAbils := world.Components.Abilities.Get(attacker)
 
 	// Abilitiesを持たないターゲットには自動命中する
 	targetAgility := 0
-	if world.Components.Abilities.Has(target) {
-		targetAbilsComp := world.Components.Abilities.Get(target)
-		targetAgility = targetAbilsComp.Agility.Total
+	if targetAbils, ok := query.AbilitiesOf(world, target); ok {
+		targetAgility = targetAbils.Agility.Total()
 	}
 
 	// 基礎命中は反射神経 DEX と対象の回避の対抗。武器習熟の能力値と体調由来の
 	// 命中低下は WeaponAccuracy 側が畳むのでここには足さない
-	hitRate := formula.BaseHitRate + (attackerAbils.Dexterity.Total-targetAgility)*formula.HitRatePerStatPoint
+	hitRate := formula.BaseHitRate + (attackerAbils.Dexterity.Total()-targetAgility)*formula.HitRatePerStatPoint
 	hitRate += getWeaponAccuracyFromAttack(attack)
 	hitRate = getSkillMult(attacker, attack, world, false).ApplyInt(hitRate)
 	hitRate += modifier
@@ -373,19 +372,19 @@ func getWeaponAccuracyFromAttack(attack gc.Attacker) int {
 // calculateDamage は ECS から攻撃側と対象の値を集め、formula.Damage で1回の命中のダメージを求める。
 // 属性の倍率 elemMult は、表示にも使うので呼ぶ側が1度だけ求めて渡す
 func calculateDamage(attacker, target ecs.Entity, world w.World, attack gc.Attacker, critical bool, damageModifier int, elemMult consts.Percent) int {
-	if !world.Components.Abilities.Has(attacker) {
+	attackerAbils, ok := query.AbilitiesOf(world, attacker)
+	if !ok {
 		return 0
 	}
-	attackerAbils := world.Components.Abilities.Get(attacker)
 
-	ability := attackerAbils.Strength.Total
+	ability := attackerAbils.Strength.Total()
 	if _, ranged := world.Resources.SkillDefs.RangeParams(attack.GetAttackCategory()); ranged {
-		ability = attackerAbils.Sensation.Total
+		ability = attackerAbils.Sensation.Total()
 	}
 
 	defense := 0
-	if world.Components.Abilities.Has(target) {
-		defense = world.Components.Abilities.Get(target).Defense.Total
+	if targetAbils, ok := query.AbilitiesOf(world, target); ok {
+		defense = targetAbils.Defense.Total()
 	}
 
 	return formula.Damage(formula.DamageInput{
@@ -418,10 +417,10 @@ func growWeaponSkill(actor ecs.Entity, world w.World, attack gc.Attacker) {
 	skillID := weapon.Skill
 	s := skills.Get(skillID)
 
-	if !world.Components.Abilities.Has(actor) {
+	abils, ok := query.AbilitiesOf(world, actor)
+	if !ok {
 		return
 	}
-	abils := world.Components.Abilities.Get(actor)
 	ablID := world.Resources.SkillDefs.Ability(skillID)
 
 	if skill.GainExp(s, abils.ValueOf(ablID)) {

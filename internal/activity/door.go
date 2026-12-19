@@ -90,9 +90,6 @@ func (odb *OpenDoorBehavior) DoTurn(comp *gc.Activity, _ ecs.Entity, world w.Wor
 		}
 
 		log.Debug("door opened", "door", targetEntity)
-
-		// 視界の更新が必要
-		query.GetVisionState(world).RequestUpdate()
 	}
 
 	Complete(comp)
@@ -216,9 +213,6 @@ func (cdb *CloseDoorBehavior) DoTurn(comp *gc.Activity, _ ecs.Entity, world w.Wo
 		}
 
 		log.Debug("door closed", "door", targetEntity)
-
-		// 視界の更新が必要であることをマーク。見通しの印が変わったため
-		query.GetVisionState(world).RequestUpdate()
 	}
 
 	Complete(comp)

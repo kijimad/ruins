@@ -155,10 +155,11 @@ type HP Pool[int]
 // Max は生成時に写すので、raw を変えても生成済みの物には効かない
 type Charge Pool[int]
 
-// WeightCapacity は重量容量を表すコンポーネント。
-// Playerの所持重量とStorageの格納重量の両方に使用する。
-// Maxは最大容量、Currentは現在の重量を表す。単位はミリグラムの整数
-type WeightCapacity Pool[consts.Milligram]
+// StorageCapacity は収納とキューブに入る重さの上限。生成のときに raw と定数から写す。
+// 入っている重さは query.CarriedWeight で読む
+type StorageCapacity struct {
+	Max consts.Milligram
+}
 
 // ProvidesHealing は回復する性質。
 // Amount の意味は Kind で決まる。HealNumeral なら絶対回復量、HealRatio なら最大HPに対する倍率。
@@ -205,14 +206,6 @@ type Weight struct {
 type Recipe struct {
 	Inputs []RecipeInput
 }
-
-// StatsChanged はステータス再計算が必要なことを示すダーティーフラグ
-// フラグ系コンポーネントは、トリガーした順序に関わらず安定して実行させるために使う
-type StatsChanged struct{}
-
-// WeightDirty は重量の再計算が必要であることを示すダーティフラグ
-// フラグ系コンポーネントは、トリガーした順序に関わらず安定して実行させるために使う
-type WeightDirty struct{}
 
 // Ammo は弾薬アイテムの性能を定義する
 type Ammo struct {

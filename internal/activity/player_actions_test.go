@@ -51,7 +51,10 @@ func TestExecuteMoveAction(t *testing.T) {
 		world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
 		world.Components.TurnBased.Add(player, &gc.TurnBased{})
 		// 最大の1.5倍を超える積載。移動は Validate で弾かれる
-		world.Components.WeightCapacity.Add(player, &gc.WeightCapacity{Max: 100, Current: 200})
+		world.Components.Abilities.Add(player, &gc.Abilities{}) // 運べる重さは基本の10kg
+		load := world.ECS.NewEntity()
+		world.Components.Weight.Add(load, &gc.Weight{Milligram: consts.MustParseWeight("20 kg")})
+		world.Components.LocationInBackpack.Add(load, &gc.LocationInBackpack{Owner: player})
 
 		// 重すぎて動けないのは通常の状態。入力層へエラーを返さず no-op にする
 		require.NoError(t, ExecuteMoveAction(world, gc.DirectionUp))

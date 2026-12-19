@@ -94,13 +94,6 @@ func (st *DungeonState) OnStart(world w.World) error {
 		st.baseImage.Fill(theme.ScreenBackground)
 	}
 
-	// 開始時に視界を一度だけ強制再計算させる。VisionSystem は現ステージが変わらないと
-	// キャッシュを無効化しないが、オーバーワールドは常に同一ステージ、通常ダンジョンの
-	// ロード復帰も保存前と同じ現ステージで、いずれも自動再計算が働かない。加えて serde は
-	// VisionState を空で復元するため、放置すると空の VisibleTiles のまま真っ暗になる。
-	// オーバーワールドと通常ダンジョンで同じ扱いにするため、分岐前のここで立てる。
-	query.GetVisionState(world).RequestUpdate()
-
 	// Seamless なオーバーワールドは帯ドライバを構成して委譲する。帯固有のロジックは
 	// overworld.Driver に閉じ込め、DungeonState はここで開始を委譲するだけにする。
 	// 新規開始の画面が生成を終えたドライバを渡したときは、そのまま使う
@@ -143,7 +136,6 @@ func (st *DungeonState) OnStart(world w.World) error {
 // VisionSystem/CameraSystem は既に旧ステージで走った後になる。ここで再計算しないと、
 // 入れ替え直後の1フレームが旧ステージの視点・視界のまま描かれてチラつく
 func (st *DungeonState) completeSwap(world w.World) (es.Transition[w.World], error) {
-	query.GetVisionState(world).RequestUpdate()
 	if err := world.Schedule.Run(world, w.PassRefocus); err != nil {
 		return es.Transition[w.World]{}, err
 	}

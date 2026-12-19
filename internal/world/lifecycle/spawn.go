@@ -75,7 +75,6 @@ func SpawnPlayer(world w.World, pos plane.Coord[consts.Tile], name string) (ecs.
 	if err := FullRecover(world, playerEntity); err != nil {
 		return gc.InvalidEntity, fmt.Errorf("player recovery failed: %w", err)
 	}
-	world.Components.WeightDirty.Add(playerEntity, &gc.WeightDirty{})
 
 	if err := giveStartingGear(world, playerEntity, name); err != nil {
 		return gc.InvalidEntity, err
@@ -89,7 +88,6 @@ func SpawnPlayer(world w.World, pos plane.Coord[consts.Tile], name string) (ecs.
 func SwitchOnStartingLight(world w.World, item ecs.Entity) {
 	if world.Components.Switch.Has(item) && world.Components.LightSource.Has(item) {
 		world.Components.Switch.Get(item).On = true
-		SyncLight(world, item)
 	}
 }
 
@@ -290,29 +288,9 @@ func setMaxStats(world w.World, entity ecs.Entity) error {
 		return fmt.Errorf("%w: %v", errMissingStatsComponents, entity)
 	}
 
+	abils, _ := query.AbilitiesOf(world, entity)
 	hp := world.Components.HP.Get(entity)
-	abils := world.Components.Abilities.Get(entity)
-
-	if abils.Vitality.Total == 0 {
-		abils.Vitality.Total = abils.Vitality.Base
-	}
-	if abils.Strength.Total == 0 {
-		abils.Strength.Total = abils.Strength.Base
-	}
-	if abils.Sensation.Total == 0 {
-		abils.Sensation.Total = abils.Sensation.Base
-	}
-	if abils.Dexterity.Total == 0 {
-		abils.Dexterity.Total = abils.Dexterity.Base
-	}
-	if abils.Agility.Total == 0 {
-		abils.Agility.Total = abils.Agility.Base
-	}
-	if abils.Defense.Total == 0 {
-		abils.Defense.Total = abils.Defense.Base
-	}
-
-	hp.Max = formula.CalcHP(abils.Vitality.Total, abils.Strength.Total, abils.Sensation.Total)
+	hp.Max = formula.CalcHP(abils.Vitality.Total(), abils.Strength.Total(), abils.Sensation.Total())
 	hp.Current = hp.Max
 
 	return nil

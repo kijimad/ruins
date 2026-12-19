@@ -75,26 +75,21 @@ func debugMenuChoices(world w.World) []Choice {
 		{Label: "Spawn prop: wooden crate (storage, with items)", Run: stayAfter(spawnStorageWithItems)},
 		{Label: "Time", Header: true},
 		{Label: "Advance time of day", Run: popAfter(func(world w.World) error {
-			// 次の時間帯へ進める。色フィルタは Draw で毎回 GameTime から計算するので即反映されるが、
-			// 環境光は vision が移動時しか再計算しないので、明るさを更新するため視界を要求する
 			query.GetGameTime(world).AdvanceToNextTimeOfDay()
-			query.GetVisionState(world).RequestUpdate()
 			return nil
 		})},
 		{Label: "Advance to spawner appearance", Run: popAfter(func(world w.World) error {
-			// 次にスポナーが現れる夜明けへ置く。明るさのため視界も求める
+			// 次にスポナーが現れる夜明けへ置く
 			gt := query.GetGameTime(world)
 			gt.TotalTurns = query.NextSpawnerAppearTurn(gt.TotalTurns)
-			query.GetVisionState(world).RequestUpdate()
 			return nil
 		})},
 		{Label: "Advance to raid night", Run: popAfter(func(world w.World) error {
-			// 帯の中のスポナーの一番近い襲撃のターンへ置く。明るさのため視界も求める
+			// 帯の中のスポナーの一番近い襲撃のターンへ置く
 			gt := query.GetGameTime(world)
 			if next, ok := query.NextRaidTurn(world, gt.TotalTurns); ok {
 				gt.TotalTurns = next
 			}
-			query.GetVisionState(world).RequestUpdate()
 			return nil
 		})},
 		{Label: "Advance season", Run: popAfter(func(world w.World) error {
@@ -102,7 +97,7 @@ func debugMenuChoices(world w.World) []Choice {
 			return nil
 		})},
 	}
-	// 天候ごとに、その天候へ切り替えて1スペル分続ける選択肢を足す。視程が変わるので視界も求める
+	// 天候ごとに、その天候へ切り替えて1スペル分続ける選択肢を足す
 	choices = append(choices, Choice{Label: "Weather", Header: true})
 	for k := range gc.NumWeatherKind {
 		kind := gc.WeatherKind(k)
@@ -111,7 +106,6 @@ func debugMenuChoices(world w.World) []Choice {
 			weather := query.GetWeather(world)
 			weather.Current = kind
 			weather.UntilTurn = query.GetGameTime(world).TotalTurns + def.SpellTurnsMax
-			query.GetVisionState(world).RequestUpdate()
 			return nil
 		})})
 	}

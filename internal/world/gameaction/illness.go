@@ -33,9 +33,6 @@ func ContractIllness(world w.World, entity ecs.Entity, ct gc.ConditionType) bool
 		Timer:    illnessOnsetTimer,
 		Severity: gc.TimerToSeverity(illnessOnsetTimer),
 	})
-	if !world.Components.StatsChanged.Has(entity) {
-		world.Components.StatsChanged.Add(entity, &gc.StatsChanged{})
-	}
 	if world.Components.Player.Has(entity) {
 		name := query.ConditionName(world, ct)
 		gamelog.New(query.GetGameLog(world)).

@@ -1,6 +1,7 @@
 package systems
 
 import (
+	"hash/maphash"
 	"image/color"
 	"math"
 
@@ -8,6 +9,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -15,11 +17,8 @@ import (
 
 // VisionSystem はタイルごとの視界を計算するシステム。
 // 計算結果の光源情報は VisionState シングルトンに書き込み、描画側はそこから参照する。
-type VisionSystem struct {
-	// プレイヤー位置キャッシュ（タイル移動ごとに更新）
-	lastPlayer    plane.Coord[consts.WorldPixel]
-	isInitialized bool
-}
+// 視界を決める入力を毎フレーム作り、前に計算したときと違うときだけ計算し直す
+type VisionSystem struct{}
 
 // NewVisionSystem はVisionSystemを初期化する
 func NewVisionSystem() *VisionSystem {
@@ -59,25 +58,35 @@ func (sys *VisionSystem) Update(world w.World) error {
 	}
 	vs := query.GetVisionState(world)
 
-	// 移動ごとの視界更新判定（移動ごとに更新）
-	const updateThreshold = int(consts.TileSize)
-	needsUpdate := !sys.isInitialized ||
-		plane.Abs(int(playerPos.X-sys.lastPlayer.X)) >= updateThreshold ||
-		plane.Abs(int(playerPos.Y-sys.lastPlayer.Y)) >= updateThreshold
-
-	// 外部から要求された視界更新を消費する
-	if vs.ConsumePendingUpdate() {
-		needsUpdate = true
+	// 環境光は明るさと色を持つ。ダンジョンは微小で無彩色、地上は時間帯の日照と色で、屋根の下は
+	// 囲われの日照を受ける割合だけ日照を受ける。昼の屋外は全体が明るく松明が要らず、
+	// ダンジョンと深夜と屋内は松明の届く範囲だけが見える
+	ambient := dungeonAmbient
+	ambientColor := [3]float64{1, 1, 1}
+	if query.IsOnOverworld(world) {
+		gt := query.GetGameTime(world)
+		ambient = overworldDaylight(world.Resources.CalendarDefs, gt)
+		ambientColor = overworldAmbientColor(world.Resources.CalendarDefs, gt)
 	}
-
-	if !needsUpdate {
+	radiusTiles := visionRadiusTiles(world)
+	lights := collectLitLights(world)
+	if !vs.ChangeInputs(gc.VisionInputs{
+		Stage:        query.GetDungeon(world).CurrentStage,
+		Player:       *playerGridElement,
+		Turn:         query.GetGameTime(world).TotalTurns,
+		Ambient:      ambient,
+		AmbientColor: ambientColor,
+		Radius:       radiusTiles,
+		Lights:       lightsDigest(lights),
+		Opaque:       opaqueDigest(world),
+	}) {
 		return nil
 	}
 
 	// 視界遮断タイルのインデックスを構築する
 	blockViewIndex := buildBlockViewIndex(world)
 
-	visionRadius := consts.WorldPixel(visionRadiusTiles(world)) * consts.TileSize
+	visionRadius := consts.WorldPixel(radiusTiles) * consts.TileSize
 	blocks := blocksIn(blockViewIndex)
 
 	// 光源情報を更新前にクリアする
@@ -85,19 +94,10 @@ func (sys *VisionSystem) Update(world w.World) error {
 
 	// 視界内タイルの光源情報を計算し、探索済みマークを行う。
 	// マップ外座標はデータに含めない。
-	// 環境光は明るさと色を持つ。ダンジョンは微小で無彩色、地上は時間帯の日照と色で、屋根の下は
-	// 囲われの日照を受ける割合だけ日照を受ける。昼の屋外は全体が明るく松明が要らず、
-	// ダンジョンと深夜と屋内は松明の届く範囲だけが見える
-	ambient := dungeonAmbient
-	ambientColor := [3]float64{1, 1, 1}
 	var daylightPercents map[gc.GridElement]int
 	if query.IsOnOverworld(world) {
-		gt := query.GetGameTime(world)
-		ambient = overworldDaylight(world.Resources.CalendarDefs, gt)
-		ambientColor = overworldAmbientColor(world.Resources.CalendarDefs, gt)
 		daylightPercents = buildDaylightPercentIndex(world)
 	}
-	lights := collectLitLights(world)
 	visibleTiles := make(map[gc.GridElement]bool)
 	fieldOfView(playerPos, visionRadius, blocks, func(c plane.Coord[consts.Tile], visible bool) {
 		if !visible {
@@ -124,9 +124,6 @@ func (sys *VisionSystem) Update(world w.World) error {
 		visibleTiles[gridElement] = true
 	})
 	vs.VisibleTiles = visibleTiles
-
-	sys.lastPlayer = playerPos
-	sys.isInitialized = true
 
 	return nil
 }
@@ -338,18 +335,57 @@ type litLight struct {
 	light gc.LightSource
 }
 
-// collectLitLights は位置を持ち今照らしている光源を集める。タイルごとに走査しないよう視界の計算の先頭で1度だけ呼ぶ。
-// 手持ち欄の灯りは位置を持たず、プレイヤー自身の光源を通して照らす
+// collectLitLights は照らしている光源を集める。タイルごとに走査しないよう視界の計算の先頭で1度だけ呼ぶ。
+// 持たれている灯りは位置を持たないので、持ち主ごとに最も明るいものを持ち主の位置に置く。
+// 持ち主が自分の灯りも持てば、それと比べて最も明るいもの1つだけを残し、同じ位置で明るさを足さない。
+// 持たれている灯りは拾ったステージの StageBound を持ったまま退避されうるので、退避で絞らず持ち主が現ステージにいるかで絞る
 func collectLitLights(world w.World) []litLight {
 	var lights []litLight
-	lightQuery := query.ActiveFilter2[gc.LightSource, gc.GridElement](world).Query()
+	positioned := map[ecs.Entity]int{}
+	carried := map[ecs.Entity]gc.LightSource{}
+	var owners []ecs.Entity
+	lightQuery := ecs.NewFilter1[gc.LightSource](world.ECS).Query()
 	for lightQuery.Next() {
 		e := lightQuery.Entity()
 		if !query.LightLit(world, e) {
 			continue
 		}
-		ls, pos := lightQuery.Get()
-		lights = append(lights, litLight{pos: *pos, light: *ls})
+		ls := lightQuery.Get()
+		if world.Components.GridElement.Has(e) {
+			if world.Components.Suspended.Has(e) {
+				continue
+			}
+			positioned[e] = len(lights)
+			lights = append(lights, litLight{pos: *world.Components.GridElement.Get(e), light: *ls})
+			continue
+		}
+		owner, ok := query.Carrier(world, e)
+		if !ok || !world.ECS.Alive(owner) || world.Components.Suspended.Has(owner) {
+			continue
+		}
+		best, seen := carried[owner]
+		if !seen {
+			owners = append(owners, owner)
+		}
+		if ls.Radius > best.Radius {
+			carried[owner] = *ls
+		}
+	}
+	for _, owner := range owners {
+		best := carried[owner]
+		if best.Radius <= 0 {
+			continue
+		}
+		if i, ok := positioned[owner]; ok {
+			if best.Radius > lights[i].light.Radius {
+				lights[i].light = best
+			}
+			continue
+		}
+		if !world.Components.GridElement.Has(owner) {
+			continue
+		}
+		lights = append(lights, litLight{pos: *world.Components.GridElement.Get(owner), light: best})
 	}
 	return lights
 }
@@ -418,6 +454,32 @@ func smoothstep(edge0, edge1, x float64) float64 {
 	t := (x - edge0) / (edge1 - edge0)
 	t = math.Max(0, math.Min(1, t))
 	return t * t * (3 - 2*t)
+}
+
+// digestSeed は視界の入力を畳むときの種。VisionState は保存しないので、実行ごとに変わってよい
+var digestSeed = maphash.MakeSeed()
+
+// lightsDigest は点いた灯りの位置と光を、並びによらない1つの値に畳む
+func lightsDigest(lights []litLight) uint64 {
+	var sum uint64
+	for _, l := range lights {
+		sum += maphash.Comparable(digestSeed, l)
+	}
+	return sum
+}
+
+// opaqueDigest はタイル以外の見通せない物の位置を、並びによらない1つの値に畳む。
+// 地上のタイルは20万を超えるので毎フレームは走査しない。数千の物を毎フレーム畳むので、maphash より軽い撹拌を使う
+func opaqueDigest(world w.World) uint64 {
+	var sum uint64
+	q := query.ActiveFilter2[gc.GridElement, gc.Visibility](world).Without(ecs.C[gc.Tile](), ecs.C[gc.Dead]()).Query()
+	for q.Next() {
+		grid, visibility := q.Get()
+		if !visibility.SeeThrough {
+			sum += random.Mix2D(0, grid.X, grid.Y)
+		}
+	}
+	return sum
 }
 
 // buildBlockViewIndex は見通せない地形と置物のタイル座標をインデックス化する

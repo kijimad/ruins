@@ -171,7 +171,7 @@ func TestExecuteInteraction_1ターンで探し終える収納はその場で開
 	require.NoError(t, err)
 	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 10, 9)
 	require.NoError(t, err)
-	world.Components.WeightCapacity.Get(crate).Max = 5 * consts.MilligramPerKg
+	world.Components.StorageCapacity.Get(crate).Max = 5 * consts.MilligramPerKg
 
 	result, err := ExecuteInteraction(player, crate, gc.InteractionStorage, world)
 	require.NoError(t, err)
