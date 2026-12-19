@@ -6560,9 +6560,6 @@ msgstr "枝"
 msgid "A dry branch snapped off a shrub. It catches fire easily."
 msgstr "灌木から折り取った乾いた枝。火が付きやすい"
 
-msgid "Rotate"
-msgstr "回転"
-
 msgid "HP"
 msgstr "HP"
 

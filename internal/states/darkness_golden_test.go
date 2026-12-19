@@ -36,7 +36,6 @@ func TestGolden_PitchDark(t *testing.T) {
 	for _, e := range lit {
 		world.Components.LightSource.Remove(e)
 	}
-	query.GetPlayerCamera(world).Dist = 6
 	for range 2 {
 		require.NoError(t, sm.Update(world))
 	}

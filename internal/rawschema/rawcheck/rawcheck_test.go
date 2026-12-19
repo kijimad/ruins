@@ -365,14 +365,14 @@ func TestValidate_移動コストを0で書くと位置で返す(t *testing.T) {
 	}
 }
 
-func TestValidate_背を壁に向けて立つ置物を通れるようにすると位置で返す(t *testing.T) {
+func TestValidate_床の模様の段に形を書くと位置で返す(t *testing.T) {
 	t.Parallel()
 	var ce *rawcheck.Error
 	require.ErrorAs(t, rawcheck.Validate(makeRefRaws(func(r *rawschema.Raws) {
-		(*r.Props)[0].SpriteRender.Shape = new(rawschema.Facing)
-		(*r.Props)[0].Passable = &rawschema.Passable{}
+		(*r.Props)[0].SpriteRender.Depth = rawschema.SpriteDepthDecal
+		(*r.Props)[0].SpriteRender.Shape = new(rawschema.Linked)
 	})), &ce)
-	assert.Equal(t, []string{"props.0.passableAbsent"}, ce.Paths())
+	assert.Equal(t, []string{"props.0.spriteRender.shapeAbsent"}, ce.Paths())
 }
 
 func TestValidate_絵を切り替える置物はスイッチを持つ(t *testing.T) {

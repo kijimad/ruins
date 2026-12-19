@@ -8,7 +8,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/render3d"
+	"github.com/kijimaD/ruins/internal/tileview"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -88,7 +88,7 @@ func (sys *VisualEffectSystem) Draw(world w.World, screen *ebiten.Image) error {
 	}
 
 	// 投影はフレーム内で不変。ここで1回だけ組み、エンティティごとの描画へ渡す
-	projector, err := render3d.WorldProjector(world)
+	projector, err := tileview.WorldProjector(world)
 	if err != nil {
 		return err
 	}
@@ -166,14 +166,10 @@ func (sys *VisualEffectSystem) drawSplashText(world w.World, screen *ebiten.Imag
 	screen.DrawImage(buf, op)
 }
 
-// drawDamageText はエンティティの立て板の頭にダメージテキストを描画する。
-// Offset は投影後の画面座標へ足す。浮き上がる量は演出であって世界の長さではないので、
-// カメラの遠近やズームで速さが変わらないようにする。
-func (sys *VisualEffectSystem) drawDamageText(screen *ebiten.Image, projector render3d.Projector, face text.Face, gridElement *gc.GridElement, effect *gc.DamageTextEffect) {
-	anchor, ok := projector.BillboardTop(gridElement.Coord)
-	if !ok {
-		return
-	}
+// drawDamageText はエンティティのマスの上の辺にダメージテキストを描画する。
+// Offset は投影後の画面座標へ足す。浮き上がる量は演出であって世界の長さではない
+func (sys *VisualEffectSystem) drawDamageText(screen *ebiten.Image, projector tileview.Projector, face text.Face, gridElement *gc.GridElement, effect *gc.DamageTextEffect) {
+	anchor := projector.TileTop(gridElement.Coord)
 	screenX := float64(anchor.X) + effect.Offset.X
 	screenY := float64(anchor.Y) + effect.Offset.Y
 

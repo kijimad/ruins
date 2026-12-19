@@ -15,7 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// 既定カメラでは上矢印が北、下矢印が南のタイルを指す
+// 上矢印は北、下矢印は南のタイルを指す
 var (
 	northOfPlayer = plane.Coord[consts.Tile]{X: 10, Y: 9}
 	southOfPlayer = plane.Coord[consts.Tile]{X: 10, Y: 11}
@@ -70,6 +70,27 @@ func TestStartDirectionAction(t *testing.T) {
 		assert.Equal(t, es.TransPush, trans.Type)
 		assert.Nil(t, activity.GetLastResult(player, world))
 	})
+}
+
+func TestDirectionOptions_北南西東の隣を矢印の向きのままの候補にする(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	for _, c := range []plane.Coord[consts.Tile]{{X: 10, Y: 9}, {X: 10, Y: 11}, {X: 9, Y: 10}, {X: 11, Y: 10}} {
+		_, err = lifecycle.SpawnProp(world, "wooden_crate", c.X, c.Y)
+		require.NoError(t, err)
+	}
+
+	options, err := directionOptions(world, attackAction(world))
+	require.NoError(t, err)
+
+	assert.Equal(t, []directionOption{
+		{action: ActionMoveNorth, tile: plane.Coord[consts.Tile]{X: 10, Y: 9}},
+		{action: ActionMoveSouth, tile: plane.Coord[consts.Tile]{X: 10, Y: 11}},
+		{action: ActionMoveWest, tile: plane.Coord[consts.Tile]{X: 9, Y: 10}},
+		{action: ActionMoveEast, tile: plane.Coord[consts.Tile]{X: 11, Y: 10}},
+	}, options)
 }
 
 func TestDirectionSelectState_doAction(t *testing.T) {

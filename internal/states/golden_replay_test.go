@@ -152,20 +152,6 @@ func (s indoorOverworldState) OnStart(world w.World) error {
 
 var errNoIndoorTile = errors.New("no indoor tile in the band")
 
-// tiltedOverworldState は地上を始めてから、カメラを地平線の近くまで寝かせる
-type tiltedOverworldState struct {
-	*gs.DungeonState
-}
-
-// OnStart は地上を始めてから、カメラを寝かせる
-func (s tiltedOverworldState) OnStart(world w.World) error {
-	if err := s.DungeonState.OnStart(world); err != nil {
-		return err
-	}
-	query.GetPlayerCamera(world).Pitch = 0.35
-	return nil
-}
-
 // goldenCases は TestGolden が撮る場面の一覧。build は fixture の error をそのまま返し、サブテストで require する。
 // *testing.T を取らないことで golangci-lint の thelper の誤検知を避ける
 var goldenCases = []struct {
@@ -395,9 +381,8 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
-	// LookAround は実際のプレイどおり、3D世界とHUDの上にカーソルと情報パネルを重ねて撮る。
-	// カーソルを足元から離した画も撮る。プレイヤーの真下では投影のずれが最小になり、
-	// 離した位置でこそカーソル枠が実際のタイルに乗っているかが分かる
+	// LookAround は実際のプレイどおり、世界とHUDの上にカーソルと情報パネルを重ねて撮る。
+	// カーソルを足元から離した画も撮る。離した位置でこそカーソル枠が実際のタイルに乗っているかが分かる
 	{
 		name: "LookAround",
 		build: func(w.World) ([]es.State[w.World], error) {
@@ -437,7 +422,7 @@ var goldenCases = []struct {
 		},
 		steps: []replayStep{{shot: true}},
 	},
-	// Shooting は実際のプレイどおり、3D世界とHUDの上に照準と射撃パネルを重ねて撮る。
+	// Shooting は実際のプレイどおり、世界とHUDの上に照準と射撃パネルを重ねて撮る。
 	{
 		name: "Shooting",
 		build: func(w.World) ([]es.State[w.World], error) {
@@ -608,23 +593,6 @@ var goldenCases = []struct {
 	{name: "Overworld_4_Night", build: overworldAtTurn(gc.MidTurnAt(1, gc.TimeNight)), steps: []replayStep{{shot: true}}},       // 夜の中心。寒色で暗い
 	{name: "Overworld_5_Midnight", build: overworldAtTurn(gc.MidTurnAt(1, gc.TimeMidnight)), steps: []replayStep{{shot: true}}}, // 深夜の中心。最も暗い
 	{name: "Overworld_6_Dawn", build: overworldAtTurn(gc.MidTurnAt(1, gc.TimeDawn)), steps: []replayStep{{shot: true}}},         // 夜明けの中心。次の朝へ続く
-	// Overworld_Tilted は Overworld_2_Day のカメラだけを地平線の近くまで寝かせて撮る。普段の視界の端で地面が白い霧へ溶け、
-	// 視界が届く方向にだけ霧の筒が立つ。道の先の建物の陰の方向には筒が立たない
-	{
-		name: "Overworld_Tilted",
-		build: func(world w.World) ([]es.State[w.World], error) {
-			states, err := overworldAtTurn(gc.MidTurnAt(1, gc.TimeDay))(world)
-			if err != nil {
-				return nil, err
-			}
-			ds, ok := states[0].(*gs.DungeonState)
-			if !ok {
-				return nil, fmt.Errorf("unexpected state type %T", states[0])
-			}
-			return []es.State[w.World]{tiltedOverworldState{ds}}, nil
-		},
-		steps: []replayStep{{shot: true}},
-	},
 	// Overworld_Rain は Overworld_2_Day の天候だけを雨にして撮る。屋外に立つので画面に雨の筋が降る
 	{
 		name: "Overworld_Rain",

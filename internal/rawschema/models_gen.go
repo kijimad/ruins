@@ -3071,15 +3071,13 @@ type SpriteRender struct {
 	SpriteSheetName SpriteSheetName `json:"spriteSheetName"`
 }
 
-// SpriteShape 3D で置物を描く形。省くとカメラを向く立て板になる。
-// inset は扉や窓のように壁の並びにはめる薄い板、facing は棚のように並びと隣の空きに合わせて向きを決め、その向きに回した薄い板、
-// flat は土の模様やワープの穴のように地面に寝かせた板、linked は柵のように東西南北の隣の linked の置物へ中心から板を伸ばしてつなぐ格子
+// SpriteShape 置物の形。省くと見えているマスにだけ絵をそのまま描く。段が decal の物は形を省き、地面の段に描いて記憶のマスにも描く。
+// inset は扉や窓のように壁の並びにはめる物で、記憶のマスにも描き、開いた扉はつながる壁の脇へ寄せた細い板にする。
+// linked は柵のように東西南北の隣の linked の置物へ中心から板を伸ばしてつなぐ格子
 type SpriteShape string
 
 // Defines values for SpriteShape.
 const (
-	Facing SpriteShape = "facing"
-	Flat   SpriteShape = "flat"
 	Inset  SpriteShape = "inset"
 	Linked SpriteShape = "linked"
 )
@@ -3087,10 +3085,6 @@ const (
 // Valid indicates whether the value is a known member of the SpriteShape enum.
 func (e SpriteShape) Valid() bool {
 	switch e {
-	case Facing:
-		return true
-	case Flat:
-		return true
 	case Inset:
 		return true
 	case Linked:
@@ -3102,7 +3096,7 @@ func (e SpriteShape) Valid() bool {
 
 // SpriteShapeValues は SpriteShape の値を、スキーマに書いた順に返す。
 func SpriteShapeValues() []SpriteShape {
-	return []SpriteShape{Inset, Facing, Flat, Linked}
+	return []SpriteShape{Inset, Linked}
 }
 
 // SpriteSheet スプライトシート

@@ -1523,10 +1523,6 @@ import (
 	animKeys?:     [...#SpriteKey]
 	// 省くと通れない
 	passable?: #Passable
-	// 棚のように背を壁に向けて立つ置物は通れない
-	if spriteRender.shape != _|_ if spriteRender.shape == "facing" {
-		passableAbsent: true & passable == _|_ @rawgen(-)
-	}
 
 	// 偽か書き忘れだと見通せない
 	seeThrough!: bool
@@ -1953,12 +1949,16 @@ import (
 	// snow・remains・item・player はコードだけが組む段なので、raw の行には書けない
 	depth!: #SpriteDepth & ("floor" | "decal" | "rug" | "taller")
 	shape?: #SpriteShape
+	// 床の模様は地面の段に描くので形を持たない
+	if depth == "decal" {
+		shapeAbsent: true & shape == _|_ @rawgen(-)
+	}
 }
 
-// 3D で置物を描く形。省くとカメラを向く立て板になる。
-// inset は扉や窓のように壁の並びにはめる薄い板、facing は棚のように並びと隣の空きに合わせて向きを決め、その向きに回した薄い板、
-// flat は土の模様やワープの穴のように地面に寝かせた板、linked は柵のように東西南北の隣の linked の置物へ中心から板を伸ばしてつなぐ格子
-#SpriteShape: "inset" | "facing" | "flat" | "linked"
+// 置物の形。省くと見えているマスにだけ絵をそのまま描く。段が decal の物は形を省き、地面の段に描いて記憶のマスにも描く。
+// inset は扉や窓のように壁の並びにはめる物で、記憶のマスにも描き、開いた扉はつながる壁の脇へ寄せた細い板にする。
+// linked は柵のように東西南北の隣の linked の置物へ中心から板を伸ばしてつなぐ格子
+#SpriteShape: "inset" | "linked"
 
 // スプライトシート
 #SpriteSheet: {

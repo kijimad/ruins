@@ -441,7 +441,7 @@ const (
 	// lightFadeLow は光源のフェードの下端。これ以下の環境光では光源が満額効く
 	lightFadeLow = 0.45
 	// lightFadeHigh は光源のフェードの上端。これ以上の環境光では光源が明るさも色も足さない。
-	// ここで消えた明るさは render3d.go の dayOverbright が日中の底上げで補う
+	// ここで消えた明るさは render_tint.go の dayOverbright が日中の底上げで補う
 	lightFadeHigh = 0.8
 	// visibilityThreshold はこの明るさ未満のタイルを見えないとみなす境界。視界を光の届く範囲へ寄せる
 	visibilityThreshold = 0.10

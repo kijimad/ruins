@@ -5,11 +5,11 @@ import (
 	"math"
 	"slices"
 
+	"github.com/hajimehoshi/ebiten/v2"
+
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
-	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/render3d"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -25,9 +25,16 @@ type cubeView struct {
 	angles map[ecs.Entity]float64
 }
 
-// bodyXform は車体のマスを描くための、そのキューブの回す中心と角度と、マスの性質
+// bodyXform は車体のマスを描くための、そのキューブの回し方と、マスの性質
 type bodyXform struct {
-	cx, cz, sin, cos float64
+	// cx は回す中心のタイル座標の x。操縦盤のマスの中心
+	cx float64
+	// cz は回す中心のタイル座標の y
+	cz float64
+	// sin は見た目の角度の正弦
+	sin float64
+	// cos は見た目の角度の余弦
+	cos float64
 	// floor はそのマスに置いた枠の絵。甲板として敷く
 	floor gc.SpriteRender
 	// facility は車体と一緒に回る設備が置かれたマスか
@@ -38,6 +45,15 @@ type bodyXform struct {
 func (x bodyXform) apply(px, pz float64) (float64, float64) {
 	dx, dz := px-x.cx, pz-x.cz
 	return x.cx + dx*x.cos - dz*x.sin, x.cz + dx*x.sin + dz*x.cos
+}
+
+// geoM はタイル座標の点を車体の中心の周りに回す変換を返す。apply と同じ回し方を絵に掛ける
+func (x bodyXform) geoM() ebiten.GeoM {
+	var g ebiten.GeoM
+	g.Translate(-x.cx, -x.cz)
+	g.Rotate(math.Atan2(x.sin, x.cos))
+	g.Translate(x.cx, x.cz)
+	return g
 }
 
 // cubeTurnRate は1フレームで目標の角度へ寄せる割合
@@ -150,42 +166,9 @@ func (v *cubeView) at(c plane.Coord[consts.Tile]) bodyXform {
 	return v.tiles[c]
 }
 
-// drawsAsDeck は e を立て板でなく甲板として描くかを返す。置いた枠は甲板で、床に落とした枠のアイテムは立て板で描く
+// drawsAsDeck は e を甲板として描くかを返す。置いた枠は甲板で、床に落とした枠のアイテムは物として描く
 func (v *cubeView) drawsAsDeck(world w.World, e ecs.Entity) bool {
 	return query.IsPlacedFrame(world, e)
-}
-
-// collectCubeDecks は各キューブの車体のマスに、そこに置いた枠の絵を床として敷く。上に設備と人が乗るよう敷物の段で描く
-func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc) []r3quad {
-	var ge gc.GridElement
-	for _, c := range sys.cube.deckTiles() {
-		xf := sys.cube.at(c)
-		if !projector.TileOnScreen(c, 0) {
-			continue
-		}
-		ge.Coord = c
-		tint, ok, vis := visTint(&ge)
-		if !ok {
-			continue
-		}
-		atlas, ux, uy, uw, uh, found := sys.spriteRect(world, &xf.floor)
-		if !found {
-			continue
-		}
-		fx, fz := float64(c.X), float64(c.Y)
-		corner := func(px, pz float64) render3d.Vec {
-			x, z := xf.apply(px, pz)
-			return render3d.At(x, 0, z)
-		}
-		start := len(quads)
-		sys.addQuad(&quads, corner(fx, fz), corner(fx+1, fz), corner(fx+1, fz+1), corner(fx, fz+1), atlas, ux, uy, uw, uh, tint)
-		quads[len(quads)-1].depth = rawschema.SpriteDepthRug.Rank()
-		quads[len(quads)-1].layer = quadLayerVehicle
-		if !vis {
-			markRemembered(quads[start:])
-		}
-	}
-	return quads
 }
 
 // movesWithBody は e が車体の上に置いた設備で、向き直りで車体と一緒に回るかを返す。置いた設備は Prop と Deployable を

@@ -43,7 +43,6 @@ type EntitySpec struct {
 	Visibility         *Visibility
 	Passage            *Passage
 	Door               *Door
-	Pose               *Pose
 	Item               *Item
 	Prop               *Prop
 	Remains            *Remains
@@ -148,7 +147,6 @@ type Components struct {
 	Visibility         *ecs.Map[Visibility]
 	Passage            *ecs.Map[Passage]
 	Door               *ecs.Map[Door]
-	Pose               *ecs.Map[Pose]
 	Item               *ecs.Map[Item]
 	Prop               *ecs.Map[Prop]
 	Remains            *ecs.Map[Remains]
@@ -253,7 +251,6 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Visibility = ecs.NewMap[Visibility](world)
 	c.Passage = ecs.NewMap[Passage](world)
 	c.Door = ecs.NewMap[Door](world)
-	c.Pose = ecs.NewMap[Pose](world)
 	c.Item = ecs.NewMap[Item](world)
 	c.Prop = ecs.NewMap[Prop](world)
 	c.Remains = ecs.NewMap[Remains](world)
@@ -360,7 +357,6 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Visibility, entity, spec.Visibility)
 	addComp(c.Passage, entity, spec.Passage)
 	addComp(c.Door, entity, spec.Door)
-	addComp(c.Pose, entity, spec.Pose)
 	addComp(c.Item, entity, spec.Item)
 	addComp(c.Prop, entity, spec.Prop)
 	addComp(c.Remains, entity, spec.Remains)

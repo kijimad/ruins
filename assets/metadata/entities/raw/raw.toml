@@ -1453,7 +1453,6 @@
   name = "Pebbles"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "soil_pebbles"
     spriteSheetName = "field"
 
@@ -1462,7 +1461,6 @@
   name = "Dark Soil"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "soil_dark"
     spriteSheetName = "field"
 
@@ -1471,7 +1469,6 @@
   name = "Dry Soil"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "soil_dry"
     spriteSheetName = "field"
 
@@ -1480,7 +1477,6 @@
   name = "Cracked Ground"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "soil_crack"
     spriteSheetName = "field"
 
@@ -1489,7 +1485,6 @@
   name = "Gravel"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "soil_gravel"
     spriteSheetName = "field"
 
@@ -1498,7 +1493,6 @@
   name = "Frost"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "soil_frost"
     spriteSheetName = "field"
 
@@ -1507,7 +1501,6 @@
   name = "Flat Stones"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "soil_stones"
     spriteSheetName = "field"
 
@@ -1516,7 +1509,6 @@
   name = "Frozen Puddle"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "soil_ice"
     spriteSheetName = "field"
 
@@ -1525,7 +1517,6 @@
   name = "Scattered Papers"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "scattered_papers"
     spriteSheetName = "field"
 
@@ -1534,7 +1525,6 @@
   name = "Broken Dishes"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "broken_dishes"
     spriteSheetName = "field"
 
@@ -1543,7 +1533,6 @@
   name = "Fallen Books"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "fallen_books"
     spriteSheetName = "field"
 
@@ -1552,7 +1541,6 @@
   name = "Clothes Pile"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "clothes_pile"
     spriteSheetName = "field"
 
@@ -1561,7 +1549,6 @@
   name = "Spilled Goods"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "spilled_goods"
     spriteSheetName = "field"
 
@@ -1570,7 +1557,6 @@
   name = "Empty Cans"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "empty_cans"
     spriteSheetName = "field"
 
@@ -1579,7 +1565,6 @@
   name = "Ash Pile"
   [decors.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "ash_pile"
     spriteSheetName = "field"
 
@@ -23241,7 +23226,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "floor"
-    shape = "facing"
     spriteKey = "artistic_shelf"
     spriteSheetName = "field"
 
@@ -23395,7 +23379,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "book_shelf_2"
     spriteSheetName = "field"
 
@@ -23420,7 +23403,6 @@
   seeThrough = false
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "wooden_bookshelf"
     spriteSheetName = "field"
   [props.storage]
@@ -23542,7 +23524,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "closet"
     spriteSheetName = "field"
   [props.storage]
@@ -23659,7 +23640,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "dish_shelf"
     spriteSheetName = "field"
   [props.storage]
@@ -23710,7 +23690,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "electric_locker"
     spriteSheetName = "field"
 
@@ -23796,7 +23775,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "goods_shelf"
     spriteSheetName = "field"
   [props.storage]
@@ -23834,7 +23812,6 @@
       id = "iron"
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "iron_shelf"
     spriteSheetName = "field"
 
@@ -24044,7 +24021,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "getabako"
     spriteSheetName = "field"
 
@@ -24073,7 +24049,6 @@
     cost = 10
   [props.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "zabuton"
     spriteSheetName = "field"
 
@@ -24100,7 +24075,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "oshiire"
     spriteSheetName = "field"
   [props.storage]
@@ -24133,7 +24107,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "chadansu"
     spriteSheetName = "field"
   [props.storage]
@@ -24154,7 +24127,6 @@
     cost = 10
   [props.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "futon"
     spriteSheetName = "field"
 
@@ -24472,7 +24444,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "prop_bookshelf"
     spriteSheetName = "field"
 
@@ -24533,7 +24504,6 @@
       id = "iron"
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "refrigerator"
     spriteSheetName = "field"
   [props.storage]
@@ -24612,7 +24582,6 @@
     radius = 2
   [props.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "warp_next_0"
     spriteSheetName = "field"
 
@@ -24681,7 +24650,6 @@
   [props.passable]
   [props.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "warp_next_0"
     spriteSheetName = "field"
   [props.warpNextTrigger]
@@ -24699,7 +24667,6 @@
   [props.passable]
   [props.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "warp_next_0"
     spriteSheetName = "field"
   [props.warpPrevTrigger]
@@ -24713,7 +24680,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "wood_bookshelf"
     spriteSheetName = "field"
 
@@ -25007,7 +24973,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "electric_locker"
     spriteSheetName = "field"
   [props.storage]
@@ -25024,7 +24989,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "floor"
-    shape = "facing"
     spriteKey = "display_cooler"
     spriteSheetName = "field"
 
@@ -25037,7 +25001,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "floor"
-    shape = "facing"
     spriteKey = "magazine_rack"
     spriteSheetName = "field"
 
@@ -25050,7 +25013,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "floor"
-    shape = "facing"
     spriteKey = "vending_machine"
     spriteSheetName = "field"
 
@@ -25144,7 +25106,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "floor"
-    shape = "facing"
     spriteKey = "medicine_cabinet"
     spriteSheetName = "field"
   [props.storage]
@@ -25199,7 +25160,6 @@
   seeThrough = true
   [props.spriteRender]
     depth = "floor"
-    shape = "facing"
     spriteKey = "server_rack"
     spriteSheetName = "field"
 
@@ -25473,7 +25433,6 @@
   [props.passable]
   [props.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "warp_escape_0"
     spriteSheetName = "field"
 
@@ -25576,7 +25535,6 @@
   [props.passable]
   [props.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "warp_next_0"
     spriteSheetName = "field"
 
@@ -25611,7 +25569,6 @@
       id = "scrap_iron"
   [props.spriteRender]
     depth = "taller"
-    shape = "facing"
     spriteKey = "gun_rack"
     spriteSheetName = "field"
   [props.storage]
@@ -25792,7 +25749,6 @@
     cost = 10
   [props.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "sleeping_bag"
     spriteSheetName = "field"
 
@@ -25858,7 +25814,6 @@
     cost = 20
   [props.spriteRender]
     depth = "decal"
-    shape = "flat"
     spriteKey = "fallen_signboard"
     spriteSheetName = "field"
 

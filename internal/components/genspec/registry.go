@@ -49,7 +49,6 @@ var Registry = []Def{
 	{Field: "Visibility"},      // 見通せるかを示す
 	{Field: "Passage"},         // 通れるかと移動コストを示す
 	{Field: "Door"},            // 開閉可能な扉であることを表す
-	{Field: "Pose"},            // マスの中での置き方として、向く方角と立つ位置を保持する
 	{Field: "Item"},            // 可搬アイテムであることを示す
 	{Field: "Prop"},            // 設置物であることを示す
 	{Field: "Remains"},         // 敵や物が消えた跡の装飾であることを示す

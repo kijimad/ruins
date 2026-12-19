@@ -2,19 +2,13 @@ package states
 
 import "github.com/kijimaD/ruins/internal/inputmapper"
 
-// 移動系アクション。移動は4方向のみで、斜めへは視点を回してから直進する
+// 移動系アクション。移動は4方向のみ
 const (
 	ActionMoveNorth inputmapper.ActionID = "move_north"
 	ActionMoveSouth inputmapper.ActionID = "move_south"
 	ActionMoveEast  inputmapper.ActionID = "move_east"
 	ActionMoveWest  inputmapper.ActionID = "move_west"
 	ActionWait      inputmapper.ActionID = "wait"
-)
-
-// 視点操作アクション。カメラの向きを45度単位で回す
-const (
-	ActionRotateLeft  inputmapper.ActionID = "rotate_left"
-	ActionRotateRight inputmapper.ActionID = "rotate_right"
 )
 
 // 画面を開くアクション

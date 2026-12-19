@@ -335,10 +335,6 @@ func TestExtractDebugOverlay(t *testing.T) {
 		world.Resources.Config.ShowAIDebug = true
 		world.Resources.SetScreenDimensions(800, 600)
 
-		camera := world.ECS.NewEntity()
-		world.Components.Camera.Add(camera, &gc.Camera{Scale: 1.0, Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist})
-		world.Components.GridElement.Add(camera, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
-
 		soloAI := world.ECS.NewEntity()
 		world.Components.GridElement.Add(soloAI, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 0}})
 		world.Components.SoloAI.Add(soloAI, &gc.SoloAI{SubState: gc.AIStateChasing, ViewDistance: 5})
@@ -359,10 +355,9 @@ func TestExtractDebugOverlay(t *testing.T) {
 		require.Len(t, data.AIStates, 1)
 		assert.Equal(t, "CHASING", data.AIStates[0].StateText)
 
-		// 視界円の半径は、足元から ViewDistance タイルだけ離れた位置までの画面上の距離になる。
-		// 透視投影なので、タイル数にタイルサイズを掛けた一定値にはならず既定カメラの見え方で決まる
+		// 視界円の半径は、足元から ViewDistance タイルだけ離れた位置までの画面上の距離になる。等倍なので5タイル分の160画素
 		require.Len(t, data.VisionRanges, 1)
-		assert.InDelta(t, 189.46, data.VisionRanges[0].ScaledRadius, 0.01)
+		assert.Equal(t, float32(160), data.VisionRanges[0].ScaledRadius)
 
 		// プレイヤーはHP表示対象から除外され、敵のみ残る
 		require.Len(t, data.HPDisplays, 1)

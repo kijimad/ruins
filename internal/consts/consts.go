@@ -8,7 +8,7 @@ type WorldPixel float64
 
 // ScreenPixel は画面空間のピクセル単位。カメラ変換後の描画位置を表す。
 // WorldPixel とは別型にして、ワールド座標とスクリーン座標の取り違えを型で弾く。
-// タイルから画面への変換は systems.Projector が3Dカメラを通して行う。
+// タイルから画面への変換は tileview.Projector が行う。
 type ScreenPixel float64
 
 // Tile はタイルの位置。ピクセル数ではない
@@ -73,7 +73,7 @@ const (
 	// MapTileHeight はマップの縦タイル数
 	MapTileHeight Tile = 50
 	// VisionRadiusTiles は視界半径（タイル単位）
-	// 視界の境界が画面内に見えないようにする。3Dの斜め視点は遠方まで映すので広めに取る
+	// 晴れた日は視界の境界が画面の外に出る
 	VisionRadiusTiles Tile = 40
 )
 

@@ -21,6 +21,9 @@ type WeatherScreenSystem struct {
 	inds  []uint16
 }
 
+// maxVertsPerBatch は1回の DrawTriangles へ積む頂点数の上限。インデックスが uint16 なので 65535 まで
+const maxVertsPerBatch = 65535
+
 // String はシステム名を返す
 func (sys WeatherScreenSystem) String() string {
 	return "WeatherScreenSystem"

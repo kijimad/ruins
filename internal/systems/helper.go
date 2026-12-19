@@ -55,8 +55,9 @@ func NewSchedule(world w.World) (*schedule.Schedule[w.World, w.Pass], *schedule.
 	}
 
 	draws, err := schedule.NewDrawing(
+		schedule.Draws[w.World](w.DrawField, &RenderSpriteSystem{}),
 		schedule.Draws[w.World](w.DrawOverlay, &WeatherScreenSystem{}, hud, effect),
-		schedule.Draws[w.World](w.DrawSprites, NewRenderSpriteSystem()),
+		schedule.Draws[w.World](w.DrawSprites, &RenderSpriteSystem{FollowCamera: true}),
 	)
 	if err != nil {
 		return nil, nil, err

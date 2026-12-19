@@ -12,7 +12,7 @@ import (
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/render3d"
+	"github.com/kijimaD/ruins/internal/tileview"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -139,12 +139,7 @@ func extractMacroMapData(world w.World) hud.MacroMapData {
 		area, playerTile, hasPlayer, query.CubeTiles(world), query.DiscoveredChunks(world, sb),
 	)
 	view.MarkNests(world.Resources.RawMaster, sb.NorthIndex, sb.ChunkW, sb.ChunkH, area, query.SpawnerTiles(world))
-	// カメラ不在時は北を既定にする
-	var facing gc.Orient
-	if cam := query.GetPlayerCamera(world); cam != nil {
-		facing = cam.Orient
-	}
-	return hud.MacroMapData{HasBand: true, View: view, PlayerFacing: facing, Config: config, Screen: screen, Cube: extractCubeStatus(world)}
+	return hud.MacroMapData{HasBand: true, View: view, Config: config, Screen: screen, Cube: extractCubeStatus(world)}
 }
 
 // extractCubeStatus は地図の下に出すキューブの欄を抽出する。キューブが現ステージにいなければ出さない。
@@ -174,7 +169,7 @@ func extractDebugOverlay(world w.World) hud.DebugOverlayData {
 	// 世界を描くのと同じ投影を使う。デバッグ表示だけ別の変換に取り残すと、
 	// それを手本にして古い変換が新しい箇所へ広がる。
 	// このデバッグ抽出は error を返せないので、投影が組めなければ表示を諦める
-	projector, err := render3d.WorldProjector(world)
+	projector, err := tileview.WorldProjector(world)
 	if err != nil {
 		return hud.DebugOverlayData{Enabled: false}
 	}
@@ -188,10 +183,7 @@ func extractDebugOverlay(world w.World) hud.DebugOverlayData {
 		gridElement := world.Components.GridElement.Get(entity)
 		solo := world.Components.SoloAI.Get(entity)
 
-		screen, ok := projector.BillboardTop(gridElement.Coord)
-		if !ok {
-			continue
-		}
+		screen := projector.TileTop(gridElement.Coord)
 
 		var stateText string
 		switch solo.SubState {
@@ -212,13 +204,9 @@ func extractDebugOverlay(world w.World) hud.DebugOverlayData {
 		})
 
 		// 視界円の半径は、足元から視界距離だけ離れたタイルまでの画面上の距離で表す
-		scaledRadius := float32(0)
-		if base, okBase := projector.TileCenter(gridElement.Coord, 0); okBase {
-			edge := gridElement.Add(plane.Coord[consts.Tile]{X: solo.ViewDistance})
-			if far, okFar := projector.TileCenter(edge, 0); okFar {
-				scaledRadius = float32(math.Abs(float64(far.X - base.X)))
-			}
-		}
+		base := projector.TileCenter(gridElement.Coord)
+		far := projector.TileCenter(gridElement.Add(plane.Coord[consts.Tile]{X: solo.ViewDistance}))
+		scaledRadius := float32(math.Abs(float64(far.X - base.X)))
 		visionRanges = append(visionRanges, hud.VisionRangeInfo{
 			Screen:       screen,
 			ScaledRadius: scaledRadius,
@@ -246,10 +234,7 @@ func extractDebugOverlay(world w.World) hud.DebugOverlayData {
 			entityName = "Unknown"
 		}
 
-		screen, ok := projector.BillboardTop(gridElement.Coord)
-		if !ok {
-			continue
-		}
+		screen := projector.TileTop(gridElement.Coord)
 
 		hpDisplays = append(hpDisplays, hud.HPDisplayInfo{
 			Screen:     screen,

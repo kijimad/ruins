@@ -5,11 +5,11 @@ import "slices"
 // depthOrder は段を描く順。先にあるほど先に、つまり下に描く
 var depthOrder = []SpriteDepth{
 	SpriteDepthFloor,   // 床
-	SpriteDepthSnow,    // 地面に重ねる雪の層。3D の描画だけが使い、実体は持たない
+	SpriteDepthSnow,    // 地面に重ねる雪の層。描画だけが使い、実体は持たない
 	SpriteDepthRemains, // 敵や物が消えた跡
 	SpriteDepthDecal,   // 床の模様。例: 土のしみ、ワープホール
 	SpriteDepthRug,     // 床に置く低いもの。例: 焚き火、開いた扉
-	SpriteDepthTaller,  // 高さのあるもの。例: テーブル、棚、閉じた扉、壁と虚空のタイル。高さのあるタイルは 3D で箱として描く
+	SpriteDepthTaller,  // 高さのあるもの。例: テーブル、棚、閉じた扉、壁と虚空のタイル
 	SpriteDepthItem,    // 拾えるアイテム。テーブルのような高さのある置物と同じマスにあっても、その上に出す
 	SpriteDepthPlayer,  // 操作キャラ。最も手前に描く
 }

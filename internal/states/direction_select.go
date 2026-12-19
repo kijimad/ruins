@@ -13,7 +13,7 @@ import (
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
-	"github.com/kijimaD/ruins/internal/render3d"
+	"github.com/kijimaD/ruins/internal/tileview"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -60,17 +60,13 @@ func directionOptions(world w.World, a directionAction) ([]directionOption, erro
 	if err != nil {
 		return nil, err
 	}
-	var yaw float64
-	if camera := query.GetPlayerCamera(world); camera != nil {
-		yaw = camera.Yaw()
-	}
 	origin := world.Components.GridElement.Get(player).Coord
 	var options []directionOption
 	for _, o := range []directionOption{
-		{action: ActionMoveNorth, tile: origin.Add(gc.RotateScreenDir(gc.DirectionUp, yaw).GetDelta())},
-		{action: ActionMoveSouth, tile: origin.Add(gc.RotateScreenDir(gc.DirectionDown, yaw).GetDelta())},
-		{action: ActionMoveWest, tile: origin.Add(gc.RotateScreenDir(gc.DirectionLeft, yaw).GetDelta())},
-		{action: ActionMoveEast, tile: origin.Add(gc.RotateScreenDir(gc.DirectionRight, yaw).GetDelta())},
+		{action: ActionMoveNorth, tile: origin.Add(gc.DirectionUp.GetDelta())},
+		{action: ActionMoveSouth, tile: origin.Add(gc.DirectionDown.GetDelta())},
+		{action: ActionMoveWest, tile: origin.Add(gc.DirectionLeft.GetDelta())},
+		{action: ActionMoveEast, tile: origin.Add(gc.DirectionRight.GetDelta())},
 	} {
 		if a.accepts(world, o.tile) {
 			options = append(options, o)
@@ -134,14 +130,12 @@ func (st *DirectionSelectState) doAction(world w.World, action inputmapper.Actio
 
 // Draw は候補タイルの枠と操作の案内を描画する
 func (st *DirectionSelectState) Draw(world w.World, screen *ebiten.Image) error {
-	projector, err := render3d.WorldProjector(world)
+	projector, err := tileview.WorldProjector(world)
 	if err != nil {
 		return err
 	}
 	for _, o := range st.options {
-		if corners, ok := projector.TileCorners(o.tile, render3d.TileTopHeight(world, o.tile)); ok {
-			hud.TileFrame(screen, corners, cursorFrameWidth, theme.CursorLook)
-		}
+		hud.TileFrame(screen, projector.TileCorners(o.tile), cursorFrameWidth, theme.CursorLook)
 	}
 
 	const panelHeight = 60

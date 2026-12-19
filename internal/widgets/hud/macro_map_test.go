@@ -1,12 +1,9 @@
 package hud
 
 import (
-	"fmt"
-	"math"
 	"testing"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/loader"
@@ -103,42 +100,33 @@ func TestMacroMap_Draw_現在地は三角ポインタで描く(t *testing.T) {
 		PlayerCell: &plane.Coord[consts.Chunk]{X: 0, Y: 0},
 	}
 	m.Draw(cv, MacroMapData{
-		HasBand:      true,
-		View:         view,
-		PlayerFacing: 0,
-		Config:       MacroMapConfig{Width: 150, Height: 150, MinGlyphPx: 999, CellPx: 10},
-		Screen:       ScreenDimensions{Width: 1024, Height: 768},
+		HasBand: true,
+		View:    view,
+		Config:  MacroMapConfig{Width: 150, Height: 150, MinGlyphPx: 999, CellPx: 10},
+		Screen:  ScreenDimensions{Width: 1024, Height: 768},
 	})
 
 	assert.Len(t, cv.triangles, 2, "現在地は上下対称の二色針(前方金・後方シルバー)で示す")
 	assert.Empty(t, cv.strokeRects, "四角枠の現在地マーカーは描かない")
 }
 
-func TestDrawMapGrid_現在地ポインタは画面の上へ進む方角を指す(t *testing.T) {
+func TestDrawMapGrid_現在地ポインタは北を指す(t *testing.T) {
 	t.Parallel()
 
 	// PlayerCell(0,0)・cell=20 なので中央は (10,10)
 	const cell = 20
-	cx, cy, fwd := 10.0, 10.0, playerMarkerTip*float64(cell)
-	for o := range gc.CameraOrientCount {
-		facing := gc.Orient(o)
-		t.Run(fmt.Sprintf("Orient%d", o), func(t *testing.T) {
-			t.Parallel()
-			cv := &fakeCanvas{}
-			view := overworld.MacroView{
-				Cells:      [][]overworld.MacroCell{{{Glyph: '.', Discovered: true}}},
-				PlayerCell: &plane.Coord[consts.Chunk]{X: 0, Y: 0},
-			}
-			DrawMapGrid(cv, view, MapGridStyle{CellPx: cell, MinGlyphPx: 999, PlayerFacing: facing})
-
-			delta := gc.RotateScreenDir(gc.DirectionUp, facing.Yaw()).GetDelta()
-			norm := math.Hypot(float64(delta.X), float64(delta.Y))
-			require.Len(t, cv.triangles, 2, "前方と後方の2枚を描く")
-			tip := cv.triangles[0][0]
-			assert.InDelta(t, cx+fwd*float64(delta.X)/norm, float64(tip[0]), 1e-4)
-			assert.InDelta(t, cy+fwd*float64(delta.Y)/norm, float64(tip[1]), 1e-4)
-		})
+	cv := &fakeCanvas{}
+	view := overworld.MacroView{
+		Cells:      [][]overworld.MacroCell{{{Glyph: '.', Discovered: true}}},
+		PlayerCell: &plane.Coord[consts.Chunk]{X: 0, Y: 0},
 	}
+	DrawMapGrid(cv, view, MapGridStyle{CellPx: cell, MinGlyphPx: 999})
+
+	left, right := [2]float32{10 - playerMarkerHalf*cell, 10}, [2]float32{10 + playerMarkerHalf*cell, 10}
+	assert.Equal(t, [][3][2]float32{
+		{{10, 10 - playerMarkerTip*cell}, left, right},
+		{{10, 10 + playerMarkerTip*cell}, left, right},
+	}, cv.triangles)
 }
 
 func TestDrawMapGrid_プレイヤー不在なら現在地ポインタを描かない(t *testing.T) {
