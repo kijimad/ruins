@@ -38,27 +38,27 @@ func idleOffset(m gc.IdleMotion, tick int64) (dx, dy, sink int) {
 }
 
 // appendIdle は d を揺れの分だけずらして積む。ずらしは絵の画素の整数で掛け、引き伸ばさない。
-// sink があれば絵を上下2枚に分け、中ほどの行より上の矩形を sink 画素下げ、下の矩形は上から sink 行を削って元の位置に置く。
-// どの行も一度しか写らず、絵は足元を動かさずに sink 画素だけ縦に縮む
+// sink があれば、中ほどの行より上に sink 本の継ぎ目を等間隔に置き、継ぎ目の行を1つずつ落として、上の帯ほど多く下げる。
+// 継ぎ目ごとのずれは1画素で、どの行も一度しか写らず、絵は足元を動かさずに sink 画素だけ縦に縮む
 func appendIdle(draws []spriteDraw, d spriteDraw, dx, dy, sink int) []spriteDraw {
-	h := d.src.Dy()
-	mid := h / 2
-	sink = min(sink, h-mid)
-	shifted := func(src image.Rectangle, x, y int) spriteDraw {
+	mid := d.src.Dy() / 2
+	sink = min(sink, mid)
+	band := func(top, bottom, shift int) spriteDraw {
 		s := d
-		s.src = src
+		s.src = image.Rect(d.src.Min.X, d.src.Min.Y+top, d.src.Max.X, d.src.Min.Y+bottom)
 		var g ebiten.GeoM
-		g.Translate(float64(x), float64(y))
+		g.Translate(float64(dx), float64(top+shift-dy))
 		g.Concat(d.geo)
 		s.geo = g
 		return s
 	}
-	if sink == 0 {
-		return append(draws, shifted(d.src, dx, -dy))
+	top := 0
+	for j := 1; j <= sink; j++ {
+		seam := mid * j / sink
+		draws = append(draws, band(top, seam, sink-j+1))
+		top = seam + 1
 	}
-	upper := image.Rect(d.src.Min.X, d.src.Min.Y, d.src.Max.X, d.src.Min.Y+mid)
-	lower := image.Rect(d.src.Min.X, d.src.Min.Y+mid+sink, d.src.Max.X, d.src.Max.Y)
-	return append(draws, shifted(upper, dx, sink-dy), shifted(lower, dx, mid+sink-dy))
+	return append(draws, band(top, d.src.Dy(), 0))
 }
 
 // appendMoving は形の無い物の d を積む。IdleMotion を持ち死んでいない物は、今の Update の回数 now の待機の揺れを足す。

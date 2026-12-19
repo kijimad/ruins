@@ -61,12 +61,13 @@ func TestAppendIdle(t *testing.T) {
 			{src, [2]float64{2 + 2.0/32, 3 - 1.0/32}, [2]float64{3 + 2.0/32, 4 - 1.0/32}},
 		}, placed(appendIdle(nil, d, 2, 1, 0)))
 	})
-	t.Run("沈みは上下2枚に分け足元を動かさずどの行も一度だけ写す", func(t *testing.T) {
+	t.Run("沈みは中ほどより上に継ぎ目を等間隔に置き上の帯ほど多く下げ足元を動かさない", func(t *testing.T) {
 		t.Parallel()
 		assert.Equal(t, [][3]any{
-			{image.Rect(32, 0, 64, 16), [2]float64{2, 3 + 1.0/32}, [2]float64{3, 3.5 + 1.0/32}},
+			{image.Rect(32, 0, 64, 8), [2]float64{2, 3 + 2.0/32}, [2]float64{3, 3 + 10.0/32}},
+			{image.Rect(32, 9, 64, 16), [2]float64{2, 3 + 10.0/32}, [2]float64{3, 3 + 17.0/32}},
 			{image.Rect(32, 17, 64, 32), [2]float64{2, 3 + 17.0/32}, [2]float64{3, 4}},
-		}, placed(appendIdle(nil, d, 0, 0, 1)))
+		}, placed(appendIdle(nil, d, 0, 0, 2)))
 	})
 }
 
@@ -99,8 +100,9 @@ func TestAppendMoving(t *testing.T) {
 			out = append(out, [3]any{s.src, [2]float64{x0, y0}, [2]float64{x1, y1}})
 		}
 		assert.Equal(t, [][3]any{
-			{image.Rect(0, 0, 32, 16), [2]float64{1, 1 + 2.0/32}, [2]float64{2, 1.5 + 2.0/32}},
-			{image.Rect(0, 18, 32, 32), [2]float64{1, 1 + 18.0/32}, [2]float64{2, 2}},
+			{image.Rect(0, 0, 32, 8), [2]float64{1, 1 + 2.0/32}, [2]float64{2, 1 + 10.0/32}},
+			{image.Rect(0, 9, 32, 16), [2]float64{1, 1 + 10.0/32}, [2]float64{2, 1 + 17.0/32}},
+			{image.Rect(0, 17, 32, 32), [2]float64{1, 1 + 17.0/32}, [2]float64{2, 2}},
 		}, out)
 	})
 	t.Run("死んだ物は揺らさない", func(t *testing.T) {
