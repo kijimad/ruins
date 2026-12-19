@@ -13,6 +13,7 @@ import (
 
 var (
 	errZoneNoBaseFacility            = errors.New("zone has no base facility")
+	errDoorStepNotDoor               = errors.New("door step prop has no door")
 	errDistrictSizeOutOfSlot         = errors.New("district size does not fit in its slot")
 	errDistrictTooShort              = errors.New("district is shorter than its layers")
 	errDistrictLayers                = errors.New("district layers do not fit its pattern")
@@ -62,10 +63,25 @@ func validateRules(raws rawschema.Raws) error {
 		validateWeathers,
 		validateGrounds,
 		validateNeedStages,
+		validateDoorSteps,
 	}
 	for _, v := range validators {
 		if err := v(raws); err != nil {
 			return err
+		}
+	}
+	return nil
+}
+
+// validateDoorSteps は扉を置く段が指す置物が、扉の欄を持つことを検証する
+func validateDoorSteps(raws rawschema.Raws) error {
+	for _, step := range PtrSlice(raws.DoorSteps) {
+		prop, err := GetProp(raws, step.PropId)
+		if err != nil {
+			return fmt.Errorf("door step %q: %w", step.Id, err)
+		}
+		if prop.Door == nil {
+			return fmt.Errorf("door step %q prop %q: %w", step.Id, step.PropId, errDoorStepNotDoor)
 		}
 	}
 	return nil

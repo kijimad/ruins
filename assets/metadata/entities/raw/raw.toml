@@ -2321,6 +2321,7 @@
 [[doorSteps]]
   chance = 0.8
   id = "doors"
+  propId = "door"
 
 [[dropTables]]
   id = "bat"

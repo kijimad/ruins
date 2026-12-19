@@ -693,6 +693,9 @@ import (
 #DoorStep: {
 	id!:     #EntityID
 	chance!: #Chance
+	// 置く扉の置物。扉の欄を持つ行を指す
+	propId!:    #EntityID
+	propId_ref: _propIDs[propId] @rawgen(-)
 }
 
 // 1つの部屋を描き、柱・障害物・迷路・台座のどれかを足す段

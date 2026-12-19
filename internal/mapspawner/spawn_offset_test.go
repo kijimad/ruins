@@ -162,7 +162,7 @@ func TestSpawnAt_扉生成エラーを伝播する(t *testing.T) {
 	world.Resources.RawMaster = rawschema.Raws{}
 	plan := newTestSpawnPlan(world)
 	plan.Doors = []mapplanner.DoorSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Orientation: gc.DoorOrientationHorizontal},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "door", Orientation: gc.DoorOrientationHorizontal},
 	}
 
 	level, err := SpawnAt(world, plan, 0, 0)

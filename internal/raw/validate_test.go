@@ -276,6 +276,33 @@ func TestValidateRemedies(t *testing.T) {
 	}
 }
 
+func TestValidateDoorSteps(t *testing.T) {
+	t.Parallel()
+	props := &[]rawschema.Prop{
+		{Id: "door", Door: &rawschema.DoorRaw{}},
+		{Id: "crate"},
+	}
+	tests := []struct {
+		name    string
+		propID  string
+		wantErr error
+	}{
+		{name: "扉の欄を持つ置物は通る", propID: "door"},
+		{name: "扉の欄を持たない置物はエラー", propID: "crate", wantErr: errDoorStepNotDoor},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			err := validateDoorSteps(rawschema.Raws{Props: props, DoorSteps: &[]rawschema.DoorStep{{Id: "doors", PropId: tt.propID}}})
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+		})
+	}
+}
+
 func TestValidateGrounds(t *testing.T) {
 	t.Parallel()
 

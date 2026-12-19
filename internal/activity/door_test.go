@@ -26,7 +26,7 @@ func TestOpenDoorBehavior(t *testing.T) {
 		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 		// SpawnDoor は閉じた扉を実コンポーネント一式で生成する
-		door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
+		door, err := lifecycle.SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 
 		result, err := Execute(NewOpenDoorActivity(door), player, world)
@@ -129,7 +129,7 @@ func TestOpenDoorBehavior_DoTurn(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
+		door, err := lifecycle.SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 		require.NoError(t, lifecycle.OpenDoor(world, door))
 		odb := &OpenDoorBehavior{}
@@ -153,7 +153,7 @@ func TestCloseDoorBehavior(t *testing.T) {
 		var err error
 		player, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: doorCoord.X - 1, Y: doorCoord.Y}, "ash")
 		require.NoError(t, err)
-		door, err = lifecycle.SpawnDoor(world, doorCoord, gc.DoorOrientationHorizontal)
+		door, err = lifecycle.SpawnDoor(world, "door", doorCoord, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 		// SpawnDoor は閉じた扉を作るため、閉扉を試すには開けておく
 		require.NoError(t, lifecycle.OpenDoor(world, door))
@@ -283,7 +283,7 @@ func TestCloseDoorBehavior_DoTurn(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		// SpawnDoor は閉じた扉を作る
-		door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
+		door, err := lifecycle.SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 		cdb := &CloseDoorBehavior{}
 		comp := &gc.Activity{BehaviorName: gc.BehaviorCloseDoor, Params: &gc.CloseDoorParams{Target: door}}

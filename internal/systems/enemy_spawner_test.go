@@ -219,7 +219,7 @@ func TestIsNestSite(t *testing.T) {
 		{"開けた所なら置ける", func(*testing.T, w.World) {}, true},
 		{"扉があれば置かない", func(t *testing.T, world w.World) {
 			t.Helper()
-			_, err := lifecycle.SpawnDoor(world, at(15, 15), gc.DoorOrientationHorizontal)
+			_, err := lifecycle.SpawnDoor(world, "door", at(15, 15), gc.DoorOrientationHorizontal)
 			require.NoError(t, err)
 		}, false},
 		{"通れない地形のタイルがあれば置かない", func(t *testing.T, world w.World) {

@@ -68,14 +68,14 @@ func settlementLayoutAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[const
 		return settlementLayout{}, fmt.Errorf("failed to plan settlement %q: %w", fac, err)
 	}
 	facing := settlementFacing(raws, runSeed, c, cols, spawnRow)
-	fence := fenceOf(raws)
-	cells := facingCells(base, facing, rng, fence)
+	fence, door := fenceOf(raws), doorOf(raws)
+	cells := facingCells(base, facing, rng, fence, door)
 	origin := plane.Coord[consts.Tile]{X: chunkW/2 - consts.Tile(len(cells[0]))/2, Y: chunkH/2 - consts.Tile(len(cells))/2}
 	along := origin.X
 	if facing == RoadW || facing == RoadE {
 		along = origin.Y
 	}
-	return settlementLayout{fac: fac, seed: seed, cells: cells, origin: origin, facing: facing, entrance: along + entranceOf(cells, facing, fence)}, nil
+	return settlementLayout{fac: fac, seed: seed, cells: cells, origin: origin, facing: facing, entrance: along + entranceOf(cells, facing, fence, door)}, nil
 }
 
 // drivewaySegs はチャンクの縁から施設の絵の手前まで、玄関の位置を通る道の辺を絶対タイル座標で返す。絵の中は施設の柵や地面のままにする
@@ -103,7 +103,7 @@ func (l settlementLayout) drivewaySegs(c plane.Coord[consts.Chunk], chunkW, chun
 
 // entranceOf は絵 cells の side の側の縁に沿った玄関の位置を、絵の中の座標で返す。玄関はその縁の両側を柵に挟まれた切れ目の真ん中にする。
 // 切れ目が無ければ、その側に最も近い扉の並びの真ん中にする。偶数の幅の道が切れ目の真ん中に来るよう、真ん中は大きい側へ寄せる
-func entranceOf(cells [][]maptemplate.MapCell, side RoadDir, fence func(maptemplate.MapCell) bool) consts.Tile {
+func entranceOf(cells [][]maptemplate.MapCell, side RoadDir, fence, door func(maptemplate.MapCell) bool) consts.Tile {
 	middle := func(r [2]int) consts.Tile { return consts.Tile((r[0] + r[1] + 1) / 2) }
 	if r, ok := fenceGap(cells, side, fence); ok {
 		return middle(r)
@@ -113,7 +113,7 @@ func entranceOf(cells [][]maptemplate.MapCell, side RoadDir, fence func(maptempl
 		depthMax = len(cells[0])
 	}
 	for depth := range depthMax {
-		if doors := runsOf(edgeLine(cells, side, depth), func(c maptemplate.MapCell) bool { return c.Prop == "door" }); len(doors) > 0 {
+		if doors := runsOf(edgeLine(cells, side, depth), door); len(doors) > 0 {
 			return middle(doors[0])
 		}
 	}
@@ -122,7 +122,7 @@ func entranceOf(cells [][]maptemplate.MapCell, side RoadDir, fence func(maptempl
 
 // entranceSide は絵の玄関がある側を返す。縁に柵がある絵では、両側を柵に挟まれた切れ目がある縁の側にする。切れ目が複数の縁にあれば
 // roadDirs の順で最初の側にする。柵の無い絵では、縁に最も近い扉の側にする。玄関の側が決まらなければ0
-func entranceSide(cells [][]maptemplate.MapCell, fence func(maptemplate.MapCell) bool) RoadDir {
+func entranceSide(cells [][]maptemplate.MapCell, fence, door func(maptemplate.MapCell) bool) RoadDir {
 	fenced := false
 	for _, d := range roadDirs {
 		if _, ok := fenceGap(cells, d, fence); ok {
@@ -133,7 +133,7 @@ func entranceSide(cells [][]maptemplate.MapCell, fence func(maptemplate.MapCell)
 	if fenced {
 		return 0
 	}
-	return doorSide(cells)
+	return doorSide(cells, door)
 }
 
 // fenceGap は絵の side の側の縁で、両側を柵に挟まれた切れ目の範囲を返す。縁の角の柵の無いマスは切れ目にしない
@@ -185,17 +185,27 @@ func runsOf(line []maptemplate.MapCell, match func(maptemplate.MapCell) bool) []
 }
 
 // fenceOf はマスに柵の類が立つかを返す判定を、raw の置物の行から作る。隣とつながる形の置物を柵とみなす。raw で隣とつながる形を
-// 持つ置物は柵の類だけなので、柵でない物をその形で描くときはこの判定を見直す。id の集合は作るときに一度だけ組み、
-// 判定は読むだけなので並行して呼べる。空の id と raw に無い id は柵でない
+// 持つ置物は柵の類だけなので、柵でない物をその形で描くときはこの判定を見直す
 func fenceOf(raws rawschema.Raws) func(maptemplate.MapCell) bool {
-	linked := map[string]bool{}
+	return propWhere(raws, func(p rawschema.Prop) bool { return p.SpriteRender.HasShape(rawschema.Linked) })
+}
+
+// doorOf はマスに扉が立つかを返す判定を、raw の置物の行から作る。扉の欄を持つ置物を扉とみなす
+func doorOf(raws rawschema.Raws) func(maptemplate.MapCell) bool {
+	return propWhere(raws, func(p rawschema.Prop) bool { return p.Door != nil })
+}
+
+// propWhere はマスの置物が match に当たるかを返す判定を作る。id の集合は作るときに一度だけ組み、
+// 判定は読むだけなので並行して呼べる。空の id と raw に無い id は当たらない
+func propWhere(raws rawschema.Raws, match func(rawschema.Prop) bool) func(maptemplate.MapCell) bool {
+	ids := map[string]bool{}
 	props := raw.PtrSlice(raws.Props)
 	for i := range props {
-		if props[i].SpriteRender.HasShape(rawschema.Linked) {
-			linked[props[i].Id] = true
+		if match(props[i]) {
+			ids[props[i].Id] = true
 		}
 	}
-	return func(c maptemplate.MapCell) bool { return linked[c.Prop] }
+	return func(c maptemplate.MapCell) bool { return ids[c.Prop] }
 }
 
 // settlementAt は集落の種類を raw の settlements の行から重みの比で選ぶ。純粋に (runSeed, 座標) の
@@ -219,14 +229,14 @@ func settlementAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chun
 
 // facingCells は施設の絵 cells を、玄関が facing の側を向く回転と反転から rng で1つ選んで返す。玄関がその側を向く向きが無ければ、
 // 全ての向きから選ぶ
-func facingCells(cells [][]maptemplate.MapCell, facing RoadDir, rng *rand.Rand, fence func(maptemplate.MapCell) bool) [][]maptemplate.MapCell {
+func facingCells(cells [][]maptemplate.MapCell, facing RoadDir, rng *rand.Rand, fence, door func(maptemplate.MapCell) bool) [][]maptemplate.MapCell {
 	all := make([][][]maptemplate.MapCell, 0, 8)
 	var matched [][][]maptemplate.MapCell
 	for turns := range 4 {
 		for _, mirror := range []bool{false, true} {
 			t := maptemplate.TransformCells(cells, turns, mirror)
 			all = append(all, t)
-			if entranceSide(t, fence) == facing {
+			if entranceSide(t, fence, door) == facing {
 				matched = append(matched, t)
 			}
 		}
@@ -238,12 +248,12 @@ func facingCells(cells [][]maptemplate.MapCell, facing RoadDir, rng *rand.Rand, 
 }
 
 // doorSide は絵の扉のうち縁に最も近いものが向く側を返す。扉が無ければ0
-func doorSide(cells [][]maptemplate.MapCell) RoadDir {
+func doorSide(cells [][]maptemplate.MapCell, door func(maptemplate.MapCell) bool) RoadDir {
 	h, w := len(cells), len(cells[0])
 	best, side := h+w, RoadDir(0)
 	for y, row := range cells {
 		for x, cell := range row {
-			if cell.Prop != "door" {
+			if !door(cell) {
 				continue
 			}
 			for _, e := range []struct {

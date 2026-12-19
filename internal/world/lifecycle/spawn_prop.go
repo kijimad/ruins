@@ -172,19 +172,22 @@ func SpawnDungeonEntrance(world w.World, x consts.Tile, y consts.Tile, definitio
 	return e, nil
 }
 
-// SpawnDoor は raw の door prop から扉を生成し、向きに合わせて閉じた姿にする
-func SpawnDoor(world w.World, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation) (ecs.Entity, error) {
-	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, "door")
+// SpawnDoor は扉の欄を持つ置物の行 id から扉を生成し、向きに合わせて閉じた姿にする
+func SpawnDoor(world w.World, id string, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation) (ecs.Entity, error) {
+	prop, err := raw.GetProp(world.Resources.RawMaster, id)
+	if err != nil {
+		return gc.InvalidEntity, err
+	}
+	if prop.Door == nil {
+		return gc.InvalidEntity, fmt.Errorf("%w: %s", ErrNotDoor, id)
+	}
+	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, id)
 	if err != nil {
 		return gc.InvalidEntity, err
 	}
 	entitySpec.GridElement = &gc.GridElement{Coord: pos}
 	entitySpec.LocationOnField = &gc.LocationOnField{}
 	entitySpec.Door.Orientation = orientation
-	prop, err := raw.GetProp(world.Resources.RawMaster, "door")
-	if err != nil {
-		return gc.InvalidEntity, err
-	}
 	entitySpec.SpriteRender.SpriteKey = doorSpriteKey(*prop.Door, orientation, false)
 
 	e := world.Components.AddEntity(world.ECS, &entitySpec)

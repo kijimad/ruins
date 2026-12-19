@@ -149,7 +149,7 @@ func TestCollectObjects_開いた扉は見えていても記憶のマスでも�
 			world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
 				"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"door_vertical_closed": {Width: 32, Height: 32}}},
 			})
-			door, err := lifecycle.SpawnDoor(world, center, gc.DoorOrientationHorizontal)
+			door, err := lifecycle.SpawnDoor(world, "door", center, gc.DoorOrientationHorizontal)
 			require.NoError(t, err)
 			require.NoError(t, lifecycle.OpenDoor(world, door))
 			visTint := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, tc.visible }

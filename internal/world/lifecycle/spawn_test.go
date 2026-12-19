@@ -349,7 +349,7 @@ func TestSpawnDoor(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		door, err := SpawnDoor(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, gc.DoorOrientationVertical)
+		door, err := SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 10, Y: 10}, gc.DoorOrientationVertical)
 		require.NoError(t, err, "SpawnDoor should not return an error")
 
 		// SpriteRenderを確認（entity=0は有効なエンティティIDなので、コンポーネントの存在でチェック）
@@ -374,7 +374,7 @@ func TestSpawnDoor(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 
-		door, err := SpawnDoor(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, gc.DoorOrientationHorizontal)
+		door, err := SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 10, Y: 10}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 
 		// SpriteRenderを確認
@@ -385,13 +385,21 @@ func TestSpawnDoor(t *testing.T) {
 		doorComp := world.Components.Door.Get(door)
 		assert.Equal(t, gc.DoorOrientationHorizontal, doorComp.Orientation)
 	})
+
+	t.Run("扉の欄を持たない置物はエラー", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+
+		_, err := SpawnDoor(world, "fence", plane.Coord[consts.Tile]{X: 10, Y: 10}, gc.DoorOrientationHorizontal)
+		require.ErrorIs(t, err, ErrNotDoor)
+	})
 }
 
 func TestDoor_開閉で高さが切り替わる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	door, err := SpawnDoor(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, gc.DoorOrientationHorizontal)
+	door, err := SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 10, Y: 10}, gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
 
 	// 閉じた扉は高さのある障壁で、ドロップシャドウを落とす高さ

@@ -758,6 +758,9 @@ type DoorStep struct {
 	Chance Chance `json:"chance"`
 
 	Id EntityID `json:"id"`
+
+	// PropId 置く扉の置物。扉の欄を持つ行を指す
+	PropId EntityID `json:"propId"`
 }
 
 // DropTable ドロップテーブル

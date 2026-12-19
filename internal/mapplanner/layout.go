@@ -141,7 +141,7 @@ func newStep(raws rawschema.Raws, id string, tiles rawschema.LayoutTiles) (MetaM
 		return LineCorridorPlanner{FloorTile: tiles.Floor, WallTile: tiles.Wall, Width: r.Width}, nil
 	}
 	if r, ok := raw.FindByKey(raws.DoorSteps, func(r rawschema.DoorStep) string { return r.Id }, id); ok {
-		return DoorPlanner{DoorChance: r.Chance}, nil
+		return DoorPlanner{DoorChance: r.Chance, PropID: r.PropId}, nil
 	}
 	if r, ok := raw.FindByKey(raws.BigRoomSteps, func(r rawschema.BigRoomStep) string { return r.Id }, id); ok {
 		return BigRoomDraw{Row: r, Tiles: tiles}, nil

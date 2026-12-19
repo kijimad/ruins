@@ -86,7 +86,7 @@ func TestAutoInteractionSystem_OnCollisionWay(t *testing.T) {
 	require.NoError(t, err)
 
 	// OnCollision方式の扉をプレイヤーと隣接して置く
-	door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
+	door, err := lifecycle.SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
 
 	// システム実行

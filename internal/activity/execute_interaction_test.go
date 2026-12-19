@@ -80,7 +80,7 @@ func TestExecuteInteraction_Door(t *testing.T) {
 		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
-		doorEntity, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
+		doorEntity, err := lifecycle.SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 
 		// ExecuteInteractionを実行
@@ -102,7 +102,7 @@ func TestExecuteInteraction_Door(t *testing.T) {
 		player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
 
-		doorEntity, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
+		doorEntity, err := lifecycle.SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 11, Y: 10}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 		world.Components.Door.Get(doorEntity).IsOpen = true
 

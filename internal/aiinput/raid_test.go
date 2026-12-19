@@ -90,7 +90,7 @@ func TestPlanRaidAction_道の上の扉を殴る(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, at(20, 20), "ash")
 	require.NoError(t, err)
-	door, err := lifecycle.SpawnDoor(world, at(20, 23), gc.DoorOrientationHorizontal)
+	door, err := lifecycle.SpawnDoor(world, "door", at(20, 23), gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
 	raider, err := lifecycle.SpawnEnemy(world, at(20, 24), "stray_dog")
 	require.NoError(t, err)

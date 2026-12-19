@@ -34,6 +34,7 @@ type DecorSpec struct {
 // DoorSpec はドア配置仕様を表す
 type DoorSpec struct {
 	plane.Coord[consts.Tile]
+	Name        string // 扉の置物の行 id
 	Orientation gc.DoorOrientation
 }
 

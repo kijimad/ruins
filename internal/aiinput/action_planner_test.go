@@ -618,7 +618,7 @@ func TestPlanTerritorialAction_閉じた扉の向こうの縄張りへは戻れ�
 	}
 	solo.Origin = plane.Coord[consts.Tile]{X: 10, Y: 10}
 	entity := setupTestAI(t, world, 19, 10, solo)
-	_, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 18, Y: 10}, gc.DoorOrientationVertical)
+	_, err := lifecycle.SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 18, Y: 10}, gc.DoorOrientationVertical)
 	require.NoError(t, err)
 	si := query.GetSpatialIndex(world)
 	si.Built, si.MapWidth, si.MapHeight = true, 30, 30

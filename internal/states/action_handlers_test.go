@@ -287,7 +287,7 @@ func TestGetInteractionActions_Prop(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
-		door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 10, Y: 9}, gc.DoorOrientationHorizontal)
+		door, err := lifecycle.SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 10, Y: 9}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnProp(world, "wooden_crate", 10, 11)
 		require.NoError(t, err)
