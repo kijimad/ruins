@@ -85,7 +85,7 @@ func assertComplexWorldRestored(t *testing.T, world w.World) {
 	require.True(t, world.ECS.Alive(playerEntity), "復元後のプレイヤーが生存している")
 	assert.Equal(t, i18n.Msgid("テストプレイヤー"), world.Components.Name.Get(playerEntity).Name)
 	assert.Equal(t, 100, world.Components.HP.Get(playerEntity).Max, "HPが値まで復元される")
-	assert.Equal(t, 9, world.Components.Abilities.Get(playerEntity).Agility.Total, "能力値が復元される")
+	assert.Equal(t, 9, world.Components.Abilities.Get(playerEntity).Agility.Base, "能力値が復元される")
 
 	// 敵NPCが3体（丸ごと保存で復元される）
 	npcCount := 0
@@ -155,12 +155,12 @@ func createComplexDeterministicWorld(t *testing.T) w.World {
 	world.Components.FactionAlly.Add(player, &gc.FactionAlly{})
 	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: consts.Tile(10), Y: consts.Tile(15)}})
 	world.Components.Abilities.Add(player, &gc.Abilities{
-		Vitality:  gc.Ability{Base: 10, Modifier: 0, Total: 10},
-		Strength:  gc.Ability{Base: 8, Modifier: 0, Total: 8},
-		Sensation: gc.Ability{Base: 6, Modifier: 0, Total: 6},
-		Dexterity: gc.Ability{Base: 7, Modifier: 0, Total: 7},
-		Agility:   gc.Ability{Base: 9, Modifier: 0, Total: 9},
-		Defense:   gc.Ability{Base: 5, Modifier: 0, Total: 5},
+		Vitality:  gc.Ability{Base: 10},
+		Strength:  gc.Ability{Base: 8},
+		Sensation: gc.Ability{Base: 6},
+		Dexterity: gc.Ability{Base: 7},
+		Agility:   gc.Ability{Base: 9},
+		Defense:   gc.Ability{Base: 5},
 	})
 	world.Components.HP.Add(player, &gc.HP{Current: 100, Max: 100})
 	world.Components.WeightCapacity.Add(player, &gc.WeightCapacity{})
@@ -218,12 +218,12 @@ func createComplexDeterministicWorld(t *testing.T) w.World {
 		world.Components.SoloAI.Add(npc, &gc.SoloAI{ViewDistance: 5})
 		world.Components.FactionEnemy.Add(npc, &gc.FactionEnemy{})
 		world.Components.Abilities.Add(npc, &gc.Abilities{
-			Vitality:  gc.Ability{Base: 10 + i, Modifier: 0, Total: 10 + i},
-			Strength:  gc.Ability{Base: 8 + i, Modifier: 0, Total: 8 + i},
-			Sensation: gc.Ability{Base: 6 + i, Modifier: 0, Total: 6 + i},
-			Dexterity: gc.Ability{Base: 7 + i, Modifier: 0, Total: 7 + i},
-			Agility:   gc.Ability{Base: 9 + i, Modifier: 0, Total: 9 + i},
-			Defense:   gc.Ability{Base: 5 + i, Modifier: 0, Total: 5 + i},
+			Vitality:  gc.Ability{Base: 10 + i},
+			Strength:  gc.Ability{Base: 8 + i},
+			Sensation: gc.Ability{Base: 6 + i},
+			Dexterity: gc.Ability{Base: 7 + i},
+			Agility:   gc.Ability{Base: 9 + i},
+			Defense:   gc.Ability{Base: 5 + i},
 		})
 		world.Components.HP.Add(npc, &gc.HP{Current: 100 + i*10, Max: 100 + i*10})
 		world.Components.WeightCapacity.Add(npc, &gc.WeightCapacity{})

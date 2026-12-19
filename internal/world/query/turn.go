@@ -94,12 +94,12 @@ func CalculateMaxActionPoints(world w.World, entity ecs.Entity) int {
 	dexterityMultiplier := 1
 
 	// 能力値を持たない行動主体は基準値で動く。CalculateSpeed と同じ扱い
-	abils := world.Components.Abilities.Get(entity)
-	if abils == nil {
+	abils, ok := AbilitiesOf(world, entity)
+	if !ok {
 		return baseAP
 	}
 
-	calculatedAP := max(baseAP+abils.Agility.Total*agilityMultiplier+abils.Dexterity.Total*dexterityMultiplier, 20)
+	calculatedAP := max(baseAP+abils.Agility.Total()*agilityMultiplier+abils.Dexterity.Total()*dexterityMultiplier, 20)
 
 	return calculatedAP
 }
@@ -111,8 +111,8 @@ func CalculateSpeed(world w.World, entity ecs.Entity) int {
 	speed := speedBaseValue
 
 	// 能力値による素の速度
-	if abils := world.Components.Abilities.Get(entity); abils != nil {
-		speed += abils.Agility.Total*speedAgilityMultiply + abils.Dexterity.Total*speedDexterityMultiply
+	if abils, ok := AbilitiesOf(world, entity); ok {
+		speed += abils.Agility.Total()*speedAgilityMultiply + abils.Dexterity.Total()*speedDexterityMultiply
 	}
 
 	// 過積載は加算ペナルティ

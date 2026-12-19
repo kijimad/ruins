@@ -247,10 +247,10 @@ func (rb *ReadBehavior) getSkillAbilityValue(book *gc.Book, actor ecs.Entity, wo
 	if book.Skill == nil {
 		return 0
 	}
-	if !world.Components.Abilities.Has(actor) {
+	abils, ok := query.AbilitiesOf(world, actor)
+	if !ok {
 		return 0
 	}
-	abils := world.Components.Abilities.Get(actor)
 	ablID := world.Resources.SkillDefs.Ability(book.Skill.TargetSkill)
 	return abils.ValueOf(ablID)
 }

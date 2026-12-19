@@ -290,29 +290,9 @@ func setMaxStats(world w.World, entity ecs.Entity) error {
 		return fmt.Errorf("%w: %v", errMissingStatsComponents, entity)
 	}
 
+	abils, _ := query.AbilitiesOf(world, entity)
 	hp := world.Components.HP.Get(entity)
-	abils := world.Components.Abilities.Get(entity)
-
-	if abils.Vitality.Total == 0 {
-		abils.Vitality.Total = abils.Vitality.Base
-	}
-	if abils.Strength.Total == 0 {
-		abils.Strength.Total = abils.Strength.Base
-	}
-	if abils.Sensation.Total == 0 {
-		abils.Sensation.Total = abils.Sensation.Base
-	}
-	if abils.Dexterity.Total == 0 {
-		abils.Dexterity.Total = abils.Dexterity.Base
-	}
-	if abils.Agility.Total == 0 {
-		abils.Agility.Total = abils.Agility.Base
-	}
-	if abils.Defense.Total == 0 {
-		abils.Defense.Total = abils.Defense.Base
-	}
-
-	hp.Max = formula.CalcHP(abils.Vitality.Total, abils.Strength.Total, abils.Sensation.Total)
+	hp.Max = formula.CalcHP(abils.Vitality.Total(), abils.Strength.Total(), abils.Sensation.Total())
 	hp.Current = hp.Max
 
 	return nil

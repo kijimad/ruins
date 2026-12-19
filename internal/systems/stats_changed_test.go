@@ -95,9 +95,9 @@ func TestStatsChangedSystem_装備が無ければスポーン時と同じHP上�
 	}
 	require.Empty(t, equipped)
 	abils := world.Components.Abilities.Get(enemy)
-	require.Positive(t, abils.Vitality.Total)
-	require.Positive(t, abils.Strength.Total)
-	require.Positive(t, abils.Sensation.Total)
+	require.Positive(t, abils.Vitality.Base)
+	require.Positive(t, abils.Strength.Base)
+	require.Positive(t, abils.Sensation.Base)
 	spawned := world.Components.HP.Get(enemy).Max
 
 	require.NoError(t, gc.Upsert(world.ECS, world.Components.StatsChanged, enemy, &gc.StatsChanged{}))
@@ -118,12 +118,12 @@ func TestStatsChangedAPRecalculation(t *testing.T) {
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
 		world.Components.Abilities.Add(player, &gc.Abilities{
-			Vitality:  gc.Ability{Base: 10, Total: 10},
-			Strength:  gc.Ability{Base: 5, Total: 5},
-			Sensation: gc.Ability{Base: 5, Total: 5},
-			Dexterity: gc.Ability{Base: 5, Total: 5},
-			Agility:   gc.Ability{Base: 5, Total: 5},
-			Defense:   gc.Ability{Base: 0, Total: 0},
+			Vitality:  gc.Ability{Base: 10},
+			Strength:  gc.Ability{Base: 5},
+			Sensation: gc.Ability{Base: 5},
+			Dexterity: gc.Ability{Base: 5},
+			Agility:   gc.Ability{Base: 5},
+			Defense:   gc.Ability{Base: 0},
 		})
 
 		// 初期APを計算
@@ -172,7 +172,7 @@ func TestStatsChangedAPRecalculation(t *testing.T) {
 		// APが元に戻っていることを確認
 		turnBased = world.Components.TurnBased.Get(player)
 		abils := world.Components.Abilities.Get(player)
-		t.Logf("装備削除後: Agility.Total=%d, AP.Max=%d, 期待AP=%d", abils.Agility.Total, turnBased.AP.Max, initialAP)
+		t.Logf("装備削除後: Agility.Total=%d, AP.Max=%d, 期待AP=%d", abils.Agility.Base, turnBased.AP.Max, initialAP)
 		assert.Equal(t, initialAP, turnBased.AP.Max, "装備削除でAP.Maxが元に戻るべき")
 	})
 
@@ -184,16 +184,16 @@ func TestStatsChangedAPRecalculation(t *testing.T) {
 		player := world.ECS.NewEntity()
 		world.Components.Player.Add(player, &gc.Player{})
 		abils := &gc.Abilities{
-			Vitality:  gc.Ability{Base: 10, Total: 10},
-			Strength:  gc.Ability{Base: 5, Total: 5},
-			Sensation: gc.Ability{Base: 5, Total: 5},
-			Dexterity: gc.Ability{Base: 5, Total: 5},
-			Agility:   gc.Ability{Base: 5, Total: 5},
-			Defense:   gc.Ability{Base: 0, Total: 0},
+			Vitality:  gc.Ability{Base: 10},
+			Strength:  gc.Ability{Base: 5},
+			Sensation: gc.Ability{Base: 5},
+			Dexterity: gc.Ability{Base: 5},
+			Agility:   gc.Ability{Base: 5},
+			Defense:   gc.Ability{Base: 0},
 		}
 		world.Components.Abilities.Add(player, abils)
 
-		initialHP := formula.CalcHP(abils.Vitality.Total, abils.Strength.Total, abils.Sensation.Total)
+		initialHP := formula.CalcHP(abils.Vitality.Base, abils.Strength.Base, abils.Sensation.Base)
 
 		world.Components.HP.Add(player, &gc.HP{Current: initialHP, Max: initialHP})
 		world.Components.WeightCapacity.Add(player, &gc.WeightCapacity{})
@@ -235,7 +235,7 @@ func TestStatsChangedSystem_同アーキタイプ複数体でHPを取り違え�
 	// 決まることを固定する
 	mk := func(vit int) ecs.Entity {
 		e := world.ECS.NewEntity()
-		world.Components.Abilities.Add(e, &gc.Abilities{Vitality: gc.Ability{Base: vit, Total: vit}})
+		world.Components.Abilities.Add(e, &gc.Abilities{Vitality: gc.Ability{Base: vit}})
 		world.Components.Skills.Add(e, gc.NewSkills())
 		world.Components.HP.Add(e, &gc.HP{Current: 1, Max: 1})
 		world.Components.WeightCapacity.Add(e, &gc.WeightCapacity{})
@@ -288,7 +288,7 @@ func TestStatsChangedSystem_能力値と燃料タンクを両方持つ実体は�
 
 	require.NoError(t, (&StatsChangedSystem{}).Update(world))
 
-	assert.Equal(t, 5, world.Components.Abilities.Get(cube).Agility.Total)
+	assert.Equal(t, 5, world.Components.Abilities.Get(cube).Agility.Base)
 	assert.Equal(t, gc.EnergyAmount(consts.CubeFuelCapacityBase), world.Components.EnergyStore.Get(cube).Amount, "上限で切り詰める")
 	assert.False(t, world.Components.StatsChanged.Has(cube))
 }

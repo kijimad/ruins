@@ -93,8 +93,8 @@ func gainSkillExp(actor ecs.Entity, world w.World, skillID rawschema.SkillId) {
 	s := world.Components.Skills.Get(actor).Get(skillID)
 
 	abilityValue := 0
-	if world.Components.Abilities.Has(actor) {
-		abilityValue = world.Components.Abilities.Get(actor).ValueOf(world.Resources.SkillDefs.Ability(skillID))
+	if abils, ok := query.AbilitiesOf(world, actor); ok {
+		abilityValue = abils.ValueOf(world.Resources.SkillDefs.Ability(skillID))
 	}
 
 	if skill.GainExp(s, abilityValue) {

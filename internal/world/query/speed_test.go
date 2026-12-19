@@ -28,8 +28,8 @@ func TestCalculateSpeed(t *testing.T) {
 
 		entity := world.ECS.NewEntity()
 		world.Components.Abilities.Add(entity, &gc.Abilities{
-			Agility:   gc.Ability{Total: 10},
-			Dexterity: gc.Ability{Total: 5},
+			Agility:   gc.Ability{Base: 10},
+			Dexterity: gc.Ability{Base: 5},
 		})
 
 		speed := CalculateSpeed(world, entity)
@@ -56,8 +56,8 @@ func TestCalculateSpeed(t *testing.T) {
 
 		entity := world.ECS.NewEntity()
 		world.Components.Abilities.Add(entity, &gc.Abilities{
-			Agility:   gc.Ability{Total: 10},
-			Dexterity: gc.Ability{Total: 5},
+			Agility:   gc.Ability{Base: 10},
+			Dexterity: gc.Ability{Base: 5},
 		})
 		world.Components.Hunger.Add(entity, &gc.Hunger{Current: 20, Max: 100})
 
@@ -84,12 +84,12 @@ func TestCalculateSpeed(t *testing.T) {
 
 		// lifecycleに依存しないよう手動でエンティティを構築する
 		abils := &gc.Abilities{
-			Vitality:  gc.Ability{Base: 10, Total: 10},
-			Strength:  gc.Ability{Base: 8, Total: 8},
-			Sensation: gc.Ability{Base: 7, Total: 7},
-			Dexterity: gc.Ability{Base: 6, Total: 6},
-			Agility:   gc.Ability{Base: 9, Total: 9},
-			Defense:   gc.Ability{Base: 5, Total: 5},
+			Vitality:  gc.Ability{Base: 10},
+			Strength:  gc.Ability{Base: 8},
+			Sensation: gc.Ability{Base: 7},
+			Dexterity: gc.Ability{Base: 6},
+			Agility:   gc.Ability{Base: 9},
+			Defense:   gc.Ability{Base: 5},
 		}
 		skills := gc.NewSkills()
 		hs := &gc.HealthStatus{}

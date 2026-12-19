@@ -26,8 +26,7 @@ func UpdateWeightCapacity(world w.World, entity ecs.Entity) {
 	wc := world.Components.WeightCapacity.Get(entity)
 
 	// Abilitiesを持つエンティティはMaxを再計算する（Player用）
-	if world.Components.Abilities.Has(entity) {
-		abilities := world.Components.Abilities.Get(entity)
+	if abilities, ok := AbilitiesOf(world, entity); ok {
 		maxWeight := calculateMaxCarryingWeight(abilities)
 		maxWeight = consts.Milligram(ProficiencyValue(world, entity, rawschema.ProficiencyIdMaxWeight).ApplyInt(int(maxWeight)))
 		wc.Max = maxWeight
@@ -38,14 +37,8 @@ func UpdateWeightCapacity(world w.World, entity ecs.Entity) {
 }
 
 // calculateMaxCarryingWeight は筋力ステータスから所持可能重量を計算する
-func calculateMaxCarryingWeight(abilities *gc.Abilities) consts.Milligram {
-	if abilities == nil {
-		return baseCarryingWeight
-	}
-	// Total は StatsChangedSystem の集計後にだけ正しい。装備補正込みの現在値を
-	// Base + Modifier から直接求め、集計の実行順に依存しないようにする
-	strength := abilities.Strength.Base + abilities.Strength.Modifier
-	return baseCarryingWeight + consts.Milligram(strength)*strengthWeightMultiplier
+func calculateMaxCarryingWeight(abilities gc.AbilityTotals) consts.Milligram {
+	return baseCarryingWeight + consts.Milligram(abilities.Strength.Total())*strengthWeightMultiplier
 }
 
 // calculateOwnedWeight はエンティティが所有するアイテムの総重量を計算する。

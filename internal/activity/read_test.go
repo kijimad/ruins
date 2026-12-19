@@ -167,7 +167,7 @@ func TestReadBehavior_DoTurn_GainsSkillExp(t *testing.T) {
 
 	skills := gc.NewSkills()
 	world.Components.Skills.Add(actor, skills)
-	world.Components.Abilities.Add(actor, &gc.Abilities{Strength: gc.Ability{Total: 5}})
+	world.Components.Abilities.Add(actor, &gc.Abilities{Strength: gc.Ability{Base: 5}})
 
 	bookEntity := world.ECS.NewEntity()
 	book := &gc.Book{
@@ -301,7 +301,7 @@ func TestReadBehavior_DoTurn_SkillLevelUp(t *testing.T) {
 	skills.Get("sword").Exp.Current = 95 // スキルアップ直前
 	world.Components.Skills.Add(actor, skills)
 
-	abils := &gc.Abilities{Strength: gc.Ability{Total: 5}}
+	abils := &gc.Abilities{Strength: gc.Ability{Base: 5}}
 	world.Components.Abilities.Add(actor, abils)
 
 	bookEntity := world.ECS.NewEntity()

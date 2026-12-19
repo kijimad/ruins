@@ -66,16 +66,16 @@ func TestAbilityName_InvalidID(t *testing.T) {
 	})
 }
 
-func TestAbilities_ValueOf(t *testing.T) {
+func TestAbilityTotals_ValueOf(t *testing.T) {
 	t.Parallel()
 
-	a := &Abilities{
-		Strength:  Ability{Total: 10},
-		Sensation: Ability{Total: 20},
-		Dexterity: Ability{Total: 30},
-		Agility:   Ability{Total: 40},
-		Vitality:  Ability{Total: 50},
-		Defense:   Ability{Total: 60},
+	a := &AbilityTotals{
+		Strength:  AbilityValue{Base: 10},
+		Sensation: AbilityValue{Base: 15, Modifier: 5},
+		Dexterity: AbilityValue{Base: 30},
+		Agility:   AbilityValue{Base: 40},
+		Vitality:  AbilityValue{Base: 50},
+		Defense:   AbilityValue{Base: 60},
 	}
 
 	assert.Equal(t, 10, a.ValueOf(rawschema.Str))

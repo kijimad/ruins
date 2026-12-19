@@ -60,7 +60,7 @@ func TestHealthRegenSystem_Update(t *testing.T) {
 		entity := world.ECS.NewEntity()
 		world.Components.HP.Add(entity, &gc.HP{Current: 29, Max: 30})
 		// 代謝220%で回復2。29 + 2 = 31 だが最大30でクランプ
-		world.Components.Abilities.Add(entity, &gc.Abilities{Vitality: gc.Ability{Total: 40}})
+		world.Components.Abilities.Add(entity, &gc.Abilities{Vitality: gc.Ability{Base: 40}})
 
 		require.NoError(t, (&HealthRegenSystem{}).Update(world))
 
@@ -100,7 +100,7 @@ func TestHealthRegenSystem_Update(t *testing.T) {
 		query.GetGameTime(world).TotalTurns = healthRegenIntervalTurns
 		entity := world.ECS.NewEntity()
 		world.Components.HP.Add(entity, &gc.HP{Current: 10, Max: 30})
-		world.Components.Abilities.Add(entity, &gc.Abilities{Vitality: gc.Ability{Total: 40}})
+		world.Components.Abilities.Add(entity, &gc.Abilities{Vitality: gc.Ability{Base: 40}})
 
 		require.NoError(t, (&HealthRegenSystem{}).Update(world))
 

@@ -10,12 +10,12 @@ import (
 
 // proficiencyInputs は効果倍率の導出に使う入力を集める。Skills が無ければ nil を返す。
 // bodyFuncs は疲労・空腹による意識低下を畳んだ実効身体機能で、命中の畳み込みが読む
-func proficiencyInputs(world w.World, entity ecs.Entity) (skills *gc.Skills, abils *gc.Abilities, bodyFuncs gc.BodyFuncs) {
+func proficiencyInputs(world w.World, entity ecs.Entity) (skills *gc.Skills, abils *gc.AbilityTotals, bodyFuncs gc.BodyFuncs) {
 	if world.Components.Skills.Has(entity) {
 		skills = world.Components.Skills.Get(entity)
 	}
-	if world.Components.Abilities.Has(entity) {
-		abils = world.Components.Abilities.Get(entity)
+	if totals, ok := AbilitiesOf(world, entity); ok {
+		abils = &totals
 	}
 	bodyFuncs = EffectiveBodyFuncs(world, entity)
 	return skills, abils, bodyFuncs

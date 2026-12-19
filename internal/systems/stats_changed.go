@@ -42,46 +42,9 @@ func (sys *StatsChangedSystem) Update(world w.World) error {
 	return nil
 }
 
-// updateCharacterStats は装備から能力値を集計し直し、HP・AP の上限と光源を更新する。
+// updateCharacterStats は能力値から HP・AP の上限を作り直し、持っている光源をプレイヤーへ写す。
 func updateCharacterStats(world w.World, entity ecs.Entity) {
-	abils := world.Components.Abilities.Get(entity)
-
-	// Abilities初期化
-	{
-		abils.Vitality.Modifier = 0
-		abils.Vitality.Total = abils.Vitality.Base
-		abils.Strength.Modifier = 0
-		abils.Strength.Total = abils.Strength.Base
-		abils.Sensation.Modifier = 0
-		abils.Sensation.Total = abils.Sensation.Base
-		abils.Dexterity.Modifier = 0
-		abils.Dexterity.Total = abils.Dexterity.Base
-		abils.Agility.Modifier = 0
-		abils.Agility.Total = abils.Agility.Base
-		abils.Defense.Modifier = 0
-		abils.Defense.Total = abils.Defense.Base
-	}
-
-	// 装備効果を加算
-	equipQuery := query.ActiveFilter2[gc.LocationEquipped, gc.Wearable](world).Query()
-	for equipQuery.Next() {
-		item := equipQuery.Entity()
-		equipped := world.Components.LocationEquipped.Get(item)
-
-		// このエンティティの装備のみ処理
-		if equipped.Owner != entity {
-			continue
-		}
-
-		wearable := world.Components.Wearable.Get(item)
-
-		abils.Defense.Modifier += wearable.Defense
-		abils.Vitality.Modifier += wearable.EquipBonus.Vitality
-		abils.Strength.Modifier += wearable.EquipBonus.Strength
-		abils.Sensation.Modifier += wearable.EquipBonus.Sensation
-		abils.Dexterity.Modifier += wearable.EquipBonus.Dexterity
-		abils.Agility.Modifier += wearable.EquipBonus.Agility
-	}
+	abils, _ := query.AbilitiesOf(world, entity)
 
 	// 持っている光源をプレイヤー自身の LightSource へ写す。持ち物は位置を持たず vision に
 	// 拾われないので、位置を持つプレイヤーが代わりに光源になる。複数あれば最も明るいもの。
@@ -108,19 +71,9 @@ func updateCharacterStats(world w.World, entity ecs.Entity) {
 		query.GetVisionState(world).RequestUpdate()
 	}
 
-	// Total を計算
-	abils.Vitality.Total = abils.Vitality.Base + abils.Vitality.Modifier
-	abils.Strength.Total = abils.Strength.Base + abils.Strength.Modifier
-	abils.Sensation.Total = abils.Sensation.Base + abils.Sensation.Modifier
-	abils.Dexterity.Total = abils.Dexterity.Base + abils.Dexterity.Modifier
-	abils.Agility.Total = abils.Agility.Base + abils.Agility.Modifier
-	abils.Defense.Total = abils.Defense.Base + abils.Defense.Modifier
-
-	// HP/Poolsを更新。abils を使うので、WeightDirty の Add による構造変更で
-	// abils ポインタが無効化される前に行う
 	if world.Components.HP.Has(entity) {
 		hp := world.Components.HP.Get(entity)
-		hp.Max = formula.CalcHP(abils.Vitality.Total, abils.Strength.Total, abils.Sensation.Total)
+		hp.Max = formula.CalcHP(abils.Vitality.Total(), abils.Strength.Total(), abils.Sensation.Total())
 		hp.Current = min(hp.Max, hp.Current)
 	}
 
@@ -131,17 +84,10 @@ func updateCharacterStats(world w.World, entity ecs.Entity) {
 		}
 	}
 
-	// APを再計算
 	if world.Components.TurnBased.Has(entity) {
 		maxAP := query.CalculateMaxActionPoints(world, entity)
-		// WeightDirty の Add より後に取得するので、構造変更後の新しい領域を指す。
-		// 構造変更前に取得したポインタを使い回さない限り安全
 		turnBased := world.Components.TurnBased.Get(entity)
-
-		// 最大APを更新
 		turnBased.AP.Max = maxAP
-
-		// 現在APが最大APを超えている場合は切り詰める
 		if turnBased.AP.Current > maxAP {
 			turnBased.AP.Current = maxAP
 		}

@@ -36,13 +36,6 @@ func TestGetEntityWeight(t *testing.T) {
 	})
 }
 
-// TestCalculateMaxCarryingWeight_Abilitiesがnilなら基本所持重量を返す は、
-// calculateMaxCarryingWeight の nil セーフな防御分岐を固定する
-func TestCalculateMaxCarryingWeight_Abilitiesがnilなら基本所持重量を返す(t *testing.T) {
-	t.Parallel()
-	assert.Equal(t, consts.MustParseWeight("10 kg"), calculateMaxCarryingWeight(nil))
-}
-
 func TestCalculateOwnedWeight(t *testing.T) {
 	t.Parallel()
 	t.Run("バックパック内の単一アイテム", func(t *testing.T) {
@@ -217,7 +210,7 @@ func TestUpdateWeightCapacity(t *testing.T) {
 		world.Components.Abilities.Add(player, &gc.Abilities{
 			Strength: gc.Ability{Base: 10},
 		})
-		// 重量Lv10: 倍率 = 100 + 10*4 = 140 → 基本Max(30.0) * 140/100 = 42.0
+		// 重量Lv10と筋力10: 倍率 = 100 + 10*4 + 10 = 150 → 基本Max(30.0) * 150/100 = 45.0
 		skills := gc.NewSkills()
 		skills.Get("weight_bearing").Value = 10
 		world.Components.Skills.Add(player, skills)
@@ -225,7 +218,7 @@ func TestUpdateWeightCapacity(t *testing.T) {
 		UpdateWeightCapacity(world, player)
 
 		wc := world.Components.WeightCapacity.Get(player)
-		assert.Equal(t, consts.MustParseWeight("42 kg"), wc.Max)
+		assert.Equal(t, consts.MustParseWeight("45 kg"), wc.Max)
 	})
 
 	t.Run("Skillsなしは等倍でMaxが変わらない", func(t *testing.T) {

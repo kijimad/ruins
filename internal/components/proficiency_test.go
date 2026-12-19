@@ -37,7 +37,7 @@ func TestSkillDefsProficiencyValue_AllSkillsZero(t *testing.T) {
 func TestSkillDefsProficiencyValue_skillsがnilなら能力値の加算も行わない(t *testing.T) {
 	t.Parallel()
 
-	abils := &Abilities{Strength: Ability{Total: 10}}
+	abils := &AbilityTotals{Strength: AbilityValue{Base: 10}}
 	assert.Equal(t, 100, int(testSkillDefs.ProficiencyValue(nil, abils, HealthyBodyFuncs(), rawschema.ProficiencyIdSwordDamage)), "skillsがnilだとスキルも能力値も加算せず基準値のまま")
 }
 
@@ -73,8 +73,8 @@ func TestSkillDefsProficiencyValue_WithAbilities(t *testing.T) {
 	skills := NewSkills()
 	skills.Get("sword").Value = 2
 
-	abils := &Abilities{
-		Strength: Ability{Total: 10},
+	abils := &AbilityTotals{
+		Strength: AbilityValue{Base: 10},
 	}
 
 	// 刀剣Lv2 + STR10: ダメージ = 100 + 2*5 + 10*1 = 120
@@ -89,8 +89,8 @@ func TestSkillDefsProficiencyValue_AbilityNegativeDirection(t *testing.T) {
 	skills := NewSkills()
 	skills.Get("cold_resist").Value = 1
 
-	abils := &Abilities{
-		Vitality: Ability{Total: 5},
+	abils := &AbilityTotals{
+		Vitality: AbilityValue{Base: 5},
 	}
 
 	// 耐寒Lv1 + VIT5: 低体温進行 = 100 + 1*(-3) + 5*(-1) = 92
@@ -103,8 +103,8 @@ func TestSkillDefsProficiencySources(t *testing.T) {
 	skills := NewSkills()
 	skills.Get("sword").Value = 3
 
-	abils := &Abilities{
-		Strength: Ability{Total: 8},
+	abils := &AbilityTotals{
+		Strength: AbilityValue{Base: 8},
 	}
 
 	sources := testSkillDefs.ProficiencySources(skills, abils, HealthyBodyFuncs(), rawschema.ProficiencyIdSwordDamage)
@@ -161,10 +161,10 @@ func TestSkillDefsProficiencyValue_MultipleSkills(t *testing.T) {
 	skills.Get("handgun").Value = 5
 	skills.Get("crafting").Value = 2
 
-	abils := &Abilities{
-		Strength:  Ability{Total: 8},
-		Sensation: Ability{Total: 6},
-		Dexterity: Ability{Total: 4},
+	abils := &AbilityTotals{
+		Strength:  AbilityValue{Base: 8},
+		Sensation: AbilityValue{Base: 6},
+		Dexterity: AbilityValue{Base: 4},
 	}
 
 	// 刀剣Lv3 + STR8: ダメージ = 100 + 3*5 + 8*1 = 123
@@ -183,8 +183,8 @@ func TestSkillDefsProficiencyValue_AllFactors(t *testing.T) {
 	skills := NewSkills()
 	skills.Get("sprinting").Value = 4
 
-	abils := &Abilities{
-		Agility: Ability{Total: 10},
+	abils := &AbilityTotals{
+		Agility: AbilityValue{Base: 10},
 	}
 
 	hs := &HealthStatus{
@@ -212,8 +212,8 @@ func TestSkillDefsProficiencyValue_FireAbility(t *testing.T) {
 	skills := NewSkills()
 	skills.Get("rifle").Value = 4
 
-	abils := &Abilities{
-		Sensation: Ability{Total: 12},
+	abils := &AbilityTotals{
+		Sensation: AbilityValue{Base: 12},
 	}
 
 	// 小銃Lv4 + SEN12: ダメージ = 100 + 4*5 + 12*1 = 132
@@ -273,12 +273,12 @@ func TestSkillDefsProficiency_値は基準と内訳の和に一致する(t *test
 	richSkills.Get("negotiation").Value = 5
 	richSkills.Get("stealth").Value = 6
 
-	abils := &Abilities{
-		Strength:  Ability{Total: 8},
-		Sensation: Ability{Total: 6},
-		Agility:   Ability{Total: 4},
-		Dexterity: Ability{Total: 2},
-		Vitality:  Ability{Total: 1},
+	abils := &AbilityTotals{
+		Strength:  AbilityValue{Base: 8},
+		Sensation: AbilityValue{Base: 6},
+		Agility:   AbilityValue{Base: 4},
+		Dexterity: AbilityValue{Base: 2},
+		Vitality:  AbilityValue{Base: 1},
 	}
 
 	sickHS := &HealthStatus{}
@@ -288,7 +288,7 @@ func TestSkillDefsProficiency_値は基準と内訳の和に一致する(t *test
 	cases := []struct {
 		name      string
 		skills    *Skills
-		abils     *Abilities
+		abils     *AbilityTotals
 		bodyFuncs BodyFuncs
 	}{
 		{"素の状態", NewSkills(), nil, HealthyBodyFuncs()},
