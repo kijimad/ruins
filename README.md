@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| | No open documents | | |
+| draft | [クラフトに要る道具を手の届く物から集め、料理を熱の道具が要るクラフトにする](docs/design/261219205605.md) | 0/5 | item, gamedesign |
 
 
 ## References
