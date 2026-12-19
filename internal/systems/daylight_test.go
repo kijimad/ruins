@@ -10,6 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -181,4 +182,13 @@ func TestBuildDaylightPercentIndex_屋根の下のタイルだけを日照を受
 		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 0}}: 25,
 		{Coord: plane.Coord[consts.Tile]{X: 2, Y: 0}}: 60,
 	}, buildDaylightPercentIndex(world))
+}
+
+// TestOverworldDaylight_新しいworldは朝の中心の日照で始まる は始めた直後の地上が夜の暗さにならないことを固定する
+func TestOverworldDaylight_新しいworldは朝の中心の日照で始まる(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	defs := world.Resources.CalendarDefs
+
+	assert.InDelta(t, defs.TimesOfDay[gc.TimeMorning].Daylight, overworldDaylight(defs, query.GetGameTime(world)), 1e-9)
 }
