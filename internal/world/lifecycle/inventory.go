@@ -85,14 +85,14 @@ func addToStack(world w.World, entity ecs.Entity, n int) error {
 	return nil
 }
 
-// ChangeStackCount は指定した名前のスタックアイテムの数量を変更する。
-// amount が正の場合は増加、負の場合は減少する
-func ChangeStackCount(world w.World, name string, amount int) error {
+// ChangeStackCount は owner のバックパックにある指定した名前のスタックアイテムの数量を変更する。
+// amount が正の場合は増加、負の場合は減少する。束が無いときの増加は owner のバックパックに作る
+func ChangeStackCount(world w.World, owner ecs.Entity, name string, amount int) error {
 	if amount == 0 {
 		return errZeroCountChange
 	}
 
-	entity, found := query.FindStackInInventory(world, name)
+	entity, found := query.FindStackInInventory(world, owner, name)
 	if found {
 		return ChangeItemCount(world, entity, amount)
 	}
@@ -101,6 +101,6 @@ func ChangeStackCount(world w.World, name string, amount int) error {
 		return fmt.Errorf("%w: %s", errStackNotFound, name)
 	}
 
-	_, err := SpawnBackpackItem(world, name, amount)
+	_, err := SpawnItemInBackpack(world, name, amount, owner)
 	return err
 }

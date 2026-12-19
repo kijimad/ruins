@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/widgets/entityspec"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
@@ -90,6 +91,8 @@ func (st *CraftMenuState) DoAction(world w.World, action inputmapper.ActionID) (
 // CraftProps は画面の表示 props。menuloop.Screen の型引数として渡す
 type CraftProps struct {
 	Tabs []craftTabData
+	// ToolGrades は手の届く道具の段。Fetch で1回だけ集め、一覧の判定と詳細の行が同じ値を読む
+	ToolGrades map[rawschema.ToolCategoryId]int
 }
 
 type craftTabData struct {
@@ -105,12 +108,18 @@ type craftItemData struct {
 
 // Fetch は世界から表示 props を構築する。menuloop.Model の Model 部にあたる
 func (st *CraftMenuState) Fetch(world w.World) (CraftProps, error) {
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return CraftProps{}, err
+	}
+	grades := query.ToolGradesInReach(world, player)
 	return CraftProps{
 		Tabs: []craftTabData{
-			{ID: "consumables", Label: query.T(world, "Consumables"), Items: st.createMenuItems(world, st.queryMenuConsumable(world))},
-			{ID: "weapons", Label: query.T(world, "Weapons"), Items: st.createMenuItems(world, st.queryMenuWeapon(world))},
-			{ID: "wearables", Label: query.T(world, "Armor"), Items: st.createMenuItems(world, st.queryMenuWearable(world))},
+			{ID: "consumables", Label: query.T(world, "Consumables"), Items: st.createMenuItems(world, player, grades, st.queryMenuConsumable(world))},
+			{ID: "weapons", Label: query.T(world, "Weapons"), Items: st.createMenuItems(world, player, grades, st.queryMenuWeapon(world))},
+			{ID: "wearables", Label: query.T(world, "Armor"), Items: st.createMenuItems(world, player, grades, st.queryMenuWearable(world))},
 		},
+		ToolGrades: grades,
 	}, nil
 }
 
@@ -120,11 +129,11 @@ func (st *CraftMenuState) Menu(props CraftProps) menuloop.MenuConfig {
 	return menuloop.MenuConfig{Key: "craft", TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAuto}
 }
 
-func (st *CraftMenuState) createMenuItems(world w.World, recipeIDs []string) []craftItemData {
+func (st *CraftMenuState) createMenuItems(world w.World, player ecs.Entity, grades map[rawschema.ToolCategoryId]int, recipeIDs []string) []craftItemData {
 	items := make([]craftItemData, len(recipeIDs))
 
 	for i, recipeID := range recipeIDs {
-		canCraft, _ := gameaction.CanCraft(world, recipeID)
+		canCraft, _ := gameaction.CanCraft(world, player, recipeID, grades)
 		// レシピ id は生成アイテム id と一致する。表示名はアイテムの英語名を翻訳して出し、材料表示と経路を揃える
 		items[i] = craftItemData{
 			RecipeID:   recipeID,
@@ -199,7 +208,11 @@ func (st *CraftMenuState) craftSelected(world w.World) error {
 	if !ok || !item.CanCraft {
 		return nil
 	}
-	resultEntity, err := gameaction.Craft(world, item.RecipeID)
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return err
+	}
+	resultEntity, err := gameaction.Craft(world, player, item.RecipeID)
 	if err != nil {
 		return fmt.Errorf("failed to craft: %w", err)
 	}
@@ -254,14 +267,19 @@ func (st *CraftMenuState) detailContent(world w.World) (overlay.DetailContent, b
 		return overlay.DetailContent{}, false
 	}
 
-	// 必要材料を先頭に置き、所持数が足りていれば成功色、足りなければ警告色で示す。
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return overlay.DetailContent{}, false
+	}
+
+	// 必要材料と要る道具を先頭に置き、足りていれば成功色、足りなければ警告色で示す。
 	// その後ろに生成物の性能行を続ける
 	var rows []entityspec.SpecRow
 	if spec.Recipe != nil {
 		rows = append(rows, entityspec.SpecRow{Label: query.T(world, "Materials"), Header: true})
 		for _, in := range spec.Recipe.Inputs {
 			owned := 0
-			if entity, found := query.FindStackInInventory(world, in.ID); found {
+			if entity, found := query.FindStackInInventory(world, player, in.ID); found {
 				owned = query.GetEntityCount(world, entity)
 			}
 			rowColor := theme.StatusDanger
@@ -270,6 +288,18 @@ func (st *CraftMenuState) detailContent(world w.World) (overlay.DetailContent, b
 			}
 			label := query.T(world, raw.ItemName(world.Resources.RawMaster, in.ID))
 			rows = append(rows, entityspec.SpecRow{Label: label, Value: fmt.Sprintf("%d / %d", in.Amount, owned), Color: &rowColor})
+		}
+		if len(spec.Recipe.Tools) > 0 {
+			rows = append(rows, entityspec.SpecRow{Label: query.T(world, "Tools"), Header: true})
+		}
+		grades := st.screen.Props().ToolGrades
+		for _, tool := range spec.Recipe.Tools {
+			rowColor := theme.StatusDanger
+			if grades[tool.Category] >= tool.Grade {
+				rowColor = theme.StatusSuccess
+			}
+			label := query.T(world, raw.ToolCategoryName(world.Resources.RawMaster, tool.Category))
+			rows = append(rows, entityspec.SpecRow{Label: label, Value: fmt.Sprintf("%d / %d", tool.Grade, grades[tool.Category]), Color: &rowColor})
 		}
 	}
 	rows = append(rows, entityspec.SpecRowsFromSpec(world, spec)...)

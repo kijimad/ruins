@@ -41,6 +41,12 @@ type RecipeInput struct {
 	Amount int    // 必要量
 }
 
+// ToolRequirement はクラフトに要る道具1つ。手の届く道具のうち Category を持つ物の段が Grade 以上なら満たす
+type ToolRequirement struct {
+	Category rawschema.ToolCategoryId
+	Grade    int
+}
+
 // EquipBonus は装備品のオプショナルな性能。武器・防具で共通する
 type EquipBonus struct {
 	Vitality  int // 体力ボーナス

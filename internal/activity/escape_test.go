@@ -24,7 +24,7 @@ func TestConsumeBehavior_修理した脱出の鍵を使うと脱出を頼む(t *
 		require.NoError(t, err)
 	}
 
-	core, err := gameaction.Craft(world, "escape_core")
+	core, err := gameaction.Craft(world, player, "escape_core")
 	require.NoError(t, err)
 
 	b := &useItemBehavior
@@ -34,7 +34,7 @@ func TestConsumeBehavior_修理した脱出の鍵を使うと脱出を頼む(t *
 	require.NoError(t, b.DoTurn(comp, player, world))
 	require.NoError(t, b.Finish(comp, player, world))
 
-	_, found := query.FindStackInInventory(world, "escape_core")
+	_, found := query.FindStackInInventory(world, player, "escape_core")
 	assert.False(t, found, "使った脱出の鍵は消える")
 	req := lifecycle.ConsumeStateChange(world)
 	require.NotNil(t, req)

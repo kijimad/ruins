@@ -83,12 +83,12 @@ func TestUseHints(t *testing.T) {
 			want: []string{"Deployable"},
 		},
 		{
-			name: "道具は物を効率よく壊せる",
+			name: "道具は道具になると出す",
 			setup: func(world w.World, e ecs.Entity) {
 				// monkey_wrench は raw に道具の性質を持つ。判定は RawID から raw を引く
 				world.Components.RawID.Add(e, &gc.RawID{ID: "monkey_wrench"})
 			},
-			want: []string{"Breaks objects efficiently"},
+			want: []string{"Usable as a tool"},
 		},
 		{
 			name: "複数の性質は表示順に並ぶ",

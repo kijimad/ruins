@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -21,7 +22,7 @@ func TestFindStackInInventory_名前が一致するバックパック内アイ�
 	world.Components.Name.Add(item, &gc.Name{Name: "回復薬"})
 	world.Components.RawID.Add(item, &gc.RawID{ID: "回復薬"})
 
-	got, found := query.FindStackInInventory(world, "回復薬")
+	got, found := query.FindStackInInventory(world, owner, "回復薬")
 	assert.True(t, found)
 	assert.Equal(t, item, got)
 }
@@ -35,7 +36,7 @@ func TestFindStackInInventory_名前が一致しなければ見つからない(t
 	world.Components.LocationInBackpack.Add(item, &gc.LocationInBackpack{Owner: owner})
 	world.Components.Name.Add(item, &gc.Name{Name: "回復薬"})
 
-	_, found := query.FindStackInInventory(world, "毒薬")
+	_, found := query.FindStackInInventory(world, owner, "毒薬")
 	assert.False(t, found)
 }
 
@@ -48,7 +49,7 @@ func TestFindStackInInventory_スタックでなければ対象外(t *testing.T)
 	world.Components.LocationInBackpack.Add(item, &gc.LocationInBackpack{Owner: owner})
 	world.Components.Name.Add(item, &gc.Name{Name: "回復薬"})
 
-	_, found := query.FindStackInInventory(world, "回復薬")
+	_, found := query.FindStackInInventory(world, owner, "回復薬")
 	assert.False(t, found)
 }
 
@@ -56,11 +57,47 @@ func TestFindStackInInventory_バックパック内でなければ対象外(t *t
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
+	owner := world.ECS.NewEntity()
 	item := world.ECS.NewEntity()
 	world.Components.Name.Add(item, &gc.Name{Name: "回復薬"})
 
-	_, found := query.FindStackInInventory(world, "回復薬")
+	_, found := query.FindStackInInventory(world, owner, "回復薬")
 	assert.False(t, found)
+}
+
+func TestFindStackInInventory_ほかの者のバックパックの物は返さない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	owner, other := world.ECS.NewEntity(), world.ECS.NewEntity()
+	item := world.ECS.NewEntity()
+	world.Components.LocationInBackpack.Add(item, &gc.LocationInBackpack{Owner: other})
+	world.Components.RawID.Add(item, &gc.RawID{ID: "回復薬"})
+
+	_, found := query.FindStackInInventory(world, owner, "回復薬")
+	assert.False(t, found)
+}
+
+func TestFindStackInInventory_病気を起こしうる鮮度の段階の物は選ばない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	owner := world.ECS.NewEntity()
+	salmon := func(stages int) ecs.Entity {
+		e := world.ECS.NewEntity()
+		world.Components.LocationInBackpack.Add(e, &gc.LocationInBackpack{Owner: owner})
+		world.Components.RawID.Add(e, &gc.RawID{ID: "salmon"})
+		world.Components.Perishable.Add(e, &gc.Perishable{StageLength: 10, RotAccrued: consts.Turn(stages * 10)})
+		return e
+	}
+	salmon(100)
+	_, found := query.FindStackInInventory(world, owner, "salmon")
+	assert.False(t, found, "腐った物しか無ければ材料にならない")
+
+	fresh := salmon(0)
+	got, found := query.FindStackInInventory(world, owner, "salmon")
+	assert.True(t, found)
+	assert.Equal(t, fresh, got)
 }
 
 func TestFindAmmoInInventory_口径タグが一致するバックパック内弾薬を返す(t *testing.T) {
@@ -193,11 +230,11 @@ func TestFindStackInInventory_使いかけの物は選ばず新品を返す(t *t
 		world.Components.Charge.Add(e, &gc.Charge{Max: 80, Current: current})
 	}
 	stick(40)
-	_, found := query.FindStackInInventory(world, "wooden_stick")
+	_, found := query.FindStackInInventory(world, owner, "wooden_stick")
 	assert.False(t, found, "使いかけの物しか無ければ材料にならない")
 
 	stick(80)
-	got, found := query.FindStackInInventory(world, "wooden_stick")
+	got, found := query.FindStackInInventory(world, owner, "wooden_stick")
 	assert.True(t, found)
 	assert.Equal(t, 80, world.Components.Charge.Get(got).Current, "新品を返す")
 }

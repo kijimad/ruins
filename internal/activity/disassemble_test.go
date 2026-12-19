@@ -12,13 +12,14 @@ import (
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-func itemCount(t *testing.T, world w.World, id string) int {
+func itemCount(t *testing.T, world w.World, owner ecs.Entity, id string) int {
 	t.Helper()
-	e, ok := query.FindStackInInventory(world, id)
+	e, ok := query.FindStackInInventory(world, owner, id)
 	if !ok {
 		return 0
 	}
@@ -32,7 +33,7 @@ func TestDisassembleBehavior_重さ1kgごとに1ターンかけて材質の素�
 	require.NoError(t, err)
 	hammer, err := lifecycle.SpawnBackpackItem(world, "hammer", 1)
 	require.NoError(t, err)
-	before := itemCount(t, world, "scrap_iron")
+	before := itemCount(t, world, player, "scrap_iron")
 
 	b := &DisassembleBehavior{}
 	comp := NewDisassembleActivity(hammer, world)
@@ -46,7 +47,7 @@ func TestDisassembleBehavior_重さ1kgごとに1ターンかけて材質の素�
 	require.NoError(t, b.Finish(comp, player, world))
 
 	assert.False(t, world.ECS.Alive(hammer))
-	assert.Equal(t, before+4, itemCount(t, world, "scrap_iron"))
+	assert.Equal(t, before+4, itemCount(t, world, player, "scrap_iron"))
 }
 
 func TestDisassembleBehavior_Validate(t *testing.T) {
