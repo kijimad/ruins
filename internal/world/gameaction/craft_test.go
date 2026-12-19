@@ -284,3 +284,26 @@ func TestCraft_actorの持ち物から材料を引き出来た物もactorに作�
 	_, found = query.FindStackInInventory(world, player, "green_herb")
 	assert.True(t, found, "プレイヤーの材料は残る")
 }
+
+func TestCraft_道具が足りなければ作らず材料も減らさない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	raws := world.Resources.RawMaster
+	raws.Recipes = &[]rawschema.Recipe{{
+		Id: "smoked_fish", Name: "Smoked Fish",
+		Inputs: []rawschema.RecipeInput{{Id: "salmon", Amount: 1}},
+		Tools:  &[]rawschema.ToolRequirement{{Category: "heating", Grade: 1}},
+	}}
+	world.Resources.RawMaster = raws
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	require.NoError(t, err)
+	salmon, err := lifecycle.SpawnBackpackItem(world, "salmon", 1)
+	require.NoError(t, err)
+
+	result, err := Craft(world, player, "smoked_fish")
+	require.ErrorIs(t, err, errCannotCraft)
+	assert.Equal(t, gc.InvalidEntity, result)
+	assert.True(t, world.ECS.Alive(salmon), "材料は減らない")
+	_, found := query.FindStackInInventory(world, player, "smoked_fish")
+	assert.False(t, found, "出来た物は作らない")
+}
