@@ -44,7 +44,7 @@ id = "candle"
 
 [palette.props."W"]
 tile = "floor_concrete"
-id = "work_desk"
+id = "workbench"
 
 [palette.props."r"]
 tile = "floor_concrete"

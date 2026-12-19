@@ -570,7 +570,7 @@ func TestGetInteractionActions_運転している間も届く設備を使える(
 	}, got)
 
 	assert.Equal(t, []InteractionAction{
-		{Label: "Open Storage Crate (empty) (left)", Target: storage, Interaction: gc.InteractionStorage},
+		{Label: "Open Storage Chest (empty) (left)", Target: storage, Interaction: gc.InteractionStorage},
 	}, nearbyPickupActions(world))
 	result, err := activity.ExecuteInteraction(player, storage, gc.InteractionStorage, world)
 	require.NoError(t, err)

@@ -27,8 +27,8 @@ func TestRunStatsItems(t *testing.T) {
 	s.EnemiesKilled = 42
 	s.ItemsScavenged = 13
 	s.SalesTotal = 999
-	// TotalTurns は run 開始からの経過ターンそのもの。表示はこの値をそのまま出す
-	query.GetGameTime(world).TotalTurns = 5678
+	// 表示は run の始まりからの経過ターン
+	query.GetGameTime(world).TotalTurns += 5678
 
 	items := runStatsItems(world, 0)
 
