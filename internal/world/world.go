@@ -107,8 +107,8 @@ func (world World) InitSingleton() {
 	world.Components.SpatialIndex.Add(singleton, gc.NewSpatialIndex())
 	world.Components.RaidDistanceMap.Add(singleton, gc.NewRaidDistanceMap())
 	world.Components.HandSelection.Add(singleton, &gc.HandSelection{Slot: gc.SlotHand1})
-	world.Components.GameTime.Add(singleton, &gc.GameTime{})
-	world.Components.Weather.Add(singleton, &gc.Weather{Current: gc.WeatherCloudy, UntilTurn: gc.InitialWeatherSpellTurns})
+	world.Components.GameTime.Add(singleton, &gc.GameTime{TotalTurns: gc.RunStartTurn()})
+	world.Components.Weather.Add(singleton, &gc.Weather{Current: gc.WeatherCloudy, UntilTurn: gc.RunStartTurn() + gc.InitialWeatherSpellTurns})
 	world.Components.PlayTime.Add(singleton, &gc.PlayTime{})
 	world.Components.VisionState.Add(singleton, gc.NewVisionState())
 	// config は構築時に渡されているので、設定言語をそのまま種にする。

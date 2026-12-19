@@ -7,6 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/i18n"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
@@ -186,7 +187,7 @@ func runStatsFields(world w.World) (days, turns, kills, items int, sales consts.
 	}
 	if gt := query.GetGameTime(world); gt != nil {
 		days = int(gt.GetDayNumber())
-		turns = int(gt.TotalTurns)
+		turns = int(gt.TotalTurns - gc.RunStartTurn())
 	}
 	return
 }

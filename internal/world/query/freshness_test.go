@@ -18,9 +18,9 @@ func TestFreshnessStageOf(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name string
-		now  consts.Turn // 生成は TotalTurns=0。bread の StageLength は 1500分
-		want rawschema.FreshnessStageId
+		name    string
+		elapsed consts.Turn // 生成からの経過。bread の StageLength は 1500分
+		want    rawschema.FreshnessStageId
 	}{
 		{"新鮮", 0, rawschema.Fresh},
 		{"劣化", 1500 * consts.Minute, rawschema.Stale},
@@ -32,7 +32,7 @@ func TestFreshnessStageOf(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
 			require.NoError(t, err)
-			query.GetGameTime(world).TotalTurns = tt.now
+			query.GetGameTime(world).TotalTurns += tt.elapsed
 
 			stage, ok := query.FreshnessStageOf(world, bread)
 			require.True(t, ok, "bread は腐敗する")
@@ -56,7 +56,7 @@ func TestFreshnessMarker(t *testing.T) {
 
 	tests := []struct {
 		name    string
-		now     consts.Turn
+		elapsed consts.Turn
 		wantHas bool
 	}{
 		{"新鮮はマーカー無し", 0, false},
@@ -69,7 +69,7 @@ func TestFreshnessMarker(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
 			require.NoError(t, err)
-			query.GetGameTime(world).TotalTurns = tt.now
+			query.GetGameTime(world).TotalTurns += tt.elapsed
 
 			assert.Equal(t, tt.wantHas, query.FreshnessMarker(world, bread) != "")
 		})
