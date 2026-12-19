@@ -69,7 +69,7 @@ func CanCraft(world w.World, actor ecs.Entity, name string, grades map[rawschema
 		}
 	}
 	for _, tool := range recipe.Tools {
-		if grades[tool.Category] < tool.Grade {
+		if !tool.MetBy(grades) {
 			return false, nil
 		}
 	}

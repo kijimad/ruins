@@ -295,7 +295,7 @@ func (st *CraftMenuState) detailContent(world w.World) (overlay.DetailContent, b
 		grades := st.screen.Props().ToolGrades
 		for _, tool := range spec.Recipe.Tools {
 			rowColor := theme.StatusDanger
-			if grades[tool.Category] >= tool.Grade {
+			if tool.MetBy(grades) {
 				rowColor = theme.StatusSuccess
 			}
 			label := query.T(world, raw.ToolCategoryName(world.Resources.RawMaster, tool.Category))
