@@ -338,18 +338,53 @@ type litLight struct {
 	light gc.LightSource
 }
 
-// collectLitLights は位置を持ち今照らしている光源を集める。タイルごとに走査しないよう視界の計算の先頭で1度だけ呼ぶ。
-// 手持ち欄の灯りは位置を持たず、プレイヤー自身の光源を通して照らす
+// collectLitLights は照らしている光源を集める。タイルごとに走査しないよう視界の計算の先頭で1度だけ呼ぶ。
+// 持たれている灯りは位置を持たないので、持ち主ごとに最も明るいものを持ち主の位置に置く。
+// 持ち主が自分の灯りも持てば、それと比べて最も明るいもの1つだけを残し、同じ位置で明るさを足さない
 func collectLitLights(world w.World) []litLight {
 	var lights []litLight
-	lightQuery := query.ActiveFilter2[gc.LightSource, gc.GridElement](world).Query()
+	positioned := map[ecs.Entity]int{}
+	carried := map[ecs.Entity]gc.LightSource{}
+	var owners []ecs.Entity
+	lightQuery := query.ActiveFilter1[gc.LightSource](world).Query()
 	for lightQuery.Next() {
 		e := lightQuery.Entity()
 		if !query.LightLit(world, e) {
 			continue
 		}
-		ls, pos := lightQuery.Get()
-		lights = append(lights, litLight{pos: *pos, light: *ls})
+		ls := lightQuery.Get()
+		if world.Components.GridElement.Has(e) {
+			positioned[e] = len(lights)
+			lights = append(lights, litLight{pos: *world.Components.GridElement.Get(e), light: *ls})
+			continue
+		}
+		owner, ok := query.Carrier(world, e)
+		if !ok {
+			continue
+		}
+		best, seen := carried[owner]
+		if !seen {
+			owners = append(owners, owner)
+		}
+		if ls.Radius > best.Radius {
+			carried[owner] = *ls
+		}
+	}
+	for _, owner := range owners {
+		best := carried[owner]
+		if best.Radius <= 0 {
+			continue
+		}
+		if i, ok := positioned[owner]; ok {
+			if best.Radius > lights[i].light.Radius {
+				lights[i].light = best
+			}
+			continue
+		}
+		if !world.Components.GridElement.Has(owner) {
+			continue
+		}
+		lights = append(lights, litLight{pos: *world.Components.GridElement.Get(owner), light: best})
 	}
 	return lights
 }

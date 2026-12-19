@@ -456,9 +456,6 @@ func TestRemoveItem(t *testing.T) {
 			item, err := SpawnFieldItem(world, "torch", 3, 4, 1)
 			require.NoError(t, err)
 			tt.place(world, item, owner)
-			if world.Components.StatsChanged.Has(owner) {
-				world.Components.StatsChanged.Remove(owner)
-			}
 			if world.Components.WeightDirty.Has(owner) {
 				world.Components.WeightDirty.Remove(owner)
 			}
@@ -466,7 +463,6 @@ func TestRemoveItem(t *testing.T) {
 			RemoveItem(world, item)
 
 			assert.False(t, world.ECS.Alive(item))
-			assert.Equal(t, tt.wantMarks, world.Components.StatsChanged.Has(owner))
 			assert.Equal(t, tt.wantMarks, world.Components.WeightDirty.Has(owner))
 		})
 	}

@@ -68,13 +68,10 @@ func SwitchOff(world w.World, entity ecs.Entity) {
 	SyncLight(world, entity)
 }
 
-// SyncLight は灯りの entity が照らすかどうかが変わりうるとき、持ち主に灯りを写し直させ、視界を計算し直させる。灯りでない物には何もしない
+// SyncLight は灯りの entity が照らすかどうかが変わりうるとき、視界を計算し直させる。灯りでない物には何もしない
 func SyncLight(world w.World, entity ecs.Entity) {
 	if !world.Components.LightSource.Has(entity) {
 		return
-	}
-	if owner, carried := query.Carrier(world, entity); carried {
-		EnsureMarker(world, world.Components.StatsChanged, owner, &gc.StatsChanged{})
 	}
 	query.GetVisionState(world).RequestUpdate()
 }

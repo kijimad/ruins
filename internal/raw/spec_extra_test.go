@@ -631,7 +631,7 @@ max = 600
 	assert.Equal(t, &gc.Charge{Max: 600, Current: 600}, spec.Charge)
 }
 
-func TestNewPlayerSpec_消えた光源を持って生まれる(t *testing.T) {
+func TestNewPlayerSpec_光源を持たずに生まれる(t *testing.T) {
 	t.Parallel()
 
 	raws, err := DecodeRaws(`
@@ -645,7 +645,7 @@ Vitality = 10
 
 	spec, err := NewPlayerSpec(raws, "主人公")
 	require.NoError(t, err)
-	assert.Equal(t, &gc.LightSource{}, spec.LightSource)
+	assert.Nil(t, spec.LightSource)
 }
 
 func TestNewPlayerSpec_未存在はエラー(t *testing.T) {

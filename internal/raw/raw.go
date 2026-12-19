@@ -588,8 +588,6 @@ func NewPlayerSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	entitySpec.Hunger = gc.NewHunger()
 	entitySpec.Fatigue = gc.NewFatigue()
 	entitySpec.Wetness = gc.NewWetness()
-	// 装備した灯りを StatsChangedSystem が写す入れ物。装備するまで消えている
-	entitySpec.LightSource = &gc.LightSource{}
 	entitySpec.SoloAI = nil
 	return entitySpec, nil
 }

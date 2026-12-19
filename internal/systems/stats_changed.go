@@ -2,7 +2,6 @@ package systems
 
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/consts"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -38,33 +37,8 @@ func (sys *StatsChangedSystem) Update(world w.World) error {
 	return nil
 }
 
-// updateCharacterStats は持っている光源をプレイヤーへ写し、重さを計算し直させる。
+// updateCharacterStats は重さを計算し直させる。
 func updateCharacterStats(world w.World, entity ecs.Entity) {
-
-	// 持っている光源をプレイヤー自身の LightSource へ写す。持ち物は位置を持たず vision に
-	// 拾われないので、位置を持つプレイヤーが代わりに光源になる。複数あれば最も明るいもの。
-	// プレイヤー限定なのは、発光する member 等の内蔵光源を装備の有無で消さないため。
-	if world.Components.Player.Has(entity) && world.Components.LightSource.Has(entity) {
-		ls := world.Components.LightSource.Get(entity)
-		ls.Enabled = false
-		var bestRadius consts.Tile
-		lightQuery := query.ActiveFilter1[gc.LightSource](world).Query()
-		for lightQuery.Next() {
-			litem := lightQuery.Entity()
-			if !query.CarriedBy(world, litem, entity) || !query.LightLit(world, litem) {
-				continue
-			}
-			src := world.Components.LightSource.Get(litem)
-			if src.Radius > bestRadius {
-				bestRadius = src.Radius
-				ls.Radius = src.Radius
-				ls.Color = src.Color
-				ls.Enabled = true
-			}
-		}
-		// 光源が変わったので視界を再計算させる
-		query.GetVisionState(world).RequestUpdate()
-	}
 
 	if world.Components.WeightCapacity.Has(entity) {
 		// 所持重量を再計算する。力が変化した場合に最大重量が変わるので

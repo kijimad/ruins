@@ -193,10 +193,6 @@ func clearLocation(world w.World, entity ecs.Entity) {
 	if world.Components.LocationInBackpack.Has(entity) {
 		owner := world.Components.LocationInBackpack.Get(entity).Owner
 		EnsureMarker(world, world.Components.WeightDirty, owner, &gc.WeightDirty{})
-		// バックパックの灯りも持ち主を照らすので、出ていけば写し直させる
-		if world.Components.LightSource.Has(entity) {
-			EnsureMarker(world, world.Components.StatsChanged, owner, &gc.StatsChanged{})
-		}
 	}
 	if world.Components.LocationEquipped.Has(entity) {
 		owner := world.Components.LocationEquipped.Get(entity).Owner
@@ -220,6 +216,9 @@ func clearLocation(world w.World, entity ecs.Entity) {
 	ensureRemoved(world.Components.LocationOnField, entity)
 	ensureRemoved(world.Components.LocationInStorage, entity)
 	ensureRemoved(world.Components.LocationInstalled, entity)
+	if world.Components.LightSource.Has(entity) {
+		query.GetVisionState(world).RequestUpdate()
+	}
 	for _, owner := range refit {
 		refitOwner(world, owner)
 	}

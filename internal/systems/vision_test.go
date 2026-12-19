@@ -9,6 +9,8 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/mlange-42/ark/ecs"
 
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
@@ -500,4 +502,60 @@ func TestCollectLitLights_点いた光源だけを集める(t *testing.T) {
 	lights := collectLitLights(world)
 	require.Len(t, lights, 1)
 	assert.Equal(t, gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}}, lights[0].pos)
+}
+
+func TestCollectLitLights_持っている点いた灯りを持ち主の位置で照らす(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	var torch ecs.Entity
+	for _, stack := range query.BackpackStacks(world, player) {
+		if world.Components.LightSource.Has(stack.Rep) {
+			torch = stack.Rep
+		}
+	}
+	require.NotEqual(t, ecs.Entity{}, torch)
+	torchLight := *world.Components.LightSource.Get(torch)
+
+	assert.Equal(t, []litLight{{pos: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}}, light: torchLight}}, collectLitLights(world), "最初の松明は点いて渡るので照らす")
+
+	lifecycle.SwitchOff(world, torch)
+	assert.Empty(t, collectLitLights(world), "消すと照らさない")
+
+	world.Components.Switch.Get(torch).On = true
+	lifecycle.MoveUnitsToField(world, torch, 1, plane.Coord[consts.Tile]{X: 7, Y: 5}, player)
+	assert.Equal(t, []litLight{{pos: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 7, Y: 5}}, light: torchLight}}, collectLitLights(world), "点いたまま手放すと置いた所で照らす")
+}
+
+func TestCollectLitLights_プレイヤーでない持ち主の灯りも照らす(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 3, Y: 4}, "bat")
+	require.NoError(t, err)
+	torch, err := lifecycle.SpawnItemInBackpack(world, "torch", 1, enemy)
+	require.NoError(t, err)
+	lifecycle.SwitchOnStartingLight(world, torch)
+
+	assert.Equal(t, []litLight{{pos: gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 3, Y: 4}}, light: *world.Components.LightSource.Get(torch)}}, collectLitLights(world))
+}
+
+func TestCollectLitLights_持ち主の灯りと持った灯りは明るい方の1つだけを残す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	owner := world.ECS.NewEntity()
+	world.Components.GridElement.Add(owner, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 2}})
+	own := gc.LightSource{Radius: 2, Color: color.RGBA{R: 1, A: 255}, Enabled: true}
+	world.Components.LightSource.Add(owner, &own)
+	torch, err := lifecycle.SpawnItemInBackpack(world, "torch", 1, owner)
+	require.NoError(t, err)
+	pos := gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 2, Y: 2}}
+
+	assert.Equal(t, []litLight{{pos: pos, light: own}}, collectLitLights(world), "消えた松明は比べない")
+
+	lifecycle.SwitchOnStartingLight(world, torch)
+	assert.Equal(t, []litLight{{pos: pos, light: *world.Components.LightSource.Get(torch)}}, collectLitLights(world), "持った松明の方が明るければ置き換える")
+
+	world.Components.LightSource.Get(owner).Radius = 20
+	assert.Equal(t, []litLight{{pos: pos, light: gc.LightSource{Radius: 20, Color: own.Color, Enabled: true}}}, collectLitLights(world), "自分の灯りの方が明るければ残す")
 }
