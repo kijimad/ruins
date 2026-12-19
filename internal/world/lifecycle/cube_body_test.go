@@ -49,7 +49,7 @@ func TestSpawnCube_停めたキューブと枠と前の列の右端の操縦盤�
 	seat, ok := query.CubeControlsOf(world, cube)
 	require.True(t, ok)
 	assert.Equal(t, center, world.Components.GridElement.Get(seat).Coord, "操縦盤はキューブの位置")
-	assert.Equal(t, []gc.InteractionKind{gc.InteractionOpenCubeMenu}, world.Components.Interactable.Get(seat).Interactions, "操縦盤からメニューを開く")
+	assert.Equal(t, []gc.InteractionKind{}, world.Components.Interactable.Get(seat).Interactions, "メニューは操縦盤でなく車体から開く")
 }
 
 func TestLoadDefaultCubeCargo_容器を置き既定の貨物を入れる(t *testing.T) {

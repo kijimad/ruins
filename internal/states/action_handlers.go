@@ -64,7 +64,35 @@ func GetInteractionActions(world w.World) []InteractionAction {
 		}
 	}
 
-	return appendToggleActions(world, gridElement, actions)
+	return appendCubeActions(world, gridElement, appendToggleActions(world, gridElement, actions))
+}
+
+// appendCubeActions は、足元が車体のマスにあるキューブのアクションを足す。停めたキューブなら、車体のどのマスからも
+// キューブのメニューを開ける。操縦盤の上なら運転を始めるかやめる。操縦盤は運転のためだけに使う。
+// 運転している間はメニューを出さない。設備を動かして操縦盤から外れるのを防ぐ
+func appendCubeActions(world w.World, playerGrid *gc.GridElement, actions []InteractionAction) []InteractionAction {
+	_, anyDriven := query.DrivenCube(world)
+	q := query.ActiveFilter2[gc.Cube, gc.GridElement](world).Query()
+	for q.Next() {
+		cube := q.Entity()
+		if !query.InCubeBody(world, cube, playerGrid.Coord) {
+			continue
+		}
+		parked := world.Components.Deployed.Has(cube)
+		if parked {
+			actions = append(actions, InteractionAction{Label: query.T(world, "Open cube menu"), Target: cube, Interaction: gc.InteractionOpenCubeMenu})
+		}
+		if !query.PlayerOnCubeControls(world, cube) {
+			continue
+		}
+		switch {
+		case !parked:
+			actions = append(actions, InteractionAction{Label: query.T(world, "Stop driving"), Target: cube, Interaction: gc.InteractionDrive})
+		case !anyDriven:
+			actions = append(actions, InteractionAction{Label: query.T(world, "Drive"), Target: cube, Interaction: gc.InteractionDrive})
+		}
+	}
+	return actions
 }
 
 // appendToggleActions は足元と隣のマスに置いてあるスイッチを持つ物へ、点けるか消すかのアクションを足す。
@@ -254,18 +282,12 @@ func getInteractionActions(world w.World, interactable *gc.Interactable, interac
 				Target:      interactableEntity,
 				Interaction: interaction,
 			})
-		case gc.InteractionOpenCubeMenu:
-			result = append(result, InteractionAction{
-				Label:       query.T(world, "Open cube menu"),
-				Target:      interactableEntity,
-				Interaction: interaction,
-			})
 		case gc.InteractionItem, gc.InteractionMelee, gc.InteractionStorage:
 			// アクションメニューに出さない種類。default を置かず exhaustive に全種別を
 			// 明示させ、新しい InteractionKind の対応漏れを lint で検知する
-		case gc.InteractionToggle:
-			// 点け消しは Interactable でなく appendToggleActions が足元と隣を走査して組む。
-			// ここには来ないが exhaustive のため case を明示する
+		case gc.InteractionToggle, gc.InteractionOpenCubeMenu, gc.InteractionDrive:
+			// 点け消しとキューブのアクションは Interactable でなく、appendToggleActions と appendCubeActions が
+			// 足元と隣を走査して組む。ここには来ないが exhaustive のため case を明示する
 		}
 	}
 

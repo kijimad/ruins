@@ -51,11 +51,20 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 	case gc.InteractionMelee:
 		return executeMelee(actor, target, world)
 	case gc.InteractionOpenCubeMenu:
-		cube, ok := query.FacilityCube(world, target)
-		if !ok {
-			return nil, fmt.Errorf("controls is not on a cube body")
+		if !world.Components.Cube.Has(target) {
+			return nil, errTargetNotCube
 		}
-		return executePortal(world, gc.OpenCubeMenuEvent(cube), "cube menu state change request error", "opened cube menu")
+		return executePortal(world, gc.OpenCubeMenuEvent(target), "cube menu state change request error", "opened cube menu")
+	case gc.InteractionDrive:
+		if !world.Components.Cube.Has(target) {
+			return nil, errTargetNotCube
+		}
+		if world.Components.Deployed.Has(target) {
+			lifecycle.StartDriving(world, target)
+		} else {
+			lifecycle.StopDriving(world, target)
+		}
+		return &ActionResult{Success: true, ActivityName: gc.BehaviorPortal, Message: "toggled driving"}, nil
 	case gc.InteractionToggle:
 		return Execute(NewToggleActivity(target), actor, world)
 	}

@@ -6,7 +6,6 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/world/query"
 )
 
 // マクロ地図の描画モデル。1チャンク=1セルの地形俯瞰を、描画基盤に依らない形で表す。
@@ -137,8 +136,14 @@ func macroCellOf(t plane.Coord[consts.Tile], northIndex consts.Chunk, chunkW, ch
 	return plane.Coord[consts.Chunk]{}, false
 }
 
+// NestMark は俯瞰図に出す巣の、スポナーのタイルと巣として建てた施設の id
+type NestMark struct {
+	Tile     plane.Coord[consts.Tile]
+	Facility string
+}
+
 // MarkNests はスポナーのあるチャンクを、巣として建てる施設の記号にして開放する。巣は帯ができた後に現れるので、位置から決める記号の格子には出ない
-func (v *MacroView) MarkNests(raws rawschema.Raws, northIndex consts.Chunk, chunkW, chunkH consts.Tile, area MacroRange, nests []query.Nest) {
+func (v *MacroView) MarkNests(raws rawschema.Raws, northIndex consts.Chunk, chunkW, chunkH consts.Tile, area MacroRange, nests []NestMark) {
 	for _, n := range nests {
 		g, ok := glyphByID(raws, n.Facility)
 		if !ok {

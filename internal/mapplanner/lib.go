@@ -106,13 +106,19 @@ func (bm MetaPlan) IsSpawnableTile(_ w.World, tx consts.Tile, ty consts.Tile) bo
 	return true
 }
 
-// isNextPortal は置物の行 id が次の階へ進むポータルかを、行の warpNextTrigger の欄で返す。raw の無い計画と raw に無い id は偽
-func (bm MetaPlan) isNextPortal(id string) bool {
+// nextPortalIDs は次の階へ進むポータルの置物の行 id の集合を、行の warpNextTrigger の欄から返す。raw の無い計画では空
+func (bm MetaPlan) nextPortalIDs() map[string]bool {
+	ids := map[string]bool{}
 	if bm.RawMaster == nil {
-		return false
+		return ids
 	}
-	prop, err := raw.GetProp(*bm.RawMaster, id)
-	return err == nil && prop.WarpNextTrigger != nil
+	props := raw.PtrSlice(bm.RawMaster.Props)
+	for i := range props {
+		if props[i].WarpNextTrigger != nil {
+			ids[props[i].Id] = true
+		}
+	}
+	return ids
 }
 
 // existPlannedEntityOnTile は指定座標に計画済みエンティティがあるかをチェック

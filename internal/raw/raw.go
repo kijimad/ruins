@@ -426,7 +426,6 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 	}
 	if dep.CubeControls != nil {
 		entitySpec.CubeControls = &gc.CubeControls{}
-		entitySpec.Interactable.Interactions = append(entitySpec.Interactable.Interactions, gc.InteractionOpenCubeMenu)
 	}
 	if dep.LightSource != nil {
 		entitySpec.LightSource = toGCLightSource(dep.LightSource)
@@ -1154,12 +1153,19 @@ func SelectEnemyByWeight(et rawschema.EnemyTable, rng *rand.Rand, danger int) (s
 	return entries[i].Id, nil
 }
 
-// bodyFuncKinds は raw の部位の身体機能を、身体機能の区分へ写す
-var bodyFuncKinds = map[rawschema.BodyFunc]gc.BodyFuncKind{
-	rawschema.BodyFuncConsciousness: gc.BodyFuncConsciousness,
-	rawschema.BodyFuncManipulation:  gc.BodyFuncManipulation,
-	rawschema.BodyFuncMoving:        gc.BodyFuncMoving,
-	rawschema.BodyFuncSight:         gc.BodyFuncSight,
+// bodyFuncKind は raw の部位の身体機能を、身体機能の区分へ写す。default を置かず、列挙が増えたときの漏れを exhaustive に止めさせる
+func bodyFuncKind(f rawschema.BodyFunc) gc.BodyFuncKind {
+	switch f {
+	case rawschema.BodyFuncConsciousness:
+		return gc.BodyFuncConsciousness
+	case rawschema.BodyFuncManipulation:
+		return gc.BodyFuncManipulation
+	case rawschema.BodyFuncMoving:
+		return gc.BodyFuncMoving
+	case rawschema.BodyFuncSight:
+		return gc.BodyFuncSight
+	}
+	return ""
 }
 
 // NewConditionDefs は raw の conditions、bodyParts、attackTypes から不調の定義の表を組み立てる。
@@ -1171,7 +1177,7 @@ func NewConditionDefs(raws rawschema.Raws) (gc.ConditionDefs, error) {
 		if !ok {
 			return gc.ConditionDefs{}, NewKeyNotFoundError(row.Id, "BodyParts")
 		}
-		parts[bp] = gc.BodyPartDef{Name: i18n.Msgid(row.Name), HitWeight: row.HitWeight, BodyFunc: bodyFuncKinds[row.BodyFunc]}
+		parts[bp] = gc.BodyPartDef{Name: i18n.Msgid(row.Name), HitWeight: row.HitWeight, BodyFunc: bodyFuncKind(row.BodyFunc)}
 	}
 
 	conditions := PtrSlice(raws.Conditions)

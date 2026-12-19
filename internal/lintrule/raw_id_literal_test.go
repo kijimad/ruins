@@ -38,7 +38,9 @@ func TestNoRawIDLiteralCompare(t *testing.T) {
 }
 
 // TestNoRawIDLiteralArg は raw と lifecycle の関数へ、id の形の文字列リテラルを渡すことを禁止する。
-// Go が行を名指しすると、行の名前を変えたときに読み込みでなく動かした時に壊れる。名指しは行の欄が指す id を渡す
+// Go が行を名指しすると、行の名前を変えたときに読み込みでなく動かした時に壊れる。名指しは行の欄が指す id を渡す。
+// 見るのはパッケージ名を付けた呼び出しの文字列リテラルだけで、raw と lifecycle の中の呼び出しと、定数を通す名指しは見ない。
+// 定数で名指しする行は、その定数1か所に集める
 func TestNoRawIDLiteralArg(t *testing.T) {
 	t.Parallel()
 	found := walkRawIDLiterals(t, rawIDLiteralArgs)

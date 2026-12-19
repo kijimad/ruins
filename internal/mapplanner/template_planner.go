@@ -63,12 +63,13 @@ func (p *TemplatePlanner) PlanInitial(metaPlan *MetaPlan) error {
 
 // PlanMeta はテンプレートからメタ情報を配置する
 func (p *TemplatePlanner) PlanMeta(metaPlan *MetaPlan) error {
+	nextPortal := metaPlan.nextPortalIDs()
 	// セル配列を走査してProps・NPCを配置する
 	for y, row := range p.ResolvedMap {
 		for x, cell := range row {
 			if cell.Prop != "" {
 				pos := plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
-				if metaPlan.isNextPortal(cell.Prop) {
+				if nextPortal[cell.Prop] {
 					metaPlan.NextPortals = append(metaPlan.NextPortals, PortalSpec{Coord: pos, Name: cell.Prop})
 				} else {
 					metaPlan.Props = append(metaPlan.Props, PropsSpec{Coord: pos, Name: cell.Prop})

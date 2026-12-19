@@ -54,8 +54,10 @@ const (
 	InteractionMelee InteractionKind = "MELEE"
 	// InteractionToggle は置いてある物のスイッチを点け消しする相互作用。スイッチと位置を持つ物に出す
 	InteractionToggle InteractionKind = "TOGGLE"
-	// InteractionOpenCubeMenu は操縦盤からキューブのメニューを開く相互作用
+	// InteractionOpenCubeMenu は停めたキューブの車体のマスから、そのキューブのメニューを開く相互作用
 	InteractionOpenCubeMenu InteractionKind = "OPEN_CUBE_MENU"
+	// InteractionDrive は操縦盤の上で、そのキューブの運転を始めるかやめる相互作用
+	InteractionDrive InteractionKind = "DRIVE"
 )
 
 // Config は種類に応じた相互作用設定を返す。未知の種類はゼロ値の無効な Config を返す。
@@ -69,8 +71,8 @@ func (k InteractionKind) Config() InteractionConfig {
 		return InteractionConfig{ActivationRange: ActivationRangeAdjacent, ActivationWay: ActivationWayOnCollision}
 	case InteractionStorage:
 		return InteractionConfig{ActivationRange: ActivationRangeAdjacent, ActivationWay: ActivationWayManual}
-	case InteractionOpenCubeMenu, InteractionToggle:
-		// 操縦盤や車体の設備の上に立つので、上からも使える
+	case InteractionOpenCubeMenu, InteractionToggle, InteractionDrive:
+		// 車体や設備の上に立つので、上からも使える
 		return InteractionConfig{ActivationRange: ActivationRangeSameOrAdjacent, ActivationWay: ActivationWayManual}
 	}
 	return InteractionConfig{}

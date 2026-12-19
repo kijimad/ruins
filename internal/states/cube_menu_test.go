@@ -3,9 +3,11 @@ package states
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/activity"
+	gc "github.com/kijimaD/ruins/internal/components"
+
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
-	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -30,68 +32,7 @@ func cubeMenuLabels(t *testing.T, world w.World, cube ecs.Entity) []string {
 	return labels
 }
 
-func TestNewCubeMenuState_立ち位置と運転の状態で項目を絞る(t *testing.T) {
-	t.Parallel()
-	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
-	parkedTail := func(world w.World) []string {
-		return []string{
-			query.T(world, "Module"),
-			query.T(world, "Facility"),
-			query.T(world, "Info"),
-			query.T(world, "Close"),
-		}
-	}
-
-	t.Run("操縦盤の上なら運転するを出す", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, center, "ash")
-		require.NoError(t, err)
-		cube, err := lifecycle.SpawnCube(world, "cube", center)
-		require.NoError(t, err)
-
-		assert.Equal(t, append([]string{query.T(world, "Drive")}, parkedTail(world)...), cubeMenuLabels(t, world, cube))
-	})
-
-	t.Run("操縦盤の隣からは運転するを出さない", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, center.Add(plane.Coord[consts.Tile]{X: 1}), "ash")
-		require.NoError(t, err)
-		cube, err := lifecycle.SpawnCube(world, "cube", center)
-		require.NoError(t, err)
-
-		assert.Equal(t, parkedTail(world), cubeMenuLabels(t, world, cube))
-	})
-
-	t.Run("他のキューブを運転している間は運転するを出さない", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, center, "ash")
-		require.NoError(t, err)
-		cube, err := lifecycle.SpawnCube(world, "cube", center)
-		require.NoError(t, err)
-		other, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 20, Y: 10})
-		require.NoError(t, err)
-		lifecycle.StartDriving(world, other)
-
-		assert.Equal(t, parkedTail(world), cubeMenuLabels(t, world, cube))
-	})
-
-	t.Run("運転している間は運転をやめるだけを出す", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		_, err := lifecycle.SpawnPlayer(world, center, "ash")
-		require.NoError(t, err)
-		cube, err := lifecycle.SpawnCube(world, "cube", center)
-		require.NoError(t, err)
-		lifecycle.StartDriving(world, cube)
-
-		assert.Equal(t, []string{query.T(world, "Stop driving"), query.T(world, "Close")}, cubeMenuLabels(t, world, cube))
-	})
-}
-
-func TestNewCubeMenuState_運転するとやめるで停めた印を付け外しし閉じる(t *testing.T) {
+func TestNewCubeMenuState_モジュールと設備と情報を並べ運転は出さない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
@@ -99,31 +40,75 @@ func TestNewCubeMenuState_運転するとやめるで停めた印を付け外し
 	require.NoError(t, err)
 	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
-	run := func(label string) es.TransType {
-		st, err := NewCubeMenuState(cube)
-		require.NoError(t, err)
-		menu, ok := st.(*ChoiceMenuState)
-		require.True(t, ok)
-		_, choices := menu.provide(world)
-		for _, c := range choices {
-			if c.Label == label {
-				trans, err := c.Run(world)
-				require.NoError(t, err)
-				return trans.Type
-			}
+
+	assert.Equal(t, []string{
+		query.T(world, "Module"),
+		query.T(world, "Facility"),
+		query.T(world, "Info"),
+		query.T(world, "Close"),
+	}, cubeMenuLabels(t, world, cube))
+}
+
+func TestGetInteractionActions_車体からメニューを操縦盤から運転を出す(t *testing.T) {
+	t.Parallel()
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	labels := func(world w.World) []string {
+		actions := GetInteractionActions(world)
+		out := make([]string, 0, len(actions))
+		for _, a := range actions {
+			out = append(out, a.Label)
 		}
-		require.Failf(t, "項目が無い", "%s", label)
-		return es.TransNone
+		return out
+	}
+	tests := []struct {
+		name  string
+		at    plane.Coord[consts.Tile]
+		setup func(world w.World, cube ecs.Entity)
+		want  []string
+	}{
+		{name: "操縦盤の上ならメニューと運転するを出す", at: center, setup: func(w.World, ecs.Entity) {}, want: []string{"Open cube menu", "Drive"}},
+		{name: "操縦盤でない車体のマスならメニューだけを出す", at: center.Add(plane.Coord[consts.Tile]{X: -2, Y: 3}), setup: func(w.World, ecs.Entity) {}, want: []string{"Open cube menu"}},
+		{name: "車体の外の隣からは出さない", at: center.Add(plane.Coord[consts.Tile]{X: 1}), setup: func(w.World, ecs.Entity) {}, want: []string{}},
+		{name: "運転している間は運転をやめるだけを出す", at: center, setup: func(world w.World, cube ecs.Entity) {
+			lifecycle.StartDriving(world, cube)
+		}, want: []string{"Stop driving"}},
+		{name: "他のキューブを運転している間は運転するを出さない", at: center, setup: func(world w.World, _ ecs.Entity) {
+			other, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 30, Y: 10})
+			require.NoError(t, err)
+			lifecycle.StartDriving(world, other)
+		}, want: []string{"Open cube menu"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			_, err := lifecycle.SpawnPlayer(world, tt.at, "ash")
+			require.NoError(t, err)
+			cube, err := lifecycle.SpawnCube(world, "cube", center)
+			require.NoError(t, err)
+			tt.setup(world, cube)
+
+			assert.Equal(t, tt.want, labels(world))
+		})
+	}
+}
+
+func TestExecuteInteraction_運転するとやめるで停めた印を付け外しする(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	player, err := lifecycle.SpawnPlayer(world, center, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
+	require.NoError(t, err)
+
+	parked := make([]bool, 0, 2)
+	for range 2 {
+		_, err := activity.ExecuteInteraction(player, cube, gc.InteractionDrive, world)
+		require.NoError(t, err)
+		parked = append(parked, world.Components.Deployed.Has(cube))
 	}
 
-	trans := make([]es.TransType, 0, 2)
-	parked := make([]bool, 0, 2)
-	trans = append(trans, run(query.T(world, "Drive")))
-	parked = append(parked, world.Components.Deployed.Has(cube))
-	trans = append(trans, run(query.T(world, "Stop driving")))
-	parked = append(parked, world.Components.Deployed.Has(cube))
-
 	assert.Equal(t, []bool{false, true}, parked)
-	assert.Equal(t, []es.TransType{es.TransPop, es.TransPop}, trans, "どちらもメニューを閉じる")
 	assert.Equal(t, center, world.Components.GridElement.Get(cube).Coord, "始めてもやめても車体は動かない")
 }
