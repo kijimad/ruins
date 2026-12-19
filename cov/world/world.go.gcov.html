@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-19 11:21:37</td>
+            <td class="headerValue">2026-12-19 12:25:11</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -169,8 +169,8 @@
 <span id="L107"><span class="lineNum">     107</span> <span class="tlaGNC">           1 :         world.Components.SpatialIndex.Add(singleton, gc.NewSpatialIndex())</span></span>
 <span id="L108"><span class="lineNum">     108</span> <span class="tlaGNC">           1 :         world.Components.RaidDistanceMap.Add(singleton, gc.NewRaidDistanceMap())</span></span>
 <span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">           1 :         world.Components.HandSelection.Add(singleton, &amp;gc.HandSelection{Slot: gc.SlotHand1})</span></span>
-<span id="L110"><span class="lineNum">     110</span> <span class="tlaGNC">           1 :         world.Components.GameTime.Add(singleton, &amp;gc.GameTime{})</span></span>
-<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 :         world.Components.Weather.Add(singleton, &amp;gc.Weather{Current: gc.WeatherCloudy, UntilTurn: gc.InitialWeatherSpellTurns})</span></span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaGNC">           1 :         world.Components.GameTime.Add(singleton, &amp;gc.GameTime{TotalTurns: gc.RunStartTurn()})</span></span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 :         world.Components.Weather.Add(singleton, &amp;gc.Weather{Current: gc.WeatherCloudy, UntilTurn: gc.RunStartTurn() + gc.InitialWeatherSpellTurns})</span></span>
 <span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">           1 :         world.Components.PlayTime.Add(singleton, &amp;gc.PlayTime{})</span></span>
 <span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">           1 :         world.Components.VisionState.Add(singleton, gc.NewVisionState())</span></span>
 <span id="L114"><span class="lineNum">     114</span> <span class="tlaGNC">           1 :         // config は構築時に渡されているので、設定言語をそのまま種にする。</span></span>

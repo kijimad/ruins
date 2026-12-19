@@ -113,7 +113,7 @@
 				
 				<option value="file28">github.com/kijimaD/ruins/internal/aiinput/errors.go (100.0%)</option>
 				
-				<option value="file29">github.com/kijimaD/ruins/internal/aiinput/planner.go (89.6%)</option>
+				<option value="file29">github.com/kijimaD/ruins/internal/aiinput/planner.go (91.0%)</option>
 				
 				<option value="file30">github.com/kijimaD/ruins/internal/aiinput/planner_solo.go (91.8%)</option>
 				
@@ -221,7 +221,7 @@
 				
 				<option value="file82">github.com/kijimaD/ruins/internal/components/field.go (100.0%)</option>
 				
-				<option value="file83">github.com/kijimaD/ruins/internal/components/game_time.go (100.0%)</option>
+				<option value="file83">github.com/kijimaD/ruins/internal/components/game_time.go (96.0%)</option>
 				
 				<option value="file84">github.com/kijimaD/ruins/internal/components/hand_selection.go (100.0%)</option>
 				
@@ -6333,7 +6333,7 @@ func calculateMoveCandidates(delta plane.Coord[consts.Tile]) []plane.Coord[const
         case dy != 0:
                 <span class="cov8" title="1">moveY := consts.Tile(1)
                 if dy &lt; 0 </span>{
-                        <span class="cov0" title="0">moveY = -1
+                        <span class="cov8" title="1">moveY = -1
 </span>                }
                 <span class="cov8" title="1">candidates = append(candidates, plane.Coord[consts.Tile]{X: 0, Y: moveY})
                 candidates = append(candidates, plane.Coord[consts.Tile]{X: 1, Y: 0})
@@ -13429,12 +13429,17 @@ const TurnsPerTimeOfDay = consts.Day / 6
 
 // GameTime はゲーム内時間を管理する
 type GameTime struct {
-        TotalTurns consts.Turn // run 開始からの経過ターン数
+        TotalTurns consts.Turn // 1日目の夜明けからの経過ターン数。run は RunStartTurn から始まる
 }
 
 // GetTimeOfDay は現在の時間帯を返す
 func (gt *GameTime) GetTimeOfDay() TimeOfDay {
         <span class="cov8" title="1">return TimeOfDay(gt.TotalTurns % consts.Day / TurnsPerTimeOfDay)
+</span>}
+
+// RunStartTurn は run を始める経過ターンを返す。ターン0の夜明けの始まりは日照が夜と同じ暗さなので、1日目の朝の中心から始める
+func RunStartTurn() consts.Turn {
+        <span class="cov0" title="0">return MidTurnAt(1, TimeMorning)
 </span>}
 
 // StartTurnAt は day 日目の時間帯 tod が始まる経過ターンを返す
@@ -48714,6 +48719,7 @@ import (
         "github.com/kijimaD/ruins/internal/i18n"
 
         "github.com/hajimehoshi/ebiten/v2"
+        gc "github.com/kijimaD/ruins/internal/components"
         "github.com/kijimaD/ruins/internal/consts"
         es "github.com/kijimaD/ruins/internal/engine/states"
         "github.com/kijimaD/ruins/internal/inputmapper"
@@ -48893,7 +48899,7 @@ func runStatsFields(world w.World) (days, turns, kills, items int, sales consts.
 </span>        }
         <span class="cov8" title="1">if gt := query.GetGameTime(world); gt != nil </span>{
                 <span class="cov8" title="1">days = int(gt.GetDayNumber())
-                turns = int(gt.TotalTurns)
+                turns = int(gt.TotalTurns - gc.RunStartTurn())
 </span>        }
         <span class="cov8" title="1">return</span>
 }
@@ -68239,8 +68245,8 @@ func (world World) InitSingleton() {
         world.Components.SpatialIndex.Add(singleton, gc.NewSpatialIndex())
         world.Components.RaidDistanceMap.Add(singleton, gc.NewRaidDistanceMap())
         world.Components.HandSelection.Add(singleton, &amp;gc.HandSelection{Slot: gc.SlotHand1})
-        world.Components.GameTime.Add(singleton, &amp;gc.GameTime{})
-        world.Components.Weather.Add(singleton, &amp;gc.Weather{Current: gc.WeatherCloudy, UntilTurn: gc.InitialWeatherSpellTurns})
+        world.Components.GameTime.Add(singleton, &amp;gc.GameTime{TotalTurns: gc.RunStartTurn()})
+        world.Components.Weather.Add(singleton, &amp;gc.Weather{Current: gc.WeatherCloudy, UntilTurn: gc.RunStartTurn() + gc.InitialWeatherSpellTurns})
         world.Components.PlayTime.Add(singleton, &amp;gc.PlayTime{})
         world.Components.VisionState.Add(singleton, gc.NewVisionState())
 </span>        // config は構築時に渡されているので、設定言語をそのまま種にする。
