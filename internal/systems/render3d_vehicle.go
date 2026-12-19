@@ -9,7 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/render3d"
+	"github.com/kijimaD/ruins/internal/tileview"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -156,7 +156,7 @@ func (v *cubeView) drawsAsDeck(world w.World, e ecs.Entity) bool {
 }
 
 // collectCubeDecks は各キューブの車体のマスに、そこに置いた枠の絵を床として敷く。上に設備と人が乗るよう敷物の段で描く
-func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc) []r3quad {
+func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, projector tileview.PerspectiveProjector, visTint tintFunc) []r3quad {
 	var ge gc.GridElement
 	for _, c := range sys.cube.deckTiles() {
 		xf := sys.cube.at(c)
@@ -173,9 +173,9 @@ func (sys *Render3DSystem) collectCubeDecks(world w.World, quads []r3quad, proje
 			continue
 		}
 		fx, fz := float64(c.X), float64(c.Y)
-		corner := func(px, pz float64) render3d.Vec {
+		corner := func(px, pz float64) tileview.Vec {
 			x, z := xf.apply(px, pz)
-			return render3d.At(x, 0, z)
+			return tileview.At(x, 0, z)
 		}
 		start := len(quads)
 		sys.addQuad(&quads, corner(fx, fz), corner(fx+1, fz), corner(fx+1, fz+1), corner(fx, fz+1), atlas, ux, uy, uw, uh, tint)

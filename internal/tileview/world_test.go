@@ -1,19 +1,19 @@
-package render3d_test
+package tileview_test
 
 import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
-	"github.com/kijimaD/ruins/internal/render3d"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/tileview"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-func TestWorldProjector_ワールドのカメラとプレイヤー位置から投影を組む(t *testing.T) {
+func TestWorldPerspectiveProjector_ワールドのカメラとプレイヤー位置から投影を組む(t *testing.T) {
 	t.Parallel()
 
 	// プレイヤーの spawn がカメラを既定の3Dオービットごと用意する
@@ -23,12 +23,12 @@ func TestWorldProjector_ワールドのカメラとプレイヤー位置から�
 	require.NoError(t, err)
 
 	// 同じ状態からは同じ投影が組める。呼び出し側ごとに寸法の取り方が分かれないことを固定する
-	projector, err := render3d.WorldProjector(world)
+	projector, err := tileview.WorldPerspectiveProjector(world)
 	require.NoError(t, err)
-	assert.Equal(t, render3d.NewProjector(defaultView, playerTile, screenW, screenH), projector)
+	assert.Equal(t, tileview.NewPerspectiveProjector(defaultView, playerTile, screenW, screenH), projector)
 }
 
-func TestWorldProjector_カメラを回すと投影が追随する(t *testing.T) {
+func TestWorldPerspectiveProjector_カメラを回すと投影が追随する(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
@@ -39,12 +39,12 @@ func TestWorldProjector_カメラを回すと投影が追随する(t *testing.T)
 	require.NotNil(t, camera)
 	far := plane.Coord[consts.Tile]{X: 25, Y: 20}
 
-	projector, err := render3d.WorldProjector(world)
+	projector, err := tileview.WorldPerspectiveProjector(world)
 	require.NoError(t, err)
 	north, ok := projector.TileCenter(far, 0)
 	require.True(t, ok)
 	camera.Orient = 1
-	projector, err = render3d.WorldProjector(world)
+	projector, err = tileview.WorldPerspectiveProjector(world)
 	require.NoError(t, err)
 	rotated, ok := projector.TileCenter(far, 0)
 	require.True(t, ok)
@@ -52,17 +52,17 @@ func TestWorldProjector_カメラを回すと投影が追随する(t *testing.T)
 	assert.Greater(t, float64(rotated.X), float64(north.X)+100)
 }
 
-func TestWorldProjector_カメラがいないとエラー(t *testing.T) {
+func TestWorldPerspectiveProjector_カメラがいないとエラー(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
 	world.Resources.SetScreenDimensions(screenW, screenH)
 
-	_, err := render3d.WorldProjector(world)
-	require.ErrorIs(t, err, render3d.ErrNoPlayerCamera)
+	_, err := tileview.WorldPerspectiveProjector(world)
+	require.ErrorIs(t, err, tileview.ErrNoPlayerCamera)
 }
 
-func TestWorldProjector_プレイヤーが複数いるとエラー(t *testing.T) {
+func TestWorldPerspectiveProjector_プレイヤーが複数いるとエラー(t *testing.T) {
 	t.Parallel()
 
 	// プレイヤーが2人いると投影の注視点を一意に決められずエラーになる
@@ -73,7 +73,7 @@ func TestWorldProjector_プレイヤーが複数いるとエラー(t *testing.T)
 	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 26, Y: 25}, "ash")
 	require.NoError(t, err)
 
-	_, err = render3d.WorldProjector(world)
+	_, err = tileview.WorldPerspectiveProjector(world)
 	require.ErrorIs(t, err, query.ErrMultiplePlayers)
 }
 
@@ -82,7 +82,7 @@ func TestPlayerTile_プレイヤーがいないとエラー(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 
-	_, err := render3d.PlayerTile(world)
+	_, err := tileview.PlayerTile(world)
 	require.ErrorIs(t, err, query.ErrNoPlayer)
 }
 
@@ -96,9 +96,9 @@ func TestTileTopHeight_壁は天面床は地面の高さになる(t *testing.T) 
 	require.NoError(t, err)
 
 	// 壁は箱として描かれるので、カーソルは天面へ描かないと箱に埋もれる
-	assert.InDelta(t, render3d.WallHeight, render3d.TileTopHeight(world, plane.Coord[consts.Tile]{X: 25, Y: 24}), 1e-9)
-	assert.InDelta(t, 0.0, render3d.TileTopHeight(world, plane.Coord[consts.Tile]{X: 25, Y: 23}), 1e-9)
-	assert.InDelta(t, 0.0, render3d.TileTopHeight(world, plane.Coord[consts.Tile]{X: 40, Y: 40}), 1e-9)
+	assert.InDelta(t, tileview.WallHeight, tileview.TileTopHeight(world, plane.Coord[consts.Tile]{X: 25, Y: 24}), 1e-9)
+	assert.InDelta(t, 0.0, tileview.TileTopHeight(world, plane.Coord[consts.Tile]{X: 25, Y: 23}), 1e-9)
+	assert.InDelta(t, 0.0, tileview.TileTopHeight(world, plane.Coord[consts.Tile]{X: 40, Y: 40}), 1e-9)
 }
 
 func TestIsBoxTile_通行を塞ぐだけの物は箱にならない(t *testing.T) {
@@ -111,7 +111,7 @@ func TestIsBoxTile_通行を塞ぐだけの物は箱にならない(t *testing.T
 	require.NoError(t, err)
 	require.False(t, world.Components.Passage.Get(door).Passable)
 
-	assert.False(t, render3d.IsBoxTile(world, plane.Coord[consts.Tile]{X: 25, Y: 24}))
+	assert.False(t, tileview.IsBoxTile(world, plane.Coord[consts.Tile]{X: 25, Y: 24}))
 }
 
 func TestBoxTileSet_箱になるタイルだけを集める(t *testing.T) {
@@ -124,7 +124,7 @@ func TestBoxTileSet_箱になるタイルだけを集める(t *testing.T) {
 	require.NoError(t, err)
 
 	// 壁の側面を省く判定と、タイルを指す判定が同じ集合を見る
-	walls := render3d.BoxTileSet(world)
+	walls := tileview.BoxTileSet(world)
 	assert.True(t, walls[plane.Coord[consts.Tile]{X: 25, Y: 24}])
 	assert.False(t, walls[plane.Coord[consts.Tile]{X: 25, Y: 23}])
 }

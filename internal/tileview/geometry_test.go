@@ -1,4 +1,4 @@
-package render3d
+package tileview
 
 import (
 	"testing"
@@ -86,10 +86,10 @@ func TestPerspective(t *testing.T) {
 	assert.InDelta(t, 1, cx/cw, 1e-9)       // NDC x = 1(右端)
 }
 
-func TestProjector_Point(t *testing.T) {
+func TestPerspectiveProjector_Point(t *testing.T) {
 	t.Parallel()
 	// 原点を真上から見下ろさず、+Z 側から見る素朴な視点を直接組む
-	p := Projector{
+	p := PerspectiveProjector{
 		vp: mul(perspective(90, 1, 1, 100), lookAt(Vec{0, 0, 5}, Vec{0, 0, 0}, Vec{0, 1, 0})),
 		sw: 960,
 		sh: 720,

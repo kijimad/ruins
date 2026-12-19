@@ -11,7 +11,7 @@ import (
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
-	"github.com/kijimaD/ruins/internal/render3d"
+	"github.com/kijimaD/ruins/internal/tileview"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -212,11 +212,11 @@ func (st *TargetingState) drawTargetCursor(world w.World, screen *ebiten.Image) 
 	}
 	targetCoord := world.Components.GridElement.Get(target).Coord
 
-	projector, err := render3d.WorldProjector(world)
+	projector, err := tileview.WorldPerspectiveProjector(world)
 	if err != nil {
 		return err
 	}
-	corners, ok := projector.TileCorners(targetCoord, render3d.TileTopHeight(world, targetCoord))
+	corners, ok := projector.TileCorners(targetCoord, tileview.TileTopHeight(world, targetCoord))
 	if !ok {
 		return nil
 	}

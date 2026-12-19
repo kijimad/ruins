@@ -5,8 +5,8 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
-	"github.com/kijimaD/ruins/internal/render3d"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/tileview"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
@@ -32,7 +32,7 @@ func TestBuildScene_世界描画と重ねる側が同じ投影を使う(t *testi
 	_, projector, _, err := sys.buildScene(world)
 	require.NoError(t, err)
 
-	fromWorld, err := render3d.WorldProjector(world)
+	fromWorld, err := tileview.WorldPerspectiveProjector(world)
 	require.NoError(t, err)
 	assert.Equal(t, fromWorld, projector, "世界描画とオーバーレイが同じ投影を使う")
 }

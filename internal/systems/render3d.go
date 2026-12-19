@@ -15,7 +15,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/render3d"
+	"github.com/kijimaD/ruins/internal/tileview"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -47,7 +47,7 @@ func (sys *Render3DSystem) String() string { return "Render3DSystem" }
 // --- クアッド ---
 
 type r3quad struct {
-	p     [4]render3d.Vec
+	p     [4]tileview.Vec
 	uv    [4][2]float64
 	atlas *ebiten.Image
 	col   [3]float64 // 頂点色の乗算。テクスチャ面は灰色の減光、フラット面は平均色
@@ -123,9 +123,9 @@ func scaleCol(c [3]float64, s float64) [3]float64 {
 // opaque は4頂点とも不透明のアルファ
 var opaque = [4]float64{1, 1, 1, 1}
 
-func (sys *Render3DSystem) addQuad(out *[]r3quad, p0, p1, p2, p3 render3d.Vec, atlas *ebiten.Image, x, y, ww, hh float64, col [3]float64) {
+func (sys *Render3DSystem) addQuad(out *[]r3quad, p0, p1, p2, p3 tileview.Vec, atlas *ebiten.Image, x, y, ww, hh float64, col [3]float64) {
 	*out = append(*out, r3quad{
-		p:     [4]render3d.Vec{p0, p1, p2, p3},
+		p:     [4]tileview.Vec{p0, p1, p2, p3},
 		uv:    [4][2]float64{{x, y}, {x + ww, y}, {x + ww, y + hh}, {x, y + hh}},
 		atlas: atlas,
 		col:   col,
@@ -135,10 +135,10 @@ func (sys *Render3DSystem) addQuad(out *[]r3quad, p0, p1, p2, p3 render3d.Vec, a
 
 // addFlatQuad は面をスプライトの平均色でフラットに塗る。壁の側面に使う。真上視点用テクスチャを
 // 垂直面へ引き伸ばす違和感を避け、新規アートなしでローポリらしい平板シェードにする。
-func (sys *Render3DSystem) addFlatQuad(out *[]r3quad, p0, p1, p2, p3 render3d.Vec, atlas *ebiten.Image, x, y, ww, hh float64, col [3]float64) {
+func (sys *Render3DSystem) addFlatQuad(out *[]r3quad, p0, p1, p2, p3 tileview.Vec, atlas *ebiten.Image, x, y, ww, hh float64, col [3]float64) {
 	c := avgSpriteColor(atlas, x, y, ww, hh)
 	*out = append(*out, r3quad{
-		p:     [4]render3d.Vec{p0, p1, p2, p3},
+		p:     [4]tileview.Vec{p0, p1, p2, p3},
 		uv:    [4][2]float64{{0, 0}, {0, 0}, {0, 0}, {0, 0}},
 		atlas: whitePixel(),
 		col:   [3]float64{c[0] * col[0], c[1] * col[1], c[2] * col[2]},
@@ -206,14 +206,14 @@ func (sys *Render3DSystem) Draw(world w.World, screen *ebiten.Image) error {
 }
 
 // buildScene は投影と霧とクアッド列を組み立てる。Draw の幾何を1箇所に集約する。
-func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Projector, sceneFog, error) {
-	projector, err := render3d.WorldProjector(world)
+func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, tileview.PerspectiveProjector, sceneFog, error) {
+	projector, err := tileview.WorldPerspectiveProjector(world)
 	if err != nil {
-		return nil, render3d.Projector{}, sceneFog{}, err
+		return nil, tileview.PerspectiveProjector{}, sceneFog{}, err
 	}
 	fog, err := sys.fogOf(world)
 	if err != nil {
-		return nil, render3d.Projector{}, sceneFog{}, err
+		return nil, tileview.PerspectiveProjector{}, sceneFog{}, err
 	}
 
 	visTint := sys.visTintFunc(world)
@@ -225,7 +225,7 @@ func (sys *Render3DSystem) buildScene(world w.World) ([]r3quad, render3d.Project
 	})
 	back := len(quads)
 	visTint = fog.clip(visTint)
-	walls := render3d.BoxTileSet(world)
+	walls := tileview.BoxTileSet(world)
 	quads = sys.collectTiles(world, quads, projector, visTint, walls)
 	sys.cube.update(world)
 	quads = sys.collectBillboards(world, quads, projector, visTint, walls, closedInsets(world), posesAt(world), linkedAt(world))
@@ -318,7 +318,7 @@ func (sys *Render3DSystem) visTintFunc(world w.World) tintFunc {
 }
 
 // collectTiles は床と壁のクアッドを quads へ追記して返す。
-func (sys *Render3DSystem) collectTiles(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc, walls map[plane.Coord[consts.Tile]]bool) []r3quad {
+func (sys *Render3DSystem) collectTiles(world w.World, quads []r3quad, projector tileview.PerspectiveProjector, visTint tintFunc, walls map[plane.Coord[consts.Tile]]bool) []r3quad {
 	snow := sys.newSnowLayer(world)
 	tileQ := query.ActiveFilter3[gc.SpriteRender, gc.GridElement, gc.Tile](world).Query()
 	for tileQ.Next() {
@@ -326,7 +326,7 @@ func (sys *Render3DSystem) collectTiles(world w.World, quads []r3quad, projector
 		g := world.Components.GridElement.Get(e)
 		fx, fz := float64(g.X), float64(g.Y)
 		// 画面に掛からない升はクアッドを積む前に落とす。壁は上へ伸びるので天面 WallHeight まで含める
-		if !projector.TileOnScreen(g.Coord, render3d.WallHeight) {
+		if !projector.TileOnScreen(g.Coord, tileview.WallHeight) {
 			continue
 		}
 		sr := world.Components.SpriteRender.Get(e)
@@ -339,10 +339,10 @@ func (sys *Render3DSystem) collectTiles(world w.World, quads []r3quad, projector
 			continue
 		}
 		start := len(quads)
-		if render3d.IsBoxTileEntity(world, e) {
+		if tileview.IsBoxTileEntity(world, e) {
 			sys.addWall(&quads, walls, g.Coord, fx, fz, atlas, ux, uy, uw, uh, tint)
 		} else {
-			sys.addQuad(&quads, render3d.At(fx, 0, fz), render3d.At(fx+1, 0, fz), render3d.At(fx+1, 0, fz+1), render3d.At(fx, 0, fz+1), atlas, ux, uy, uw, uh, tint)
+			sys.addQuad(&quads, tileview.At(fx, 0, fz), tileview.At(fx+1, 0, fz), tileview.At(fx+1, 0, fz+1), tileview.At(fx, 0, fz+1), atlas, ux, uy, uw, uh, tint)
 			snow.add(&quads, world, e, g.Coord, tint)
 		}
 		if !vis {
@@ -405,7 +405,7 @@ func (l *snowLayer) add(out *[]r3quad, world w.World, e ecs.Entity, c plane.Coor
 		tint = scaleCol(tint, 1/m)
 	}
 	fx, fz := float64(c.X), float64(c.Y)
-	l.sys.addQuad(out, render3d.At(fx, 0, fz), render3d.At(fx+1, 0, fz), render3d.At(fx+1, 0, fz+1), render3d.At(fx, 0, fz+1), l.atlas, l.ux, l.uy, l.uw, l.uh, tint)
+	l.sys.addQuad(out, tileview.At(fx, 0, fz), tileview.At(fx+1, 0, fz), tileview.At(fx+1, 0, fz+1), tileview.At(fx, 0, fz+1), l.atlas, l.ux, l.uy, l.uw, l.uh, tint)
 	q := &(*out)[len(*out)-1]
 	q.alpha = [4]float64{a, a, a, a}
 	q.depth = rawschema.SpriteDepthSnow.Rank()
@@ -415,25 +415,25 @@ func (l *snowLayer) add(out *[]r3quad, world w.World, e ecs.Entity, c plane.Coor
 func (sys *Render3DSystem) addWall(out *[]r3quad, walls map[plane.Coord[consts.Tile]]bool, c plane.Coord[consts.Tile], fx, fz float64, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64) {
 	// 天面は真上視点なので既存テクスチャをそのまま貼り、側面はフラット単色にする。
 	// 面ごとのシェード 天面0.95・南北0.6・東西0.78 は疑似方向光源で、平板な側面に陰影を付けて立体に見せる
-	sys.addQuad(out, render3d.At(fx, render3d.WallHeight, fz), render3d.At(fx+1, render3d.WallHeight, fz), render3d.At(fx+1, render3d.WallHeight, fz+1), render3d.At(fx, render3d.WallHeight, fz+1), atlas, ux, uy, uw, uh, scaleCol(tint, 0.95))
+	sys.addQuad(out, tileview.At(fx, tileview.WallHeight, fz), tileview.At(fx+1, tileview.WallHeight, fz), tileview.At(fx+1, tileview.WallHeight, fz+1), tileview.At(fx, tileview.WallHeight, fz+1), atlas, ux, uy, uw, uh, scaleCol(tint, 0.95))
 	if !walls[c.Add(plane.Coord[consts.Tile]{X: 0, Y: -1})] {
-		sys.addFlatQuad(out, render3d.At(fx, 0, fz), render3d.At(fx+1, 0, fz), render3d.At(fx+1, render3d.WallHeight, fz), render3d.At(fx, render3d.WallHeight, fz), atlas, ux, uy, uw, uh, scaleCol(tint, 0.6))
+		sys.addFlatQuad(out, tileview.At(fx, 0, fz), tileview.At(fx+1, 0, fz), tileview.At(fx+1, tileview.WallHeight, fz), tileview.At(fx, tileview.WallHeight, fz), atlas, ux, uy, uw, uh, scaleCol(tint, 0.6))
 	}
 	if !walls[c.Add(plane.Coord[consts.Tile]{X: 0, Y: 1})] {
-		sys.addFlatQuad(out, render3d.At(fx+1, 0, fz+1), render3d.At(fx, 0, fz+1), render3d.At(fx, render3d.WallHeight, fz+1), render3d.At(fx+1, render3d.WallHeight, fz+1), atlas, ux, uy, uw, uh, scaleCol(tint, 0.6))
+		sys.addFlatQuad(out, tileview.At(fx+1, 0, fz+1), tileview.At(fx, 0, fz+1), tileview.At(fx, tileview.WallHeight, fz+1), tileview.At(fx+1, tileview.WallHeight, fz+1), atlas, ux, uy, uw, uh, scaleCol(tint, 0.6))
 	}
 	if !walls[c.Add(plane.Coord[consts.Tile]{X: -1, Y: 0})] {
-		sys.addFlatQuad(out, render3d.At(fx, 0, fz+1), render3d.At(fx, 0, fz), render3d.At(fx, render3d.WallHeight, fz), render3d.At(fx, render3d.WallHeight, fz+1), atlas, ux, uy, uw, uh, scaleCol(tint, 0.78))
+		sys.addFlatQuad(out, tileview.At(fx, 0, fz+1), tileview.At(fx, 0, fz), tileview.At(fx, tileview.WallHeight, fz), tileview.At(fx, tileview.WallHeight, fz+1), atlas, ux, uy, uw, uh, scaleCol(tint, 0.78))
 	}
 	if !walls[c.Add(plane.Coord[consts.Tile]{X: 1, Y: 0})] {
-		sys.addFlatQuad(out, render3d.At(fx+1, 0, fz), render3d.At(fx+1, 0, fz+1), render3d.At(fx+1, render3d.WallHeight, fz+1), render3d.At(fx+1, render3d.WallHeight, fz), atlas, ux, uy, uw, uh, scaleCol(tint, 0.78))
+		sys.addFlatQuad(out, tileview.At(fx+1, 0, fz), tileview.At(fx+1, 0, fz+1), tileview.At(fx+1, tileview.WallHeight, fz+1), tileview.At(fx+1, tileview.WallHeight, fz), atlas, ux, uy, uw, uh, scaleCol(tint, 0.78))
 	}
 }
 
 // collectBillboards はタイル以外のエンティティを SpriteRender.Shape の形で積む。省けばカメラを向く立て板、
 // inset は壁にはめる板、facing は置き方 Pose に合わせて立てる閉じた板にし、Pose が無ければ立て板にする。flat は地面に寝かせる。
 // linked は描けるマスの linked の隣へ中心から伸ばす格子の板にする
-func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, projector render3d.Projector, visTint tintFunc, walls, insets map[plane.Coord[consts.Tile]]bool, poses map[plane.Coord[consts.Tile]]gc.Pose, linked map[plane.Coord[consts.Tile]]bool) []r3quad {
+func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, projector tileview.PerspectiveProjector, visTint tintFunc, walls, insets map[plane.Coord[consts.Tile]]bool, poses map[plane.Coord[consts.Tile]]gc.Pose, linked map[plane.Coord[consts.Tile]]bool) []r3quad {
 	right := projector.Right()
 	// addObject は1つの物のクアッドを積む。どの形で抜けても、呼ぶ側が積んだ分にまとめて記憶の印を付けられる
 	addObject := func(quads []r3quad, e ecs.Entity, g *gc.GridElement, sr *gc.SpriteRender, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64, vis bool) []r3quad {
@@ -452,7 +452,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 					p[i][0], p[i][1] = xf.apply(p[i][0], p[i][1])
 				}
 			}
-			sys.addQuad(&quads, render3d.At(p[0][0], 0, p[0][1]), render3d.At(p[1][0], 0, p[1][1]), render3d.At(p[2][0], 0, p[2][1]), render3d.At(p[3][0], 0, p[3][1]), atlas, ux, uy, uw, uh, tint)
+			sys.addQuad(&quads, tileview.At(p[0][0], 0, p[0][1]), tileview.At(p[1][0], 0, p[1][1]), tileview.At(p[2][0], 0, p[2][1]), tileview.At(p[3][0], 0, p[3][1]), atlas, ux, uy, uw, uh, tint)
 			quads[len(quads)-1].depth = sr.Depth.Rank()
 			if onBody {
 				quads[len(quads)-1].layer = quadLayerOnVehicle
@@ -495,7 +495,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 		if f, ok := poses[g.Coord]; ok && sr.Shape == rawschema.Facing {
 			drawn := func(n plane.Coord[consts.Tile]) bool {
 				_, _, v := visTint(&gc.GridElement{Coord: n})
-				return v && projector.TileOnScreen(n, render3d.BillboardHeight)
+				return v && projector.TileOnScreen(n, tileview.BillboardHeight)
 			}
 			sys.addSlab(&quads, projector, facingFaces(g.Coord, f, poses, drawn), atlas, ux, uy, uw, uh, tint)
 			return quads
@@ -504,13 +504,13 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 		if onBody {
 			bx, bz = xf.apply(bx, bz)
 		}
-		base := render3d.At(bx, 0, bz)
+		base := tileview.At(bx, 0, bz)
 		const bw = 0.45
-		const bh = render3d.BillboardHeight
-		b0 := render3d.Add(base, render3d.Scale(right, -bw))
-		b1 := render3d.Add(base, render3d.Scale(right, bw))
-		top := render3d.At(0, bh, 0)
-		tl, tr := render3d.Add(b0, top), render3d.Add(b1, top)
+		const bh = tileview.BillboardHeight
+		b0 := tileview.Add(base, tileview.Scale(right, -bw))
+		b1 := tileview.Add(base, tileview.Scale(right, bw))
+		top := tileview.At(0, bh, 0)
+		tl, tr := tileview.Add(b0, top), tileview.Add(b1, top)
 		// 立て板の上下は SpriteRender.Depth で決める。同一タイルの立て板は4隅が一致して奥行きが
 		// 同値になるので、この副キーが無いと走査順で前後がばらつく
 		depth := sr.Depth.Rank()
@@ -526,7 +526,7 @@ func (sys *Render3DSystem) collectBillboards(world w.World, quads []r3quad, proj
 		}
 		g := world.Components.GridElement.Get(e)
 		// 立て板は上へ伸びるので天面 BillboardHeight まで含めて画面掛かりを判定する
-		if !projector.TileOnScreen(g.Coord, render3d.BillboardHeight) {
+		if !projector.TileOnScreen(g.Coord, tileview.BillboardHeight) {
 			continue
 		}
 		sr := query.SpriteOf(world, e)
@@ -602,12 +602,12 @@ func linkedSpans(c plane.Coord[consts.Tile], linked func(plane.Coord[consts.Tile
 
 // addLinkedSpan は格子の板を1枚積む。中身を塗らず絵だけを貼るので、絵の透けた所から向こうが見える
 func (sys *Render3DSystem) addLinkedSpan(out *[]r3quad, c plane.Coord[consts.Tile], s linkedSpan, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64) {
-	const h = render3d.WallHeight
-	at := func(along, y float64) render3d.Vec {
+	const h = tileview.WallHeight
+	at := func(along, y float64) tileview.Vec {
 		if s.northSouth {
-			return render3d.At(float64(c.X)+0.5, y, float64(c.Y)+along)
+			return tileview.At(float64(c.X)+0.5, y, float64(c.Y)+along)
 		}
-		return render3d.At(float64(c.X)+along, y, float64(c.Y)+0.5)
+		return tileview.At(float64(c.X)+along, y, float64(c.Y)+0.5)
 	}
 	sys.addQuad(out, at(s.from, h), at(s.to, h), at(s.to, 0), at(s.from, 0), atlas, ux+uw*s.from, uy, uw*(s.to-s.from), uh, tint)
 }
@@ -637,7 +637,7 @@ func posesAt(world w.World) map[plane.Coord[consts.Tile]]gc.Pose {
 // facingFaces は置き方 f の置物の面を返す。平均色で塗った閉じた6面の板の正面と背面に、外向きに絵を貼る。
 // 同じ置き方の隣が描かれ drawn、接するときは、重なってちらつかないよう端を省く
 func facingFaces(c plane.Coord[consts.Tile], f gc.Pose, poses map[plane.Coord[consts.Tile]]gc.Pose, drawn func(plane.Coord[consts.Tile]) bool) []insetFace {
-	const h = render3d.WallHeight
+	const h = tileview.WallHeight
 	turns := quarterTurns(f.Facing)
 	connected := func(side consts.Cardinal) bool {
 		local := side.Delta()
@@ -658,16 +658,16 @@ func facingFaces(c plane.Coord[consts.Tile], f gc.Pose, poses map[plane.Coord[co
 	}
 	// 絵の面は箱の面より後に積む。カメラの前後方向に沿うと箱の表の面と表の絵の奥行きが同点になり、積んだ順に塗られるため
 	faces = append(faces,
-		insetFace{p: [4]render3d.Vec{render3d.At(0, 0, z1), render3d.At(1, 0, z1), render3d.At(1, 0, z0), render3d.At(0, 0, z0)}, flat: true},
-		insetFace{p: [4]render3d.Vec{render3d.At(0, h, z1+facingLift), render3d.At(1, h, z1+facingLift), render3d.At(1, 0, z1+facingLift), render3d.At(0, 0, z1+facingLift)}},
-		insetFace{p: [4]render3d.Vec{render3d.At(1, h, z0-facingLift), render3d.At(0, h, z0-facingLift), render3d.At(0, 0, z0-facingLift), render3d.At(1, 0, z0-facingLift)}},
+		insetFace{p: [4]tileview.Vec{tileview.At(0, 0, z1), tileview.At(1, 0, z1), tileview.At(1, 0, z0), tileview.At(0, 0, z0)}, flat: true},
+		insetFace{p: [4]tileview.Vec{tileview.At(0, h, z1+facingLift), tileview.At(1, h, z1+facingLift), tileview.At(1, 0, z1+facingLift), tileview.At(0, 0, z1+facingLift)}},
+		insetFace{p: [4]tileview.Vec{tileview.At(1, h, z0-facingLift), tileview.At(0, h, z0-facingLift), tileview.At(0, 0, z0-facingLift), tileview.At(1, 0, z0-facingLift)}},
 	)
 	for i := range faces {
 		for j, v := range faces[i].p {
 			for range turns {
 				v = turnQuarter(v)
 			}
-			faces[i].p[j] = render3d.At(v.X+float64(c.X), v.Y, v.Z+float64(c.Y))
+			faces[i].p[j] = tileview.At(v.X+float64(c.X), v.Y, v.Z+float64(c.Y))
 		}
 	}
 	return faces
@@ -690,7 +690,7 @@ func quarterTurns(dir consts.Cardinal) int {
 
 // insetFace は壁にはめる置物の1面。flat は絵を貼らず平均色で塗る面
 type insetFace struct {
-	p    [4]render3d.Vec
+	p    [4]tileview.Vec
 	flat bool
 }
 
@@ -744,7 +744,7 @@ func insetFaces(c plane.Coord[consts.Tile], conn connections) []insetFace {
 			if !alongX {
 				v = turnQuarter(v)
 			}
-			faces[i].p[j] = render3d.At(v.X+float64(c.X), v.Y, v.Z+float64(c.Y))
+			faces[i].p[j] = tileview.At(v.X+float64(c.X), v.Y, v.Z+float64(c.Y))
 		}
 	}
 	return faces
@@ -773,7 +773,7 @@ func openInsetFaces(c plane.Coord[consts.Tile], conn connections) []insetFace {
 			if !alongX {
 				v = turnQuarter(v)
 			}
-			faces[i].p[j] = render3d.At(v.X+float64(c.X), v.Y, v.Z+float64(c.Y))
+			faces[i].p[j] = tileview.At(v.X+float64(c.X), v.Y, v.Z+float64(c.Y))
 		}
 	}
 	return faces
@@ -782,28 +782,28 @@ func openInsetFaces(c plane.Coord[consts.Tile], conn connections) []insetFace {
 // slab は z0..z1 に東西に立つ板の面を、タイルの北西の角を原点に返す。南北の2面に絵を貼り、天面と東西の端は平均色で塗る。
 // westEnd と eastEnd は西と東の端を描くか。面は外から見て左上から時計回りに張る
 func slab(z0, z1 float64, westEnd, eastEnd bool) []insetFace {
-	const h = render3d.WallHeight
+	const h = tileview.WallHeight
 	faces := []insetFace{
-		{p: [4]render3d.Vec{render3d.At(0, h, z0), render3d.At(1, h, z0), render3d.At(1, h, z1), render3d.At(0, h, z1)}, flat: true},
-		{p: [4]render3d.Vec{render3d.At(1, h, z0), render3d.At(0, h, z0), render3d.At(0, 0, z0), render3d.At(1, 0, z0)}},
-		{p: [4]render3d.Vec{render3d.At(0, h, z1), render3d.At(1, h, z1), render3d.At(1, 0, z1), render3d.At(0, 0, z1)}},
+		{p: [4]tileview.Vec{tileview.At(0, h, z0), tileview.At(1, h, z0), tileview.At(1, h, z1), tileview.At(0, h, z1)}, flat: true},
+		{p: [4]tileview.Vec{tileview.At(1, h, z0), tileview.At(0, h, z0), tileview.At(0, 0, z0), tileview.At(1, 0, z0)}},
+		{p: [4]tileview.Vec{tileview.At(0, h, z1), tileview.At(1, h, z1), tileview.At(1, 0, z1), tileview.At(0, 0, z1)}},
 	}
 	if westEnd {
-		faces = append(faces, insetFace{p: [4]render3d.Vec{render3d.At(0, h, z0), render3d.At(0, h, z1), render3d.At(0, 0, z1), render3d.At(0, 0, z0)}, flat: true})
+		faces = append(faces, insetFace{p: [4]tileview.Vec{tileview.At(0, h, z0), tileview.At(0, h, z1), tileview.At(0, 0, z1), tileview.At(0, 0, z0)}, flat: true})
 	}
 	if eastEnd {
-		faces = append(faces, insetFace{p: [4]render3d.Vec{render3d.At(1, h, z1), render3d.At(1, h, z0), render3d.At(1, 0, z0), render3d.At(1, 0, z1)}, flat: true})
+		faces = append(faces, insetFace{p: [4]tileview.Vec{tileview.At(1, h, z1), tileview.At(1, h, z0), tileview.At(1, 0, z0), tileview.At(1, 0, z1)}, flat: true})
 	}
 	return faces
 }
 
 // turnQuarter はタイルの中の点を中心で90度回す。西の端が北へ、東の端が南へ来る。裏返らないので面の張り順が保たれる
-func turnQuarter(v render3d.Vec) render3d.Vec {
-	return render3d.At(1-v.Z, v.Y, v.X)
+func turnQuarter(v tileview.Vec) tileview.Vec {
+	return tileview.At(1-v.Z, v.Y, v.X)
 }
 
 // faceShade は面の向きから陰影を返す。天面0.95・東西0.78・南北0.6は壁の箱と同じ疑似方向光源
-func faceShade(p [4]render3d.Vec) float64 {
+func faceShade(p [4]tileview.Vec) float64 {
 	switch {
 	case p[0].Y == p[1].Y && p[1].Y == p[2].Y:
 		return 0.95
@@ -816,7 +816,7 @@ func faceShade(p [4]render3d.Vec) float64 {
 
 // addSlab は板の面を積む。絵を貼る面はカメラに背を向けていれば積まない。板の表と裏の絵はカメラの前後方向に沿うと
 // 奥行きが同点になり、裏の絵が表の上に描かれるため
-func (sys *Render3DSystem) addSlab(out *[]r3quad, projector render3d.Projector, faces []insetFace, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64) {
+func (sys *Render3DSystem) addSlab(out *[]r3quad, projector tileview.PerspectiveProjector, faces []insetFace, atlas *ebiten.Image, ux, uy, uw, uh float64, tint [3]float64) {
 	for _, f := range faces {
 		// 絵を貼る面は立て板と同じ明るさにし、平均色の面にだけ陰影を付ける
 		if f.flat {
@@ -833,14 +833,14 @@ func (sys *Render3DSystem) addSlab(out *[]r3quad, projector render3d.Projector, 
 // sortQuadsByDepth はカメラ空間の奥行きでクアッドを安定ソートする。画家アルゴリズムの前段。
 // クアッドを物理的に並べ替えるので、続く emit は連続アクセスで辿れる。添字ソートは emit が
 // ランダムアクセスになりキャッシュミスで却って遅くなるため採らない。
-func sortQuadsByDepth(quads []r3quad, depth func(render3d.Vec) float64) {
+func sortQuadsByDepth(quads []r3quad, depth func(tileview.Vec) float64) {
 	for i := range quads {
 		q := &quads[i]
-		c := render3d.Vec{}
+		c := tileview.Vec{}
 		for _, p := range q.p {
-			c = render3d.Add(c, p)
+			c = tileview.Add(c, p)
 		}
-		q.key = depth(render3d.Scale(c, 0.25))
+		q.key = depth(tileview.Scale(c, 0.25))
 		if q.layer == 0 {
 			q.layer = quadLayerStanding
 			if q.p[0].Y == 0 && q.p[1].Y == 0 && q.p[2].Y == 0 && q.p[3].Y == 0 {
@@ -873,7 +873,7 @@ var sceneShader = sync.OnceValues(func() (*ebiten.Shader, error) {
 
 // emit は buildScene が並べた順にクアッドを辿り、アトラスが変わる境目でバッチに分けて描く。
 // 頂点ごとに霧の濃さと記憶の印を持たせ、シェーダで記憶をセピアに染めてから霧の色へ寄せる。頂点バッファはフレーム間で使い回す。
-func (sys *Render3DSystem) emit(screen *ebiten.Image, quads []r3quad, projector render3d.Projector, fog sceneFog) error {
+func (sys *Render3DSystem) emit(screen *ebiten.Image, quads []r3quad, projector tileview.PerspectiveProjector, fog sceneFog) error {
 	shader, err := sceneShader()
 	if err != nil {
 		return err
@@ -915,7 +915,7 @@ func (sys *Render3DSystem) emit(screen *ebiten.Image, quads []r3quad, projector 
 const maxVertsPerBatch = 65535
 
 // emitQuad は1クアッドを三角形2枚として頂点バッファへ積む。画面外の頂点があれば捨てる。
-func (sys *Render3DSystem) emitQuad(verts *[]ebiten.Vertex, inds *[]uint16, q *r3quad, project func(render3d.Vec) (plane.Coord[consts.ScreenPixel], bool), fog sceneFog) {
+func (sys *Render3DSystem) emitQuad(verts *[]ebiten.Vertex, inds *[]uint16, q *r3quad, project func(tileview.Vec) (plane.Coord[consts.ScreenPixel], bool), fog sceneFog) {
 	var sp [4]plane.Coord[consts.ScreenPixel]
 	for k, p := range q.p {
 		screenPos, ok := project(p)

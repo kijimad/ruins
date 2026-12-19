@@ -13,7 +13,7 @@ import (
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
-	"github.com/kijimaD/ruins/internal/render3d"
+	"github.com/kijimaD/ruins/internal/tileview"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -134,12 +134,12 @@ func (st *DirectionSelectState) doAction(world w.World, action inputmapper.Actio
 
 // Draw は候補タイルの枠と操作の案内を描画する
 func (st *DirectionSelectState) Draw(world w.World, screen *ebiten.Image) error {
-	projector, err := render3d.WorldProjector(world)
+	projector, err := tileview.WorldPerspectiveProjector(world)
 	if err != nil {
 		return err
 	}
 	for _, o := range st.options {
-		if corners, ok := projector.TileCorners(o.tile, render3d.TileTopHeight(world, o.tile)); ok {
+		if corners, ok := projector.TileCorners(o.tile, tileview.TileTopHeight(world, o.tile)); ok {
 			hud.TileFrame(screen, corners, cursorFrameWidth, theme.CursorLook)
 		}
 	}

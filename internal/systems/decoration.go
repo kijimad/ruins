@@ -11,7 +11,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
-	"github.com/kijimaD/ruins/internal/render3d"
+	"github.com/kijimaD/ruins/internal/tileview"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -33,7 +33,7 @@ const itemMarkerProximity = 2
 
 // collectDecorations は状態従属の装飾クアッドを quads へ足す。今は収納マーカーだけを扱い、
 // itemMarkerTiles が返すマスのうち視界内のものへマーカーのビルボードを立てる。
-func (sys *Render3DSystem) collectDecorations(world w.World, quads []r3quad, projector render3d.Projector) []r3quad {
+func (sys *Render3DSystem) collectDecorations(world w.World, quads []r3quad, projector tileview.PerspectiveProjector) []r3quad {
 	player, err := query.GetPlayerEntity(world)
 	if err != nil || !world.Components.GridElement.Has(player) {
 		return quads
@@ -64,7 +64,7 @@ func (sys *Render3DSystem) collectDecorations(world w.World, quads []r3quad, pro
 				}
 			}
 			// 視界内のマスにしか出さないので満照 tint で浮かせる
-			height := render3d.BillboardHeight * itemMarkerHeightRatio
+			height := tileview.BillboardHeight * itemMarkerHeightRatio
 			quads = sys.appendTileBillboard(quads, projector, c, img, iw, ih, height, [3]float64{1, 1, 1})
 		}
 	}
@@ -151,24 +151,24 @@ func itemMarkerImage(face text.Face) *ebiten.Image {
 // appendTileBillboard はマスのビルボード右上隅を基準に、画像1枚をカメラ正面の板として quads へ足す。
 // ワールド空間の板なので emit の深度ソートで手前の壁に隠れる。height はビルボード高に対する実寸で、
 // 投影後の見かけの大きさは奥行きやズームに追従する。col は乗算 tint。導出系の装飾はこの幾何を共有する。
-func (sys *Render3DSystem) appendTileBillboard(quads []r3quad, projector render3d.Projector, c plane.Coord[consts.Tile], img *ebiten.Image, iw, ih int, height float64, col [3]float64) []r3quad {
+func (sys *Render3DSystem) appendTileBillboard(quads []r3quad, projector tileview.PerspectiveProjector, c plane.Coord[consts.Tile], img *ebiten.Image, iw, ih int, height float64, col [3]float64) []r3quad {
 	// collectBillboards と同じ幾何でビルボード右上隅の world 座標を組む
 	const bw = 0.45
 	right := projector.Right()
-	up := render3d.At(0, 1, 0)
+	up := tileview.At(0, 1, 0)
 	bx, bz := float64(c.X)+0.5, float64(c.Y)+0.5
 	if xf, ok := sys.cube.markerAt(c); ok {
 		bx, bz = xf.apply(bx, bz)
 	}
-	corner := render3d.Add(
-		render3d.Add(render3d.At(bx, 0, bz), render3d.Scale(right, bw)),
-		render3d.At(0, render3d.BillboardHeight, 0),
+	corner := tileview.Add(
+		tileview.Add(tileview.At(bx, 0, bz), tileview.Scale(right, bw)),
+		tileview.At(0, tileview.BillboardHeight, 0),
 	)
 	fw := height * float64(iw) / float64(ih)
 	tr := corner
-	tl := render3d.Add(corner, render3d.Scale(right, -fw))
-	br := render3d.Add(corner, render3d.Scale(up, -height))
-	bl := render3d.Add(tl, render3d.Scale(up, -height))
+	tl := tileview.Add(corner, tileview.Scale(right, -fw))
+	br := tileview.Add(corner, tileview.Scale(up, -height))
+	bl := tileview.Add(tl, tileview.Scale(up, -height))
 	sys.addQuad(&quads, tl, tr, br, bl, img, 0, 0, float64(iw), float64(ih), col)
 	return quads
 }

@@ -13,7 +13,7 @@ import (
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
-	"github.com/kijimaD/ruins/internal/render3d"
+	"github.com/kijimaD/ruins/internal/tileview"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -137,11 +137,11 @@ const cursorFrameWidth = 3
 // drawCursor はカーソルを描画する。
 // タイルは透視投影で台形になるので、投影した四隅を線で結んで実際の輪郭に合わせる。
 func (st *LookAroundState) drawCursor(world w.World, screen *ebiten.Image) error {
-	projector, err := render3d.WorldProjector(world)
+	projector, err := tileview.WorldPerspectiveProjector(world)
 	if err != nil {
 		return err
 	}
-	corners, ok := projector.TileCorners(st.cursor, render3d.TileTopHeight(world, st.cursor))
+	corners, ok := projector.TileCorners(st.cursor, tileview.TileTopHeight(world, st.cursor))
 	if !ok {
 		return nil
 	}

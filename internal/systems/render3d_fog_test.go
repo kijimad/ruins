@@ -10,8 +10,8 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/render3d"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/tileview"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
@@ -23,10 +23,10 @@ func TestSceneFogAmount_床の上の距離で濃くなる(t *testing.T) {
 	fog := sceneFog{enabled: true, cx: 0.5, cz: 0.5, start: 28, end: 40}
 	got := map[float64]float64{}
 	for _, d := range []float64{0, 28, 34, 40, 50} {
-		got[d] = fog.amount(render3d.At(0.5+d, 0, 0.5))
+		got[d] = fog.amount(tileview.At(0.5+d, 0, 0.5))
 	}
 	assert.Equal(t, map[float64]float64{0: 0, 28: 0, 34: 0.5, 40: 1, 50: 1}, got)
-	assert.Equal(t, 0.5, fog.amount(render3d.At(0.5, 3, 34.5)), "高さは見ない")
+	assert.Equal(t, 0.5, fog.amount(tileview.At(0.5, 3, 34.5)), "高さは見ない")
 }
 
 func TestFogOf_地上でなければ霧をかけない(t *testing.T) {
@@ -35,7 +35,7 @@ func TestFogOf_地上でなければ霧をかけない(t *testing.T) {
 	fog, err := (&Render3DSystem{UseFOV: true}).fogOf(world)
 	require.NoError(t, err)
 	assert.Equal(t, sceneFog{}, fog)
-	assert.Equal(t, 0.0, fog.amount(render3d.At(100, 0, 100)))
+	assert.Equal(t, 0.0, fog.amount(tileview.At(100, 0, 100)))
 }
 
 func TestFogOf_地上では日照の色で天候の視界の端に霧をかける(t *testing.T) {
@@ -75,7 +75,7 @@ func TestFogOf_地上では日照の色で天候の視界の端に霧をかけ�
 func TestSceneFogCollectBank_霧の端に床の輪と下が不透明な筒を積む(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	projector := tileview.NewPerspectiveProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	fog := sceneFog{enabled: true, color: [3]float64{0.9, 0.9, 0.9}, cx: 25.5, cz: 25.5, start: 28, end: 40}
 
 	var floor, wall []r3quad
@@ -108,7 +108,7 @@ func TestSceneFogCollectBank_霧の端に床の輪と下が不透明な筒を積
 func TestSceneFogCollectBank_カメラが筒の外なら奥側の板だけを立てる(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	projector := tileview.NewPerspectiveProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	fog := sceneFog{enabled: true, cx: 25.5, cz: 25.5, start: 2.1, end: 3}
 
 	var floor, wall []r3quad
@@ -147,8 +147,8 @@ func TestKeepsSilhouette_見えているときだけ描く立つ物の形(t *tes
 func TestEmitQuad_頂点に霧の濃さと記憶の印と透明さを載せる(t *testing.T) {
 	t.Parallel()
 	fog := sceneFog{enabled: true, cx: 0, cz: 0, start: 28, end: 40}
-	far := [4]render3d.Vec{render3d.At(50, 8, 0), render3d.At(51, 8, 0), render3d.At(51, 0, 0), render3d.At(50, 0, 0)}
-	project := func(render3d.Vec) (plane.Coord[consts.ScreenPixel], bool) {
+	far := [4]tileview.Vec{tileview.At(50, 8, 0), tileview.At(51, 8, 0), tileview.At(51, 0, 0), tileview.At(50, 0, 0)}
+	project := func(tileview.Vec) (plane.Coord[consts.ScreenPixel], bool) {
 		return plane.Coord[consts.ScreenPixel]{}, true
 	}
 	sys := &Render3DSystem{}
@@ -174,7 +174,7 @@ func TestEmitQuad_頂点に霧の濃さと記憶の印と透明さを載せる(t
 func TestSceneFogCollectBank_視界が霧の端まで届く方向にだけ積む(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	projector := tileview.NewPerspectiveProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	fog := sceneFog{enabled: true, cx: 25.5, cz: 25.5, start: 28, end: 40}
 	// 北の半分だけが見えている。南は壁の陰か地図の外
 	north := func(c plane.Coord[consts.Tile]) bool { return c.Y < center.Y }
@@ -183,7 +183,7 @@ func TestSceneFogCollectBank_視界が霧の端まで届く方向にだけ積む
 
 	var floors int
 	for i := range quads {
-		mid := render3d.Scale(render3d.Add(quads[i].p[0], quads[i].p[1]), 0.5)
+		mid := tileview.Scale(tileview.Add(quads[i].p[0], quads[i].p[1]), 0.5)
 		assert.Less(t, mid.Z, 25.5, "北にだけ積む")
 		if quads[i].alpha == opaque {
 			floors++

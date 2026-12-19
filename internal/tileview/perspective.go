@@ -1,4 +1,4 @@
-package render3d
+package tileview
 
 import (
 	"math"
@@ -36,9 +36,9 @@ const minDepth = 0.001
 // 画面へ写すので、矩形も far で切らずに十分遠くまで伸ばす
 const visibleReach = 1e4
 
-// Projector はタイル座標をスクリーン座標へ写す。
+// PerspectiveProjector はタイル座標をスクリーン座標へ写す。
 // カメラと画面寸法から組んだ view-projection 行列を保持し、1回の描画のあいだ使い回す。
-type Projector struct {
+type PerspectiveProjector struct {
 	vp     mat
 	view   mat
 	eye    Vec
@@ -48,10 +48,10 @@ type Projector struct {
 	visMin, visMax plane.Coord[consts.Tile]
 }
 
-// NewProjector は視点からの投影を組む。
+// NewPerspectiveProjector は視点からの投影を組む。
 //
 // orbit はカメラの向きと距離、center は注視するタイルで、通常はプレイヤーの立つタイルを渡す。
-func NewProjector(orbit gc.Camera, center plane.Coord[consts.Tile], sw, sh int) Projector {
+func NewPerspectiveProjector(orbit gc.Camera, center plane.Coord[consts.Tile], sw, sh int) PerspectiveProjector {
 	target := Vec{float64(center.X) + 0.5, cameraTargetHeight, float64(center.Y) + 0.5}
 	yaw, pitch := orbit.Yaw(), orbit.Pitch
 	// カメラはプレイヤーの南側から北を見下ろす。画面の上を北に合わせ、北上のミニマップと向きをそろえる
@@ -60,7 +60,7 @@ func NewProjector(orbit gc.Camera, center plane.Coord[consts.Tile], sw, sh int) 
 	view := lookAt(eye, target, Vec{0, 1, 0})
 
 	visMin, visMax := visibleTileRect(eye, target, float64(sw)/float64(sh))
-	return Projector{
+	return PerspectiveProjector{
 		vp:     mul(perspective(fovDeg, float64(sw)/float64(sh), near, far), view),
 		view:   view,
 		eye:    eye,
@@ -124,23 +124,23 @@ func visibleTileRect(eye, target Vec, aspect float64) (plane.Coord[consts.Tile],
 }
 
 // FacesCamera は外から見て時計回りに張った面 q が、カメラに表を向けているかを返す
-func (p Projector) FacesCamera(q [4]Vec) bool {
+func (p PerspectiveProjector) FacesCamera(q [4]Vec) bool {
 	return dot(cross(sub(q[1], q[0]), sub(q[2], q[0])), sub(p.eye, q[0])) < 0
 }
 
 // Right はカメラから見た画面右方向の単位ベクトル。立て板をカメラへ正対させるのに使う
-func (p Projector) Right() Vec {
+func (p PerspectiveProjector) Right() Vec {
 	return norm(cross(norm(sub(p.target, p.eye)), Vec{0, 1, 0}))
 }
 
 // Depth は点のカメラ空間での奥行きを返す。奥ほど小さい。画家アルゴリズムの並べ替えに使う
-func (p Projector) Depth(v Vec) float64 {
+func (p PerspectiveProjector) Depth(v Vec) float64 {
 	_, _, z, _ := apply(p.view, v)
 	return z
 }
 
 // Point は3D空間の点をスクリーン座標へ写す。カメラ後方なら ok=false
-func (p Projector) Point(v Vec) (plane.Coord[consts.ScreenPixel], bool) {
+func (p PerspectiveProjector) Point(v Vec) (plane.Coord[consts.ScreenPixel], bool) {
 	cx, cy, _, cw := apply(p.vp, v)
 	if cw <= minDepth {
 		return plane.Coord[consts.ScreenPixel]{}, false
@@ -153,14 +153,14 @@ func (p Projector) Point(v Vec) (plane.Coord[consts.ScreenPixel], bool) {
 
 // TileCenter はタイル中心をスクリーン座標へ写す。
 // height はタイル上面の高さで、床なら 0、壁なら WallHeight を渡す。カメラ後方なら ok=false。
-func (p Projector) TileCenter(c plane.Coord[consts.Tile], height float64) (plane.Coord[consts.ScreenPixel], bool) {
+func (p PerspectiveProjector) TileCenter(c plane.Coord[consts.Tile], height float64) (plane.Coord[consts.ScreenPixel], bool) {
 	return p.Point(Vec{float64(c.X) + 0.5, height, float64(c.Y) + 0.5})
 }
 
 // TileCorners はタイルの四隅を高さ height でスクリーン座標へ写す。並びは北西・北東・南東・南西。
 // 透視投影ではタイルが台形になるので、タイルを囲う枠はこの4点を結んで描く。
 // 4隅すべて投影できたときだけ ok=true を返す。
-func (p Projector) TileCorners(c plane.Coord[consts.Tile], height float64) ([4]plane.Coord[consts.ScreenPixel], bool) {
+func (p PerspectiveProjector) TileCorners(c plane.Coord[consts.Tile], height float64) ([4]plane.Coord[consts.ScreenPixel], bool) {
 	fx, fz := float64(c.X), float64(c.Y)
 	src := [4]Vec{
 		{fx, height, fz},
@@ -181,7 +181,7 @@ func (p Projector) TileCorners(c plane.Coord[consts.Tile], height float64) ([4]p
 
 // TileOnScreen はタイル c が画面に掛かるかを返す。先に映りうる範囲の矩形の外を整数の比較で落とし、
 // 中のタイルだけ8隅を投影して確かめる。topHeight が maxStandHeight を超えるときは矩形で落とさない
-func (p Projector) TileOnScreen(c plane.Coord[consts.Tile], topHeight float64) bool {
+func (p PerspectiveProjector) TileOnScreen(c plane.Coord[consts.Tile], topHeight float64) bool {
 	if topHeight <= maxStandHeight && !p.inVisibleRect(c) {
 		return false
 	}
@@ -189,7 +189,7 @@ func (p Projector) TileOnScreen(c plane.Coord[consts.Tile], topHeight float64) b
 }
 
 // inVisibleRect はタイル c が映りうる範囲の矩形に入るかを返す
-func (p Projector) inVisibleRect(c plane.Coord[consts.Tile]) bool {
+func (p PerspectiveProjector) inVisibleRect(c plane.Coord[consts.Tile]) bool {
 	return c.X >= p.visMin.X && c.X <= p.visMax.X && c.Y >= p.visMin.Y && c.Y <= p.visMax.Y
 }
 
@@ -200,7 +200,7 @@ func (p Projector) inVisibleRect(c plane.Coord[consts.Tile]) bool {
 // 近平面をまたぐタイルは一部の隅がカメラ後方で投影が破綻するため、bbox を信じず保守的に描く。
 // 全隅がカメラ後方のときだけ確実に落とす。bbox はタイルの実クアッドを必ず包むので、映るタイルを
 // 誤って落とすことはなく、映らないタイルを稀に残すだけ。ゆえに描画結果は変わらない。
-func (p Projector) boxOnScreen(c plane.Coord[consts.Tile], topHeight float64) bool {
+func (p PerspectiveProjector) boxOnScreen(c plane.Coord[consts.Tile], topHeight float64) bool {
 	fx, fz := float64(c.X), float64(c.Y)
 	corners := [8]Vec{
 		{fx, 0, fz}, {fx + 1, 0, fz}, {fx + 1, 0, fz + 1}, {fx, 0, fz + 1},
@@ -236,6 +236,6 @@ func (p Projector) boxOnScreen(c plane.Coord[consts.Tile], topHeight float64) bo
 
 // BillboardTop はタイルに立つ立て板の頭をスクリーン座標へ写す。
 // エンティティの上へ出すダメージテキストやHP表示の基準点にする。
-func (p Projector) BillboardTop(c plane.Coord[consts.Tile]) (plane.Coord[consts.ScreenPixel], bool) {
+func (p PerspectiveProjector) BillboardTop(c plane.Coord[consts.Tile]) (plane.Coord[consts.ScreenPixel], bool) {
 	return p.Point(Vec{float64(c.X) + 0.5, BillboardHeight, float64(c.Y) + 0.5})
 }

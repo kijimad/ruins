@@ -6,7 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
-	"github.com/kijimaD/ruins/internal/render3d"
+	"github.com/kijimaD/ruins/internal/tileview"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
@@ -47,7 +47,7 @@ func (sys *Render3DSystem) fogOf(world w.World) (sceneFog, error) {
 	if !sys.UseFOV || !query.IsOnOverworld(world) {
 		return sceneFog{}, nil
 	}
-	tile, err := render3d.PlayerTile(world)
+	tile, err := tileview.PlayerTile(world)
 	if err != nil {
 		return sceneFog{}, err
 	}
@@ -65,7 +65,7 @@ func (sys *Render3DSystem) fogOf(world w.World) (sceneFog, error) {
 }
 
 // amount は点 p の霧の濃さを 0..1 で返す。高さは見ず、床の上の距離だけで決める
-func (f sceneFog) amount(p render3d.Vec) float64 {
+func (f sceneFog) amount(p tileview.Vec) float64 {
 	if !f.enabled {
 		return 0
 	}
@@ -95,33 +95,33 @@ func (f sceneFog) clip(t tintFunc) tintFunc {
 // 視界が霧の端まで届く方向にだけ積む。板ごとに霧の端の1マス内側のマスが見えているかを seen で確かめ、壁の陰や地図の外には立てない。
 // 見えるマスは中心が視界の半径以内なので、遮る物が無ければそのマスは必ず見えている。
 // 床の輪と筒は場面より先に描く。半径の内側の物は霧より手前にあり、外の物は霧の濃さが1で霧と同じ色なので、前後を比べなくてよい。筒は内側の面がカメラを向く板だけを積む。吹雪で筒が狭まりカメラが筒の外に出ても、手前の板が場面を隠さない
-func (f sceneFog) collectBank(quads []r3quad, projector render3d.Projector, seen func(plane.Coord[consts.Tile]) bool) []r3quad {
+func (f sceneFog) collectBank(quads []r3quad, projector tileview.PerspectiveProjector, seen func(plane.Coord[consts.Tile]) bool) []r3quad {
 	if !f.enabled {
 		return quads
 	}
 	segments := int(math.Ceil(2 * math.Pi * f.end / fogWallSegmentWidth))
-	at := func(i int, radius, y float64) render3d.Vec {
+	at := func(i int, radius, y float64) tileview.Vec {
 		a := 2 * math.Pi * float64(i) / float64(segments)
-		return render3d.At(f.cx+radius*math.Cos(a), y, f.cz+radius*math.Sin(a))
+		return tileview.At(f.cx+radius*math.Cos(a), y, f.cz+radius*math.Sin(a))
 	}
 	inner, outer := f.end-fogFloorInset, f.end+fogWallOutset
 	// 床の輪を全部積んでから筒を積み、筒の半透明な部分の上に隣の床が重ならないようにする
 	seenAt := make([]bool, segments)
 	for i := range segments {
-		mid := render3d.Scale(render3d.Add(at(i, inner, 0), at(i+1, inner, 0)), 0.5)
+		mid := tileview.Scale(tileview.Add(at(i, inner, 0), at(i+1, inner, 0)), 0.5)
 		seenAt[i] = seen(plane.Coord[consts.Tile]{X: consts.Tile(math.Floor(mid.X)), Y: consts.Tile(math.Floor(mid.Z))})
 		if !seenAt[i] {
 			continue
 		}
 		quads = append(quads, r3quad{
-			p:     [4]render3d.Vec{at(i, inner, 0), at(i+1, inner, 0), at(i+1, outer, 0), at(i, outer, 0)},
+			p:     [4]tileview.Vec{at(i, inner, 0), at(i+1, inner, 0), at(i+1, outer, 0), at(i, outer, 0)},
 			atlas: whitePixel(),
 			col:   f.color,
 			alpha: opaque,
 		})
 	}
 	for i := range segments {
-		p := [4]render3d.Vec{at(i, outer, fogWallHeight), at(i+1, outer, fogWallHeight), at(i+1, outer, 0), at(i, outer, 0)}
+		p := [4]tileview.Vec{at(i, outer, fogWallHeight), at(i+1, outer, fogWallHeight), at(i+1, outer, 0), at(i, outer, 0)}
 		if !seenAt[i] || !projector.FacesCamera(p) {
 			continue
 		}

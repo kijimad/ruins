@@ -12,7 +12,7 @@ import (
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/render3d"
+	"github.com/kijimaD/ruins/internal/tileview"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -171,7 +171,7 @@ func extractDebugOverlay(world w.World) hud.DebugOverlayData {
 	// 世界を描くのと同じ投影を使う。デバッグ表示だけ別の変換に取り残すと、
 	// それを手本にして古い変換が新しい箇所へ広がる。
 	// このデバッグ抽出は error を返せないので、投影が組めなければ表示を諦める
-	projector, err := render3d.WorldProjector(world)
+	projector, err := tileview.WorldPerspectiveProjector(world)
 	if err != nil {
 		return hud.DebugOverlayData{Enabled: false}
 	}

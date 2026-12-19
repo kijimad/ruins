@@ -1,4 +1,4 @@
-package render3d
+package tileview
 
 import (
 	"errors"
@@ -16,21 +16,32 @@ import (
 // ErrNoPlayerCamera はプレイヤーのカメラが無いときに返す
 var ErrNoPlayerCamera = errors.New("player camera not found")
 
-// WorldProjector は world の状態から投影を組む。画面寸法もカメラ姿勢も world から読み、呼び出し側に取らせない。
-//
-// ダンジョン描画はプレイヤーの存在を前提とする。カメラやプレイヤーが無ければ投影は組めないので、
-// error を返して呼び出し側の描画をやめさせる。
+// WorldProjector は画面寸法とプレイヤーの立つタイルを world から読み、平行投影を組む。
+// プレイヤーが無ければ投影は組めないので error を返す
 func WorldProjector(world w.World) (Projector, error) {
 	sw, sh := world.Resources.GetScreenDimensions()
-	camera := query.GetPlayerCamera(world)
-	if camera == nil {
-		return Projector{}, ErrNoPlayerCamera
-	}
 	tile, err := PlayerTile(world)
 	if err != nil {
 		return Projector{}, err
 	}
-	return NewProjector(*camera, tile, sw, sh), nil
+	return NewProjector(tile, sw, sh), nil
+}
+
+// WorldPerspectiveProjector は world の状態から透視投影を組む。画面寸法もカメラ姿勢も world から読み、呼び出し側に取らせない。
+//
+// ダンジョン描画はプレイヤーの存在を前提とする。カメラやプレイヤーが無ければ投影は組めないので、
+// error を返して呼び出し側の描画をやめさせる。
+func WorldPerspectiveProjector(world w.World) (PerspectiveProjector, error) {
+	sw, sh := world.Resources.GetScreenDimensions()
+	camera := query.GetPlayerCamera(world)
+	if camera == nil {
+		return PerspectiveProjector{}, ErrNoPlayerCamera
+	}
+	tile, err := PlayerTile(world)
+	if err != nil {
+		return PerspectiveProjector{}, err
+	}
+	return NewPerspectiveProjector(*camera, tile, sw, sh), nil
 }
 
 // PlayerTile はプレイヤーの立つタイルを返す。投影の注視点と、描画範囲を絞るカリングの中心が

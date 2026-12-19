@@ -11,8 +11,8 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
-	"github.com/kijimaD/ruins/internal/render3d"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/tileview"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -136,10 +136,10 @@ func TestVisTintFunc_受ける環境光が強いタイルだけを持ち上げ�
 func TestSortQuadsByDepth_奥から手前へ並べる(t *testing.T) {
 	t.Parallel()
 	mk := func(z float64) r3quad {
-		return r3quad{p: [4]render3d.Vec{render3d.At(0, 0, z), render3d.At(0, 0, z), render3d.At(0, 0, z), render3d.At(0, 0, z)}}
+		return r3quad{p: [4]tileview.Vec{tileview.At(0, 0, z), tileview.At(0, 0, z), tileview.At(0, 0, z), tileview.At(0, 0, z)}}
 	}
 	quads := []r3quad{mk(5), mk(-3), mk(1)}
-	sortQuadsByDepth(quads, func(v render3d.Vec) float64 { return v.Z }) // 奥行きは重心zそのもの
+	sortQuadsByDepth(quads, func(v tileview.Vec) float64 { return v.Z }) // 奥行きは重心zそのもの
 	assert.Equal(t, -3.0, quads[0].p[0].Z)
 	assert.Equal(t, 1.0, quads[1].p[0].Z)
 	assert.Equal(t, 5.0, quads[2].p[0].Z)
@@ -151,16 +151,16 @@ func TestSortQuadsByDepth_奥行き同値はdepthの大きい方を手前にす�
 	t.Parallel()
 	mk := func(depth int) r3quad {
 		// 全 quad を同一座標に置き key をビット同値にする。差は depth だけ
-		return r3quad{p: [4]render3d.Vec{render3d.At(1, 0, 1), render3d.At(1, 0, 1), render3d.At(1, 0, 1), render3d.At(1, 0, 1)}, depth: depth}
+		return r3quad{p: [4]tileview.Vec{tileview.At(1, 0, 1), tileview.At(1, 0, 1), tileview.At(1, 0, 1), tileview.At(1, 0, 1)}, depth: depth}
 	}
 	// アイテム(1)を先、プレイヤー(3)を後に積んでも、逆に積んでも同じ順に並ぶことを確かめる
 	quads := []r3quad{mk(1), mk(3)}
-	sortQuadsByDepth(quads, func(v render3d.Vec) float64 { return v.Z })
+	sortQuadsByDepth(quads, func(v tileview.Vec) float64 { return v.Z })
 	assert.Equal(t, 1, quads[0].depth, "小さい depth が先で奥")
 	assert.Equal(t, 3, quads[1].depth, "大きい depth が後で手前")
 
 	reversed := []r3quad{mk(3), mk(1)}
-	sortQuadsByDepth(reversed, func(v render3d.Vec) float64 { return v.Z })
+	sortQuadsByDepth(reversed, func(v tileview.Vec) float64 { return v.Z })
 	assert.Equal(t, 1, reversed[0].depth, "積む順に依らず depth 昇順で並ぶ")
 	assert.Equal(t, 3, reversed[1].depth)
 }
@@ -168,7 +168,7 @@ func TestSortQuadsByDepth_奥行き同値はdepthの大きい方を手前にす�
 func TestCollectCubeDecks(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	projector := tileview.NewPerspectiveProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 	// 枠の絵は raw の cube_frame の絵
 	deckSheet := func(world w.World) {
@@ -211,7 +211,7 @@ func TestCollectCubeDecks(t *testing.T) {
 func TestCollectBillboards_寝かせる形のpropは地面に寝かせる(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	projector := tileview.NewPerspectiveProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 
 	world := testutil.InitTestWorld(t)
@@ -228,8 +228,8 @@ func TestCollectBillboards_寝かせる形のpropは地面に寝かせる(t *tes
 	quads := sys.collectBillboards(world, nil, projector, visible, nil, nil, nil, nil)
 
 	require.Len(t, quads, 1)
-	assert.Equal(t, [4]render3d.Vec{
-		render3d.At(25, 0, 25), render3d.At(26, 0, 25), render3d.At(26, 0, 26), render3d.At(25, 0, 26),
+	assert.Equal(t, [4]tileview.Vec{
+		tileview.At(25, 0, 25), tileview.At(26, 0, 25), tileview.At(26, 0, 26), tileview.At(25, 0, 26),
 	}, quads[0].p)
 	assert.Equal(t, rawschema.SpriteDepthDecal.Rank(), quads[0].depth)
 }
@@ -237,7 +237,7 @@ func TestCollectBillboards_寝かせる形のpropは地面に寝かせる(t *tes
 func TestCollectBillboards_視界の外では跡を描かず床の模様は描く(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	projector := tileview.NewPerspectiveProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	remembered := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, false }
 
 	world := testutil.InitTestWorld(t)
@@ -428,13 +428,13 @@ func TestInsetFaces_つながる向きに並ぶ薄い板になる(t *testing.T) 
 	t.Parallel()
 
 	c := plane.Coord[consts.Tile]{X: 25, Y: 25}
-	top := insetFace{p: [4]render3d.Vec{render3d.At(25, 1, 25.4), render3d.At(26, 1, 25.4), render3d.At(26, 1, 25.6), render3d.At(25, 1, 25.6)}, flat: true}
-	north := insetFace{p: [4]render3d.Vec{render3d.At(26, 1, 25.4), render3d.At(25, 1, 25.4), render3d.At(25, 0, 25.4), render3d.At(26, 0, 25.4)}}
-	south := insetFace{p: [4]render3d.Vec{render3d.At(25, 1, 25.6), render3d.At(26, 1, 25.6), render3d.At(26, 0, 25.6), render3d.At(25, 0, 25.6)}}
-	nsTop := insetFace{p: [4]render3d.Vec{render3d.At(25.6, 1, 25), render3d.At(25.6, 1, 26), render3d.At(25.4, 1, 26), render3d.At(25.4, 1, 25)}, flat: true}
-	east := insetFace{p: [4]render3d.Vec{render3d.At(25.6, 1, 26), render3d.At(25.6, 1, 25), render3d.At(25.6, 0, 25), render3d.At(25.6, 0, 26)}}
-	west := insetFace{p: [4]render3d.Vec{render3d.At(25.4, 1, 25), render3d.At(25.4, 1, 26), render3d.At(25.4, 0, 26), render3d.At(25.4, 0, 25)}}
-	westEnd := insetFace{p: [4]render3d.Vec{render3d.At(25, 1, 25.4), render3d.At(25, 1, 25.6), render3d.At(25, 0, 25.6), render3d.At(25, 0, 25.4)}, flat: true}
+	top := insetFace{p: [4]tileview.Vec{tileview.At(25, 1, 25.4), tileview.At(26, 1, 25.4), tileview.At(26, 1, 25.6), tileview.At(25, 1, 25.6)}, flat: true}
+	north := insetFace{p: [4]tileview.Vec{tileview.At(26, 1, 25.4), tileview.At(25, 1, 25.4), tileview.At(25, 0, 25.4), tileview.At(26, 0, 25.4)}}
+	south := insetFace{p: [4]tileview.Vec{tileview.At(25, 1, 25.6), tileview.At(26, 1, 25.6), tileview.At(26, 0, 25.6), tileview.At(25, 0, 25.6)}}
+	nsTop := insetFace{p: [4]tileview.Vec{tileview.At(25.6, 1, 25), tileview.At(25.6, 1, 26), tileview.At(25.4, 1, 26), tileview.At(25.4, 1, 25)}, flat: true}
+	east := insetFace{p: [4]tileview.Vec{tileview.At(25.6, 1, 26), tileview.At(25.6, 1, 25), tileview.At(25.6, 0, 25), tileview.At(25.6, 0, 26)}}
+	west := insetFace{p: [4]tileview.Vec{tileview.At(25.4, 1, 25), tileview.At(25.4, 1, 26), tileview.At(25.4, 0, 26), tileview.At(25.4, 0, 25)}}
+	westEnd := insetFace{p: [4]tileview.Vec{tileview.At(25, 1, 25.4), tileview.At(25, 1, 25.6), tileview.At(25, 0, 25.6), tileview.At(25, 0, 25.4)}, flat: true}
 	cases := []struct {
 		name string
 		conn connections
@@ -443,10 +443,10 @@ func TestInsetFaces_つながる向きに並ぶ薄い板になる(t *testing.T) 
 		{"東西につながれば東西に張り、両端を省く", connections{east: true, west: true}, []insetFace{top, north, south}},
 		{"南北につながれば南北に張る", connections{north: true, south: true}, []insetFace{nsTop, east, west}},
 		{"北だけにつながれば南の端を描く", connections{north: true}, []insetFace{nsTop, east, west,
-			{p: [4]render3d.Vec{render3d.At(25.4, 1, 26), render3d.At(25.6, 1, 26), render3d.At(25.6, 0, 26), render3d.At(25.4, 0, 26)}, flat: true}}},
+			{p: [4]tileview.Vec{tileview.At(25.4, 1, 26), tileview.At(25.6, 1, 26), tileview.At(25.6, 0, 26), tileview.At(25.4, 0, 26)}, flat: true}}},
 		{"東西に片側でもつながれば南北より優先して東西に張る", connections{north: true, east: true, south: true}, []insetFace{top, north, south, westEnd}},
 		{"つながりが無ければ東西に張って両端を描く", connections{}, []insetFace{top, north, south, westEnd,
-			{p: [4]render3d.Vec{render3d.At(26, 1, 25.6), render3d.At(26, 1, 25.4), render3d.At(26, 0, 25.4), render3d.At(26, 0, 25.6)}, flat: true}}},
+			{p: [4]tileview.Vec{tileview.At(26, 1, 25.6), tileview.At(26, 1, 25.4), tileview.At(26, 0, 25.4), tileview.At(26, 0, 25.6)}, flat: true}}},
 	}
 	for _, tc := range cases {
 		assertFacesInDelta(t, tc.want, insetFaces(c, tc.conn), tc.name)
@@ -456,9 +456,9 @@ func TestInsetFaces_つながる向きに並ぶ薄い板になる(t *testing.T) 
 func TestFaceShade_天面と東西と南北で陰影を分ける(t *testing.T) {
 	t.Parallel()
 
-	assert.InDelta(t, 0.95, faceShade([4]render3d.Vec{render3d.At(0, 1, 0), render3d.At(1, 1, 0), render3d.At(1, 1, 1), render3d.At(0, 1, 1)}), 1e-9)
-	assert.InDelta(t, 0.78, faceShade([4]render3d.Vec{render3d.At(0, 1, 0), render3d.At(0, 1, 1), render3d.At(0, 0, 1), render3d.At(0, 0, 0)}), 1e-9)
-	assert.InDelta(t, 0.6, faceShade([4]render3d.Vec{render3d.At(1, 1, 0), render3d.At(0, 1, 0), render3d.At(0, 0, 0), render3d.At(1, 0, 0)}), 1e-9)
+	assert.InDelta(t, 0.95, faceShade([4]tileview.Vec{tileview.At(0, 1, 0), tileview.At(1, 1, 0), tileview.At(1, 1, 1), tileview.At(0, 1, 1)}), 1e-9)
+	assert.InDelta(t, 0.78, faceShade([4]tileview.Vec{tileview.At(0, 1, 0), tileview.At(0, 1, 1), tileview.At(0, 0, 1), tileview.At(0, 0, 0)}), 1e-9)
+	assert.InDelta(t, 0.6, faceShade([4]tileview.Vec{tileview.At(1, 1, 0), tileview.At(0, 1, 0), tileview.At(0, 0, 0), tileview.At(1, 0, 0)}), 1e-9)
 }
 
 func TestClosedInsets_閉じた壁にはめる置物だけを集める(t *testing.T) {
@@ -481,7 +481,7 @@ func TestClosedInsets_閉じた壁にはめる置物だけを集める(t *testin
 func TestCollectBillboards_開いた扉は壁の脇へ開いた板で描く(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	projector := tileview.NewPerspectiveProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 
 	world := testutil.InitTestWorld(t)
@@ -516,7 +516,7 @@ func TestCollectBillboards_開いた扉は壁の脇へ開いた板で描く(t *t
 func TestCollectBillboards_前後方向に沿うfacingの置物は表の絵だけを積む(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	projector := tileview.NewPerspectiveProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 
 	world := testutil.InitTestWorld(t)
@@ -545,7 +545,7 @@ func TestCollectBillboards_前後方向に沿うfacingの置物は表の絵だ�
 func TestCollectBillboards_記憶エリアの開いた扉は閉じた形で描く(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	projector := tileview.NewPerspectiveProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	remembered := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, false }
 
 	world := testutil.InitTestWorld(t)
@@ -589,8 +589,8 @@ func TestFacingFaces_閉じた板の正面と背面に絵を貼る(t *testing.T)
 		}
 	}
 	assertFacesInDelta(t, []insetFace{
-		{p: [4]render3d.Vec{render3d.At(5.77, 1, 5), render3d.At(5.77, 1, 6), render3d.At(5.77, 0, 6), render3d.At(5.77, 0, 5)}},
-		{p: [4]render3d.Vec{render3d.At(5.99, 1, 6), render3d.At(5.99, 1, 5), render3d.At(5.99, 0, 5), render3d.At(5.99, 0, 6)}},
+		{p: [4]tileview.Vec{tileview.At(5.77, 1, 5), tileview.At(5.77, 1, 6), tileview.At(5.77, 0, 6), tileview.At(5.77, 0, 5)}},
+		{p: [4]tileview.Vec{tileview.At(5.99, 1, 6), tileview.At(5.99, 1, 5), tileview.At(5.99, 0, 5), tileview.At(5.99, 0, 6)}},
 	}, faces[5:], "絵は板の西の正面と東の背面から、外向きに少し浮かせて貼る")
 
 	alone := gc.Pose{Facing: consts.South}
@@ -598,11 +598,11 @@ func TestFacingFaces_閉じた板の正面と背面に絵を貼る(t *testing.T)
 
 	north := gc.Pose{Facing: consts.North}
 	assertFacesInDelta(t, []insetFace{
-		{p: [4]render3d.Vec{render3d.At(6, 1, 5.39), render3d.At(5, 1, 5.39), render3d.At(5, 0, 5.39), render3d.At(6, 0, 5.39)}},
+		{p: [4]tileview.Vec{tileview.At(6, 1, 5.39), tileview.At(5, 1, 5.39), tileview.At(5, 0, 5.39), tileview.At(6, 0, 5.39)}},
 	}, facingFaces(c, north, map[plane.Coord[consts.Tile]]gc.Pose{c: north}, all)[6:7], "北向きの正面")
 	east := gc.Pose{Facing: consts.East}
 	assertFacesInDelta(t, []insetFace{
-		{p: [4]render3d.Vec{render3d.At(5.61, 1, 6), render3d.At(5.61, 1, 5), render3d.At(5.61, 0, 5), render3d.At(5.61, 0, 6)}},
+		{p: [4]tileview.Vec{tileview.At(5.61, 1, 6), tileview.At(5.61, 1, 5), tileview.At(5.61, 0, 5), tileview.At(5.61, 0, 6)}},
 	}, facingFaces(c, east, map[plane.Coord[consts.Tile]]gc.Pose{c: east}, all)[6:7], "東向きの正面")
 
 	// 北の隣が視界の外で描かれなければ、北の端を省かず板を閉じる
@@ -629,7 +629,7 @@ func TestPosesAt_地図を作るときに決めた向きを座標ごとに集め
 func TestCollectBillboards_同じマスのテーブルとアイテムはアイテムを手前に描く(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	projector := tileview.NewPerspectiveProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 
 	world := testutil.InitTestWorld(t)
@@ -655,7 +655,7 @@ func TestCollectBillboards_同じマスのテーブルとアイテムはアイ�
 func TestCollectBillboards_同じマスのアイテムとプレイヤーはプレイヤーを手前に描く(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	projector := tileview.NewPerspectiveProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 
 	world := testutil.InitTestWorld(t)
@@ -712,7 +712,7 @@ func TestCollectBillboards_柵は描けるマスの隣とだけつなぐ(t *test
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
 	east, south := center.Add(consts.East.Delta()), center.Add(consts.South.Delta())
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	projector := tileview.NewPerspectiveProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 
 	world := testutil.InitTestWorld(t)
 	world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
@@ -743,8 +743,8 @@ func TestCollectBillboards_柵は描けるマスの隣とだけつなぐ(t *test
 
 	corner := centerQuads(func(plane.Coord[consts.Tile]) bool { return true })
 	require.Len(t, corner, 2, "角は東と南へ半分ずつ伸ばす")
-	assert.Equal(t, [4]render3d.Vec{render3d.At(25.5, 1, 25.5), render3d.At(26, 1, 25.5), render3d.At(26, 0, 25.5), render3d.At(25.5, 0, 25.5)}, corner[0].p)
-	assert.Equal(t, [4]render3d.Vec{render3d.At(25.5, 1, 25.5), render3d.At(25.5, 1, 26), render3d.At(25.5, 0, 26), render3d.At(25.5, 0, 25.5)}, corner[1].p)
+	assert.Equal(t, [4]tileview.Vec{tileview.At(25.5, 1, 25.5), tileview.At(26, 1, 25.5), tileview.At(26, 0, 25.5), tileview.At(25.5, 0, 25.5)}, corner[0].p)
+	assert.Equal(t, [4]tileview.Vec{tileview.At(25.5, 1, 25.5), tileview.At(25.5, 1, 26), tileview.At(25.5, 0, 26), tileview.At(25.5, 0, 25.5)}, corner[1].p)
 	half := corner[0].uv[1][0] - corner[0].uv[0][0]
 	for _, q := range corner {
 		assert.InDelta(t, half, q.uv[1][0]-q.uv[0][0], 1e-9, "角の2枚は同じ幅の絵を貼る")
@@ -753,7 +753,7 @@ func TestCollectBillboards_柵は描けるマスの隣とだけつなぐ(t *test
 
 	southUnseen := centerQuads(func(c plane.Coord[consts.Tile]) bool { return c != south })
 	require.Len(t, southUnseen, 1, "見ていない南の柵とはつながず、東西に渡す")
-	assert.Equal(t, [4]render3d.Vec{render3d.At(25, 1, 25.5), render3d.At(26, 1, 25.5), render3d.At(26, 0, 25.5), render3d.At(25, 0, 25.5)}, southUnseen[0].p)
+	assert.Equal(t, [4]tileview.Vec{tileview.At(25, 1, 25.5), tileview.At(26, 1, 25.5), tileview.At(26, 0, 25.5), tileview.At(25, 0, 25.5)}, southUnseen[0].p)
 	assert.InDelta(t, 2*half, southUnseen[0].uv[1][0]-southUnseen[0].uv[0][0], 1e-9, "端から端までの板は半分の板の倍の幅の絵を貼る")
 	assert.InDelta(t, corner[0].uv[1][0], southUnseen[0].uv[1][0], 1e-9, "東の半分の板は絵の右半分を貼る")
 
@@ -786,7 +786,7 @@ func TestSlabFaces_絵の面はどの向きでもカメラに1枚だけ表を向
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			for orient := range gc.Orient(gc.CameraOrientCount) {
-				projector := render3d.NewProjector(gc.Camera{Orient: orient, Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+				projector := tileview.NewPerspectiveProjector(gc.Camera{Orient: orient, Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 				front := 0
 				for _, f := range tt.faces {
 					if !f.flat && projector.FacesCamera(f.p) {
@@ -840,7 +840,7 @@ func TestCubeViewUpdate_設備のマスに印を付け枠の絵を床にする(t
 func TestCollectBillboards_床に落とした枠のアイテムは描き置いた枠は描かない(t *testing.T) {
 	t.Parallel()
 	center := plane.Coord[consts.Tile]{X: 25, Y: 25}
-	projector := render3d.NewProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
+	projector := tileview.NewPerspectiveProjector(gc.Camera{Pitch: gc.CameraDefaultPitch, Dist: gc.CameraDefaultDist}, center, 960, 720)
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 	world := testutil.InitTestWorld(t)
 	world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
@@ -904,7 +904,7 @@ func TestCubeView_車体と一緒に回すのは設備とその上の印だけ(t
 func TestSortQuadsByDepth_段は地面と甲板と甲板の上と立つ物の順に描く(t *testing.T) {
 	t.Parallel()
 	mk := func(y, z float64, layer int) r3quad {
-		return r3quad{p: [4]render3d.Vec{render3d.At(0, 0, z), render3d.At(0, 0, z), render3d.At(0, y, z), render3d.At(0, y, z)}, layer: layer}
+		return r3quad{p: [4]tileview.Vec{tileview.At(0, 0, z), tileview.At(0, 0, z), tileview.At(0, y, z), tileview.At(0, y, z)}, layer: layer}
 	}
 	quads := []r3quad{
 		mk(1, -3, 0),
@@ -912,7 +912,7 @@ func TestSortQuadsByDepth_段は地面と甲板と甲板の上と立つ物の順
 		mk(0, 9, quadLayerVehicle),
 		mk(0, 5, 0),
 	}
-	sortQuadsByDepth(quads, func(v render3d.Vec) float64 { return v.Z })
+	sortQuadsByDepth(quads, func(v tileview.Vec) float64 { return v.Z })
 
 	got := make([]int, len(quads))
 	for i, q := range quads {
