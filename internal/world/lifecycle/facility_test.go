@@ -20,7 +20,7 @@ func parkedCubeWithPlayer(t *testing.T) (w.World, ecs.Entity) {
 	world := testutil.InitTestWorld(t)
 	_, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	return world, cube
 }
@@ -135,7 +135,7 @@ func TestFacilityCellFree_退避中ステージのpropは障害物にしない(t
 func TestFacilityCellFree_マップの大きさが0だと空きなしとみなす(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t, testutil.WithStageLevel(gc.Level{TileWidth: 0, TileHeight: 0}))
-	cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	require.Nil(t, query.GetSpatialIndex(world))
 
@@ -256,16 +256,48 @@ func TestRemoveFacility_中身が残ると撤去しない(t *testing.T) {
 	assert.True(t, world.Components.LocationOnField.Has(placed), "撤去しないのでフィールドに残る")
 }
 
-func TestRemoveFacility_操縦盤は戻さない(t *testing.T) {
+func TestRemoveFacility_操縦盤を外すと運転できず位置はそのまま(t *testing.T) {
 	t.Parallel()
 	world, cube := parkedCubeWithPlayer(t)
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
-	seat, ok := query.FacilityAt(world, world.Components.GridElement.Get(cube).Coord)
+	at := world.Components.GridElement.Get(cube).Coord
+	seat, ok := query.FacilityAt(world, at)
 	require.True(t, ok)
 
-	require.ErrorIs(t, RemoveFacility(world, seat, player), ErrCubeControlsFixed)
-	assert.True(t, world.Components.LocationOnField.Has(seat), "フィールドに残る")
+	require.NoError(t, RemoveFacility(world, seat, player))
+
+	_, hasControls := query.CubeControlsOf(world, cube)
+	assert.Equal(t, []any{true, false, at}, []any{world.Components.LocationInBackpack.Has(seat), hasControls, world.Components.GridElement.Get(cube).Coord})
+}
+
+func TestPlaceFacility_操縦盤を置き直すとキューブの位置がそのマスへ移る(t *testing.T) {
+	t.Parallel()
+	world, cube := parkedCubeWithPlayer(t)
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	at := world.Components.GridElement.Get(cube).Coord
+	seat, ok := query.FacilityAt(world, at)
+	require.True(t, ok)
+	require.NoError(t, RemoveFacility(world, seat, player))
+
+	to := at.Add(plane.Coord[consts.Tile]{X: -1})
+	_, err = PlaceFacility(world, cube, seat, to)
+	require.NoError(t, err)
+
+	got, ok := query.CubeControlsOf(world, cube)
+	assert.Equal(t, []any{seat, true, to}, []any{got, ok, world.Components.GridElement.Get(cube).Coord})
+}
+
+func TestPlaceFacility_操縦盤のある車体へ2つ目の操縦盤は置けない(t *testing.T) {
+	t.Parallel()
+	world, cube := parkedCubeWithPlayer(t)
+	second, err := SpawnBackpackItem(world, "deployable_cube_controls", 1)
+	require.NoError(t, err)
+
+	at := world.Components.GridElement.Get(cube).Coord
+	_, err = PlaceFacility(world, cube, second, at.Add(plane.Coord[consts.Tile]{X: -1}))
+	require.ErrorIs(t, err, ErrCubeHasControls)
 }
 
 func TestMoveFacility(t *testing.T) {
@@ -285,7 +317,7 @@ func TestFrame_置いた枠の上に落とした枠のアイテムは外す対�
 	world := testutil.InitTestWorld(t)
 	player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	at := plane.Coord[consts.Tile]{X: 8, Y: 13}
 	dropped, err := SpawnFieldItem(world, "cube_frame", at.X, at.Y, 1)
@@ -305,7 +337,7 @@ func TestFacility_枠は設備として置くことも移すことも戻すこ�
 	world := testutil.InitTestWorld(t)
 	player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	item, err := SpawnItemInBackpack(world, "cube_frame", 1, player)
 	require.NoError(t, err)

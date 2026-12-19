@@ -4,6 +4,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -11,46 +12,31 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// cubeControlsItem は車体に1つ載る操縦盤の設備
-const cubeControlsItem = "deployable_cube_controls"
-
-// defaultCubeStorageItem はゲームを始めるときに車体へ載せておく容器の設備
-const defaultCubeStorageItem = "deployable_storage"
-
-// defaultCubeCargoItem はゲームを始めるときに容器へ入れておく貨物
-const defaultCubeCargoItem = "garlic_bread"
-
-// frameItem は車体の枠
-const frameItem = "cube_frame"
-
-// defaultCubeStorageOffset は容器を置く、操縦盤からの相対位置。最初の車体の後ろの左
-var defaultCubeStorageOffset = plane.Coord[consts.Tile]{X: -2, Y: 3}
-
-// SpawnCube は停めたキューブを、操縦盤のマス seat に生成する。車体は最初の形 query.DefaultBodyShape の枠で組み、
+// SpawnCube は raw の cubes の行 id のキューブを、操縦盤のマス seat に停めて生成する。車体は最初の形 query.DefaultBodyShape の枠で組み、
 // 操縦盤を前の列の右端に置く。オーバーワールドの帯へ明示束縛する
-func SpawnCube(world w.World, seat plane.Coord[consts.Tile]) (ecs.Entity, error) {
-	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, "cube")
+func SpawnCube(world w.World, id string, seat plane.Coord[consts.Tile]) (ecs.Entity, error) {
+	row, err := raw.GetCube(world.Resources.RawMaster, id)
 	if err != nil {
 		return gc.InvalidEntity, err
 	}
-	// raw の行からは名前と説明だけを使う。置物の印、絵、通り方、見通しを持たせると、車体の中心のマスが特別になる
-	entitySpec.Prop = nil
-	entitySpec.SpriteRender = nil
-	entitySpec.Passage = nil
-	entitySpec.Visibility = nil
-	entitySpec.GridElement = &gc.GridElement{Coord: seat}
-	entitySpec.Cube = &gc.Cube{}
-	entitySpec.Deployed = &gc.Deployed{}
-	entitySpec.EnergyStore = &gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: gc.EnergyAmount(consts.CubeFuelCapacityBase)}
-	entitySpec.LocationOnField = &gc.LocationOnField{}
-	entitySpec.StageBound = &gc.StageBound{Key: gc.NewOverworldStage()}
-	entitySpec.StorageCapacity = &gc.StorageCapacity{Max: consts.Milligram(consts.CubeWeightCapacityKg * consts.MilligramPerKg)}
+	entitySpec := gc.EntitySpec{
+		Name:            &gc.Name{Name: i18n.Msgid(row.Name)},
+		RawID:           &gc.RawID{ID: row.Id},
+		Description:     &gc.Description{Description: i18n.Msgid(row.Description)},
+		GridElement:     &gc.GridElement{Coord: seat},
+		Cube:            &gc.Cube{},
+		Deployed:        &gc.Deployed{},
+		EnergyStore:     &gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: gc.EnergyAmount(consts.CubeFuelCapacityBase)},
+		LocationOnField: &gc.LocationOnField{},
+		StageBound:      &gc.StageBound{Key: gc.NewOverworldStage()},
+		StorageCapacity: &gc.StorageCapacity{Max: consts.Milligram(consts.CubeWeightCapacityKg * consts.MilligramPerKg)},
+	}
 	// 操縦盤を最初に作る。途中で失敗しても、操縦盤の無い枠だけが残ることはない
-	if _, err := spawnFacility(world, cubeControlsItem, seat); err != nil {
+	if _, err := spawnFacility(world, row.Controls, seat); err != nil {
 		return gc.InvalidEntity, err
 	}
 	for _, o := range query.DefaultBodyShape() {
-		if _, err := spawnFacility(world, frameItem, seat.Add(o)); err != nil {
+		if _, err := spawnFacility(world, row.Frame, seat.Add(o)); err != nil {
 			return gc.InvalidEntity, err
 		}
 	}
@@ -72,18 +58,29 @@ func spawnFacility(world w.World, id string, coord plane.Coord[consts.Tile]) (ec
 	return item, nil
 }
 
-// LoadDefaultCubeCargo はキューブの車体に容器の設備を置き、既定の貨物を入れる。ゲームを始めるときにだけ呼ぶ
-func LoadDefaultCubeCargo(world w.World, cube ecs.Entity) error {
+// LoadStartingFacilities はキューブの行 id が持つ最初の設備を車体に置き、容器へ中身を入れる。ゲームを始めるときにだけ呼ぶ
+func LoadStartingFacilities(world w.World, id string, cube ecs.Entity) error {
+	row, err := raw.GetCube(world.Resources.RawMaster, id)
+	if err != nil {
+		return err
+	}
 	seat := world.Components.GridElement.Get(cube).Coord
-	storage, err := spawnFacility(world, defaultCubeStorageItem, seat.Add(defaultCubeStorageOffset))
-	if err != nil {
-		return err
+	for _, f := range row.StartingFacilities {
+		facility, err := spawnFacility(world, f.Id, seat.Add(plane.Coord[consts.Tile]{X: consts.Tile(f.X), Y: consts.Tile(f.Y)}))
+		if err != nil {
+			return err
+		}
+		for _, c := range f.Contents {
+			item, err := spawnItemBase(world, c)
+			if err != nil {
+				return err
+			}
+			if err := MoveToStorage(world, item, facility); err != nil {
+				return err
+			}
+		}
 	}
-	item, err := spawnItemBase(world, defaultCubeCargoItem)
-	if err != nil {
-		return err
-	}
-	return MoveToStorage(world, item, storage)
+	return nil
 }
 
 // StartDriving はキューブの運転を始める。Deployed を外す

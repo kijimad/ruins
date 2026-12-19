@@ -1004,7 +1004,38 @@ import (
 #EscapeDevice: {}
 
 // キューブの核。使うと隣に新しいキューブが組み上がる
-#CubeCore: {}
+#CubeCore: {
+	// 組み上がるキューブの cubes の id
+	cube!:    #EntityID
+	cube_ref: _cubeIDs[cube] @rawgen(-)
+}
+
+// 運転する設備の車。車体は枠をつないだ形で、名前と説明のほかは載せた設備から導く
+#Cube: {
+	id!:          #EntityID
+	name!:        #EntityName
+	description!: #EntityDescription
+	// 車体に1つ載る操縦盤の設備。cubeControls を持つ装着アイテムを指す
+	controls!:    #EntityID
+	controls_ref: _itemIDs[controls] @rawgen(-)
+	// 車体の最初の形を組む枠。frame を持つ装着アイテムを指す
+	frame!:    #EntityID
+	frame_ref: _itemIDs[frame] @rawgen(-)
+	// ゲームを始めるときに車体へ載せておく設備
+	startingFacilities!: [...#CubeStartingFacility]
+}
+
+// ゲームを始めるときに車体へ載せておく設備1つ
+#CubeStartingFacility: {
+	id!:    #EntityID
+	id_ref: _itemIDs[id] @rawgen(-)
+	// 操縦盤からの相対位置
+	x!: int
+	y!: int
+	// 設備の容器へ入れておく物
+	contents!:    [...#EntityID]
+	contents_ref: [for x in contents {_itemIDs[x]}] @rawgen(-)
+}
 
 // タイルの植生の表。raw の foliageEffects の行で、植生がタイルの気温に足す補正を持つ。植生を足すときは raw にこの表の行を1つ足す
 #Foliage: {
@@ -1449,6 +1480,12 @@ import (
 		startingEquips_ref: [for x in startingEquips {_itemIDs[x.name]}] @rawgen(-)
 	}
 
+	// ゲームを始めるときに近くへ停めるキューブの cubes の id。省くとキューブを置かない
+	startingCube?: #EntityID
+	if startingCube != _|_ {
+		startingCube_ref: _cubeIDs[startingCube] @rawgen(-)
+	}
+
 	// 生成時にバックパックへ持たせるアイテム
 	startingItems?: [...#ProfessionItem]
 	if startingItems != _|_ {
@@ -1643,6 +1680,7 @@ import (
 	spriteSheets?:     [...#SpriteSheet]
 	tiles?:            [...#Tile]
 	props?:            [...#Prop]
+	cubes?:            [...#Cube]
 	professions?:      [...#Profession]
 	conditions?:       [...#Condition]
 	bodyParts?:        [...#BodyPart]
@@ -1727,6 +1765,7 @@ import (
 	professionIds_unique:     {for i, x in professions {(x.id): i}}        @rawgen(-)
 	tileIds_unique:           {for i, x in tiles {(x.id): i}}              @rawgen(-)
 	propIds_unique:           {for i, x in props {(x.id): i}}              @rawgen(-)
+	cubeIds_unique:           {for i, x in cubes {(x.id): i}}              @rawgen(-)
 
 	layoutIds_unique: {for i, x in layouts {(x.id): i}} @rawgen(-)
 

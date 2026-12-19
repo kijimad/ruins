@@ -1392,6 +1392,19 @@
   road = "gravel_road"
   weight = 1
 
+[[cubes]]
+  controls = "deployable_cube_controls"
+  description = "The body of a mobile base. Drive it from its controls."
+  frame = "cube_frame"
+  id = "cube"
+  name = "Cube"
+
+  [[cubes.startingFacilities]]
+    contents = ["garlic_bread"]
+    id = "deployable_storage"
+    x = -2
+    y = 3
+
 [[decors]]
   id = "grass"
   name = "Grass"
@@ -20216,6 +20229,7 @@
     targetGroup = "ALLY"
     targetNum = "SINGLE"
   [items.cubeCore]
+    cube = "cube"
 
 [[items]]
   description = "A scrap of cloth torn from old clothes. Useful as material."
@@ -21126,6 +21140,7 @@
   player = true
   spriteKey = "player_0"
   spriteSheetName = "field"
+  startingCube = "cube"
   [members.abilities]
     agility = 5
     defense = 3
@@ -25525,17 +25540,6 @@
   [props.spriteRender]
     depth = "floor"
     spriteKey = "bush_dry"
-    spriteSheetName = "field"
-
-[[props]]
-  description = "The body of a mobile base. Drive it from its controls."
-  id = "cube"
-  name = "Cube"
-  seeThrough = true
-  [props.passable]
-  [props.spriteRender]
-    depth = "taller"
-    spriteKey = "cube_float_0"
     spriteSheetName = "field"
 
 [[props]]

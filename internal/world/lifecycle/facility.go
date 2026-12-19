@@ -12,8 +12,8 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// ErrCubeControlsFixed は操縦盤をバックパックへ戻そうとしたときのエラー
-var ErrCubeControlsFixed = errors.New("controls cannot be removed")
+// ErrCubeHasControls は操縦盤のある車体へ2つ目の操縦盤を置こうとしたときのエラー
+var ErrCubeHasControls = errors.New("cube already has controls")
 
 // ErrFacilityNotEmpty は中身が残る収納の設備を戻そうとしたときのエラー
 var ErrFacilityNotEmpty = errors.New("facility storage is not empty")
@@ -41,24 +41,29 @@ func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord plane.
 	if !FacilityCellFree(world, cube, coord) {
 		return gc.InvalidEntity, fmt.Errorf("place facility: cell %s is occupied", coord)
 	}
+	controls := world.Components.CubeControls.Has(item)
+	if _, ok := query.CubeControlsOf(world, cube); controls && ok {
+		return gc.InvalidEntity, ErrCubeHasControls
+	}
 	// 前の所有者を渡して総重量の再計算を促す
 	owner := world.Components.LocationInBackpack.Get(item).Owner
 	ensureRemoved(world.Components.Item, item)
 	EnsureMarker(world, world.Components.Prop, item, &gc.Prop{})
 	MoveMembersToField(world, []ecs.Entity{item}, coord, owner)
+	// キューブの位置は操縦盤のマスなので、置き直した操縦盤のマスへ移す
+	if controls {
+		world.Components.GridElement.Get(cube).Coord = coord
+	}
 	query.InvalidateSpatialIndex(world)
 	return item, nil
 }
 
 // RemoveFacility は装着した設備をプレイヤーのバックパックへ戻す。実体は削除せず、Prop を外し Item を付けて
-// 移す。点け消しする設備は消して戻す。操縦盤は戻さない。操縦盤の無い車体を作らないため。収納に中身が残るときは孤児化を避けるため戻さない。
-// どちらも error を返す
+// 移す。点け消しする設備は消して戻す。操縦盤も戻せ、戻した車体は置き直すまで運転できない。
+// 収納に中身が残るときは孤児化を避けるため戻さず error を返す
 func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error {
 	if !world.Components.Deployable.Has(facility) {
 		return fmt.Errorf("remove facility: entity is not deployable")
-	}
-	if world.Components.CubeControls.Has(facility) {
-		return ErrCubeControlsFixed
 	}
 	// 枠を外すのは、車体が分かれないかを確かめる RemoveFrame の決まりに従う
 	if world.Components.CubeFrame.Has(facility) {

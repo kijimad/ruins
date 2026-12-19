@@ -29,7 +29,7 @@ func TestPassTurnEnd_CubeControlsSystemが操縦盤から外れた運転を停�
 			world := testutil.InitTestWorld(t, testutil.WithUI())
 			_, err := lifecycle.SpawnPlayer(world, tt.player, "ash")
 			require.NoError(t, err)
-			cube, err := lifecycle.SpawnCube(world, center)
+			cube, err := lifecycle.SpawnCube(world, "cube", center)
 			require.NoError(t, err)
 			lifecycle.StartDriving(world, cube)
 

@@ -75,7 +75,7 @@ func TestEnergySourceOf(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	installed, err := lifecycle.SpawnBackpackItem(world, "deployable_heater", 1)
 	require.NoError(t, err)
@@ -153,7 +153,7 @@ func TestIsEnergyContainer(t *testing.T) {
 	require.NoError(t, err)
 	reserve, err := lifecycle.SpawnProp(world, "fuel_reserve", 1, 1)
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 
 	got := map[ecs.Entity]bool{}

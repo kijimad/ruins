@@ -47,7 +47,7 @@ func TestNewCubeMenuState_立ち位置と運転の状態で項目を絞る(t *te
 		world := testutil.InitTestWorld(t)
 		_, err := lifecycle.SpawnPlayer(world, center, "ash")
 		require.NoError(t, err)
-		cube, err := lifecycle.SpawnCube(world, center)
+		cube, err := lifecycle.SpawnCube(world, "cube", center)
 		require.NoError(t, err)
 
 		assert.Equal(t, append([]string{query.T(world, "Drive")}, parkedTail(world)...), cubeMenuLabels(t, world, cube))
@@ -58,7 +58,7 @@ func TestNewCubeMenuState_立ち位置と運転の状態で項目を絞る(t *te
 		world := testutil.InitTestWorld(t)
 		_, err := lifecycle.SpawnPlayer(world, center.Add(plane.Coord[consts.Tile]{X: 1}), "ash")
 		require.NoError(t, err)
-		cube, err := lifecycle.SpawnCube(world, center)
+		cube, err := lifecycle.SpawnCube(world, "cube", center)
 		require.NoError(t, err)
 
 		assert.Equal(t, parkedTail(world), cubeMenuLabels(t, world, cube))
@@ -69,9 +69,9 @@ func TestNewCubeMenuState_立ち位置と運転の状態で項目を絞る(t *te
 		world := testutil.InitTestWorld(t)
 		_, err := lifecycle.SpawnPlayer(world, center, "ash")
 		require.NoError(t, err)
-		cube, err := lifecycle.SpawnCube(world, center)
+		cube, err := lifecycle.SpawnCube(world, "cube", center)
 		require.NoError(t, err)
-		other, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 20, Y: 10})
+		other, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 20, Y: 10})
 		require.NoError(t, err)
 		lifecycle.StartDriving(world, other)
 
@@ -83,7 +83,7 @@ func TestNewCubeMenuState_立ち位置と運転の状態で項目を絞る(t *te
 		world := testutil.InitTestWorld(t)
 		_, err := lifecycle.SpawnPlayer(world, center, "ash")
 		require.NoError(t, err)
-		cube, err := lifecycle.SpawnCube(world, center)
+		cube, err := lifecycle.SpawnCube(world, "cube", center)
 		require.NoError(t, err)
 		lifecycle.StartDriving(world, cube)
 
@@ -97,7 +97,7 @@ func TestNewCubeMenuState_運転するとやめるで停めた印を付け外し
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, center)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
 	run := func(label string) es.TransType {
 		st, err := NewCubeMenuState(cube)

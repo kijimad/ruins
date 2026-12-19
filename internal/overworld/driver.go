@@ -137,18 +137,25 @@ func (dr *Driver) startInitialBand(world w.World) error {
 		return fmt.Errorf("failed to place player: %w", merr)
 	}
 
-	// 停めたキューブを、プレイヤーの近くで車体が空く場所へ1台置く。容器と既定の貨物を載せておく
+	// プレイヤーの行が最初のキューブを持てば、近くで車体が空く場所へ1台停め、最初の設備を載せておく
 	query.InvalidateSpatialIndex(world)
+	member, err := raw.PlayerMember(world.Resources.RawMaster)
+	if err != nil {
+		return err
+	}
+	if member.StartingCube == nil {
+		return nil
+	}
 	cubeAt, ok := query.FindBodySpace(world, gc.InvalidEntity, spawn.Add(plane.Coord[consts.Tile]{X: cubeSpawnOffset}), query.DefaultBodyShape(), cubeSpawnReach)
 	if !ok {
 		return fmt.Errorf("no space to place the cube near %s", spawn)
 	}
-	cube, cerr := lifecycle.SpawnCube(world, cubeAt)
+	cube, cerr := lifecycle.SpawnCube(world, *member.StartingCube, cubeAt)
 	if cerr != nil {
 		return fmt.Errorf("failed to spawn cube: %w", cerr)
 	}
-	if derr := lifecycle.LoadDefaultCubeCargo(world, cube); derr != nil {
-		return fmt.Errorf("failed to load default cube cargo: %w", derr)
+	if derr := lifecycle.LoadStartingFacilities(world, *member.StartingCube, cube); derr != nil {
+		return fmt.Errorf("failed to load starting facilities: %w", derr)
 	}
 
 	query.InvalidateSpatialIndex(world)

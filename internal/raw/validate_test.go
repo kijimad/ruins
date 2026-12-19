@@ -332,6 +332,36 @@ func TestValidateDungeonPortals(t *testing.T) {
 	}
 }
 
+func TestValidateCubes(t *testing.T) {
+	t.Parallel()
+	items := &[]rawschema.Item{
+		{Id: "controls", Deployable: &rawschema.Deployable{CubeControls: &rawschema.CubeControls{}}},
+		{Id: "frame", Deployable: &rawschema.Deployable{Frame: &rawschema.CubeFrame{}}},
+		{Id: "stick"},
+	}
+	tests := []struct {
+		name     string
+		controls string
+		frame    string
+		wantErr  error
+	}{
+		{name: "操縦盤と枠を指せば通る", controls: "controls", frame: "frame"},
+		{name: "操縦盤に枠を指すとエラー", controls: "frame", frame: "frame", wantErr: errCubePartWrongKind},
+		{name: "枠に装着できない物を指すとエラー", controls: "controls", frame: "stick", wantErr: errCubePartWrongKind},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			err := validateCubes(rawschema.Raws{Items: items, Cubes: &[]rawschema.Cube{{Id: "cube", Controls: tt.controls, Frame: tt.frame}}})
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+		})
+	}
+}
+
 func TestValidateGrounds(t *testing.T) {
 	t.Parallel()
 

@@ -49,7 +49,7 @@ func TestPlaceFacility_跡のマスに装着できる(t *testing.T) {
 func TestShiftCube_跡と草はその場に残る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	remains, err := SpawnRemains(world, "wood_splinters", plane.Coord[consts.Tile]{X: 9, Y: 12})
 	require.NoError(t, err)

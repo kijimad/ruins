@@ -385,7 +385,7 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 		entitySpec.EscapeDevice = &gc.EscapeDevice{}
 	}
 	if item.CubeCore != nil {
-		entitySpec.CubeCore = &gc.CubeCore{}
+		entitySpec.CubeCore = &gc.CubeCore{Cube: item.CubeCore.Cube}
 	}
 
 	// フィールドの相互作用。既定は拾えるアイテム。装着アイテムは applyDeployable が拾える相互作用を外し、設備に応じて足す
@@ -481,13 +481,19 @@ func NewRecipeSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 
 // PlayerMemberID は player を持つ member の id を返す。読み込み時にちょうど1つあることを確かめる
 func PlayerMemberID(raws rawschema.Raws) (string, error) {
+	m, err := PlayerMember(raws)
+	return m.Id, err
+}
+
+// PlayerMember はプレイヤーの印を持つ member の行を返す
+func PlayerMember(raws rawschema.Raws) (rawschema.Member, error) {
 	members := PtrSlice(raws.Members)
 	for i := range members {
 		if members[i].Player != nil && *members[i].Player {
-			return members[i].Id, nil
+			return members[i], nil
 		}
 	}
-	return "", errPlayerMemberMissing
+	return rawschema.Member{}, errPlayerMemberMissing
 }
 
 // NewMemberSpec は指定された名前のメンバーのEntitySpecを生成する
@@ -828,6 +834,15 @@ func NewRemainsSpec(raws rawschema.Raws, id string, coord plane.Coord[consts.Til
 		SpriteRender: &gc.SpriteRender{SpriteSheetName: r.SpriteSheetName, SpriteKey: key, Depth: rawschema.SpriteDepthRemains},
 		Remains:      &gc.Remains{},
 	}, nil
+}
+
+// GetCube は指定した id のキューブの行を取得する
+func GetCube(raws rawschema.Raws, id string) (rawschema.Cube, error) {
+	cube, ok := FindByKey(raws.Cubes, func(c rawschema.Cube) string { return c.Id }, id)
+	if !ok {
+		return rawschema.Cube{}, NewKeyNotFoundError(id, "Cubes")
+	}
+	return cube, nil
 }
 
 // NewPropSpec は指定された名前の置物のEntitySpecを生成する

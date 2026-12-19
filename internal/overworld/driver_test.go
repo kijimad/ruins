@@ -126,7 +126,7 @@ func TestDriver_MaybeShift_停めたキューブがあっても別のキュー�
 	parked, ok := query.ActiveCube(world)
 	require.True(t, ok)
 	at := world.Components.GridElement.Get(parked).Coord
-	second, err := lifecycle.SpawnCube(world, at.Add(plane.Coord[consts.Tile]{X: 4}))
+	second, err := lifecycle.SpawnCube(world, "cube", at.Add(plane.Coord[consts.Tile]{X: 4}))
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, second)
 	player, err := query.GetPlayerEntity(world)
@@ -545,7 +545,7 @@ func TestDriver_MaybeShift_南端の行に掛かる停めた車体は設備ご�
 	lifecycle.StartDriving(world, driven)
 	// 中心は南端の行の1つ上で、車体の南の行だけが南端の行に掛かる
 	southTop := testChunkH * consts.Tile(testRows-1)
-	left, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 3, Y: southTop - 1})
+	left, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: southTop - 1})
 	require.NoError(t, err)
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)

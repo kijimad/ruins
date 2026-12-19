@@ -738,7 +738,7 @@ func TestUseItem_キューブの核を使うと近くに車体が空く場所へ
 			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			for _, c := range tt.cubes {
-				_, err := lifecycle.SpawnCube(world, c)
+				_, err := lifecycle.SpawnCube(world, "cube", c)
 				require.NoError(t, err)
 			}
 			for _, c := range tt.items {

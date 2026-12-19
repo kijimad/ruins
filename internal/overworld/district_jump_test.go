@@ -57,7 +57,7 @@ func TestDriver_JumpToDistrict_キューブが2台あっても重ならず設備
 	first, ok := query.ActiveCube(world)
 	require.True(t, ok)
 	at := world.Components.GridElement.Get(first).Coord
-	second, err := lifecycle.SpawnCube(world, at.Add(plane.Coord[consts.Tile]{X: 5}))
+	second, err := lifecycle.SpawnCube(world, "cube", at.Add(plane.Coord[consts.Tile]{X: 5}))
 	require.NoError(t, err)
 
 	require.NoError(t, s.JumpToDistrict(world, "farm"))

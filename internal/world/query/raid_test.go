@@ -167,7 +167,7 @@ func TestRaidTargets(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
 		require.NoError(t, err)
-		_, err = lifecycle.SpawnCube(world, at(10, 10))
+		_, err = lifecycle.SpawnCube(world, "cube", at(10, 10))
 		require.NoError(t, err)
 		assert.Equal(t, []plane.Coord[consts.Tile]{at(5, 5)}, query.RaidTargets(world))
 	})

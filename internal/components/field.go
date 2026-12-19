@@ -73,7 +73,10 @@ type Cube struct {
 }
 
 // CubeCore はキューブの核に付くマーカー。使うと隣に新しいキューブが組み上がる
-type CubeCore struct{}
+type CubeCore struct {
+	// Cube は組み上がるキューブの raw の行 id
+	Cube string
+}
 
 // Deployed はキューブが停めてあることを示す。無いキューブは、プレイヤーが操縦盤に立って運転している
 type Deployed struct{}

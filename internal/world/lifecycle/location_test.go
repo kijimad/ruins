@@ -324,7 +324,7 @@ func TestClearLocation_装備とモジュールを外すと移動先に依らず
 	t.Run("モジュールを地面へ移す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
+		cube, err := SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
 		require.NoError(t, err)
 		item, err := spawnItemBase(world, "cube_fuel_module")
 		require.NoError(t, err)

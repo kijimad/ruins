@@ -19,6 +19,7 @@ districts?:        _
 roads?:            _
 tiles?:            _
 props?:            _
+cubes?:            _
 remains?:          _
 decors?:           _
 conditions?:       _
@@ -74,6 +75,7 @@ _districtIDs:     {for x in districts {(x.id): true}}
 _roadIDs:         {for x in roads {(x.id): true}}
 _tileIDs:         {for x in tiles {(x.id): true}}
 _propIDs:         {for x in props {(x.id): true}}
+_cubeIDs:         {for x in cubes {(x.id): true}}
 _remainsIDs:      {for x in remains {(x.id): true}}
 _decorIDs:        {for x in decors {(x.id): true}}
 _conditionIDs:    {for x in conditions {(x.id): true}}

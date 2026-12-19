@@ -20,7 +20,7 @@ func TestSpawnCube_停めたキューブと枠と前の列の右端の操縦盤�
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 7, Y: 8}
 
-	cube, err := lifecycle.SpawnCube(world, center)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
 
 	assert.Equal(t, []bool{true, true, true, true, true}, []bool{
@@ -55,10 +55,10 @@ func TestSpawnCube_停めたキューブと枠と前の列の右端の操縦盤�
 func TestLoadDefaultCubeCargo_容器を置き既定の貨物を入れる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 7, Y: 8})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 7, Y: 8})
 	require.NoError(t, err)
 
-	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+	require.NoError(t, lifecycle.LoadStartingFacilities(world, "cube", cube))
 
 	storage, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 5, Y: 11})
 	require.True(t, ok, "容器は車体の後ろの左")
@@ -71,7 +71,7 @@ func TestLoadDefaultCubeCargo_容器を置き既定の貨物を入れる(t *test
 func TestStartDriving_StopDriving(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 7, Y: 8})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 7, Y: 8})
 	require.NoError(t, err)
 
 	lifecycle.StartDriving(world, cube)
@@ -86,9 +86,9 @@ func TestStartDriving_StopDriving(t *testing.T) {
 func TestShiftCube_車体の設備と容器の中身だけを動かす(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 7, Y: 8})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 7, Y: 8})
 	require.NoError(t, err)
-	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+	require.NoError(t, lifecycle.LoadStartingFacilities(world, "cube", cube))
 	loose, err := lifecycle.SpawnFieldItem(world, "bread", 6, 9, 1)
 	require.NoError(t, err)
 	outside, err := lifecycle.SpawnProp(world, "carpet", 9, 8)
@@ -114,7 +114,7 @@ func TestShiftCube_車体の設備と容器の中身だけを動かす(t *testin
 func TestShiftCube_床に落とした設備のアイテムは車体の設備にしない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 7, Y: 8})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 7, Y: 8})
 	require.NoError(t, err)
 	weight := query.CubeWeight(world, cube)
 	dropped, err := lifecycle.SpawnFieldItem(world, "deployable_storage", 6, 9, 1)
@@ -132,7 +132,7 @@ func TestTurnCube_操縦盤を移すと新しい操縦盤のマスを中心に�
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, at(5, 5), "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, at(10, 10))
+	cube, err := lifecycle.SpawnCube(world, "cube", at(10, 10))
 	require.NoError(t, err)
 	controls, ok := query.CubeControlsOf(world, cube)
 	require.True(t, ok)
@@ -151,7 +151,7 @@ func TestTurnCube_東へ向き直ると枠のマスが操縦盤を中心に回�
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 
 	lifecycle.TurnCube(world, cube, plane.Coord[consts.Tile]{X: 1})

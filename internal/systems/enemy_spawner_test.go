@@ -234,7 +234,7 @@ func TestIsNestSite(t *testing.T) {
 		}, false},
 		{"キューブがあれば置かない", func(t *testing.T, world w.World) {
 			t.Helper()
-			_, err := lifecycle.SpawnCube(world, at(15, 15))
+			_, err := lifecycle.SpawnCube(world, "cube", at(15, 15))
 			require.NoError(t, err)
 		}, false},
 		{"床のアイテムがあれば置かない", func(t *testing.T, world w.World) {

@@ -19,7 +19,7 @@ func TestCubeViewUpdate_設備のマスに印を付け枠の絵を床にする(t
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 3, Y: 3}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, center)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
 	lifecycle.TurnCube(world, cube, plane.Coord[consts.Tile]{X: 1})
 
@@ -36,7 +36,7 @@ func TestCubeViewUpdate_置いた枠の上に落とした枠があっても床�
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
-	cube, err := lifecycle.SpawnCube(world, center)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
 	at := plane.Coord[consts.Tile]{X: 8, Y: 12}
 	dropped, err := lifecycle.SpawnFieldItem(world, "cube_frame", at.X, at.Y, 1)
@@ -54,9 +54,9 @@ func TestCubeView_車体と一緒に回すのは設備とその上の印だけ(t
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
-	cube, err := lifecycle.SpawnCube(world, center)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
-	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+	require.NoError(t, lifecycle.LoadStartingFacilities(world, "cube", cube))
 	storageAt := plane.Coord[consts.Tile]{X: 8, Y: 13}
 	storage, ok := query.FacilityAt(world, storageAt)
 	require.True(t, ok)

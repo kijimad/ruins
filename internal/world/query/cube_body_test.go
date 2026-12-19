@@ -18,7 +18,7 @@ import (
 // spawnTestCube はプレイヤーを離れた所に置き、操縦盤を seat に置いたキューブを作る
 func spawnTestCube(t *testing.T, world w.World, seat plane.Coord[consts.Tile]) ecs.Entity {
 	t.Helper()
-	cube, err := lifecycle.SpawnCube(world, seat)
+	cube, err := lifecycle.SpawnCube(world, "cube", seat)
 	require.NoError(t, err)
 	return cube
 }

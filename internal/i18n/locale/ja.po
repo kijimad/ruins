@@ -6464,6 +6464,9 @@ msgstr "枠を外す"
 msgid "Remove facility"
 msgstr "設備を外す"
 
+msgid "Move facility"
+msgstr "設備を移す"
+
 msgid "You have no frames."
 msgstr "枠を持っていない。"
 

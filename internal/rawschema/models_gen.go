@@ -516,11 +516,32 @@ type CrashSite struct {
 	Weight int32 `json:"weight"`
 }
 
+// Cube 運転する設備の車。車体は枠をつないだ形で、名前と説明のほかは載せた設備から導く
+type Cube struct {
+	// Controls 車体に1つ載る操縦盤の設備。cubeControls を持つ装着アイテムを指す
+	Controls EntityID `json:"controls"`
+
+	Description EntityDescription `json:"description"`
+
+	// Frame 車体の最初の形を組む枠。frame を持つ装着アイテムを指す
+	Frame EntityID `json:"frame"`
+
+	Id EntityID `json:"id"`
+
+	Name EntityName `json:"name"`
+
+	// StartingFacilities ゲームを始めるときに車体へ載せておく設備
+	StartingFacilities []CubeStartingFacility `json:"startingFacilities"`
+}
+
 // CubeControls 操縦盤の印。値を持たない
 type CubeControls = map[string]interface{}
 
 // CubeCore キューブの核。使うと隣に新しいキューブが組み上がる
-type CubeCore = map[string]interface{}
+type CubeCore struct {
+	// Cube 組み上がるキューブの cubes の id
+	Cube EntityID `json:"cube"`
+}
 
 // CubeFrame 車体の枠の印。値を持たない
 type CubeFrame = map[string]interface{}
@@ -528,6 +549,19 @@ type CubeFrame = map[string]interface{}
 // CubeModule キューブモジュール設定。装着すると燃料タンクの容量を広げる
 type CubeModule struct {
 	FuelCapacityBonus FuelCapacityBonus `json:"fuelCapacityBonus"`
+}
+
+// CubeStartingFacility ゲームを始めるときに車体へ載せておく設備1つ
+type CubeStartingFacility struct {
+	// Contents 設備の容器へ入れておく物
+	Contents []EntityID `json:"contents"`
+
+	Id EntityID `json:"id"`
+
+	// X 操縦盤からの相対位置
+	X int `json:"x"`
+
+	Y int `json:"y"`
 }
 
 // DamageBonus ダメージ補正値
@@ -1846,6 +1880,9 @@ type Member struct {
 
 	SpriteSheetName SpriteSheetName `json:"spriteSheetName"`
 
+	// StartingCube ゲームを始めるときに近くへ停めるキューブの cubes の id。省くとキューブを置かない
+	StartingCube *EntityID `json:"startingCube,omitempty"`
+
 	// StartingEquips 生成時に装備して持たせるアイテム。startingItems より先に持たせる
 	StartingEquips *[]ProfessionEquip `json:"startingEquips,omitempty"`
 
@@ -2438,6 +2475,8 @@ type Raws struct {
 	CorridorSteps *[]CorridorStep `json:"corridorSteps,omitempty"`
 
 	CrashSites *[]CrashSite `json:"crashSites,omitempty"`
+
+	Cubes *[]Cube `json:"cubes,omitempty"`
 
 	Decors *[]Decor `json:"decors,omitempty"`
 

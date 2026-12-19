@@ -124,12 +124,12 @@ func (cubeCoreEffect) check(_ *ConsumeBehavior, actor, _ ecs.Entity, world w.Wor
 	return nil
 }
 
-func (cubeCoreEffect) apply(_ *ConsumeBehavior, _ *gc.Activity, actor, _ ecs.Entity, world w.World) error {
+func (cubeCoreEffect) apply(_ *ConsumeBehavior, _ *gc.Activity, actor, item ecs.Entity, world w.World) error {
 	center, ok := cubeAssemblySpace(world, actor)
 	if !ok {
 		return errors.New("no space to assemble the cube")
 	}
-	if _, err := lifecycle.SpawnCube(world, center); err != nil {
+	if _, err := lifecycle.SpawnCube(world, world.Components.CubeCore.Get(item).Cube, center); err != nil {
 		return err
 	}
 	gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "A new cube has been assembled.")).Log()

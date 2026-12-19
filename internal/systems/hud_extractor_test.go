@@ -588,7 +588,7 @@ func TestExtractCubeStatus_燃料ゲージは燃料ポイントの割合(t *test
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
+			cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
 			require.NoError(t, err)
 			world.Components.EnergyStore.Get(cube).Amount = gc.EnergyAmount(tt.current)
 
