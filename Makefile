@@ -4,7 +4,7 @@
 BWRAP_CMD := $(shell bwrap --dev-bind / / --tmpfs /dev/input -- true 2>/dev/null && echo "bwrap --dev-bind / / --tmpfs /dev/input --")
 
 # test/bench/report/lint(deadcode) の対象Goパッケージ。
-# - /rawschema/gen: Go の型を生成するだけのコマンド。カバレッジ母数やdeadcodeの偽陽性ノイズを避けるため除外
+# - /rawschema/gen: Go の型を生成するだけのコマンド。カバレッジ母数やdeadcodeの偽陽性ノイズを避けるため除外。internal/cmd/grilltargets.go の grillExcludedDir と揃える
 GO_TEST_PKGS = $$(go list ./... | grep -v -e '/rawschema/gen$$')
 
 # ゴールデンの基準画像は CI の GPU 無し Mesa llvmpipe で撮る。GPU 機はハードウェア描画だと
