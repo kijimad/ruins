@@ -51,6 +51,7 @@ func BenchmarkDungeonFrame(b *testing.B) {
 			require.NoError(b, sm.Update(world))
 		}
 		screen := ebiten.NewImage(consts.GameWidth, consts.GameHeight)
+		pix := make([]byte, 4*consts.GameWidth*consts.GameHeight)
 
 		countQuery := ecs.NewFilter1[gc.GridElement](world.ECS).Query()
 		gridEnts := float64(countQuery.Count())
@@ -64,7 +65,7 @@ func BenchmarkDungeonFrame(b *testing.B) {
 		})
 		b.Run(bld.name+"/Draw", func(b *testing.B) {
 			for range b.N {
-				require.NoError(b, sm.Draw(world, screen))
+				drawFrame(b, &sm, world, screen, pix)
 			}
 			b.ReportMetric(gridEnts, "gridEnts")
 		})
@@ -119,9 +120,10 @@ func BenchmarkOverworldFrame(b *testing.B) {
 		require.NoError(b, sm.Update(world))
 	}
 	screen := ebiten.NewImage(consts.GameWidth, consts.GameHeight)
+	pix := make([]byte, 4*consts.GameWidth*consts.GameHeight)
 	b.ResetTimer()
 	for range b.N {
-		require.NoError(b, sm.Draw(world, screen))
+		drawFrame(b, &sm, world, screen, pix)
 	}
 }
 
@@ -192,6 +194,7 @@ func BenchmarkRemains(b *testing.B) {
 			require.NoError(b, err)
 		}
 		screen := ebiten.NewImage(consts.GameWidth, consts.GameHeight)
+		pix := make([]byte, 4*consts.GameWidth*consts.GameHeight)
 
 		b.Run(fmt.Sprintf("%d/Turn", n), func(b *testing.B) {
 			for range b.N {
@@ -206,10 +209,18 @@ func BenchmarkRemains(b *testing.B) {
 		})
 		b.Run(fmt.Sprintf("%d/Draw", n), func(b *testing.B) {
 			for range b.N {
-				require.NoError(b, sm.Draw(world, screen))
+				drawFrame(b, &sm, world, screen, pix)
 			}
 		})
 	}
+}
+
+// drawFrame は1フレームを描き、塗り終えるまで待つ。sm.Draw は命令を積むだけで返る。読み出しで命令を流し切らせないと、
+// 塗りが描く速さに追いつかず、命令と頂点の写しが Go のヒープに溜まり続ける。pix は読み出しの受け皿で、値は使わない
+func drawFrame(b *testing.B, sm *es.StateMachine[w.World], world w.World, screen *ebiten.Image, pix []byte) {
+	b.Helper()
+	require.NoError(b, sm.Draw(world, screen))
+	screen.ReadPixels(pix)
 }
 
 // refillLights は残量を持つ灯りを満たす。手持ちや床の灯りが燃え尽きて暗い階を測らないよう反復ごとに戻す
