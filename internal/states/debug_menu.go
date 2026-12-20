@@ -415,13 +415,19 @@ func debugToggleInvincible(world w.World) error {
 }
 
 // debugReloadRaws は load で raw を読み直して raw と定義の束を入れ替え、地上にいれば帯を raw の生成の調整値で作り直す関数を返す。
-// 読めないか検査で落ちたら何も変えず、理由はログに出す。持ち物など既にある実体は古い raw の値のまま残る
+// 読めないか、定義の束を作れないか、生成の調整値が使えない値なら何も変えず、理由はログに出す。持ち物など既にある実体は古い raw の値のまま残る
 func debugReloadRaws(load func() (rawschema.Raws, error)) func(w.World) error {
 	return func(world w.World) error {
 		rw, err := load()
 		var defs raw.Defs
 		if err == nil {
 			defs, err = raw.NewDefs(rw)
+		}
+		var params gc.GenParams
+		if err == nil {
+			// 作り直しでも検査するが、そこで落ちると raw を入れ替えたあとでゲームが止まるので、入れ替える前に確かめる
+			params = overworld.DefaultGenParams(rw)
+			err = overworld.ValidateGenParams(params)
 		}
 		if err != nil {
 			// 理由の文は TOML の断片を含みマークアップとして読めないことがあるので、ゲームのログには出さない
@@ -435,6 +441,6 @@ func debugReloadRaws(load func() (rawschema.Raws, error)) func(w.World) error {
 		if !query.IsOnOverworld(world) {
 			return nil
 		}
-		return lifecycle.RequestStateChange(world, gc.DebugRegenerateBandEvent(overworld.DefaultGenParams(rw)))
+		return lifecycle.RequestStateChange(world, gc.DebugRegenerateBandEvent(params))
 	}
 }

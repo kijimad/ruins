@@ -161,7 +161,7 @@ func walkableSpawnNear(world w.World, center plane.Coord[consts.Tile]) plane.Coo
 // restoreFromSave はセーブ済みの SeamlessBand から Band ドライバと ChunkGen を再構築する。
 // 帯タイル・Level・プレイヤーは serde で復元済みなので再生成はしない。帯の生成の調整値が使えない値ならエラーを返す
 func (dr *Driver) restoreFromSave(world w.World, sb *gc.SeamlessBand) error {
-	if err := validateGenParams(sb.GenParams); err != nil {
+	if err := ValidateGenParams(sb.GenParams); err != nil {
 		return err
 	}
 	// Rows がゼロ値なら1へ正規化して1行の帯として復元する

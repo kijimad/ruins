@@ -654,7 +654,7 @@ func TestValidateGenParams_生成が壊れる値と定まらない値を止め�
 			t.Parallel()
 			p := DefaultGenParams(testutil.InitTestWorld(t).Resources.RawMaster)
 			tt.modify(&p)
-			assert.ErrorIs(t, validateGenParams(p), tt.want)
+			assert.ErrorIs(t, ValidateGenParams(p), tt.want)
 		})
 	}
 }

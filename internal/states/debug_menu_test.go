@@ -73,16 +73,38 @@ func TestDebugReloadRaws_読み直したrawに入れ替え帯をその生成の�
 	assert.Equal(t, []string{"Reloaded raw.toml."}, query.GetGameLog(world).GetRecent(1))
 }
 
-func TestDebugReloadRaws_読めなければrawを変えずログに出す(t *testing.T) {
+func TestDebugReloadRaws_読めないか生成の調整値が使えなければrawを変えず作り直しも求めない(t *testing.T) {
 	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	before := world.Resources.RawMaster
+	tests := []struct {
+		name string
+		load func(rawschema.Raws) (rawschema.Raws, error)
+	}{
+		{"読めない", func(rawschema.Raws) (rawschema.Raws, error) { return rawschema.Raws{}, errors.New("broken") }},
+		{"生成の調整値の表が無い", func(rw rawschema.Raws) (rawschema.Raws, error) {
+			rw.OverworldGen = nil
+			return rw, nil
+		}},
+		{"生成の調整値が使えない", func(rw rawschema.Raws) (rawschema.Raws, error) {
+			gen := *rw.OverworldGen
+			gen.WideArea.BigPhaseMod = 0
+			rw.OverworldGen = &gen
+			return rw, nil
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 1, 3), &overworld.NewGameParams{RunSeed: 5}).Start(world))
+			before := world.Resources.RawMaster
 
-	require.NoError(t, debugReloadRaws(func() (rawschema.Raws, error) { return rawschema.Raws{}, errors.New("broken") })(world))
+			require.NoError(t, debugReloadRaws(func() (rawschema.Raws, error) { return tt.load(before) })(world))
 
-	assert.Equal(t, before, world.Resources.RawMaster)
-	assert.Nil(t, lifecycle.ConsumeStateChange(world))
-	assert.Equal(t, []string{"Failed to reload raw.toml. See the log for the reason."}, query.GetGameLog(world).GetRecent(1))
+			assert.Equal(t, before, world.Resources.RawMaster)
+			assert.Nil(t, lifecycle.ConsumeStateChange(world))
+			assert.Equal(t, []string{"Failed to reload raw.toml. See the log for the reason."}, query.GetGameLog(world).GetRecent(1))
+		})
+	}
 }
 
 func TestDebugMenuChoices_天候を切り替える(t *testing.T) {

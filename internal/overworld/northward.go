@@ -38,7 +38,7 @@ func RenderNorthward(world w.World, runSeed uint64, north, south consts.Chunk, t
 // GenerateBandAt は開始の行から北へ depth 行進んだ所に拠点を置いたときのエリアを、帯と同じ形のチャンクで world に生成する。
 // 帯の真ん中の行が、開始の行から北へ depth 行目になる。生成の調整値は p を使い、使えない値ならエラーを返す
 func GenerateBandAt(world w.World, runSeed uint64, depth consts.Chunk, p gc.GenParams) error {
-	if err := validateGenParams(p); err != nil {
+	if err := ValidateGenParams(p); err != nil {
 		return err
 	}
 	_, _, _, rows := dungeon.DungeonOverworld.BandShape()

@@ -14,7 +14,7 @@ import (
 // Regenerate は帯の生成の調整値を p に変え、今の帯の全チャンクを同じ RunSeed と北の位置のまま p で作り直す。
 // プレイヤーとキューブと車体の設備だけを残し、ほかの帯の実体と探索履歴は消す。p が使えない値なら何も変えずにエラーを返す
 func (dr *Driver) Regenerate(world w.World, p gc.GenParams) error {
-	if err := validateGenParams(p); err != nil {
+	if err := ValidateGenParams(p); err != nil {
 		return err
 	}
 	sb := query.GetSeamlessBand(world)

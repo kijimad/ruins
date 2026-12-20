@@ -14,7 +14,7 @@ import (
 var errInvalidGenParams = errors.New("invalid overworld generation params")
 
 // DefaultGenParams は raws の地上の生成の調整値を返す。新規開始で帯に写す。
-// raws に表が無ければゼロ値を返し、validateGenParams が使えない値として止める
+// raws に表が無ければゼロ値を返し、ValidateGenParams が使えない値として止める
 func DefaultGenParams(raws rawschema.Raws) gc.GenParams {
 	g := raws.OverworldGen
 	if g == nil {
@@ -31,10 +31,10 @@ func DefaultGenParams(raws rawschema.Raws) gc.GenParams {
 	}
 }
 
-// validateGenParams は p の法、格子の間隔、間隔の倍率が有限の正の数で、量の倍率が有限の0以上の数で、道沿いの半径が負でないかを確かめる。
+// ValidateGenParams は p の法、格子の間隔、間隔の倍率が有限の正の数で、量の倍率が有限の0以上の数で、道沿いの半径が負でないかを確かめる。
 // 法と格子の間隔と間隔の倍率は割る数か枠の高さになるので、0以下や NaN、無限大では生成が壊れる。
 // 量の倍率は0で何も置かない意味になるので0を通す。NaN や無限大は整数に直すと値が定まらない
-func validateGenParams(p gc.GenParams) error {
+func ValidateGenParams(p gc.GenParams) error {
 	wa, fa := p.WideArea, p.Facility
 	finite := func(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 	positive := func(x float64) bool { return finite(x) && x > 0 }
