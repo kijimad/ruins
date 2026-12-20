@@ -612,7 +612,7 @@ func TestDriver_帯の生成の調整値が使えない値ならロードを止�
 	require.ErrorIs(t, s2.Start(world), errInvalidGenParams)
 }
 
-func TestValidateGenParams_割る数と枠の高さに使う値だけを確かめる(t *testing.T) {
+func TestValidateGenParams_生成が壊れる値と定まらない値を止める(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name   string
@@ -629,6 +629,10 @@ func TestValidateGenParams_割る数と枠の高さに使う値だけを確か�
 		{"間隔の倍率の無限大は止める", func(p *gc.GenParams) { p.WideArea.SpacingMultiplier = math.Inf(1) }, errInvalidGenParams},
 		{"道沿いの半径0は通す", func(p *gc.GenParams) { p.WideArea.RoadsideRange = 0 }, nil},
 		{"道沿いの半径が負なら止める", func(p *gc.GenParams) { p.WideArea.RoadsideRange = -1 }, errInvalidGenParams},
+		{"広域の量の倍率が負なら止める", func(p *gc.GenParams) { p.WideArea.LootMultiplier = -1 }, errInvalidGenParams},
+		{"広域の敵の倍率の無限大は止める", func(p *gc.GenParams) { p.WideArea.EnemyMultiplier = math.Inf(1) }, errInvalidGenParams},
+		{"施設の量の倍率の NaN は止める", func(p *gc.GenParams) { p.Facility.LootMultiplier = math.NaN() }, errInvalidGenParams},
+		{"施設の敵の倍率が負なら止める", func(p *gc.GenParams) { p.Facility.EnemyMultiplier = -0.5 }, errInvalidGenParams},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
