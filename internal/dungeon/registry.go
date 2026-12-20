@@ -48,7 +48,7 @@ func newDungeonDefinition(row *rawschema.Dungeon) *DungeonDefinition {
 		pool = append(pool, PlannerWeight{PlannerType: mapplanner.LayoutPlannerType(p.Id), Weight: p.Weight})
 	}
 	def := &DungeonDefinition{
-		name:        row.Id,
+		name:        string(row.Id),
 		displayName: i18n.Msgid(row.Name),
 		enemyTable:  row.EnemyTable,
 		itemTable:   row.ItemTable,
@@ -89,7 +89,7 @@ func GetStageDefinition(raws rawschema.Raws, name string) (StageDefinition, bool
 	}
 	rows := raw.PtrSlice(raws.Dungeons)
 	for i := range rows {
-		if rows[i].Id == name {
+		if string(rows[i].Id) == name {
 			return newDungeonDefinition(&rows[i]), true
 		}
 	}

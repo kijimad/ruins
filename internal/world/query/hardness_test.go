@@ -13,12 +13,12 @@ func TestPropHardness(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	machine := world.ECS.NewEntity()
 	world.Components.Prop.Add(machine, &gc.Prop{})
-	world.Components.RawID.Add(machine, &gc.RawID{ID: "vending_machine"})
+	world.Components.PropSource.Add(machine, &gc.PropSource{ID: "vending_machine"})
 	crate := world.ECS.NewEntity()
 	world.Components.Prop.Add(crate, &gc.Prop{})
-	world.Components.RawID.Add(crate, &gc.RawID{ID: "wooden_crate"})
+	world.Components.PropSource.Add(crate, &gc.PropSource{ID: "wooden_crate"})
 	notProp := world.ECS.NewEntity()
-	world.Components.RawID.Add(notProp, &gc.RawID{ID: "vending_machine"})
+	world.Components.ItemSource.Add(notProp, &gc.ItemSource{ID: "vending_machine"})
 
 	assert.Equal(t, []int{15, 0, 0}, []int{
 		PropHardness(world, machine), PropHardness(world, crate), PropHardness(world, notProp),

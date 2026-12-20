@@ -11,6 +11,7 @@ import (
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/mapspawner"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -69,16 +70,16 @@ func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey, v gc.Dun
 			return zero, noEntity, err
 		}
 	} else {
-		p, ok := mapplanner.PlannerTypeByName(world.Resources.RawMaster, v.Planner)
+		p, ok := mapplanner.PlannerTypeByID(world.Resources.RawMaster, v.Planner)
 		if !ok {
-			return zero, noEntity, fmt.Errorf("unknown planner name: %s", v.Planner)
+			return zero, noEntity, fmt.Errorf("unknown planner id: %s", v.Planner)
 		}
 		builderType = p
 	}
 
 	// テーブル名と危険度をプランナーに渡す。エントリの解決はプランナーが行う
-	builderType.EnemyTableName = def.EnemyTableName()
-	builderType.ItemTableName = def.ItemTableName()
+	builderType.EnemyTableID = def.EnemyTableName()
+	builderType.ItemTableID = def.ItemTableName()
 	builderType.EnemyCount = def.EnemyCount()
 	builderType.ItemCount = def.ItemCount()
 	builderType.Ground = def.Ground()
@@ -152,7 +153,7 @@ func lightDebugStageHearths(world w.World) {
 func newVisit(planner mapplanner.PlannerType, danger consts.Danger) gc.DungeonVisit {
 	v := gc.DungeonVisit{Danger: danger}
 	if planner.PlannerFunc != nil && planner.Name != mapplanner.PlannerTypeRandom.Name {
-		v.Planner = planner.Name
+		v.Planner = rawschema.LayoutId(planner.Name)
 	}
 	return v
 }

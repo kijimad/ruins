@@ -45,7 +45,7 @@ func TestEnemySpawnerSystem_現れる夜明けに的の北の荒れ地のチャ�
 	}
 
 	crates := 0
-	pq := ecs.NewFilter3[gc.Prop, gc.RawID, gc.GridElement](world.ECS).Query()
+	pq := ecs.NewFilter3[gc.Prop, gc.PropSource, gc.GridElement](world.ECS).Query()
 	for pq.Next() {
 		_, id, g := pq.Get()
 		if id.ID == "ammo_crate" && plane.Chebyshev(at, g.Coord) <= 10 {
@@ -288,7 +288,7 @@ func TestEnemySpawnerSystem_巣の建物を置ける区画が無ければ開け�
 	spawners := spawnerEntities(world)
 	require.Len(t, spawners, 1)
 	crates := 0
-	q := ecs.NewFilter1[gc.RawID](world.ECS).Query()
+	q := ecs.NewFilter1[gc.PropSource](world.ECS).Query()
 	for q.Next() {
 		if q.Get().ID == "ammo_crate" {
 			crates++

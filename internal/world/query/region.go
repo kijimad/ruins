@@ -98,7 +98,7 @@ func (p RegionPlan) At(danger consts.Danger) *rawschema.Region {
 }
 
 // FirstDangerWith は区域 district を出すリージョンを引いた段のうち、一番南の段の下端の危険度を返す
-func (p RegionPlan) FirstDangerWith(district string) (consts.Danger, bool) {
+func (p RegionPlan) FirstDangerWith(district rawschema.DistrictId) (consts.Danger, bool) {
 	for _, pk := range p.stages {
 		if slices.Contains(pk.region.Districts, district) {
 			return pk.stage.MinDanger, true

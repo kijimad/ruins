@@ -55,7 +55,7 @@ func TestChunkPlace_市街地の建物チャンクは施設種別の文字を返
 	require.True(t, ok, "前提: 市街地チャンク")
 	kind := urbanFacilityAt(raws, cat, r, c, 0, DefaultGenParams().WideArea)
 
-	g, ok := glyphByID(raws, kind)
+	g, ok := glyphByID(raws, rawschema.MapGlyphId(kind))
 	require.True(t, ok, "施設 %q の記号が mapGlyphs にある", kind)
 	assert.Equal(t, g.Label, chunkPlace(raws, cat, seed, c, rows, 0, DefaultGenParams().WideArea), "建物チャンクは施設種別の文字を返す")
 }

@@ -39,7 +39,7 @@ func TestSelectFromItemGroup_グループは1エントリを個数ぶん返す(t
 
 	draws, err := SelectFromItemGroup(raws, "g", rng)
 	require.NoError(t, err)
-	assert.Equal(t, []DrawnItem{{Name: "sword", Count: 1}}, draws, "単一エントリのグループはそのアイテムを1個返す")
+	assert.Equal(t, []DrawnItem{{ID: "sword", Count: 1}}, draws, "単一エントリのグループはそのアイテムを1個返す")
 }
 
 func TestSelectFromItemGroup_個数を1エントリにまとめる(t *testing.T) {
@@ -55,7 +55,7 @@ func TestSelectFromItemGroup_個数を1エントリにまとめる(t *testing.T)
 
 	draws, err := SelectFromItemGroup(raws, "g", rng)
 	require.NoError(t, err)
-	assert.Equal(t, []DrawnItem{{Name: "potion", Count: 3}}, draws, "stackable は個数を1エントリにまとめる")
+	assert.Equal(t, []DrawnItem{{ID: "potion", Count: 3}}, draws, "stackable は個数を1エントリにまとめる")
 }
 
 func TestSelectFromItemGroup_コレクションは確率で独立判定する(t *testing.T) {
@@ -73,7 +73,7 @@ func TestSelectFromItemGroup_コレクションは確率で独立判定する(t 
 
 	draws, err := SelectFromItemGroup(raws, "c", rng)
 	require.NoError(t, err)
-	assert.Equal(t, []DrawnItem{{Name: "sword", Count: 1}}, draws, "確率100だけが当選する")
+	assert.Equal(t, []DrawnItem{{ID: "sword", Count: 1}}, draws, "確率100だけが当選する")
 }
 
 func TestSelectFromItemGroup_未存在グループはエラー(t *testing.T) {

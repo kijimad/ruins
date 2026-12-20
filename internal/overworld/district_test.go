@@ -100,7 +100,7 @@ func TestDistrictAt_先の種類の区域と重なるか接する後の種類の
 
 	// 研究所の敷地は帯の全幅で縦の範囲が広く、町と必ず重なる
 	raws := rawschema.Raws{Districts: &[]rawschema.District{
-		{Id: "lab_campus", Spacing: 9, Separation: 1, Pattern: rawschema.DistrictPatternRows, Layers: rowsLayers, Fence: new(rawschema.EntityID("fence")), Sizes: []rawschema.DistrictSize{{W: 7, H: 8, Weight: 1}}},
+		{Id: "lab_campus", Spacing: 9, Separation: 1, Pattern: rawschema.DistrictPatternRows, Layers: rowsLayers, Fence: new(rawschema.PropId("fence")), Sizes: []rawschema.DistrictSize{{W: 7, H: 8, Weight: 1}}},
 		{Id: "town", Spacing: 3, Separation: 1, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers, Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}}},
 	}}
 	const cols consts.Chunk = 7
@@ -114,7 +114,7 @@ func TestDistrictAt_先の種類の区域と重なるか接する後の種類の
 				r, ok := districtAt(raws, seed, c, cols, farSpawnRow, DefaultGenParams().WideArea)
 				if campus.contains(c) {
 					require.True(t, ok)
-					assert.Equal(t, "lab_campus", r.kind.Id, "seed=%d %v", seed, c)
+					assert.Equal(t, rawschema.DistrictId("lab_campus"), r.kind.Id, "seed=%d %v", seed, c)
 					continue
 				}
 				town := ds[1].slotIn(seed, plane.FloorDiv(y, 3), cols)
@@ -130,13 +130,13 @@ func TestDistrictSite_appears(t *testing.T) {
 	// 起点の行0から北へ6チャンクの行 -6 が北の端なら危険度は3で、北のリージョンに属す。行 -3 は危険度2で南のリージョンに属す。
 	// 起点より南の行は深さが0に丸められ、危険度は1
 	raws := rawschema.Raws{Regions: &[]rawschema.Region{
-		{Id: "south", MinDanger: 1, MaxDanger: new(2), Weight: 1, Districts: []rawschema.EntityID{"town"}},
-		{Id: "north", MinDanger: 3, Weight: 1, Districts: []rawschema.EntityID{"lab"}},
+		{Id: "south", MinDanger: 1, MaxDanger: new(2), Weight: 1, Districts: []rawschema.DistrictId{"town"}},
+		{Id: "north", MinDanger: 3, Weight: 1, Districts: []rawschema.DistrictId{"lab"}},
 	}}
 	plan := query.RegionsOf(raws, 1)
 	tests := []struct {
 		name  string
-		kind  rawschema.EntityID
+		kind  rawschema.DistrictId
 		north consts.Chunk
 		plan  query.RegionPlan
 		want  bool
@@ -171,8 +171,8 @@ func TestDistrictAt_北の端の行が属するリージョンが出さない区
 			Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}},
 		}},
 		Regions: &[]rawschema.Region{
-			{Id: "south", MinDanger: 1, MaxDanger: new(3), Weight: 1, Districts: []rawschema.EntityID{"farm"}},
-			{Id: "north", MinDanger: 4, Weight: 1, Districts: []rawschema.EntityID{"town"}},
+			{Id: "south", MinDanger: 1, MaxDanger: new(3), Weight: 1, Districts: []rawschema.DistrictId{"farm"}},
+			{Id: "north", MinDanger: 4, Weight: 1, Districts: []rawschema.DistrictId{"town"}},
 		},
 	}
 	const cols consts.Chunk = 7
@@ -197,12 +197,12 @@ func TestDistrictAt_リージョンが出さない先の種類の区域は後の
 	// 研究所の敷地は帯の全幅で縦の範囲が広く、町と必ず重なる。起点より南の行は危険度1で南のリージョンに属し、研究所の敷地は出ない
 	raws := rawschema.Raws{
 		Districts: &[]rawschema.District{
-			{Id: "lab_campus", Spacing: 9, Separation: 1, Pattern: rawschema.DistrictPatternRows, Layers: rowsLayers, Fence: new(rawschema.EntityID("fence")), Sizes: []rawschema.DistrictSize{{W: 7, H: 8, Weight: 1}}},
+			{Id: "lab_campus", Spacing: 9, Separation: 1, Pattern: rawschema.DistrictPatternRows, Layers: rowsLayers, Fence: new(rawschema.PropId("fence")), Sizes: []rawschema.DistrictSize{{W: 7, H: 8, Weight: 1}}},
 			{Id: "town", Spacing: 3, Separation: 1, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers, Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}}},
 		},
 		Regions: &[]rawschema.Region{
-			{Id: "south", MinDanger: 1, MaxDanger: new(1), Weight: 1, Districts: []rawschema.EntityID{"town"}},
-			{Id: "north", MinDanger: 2, Weight: 1, Districts: []rawschema.EntityID{"lab_campus", "town"}},
+			{Id: "south", MinDanger: 1, MaxDanger: new(1), Weight: 1, Districts: []rawschema.DistrictId{"town"}},
+			{Id: "north", MinDanger: 2, Weight: 1, Districts: []rawschema.DistrictId{"lab_campus", "town"}},
 		},
 	}
 	const cols consts.Chunk = 7
@@ -215,7 +215,7 @@ func TestDistrictAt_リージョンが出さない先の種類の区域は後の
 				r, ok := districtAt(raws, seed, c, cols, farSpawnRow, DefaultGenParams().WideArea)
 				require.Equal(t, town.slotIn(seed, plane.FloorDiv(y, 3), cols).contains(c), ok, "seed=%d %v", seed, c)
 				if ok {
-					assert.Equal(t, "town", r.kind.Id)
+					assert.Equal(t, rawschema.DistrictId("town"), r.kind.Id)
 				}
 			}
 		}
@@ -288,7 +288,7 @@ func TestDistricts_リージョンが出す区域は種の大半でそのリー�
 				if !slices.Contains(reg.Districts, d.row.Id) {
 					continue
 				}
-				key := reg.Id + "/" + d.row.Id
+				key := string(reg.Id) + "/" + string(d.row.Id)
 				tries[key]++
 				spacing := consts.Chunk(d.row.Spacing)
 				// 起点の行0より北は負の行で、深さ k の行は -k
@@ -314,7 +314,7 @@ func TestDistricts_発射場はどの種でもちょうど1つ果ての始まり
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	_, _, cols, _ := dungeon.DungeonOverworld.BandShape()
 	ds := districtsFrom(raws, DefaultGenParams().WideArea)
-	require.Equal(t, "launch_site", ds[0].row.Id, "一度だけ出る区域は区域の行の先頭にある")
+	require.Equal(t, rawschema.DistrictId("launch_site"), ds[0].row.Id, "一度だけ出る区域は区域の行の先頭にある")
 	d := ds[0]
 	spacing := consts.Chunk(d.row.Spacing)
 	for seed := range uint64(100) {

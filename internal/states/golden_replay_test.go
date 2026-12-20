@@ -105,7 +105,7 @@ func (s remainsOverworldState) OnStart(world w.World) error {
 		return err
 	}
 	pc := world.Components.GridElement.Get(player).Coord
-	for dx, id := range map[consts.Tile]string{-5: "wood_splinters", 5: "metal_fragments", 6: "stone_rubble"} {
+	for dx, id := range map[consts.Tile]rawschema.RemainsId{-5: "wood_splinters", 5: "metal_fragments", 6: "stone_rubble"} {
 		if _, err := lifecycle.SpawnRemains(world, id, plane.Coord[consts.Tile]{X: pc.X + dx, Y: pc.Y}); err != nil {
 			return err
 		}

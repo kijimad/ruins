@@ -3,13 +3,14 @@ package mapplanner
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
 // ConvertIsolatedWalls は通れるマスに隣接しない高さのあるタイルを指定したタイルに変換するプランナー
 // オートタイル計算前に実行することで、正しい接続パターンで壁タイルを生成する
 type ConvertIsolatedWalls struct {
 	// ReplacementTile は孤立した高さのあるタイルを置き換えるタイル名
-	ReplacementTile string
+	ReplacementTile rawschema.TileId
 }
 
 // PlanMeta は通れるマスに隣接しない高さのあるタイルを指定したタイルに変換する

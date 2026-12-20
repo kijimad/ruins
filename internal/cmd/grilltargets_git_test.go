@@ -51,15 +51,14 @@ func TestChangedTestFiles(t *testing.T) {
 	}{
 		{
 			// a は変更、b は追加、c は削除してディレクトリに .go でない物だけが残る、
-			// d は削除して keep.go が残る、x は除外ディレクトリの配下で変更
+			// d は削除して keep.go が残る
 			name: "分岐点からHEADまでに変えたテストファイルを中身付きで返す",
 			outputs: map[string]string{
 				`merge-base main HEAD`: "fork\n",
 				`diff -z --no-renames --name-status fork HEAD -- *_test.go`: "M\x00internal/p/a_test.go\x00" +
 					"A\x00internal/p/b_test.go\x00" +
 					"D\x00internal/q/c_test.go\x00" +
-					"D\x00internal/r/d_test.go\x00" +
-					"M\x00internal/rawschema/gen/x_test.go\x00",
+					"D\x00internal/r/d_test.go\x00",
 				`show fork:internal/p/a_test.go`:             `a base`,
 				`show HEAD:internal/p/a_test.go`:             `a head`,
 				`show HEAD:internal/p/b_test.go`:             `b head`,

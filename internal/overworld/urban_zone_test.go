@@ -65,8 +65,8 @@ func TestRollFacilityInZone_規模gateで専門施設はspan3以上でだけ出�
 	small := map[string]bool{}
 	big := map[string]bool{}
 	for s := range uint64(300) {
-		small[rollFacilityInZone(rand.New(rand.NewPCG(s, 0)), cat, "downtown", 2, 1, "")] = true
-		big[rollFacilityInZone(rand.New(rand.NewPCG(s, 0)), cat, "downtown", 3, 1, "")] = true
+		small[string(rollFacilityInZone(rand.New(rand.NewPCG(s, 0)), cat, "downtown", 2, 1, ""))] = true
+		big[string(rollFacilityInZone(rand.New(rand.NewPCG(s, 0)), cat, "downtown", 3, 1, ""))] = true
 	}
 	for _, f := range []string{"antique", "clinic"} {
 		assert.Falsef(t, small[f], "span=2 の都心に minSpan=3 の %s は出ない", f)
@@ -82,7 +82,7 @@ func TestRollFacilityInZone_住宅地と産業区は一番小さい町でも珍�
 	seen := func(z rawschema.ZoneId) []string {
 		got := map[string]bool{}
 		for s := range uint64(300) {
-			got[rollFacilityInZone(rand.New(rand.NewPCG(s, 0)), cat, z, 2, 1, "")] = true
+			got[string(rollFacilityInZone(rand.New(rand.NewPCG(s, 0)), cat, z, 2, 1, ""))] = true
 		}
 		return slices.Sorted(maps.Keys(got))
 	}
@@ -100,7 +100,7 @@ func TestRollFacilityInZone_深さの下限に届く危険度でだけ出る(t *
 	seen := func(danger consts.Danger) []string {
 		got := map[string]bool{}
 		for s := range uint64(100) {
-			got[rollFacilityInZone(rand.New(rand.NewPCG(s, 0)), cat, "downtown", 1, danger, "")] = true
+			got[string(rollFacilityInZone(rand.New(rand.NewPCG(s, 0)), cat, "downtown", 1, danger, ""))] = true
 		}
 		return slices.Sorted(maps.Keys(got))
 	}
@@ -124,7 +124,7 @@ func TestLotsOf_施設の深さは起点の行から測った区域の北の端�
 	facilities := func(spawnRow consts.Chunk) []string {
 		got := map[string]bool{}
 		for _, l := range lotsOf(raws, cat, r, spawnRow, DefaultGenParams().WideArea) {
-			got[l.facility] = true
+			got[string(l.facility)] = true
 		}
 		return slices.Sorted(maps.Keys(got))
 	}
@@ -140,7 +140,7 @@ func TestRollFacilityInZone_実データの通信施設は危険度6から都心
 	seen := func(danger consts.Danger) []string {
 		got := map[string]bool{}
 		for s := range uint64(300) {
-			got[rollFacilityInZone(rand.New(rand.NewPCG(s, 0)), cat, "downtown", 3, danger, "")] = true
+			got[string(rollFacilityInZone(rand.New(rand.NewPCG(s, 0)), cat, "downtown", 3, danger, ""))] = true
 		}
 		return slices.Sorted(maps.Keys(got))
 	}
@@ -181,8 +181,8 @@ func TestUrbanZoning_隣接同種率が独立期待を上回る(t *testing.T) {
 				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				if r, ok := districtAt(raws, s, c, rows, farSpawnRow, DefaultGenParams().WideArea); ok {
 					k := urbanFacilityAt(raws, cat, r, c, 0, DefaultGenParams().WideArea)
-					grid[c] = k
-					kindCount[k]++
+					grid[c] = string(k)
+					kindCount[string(k)]++
 					total++
 				}
 			}
@@ -339,7 +339,7 @@ func TestStreetTerrain_主要道路は歩道と中央線と車道に塗り分け
 	t.Parallel()
 
 	s := streetTiles{street: "asphalt", verge: "grass_green", sidewalk: "sidewalk", sidewalkW: 2,
-		centerLine: [numDirections]string{"line_n", "line_e", "line_s", "line_w"}}
+		centerLine: [numDirections]rawschema.TileId{"line_n", "line_e", "line_s", "line_w"}}
 	glyph := map[string]string{"asphalt": ".", "grass_green": ",", "sidewalk": "s", "line_n": "N", "line_e": "E", "line_s": "S", "line_w": "W"}
 	out := make([]string, 0, 12)
 	for y := range consts.Tile(12) {
@@ -349,7 +349,7 @@ func TestStreetTerrain_主要道路は歩道と中央線と車道に塗り分け
 				row += " "
 				continue
 			}
-			row += glyph[streetTerrain(x, y, s, allStreetBands)]
+			row += glyph[string(streetTerrain(x, y, s, allStreetBands))]
 		}
 		out = append(out, row)
 	}
@@ -372,13 +372,13 @@ func TestStreetTerrain_主要道路は歩道と中央線と車道に塗り分け
 func TestStreetTilesOf_植え込みを省くと植え込みを置かない(t *testing.T) {
 	t.Parallel()
 
-	assert.Equal(t, streetTiles{street: "road"}, streetTilesOf(&rawschema.District{Street: new(rawschema.EntityID("road"))}))
-	assert.Equal(t, streetTiles{street: "road", verge: "grass_green"}, streetTilesOf(&rawschema.District{Street: new(rawschema.EntityID("road")), Verge: new(rawschema.EntityID("grass_green"))}))
+	assert.Equal(t, streetTiles{street: "road"}, streetTilesOf(&rawschema.District{Street: new(rawschema.TileId("road"))}))
+	assert.Equal(t, streetTiles{street: "road", verge: "grass_green"}, streetTilesOf(&rawschema.District{Street: new(rawschema.TileId("road")), Verge: new(rawschema.TileId("grass_green"))}))
 	assert.Equal(t, streetTiles{}, streetTilesOf(&rawschema.District{}), "街路を省くと街路を引かない")
-	assert.Equal(t, streetTiles{street: "asphalt", sidewalk: "sidewalk", sidewalkW: 2, centerLine: [numDirections]string{"n", "e", "s", "w"}},
-		streetTilesOf(&rawschema.District{Street: new(rawschema.EntityID("asphalt")), Sidewalk: &rawschema.Sidewalk{Tile: "sidewalk", Width: 2},
+	assert.Equal(t, streetTiles{street: "asphalt", sidewalk: "sidewalk", sidewalkW: 2, centerLine: [numDirections]rawschema.TileId{"n", "e", "s", "w"}},
+		streetTilesOf(&rawschema.District{Street: new(rawschema.TileId("asphalt")), Sidewalk: &rawschema.Sidewalk{Tile: "sidewalk", Width: 2},
 			CenterLine: &rawschema.StreetCenterLine{North: "n", East: "e", South: "s", West: "w"}}))
-	assert.Equal(t, maptemplate.GroundTerrain, streetTerrain(0, 0, streetTiles{}, allStreetBands), "街路を引かない区域は帯も下地を残す")
+	assert.Equal(t, rawschema.TileId(maptemplate.GroundTerrain), streetTerrain(0, 0, streetTiles{}, allStreetBands), "街路を引かない区域は帯も下地を残す")
 }
 
 func TestReplaceTile_単一の絵柄のタイルは添字を付けずオートタイルは仮の添字で置く(t *testing.T) {
@@ -388,7 +388,7 @@ func TestReplaceTile_単一の絵柄のタイルは添字を付けずオート�
 
 	got := map[string]string{}
 	for i, name := range []string{"asphalt", consts.TileNameRoad} {
-		e, err := replaceTile(world, tiles, plane.Coord[consts.Tile]{X: consts.Tile(i), Y: 0}, name)
+		e, err := replaceTile(world, tiles, plane.Coord[consts.Tile]{X: consts.Tile(i), Y: 0}, rawschema.TileId(name))
 		require.NoError(t, err)
 		got[name] = world.Components.SpriteRender.Get(e).SpriteKey
 	}

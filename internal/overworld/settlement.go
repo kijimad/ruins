@@ -44,7 +44,7 @@ func (settlementFeature) place(world w.World, runSeed uint64, c plane.Coord[cons
 
 // settlementLayout は集落のチャンクに置く施設の絵と向き
 type settlementLayout struct {
-	fac    string
+	fac    rawschema.FacilityId
 	seed   uint64
 	cells  [][]maptemplate.MapCell
 	origin plane.Coord[consts.Tile] // 絵の左上のチャンクの中の座標
@@ -199,14 +199,14 @@ func doorOf(raws rawschema.Raws) func(maptemplate.MapCell) bool {
 // propWhere はマスの置物が match に当たるかを返す判定を作る。id の集合は作るときに一度だけ組み、
 // 判定は読むだけなので並行して呼べる。空の id と raw に無い id は当たらない
 func propWhere(raws rawschema.Raws, match func(rawschema.Prop) bool) func(maptemplate.MapCell) bool {
-	ids := map[string]bool{}
+	ids := map[rawschema.PropId]bool{}
 	props := raw.PtrSlice(raws.Props)
 	for i := range props {
 		if match(props[i]) {
 			ids[props[i].Id] = true
 		}
 	}
-	return func(c maptemplate.MapCell) bool { return ids[c.Prop] }
+	return func(c maptemplate.MapCell) bool { return ids[rawschema.PropId(c.Prop)] }
 }
 
 // settlementAt は集落の種類を raw の settlements の行から重みの比で選ぶ。純粋に (runSeed, 座標) の

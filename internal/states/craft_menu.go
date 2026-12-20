@@ -101,8 +101,8 @@ type craftTabData struct {
 }
 
 type craftItemData struct {
-	RecipeID   string // クラフトの同定キー。NewRecipeSpec/CanCraft/Craft はこれで引く
-	RecipeName string // 表示名
+	RecipeID   rawschema.ItemId // クラフトの同定キー。NewRecipeSpec/CanCraft/Craft はこれで引く
+	RecipeName string           // 表示名
 	CanCraft   bool
 }
 
@@ -129,7 +129,7 @@ func (st *CraftMenuState) Menu(props CraftProps) menuloop.MenuConfig {
 	return menuloop.MenuConfig{Key: "craft", TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAuto}
 }
 
-func (st *CraftMenuState) createMenuItems(world w.World, player ecs.Entity, grades map[rawschema.ToolCategoryId]int, recipeIDs []string) []craftItemData {
+func (st *CraftMenuState) createMenuItems(world w.World, player ecs.Entity, grades map[rawschema.ToolCategoryId]int, recipeIDs []rawschema.ItemId) []craftItemData {
 	items := make([]craftItemData, len(recipeIDs))
 
 	for i, recipeID := range recipeIDs {
@@ -145,8 +145,8 @@ func (st *CraftMenuState) createMenuItems(world w.World, player ecs.Entity, grad
 	return items
 }
 
-func (st *CraftMenuState) queryMenuConsumable(world w.World) []string {
-	var items []string
+func (st *CraftMenuState) queryMenuConsumable(world w.World) []rawschema.ItemId {
+	var items []rawschema.ItemId
 
 	for _, recipe := range raw.PtrSlice(world.Resources.RawMaster.Recipes) {
 		spec, err := raw.NewRecipeSpec(world.Resources.RawMaster, recipe.Id)
@@ -162,8 +162,8 @@ func (st *CraftMenuState) queryMenuConsumable(world w.World) []string {
 	return items
 }
 
-func (st *CraftMenuState) queryMenuWeapon(world w.World) []string {
-	var items []string
+func (st *CraftMenuState) queryMenuWeapon(world w.World) []rawschema.ItemId {
+	var items []rawschema.ItemId
 
 	for _, recipe := range raw.PtrSlice(world.Resources.RawMaster.Recipes) {
 		spec, err := raw.NewRecipeSpec(world.Resources.RawMaster, recipe.Id)
@@ -180,8 +180,8 @@ func (st *CraftMenuState) queryMenuWeapon(world w.World) []string {
 	return items
 }
 
-func (st *CraftMenuState) queryMenuWearable(world w.World) []string {
-	var items []string
+func (st *CraftMenuState) queryMenuWearable(world w.World) []rawschema.ItemId {
+	var items []rawschema.ItemId
 
 	for _, recipe := range raw.PtrSlice(world.Resources.RawMaster.Recipes) {
 		spec, err := raw.NewRecipeSpec(world.Resources.RawMaster, recipe.Id)

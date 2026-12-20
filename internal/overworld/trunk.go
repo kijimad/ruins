@@ -222,7 +222,7 @@ func onTrunk(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], c
 }
 
 // trunkPorts は幹線がチャンク c を通るなら、道の種類 road の c の出入り口を返す。南の縁から入り、東西に曲がって、北の縁から出る
-func trunkPorts(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, road rawschema.EntityID, wa gc.WideAreaParams) ([]roadPort, bool) {
+func trunkPorts(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, road rawschema.RoadId, wa gc.WideAreaParams) ([]roadPort, bool) {
 	north, ok := trunkX(raws, runSeed, c.Y, cols, spawnRow, wa)
 	if !ok {
 		return nil, false

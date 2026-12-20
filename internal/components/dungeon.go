@@ -5,6 +5,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
 // TileIdx はタイル番号
@@ -112,7 +113,7 @@ type DungeonVisit struct {
 	// 0 なら階を作るたびに日数から決める
 	Danger consts.Danger
 	// Planner は階を作るプランナーの名前。空なら遺跡の定義のプールから選ぶ
-	Planner string
+	Planner rawschema.LayoutId
 }
 
 // NewDungeon は初期化されたDungeonを返す

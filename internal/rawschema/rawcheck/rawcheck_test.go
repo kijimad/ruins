@@ -92,7 +92,7 @@ func TestValidate_下地を使う間取りを持つダンジョンは下地を�
 	require.ErrorAs(t, rawcheck.Validate(raws), &ce)
 	assert.Equal(t, []string{"dungeons.0.ground"}, ce.Paths())
 
-	(*raws.Dungeons)[0].Ground = new(rawschema.EntityID("floor"))
+	(*raws.Dungeons)[0].Ground = new(rawschema.TileId("floor"))
 	require.NoError(t, rawcheck.Validate(raws), "下地を持てば通る")
 }
 
@@ -149,18 +149,16 @@ func TestValidate_装着する物は携行光源を持たない(t *testing.T) {
 	require.NoError(t, rawcheck.Validate(raws), "携行光源を持たなければ通る")
 }
 
-func TestValidate_武器と道具のアイテムは残量を持つ(t *testing.T) {
+func TestValidate_武器のアイテムは残量を持つ(t *testing.T) {
 	t.Parallel()
 	melee := rawschema.Melee{Accuracy: 100, Damage: 1, AttackCount: 1, AttackCategory: rawschema.AttackCategoryFist, Element: rawschema.ElementNONE, TargetGroup: rawschema.TargetGroupENEMY, TargetNum: rawschema.SINGLE}
 	fire := rawschema.Fire{Accuracy: 100, Damage: 1, AttackCount: 1, AttackCategory: rawschema.AttackCategoryHandgun, Element: rawschema.ElementNONE, TargetGroup: rawschema.TargetGroupENEMY, TargetNum: rawschema.SINGLE, Cost: 100}
-	tool := rawschema.Tool{Categories: []rawschema.ToolCategoryId{"mining"}, Grade: 1}
 	tests := []struct {
 		name string
 		item func(it *rawschema.Item)
 	}{
 		{name: "近接攻撃", item: func(it *rawschema.Item) { it.Melee = &melee }},
 		{name: "射撃", item: func(it *rawschema.Item) { it.Fire = &fire }},
-		{name: "道具", item: func(it *rawschema.Item) { it.Melee = &melee; it.Tool = &tool }},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -312,7 +310,7 @@ func TestValidate_層と下地の地形の制約の違反を位置で返す(t *t
 		want   string
 	}{
 		{name: "全てのチャンクに施設を建てる層に散布を書く", mutate: func(r *rawschema.Raws) {
-			(*r.Districts)[0].Layers[0].Scatter = new(rawschema.EntityID("meadow"))
+			(*r.Districts)[0].Layers[0].Scatter = new(rawschema.ScatterZoneId("meadow"))
 		}, want: "districts.0.layers.0.scatterAbsent"},
 		{name: "揺れの格子の間隔が0", mutate: func(r *rawschema.Raws) {
 			w := validWater()
@@ -382,6 +380,28 @@ func TestValidate_レシピは材料を1つ以上持つ(t *testing.T) {
 		(*r.Recipes)[0].Inputs = []rawschema.RecipeInput{}
 	})), &ce)
 	assert.Equal(t, []string{"recipes.0.inputs"}, ce.Paths())
+}
+
+func TestValidate_解体に使う分類の道具だけが近接の値を求められる(t *testing.T) {
+	t.Parallel()
+	raws := makeRefRaws(func(r *rawschema.Raws) {
+		*r.ToolCategories = append(*r.ToolCategories, rawschema.ToolCategory{Id: "cookware", Name: "Cookware"})
+		(*r.Props)[0].Disassembly.ToolCategory = new(rawschema.ToolCategoryId("mining"))
+		*r.Items = append(*r.Items, rawschema.Item{
+			Id: "tool", Name: "Tool", Description: "Tool", SpriteSheetName: "field", SpriteKey: "tool",
+			Tool: &rawschema.Tool{Categories: []rawschema.ToolCategoryId{"mining"}, Grade: 1},
+		})
+	})
+	var ce *rawcheck.Error
+	require.ErrorAs(t, rawcheck.Validate(raws), &ce)
+	assert.Equal(t, []string{"items.1.melee"}, ce.Paths())
+
+	(*raws.Items)[1].Tool.Categories = []rawschema.ToolCategoryId{"cookware", "mining"}
+	require.ErrorAs(t, rawcheck.Validate(raws), &ce, "解体に使う分類が1つでも混じれば近接の値が要る")
+	assert.Equal(t, []string{"items.1.melee"}, ce.Paths())
+
+	(*raws.Items)[1].Tool.Categories = []rawschema.ToolCategoryId{"cookware"}
+	require.NoError(t, rawcheck.Validate(raws), "解体に使わない分類の道具は近接の値も耐久も持たずに通る")
 }
 
 func TestValidate_道具の要るレシピと道具を出す置物は通る(t *testing.T) {

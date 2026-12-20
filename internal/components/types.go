@@ -37,8 +37,8 @@ type TargetType struct {
 
 // RecipeInput はクラフトの元になる素材
 type RecipeInput struct {
-	ID     string // 素材アイテムの id
-	Amount int    // 必要量
+	ID     rawschema.ItemId // 素材アイテムの id
+	Amount int              // 必要量
 }
 
 // ToolRequirement はクラフトに要る道具1つ。手の届く道具のうち Category を持つ物の段が Grade 以上なら満たす

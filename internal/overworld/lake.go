@@ -83,7 +83,7 @@ func (s lakeShape) depth(p plane.Coord[consts.Tile]) float64 {
 }
 
 // tileAt は絶対タイル座標 p に置く水面か桟橋のタイルを返す。陸なら ok=false
-func (s lakeShape) tileAt(p plane.Coord[consts.Tile]) (string, bool) {
+func (s lakeShape) tileAt(p plane.Coord[consts.Tile]) (rawschema.TileId, bool) {
 	d := s.depth(p)
 	switch {
 	case s.piers[p]:
@@ -148,8 +148,8 @@ func (lakeFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chu
 		piers: map[plane.Coord[consts.Tile]]bool{},
 	}
 	layShorePiers(raws, runSeed, c, cols, spawnRow, shape, p.WideArea)
-	rows := map[string]rawschema.Tile{}
-	for _, id := range []string{shape.water.Deep, shape.water.Shallow, shape.water.Beach, shape.water.Pier} {
+	rows := map[rawschema.TileId]rawschema.Tile{}
+	for _, id := range []rawschema.TileId{shape.water.Deep, shape.water.Shallow, shape.water.Beach, shape.water.Pier} {
 		t, err := raw.GetTile(raws, id)
 		if err != nil {
 			return fmt.Errorf("lake tile %q: %w", id, err)

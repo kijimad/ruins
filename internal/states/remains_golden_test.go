@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	gs "github.com/kijimaD/ruins/internal/states"
 	"github.com/kijimaD/ruins/internal/vrt"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -31,11 +32,11 @@ func TestGolden_Remains(t *testing.T) {
 	require.NoError(t, err)
 	pc := world.Components.GridElement.Get(player).Coord
 
-	for i, id := range []string{"wood_splinters", "metal_fragments", "stone_rubble"} {
+	for i, id := range []rawschema.RemainsId{"wood_splinters", "metal_fragments", "stone_rubble"} {
 		_, err := lifecycle.SpawnRemains(world, id, plane.Coord[consts.Tile]{X: pc.X + 2, Y: pc.Y - 1 + consts.Tile(i)})
 		require.NoError(t, err)
 	}
-	for i, id := range []string{"red_blood_stain", "green_blood_stain", "blue_blood_stain", "oil_stain", "slime_puddle", "scorch_mark", "ectoplasm"} {
+	for i, id := range []rawschema.RemainsId{"red_blood_stain", "green_blood_stain", "blue_blood_stain", "oil_stain", "slime_puddle", "scorch_mark", "ectoplasm"} {
 		_, err := lifecycle.SpawnRemains(world, id, plane.Coord[consts.Tile]{X: pc.X + consts.Tile(i%3), Y: pc.Y - 3 + consts.Tile(i/3)})
 		require.NoError(t, err)
 	}

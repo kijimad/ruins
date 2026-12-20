@@ -4,11 +4,12 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
 // RoomDraw は部屋を描画するビルダー
 type RoomDraw struct {
-	FloorTile string
+	FloorTile rawschema.TileId
 }
 
 // PlanMeta はメタデータをビルドする

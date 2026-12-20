@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -55,7 +56,7 @@ func removeFromStack(world w.World, entity ecs.Entity, n int) error {
 
 // addToStack は entity と同じ位置へ同種のアイテムを n 個生成する。腐敗品は生成直後の鮮度になる。
 func addToStack(world w.World, entity ecs.Entity, n int) error {
-	id := world.Components.RawID.Get(entity).ID
+	id := world.Components.ItemSource.Get(entity).ID
 	switch {
 	case world.Components.LocationInBackpack.Has(entity):
 		owner := world.Components.LocationInBackpack.Get(entity).Owner
@@ -89,20 +90,20 @@ func addToStack(world w.World, entity ecs.Entity, n int) error {
 // amount が正の場合は増加、負の場合は減少する。束が無いときの増加は owner のバックパックに作る。
 // 束は FindStackInInventory で選ぶので、使いかけの物と病気を起こしうる鮮度の段階の物は数えない。
 // そうした束しか無いときの減少は errStackNotFound になる
-func ChangeStackCount(world w.World, owner ecs.Entity, name string, amount int) error {
+func ChangeStackCount(world w.World, owner ecs.Entity, id rawschema.ItemId, amount int) error {
 	if amount == 0 {
 		return errZeroCountChange
 	}
 
-	entity, found := query.FindStackInInventory(world, owner, name)
+	entity, found := query.FindStackInInventory(world, owner, id)
 	if found {
 		return ChangeItemCount(world, entity, amount)
 	}
 
 	if amount < 0 {
-		return fmt.Errorf("%w: %s", errStackNotFound, name)
+		return fmt.Errorf("%w: %s", errStackNotFound, id)
 	}
 
-	_, err := SpawnItemInBackpack(world, name, amount, owner)
+	_, err := SpawnItemInBackpack(world, id, amount, owner)
 	return err
 }

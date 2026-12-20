@@ -55,7 +55,7 @@ func TestRoomDraw_マップ角に接する部屋の角タイルもfloor化する
 
 			require.NoError(t, RoomDraw{FloorTile: consts.TileNameFloor}.PlanMeta(planData))
 
-			assert.Equal(t, consts.TileNameFloor, planData.Tiles[tt.cornerIdx].Id)
+			assert.Equal(t, rawschema.TileId(consts.TileNameFloor), planData.Tiles[tt.cornerIdx].Id)
 		})
 	}
 }

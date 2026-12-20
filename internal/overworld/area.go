@@ -13,7 +13,7 @@ import (
 
 // AreaKey は区域の同一性。区域の種類と原点で決まり、同じ種類の別の区域と区別する。ゼロ値は区域でないことを表す
 type AreaKey struct {
-	District string
+	District rawschema.DistrictId
 	Anchor   plane.Coord[consts.Chunk]
 }
 
@@ -30,18 +30,18 @@ func AreaAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], co
 	kind, r := classifyChunk(raws, runSeed, c, cols, spawnRow, wa)
 	switch kind {
 	case chunkCrashSite:
-		return Area{Name: glyphName(raws, crashSiteAt(raws, runSeed, c).Id)}
+		return Area{Name: glyphName(raws, rawschema.MapGlyphId(crashSiteAt(raws, runSeed, c).Id))}
 	case chunkUrban:
 		return Area{
 			Key:      AreaKey{District: r.kind.Id, Anchor: r.anchor},
 			Name:     i18n.Msgid(r.kind.Name),
-			Building: glyphName(raws, urbanFacilityAt(raws, zoneCatalogFrom(raws), r, c, spawnRow, wa)),
+			Building: glyphName(raws, rawschema.MapGlyphId(urbanFacilityAt(raws, zoneCatalogFrom(raws), r, c, spawnRow, wa))),
 		}
 	case chunkSettlement:
-		return Area{Name: glyphName(raws, settlementAt(raws, runSeed, c, wa).Id)}
+		return Area{Name: glyphName(raws, rawschema.MapGlyphId(settlementAt(raws, runSeed, c, wa).Id))}
 	case chunkLandmark:
 		kind, _ := landmarkKindAt(raws, runSeed, c, spawnRow, wa)
-		return Area{Name: glyphName(raws, kind)}
+		return Area{Name: glyphName(raws, rawschema.MapGlyphId(kind))}
 	case chunkWasteland:
 		return Area{Name: chunkGlyphName(raws, terrainGlyphChunk(raws, runSeed, c, cols, spawnRow, wa))}
 	case chunkRoad:
@@ -65,7 +65,7 @@ func PlayerArea(world w.World) (Area, bool) {
 }
 
 // glyphName は id の地図記号の表示名を返す。記号が無ければ空
-func glyphName(raws rawschema.Raws, id string) i18n.Msgid {
+func glyphName(raws rawschema.Raws, id rawschema.MapGlyphId) i18n.Msgid {
 	mg, ok := raw.GetMapGlyph(raws, id)
 	if !ok {
 		return ""

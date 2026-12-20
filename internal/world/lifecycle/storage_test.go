@@ -391,7 +391,7 @@ func TestFillStorage_失敗した段のエラーを返し収納のままにす�
 			world.Resources.RawMaster = raws
 			prop := rawschema.Prop{Name: "wooden_crate", Storage: &rawschema.StorageRaw{LootCount: tt.lootCount}}
 
-			err = FillStorage(world, crate, prop, tt.tableID, tt.danger, 1, rand.New(rand.NewPCG(1, 1)))
+			err = FillStorage(world, crate, prop, rawschema.ItemTableId(tt.tableID), tt.danger, 1, rand.New(rand.NewPCG(1, 1)))
 
 			require.ErrorIs(t, err, tt.want)
 			assert.Equal(t, []gc.InteractionKind{gc.InteractionMelee, gc.InteractionStorage}, world.Components.Interactable.Get(crate).Interactions)

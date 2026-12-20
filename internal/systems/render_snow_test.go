@@ -47,7 +47,7 @@ func TestSnowLayer_水面には積もらない(t *testing.T) {
 	amounts := make([]float64, 0, len(names))
 	for i, name := range names {
 		x := consts.Tile(3 + i)
-		tile, err := lifecycle.SpawnTile(world, name, x, 3, nil)
+		tile, err := lifecycle.SpawnTile(world, rawschema.TileId(name), x, 3, nil)
 		require.NoError(t, err)
 		amounts = append(amounts, layer.amount(world, tile, plane.Coord[consts.Tile]{X: x, Y: 3}))
 	}
@@ -80,7 +80,7 @@ func TestSnowLayer_屋根の無い通れる地面にだけ量を重ねる(t *tes
 			query.GetGameTime(world).TotalTurns = tt.turns
 			query.GetDungeon(world).CurrentStage = gc.NewOverworldStage()
 			query.EnsureSeamlessBand(world)
-			tile, err := lifecycle.SpawnTile(world, tt.tile, 3, 3, nil)
+			tile, err := lifecycle.SpawnTile(world, rawschema.TileId(tt.tile), 3, 3, nil)
 			require.NoError(t, err)
 			if tt.shelter != nil {
 				world.Components.TileEnvironment.Get(tile).Shelter = *tt.shelter

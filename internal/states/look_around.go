@@ -244,10 +244,11 @@ func hardnessLine(world w.World, entity ecs.Entity) (string, bool) {
 
 // toolRequiredLine は prop の分解定義が合う道具を要るとき、その説明の行を返す
 func toolRequiredLine(world w.World, entity ecs.Entity) (string, bool) {
-	if !world.Components.Prop.Has(entity) {
+	id, ok := query.PropIDOf(world, entity)
+	if !ok {
 		return "", false
 	}
-	def, ok := raw.FindDisassembly(world.Resources.RawMaster, query.GetEntityID(entity, world))
+	def, ok := raw.FindDisassembly(world.Resources.RawMaster, id)
 	if !ok || !raw.ToolRequired(def) {
 		return "", false
 	}

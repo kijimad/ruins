@@ -27,23 +27,23 @@ func TestToolOf(t *testing.T) {
 		{name: "物は物の行の道具を出す", build: func(world w.World) ecs.Entity {
 			e := world.ECS.NewEntity()
 			world.Components.Item.Add(e, &gc.Item{})
-			world.Components.RawID.Add(e, &gc.RawID{ID: "hammer"})
+			world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "hammer"})
 			return e
 		}, want: &rawschema.Tool{Categories: []rawschema.ToolCategoryId{"mining"}, Grade: 1}, wantOk: true},
 		{name: "設備でない置物は置物の行の道具を出す", build: func(world w.World) ecs.Entity {
 			e := world.ECS.NewEntity()
 			world.Components.Prop.Add(e, &gc.Prop{})
-			world.Components.RawID.Add(e, &gc.RawID{ID: "stove"})
+			world.Components.PropSource.Add(e, &gc.PropSource{ID: "stove"})
 			return e
 		}, want: &rawschema.Tool{Categories: []rawschema.ToolCategoryId{"heating"}, Grade: 1}, wantOk: true},
 		{name: "据え付けた設備は道具を出さない", build: func(world w.World) ecs.Entity {
 			e := world.ECS.NewEntity()
 			world.Components.Prop.Add(e, &gc.Prop{})
 			world.Components.Deployable.Add(e, &gc.Deployable{})
-			world.Components.RawID.Add(e, &gc.RawID{ID: "stove"})
+			world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "stove"})
 			return e
 		}, wantOk: false},
-		{name: "RawIDを持たない物は道具を出さない", build: func(world w.World) ecs.Entity {
+		{name: "行から生まれていない物は道具を出さない", build: func(world w.World) ecs.Entity {
 			e := world.ECS.NewEntity()
 			world.Components.Item.Add(e, &gc.Item{})
 			return e
@@ -82,7 +82,7 @@ func TestToolGradesInReach(t *testing.T) {
 		{name: "装備の道具を数える", build: func(_ *testing.T, world w.World, actor ecs.Entity) {
 			e := world.ECS.NewEntity()
 			world.Components.Item.Add(e, &gc.Item{})
-			world.Components.RawID.Add(e, &gc.RawID{ID: "axe"})
+			world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "axe"})
 			world.Components.LocationEquipped.Add(e, &gc.LocationEquipped{Owner: actor, EquipmentSlot: gc.SlotHand1})
 		}, want: map[rawschema.ToolCategoryId]int{"chopping": 2}},
 		{name: "分類ごとに最も高い段を取る", build: func(t *testing.T, world w.World, actor ecs.Entity) {
@@ -124,23 +124,23 @@ func TestToolGradesInReach(t *testing.T) {
 		{name: "隣のマスの働いている置物を数える", build: func(_ *testing.T, world w.World, _ ecs.Entity) {
 			e := world.ECS.NewEntity()
 			world.Components.Prop.Add(e, &gc.Prop{})
-			world.Components.RawID.Add(e, &gc.RawID{ID: "stove"})
+			world.Components.PropSource.Add(e, &gc.PropSource{ID: "stove"})
 			world.Components.GridElement.Add(e, at(5, 4))
 			world.Components.Switch.Add(e, &gc.Switch{On: true})
 		}, want: map[rawschema.ToolCategoryId]int{"heating": 1}},
 		{name: "消えた置物は数えない", build: func(_ *testing.T, world w.World, _ ecs.Entity) {
 			e := world.ECS.NewEntity()
 			world.Components.Prop.Add(e, &gc.Prop{})
-			world.Components.RawID.Add(e, &gc.RawID{ID: "stove"})
+			world.Components.PropSource.Add(e, &gc.PropSource{ID: "stove"})
 			world.Components.GridElement.Add(e, at(5, 4))
 			world.Components.Switch.Add(e, &gc.Switch{On: false})
 		}, want: map[rawschema.ToolCategoryId]int{}},
 		{name: "隣のマスの物でも置物でもない物は数えない", build: func(_ *testing.T, world w.World, _ ecs.Entity) {
 			e := world.ECS.NewEntity()
-			world.Components.RawID.Add(e, &gc.RawID{ID: "hammer"})
+			world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "hammer"})
 			world.Components.GridElement.Add(e, at(5, 6))
 		}, want: map[rawschema.ToolCategoryId]int{}},
-		{name: "RawIDを持たない物は数えない", build: func(_ *testing.T, world w.World, _ ecs.Entity) {
+		{name: "行から生まれていない物は数えない", build: func(_ *testing.T, world w.World, _ ecs.Entity) {
 			e := world.ECS.NewEntity()
 			world.Components.Item.Add(e, &gc.Item{})
 			world.Components.GridElement.Add(e, at(5, 6))
@@ -183,7 +183,7 @@ func TestToolGradesInReach_炉(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			actor := world.ECS.NewEntity()
 			world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
-			e, err := lifecycle.SpawnProp(world, tt.prop, 6, 5)
+			e, err := lifecycle.SpawnProp(world, rawschema.PropId(tt.prop), 6, 5)
 			require.NoError(t, err)
 			world.Components.EnergyStore.Get(e).Amount = tt.amount
 			world.Components.Switch.Get(e).On = tt.on

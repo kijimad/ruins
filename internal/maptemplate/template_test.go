@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -1110,7 +1111,7 @@ func TestTemplateLoader_施設の絵の一覧(t *testing.T) {
 	l.RegisterChunk(&ChunkTemplate{Name: "1x1_house_a", Facility: "house", Weight: 1, Size: Size{W: 1, H: 1}, Map: "."})
 	l.RegisterChunk(&ChunkTemplate{Name: "1x1_part", Weight: 1, Size: Size{W: 1, H: 1}, Map: "."})
 
-	assert.Equal(t, []string{"house", "store"}, l.Facilities())
+	assert.Equal(t, []rawschema.FacilityId{"house", "store"}, l.Facilities())
 	assert.Equal(t, []string{"1x1_house_a", "1x1_house_b"}, l.FacilityChunkNames("house"))
 }
 

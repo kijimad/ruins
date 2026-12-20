@@ -49,7 +49,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		hedge := world.ECS.NewEntity()
 		world.Components.Prop.Add(hedge, &gc.Prop{})
 		world.Components.HP.Add(hedge, &gc.HP{})
-		world.Components.RawID.Add(hedge, &gc.RawID{ID: "hedge"})
+		world.Components.PropSource.Add(hedge, &gc.PropSource{ID: "hedge"})
 		world.Components.GridElement.Add(hedge, &gc.GridElement{Coord: at(1, 0)})
 
 		m := &plane.DistanceMap[consts.Tile]{}
@@ -69,7 +69,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		fence := world.ECS.NewEntity()
 		world.Components.Prop.Add(fence, &gc.Prop{})
 		world.Components.HP.Add(fence, &gc.HP{})
-		world.Components.RawID.Add(fence, &gc.RawID{ID: "chain_link_fence"})
+		world.Components.PropSource.Add(fence, &gc.PropSource{ID: "chain_link_fence"})
 		world.Components.GridElement.Add(fence, &gc.GridElement{Coord: at(1, 0)})
 
 		m := &plane.DistanceMap[consts.Tile]{}
@@ -79,6 +79,27 @@ func TestBuildDistanceMap(t *testing.T) {
 		d, ok := m.Dist(at(2, 0))
 		require.True(t, ok)
 		assert.Equal(t, int32(2), d, "下の段を回り道して着く")
+	})
+
+	t.Run("据え付けた設備は置物の行を引かず、殴れば通れるマスとして重く数える", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		si := GetSpatialIndex(world)
+		si.Built, si.MapWidth, si.MapHeight = true, 3, 1
+		si.Blocked = map[gc.GridElement]bool{{Coord: at(1, 0)}: true}
+		si.Characters = map[gc.GridElement]ecs.Entity{}
+		heater := world.ECS.NewEntity()
+		world.Components.Prop.Add(heater, &gc.Prop{})
+		world.Components.Deployable.Add(heater, &gc.Deployable{})
+		world.Components.HP.Add(heater, &gc.HP{})
+		world.Components.ItemSource.Add(heater, &gc.ItemSource{ID: "deployable_heater"})
+		world.Components.GridElement.Add(heater, &gc.GridElement{Coord: at(1, 0)})
+
+		m := &plane.DistanceMap[consts.Tile]{}
+		buildDistanceMap(world, m, []plane.Coord[consts.Tile]{at(0, 0)})
+		d, ok := m.Dist(at(2, 0))
+		require.True(t, ok)
+		assert.Equal(t, int32(gc.DistanceMapObstacleCost+1), d, "設備を壊して抜ける")
 	})
 
 	t.Run("硬い置物は削れない敵もいるので壁として数え、群れは回り道を下る", func(t *testing.T) {
@@ -91,7 +112,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		machine := world.ECS.NewEntity()
 		world.Components.Prop.Add(machine, &gc.Prop{})
 		world.Components.HP.Add(machine, &gc.HP{})
-		world.Components.RawID.Add(machine, &gc.RawID{ID: "vending_machine"})
+		world.Components.PropSource.Add(machine, &gc.PropSource{ID: "vending_machine"})
 		world.Components.GridElement.Add(machine, &gc.GridElement{Coord: at(1, 0)})
 
 		m := &plane.DistanceMap[consts.Tile]{}

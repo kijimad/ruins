@@ -15,10 +15,10 @@ func TestNewItemPlanner(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	plannerType := PlannerType{
-		Name:          "test",
-		ItemTableName: "normal",
-		ItemCount:     rawschema.RandInt{Base: 8, Spread: 5},
-		Danger:        1,
+		Name:        "test",
+		ItemTableID: "normal",
+		ItemCount:   rawschema.RandInt{Base: 8, Spread: 5},
+		Danger:      1,
 	}
 	planner := NewItemPlanner(world, plannerType)
 
@@ -56,10 +56,10 @@ func TestItemPlanner_PlanMeta(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		plannerType := PlannerType{
-			Name:          "test_with_items",
-			ItemTableName: "normal",
-			ItemCount:     rawschema.RandInt{Base: 8, Spread: 5},
-			Danger:        1,
+			Name:        "test_with_items",
+			ItemTableID: "normal",
+			ItemCount:   rawschema.RandInt{Base: 8, Spread: 5},
+			Danger:      1,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -80,10 +80,10 @@ func TestItemPlanner_PlanMeta(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		plannerType := PlannerType{
-			Name:          "test_valid_position",
-			ItemTableName: "normal",
-			ItemCount:     rawschema.RandInt{Base: 8, Spread: 5},
-			Danger:        1,
+			Name:        "test_valid_position",
+			ItemTableID: "normal",
+			ItemCount:   rawschema.RandInt{Base: 8, Spread: 5},
+			Danger:      1,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -109,10 +109,10 @@ func TestItemPlanner_PlanMeta(t *testing.T) {
 		// 浅い階層
 		worldShallow := testutil.InitTestWorld(t)
 		plannerTypeShallow := PlannerType{
-			Name:          "test_depth_shallow",
-			ItemTableName: "normal",
-			ItemCount:     rawschema.RandInt{Base: 8, Spread: 5},
-			Danger:        1,
+			Name:        "test_depth_shallow",
+			ItemTableID: "normal",
+			ItemCount:   rawschema.RandInt{Base: 8, Spread: 5},
+			Danger:      1,
 		}
 
 		chainShallow, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -128,10 +128,10 @@ func TestItemPlanner_PlanMeta(t *testing.T) {
 		// 深い階層
 		worldDeep := testutil.InitTestWorld(t)
 		plannerTypeDeep := PlannerType{
-			Name:          "test_depth_deep",
-			ItemTableName: "normal",
-			ItemCount:     rawschema.RandInt{Base: 8, Spread: 5},
-			Danger:        10,
+			Name:        "test_depth_deep",
+			ItemTableID: "normal",
+			ItemCount:   rawschema.RandInt{Base: 8, Spread: 5},
+			Danger:      10,
 		}
 
 		chainDeep, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -155,10 +155,10 @@ func TestItemPlanner_PlanMeta(t *testing.T) {
 
 		// 「通常」テーブルには回復アイテムと鉱石類が含まれる
 		plannerType := PlannerType{
-			Name:          "test_multiple_items",
-			ItemTableName: "normal",
-			ItemCount:     rawschema.RandInt{Base: 8, Spread: 5},
-			Danger:        5,
+			Name:        "test_multiple_items",
+			ItemTableID: "normal",
+			ItemCount:   rawschema.RandInt{Base: 8, Spread: 5},
+			Danger:      5,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -180,10 +180,10 @@ func TestItemPlanner_PlanMeta(t *testing.T) {
 
 		// 「通常」テーブルの回復アイテムグループに回復薬(PackMin:1,PackMax:3)がある
 		plannerType := PlannerType{
-			Name:          "test_stackable",
-			ItemTableName: "normal",
-			ItemCount:     rawschema.RandInt{Base: 8, Spread: 5},
-			Danger:        1,
+			Name:        "test_stackable",
+			ItemTableID: "normal",
+			ItemCount:   rawschema.RandInt{Base: 8, Spread: 5},
+			Danger:      1,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -216,10 +216,10 @@ func TestItemPlanner_PlanMeta(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		plannerType := PlannerType{
-			Name:          "test_room_based_items",
-			ItemTableName: "normal",
-			ItemCount:     rawschema.RandInt{Base: 8, Spread: 5},
-			Danger:        1,
+			Name:        "test_room_based_items",
+			ItemTableID: "normal",
+			ItemCount:   rawschema.RandInt{Base: 8, Spread: 5},
+			Danger:      1,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -254,10 +254,10 @@ func TestItemPlanner_PlanMeta(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		plannerType := PlannerType{
-			Name:          "test_missing_table",
-			ItemTableName: "no_such_table",
-			ItemCount:     rawschema.RandInt{Base: 8, Spread: 5},
-			Danger:        1,
+			Name:        "test_missing_table",
+			ItemTableID: "no_such_table",
+			ItemCount:   rawschema.RandInt{Base: 8, Spread: 5},
+			Danger:      1,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -279,10 +279,10 @@ func TestItemPlanner_PlanMeta(t *testing.T) {
 
 		// 「通常」テーブルの全エントリのMaxDangerは最大40なので、危険度100ではどれも対象にならない
 		plannerType := PlannerType{
-			Name:          "test_danger_out_of_range",
-			ItemTableName: "normal",
-			ItemCount:     rawschema.RandInt{Base: 8, Spread: 5},
-			Danger:        100,
+			Name:        "test_danger_out_of_range",
+			ItemTableID: "normal",
+			ItemCount:   rawschema.RandInt{Base: 8, Spread: 5},
+			Danger:      100,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -306,6 +306,6 @@ func TestItemPlanner_表があり数が無ければエラー(t *testing.T) {
 	chain.PlanData.RawMaster = CreateTestRawMaster()
 	require.NoError(t, chain.Plan())
 
-	planner := NewItemPlanner(world, PlannerType{Name: "test", ItemTableName: "normal", Danger: 1})
+	planner := NewItemPlanner(world, PlannerType{Name: "test", ItemTableID: "normal", Danger: 1})
 	require.ErrorIs(t, planner.PlanMeta(&chain.PlanData), ErrFloorCountUnset)
 }

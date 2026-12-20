@@ -12,6 +12,8 @@
 //   - [...T] は []T にする
 //
 // 属性 @rawgen で写し方を変える。type=X は Go の型を X にする。X を github.com/x/y/pkg.Name と書くと、そのパッケージを import して pkg.Name にする。prefix は定数の名前の前に型の名前を付ける。
+// defined は別名でなく新しい型 type X Y にする。表ごとの id のように、取り違えをコンパイルで止めたい定義に付ける。新しい型は
+// 元の型のメソッドを引き継がないので、文字列の選択肢を指す定義には付けない。
 // - はそのフィールドを Go に写さない。参照の検査のためだけのフィールドに使う。構造体の中の内包表記は、
 // 中身が - のフィールドだけなら Go に写さずに許す。省略できるフィールドがあるときだけ検査するのに使う。
 package main
@@ -140,6 +142,14 @@ func writeDecl(b *bytes.Buffer, d *ast.Field, imports map[string]bool) error {
 			return fmt.Errorf("%s: %w", name, err)
 		}
 		fmt.Fprintf(b, "type %s = %s\n\n", name, q)
+		return nil
+	}
+	if _, ok := attrs["defined"]; ok {
+		t, err := goType(d.Value)
+		if err != nil {
+			return fmt.Errorf("%s: %w", name, err)
+		}
+		fmt.Fprintf(b, "type %s %s\n\n", name, t)
 		return nil
 	}
 	switch v := d.Value.(type) {

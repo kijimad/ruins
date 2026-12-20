@@ -7,6 +7,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -25,7 +26,7 @@ const districtJumpSearch = 100
 // JumpToDistrict はプレイヤーの北で一番近い種類 id の区域まで帯を進め、プレイヤーを区域の南の端の
 // 真ん中の列のすぐ外へ、キューブをその隣へ置く。シフトは南端の行を捨てるので、シフトのたびにプレイヤーと
 // キューブを1行北へ動かして中央の行に留める
-func (dr *Driver) JumpToDistrict(world w.World, id string) error {
+func (dr *Driver) JumpToDistrict(world w.World, id rawschema.DistrictId) error {
 	sb := query.GetSeamlessBand(world)
 	wa := sb.GenParams.WideArea
 	raws := world.Resources.RawMaster

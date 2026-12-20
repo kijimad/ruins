@@ -23,29 +23,29 @@ func TestPalettes_rawの行を参照するidは全て実在する(t *testing.T) 
 
 	tileIDs, propIDs, memberIDs, tableIDs, groupIDs := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, x := range raw.PtrSlice(raws.Tiles) {
-		tileIDs[x.Id] = true
+		tileIDs[string(x.Id)] = true
 	}
 	// 下地を残す地形は raw の行を持たない
 	tileIDs[GroundTerrain] = true
 	for _, x := range raw.PtrSlice(raws.Props) {
-		propIDs[x.Id] = true
+		propIDs[string(x.Id)] = true
 	}
 	decorIDs := map[string]bool{}
 	for _, x := range raw.PtrSlice(raws.Decors) {
-		decorIDs[x.Id] = true
+		decorIDs[string(x.Id)] = true
 	}
 	for _, x := range raw.PtrSlice(raws.Members) {
-		memberIDs[x.Id] = true
+		memberIDs[string(x.Id)] = true
 	}
 	for _, x := range raw.PtrSlice(raws.ItemTables) {
-		tableIDs[x.Id] = true
+		tableIDs[string(x.Id)] = true
 	}
 	// アイテムグループとアイテムコレクションは同じ id の空間で引かれる
 	for _, x := range raw.PtrSlice(raws.ItemGroups) {
-		groupIDs[x.Id] = true
+		groupIDs[string(x.Id)] = true
 	}
 	for _, x := range raw.PtrSlice(raws.ItemCollections) {
-		groupIDs[x.Id] = true
+		groupIDs[string(x.Id)] = true
 	}
 
 	var bad []string

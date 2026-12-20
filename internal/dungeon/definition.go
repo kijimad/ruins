@@ -38,15 +38,15 @@ type PlannerWeight struct {
 type DungeonDefinition struct {
 	name        string
 	displayName i18n.Msgid
-	enemyTable  string
-	itemTable   string
+	enemyTable  rawschema.EnemyTableId
+	itemTable   rawschema.ItemTableId
 	enemyCount  rawschema.RandInt
 	itemCount   rawschema.RandInt
 	plannerPool []PlannerWeight
 	baseTemp    int
-	ground      string
-	nextPortal  string
-	prevPortal  string
+	ground      rawschema.TileId
+	nextPortal  rawschema.PropId
+	prevPortal  rawschema.PropId
 }
 
 // Name はダンジョンの識別名を返す。raw の dungeons の行の id にあたる
@@ -59,10 +59,10 @@ func (d *DungeonDefinition) DisplayName() i18n.Msgid { return d.displayName }
 func (d *DungeonDefinition) BaseTemperature() int { return d.baseTemp }
 
 // EnemyTableName は敵テーブル名を返す
-func (d *DungeonDefinition) EnemyTableName() string { return d.enemyTable }
+func (d *DungeonDefinition) EnemyTableName() rawschema.EnemyTableId { return d.enemyTable }
 
 // ItemTableName はアイテムテーブル名を返す
-func (d *DungeonDefinition) ItemTableName() string { return d.itemTable }
+func (d *DungeonDefinition) ItemTableName() rawschema.ItemTableId { return d.itemTable }
 
 // EnemyCount はフロアに置く敵の数を返す
 func (d *DungeonDefinition) EnemyCount() rawschema.RandInt { return d.enemyCount }
@@ -88,13 +88,13 @@ func (d *DungeonDefinition) SelectPlanner(rng *rand.Rand) (mapplanner.PlannerTyp
 }
 
 // NextPortal は次の階へ進むポータルの置物の行 id を返す
-func (d *DungeonDefinition) NextPortal() string { return d.nextPortal }
+func (d *DungeonDefinition) NextPortal() rawschema.PropId { return d.nextPortal }
 
 // PrevPortal は1つ上の階へ戻るポータルの置物の行 id を返す
-func (d *DungeonDefinition) PrevPortal() string { return d.prevPortal }
+func (d *DungeonDefinition) PrevPortal() rawschema.PropId { return d.prevPortal }
 
 // Ground は地面を下地で埋める間取りの下地のタイルを返す。持たなければ空
-func (d *DungeonDefinition) Ground() string { return d.ground }
+func (d *DungeonDefinition) Ground() rawschema.TileId { return d.ground }
 
 // OverworldDefinition は帯をスライドし続けるオーバーワールドのマスタ。
 // フロアを生成しないので、ダンジョン専用のテーブルやプランナーを持たない。

@@ -29,13 +29,13 @@ func TestRegionPlan_At_段の範囲の端と果てまで受け持つ段(t *testi
 	t.Parallel()
 
 	raws := rawschema.Raws{Regions: &[]rawschema.Region{
-		{Id: "south", MinDanger: 1, MaxDanger: new(3), Weight: 1, Districts: []rawschema.EntityID{"town"}},
-		{Id: "north", MinDanger: 4, Weight: 1, Districts: []rawschema.EntityID{"lab"}},
+		{Id: "south", MinDanger: 1, MaxDanger: new(3), Weight: 1, Districts: []rawschema.DistrictId{"town"}},
+		{Id: "north", MinDanger: 4, Weight: 1, Districts: []rawschema.DistrictId{"lab"}},
 	}}
 	plan := query.RegionsOf(raws, 1)
 	got := map[consts.Danger]string{}
 	for _, d := range []consts.Danger{1, 3, 4, 100} {
-		got[d] = plan.At(d).Id
+		got[d] = string(plan.At(d).Id)
 	}
 	assert.Equal(t, map[consts.Danger]string{1: "south", 3: "south", 4: "north", 100: "north"}, got)
 
@@ -52,15 +52,15 @@ func TestRegionsOf_同じ段の候補は種で引き分ける(t *testing.T) {
 	t.Parallel()
 
 	raws := rawschema.Raws{Regions: &[]rawschema.Region{
-		{Id: "city", MinDanger: 1, Weight: 1, Districts: []rawschema.EntityID{"town"}},
-		{Id: "harbor", MinDanger: 1, Weight: 1, Districts: []rawschema.EntityID{"town"}},
+		{Id: "city", MinDanger: 1, Weight: 1, Districts: []rawschema.DistrictId{"town"}},
+		{Id: "harbor", MinDanger: 1, Weight: 1, Districts: []rawschema.DistrictId{"town"}},
 	}}
 	seen := map[string]bool{}
 	for seed := range uint64(50) {
 		first := query.RegionsOf(raws, seed).At(1).Id
 		again := query.RegionsOf(raws, seed).At(1).Id
 		assert.Equal(t, first, again, "同じ種は同じリージョン")
-		seen[first] = true
+		seen[string(first)] = true
 	}
 	assert.Equal(t, map[string]bool{"city": true, "harbor": true}, seen)
 }
@@ -68,17 +68,17 @@ func TestRegionsOf_同じ段の候補は種で引き分ける(t *testing.T) {
 func TestRegionsOf_同じスライスの配列か行の数を替えると作り直す(t *testing.T) {
 	t.Parallel()
 
-	rows := &[]rawschema.Region{{Id: "old", MinDanger: 1, Weight: 1, Districts: []rawschema.EntityID{"town"}}}
+	rows := &[]rawschema.Region{{Id: "old", MinDanger: 1, Weight: 1, Districts: []rawschema.DistrictId{"town"}}}
 	raws := rawschema.Raws{Regions: rows}
-	require.Equal(t, "old", query.RegionsOf(raws, 1).At(1).Id)
+	require.Equal(t, rawschema.RegionId("old"), query.RegionsOf(raws, 1).At(1).Id)
 
-	*rows = []rawschema.Region{{Id: "new", MinDanger: 1, Weight: 1, Districts: []rawschema.EntityID{"town"}}}
-	assert.Equal(t, "new", query.RegionsOf(raws, 1).At(1).Id, "配列が替われば覚えた並びを使わない")
+	*rows = []rawschema.Region{{Id: "new", MinDanger: 1, Weight: 1, Districts: []rawschema.DistrictId{"town"}}}
+	assert.Equal(t, rawschema.RegionId("new"), query.RegionsOf(raws, 1).At(1).Id, "配列が替われば覚えた並びを使わない")
 
-	*rows = append(*rows, rawschema.Region{Id: "added", MinDanger: 1, Weight: 1, Districts: []rawschema.EntityID{"town"}})
+	*rows = append(*rows, rawschema.Region{Id: "added", MinDanger: 1, Weight: 1, Districts: []rawschema.DistrictId{"town"}})
 	got := map[string]bool{}
 	for seed := range uint64(50) {
-		got[query.RegionsOf(raws, seed).At(1).Id] = true
+		got[string(query.RegionsOf(raws, seed).At(1).Id)] = true
 	}
 	assert.Equal(t, map[string]bool{"new": true, "added": true}, got, "行の数が替われば作り直す")
 }

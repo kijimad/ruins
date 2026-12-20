@@ -18,13 +18,7 @@ func TestGetAttackFromCommandTable(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 
 	// 既存の「スライム」コマンドテーブルを使用する
-	enemy := world.ECS.NewEntity()
-	world.Components.CommandTable.Add(enemy, &gc.CommandTable{
-		Name: "slime",
-	})
-
-	// テスト実行
-	attack, weaponName, err := GetAttackFromCommandTable(world, enemy)
+	attack, weaponName, err := GetAttackFromCommandTable(world, "slime")
 
 	// 検証: 有効な攻撃が返されることを確認する
 	require.NoError(t, err)
@@ -33,32 +27,15 @@ func TestGetAttackFromCommandTable(t *testing.T) {
 	assert.Positive(t, attack.GetDamage())
 }
 
-func TestGetAttackFromCommandTable_NoCommandTable(t *testing.T) {
-	t.Parallel()
-
-	world := testutil.InitTestWorld(t)
-
-	// CommandTableを持たないエンティティ
-	enemy := world.ECS.NewEntity()
-
-	// テスト実行
-	_, _, err := GetAttackFromCommandTable(world, enemy)
-
-	// 検証
-	require.ErrorIs(t, err, errNoCommandTable)
-}
-
 func TestGetAttackFromCommandTable_重みを持つ行が無い(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
 	world.Resources.RawMaster = rawschema.Raws{CommandTables: &[]rawschema.CommandTable{{
-		Id: "idle", Name: "Idle", Entries: []rawschema.CommandTableEntry{{BodyAttack: new("bite"), Weight: 0}},
+		Id: "idle", Name: "Idle", Entries: []rawschema.CommandTableEntry{{BodyAttack: new(rawschema.BodyAttackId("bite")), Weight: 0}},
 	}}}
-	enemy := world.ECS.NewEntity()
-	world.Components.CommandTable.Add(enemy, &gc.CommandTable{Name: "idle"})
 
-	_, _, err := GetAttackFromCommandTable(world, enemy)
+	_, _, err := GetAttackFromCommandTable(world, "idle")
 
 	require.ErrorIs(t, err, errEmptyCommandTable)
 }
@@ -137,9 +114,7 @@ func TestAttackUnification(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 
 	// 敵の攻撃取得
-	enemy := world.ECS.NewEntity()
-	world.Components.CommandTable.Add(enemy, &gc.CommandTable{Name: "slime"})
-	enemyAttack, enemyWeaponName, err := GetAttackFromCommandTable(world, enemy)
+	enemyAttack, enemyWeaponName, err := GetAttackFromCommandTable(world, "slime")
 	require.NoError(t, err)
 
 	// 取得した敵の攻撃が有効であることを検証する

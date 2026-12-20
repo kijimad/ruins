@@ -421,7 +421,7 @@ func (r districtSite) local(c plane.Coord[consts.Chunk]) plane.Coord[consts.Chun
 }
 
 // landmark は区域に1つだけ建てる主の施設を返す。無ければ空
-func (r districtSite) landmark() string {
+func (r districtSite) landmark() rawschema.FacilityId {
 	if r.kind.Landmark == nil {
 		return ""
 	}

@@ -42,7 +42,7 @@ func TestSpawnProps_未知のprops名はエラー(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Props = []mapplanner.PropsSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないprops"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "存在しないprops"},
 	}
 
 	err := spawnProps(world, plan, 0, 0)
@@ -57,7 +57,7 @@ func TestSpawnDecors_地面の飾りをオフセット込みで置く(t *testing
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Decors = []mapplanner.DecorSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 2, Y: 3}, Name: "weeds"},
+		{Coord: plane.Coord[consts.Tile]{X: 2, Y: 3}, ID: "weeds"},
 	}
 
 	require.NoError(t, spawnDecors(world, plan, 10, 20))
@@ -68,7 +68,7 @@ func TestSpawnDecors_地面の飾りをオフセット込みで置く(t *testing
 		e := q.Entity()
 		assert.False(t, world.Components.Prop.Has(e))
 		assert.Equal(t, plane.Coord[consts.Tile]{X: 12, Y: 23}, world.Components.GridElement.Get(e).Coord)
-		got = append(got, world.Components.RawID.Get(e).ID)
+		got = append(got, string(world.Components.DecorSource.Get(e).ID))
 	}
 	assert.Equal(t, []string{"weeds"}, got)
 }
@@ -79,7 +79,7 @@ func TestSpawnProps_有効なpropsをオフセット込みで生成する(t *tes
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Props = []mapplanner.PropsSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 2, Y: 3}, Name: "alarm_clock"},
+		{Coord: plane.Coord[consts.Tile]{X: 2, Y: 3}, ID: "alarm_clock"},
 	}
 
 	err := spawnProps(world, plan, 10, 20)
@@ -102,7 +102,7 @@ func TestSpawnProps_扉は向きを設定して閉じた状態で生成される
 	world := testutil.InitTestWorld(t)
 	plan := newTestDoorPlan(world)
 	plan.Props = []mapplanner.PropsSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "door"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "door"},
 	}
 
 	err := spawnProps(world, plan, 0, 0)
@@ -129,7 +129,7 @@ func TestSpawnProps_収納propはルートテーブルからアイテムを収�
 	plan.RNG = rand.New(rand.NewPCG(1, 1))
 	plan.Danger = 1
 	plan.Props = []mapplanner.PropsSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 4, Y: 4}, Name: "wooden_crate"},
+		{Coord: plane.Coord[consts.Tile]{X: 4, Y: 4}, ID: "wooden_crate"},
 	}
 
 	err := spawnProps(world, plan, 0, 0)
@@ -151,12 +151,12 @@ func TestSpawnProps_収納アイテム生成の失敗を伝播する(t *testing.
 	plan := newTestSpawnPlan(world)
 	customRaws := rawschema.Raws{
 		Props: &[]rawschema.Prop{
-			{Id: "wooden_crate", Storage: &rawschema.StorageRaw{LootTableId: new("存在しないテーブル")}},
+			{Id: "wooden_crate", Storage: &rawschema.StorageRaw{LootTableId: new(rawschema.ItemTableId("存在しないテーブル"))}},
 		},
 	}
 	plan.RawMaster = &customRaws
 	plan.Props = []mapplanner.PropsSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "wooden_crate"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "wooden_crate"},
 	}
 
 	err := spawnProps(world, plan, 0, 0)

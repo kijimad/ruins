@@ -5,6 +5,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -49,19 +50,24 @@ func buildDistanceMap(world w.World, m *plane.DistanceMap[consts.Tile], targets 
 	}
 	// 道具が無いと削れない置物と硬い置物は、殴っても進めないことがあるので塞いだままにし、門や扉へ回らせる。
 	// 硬さを超えられるかは敵ごとに違うが、地図は敵みんなで1枚なので硬さがあれば塞ぐ。raw の行は id ごとに1度だけ引く
-	tough := map[string]bool{}
+	tough := map[rawschema.PropId]bool{}
 	q := ActiveFilter3[gc.Prop, gc.HP, gc.GridElement](world).Without(ecs.C[gc.EnemySpawner]()).Query()
 	for q.Next() {
 		_, _, g := q.Get()
 		if !m.Blocked(g.Coord) {
 			continue
 		}
-		id := GetEntityID(q.Entity(), world)
-		blocked, seen := tough[id]
-		if !seen {
-			def, ok := raw.FindDisassembly(world.Resources.RawMaster, id)
-			blocked = (ok && raw.ToolRequired(def)) || PropHardness(world, q.Entity()) > 0
-			tough[id] = blocked
+		// 据え付けた設備のように置物の行から生まれていない置物は、分解の定義も硬さも持たない
+		id, ok := PropIDOf(world, q.Entity())
+		blocked := false
+		if ok {
+			var seen bool
+			blocked, seen = tough[id]
+			if !seen {
+				def, found := raw.FindDisassembly(world.Resources.RawMaster, id)
+				blocked = (found && raw.ToolRequired(def)) || PropHardness(world, q.Entity()) > 0
+				tough[id] = blocked
+			}
 		}
 		if !blocked {
 			m.SetCost(g.Coord, gc.DistanceMapObstacleCost)

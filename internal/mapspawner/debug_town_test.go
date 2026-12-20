@@ -24,9 +24,9 @@ func TestSpawn_デバッグの町の木箱にモジュールと装着アイテ�
 	require.NoError(t, err)
 
 	var crates []ecs.Entity
-	q := query.ActiveFilter2[gc.RawID, gc.GridElement](world).Query()
+	q := query.ActiveFilter2[gc.PropSource, gc.GridElement](world).Query()
 	for q.Next() {
-		if world.Components.RawID.Get(q.Entity()).ID == "debug_crate" {
+		if world.Components.PropSource.Get(q.Entity()).ID == "debug_crate" {
 			crates = append(crates, q.Entity())
 		}
 	}
@@ -35,7 +35,7 @@ func TestSpawn_デバッグの町の木箱にモジュールと装着アイテ�
 	items := query.GetStorageItems(world, crates[0])
 	got := make([]string, 0, len(items))
 	for _, e := range items {
-		got = append(got, query.GetEntityID(e, world))
+		got = append(got, query.SourceIDOf(world, e))
 	}
 	want := slices.Concat(
 		[]string{"pickaxe"},

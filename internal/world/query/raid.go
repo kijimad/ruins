@@ -4,6 +4,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -39,7 +40,7 @@ func FirstRaidTurn(appear consts.Turn) consts.Turn {
 // Nest は巣のスポナーの位置と、巣として建てる施設の id
 type Nest struct {
 	Tile     plane.Coord[consts.Tile]
-	Facility string
+	Facility rawschema.FacilityId
 }
 
 // Nests は帯の中の壊れていないスポナーの巣を返す

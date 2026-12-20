@@ -12,26 +12,26 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestPlannerTypeByName_絵を使わない間取りを名前で引ける(t *testing.T) {
+func TestPlannerTypeByID_絵を使わない間取りをidで引ける(t *testing.T) {
 	t.Parallel()
 
-	pt, ok := PlannerTypeByName(*CreateTestRawMaster(), "small_room")
+	pt, ok := PlannerTypeByID(*CreateTestRawMaster(), "small_room")
 	assert.True(t, ok)
 	assert.Equal(t, "small_room", pt.Name)
 }
 
-func TestPlannerTypeByName_絵の間取りも名前で引ける(t *testing.T) {
+func TestPlannerTypeByID_絵の間取りもidで引ける(t *testing.T) {
 	t.Parallel()
 
-	pt, ok := PlannerTypeByName(*CreateTestRawMaster(), "debug_town")
+	pt, ok := PlannerTypeByID(*CreateTestRawMaster(), "debug_town")
 	assert.True(t, ok)
 	assert.Equal(t, "debug_town", pt.Name)
 }
 
-func TestPlannerTypeByName_存在しない名前はfalseを返す(t *testing.T) {
+func TestPlannerTypeByID_存在しないidはfalseを返す(t *testing.T) {
 	t.Parallel()
 
-	pt, ok := PlannerTypeByName(*CreateTestRawMaster(), "存在しないプランナー")
+	pt, ok := PlannerTypeByID(*CreateTestRawMaster(), "存在しないプランナー")
 	assert.False(t, ok)
 	assert.Equal(t, PlannerType{}, pt)
 }

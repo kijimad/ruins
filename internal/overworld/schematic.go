@@ -47,7 +47,7 @@ func toGlyphInfo(mg rawschema.MapGlyph) GlyphInfo {
 }
 
 // glyphByID は種別 id から地図記号を引く。
-func glyphByID(raws rawschema.Raws, id string) (GlyphInfo, bool) {
+func glyphByID(raws rawschema.Raws, id rawschema.MapGlyphId) (GlyphInfo, bool) {
 	mg, ok := raw.GetMapGlyph(raws, id)
 	if !ok {
 		return GlyphInfo{}, false
@@ -127,7 +127,7 @@ func classifyChunk(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chu
 func chunkPlace(raws rawschema.Raws, cat zoneCatalog, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, wa gc.WideAreaParams) rune {
 	switch chunkTypeAt(raws, runSeed, c, cols, spawnRow, wa) {
 	case chunkCrashSite:
-		if g, ok := glyphByID(raws, crashSiteAt(raws, runSeed, c).Id); ok {
+		if g, ok := glyphByID(raws, rawschema.MapGlyphId(crashSiteAt(raws, runSeed, c).Id)); ok {
 			return g.Label
 		}
 		return placeUnknownGlyph
@@ -136,18 +136,18 @@ func chunkPlace(raws rawschema.Raws, cat zoneCatalog, runSeed uint64, c plane.Co
 		if !r.builds(r.local(c)) {
 			return chunkGlyph(raws, rawschema.GlyphChunkWasteland)
 		}
-		if g, ok := glyphByID(raws, urbanFacilityAt(raws, cat, r, c, spawnRow, wa)); ok {
+		if g, ok := glyphByID(raws, rawschema.MapGlyphId(urbanFacilityAt(raws, cat, r, c, spawnRow, wa))); ok {
 			return g.Label
 		}
 		return placeUnknownGlyph
 	case chunkSettlement:
-		if g, ok := glyphByID(raws, settlementAt(raws, runSeed, c, wa).Id); ok {
+		if g, ok := glyphByID(raws, rawschema.MapGlyphId(settlementAt(raws, runSeed, c, wa).Id)); ok {
 			return g.Label
 		}
 		return placeUnknownGlyph
 	case chunkLandmark:
 		kind, _ := landmarkKindAt(raws, runSeed, c, spawnRow, wa)
-		if g, ok := glyphByID(raws, kind); ok {
+		if g, ok := glyphByID(raws, rawschema.MapGlyphId(kind)); ok {
 			return g.Label
 		}
 		return placeUnknownGlyph

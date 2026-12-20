@@ -273,10 +273,10 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 	case gc.WarpDungeonEnter:
 		// オーバーワールドから遺跡へ入る。同一 State 内 swapTo で帯を退避し遺跡へ切り替える。
 		// プランナー名の指定があれば固定して生成する。デバッグのプランナー単位進入で使う
-		if p.PlannerName != "" {
-			builderType, ok := mapplanner.PlannerTypeByName(world.Resources.RawMaster, p.PlannerName)
+		if p.PlannerID != "" {
+			builderType, ok := mapplanner.PlannerTypeByID(world.Resources.RawMaster, p.PlannerID)
 			if !ok {
-				return es.Transition[w.World]{}, fmt.Errorf("unknown planner name: %s", p.PlannerName)
+				return es.Transition[w.World]{}, fmt.Errorf("unknown planner id: %s", p.PlannerID)
 			}
 			// デバッグはプランナーを変えて見た目を試す用途なので、選ぶたびに作り直す
 			if err := dungeon.Rebuild(world, p.DefinitionName, builderType); err != nil {
@@ -406,6 +406,10 @@ func startSleep(world w.World) (bool, error) {
 
 // hasStock は entity の member の行が店の在庫を持つかを返す
 func hasStock(world w.World, entity ecs.Entity) bool {
-	member, err := raw.FindMember(world.Resources.RawMaster, query.GetEntityID(entity, world))
+	id, ok := query.MemberIDOf(world, entity)
+	if !ok {
+		return false
+	}
+	member, err := raw.FindMember(world.Resources.RawMaster, id)
 	return err == nil && len(raw.PtrSlice(member.Stock)) > 0
 }

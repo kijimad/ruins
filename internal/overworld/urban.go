@@ -26,7 +26,7 @@ const urbanStreetW consts.Tile = 10 // チャンクの北辺・西辺の街路�
 type urbanFeature struct{}
 
 // urbanEnemyTableFor は施設行の enemyTable が指す敵テーブルを返す。
-func urbanEnemyTableFor(raws rawschema.Raws, fac string) (rawschema.EnemyTable, error) {
+func urbanEnemyTableFor(raws rawschema.Raws, fac rawschema.FacilityId) (rawschema.EnemyTable, error) {
 	f, ok := raw.GetFacility(raws, fac)
 	if !ok {
 		return rawschema.EnemyTable{}, fmt.Errorf("urban enemy table: facility %q not found", fac)
@@ -40,7 +40,7 @@ func urbanEnemyTableFor(raws rawschema.Raws, fac string) (rawschema.EnemyTable, 
 
 // facilityWeight は施設の抽選重みと、規模と深さの足切り
 type facilityWeight struct {
-	kind      string
+	kind      rawschema.FacilityId
 	weight    int
 	minSpan   consts.Chunk
 	minDanger consts.Danger
@@ -74,7 +74,7 @@ func (r districtSite) zoneAt(l plane.Coord[consts.Chunk]) rawschema.ZoneId {
 }
 
 // scatterAt は区域の中の座標 l の層が撒く散布の種類を返す。区域の中の座標だけで呼ぶ
-func (r districtSite) scatterAt(l plane.Coord[consts.Chunk]) *rawschema.EntityID {
+func (r districtSite) scatterAt(l plane.Coord[consts.Chunk]) *rawschema.ScatterZoneId {
 	return r.kind.Layers[r.layerAt(l)].Scatter
 }
 
@@ -127,7 +127,7 @@ func rowsLayer(layers []rawschema.DistrictLayer, ly, ch consts.Chunk) int {
 }
 
 // rollFacilityInZone は地区の重み表から、規模 span と危険度 danger の足切りを通った施設 id を重みで抽選する。exclude の施設は引かない
-func rollFacilityInZone(rng *rand.Rand, cat zoneCatalog, z rawschema.ZoneId, span consts.Chunk, danger consts.Danger, exclude string) string {
+func rollFacilityInZone(rng *rand.Rand, cat zoneCatalog, z rawschema.ZoneId, span consts.Chunk, danger consts.Danger, exclude rawschema.FacilityId) rawschema.FacilityId {
 	zc := cat[z]
 	i, ok := random.Pick(rng, zc, func(f facilityWeight) float64 {
 		if span < f.minSpan || danger < f.minDanger || f.kind == exclude {
@@ -144,7 +144,7 @@ func rollFacilityInZone(rng *rand.Rand, cat zoneCatalog, z rawschema.ZoneId, spa
 
 // urbanFacilityAt は区域 r の中のチャンク c の記号の id を返す。施設を建てるチャンクは施設 id で、地図表示と生成の両方が使う。
 // 施設を建てない自然の地面のチャンクは空を返す
-func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtSite, c plane.Coord[consts.Chunk], spawnRow consts.Chunk, wa gc.WideAreaParams) string {
+func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtSite, c plane.Coord[consts.Chunk], spawnRow consts.Chunk, wa gc.WideAreaParams) rawschema.FacilityId {
 	if !r.builds(r.local(c)) {
 		return ""
 	}
@@ -166,7 +166,7 @@ func (urbanFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Ch
 	lots := lotsOf(raws, zoneCatalogFrom(raws), r, spawnRowOf(world), p.WideArea)
 	lot := lotAt(lots, l)
 	var fence []plane.Coord[consts.Tile]
-	fenceProp := ""
+	var fenceProp rawschema.PropId
 	if r.kind.Fence != nil {
 		north, south := gateColumns(r, lots)
 		fence = districtFence(r, l, g.chunkW, g.chunkH, north-r.anchor.X, south-r.anchor.X)
@@ -235,7 +235,7 @@ func urbanDangerAt(world w.World, c plane.Coord[consts.Chunk]) consts.Danger {
 
 // renderUrbanChunk は1チャンクに街路と施設の絵と塀を置き、街路に enemies の目に広域の敵の倍率を掛けた数の敵を湧かせる。塀はチャンク内の座標と家具 fenceProp で受ける。
 // bands はチャンクの北西の隅に集まる帯のうち街路のもの
-func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Dice, lot buildingLot, l plane.Coord[consts.Chunk], danger consts.Danger, fence []plane.Coord[consts.Tile], fenceProp string, streets streetTiles, bands chunkStreetBands, p gc.GenParams) error {
+func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Dice, lot buildingLot, l plane.Coord[consts.Chunk], danger consts.Danger, fence []plane.Coord[consts.Tile], fenceProp rawschema.PropId, streets streetTiles, bands chunkStreetBands, p gc.GenParams) error {
 	// ストリーム識別子 0x2 は建物幾何と敵配置。施設抽選の 0x1、施設の絵の 0x3 と分けて相互干渉を避ける
 	rng := rand.New(rand.NewPCG(seed, 0x2))
 	loader, err := maptemplate.FacilityTemplates()
@@ -335,11 +335,11 @@ func drawUrbanStreets(world w.World, g chunkGeom, streets streetTiles, bands chu
 // streetTiles は区域の街路に置くタイル。street が空なら街路を引かず、verge が空なら植え込みを置かず、
 // sidewalk が空なら歩道を描かず、centerLine が空なら車道の中央線を引かない
 type streetTiles struct {
-	street     string
-	verge      string
-	sidewalk   string
-	sidewalkW  consts.Tile           // 片側の歩道の幅
-	centerLine [numDirections]string // 北、東、南、西の辺に線を引いたタイル
+	street     rawschema.TileId
+	verge      rawschema.TileId
+	sidewalk   rawschema.TileId
+	sidewalkW  consts.Tile                     // 片側の歩道の幅
+	centerLine [numDirections]rawschema.TileId // 北、東、南、西の辺に線を引いたタイル
 }
 
 // streetTilesOf は区域の行から街路に置くタイルを組む
@@ -357,7 +357,7 @@ func streetTilesOf(d *rawschema.District) streetTiles {
 }
 
 // sidewalkOf は歩道の行からタイルと片側の幅を返す。省いた行は歩道を描かない空にする
-func sidewalkOf(w *rawschema.Sidewalk) (string, consts.Tile) {
+func sidewalkOf(w *rawschema.Sidewalk) (rawschema.TileId, consts.Tile) {
 	if w == nil {
 		return "", 0
 	}
@@ -365,17 +365,17 @@ func sidewalkOf(w *rawschema.Sidewalk) (string, consts.Tile) {
 }
 
 // centerLineTiles は中央線の4枚を streetTiles.centerLine の並びに写す。省いた行は線を引かない空にする
-func centerLineTiles(c *rawschema.StreetCenterLine) [numDirections]string {
+func centerLineTiles(c *rawschema.StreetCenterLine) [numDirections]rawschema.TileId {
 	if c == nil {
-		return [numDirections]string{}
+		return [numDirections]rawschema.TileId{}
 	}
-	return [numDirections]string{c.North, c.East, c.South, c.West}
+	return [numDirections]rawschema.TileId{c.North, c.East, c.South, c.West}
 }
 
 // streetTerrain は帯のマス (x, y) に置くタイルを返す。街路を引かない区域と、街路でない帯は下地を残す予約語を返す。
 // 北の帯は y、西の帯は x の、帯を横切る位置で塗り分ける。北西の隅は、東西の帯と南北の帯の両方が来れば交差点にし、
 // 片方だけが来ればその帯を延ばす
-func streetTerrain(x, y consts.Tile, s streetTiles, b chunkStreetBands) string {
+func streetTerrain(x, y consts.Tile, s streetTiles, b chunkStreetBands) rawschema.TileId {
 	if s.street == "" {
 		// 街路を引かない区域は、部屋の絵の帯も下地の地面のまま残す
 		return maptemplate.GroundTerrain
@@ -407,7 +407,7 @@ type streetCross struct {
 // crossTerrain は幅 width の帯のマス c に置くタイルを返す。両方の帯に当たる交わりの四角では、道の続かない側の縁を
 // まっすぐな帯の縁と同じく植え込みと歩道で塗る。曲がり角や丁字路で、道の無い側に歩道が回り込む。
 // 道の続く2つの側に挟まれた隅は歩道にし、残りを中央線の無い車道にする
-func crossTerrain(c streetCross, width consts.Tile, s streetTiles) string {
+func crossTerrain(c streetCross, width consts.Tile, s streetTiles) rawschema.TileId {
 	switch {
 	case c.acrossEW >= 0 && c.acrossNS >= 0:
 		edge := consts.Tile(0)
@@ -451,7 +451,7 @@ func sidewalkAt(pos, width, sw consts.Tile) bool {
 
 // streetBandTerrain は幅 width の帯を横切る位置 pos のマスのタイルを返す。両端は植え込みか歩道、その内側は歩道、
 // 真ん中の境を挟む2列は中央線、残りは車道にする。nearLine は真ん中より手前の列が線を引く辺、farLine は奥の列が線を引く辺
-func streetBandTerrain(pos, width consts.Tile, s streetTiles, nearLine, farLine direction) string {
+func streetBandTerrain(pos, width consts.Tile, s streetTiles, nearLine, farLine direction) rawschema.TileId {
 	switch {
 	case (pos == 0 || pos == width-1) && s.verge != "":
 		return s.verge
@@ -467,7 +467,7 @@ func streetBandTerrain(pos, width consts.Tile, s streetTiles, nearLine, farLine 
 
 // spawnUrbanEnemies はチャンクに敵を、enemies の目に倍率 multiplier を掛けた数だけ湧かせる。種類は敵テーブルから危険度で重み抽選する。
 // 壁マスに埋まる位置は避ける。危険度は呼び出し側が北進度と日数から決める。
-func spawnUrbanEnemies(world w.World, g chunkGeom, rng *rand.Rand, enemies random.Dice, multiplier float64, fac string, danger consts.Danger, isWall func(lx, ly consts.Tile) bool, occupied map[plane.Coord[consts.Tile]]bool) error {
+func spawnUrbanEnemies(world w.World, g chunkGeom, rng *rand.Rand, enemies random.Dice, multiplier float64, fac rawschema.FacilityId, danger consts.Danger, isWall func(lx, ly consts.Tile) bool, occupied map[plane.Coord[consts.Tile]]bool) error {
 	enemyTable, err := urbanEnemyTableFor(world.Resources.RawMaster, fac)
 	if err != nil {
 		return fmt.Errorf("failed to get urban enemy table: %w", err)
@@ -558,11 +558,11 @@ func tileEntitiesInRange(world w.World, loX, hiX consts.Tile) map[gc.GridElement
 	return tiles
 }
 
-// replaceTile は座標のタイルを取り除き、tileName のタイルへ置き換える。
+// replaceTile は座標のタイルを取り除き、tileID のタイルへ置き換える。
 // オートタイルのタイルは添字を仮の 0 で置き、後段の RecalcAutotileInRect が実状態から揃える。
 // 単一の絵柄のタイルは添字を付けない。付けると絵の名前に添字が付き、絵が引けずに描かれない
-func replaceTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileName string) (ecs.Entity, error) {
-	row, err := raw.GetTile(world.Resources.RawMaster, tileName)
+func replaceTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileID rawschema.TileId) (ecs.Entity, error) {
+	row, err := raw.GetTile(world.Resources.RawMaster, tileID)
 	if err != nil {
 		return ecs.Entity{}, err
 	}
@@ -570,16 +570,16 @@ func replaceTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.C
 	if row.Spawn != nil && row.Spawn.Autotile {
 		index = new(0)
 	}
-	return replaceTileIndexed(world, tiles, pos, tileName, index)
+	return replaceTileIndexed(world, tiles, pos, tileID, index)
 }
 
 // replaceTileIndexed は replaceTile と同じく置き換え、オートタイル添字 index を渡す。オートタイルしないタイルは nil を渡す
-func replaceTileIndexed(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileName string, index *int) (ecs.Entity, error) {
+func replaceTileIndexed(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileID rawschema.TileId, index *int) (ecs.Entity, error) {
 	g := gc.GridElement{Coord: pos}
 	if e, ok := tiles[g]; ok && world.ECS.Alive(e) {
 		world.ECS.RemoveEntity(e)
 	}
-	e, err := lifecycle.SpawnTile(world, tileName, pos.X, pos.Y, index)
+	e, err := lifecycle.SpawnTile(world, tileID, pos.X, pos.Y, index)
 	if err != nil {
 		return ecs.Entity{}, err
 	}

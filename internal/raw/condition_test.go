@@ -14,7 +14,7 @@ import (
 func makeDefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 	bodyParts := make([]rawschema.BodyPart, 0, gc.BodyPartCount)
 	for bp := range gc.BodyPartCount {
-		bodyParts = append(bodyParts, rawschema.BodyPart{Id: bp.ID(), Name: bp.ID(), HitWeight: 1})
+		bodyParts = append(bodyParts, rawschema.BodyPart{Id: bp.ID(), Name: rawschema.EntityName(bp.ID()), HitWeight: 1})
 	}
 	attackType := func(id rawschema.AttackCategory) rawschema.AttackType {
 		return rawschema.AttackType{
@@ -22,13 +22,13 @@ func makeDefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			Name:     string(id),
 			Range:    rawschema.AttackRangeMelee,
 			Injury:   "fracture",
-			Skill:    string(id),
+			Skill:    rawschema.SkillId(string(id)),
 			Damage:   rawschema.ProficiencyId(id + "_damage"),
 			Accuracy: rawschema.ProficiencyId(id + "_accuracy"),
 		}
 	}
 	skill := func(id rawschema.SkillId) rawschema.Skill {
-		return rawschema.Skill{Id: id, Name: id, Ability: rawschema.Str, Category: "general", Proficiencies: &[]rawschema.SkillProficiency{
+		return rawschema.Skill{Id: id, Name: rawschema.EntityName(id), Ability: rawschema.Str, Category: "general", Proficiencies: &[]rawschema.SkillProficiency{
 			{Id: rawschema.ProficiencyId(id + "_damage"), PerLevel: 1},
 			{Id: rawschema.ProficiencyId(id + "_accuracy"), PerLevel: 1},
 		}}
@@ -243,7 +243,7 @@ func TestNewSkillDefs_実データ(t *testing.T) {
 	weapons := map[string][3]string{}
 	accuracyLimbs := map[string]gc.BodyFuncKind{}
 	for _, w := range defs.Weapons {
-		weapons[string(w.AttackType)] = [3]string{w.Skill, string(w.Damage), string(w.Accuracy)}
+		weapons[string(w.AttackType)] = [3]string{string(w.Skill), string(w.Damage), string(w.Accuracy)}
 		accuracyLimbs[string(w.AttackType)] = defs.Proficiencies[w.Accuracy].BodyFunc
 	}
 	assert.Equal(t, map[string][3]string{

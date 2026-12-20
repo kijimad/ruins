@@ -36,7 +36,7 @@ func TestFitsTerrain_湖に接する区域は北の辺のすぐ外が全て湖�
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	r, ok := districtAt(raws, lakeSeed, plane.Coord[consts.Chunk]{X: 8, Y: -5}, 15, 0, DefaultGenParams().WideArea)
 	require.True(t, ok)
-	require.Equal(t, "lakeside", r.kind.Id)
+	require.Equal(t, rawschema.DistrictId("lakeside"), r.kind.Id)
 
 	got := map[string][]bool{}
 	for x := r.anchor.X; x < r.anchor.X+r.w; x++ {
@@ -51,7 +51,7 @@ func TestLotsOf_湖に接する区域は取水場と施設を北の湖へ向け�
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	r, ok := districtAt(raws, lakeSeed, plane.Coord[consts.Chunk]{X: 8, Y: -5}, 15, 0, DefaultGenParams().WideArea)
 	require.True(t, ok)
-	require.Equal(t, "lakeside", r.kind.Id)
+	require.Equal(t, rawschema.DistrictId("lakeside"), r.kind.Id)
 
 	type lotView struct {
 		facility   string
@@ -63,7 +63,7 @@ func TestLotsOf_湖に接する区域は取水場と施設を北の湖へ向け�
 	lots := lotsOf(raws, zoneCatalogFrom(raws), r, 0, DefaultGenParams().WideArea)
 	got := make([]lotView, 0, len(lots))
 	for _, l := range lots {
-		got = append(got, lotView{l.facility, l.anchor, l.w, l.h, l.facesWater, l.turns})
+		got = append(got, lotView{string(l.facility), l.anchor, l.w, l.h, l.facesWater, l.turns})
 	}
 	assert.Equal(t, []lotView{
 		{"water_intake", plane.Coord[consts.Chunk]{X: 0, Y: 0}, 3, 1, true, 0},
@@ -76,7 +76,7 @@ func TestWaterSide_湖に接する区域だけが接する湖の向きを返す(
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	r, ok := districtAt(raws, lakeSeed, plane.Coord[consts.Chunk]{X: 8, Y: -5}, 15, 0, DefaultGenParams().WideArea)
 	require.True(t, ok)
-	require.Equal(t, "lakeside", r.kind.Id)
+	require.Equal(t, rawschema.DistrictId("lakeside"), r.kind.Id)
 
 	d, ok := r.waterSide(raws, 0, plane.Coord[consts.Chunk]{X: 1}, DefaultGenParams().WideArea)
 	require.True(t, ok)
@@ -106,7 +106,7 @@ func TestRoadAt_道は湖と湖に接する区域に入らず南の門の前ま�
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	r, ok := districtAt(raws, lakeSeed, plane.Coord[consts.Chunk]{X: 8, Y: -5}, 15, 0, DefaultGenParams().WideArea)
 	require.True(t, ok)
-	require.Equal(t, "lakeside", r.kind.Id)
+	require.Equal(t, rawschema.DistrictId("lakeside"), r.kind.Id)
 
 	var inside []plane.Coord[consts.Chunk]
 	for y := r.anchor.Y - 1; y < r.anchor.Y+r.h; y++ {
@@ -130,7 +130,7 @@ func TestLayShorePiers_取水場の桟橋は入口の扉の2列から北の湖�
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	r, ok := districtAt(raws, lakeSeed, plane.Coord[consts.Chunk]{X: 8, Y: -5}, 15, 0, DefaultGenParams().WideArea)
 	require.True(t, ok)
-	require.Equal(t, "lakeside", r.kind.Id)
+	require.Equal(t, rawschema.DistrictId("lakeside"), r.kind.Id)
 	lots := lotsOf(raws, zoneCatalogFrom(raws), r, 0, DefaultGenParams().WideArea)
 	i := slices.IndexFunc(lots, func(b buildingLot) bool { return b.facility == "water_intake" })
 	require.GreaterOrEqual(t, i, 0)
@@ -218,7 +218,7 @@ func TestLakeShape_岸から浜と浅瀬と深い水の順に並び湖でない�
 		if !ok {
 			tile = "land"
 		}
-		got = append(got, tile)
+		got = append(got, string(tile))
 	}
 	assert.Equal(t, []string{"land", "land", "beach", "shallow", "shallow", "deep", "deep", "deep"}, got)
 }
@@ -251,7 +251,7 @@ func TestLandmarkLot_真ん中に建てられなければ同じ大きさで真�
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	r, ok := districtAt(raws, lakeSeed, plane.Coord[consts.Chunk]{X: 8, Y: -5}, 15, 0, DefaultGenParams().WideArea)
 	require.True(t, ok)
-	require.Equal(t, "lakeside", r.kind.Id)
+	require.Equal(t, rawschema.DistrictId("lakeside"), r.kind.Id)
 	// 湖の区域の実データは 1×1 だけなので、架空の 2×1 の施設と東の半分だけを空ける fits で大きさを順に試す規則を確かめる
 	f := rawschema.Facility{Id: "wide", Zones: []rawschema.FacilityZone{{Zone: "lake_shore"}}, Footprints: &[]rawschema.FacilityFootprint{{W: 2, H: 1, Weight: 1}}}
 	eastHalf := func(x, y, w, h consts.Chunk, _ rawschema.ZoneId) bool {
@@ -277,7 +277,7 @@ func TestFacilityTemplates_湖に接する区域の地区に建つ施設は主�
 		zones := raw.DistrictZones(d)
 		for _, f := range raw.PtrSlice(raws.Facilities) {
 			if slices.ContainsFunc(f.Zones, func(z rawschema.FacilityZone) bool { return slices.Contains(zones, z.Zone) }) {
-				got[f.Id] = loader.HasRooms(f.Id)
+				got[string(f.Id)] = loader.HasRooms(f.Id)
 			}
 		}
 	}
@@ -301,7 +301,7 @@ func TestFacilityTemplates_湖畔の1棟の絵の北の板は桟橋の2列にそ
 	require.NoError(t, err)
 
 	got := map[string][]consts.Tile{}
-	for _, fac := range []string{"lakeside_plaza", "campsite", "fishing_hut"} {
+	for _, fac := range []rawschema.FacilityId{"lakeside_plaza", "campsite", "fishing_hut"} {
 		for _, name := range loader.FacilityChunkNames(fac) {
 			_, _, cells, err := loader.LoadTemplateByName(name, 0)
 			require.NoError(t, err)

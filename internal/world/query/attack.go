@@ -7,13 +7,12 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
 
 var (
-	// errNoCommandTable は敵がCommandTableを持たないときに返す
-	errNoCommandTable = errors.New("enemy has no CommandTable component")
 	// errEmptyCommandTable は CommandTable に重みを持つ行が無いときに返す
 	errEmptyCommandTable = errors.New("command table has no weighted entry")
 	// errWeaponNoName は武器がNameを持たないときに返す
@@ -24,26 +23,20 @@ var (
 	errWeaponNoFire = errors.New("weapon has no Fire component")
 )
 
-// GetAttackFromCommandTable は敵のCommandTableからランダムに攻撃を選択し、Meleeパラメータを返す
-func GetAttackFromCommandTable(world w.World, enemyEntity ecs.Entity) (gc.Attacker, i18n.Msgid, error) {
-	commandTableComp := world.Components.CommandTable.Get(enemyEntity)
-	if commandTableComp == nil {
-		return nil, "", errNoCommandTable
-	}
-
-	commandTableName := commandTableComp.Name
-	commandTable, err := raw.GetCommandTable(world.Resources.RawMaster, commandTableName)
+// GetAttackFromCommandTable は攻撃表 commandTableID からランダムに攻撃を選択し、Meleeパラメータを返す
+func GetAttackFromCommandTable(world w.World, commandTableID rawschema.CommandTableId) (gc.Attacker, i18n.Msgid, error) {
+	commandTable, err := raw.GetCommandTable(world.Resources.RawMaster, commandTableID)
 	if err != nil {
 		return nil, "", fmt.Errorf("failed to get command table: %w", err)
 	}
 
 	entry, ok := raw.SelectCommandByWeight(commandTable, world.Resources.Config.RNG)
 	if !ok {
-		return nil, "", fmt.Errorf("%w: %s", errEmptyCommandTable, commandTableName)
+		return nil, "", fmt.Errorf("%w: %s", errEmptyCommandTable, commandTableID)
 	}
 	melee, name, err := raw.CommandEntryMelee(world.Resources.RawMaster, entry)
 	if err != nil {
-		return nil, "", fmt.Errorf("failed to get command attack from %s: %w", commandTableName, err)
+		return nil, "", fmt.Errorf("failed to get command attack from %s: %w", commandTableID, err)
 	}
 	return melee, name, nil
 }

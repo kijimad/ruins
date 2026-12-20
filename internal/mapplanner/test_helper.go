@@ -12,7 +12,7 @@ func CreateTestRawMaster() *rawschema.Raws {
 	// テスト用の基本的なタイルデータを定義
 	autotile := &rawschema.TileSpawn{Autotile: true}
 	testTiles := []rawschema.Tile{
-		{Id: "wall", Name: "wall", SpriteRender: rawschema.SpriteRender{Depth: rawschema.SpriteDepthTaller}, Spawn: &rawschema.TileSpawn{Tile: new("dwall"), Autotile: true}},
+		{Id: "wall", Name: "wall", SpriteRender: rawschema.SpriteRender{Depth: rawschema.SpriteDepthTaller}, Spawn: &rawschema.TileSpawn{Tile: new(rawschema.TileId("dwall")), Autotile: true}},
 		{Id: "floor", Name: "floor", Passable: &rawschema.Passable{}, Spawn: autotile},
 		{Id: "road", Name: "road", Passable: &rawschema.Passable{}, Spawn: autotile},
 		{Id: "dirt", Name: "dirt", Passable: &rawschema.Passable{}, Spawn: autotile},
@@ -139,11 +139,11 @@ func CreateTestRawMaster() *rawschema.Raws {
 		ItemTables:      &testItemTables,
 		EnemyTables:     &testEnemyTables,
 		Layouts: &[]rawschema.Layout{
-			{Id: "small_room", Tiles: testLayoutTiles, Start: "rect_rooms", Steps: []rawschema.EntityID{"fill_wall", "draw_rooms", "line_corridor", "doors", "isolated_walls"}},
-			{Id: "big_room", Tiles: testLayoutTiles, Start: "full_room", Steps: []rawschema.EntityID{"fill_wall", "big_room", "isolated_walls"}},
-			{Id: "cave", Tiles: testLayoutTiles, Start: "cave_noise", Steps: []rawschema.EntityID{"cave_automata", "cave_widen", "connect_rooms", "stalactites", "isolated_walls"}},
-			{Id: "ruins", Tiles: testLayoutTiles, Start: "ruined_buildings", Steps: []rawschema.EntityID{"fill_wall", "ruined_walls", "debris", "ruined_paths", "isolated_walls"}},
-			{Id: "forest", Tiles: rawschema.LayoutTiles{Floor: "ground", Wall: "wall", Void: "ground"}, Start: "forest_clearings", Steps: []rawschema.EntityID{"forest_floor", "forest_trees", "forest_trails", "forest_glades", "isolated_walls"}},
+			{Id: "small_room", Tiles: testLayoutTiles, Start: "rect_rooms", Steps: []rawschema.StepId{"fill_wall", "draw_rooms", "line_corridor", "doors", "isolated_walls"}},
+			{Id: "big_room", Tiles: testLayoutTiles, Start: "full_room", Steps: []rawschema.StepId{"fill_wall", "big_room", "isolated_walls"}},
+			{Id: "cave", Tiles: testLayoutTiles, Start: "cave_noise", Steps: []rawschema.StepId{"cave_automata", "cave_widen", "connect_rooms", "stalactites", "isolated_walls"}},
+			{Id: "ruins", Tiles: testLayoutTiles, Start: "ruined_buildings", Steps: []rawschema.StepId{"fill_wall", "ruined_walls", "debris", "ruined_paths", "isolated_walls"}},
+			{Id: "forest", Tiles: rawschema.LayoutTiles{Floor: "ground", Wall: "wall", Void: "ground"}, Start: "forest_clearings", Steps: []rawschema.StepId{"forest_floor", "forest_trees", "forest_trails", "forest_glades", "isolated_walls"}},
 			{Id: "town_plaza", Tiles: testLayoutTiles, Start: "town_plaza"},
 			{Id: "debug_town", Tiles: testLayoutTiles, Start: "debug_town"},
 		},
