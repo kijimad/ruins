@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/kijimaD/ruins/internal/worldstream"
 	"github.com/mlange-42/ark/ecs"
@@ -64,6 +65,28 @@ func TestDriver_Regenerate_今の帯を新しい値で最初から生成した�
 	for e := range kept {
 		assert.True(t, world.ECS.Alive(e), "プレイヤーとキューブと設備は残す")
 	}
+}
+
+func TestDriver_Regenerate_運転しているならプレイヤーは操縦盤に立ったまま(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3), &NewGameParams{RunSeed: 5})
+	require.NoError(t, s.Start(world))
+	cube, ok := query.ActiveCube(world)
+	require.True(t, ok)
+	seat, ok := query.CubeControlsOf(world, cube)
+	require.True(t, ok)
+	require.NoError(t, lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(seat).Coord))
+	lifecycle.StartDriving(world, cube)
+
+	p := DefaultGenParams(world.Resources.RawMaster)
+	p.WideArea.ForestCell = 2
+	require.NoError(t, s.Regenerate(world, p))
+
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	assert.False(t, world.Components.Deployed.Has(cube), "運転したまま")
+	assert.Equal(t, world.Components.GridElement.Get(seat).Coord, world.Components.GridElement.Get(player).Coord)
 }
 
 func TestDriver_Regenerate_使えない値なら帯を変えない(t *testing.T) {

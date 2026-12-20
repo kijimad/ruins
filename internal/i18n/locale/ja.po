@@ -7595,3 +7595,6 @@ msgstr "Failed to reload raw.toml. See the log for the reason."
 
 msgid "Reloaded raw.toml."
 msgstr "Reloaded raw.toml."
+
+msgid "Generation params take effect when reloaded on the overworld."
+msgstr "Generation params take effect when reloaded on the overworld."

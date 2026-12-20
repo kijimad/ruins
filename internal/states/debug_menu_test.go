@@ -73,6 +73,21 @@ func TestDebugReloadRaws_読み直したrawに入れ替え帯をその生成の�
 	assert.Equal(t, []string{"Reloaded raw.toml."}, query.GetGameLog(world).GetRecent(1))
 }
 
+func TestDebugReloadRaws_地上でなければrawを入れ替え作り直しは求めず地上で効くと伝える(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	rw := world.Resources.RawMaster
+	gen := *rw.OverworldGen
+	gen.WideArea.LakeCell = 6
+	rw.OverworldGen = &gen
+
+	require.NoError(t, debugReloadRaws(func() (rawschema.Raws, error) { return rw, nil })(world))
+
+	assert.Equal(t, &gen, world.Resources.RawMaster.OverworldGen)
+	assert.Nil(t, lifecycle.ConsumeStateChange(world))
+	assert.Equal(t, []string{"Reloaded raw.toml.", "Generation params take effect when reloaded on the overworld."}, query.GetGameLog(world).GetRecent(2))
+}
+
 func TestDebugReloadRaws_読めないか生成の調整値が使えなければrawを変えず作り直しも求めない(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
