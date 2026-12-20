@@ -57,12 +57,17 @@ func buildDistanceMap(world w.World, m *plane.DistanceMap[consts.Tile], targets 
 		if !m.Blocked(g.Coord) {
 			continue
 		}
-		id, _ := PropIDOf(world, q.Entity())
-		blocked, seen := tough[id]
-		if !seen {
-			def, ok := raw.FindDisassembly(world.Resources.RawMaster, id)
-			blocked = (ok && raw.ToolRequired(def)) || PropHardness(world, q.Entity()) > 0
-			tough[id] = blocked
+		// 据え付けた設備のように置物の行から生まれていない置物は、分解の定義も硬さも持たない
+		id, ok := PropIDOf(world, q.Entity())
+		blocked := false
+		if ok {
+			var seen bool
+			blocked, seen = tough[id]
+			if !seen {
+				def, found := raw.FindDisassembly(world.Resources.RawMaster, id)
+				blocked = (found && raw.ToolRequired(def)) || PropHardness(world, q.Entity()) > 0
+				tough[id] = blocked
+			}
 		}
 		if !blocked {
 			m.SetCost(g.Coord, gc.DistanceMapObstacleCost)

@@ -28,9 +28,10 @@ func ThrowAttackOf(world w.World, item ecs.Entity) (gc.ThrowAttack, bool) {
 	if !CanThrow(world, item) {
 		return gc.ThrowAttack{}, false
 	}
-	id, _ := ItemIDOf(world, item)
-	if attack, ok := raw.FindThrow(world.Resources.RawMaster, id); ok {
-		return attack, true
+	if id, ok := ItemIDOf(world, item); ok {
+		if attack, ok := raw.FindThrow(world.Resources.RawMaster, id); ok {
+			return attack, true
+		}
 	}
 	return throwAttackFromWeight(itemWeight(world, item)), true
 }

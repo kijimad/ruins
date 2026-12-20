@@ -87,7 +87,10 @@ var specParts = []specPart{
 	},
 	{ // 投げ。どの物も投げられるので、投げの欄を書いた投げ向きの物だけ出す
 		fromEntity: func(world w.World, e ecs.Entity) []SpecRow {
-			id, _ := query.ItemIDOf(world, e)
+			id, ok := query.ItemIDOf(world, e)
+			if !ok {
+				return nil
+			}
 			return throwRows(world, id)
 		},
 		fromSpec: func(world w.World, s gc.EntitySpec) []SpecRow {
