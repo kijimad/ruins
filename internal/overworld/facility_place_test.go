@@ -33,7 +33,7 @@ func TestPlaceFacilityAt_巣の絵を置き区画の中の置物を消す(t *tes
 	old, err := lifecycle.SpawnProp(world, "barrel", at.X+1, at.Y+1)
 	require.NoError(t, err)
 
-	require.NoError(t, PlaceFacilityAt(world, "nest", at.X, at.Y, consts.MinDanger, 1))
+	require.NoError(t, PlaceFacilityAt(world, "nest", at.X, at.Y, consts.MinDanger, 1, DefaultGenParams().Facility))
 
 	assert.False(t, world.ECS.Alive(old), "区画の中にあった置物は消える")
 	got := map[string]int{}
@@ -55,7 +55,7 @@ func TestPlaceFacilityAt_プレイヤーのいる区画には置かない(t *tes
 	require.NoError(t, err)
 	at := world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: -5, Y: -5})
 
-	err = PlaceFacilityAt(world, "nest", at.X, at.Y, consts.MinDanger, 1)
+	err = PlaceFacilityAt(world, "nest", at.X, at.Y, consts.MinDanger, 1, DefaultGenParams().Facility)
 
 	require.ErrorIs(t, err, errFacilityOverPlayer)
 }

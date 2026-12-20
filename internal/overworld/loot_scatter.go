@@ -27,17 +27,14 @@ const outdoorLootItemChannel uint64 = 0x6c6f6f745f69746d // "loot_itm"
 // occupied は草・樹木の散布と共有して重なりを避ける。group は散布ゾーン行の lootGroup から引き、
 // 抽選は建物 loot と同じ raw.SelectFromItemGroup で行い、深度は扱わない。乱数は
 // 散布とは別の salt から引き、地物や建物 loot の消費順と干渉させない。同一 seed で同一結果、再訪で一致する。
-func scatterOutdoorLoot(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], g chunkGeom, cat scatterCatalog, accept func(plane.Coord[consts.Tile]) bool, occupied map[gc.GridElement]bool) error {
+func scatterOutdoorLoot(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], g chunkGeom, cat scatterCatalog, accept func(plane.Coord[consts.Tile]) bool, occupied map[gc.GridElement]bool, multiplier float64) error {
 	groupID := cat.LootGroup
 
 	// タイル選択の seed とアイテム抽選の rng を別チャネルにする。同一 seed だと「どこに置くか」と「何を置くか」が
 	// 相関しうるので、アイテム側は専用チャネルを XOR して無相関にする
 	selSeed := random.Mix2D(runSeed^outdoorLootSalt, c.X, c.Y)
 	rng := rand.New(rand.NewPCG(selSeed^outdoorLootItemChannel, outdoorLootSalt))
-	// 置くタイル数は散布ゾーンの密度から面積で導く。反復乱数でなく密度で決めるので純関数のまま
-	count := int(math.Round(float64(g.chunkW) * float64(g.chunkH) * cat.LootDensity))
-
-	for _, rel := range scatterTiles(g.chunkW, g.chunkH, accept, selSeed, count) {
+	for _, rel := range scatterTiles(g.chunkW, g.chunkH, accept, selSeed, outdoorLootTileCount(g.chunkW, g.chunkH, cat.LootDensity, multiplier)) {
 		draws, err := raw.SelectFromItemGroup(world.Resources.RawMaster, groupID, rng)
 		if err != nil {
 			return err
@@ -57,4 +54,10 @@ func scatterOutdoorLoot(world w.World, runSeed uint64, c plane.Coord[consts.Chun
 		occupied[gc.GridElement{Coord: bl}] = true
 	}
 	return nil
+}
+
+// outdoorLootTileCount は幅 w 高さ h のチャンクに屋外の物を置くタイルの数を、密度 density に倍率 multiplier を掛けて面積から導く。
+// 乱数を使わないので、チャンクの生成は位置の純関数のまま
+func outdoorLootTileCount(w, h consts.Tile, density, multiplier float64) int {
+	return int(math.Round(float64(w) * float64(h) * density * multiplier))
 }

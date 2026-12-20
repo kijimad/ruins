@@ -17,7 +17,7 @@ import (
 type roadFeature struct{}
 
 // place は道のチャンクに、各出入り口から中心まで道を舗装する。道の種類ごとに、幅の広い道から敷く
-func (roadFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
+func (roadFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, _ GenParams) error {
 	classed, ok, err := roadSegsAt(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world), g.chunkW, g.chunkH)
 	if err != nil || !ok {
 		return err

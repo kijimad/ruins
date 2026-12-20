@@ -153,7 +153,7 @@ func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtSite, c pla
 
 // place は c が市街地の建物チャンクなら自分の建物を描く。各チャンクは自己完結するので
 // 生成順に依存しない。
-func (urbanFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
+func (urbanFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, p GenParams) error {
 	raws := world.Resources.RawMaster
 	r, ok := districtAt(raws, runSeed, c, cols, spawnRowOf(world))
 	if !ok {
@@ -177,7 +177,7 @@ func (urbanFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Ch
 		return fmt.Errorf("district %q street enemies: %w", r.kind.Id, err)
 	}
 	bands := streetsOf(r, lots).chunkBands(l)
-	return renderUrbanChunk(world, g, random.Mix2D(r.seed, l.X, l.Y), enemies, lot, l.Sub(lot.anchor), urbanDangerAt(world, c), fence, fenceProp, streetTilesOf(r.kind), bands)
+	return renderUrbanChunk(world, g, random.Mix2D(r.seed, l.X, l.Y), enemies, lot, l.Sub(lot.anchor), urbanDangerAt(world, c), fence, fenceProp, streetTilesOf(r.kind), bands, p.Facility)
 }
 
 // gateColumns は区域 r の北と南の門の絶対チャンク列を、区域を埋めた区画 lots から返す。塀の門と、道の計画が道をつなぐ所に使う。
@@ -235,7 +235,7 @@ func urbanDangerAt(world w.World, c plane.Coord[consts.Chunk]) consts.Danger {
 
 // renderUrbanChunk は1チャンクに街路と施設の絵と塀を置き、街路に enemies 体の敵を湧かせる。塀はチャンク内の座標と家具 fenceProp で受ける。
 // bands はチャンクの北西の隅に集まる帯のうち街路のもの
-func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Dice, lot buildingLot, l plane.Coord[consts.Chunk], danger consts.Danger, fence []plane.Coord[consts.Tile], fenceProp string, streets streetTiles, bands chunkStreetBands) error {
+func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Dice, lot buildingLot, l plane.Coord[consts.Chunk], danger consts.Danger, fence []plane.Coord[consts.Tile], fenceProp string, streets streetTiles, bands chunkStreetBands, p FacilityParams) error {
 	// ストリーム識別子 0x2 は建物幾何と敵配置。施設抽選の 0x1、施設の絵の 0x3 と分けて相互干渉を避ける
 	rng := rand.New(rand.NewPCG(seed, 0x2))
 	loader, err := maptemplate.FacilityTemplates()
@@ -251,7 +251,7 @@ func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Di
 			return err
 		}
 	}
-	isWall, occupied, err := spawnFacility(world, g, cells, origin, origin, lot.facility, danger, seed)
+	isWall, occupied, err := spawnFacility(world, g, cells, origin, origin, lot.facility, danger, seed, p)
 	if err != nil {
 		return err
 	}

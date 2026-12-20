@@ -131,7 +131,7 @@ func TestScatterFeature_同じseedは同じ配置(t *testing.T) {
 	run := func() []propAt {
 		world := testutil.InitTestWorld(t)
 		g := newDirtChunk(t, world)
-		require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g))
+		require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
 		return collectProps(world)
 	}
 
@@ -149,7 +149,7 @@ func TestScatterFeature_土系の空きにだけ置く(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	c := firstWastelandChunk(t)
 	g := newDirtChunk(t, world)
-	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g))
+	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
 
 	tiles := g.tiles.get()
 	seen := make(map[gc.GridElement]bool)
@@ -168,7 +168,7 @@ func TestScatterFeature_草と土の飾りを種類を混ぜて撒く(t *testing
 	world := testutil.InitTestWorld(t)
 	c := firstWastelandChunk(t)
 	g := newDirtChunk(t, world)
-	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g))
+	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
 
 	cat, err := scatterCatalogFrom(world.Resources.RawMaster, zoneWild)
 	require.NoError(t, err)
@@ -192,7 +192,7 @@ func TestScatterFeature_wasteland以外は置かない(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	c := firstNonWastelandChunk(t)
 	g := newDirtChunk(t, world)
-	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g))
+	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
 
 	assert.Empty(t, collectProps(world), "wasteland 以外では散布しない")
 }
@@ -204,7 +204,7 @@ func TestScatterFeature_外周は空けて横断できる(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	c := firstWastelandChunk(t)
 	g := newDirtChunk(t, world)
-	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g))
+	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
 
 	// 壁として扱うのは Passable を持たない地形と置物だけ。草地・plant・moving_stone は歩行可能
 	blocked := collectBlockingTiles(world)
@@ -429,4 +429,24 @@ func TestPlaceScatterEntry_置いた置物と衛星をチャンクの置物の�
 		got[x] = ix.hasProp(at(x))
 	}
 	assert.Equal(t, map[consts.Tile]bool{0: false, 1: true, 2: true, 3: false}, got)
+}
+
+func TestOutdoorLootTileCount_密度に倍率を掛けて面積から導く(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name       string
+		multiplier float64
+		want       int
+	}{
+		{"倍率1は密度のまま", 1, 5},
+		{"倍率0.4は減らす", 0.4, 2},
+		{"倍率2は倍", 2, 10},
+		{"倍率0は置かない", 0, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, outdoorLootTileCount(50, 50, 0.002, tt.multiplier))
+		})
+	}
 }

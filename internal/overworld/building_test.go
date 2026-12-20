@@ -295,7 +295,7 @@ func TestGolden_Building(t *testing.T) {
 				}
 			}
 			g := chunkGeom{chunkW: w, chunkH: h, tiles: &tileIndex{world: world, loX: 0, hiX: w}}
-			_, _, err := spawnFacility(world, g, cells, 0, 0, tt.lot.facility, 1, tt.lot.seed)
+			_, _, err := spawnFacility(world, g, cells, 0, 0, tt.lot.facility, 1, tt.lot.seed, DefaultGenParams().Facility)
 			require.NoError(t, err)
 			img, err := RenderRegion(world, image.Rect(0, 0, int(w), int(h)), RegionSpritePx)
 			require.NoError(t, err)

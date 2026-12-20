@@ -123,7 +123,7 @@ func (s lakeShape) layPier(from, step plane.Coord[consts.Tile], limit consts.Til
 // lakeFeature は湖のチャンクに水面と、隣の湖に接する区域の区画から伸ばす桟橋を描く
 type lakeFeature struct{}
 
-func (lakeFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
+func (lakeFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, _ GenParams) error {
 	raws := world.Resources.RawMaster
 	spawnRow := spawnRowOf(world)
 	t, reg := shownTerrainAt(raws, runSeed, c, cols, spawnRow)

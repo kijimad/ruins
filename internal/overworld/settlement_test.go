@@ -50,7 +50,7 @@ func TestSettlementFeature_集落のチャンクに施設を置く(t *testing.T)
 				}
 			}
 			g := chunkGeom{offsetX: 0, offsetY: 0, chunkW: chunkW, chunkH: chunkH, tiles: &tileIndex{world: world, loX: 0, hiX: chunkW}}
-			require.NoError(t, settlementFeature{}.place(world, seed, c, cols, g))
+			require.NoError(t, settlementFeature{}.place(world, seed, c, cols, g, DefaultGenParams()))
 
 			doors := 0
 			q := ecs.NewFilter1[gc.Door](world.ECS).Query()
@@ -79,7 +79,7 @@ func TestSettlementFeature_集落でないチャンクには何も置かない(t
 		}
 	}
 	g := chunkGeom{offsetX: 0, offsetY: 0, chunkW: chunkW, chunkH: chunkH, tiles: &tileIndex{world: world, loX: 0, hiX: chunkW}}
-	require.NoError(t, settlementFeature{}.place(world, 123, c, cols, g))
+	require.NoError(t, settlementFeature{}.place(world, 123, c, cols, g, DefaultGenParams()))
 	doors := 0
 	q := ecs.NewFilter1[gc.Door](world.ECS).Query()
 	for q.Next() {

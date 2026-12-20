@@ -172,7 +172,7 @@ type openTerrainFeature struct{}
 // どのチャンクを散布するかとカタログの選択は scatterCatalogForChunk に集約する。草と土の飾りは絶対タイル
 // 座標の、置物はチャンク相対座標と絶対チャンク seed の純関数で選び、帯の整列がずれても再訪一致する。
 // 地面判定と占有は帯ローカルの実エンティティで引き、経路判定は絶対タイル座標で道の直線と比べる。
-func (openTerrainFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
+func (openTerrainFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, p GenParams) error {
 	cat, ok, err := scatterCatalogForChunk(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world))
 	if err != nil || !ok {
 		return err
@@ -192,7 +192,7 @@ func (openTerrainFeature) place(world w.World, runSeed uint64, c plane.Coord[con
 		return err
 	}
 	// 草・置物の後に拾える loot を疎に撒く。accept と occupied を共有し、地面かつ非占有のタイルにだけ置く
-	return scatterOutdoorLoot(world, runSeed, c, g, cat, sc.accept, sc.occupied)
+	return scatterOutdoorLoot(world, runSeed, c, g, cat, sc.accept, sc.occupied, p.WideArea.LootMultiplier)
 }
 
 // scatterChunk は1チャンクの散布の間で共有する状態。occupied は先に置いた草・置物を含み、後の散布が重ならない

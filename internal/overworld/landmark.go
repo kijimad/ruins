@@ -52,7 +52,7 @@ func landmarkOrigins(w, h, chunkW, chunkH consts.Tile) []plane.Coord[consts.Tile
 // place は当選チャンクの荒れ地に、ランドマークの施設の絵を1つ置く。景色の脇役なので主役の地物には譲り、構図を
 // 壊さない。地物の優先度は chunkTypeAt が一元管理するので、ランドマークは「このチャンクの種別が
 // ランドマークか」を問い合わせるだけにする。上位地物を足しても chunkTypeAt を直せば済む。
-func (wildernessLandmarkFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
+func (wildernessLandmarkFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, p GenParams) error {
 	spawnRow := spawnRowOf(world)
 	if chunkTypeAt(world.Resources.RawMaster, runSeed, c, cols, spawnRow) != chunkLandmark {
 		return nil
@@ -78,7 +78,7 @@ func (wildernessLandmarkFeature) place(world w.World, runSeed uint64, c plane.Co
 		return nil
 	}
 	o := origins[rng.IntN(len(origins))]
-	if _, _, err := spawnFacility(world, g, cells, o.X, o.Y, fac, urbanDangerAt(world, c), seed); err != nil {
+	if _, _, err := spawnFacility(world, g, cells, o.X, o.Y, fac, urbanDangerAt(world, c), seed, p.Facility); err != nil {
 		return fmt.Errorf("failed to place landmark %q: %w", fac, err)
 	}
 	return nil

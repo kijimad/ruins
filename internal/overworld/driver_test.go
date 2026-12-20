@@ -308,7 +308,7 @@ func TestNewChunkGen_集落は種別分類と一致し帯へ束縛される(t *t
 	require.True(t, found, "前提: 集落と分類されるチャンクが見つかる")
 
 	world := testutil.InitTestWorld(t)
-	gen := NewChunkGen(world, seed, chunkW, chunkH, cols, mapplanner.PlannerTypeOverworldField)
+	gen := NewChunkGen(world, seed, chunkW, chunkH, cols, mapplanner.PlannerTypeOverworldField, DefaultGenParams())
 	require.NoError(t, gen(c, 0, 0))
 
 	// 集落の施設の扉が置かれ、オーバーワールド帯へ束縛される。原野の散布は扉を置かないので、扉で施設を見分ける

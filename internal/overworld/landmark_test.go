@@ -67,7 +67,7 @@ func TestWildernessLandmark_原野の当選チャンクに小構造物が決定�
 			}
 		}
 		g := chunkGeom{offsetX: 0, offsetY: 0, chunkW: 50, chunkH: 50, tiles: &tileIndex{world: world, loX: 0, hiX: 50}}
-		require.NoError(t, wildernessLandmarkFeature{}.place(world, seed, c, landmarkTestCols, g))
+		require.NoError(t, wildernessLandmarkFeature{}.place(world, seed, c, landmarkTestCols, g, DefaultGenParams()))
 		return landmarkEntities(world)
 	}
 	a := build()
@@ -124,9 +124,9 @@ func TestSpawnFacility_絵がチャンクからはみ出すとエラー(t *testi
 			cells[y][x] = maptemplate.MapCell{Terrain: consts.TileNameDirt}
 		}
 	}
-	_, _, err := spawnFacility(world, g, cells, 3, 3, "abandoned_hut", 1, 1)
+	_, _, err := spawnFacility(world, g, cells, 3, 3, "abandoned_hut", 1, 1, DefaultGenParams().Facility)
 	require.NoError(t, err, "右下の端までちょうど収まる")
-	_, _, err = spawnFacility(world, g, cells, 4, 3, "abandoned_hut", 1, 1)
+	_, _, err = spawnFacility(world, g, cells, 4, 3, "abandoned_hut", 1, 1, DefaultGenParams().Facility)
 	require.ErrorIs(t, err, errFacilityOutOfChunk)
 }
 
@@ -152,7 +152,7 @@ func TestSpawnFacility_下地を残すマスの下が土の地面でないとエ
 				require.NoError(t, err)
 			}
 			g := chunkGeom{chunkW: 1, chunkH: 1, tiles: &tileIndex{world: world, loX: 0, hiX: 1}}
-			_, _, err := spawnFacility(world, g, cells, 0, 0, "abandoned_hut", 1, 1)
+			_, _, err := spawnFacility(world, g, cells, 0, 0, "abandoned_hut", 1, 1, DefaultGenParams().Facility)
 			assert.ErrorIs(t, err, tt.wantErr)
 		})
 	}

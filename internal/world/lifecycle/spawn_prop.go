@@ -24,9 +24,9 @@ var (
 	errDrawLoot = errors.New("failed to draw item")
 )
 
-// FillStorage は収納 storage に、置物の行 prop の件数のダイスの回数だけ戦利品表 tableID から危険度 danger で引いて入れる。
+// FillStorage は収納 storage に、置物の行 prop の件数のダイスに倍率 multiplier を掛けた回数だけ、戦利品表 tableID から危険度 danger で引いて入れる。
 // prop は収納を持つ行に限る。件数を持たない行は1回引く。何も入らなければ開けない置物にする
-func FillStorage(world w.World, storage ecs.Entity, prop rawschema.Prop, tableID string, danger consts.Danger, rng *rand.Rand) error {
+func FillStorage(world w.World, storage ecs.Entity, prop rawschema.Prop, tableID string, danger consts.Danger, multiplier float64, rng *rand.Rand) error {
 	table, err := raw.GetItemTable(world.Resources.RawMaster, tableID)
 	if err != nil {
 		return fmt.Errorf("failed to get ItemTable '%s': %w", tableID, err)
@@ -39,7 +39,7 @@ func FillStorage(world w.World, storage ecs.Entity, prop rawschema.Prop, tableID
 		}
 		dice = d
 	}
-	for range dice.Roll(rng) {
+	for range random.Scale(rng, dice.Roll(rng), multiplier) {
 		draws, err := raw.DrawFromItemTable(world.Resources.RawMaster, table, rng, int(danger))
 		if err != nil {
 			return fmt.Errorf("%w: %w", errDrawLoot, err)

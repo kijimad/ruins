@@ -154,7 +154,7 @@ func placeNest(world w.World, center plane.Coord[consts.Tile], facility string) 
 			continue
 		}
 		mid := plane.Coord[consts.Tile]{X: ox + width/2, Y: oy + height/2}
-		if err := overworld.PlaceFacilityAt(world, facility, ox, oy, nestDanger(world, mid), seed); err != nil {
+		if err := overworld.PlaceFacilityAt(world, facility, ox, oy, nestDanger(world, mid), seed, overworld.DefaultGenParams().Facility); err != nil {
 			return ecs.Entity{}, false, err
 		}
 		spawner, ok := findPlacedSpawner(world, ox, oy, width, height)

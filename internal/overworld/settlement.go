@@ -18,7 +18,7 @@ import (
 // 施設は扉が道の側を向く向きで置き、チャンクの縁から施設の玄関まで道を伸ばす
 type settlementFeature struct{}
 
-func (settlementFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
+func (settlementFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, p GenParams) error {
 	raws := world.Resources.RawMaster
 	if chunkTypeAt(raws, runSeed, c, cols, spawnRowOf(world)) != chunkSettlement {
 		return nil
@@ -27,7 +27,7 @@ func (settlementFeature) place(world w.World, runSeed uint64, c plane.Coord[cons
 	if err != nil {
 		return err
 	}
-	if _, _, err := spawnFacility(world, g, l.cells, l.origin.X, l.origin.Y, l.fac, urbanDangerAt(world, c), l.seed); err != nil {
+	if _, _, err := spawnFacility(world, g, l.cells, l.origin.X, l.origin.Y, l.fac, urbanDangerAt(world, c), l.seed, p.Facility); err != nil {
 		return fmt.Errorf("failed to place settlement %q: %w", l.fac, err)
 	}
 	network, ok := roadNetworkOf(raws)

@@ -391,7 +391,7 @@ func TestFillStorage_失敗した段のエラーを返し収納のままにす�
 			world.Resources.RawMaster = raws
 			prop := rawschema.Prop{Name: "wooden_crate", Storage: &rawschema.StorageRaw{LootCount: tt.lootCount}}
 
-			err = FillStorage(world, crate, prop, tt.tableID, tt.danger, rand.New(rand.NewPCG(1, 1)))
+			err = FillStorage(world, crate, prop, tt.tableID, tt.danger, 1, rand.New(rand.NewPCG(1, 1)))
 
 			require.ErrorIs(t, err, tt.want)
 			assert.Equal(t, []gc.InteractionKind{gc.InteractionMelee, gc.InteractionStorage}, world.Components.Interactable.Get(crate).Interactions)
@@ -413,7 +413,7 @@ func TestFillStorage_何も引けなければ開けない置物にする(t *test
 	}
 	prop := rawschema.Prop{Name: "wooden_crate", Storage: &rawschema.StorageRaw{}}
 
-	require.NoError(t, FillStorage(world, crate, prop, "test_item_table", 99, rand.New(rand.NewPCG(1, 1))))
+	require.NoError(t, FillStorage(world, crate, prop, "test_item_table", 99, 1, rand.New(rand.NewPCG(1, 1))))
 
 	assert.False(t, query.HasStorageItems(world, crate))
 	assert.Equal(t, []gc.InteractionKind{gc.InteractionMelee}, world.Components.Interactable.Get(crate).Interactions)
@@ -429,7 +429,7 @@ func TestFillStorage_件数のダイスの範囲で表から引いて入れる(t
 	crate, err := SpawnProp(world, "wooden_crate", 0, 0)
 	require.NoError(t, err)
 
-	require.NoError(t, FillStorage(world, crate, prop, *prop.Storage.LootTableId, 1, rand.New(rand.NewPCG(1, 1))))
+	require.NoError(t, FillStorage(world, crate, prop, *prop.Storage.LootTableId, 1, 1, rand.New(rand.NewPCG(1, 1))))
 
 	count := 0
 	q := ecs.NewFilter1[gc.LocationInStorage](world.ECS).Query()
@@ -444,4 +444,41 @@ func TestFillStorage_件数のダイスの範囲で表から引いて入れる(t
 	assert.GreaterOrEqual(t, count, dice.Min())
 	assert.LessOrEqual(t, count, dice.Max())
 	assert.Equal(t, []gc.InteractionKind{gc.InteractionMelee, gc.InteractionStorage}, world.Components.Interactable.Get(crate).Interactions)
+}
+
+func TestFillStorage_件数のダイスに倍率を掛けた回数だけ引く(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name       string
+		multiplier float64
+		want       int
+	}{
+		{"倍率1は件数のまま", 1, 4},
+		{"倍率0.5は半分", 0.5, 2},
+		{"倍率2は倍", 2, 8},
+		{"倍率0は何も入れない", 0, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			raws := world.Resources.RawMaster
+			raws.ItemTables = &[]rawschema.ItemTable{{
+				Id:      "test_item_table",
+				Entries: []rawschema.ItemTableEntry{{Id: "test_item_group", Weight: 1, MinDanger: 1, MaxDanger: 5}},
+			}}
+			raws.ItemGroups = &[]rawschema.ItemGroup{{
+				Id:      "test_item_group",
+				Entries: []rawschema.ItemGroupEntry{{Id: "healing_potion", Weight: 1, Pack: "1d1"}},
+			}}
+			world.Resources.RawMaster = raws
+			crate, err := SpawnProp(world, "wooden_crate", 0, 0)
+			require.NoError(t, err)
+			prop := rawschema.Prop{Name: "wooden_crate", Storage: &rawschema.StorageRaw{LootCount: new("4d1")}}
+
+			require.NoError(t, FillStorage(world, crate, prop, "test_item_table", 1, tt.multiplier, rand.New(rand.NewPCG(1, 1))))
+
+			assert.Len(t, query.GetStorageItems(world, crate), tt.want)
+		})
+	}
 }

@@ -286,7 +286,7 @@ func TestNewChunkGen_集落の扉は道の側を向き道が集落の縁まで�
 	require.NotZero(t, facing, "前提: 集落が見つかる")
 
 	world := testutil.InitTestWorld(t)
-	gen := NewChunkGen(world, seed, chunkW, chunkH, planTestCols, mapplanner.PlannerTypeOverworldField)
+	gen := NewChunkGen(world, seed, chunkW, chunkH, planTestCols, mapplanner.PlannerTypeOverworldField, DefaultGenParams())
 	road := s.Add(stepOf(facing))
 	for _, c := range []plane.Coord[consts.Chunk]{s, road} {
 		require.NoError(t, gen(c, c.X.Tiles(chunkW), c.Y.Tiles(chunkH)))
