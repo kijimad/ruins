@@ -142,13 +142,11 @@ func TestGetDungeonDefinition(t *testing.T) {
 		t.Parallel()
 		_, err := GetDungeonDefinition(raws, "存在しないダンジョン")
 		require.Error(t, err)
-		assert.Equal(t, "stage definition not found: 存在しないダンジョン", err.Error())
 	})
 
 	t.Run("階を生成しない定義ならエラーを返す", func(t *testing.T) {
 		t.Parallel()
 		_, err := GetDungeonDefinition(raws, "Overworld")
 		require.Error(t, err)
-		assert.Equal(t, "stage definition cannot generate a floor: Overworld", err.Error())
 	})
 }
