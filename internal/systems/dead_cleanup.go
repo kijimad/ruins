@@ -62,28 +62,28 @@ func (sys *DeadCleanupSystem) Update(world w.World) error {
 
 		gridElement := world.Components.GridElement.Get(entity)
 
-		// テーブル名はロード時に参照検証済みで、ここで失敗するのは整合性バグ
+		// 表の id はロード時に参照検証済みで、ここで失敗するのは整合性バグ
 		dropTable, err := raw.GetDropTable(rawMaster, dropTableID)
 		if err != nil {
 			return fmt.Errorf("failed to get drop table: %w", err)
 		}
 
 		// アイテム選択
-		materialName, err := raw.SelectDropByWeight(dropTable, world.Resources.Config.RNG)
+		itemID, err := raw.SelectDropByWeight(dropTable, world.Resources.Config.RNG)
 		if err != nil {
 			return err
 		}
 		// ドロップしない
-		if materialName == "" {
+		if itemID == "" {
 			continue
 		}
 
-		// フィールドにアイテムをスポーン。素材名はロード時に参照検証済み
-		_, err = lifecycle.SpawnFieldItem(world, materialName, gridElement.X, gridElement.Y, 1)
+		// フィールドにアイテムをスポーン。アイテムの id はロード時に参照検証済み
+		_, err = lifecycle.SpawnFieldItem(world, itemID, gridElement.X, gridElement.Y, 1)
 		if err != nil {
 			return fmt.Errorf("failed to spawn drop item: %w", err)
 		}
-		logger.Debug("spawn drop item", "material", materialName, "x", gridElement.X, "y", gridElement.Y)
+		logger.Debug("spawn drop item", "item", itemID, "x", gridElement.X, "y", gridElement.Y)
 	}
 
 	// 撃破統計: 除去する敵を run 統計へ加算する
