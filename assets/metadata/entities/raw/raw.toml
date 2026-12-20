@@ -16494,11 +16494,11 @@
   id = "meatball"
   material = "food"
   name = "Meatball"
-  providesNutrition = 84
+  providesNutrition = 105
   spriteKey = "meatball"
   spriteSheetName = "field"
   stageLength = 1500
-  value = 22
+  value = 30
   weight = "150 g"
   [items.consumable]
     targetGroup = "ALLY"
@@ -19376,11 +19376,11 @@
   id = "fried_chicken"
   material = "food"
   name = "Fried Chicken"
-  providesNutrition = 90
+  providesNutrition = 120
   spriteKey = "fried_chiken"
   spriteSheetName = "field"
   stageLength = 3000
-  value = 30
+  value = 40
   weight = "200 g"
   [items.consumable]
     targetGroup = "ALLY"
@@ -20181,7 +20181,7 @@
   spriteKey = "smoked_fish"
   spriteSheetName = "field"
   stageLength = 1500
-  value = 28
+  value = 45
   weight = "200 g"
   [items.consumable]
     targetGroup = "ALLY"
@@ -26214,6 +26214,54 @@
   [[recipes.inputs]]
     amount = 2
     id = "rag"
+
+[[recipes]]
+  id = "smoked_fish"
+  name = "Smoked Fish"
+
+  [[recipes.inputs]]
+    amount = 1
+    id = "salmon"
+
+  [[recipes.tools]]
+    category = "heating"
+    grade = 1
+
+  [[recipes.tools]]
+    category = "cookware"
+    grade = 1
+
+[[recipes]]
+  id = "fried_chicken"
+  name = "Fried Chicken"
+
+  [[recipes.inputs]]
+    amount = 1
+    id = "chicken_meat"
+
+  [[recipes.tools]]
+    category = "heating"
+    grade = 1
+
+  [[recipes.tools]]
+    category = "cookware"
+    grade = 1
+
+[[recipes]]
+  id = "meatball"
+  name = "Meatball"
+
+  [[recipes.inputs]]
+    amount = 1
+    id = "minced_meat"
+
+  [[recipes.tools]]
+    category = "heating"
+    grade = 1
+
+  [[recipes.tools]]
+    category = "cookware"
+    grade = 1
 
 [[rectRoomStarts]]
   id = "rect_rooms"
