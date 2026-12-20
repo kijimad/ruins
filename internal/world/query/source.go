@@ -7,9 +7,9 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// GetEntityID は実体を生んだ行の id を、表を問わず返す。種類の違う実体どうしを比べる所と並べる所に使う。
+// SourceIDOf は実体を生んだ行の id を、表を問わず返す。種類の違う実体どうしを比べる所と並べる所に使う。
 // 行から生まれていなければ空文字を返す。空文字どうしは等しいので、比べる側で除く。行を引くときは種類ごとのコンポーネントを読む
-func GetEntityID(world w.World, entity ecs.Entity) string {
+func SourceIDOf(world w.World, entity ecs.Entity) string {
 	if !world.ECS.Alive(entity) {
 		return ""
 	}
@@ -63,27 +63,9 @@ func MemberIDOf(world w.World, entity ecs.Entity) (rawschema.MemberId, bool) {
 	return world.Components.MemberSource.Get(entity).ID, true
 }
 
-// CommandTableOf は entity の member の行が持つ攻撃表の id を返す。member の行から生まれていないか、行が攻撃表を持たなければ ok は偽。
+// MemberRowOf は entity を生んだ member の行を返す。member の行から生まれていなければ ok は偽。
 // MemberSource の行が raw に無ければ、整合性の誤りとして error を返す
-func CommandTableOf(world w.World, entity ecs.Entity) (rawschema.CommandTableId, bool, error) {
-	member, ok, err := memberRowOf(world, entity)
-	if err != nil || !ok || member.CommandTableId == nil {
-		return "", false, err
-	}
-	return *member.CommandTableId, true, nil
-}
-
-// DropTableOf は entity の member の行が持つドロップ表の id を返す。member の行から生まれていないか、行がドロップ表を持たなければ ok は偽。
-// MemberSource の行が raw に無ければ、整合性の誤りとして error を返す
-func DropTableOf(world w.World, entity ecs.Entity) (rawschema.DropTableId, bool, error) {
-	member, ok, err := memberRowOf(world, entity)
-	if err != nil || !ok || member.DropTableId == nil {
-		return "", false, err
-	}
-	return *member.DropTableId, true, nil
-}
-
-func memberRowOf(world w.World, entity ecs.Entity) (rawschema.Member, bool, error) {
+func MemberRowOf(world w.World, entity ecs.Entity) (rawschema.Member, bool, error) {
 	id, ok := MemberIDOf(world, entity)
 	if !ok {
 		return rawschema.Member{}, false, nil

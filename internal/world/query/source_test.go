@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestGetEntityID_どの表から生まれた実体もその行のidを返す(t *testing.T) {
+func TestSourceIDOf_どの表から生まれた実体もその行のidを返す(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name  string
@@ -34,18 +34,18 @@ func TestGetEntityID_どの表から生まれた実体もその行のidを返す
 			world := testutil.InitTestWorld(t)
 			e := world.ECS.NewEntity()
 			tt.build(world, e)
-			assert.Equal(t, tt.want, GetEntityID(world, e))
+			assert.Equal(t, tt.want, SourceIDOf(world, e))
 		})
 	}
 }
 
-func TestGetEntityID_消えた実体は空文字(t *testing.T) {
+func TestSourceIDOf_消えた実体は空文字(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	e := world.ECS.NewEntity()
 	world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "sword"})
 	world.ECS.RemoveEntity(e)
-	assert.Empty(t, GetEntityID(world, e))
+	assert.Empty(t, SourceIDOf(world, e))
 }
 
 func TestItemIDOf_PropIDOf_据え付けた設備はアイテムの行のidだけを持つ(t *testing.T) {
@@ -67,53 +67,37 @@ func TestItemIDOf_PropIDOf_据え付けた設備はアイテムの行のidだけ
 	assert.Equal(t, found{Item: "deployable_heater", ItemOK: true}, found{item, itemOK, prop, propOK})
 }
 
-func TestCommandTableOf_DropTableOf_memberの行が無ければエラーを返す(t *testing.T) {
+func TestMemberRowOf_memberの行が無ければエラーを返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	world.Resources.RawMaster = rawschema.Raws{}
 	e := world.ECS.NewEntity()
 	world.Components.MemberSource.Add(e, &gc.MemberSource{ID: "ghost"})
 
-	_, _, cmdErr := CommandTableOf(world, e)
-	_, _, dropErr := DropTableOf(world, e)
-	want := raw.KeyNotFoundError{Key: "ghost", Collection: "Members"}
+	_, _, err := MemberRowOf(world, e)
 	var got raw.KeyNotFoundError
-	require.ErrorAs(t, cmdErr, &got)
-	assert.Equal(t, want, got)
-	require.ErrorAs(t, dropErr, &got)
-	assert.Equal(t, want, got)
+	require.ErrorAs(t, err, &got)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "ghost", Collection: "Members"}, got)
 }
 
-func TestCommandTableOf_DropTableOf_memberの行から導く(t *testing.T) {
+func TestMemberRowOf_memberから生まれた実体だけが行を持つ(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	world.Resources.RawMaster = rawschema.Raws{Members: &[]rawschema.Member{
-		{Id: "bat", CommandTableId: new(rawschema.CommandTableId("bat")), DropTableId: new(rawschema.DropTableId("bat_drop"))},
-		{Id: "plain"},
-	}}
-	bat := world.ECS.NewEntity()
-	world.Components.MemberSource.Add(bat, &gc.MemberSource{ID: "bat"})
-	plain := world.ECS.NewEntity()
-	world.Components.MemberSource.Add(plain, &gc.MemberSource{ID: "plain"})
+	bat := rawschema.Member{Id: "bat", CommandTableId: new(rawschema.CommandTableId("bat"))}
+	world.Resources.RawMaster = rawschema.Raws{Members: &[]rawschema.Member{bat}}
+	enemy := world.ECS.NewEntity()
+	world.Components.MemberSource.Add(enemy, &gc.MemberSource{ID: "bat"})
 	item := world.ECS.NewEntity()
 	world.Components.ItemSource.Add(item, &gc.ItemSource{ID: "sword"})
 
 	type found struct {
-		Command   rawschema.CommandTableId
-		CommandOK bool
-		Drop      rawschema.DropTableId
-		DropOK    bool
+		Member rawschema.Member
+		OK     bool
 	}
 	of := func(e ecs.Entity) found {
-		c, cok, err := CommandTableOf(world, e)
+		m, ok, err := MemberRowOf(world, e)
 		require.NoError(t, err)
-		d, dok, err := DropTableOf(world, e)
-		require.NoError(t, err)
-		return found{c, cok, d, dok}
+		return found{m, ok}
 	}
-	assert.Equal(t, []found{
-		{Command: "bat", CommandOK: true, Drop: "bat_drop", DropOK: true},
-		{},
-		{},
-	}, []found{of(bat), of(plain), of(item)}, "行の欄を持つ member だけが表を持つ")
+	assert.Equal(t, []found{{Member: bat, OK: true}, {}}, []found{of(enemy), of(item)})
 }

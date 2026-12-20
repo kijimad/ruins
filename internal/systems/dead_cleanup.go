@@ -49,11 +49,11 @@ func (sys *DeadCleanupSystem) Update(world w.World) error {
 
 	for _, entity := range toDelete {
 		// ドロップに必要なコンポーネントをチェック
-		dropTableID, ok, err := query.DropTableOf(world, entity)
+		member, ok, err := query.MemberRowOf(world, entity)
 		if err != nil {
 			return fmt.Errorf("failed to get drop table: %w", err)
 		}
-		if !ok {
+		if !ok || member.DropTableId == nil {
 			continue
 		}
 		if !world.Components.GridElement.Has(entity) {
@@ -63,7 +63,7 @@ func (sys *DeadCleanupSystem) Update(world w.World) error {
 		gridElement := world.Components.GridElement.Get(entity)
 
 		// 表の id はロード時に参照検証済みで、ここで失敗するのは整合性バグ
-		dropTable, err := raw.GetDropTable(rawMaster, dropTableID)
+		dropTable, err := raw.GetDropTable(rawMaster, *member.DropTableId)
 		if err != nil {
 			return fmt.Errorf("failed to get drop table: %w", err)
 		}

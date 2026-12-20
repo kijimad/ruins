@@ -235,7 +235,7 @@ func TestSortEntitiesWithMixedComponents(t *testing.T) {
 }
 
 // TestSortEntities_同名で行のidが無ければ副キーは空文字扱いで安定ソートに落ちる は、
-// GetEntityID が行から生まれていないエンティティに空文字を返し、
+// SourceIDOf が行から生まれていないエンティティに空文字を返し、
 // 同名の並びが安定ソートで作成順のまま保たれることを固定する。
 func TestSortEntities_同名で行のidが無ければ副キーは空文字扱いで安定ソートに落ちる(t *testing.T) {
 	t.Parallel()

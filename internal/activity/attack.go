@@ -207,12 +207,12 @@ func getAttackParams(attacker ecs.Entity, world w.World) (gc.Attacker, i18n.Msgi
 		attack, name, err := query.GetMeleeFromWeapon(world, weapon)
 		return attack, name, weapon, err
 	}
-	tableID, ok, err := query.CommandTableOf(world, attacker)
+	member, ok, err := query.MemberRowOf(world, attacker)
 	if err != nil {
 		return nil, "", gc.InvalidEntity, err
 	}
-	if ok {
-		attack, name, err := query.GetAttackFromCommandTable(world, tableID)
+	if ok && member.CommandTableId != nil {
+		attack, name, err := query.GetAttackFromCommandTable(world, *member.CommandTableId)
 		return attack, name, gc.InvalidEntity, err
 	}
 	if world.Components.Abilities.Has(attacker) {

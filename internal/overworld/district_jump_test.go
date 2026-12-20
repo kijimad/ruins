@@ -75,13 +75,13 @@ func TestDriver_JumpToDistrict_キューブが2台あっても重ならず設備
 	for _, cube := range cubes {
 		ids := map[string]bool{}
 		for _, f := range query.BodyFacilities(world, cube) {
-			ids[query.GetEntityID(world, f)] = true
+			ids[query.SourceIDOf(world, f)] = true
 		}
 		assert.True(t, ids["deployable_cube_controls"], "操縦盤は車体と一緒に動く")
 	}
 	firstIDs := map[string]bool{}
 	for _, f := range query.BodyFacilities(world, first) {
-		firstIDs[query.GetEntityID(world, f)] = true
+		firstIDs[query.SourceIDOf(world, f)] = true
 	}
 	assert.Equal(t, map[string]bool{"deployable_cube_controls": true, "deployable_storage": true, "cube_frame": true}, firstIDs, "枠と容器も一緒に動く")
 }

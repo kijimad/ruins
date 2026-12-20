@@ -246,7 +246,7 @@ func buildPassCosts(world w.World, si *gc.SpatialIndex) {
 			continue
 		}
 		most := world.Components.Passage.Get(cur).Cost
-		if passage.Cost > most || (passage.Cost == most && GetEntityID(world, e) < GetEntityID(world, cur)) {
+		if passage.Cost > most || (passage.Cost == most && SourceIDOf(world, e) < SourceIDOf(world, cur)) {
 			si.CostliestPassages[g] = e
 		}
 	}

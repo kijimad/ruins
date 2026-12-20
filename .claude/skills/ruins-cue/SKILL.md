@@ -54,8 +54,8 @@ raw のデータの形・値の制約・行の間の参照は `internal/rawschem
 - 既定値の `*[] | _` は Go の `Unify` で落ちるので使わない。行の中の任意フィールドの省略は `if x != _|_` で判定する。
 - 表が自分自身を参照する索引は、表の定義の中に置くと評価が循環する。`#Raws` の通常フィールドに置く。`tileSpawns_ref` が例。
 - id の重複は `#Raws` に `<x>Ids_unique: {for i, x in xs {(x.id): i}} @rawgen(-)` を置く。同じ id に別の添字が入り、値の衝突で落ちる。
-- 実体は生まれた行の id を、総称のコンポーネント `gc.Source[K]` を表の id の型で具体化した `gc.ItemSource`・`gc.PropSource` などに持つ。行を引くときはこれを読み、表を問わない `query.GetEntityID` は比べる所と並べる所だけに使う。
-- 実体を生む表どうしは id を重ねない。`query.GetEntityID` で種類の違う実体を比べても行が1つに決まるようにする。生まれた行の id のコンポーネントを足したら `entitySourceIds_unique` に並べる。
+- 実体は生まれた行の id を、総称のコンポーネント `gc.Source[K]` を表の id の型で具体化した `gc.ItemSource`・`gc.PropSource` などに持つ。行を引くときはこれを読み、表を問わない `query.SourceIDOf` は比べる所と並べる所だけに使う。
+- 実体を生む表どうしは id を重ねない。`query.SourceIDOf` で種類の違う実体を比べても行が1つに決まるようにする。生まれた行の id のコンポーネントを足したら `entitySourceIds_unique` に並べる。
 - 複数の表の集計や件数など CUE で素直に書けない規則は Go の `raw.validateRules` に置く。
 
 ## 検証とテスト

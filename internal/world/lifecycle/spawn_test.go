@@ -234,10 +234,10 @@ func TestSpawnEnemy_WithDropTable(t *testing.T) {
 	enemy, err := SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "fireball")
 	require.NoError(t, err, "火の玉の生成に失敗")
 
-	dropTable, ok, err := query.DropTableOf(world, enemy)
+	member, ok, err := query.MemberRowOf(world, enemy)
 	require.NoError(t, err)
-	assert.True(t, ok, "火の玉の行はドロップ表を持つ")
-	assert.Equal(t, rawschema.DropTableId("fireball"), dropTable)
+	require.True(t, ok)
+	assert.Equal(t, new(rawschema.DropTableId("fireball")), member.DropTableId, "火の玉の行はドロップ表を持つ")
 }
 
 func TestSpawnEnemy_AI(t *testing.T) {
