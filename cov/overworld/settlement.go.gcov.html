@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">87.5&nbsp;%</td>
-            <td class="headerCovTableEntry">152</td>
-            <td class="headerCovTableEntry">133</td>
+            <td class="headerCovTableEntryMed">87.7&nbsp;%</td>
+            <td class="headerCovTableEntry">154</td>
+            <td class="headerCovTableEntry">135</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 04:33:07</td>
+            <td class="headerValue">2026-12-20 04:53:03</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -130,14 +130,14 @@
 <span id="L68"><span class="lineNum">      68</span> <span class="tlaUNC">           0 :                 return settlementLayout{}, fmt.Errorf(&quot;failed to plan settlement %q: %w&quot;, fac, err)</span></span>
 <span id="L69"><span class="lineNum">      69</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :         facing := settlementFacing(raws, runSeed, c, cols, spawnRow)</span></span>
-<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :         fence := fenceOf(raws)</span></span>
-<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :         cells := facingCells(base, facing, rng, fence)</span></span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :         fence, door := fenceOf(raws), doorOf(raws)</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :         cells := facingCells(base, facing, rng, fence, door)</span></span>
 <span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :         origin := plane.Coord[consts.Tile]{X: chunkW/2 - consts.Tile(len(cells[0]))/2, Y: chunkH/2 - consts.Tile(len(cells))/2}</span></span>
 <span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :         along := origin.X</span></span>
 <span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :         if facing == RoadW || facing == RoadE {</span></span>
 <span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :                 along = origin.Y</span></span>
 <span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :         return settlementLayout{fac: fac, seed: seed, cells: cells, origin: origin, facing: facing, entrance: along + entranceOf(cells, facing, fence)}, nil</span></span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :         return settlementLayout{fac: fac, seed: seed, cells: cells, origin: origin, facing: facing, entrance: along + entranceOf(cells, facing, fence, door)}, nil</span></span>
 <span id="L79"><span class="lineNum">      79</span>              : }</span>
 <span id="L80"><span class="lineNum">      80</span>              : </span>
 <span id="L81"><span class="lineNum">      81</span>              : // drivewaySegs はチャンクの縁から施設の絵の手前まで、玄関の位置を通る道の辺を絶対タイル座標で返す。絵の中は施設の柵や地面のままにする</span>
@@ -165,7 +165,7 @@
 <span id="L103"><span class="lineNum">     103</span>              : </span>
 <span id="L104"><span class="lineNum">     104</span>              : // entranceOf は絵 cells の side の側の縁に沿った玄関の位置を、絵の中の座標で返す。玄関はその縁の両側を柵に挟まれた切れ目の真ん中にする。</span>
 <span id="L105"><span class="lineNum">     105</span>              : // 切れ目が無ければ、その側に最も近い扉の並びの真ん中にする。偶数の幅の道が切れ目の真ん中に来るよう、真ん中は大きい側へ寄せる</span>
-<span id="L106"><span class="lineNum">     106</span>              : func entranceOf(cells [][]maptemplate.MapCell, side RoadDir, fence func(maptemplate.MapCell) bool) consts.Tile {</span>
+<span id="L106"><span class="lineNum">     106</span>              : func entranceOf(cells [][]maptemplate.MapCell, side RoadDir, fence, door func(maptemplate.MapCell) bool) consts.Tile {</span>
 <span id="L107"><span class="lineNum">     107</span> <span class="tlaGNC">           2 :         middle := func(r [2]int) consts.Tile { return consts.Tile((r[0] + r[1] + 1) / 2) }</span></span>
 <span id="L108"><span class="lineNum">     108</span> <span class="tlaGNC">           1 :         if r, ok := fenceGap(cells, side, fence); ok {</span></span>
 <span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">           1 :                 return middle(r)</span></span>
@@ -175,7 +175,7 @@
 <span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">           1 :                 depthMax = len(cells[0])</span></span>
 <span id="L114"><span class="lineNum">     114</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">           1 :         for depth := range depthMax {</span></span>
-<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">           2 :                 if doors := runsOf(edgeLine(cells, side, depth), func(c maptemplate.MapCell) bool { return c.Prop == &quot;door&quot; }); len(doors) &gt; 0 {</span></span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">           1 :                 if doors := runsOf(edgeLine(cells, side, depth), door); len(doors) &gt; 0 {</span></span>
 <span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">           1 :                         return middle(doors[0])</span></span>
 <span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L119"><span class="lineNum">     119</span>              :         }</span>
@@ -184,7 +184,7 @@
 <span id="L122"><span class="lineNum">     122</span>              : </span>
 <span id="L123"><span class="lineNum">     123</span>              : // entranceSide は絵の玄関がある側を返す。縁に柵がある絵では、両側を柵に挟まれた切れ目がある縁の側にする。切れ目が複数の縁にあれば</span>
 <span id="L124"><span class="lineNum">     124</span>              : // roadDirs の順で最初の側にする。柵の無い絵では、縁に最も近い扉の側にする。玄関の側が決まらなければ0</span>
-<span id="L125"><span class="lineNum">     125</span>              : func entranceSide(cells [][]maptemplate.MapCell, fence func(maptemplate.MapCell) bool) RoadDir {</span>
+<span id="L125"><span class="lineNum">     125</span>              : func entranceSide(cells [][]maptemplate.MapCell, fence, door func(maptemplate.MapCell) bool) RoadDir {</span>
 <span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">           1 :         fenced := false</span></span>
 <span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">           1 :         for _, d := range roadDirs {</span></span>
 <span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">           1 :                 if _, ok := fenceGap(cells, d, fence); ok {</span></span>
@@ -195,7 +195,7 @@
 <span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">           1 :         if fenced {</span></span>
 <span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">           1 :                 return 0</span></span>
 <span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L136"><span class="lineNum">     136</span> <span class="tlaGNC">           1 :         return doorSide(cells)</span></span>
+<span id="L136"><span class="lineNum">     136</span> <span class="tlaGNC">           1 :         return doorSide(cells, door)</span></span>
 <span id="L137"><span class="lineNum">     137</span>              : }</span>
 <span id="L138"><span class="lineNum">     138</span>              : </span>
 <span id="L139"><span class="lineNum">     139</span>              : // fenceGap は絵の side の側の縁で、両側を柵に挟まれた切れ目の範囲を返す。縁の角の柵の無いマスは切れ目にしない</span>
@@ -247,79 +247,89 @@
 <span id="L185"><span class="lineNum">     185</span>              : }</span>
 <span id="L186"><span class="lineNum">     186</span>              : </span>
 <span id="L187"><span class="lineNum">     187</span>              : // fenceOf はマスに柵の類が立つかを返す判定を、raw の置物の行から作る。隣とつながる形の置物を柵とみなす。raw で隣とつながる形を</span>
-<span id="L188"><span class="lineNum">     188</span>              : // 持つ置物は柵の類だけなので、柵でない物をその形で描くときはこの判定を見直す。id の集合は作るときに一度だけ組み、</span>
-<span id="L189"><span class="lineNum">     189</span>              : // 判定は読むだけなので並行して呼べる。空の id と raw に無い id は柵でない</span>
-<span id="L190"><span class="lineNum">     190</span>              : func fenceOf(raws rawschema.Raws) func(maptemplate.MapCell) bool {</span>
-<span id="L191"><span class="lineNum">     191</span> <span class="tlaGNC">           1 :         linked := map[string]bool{}</span></span>
-<span id="L192"><span class="lineNum">     192</span> <span class="tlaGNC">           1 :         props := raw.PtrSlice(raws.Props)</span></span>
-<span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">           1 :         for i := range props {</span></span>
-<span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">           1 :                 if props[i].SpriteRender.HasShape(rawschema.Linked) {</span></span>
-<span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">           1 :                         linked[props[i].Id] = true</span></span>
-<span id="L196"><span class="lineNum">     196</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L197"><span class="lineNum">     197</span>              :         }</span>
-<span id="L198"><span class="lineNum">     198</span> <span class="tlaGNC">           2 :         return func(c maptemplate.MapCell) bool { return linked[c.Prop] }</span></span>
-<span id="L199"><span class="lineNum">     199</span>              : }</span>
-<span id="L200"><span class="lineNum">     200</span>              : </span>
-<span id="L201"><span class="lineNum">     201</span>              : // settlementAt は集落の種類を raw の settlements の行から重みの比で選ぶ。純粋に (runSeed, 座標) の</span>
-<span id="L202"><span class="lineNum">     202</span>              : // 関数で、地図の分類と生成の両方がこれを使うので種類の見た目と実体が一致する。</span>
-<span id="L203"><span class="lineNum">     203</span>              : // 行は読み込み時に1つ以上あり、重みは1以上であることを検証している。</span>
-<span id="L204"><span class="lineNum">     204</span>              : func settlementAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk]) rawschema.Settlement {</span>
-<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">           1 :         rows := raw.PtrSlice(raws.Settlements)</span></span>
-<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">           1 :         total := 0</span></span>
-<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">           1 :         for i := range rows {</span></span>
-<span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">           1 :                 total += int(rows[i].Weight)</span></span>
-<span id="L209"><span class="lineNum">     209</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L210"><span class="lineNum">     210</span> <span class="tlaGNC">           1 :         roll := int(random.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindSettlement).Salt, c.X, c.Y) % uint64(total))</span></span>
-<span id="L211"><span class="lineNum">     211</span> <span class="tlaGNC">           1 :         for i := range rows {</span></span>
-<span id="L212"><span class="lineNum">     212</span> <span class="tlaGNC">           1 :                 roll -= int(rows[i].Weight)</span></span>
-<span id="L213"><span class="lineNum">     213</span> <span class="tlaGNC">           1 :                 if roll &lt; 0 {</span></span>
-<span id="L214"><span class="lineNum">     214</span> <span class="tlaGNC">           1 :                         return rows[i]</span></span>
-<span id="L215"><span class="lineNum">     215</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L216"><span class="lineNum">     216</span>              :         }</span>
-<span id="L217"><span class="lineNum">     217</span> <span class="tlaUNC">           0 :         return rows[len(rows)-1]</span></span>
-<span id="L218"><span class="lineNum">     218</span>              : }</span>
-<span id="L219"><span class="lineNum">     219</span>              : </span>
-<span id="L220"><span class="lineNum">     220</span>              : // facingCells は施設の絵 cells を、玄関が facing の側を向く回転と反転から rng で1つ選んで返す。玄関がその側を向く向きが無ければ、</span>
-<span id="L221"><span class="lineNum">     221</span>              : // 全ての向きから選ぶ</span>
-<span id="L222"><span class="lineNum">     222</span>              : func facingCells(cells [][]maptemplate.MapCell, facing RoadDir, rng *rand.Rand, fence func(maptemplate.MapCell) bool) [][]maptemplate.MapCell {</span>
-<span id="L223"><span class="lineNum">     223</span> <span class="tlaGNC">           1 :         all := make([][][]maptemplate.MapCell, 0, 8)</span></span>
-<span id="L224"><span class="lineNum">     224</span> <span class="tlaGNC">           1 :         var matched [][][]maptemplate.MapCell</span></span>
-<span id="L225"><span class="lineNum">     225</span> <span class="tlaGNC">           1 :         for turns := range 4 {</span></span>
-<span id="L226"><span class="lineNum">     226</span> <span class="tlaGNC">           1 :                 for _, mirror := range []bool{false, true} {</span></span>
-<span id="L227"><span class="lineNum">     227</span> <span class="tlaGNC">           1 :                         t := maptemplate.TransformCells(cells, turns, mirror)</span></span>
-<span id="L228"><span class="lineNum">     228</span> <span class="tlaGNC">           1 :                         all = append(all, t)</span></span>
-<span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">           1 :                         if entranceSide(t, fence) == facing {</span></span>
-<span id="L230"><span class="lineNum">     230</span> <span class="tlaGNC">           1 :                                 matched = append(matched, t)</span></span>
-<span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L232"><span class="lineNum">     232</span>              :                 }</span>
-<span id="L233"><span class="lineNum">     233</span>              :         }</span>
-<span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">           1 :         if len(matched) == 0 {</span></span>
-<span id="L235"><span class="lineNum">     235</span> <span class="tlaUNC">           0 :                 matched = all</span></span>
-<span id="L236"><span class="lineNum">     236</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">           1 :         return matched[rng.IntN(len(matched))]</span></span>
-<span id="L238"><span class="lineNum">     238</span>              : }</span>
-<span id="L239"><span class="lineNum">     239</span>              : </span>
-<span id="L240"><span class="lineNum">     240</span>              : // doorSide は絵の扉のうち縁に最も近いものが向く側を返す。扉が無ければ0</span>
-<span id="L241"><span class="lineNum">     241</span>              : func doorSide(cells [][]maptemplate.MapCell) RoadDir {</span>
-<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">           1 :         h, w := len(cells), len(cells[0])</span></span>
-<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">           1 :         best, side := h+w, RoadDir(0)</span></span>
-<span id="L244"><span class="lineNum">     244</span> <span class="tlaGNC">           1 :         for y, row := range cells {</span></span>
-<span id="L245"><span class="lineNum">     245</span> <span class="tlaGNC">           1 :                 for x, cell := range row {</span></span>
-<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">           1 :                         if cell.Prop != &quot;door&quot; {</span></span>
-<span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">           1 :                                 continue</span></span>
-<span id="L248"><span class="lineNum">     248</span>              :                         }</span>
-<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">           1 :                         for _, e := range []struct {</span></span>
-<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">           1 :                                 d    int</span></span>
-<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 :                                 side RoadDir</span></span>
-<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">           1 :                         }{{y, RoadN}, {h - 1 - y, RoadS}, {x, RoadW}, {w - 1 - x, RoadE}} {</span></span>
-<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :                                 if e.d &lt; best {</span></span>
-<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :                                         best, side = e.d, e.side</span></span>
-<span id="L255"><span class="lineNum">     255</span> <span class="tlaGNC">           1 :                                 }</span></span>
-<span id="L256"><span class="lineNum">     256</span>              :                         }</span>
-<span id="L257"><span class="lineNum">     257</span>              :                 }</span>
-<span id="L258"><span class="lineNum">     258</span>              :         }</span>
-<span id="L259"><span class="lineNum">     259</span> <span class="tlaGNC">           1 :         return side</span></span>
-<span id="L260"><span class="lineNum">     260</span>              : }</span>
+<span id="L188"><span class="lineNum">     188</span>              : // 持つ置物は柵の類だけなので、柵でない物をその形で描くときはこの判定を見直す</span>
+<span id="L189"><span class="lineNum">     189</span>              : func fenceOf(raws rawschema.Raws) func(maptemplate.MapCell) bool {</span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaGNC">           2 :         return propWhere(raws, func(p rawschema.Prop) bool { return p.SpriteRender.HasShape(rawschema.Linked) })</span></span>
+<span id="L191"><span class="lineNum">     191</span>              : }</span>
+<span id="L192"><span class="lineNum">     192</span>              : </span>
+<span id="L193"><span class="lineNum">     193</span>              : // doorOf はマスに扉が立つかを返す判定を、raw の置物の行から作る。扉の欄を持つ置物を扉とみなす</span>
+<span id="L194"><span class="lineNum">     194</span>              : func doorOf(raws rawschema.Raws) func(maptemplate.MapCell) bool {</span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">           2 :         return propWhere(raws, func(p rawschema.Prop) bool { return p.Door != nil })</span></span>
+<span id="L196"><span class="lineNum">     196</span>              : }</span>
+<span id="L197"><span class="lineNum">     197</span>              : </span>
+<span id="L198"><span class="lineNum">     198</span>              : // propWhere はマスの置物が match に当たるかを返す判定を作る。id の集合は作るときに一度だけ組み、</span>
+<span id="L199"><span class="lineNum">     199</span>              : // 判定は読むだけなので並行して呼べる。空の id と raw に無い id は当たらない</span>
+<span id="L200"><span class="lineNum">     200</span>              : func propWhere(raws rawschema.Raws, match func(rawschema.Prop) bool) func(maptemplate.MapCell) bool {</span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">           1 :         ids := map[string]bool{}</span></span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">           1 :         props := raw.PtrSlice(raws.Props)</span></span>
+<span id="L203"><span class="lineNum">     203</span> <span class="tlaGNC">           1 :         for i := range props {</span></span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">           1 :                 if match(props[i]) {</span></span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">           1 :                         ids[props[i].Id] = true</span></span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L207"><span class="lineNum">     207</span>              :         }</span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">           2 :         return func(c maptemplate.MapCell) bool { return ids[c.Prop] }</span></span>
+<span id="L209"><span class="lineNum">     209</span>              : }</span>
+<span id="L210"><span class="lineNum">     210</span>              : </span>
+<span id="L211"><span class="lineNum">     211</span>              : // settlementAt は集落の種類を raw の settlements の行から重みの比で選ぶ。純粋に (runSeed, 座標) の</span>
+<span id="L212"><span class="lineNum">     212</span>              : // 関数で、地図の分類と生成の両方がこれを使うので種類の見た目と実体が一致する。</span>
+<span id="L213"><span class="lineNum">     213</span>              : // 行は読み込み時に1つ以上あり、重みは1以上であることを検証している。</span>
+<span id="L214"><span class="lineNum">     214</span>              : func settlementAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk]) rawschema.Settlement {</span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaGNC">           1 :         rows := raw.PtrSlice(raws.Settlements)</span></span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaGNC">           1 :         total := 0</span></span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaGNC">           1 :         for i := range rows {</span></span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaGNC">           1 :                 total += int(rows[i].Weight)</span></span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L220"><span class="lineNum">     220</span> <span class="tlaGNC">           1 :         roll := int(random.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindSettlement).Salt, c.X, c.Y) % uint64(total))</span></span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaGNC">           1 :         for i := range rows {</span></span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaGNC">           1 :                 roll -= int(rows[i].Weight)</span></span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaGNC">           1 :                 if roll &lt; 0 {</span></span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaGNC">           1 :                         return rows[i]</span></span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L226"><span class="lineNum">     226</span>              :         }</span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaUNC">           0 :         return rows[len(rows)-1]</span></span>
+<span id="L228"><span class="lineNum">     228</span>              : }</span>
+<span id="L229"><span class="lineNum">     229</span>              : </span>
+<span id="L230"><span class="lineNum">     230</span>              : // facingCells は施設の絵 cells を、玄関が facing の側を向く回転と反転から rng で1つ選んで返す。玄関がその側を向く向きが無ければ、</span>
+<span id="L231"><span class="lineNum">     231</span>              : // 全ての向きから選ぶ</span>
+<span id="L232"><span class="lineNum">     232</span>              : func facingCells(cells [][]maptemplate.MapCell, facing RoadDir, rng *rand.Rand, fence, door func(maptemplate.MapCell) bool) [][]maptemplate.MapCell {</span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">           1 :         all := make([][][]maptemplate.MapCell, 0, 8)</span></span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">           1 :         var matched [][][]maptemplate.MapCell</span></span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">           1 :         for turns := range 4 {</span></span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">           1 :                 for _, mirror := range []bool{false, true} {</span></span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">           1 :                         t := maptemplate.TransformCells(cells, turns, mirror)</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           1 :                         all = append(all, t)</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">           1 :                         if entranceSide(t, fence, door) == facing {</span></span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">           1 :                                 matched = append(matched, t)</span></span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L242"><span class="lineNum">     242</span>              :                 }</span>
+<span id="L243"><span class="lineNum">     243</span>              :         }</span>
+<span id="L244"><span class="lineNum">     244</span> <span class="tlaGNC">           1 :         if len(matched) == 0 {</span></span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaUNC">           0 :                 matched = all</span></span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">           1 :         return matched[rng.IntN(len(matched))]</span></span>
+<span id="L248"><span class="lineNum">     248</span>              : }</span>
+<span id="L249"><span class="lineNum">     249</span>              : </span>
+<span id="L250"><span class="lineNum">     250</span>              : // doorSide は絵の扉のうち縁に最も近いものが向く側を返す。扉が無ければ0</span>
+<span id="L251"><span class="lineNum">     251</span>              : func doorSide(cells [][]maptemplate.MapCell, door func(maptemplate.MapCell) bool) RoadDir {</span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">           1 :         h, w := len(cells), len(cells[0])</span></span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :         best, side := h+w, RoadDir(0)</span></span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :         for y, row := range cells {</span></span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaGNC">           1 :                 for x, cell := range row {</span></span>
+<span id="L256"><span class="lineNum">     256</span> <span class="tlaGNC">           1 :                         if !door(cell) {</span></span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L258"><span class="lineNum">     258</span>              :                         }</span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaGNC">           1 :                         for _, e := range []struct {</span></span>
+<span id="L260"><span class="lineNum">     260</span> <span class="tlaGNC">           1 :                                 d    int</span></span>
+<span id="L261"><span class="lineNum">     261</span> <span class="tlaGNC">           1 :                                 side RoadDir</span></span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">           1 :                         }{{y, RoadN}, {h - 1 - y, RoadS}, {x, RoadW}, {w - 1 - x, RoadE}} {</span></span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaGNC">           1 :                                 if e.d &lt; best {</span></span>
+<span id="L264"><span class="lineNum">     264</span> <span class="tlaGNC">           1 :                                         best, side = e.d, e.side</span></span>
+<span id="L265"><span class="lineNum">     265</span> <span class="tlaGNC">           1 :                                 }</span></span>
+<span id="L266"><span class="lineNum">     266</span>              :                         }</span>
+<span id="L267"><span class="lineNum">     267</span>              :                 }</span>
+<span id="L268"><span class="lineNum">     268</span>              :         }</span>
+<span id="L269"><span class="lineNum">     269</span> <span class="tlaGNC">           1 :         return side</span></span>
+<span id="L270"><span class="lineNum">     270</span>              : }</span>
         </pre>
               </td>
             </tr>

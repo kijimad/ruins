@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 04:33:07</td>
+            <td class="headerValue">2026-12-20 04:53:03</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -224,7 +224,7 @@
 <span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">           1 :                         {Id: &quot;isolated_walls&quot;, Kind: rawschema.SimpleStepKindIsolatedWalls},</span></span>
 <span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">           1 :                 },</span></span>
 <span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           1 :                 CorridorSteps:    &amp;[]rawschema.CorridorStep{{Id: &quot;line_corridor&quot;, Width: 3}},</span></span>
-<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :                 DoorSteps:        &amp;[]rawschema.DoorStep{{Id: &quot;doors&quot;, Chance: 0.8}},</span></span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :                 DoorSteps:        &amp;[]rawschema.DoorStep{{Id: &quot;doors&quot;, Chance: 0.8, PropId: &quot;door&quot;}},</span></span>
 <span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :                 BigRoomSteps:     &amp;[]rawschema.BigRoomStep{{Id: &quot;big_room&quot;, PillarSpacing: rawschema.RandInt{Base: 3, Spread: 4}, ObstacleArea: 30, MazeGapChance: 0.3, PlatformRadius: rawschema.RandInt{Base: 2, Spread: 3}}},</span></span>
 <span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">           1 :                 AutomataSteps:    &amp;[]rawschema.AutomataStep{{Id: &quot;cave_automata&quot;, Iterations: 3, WallNeighbors: 6, MinRoomTiles: 10}},</span></span>
 <span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">           1 :                 WidenSteps:       &amp;[]rawschema.WidenStep{{Id: &quot;cave_widen&quot;, Chance: 0.3}},</span></span>

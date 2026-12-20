@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 04:33:07</td>
+            <td class="headerValue">2026-12-20 04:53:03</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -71,7 +71,7 @@
 <span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/inputmapper&quot;</span>
 <span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/keybind&quot;</span>
 <span id="L11"><span class="lineNum">      11</span>              :         &quot;github.com/kijimaD/ruins/internal/menuloop&quot;</span>
-<span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
+<span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/raw&quot;</span>
 <span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/menuframe&quot;</span>
 <span id="L14"><span class="lineNum">      14</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/overlay&quot;</span>
 <span id="L15"><span class="lineNum">      15</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/uicore&quot;</span>
@@ -127,9 +127,9 @@
 <span id="L65"><span class="lineNum">      65</span>              :         },</span>
 <span id="L66"><span class="lineNum">      66</span>              :         {</span>
 <span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :                 label: func(world w.World) string { return query.T(world, &quot;Drain&quot;) },</span></span>
-<span id="L68"><span class="lineNum">      68</span>              :                 // 熱は抜けないので、熱をためる物は並べない</span>
+<span id="L68"><span class="lineNum">      68</span>              :                 // くべてためた量は抜けないので、くべてためる物は並べない</span>
 <span id="L69"><span class="lineNum">      69</span>              :                 lists: func(world w.World, store ecs.Entity) bool {</span>
-<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :                         return world.Components.EnergyStore.Get(store).Kind != rawschema.EnergyKindHeat</span></span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :                         return !raw.BurnsFuel(world.Resources.RawMaster, world.Components.EnergyStore.Get(store).Kind)</span></span>
 <span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :                 },</span></span>
 <span id="L72"><span class="lineNum">      72</span>              :                 sinkOf: StoreDrainSink,</span>
 <span id="L73"><span class="lineNum">      73</span>              :                 movable: func(world w.World, store ecs.Entity) bool {</span>

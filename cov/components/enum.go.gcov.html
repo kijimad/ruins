@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 04:33:07</td>
+            <td class="headerValue">2026-12-20 04:53:03</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -93,18 +93,18 @@
 <span id="L31"><span class="lineNum">      31</span>              : </span>
 <span id="L32"><span class="lineNum">      32</span>              : // String は raw の bodyParts の id を返す。表示名は query.BodyPartName で引く</span>
 <span id="L33"><span class="lineNum">      33</span>              : func (bp BodyPart) String() string {</span>
-<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         return bodyPartMetas[bp].id</span></span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         return bodyPartIDs[bp]</span></span>
 <span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L36"><span class="lineNum">      36</span>              : </span>
 <span id="L37"><span class="lineNum">      37</span>              : // ID は raw の bodyParts の id を返す</span>
 <span id="L38"><span class="lineNum">      38</span>              : func (bp BodyPart) ID() string {</span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         return bodyPartMetas[bp].id</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         return bodyPartIDs[bp]</span></span>
 <span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L41"><span class="lineNum">      41</span>              : </span>
 <span id="L42"><span class="lineNum">      42</span>              : // BodyPartByID は raw の bodyParts の id から部位を返す。該当が無ければ ok=false</span>
 <span id="L43"><span class="lineNum">      43</span>              : func BodyPartByID(id string) (BodyPart, bool) {</span>
 <span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         for bp := range BodyPartCount {</span></span>
-<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :                 if bodyPartMetas[bp].id == id {</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :                 if bodyPartIDs[bp] == id {</span></span>
 <span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :                         return bp, true</span></span>
 <span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L48"><span class="lineNum">      48</span>              :         }</span>

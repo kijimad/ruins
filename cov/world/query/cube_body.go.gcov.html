@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryLo">74.4&nbsp;%</td>
+            <td class="headerCovTableEntryMed">75.2&nbsp;%</td>
             <td class="headerCovTableEntry">250</td>
-            <td class="headerCovTableEntry">186</td>
+            <td class="headerCovTableEntry">188</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 04:33:07</td>
+            <td class="headerValue">2026-12-20 04:53:03</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -81,7 +81,7 @@
 <span id="L19"><span class="lineNum">      19</span>              : // fourNeighbors は上下左右の隣への差</span>
 <span id="L20"><span class="lineNum">      20</span>              : var fourNeighbors = []plane.Coord[consts.Tile]{{Y: -1}, {X: 1}, {Y: 1}, {X: -1}}</span>
 <span id="L21"><span class="lineNum">      21</span>              : </span>
-<span id="L22"><span class="lineNum">      22</span>              : // DefaultBodyShape は最初の車体と、核から組み上げる車体の形を返す。操縦盤のマスからの相対位置で、幅3×長さ4、前は北。</span>
+<span id="L22"><span class="lineNum">      22</span>              : // DefaultBodyShape は最初の車体の形を返す。操縦盤のマスからの相対位置で、幅3×長さ4、前は北。</span>
 <span id="L23"><span class="lineNum">      23</span>              : // 操縦盤は前の列の右端にある</span>
 <span id="L24"><span class="lineNum">      24</span>              : func DefaultBodyShape() []plane.Coord[consts.Tile] {</span>
 <span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 :         var out []plane.Coord[consts.Tile]</span></span>
@@ -193,8 +193,8 @@
 <span id="L131"><span class="lineNum">     131</span>              : </span>
 <span id="L132"><span class="lineNum">     132</span>              : // InCubeBody は coord が cube の車体のマスかを返す</span>
 <span id="L133"><span class="lineNum">     133</span>              : func InCubeBody(world w.World, cube ecs.Entity, coord plane.Coord[consts.Tile]) bool {</span>
-<span id="L134"><span class="lineNum">     134</span> <span class="tlaUNC">           0 :         return BodySet(world, cube)[coord]</span></span>
-<span id="L135"><span class="lineNum">     135</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">           1 :         return BodySet(world, cube)[coord]</span></span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L136"><span class="lineNum">     136</span>              : </span>
 <span id="L137"><span class="lineNum">     137</span>              : // BodyFacilities は cube の車体のマスにある設備と枠を返す。操縦盤も含む。位置を持たなければ空を返す</span>
 <span id="L138"><span class="lineNum">     138</span>              : func BodyFacilities(world w.World, cube ecs.Entity) []ecs.Entity {</span>

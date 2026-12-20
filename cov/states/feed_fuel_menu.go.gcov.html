@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 04:33:07</td>
+            <td class="headerValue">2026-12-20 04:53:03</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -73,7 +73,7 @@
 <span id="L11"><span class="lineNum">      11</span>              :         &quot;github.com/kijimaD/ruins/internal/inputmapper&quot;</span>
 <span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/keybind&quot;</span>
 <span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/kijimaD/ruins/internal/menuloop&quot;</span>
-<span id="L14"><span class="lineNum">      14</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              :         &quot;github.com/kijimaD/ruins/internal/raw&quot;</span>
 <span id="L15"><span class="lineNum">      15</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/menuframe&quot;</span>
 <span id="L16"><span class="lineNum">      16</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/overlay&quot;</span>
 <span id="L17"><span class="lineNum">      17</span>              :         &quot;github.com/kijimaD/ruins/internal/widgets/styled&quot;</span>
@@ -107,7 +107,7 @@
 <span id="L45"><span class="lineNum">      45</span>              : // 油と電気をためる物は同じ種別の入れ物から移す。上限まで満ちたらメニューを閉じる。</span>
 <span id="L46"><span class="lineNum">      46</span>              : // メニューを開いている間はターンが進まないので、くべるたびに store の状態を確かめ直さない</span>
 <span id="L47"><span class="lineNum">      47</span>              : func StoreFillSink(world w.World, store ecs.Entity) FuelSink {</span>
-<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         heat := world.Components.EnergyStore.Get(store).Kind == rawschema.EnergyKindHeat</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         heat := raw.BurnsFuel(world.Resources.RawMaster, world.Components.EnergyStore.Get(store).Kind)</span></span>
 <span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         return FuelSink{</span></span>
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :                 title: func(world w.World) string {</span></span>
 <span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :                         return query.T(world, &quot;Fill %s (%s)&quot;, query.GetEntityName(store, world), energyText(world, store))</span></span>

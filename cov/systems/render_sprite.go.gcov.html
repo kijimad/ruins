@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 04:33:07</td>
+            <td class="headerValue">2026-12-20 04:53:03</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -598,7 +598,7 @@
 <span id="L536"><span class="lineNum">     536</span> <span class="tlaUNC">           0 :         q := query.ActiveFilter3[gc.SpriteRender, gc.GridElement, gc.Tile](world).Query()</span></span>
 <span id="L537"><span class="lineNum">     537</span> <span class="tlaUNC">           0 :         for q.Next() {</span></span>
 <span id="L538"><span class="lineNum">     538</span> <span class="tlaUNC">           0 :                 sr, g, _ := q.Get()</span></span>
-<span id="L539"><span class="lineNum">     539</span> <span class="tlaUNC">           0 :                 if sr.SpriteSheetName != &quot;tile&quot; || !view.contains(g.Coord) {</span></span>
+<span id="L539"><span class="lineNum">     539</span> <span class="tlaUNC">           0 :                 if !view.contains(g.Coord) {</span></span>
 <span id="L540"><span class="lineNum">     540</span> <span class="tlaUNC">           0 :                         continue</span></span>
 <span id="L541"><span class="lineNum">     541</span>              :                 }</span>
 <span id="L542"><span class="lineNum">     542</span> <span class="tlaUNC">           0 :                 _, n, ok := strings.CutLast(sr.SpriteKey, &quot;_&quot;)</span></span>

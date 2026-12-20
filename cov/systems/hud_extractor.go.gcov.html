@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 04:33:07</td>
+            <td class="headerValue">2026-12-20 04:53:03</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -124,9 +124,9 @@
 <span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :                 playerMaxHP = hp.Max</span></span>
 <span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :                 playerWeight = query.CarriedWeight(world, entity)</span></span>
 <span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :                 playerMaxWeight = limit</span></span>
-<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :                 if world.Components.HealthStatus.Has(entity) {</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :                 if world.Components.BodyTemp.Has(entity) {</span></span>
 <span id="L66"><span class="lineNum">      66</span>              :                         // セーブ由来のオフセットはクランプ幅の外でありうるので、割合を 0..1 に収める</span>
-<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :                         offset := world.Components.HealthStatus.Get(entity).BodyTempOffset</span></span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :                         offset := world.Components.BodyTemp.Get(entity).Offset</span></span>
 <span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :                         bodyTempRatio = math.Max(0, math.Min(1, (offset-bodyTempMin)/(bodyTempMax-bodyTempMin)))</span></span>
 <span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :                         bodyTempVisible = true</span></span>
 <span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :                 }</span></span>
@@ -200,7 +200,7 @@
 <span id="L138"><span class="lineNum">     138</span> <span class="tlaGNC">           1 :                 world.Resources.RawMaster, sb.RunSeed, sb.NorthIndex, sb.SpawnChunkY(), sb.ChunkW, sb.ChunkH,</span></span>
 <span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">           1 :                 area, playerTile, hasPlayer, query.CubeTiles(world), query.DiscoveredChunks(world, sb),</span></span>
 <span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           1 :         )</span></span>
-<span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :         view.MarkNests(world.Resources.RawMaster, sb.NorthIndex, sb.ChunkW, sb.ChunkH, area, query.SpawnerTiles(world))</span></span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :         view.MarkNests(world.Resources.RawMaster, sb.NorthIndex, sb.ChunkW, sb.ChunkH, area, overworld.NestMarks(world))</span></span>
 <span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 :         return hud.MacroMapData{HasBand: true, View: view, Config: config, Screen: screen, Cube: extractCubeStatus(world)}</span></span>
 <span id="L143"><span class="lineNum">     143</span>              : }</span>
 <span id="L144"><span class="lineNum">     144</span>              : </span>

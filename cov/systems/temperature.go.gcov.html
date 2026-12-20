@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryHi">91.2&nbsp;%</td>
-            <td class="headerCovTableEntry">91</td>
-            <td class="headerCovTableEntry">83</td>
+            <td class="headerCovTableEntryHi">91.1&nbsp;%</td>
+            <td class="headerCovTableEntry">90</td>
+            <td class="headerCovTableEntry">82</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 04:33:07</td>
+            <td class="headerValue">2026-12-20 04:53:03</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -112,15 +112,15 @@
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :                 return errors.New(&quot;dungeon resource is not set&quot;)</span></span>
 <span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L52"><span class="lineNum">      52</span>              : </span>
-<span id="L53"><span class="lineNum">      53</span>              :         // 体温の生存機構はプレイヤーと味方だけに適用する。空腹・疲労と同じく敵には効かせない</span>
-<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :         healthQuery := query.ActiveFilter3[gc.HealthStatus, gc.GridElement, gc.FactionAlly](world).Query()</span></span>
+<span id="L53"><span class="lineNum">      53</span>              :         // 体温を保つ体を持つ者だけが冷える。機械や霊のように体温を持たない者は冷えない</span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :         healthQuery := query.ActiveFilter3[gc.HealthStatus, gc.BodyTemp, gc.GridElement](world).Query()</span></span>
 <span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :         for healthQuery.Next() {</span></span>
 <span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :                 entity := healthQuery.Entity()</span></span>
-<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :                 hs := world.Components.HealthStatus.Get(entity)</span></span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :                 hs, bt, _ := healthQuery.Get()</span></span>
 <span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L59"><span class="lineNum">      59</span>              :                 // 体温を環境レートの1ターンぶん動かす。1分の量を1分のターン数 consts.Minute で割る</span>
 <span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 :                 rate := bodyTempRate(world, entity) / float64(consts.Minute)</span></span>
-<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :                 hs.BodyTempOffset = math.Max(bodyTempMin, math.Min(bodyTempMax, hs.BodyTempOffset+rate))</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :                 bt.Offset = math.Max(bodyTempMin, math.Min(bodyTempMax, bt.Offset+rate))</span></span>
 <span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :                 isPlayer := world.Components.Player.Has(entity)</span></span>
 <span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 : </span></span>
@@ -128,7 +128,7 @@
 <span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :                 coldProgressPct := query.ProficiencyValue(world, entity, rawschema.ProficiencyIdColdProgress)</span></span>
 <span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L68"><span class="lineNum">      68</span>              :                 // 体温の帯判定から健康状態を更新</span>
-<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :                 updateTemperatureConditions(world, hs, isPlayer, coldProgressPct)</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :                 updateTemperatureConditions(world, hs, bt.Offset, isPlayer, coldProgressPct)</span></span>
 <span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L71"><span class="lineNum">      71</span>              : </span>
 <span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :         return nil</span></span>
@@ -137,7 +137,7 @@
 <span id="L75"><span class="lineNum">      75</span>              : // bodyTempRate は現在地の環境が1分に動かす体温の変化量を返す。温まる向きが正。</span>
 <span id="L76"><span class="lineNum">      76</span>              : // 立っている所の気温を求めて bodyTempRateAt に渡す</span>
 <span id="L77"><span class="lineNum">      77</span>              : func bodyTempRate(world w.World, entity ecs.Entity) float64 {</span>
-<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :         if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) {</span></span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :         if !world.Components.BodyTemp.Has(entity) || !world.Components.GridElement.Has(entity) {</span></span>
 <span id="L79"><span class="lineNum">      79</span> <span class="tlaUNC">           0 :                 return 0</span></span>
 <span id="L80"><span class="lineNum">      80</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :         grid := world.Components.GridElement.Get(entity)</span></span>
@@ -151,12 +151,12 @@
 <span id="L89"><span class="lineNum">      89</span>              : // bodyTempRateAt は立っている所の環境 env と、そこから求めた気温 ambientTemp から、1分に動く体温の変化量を返す。温まる向きが正。</span>
 <span id="L90"><span class="lineNum">      90</span>              : // Update の適用と HUD のトレンド矢印が同じこの関数を読む。HUD は求めた気温を使い回してタイルの走査を減らす</span>
 <span id="L91"><span class="lineNum">      91</span>              : func bodyTempRateAt(world w.World, entity ecs.Entity, ambientTemp int, env gc.TileEnvironment) float64 {</span>
-<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">           1 :         if !world.Components.HealthStatus.Has(entity) || !world.Components.GridElement.Has(entity) {</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">           1 :         if !world.Components.BodyTemp.Has(entity) || !world.Components.GridElement.Has(entity) {</span></span>
 <span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">           1 :                 return 0</span></span>
 <span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 :         grid := world.Components.GridElement.Get(entity)</span></span>
 <span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">           1 :         insulation := query.EffectiveInsulation(world, entity, env)</span></span>
-<span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">           1 :         offset := world.Components.HealthStatus.Get(entity).BodyTempOffset</span></span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">           1 :         offset := world.Components.BodyTemp.Get(entity).Offset</span></span>
 <span id="L98"><span class="lineNum">      98</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L99"><span class="lineNum">      99</span> <span class="tlaGNC">           1 :         var rate float64</span></span>
 <span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">           1 :         if cold := calcBodyTempRate(ambientTemp + insulation.Cold); cold &lt; 0 {</span></span>
@@ -177,9 +177,9 @@
 <span id="L115"><span class="lineNum">     115</span>              : // - 帯の外では超過に応じてタイマーが進み、帯の中では自然回復する。</span>
 <span id="L116"><span class="lineNum">     116</span>              : // - isPlayerがtrueの場合、状態変化時にログを出力する。</span>
 <span id="L117"><span class="lineNum">     117</span>              : // - coldProgressPctは低体温進行倍率%。100が基準で、低いほど進行が遅くなる。</span>
-<span id="L118"><span class="lineNum">     118</span>              : func updateTemperatureConditions(world w.World, hs *gc.HealthStatus, isPlayer bool, coldProgressPct consts.Percent) {</span>
-<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :         partHealth := &amp;hs.Parts[gc.BodyPartWholeBody]</span></span>
-<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         offset := hs.BodyTempOffset</span></span>
+<span id="L118"><span class="lineNum">     118</span>              : // - offset は平熱からの体温のずれ。</span>
+<span id="L119"><span class="lineNum">     119</span>              : func updateTemperatureConditions(world w.World, hs *gc.HealthStatus, offset float64, isPlayer bool, coldProgressPct consts.Percent) {</span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         partHealth := &amp;hs.Parts[gc.BodyPartWholeBody]</span></span>
 <span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 :         var changes []gc.SeverityChange</span></span>
 <span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">           1 : </span></span>
