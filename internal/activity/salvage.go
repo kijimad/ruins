@@ -30,8 +30,9 @@ func toolGrade(world w.World, weapon ecs.Entity, def *rawschema.Disassembly) (in
 	return 0, false
 }
 
-// toolDamageMultiplier は weapon で prop を攻撃するときの道具のダメージ倍率を返す。合う道具で 1+グレード、道具が必須で無ければ0、他は1
-func toolDamageMultiplier(world w.World, weapon, target ecs.Entity) int {
+// toolDamageMultiplier は weapon で prop を攻撃するときの道具のダメージ倍率を返す。bodily は素手や敵の体の攻撃なら真にする。
+// 合う道具で 1+グレード、合う道具でない攻撃を prop が受け付けなければ0、他は1
+func toolDamageMultiplier(world w.World, weapon, target ecs.Entity, bodily bool) int {
 	if !world.Components.Prop.Has(target) {
 		return 1
 	}
@@ -43,7 +44,7 @@ func toolDamageMultiplier(world w.World, weapon, target ecs.Entity) int {
 	switch {
 	case ok:
 		return 1 + grade
-	case raw.ToolRequired(def):
+	case raw.ResistsWithoutTool(def, bodily):
 		return 0
 	}
 	return 1

@@ -259,15 +259,16 @@ import (
 // ダイス表記の個数指定。固定値も 1d1 のように書く。random.ParseDice でパースする
 #Dice: string & =~"^[1-9][0-9]*d[1-9][0-9]*([+-][0-9]+)?$"
 
-// 分解定義。これを持つ prop は殴って壊すと産出を落とす。toolCategory の道具を構えて壊すと多く得る
+// 分解定義。これを持つ prop は殴って壊すと産出を落とす。toolCategory の道具を構えて壊すと多く得る。
+// breakableBy を省くと何で殴っても削れる
 #Disassembly: {
 	toolCategory?: #ToolCategoryId
 	if toolCategory != _|_ {
 		toolCategory_ref: _toolCategoryIDs[toolCategory] @rawgen(-)
 	}
-	toolRequired?: #DisassemblyToolRequired
-	yields!:       [...#DisassemblyYield]
-	bonus?:        [...#DisassemblyBonus]
+	breakableBy?: #DisassemblyBreakableBy
+	yields!:      [...#DisassemblyYield]
+	bonus?:       [...#DisassemblyBonus]
 }
 
 // 分解のボーナス産出。minSkill か minGrade の少なくとも一方を指定する。両方指定した場合は両方を満たす必要がある
@@ -285,11 +286,11 @@ import (
 	minGrade?: #ToolGrade
 }
 
+// 分解定義の prop を削れる攻撃。object は物で殴れば削れ、素手や敵の体の攻撃では削れない。tool は toolCategory の合う道具でだけ削れる
+#DisassemblyBreakableBy: "object" | "tool" @rawgen(prefix)
+
 // 分解産出の確率。百分率
 #DisassemblyChance: int & >=1 & <=100
-
-// 分解定義の道具が無いと殴っても削れないか
-#DisassemblyToolRequired: bool
 
 // 分解の産出エントリ。chance 省略は確定枠
 #DisassemblyYield: {

@@ -1478,25 +1478,52 @@ func TestSpecs_地形と置物と置く設備は通り方と見通しを持つ(t
 	assert.Empty(t, missing)
 }
 
-func TestToolRequired(t *testing.T) {
+func TestResistsWithoutTool(t *testing.T) {
 	t.Parallel()
-	yes, no := true, false
+	object := &rawschema.Disassembly{BreakableBy: new(rawschema.DisassemblyBreakableByObject)}
+	tool := &rawschema.Disassembly{BreakableBy: new(rawschema.DisassemblyBreakableByTool)}
 	tests := []struct {
-		name string
-		def  *rawschema.Disassembly
-		want bool
+		name   string
+		def    *rawschema.Disassembly
+		bodily bool
+		want   bool
 	}{
-		{"分解定義が無ければ道具は要らない", nil, false},
-		{"道具が必須の欄が無ければ要らない", &rawschema.Disassembly{}, false},
-		{"道具が必須でなければ要らない", &rawschema.Disassembly{ToolRequired: &no}, false},
-		{"道具が必須なら要る", &rawschema.Disassembly{ToolRequired: &yes}, true},
+		{"分解定義が無ければ体の攻撃でも削れる", nil, true, false},
+		{"段が無ければ体の攻撃でも削れる", &rawschema.Disassembly{}, true, false},
+		{"物で削れる段は物の攻撃で削れる", object, false, false},
+		{"物で削れる段は体の攻撃で削れない", object, true, true},
+		{"道具の段は物の攻撃で削れない", tool, false, true},
+		{"道具の段は体の攻撃で削れない", tool, true, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tt.want, ToolRequired(tt.def))
+			assert.Equal(t, tt.want, ResistsWithoutTool(tt.def, tt.bodily))
 		})
 	}
+}
+
+func TestLoadFromFile_削れる攻撃の段ごとの置物(t *testing.T) {
+	t.Parallel()
+	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+	got := map[rawschema.DisassemblyBreakableBy][]string{}
+	for _, p := range *raws.Props {
+		if p.Disassembly != nil && p.Disassembly.BreakableBy != nil {
+			got[*p.Disassembly.BreakableBy] = append(got[*p.Disassembly.BreakableBy], p.Id)
+		}
+	}
+	assert.Equal(t, map[rawschema.DisassemblyBreakableBy][]string{
+		rawschema.DisassemblyBreakableByObject: {
+			"washer", "desktop_pc", "forklift", "gauge_machine", "generator_green", "generator_yellow",
+			"microwave", "refrigerator", "register", "washing_machine", "washing_machine_full",
+			"display_cooler", "vending_machine", "medical_monitor", "server_rack", "printer",
+			"water_cooler", "ticket_gate", "radio_console", "control_panel",
+		},
+		rawschema.DisassemblyBreakableByTool: {
+			"barred_window", "chain_link_fence", "security_fence", "iron_bars", "rock", "big_tree", "tree_a", "tree_b",
+		},
+	}, got)
 }
 
 // キューブの車体を動かすときは空間索引を作り直さない。設備が通れて移動コストも無いことが、その前提になる

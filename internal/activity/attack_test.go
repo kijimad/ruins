@@ -342,7 +342,7 @@ func TestApplyAttackDamage_InterruptsActivity(t *testing.T) {
 			AttackCategory: rawschema.AttackCategoryFist,
 		}
 
-		require.NoError(t, applyAttackDamage(attacker, target, world, gc.InvalidEntity, melee, "テスト攻撃", 0, 0))
+		require.NoError(t, applyAttackDamage(attacker, target, world, gc.InvalidEntity, true, melee, "テスト攻撃", 0, 0))
 
 		// CancelActivity は RemoveActivity で Activity を削除するので、キャンセルは Has で観測する
 		assert.False(t, world.Components.Activity.Has(target),
@@ -375,7 +375,7 @@ func TestApplyAttackDamage_InterruptsActivity(t *testing.T) {
 			AttackCategory: rawschema.AttackCategoryFist,
 		}
 
-		require.NoError(t, applyAttackDamage(attacker, target, world, gc.InvalidEntity, melee, "テスト攻撃", 0, 0))
+		require.NoError(t, applyAttackDamage(attacker, target, world, gc.InvalidEntity, true, melee, "テスト攻撃", 0, 0))
 
 		// 中断不可なので生存中はアクティビティが残る
 		assert.True(t, world.Components.Activity.Has(target),
@@ -410,7 +410,7 @@ func TestApplyAttackDamage_InterruptsActivity(t *testing.T) {
 			AttackCategory: rawschema.AttackCategoryFist,
 		}
 
-		require.NoError(t, applyAttackDamage(attacker, target, world, gc.InvalidEntity, melee, "テスト攻撃", 0, 0))
+		require.NoError(t, applyAttackDamage(attacker, target, world, gc.InvalidEntity, true, melee, "テスト攻撃", 0, 0))
 
 		// 死亡時のアクティビティキャンセルはDeadCleanupSystemが担当する
 		// applyAttackDamage時点ではアクティビティはまだ残っている
@@ -677,7 +677,7 @@ func TestApplyAttackDamage_道具が必須のprop(t *testing.T) {
 
 			// 命中率は上限があり外れうるので、補正を大きく取って何度も殴り、少なくとも1回は当てる
 			for range 20 {
-				require.NoError(t, applyAttackDamage(player, tree, world, weapon, attack, name, 1000, 0))
+				require.NoError(t, applyAttackDamage(player, tree, world, weapon, false, attack, name, 1000, 0))
 			}
 
 			hp := world.Components.HP.Get(tree)
@@ -687,6 +687,44 @@ func TestApplyAttackDamage_道具が必須のprop(t *testing.T) {
 			} else {
 				assert.Equal(t, hp.Max, hp.Current)
 				assert.Equal(t, expBefore, expAfter)
+			}
+		})
+	}
+}
+
+func TestMeleeBehavior_物で削れる置物は素手で削れず武器で削れる(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name       string
+		weapon     string
+		wantDamage bool
+	}{
+		{"素手で殴ると削れない", "", false},
+		{"釘バットで殴ると削れる", "nail_bat", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			require.NoError(t, err)
+			require.NoError(t, lifecycle.UnequipAll(world, player))
+			if tt.weapon != "" {
+				item, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
+				require.NoError(t, err)
+				lifecycle.MoveToEquip(world, item, player, gc.SlotHand1)
+				query.GetHandSelection(world).Slot = gc.SlotHand1
+			}
+			machine, err := lifecycle.SpawnProp(world, "vending_machine", 10, 9)
+			require.NoError(t, err)
+
+			require.NoError(t, (&MeleeBehavior{}).performAttack(NewMeleeActivity(machine), player, world))
+
+			hp := world.Components.HP.Get(machine)
+			if tt.wantDamage {
+				assert.Less(t, hp.Current, hp.Max)
+			} else {
+				assert.Equal(t, hp.Max, hp.Current)
 			}
 		})
 	}
@@ -765,7 +803,7 @@ func TestApplyAttackDamage_武器の残量を本来の用途かで減らす(t *t
 			require.Equal(t, item, weapon)
 			before := world.Components.Charge.Get(item).Current
 
-			require.NoError(t, applyAttackDamage(player, target, world, weapon, attack, name, 0, 0))
+			require.NoError(t, applyAttackDamage(player, target, world, weapon, false, attack, name, 0, 0))
 
 			assert.Equal(t, before-tt.want, world.Components.Charge.Get(item).Current)
 		})
@@ -788,7 +826,7 @@ func TestApplyAttackDamage_武器の残量が尽きると壊れて素手に戻�
 	attack, name, weapon, err := getAttackParams(player, world)
 	require.NoError(t, err)
 
-	require.NoError(t, applyAttackDamage(player, enemy, world, weapon, attack, name, 0, 0))
+	require.NoError(t, applyAttackDamage(player, enemy, world, weapon, false, attack, name, 0, 0))
 
 	assert.False(t, world.ECS.Alive(sword))
 	assert.Equal(t, query.T(world, "%s is used up.", "Iron Sword"), query.GetGameLog(world).GetRecentEntries(1)[0].Text())

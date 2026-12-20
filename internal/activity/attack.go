@@ -152,7 +152,7 @@ func (ab *MeleeBehavior) performAttack(comp *gc.Activity, actor ecs.Entity, worl
 		return fmt.Errorf("failed to get attack parameters: %w", err)
 	}
 
-	return applyAttackDamage(actor, target, world, weapon, attack, attackMethodName, 0, 0)
+	return applyAttackDamage(actor, target, world, weapon, weapon == gc.InvalidEntity, attack, attackMethodName, 0, 0)
 }
 
 func (ab *MeleeBehavior) canAttack(comp *gc.Activity, actor ecs.Entity, world w.World) bool {
@@ -248,8 +248,8 @@ func elementMult(target ecs.Entity, element rawschema.Element, world w.World) co
 
 // applyAttackDamage は命中を判定し、当たれば applyHit で与える。外れたらログと見た目の効果を出す。
 // 近接・射撃・投げるが使う。weapon は攻撃に使った武器の実体で、耐久を持てば当たっても外れても最後に減らす。
-// 武器の実体を持たない攻撃は gc.InvalidEntity を渡す
-func applyAttackDamage(actor, target ecs.Entity, world w.World, weapon ecs.Entity, attack gc.Attacker, attackMethodName i18n.Msgid, hitRateModifier int, damageModifier int) error {
+// 武器の実体を持たない攻撃は gc.InvalidEntity を渡す。bodily は素手や敵の体の攻撃なら真にする
+func applyAttackDamage(actor, target ecs.Entity, world w.World, weapon ecs.Entity, bodily bool, attack gc.Attacker, attackMethodName i18n.Msgid, hitRateModifier int, damageModifier int) error {
 	if attack == nil {
 		return fmt.Errorf("attack must not be nil")
 	}
@@ -269,6 +269,7 @@ func applyAttackDamage(actor, target ecs.Entity, world w.World, weapon ecs.Entit
 		injury:    true,
 		growSkill: true,
 		weapon:    weapon,
+		bodily:    bodily,
 		damageMod: damageModifier,
 	})
 	return err
@@ -280,6 +281,7 @@ type hitOptions struct {
 	injury    bool       // 怪我を抽選する
 	growSkill bool       // 傷つけたら武器スキルを伸ばす
 	weapon    ecs.Entity // 攻撃に使った物。置物への道具の倍率・廃材の抽選・道具スキルの伸びを決める。持たない攻撃は gc.InvalidEntity
+	bodily    bool       // 素手や敵の体の攻撃。物を使わない攻撃で削れない置物を決める
 	damageMod int        // ダメージに足す値。射撃の装填のボーナスなど
 }
 
@@ -289,7 +291,7 @@ func applyHit(actor, target ecs.Entity, world w.World, attack gc.Attacker, attac
 	mult := elementMult(target, attack.GetElement(), world)
 	// 道具の倍率は最低保証の後に掛け、道具が必須なのに無いときは確実に0にする
 	damage := max(calculateDamage(actor, target, world, attack, opts.critical, opts.damageMod, mult), 0) *
-		toolDamageMultiplier(world, opts.weapon, target)
+		toolDamageMultiplier(world, opts.weapon, target, opts.bodily)
 
 	logAttackResult(actor, target, world, true, opts.critical, damage, attackMethodName)
 	logElementAffinity(actor, target, world, attack.GetElement(), mult)

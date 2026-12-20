@@ -23404,6 +23404,18 @@
   name = "Washer"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2+1"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "floor"
     spriteKey = "wash_machine_empty"
@@ -23547,6 +23559,23 @@
   name = "Desktop PC"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.bonus]]
+      count = "1d1"
+      id = "ferrite_core"
+      minSkill = 10
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "electric_wire"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "desktop_pc"
@@ -23634,6 +23663,18 @@
   name = "Forklift"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d3+2"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 60
+      count = "1d2"
+      id = "iron"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "forklift"
@@ -23658,6 +23699,18 @@
   name = "Gauge Machine"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "electric_wire"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "ferrite_core"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "gauge_machine"
@@ -23670,6 +23723,22 @@
   name = "Generator"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.bonus]]
+      count = "1d1"
+      id = "ferrite_core"
+      minSkill = 10
+
+    [[props.disassembly.yields]]
+      count = "1d3+1"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "electric_wire"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "generator_green"
@@ -23682,6 +23751,22 @@
   name = "Generator"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.bonus]]
+      count = "1d1"
+      id = "ferrite_core"
+      minSkill = 10
+
+    [[props.disassembly.yields]]
+      count = "1d3+1"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "electric_wire"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "generator_yellow"
@@ -23797,8 +23882,8 @@
   remainsId = "metal_fragments"
   seeThrough = true
   [props.disassembly]
+    breakableBy = "tool"
     toolCategory = "cutting"
-    toolRequired = true
 
     [[props.disassembly.yields]]
       count = "1d2"
@@ -23843,8 +23928,8 @@
   remainsId = "metal_fragments"
   seeThrough = true
   [props.disassembly]
+    breakableBy = "tool"
     toolCategory = "cutting"
-    toolRequired = true
 
     [[props.disassembly.yields]]
       count = "1d2"
@@ -23863,8 +23948,8 @@
   remainsId = "metal_fragments"
   seeThrough = true
   [props.disassembly]
+    breakableBy = "tool"
     toolCategory = "cutting"
-    toolRequired = true
 
     [[props.disassembly.yields]]
       count = "1d3"
@@ -23883,8 +23968,8 @@
   remainsId = "metal_fragments"
   seeThrough = true
   [props.disassembly]
+    breakableBy = "tool"
     toolCategory = "cutting"
-    toolRequired = true
 
     [[props.disassembly.yields]]
       count = "1d3"
@@ -24272,6 +24357,18 @@
   name = "Microwave"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "ferrite_core"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "microwave"
@@ -24325,8 +24422,8 @@
   remainsId = "stone_rubble"
   seeThrough = true
   [props.disassembly]
+    breakableBy = "tool"
     toolCategory = "mining"
-    toolRequired = true
 
     [[props.disassembly.yields]]
       count = "1d2"
@@ -24403,6 +24500,7 @@
   remainsId = "metal_fragments"
   seeThrough = true
   [props.disassembly]
+    breakableBy = "object"
     toolCategory = "cutting"
 
     [[props.disassembly.bonus]]
@@ -24440,6 +24538,7 @@
   remainsId = "metal_fragments"
   seeThrough = true
   [props.disassembly]
+    breakableBy = "object"
     toolCategory = "precision"
 
     [[props.disassembly.bonus]]
@@ -24772,6 +24871,18 @@
   name = "Washing Machine"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2+1"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "wash_machine_empty"
@@ -24784,6 +24895,18 @@
   name = "Full Washing Machine"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2+1"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "washing_machine_fill"
@@ -24908,6 +25031,18 @@
   name = "Display Cooler"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d3"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "floor"
     spriteKey = "display_cooler"
@@ -24932,6 +25067,18 @@
   name = "Vending Machine"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d3"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "floor"
     spriteKey = "vending_machine"
@@ -25055,6 +25202,23 @@
   name = "Medical Monitor"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.bonus]]
+      count = "1d1"
+      id = "ferrite_core"
+      minSkill = 10
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "electric_wire"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "floor"
     spriteKey = "medical_monitor"
@@ -25079,6 +25243,23 @@
   name = "Server Rack"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.bonus]]
+      count = "1d1"
+      id = "ferrite_core"
+      minSkill = 10
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "electric_wire"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "floor"
     spriteKey = "server_rack"
@@ -25091,6 +25272,23 @@
   name = "Printer"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.bonus]]
+      count = "1d1"
+      id = "ferrite_core"
+      minSkill = 10
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "electric_wire"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "floor"
     spriteKey = "printer"
@@ -25115,6 +25313,18 @@
   name = "Water Cooler"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 30
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "floor"
     spriteKey = "water_cooler"
@@ -25212,6 +25422,17 @@
   name = "Ticket Gate"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    breakableBy = "object"
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      count = "1d1"
+      id = "electric_wire"
   [props.passable]
     cost = 100
   [props.spriteRender]
@@ -25265,8 +25486,8 @@
   remainsId = "wood_splinters"
   seeThrough = false
   [props.disassembly]
+    breakableBy = "tool"
     toolCategory = "chopping"
-    toolRequired = true
 
     [[props.disassembly.yields]]
       count = "2d2"
@@ -25289,8 +25510,8 @@
   remainsId = "wood_splinters"
   seeThrough = true
   [props.disassembly]
+    breakableBy = "tool"
     toolCategory = "chopping"
-    toolRequired = true
 
     [[props.disassembly.yields]]
       count = "1d2"
@@ -25313,8 +25534,8 @@
   remainsId = "wood_splinters"
   seeThrough = false
   [props.disassembly]
+    breakableBy = "tool"
     toolCategory = "chopping"
-    toolRequired = true
 
     [[props.disassembly.yields]]
       count = "1d2"
@@ -25529,6 +25750,7 @@
   remainsId = "metal_fragments"
   seeThrough = true
   [props.disassembly]
+    breakableBy = "object"
     toolCategory = "prying"
 
     [[props.disassembly.yields]]
@@ -25563,6 +25785,7 @@
   remainsId = "metal_fragments"
   seeThrough = true
   [props.disassembly]
+    breakableBy = "object"
     toolCategory = "prying"
 
     [[props.disassembly.yields]]
