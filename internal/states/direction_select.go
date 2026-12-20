@@ -78,6 +78,7 @@ func directionOptions(world w.World, a directionAction) ([]directionOption, erro
 // DirectionSelectState は directionAction の対象タイルを矢印で選ぶステート
 type DirectionSelectState struct {
 	es.BaseState[w.World]
+
 	action  directionAction
 	options []directionOption
 }

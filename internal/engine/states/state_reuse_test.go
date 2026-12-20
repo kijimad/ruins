@@ -121,5 +121,6 @@ func TestStateNoReuse(t *testing.T) {
 // TestStateWithID はIDを持つテスト用ステート
 type TestStateWithID struct {
 	TestState
+
 	ID int
 }

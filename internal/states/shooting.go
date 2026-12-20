@@ -44,6 +44,7 @@ type targetMode interface {
 // 視界内の狙える敵をTabで巡回し、Enterで実行し、Escapeでキャンセルする
 type TargetingState struct {
 	es.BaseState[w.World]
+
 	mode           targetMode
 	enemies        []ecs.Entity // 視界内の敵一覧
 	targetIndex    int          // 現在選択中の敵インデックス

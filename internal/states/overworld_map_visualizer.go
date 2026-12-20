@@ -18,6 +18,7 @@ import (
 // 開始の行を含む計画区間を、地上の定義の列数と開始の行で作り直す
 type OverworldMapVisualizerState struct {
 	es.BaseState[w.World]
+
 	snapshots []overworld.MapSnapshot
 	// Seed は地上の地図の seed
 	Seed uint64

@@ -14,12 +14,13 @@ import (
 
 // Resources はゲーム固有のリソース管理を担当する
 type Resources struct {
+	raw.Defs // 欄は昇格して読む。同じ名前の欄を Resources に直に足すと、そちらが黙って読まれる
+
 	ScreenDimensions ScreenDimensions
 	SpriteSheets     map[string]components.SpriteSheet
 	Sprites          *SpriteStore // スプライトから解決した画像のキャッシュ。等倍と縮小の両方を持つ
 	UIResources      uiresource.UIResources
 	RawMaster        rawschema.Raws
-	raw.Defs                        // 欄は昇格して読む。同じ名前の欄を Resources に直に足すと、そちらが黙って読まれる
 	I18N             i18n.Catalog   // 国際化のマスタ。全言語の訳を持つ読み取り専用データ。現在言語は UserSettings が持ち query.T が引く
 	Config           *config.Config // 実行設定。起動時に注入する
 	SingletonEntity  ecs.Entity     // シングルトンエンティティIDキャッシュ

@@ -40,6 +40,7 @@ type ChoiceProps struct {
 // 選択肢は provide で毎フレーム解決するため、静的な画面は固定の選択肢を返せばよい
 type ChoiceMenuState struct {
 	es.BaseState[w.World]
+
 	provide func(world w.World) (title string, choices []Choice)
 	screen  *menuloop.Screen[w.World, ChoiceProps]
 }

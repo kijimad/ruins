@@ -26,6 +26,7 @@ import (
 // CubeFacilityMenuState はキューブの車体に設備を置き、移し、撤去し、枠を足し外す画面。停めている間だけ開く
 type CubeFacilityMenuState struct {
 	es.BaseState[w.World]
+
 	cube   ecs.Entity
 	cursor plane.Coord[consts.Tile] // キューブ中心からの相対オフセット
 	moving ecs.Entity               // 移している設備。移していなければ InvalidEntity
@@ -314,6 +315,7 @@ func (st *CubeFacilityMenuState) cursorContent(world w.World, v query.BodyView, 
 // バックパックの装着アイテムを並べ、選ぶと coord へ装着して閉じる。
 type CubeFacilitySelectState struct {
 	es.BaseState[w.World]
+
 	cube   ecs.Entity
 	coord  plane.Coord[consts.Tile]
 	screen *menuloop.Screen[w.World, CubeFacilitySelectProps]

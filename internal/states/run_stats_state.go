@@ -29,6 +29,7 @@ const runStatsMenuKey = "run_stats"
 // RunStatsState は run 統計をテーブルで見る読み取り専用画面
 type RunStatsState struct {
 	es.BaseState[w.World]
+
 	headerMsgid i18n.Msgid // 見出し
 	// result が真なら run の結果画面。統計だけをタブなしで出し、任意キーでメインメニューへ戻す。
 	// 結果画面を開いてもプレイヤーは残りプレイ時間の時計が進むので、開いた時点の playTime を出し続ける。

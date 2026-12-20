@@ -16,6 +16,7 @@ import (
 type SplashTextEffect struct {
 	FadeAnimation
 	TextProperties
+
 	Face      text.Face // 描画に使用するフォント
 	LineWidth float64   // テキスト下の水平線の幅
 }
@@ -25,6 +26,7 @@ type SplashTextEffect struct {
 type DamageTextEffect struct {
 	FadeAnimation
 	TextProperties
+
 	VelocityY float64 // Y方向の速度（上に浮かぶ効果用）
 }
 

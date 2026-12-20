@@ -21,24 +21,28 @@ import (
 // PropsSpec はProps配置仕様を表す
 type PropsSpec struct {
 	plane.Coord[consts.Tile]
+
 	ID rawschema.PropId // 置物の行の id
 }
 
 // DecorSpec は地面の飾りの配置仕様を表す
 type DecorSpec struct {
 	plane.Coord[consts.Tile]
+
 	ID rawschema.DecorId // 地面の飾りの id
 }
 
 // PortalSpec は次の階へ進むポータルの配置仕様
 type PortalSpec struct {
 	plane.Coord[consts.Tile]
+
 	ID rawschema.PropId // ポータルの置物の行 id
 }
 
 // DoorSpec はドア配置仕様を表す
 type DoorSpec struct {
 	plane.Coord[consts.Tile]
+
 	ID          rawschema.PropId // 扉の置物の行 id
 	Orientation gc.DoorOrientation
 }

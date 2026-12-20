@@ -15,6 +15,7 @@ import (
 // MessageState はメッセージを表示する専用ステート
 type MessageState struct {
 	es.BaseState[w.World]
+
 	// build は world を要するメッセージの構築。翻訳は現在言語を要するので、ファクトリ時ではなく
 	// OnStart で world を渡して messageData を組む。構築は必ずこれを通す。組み立て済みのデータは
 	// NewMessageState がそれを返すだけの build に包む

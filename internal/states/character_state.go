@@ -89,6 +89,7 @@ func characterTabLabels(world w.World) []string {
 // CharacterState は画面タブメニューのステート。主人公の装備と情報を閲覧・編集する
 type CharacterState struct {
 	es.BaseState[w.World]
+
 	detail overlay.Detail // 詳細モーダル。overlay として Screen に登録する
 	screen *menuloop.Screen[w.World, CharacterProps]
 }

@@ -261,6 +261,7 @@ func (rp *soloPlanner) planWallHugAction(world w.World, aiEntity ecs.Entity, aiG
 
 	type scoredDir struct {
 		plane.Coord[consts.Tile]
+
 		score int
 	}
 	var candidates []scoredDir

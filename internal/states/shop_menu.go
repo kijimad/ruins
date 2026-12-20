@@ -26,6 +26,7 @@ import (
 // 商人の在庫を売買する。買うと在庫が減り、売ると売った品が在庫に並ぶ
 type ShopMenuState struct {
 	es.BaseState[w.World]
+
 	merchant ecs.Entity     // 品揃えを LocationInStorage で持つ商人。売買の相手
 	detail   overlay.Detail // 詳細モーダル。overlay として Screen に登録する
 	amount   overlay.Amount // 束から売り買いする個数を選ぶ窓。overlay として Screen に登録する
@@ -98,8 +99,9 @@ type ShopProps struct {
 }
 
 type shopTabData struct {
-	ID string
 	menuloop.Tab[shopItemData]
+
+	ID string
 }
 
 // shopItemData は一覧1行分。1行は1スタックで、売買はスタック丸ごと行う。

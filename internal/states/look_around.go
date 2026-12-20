@@ -29,6 +29,7 @@ import (
 // カーソルをマップ上で動かしてタイル・エンティティ情報を確認できる
 type LookAroundState struct {
 	es.BaseState[w.World]
+
 	cursor       plane.Coord[consts.Tile]
 	blinkCounter int
 }

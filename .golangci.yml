@@ -39,6 +39,7 @@ linters:
     - forcetypeassert # 未チェックの型アサーションを禁止する
     - gosmopolitan   # 文字列リテラルの日本語などを検出し、UIの源泉英語化を促す
     - godoclint      # doc コメントの決まりを検査する。パッケージの doc は1つ、doc は名前で始める
+    - embeddedstructfieldcheck # 埋め込みを先頭に置き、空行で通常のフィールドと分ける
     # - testpackage  # テストファイルの命名規約（テスト品質向上）
 
   exclusions:

@@ -17,6 +17,7 @@ import (
 // MapGenVisualizerState はマップ生成過程を可視化するVRT専用ステート
 type MapGenVisualizerState struct {
 	es.BaseState[w.World]
+
 	// PlannerType は使用するプランナータイプ
 	PlannerType mapplanner.PlannerType
 	// Seed は計画の乱数シード。0 もそのまま種として使う

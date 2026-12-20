@@ -21,6 +21,7 @@ import (
 // 一覧は OnStart で1度だけ組み、入力元は Screen と同じく毎フレーム Env から読む
 type KeyHelpState[W any] struct {
 	es.BaseState[W]
+
 	table []keybind.Binding
 	env   func(W) Env
 	body  uicore.Drawable

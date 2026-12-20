@@ -35,6 +35,7 @@ const (
 // StorageMenuState は収納メニューのゲームステート
 type StorageMenuState struct {
 	es.BaseState[w.World]
+
 	storageEntity ecs.Entity
 	detail        overlay.Detail // 詳細モーダル。overlay として Screen に登録する
 	amount        overlay.Amount // 束から出し入れする個数を選ぶ窓。overlay として Screen に登録する
@@ -100,8 +101,9 @@ type StorageProps struct {
 }
 
 type storageTabData struct {
-	ID tabID
 	menuloop.Tab[itemRowData]
+
+	ID tabID
 }
 
 // Fetch は世界から表示 props を構築する。menuloop.Model の Model 部にあたる。

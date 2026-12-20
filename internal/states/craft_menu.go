@@ -29,6 +29,7 @@ import (
 // CraftMenuState はクラフトメニューのゲームステート
 type CraftMenuState struct {
 	es.BaseState[w.World]
+
 	detail       overlay.Detail // レシピの性能・材料・説明を出す詳細モーダル。overlay として Screen に登録する
 	result       overlay.Detail // クラフト結果の詳細モーダル。overlay として Screen に登録する
 	resultEntity ecs.Entity     // 直近でクラフトしたアイテム
@@ -96,8 +97,9 @@ type CraftProps struct {
 }
 
 type craftTabData struct {
-	ID string
 	menuloop.Tab[craftItemData]
+
+	ID string
 }
 
 type craftItemData struct {

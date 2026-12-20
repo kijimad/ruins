@@ -23,6 +23,7 @@ import (
 // 装備済みなら一覧の先頭に「外す」が並ぶ。x の詳細は現装備と候補を2枚並べて比較する。
 type EquipSelectState struct {
 	es.BaseState[w.World]
+
 	slotNumber        gc.EquipmentSlotNumber
 	targetCharacter   ecs.Entity
 	previousEquipment *ecs.Entity // 装備中エンティティ。空きなら nil

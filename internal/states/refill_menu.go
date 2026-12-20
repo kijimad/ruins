@@ -21,6 +21,7 @@ import (
 // RefillMenuState は補充メニュー。満たすタブと抜くタブに、手が届くためる物を並べ、選ぶと燃料を選ぶ給油メニューを開く
 type RefillMenuState struct {
 	es.BaseState[w.World]
+
 	detail overlay.Detail
 	screen *menuloop.Screen[w.World, RefillProps]
 }

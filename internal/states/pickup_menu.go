@@ -22,6 +22,7 @@ import (
 // 品物の行は Enter で束を丸ごと、Shift+Enter で数を選んで拾い、収納の行は選ぶと探すか開く
 type PickupMenuState struct {
 	es.BaseState[w.World]
+
 	amount overlay.Amount // 束から拾う個数を選ぶ窓。overlay として Screen に登録する
 	screen *menuloop.Screen[w.World, PickupProps]
 }

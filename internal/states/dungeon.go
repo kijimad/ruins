@@ -21,6 +21,7 @@ import (
 // DungeonState はダンジョン探索中のゲームステート
 type DungeonState struct {
 	es.BaseState[w.World]
+
 	// baseImage は下に敷く背景
 	baseImage *ebiten.Image
 	// NewFloor は OnStart で作る遺跡の階。nil なら作らず、world の現ステージの遺跡をそのまま映す。

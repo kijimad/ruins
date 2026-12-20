@@ -21,6 +21,7 @@ import (
 // メインメニューから push される。現状は設定項目が無く、将来の設定（音量など）を追加する土台。
 type SettingsMenuState struct {
 	es.BaseState[w.World]
+
 	screen *menuloop.Screen[w.World, SettingsMenuProps]
 }
 

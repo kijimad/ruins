@@ -60,6 +60,7 @@ type searchProps struct {
 // 文字は名前入力と同じく ebiten.AppendInputChars を直に読むので、再生では流し込めない
 type SearchMenuState struct {
 	es.BaseState[w.World]
+
 	provide  func(world w.World) []Choice
 	query    string
 	matches  []Choice

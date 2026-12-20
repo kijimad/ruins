@@ -252,6 +252,7 @@ const itemActionMenuKey = "item_action"
 // 名前のみで一覧する。Enter で即実行しダンジョンへ戻る。x で選択中アイテムの詳細モーダルを開く。
 type ItemActionState struct {
 	es.BaseState[w.World]
+
 	initialVerb verbID         // 開いた直後に表示する動詞タブ
 	detail      overlay.Detail // 詳細モーダル。overlay として Screen に登録する
 	amount      overlay.Amount // 束から動かす個数を選ぶ窓。overlay として Screen に登録する
@@ -382,9 +383,10 @@ type ItemActionProps struct {
 }
 
 type verbTabData struct {
+	menuloop.Tab[itemRowData]
+
 	ID  verbID
 	Key string // タブ見出しに添える直達ショートカット表記
-	menuloop.Tab[itemRowData]
 }
 
 // Fetch は世界から表示 props を構築する。menuloop.Model の Model 部にあたる。

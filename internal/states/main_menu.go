@@ -21,6 +21,7 @@ import (
 // MainMenuState はメインメニューのゲームステート
 type MainMenuState struct {
 	es.BaseState[w.World]
+
 	screen *menuloop.Screen[w.World, MainMenuProps]
 	// notice は、失敗してメインメニューへ戻ったときに知らせる文言。最初の更新で知らせのモーダルを重ねる。空なら知らせない
 	notice i18n.Msgid
