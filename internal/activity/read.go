@@ -19,11 +19,6 @@ import (
 // ReadBehavior は読書アクティビティの実装
 type ReadBehavior struct{}
 
-// busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
-func (rb *ReadBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
-	return "Reading", progressRatio(comp)
-}
-
 // Info はBehaviorの実装
 func (rb *ReadBehavior) Info() Info {
 	return Info{
@@ -38,18 +33,6 @@ func (rb *ReadBehavior) Info() Info {
 // Name はBehaviorの実装
 func (rb *ReadBehavior) Name() gc.BehaviorName {
 	return gc.BehaviorRead
-}
-
-// NewReadActivity は読む本を指定して読書アクティビティを組む。進捗は本の Effort に
-// 永続するので、Progress.Max も本の総工数に据えて表示を揃える。
-func NewReadActivity(target ecs.Entity, world w.World) *gc.Activity {
-	effort := 0
-	if book := getBook(target, world); book != nil {
-		effort = book.Effort.Max
-	}
-	comp := NewActivity(gc.BehaviorRead, effort)
-	comp.Params = &gc.ReadParams{Target: target}
-	return comp
 }
 
 // Validate は読書アクティビティの検証を行う
@@ -90,6 +73,18 @@ func (rb *ReadBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.Wo
 	}
 
 	return nil
+}
+
+// NewReadActivity は読む本を指定して読書アクティビティを組む。進捗は本の Effort に
+// 永続するので、Progress.Max も本の総工数に据えて表示を揃える。
+func NewReadActivity(target ecs.Entity, world w.World) *gc.Activity {
+	effort := 0
+	if book := getBook(target, world); book != nil {
+		effort = book.Effort.Max
+	}
+	comp := NewActivity(gc.BehaviorRead, effort)
+	comp.Params = &gc.ReadParams{Target: target}
+	return comp
 }
 
 // Start は読書開始時の処理を実行する
@@ -200,6 +195,11 @@ func (rb *ReadBehavior) Canceled(comp *gc.Activity, actor ecs.Entity, world w.Wo
 
 	log.Debug("reading interrupted", "reason", comp.CancelReason)
 	return nil
+}
+
+// busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
+func (rb *ReadBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
+	return "Reading", progressRatio(comp)
 }
 
 // applyPerTurnEffect は毎ターンの効果を適用する

@@ -30,6 +30,14 @@ type VisionInputs struct {
 	Opaque uint64
 }
 
+// NewVisionState は初期化された VisionState を返す
+func NewVisionState() *VisionState {
+	return &VisionState{
+		VisibleTiles:     make(map[GridElement]bool),
+		LightSourceCache: make(map[GridElement]LightInfo),
+	}
+}
+
 // ChangeInputs は入力を in に置き換え、前に計算したときから変わったかを返す。変わったときだけ視界を計算し直す
 func (vs *VisionState) ChangeInputs(in VisionInputs) bool {
 	if vs.computed && vs.inputs == in {
@@ -38,12 +46,4 @@ func (vs *VisionState) ChangeInputs(in VisionInputs) bool {
 	vs.inputs = in
 	vs.computed = true
 	return true
-}
-
-// NewVisionState は初期化された VisionState を返す
-func NewVisionState() *VisionState {
-	return &VisionState{
-		VisibleTiles:     make(map[GridElement]bool),
-		LightSourceCache: make(map[GridElement]LightInfo),
-	}
 }

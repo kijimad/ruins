@@ -84,6 +84,17 @@ var lookAroundBindings = []keybind.Binding{
 	{Key: ebiten.KeyRight, Action: ActionMoveEast},
 }
 
+// Draw はステートの描画処理
+func (st *LookAroundState) Draw(world w.World, screen *ebiten.Image) error {
+	// カーソルを描画
+	if err := st.drawCursor(world, screen); err != nil {
+		return err
+	}
+
+	// タイル情報パネルを描画
+	return st.drawInfoPanel(world, screen)
+}
+
 // doAction はActionIDを実行する
 func (st *LookAroundState) doAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
 	switch action {
@@ -116,17 +127,6 @@ func (st *LookAroundState) moveCursor(world w.World, base gc.Direction) {
 	if next.X >= 0 && next.X < level.TileWidth && next.Y >= 0 && next.Y < level.TileHeight {
 		st.cursor = next
 	}
-}
-
-// Draw はステートの描画処理
-func (st *LookAroundState) Draw(world w.World, screen *ebiten.Image) error {
-	// カーソルを描画
-	if err := st.drawCursor(world, screen); err != nil {
-		return err
-	}
-
-	// タイル情報パネルを描画
-	return st.drawInfoPanel(world, screen)
 }
 
 // cursorFrameWidth はカーソル枠の線の太さ

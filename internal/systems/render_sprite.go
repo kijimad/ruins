@@ -121,6 +121,19 @@ func (v spriteView) contains(c plane.Coord[consts.Tile]) bool {
 	return c.X >= v.lo.X && c.X <= v.hi.X && c.Y >= v.lo.Y && c.Y <= v.hi.Y
 }
 
+// Draw は schedule.Drawer を満たす。世界を screen へ描く
+func (sys *RenderSpriteSystem) Draw(world w.World, screen *ebiten.Image) error {
+	view, draws, err := sys.buildScene(world)
+	if err != nil {
+		return err
+	}
+	sys.emit(screen, view, draws)
+	if world.Resources.Config.ShowMapDebug {
+		drawAutotileNumbers(world, screen, view)
+	}
+	return nil
+}
+
 // viewOf は今の描画の写し方を返す
 func (sys *RenderSpriteSystem) viewOf(world w.World) (spriteView, error) {
 	if sys.FollowCamera {
@@ -136,19 +149,6 @@ func (sys *RenderSpriteSystem) viewOf(world w.World) (spriteView, error) {
 		return spriteView{}, err
 	}
 	return projectorView(p), nil
-}
-
-// Draw は schedule.Drawer を満たす。世界を screen へ描く
-func (sys *RenderSpriteSystem) Draw(world w.World, screen *ebiten.Image) error {
-	view, draws, err := sys.buildScene(world)
-	if err != nil {
-		return err
-	}
-	sys.emit(screen, view, draws)
-	if world.Resources.Config.ShowMapDebug {
-		drawAutotileNumbers(world, screen, view)
-	}
-	return nil
 }
 
 // buildScene は写し方と、並べ終えた描く物の列を組む

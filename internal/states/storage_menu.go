@@ -127,6 +127,19 @@ func (st *StorageMenuState) Menu(props StorageProps) menuloop.MenuConfig {
 	return menuloop.MenuConfig{Key: "storage", TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAuto}
 }
 
+// ViewUI はカテゴリタブとアイコン付きアイテム一覧を組む。
+// 詳細モーダルは ScreenRenderer として Screen が本体の上へ重ねる。
+func (st *StorageMenuState) ViewUI(world w.World, env menuloop.Env, props StorageProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
+	labels := menuloop.TabLabels(props.Tabs)
+	content, pager := st.buildActiveListUI(world, props, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
+	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
+}
+
+// ================
+// アクション実行
+// ================
+
 func (st *StorageMenuState) toStorageItemData(world w.World, stacks []query.Stack) []itemRowData {
 	// 1スタック1行。重量は束の総量、個数は束の大きさを出す
 	items := make([]itemRowData, len(stacks))
@@ -143,10 +156,6 @@ func (st *StorageMenuState) toStorageItemData(world w.World, stacks []query.Stac
 	return items
 }
 
-// ================
-// アクション実行
-// ================
-
 // selectedRow は現在カーソルが当たっているタブと行を返す
 func (st *StorageMenuState) selectedRow() (tabID, itemRowData, bool) {
 	props := st.screen.Props()
@@ -156,6 +165,15 @@ func (st *StorageMenuState) selectedRow() (tabID, itemRowData, bool) {
 		return "", itemRowData{}, false
 	}
 	return props.Tabs[cursor.TabIndex].ID, row, true
+}
+
+// logStoreShortfall は束が収納に入りきらないことをログに出す。fits は入る個数で、0なら1個も入らないと出す
+func logStoreShortfall(world w.World, fits int) {
+	msg := query.T(world, "Not all of it fits in the storage.")
+	if fits < 1 {
+		msg = query.T(world, "There is no room in the storage.")
+	}
+	gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
 }
 
 // executeTransfer は選択中の束を丸ごと出し入れする。入れる側は束が丸ごと入らなければ何もしない
@@ -171,15 +189,6 @@ func (st *StorageMenuState) executeTransfer(world w.World) error {
 		}
 	}
 	return st.transfer(world, id, row.Entity, row.Count)
-}
-
-// logStoreShortfall は束が収納に入りきらないことをログに出す。fits は入る個数で、0なら1個も入らないと出す
-func logStoreShortfall(world w.World, fits int) {
-	msg := query.T(world, "Not all of it fits in the storage.")
-	if fits < 1 {
-		msg = query.T(world, "There is no room in the storage.")
-	}
-	gamelog.New(query.GetGameLog(world)).Markup(msg).Log()
 }
 
 // executeTransferUnits は選択中の束から出し入れする個数を選ぶ窓を開く。入れる側の上限は収納に入りきる数にする。
@@ -206,6 +215,10 @@ func (st *StorageMenuState) executeTransferUnits(world w.World) error {
 	return nil
 }
 
+// ================
+// View
+// ================
+
 // transfer は rep の束から count 個を、取り出すタブならバックパックへ、入れるタブなら収納へ移す。容量判定は呼び出し側が済ませる
 func (st *StorageMenuState) transfer(world w.World, id tabID, rep ecs.Entity, count int) error {
 	switch id {
@@ -223,19 +236,6 @@ func (st *StorageMenuState) transfer(world w.World, id tabID, rep ecs.Entity, co
 		}
 	}
 	return nil
-}
-
-// ================
-// View
-// ================
-
-// ViewUI はカテゴリタブとアイコン付きアイテム一覧を組む。
-// 詳細モーダルは ScreenRenderer として Screen が本体の上へ重ねる。
-func (st *StorageMenuState) ViewUI(world w.World, env menuloop.Env, props StorageProps, cursor menuloop.Selection) uicore.Drawable {
-	res := env.Frame.UI
-	labels := menuloop.TabLabels(props.Tabs)
-	content, pager := st.buildActiveListUI(world, props, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
-	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
 }
 
 // buildActiveListUI は行列とフッタ右端のページ表示を返す。

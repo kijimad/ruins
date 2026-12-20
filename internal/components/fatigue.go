@@ -16,6 +16,14 @@ const (
 // Current は Max でクランプし、上限に達しても死なず Exhausted のペナルティが続く
 type Fatigue Pool[int]
 
+// NewFatigue は新しい Fatigue を作成する。初期は疲れていない
+func NewFatigue() *Fatigue {
+	return &Fatigue{
+		Max:     int(DefaultMaxFatigue),
+		Current: 0,
+	}
+}
+
 // GetLevel は現在の疲労段階を返す。段階の境目は defs が持ち、Current/Max の比率で決める
 func (f *Fatigue) GetLevel(defs NeedDefs) rawschema.FatigueStageId {
 	if f.Max <= 0 {
@@ -31,12 +39,4 @@ func (f *Fatigue) FatigueSeverity(defs NeedDefs) (Severity, bool) {
 	}
 	s := defs.fatigueStage(float64(f.Current) / float64(f.Max))
 	return s.Condition, s.Condition != SeverityNone
-}
-
-// NewFatigue は新しい Fatigue を作成する。初期は疲れていない
-func NewFatigue() *Fatigue {
-	return &Fatigue{
-		Max:     int(DefaultMaxFatigue),
-		Current: 0,
-	}
 }

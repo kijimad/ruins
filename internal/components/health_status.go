@@ -390,25 +390,6 @@ func BloodLossHPDrainRate(blood int) int {
 	return (deficit + bloodDrainStep - 1) / bloodDrainStep
 }
 
-// bloodLossCause は血液量を最も下げている不調の死因を返す。該当が無ければ失血に落とす
-func (hs *HealthStatus) bloodLossCause(defs ConditionDefs) DeathCause {
-	cause := CauseBloodLoss
-	best := 0
-	for i := range hs.Parts {
-		for j := range hs.Parts[i].Conditions {
-			c := &hs.Parts[i].Conditions[j]
-			if d := defs.BloodDrop(c); d > best {
-				best = d
-				cause = CauseBloodLoss
-				if def := defs.conds[c.Type]; def.Cause != "" {
-					cause = def.Cause
-				}
-			}
-		}
-	}
-	return cause
-}
-
 // IsHPDraining はいま HP を削る要因があるかを返す。血液量が危険域なら削っている。
 // 削っているあいだは自然回復を止め、減っているのを読み取れるようにする
 func (hs *HealthStatus) IsHPDraining(defs ConditionDefs) bool {
@@ -503,4 +484,23 @@ func (hs *HealthStatus) LocalDrop(defs ConditionDefs, bf BodyFuncKind) int {
 		}
 	}
 	return drop
+}
+
+// bloodLossCause は血液量を最も下げている不調の死因を返す。該当が無ければ失血に落とす
+func (hs *HealthStatus) bloodLossCause(defs ConditionDefs) DeathCause {
+	cause := CauseBloodLoss
+	best := 0
+	for i := range hs.Parts {
+		for j := range hs.Parts[i].Conditions {
+			c := &hs.Parts[i].Conditions[j]
+			if d := defs.BloodDrop(c); d > best {
+				best = d
+				cause = CauseBloodLoss
+				if def := defs.conds[c.Type]; def.Cause != "" {
+					cause = def.Cause
+				}
+			}
+		}
+	}
+	return cause
 }

@@ -91,16 +91,6 @@ func (st *PickupMenuState) DoAction(world w.World, action inputmapper.ActionID) 
 	}
 }
 
-// selectedRow はカーソルが当たっている行を返す
-func (st *PickupMenuState) selectedRow() (InteractionAction, bool) {
-	rows := st.screen.Props().Rows
-	i := st.screen.Selection().ItemIndex
-	if i < 0 || i >= len(rows) {
-		return InteractionAction{}, false
-	}
-	return rows[i], true
-}
-
 // Fetch は近くの拾える物を行にする
 func (st *PickupMenuState) Fetch(world w.World) (PickupProps, error) {
 	return PickupProps{Rows: nearbyPickupActions(world)}, nil
@@ -121,6 +111,16 @@ func (st *PickupMenuState) ViewUI(_ w.World, env menuloop.Env, props PickupProps
 	perPage := menuframe.ListCapacity(env.Frame, false, true)
 	list, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Name()), menuframe.ListOpts{ItemsPerPage: perPage}, res)
 	return menuframe.PanelScreen(env.Frame, "", list, keybind.HelpHint(env.Translate), pager)
+}
+
+// selectedRow はカーソルが当たっている行を返す
+func (st *PickupMenuState) selectedRow() (InteractionAction, bool) {
+	rows := st.screen.Props().Rows
+	i := st.screen.Selection().ItemIndex
+	if i < 0 || i >= len(rows) {
+		return InteractionAction{}, false
+	}
+	return rows[i], true
 }
 
 // pickup は行を実行する。品物なら束を丸ごと拾い、収納なら探すか開く。

@@ -30,10 +30,33 @@ type DamageTextEffect struct {
 	VelocityY float64 // Y方向の速度（上に浮かぶ効果用）
 }
 
-// Update はフェードアニメーションを進めつつY座標を移動させる
-func (e *DamageTextEffect) Update(deltaMs float64) bool {
-	e.Offset.Y += e.VelocityY
-	return e.FadeAnimation.Update(deltaMs)
+// NewDamageEffect はダメージ数値表示エフェクトを作成する。数字は攻撃の属性の色で出し、
+// 属性の倍率 elementMult で減ったら RESIST、増えたら WEAK を添える
+func NewDamageEffect(damage int, element rawschema.Element, elementMult consts.Percent) *DamageTextEffect {
+	text := fmt.Sprintf("%d", damage)
+	switch {
+	case elementMult < consts.PercentBase:
+		text += " RESIST"
+	case elementMult > consts.PercentBase:
+		text += " WEAK"
+	}
+	totalMs := 800.0
+	return &DamageTextEffect{
+		FadeAnimation: FadeAnimation{
+			FadeInMs:    100,
+			HoldMs:      500,
+			FadeOutMs:   200,
+			TotalMs:     totalMs,
+			RemainingMs: totalMs,
+			Alpha:       0.0,
+		},
+		TextProperties: TextProperties{
+			Offset: plane.Coord[float64]{X: 0, Y: -8},
+			Text:   text,
+			Color:  elementDamageColor(element),
+		},
+		VelocityY: -0.5,
+	}
 }
 
 // NewSplashTextEffect はダンジョン開始時などのスプラッシュエフェクトを作成する
@@ -62,33 +85,11 @@ func NewSplashTextEffect(textStr string, face text.Face, screenW, screenH int) *
 	}
 }
 
-// NewDamageEffect はダメージ数値表示エフェクトを作成する。数字は攻撃の属性の色で出し、
-// 属性の倍率 elementMult で減ったら RESIST、増えたら WEAK を添える
-func NewDamageEffect(damage int, element rawschema.Element, elementMult consts.Percent) *DamageTextEffect {
-	text := fmt.Sprintf("%d", damage)
-	switch {
-	case elementMult < consts.PercentBase:
-		text += " RESIST"
-	case elementMult > consts.PercentBase:
-		text += " WEAK"
-	}
-	totalMs := 800.0
-	return &DamageTextEffect{
-		FadeAnimation: FadeAnimation{
-			FadeInMs:    100,
-			HoldMs:      500,
-			FadeOutMs:   200,
-			TotalMs:     totalMs,
-			RemainingMs: totalMs,
-			Alpha:       0.0,
-		},
-		TextProperties: TextProperties{
-			Offset: plane.Coord[float64]{X: 0, Y: -8},
-			Text:   text,
-			Color:  elementDamageColor(element),
-		},
-		VelocityY: -0.5,
-	}
+// NewConditionDamageEffect は失血や低体温など不調で削れた HP の数字を、攻撃のダメージと見分けられる紫で浮かべる
+func NewConditionDamageEffect(damage int) *DamageTextEffect {
+	effect := NewDamageEffect(damage, rawschema.ElementNONE, consts.PercentBase)
+	effect.Color = damageConditionColor
+	return effect
 }
 
 // 画面に浮かぶ文字の色
@@ -128,13 +129,6 @@ func elementDamageColor(element rawschema.Element) color.RGBA {
 		return elementPhotonColor
 	}
 	return elementNoneColor
-}
-
-// NewConditionDamageEffect は失血や低体温など不調で削れた HP の数字を、攻撃のダメージと見分けられる紫で浮かべる
-func NewConditionDamageEffect(damage int) *DamageTextEffect {
-	effect := NewDamageEffect(damage, rawschema.ElementNONE, consts.PercentBase)
-	effect.Color = damageConditionColor
-	return effect
 }
 
 // NewMissEffect はミス表示エフェクトを作成する
@@ -177,4 +171,10 @@ func NewHealEffect(amount int) *DamageTextEffect {
 		},
 		VelocityY: -0.5,
 	}
+}
+
+// Update はフェードアニメーションを進めつつY座標を移動させる
+func (e *DamageTextEffect) Update(deltaMs float64) bool {
+	e.Offset.Y += e.VelocityY
+	return e.FadeAnimation.Update(deltaMs)
 }

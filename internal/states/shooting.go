@@ -98,6 +98,16 @@ var targetingBindings = []keybind.Binding{
 	{Key: ebiten.KeyEnter, Action: ActionShoot},
 }
 
+// Draw はステートの描画処理
+func (st *TargetingState) Draw(world w.World, screen *ebiten.Image) error {
+	if len(st.enemies) > 0 {
+		if err := st.drawTargetCursor(world, screen); err != nil {
+			return err
+		}
+	}
+	return st.drawShootingPanel(world, screen)
+}
+
 // doAction はActionIDを実行する
 func (st *TargetingState) doAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
 	switch action {
@@ -193,16 +203,6 @@ func (st *TargetingState) updateTargetCache(world w.World) {
 	target := st.enemies[st.targetIndex]
 	st.cachedHitRate = st.mode.hitRate(world, playerEntity, target)
 	st.cachedDistance = activity.EntityDistance(playerEntity, target, world)
-}
-
-// Draw はステートの描画処理
-func (st *TargetingState) Draw(world w.World, screen *ebiten.Image) error {
-	if len(st.enemies) > 0 {
-		if err := st.drawTargetCursor(world, screen); err != nil {
-			return err
-		}
-	}
-	return st.drawShootingPanel(world, screen)
 }
 
 // drawTargetCursor は選択中の敵にカーソルを描画する

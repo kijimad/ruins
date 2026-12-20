@@ -22,6 +22,17 @@ var persistentMessageBindings = []keybind.Binding{
 	{Key: ebiten.KeyEscape, Action: inputmapper.ActionCloseMenu},
 }
 
+// NewPersistentMessageState は組み立て済みメッセージから永続メッセージステートを作成する。
+// 構築を build へ一本化するため、受け取った messageData を返すだけの build で包む。
+// world 依存の構築が要る呼び出しは &PersistentMessageState{} を直接組んで build を設定する
+func NewPersistentMessageState(messageData *messagedata.MessageData) *PersistentMessageState {
+	return &PersistentMessageState{
+		MessageState: MessageState{
+			build: func(_ w.World) *messagedata.MessageData { return messageData },
+		},
+	}
+}
+
 // Update はゲームステートの更新処理を行う
 func (st *PersistentMessageState) Update(world w.World) (es.Transition[w.World], error) {
 	if action, ok := keybind.ReadInput(world.Resources.Input, persistentMessageBindings); ok && action == inputmapper.ActionCloseMenu {
@@ -57,15 +68,4 @@ func (st *PersistentMessageState) OnResume(world w.World) error {
 		st.messageWindow = messagewindow.NewWindow(world, st.messageData)
 	}
 	return nil
-}
-
-// NewPersistentMessageState は組み立て済みメッセージから永続メッセージステートを作成する。
-// 構築を build へ一本化するため、受け取った messageData を返すだけの build で包む。
-// world 依存の構築が要る呼び出しは &PersistentMessageState{} を直接組んで build を設定する
-func NewPersistentMessageState(messageData *messagedata.MessageData) *PersistentMessageState {
-	return &PersistentMessageState{
-		MessageState: MessageState{
-			build: func(_ w.World) *messagedata.MessageData { return messageData },
-		},
-	}
 }

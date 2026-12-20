@@ -284,15 +284,31 @@ func validateTileChar(category, char, tile string) error {
 	return nil
 }
 
-// chars はパレットが定める文字を全て返す。分類をまたいで同じ文字は1度だけ返す
-func (p *Palette) chars() []string {
-	set := map[string]bool{}
-	for _, keys := range [][]string{keysOf(p.Terrain), keysOf(p.Props), keysOf(p.Decors), keysOf(p.NPCs), keysOf(p.Items), keysOf(p.Beings), keysOf(p.Nested)} {
-		for _, k := range keys {
-			set[k] = true
-		}
+// GetTerrain は文字からterrain名を取得する。
+// Terrain定義を優先し、なければProps/Decors/NPCsのTileフィールドを参照する
+func (p *Palette) GetTerrain(char string) (string, bool) {
+	if terrain, ok := p.Terrain[char]; ok {
+		return terrain, true
 	}
-	return slices.Collect(maps.Keys(set))
+	if entry, ok := p.Props[char]; ok && entry.Tile != "" {
+		return entry.Tile, true
+	}
+	if entry, ok := p.Decors[char]; ok {
+		return entry.Tile, true
+	}
+	if entry, ok := p.NPCs[char]; ok && entry.Tile != "" {
+		return entry.Tile, true
+	}
+	if entry, ok := p.Items[char]; ok && entry.Tile != "" {
+		return entry.Tile, true
+	}
+	if entry, ok := p.Beings[char]; ok {
+		return entry.Tile, true
+	}
+	if entry, ok := p.Nested[char]; ok {
+		return entry.Tile, true
+	}
+	return "", false
 }
 
 // keysOf は map のキーを返す
@@ -327,33 +343,6 @@ func MergePalettes(palettes ...*Palette) *Palette {
 	return merged
 }
 
-// GetTerrain は文字からterrain名を取得する。
-// Terrain定義を優先し、なければProps/Decors/NPCsのTileフィールドを参照する
-func (p *Palette) GetTerrain(char string) (string, bool) {
-	if terrain, ok := p.Terrain[char]; ok {
-		return terrain, true
-	}
-	if entry, ok := p.Props[char]; ok && entry.Tile != "" {
-		return entry.Tile, true
-	}
-	if entry, ok := p.Decors[char]; ok {
-		return entry.Tile, true
-	}
-	if entry, ok := p.NPCs[char]; ok && entry.Tile != "" {
-		return entry.Tile, true
-	}
-	if entry, ok := p.Items[char]; ok && entry.Tile != "" {
-		return entry.Tile, true
-	}
-	if entry, ok := p.Beings[char]; ok {
-		return entry.Tile, true
-	}
-	if entry, ok := p.Nested[char]; ok {
-		return entry.Tile, true
-	}
-	return "", false
-}
-
 // GetProp は文字から prop の id と収納の中身の表を引く。候補を持つ文字は rng で1つ選び、何も置かない候補なら ok が偽
 func (p *Palette) GetProp(char string, rng *rand.Rand) (id, lootTable string, ok bool) {
 	entry, ok := p.Props[char]
@@ -377,6 +366,17 @@ func (p *Palette) GetNPC(char string) (string, bool) {
 		return "", false
 	}
 	return entry.ID, true
+}
+
+// chars はパレットが定める文字を全て返す。分類をまたいで同じ文字は1度だけ返す
+func (p *Palette) chars() []string {
+	set := map[string]bool{}
+	for _, keys := range [][]string{keysOf(p.Terrain), keysOf(p.Props), keysOf(p.Decors), keysOf(p.NPCs), keysOf(p.Items), keysOf(p.Beings), keysOf(p.Nested)} {
+		for _, k := range keys {
+			set[k] = true
+		}
+	}
+	return slices.Collect(maps.Keys(set))
 }
 
 // roll はグループから引く回数を決める。回数の範囲から回数を選び、1回ごとに確率で引くかを決める

@@ -114,21 +114,6 @@ func (st *DirectionSelectState) Update(world w.World) (es.Transition[w.World], e
 	return st.ConsumeTransition(), nil
 }
 
-// doAction はActionIDを実行する
-func (st *DirectionSelectState) doAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
-	if action == inputmapper.ActionCloseMenu {
-		return es.Transition[w.World]{Type: es.TransPop}, nil
-	}
-	i := slices.IndexFunc(st.options, func(o directionOption) bool { return o.action == action })
-	if i < 0 {
-		return es.Transition[w.World]{Type: es.TransNone}, nil
-	}
-	if err := st.action.run(world, st.options[i].tile); err != nil {
-		return es.Transition[w.World]{Type: es.TransNone}, err
-	}
-	return es.Transition[w.World]{Type: es.TransPop}, nil
-}
-
 // Draw は候補タイルの枠と操作の案内を描画する
 func (st *DirectionSelectState) Draw(world w.World, screen *ebiten.Image) error {
 	projector, err := tileview.WorldProjector(world)
@@ -144,6 +129,21 @@ func (st *DirectionSelectState) Draw(world w.World, screen *ebiten.Image) error 
 	panel.Line(st.action.prompt)
 	panel.Line(query.T(world, "Arrows: Select  Esc: Cancel"))
 	return nil
+}
+
+// doAction はActionIDを実行する
+func (st *DirectionSelectState) doAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
+	if action == inputmapper.ActionCloseMenu {
+		return es.Transition[w.World]{Type: es.TransPop}, nil
+	}
+	i := slices.IndexFunc(st.options, func(o directionOption) bool { return o.action == action })
+	if i < 0 {
+		return es.Transition[w.World]{Type: es.TransNone}, nil
+	}
+	if err := st.action.run(world, st.options[i].tile); err != nil {
+		return es.Transition[w.World]{Type: es.TransNone}, err
+	}
+	return es.Transition[w.World]{Type: es.TransPop}, nil
 }
 
 // attackAction は隣接タイルの攻撃対象を近接攻撃する方向行動

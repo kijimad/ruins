@@ -99,14 +99,6 @@ func (st *RunStatsState) DoAction(_ w.World, action inputmapper.ActionID) (es.Tr
 	}
 }
 
-// exitTransition は画面を抜ける先を返す。結果画面はメインメニューへ、道中の統計画面は元の画面へ戻る
-func (st *RunStatsState) exitTransition() es.Transition[w.World] {
-	if st.result {
-		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{NewMainMenuState}}
-	}
-	return es.Transition[w.World]{Type: es.TransPop}
-}
-
 // Fetch は表示するタブと統計行を組む。結果画面は統計だけ、道中の統計画面は統計と環境の2タブを持つ
 func (st *RunStatsState) Fetch(world w.World) (RunStatsProps, error) {
 	summary := statsTab{Label: query.T(world, "Summary"), Items: runStatsItems(world, st.shownPlayTime(world))}
@@ -135,6 +127,14 @@ func (st *RunStatsState) ViewUI(world w.World, env menuloop.Env, props RunStatsP
 		return menuframe.PanelScreen(env.Frame, query.T(world, st.headerMsgid), content, keybind.HelpHint(env.Translate), pager)
 	}
 	return menuframe.TabScreen(env.Frame, query.T(world, st.headerMsgid), labels, tabIndex, content, keybind.HelpHint(env.Translate), pager)
+}
+
+// exitTransition は画面を抜ける先を返す。結果画面はメインメニューへ、道中の統計画面は元の画面へ戻る
+func (st *RunStatsState) exitTransition() es.Transition[w.World] {
+	if st.result {
+		return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{NewMainMenuState}}
+	}
+	return es.Transition[w.World]{Type: es.TransPop}
 }
 
 // buildStatsTableUI はラベル左・値右の2列表とフッタ右端のページ表示を返す。

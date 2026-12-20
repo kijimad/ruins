@@ -14,11 +14,6 @@ import (
 // WaitBehavior はBehaviorの実装
 type WaitBehavior struct{}
 
-// busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
-func (wb *WaitBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
-	return "Waiting", progressRatio(comp)
-}
-
 // Info はBehaviorの実装
 func (wb *WaitBehavior) Info() Info {
 	return Info{
@@ -35,16 +30,6 @@ func (wb *WaitBehavior) Name() gc.BehaviorName {
 	return gc.BehaviorWait
 }
 
-// NewWaitActivity は待機回数を指定して待機アクティビティを組む。待機は時間経過なので
-// Progress.Max に待機回数を直接据える。
-func NewWaitActivity(duration consts.Turn) *gc.Activity {
-	turns := int(duration)
-	if turns <= 0 {
-		turns = 1
-	}
-	return NewActivity(gc.BehaviorWait, turns)
-}
-
 // Validate は待機アクティビティの検証を行う
 func (wb *WaitBehavior) Validate(comp *gc.Activity, _ ecs.Entity, _ w.World) error {
 	// 待機は基本的に常に実行可能
@@ -55,6 +40,16 @@ func (wb *WaitBehavior) Validate(comp *gc.Activity, _ ecs.Entity, _ w.World) err
 	}
 
 	return nil
+}
+
+// NewWaitActivity は待機回数を指定して待機アクティビティを組む。待機は時間経過なので
+// Progress.Max に待機回数を直接据える。
+func NewWaitActivity(duration consts.Turn) *gc.Activity {
+	turns := int(duration)
+	if turns <= 0 {
+		turns = 1
+	}
+	return NewActivity(gc.BehaviorWait, turns)
 }
 
 // Start は待機開始時の処理を実行する
@@ -102,4 +97,9 @@ func (wb *WaitBehavior) Finish(comp *gc.Activity, actor ecs.Entity, world w.Worl
 func (wb *WaitBehavior) Canceled(comp *gc.Activity, actor ecs.Entity, _ w.World) error {
 	log.Debug("wait canceled", "actor", actor, "reason", comp.CancelReason)
 	return nil
+}
+
+// busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
+func (wb *WaitBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
+	return "Waiting", progressRatio(comp)
 }

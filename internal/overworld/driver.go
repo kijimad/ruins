@@ -71,6 +71,93 @@ func (dr *Driver) Start(world w.World) error {
 	return nil
 }
 
+// NorthIndex は帯の現在の北インデックスを返す。テストや検証用。
+func (dr *Driver) NorthIndex() consts.Chunk {
+	return dr.band.NorthIndex()
+}
+
+// MaybeShift はプレイヤーが中央チャンクを出ていれば帯をシフトし、シフトしたかを返す。
+// 停めたキューブがあり、運転しているキューブが無い間はシフトしない。運転している間はプレイヤーの位置でずれる。
+// シフトするとリベースでプレイヤーが中央へ動くため、呼び出し側はカメラを再センタリングする。
+//
+// 座標を平行移動する破壊的操作なので、ターンが完全に解決した安定点でのみ行う。すなわち
+// プレイヤーターンの Player フェーズかつプレイヤーが継続アクティビティ中でないとき。
+func (dr *Driver) MaybeShift(world w.World) (bool, error) {
+	if query.GetTurnState(world).Phase != gc.TurnPhasePlayer {
+		return false, nil
+	}
+	if query.CubeHoldsBand(world) {
+		return false, nil
+	}
+	playerEntity, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return false, fmt.Errorf("shift check requires a player: %w", err)
+	}
+	if query.HasActivity(world, playerEntity) {
+		return false, nil
+	}
+	// 中央チャンクに収まるまでシフトを繰り返す。各シフトはプレイヤーを chunkH ぶん中央へ寄せるため、
+	// 必ず有限回で収束する。
+	shifted := false
+	for {
+		localY := world.Components.GridElement.Get(playerEntity).Y
+		if dr.band.ShouldShiftNorth(localY) {
+			dr.dropCubesInSouthRow(world)
+			if err := dr.band.ShiftNorth(world, dr.gen); err != nil {
+				return shifted, err
+			}
+			shifted = true
+			continue
+		}
+		// 南シフトはしない。帯は北へのみ進み破棄済みチャンクを再生成しないので、
+		// 到達した最南端より南へは戻れない。後戻り不可はこの北進だけで保つ
+		break
+	}
+	if shifted {
+		// Band の最終 northIndex を永続状態へ書き戻す。セーブに要るのは最終値だけなので、
+		// シフトのたびでなくループを抜けてから一度だけ同期する
+		query.GetSeamlessBand(world).NorthIndex = dr.band.NorthIndex()
+		dr.warnStrandedCube(world)
+	}
+	return shifted, nil
+}
+
+const (
+	// cubeSpawnOffset は始めるときにキューブの車体を探し始める、プレイヤーから東への距離。基準の車体がプレイヤーに掛からない
+	cubeSpawnOffset consts.Tile = 4
+	// cubeSpawnReach は始めるときにキューブの車体を探す輪の数
+	cubeSpawnReach consts.Tile = 20
+)
+
+// walkableSpawnNear は center から外側のリングへ順に探し、通れる最初のタイル座標を返す。
+// 開始チャンクが荒れ地でなく建物でも、プレイヤーを壁の中へ湧かせないための安全策。
+// 帯は全域が dirt で埋まり歩行可能タイルが必ず近くにあるため、見つからなければ中央を返す。
+func walkableSpawnNear(world w.World, center plane.Coord[consts.Tile]) plane.Coord[consts.Tile] {
+	blocked := make(map[gc.GridElement]bool)
+	query.ForEachImpassable(world, func(e ecs.Entity) {
+		blocked[*world.Components.GridElement.Get(e)] = true
+	})
+	x0, y0 := int(center.X), int(center.Y)
+	at := func(x, y int) plane.Coord[consts.Tile] {
+		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
+	}
+	isBlocked := func(x, y int) bool { return blocked[gc.GridElement{Coord: at(x, y)}] }
+	for r := range 100 {
+		for dy := -r; dy <= r; dy++ {
+			for dx := -r; dx <= r; dx++ {
+				// リングの外周だけ見る。内側は前の r で確認済み
+				if r > 0 && dx > -r && dx < r && dy > -r && dy < r {
+					continue
+				}
+				if !isBlocked(x0+dx, y0+dy) {
+					return at(x0+dx, y0+dy)
+				}
+			}
+		}
+	}
+	return at(x0, y0)
+}
+
 // restoreFromSave はセーブ済みの SeamlessBand から Band ドライバと ChunkGen を再構築する。
 // 帯タイル・Level・プレイヤーは serde で復元済みなので再生成はしない。帯の生成の調整値が使えない値ならエラーを返す
 func (dr *Driver) restoreFromSave(world w.World, sb *gc.SeamlessBand) error {
@@ -166,42 +253,6 @@ func (dr *Driver) startInitialBand(world w.World) error {
 	return nil
 }
 
-const (
-	// cubeSpawnOffset は始めるときにキューブの車体を探し始める、プレイヤーから東への距離。基準の車体がプレイヤーに掛からない
-	cubeSpawnOffset consts.Tile = 4
-	// cubeSpawnReach は始めるときにキューブの車体を探す輪の数
-	cubeSpawnReach consts.Tile = 20
-)
-
-// walkableSpawnNear は center から外側のリングへ順に探し、通れる最初のタイル座標を返す。
-// 開始チャンクが荒れ地でなく建物でも、プレイヤーを壁の中へ湧かせないための安全策。
-// 帯は全域が dirt で埋まり歩行可能タイルが必ず近くにあるため、見つからなければ中央を返す。
-func walkableSpawnNear(world w.World, center plane.Coord[consts.Tile]) plane.Coord[consts.Tile] {
-	blocked := make(map[gc.GridElement]bool)
-	query.ForEachImpassable(world, func(e ecs.Entity) {
-		blocked[*world.Components.GridElement.Get(e)] = true
-	})
-	x0, y0 := int(center.X), int(center.Y)
-	at := func(x, y int) plane.Coord[consts.Tile] {
-		return plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
-	}
-	isBlocked := func(x, y int) bool { return blocked[gc.GridElement{Coord: at(x, y)}] }
-	for r := range 100 {
-		for dy := -r; dy <= r; dy++ {
-			for dx := -r; dx <= r; dx++ {
-				// リングの外周だけ見る。内側は前の r で確認済み
-				if r > 0 && dx > -r && dx < r && dy > -r && dy < r {
-					continue
-				}
-				if !isBlocked(x0+dx, y0+dy) {
-					return at(x0+dx, y0+dy)
-				}
-			}
-		}
-	}
-	return at(x0, y0)
-}
-
 // generateBandChunks は Level を帯全域に設定し、rows × K のチャンクを各スロットへ決定的生成する。
 // Level 設定は帯寸法が不変なので再設定しても冪等で無害。
 func (dr *Driver) generateBandChunks(world w.World, chunkW, chunkH consts.Tile) error {
@@ -219,57 +270,6 @@ func (dr *Driver) generateBandChunks(world w.World, chunkW, chunkH consts.Tile) 
 		}
 	}
 	return nil
-}
-
-// NorthIndex は帯の現在の北インデックスを返す。テストや検証用。
-func (dr *Driver) NorthIndex() consts.Chunk {
-	return dr.band.NorthIndex()
-}
-
-// MaybeShift はプレイヤーが中央チャンクを出ていれば帯をシフトし、シフトしたかを返す。
-// 停めたキューブがあり、運転しているキューブが無い間はシフトしない。運転している間はプレイヤーの位置でずれる。
-// シフトするとリベースでプレイヤーが中央へ動くため、呼び出し側はカメラを再センタリングする。
-//
-// 座標を平行移動する破壊的操作なので、ターンが完全に解決した安定点でのみ行う。すなわち
-// プレイヤーターンの Player フェーズかつプレイヤーが継続アクティビティ中でないとき。
-func (dr *Driver) MaybeShift(world w.World) (bool, error) {
-	if query.GetTurnState(world).Phase != gc.TurnPhasePlayer {
-		return false, nil
-	}
-	if query.CubeHoldsBand(world) {
-		return false, nil
-	}
-	playerEntity, err := query.GetPlayerEntity(world)
-	if err != nil {
-		return false, fmt.Errorf("shift check requires a player: %w", err)
-	}
-	if query.HasActivity(world, playerEntity) {
-		return false, nil
-	}
-	// 中央チャンクに収まるまでシフトを繰り返す。各シフトはプレイヤーを chunkH ぶん中央へ寄せるため、
-	// 必ず有限回で収束する。
-	shifted := false
-	for {
-		localY := world.Components.GridElement.Get(playerEntity).Y
-		if dr.band.ShouldShiftNorth(localY) {
-			dr.dropCubesInSouthRow(world)
-			if err := dr.band.ShiftNorth(world, dr.gen); err != nil {
-				return shifted, err
-			}
-			shifted = true
-			continue
-		}
-		// 南シフトはしない。帯は北へのみ進み破棄済みチャンクを再生成しないので、
-		// 到達した最南端より南へは戻れない。後戻り不可はこの北進だけで保つ
-		break
-	}
-	if shifted {
-		// Band の最終 northIndex を永続状態へ書き戻す。セーブに要るのは最終値だけなので、
-		// シフトのたびでなくループを抜けてから一度だけ同期する
-		query.GetSeamlessBand(world).NorthIndex = dr.band.NorthIndex()
-		dr.warnStrandedCube(world)
-	}
-	return shifted, nil
 }
 
 // dropCubesInSouthRow は、車体が南端の行に掛かるキューブを、設備とその中身ごと消す。南端の行はマスごとに消えるので、

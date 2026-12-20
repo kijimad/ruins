@@ -51,28 +51,6 @@ const (
 	overworldMapMarginCols = 3 // セル幅算出で cols に足す左右の余白の列相当ぶん
 )
 
-// modalInner はモーダルパネルの画像を置く矩形を返す。表示範囲の半径・セル寸法の算出とパネル画像の寸法で共有する。
-func (st *OverworldMapState) modalInner(world w.World) image.Rectangle {
-	return menuframe.ImagePanelArea(menuframe.ModalRect(frameOf(world)))
-}
-
-// overworldMapCell は有界の cols 列がモーダル幅に収まるセル寸法を決める。左右の余白ぶんを足した
-// 列数で内側幅を割り、上限下限で挟む。帯が細いとセルが巨大化するので上限で止める。
-func overworldMapCell(inner image.Rectangle, cols consts.Chunk) consts.ScreenPixel {
-	// cols<=0 の退化入力でもゼロ除算しないよう、関数内で 1 以上へ丸めてから割る
-	denom := max(int(cols), 1) + overworldMapMarginCols
-	cell := min(max(inner.Dx()/denom, overworldMapMinCell), overworldMapMaxCell)
-	return consts.ScreenPixel(cell)
-}
-
-// overworldMapRadius はモーダル高さに収まるプレイヤー南北のチャンク数を返す。最低限は確保する。
-// 地図の下に凡例を置くので、そのぶんの高さを差し引いてから収まる行数を出す。
-func overworldMapRadius(inner image.Rectangle, cell consts.ScreenPixel) int {
-	const legendReserve = 128
-	rows := (inner.Dy() - legendReserve) / int(cell)
-	return max((rows-1)/2, overworldMapMinRadius)
-}
-
 // OnStart はプレイヤー中心の地形俯瞰モデルを算出して保持する。表示中はプレイヤーが動かないため
 // 一度だけ計算する。セル寸法と半径をモーダル寸法から決めてモーダルいっぱいに大きく見せ、モデル
 // 生成は overworld.BuildMacroView に委ねる。フォグは HUD と同じで探索済みチャンクだけを開放する。
@@ -99,11 +77,21 @@ func (st *OverworldMapState) OnStart(world w.World) error {
 	return nil
 }
 
-// overworldMapBindings は種別俯瞰図の束縛表。開いたキーと同じ N でも閉じられる
-var overworldMapBindings = []keybind.Binding{
-	{Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionCloseMenu, Label: "Close"},
-	{Key: ebiten.KeyN, Press: keybind.PressJust, Action: inputmapper.ActionCloseMenu, Label: "Close"},
-	{Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
+// overworldMapCell は有界の cols 列がモーダル幅に収まるセル寸法を決める。左右の余白ぶんを足した
+// 列数で内側幅を割り、上限下限で挟む。帯が細いとセルが巨大化するので上限で止める。
+func overworldMapCell(inner image.Rectangle, cols consts.Chunk) consts.ScreenPixel {
+	// cols<=0 の退化入力でもゼロ除算しないよう、関数内で 1 以上へ丸めてから割る
+	denom := max(int(cols), 1) + overworldMapMarginCols
+	cell := min(max(inner.Dx()/denom, overworldMapMinCell), overworldMapMaxCell)
+	return consts.ScreenPixel(cell)
+}
+
+// overworldMapRadius はモーダル高さに収まるプレイヤー南北のチャンク数を返す。最低限は確保する。
+// 地図の下に凡例を置くので、そのぶんの高さを差し引いてから収まる行数を出す。
+func overworldMapRadius(inner image.Rectangle, cell consts.ScreenPixel) int {
+	const legendReserve = 128
+	rows := (inner.Dy() - legendReserve) / int(cell)
+	return max((rows-1)/2, overworldMapMinRadius)
 }
 
 // Update は閉じるかキー一覧ヘルプを開くだけ。マップ表示中は時間を進めない。
@@ -119,6 +107,13 @@ func (st *OverworldMapState) Update(world w.World) (es.Transition[w.World], erro
 	return st.ConsumeTransition(), nil
 }
 
+// overworldMapBindings は種別俯瞰図の束縛表。開いたキーと同じ N でも閉じられる
+var overworldMapBindings = []keybind.Binding{
+	{Key: ebiten.KeyEscape, Press: keybind.PressJust, Action: inputmapper.ActionCloseMenu, Label: "Close"},
+	{Key: ebiten.KeyN, Press: keybind.PressJust, Action: inputmapper.ActionCloseMenu, Label: "Close"},
+	{Key: ebiten.KeySlash, Shift: keybind.ShiftRequired, Press: keybind.PressJust, Action: inputmapper.ActionOpenKeyHelp, Label: "Help"},
+}
+
 // Draw はモーダルのパネルを描く。他のメニュー系画面と同じく画面全体は塗らず、状態機械が
 // 重ね描きする背後のダンジョンの上へパネルだけを重ねる。パネルの組み立ては UI リソースを要し
 // モデル算出とは別なので、初回 Draw で1度だけ組んで以後使い回す。
@@ -128,6 +123,11 @@ func (st *OverworldMapState) Draw(world w.World, screen *ebiten.Image) error {
 	}
 	st.body.Draw(uicore.NewEbitenCanvas(screen))
 	return nil
+}
+
+// modalInner はモーダルパネルの画像を置く矩形を返す。表示範囲の半径・セル寸法の算出とパネル画像の寸法で共有する。
+func (st *OverworldMapState) modalInner(world w.World) image.Rectangle {
+	return menuframe.ImagePanelArea(menuframe.ModalRect(frameOf(world)))
 }
 
 // buildBody は俯瞰図を他メニューと同じモーダルのパネルとして組む。格子・凡例・マーカーを

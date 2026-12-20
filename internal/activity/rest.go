@@ -19,11 +19,6 @@ const (
 	restFullRestBonusHeal = 2 // 完全休息を終えたときの追加HP回復量
 )
 
-// busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
-func (rb *RestBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
-	return "Resting", progressRatio(comp)
-}
-
 // Info はBehaviorの実装
 func (rb *RestBehavior) Info() Info {
 	return Info{
@@ -41,11 +36,6 @@ func (rb *RestBehavior) Name() gc.BehaviorName {
 	return gc.BehaviorRest
 }
 
-// NewRestActivity は休息アクティビティを組む。必要総APは Info の TotalRequiredAP。
-func NewRestActivity() *gc.Activity {
-	return NewActivity(gc.BehaviorRest, (&RestBehavior{}).Info().TotalRequiredAP)
-}
-
 // Validate は休息アクティビティの検証を行う
 func (rb *RestBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.World) error {
 	// 周囲の安全性をチェック
@@ -58,6 +48,11 @@ func (rb *RestBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.Wo
 	}
 
 	return nil
+}
+
+// NewRestActivity は休息アクティビティを組む。必要総APは Info の TotalRequiredAP。
+func NewRestActivity() *gc.Activity {
+	return NewActivity(gc.BehaviorRest, (&RestBehavior{}).Info().TotalRequiredAP)
 }
 
 // Start は休息開始時の処理を実行する
@@ -132,6 +127,11 @@ func (rb *RestBehavior) Canceled(comp *gc.Activity, actor ecs.Entity, world w.Wo
 
 	log.Debug("rest interrupted", "reason", comp.CancelReason, "progress", GetProgressPercent(comp))
 	return nil
+}
+
+// busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
+func (rb *RestBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
+	return "Resting", progressRatio(comp)
 }
 
 // performHealing はHP回復処理を実行する

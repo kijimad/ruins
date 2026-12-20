@@ -43,11 +43,17 @@ func (e *EbitenCanvas) StrokeRect(r image.Rectangle, width int, c color.Color, o
 	vector.StrokeRect(e.screen, float32(r.Min.X), float32(r.Min.Y), float32(r.Dx()), float32(r.Dy()), float32(width), c, false)
 }
 
-// drawShape は焼き済みの形状画像を pos へ素で描く。色は焼き込み済みなので色掛けはしない。
-func (e *EbitenCanvas) drawShape(pos image.Point, shape *ebiten.Image) {
-	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Translate(float64(pos.X), float64(pos.Y))
-	e.screen.DrawImage(shape, op)
+// FillTriangle は EbitenCanvas を実装する。3頂点の三角形を塗る。text/v2 を通らないのでロックは要らない。
+// 頂点が呼び出しごとに変わり形が定まらないので、角丸のような形状キャッシュは持たず毎回パスを組む。
+func (e *EbitenCanvas) FillTriangle(p0, p1, p2 [2]float32, c color.Color) {
+	var path vector.Path
+	path.MoveTo(p0[0], p0[1])
+	path.LineTo(p1[0], p1[1])
+	path.LineTo(p2[0], p2[1])
+	path.Close()
+	dop := &vector.DrawPathOptions{AntiAlias: true}
+	dop.ColorScale.ScaleWithColor(c)
+	vector.FillPath(e.screen, &path, &vector.FillOptions{}, dop)
 }
 
 // clampRadius は半径を矩形の短辺の半分までに抑える。小さな矩形へ大きな半径を与えても
@@ -144,19 +150,6 @@ func roundedStrokeShape(w, h, width, radius int, c color.Color) *ebiten.Image {
 	return img
 }
 
-// FillTriangle は EbitenCanvas を実装する。3頂点の三角形を塗る。text/v2 を通らないのでロックは要らない。
-// 頂点が呼び出しごとに変わり形が定まらないので、角丸のような形状キャッシュは持たず毎回パスを組む。
-func (e *EbitenCanvas) FillTriangle(p0, p1, p2 [2]float32, c color.Color) {
-	var path vector.Path
-	path.MoveTo(p0[0], p0[1])
-	path.LineTo(p1[0], p1[1])
-	path.LineTo(p2[0], p2[1])
-	path.Close()
-	dop := &vector.DrawPathOptions{AntiAlias: true}
-	dop.ColorScale.ScaleWithColor(c)
-	vector.FillPath(e.screen, &path, &vector.FillOptions{}, dop)
-}
-
 // DrawText は EbitenCanvas を実装する。pos を左上として1行を描く。
 func (e *EbitenCanvas) DrawText(pos image.Point, s string, face text.Face, c color.Color) {
 	op := &text.DrawOptions{}
@@ -171,6 +164,13 @@ func (e *EbitenCanvas) DrawText(pos image.Point, s string, face text.Face, c col
 	textMu.Unlock()
 }
 
+// DrawImage は EbitenCanvas を実装する。pos を左上として画像を描く。
+func (e *EbitenCanvas) DrawImage(pos image.Point, img *ebiten.Image) {
+	op := &ebiten.DrawImageOptions{}
+	op.GeoM.Translate(float64(pos.X), float64(pos.Y))
+	e.screen.DrawImage(img, op)
+}
+
 // textObserver は DrawText が描く文字列を受け取る。textMu で守る
 var textObserver func(face text.Face, s string)
 
@@ -180,18 +180,6 @@ func ObserveText(f func(face text.Face, s string)) {
 	textMu.Lock()
 	textObserver = f
 	textMu.Unlock()
-}
-
-// DrawImage は EbitenCanvas を実装する。pos を左上として画像を描く。
-func (e *EbitenCanvas) DrawImage(pos image.Point, img *ebiten.Image) {
-	op := &ebiten.DrawImageOptions{}
-	op.GeoM.Translate(float64(pos.X), float64(pos.Y))
-	e.screen.DrawImage(img, op)
-}
-
-// FitScale は size の画像を dst に縦横比を保って収める倍率を返す。拡大はしないので 1 を超えない
-func FitScale(dst image.Rectangle, size image.Point) float64 {
-	return math.Min(math.Min(float64(dst.Dx())/float64(size.X), float64(dst.Dy())/float64(size.Y)), 1)
 }
 
 // DrawImageRect は EbitenCanvas を実装する。dst に収まるよう縦横比を保って縮小し、左寄せ・縦中央で描く。
@@ -221,6 +209,11 @@ func (e *EbitenCanvas) DrawImageRect(dst image.Rectangle, img *ebiten.Image) {
 	e.screen.DrawImage(img, op)
 }
 
+// FitScale は size の画像を dst に縦横比を保って収める倍率を返す。拡大はしないので 1 を超えない
+func FitScale(dst image.Rectangle, size image.Point) float64 {
+	return math.Min(math.Min(float64(dst.Dx())/float64(size.X), float64(dst.Dy())/float64(size.Y)), 1)
+}
+
 // DrawImageTintedRect は EbitenCanvas を実装する。img を dst いっぱいに引き伸ばし tint を掛けて描く。
 func (e *EbitenCanvas) DrawImageTintedRect(dst image.Rectangle, img *ebiten.Image, tint color.Color) {
 	if img == nil {
@@ -240,13 +233,6 @@ func (e *EbitenCanvas) DrawImageTintedRect(dst image.Rectangle, img *ebiten.Imag
 		op.Filter = ebiten.FilterLinear
 	}
 	e.screen.DrawImage(img, op)
-}
-
-// stretchNeedsBlend はその軸を混ぜるべきかを返す。端数倍率の nearest はテクセル境界の
-// 画素が揺れるので、混ぜられる軸は linear で混ぜたい。等倍なら境界をまたがず混ぜる必要が無い。
-// 1テクセルしか無い軸は混ぜる相手が画像の外側の透明しかなく、端がぼやけるだけなので混ぜない。
-func stretchNeedsBlend(scale float64, srcLen int) bool {
-	return scale != 1 && srcLen > 1
 }
 
 // DrawNineSlice は EbitenCanvas を実装する。ソースを縦横3分割し、四隅は原寸、辺は片方向、
@@ -287,4 +273,18 @@ func (e *EbitenCanvas) DrawNineSlice(dst image.Rectangle, img *ebiten.Image, bx,
 			e.screen.DrawImage(sub, op)
 		}
 	}
+}
+
+// stretchNeedsBlend はその軸を混ぜるべきかを返す。端数倍率の nearest はテクセル境界の
+// 画素が揺れるので、混ぜられる軸は linear で混ぜたい。等倍なら境界をまたがず混ぜる必要が無い。
+// 1テクセルしか無い軸は混ぜる相手が画像の外側の透明しかなく、端がぼやけるだけなので混ぜない。
+func stretchNeedsBlend(scale float64, srcLen int) bool {
+	return scale != 1 && srcLen > 1
+}
+
+// drawShape は焼き済みの形状画像を pos へ素で描く。色は焼き込み済みなので色掛けはしない。
+func (e *EbitenCanvas) drawShape(pos image.Point, shape *ebiten.Image) {
+	op := &ebiten.DrawImageOptions{}
+	op.GeoM.Translate(float64(pos.X), float64(pos.Y))
+	e.screen.DrawImage(shape, op)
 }

@@ -123,6 +123,9 @@ const (
 	slotGaugeRadius = 2
 )
 
+// Children は uicore.Widget を満たす。子は持たない。
+func (s *slotWidget) Children() []uicore.Widget { return nil }
+
 // drawGauge は欄の下端に残量のゲージを描く。HUD のほかのゲージと同じ部品で描く
 func (s *slotWidget) drawGauge(cv uicore.Canvas) {
 	inner := s.rect.Inset(slotNumberPad)
@@ -130,6 +133,3 @@ func (s *slotWidget) drawGauge(cv uicore.Canvas) {
 	g.Layout(image.Rect(inner.Min.X, inner.Max.Y-slotGaugeHeight, inner.Max.X, inner.Max.Y))
 	g.Draw(cv)
 }
-
-// Children は uicore.Widget を満たす。子は持たない。
-func (s *slotWidget) Children() []uicore.Widget { return nil }

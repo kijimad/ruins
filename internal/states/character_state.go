@@ -135,38 +135,6 @@ func (st *CharacterState) DoAction(world w.World, action inputmapper.ActionID) (
 	}
 }
 
-// onBrowseSelect は閲覧中の Enter を処理する。装備タブは装備選択を別 state として push し、
-// 情報タブは詳細を開く
-func (st *CharacterState) onBrowseSelect(world w.World) es.Transition[w.World] {
-	cursor := st.screen.Selection()
-	props := st.screen.Props()
-	switch charTabAt(cursor.TabIndex) {
-	case charTabEquip:
-		if cursor.ItemIndex >= len(props.EquipSlots) {
-			return es.Transition[w.World]{Type: es.TransNone}
-		}
-		return es.Transition[w.World]{
-			Type:          es.TransPush,
-			NewStateFuncs: []es.StateFactory[w.World]{newEquipSelectState(props.EquipSlots[cursor.ItemIndex])},
-		}
-	default:
-		st.detail.Open(world)
-		return es.Transition[w.World]{Type: es.TransNone}
-	}
-}
-
-// logEquipChange は装備の着脱をゲームログに出す。format は対象キャラ名とアイテム名を差し込む
-// "%s ... %s" 形式の翻訳済み書式。アイテム名はシアンを保つ
-func logEquipChange(world w.World, character ecs.Entity, itemName, format string) {
-	characterName := ""
-	if world.ECS.Alive(character) && world.Components.Name.Has(character) {
-		characterName = query.GetEntityName(character, world)
-	}
-	gamelog.New(query.GetGameLog(world)).
-		Markup(fmt.Sprintf(format, characterName, gamelog.Tag("item", itemName))).
-		Log()
-}
-
 // Fetch は主人公のスナップショットを組む
 func (st *CharacterState) Fetch(world w.World) (CharacterProps, error) {
 	player, err := query.GetPlayerEntity(world)
@@ -188,6 +156,18 @@ func (st *CharacterState) Fetch(world w.World) (CharacterProps, error) {
 	}, nil
 }
 
+// logEquipChange は装備の着脱をゲームログに出す。format は対象キャラ名とアイテム名を差し込む
+// "%s ... %s" 形式の翻訳済み書式。アイテム名はシアンを保つ
+func logEquipChange(world w.World, character ecs.Entity, itemName, format string) {
+	characterName := ""
+	if world.ECS.Alive(character) && world.Components.Name.Has(character) {
+		characterName = query.GetEntityName(character, world)
+	}
+	gamelog.New(query.GetGameLog(world)).
+		Markup(fmt.Sprintf(format, characterName, gamelog.Tag("item", itemName))).
+		Log()
+}
+
 // Menu は装備・情報タブのカーソル構成を返す。情報タブの見出し行はカーソルを飛ばす
 func (st *CharacterState) Menu(props CharacterProps) menuloop.MenuConfig {
 	itemCounts := make([]int, 0, 1+len(props.InfoTabs))
@@ -203,6 +183,26 @@ func (st *CharacterState) Menu(props CharacterProps) menuloop.MenuConfig {
 		skips = append(skips, s)
 	}
 	return menuloop.MenuConfig{Key: characterMenuKey, TabCount: len(itemCounts), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAutoHeader, Skips: skips}
+}
+
+// onBrowseSelect は閲覧中の Enter を処理する。装備タブは装備選択を別 state として push し、
+// 情報タブは詳細を開く
+func (st *CharacterState) onBrowseSelect(world w.World) es.Transition[w.World] {
+	cursor := st.screen.Selection()
+	props := st.screen.Props()
+	switch charTabAt(cursor.TabIndex) {
+	case charTabEquip:
+		if cursor.ItemIndex >= len(props.EquipSlots) {
+			return es.Transition[w.World]{Type: es.TransNone}
+		}
+		return es.Transition[w.World]{
+			Type:          es.TransPush,
+			NewStateFuncs: []es.StateFactory[w.World]{newEquipSelectState(props.EquipSlots[cursor.ItemIndex])},
+		}
+	default:
+		st.detail.Open(world)
+		return es.Transition[w.World]{Type: es.TransNone}
+	}
 }
 
 // detailContent は現在の対象に応じた詳細内容を返す。詳細モーダルの唯一の定義点。

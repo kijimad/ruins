@@ -125,6 +125,27 @@ func (c *Config) ApplyProfileDefaults() {
 	}
 }
 
+// Validate は設定値が妥当な範囲にあるか検証する。
+// 不正な値があればエラーを返す。値の補正は行わず、呼び出し側が起動中止などを判断する。
+func (c *Config) Validate() error {
+	if c.User.WindowWidth < 320 {
+		return fmt.Errorf("%w: %d, minimum 320", errWindowWidthTooSmall, c.User.WindowWidth)
+	}
+	if c.User.WindowHeight < 240 {
+		return fmt.Errorf("%w: %d, minimum 240", errWindowHeightTooSmall, c.User.WindowHeight)
+	}
+	if !i18n.IsSupportedLang(c.User.Language) {
+		return fmt.Errorf("%w: %q", errUnsupportedLanguage, c.User.Language)
+	}
+	if c.TargetFPS < 1 {
+		return fmt.Errorf("%w: %d, at least 1", errTargetFPSInvalid, c.TargetFPS)
+	}
+	if c.PProfPort < 1024 || c.PProfPort > 65535 {
+		return fmt.Errorf("%w: %d, range 1024 to 65535", errPProfPortOutOfRange, c.PProfPort)
+	}
+	return nil
+}
+
 // applyProductionDefaults は本番環境のデフォルト値を設定
 func (c *Config) applyProductionDefaults() {
 	// デバッグ設定
@@ -190,6 +211,15 @@ func (c *Config) applyProductionDefaults() {
 		c.ProfilePath = "."
 	}
 }
+
+// 検証エラーの種類を識別するためのセンチネルエラー
+var (
+	errWindowWidthTooSmall  = errors.New("window width is too small")
+	errWindowHeightTooSmall = errors.New("window height is too small")
+	errTargetFPSInvalid     = errors.New("invalid target FPS")
+	errPProfPortOutOfRange  = errors.New("pprof port out of range")
+	errUnsupportedLanguage  = errors.New("unsupported language")
+)
 
 // applyDevelopmentDefaults は開発環境のデフォルト値を設定
 func (c *Config) applyDevelopmentDefaults() {
@@ -258,34 +288,4 @@ func (c *Config) applyDevelopmentDefaults() {
 	if os.Getenv("RUINS_PROFILE_PATH") == "" {
 		c.ProfilePath = "./profiles" // 開発時は専用フォルダ
 	}
-}
-
-// 検証エラーの種類を識別するためのセンチネルエラー
-var (
-	errWindowWidthTooSmall  = errors.New("window width is too small")
-	errWindowHeightTooSmall = errors.New("window height is too small")
-	errTargetFPSInvalid     = errors.New("invalid target FPS")
-	errPProfPortOutOfRange  = errors.New("pprof port out of range")
-	errUnsupportedLanguage  = errors.New("unsupported language")
-)
-
-// Validate は設定値が妥当な範囲にあるか検証する。
-// 不正な値があればエラーを返す。値の補正は行わず、呼び出し側が起動中止などを判断する。
-func (c *Config) Validate() error {
-	if c.User.WindowWidth < 320 {
-		return fmt.Errorf("%w: %d, minimum 320", errWindowWidthTooSmall, c.User.WindowWidth)
-	}
-	if c.User.WindowHeight < 240 {
-		return fmt.Errorf("%w: %d, minimum 240", errWindowHeightTooSmall, c.User.WindowHeight)
-	}
-	if !i18n.IsSupportedLang(c.User.Language) {
-		return fmt.Errorf("%w: %q", errUnsupportedLanguage, c.User.Language)
-	}
-	if c.TargetFPS < 1 {
-		return fmt.Errorf("%w: %d, at least 1", errTargetFPSInvalid, c.TargetFPS)
-	}
-	if c.PProfPort < 1024 || c.PProfPort > 65535 {
-		return fmt.Errorf("%w: %d, range 1024 to 65535", errPProfPortOutOfRange, c.PProfPort)
-	}
-	return nil
 }

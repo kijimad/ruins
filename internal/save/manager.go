@@ -109,26 +109,6 @@ func envelopeJSON(env *saveEnvelope) ([]byte, error) {
 	return data, nil
 }
 
-// storeSaveJSON はJSONを gzip 圧縮してスロットへ書き込む。保存先はプラットフォームごとに違うが、
-// WASM の localStorage が容量に厳しいので全プラットフォーム共通で圧縮する。
-func (sm *SerializationManager) storeSaveJSON(slotName string, jsonData []byte) error {
-	compressed, err := gzipBytes(jsonData)
-	if err != nil {
-		return err
-	}
-	return sm.saveDataImpl(slotName, compressed)
-}
-
-// loadSaveJSON はスロットから読み込み圧縮を解いてJSONバイト列を返す。セーブを丸ごと読むときに使う。
-// 見出しだけを読むときは readSaveHeader が圧縮を解きながら先頭だけを読む。
-func (sm *SerializationManager) loadSaveJSON(slotName string) ([]byte, error) {
-	data, err := sm.loadDataImpl(slotName)
-	if err != nil {
-		return nil, err
-	}
-	return gunzipBytes(data)
-}
-
 // SaveWorld はワールド全体をファイルに保存する
 func (sm *SerializationManager) SaveWorld(world w.World, slotName string) error {
 	return sm.SaveJob(world, slotName).Run()
@@ -138,36 +118,6 @@ func (sm *SerializationManager) SaveWorld(world w.World, slotName string) error 
 // 検査値を付けた JSON 化・圧縮・書き込みはバイト列だけを扱うので非同期ステップで実行する
 func (sm *SerializationManager) SaveJob(world w.World, slotName string) *job.Job {
 	return job.New(sm.saveSteps(world, slotName)...)
-}
-
-func (sm *SerializationManager) saveSteps(world w.World, slotName string) []job.Step {
-	var env *saveEnvelope
-	var data []byte
-	return []job.Step{
-		job.Sync(func() error {
-			// プレイ時間は地上の画面の更新で数えるので、メニューを開いてから保存するまでの分をここで足す
-			query.GetPlayTime(world).Tick(time.Now())
-			worldJSON, err := serializeWorld(world)
-			if err != nil {
-				return fmt.Errorf("failed to serialize world: %w", err)
-			}
-			env = newEnvelope(world, worldJSON)
-			return nil
-		}),
-		job.Async(func() error {
-			var err error
-			data, err = envelopeJSON(env)
-			return err
-		}),
-		job.Async(func() error {
-			var err error
-			data, err = gzipBytes(data)
-			return err
-		}),
-		job.Async(func() error {
-			return sm.saveDataImpl(slotName, data)
-		}),
-	}
 }
 
 // LoadWorldJSON はJSON文字列をファイルから読み込む
@@ -189,6 +139,44 @@ func (sm *SerializationManager) RestoreWorldFromJSON(world w.World, jsonData str
 		return err
 	}
 	return restoreInto(world, env.World, env.PlayTime)
+}
+
+// LoadWorld はファイルからワールドを復元する
+func (sm *SerializationManager) LoadWorld(world w.World, slotName string) error {
+	return sm.LoadJob(world, slotName).Run()
+}
+
+// LoadJob はスロットからワールドを復元するジョブを返す。読んで展開・検査・probe での復元は本番のワールドに
+// 触らないので非同期ステップで実行し、本番の復元だけを同期ステップで行う。probe は本番と別のワールドなので並行しても本番に触らない
+func (sm *SerializationManager) LoadJob(world w.World, slotName string) *job.Job {
+	var data []byte
+	var env *saveEnvelope
+	return job.New(
+		job.Async(func() error {
+			var err error
+			data, err = sm.loadSaveJSON(slotName)
+			if err != nil {
+				return fmt.Errorf("failed to load save data: %w", err)
+			}
+			return nil
+		}),
+		job.Async(func() error {
+			var err error
+			env, err = parseSave(data)
+			return err
+		}),
+		job.Async(func() error {
+			return probeRestore(world.Resources.Config, env)
+		}),
+		job.Sync(func() error {
+			return restoreInto(world, env.World, env.PlayTime)
+		}),
+	)
+}
+
+// SaveFileExists はセーブファイルが存在するかチェックする
+func (sm *SerializationManager) SaveFileExists(slotName string) bool {
+	return sm.saveFileExistsImpl(slotName)
 }
 
 // parseSave はセーブの JSON を読み、検査値と版を確かめる
@@ -244,97 +232,6 @@ func restoreInto(world w.World, worldJSON []byte, playTime time.Duration) error 
 	return nil
 }
 
-// LoadWorld はファイルからワールドを復元する
-func (sm *SerializationManager) LoadWorld(world w.World, slotName string) error {
-	return sm.LoadJob(world, slotName).Run()
-}
-
-// LoadJob はスロットからワールドを復元するジョブを返す。読んで展開・検査・probe での復元は本番のワールドに
-// 触らないので非同期ステップで実行し、本番の復元だけを同期ステップで行う。probe は本番と別のワールドなので並行しても本番に触らない
-func (sm *SerializationManager) LoadJob(world w.World, slotName string) *job.Job {
-	var data []byte
-	var env *saveEnvelope
-	return job.New(
-		job.Async(func() error {
-			var err error
-			data, err = sm.loadSaveJSON(slotName)
-			if err != nil {
-				return fmt.Errorf("failed to load save data: %w", err)
-			}
-			return nil
-		}),
-		job.Async(func() error {
-			var err error
-			env, err = parseSave(data)
-			return err
-		}),
-		job.Async(func() error {
-			return probeRestore(world.Resources.Config, env)
-		}),
-		job.Sync(func() error {
-			return restoreInto(world, env.World, env.PlayTime)
-		}),
-	)
-}
-
-// SaveFileExists はセーブファイルが存在するかチェックする
-func (sm *SerializationManager) SaveFileExists(slotName string) bool {
-	return sm.saveFileExistsImpl(slotName)
-}
-
-// saveHeader はセーブの見出し。saveEnvelope のうち世界の本体より前に書かれる欄を持つ
-type saveHeader struct {
-	Timestamp  time.Time
-	PlayTime   time.Duration
-	PlayerName string
-}
-
-// readSaveHeader はセーブの見出しを読む。gzip を展開しながら先頭から読み、世界の本体の欄に着いたら止める。
-// saveEnvelope は世界の本体を最後に書くので、一覧を出すたびにセーブを丸ごと展開しない
-func (sm *SerializationManager) readSaveHeader(slotName string) (saveHeader, error) {
-	data, err := sm.loadDataImpl(slotName)
-	if err != nil {
-		return saveHeader{}, err
-	}
-	gr, err := gunzipReader(data)
-	if err != nil {
-		return saveHeader{}, err
-	}
-	defer func() { _ = gr.Close() }()
-	dec := json.NewDecoder(gr)
-	tok, err := dec.Token()
-	if err != nil {
-		return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
-	}
-	if tok != json.Delim('{') {
-		return saveHeader{}, fmt.Errorf("failed to parse save data: %w", errSaveNotObject)
-	}
-	var h saveHeader
-	for dec.More() {
-		tok, err := dec.Token()
-		if err != nil {
-			return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
-		}
-		switch tok {
-		case "timestamp":
-			err = dec.Decode(&h.Timestamp)
-		case "playTime":
-			err = dec.Decode(&h.PlayTime)
-		case "playerName":
-			err = dec.Decode(&h.PlayerName)
-		case "world":
-			return h, nil
-		default:
-			var skip json.RawMessage
-			err = dec.Decode(&skip)
-		}
-		if err != nil {
-			return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
-		}
-	}
-	return h, nil
-}
-
 // GetSaveFileTimestamp はセーブファイルのタイムスタンプを取得する。見出しだけを読む
 func (sm *SerializationManager) GetSaveFileTimestamp(slotName string) (time.Time, error) {
 	h, err := sm.readSaveHeader(slotName)
@@ -384,6 +281,13 @@ func (sm *SerializationManager) ListAutoSaves() ([]string, error) {
 	return autoSaves, nil
 }
 
+// saveHeader はセーブの見出し。saveEnvelope のうち世界の本体より前に書かれる欄を持つ
+type saveHeader struct {
+	Timestamp  time.Time
+	PlayTime   time.Duration
+	PlayerName string
+}
+
 // AutoSave はオートセーブを実行する。
 // スロット名の生成、保存、古いオートセーブのローテーションを一括で行う。
 func (sm *SerializationManager) AutoSave(world w.World) error {
@@ -400,26 +304,6 @@ func (sm *SerializationManager) AutoSaveJob(world w.World) *job.Job {
 		return nil
 	})
 	return job.New(append(sm.saveSteps(world, slotName), rotate)...)
-}
-
-// rotateAutoSaves はオートセーブを最大件数まで削減する。
-// 古い順に削除して maxAutoSaves 件を保持する。
-func (sm *SerializationManager) rotateAutoSaves() error {
-	autoSaves, err := sm.ListAutoSaves()
-	if err != nil {
-		return err
-	}
-
-	if len(autoSaves) <= maxAutoSaves {
-		return nil
-	}
-
-	for _, name := range autoSaves[maxAutoSaves:] {
-		if err := sm.deleteSaveImpl(name); err != nil {
-			return fmt.Errorf("failed to prune auto save %s: %w", name, err)
-		}
-	}
-	return nil
 }
 
 // GetSavePlayerName はセーブデータからプレイヤー名を取得する。見出しだけを読む
@@ -442,6 +326,122 @@ func (sm *SerializationManager) GetSavePlayTime(slotName string) (time.Duration,
 		return 0, err
 	}
 	return h.PlayTime, nil
+}
+
+// storeSaveJSON はJSONを gzip 圧縮してスロットへ書き込む。保存先はプラットフォームごとに違うが、
+// WASM の localStorage が容量に厳しいので全プラットフォーム共通で圧縮する。
+func (sm *SerializationManager) storeSaveJSON(slotName string, jsonData []byte) error {
+	compressed, err := gzipBytes(jsonData)
+	if err != nil {
+		return err
+	}
+	return sm.saveDataImpl(slotName, compressed)
+}
+
+// loadSaveJSON はスロットから読み込み圧縮を解いてJSONバイト列を返す。セーブを丸ごと読むときに使う。
+// 見出しだけを読むときは readSaveHeader が圧縮を解きながら先頭だけを読む。
+func (sm *SerializationManager) loadSaveJSON(slotName string) ([]byte, error) {
+	data, err := sm.loadDataImpl(slotName)
+	if err != nil {
+		return nil, err
+	}
+	return gunzipBytes(data)
+}
+
+func (sm *SerializationManager) saveSteps(world w.World, slotName string) []job.Step {
+	var env *saveEnvelope
+	var data []byte
+	return []job.Step{
+		job.Sync(func() error {
+			// プレイ時間は地上の画面の更新で数えるので、メニューを開いてから保存するまでの分をここで足す
+			query.GetPlayTime(world).Tick(time.Now())
+			worldJSON, err := serializeWorld(world)
+			if err != nil {
+				return fmt.Errorf("failed to serialize world: %w", err)
+			}
+			env = newEnvelope(world, worldJSON)
+			return nil
+		}),
+		job.Async(func() error {
+			var err error
+			data, err = envelopeJSON(env)
+			return err
+		}),
+		job.Async(func() error {
+			var err error
+			data, err = gzipBytes(data)
+			return err
+		}),
+		job.Async(func() error {
+			return sm.saveDataImpl(slotName, data)
+		}),
+	}
+}
+
+// readSaveHeader はセーブの見出しを読む。gzip を展開しながら先頭から読み、世界の本体の欄に着いたら止める。
+// saveEnvelope は世界の本体を最後に書くので、一覧を出すたびにセーブを丸ごと展開しない
+func (sm *SerializationManager) readSaveHeader(slotName string) (saveHeader, error) {
+	data, err := sm.loadDataImpl(slotName)
+	if err != nil {
+		return saveHeader{}, err
+	}
+	gr, err := gunzipReader(data)
+	if err != nil {
+		return saveHeader{}, err
+	}
+	defer func() { _ = gr.Close() }()
+	dec := json.NewDecoder(gr)
+	tok, err := dec.Token()
+	if err != nil {
+		return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
+	}
+	if tok != json.Delim('{') {
+		return saveHeader{}, fmt.Errorf("failed to parse save data: %w", errSaveNotObject)
+	}
+	var h saveHeader
+	for dec.More() {
+		tok, err := dec.Token()
+		if err != nil {
+			return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
+		}
+		switch tok {
+		case "timestamp":
+			err = dec.Decode(&h.Timestamp)
+		case "playTime":
+			err = dec.Decode(&h.PlayTime)
+		case "playerName":
+			err = dec.Decode(&h.PlayerName)
+		case "world":
+			return h, nil
+		default:
+			var skip json.RawMessage
+			err = dec.Decode(&skip)
+		}
+		if err != nil {
+			return saveHeader{}, fmt.Errorf("failed to parse save data: %w", err)
+		}
+	}
+	return h, nil
+}
+
+// rotateAutoSaves はオートセーブを最大件数まで削減する。
+// 古い順に削除して maxAutoSaves 件を保持する。
+func (sm *SerializationManager) rotateAutoSaves() error {
+	autoSaves, err := sm.ListAutoSaves()
+	if err != nil {
+		return err
+	}
+
+	if len(autoSaves) <= maxAutoSaves {
+		return nil
+	}
+
+	for _, name := range autoSaves[maxAutoSaves:] {
+		if err := sm.deleteSaveImpl(name); err != nil {
+			return fmt.Errorf("failed to prune auto save %s: %w", name, err)
+		}
+	}
+	return nil
 }
 
 // validateChecksum はセーブデータのチェックサムを検証する

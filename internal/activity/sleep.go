@@ -34,9 +34,20 @@ func (sb *SleepBehavior) Name() gc.BehaviorName {
 	return gc.BehaviorSleep
 }
 
-// busy は待ちの表示に出す文言と、今の疲労の少なさを返す。眠りは Progress を溜めず、疲労が抜けきると終わる
-func (sb *SleepBehavior) busy(_ *gc.Activity, actor ecs.Entity, world w.World) (i18n.Msgid, float64) {
-	return "Asleep", restedRatio(actor, world)
+// Validate は入眠可否を疲労・気温・安全の全条件で検証する。プロンプト表示と同じ
+// EvaluateSleepConditions を唯一の判定点にし、失敗の種別ごとに理由を返す。
+// 返した理由は呼び出し側が gamelog へ出す
+func (sb *SleepBehavior) Validate(_ *gc.Activity, actor ecs.Entity, world w.World) error {
+	sc := EvaluateSleepConditions(world, actor)
+	switch {
+	case sc.TooTired():
+		return &UserError{Msg: query.T(world, "Not tired enough to sleep.")}
+	case !sc.TemperatureOK:
+		return &UserError{Msg: query.T(world, "Too cold or hot to sleep.")}
+	case !sc.AreaSafe:
+		return &UserError{Msg: query.T(world, "Cannot sleep because enemies are nearby.")}
+	}
+	return nil
 }
 
 // restedRatio は actor の今の疲労の少なさを、疲労が無いときを1として返す。眠り始めの疲労によらず今の値から出すので、
@@ -55,22 +66,6 @@ func restedRatio(actor ecs.Entity, world w.World) float64 {
 // NewSleepActivity は睡眠アクティビティを組む。進行は疲労側で管理するので必要 AP は 0
 func NewSleepActivity() *gc.Activity {
 	return NewActivity(gc.BehaviorSleep, 0)
-}
-
-// Validate は入眠可否を疲労・気温・安全の全条件で検証する。プロンプト表示と同じ
-// EvaluateSleepConditions を唯一の判定点にし、失敗の種別ごとに理由を返す。
-// 返した理由は呼び出し側が gamelog へ出す
-func (sb *SleepBehavior) Validate(_ *gc.Activity, actor ecs.Entity, world w.World) error {
-	sc := EvaluateSleepConditions(world, actor)
-	switch {
-	case sc.TooTired():
-		return &UserError{Msg: query.T(world, "Not tired enough to sleep.")}
-	case !sc.TemperatureOK:
-		return &UserError{Msg: query.T(world, "Too cold or hot to sleep.")}
-	case !sc.AreaSafe:
-		return &UserError{Msg: query.T(world, "Cannot sleep because enemies are nearby.")}
-	}
-	return nil
 }
 
 // Start は睡眠開始時に Sleeping マーカーを付ける。寝具 Quality を足元・隣接から解決して写す
@@ -135,6 +130,11 @@ func (sb *SleepBehavior) Canceled(comp *gc.Activity, actor ecs.Entity, world w.W
 			Log()
 	}
 	return nil
+}
+
+// busy は待ちの表示に出す文言と、今の疲労の少なさを返す。眠りは Progress を溜めず、疲労が抜けきると終わる
+func (sb *SleepBehavior) busy(_ *gc.Activity, actor ecs.Entity, world w.World) (i18n.Msgid, float64) {
+	return "Asleep", restedRatio(actor, world)
 }
 
 // hasActiveHypothermia は全身の低体温が体感に響く水準に達しているかを返す。

@@ -16,11 +16,6 @@ import (
 // DisassembleBehavior は所持品のアイテムを材質の素材に戻すアクティビティの実装
 type DisassembleBehavior struct{}
 
-// busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
-func (b *DisassembleBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
-	return "Disassembling", progressRatio(comp)
-}
-
 // Info はBehaviorの実装
 func (b *DisassembleBehavior) Info() Info {
 	return Info{
@@ -35,6 +30,24 @@ func (b *DisassembleBehavior) Info() Info {
 // Name はBehaviorの実装
 func (b *DisassembleBehavior) Name() gc.BehaviorName {
 	return gc.BehaviorDisassemble
+}
+
+// Validate は分解の検証を行う
+func (b *DisassembleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.World) error {
+	p, ok := comp.Params.(*gc.DisassembleParams)
+	if !ok {
+		return ErrParamsTypeMismatch
+	}
+	if !inBackpackOf(world, p.Target, actor) {
+		return &UserError{Msg: query.T(world, "the item is not in your inventory")}
+	}
+	if _, _, ok := query.ItemDisassemblyYield(world, p.Target); !ok {
+		return &UserError{Msg: query.T(world, "this item cannot be disassembled")}
+	}
+	if !query.IsAreaSafe(world, actor) {
+		return &UserError{Msg: query.T(world, "cannot disassemble because enemies are nearby")}
+	}
+	return nil
 }
 
 // NewDisassembleActivity は分解するアイテムを指定して分解アクティビティを組む。
@@ -54,24 +67,6 @@ func inBackpackOf(world w.World, item, actor ecs.Entity) bool {
 	return world.ECS.Alive(item) &&
 		world.Components.LocationInBackpack.Has(item) &&
 		world.Components.LocationInBackpack.Get(item).Owner == actor
-}
-
-// Validate は分解の検証を行う
-func (b *DisassembleBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.World) error {
-	p, ok := comp.Params.(*gc.DisassembleParams)
-	if !ok {
-		return ErrParamsTypeMismatch
-	}
-	if !inBackpackOf(world, p.Target, actor) {
-		return &UserError{Msg: query.T(world, "the item is not in your inventory")}
-	}
-	if _, _, ok := query.ItemDisassemblyYield(world, p.Target); !ok {
-		return &UserError{Msg: query.T(world, "this item cannot be disassembled")}
-	}
-	if !query.IsAreaSafe(world, actor) {
-		return &UserError{Msg: query.T(world, "cannot disassemble because enemies are nearby")}
-	}
-	return nil
 }
 
 // Start は分解開始時の処理を実行する
@@ -146,4 +141,9 @@ func (b *DisassembleBehavior) Canceled(comp *gc.Activity, actor ecs.Entity, worl
 		Markup(message).
 		Log()
 	return nil
+}
+
+// busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
+func (b *DisassembleBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
+	return "Disassembling", progressRatio(comp)
 }
