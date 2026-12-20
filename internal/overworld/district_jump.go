@@ -11,6 +11,7 @@ import (
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/mlange-42/ark/ecs"
 )
 
 var (
@@ -68,11 +69,16 @@ func (dr *Driver) JumpToDistrict(world w.World, id rawschema.DistrictId) error {
 	if err := lifecycle.MovePlayerToPosition(world, spawn); err != nil {
 		return err
 	}
-	// 車体が空く場所へ、設備を相対位置ごと移す。停めているか運転しているかは変えない。運転しているなら
-	// プレイヤーを操縦盤の上へ移し、操縦盤に立っている決まりを保つ
+	near := spawn.Add(plane.Coord[consts.Tile]{X: cubeSpawnOffset})
+	return settleCubes(world, func(ecs.Entity) plane.Coord[consts.Tile] { return near })
+}
+
+// settleCubes は各キューブを、start が返す位置から探して車体が空く場所へ、設備を相対位置ごと移す。停めているか
+// 運転しているかは変えない。運転しているならプレイヤーを操縦盤の上へ移し、操縦盤に立っている決まりを保つ
+func settleCubes(world w.World, start func(cube ecs.Entity) plane.Coord[consts.Tile]) error {
 	query.InvalidateSpatialIndex(world)
 	for _, cube := range query.CubesOnStage(world) {
-		to, ok := query.FindBodySpace(world, cube, spawn.Add(plane.Coord[consts.Tile]{X: cubeSpawnOffset}), query.BodyShape(world, cube), cubeSpawnReach)
+		to, ok := query.FindBodySpace(world, cube, start(cube), query.BodyShape(world, cube), cubeSpawnReach)
 		if !ok {
 			// プレイヤーはもう操縦盤から離れたので、運転したまま残すと操縦盤に立っている決まりが崩れる
 			lifecycle.StopDriving(world, cube)

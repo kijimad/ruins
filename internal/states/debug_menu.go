@@ -179,6 +179,12 @@ func debugMenuChoices(world w.World) []Choice {
 			return lifecycle.RequestStateChange(world, gc.DebugJumpToDistrictEvent(id))
 		})})
 	}
+	if query.IsOnOverworld(world) {
+		// 下書きの画面に入れ替える。適用の求めはデバッグメニューが積まれたままだと処理されない
+		choices = append(choices, Choice{Label: "Edit overworld generation params", Run: func(world w.World) (es.Transition[w.World], error) {
+			return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newDebugGenParamsState(world)}}, nil
+		}})
+	}
 
 	// 街用NPC・収納箱をスポーン地点の隣に固定配置したデバッグステージへ入る。
 	// 街の会話・売買・収納を入ってすぐテストできる

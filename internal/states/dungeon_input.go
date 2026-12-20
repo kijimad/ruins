@@ -306,6 +306,18 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 			return es.Transition[w.World]{}, err
 		}
 		return es.Transition[w.World]{Type: es.TransNone}, nil
+	case gc.DebugRegenerateBand:
+		if st.driver == nil || !query.IsOnOverworld(world) {
+			return es.Transition[w.World]{}, fmt.Errorf("regenerating the band requires the overworld")
+		}
+		if err := st.driver.Regenerate(world, p.Params); err != nil {
+			return es.Transition[w.World]{}, err
+		}
+		// 地形が変わりプレイヤーも動くことがあるので、視界とカメラを合わせ直す
+		if err := world.Schedule.Run(world, w.PassRefocus); err != nil {
+			return es.Transition[w.World]{}, err
+		}
+		return es.Transition[w.World]{Type: es.TransNone}, nil
 	case gc.Escape:
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewRunClearState}}, nil
 	case gc.OpenCubeMenu:

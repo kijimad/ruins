@@ -1,0 +1,77 @@
+package overworld
+
+import (
+	"fmt"
+	"testing"
+
+	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/dungeon"
+	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/testutil"
+	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/kijimaD/ruins/internal/world/query"
+	"github.com/kijimaD/ruins/internal/worldstream"
+	"github.com/mlange-42/ark/ecs"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestDriver_Regenerate_今の帯を新しい値で最初から生成したのと同じにする(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3), &NewGameParams{RunSeed: 5})
+	require.NoError(t, s.Start(world))
+	player, err := query.GetPlayerEntity(world)
+	require.NoError(t, err)
+	cube, ok := query.ActiveCube(world)
+	require.True(t, ok)
+	kept := map[ecs.Entity]bool{player: true, cube: true}
+	for _, f := range query.BodyFacilities(world, cube) {
+		kept[f] = true
+	}
+	placed := func(world w.World) []string {
+		var out []string
+		q := query.ActiveFilter2[gc.GridElement, gc.Name](world).Query()
+		for q.Next() {
+			if kept[q.Entity()] {
+				continue
+			}
+			g, n := q.Get()
+			out = append(out, fmt.Sprintf("%v %s", g.Coord, n.Name))
+		}
+		return out
+	}
+	before := placed(world)
+	query.GetCurrentStageField(world).ExploredTiles[gc.GridElement{}] = true
+
+	p := DefaultGenParams()
+	p.WideArea.LootMultiplier, p.WideArea.ForestCell, p.Facility.LootMultiplier = 4, 2, 0
+	require.NoError(t, s.Regenerate(world, p))
+
+	sb := *query.GetSeamlessBand(world)
+	want := testutil.InitTestWorld(t)
+	query.GetDungeon(want).CurrentStage = gc.NewOverworldStage()
+	*query.EnsureSeamlessBand(want) = sb
+	fresh := &Driver{planner: mapplanner.PlannerTypeOverworldField, band: worldstream.NewBandAt(sb.ChunkW, sb.ChunkH, sb.Cols, sb.Rows, sb.NorthIndex)}
+	fresh.gen = NewChunkGen(want, sb.RunSeed, sb.ChunkW, sb.ChunkH, sb.Cols, fresh.planner, p)
+	require.NoError(t, fresh.generateBandChunks(want, sb.ChunkW, sb.ChunkH))
+
+	got := placed(world)
+	assert.ElementsMatch(t, placed(want), got, "残す物のほかは新しい値で生成した帯と同じ")
+	assert.NotElementsMatch(t, before, got, "値を変えると帯が変わる")
+	assert.Equal(t, p, sb.GenParams)
+	assert.Equal(t, map[gc.GridElement]bool{}, query.GetCurrentStageField(world).ExploredTiles, "探索履歴を消す")
+	for e := range kept {
+		assert.True(t, world.ECS.Alive(e), "プレイヤーとキューブと設備は残す")
+	}
+}
+
+func TestDriver_Regenerate_使えない値なら帯を変えない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 1, 3), &NewGameParams{RunSeed: 5})
+	require.NoError(t, s.Start(world))
+
+	require.ErrorIs(t, s.Regenerate(world, gc.GenParams{}), errInvalidGenParams)
+	assert.Equal(t, DefaultGenParams(), query.GetSeamlessBand(world).GenParams)
+}

@@ -31,7 +31,7 @@ var textFields = map[string]string{
 }
 
 // untranslatedExemptFiles は開発者向けで訳さない画面のファイル。
-var untranslatedExemptFiles = []string{"internal/states/debug_menu.go"}
+var untranslatedExemptFiles = []string{"internal/states/debug_menu.go", "internal/states/debug_gen_params.go"}
 
 // TestNoUntranslatedLiteral は画面へ描く文字列に英字の直書きを渡すことを禁止する。
 func TestNoUntranslatedLiteral(t *testing.T) {
