@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 04:53:03</td>
+            <td class="headerValue">2026-12-20 08:11:54</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -347,9 +347,9 @@
 <span id="L285"><span class="lineNum">     285</span>              : // 被弾した者の行動の中断をまとめて行う。命中の判定をしない爆風もこれを使う</span>
 <span id="L286"><span class="lineNum">     286</span>              : func applyHit(actor, target ecs.Entity, world w.World, attack gc.Attacker, attackMethodName i18n.Msgid, opts hitOptions) (int, error) {</span>
 <span id="L287"><span class="lineNum">     287</span> <span class="tlaGNC">           1 :         mult := elementMult(target, attack.GetElement(), world)</span></span>
-<span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">           1 :         // 道具の倍率は最低保証の後に掛け、道具が必須なのに無いときは確実に0にする</span></span>
-<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">           1 :         damage := max(calculateDamage(actor, target, world, attack, opts.critical, opts.damageMod, mult), 0) *</span></span>
-<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :                 toolDamageMultiplier(world, opts.weapon, target)</span></span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">           1 :         // 道具の倍率と硬さは最低保証の後に当て、道具が必須なのに無いときや硬さを超えないときは確実に0にする</span></span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">           1 :         damage := max(max(calculateDamage(actor, target, world, attack, opts.critical, opts.damageMod, mult), 0)*</span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :                 toolDamageMultiplier(world, opts.weapon, target)-query.PropHardness(world, target), 0)</span></span>
 <span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :         logAttackResult(actor, target, world, true, opts.critical, damage, attackMethodName)</span></span>
 <span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :         logElementAffinity(actor, target, world, attack.GetElement(), mult)</span></span>
