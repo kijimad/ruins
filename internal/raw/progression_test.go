@@ -147,9 +147,15 @@ func TestRecipes_布と革の製品を分解した素材から包帯と革のブ
 	assert.Equal(t, []rawschema.ItemId{"leather_boots", "bandage"}, craftableFrom(raws, map[rawschema.ItemId]bool{"rag": true, "leather_scrap": true}))
 }
 
-func TestRecipes_熱を要るレシピは材料より栄養と日持ちと売り値の高い物を作る(t *testing.T) {
+func TestRecipes_熱を要るレシピは材料より栄養と日持ちと売り値が高く食中毒を起こしにくい物を作る(t *testing.T) {
 	t.Parallel()
 	raws := loadTestRaws(t)
+	illness := func(it rawschema.Item) int {
+		if it.EatIllnessChancePercent == nil {
+			return 0
+		}
+		return *it.EatIllnessChancePercent
+	}
 
 	var cooking []rawschema.ItemId
 	for _, r := range PtrSlice(raws.Recipes) {
@@ -169,6 +175,7 @@ func TestRecipes_熱を要るレシピは材料より栄養と日持ちと売り
 			assert.Greater(t, *out.ProvidesNutrition, *src.ProvidesNutrition, "%s の栄養が %s より高い", r.Id, in.Id)
 			assert.Greater(t, *out.StageLength, *src.StageLength, "%s の stageLength が %s より長い", r.Id, in.Id)
 			assert.Greater(t, out.Value, src.Value, "%s の value が %s より高い", r.Id, in.Id)
+			assert.Less(t, illness(out), illness(src), "%s の eatIllnessChancePercent が %s より低い", r.Id, in.Id)
 		}
 	}
 	assert.Equal(t, []rawschema.ItemId{"smoked_fish", "fried_chicken", "meatball"}, cooking)
