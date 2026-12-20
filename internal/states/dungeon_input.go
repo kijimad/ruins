@@ -131,8 +131,7 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 	case ActionOpenDebugMenu:
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewDebugMenuState}}, nil
 	case ActionReloadRaws:
-		// 作り直しの求めは、このフレームの後段の handleStateChangeRequest が処理する。動けて継続行動が無いときだけ受けるのは、
-		// 同じフレームで終わる継続行動が出す状態変更の求めと重ならないようにするため
+		// UI の一覧に入れず動けるときだけ受け、同じフレームで終わる継続行動が出す状態変更の求めと重ならないようにする
 		return es.Transition[w.World]{Type: es.TransNone}, debugReloadRaws(loader.LoadRawsFromDisk)(world)
 	case ActionOpenInventory:
 		// 所持品は動詞タブ画面の調べるタブで一覧する
@@ -323,7 +322,6 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 		if err := st.driver.Regenerate(world, p.Params); err != nil {
 			return es.Transition[w.World]{}, err
 		}
-		// 地形が変わりプレイヤーも動くことがあるので、視界とカメラを合わせ直す
 		if err := world.Schedule.Run(world, w.PassRefocus); err != nil {
 			return es.Transition[w.World]{}, err
 		}

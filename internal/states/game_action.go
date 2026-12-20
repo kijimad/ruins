@@ -22,7 +22,7 @@ const (
 	ActionOpenInteractionMenu inputmapper.ActionID = "open_interaction_menu"
 	ActionOpenFieldInfo       inputmapper.ActionID = "open_field_info"
 	ActionOpenOverworldMap    inputmapper.ActionID = "open_overworld_map"
-	// ActionReloadRaws はデバッグで、作業ディレクトリの raw.toml を読み直して帯を作り直す
+	// ActionReloadRaws はデバッグで raw.toml を読み直して帯を作り直す
 	ActionReloadRaws inputmapper.ActionID = "reload_raws"
 )
 

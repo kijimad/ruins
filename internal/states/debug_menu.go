@@ -418,8 +418,7 @@ func debugToggleInvincible(world w.World) error {
 }
 
 // debugReloadRaws は load で raw を読み直して raw と定義の束を入れ替え、地上にいれば帯を raw の生成の調整値で作り直す関数を返す。
-// 読めないか、定義の束を作れないか、生成の調整値が使えない値なら何も変えず、理由はログに出す。地上でなくても生成の調整値を検査し、raw 全体を1つの正しさで扱う。
-// 既にある実体は生まれた行の id を持ち、引くたびに今の raw から行を読む。行を消すか id を変えて読み直すと、その id を持つ実体を引いたときにエラーで止まる
+// 読めないか検査で落ちたら何も変えず、理由はログに出す。行を消すか id を変えて読み直すと、その id を持つ既にある実体を引いたときにエラーで止まる
 func debugReloadRaws(load func() (rawschema.Raws, error)) func(w.World) error {
 	return func(world w.World) error {
 		rw, err := load()
@@ -429,12 +428,12 @@ func debugReloadRaws(load func() (rawschema.Raws, error)) func(w.World) error {
 		}
 		var params gc.GenParams
 		if err == nil {
-			// 作り直しでも検査するが、そこで落ちると raw を入れ替えたあとでゲームが止まるので、入れ替える前に確かめる
+			// 作り直しで落ちると raw を入れ替えたあとに止まるので、入れ替える前に検査する
 			params = overworld.DefaultGenParams(rw)
 			err = overworld.ValidateGenParams(params)
 		}
 		if err != nil {
-			// 理由の文は TOML の断片を含みマークアップとして読めないことがあるので、ゲームのログには出さない
+			// 理由の文は TOML の断片を含み、マークアップとして読むと panic しうるのでゲームのログに出さない
 			logger.New(logger.CategoryWorld).Error("failed to reload raw.toml", "error", err.Error())
 			gamelog.New(query.GetGameLog(world)).Markup(untranslated("Failed to reload raw.toml. See the log for the reason.")).Log()
 			return nil
@@ -443,7 +442,6 @@ func debugReloadRaws(load func() (rawschema.Raws, error)) func(w.World) error {
 		world.Resources.Defs = defs
 		gamelog.New(query.GetGameLog(world)).Markup(untranslated("Reloaded raw.toml.")).Log()
 		if !query.IsOnOverworld(world) {
-			// 帯は地上に戻っても作り直さず、セーブした値で続きを生成する
 			gamelog.New(query.GetGameLog(world)).Markup(untranslated("Generation params take effect when reloaded on the overworld.")).Log()
 			return nil
 		}

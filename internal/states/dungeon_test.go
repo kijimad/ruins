@@ -367,7 +367,7 @@ func TestDungeonState_OnStartResume_PreservesWorld(t *testing.T) {
 	assert.True(t, world.ECS.Alive(prop), "復元済みエンティティが保持される")
 }
 
-func TestDungeonBindings_F5はデバッグの表でだけraw_tomlを読み直す(t *testing.T) {
+func TestDungeonBindings_デバッグ設定のときだけF5で読み直す(t *testing.T) {
 	t.Parallel()
 	type read struct {
 		action inputmapper.ActionID
@@ -379,8 +379,8 @@ func TestDungeonBindings_F5はデバッグの表でだけraw_tomlを読み直す
 	debugAction, debugOK := keybind.Convert(mock, dungeonDebugTable)
 	action, ok := keybind.Convert(mock, dungeonTable)
 
-	assert.Equal(t, read{ActionReloadRaws, true}, read{debugAction, debugOK})
-	assert.Equal(t, read{"", false}, read{action, ok})
+	assert.Equal(t, read{ActionReloadRaws, true}, read{debugAction, debugOK}, "デバッグ設定の表では読み直しの操作になる")
+	assert.Equal(t, read{"", false}, read{action, ok}, "通常の表では何の操作にもならない")
 }
 
 // TestDungeonBindings_ヘルプとデバッグのSlash共有 は、デバッグ表を重ねても Shift+Slash の

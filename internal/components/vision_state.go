@@ -16,7 +16,7 @@ type VisionState struct {
 }
 
 // VisionInputs は視界を決める入力。前に計算したときと同じなら計算し直さない。
-// タイルの見通しは含めない。タイルが変わるときは Stage か Player か Turn が同時に変わる
+// タイルの見通しは含めない。タイルが変わるときは Stage か Player か Turn が同時に変わるか、変えた側が Invalidate を呼ぶ
 type VisionInputs struct {
 	Stage        StageKey
 	Player       GridElement
@@ -36,6 +36,11 @@ func NewVisionState() *VisionState {
 		VisibleTiles:     make(map[GridElement]bool),
 		LightSourceCache: make(map[GridElement]LightInfo),
 	}
+}
+
+// Invalidate は入力が同じでも次に視界を計算し直させる
+func (vs *VisionState) Invalidate() {
+	vs.computed = false
 }
 
 // ChangeInputs は入力を in に置き換え、前に計算したときから変わったかを返す。変わったときだけ視界を計算し直す

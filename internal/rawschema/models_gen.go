@@ -2093,8 +2093,7 @@ type NutritionAmount = int
 // NutritionPercent 食料から得る栄養の満額に対する割合。百分率
 type NutritionPercent = int
 
-// OverworldGen 地上の生成の調整値。全体に1つ。新規開始で帯に写し、生成も地図の表示も帯の値を読む。
-// ゲームの中で raw を読み直して帯を作り直せるよう、コードの定数でなく raw に置く
+// OverworldGen 地上の生成の調整値。全体に1つ。新規開始で帯に写す
 type OverworldGen struct {
 	Facility FacilityGen `json:"facility"`
 

@@ -364,6 +364,7 @@ func TestDebug_作り直すイベントで帯の値を変えて作り直す(t *t
 	world.Schedule, world.Drawing = updates, draws
 	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3), &overworld.NewGameParams{RunSeed: 5})
 	require.NoError(t, drv.Start(world))
+	require.NoError(t, world.Schedule.Run(world, w.PassRefocus))
 	p := overworld.DefaultGenParams(world.Resources.RawMaster)
 	p.WideArea.LakeCell = 6
 
@@ -374,6 +375,7 @@ func TestDebug_作り直すイベントで帯の値を変えて作り直す(t *t
 
 	assert.Equal(t, es.TransNone, tr.Type)
 	assert.Equal(t, p, query.GetSeamlessBand(world).GenParams)
+	assert.NotEmpty(t, query.GetCurrentStageField(world).ExploredTiles, "プレイヤーもターンも変わらなくても、作り直した地形で視界を計算し直して探索履歴を付ける")
 }
 
 func TestDebug_作り直すイベントは地上でなければエラーを返す(t *testing.T) {

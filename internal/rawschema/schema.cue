@@ -444,8 +444,7 @@ import (
 	spanRows!: int & >=1
 }
 
-// 地上の生成の調整値。全体に1つ。新規開始で帯に写し、生成も地図の表示も帯の値を読む。
-// ゲームの中で raw を読み直して帯を作り直せるよう、コードの定数でなく raw に置く
+// 地上の生成の調整値。全体に1つ。新規開始で帯に写す
 #OverworldGen: {
 	wideArea!: #WideAreaGen
 	facility!: #FacilityGen

@@ -18,8 +18,7 @@ func (dr *Driver) Regenerate(world w.World, p gc.GenParams) error {
 		return err
 	}
 	sb := query.GetSeamlessBand(world)
-	// 生成の関数は値を閉じ込めるので、帯の値と一緒に作り直す。地図の表示や施設の判定は帯の値を読むので、
-	// 読み込み済みのチャンクも作り直さないと表示と地形が食い違う
+	// 生成の関数は値を閉じ込めるので、帯の値と一緒に差し替える
 	sb.GenParams = p
 	dr.gen = NewChunkGen(world, sb.RunSeed, sb.ChunkW, sb.ChunkH, max(sb.Cols, 1), dr.planner, p)
 
@@ -33,6 +32,8 @@ func (dr *Driver) Regenerate(world w.World, p gc.GenParams) error {
 	isPlayer := worldstream.KeepPlayer(world)
 	worldstream.RemoveEntitiesInYRange(world, 0, dr.band.Height(), func(e ecs.Entity) bool { return keep[e] || isPlayer(e) })
 	query.GetCurrentStageField(world).ExploredTiles = make(map[gc.GridElement]bool)
+	// 視界の入力はタイルを含まず、プレイヤーもターンも変わらないことがあるので、地形を変えたことを伝える
+	query.GetVisionState(world).Invalidate()
 
 	if err := dr.generateBandChunks(world, sb.ChunkW, sb.ChunkH); err != nil {
 		return err
