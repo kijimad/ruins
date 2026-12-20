@@ -239,6 +239,27 @@ func TestDeadCleanupSystem_WithoutDropTable(t *testing.T) {
 	assert.Equal(t, itemCountBefore, itemCountAfter, "ドロップテーブルなしではドロップしない")
 }
 
+func TestDeadCleanupSystem_ドロップ表を持たないmemberはドロップせずに消える(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster = rawschema.Raws{Members: &[]rawschema.Member{{Id: "plain"}}}
+	enemy := world.ECS.NewEntity()
+	world.Components.MemberSource.Add(enemy, &gc.MemberSource{ID: "plain"})
+	world.Components.Dead.Add(enemy, &gc.Dead{})
+	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
+
+	require.NoError(t, (&DeadCleanupSystem{}).Update(world))
+
+	assert.False(t, world.ECS.Alive(enemy))
+	fieldItems := 0
+	q := ecs.NewFilter1[gc.LocationOnField](world.ECS).Query()
+	for q.Next() {
+		fieldItems++
+	}
+	assert.Equal(t, 0, fieldItems, "フィールドに物は出ない")
+}
+
 func TestDeadCleanupSystem_CancelsActivity(t *testing.T) {
 	t.Parallel()
 

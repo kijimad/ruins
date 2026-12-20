@@ -48,10 +48,10 @@ func (sys *DeadCleanupSystem) Update(world w.World) error {
 	rawMaster := world.Resources.RawMaster
 
 	for _, entity := range toDelete {
-		// ドロップに必要なコンポーネントをチェック
+		// member の行がドロップ表を持つ実体だけがドロップする
 		member, ok, err := query.MemberRowOf(world, entity)
 		if err != nil {
-			return fmt.Errorf("failed to get drop table: %w", err)
+			return fmt.Errorf("failed to get member row: %w", err)
 		}
 		if !ok || member.DropTableId == nil {
 			continue

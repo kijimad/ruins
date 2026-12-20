@@ -510,6 +510,20 @@ func TestGetAttackParams_武器も攻撃表も無ければ能力値を持つ体�
 	assert.Equal(t, []any{gc.InvalidEntity, i18n.Msgid("Bare Hands")}, []any{got, name})
 }
 
+func TestGetAttackParams_攻撃表を持たないmemberは能力値の素手で殴る(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	// merchant の行は攻撃表を持たない
+	npc := world.ECS.NewEntity()
+	world.Components.MemberSource.Add(npc, &gc.MemberSource{ID: "merchant"})
+	world.Components.Abilities.Add(npc, &gc.Abilities{})
+
+	_, name, got, err := getAttackParams(npc, world)
+	require.NoError(t, err)
+	assert.Equal(t, []any{gc.InvalidEntity, i18n.Msgid("Bare Hands")}, []any{got, name})
+}
+
 func TestGetAttackParams_敵はCommandTableから攻撃を取得する(t *testing.T) {
 	t.Parallel()
 
