@@ -139,7 +139,7 @@ func (ph ProvidesHealing) Calc(base int) int {
 // ProvidesNutrition は空腹度を回復する性質
 type ProvidesNutrition struct {
 	Amount               int // 回復量（この値だけ空腹度を減らす）
-	IllnessChancePercent int // 鮮度によらず、食べたとき食中毒を起こす確率。百分率
+	IllnessChancePercent int // 食べたとき食中毒を起こす確率の下限。鮮度の段階の確率と大きい方で引く。百分率
 }
 
 // Remedy は不調を治療する性質。使うと Treats に一致する不調から1つを治療済みにする。選び方は activity の remedyTarget に従う。
