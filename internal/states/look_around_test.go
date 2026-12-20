@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -171,7 +172,7 @@ func TestHardnessLine(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
 			query.GetUserSettings(world).Language = "en"
-			prop, err := lifecycle.SpawnProp(world, tt.prop, 5, 5)
+			prop, err := lifecycle.SpawnProp(world, rawschema.PropId(tt.prop), 5, 5)
 			require.NoError(t, err)
 
 			line, ok := hardnessLine(world, prop)
@@ -200,7 +201,7 @@ func TestToolRequiredLine(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
 			query.GetUserSettings(world).Language = "en"
-			prop, err := lifecycle.SpawnProp(world, tt.prop, 5, 5)
+			prop, err := lifecycle.SpawnProp(world, rawschema.PropId(tt.prop), 5, 5)
 			require.NoError(t, err)
 
 			line, ok := toolRequiredLine(world, prop)

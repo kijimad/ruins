@@ -18,7 +18,7 @@ import (
 
 // landmarkKindAt は当選チャンクに置くランドマークの施設の id を、行が属するリージョンの目印の重みで抽選する。
 // 行が属するリージョンが無ければ ok=false。リージョンの表が無い raws では目印を置かない
-func landmarkKindAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], spawnRow consts.Chunk) (string, bool) {
+func landmarkKindAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], spawnRow consts.Chunk) (rawschema.FacilityId, bool) {
 	reg := query.RegionsOf(raws, runSeed).At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, c.Y)))
 	if reg == nil {
 		return "", false

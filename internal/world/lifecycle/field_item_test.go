@@ -66,7 +66,7 @@ func TestSpawnMultipleFieldItems(t *testing.T) {
 	createdItems := make([]ecs.Entity, 0, len(items))
 
 	for _, itemData := range items {
-		item, err := SpawnFieldItem(world, itemData.itemName, itemData.row, itemData.col, 1)
+		item, err := SpawnFieldItem(world, rawschema.ItemId(itemData.itemName), itemData.row, itemData.col, 1)
 		require.NoError(t, err, "SpawnFieldItem should not return error")
 		createdItems = append(createdItems, item)
 

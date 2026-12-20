@@ -65,12 +65,12 @@ func withScaledMeleeDamages(master rawschema.Raws, factors map[string]float64, f
 	}
 	bodyAttacks := raw.PtrSlice(master.BodyAttacks)
 	for i := range bodyAttacks {
-		scale(bodyAttacks[i].Id, &bodyAttacks[i].Melee)
+		scale(string(bodyAttacks[i].Id), &bodyAttacks[i].Melee)
 	}
 	items := raw.PtrSlice(master.Items)
 	for i := range items {
 		if items[i].Melee != nil {
-			scale(items[i].Id, items[i].Melee)
+			scale(string(items[i].Id), items[i].Melee)
 		}
 	}
 	fn()

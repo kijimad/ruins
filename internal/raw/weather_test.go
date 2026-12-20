@@ -190,7 +190,7 @@ func TestNewMaterialDefs_実データ(t *testing.T) {
 	defs, err := NewMaterialDefs(raws)
 	require.NoError(t, err)
 	disassembly := func(item string, per consts.Milligram) *gc.MaterialDisassembly {
-		return &gc.MaterialDisassembly{Item: item, PerWeight: per}
+		return &gc.MaterialDisassembly{Item: rawschema.ItemId(item), PerWeight: per}
 	}
 	assert.Equal(t, gc.MaterialDefs{
 		"wood":    {Name: "Wood", HeatPerKg: 200, Disassembly: disassembly("branch", 300*consts.MilligramPerGram)},

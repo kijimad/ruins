@@ -7,6 +7,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/logger"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -47,39 +48,42 @@ func (sys *DeadCleanupSystem) Update(world w.World) error {
 	rawMaster := world.Resources.RawMaster
 
 	for _, entity := range toDelete {
-		// ドロップに必要なコンポーネントをチェック
-		if !world.Components.DropTable.Has(entity) {
+		// member の行がドロップ表を持つ実体だけがドロップする
+		member, ok, err := query.MemberRowOf(world, entity)
+		if err != nil {
+			return fmt.Errorf("failed to get member row: %w", err)
+		}
+		if !ok || member.DropTableId == nil {
 			continue
 		}
 		if !world.Components.GridElement.Has(entity) {
 			continue
 		}
 
-		dropTableComp := world.Components.DropTable.Get(entity)
 		gridElement := world.Components.GridElement.Get(entity)
 
-		// テーブル名はロード時に参照検証済みで、ここで失敗するのは整合性バグ
-		dropTable, err := raw.GetDropTable(rawMaster, dropTableComp.Name)
+		// 表の id はロード時に参照検証済みで、ここで失敗するのは整合性バグ
+		dropTable, err := raw.GetDropTable(rawMaster, *member.DropTableId)
 		if err != nil {
 			return fmt.Errorf("failed to get drop table: %w", err)
 		}
 
 		// アイテム選択
-		materialName, err := raw.SelectDropByWeight(dropTable, world.Resources.Config.RNG)
+		itemID, err := raw.SelectDropByWeight(dropTable, world.Resources.Config.RNG)
 		if err != nil {
 			return err
 		}
 		// ドロップしない
-		if materialName == "" {
+		if itemID == "" {
 			continue
 		}
 
-		// フィールドにアイテムをスポーン。素材名はロード時に参照検証済み
-		_, err = lifecycle.SpawnFieldItem(world, materialName, gridElement.X, gridElement.Y, 1)
+		// フィールドにアイテムをスポーン。アイテムの id はロード時に参照検証済み
+		_, err = lifecycle.SpawnFieldItem(world, itemID, gridElement.X, gridElement.Y, 1)
 		if err != nil {
 			return fmt.Errorf("failed to spawn drop item: %w", err)
 		}
-		logger.Debug("spawn drop item", "material", materialName, "x", gridElement.X, "y", gridElement.Y)
+		logger.Debug("spawn drop item", "item", itemID, "x", gridElement.X, "y", gridElement.Y)
 	}
 
 	// 撃破統計: 除去する敵を run 統計へ加算する
@@ -131,27 +135,28 @@ func (sys *DeadCleanupSystem) Update(world w.World) error {
 }
 
 // placeRemains は死んだ実体 e の行が持つ跡を、e の座標へ置く。そのマスにすでに跡があれば置かない。
-// Prop を持てば置物の行、持たなければ敵の行を引く。キューブに置いた設備はアイテムの行から作られ、地面の飾りは跡を
-// 持たないので飛ばす
+// 置物の行か member の行から生まれた実体だけが跡を持つ。キューブに置いた設備はアイテムの行から作られるので飛ばす
 func placeRemains(world w.World, e ecs.Entity) error {
-	if !world.Components.GridElement.Has(e) || !world.Components.RawID.Has(e) || world.Components.Deployable.Has(e) || world.Components.Decor.Has(e) {
+	if !world.Components.GridElement.Has(e) {
 		return nil
 	}
 	raws := world.Resources.RawMaster
-	id := world.Components.RawID.Get(e).ID
-	var remainsID *string
-	if world.Components.Prop.Has(e) {
-		prop, err := raw.GetProp(raws, id)
+	var remainsID *rawschema.RemainsId
+	switch {
+	case world.Components.PropSource.Has(e):
+		prop, err := raw.GetProp(raws, world.Components.PropSource.Get(e).ID)
 		if err != nil {
 			return fmt.Errorf("failed to get prop for remains: %w", err)
 		}
 		remainsID = prop.RemainsId
-	} else {
-		member, err := raw.FindMember(raws, id)
+	case world.Components.MemberSource.Has(e):
+		member, err := raw.FindMember(raws, world.Components.MemberSource.Get(e).ID)
 		if err != nil {
 			return fmt.Errorf("failed to get member for remains: %w", err)
 		}
 		remainsID = member.RemainsId
+	default:
+		return nil
 	}
 	if remainsID == nil {
 		return nil

@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	es "github.com/kijimaD/ruins/internal/engine/states"
@@ -93,7 +94,7 @@ func (st *ComponentDebugState) Fetch(world w.World) (ComponentDebugProps, error)
 		q.Close()
 
 		items = append(items, componentDebugItem{
-			Name:  info.Type.Name(),
+			Name:  componentTypeName(info.Type.Name()),
 			Count: count,
 		})
 		total += count
@@ -126,4 +127,14 @@ func (st *ComponentDebugState) ViewUI(_ w.World, env menuloop.Env, props Compone
 	}
 	content, pager := menuframe.RenderList(cursor.ItemIndex, rows, cols, menuframe.ListOpts{ItemsPerPage: cursor.PageSize}, res)
 	return menuframe.TabScreen(env.Frame, fmt.Sprintf("Components total: %d", props.Total), nil, 0, content, keybind.HelpHint(env.Translate), pager)
+}
+
+// componentTypeName は総称の型名の型引数からパッケージのパスを外す。Source[a/b/rawschema.ItemId] を Source[rawschema.ItemId] にする
+func componentTypeName(name string) string {
+	open := strings.IndexByte(name, '[')
+	slash := strings.LastIndexByte(name, '/')
+	if open < 0 || slash < open {
+		return name
+	}
+	return name[:open+1] + name[slash+1:]
 }

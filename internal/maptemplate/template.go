@@ -16,6 +16,7 @@ import (
 
 	"github.com/kijimaD/ruins/assets"
 	"github.com/kijimaD/ruins/internal/engine/random"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/pelletier/go-toml/v2"
 )
 
@@ -169,15 +170,15 @@ func FormatResolvedMap(cells [][]MapCell) string {
 // ChunkTemplate はチャンクテンプレート定義
 // すべてのマップ要素（小さな部品から大きなレイアウトまで）を表す
 type ChunkTemplate struct {
-	Name        string           `toml:"name"`     // キー
-	Facility    string           `toml:"facility"` // この絵を使う施設の id。施設の絵でなければ空
-	Edges       *ChunkEdges      `toml:"edges"`    // 部屋の絵の4つの辺の種類。複数のチャンクにまたがる建物の部屋でなければ省く
-	Weight      int              `toml:"weight"`   // 出現確率の重み
-	Size        Size             // マップサイズ（名前から自動パース）
-	Palettes    []string         `toml:"palettes"`      // 使用するパレットID
-	Map         string           `toml:"map,multiline"` // ASCIIマップ
-	Placements  []ChunkPlacement `toml:"placements"`    // ネストされたチャンクの配置
-	SpawnPoints []SpawnPoint     `toml:"spawn_points"`  // スポーン地点の配置
+	Name        string               `toml:"name"`     // キー
+	Facility    rawschema.FacilityId `toml:"facility"` // この絵を使う施設の id。施設の絵でなければ空
+	Edges       *ChunkEdges          `toml:"edges"`    // 部屋の絵の4つの辺の種類。複数のチャンクにまたがる建物の部屋でなければ省く
+	Weight      int                  `toml:"weight"`   // 出現確率の重み
+	Size        Size                 // マップサイズ（名前から自動パース）
+	Palettes    []string             `toml:"palettes"`      // 使用するパレットID
+	Map         string               `toml:"map,multiline"` // ASCIIマップ
+	Placements  []ChunkPlacement     `toml:"placements"`    // ネストされたチャンクの配置
+	SpawnPoints []SpawnPoint         `toml:"spawn_points"`  // スポーン地点の配置
 }
 
 // EdgeKind は部屋の絵の辺の種類
@@ -457,8 +458,8 @@ func (l *TemplateLoader) GetChunks(chunkName string) ([]*ChunkTemplate, error) {
 }
 
 // Facilities は絵が登録されている施設の id を昇順で返す
-func (l *TemplateLoader) Facilities() []string {
-	set := map[string]bool{}
+func (l *TemplateLoader) Facilities() []rawschema.FacilityId {
+	set := map[rawschema.FacilityId]bool{}
 	for _, chunks := range l.chunkCache {
 		for _, c := range chunks {
 			if c.Facility != "" {
@@ -470,7 +471,7 @@ func (l *TemplateLoader) Facilities() []string {
 }
 
 // FacilityChunkNames は施設 facility の絵の名前を昇順で返す
-func (l *TemplateLoader) FacilityChunkNames(facility string) []string {
+func (l *TemplateLoader) FacilityChunkNames(facility rawschema.FacilityId) []string {
 	var names []string
 	for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {
 		if slices.ContainsFunc(l.chunkCache[name], func(c *ChunkTemplate) bool { return c.Facility == facility }) {
@@ -481,7 +482,7 @@ func (l *TemplateLoader) FacilityChunkNames(facility string) []string {
 }
 
 // FacilityChunk は施設 facility の1棟の絵から重み付きで1枚選び、展開したセル配列を返す。部屋の絵は選ばない
-func (l *TemplateLoader) FacilityChunk(facility string, seed uint64) (*ChunkTemplate, [][]MapCell, error) {
+func (l *TemplateLoader) FacilityChunk(facility rawschema.FacilityId, seed uint64) (*ChunkTemplate, [][]MapCell, error) {
 	var candidates []*ChunkTemplate
 	for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {
 		for _, c := range l.chunkCache[name] {
@@ -502,7 +503,7 @@ func (l *TemplateLoader) FacilityChunk(facility string, seed uint64) (*ChunkTemp
 }
 
 // HasRooms は施設 facility が部屋の絵を持つかを返す
-func (l *TemplateLoader) HasRooms(facility string) bool {
+func (l *TemplateLoader) HasRooms(facility rawschema.FacilityId) bool {
 	for _, chunks := range l.chunkCache {
 		if slices.ContainsFunc(chunks, func(c *ChunkTemplate) bool { return c.Facility == facility && c.Edges != nil }) {
 			return true
@@ -520,7 +521,7 @@ type roomChoice struct {
 
 // FacilityRoom は施設 facility の部屋の絵から、北・東・南・西の辺が edges になる絵と向きを重みで1つ選び、
 // 展開して向きを合わせたセル配列を返す。1枚の絵は回転と反転で、合う向きの数だけ候補になる
-func (l *TemplateLoader) FacilityRoom(facility string, edges [4]EdgeKind, seed uint64) (*ChunkTemplate, [][]MapCell, error) {
+func (l *TemplateLoader) FacilityRoom(facility rawschema.FacilityId, edges [4]EdgeKind, seed uint64) (*ChunkTemplate, [][]MapCell, error) {
 	var choices []roomChoice
 	for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {
 		for _, c := range l.chunkCache[name] {

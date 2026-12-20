@@ -32,7 +32,7 @@ func newSelectorTestPlan(allFloor bool) *MetaPlan {
 		tileName = "floor"
 	}
 	for i := range tiles {
-		tiles[i] = plan.GetTile(tileName)
+		tiles[i] = plan.GetTile(rawschema.TileId(tileName))
 	}
 	return plan
 }

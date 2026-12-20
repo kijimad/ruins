@@ -14,14 +14,14 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// newFilledPlan は width×height をすべて tileName のタイルで満たした MetaPlan を返す
-func newFilledPlan(width, height int, tileName rawschema.EntityID) *MetaPlan {
+// newFilledPlan は width×height をすべて tileID のタイルで満たした MetaPlan を返す
+func newFilledPlan(width, height int, tileID rawschema.TileId) *MetaPlan {
 	mp := &MetaPlan{
 		Level:     gc.Level{TileWidth: consts.Tile(width), TileHeight: consts.Tile(height)},
 		RawMaster: CreateTestRawMaster(),
 		RNG:       rand.New(rand.NewPCG(1, 2)),
 	}
-	mp.Tiles = slices.Repeat([]rawschema.Tile{mp.GetTile(tileName)}, width*height)
+	mp.Tiles = slices.Repeat([]rawschema.Tile{mp.GetTile(tileID)}, width*height)
 	return mp
 }
 

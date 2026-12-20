@@ -7,6 +7,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
@@ -23,7 +24,7 @@ const (
 // NPCSpec はNPC配置仕様を表す
 type NPCSpec struct {
 	plane.Coord[consts.Tile]
-	Name string // NPCタイプ
+	ID rawschema.MemberId // member の行の id
 }
 
 // HostileNPCPlanner は敵NPC配置を担当するプランナー
@@ -47,7 +48,7 @@ func (n *HostileNPCPlanner) PlanMeta(planData *MetaPlan) error {
 		planData.NPCs = []NPCSpec{}
 	}
 
-	entries, err := resolveEnemyEntries(planData.RawMaster, n.plannerType.EnemyTableName, int(n.plannerType.Danger))
+	entries, err := resolveEnemyEntries(planData.RawMaster, n.plannerType.EnemyTableID, int(n.plannerType.Danger))
 	if err != nil {
 		return err
 	}
@@ -56,7 +57,7 @@ func (n *HostileNPCPlanner) PlanMeta(planData *MetaPlan) error {
 	}
 
 	if n.plannerType.EnemyCount.Spread < 1 {
-		return fmt.Errorf("%w: enemy table %s", ErrFloorCountUnset, n.plannerType.EnemyTableName)
+		return fmt.Errorf("%w: enemy table %s", ErrFloorCountUnset, n.plannerType.EnemyTableID)
 	}
 	total := n.plannerType.EnemyCount.Roll(planData.RNG)
 
@@ -105,7 +106,7 @@ func (n *HostileNPCPlanner) planWithRoomCluster(planData *MetaPlan, entries []Sp
 		}
 		planData.NPCs = append(planData.NPCs, NPCSpec{
 			Coord: plane.Coord[consts.Tile]{X: anchorX, Y: anchorY},
-			Name:  entry.Name,
+			ID:    entry.ID,
 		})
 		placed++
 		failCount = 0
@@ -119,7 +120,7 @@ func (n *HostileNPCPlanner) planWithRoomCluster(planData *MetaPlan, entries []Sp
 			}
 			planData.NPCs = append(planData.NPCs, NPCSpec{
 				Coord: plane.Coord[consts.Tile]{X: tx, Y: ty},
-				Name:  entry.Name,
+				ID:    entry.ID,
 			})
 			placed++
 			failCount = 0
@@ -151,7 +152,7 @@ func (n *HostileNPCPlanner) planWithRandomPosition(planData *MetaPlan, entries [
 
 		planData.NPCs = append(planData.NPCs, NPCSpec{
 			Coord: plane.Coord[consts.Tile]{X: tx, Y: ty},
-			Name:  entry.Name,
+			ID:    entry.ID,
 		})
 		placed++
 	}

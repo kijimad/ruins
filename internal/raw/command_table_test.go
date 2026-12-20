@@ -14,7 +14,7 @@ import (
 
 func TestSelectCommandByWeight_重みのある行を選ぶ(t *testing.T) {
 	t.Parallel()
-	a, b := "A", "B"
+	a, b := rawschema.BodyAttackId("A"), rawschema.ItemId("B")
 	ct := rawschema.CommandTable{
 		Name: "TEST",
 		Entries: []rawschema.CommandTableEntry{
@@ -31,7 +31,7 @@ func TestSelectCommandByWeight_重みのある行を選ぶ(t *testing.T) {
 
 func TestSelectCommandByWeight_重みが無いときは選ばない(t *testing.T) {
 	t.Parallel()
-	a := "A"
+	a := rawschema.BodyAttackId("A")
 	ct := rawschema.CommandTable{
 		Name:    "TEST",
 		Entries: []rawschema.CommandTableEntry{{BodyAttack: &a, Weight: 0}},
@@ -51,7 +51,7 @@ func TestCommandEntryMelee(t *testing.T) {
 			{Id: "cleaver", Name: "Cleaver", Melee: &melee},
 		},
 	}
-	bite, cleaver := "bite", "cleaver"
+	bite, cleaver := rawschema.BodyAttackId("bite"), rawschema.ItemId("cleaver")
 	want := &gc.Melee{Accuracy: 90, Damage: 11, AttackCount: 1, Cost: 1, AttackCategory: rawschema.AttackCategoryFist, Element: rawschema.ElementNONE, TargetType: gc.TargetType{TargetGroup: rawschema.TargetGroupENEMY, TargetNum: rawschema.SINGLE}}
 
 	t.Run("体の攻撃を引く", func(t *testing.T) {

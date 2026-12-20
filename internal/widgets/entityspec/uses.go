@@ -35,8 +35,10 @@ func UseHints(world w.World, e ecs.Entity) []SpecRow {
 		uses = append(uses, query.T(world, "Deployable"))
 	}
 	// 道具は専用コンポーネントを持たず raw 定義の有無で判定する
-	if _, ok := raw.FindTool(world.Resources.RawMaster, query.GetEntityID(e, world)); ok {
-		uses = append(uses, query.T(world, "Usable as a tool"))
+	if id, ok := query.ItemIDOf(world, e); ok {
+		if _, ok := raw.FindTool(world.Resources.RawMaster, id); ok {
+			uses = append(uses, query.T(world, "Usable as a tool"))
+		}
 	}
 	if len(uses) == 0 {
 		return nil

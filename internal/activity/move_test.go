@@ -6,6 +6,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -303,7 +304,7 @@ func TestMoveBehavior_手間取るマスのログ(t *testing.T) {
 			want:  []string{"Slowed by Shallow Water."},
 		},
 		{
-			name:  "同じコストの物が重なると RawID の順で先の物を出す",
+			name:  "同じコストの物が重なると生まれた行の id の順で先の物を出す",
 			tiles: []prop{{"water_shallow", 11}},
 			props: []prop{{"chair", 11}},
 			path:  []consts.Tile{11},
@@ -360,11 +361,11 @@ func TestMoveBehavior_手間取るマスのログ(t *testing.T) {
 			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			for _, p := range tt.tiles {
-				_, err := lifecycle.SpawnTile(world, p.id, p.x, 10, nil)
+				_, err := lifecycle.SpawnTile(world, rawschema.TileId(p.id), p.x, 10, nil)
 				require.NoError(t, err)
 			}
 			for _, p := range tt.props {
-				_, err := lifecycle.SpawnProp(world, p.id, p.x, 10)
+				_, err := lifecycle.SpawnProp(world, rawschema.PropId(p.id), p.x, 10)
 				require.NoError(t, err)
 			}
 

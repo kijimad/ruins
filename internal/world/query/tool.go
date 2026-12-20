@@ -8,25 +8,24 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// ToolOf は entity が今出す道具を返す。置物でなければ物の行の tool を、設備でない置物は置物の行の tool を返す。
-// 据え付けた設備は Item を外して Prop を付けるだけで RawID は物の行の id のまま残るので、id でなくマーカーで分ける
+// ToolOf は entity が今出す道具を返す。アイテムは物の行の tool を、置物は置物の行の tool を返す。
+// 据え付けた設備は置物になっても物の行の id を持つが、道具は出さない
 func ToolOf(world w.World, entity ecs.Entity) (*rawschema.Tool, bool) {
-	if !world.Components.RawID.Has(entity) {
-		return nil, false
-	}
-	id := world.Components.RawID.Get(entity).ID
 	raws := world.Resources.RawMaster
-	if !world.Components.Prop.Has(entity) {
-		return raw.FindTool(raws, id)
+	switch {
+	case world.Components.PropSource.Has(entity):
+		prop, ok := raw.FindByKey(raws.Props, func(p rawschema.Prop) rawschema.PropId { return p.Id }, world.Components.PropSource.Get(entity).ID)
+		if !ok || prop.Tool == nil {
+			return nil, false
+		}
+		return prop.Tool, true
+	case world.Components.ItemSource.Has(entity):
+		if world.Components.Prop.Has(entity) {
+			return nil, false
+		}
+		return raw.FindTool(raws, world.Components.ItemSource.Get(entity).ID)
 	}
-	if world.Components.Deployable.Has(entity) {
-		return nil, false
-	}
-	prop, ok := raw.FindByKey(raws.Props, func(p rawschema.Prop) string { return p.Id }, id)
-	if !ok || prop.Tool == nil {
-		return nil, false
-	}
-	return prop.Tool, true
+	return nil, false
 }
 
 // ToolGradesInReach は actor の手が届き、働いている物が出す道具の段を、分類ごとに最も高いものにして返す

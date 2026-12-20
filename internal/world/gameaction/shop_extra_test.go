@@ -77,7 +77,7 @@ func TestSellStock_価値0のアイテムは対価0で売れる(t *testing.T) {
 	item := world.ECS.NewEntity()
 	world.Components.Value.Add(item, &gc.Value{Value: 0})
 	world.Components.Name.Add(item, &gc.Name{Name: "Scrap"})
-	world.Components.RawID.Add(item, &gc.RawID{ID: "scrap"})
+	world.Components.ItemSource.Add(item, &gc.ItemSource{ID: "scrap"})
 
 	require.NoError(t, SellStock(world, player, merchant, item, query.GetEntityCount(world, item)), "価値0でも売却は成功する")
 
@@ -103,8 +103,8 @@ func TestSellStock_交渉スキルで売値が変わる(t *testing.T) {
 	item := world.ECS.NewEntity()
 	world.Components.Value.Add(item, &gc.Value{Value: 100})
 	world.Components.Name.Add(item, &gc.Name{Name: "Test Item"})
-	// 実アイテムは必ず RawID を持つ。収納内スタック統合はこれで同名を引く
-	world.Components.RawID.Add(item, &gc.RawID{ID: "test_item"})
+	// 実アイテムは必ず ItemSource を持つ。収納内スタック統合はこれで同名を引く
+	world.Components.ItemSource.Add(item, &gc.ItemSource{ID: "test_item"})
 
 	expected := query.SellPrice(world, player, item, query.GetEntityCount(world, item))
 	assert.Greater(t, expected, query.CalculateSellPrice(100), "交渉スキルで基準価格より高く売れる")
@@ -132,7 +132,7 @@ func TestBuyStock_通貨消費に失敗すると購入できない(t *testing.T)
 	item := world.ECS.NewEntity()
 	world.Components.Value.Add(item, &gc.Value{Value: 0})
 	world.Components.Name.Add(item, &gc.Name{Name: "Scrap"})
-	world.Components.RawID.Add(item, &gc.RawID{ID: "scrap"})
+	world.Components.ItemSource.Add(item, &gc.ItemSource{ID: "scrap"})
 	world.Components.LocationInStorage.Add(item, &gc.LocationInStorage{Owner: merchant})
 
 	err = BuyStock(world, player, item, query.GetEntityCount(world, item))

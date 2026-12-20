@@ -87,13 +87,17 @@ var specParts = []specPart{
 	},
 	{ // 投げ。どの物も投げられるので、投げの欄を書いた投げ向きの物だけ出す
 		fromEntity: func(world w.World, e ecs.Entity) []SpecRow {
-			return throwRows(world, query.GetEntityID(e, world))
-		},
-		fromSpec: func(world w.World, s gc.EntitySpec) []SpecRow {
-			if s.RawID == nil {
+			id, ok := query.ItemIDOf(world, e)
+			if !ok {
 				return nil
 			}
-			return throwRows(world, s.RawID.ID)
+			return throwRows(world, id)
+		},
+		fromSpec: func(world w.World, s gc.EntitySpec) []SpecRow {
+			if s.ItemSource == nil {
+				return nil
+			}
+			return throwRows(world, s.ItemSource.ID)
 		},
 	},
 	{ // 防具
@@ -314,7 +318,7 @@ func fuelRow(world w.World, heat consts.Heat) SpecRow {
 }
 
 // disassemblyRow は1個を分解したときに戻る素材と個数の行を返す
-func disassemblyRow(world w.World, id string, count int) SpecRow {
+func disassemblyRow(world w.World, id rawschema.ItemId, count int) SpecRow {
 	name := query.T(world, raw.ItemName(world.Resources.RawMaster, id))
 	return SpecRow{Label: query.T(world, "Disassembly"), Value: fmt.Sprintf("%s x%d", name, count)}
 }
@@ -335,7 +339,7 @@ func attackerRows(world w.World, attack gc.Attacker) []SpecRow {
 }
 
 // throwRows は raw の行に投げの欄がある物の、投げの攻撃の行を返す
-func throwRows(world w.World, id string) []SpecRow {
+func throwRows(world w.World, id rawschema.ItemId) []SpecRow {
 	attack, ok := raw.FindThrow(world.Resources.RawMaster, id)
 	if !ok {
 		return nil

@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -31,7 +32,7 @@ func TestSpriteKeyOf(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			e, err := lifecycle.SpawnProp(world, tt.id, 3, 3)
+			e, err := lifecycle.SpawnProp(world, rawschema.PropId(tt.id), 3, 3)
 			require.NoError(t, err)
 			world.Components.Switch.Get(e).On = tt.on
 			world.Components.EnergyStore.Get(e).Amount = tt.amount

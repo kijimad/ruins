@@ -8,6 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -28,12 +29,12 @@ func RecalcAutotileInRect(world w.World, lo, hi plane.Coord[consts.Tile]) {
 			tiles[g] = e
 		}
 	}
-	idOf := func(g gc.GridElement) (string, bool) {
+	idOf := func(g gc.GridElement) (rawschema.TileId, bool) {
 		e, ok := tiles[g]
-		if !ok || !world.Components.RawID.Has(e) {
+		if !ok {
 			return "", false
 		}
-		return world.Components.RawID.Get(e).ID, true
+		return query.TileIDOf(world, e)
 	}
 	for g, e := range tiles {
 		if g.X < lo.X || g.X >= hi.X || g.Y < lo.Y || g.Y >= hi.Y {
@@ -44,11 +45,11 @@ func RecalcAutotileInRect(world w.World, lo, hi plane.Coord[consts.Tile]) {
 }
 
 // recalcTileAutotile は1タイルのオートタイル SpriteKey を4近傍から再計算する。
-func recalcTileAutotile(world w.World, e ecs.Entity, g gc.GridElement, idOf func(gc.GridElement) (string, bool)) {
-	if !world.Components.RawID.Has(e) {
+func recalcTileAutotile(world w.World, e ecs.Entity, g gc.GridElement, idOf func(gc.GridElement) (rawschema.TileId, bool)) {
+	self, ok := query.TileIDOf(world, e)
+	if !ok {
 		return
 	}
-	self := world.Components.RawID.Get(e).ID
 	sr := world.Components.SpriteRender.Get(e)
 	base, ok := autotileBase(sr.SpriteKey)
 	if !ok {

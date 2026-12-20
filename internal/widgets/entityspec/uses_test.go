@@ -85,8 +85,8 @@ func TestUseHints(t *testing.T) {
 		{
 			name: "道具は道具になると出す",
 			setup: func(world w.World, e ecs.Entity) {
-				// monkey_wrench は raw に道具の性質を持つ。判定は RawID から raw を引く
-				world.Components.RawID.Add(e, &gc.RawID{ID: "monkey_wrench"})
+				// monkey_wrench は raw に道具の性質を持つ。判定はアイテムの行の id から raw を引く
+				world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "monkey_wrench"})
 			},
 			want: []string{"Usable as a tool"},
 		},

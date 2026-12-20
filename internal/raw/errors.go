@@ -13,6 +13,6 @@ func (e KeyNotFoundError) Error() string {
 }
 
 // NewKeyNotFoundError creates a new KeyNotFoundError
-func NewKeyNotFoundError(key, collection string) error {
-	return KeyNotFoundError{Key: key, Collection: collection}
+func NewKeyNotFoundError[K ~string](key K, collection string) error {
+	return KeyNotFoundError{Key: string(key), Collection: collection}
 }

@@ -3,10 +3,6 @@
 # bwrapが利用可能か実行時にテストする。CI環境ではunprivileged user namespaceが制限されていて使えない場合がある
 BWRAP_CMD := $(shell bwrap --dev-bind / / --tmpfs /dev/input -- true 2>/dev/null && echo "bwrap --dev-bind / / --tmpfs /dev/input --")
 
-# test/bench/report/lint(deadcode) の対象Goパッケージ。
-# - /rawschema/gen: Go の型を生成するだけのコマンド。カバレッジ母数やdeadcodeの偽陽性ノイズを避けるため除外。internal/cmd/grilltargets.go の grillExcludedDir と揃える
-GO_TEST_PKGS = $$(go list ./... | grep -v -e '/rawschema/gen$$')
-
 # ゴールデンの基準画像は CI の GPU 無し Mesa llvmpipe で撮る。GPU 機はハードウェア描画だと
 # テクセル丸めがぶれて差分が閾値を超えるので、llvmpipe を強制して描画経路を CI と揃える。
 # __GLX_VENDOR_LIBRARY_NAME は GPU の GLX を避ける。GPU 無しの CI では無害。
@@ -25,7 +21,7 @@ test: ## テストを実行する。RACE=-race で競合検出できる
 	# xvfbセッションが2本立ち、2本目のディスプレイ初期化が稀に失敗する
 	RUINS_LOG_LEVEL=ignore $(SOFTWARE_GL) \
 	$(BWRAP_CMD) xvfb-run -a go test $(RACE) -v -cover -coverprofile=coverage.out -shuffle=on -timeout=60m \
-		$(GO_TEST_PKGS)
+		./...
 
 .PHONY: updategolden
 updategolden: ## ゴールデンテスト用の基準画像を生成する
@@ -46,7 +42,7 @@ grill: ## 全テストを時間予算いっぱい反復してフレーキーを�
 bench: ## ベンチマークを全て実行する。反復数は GOFLAGS=-count=N で変える
 	RUINS_LOG_LEVEL=ignore \
 	$(BWRAP_CMD) xvfb-run -a go test -run '^$$' -bench=. -benchmem \
-		$(GO_TEST_PKGS)
+		./...
 
 .PHONY: report
 report: test ## AIが読みやすい形でカバレッジレポートを表示する
@@ -76,7 +72,7 @@ lint: ## Linterを実行する
 	# buildが通らない状態でlinter実行するとミスリードなエラーが出るので先に試す
 	@go build -o /dev/null .
 	@golangci-lint run -v ./...
-	@if go tool deadcode -test $(GO_TEST_PKGS) 2>&1 | grep -q "unreachable func"; then \
+	@if go tool deadcode -test ./... 2>&1 | grep -q "unreachable func"; then \
 		exit 1; \
 	fi
 	@go tool govulncheck ./...

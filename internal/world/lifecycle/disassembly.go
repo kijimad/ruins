@@ -14,9 +14,9 @@ import (
 // DestroySalvageChance は合う道具なしで壊したときに確定枠の各産出を回収できる百分率
 const DestroySalvageChance = 30
 
-// YieldStack は分解産出のアイテム名と個数の組
+// YieldStack は分解産出のアイテムの id と個数の組
 type YieldStack struct {
-	Name  string
+	ID    rawschema.ItemId
 	Count int
 }
 
@@ -36,7 +36,7 @@ func RollDisassemblyYields(rng *rand.Rand, def *rawschema.Disassembly, skillValu
 			if err != nil {
 				return nil, err
 			}
-			stacks = append(stacks, YieldStack{Name: y.Id, Count: count})
+			stacks = append(stacks, YieldStack{ID: y.Id, Count: count})
 			continue
 		}
 		if !full {
@@ -49,7 +49,7 @@ func RollDisassemblyYields(rng *rand.Rand, def *rawschema.Disassembly, skillValu
 			if err != nil {
 				return nil, err
 			}
-			stacks = append(stacks, YieldStack{Name: y.Id, Count: count})
+			stacks = append(stacks, YieldStack{ID: y.Id, Count: count})
 		}
 	}
 
@@ -70,7 +70,7 @@ func RollDisassemblyYields(rng *rand.Rand, def *rawschema.Disassembly, skillValu
 			if err != nil {
 				return nil, err
 			}
-			stacks = append(stacks, YieldStack{Name: b.Id, Count: count})
+			stacks = append(stacks, YieldStack{ID: b.Id, Count: count})
 		}
 	}
 
@@ -93,7 +93,7 @@ func rollCount(rng *rand.Rand, count rawschema.Dice) (int, error) {
 // SpawnDisassemblyYields は産出一覧を指定タイルへフィールドアイテムとして生成する
 func SpawnDisassemblyYields(world w.World, stacks []YieldStack, x consts.Tile, y consts.Tile) error {
 	for _, s := range stacks {
-		if _, err := SpawnFieldItem(world, s.Name, x, y, s.Count); err != nil {
+		if _, err := SpawnFieldItem(world, s.ID, x, y, s.Count); err != nil {
 			return err
 		}
 	}

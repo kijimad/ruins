@@ -76,7 +76,7 @@ func TestBaseline_基準の表は基準のダンジョンの表と同じ(t *test
 	t.Parallel()
 	d, err := raw.GetDungeon(loadTestMaster(t), BaselineDungeon)
 	require.NoError(t, err)
-	assert.Equal(t, []string{BaselineAreaTable, BaselineAreaTable}, []string{d.EnemyTable, d.ItemTable})
+	assert.Equal(t, []string{BaselineAreaTable, BaselineAreaTable}, []string{string(d.EnemyTable), string(d.ItemTable)})
 }
 
 func TestRangeText(t *testing.T) {

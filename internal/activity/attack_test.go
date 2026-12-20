@@ -510,6 +510,23 @@ func TestGetAttackParams_武器も攻撃表も無ければ能力値を持つ体�
 	assert.Equal(t, []any{gc.InvalidEntity, i18n.Msgid("Bare Hands")}, []any{got, name})
 }
 
+func TestGetAttackParams_攻撃表を持たないmemberは能力値の素手で殴る(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	// 素手の攻撃は実データの行を使い、member の表だけを攻撃表の無い行に差し替える
+	raws := world.Resources.RawMaster
+	raws.Members = &[]rawschema.Member{{Id: "plain"}}
+	world.Resources.RawMaster = raws
+	npc := world.ECS.NewEntity()
+	world.Components.MemberSource.Add(npc, &gc.MemberSource{ID: "plain"})
+	world.Components.Abilities.Add(npc, &gc.Abilities{})
+
+	_, name, got, err := getAttackParams(npc, world)
+	require.NoError(t, err)
+	assert.Equal(t, []any{gc.InvalidEntity, i18n.Msgid("Bare Hands")}, []any{got, name})
+}
+
 func TestGetAttackParams_敵はCommandTableから攻撃を取得する(t *testing.T) {
 	t.Parallel()
 
@@ -529,13 +546,31 @@ func TestGetAttackParams_CommandTableを引けなければエラーを返す(t *
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster = rawschema.Raws{Members: &[]rawschema.Member{
+		{Id: "ghost", CommandTableId: new(rawschema.CommandTableId("no_such_table"))},
+	}}
 	enemy := world.ECS.NewEntity()
-	world.Components.CommandTable.Add(enemy, &gc.CommandTable{Name: "no_such_table"})
+	world.Components.MemberSource.Add(enemy, &gc.MemberSource{ID: "ghost"})
 
 	_, _, _, err := getAttackParams(enemy, world)
 	var notFound raw.KeyNotFoundError
 	require.ErrorAs(t, err, &notFound)
 	assert.Equal(t, raw.KeyNotFoundError{Key: "no_such_table", Collection: "CommandTables"}, notFound)
+}
+
+func TestGetAttackParams_memberの行が無ければ素手で殴らずエラーを返す(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster = rawschema.Raws{}
+	enemy := world.ECS.NewEntity()
+	world.Components.MemberSource.Add(enemy, &gc.MemberSource{ID: "ghost"})
+	world.Components.Abilities.Add(enemy, &gc.Abilities{})
+
+	_, _, _, err := getAttackParams(enemy, world)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "ghost", Collection: "Members"}, notFound)
 }
 
 func TestGetAttackParams_武器も攻撃表も能力値も持たなければエラーになる(t *testing.T) {
@@ -692,7 +727,7 @@ func TestApplyAttackDamage_道具が必須のprop(t *testing.T) {
 			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			require.NoError(t, lifecycle.UnequipAll(world, player))
-			weapon, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
+			weapon, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.weapon), 1)
 			require.NoError(t, err)
 			lifecycle.MoveToEquip(world, weapon, player, gc.SlotHand1)
 			query.GetHandSelection(world).Slot = gc.SlotHand1
@@ -746,7 +781,7 @@ func TestApplyHit_硬い置物は硬さを超える攻撃でだけ削れる(t *t
 			require.NoError(t, lifecycle.UnequipAll(world, player))
 			world.Components.Abilities.Get(player).Strength.Base = tt.strength
 			if tt.weapon != "" {
-				item, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
+				item, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.weapon), 1)
 				require.NoError(t, err)
 				lifecycle.MoveToEquip(world, item, player, gc.SlotHand1)
 				query.GetHandSelection(world).Slot = gc.SlotHand1
@@ -822,7 +857,7 @@ func TestApplyAttackDamage_武器の残量を本来の用途かで減らす(t *t
 			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			require.NoError(t, lifecycle.UnequipAll(world, player))
-			item, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
+			item, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.weapon), 1)
 			require.NoError(t, err)
 			lifecycle.MoveToEquip(world, item, player, gc.SlotHand1)
 			query.GetHandSelection(world).Slot = gc.SlotHand1
@@ -830,7 +865,7 @@ func TestApplyAttackDamage_武器の残量を本来の用途かで減らす(t *t
 			if tt.prop == "" {
 				target, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 9}, "bat")
 			} else {
-				target, err = lifecycle.SpawnProp(world, tt.prop, 10, 9)
+				target, err = lifecycle.SpawnProp(world, rawschema.PropId(tt.prop), 10, 9)
 			}
 			require.NoError(t, err)
 			attack, name, weapon, err := getAttackParams(player, world)
@@ -868,4 +903,50 @@ func TestApplyAttackDamage_武器の残量が尽きると壊れて素手に戻�
 	_, _, weapon, err = getAttackParams(player, world)
 	require.NoError(t, err)
 	assert.Equal(t, gc.InvalidEntity, weapon, "壊れた後は素手で攻撃する")
+}
+
+func TestAttackChargeCost_置物は合う道具で殴れば1でほかは倍(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		target func(world w.World) ecs.Entity
+		tool   bool
+		want   int
+	}{
+		{"敵は道具で殴っても1", func(world w.World) ecs.Entity {
+			return world.ECS.NewEntity()
+		}, true, 1},
+		{"置物を合う道具で殴れば1", func(world w.World) ecs.Entity {
+			e := world.ECS.NewEntity()
+			world.Components.Prop.Add(e, &gc.Prop{})
+			world.Components.PropSource.Add(e, &gc.PropSource{ID: "wooden_crate"})
+			return e
+		}, true, 1},
+		{"置物を道具なしで殴れば倍", func(world w.World) ecs.Entity {
+			e := world.ECS.NewEntity()
+			world.Components.Prop.Add(e, &gc.Prop{})
+			world.Components.PropSource.Add(e, &gc.PropSource{ID: "wooden_crate"})
+			return e
+		}, false, misuseChargeMultiplier},
+		{"据え付けた設備は置物の行が無いので道具で殴っても倍", func(world w.World) ecs.Entity {
+			e := world.ECS.NewEntity()
+			world.Components.Prop.Add(e, &gc.Prop{})
+			world.Components.Deployable.Add(e, &gc.Deployable{})
+			world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "deployable_heater"})
+			return e
+		}, true, misuseChargeMultiplier},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			weapon := gc.InvalidEntity
+			if tt.tool {
+				weapon = world.ECS.NewEntity()
+				world.Components.ItemSource.Add(weapon, &gc.ItemSource{ID: "monkey_wrench"})
+			}
+			assert.Equal(t, tt.want, attackChargeCost(world, weapon, tt.target(world)))
+		})
+	}
 }

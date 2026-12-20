@@ -65,8 +65,8 @@ func TestMaterialDefs_DisassemblyOf(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			id, count, ok := defs.DisassemblyOf(tt.itemID, tt.material, tt.weight)
-			assert.Equal(t, tt.want, want{id, count, ok})
+			id, count, ok := defs.DisassemblyOf(rawschema.ItemId(tt.itemID), tt.material, tt.weight)
+			assert.Equal(t, tt.want, want{string(id), count, ok})
 		})
 	}
 }

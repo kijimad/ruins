@@ -19,13 +19,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// countBackpackByRawID は player のバックパックにある id のアイテム数を数える
-func countBackpackByRawID(world w.World, player ecs.Entity, id string) int {
+// countBackpackByItemID は player のバックパックにある id のアイテム数を数える
+func countBackpackByItemID(world w.World, player ecs.Entity, id string) int {
 	n := 0
 	q := ecs.NewFilter1[gc.LocationInBackpack](world.ECS).Query()
 	for q.Next() {
 		e := q.Entity()
-		if world.Components.LocationInBackpack.Get(e).Owner == player && world.Components.RawID.Get(e).ID == id {
+		if world.Components.LocationInBackpack.Get(e).Owner == player && string(world.Components.ItemSource.Get(e).ID) == id {
 			n++
 		}
 	}
@@ -177,7 +177,7 @@ func TestConsumeBehavior_DoTurn(t *testing.T) {
 		for range 3 {
 			e := world.ECS.NewEntity()
 			world.Components.Name.Add(e, &gc.Name{Name: "パン"})
-			world.Components.RawID.Add(e, &gc.RawID{ID: "bread"})
+			world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "bread"})
 			world.Components.ProvidesNutrition.Add(e, &gc.ProvidesNutrition{Amount: 100})
 			world.Components.Consumable.Add(e, &gc.Consumable{})
 			world.Components.LocationInBackpack.Add(e, &gc.LocationInBackpack{Owner: actor})
@@ -201,7 +201,7 @@ func TestConsumeBehavior_DoTurn(t *testing.T) {
 		assert.Equal(t, 350, hungerComp.Current)
 
 		// パンが1個消費され、バックパックに2個残る。反復中の構造変更で panic しないことも兼ねる
-		assert.Equal(t, 2, countBackpackByRawID(world, actor, "bread"))
+		assert.Equal(t, 2, countBackpackByItemID(world, actor, "bread"))
 	})
 
 	t.Run("Targetがnilの場合はエラーを返す", func(t *testing.T) {

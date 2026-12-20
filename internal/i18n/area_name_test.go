@@ -25,10 +25,10 @@ func TestTranslate_区域と地図の記号をそれぞれ別の名前に訳す(
 			owners[name] = append(owners[name], owner)
 		}
 		for _, g := range raw.PtrSlice(raws.MapGlyphs) {
-			add("記号 "+g.Id, g.Name)
+			add("記号 "+string(g.Id), g.Name)
 		}
 		for _, d := range raw.PtrSlice(raws.Districts) {
-			add("区域 "+d.Id, d.Name)
+			add("区域 "+string(d.Id), d.Name)
 		}
 	}
 }

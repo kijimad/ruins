@@ -81,7 +81,7 @@ func TestDropTable_SelectByWeight_SingleEntry(t *testing.T) {
 	result, err := SelectDropByWeight(dropTable, rng)
 	require.NoError(t, err)
 
-	assert.Equal(t, "確定アイテム", result, "エントリが1つの場合はそれが選択されるべき")
+	assert.Equal(t, rawschema.ItemId("確定アイテム"), result, "エントリが1つの場合はそれが選択されるべき")
 }
 
 func TestDropTable_SelectByWeight_Nothingだけなら何も落とさない(t *testing.T) {
@@ -114,7 +114,7 @@ func TestDropTable_SelectByWeight_MultipleEntries(t *testing.T) {
 	}
 
 	// 各アイテムが選択されることを確認
-	results := make(map[string]int)
+	results := make(map[rawschema.ItemId]int)
 	iterations := 10000
 
 	rng := rand.New(rand.NewPCG(12345, 67890))

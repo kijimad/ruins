@@ -34,7 +34,7 @@ func TestOverworldFieldPlanner_全面を下地で埋める(t *testing.T) {
 	plan := planField(t, 10, 10, 1)
 	ids := map[string]int{}
 	for _, tl := range plan.Tiles {
-		ids[tl.Id]++
+		ids[string(tl.Id)]++
 	}
 	assert.Equal(t, map[string]int{consts.TileNameDirt: 100}, ids)
 }

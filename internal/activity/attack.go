@@ -207,8 +207,12 @@ func getAttackParams(attacker ecs.Entity, world w.World) (gc.Attacker, i18n.Msgi
 		attack, name, err := query.GetMeleeFromWeapon(world, weapon)
 		return attack, name, weapon, err
 	}
-	if world.Components.CommandTable.Has(attacker) {
-		attack, name, err := query.GetAttackFromCommandTable(world, attacker)
+	member, ok, err := query.MemberRowOf(world, attacker)
+	if err != nil {
+		return nil, "", gc.InvalidEntity, err
+	}
+	if ok && member.CommandTableId != nil {
+		attack, name, err := query.GetAttackFromCommandTable(world, *member.CommandTableId)
 		return attack, name, gc.InvalidEntity, err
 	}
 	if world.Components.Abilities.Has(attacker) {
@@ -320,9 +324,11 @@ func attackChargeCost(world w.World, weapon, target ecs.Entity) int {
 	if !world.Components.Prop.Has(target) {
 		return 1
 	}
-	if def, ok := raw.FindDisassembly(world.Resources.RawMaster, query.GetEntityID(target, world)); ok {
-		if _, fit := toolGrade(world, weapon, def); fit {
-			return 1
+	if id, ok := query.PropIDOf(world, target); ok {
+		if def, ok := raw.FindDisassembly(world.Resources.RawMaster, id); ok {
+			if _, fit := toolGrade(world, weapon, def); fit {
+				return 1
+			}
 		}
 	}
 	return misuseChargeMultiplier

@@ -100,7 +100,7 @@ func TestSellPrice(t *testing.T) {
 		for range 3 {
 			e := world.ECS.NewEntity()
 			world.Components.Value.Add(e, &gc.Value{Value: 100})
-			world.Components.RawID.Add(e, &gc.RawID{ID: "gem"})
+			world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "gem"})
 			world.Components.LocationInBackpack.Add(e, &gc.LocationInBackpack{Owner: player})
 			item = e
 		}
@@ -211,7 +211,7 @@ func TestGetItemValue_ためるだけの入れ物は中身の割合を掛ける(
 			world := testutil.InitTestWorld(t)
 			item := world.ECS.NewEntity()
 			world.Components.Item.Add(item, &gc.Item{})
-			world.Components.RawID.Add(item, &gc.RawID{ID: tt.rawID})
+			world.Components.ItemSource.Add(item, &gc.ItemSource{ID: rawschema.ItemId(tt.rawID)})
 			world.Components.Value.Add(item, &gc.Value{Value: 30})
 			world.Components.EnergyStore.Add(item, &gc.EnergyStore{Kind: rawschema.EnergyKindElectric, Amount: tt.amount})
 			if tt.rawID == "flashlight" {

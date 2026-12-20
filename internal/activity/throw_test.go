@@ -10,6 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/formula"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	iw "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -92,7 +93,7 @@ func TestThrowBehavior_Validate(t *testing.T) {
 			require.NoError(t, err)
 			enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 13, Y: 10}, "fireball")
 			require.NoError(t, err)
-			item, err := lifecycle.SpawnBackpackItem(world, tt.item, 1)
+			item, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.item), 1)
 			require.NoError(t, err)
 			if tt.setup != nil {
 				tt.setup(t, world, player, enemy, item)
@@ -172,7 +173,7 @@ func TestThrowBehavior_DoTurn_積み重なった物は1つだけ減る(t *testin
 	require.NoError(t, err)
 
 	require.NoError(t, (&ThrowBehavior{}).DoTurn(NewThrowActivity(grenade, enemy), player, world))
-	assert.Equal(t, 1, countBackpackByRawID(world, player, "grenade"))
+	assert.Equal(t, 1, countBackpackByItemID(world, player, "grenade"))
 }
 
 func TestThrowBehavior_DoTurn_威力0の物は傷を負わせずスキルも伸ばさない(t *testing.T) {
@@ -557,7 +558,7 @@ func TestCanThrowItem(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
-			item, err := lifecycle.SpawnBackpackItem(world, tt.item, 1)
+			item, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.item), 1)
 			require.NoError(t, err)
 			if tt.setup != nil {
 				tt.setup(world, item)

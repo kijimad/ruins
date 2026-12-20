@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/kijimaD/ruins/internal/rawschema"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -18,7 +19,7 @@ func putStack(world w.World, player ecs.Entity, id string, name string, count in
 	var rep ecs.Entity
 	for range count {
 		e := world.ECS.NewEntity()
-		world.Components.RawID.Add(e, &gc.RawID{ID: id})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: rawschema.ItemId(id)})
 		if name != "" {
 			world.Components.Name.Add(e, &gc.Name{Name: i18n.Msgid(name)})
 		}

@@ -87,7 +87,7 @@ func TestHeatContent_ためるだけの入れ物は中身の割合を掛ける(t
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
-			item, err := lifecycle.SpawnFieldItem(world, tt.rawID, 3, 4, 1)
+			item, err := lifecycle.SpawnFieldItem(world, rawschema.ItemId(tt.rawID), 3, 4, 1)
 			require.NoError(t, err)
 			world.Components.EnergyStore.Get(item).Amount = tt.amount
 

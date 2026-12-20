@@ -6,13 +6,14 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
 // LineCorridorPlanner は直線廊下を生成するビルダー。
 // 廊下は Width の幅で生成され、部屋との接続部は1タイル幅に狭まる
 type LineCorridorPlanner struct {
-	FloorTile string
-	WallTile  string
+	FloorTile rawschema.TileId
+	WallTile  rawschema.TileId
 	Width     int
 }
 

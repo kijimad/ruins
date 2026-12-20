@@ -14,13 +14,13 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// backpackCount はバックパックにある RawID が id のアイテム数を数える。
+// backpackCount はバックパックにあるアイテムの行の id が id のアイテム数を数える。
 // 個数を保存しないので、テストは数え上げで在庫を確かめる。
 func backpackCount(world w.World, id string) int {
 	n := 0
 	q := ecs.NewFilter1[gc.LocationInBackpack](world.ECS).Query()
 	for q.Next() {
-		if world.Components.RawID.Get(q.Entity()).ID == id {
+		if string(world.Components.ItemSource.Get(q.Entity()).ID) == id {
 			n++
 		}
 	}

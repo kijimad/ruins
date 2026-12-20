@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -119,7 +120,7 @@ func TestPassTurnEnd_区域に入るとAreaEntrySystemがスプラッシュを�
 	query.GetGameTime(world).TotalTurns++
 	inside, ok := overworld.PlayerArea(world)
 	require.True(t, ok)
-	require.Equal(t, "farm", inside.Key.District, "1マス北は農場")
+	require.Equal(t, rawschema.DistrictId("farm"), inside.Key.District, "1マス北は農場")
 	require.NotEqual(t, outside.Key, inside.Key, "前提: 区域の外から入る")
 	require.NoError(t, world.Schedule.Run(world, w.PassTurnEnd))
 

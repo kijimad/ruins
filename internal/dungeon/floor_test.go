@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -256,11 +257,11 @@ func TestRebuild_選んだプランナーで作り直す(t *testing.T) {
 
 	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("big_room")))
 	assert.Equal(t, ruinKey, query.GetDungeon(world).CurrentStage)
-	assert.Equal(t, "big_room", query.GetDungeonVisit(world).Planner, "指定した大部屋プランナーが固定される")
+	assert.Equal(t, rawschema.LayoutId("big_room"), query.GetDungeonVisit(world).Planner, "指定した大部屋プランナーが固定される")
 
 	require.NoError(t, Rebuild(world, DebugID, mapplanner.LayoutPlannerType("small_room")))
 	assert.Equal(t, ruinKey, query.GetDungeon(world).CurrentStage)
-	assert.Equal(t, "small_room", query.GetDungeonVisit(world).Planner, "小部屋プランナーに切り替わる")
+	assert.Equal(t, rawschema.LayoutId("small_room"), query.GetDungeonVisit(world).Planner, "小部屋プランナーに切り替わる")
 	assert.Equal(t, 1, query.GetDungeon(world).CurrentStage.Depth)
 }
 

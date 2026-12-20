@@ -22,7 +22,7 @@ type MaterialDef struct {
 
 // MaterialDisassembly は材質のアイテムを分解したときに戻る素材
 type MaterialDisassembly struct {
-	Item      string           // 戻る素材の id
+	Item      rawschema.ItemId // 戻る素材の id
 	PerWeight consts.Milligram // 素材1個に要るアイテムの重さ
 }
 
@@ -37,7 +37,7 @@ func (d MaterialDefs) HeatOf(material rawschema.MaterialId, weight consts.Millig
 
 // DisassemblyOf は材質と重さのアイテム itemID を分解したときに戻る素材の id と個数を返す。
 // 個数は重さを PerWeight で割って切り捨てる。分解できない材質、戻し先の素材そのもの、1個に満たない軽い物は ok が false
-func (d MaterialDefs) DisassemblyOf(itemID string, material rawschema.MaterialId, weight consts.Milligram) (id string, count int, ok bool) {
+func (d MaterialDefs) DisassemblyOf(itemID rawschema.ItemId, material rawschema.MaterialId, weight consts.Milligram) (id rawschema.ItemId, count int, ok bool) {
 	dis := d[material].Disassembly
 	if dis == nil || dis.Item == itemID {
 		return "", 0, false

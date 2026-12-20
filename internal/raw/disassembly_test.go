@@ -12,7 +12,7 @@ func TestFindDisassembly(t *testing.T) {
 	t.Parallel()
 
 	propDisassembly := &rawschema.Disassembly{
-		ToolCategory: new("prying"),
+		ToolCategory: new(rawschema.ToolCategoryId("prying")),
 		Yields:       []rawschema.DisassemblyYield{{Id: "鉄くず", Count: "1d1"}},
 	}
 	raws := rawschema.Raws{

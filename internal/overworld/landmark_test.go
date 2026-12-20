@@ -148,7 +148,7 @@ func TestSpawnFacility_下地を残すマスの下が土の地面でないとエ
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
 			if tt.under != "" {
-				_, err := lifecycle.SpawnTile(world, tt.under, 0, 0, nil)
+				_, err := lifecycle.SpawnTile(world, rawschema.TileId(tt.under), 0, 0, nil)
 				require.NoError(t, err)
 			}
 			g := chunkGeom{chunkW: 1, chunkH: 1, tiles: &tileIndex{world: world, loX: 0, hiX: 1}}

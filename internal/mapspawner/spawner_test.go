@@ -34,7 +34,7 @@ func TestSpawnNPCs_未知のNPC名はエラー(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.NPCs = []mapplanner.NPCSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないNPC"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "存在しないNPC"},
 	}
 
 	err := spawnNPCs(world, plan, 0, 0)
@@ -49,7 +49,7 @@ func TestSpawnNPCs_中立NPCを生成する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.NPCs = []mapplanner.NPCSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 3, Y: 4}, Name: "merchant"},
+		{Coord: plane.Coord[consts.Tile]{X: 3, Y: 4}, ID: "merchant"},
 	}
 
 	err := spawnNPCs(world, plan, 0, 0)
@@ -69,7 +69,7 @@ func TestSpawnNPCs_敵NPCを生成する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.NPCs = []mapplanner.NPCSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 2, Y: 2}, Name: "glow_bug"},
+		{Coord: plane.Coord[consts.Tile]{X: 2, Y: 2}, ID: "glow_bug"},
 	}
 
 	err := spawnNPCs(world, plan, 0, 0)
@@ -89,7 +89,7 @@ func TestSpawnNPCs_オフセットが座標に加算される(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.NPCs = []mapplanner.NPCSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 2, Y: 3}, Name: "merchant"},
+		{Coord: plane.Coord[consts.Tile]{X: 2, Y: 3}, ID: "merchant"},
 	}
 
 	err := spawnNPCs(world, plan, 100, 200)
@@ -112,7 +112,7 @@ func TestSpawnItems_個数0以下はエラー(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Items = []mapplanner.ItemSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "wooden_sword", Count: 0},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "wooden_sword", Count: 0},
 	}
 
 	err := spawnItems(world, plan, 0, 0)
@@ -125,7 +125,7 @@ func TestSpawnItems_未知のアイテム名はエラー(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Items = []mapplanner.ItemSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないアイテム", Count: 1},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "存在しないアイテム", Count: 1},
 	}
 
 	err := spawnItems(world, plan, 0, 0)
@@ -140,7 +140,7 @@ func TestSpawnItems_有効なアイテムを生成する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Items = []mapplanner.ItemSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 4, Y: 4}, Name: "wooden_sword", Count: 1},
+		{Coord: plane.Coord[consts.Tile]{X: 4, Y: 4}, ID: "wooden_sword", Count: 1},
 	}
 
 	err := spawnItems(world, plan, 10, 20)
@@ -163,7 +163,7 @@ func TestSpawnDecors_未知の飾り名はエラー(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Decors = []mapplanner.DecorSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しない飾り"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "存在しない飾り"},
 	}
 
 	err := spawnDecors(world, plan, 0, 0)
@@ -180,7 +180,7 @@ func TestSpawnDoors_doorの行が無いとエラー(t *testing.T) {
 	world.Resources.RawMaster = rawschema.Raws{}
 	plan := newTestSpawnPlan(world)
 	plan.Doors = []mapplanner.DoorSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "door", Orientation: gc.DoorOrientationHorizontal},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "door", Orientation: gc.DoorOrientationHorizontal},
 	}
 
 	err := spawnDoors(world, plan, 0, 0)
@@ -195,7 +195,7 @@ func TestSpawnPortals_warp_nextの行が無いとエラー(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	world.Resources.RawMaster = rawschema.Raws{}
 	plan := newTestSpawnPlan(world)
-	plan.NextPortals = []mapplanner.PortalSpec{{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "warp_next"}}
+	plan.NextPortals = []mapplanner.PortalSpec{{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "warp_next"}}
 
 	err := spawnPortals(world, plan, 0, 0)
 	var notFound raw.KeyNotFoundError
@@ -231,7 +231,7 @@ func TestSpawnNPCs_中立NPCが対話データを持たないとエラー(t *tes
 
 	plan := newTestSpawnPlan(world)
 	plan.NPCs = []mapplanner.NPCSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "no_dialog_neutral"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "no_dialog_neutral"},
 	}
 
 	err = spawnNPCs(world, plan, 0, 0)
@@ -254,7 +254,7 @@ func TestPopulateStorageLoot_未知のルートテーブルはエラー(t *testi
 	plan.Danger = 1
 
 	propRaw := rawschema.Prop{
-		Storage: &rawschema.StorageRaw{LootTableId: new("存在しないテーブル")},
+		Storage: &rawschema.StorageRaw{LootTableId: new(rawschema.ItemTableId("存在しないテーブル"))},
 	}
 	storageEntity := world.ECS.NewEntity()
 
@@ -284,7 +284,7 @@ func TestPopulateStorageLoot_計画の危険度で引く(t *testing.T) {
 	plan.Danger = 99
 
 	propRaw := rawschema.Prop{
-		Storage: &rawschema.StorageRaw{LootTableId: new("test_item_table")},
+		Storage: &rawschema.StorageRaw{LootTableId: new(rawschema.ItemTableId("test_item_table"))},
 	}
 	storageEntity := world.ECS.NewEntity()
 

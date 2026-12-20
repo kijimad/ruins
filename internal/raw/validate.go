@@ -121,14 +121,14 @@ func validateDungeonPortals(raws rawschema.Raws) error {
 func validateCubes(raws rawschema.Raws) error {
 	for _, c := range PtrSlice(raws.Cubes) {
 		parts := []struct {
-			id string
+			id rawschema.ItemId
 			ok func(*rawschema.Deployable) bool
 		}{
 			{c.Controls, func(d *rawschema.Deployable) bool { return d.CubeControls != nil }},
 			{c.Frame, func(d *rawschema.Deployable) bool { return d.Frame != nil }},
 		}
 		for _, p := range parts {
-			item, ok := FindByKey(raws.Items, func(i rawschema.Item) string { return i.Id }, p.id)
+			item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, p.id)
 			if !ok {
 				return fmt.Errorf("cube %q: %w", c.Id, NewKeyNotFoundError(p.id, "Items"))
 			}
@@ -137,7 +137,7 @@ func validateCubes(raws rawschema.Raws) error {
 			}
 		}
 		for _, f := range c.StartingFacilities {
-			item, ok := FindByKey(raws.Items, func(i rawschema.Item) string { return i.Id }, f.Id)
+			item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, f.Id)
 			if !ok {
 				return fmt.Errorf("cube %q starting facility: %w", c.Id, NewKeyNotFoundError(f.Id, "Items"))
 			}
@@ -365,8 +365,8 @@ func validateMapGlyphReferences(raws rawschema.Raws) error {
 		return nil
 	}
 
-	ids := make(map[string]struct{}, len(glyphs))
-	seen := make(map[string]string, len(glyphs))
+	ids := make(map[rawschema.MapGlyphId]struct{}, len(glyphs))
+	seen := make(map[string]rawschema.MapGlyphId, len(glyphs))
 	for _, g := range glyphs {
 		if utf8.RuneCountInString(g.Glyph) != 1 {
 			return fmt.Errorf("map glyph %q has glyph %q: %w", g.Id, g.Glyph, errMapGlyphNotSingleRune)
@@ -382,12 +382,12 @@ func validateMapGlyphReferences(raws rawschema.Raws) error {
 		kind string
 		ids  []string
 	}{
-		{"facility", rowIDs(PtrSlice(raws.Facilities), func(f rawschema.Facility) string { return f.Id })},
-		{"settlement", rowIDs(PtrSlice(raws.Settlements), func(s rawschema.Settlement) string { return s.Id })},
+		{"facility", rowIDs(PtrSlice(raws.Facilities), func(f rawschema.Facility) rawschema.FacilityId { return f.Id })},
+		{"settlement", rowIDs(PtrSlice(raws.Settlements), func(s rawschema.Settlement) rawschema.SettlementId { return s.Id })},
 	}
 	for _, o := range owners {
 		for _, id := range o.ids {
-			if _, ok := ids[id]; !ok {
+			if _, ok := ids[rawschema.MapGlyphId(id)]; !ok {
 				return fmt.Errorf("%s %q: %w", o.kind, id, errMapGlyphMissing)
 			}
 		}
@@ -398,7 +398,7 @@ func validateMapGlyphReferences(raws rawschema.Raws) error {
 // validateConditions は部位の行が Go の部位にあり、不調の部位が全身を含まず、怪我の抽選の対象が空にならないことを検証する
 func validateConditions(raws rawschema.Raws) error {
 	bodyParts := PtrSlice(raws.BodyParts)
-	hitWeights := make(map[string]float64, len(bodyParts))
+	hitWeights := make(map[rawschema.BodyPartId]float64, len(bodyParts))
 	for _, b := range bodyParts {
 		if _, ok := gc.BodyPartByID(b.Id); !ok {
 			return fmt.Errorf("body part %q: %w", b.Id, errBodyPartUnknown)
@@ -425,7 +425,7 @@ func validateConditions(raws rawschema.Raws) error {
 
 // validateConditionParts は不調の起こりうる部位が全身を含まず、命中の重みが正の部位を1つ以上持つことを検証する。
 // parts を省いた不調は全身性なので検証しない
-func validateConditionParts(c *rawschema.Condition, hitWeights map[string]float64) error {
+func validateConditionParts(c *rawschema.Condition, hitWeights map[rawschema.BodyPartId]float64) error {
 	parts := PtrSlice(c.Parts)
 	if len(parts) == 0 {
 		return nil
@@ -458,7 +458,7 @@ func validateCodeRows(raws rawschema.Raws) error {
 		return errPlayerMemberDuplicate
 	}
 
-	bodyPartIDs := make(map[string]struct{})
+	bodyPartIDs := make(map[rawschema.BodyPartId]struct{})
 	for _, b := range PtrSlice(raws.BodyParts) {
 		bodyPartIDs[b.Id] = struct{}{}
 	}
@@ -543,7 +543,7 @@ func validateWeathers(raws rawschema.Raws) error {
 // validateGrounds は区分とダンジョンの下地が土の地面のタイルを指すことを検証する。
 // 道と散布は土の地面の上にしか置かないので、土でない下地では黙って何も置かれなくなる
 func validateGrounds(raws rawschema.Raws) error {
-	earth := map[rawschema.EntityID]bool{}
+	earth := map[rawschema.TileId]bool{}
 	tiles := PtrSlice(raws.Tiles)
 	for i := range tiles {
 		earth[tiles[i].Id] = tiles[i].Earth != nil && *tiles[i].Earth

@@ -97,7 +97,7 @@ func TestSpawnAt_NPC生成エラーを伝播する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.NPCs = []mapplanner.NPCSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないNPC"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "存在しないNPC"},
 	}
 
 	level, err := SpawnAt(world, plan, 0, 0)
@@ -115,7 +115,7 @@ func TestSpawnAt_アイテム生成エラーを伝播する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Items = []mapplanner.ItemSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないアイテム", Count: 1},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "存在しないアイテム", Count: 1},
 	}
 
 	level, err := SpawnAt(world, plan, 0, 0)
@@ -133,7 +133,7 @@ func TestSpawnAt_Props生成エラーを伝播する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Props = []mapplanner.PropsSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しないprops"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "存在しないprops"},
 	}
 
 	level, err := SpawnAt(world, plan, 0, 0)
@@ -149,7 +149,7 @@ func TestSpawnAt_地面の飾り生成エラーを伝播する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	plan := newTestSpawnPlan(world)
 	plan.Decors = []mapplanner.DecorSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "存在しない飾り"},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "存在しない飾り"},
 	}
 
 	level, err := SpawnAt(world, plan, 0, 0)
@@ -166,7 +166,7 @@ func TestSpawnAt_扉生成エラーを伝播する(t *testing.T) {
 	world.Resources.RawMaster = rawschema.Raws{}
 	plan := newTestSpawnPlan(world)
 	plan.Doors = []mapplanner.DoorSpec{
-		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "door", Orientation: gc.DoorOrientationHorizontal},
+		{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "door", Orientation: gc.DoorOrientationHorizontal},
 	}
 
 	level, err := SpawnAt(world, plan, 0, 0)
@@ -182,7 +182,7 @@ func TestSpawnAt_ポータル生成エラーを伝播する(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	world.Resources.RawMaster = rawschema.Raws{}
 	plan := newTestSpawnPlan(world)
-	plan.NextPortals = []mapplanner.PortalSpec{{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "warp_next"}}
+	plan.NextPortals = []mapplanner.PortalSpec{{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "warp_next"}}
 
 	level, err := SpawnAt(world, plan, 0, 0)
 	var notFound raw.KeyNotFoundError
@@ -199,15 +199,15 @@ func TestSpawn_同じ種なら見つかる物の残量も同じになる(t *test
 		pt.NextPortal = "warp_next"
 		plan, err := mapplanner.Plan(world, 20, 20, seed, pt)
 		require.NoError(t, err)
-		plan.Items = append(plan.Items, mapplanner.ItemSpec{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, Name: "battery", Count: 8})
+		plan.Items = append(plan.Items, mapplanner.ItemSpec{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}, ID: "battery", Count: 8})
 
 		_, err = Spawn(world, plan)
 		require.NoError(t, err)
 
 		var got []int
-		q := ecs.NewFilter2[gc.EnergyStore, gc.RawID](world.ECS).Query()
+		q := ecs.NewFilter2[gc.EnergyStore, gc.ItemSource](world.ECS).Query()
 		for q.Next() {
-			if world.Components.RawID.Get(q.Entity()).ID == "battery" {
+			if world.Components.ItemSource.Get(q.Entity()).ID == "battery" {
 				got = append(got, int(world.Components.EnergyStore.Get(q.Entity()).Amount))
 			}
 		}
