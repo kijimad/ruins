@@ -1607,7 +1607,7 @@ type Item struct {
 
 	Book *Book `json:"book,omitempty"`
 
-	// Charge 耐久。武器・道具の行は必ず持つ。持たないと尽きずに使い続けられる
+	// Charge 耐久。武器の行は必ず持つ。持たないと尽きずに使い続けられる
 	Charge *Charge `json:"charge,omitempty"`
 
 	Consumable *Consumable `json:"consumable,omitempty"`
