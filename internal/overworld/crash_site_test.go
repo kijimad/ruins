@@ -26,10 +26,10 @@ func TestChunkTypeAt_開始チャンクは墜落現場で区域が重ならな�
 	spawnRow := gc.SeamlessBand{Rows: rows}.SpawnChunkY()
 	start := spawnChunkOf(cols, spawnRow)
 	for seed := range uint64(100) {
-		assert.Equal(t, chunkCrashSite, chunkTypeAt(raws, seed, start, cols, spawnRow), "seed=%d", seed)
+		assert.Equal(t, chunkCrashSite, chunkTypeAt(raws, seed, start, cols, spawnRow, DefaultGenParams().WideArea), "seed=%d", seed)
 		for y := spawnRow - 20; y <= spawnRow+20; y++ {
 			for x := range cols {
-				r, ok := districtAt(raws, seed, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, spawnRow)
+				r, ok := districtAt(raws, seed, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, spawnRow, DefaultGenParams().WideArea)
 				if ok {
 					assert.False(t, r.contains(start), "seed=%d 区域 %v は開始チャンクを含まない", seed, r.anchor)
 				}

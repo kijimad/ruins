@@ -69,14 +69,14 @@ func TestPopulateStorageLoot_収納家具に戦利品が入る(t *testing.T) {
 	for i := range 10 {
 		closet, err := lifecycle.SpawnProp(world, "closet", consts.Tile(i), 0)
 		require.NoError(t, err)
-		require.NoError(t, populateStorageLoot(world, closet, "closet", "house_closet", "house", rng))
+		require.NoError(t, populateStorageLoot(world, closet, "closet", "house_closet", "house", 1, rng))
 	}
 	assert.Positive(t, countStoredItems(world), "収納家具の押入れに戦利品が入る")
 
 	before := countStoredItems(world)
 	candle, err := lifecycle.SpawnProp(world, "candle", 1, 1)
 	require.NoError(t, err)
-	require.NoError(t, populateStorageLoot(world, candle, "candle", "", "house", rng))
+	require.NoError(t, populateStorageLoot(world, candle, "candle", "", "house", 1, rng))
 	assert.Equal(t, before, countStoredItems(world), "収納でない蝋燭は戦利品を入れない")
 }
 
@@ -85,7 +85,7 @@ func TestPopulateStorageLoot_未登録の施設はエラー(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	closet, err := lifecycle.SpawnProp(world, "closet", 0, 0)
 	require.NoError(t, err)
-	require.Error(t, populateStorageLoot(world, closet, "closet", "house_closet", "no_such", rand.New(rand.NewPCG(1, 0x4))))
+	require.Error(t, populateStorageLoot(world, closet, "closet", "house_closet", "no_such", 1, rand.New(rand.NewPCG(1, 0x4))))
 }
 
 func TestPopulateStorageLoot_表の無い収納家具はエラー(t *testing.T) {
@@ -93,7 +93,7 @@ func TestPopulateStorageLoot_表の無い収納家具はエラー(t *testing.T) 
 	world := testutil.InitTestWorld(t)
 	closet, err := lifecycle.SpawnProp(world, "closet", 0, 0)
 	require.NoError(t, err)
-	require.Error(t, populateStorageLoot(world, closet, "closet", "", "house", rand.New(rand.NewPCG(1, 0x4))))
+	require.Error(t, populateStorageLoot(world, closet, "closet", "", "house", 1, rand.New(rand.NewPCG(1, 0x4))))
 }
 
 func TestPopulateStorageLoot_施設の荒らされ率で空の棚を開けない置物にする(t *testing.T) {
@@ -119,7 +119,7 @@ func TestPopulateStorageLoot_施設の荒らされ率で空の棚を開けない
 			for i := range n {
 				ent, err := lifecycle.SpawnProp(world, "goods_shelf", consts.Tile(i), 0)
 				require.NoError(t, err)
-				require.NoError(t, populateStorageLoot(world, ent, "goods_shelf", "store_goods", rawschema.FacilityId(tt.fac), rng))
+				require.NoError(t, populateStorageLoot(world, ent, "goods_shelf", "store_goods", rawschema.FacilityId(tt.fac), 1, rng))
 				if len(query.GetStorageItems(world, ent)) == 0 {
 					empty++
 				}
@@ -164,4 +164,17 @@ func TestSpawnInteriorBeing(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		require.Error(t, spawnFacilityBeing(world, "no_such", raw.MinDanger, plane.Coord[consts.Tile]{X: 3, Y: 4}, rand.New(rand.NewPCG(1, 0x5))))
 	})
+}
+
+func TestPopulateStorageLoot_倍率0なら収納に何も入れず開けない置物にする(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	rng := rand.New(rand.NewPCG(1, 0x4))
+	for i := range 10 {
+		closet, err := lifecycle.SpawnProp(world, "closet", consts.Tile(i), 0)
+		require.NoError(t, err)
+		require.NoError(t, populateStorageLoot(world, closet, "closet", "house_closet", "house", 0, rng))
+		assert.Equal(t, []gc.InteractionKind{gc.InteractionMelee}, world.Components.Interactable.Get(closet).Interactions)
+	}
+	assert.Equal(t, 0, countStoredItems(world))
 }

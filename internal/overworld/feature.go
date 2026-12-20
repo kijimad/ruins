@@ -1,6 +1,9 @@
 package overworld
 
 import (
+	"math"
+
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/engine/random"
@@ -58,7 +61,7 @@ type chunkGeom struct {
 // feature は1種類の地物。c がその地物に該当するかを runSeed・座標・cols の純関数で判定し、
 // 該当すれば中身を配置する。種類の追加は実装を1つ足すことに還元し、分岐は増やさない。
 type feature interface {
-	place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error
+	place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, p gc.GenParams) error
 }
 
 // features は登録済みの地物一覧。種類を増やすときはここへ実装を足す。施設の絵は下地を残す地形のマスに
@@ -95,26 +98,31 @@ func pointFeatureOf(raws rawschema.Raws, kind rawschema.PointFeatureKind) rawsch
 }
 
 // placementOf は地物の種類 kind の配置ルールを、raw の行の間隔とソルトから作る
-func placementOf(raws rawschema.Raws, kind rawschema.PointFeatureKind) Placement {
-	return placementFrom(pointFeatureOf(raws, kind))
+func placementOf(raws rawschema.Raws, kind rawschema.PointFeatureKind, wa gc.WideAreaParams) Placement {
+	return placementFrom(pointFeatureOf(raws, kind), wa)
 }
 
-// placementFrom は地物の行 f の配置ルールを作る
-func placementFrom(f rawschema.PointFeature) Placement {
-	return Placement{Spacing: consts.Chunk(f.Spacing), Separation: consts.Chunk(f.Separation), Salt: uint64(f.Salt)}
+// placementFrom は地物の行 f の配置ルールを作る。枠の高さには地上の生成の調整値の倍率を掛ける
+func placementFrom(f rawschema.PointFeature, wa gc.WideAreaParams) Placement {
+	return Placement{Spacing: scaledSpacing(f.Spacing, wa.SpacingMultiplier, f.Separation+1), Separation: consts.Chunk(f.Separation), Salt: uint64(f.Salt)}
 }
 
 // PlaceFeatures は登録済みの地物を評価し、該当チャンクへ中身を配置する。
 // 判定はすべて runSeed・座標・cols・開始の行の純関数で、開始チャンクの特例は分類の中にだけ置く。
-func PlaceFeatures(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, offsetX, offsetY, chunkW, chunkH consts.Tile) error {
+func PlaceFeatures(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, offsetX, offsetY, chunkW, chunkH consts.Tile, p gc.GenParams) error {
 	g := chunkGeom{
 		offsetX: offsetX, offsetY: offsetY, chunkW: chunkW, chunkH: chunkH,
 		tiles: &tileIndex{world: world, loX: offsetX, hiX: offsetX + chunkW},
 	}
 	for _, f := range features() {
-		if err := f.place(world, runSeed, c, cols, g); err != nil {
+		if err := f.place(world, runSeed, c, cols, g, p); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// scaledSpacing は枠の高さ spacing に倍率 m を掛けて丸める。枠の中身が収まる最小の高さ least より低くはしない
+func scaledSpacing(spacing int, m float64, least int) consts.Chunk {
+	return consts.Chunk(max(int(math.Round(float64(spacing)*m)), least))
 }

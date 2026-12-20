@@ -42,7 +42,7 @@ func TestGenerateRows_帯ローカルの上端と下端が北端と南端の絶�
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	require.NoError(t, generateRows(world, 7, 3, 5))
+	require.NoError(t, generateRows(world, 7, 3, 5, DefaultGenParams()))
 	sb := query.GetSeamlessBand(world)
 	require.NotNil(t, sb)
 	assert.Equal(t, sb.SpawnChunkY()-3, sb.AbsChunkRow(0))
@@ -66,7 +66,7 @@ func TestGenerateBandAt_開始の行から北へ深さだけ進んだ行を真�
 	// 深さが帯の半分より深いと、南端も開始の行より北になる
 	const depth consts.Chunk = 40
 	world := testutil.InitTestWorld(t)
-	require.NoError(t, GenerateBandAt(world, 7, depth))
+	require.NoError(t, GenerateBandAt(world, 7, depth, DefaultGenParams()))
 	sb := query.GetSeamlessBand(world)
 	require.NotNil(t, sb)
 	assert.Equal(t, depth, sb.NorthIndex, "ゲームで北へ depth 行進んだときと同じ帯の位置")
@@ -78,4 +78,14 @@ func TestGenerateBandAt_開始の行から北へ深さだけ進んだ行を真�
 		ys[g.Y] = true
 	}
 	assert.Len(t, ys, int(sb.Rows.Tiles(sb.ChunkH)), "帯と同じ行数のチャンクを作る")
+}
+
+func TestGenerateBandAt_使えない調整値なら生成せずにエラーを返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	p := DefaultGenParams()
+	p.WideArea.BigPhaseMod = 0
+
+	require.ErrorIs(t, GenerateBandAt(world, 7, 0, p), errInvalidGenParams)
+	assert.Nil(t, query.GetSeamlessBand(world))
 }

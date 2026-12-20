@@ -38,7 +38,7 @@ func TestDriver_JumpToDistrict_北で一番近い区域の南の門の前へ行�
 		row := sb.AbsChunkRow(pg.Y)
 		col := consts.Chunk(pg.X / testChunkW)
 		assert.Less(t, row, before, "北へ進む")
-		r, ok := districtAt(raws, sb.RunSeed, plane.Coord[consts.Chunk]{X: col, Y: row - 1}, cols, sb.SpawnChunkY())
+		r, ok := districtAt(raws, sb.RunSeed, plane.Coord[consts.Chunk]{X: col, Y: row - 1}, cols, sb.SpawnChunkY(), DefaultGenParams().WideArea)
 		require.True(t, ok, "プレイヤーのすぐ北が区域")
 		assert.Equal(t, plane.Coord[consts.Chunk]{X: r.anchor.X + r.w/2, Y: r.anchor.Y + r.h}, plane.Coord[consts.Chunk]{X: col, Y: row}, "区域の南の端の真ん中の列のすぐ外")
 		assert.Equal(t, rows/2, consts.Chunk(pg.Y/testChunkH), "帯の中央の行に留まる")
@@ -94,7 +94,7 @@ func TestNearestDistrictNorth_先の種類に重なって出ない区域しか�
 		{Id: "wall", Spacing: 3, Separation: 0, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers, Sizes: []rawschema.DistrictSize{{W: 2, H: 3, Weight: 1}}},
 		{Id: "town", Spacing: 3, Separation: 0, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers, Sizes: []rawschema.DistrictSize{{W: 1, H: 1, Weight: 1}}},
 	}}
-	q := newSiteFinder(raws, 1, 2, farSpawnRow)
+	q := newSiteFinder(raws, 1, 2, farSpawnRow, DefaultGenParams().WideArea)
 	_, ok := nearestDistrictNorth(q, 1, 0)
 	assert.False(t, ok)
 	_, ok = nearestDistrictNorth(q, 0, 0)
@@ -116,7 +116,7 @@ func TestNearestDistrictNorth_リージョンが出さない浅い区域を飛�
 		},
 	}
 	for seed := range uint64(10) {
-		r, ok := nearestDistrictNorth(newSiteFinder(raws, seed, 7, 0), 0, 0)
+		r, ok := nearestDistrictNorth(newSiteFinder(raws, seed, 7, 0, DefaultGenParams().WideArea), 0, 0)
 		require.True(t, ok, "seed=%d", seed)
 		assert.GreaterOrEqual(t, query.DangerLevelForDepth(consts.NorthDepth(0, r.anchor.Y)), consts.Danger(4), "seed=%d", seed)
 	}
@@ -128,7 +128,7 @@ func TestNearestDistrictNorth_探索は危険度の上限の深さまで届く(t
 	// 危険度の上限は raw のスキーマの #DangerLevel が決める。出る範囲の下限を持つ区域も、浅い所から探して見つかる
 	const maxDanger consts.Danger = 100
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	for _, d := range districtsFrom(raws) {
+	for _, d := range districtsFrom(raws, DefaultGenParams().WideArea) {
 		// 起点の行から探すとき、一番北の枠で区域が一番南に置かれた深さが、探して届く一番浅い深さになる
 		minH := slices.MinFunc(d.row.Sizes, func(a, b rawschema.DistrictSize) int { return cmp.Compare(a.H, b.H) }).H
 		spacing := consts.Chunk(d.row.Spacing)

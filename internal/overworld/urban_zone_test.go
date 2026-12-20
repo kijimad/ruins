@@ -123,7 +123,7 @@ func TestLotsOf_施設の深さは起点の行から測った区域の北の端�
 	r := districtSite{kind: town, anchor: plane.Coord[consts.Chunk]{X: 0, Y: -2}, w: 2, h: 2, seed: 1}
 	facilities := func(spawnRow consts.Chunk) []string {
 		got := map[string]bool{}
-		for _, l := range lotsOf(raws, cat, r, spawnRow) {
+		for _, l := range lotsOf(raws, cat, r, spawnRow, DefaultGenParams().WideArea) {
 			got[string(l.facility)] = true
 		}
 		return slices.Sorted(maps.Keys(got))
@@ -179,8 +179,8 @@ func TestUrbanZoning_隣接同種率が独立期待を上回る(t *testing.T) {
 		for y := range rows {
 			for x := range consts.Chunk(60) {
 				c := plane.Coord[consts.Chunk]{X: x, Y: y}
-				if r, ok := districtAt(raws, s, c, rows, farSpawnRow); ok {
-					k := urbanFacilityAt(raws, cat, r, c, 0)
+				if r, ok := districtAt(raws, s, c, rows, farSpawnRow, DefaultGenParams().WideArea); ok {
+					k := urbanFacilityAt(raws, cat, r, c, 0, DefaultGenParams().WideArea)
 					grid[c] = string(k)
 					kindCount[string(k)]++
 					total++
@@ -240,7 +240,7 @@ func TestDistrictSite_zoneAt_区域が割り振る地区はrawの地区の一覧
 	t.Parallel()
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	for _, d := range districtsFrom(raws) {
+	for _, d := range districtsFrom(raws, DefaultGenParams().WideArea) {
 		got := map[rawschema.ZoneId]bool{}
 		for _, size := range d.row.Sizes {
 			for seed := range uint64(4) {

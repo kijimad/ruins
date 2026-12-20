@@ -48,9 +48,9 @@ func spawnFacilityBeing(world w.World, fac rawschema.FacilityId, danger consts.D
 	return err
 }
 
-// populateStorageLoot は収納家具に、パレットが書いた戦利品表 tableID から件数ぶん引いて入れる。施設 fac の
+// populateStorageLoot は収納家具に、パレットが書いた戦利品表 tableID から件数に倍率 multiplier を掛けた回数だけ引いて入れる。施設 fac の
 // 荒らされ率に当たるか何も引けなければ、開けない置物にする。収納家具なのに表が無ければ error を返す。
-func populateStorageLoot(world w.World, entity ecs.Entity, propID rawschema.PropId, tableID rawschema.ItemTableId, fac rawschema.FacilityId, rng *rand.Rand) error {
+func populateStorageLoot(world w.World, entity ecs.Entity, propID rawschema.PropId, tableID rawschema.ItemTableId, fac rawschema.FacilityId, multiplier float64, rng *rand.Rand) error {
 	propRaw, err := raw.GetProp(world.Resources.RawMaster, propID)
 	if err != nil {
 		return err
@@ -76,5 +76,5 @@ func populateStorageLoot(world w.World, entity ecs.Entity, propID rawschema.Prop
 			danger = d
 		}
 	}
-	return lifecycle.FillStorage(world, entity, propRaw, tableID, danger, rng)
+	return lifecycle.FillStorage(world, entity, propRaw, tableID, danger, multiplier, rng)
 }

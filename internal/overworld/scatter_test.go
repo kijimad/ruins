@@ -7,6 +7,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -48,7 +49,7 @@ func firstWastelandChunk(t *testing.T) plane.Coord[consts.Chunk] {
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	for cx := range consts.Chunk(200) {
 		c := plane.Coord[consts.Chunk]{X: cx, Y: 0}
-		if chunkTypeAt(raws, scatterTestSeed, c, scatterTestRows, 0) == chunkWasteland {
+		if chunkTypeAt(raws, scatterTestSeed, c, scatterTestRows, 0, DefaultGenParams().WideArea) == chunkWasteland {
 			return c
 		}
 	}
@@ -64,7 +65,7 @@ func firstNonWastelandChunk(t *testing.T) plane.Coord[consts.Chunk] {
 	for cy := range consts.Chunk(200) {
 		for cx := range scatterTestRows {
 			c := plane.Coord[consts.Chunk]{X: cx, Y: -cy}
-			if k := chunkTypeAt(raws, scatterTestSeed, c, scatterTestRows, 0); k == chunkSettlement || k == chunkLandmark {
+			if k := chunkTypeAt(raws, scatterTestSeed, c, scatterTestRows, 0, DefaultGenParams().WideArea); k == chunkSettlement || k == chunkLandmark {
 				return c
 			}
 		}
@@ -128,7 +129,7 @@ func TestScatterFeature_同じseedは同じ配置(t *testing.T) {
 	run := func() []propAt {
 		world := testutil.InitTestWorld(t)
 		g := newDirtChunk(t, world)
-		require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g))
+		require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
 		return collectProps(world)
 	}
 
@@ -146,7 +147,7 @@ func TestScatterFeature_土系の空きにだけ置く(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	c := firstWastelandChunk(t)
 	g := newDirtChunk(t, world)
-	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g))
+	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
 
 	tiles := g.tiles.get()
 	seen := make(map[gc.GridElement]bool)
@@ -165,7 +166,7 @@ func TestScatterFeature_草と土の飾りを種類を混ぜて撒く(t *testing
 	world := testutil.InitTestWorld(t)
 	c := firstWastelandChunk(t)
 	g := newDirtChunk(t, world)
-	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g))
+	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
 
 	cat, err := scatterCatalogFrom(world.Resources.RawMaster, rawschema.ScatterZoneId(zoneWild))
 	require.NoError(t, err)
@@ -189,7 +190,7 @@ func TestScatterFeature_wasteland以外は置かない(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	c := firstNonWastelandChunk(t)
 	g := newDirtChunk(t, world)
-	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g))
+	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
 
 	assert.Empty(t, collectProps(world), "wasteland 以外では散布しない")
 }
@@ -201,7 +202,7 @@ func TestScatterFeature_外周は空けて横断できる(t *testing.T) {
 	world := testutil.InitTestWorld(t)
 	c := firstWastelandChunk(t)
 	g := newDirtChunk(t, world)
-	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g))
+	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g, DefaultGenParams()))
 
 	// 壁として扱うのは Passable を持たない地形と置物だけ。草地・plant・moving_stone は歩行可能
 	blocked := collectBlockingTiles(world)
@@ -297,14 +298,14 @@ func TestPickScatterEntry_bigAllowed偽はBigを外す(t *testing.T) {
 func TestOnBigPhase_位相0のタイルだけ真(t *testing.T) {
 	t.Parallel()
 	// (x + 2y) mod 3 == 0 のタイルだけ真
-	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 0, Y: 0}))
-	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 3, Y: 0}))
-	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 1, Y: 1}), "1+2=3 は位相0")
-	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: 1, Y: 0}))
-	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: 2, Y: 0}))
+	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 0, Y: 0}, 3))
+	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 3, Y: 0}, 3))
+	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 1, Y: 1}, 3), "1+2=3 は位相0")
+	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: 1, Y: 0}, 3))
+	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: 2, Y: 0}, 3))
 	// 負の座標でも周期が連続する
-	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: -3, Y: 0}))
-	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: -1, Y: 0}))
+	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: -3, Y: 0}, 3))
+	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: -1, Y: 0}, 3))
 }
 
 // TestOutdoorZoneAt_道と集落の近傍は道沿い は、道と集落のチャンクが道沿いゾーンになり、奥地の
@@ -312,14 +313,14 @@ func TestOnBigPhase_位相0のタイルだけ真(t *testing.T) {
 func TestOutdoorZoneAt_道と集落の近傍は道沿い(t *testing.T) {
 	t.Parallel()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	plan := planAt(raws, scatterTestSeed, 0, scatterTestRows, 0)
+	plan := planAt(raws, scatterTestSeed, 0, scatterTestRows, 0, DefaultGenParams().WideArea)
 	require.NotEmpty(t, plan.roads, "前提: 区画に道がある")
 	require.NotEmpty(t, plan.settlements, "前提: 区画に集落がある")
 	for c := range plan.roads {
-		assert.Equal(t, zoneRoadside, outdoorZoneAt(raws, scatterTestSeed, c, scatterTestRows, 0), "道のチャンクは道沿い %v", c)
+		assert.Equal(t, zoneRoadside, outdoorZoneAt(raws, scatterTestSeed, c, scatterTestRows, 0, DefaultGenParams().WideArea), "道のチャンクは道沿い %v", c)
 	}
 	for c := range plan.settlements {
-		assert.Equal(t, zoneRoadside, outdoorZoneAt(raws, scatterTestSeed, c, scatterTestRows, 0), "集落のチャンクは道沿い %v", c)
+		assert.Equal(t, zoneRoadside, outdoorZoneAt(raws, scatterTestSeed, c, scatterTestRows, 0, DefaultGenParams().WideArea), "集落のチャンクは道沿い %v", c)
 	}
 
 	// 奥地ゾーンのチャンクが少なくとも1つ存在し、関数がゾーンを識別できる。3列の帯はどこも道に近いので、9列で探す
@@ -327,7 +328,7 @@ func TestOutdoorZoneAt_道と集落の近傍は道沿い(t *testing.T) {
 	foundWild := false
 	for cy := range consts.Chunk(100) {
 		for cx := range wideCols {
-			if outdoorZoneAt(raws, scatterTestSeed, plane.Coord[consts.Chunk]{X: cx, Y: cy}, wideCols, 0) == zoneWild {
+			if outdoorZoneAt(raws, scatterTestSeed, plane.Coord[consts.Chunk]{X: cx, Y: cy}, wideCols, 0, DefaultGenParams().WideArea) == zoneWild {
 				foundWild = true
 			}
 		}
@@ -395,15 +396,15 @@ func TestOutdoorZoneAt_リージョンが出さない区域の当選の隣は道
 		Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}},
 	}
 	const cols consts.Chunk = 9
-	r := districtsFrom(rawschema.Raws{Districts: &[]rawschema.District{town}})[0].slotIn(scatterTestSeed, 2, cols)
+	r := districtsFrom(rawschema.Raws{Districts: &[]rawschema.District{town}}, DefaultGenParams().WideArea)[0].slotIn(scatterTestSeed, 2, cols)
 	c := plane.Coord[consts.Chunk]{X: r.anchor.X + r.w, Y: r.anchor.Y}
 	if c.X >= cols {
 		c.X = r.anchor.X - 1
 	}
 
-	assert.Equal(t, zoneRoadside, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}}, scatterTestSeed, c, cols, farSpawnRow))
+	assert.Equal(t, zoneRoadside, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}}, scatterTestSeed, c, cols, farSpawnRow, DefaultGenParams().WideArea))
 	regions := []rawschema.Region{{Id: "south", MinDanger: 1, Weight: 1, Districts: []rawschema.DistrictId{"farm"}}}
-	assert.Equal(t, zoneWild, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}, Regions: &regions}, scatterTestSeed, c, cols, farSpawnRow))
+	assert.Equal(t, zoneWild, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}, Regions: &regions}, scatterTestSeed, c, cols, farSpawnRow, DefaultGenParams().WideArea))
 }
 
 func TestPlaceScatterEntry_置いた置物と衛星をチャンクの置物の索引へ足す(t *testing.T) {
@@ -426,4 +427,82 @@ func TestPlaceScatterEntry_置いた置物と衛星をチャンクの置物の�
 		got[x] = ix.hasProp(at(x))
 	}
 	assert.Equal(t, map[consts.Tile]bool{0: false, 1: true, 2: true, 3: false}, got)
+}
+
+func TestOutdoorLootTileCount_基準の数に倍率を掛け端数をハッシュの引きで切り上げる(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name       string
+		multiplier float64
+		roll       random.HashRoll
+		want       int
+	}{
+		{"倍率1は基準の数のまま", 1, 0, 2},
+		{"倍率0.75の端数0.5は小さい引きで切り上げる", 0.75, random.HashRoll(1 << 62), 2},
+		{"倍率0.75の端数0.5は大きい引きで切り捨てる", 0.75, random.HashRoll(3 << 62), 1},
+		{"倍率2は倍", 2, 0, 4},
+		{"倍率0は置かない", 0, 0, 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, outdoorLootTileCount(30, 30, 0.002, tt.multiplier, tt.roll))
+		})
+	}
+}
+
+func TestOutdoorLootTileCount_多くのチャンクで平均すると基準の数の倍率倍になる(t *testing.T) {
+	t.Parallel()
+	const n = 10000
+	sum := 0
+	for i := range uint64(n) {
+		sum += outdoorLootTileCount(30, 30, 0.002, 0.3, random.HashRoll(random.Mix64(i)))
+	}
+	assert.InDelta(t, 2*0.3, float64(sum)/n, 0.02)
+}
+
+func TestOutdoorZoneAt_区域から道沿いの半径までを道沿いにする(t *testing.T) {
+	t.Parallel()
+	town := rawschema.District{
+		Id: "town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers,
+		Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}},
+	}
+	raws := rawschema.Raws{Districts: &[]rawschema.District{town}}
+	const cols consts.Chunk = 9
+	r := districtsFrom(raws, DefaultGenParams().WideArea)[0].slotIn(scatterTestSeed, 2, cols)
+	c := plane.Coord[consts.Chunk]{X: r.anchor.X + r.w, Y: r.anchor.Y}
+	if c.X >= cols {
+		c.X = r.anchor.X - 1
+	}
+	tests := []struct {
+		name   string
+		radius consts.Chunk
+		want   outdoorZone
+	}{
+		{"半径0は区域の隣を奥地にする", 0, zoneWild},
+		{"半径1は区域の隣を道沿いにする", 1, zoneRoadside},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			wa := DefaultGenParams().WideArea
+			wa.RoadsideRange = tt.radius
+			assert.Equal(t, tt.want, outdoorZoneAt(raws, scatterTestSeed, c, cols, farSpawnRow, wa))
+		})
+	}
+}
+
+func TestOnBigPhase_法を変えると大物を乗せる位相の間隔が変わる(t *testing.T) {
+	t.Parallel()
+	var got2, got3 []consts.Tile
+	for x := range consts.Tile(7) {
+		if onBigPhase(plane.Coord[consts.Tile]{X: x}, 2) {
+			got2 = append(got2, x)
+		}
+		if onBigPhase(plane.Coord[consts.Tile]{X: x}, 3) {
+			got3 = append(got3, x)
+		}
+	}
+	assert.Equal(t, []consts.Tile{0, 2, 4, 6}, got2)
+	assert.Equal(t, []consts.Tile{0, 3, 6}, got3)
 }

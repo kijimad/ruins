@@ -52,7 +52,7 @@ func TestRoadFeature_狭い道は広い道の車道を残し歩道を抜けて�
 	for s := uint64(0); s < 50 && !found; s++ {
 		for y := consts.Chunk(-40); y <= 0 && !found; y++ {
 			for x := range cols {
-				ports, ok := roadAt(raws, s, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, 0)
+				ports, ok := roadAt(raws, s, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, 0, DefaultGenParams().WideArea)
 				if !ok {
 					continue
 				}
@@ -71,9 +71,9 @@ func TestRoadFeature_狭い道は広い道の車道を残し歩道を抜けて�
 
 	world := testutil.InitTestWorld(t)
 	g := newDirtChunk(t, world)
-	require.NoError(t, roadFeature{}.place(world, seed, c, cols, g))
+	require.NoError(t, roadFeature{}.place(world, seed, c, cols, g, DefaultGenParams()))
 
-	classed, ok, err := roadSegsAt(raws, seed, c, cols, 0, g.chunkW, g.chunkH)
+	classed, ok, err := roadSegsAt(raws, seed, c, cols, 0, g.chunkW, g.chunkH, DefaultGenParams().WideArea)
 	require.NoError(t, err)
 	require.True(t, ok)
 	require.Len(t, classed, 2)

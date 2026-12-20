@@ -1,6 +1,7 @@
 package overworld
 
 import (
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
@@ -25,8 +26,8 @@ type Area struct {
 
 // AreaAt はチャンク c のエリアを返す。区域の Key は種類と原点から作り、同じ種類の別の区域と区別する。
 // 墜落現場・集落・目印は1チャンクの小さな場所なので、荒れ地と同じく Key を持たない
-func AreaAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) Area {
-	kind, r := classifyChunk(raws, runSeed, c, cols, spawnRow)
+func AreaAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, wa gc.WideAreaParams) Area {
+	kind, r := classifyChunk(raws, runSeed, c, cols, spawnRow, wa)
 	switch kind {
 	case chunkCrashSite:
 		return Area{Name: glyphName(raws, rawschema.MapGlyphId(crashSiteAt(raws, runSeed, c).Id))}
@@ -34,15 +35,15 @@ func AreaAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], co
 		return Area{
 			Key:      AreaKey{District: r.kind.Id, Anchor: r.anchor},
 			Name:     i18n.Msgid(r.kind.Name),
-			Building: glyphName(raws, rawschema.MapGlyphId(urbanFacilityAt(raws, zoneCatalogFrom(raws), r, c, spawnRow))),
+			Building: glyphName(raws, rawschema.MapGlyphId(urbanFacilityAt(raws, zoneCatalogFrom(raws), r, c, spawnRow, wa))),
 		}
 	case chunkSettlement:
-		return Area{Name: glyphName(raws, rawschema.MapGlyphId(settlementAt(raws, runSeed, c).Id))}
+		return Area{Name: glyphName(raws, rawschema.MapGlyphId(settlementAt(raws, runSeed, c, wa).Id))}
 	case chunkLandmark:
-		kind, _ := landmarkKindAt(raws, runSeed, c, spawnRow)
+		kind, _ := landmarkKindAt(raws, runSeed, c, spawnRow, wa)
 		return Area{Name: glyphName(raws, rawschema.MapGlyphId(kind))}
 	case chunkWasteland:
-		return Area{Name: chunkGlyphName(raws, terrainGlyphChunk(raws, runSeed, c, cols, spawnRow))}
+		return Area{Name: chunkGlyphName(raws, terrainGlyphChunk(raws, runSeed, c, cols, spawnRow, wa))}
 	case chunkRoad:
 		return Area{Name: chunkGlyphName(raws, rawschema.GlyphChunkWasteland)}
 	}
@@ -60,7 +61,7 @@ func PlayerArea(world w.World) (Area, bool) {
 		return Area{}, false
 	}
 	c := plane.Coord[consts.Chunk]{X: consts.Chunk(int(tile.X) / int(sb.ChunkW)), Y: sb.AbsChunkRow(tile.Y)}
-	return AreaAt(world.Resources.RawMaster, sb.RunSeed, c, sb.Cols, sb.SpawnChunkY()), true
+	return AreaAt(world.Resources.RawMaster, sb.RunSeed, c, sb.Cols, sb.SpawnChunkY(), sb.GenParams.WideArea), true
 }
 
 // glyphName は id の地図記号の表示名を返す。記号が無ければ空

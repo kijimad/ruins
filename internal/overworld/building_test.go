@@ -168,13 +168,13 @@ func TestLotsOf_区域を同じ地区の中の区画で隙間なく埋める(t *
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	cat := zoneCatalogFrom(raws)
-	ds := districtsFrom(raws)
+	ds := districtsFrom(raws, DefaultGenParams().WideArea)
 	big := 0
 	for _, d := range ds {
 		for seed := range uint64(40) {
 			r := d.slotIn(seed, 0, 7)
 			covered := map[plane.Coord[consts.Chunk]]int{}
-			for _, b := range lotsOf(raws, cat, r, 0) {
+			for _, b := range lotsOf(raws, cat, r, 0, DefaultGenParams().WideArea) {
 				if b.w*b.h > 1 {
 					big++
 				}
@@ -295,7 +295,7 @@ func TestGolden_Building(t *testing.T) {
 				}
 			}
 			g := chunkGeom{chunkW: w, chunkH: h, tiles: &tileIndex{world: world, loX: 0, hiX: w}}
-			_, _, err := spawnFacility(world, g, cells, 0, 0, tt.lot.facility, 1, tt.lot.seed)
+			_, _, err := spawnFacility(world, g, cells, 0, 0, tt.lot.facility, 1, tt.lot.seed, DefaultGenParams().Facility)
 			require.NoError(t, err)
 			img, err := RenderRegion(world, image.Rect(0, 0, int(w), int(h)), RegionSpritePx)
 			require.NoError(t, err)
@@ -311,14 +311,14 @@ func TestLotsOf_主の施設は区域に1つだけ地区の真ん中へ一番大
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	cat := zoneCatalogFrom(raws)
-	for _, d := range districtsFrom(raws) {
+	for _, d := range districtsFrom(raws, DefaultGenParams().WideArea) {
 		if d.row.Landmark == nil {
 			continue
 		}
 		for seed := range uint64(40) {
 			r := d.slotIn(seed, 0, 7)
 			var got []buildingLot
-			for _, b := range lotsOf(raws, cat, r, 0) {
+			for _, b := range lotsOf(raws, cat, r, 0, DefaultGenParams().WideArea) {
 				if b.facility == *d.row.Landmark {
 					got = append(got, b)
 				}

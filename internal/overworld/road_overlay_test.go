@@ -19,12 +19,12 @@ func TestBuildRoadOverlay_計画の道のチャンクに出入り口の方角を
 
 	want := map[plane.Coord[consts.Chunk]]RoadDir{}
 	for y := area.OriginY; y < area.OriginY+area.Rows; y++ {
-		for c, ports := range planAt(raws, runSeed, y, cols, 0).roads {
+		for c, ports := range planAt(raws, runSeed, y, cols, 0, DefaultGenParams().WideArea).roads {
 			if c.Y == y {
 				want[c] = portDirs(ports)
 			}
 		}
 	}
 	require.NotEmpty(t, want, "前提: 表示範囲に道がある")
-	assert.Equal(t, want, buildRoadOverlay(raws, runSeed, area, cols, 0))
+	assert.Equal(t, want, buildRoadOverlay(raws, runSeed, area, cols, 0, DefaultGenParams().WideArea))
 }

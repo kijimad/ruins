@@ -19,9 +19,9 @@ import (
 // チャンク座標ごとに (runSeed, 座標) から決定的に、地形→地物の層の順で生成し、
 // 帯ローカルの (offsetX, offsetY) へ配置する。南北は北へ無限にストリーミングし、東西は帯の列数に有界。
 // cols は帯の列数で当選列の抽選に使う。
-func NewChunkGen(world w.World, runSeed uint64, chunkW, chunkH consts.Tile, cols consts.Chunk, planner mapplanner.PlannerType) worldstream.ChunkGen {
+func NewChunkGen(world w.World, runSeed uint64, chunkW, chunkH consts.Tile, cols consts.Chunk, planner mapplanner.PlannerType, p gc.GenParams) worldstream.ChunkGen {
 	return func(c plane.Coord[consts.Chunk], offsetX, offsetY consts.Tile) error {
-		zone, ok := raw.GetScatterZone(world.Resources.RawMaster, scatterZoneAt(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world)))
+		zone, ok := raw.GetScatterZone(world.Resources.RawMaster, scatterZoneAt(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world), p.WideArea))
 		if !ok {
 			return fmt.Errorf("chunk (x=%d, y=%d): %w", c.X, c.Y, errScatterZoneMissing)
 		}
@@ -35,7 +35,7 @@ func NewChunkGen(world w.World, runSeed uint64, chunkW, chunkH consts.Tile, cols
 			return fmt.Errorf("failed to place chunk (x=%d, y=%d): %w", c.X, c.Y, err)
 		}
 		// 地形の上に地物の層を重ねる。集落などの当選判定は (runSeed, 座標) の純関数
-		if err := PlaceFeatures(world, runSeed, c, cols, offsetX, offsetY, chunkW, chunkH); err != nil {
+		if err := PlaceFeatures(world, runSeed, c, cols, offsetX, offsetY, chunkW, chunkH, p); err != nil {
 			return err
 		}
 		// 生成したチャンクのフィールドエンティティをオーバーワールドステージへ束縛する。

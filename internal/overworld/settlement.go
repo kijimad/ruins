@@ -5,6 +5,7 @@ import (
 	"math/rand/v2"
 	"slices"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/engine/random"
@@ -18,23 +19,23 @@ import (
 // 施設は扉が道の側を向く向きで置き、チャンクの縁から施設の玄関まで道を伸ばす
 type settlementFeature struct{}
 
-func (settlementFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
+func (settlementFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, p gc.GenParams) error {
 	raws := world.Resources.RawMaster
-	if chunkTypeAt(raws, runSeed, c, cols, spawnRowOf(world)) != chunkSettlement {
+	if chunkTypeAt(raws, runSeed, c, cols, spawnRowOf(world), p.WideArea) != chunkSettlement {
 		return nil
 	}
-	l, err := settlementLayoutAt(raws, runSeed, c, cols, spawnRowOf(world), g.chunkW, g.chunkH)
+	l, err := settlementLayoutAt(raws, runSeed, c, cols, spawnRowOf(world), g.chunkW, g.chunkH, p.WideArea)
 	if err != nil {
 		return err
 	}
-	if _, _, err := spawnFacility(world, g, l.cells, l.origin.X, l.origin.Y, l.fac, urbanDangerAt(world, c), l.seed); err != nil {
+	if _, _, err := spawnFacility(world, g, l.cells, l.origin.X, l.origin.Y, l.fac, urbanDangerAt(world, c), l.seed, p.Facility); err != nil {
 		return fmt.Errorf("failed to place settlement %q: %w", l.fac, err)
 	}
 	network, ok := roadNetworkOf(raws)
 	if !ok {
 		return nil
 	}
-	spec, ok := roadSpecOf(raws, roadOr(settlementAt(raws, runSeed, c).Road, network))
+	spec, ok := roadSpecOf(raws, roadOr(settlementAt(raws, runSeed, c, p.WideArea).Road, network))
 	if !ok {
 		return nil
 	}
@@ -54,20 +55,20 @@ type settlementLayout struct {
 
 // settlementLayoutAt は集落 c の施設の絵を引き、扉が道の側を向く向きで中央に置いた形を返す。集落の生成と、集落へ向かう道の両方が
 // これを引くので、道は玄関に着く
-func settlementLayoutAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, chunkW, chunkH consts.Tile) (settlementLayout, error) {
+func settlementLayoutAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, chunkW, chunkH consts.Tile, wa gc.WideAreaParams) (settlementLayout, error) {
 	loader, err := maptemplate.FacilityTemplates()
 	if err != nil {
 		return settlementLayout{}, fmt.Errorf("failed to load facility templates: %w", err)
 	}
-	fac := settlementAt(raws, runSeed, c).Facility
-	seed := random.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindSettlement).Salt, c.X, c.Y)
+	fac := settlementAt(raws, runSeed, c, wa).Facility
+	seed := random.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindSettlement, wa).Salt, c.X, c.Y)
 	// seed は settlementAt が種類を選ぶ値と同じだが、ストリーム 0 で絵の抽選に分ける。spawnFacility は戦利品と敵に 0x4 と 0x5 を使う
 	rng := rand.New(rand.NewPCG(seed, 0))
 	_, base, err := loader.FacilityChunk(fac, rng.Uint64())
 	if err != nil {
 		return settlementLayout{}, fmt.Errorf("failed to plan settlement %q: %w", fac, err)
 	}
-	facing := settlementFacing(raws, runSeed, c, cols, spawnRow)
+	facing := settlementFacing(raws, runSeed, c, cols, spawnRow, wa)
 	fence, door := fenceOf(raws), doorOf(raws)
 	cells := facingCells(base, facing, rng, fence, door)
 	origin := plane.Coord[consts.Tile]{X: chunkW/2 - consts.Tile(len(cells[0]))/2, Y: chunkH/2 - consts.Tile(len(cells))/2}
@@ -211,13 +212,13 @@ func propWhere(raws rawschema.Raws, match func(rawschema.Prop) bool) func(maptem
 // settlementAt は集落の種類を raw の settlements の行から重みの比で選ぶ。純粋に (runSeed, 座標) の
 // 関数で、地図の分類と生成の両方がこれを使うので種類の見た目と実体が一致する。
 // 行は読み込み時に1つ以上あり、重みは1以上であることを検証している。
-func settlementAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk]) rawschema.Settlement {
+func settlementAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], wa gc.WideAreaParams) rawschema.Settlement {
 	rows := raw.PtrSlice(raws.Settlements)
 	total := 0
 	for i := range rows {
 		total += int(rows[i].Weight)
 	}
-	roll := int(random.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindSettlement).Salt, c.X, c.Y) % uint64(total))
+	roll := int(random.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindSettlement, wa).Salt, c.X, c.Y) % uint64(total))
 	for i := range rows {
 		roll -= int(rows[i].Weight)
 		if roll < 0 {

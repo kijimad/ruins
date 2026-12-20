@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sync"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/engine/random"
@@ -45,12 +46,12 @@ func trunkBase(runSeed uint64, cols consts.Chunk) consts.Chunk {
 
 // trunkAnchor は行 b の北の縁で幹線が越える列を返す。b は計画区間の境目の行。基準の列から近い順に、境目の南北のチャンクが
 // どちらも平地の列を選び、無ければどちらも湖でない列を選ぶ。同じ近さなら西を選ぶ。どれも無ければ基準の列にする
-func trunkAnchor(raws rawschema.Raws, runSeed uint64, b, cols, spawnRow consts.Chunk) consts.Chunk {
+func trunkAnchor(raws rawschema.Raws, runSeed uint64, b, cols, spawnRow consts.Chunk, wa gc.WideAreaParams) consts.Chunk {
 	lo, hi, _ := trunkColumns(cols)
 	base := trunkBase(runSeed, cols)
 	fits := func(x consts.Chunk, ok func(terrainKind) bool) bool {
 		for _, y := range []consts.Chunk{b - 1, b} {
-			if t, _ := rawTerrainAt(raws, runSeed, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, spawnRow); !ok(t) {
+			if t, _ := rawTerrainAt(raws, runSeed, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, spawnRow, wa); !ok(t) {
 				return false
 			}
 		}
@@ -84,6 +85,7 @@ type trunkKey struct {
 	k        consts.Chunk
 	cols     consts.Chunk
 	spawnRow consts.Chunk
+	wa       gc.WideAreaParams
 }
 
 var (
@@ -92,16 +94,16 @@ var (
 )
 
 // trunkRouteAt は行 y を持つ計画区間の幹線の経路を返す。計画区間ごとに一度だけ引き、覚えておく
-func trunkRouteAt(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk) trunkRoute {
+func trunkRouteAt(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk, wa gc.WideAreaParams) trunkRoute {
 	rows := consts.Chunk(raws.RoadNetwork.SpanRows)
-	key := trunkKey{regions: raws.Regions, network: raws.RoadNetwork, runSeed: runSeed, k: plane.FloorDiv(y, rows), cols: cols, spawnRow: spawnRow}
+	key := trunkKey{regions: raws.Regions, network: raws.RoadNetwork, runSeed: runSeed, k: plane.FloorDiv(y, rows), cols: cols, spawnRow: spawnRow, wa: wa}
 	trunkMu.Lock()
 	r, ok := trunkCache[key]
 	trunkMu.Unlock()
 	if ok {
 		return r
 	}
-	r = routeTrunk(raws, runSeed, key.k*rows, (key.k+1)*rows-1, cols, spawnRow)
+	r = routeTrunk(raws, runSeed, key.k*rows, (key.k+1)*rows-1, cols, spawnRow, wa)
 	trunkMu.Lock()
 	if len(trunkCache) >= planCacheLimit {
 		clear(trunkCache)
@@ -113,12 +115,12 @@ func trunkRouteAt(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.
 
 // routeTrunk は行 top から bottom の計画区間の幹線を、南の境目の列から北の境目の列まで引く。幹線は北と東西へだけ進むので、
 // 各行は南の縁を越える列から東西へ進み、北の縁を越える列で北へ抜ける
-func routeTrunk(raws rawschema.Raws, runSeed uint64, top, bottom, cols, spawnRow consts.Chunk) trunkRoute {
+func routeTrunk(raws rawschema.Raws, runSeed uint64, top, bottom, cols, spawnRow consts.Chunk, wa gc.WideAreaParams) trunkRoute {
 	lo, hi, _ := trunkColumns(cols)
-	from := plane.Coord[consts.Chunk]{X: trunkAnchor(raws, runSeed, bottom+1, cols, spawnRow), Y: bottom}
-	to := plane.Coord[consts.Chunk]{X: trunkAnchor(raws, runSeed, top, cols, spawnRow), Y: top}
+	from := plane.Coord[consts.Chunk]{X: trunkAnchor(raws, runSeed, bottom+1, cols, spawnRow, wa), Y: bottom}
+	to := plane.Coord[consts.Chunk]{X: trunkAnchor(raws, runSeed, top, cols, spawnRow, wa), Y: top}
 	enter := func(c plane.Coord[consts.Chunk]) int {
-		switch t, _ := rawTerrainAt(raws, runSeed, c, cols, spawnRow); t {
+		switch t, _ := rawTerrainAt(raws, runSeed, c, cols, spawnRow, wa); t {
 		case terrainForest:
 			return trunkStepCost + trunkForestCost
 		case terrainLake:
@@ -192,40 +194,40 @@ func routeTrunk(raws rawschema.Raws, runSeed uint64, top, bottom, cols, spawnRow
 }
 
 // trunkX は行 y で幹線が北の縁を越える列を返す。道の網の表が無いか、列が足りず幹線を引けなければ ok=false
-func trunkX(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk) (consts.Chunk, bool) {
+func trunkX(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk, wa gc.WideAreaParams) (consts.Chunk, bool) {
 	if raws.RoadNetwork == nil {
 		return 0, false
 	}
 	if _, _, ok := trunkColumns(cols); !ok {
 		return 0, false
 	}
-	r := trunkRouteAt(raws, runSeed, y, cols, spawnRow)
+	r := trunkRouteAt(raws, runSeed, y, cols, spawnRow, wa)
 	return r.north[y-r.top], true
 }
 
 // trunkSpan は行 y で幹線が通る列の範囲を返す。幹線は南の縁を行 y+1 の北の列で越え、行の中で東西へ進み、北の縁を行 y の列で越える
-func trunkSpan(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk) (lo, hi consts.Chunk, ok bool) {
-	north, ok := trunkX(raws, runSeed, y, cols, spawnRow)
+func trunkSpan(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk, wa gc.WideAreaParams) (lo, hi consts.Chunk, ok bool) {
+	north, ok := trunkX(raws, runSeed, y, cols, spawnRow, wa)
 	if !ok {
 		return 0, 0, false
 	}
-	south, _ := trunkX(raws, runSeed, y+1, cols, spawnRow)
+	south, _ := trunkX(raws, runSeed, y+1, cols, spawnRow, wa)
 	return min(north, south), max(north, south), true
 }
 
 // onTrunk は幹線がチャンク c を通るかを返す
-func onTrunk(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) bool {
-	lo, hi, ok := trunkSpan(raws, runSeed, c.Y, cols, spawnRow)
+func onTrunk(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, wa gc.WideAreaParams) bool {
+	lo, hi, ok := trunkSpan(raws, runSeed, c.Y, cols, spawnRow, wa)
 	return ok && c.X >= lo && c.X <= hi
 }
 
 // trunkPorts は幹線がチャンク c を通るなら、道の種類 road の c の出入り口を返す。南の縁から入り、東西に曲がって、北の縁から出る
-func trunkPorts(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, road rawschema.RoadId) ([]roadPort, bool) {
-	north, ok := trunkX(raws, runSeed, c.Y, cols, spawnRow)
+func trunkPorts(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, road rawschema.RoadId, wa gc.WideAreaParams) ([]roadPort, bool) {
+	north, ok := trunkX(raws, runSeed, c.Y, cols, spawnRow, wa)
 	if !ok {
 		return nil, false
 	}
-	south, _ := trunkX(raws, runSeed, c.Y+1, cols, spawnRow)
+	south, _ := trunkX(raws, runSeed, c.Y+1, cols, spawnRow, wa)
 	if c.X < min(north, south) || c.X > max(north, south) {
 		return nil, false
 	}

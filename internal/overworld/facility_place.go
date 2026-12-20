@@ -31,12 +31,12 @@ func IsWastelandChunk(world w.World, col, row consts.Chunk) bool {
 		return false
 	}
 	c := plane.Coord[consts.Chunk]{X: col, Y: row - sb.NorthIndex}
-	return chunkTypeAt(world.Resources.RawMaster, sb.RunSeed, c, sb.Cols, spawnRowOf(world)) == chunkWasteland
+	return chunkTypeAt(world.Resources.RawMaster, sb.RunSeed, c, sb.Cols, spawnRowOf(world), sb.GenParams.WideArea) == chunkWasteland
 }
 
 // PlaceFacilityAt は帯ができた後に、施設 fac の絵を (ox, oy) を左上として置く。区画の中の実体は消し、下地を残すマスには
 // 今あるタイルを置き直す。区画にプレイヤーかキューブがいればエラーを返す
-func PlaceFacilityAt(world w.World, fac rawschema.FacilityId, ox, oy consts.Tile, danger consts.Danger, seed uint64) error {
+func PlaceFacilityAt(world w.World, fac rawschema.FacilityId, ox, oy consts.Tile, danger consts.Danger, seed uint64, p gc.FacilityParams) error {
 	cells, err := facilityCells(fac, seed)
 	if err != nil {
 		return err
@@ -66,7 +66,7 @@ func PlaceFacilityAt(world w.World, fac rawschema.FacilityId, ox, oy consts.Tile
 
 	g := chunkGeom{offsetX: ox, offsetY: oy, chunkW: width, chunkH: height, tiles: &tileIndex{world: world, loX: ox, hiX: ox + width}}
 	cells = keepGroundTiles(world, g.tiles.get(), cells, ox, oy)
-	if _, _, err := spawnFacility(world, g, cells, 0, 0, fac, danger, seed); err != nil {
+	if _, _, err := spawnFacility(world, g, cells, 0, 0, fac, danger, seed, p); err != nil {
 		return err
 	}
 	RecalcAutotileInRect(world, plane.Coord[consts.Tile]{X: ox - 1, Y: oy - 1}, plane.Coord[consts.Tile]{X: ox + width + 1, Y: oy + height + 1})

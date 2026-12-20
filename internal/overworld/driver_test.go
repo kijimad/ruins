@@ -1,6 +1,7 @@
 package overworld
 
 import (
+	"math"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -299,7 +300,7 @@ func TestNewChunkGen_集落は種別分類と一致し帯へ束縛される(t *t
 		for y := range consts.Chunk(12) {
 			for x := range cols {
 				// 帯を作らずに生成するので、生成の側は開始の行を0とみなす
-				if !found && chunkTypeAt(raws, s, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, 0) == chunkSettlement {
+				if !found && chunkTypeAt(raws, s, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, 0, DefaultGenParams().WideArea) == chunkSettlement {
 					seed, c, found = s, plane.Coord[consts.Chunk]{X: x, Y: y}, true
 				}
 			}
@@ -308,7 +309,7 @@ func TestNewChunkGen_集落は種別分類と一致し帯へ束縛される(t *t
 	require.True(t, found, "前提: 集落と分類されるチャンクが見つかる")
 
 	world := testutil.InitTestWorld(t)
-	gen := NewChunkGen(world, seed, chunkW, chunkH, cols, mapplanner.PlannerTypeOverworldField)
+	gen := NewChunkGen(world, seed, chunkW, chunkH, cols, mapplanner.PlannerTypeOverworldField, DefaultGenParams())
 	require.NoError(t, gen(c, 0, 0))
 
 	// 集落の施設の扉が置かれ、オーバーワールド帯へ束縛される。原野の散布は扉を置かないので、扉で施設を見分ける
@@ -336,14 +337,14 @@ func TestDriver_Rowsの書き込みと正規化(t *testing.T) {
 	// Rows がゼロ値で復元される場合。1行帯へ正規化される
 	oldWorld := testutil.InitTestWorld(t)
 	drOld := NewDriver(mapplanner.PlannerTypeOverworldField, nil, nil)
-	sbOld := &gc.SeamlessBand{Active: true, RunSeed: 1, ChunkW: testChunkW, ChunkH: testChunkH, Cols: testCols}
+	sbOld := &gc.SeamlessBand{Active: true, RunSeed: 1, ChunkW: testChunkW, ChunkH: testChunkH, Cols: testCols, GenParams: DefaultGenParams()}
 	require.NoError(t, drOld.restoreFromSave(oldWorld, sbOld))
 	assert.Equal(t, consts.Chunk(1), drOld.band.Rows(), "旧セーブのゼロ値 Rows は 1 へ正規化される")
 
 	// Rows=3 のセーブはそのまま3行で復元される
 	world3 := testutil.InitTestWorld(t)
 	dr3 := NewDriver(mapplanner.PlannerTypeOverworldField, nil, nil)
-	sb3 := &gc.SeamlessBand{Active: true, RunSeed: 1, ChunkW: testChunkW, ChunkH: testChunkH, Cols: testCols, Rows: 3}
+	sb3 := &gc.SeamlessBand{Active: true, RunSeed: 1, ChunkW: testChunkW, ChunkH: testChunkH, Cols: testCols, Rows: 3, GenParams: DefaultGenParams()}
 	require.NoError(t, dr3.restoreFromSave(world3, sb3))
 	assert.Equal(t, consts.Chunk(3), dr3.band.Rows(), "Rows=3 のセーブは3行で復元される")
 }
@@ -428,7 +429,7 @@ func TestDriver_シフト後もタイルは座標ごとに1枚(t *testing.T) {
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	var seed uint64
 	for s := uint64(1); s < 500; s++ {
-		if _, ok := districtAt(raws, s, plane.Coord[consts.Chunk]{Y: -3}, testCols, gc.SeamlessBand{Rows: testRows}.SpawnChunkY()); ok {
+		if _, ok := districtAt(raws, s, plane.Coord[consts.Chunk]{Y: -3}, testCols, gc.SeamlessBand{Rows: testRows}.SpawnChunkY(), DefaultGenParams().WideArea); ok {
 			seed = s
 			break
 		}
@@ -575,4 +576,70 @@ func TestBandShape_運転している車体は南端の行に届かない(t *tes
 	southTop := (rows - 1).Tiles(chunkH)
 
 	assert.Less(t, centerTop+chunkH-1+maxReach, southTop, "帯の中央の行の南の端から南端の行までが、操縦盤から一番遠い枠までより長いこと。帯の形か枠の数の上限を変えたら見直す")
+}
+
+func TestDriver_生成の調整値を帯に書きロードで帯から読む(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 1, 3), &NewGameParams{RunSeed: 12345})
+	require.NoError(t, s.Start(world))
+	require.Equal(t, DefaultGenParams(), query.GetSeamlessBand(world).GenParams, "新規開始は既定の値を帯に書く")
+
+	tuned := DefaultGenParams()
+	tuned.WideArea.ForestCell = 5
+	tuned.Facility.LootMultiplier = 0.5
+	query.GetSeamlessBand(world).GenParams = tuned
+	sm, err := save.NewSerializationManager()
+	require.NoError(t, err)
+	jsonData, err := sm.GenerateWorldJSON(world)
+	require.NoError(t, err)
+	world2 := testutil.InitTestWorld(t)
+	require.NoError(t, sm.RestoreWorldFromJSON(world2, jsonData))
+
+	s2 := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, nil)
+	require.NoError(t, s2.Start(world2))
+	assert.Equal(t, tuned, query.GetSeamlessBand(world2).GenParams, "セーブに載る")
+}
+
+func TestDriver_帯の生成の調整値が使えない値ならロードを止める(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 1, 3), &NewGameParams{RunSeed: 12345})
+	require.NoError(t, s.Start(world))
+	query.GetSeamlessBand(world).GenParams = gc.GenParams{}
+
+	s2 := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, nil)
+	require.ErrorIs(t, s2.Start(world), errInvalidGenParams)
+}
+
+func TestValidateGenParams_生成が壊れる値と定まらない値を止める(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		modify func(*gc.GenParams)
+		want   error
+	}{
+		{"既定の値は通す", func(*gc.GenParams) {}, nil},
+		{"量の倍率0は通す", func(p *gc.GenParams) { p.WideArea.LootMultiplier, p.Facility.EnemyMultiplier = 0, 0 }, nil},
+		{"位相の法0は止める", func(p *gc.GenParams) { p.WideArea.BigPhaseMod = 0 }, errInvalidGenParams},
+		{"森の格子0は止める", func(p *gc.GenParams) { p.WideArea.ForestCell = 0 }, errInvalidGenParams},
+		{"湖の格子0は止める", func(p *gc.GenParams) { p.WideArea.LakeCell = 0 }, errInvalidGenParams},
+		{"間隔の倍率0は止める", func(p *gc.GenParams) { p.WideArea.SpacingMultiplier = 0 }, errInvalidGenParams},
+		{"格子の NaN は止める", func(p *gc.GenParams) { p.WideArea.ForestCell = math.NaN() }, errInvalidGenParams},
+		{"間隔の倍率の無限大は止める", func(p *gc.GenParams) { p.WideArea.SpacingMultiplier = math.Inf(1) }, errInvalidGenParams},
+		{"道沿いの半径0は通す", func(p *gc.GenParams) { p.WideArea.RoadsideRange = 0 }, nil},
+		{"道沿いの半径が負なら止める", func(p *gc.GenParams) { p.WideArea.RoadsideRange = -1 }, errInvalidGenParams},
+		{"広域の量の倍率が負なら止める", func(p *gc.GenParams) { p.WideArea.LootMultiplier = -1 }, errInvalidGenParams},
+		{"広域の敵の倍率の無限大は止める", func(p *gc.GenParams) { p.WideArea.EnemyMultiplier = math.Inf(1) }, errInvalidGenParams},
+		{"施設の量の倍率の NaN は止める", func(p *gc.GenParams) { p.Facility.LootMultiplier = math.NaN() }, errInvalidGenParams},
+		{"施設の敵の倍率が負なら止める", func(p *gc.GenParams) { p.Facility.EnemyMultiplier = -0.5 }, errInvalidGenParams},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			p := DefaultGenParams()
+			tt.modify(&p)
+			assert.ErrorIs(t, validateGenParams(p), tt.want)
+		})
+	}
 }

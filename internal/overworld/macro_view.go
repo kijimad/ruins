@@ -3,6 +3,7 @@ package overworld
 import (
 	"image/color"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -78,13 +79,14 @@ func BuildMacroView(
 	hasPlayer bool,
 	cubeTiles []plane.Coord[consts.Tile],
 	discovered map[plane.Coord[consts.Chunk]]bool,
+	wa gc.WideAreaParams,
 ) MacroView {
 	cols := max(area.Cols, 1)
 	rows := max(area.Rows, 1)
 
 	// 道の接続方角を表示範囲で先に算出する。種別記号と同じく生成を伴わない純関数。
 	// chunkPlace/道の有界カウントは帯の列数で、表示範囲の Cols がそれに相当する
-	roads := buildRoadOverlay(raws, runSeed, area, cols, spawnRow)
+	roads := buildRoadOverlay(raws, runSeed, area, cols, spawnRow, wa)
 
 	colorOf := glyphColorMap(raws)
 	cat := zoneCatalogFrom(raws)
@@ -94,7 +96,7 @@ func BuildMacroView(
 		cells[cy] = make([]MacroCell, cols)
 		for i := range cols {
 			c := plane.Coord[consts.Chunk]{X: area.OriginX + i, Y: area.OriginY + cy}
-			glyph := chunkPlace(raws, cat, runSeed, c, cols, spawnRow)
+			glyph := chunkPlace(raws, cat, runSeed, c, cols, spawnRow, wa)
 			col, hasCol := colorOf[glyph]
 			cells[cy][i] = MacroCell{
 				Glyph:      glyph,

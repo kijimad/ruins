@@ -24,14 +24,14 @@ func TestAreaAt_区域だけが区域ごとのキーを持つ(t *testing.T) {
 	for y := consts.Chunk(-80); y < 10; y++ {
 		for x := range cols {
 			c := plane.Coord[consts.Chunk]{X: x, Y: y}
-			area := AreaAt(raws, runSeed, c, cols, 0)
-			switch chunkTypeAt(raws, runSeed, c, cols, 0) {
+			area := AreaAt(raws, runSeed, c, cols, 0, DefaultGenParams().WideArea)
+			switch chunkTypeAt(raws, runSeed, c, cols, 0, DefaultGenParams().WideArea) {
 			case chunkCrashSite:
 				crash++
 				assert.Equal(t, Area{Name: "Crash Site"}, area)
 			case chunkUrban:
 				urban++
-				r, _ := districtAt(raws, runSeed, c, cols, 0)
+				r, _ := districtAt(raws, runSeed, c, cols, 0, DefaultGenParams().WideArea)
 				assert.Equal(t, AreaKey{District: r.kind.Id, Anchor: r.anchor}, area.Key, "区域の種類と原点で区域を区別する")
 				assert.Equal(t, i18n.Msgid(r.kind.Name), area.Name)
 				l := r.local(c)
@@ -39,7 +39,7 @@ func TestAreaAt_区域だけが区域ごとのキーを持つ(t *testing.T) {
 			case chunkWasteland:
 				wasteland++
 				names := map[terrainKind]i18n.Msgid{terrainOpen: "Wasteland", terrainForest: "Forest", terrainLake: "Lake"}
-				kind, _ := shownTerrainAt(raws, runSeed, c, cols, 0)
+				kind, _ := shownTerrainAt(raws, runSeed, c, cols, 0, DefaultGenParams().WideArea)
 				assert.Equal(t, Area{Name: names[kind]}, area)
 			case chunkRoad:
 				wasteland++

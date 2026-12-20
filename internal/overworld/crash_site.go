@@ -3,6 +3,7 @@ package overworld
 import (
 	"fmt"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/engine/random"
@@ -33,9 +34,9 @@ type crashSiteFeature struct{}
 
 // place は開始チャンクに墜落現場の絵を1枚、回転も反転もせずにチャンクの真ん中へ置く。
 // 絵の東側をキューブの置き場所として空けているので、向きを変えない
-func (crashSiteFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {
+func (crashSiteFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, p gc.GenParams) error {
 	raws := world.Resources.RawMaster
-	if chunkTypeAt(raws, runSeed, c, cols, spawnRowOf(world)) != chunkCrashSite {
+	if chunkTypeAt(raws, runSeed, c, cols, spawnRowOf(world), p.WideArea) != chunkCrashSite {
 		return nil
 	}
 	loader, err := maptemplate.FacilityTemplates()
@@ -49,7 +50,7 @@ func (crashSiteFeature) place(world w.World, runSeed uint64, c plane.Coord[const
 		return fmt.Errorf("failed to plan crash site %q: %w", fac, err)
 	}
 	o := centerOrigin(g, cells)
-	if _, _, err := spawnFacility(world, g, cells, o.X, o.Y, fac, urbanDangerAt(world, c), seed); err != nil {
+	if _, _, err := spawnFacility(world, g, cells, o.X, o.Y, fac, urbanDangerAt(world, c), seed, p.Facility); err != nil {
 		return fmt.Errorf("failed to place crash site %q: %w", fac, err)
 	}
 	return nil

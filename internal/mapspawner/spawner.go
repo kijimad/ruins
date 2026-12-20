@@ -236,5 +236,5 @@ func detectPropDoorOrientation(metaPlan *mapplanner.MetaPlan, x, y int) gc.DoorO
 
 // populateStorageLoot は収納propに、行の戦利品表から生成中のフロアの危険度で引いて入れる
 func populateStorageLoot(world w.World, metaPlan *mapplanner.MetaPlan, storageEntity ecs.Entity, propRaw rawschema.Prop) error {
-	return lifecycle.FillStorage(world, storageEntity, propRaw, *propRaw.Storage.LootTableId, metaPlan.Danger, metaPlan.RNG)
+	return lifecycle.FillStorage(world, storageEntity, propRaw, *propRaw.Storage.LootTableId, metaPlan.Danger, 1, metaPlan.RNG)
 }
