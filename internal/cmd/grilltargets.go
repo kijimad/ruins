@@ -56,7 +56,7 @@ func runGrillTargets(ctx context.Context, cmd *cli.Command) error {
 	if cmd.Args().Len() != 1 || count < 1 || namedCount < 1 {
 		return errGrillTargetsUsage
 	}
-	files, err := changedTestFiles(ctx, cmd.Args().Get(0))
+	files, err := changedTestFiles(ctx, gitOutput, cmd.Args().Get(0))
 	if err != nil {
 		return err
 	}
@@ -73,14 +73,15 @@ func runGrillTargets(ctx context.Context, cmd *cli.Command) error {
 }
 
 // changedTestFiles は base と HEAD の分岐点から HEAD までに変えた *_test.go を、両方の版の中身付きで返す。
-func changedTestFiles(ctx context.Context, base string) ([]grillFile, error) {
-	mb, err := gitOutput(ctx, "merge-base", base, "HEAD")
+// git は git のコマンドを実行して標準出力を返す。
+func changedTestFiles(ctx context.Context, git func(context.Context, ...string) ([]byte, error), base string) ([]grillFile, error) {
+	mb, err := git(ctx, "merge-base", base, "HEAD")
 	if err != nil {
 		return nil, err
 	}
 	from := strings.TrimSpace(string(mb))
 	// -z にしないと、ASCII でないパスが引用符付きで出て git show に渡せない
-	status, err := gitOutput(ctx, "diff", "-z", "--no-renames", "--name-status", from, "HEAD", "--", "*_test.go")
+	status, err := git(ctx, "diff", "-z", "--no-renames", "--name-status", from, "HEAD", "--", "*_test.go")
 	if err != nil {
 		return nil, err
 	}
@@ -95,7 +96,7 @@ func changedTestFiles(ctx context.Context, base string) ([]grillFile, error) {
 		switch st {
 		case "D":
 			// Go のファイルが残っていないディレクトリは go test が no Go files で落ちる
-			left, err := gitOutput(ctx, "ls-tree", "-z", "--name-only", "HEAD", "--", path.Dir(p)+"/")
+			left, err := git(ctx, "ls-tree", "-z", "--name-only", "HEAD", "--", path.Dir(p)+"/")
 			if err != nil {
 				return nil, err
 			}
@@ -103,14 +104,14 @@ func changedTestFiles(ctx context.Context, base string) ([]grillFile, error) {
 				continue
 			}
 		case "A":
-			if f.head, err = gitOutput(ctx, "show", "HEAD:"+p); err != nil {
+			if f.head, err = git(ctx, "show", "HEAD:"+p); err != nil {
 				return nil, err
 			}
 		default:
-			if f.base, err = gitOutput(ctx, "show", from+":"+p); err != nil {
+			if f.base, err = git(ctx, "show", from+":"+p); err != nil {
 				return nil, err
 			}
-			if f.head, err = gitOutput(ctx, "show", "HEAD:"+p); err != nil {
+			if f.head, err = git(ctx, "show", "HEAD:"+p); err != nil {
 				return nil, err
 			}
 		}
