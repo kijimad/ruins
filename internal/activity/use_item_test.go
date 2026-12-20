@@ -514,6 +514,7 @@ func TestConsumeBehavior_applyNutrition_物と鮮度の確率の大きい方で�
 	}{
 		{"新鮮でも物の確率で発症する", 0, 20, true},                        // 初回 7 < 10
 		{"物の確率を超えた目では発症しない", 0, 4, false},                     // 初回 11 >= 10
+		{"目が物の確率と等しいと発症しない", 0, 683, false},                   // 初回 10 >= 10
 		{"腐ると鮮度の確率の方が大きい", 2 * 1500 * consts.Minute, 4, true}, // 初回 11 < 25
 	}
 	for _, tt := range tests {
@@ -542,7 +543,8 @@ func TestConsumeBehavior_applyNutrition_物と鮮度の確率の大きい方で�
 func TestConsumeBehavior_新鮮な生肉を食べると行の確率で食中毒に罹る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	world.Resources.Config.RNG = rand.New(rand.NewPCG(20, 0)) // 初回 7 は raw_meat の 10 より小さく、鮮度の 0 では罹らない目
+	// 食べる行動で乱数を最初に引くのは食中毒の判定。初回 7 は raw_meat の 10 より小さく、鮮度の 0 では罹らない目
+	world.Resources.Config.RNG = rand.New(rand.NewPCG(20, 0))
 
 	actor := world.ECS.NewEntity()
 	world.Components.HP.Add(actor, &gc.HP{Current: 100, Max: 100})
@@ -550,6 +552,7 @@ func TestConsumeBehavior_新鮮な生肉を食べると行の確率で食中毒�
 	world.Components.HealthStatus.Add(actor, &gc.HealthStatus{})
 	meat, err := lifecycle.SpawnItemInBackpack(world, "raw_meat", 1, actor)
 	require.NoError(t, err)
+	require.Equal(t, gc.ProvidesNutrition{Amount: 120, IllnessChancePercent: 10}, *world.Components.ProvidesNutrition.Get(meat))
 
 	comp := &gc.Activity{
 		BehaviorName: gc.BehaviorEatItem,
