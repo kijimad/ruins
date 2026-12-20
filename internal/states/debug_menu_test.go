@@ -30,30 +30,13 @@ func TestDebugMenuChoices_見出しで分ける(t *testing.T) {
 			headers = append(headers, c.Label)
 		}
 	}
-	assert.Equal(t, []string{"Spawn items", "Body", "Enemies", "Props", "Time", "Weather", "Screens", "Messages", "Stages", "Diagnostics"}, headers)
+	assert.Equal(t, []string{"Items", "Body", "Enemies", "Props", "Time", "Weather", "Screens", "Messages", "Stages", "Debug"}, headers)
 	assert.True(t, choices[0].Header, "どの選択肢もいずれかの見出しの下に入る")
 	for i, c := range choices {
 		if c.Header {
 			assert.Truef(t, i+1 < len(choices) && !choices[i+1].Header, "%s の下に選択肢が無い", c.Label)
 		}
 	}
-}
-
-func TestDebugMenuChoices_日本語の設定でも英語で出す(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	labels := func() []string {
-		choices := debugMenuChoices(world)
-		out := make([]string, 0, len(choices))
-		for _, c := range choices {
-			out = append(out, c.Label)
-		}
-		return out
-	}
-	en := labels()
-
-	query.GetUserSettings(world).Language = "ja"
-	assert.Equal(t, en, labels())
 }
 
 func TestDebugReloadRaws_読み直したrawに入れ替え帯をその生成の調整値で作り直すよう求める(t *testing.T) {

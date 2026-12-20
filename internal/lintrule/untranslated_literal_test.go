@@ -117,6 +117,7 @@ func TestUntranslatedLiterals(t *testing.T) {
 		{"Choice の Label への直書き", `_ = Choice{Label: "Back"}`, []string{`"Back"`}},
 		{"uicore.Text の Value への直書き", `_ = uicore.Text{Value: "Back"}`, []string{`"Back"`}},
 		{"訳を通した文字列", `cv.DrawText(p, query.T(world, "Close"), f, c)`, nil},
+		{"訳さない印の関数を通した文字列", `_ = Choice{Label: untranslated("Back")}`, nil},
 		{"1文字の語", `cv.DrawText(p, "x F", f, c)`, nil},
 		{"略語も訳す", `cv.DrawText(p, "HP", f, c)`, []string{`"HP"`}},
 		{"書式の動詞に続く単位", `cv.DrawText(p, fmt.Sprintf("%3dF", n), f, c)`, nil},
