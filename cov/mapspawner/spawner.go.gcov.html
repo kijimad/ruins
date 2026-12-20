@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 12:38:32</td>
+            <td class="headerValue">2026-12-20 13:03:54</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -298,7 +298,7 @@
 <span id="L236"><span class="lineNum">     236</span>              : </span>
 <span id="L237"><span class="lineNum">     237</span>              : // populateStorageLoot は収納propに、行の戦利品表から生成中のフロアの危険度で引いて入れる</span>
 <span id="L238"><span class="lineNum">     238</span>              : func populateStorageLoot(world w.World, metaPlan *mapplanner.MetaPlan, storageEntity ecs.Entity, propRaw rawschema.Prop) error {</span>
-<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">           1 :         return lifecycle.FillStorage(world, storageEntity, propRaw, *propRaw.Storage.LootTableId, metaPlan.Danger, metaPlan.RNG)</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">           1 :         return lifecycle.FillStorage(world, storageEntity, propRaw, *propRaw.Storage.LootTableId, metaPlan.Danger, 1, metaPlan.RNG)</span></span>
 <span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>

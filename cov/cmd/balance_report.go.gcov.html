@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 12:38:32</td>
+            <td class="headerValue">2026-12-20 13:03:54</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -101,7 +101,7 @@
 <span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :                         if err != nil {</span></span>
 <span id="L40"><span class="lineNum">      40</span> <span class="tlaUNC">           0 :                                 return nil, err</span></span>
 <span id="L41"><span class="lineNum">      41</span> <span class="tlaUNC">           0 :                         }</span></span>
-<span id="L42"><span class="lineNum">      42</span> <span class="tlaUNC">           0 :                         if err := overworld.GenerateBandAt(world, seed, depth); err != nil {</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaUNC">           0 :                         if err := overworld.GenerateBandAt(world, seed, depth, overworld.DefaultGenParams()); err != nil {</span></span>
 <span id="L43"><span class="lineNum">      43</span> <span class="tlaUNC">           0 :                                 return nil, err</span></span>
 <span id="L44"><span class="lineNum">      44</span> <span class="tlaUNC">           0 :                         }</span></span>
 <span id="L45"><span class="lineNum">      45</span> <span class="tlaUNC">           0 :                         samples = append(samples, balance.AreaSupplySample{Seed: seed, Depth: depth, Supply: balance.MeasureAreaSupply(world)})</span></span>

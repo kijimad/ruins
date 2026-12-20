@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryMed">89.1&nbsp;%</td>
-            <td class="headerCovTableEntry">322</td>
-            <td class="headerCovTableEntry">287</td>
+            <td class="headerCovTableEntry">321</td>
+            <td class="headerCovTableEntry">286</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 12:38:32</td>
+            <td class="headerValue">2026-12-20 13:03:54</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -206,18 +206,18 @@
 <span id="L144"><span class="lineNum">     144</span>              : </span>
 <span id="L145"><span class="lineNum">     145</span>              : // urbanFacilityAt は区域 r の中のチャンク c の記号の id を返す。施設を建てるチャンクは施設 id で、地図表示と生成の両方が使う。</span>
 <span id="L146"><span class="lineNum">     146</span>              : // 施設を建てない自然の地面のチャンクは空を返す</span>
-<span id="L147"><span class="lineNum">     147</span>              : func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtSite, c plane.Coord[consts.Chunk], spawnRow consts.Chunk) rawschema.FacilityId {</span>
+<span id="L147"><span class="lineNum">     147</span>              : func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtSite, c plane.Coord[consts.Chunk], spawnRow consts.Chunk, wa gc.WideAreaParams) rawschema.FacilityId {</span>
 <span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :         if !r.builds(r.local(c)) {</span></span>
 <span id="L149"><span class="lineNum">     149</span> <span class="tlaUNC">           0 :                 return &quot;&quot;</span></span>
 <span id="L150"><span class="lineNum">     150</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">           1 :         return lotAt(lotsOf(raws, cat, r, spawnRow), r.local(c)).facility</span></span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">           1 :         return lotAt(lotsOf(raws, cat, r, spawnRow, wa), r.local(c)).facility</span></span>
 <span id="L152"><span class="lineNum">     152</span>              : }</span>
 <span id="L153"><span class="lineNum">     153</span>              : </span>
 <span id="L154"><span class="lineNum">     154</span>              : // place は c が市街地の建物チャンクなら自分の建物を描く。各チャンクは自己完結するので</span>
 <span id="L155"><span class="lineNum">     155</span>              : // 生成順に依存しない。</span>
-<span id="L156"><span class="lineNum">     156</span>              : func (urbanFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom) error {</span>
+<span id="L156"><span class="lineNum">     156</span>              : func (urbanFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, p gc.GenParams) error {</span>
 <span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">           1 :         raws := world.Resources.RawMaster</span></span>
-<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           1 :         r, ok := districtAt(raws, runSeed, c, cols, spawnRowOf(world))</span></span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           1 :         r, ok := districtAt(raws, runSeed, c, cols, spawnRowOf(world), p.WideArea)</span></span>
 <span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
 <span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">           1 :                 return nil</span></span>
 <span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">           1 :         }</span></span>
@@ -225,7 +225,7 @@
 <span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">           1 :         if !r.builds(l) {</span></span>
 <span id="L164"><span class="lineNum">     164</span> <span class="tlaUNC">           0 :                 return nil</span></span>
 <span id="L165"><span class="lineNum">     165</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :         lots := lotsOf(raws, zoneCatalogFrom(raws), r, spawnRowOf(world))</span></span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :         lots := lotsOf(raws, zoneCatalogFrom(raws), r, spawnRowOf(world), p.WideArea)</span></span>
 <span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">           1 :         lot := lotAt(lots, l)</span></span>
 <span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">           1 :         var fence []plane.Coord[consts.Tile]</span></span>
 <span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">           1 :         var fenceProp rawschema.PropId</span></span>
@@ -239,7 +239,7 @@
 <span id="L177"><span class="lineNum">     177</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;district %q street enemies: %w&quot;, r.kind.Id, err)</span></span>
 <span id="L178"><span class="lineNum">     178</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">           1 :         bands := streetsOf(r, lots).chunkBands(l)</span></span>
-<span id="L180"><span class="lineNum">     180</span> <span class="tlaGNC">           1 :         return renderUrbanChunk(world, g, random.Mix2D(r.seed, l.X, l.Y), enemies, lot, l.Sub(lot.anchor), urbanDangerAt(world, c), fence, fenceProp, streetTilesOf(r.kind), bands)</span></span>
+<span id="L180"><span class="lineNum">     180</span> <span class="tlaGNC">           1 :         return renderUrbanChunk(world, g, random.Mix2D(r.seed, l.X, l.Y), enemies, lot, l.Sub(lot.anchor), urbanDangerAt(world, c), fence, fenceProp, streetTilesOf(r.kind), bands, p)</span></span>
 <span id="L181"><span class="lineNum">     181</span>              : }</span>
 <span id="L182"><span class="lineNum">     182</span>              : </span>
 <span id="L183"><span class="lineNum">     183</span>              : // gateColumns は区域 r の北と南の門の絶対チャンク列を、区域を埋めた区画 lots から返す。塀の門と、道の計画が道をつなぐ所に使う。</span>
@@ -295,9 +295,9 @@
 <span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">           1 :         return danger</span></span>
 <span id="L234"><span class="lineNum">     234</span>              : }</span>
 <span id="L235"><span class="lineNum">     235</span>              : </span>
-<span id="L236"><span class="lineNum">     236</span>              : // renderUrbanChunk は1チャンクに街路と施設の絵と塀を置き、街路に enemies 体の敵を湧かせる。塀はチャンク内の座標と家具 fenceProp で受ける。</span>
+<span id="L236"><span class="lineNum">     236</span>              : // renderUrbanChunk は1チャンクに街路と施設の絵と塀を置き、街路に enemies の目に広域の敵の倍率を掛けた数の敵を湧かせる。塀はチャンク内の座標と家具 fenceProp で受ける。</span>
 <span id="L237"><span class="lineNum">     237</span>              : // bands はチャンクの北西の隅に集まる帯のうち街路のもの</span>
-<span id="L238"><span class="lineNum">     238</span>              : func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Dice, lot buildingLot, l plane.Coord[consts.Chunk], danger consts.Danger, fence []plane.Coord[consts.Tile], fenceProp rawschema.PropId, streets streetTiles, bands chunkStreetBands) error {</span>
+<span id="L238"><span class="lineNum">     238</span>              : func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Dice, lot buildingLot, l plane.Coord[consts.Chunk], danger consts.Danger, fence []plane.Coord[consts.Tile], fenceProp rawschema.PropId, streets streetTiles, bands chunkStreetBands, p gc.GenParams) error {</span>
 <span id="L239"><span class="lineNum">     239</span>              :         // ストリーム識別子 0x2 は建物幾何と敵配置。施設抽選の 0x1、施設の絵の 0x3 と分けて相互干渉を避ける</span>
 <span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">           1 :         rng := rand.New(rand.NewPCG(seed, 0x2))</span></span>
 <span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">           1 :         loader, err := maptemplate.FacilityTemplates()</span></span>
@@ -313,7 +313,7 @@
 <span id="L251"><span class="lineNum">     251</span> <span class="tlaUNC">           0 :                         return err</span></span>
 <span id="L252"><span class="lineNum">     252</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L253"><span class="lineNum">     253</span>              :         }</span>
-<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :         isWall, occupied, err := spawnFacility(world, g, cells, origin, origin, lot.facility, danger, seed)</span></span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :         isWall, occupied, err := spawnFacility(world, g, cells, origin, origin, lot.facility, danger, seed, p.Facility)</span></span>
 <span id="L255"><span class="lineNum">     255</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L256"><span class="lineNum">     256</span> <span class="tlaUNC">           0 :                 return err</span></span>
 <span id="L257"><span class="lineNum">     257</span> <span class="tlaUNC">           0 :         }</span></span>
@@ -331,7 +331,7 @@
 <span id="L269"><span class="lineNum">     269</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L270"><span class="lineNum">     270</span> <span class="tlaGNC">           1 :                 g.tiles.addProp(e, pos)</span></span>
 <span id="L271"><span class="lineNum">     271</span>              :         }</span>
-<span id="L272"><span class="lineNum">     272</span> <span class="tlaGNC">           1 :         return spawnUrbanEnemies(world, g, rng, enemies, fac, danger, isWall, occupied)</span></span>
+<span id="L272"><span class="lineNum">     272</span> <span class="tlaGNC">           1 :         return spawnUrbanEnemies(world, g, rng, enemies, p.WideArea.EnemyMultiplier, fac, danger, isWall, occupied)</span></span>
 <span id="L273"><span class="lineNum">     273</span>              : }</span>
 <span id="L274"><span class="lineNum">     274</span>              : </span>
 <span id="L275"><span class="lineNum">     275</span>              : // planUrbanChunk は区画 lot の中の座標 l のチャンクに置くマスと、マスを置くチャンク内の原点を返す。部屋の絵を持つ施設は</span>
@@ -527,130 +527,129 @@
 <span id="L465"><span class="lineNum">     465</span> <span class="tlaGNC">           1 :         return s.street</span></span>
 <span id="L466"><span class="lineNum">     466</span>              : }</span>
 <span id="L467"><span class="lineNum">     467</span>              : </span>
-<span id="L468"><span class="lineNum">     468</span>              : // spawnUrbanEnemies はチャンクに敵を enemies 体湧かせる。種類は敵テーブルから危険度で重み抽選する。</span>
+<span id="L468"><span class="lineNum">     468</span>              : // spawnUrbanEnemies はチャンクに敵を、enemies の目に倍率 multiplier を掛けた数だけ湧かせる。種類は敵テーブルから危険度で重み抽選する。</span>
 <span id="L469"><span class="lineNum">     469</span>              : // 壁マスに埋まる位置は避ける。危険度は呼び出し側が北進度と日数から決める。</span>
-<span id="L470"><span class="lineNum">     470</span>              : func spawnUrbanEnemies(world w.World, g chunkGeom, rng *rand.Rand, enemies random.Dice, fac rawschema.FacilityId, danger consts.Danger, isWall func(lx, ly consts.Tile) bool, occupied map[plane.Coord[consts.Tile]]bool) error {</span>
+<span id="L470"><span class="lineNum">     470</span>              : func spawnUrbanEnemies(world w.World, g chunkGeom, rng *rand.Rand, enemies random.Dice, multiplier float64, fac rawschema.FacilityId, danger consts.Danger, isWall func(lx, ly consts.Tile) bool, occupied map[plane.Coord[consts.Tile]]bool) error {</span>
 <span id="L471"><span class="lineNum">     471</span> <span class="tlaGNC">           1 :         enemyTable, err := urbanEnemyTableFor(world.Resources.RawMaster, fac)</span></span>
 <span id="L472"><span class="lineNum">     472</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L473"><span class="lineNum">     473</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;failed to get urban enemy table: %w&quot;, err)</span></span>
 <span id="L474"><span class="lineNum">     474</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L475"><span class="lineNum">     475</span>              :         // 敵種別は危険度でフィルタし、北へ進むほど・日が進むほど強敵が出る。</span>
-<span id="L476"><span class="lineNum">     476</span> <span class="tlaGNC">           1 :         count := enemies.Roll(rng)</span></span>
-<span id="L477"><span class="lineNum">     477</span> <span class="tlaGNC">           1 :         for range count {</span></span>
-<span id="L478"><span class="lineNum">     478</span> <span class="tlaGNC">           1 :                 enemyName, err := raw.SelectEnemyByWeight(enemyTable, rng, int(danger))</span></span>
-<span id="L479"><span class="lineNum">     479</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
-<span id="L480"><span class="lineNum">     480</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;failed to select urban enemy: %w&quot;, err)</span></span>
-<span id="L481"><span class="lineNum">     481</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L482"><span class="lineNum">     482</span> <span class="tlaGNC">           1 :                 if enemyName == &quot;&quot; {</span></span>
-<span id="L483"><span class="lineNum">     483</span> <span class="tlaUNC">           0 :                         continue // 危険度帯に該当する敵がいなければこの1体は諦める</span></span>
-<span id="L484"><span class="lineNum">     484</span>              :                 }</span>
-<span id="L485"><span class="lineNum">     485</span>              :                 // 敵は街路に湧かせ、建物の footprint と壁の上は避ける。占有は footprint 全域に及ぶので、一度引いて</span>
-<span id="L486"><span class="lineNum">     486</span>              :                 // 塞がっていたら目標数を満たすよう空きが出るまで位置を引き直す。試行を尽くしても空かなければその</span>
-<span id="L487"><span class="lineNum">     487</span>              :                 // 1体は諦める。抽選順は固定なので同じ seed なら同じ結果になる</span>
-<span id="L488"><span class="lineNum">     488</span> <span class="tlaGNC">           1 :                 for range urbanSpawnTries {</span></span>
-<span id="L489"><span class="lineNum">     489</span> <span class="tlaGNC">           1 :                         lx := consts.Tile(rng.IntN(int(g.chunkW)))</span></span>
-<span id="L490"><span class="lineNum">     490</span> <span class="tlaGNC">           1 :                         ly := consts.Tile(rng.IntN(int(g.chunkH)))</span></span>
-<span id="L491"><span class="lineNum">     491</span> <span class="tlaGNC">           1 :                         pos := plane.Coord[consts.Tile]{X: g.offsetX + lx, Y: g.offsetY + ly}</span></span>
-<span id="L492"><span class="lineNum">     492</span> <span class="tlaGNC">           1 :                         if isWall(lx, ly) || occupied[pos] {</span></span>
-<span id="L493"><span class="lineNum">     493</span> <span class="tlaGNC">           1 :                                 continue</span></span>
-<span id="L494"><span class="lineNum">     494</span>              :                         }</span>
-<span id="L495"><span class="lineNum">     495</span> <span class="tlaGNC">           1 :                         if _, err := lifecycle.SpawnEnemy(world, pos, enemyName); err != nil {</span></span>
-<span id="L496"><span class="lineNum">     496</span> <span class="tlaUNC">           0 :                                 return fmt.Errorf(&quot;failed to place urban enemy: %w&quot;, err)</span></span>
-<span id="L497"><span class="lineNum">     497</span> <span class="tlaUNC">           0 :                         }</span></span>
-<span id="L498"><span class="lineNum">     498</span> <span class="tlaGNC">           1 :                         break</span></span>
-<span id="L499"><span class="lineNum">     499</span>              :                 }</span>
-<span id="L500"><span class="lineNum">     500</span>              :         }</span>
-<span id="L501"><span class="lineNum">     501</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L502"><span class="lineNum">     502</span>              : }</span>
-<span id="L503"><span class="lineNum">     503</span>              : </span>
-<span id="L504"><span class="lineNum">     504</span>              : // urbanSpawnTries は敵1体あたり街路の空きタイルを探す最大試行数。建物が footprint 全域を占有し有効タイルが</span>
-<span id="L505"><span class="lineNum">     505</span>              : // 減るので、数回の引き直しで目標数をほぼ満たせるだけの余裕を持たせる。</span>
-<span id="L506"><span class="lineNum">     506</span>              : const urbanSpawnTries = 24</span>
-<span id="L507"><span class="lineNum">     507</span>              : </span>
-<span id="L508"><span class="lineNum">     508</span>              : // tileIndex はチャンク生成中に地物が共有するタイルと置物の座標引き索引。地物が壁や道を置換するときと、置物を重ねないか</span>
-<span id="L509"><span class="lineNum">     509</span>              : // 確かめるときに使う。どちらも最初に必要とした地物が範囲を1度だけ走査して作り、以降の地物は再利用する。置物の索引は</span>
-<span id="L510"><span class="lineNum">     510</span>              : // hasProp を呼ぶ地物が無いチャンクでは作られず、addProp も何もしない。replaceTile が置換後の実体を書き戻し、地物が置いた</span>
-<span id="L511"><span class="lineNum">     511</span>              : // 置物を addProp が書き足すので、地物をまたいでも索引は実状態を映し続ける</span>
-<span id="L512"><span class="lineNum">     512</span>              : type tileIndex struct {</span>
-<span id="L513"><span class="lineNum">     513</span>              :         world    w.World</span>
-<span id="L514"><span class="lineNum">     514</span>              :         loX, hiX consts.Tile</span>
-<span id="L515"><span class="lineNum">     515</span>              :         tiles    map[gc.GridElement]ecs.Entity</span>
-<span id="L516"><span class="lineNum">     516</span>              :         props    map[plane.Coord[consts.Tile]]bool</span>
-<span id="L517"><span class="lineNum">     517</span>              : }</span>
-<span id="L518"><span class="lineNum">     518</span>              : </span>
-<span id="L519"><span class="lineNum">     519</span>              : // get はタイルの索引を返す。未構築なら、最初に呼んだ地物が範囲を走査して作る</span>
-<span id="L520"><span class="lineNum">     520</span>              : func (ix *tileIndex) get() map[gc.GridElement]ecs.Entity {</span>
-<span id="L521"><span class="lineNum">     521</span> <span class="tlaGNC">           1 :         if ix.tiles == nil {</span></span>
-<span id="L522"><span class="lineNum">     522</span> <span class="tlaGNC">           1 :                 ix.tiles = tileEntitiesInRange(ix.world, ix.loX, ix.hiX)</span></span>
-<span id="L523"><span class="lineNum">     523</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L524"><span class="lineNum">     524</span> <span class="tlaGNC">           1 :         return ix.tiles</span></span>
-<span id="L525"><span class="lineNum">     525</span>              : }</span>
-<span id="L526"><span class="lineNum">     526</span>              : </span>
-<span id="L527"><span class="lineNum">     527</span>              : // hasProp は pos に置物があるかを返す</span>
-<span id="L528"><span class="lineNum">     528</span>              : func (ix *tileIndex) hasProp(pos plane.Coord[consts.Tile]) bool {</span>
-<span id="L529"><span class="lineNum">     529</span> <span class="tlaGNC">           1 :         if ix.props == nil {</span></span>
-<span id="L530"><span class="lineNum">     530</span> <span class="tlaGNC">           1 :                 ix.props = map[plane.Coord[consts.Tile]]bool{}</span></span>
-<span id="L531"><span class="lineNum">     531</span> <span class="tlaGNC">           1 :                 q := query.ActiveFilter2[gc.GridElement, gc.Prop](ix.world).Query()</span></span>
-<span id="L532"><span class="lineNum">     532</span> <span class="tlaGNC">           1 :                 for q.Next() {</span></span>
-<span id="L533"><span class="lineNum">     533</span> <span class="tlaGNC">           1 :                         if g := ix.world.Components.GridElement.Get(q.Entity()); g.X &gt;= ix.loX &amp;&amp; g.X &lt; ix.hiX {</span></span>
-<span id="L534"><span class="lineNum">     534</span> <span class="tlaGNC">           1 :                                 ix.props[g.Coord] = true</span></span>
-<span id="L535"><span class="lineNum">     535</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L536"><span class="lineNum">     536</span>              :                 }</span>
-<span id="L537"><span class="lineNum">     537</span>              :         }</span>
-<span id="L538"><span class="lineNum">     538</span> <span class="tlaGNC">           1 :         return ix.props[pos]</span></span>
-<span id="L539"><span class="lineNum">     539</span>              : }</span>
-<span id="L540"><span class="lineNum">     540</span>              : </span>
-<span id="L541"><span class="lineNum">     541</span>              : // addProp は pos に置いた実体 e が置物で、索引の範囲の中なら索引に足す。索引が未構築なら、後の構築の走査が e を拾う</span>
-<span id="L542"><span class="lineNum">     542</span>              : func (ix *tileIndex) addProp(e ecs.Entity, pos plane.Coord[consts.Tile]) {</span>
-<span id="L543"><span class="lineNum">     543</span> <span class="tlaGNC">           1 :         if ix.props != nil &amp;&amp; pos.X &gt;= ix.loX &amp;&amp; pos.X &lt; ix.hiX &amp;&amp; ix.world.Components.Prop.Has(e) {</span></span>
-<span id="L544"><span class="lineNum">     544</span> <span class="tlaGNC">           1 :                 ix.props[pos] = true</span></span>
-<span id="L545"><span class="lineNum">     545</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L546"><span class="lineNum">     546</span>              : }</span>
-<span id="L547"><span class="lineNum">     547</span>              : </span>
-<span id="L548"><span class="lineNum">     548</span>              : // tileEntitiesInRange は X 範囲 [loX, hiX) のタイルエンティティを座標引きできるよう集める。</span>
-<span id="L549"><span class="lineNum">     549</span>              : func tileEntitiesInRange(world w.World, loX, hiX consts.Tile) map[gc.GridElement]ecs.Entity {</span>
-<span id="L550"><span class="lineNum">     550</span> <span class="tlaGNC">           1 :         tiles := make(map[gc.GridElement]ecs.Entity)</span></span>
-<span id="L551"><span class="lineNum">     551</span> <span class="tlaGNC">           1 :         q := query.ActiveFilter2[gc.GridElement, gc.Tile](world).Query()</span></span>
-<span id="L552"><span class="lineNum">     552</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
-<span id="L553"><span class="lineNum">     553</span> <span class="tlaGNC">           1 :                 e := q.Entity()</span></span>
-<span id="L554"><span class="lineNum">     554</span> <span class="tlaGNC">           1 :                 g := *world.Components.GridElement.Get(e)</span></span>
-<span id="L555"><span class="lineNum">     555</span> <span class="tlaGNC">           1 :                 if g.X &gt;= loX &amp;&amp; g.X &lt; hiX {</span></span>
-<span id="L556"><span class="lineNum">     556</span> <span class="tlaGNC">           1 :                         tiles[g] = e</span></span>
-<span id="L557"><span class="lineNum">     557</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L558"><span class="lineNum">     558</span>              :         }</span>
-<span id="L559"><span class="lineNum">     559</span> <span class="tlaGNC">           1 :         return tiles</span></span>
-<span id="L560"><span class="lineNum">     560</span>              : }</span>
-<span id="L561"><span class="lineNum">     561</span>              : </span>
-<span id="L562"><span class="lineNum">     562</span>              : // replaceTile は座標のタイルを取り除き、tileID のタイルへ置き換える。</span>
-<span id="L563"><span class="lineNum">     563</span>              : // オートタイルのタイルは添字を仮の 0 で置き、後段の RecalcAutotileInRect が実状態から揃える。</span>
-<span id="L564"><span class="lineNum">     564</span>              : // 単一の絵柄のタイルは添字を付けない。付けると絵の名前に添字が付き、絵が引けずに描かれない</span>
-<span id="L565"><span class="lineNum">     565</span>              : func replaceTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileID rawschema.TileId) (ecs.Entity, error) {</span>
-<span id="L566"><span class="lineNum">     566</span> <span class="tlaGNC">           1 :         row, err := raw.GetTile(world.Resources.RawMaster, tileID)</span></span>
-<span id="L567"><span class="lineNum">     567</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L568"><span class="lineNum">     568</span> <span class="tlaGNC">           1 :                 return ecs.Entity{}, err</span></span>
-<span id="L569"><span class="lineNum">     569</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L570"><span class="lineNum">     570</span> <span class="tlaGNC">           1 :         var index *int</span></span>
-<span id="L571"><span class="lineNum">     571</span> <span class="tlaGNC">           1 :         if row.Spawn != nil &amp;&amp; row.Spawn.Autotile {</span></span>
-<span id="L572"><span class="lineNum">     572</span> <span class="tlaGNC">           1 :                 index = new(0)</span></span>
-<span id="L573"><span class="lineNum">     573</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L574"><span class="lineNum">     574</span> <span class="tlaGNC">           1 :         return replaceTileIndexed(world, tiles, pos, tileID, index)</span></span>
-<span id="L575"><span class="lineNum">     575</span>              : }</span>
-<span id="L576"><span class="lineNum">     576</span>              : </span>
-<span id="L577"><span class="lineNum">     577</span>              : // replaceTileIndexed は replaceTile と同じく置き換え、オートタイル添字 index を渡す。オートタイルしないタイルは nil を渡す</span>
-<span id="L578"><span class="lineNum">     578</span>              : func replaceTileIndexed(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileID rawschema.TileId, index *int) (ecs.Entity, error) {</span>
-<span id="L579"><span class="lineNum">     579</span> <span class="tlaGNC">           1 :         g := gc.GridElement{Coord: pos}</span></span>
-<span id="L580"><span class="lineNum">     580</span> <span class="tlaGNC">           1 :         if e, ok := tiles[g]; ok &amp;&amp; world.ECS.Alive(e) {</span></span>
-<span id="L581"><span class="lineNum">     581</span> <span class="tlaGNC">           1 :                 world.ECS.RemoveEntity(e)</span></span>
-<span id="L582"><span class="lineNum">     582</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L583"><span class="lineNum">     583</span> <span class="tlaGNC">           1 :         e, err := lifecycle.SpawnTile(world, tileID, pos.X, pos.Y, index)</span></span>
-<span id="L584"><span class="lineNum">     584</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L585"><span class="lineNum">     585</span> <span class="tlaUNC">           0 :                 return ecs.Entity{}, err</span></span>
-<span id="L586"><span class="lineNum">     586</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L587"><span class="lineNum">     587</span>              :         // 置換後の実体を索引へ書き戻す。索引を地物間で共有するため、後続の地物が同じ座標を</span>
-<span id="L588"><span class="lineNum">     588</span>              :         // 正しく再置換でき、旧タイルの二重残留を防ぐ。呼び出し側が実体へ属性を足せるよう返す</span>
-<span id="L589"><span class="lineNum">     589</span> <span class="tlaGNC">           1 :         tiles[g] = e</span></span>
-<span id="L590"><span class="lineNum">     590</span> <span class="tlaGNC">           1 :         return e, nil</span></span>
-<span id="L591"><span class="lineNum">     591</span>              : }</span>
+<span id="L476"><span class="lineNum">     476</span> <span class="tlaGNC">           1 :         for range random.Scale(rng, enemies.Roll(rng), multiplier) {</span></span>
+<span id="L477"><span class="lineNum">     477</span> <span class="tlaGNC">           1 :                 enemyName, err := raw.SelectEnemyByWeight(enemyTable, rng, int(danger))</span></span>
+<span id="L478"><span class="lineNum">     478</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
+<span id="L479"><span class="lineNum">     479</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;failed to select urban enemy: %w&quot;, err)</span></span>
+<span id="L480"><span class="lineNum">     480</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L481"><span class="lineNum">     481</span> <span class="tlaGNC">           1 :                 if enemyName == &quot;&quot; {</span></span>
+<span id="L482"><span class="lineNum">     482</span> <span class="tlaUNC">           0 :                         continue // 危険度帯に該当する敵がいなければこの1体は諦める</span></span>
+<span id="L483"><span class="lineNum">     483</span>              :                 }</span>
+<span id="L484"><span class="lineNum">     484</span>              :                 // 敵は街路に湧かせ、建物の footprint と壁の上は避ける。占有は footprint 全域に及ぶので、一度引いて</span>
+<span id="L485"><span class="lineNum">     485</span>              :                 // 塞がっていたら目標数を満たすよう空きが出るまで位置を引き直す。試行を尽くしても空かなければその</span>
+<span id="L486"><span class="lineNum">     486</span>              :                 // 1体は諦める。抽選順は固定なので同じ seed なら同じ結果になる</span>
+<span id="L487"><span class="lineNum">     487</span> <span class="tlaGNC">           1 :                 for range urbanSpawnTries {</span></span>
+<span id="L488"><span class="lineNum">     488</span> <span class="tlaGNC">           1 :                         lx := consts.Tile(rng.IntN(int(g.chunkW)))</span></span>
+<span id="L489"><span class="lineNum">     489</span> <span class="tlaGNC">           1 :                         ly := consts.Tile(rng.IntN(int(g.chunkH)))</span></span>
+<span id="L490"><span class="lineNum">     490</span> <span class="tlaGNC">           1 :                         pos := plane.Coord[consts.Tile]{X: g.offsetX + lx, Y: g.offsetY + ly}</span></span>
+<span id="L491"><span class="lineNum">     491</span> <span class="tlaGNC">           1 :                         if isWall(lx, ly) || occupied[pos] {</span></span>
+<span id="L492"><span class="lineNum">     492</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L493"><span class="lineNum">     493</span>              :                         }</span>
+<span id="L494"><span class="lineNum">     494</span> <span class="tlaGNC">           1 :                         if _, err := lifecycle.SpawnEnemy(world, pos, enemyName); err != nil {</span></span>
+<span id="L495"><span class="lineNum">     495</span> <span class="tlaUNC">           0 :                                 return fmt.Errorf(&quot;failed to place urban enemy: %w&quot;, err)</span></span>
+<span id="L496"><span class="lineNum">     496</span> <span class="tlaUNC">           0 :                         }</span></span>
+<span id="L497"><span class="lineNum">     497</span> <span class="tlaGNC">           1 :                         break</span></span>
+<span id="L498"><span class="lineNum">     498</span>              :                 }</span>
+<span id="L499"><span class="lineNum">     499</span>              :         }</span>
+<span id="L500"><span class="lineNum">     500</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L501"><span class="lineNum">     501</span>              : }</span>
+<span id="L502"><span class="lineNum">     502</span>              : </span>
+<span id="L503"><span class="lineNum">     503</span>              : // urbanSpawnTries は敵1体あたり街路の空きタイルを探す最大試行数。建物が footprint 全域を占有し有効タイルが</span>
+<span id="L504"><span class="lineNum">     504</span>              : // 減るので、数回の引き直しで目標数をほぼ満たせるだけの余裕を持たせる。</span>
+<span id="L505"><span class="lineNum">     505</span>              : const urbanSpawnTries = 24</span>
+<span id="L506"><span class="lineNum">     506</span>              : </span>
+<span id="L507"><span class="lineNum">     507</span>              : // tileIndex はチャンク生成中に地物が共有するタイルと置物の座標引き索引。地物が壁や道を置換するときと、置物を重ねないか</span>
+<span id="L508"><span class="lineNum">     508</span>              : // 確かめるときに使う。どちらも最初に必要とした地物が範囲を1度だけ走査して作り、以降の地物は再利用する。置物の索引は</span>
+<span id="L509"><span class="lineNum">     509</span>              : // hasProp を呼ぶ地物が無いチャンクでは作られず、addProp も何もしない。replaceTile が置換後の実体を書き戻し、地物が置いた</span>
+<span id="L510"><span class="lineNum">     510</span>              : // 置物を addProp が書き足すので、地物をまたいでも索引は実状態を映し続ける</span>
+<span id="L511"><span class="lineNum">     511</span>              : type tileIndex struct {</span>
+<span id="L512"><span class="lineNum">     512</span>              :         world    w.World</span>
+<span id="L513"><span class="lineNum">     513</span>              :         loX, hiX consts.Tile</span>
+<span id="L514"><span class="lineNum">     514</span>              :         tiles    map[gc.GridElement]ecs.Entity</span>
+<span id="L515"><span class="lineNum">     515</span>              :         props    map[plane.Coord[consts.Tile]]bool</span>
+<span id="L516"><span class="lineNum">     516</span>              : }</span>
+<span id="L517"><span class="lineNum">     517</span>              : </span>
+<span id="L518"><span class="lineNum">     518</span>              : // get はタイルの索引を返す。未構築なら、最初に呼んだ地物が範囲を走査して作る</span>
+<span id="L519"><span class="lineNum">     519</span>              : func (ix *tileIndex) get() map[gc.GridElement]ecs.Entity {</span>
+<span id="L520"><span class="lineNum">     520</span> <span class="tlaGNC">           1 :         if ix.tiles == nil {</span></span>
+<span id="L521"><span class="lineNum">     521</span> <span class="tlaGNC">           1 :                 ix.tiles = tileEntitiesInRange(ix.world, ix.loX, ix.hiX)</span></span>
+<span id="L522"><span class="lineNum">     522</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L523"><span class="lineNum">     523</span> <span class="tlaGNC">           1 :         return ix.tiles</span></span>
+<span id="L524"><span class="lineNum">     524</span>              : }</span>
+<span id="L525"><span class="lineNum">     525</span>              : </span>
+<span id="L526"><span class="lineNum">     526</span>              : // hasProp は pos に置物があるかを返す</span>
+<span id="L527"><span class="lineNum">     527</span>              : func (ix *tileIndex) hasProp(pos plane.Coord[consts.Tile]) bool {</span>
+<span id="L528"><span class="lineNum">     528</span> <span class="tlaGNC">           1 :         if ix.props == nil {</span></span>
+<span id="L529"><span class="lineNum">     529</span> <span class="tlaGNC">           1 :                 ix.props = map[plane.Coord[consts.Tile]]bool{}</span></span>
+<span id="L530"><span class="lineNum">     530</span> <span class="tlaGNC">           1 :                 q := query.ActiveFilter2[gc.GridElement, gc.Prop](ix.world).Query()</span></span>
+<span id="L531"><span class="lineNum">     531</span> <span class="tlaGNC">           1 :                 for q.Next() {</span></span>
+<span id="L532"><span class="lineNum">     532</span> <span class="tlaGNC">           1 :                         if g := ix.world.Components.GridElement.Get(q.Entity()); g.X &gt;= ix.loX &amp;&amp; g.X &lt; ix.hiX {</span></span>
+<span id="L533"><span class="lineNum">     533</span> <span class="tlaGNC">           1 :                                 ix.props[g.Coord] = true</span></span>
+<span id="L534"><span class="lineNum">     534</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L535"><span class="lineNum">     535</span>              :                 }</span>
+<span id="L536"><span class="lineNum">     536</span>              :         }</span>
+<span id="L537"><span class="lineNum">     537</span> <span class="tlaGNC">           1 :         return ix.props[pos]</span></span>
+<span id="L538"><span class="lineNum">     538</span>              : }</span>
+<span id="L539"><span class="lineNum">     539</span>              : </span>
+<span id="L540"><span class="lineNum">     540</span>              : // addProp は pos に置いた実体 e が置物で、索引の範囲の中なら索引に足す。索引が未構築なら、後の構築の走査が e を拾う</span>
+<span id="L541"><span class="lineNum">     541</span>              : func (ix *tileIndex) addProp(e ecs.Entity, pos plane.Coord[consts.Tile]) {</span>
+<span id="L542"><span class="lineNum">     542</span> <span class="tlaGNC">           1 :         if ix.props != nil &amp;&amp; pos.X &gt;= ix.loX &amp;&amp; pos.X &lt; ix.hiX &amp;&amp; ix.world.Components.Prop.Has(e) {</span></span>
+<span id="L543"><span class="lineNum">     543</span> <span class="tlaGNC">           1 :                 ix.props[pos] = true</span></span>
+<span id="L544"><span class="lineNum">     544</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L545"><span class="lineNum">     545</span>              : }</span>
+<span id="L546"><span class="lineNum">     546</span>              : </span>
+<span id="L547"><span class="lineNum">     547</span>              : // tileEntitiesInRange は X 範囲 [loX, hiX) のタイルエンティティを座標引きできるよう集める。</span>
+<span id="L548"><span class="lineNum">     548</span>              : func tileEntitiesInRange(world w.World, loX, hiX consts.Tile) map[gc.GridElement]ecs.Entity {</span>
+<span id="L549"><span class="lineNum">     549</span> <span class="tlaGNC">           1 :         tiles := make(map[gc.GridElement]ecs.Entity)</span></span>
+<span id="L550"><span class="lineNum">     550</span> <span class="tlaGNC">           1 :         q := query.ActiveFilter2[gc.GridElement, gc.Tile](world).Query()</span></span>
+<span id="L551"><span class="lineNum">     551</span> <span class="tlaGNC">           1 :         for q.Next() {</span></span>
+<span id="L552"><span class="lineNum">     552</span> <span class="tlaGNC">           1 :                 e := q.Entity()</span></span>
+<span id="L553"><span class="lineNum">     553</span> <span class="tlaGNC">           1 :                 g := *world.Components.GridElement.Get(e)</span></span>
+<span id="L554"><span class="lineNum">     554</span> <span class="tlaGNC">           1 :                 if g.X &gt;= loX &amp;&amp; g.X &lt; hiX {</span></span>
+<span id="L555"><span class="lineNum">     555</span> <span class="tlaGNC">           1 :                         tiles[g] = e</span></span>
+<span id="L556"><span class="lineNum">     556</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L557"><span class="lineNum">     557</span>              :         }</span>
+<span id="L558"><span class="lineNum">     558</span> <span class="tlaGNC">           1 :         return tiles</span></span>
+<span id="L559"><span class="lineNum">     559</span>              : }</span>
+<span id="L560"><span class="lineNum">     560</span>              : </span>
+<span id="L561"><span class="lineNum">     561</span>              : // replaceTile は座標のタイルを取り除き、tileID のタイルへ置き換える。</span>
+<span id="L562"><span class="lineNum">     562</span>              : // オートタイルのタイルは添字を仮の 0 で置き、後段の RecalcAutotileInRect が実状態から揃える。</span>
+<span id="L563"><span class="lineNum">     563</span>              : // 単一の絵柄のタイルは添字を付けない。付けると絵の名前に添字が付き、絵が引けずに描かれない</span>
+<span id="L564"><span class="lineNum">     564</span>              : func replaceTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileID rawschema.TileId) (ecs.Entity, error) {</span>
+<span id="L565"><span class="lineNum">     565</span> <span class="tlaGNC">           1 :         row, err := raw.GetTile(world.Resources.RawMaster, tileID)</span></span>
+<span id="L566"><span class="lineNum">     566</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L567"><span class="lineNum">     567</span> <span class="tlaGNC">           1 :                 return ecs.Entity{}, err</span></span>
+<span id="L568"><span class="lineNum">     568</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L569"><span class="lineNum">     569</span> <span class="tlaGNC">           1 :         var index *int</span></span>
+<span id="L570"><span class="lineNum">     570</span> <span class="tlaGNC">           1 :         if row.Spawn != nil &amp;&amp; row.Spawn.Autotile {</span></span>
+<span id="L571"><span class="lineNum">     571</span> <span class="tlaGNC">           1 :                 index = new(0)</span></span>
+<span id="L572"><span class="lineNum">     572</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L573"><span class="lineNum">     573</span> <span class="tlaGNC">           1 :         return replaceTileIndexed(world, tiles, pos, tileID, index)</span></span>
+<span id="L574"><span class="lineNum">     574</span>              : }</span>
+<span id="L575"><span class="lineNum">     575</span>              : </span>
+<span id="L576"><span class="lineNum">     576</span>              : // replaceTileIndexed は replaceTile と同じく置き換え、オートタイル添字 index を渡す。オートタイルしないタイルは nil を渡す</span>
+<span id="L577"><span class="lineNum">     577</span>              : func replaceTileIndexed(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileID rawschema.TileId, index *int) (ecs.Entity, error) {</span>
+<span id="L578"><span class="lineNum">     578</span> <span class="tlaGNC">           1 :         g := gc.GridElement{Coord: pos}</span></span>
+<span id="L579"><span class="lineNum">     579</span> <span class="tlaGNC">           1 :         if e, ok := tiles[g]; ok &amp;&amp; world.ECS.Alive(e) {</span></span>
+<span id="L580"><span class="lineNum">     580</span> <span class="tlaGNC">           1 :                 world.ECS.RemoveEntity(e)</span></span>
+<span id="L581"><span class="lineNum">     581</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L582"><span class="lineNum">     582</span> <span class="tlaGNC">           1 :         e, err := lifecycle.SpawnTile(world, tileID, pos.X, pos.Y, index)</span></span>
+<span id="L583"><span class="lineNum">     583</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L584"><span class="lineNum">     584</span> <span class="tlaUNC">           0 :                 return ecs.Entity{}, err</span></span>
+<span id="L585"><span class="lineNum">     585</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L586"><span class="lineNum">     586</span>              :         // 置換後の実体を索引へ書き戻す。索引を地物間で共有するため、後続の地物が同じ座標を</span>
+<span id="L587"><span class="lineNum">     587</span>              :         // 正しく再置換でき、旧タイルの二重残留を防ぐ。呼び出し側が実体へ属性を足せるよう返す</span>
+<span id="L588"><span class="lineNum">     588</span> <span class="tlaGNC">           1 :         tiles[g] = e</span></span>
+<span id="L589"><span class="lineNum">     589</span> <span class="tlaGNC">           1 :         return e, nil</span></span>
+<span id="L590"><span class="lineNum">     590</span>              : }</span>
         </pre>
               </td>
             </tr>

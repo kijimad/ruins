@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 12:38:32</td>
+            <td class="headerValue">2026-12-20 13:03:54</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -86,9 +86,9 @@
 <span id="L24"><span class="lineNum">      24</span>              :         errDrawLoot = errors.New(&quot;failed to draw item&quot;)</span>
 <span id="L25"><span class="lineNum">      25</span>              : )</span>
 <span id="L26"><span class="lineNum">      26</span>              : </span>
-<span id="L27"><span class="lineNum">      27</span>              : // FillStorage は収納 storage に、置物の行 prop の件数のダイスの回数だけ戦利品表 tableID から危険度 danger で引いて入れる。</span>
+<span id="L27"><span class="lineNum">      27</span>              : // FillStorage は収納 storage に、置物の行 prop の件数のダイスに倍率 multiplier を掛けた回数だけ、戦利品表 tableID から危険度 danger で引いて入れる。</span>
 <span id="L28"><span class="lineNum">      28</span>              : // prop は収納を持つ行に限る。件数を持たない行は1回引く。何も入らなければ開けない置物にする</span>
-<span id="L29"><span class="lineNum">      29</span>              : func FillStorage(world w.World, storage ecs.Entity, prop rawschema.Prop, tableID rawschema.ItemTableId, danger consts.Danger, rng *rand.Rand) error {</span>
+<span id="L29"><span class="lineNum">      29</span>              : func FillStorage(world w.World, storage ecs.Entity, prop rawschema.Prop, tableID rawschema.ItemTableId, danger consts.Danger, multiplier float64, rng *rand.Rand) error {</span>
 <span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         table, err := raw.GetItemTable(world.Resources.RawMaster, tableID)</span></span>
 <span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;failed to get ItemTable '%s': %w&quot;, tableID, err)</span></span>
@@ -101,7 +101,7 @@
 <span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :                 dice = d</span></span>
 <span id="L41"><span class="lineNum">      41</span>              :         }</span>
-<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         for range dice.Roll(rng) {</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         for range random.Scale(rng, dice.Roll(rng), multiplier) {</span></span>
 <span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :                 draws, err := raw.DrawFromItemTable(world.Resources.RawMaster, table, rng, int(danger))</span></span>
 <span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
 <span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;%w: %w&quot;, errDrawLoot, err)</span></span>
