@@ -50,7 +50,7 @@ func TestChangedTestFiles(t *testing.T) {
 		wantErr   error
 	}{
 		{
-			// a は変更、b は追加、c は削除してディレクトリに .go が残らない、
+			// a は変更、b は追加、c は削除してディレクトリに .go でない物だけが残る、
 			// d は削除して keep.go が残る、x は除外ディレクトリの配下で変更
 			name: "分岐点からHEADまでに変えたテストファイルを中身付きで返す",
 			outputs: map[string]string{
@@ -63,7 +63,7 @@ func TestChangedTestFiles(t *testing.T) {
 				`show fork:internal/p/a_test.go`:             `a base`,
 				`show HEAD:internal/p/a_test.go`:             `a head`,
 				`show HEAD:internal/p/b_test.go`:             `b head`,
-				`ls-tree -z --name-only HEAD -- internal/q/`: ``,
+				`ls-tree -z --name-only HEAD -- internal/q/`: "internal/q/README.md\x00internal/q/testdata\x00",
 				`ls-tree -z --name-only HEAD -- internal/r/`: "internal/r/keep.go\x00",
 			},
 			wantCalls: `merge-base main HEAD
@@ -79,6 +79,16 @@ ls-tree -z --name-only HEAD -- internal/r/
 				{path: "internal/p/b_test.go", head: []byte("b head")},
 				{path: "internal/r/d_test.go"},
 			},
+		},
+		{
+			name: "テストファイルを変えていなければ空を返す",
+			outputs: map[string]string{
+				`merge-base main HEAD`: "fork\n",
+				`diff -z --no-renames --name-status fork HEAD -- *_test.go`: ``,
+			},
+			wantCalls: `merge-base main HEAD
+diff -z --no-renames --name-status fork HEAD -- *_test.go
+`,
 		},
 		{
 			name:    "merge-baseが失敗したらそのエラーを返す",
