@@ -1646,7 +1646,7 @@ type Item struct {
 
 	Description EntityDescription `json:"description"`
 
-	// EatIllnessChancePercent 鮮度によらず、食べたとき食中毒を起こす確率。鮮度の段階の確率と大きい方で引く
+	// EatIllnessChancePercent 食べたとき食中毒を起こす確率の下限。鮮度の段階の確率と大きい方で引く
 	EatIllnessChancePercent *IllnessChancePercent `json:"eatIllnessChancePercent,omitempty"`
 
 	EnergyConsumer *EnergyConsumer `json:"energyConsumer,omitempty"`

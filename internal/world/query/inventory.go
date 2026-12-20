@@ -22,7 +22,7 @@ func FindStackInInventory(world w.World, owner ecs.Entity, id rawschema.ItemId) 
 	for q.Next() {
 		loc, source := q.Get()
 		entity := q.Entity()
-		if loc.Owner == owner && source.ID == id && !partlyUsed(world, entity) && !mayCauseIllness(world, entity) {
+		if loc.Owner == owner && source.ID == id && !partlyUsed(world, entity) && !freshnessMayCauseIllness(world, entity) {
 			q.Close()
 			return entity, true
 		}
@@ -30,8 +30,9 @@ func FindStackInInventory(world w.World, owner ecs.Entity, id rawschema.ItemId) 
 	return gc.InvalidEntity, false
 }
 
-// mayCauseIllness は entity の今の鮮度の段階が、食べると病気を起こしうるかを返す。腐らない物は偽
-func mayCauseIllness(world w.World, entity ecs.Entity) bool {
+// freshnessMayCauseIllness は entity の今の鮮度の段階が、食べると病気を起こしうるかを返す。腐らない物は偽。
+// 物の行の確率は見ない。見ると新鮮な生の物まで材料に選べなくなる
+func freshnessMayCauseIllness(world w.World, entity ecs.Entity) bool {
 	stage, ok := FreshnessStageOf(world, entity)
 	return ok && world.Resources.NeedDefs.FreshnessOf(stage).IllnessChancePercent > 0
 }

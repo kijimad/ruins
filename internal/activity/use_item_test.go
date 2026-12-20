@@ -540,6 +540,23 @@ func TestConsumeBehavior_applyNutrition_物と鮮度の確率の大きい方で�
 	}
 }
 
+func TestConsumeBehavior_applyNutrition_確率が0なら乱数を引かない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
+	require.NoError(t, err)
+	world.Resources.Config.RNG = rand.New(rand.NewPCG(1, 0))
+
+	actor := world.ECS.NewEntity()
+	world.Components.Hunger.Add(actor, gc.NewHunger())
+	world.Components.HealthStatus.Add(actor, &gc.HealthStatus{})
+
+	u := &eatItemBehavior
+	require.NoError(t, u.applyNutrition(NewActivity(gc.BehaviorEatItem, 1), actor, world, gc.ProvidesNutrition{Amount: 30}, bread))
+
+	assert.Equal(t, 59, world.Resources.Config.RNG.IntN(100), "NewPCG(1,0) の初回の目がまだ残っている")
+}
+
 func TestConsumeBehavior_新鮮な生肉を食べると行の確率で食中毒に罹る(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
