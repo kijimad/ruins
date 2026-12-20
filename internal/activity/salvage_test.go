@@ -20,27 +20,19 @@ func TestToolDamageMultiplier(t *testing.T) {
 		name   string
 		weapon string
 		prop   string
-		bodily bool
 		want   int
 	}{
-		{"斧で木を殴るとグレード2で3倍", "axe", "tree_a", false, 3},
-		{"モンキーレンチで木箱を殴るとグレード1で2倍", "monkey_wrench", "wooden_crate", false, 2},
-		{"斧で木箱を殴っても分類が違うので1倍", "axe", "wooden_crate", false, 1},
-		{"道具でだけ削れる木を釘バットで殴ると0倍", "nail_bat", "tree_a", false, 0},
-		{"道具でだけ削れる木を素手で殴ると0倍", "", "tree_a", true, 0},
-		{"つるはしで岩を殴るとグレード2で3倍", "pickaxe", "rock", false, 3},
-		{"金槌で岩を殴るとグレード1で2倍", "hammer", "rock", false, 2},
-		{"ブロックハンマーで岩を殴るとグレード1で2倍", "block_hammer", "rock", false, 2},
-		{"ストームハンマーで岩を殴るとグレード1で2倍", "storm_hammer", "rock", false, 2},
-		{"道具でだけ削れる岩を釘バットで殴ると0倍", "nail_bat", "rock", false, 0},
-		{"段の無い木箱を釘バットで殴ると1倍", "nail_bat", "wooden_crate", false, 1},
-		{"段の無い木箱を素手で殴ると1倍", "", "wooden_crate", true, 1},
-		{"物で削れる自販機をモンキーレンチで殴るとグレード1で2倍", "monkey_wrench", "vending_machine", false, 2},
-		{"物で削れる自販機を釘バットで殴ると1倍", "nail_bat", "vending_machine", false, 1},
-		{"物で削れる自販機に物を投げると1倍", "", "vending_machine", false, 1},
-		{"物で削れる自販機を素手で殴ると0倍", "", "vending_machine", true, 0},
-		{"分解定義の無いpropは1倍", "axe", "carpet", false, 1},
-		{"分解定義の無いpropは素手でも1倍", "", "carpet", true, 1},
+		{"斧で木を殴るとグレード2で3倍", "axe", "tree_a", 3},
+		{"モンキーレンチで木箱を殴るとグレード1で2倍", "monkey_wrench", "wooden_crate", 2},
+		{"斧で木箱を殴っても分類が違うので1倍", "axe", "wooden_crate", 1},
+		{"道具が必須の木を釘バットで殴ると0倍", "nail_bat", "tree_a", 0},
+		{"つるはしで岩を殴るとグレード2で3倍", "pickaxe", "rock", 3},
+		{"金槌で岩を殴るとグレード1で2倍", "hammer", "rock", 2},
+		{"ブロックハンマーで岩を殴るとグレード1で2倍", "block_hammer", "rock", 2},
+		{"ストームハンマーで岩を殴るとグレード1で2倍", "storm_hammer", "rock", 2},
+		{"道具が必須の岩を釘バットで殴ると0倍", "nail_bat", "rock", 0},
+		{"道具が必須でない木箱を釘バットで殴ると1倍", "nail_bat", "wooden_crate", 1},
+		{"分解定義の無いpropは1倍", "axe", "carpet", 1},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -48,17 +40,29 @@ func TestToolDamageMultiplier(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
-			weapon := gc.InvalidEntity
-			if tt.weapon != "" {
-				weapon, err = lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
-				require.NoError(t, err)
-			}
+			weapon, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
+			require.NoError(t, err)
 			target, err := lifecycle.SpawnProp(world, tt.prop, 10, 9)
 			require.NoError(t, err)
 
-			assert.Equal(t, tt.want, toolDamageMultiplier(world, weapon, target, tt.bodily))
+			assert.Equal(t, tt.want, toolDamageMultiplier(world, weapon, target))
 		})
 	}
+}
+
+func TestPropHardness(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+	require.NoError(t, err)
+	machine, err := lifecycle.SpawnProp(world, "vending_machine", 10, 9)
+	require.NoError(t, err)
+	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 11, 9)
+	require.NoError(t, err)
+
+	assert.Equal(t, []int{15, 0, 0}, []int{
+		propHardness(world, machine), propHardness(world, crate), propHardness(world, player),
+	})
 }
 
 func TestToolGrade_物を持たない攻撃は道具なしを返す(t *testing.T) {
@@ -187,7 +191,7 @@ func TestApplyAttackDamage_壊すと産出を落とす(t *testing.T) {
 
 			// 命中率の補正を大きく取り、壊れるまで必ず命中させる
 			for range 20 {
-				require.NoError(t, applyAttackDamage(player, target, world, weapon, false, attack, name, 1000, 0))
+				require.NoError(t, applyAttackDamage(player, target, world, weapon, attack, name, 1000, 0))
 				if world.Components.Dead.Has(target) {
 					break
 				}
@@ -224,7 +228,7 @@ func TestApplyAttackDamage_つるはしで岩を壊すと石を落とす(t *test
 
 	// 命中率の補正を大きく取り、壊れるまで必ず命中させる
 	for range 20 {
-		require.NoError(t, applyAttackDamage(player, rock, world, weapon, false, attack, name, 1000, 0))
+		require.NoError(t, applyAttackDamage(player, rock, world, weapon, attack, name, 1000, 0))
 		if world.Components.Dead.Has(rock) {
 			break
 		}

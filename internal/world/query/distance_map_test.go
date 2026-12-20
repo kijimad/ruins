@@ -81,7 +81,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		assert.Equal(t, int32(2), d, "下の段を回り道して着く")
 	})
 
-	t.Run("物で削れる置物は体の攻撃で削れないので壁として数え、群れは回り道を下る", func(t *testing.T) {
+	t.Run("硬い置物は削れない敵もいるので壁として数え、群れは回り道を下る", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		si := GetSpatialIndex(world)

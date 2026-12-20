@@ -216,12 +216,8 @@ func TestValidateDisassemblies(t *testing.T) {
 			prop: rawschema.Prop{Name: "棚", Hp: new(rawschema.HitPoints(10)), Disassembly: &rawschema.Disassembly{ToolCategory: new("prying")}},
 		},
 		{
-			name: "物で削れる段は道具の分類が無くても通る",
-			prop: rawschema.Prop{Name: "自販機", Hp: new(rawschema.HitPoints(10)), Disassembly: &rawschema.Disassembly{BreakableBy: new(rawschema.DisassemblyBreakableByObject)}},
-		},
-		{
-			name:    "道具でだけ削れる段なのに道具の分類が無いとエラー",
-			prop:    rawschema.Prop{Name: "木", Hp: new(rawschema.HitPoints(10)), Disassembly: &rawschema.Disassembly{BreakableBy: new(rawschema.DisassemblyBreakableByTool)}},
+			name:    "道具が必須なのに道具の分類が無いとエラー",
+			prop:    rawschema.Prop{Name: "木", Hp: new(rawschema.HitPoints(10)), Disassembly: &rawschema.Disassembly{ToolRequired: new(true)}},
 			wantErr: errDisassemblyToolRequiredNoTool,
 		},
 		{

@@ -132,7 +132,7 @@ func (sb *ShootBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wor
 	hitModifier += accuracyBonus
 
 	// ダメージ適用（共通関数を使用）
-	if err := applyAttackDamage(actor, target, world, weapon, false, fire, weaponName, hitModifier, damageBonus); err != nil {
+	if err := applyAttackDamage(actor, target, world, weapon, fire, weaponName, hitModifier, damageBonus); err != nil {
 		return err
 	}
 

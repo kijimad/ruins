@@ -918,19 +918,18 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	return entitySpec, nil
 }
 
-// ResistsWithoutTool は分解定義 def の prop が、合う道具でない攻撃では削れないかを返す。bodily は素手や敵の体の攻撃なら真にする。
-// def が nil か breakableBy を持たなければ何でも削れる
-func ResistsWithoutTool(def *rawschema.Disassembly, bodily bool) bool {
-	if def == nil || def.BreakableBy == nil {
-		return false
+// PropHardness は name の置物の硬さを返す。置物でないか硬さを省いた行なら0
+func PropHardness(raws rawschema.Raws, name string) int {
+	prop, ok := FindByKey(raws.Props, func(p rawschema.Prop) string { return p.Id }, name)
+	if !ok || prop.Hardness == nil {
+		return 0
 	}
-	switch *def.BreakableBy {
-	case rawschema.DisassemblyBreakableByTool:
-		return true
-	case rawschema.DisassemblyBreakableByObject:
-		return bodily
-	}
-	return false
+	return *prop.Hardness
+}
+
+// ToolRequired は分解定義 def が、合う道具が無いと殴っても削れない定義かを返す。def が nil なら道具は要らない
+func ToolRequired(def *rawschema.Disassembly) bool {
+	return def != nil && def.ToolRequired != nil && *def.ToolRequired
 }
 
 // FindDisassembly は指定された名前の prop の分解定義を返す

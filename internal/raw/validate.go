@@ -224,7 +224,7 @@ func validateLandmarkMinDanger(raws rawschema.Raws) error {
 	return nil
 }
 
-// validateDisassemblies は prop の分解定義が、合う道具でだけ削れるなら分類を持ち、prop が HP を持つことを検証する
+// validateDisassemblies は prop の分解定義が、道具が必須なら分類を持ち、prop が HP を持つことを検証する
 func validateDisassemblies(raws rawschema.Raws) error {
 	props := PtrSlice(raws.Props)
 	for i := range props {
@@ -232,7 +232,7 @@ func validateDisassemblies(raws rawschema.Raws) error {
 		if def == nil {
 			continue
 		}
-		if def.BreakableBy != nil && *def.BreakableBy == rawschema.DisassemblyBreakableByTool && def.ToolCategory == nil {
+		if ToolRequired(def) && def.ToolCategory == nil {
 			return fmt.Errorf("prop %q: %w", props[i].Name, errDisassemblyToolRequiredNoTool)
 		}
 		if props[i].Hp == nil {

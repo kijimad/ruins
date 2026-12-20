@@ -30,9 +30,8 @@ func toolGrade(world w.World, weapon ecs.Entity, def *rawschema.Disassembly) (in
 	return 0, false
 }
 
-// toolDamageMultiplier は weapon で prop を攻撃するときの道具のダメージ倍率を返す。bodily は素手や敵の体の攻撃なら真にする。
-// 合う道具で 1+グレード、合う道具でない攻撃を prop が受け付けなければ0、他は1
-func toolDamageMultiplier(world w.World, weapon, target ecs.Entity, bodily bool) int {
+// toolDamageMultiplier は weapon で prop を攻撃するときの道具のダメージ倍率を返す。合う道具で 1+グレード、道具が必須で無ければ0、他は1
+func toolDamageMultiplier(world w.World, weapon, target ecs.Entity) int {
 	if !world.Components.Prop.Has(target) {
 		return 1
 	}
@@ -44,10 +43,18 @@ func toolDamageMultiplier(world w.World, weapon, target ecs.Entity, bodily bool)
 	switch {
 	case ok:
 		return 1 + grade
-	case raw.ResistsWithoutTool(def, bodily):
+	case raw.ToolRequired(def):
 		return 0
 	}
 	return 1
+}
+
+// propHardness は prop の target が1撃のダメージから引く硬さを返す。prop でなければ0
+func propHardness(world w.World, target ecs.Entity) int {
+	if !world.Components.Prop.Has(target) {
+		return 0
+	}
+	return raw.PropHardness(world.Resources.RawMaster, query.GetEntityID(target, world))
 }
 
 // salvageRoll は weapon で壊したときの抽選を決める。合う道具で壊したか、道具の分類が無い定義なら全枠を出す

@@ -1478,52 +1478,65 @@ func TestSpecs_地形と置物と置く設備は通り方と見通しを持つ(t
 	assert.Empty(t, missing)
 }
 
-func TestResistsWithoutTool(t *testing.T) {
+func TestToolRequired(t *testing.T) {
 	t.Parallel()
-	object := &rawschema.Disassembly{BreakableBy: new(rawschema.DisassemblyBreakableByObject)}
-	tool := &rawschema.Disassembly{BreakableBy: new(rawschema.DisassemblyBreakableByTool)}
+	yes, no := true, false
 	tests := []struct {
-		name   string
-		def    *rawschema.Disassembly
-		bodily bool
-		want   bool
+		name string
+		def  *rawschema.Disassembly
+		want bool
 	}{
-		{"分解定義が無ければ体の攻撃でも削れる", nil, true, false},
-		{"段が無ければ体の攻撃でも削れる", &rawschema.Disassembly{}, true, false},
-		{"物で削れる段は物の攻撃で削れる", object, false, false},
-		{"物で削れる段は体の攻撃で削れない", object, true, true},
-		{"道具の段は物の攻撃で削れない", tool, false, true},
-		{"道具の段は体の攻撃で削れない", tool, true, true},
+		{"分解定義が無ければ道具は要らない", nil, false},
+		{"道具が必須の欄が無ければ要らない", &rawschema.Disassembly{}, false},
+		{"道具が必須でなければ要らない", &rawschema.Disassembly{ToolRequired: &no}, false},
+		{"道具が必須なら要る", &rawschema.Disassembly{ToolRequired: &yes}, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tt.want, ResistsWithoutTool(tt.def, tt.bodily))
+			assert.Equal(t, tt.want, ToolRequired(tt.def))
 		})
 	}
 }
 
-func TestLoadFromFile_削れる攻撃の段ごとの置物(t *testing.T) {
+func TestLoadFromFile_硬さを持つ置物(t *testing.T) {
 	t.Parallel()
 	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
-	got := map[rawschema.DisassemblyBreakableBy][]string{}
+	got := map[string]int{}
 	for _, p := range *raws.Props {
-		if p.Disassembly != nil && p.Disassembly.BreakableBy != nil {
-			got[*p.Disassembly.BreakableBy] = append(got[*p.Disassembly.BreakableBy], p.Id)
+		if p.Hardness != nil {
+			got[p.Id] = *p.Hardness
 		}
 	}
-	assert.Equal(t, map[rawschema.DisassemblyBreakableBy][]string{
-		rawschema.DisassemblyBreakableByObject: {
-			"washer", "desktop_pc", "forklift", "gauge_machine", "generator_green", "generator_yellow",
-			"microwave", "refrigerator", "register", "washing_machine", "washing_machine_full",
-			"display_cooler", "vending_machine", "medical_monitor", "server_rack", "printer",
-			"water_cooler", "ticket_gate", "radio_console", "control_panel",
-		},
-		rawschema.DisassemblyBreakableByTool: {
-			"barred_window", "chain_link_fence", "security_fence", "iron_bars", "rock", "big_tree", "tree_a", "tree_b",
-		},
+	assert.Equal(t, map[string]int{
+		"washer": 15, "desktop_pc": 15, "forklift": 15, "gauge_machine": 15, "generator_green": 15,
+		"generator_yellow": 15, "microwave": 15, "refrigerator": 15, "register": 15, "washing_machine": 15,
+		"washing_machine_full": 15, "display_cooler": 15, "vending_machine": 15, "medical_monitor": 15,
+		"server_rack": 15, "printer": 15, "water_cooler": 15, "ticket_gate": 15, "radio_console": 15,
+		"control_panel": 15,
 	}, got)
+}
+
+func TestPropHardness(t *testing.T) {
+	t.Parallel()
+	hard := 7
+	raws := rawschema.Raws{Props: &[]rawschema.Prop{{Id: "safe", Hardness: &hard}, {Id: "crate"}}}
+	tests := []struct {
+		name string
+		id   string
+		want int
+	}{
+		{"硬さを書いた置物はその値", "safe", 7},
+		{"硬さを省いた置物は0", "crate", 0},
+		{"置物の行が無ければ0", "ash", 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, PropHardness(raws, tt.id))
+		})
+	}
 }
 
 // キューブの車体を動かすときは空間索引を作り直さない。設備が通れて移動コストも無いことが、その前提になる

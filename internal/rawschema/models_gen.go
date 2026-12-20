@@ -588,14 +588,13 @@ type DialoguePage = string
 // Dice ダイス表記の個数指定。固定値も 1d1 のように書く。random.ParseDice でパースする
 type Dice = string
 
-// Disassembly 分解定義。これを持つ prop は殴って壊すと産出を落とす。toolCategory の道具を構えて壊すと多く得る。
-// breakableBy を省くと何で殴っても削れる
+// Disassembly 分解定義。これを持つ prop は殴って壊すと産出を落とす。toolCategory の道具を構えて壊すと多く得る
 type Disassembly struct {
 	Bonus *[]DisassemblyBonus `json:"bonus,omitempty"`
 
-	BreakableBy *DisassemblyBreakableBy `json:"breakableBy,omitempty"`
-
 	ToolCategory *ToolCategoryId `json:"toolCategory,omitempty"`
+
+	ToolRequired *DisassemblyToolRequired `json:"toolRequired,omitempty"`
 
 	Yields []DisassemblyYield `json:"yields"`
 }
@@ -614,34 +613,11 @@ type DisassemblyBonus struct {
 	MinSkill *SkillLevel `json:"minSkill,omitempty"`
 }
 
-// DisassemblyBreakableBy 分解定義の prop を削れる攻撃。object は物で殴れば削れ、素手や敵の体の攻撃では削れない。tool は toolCategory の合う道具でだけ削れる
-type DisassemblyBreakableBy string
-
-// Defines values for DisassemblyBreakableBy.
-const (
-	DisassemblyBreakableByObject DisassemblyBreakableBy = "object"
-	DisassemblyBreakableByTool   DisassemblyBreakableBy = "tool"
-)
-
-// Valid indicates whether the value is a known member of the DisassemblyBreakableBy enum.
-func (e DisassemblyBreakableBy) Valid() bool {
-	switch e {
-	case DisassemblyBreakableByObject:
-		return true
-	case DisassemblyBreakableByTool:
-		return true
-	default:
-		return false
-	}
-}
-
-// DisassemblyBreakableByValues は DisassemblyBreakableBy の値を、スキーマに書いた順に返す。
-func DisassemblyBreakableByValues() []DisassemblyBreakableBy {
-	return []DisassemblyBreakableBy{DisassemblyBreakableByObject, DisassemblyBreakableByTool}
-}
-
 // DisassemblyChance 分解産出の確率。百分率
 type DisassemblyChance = int
+
+// DisassemblyToolRequired 分解定義の道具が無いと殴っても削れないか
+type DisassemblyToolRequired = bool
 
 // DisassemblyYield 分解の産出エントリ。chance 省略は確定枠
 type DisassemblyYield struct {
@@ -1407,6 +1383,9 @@ type GroundCoverEntry struct {
 
 	Weight int32 `json:"weight"`
 }
+
+// Hardness 置物の硬さ。合う道具の倍率を掛けたあとのダメージから引く
+type Hardness = int
 
 // HealAmount 回復固定量
 type HealAmount = int
@@ -2351,6 +2330,9 @@ type Prop struct {
 	EnergyConsumer *EnergyConsumer `json:"energyConsumer,omitempty"`
 
 	EnergyStore *EnergyStore `json:"energyStore,omitempty"`
+
+	// Hardness 1撃のダメージからこの値を引く。省くと引かない
+	Hardness *Hardness `json:"hardness,omitempty"`
 
 	HeatSource *HeatSource `json:"heatSource,omitempty"`
 

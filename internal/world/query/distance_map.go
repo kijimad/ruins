@@ -33,8 +33,8 @@ func InvalidateRaidDistanceMap(world w.World) {
 
 // buildDistanceMap は各マスの重みを書き出し、的 targets から距離を広げる。重みは Spread の前提の 1 か
 // gc.DistanceMapObstacleCost か通れないかに閉じる。空いたマスとプレイヤー側のマスは重み1にし、殴る相手を避けない。
-// プレイヤー側でないキャラクターのマスと、体の攻撃で削れる HP を持つ置物のマスは重み gc.DistanceMapObstacleCost にし、
-// 壊して進ませる。壁や地形、スポナー、体の攻撃で削れない置物は通れない
+// プレイヤー側でないキャラクターのマスと、道具が要らず硬さも無い HP を持つ置物のマスは重み gc.DistanceMapObstacleCost にし、
+// 壊して進ませる。壁や地形、スポナー、道具が無いと削れない置物、硬さを持つ置物は通れない
 func buildDistanceMap(world w.World, m *plane.DistanceMap[consts.Tile], targets []plane.Coord[consts.Tile]) {
 	si := GetSpatialIndex(world)
 	if si == nil {
@@ -47,8 +47,9 @@ func buildDistanceMap(world w.World, m *plane.DistanceMap[consts.Tile], targets 
 			m.Block(g.Coord)
 		}
 	}
-	// 敵の攻撃は体の攻撃なので、体の攻撃で削れない置物は殴っても進めない。塞いだままにし、門や扉へ回らせる。raw の行は id ごとに1度だけ引く
-	resists := map[string]bool{}
+	// 道具が無いと削れない置物と硬い置物は、殴っても進めないことがあるので塞いだままにし、門や扉へ回らせる。
+	// 硬さを超えられるかは敵ごとに違うが、地図は敵みんなで1枚なので硬さがあれば塞ぐ。raw の行は id ごとに1度だけ引く
+	tough := map[string]bool{}
 	q := ActiveFilter3[gc.Prop, gc.HP, gc.GridElement](world).Without(ecs.C[gc.EnemySpawner]()).Query()
 	for q.Next() {
 		_, _, g := q.Get()
@@ -56,13 +57,13 @@ func buildDistanceMap(world w.World, m *plane.DistanceMap[consts.Tile], targets 
 			continue
 		}
 		id := GetEntityID(q.Entity(), world)
-		resist, seen := resists[id]
+		t, seen := tough[id]
 		if !seen {
 			def, ok := raw.FindDisassembly(world.Resources.RawMaster, id)
-			resist = ok && raw.ResistsWithoutTool(def, true)
-			resists[id] = resist
+			t = ok && raw.ToolRequired(def) || raw.PropHardness(world.Resources.RawMaster, id) > 0
+			tough[id] = t
 		}
-		if !resist {
+		if !t {
 			m.SetCost(g.Coord, gc.DistanceMapObstacleCost)
 		}
 	}
