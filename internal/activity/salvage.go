@@ -20,7 +20,7 @@ func toolGrade(world w.World, weapon ecs.Entity, def *rawschema.Disassembly) (in
 	if def.ToolCategory == nil || weapon == gc.InvalidEntity {
 		return 0, false
 	}
-	tool, ok := raw.FindTool(world.Resources.RawMaster, query.GetEntityID(weapon, world))
+	tool, ok := raw.FindTool(world.Resources.RawMaster, rawschema.ItemId(query.GetEntityID(weapon, world)))
 	if !ok {
 		return 0, false
 	}
@@ -35,7 +35,7 @@ func toolDamageMultiplier(world w.World, weapon, target ecs.Entity) int {
 	if !world.Components.Prop.Has(target) {
 		return 1
 	}
-	def, ok := raw.FindDisassembly(world.Resources.RawMaster, query.GetEntityID(target, world))
+	def, ok := raw.FindDisassembly(world.Resources.RawMaster, rawschema.PropId(query.GetEntityID(target, world)))
 	if !ok {
 		return 1
 	}
@@ -57,7 +57,7 @@ func salvageRoll(world w.World, weapon ecs.Entity, def *rawschema.Disassembly) (
 
 // dropSalvage は actor が weapon で壊した prop の産出を足元へ落とす
 func dropSalvage(world w.World, actor, weapon, target ecs.Entity) error {
-	def, ok := raw.FindDisassembly(world.Resources.RawMaster, query.GetEntityID(target, world))
+	def, ok := raw.FindDisassembly(world.Resources.RawMaster, rawschema.PropId(query.GetEntityID(target, world)))
 	if !ok || !world.Components.GridElement.Has(target) {
 		return nil
 	}

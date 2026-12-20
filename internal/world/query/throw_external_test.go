@@ -37,7 +37,7 @@ func TestThrowAttackOf(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 			require.NoError(t, err)
-			item, err := lifecycle.SpawnBackpackItem(world, tt.item, 1)
+			item, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.item), 1)
 			require.NoError(t, err)
 
 			got, ok := query.ThrowAttackOf(world, item)

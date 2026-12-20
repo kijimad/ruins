@@ -111,8 +111,8 @@ func TestNearestDistrictNorth_リージョンが出さない浅い区域を飛�
 			Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}},
 		}},
 		Regions: &[]rawschema.Region{
-			{Id: "south", MinDanger: 1, MaxDanger: new(3), Weight: 1, Districts: []rawschema.EntityID{"farm"}},
-			{Id: "north", MinDanger: 4, Weight: 1, Districts: []rawschema.EntityID{"town"}},
+			{Id: "south", MinDanger: 1, MaxDanger: new(3), Weight: 1, Districts: []rawschema.DistrictId{"farm"}},
+			{Id: "north", MinDanger: 4, Weight: 1, Districts: []rawschema.DistrictId{"town"}},
 		},
 	}
 	for seed := range uint64(10) {

@@ -24,7 +24,7 @@ type itemUseCheck struct {
 
 // itemUseChecks は物 it の使い道の判定を表に並べる順で返す。燃料と解体は素材の表から、作成の材料はレシピから決まる。
 // 使い道を足すときはここへ1行足すだけで、判定と並び順が揃う
-func itemUseChecks(it *rawschema.Item, material rawschema.Material, recipeInputs map[rawschema.EntityID]bool) []itemUseCheck {
+func itemUseChecks(it *rawschema.Item, material rawschema.Material, recipeInputs map[rawschema.ItemId]bool) []itemUseCheck {
 	eat := it.ProvidesNutrition != nil
 	heal := it.ProvidesHealing != nil || it.Remedy != nil
 	throw := it.Throw != nil
@@ -57,7 +57,7 @@ func itemUsesReport(raws rawschema.Raws) (string, error) {
 	for _, m := range PtrSlice(raws.Materials) {
 		materials[m.Id] = m
 	}
-	recipeInputs := map[rawschema.EntityID]bool{}
+	recipeInputs := map[rawschema.ItemId]bool{}
 	for _, r := range PtrSlice(raws.Recipes) {
 		for _, in := range r.Inputs {
 			recipeInputs[in.Id] = true
@@ -68,7 +68,7 @@ func itemUsesReport(raws rawschema.Raws) (string, error) {
 	byCount := map[int]int{}
 	byUse := map[itemUse]int{}
 	byCombo := map[string]int{}
-	noUse := []string{}
+	noUse := []rawschema.ItemId{}
 	columns := itemUseChecks(&rawschema.Item{}, rawschema.Material{}, nil)
 	order := make([]itemUse, 0, len(columns))
 	for _, c := range columns {

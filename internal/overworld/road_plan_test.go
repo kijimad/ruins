@@ -67,7 +67,7 @@ func TestPlanAt_区域と集落と墜落現場に道が届く(t *testing.T) {
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	network := *raws.RoadNetwork
-	reached := func(seed uint64, c plane.Coord[consts.Chunk], want RoadDir, lane portLane, road rawschema.EntityID) bool {
+	reached := func(seed uint64, c plane.Coord[consts.Chunk], want RoadDir, lane portLane, road rawschema.RoadId) bool {
 		ports, ok := roadAt(raws, seed, c, planTestCols, planTestSpawn)
 		return ok && slices.Contains(ports, roadPort{dir: want, lane: lane, road: road})
 	}
@@ -137,7 +137,7 @@ func TestFacingCells_全ての集落の絵は玄関を4方向へ向けられ玄�
 	loader, err := maptemplate.FacilityTemplates()
 	require.NoError(t, err)
 	for _, st := range raw.PtrSlice(raws.Settlements) {
-		for _, name := range loader.FacilityChunkNames(st.Facility) {
+		for _, name := range loader.FacilityChunkNames(string(st.Facility)) {
 			_, _, cells, err := loader.LoadTemplateByName(name, 1)
 			require.NoError(t, err, name)
 			var sides []RoadDir
@@ -214,7 +214,7 @@ func TestFenceOf_隣とつながる形の置物は柵の類だけ(t *testing.T) 
 	var linked []string
 	for _, p := range raw.PtrSlice(raws.Props) {
 		if p.SpriteRender.HasShape(rawschema.Linked) {
-			linked = append(linked, p.Id)
+			linked = append(linked, string(p.Id))
 		}
 	}
 	assert.ElementsMatch(t, []string{"fence", "chain_link_fence", "security_fence", "hedge", "iron_bars"}, linked)
@@ -324,8 +324,8 @@ func TestNewChunkGen_集落の扉は道の側を向き道が集落の縁まで�
 	paved := make([]string, 0, len(path))
 	want := make([]string, 0, len(path))
 	for _, p := range path {
-		paved = append(paved, tileIDAt(world, tiles, s0.Add(p)))
-		want = append(want, spec.tiles.street)
+		paved = append(paved, string(tileIDAt(world, tiles, s0.Add(p))))
+		want = append(want, string(spec.tiles.street))
 	}
 	assert.Equal(t, want, paved, "道は集落の施設の玄関の前まで届く")
 
@@ -427,7 +427,7 @@ func TestPlanAt_道の網は区域の門と墜落現場を通ってひとつな�
 				switch chunkTypeAt(raws, seed, n, planTestCols, planTestSpawn) {
 				case chunkUrban:
 					r, _ := districtAt(raws, seed, n, planTestCols, planTestSpawn)
-					key := r.kind.Id + r.anchor.String()
+					key := string(r.kind.Id) + r.anchor.String()
 					through[key] = append(through[key], c)
 				case chunkCrashSite:
 					through["crash"] = append(through["crash"], c)
@@ -549,7 +549,7 @@ func TestPlanAt_リージョンの表だけを替えると区域の出方と道�
 	regions := slices.Clone(*raws.Regions)
 	for i := range regions {
 		if regions[i].Id == "outskirts" {
-			regions[i].Districts = slices.DeleteFunc(slices.Clone(regions[i].Districts), func(id string) bool { return id == "town" })
+			regions[i].Districts = slices.DeleteFunc(slices.Clone(regions[i].Districts), func(id rawschema.DistrictId) bool { return id == "town" })
 		}
 	}
 	without := raws

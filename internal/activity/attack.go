@@ -320,7 +320,7 @@ func attackChargeCost(world w.World, weapon, target ecs.Entity) int {
 	if !world.Components.Prop.Has(target) {
 		return 1
 	}
-	if def, ok := raw.FindDisassembly(world.Resources.RawMaster, query.GetEntityID(target, world)); ok {
+	if def, ok := raw.FindDisassembly(world.Resources.RawMaster, rawschema.PropId(query.GetEntityID(target, world))); ok {
 		if _, fit := toolGrade(world, weapon, def); fit {
 			return 1
 		}

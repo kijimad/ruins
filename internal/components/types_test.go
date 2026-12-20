@@ -56,7 +56,7 @@ func TestRecipeInput(t *testing.T) {
 			ID:     "鉄",
 			Amount: 3,
 		}
-		assert.Equal(t, "鉄", input.ID, "素材名が正しく設定されない")
+		assert.Equal(t, rawschema.ItemId("鉄"), input.ID, "素材名が正しく設定されない")
 		assert.Equal(t, 3, input.Amount, "必要量が正しく設定されない")
 	})
 

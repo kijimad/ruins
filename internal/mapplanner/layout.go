@@ -22,9 +22,9 @@ var (
 )
 
 // LayoutPlannerType は raw の間取りの行 id のプランナータイプを返す。行は計画を作るときに引く
-func LayoutPlannerType(id string) PlannerType {
+func LayoutPlannerType(id rawschema.LayoutId) PlannerType {
 	return PlannerType{
-		Name: id,
+		Name: string(id),
 		PlannerFunc: func(raws rawschema.Raws, width, height consts.Tile, seed uint64) (*PlannerChain, error) {
 			return newLayoutChain(raws, id, width, height, seed)
 		},
@@ -52,17 +52,17 @@ func ProceduralPlannerTypes(raws rawschema.Raws) []PlannerType {
 }
 
 // PlannerTypeByName は間取りの行 id のプランナータイプを返す。行が無ければ ok=false を返す
-func PlannerTypeByName(raws rawschema.Raws, name string) (PlannerType, bool) {
-	if _, ok := raw.FindByKey(raws.Layouts, func(l rawschema.Layout) string { return l.Id }, name); !ok {
+func PlannerTypeByName(raws rawschema.Raws, name rawschema.LayoutId) (PlannerType, bool) {
+	if _, ok := raw.FindByKey(raws.Layouts, func(l rawschema.Layout) rawschema.LayoutId { return l.Id }, name); !ok {
 		return PlannerType{}, false
 	}
 	return LayoutPlannerType(name), true
 }
 
 // proceduralLayoutIDs は最初の段が絵でない間取りの行の id を行の順に返す。ランダムに選ぶ候補になる
-func proceduralLayoutIDs(raws rawschema.Raws) []string {
+func proceduralLayoutIDs(raws rawschema.Raws) []rawschema.LayoutId {
 	layouts := raw.PtrSlice(raws.Layouts)
-	var ids []string
+	var ids []rawschema.LayoutId
 	for i := range layouts {
 		if _, ok := templateStart(raws, layouts[i].Start); ok {
 			continue
@@ -72,14 +72,14 @@ func proceduralLayoutIDs(raws rawschema.Raws) []string {
 	return ids
 }
 
-func templateStart(raws rawschema.Raws, id string) (rawschema.TemplateStart, bool) {
-	return raw.FindByKey(raws.TemplateStarts, func(s rawschema.TemplateStart) string { return s.Id }, id)
+func templateStart(raws rawschema.Raws, id rawschema.StartId) (rawschema.TemplateStart, bool) {
+	return raw.FindByKey(raws.TemplateStarts, func(s rawschema.TemplateStart) rawschema.StartId { return s.Id }, id)
 }
 
 // newLayoutChain は間取りの行 id を引き、最初の段と中の段を並べ、最後に環境の段を足したチェーンを作る。
 // 絵の最初の段は地図の大きさを絵から決めるので width と height を使わない
-func newLayoutChain(raws rawschema.Raws, id string, width, height consts.Tile, seed uint64) (*PlannerChain, error) {
-	l, ok := raw.FindByKey(raws.Layouts, func(l rawschema.Layout) string { return l.Id }, id)
+func newLayoutChain(raws rawschema.Raws, id rawschema.LayoutId, width, height consts.Tile, seed uint64) (*PlannerChain, error) {
+	l, ok := raw.FindByKey(raws.Layouts, func(l rawschema.Layout) rawschema.LayoutId { return l.Id }, id)
 	if !ok {
 		return nil, fmt.Errorf("%w: %s", ErrUnknownLayout, id)
 	}
@@ -112,20 +112,20 @@ func newLayoutChain(raws rawschema.Raws, id string, width, height consts.Tile, s
 
 // newStart は絵でない最初の段の行 id を表から引き、間取りのタイル tiles を渡して段を作る。
 // 段の表を足すときは、schema.cue の表と startIds_unique、refs.cue の _startIDs、この分岐、TestNewStart の表の列挙を揃える
-func newStart(raws rawschema.Raws, id string, tiles rawschema.LayoutTiles) (InitialMapPlanner, error) {
-	if r, ok := raw.FindByKey(raws.RectRoomStarts, func(r rawschema.RectRoomStart) string { return r.Id }, id); ok {
+func newStart(raws rawschema.Raws, id rawschema.StartId, tiles rawschema.LayoutTiles) (InitialMapPlanner, error) {
+	if r, ok := raw.FindByKey(raws.RectRoomStarts, func(r rawschema.RectRoomStart) rawschema.StartId { return r.Id }, id); ok {
 		return RectRoomPlanner{Row: r}, nil
 	}
-	if r, ok := raw.FindByKey(raws.NoiseStarts, func(r rawschema.NoiseStart) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.NoiseStarts, func(r rawschema.NoiseStart) rawschema.StartId { return r.Id }, id); ok {
 		return CavePlanner{Row: r, Tiles: tiles}, nil
 	}
-	if r, ok := raw.FindByKey(raws.BuildingStarts, func(r rawschema.BuildingStart) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.BuildingStarts, func(r rawschema.BuildingStart) rawschema.StartId { return r.Id }, id); ok {
 		return RuinsPlanner{Row: r}, nil
 	}
-	if r, ok := raw.FindByKey(raws.ClearingStarts, func(r rawschema.ClearingStart) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.ClearingStarts, func(r rawschema.ClearingStart) rawschema.StartId { return r.Id }, id); ok {
 		return ForestPlanner{Row: r}, nil
 	}
-	if r, ok := raw.FindByKey(raws.SimpleStarts, func(r rawschema.SimpleStart) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.SimpleStarts, func(r rawschema.SimpleStart) rawschema.StartId { return r.Id }, id); ok {
 		if r.Kind == rawschema.SimpleStartKindFullRoom {
 			return BigRoomPlanner{}, nil
 		}
@@ -136,41 +136,41 @@ func newStart(raws rawschema.Raws, id string, tiles rawschema.LayoutTiles) (Init
 
 // newStep は中の段の行 id を表から引き、間取りのタイル tiles を渡して段を作る。
 // 段の表を足すときは、schema.cue の表と stepIds_unique、refs.cue の _stepIDs、この分岐、TestNewStep の表の列挙を揃える
-func newStep(raws rawschema.Raws, id string, tiles rawschema.LayoutTiles) (MetaMapPlanner, error) {
-	if r, ok := raw.FindByKey(raws.CorridorSteps, func(r rawschema.CorridorStep) string { return r.Id }, id); ok {
+func newStep(raws rawschema.Raws, id rawschema.StepId, tiles rawschema.LayoutTiles) (MetaMapPlanner, error) {
+	if r, ok := raw.FindByKey(raws.CorridorSteps, func(r rawschema.CorridorStep) rawschema.StepId { return r.Id }, id); ok {
 		return LineCorridorPlanner{FloorTile: tiles.Floor, WallTile: tiles.Wall, Width: r.Width}, nil
 	}
-	if r, ok := raw.FindByKey(raws.DoorSteps, func(r rawschema.DoorStep) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.DoorSteps, func(r rawschema.DoorStep) rawschema.StepId { return r.Id }, id); ok {
 		return DoorPlanner{DoorChance: r.Chance, PropID: r.PropId}, nil
 	}
-	if r, ok := raw.FindByKey(raws.BigRoomSteps, func(r rawschema.BigRoomStep) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.BigRoomSteps, func(r rawschema.BigRoomStep) rawschema.StepId { return r.Id }, id); ok {
 		return BigRoomDraw{Row: r, Tiles: tiles}, nil
 	}
-	if r, ok := raw.FindByKey(raws.AutomataSteps, func(r rawschema.AutomataStep) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.AutomataSteps, func(r rawschema.AutomataStep) rawschema.StepId { return r.Id }, id); ok {
 		return CaveCellularAutomata{Row: r, Tiles: tiles}, nil
 	}
-	if r, ok := raw.FindByKey(raws.WidenSteps, func(r rawschema.WidenStep) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.WidenSteps, func(r rawschema.WidenStep) rawschema.StepId { return r.Id }, id); ok {
 		return Widen{Row: r, Tiles: tiles}, nil
 	}
-	if r, ok := raw.FindByKey(raws.ScatterWallSteps, func(r rawschema.ScatterWallStep) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.ScatterWallSteps, func(r rawschema.ScatterWallStep) rawschema.StepId { return r.Id }, id); ok {
 		return ScatterWalls{Row: r, Tiles: tiles}, nil
 	}
-	if r, ok := raw.FindByKey(raws.RuinedWallSteps, func(r rawschema.RuinedWallStep) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.RuinedWallSteps, func(r rawschema.RuinedWallStep) rawschema.StepId { return r.Id }, id); ok {
 		return RuinsDraw{Row: r, Tiles: tiles}, nil
 	}
-	if r, ok := raw.FindByKey(raws.RuinedPathSteps, func(r rawschema.RuinedPathStep) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.RuinedPathSteps, func(r rawschema.RuinedPathStep) rawschema.StepId { return r.Id }, id); ok {
 		return RuinsCorridors{Row: r, Tiles: tiles}, nil
 	}
-	if r, ok := raw.FindByKey(raws.TreeSteps, func(r rawschema.TreeStep) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.TreeSteps, func(r rawschema.TreeStep) rawschema.StepId { return r.Id }, id); ok {
 		return ForestTrees{Row: r, Tiles: tiles}, nil
 	}
-	if r, ok := raw.FindByKey(raws.TrailSteps, func(r rawschema.TrailStep) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.TrailSteps, func(r rawschema.TrailStep) rawschema.StepId { return r.Id }, id); ok {
 		return ForestPaths{Row: r}, nil
 	}
-	if r, ok := raw.FindByKey(raws.GladeSteps, func(r rawschema.GladeStep) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.GladeSteps, func(r rawschema.GladeStep) rawschema.StepId { return r.Id }, id); ok {
 		return ForestWildlife{Row: r, Tiles: tiles}, nil
 	}
-	if r, ok := raw.FindByKey(raws.SimpleSteps, func(r rawschema.SimpleStep) string { return r.Id }, id); ok {
+	if r, ok := raw.FindByKey(raws.SimpleSteps, func(r rawschema.SimpleStep) rawschema.StepId { return r.Id }, id); ok {
 		return newSimpleStep(r, tiles)
 	}
 	return nil, fmt.Errorf("%w: %s", ErrUnknownStep, id)

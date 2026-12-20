@@ -27,7 +27,7 @@ type WeaponStats struct {
 }
 
 // LoadCombatantFromMember はraw.Masterのメンバー定義からCombatantStatsを生成する
-func LoadCombatantFromMember(master rawschema.Raws, name string) (CombatantStats, error) {
+func LoadCombatantFromMember(master rawschema.Raws, name rawschema.MemberId) (CombatantStats, error) {
 	spec, err := raw.NewMemberSpec(master, name)
 	if err != nil {
 		return CombatantStats{}, fmt.Errorf("failed to load member %q: %w", name, err)
@@ -50,7 +50,7 @@ func LoadCombatantFromMember(master rawschema.Raws, name string) (CombatantStats
 }
 
 // LoadWeaponFromItem はraw.MasterのアイテムからWeaponStatsを生成する
-func LoadWeaponFromItem(master rawschema.Raws, itemID string) (WeaponStats, error) {
+func LoadWeaponFromItem(master rawschema.Raws, itemID rawschema.ItemId) (WeaponStats, error) {
 	spec, err := raw.NewItemSpec(master, itemID)
 	if err != nil {
 		return WeaponStats{}, fmt.Errorf("failed to load weapon %q: %w", itemID, err)
@@ -72,7 +72,7 @@ func LoadWeaponFromItem(master rawschema.Raws, itemID string) (WeaponStats, erro
 }
 
 // LoadWeaponFromBodyAttack はraw.Masterの体の攻撃からWeaponStatsを生成する
-func LoadWeaponFromBodyAttack(master rawschema.Raws, bodyAttackID string) (WeaponStats, error) {
+func LoadWeaponFromBodyAttack(master rawschema.Raws, bodyAttackID rawschema.BodyAttackId) (WeaponStats, error) {
 	melee, _, err := raw.BodyAttackMelee(master, bodyAttackID)
 	if err != nil {
 		return WeaponStats{}, fmt.Errorf("failed to load body attack %q: %w", bodyAttackID, err)
@@ -88,7 +88,7 @@ func meleeWeapon(melee *gc.Melee) WeaponStats {
 // LoadWeaponFromMember は member が攻撃に使う武器の WeaponStats を返す。CommandTable の最も重みの高い行を代表に取り、
 // CommandTable が無ければ素手にする。コマンドの重み分布は反映しない簡略化で、DifficultyCurve の敵プール重みとは
 // 別の近似なので二重の簡略化になる点に注意する。
-func LoadWeaponFromMember(master rawschema.Raws, memberID string) (WeaponStats, error) {
+func LoadWeaponFromMember(master rawschema.Raws, memberID rawschema.MemberId) (WeaponStats, error) {
 	member, err := raw.FindMember(master, memberID)
 	if err != nil {
 		return WeaponStats{}, err

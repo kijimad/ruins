@@ -314,7 +314,7 @@ func fuelRow(world w.World, heat consts.Heat) SpecRow {
 }
 
 // disassemblyRow は1個を分解したときに戻る素材と個数の行を返す
-func disassemblyRow(world w.World, id string, count int) SpecRow {
+func disassemblyRow(world w.World, id rawschema.ItemId, count int) SpecRow {
 	name := query.T(world, raw.ItemName(world.Resources.RawMaster, id))
 	return SpecRow{Label: query.T(world, "Disassembly"), Value: fmt.Sprintf("%s x%d", name, count)}
 }
@@ -336,7 +336,7 @@ func attackerRows(world w.World, attack gc.Attacker) []SpecRow {
 
 // throwRows は raw の行に投げの欄がある物の、投げの攻撃の行を返す
 func throwRows(world w.World, id string) []SpecRow {
-	attack, ok := raw.FindThrow(world.Resources.RawMaster, id)
+	attack, ok := raw.FindThrow(world.Resources.RawMaster, rawschema.ItemId(id))
 	if !ok {
 		return nil
 	}

@@ -44,7 +44,7 @@ func (crashSiteFeature) place(world w.World, runSeed uint64, c plane.Coord[const
 	}
 	fac := crashSiteAt(raws, runSeed, c).Id
 	seed := random.Mix2D(runSeed^crashSiteSalt, c.X, c.Y)
-	_, cells, err := loader.FacilityChunk(fac, seed)
+	_, cells, err := loader.FacilityChunk(string(fac), seed)
 	if err != nil {
 		return fmt.Errorf("failed to plan crash site %q: %w", fac, err)
 	}

@@ -46,7 +46,7 @@ func TestRealData_プレイヤー以外の全てのmemberの行が跡を持つ(t
 	missing := []string{}
 	for _, m := range PtrSlice(master.Members) {
 		if isPlayer := m.Player != nil && *m.Player; !isPlayer && m.RemainsId == nil {
-			missing = append(missing, m.Id)
+			missing = append(missing, string(m.Id))
 		}
 	}
 	assert.Equal(t, []string{}, missing, "倒したときに跡が出るよう、敵と NPC の行は remainsId を持つ")
@@ -60,7 +60,7 @@ func TestRealData_壊せる置物の行は構造物を除いて跡を持つ(t *t
 	missing := []string{}
 	for _, p := range PtrSlice(master.Props) {
 		if p.Hp != nil && p.RemainsId == nil {
-			missing = append(missing, p.Id)
+			missing = append(missing, string(p.Id))
 		}
 	}
 	assert.Equal(t, []string{"warp_next", "warp_prev", "warp_escape", "dungeon_entrance"}, missing,
@@ -85,7 +85,7 @@ func TestRealData_欲求を持つのはプレイヤーだけ(t *testing.T) {
 	var got []string
 	for _, m := range PtrSlice(master.Members) {
 		if len(PtrSlice(m.Needs)) > 0 {
-			got = append(got, m.Id)
+			got = append(got, string(m.Id))
 		}
 	}
 	assert.ElementsMatch(t, []string{"ash"}, got, "AI は食べず眠らず暖まらないので、欲求を持たせると弱る一方になる")
@@ -237,7 +237,7 @@ func TestValidateDisassemblies(t *testing.T) {
 	}{
 		{
 			name: "道具の分類と HP を持てば通る",
-			prop: rawschema.Prop{Name: "棚", Hp: new(rawschema.HitPoints(10)), Disassembly: &rawschema.Disassembly{ToolCategory: new("prying")}},
+			prop: rawschema.Prop{Name: "棚", Hp: new(rawschema.HitPoints(10)), Disassembly: &rawschema.Disassembly{ToolCategory: new(rawschema.ToolCategoryId("prying"))}},
 		},
 		{
 			name:    "道具が必須なのに道具の分類が無いとエラー",
@@ -317,7 +317,7 @@ func TestValidateDoorSteps(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			err := validateDoorSteps(rawschema.Raws{Props: props, DoorSteps: &[]rawschema.DoorStep{{Id: "doors", PropId: tt.propID}}})
+			err := validateDoorSteps(rawschema.Raws{Props: props, DoorSteps: &[]rawschema.DoorStep{{Id: "doors", PropId: rawschema.PropId(tt.propID)}}})
 			if tt.wantErr == nil {
 				require.NoError(t, err)
 				return
@@ -346,7 +346,7 @@ func TestValidateDungeonPortals(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			err := validateDungeonPortals(rawschema.Raws{Props: props, Dungeons: &[]rawschema.Dungeon{{Id: "ruins", NextPortal: tt.next, PrevPortal: tt.prev}}})
+			err := validateDungeonPortals(rawschema.Raws{Props: props, Dungeons: &[]rawschema.Dungeon{{Id: "ruins", NextPortal: rawschema.PropId(tt.next), PrevPortal: rawschema.PropId(tt.prev)}}})
 			if tt.wantErr == nil {
 				require.NoError(t, err)
 				return
@@ -376,7 +376,7 @@ func TestValidateCubes(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			err := validateCubes(rawschema.Raws{Items: items, Cubes: &[]rawschema.Cube{{Id: "cube", Controls: tt.controls, Frame: tt.frame}}})
+			err := validateCubes(rawschema.Raws{Items: items, Cubes: &[]rawschema.Cube{{Id: "cube", Controls: rawschema.ItemId(tt.controls), Frame: rawschema.ItemId(tt.frame)}}})
 			if tt.wantErr == nil {
 				require.NoError(t, err)
 				return
@@ -400,9 +400,9 @@ func TestValidateCubes_最初の設備(t *testing.T) {
 		facility rawschema.CubeStartingFacility
 		wantErr  error
 	}{
-		{name: "収納に中身を入れるのは通る", facility: rawschema.CubeStartingFacility{Id: "storage", Contents: []rawschema.EntityID{"bread"}}},
+		{name: "収納に中身を入れるのは通る", facility: rawschema.CubeStartingFacility{Id: "storage", Contents: []rawschema.ItemId{"bread"}}},
 		{name: "中身の無い設備は通る", facility: rawschema.CubeStartingFacility{Id: "lamp"}},
-		{name: "収納でない設備に中身を入れるとエラー", facility: rawschema.CubeStartingFacility{Id: "lamp", Contents: []rawschema.EntityID{"bread"}}, wantErr: errCubeStartingNoStorage},
+		{name: "収納でない設備に中身を入れるとエラー", facility: rawschema.CubeStartingFacility{Id: "lamp", Contents: []rawschema.ItemId{"bread"}}, wantErr: errCubeStartingNoStorage},
 		{name: "装着できない物はエラー", facility: rawschema.CubeStartingFacility{Id: "bread"}, wantErr: errCubeStartingFacility},
 		{name: "操縦盤はエラー", facility: rawschema.CubeStartingFacility{Id: "controls"}, wantErr: errCubeStartingFacility},
 		{name: "枠はエラー", facility: rawschema.CubeStartingFacility{Id: "frame"}, wantErr: errCubeStartingFacility},
@@ -426,7 +426,7 @@ func TestValidateGrounds(t *testing.T) {
 	t.Parallel()
 
 	tiles := &[]rawschema.Tile{{Id: "dirt", Earth: new(true)}, {Id: "floor"}}
-	zone := func(g rawschema.EntityID) *[]rawschema.ScatterZone {
+	zone := func(g rawschema.TileId) *[]rawschema.ScatterZone {
 		return &[]rawschema.ScatterZone{{Id: "wild", Ground: g}}
 	}
 	tests := []struct {
@@ -434,9 +434,9 @@ func TestValidateGrounds(t *testing.T) {
 		raws    rawschema.Raws
 		wantErr error
 	}{
-		{name: "土の地面の下地は通る", raws: rawschema.Raws{Tiles: tiles, ScatterZones: zone("dirt"), Dungeons: &[]rawschema.Dungeon{{Id: "forest", Ground: new(rawschema.EntityID("dirt"))}, {Id: "cave"}}}},
+		{name: "土の地面の下地は通る", raws: rawschema.Raws{Tiles: tiles, ScatterZones: zone("dirt"), Dungeons: &[]rawschema.Dungeon{{Id: "forest", Ground: new(rawschema.TileId("dirt"))}, {Id: "cave"}}}},
 		{name: "区分の下地が土でなければエラー", raws: rawschema.Raws{Tiles: tiles, ScatterZones: zone("floor")}, wantErr: errGroundNotEarth},
-		{name: "ダンジョンの下地が土でなければエラー", raws: rawschema.Raws{Tiles: tiles, ScatterZones: zone("dirt"), Dungeons: &[]rawschema.Dungeon{{Id: "forest", Ground: new(rawschema.EntityID("floor"))}}}, wantErr: errGroundNotEarth},
+		{name: "ダンジョンの下地が土でなければエラー", raws: rawschema.Raws{Tiles: tiles, ScatterZones: zone("dirt"), Dungeons: &[]rawschema.Dungeon{{Id: "forest", Ground: new(rawschema.TileId("floor"))}}}, wantErr: errGroundNotEarth},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -474,7 +474,7 @@ func TestValidateZoneBaseFacilities(t *testing.T) {
 	})
 
 	for _, missing := range []rawschema.ZoneId{"downtown", "residential", "industrial"} {
-		t.Run("地区 "+missing+" だけ基本施設が無いとエラー", func(t *testing.T) {
+		t.Run("地区 "+string(missing)+" だけ基本施設が無いとエラー", func(t *testing.T) {
 			t.Parallel()
 			zones := make([]rawschema.FacilityZone, 0, len(baseZones))
 			for _, z := range baseZones {
@@ -505,7 +505,7 @@ func TestValidateZoneBaseFacilities(t *testing.T) {
 func TestValidateZoneBaseFacilities_研究所の敷地は門と中ほどと奥の地区に施設が要る(t *testing.T) {
 	t.Parallel()
 
-	campus := &[]rawschema.District{{Id: "lab_campus", Spacing: 30, Separation: 4, Pattern: rawschema.DistrictPatternRows, Layers: rowsLayers, Fence: new(rawschema.EntityID("fence")), Sizes: []rawschema.DistrictSize{{W: 7, H: 6, Weight: 1}}}}
+	campus := &[]rawschema.District{{Id: "lab_campus", Spacing: 30, Separation: 4, Pattern: rawschema.DistrictPatternRows, Layers: rowsLayers, Fence: new(rawschema.PropId("fence")), Sizes: []rawschema.DistrictSize{{W: 7, H: 6, Weight: 1}}}}
 	zones := []rawschema.FacilityZone{
 		{Zone: "campus_gate", Weight: 1, MinSpan: 1},
 		{Zone: "campus_inner", Weight: 1, MinSpan: 1},
@@ -515,7 +515,7 @@ func TestValidateZoneBaseFacilities_研究所の敷地は門と中ほどと奥�
 
 	raws.Facilities = &[]rawschema.Facility{{Id: "lab", Zones: zones}, {Id: "lab_quarantine", Zones: []rawschema.FacilityZone{{Zone: "campus_quarantine", Weight: 1, MinSpan: 1}}}}
 	require.NoError(t, validateZoneBaseFacilities(raws))
-	landmark := rawschema.EntityID("lab_quarantine")
+	landmark := rawschema.FacilityId("lab_quarantine")
 	(*raws.Districts)[0].Landmark = &landmark
 	require.ErrorIs(t, validateZoneBaseFacilities(raws), errZoneNoBaseFacility, "主の施設は地区の基本施設に数えない")
 }
@@ -530,7 +530,7 @@ func TestValidateDistricts(t *testing.T) {
 	require.ErrorIs(t, validateDistricts(district(6)), errDistrictSizeOutOfSlot)
 
 	campus := func(h int) rawschema.Raws {
-		return rawschema.Raws{Districts: &[]rawschema.District{{Id: "lab_campus", Spacing: 30, Separation: 4, Pattern: rawschema.DistrictPatternRows, Layers: rowsLayers, Fence: new(rawschema.EntityID("fence")), Sizes: []rawschema.DistrictSize{{W: 7, H: h, Weight: 1}}}}}
+		return rawschema.Raws{Districts: &[]rawschema.District{{Id: "lab_campus", Spacing: 30, Separation: 4, Pattern: rawschema.DistrictPatternRows, Layers: rowsLayers, Fence: new(rawschema.PropId("fence")), Sizes: []rawschema.DistrictSize{{W: 7, H: h, Weight: 1}}}}}
 	}
 	require.NoError(t, validateDistricts(campus(3)), "門、中ほど、奥が1行ずつ並ぶ")
 	require.ErrorIs(t, validateDistricts(campus(2)), errDistrictTooShort, "残りの行を占める層に1行も残らない")
@@ -644,7 +644,7 @@ func TestValidateRules_空のRawsは通る(t *testing.T) {
 func TestValidateLandmarkMinDanger_主の施設に深さの下限を書くとエラー(t *testing.T) {
 	t.Parallel()
 
-	landmark := rawschema.EntityID("armory")
+	landmark := rawschema.FacilityId("armory")
 	layers := []rawschema.DistrictLayer{{Zones: []rawschema.ZoneId{"military_armory"}}}
 	raws := func(zone rawschema.ZoneId, minDanger *int) rawschema.Raws {
 		return rawschema.Raws{
@@ -660,7 +660,7 @@ func TestValidateLandmarkMinDanger_主の施設に深さの下限を書くとエ
 func TestValidateDistrictLayers_塀を巡らせる区域は施設を建てないチャンクを持たない(t *testing.T) {
 	t.Parallel()
 	zone := []rawschema.ZoneId{"downtown"}
-	fence := new(rawschema.EntityID("fence"))
+	fence := new(rawschema.PropId("fence"))
 
 	err := validateDistrictLayers(&rawschema.District{Id: "d", Pattern: rawschema.DistrictPatternRings, Fence: fence, Layers: []rawschema.DistrictLayer{{Zones: zone, Lots: new(2)}, {Zones: zone}}})
 	require.ErrorIs(t, err, errDistrictFenceWithGaps)
@@ -669,7 +669,7 @@ func TestValidateDistrictLayers_塀を巡らせる区域は施設を建てない
 func TestValidateLakeFacilityFootprints_湖に接する区域の地区の施設は主の施設のほかは1チャンクだけ(t *testing.T) {
 	t.Parallel()
 	zone := []rawschema.ZoneId{"lake_shore"}
-	districts := []rawschema.District{{Id: "lake", Shore: new(true), Landmark: new(rawschema.EntityID("dam")), Layers: []rawschema.DistrictLayer{{Zones: zone}}}}
+	districts := []rawschema.District{{Id: "lake", Shore: new(true), Landmark: new(rawschema.FacilityId("dam")), Layers: []rawschema.DistrictLayer{{Zones: zone}}}}
 	single := []rawschema.FacilityFootprint{{W: 1, H: 1, Weight: 1}}
 	wide := []rawschema.FacilityFootprint{{W: 1, H: 1, Weight: 1}, {W: 2, H: 1, Weight: 1}}
 
@@ -759,7 +759,7 @@ func TestValidateRegions(t *testing.T) {
 	t.Parallel()
 
 	regions := func(rows ...rawschema.Region) *[]rawschema.Region { return &rows }
-	districts := func(ids ...rawschema.EntityID) *[]rawschema.District {
+	districts := func(ids ...rawschema.DistrictId) *[]rawschema.District {
 		out := make([]rawschema.District, len(ids))
 		for i, id := range ids {
 			out[i] = rawschema.District{Id: id}
@@ -784,9 +784,9 @@ func TestValidateRegions(t *testing.T) {
 			raws: rawschema.Raws{
 				Districts: once(districts("launch", "town", "farm")),
 				Regions: regions(
-					rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.EntityID{"town"}},
-					rawschema.Region{Id: "b", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.EntityID{"farm"}},
-					rawschema.Region{Id: "c", MinDanger: 4, Districts: []rawschema.EntityID{"launch"}},
+					rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.DistrictId{"town"}},
+					rawschema.Region{Id: "b", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.DistrictId{"farm"}},
+					rawschema.Region{Id: "c", MinDanger: 4, Districts: []rawschema.DistrictId{"launch"}},
 				),
 			},
 		},
@@ -794,7 +794,7 @@ func TestValidateRegions(t *testing.T) {
 			name: "危険度1から始まらなければエラー",
 			raws: rawschema.Raws{
 				Districts: districts("town"),
-				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 2, Districts: []rawschema.EntityID{"town"}}),
+				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 2, Districts: []rawschema.DistrictId{"town"}}),
 			},
 			wantErr: errRegionStageGap,
 		},
@@ -803,8 +803,8 @@ func TestValidateRegions(t *testing.T) {
 			raws: rawschema.Raws{
 				Districts: districts("town"),
 				Regions: regions(
-					rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.EntityID{"town"}},
-					rawschema.Region{Id: "b", MinDanger: 5, Districts: []rawschema.EntityID{"town"}},
+					rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.DistrictId{"town"}},
+					rawschema.Region{Id: "b", MinDanger: 5, Districts: []rawschema.DistrictId{"town"}},
 				),
 			},
 			wantErr: errRegionStageGap,
@@ -814,8 +814,8 @@ func TestValidateRegions(t *testing.T) {
 			raws: rawschema.Raws{
 				Districts: districts("town"),
 				Regions: regions(
-					rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.EntityID{"town"}},
-					rawschema.Region{Id: "b", MinDanger: 3, Districts: []rawschema.EntityID{"town"}},
+					rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.DistrictId{"town"}},
+					rawschema.Region{Id: "b", MinDanger: 3, Districts: []rawschema.DistrictId{"town"}},
 				),
 			},
 			wantErr: errRegionStageGap,
@@ -824,7 +824,7 @@ func TestValidateRegions(t *testing.T) {
 			name: "一番北の段が範囲を持てばエラー",
 			raws: rawschema.Raws{
 				Districts: districts("town"),
-				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.EntityID{"town"}}),
+				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.DistrictId{"town"}}),
 			},
 			wantErr: errRegionStageOpen,
 		},
@@ -832,7 +832,7 @@ func TestValidateRegions(t *testing.T) {
 			name: "どのリージョンにも入らない区域があればエラー",
 			raws: rawschema.Raws{
 				Districts: districts("town", "farm"),
-				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 1, Districts: []rawschema.EntityID{"town"}}),
+				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 1, Districts: []rawschema.DistrictId{"town"}}),
 			},
 			wantErr: errDistrictWithoutRegion,
 		},
@@ -840,7 +840,7 @@ func TestValidateRegions(t *testing.T) {
 			name: "一度だけ出る区域が先頭の行に無ければエラー",
 			raws: rawschema.Raws{
 				Districts: &[]rawschema.District{{Id: "town"}, {Id: "launch", Once: new(true)}},
-				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 1, Districts: []rawschema.EntityID{"town", "launch"}}),
+				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 1, Districts: []rawschema.DistrictId{"town", "launch"}}),
 			},
 			wantErr: errOnceDistrict,
 		},
@@ -848,7 +848,7 @@ func TestValidateRegions(t *testing.T) {
 			name: "一度だけ出る区域が2つあればエラー",
 			raws: rawschema.Raws{
 				Districts: &[]rawschema.District{{Id: "launch", Once: new(true)}, {Id: "port", Once: new(true)}},
-				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 1, Districts: []rawschema.EntityID{"launch", "port"}}),
+				Regions:   regions(rawschema.Region{Id: "a", MinDanger: 1, Districts: []rawschema.DistrictId{"launch", "port"}}),
 			},
 			wantErr: errOnceDistrict,
 		},
@@ -857,8 +857,8 @@ func TestValidateRegions(t *testing.T) {
 			raws: rawschema.Raws{
 				Districts: once(districts("launch", "town")),
 				Regions: regions(
-					rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.EntityID{"town", "launch"}},
-					rawschema.Region{Id: "b", MinDanger: 4, Districts: []rawschema.EntityID{"launch"}},
+					rawschema.Region{Id: "a", MinDanger: 1, MaxDanger: new(3), Districts: []rawschema.DistrictId{"town", "launch"}},
+					rawschema.Region{Id: "b", MinDanger: 4, Districts: []rawschema.DistrictId{"launch"}},
 				),
 			},
 			wantErr: errOnceDistrict,
@@ -868,8 +868,8 @@ func TestValidateRegions(t *testing.T) {
 			raws: rawschema.Raws{
 				Districts: once(districts("launch", "town")),
 				Regions: regions(
-					rawschema.Region{Id: "a", MinDanger: 1, Districts: []rawschema.EntityID{"launch"}},
-					rawschema.Region{Id: "b", MinDanger: 1, Districts: []rawschema.EntityID{"town"}},
+					rawschema.Region{Id: "a", MinDanger: 1, Districts: []rawschema.DistrictId{"launch"}},
+					rawschema.Region{Id: "b", MinDanger: 1, Districts: []rawschema.DistrictId{"town"}},
 				),
 			},
 			wantErr: errOnceDistrict,

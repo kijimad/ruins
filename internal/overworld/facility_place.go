@@ -7,6 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/maptemplate"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -15,7 +16,7 @@ import (
 )
 
 // FacilitySize は施設 fac の絵の幅と高さを返す
-func FacilitySize(fac string, seed uint64) (plane.Coord[consts.Tile], error) {
+func FacilitySize(fac rawschema.FacilityId, seed uint64) (plane.Coord[consts.Tile], error) {
 	cells, err := facilityCells(fac, seed)
 	if err != nil {
 		return plane.Coord[consts.Tile]{}, err
@@ -35,7 +36,7 @@ func IsWastelandChunk(world w.World, col, row consts.Chunk) bool {
 
 // PlaceFacilityAt は帯ができた後に、施設 fac の絵を (ox, oy) を左上として置く。区画の中の実体は消し、下地を残すマスには
 // 今あるタイルを置き直す。区画にプレイヤーかキューブがいればエラーを返す
-func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger consts.Danger, seed uint64) error {
+func PlaceFacilityAt(world w.World, fac rawschema.FacilityId, ox, oy consts.Tile, danger consts.Danger, seed uint64) error {
 	cells, err := facilityCells(fac, seed)
 	if err != nil {
 		return err
@@ -95,12 +96,12 @@ func keepGroundTiles(world w.World, tiles map[gc.GridElement]ecs.Entity, cells [
 }
 
 // facilityCells は施設 fac の絵を seed で引いて返す
-func facilityCells(fac string, seed uint64) ([][]maptemplate.MapCell, error) {
+func facilityCells(fac rawschema.FacilityId, seed uint64) ([][]maptemplate.MapCell, error) {
 	loader, err := maptemplate.FacilityTemplates()
 	if err != nil {
 		return nil, fmt.Errorf("failed to load facility templates: %w", err)
 	}
-	_, cells, err := loader.FacilityChunk(fac, seed)
+	_, cells, err := loader.FacilityChunk(string(fac), seed)
 	if err != nil {
 		return nil, fmt.Errorf("failed to plan facility %q: %w", fac, err)
 	}

@@ -73,7 +73,7 @@ func TestBuilding_部屋で組む建物は入口から全ての部屋へ入れ�
 
 // roomLots は部屋の絵で組む施設 fac が取りうる区画を返す。大きさの候補を縮めた全ての大きさを seed 30 個ずつ、施設の行の中の繋がりで組む
 func roomLots(raws rawschema.Raws, fac string) []buildingLot {
-	f, _ := raw.GetFacility(raws, fac)
+	f, _ := raw.GetFacility(raws, rawschema.FacilityId(fac))
 	interior := rawschema.FacilityInteriorRooms
 	if f.Interior != nil {
 		interior = *f.Interior
@@ -86,7 +86,7 @@ func roomLots(raws rawschema.Raws, fac string) []buildingLot {
 	for w := consts.Chunk(1); w <= maxW; w++ {
 		for h := consts.Chunk(1); h <= maxH; h++ {
 			for seed := range uint64(30) {
-				out = append(out, buildingLot{facility: fac, w: w, h: h, interior: interior, seed: seed})
+				out = append(out, buildingLot{facility: rawschema.FacilityId(fac), w: w, h: h, interior: interior, seed: seed})
 			}
 		}
 	}
@@ -104,7 +104,7 @@ func TestFacilityRooms_区画が要る辺の組の絵を持ち辺の種類どお
 	inWall := map[string]bool{}
 	for _, p := range raw.PtrSlice(raws.Props) {
 		if p.SpriteRender.Shape != nil && *p.SpriteRender.Shape == rawschema.Inset && p.Passable == nil {
-			inWall[p.Id] = true
+			inWall[string(p.Id)] = true
 		}
 	}
 	want := map[maptemplate.EdgeKind]string{
@@ -324,7 +324,7 @@ func TestLotsOf_主の施設は区域に1つだけ地区の真ん中へ一番大
 				}
 			}
 			require.Len(t, got, 1, "seed=%d", seed)
-			assert.Equal(t, largestFittingFootprint(raws, r, *d.row.Landmark), got[0].w*got[0].h, "%s seed=%d 一番大きい候補から収まるものを選ぶ", d.row.Id, seed)
+			assert.Equal(t, largestFittingFootprint(raws, r, string(*d.row.Landmark)), got[0].w*got[0].h, "%s seed=%d 一番大きい候補から収まるものを選ぶ", d.row.Id, seed)
 		}
 	}
 }
@@ -339,7 +339,7 @@ func TestFacilities_2チャンク以上になりうる施設は部屋の絵を�
 	for _, f := range raw.PtrSlice(raws.Facilities) {
 		for _, fp := range raw.PtrSlice(f.Footprints) {
 			if fp.W*fp.H > 1 {
-				want = append(want, f.Id)
+				want = append(want, string(f.Id))
 				break
 			}
 		}
@@ -354,7 +354,7 @@ func TestFacilities_2チャンク以上になりうる施設は部屋の絵を�
 
 // largestFittingFootprint は施設 fac の大きさの候補のうち、施設が建つ地区を囲む矩形に収まる一番大きい面積を返す
 func largestFittingFootprint(raws rawschema.Raws, r districtSite, fac string) consts.Chunk {
-	f, _ := raw.GetFacility(raws, fac)
+	f, _ := raw.GetFacility(raws, rawschema.FacilityId(fac))
 	minC, maxC := plane.Coord[consts.Chunk]{X: r.w, Y: r.h}, plane.Coord[consts.Chunk]{X: -1, Y: -1}
 	for _, fz := range f.Zones {
 		for y := range r.h {
@@ -468,11 +468,11 @@ func TestRoomChunkCells_区画の内側の中庭は歩道も中央線も持た�
 	loader, err := maptemplate.FacilityTemplates()
 	require.NoError(t, err)
 	streets := streetTiles{street: "asphalt", sidewalk: "sidewalk", sidewalkW: 2,
-		centerLine: [numDirections]string{"asphalt_line_north", "asphalt_line_east", "asphalt_line_south", "asphalt_line_west"}}
+		centerLine: [numDirections]rawschema.TileId{"asphalt_line_north", "asphalt_line_east", "asphalt_line_south", "asphalt_line_west"}}
 	b := buildingLot{facility: "lab_main", w: 3, h: 3, interior: rawschema.FacilityInteriorRooms, seed: 1}
 	streetTileSet := map[string]bool{"asphalt": true, "sidewalk": true}
 	for _, line := range streets.centerLine {
-		streetTileSet[line] = true
+		streetTileSet[string(line)] = true
 	}
 	inside, outside := map[string]bool{}, map[string]bool{}
 	s := int(urbanStreetW)

@@ -17,12 +17,12 @@ import (
 // クラフトの個数照会や消費の起点に使う。残量を持つ物は新品だけを選び、使いかけの物は材料にしない。
 // 食べると病気を起こしうる鮮度の段階の物も選ばない。料理で新しく作った物が、材料の病気を消す近道にならないようにする。
 // 鮮度による束の分割は合流側の query.SameStack が担うため、鮮度違いの別束が複数ありうる点に注意する。
-func FindStackInInventory(world w.World, owner ecs.Entity, id string) (ecs.Entity, bool) {
+func FindStackInInventory(world w.World, owner ecs.Entity, id rawschema.ItemId) (ecs.Entity, bool) {
 	q := ecs.NewFilter2[gc.LocationInBackpack, gc.RawID](world.ECS).Query()
 	for q.Next() {
 		loc, rawID := q.Get()
 		entity := q.Entity()
-		if loc.Owner == owner && rawID.ID == id && !partlyUsed(world, entity) && !mayCauseIllness(world, entity) {
+		if loc.Owner == owner && rawID.ID == string(id) && !partlyUsed(world, entity) && !mayCauseIllness(world, entity) {
 			q.Close()
 			return entity, true
 		}
@@ -46,19 +46,19 @@ func partlyUsed(world w.World, entity ecs.Entity) bool {
 // raw id が preferID の弾薬があればそれを返し、無ければ口径の合う弾薬のうち一番多い弾種を返す。
 // 数が同じなら raw id の辞書順で先の弾種を返す。弾種を raw id で見分けるので、RawID を持たない弾薬は対象にしない。
 // 弾薬は腐敗も残量も持たず raw id ごとに1束になる前提で、raw id ごとの数を束の数として比べる
-func FindAmmoInInventory(world w.World, owner ecs.Entity, ammoTag rawschema.AmmoKindId, preferID string) (ecs.Entity, bool) {
+func FindAmmoInInventory(world w.World, owner ecs.Entity, ammoTag rawschema.AmmoKindId, preferID rawschema.ItemId) (ecs.Entity, bool) {
 	type candidate struct {
 		entity ecs.Entity
 		count  int
 	}
-	candidates := map[string]*candidate{}
+	candidates := map[rawschema.ItemId]*candidate{}
 	q := ecs.NewFilter3[gc.LocationInBackpack, gc.Ammo, gc.RawID](world.ECS).Query()
 	for q.Next() {
 		entity := q.Entity()
 		if world.Components.LocationInBackpack.Get(entity).Owner != owner || world.Components.Ammo.Get(entity).AmmoTag != ammoTag {
 			continue
 		}
-		id := world.Components.RawID.Get(entity).ID
+		id := rawschema.ItemId(world.Components.RawID.Get(entity).ID)
 		if id == preferID {
 			q.Close()
 			return entity, true

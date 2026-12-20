@@ -46,7 +46,7 @@ func TestCrashSites_全ての絵は奇数の大きさでチャンクに収まる
 	require.NoError(t, err)
 	chunkW, chunkH, _, _ := dungeon.DungeonOverworld.BandShape()
 	for _, site := range raw.PtrSlice(raws.CrashSites) {
-		names := loader.FacilityChunkNames(site.Id)
+		names := loader.FacilityChunkNames(string(site.Id))
 		require.NotEmpty(t, names, site.Id)
 		for _, name := range names {
 			_, _, cells, err := loader.LoadTemplateByName(name, 1)

@@ -42,7 +42,7 @@ const (
 type roadPort struct {
 	dir  RoadDir
 	lane portLane
-	road rawschema.EntityID
+	road rawschema.RoadId
 }
 
 // roadPlan は計画区間1つの計画
@@ -107,7 +107,7 @@ func roadNetworkOf(raws rawschema.Raws) (rawschema.RoadNetwork, bool) {
 }
 
 // roadOr は行き先の行が指す道の種類 road を返す。省いていれば網の幹線の道にする
-func roadOr(road *rawschema.EntityID, network rawschema.RoadNetwork) rawschema.EntityID {
+func roadOr(road *rawschema.RoadId, network rawschema.RoadNetwork) rawschema.RoadId {
 	if road == nil {
 		return network.Trunk
 	}
@@ -154,12 +154,12 @@ type planTerminal struct {
 // planNode は道の行き先。terms のどれかが網につながれば、行き先の他の terms も網につながる。road は行き先へ向かう道の種類で、width はその幅
 type planNode struct {
 	terms []planTerminal
-	road  rawschema.EntityID
+	road  rawschema.RoadId
 	width int
 }
 
 // roadWidth は道の種類 id の幅を返す。行が無ければ0
-func roadWidth(raws rawschema.Raws, id rawschema.EntityID) int {
+func roadWidth(raws rawschema.Raws, id rawschema.RoadId) int {
 	if i, ok := roadIndex(raws, id); ok {
 		return (*raws.Roads)[i].Width
 	}

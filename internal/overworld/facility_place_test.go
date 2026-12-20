@@ -104,7 +104,7 @@ func (g nestGrid) walkable(c plane.Coord[consts.Tile]) bool {
 	if !g.in(c) || g.outside(c) || g.at(c).Prop != "" {
 		return false
 	}
-	tile, err := raw.GetTile(g.raws, g.at(c).Terrain)
+	tile, err := raw.GetTile(g.raws, rawschema.TileId(g.at(c).Terrain))
 	require.NoError(g.t, err)
 	return tile.Passable != nil
 }

@@ -44,7 +44,7 @@ func TestCubeFuelCapacity_基準に装着中モジュールのボーナスを足
 	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
 	for slot, id := range []string{"cube_fuel_module", "cube_fuel_module"} {
-		m, err := lifecycle.SpawnBackpackItem(world, id, 1)
+		m, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(id), 1)
 		require.NoError(t, err)
 		lifecycle.MoveToInstalled(world, m, cube, slot)
 	}

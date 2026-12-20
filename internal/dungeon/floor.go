@@ -11,6 +11,7 @@ import (
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/mapspawner"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -152,7 +153,7 @@ func lightDebugStageHearths(world w.World) {
 func newVisit(planner mapplanner.PlannerType, danger consts.Danger) gc.DungeonVisit {
 	v := gc.DungeonVisit{Danger: danger}
 	if planner.PlannerFunc != nil && planner.Name != mapplanner.PlannerTypeRandom.Name {
-		v.Planner = planner.Name
+		v.Planner = rawschema.LayoutId(planner.Name)
 	}
 	return v
 }

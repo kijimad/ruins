@@ -51,7 +51,7 @@ type ProgressionDay struct {
 // ProgressionCurve は 1..days 日目の静的下限と想定プレイヤーの戦闘リスクを並べて返す。難易度は日→危険度、プレイヤーは
 // attacksPerDay からその日の想定スキルで進む。d 日目の時点で d 日ぶん育った想定にする。下限と想定の帯で体験曲線を見る。
 // 乱数を使わない。
-func ProgressionCurve(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableName string, days, attacksPerDay int) ([]ProgressionDay, error) {
+func ProgressionCurve(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableName rawschema.EnemyTableId, days, attacksPerDay int) ([]ProgressionDay, error) {
 	defs, err := raw.NewSkillDefs(master)
 	if err != nil {
 		return nil, err

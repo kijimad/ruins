@@ -7,6 +7,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -339,7 +340,7 @@ func TestSerde_PassageとVisibilityが往復する(t *testing.T) {
 	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
 	for i, id := range []string{"moving_stone", "fence", "bookshelf"} {
-		_, err = lifecycle.SpawnProp(world, id, consts.Tile(3+i), 3)
+		_, err = lifecycle.SpawnProp(world, rawschema.PropId(id), consts.Tile(3+i), 3)
 		require.NoError(t, err)
 	}
 

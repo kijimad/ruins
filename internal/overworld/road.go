@@ -23,12 +23,12 @@ func (roadFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chu
 		return err
 	}
 	// 狭い道は、先に敷いた広い道の歩道と植え込みを置き換え、広い道の縁を抜けてつながる
-	edges := map[string]bool{}
+	edges := map[rawschema.TileId]bool{}
 	for i := range classed {
 		if err := drawRoadSegments(world, g.tiles.get(), classed[i].segs, classed[i].spec, c, g, edges); err != nil {
 			return err
 		}
-		for _, t := range []string{classed[i].spec.tiles.sidewalk, classed[i].spec.tiles.verge} {
+		for _, t := range []rawschema.TileId{classed[i].spec.tiles.sidewalk, classed[i].spec.tiles.verge} {
 			if t != "" {
 				edges[t] = true
 			}
@@ -44,7 +44,7 @@ type roadSpec struct {
 }
 
 // roadSpecOf は道の種類 id の描き方を raw の行から組む。行が無ければ ok=false
-func roadSpecOf(raws rawschema.Raws, id rawschema.EntityID) (roadSpec, bool) {
+func roadSpecOf(raws rawschema.Raws, id rawschema.RoadId) (roadSpec, bool) {
 	i, ok := roadIndex(raws, id)
 	if !ok {
 		return roadSpec{}, false
@@ -56,7 +56,7 @@ func roadSpecOf(raws rawschema.Raws, id rawschema.EntityID) (roadSpec, bool) {
 }
 
 // roadIndex は道の種類 id の行の添字を返す。行が無ければ ok=false
-func roadIndex(raws rawschema.Raws, id rawschema.EntityID) (int, bool) {
+func roadIndex(raws rawschema.Raws, id rawschema.RoadId) (int, bool) {
 	if raws.Roads == nil {
 		return 0, false
 	}
@@ -67,7 +67,7 @@ func roadIndex(raws rawschema.Raws, id rawschema.EntityID) (int, bool) {
 // drawRoadSegments は道の辺 segs のうち、チャンク c に含まれるマスだけを描き方 spec で舗装する。既存タイルが土のマスだけを
 // 置き換える。幅は中心線に対し進行方向と垂直へ広げ、偶数なら中心からわずかに片側へ寄せる。
 // 歩道と中央線は区域の街路と同じく帯を横切る位置で塗り分け、辺の帯が重なる角は交差点として塗る
-func drawRoadSegments(world w.World, tiles map[gc.GridElement]ecs.Entity, segs []roadSeg, spec roadSpec, c plane.Coord[consts.Chunk], g chunkGeom, over map[string]bool) error {
+func drawRoadSegments(world w.World, tiles map[gc.GridElement]ecs.Entity, segs []roadSeg, spec roadSpec, c plane.Coord[consts.Chunk], g chunkGeom, over map[rawschema.TileId]bool) error {
 	earth := earthTilesOf(world.Resources.RawMaster)
 	loX, loY := c.X.Tiles(g.chunkW), c.Y.Tiles(g.chunkH)
 	for p, cross := range roadCrossings(segs, spec.width) {
@@ -139,7 +139,7 @@ func hasEW(out map[plane.Coord[consts.Tile]]streetCross, p plane.Coord[consts.Ti
 
 // paveEarthTile は座標のタイルが土の地面か、置き換えてよいタイル over のときだけ道のタイル tile へ置き換える。
 // それ以外のタイルは他の地物の生成物なので触らない。
-func paveEarthTile(world w.World, tiles map[gc.GridElement]ecs.Entity, earth earthTiles, over map[string]bool, pos plane.Coord[consts.Tile], tile string) error {
+func paveEarthTile(world w.World, tiles map[gc.GridElement]ecs.Entity, earth earthTiles, over map[rawschema.TileId]bool, pos plane.Coord[consts.Tile], tile rawschema.TileId) error {
 	if !earth.at(world, tiles, pos) && !over[tileIDAt(world, tiles, pos)] {
 		return nil
 	}

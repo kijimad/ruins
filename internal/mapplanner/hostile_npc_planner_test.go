@@ -236,7 +236,7 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 			for _, npc := range chain.PlanData.NPCs {
 				if npc.X >= room.Min.X && npc.X <= room.Max.X &&
 					npc.Y >= room.Min.Y && npc.Y <= room.Max.Y {
-					species[npc.Name] = true
+					species[string(npc.Name)] = true
 				}
 			}
 			assert.LessOrEqual(t, len(species), 1, "部屋(%d,%d)-(%d,%d)内に異種の敵が混在している", room.Min.X, room.Min.Y, room.Max.X, room.Max.Y)
@@ -357,7 +357,7 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, chain.PlanData.NPCs, 3, "群れ3体がすべて配置される")
 		for _, npc := range chain.PlanData.NPCs {
-			assert.Equal(t, "slime", npc.Name)
+			assert.Equal(t, rawschema.MemberId("slime"), npc.Name)
 		}
 		// 最初の1体をアンカーとし、残りがnearSelectorの探索範囲であるclusterRadius以内に収まることを確かめる。
 		// パック内ループを消して外側ループだけで1体ずつ置いても件数とNameは変わらないため、この確認が必要

@@ -189,7 +189,7 @@ func TestBigRoomDraw_drawBasicBigRoom_部屋の周りの通れないマスだけ
 	initials := map[string]string{"road": "r", "void": "v", "wall": "w", "floor": "f"}
 	got := make([]string, 5)
 	for i, tile := range planData.Tiles {
-		got[i/5] += initials[tile.Id]
+		got[i/5] += initials[string(tile.Id)]
 	}
 	assert.Equal(t, []string{
 		"rwwwv",

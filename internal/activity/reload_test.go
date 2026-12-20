@@ -5,6 +5,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/mlange-42/ark/ecs"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -223,7 +224,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 
 		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
 		assert.Equal(t, 2, fire.Magazine)
-		assert.Equal(t, "9mm_fmj", fire.LoadedAmmo)
+		assert.Equal(t, rawschema.ItemId("9mm_fmj"), fire.LoadedAmmo)
 	})
 
 	t.Run("弓は矢を装填する", func(t *testing.T) {
@@ -253,7 +254,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		fire := world.Components.Fire.Get(we)
 		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
 		assert.Equal(t, 1, fire.Magazine)
-		assert.Equal(t, "iron_arrow", fire.LoadedAmmo)
+		assert.Equal(t, rawschema.ItemId("iron_arrow"), fire.LoadedAmmo)
 	})
 
 	t.Run("残弾と同じ種類が手元にあればそれで補充する", func(t *testing.T) {
@@ -287,7 +288,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 
 		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
 		assert.Equal(t, 6, fire.Magazine)
-		assert.Equal(t, "9mm_hp", fire.LoadedAmmo)
+		assert.Equal(t, rawschema.ItemId("9mm_hp"), fire.LoadedAmmo)
 		assert.Equal(t, -5, fire.LoadedAccuracyBonus)
 		assert.Equal(t, 3, fire.LoadedDamageBonus)
 		ap, found := query.FindAmmoInInventory(world, player, "9mm", "9mm_ap")
@@ -330,7 +331,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 
 		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
 		assert.Equal(t, 6, fire.Magazine)
-		assert.Equal(t, "9mm_fmj", fire.LoadedAmmo)
+		assert.Equal(t, rawschema.ItemId("9mm_fmj"), fire.LoadedAmmo)
 	})
 
 	t.Run("残弾が無ければ前の弾種より多い弾種を装填する", func(t *testing.T) {
@@ -364,7 +365,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 
 		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
 		assert.Equal(t, 6, fire.Magazine)
-		assert.Equal(t, "9mm_ap", fire.LoadedAmmo)
+		assert.Equal(t, rawschema.ItemId("9mm_ap"), fire.LoadedAmmo)
 	})
 
 	t.Run("残弾が無ければ前の弾種と違っても何も戻さない", func(t *testing.T) {
@@ -396,7 +397,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 
 		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
 		assert.Equal(t, 6, fire.Magazine)
-		assert.Equal(t, "9mm_ap", fire.LoadedAmmo)
+		assert.Equal(t, rawschema.ItemId("9mm_ap"), fire.LoadedAmmo)
 		var ids []string
 		q := ecs.NewFilter3[gc.LocationInBackpack, gc.Ammo, gc.RawID](world.ECS).Query()
 		for q.Next() {
@@ -437,7 +438,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		assert.Equal(t, gc.ActivityStateCanceled, comp.State)
 		assert.Equal(t, i18n.Msgid("not enough ammo to swap"), comp.CancelReason)
 		assert.Equal(t, 3, fire.Magazine)
-		assert.Equal(t, "9mm_hp", fire.LoadedAmmo)
+		assert.Equal(t, rawschema.ItemId("9mm_hp"), fire.LoadedAmmo)
 	})
 
 	t.Run("残弾と別の種類しか無ければ残弾を戻して入れ替える", func(t *testing.T) {
@@ -469,7 +470,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 
 		assert.Equal(t, gc.ActivityStateCompleted, comp.State)
 		assert.Equal(t, 6, fire.Magazine)
-		assert.Equal(t, "9mm_ap", fire.LoadedAmmo)
+		assert.Equal(t, rawschema.ItemId("9mm_ap"), fire.LoadedAmmo)
 		assert.Equal(t, 5, fire.LoadedAccuracyBonus)
 		assert.Equal(t, -2, fire.LoadedDamageBonus)
 		ap, found := query.FindAmmoInInventory(world, player, "9mm", "9mm_ap")

@@ -22,25 +22,25 @@ import (
 // PropsSpec はProps配置仕様を表す
 type PropsSpec struct {
 	plane.Coord[consts.Tile]
-	Name string // Prop名
+	Name rawschema.PropId // Prop名
 }
 
 // DecorSpec は地面の飾りの配置仕様を表す
 type DecorSpec struct {
 	plane.Coord[consts.Tile]
-	Name string // 地面の飾りの id
+	Name rawschema.DecorId // 地面の飾りの id
 }
 
 // PortalSpec は次の階へ進むポータルの配置仕様
 type PortalSpec struct {
 	plane.Coord[consts.Tile]
-	Name string // ポータルの置物の行 id
+	Name rawschema.PropId // ポータルの置物の行 id
 }
 
 // DoorSpec はドア配置仕様を表す
 type DoorSpec struct {
 	plane.Coord[consts.Tile]
-	Name        string // 扉の置物の行 id
+	Name        rawschema.PropId // 扉の置物の行 id
 	Orientation gc.DoorOrientation
 }
 
@@ -50,7 +50,7 @@ type MetaPlan struct {
 	// 呼び出し側が世界の現在地から確定して渡す。
 	Danger consts.Danger
 	// Ground は計画の下地のタイル。地上の計画は全面を埋め、森は孤立した壁を、絵は下地を残す地形のマスをこれで置く
-	Ground string
+	Ground rawschema.TileId
 	// NeedsGround は間取りのタイルが下地 ground を指すか。立っていて Ground が空なら計画できない
 	NeedsGround bool
 	// FixedPortals はポータルを手続きで置かないか。絵がポータルを持つ計画と、ポータルを持たない地上の計画で立てる
@@ -107,8 +107,8 @@ func (bm MetaPlan) IsSpawnableTile(_ w.World, tx consts.Tile, ty consts.Tile) bo
 }
 
 // nextPortalIDs は次の階へ進むポータルの置物の行 id の集合を、行の warpNextTrigger の欄から返す。raw の無い計画では空
-func (bm MetaPlan) nextPortalIDs() map[string]bool {
-	ids := map[string]bool{}
+func (bm MetaPlan) nextPortalIDs() map[rawschema.PropId]bool {
+	ids := map[rawschema.PropId]bool{}
 	if bm.RawMaster == nil {
 		return ids
 	}
@@ -314,7 +314,7 @@ type MetaMapPlanner interface {
 
 // SpawnEntry はスポーン対象のエントリを表す。
 type SpawnEntry struct {
-	Name   string
+	Name   rawschema.MemberId
 	Weight float64
 	Pack   random.Dice // 1山あたりの個数
 }
@@ -329,9 +329,9 @@ type PlannerType struct {
 	// プランナー名
 	Name string
 	// 敵テーブル名。RawMasterから敵エントリを解決する際に使用する
-	EnemyTableName string
+	EnemyTableName rawschema.EnemyTableId
 	// アイテムテーブル名。RawMasterからアイテムエントリを解決する際に使用する
-	ItemTableName string
+	ItemTableName rawschema.ItemTableId
 	// フロアに置く敵の数
 	EnemyCount rawschema.RandInt
 	// フロアに置くアイテムの数
@@ -339,9 +339,9 @@ type PlannerType struct {
 	// 危険度。敵やアイテムのフィルタリングに使用する。1以上であること。
 	Danger consts.Danger
 	// 地面を埋める下地のタイル。地上と森の間取りが使い、空ならエラーにする
-	Ground string
+	Ground rawschema.TileId
 	// NextPortal は手続きで置く、次の階へ進むポータルの置物の行 id
-	NextPortal string
+	NextPortal rawschema.PropId
 	// プランナー関数。間取りの行は raws から引く
 	PlannerFunc func(raws rawschema.Raws, width consts.Tile, height consts.Tile, seed uint64) (*PlannerChain, error)
 }
@@ -444,7 +444,7 @@ func (bm *MetaPlan) randomPositionNear(centerX, centerY consts.Tile, radius int,
 
 // GetTile はタイルを生成する
 // TODO: エラーを潰しているだけなので直す
-func (bm *MetaPlan) GetTile(name string) rawschema.Tile {
+func (bm *MetaPlan) GetTile(name rawschema.TileId) rawschema.Tile {
 	if name == maptemplate.GroundTerrain {
 		name = bm.Ground
 	}

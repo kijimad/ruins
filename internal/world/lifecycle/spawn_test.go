@@ -238,7 +238,7 @@ func TestSpawnEnemy_WithDropTable(t *testing.T) {
 	assert.True(t, world.Components.DropTable.Has(enemy), "火の玉はDropTableコンポーネントを持つべき")
 
 	dropTable := world.Components.DropTable.Get(enemy)
-	assert.Equal(t, "fireball", dropTable.Name, "DropTableコンポーネントは同定キー(id)を持つべき")
+	assert.Equal(t, rawschema.DropTableId("fireball"), dropTable.Name, "DropTableコンポーネントは同定キー(id)を持つべき")
 }
 
 func TestSpawnEnemy_AI(t *testing.T) {

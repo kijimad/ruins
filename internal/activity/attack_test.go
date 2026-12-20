@@ -692,7 +692,7 @@ func TestApplyAttackDamage_道具が必須のprop(t *testing.T) {
 			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			require.NoError(t, lifecycle.UnequipAll(world, player))
-			weapon, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
+			weapon, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.weapon), 1)
 			require.NoError(t, err)
 			lifecycle.MoveToEquip(world, weapon, player, gc.SlotHand1)
 			query.GetHandSelection(world).Slot = gc.SlotHand1
@@ -779,7 +779,7 @@ func TestApplyAttackDamage_武器の残量を本来の用途かで減らす(t *t
 			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			require.NoError(t, lifecycle.UnequipAll(world, player))
-			item, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
+			item, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.weapon), 1)
 			require.NoError(t, err)
 			lifecycle.MoveToEquip(world, item, player, gc.SlotHand1)
 			query.GetHandSelection(world).Slot = gc.SlotHand1
@@ -787,7 +787,7 @@ func TestApplyAttackDamage_武器の残量を本来の用途かで減らす(t *t
 			if tt.prop == "" {
 				target, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 10, Y: 9}, "bat")
 			} else {
-				target, err = lifecycle.SpawnProp(world, tt.prop, 10, 9)
+				target, err = lifecycle.SpawnProp(world, rawschema.PropId(tt.prop), 10, 9)
 			}
 			require.NoError(t, err)
 			attack, name, weapon, err := getAttackParams(player, world)

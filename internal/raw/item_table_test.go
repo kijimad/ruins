@@ -56,7 +56,7 @@ var testCollections = []rawschema.ItemCollection{
 	},
 }
 
-func singleTable(groupID string) rawschema.ItemTable {
+func singleTable(groupID rawschema.ItemGroupId) rawschema.ItemTable {
 	return rawschema.ItemTable{
 		Name:    "テスト",
 		Entries: []rawschema.ItemTableEntry{{Id: groupID, Weight: 1.0, MinDanger: 1, MaxDanger: 20}},
@@ -106,7 +106,7 @@ func TestDrawFromItemTable_複数のグループから引く(t *testing.T) {
 	}
 	raws := newTestRawsForItemTable(testGroups, table)
 
-	seen := map[string]bool{}
+	seen := map[rawschema.ItemId]bool{}
 	rng := rand.New(rand.NewPCG(12345, 67890))
 	for range 1000 {
 		got, err := DrawFromItemTable(raws, table, rng, 5)
@@ -115,7 +115,7 @@ func TestDrawFromItemTable_複数のグループから引く(t *testing.T) {
 			seen[d.Name] = true
 		}
 	}
-	assert.Equal(t, map[string]bool{"回復薬": true, "毒消し": true, "手榴弾": true}, seen)
+	assert.Equal(t, map[rawschema.ItemId]bool{"回復薬": true, "毒消し": true, "手榴弾": true}, seen)
 }
 
 func TestDrawFromItemTable_選べるグループが無ければ何も出ない(t *testing.T) {

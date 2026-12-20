@@ -31,7 +31,7 @@ type SkillDepthProfile struct {
 
 // SkillDepthProfileFor は weapon をスキルで強化したときの進行の手応えを、危険度 danger の敵プールに対し測る。
 // 熟練度倍率は実ゲームと同じく base 全体へ切り捨てで掛け、0..skill.MaxLevel の全段を見る。
-func SkillDepthProfileFor(master rawschema.Raws, weapon WeaponStats, enemyTableName string, day consts.DayNumber) (SkillDepthProfile, error) {
+func SkillDepthProfileFor(master rawschema.Raws, weapon WeaponStats, enemyTableName rawschema.EnemyTableId, day consts.DayNumber) (SkillDepthProfile, error) {
 	player, err := LoadCombatantFromMember(master, BaselinePlayer)
 	if err != nil {
 		return SkillDepthProfile{}, err
@@ -74,7 +74,7 @@ func SkillDepthProfileFor(master rawschema.Raws, weapon WeaponStats, enemyTableN
 
 // poolPlayerTTK は危険度 danger の敵プールに対する、熟練度倍率 skillMult 込みのプレイヤーの重み付き期待撃破ターンを
 // 返す。敵の攻撃力に依らずスキルの手応えを測る。
-func poolPlayerTTK(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableName string, danger int, skillMult consts.Percent) (float64, bool) {
+func poolPlayerTTK(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableName rawschema.EnemyTableId, danger int, skillMult consts.Percent) (float64, bool) {
 	table, err := raw.GetEnemyTable(master, enemyTableName)
 	if err != nil {
 		return 0, false

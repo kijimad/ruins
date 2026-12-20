@@ -41,7 +41,7 @@ func debugMenuChoices(world w.World) []Choice {
 		})},
 		{Label: "Spawn escape device parts (inventory)", Run: popAfter(func(world w.World) error {
 			// 合成して使うクリアの経路を試せるよう、修理のレシピの材料をそろえる
-			for id, count := range map[string]int{"broken_escape_core": 1, "signal_amplifier": 1, "power_cell": 2, "electric_wire": 4} {
+			for id, count := range map[rawschema.ItemId]int{"broken_escape_core": 1, "signal_amplifier": 1, "power_cell": 2, "electric_wire": 4} {
 				if _, err := lifecycle.SpawnBackpackItem(world, id, count); err != nil {
 					return err
 				}
@@ -132,7 +132,7 @@ func debugMenuChoices(world w.World) []Choice {
 			if err != nil {
 				return es.Transition[w.World]{}, err
 			}
-			for id, count := range map[string]int{"iron": 1, "wooden_stick": 1, "ferrite_core": 2} {
+			for id, count := range map[rawschema.ItemId]int{"iron": 1, "wooden_stick": 1, "ferrite_core": 2} {
 				if err := lifecycle.ChangeStackCount(world, player, id, count); err != nil {
 					return es.Transition[w.World]{}, fmt.Errorf("failed to add item: %w", err)
 				}
@@ -164,7 +164,7 @@ func debugMenuChoices(world w.World) []Choice {
 	for i := range planners {
 		name := planners[i].Name
 		choices = append(choices, Choice{Label: "Generate debug dungeon " + name, Run: popAfter(func(world w.World) error {
-			return lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, name))
+			return lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, rawschema.LayoutId(name)))
 		})})
 	}
 
@@ -175,7 +175,7 @@ func debugMenuChoices(world w.World) []Choice {
 	}
 	for i := range districts {
 		id := districts[i].Id
-		choices = append(choices, Choice{Label: "Jump to next district " + id, Run: popAfter(func(world w.World) error {
+		choices = append(choices, Choice{Label: "Jump to next district " + string(id), Run: popAfter(func(world w.World) error {
 			return lifecycle.RequestStateChange(world, gc.DebugJumpToDistrictEvent(id))
 		})})
 	}
@@ -330,7 +330,7 @@ func playerGridElement(world w.World) (*gc.GridElement, error) {
 	return world.Components.GridElement.Get(player), nil
 }
 
-func spawnPropNearPlayer(world w.World, name string) error {
+func spawnPropNearPlayer(world w.World, name rawschema.PropId) error {
 	playerGrid, err := playerGridElement(world)
 	if err != nil {
 		return err
@@ -351,7 +351,7 @@ func spawnStorageWithItems(world w.World) error {
 	}
 
 	items := []struct {
-		name  string
+		name  rawschema.ItemId
 		count int
 	}{
 		{"healing_potion", 3},
@@ -368,7 +368,7 @@ func spawnStorageWithItems(world w.World) error {
 }
 
 // spawnEnemyNearPlayer はプレイヤーから少し離れた位置に敵をスポーンする
-func spawnEnemyNearPlayer(world w.World, name string) error {
+func spawnEnemyNearPlayer(world w.World, name rawschema.MemberId) error {
 	playerGrid, err := playerGridElement(world)
 	if err != nil {
 		return err

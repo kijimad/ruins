@@ -7,6 +7,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/gamelog"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -88,7 +89,7 @@ func (rb *ReloadBehavior) Validate(_ *gc.Activity, actor ecs.Entity, world w.Wor
 // selectAmmo は装填に使う弾薬を選ぶ。残弾があり同じ弾種が手元にあればそれを選び、無ければ一番多い弾種を選ぶ。
 // 別の弾種は残弾を戻して入れ替えるので、入れ替えで装弾数が減らないよう、入れ替え後の装弾数が今の残弾を超えるときだけ選ぶ
 func selectAmmo(world w.World, actor ecs.Entity, fire *gc.Fire) (ecs.Entity, error) {
-	prefer := ""
+	var prefer rawschema.ItemId
 	if fire.Magazine > 0 {
 		prefer = fire.LoadedAmmo
 	}
@@ -96,7 +97,7 @@ func selectAmmo(world w.World, actor ecs.Entity, fire *gc.Fire) (ecs.Entity, err
 	if !found {
 		return gc.InvalidEntity, errNoAmmo
 	}
-	if fire.Magazine == 0 || world.Components.RawID.Get(ammo).ID == fire.LoadedAmmo {
+	if fire.Magazine == 0 || rawschema.ItemId(world.Components.RawID.Get(ammo).ID) == fire.LoadedAmmo {
 		return ammo, nil
 	}
 	if min(query.GetEntityCount(world, ammo), fire.MagazineSize) <= fire.Magazine {
@@ -142,7 +143,7 @@ func (rb *ReloadBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 		case err != nil:
 			return err
 		}
-		ammoID := world.Components.RawID.Get(ammoEntity).ID
+		ammoID := rawschema.ItemId(world.Components.RawID.Get(ammoEntity).ID)
 
 		// 修正値はマガジンに1種類分しか持てないので、別の種類を装填する前に残弾をバックパックへ戻す
 		if fire.Magazine > 0 && ammoID != fire.LoadedAmmo {

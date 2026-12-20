@@ -40,7 +40,7 @@ func (s ViabilitySummary) Distinct() bool {
 
 // WeaponViability は day 日目の廃墟プールに対する武器ロスターの viability を要約する。要素制限の
 // 劣化量計算を再利用し、viable 数・罠数・viable どうしの決着ターンの幅を集計する。
-func WeaponViability(master rawschema.Raws, enemyTableName string, day consts.DayNumber) (ViabilitySummary, error) {
+func WeaponViability(master rawschema.Raws, enemyTableName rawschema.EnemyTableId, day consts.DayNumber) (ViabilitySummary, error) {
 	values, _, err := WeaponRestrictionValues(master, enemyTableName, day)
 	if err != nil {
 		return ViabilitySummary{}, err

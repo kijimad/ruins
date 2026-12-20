@@ -24,7 +24,7 @@ var errRoomFacilityNotNorthWater = errors.New("room facility lot faces water on 
 
 // buildingLot は区域の中の建物の区画。区域の中の座標 anchor から w×h チャンク広がり、施設を1つ建てる
 type buildingLot struct {
-	facility string
+	facility rawschema.FacilityId
 	anchor   plane.Coord[consts.Chunk]
 	w, h     consts.Chunk
 	interior rawschema.FacilityInterior
@@ -41,7 +41,7 @@ func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow const
 	danger := query.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y))
 	// マクロ地図がチャンクごとに毎フレーム呼ぶので、施設の行は写さずに指す
 	rows := raw.PtrSlice(raws.Facilities)
-	facilities := make(map[string]*rawschema.Facility, len(rows))
+	facilities := make(map[rawschema.FacilityId]*rawschema.Facility, len(rows))
 	for i := range rows {
 		facilities[rows[i].Id] = &rows[i]
 	}
@@ -299,7 +299,7 @@ func edgeKey(a, b plane.Coord[consts.Chunk]) [2]plane.Coord[consts.Chunk] {
 // 帯は区画の外周なら街路、内側なら隣の部屋との繋ぎにする。isTall は高さのある地形かを返す
 func roomChunkCells(loader *maptemplate.TemplateLoader, b buildingLot, l plane.Coord[consts.Chunk], chunkW, chunkH consts.Tile, streets streetTiles, bands chunkStreetBands, isTall func(terrain string) bool) ([][]maptemplate.MapCell, error) {
 	edges := b.roomEdges(l)
-	_, room, err := loader.FacilityRoom(b.facility, edges, random.Mix2D(b.seed, l.X, l.Y))
+	_, room, err := loader.FacilityRoom(string(b.facility), edges, random.Mix2D(b.seed, l.X, l.Y))
 	if err != nil {
 		return nil, err
 	}
@@ -330,7 +330,7 @@ func roomChunkCells(loader *maptemplate.TemplateLoader, b buildingLot, l plane.C
 			if court(x, y) && streets.street != "" {
 				t = streets.street
 			}
-			cells[y][x] = maptemplate.MapCell{Terrain: t}
+			cells[y][x] = maptemplate.MapCell{Terrain: string(t)}
 		}
 	}
 	for y, row := range room {

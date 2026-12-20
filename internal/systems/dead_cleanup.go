@@ -7,6 +7,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/logger"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -139,15 +140,15 @@ func placeRemains(world w.World, e ecs.Entity) error {
 	}
 	raws := world.Resources.RawMaster
 	id := world.Components.RawID.Get(e).ID
-	var remainsID *string
+	var remainsID *rawschema.RemainsId
 	if world.Components.Prop.Has(e) {
-		prop, err := raw.GetProp(raws, id)
+		prop, err := raw.GetProp(raws, rawschema.PropId(id))
 		if err != nil {
 			return fmt.Errorf("failed to get prop for remains: %w", err)
 		}
 		remainsID = prop.RemainsId
 	} else {
-		member, err := raw.FindMember(raws, id)
+		member, err := raw.FindMember(raws, rawschema.MemberId(id))
 		if err != nil {
 			return fmt.Errorf("failed to get member for remains: %w", err)
 		}

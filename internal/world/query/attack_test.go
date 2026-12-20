@@ -53,7 +53,7 @@ func TestGetAttackFromCommandTable_重みを持つ行が無い(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	world.Resources.RawMaster = rawschema.Raws{CommandTables: &[]rawschema.CommandTable{{
-		Id: "idle", Name: "Idle", Entries: []rawschema.CommandTableEntry{{BodyAttack: new("bite"), Weight: 0}},
+		Id: "idle", Name: "Idle", Entries: []rawschema.CommandTableEntry{{BodyAttack: new(rawschema.BodyAttackId("bite")), Weight: 0}},
 	}}}
 	enemy := world.ECS.NewEntity()
 	world.Components.CommandTable.Add(enemy, &gc.CommandTable{Name: "idle"})

@@ -35,11 +35,11 @@ func collectPlannerTypes(t *testing.T) []mapplanner.PlannerType {
 	t.Helper()
 	// ダンジョン定義からPlannerType名→テーブル名のマッピングを構築する
 	type tableInfo struct {
-		EnemyTableName string
-		ItemTableName  string
+		EnemyTableName rawschema.EnemyTableId
+		ItemTableName  rawschema.ItemTableId
 		EnemyCount     rawschema.RandInt
 		ItemCount      rawschema.RandInt
-		NextPortal     string
+		NextPortal     rawschema.PropId
 	}
 	tableMap := map[string]tableInfo{}
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
@@ -214,7 +214,7 @@ func snapshotText(snap mapplanner.Snapshot, width int) string {
 
 	tileIDs := make([]string, len(snap.Tiles))
 	for i := range snap.Tiles {
-		tileIDs[i] = snap.Tiles[i].Id
+		tileIDs[i] = string(snap.Tiles[i].Id)
 	}
 	writeGrid(&b, "tiles", tileIDs, width, snapshotTileGlyphs)
 

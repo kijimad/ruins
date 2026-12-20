@@ -16,7 +16,7 @@ const DestroySalvageChance = 30
 
 // YieldStack は分解産出のアイテム名と個数の組
 type YieldStack struct {
-	Name  string
+	Name  rawschema.ItemId
 	Count int
 }
 

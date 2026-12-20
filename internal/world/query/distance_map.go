@@ -5,6 +5,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -58,7 +59,7 @@ func buildDistanceMap(world w.World, m *plane.DistanceMap[consts.Tile], targets 
 		id := GetEntityID(q.Entity(), world)
 		need, seen := needsTool[id]
 		if !seen {
-			def, ok := raw.FindDisassembly(world.Resources.RawMaster, id)
+			def, ok := raw.FindDisassembly(world.Resources.RawMaster, rawschema.PropId(id))
 			need = ok && raw.ToolRequired(def)
 			needsTool[id] = need
 		}

@@ -62,25 +62,27 @@ func TestRawMemberReference(t *testing.T) {
 
 	t.Run("メンバーが参照するCommandTableは中身を持つ", func(t *testing.T) {
 		t.Parallel()
-		// CommandTableは全メンバー必須ではないため、存在する場合のみ中身を検証する
+		// CommandTableは全メンバー必須ではないため、持つ場合のみ中身を検証する
 		for _, member := range PtrSlice(raws.Members) {
-			ct, err := GetCommandTable(raws, member.Name)
-			if err != nil {
+			if member.CommandTableId == nil {
 				continue
 			}
-			assert.NotEmpty(t, ct.Entries, "メンバー '%s' のCommandTable '%s' が空です", member.Name, ct.Name)
+			ct, err := GetCommandTable(raws, *member.CommandTableId)
+			require.NoError(t, err)
+			assert.NotEmpty(t, ct.Entries, "メンバー '%s' のCommandTable '%s' が空です", member.Id, ct.Id)
 		}
 	})
 
 	t.Run("メンバーが参照するDropTableは中身を持つ", func(t *testing.T) {
 		t.Parallel()
-		// DropTableは全メンバー必須ではないため、存在する場合のみ中身を検証する
+		// DropTableは全メンバー必須ではないため、持つ場合のみ中身を検証する
 		for _, member := range PtrSlice(raws.Members) {
-			dt, err := GetDropTable(raws, member.Name)
-			if err != nil {
+			if member.DropTableId == nil {
 				continue
 			}
-			assert.NotEmpty(t, dt.Entries, "メンバー '%s' のDropTable '%s' が空です", member.Name, dt.Name)
+			dt, err := GetDropTable(raws, *member.DropTableId)
+			require.NoError(t, err)
+			assert.NotEmpty(t, dt.Entries, "メンバー '%s' のDropTable '%s' が空です", member.Id, dt.Id)
 		}
 	})
 

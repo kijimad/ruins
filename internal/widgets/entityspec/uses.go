@@ -3,6 +3,7 @@ package entityspec
 import (
 	"github.com/kijimaD/ruins/internal/activity"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -35,7 +36,7 @@ func UseHints(world w.World, e ecs.Entity) []SpecRow {
 		uses = append(uses, query.T(world, "Deployable"))
 	}
 	// 道具は専用コンポーネントを持たず raw 定義の有無で判定する
-	if _, ok := raw.FindTool(world.Resources.RawMaster, query.GetEntityID(e, world)); ok {
+	if _, ok := raw.FindTool(world.Resources.RawMaster, rawschema.ItemId(query.GetEntityID(e, world))); ok {
 		uses = append(uses, query.T(world, "Usable as a tool"))
 	}
 	if len(uses) == 0 {

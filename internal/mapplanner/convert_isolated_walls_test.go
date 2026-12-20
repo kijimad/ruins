@@ -169,7 +169,7 @@ func TestConvertIsolatedWalls_置き換え先のgroundは計画の下地(t *test
 			Level:     gc.Level{TileWidth: 5, TileHeight: 5},
 			Tiles:     make([]rawschema.Tile, 25),
 			RawMaster: CreateTestRawMaster(),
-			Ground:    ground,
+			Ground:    rawschema.TileId(ground),
 		}
 		for i := range planData.Tiles {
 			planData.Tiles[i] = planData.GetTile("wall")
@@ -183,7 +183,7 @@ func TestConvertIsolatedWalls_置き換え先のgroundは計画の下地(t *test
 		t.Parallel()
 		planData := newPlan("dirt")
 		require.NoError(t, ConvertIsolatedWalls{ReplacementTile: maptemplate.GroundTerrain}.PlanMeta(planData))
-		assert.Equal(t, "dirt", planData.Tiles[center].Id)
+		assert.Equal(t, rawschema.TileId("dirt"), planData.Tiles[center].Id)
 	})
 }
 
@@ -194,7 +194,7 @@ func TestConvertIsolatedWalls_高さのない通れないタイルは置き換�
 	const center = 12
 	tests := []struct {
 		fill string
-		want string
+		want rawschema.TileId
 	}{
 		{"wall", "floor"},
 		{"deep_water", "deep_water"},
@@ -208,7 +208,7 @@ func TestConvertIsolatedWalls_高さのない通れないタイルは置き換�
 				RawMaster: CreateTestRawMaster(),
 			}
 			for i := range planData.Tiles {
-				planData.Tiles[i] = planData.GetTile(tt.fill)
+				planData.Tiles[i] = planData.GetTile(rawschema.TileId(tt.fill))
 			}
 			require.NoError(t, ConvertIsolatedWalls{ReplacementTile: "floor"}.PlanMeta(planData))
 			assert.Equal(t, tt.want, planData.Tiles[center].Id)

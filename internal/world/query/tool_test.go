@@ -183,7 +183,7 @@ func TestToolGradesInReach_炉(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			actor := world.ECS.NewEntity()
 			world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
-			e, err := lifecycle.SpawnProp(world, tt.prop, 6, 5)
+			e, err := lifecycle.SpawnProp(world, rawschema.PropId(tt.prop), 6, 5)
 			require.NoError(t, err)
 			world.Components.EnergyStore.Get(e).Amount = tt.amount
 			world.Components.Switch.Get(e).On = tt.on

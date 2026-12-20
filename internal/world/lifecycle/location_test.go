@@ -7,6 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/formula"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -19,7 +20,7 @@ import (
 func putOwnerBackpackStack(world w.World, owner ecs.Entity, id string, count int) ecs.Entity {
 	var rep ecs.Entity
 	for range count {
-		e, err := spawnItemBase(world, id)
+		e, err := spawnItemBase(world, rawschema.ItemId(id))
 		if err != nil {
 			panic(err)
 		}

@@ -15,7 +15,7 @@ import (
 )
 
 // newFilledPlan は width×height をすべて tileName のタイルで満たした MetaPlan を返す
-func newFilledPlan(width, height int, tileName rawschema.EntityID) *MetaPlan {
+func newFilledPlan(width, height int, tileName rawschema.TileId) *MetaPlan {
 	mp := &MetaPlan{
 		Level:     gc.Level{TileWidth: consts.Tile(width), TileHeight: consts.Tile(height)},
 		RawMaster: CreateTestRawMaster(),

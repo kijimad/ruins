@@ -207,7 +207,7 @@ Description = "テスト用"
 	// 基本的なタイルが定義されていることを確認
 	expectedTiles := []string{"TestFloor", "TestWall"}
 	for _, tileName := range expectedTiles {
-		_, err := GetTile(raws, tileName)
+		_, err := GetTile(raws, rawschema.TileId(tileName))
 		assert.NoError(t, err, "タイル '%s' が見つかりません", tileName)
 	}
 }
@@ -312,7 +312,7 @@ Description = "壁のような性質"
 	}
 
 	for _, tc := range testCases {
-		tile, err := GetTile(raws, tc.name)
+		tile, err := GetTile(raws, rawschema.TileId(tc.name))
 		require.NoError(t, err, "タイル取得に失敗: %s", tc.name)
 		actualWalk := tile.Passable != nil
 		assert.Equal(t, tc.expectedWalk, actualWalk, "Walkableが期待値と一致しない: %s", tc.name)
@@ -329,7 +329,7 @@ func TestLoadFromRealTileFile(t *testing.T) {
 	// 基本的なタイルが定義されていることを確認
 	expectedTiles := []string{"floor", "wall", "dirt"}
 	for _, tileName := range expectedTiles {
-		_, err := GetTile(raws, tileName)
+		_, err := GetTile(raws, rawschema.TileId(tileName))
 		require.NoError(t, err, "タイル '%s' が実際のファイルで見つかりません", tileName)
 	}
 
@@ -813,7 +813,7 @@ func TestTileIsTall_実データで描画順が高さのあるタイルだけが
 	var tall []string
 	for _, tile := range PtrSlice(raws.Tiles) {
 		if TileIsTall(tile) {
-			tall = append(tall, tile.Id)
+			tall = append(tall, string(tile.Id))
 		}
 	}
 	want := append([]string{"wall", "dwall", "void"}, wallMaterialTiles()...)
@@ -925,7 +925,7 @@ func TestFindMember_存在するIDはメンバーを返す(t *testing.T) {
 
 	got, err := FindMember(raws, "主人公")
 	require.NoError(t, err)
-	assert.Equal(t, "主人公", got.Id)
+	assert.Equal(t, rawschema.MemberId("主人公"), got.Id)
 }
 
 func TestPlayerMemberID_player持ちのIDを返す(t *testing.T) {
@@ -939,7 +939,7 @@ func TestPlayerMemberID_player持ちのIDを返す(t *testing.T) {
 
 	got, err := PlayerMemberID(raws)
 	require.NoError(t, err)
-	assert.Equal(t, "主人公", got)
+	assert.Equal(t, rawschema.MemberId("主人公"), got)
 }
 
 func TestPlayerMemberID_player持ちが無ければerrPlayerMemberMissing(t *testing.T) {
@@ -1026,12 +1026,12 @@ weight = "1 kg"
 	wood, err := NewItemSpec(raws, "wood_log")
 	require.NoError(t, err)
 	require.NotNil(t, wood.Material, "材質を明示したアイテムは Material を持つ")
-	assert.Equal(t, "wood", wood.Material.Kind)
+	assert.Equal(t, rawschema.MaterialId("wood"), wood.Material.Kind)
 
 	iron, err := NewItemSpec(raws, "iron_bar")
 	require.NoError(t, err)
 	require.NotNil(t, iron.Material, "不燃の材質も Material は付く")
-	assert.Equal(t, "metal", iron.Material.Kind)
+	assert.Equal(t, rawschema.MaterialId("metal"), iron.Material.Kind)
 
 	none, err := NewItemSpec(raws, "no_mat")
 	require.NoError(t, err)
@@ -1061,7 +1061,7 @@ func TestTileSpawn_実データ(t *testing.T) {
 	got := map[string]rawschema.TileSpawn{}
 	for _, tl := range PtrSlice(raws.Tiles) {
 		if tl.Spawn != nil {
-			got[tl.Id] = *tl.Spawn
+			got[string(tl.Id)] = *tl.Spawn
 		}
 	}
 	want := map[string]rawschema.TileSpawn{
@@ -1105,7 +1105,7 @@ func TestTileSpawn_実データ(t *testing.T) {
 		"pier_plank":       {Autotile: true},
 		"plank_navy":       {Autotile: true},
 		"plank_blue":       {Autotile: true},
-		"wall":             {Tile: new("dwall"), Autotile: true},
+		"wall":             {Tile: new(rawschema.TileId("dwall")), Autotile: true},
 		"void":             {Autotile: false},
 	}
 	for _, id := range wallMaterialTiles() {
@@ -1123,7 +1123,7 @@ func TestTileShelter_実データ(t *testing.T) {
 	tiles := PtrSlice(raws.Tiles)
 	for i := range tiles {
 		if s := TileShelter(tiles[i]); s != rawschema.Outdoor {
-			got[tiles[i].Id] = s
+			got[string(tiles[i].Id)] = s
 		}
 	}
 	assert.Equal(t, map[string]rawschema.Shelter{
@@ -1157,7 +1157,7 @@ func TestTileEnvironmentOf(t *testing.T) {
 	t.Run("FoliageとSnowMeltPercentを指定すると反映する", func(t *testing.T) {
 		t.Parallel()
 		indoor := rawschema.Indoor
-		foliage := "forest"
+		foliage := rawschema.FoliageId("forest")
 		snowMelt := 50
 		got := TileEnvironmentOf(rawschema.Tile{Shelter: &indoor, Foliage: &foliage, SnowMeltPercent: &snowMelt})
 		assert.Equal(t, gc.TileEnvironment{Shelter: rawschema.Indoor, Foliage: "forest", SnowMeltPercent: 50}, got)
@@ -1177,7 +1177,7 @@ func TestTiles_オートタイルの絵しか無いタイルは生成でオー�
 	for _, tl := range PtrSlice(raws.Tiles) {
 		key := tl.SpriteRender.SpriteKey
 		if exists(key+"_0") && !exists(key) && (tl.Spawn == nil || !tl.Spawn.Autotile) {
-			missing = append(missing, tl.Id)
+			missing = append(missing, string(tl.Id))
 		}
 	}
 	assert.Empty(t, missing)
@@ -1207,7 +1207,7 @@ func TestWallMaterialTiles_dwallと同じ描画順と通れなさと視界で並
 	}
 	want := traits{dwall.SpriteRender.Depth, dwall.Passable == nil, !dwall.SeeThrough}
 	for _, id := range wallMaterialTiles() {
-		tile, err := GetTile(raws, id)
+		tile, err := GetTile(raws, rawschema.TileId(id))
 		require.NoError(t, err, id)
 		assert.Equal(t, want, traits{tile.SpriteRender.Depth, tile.Passable == nil, !tile.SeeThrough}, id)
 	}
@@ -1314,7 +1314,7 @@ func TestFindThrow(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			got, ok := FindThrow(raws, tt.id)
+			got, ok := FindThrow(raws, rawschema.ItemId(tt.id))
 			assert.Equal(t, tt.wantOK, ok)
 			assert.Equal(t, tt.want, got)
 		})
@@ -1460,12 +1460,12 @@ func TestSpecs_地形と置物と置く設備は通り方と見通しを持つ(t
 	for _, tile := range PtrSlice(raws.Tiles) {
 		spec, err := NewTileSpec(raws, tile.Id, 0, 0, nil)
 		require.NoError(t, err, tile.Id)
-		check("tile", tile.Id, spec)
+		check("tile", string(tile.Id), spec)
 	}
 	for _, prop := range PtrSlice(raws.Props) {
 		spec, err := NewPropSpec(raws, prop.Id)
 		require.NoError(t, err, prop.Id)
-		check("prop", prop.Id, spec)
+		check("prop", string(prop.Id), spec)
 	}
 	for _, item := range PtrSlice(raws.Items) {
 		if item.Deployable == nil {
@@ -1473,7 +1473,7 @@ func TestSpecs_地形と置物と置く設備は通り方と見通しを持つ(t
 		}
 		spec, err := NewItemSpec(raws, item.Id)
 		require.NoError(t, err, item.Id)
-		check("deployable", item.Id, spec)
+		check("deployable", string(item.Id), spec)
 	}
 	assert.Empty(t, missing)
 }
@@ -1513,7 +1513,7 @@ func TestNewItemSpec_実データの設備は全て通れて移動コストが�
 		spec, err := NewItemSpec(raws, item.Id)
 		require.NoError(t, err)
 		require.NotNil(t, spec.Passage, item.Id)
-		got[item.Id] = *spec.Passage
+		got[string(item.Id)] = *spec.Passage
 	}
 	require.NotEmpty(t, got, "前提: 設備の行がある")
 	for id, p := range got {

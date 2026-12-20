@@ -8,6 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -92,7 +93,7 @@ func TestStoreFillSink_油をためる物は同じ種別の入れ物からだけ
 		{rawID: "firewood", want: false},
 	}
 	for _, tt := range tests {
-		fuel, err := lifecycle.SpawnBackpackItem(world, tt.rawID, 1)
+		fuel, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.rawID), 1)
 		require.NoError(t, err)
 		assert.Equal(t, tt.want, sink.accepts(world, fuel), tt.rawID)
 	}

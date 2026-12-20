@@ -11,9 +11,9 @@ import (
 )
 
 // craftableFrom は have の素材から、レシピを繰り返し作って得られる物の id を作った順に返す
-func craftableFrom(raws rawschema.Raws, materials map[string]bool) []string {
+func craftableFrom(raws rawschema.Raws, materials map[rawschema.ItemId]bool) []rawschema.ItemId {
 	have := maps.Clone(materials)
-	var made []string
+	var made []rawschema.ItemId
 	for changed := true; changed; {
 		changed = false
 		for _, r := range PtrSlice(raws.Recipes) {
@@ -33,7 +33,7 @@ func TestRecipes_道具の分類が無い分解の素材から木刀まで作れ
 	t.Parallel()
 	raws := loadTestRaws(t)
 
-	have := map[string]bool{}
+	have := map[rawschema.ItemId]bool{}
 	for _, p := range PtrSlice(raws.Props) {
 		if p.Disassembly == nil || p.Disassembly.ToolCategory != nil {
 			continue
@@ -43,12 +43,12 @@ func TestRecipes_道具の分類が無い分解の素材から木刀まで作れ
 		}
 	}
 
-	assert.Equal(t, []string{"wooden_stick", "wooden_sword"}, craftableFrom(raws, have))
+	assert.Equal(t, []rawschema.ItemId{"wooden_stick", "wooden_sword"}, craftableFrom(raws, have))
 }
 
 // tableItemIDs は表 table から出うるアイテムの id を返す
-func tableItemIDs(raws rawschema.Raws, table string) []string {
-	members := map[string][]string{}
+func tableItemIDs(raws rawschema.Raws, table rawschema.ItemTableId) []rawschema.ItemId {
+	members := map[rawschema.ItemGroupId][]rawschema.ItemId{}
 	for _, g := range PtrSlice(raws.ItemGroups) {
 		for _, e := range g.Entries {
 			members[g.Id] = append(members[g.Id], e.Id)
@@ -59,7 +59,7 @@ func tableItemIDs(raws rawschema.Raws, table string) []string {
 			members[c.Id] = append(members[c.Id], e.Id)
 		}
 	}
-	var ids []string
+	var ids []rawschema.ItemId
 	for _, tb := range PtrSlice(raws.ItemTables) {
 		if tb.Id != table {
 			continue
@@ -72,9 +72,9 @@ func tableItemIDs(raws rawschema.Raws, table string) []string {
 }
 
 // toolCategoriesOf は表 table から出うるアイテムの道具の分類を返す
-func toolCategoriesOf(raws rawschema.Raws, table string) []rawschema.ToolCategoryId {
+func toolCategoriesOf(raws rawschema.Raws, table rawschema.ItemTableId) []rawschema.ToolCategoryId {
 	all := PtrSlice(raws.Items)
-	items := map[string]*rawschema.Item{}
+	items := map[rawschema.ItemId]*rawschema.Item{}
 	for i := range all {
 		items[all[i].Id] = &all[i]
 	}
@@ -93,7 +93,7 @@ func TestItemTables_施設の表が序盤の道具を出しうる(t *testing.T) 
 	raws := loadTestRaws(t)
 
 	tests := []struct {
-		table string
+		table rawschema.ItemTableId
 		want  []rawschema.ToolCategoryId
 	}{
 		{"house_kitchen", []rawschema.ToolCategoryId{"chopping"}},
@@ -101,7 +101,7 @@ func TestItemTables_施設の表が序盤の道具を出しうる(t *testing.T) 
 		{"depot_storage", []rawschema.ToolCategoryId{"chopping", "mining", "prying"}},
 	}
 	for _, tt := range tests {
-		t.Run(tt.table, func(t *testing.T) {
+		t.Run(string(tt.table), func(t *testing.T) {
 			t.Parallel()
 			assert.Equal(t, tt.want, toolCategoriesOf(raws, tt.table))
 		})
@@ -114,14 +114,14 @@ func TestItemTables_通信施設の鍵と軍基地の部品から脱出の装置
 
 	key := tableItemIDs(raws, "comms_console")
 	parts := tableItemIDs(raws, "military_parts_case")
-	assert.ElementsMatch(t, []string{"broken_escape_core", "electric_wire", "cable_bundle", "ferrite_core", "energy_cell"}, key)
-	assert.ElementsMatch(t, []string{"signal_amplifier", "power_cell"}, parts)
+	assert.ElementsMatch(t, []rawschema.ItemId{"broken_escape_core", "electric_wire", "cable_bundle", "ferrite_core", "energy_cell"}, key)
+	assert.ElementsMatch(t, []rawschema.ItemId{"signal_amplifier", "power_cell"}, parts)
 
-	have := map[string]bool{"electric_wire": true}
+	have := map[rawschema.ItemId]bool{"electric_wire": true}
 	for _, id := range append(key, parts...) {
 		have[id] = true
 	}
-	assert.Equal(t, []string{"escape_core"}, craftableFrom(raws, have))
+	assert.Equal(t, []rawschema.ItemId{"escape_core"}, craftableFrom(raws, have))
 }
 
 func TestRecipes_布と革の製品を分解した素材から包帯と革のブーツを作れる(t *testing.T) {
@@ -131,18 +131,18 @@ func TestRecipes_布と革の製品を分解した素材から包帯と革のブ
 	require.NoError(t, err)
 
 	type yield struct {
-		id    string
+		id    rawschema.ItemId
 		count int
 	}
-	got := map[string]yield{}
-	for _, item := range []string{"cloth_shirt", "leather_gloves"} {
+	got := map[rawschema.ItemId]yield{}
+	for _, item := range []rawschema.ItemId{"cloth_shirt", "leather_gloves"} {
 		spec, err := NewItemSpec(raws, item)
 		require.NoError(t, err)
 		id, count, ok := defs.DisassemblyOf(item, spec.Material.Kind, spec.Weight.Milligram)
 		require.True(t, ok)
 		got[item] = yield{id, count}
 	}
-	assert.Equal(t, map[string]yield{"cloth_shirt": {"rag", 3}, "leather_gloves": {"leather_scrap", 2}}, got)
+	assert.Equal(t, map[rawschema.ItemId]yield{"cloth_shirt": {"rag", 3}, "leather_gloves": {"leather_scrap", 2}}, got)
 
-	assert.Equal(t, []string{"leather_boots", "bandage"}, craftableFrom(raws, map[string]bool{"rag": true, "leather_scrap": true}))
+	assert.Equal(t, []rawschema.ItemId{"leather_boots", "bandage"}, craftableFrom(raws, map[rawschema.ItemId]bool{"rag": true, "leather_scrap": true}))
 }

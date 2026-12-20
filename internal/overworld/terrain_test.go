@@ -134,7 +134,7 @@ func TestShownTerrainAt_区域と集落と目印は湖に置かず道の通る�
 func TestScatterZoneAt_森のチャンクはリージョンの森の散布を撒く(t *testing.T) {
 	t.Parallel()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	got := map[outdoorZone]bool{}
+	got := map[rawschema.ScatterZoneId]bool{}
 	for y := planTestTop; y <= planTestBottom; y++ {
 		for x := range planTestCols {
 			c := plane.Coord[consts.Chunk]{X: x, Y: y}
@@ -144,7 +144,7 @@ func TestScatterZoneAt_森のチャンクはリージョンの森の散布を撒
 			}
 		}
 	}
-	assert.Equal(t, map[outdoorZone]bool{"forest": true}, got)
+	assert.Equal(t, map[rawschema.ScatterZoneId]bool{"forest": true}, got)
 }
 
 func TestTerrainGlyphChunk_下地の地形ごとの記号の種類(t *testing.T) {

@@ -103,7 +103,7 @@ DamageBonus = -2
 	require.NoError(t, err)
 
 	require.NotNil(t, spec.Ammo)
-	assert.Equal(t, "9mm", spec.Ammo.AmmoTag)
+	assert.Equal(t, rawschema.AmmoKindId("9mm"), spec.Ammo.AmmoTag)
 	assert.Equal(t, -2, spec.Ammo.DamageBonus)
 	assert.Equal(t, 5, spec.Ammo.AccuracyBonus)
 }
@@ -451,7 +451,7 @@ Grade = 2
 	assert.Equal(t, i18n.Msgid("レイガン"), spec.Name.Name)
 	require.NotNil(t, spec.Recipe)
 	require.Len(t, spec.Recipe.Inputs, 2)
-	assert.Equal(t, "鉄", spec.Recipe.Inputs[0].ID)
+	assert.Equal(t, rawschema.ItemId("鉄"), spec.Recipe.Inputs[0].ID)
 	assert.Equal(t, 4, spec.Recipe.Inputs[0].Amount)
 	assert.Equal(t, []gc.ToolRequirement{{Category: "heating", Grade: 2}}, spec.Recipe.Tools)
 	assert.Equal(t, i18n.Msgid("光線を放つ武器"), spec.Description.Description)
@@ -827,7 +827,7 @@ Description = "野外活動に長けた生存者"
 
 	prof, err := GetProfession(raws, "hunter")
 	require.NoError(t, err)
-	assert.Equal(t, "hunter", prof.Id)
+	assert.Equal(t, rawschema.ProfessionId("hunter"), prof.Id)
 	assert.Equal(t, "猟師", prof.Name)
 	assert.Equal(t, "野外活動に長けた生存者", prof.Description)
 }
@@ -879,7 +879,7 @@ func TestNewMemberSpec_行の欲求だけを持たせる(t *testing.T) {
 	}}
 	has := func(id string) []bool {
 		t.Helper()
-		spec, err := NewMemberSpec(raws, id)
+		spec, err := NewMemberSpec(raws, rawschema.MemberId(id))
 		require.NoError(t, err)
 		return []bool{spec.Hunger != nil, spec.Fatigue != nil, spec.Wetness != nil, spec.BodyTemp != nil}
 	}

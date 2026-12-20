@@ -84,7 +84,7 @@ func TestLandmarks_全てのランドマークの施設が施設の絵を持つ(
 	require.NoError(t, err)
 	for _, reg := range raw.PtrSlice(raws.Regions) {
 		for _, lm := range reg.Landmarks {
-			_, _, err := loader.FacilityChunk(lm.Landmark, 1)
+			_, _, err := loader.FacilityChunk(string(lm.Landmark), 1)
 			require.NoError(t, err, lm.Landmark)
 		}
 	}
@@ -101,7 +101,7 @@ func TestLandmarks_全ての絵が余白を空けてチャンクに収まる(t *
 	limit := int(min(chunkW, chunkH) - 2*landmarkMargin)
 	for _, reg := range raw.PtrSlice(raws.Regions) {
 		for _, lm := range reg.Landmarks {
-			names := loader.FacilityChunkNames(lm.Landmark)
+			names := loader.FacilityChunkNames(string(lm.Landmark))
 			require.NotEmpty(t, names, lm.Landmark)
 			for _, name := range names {
 				_, _, cells, err := loader.LoadTemplateByName(name, 1)
@@ -148,7 +148,7 @@ func TestSpawnFacility_下地を残すマスの下が土の地面でないとエ
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
 			if tt.under != "" {
-				_, err := lifecycle.SpawnTile(world, tt.under, 0, 0, nil)
+				_, err := lifecycle.SpawnTile(world, rawschema.TileId(tt.under), 0, 0, nil)
 				require.NoError(t, err)
 			}
 			g := chunkGeom{chunkW: 1, chunkH: 1, tiles: &tileIndex{world: world, loX: 0, hiX: 1}}

@@ -254,7 +254,7 @@ func TestPopulateStorageLoot_未知のルートテーブルはエラー(t *testi
 	plan.Danger = 1
 
 	propRaw := rawschema.Prop{
-		Storage: &rawschema.StorageRaw{LootTableId: new("存在しないテーブル")},
+		Storage: &rawschema.StorageRaw{LootTableId: new(rawschema.ItemTableId("存在しないテーブル"))},
 	}
 	storageEntity := world.ECS.NewEntity()
 
@@ -284,7 +284,7 @@ func TestPopulateStorageLoot_計画の危険度で引く(t *testing.T) {
 	plan.Danger = 99
 
 	propRaw := rawschema.Prop{
-		Storage: &rawschema.StorageRaw{LootTableId: new("test_item_table")},
+		Storage: &rawschema.StorageRaw{LootTableId: new(rawschema.ItemTableId("test_item_table"))},
 	}
 	storageEntity := world.ECS.NewEntity()
 

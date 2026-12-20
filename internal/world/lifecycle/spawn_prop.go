@@ -26,7 +26,7 @@ var (
 
 // FillStorage は収納 storage に、置物の行 prop の件数のダイスの回数だけ戦利品表 tableID から危険度 danger で引いて入れる。
 // prop は収納を持つ行に限る。件数を持たない行は1回引く。何も入らなければ開けない置物にする
-func FillStorage(world w.World, storage ecs.Entity, prop rawschema.Prop, tableID string, danger consts.Danger, rng *rand.Rand) error {
+func FillStorage(world w.World, storage ecs.Entity, prop rawschema.Prop, tableID rawschema.ItemTableId, danger consts.Danger, rng *rand.Rand) error {
 	table, err := raw.GetItemTable(world.Resources.RawMaster, tableID)
 	if err != nil {
 		return fmt.Errorf("failed to get ItemTable '%s': %w", tableID, err)
@@ -127,7 +127,7 @@ func updateDoorState(world w.World, doorEntity ecs.Entity, orientation gc.DoorOr
 }
 
 // SpawnProp は置物を生成する
-func SpawnProp(world w.World, propName string, x consts.Tile, y consts.Tile) (ecs.Entity, error) {
+func SpawnProp(world w.World, propName rawschema.PropId, x consts.Tile, y consts.Tile) (ecs.Entity, error) {
 	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, propName)
 	if err != nil {
 		return gc.InvalidEntity, err
@@ -145,7 +145,7 @@ func SpawnProp(world w.World, propName string, x consts.Tile, y consts.Tile) (ec
 }
 
 // SpawnDecor は地面の飾りを生成する。置物を数える処理に入らないよう LocationOnField を付けない
-func SpawnDecor(world w.World, id string, x consts.Tile, y consts.Tile) (ecs.Entity, error) {
+func SpawnDecor(world w.World, id rawschema.DecorId, x consts.Tile, y consts.Tile) (ecs.Entity, error) {
 	entitySpec, err := raw.NewDecorSpec(world.Resources.RawMaster, id)
 	if err != nil {
 		return gc.InvalidEntity, err
@@ -156,7 +156,7 @@ func SpawnDecor(world w.World, id string, x consts.Tile, y consts.Tile) (ecs.Ent
 
 // SpawnDungeonEntrance は遺跡の入口の欄を持つ置物の行 id から遺跡入口を生成する。触れて Enter で definitionName の遺跡へ入る。
 // 入口はオーバーワールドの地物なので StageBound{overworld} を直接持たせ、遺跡進入時に帯と共に退避されるようにする
-func SpawnDungeonEntrance(world w.World, id string, x consts.Tile, y consts.Tile, definitionName string) (ecs.Entity, error) {
+func SpawnDungeonEntrance(world w.World, id rawschema.PropId, x consts.Tile, y consts.Tile, definitionName string) (ecs.Entity, error) {
 	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, id)
 	if err != nil {
 		return gc.InvalidEntity, err
@@ -172,7 +172,7 @@ func SpawnDungeonEntrance(world w.World, id string, x consts.Tile, y consts.Tile
 }
 
 // SpawnDoor は扉の欄を持つ置物の行 id から扉を生成し、向きに合わせて閉じた姿にする
-func SpawnDoor(world w.World, id string, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation) (ecs.Entity, error) {
+func SpawnDoor(world w.World, id rawschema.PropId, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation) (ecs.Entity, error) {
 	prop, err := raw.GetProp(world.Resources.RawMaster, id)
 	if err != nil {
 		return gc.InvalidEntity, err
@@ -199,7 +199,7 @@ func doorRaw(world w.World, door ecs.Entity) (rawschema.DoorRaw, bool) {
 	if !world.Components.RawID.Has(door) {
 		return rawschema.DoorRaw{}, false
 	}
-	prop, err := raw.GetProp(world.Resources.RawMaster, world.Components.RawID.Get(door).ID)
+	prop, err := raw.GetProp(world.Resources.RawMaster, rawschema.PropId(world.Components.RawID.Get(door).ID))
 	if err != nil || prop.Door == nil {
 		return rawschema.DoorRaw{}, false
 	}

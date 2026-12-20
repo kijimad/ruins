@@ -151,7 +151,7 @@ func TestSpawnProps_収納アイテム生成の失敗を伝播する(t *testing.
 	plan := newTestSpawnPlan(world)
 	customRaws := rawschema.Raws{
 		Props: &[]rawschema.Prop{
-			{Id: "wooden_crate", Storage: &rawschema.StorageRaw{LootTableId: new("存在しないテーブル")}},
+			{Id: "wooden_crate", Storage: &rawschema.StorageRaw{LootTableId: new(rawschema.ItemTableId("存在しないテーブル"))}},
 		},
 	}
 	plan.RawMaster = &customRaws

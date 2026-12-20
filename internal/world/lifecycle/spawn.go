@@ -11,6 +11,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/formula"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
@@ -41,7 +42,7 @@ func initialPatrolDir() consts.Tile {
 
 // SpawnTile はタイルを生成する
 // autoTileIndexが指定された場合、spriteKeyを動的に生成する（例: "wall_5"）
-func SpawnTile(world w.World, tileName string, x consts.Tile, y consts.Tile, autoTileIndex *int) (ecs.Entity, error) {
+func SpawnTile(world w.World, tileName rawschema.TileId, x consts.Tile, y consts.Tile, autoTileIndex *int) (ecs.Entity, error) {
 	rawMaster := world.Resources.RawMaster
 	entitySpec, err := raw.NewTileSpec(rawMaster, tileName, x, y, autoTileIndex)
 	if err != nil {
@@ -54,7 +55,7 @@ func SpawnTile(world w.World, tileName string, x consts.Tile, y consts.Tile, aut
 }
 
 // SpawnPlayer はプレイヤーキャラクターを生成する
-func SpawnPlayer(world w.World, pos plane.Coord[consts.Tile], name string) (ecs.Entity, error) {
+func SpawnPlayer(world w.World, pos plane.Coord[consts.Tile], name rawschema.MemberId) (ecs.Entity, error) {
 	entitySpec, err := raw.NewPlayerSpec(world.Resources.RawMaster, name)
 	if err != nil {
 		return gc.InvalidEntity, fmt.Errorf("%w: %w", ErrMemberGeneration, err)
@@ -91,7 +92,7 @@ func SwitchOnStartingLight(world w.World, item ecs.Entity) {
 
 // giveStartingGear は member の行の初期装備を装備させ、初期アイテムをバックパックへ持たせる。灯りは点けて渡す。
 // 所有者は生成中の member と確定しているので、世界からの検索を挟まず直接持たせる
-func giveStartingGear(world w.World, owner ecs.Entity, name string) error {
+func giveStartingGear(world w.World, owner ecs.Entity, name rawschema.MemberId) error {
 	member, err := raw.FindMember(world.Resources.RawMaster, name)
 	if err != nil {
 		return err
@@ -126,7 +127,7 @@ func giveStartingGear(world w.World, owner ecs.Entity, name string) error {
 }
 
 // SpawnNeutralNPC はフィールド上に中立NPCを生成する（会話可能なNPC用）
-func SpawnNeutralNPC(world w.World, pos plane.Coord[consts.Tile], name string) (ecs.Entity, error) {
+func SpawnNeutralNPC(world w.World, pos plane.Coord[consts.Tile], name rawschema.MemberId) (ecs.Entity, error) {
 	entitySpec, err := raw.NewMemberSpec(world.Resources.RawMaster, name)
 	if err != nil {
 		return gc.InvalidEntity, fmt.Errorf("failed to generate neutral NPC: %w", err)
@@ -167,7 +168,7 @@ func SpawnNeutralNPC(world w.World, pos plane.Coord[consts.Tile], name string) (
 }
 
 // SpawnEnemy はフィールド上に敵キャラクターを生成する
-func SpawnEnemy(world w.World, pos plane.Coord[consts.Tile], name string) (ecs.Entity, error) {
+func SpawnEnemy(world w.World, pos plane.Coord[consts.Tile], name rawschema.MemberId) (ecs.Entity, error) {
 	entitySpec, err := raw.NewEnemySpec(world.Resources.RawMaster, name)
 	if err != nil {
 		return gc.InvalidEntity, fmt.Errorf("%w: %w", ErrEnemyGeneration, err)
@@ -207,7 +208,7 @@ func SpawnEnemy(world w.World, pos plane.Coord[consts.Tile], name string) (ecs.E
 // SpawnBackpackItem はバックパック内にアイテムを count 個生成する。
 // 1個1エンティティなので count 回生成する。戻り値はスタック代表としての1個で、
 // 同一スタックの個体はどれも等価。個数や全個体は代表から query 側で導出する。
-func SpawnBackpackItem(world w.World, name string, count int) (ecs.Entity, error) {
+func SpawnBackpackItem(world w.World, name rawschema.ItemId, count int) (ecs.Entity, error) {
 	if count <= 0 {
 		return gc.InvalidEntity, fmt.Errorf("%w: %d", errNonPositiveCount, count)
 	}
@@ -223,7 +224,7 @@ func SpawnBackpackItem(world w.World, name string, count int) (ecs.Entity, error
 
 // SpawnItemInBackpack は owner のバックパック内にアイテムを count 個生成する。戻り値は SpawnBackpackItem と同じく
 // スタック代表としての1個
-func SpawnItemInBackpack(world w.World, name string, count int, owner ecs.Entity) (ecs.Entity, error) {
+func SpawnItemInBackpack(world w.World, name rawschema.ItemId, count int, owner ecs.Entity) (ecs.Entity, error) {
 	if count <= 0 {
 		return gc.InvalidEntity, fmt.Errorf("%w: %d", errNonPositiveCount, count)
 	}
@@ -244,7 +245,7 @@ func SpawnItemInBackpack(world w.World, name string, count int, owner ecs.Entity
 
 // spawnItemBase はLocationなしでアイテムエンティティを1個生成する内部関数。
 // 1個1エンティティなので個数は扱わない。N個はラッパがN回呼んで作る。
-func spawnItemBase(world w.World, name string) (ecs.Entity, error) {
+func spawnItemBase(world w.World, name rawschema.ItemId) (ecs.Entity, error) {
 	entitySpec, err := raw.NewItemSpec(world.Resources.RawMaster, name)
 	if err != nil {
 		return gc.InvalidEntity, fmt.Errorf("%w: %w", ErrItemGeneration, err)
@@ -296,7 +297,7 @@ func setMaxStats(world w.World, entity ecs.Entity) error {
 
 // SpawnStorageItem は収納内にアイテムを count 個生成する。戻り値はスタック代表としての1個。残量は満タンで生まれる。
 // 地図に置く見つかる物は SpawnStorageLoot で作る
-func SpawnStorageItem(world w.World, itemName string, count int, storage ecs.Entity) (ecs.Entity, error) {
+func SpawnStorageItem(world w.World, itemName rawschema.ItemId, count int, storage ecs.Entity) (ecs.Entity, error) {
 	items, err := spawnStorageItems(world, itemName, count, storage)
 	if err != nil {
 		return gc.InvalidEntity, err
@@ -305,7 +306,7 @@ func SpawnStorageItem(world w.World, itemName string, count int, storage ecs.Ent
 }
 
 // SpawnStorageLoot は見つかる物として収納内にアイテムを count 個生成する。上限のあるためる物は rng でランダムな残りにする
-func SpawnStorageLoot(world w.World, itemName string, count int, storage ecs.Entity, rng *rand.Rand) error {
+func SpawnStorageLoot(world w.World, itemName rawschema.ItemId, count int, storage ecs.Entity, rng *rand.Rand) error {
 	items, err := spawnStorageItems(world, itemName, count, storage)
 	if err != nil {
 		return err
@@ -315,7 +316,7 @@ func SpawnStorageLoot(world w.World, itemName string, count int, storage ecs.Ent
 }
 
 // spawnStorageItems は収納内にアイテムを count 個生成し、作った物をすべて返す
-func spawnStorageItems(world w.World, itemName string, count int, storage ecs.Entity) ([]ecs.Entity, error) {
+func spawnStorageItems(world w.World, itemName rawschema.ItemId, count int, storage ecs.Entity) ([]ecs.Entity, error) {
 	if count <= 0 {
 		return nil, fmt.Errorf("%w: %d", errNonPositiveCount, count)
 	}
@@ -335,7 +336,7 @@ func spawnStorageItems(world w.World, itemName string, count int, storage ecs.En
 
 // SpawnFieldItem はフィールド上に同じ位置へアイテムを count 個生成する。戻り値はスタック代表としての1個。残量は満タンで生まれる。
 // 地図に置く見つかる物は SpawnFieldLoot で作る
-func SpawnFieldItem(world w.World, itemName string, x consts.Tile, y consts.Tile, count int) (ecs.Entity, error) {
+func SpawnFieldItem(world w.World, itemName rawschema.ItemId, x consts.Tile, y consts.Tile, count int) (ecs.Entity, error) {
 	items, err := spawnFieldItems(world, itemName, x, y, count)
 	if err != nil {
 		return gc.InvalidEntity, err
@@ -344,7 +345,7 @@ func SpawnFieldItem(world w.World, itemName string, x consts.Tile, y consts.Tile
 }
 
 // SpawnFieldLoot は見つかる物としてフィールド上に同じ位置へアイテムを count 個生成する。上限のあるためる物は rng でランダムな残りにする
-func SpawnFieldLoot(world w.World, itemName string, x consts.Tile, y consts.Tile, count int, rng *rand.Rand) error {
+func SpawnFieldLoot(world w.World, itemName rawschema.ItemId, x consts.Tile, y consts.Tile, count int, rng *rand.Rand) error {
 	items, err := spawnFieldItems(world, itemName, x, y, count)
 	if err != nil {
 		return err
@@ -354,7 +355,7 @@ func SpawnFieldLoot(world w.World, itemName string, x consts.Tile, y consts.Tile
 }
 
 // spawnFieldItems はフィールド上に同じ位置へアイテムを count 個生成し、作った物をすべて返す
-func spawnFieldItems(world w.World, itemName string, x consts.Tile, y consts.Tile, count int) ([]ecs.Entity, error) {
+func spawnFieldItems(world w.World, itemName rawschema.ItemId, x consts.Tile, y consts.Tile, count int) ([]ecs.Entity, error) {
 	if count <= 0 {
 		return nil, fmt.Errorf("%w: %d", errNonPositiveCount, count)
 	}

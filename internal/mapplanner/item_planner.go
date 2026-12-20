@@ -8,6 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
@@ -24,14 +25,14 @@ const (
 // ItemSpec はアイテム配置仕様を表す
 type ItemSpec struct {
 	plane.Coord[consts.Tile]
-	Name  string // アイテム名
-	Count int    // 個数
+	Name  rawschema.ItemId // アイテム名
+	Count int              // 個数
 }
 
 // itemGroupRef はアイテムテーブルの1エントリ。危険度フィルタ後に残った参照先グループの id とテーブル重み。
 // グループ中身の抽選は raw.SelectFromItemGroup が draw 時に行う。
 type itemGroupRef struct {
-	GroupID string
+	GroupID rawschema.ItemGroupId
 	Weight  float64
 }
 

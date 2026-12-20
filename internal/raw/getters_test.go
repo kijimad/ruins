@@ -16,7 +16,7 @@ func TestGetFacility(t *testing.T) {
 		t.Parallel()
 		got, ok := GetFacility(raws, "工房")
 		assert.True(t, ok)
-		assert.Equal(t, "工房", got.Id)
+		assert.Equal(t, rawschema.FacilityId("工房"), got.Id)
 	})
 
 	t.Run("存在しないIDはfalseを返す", func(t *testing.T) {
@@ -52,7 +52,7 @@ func TestGetScatterZone(t *testing.T) {
 		t.Parallel()
 		got, ok := GetScatterZone(raws, "草むら")
 		assert.True(t, ok)
-		assert.Equal(t, "草むら", got.Id)
+		assert.Equal(t, rawschema.ScatterZoneId("草むら"), got.Id)
 	})
 
 	t.Run("存在しないIDはfalseを返す", func(t *testing.T) {
@@ -88,7 +88,7 @@ func TestGetDungeon(t *testing.T) {
 		t.Parallel()
 		got, err := GetDungeon(raws, "dead_forest")
 		require.NoError(t, err)
-		assert.Equal(t, "dead_forest", got.Id)
+		assert.Equal(t, rawschema.DungeonId("dead_forest"), got.Id)
 	})
 
 	t.Run("存在しないIDはKeyNotFoundErrorになる", func(t *testing.T) {
@@ -127,11 +127,11 @@ func TestDungeonReachable_入口の重みが0のデバッグの行だけを外�
 	t.Parallel()
 	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
-	var listed []string
+	var listed []rawschema.DungeonId
 	for _, d := range PtrSlice(raws.Dungeons) {
 		if DungeonReachable(&d) {
 			listed = append(listed, d.Id)
 		}
 	}
-	assert.Equal(t, []string{"dead_forest", "ash_cave", "forgotten_ruins"}, listed)
+	assert.Equal(t, []rawschema.DungeonId{"dead_forest", "ash_cave", "forgotten_ruins"}, listed)
 }

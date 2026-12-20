@@ -91,7 +91,7 @@ func TestDebugTown_危険度に依らず敵もアイテムも置かない(t *tes
 	require.NoError(t, err)
 	names := make([]string, 0, len(plan.NPCs))
 	for _, n := range plan.NPCs {
-		names = append(names, n.Name)
+		names = append(names, string(n.Name))
 	}
 	assert.ElementsMatch(t, []string{"merchant", "old_soldier"}, names, "絵の住人だけで敵は湧かない")
 	assert.Empty(t, plan.Items, "床のアイテムを置かない")

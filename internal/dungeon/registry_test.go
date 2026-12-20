@@ -34,7 +34,7 @@ func TestGetAllDungeons_実データ(t *testing.T) {
 	defs := GetAllDungeons(loadRaws(t))
 	got := make([]view, 0, len(defs))
 	for _, d := range defs {
-		v := view{Name: d.Name(), EnemyTable: d.EnemyTableName(), ItemTable: d.ItemTableName(), BaseTemp: d.BaseTemperature(), EnemyCount: d.EnemyCount(), ItemCount: d.ItemCount()}
+		v := view{Name: d.Name(), EnemyTable: string(d.EnemyTableName()), ItemTable: string(d.ItemTableName()), BaseTemp: d.BaseTemperature(), EnemyCount: d.EnemyCount(), ItemCount: d.ItemCount()}
 		for _, p := range d.PlannerPool() {
 			v.Planners = append(v.Planners, planner{Name: p.PlannerType.Name, Weight: p.Weight})
 		}
@@ -113,8 +113,8 @@ func TestDefinitions(t *testing.T) {
 func TestNewDungeonDefinition_行の下地を引き継ぐ(t *testing.T) {
 	t.Parallel()
 
-	forest := newDungeonDefinition(&rawschema.Dungeon{Id: "forest", Ground: new(rawschema.EntityID("dirt"))})
-	assert.Equal(t, "dirt", forest.Ground())
+	forest := newDungeonDefinition(&rawschema.Dungeon{Id: "forest", Ground: new(rawschema.TileId("dirt"))})
+	assert.Equal(t, rawschema.TileId("dirt"), forest.Ground())
 	cave := newDungeonDefinition(&rawschema.Dungeon{Id: "cave"})
 	assert.Empty(t, cave.Ground(), "行が下地を省けば空")
 }

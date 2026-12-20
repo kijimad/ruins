@@ -47,7 +47,7 @@ func (p *TemplatePlanner) PlanInitial(metaPlan *MetaPlan) error {
 			if cell.Terrain == "" {
 				return fmt.Errorf("%w: position %d, %d", errUndefinedCellTerrain, x, y)
 			}
-			name := cell.Terrain
+			name := rawschema.TileId(cell.Terrain)
 			if name == maptemplate.GroundTerrain {
 				if metaPlan.Ground == "" {
 					return fmt.Errorf("position %d, %d: %w", x, y, ErrGroundNotSet)
@@ -69,24 +69,25 @@ func (p *TemplatePlanner) PlanMeta(metaPlan *MetaPlan) error {
 		for x, cell := range row {
 			if cell.Prop != "" {
 				pos := plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
-				if nextPortal[cell.Prop] {
-					metaPlan.NextPortals = append(metaPlan.NextPortals, PortalSpec{Coord: pos, Name: cell.Prop})
+				prop := rawschema.PropId(cell.Prop)
+				if nextPortal[prop] {
+					metaPlan.NextPortals = append(metaPlan.NextPortals, PortalSpec{Coord: pos, Name: prop})
 				} else {
-					metaPlan.Props = append(metaPlan.Props, PropsSpec{Coord: pos, Name: cell.Prop})
+					metaPlan.Props = append(metaPlan.Props, PropsSpec{Coord: pos, Name: prop})
 				}
 			}
 
 			if cell.Decor != "" {
 				metaPlan.Decors = append(metaPlan.Decors, DecorSpec{
 					Coord: plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
-					Name:  cell.Decor,
+					Name:  rawschema.DecorId(cell.Decor),
 				})
 			}
 
 			if cell.NPC != "" {
 				metaPlan.NPCs = append(metaPlan.NPCs, NPCSpec{
 					Coord: plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
-					Name:  cell.NPC,
+					Name:  rawschema.MemberId(cell.NPC),
 				})
 			}
 		}

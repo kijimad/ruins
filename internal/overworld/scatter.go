@@ -20,7 +20,7 @@ import (
 // relSpot は基準点からの相対座標に置くエンティティの定義。散布の起点を基準に、
 // prop をずらして配置するのに使う。
 type relSpot struct {
-	name string
+	name rawschema.PropId
 	dx   consts.Tile
 	dy   consts.Tile
 }
@@ -46,12 +46,12 @@ type scatterEntry struct {
 // 濃淡を掛けて場所ごとに増減する。SoilDensity は草の生えていない土のタイルへ土の飾りを置く確率。
 // PropDensity は木・低木・岩を撒く係数で、count = round(area * Density) で個数を導く。どれも座標と seed の純関数のまま。
 type scatterCatalog struct {
-	Zone         outdoorZone
+	Zone         rawschema.ScatterZoneId
 	GrassDensity float64
 	SoilDensity  float64
 	PropDensity  float64
 	LootDensity  float64
-	LootGroup    string // 屋外 loot の item group id
+	LootGroup    rawschema.ItemGroupId // 屋外 loot の item group id
 	Entries      []scatterEntry
 	Grass        []scatterEntry // 草の種類と重み
 	Soil         []scatterEntry // 土の飾りの種類と重み
@@ -90,7 +90,7 @@ const (
 )
 
 // earthTiles は土の地面のタイルの id の集合。草や木を立てられ、道で上書きしてよい
-type earthTiles map[string]bool
+type earthTiles map[rawschema.TileId]bool
 
 // earthTilesOf はタイルの行の earth 欄から土の地面の集合を組む
 func earthTilesOf(raws rawschema.Raws) earthTiles {
@@ -105,8 +105,8 @@ func earthTilesOf(raws rawschema.Raws) earthTiles {
 }
 
 // scatterCatalogFrom は zone の散布定義を scatterZones 行から組み立てる。未登録 zone は error。
-func scatterCatalogFrom(raws rawschema.Raws, zone outdoorZone) (scatterCatalog, error) {
-	sz, ok := raw.GetScatterZone(raws, string(zone))
+func scatterCatalogFrom(raws rawschema.Raws, zone rawschema.ScatterZoneId) (scatterCatalog, error) {
+	sz, ok := raw.GetScatterZone(raws, zone)
 	if !ok {
 		return scatterCatalog{}, fmt.Errorf("scatter zone %q: %w", zone, errScatterZoneMissing)
 	}
@@ -135,7 +135,7 @@ func scatterCatalogFrom(raws rawschema.Raws, zone outdoorZone) (scatterCatalog, 
 func groundCoverEntries(rows []rawschema.GroundCoverEntry) []scatterEntry {
 	entries := make([]scatterEntry, 0, len(rows))
 	for _, r := range rows {
-		entries = append(entries, scatterEntry{Ref: r.Ref, Weight: int(r.Weight)})
+		entries = append(entries, scatterEntry{Ref: string(r.Ref), Weight: int(r.Weight)})
 	}
 	return entries
 }
@@ -157,7 +157,7 @@ func scatterCatalogForChunk(raws rawschema.Raws, runSeed uint64, c plane.Coord[c
 		if zone == nil || r.builds(l) {
 			return scatterCatalog{}, false, nil
 		}
-		cat, err := scatterCatalogFrom(raws, outdoorZone(*zone))
+		cat, err := scatterCatalogFrom(raws, *zone)
 		return cat, err == nil, err
 	default:
 		return scatterCatalog{}, false, nil
@@ -240,7 +240,7 @@ func (sc scatterChunk) scatterDecors(runSeed uint64) error {
 				continue
 			}
 			bl := sc.bandLocal(rel)
-			decor, err := lifecycle.SpawnDecor(sc.world, name, bl.X, bl.Y)
+			decor, err := lifecycle.SpawnDecor(sc.world, rawschema.DecorId(name), bl.X, bl.Y)
 			if err != nil {
 				return fmt.Errorf("failed to place ground cover (%s): %w", name, err)
 			}
@@ -287,7 +287,7 @@ func placeScatterEntry(world w.World, ix *tileIndex, earth earthTiles, occupied 
 	if occupied[gc.GridElement{Coord: origin}] {
 		return nil
 	}
-	anchor, err := lifecycle.SpawnProp(world, entry.Ref, origin.X, origin.Y)
+	anchor, err := lifecycle.SpawnProp(world, rawschema.PropId(entry.Ref), origin.X, origin.Y)
 	if err != nil {
 		return fmt.Errorf("failed to place scatter prop (%s): %w", entry.Ref, err)
 	}
@@ -327,19 +327,19 @@ func pickScatterEntry(entries []scatterEntry, bigAllowed bool, h uint64) scatter
 // scatterZoneAt は荒れ地のチャンク c に撒く散布の行を返す。森のチャンクはリージョンの森の散布を引く。ほかは道沿いか奥地かを
 // outdoorZoneAt で決め、チャンクの行が属するリージョンの散布の行を引く。リージョンの表が無い raws では、道沿いと奥地の名前の行を引く。
 // 区域は北の端の行でリージョンを決めるので、境目をまたぐ区域の南の部分の周りでは、区域の顔ぶれと散布のリージョンがずれる
-func scatterZoneAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) outdoorZone {
+func scatterZoneAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) rawschema.ScatterZoneId {
 	t, reg := terrainAt(raws, runSeed, c, cols, spawnRow)
 	if t == terrainForest {
-		return outdoorZone(reg.Forest.Scatter)
+		return reg.Forest.Scatter
 	}
 	zone := outdoorZoneAt(raws, runSeed, c, cols, spawnRow)
 	if reg == nil {
-		return zone
+		return rawschema.ScatterZoneId(zone)
 	}
 	if zone == zoneRoadside {
-		return outdoorZone(reg.Roadside)
+		return reg.Roadside
 	}
-	return outdoorZone(reg.Wild)
+	return reg.Wild
 }
 
 // outdoorZoneAt は wasteland チャンクのゾーンを返す。道・集落・区域の近傍を道沿いにし、それ以外を奥地にする。
@@ -416,12 +416,12 @@ func (e earthTiles) at(world w.World, tiles map[gc.GridElement]ecs.Entity, pos p
 }
 
 // tileIDAt は帯ローカル座標 pos のタイル id を返す。タイルが無ければ空文字。
-func tileIDAt(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile]) string {
+func tileIDAt(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile]) rawschema.TileId {
 	e, ok := tiles[gc.GridElement{Coord: pos}]
 	if !ok || !world.ECS.Alive(e) || !world.Components.RawID.Has(e) {
 		return ""
 	}
-	return world.Components.RawID.Get(e).ID
+	return rawschema.TileId(world.Components.RawID.Get(e).ID)
 }
 
 // chebToHSeg は点 p から水平線分、y=segY で x が [x0, x1]、までのチェビシェフ距離を返す。

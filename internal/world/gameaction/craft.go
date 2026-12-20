@@ -22,7 +22,7 @@ var (
 )
 
 // Craft は actor がアイテムをクラフトする。材料は actor のバックパックから引き、出来た物も actor のバックパックに作る
-func Craft(world w.World, actor ecs.Entity, name string) (ecs.Entity, error) {
+func Craft(world w.World, actor ecs.Entity, name rawschema.ItemId) (ecs.Entity, error) {
 	canCraft, err := CanCraft(world, actor, name, query.ToolGradesInReach(world, actor))
 	if err != nil {
 		return gc.InvalidEntity, err
@@ -51,7 +51,7 @@ func Craft(world w.World, actor ecs.Entity, name string) (ecs.Entity, error) {
 // CanCraft は actor の所持数と実消費量を比べ、grades の道具の段がレシピの要る道具を満たすかを判定する。
 // 実消費量は CraftCost 倍率込みで、consumeMaterials と同じ式にして判定と消費のズレをなくす。
 // grades はレシピによらないので、呼び出し側が ToolGradesInReach で1回だけ集めて渡す
-func CanCraft(world w.World, actor ecs.Entity, name string, grades map[rawschema.ToolCategoryId]int) (bool, error) {
+func CanCraft(world w.World, actor ecs.Entity, name rawschema.ItemId, grades map[rawschema.ToolCategoryId]int) (bool, error) {
 	recipe, ok := recipeOf(world, name)
 	if !ok {
 		return false, fmt.Errorf("%w: %s", errRecipeNotFound, name)
@@ -90,7 +90,7 @@ func craftConsumedAmount(craftCostPct consts.Percent, amount int) int {
 
 // consumeMaterials は actor のバックパックからクラフトに必要な素材を消費する。
 // craftCostPctは素材消費量の倍率%で、100が基準。低いほど素材が節約できる。
-func consumeMaterials(world w.World, actor ecs.Entity, goal string, craftCostPct consts.Percent) error {
+func consumeMaterials(world w.World, actor ecs.Entity, goal rawschema.ItemId, craftCostPct consts.Percent) error {
 	recipe, ok := recipeOf(world, goal)
 	if !ok {
 		return fmt.Errorf("%w: %s", errRecipeNotFound, goal)
@@ -105,7 +105,7 @@ func consumeMaterials(world w.World, actor ecs.Entity, goal string, craftCostPct
 }
 
 // recipeOf は name のレシピを返す。レシピが無ければ ok は偽
-func recipeOf(world w.World, name string) (*gc.Recipe, bool) {
+func recipeOf(world w.World, name rawschema.ItemId) (*gc.Recipe, bool) {
 	spec, err := raw.NewRecipeSpec(world.Resources.RawMaster, name)
 	if err != nil || spec.Recipe == nil {
 		return nil, false

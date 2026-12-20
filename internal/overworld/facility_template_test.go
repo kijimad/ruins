@@ -59,13 +59,13 @@ func newCellRules(raws rawschema.Raws) cellRules {
 	r := cellRules{blockedTile: map[string]bool{}, blockedProp: map[string]bool{}, costly: map[string]bool{}, door: map[string]bool{}, storage: map[string]bool{}}
 	tiles, props := raw.PtrSlice(raws.Tiles), raw.PtrSlice(raws.Props)
 	for i := range tiles {
-		r.blockedTile[tiles[i].Id] = tiles[i].Passable == nil
+		r.blockedTile[string(tiles[i].Id)] = tiles[i].Passable == nil
 	}
 	for i := range props {
-		r.blockedProp[props[i].Id] = props[i].Passable == nil
-		r.costly[props[i].Id] = props[i].Passable != nil && props[i].Passable.Cost != nil
-		r.door[props[i].Id] = props[i].Door != nil
-		r.storage[props[i].Id] = props[i].Storage != nil
+		r.blockedProp[string(props[i].Id)] = props[i].Passable == nil
+		r.costly[string(props[i].Id)] = props[i].Passable != nil && props[i].Passable.Cost != nil
+		r.door[string(props[i].Id)] = props[i].Door != nil
+		r.storage[string(props[i].Id)] = props[i].Storage != nil
 	}
 	return r
 }
@@ -224,7 +224,7 @@ func TestFacilityTemplates_収納家具は戦利品表を持つ(t *testing.T) {
 
 	storage := map[string]bool{}
 	for _, p := range raw.PtrSlice(raws.Props) {
-		storage[p.Id] = p.Storage != nil
+		storage[string(p.Id)] = p.Storage != nil
 	}
 	for _, fac := range loader.Facilities() {
 		// 部屋の絵を組む建物は building_test.go で確かめる
@@ -255,7 +255,7 @@ func TestFacilityTemplates_全施設に絵がある(t *testing.T) {
 	facilities := raw.PtrSlice(raws.Facilities)
 	want := make([]string, 0, len(facilities))
 	for _, f := range facilities {
-		want = append(want, f.Id)
+		want = append(want, string(f.Id))
 	}
 	assert.ElementsMatch(t, want, loader.Facilities())
 }
@@ -464,11 +464,11 @@ func TestFacilityTemplates_置物の下の地形は置物より塞がない(t *t
 	require.NoError(t, err)
 	tiles := map[string]rawschema.Tile{}
 	for _, tl := range raw.PtrSlice(raws.Tiles) {
-		tiles[tl.Id] = tl
+		tiles[string(tl.Id)] = tl
 	}
 	props := map[string]rawschema.Prop{}
 	for _, p := range raw.PtrSlice(raws.Props) {
-		props[p.Id] = p
+		props[string(p.Id)] = p
 	}
 
 	var bad []string
@@ -565,7 +565,7 @@ func TestFacilityTemplates_囲いの外の床は屋外で内は屋内(t *testing
 
 	rows := map[string]rawschema.Tile{}
 	for _, tl := range raw.PtrSlice(raws.Tiles) {
-		rows[tl.Id] = tl
+		rows[string(tl.Id)] = tl
 	}
 	// ground は下地を残す予約語で行が無く、通れる地面として扱う
 	terrainBlocks := func(id string) bool {
@@ -575,7 +575,7 @@ func TestFacilityTemplates_囲いの外の床は屋外で内は屋内(t *testing
 	// 扉や窓のように通行を塞ぐ置物は、壁と同じく囲いになる
 	propBlocks := map[string]bool{}
 	for _, p := range raw.PtrSlice(raws.Props) {
-		propBlocks[p.Id] = p.Passable == nil
+		propBlocks[string(p.Id)] = p.Passable == nil
 	}
 
 	for _, fac := range loader.Facilities() {
@@ -702,7 +702,7 @@ func TestFacilityTemplates_家と宿の備え付けは出る絵と出ない絵�
 	bedding := map[string]bool{}
 	props := raw.PtrSlice(raws.Props)
 	for i := range props {
-		bedding[props[i].Id] = props[i].Bedding != nil
+		bedding[string(props[i].Id)] = props[i].Bedding != nil
 	}
 
 	for _, fac := range []string{"house", "ryokan", "minshuku"} {

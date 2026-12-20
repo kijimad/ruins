@@ -55,7 +55,7 @@ func TestApplyProfession(t *testing.T) {
 		require.NoError(t, err)
 
 		profComp := world.Components.Profession.Get(player)
-		assert.Equal(t, "test-profession", profComp.ID, "職業IDが反映されるべき")
+		assert.Equal(t, rawschema.ProfessionId("test-profession"), profComp.ID, "職業IDが反映されるべき")
 
 		abils := world.Components.Abilities.Get(player)
 		assert.Equal(t, 10, abils.Strength.Base, "筋力が反映されるべき")
@@ -116,14 +116,14 @@ func TestApplyProfession(t *testing.T) {
 		require.NoError(t, ApplyProfession(world, player, second))
 
 		profComp := world.Components.Profession.Get(player)
-		assert.Equal(t, "second-profession", profComp.ID, "再適用時は既存のProfessionが更新されるべき")
+		assert.Equal(t, rawschema.ProfessionId("second-profession"), profComp.ID, "再適用時は既存のProfessionが更新されるべき")
 
 		abils := world.Components.Abilities.Get(player)
 		assert.Equal(t, 99, abils.Strength.Base, "再適用時は能力値も新しい値で上書きされるべき")
 	})
 
 	for _, prof := range raw.PtrSlice(testutil.InitTestWorld(t).Resources.RawMaster.Professions) {
-		t.Run("実データの職業を適用できる/"+prof.Id, func(t *testing.T) {
+		t.Run("実データの職業を適用できる/"+string(prof.Id), func(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
 			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 0, Y: 0}, "ash")

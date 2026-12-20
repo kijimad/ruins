@@ -17,12 +17,12 @@ func ToolOf(world w.World, entity ecs.Entity) (*rawschema.Tool, bool) {
 	id := world.Components.RawID.Get(entity).ID
 	raws := world.Resources.RawMaster
 	if !world.Components.Prop.Has(entity) {
-		return raw.FindTool(raws, id)
+		return raw.FindTool(raws, rawschema.ItemId(id))
 	}
 	if world.Components.Deployable.Has(entity) {
 		return nil, false
 	}
-	prop, ok := raw.FindByKey(raws.Props, func(p rawschema.Prop) string { return p.Id }, id)
+	prop, ok := raw.FindByKey(raws.Props, func(p rawschema.Prop) rawschema.PropId { return p.Id }, rawschema.PropId(id))
 	if !ok || prop.Tool == nil {
 		return nil, false
 	}

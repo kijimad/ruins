@@ -1,12 +1,14 @@
 package mapplanner
 
+import "github.com/kijimaD/ruins/internal/rawschema"
+
 // FillAll は全体を指定したタイルで埋めるビルダー
 type FillAll struct {
-	TileName string
+	TileName rawschema.TileId
 }
 
 // NewFillAll は新しいFillAllビルダーを作成する
-func NewFillAll(tileName string) FillAll {
+func NewFillAll(tileName rawschema.TileId) FillAll {
 	return FillAll{
 		TileName: tileName,
 	}

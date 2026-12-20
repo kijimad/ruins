@@ -23,7 +23,7 @@ func TestEnemyTable_SelectByWeight_SingleEntry(t *testing.T) {
 	result, err := SelectEnemyByWeight(enemyTable, rng, 5)
 	require.NoError(t, err)
 
-	assert.Equal(t, "スライム", result, "エントリが1つの場合はそれが選択されるべき")
+	assert.Equal(t, rawschema.MemberId("スライム"), result, "エントリが1つの場合はそれが選択されるべき")
 }
 
 func TestSelectEnemyByWeight_危険度が最小未満はエラー(t *testing.T) {
@@ -51,7 +51,7 @@ func TestEnemyTable_SelectByWeight_MultipleEntries(t *testing.T) {
 	}
 
 	// 各敵が選択されることを確認
-	results := make(map[string]int)
+	results := make(map[rawschema.MemberId]int)
 	iterations := 10000
 
 	rng := rand.New(rand.NewPCG(12345, 67890))
@@ -155,7 +155,7 @@ func TestEnemyTable_SelectByWeight_DangerFiltering_MinDanger(t *testing.T) {
 	rng := rand.New(rand.NewPCG(12345, 67890))
 
 	// 危険度1: 弱い敵のみ選択可能
-	results := make(map[string]int)
+	results := make(map[rawschema.MemberId]int)
 	for range 1000 {
 		result, err := SelectEnemyByWeight(enemyTable, rng, 1)
 		require.NoError(t, err)
@@ -168,7 +168,7 @@ func TestEnemyTable_SelectByWeight_DangerFiltering_MinDanger(t *testing.T) {
 	assert.Equal(t, 0, results["強い敵"], "危険度1では強い敵は選択されない")
 
 	// 危険度5: 弱い敵と中級の敵が選択可能
-	results = make(map[string]int)
+	results = make(map[rawschema.MemberId]int)
 	for range 1000 {
 		result, err := SelectEnemyByWeight(enemyTable, rng, 5)
 		require.NoError(t, err)
@@ -181,7 +181,7 @@ func TestEnemyTable_SelectByWeight_DangerFiltering_MinDanger(t *testing.T) {
 	assert.Equal(t, 0, results["強い敵"], "危険度5では強い敵は選択されない")
 
 	// 危険度15: 強い敵のみ選択可能
-	results = make(map[string]int)
+	results = make(map[rawschema.MemberId]int)
 	for range 1000 {
 		result, err := SelectEnemyByWeight(enemyTable, rng, 15)
 		require.NoError(t, err)

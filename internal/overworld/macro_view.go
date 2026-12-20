@@ -139,13 +139,13 @@ func macroCellOf(t plane.Coord[consts.Tile], northIndex consts.Chunk, chunkW, ch
 // NestMark は俯瞰図に出す巣の、スポナーのタイルと巣として建てた施設の id
 type NestMark struct {
 	Tile     plane.Coord[consts.Tile]
-	Facility string
+	Facility rawschema.FacilityId
 }
 
 // MarkNests はスポナーのあるチャンクを、巣として建てる施設の記号にして開放する。巣は帯ができた後に現れるので、位置から決める記号の格子には出ない
 func (v *MacroView) MarkNests(raws rawschema.Raws, northIndex consts.Chunk, chunkW, chunkH consts.Tile, area MacroRange, nests []NestMark) {
 	for _, n := range nests {
-		g, ok := glyphByID(raws, n.Facility)
+		g, ok := glyphByID(raws, rawschema.MapGlyphId(n.Facility))
 		if !ok {
 			continue
 		}

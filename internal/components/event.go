@@ -1,6 +1,7 @@
 package components
 
 import (
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/mlange-42/ark/ecs"
 )
 
@@ -23,7 +24,7 @@ type WarpDungeonEnter struct {
 	// デバッグでプランナーを固定してフロアを試すときだけ指定する。
 	// プランナー型そのものでなく名前で運ぶのは、mapplanner が components を import しており
 	// 逆向きの依存を持てないため。名前から型への解決は states 側で行う
-	PlannerName string
+	PlannerName rawschema.LayoutId
 }
 
 // ShowDialog は会話メッセージの表示
@@ -45,7 +46,7 @@ type OpenCubeMenu struct {
 
 // DebugJumpToDistrict はデバッグで、プレイヤーの北で一番近い種類 DistrictID の区域の手前まで帯を進める
 type DebugJumpToDistrict struct {
-	DistrictID string
+	DistrictID rawschema.DistrictId
 }
 
 func (WarpDescend) isStatePayload()         {}
@@ -80,7 +81,7 @@ func WarpDungeonEnterEvent(definitionName string) StateChangeRequest {
 
 // WarpDungeonEnterWithPlannerEvent はプランナーを固定した遺跡進入リクエストを生成する。
 // デバッグでプランナー単位にフロアを生成して試すときに使う
-func WarpDungeonEnterWithPlannerEvent(definitionName, plannerName string) StateChangeRequest {
+func WarpDungeonEnterWithPlannerEvent(definitionName string, plannerName rawschema.LayoutId) StateChangeRequest {
 	return StateChangeRequest{Payload: WarpDungeonEnter{DefinitionName: definitionName, PlannerName: plannerName}}
 }
 
@@ -103,6 +104,6 @@ func OpenCubeMenuEvent(cube ecs.Entity) StateChangeRequest {
 }
 
 // DebugJumpToDistrictEvent は区域の手前まで帯を進めるデバッグのリクエストを生成する
-func DebugJumpToDistrictEvent(districtID string) StateChangeRequest {
+func DebugJumpToDistrictEvent(districtID rawschema.DistrictId) StateChangeRequest {
 	return StateChangeRequest{Payload: DebugJumpToDistrict{DistrictID: districtID}}
 }

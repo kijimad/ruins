@@ -23,8 +23,8 @@ func TestSettlementFeature_集落のチャンクに施設を置く(t *testing.T)
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	chunkW, chunkH, cols, _ := dungeon.DungeonOverworld.BandShape()
-	for _, id := range []string{"dwelling"} {
-		t.Run(id, func(t *testing.T) {
+	for _, id := range []rawschema.SettlementId{"dwelling"} {
+		t.Run(string(id), func(t *testing.T) {
 			t.Parallel()
 			var seed uint64
 			var c plane.Coord[consts.Chunk]
@@ -96,16 +96,16 @@ func TestSettlementAt_重みの比で種類を選ぶ(t *testing.T) {
 		{Id: "dwelling", Facility: "house", Weight: 6},
 		{Id: "farmstead", Facility: "house", Weight: 4},
 	}
-	got := map[string]int{}
+	got := map[rawschema.SettlementId]int{}
 	for x := range consts.Chunk(10) {
 		for y := range consts.Chunk(10) {
 			got[settlementAt(raws, 7, plane.Coord[consts.Chunk]{X: x, Y: y}).Id]++
 		}
 	}
-	want := map[string]int{}
+	want := map[rawschema.SettlementId]int{}
 	for x := range consts.Chunk(10) {
 		for y := range consts.Chunk(10) {
-			id := "farmstead"
+			id := rawschema.SettlementId("farmstead")
 			if random.Mix2D(7^placementOf(raws, rawschema.PointFeatureKindSettlement).Salt, x, y)%10 < 6 {
 				id = "dwelling"
 			}
@@ -123,7 +123,7 @@ func TestSettlements_全ての施設の絵がチャンクに収まる(t *testing
 	require.NoError(t, err)
 	chunkW, chunkH, _, _ := dungeon.DungeonOverworld.BandShape()
 	for _, s := range raw.PtrSlice(raws.Settlements) {
-		names := loader.FacilityChunkNames(s.Facility)
+		names := loader.FacilityChunkNames(string(s.Facility))
 		require.NotEmpty(t, names, s.Id)
 		for _, name := range names {
 			_, _, cells, err := loader.LoadTemplateByName(name, 1)

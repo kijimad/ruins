@@ -32,7 +32,7 @@ func TestEnvironmentPlanner_PlanMeta_囲われはタイルの行の値を使う(
 func TestEnvironmentPlanner_PlanMeta_植生と雪の解けやすさはタイルの行の値を使う(t *testing.T) {
 	t.Parallel()
 
-	forest := "forest"
+	forest := rawschema.FoliageId("forest")
 	mp := &MetaPlan{
 		Level: newTestLevel(2, 1),
 		Tiles: []rawschema.Tile{
@@ -111,7 +111,7 @@ func TestEnvironmentPlanner_calcWater(t *testing.T) {
 func TestEnvironmentPlanner_PlanMeta_植生はタイルの行の値を使う(t *testing.T) {
 	t.Parallel()
 
-	grass := "grass"
+	grass := rawschema.FoliageId("grass")
 	mp := &MetaPlan{
 		Level: newTestLevel(2, 1),
 		Tiles: []rawschema.Tile{

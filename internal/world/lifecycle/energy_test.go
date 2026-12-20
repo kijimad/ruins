@@ -7,6 +7,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -180,7 +181,7 @@ func TestSpawnFieldLoot_ためる物は残りが4段階のどれかになる(t *
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
 
-			require.NoError(t, lifecycle.SpawnFieldLoot(world, tt.rawID, 3, 4, 40, rand.New(rand.NewPCG(1, 2))))
+			require.NoError(t, lifecycle.SpawnFieldLoot(world, rawschema.ItemId(tt.rawID), 3, 4, 40, rand.New(rand.NewPCG(1, 2))))
 
 			seen := map[gc.EnergyAmount]bool{}
 			q := ecs.NewFilter1[gc.EnergyStore](world.ECS).Query()

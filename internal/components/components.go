@@ -95,7 +95,7 @@ type Player struct{}
 
 // Profession はプレイヤーが選択した職業を保持する
 type Profession struct {
-	ID string // raw.Profession.ID に対応する
+	ID rawschema.ProfessionId // raw.Profession.ID に対応する
 }
 
 // Dead はキャラクターが死亡している状態を示すマーカーコンポーネント
@@ -280,7 +280,7 @@ type Fire struct {
 	AmmoTag             rawschema.AmmoKindId // 使用する弾薬の口径タグ。Ammoコンポーネントの AmmoTag とマッチする
 	LoadedDamageBonus   int                  // 装填中の弾薬によるダメージ修正値。リロード時に設定される
 	LoadedAccuracyBonus int                  // 装填中の弾薬による命中修正値。リロード時に設定される
-	LoadedAmmo          string               // 装填中の弾薬の raw id。リロード時に設定され、撃ち切ると空に戻る。Magazine が正なら必ず設定する
+	LoadedAmmo          rawschema.ItemId     // 装填中の弾薬の raw id。リロード時に設定され、撃ち切ると空に戻る。Magazine が正なら必ず設定する
 }
 
 // UsesAmmo は弾を込めて撃つ武器かを返す。弾倉を持たない武器は弾を使わず、撃つたびに残量だけが減る
@@ -309,12 +309,12 @@ func (f *Fire) GetTargetType() TargetType { return f.TargetType }
 
 // CommandTable はAI用の、戦闘コマンドテーブル名
 type CommandTable struct {
-	Name string
+	Name rawschema.CommandTableId
 }
 
 // DropTable はドロップテーブル名
 type DropTable struct {
-	Name string
+	Name rawschema.DropTableId
 }
 
 // SheetImage はシート画像情報

@@ -12,6 +12,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/maptemplate"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/sebdah/goldie/v2"
@@ -62,7 +63,7 @@ func TestGolden_FacilityVariants(t *testing.T) {
 				seed := uint64(i + 1)
 				chunk, _, err := loader.FacilityChunk(fac, seed)
 				require.NoError(t, err)
-				c, err := planFacility(loader, fac, seed, rand.New(rand.NewPCG(seed, 0x2)))
+				c, err := planFacility(loader, rawschema.FacilityId(fac), seed, rand.New(rand.NewPCG(seed, 0x2)))
 				require.NoError(t, err)
 				names = append(names, chunk.Name)
 				cells = append(cells, c)
@@ -89,7 +90,7 @@ func assertFacilityGolden(t *testing.T, fac string, names []string, cells [][][]
 	}
 	for i, c := range cells {
 		g := chunkGeom{offsetX: lot * consts.Tile(i%cols), offsetY: lot * consts.Tile(i/cols), chunkW: lot, chunkH: lot, tiles: tiles}
-		_, _, err := spawnFacility(world, g, c, 0, 0, fac, 1, uint64(i+1))
+		_, _, err := spawnFacility(world, g, c, 0, 0, rawschema.FacilityId(fac), 1, uint64(i+1))
 		require.NoError(t, err)
 	}
 	// 実際の生成と同じく、置いた後にオートタイルの添字を周りから計算し直す

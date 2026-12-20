@@ -64,7 +64,7 @@ type BaselineRow struct {
 
 // Baseline は指定した敵テーブルの序盤戦闘ベースラインを返す。プレイヤーは強化なしの素手を
 // 最悪ケースとして固定し、難易度カーブを目標帯と突き合わせる。
-func Baseline(master rawschema.Raws, playerName string, weapon WeaponStats, enemyTableName string, days int) ([]BaselineRow, error) {
+func Baseline(master rawschema.Raws, playerName rawschema.MemberId, weapon WeaponStats, enemyTableName rawschema.EnemyTableId, days int) ([]BaselineRow, error) {
 	player, err := LoadCombatantFromMember(master, playerName)
 	if err != nil {
 		return nil, err
@@ -89,7 +89,7 @@ func Baseline(master rawschema.Raws, playerName string, weapon WeaponStats, enem
 
 // RenderBaselineMarkdown は全敵テーブルのベースラインを markdown 表にする。日次の powerRatio と目標・帯内かを
 // 並べ、パラメータ変更の影響を diff で読めるようにする。テーブル名は raw 由来の実行時データ。
-func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, days int) (string, error) {
+func RenderBaselineMarkdown(master rawschema.Raws, playerName rawschema.MemberId, attackID rawschema.BodyAttackId, days int) (string, error) {
 	weapon, err := LoadWeaponFromBodyAttack(master, attackID)
 	if err != nil {
 		return "", err
@@ -315,7 +315,7 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerName, attackID string, 
 }
 
 // renderBaselineTables は敵テーブルごとのベースラインの表を、テーブルの id 順に書き出す
-func renderBaselineTables(b *strings.Builder, master rawschema.Raws, playerName string, weapon WeaponStats, days int) error {
+func renderBaselineTables(b *strings.Builder, master rawschema.Raws, playerName rawschema.MemberId, weapon WeaponStats, days int) error {
 	tables := raw.PtrSlice(master.EnemyTables)
 	sort.Slice(tables, func(i, j int) bool { return tables[i].Id < tables[j].Id })
 	for _, table := range tables {
@@ -339,7 +339,7 @@ func renderBaselineTables(b *strings.Builder, master rawschema.Raws, playerName 
 
 // renderCombatRisk は戦闘リスクのカーブを markdown で書き出す。難易度カーブが期待値の比を見るのに対し、
 // こちらは吸収マルコフ連鎖で解いた死亡確率と決着ターンを日ごとに出す。突然死の裾を可視化する。
-func renderCombatRisk(b *strings.Builder, master rawschema.Raws, playerName, attackID string, weapon WeaponStats, days int) error {
+func renderCombatRisk(b *strings.Builder, master rawschema.Raws, playerName rawschema.MemberId, attackID rawschema.BodyAttackId, weapon WeaponStats, days int) error {
 	player, err := LoadCombatantFromMember(master, playerName)
 	if err != nil {
 		return err

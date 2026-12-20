@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
 // AutoTileIndex は16タイルオートタイルのインデックス（0-15）
@@ -94,7 +95,7 @@ func AutoTileBits(up, right, down, left bool) AutoTileIndex {
 
 // CalculateAutoTileIndex は4方向の隣接情報からオートタイルインデックスを計算
 // 同じタイル名のタイルとのみ接続する
-func (mp *MetaPlan) CalculateAutoTileIndex(idx gc.TileIdx, tileType string) AutoTileIndex {
+func (mp *MetaPlan) CalculateAutoTileIndex(idx gc.TileIdx, tileType rawschema.TileId) AutoTileIndex {
 	// 4方向の隣接チェック - 同じタイル名の場合のみ接続
 	up := mp.UpTile(idx).Id == tileType
 	right := mp.RightTile(idx).Id == tileType

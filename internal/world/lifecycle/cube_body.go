@@ -14,14 +14,14 @@ import (
 
 // SpawnCube は raw の cubes の行 id のキューブを、操縦盤のマス seat に停めて生成する。車体は最初の形 query.DefaultBodyShape の枠で組み、
 // 操縦盤を前の列の右端に置く。オーバーワールドの帯へ明示束縛する
-func SpawnCube(world w.World, id string, seat plane.Coord[consts.Tile]) (ecs.Entity, error) {
+func SpawnCube(world w.World, id rawschema.CubeId, seat plane.Coord[consts.Tile]) (ecs.Entity, error) {
 	row, err := raw.GetCube(world.Resources.RawMaster, id)
 	if err != nil {
 		return gc.InvalidEntity, err
 	}
 	entitySpec := gc.EntitySpec{
 		Name:            &gc.Name{Name: i18n.Msgid(row.Name)},
-		RawID:           &gc.RawID{ID: row.Id},
+		RawID:           &gc.RawID{ID: string(row.Id)},
 		Description:     &gc.Description{Description: i18n.Msgid(row.Description)},
 		GridElement:     &gc.GridElement{Coord: seat},
 		Cube:            &gc.Cube{},
@@ -44,7 +44,7 @@ func SpawnCube(world w.World, id string, seat plane.Coord[consts.Tile]) (ecs.Ent
 }
 
 // spawnFacility は設備 id を、coord のマスに置いた状態で生成する。キューブと同じくオーバーワールドの帯へ明示束縛する
-func spawnFacility(world w.World, id string, coord plane.Coord[consts.Tile]) (ecs.Entity, error) {
+func spawnFacility(world w.World, id rawschema.ItemId, coord plane.Coord[consts.Tile]) (ecs.Entity, error) {
 	item, err := spawnItemBase(world, id)
 	if err != nil {
 		return gc.InvalidEntity, err
@@ -59,7 +59,7 @@ func spawnFacility(world w.World, id string, coord plane.Coord[consts.Tile]) (ec
 }
 
 // LoadStartingFacilities はキューブの行 id が持つ最初の設備を車体に置き、容器へ中身を入れる。ゲームを始めるときにだけ呼ぶ
-func LoadStartingFacilities(world w.World, id string, cube ecs.Entity) error {
+func LoadStartingFacilities(world w.World, id rawschema.CubeId, cube ecs.Entity) error {
 	row, err := raw.GetCube(world.Resources.RawMaster, id)
 	if err != nil {
 		return err

@@ -12,6 +12,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -314,7 +315,7 @@ func remainsByCoord(world w.World) map[plane.Coord[consts.Tile]]i18n.Msgid {
 
 // setMemberRemains は world の raw の敵の行 id の跡を remainsID にする。nil なら跡を外す。ほかの world と
 // 共有する行の表は書き換えず、写しを差し替える
-func setMemberRemains(world w.World, id string, remainsID *string) {
+func setMemberRemains(world w.World, id rawschema.MemberId, remainsID *rawschema.RemainsId) {
 	members := slices.Clone(raw.PtrSlice(world.Resources.RawMaster.Members))
 	for i := range members {
 		if members[i].Id == id {
@@ -364,7 +365,7 @@ func TestDeadCleanupSystem_跡のあるマスには重ねて置かない(t *test
 	world.Components.Dead.Add(turtle, &gc.Dead{})
 	// 同じ tick に同じマスで2つ壊れる
 	for _, id := range []string{"chair", "refrigerator"} {
-		e, err := lifecycle.SpawnProp(world, id, 4, 4)
+		e, err := lifecycle.SpawnProp(world, rawschema.PropId(id), 4, 4)
 		require.NoError(t, err)
 		world.Components.Dead.Add(e, &gc.Dead{})
 	}

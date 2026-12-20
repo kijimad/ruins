@@ -170,7 +170,7 @@ func TestScatterFeature_草と土の飾りを種類を混ぜて撒く(t *testing
 	g := newDirtChunk(t, world)
 	require.NoError(t, openTerrainFeature{}.place(world, scatterTestSeed, c, scatterTestRows, g))
 
-	cat, err := scatterCatalogFrom(world.Resources.RawMaster, zoneWild)
+	cat, err := scatterCatalogFrom(world.Resources.RawMaster, rawschema.ScatterZoneId(zoneWild))
 	require.NoError(t, err)
 	variants := map[string]bool{}
 	for _, v := range append(append([]scatterEntry{}, cat.Grass...), cat.Soil...) {
@@ -356,7 +356,7 @@ func TestScatterCatalogFrom_全outdoorZoneに散布行がある(t *testing.T) {
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	for _, z := range []outdoorZone{zoneRoadside, zoneWild} {
-		_, err := scatterCatalogFrom(raws, z)
+		_, err := scatterCatalogFrom(raws, rawschema.ScatterZoneId(z))
 		assert.NoErrorf(t, err, "zone %q", z)
 	}
 }
@@ -364,7 +364,7 @@ func TestScatterCatalogFrom_全outdoorZoneに散布行がある(t *testing.T) {
 func TestScatterCatalogFrom_未登録zoneはerror(t *testing.T) {
 	t.Parallel()
 
-	_, err := scatterCatalogFrom(rawschema.Raws{}, zoneWild)
+	_, err := scatterCatalogFrom(rawschema.Raws{}, rawschema.ScatterZoneId(zoneWild))
 	assert.Error(t, err)
 }
 
@@ -381,7 +381,7 @@ func TestScatterCatalogFrom_地面を覆う草と土の実データ(t *testing.T
 		{Ref: "soil_gravel", Weight: 3}, {Ref: "soil_frost", Weight: 3}, {Ref: "soil_stones", Weight: 2}, {Ref: "soil_ice", Weight: 1},
 	}
 	for _, z := range []outdoorZone{zoneRoadside, zoneWild} {
-		cat, err := scatterCatalogFrom(raws, z)
+		cat, err := scatterCatalogFrom(raws, rawschema.ScatterZoneId(z))
 		require.NoError(t, err)
 		assert.Equal(t, grass, cat.Grass, z)
 		assert.Equal(t, soil, cat.Soil, z)
@@ -405,7 +405,7 @@ func TestOutdoorZoneAt_リージョンが出さない区域の当選の隣は道
 	}
 
 	assert.Equal(t, zoneRoadside, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}}, scatterTestSeed, c, cols, farSpawnRow))
-	regions := []rawschema.Region{{Id: "south", MinDanger: 1, Weight: 1, Districts: []rawschema.EntityID{"farm"}}}
+	regions := []rawschema.Region{{Id: "south", MinDanger: 1, Weight: 1, Districts: []rawschema.DistrictId{"farm"}}}
 	assert.Equal(t, zoneWild, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}, Regions: &regions}, scatterTestSeed, c, cols, farSpawnRow))
 }
 

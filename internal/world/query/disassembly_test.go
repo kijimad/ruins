@@ -7,6 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -38,15 +39,15 @@ func TestItemDisassemblyYield(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 			require.NoError(t, err)
-			item, err := lifecycle.SpawnBackpackItem(world, tt.item, 1)
+			item, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.item), 1)
 			require.NoError(t, err)
-			spec, err := raw.NewItemSpec(world.Resources.RawMaster, tt.item)
+			spec, err := raw.NewItemSpec(world.Resources.RawMaster, rawschema.ItemId(tt.item))
 			require.NoError(t, err)
 
 			id, count, ok := query.ItemDisassemblyYield(world, item)
-			assert.Equal(t, tt.want, disassemblyResult{id, count, ok}, "実体から導く")
+			assert.Equal(t, tt.want, disassemblyResult{string(id), count, ok}, "実体から導く")
 			id, count, ok = query.SpecDisassemblyYield(world, spec)
-			assert.Equal(t, tt.want, disassemblyResult{id, count, ok}, "spec から導く")
+			assert.Equal(t, tt.want, disassemblyResult{string(id), count, ok}, "spec から導く")
 		})
 	}
 }
@@ -61,7 +62,7 @@ func TestItemDisassemblyYield_破棄済みの実体は分解できない(t *test
 	world.ECS.RemoveEntity(item)
 
 	id, count, ok := query.ItemDisassemblyYield(world, item)
-	assert.Equal(t, disassemblyResult{"", 0, false}, disassemblyResult{id, count, ok})
+	assert.Equal(t, disassemblyResult{"", 0, false}, disassemblyResult{string(id), count, ok})
 }
 
 func TestSpecDisassemblyYield_必要な欄が無いspecは分解できない(t *testing.T) {
@@ -82,7 +83,7 @@ func TestSpecDisassemblyYield_必要な欄が無いspecは分解できない(t *
 
 			id, count, ok := query.SpecDisassemblyYield(world, tt.spec)
 
-			assert.Equal(t, disassemblyResult{"", 0, false}, disassemblyResult{id, count, ok})
+			assert.Equal(t, disassemblyResult{"", 0, false}, disassemblyResult{string(id), count, ok})
 		})
 	}
 }

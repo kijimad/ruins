@@ -7,6 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -40,9 +41,9 @@ func TestToolDamageMultiplier(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
-			weapon, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
+			weapon, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.weapon), 1)
 			require.NoError(t, err)
-			target, err := lifecycle.SpawnProp(world, tt.prop, 10, 9)
+			target, err := lifecycle.SpawnProp(world, rawschema.PropId(tt.prop), 10, 9)
 			require.NoError(t, err)
 
 			assert.Equal(t, tt.want, toolDamageMultiplier(world, weapon, target))
@@ -129,9 +130,9 @@ func TestSalvageRoll(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
-			weapon, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
+			weapon, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.weapon), 1)
 			require.NoError(t, err)
-			def, ok := raw.FindDisassembly(world.Resources.RawMaster, tt.prop)
+			def, ok := raw.FindDisassembly(world.Resources.RawMaster, rawschema.PropId(tt.prop))
 			require.True(t, ok)
 
 			grade, full, withTool := salvageRoll(world, weapon, def)
@@ -164,11 +165,11 @@ func TestApplyAttackDamage_壊すと産出を落とす(t *testing.T) {
 			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 			require.NoError(t, err)
 			require.NoError(t, lifecycle.UnequipAll(world, player))
-			weapon, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
+			weapon, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.weapon), 1)
 			require.NoError(t, err)
 			lifecycle.MoveToEquip(world, weapon, player, gc.SlotHand1)
 			query.GetHandSelection(world).Slot = gc.SlotHand1
-			target, err := lifecycle.SpawnProp(world, tt.prop, 10, 9)
+			target, err := lifecycle.SpawnProp(world, rawschema.PropId(tt.prop), 10, 9)
 			require.NoError(t, err)
 			attack, name, weapon, err := getAttackParams(player, world)
 			require.NoError(t, err)

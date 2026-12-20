@@ -7,6 +7,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
@@ -23,7 +24,7 @@ const (
 // NPCSpec はNPC配置仕様を表す
 type NPCSpec struct {
 	plane.Coord[consts.Tile]
-	Name string // NPCタイプ
+	Name rawschema.MemberId // NPCタイプ
 }
 
 // HostileNPCPlanner は敵NPC配置を担当するプランナー

@@ -126,7 +126,7 @@ const (
 
 // bodyPartIDs は部位と raw の bodyParts の id の対応の唯一の表。部位階層は持たず平坦に持つ。
 // 部位が下げる身体機能は raw の行が持つ
-var bodyPartIDs = [BodyPartCount]string{
+var bodyPartIDs = [BodyPartCount]rawschema.BodyPartId{
 	BodyPartHead:      "head",
 	BodyPartTorso:     "torso",
 	BodyPartArms:      "arm",

@@ -58,7 +58,7 @@ func TestResolveItemSources_危険度境界でフィルタする(t *testing.T) {
 			require.NoError(t, err)
 			ids := make([]string, 0, len(got))
 			for _, s := range got {
-				ids = append(ids, s.GroupID)
+				ids = append(ids, string(s.GroupID))
 			}
 			assert.Equal(t, tt.want, ids)
 		})
@@ -76,7 +76,7 @@ func TestResolveEnemyEntries_危険度境界でフィルタする(t *testing.T) 
 			require.NoError(t, err)
 			names := make([]string, 0, len(got))
 			for _, s := range got {
-				names = append(names, s.Name)
+				names = append(names, string(s.Name))
 			}
 			assert.Equal(t, tt.want, names)
 		})
