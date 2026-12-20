@@ -1,6 +1,7 @@
 package components
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/kijimaD/ruins/internal/consts"
@@ -22,7 +23,7 @@ func (b *Book) IsCompleted() bool {
 // エラーは制御用で、プレイヤー向けの文言は呼び出し側が本の情報から現在言語で組み立てる
 func (b *Book) CanRead(skills *Skills) error {
 	if b.IsCompleted() {
-		return fmt.Errorf("this book is already read")
+		return errors.New("this book is already read")
 	}
 	if b.Skill == nil || b.Skill.RequiredLevel <= 0 {
 		return nil

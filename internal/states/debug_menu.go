@@ -1,6 +1,7 @@
 package states
 
 import (
+	"errors"
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -325,7 +326,7 @@ func playerGridElement(world w.World) (*gc.GridElement, error) {
 		return nil, err
 	}
 	if !world.Components.GridElement.Has(player) {
-		return nil, fmt.Errorf("cannot spawn because the player has no position")
+		return nil, errors.New("cannot spawn because the player has no position")
 	}
 	return world.Components.GridElement.Get(player), nil
 }

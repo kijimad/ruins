@@ -1,6 +1,7 @@
 package states
 
 import (
+	"errors"
 	"fmt"
 	"math"
 
@@ -49,7 +50,7 @@ func (st *LookAroundState) OnStart(world w.World) error {
 	}
 
 	if !world.Components.GridElement.Has(playerEntity) {
-		return fmt.Errorf("player does not have GridElement")
+		return errors.New("player does not have GridElement")
 	}
 
 	playerGrid := world.Components.GridElement.Get(playerEntity)

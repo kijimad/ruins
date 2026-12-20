@@ -1,7 +1,7 @@
 package activity
 
 import (
-	"fmt"
+	"errors"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -56,7 +56,7 @@ func (db *DropBehavior) Validate(comp *gc.Activity, _ ecs.Entity, world w.World)
 
 	// Targetがバックパック内にあることを確認する
 	if !world.Components.LocationInBackpack.Has(target) {
-		return fmt.Errorf("item is not in the backpack")
+		return errors.New("item is not in the backpack")
 	}
 
 	// 配置先タイル座標を取得できるか確認する

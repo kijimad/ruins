@@ -1,6 +1,7 @@
 package overworld
 
 import (
+	"errors"
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -93,10 +94,10 @@ func (dr *Driver) restoreFromSave(world w.World, sb *gc.SeamlessBand) error {
 func (dr *Driver) startInitialBand(world w.World) error {
 	p := dr.params
 	if p == nil {
-		return fmt.Errorf("starting a new overworld requires band parameters")
+		return errors.New("starting a new overworld requires band parameters")
 	}
 	if dr.definition == nil {
-		return fmt.Errorf("starting a new overworld requires a band shape definition")
+		return errors.New("starting a new overworld requires a band shape definition")
 	}
 
 	// 帯形状はマスタ、すなわち OverworldDefinition から取る。RunSeed だけがプレイ固有

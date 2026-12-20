@@ -112,7 +112,7 @@ func (pb *PickupBehavior) performPickup(comp *gc.Activity, actor ecs.Entity, wor
 		}
 	}
 	if len(pickable) == 0 {
-		return fmt.Errorf("nothing to pick up")
+		return errors.New("nothing to pick up")
 	}
 
 	actorName := query.GetEntityName(actor, world)
@@ -140,7 +140,7 @@ func (pb *PickupBehavior) performPickup(comp *gc.Activity, actor ecs.Entity, wor
 		if len(errs) > 0 {
 			return fmt.Errorf("some pickups failed: %w", errors.Join(errs...))
 		}
-		return fmt.Errorf("nothing to pick up")
+		return errors.New("nothing to pick up")
 	}
 
 	log.Debug("pickup finished", "count", total)

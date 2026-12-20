@@ -331,7 +331,7 @@ func (l *TemplateLoader) parseSizeFromName(t *ChunkTemplate) error {
 	// 名前から "{幅}x{高さ}_" 形式を探す
 	parts := strings.Split(t.Name, "_")
 	if len(parts) == 0 {
-		return fmt.Errorf("chunk name is empty")
+		return errors.New("chunk name is empty")
 	}
 
 	// 最初の部分が "{幅}x{高さ}" 形式かチェック
@@ -358,7 +358,7 @@ func (l *TemplateLoader) parseSizeFromName(t *ChunkTemplate) error {
 // validate はテンプレート定義の妥当性を検証する
 func (l *TemplateLoader) validate(t *ChunkTemplate) error {
 	if t.Name == "" {
-		return fmt.Errorf("chunk name key is empty")
+		return errors.New("chunk name key is empty")
 	}
 
 	if t.Weight <= 0 {

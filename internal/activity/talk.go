@@ -1,6 +1,7 @@
 package activity
 
 import (
+	"errors"
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -51,12 +52,12 @@ func (tb *TalkBehavior) Validate(comp *gc.Activity, _ ecs.Entity, world w.World)
 
 	// Dialogコンポーネントを持っているか確認
 	if !world.Components.Dialog.Has(targetEntity) {
-		return fmt.Errorf("target has no dialog")
+		return errors.New("target has no dialog")
 	}
 
 	// 敵対は歩き込みで攻撃になり talk は中立にしか発動しない。ここで非中立なのは不変条件違反
 	if !query.IsNeutral(world, targetEntity) {
-		return fmt.Errorf("target is not in a neutral faction")
+		return errors.New("target is not in a neutral faction")
 	}
 
 	return nil

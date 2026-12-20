@@ -1,7 +1,7 @@
 package activity
 
 import (
-	"fmt"
+	"errors"
 	"math"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -57,10 +57,10 @@ func (sb *ShootBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.W
 	// 対象は CanShootTarget が事前に絞る。存在しない・死亡はここでは選べないので、
 	// 発火するのは選択後の消失など不変条件違反。システムエラーとして伝播させる
 	if !world.Components.GridElement.Has(p.Target) {
-		return fmt.Errorf("target has no position")
+		return errors.New("target has no position")
 	}
 	if world.Components.Dead.Has(p.Target) {
-		return fmt.Errorf("target is already dead")
+		return errors.New("target is already dead")
 	}
 
 	// 遠距離武器が装備されているか。CanShootTarget が事前に絞るので、手持ち欄不正も
@@ -72,22 +72,22 @@ func (sb *ShootBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.W
 
 	// 残弾チェック
 	if fire.UsesAmmo() && fire.Magazine <= 0 {
-		return fmt.Errorf("out of ammo")
+		return errors.New("out of ammo")
 	}
 
 	// 射程・射線チェック
 	distance := EntityDistance(actor, p.Target, world)
 	rangeParams, rangeOK := world.Resources.SkillDefs.RangeParams(fire.AttackCategory)
 	if !rangeOK {
-		return fmt.Errorf("no ranged weapon equipped")
+		return errors.New("no ranged weapon equipped")
 	}
 	if distance > float64(rangeParams.MaxRange) {
-		return fmt.Errorf("target is out of range")
+		return errors.New("target is out of range")
 	}
 
 	// 射線上に壁がないか
 	if blocked, _ := checkLineOfSight(actor, p.Target, world); blocked {
-		return fmt.Errorf("line of sight is blocked")
+		return errors.New("line of sight is blocked")
 	}
 
 	return nil

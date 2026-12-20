@@ -1,6 +1,7 @@
 package states
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/kijimaD/ruins/internal/dungeon"
@@ -238,7 +239,7 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 	case gc.ShowDialog:
 		// SpeakerEntityからNameを取得
 		if !world.Components.Name.Has(p.SpeakerEntity) {
-			return es.Transition[w.World]{}, fmt.Errorf("speaker entity does not have Name component")
+			return es.Transition[w.World]{}, errors.New("speaker entity does not have Name component")
 		}
 		speakerName := query.GetEntityName(p.SpeakerEntity, world)
 
@@ -267,7 +268,7 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 			return es.Transition[w.World]{}, err
 		}
 		if !handled {
-			return es.Transition[w.World]{}, fmt.Errorf("top floor up stairs has no return link")
+			return es.Transition[w.World]{}, errors.New("top floor up stairs has no return link")
 		}
 		return st.completeSwap(world)
 	case gc.WarpDungeonEnter:
@@ -296,7 +297,7 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 		}}, nil
 	case gc.DebugJumpToDistrict:
 		if st.driver == nil || !query.IsOnOverworld(world) {
-			return es.Transition[w.World]{}, fmt.Errorf("jumping to a district requires the overworld")
+			return es.Transition[w.World]{}, errors.New("jumping to a district requires the overworld")
 		}
 		if err := st.driver.JumpToDistrict(world, p.DistrictID); err != nil {
 			return es.Transition[w.World]{}, err

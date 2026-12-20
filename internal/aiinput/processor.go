@@ -1,6 +1,7 @@
 package aiinput
 
 import (
+	"errors"
 	"fmt"
 	"math/rand/v2"
 
@@ -75,7 +76,7 @@ func cullDistantSolo(world w.World, targets []ecs.Entity) ([]ecs.Entity, error) 
 		return nil, fmt.Errorf("culling requires a player: %w", err)
 	}
 	if !world.Components.GridElement.Has(playerEntity) {
-		return nil, fmt.Errorf("player has no position")
+		return nil, errors.New("player has no position")
 	}
 	playerGrid := world.Components.GridElement.Get(playerEntity)
 

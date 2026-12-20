@@ -1,6 +1,7 @@
 package states
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -35,7 +36,7 @@ func (st *MessageState) OnResume(_ w.World) error { return nil }
 // OnStart はステートが開始される際に呼ばれる
 func (st *MessageState) OnStart(world w.World) error {
 	if st.build == nil {
-		return fmt.Errorf("message state has no build function")
+		return errors.New("message state has no build function")
 	}
 	if st.messageData == nil {
 		st.messageData = st.build(world)

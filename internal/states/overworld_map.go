@@ -1,7 +1,7 @@
 package states
 
 import (
-	"fmt"
+	"errors"
 	"image"
 
 	"github.com/kijimaD/ruins/internal/i18n"
@@ -79,7 +79,7 @@ func overworldMapRadius(inner image.Rectangle, cell consts.ScreenPixel) int {
 func (st *OverworldMapState) OnStart(world w.World) error {
 	sb := query.GetSeamlessBand(world)
 	if sb == nil || !sb.Active {
-		return fmt.Errorf("overworld band is not valid")
+		return errors.New("overworld band is not valid")
 	}
 	playerTile, hasPlayer := query.PlayerBandTile(world)
 	inner := st.modalInner(world)

@@ -1,6 +1,7 @@
 package activity
 
 import (
+	"errors"
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -59,7 +60,7 @@ func (tb *ThrowBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.W
 	}
 	rangeParams, ok := world.Resources.SkillDefs.RangeParams(rawschema.AttackCategoryThrow)
 	if !ok {
-		return fmt.Errorf("throw attack type has no range")
+		return errors.New("throw attack type has no range")
 	}
 	if EntityDistance(actor, p.Target, world) > float64(rangeParams.MaxRange) {
 		return errThrowOutOfRange

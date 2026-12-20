@@ -267,7 +267,7 @@ func FullRecover(world w.World, entity ecs.Entity) error {
 
 	hp := world.Components.HP.Get(entity)
 	if hp == nil {
-		return fmt.Errorf("HP component is missing")
+		return errors.New("HP component is missing")
 	}
 	hp.Current = hp.Max
 

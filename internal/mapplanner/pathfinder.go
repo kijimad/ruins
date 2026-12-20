@@ -1,6 +1,7 @@
 package mapplanner
 
 import (
+	"errors"
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -122,7 +123,7 @@ func (pf *PathFinder) FindPlayerStartPosition() (plane.Coord[consts.Tile], error
 		}
 	}
 
-	return plane.Coord[consts.Tile]{}, fmt.Errorf("no walkable tile that can reach a portal found")
+	return plane.Coord[consts.Tile]{}, errors.New("no walkable tile that can reach a portal found")
 }
 
 // isValidSpawnPosition は指定位置がスポーン可能かつ十分な広さに到達可能かを判定する

@@ -1,6 +1,7 @@
 package activity
 
 import (
+	"errors"
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -60,7 +61,7 @@ func (rb *ReadBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.Wo
 
 	book := getBook(p.Target, world)
 	if book == nil {
-		return fmt.Errorf("target has no Book component")
+		return errors.New("target has no Book component")
 	}
 
 	var skills *gc.Skills
@@ -100,7 +101,7 @@ func (rb *ReadBehavior) Start(comp *gc.Activity, actor ecs.Entity, world w.World
 
 	book := getBook(p.Target, world)
 	if book == nil {
-		return fmt.Errorf("book component not found")
+		return errors.New("book component not found")
 	}
 
 	name := query.GetEntityName(p.Target, world)

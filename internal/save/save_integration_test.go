@@ -107,7 +107,7 @@ func TestSaveSlotInfo(t *testing.T) {
 	_, err = os.Stat(slot3File)
 	require.NoError(t, err, "Slot 3 save file should exist")
 
-	t.Logf("All save files created successfully")
+	t.Log("All save files created successfully")
 }
 
 // TestSaveLoadInPlace は同一ワールドに対してsave→loadするケースを検証する。

@@ -1,6 +1,7 @@
 package mapplanner
 
 import (
+	"errors"
 	"fmt"
 	"math/rand/v2"
 	"reflect"
@@ -271,7 +272,7 @@ func (b *PlannerChain) With(metaMapPlanner MetaMapPlanner) {
 // Plan はプランナーチェーンを実行してマップを生成する
 func (b *PlannerChain) Plan() error {
 	if b.Starter == nil {
-		return fmt.Errorf("empty starter planner")
+		return errors.New("empty starter planner")
 	}
 	if b.PlanData.NeedsGround && b.PlanData.Ground == "" {
 		return ErrGroundNotSet
