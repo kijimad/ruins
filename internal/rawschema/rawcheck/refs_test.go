@@ -32,7 +32,6 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			Charge:     &rawschema.Charge{Max: 150},
 			Remedy:     &rawschema.Remedy{Treats: []rawschema.ConditionTypeName{"fracture"}, Potency: 1},
 			Book:       &rawschema.Book{TotalEffort: 1, Skill: &rawschema.SkillBook{TargetSkill: "sword", MaxLevel: 1}},
-			CubeCore:   &rawschema.CubeCore{Cube: "cube"},
 		}},
 		Cubes: &[]rawschema.Cube{{
 			Id: "cube", Name: "Cube", Description: "Cube", Controls: "iron", Frame: "iron",
@@ -213,7 +212,6 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"キューブの枠", func(r *rawschema.Raws) { (*r.Cubes)[0].Frame = "none" }, "cubes.0.frame_ref"},
 		{"キューブの最初の設備", func(r *rawschema.Raws) { (*r.Cubes)[0].StartingFacilities[0].Id = "none" }, "cubes.0.startingFacilities.0.id_ref"},
 		{"キューブの最初の設備の中身", func(r *rawschema.Raws) { (*r.Cubes)[0].StartingFacilities[0].Contents[0] = "none" }, "cubes.0.startingFacilities.0.contents_ref.0"},
-		{"キューブの核が組むキューブ", func(r *rawschema.Raws) { (*r.Items)[0].CubeCore.Cube = "none" }, "items.0.cubeCore.cube_ref"},
 		{"最初のキューブ", func(r *rawschema.Raws) { (*r.Members)[0].StartingCube = new(rawschema.EntityID("none")) }, "members.0.startingCube_ref"},
 		{"扉を置く段の扉", func(r *rawschema.Raws) { (*r.DoorSteps)[0].PropId = "none" }, "doorSteps.0.propId_ref"},
 		{"ダンジョンの次の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].NextPortal = "none" }, "dungeons.0.nextPortal_ref"},

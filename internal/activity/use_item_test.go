@@ -8,7 +8,6 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
-	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -698,67 +697,6 @@ func TestConsumeBehavior_logItemUse(t *testing.T) {
 		assert.Contains(t, recent[0], "damage")
 		assert.Contains(t, recent[0], "10")
 	})
-}
-
-func TestUseItem_キューブの核を使うと近くに車体が空く場所へキューブが組み上がる(t *testing.T) {
-	t.Parallel()
-	// 3マスおきに物を置くと、近くのどの幅3×長さ4の車体にも物が入る
-	lattice := make([]plane.Coord[consts.Tile], 0, 49)
-	for _, y := range []consts.Tile{0, 3, 6, 9, 12, 15, 18} {
-		for _, x := range []consts.Tile{0, 3, 6, 9, 12, 15, 18} {
-			lattice = append(lattice, plane.Coord[consts.Tile]{X: x, Y: y})
-		}
-	}
-	at := plane.Coord[consts.Tile]{X: 10, Y: 10}
-	far := plane.Coord[consts.Tile]{X: 15, Y: 15}
-	near := plane.Coord[consts.Tile]{X: 11, Y: 10}
-	tests := []struct {
-		name         string
-		overworld    bool
-		cubes        []plane.Coord[consts.Tile]
-		items        []plane.Coord[consts.Tile]
-		wantCubes    []plane.Coord[consts.Tile]
-		wantCoreLeft bool
-		wantLog      i18n.Msgid
-	}{
-		{"地上でキューブが無ければプレイヤーの足元に操縦盤が来るよう組み上がる", true, nil, nil, []plane.Coord[consts.Tile]{at}, false, "A new cube has been assembled."},
-		{"地上でキューブが居ても2台目が組み上がる", true, []plane.Coord[consts.Tile]{far}, nil, []plane.Coord[consts.Tile]{far, at}, false, "A new cube has been assembled."},
-		{"近くのキューブの車体とは重ならない", true, []plane.Coord[consts.Tile]{near}, nil, []plane.Coord[consts.Tile]{near, {X: 7, Y: 7}}, false, "A new cube has been assembled."},
-		{"落ちている物が車体に入る場所は飛ばす", true, nil, []plane.Coord[consts.Tile]{{X: 9, Y: 12}}, []plane.Coord[consts.Tile]{{X: 8, Y: 8}}, false, "A new cube has been assembled."},
-		{"近くに空きが無ければ組み上がらず核も残る", true, nil, lattice, nil, true, "There is no room to assemble the cube."},
-		{"地上でなければ組み上がらず核も残る", false, nil, nil, nil, true, "The cube can only be assembled outdoors."},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
-			world := testutil.InitTestWorld(t)
-			if tt.overworld {
-				*query.EnsureSeamlessBand(world) = gc.SeamlessBand{Active: true, ChunkW: 20, ChunkH: 20, Cols: 1, Rows: 1}
-			}
-			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
-			require.NoError(t, err)
-			for _, c := range tt.cubes {
-				_, err := lifecycle.SpawnCube(world, "cube", c)
-				require.NoError(t, err)
-			}
-			for _, c := range tt.items {
-				_, err := lifecycle.SpawnFieldItem(world, "iron", c.X, c.Y, 1)
-				require.NoError(t, err)
-			}
-			core, err := lifecycle.SpawnFieldItem(world, "cube_core", 10, 10, 1)
-			require.NoError(t, err)
-			require.NoError(t, lifecycle.MoveToBackpack(world, core, player))
-
-			_, err = Execute(NewUseItemActivity(core), player, world)
-			require.NoError(t, err)
-
-			assert.ElementsMatch(t, tt.wantCubes, query.CubeTiles(world))
-			assert.Equal(t, tt.wantCoreLeft, world.ECS.Alive(core))
-			entries := query.GetGameLog(world).GetRecentEntries(1)
-			require.Len(t, entries, 1)
-			assert.Equal(t, query.T(world, tt.wantLog), entries[0].Text())
-		})
-	}
 }
 
 func TestUseItem_満腹なら食べずにログを出す(t *testing.T) {

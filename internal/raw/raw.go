@@ -392,9 +392,6 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	if item.EscapeDevice != nil {
 		entitySpec.EscapeDevice = &gc.EscapeDevice{}
 	}
-	if item.CubeCore != nil {
-		entitySpec.CubeCore = &gc.CubeCore{Cube: item.CubeCore.Cube}
-	}
 
 	// フィールドの相互作用。既定は拾えるアイテム。装着アイテムは applyDeployable が拾える相互作用を外し、設備に応じて足す
 	entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionItem}}

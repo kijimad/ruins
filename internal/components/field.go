@@ -73,12 +73,6 @@ type Cube struct {
 	Facing plane.Coord[consts.Tile]
 }
 
-// CubeCore はキューブの核に付く。核を使うと、隣に新しいキューブを組み上げる
-type CubeCore struct {
-	// Cube は組み上げるキューブの種類。raw の cubes の行を id で指す
-	Cube string
-}
-
 // Deployed はキューブが停めてあることを示す。無いキューブは、プレイヤーが操縦盤に立って運転している
 type Deployed struct{}
 

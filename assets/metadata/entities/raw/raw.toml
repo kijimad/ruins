@@ -20236,21 +20236,6 @@
   [items.escapeDevice]
 
 [[items]]
-  description = "The heart of a cargo cube. Use it to assemble a new cube beside you."
-  id = "cube_core"
-  material = "metal"
-  name = "Cube Core"
-  spriteKey = "cube_float"
-  spriteSheetName = "field"
-  value = 1100
-  weight = "8 kg"
-  [items.consumable]
-    targetGroup = "ALLY"
-    targetNum = "SINGLE"
-  [items.cubeCore]
-    cube = "cube"
-
-[[items]]
   description = "A scrap of cloth torn from old clothes. Useful as material."
   id = "rag"
   material = "cloth"
@@ -23066,10 +23051,6 @@
   [[professions.equips]]
     name = "cloth_shoes"
     slot = "FEET"
-
-  [[professions.items]]
-    count = 1
-    name = "cube_core"
 
   [[professions.items]]
     count = 4
@@ -25976,26 +25957,6 @@
 
   [[recipes.inputs]]
     amount = 4
-    id = "electric_wire"
-
-[[recipes]]
-  id = "cube_core"
-  name = "キューブの核"
-
-  [[recipes.inputs]]
-    amount = 20
-    id = "iron"
-
-  [[recipes.inputs]]
-    amount = 4
-    id = "ferrite_core"
-
-  [[recipes.inputs]]
-    amount = 2
-    id = "power_cell"
-
-  [[recipes.inputs]]
-    amount = 6
     id = "electric_wire"
 
 [[recipes]]

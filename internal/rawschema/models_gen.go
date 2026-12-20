@@ -572,12 +572,6 @@ type Cube struct {
 // CubeControls 操縦盤の印。値を持たない
 type CubeControls = map[string]interface{}
 
-// CubeCore キューブの核。使うと隣に新しいキューブが組み上がる
-type CubeCore struct {
-	// Cube 核を使ったときに組み上げるキューブの種類。cubes の行を id で指す
-	Cube EntityID `json:"cube"`
-}
-
 // CubeFrame 車体の枠の印。値を持たない
 type CubeFrame = map[string]interface{}
 
@@ -1614,9 +1608,6 @@ type Item struct {
 	Charge *Charge `json:"charge,omitempty"`
 
 	Consumable *Consumable `json:"consumable,omitempty"`
-
-	// CubeCore キューブの核。使うと隣に新しいキューブが組み上がる
-	CubeCore *CubeCore `json:"cubeCore,omitempty"`
 
 	CubeModule *CubeModule `json:"cubeModule,omitempty"`
 

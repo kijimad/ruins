@@ -1015,13 +1015,6 @@ import (
 // 脱出の装置。使うと惑星を脱出してクリアになる
 #EscapeDevice: {}
 
-// キューブの核。使うと隣に新しいキューブが組み上がる
-#CubeCore: {
-	// 核を使ったときに組み上げるキューブの種類。cubes の行を id で指す
-	cube!:    #EntityID
-	cube_ref: _cubeIDs[cube] @rawgen(-)
-}
-
 // 運転する設備の車。車体は枠をつないだ形で、名前と説明のほかは載せた設備から導く
 #Cube: {
 	id!:          #EntityID
@@ -1240,14 +1233,11 @@ import (
 	// 脱出の装置。使うとクリアになる
 	escapeDevice?: #EscapeDevice
 
-	// キューブの核。使うと隣に新しいキューブが組み上がる
-	cubeCore?: #CubeCore
-
 	// 投げたときの値。書かない物は重さから導く
 	throw?: #Throw
 
 	// 食べる・使うの効果を持つ物は、食べたり使ったりすると無くなる消費物にする
-	for f in [providesNutrition, providesHealing, remedy, escapeDevice, cubeCore] if f != _|_ {
+	for f in [providesNutrition, providesHealing, remedy, escapeDevice] if f != _|_ {
 		consumable!: _ @rawgen(-)
 	}
 
