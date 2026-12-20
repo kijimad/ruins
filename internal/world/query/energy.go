@@ -74,11 +74,16 @@ func EnergyCapacity(world w.World, store ecs.Entity) (gc.EnergyAmount, bool) {
 	if world.Components.Cube.Has(store) {
 		return gc.EnergyAmount(CubeFuelCapacity(world, store)), true
 	}
-	if !world.Components.RawID.Has(store) {
-		return 0, false
+	raws := world.Resources.RawMaster
+	switch {
+	case world.Components.ItemSource.Has(store):
+		m, ok := raw.FindItemEnergyMax(raws, world.Components.ItemSource.Get(store).ID)
+		return gc.EnergyAmount(m), ok
+	case world.Components.PropSource.Has(store):
+		m, ok := raw.FindPropEnergyMax(raws, world.Components.PropSource.Get(store).ID)
+		return gc.EnergyAmount(m), ok
 	}
-	m, ok := raw.FindEnergyMax(world.Resources.RawMaster, world.Components.RawID.Get(store).ID)
-	return gc.EnergyAmount(m), ok
+	return 0, false
 }
 
 // EnergySpace は store の上限までの空きを返す。上限が無ければ ok は偽

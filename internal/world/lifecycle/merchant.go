@@ -4,14 +4,15 @@ import (
 	"fmt"
 
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
 
 // PopulateStock は member の行の在庫を、その member 所有の LocationInStorage で持たせる。
 // 在庫を持たない member には何もしない。生成時に一度だけ呼ぶ
-func PopulateStock(world w.World, owner ecs.Entity, name string) error {
-	member, err := raw.FindMember(world.Resources.RawMaster, name)
+func PopulateStock(world w.World, owner ecs.Entity, id rawschema.MemberId) error {
+	member, err := raw.FindMember(world.Resources.RawMaster, id)
 	if err != nil {
 		return err
 	}

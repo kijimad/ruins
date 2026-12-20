@@ -104,7 +104,7 @@ DamageBonus = -2
 	require.NoError(t, err)
 
 	require.NotNil(t, spec.Ammo)
-	assert.Equal(t, "9mm", spec.Ammo.AmmoTag)
+	assert.Equal(t, rawschema.AmmoKindId("9mm"), spec.Ammo.AmmoTag)
 	assert.Equal(t, -2, spec.Ammo.DamageBonus)
 	assert.Equal(t, 5, spec.Ammo.AccuracyBonus)
 }
@@ -452,7 +452,7 @@ Grade = 2
 	assert.Equal(t, i18n.Msgid("レイガン"), spec.Name.Name)
 	require.NotNil(t, spec.Recipe)
 	require.Len(t, spec.Recipe.Inputs, 2)
-	assert.Equal(t, "鉄", spec.Recipe.Inputs[0].ID)
+	assert.Equal(t, rawschema.ItemId("鉄"), spec.Recipe.Inputs[0].ID)
 	assert.Equal(t, 4, spec.Recipe.Inputs[0].Amount)
 	assert.Equal(t, []gc.ToolRequirement{{Category: "heating", Grade: 2}}, spec.Recipe.Tools)
 	assert.Equal(t, i18n.Msgid("光線を放つ武器"), spec.Description.Description)
@@ -561,56 +561,6 @@ func TestNewMemberSpec_未存在はエラー(t *testing.T) {
 	var keyErr KeyNotFoundError
 	require.ErrorAs(t, err, &keyErr)
 	assert.Equal(t, KeyNotFoundError{Key: "存在しないメンバー", Collection: "Members"}, keyErr)
-}
-
-func TestNewMemberSpec_コマンドテーブル参照エラー(t *testing.T) {
-	t.Parallel()
-
-	str := `
-[[Members]]
-Name = "テーブル未存在メンバー"
-id = "テーブル未存在メンバー"
-CommandTableId = "存在しないテーブル"
-[Members.Abilities]
-Vitality = 10
-Strength = 5
-Sensation = 3
-Dexterity = 3
-Agility = 3
-Defense = 2
-`
-	raws, err := DecodeRaws(str)
-	require.NoError(t, err)
-
-	_, err = NewMemberSpec(raws, "テーブル未存在メンバー")
-	var keyErr KeyNotFoundError
-	require.ErrorAs(t, err, &keyErr)
-	assert.Equal(t, KeyNotFoundError{Key: "存在しないテーブル", Collection: "CommandTables"}, keyErr)
-}
-
-func TestNewMemberSpec_ドロップテーブル参照エラー(t *testing.T) {
-	t.Parallel()
-
-	str := `
-[[Members]]
-Name = "テーブル未存在メンバー"
-id = "テーブル未存在メンバー"
-DropTableId = "存在しないテーブル"
-[Members.Abilities]
-Vitality = 10
-Strength = 5
-Sensation = 3
-Dexterity = 3
-Agility = 3
-Defense = 2
-`
-	raws, err := DecodeRaws(str)
-	require.NoError(t, err)
-
-	_, err = NewMemberSpec(raws, "テーブル未存在メンバー")
-	var keyErr KeyNotFoundError
-	require.ErrorAs(t, err, &keyErr)
-	assert.Equal(t, KeyNotFoundError{Key: "存在しないテーブル", Collection: "DropTables"}, keyErr)
 }
 
 func TestNewItemSpec_灯りは点いて生まれ残量を満たす(t *testing.T) {
@@ -828,7 +778,7 @@ Description = "野外活動に長けた生存者"
 
 	prof, err := GetProfession(raws, "hunter")
 	require.NoError(t, err)
-	assert.Equal(t, "hunter", prof.Id)
+	assert.Equal(t, rawschema.ProfessionId("hunter"), prof.Id)
 	assert.Equal(t, "猟師", prof.Name)
 	assert.Equal(t, "野外活動に長けた生存者", prof.Description)
 }
@@ -880,7 +830,7 @@ func TestNewMemberSpec_行の欲求だけを持たせる(t *testing.T) {
 	}}
 	has := func(id string) []bool {
 		t.Helper()
-		spec, err := NewMemberSpec(raws, id)
+		spec, err := NewMemberSpec(raws, rawschema.MemberId(id))
 		require.NoError(t, err)
 		return []bool{spec.Hunger != nil, spec.Fatigue != nil, spec.Wetness != nil, spec.BodyTemp != nil}
 	}

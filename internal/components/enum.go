@@ -31,16 +31,16 @@ const (
 
 // String は raw の bodyParts の id を返す。表示名は query.BodyPartName で引く
 func (bp BodyPart) String() string {
-	return bodyPartIDs[bp]
+	return string(bodyPartIDs[bp])
 }
 
 // ID は raw の bodyParts の id を返す
-func (bp BodyPart) ID() string {
+func (bp BodyPart) ID() rawschema.BodyPartId {
 	return bodyPartIDs[bp]
 }
 
 // BodyPartByID は raw の bodyParts の id から部位を返す。該当が無ければ ok=false
-func BodyPartByID(id string) (BodyPart, bool) {
+func BodyPartByID(id rawschema.BodyPartId) (BodyPart, bool) {
 	for bp := range BodyPartCount {
 		if bodyPartIDs[bp] == id {
 			return bp, true

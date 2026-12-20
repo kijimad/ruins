@@ -6,6 +6,7 @@ import (
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -19,7 +20,7 @@ func TestProfessions(t *testing.T) {
 
 	assert.Len(t, professions, 7, "職業は7種類")
 
-	expectedIDs := []string{"evacuee", "hunter", "mechanic", "medic", "sniper", "soldier", "debug"}
+	expectedIDs := []rawschema.ProfessionId{"evacuee", "hunter", "mechanic", "medic", "sniper", "soldier", "debug"}
 	for i, expectedID := range expectedIDs {
 		assert.Equal(t, expectedID, professions[i].Id, "職業ID[%d]", i)
 	}
@@ -37,7 +38,7 @@ func TestProfessionItems(t *testing.T) {
 	professions := raw.PtrSlice(world.Resources.RawMaster.Professions)
 
 	tests := []struct {
-		professionID string
+		professionID rawschema.ProfessionId
 		itemCount    int
 	}{
 		{professionID: "evacuee", itemCount: 4},
@@ -50,7 +51,7 @@ func TestProfessionItems(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		t.Run(tt.professionID, func(t *testing.T) {
+		t.Run(string(tt.professionID), func(t *testing.T) {
 			t.Parallel()
 			var found bool
 			for _, p := range professions {
@@ -72,7 +73,7 @@ func TestProfessionEquips(t *testing.T) {
 	professions := raw.PtrSlice(world.Resources.RawMaster.Professions)
 
 	tests := []struct {
-		professionID string
+		professionID rawschema.ProfessionId
 		equipCount   int
 	}{
 		{professionID: "evacuee", equipCount: 6},
@@ -85,7 +86,7 @@ func TestProfessionEquips(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		t.Run(tt.professionID, func(t *testing.T) {
+		t.Run(string(tt.professionID), func(t *testing.T) {
 			t.Parallel()
 			var found bool
 			for _, p := range professions {
@@ -134,7 +135,7 @@ func TestCharacterJobState_FetchProps(t *testing.T) {
 
 			ids := make([]string, len(props.Items))
 			for i, item := range props.Items {
-				ids[i] = item.Profession.Id
+				ids[i] = string(item.Profession.Id)
 			}
 			assert.Equal(t, tt.want, ids)
 		})

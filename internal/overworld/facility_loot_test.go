@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -118,7 +119,7 @@ func TestPopulateStorageLoot_施設の荒らされ率で空の棚を開けない
 			for i := range n {
 				ent, err := lifecycle.SpawnProp(world, "goods_shelf", consts.Tile(i), 0)
 				require.NoError(t, err)
-				require.NoError(t, populateStorageLoot(world, ent, "goods_shelf", "store_goods", tt.fac, rng))
+				require.NoError(t, populateStorageLoot(world, ent, "goods_shelf", "store_goods", rawschema.FacilityId(tt.fac), rng))
 				if len(query.GetStorageItems(world, ent)) == 0 {
 					empty++
 				}
@@ -142,7 +143,7 @@ func TestSpawnInteriorBeing(t *testing.T) {
 		require.NoError(t, err)
 		members := map[string]bool{}
 		for _, e := range table.Entries {
-			members[e.Id] = true
+			members[string(e.Id)] = true
 		}
 		pos := plane.Coord[consts.Tile]{X: 3, Y: 4}
 		require.NoError(t, spawnFacilityBeing(world, "store", raw.MinDanger, pos, rand.New(rand.NewPCG(1, 0x5))))
@@ -152,7 +153,7 @@ func TestSpawnInteriorBeing(t *testing.T) {
 		for q.Next() {
 			_, ge := q.Get()
 			assert.Equal(t, pos, ge.Coord)
-			got = append(got, query.GetEntityID(q.Entity(), world))
+			got = append(got, query.SourceIDOf(world, q.Entity()))
 		}
 		require.Len(t, got, 1)
 		assert.True(t, members[got[0]], "店の敵の表から引く")

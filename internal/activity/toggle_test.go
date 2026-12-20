@@ -7,6 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -126,7 +127,7 @@ func TestToggleBehavior_火種の要る炉は火種を使って点ける(t *test
 			world.Components.EnergyStore.Get(hearth).Amount = 10
 			var starter ecs.Entity
 			if tt.starter != "" {
-				starter, err = lifecycle.SpawnBackpackItem(world, tt.starter, tt.count)
+				starter, err = lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.starter), tt.count)
 				require.NoError(t, err)
 			}
 

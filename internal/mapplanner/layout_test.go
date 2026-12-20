@@ -20,7 +20,7 @@ func TestLayoutPlannerTypes_行の順にプランナータイプを返す(t *tes
 
 	require.Len(t, pts, len(layouts))
 	for i, l := range layouts {
-		assert.Equal(t, l.Id, pts[i].Name, l.Id)
+		assert.Equal(t, string(l.Id), pts[i].Name, l.Id)
 	}
 }
 
@@ -30,14 +30,14 @@ func TestNewStart_全ての最初の段の行から段を作れる(t *testing.T)
 	t.Parallel()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	var ids []string
-	ids = appendIDs(ids, raws.RectRoomStarts, func(r *rawschema.RectRoomStart) string { return r.Id })
-	ids = appendIDs(ids, raws.NoiseStarts, func(r *rawschema.NoiseStart) string { return r.Id })
-	ids = appendIDs(ids, raws.BuildingStarts, func(r *rawschema.BuildingStart) string { return r.Id })
-	ids = appendIDs(ids, raws.ClearingStarts, func(r *rawschema.ClearingStart) string { return r.Id })
-	ids = appendIDs(ids, raws.SimpleStarts, func(r *rawschema.SimpleStart) string { return r.Id })
+	ids = appendIDs(ids, raws.RectRoomStarts, func(r *rawschema.RectRoomStart) rawschema.StartId { return r.Id })
+	ids = appendIDs(ids, raws.NoiseStarts, func(r *rawschema.NoiseStart) rawschema.StartId { return r.Id })
+	ids = appendIDs(ids, raws.BuildingStarts, func(r *rawschema.BuildingStart) rawschema.StartId { return r.Id })
+	ids = appendIDs(ids, raws.ClearingStarts, func(r *rawschema.ClearingStart) rawschema.StartId { return r.Id })
+	ids = appendIDs(ids, raws.SimpleStarts, func(r *rawschema.SimpleStart) rawschema.StartId { return r.Id })
 	require.NotEmpty(t, ids)
 	for _, id := range ids {
-		_, err := newStart(raws, id, testLayoutTiles)
+		_, err := newStart(raws, rawschema.StartId(id), testLayoutTiles)
 		require.NoError(t, err, id)
 	}
 }
@@ -47,21 +47,21 @@ func TestNewStep_全ての中の段の行から段を作れる(t *testing.T) {
 	t.Parallel()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	var ids []string
-	ids = appendIDs(ids, raws.CorridorSteps, func(r *rawschema.CorridorStep) string { return r.Id })
-	ids = appendIDs(ids, raws.DoorSteps, func(r *rawschema.DoorStep) string { return r.Id })
-	ids = appendIDs(ids, raws.BigRoomSteps, func(r *rawschema.BigRoomStep) string { return r.Id })
-	ids = appendIDs(ids, raws.AutomataSteps, func(r *rawschema.AutomataStep) string { return r.Id })
-	ids = appendIDs(ids, raws.WidenSteps, func(r *rawschema.WidenStep) string { return r.Id })
-	ids = appendIDs(ids, raws.ScatterWallSteps, func(r *rawschema.ScatterWallStep) string { return r.Id })
-	ids = appendIDs(ids, raws.RuinedWallSteps, func(r *rawschema.RuinedWallStep) string { return r.Id })
-	ids = appendIDs(ids, raws.RuinedPathSteps, func(r *rawschema.RuinedPathStep) string { return r.Id })
-	ids = appendIDs(ids, raws.TreeSteps, func(r *rawschema.TreeStep) string { return r.Id })
-	ids = appendIDs(ids, raws.TrailSteps, func(r *rawschema.TrailStep) string { return r.Id })
-	ids = appendIDs(ids, raws.GladeSteps, func(r *rawschema.GladeStep) string { return r.Id })
-	ids = appendIDs(ids, raws.SimpleSteps, func(r *rawschema.SimpleStep) string { return r.Id })
+	ids = appendIDs(ids, raws.CorridorSteps, func(r *rawschema.CorridorStep) rawschema.StepId { return r.Id })
+	ids = appendIDs(ids, raws.DoorSteps, func(r *rawschema.DoorStep) rawschema.StepId { return r.Id })
+	ids = appendIDs(ids, raws.BigRoomSteps, func(r *rawschema.BigRoomStep) rawschema.StepId { return r.Id })
+	ids = appendIDs(ids, raws.AutomataSteps, func(r *rawschema.AutomataStep) rawschema.StepId { return r.Id })
+	ids = appendIDs(ids, raws.WidenSteps, func(r *rawschema.WidenStep) rawschema.StepId { return r.Id })
+	ids = appendIDs(ids, raws.ScatterWallSteps, func(r *rawschema.ScatterWallStep) rawschema.StepId { return r.Id })
+	ids = appendIDs(ids, raws.RuinedWallSteps, func(r *rawschema.RuinedWallStep) rawschema.StepId { return r.Id })
+	ids = appendIDs(ids, raws.RuinedPathSteps, func(r *rawschema.RuinedPathStep) rawschema.StepId { return r.Id })
+	ids = appendIDs(ids, raws.TreeSteps, func(r *rawschema.TreeStep) rawschema.StepId { return r.Id })
+	ids = appendIDs(ids, raws.TrailSteps, func(r *rawschema.TrailStep) rawschema.StepId { return r.Id })
+	ids = appendIDs(ids, raws.GladeSteps, func(r *rawschema.GladeStep) rawschema.StepId { return r.Id })
+	ids = appendIDs(ids, raws.SimpleSteps, func(r *rawschema.SimpleStep) rawschema.StepId { return r.Id })
 	require.NotEmpty(t, ids)
 	for _, id := range ids {
-		_, err := newStep(raws, id, testLayoutTiles)
+		_, err := newStep(raws, rawschema.StepId(id), testLayoutTiles)
 		require.NoError(t, err, id)
 	}
 }
@@ -80,10 +80,10 @@ func TestNewSimpleStep_全ての種類から段を作れる(t *testing.T) {
 	}
 }
 
-func appendIDs[T any](ids []string, rows *[]T, id func(*T) string) []string {
+func appendIDs[T any, K ~string](ids []string, rows *[]T, id func(*T) K) []string {
 	rs := raw.PtrSlice(rows)
 	for i := range rs {
-		ids = append(ids, id(&rs[i]))
+		ids = append(ids, string(id(&rs[i])))
 	}
 	return ids
 }

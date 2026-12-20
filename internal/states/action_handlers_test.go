@@ -339,7 +339,7 @@ func TestGetInteractionActions_Prop(t *testing.T) {
 		world.Components.Interactable.Add(hybrid, &gc.Interactable{
 			Interactions: []gc.InteractionKind{gc.InteractionItem, gc.InteractionTalk},
 		})
-		world.Components.RawID.Add(hybrid, &gc.RawID{ID: "mystery_box"})
+		world.Components.PropSource.Add(hybrid, &gc.PropSource{ID: "mystery_box"})
 		world.Components.Name.Add(hybrid, &gc.Name{Name: "ふしぎな箱"})
 
 		actions := GetInteractionActions(world)

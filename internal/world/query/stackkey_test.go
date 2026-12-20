@@ -22,19 +22,19 @@ func TestStackKeyOf_鮮度と品種でキーが決まる(t *testing.T) {
 
 	// 非腐敗品。段階は空文字
 	apple := world.ECS.NewEntity()
-	world.Components.RawID.Add(apple, &gc.RawID{ID: "apple"})
+	world.Components.ItemSource.Add(apple, &gc.ItemSource{ID: "apple"})
 	key, ok := StackKeyOf(world, apple)
 	require.True(t, ok)
-	assert.Equal(t, "apple", key.RawID)
+	assert.Equal(t, rawschema.ItemId("apple"), key.Item)
 	assert.Equal(t, rawschema.FreshnessStageId(""), key.FreshnessStage, "非腐敗品の段階は空文字")
 
 	// 腐敗品。生成直後は fresh 段階
 	meat := world.ECS.NewEntity()
-	world.Components.RawID.Add(meat, &gc.RawID{ID: "meat"})
+	world.Components.ItemSource.Add(meat, &gc.ItemSource{ID: "meat"})
 	world.Components.Perishable.Add(meat, &gc.Perishable{StageLength: consts.Turn(100), Rate: 1, RotUpdatedTurn: GetGameTime(world).TotalTurns})
 	mkey, mok := StackKeyOf(world, meat)
 	require.True(t, mok)
-	assert.Equal(t, "meat", mkey.RawID)
+	assert.Equal(t, rawschema.ItemId("meat"), mkey.Item)
 	assert.Equal(t, rawschema.Fresh, mkey.FreshnessStage, "腐敗品は現在の鮮度段階を持つ")
 }
 
@@ -45,12 +45,12 @@ func TestSameStack_同一判定(t *testing.T) {
 	// 共有すると並行生成でデータ競合になる。各サブテストが自分の world を持つ
 	newNonPerish := func(world w.World, id string) ecs.Entity {
 		e := world.ECS.NewEntity()
-		world.Components.RawID.Add(e, &gc.RawID{ID: id})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: rawschema.ItemId(id)})
 		return e
 	}
 	newPerish := func(world w.World, id string, rot consts.Turn) ecs.Entity {
 		e := world.ECS.NewEntity()
-		world.Components.RawID.Add(e, &gc.RawID{ID: id})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: rawschema.ItemId(id)})
 		world.Components.Perishable.Add(e, &gc.Perishable{StageLength: consts.Turn(100), RotAccrued: rot, Rate: 1, RotUpdatedTurn: GetGameTime(world).TotalTurns})
 		return e
 	}
@@ -89,7 +89,7 @@ func TestSameStack_装備の個体差(t *testing.T) {
 
 	newSword := func(world w.World, damage int) ecs.Entity {
 		e := world.ECS.NewEntity()
-		world.Components.RawID.Add(e, &gc.RawID{ID: "wooden_sword"})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "wooden_sword"})
 		world.Components.Melee.Add(e, &gc.Melee{Accuracy: 80, Damage: damage})
 		return e
 	}
@@ -109,7 +109,7 @@ func TestSameStack_装備の個体差(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		mk := func(defense int) ecs.Entity {
 			e := world.ECS.NewEntity()
-			world.Components.RawID.Add(e, &gc.RawID{ID: "leather_armor"})
+			world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "leather_armor"})
 			world.Components.Wearable.Add(e, &gc.Wearable{Defense: defense})
 			return e
 		}
@@ -124,14 +124,14 @@ func TestStackMembers_装備品や未配置は単独スタックになる(t *tes
 
 	// 装備スロットのアイテムは束ねず単独を返す。個数は常に1になる
 	equipped := world.ECS.NewEntity()
-	world.Components.RawID.Add(equipped, &gc.RawID{ID: "sword"})
+	world.Components.ItemSource.Add(equipped, &gc.ItemSource{ID: "sword"})
 	world.Components.LocationEquipped.Add(equipped, &gc.LocationEquipped{Owner: world.ECS.NewEntity(), EquipmentSlot: gc.SlotHand1})
 	assert.Equal(t, []ecs.Entity{equipped}, StackMembers(world, equipped))
 	assert.Equal(t, 1, GetEntityCount(world, equipped))
 
 	// 位置未設定のアイテムも単独スタック
 	bare := world.ECS.NewEntity()
-	world.Components.RawID.Add(bare, &gc.RawID{ID: "gem"})
+	world.Components.ItemSource.Add(bare, &gc.ItemSource{ID: "gem"})
 	assert.Equal(t, []ecs.Entity{bare}, StackMembers(world, bare))
 	assert.Equal(t, 1, GetEntityCount(world, bare))
 }
@@ -142,7 +142,7 @@ func TestStackMembers_床は同じタイルの同種だけ束ねる(t *testing.T
 
 	onField := func(id string, x, y consts.Tile) ecs.Entity {
 		e := world.ECS.NewEntity()
-		world.Components.RawID.Add(e, &gc.RawID{ID: id})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: rawschema.ItemId(id)})
 		world.Components.LocationOnField.Add(e, &gc.LocationOnField{})
 		world.Components.GridElement.Add(e, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}})
 		return e
@@ -174,7 +174,7 @@ func TestStackMembers_所有者で分かれる(t *testing.T) {
 		ownerB := world.ECS.NewEntity()
 		mk := func(owner ecs.Entity) ecs.Entity {
 			e := world.ECS.NewEntity()
-			world.Components.RawID.Add(e, &gc.RawID{ID: "iron"})
+			world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "iron"})
 			world.Components.LocationInBackpack.Add(e, &gc.LocationInBackpack{Owner: owner})
 			return e
 		}
@@ -194,7 +194,7 @@ func TestStackMembers_所有者で分かれる(t *testing.T) {
 		storageB := world.ECS.NewEntity()
 		mk := func(storage ecs.Entity) ecs.Entity {
 			e := world.ECS.NewEntity()
-			world.Components.RawID.Add(e, &gc.RawID{ID: "iron"})
+			world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "iron"})
 			world.Components.LocationInStorage.Add(e, &gc.LocationInStorage{Owner: storage})
 			return e
 		}
@@ -208,7 +208,7 @@ func TestStackMembers_所有者で分かれる(t *testing.T) {
 	})
 }
 
-// TestSameStack_同定キーの無い実体は束ねない は、RawID を持たない実体がスタックに
+// TestSameStack_同定キーの無い実体は束ねない は、アイテムの行から生まれていない実体がスタックに
 // なりえないことを固定する。raw 定義を経ない実行時生成の実体が混ざった任意の実体列を
 // GroupStacks へ渡しても安全である根拠
 func TestSameStack_同定キーの無い実体は束ねない(t *testing.T) {
@@ -239,7 +239,7 @@ func TestBackpackStacks_収集と整列と束ねを1口で行う(t *testing.T) {
 	other := world.ECS.NewEntity()
 	mk := func(o ecs.Entity, id string, name string) {
 		e := world.ECS.NewEntity()
-		world.Components.RawID.Add(e, &gc.RawID{ID: id})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: rawschema.ItemId(id)})
 		world.Components.Name.Add(e, &gc.Name{Name: i18n.Msgid(name)})
 		world.Components.LocationInBackpack.Add(e, &gc.LocationInBackpack{Owner: o})
 	}
@@ -266,7 +266,7 @@ func TestStackUnits_束から初出順で個数を切り出す(t *testing.T) {
 	members := make([]ecs.Entity, 3)
 	for i := range members {
 		members[i] = world.ECS.NewEntity()
-		world.Components.RawID.Add(members[i], &gc.RawID{ID: "zebra"})
+		world.Components.ItemSource.Add(members[i], &gc.ItemSource{ID: "zebra"})
 		world.Components.LocationInBackpack.Add(members[i], &gc.LocationInBackpack{Owner: owner})
 	}
 
@@ -284,7 +284,7 @@ func TestStorageStacks_収集と整列と束ねを1口で行う(t *testing.T) {
 	otherStorage := world.ECS.NewEntity()
 	mk := func(s ecs.Entity, id string, name string) {
 		e := world.ECS.NewEntity()
-		world.Components.RawID.Add(e, &gc.RawID{ID: id})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: rawschema.ItemId(id)})
 		world.Components.Name.Add(e, &gc.Name{Name: i18n.Msgid(name)})
 		world.Components.LocationInStorage.Add(e, &gc.LocationInStorage{Owner: s})
 	}
@@ -308,7 +308,7 @@ func TestGroupStacks_同一性キーで束ね初出順を保つ(t *testing.T) {
 
 	mk := func(id string) ecs.Entity {
 		e := world.ECS.NewEntity()
-		world.Components.RawID.Add(e, &gc.RawID{ID: id})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: rawschema.ItemId(id)})
 		return e
 	}
 	bolt1, nut, bolt2, bolt3 := mk("bolt"), mk("nut"), mk("bolt"), mk("bolt")
@@ -327,15 +327,15 @@ func TestGroupStacks_同一性キーで束ね初出順を保つ(t *testing.T) {
 	assert.Equal(t, 1, StackCountOf(world, nut, entities))
 }
 
-func TestStackCountOf_RawIDが無ければ常に1(t *testing.T) {
+func TestStackCountOf_ItemSourceが無ければ常に1(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	noRawID := world.ECS.NewEntity()
+	noSource := world.ECS.NewEntity()
 	other := world.ECS.NewEntity()
-	world.Components.RawID.Add(other, &gc.RawID{ID: "bolt"})
+	world.Components.ItemSource.Add(other, &gc.ItemSource{ID: "bolt"})
 
-	assert.Equal(t, 1, StackCountOf(world, noRawID, []ecs.Entity{noRawID, other}))
+	assert.Equal(t, 1, StackCountOf(world, noSource, []ecs.Entity{noSource, other}))
 }
 
 func TestEquipFingerprint_Fireの性能差で束ねない(t *testing.T) {
@@ -344,7 +344,7 @@ func TestEquipFingerprint_Fireの性能差で束ねない(t *testing.T) {
 
 	newGun := func(damage int) ecs.Entity {
 		e := world.ECS.NewEntity()
-		world.Components.RawID.Add(e, &gc.RawID{ID: "flamethrower"})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "flamethrower"})
 		world.Components.Fire.Add(e, &gc.Fire{Accuracy: 80, Damage: damage})
 		return e
 	}
@@ -358,7 +358,7 @@ func TestStackMembers_床のGridElementが無ければ単独スタック(t *test
 	world := testutil.InitTestWorld(t)
 
 	e := world.ECS.NewEntity()
-	world.Components.RawID.Add(e, &gc.RawID{ID: "gem"})
+	world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "gem"})
 	world.Components.LocationOnField.Add(e, &gc.LocationOnField{})
 
 	assert.Equal(t, []ecs.Entity{e}, StackMembers(world, e), "GridElementが無ければ単独で返す")
@@ -369,7 +369,7 @@ func TestSameStack_残量(t *testing.T) {
 
 	newTorch := func(world w.World, current int) ecs.Entity {
 		e := world.ECS.NewEntity()
-		world.Components.RawID.Add(e, &gc.RawID{ID: "torch"})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "torch"})
 		world.Components.EnergyStore.Add(e, &gc.EnergyStore{Kind: rawschema.EnergyKindHeat, Amount: gc.EnergyAmount(current)})
 		return e
 	}
@@ -396,7 +396,7 @@ func TestSameStack_スイッチ(t *testing.T) {
 
 	newLamp := func(world w.World, on bool) ecs.Entity {
 		e := world.ECS.NewEntity()
-		world.Components.RawID.Add(e, &gc.RawID{ID: "hand_lantern"})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "hand_lantern"})
 		world.Components.Switch.Add(e, &gc.Switch{On: on})
 		return e
 	}

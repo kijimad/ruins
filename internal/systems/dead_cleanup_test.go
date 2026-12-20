@@ -12,6 +12,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -140,7 +141,7 @@ func TestDeadCleanupSystem_WithDropTable(t *testing.T) {
 	enemy := world.ECS.NewEntity()
 	world.Components.Name.Add(enemy, &gc.Name{Name: "灰の偶像"})
 	world.Components.Dead.Add(enemy, &gc.Dead{})
-	world.Components.DropTable.Add(enemy, &gc.DropTable{Name: "ash_idol"})
+	world.Components.MemberSource.Add(enemy, &gc.MemberSource{ID: "ash_idol"})
 	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 
 	// DeadCleanupSystem実行前のアイテムエンティティ数をカウント
@@ -181,7 +182,7 @@ func TestDeadCleanupSystem_WithDropTableDrops(t *testing.T) {
 	enemy := world.ECS.NewEntity()
 	world.Components.Name.Add(enemy, &gc.Name{Name: "火の玉"})
 	world.Components.Dead.Add(enemy, &gc.Dead{})
-	world.Components.DropTable.Add(enemy, &gc.DropTable{Name: "fireball"})
+	world.Components.MemberSource.Add(enemy, &gc.MemberSource{ID: "fireball"})
 	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
 
 	// 実行前のアイテム数
@@ -236,6 +237,27 @@ func TestDeadCleanupSystem_WithoutDropTable(t *testing.T) {
 	}
 
 	assert.Equal(t, itemCountBefore, itemCountAfter, "ドロップテーブルなしではドロップしない")
+}
+
+func TestDeadCleanupSystem_ドロップ表を持たないmemberはドロップせずに消える(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster = rawschema.Raws{Members: &[]rawschema.Member{{Id: "plain"}}}
+	enemy := world.ECS.NewEntity()
+	world.Components.MemberSource.Add(enemy, &gc.MemberSource{ID: "plain"})
+	world.Components.Dead.Add(enemy, &gc.Dead{})
+	world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
+
+	require.NoError(t, (&DeadCleanupSystem{}).Update(world))
+
+	assert.False(t, world.ECS.Alive(enemy))
+	fieldItems := 0
+	q := ecs.NewFilter1[gc.LocationOnField](world.ECS).Query()
+	for q.Next() {
+		fieldItems++
+	}
+	assert.Equal(t, 0, fieldItems, "フィールドに物は出ない")
 }
 
 func TestDeadCleanupSystem_CancelsActivity(t *testing.T) {
@@ -314,7 +336,7 @@ func remainsByCoord(world w.World) map[plane.Coord[consts.Tile]]i18n.Msgid {
 
 // setMemberRemains は world の raw の敵の行 id の跡を remainsID にする。nil なら跡を外す。ほかの world と
 // 共有する行の表は書き換えず、写しを差し替える
-func setMemberRemains(world w.World, id string, remainsID *string) {
+func setMemberRemains(world w.World, id rawschema.MemberId, remainsID *rawschema.RemainsId) {
 	members := slices.Clone(raw.PtrSlice(world.Resources.RawMaster.Members))
 	for i := range members {
 		if members[i].Id == id {
@@ -364,7 +386,7 @@ func TestDeadCleanupSystem_跡のあるマスには重ねて置かない(t *test
 	world.Components.Dead.Add(turtle, &gc.Dead{})
 	// 同じ tick に同じマスで2つ壊れる
 	for _, id := range []string{"chair", "refrigerator"} {
-		e, err := lifecycle.SpawnProp(world, id, 4, 4)
+		e, err := lifecycle.SpawnProp(world, rawschema.PropId(id), 4, 4)
 		require.NoError(t, err)
 		world.Components.Dead.Add(e, &gc.Dead{})
 	}
@@ -401,7 +423,7 @@ func TestDeadCleanupSystem_置物の行が無い置物はエラーを返す(t *t
 	world := testutil.InitTestWorld(t)
 	chair, err := lifecycle.SpawnProp(world, "chair", 3, 3)
 	require.NoError(t, err)
-	world.Components.RawID.Get(chair).ID = "no_such_prop"
+	world.Components.PropSource.Get(chair).ID = "no_such_prop"
 	world.Components.Dead.Add(chair, &gc.Dead{})
 
 	var keyErr raw.KeyNotFoundError

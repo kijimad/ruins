@@ -75,13 +75,13 @@ func TestDriver_JumpToDistrict_キューブが2台あっても重ならず設備
 	for _, cube := range cubes {
 		ids := map[string]bool{}
 		for _, f := range query.BodyFacilities(world, cube) {
-			ids[query.GetEntityID(f, world)] = true
+			ids[query.SourceIDOf(world, f)] = true
 		}
 		assert.True(t, ids["deployable_cube_controls"], "操縦盤は車体と一緒に動く")
 	}
 	firstIDs := map[string]bool{}
 	for _, f := range query.BodyFacilities(world, first) {
-		firstIDs[query.GetEntityID(f, world)] = true
+		firstIDs[query.SourceIDOf(world, f)] = true
 	}
 	assert.Equal(t, map[string]bool{"deployable_cube_controls": true, "deployable_storage": true, "cube_frame": true}, firstIDs, "枠と容器も一緒に動く")
 }
@@ -111,8 +111,8 @@ func TestNearestDistrictNorth_リージョンが出さない浅い区域を飛�
 			Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}},
 		}},
 		Regions: &[]rawschema.Region{
-			{Id: "south", MinDanger: 1, MaxDanger: new(3), Weight: 1, Districts: []rawschema.EntityID{"farm"}},
-			{Id: "north", MinDanger: 4, Weight: 1, Districts: []rawschema.EntityID{"town"}},
+			{Id: "south", MinDanger: 1, MaxDanger: new(3), Weight: 1, Districts: []rawschema.DistrictId{"farm"}},
+			{Id: "north", MinDanger: 4, Weight: 1, Districts: []rawschema.DistrictId{"town"}},
 		},
 	}
 	for seed := range uint64(10) {

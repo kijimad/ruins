@@ -116,7 +116,7 @@ func TestPoolPlayerTTK(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			ttk, ok := poolPlayerTTK(tt.raws, player, weapon, tt.table, tt.danger, consts.PercentBase)
+			ttk, ok := poolPlayerTTK(tt.raws, player, weapon, rawschema.EnemyTableId(tt.table), tt.danger, consts.PercentBase)
 			assert.Equal(t, tt.wantOk, ok)
 			if tt.wantOk {
 				assert.Positive(t, ttk)

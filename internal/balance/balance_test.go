@@ -119,12 +119,12 @@ func TestLoadWeaponFromMember(t *testing.T) {
 			BodyAttacks: &[]rawschema.BodyAttack{{Id: raw.BareHands, Name: "Bare hands", Melee: hands}, {Id: "bite", Name: "Bite", Melee: bite}},
 			Items:       &[]rawschema.Item{{Id: "cleaver", Name: "Cleaver", Melee: &cleaver}},
 			CommandTables: &[]rawschema.CommandTable{
-				{Id: "biter", Name: "Biter", Entries: []rawschema.CommandTableEntry{{Item: new("cleaver"), Weight: 1}, {BodyAttack: new("bite"), Weight: 2}}},
-				{Id: "butcher", Name: "Butcher", Entries: []rawschema.CommandTableEntry{{BodyAttack: new("bite"), Weight: 1}, {Item: new("cleaver"), Weight: 2}}},
+				{Id: "biter", Name: "Biter", Entries: []rawschema.CommandTableEntry{{Item: new(rawschema.ItemId("cleaver")), Weight: 1}, {BodyAttack: new(rawschema.BodyAttackId("bite")), Weight: 2}}},
+				{Id: "butcher", Name: "Butcher", Entries: []rawschema.CommandTableEntry{{BodyAttack: new(rawschema.BodyAttackId("bite")), Weight: 1}, {Item: new(rawschema.ItemId("cleaver")), Weight: 2}}},
 			},
 			Members: &[]rawschema.Member{
-				{Id: "dog", Name: "Dog", CommandTableId: new("biter")},
-				{Id: "cook", Name: "Cook", CommandTableId: new("butcher")},
+				{Id: "dog", Name: "Dog", CommandTableId: new(rawschema.CommandTableId("biter"))},
+				{Id: "cook", Name: "Cook", CommandTableId: new(rawschema.CommandTableId("butcher"))},
 				{Id: "ash", Name: "Ash"},
 			},
 		}
@@ -137,7 +137,7 @@ func TestLoadWeaponFromMember(t *testing.T) {
 			{member: "ash", want: WeaponStats{Damage: 3, Accuracy: 100}},
 		}
 		for _, tt := range tests {
-			ws, err := LoadWeaponFromMember(raws, tt.member)
+			ws, err := LoadWeaponFromMember(raws, rawschema.MemberId(tt.member))
 			require.NoError(t, err)
 			assert.Equal(t, tt.want, ws, tt.member)
 		}
@@ -152,7 +152,7 @@ func TestLoadWeaponFromMember(t *testing.T) {
 	t.Run("存在しないコマンドテーブルを指すメンバーはエラー", func(t *testing.T) {
 		t.Parallel()
 		raws := rawschema.Raws{
-			Members: &[]rawschema.Member{{Id: "ghost", Name: "Ghost", CommandTableId: new("missing")}},
+			Members: &[]rawschema.Member{{Id: "ghost", Name: "Ghost", CommandTableId: new(rawschema.CommandTableId("missing"))}},
 		}
 		_, err := LoadWeaponFromMember(raws, "ghost")
 		var notFound raw.KeyNotFoundError
@@ -164,7 +164,7 @@ func TestLoadWeaponFromMember(t *testing.T) {
 		t.Parallel()
 		raws := rawschema.Raws{
 			CommandTables: &[]rawschema.CommandTable{{Id: "empty", Name: "Empty", Entries: []rawschema.CommandTableEntry{}}},
-			Members:       &[]rawschema.Member{{Id: "ghost", Name: "Ghost", CommandTableId: new("empty")}},
+			Members:       &[]rawschema.Member{{Id: "ghost", Name: "Ghost", CommandTableId: new(rawschema.CommandTableId("empty"))}},
 		}
 		_, err := LoadWeaponFromMember(raws, "ghost")
 		require.Error(t, err)
@@ -178,11 +178,11 @@ func TestLoadWeaponFromMember(t *testing.T) {
 			BodyAttacks: &[]rawschema.BodyAttack{{Id: raw.BareHands, Name: "Bare hands", Melee: hands}},
 			CommandTables: &[]rawschema.CommandTable{
 				{Id: "thief", Name: "Thief", Entries: []rawschema.CommandTableEntry{
-					{BodyAttack: new(raw.BareHands), Weight: 1},
-					{Item: new("missing_item"), Weight: 10},
+					{BodyAttack: new(rawschema.BodyAttackId(raw.BareHands)), Weight: 1},
+					{Item: new(rawschema.ItemId("missing_item")), Weight: 10},
 				}},
 			},
-			Members: &[]rawschema.Member{{Id: "ghost", Name: "Ghost", CommandTableId: new("thief")}},
+			Members: &[]rawschema.Member{{Id: "ghost", Name: "Ghost", CommandTableId: new(rawschema.CommandTableId("thief"))}},
 		}
 		_, err := LoadWeaponFromMember(raws, "ghost")
 		var notFound raw.KeyNotFoundError

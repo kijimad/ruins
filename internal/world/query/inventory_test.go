@@ -20,7 +20,7 @@ func TestFindStackInInventory_名前が一致するバックパック内アイ�
 	item := world.ECS.NewEntity()
 	world.Components.LocationInBackpack.Add(item, &gc.LocationInBackpack{Owner: owner})
 	world.Components.Name.Add(item, &gc.Name{Name: "回復薬"})
-	world.Components.RawID.Add(item, &gc.RawID{ID: "回復薬"})
+	world.Components.ItemSource.Add(item, &gc.ItemSource{ID: "回復薬"})
 
 	got, found := query.FindStackInInventory(world, owner, "回復薬")
 	assert.True(t, found)
@@ -35,7 +35,7 @@ func TestFindStackInInventory_ほかの者のバックパックは対象外(t *t
 	other := world.ECS.NewEntity()
 	item := world.ECS.NewEntity()
 	world.Components.LocationInBackpack.Add(item, &gc.LocationInBackpack{Owner: other})
-	world.Components.RawID.Add(item, &gc.RawID{ID: "回復薬"})
+	world.Components.ItemSource.Add(item, &gc.ItemSource{ID: "回復薬"})
 
 	_, found := query.FindStackInInventory(world, owner, "回復薬")
 	assert.False(t, found)
@@ -86,7 +86,7 @@ func TestFindStackInInventory_ほかの者のバックパックの物は返さ�
 	owner, other := world.ECS.NewEntity(), world.ECS.NewEntity()
 	item := world.ECS.NewEntity()
 	world.Components.LocationInBackpack.Add(item, &gc.LocationInBackpack{Owner: other})
-	world.Components.RawID.Add(item, &gc.RawID{ID: "回復薬"})
+	world.Components.ItemSource.Add(item, &gc.ItemSource{ID: "回復薬"})
 
 	_, found := query.FindStackInInventory(world, owner, "回復薬")
 	assert.False(t, found)
@@ -100,7 +100,7 @@ func TestFindStackInInventory_病気を起こしうる鮮度の段階の物は�
 	salmon := func(stages int) ecs.Entity {
 		e := world.ECS.NewEntity()
 		world.Components.LocationInBackpack.Add(e, &gc.LocationInBackpack{Owner: owner})
-		world.Components.RawID.Add(e, &gc.RawID{ID: "salmon"})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "salmon"})
 		world.Components.Perishable.Add(e, &gc.Perishable{StageLength: 10, RotAccrued: consts.Turn(stages * 10)})
 		return e
 	}
@@ -122,7 +122,7 @@ func TestFindAmmoInInventory_口径タグが一致するバックパック内弾
 	ammo := world.ECS.NewEntity()
 	world.Components.LocationInBackpack.Add(ammo, &gc.LocationInBackpack{Owner: owner})
 	world.Components.Ammo.Add(ammo, &gc.Ammo{AmmoTag: "9mm"})
-	world.Components.RawID.Add(ammo, &gc.RawID{ID: "9mm_fmj"})
+	world.Components.ItemSource.Add(ammo, &gc.ItemSource{ID: "9mm_fmj"})
 
 	got, found := query.FindAmmoInInventory(world, owner, "9mm", "")
 	assert.True(t, found)
@@ -137,7 +137,7 @@ func TestFindAmmoInInventory_口径タグが一致しなければ見つからな
 	ammo := world.ECS.NewEntity()
 	world.Components.LocationInBackpack.Add(ammo, &gc.LocationInBackpack{Owner: owner})
 	world.Components.Ammo.Add(ammo, &gc.Ammo{AmmoTag: "9mm"})
-	world.Components.RawID.Add(ammo, &gc.RawID{ID: "9mm_fmj"})
+	world.Components.ItemSource.Add(ammo, &gc.ItemSource{ID: "9mm_fmj"})
 
 	_, found := query.FindAmmoInInventory(world, owner, "rifle", "")
 	assert.False(t, found)
@@ -164,7 +164,7 @@ func TestFindAmmoInInventory_優先する種類があればそれを返す(t *te
 		ammo := world.ECS.NewEntity()
 		world.Components.LocationInBackpack.Add(ammo, &gc.LocationInBackpack{Owner: owner})
 		world.Components.Ammo.Add(ammo, &gc.Ammo{AmmoTag: "9mm"})
-		world.Components.RawID.Add(ammo, &gc.RawID{ID: id})
+		world.Components.ItemSource.Add(ammo, &gc.ItemSource{ID: rawschema.ItemId(id)})
 		ammos = append(ammos, ammo)
 	}
 
@@ -186,7 +186,7 @@ func TestFindAmmoInInventory_ほかの持ち主の弾薬は返さない(t *testi
 	ammo := world.ECS.NewEntity()
 	world.Components.LocationInBackpack.Add(ammo, &gc.LocationInBackpack{Owner: other})
 	world.Components.Ammo.Add(ammo, &gc.Ammo{AmmoTag: "9mm"})
-	world.Components.RawID.Add(ammo, &gc.RawID{ID: "9mm_fmj"})
+	world.Components.ItemSource.Add(ammo, &gc.ItemSource{ID: "9mm_fmj"})
 
 	_, found := query.FindAmmoInInventory(world, owner, "9mm", "")
 	assert.False(t, found)
@@ -203,7 +203,7 @@ func TestFindAmmoInInventory_同じ数ならraw_idの辞書順で先の弾種を
 		ammo := world.ECS.NewEntity()
 		world.Components.LocationInBackpack.Add(ammo, &gc.LocationInBackpack{Owner: owner})
 		world.Components.Ammo.Add(ammo, &gc.Ammo{AmmoTag: "9mm"})
-		world.Components.RawID.Add(ammo, &gc.RawID{ID: id})
+		world.Components.ItemSource.Add(ammo, &gc.ItemSource{ID: rawschema.ItemId(id)})
 		ammos = append(ammos, ammo)
 	}
 
@@ -223,7 +223,7 @@ func TestFindAmmoInInventory_優先する種類が無ければ一番多い弾種
 		ammo := world.ECS.NewEntity()
 		world.Components.LocationInBackpack.Add(ammo, &gc.LocationInBackpack{Owner: owner})
 		world.Components.Ammo.Add(ammo, &gc.Ammo{AmmoTag: "9mm"})
-		world.Components.RawID.Add(ammo, &gc.RawID{ID: id})
+		world.Components.ItemSource.Add(ammo, &gc.ItemSource{ID: rawschema.ItemId(id)})
 		ammos = append(ammos, ammo)
 	}
 
@@ -240,7 +240,7 @@ func TestFindStackInInventory_使いかけの物は選ばず新品を返す(t *t
 	stick := func(current int) {
 		e := world.ECS.NewEntity()
 		world.Components.LocationInBackpack.Add(e, &gc.LocationInBackpack{Owner: owner})
-		world.Components.RawID.Add(e, &gc.RawID{ID: "wooden_stick"})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "wooden_stick"})
 		world.Components.Charge.Add(e, &gc.Charge{Max: 80, Current: current})
 	}
 	stick(40)

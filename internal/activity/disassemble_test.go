@@ -5,6 +5,7 @@ import (
 
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/kijimaD/ruins/internal/rawschema"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -19,7 +20,7 @@ import (
 
 func itemCount(t *testing.T, world w.World, owner ecs.Entity, id string) int {
 	t.Helper()
-	e, ok := query.FindStackInInventory(world, owner, id)
+	e, ok := query.FindStackInInventory(world, owner, rawschema.ItemId(id))
 	if !ok {
 		return 0
 	}

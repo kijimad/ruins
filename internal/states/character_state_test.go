@@ -265,7 +265,7 @@ func TestRemedyItemNameFor(t *testing.T) {
 	t.Parallel()
 
 	remedy := func(name string, potency rawschema.Potency, treats ...rawschema.ConditionTypeName) rawschema.Item {
-		return rawschema.Item{Id: name, Name: name, Remedy: &rawschema.Remedy{Treats: treats, Potency: potency}}
+		return rawschema.Item{Id: rawschema.ItemId(name), Name: name, Remedy: &rawschema.Remedy{Treats: treats, Potency: potency}}
 	}
 	tests := []struct {
 		name     string

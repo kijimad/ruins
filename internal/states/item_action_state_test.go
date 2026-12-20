@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/rawschema"
 
 	"github.com/kijimaD/ruins/internal/activity"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -137,7 +138,7 @@ func TestAcceptEatUse_食べると使うの対象は効果の組で決まる(t *
 			world := testutil.InitTestWorld(t)
 			_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 			require.NoError(t, err)
-			entity, err := lifecycle.SpawnBackpackItem(world, tt.item, 1)
+			entity, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.item), 1)
 			require.NoError(t, err)
 			assert.Equal(t, tt.eat, activity.CanEat(world, entity), "食べる対象の判定")
 			assert.Equal(t, tt.use, activity.CanUse(world, entity), "使う対象の判定")

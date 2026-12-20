@@ -12,6 +12,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/maptemplate"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/sebdah/goldie/v2"
@@ -28,7 +29,7 @@ func TestGolden_Facility(t *testing.T) {
 	loader, err := maptemplate.FacilityTemplates()
 	require.NoError(t, err)
 	for _, fac := range loader.Facilities() {
-		t.Run(fac, func(t *testing.T) {
+		t.Run(string(fac), func(t *testing.T) {
 			t.Parallel()
 			names := loader.FacilityChunkNames(fac)
 			cells := make([][][]maptemplate.MapCell, 0, len(names))
@@ -37,7 +38,7 @@ func TestGolden_Facility(t *testing.T) {
 				require.NoError(t, err)
 				cells = append(cells, c)
 			}
-			assertFacilityGolden(t, fac, names, cells)
+			assertFacilityGolden(t, string(fac), names, cells)
 		})
 	}
 }
@@ -53,7 +54,7 @@ func TestGolden_FacilityVariants(t *testing.T) {
 		if loader.HasRooms(fac) {
 			continue
 		}
-		t.Run(fac, func(t *testing.T) {
+		t.Run(string(fac), func(t *testing.T) {
 			t.Parallel()
 			const n = 6
 			names := make([]string, 0, n)
@@ -67,7 +68,7 @@ func TestGolden_FacilityVariants(t *testing.T) {
 				names = append(names, chunk.Name)
 				cells = append(cells, c)
 			}
-			assertFacilityGolden(t, fac, names, cells)
+			assertFacilityGolden(t, string(fac), names, cells)
 		})
 	}
 }
@@ -89,7 +90,7 @@ func assertFacilityGolden(t *testing.T, fac string, names []string, cells [][][]
 	}
 	for i, c := range cells {
 		g := chunkGeom{offsetX: lot * consts.Tile(i%cols), offsetY: lot * consts.Tile(i/cols), chunkW: lot, chunkH: lot, tiles: tiles}
-		_, _, err := spawnFacility(world, g, c, 0, 0, fac, 1, uint64(i+1))
+		_, _, err := spawnFacility(world, g, c, 0, 0, rawschema.FacilityId(fac), 1, uint64(i+1))
 		require.NoError(t, err)
 	}
 	// 実際の生成と同じく、置いた後にオートタイルの添字を周りから計算し直す

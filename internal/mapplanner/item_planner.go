@@ -8,6 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 )
 
@@ -24,14 +25,14 @@ const (
 // ItemSpec はアイテム配置仕様を表す
 type ItemSpec struct {
 	plane.Coord[consts.Tile]
-	Name  string // アイテム名
-	Count int    // 個数
+	ID    rawschema.ItemId // アイテムの行の id
+	Count int              // 個数
 }
 
 // itemGroupRef はアイテムテーブルの1エントリ。危険度フィルタ後に残った参照先グループの id とテーブル重み。
 // グループ中身の抽選は raw.SelectFromItemGroup が draw 時に行う。
 type itemGroupRef struct {
-	GroupID string
+	GroupID rawschema.ItemGroupId
 	Weight  float64
 }
 
@@ -51,7 +52,7 @@ func NewItemPlanner(world w.World, plannerType PlannerType) *ItemPlanner {
 
 // PlanMeta はアイテム配置情報をMetaPlanに追加する
 func (i *ItemPlanner) PlanMeta(planData *MetaPlan) error {
-	sources, err := resolveItemSources(planData.RawMaster, i.plannerType.ItemTableName, int(i.plannerType.Danger))
+	sources, err := resolveItemSources(planData.RawMaster, i.plannerType.ItemTableID, int(i.plannerType.Danger))
 	if err != nil {
 		return err
 	}
@@ -64,7 +65,7 @@ func (i *ItemPlanner) PlanMeta(planData *MetaPlan) error {
 	}
 
 	if i.plannerType.ItemCount.Spread < 1 {
-		return fmt.Errorf("%w: item table %s", ErrFloorCountUnset, i.plannerType.ItemTableName)
+		return fmt.Errorf("%w: item table %s", ErrFloorCountUnset, i.plannerType.ItemTableID)
 	}
 	total := i.plannerType.ItemCount.Roll(planData.RNG)
 	if i.plannerType.Danger > itemIncreaseDanger {
@@ -109,7 +110,7 @@ func (i *ItemPlanner) PlanMeta(planData *MetaPlan) error {
 		first := items[0]
 		planData.Items = append(planData.Items, ItemSpec{
 			Coord: plane.Coord[consts.Tile]{X: anchorX, Y: anchorY},
-			Name:  first.Name,
+			ID:    first.ID,
 			Count: first.Count,
 		})
 		placed += first.Count
@@ -130,7 +131,7 @@ func (i *ItemPlanner) PlanMeta(planData *MetaPlan) error {
 			}
 			planData.Items = append(planData.Items, ItemSpec{
 				Coord: plane.Coord[consts.Tile]{X: nx, Y: ny},
-				Name:  items[idx].Name,
+				ID:    items[idx].ID,
 				Count: items[idx].Count,
 			})
 			placed += items[idx].Count

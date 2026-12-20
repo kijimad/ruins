@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/maptemplate"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -127,7 +128,7 @@ func TestTemplatePlanner_PlanMeta(t *testing.T) {
 		// テーブルの確認（1, 1の位置）
 		foundTable := false
 		for _, prop := range metaPlan.Props {
-			if prop.X == 1 && prop.Y == 1 && prop.Name == "table" {
+			if prop.X == 1 && prop.Y == 1 && prop.ID == "table" {
 				foundTable = true
 			}
 		}
@@ -136,7 +137,7 @@ func TestTemplatePlanner_PlanMeta(t *testing.T) {
 		// 機械の確認（3, 1の位置）
 		foundMachine := false
 		for _, prop := range metaPlan.Props {
-			if prop.X == 3 && prop.Y == 1 && prop.Name == "machine" {
+			if prop.X == 3 && prop.Y == 1 && prop.ID == "machine" {
 				foundMachine = true
 			}
 		}
@@ -240,13 +241,13 @@ func TestTemplatePlanner_PlanInitial_下地を残す地形は計画の下地で�
 		chain, err := NewTemplatePlannerChain(template, resolved, 12345)
 		require.NoError(t, err)
 		chain.PlanData.RawMaster = CreateTestRawMaster()
-		chain.PlanData.Ground = ground
+		chain.PlanData.Ground = rawschema.TileId(ground)
 		return &chain.PlanData, NewTemplatePlanner(template, resolved).PlanInitial(&chain.PlanData)
 	}
 
 	mp, err := plan("dirt")
 	require.NoError(t, err)
-	assert.Equal(t, []string{"wall", "dirt", "wall"}, []string{mp.Tiles[0].Id, mp.Tiles[1].Id, mp.Tiles[2].Id})
+	assert.Equal(t, []string{"wall", "dirt", "wall"}, []string{string(mp.Tiles[0].Id), string(mp.Tiles[1].Id), string(mp.Tiles[2].Id)})
 
 	_, err = plan("")
 	require.ErrorIs(t, err, ErrGroundNotSet)

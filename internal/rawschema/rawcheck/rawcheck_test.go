@@ -103,7 +103,7 @@ func TestValidate_下地を使う間取りを持つダンジョンは下地を�
 	require.ErrorAs(t, rawcheck.Validate(raws), &ce)
 	assert.Equal(t, []string{"dungeons.0.ground"}, ce.Paths())
 
-	(*raws.Dungeons)[0].Ground = new(rawschema.EntityID("floor"))
+	(*raws.Dungeons)[0].Ground = new(rawschema.TileId("floor"))
 	require.NoError(t, rawcheck.Validate(raws), "下地を持てば通る")
 }
 
@@ -321,7 +321,7 @@ func TestValidate_層と下地の地形の制約の違反を位置で返す(t *t
 		want   string
 	}{
 		{name: "全てのチャンクに施設を建てる層に散布を書く", mutate: func(r *rawschema.Raws) {
-			(*r.Districts)[0].Layers[0].Scatter = new(rawschema.EntityID("meadow"))
+			(*r.Districts)[0].Layers[0].Scatter = new(rawschema.ScatterZoneId("meadow"))
 		}, want: "districts.0.layers.0.scatterAbsent"},
 		{name: "揺れの格子の間隔が0", mutate: func(r *rawschema.Raws) {
 			w := validWater()

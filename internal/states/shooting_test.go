@@ -8,6 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
@@ -40,7 +41,7 @@ func TestShootMode_unavailable(t *testing.T) {
 			require.NoError(t, err)
 			require.NoError(t, lifecycle.UnequipAll(world, player))
 			if tt.hold != "" {
-				item, err := lifecycle.SpawnBackpackItem(world, tt.hold, 1)
+				item, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.hold), 1)
 				require.NoError(t, err)
 				lifecycle.MoveToEquip(world, item, player, gc.SlotHand1)
 				if world.Components.Fire.Has(item) {
@@ -100,7 +101,7 @@ func TestShootMode_drawSource(t *testing.T) {
 			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 			require.NoError(t, err)
 			require.NoError(t, lifecycle.UnequipAll(world, player))
-			weapon, err := lifecycle.SpawnBackpackItem(world, tt.hold, 1)
+			weapon, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(tt.hold), 1)
 			require.NoError(t, err)
 			lifecycle.MoveToEquip(world, weapon, player, gc.SlotHand1)
 			query.GetHandSelection(world).Slot = gc.SlotHand1

@@ -14,14 +14,14 @@ var errInvalidPackDice = errors.New("invalid pack dice")
 
 // DrawnItem は item group から抽選した1件。名前と個数を持つ。
 type DrawnItem struct {
-	Name  string
+	ID    rawschema.ItemId
 	Count int
 }
 
 // SelectFromItemGroup は id が指すアイテムグループかアイテムコレクションから1回ぶんの loot を抽選する。グループは
 // 重み比で1エントリを選び、コレクションは各エントリを独立に確率判定する。個数は entry の pack ダイスで振る。
 // 危険度を扱わず直接引くので、地上の床 loot と家具の収納 loot が同じ抽選を共有できる。
-func SelectFromItemGroup(raws rawschema.Raws, id string, rng *rand.Rand) ([]DrawnItem, error) {
+func SelectFromItemGroup(raws rawschema.Raws, id rawschema.ItemGroupId, rng *rand.Rand) ([]DrawnItem, error) {
 	if g, err := GetItemGroup(raws, id); err == nil {
 		return drawGroup(g.Entries, rng)
 	}
@@ -74,9 +74,9 @@ func rollPack(pack rawschema.Dice, rng *rand.Rand) (int, error) {
 
 // expandDraw は抽選結果を DrawnItem に落とす。個数は spawn 側が1個1エンティティに展開するので、
 // ここでは個数を1エントリにまとめて返す。
-func expandDraw(name string, count int) []DrawnItem {
+func expandDraw(id rawschema.ItemId, count int) []DrawnItem {
 	if count <= 0 {
 		return nil
 	}
-	return []DrawnItem{{Name: name, Count: count}}
+	return []DrawnItem{{ID: id, Count: count}}
 }

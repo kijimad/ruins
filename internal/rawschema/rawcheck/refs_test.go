@@ -15,12 +15,12 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 		return rawschema.SpriteRender{SpriteSheetName: "field", SpriteKey: key, Depth: rawschema.SpriteDepthFloor}
 	}
 	tile := func(id string, spawn *rawschema.TileSpawn) rawschema.Tile {
-		return rawschema.Tile{Id: id, Name: id, Description: id, SpriteRender: render(id), Spawn: spawn}
+		return rawschema.Tile{Id: rawschema.TileId(id), Name: id, Description: id, SpriteRender: render(id), Spawn: spawn}
 	}
 	raws := rawschema.Raws{
 		ToolCategories: &[]rawschema.ToolCategory{{Id: "mining", Name: "Mining"}},
 		AmmoKinds:      &[]rawschema.AmmoKind{{Id: "9mm"}},
-		CrashSites:     &[]rawschema.CrashSite{{Id: "house", Weight: 1, Road: new(rawschema.EntityID("lane"))}},
+		CrashSites:     &[]rawschema.CrashSite{{Id: "house", Weight: 1, Road: new(rawschema.RoadId("lane"))}},
 		Zones:          &[]rawschema.Zone{{Id: "residential"}, {Id: "downtown"}},
 		FoliageEffects: &[]rawschema.Foliage{{Id: "grass", TempModifier: -1}},
 		Materials:      &[]rawschema.Material{{Id: "metal", Name: "Metal", Disassembly: &rawschema.MaterialDisassembly{Item: "iron", PerWeight: "1 kg"}}},
@@ -35,21 +35,21 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 		}},
 		Cubes: &[]rawschema.Cube{{
 			Id: "cube", Name: "Cube", Description: "Cube", Controls: "iron", Frame: "iron",
-			StartingFacilities: []rawschema.CubeStartingFacility{{Id: "iron", Contents: []rawschema.EntityID{"iron"}}},
+			StartingFacilities: []rawschema.CubeStartingFacility{{Id: "iron", Contents: []rawschema.ItemId{"iron"}}},
 		}},
 		Members: &[]rawschema.Member{{
 			Id: "slime", Name: "Slime", SpriteSheetName: "field", SpriteKey: "slime",
-			CommandTableId: new("fists"),
-			DropTableId:    new("remains"),
-			RemainsId:      new("splinters"),
+			CommandTableId: new(rawschema.CommandTableId("fists")),
+			DropTableId:    new(rawschema.DropTableId("remains")),
+			RemainsId:      new(rawschema.RemainsId("splinters")),
 			Dialog:         &rawschema.Dialog{MessageKey: "greeting"},
 			StartingEquips: &[]rawschema.ProfessionEquip{{Name: "iron", Slot: rawschema.EquipSlotHAND1}},
 			StartingItems:  &[]rawschema.ProfessionItem{{Name: "iron", Count: 1}},
 			Stock:          &[]rawschema.ProfessionItem{{Name: "iron", Count: 1}},
-			StartingCube:   new(rawschema.EntityID("cube")),
+			StartingCube:   new(rawschema.CubeId("cube")),
 		}},
 		BodyAttacks:     &[]rawschema.BodyAttack{{Id: "punch", Name: "Punch", Melee: rawschema.Melee{Accuracy: 100, Damage: 1, AttackCount: 1, AttackCategory: rawschema.AttackCategoryFist, Element: rawschema.ElementNONE, TargetGroup: rawschema.TargetGroupENEMY, TargetNum: rawschema.SINGLE}}},
-		CommandTables:   &[]rawschema.CommandTable{{Id: "fists", Name: "Fists", Entries: []rawschema.CommandTableEntry{{BodyAttack: new("punch"), Weight: 1}, {Item: new("iron"), Weight: 1}}}},
+		CommandTables:   &[]rawschema.CommandTable{{Id: "fists", Name: "Fists", Entries: []rawschema.CommandTableEntry{{BodyAttack: new(rawschema.BodyAttackId("punch")), Weight: 1}, {Item: new(rawschema.ItemId("iron")), Weight: 1}}}},
 		DropTables:      &[]rawschema.DropTable{{Id: "remains", Name: "Remains", Entries: []rawschema.DropTableEntry{{Id: "iron", Weight: 1}}}},
 		ItemGroups:      &[]rawschema.ItemGroup{{Id: "junk", Name: "Junk", Entries: []rawschema.ItemGroupEntry{{Id: "iron", Weight: 1, Pack: "1d1"}}}},
 		ItemCollections: &[]rawschema.ItemCollection{{Id: "scraps", Name: "Scraps", Entries: []rawschema.ItemCollectionEntry{{Id: "iron", Chance: 50, Pack: "1d1"}}}},
@@ -60,12 +60,12 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			Zones: []rawschema.FacilityZone{{Zone: "residential", Weight: 1}},
 		}},
 		Districts: &[]rawschema.District{{
-			Id: "town", Name: "Town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: []rawschema.DistrictLayer{{Zones: []rawschema.ZoneId{"residential"}}, {Zones: []rawschema.ZoneId{"downtown"}}}, Landmark: new(rawschema.EntityID("house")),
-			Street: new(rawschema.EntityID("floor")), Verge: new(rawschema.EntityID("floor")), StreetEnemies: "1d2", Road: new(rawschema.EntityID("lane")),
+			Id: "town", Name: "Town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: []rawschema.DistrictLayer{{Zones: []rawschema.ZoneId{"residential"}}, {Zones: []rawschema.ZoneId{"downtown"}}}, Landmark: new(rawschema.FacilityId("house")),
+			Street: new(rawschema.TileId("floor")), Verge: new(rawschema.TileId("floor")), StreetEnemies: "1d2", Road: new(rawschema.RoadId("lane")),
 			Sizes: []rawschema.DistrictSize{{W: 2, H: 2, Weight: 1}},
 		}},
 		Regions: &[]rawschema.Region{{
-			Id: "plain", MinDanger: 1, Weight: 1, Districts: []rawschema.EntityID{"town"},
+			Id: "plain", MinDanger: 1, Weight: 1, Districts: []rawschema.DistrictId{"town"},
 			Landmarks: []rawschema.RegionLandmark{{Landmark: "house", Weight: 1}}, Wild: "meadow", Roadside: "meadow",
 		}},
 		Remains: &[]rawschema.Remains{{Id: "splinters", Name: "Splinters", SpriteSheetName: "field", SpriteKeys: []rawschema.SpriteKey{"debris"}}},
@@ -88,7 +88,7 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 		Props: &[]rawschema.Prop{{
 			Id: "bed", Name: "Bed", Description: "Bed", SpriteRender: render("bed"),
 			Hp:           new(rawschema.HitPoints(1)),
-			RemainsId:    new("splinters"),
+			RemainsId:    new(rawschema.RemainsId("splinters")),
 			EnemySpawner: &rawschema.EnemySpawnerRaw{EnemyTable: "wild", Facility: "house"},
 			Disassembly: &rawschema.Disassembly{
 				Yields: []rawschema.DisassemblyYield{{Id: "iron", Count: "1d1"}},
@@ -117,12 +117,12 @@ func makeRefRaws(mutate func(*rawschema.Raws)) rawschema.Raws {
 			EnemyCount: rawschema.RandInt{Base: 1, Spread: 1}, ItemCount: rawschema.RandInt{Base: 1, Spread: 1},
 			NextPortal: "bed", PrevPortal: "bed",
 		}},
-		Settlements: &[]rawschema.Settlement{{Id: "dwelling", Weight: 1, Facility: "house", Road: new(rawschema.EntityID("lane"))}},
+		Settlements: &[]rawschema.Settlement{{Id: "dwelling", Weight: 1, Facility: "house", Road: new(rawschema.RoadId("lane"))}},
 		Dialogues:   &[]rawschema.Dialogue{{Id: "greeting", Pages: []rawschema.DialoguePage{"Hi."}}},
-		Tiles:       &[]rawschema.Tile{tile("floor", &rawschema.TileSpawn{Tile: new("wall")}), tile("wall", nil)},
+		Tiles:       &[]rawschema.Tile{tile("floor", &rawschema.TileSpawn{Tile: new(rawschema.TileId("wall"))}), tile("wall", nil)},
 		Layouts: &[]rawschema.Layout{{
 			Id: "cave", Tiles: rawschema.LayoutTiles{Floor: "floor", Wall: "wall", Void: "wall"},
-			Start: "noise", Steps: []rawschema.EntityID{"widen", "trail"},
+			Start: "noise", Steps: []rawschema.StepId{"widen", "trail"},
 		}},
 		NoiseStarts:    &[]rawschema.NoiseStart{{Id: "noise", WallChance: 0.3}},
 		TemplateStarts: &[]rawschema.TemplateStart{{Id: "town", Template: "town"}},
@@ -158,10 +158,12 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"アイテムグループのアイテム", func(r *rawschema.Raws) { (*r.ItemGroups)[0].Entries[0].Id = "none" }, "itemGroups.0.entries.0.id_ref"},
 		{"アイテムコレクションのアイテム", func(r *rawschema.Raws) { (*r.ItemCollections)[0].Entries[0].Id = "none" }, "itemCollections.0.entries.0.id_ref"},
 		{"敵テーブルの敵", func(r *rawschema.Raws) { (*r.EnemyTables)[0].Entries[0].Id = "none" }, "enemyTables.0.entries.0.id_ref"},
-		{"コマンドテーブルの体の攻撃", func(r *rawschema.Raws) { (*r.CommandTables)[0].Entries[0].BodyAttack = new("none") }, "commandTables.0.entries.0.bodyAttack_ref"},
-		{"コマンドテーブルの武器", func(r *rawschema.Raws) { (*r.CommandTables)[0].Entries[1].Item = new("none") }, "commandTables.0.entries.1.item_ref"},
+		{"コマンドテーブルの体の攻撃", func(r *rawschema.Raws) {
+			(*r.CommandTables)[0].Entries[0].BodyAttack = new(rawschema.BodyAttackId("none"))
+		}, "commandTables.0.entries.0.bodyAttack_ref"},
+		{"コマンドテーブルの武器", func(r *rawschema.Raws) { (*r.CommandTables)[0].Entries[1].Item = new(rawschema.ItemId("none")) }, "commandTables.0.entries.1.item_ref"},
 		{"コマンドテーブルの近接攻撃を持たない武器", func(r *rawschema.Raws) { (*r.Items)[0].Melee = nil }, "commandTables.0.entries.1.item_ref"},
-		{"コマンドテーブルの体の攻撃と武器の両方", func(r *rawschema.Raws) { (*r.CommandTables)[0].Entries[0].Item = new("iron") }, "commandTables.0.entries.0.itemAbsent"},
+		{"コマンドテーブルの体の攻撃と武器の両方", func(r *rawschema.Raws) { (*r.CommandTables)[0].Entries[0].Item = new(rawschema.ItemId("iron")) }, "commandTables.0.entries.0.itemAbsent"},
 		{"コマンドテーブルの体の攻撃も武器も無い", func(r *rawschema.Raws) { (*r.CommandTables)[0].Entries[0].BodyAttack = nil }, "commandTables.0.entries.0.item"},
 		{"ドロップテーブルの素材", func(r *rawschema.Raws) { (*r.DropTables)[0].Entries[0].Id = "none" }, "dropTables.0.entries.0.id_ref"},
 		{"道具の分類", func(r *rawschema.Raws) {
@@ -178,12 +180,14 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 			(*r.Regions)[0].Forest = &rawschema.TerrainForest{Threshold: 0.5, Scatter: "none"}
 		}, "regions.0.forest.scatter_ref"},
 		{"層の散布", func(r *rawschema.Raws) {
-			(*r.Districts)[0].Layers[0].Scatter = new(rawschema.EntityID("none"))
+			(*r.Districts)[0].Layers[0].Scatter = new(rawschema.ScatterZoneId("none"))
 			(*r.Districts)[0].Layers[0].Lots = new(1)
 		}, "districts.0.layers.0.scatter_ref"},
-		{"アイテムの材質", func(r *rawschema.Raws) { (*r.Items)[0].Material = new("none") }, "itemMaterials_ref.iron"},
-		{"タイルの植生", func(r *rawschema.Raws) { (*r.Tiles)[1].Foliage = new("none") }, "tiles.1.foliage_ref"},
-		{"分解の道具の分類", func(r *rawschema.Raws) { (*r.Props)[0].Disassembly.ToolCategory = new("none") }, "props.0.disassembly.toolCategory_ref"},
+		{"アイテムの材質", func(r *rawschema.Raws) { (*r.Items)[0].Material = new(rawschema.MaterialId("none")) }, "itemMaterials_ref.iron"},
+		{"タイルの植生", func(r *rawschema.Raws) { (*r.Tiles)[1].Foliage = new(rawschema.FoliageId("none")) }, "tiles.1.foliage_ref"},
+		{"分解の道具の分類", func(r *rawschema.Raws) {
+			(*r.Props)[0].Disassembly.ToolCategory = new(rawschema.ToolCategoryId("none"))
+		}, "props.0.disassembly.toolCategory_ref"},
 		{"弾の口径", func(r *rawschema.Raws) {
 			(*r.Items)[0].Ammo = &rawschema.Ammo{AmmoTag: "none", DamageBonus: 1, AccuracyBonus: 1}
 		}, "items.0.ammo.ammoTag_ref"},
@@ -195,7 +199,7 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"リージョンの区域", func(r *rawschema.Raws) { (*r.Regions)[0].Districts[0] = "none" }, "regions.0.districts_ref.0"},
 		{"リージョンの野の散布", func(r *rawschema.Raws) { (*r.Regions)[0].Wild = "none" }, "regions.0.wild_ref"},
 		{"リージョンの道沿いの散布", func(r *rawschema.Raws) { (*r.Regions)[0].Roadside = "none" }, "regions.0.roadside_ref"},
-		{"区域の塀の家具", func(r *rawschema.Raws) { (*r.Districts)[0].Fence = new(rawschema.EntityID("none")) }, "districts.0.fence_ref"},
+		{"区域の塀の家具", func(r *rawschema.Raws) { (*r.Districts)[0].Fence = new(rawschema.PropId("none")) }, "districts.0.fence_ref"},
 		{"道のタイル", func(r *rawschema.Raws) { (*r.Roads)[0].Tile = "none" }, "roads.0.tile_ref"},
 		{"道の歩道のタイル", func(r *rawschema.Raws) { (*r.Roads)[0].Sidewalk.Tile = "none" }, "roads.0.sidewalk.tile_ref"},
 		{"道の両側の歩道が車道を残さない", func(r *rawschema.Raws) { (*r.Roads)[0].Sidewalk.Width = 2 }, "roads.0.sidewalk_fits"},
@@ -204,25 +208,25 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 			(*r.Roads)[0].CenterLine = &rawschema.StreetCenterLine{North: "floor", East: "floor", South: "floor", West: "floor"}
 		}, "roads.0.centerLine_onRoadway"},
 		{"幹線の道", func(r *rawschema.Raws) { r.RoadNetwork.Trunk = "none" }, "roadNetwork.trunk_ref"},
-		{"区域へ向かう道", func(r *rawschema.Raws) { (*r.Districts)[0].Road = new(rawschema.EntityID("none")) }, "districts.0.road_ref"},
-		{"集落へ向かう道", func(r *rawschema.Raws) { (*r.Settlements)[0].Road = new(rawschema.EntityID("none")) }, "settlements.0.road_ref"},
+		{"区域へ向かう道", func(r *rawschema.Raws) { (*r.Districts)[0].Road = new(rawschema.RoadId("none")) }, "districts.0.road_ref"},
+		{"集落へ向かう道", func(r *rawschema.Raws) { (*r.Settlements)[0].Road = new(rawschema.RoadId("none")) }, "settlements.0.road_ref"},
 		{"スポナーの敵テーブル", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.EnemyTable = "none" }, "props.0.enemySpawner.enemyTable_ref"},
 		{"スポナーの巣の施設", func(r *rawschema.Raws) { (*r.Props)[0].EnemySpawner.Facility = "none" }, "props.0.enemySpawner.facility_ref"},
 		{"キューブの操縦盤", func(r *rawschema.Raws) { (*r.Cubes)[0].Controls = "none" }, "cubes.0.controls_ref"},
 		{"キューブの枠", func(r *rawschema.Raws) { (*r.Cubes)[0].Frame = "none" }, "cubes.0.frame_ref"},
 		{"キューブの最初の設備", func(r *rawschema.Raws) { (*r.Cubes)[0].StartingFacilities[0].Id = "none" }, "cubes.0.startingFacilities.0.id_ref"},
 		{"キューブの最初の設備の中身", func(r *rawschema.Raws) { (*r.Cubes)[0].StartingFacilities[0].Contents[0] = "none" }, "cubes.0.startingFacilities.0.contents_ref.0"},
-		{"最初のキューブ", func(r *rawschema.Raws) { (*r.Members)[0].StartingCube = new(rawschema.EntityID("none")) }, "members.0.startingCube_ref"},
+		{"最初のキューブ", func(r *rawschema.Raws) { (*r.Members)[0].StartingCube = new(rawschema.CubeId("none")) }, "members.0.startingCube_ref"},
 		{"扉を置く段の扉", func(r *rawschema.Raws) { (*r.DoorSteps)[0].PropId = "none" }, "doorSteps.0.propId_ref"},
 		{"ダンジョンの次の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].NextPortal = "none" }, "dungeons.0.nextPortal_ref"},
 		{"ダンジョンの上の階へのポータル", func(r *rawschema.Raws) { (*r.Dungeons)[0].PrevPortal = "none" }, "dungeons.0.prevPortal_ref"},
-		{"墜落現場へ向かう道", func(r *rawschema.Raws) { (*r.CrashSites)[0].Road = new(rawschema.EntityID("none")) }, "crashSites.0.road_ref"},
+		{"墜落現場へ向かう道", func(r *rawschema.Raws) { (*r.CrashSites)[0].Road = new(rawschema.RoadId("none")) }, "crashSites.0.road_ref"},
 		{"計画区間の行数が集落のリージョンの行数で割り切れない", func(r *rawschema.Raws) { r.RoadNetwork.SpanRows = 4 }, "roadSpanRows_divisible.settlement"},
 		{"散布ゾーンの下地のタイル", func(r *rawschema.Raws) { (*r.ScatterZones)[0].Ground = "none" }, "scatterZones.0.ground_ref"},
 		{"散布ゾーンの戦利品グループ", func(r *rawschema.Raws) { (*r.ScatterZones)[0].LootGroup = "none" }, "scatterZones.0.lootGroup_ref"},
-		{"区域の主の施設", func(r *rawschema.Raws) { (*r.Districts)[0].Landmark = new(rawschema.EntityID("none")) }, "districts.0.landmark_ref"},
-		{"区域の街路のタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Street = new(rawschema.EntityID("none")) }, "districts.0.street_ref"},
-		{"区域の植え込みのタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Verge = new(rawschema.EntityID("none")) }, "districts.0.verge_ref"},
+		{"区域の主の施設", func(r *rawschema.Raws) { (*r.Districts)[0].Landmark = new(rawschema.FacilityId("none")) }, "districts.0.landmark_ref"},
+		{"区域の街路のタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Street = new(rawschema.TileId("none")) }, "districts.0.street_ref"},
+		{"区域の植え込みのタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Verge = new(rawschema.TileId("none")) }, "districts.0.verge_ref"},
 		{"区域の歩道のタイル", func(r *rawschema.Raws) { (*r.Districts)[0].Sidewalk = &rawschema.Sidewalk{Tile: "none", Width: 1} }, "districts.0.sidewalk.tile_ref"},
 		{"区域の中央線のタイル", func(r *rawschema.Raws) {
 			(*r.Districts)[0].CenterLine = &rawschema.StreetCenterLine{North: "none", East: "floor", South: "floor", West: "floor"}
@@ -231,16 +235,16 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"散布の衛星の prop", func(r *rawschema.Raws) { (*(*r.ScatterZones)[0].Entries[1].Satellites)[0].Name = "none" }, "scatterZones.0.entries.1.satellites_ref.0"},
 		{"草", func(r *rawschema.Raws) { (*r.ScatterZones)[0].Grass[0].Ref = "none" }, "scatterZones.0.grass_ref.0"},
 		{"土の飾り", func(r *rawschema.Raws) { (*r.ScatterZones)[0].Soil[0].Ref = "none" }, "scatterZones.0.soil_ref.0"},
-		{"member のコマンドテーブル", func(r *rawschema.Raws) { (*r.Members)[0].CommandTableId = new("none") }, "members.0.commandTableId_ref"},
-		{"member のドロップテーブル", func(r *rawschema.Raws) { (*r.Members)[0].DropTableId = new("none") }, "members.0.dropTableId_ref"},
+		{"member のコマンドテーブル", func(r *rawschema.Raws) { (*r.Members)[0].CommandTableId = new(rawschema.CommandTableId("none")) }, "members.0.commandTableId_ref"},
+		{"member のドロップテーブル", func(r *rawschema.Raws) { (*r.Members)[0].DropTableId = new(rawschema.DropTableId("none")) }, "members.0.dropTableId_ref"},
 		{"member の会話", func(r *rawschema.Raws) { (*r.Members)[0].Dialog.MessageKey = "none" }, "members.0.dialog.messageKey_ref"},
 		{"member の初期装備", func(r *rawschema.Raws) { (*(*r.Members)[0].StartingEquips)[0].Name = "none" }, "members.0.startingEquips_ref.0"},
 		{"member の初期アイテム", func(r *rawschema.Raws) { (*(*r.Members)[0].StartingItems)[0].Name = "none" }, "members.0.startingItems_ref.0"},
 		{"member の在庫", func(r *rawschema.Raws) { (*(*r.Members)[0].Stock)[0].Name = "none" }, "members.0.stock_ref.0"},
 		{"分解の産出", func(r *rawschema.Raws) { (*r.Props)[0].Disassembly.Yields[0].Id = "none" }, "props.0.disassembly.yields.0.id_ref"},
 		{"分解のボーナス", func(r *rawschema.Raws) { (*(*r.Props)[0].Disassembly.Bonus)[0].Id = "none" }, "props.0.disassembly.bonus.0.id_ref"},
-		{"member の跡", func(r *rawschema.Raws) { (*r.Members)[0].RemainsId = new("none") }, "members.0.remainsId_ref"},
-		{"置物の跡", func(r *rawschema.Raws) { (*r.Props)[0].RemainsId = new("none") }, "props.0.remainsId_ref"},
+		{"member の跡", func(r *rawschema.Raws) { (*r.Members)[0].RemainsId = new(rawschema.RemainsId("none")) }, "members.0.remainsId_ref"},
+		{"置物の跡", func(r *rawschema.Raws) { (*r.Props)[0].RemainsId = new(rawschema.RemainsId("none")) }, "props.0.remainsId_ref"},
 		{"不調の部位", func(r *rawschema.Raws) { (*(*r.Conditions)[0].Parts)[0] = "tail" }, "conditions.0.parts_ref.0"},
 		{"治療の対象", func(r *rawschema.Raws) { (*r.Items)[0].Remedy.Treats[0] = "bruise" }, "items.0.remedy.treats_ref.0"},
 		{"材質の分解の戻し先", func(r *rawschema.Raws) { (*r.Materials)[0].Disassembly.Item = "none" }, "materials.0.disassembly.item_ref"},
@@ -260,7 +264,7 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"スキルのカテゴリ", func(r *rawschema.Raws) { (*r.Skills)[0].Category = "magic" }, "skills.0.category_ref"},
 		{"本のスキル", func(r *rawschema.Raws) { (*r.Items)[0].Book.Skill.TargetSkill = "spear" }, "items.0.book.skill.targetSkill_ref"},
 		{"攻撃の種類のスキル", func(r *rawschema.Raws) { (*r.AttackTypes)[0].Skill = "spear" }, "attackTypes.0.skill_ref"},
-		{"道具の分類のスキル", func(r *rawschema.Raws) { (*r.ToolCategories)[0].Skill = new("spear") }, "toolCategories.0.skill_ref"},
+		{"道具の分類のスキル", func(r *rawschema.Raws) { (*r.ToolCategories)[0].Skill = new(rawschema.SkillId("spear")) }, "toolCategories.0.skill_ref"},
 		{"職業のスキル", func(r *rawschema.Raws) { (*(*r.Professions)[0].Skills)[0].Id = "spear" }, "professions.0.skills.0.id_ref"},
 		{"ダンジョンの敵テーブル", func(r *rawschema.Raws) { (*r.Dungeons)[0].EnemyTable = "none" }, "dungeons.0.enemyTable_ref"},
 		{"ダンジョンのアイテムテーブル", func(r *rawschema.Raws) { (*r.Dungeons)[0].ItemTable = "none" }, "dungeons.0.itemTable_ref"},
@@ -270,7 +274,7 @@ func TestValidate_参照先が無いと参照の位置で返す(t *testing.T) {
 		{"間取りの中の段", func(r *rawschema.Raws) { (*r.Layouts)[0].Steps[1] = "none" }, "layouts.0.steps_ref.1"},
 		{"小道の段のタイル", func(r *rawschema.Raws) { (*r.TrailSteps)[0].Tile = "none" }, "trailSteps.0.tile_ref"},
 		{"集落の施設", func(r *rawschema.Raws) { (*r.Settlements)[0].Facility = "none" }, "settlements.0.facility_ref"},
-		{"タイルの生成の仕様", func(r *rawschema.Raws) { (*r.Tiles)[0].Spawn.Tile = new("none") }, "tileSpawns_ref.floor"},
+		{"タイルの生成の仕様", func(r *rawschema.Raws) { (*r.Tiles)[0].Spawn.Tile = new(rawschema.TileId("none")) }, "tileSpawns_ref.floor"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -343,6 +347,11 @@ func TestValidate_idが重複すると重複のidの位置で返す(t *testing.T
 			s.Id = "widen"
 			*r.TrailSteps = append(*r.TrailSteps, s)
 		}, "stepIds_unique.widen"},
+		{"実体を生む表をまたぐ", func(r *rawschema.Raws) {
+			d := (*r.Decors)[0]
+			d.Id = "iron"
+			*r.Decors = append(*r.Decors, d)
+		}, "entitySourceIds_unique.iron"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

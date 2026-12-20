@@ -131,7 +131,7 @@ func appearSpawner(world w.World) error {
 
 // placeNest は的から北の荒れ地のチャンクに、巣の建物の絵をチャンクの中央にそろえて置き、絵の中のスポナーを返す。
 // 置けるチャンクが無ければ false を返す
-func placeNest(world w.World, center plane.Coord[consts.Tile], facility string) (ecs.Entity, bool, error) {
+func placeNest(world w.World, center plane.Coord[consts.Tile], facility rawschema.FacilityId) (ecs.Entity, bool, error) {
 	sb := query.GetSeamlessBand(world)
 	if sb == nil || sb.ChunkH <= 0 {
 		return ecs.Entity{}, false, nil

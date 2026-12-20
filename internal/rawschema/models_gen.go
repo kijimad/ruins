@@ -86,7 +86,7 @@ type AmmoKind struct {
 }
 
 // AmmoKindId 弾の口径の id
-type AmmoKindId = TableId
+type AmmoKindId TableId
 
 // ArmorDefense 防具の防御力
 type ArmorDefense = int
@@ -194,7 +194,7 @@ type AttackType struct {
 
 // AutomataStep セルラーオートマトンで壁を均し、床の連結を部屋にする段
 type AutomataStep struct {
-	Id EntityID `json:"id"`
+	Id StepId `json:"id"`
 
 	Iterations int `json:"iterations"`
 
@@ -218,7 +218,7 @@ type BeddingQuality = int
 
 // BigRoomStep 1つの部屋を描き、柱・障害物・迷路・台座のどれかを足す段
 type BigRoomStep struct {
-	Id EntityID `json:"id"`
+	Id StepId `json:"id"`
 
 	// MazeGapChance 迷路の壁に穴が開く確率
 	MazeGapChance Chance `json:"mazeGapChance"`
@@ -247,12 +247,15 @@ type BlastRadius = int
 
 // BodyAttack 体の攻撃。体に備わり、拾えない攻撃
 type BodyAttack struct {
-	Id EntityID `json:"id"`
+	Id BodyAttackId `json:"id"`
 
 	Melee Melee `json:"melee"`
 
 	Name EntityName `json:"name"`
 }
+
+// BodyAttackId 体の攻撃 bodyAttacks の行の id
+type BodyAttackId EntityID
 
 // BodyFunc 部位の不調が下げる身体機能
 type BodyFunc string
@@ -300,7 +303,7 @@ type BodyPart struct {
 }
 
 // BodyPartId 部位の id
-type BodyPartId = TableId
+type BodyPartId TableId
 
 // Book 本の設定
 type Book struct {
@@ -317,7 +320,7 @@ type BuildingStart struct {
 
 	Buildings RandInt `json:"buildings"`
 
-	Id EntityID `json:"id"`
+	Id StartId `json:"id"`
 }
 
 // Chance 確率
@@ -339,7 +342,7 @@ type ClearingStart struct {
 
 	Clearings RandInt `json:"clearings"`
 
-	Id EntityID `json:"id"`
+	Id StartId `json:"id"`
 }
 
 // CombatPolicyType 戦闘ポリシー。エンティティの戦闘時の行動方針を定義する。ignore は殴られると attack へ移り、passive は殴られても戦わない
@@ -378,7 +381,7 @@ func CombatPolicyTypeValues() []CombatPolicyType {
 type CommandTable struct {
 	Entries []CommandTableEntry `json:"entries"`
 
-	Id EntityID `json:"id"`
+	Id CommandTableId `json:"id"`
 
 	Name EntityName `json:"name"`
 }
@@ -386,13 +389,16 @@ type CommandTable struct {
 // CommandTableEntry コマンドテーブルエントリ
 type CommandTableEntry struct {
 	// BodyAttack 使う体の攻撃の id。bodyAttack と item のどちらか1つだけを書く
-	BodyAttack *EntityID `json:"bodyAttack,omitempty"`
+	BodyAttack *BodyAttackId `json:"bodyAttack,omitempty"`
 
 	// Item 使う武器のアイテムの id。近接攻撃を持つアイテムに限る
-	Item *EntityID `json:"item,omitempty"`
+	Item *ItemId `json:"item,omitempty"`
 
 	Weight EntryWeight `json:"weight"`
 }
+
+// CommandTableId コマンド表 commandTables の行の id
+type CommandTableId EntityID
 
 // Condition 不調。痛みと身体機能の低下、回復の仕方、出血を持つ
 type Condition struct {
@@ -534,7 +540,7 @@ type Consumable struct {
 
 // CorridorStep 部屋どうしを直線の廊下で結ぶ段
 type CorridorStep struct {
-	Id EntityID `json:"id"`
+	Id StepId `json:"id"`
 
 	Width int `json:"width"`
 }
@@ -542,10 +548,10 @@ type CorridorStep struct {
 // CrashSite 開始チャンクに置く墜落現場の候補1種
 type CrashSite struct {
 	// Id 施設の id。施設の絵の facility が指す
-	Id EntityID `json:"id"`
+	Id FacilityId `json:"id"`
 
 	// Road 墜落現場へ向かう道の種類。省くと幹線と同じ道にする
-	Road *EntityID `json:"road,omitempty"`
+	Road *RoadId `json:"road,omitempty"`
 
 	// Weight 開始チャンクでこの墜落現場を引く重み
 	Weight int32 `json:"weight"`
@@ -554,14 +560,14 @@ type CrashSite struct {
 // Cube 運転する設備の車。車体は枠をつないだ形で、名前と説明のほかは載せた設備から導く
 type Cube struct {
 	// Controls 車体に1つ載る操縦盤の設備。cubeControls を持つ装着アイテムを指す
-	Controls EntityID `json:"controls"`
+	Controls ItemId `json:"controls"`
 
 	Description EntityDescription `json:"description"`
 
 	// Frame 車体の最初の形を組む枠。frame を持つ装着アイテムを指す
-	Frame EntityID `json:"frame"`
+	Frame ItemId `json:"frame"`
 
-	Id EntityID `json:"id"`
+	Id CubeId `json:"id"`
 
 	Name EntityName `json:"name"`
 
@@ -575,6 +581,9 @@ type CubeControls = map[string]interface{}
 // CubeFrame 車体の枠の印。値を持たない
 type CubeFrame = map[string]interface{}
 
+// CubeId キューブ cubes の行の id
+type CubeId EntityID
+
 // CubeModule キューブモジュール設定。装着すると燃料タンクの容量を広げる
 type CubeModule struct {
 	FuelCapacityBonus FuelCapacityBonus `json:"fuelCapacityBonus"`
@@ -583,9 +592,9 @@ type CubeModule struct {
 // CubeStartingFacility ゲームを始めるときに車体へ載せておく設備1つ
 type CubeStartingFacility struct {
 	// Contents 設備の容器へ入れておく物
-	Contents []EntityID `json:"contents"`
+	Contents []ItemId `json:"contents"`
 
-	Id EntityID `json:"id"`
+	Id ItemId `json:"id"`
 
 	// X 操縦盤からの相対位置
 	X int `json:"x"`
@@ -601,12 +610,15 @@ type DangerLevel = int
 
 // Decor 草や土の模様のような地面の飾り。置物でもアイテムでもなく、通行・操作・拾得・積み込みのどれにも関わらない
 type Decor struct {
-	Id EntityID `json:"id"`
+	Id DecorId `json:"id"`
 
 	Name EntityName `json:"name"`
 
 	SpriteRender SpriteRender `json:"spriteRender"`
 }
+
+// DecorId 地面の飾り decors の行の id
+type DecorId EntityID
 
 // Defense 防御力。被ダメージを軽減する
 type Defense = int
@@ -667,7 +679,7 @@ type DisassemblyBonus struct {
 	// Count 産出個数のダイス表記
 	Count Dice `json:"count"`
 
-	Id EntityID `json:"id"`
+	Id ItemId `json:"id"`
 
 	// MinGrade 工具グレードがこの値以上で産出に加わる
 	MinGrade *ToolGrade `json:"minGrade,omitempty"`
@@ -689,7 +701,7 @@ type DisassemblyYield struct {
 	// Count 産出個数のダイス表記
 	Count Dice `json:"count"`
 
-	Id EntityID `json:"id"`
+	Id ItemId `json:"id"`
 }
 
 // District 区域の種類。複数のチャンクにまたがる施設の集まり。枠ごとに大きさを重みで1つ選び、
@@ -699,13 +711,13 @@ type District struct {
 	CenterLine *StreetCenterLine `json:"centerLine,omitempty"`
 
 	// Fence 外周に巡らせる塀の家具。北と南に門を開け、道は門を通って区域を抜ける。省けば塀を巡らせない
-	Fence *EntityID `json:"fence,omitempty"`
+	Fence *PropId `json:"fence,omitempty"`
 
 	// Id 区域の種類の id。行の順が優先で、重なった後の種類の区域は出さない
-	Id EntityID `json:"id"`
+	Id DistrictId `json:"id"`
 
 	// Landmark 区域に1つだけ建てる主の施設。区画を割り振る前に、その地区の真ん中か、だめなら真ん中に一番近い建てられる所へ一番大きく置き、残りの抽選からは外す
-	Landmark *EntityID `json:"landmark,omitempty"`
+	Landmark *FacilityId `json:"landmark,omitempty"`
 
 	// Layers 地区の層。プレイヤーが入ってくる側から順に並べる。rings は外から内へ、rows は南から北へ
 	Layers []DistrictLayer `json:"layers"`
@@ -720,7 +732,7 @@ type District struct {
 	Pattern DistrictPattern `json:"pattern"`
 
 	// Road 幹線から門へ向かう道の種類。省くと幹線と同じ道にする
-	Road *EntityID `json:"road,omitempty"`
+	Road *RoadId `json:"road,omitempty"`
 
 	// Separation 隣の枠の区域との最小の空き。チャンク数。同じ種類の区域どうしも南北に接しないよう1以上にし、区域の外をひと続きに保つ
 	Separation int `json:"separation"`
@@ -739,7 +751,7 @@ type District struct {
 	Spacing int `json:"spacing"`
 
 	// Street 街路のタイル。省くと街路の格子を引かない
-	Street *EntityID `json:"street,omitempty"`
+	Street *TileId `json:"street,omitempty"`
 
 	// StreetEnemies 施設を建てるチャンクごとに湧かせる敵の数
 	StreetEnemies Dice `json:"streetEnemies"`
@@ -748,8 +760,11 @@ type District struct {
 	StreetLayout *StreetLayout `json:"streetLayout,omitempty"`
 
 	// Verge 街路の両端に置く植え込みのタイル。省くと植え込みを置かず、建物と道の間を空けない
-	Verge *EntityID `json:"verge,omitempty"`
+	Verge *TileId `json:"verge,omitempty"`
 }
+
+// DistrictId 区域 districts の行の id
+type DistrictId EntityID
 
 // DistrictLayer 地区の層。候補の地区から区域の seed で1つ選ぶ
 type DistrictLayer struct {
@@ -760,7 +775,7 @@ type DistrictLayer struct {
 	Rows *int `json:"rows,omitempty"`
 
 	// Scatter 施設を建てないチャンクの地面に撒く散布の種類
-	Scatter *EntityID `json:"scatter,omitempty"`
+	Scatter *ScatterZoneId `json:"scatter,omitempty"`
 
 	// Zones 候補の地区
 	Zones []ZoneId `json:"zones"`
@@ -820,17 +835,17 @@ type DoorRaw struct {
 type DoorStep struct {
 	Chance Chance `json:"chance"`
 
-	Id EntityID `json:"id"`
+	Id StepId `json:"id"`
 
 	// PropId 置く扉の置物。扉の欄を持つ行を指す
-	PropId EntityID `json:"propId"`
+	PropId PropId `json:"propId"`
 }
 
 // DropTable ドロップテーブル
 type DropTable struct {
 	Entries []DropTableEntry `json:"entries"`
 
-	Id EntityID `json:"id"`
+	Id DropTableId `json:"id"`
 
 	Name EntityName `json:"name"`
 
@@ -841,10 +856,13 @@ type DropTable struct {
 // DropTableEntry ドロップテーブルエントリ
 type DropTableEntry struct {
 	// Id ドロップする素材の id
-	Id EntityID `json:"id"`
+	Id ItemId `json:"id"`
 
 	Weight EntryWeight `json:"weight"`
 }
+
+// DropTableId ドロップ表 dropTables の行の id
+type DropTableId EntityID
 
 // Dungeon フロアを生成して潜るダンジョン。id はステージの識別名で、遺跡の入口が指す
 type Dungeon struct {
@@ -856,15 +874,15 @@ type Dungeon struct {
 	EnemyCount RandInt `json:"enemyCount"`
 
 	// EnemyTable 敵を引く enemyTables の id
-	EnemyTable EntityID `json:"enemyTable"`
+	EnemyTable EnemyTableId `json:"enemyTable"`
 
 	// EntranceWeight 遺跡の入口がこのダンジョンを引く重み。0 はデバッグで名前を指して入るだけの行で、一覧と試算に出さない
 	EntranceWeight int `json:"entranceWeight"`
 
 	// Ground タイルに ground を書いた間取りが使う下地のタイル。そうした間取りを持つなら必須
-	Ground *EntityID `json:"ground,omitempty"`
+	Ground *TileId `json:"ground,omitempty"`
 
-	Id EntityID `json:"id"`
+	Id DungeonId `json:"id"`
 
 	// ImageKey 背景画像のスプライトキー
 	ImageKey EntityID `json:"imageKey"`
@@ -873,27 +891,30 @@ type Dungeon struct {
 	ItemCount RandInt `json:"itemCount"`
 
 	// ItemTable アイテムを引く itemTables の id
-	ItemTable EntityID `json:"itemTable"`
+	ItemTable ItemTableId `json:"itemTable"`
 
 	Name EntityName `json:"name"`
 
 	// NextPortal 次の階へ進むポータルの置物。warpNextTrigger を持つ行を指す
-	NextPortal EntityID `json:"nextPortal"`
+	NextPortal PropId `json:"nextPortal"`
 
 	// Planners フロアの間取りの抽選表。行の順に重みを積む
 	Planners []DungeonPlannerWeight `json:"planners"`
 
 	// PrevPortal 1つ上の階へ戻るポータルの置物。warpPrevTrigger を持つ行を指す
-	PrevPortal EntityID `json:"prevPortal"`
+	PrevPortal PropId `json:"prevPortal"`
 }
 
 // DungeonEntranceRaw 遺跡の入口。触れると、置いたときに決めた遺跡へ入る
 type DungeonEntranceRaw = map[string]interface{}
 
+// DungeonId ダンジョン dungeons の行の id
+type DungeonId EntityID
+
 // DungeonPlannerWeight ダンジョンの間取りと、フロアごとに選ばれる重み
 type DungeonPlannerWeight struct {
 	// Id 間取りの表の行の id
-	Id EntityID `json:"id"`
+	Id LayoutId `json:"id"`
 
 	Weight EntryWeight `json:"weight"`
 }
@@ -936,24 +957,24 @@ func ElementValues() []Element {
 // EnemySpawnerRaw 巣の敵を呼び続けるスポナー
 type EnemySpawnerRaw struct {
 	// EnemyTable 湧かせる敵を引く enemyTables の id
-	EnemyTable EntityID `json:"enemyTable"`
+	EnemyTable EnemyTableId `json:"enemyTable"`
 
 	// Facility 巣として建てる施設。絵はこのスポナーを含む。俯瞰図には施設の記号を出す
-	Facility EntityID `json:"facility"`
+	Facility FacilityId `json:"facility"`
 }
 
 // EnemyTable 敵テーブル
 type EnemyTable struct {
 	Entries []EnemyTableEntry `json:"entries"`
 
-	Id EntityID `json:"id"`
+	Id EnemyTableId `json:"id"`
 
 	Name EntityName `json:"name"`
 }
 
 // EnemyTableEntry 敵テーブルエントリ
 type EnemyTableEntry struct {
-	Id EntityID `json:"id"`
+	Id MemberId `json:"id"`
 
 	// MaxDanger 下限より小さいと、どの危険度でも抽選されない
 	MaxDanger DangerLevel `json:"maxDanger"`
@@ -965,6 +986,9 @@ type EnemyTableEntry struct {
 
 	Weight EntryWeight `json:"weight"`
 }
+
+// EnemyTableId 敵の表 enemyTables の行の id
+type EnemyTableId EntityID
 
 // EnergyAmount ためる量
 type EnergyAmount = int
@@ -1030,6 +1054,7 @@ type EnergyStore struct {
 // EntityDescription 説明文
 type EntityDescription = string
 
+// EntityID 行の id の書式。表ごとの id の型は `#PropId: #EntityID @rawgen(defined)` のようにこれを参照し、別の Go の型にする
 type EntityID = string
 
 // EntityName エンティティ名
@@ -1151,13 +1176,13 @@ type EscapeDevice = map[string]interface{}
 // Facility 施設1種。区域の建物、集落、点在ランドマーク、墜落現場が、施設の絵をこの id で引く
 type Facility struct {
 	// EnemyTable 施設に湧く敵の表
-	EnemyTable EntityID `json:"enemyTable"`
+	EnemyTable EnemyTableId `json:"enemyTable"`
 
 	// Footprints 建物の大きさの候補。チャンク数で、区画に収まらなければ小さくする。省けば 1×1
 	Footprints *[]FacilityFootprint `json:"footprints,omitempty"`
 
 	// Id 施設の id。施設の絵の facility が指す
-	Id EntityID `json:"id"`
+	Id FacilityId `json:"id"`
 
 	// Interior 2チャンク以上の建物の中の繋がり。省けば rooms
 	Interior *FacilityInterior `json:"interior,omitempty"`
@@ -1180,6 +1205,9 @@ type FacilityFootprint struct {
 	// Weight 抽選の重み
 	Weight int `json:"weight"`
 }
+
+// FacilityId 施設 facilities の行の id
+type FacilityId EntityID
 
 // FacilityInterior 2チャンク以上の建物の中の繋がり。rooms は部屋を扉で繋ぐ迷路、hall はチャンクの境に壁の無い広い空間
 type FacilityInterior string
@@ -1372,7 +1400,7 @@ type Foliage struct {
 }
 
 // FoliageId 植生の id
-type FoliageId = TableId
+type FoliageId TableId
 
 // FreshnessStage 鮮度の段階の境目と表示名と、食べたとき得る栄養の割合
 type FreshnessStage struct {
@@ -1432,7 +1460,7 @@ type FuelCapacityBonus = int
 
 // GladeStep 小さな円形の床を撒く段
 type GladeStep struct {
-	Id EntityID `json:"id"`
+	Id StepId `json:"id"`
 
 	Spots RandInt `json:"spots"`
 }
@@ -1468,7 +1496,7 @@ func GlyphChunkValues() []GlyphChunk {
 
 // GroundCoverEntry 地面を覆う草や土の飾りの prop 1種と、選ばれる重み
 type GroundCoverEntry struct {
-	Ref EntityID `json:"ref"`
+	Ref DecorId `json:"ref"`
 
 	Weight int32 `json:"weight"`
 }
@@ -1636,7 +1664,7 @@ type Item struct {
 	// FireStarter 火種。持っていると、火種の要る物を点けられる
 	FireStarter *FireStarter `json:"fireStarter,omitempty"`
 
-	Id EntityID `json:"id"`
+	Id ItemId `json:"id"`
 
 	// LightSource 携行光源。装備すると owner を照らす
 	LightSource *LightSource `json:"lightSource,omitempty"`
@@ -1680,7 +1708,7 @@ type Item struct {
 type ItemCollection struct {
 	Entries []ItemCollectionEntry `json:"entries"`
 
-	Id EntityID `json:"id"`
+	Id ItemGroupId `json:"id"`
 
 	Name EntityName `json:"name"`
 }
@@ -1692,7 +1720,7 @@ type ItemCollectionChance = float64
 type ItemCollectionEntry struct {
 	Chance ItemCollectionChance `json:"chance"`
 
-	Id EntityID `json:"id"`
+	Id ItemId `json:"id"`
 
 	// Pack 1山あたりの個数のダイス表記
 	Pack Dice `json:"pack"`
@@ -1705,14 +1733,14 @@ type ItemCount = int
 type ItemGroup struct {
 	Entries []ItemGroupEntry `json:"entries"`
 
-	Id EntityID `json:"id"`
+	Id ItemGroupId `json:"id"`
 
 	Name EntityName `json:"name"`
 }
 
 // ItemGroupEntry アイテムグループエントリ
 type ItemGroupEntry struct {
-	Id EntityID `json:"id"`
+	Id ItemId `json:"id"`
 
 	// Pack 1山あたりの個数のダイス表記
 	Pack Dice `json:"pack"`
@@ -1720,11 +1748,17 @@ type ItemGroupEntry struct {
 	Weight EntryWeight `json:"weight"`
 }
 
+// ItemGroupId アイテムグループの行の id。itemGroups と itemCollections は1つの id の空間を共有する
+type ItemGroupId EntityID
+
+// ItemId アイテム items の行の id
+type ItemId EntityID
+
 // ItemTable アイテムテーブル
 type ItemTable struct {
 	Entries []ItemTableEntry `json:"entries"`
 
-	Id EntityID `json:"id"`
+	Id ItemTableId `json:"id"`
 
 	Name EntityName `json:"name"`
 }
@@ -1732,7 +1766,7 @@ type ItemTable struct {
 // ItemTableEntry アイテムテーブルエントリ。アイテムグループかアイテムコレクションを参照する
 type ItemTableEntry struct {
 	// Id 参照するアイテムグループかアイテムコレクションの id
-	Id EntityID `json:"id"`
+	Id ItemGroupId `json:"id"`
 
 	// MaxDanger 下限より小さいと、どの危険度でも抽選されない
 	MaxDanger DangerLevel `json:"maxDanger"`
@@ -1742,28 +1776,31 @@ type ItemTableEntry struct {
 	Weight EntryWeight `json:"weight"`
 }
 
+// ItemTableId アイテムの表 itemTables の行の id
+type ItemTableId EntityID
+
 // ItemValue 売買価格
 type ItemValue = int
 
 // LakeWater 湖の水面。湖のチャンクの外の陸からの距離を値ノイズで出入りさせ、岸から内へ浜、浅瀬、深い水と並べる
 type LakeWater struct {
 	// Beach 浜のタイル
-	Beach EntityID `json:"beach"`
+	Beach TileId `json:"beach"`
 
 	// BeachWidth 浜の幅。タイル数
 	BeachWidth int `json:"beachWidth"`
 
 	// Deep 深い水のタイル
-	Deep EntityID `json:"deep"`
+	Deep TileId `json:"deep"`
 
 	// Pier 桟橋の板のタイル
-	Pier EntityID `json:"pier"`
+	Pier TileId `json:"pier"`
 
 	// PierLength 桟橋が浅瀬を越えて深い水へ伸びる長さ。タイル数
 	PierLength int `json:"pierLength"`
 
 	// Shallow 浅瀬のタイル
-	Shallow EntityID `json:"shallow"`
+	Shallow TileId `json:"shallow"`
 
 	// ShallowWidth 浅瀬の幅。タイル数
 	ShallowWidth int `json:"shallowWidth"`
@@ -1777,26 +1814,29 @@ type LakeWater struct {
 
 // Layout ダンジョンのフロアの間取り。最初の段で部屋を決め、中の段を並びの順に走らせる
 type Layout struct {
-	Id EntityID `json:"id"`
+	Id LayoutId `json:"id"`
 
 	// Start 最初の段の表の行の id
-	Start EntityID `json:"start"`
+	Start StartId `json:"start"`
 
 	// Steps 中の段の表の行の id
-	Steps []EntityID `json:"steps"`
+	Steps []StepId `json:"steps"`
 
 	// Tiles 中の段が置くタイル。絵の最初の段は絵のタイルを置き、これを使うのは絵の上に重ねる中の段だけである
 	Tiles LayoutTiles `json:"tiles"`
 }
 
-// LayoutTiles 間取りが置くタイル。ground と書けば、ダンジョンの行の下地 ground を置く
+// LayoutId 間取り layouts の行の id
+type LayoutId EntityID
+
+// LayoutTiles 間取りが置くタイル。ground と書けば、ダンジョンの行の下地 ground を置く。欄の型は TileId だが、行の無い予約語 ground も入る
 type LayoutTiles struct {
-	Floor EntityID `json:"floor"`
+	Floor TileId `json:"floor"`
 
 	// Void 床に接しない壁を置き換えるタイル
-	Void EntityID `json:"void"`
+	Void TileId `json:"void"`
 
-	Wall EntityID `json:"wall"`
+	Wall TileId `json:"wall"`
 }
 
 // LightLevel 光の強さ。0 が真っ暗、1 が最大
@@ -1833,12 +1873,15 @@ type MapGlyph struct {
 
 	Glyph string `json:"glyph"`
 
-	Id EntityID `json:"id"`
+	Id MapGlyphId `json:"id"`
 
 	Name string `json:"name"`
 
 	Order int32 `json:"order"`
 }
+
+// MapGlyphId 地図の記号 mapGlyphs の行の id
+type MapGlyphId EntityID
 
 // Material 材質の表。表示名と燃焼の熱量を持つ。燃料熱量は材質のkgあたり熱量へ重量を掛けて導き、
 // 不燃の材質は係数0で燃料にならない。材質を足すときは raw にこの表の行を1つ足す
@@ -1858,14 +1901,14 @@ type MaterialAmount = int
 
 // MaterialDisassembly 材質のアイテムを分解したときに戻る素材
 type MaterialDisassembly struct {
-	Item EntityID `json:"item"`
+	Item ItemId `json:"item"`
 
 	// PerWeight 素材1個に要るアイテムの重さ
 	PerWeight Weight `json:"perWeight"`
 }
 
 // MaterialId 材質の id
-type MaterialId = TableId
+type MaterialId TableId
 
 // Melee 近接攻撃設定
 type Melee struct {
@@ -1893,16 +1936,16 @@ type Member struct {
 	CombatPolicy *CombatPolicyType `json:"combatPolicy,omitempty"`
 
 	// CommandTableId プレイヤーキャラクターでは省略可能
-	CommandTableId *EntityID `json:"commandTableId,omitempty"`
+	CommandTableId *CommandTableId `json:"commandTableId,omitempty"`
 
 	Dialog *Dialog `json:"dialog,omitempty"`
 
 	// DropTableId プレイヤーキャラクターでは省略可能
-	DropTableId *EntityID `json:"dropTableId,omitempty"`
+	DropTableId *DropTableId `json:"dropTableId,omitempty"`
 
 	FactionType *FactionMemberType `json:"factionType,omitempty"`
 
-	Id EntityID `json:"id"`
+	Id MemberId `json:"id"`
 
 	LightSource *LightSource `json:"lightSource,omitempty"`
 
@@ -1916,14 +1959,14 @@ type Member struct {
 	Player *IsPlayer `json:"player,omitempty"`
 
 	// RemainsId 死んだときに足元へ残す跡。省くと何も残さない
-	RemainsId *EntityID `json:"remainsId,omitempty"`
+	RemainsId *RemainsId `json:"remainsId,omitempty"`
 
 	SpriteKey SpriteKey `json:"spriteKey"`
 
 	SpriteSheetName SpriteSheetName `json:"spriteSheetName"`
 
 	// StartingCube ゲームを始めるときに近くへ停めるキューブの cubes の id。省くとキューブを置かない
-	StartingCube *EntityID `json:"startingCube,omitempty"`
+	StartingCube *CubeId `json:"startingCube,omitempty"`
 
 	// StartingEquips 生成時に装備して持たせるアイテム。startingItems より先に持たせる
 	StartingEquips *[]ProfessionEquip `json:"startingEquips,omitempty"`
@@ -1936,6 +1979,9 @@ type Member struct {
 
 	ViewDistance *ViewDistance `json:"viewDistance,omitempty"`
 }
+
+// MemberId member の行の id
+type MemberId EntityID
 
 // MemberNeed member の体が持つ欲求
 type MemberNeed string
@@ -2021,7 +2067,7 @@ type NeedRatio = float64
 
 // NoiseStart 全面に壁を置く確率で撒く最初の段。部屋は後の段が決める
 type NoiseStart struct {
-	Id EntityID `json:"id"`
+	Id StartId `json:"id"`
 
 	WallChance Chance `json:"wallChance"`
 }
@@ -2293,19 +2339,19 @@ type Profession struct {
 
 // ProfessionEquip 職業初期装備
 type ProfessionEquip struct {
-	Name EntityName `json:"name"`
+	Name ItemId `json:"name"`
 
 	Slot EquipSlot `json:"slot"`
 }
 
 // ProfessionId 職業ID
-type ProfessionId = TableId
+type ProfessionId TableId
 
 // ProfessionItem 職業初期所持アイテム
 type ProfessionItem struct {
 	Count ItemCount `json:"count"`
 
-	Name EntityName `json:"name"`
+	Name ItemId `json:"name"`
 }
 
 // ProfessionSkill 職業スキル初期値
@@ -2468,7 +2514,7 @@ type Prop struct {
 	// Hp 耐久。省略した prop は殴れない
 	Hp *HitPoints `json:"hp,omitempty"`
 
-	Id EntityID `json:"id"`
+	Id PropId `json:"id"`
 
 	LightSource *LightSource `json:"lightSource,omitempty"`
 
@@ -2478,7 +2524,7 @@ type Prop struct {
 	Passable *Passable `json:"passable,omitempty"`
 
 	// RemainsId 壊れたときに足元へ残す跡。省くと何も残さない
-	RemainsId *EntityID `json:"remainsId,omitempty"`
+	RemainsId *RemainsId `json:"remainsId,omitempty"`
 
 	// SeeThrough 偽か書き忘れだと見通せない
 	SeeThrough bool `json:"seeThrough"`
@@ -2501,13 +2547,16 @@ type Prop struct {
 	WarpPrevTrigger *WarpPrevTriggerRaw `json:"warpPrevTrigger,omitempty"`
 }
 
+// PropId 置物 props の行の id
+type PropId EntityID
+
 // PropSpot 基準点から相対の位置に置くエンティティ1個
 type PropSpot struct {
 	Dx int32 `json:"dx"`
 
 	Dy int32 `json:"dy"`
 
-	Name EntityID `json:"name"`
+	Name PropId `json:"name"`
 }
 
 // ProvidesHealing 回復効果
@@ -2676,7 +2725,7 @@ type ReadingEffort = int
 
 // Recipe レシピ
 type Recipe struct {
-	Id EntityID `json:"id"`
+	Id ItemId `json:"id"`
 
 	// Inputs 材料は1つ以上。道具だけでは作れない
 	Inputs []RecipeInput `json:"inputs"`
@@ -2691,7 +2740,7 @@ type Recipe struct {
 type RecipeInput struct {
 	Amount MaterialAmount `json:"amount"`
 
-	Id EntityID `json:"id"`
+	Id ItemId `json:"id"`
 }
 
 // RecoveryMode 不調が未治療のときの振る舞いと治し方
@@ -2725,7 +2774,7 @@ func RecoveryModeValues() []RecoveryMode {
 
 // RectRoomStart 矩形の部屋を、上端と下端に1つずつと rooms の数だけ置く最初の段
 type RectRoomStart struct {
-	Id EntityID `json:"id"`
+	Id StartId `json:"id"`
 
 	// RoomSize 部屋の幅と高さ。それぞれ引く
 	RoomSize RandInt `json:"roomSize"`
@@ -2740,12 +2789,12 @@ type Region struct {
 	ColdOffset *int32 `json:"coldOffset,omitempty"`
 
 	// Districts 出してよい区域。ここに無い区域は、このリージョンでは出ない
-	Districts []EntityID `json:"districts"`
+	Districts []DistrictId `json:"districts"`
 
 	// Forest 下地の森。省けば森を出さない
 	Forest *TerrainForest `json:"forest,omitempty"`
 
-	Id EntityID `json:"id"`
+	Id RegionId `json:"id"`
 
 	// Lake 下地の湖。省けば湖を出さない
 	Lake *TerrainLake `json:"lake,omitempty"`
@@ -2759,19 +2808,22 @@ type Region struct {
 	// MinDanger 受け持つ危険度の下端。区域の北の端とチャンクの北の端の危険度で比べる
 	MinDanger DangerLevel `json:"minDanger"`
 
-	Roadside EntityID `json:"roadside"`
+	Roadside ScatterZoneId `json:"roadside"`
 
 	// Weight 同じ段の行から1つを引くときの重み
 	Weight int32 `json:"weight"`
 
 	// Wild 道から離れた野と道沿いの散布
-	Wild EntityID `json:"wild"`
+	Wild ScatterZoneId `json:"wild"`
 }
+
+// RegionId リージョン regions の行の id
+type RegionId EntityID
 
 // RegionLandmark リージョンの原野に置く目印1種。施設の絵で描く施設を、目印の当選チャンクに置く
 type RegionLandmark struct {
 	// Landmark 置く施設の id。地図の記号もこの id で引く
-	Landmark EntityID `json:"landmark"`
+	Landmark FacilityId `json:"landmark"`
 
 	// Weight 目印の当選チャンクで、この施設を引く重み
 	Weight int32 `json:"weight"`
@@ -2782,7 +2834,7 @@ type ReloadEffort = int
 
 // Remains 敵や物が消えた跡に床へ残す装飾。描画順は跡の段に決まっているので行に持たない
 type Remains struct {
-	Id EntityID `json:"id"`
+	Id RemainsId `json:"id"`
 
 	Name EntityName `json:"name"`
 
@@ -2791,6 +2843,9 @@ type Remains struct {
 
 	SpriteSheetName SpriteSheetName `json:"spriteSheetName"`
 }
+
+// RemainsId 跡 remains の行の id
+type RemainsId EntityID
 
 // Remedy 治療する性質。Treats に一致する不調から1つを治療済みにする。選び方は activity の remedyTarget に従う
 type Remedy struct {
@@ -2805,17 +2860,20 @@ type Road struct {
 	// CenterLine 車道の中央線のタイル。省くと線を引かない
 	CenterLine *StreetCenterLine `json:"centerLine,omitempty"`
 
-	Id EntityID `json:"id"`
+	Id RoadId `json:"id"`
 
 	// Sidewalk 道の両側の歩道。省くと歩道を描かず、道の幅を全て tile で塗る。両側の歩道の間に車道を残す
 	Sidewalk *Sidewalk `json:"sidewalk,omitempty"`
 
 	// Tile 道のタイル
-	Tile EntityID `json:"tile"`
+	Tile TileId `json:"tile"`
 
 	// Width 道の幅。タイル数
 	Width int `json:"width"`
 }
+
+// RoadId 道 roads の行の id
+type RoadId EntityID
 
 // RoadNetwork 地上の道の網。全体に1つ。地上を南北に spanRows 行ずつの計画区間に分け、計画区間ごとに幹線から区域・集落・墜落現場へ道をつなぐ。
 // 集落は道に接するチャンクに置く
@@ -2824,7 +2882,7 @@ type RoadNetwork struct {
 	SpanRows int `json:"spanRows"`
 
 	// Trunk 帯を南から北まで貫く幹線の道の種類
-	Trunk EntityID `json:"trunk"`
+	Trunk RoadId `json:"trunk"`
 }
 
 // RuinedPathStep 2つの部屋を崩れた通路で結ぶ段
@@ -2832,12 +2890,12 @@ type RuinedPathStep struct {
 	// Chance 2つの部屋を通路で結ぶ確率
 	Chance Chance `json:"chance"`
 
-	Id EntityID `json:"id"`
+	Id StepId `json:"id"`
 }
 
 // RuinedWallStep 全面を床にし、部屋の矩形に崩れた外壁と仕切りを描く段
 type RuinedWallStep struct {
-	Id EntityID `json:"id"`
+	Id StepId `json:"id"`
 
 	// PartitionGapChance 仕切りの壁に穴が開く確率
 	PartitionGapChance Chance `json:"partitionGapChance"`
@@ -2861,7 +2919,7 @@ type ScatterEntry struct {
 type ScatterWallStep struct {
 	Chance Chance `json:"chance"`
 
-	Id EntityID `json:"id"`
+	Id StepId `json:"id"`
 }
 
 // ScatterZone 開けた地形の散布ゾーン1種。grass は草を置くタイルに、soil は草の生えていない土へ soilDensity の確率で置く地面の飾り。
@@ -2874,14 +2932,14 @@ type ScatterZone struct {
 	GrassDensity float64 `json:"grassDensity"`
 
 	// Ground チャンクの全面を埋める下地のタイル
-	Ground EntityID `json:"ground"`
+	Ground TileId `json:"ground"`
 
-	Id EntityID `json:"id"`
+	Id ScatterZoneId `json:"id"`
 
 	// LootDensity 屋外の戦利品を置くタイルの、チャンクの面積あたりの割合
 	LootDensity Chance `json:"lootDensity"`
 
-	LootGroup EntityID `json:"lootGroup"`
+	LootGroup ItemGroupId `json:"lootGroup"`
 
 	PropDensity float64 `json:"propDensity"`
 
@@ -2889,6 +2947,9 @@ type ScatterZone struct {
 
 	SoilDensity float64 `json:"soilDensity"`
 }
+
+// ScatterZoneId 散布ゾーン scatterZones の行の id
+type ScatterZoneId EntityID
 
 // Season 季節の表示名と世界温度。春と秋は年の前半と後半の中点、夏は頂、冬は底の温度で、間を正弦波でつなぐ
 type Season struct {
@@ -2940,15 +3001,18 @@ type Sensation = int
 // Settlement 道の脇に建つ集落1種。道の計画が集落の枠ごとに道に接するチャンクを1つ選び、そこで weight の比で種類を選んで、
 // チャンクの中央に施設 facility の絵を扉が道の側を向く向きで置く。id は地図の記号の id を兼ねる。行の順に重みを積む
 type Settlement struct {
-	Facility EntityID `json:"facility"`
+	Facility FacilityId `json:"facility"`
 
-	Id EntityID `json:"id"`
+	Id SettlementId `json:"id"`
 
 	// Road 道から玄関へ向かう道の種類。省くと幹線と同じ道にする
-	Road *EntityID `json:"road,omitempty"`
+	Road *RoadId `json:"road,omitempty"`
 
 	Weight int32 `json:"weight"`
 }
+
+// SettlementId 集落 settlements の行の id
+type SettlementId EntityID
 
 // Shelter タイルの囲われの度合い。屋内外の判定と、世界温度の受け方に効く
 type Shelter string
@@ -3011,7 +3075,7 @@ type ShelterWindPercent = int
 // Sidewalk 道や街路の両側の歩道
 type Sidewalk struct {
 	// Tile 歩道のタイル
-	Tile EntityID `json:"tile"`
+	Tile TileId `json:"tile"`
 
 	// Width 片側の幅。タイル数
 	Width int `json:"width"`
@@ -3019,7 +3083,7 @@ type Sidewalk struct {
 
 // SimpleStart 欄を持たない最初の段
 type SimpleStart struct {
-	Id EntityID `json:"id"`
+	Id StartId `json:"id"`
 
 	Kind SimpleStartKind `json:"kind"`
 }
@@ -3049,7 +3113,7 @@ func SimpleStartKindValues() []SimpleStartKind {
 
 // SimpleStep 欄を持たない中の段
 type SimpleStep struct {
-	Id EntityID `json:"id"`
+	Id StepId `json:"id"`
 
 	Kind SimpleStepKind `json:"kind"`
 }
@@ -3130,10 +3194,10 @@ type SkillCategory struct {
 }
 
 // SkillCategoryId スキルのカテゴリの id
-type SkillCategoryId = TableId
+type SkillCategoryId TableId
 
 // SkillId スキルの表の id
-type SkillId = TableId
+type SkillId TableId
 
 // SkillLevel スキルレベル
 type SkillLevel = int
@@ -3257,13 +3321,19 @@ type StageBaseTemp = int
 // StageLengthMinutes 1段階の長さ。ゲーム内の分。この経過時間ごとに新鮮→劣化→腐敗と進む。省略すると腐敗しない
 type StageLengthMinutes = consts.Minutes
 
+// StartId 最初の段の表の行の id。最初の段の表はどれも1つの id の空間を共有する
+type StartId EntityID
+
+// StepId 中の段の表の行の id。中の段の表はどれも1つの id の空間を共有する
+type StepId EntityID
+
 // StorageRaw 収納ローデータ
 type StorageRaw struct {
 	// LootCount 初期アイテム数のダイス表記。省略時は1
 	LootCount *Dice `json:"lootCount,omitempty"`
 
 	// LootTableId 初期アイテムの抽選に使うItemTable名
-	LootTableId *EntityID `json:"lootTableId,omitempty"`
+	LootTableId *ItemTableId `json:"lootTableId,omitempty"`
 
 	// MaxWeight 収納の最大格納重量
 	MaxWeight Weight `json:"maxWeight"`
@@ -3271,13 +3341,13 @@ type StorageRaw struct {
 
 // StreetCenterLine 車道の中央線を、タイルのどの辺に引いたかで分けた4枚
 type StreetCenterLine struct {
-	East EntityID `json:"east"`
+	East TileId `json:"east"`
 
-	North EntityID `json:"north"`
+	North TileId `json:"north"`
 
-	South EntityID `json:"south"`
+	South TileId `json:"south"`
 
-	West EntityID `json:"west"`
+	West TileId `json:"west"`
 }
 
 // StreetLayout 区域の中の街路の並べ方。grid は全てのチャンクの北と西に街路を引く。
@@ -3313,7 +3383,7 @@ type Strength = int
 // Switch スイッチ。持ち物は「使う」で、置いてある物は隣に立って点け消しでき、オフで生まれる
 type Switch = map[string]interface{}
 
-// TableId 表の id の共通の書式
+// TableId 表の id の共通の書式。表ごとの id の型は `#SkillId: #TableId @rawgen(defined)` のようにこれを参照し、別の Go の型にする
 type TableId = string
 
 // TargetGroup ターゲットグループ
@@ -3376,7 +3446,7 @@ func TargetNumValues() []TargetNum {
 
 // TemplateStart 施設の絵をそのまま置く最初の段。地図の大きさは絵が決める
 type TemplateStart struct {
-	Id EntityID `json:"id"`
+	Id StartId `json:"id"`
 
 	// Template levels の絵の名前
 	Template EntityID `json:"template"`
@@ -3385,7 +3455,7 @@ type TemplateStart struct {
 // TerrainForest リージョンの下地の森。チャンクの単位で塊になって広がり、木を濃く撒く。道は森を避けるが、回り込む方が遠ければ突っ切る
 type TerrainForest struct {
 	// Scatter 森のチャンクに撒く散布の種類
-	Scatter EntityID `json:"scatter"`
+	Scatter ScatterZoneId `json:"scatter"`
 
 	Threshold TerrainThreshold `json:"threshold"`
 }
@@ -3421,7 +3491,7 @@ type Tile struct {
 	Foliage *FoliageId `json:"foliage,omitempty"`
 
 	// Id ground は施設のパレットで下地を残す地形の予約語なので、タイルの id に使わない
-	Id EntityID `json:"id"`
+	Id TileId `json:"id"`
 
 	// Immersion このタイルに立つと、濡れの割合が少なくともこれになる。水の深さ。省くと濡れない
 	Immersion *NeedRatio `json:"immersion,omitempty"`
@@ -3449,13 +3519,16 @@ type Tile struct {
 	Water *bool `json:"water,omitempty"`
 }
 
+// TileId タイル tiles の行の id
+type TileId EntityID
+
 // TileSpawn 計画のタイルを実体化する仕様
 type TileSpawn struct {
 	// Autotile 周りのタイルを見てオートタイルの添字を計算するか。単一の絵柄のタイルは false
 	Autotile bool `json:"autotile"`
 
 	// Tile 生成するタイルの id。壁の計画を壁の見た目の別タイルで生成するときに使う。省くと自身
-	Tile *EntityID `json:"tile,omitempty"`
+	Tile *TileId `json:"tile,omitempty"`
 }
 
 // TileTempModifier 水や植生がタイルの気温に足す補正。℃
@@ -3534,7 +3607,7 @@ type ToolCategory struct {
 }
 
 // ToolCategoryId 道具の分類の id
-type ToolCategoryId = TableId
+type ToolCategoryId TableId
 
 // ToolGrade 道具のグレード。高いほど速く壊し多く得て、段を要するクラフトを満たす
 type ToolGrade = int
@@ -3548,9 +3621,9 @@ type ToolRequirement struct {
 
 // TrailStep 上端から下端への小道と、部屋どうしの小道を引く段
 type TrailStep struct {
-	Id EntityID `json:"id"`
+	Id StepId `json:"id"`
 
-	Tile EntityID `json:"tile"`
+	Tile TileId `json:"tile"`
 }
 
 // TreeStep 部屋から遠い床ほど木を置く段
@@ -3558,7 +3631,7 @@ type TreeStep struct {
 	// Density 部屋から遠い床に木を置く確率
 	Density Chance `json:"density"`
 
-	Id EntityID `json:"id"`
+	Id StepId `json:"id"`
 
 	// LargeTreeChance 木の周りにも木を足す確率
 	LargeTreeChance Chance `json:"largeTreeChance"`
@@ -3790,7 +3863,7 @@ func WetnessStageIdValues() []WetnessStageId {
 type WidenStep struct {
 	Chance Chance `json:"chance"`
 
-	Id EntityID `json:"id"`
+	Id StepId `json:"id"`
 }
 
 // WindSpeed 風速。m/s。上限は外れ値を弾くための値
@@ -3802,4 +3875,4 @@ type Zone struct {
 }
 
 // ZoneId 区域の地区の id
-type ZoneId = TableId
+type ZoneId TableId

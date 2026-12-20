@@ -7,6 +7,7 @@ import (
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/formula"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -19,7 +20,7 @@ import (
 func putOwnerBackpackStack(world w.World, owner ecs.Entity, id string, count int) ecs.Entity {
 	var rep ecs.Entity
 	for range count {
-		e, err := spawnItemBase(world, id)
+		e, err := spawnItemBase(world, rawschema.ItemId(id))
 		if err != nil {
 			panic(err)
 		}
@@ -35,7 +36,7 @@ func ownerBackpackCount(world w.World, owner ecs.Entity) int {
 	q := ecs.NewFilter1[gc.LocationInBackpack](world.ECS).Query()
 	for q.Next() {
 		e := q.Entity()
-		if world.Components.LocationInBackpack.Get(e).Owner == owner && world.Components.RawID.Get(e).ID == "scrap_iron" {
+		if world.Components.LocationInBackpack.Get(e).Owner == owner && world.Components.ItemSource.Get(e).ID == "scrap_iron" {
 			n++
 		}
 	}

@@ -8,6 +8,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/inputmapper"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/widgets/hud"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -240,7 +241,7 @@ func TestCubeFacilityCellMenu_点け消しを出さず外すと閉じるだけ�
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
 	place := func(name string, dx consts.Tile) ecs.Entity {
-		item, err := lifecycle.SpawnBackpackItem(world, name, 1)
+		item, err := lifecycle.SpawnBackpackItem(world, rawschema.ItemId(name), 1)
 		require.NoError(t, err)
 		coord := world.Components.GridElement.Get(cube).Add(plane.Coord[consts.Tile]{X: dx, Y: 1})
 		_, err = lifecycle.PlaceFacility(world, cube, item, coord)

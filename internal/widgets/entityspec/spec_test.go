@@ -477,7 +477,7 @@ func TestUpdateSpec_分解できるアイテムは戻る素材と個数の行を
 	world := testutil.InitTestWorld(t)
 
 	e := world.ECS.NewEntity()
-	world.Components.RawID.Add(e, &gc.RawID{ID: "hammer"})
+	world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "hammer"})
 	world.Components.Material.Add(e, &gc.Material{Kind: "metal"})
 	world.Components.Weight.Add(e, &gc.Weight{Milligram: 4_000_000})
 
@@ -495,9 +495,9 @@ func TestUpdateSpecFromSpec_分解できるアイテムは戻る素材と個数�
 	world := testutil.InitTestWorld(t)
 
 	spec := gc.EntitySpec{
-		RawID:    &gc.RawID{ID: "hammer"},
-		Material: &gc.Material{Kind: "metal"},
-		Weight:   &gc.Weight{Milligram: 4_000_000},
+		ItemSource: &gc.ItemSource{ID: "hammer"},
+		Material:   &gc.Material{Kind: "metal"},
+		Weight:     &gc.Weight{Milligram: 4_000_000},
 	}
 
 	labels := uicore.CollectLabels(entityspec.BuildSpecPanel(entityspec.SpecRowsFromSpec(world, spec), nil))

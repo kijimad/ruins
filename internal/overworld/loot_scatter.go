@@ -47,11 +47,11 @@ func scatterOutdoorLoot(world w.World, runSeed uint64, c plane.Coord[consts.Chun
 		}
 		bl := plane.Coord[consts.Tile]{X: g.offsetX + rel.X, Y: g.offsetY + rel.Y}
 		for _, d := range draws {
-			if d.Name == "" {
+			if d.ID == "" {
 				continue
 			}
-			if err := lifecycle.SpawnFieldLoot(world, d.Name, bl.X, bl.Y, d.Count, rng); err != nil {
-				return fmt.Errorf("failed to place outdoor loot (%s): %w", d.Name, err)
+			if err := lifecycle.SpawnFieldLoot(world, d.ID, bl.X, bl.Y, d.Count, rng); err != nil {
+				return fmt.Errorf("failed to place outdoor loot (%s): %w", d.ID, err)
 			}
 		}
 		occupied[gc.GridElement{Coord: bl}] = true

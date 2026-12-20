@@ -63,11 +63,28 @@ type Name struct {
 	Custom string
 }
 
-// RawID は生成元 raw 定義の Id を保持する同定キー。raw 参照とスタックの同種判定に使う。表示には使わない
-type RawID struct {
-	// ID は英語の id
-	ID string
+// Source は実体を生んだ raw の行の id。K は表の id の型で、具体化ごとに別のコンポーネントになるので、持つかどうかで表が分かる
+type Source[K ~string] struct {
+	ID K
 }
+
+// ItemSource は実体を生んだアイテムの行。据え付けて置物になった設備も持ち続ける
+type ItemSource = Source[rawschema.ItemId]
+
+// PropSource は実体を生んだ置物の行
+type PropSource = Source[rawschema.PropId]
+
+// TileSource は実体を生んだタイルの行
+type TileSource = Source[rawschema.TileId]
+
+// MemberSource は実体を生んだ member の行
+type MemberSource = Source[rawschema.MemberId]
+
+// DecorSource は実体を生んだ地面の飾りの行
+type DecorSource = Source[rawschema.DecorId]
+
+// CubeSource は実体を生んだキューブの行
+type CubeSource = Source[rawschema.CubeId]
 
 // Description は説明
 type Description struct {
@@ -95,7 +112,7 @@ type Player struct{}
 
 // Profession はプレイヤーが選択した職業を保持する
 type Profession struct {
-	ID string // raw.Profession.ID に対応する
+	ID rawschema.ProfessionId // raw.Profession.ID に対応する
 }
 
 // Dead はキャラクターが死亡している状態を示すマーカーコンポーネント
@@ -281,7 +298,7 @@ type Fire struct {
 	AmmoTag             rawschema.AmmoKindId // 使用する弾薬の口径タグ。Ammoコンポーネントの AmmoTag とマッチする
 	LoadedDamageBonus   int                  // 装填中の弾薬によるダメージ修正値。リロード時に設定される
 	LoadedAccuracyBonus int                  // 装填中の弾薬による命中修正値。リロード時に設定される
-	LoadedAmmo          string               // 装填中の弾薬の raw id。リロード時に設定され、撃ち切ると空に戻る。Magazine が正なら必ず設定する
+	LoadedAmmo          rawschema.ItemId     // 装填中の弾薬の raw id。リロード時に設定され、撃ち切ると空に戻る。Magazine が正なら必ず設定する
 }
 
 // UsesAmmo は弾を込めて撃つ武器かを返す。弾倉を持たない武器は弾を使わず、撃つたびに残量だけが減る
@@ -307,16 +324,6 @@ func (f *Fire) GetCost() int { return f.Cost }
 
 // GetTargetType はAttackerの実装
 func (f *Fire) GetTargetType() TargetType { return f.TargetType }
-
-// CommandTable はAI用の、戦闘コマンドテーブル名
-type CommandTable struct {
-	Name string
-}
-
-// DropTable はドロップテーブル名
-type DropTable struct {
-	Name string
-}
 
 // SheetImage はシート画像情報
 type SheetImage struct {

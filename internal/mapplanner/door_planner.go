@@ -4,13 +4,14 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
 // DoorPlanner は部屋の入口にランダムにドアを配置するプランナー。
 // 床タイルの左右または上下が壁であるパターンを検出してドアを置く
 type DoorPlanner struct {
-	DoorChance float64 // ドア生成確率（0.0〜1.0）
-	PropID     string  // 置く扉の置物の行 id
+	DoorChance float64          // ドア生成確率（0.0〜1.0）
+	PropID     rawschema.PropId // 置く扉の置物の行 id
 }
 
 // PlanMeta は全タイルを走査してドアを配置する
@@ -35,7 +36,7 @@ func (p DoorPlanner) PlanMeta(mp *MetaPlan) error {
 
 			mp.Doors = append(mp.Doors, DoorSpec{
 				Coord:       plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
-				Name:        p.PropID,
+				ID:          p.PropID,
 				Orientation: doorOrientation(mp, x, y, width),
 			})
 		}

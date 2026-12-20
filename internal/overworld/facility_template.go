@@ -13,6 +13,7 @@ import (
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
 
@@ -26,12 +27,12 @@ var (
 )
 
 // planFacility は施設 fac の絵を1枚選んで展開する。絵は入口を北に向けて描いてあり、rng で半々に左へ90度回して入口を西の街路へ向ける。左右の反転も半々で選ぶ
-func planFacility(loader *maptemplate.TemplateLoader, fac string, seed uint64, rng *rand.Rand) ([][]maptemplate.MapCell, error) {
+func planFacility(loader *maptemplate.TemplateLoader, fac rawschema.FacilityId, seed uint64, rng *rand.Rand) ([][]maptemplate.MapCell, error) {
 	return planFacilityTurned(loader, fac, seed, rng, 1-rng.IntN(2))
 }
 
 // planFacilityTurned は施設 fac の絵を1枚選び、左回りに turns 回だけ回して展開する。左右の反転は rng で半々に選ぶ
-func planFacilityTurned(loader *maptemplate.TemplateLoader, fac string, seed uint64, rng *rand.Rand, turns int) ([][]maptemplate.MapCell, error) {
+func planFacilityTurned(loader *maptemplate.TemplateLoader, fac rawschema.FacilityId, seed uint64, rng *rand.Rand, turns int) ([][]maptemplate.MapCell, error) {
 	_, cells, err := loader.FacilityChunk(fac, seed)
 	if err != nil {
 		return nil, err
@@ -40,9 +41,9 @@ func planFacilityTurned(loader *maptemplate.TemplateLoader, fac string, seed uin
 }
 
 // cachedPropRows は施設の絵のマスの id から置物の行を引く関数を返す。同じ id は一度だけ引く
-func cachedPropRows(raws rawschema.Raws) func(id string) (rawschema.Prop, error) {
-	rows := map[string]rawschema.Prop{}
-	return func(id string) (rawschema.Prop, error) {
+func cachedPropRows(raws rawschema.Raws) func(id rawschema.PropId) (rawschema.Prop, error) {
+	rows := map[rawschema.PropId]rawschema.Prop{}
+	return func(id rawschema.PropId) (rawschema.Prop, error) {
 		if p, ok := rows[id]; ok {
 			return p, nil
 		}
@@ -63,13 +64,13 @@ func centerOrigin(g chunkGeom, cells [][]maptemplate.MapCell) plane.Coord[consts
 // spawnFacility は施設の絵のマスを、チャンク内の区画の左上 (ox, oy) から実体として置く。
 // 扉は左右か上下の壁から向きを決める。
 // 壁判定の関数と占有したマスを返し、後段の街路の敵が建物の上に湧かないようにする
-func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox, oy consts.Tile, fac string, danger consts.Danger, seed uint64) (func(lx, ly consts.Tile) bool, map[plane.Coord[consts.Tile]]bool, error) {
+func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox, oy consts.Tile, fac rawschema.FacilityId, danger consts.Danger, seed uint64) (func(lx, ly consts.Tile) bool, map[plane.Coord[consts.Tile]]bool, error) {
 	if int(oy)+len(cells) > int(g.chunkH) || int(ox)+len(cells[0]) > int(g.chunkW) {
 		return nil, nil, fmt.Errorf("facility %q %dx%d at %d,%d, chunk %dx%d: %w", fac, len(cells[0]), len(cells), ox, oy, g.chunkW, g.chunkH, errFacilityOutOfChunk)
 	}
 
-	tileRows := map[string]rawschema.Tile{}
-	tileOf := func(id string) (rawschema.Tile, error) {
+	tileRows := map[rawschema.TileId]rawschema.Tile{}
+	tileOf := func(id rawschema.TileId) (rawschema.Tile, error) {
 		if t, ok := tileRows[id]; ok {
 			return t, nil
 		}
@@ -85,7 +86,7 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 		if !inBounds(x, y) || cells[y][x].Terrain == maptemplate.GroundTerrain {
 			return false
 		}
-		t, err := tileOf(cells[y][x].Terrain)
+		t, err := tileOf(rawschema.TileId(cells[y][x].Terrain))
 		return err == nil && t.Passable == nil
 	}
 
@@ -94,7 +95,7 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 		if id == "" {
 			return false, nil
 		}
-		prop, err := propOf(id)
+		prop, err := propOf(rawschema.PropId(id))
 		if err != nil {
 			return false, err
 		}
@@ -131,7 +132,7 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 					return nil, nil, fmt.Errorf("facility %q at %d,%d: %w", fac, x, y, err)
 				}
 			} else {
-				t, err := tileOf(cell.Terrain)
+				t, err := tileOf(rawschema.TileId(cell.Terrain))
 				if err != nil {
 					return nil, nil, fmt.Errorf("facility %q tile at %d,%d: %w", fac, x, y, err)
 				}
@@ -162,12 +163,16 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 }
 
 // checkFacilityGround は下地を残すマス pos の下に、土の地面のタイルが置かれていることを確かめる
-func checkFacilityGround(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileOf func(string) (rawschema.Tile, error)) error {
+func checkFacilityGround(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileOf func(rawschema.TileId) (rawschema.Tile, error)) error {
 	e, ok := tiles[gc.GridElement{Coord: pos}]
-	if !ok || !world.ECS.Alive(e) || !world.Components.RawID.Has(e) {
+	if !ok {
 		return errFacilityGroundNotEarth
 	}
-	t, err := tileOf(world.Components.RawID.Get(e).ID)
+	id, ok := query.TileIDOf(world, e)
+	if !ok {
+		return errFacilityGroundNotEarth
+	}
+	t, err := tileOf(id)
 	if err != nil {
 		return err
 	}
@@ -194,33 +199,33 @@ func spawnFacilityTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos p
 }
 
 // spawnFacilityCell はマスの扉、家具と収納の中身、地面の飾り、床の戦利品、敵を pos へ置く。isDoor はマスの置物が扉か。扉の向きは呼び出し側が壁から決める
-func spawnFacilityCell(world w.World, ix *tileIndex, cell maptemplate.MapCell, isDoor bool, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation, fac string, danger consts.Danger, lootRNG, beingRNG *rand.Rand) error {
+func spawnFacilityCell(world w.World, ix *tileIndex, cell maptemplate.MapCell, isDoor bool, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation, fac rawschema.FacilityId, danger consts.Danger, lootRNG, beingRNG *rand.Rand) error {
 	switch {
 	case isDoor:
-		door, err := lifecycle.SpawnDoor(world, cell.Prop, pos, orientation)
+		door, err := lifecycle.SpawnDoor(world, rawschema.PropId(cell.Prop), pos, orientation)
 		if err != nil {
 			return fmt.Errorf("failed to place facility door at %d,%d: %w", pos.X, pos.Y, err)
 		}
 		ix.addProp(door, pos)
 	case cell.Prop != "" && !ix.hasProp(pos):
-		ent, err := lifecycle.SpawnProp(world, cell.Prop, pos.X, pos.Y)
+		ent, err := lifecycle.SpawnProp(world, rawschema.PropId(cell.Prop), pos.X, pos.Y)
 		if err != nil {
 			return fmt.Errorf("failed to place facility prop (%s at %d,%d): %w", cell.Prop, pos.X, pos.Y, err)
 		}
 		ix.addProp(ent, pos)
-		if err := populateStorageLoot(world, ent, cell.Prop, cell.LootTable, fac, lootRNG); err != nil {
+		if err := populateStorageLoot(world, ent, rawschema.PropId(cell.Prop), rawschema.ItemTableId(cell.LootTable), fac, lootRNG); err != nil {
 			return fmt.Errorf("failed to populate storage loot (%s): %w", cell.Prop, err)
 		}
 	}
 	if cell.Decor != "" {
-		decor, err := lifecycle.SpawnDecor(world, cell.Decor, pos.X, pos.Y)
+		decor, err := lifecycle.SpawnDecor(world, rawschema.DecorId(cell.Decor), pos.X, pos.Y)
 		if err != nil {
 			return fmt.Errorf("failed to place facility decor (%s at %d,%d): %w", cell.Decor, pos.X, pos.Y, err)
 		}
 		ix.addProp(decor, pos)
 	}
 	for range cell.ItemCount {
-		if err := spawnFieldLoot(world, cell.ItemGroup, pos, lootRNG); err != nil {
+		if err := spawnFieldLoot(world, rawschema.ItemGroupId(cell.ItemGroup), pos, lootRNG); err != nil {
 			return fmt.Errorf("failed to place field loot (%s at %d,%d): %w", cell.ItemGroup, pos.X, pos.Y, err)
 		}
 	}
@@ -266,17 +271,17 @@ func voidEnclosedTall(cells [][]maptemplate.MapCell, blocks, isTall func(terrain
 
 // tileIsTall は地形 terrain が高さのあるタイルかを raw のタイルの行から返す
 func tileIsTall(raws rawschema.Raws) func(terrain string) bool {
-	tall := map[string]bool{}
+	tall := map[rawschema.TileId]bool{}
 	tiles := raw.PtrSlice(raws.Tiles)
 	for i := range tiles {
 		tall[tiles[i].Id] = raw.TileIsTall(tiles[i])
 	}
-	return func(terrain string) bool { return tall[terrain] }
+	return func(terrain string) bool { return tall[rawschema.TileId(terrain)] }
 }
 
 // tileBlocksPass は地形 terrain が通れないかを raw のタイルの行から返す。行の無い地形は通れないとする
 func tileBlocksPass(raws rawschema.Raws) func(terrain string) bool {
-	blocks := map[string]bool{}
+	blocks := map[rawschema.TileId]bool{}
 	tiles := raw.PtrSlice(raws.Tiles)
 	for i := range tiles {
 		blocks[tiles[i].Id] = tiles[i].Passable == nil
@@ -285,7 +290,7 @@ func tileBlocksPass(raws rawschema.Raws) func(terrain string) bool {
 		if terrain == maptemplate.GroundTerrain {
 			return false
 		}
-		b, ok := blocks[terrain]
+		b, ok := blocks[rawschema.TileId(terrain)]
 		return !ok || b
 	}
 }

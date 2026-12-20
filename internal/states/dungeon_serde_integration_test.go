@@ -3,6 +3,7 @@ package states
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/rawschema"
 	gs "github.com/kijimaD/ruins/internal/systems"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -279,7 +280,7 @@ func TestDebug_プランナー指定進入で指定プランナーが固定さ�
 	require.NoError(t, drv.Start(world))
 
 	// デバッグのプランナー選択相当: 大部屋を固定してデバッグ遺跡へ入る
-	require.NoError(t, lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, mapplanner.LayoutPlannerType("big_room").Name)))
+	require.NoError(t, lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, rawschema.LayoutId(mapplanner.LayoutPlannerType("big_room").Name))))
 
 	st := &DungeonState{}
 	_, err := st.handleStateChangeRequest(world)
@@ -287,7 +288,7 @@ func TestDebug_プランナー指定進入で指定プランナーが固定さ�
 
 	ruinKey := gc.NewDungeonStage(dungeon.DebugID, 1)
 	assert.Equal(t, ruinKey, query.GetDungeon(world).CurrentStage, "正規経路でデバッグ遺跡1階へ入る")
-	assert.Equal(t, mapplanner.LayoutPlannerType("big_room").Name, query.GetDungeonVisit(world).Planner, "指定した大部屋プランナーが固定される")
+	assert.Equal(t, rawschema.LayoutId("big_room"), query.GetDungeonVisit(world).Planner, "指定した大部屋プランナーが固定される")
 
 	// 不明なプランナー名は握り潰さず error にする
 	require.NoError(t, lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, "存在しないプランナー")))
@@ -310,7 +311,7 @@ func TestDebug_プランナー指定は選ぶたびにフロアを作り直す(t
 	ruinKey := gc.NewDungeonStage(dungeon.DebugID, 1)
 
 	// 1回目: オーバーワールドから大部屋を選んでデバッグ遺跡へ入る
-	require.NoError(t, lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, mapplanner.LayoutPlannerType("big_room").Name)))
+	require.NoError(t, lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, rawschema.LayoutId(mapplanner.LayoutPlannerType("big_room").Name))))
 	_, err := st.handleStateChangeRequest(world)
 	require.NoError(t, err)
 	assert.Equal(t, ruinKey, query.GetDungeon(world).CurrentStage, "デバッグ遺跡1階に入る")
@@ -319,11 +320,11 @@ func TestDebug_プランナー指定は選ぶたびにフロアを作り直す(t
 	sample := first[0] // 作り直しで消えるはずの旧フロアのエンティティ
 
 	// 2回目: デバッグ遺跡に居るまま小部屋を選び直す。自己スワップだが作り直される
-	require.NoError(t, lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, mapplanner.LayoutPlannerType("small_room").Name)))
+	require.NoError(t, lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, rawschema.LayoutId(mapplanner.LayoutPlannerType("small_room").Name))))
 	_, err = st.handleStateChangeRequest(world)
 	require.NoError(t, err)
 	assert.Equal(t, ruinKey, query.GetDungeon(world).CurrentStage, "現ステージはデバッグ遺跡1階のまま")
-	assert.Equal(t, mapplanner.LayoutPlannerType("small_room").Name, query.GetDungeonVisit(world).Planner, "小部屋プランナーに切り替わる")
+	assert.Equal(t, rawschema.LayoutId("small_room"), query.GetDungeonVisit(world).Planner, "小部屋プランナーに切り替わる")
 	assert.False(t, world.ECS.Alive(sample), "旧フロアは捨てられ残らない")
 	require.NotEmpty(t, stage.BoundEntities(world, ruinKey), "作り直したフロアが存在する")
 

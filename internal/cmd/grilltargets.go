@@ -39,9 +39,6 @@ const (
 	grillNamedCountFlag = "named-count"
 )
 
-// grillExcludedDir はテストの対象から外すディレクトリ。Makefile の GO_TEST_PKGS と揃える。
-const grillExcludedDir = "internal/rawschema/gen"
-
 // errGrillTargetsUsage は基点が渡されないか、回数が1未満のときに返す
 var errGrillTargetsUsage = errors.New("usage: grilltargets [--count N] [--named-count N] <base>, N >= 1")
 
@@ -89,9 +86,6 @@ func changedTestFiles(ctx context.Context, git func(context.Context, ...string) 
 	var files []grillFile
 	for i := 0; i+1 < len(fields); i += 2 {
 		st, p := fields[i], fields[i+1]
-		if strings.HasPrefix(p, grillExcludedDir+"/") {
-			continue
-		}
 		f := grillFile{path: p}
 		switch st {
 		case "D":
