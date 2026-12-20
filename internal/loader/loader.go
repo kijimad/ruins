@@ -103,7 +103,7 @@ func LoadRaws() (rawschema.Raws, error) {
 }
 
 // LoadRawsFromDisk はバイナリに埋め込んだ raw でなく、作業ディレクトリの assets にある raw.toml を読む。
-// リポジトリの根から起動したときだけ読める
+// 作業ディレクトリがリポジトリ直下のときだけ読める
 func LoadRawsFromDisk() (rawschema.Raws, error) {
 	return raw.LoadFromFS(os.DirFS("assets"), rawsPath)
 }

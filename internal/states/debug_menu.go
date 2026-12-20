@@ -418,7 +418,7 @@ func debugToggleInvincible(world w.World) error {
 }
 
 // debugReloadRaws は load で raw を読み直して raw と定義の束を入れ替え、地上にいれば帯を raw の生成の調整値で作り直す関数を返す。
-// 読めないか、定義の束を作れないか、生成の調整値が使えない値なら何も変えず、理由はログに出す。
+// 読めないか、定義の束を作れないか、生成の調整値が使えない値なら何も変えず、理由はログに出す。地上でなくても生成の調整値を検査し、raw 全体を1つの正しさで扱う。
 // 既にある実体は生まれた行の id を持ち、引くたびに今の raw から行を読む。行を消すか id を変えて読み直すと、その id を持つ実体を引いたときにエラーで止まる
 func debugReloadRaws(load func() (rawschema.Raws, error)) func(w.World) error {
 	return func(world w.World) error {

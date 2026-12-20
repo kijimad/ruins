@@ -28,6 +28,9 @@ import (
 
 // 入力・アクション・イベント処理を dungeon.go から分離する。DungeonState のメソッドはこのファイルにも置く。
 
+// errRegenerateRequiresOverworld は地上でないのに帯の作り直しを求められたときに返す
+var errRegenerateRequiresOverworld = errors.New("regenerating the band requires the overworld")
+
 // dungeonBindings はダンジョン操作の束縛表。モーダル開閉・動詞直達・移動・視点回転・待機・武器切替。
 // 全行の条件は互いに素で行順に意味は無い
 var dungeonBindings = []keybind.Binding{
@@ -107,7 +110,7 @@ func (st *DungeonState) move(world w.World, base gc.Direction) error {
 func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
 	// UI系アクションは常に実行可能
 	switch action {
-	case ActionOpenDungeonMenu, ActionOpenDebugMenu, ActionReloadRaws, ActionOpenInventory, ActionOpenInteractionMenu, ActionOpenFieldInfo, ActionOpenOverworldMap, inputmapper.ActionOpenKeyHelp, ActionShoot,
+	case ActionOpenDungeonMenu, ActionOpenDebugMenu, ActionOpenInventory, ActionOpenInteractionMenu, ActionOpenFieldInfo, ActionOpenOverworldMap, inputmapper.ActionOpenKeyHelp, ActionShoot,
 		ActionVerbExamine, ActionVerbPlace, ActionVerbConsume, ActionVerbRead, ActionVerbUse, ActionVerbDisassemble, ActionVerbThrow:
 		// UI系はターンを消費しないのでターンチェック不要
 	default:
@@ -128,7 +131,8 @@ func (st *DungeonState) DoAction(world w.World, action inputmapper.ActionID) (es
 	case ActionOpenDebugMenu:
 		return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewDebugMenuState}}, nil
 	case ActionReloadRaws:
-		// 作り直しの求めは、このフレームの後段の handleStateChangeRequest が処理する
+		// 作り直しの求めは、このフレームの後段の handleStateChangeRequest が処理する。動けて継続行動が無いときだけ受けるのは、
+		// 同じフレームで終わる継続行動が出す状態変更の求めと重ならないようにするため
 		return es.Transition[w.World]{Type: es.TransNone}, debugReloadRaws(loader.LoadRawsFromDisk)(world)
 	case ActionOpenInventory:
 		// 所持品は動詞タブ画面の調べるタブで一覧する
@@ -314,7 +318,7 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 		return es.Transition[w.World]{Type: es.TransNone}, nil
 	case gc.DebugRegenerateBand:
 		if st.driver == nil || !query.IsOnOverworld(world) {
-			return es.Transition[w.World]{}, errors.New("regenerating the band requires the overworld")
+			return es.Transition[w.World]{}, errRegenerateRequiresOverworld
 		}
 		if err := st.driver.Regenerate(world, p.Params); err != nil {
 			return es.Transition[w.World]{}, err

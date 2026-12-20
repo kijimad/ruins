@@ -8,6 +8,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/dungeon"
+	es "github.com/kijimaD/ruins/internal/engine/states"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/save"
@@ -353,4 +354,35 @@ func TestDebug_区域へ飛ぶイベントで北の区域の手前まで帯を�
 
 	assert.Greater(t, drv.NorthIndex(), before, "帯が北へ進む")
 	assert.Equal(t, drv.NorthIndex(), query.GetSeamlessBand(world).NorthIndex, "セーブへ残す帯の位置も進む")
+}
+
+func TestDebug_作り直すイベントで帯の値を変えて作り直す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t, testutil.WithUI())
+	updates, draws, serr := gs.NewSchedule(world)
+	require.NoError(t, serr)
+	world.Schedule, world.Drawing = updates, draws
+	drv := overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 3, 3), &overworld.NewGameParams{RunSeed: 5})
+	require.NoError(t, drv.Start(world))
+	p := overworld.DefaultGenParams(world.Resources.RawMaster)
+	p.WideArea.LakeCell = 6
+
+	require.NoError(t, lifecycle.RequestStateChange(world, gc.DebugRegenerateBandEvent(p)))
+	st := &DungeonState{driver: drv}
+	tr, err := st.handleStateChangeRequest(world)
+	require.NoError(t, err)
+
+	assert.Equal(t, es.TransNone, tr.Type)
+	assert.Equal(t, p, query.GetSeamlessBand(world).GenParams)
+}
+
+func TestDebug_作り直すイベントは地上でなければエラーを返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	require.NoError(t, lifecycle.RequestStateChange(world, gc.DebugRegenerateBandEvent(overworld.DefaultGenParams(world.Resources.RawMaster))))
+	st := &DungeonState{}
+	_, err := st.handleStateChangeRequest(world)
+
+	require.ErrorIs(t, err, errRegenerateRequiresOverworld)
 }
