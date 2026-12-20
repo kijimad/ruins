@@ -904,3 +904,49 @@ func TestApplyAttackDamage_武器の残量が尽きると壊れて素手に戻�
 	require.NoError(t, err)
 	assert.Equal(t, gc.InvalidEntity, weapon, "壊れた後は素手で攻撃する")
 }
+
+func TestAttackChargeCost_置物は合う道具で殴れば1でほかは倍(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		target func(world w.World) ecs.Entity
+		tool   bool
+		want   int
+	}{
+		{"敵は道具で殴っても1", func(world w.World) ecs.Entity {
+			return world.ECS.NewEntity()
+		}, true, 1},
+		{"置物を合う道具で殴れば1", func(world w.World) ecs.Entity {
+			e := world.ECS.NewEntity()
+			world.Components.Prop.Add(e, &gc.Prop{})
+			world.Components.PropSource.Add(e, &gc.PropSource{ID: "wooden_crate"})
+			return e
+		}, true, 1},
+		{"置物を道具なしで殴れば倍", func(world w.World) ecs.Entity {
+			e := world.ECS.NewEntity()
+			world.Components.Prop.Add(e, &gc.Prop{})
+			world.Components.PropSource.Add(e, &gc.PropSource{ID: "wooden_crate"})
+			return e
+		}, false, misuseChargeMultiplier},
+		{"据え付けた設備は置物の行が無いので道具で殴っても倍", func(world w.World) ecs.Entity {
+			e := world.ECS.NewEntity()
+			world.Components.Prop.Add(e, &gc.Prop{})
+			world.Components.Deployable.Add(e, &gc.Deployable{})
+			world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "deployable_heater"})
+			return e
+		}, true, misuseChargeMultiplier},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			weapon := gc.InvalidEntity
+			if tt.tool {
+				weapon = world.ECS.NewEntity()
+				world.Components.ItemSource.Add(weapon, &gc.ItemSource{ID: "monkey_wrench"})
+			}
+			assert.Equal(t, tt.want, attackChargeCost(world, weapon, tt.target(world)))
+		})
+	}
+}
