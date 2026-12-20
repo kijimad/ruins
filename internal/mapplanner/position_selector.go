@@ -18,7 +18,7 @@ type positionSelector func(planData *MetaPlan, world w.World) (consts.Tile, cons
 
 // findPosition はセレクタを順に試し、最初に成功した結果を返す。
 // 全セレクタが失敗した場合はエラーを返す
-func findPosition(planData *MetaPlan, world w.World, selectors ...positionSelector) (consts.Tile, consts.Tile, error) {
+func findPosition(planData *MetaPlan, world w.World, selectors ...positionSelector) (x, y consts.Tile, err error) {
 	for _, sel := range selectors {
 		if x, y, ok := sel(planData, world); ok {
 			return x, y, nil

@@ -42,7 +42,7 @@ type bodyXform struct {
 }
 
 // apply は点 (px, pz) を車体の中心の周りに回す
-func (x bodyXform) apply(px, pz float64) (float64, float64) {
+func (x bodyXform) apply(px, pz float64) (rx, rz float64) {
 	dx, dz := px-x.cx, pz-x.cz
 	return x.cx + dx*x.cos - dz*x.sin, x.cz + dx*x.sin + dz*x.cos
 }

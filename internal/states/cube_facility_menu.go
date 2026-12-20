@@ -93,8 +93,8 @@ func (st *CubeFacilityMenuState) doAction(world w.World, action inputmapper.Acti
 }
 
 // gridBounds は設備画面に並べるマスの左上と右下を返す。車体を囲む長方形に、枠を置き足せる外周を1マス足す
-func (st *CubeFacilityMenuState) gridBounds(world w.World) (plane.Coord[consts.Tile], plane.Coord[consts.Tile]) {
-	lo, hi := query.BodyBounds(world, st.cube)
+func (st *CubeFacilityMenuState) gridBounds(world w.World) (lo, hi plane.Coord[consts.Tile]) {
+	lo, hi = query.BodyBounds(world, st.cube)
 	one := plane.Coord[consts.Tile]{X: 1, Y: 1}
 	return lo.Sub(one), hi.Add(one)
 }

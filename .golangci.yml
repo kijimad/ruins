@@ -73,6 +73,7 @@ linters:
         - name: use-slices-sort
         - name: redundant-import-alias
         - name: unnecessary-format
+        - name: confusing-results
     godoclint:
       enable:
         - require-pkg-doc # どのパッケージにも doc を書く

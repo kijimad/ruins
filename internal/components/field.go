@@ -36,10 +36,8 @@ type Rect struct {
 }
 
 // Center は矩形の中心座標を返す
-func (r *Rect) Center() (consts.Tile, consts.Tile) {
-	x := (r.Min.X + r.Max.X) / 2
-	y := (r.Min.Y + r.Max.Y) / 2
-	return x, y
+func (r *Rect) Center() (x, y consts.Tile) {
+	return (r.Min.X + r.Max.X) / 2, (r.Min.Y + r.Max.Y) / 2
 }
 
 // Width は矩形の幅をタイル数で返す。Min と Max は両端を含む閉区間なので Max-Min+1。

@@ -408,7 +408,7 @@ func (bm *MetaPlan) selectRoom() (gc.Rect, int, bool) {
 
 // randomPositionInRoom は指定した部屋内からスポーン可能なランダム座標を探す
 // maxAttemptsを超えても見つからない場合はfalseを返す
-func (bm *MetaPlan) randomPositionInRoom(room gc.Rect, world w.World, maxAttempts int) (consts.Tile, consts.Tile, bool) {
+func (bm *MetaPlan) randomPositionInRoom(room gc.Rect, world w.World, maxAttempts int) (x, y consts.Tile, ok bool) {
 	rw, rh := int(room.Width()), int(room.Height())
 	if rw <= 0 || rh <= 0 {
 		return 0, 0, false
@@ -425,7 +425,7 @@ func (bm *MetaPlan) randomPositionInRoom(room gc.Rect, world w.World, maxAttempt
 
 // randomPositionNear は指定座標の近く、かつ部屋内からスポーン可能なランダム座標を探す。
 // 大部屋でクラスタメンバーを密集させるために使用する
-func (bm *MetaPlan) randomPositionNear(centerX, centerY consts.Tile, radius int, room gc.Rect, world w.World, maxAttempts int) (consts.Tile, consts.Tile, bool) {
+func (bm *MetaPlan) randomPositionNear(centerX, centerY consts.Tile, radius int, room gc.Rect, world w.World, maxAttempts int) (x, y consts.Tile, ok bool) {
 	for range maxAttempts {
 		dx := bm.RNG.IntN(radius*2+1) - radius
 		dy := bm.RNG.IntN(radius*2+1) - radius

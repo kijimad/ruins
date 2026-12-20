@@ -203,12 +203,11 @@ type HealthCondition struct {
 
 // UpdateTimer はタイマーを更新し、Severityを再計算する
 // delta が正なら悪化、負なら回復
-// 戻り値: (前のSeverity, 新しいSeverity)
-func (hc *HealthCondition) UpdateTimer(delta float64) (Severity, Severity) {
-	prevSeverity := hc.Severity
+func (hc *HealthCondition) UpdateTimer(delta float64) (prev, next Severity) {
+	prev = hc.Severity
 	hc.Timer = clamp(hc.Timer+delta, 0, 100)
 	hc.Severity = TimerToSeverity(hc.Timer)
-	return prevSeverity, hc.Severity
+	return prev, hc.Severity
 }
 
 // IsActive はこの状態が発症しているかを返す

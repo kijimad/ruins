@@ -123,13 +123,13 @@ func (g nestGrid) reach(starts []plane.Coord[consts.Tile], avoid func(plane.Coor
 }
 
 // walk は starts から avoid を通らずに歩いて、隣に着ける置物の位置と、歩けたマスを返す
-func (g nestGrid) walk(starts []plane.Coord[consts.Tile], avoid func(plane.Coord[consts.Tile]) bool) (map[plane.Coord[consts.Tile]]bool, map[plane.Coord[consts.Tile]]bool) {
-	seen := map[plane.Coord[consts.Tile]]bool{}
+func (g nestGrid) walk(starts []plane.Coord[consts.Tile], avoid func(plane.Coord[consts.Tile]) bool) (touched, seen map[plane.Coord[consts.Tile]]bool) {
+	seen = map[plane.Coord[consts.Tile]]bool{}
 	for _, s := range starts {
 		seen[s] = true
 	}
 	queue := append([]plane.Coord[consts.Tile]{}, starts...)
-	touched := map[plane.Coord[consts.Tile]]bool{}
+	touched = map[plane.Coord[consts.Tile]]bool{}
 	for len(queue) > 0 {
 		cur := queue[0]
 		queue = queue[1:]
