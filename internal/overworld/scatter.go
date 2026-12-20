@@ -35,8 +35,8 @@ type relSpot struct {
 // scatterEntry は散布物の1候補。実スプライトのある自然物を使う。Big は通行を塞ぐ大物の印で、
 // 位相格子と経路マスクの対象になる。Ref が空文字なら「置かない」を表し、null 重みとして扱う。
 // Satellites があれば anchor 相対の小クラスタを1回で置く。
-type scatterEntry struct {
-	Ref        string
+type scatterEntry[K ~string] struct {
+	Ref        K
 	Weight     int
 	Big        bool
 	Satellites []relSpot
@@ -52,9 +52,9 @@ type scatterCatalog struct {
 	PropDensity  float64
 	LootDensity  float64
 	LootGroup    rawschema.ItemGroupId // 屋外 loot の item group id
-	Entries      []scatterEntry
-	Grass        []scatterEntry // 草の種類と重み
-	Soil         []scatterEntry // 土の飾りの種類と重み
+	Entries      []scatterEntry[rawschema.PropId]
+	Grass        []scatterEntry[rawschema.DecorId] // 草の種類と重み
+	Soil         []scatterEntry[rawschema.DecorId] // 土の飾りの種類と重み
 }
 
 var errScatterZoneMissing = errors.New("scatter zone not found")
@@ -110,13 +110,13 @@ func scatterCatalogFrom(raws rawschema.Raws, zone rawschema.ScatterZoneId) (scat
 	if !ok {
 		return scatterCatalog{}, fmt.Errorf("scatter zone %q: %w", zone, errScatterZoneMissing)
 	}
-	entries := make([]scatterEntry, len(sz.Entries))
+	entries := make([]scatterEntry[rawschema.PropId], len(sz.Entries))
 	for i, e := range sz.Entries {
 		var sats []relSpot
 		for _, s := range raw.PtrSlice(e.Satellites) {
 			sats = append(sats, relSpot{name: s.Name, dx: consts.Tile(s.Dx), dy: consts.Tile(s.Dy)})
 		}
-		entries[i] = scatterEntry{Ref: e.Ref, Weight: int(e.Weight), Big: e.Big, Satellites: sats}
+		entries[i] = scatterEntry[rawschema.PropId]{Ref: rawschema.PropId(e.Ref), Weight: int(e.Weight), Big: e.Big, Satellites: sats}
 	}
 	return scatterCatalog{
 		Zone:         zone,
@@ -132,10 +132,10 @@ func scatterCatalogFrom(raws rawschema.Raws, zone rawschema.ScatterZoneId) (scat
 }
 
 // groundCoverEntries は地面を覆う飾りの行を散布の候補にする
-func groundCoverEntries(rows []rawschema.GroundCoverEntry) []scatterEntry {
-	entries := make([]scatterEntry, 0, len(rows))
+func groundCoverEntries(rows []rawschema.GroundCoverEntry) []scatterEntry[rawschema.DecorId] {
+	entries := make([]scatterEntry[rawschema.DecorId], 0, len(rows))
 	for _, r := range rows {
-		entries = append(entries, scatterEntry{Ref: string(r.Ref), Weight: int(r.Weight)})
+		entries = append(entries, scatterEntry[rawschema.DecorId]{Ref: r.Ref, Weight: int(r.Weight)})
 	}
 	return entries
 }
@@ -230,7 +230,7 @@ func (sc scatterChunk) scatterDecors(runSeed uint64) error {
 			if !sc.accept(rel) {
 				continue
 			}
-			var name string
+			var name rawschema.DecorId
 			switch {
 			case placesGrass(grassSeed, sc.cat.GrassDensity, abs):
 				name = pickScatterEntry(sc.cat.Grass, true, random.Mix2D(grassSeed^scatterVariantChannel, abs.X, abs.Y)).Ref
@@ -240,7 +240,7 @@ func (sc scatterChunk) scatterDecors(runSeed uint64) error {
 				continue
 			}
 			bl := sc.bandLocal(rel)
-			decor, err := lifecycle.SpawnDecor(sc.world, rawschema.DecorId(name), bl.X, bl.Y)
+			decor, err := lifecycle.SpawnDecor(sc.world, name, bl.X, bl.Y)
 			if err != nil {
 				return fmt.Errorf("failed to place ground cover (%s): %w", name, err)
 			}
@@ -281,13 +281,13 @@ func (sc scatterChunk) scatterProps(runSeed uint64, c plane.Coord[consts.Chunk],
 // placeScatterEntry は anchor へ prop を1個置き、Satellites を anchor 相対へ順に置く。anchor が
 // 先に占有されていれば丸ごと諦める。衛星は土系の地面かつ非占有のタイルにだけ置き、収まらない衛星は
 // 落とす。anchor だけ置いて衛星を諦める「尽きたら諦める」方針にする。
-func placeScatterEntry(world w.World, ix *tileIndex, earth earthTiles, occupied map[gc.GridElement]bool, entry scatterEntry, origin plane.Coord[consts.Tile]) error {
+func placeScatterEntry(world w.World, ix *tileIndex, earth earthTiles, occupied map[gc.GridElement]bool, entry scatterEntry[rawschema.PropId], origin plane.Coord[consts.Tile]) error {
 	// scatterTiles は選定時点の occupied で候補を絞るが、その後この関数が衛星を置いて occupied を更新する。
 	// 同じ scatterTiles が返した後続の anchor が、先の entry の衛星に占有されうるので入口で再確認する。
 	if occupied[gc.GridElement{Coord: origin}] {
 		return nil
 	}
-	anchor, err := lifecycle.SpawnProp(world, rawschema.PropId(entry.Ref), origin.X, origin.Y)
+	anchor, err := lifecycle.SpawnProp(world, entry.Ref, origin.X, origin.Y)
 	if err != nil {
 		return fmt.Errorf("failed to place scatter prop (%s): %w", entry.Ref, err)
 	}
@@ -311,15 +311,15 @@ func placeScatterEntry(world w.World, ix *tileIndex, earth earthTiles, occupied 
 
 // pickScatterEntry は重み付きで散布物を1つ選ぶ。bigAllowed が偽なら Big の大物を候補から外し、
 // 実効的に大物を1位相かつ経路外へ寄せる。候補が無ければゼロ値を返す。
-func pickScatterEntry(entries []scatterEntry, bigAllowed bool, h uint64) scatterEntry {
-	i, ok := random.Pick(random.HashRoll(h), entries, func(e scatterEntry) float64 {
+func pickScatterEntry[K ~string](entries []scatterEntry[K], bigAllowed bool, h uint64) scatterEntry[K] {
+	i, ok := random.Pick(random.HashRoll(h), entries, func(e scatterEntry[K]) float64 {
 		if e.Big && !bigAllowed {
 			return 0
 		}
 		return float64(e.Weight)
 	})
 	if !ok {
-		return scatterEntry{}
+		return scatterEntry[K]{}
 	}
 	return entries[i]
 }

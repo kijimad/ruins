@@ -172,13 +172,13 @@ func TestScatterFeature_草と土の飾りを種類を混ぜて撒く(t *testing
 
 	cat, err := scatterCatalogFrom(world.Resources.RawMaster, rawschema.ScatterZoneId(zoneWild))
 	require.NoError(t, err)
-	variants := map[string]bool{}
-	for _, v := range append(append([]scatterEntry{}, cat.Grass...), cat.Soil...) {
+	variants := map[rawschema.DecorId]bool{}
+	for _, v := range append(append([]scatterEntry[rawschema.DecorId]{}, cat.Grass...), cat.Soil...) {
 		variants[v.Ref] = true
 	}
 	kinds := map[string]bool{}
 	for _, p := range collectProps(world) {
-		if variants[p.id] {
+		if variants[rawschema.DecorId(p.id)] {
 			kinds[p.id] = true
 		}
 	}
@@ -269,30 +269,30 @@ func rollHash(f float64) uint64 {
 
 func TestPickScatterEntry_決定的に重みで引く(t *testing.T) {
 	t.Parallel()
-	entries := []scatterEntry{
+	entries := []scatterEntry[rawschema.PropId]{
 		{Ref: "", Weight: 1},
 		{Ref: "a", Weight: 2},
 		{Ref: "b", Weight: 1},
 	}
 	// total=4。[0, 0.25) は null、[0.25, 0.75) は a、[0.75, 1) は b
 	assert.Empty(t, pickScatterEntry(entries, true, rollHash(0)).Ref)
-	assert.Equal(t, "a", pickScatterEntry(entries, true, rollHash(0.25)).Ref)
-	assert.Equal(t, "a", pickScatterEntry(entries, true, rollHash(0.5)).Ref)
-	assert.Equal(t, "b", pickScatterEntry(entries, true, rollHash(0.75)).Ref)
+	assert.Equal(t, rawschema.PropId("a"), pickScatterEntry(entries, true, rollHash(0.25)).Ref)
+	assert.Equal(t, rawschema.PropId("a"), pickScatterEntry(entries, true, rollHash(0.5)).Ref)
+	assert.Equal(t, rawschema.PropId("b"), pickScatterEntry(entries, true, rollHash(0.75)).Ref)
 }
 
 // TestPickScatterEntry_bigAllowed偽はBigを外す は、位相や経路で大物が許されないタイルでは Big を
 // 候補から除いて引くことを固定する。実効的に大物を1位相かつ経路外へ寄せる仕組み。
 func TestPickScatterEntry_bigAllowed偽はBigを外す(t *testing.T) {
 	t.Parallel()
-	entries := []scatterEntry{
+	entries := []scatterEntry[rawschema.PropId]{
 		{Ref: "small", Weight: 1},
 		{Ref: "huge", Weight: 100, Big: true},
 	}
 	for _, f := range []float64{0, 0.5, 0.99} {
-		assert.Equal(t, "small", pickScatterEntry(entries, false, rollHash(f)).Ref, "Big を外すと small だけ引く")
+		assert.Equal(t, rawschema.PropId("small"), pickScatterEntry(entries, false, rollHash(f)).Ref, "Big を外すと small だけ引く")
 	}
-	assert.Equal(t, "huge", pickScatterEntry(entries, true, rollHash(0.5)).Ref, "bigAllowed 真なら Big も引ける")
+	assert.Equal(t, rawschema.PropId("huge"), pickScatterEntry(entries, true, rollHash(0.5)).Ref, "bigAllowed 真なら Big も引ける")
 }
 
 // TestOnBigPhase_位相0のタイルだけ真 は、大物を乗せる位相が P で1つに絞られ実効密度が 1/P に
@@ -371,12 +371,12 @@ func TestScatterCatalogFrom_未登録zoneはerror(t *testing.T) {
 func TestScatterCatalogFrom_地面を覆う草と土の実データ(t *testing.T) {
 	t.Parallel()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
-	grass := []scatterEntry{
+	grass := []scatterEntry[rawschema.DecorId]{
 		{Ref: "grass", Weight: 30}, {Ref: "grass_lush", Weight: 15}, {Ref: "grass_sprig", Weight: 15},
 		{Ref: "weeds", Weight: 10}, {Ref: "grass_dry", Weight: 10}, {Ref: "grass_dark", Weight: 10},
 		{Ref: "grass_dry_sprig", Weight: 10},
 	}
-	soil := []scatterEntry{
+	soil := []scatterEntry[rawschema.DecorId]{
 		{Ref: "soil_pebbles", Weight: 3}, {Ref: "soil_dark", Weight: 3}, {Ref: "soil_dry", Weight: 3}, {Ref: "soil_crack", Weight: 2},
 		{Ref: "soil_gravel", Weight: 3}, {Ref: "soil_frost", Weight: 3}, {Ref: "soil_stones", Weight: 2}, {Ref: "soil_ice", Weight: 1},
 	}
@@ -421,7 +421,7 @@ func TestPlaceScatterEntry_置いた置物と衛星をチャンクの置物の�
 	// 索引を先に作り、置いた後に addProp で足されることを見る
 	require.False(t, ix.hasProp(at(1)))
 
-	entry := scatterEntry{Ref: "window", Satellites: []relSpot{{name: "window", dx: 1}}}
+	entry := scatterEntry[rawschema.PropId]{Ref: "window", Satellites: []relSpot{{name: "window", dx: 1}}}
 	require.NoError(t, placeScatterEntry(world, ix, earthTilesOf(world.Resources.RawMaster), map[gc.GridElement]bool{}, entry, at(1)))
 
 	got := map[consts.Tile]bool{}

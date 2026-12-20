@@ -873,6 +873,7 @@ import (
 // 説明文
 #EntityDescription: string & strings.MinRunes(1) & strings.MaxRunes(200)
 
+// 行の id の書式。これをそのまま参照する定義は、表ごとに別の Go の型になる。id でない値には使わない
 #EntityID: string & strings.MinRunes(1) & strings.MaxRunes(50)
 
 // エンティティ名
@@ -2221,7 +2222,7 @@ import (
 // 時間帯による世界温度への加算。℃
 #TimeOfDayTempModifier: int & >=-50 & <=50
 
-// 表の id の共通の書式
+// 表の id の共通の書式。これをそのまま参照する定義は、表ごとに別の Go の型になる
 #TableId: string & strings.MinRunes(1) & strings.MaxRunes(50) & =~"^[a-z0-9][a-z0-9_]*$"
 
 // 道具の性質。道具の分類とグレードを持つ
