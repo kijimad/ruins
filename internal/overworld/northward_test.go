@@ -79,3 +79,13 @@ func TestGenerateBandAt_開始の行から北へ深さだけ進んだ行を真�
 	}
 	assert.Len(t, ys, int(sb.Rows.Tiles(sb.ChunkH)), "帯と同じ行数のチャンクを作る")
 }
+
+func TestGenerateBandAt_使えない調整値なら生成せずにエラーを返す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	p := DefaultGenParams()
+	p.WideArea.BigPhaseMod = 0
+
+	require.ErrorIs(t, GenerateBandAt(world, 7, 0, p), errInvalidGenParams)
+	assert.Nil(t, query.GetSeamlessBand(world))
+}
