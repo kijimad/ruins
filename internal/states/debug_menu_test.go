@@ -6,6 +6,7 @@ import (
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/testutil"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
@@ -24,13 +25,31 @@ func TestDebugMenuChoices_見出しで分ける(t *testing.T) {
 			headers = append(headers, c.Label)
 		}
 	}
-	assert.Equal(t, []string{"Items", "Body", "Enemies", "Props", "Time", "Weather", "Screens", "Messages", "Stages", "Debug"}, headers)
+	assert.Equal(t, []string{"Spawn items", "Body", "Enemies", "Props", "Time", "Weather", "Screens", "Messages", "Stages", "Diagnostics"}, headers)
 	assert.True(t, choices[0].Header, "どの選択肢もいずれかの見出しの下に入る")
 	for i, c := range choices {
 		if c.Header {
 			assert.Truef(t, i+1 < len(choices) && !choices[i+1].Header, "%s の下に選択肢が無い", c.Label)
 		}
 	}
+}
+
+func TestDebugChoices_日本語の設定でも英語で出す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	draft := overworld.DefaultGenParams()
+	labels := func() []string {
+		choices := append(debugMenuChoices(world), genParamsChoices(world, &draft)...)
+		out := make([]string, 0, len(choices))
+		for _, c := range choices {
+			out = append(out, c.Label)
+		}
+		return out
+	}
+	en := labels()
+
+	query.GetUserSettings(world).Language = "ja"
+	assert.Equal(t, en, labels())
 }
 
 func TestDebugMenuChoices_天候を切り替える(t *testing.T) {

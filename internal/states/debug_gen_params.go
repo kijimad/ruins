@@ -6,15 +6,16 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	es "github.com/kijimaD/ruins/internal/engine/states"
+	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/overworld"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 )
 
-// genParamRow は帯の生成の調整値の1項目。選ぶたびに steps を小さい順に巡る
+// genParamRow は帯の生成の調整値の1項目。label は訳の msgid。選ぶたびに steps を小さい順に巡る
 type genParamRow struct {
-	label string
+	label i18n.Msgid
 	get   func(gc.GenParams) float64
 	set   func(*gc.GenParams, float64)
 	steps []float64
@@ -57,30 +58,30 @@ func nextStep(steps []float64, cur float64) float64 {
 func newDebugGenParamsState(world w.World) es.StateFactory[w.World] {
 	draft := query.GetSeamlessBand(world).GenParams
 	return func() (es.State[w.World], error) {
-		return NewSearchMenu(func(_ w.World) []Choice { return genParamsChoices(&draft) }), nil
+		return NewSearchMenu(func(world w.World) []Choice { return genParamsChoices(world, &draft) }), nil
 	}
 }
 
 // genParamsChoices は下書き draft の各項目と、適用と既定値へ戻す選択肢を返す。ラベルに下書きの今の値を出す
-func genParamsChoices(draft *gc.GenParams) []Choice {
+func genParamsChoices(world w.World, draft *gc.GenParams) []Choice {
 	var choices []Choice
 	add := func(header string, rows []genParamRow) {
 		choices = append(choices, Choice{Label: header, Header: true})
 		for _, r := range rows {
-			choices = append(choices, Choice{Label: fmt.Sprintf("%s: %g", r.label, r.get(*draft)), Run: stayAfter(func(_ w.World) error {
+			choices = append(choices, Choice{Label: fmt.Sprintf("%s: %g", query.T(world, r.label), r.get(*draft)), Run: stayAfter(func(_ w.World) error {
 				r.set(draft, nextStep(r.steps, r.get(*draft)))
 				return nil
 			})})
 		}
 	}
-	add("Wide area", wideAreaParamRows)
-	add("Facility", facilityParamRows)
+	add(query.T(world, "Wide area layer"), wideAreaParamRows)
+	add(query.T(world, "Facility layer"), facilityParamRows)
 	return append(choices,
-		Choice{Label: "Apply", Header: true},
-		Choice{Label: "Apply and regenerate band", Run: popAfter(func(world w.World) error {
+		Choice{Label: query.T(world, "Apply"), Header: true},
+		Choice{Label: query.T(world, "Apply and regenerate band"), Run: popAfter(func(world w.World) error {
 			return lifecycle.RequestStateChange(world, gc.DebugRegenerateBandEvent(*draft))
 		})},
-		Choice{Label: "Reset draft to defaults", Run: stayAfter(func(_ w.World) error {
+		Choice{Label: query.T(world, "Reset draft to defaults"), Run: stayAfter(func(_ w.World) error {
 			*draft = overworld.DefaultGenParams()
 			return nil
 		})},

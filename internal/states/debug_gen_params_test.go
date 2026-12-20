@@ -42,7 +42,7 @@ func TestGenParamsChoices_選んだ項目の下書きを巡らせ適用で作り
 	world := testutil.InitTestWorld(t)
 	draft := overworld.DefaultGenParams()
 	run := func(label string) {
-		choices := genParamsChoices(&draft)
+		choices := genParamsChoices(world, &draft)
 		i := slices.IndexFunc(choices, func(c Choice) bool { return c.Label == label })
 		require.NotEqual(t, -1, i, label)
 		_, err := choices[i].Run(world)
@@ -53,15 +53,15 @@ func TestGenParamsChoices_選んだ項目の下書きを巡らせ適用で作り
 	run("Forest cell: 4")
 	run("Forest cell: 6")
 
-	choices := genParamsChoices(&draft)
+	choices := genParamsChoices(world, &draft)
 	labels := make([]string, 0, len(choices))
 	for _, c := range choices {
 		labels = append(labels, c.Label)
 	}
 	assert.Equal(t, []string{
-		"Wide area",
+		"Wide area layer",
 		"Wide area loot multiplier: 2", "Wide area enemy multiplier: 1", "Roadside range: 1", "Big phase mod: 3", "Forest cell: 8", "Lake cell: 3", "Spacing multiplier: 1",
-		"Facility",
+		"Facility layer",
 		"Facility loot multiplier: 1", "Facility enemy multiplier: 1",
 		"Apply",
 		"Apply and regenerate band", "Reset draft to defaults",

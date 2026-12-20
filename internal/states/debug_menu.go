@@ -30,16 +30,16 @@ func NewDebugMenuState() (es.State[w.World], error) {
 // debugMenuChoices はデバッグメニューの選択肢を返す。開発用のスポーンやメッセージ確認を見出しで分けてまとめる
 func debugMenuChoices(world w.World) []Choice {
 	choices := []Choice{
-		{Label: "Items", Header: true},
-		{Label: "Spawn healing potion (inventory)", Run: popAfter(func(world w.World) error {
+		{Label: query.T(world, "Spawn items"), Header: true},
+		{Label: query.T(world, "Spawn healing potion (inventory)"), Run: popAfter(func(world w.World) error {
 			_, err := lifecycle.SpawnBackpackItem(world, "healing_potion", 1)
 			return err
 		})},
-		{Label: "Spawn ray gun (inventory)", Run: popAfter(func(world w.World) error {
+		{Label: query.T(world, "Spawn ray gun (inventory)"), Run: popAfter(func(world w.World) error {
 			_, err := lifecycle.SpawnBackpackItem(world, "ray_gun", 1)
 			return err
 		})},
-		{Label: "Spawn escape device parts (inventory)", Run: popAfter(func(world w.World) error {
+		{Label: query.T(world, "Spawn escape device parts (inventory)"), Run: popAfter(func(world w.World) error {
 			// 合成して使うクリアの経路を試せるよう、修理のレシピの材料をそろえる
 			for id, count := range map[rawschema.ItemId]int{"broken_escape_core": 1, "signal_amplifier": 1, "power_cell": 2, "electric_wire": 4} {
 				if _, err := lifecycle.SpawnBackpackItem(world, id, count); err != nil {
@@ -48,43 +48,43 @@ func debugMenuChoices(world w.World) []Choice {
 			}
 			return nil
 		})},
-		{Label: "Body", Header: true},
-		{Label: "Inflict conditions", Run: popAfter(debugInflictConditions)},
-		{Label: "Treat all conditions", Run: popAfter(debugTreatAllConditions)},
-		{Label: "Exhaust fatigue", Run: popAfter(debugExhaustFatigue)},
-		{Label: "Starve hunger", Run: popAfter(debugStarveHunger)},
-		{Label: "Soak", Run: popAfter(debugSetWetness(true))},
-		{Label: "Dry off", Run: popAfter(debugSetWetness(false))},
-		{Label: "Damage self (-10 HP)", Run: popAfter(debugDamageSelf(10))},
-		{Label: "Toggle invincible", Run: popAfter(debugToggleInvincible)},
-		{Label: "Enemies", Header: true},
-		{Label: "Spawn enemy: fireball (hostile)", Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "fireball") })},
-		{Label: "Spawn enemy: moss turtle (neutral)", Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "moss_turtle") })},
-		{Label: "Spawn enemy: rat (cowardly)", Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "rat") })},
-		{Label: "Spawn enemy: iron sentinel (stationary)", Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "iron_sentinel") })},
-		{Label: "Spawn enemy: poison spider (wallHug)", Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "poison_spider") })},
-		{Label: "Spawn enemy: slime (swarm)", Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "slime") })},
-		{Label: "Spawn enemy: skeleton soldier (patrol)", Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "skeleton_soldier") })},
-		{Label: "Spawn enemy: stray dog (territorial)", Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "stray_dog") })},
-		{Label: "Kill nearby enemies", Run: popAfter(debugKillNearbyEnemies)},
-		{Label: "Props", Header: true},
-		{Label: "Spawn prop: moving_stone (move cost)", Run: stayAfter(func(world w.World) error { return spawnPropNearPlayer(world, "moving_stone") })},
-		{Label: "Spawn prop: hearth", Run: stayAfter(func(world w.World) error { return spawnPropNearPlayer(world, "hearth") })},
-		{Label: "Spawn prop: barrel (destructible)", Run: stayAfter(func(world w.World) error { return spawnPropNearPlayer(world, "barrel") })},
-		{Label: "Spawn prop: construction_sign (impassable)", Run: stayAfter(func(world w.World) error { return spawnPropNearPlayer(world, "construction_sign") })},
-		{Label: "Spawn prop: wooden crate (storage, with items)", Run: stayAfter(spawnStorageWithItems)},
-		{Label: "Time", Header: true},
-		{Label: "Advance time of day", Run: popAfter(func(world w.World) error {
+		{Label: query.T(world, "Body"), Header: true},
+		{Label: query.T(world, "Inflict conditions"), Run: popAfter(debugInflictConditions)},
+		{Label: query.T(world, "Treat all conditions"), Run: popAfter(debugTreatAllConditions)},
+		{Label: query.T(world, "Exhaust fatigue"), Run: popAfter(debugExhaustFatigue)},
+		{Label: query.T(world, "Starve hunger"), Run: popAfter(debugStarveHunger)},
+		{Label: query.T(world, "Soak"), Run: popAfter(debugSetWetness(true))},
+		{Label: query.T(world, "Dry off"), Run: popAfter(debugSetWetness(false))},
+		{Label: query.T(world, "Damage self (-10 HP)"), Run: popAfter(debugDamageSelf(10))},
+		{Label: query.T(world, "Toggle invincible"), Run: popAfter(debugToggleInvincible)},
+		{Label: query.T(world, "Enemies"), Header: true},
+		{Label: query.T(world, "Spawn enemy: fireball (hostile)"), Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "fireball") })},
+		{Label: query.T(world, "Spawn enemy: moss turtle (neutral)"), Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "moss_turtle") })},
+		{Label: query.T(world, "Spawn enemy: rat (cowardly)"), Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "rat") })},
+		{Label: query.T(world, "Spawn enemy: iron sentinel (stationary)"), Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "iron_sentinel") })},
+		{Label: query.T(world, "Spawn enemy: poison spider (wallHug)"), Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "poison_spider") })},
+		{Label: query.T(world, "Spawn enemy: slime (swarm)"), Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "slime") })},
+		{Label: query.T(world, "Spawn enemy: skeleton soldier (patrol)"), Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "skeleton_soldier") })},
+		{Label: query.T(world, "Spawn enemy: stray dog (territorial)"), Run: stayAfter(func(world w.World) error { return spawnEnemyNearPlayer(world, "stray_dog") })},
+		{Label: query.T(world, "Kill nearby enemies"), Run: popAfter(debugKillNearbyEnemies)},
+		{Label: query.T(world, "Props"), Header: true},
+		{Label: query.T(world, "Spawn prop: moving_stone (move cost)"), Run: stayAfter(func(world w.World) error { return spawnPropNearPlayer(world, "moving_stone") })},
+		{Label: query.T(world, "Spawn prop: hearth"), Run: stayAfter(func(world w.World) error { return spawnPropNearPlayer(world, "hearth") })},
+		{Label: query.T(world, "Spawn prop: barrel (destructible)"), Run: stayAfter(func(world w.World) error { return spawnPropNearPlayer(world, "barrel") })},
+		{Label: query.T(world, "Spawn prop: construction_sign (impassable)"), Run: stayAfter(func(world w.World) error { return spawnPropNearPlayer(world, "construction_sign") })},
+		{Label: query.T(world, "Spawn prop: wooden crate (storage, with items)"), Run: stayAfter(spawnStorageWithItems)},
+		{Label: query.T(world, "Time"), Header: true},
+		{Label: query.T(world, "Advance time of day"), Run: popAfter(func(world w.World) error {
 			query.GetGameTime(world).AdvanceToNextTimeOfDay()
 			return nil
 		})},
-		{Label: "Advance to spawner appearance", Run: popAfter(func(world w.World) error {
+		{Label: query.T(world, "Advance to spawner appearance"), Run: popAfter(func(world w.World) error {
 			// 次にスポナーが現れる夜明けへ置く
 			gt := query.GetGameTime(world)
 			gt.TotalTurns = query.NextSpawnerAppearTurn(gt.TotalTurns)
 			return nil
 		})},
-		{Label: "Advance to raid night", Run: popAfter(func(world w.World) error {
+		{Label: query.T(world, "Advance to raid night"), Run: popAfter(func(world w.World) error {
 			// 帯の中のスポナーの一番近い襲撃のターンへ置く
 			gt := query.GetGameTime(world)
 			if next, ok := query.NextRaidTurn(world, gt.TotalTurns); ok {
@@ -92,17 +92,17 @@ func debugMenuChoices(world w.World) []Choice {
 			}
 			return nil
 		})},
-		{Label: "Advance season", Run: popAfter(func(world w.World) error {
+		{Label: query.T(world, "Advance season"), Run: popAfter(func(world w.World) error {
 			query.GetGameTime(world).AdvanceToNextSeason()
 			return nil
 		})},
 	}
 	// 天候ごとに、その天候へ切り替えて1スペル分続ける選択肢を足す
-	choices = append(choices, Choice{Label: "Weather", Header: true})
+	choices = append(choices, Choice{Label: query.T(world, "Weather"), Header: true})
 	for k := range gc.NumWeatherKind {
 		kind := gc.WeatherKind(k)
 		def := world.Resources.WeatherDefs.Kinds[kind]
-		choices = append(choices, Choice{Label: "Set weather: " + string(def.Name), Run: popAfter(func(world w.World) error {
+		choices = append(choices, Choice{Label: query.T(world, "Set weather: ") + string(def.Name), Run: popAfter(func(world w.World) error {
 			weather := query.GetWeather(world)
 			weather.Current = kind
 			weather.UntilTurn = query.GetGameTime(world).TotalTurns + def.SpellTurnsMax
@@ -110,24 +110,24 @@ func debugMenuChoices(world w.World) []Choice {
 		})})
 	}
 	choices = append(choices, []Choice{
-		{Label: "Screens", Header: true},
-		{Label: "Game over", Run: pushChoice(NewGameOverMessageState)},
-		{Label: "Run result (death screen)", Run: func(world w.World) (es.Transition[w.World], error) {
+		{Label: query.T(world, "Screens"), Header: true},
+		{Label: query.T(world, "Game over"), Run: pushChoice(NewGameOverMessageState)},
+		{Label: query.T(world, "Run result (death screen)"), Run: func(world w.World) (es.Transition[w.World], error) {
 			// 死因に目印の debug を入れて結果画面を確認する
 			if s := query.GetRunStats(world); s != nil {
 				s.Cause = gc.CauseDebug
 			}
 			return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewRunResultState}}, nil
 		}},
-		{Label: "Run result (clear screen)", Run: func(_ w.World) (es.Transition[w.World], error) {
+		{Label: query.T(world, "Run result (clear screen)"), Run: func(_ w.World) (es.Transition[w.World], error) {
 			return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{NewRunClearState}}, nil
 		}},
-		{Label: "Opening", Run: pushChoice(NewOpeningState)},
-		{Label: "Name input", Run: pushChoice(NewCharacterNamingState)},
-		{Label: "Job selection", Run: pushChoice(NewCharacterJobState("Ash"))},
-		{Label: "Messages", Header: true},
-		{Label: "Message display test", Run: pushMessage(messagedata.NewSystemMessage("The game was saved automatically.\n\nYour progress has been recorded safely."))},
-		{Label: "Item acquisition event", Run: func(world w.World) (es.Transition[w.World], error) {
+		{Label: query.T(world, "Opening"), Run: pushChoice(NewOpeningState)},
+		{Label: query.T(world, "Name input"), Run: pushChoice(NewCharacterNamingState)},
+		{Label: query.T(world, "Job selection"), Run: pushChoice(NewCharacterJobState("Ash"))},
+		{Label: query.T(world, "Messages"), Header: true},
+		{Label: query.T(world, "Message display test"), Run: pushMessage(messagedata.NewSystemMessage("The game was saved automatically.\n\nYour progress has been recorded safely."))},
+		{Label: query.T(world, "Item acquisition event"), Run: func(world w.World) (es.Transition[w.World], error) {
 			player, err := query.GetPlayerEntity(world)
 			if err != nil {
 				return es.Transition[w.World]{}, err
@@ -141,19 +141,19 @@ func debugMenuChoices(world w.World) []Choice {
 			md.AddText("Found a treasure chest.\n\nObtained iron.\nObtained a wooden stick.\nObtained 2 ferrite cores.\n")
 			return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{func() (es.State[w.World], error) { return NewMessageState(md) }}}, nil
 		}},
-		{Label: "Chained message test", Run: pushMessage(messagedata.NewSystemMessage("Battle begins.").SystemMessage("Sword clashes against sword.").SystemMessage("Victory."))},
-		{Label: "Long message test", Run: pushMessage(messagedata.NewSystemMessage("This is a test of a very long message.\n\nThe message window resizes automatically, and we confirm that even long text is displayed properly.\n\nThis test verifies that multi-line text and line breaks are handled correctly, and that the window background and border are drawn properly.\n\nMixed content should also display without any problems.\nLet us check punctuation, symbols, and numbers like 123 as well."))},
-		{Label: "Choice branch message test", Run: pushMessage(messagedata.NewDialogMessage("Encountered an enemy.", "").
+		{Label: query.T(world, "Chained message test"), Run: pushMessage(messagedata.NewSystemMessage("Battle begins.").SystemMessage("Sword clashes against sword.").SystemMessage("Victory."))},
+		{Label: query.T(world, "Long message test"), Run: pushMessage(messagedata.NewSystemMessage("This is a test of a very long message.\n\nThe message window resizes automatically, and we confirm that even long text is displayed properly.\n\nThis test verifies that multi-line text and line breaks are handled correctly, and that the window background and border are drawn properly.\n\nMixed content should also display without any problems.\nLet us check punctuation, symbols, and numbers like 123 as well."))},
+		{Label: query.T(world, "Choice branch message test"), Run: pushMessage(messagedata.NewDialogMessage("Encountered an enemy.", "").
 			WithChoiceMessage("Fight", messagedata.NewSystemMessage("Fought.")).
 			WithChoiceMessage("Negotiate", messagedata.NewSystemMessage("Negotiated.")).
 			WithChoiceMessage("Flee", messagedata.NewSystemMessage("Fled.")))},
-		{Label: "Message with background test", Run: func(_ w.World) (es.Transition[w.World], error) {
+		{Label: query.T(world, "Message with background test"), Run: func(_ w.World) (es.Transition[w.World], error) {
 			md := messagedata.NewDialogMessage("This is a test of a message with a background.", "System")
 			md.BackgroundKey = "hospital1"
 			return es.Transition[w.World]{Type: es.TransPush, NewStateFuncs: []es.StateFactory[w.World]{func() (es.State[w.World], error) { return NewMessageState(md) }}}, nil
 		}},
-		{Label: "Stages", Header: true},
-		{Label: "Start overworld", Run: func(world w.World) (es.Transition[w.World], error) {
+		{Label: query.T(world, "Stages"), Header: true},
+		{Label: query.T(world, "Start overworld"), Run: func(world w.World) (es.Transition[w.World], error) {
 			return es.Transition[w.World]{Type: es.TransReplace, NewStateFuncs: []es.StateFactory[w.World]{newGameState(world)}}, nil
 		}},
 	}...)
@@ -163,7 +163,7 @@ func debugMenuChoices(world w.World) []Choice {
 	planners := mapplanner.ProceduralPlannerTypes(world.Resources.RawMaster)
 	for i := range planners {
 		name := planners[i].Name
-		choices = append(choices, Choice{Label: "Generate debug dungeon " + name, Run: popAfter(func(world w.World) error {
+		choices = append(choices, Choice{Label: query.T(world, "Generate debug dungeon ") + name, Run: popAfter(func(world w.World) error {
 			return lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, rawschema.LayoutId(name)))
 		})})
 	}
@@ -175,34 +175,34 @@ func debugMenuChoices(world w.World) []Choice {
 	}
 	for i := range districts {
 		id := districts[i].Id
-		choices = append(choices, Choice{Label: "Jump to next district " + string(id), Run: popAfter(func(world w.World) error {
+		choices = append(choices, Choice{Label: query.T(world, "Jump to next district ") + string(id), Run: popAfter(func(world w.World) error {
 			return lifecycle.RequestStateChange(world, gc.DebugJumpToDistrictEvent(id))
 		})})
 	}
 	if query.IsOnOverworld(world) {
 		// 下書きの画面に入れ替える。適用の求めはデバッグメニューが積まれたままだと処理されない
-		choices = append(choices, Choice{Label: "Edit overworld generation params", Run: func(world w.World) (es.Transition[w.World], error) {
+		choices = append(choices, Choice{Label: query.T(world, "Edit overworld generation params"), Run: func(world w.World) (es.Transition[w.World], error) {
 			return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newDebugGenParamsState(world)}}, nil
 		}})
 	}
 
 	// 街用NPC・収納箱をスポーン地点の隣に固定配置したデバッグステージへ入る。
 	// 街の会話・売買・収納を入ってすぐテストできる
-	choices = append(choices, Choice{Label: "Generate debug stage", Run: popAfter(func(world w.World) error {
+	choices = append(choices, Choice{Label: query.T(world, "Generate debug stage"), Run: popAfter(func(world w.World) error {
 		return lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugTownID, debugTownLayout))
 	})})
 
 	choices = append(choices,
-		Choice{Label: "Debug", Header: true},
-		Choice{Label: "Toggle debug display", Run: popAfter(func(world w.World) error {
+		Choice{Label: query.T(world, "Diagnostics"), Header: true},
+		Choice{Label: query.T(world, "Toggle debug display"), Run: popAfter(func(world w.World) error {
 			world.Resources.Config.ShowMapDebug = !world.Resources.Config.ShowMapDebug
 			world.Resources.Config.ShowAIDebug = !world.Resources.Config.ShowAIDebug
 			world.Resources.Config.NoEncounter = !world.Resources.Config.NoEncounter
 			return nil
 		})},
-		Choice{Label: "Toggle performance monitor", Run: popAfter(debugToggleMonitor)},
-		Choice{Label: "Component list", Run: pushChoice(NewComponentDebugState)},
-		Choice{Label: "Close", Run: func(_ w.World) (es.Transition[w.World], error) {
+		Choice{Label: query.T(world, "Toggle performance monitor"), Run: popAfter(debugToggleMonitor)},
+		Choice{Label: query.T(world, "Component list"), Run: pushChoice(NewComponentDebugState)},
+		Choice{Label: query.T(world, "Close debug menu"), Run: func(_ w.World) (es.Transition[w.World], error) {
 			return es.Transition[w.World]{Type: es.TransPop}, nil
 		}},
 	)
