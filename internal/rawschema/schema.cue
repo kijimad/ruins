@@ -44,7 +44,7 @@ import (
 }
 
 // 弾の口径の id
-#AmmoKindId: #TableId
+#AmmoKindId: #TableId @rawgen(defined)
 
 // 防具の防御力
 #ArmorDefense: int & >=0 & <=999
@@ -111,7 +111,7 @@ import (
 #BodyFunc: "consciousness" | "manipulation" | "moving" | "sight" @rawgen(prefix)
 
 // 部位の id
-#BodyPartId: #TableId
+#BodyPartId: #TableId @rawgen(defined)
 
 // 本の設定
 #Book: {
@@ -123,7 +123,7 @@ import (
 #CombatPolicyType: "attack" | "evade" | "ignore" | "passive"
 
 // 体の攻撃 bodyAttacks の行の id
-#BodyAttackId: #EntityID
+#BodyAttackId: #EntityID @rawgen(defined)
 
 // 体の攻撃。体に備わり、拾えない攻撃
 #BodyAttack: {
@@ -133,7 +133,7 @@ import (
 }
 
 // コマンド表 commandTables の行の id
-#CommandTableId: #EntityID
+#CommandTableId: #EntityID @rawgen(defined)
 
 // コマンドテーブル
 #CommandTable: {
@@ -321,7 +321,7 @@ import (
 }
 
 // ドロップ表 dropTables の行の id
-#DropTableId: #EntityID
+#DropTableId: #EntityID @rawgen(defined)
 
 // ドロップテーブル
 #DropTable: {
@@ -346,7 +346,7 @@ import (
 #StreetLayout: "grid" | "connected" @rawgen(prefix)
 
 // 区域 districts の行の id
-#DistrictId: #EntityID
+#DistrictId: #EntityID @rawgen(defined)
 
 // 区域の種類。複数のチャンクにまたがる施設の集まり。枠ごとに大きさを重みで1つ選び、
 // 余った縦の範囲から位置を選ぶ。区域は枠の縦の範囲 spacing - separation からはみ出さない
@@ -445,7 +445,7 @@ import (
 }
 
 // 道 roads の行の id
-#RoadId: #EntityID
+#RoadId: #EntityID @rawgen(defined)
 
 // 道の種類。網の幹線と、区域・集落・墜落現場の行が id で指す。1つのチャンクで種類の違う道が交われば、幅の広い道を先に敷き、
 // 交わる所は先の道のまま残す
@@ -546,7 +546,7 @@ import (
 }
 
 // ダンジョン dungeons の行の id
-#DungeonId: #EntityID
+#DungeonId: #EntityID @rawgen(defined)
 
 // フロアを生成して潜るダンジョン。id はステージの識別名で、遺跡の入口が指す
 #Dungeon: {
@@ -662,7 +662,7 @@ import (
 }
 
 // 間取り layouts の行の id
-#LayoutId: #EntityID
+#LayoutId: #EntityID @rawgen(defined)
 
 // ダンジョンのフロアの間取り。最初の段で部屋を決め、中の段を並びの順に走らせる
 #Layout: {
@@ -678,7 +678,7 @@ import (
 }
 
 // 最初の段の表の行の id。最初の段の表はどれも1つの id の空間を共有する
-#StartId: #EntityID
+#StartId: #EntityID @rawgen(defined)
 
 // 矩形の部屋を、上端と下端に1つずつと rooms の数だけ置く最初の段
 #RectRoomStart: {
@@ -727,7 +727,7 @@ import (
 #SimpleStartKind: "full_room" @rawgen(prefix)
 
 // 中の段の表の行の id。中の段の表はどれも1つの id の空間を共有する
-#StepId: #EntityID
+#StepId: #EntityID @rawgen(defined)
 
 // 部屋どうしを直線の廊下で結ぶ段
 #CorridorStep: {
@@ -848,7 +848,7 @@ import (
 }
 
 // 敵の表 enemyTables の行の id
-#EnemyTableId: #EntityID
+#EnemyTableId: #EntityID @rawgen(defined)
 
 // 敵テーブル
 #EnemyTable: {
@@ -873,7 +873,7 @@ import (
 // 説明文
 #EntityDescription: string & strings.MinRunes(1) & strings.MaxRunes(200)
 
-// 行の id の書式。これをそのまま参照する定義は、表ごとに別の Go の型になる。id でない値の定義の土台にはしない
+// 行の id の書式。表ごとの id の型は `#PropId: #EntityID @rawgen(defined)` のようにこれを参照し、別の Go の型にする
 #EntityID: string & strings.MinRunes(1) & strings.MaxRunes(50)
 
 // エンティティ名
@@ -898,7 +898,7 @@ import (
 #EquipmentCategory: "HEAD" | "TORSO" | "ARMS" | "HANDS" | "LEGS" | "FEET" | "JEWELRY" @rawgen(prefix)
 
 // 施設 facilities の行の id
-#FacilityId: #EntityID
+#FacilityId: #EntityID @rawgen(defined)
 
 // 施設1種。区域の建物、集落、点在ランドマーク、墜落現場が、施設の絵をこの id で引く
 #Facility: {
@@ -1050,7 +1050,7 @@ import (
 #EscapeDevice: {}
 
 // キューブ cubes の行の id
-#CubeId: #EntityID
+#CubeId: #EntityID @rawgen(defined)
 
 // 運転する設備の車。車体は枠をつないだ形で、名前と説明のほかは載せた設備から導く
 #Cube: {
@@ -1086,7 +1086,7 @@ import (
 }
 
 // 植生の id
-#FoliageId: #TableId
+#FoliageId: #TableId @rawgen(defined)
 
 // 鮮度の段階の境目と表示名と、食べたとき得る栄養の割合
 #FreshnessStage: {
@@ -1193,7 +1193,7 @@ import (
 #IsPlayer: bool
 
 // アイテム items の行の id
-#ItemId: #EntityID
+#ItemId: #EntityID @rawgen(defined)
 
 // アイテム
 #Item: {
@@ -1314,7 +1314,7 @@ import (
 #ItemCount: int & >=1 & <=9999
 
 // アイテムグループの行の id。itemGroups と itemCollections は1つの id の空間を共有する
-#ItemGroupId: #EntityID
+#ItemGroupId: #EntityID @rawgen(defined)
 
 // アイテムグループ。エントリ群から weight の比で1つだけ選ぶ
 #ItemGroup: {
@@ -1334,7 +1334,7 @@ import (
 }
 
 // アイテムの表 itemTables の行の id
-#ItemTableId: #EntityID
+#ItemTableId: #EntityID @rawgen(defined)
 
 // アイテムテーブル
 #ItemTable: {
@@ -1372,7 +1372,7 @@ import (
 }
 
 // リージョン regions の行の id
-#RegionId: #EntityID
+#RegionId: #EntityID @rawgen(defined)
 
 // 北への旅を危険度で区切った土地。出す区域・目印・散布・寒さを決める。危険度の範囲が同じ行は1つの段で、
 // 挑戦ごとに段から1つを重みで引く
@@ -1444,7 +1444,7 @@ import (
 #MagazineSize: int & >=1 & <=100
 
 // 地図の記号 mapGlyphs の行の id
-#MapGlyphId: #EntityID
+#MapGlyphId: #EntityID @rawgen(defined)
 
 // 俯瞰地図の記号1種。id は地物・施設の種別 id
 #MapGlyph: {
@@ -1473,7 +1473,7 @@ import (
 #MemberNeed: "hunger" | "fatigue" | "wetness" | "body_temp" @rawgen(prefix)
 
 // 材質の id
-#MaterialId: #TableId
+#MaterialId: #TableId @rawgen(defined)
 
 // 素材必要数
 #MaterialAmount: int & >=1 & <=99
@@ -1500,7 +1500,7 @@ import (
 }
 
 // member の行の id
-#MemberId: #EntityID
+#MemberId: #EntityID @rawgen(defined)
 
 // メンバー
 #Member: {
@@ -1610,7 +1610,7 @@ import (
 }
 
 // 職業ID
-#ProfessionId: #TableId
+#ProfessionId: #TableId @rawgen(defined)
 
 // 職業初期所持アイテム
 #ProfessionItem: {
@@ -1632,7 +1632,7 @@ import (
 #ProficiencyPerLevel: int & >=-100 & <=100
 
 // 置物 props の行の id
-#PropId: #EntityID
+#PropId: #EntityID @rawgen(defined)
 
 // 置物
 #Prop: {
@@ -1706,7 +1706,7 @@ import (
 }
 
 // 地面の飾り decors の行の id
-#DecorId: #EntityID
+#DecorId: #EntityID @rawgen(defined)
 
 // 草や土の模様のような地面の飾り。置物でもアイテムでもなく、通行・操作・拾得・積み込みのどれにも関わらない
 #Decor: {
@@ -1716,7 +1716,7 @@ import (
 }
 
 // 跡 remains の行の id
-#RemainsId: #EntityID
+#RemainsId: #EntityID @rawgen(defined)
 
 // 敵や物が消えた跡に床へ残す装飾。描画順は跡の段に決まっているので行に持たない
 #Remains: {
@@ -1961,7 +1961,7 @@ import (
 }
 
 // 散布ゾーン scatterZones の行の id
-#ScatterZoneId: #EntityID
+#ScatterZoneId: #EntityID @rawgen(defined)
 
 // 開けた地形の散布ゾーン1種。grass は草を置くタイルに、soil は草の生えていない土へ soilDensity の確率で置く地面の飾り。
 // entries は木・低木・岩のような置物
@@ -2001,7 +2001,7 @@ import (
 #Sensation: int & >=-100 & <=100
 
 // 集落 settlements の行の id
-#SettlementId: #EntityID
+#SettlementId: #EntityID @rawgen(defined)
 
 // 道の脇に建つ集落1種。道の計画が集落の枠ごとに道に接するチャンクを1つ選び、そこで weight の比で種類を選んで、
 // チャンクの中央に施設 facility の絵を扉が道の側を向く向きで置く。id は地図の記号の id を兼ねる。行の順に重みを積む
@@ -2074,10 +2074,10 @@ import (
 }
 
 // スキルのカテゴリの id
-#SkillCategoryId: #TableId
+#SkillCategoryId: #TableId @rawgen(defined)
 
 // スキルの表の id
-#SkillId: #TableId
+#SkillId: #TableId @rawgen(defined)
 
 // スキルレベル
 #SkillLevel: int & >=0 & <=100
@@ -2155,7 +2155,7 @@ import (
 #TargetNum: "SINGLE" | "ALL"
 
 // タイル tiles の行の id
-#TileId: #EntityID
+#TileId: #EntityID @rawgen(defined)
 
 // タイル
 #Tile: {
@@ -2230,7 +2230,7 @@ import (
 // 時間帯による世界温度への加算。℃
 #TimeOfDayTempModifier: int & >=-50 & <=50
 
-// 表の id の共通の書式。これをそのまま参照する定義は、表ごとに別の Go の型になる
+// 表の id の共通の書式。表ごとの id の型は `#SkillId: #TableId @rawgen(defined)` のようにこれを参照し、別の Go の型にする
 #TableId: string & strings.MinRunes(1) & strings.MaxRunes(50) & =~"^[a-z0-9][a-z0-9_]*$"
 
 // 道具の性質。道具の分類とグレードを持つ
@@ -2258,7 +2258,7 @@ import (
 }
 
 // 道具の分類の id
-#ToolCategoryId: #TableId
+#ToolCategoryId: #TableId @rawgen(defined)
 
 // 道具のグレード。高いほど速く壊し多く得て、段を要するクラフトを満たす
 #ToolGrade: int & >=1 & <=3
@@ -2400,4 +2400,4 @@ import (
 }
 
 // 区域の地区の id
-#ZoneId: #TableId
+#ZoneId: #TableId @rawgen(defined)

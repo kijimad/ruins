@@ -1054,7 +1054,7 @@ type EnergyStore struct {
 // EntityDescription 説明文
 type EntityDescription = string
 
-// EntityID 行の id の書式。これをそのまま参照する定義は、表ごとに別の Go の型になる。id でない値の定義の土台にはしない
+// EntityID 行の id の書式。表ごとの id の型は `#PropId: #EntityID @rawgen(defined)` のようにこれを参照し、別の Go の型にする
 type EntityID = string
 
 // EntityName エンティティ名
@@ -3380,7 +3380,7 @@ type Strength = int
 // Switch スイッチ。持ち物は「使う」で、置いてある物は隣に立って点け消しでき、オフで生まれる
 type Switch = map[string]interface{}
 
-// TableId 表の id の共通の書式。これをそのまま参照する定義は、表ごとに別の Go の型になる
+// TableId 表の id の共通の書式。表ごとの id の型は `#SkillId: #TableId @rawgen(defined)` のようにこれを参照し、別の Go の型にする
 type TableId = string
 
 // TargetGroup ターゲットグループ

@@ -59,17 +59,17 @@ func TestQualifiedType_書き方の誤りはエラー(t *testing.T) {
 	}
 }
 
-func TestGenerate_別の定義をそのまま参照する定義は新しい型にする(t *testing.T) {
+func TestGenerate_definedを付けた定義だけを新しい型にする(t *testing.T) {
 	t.Parallel()
 
 	src := `package rawschema
 
 #TableId: string
 #EntityID: string
-#PropId: #EntityID
-#SkillId: #TableId
+#PropId: #EntityID @rawgen(defined)
+#SkillId: #TableId @rawgen(defined)
+#Plain: #EntityID
 #Label: #EntityID & =~"^a"
-#DoorId: #PropId
 `
 	f, err := parser.ParseFile("schema.cue", src)
 	require.NoError(t, err)
@@ -89,9 +89,9 @@ func TestGenerate_別の定義をそのまま参照する定義は新しい型�
 		}
 	}
 	assert.Equal(t, []string{
-		"type DoorId PropId",
 		"type EntityID = string",
 		"type Label = EntityID",
+		"type Plain = EntityID",
 		"type PropId EntityID",
 		"type SkillId TableId",
 		"type TableId = string",

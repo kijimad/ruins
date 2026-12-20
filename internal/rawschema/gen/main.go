@@ -7,12 +7,12 @@
 //
 //   - 構造体の定義は構造体にする。フィールドは Go の名前の順に並べる。省略できるフィールドはポインタにする
 //   - 文字列の選択肢は名前付きの型にし、値ごとの定数と Valid と、値をスキーマに書いた順に返す XxxValues を足す
-//   - 別の定義をそのまま参照する定義は、Go の type X Y と同じく新しい型にする
-//   - そのほかの制約付きのスカラーは別名にする
+//   - 制約付きのスカラーは別名にする
 //   - 空の構造体は map[string]interface{} の別名にする
 //   - [...T] は []T にする
 //
 // 属性 @rawgen で写し方を変える。type=X は Go の型を X にする。X を github.com/x/y/pkg.Name と書くと、そのパッケージを import して pkg.Name にする。prefix は定数の名前の前に型の名前を付ける。
+// defined は別名でなく新しい型 type X Y にする。表ごとの id のように、取り違えをコンパイルで止めたい定義に付ける。
 // - はそのフィールドを Go に写さない。参照の検査のためだけのフィールドに使う。構造体の中の内包表記は、
 // 中身が - のフィールドだけなら Go に写さずに許す。省略できるフィールドがあるときだけ検査するのに使う。
 package main
@@ -143,6 +143,14 @@ func writeDecl(b *bytes.Buffer, d *ast.Field, imports map[string]bool) error {
 		fmt.Fprintf(b, "type %s = %s\n\n", name, q)
 		return nil
 	}
+	if _, ok := attrs["defined"]; ok {
+		t, err := goType(d.Value)
+		if err != nil {
+			return fmt.Errorf("%s: %w", name, err)
+		}
+		fmt.Fprintf(b, "type %s %s\n\n", name, t)
+		return nil
+	}
 	switch v := d.Value.(type) {
 	case *ast.StructLit:
 		return writeStruct(b, name, v, imports)
@@ -166,10 +174,6 @@ func writeDecl(b *bytes.Buffer, d *ast.Field, imports map[string]bool) error {
 			under = goInt
 		}
 		writeEnum(b, name, under, values, values, false)
-		return nil
-	}
-	if ref, ok := d.Value.(*ast.Ident); ok && strings.HasPrefix(ref.Name, "#") {
-		fmt.Fprintf(b, "type %s %s\n\n", name, strings.TrimPrefix(ref.Name, "#"))
 		return nil
 	}
 	t, err := goType(d.Value)
