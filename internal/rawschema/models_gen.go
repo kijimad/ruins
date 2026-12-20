@@ -469,10 +469,10 @@ type ConditionOnset string
 
 // Defines values for ConditionOnset.
 const (
-	Cold       ConditionOnset = "cold"
-	Fatigue    ConditionOnset = "fatigue"
-	Hunger     ConditionOnset = "hunger"
-	RottenFood ConditionOnset = "rotten_food"
+	Cold    ConditionOnset = "cold"
+	Eating  ConditionOnset = "eating"
+	Fatigue ConditionOnset = "fatigue"
+	Hunger  ConditionOnset = "hunger"
 )
 
 // Valid indicates whether the value is a known member of the ConditionOnset enum.
@@ -480,11 +480,11 @@ func (e ConditionOnset) Valid() bool {
 	switch e {
 	case Cold:
 		return true
+	case Eating:
+		return true
 	case Fatigue:
 		return true
 	case Hunger:
-		return true
-	case RottenFood:
 		return true
 	default:
 		return false
@@ -493,7 +493,7 @@ func (e ConditionOnset) Valid() bool {
 
 // ConditionOnsetValues は ConditionOnset の値を、スキーマに書いた順に返す。
 func ConditionOnsetValues() []ConditionOnset {
-	return []ConditionOnset{Cold, RottenFood, Fatigue, Hunger}
+	return []ConditionOnset{Cold, Eating, Fatigue, Hunger}
 }
 
 // ConditionSeverity 不調の重症度
@@ -1645,6 +1645,9 @@ type Item struct {
 	Deployable *Deployable `json:"deployable,omitempty"`
 
 	Description EntityDescription `json:"description"`
+
+	// EatIllnessChancePercent 食べたとき食中毒を起こす確率の下限。鮮度の段階の確率と大きい方で引く
+	EatIllnessChancePercent *IllnessChancePercent `json:"eatIllnessChancePercent,omitempty"`
 
 	EnergyConsumer *EnergyConsumer `json:"energyConsumer,omitempty"`
 

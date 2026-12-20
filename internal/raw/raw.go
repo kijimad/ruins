@@ -293,7 +293,10 @@ func NewItemSpec(raws rawschema.Raws, id rawschema.ItemId) (gc.EntitySpec, error
 		entitySpec.ProvidesHealing = newProvidesHealingFromAPI(item.ProvidesHealing)
 	}
 	if item.ProvidesNutrition != nil {
-		entitySpec.ProvidesNutrition = &gc.ProvidesNutrition{Amount: *item.ProvidesNutrition}
+		entitySpec.ProvidesNutrition = &gc.ProvidesNutrition{
+			Amount:               *item.ProvidesNutrition,
+			IllnessChancePercent: deref(item.EatIllnessChancePercent),
+		}
 	}
 	// stageLength を持つ食料は腐敗する。RotUpdatedTurn は spawn 時に刻印するためここでは 0 のまま。
 	// 速さは置き場所の気温で決め直すまで基準の 1 にする
