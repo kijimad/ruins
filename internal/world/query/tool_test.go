@@ -183,10 +183,10 @@ func TestToolGradesInReach_炉(t *testing.T) {
 			world := testutil.InitTestWorld(t)
 			actor := world.ECS.NewEntity()
 			world.Components.GridElement.Add(actor, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 5, Y: 5}})
-			hearth, err := lifecycle.SpawnProp(world, tt.prop, 6, 5)
+			e, err := lifecycle.SpawnProp(world, tt.prop, 6, 5)
 			require.NoError(t, err)
-			world.Components.EnergyStore.Get(hearth).Amount = tt.amount
-			world.Components.Switch.Get(hearth).On = tt.on
+			world.Components.EnergyStore.Get(e).Amount = tt.amount
+			world.Components.Switch.Get(e).On = tt.on
 
 			assert.Equal(t, tt.want, query.ToolGradesInReach(world, actor))
 		})
