@@ -153,7 +153,7 @@ func TestSpawnInteriorBeing(t *testing.T) {
 		for q.Next() {
 			_, ge := q.Get()
 			assert.Equal(t, pos, ge.Coord)
-			got = append(got, query.GetEntityID(q.Entity(), world))
+			got = append(got, query.GetEntityID(world, q.Entity()))
 		}
 		require.Len(t, got, 1)
 		assert.True(t, members[got[0]], "店の敵の表から引く")

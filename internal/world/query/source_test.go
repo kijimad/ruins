@@ -34,7 +34,7 @@ func TestGetEntityID_どの表から生まれた実体もその行のidを返す
 			world := testutil.InitTestWorld(t)
 			e := world.ECS.NewEntity()
 			tt.build(world, e)
-			assert.Equal(t, tt.want, GetEntityID(e, world))
+			assert.Equal(t, tt.want, GetEntityID(world, e))
 		})
 	}
 }
@@ -45,7 +45,7 @@ func TestGetEntityID_消えた実体は空文字(t *testing.T) {
 	e := world.ECS.NewEntity()
 	world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "sword"})
 	world.ECS.RemoveEntity(e)
-	assert.Empty(t, GetEntityID(e, world))
+	assert.Empty(t, GetEntityID(world, e))
 }
 
 func TestItemIDOf_PropIDOf_据え付けた設備はアイテムの行のidだけを持つ(t *testing.T) {

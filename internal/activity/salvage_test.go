@@ -188,7 +188,7 @@ func TestApplyAttackDamage_壊すと産出を落とす(t *testing.T) {
 				drops := query.PickablesAt(world, plane.Coord[consts.Tile]{X: 10, Y: 9})
 				require.NotEmpty(t, drops, "確定枠があるので必ず落とす")
 				for _, d := range drops {
-					assert.Equal(t, tt.wantDrop, query.GetEntityID(d, world))
+					assert.Equal(t, tt.wantDrop, query.GetEntityID(world, d))
 				}
 			}
 			expAfter := world.Components.Skills.Get(player).Get("mechanic").Exp.Current
@@ -224,7 +224,7 @@ func TestApplyAttackDamage_つるはしで岩を壊すと石を落とす(t *test
 	pickables := query.PickablesAt(world, plane.Coord[consts.Tile]{X: 10, Y: 9})
 	ids := make([]string, 0, len(pickables))
 	for _, e := range pickables {
-		ids = append(ids, query.GetEntityID(e, world))
+		ids = append(ids, query.GetEntityID(world, e))
 	}
 	assert.Contains(t, ids, "stone", "確定枠の石を必ず落とす")
 	for _, id := range ids {

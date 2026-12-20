@@ -66,9 +66,9 @@ func TestSaveWorld_車体の設備と容器の中身と燃料をロードで復�
 			frames++
 			continue
 		}
-		got[fresh.Components.GridElement.Get(f).Coord] = query.GetEntityID(f, fresh)
+		got[fresh.Components.GridElement.Get(f).Coord] = query.GetEntityID(fresh, f)
 		for _, item := range query.GetStorageItems(fresh, f) {
-			contents = append(contents, query.GetEntityID(item, fresh))
+			contents = append(contents, query.GetEntityID(fresh, item))
 		}
 	}
 	assert.Equal(t, map[plane.Coord[consts.Tile]]string{
@@ -116,7 +116,7 @@ func TestSaveWorld_点け消しとためて使う物をロードで復元する(
 	q := ecs.NewFilter2[gc.Switch, gc.EnergyConsumer](fresh.ECS).Query()
 	for q.Next() {
 		sw, consumer := q.Get()
-		e := energy{ID: query.GetEntityID(q.Entity(), fresh), Switch: *sw, Consumer: *consumer}
+		e := energy{ID: query.GetEntityID(fresh, q.Entity()), Switch: *sw, Consumer: *consumer}
 		if fresh.Components.EnergyStore.Has(q.Entity()) {
 			e.Store = fresh.Components.EnergyStore.Get(q.Entity())
 		}
@@ -150,7 +150,7 @@ func TestSaveWorld_燃料の蓄えと携行缶の残りをロードで復元す�
 	got := map[string]gc.EnergyStore{}
 	q := ecs.NewFilter1[gc.EnergyStore](fresh.ECS).Query()
 	for q.Next() {
-		got[query.GetEntityID(q.Entity(), fresh)] = *q.Get()
+		got[query.GetEntityID(fresh, q.Entity())] = *q.Get()
 	}
 	assert.Equal(t, map[string]gc.EnergyStore{
 		"fuel_reserve": {Kind: rawschema.EnergyKindOil, Amount: 17000},

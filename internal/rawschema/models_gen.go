@@ -86,7 +86,7 @@ type AmmoKind struct {
 }
 
 // AmmoKindId 弾の口径の id
-type AmmoKindId string
+type AmmoKindId TableId
 
 // ArmorDefense 防具の防御力
 type ArmorDefense = int
@@ -255,7 +255,7 @@ type BodyAttack struct {
 }
 
 // BodyAttackId 体の攻撃 bodyAttacks の行の id
-type BodyAttackId string
+type BodyAttackId EntityID
 
 // BodyFunc 部位の不調が下げる身体機能
 type BodyFunc string
@@ -303,7 +303,7 @@ type BodyPart struct {
 }
 
 // BodyPartId 部位の id
-type BodyPartId string
+type BodyPartId TableId
 
 // Book 本の設定
 type Book struct {
@@ -398,7 +398,7 @@ type CommandTableEntry struct {
 }
 
 // CommandTableId コマンド表 commandTables の行の id
-type CommandTableId string
+type CommandTableId EntityID
 
 // Condition 不調。痛みと身体機能の低下、回復の仕方、出血を持つ
 type Condition struct {
@@ -582,7 +582,7 @@ type CubeControls = map[string]interface{}
 type CubeFrame = map[string]interface{}
 
 // CubeId キューブ cubes の行の id
-type CubeId string
+type CubeId EntityID
 
 // CubeModule キューブモジュール設定。装着すると燃料タンクの容量を広げる
 type CubeModule struct {
@@ -618,7 +618,7 @@ type Decor struct {
 }
 
 // DecorId 地面の飾り decors の行の id
-type DecorId string
+type DecorId EntityID
 
 // Defense 防御力。被ダメージを軽減する
 type Defense = int
@@ -764,7 +764,7 @@ type District struct {
 }
 
 // DistrictId 区域 districts の行の id
-type DistrictId string
+type DistrictId EntityID
 
 // DistrictLayer 地区の層。候補の地区から区域の seed で1つ選ぶ
 type DistrictLayer struct {
@@ -862,7 +862,7 @@ type DropTableEntry struct {
 }
 
 // DropTableId ドロップ表 dropTables の行の id
-type DropTableId string
+type DropTableId EntityID
 
 // Dungeon フロアを生成して潜るダンジョン。id はステージの識別名で、遺跡の入口が指す
 type Dungeon struct {
@@ -909,7 +909,7 @@ type Dungeon struct {
 type DungeonEntranceRaw = map[string]interface{}
 
 // DungeonId ダンジョン dungeons の行の id
-type DungeonId string
+type DungeonId EntityID
 
 // DungeonPlannerWeight ダンジョンの間取りと、フロアごとに選ばれる重み
 type DungeonPlannerWeight struct {
@@ -988,7 +988,7 @@ type EnemyTableEntry struct {
 }
 
 // EnemyTableId 敵の表 enemyTables の行の id
-type EnemyTableId string
+type EnemyTableId EntityID
 
 // EnergyAmount ためる量
 type EnergyAmount = int
@@ -1207,7 +1207,7 @@ type FacilityFootprint struct {
 }
 
 // FacilityId 施設 facilities の行の id
-type FacilityId string
+type FacilityId EntityID
 
 // FacilityInterior 2チャンク以上の建物の中の繋がり。rooms は部屋を扉で繋ぐ迷路、hall はチャンクの境に壁の無い広い空間
 type FacilityInterior string
@@ -1400,7 +1400,7 @@ type Foliage struct {
 }
 
 // FoliageId 植生の id
-type FoliageId string
+type FoliageId TableId
 
 // FreshnessStage 鮮度の段階の境目と表示名と、食べたとき得る栄養の割合
 type FreshnessStage struct {
@@ -1746,10 +1746,10 @@ type ItemGroupEntry struct {
 }
 
 // ItemGroupId アイテムグループの行の id。itemGroups と itemCollections は1つの id の空間を共有する
-type ItemGroupId string
+type ItemGroupId EntityID
 
 // ItemId アイテム items の行の id
-type ItemId string
+type ItemId EntityID
 
 // ItemTable アイテムテーブル
 type ItemTable struct {
@@ -1774,7 +1774,7 @@ type ItemTableEntry struct {
 }
 
 // ItemTableId アイテムの表 itemTables の行の id
-type ItemTableId string
+type ItemTableId EntityID
 
 // ItemValue 売買価格
 type ItemValue = int
@@ -1824,7 +1824,7 @@ type Layout struct {
 }
 
 // LayoutId 間取り layouts の行の id
-type LayoutId string
+type LayoutId EntityID
 
 // LayoutTiles 間取りが置くタイル。ground と書けば、ダンジョンの行の下地 ground を置く。欄の型は TileId だが、行の無い予約語 ground も入る
 type LayoutTiles struct {
@@ -1878,7 +1878,7 @@ type MapGlyph struct {
 }
 
 // MapGlyphId 地図の記号 mapGlyphs の行の id
-type MapGlyphId string
+type MapGlyphId EntityID
 
 // Material 材質の表。表示名と燃焼の熱量を持つ。燃料熱量は材質のkgあたり熱量へ重量を掛けて導き、
 // 不燃の材質は係数0で燃料にならない。材質を足すときは raw にこの表の行を1つ足す
@@ -1905,7 +1905,7 @@ type MaterialDisassembly struct {
 }
 
 // MaterialId 材質の id
-type MaterialId string
+type MaterialId TableId
 
 // Melee 近接攻撃設定
 type Melee struct {
@@ -1978,7 +1978,7 @@ type Member struct {
 }
 
 // MemberId member の行の id
-type MemberId string
+type MemberId EntityID
 
 // MemberNeed member の体が持つ欲求
 type MemberNeed string
@@ -2342,7 +2342,7 @@ type ProfessionEquip struct {
 }
 
 // ProfessionId 職業ID
-type ProfessionId string
+type ProfessionId TableId
 
 // ProfessionItem 職業初期所持アイテム
 type ProfessionItem struct {
@@ -2545,7 +2545,7 @@ type Prop struct {
 }
 
 // PropId 置物 props の行の id
-type PropId string
+type PropId EntityID
 
 // PropSpot 基準点から相対の位置に置くエンティティ1個
 type PropSpot struct {
@@ -2815,7 +2815,7 @@ type Region struct {
 }
 
 // RegionId リージョン regions の行の id
-type RegionId string
+type RegionId EntityID
 
 // RegionLandmark リージョンの原野に置く目印1種。施設の絵で描く施設を、目印の当選チャンクに置く
 type RegionLandmark struct {
@@ -2842,7 +2842,7 @@ type Remains struct {
 }
 
 // RemainsId 跡 remains の行の id
-type RemainsId string
+type RemainsId EntityID
 
 // Remedy 治療する性質。Treats に一致する不調から1つを治療済みにする。選び方は activity の remedyTarget に従う
 type Remedy struct {
@@ -2870,7 +2870,7 @@ type Road struct {
 }
 
 // RoadId 道 roads の行の id
-type RoadId string
+type RoadId EntityID
 
 // RoadNetwork 地上の道の網。全体に1つ。地上を南北に spanRows 行ずつの計画区間に分け、計画区間ごとに幹線から区域・集落・墜落現場へ道をつなぐ。
 // 集落は道に接するチャンクに置く
@@ -2946,7 +2946,7 @@ type ScatterZone struct {
 }
 
 // ScatterZoneId 散布ゾーン scatterZones の行の id
-type ScatterZoneId string
+type ScatterZoneId EntityID
 
 // Season 季節の表示名と世界温度。春と秋は年の前半と後半の中点、夏は頂、冬は底の温度で、間を正弦波でつなぐ
 type Season struct {
@@ -3009,7 +3009,7 @@ type Settlement struct {
 }
 
 // SettlementId 集落 settlements の行の id
-type SettlementId string
+type SettlementId EntityID
 
 // Shelter タイルの囲われの度合い。屋内外の判定と、世界温度の受け方に効く
 type Shelter string
@@ -3191,10 +3191,10 @@ type SkillCategory struct {
 }
 
 // SkillCategoryId スキルのカテゴリの id
-type SkillCategoryId string
+type SkillCategoryId TableId
 
 // SkillId スキルの表の id
-type SkillId string
+type SkillId TableId
 
 // SkillLevel スキルレベル
 type SkillLevel = int
@@ -3319,10 +3319,10 @@ type StageBaseTemp = int
 type StageLengthMinutes = consts.Minutes
 
 // StartId 最初の段の表の行の id。最初の段の表はどれも1つの id の空間を共有する
-type StartId string
+type StartId EntityID
 
 // StepId 中の段の表の行の id。中の段の表はどれも1つの id の空間を共有する
-type StepId string
+type StepId EntityID
 
 // StorageRaw 収納ローデータ
 type StorageRaw struct {
@@ -3517,7 +3517,7 @@ type Tile struct {
 }
 
 // TileId タイル tiles の行の id
-type TileId string
+type TileId EntityID
 
 // TileSpawn 計画のタイルを実体化する仕様
 type TileSpawn struct {
@@ -3604,7 +3604,7 @@ type ToolCategory struct {
 }
 
 // ToolCategoryId 道具の分類の id
-type ToolCategoryId string
+type ToolCategoryId TableId
 
 // ToolGrade 道具のグレード。高いほど速く壊し多く得て、段を要するクラフトを満たす
 type ToolGrade = int
@@ -3872,4 +3872,4 @@ type Zone struct {
 }
 
 // ZoneId 区域の地区の id
-type ZoneId string
+type ZoneId TableId

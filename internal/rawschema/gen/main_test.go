@@ -59,7 +59,7 @@ func TestQualifiedType_書き方の誤りはエラー(t *testing.T) {
 	}
 }
 
-func TestGenerate_表ごとのidは別の型にする(t *testing.T) {
+func TestGenerate_別の定義をそのまま参照する定義は新しい型にする(t *testing.T) {
 	t.Parallel()
 
 	src := `package rawschema
@@ -89,11 +89,11 @@ func TestGenerate_表ごとのidは別の型にする(t *testing.T) {
 		}
 	}
 	assert.Equal(t, []string{
-		"type DoorId = PropId",
+		"type DoorId PropId",
 		"type EntityID = string",
 		"type Label = EntityID",
-		"type PropId string",
-		"type SkillId string",
+		"type PropId EntityID",
+		"type SkillId TableId",
 		"type TableId = string",
 	}, types)
 }

@@ -35,7 +35,7 @@ func TestSpawn_デバッグの町の木箱にモジュールと装着アイテ�
 	items := query.GetStorageItems(world, crates[0])
 	got := make([]string, 0, len(items))
 	for _, e := range items {
-		got = append(got, query.GetEntityID(e, world))
+		got = append(got, query.GetEntityID(world, e))
 	}
 	want := slices.Concat(
 		[]string{"pickaxe"},

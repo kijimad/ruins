@@ -31,7 +31,7 @@ func SortEntities(world w.World, entities []ecs.Entity) []ecs.Entity {
 		if c := cmp.Compare(world.Components.Name.Get(a).Name, world.Components.Name.Get(b).Name); c != 0 {
 			return c
 		}
-		if c := cmp.Compare(GetEntityID(a, world), GetEntityID(b, world)); c != 0 {
+		if c := cmp.Compare(GetEntityID(world, a), GetEntityID(world, b)); c != 0 {
 			return c
 		}
 		if c := cmp.Compare(freshnessRank(world, a), freshnessRank(world, b)); c != 0 {

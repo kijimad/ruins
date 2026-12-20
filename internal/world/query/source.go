@@ -9,7 +9,7 @@ import (
 
 // GetEntityID は実体を生んだ行の id を、表を問わず返す。種類の違う実体どうしを比べる所と並べる所に使う。
 // 行から生まれていなければ空文字を返す。空文字どうしは等しいので、比べる側で除く。行を引くときは種類ごとのコンポーネントを読む
-func GetEntityID(entity ecs.Entity, world w.World) string {
+func GetEntityID(world w.World, entity ecs.Entity) string {
 	if !world.ECS.Alive(entity) {
 		return ""
 	}

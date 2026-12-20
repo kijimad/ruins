@@ -63,10 +63,10 @@ func TestLoadDefaultCubeCargo_容器を置き既定の貨物を入れる(t *test
 
 	storage, ok := query.FacilityAt(world, plane.Coord[consts.Tile]{X: 5, Y: 11})
 	require.True(t, ok, "容器は車体の後ろの左")
-	assert.Equal(t, "deployable_storage", query.GetEntityID(storage, world))
+	assert.Equal(t, "deployable_storage", query.GetEntityID(world, storage))
 	items := query.GetStorageItems(world, storage)
 	require.Len(t, items, 1)
-	assert.Equal(t, "garlic_bread", query.GetEntityID(items[0], world))
+	assert.Equal(t, "garlic_bread", query.GetEntityID(world, items[0]))
 }
 
 func TestStartDriving_StopDriving(t *testing.T) {

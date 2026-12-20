@@ -166,7 +166,7 @@ func logSlowPass(world w.World, from, to plane.Coord[consts.Tile]) {
 	}
 	if query.PassCostAt(world, from) >= minSlowPassCost {
 		prev, ok := query.CostliestPassageAt(world, from)
-		if ok && query.GetEntityID(prev, world) == query.GetEntityID(obstacle, world) {
+		if ok && query.GetEntityID(world, prev) == query.GetEntityID(world, obstacle) {
 			return
 		}
 	}

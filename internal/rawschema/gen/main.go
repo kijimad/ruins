@@ -7,8 +7,7 @@
 //
 //   - 構造体の定義は構造体にする。フィールドは Go の名前の順に並べる。省略できるフィールドはポインタにする
 //   - 文字列の選択肢は名前付きの型にし、値ごとの定数と Valid と、値をスキーマに書いた順に返す XxxValues を足す
-//   - 行の id の土台 #TableId か #EntityID をそのまま参照する定義は、表ごとの id として別の型 type X string にする。
-//     異なる表の id を取り違えるとコンパイルで止まる
+//   - 別の定義をそのまま参照する定義は、Go の type X Y と同じく新しい型にする
 //   - そのほかの制約付きのスカラーは別名にする
 //   - 空の構造体は map[string]interface{} の別名にする
 //   - [...T] は []T にする
@@ -169,8 +168,8 @@ func writeDecl(b *bytes.Buffer, d *ast.Field, imports map[string]bool) error {
 		writeEnum(b, name, under, values, values, false)
 		return nil
 	}
-	if isIDType(d.Value) {
-		fmt.Fprintf(b, "type %s string\n\n", name)
+	if ref, ok := d.Value.(*ast.Ident); ok && strings.HasPrefix(ref.Name, "#") {
+		fmt.Fprintf(b, "type %s %s\n\n", name, strings.TrimPrefix(ref.Name, "#"))
 		return nil
 	}
 	t, err := goType(d.Value)
@@ -179,15 +178,6 @@ func writeDecl(b *bytes.Buffer, d *ast.Field, imports map[string]bool) error {
 	}
 	fmt.Fprintf(b, "type %s = %s\n\n", name, t)
 	return nil
-}
-
-// idBases は行の id の土台の定義。これをそのまま参照する定義が表ごとの id になる
-var idBases = map[string]bool{"#TableId": true, "#EntityID": true}
-
-// isIDType は e が行の id の土台をそのまま参照するかを返す
-func isIDType(e ast.Expr) bool {
-	ident, ok := e.(*ast.Ident)
-	return ok && idBases[ident.Name]
 }
 
 type goField struct {
