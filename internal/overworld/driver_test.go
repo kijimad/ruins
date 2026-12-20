@@ -299,7 +299,7 @@ func TestNewChunkGen_集落は種別分類と一致し帯へ束縛される(t *t
 		for y := range consts.Chunk(12) {
 			for x := range cols {
 				// 帯を作らずに生成するので、生成の側は開始の行を0とみなす
-				if !found && chunkTypeAt(raws, s, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, 0) == chunkSettlement {
+				if !found && chunkTypeAt(raws, s, plane.Coord[consts.Chunk]{X: x, Y: y}, cols, 0, DefaultGenParams().WideArea) == chunkSettlement {
 					seed, c, found = s, plane.Coord[consts.Chunk]{X: x, Y: y}, true
 				}
 			}
@@ -428,7 +428,7 @@ func TestDriver_シフト後もタイルは座標ごとに1枚(t *testing.T) {
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	var seed uint64
 	for s := uint64(1); s < 500; s++ {
-		if _, ok := districtAt(raws, s, plane.Coord[consts.Chunk]{Y: -3}, testCols, gc.SeamlessBand{Rows: testRows}.SpawnChunkY()); ok {
+		if _, ok := districtAt(raws, s, plane.Coord[consts.Chunk]{Y: -3}, testCols, gc.SeamlessBand{Rows: testRows}.SpawnChunkY(), DefaultGenParams().WideArea); ok {
 			seed = s
 			break
 		}
@@ -575,4 +575,28 @@ func TestBandShape_運転している車体は南端の行に届かない(t *tes
 	southTop := (rows - 1).Tiles(chunkH)
 
 	assert.Less(t, centerTop+chunkH-1+maxReach, southTop, "帯の中央の行の南の端から南端の行までが、操縦盤から一番遠い枠までより長いこと。帯の形か枠の数の上限を変えたら見直す")
+}
+
+func TestDriver_生成の調整値を帯に書きロードで帯から読む(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 1, 3), &NewGameParams{RunSeed: 12345})
+	require.NoError(t, s.Start(world))
+	require.Equal(t, DefaultGenParams(), query.GetSeamlessBand(world).GenParams, "新規開始は既定の値を帯に書く")
+
+	tuned := DefaultGenParams()
+	tuned.WideArea.ForestCell = 5
+	tuned.Facility.LootMultiplier = 0.5
+	query.GetSeamlessBand(world).GenParams = tuned
+	sm, err := save.NewSerializationManager()
+	require.NoError(t, err)
+	jsonData, err := sm.GenerateWorldJSON(world)
+	require.NoError(t, err)
+	world2 := testutil.InitTestWorld(t)
+	require.NoError(t, sm.RestoreWorldFromJSON(world2, jsonData))
+
+	s2 := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, nil)
+	require.NoError(t, s2.Start(world2))
+	assert.Equal(t, tuned, query.GetSeamlessBand(world2).GenParams, "セーブに載る")
+	assert.Equal(t, tuned, s2.genParams, "ロードしたドライバは帯の値で生成する")
 }

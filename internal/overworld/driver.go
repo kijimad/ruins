@@ -33,7 +33,7 @@ type Driver struct {
 	params     *NewGameParams // 新規開始のプレイ固有パラメータ。ロード復元では nil
 	band       *worldstream.Band
 	gen        worldstream.ChunkGen
-	genParams  GenParams
+	genParams  gc.GenParams
 }
 
 // NewDriver は帯ドライバを構成する。params が非 nil なら新規開始、nil ならロード復元。
@@ -77,6 +77,7 @@ func (dr *Driver) restoreFromSave(world w.World, sb *gc.SeamlessBand) error {
 	// Rows がゼロ値なら1へ正規化して1行の帯として復元する
 	rows := max(sb.Rows, 1)
 	dr.band = worldstream.NewBandAt(sb.ChunkW, sb.ChunkH, sb.Cols, rows, sb.NorthIndex)
+	dr.genParams = sb.GenParams
 	dr.gen = NewChunkGen(world, sb.RunSeed, sb.ChunkW, sb.ChunkH, max(sb.Cols, 1), dr.planner, dr.genParams)
 	query.InvalidateSpatialIndex(world)
 	return nil
@@ -112,6 +113,7 @@ func (dr *Driver) startInitialBand(world w.World) error {
 	sb.ChunkH = chunkH
 	sb.Cols = dr.band.Cols()
 	sb.Rows = dr.band.Rows()
+	sb.GenParams = dr.genParams
 
 	// 初期帯 ＝ cols*chunkW × chunkH の単一マップを決定的生成する。探索履歴はStageField が持ち初期化済み
 	if err := dr.generateBandChunks(world, chunkW, chunkH); err != nil {

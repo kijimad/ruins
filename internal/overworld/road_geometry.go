@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"slices"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -61,8 +62,8 @@ type classedSegs struct {
 
 // roadSegsAt は c が道のチャンクなら、出入り口を道の種類ごとに分けて道の辺にする。幅の広い道を先に、同じ幅なら raw の行の順に並べる。
 // 道は土のマスだけを置き換えるので、先に敷いた広い道の上には狭い道が敷かれず、交差点は広い道のまま残る
-func roadSegsAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, chunkW, chunkH consts.Tile) ([]classedSegs, bool, error) {
-	ports, ok := roadAt(raws, runSeed, c, cols, spawnRow)
+func roadSegsAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, chunkW, chunkH consts.Tile, wa gc.WideAreaParams) ([]classedSegs, bool, error) {
+	ports, ok := roadAt(raws, runSeed, c, cols, spawnRow, wa)
 	if !ok {
 		return nil, false, nil
 	}
@@ -88,7 +89,7 @@ func roadSegsAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk]
 			// 門は区域の西の通りの帯に開く
 			at = urbanStreetW / 2
 		case laneEntrance:
-			l, err := settlementLayoutAt(raws, runSeed, c.Add(stepOf(p.dir)), cols, spawnRow, chunkW, chunkH)
+			l, err := settlementLayoutAt(raws, runSeed, c.Add(stepOf(p.dir)), cols, spawnRow, chunkW, chunkH, wa)
 			if err != nil {
 				return nil, false, err
 			}

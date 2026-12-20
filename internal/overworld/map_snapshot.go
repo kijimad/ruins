@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -77,7 +78,7 @@ type MapSnapshot struct {
 // 段階は墜落現場、区域、行き先の予約、道を1本ずつ、集落、点在ランドマークの順に並ぶ。チャンクの種類は完成した地図から判定し、
 // 段階の写しで、その段階までに置いた所だけを見せる。予約は集落を置くまで見せるので、最後の段階は俯瞰図と同じになる。
 // 写しが持つのは置いた種類と道と予約だけなので、後の段階が前の段階の置いた所を書き換えると、写しは途中の状態を表さない
-func MapSnapshots(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk) []MapSnapshot {
+func MapSnapshots(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.Chunk, wa gc.WideAreaParams) []MapSnapshot {
 	network, ok := roadNetworkOf(raws)
 	if !ok {
 		return nil
@@ -85,7 +86,7 @@ func MapSnapshots(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.
 	rows := consts.Chunk(network.SpanRows)
 	k := plane.FloorDiv(y, rows)
 	rec := &mapRecorder{}
-	plan := planSpan(raws, runSeed, network, k, cols, spawnRow, rec)
+	plan := planSpan(raws, runSeed, network, k, cols, spawnRow, rec, wa)
 	rec.place("landmarks", plan, chunkLandmark)
 
 	// finished は完成した地図のチャンクの種類と記号。段階の写しはこのうち見せる所を選ぶだけ
@@ -99,7 +100,7 @@ func MapSnapshots(raws rawschema.Raws, runSeed uint64, y, cols, spawnRow consts.
 		done[cy] = make([]finished, cols)
 		for x := range cols {
 			c := plane.Coord[consts.Chunk]{X: x, Y: k*rows + cy}
-			done[cy][x] = finished{kind: chunkTypeAt(raws, runSeed, c, cols, spawnRow), glyph: chunkPlace(raws, cat, runSeed, c, cols, spawnRow)}
+			done[cy][x] = finished{kind: chunkTypeAt(raws, runSeed, c, cols, spawnRow, wa), glyph: chunkPlace(raws, cat, runSeed, c, cols, spawnRow, wa)}
 		}
 	}
 

@@ -26,8 +26,9 @@ const districtJumpSearch = 100
 // 真ん中の列のすぐ外へ、キューブをその隣へ置く。シフトは南端の行を捨てるので、シフトのたびにプレイヤーと
 // キューブを1行北へ動かして中央の行に留める
 func (dr *Driver) JumpToDistrict(world w.World, id string) error {
+	wa := dr.genParams.WideArea
 	raws := world.Resources.RawMaster
-	ds := districtsFrom(raws)
+	ds := districtsFrom(raws, wa)
 	i := slices.IndexFunc(ds, func(d district) bool { return d.row.Id == id })
 	if i < 0 {
 		return fmt.Errorf("%w: %q", errDistrictNotFound, id)
@@ -41,7 +42,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 	chunkH := sb.ChunkH
 	playerRow := sb.AbsChunkRow(world.Components.GridElement.Get(player).Y)
 
-	r, ok := nearestDistrictNorth(newSiteFinder(world.Resources.RawMaster, sb.RunSeed, sb.Cols, sb.SpawnChunkY()), i, playerRow)
+	r, ok := nearestDistrictNorth(newSiteFinder(world.Resources.RawMaster, sb.RunSeed, sb.Cols, sb.SpawnChunkY(), wa), i, playerRow)
 	if !ok {
 		return fmt.Errorf("%w: %q", errNoDistrictNorth, id)
 	}
@@ -93,7 +94,7 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 // nearestDistrictNorth は絶対チャンク行 playerRow より北にある種類 d の区域のうち、一番近いものを返す。
 // 種類の違う区域との重なりや、リージョンが出さない区域は飛ばす。k は raw の行の順の種類の添字
 func nearestDistrictNorth(q siteFinder, k int, playerRow consts.Chunk) (districtSite, bool) {
-	start := plane.FloorDiv(playerRow, consts.Chunk(q.ds[k].row.Spacing))
+	start := plane.FloorDiv(playerRow, q.ds[k].spacing)
 	for i := range consts.Chunk(districtJumpSearch) {
 		r := q.site(k, start-i)
 		if r.anchor.Y+r.h >= playerRow {

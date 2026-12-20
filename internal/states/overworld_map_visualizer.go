@@ -45,7 +45,7 @@ func (st *OverworldMapVisualizerState) OnResume(_ w.World) error { return nil }
 func (st *OverworldMapVisualizerState) OnStart(world w.World) error {
 	_, _, cols, rows := dungeon.DungeonOverworld.BandShape()
 	spawnRow := gc.SeamlessBand{Rows: rows}.SpawnChunkY()
-	st.snapshots = overworld.MapSnapshots(world.Resources.RawMaster, st.Seed, spawnRow, cols, spawnRow)
+	st.snapshots = overworld.MapSnapshots(world.Resources.RawMaster, st.Seed, spawnRow, cols, spawnRow, overworld.DefaultGenParams().WideArea)
 	if st.SnapshotIndex < 0 || st.SnapshotIndex >= len(st.snapshots) {
 		return fmt.Errorf("SnapshotIndex %d out of range, snapshot count %d", st.SnapshotIndex, len(st.snapshots))
 	}

@@ -144,18 +144,18 @@ func rollFacilityInZone(rng *rand.Rand, cat zoneCatalog, z rawschema.ZoneId, spa
 
 // urbanFacilityAt は区域 r の中のチャンク c の記号の id を返す。施設を建てるチャンクは施設 id で、地図表示と生成の両方が使う。
 // 施設を建てない自然の地面のチャンクは空を返す
-func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtSite, c plane.Coord[consts.Chunk], spawnRow consts.Chunk) string {
+func urbanFacilityAt(raws rawschema.Raws, cat zoneCatalog, r districtSite, c plane.Coord[consts.Chunk], spawnRow consts.Chunk, wa gc.WideAreaParams) string {
 	if !r.builds(r.local(c)) {
 		return ""
 	}
-	return lotAt(lotsOf(raws, cat, r, spawnRow), r.local(c)).facility
+	return lotAt(lotsOf(raws, cat, r, spawnRow, wa), r.local(c)).facility
 }
 
 // place は c が市街地の建物チャンクなら自分の建物を描く。各チャンクは自己完結するので
 // 生成順に依存しない。
-func (urbanFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, p GenParams) error {
+func (urbanFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, p gc.GenParams) error {
 	raws := world.Resources.RawMaster
-	r, ok := districtAt(raws, runSeed, c, cols, spawnRowOf(world))
+	r, ok := districtAt(raws, runSeed, c, cols, spawnRowOf(world), p.WideArea)
 	if !ok {
 		return nil
 	}
@@ -163,7 +163,7 @@ func (urbanFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Ch
 	if !r.builds(l) {
 		return nil
 	}
-	lots := lotsOf(raws, zoneCatalogFrom(raws), r, spawnRowOf(world))
+	lots := lotsOf(raws, zoneCatalogFrom(raws), r, spawnRowOf(world), p.WideArea)
 	lot := lotAt(lots, l)
 	var fence []plane.Coord[consts.Tile]
 	fenceProp := ""
@@ -235,7 +235,7 @@ func urbanDangerAt(world w.World, c plane.Coord[consts.Chunk]) consts.Danger {
 
 // renderUrbanChunk は1チャンクに街路と施設の絵と塀を置き、街路に enemies の目に広域の敵の倍率を掛けた数の敵を湧かせる。塀はチャンク内の座標と家具 fenceProp で受ける。
 // bands はチャンクの北西の隅に集まる帯のうち街路のもの
-func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Dice, lot buildingLot, l plane.Coord[consts.Chunk], danger consts.Danger, fence []plane.Coord[consts.Tile], fenceProp string, streets streetTiles, bands chunkStreetBands, p GenParams) error {
+func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Dice, lot buildingLot, l plane.Coord[consts.Chunk], danger consts.Danger, fence []plane.Coord[consts.Tile], fenceProp string, streets streetTiles, bands chunkStreetBands, p gc.GenParams) error {
 	// ストリーム識別子 0x2 は建物幾何と敵配置。施設抽選の 0x1、施設の絵の 0x3 と分けて相互干渉を避ける
 	rng := rand.New(rand.NewPCG(seed, 0x2))
 	loader, err := maptemplate.FacilityTemplates()

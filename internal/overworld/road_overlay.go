@@ -1,6 +1,7 @@
 package overworld
 
 import (
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/rawschema"
@@ -30,12 +31,12 @@ func (d RoadDir) Any() bool {
 
 // buildRoadOverlay は表示範囲の道のチャンクが道でつながる方角を、絶対チャンク座標をキーに算出する。舗装 road.go と同じく
 // 計画区間の計画を引くので、地図に出る道と舗装される道が一致する。生成を伴わない純関数。
-func buildRoadOverlay(raws rawschema.Raws, runSeed uint64, area MacroRange, cols, spawnRow consts.Chunk) map[plane.Coord[consts.Chunk]]RoadDir {
+func buildRoadOverlay(raws rawschema.Raws, runSeed uint64, area MacroRange, cols, spawnRow consts.Chunk, wa gc.WideAreaParams) map[plane.Coord[consts.Chunk]]RoadDir {
 	overlay := map[plane.Coord[consts.Chunk]]RoadDir{}
 	for y := area.OriginY; y < area.OriginY+area.Rows; y++ {
 		for x := area.OriginX; x < area.OriginX+area.Cols; x++ {
 			c := plane.Coord[consts.Chunk]{X: x, Y: y}
-			if ports, ok := roadAt(raws, runSeed, c, cols, spawnRow); ok {
+			if ports, ok := roadAt(raws, runSeed, c, cols, spawnRow, wa); ok {
 				overlay[c] = portDirs(ports)
 			}
 		}

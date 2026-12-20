@@ -30,12 +30,12 @@ func IsWastelandChunk(world w.World, col, row consts.Chunk) bool {
 		return false
 	}
 	c := plane.Coord[consts.Chunk]{X: col, Y: row - sb.NorthIndex}
-	return chunkTypeAt(world.Resources.RawMaster, sb.RunSeed, c, sb.Cols, spawnRowOf(world)) == chunkWasteland
+	return chunkTypeAt(world.Resources.RawMaster, sb.RunSeed, c, sb.Cols, spawnRowOf(world), sb.GenParams.WideArea) == chunkWasteland
 }
 
 // PlaceFacilityAt は帯ができた後に、施設 fac の絵を (ox, oy) を左上として置く。区画の中の実体は消し、下地を残すマスには
 // 今あるタイルを置き直す。区画にプレイヤーかキューブがいればエラーを返す
-func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger consts.Danger, seed uint64, p FacilityParams) error {
+func PlaceFacilityAt(world w.World, fac string, ox, oy consts.Tile, danger consts.Danger, seed uint64, p gc.FacilityParams) error {
 	cells, err := facilityCells(fac, seed)
 	if err != nil {
 		return err

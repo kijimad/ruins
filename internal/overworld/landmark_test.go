@@ -30,7 +30,7 @@ func findLandmarkChunk(t *testing.T) (uint64, plane.Coord[consts.Chunk]) {
 			for x := range landmarkTestCols {
 				c := plane.Coord[consts.Chunk]{X: x, Y: y}
 				// 帯を作らずに置くので、生成の側は開始の行を0とみなし、真ん中の列の行0は墜落現場になる。西の列には幹線が通る
-				if chunkTypeAt(raws, s, c, landmarkTestCols, 0) != chunkLandmark {
+				if chunkTypeAt(raws, s, c, landmarkTestCols, 0, DefaultGenParams().WideArea) != chunkLandmark {
 					continue
 				}
 				return s, c
@@ -176,7 +176,7 @@ func TestLandmarkOrigins_縁から間を空けた位置だけを返す(t *testin
 func TestLandmarkKindAt_リージョンの表が無ければ目印を置かない(t *testing.T) {
 	t.Parallel()
 
-	kind, ok := landmarkKindAt(rawschema.Raws{}, 1, plane.Coord[consts.Chunk]{X: 3, Y: -5}, 0)
+	kind, ok := landmarkKindAt(rawschema.Raws{}, 1, plane.Coord[consts.Chunk]{X: 3, Y: -5}, 0, DefaultGenParams().WideArea)
 	assert.False(t, ok)
 	assert.Empty(t, kind)
 }

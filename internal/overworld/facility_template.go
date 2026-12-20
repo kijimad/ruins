@@ -64,7 +64,7 @@ func centerOrigin(g chunkGeom, cells [][]maptemplate.MapCell) plane.Coord[consts
 // spawnFacility は施設の絵のマスを、チャンク内の区画の左上 (ox, oy) から実体として置く。
 // 扉は左右か上下の壁から向きを決める。
 // 壁判定の関数と占有したマスを返し、後段の街路の敵が建物の上に湧かないようにする
-func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox, oy consts.Tile, fac string, danger consts.Danger, seed uint64, p FacilityParams) (func(lx, ly consts.Tile) bool, map[plane.Coord[consts.Tile]]bool, error) {
+func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox, oy consts.Tile, fac string, danger consts.Danger, seed uint64, p gc.FacilityParams) (func(lx, ly consts.Tile) bool, map[plane.Coord[consts.Tile]]bool, error) {
 	if int(oy)+len(cells) > int(g.chunkH) || int(ox)+len(cells[0]) > int(g.chunkW) {
 		return nil, nil, fmt.Errorf("facility %q %dx%d at %d,%d, chunk %dx%d: %w", fac, len(cells[0]), len(cells), ox, oy, g.chunkW, g.chunkH, errFacilityOutOfChunk)
 	}
@@ -195,7 +195,7 @@ func spawnFacilityTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos p
 }
 
 // spawnFacilityCell はマスの扉、家具と収納の中身、地面の飾り、床の戦利品、敵を pos へ置く。isDoor はマスの置物が扉か。扉の向きは呼び出し側が壁から決める
-func spawnFacilityCell(world w.World, ix *tileIndex, cell maptemplate.MapCell, isDoor bool, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation, fac string, danger consts.Danger, p FacilityParams, lootRNG, beingRNG *rand.Rand) error {
+func spawnFacilityCell(world w.World, ix *tileIndex, cell maptemplate.MapCell, isDoor bool, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation, fac string, danger consts.Danger, p gc.FacilityParams, lootRNG, beingRNG *rand.Rand) error {
 	switch {
 	case isDoor:
 		door, err := lifecycle.SpawnDoor(world, cell.Prop, pos, orientation)

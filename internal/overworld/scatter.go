@@ -141,11 +141,11 @@ func groundCoverEntries(rows []rawschema.GroundCoverEntry) []scatterEntry {
 // 開けた地形を足すときは、chunkTypeAt に種別を足したうえでここへ case を1つ加え、対応するカタログと
 // 必要なら地面の塗りを用意する。建物・道・ランドマークなど開けていないチャンクは散布しないので default で
 // false を返す。chunkType の一部だけを扱うので、exhaustive を強制せず default を残す。
-func scatterCatalogForChunk(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow, roadsideRange consts.Chunk) (scatterCatalog, bool, error) {
-	kind, r := classifyChunk(raws, runSeed, c, cols, spawnRow)
+func scatterCatalogForChunk(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, wa gc.WideAreaParams) (scatterCatalog, bool, error) {
+	kind, r := classifyChunk(raws, runSeed, c, cols, spawnRow, wa)
 	switch kind {
 	case chunkWasteland, chunkCrashSite, chunkRoad:
-		cat, err := scatterCatalogFrom(raws, scatterZoneAt(raws, runSeed, c, cols, spawnRow, roadsideRange))
+		cat, err := scatterCatalogFrom(raws, scatterZoneAt(raws, runSeed, c, cols, spawnRow, wa))
 		return cat, err == nil, err
 	case chunkUrban:
 		l := r.local(c)
@@ -168,8 +168,8 @@ type openTerrainFeature struct{}
 // どのチャンクを散布するかとカタログの選択は scatterCatalogForChunk に集約する。草と土の飾りは絶対タイル
 // 座標の、置物はチャンク相対座標と絶対チャンク seed の純関数で選び、帯の整列がずれても再訪一致する。
 // 地面判定と占有は帯ローカルの実エンティティで引き、経路判定は絶対タイル座標で道の直線と比べる。
-func (openTerrainFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, p GenParams) error {
-	cat, ok, err := scatterCatalogForChunk(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world), p.WideArea.RoadsideRange)
+func (openTerrainFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, p gc.GenParams) error {
+	cat, ok, err := scatterCatalogForChunk(world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(world), p.WideArea)
 	if err != nil || !ok {
 		return err
 	}
@@ -184,7 +184,7 @@ func (openTerrainFeature) place(world w.World, runSeed uint64, c plane.Coord[con
 	if err := sc.scatterDecors(runSeed); err != nil {
 		return err
 	}
-	if err := sc.scatterProps(runSeed, c, cols, p.WideArea.BigPhaseMod); err != nil {
+	if err := sc.scatterProps(runSeed, c, cols, p.WideArea); err != nil {
 		return err
 	}
 	// 草・置物の後に拾える loot を疎に撒く。accept と occupied を共有し、地面かつ非占有のタイルにだけ置く
@@ -248,11 +248,11 @@ func (sc scatterChunk) scatterDecors(runSeed uint64) error {
 }
 
 // scatterProps は木・低木・岩の置物を疎に撒く。Big の大物は位相 0 かつ経路外のタイルにだけ乗せ、二段で通行性を担保する
-func (sc scatterChunk) scatterProps(runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, bigPhaseMod consts.Tile) error {
+func (sc scatterChunk) scatterProps(runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, wa gc.WideAreaParams) error {
 	selSeed := random.Mix2D(runSeed^scatterSalt, c.X, c.Y)
 	propCount := int(math.Round(float64(sc.g.chunkW) * float64(sc.g.chunkH) * sc.cat.PropDensity))
 	// 道のチャンクなら、その中の道の辺の近くに大物を置かない
-	classed, _, err := roadSegsAt(sc.world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(sc.world), sc.g.chunkW, sc.g.chunkH)
+	classed, _, err := roadSegsAt(sc.world.Resources.RawMaster, runSeed, c, cols, spawnRowOf(sc.world), sc.g.chunkW, sc.g.chunkH, wa)
 	if err != nil {
 		return err
 	}
@@ -261,7 +261,7 @@ func (sc scatterChunk) scatterProps(runSeed uint64, c plane.Coord[consts.Chunk],
 		route = append(route, classed[i].segs...)
 	}
 	for _, rel := range scatterTiles(sc.g.chunkW, sc.g.chunkH, sc.accept, selSeed, propCount) {
-		bigAllowed := onBigPhase(rel, bigPhaseMod) && !onScatterRoute(route, sc.absTile(rel))
+		bigAllowed := onBigPhase(rel, wa.BigPhaseMod) && !onScatterRoute(route, sc.absTile(rel))
 		roll := random.Mix2D(selSeed, rel.X, rel.Y)
 		entry := pickScatterEntry(sc.cat.Entries, bigAllowed, roll)
 		if entry.Ref == "" {
@@ -323,12 +323,12 @@ func pickScatterEntry(entries []scatterEntry, bigAllowed bool, h uint64) scatter
 // scatterZoneAt は荒れ地のチャンク c に撒く散布の行を返す。森のチャンクはリージョンの森の散布を引く。ほかは道沿いか奥地かを
 // outdoorZoneAt で決め、チャンクの行が属するリージョンの散布の行を引く。リージョンの表が無い raws では、道沿いと奥地の名前の行を引く。
 // 区域は北の端の行でリージョンを決めるので、境目をまたぐ区域の南の部分の周りでは、区域の顔ぶれと散布のリージョンがずれる
-func scatterZoneAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow, roadsideRange consts.Chunk) outdoorZone {
-	t, reg := terrainAt(raws, runSeed, c, cols, spawnRow)
+func scatterZoneAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, wa gc.WideAreaParams) outdoorZone {
+	t, reg := terrainAt(raws, runSeed, c, cols, spawnRow, wa)
 	if t == terrainForest {
 		return outdoorZone(reg.Forest.Scatter)
 	}
-	zone := outdoorZoneAt(raws, runSeed, c, cols, spawnRow, roadsideRange)
+	zone := outdoorZoneAt(raws, runSeed, c, cols, spawnRow, wa)
 	if reg == nil {
 		return zone
 	}
@@ -338,13 +338,13 @@ func scatterZoneAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chu
 	return outdoorZone(reg.Wild)
 }
 
-// outdoorZoneAt は wasteland チャンクのゾーンを返す。道・集落・区域から roadsideRange チャンク以内を道沿いにし、それ以外を奥地にする。
+// outdoorZoneAt は wasteland チャンクのゾーンを返す。道・集落・区域から wa.RoadsideRange チャンク以内を道沿いにし、それ以外を奥地にする。
 // 道と集落は計画区間の計画から生成せずに引く
-func outdoorZoneAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow, roadsideRange consts.Chunk) outdoorZone {
-	for dy := -roadsideRange; dy <= roadsideRange; dy++ {
-		for dx := -roadsideRange; dx <= roadsideRange; dx++ {
+func outdoorZoneAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, wa gc.WideAreaParams) outdoorZone {
+	for dy := -wa.RoadsideRange; dy <= wa.RoadsideRange; dy++ {
+		for dx := -wa.RoadsideRange; dx <= wa.RoadsideRange; dx++ {
 			n := c.Add(plane.Coord[consts.Chunk]{X: dx, Y: dy})
-			plan := planAt(raws, runSeed, n.Y, cols, spawnRow)
+			plan := planAt(raws, runSeed, n.Y, cols, spawnRow, wa)
 			if _, road := plan.roads[n]; road || plan.settlements[n] != 0 {
 				return zoneRoadside
 			}
@@ -352,11 +352,11 @@ func outdoorZoneAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chu
 	}
 	// 区域は Y 方向の枠に並ぶので枠は c.Y から引く。リージョンが出さない当選は区域にならないので数えない。
 	// 開始チャンクとの距離や先の種類との重なりで出ない当選は数える
-	q := newSiteFinder(raws, runSeed, cols, spawnRow)
+	q := newSiteFinder(raws, runSeed, cols, spawnRow, wa)
 	for i, d := range q.ds {
-		ry := plane.FloorDiv(c.Y, consts.Chunk(d.row.Spacing))
+		ry := plane.FloorDiv(c.Y, d.spacing)
 		for _, pr := range []consts.Chunk{ry - 1, ry, ry + 1} {
-			if r := q.site(i, pr); r.appears(q.plan, runSeed, cols, spawnRow) && r.distance(c) <= roadsideRange {
+			if r := q.site(i, pr); r.appears(q.plan, runSeed, cols, spawnRow) && r.distance(c) <= wa.RoadsideRange {
 				return zoneRoadside
 			}
 		}

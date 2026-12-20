@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -16,13 +17,13 @@ const lakeShoreChannel uint64 = 0x6c616b655f7368 // "lake_sh"
 
 // waterSide は湖に接する区域 r の中の座標 l から、区域の外の湖のチャンクがある向きを、北・南・西・東の順に最初に見つけたもので返す。
 // 湖に接する区域でなければ ok=false
-func (r districtSite) waterSide(raws rawschema.Raws, spawnRow consts.Chunk, l plane.Coord[consts.Chunk]) (plane.Coord[consts.Chunk], bool) {
+func (r districtSite) waterSide(raws rawschema.Raws, spawnRow consts.Chunk, l plane.Coord[consts.Chunk], wa gc.WideAreaParams) (plane.Coord[consts.Chunk], bool) {
 	if r.kind.Shore == nil || !*r.kind.Shore {
 		return plane.Coord[consts.Chunk]{}, false
 	}
 	for _, d := range []plane.Coord[consts.Chunk]{{Y: -1}, {Y: 1}, {X: -1}, {X: 1}} {
 		n := r.anchor.Add(l).Add(d)
-		if !r.contains(n) && isLake(raws, r.runSeed, n, r.cols, spawnRow) {
+		if !r.contains(n) && isLake(raws, r.runSeed, n, r.cols, spawnRow, wa) {
 			return d, true
 		}
 	}
@@ -47,6 +48,7 @@ func quarterTurnsToward(d plane.Coord[consts.Chunk]) int {
 type lakeShape struct {
 	water          *rawschema.LakeWater
 	runSeed        uint64
+	wa             gc.WideAreaParams
 	threshold      float64
 	chunkW, chunkH consts.Tile
 	lake           func(plane.Coord[consts.Chunk]) bool
@@ -76,7 +78,7 @@ func (s lakeShape) depth(p plane.Coord[consts.Tile]) float64 {
 		}
 	}
 	fx, fy := (float64(p.X)+0.5)/float64(s.chunkW), (float64(p.Y)+0.5)/float64(s.chunkH)
-	iso := (lakeField(s.runSeed, fx, fy) - s.threshold) * lakeCell * float64(min(s.chunkW, s.chunkH))
+	iso := (lakeField(s.runSeed, fx, fy, s.wa) - s.threshold) * s.wa.LakeCell * float64(min(s.chunkW, s.chunkH))
 	return min(dist, iso) - 2*float64(s.water.ShoreWobble)*plane.ValueNoise(s.runSeed^lakeShoreChannel, p, consts.Tile(s.water.ShoreCell))
 }
 
@@ -123,21 +125,21 @@ func (s lakeShape) layPier(from, step plane.Coord[consts.Tile], limit consts.Til
 // lakeFeature は湖のチャンクに水面と、隣の湖に接する区域の区画から伸ばす桟橋を描く
 type lakeFeature struct{}
 
-func (lakeFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, _ GenParams) error {
+func (lakeFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chunk], cols consts.Chunk, g chunkGeom, p gc.GenParams) error {
 	raws := world.Resources.RawMaster
 	spawnRow := spawnRowOf(world)
-	t, reg := shownTerrainAt(raws, runSeed, c, cols, spawnRow)
+	t, reg := shownTerrainAt(raws, runSeed, c, cols, spawnRow, p.WideArea)
 	if t != terrainLake {
 		return nil
 	}
 	// 水面の深さはマスごとに隣のチャンクが湖かを引くので、チャンクごとに1度だけ求めて覚えておく
 	lakes := map[plane.Coord[consts.Chunk]]bool{}
 	shape := lakeShape{
-		water: &reg.Lake.Water, runSeed: runSeed, threshold: reg.Lake.Threshold, chunkW: g.chunkW, chunkH: g.chunkH,
+		water: &reg.Lake.Water, runSeed: runSeed, wa: p.WideArea, threshold: reg.Lake.Threshold, chunkW: g.chunkW, chunkH: g.chunkH,
 		lake: func(n plane.Coord[consts.Chunk]) bool {
 			lake, ok := lakes[n]
 			if !ok {
-				t, _ := shownTerrainAt(raws, runSeed, n, cols, spawnRow)
+				t, _ := shownTerrainAt(raws, runSeed, n, cols, spawnRow, p.WideArea)
 				lake = t == terrainLake
 				lakes[n] = lake
 			}
@@ -145,7 +147,7 @@ func (lakeFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chu
 		},
 		piers: map[plane.Coord[consts.Tile]]bool{},
 	}
-	layShorePiers(raws, runSeed, c, cols, spawnRow, shape)
+	layShorePiers(raws, runSeed, c, cols, spawnRow, shape, p.WideArea)
 	rows := map[string]rawschema.Tile{}
 	for _, id := range []string{shape.water.Deep, shape.water.Shallow, shape.water.Beach, shape.water.Pier} {
 		t, err := raw.GetTile(raws, id)
@@ -171,17 +173,17 @@ func (lakeFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Chu
 }
 
 // layShorePiers は湖のチャンク c に接する区域の区画のうち、入口のチャンクが c の側を向くものから、施設の絵の真ん中を起点に c へ桟橋を伸ばす
-func layShorePiers(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, shape lakeShape) {
+func layShorePiers(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, shape lakeShape, wa gc.WideAreaParams) {
 	cat := zoneCatalogFrom(raws)
 	for _, d := range []plane.Coord[consts.Chunk]{{Y: -1}, {Y: 1}, {X: -1}, {X: 1}} {
 		e := c.Add(d)
-		r, ok := districtAt(raws, runSeed, e, cols, spawnRow)
+		r, ok := districtAt(raws, runSeed, e, cols, spawnRow, wa)
 		if !ok {
 			continue
 		}
-		for _, lot := range lotsOf(raws, cat, r, spawnRow) {
+		for _, lot := range lotsOf(raws, cat, r, spawnRow, wa) {
 			l := lot.anchor.Add(lot.entrance())
-			side, ok := r.waterSide(raws, spawnRow, l)
+			side, ok := r.waterSide(raws, spawnRow, l, wa)
 			if !ok || r.anchor.Add(l) != e || e.Add(side) != c {
 				continue
 			}

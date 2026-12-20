@@ -218,13 +218,14 @@ func TestIsWastelandChunk_chunkTypeAtの荒れ地判定と一致する(t *testin
 	sb.Cols = 7
 	sb.NorthIndex = 3
 	sb.Rows = 9
+	sb.GenParams = DefaultGenParams()
 
 	raws := world.Resources.RawMaster
 	var sawWasteland, sawOther bool
 	for row := consts.Chunk(-80); row < 10; row++ {
 		for col := range sb.Cols {
 			c := plane.Coord[consts.Chunk]{X: col, Y: row - sb.NorthIndex}
-			want := chunkTypeAt(raws, sb.RunSeed, c, sb.Cols, sb.SpawnChunkY()) == chunkWasteland
+			want := chunkTypeAt(raws, sb.RunSeed, c, sb.Cols, sb.SpawnChunkY(), DefaultGenParams().WideArea) == chunkWasteland
 			if want {
 				sawWasteland = true
 			} else {

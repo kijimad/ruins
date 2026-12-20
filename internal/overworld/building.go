@@ -7,6 +7,7 @@ import (
 	"math/rand/v2"
 	"slices"
 
+	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/engine/random"
@@ -37,7 +38,7 @@ type buildingLot struct {
 // lotsOf は区域 r を建物の区画で埋める。左上のチャンクから順に、未割り当てのチャンクの地区で施設を引き、
 // 施設の大きさの候補を重みで引く。区画は同じ地区で未割り当てのチャンクだけに収まるまで小さくする。入口のチャンクが湖に接する区画は、その向きを持つ。
 // 施設の深さの足切りには、深さの起点の行 spawnRow から測った区域の北の端の危険度を使う。区域の中で足切りを揃えるため、チャンクごとには測らない
-func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow consts.Chunk) []buildingLot {
+func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow consts.Chunk, wa gc.WideAreaParams) []buildingLot {
 	danger := query.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y))
 	// マクロ地図がチャンクごとに毎フレーム呼ぶので、施設の行は写さずに指す
 	rows := raw.PtrSlice(raws.Facilities)
@@ -74,7 +75,7 @@ func lotsOf(raws rawschema.Raws, cat zoneCatalog, r districtSite, spawnRow const
 			}
 		}
 		lot := buildingLot{facility: f.Id, anchor: anchor, w: w, h: h, interior: interior, seed: random.Mix2D(r.seed, anchor.X, anchor.Y)}
-		if d, ok := r.waterSide(raws, spawnRow, anchor.Add(lot.entrance())); ok {
+		if d, ok := r.waterSide(raws, spawnRow, anchor.Add(lot.entrance()), wa); ok {
 			lot.facesWater, lot.turns = true, quarterTurnsToward(d)
 		}
 		lots = append(lots, lot)

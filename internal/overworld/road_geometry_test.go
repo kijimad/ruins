@@ -76,7 +76,7 @@ func TestRoadSegsAt_門の列で折れる幹線のチャンクでは砂利道も
 	t.Parallel()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	c := plane.Coord[consts.Chunk]{X: 3, Y: -8}
-	ports, ok := roadAt(raws, 7, c, 15, 0)
+	ports, ok := roadAt(raws, 7, c, 15, 0, DefaultGenParams().WideArea)
 	require.True(t, ok)
 	require.ElementsMatch(t, []roadPort{
 		{dir: RoadW, road: "highway"},
@@ -84,7 +84,7 @@ func TestRoadSegsAt_門の列で折れる幹線のチャンクでは砂利道も
 		{dir: RoadE, lane: laneEntrance, road: "gravel_road"},
 	}, ports, "前提: 西から来る幹線が門の列で南へ折れ、東へ砂利道が出る")
 
-	classes, ok, err := roadSegsAt(raws, 7, c, 15, 0, 30, 30)
+	classes, ok, err := roadSegsAt(raws, 7, c, 15, 0, 30, 30, DefaultGenParams().WideArea)
 	require.NoError(t, err)
 	require.True(t, ok)
 	got := map[consts.Tile][]roadSeg{}

@@ -18,7 +18,7 @@ type LightInfo struct {
 }
 
 // SeamlessBand はオーバーワールドのアクティブ帯の永続状態を保持する。
-// Active が true のときのみ有効。全フィールドがスカラーなので serde に乗る。
+// Active が true のときのみ有効。全フィールドがスカラーか、スカラーだけの構造体なので serde に乗る。
 // これによりロード後や遺跡遷移後に Band を再構築できる。
 type SeamlessBand struct {
 	// Active はシームレスワールド中かを表す
@@ -35,6 +35,40 @@ type SeamlessBand struct {
 	Cols consts.Chunk
 	// Rows は帯の縦チャンク行数。ゼロ値なら復元時に 1 へ正規化する
 	Rows consts.Chunk
+	// GenParams は帯の生成の調整値。新規開始で決め、生成も地図の表示もこの値を読む
+	GenParams GenParams
+}
+
+// GenParams は地上の地図の生成の調整値。広域の層と施設の層に分けて持つ
+type GenParams struct {
+	WideArea WideAreaParams
+	Facility FacilityParams
+}
+
+// WideAreaParams は広域の生成の調整値
+type WideAreaParams struct {
+	// LootMultiplier は屋外に撒く物を置くタイルの数に掛ける倍率
+	LootMultiplier float64
+	// EnemyMultiplier は市街地の街路に湧かせる敵の数に掛ける倍率
+	EnemyMultiplier float64
+	// RoadsideRange は道沿いの散布にする半径。道・集落のチャンクと区域からこのチャンク数以内を道沿いにする
+	RoadsideRange consts.Chunk
+	// BigPhaseMod は大物を乗せる位相の法。候補タイルを (x + K*y) mod P へ分け、
+	// 大物は位相0のタイルにだけ乗せる。実効の密度が 1/P に薄まり、P が通りやすさのつまみになる
+	BigPhaseMod consts.Tile
+	// ForestCell と LakeCell は森と湖のノイズの格子の間隔。チャンク数。塊の大きさの目安になる
+	ForestCell float64
+	LakeCell   float64
+	// SpacingMultiplier は集落・名所・区域が出る枠の高さに掛ける倍率。枠に収まらないほど縮めた分は効かない
+	SpacingMultiplier float64
+}
+
+// FacilityParams は施設の生成の調整値
+type FacilityParams struct {
+	// LootMultiplier は収納から引く回数と、床に置く物の山の数に掛ける倍率
+	LootMultiplier float64
+	// EnemyMultiplier は絵の敵のマスに敵を置く確率。1マスに1体までなので、1以上はすべてのマスに置く
+	EnemyMultiplier float64
 }
 
 // BandOriginY は帯ローカル Y=0 すなわち北端が指す絶対タイル Y。北は -Y なので NorthIndex ぶん負へ伸びる。

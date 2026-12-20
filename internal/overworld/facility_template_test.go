@@ -767,7 +767,7 @@ func TestSpawnFacility_床の物を引く回数に倍率を掛ける(t *testing.
 			cells := [][]maptemplate.MapCell{{{Terrain: "floor_linoleum", ItemGroup: "test_item_group", ItemCount: 4}}}
 			g := chunkGeom{chunkW: 1, chunkH: 1, tiles: &tileIndex{world: world, loX: 0, hiX: 1}}
 
-			_, _, err := spawnFacility(world, g, cells, 0, 0, "store", raw.MinDanger, 1, FacilityParams{LootMultiplier: tt.multiplier})
+			_, _, err := spawnFacility(world, g, cells, 0, 0, "store", raw.MinDanger, 1, gc.FacilityParams{LootMultiplier: tt.multiplier})
 			require.NoError(t, err)
 
 			got := []string{}
@@ -800,7 +800,7 @@ func TestSpawnFacility_敵のマスに倍率を確率として掛ける(t *testi
 			cells := [][]maptemplate.MapCell{{{Terrain: "floor_linoleum", Being: true}}}
 			g := chunkGeom{chunkW: 1, chunkH: 1, tiles: &tileIndex{world: world, loX: 0, hiX: 1}}
 
-			_, _, err := spawnFacility(world, g, cells, 0, 0, "store", raw.MinDanger, 1, FacilityParams{LootMultiplier: 1, EnemyMultiplier: tt.multiplier})
+			_, _, err := spawnFacility(world, g, cells, 0, 0, "store", raw.MinDanger, 1, gc.FacilityParams{LootMultiplier: 1, EnemyMultiplier: tt.multiplier})
 			require.NoError(t, err)
 
 			got := 0
