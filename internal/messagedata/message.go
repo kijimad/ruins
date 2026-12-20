@@ -1,4 +1,3 @@
-// Package messagedata はメッセージウィンドウに表示するデータ構造を提供する
 package messagedata
 
 import (

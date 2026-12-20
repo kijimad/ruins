@@ -1,4 +1,3 @@
-// Package mapplanner の敵NPC配置プランナー
 package mapplanner
 
 import (
