@@ -1206,6 +1206,15 @@ type FacilityFootprint struct {
 	Weight int `json:"weight"`
 }
 
+// FacilityGen 施設の生成の調整値
+type FacilityGen struct {
+	// EnemyMultiplier 絵の敵のマスに敵を置く確率。1マスに1体までなので、1以上はすべてのマスに置く
+	EnemyMultiplier GenAmountMultiplier `json:"enemyMultiplier"`
+
+	// LootMultiplier 収納から引く回数と、床に置く物の山の数に掛ける倍率
+	LootMultiplier GenAmountMultiplier `json:"lootMultiplier"`
+}
+
 // FacilityId 施設 facilities の行の id
 type FacilityId EntityID
 
@@ -1457,6 +1466,9 @@ func FreshnessStageIdValues() []FreshnessStageId {
 
 // FuelCapacityBonus キューブモジュールの燃料容量ボーナス。装着するとキューブの燃料ポイントの上限がこの量だけ増える
 type FuelCapacityBonus = int
+
+// GenAmountMultiplier 生成で置く量に掛ける倍率。0で何も置かない
+type GenAmountMultiplier = float64
 
 // GladeStep 小さな円形の床を撒く段
 type GladeStep struct {
@@ -2062,6 +2074,9 @@ func MovementPatternTypeValues() []MovementPatternType {
 // NeedRatio 最大値に対する割合
 type NeedRatio = float64
 
+// NoiseCell ノイズの格子の間隔。チャンク数
+type NoiseCell = float64
+
 // NoiseStart 全面に壁を置く確率で撒く最初の段。部屋は後の段が決める
 type NoiseStart struct {
 	Id StartId `json:"id"`
@@ -2074,6 +2089,14 @@ type NutritionAmount = int
 
 // NutritionPercent 食料から得る栄養の満額に対する割合。百分率
 type NutritionPercent = int
+
+// OverworldGen 地上の生成の調整値。全体に1つ。新規開始で帯に写し、生成も地図の表示も帯の値を読む。
+// ゲームの中で raw を読み直して帯を作り直せるよう、コードの定数でなく raw に置く
+type OverworldGen struct {
+	Facility FacilityGen `json:"facility"`
+
+	WideArea WideAreaGen `json:"wideArea"`
+}
 
 // PaletteColor パレットの色の名前。色の値は Go の widgets/theme が持つ
 type PaletteColor string
@@ -2651,6 +2674,8 @@ type Raws struct {
 	Members *[]Member `json:"members,omitempty"`
 
 	NoiseStarts *[]NoiseStart `json:"noiseStarts,omitempty"`
+
+	OverworldGen *OverworldGen `json:"overworldGen,omitempty"`
 
 	PointFeatures *[]PointFeature `json:"pointFeatures,omitempty"`
 
@@ -3854,6 +3879,30 @@ func (e WetnessStageId) Valid() bool {
 // WetnessStageIdValues は WetnessStageId の値を、スキーマに書いた順に返す。
 func WetnessStageIdValues() []WetnessStageId {
 	return []WetnessStageId{WetnessStageIdDry, WetnessStageIdDamp, WetnessStageIdWet, WetnessStageIdSoaked}
+}
+
+// WideAreaGen 広域の生成の調整値
+type WideAreaGen struct {
+	// BigPhaseMod 大物を乗せる位相の法。大物は候補タイルの 1/bigPhaseMod にだけ乗る
+	BigPhaseMod int `json:"bigPhaseMod"`
+
+	// EnemyMultiplier 市街地の街路に湧かせる敵の数に掛ける倍率
+	EnemyMultiplier GenAmountMultiplier `json:"enemyMultiplier"`
+
+	// ForestCell 森のノイズの格子の間隔。チャンク数。塊の大きさの目安になる
+	ForestCell NoiseCell `json:"forestCell"`
+
+	// LakeCell 湖のノイズの格子の間隔。チャンク数。塊の大きさの目安になる
+	LakeCell NoiseCell `json:"lakeCell"`
+
+	// LootMultiplier 屋外に撒く物を置くタイルの数に掛ける倍率
+	LootMultiplier GenAmountMultiplier `json:"lootMultiplier"`
+
+	// RoadsideRange 道沿いの散布にする半径。道・集落のチャンクと区域からこのチャンク数以内を道沿いにする
+	RoadsideRange int `json:"roadsideRange"`
+
+	// SpacingMultiplier 集落・名所・区域が出る枠の高さに掛ける倍率
+	SpacingMultiplier float64 `json:"spacingMultiplier"`
 }
 
 // WidenStep 床に2マス以上接する壁を床にして通路を広げる段

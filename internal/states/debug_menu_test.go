@@ -1,13 +1,18 @@
 package states
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/dungeon"
+	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
+	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
+	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -34,12 +39,11 @@ func TestDebugMenuChoices_見出しで分ける(t *testing.T) {
 	}
 }
 
-func TestDebugChoices_日本語の設定でも英語で出す(t *testing.T) {
+func TestDebugMenuChoices_日本語の設定でも英語で出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	draft := overworld.DefaultGenParams()
 	labels := func() []string {
-		choices := append(debugMenuChoices(world), genParamsChoices(world, &draft)...)
+		choices := debugMenuChoices(world)
 		out := make([]string, 0, len(choices))
 		for _, c := range choices {
 			out = append(out, c.Label)
@@ -50,6 +54,35 @@ func TestDebugChoices_日本語の設定でも英語で出す(t *testing.T) {
 
 	query.GetUserSettings(world).Language = "ja"
 	assert.Equal(t, en, labels())
+}
+
+func TestDebugReloadRaws_読み直したrawに入れ替え帯をその生成の調整値で作り直すよう求める(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	require.NoError(t, overworld.NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 1, 3), &overworld.NewGameParams{RunSeed: 5}).Start(world))
+	rw := world.Resources.RawMaster
+	gen := *rw.OverworldGen
+	gen.WideArea.LakeCell = 6
+	rw.OverworldGen = &gen
+
+	require.NoError(t, debugReloadRaws(func() (rawschema.Raws, error) { return rw, nil })(world))
+
+	assert.Equal(t, &gen, world.Resources.RawMaster.OverworldGen)
+	want := overworld.DefaultGenParams(rw)
+	assert.Equal(t, &gc.StateChangeRequest{Payload: gc.DebugRegenerateBand{Params: want}}, lifecycle.ConsumeStateChange(world))
+	assert.Equal(t, []string{"Reloaded raw.toml."}, query.GetGameLog(world).GetRecent(1))
+}
+
+func TestDebugReloadRaws_読めなければrawを変えずログに出す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	before := world.Resources.RawMaster
+
+	require.NoError(t, debugReloadRaws(func() (rawschema.Raws, error) { return rawschema.Raws{}, errors.New("broken") })(world))
+
+	assert.Equal(t, before, world.Resources.RawMaster)
+	assert.Nil(t, lifecycle.ConsumeStateChange(world))
+	assert.Equal(t, []string{"Failed to reload raw.toml. See the log for the reason."}, query.GetGameLog(world).GetRecent(1))
 }
 
 func TestDebugMenuChoices_天候を切り替える(t *testing.T) {

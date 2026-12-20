@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"image/color"
+	"io/fs"
 	"math/rand/v2"
 
 	"github.com/BurntSushi/toml"
@@ -46,9 +47,14 @@ func FindByKey[T any, K comparable](slice *[]T, keyFn func(T) K, target K) (T, b
 	return zero, false
 }
 
-// LoadFromFile はファイルからローデータを読み込み、Go で書いた決まりを検証する。
+// LoadFromFile は埋め込んだ assets からローデータを読み込み、Go で書いた決まりを検証する。
 func LoadFromFile(path string) (rawschema.Raws, error) {
-	bs, err := assets.FS.ReadFile(path)
+	return LoadFromFS(assets.FS, path)
+}
+
+// LoadFromFS は fsys の path からローデータを読み込み、Go で書いた決まりを検証する。
+func LoadFromFS(fsys fs.FS, path string) (rawschema.Raws, error) {
+	bs, err := fs.ReadFile(fsys, path)
 	if err != nil {
 		return rawschema.Raws{}, err
 	}

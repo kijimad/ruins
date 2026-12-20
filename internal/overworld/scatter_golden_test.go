@@ -24,7 +24,7 @@ func TestGolden_Scatter(t *testing.T) {
 	const chunkW, chunkH consts.Tile = 30, 30
 	const cols consts.Chunk = 3
 	world := testutil.InitTestWorld(t)
-	gen := NewChunkGen(world, 67, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField, DefaultGenParams())
+	gen := NewChunkGen(world, 67, chunkW, chunkH, 1, mapplanner.PlannerTypeOverworldField, DefaultGenParams(world.Resources.RawMaster))
 	for i := range cols {
 		require.NoError(t, gen(plane.Coord[consts.Chunk]{X: i}, i.Tiles(chunkW), 0))
 	}

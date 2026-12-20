@@ -33,7 +33,7 @@ func TestPlaceFacilityAt_巣の絵を置き区画の中の置物を消す(t *tes
 	old, err := lifecycle.SpawnProp(world, "barrel", at.X+1, at.Y+1)
 	require.NoError(t, err)
 
-	require.NoError(t, PlaceFacilityAt(world, "nest", at.X, at.Y, consts.MinDanger, 1, DefaultGenParams().Facility))
+	require.NoError(t, PlaceFacilityAt(world, "nest", at.X, at.Y, consts.MinDanger, 1, DefaultGenParams(world.Resources.RawMaster).Facility))
 
 	assert.False(t, world.ECS.Alive(old), "区画の中にあった置物は消える")
 	got := map[string]int{}
@@ -55,7 +55,7 @@ func TestPlaceFacilityAt_プレイヤーのいる区画には置かない(t *tes
 	require.NoError(t, err)
 	at := world.Components.GridElement.Get(player).Add(plane.Coord[consts.Tile]{X: -5, Y: -5})
 
-	err = PlaceFacilityAt(world, "nest", at.X, at.Y, consts.MinDanger, 1, DefaultGenParams().Facility)
+	err = PlaceFacilityAt(world, "nest", at.X, at.Y, consts.MinDanger, 1, DefaultGenParams(world.Resources.RawMaster).Facility)
 
 	require.ErrorIs(t, err, errFacilityOverPlayer)
 }
@@ -218,14 +218,14 @@ func TestIsWastelandChunk_chunkTypeAtの荒れ地判定と一致する(t *testin
 	sb.Cols = 7
 	sb.NorthIndex = 3
 	sb.Rows = 9
-	sb.GenParams = DefaultGenParams()
+	sb.GenParams = DefaultGenParams(world.Resources.RawMaster)
 
 	raws := world.Resources.RawMaster
 	var sawWasteland, sawOther bool
 	for row := consts.Chunk(-80); row < 10; row++ {
 		for col := range sb.Cols {
 			c := plane.Coord[consts.Chunk]{X: col, Y: row - sb.NorthIndex}
-			want := chunkTypeAt(raws, sb.RunSeed, c, sb.Cols, sb.SpawnChunkY(), DefaultGenParams().WideArea) == chunkWasteland
+			want := chunkTypeAt(raws, sb.RunSeed, c, sb.Cols, sb.SpawnChunkY(), DefaultGenParams(raws).WideArea) == chunkWasteland
 			if want {
 				sawWasteland = true
 			} else {

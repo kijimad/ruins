@@ -30,7 +30,7 @@ func TestGolden_OverworldMapSnapshot(t *testing.T) {
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	_, _, cols, rows := dungeon.DungeonOverworld.BandShape()
 	spawnRow := gc.SeamlessBand{Rows: rows}.SpawnChunkY()
-	snaps := overworld.MapSnapshots(raws, overworldMapSeed, spawnRow, cols, spawnRow, overworld.DefaultGenParams().WideArea)
+	snaps := overworld.MapSnapshots(raws, overworldMapSeed, spawnRow, cols, spawnRow, overworld.DefaultGenParams(raws).WideArea)
 	require.NotEmpty(t, snaps)
 	var b strings.Builder
 	for _, snap := range snaps {

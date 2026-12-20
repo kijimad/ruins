@@ -23,7 +23,7 @@ import (
 // 1タイル tilePx 四方で描いてチャンクの座標を書き込んだ画像にする。生成の自然さや面白さを人が目で確かめるのに使う。
 // world は生成するチャンクを持たない、raw と定義を読んだだけのものを渡す
 func RenderNorthward(world w.World, runSeed uint64, north, south consts.Chunk, tilePx int) (*image.RGBA, error) {
-	if err := generateRows(world, runSeed, north, north+south+1, DefaultGenParams()); err != nil {
+	if err := generateRows(world, runSeed, north, north+south+1, DefaultGenParams(world.Resources.RawMaster)); err != nil {
 		return nil, err
 	}
 	chunkW, chunkH, cols, _ := dungeon.DungeonOverworld.BandShape()

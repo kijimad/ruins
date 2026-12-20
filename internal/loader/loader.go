@@ -2,6 +2,7 @@ package loader
 
 import (
 	"fmt"
+	"os"
 	"sync"
 
 	"github.com/BurntSushi/toml"
@@ -99,4 +100,10 @@ func LoadUIResources() (uiresource.UIResources, error) {
 // LoadRaws はRawデータを読み込む
 func LoadRaws() (rawschema.Raws, error) {
 	return raw.LoadFromFile(rawsPath)
+}
+
+// LoadRawsFromDisk はバイナリに埋め込んだ raw でなく、作業ディレクトリの assets にある raw.toml を読む。
+// リポジトリの根から起動したときだけ読める
+func LoadRawsFromDisk() (rawschema.Raws, error) {
+	return raw.LoadFromFS(os.DirFS("assets"), rawsPath)
 }

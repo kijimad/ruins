@@ -7512,9 +7512,6 @@ msgstr "Advance season"
 msgid "Weather"
 msgstr "Weather"
 
-msgid "Set weather: "
-msgstr "Set weather: "
-
 msgid "Screens"
 msgstr "Screens"
 
@@ -7563,15 +7560,6 @@ msgstr "Stages"
 msgid "Start overworld"
 msgstr "Start overworld"
 
-msgid "Generate debug dungeon "
-msgstr "Generate debug dungeon "
-
-msgid "Jump to next district "
-msgstr "Jump to next district "
-
-msgid "Edit overworld generation params"
-msgstr "Edit overworld generation params"
-
 msgid "Generate debug stage"
 msgstr "Generate debug stage"
 
@@ -7590,44 +7578,20 @@ msgstr "Component list"
 msgid "Close debug menu"
 msgstr "Close debug menu"
 
-msgid "Wide area layer"
-msgstr "Wide area layer"
+msgid "Set weather: %s"
+msgstr "Set weather: %s"
 
-msgid "Facility layer"
-msgstr "Facility layer"
+msgid "Generate debug dungeon %s"
+msgstr "Generate debug dungeon %s"
 
-msgid "Apply"
-msgstr "Apply"
+msgid "Jump to next district %s"
+msgstr "Jump to next district %s"
 
-msgid "Apply and regenerate band"
-msgstr "Apply and regenerate band"
+msgid "Reload raw.toml and regenerate band"
+msgstr "Reload raw.toml and regenerate band"
 
-msgid "Reset draft to defaults"
-msgstr "Reset draft to defaults"
+msgid "Failed to reload raw.toml. See the log for the reason."
+msgstr "Failed to reload raw.toml. See the log for the reason."
 
-msgid "Wide area loot multiplier"
-msgstr "Wide area loot multiplier"
-
-msgid "Wide area enemy multiplier"
-msgstr "Wide area enemy multiplier"
-
-msgid "Roadside range"
-msgstr "Roadside range"
-
-msgid "Big phase mod"
-msgstr "Big phase mod"
-
-msgid "Forest cell"
-msgstr "Forest cell"
-
-msgid "Lake cell"
-msgstr "Lake cell"
-
-msgid "Spacing multiplier"
-msgstr "Spacing multiplier"
-
-msgid "Facility loot multiplier"
-msgstr "Facility loot multiplier"
-
-msgid "Facility enemy multiplier"
-msgstr "Facility enemy multiplier"
+msgid "Reloaded raw.toml."
+msgstr "Reloaded raw.toml."

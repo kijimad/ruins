@@ -6,19 +6,28 @@ import (
 	"math"
 
 	gc "github.com/kijimaD/ruins/internal/components"
+	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/rawschema"
 )
 
 // errInvalidGenParams は帯の生成の調整値が、生成で割る数や枠の高さに使えない値のときに返す
 var errInvalidGenParams = errors.New("invalid overworld generation params")
 
-// DefaultGenParams は遊ぶときの地上の生成の調整値を返す
-func DefaultGenParams() gc.GenParams {
+// DefaultGenParams は raws の地上の生成の調整値を返す。新規開始で帯に写す。
+// raws に表が無ければゼロ値を返し、validateGenParams が使えない値として止める
+func DefaultGenParams(raws rawschema.Raws) gc.GenParams {
+	g := raws.OverworldGen
+	if g == nil {
+		return gc.GenParams{}
+	}
+	wa, fa := g.WideArea, g.Facility
 	return gc.GenParams{
 		WideArea: gc.WideAreaParams{
-			LootMultiplier: 1, EnemyMultiplier: 1, RoadsideRange: 1, BigPhaseMod: 3,
-			ForestCell: 4, LakeCell: 3, SpacingMultiplier: 1,
+			LootMultiplier: wa.LootMultiplier, EnemyMultiplier: wa.EnemyMultiplier,
+			RoadsideRange: consts.Chunk(wa.RoadsideRange), BigPhaseMod: consts.Tile(wa.BigPhaseMod),
+			ForestCell: wa.ForestCell, LakeCell: wa.LakeCell, SpacingMultiplier: wa.SpacingMultiplier,
 		},
-		Facility: gc.FacilityParams{LootMultiplier: 1, EnemyMultiplier: 1},
+		Facility: gc.FacilityParams{LootMultiplier: fa.LootMultiplier, EnemyMultiplier: fa.EnemyMultiplier},
 	}
 }
 

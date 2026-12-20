@@ -33,7 +33,7 @@ func TestSettlementFeature_集落のチャンクに施設を置く(t *testing.T)
 				for y := range consts.Chunk(30) {
 					for x := range cols {
 						cc := plane.Coord[consts.Chunk]{X: x, Y: y}
-						if chunkTypeAt(raws, s, cc, cols, 0, DefaultGenParams().WideArea) == chunkSettlement && settlementAt(raws, s, cc, DefaultGenParams().WideArea).Id == id {
+						if chunkTypeAt(raws, s, cc, cols, 0, DefaultGenParams(raws).WideArea) == chunkSettlement && settlementAt(raws, s, cc, DefaultGenParams(raws).WideArea).Id == id {
 							seed, c = s, cc
 							break search
 						}
@@ -50,7 +50,7 @@ func TestSettlementFeature_集落のチャンクに施設を置く(t *testing.T)
 				}
 			}
 			g := chunkGeom{offsetX: 0, offsetY: 0, chunkW: chunkW, chunkH: chunkH, tiles: &tileIndex{world: world, loX: 0, hiX: chunkW}}
-			require.NoError(t, settlementFeature{}.place(world, seed, c, cols, g, DefaultGenParams()))
+			require.NoError(t, settlementFeature{}.place(world, seed, c, cols, g, DefaultGenParams(raws)))
 
 			doors := 0
 			q := ecs.NewFilter1[gc.Door](world.ECS).Query()
@@ -68,7 +68,7 @@ func TestSettlementFeature_集落でないチャンクには何も置かない(t
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	chunkW, chunkH, cols, _ := dungeon.DungeonOverworld.BandShape()
 	c := plane.Coord[consts.Chunk]{Y: 1}
-	for chunkTypeAt(raws, 123, c, cols, 0, DefaultGenParams().WideArea) == chunkSettlement {
+	for chunkTypeAt(raws, 123, c, cols, 0, DefaultGenParams(raws).WideArea) == chunkSettlement {
 		c.Y++
 	}
 	world := testutil.InitTestWorld(t)
@@ -79,7 +79,7 @@ func TestSettlementFeature_集落でないチャンクには何も置かない(t
 		}
 	}
 	g := chunkGeom{offsetX: 0, offsetY: 0, chunkW: chunkW, chunkH: chunkH, tiles: &tileIndex{world: world, loX: 0, hiX: chunkW}}
-	require.NoError(t, settlementFeature{}.place(world, 123, c, cols, g, DefaultGenParams()))
+	require.NoError(t, settlementFeature{}.place(world, 123, c, cols, g, DefaultGenParams(raws)))
 	doors := 0
 	q := ecs.NewFilter1[gc.Door](world.ECS).Query()
 	for q.Next() {
@@ -99,14 +99,14 @@ func TestSettlementAt_重みの比で種類を選ぶ(t *testing.T) {
 	got := map[rawschema.SettlementId]int{}
 	for x := range consts.Chunk(10) {
 		for y := range consts.Chunk(10) {
-			got[settlementAt(raws, 7, plane.Coord[consts.Chunk]{X: x, Y: y}, DefaultGenParams().WideArea).Id]++
+			got[settlementAt(raws, 7, plane.Coord[consts.Chunk]{X: x, Y: y}, DefaultGenParams(raws).WideArea).Id]++
 		}
 	}
 	want := map[rawschema.SettlementId]int{}
 	for x := range consts.Chunk(10) {
 		for y := range consts.Chunk(10) {
 			id := rawschema.SettlementId("farmstead")
-			if random.Mix2D(7^placementOf(raws, rawschema.PointFeatureKindSettlement, DefaultGenParams().WideArea).Salt, x, y)%10 < 6 {
+			if random.Mix2D(7^placementOf(raws, rawschema.PointFeatureKindSettlement, DefaultGenParams(raws).WideArea).Salt, x, y)%10 < 6 {
 				id = "dwelling"
 			}
 			want[id]++

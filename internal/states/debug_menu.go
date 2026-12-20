@@ -8,8 +8,12 @@ import (
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	es "github.com/kijimaD/ruins/internal/engine/states"
+	"github.com/kijimaD/ruins/internal/gamelog"
+	"github.com/kijimaD/ruins/internal/loader"
+	"github.com/kijimaD/ruins/internal/logger"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/messagedata"
+	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -102,7 +106,7 @@ func debugMenuChoices(world w.World) []Choice {
 	for k := range gc.NumWeatherKind {
 		kind := gc.WeatherKind(k)
 		def := world.Resources.WeatherDefs.Kinds[kind]
-		choices = append(choices, Choice{Label: query.T(world, "Set weather: ") + string(def.Name), Run: popAfter(func(world w.World) error {
+		choices = append(choices, Choice{Label: query.T(world, "Set weather: %s", string(def.Name)), Run: popAfter(func(world w.World) error {
 			weather := query.GetWeather(world)
 			weather.Current = kind
 			weather.UntilTurn = query.GetGameTime(world).TotalTurns + def.SpellTurnsMax
@@ -163,7 +167,7 @@ func debugMenuChoices(world w.World) []Choice {
 	planners := mapplanner.ProceduralPlannerTypes(world.Resources.RawMaster)
 	for i := range planners {
 		name := planners[i].Name
-		choices = append(choices, Choice{Label: query.T(world, "Generate debug dungeon ") + name, Run: popAfter(func(world w.World) error {
+		choices = append(choices, Choice{Label: query.T(world, "Generate debug dungeon %s", name), Run: popAfter(func(world w.World) error {
 			return lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, rawschema.LayoutId(name)))
 		})})
 	}
@@ -175,16 +179,11 @@ func debugMenuChoices(world w.World) []Choice {
 	}
 	for i := range districts {
 		id := districts[i].Id
-		choices = append(choices, Choice{Label: query.T(world, "Jump to next district ") + string(id), Run: popAfter(func(world w.World) error {
+		choices = append(choices, Choice{Label: query.T(world, "Jump to next district %s", string(id)), Run: popAfter(func(world w.World) error {
 			return lifecycle.RequestStateChange(world, gc.DebugJumpToDistrictEvent(id))
 		})})
 	}
-	if query.IsOnOverworld(world) {
-		// 下書きの画面に入れ替える。適用の求めはデバッグメニューが積まれたままだと処理されない
-		choices = append(choices, Choice{Label: query.T(world, "Edit overworld generation params"), Run: func(world w.World) (es.Transition[w.World], error) {
-			return es.Transition[w.World]{Type: es.TransSwitch, NewStateFuncs: []es.StateFactory[w.World]{newDebugGenParamsState(world)}}, nil
-		}})
-	}
+	choices = append(choices, Choice{Label: query.T(world, "Reload raw.toml and regenerate band"), Run: popAfter(debugReloadRaws(loader.LoadRawsFromDisk))})
 
 	// 街用NPC・収納箱をスポーン地点の隣に固定配置したデバッグステージへ入る。
 	// 街の会話・売買・収納を入ってすぐテストできる
@@ -412,4 +411,29 @@ func debugToggleInvincible(world w.World) error {
 	cfg := world.Resources.Config
 	cfg.DebugInvincible = !cfg.DebugInvincible
 	return nil
+}
+
+// debugReloadRaws は load で raw を読み直して raw と定義の束を入れ替え、地上にいれば帯を raw の生成の調整値で作り直す関数を返す。
+// 読めないか検査で落ちたら何も変えず、理由はログに出す。持ち物など既にある実体は古い raw の値のまま残る
+func debugReloadRaws(load func() (rawschema.Raws, error)) func(w.World) error {
+	return func(world w.World) error {
+		rw, err := load()
+		var defs raw.Defs
+		if err == nil {
+			defs, err = raw.NewDefs(rw)
+		}
+		if err != nil {
+			// 理由の文は TOML の断片を含みマークアップとして読めないことがあるので、ゲームのログには出さない
+			logger.New(logger.CategoryWorld).Error("failed to reload raw.toml", "error", err.Error())
+			gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "Failed to reload raw.toml. See the log for the reason.")).Log()
+			return nil
+		}
+		world.Resources.RawMaster = rw
+		world.Resources.Defs = defs
+		gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "Reloaded raw.toml.")).Log()
+		if !query.IsOnOverworld(world) {
+			return nil
+		}
+		return lifecycle.RequestStateChange(world, gc.DebugRegenerateBandEvent(overworld.DefaultGenParams(rw)))
+	}
 }

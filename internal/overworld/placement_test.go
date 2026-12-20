@@ -24,7 +24,7 @@ func TestPlacements_実データの全ての地物はSpacingがSeparationより�
 
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	for _, kind := range rawschema.PointFeatureKindValues() {
-		p := placementOf(raws, kind, DefaultGenParams().WideArea)
+		p := placementOf(raws, kind, DefaultGenParams(raws).WideArea)
 		assert.Greaterf(t, p.Spacing, p.Separation, "%s の Spacing は Separation より大きい", kind)
 	}
 }
@@ -35,7 +35,7 @@ func TestPlacements_地物の行のソルトは区域と散布のソルトと重
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	got := map[uint64]bool{districtSalt: true, scatterSalt: true, outdoorLootSalt: true, crashSiteSalt: true, trunkSalt: true, settlementSiteSalt: true}
 	for _, kind := range rawschema.PointFeatureKindValues() {
-		salt := placementOf(raws, kind, DefaultGenParams().WideArea).Salt
+		salt := placementOf(raws, kind, DefaultGenParams(raws).WideArea).Salt
 		assert.Falsef(t, got[salt], "%s のソルト %d が他と重なる", kind, salt)
 		got[salt] = true
 	}

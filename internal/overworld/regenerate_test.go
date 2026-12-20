@@ -44,7 +44,7 @@ func TestDriver_Regenerate_今の帯を新しい値で最初から生成した�
 	before := placed(world)
 	query.GetCurrentStageField(world).ExploredTiles[gc.GridElement{}] = true
 
-	p := DefaultGenParams()
+	p := DefaultGenParams(world.Resources.RawMaster)
 	p.WideArea.LootMultiplier, p.WideArea.ForestCell, p.Facility.LootMultiplier = 4, 2, 0
 	require.NoError(t, s.Regenerate(world, p))
 
@@ -73,5 +73,5 @@ func TestDriver_Regenerate_使えない値なら帯を変えない(t *testing.T)
 	require.NoError(t, s.Start(world))
 
 	require.ErrorIs(t, s.Regenerate(world, gc.GenParams{}), errInvalidGenParams)
-	assert.Equal(t, DefaultGenParams(), query.GetSeamlessBand(world).GenParams)
+	assert.Equal(t, DefaultGenParams(world.Resources.RawMaster), query.GetSeamlessBand(world).GenParams)
 }

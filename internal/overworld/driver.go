@@ -112,7 +112,7 @@ func (dr *Driver) startInitialBand(world w.World) error {
 	sb.ChunkH = chunkH
 	sb.Cols = dr.band.Cols()
 	sb.Rows = dr.band.Rows()
-	sb.GenParams = DefaultGenParams()
+	sb.GenParams = DefaultGenParams(world.Resources.RawMaster)
 	dr.gen = NewChunkGen(world, p.RunSeed, chunkW, chunkH, cols, dr.planner, sb.GenParams)
 
 	// 初期帯 ＝ cols*chunkW × chunkH の単一マップを決定的生成する。探索履歴はStageField が持ち初期化済み
