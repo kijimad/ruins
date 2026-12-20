@@ -322,7 +322,7 @@ func TestNewConditionDefs_実データ(t *testing.T) {
 		}},
 		{gc.ConditionType("food_poisoning"), gc.ConditionDef{
 			Name: "Food poisoning", Description: "Nausea from bad food. It clears on its own over time.",
-			PainPerSeverity: 5, BodyFuncDropPerSeverity: 12, Recovery: rawschema.RecoverOverTime, RecoverPer: 2, Onset: rawschema.RottenFood,
+			PainPerSeverity: 5, BodyFuncDropPerSeverity: 12, Recovery: rawschema.RecoverOverTime, RecoverPer: 2, Onset: rawschema.Eating,
 		}},
 		{gc.ConditionType("exhaustion"), gc.ConditionDef{
 			Name: "Exhaustion", Description: "Worn out from lack of rest. Sleep to recover.",

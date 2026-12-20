@@ -52,7 +52,7 @@ var testDefs = NewConditionDefs(map[ConditionType]ConditionDef{
 		BodyFuncDropPerSeverity: 12,
 		Recovery:                rawschema.RecoverOverTime,
 		RecoverPer:              2,
-		Onset:                   rawschema.RottenFood,
+		Onset:                   rawschema.Eating,
 	},
 	ConditionType("exhaustion"): {
 		Name:                    "Exhaustion",
@@ -161,14 +161,14 @@ func TestConditionDefs_ByOnset(t *testing.T) {
 	t.Parallel()
 
 	got := map[rawschema.ConditionOnset]ConditionType{}
-	for _, o := range []rawschema.ConditionOnset{rawschema.Cold, rawschema.RottenFood, rawschema.Fatigue, rawschema.Hunger} {
+	for _, o := range []rawschema.ConditionOnset{rawschema.Cold, rawschema.Eating, rawschema.Fatigue, rawschema.Hunger} {
 		got[o] = testDefs.ByOnset(o)
 	}
 	assert.Equal(t, map[rawschema.ConditionOnset]ConditionType{
-		rawschema.Cold:       "hypothermia",
-		rawschema.RottenFood: "food_poisoning",
-		rawschema.Fatigue:    "exhaustion",
-		rawschema.Hunger:     "malnutrition",
+		rawschema.Cold:    "hypothermia",
+		rawschema.Eating:  "food_poisoning",
+		rawschema.Fatigue: "exhaustion",
+		rawschema.Hunger:  "malnutrition",
 	}, got)
 	assert.Panics(t, func() { ConditionDefs{}.ByOnset(rawschema.Cold) })
 }

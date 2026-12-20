@@ -1350,7 +1350,7 @@
   description = "Nausea from bad food. It clears on its own over time."
   id = "food_poisoning"
   name = "Food poisoning"
-  onset = "rotten_food"
+  onset = "eating"
   painPerSeverity = 5
   recoverPer = 2
   recovery = "recover_over_time"
@@ -15858,6 +15858,7 @@
 
 [[items]]
   description = "Tender, richly marbled beef tongue."
+  eatIllnessChancePercent = 10
   id = "beef_tongue"
   material = "food"
   name = "Beef Tongue"
@@ -16158,6 +16159,7 @@
 
 [[items]]
   description = "Finely ground raw meat."
+  eatIllnessChancePercent = 10
   id = "minced_meat"
   material = "food"
   name = "Minced Meat"
@@ -16188,6 +16190,7 @@
 
 [[items]]
   description = "A round-cut hunk of meat."
+  eatIllnessChancePercent = 10
   id = "round_meat"
   material = "food"
   name = "Round Meat"
@@ -16297,6 +16300,7 @@
 
 [[items]]
   description = "Thinly sliced meat."
+  eatIllnessChancePercent = 10
   id = "flat_meat"
   material = "food"
   name = "Flat Meat"
@@ -16360,6 +16364,7 @@
 
 [[items]]
   description = "Fresh shrimp, high in protein and delicious."
+  eatIllnessChancePercent = 10
   id = "shrimp"
   material = "food"
   name = "Shrimp"
@@ -16422,6 +16427,7 @@
 
 [[items]]
   description = "Quality beef, grilling it makes a supreme feast."
+  eatIllnessChancePercent = 10
   id = "beef"
   material = "food"
   name = "Beef"
@@ -16452,6 +16458,7 @@
 
 [[items]]
   description = "Fresh raw meat, delicious once cooked."
+  eatIllnessChancePercent = 10
   id = "raw_meat"
   material = "food"
   name = "Raw Meat"
@@ -16514,6 +16521,7 @@
 
 [[items]]
   description = "A fatty cut of belly meat."
+  eatIllnessChancePercent = 10
   id = "belly_meat"
   material = "food"
   name = "Belly Meat"
@@ -16529,6 +16537,7 @@
 
 [[items]]
   description = "A pig's head, prized as a delicacy."
+  eatIllnessChancePercent = 10
   id = "pig_head"
   material = "food"
   name = "Pig Head"
@@ -16593,6 +16602,7 @@
 
 [[items]]
   description = "A large cut of meat on the bone, hearty and filling."
+  eatIllnessChancePercent = 10
   id = "meat_on_bone"
   material = "food"
   name = "Meat on the Bone"
@@ -16608,6 +16618,7 @@
 
 [[items]]
   description = "Tender chicken that works in many dishes."
+  eatIllnessChancePercent = 10
   id = "chicken_meat"
   material = "food"
   name = "Chicken Meat"
@@ -19316,6 +19327,7 @@
 
 [[items]]
   description = "A white-feathered chicken with a red comb and yellow beak, good for cooking."
+  eatIllnessChancePercent = 10
   id = "chicken"
   material = "food"
   name = "Chicken"
@@ -19466,6 +19478,7 @@
 
 [[items]]
   description = "A salmon fillet, its orange flesh streaked with white lines of fat."
+  eatIllnessChancePercent = 10
   id = "salmon"
   material = "food"
   name = "Salmon"

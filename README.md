@@ -114,7 +114,7 @@ Generated from the frontmatter in `docs/design`. Filter them with `go run . desi
 
 | status | Document | Progress | tags |
 |---|---|---|---|
-| in-progress | [クラフトに要る道具を手の届く物から集め、料理を熱と調理道具が要るクラフトにする](docs/design/261219205605.md) | 3/6 | item, gamedesign |
+| in-progress | [クラフトに要る道具を手の届く物から集め、料理を熱と調理道具が要るクラフトにする](docs/design/261219205605.md) | 4/6 | item, gamedesign |
 
 
 ## References

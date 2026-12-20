@@ -74,6 +74,17 @@ func TestValidate_効果を持つ物が消費物でないと位置で返す(t *t
 	}
 }
 
+func TestValidate_食べたときの病気の確率は栄養を持つ物にだけ書ける(t *testing.T) {
+	t.Parallel()
+	raws := makeRefRaws(func(r *rawschema.Raws) { (*r.Items)[0].EatIllnessChancePercent = new(10) })
+	var ce *rawcheck.Error
+	require.ErrorAs(t, rawcheck.Validate(raws), &ce)
+	assert.Equal(t, []string{"items.0.providesNutrition"}, ce.Paths())
+
+	(*raws.Items)[0].ProvidesNutrition = new(10)
+	require.NoError(t, rawcheck.Validate(raws), "栄養を持てば通る")
+}
+
 func TestValidate_ダイス表記の違反を位置で返す(t *testing.T) {
 	t.Parallel()
 	// 個数0の 0d6 は Dice の正規表現が弾く
