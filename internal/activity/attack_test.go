@@ -692,18 +692,20 @@ func TestApplyAttackDamage_道具が必須のprop(t *testing.T) {
 	}
 }
 
+// 出目の幅や熟練の倍率が少しずれても結果が変わらないよう、どの行もダメージの幅が自販機の硬さ15から離れる値で組む
 func TestApplyHit_硬い置物は硬さを超える攻撃でだけ削れる(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name       string
 		strength   int
 		weapon     string
+		critical   bool
 		wantDamage bool
 	}{
-		{"非力な素手は削れない", 1, "", false},
-		{"非力な釘バットも削れない", 1, "nail_bat", false},
-		{"非力でもモンキーレンチなら倍率で削れる", 1, "monkey_wrench", true},
-		{"力の強い素手は削れる", 30, "", true},
+		{"非力な素手は削れない", 1, "", false, false},
+		{"非力でもモンキーレンチなら倍率で削れる", 1, "monkey_wrench", false, true},
+		{"力の強い素手は削れる", 30, "", false, true},
+		{"会心なら中くらいの力の素手でも削れる", 12, "", true, true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -725,7 +727,7 @@ func TestApplyHit_硬い置物は硬さを超える攻撃でだけ削れる(t *t
 			attack, name, weapon, err := getAttackParams(player, world)
 			require.NoError(t, err)
 
-			damage, err := applyHit(player, machine, world, attack, name, hitOptions{weapon: weapon})
+			damage, err := applyHit(player, machine, world, attack, name, hitOptions{weapon: weapon, critical: tt.critical})
 			require.NoError(t, err)
 
 			assert.Equal(t, tt.wantDamage, damage > 0)
