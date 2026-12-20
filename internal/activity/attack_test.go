@@ -529,8 +529,11 @@ func TestGetAttackParams_CommandTableを引けなければエラーを返す(t *
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster = rawschema.Raws{Members: &[]rawschema.Member{
+		{Id: "ghost", CommandTableId: new(rawschema.CommandTableId("no_such_table"))},
+	}}
 	enemy := world.ECS.NewEntity()
-	world.Components.CommandTable.Add(enemy, &gc.CommandTable{Name: "no_such_table"})
+	world.Components.MemberSource.Add(enemy, &gc.MemberSource{ID: "ghost"})
 
 	_, _, _, err := getAttackParams(enemy, world)
 	var notFound raw.KeyNotFoundError

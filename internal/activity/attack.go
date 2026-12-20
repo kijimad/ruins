@@ -207,7 +207,7 @@ func getAttackParams(attacker ecs.Entity, world w.World) (gc.Attacker, i18n.Msgi
 		attack, name, err := query.GetMeleeFromWeapon(world, weapon)
 		return attack, name, weapon, err
 	}
-	if world.Components.CommandTable.Has(attacker) {
+	if _, ok := query.CommandTableOf(world, attacker); ok {
 		attack, name, err := query.GetAttackFromCommandTable(world, attacker)
 		return attack, name, gc.InvalidEntity, err
 	}

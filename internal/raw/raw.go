@@ -550,23 +550,6 @@ func NewMemberSpec(raws rawschema.Raws, name rawschema.MemberId) (gc.EntitySpec,
 		entitySpec.Player = &gc.Player{}
 	}
 
-	// テーブル名はロード時に参照検証済みで、ここで失敗するのは整合性バグ
-	if member.CommandTableId != nil {
-		ct, err := GetCommandTable(raws, *member.CommandTableId)
-		if err != nil {
-			return gc.EntitySpec{}, fmt.Errorf("failed to get command table for member '%s': %w", name, err)
-		}
-		entitySpec.CommandTable = &gc.CommandTable{Name: ct.Id}
-	}
-
-	if member.DropTableId != nil {
-		dt, err := GetDropTable(raws, *member.DropTableId)
-		if err != nil {
-			return gc.EntitySpec{}, fmt.Errorf("failed to get drop table for member '%s': %w", name, err)
-		}
-		entitySpec.DropTable = &gc.DropTable{Name: dt.Id}
-	}
-
 	entitySpec.LightSource = toGCLightSource(member.LightSource)
 
 	// 味方と敵の派閥は NewPlayerSpec と NewEnemySpec が付ける。raw が指せるのは中立だけ

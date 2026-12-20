@@ -94,8 +94,6 @@ type EntitySpec struct {
 	ProvidesNutrition  *ProvidesNutrition
 	Remedy             *Remedy
 	Book               *Book
-	CommandTable       *CommandTable
-	DropTable          *DropTable
 	Activity           *Activity
 	LastActivity       *LastActivity
 	GameLog            *GameLog
@@ -203,8 +201,6 @@ type Components struct {
 	ProvidesNutrition  *ecs.Map[ProvidesNutrition]
 	Remedy             *ecs.Map[Remedy]
 	Book               *ecs.Map[Book]
-	CommandTable       *ecs.Map[CommandTable]
-	DropTable          *ecs.Map[DropTable]
 	Activity           *ecs.Map[Activity]
 	LastActivity       *ecs.Map[LastActivity]
 	GameLog            *ecs.Map[GameLog]
@@ -312,8 +308,6 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.ProvidesNutrition = ecs.NewMap[ProvidesNutrition](world)
 	c.Remedy = ecs.NewMap[Remedy](world)
 	c.Book = ecs.NewMap[Book](world)
-	c.CommandTable = ecs.NewMap[CommandTable](world)
-	c.DropTable = ecs.NewMap[DropTable](world)
 	c.Activity = ecs.NewMap[Activity](world)
 	c.LastActivity = ecs.NewMap[LastActivity](world)
 	c.GameLog = ecs.NewMap[GameLog](world)
@@ -423,8 +417,6 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.ProvidesNutrition, entity, spec.ProvidesNutrition)
 	addComp(c.Remedy, entity, spec.Remedy)
 	addComp(c.Book, entity, spec.Book)
-	addComp(c.CommandTable, entity, spec.CommandTable)
-	addComp(c.DropTable, entity, spec.DropTable)
 	addComp(c.Activity, entity, spec.Activity)
 	addComp(c.LastActivity, entity, spec.LastActivity)
 	addComp(c.GameLog, entity, spec.GameLog)

@@ -1,6 +1,7 @@
 package query
 
 import (
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
@@ -60,4 +61,31 @@ func MemberIDOf(world w.World, entity ecs.Entity) (rawschema.MemberId, bool) {
 		return "", false
 	}
 	return world.Components.MemberSource.Get(entity).ID, true
+}
+
+// CommandTableOf は entity の member の行が持つ攻撃表の id を返す。member の行から生まれていないか、行が攻撃表を持たなければ ok は偽
+func CommandTableOf(world w.World, entity ecs.Entity) (rawschema.CommandTableId, bool) {
+	member, ok := memberRowOf(world, entity)
+	if !ok || member.CommandTableId == nil {
+		return "", false
+	}
+	return *member.CommandTableId, true
+}
+
+// DropTableOf は entity の member の行が持つドロップ表の id を返す。member の行から生まれていないか、行がドロップ表を持たなければ ok は偽
+func DropTableOf(world w.World, entity ecs.Entity) (rawschema.DropTableId, bool) {
+	member, ok := memberRowOf(world, entity)
+	if !ok || member.DropTableId == nil {
+		return "", false
+	}
+	return *member.DropTableId, true
+}
+
+func memberRowOf(world w.World, entity ecs.Entity) (rawschema.Member, bool) {
+	id, ok := MemberIDOf(world, entity)
+	if !ok {
+		return rawschema.Member{}, false
+	}
+	member, err := raw.FindMember(world.Resources.RawMaster, id)
+	return member, err == nil
 }

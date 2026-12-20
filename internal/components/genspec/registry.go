@@ -110,8 +110,6 @@ var Registry = []Def{
 	{Field: "Book"}, // 読書可能な本であることを表す
 
 	// battle ================
-	{Field: "CommandTable"}, // AI用の戦闘コマンドテーブル名を保持する
-	{Field: "DropTable"},    // ドロップテーブル名を保持する
 
 	// activity ================
 	{Field: "Activity"},     // 実行中のアクティビティを保持する

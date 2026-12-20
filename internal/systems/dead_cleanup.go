@@ -49,18 +49,18 @@ func (sys *DeadCleanupSystem) Update(world w.World) error {
 
 	for _, entity := range toDelete {
 		// ドロップに必要なコンポーネントをチェック
-		if !world.Components.DropTable.Has(entity) {
+		dropTableID, ok := query.DropTableOf(world, entity)
+		if !ok {
 			continue
 		}
 		if !world.Components.GridElement.Has(entity) {
 			continue
 		}
 
-		dropTableComp := world.Components.DropTable.Get(entity)
 		gridElement := world.Components.GridElement.Get(entity)
 
 		// テーブル名はロード時に参照検証済みで、ここで失敗するのは整合性バグ
-		dropTable, err := raw.GetDropTable(rawMaster, dropTableComp.Name)
+		dropTable, err := raw.GetDropTable(rawMaster, dropTableID)
 		if err != nil {
 			return fmt.Errorf("failed to get drop table: %w", err)
 		}

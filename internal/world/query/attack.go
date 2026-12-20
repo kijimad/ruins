@@ -26,12 +26,10 @@ var (
 
 // GetAttackFromCommandTable は敵のCommandTableからランダムに攻撃を選択し、Meleeパラメータを返す
 func GetAttackFromCommandTable(world w.World, enemyEntity ecs.Entity) (gc.Attacker, i18n.Msgid, error) {
-	commandTableComp := world.Components.CommandTable.Get(enemyEntity)
-	if commandTableComp == nil {
+	commandTableName, ok := CommandTableOf(world, enemyEntity)
+	if !ok {
 		return nil, "", errNoCommandTable
 	}
-
-	commandTableName := commandTableComp.Name
 	commandTable, err := raw.GetCommandTable(world.Resources.RawMaster, commandTableName)
 	if err != nil {
 		return nil, "", fmt.Errorf("failed to get command table: %w", err)

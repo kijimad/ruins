@@ -562,56 +562,6 @@ func TestNewMemberSpec_未存在はエラー(t *testing.T) {
 	assert.Equal(t, KeyNotFoundError{Key: "存在しないメンバー", Collection: "Members"}, keyErr)
 }
 
-func TestNewMemberSpec_コマンドテーブル参照エラー(t *testing.T) {
-	t.Parallel()
-
-	str := `
-[[Members]]
-Name = "テーブル未存在メンバー"
-id = "テーブル未存在メンバー"
-CommandTableId = "存在しないテーブル"
-[Members.Abilities]
-Vitality = 10
-Strength = 5
-Sensation = 3
-Dexterity = 3
-Agility = 3
-Defense = 2
-`
-	raws, err := DecodeRaws(str)
-	require.NoError(t, err)
-
-	_, err = NewMemberSpec(raws, "テーブル未存在メンバー")
-	var keyErr KeyNotFoundError
-	require.ErrorAs(t, err, &keyErr)
-	assert.Equal(t, KeyNotFoundError{Key: "存在しないテーブル", Collection: "CommandTables"}, keyErr)
-}
-
-func TestNewMemberSpec_ドロップテーブル参照エラー(t *testing.T) {
-	t.Parallel()
-
-	str := `
-[[Members]]
-Name = "テーブル未存在メンバー"
-id = "テーブル未存在メンバー"
-DropTableId = "存在しないテーブル"
-[Members.Abilities]
-Vitality = 10
-Strength = 5
-Sensation = 3
-Dexterity = 3
-Agility = 3
-Defense = 2
-`
-	raws, err := DecodeRaws(str)
-	require.NoError(t, err)
-
-	_, err = NewMemberSpec(raws, "テーブル未存在メンバー")
-	var keyErr KeyNotFoundError
-	require.ErrorAs(t, err, &keyErr)
-	assert.Equal(t, KeyNotFoundError{Key: "存在しないテーブル", Collection: "DropTables"}, keyErr)
-}
-
 func TestNewItemSpec_灯りは点いて生まれ残量を満たす(t *testing.T) {
 	t.Parallel()
 

@@ -331,16 +331,6 @@ func (f *Fire) GetCost() int { return f.Cost }
 // GetTargetType はAttackerの実装
 func (f *Fire) GetTargetType() TargetType { return f.TargetType }
 
-// CommandTable はAI用の、戦闘コマンドテーブル名
-type CommandTable struct {
-	Name rawschema.CommandTableId
-}
-
-// DropTable はドロップテーブル名
-type DropTable struct {
-	Name rawschema.DropTableId
-}
-
 // SheetImage はシート画像情報
 type SheetImage struct {
 	SheetName   string

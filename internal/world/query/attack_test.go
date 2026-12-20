@@ -19,9 +19,7 @@ func TestGetAttackFromCommandTable(t *testing.T) {
 
 	// 既存の「スライム」コマンドテーブルを使用する
 	enemy := world.ECS.NewEntity()
-	world.Components.CommandTable.Add(enemy, &gc.CommandTable{
-		Name: "slime",
-	})
+	world.Components.MemberSource.Add(enemy, &gc.MemberSource{ID: "slime"})
 
 	// テスト実行
 	attack, weaponName, err := GetAttackFromCommandTable(world, enemy)
@@ -52,11 +50,14 @@ func TestGetAttackFromCommandTable_重みを持つ行が無い(t *testing.T) {
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	world.Resources.RawMaster = rawschema.Raws{CommandTables: &[]rawschema.CommandTable{{
-		Id: "idle", Name: "Idle", Entries: []rawschema.CommandTableEntry{{BodyAttack: new(rawschema.BodyAttackId("bite")), Weight: 0}},
-	}}}
+	world.Resources.RawMaster = rawschema.Raws{
+		CommandTables: &[]rawschema.CommandTable{{
+			Id: "idle", Name: "Idle", Entries: []rawschema.CommandTableEntry{{BodyAttack: new(rawschema.BodyAttackId("bite")), Weight: 0}},
+		}},
+		Members: &[]rawschema.Member{{Id: "idler", CommandTableId: new(rawschema.CommandTableId("idle"))}},
+	}
 	enemy := world.ECS.NewEntity()
-	world.Components.CommandTable.Add(enemy, &gc.CommandTable{Name: "idle"})
+	world.Components.MemberSource.Add(enemy, &gc.MemberSource{ID: "idler"})
 
 	_, _, err := GetAttackFromCommandTable(world, enemy)
 
@@ -138,7 +139,7 @@ func TestAttackUnification(t *testing.T) {
 
 	// 敵の攻撃取得
 	enemy := world.ECS.NewEntity()
-	world.Components.CommandTable.Add(enemy, &gc.CommandTable{Name: "slime"})
+	world.Components.MemberSource.Add(enemy, &gc.MemberSource{ID: "slime"})
 	enemyAttack, enemyWeaponName, err := GetAttackFromCommandTable(world, enemy)
 	require.NoError(t, err)
 
