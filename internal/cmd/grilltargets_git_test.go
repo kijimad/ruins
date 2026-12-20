@@ -49,12 +49,15 @@ func writeRepoFile(t *testing.T, dir, path, content string) {
 }
 
 // newGitRepo は既定のブランチを main にした作業用のリポジトリを temp dir に作る。
+// core.quotepath は git の既定の true をリポジトリの設定に書き、手元の global の設定より優先させる。
+// false のままだと ASCII でないパスが引用符無しで出て、-z を外したときに落ちるテストが通ってしまう。
 func newGitRepo(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
 	runRepoGit(t, dir, "init", "-q", "-b", "main")
 	runRepoGit(t, dir, "config", "user.email", "test@example.com")
 	runRepoGit(t, dir, "config", "user.name", "test")
+	runRepoGit(t, dir, "config", "core.quotepath", "true")
 	return dir
 }
 
