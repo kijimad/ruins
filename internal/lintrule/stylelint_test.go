@@ -6,7 +6,7 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -136,7 +136,7 @@ func inspectScreenFiles(t *testing.T, dirs []string, visit func(report func(ast.
 		})
 		require.NoError(t, err)
 	}
-	sort.Strings(violations)
+	slices.Sort(violations)
 
 	return violations
 }

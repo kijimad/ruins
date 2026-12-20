@@ -1,10 +1,10 @@
 package balance
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"slices"
-	"sort"
 	"strings"
 
 	"github.com/kijimaD/ruins/internal/consts"
@@ -285,11 +285,11 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerID rawschema.MemberId, 
 	fmt.Fprintf(&b, "**概要**: プレイヤー武器 %s と敵武器 %s のダメージ倍率を格子で動かし、day1・day10・day20 の目標戦力比からの逸脱を同時に見る。\n", paretoKnobs[0], paretoKnobs[1])
 	fmt.Fprintf(&b, "単変数探索は day20 しか合わせられないが、複数日はトレードオフになる。どれかを詰めると別が緩む非劣な組だけを載せる。逸脱は小さいほど目標に近い。\n\n")
 	front := ParetoFront(master, paretoKnobs, []float64{0.8, 1.0, 1.5}, []consts.DayNumber{1, 10, 20})
-	sort.Slice(front, func(i, j int) bool {
-		if front[i].Factors[paretoKnobs[0]] != front[j].Factors[paretoKnobs[0]] {
-			return front[i].Factors[paretoKnobs[0]] < front[j].Factors[paretoKnobs[0]]
-		}
-		return front[i].Factors[paretoKnobs[1]] < front[j].Factors[paretoKnobs[1]]
+	slices.SortFunc(front, func(a, b ParetoPoint) int {
+		return cmp.Or(
+			cmp.Compare(a.Factors[paretoKnobs[0]], b.Factors[paretoKnobs[0]]),
+			cmp.Compare(a.Factors[paretoKnobs[1]], b.Factors[paretoKnobs[1]]),
+		)
 	})
 	var paretoRows [][]string
 	for _, p := range front {
@@ -317,7 +317,7 @@ func RenderBaselineMarkdown(master rawschema.Raws, playerID rawschema.MemberId, 
 // renderBaselineTables は敵テーブルごとのベースラインの表を、テーブルの id 順に書き出す
 func renderBaselineTables(b *strings.Builder, master rawschema.Raws, playerID rawschema.MemberId, weapon WeaponStats, days int) error {
 	tables := raw.PtrSlice(master.EnemyTables)
-	sort.Slice(tables, func(i, j int) bool { return tables[i].Id < tables[j].Id })
+	slices.SortFunc(tables, func(a, b rawschema.EnemyTable) int { return cmp.Compare(a.Id, b.Id) })
 	for _, table := range tables {
 		rows, err := Baseline(master, playerID, weapon, table.Id, days)
 		if err != nil {
@@ -453,11 +453,14 @@ func renderExchangeRates(b *strings.Builder, master rawschema.Raws) {
 // 変化率を、崖の近い順に並べる。凍結ゲートの点固定を余白監視へ拡張したもの。
 func renderBoundaryMargins(b *strings.Builder, master rawschema.Raws) {
 	margins := BoundaryMargins(master)
-	sort.Slice(margins, func(i, j int) bool {
-		if margins[i].OK != margins[j].OK {
-			return margins[i].OK
+	slices.SortFunc(margins, func(a, b BoundaryMargin) int {
+		if a.OK != b.OK {
+			if a.OK {
+				return -1
+			}
+			return 1
 		}
-		return math.Abs(margins[i].NearestPct) < math.Abs(margins[j].NearestPct)
+		return cmp.Compare(math.Abs(a.NearestPct), math.Abs(b.NearestPct))
 	})
 	fmt.Fprintf(b, "## 目標帯の余白（境界マージン）\n\n")
 	fmt.Fprintf(b, "**概要**: 各つまみを動かしたとき、メトリクスが目標帯を割るまでの余白。崖の近い順に並ぶ。\n")

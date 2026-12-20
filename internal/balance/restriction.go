@@ -1,7 +1,8 @@
 package balance
 
 import (
-	"sort"
+	"cmp"
+	"slices"
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -65,11 +66,11 @@ func WeaponRestrictionValues(master rawschema.Raws, enemyTableID rawschema.Enemy
 		})
 	}
 	// 劣化量の降順。同値は id で安定化する
-	sort.Slice(values, func(a, b int) bool {
-		if values[a].Degradation != values[b].Degradation {
-			return values[a].Degradation > values[b].Degradation
-		}
-		return values[a].Element < values[b].Element
+	slices.SortFunc(values, func(a, b ElementValue) int {
+		return cmp.Or(
+			cmp.Compare(b.Degradation, a.Degradation),
+			cmp.Compare(a.Element, b.Element),
+		)
 	})
 	return values, baseDeath, nil
 }

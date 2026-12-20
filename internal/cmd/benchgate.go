@@ -7,7 +7,7 @@ import (
 	"io"
 	"math"
 	"os"
-	"sort"
+	"slices"
 
 	"github.com/urfave/cli/v3"
 	"golang.org/x/perf/benchfmt"
@@ -119,14 +119,14 @@ func benchRegressions(base, pr map[benchKey][]float64, threshold float64) []stri
 			lines = append(lines, fmt.Sprintf("- %s: geomean x%.2f", p, geomean))
 		}
 	}
-	sort.Strings(lines)
+	slices.Sort(lines)
 	return lines
 }
 
 // benchMedian はサンプル列の中央値を返す。呼び出し側のスライスは変更しない。
 func benchMedian(xs []float64) float64 {
 	s := append([]float64(nil), xs...)
-	sort.Float64s(s)
+	slices.Sort(s)
 	n := len(s)
 	if n%2 == 1 {
 		return s[n/2]

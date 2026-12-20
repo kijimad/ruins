@@ -1,7 +1,7 @@
 package balance
 
 import (
-	"sort"
+	"slices"
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/formula"
@@ -62,7 +62,7 @@ func attackDamagePMF(attacker, defender CombatantStats, weapon WeaponStats, skil
 	for d := range acc {
 		dmgs = append(dmgs, d)
 	}
-	sort.Ints(dmgs)
+	slices.Sort(dmgs)
 	pmf := make([]damageProb, len(dmgs))
 	for i, d := range dmgs {
 		pmf[i] = damageProb{dmg: d, p: acc[d]}

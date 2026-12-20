@@ -6,7 +6,7 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -62,7 +62,7 @@ func TestNoAdjacentMarkup(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	sort.Strings(found)
+	slices.Sort(found)
 	require.Empty(t, found, "隣接 Markup は1つに統合する。1ログ行は1 Markup 文字列にし、断片連結を避ける:\n%s", strings.Join(found, "\n"))
 }
 

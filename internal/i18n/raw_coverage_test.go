@@ -1,7 +1,7 @@
 package i18n_test
 
 import (
-	"sort"
+	"slices"
 	"strings"
 	"testing"
 
@@ -122,7 +122,7 @@ func TestRawTranslationCoverage(t *testing.T) {
 			missing = append(missing, s)
 		}
 	}
-	sort.Strings(missing)
+	slices.Sort(missing)
 
 	require.Empty(t, missing,
 		"表示される raw の name/description は英語原文で ja.po に訳を持つこと。未英語化か訳漏れ:\n%s",

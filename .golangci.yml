@@ -66,6 +66,12 @@ linters:
         source: 'Label:\s*"'
 
   settings:
+    revive:
+      # rules を書くと既定のルールが外れるので、既定を残して足す
+      enable-default-rules: true
+      rules:
+        - name: use-slices-sort
+        - name: redundant-import-alias
     godoclint:
       enable:
         - require-pkg-doc # どのパッケージにも doc を書く
