@@ -539,6 +539,29 @@ func TestConsumeBehavior_applyNutrition_物と鮮度の確率の大きい方で�
 	}
 }
 
+func TestConsumeBehavior_新鮮な生肉を食べると行の確率で食中毒に罹る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	world.Resources.Config.RNG = rand.New(rand.NewPCG(20, 0)) // 初回 7 は raw_meat の 10 より小さく、鮮度の 0 では罹らない目
+
+	actor := world.ECS.NewEntity()
+	world.Components.HP.Add(actor, &gc.HP{Current: 100, Max: 100})
+	world.Components.Hunger.Add(actor, gc.NewHunger())
+	world.Components.HealthStatus.Add(actor, &gc.HealthStatus{})
+	meat, err := lifecycle.SpawnItemInBackpack(world, "raw_meat", 1, actor)
+	require.NoError(t, err)
+
+	comp := &gc.Activity{
+		BehaviorName: gc.BehaviorEatItem,
+		State:        gc.ActivityStateRunning,
+		Params:       &gc.ConsumeParams{Target: meat},
+	}
+	require.NoError(t, eatItemBehavior.DoTurn(comp, actor, world))
+
+	cond := world.Components.HealthStatus.Get(actor).Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("food_poisoning"))
+	assert.NotNil(t, cond)
+}
+
 func TestConsumeBehavior_食べたログに鮮度が出る(t *testing.T) {
 	t.Parallel()
 
