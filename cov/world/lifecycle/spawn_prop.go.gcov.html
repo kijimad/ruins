@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -88,7 +88,7 @@
 <span id="L26"><span class="lineNum">      26</span>              : </span>
 <span id="L27"><span class="lineNum">      27</span>              : // FillStorage は収納 storage に、置物の行 prop の件数のダイスの回数だけ戦利品表 tableID から危険度 danger で引いて入れる。</span>
 <span id="L28"><span class="lineNum">      28</span>              : // prop は収納を持つ行に限る。件数を持たない行は1回引く。何も入らなければ開けない置物にする</span>
-<span id="L29"><span class="lineNum">      29</span>              : func FillStorage(world w.World, storage ecs.Entity, prop rawschema.Prop, tableID string, danger consts.Danger, rng *rand.Rand) error {</span>
+<span id="L29"><span class="lineNum">      29</span>              : func FillStorage(world w.World, storage ecs.Entity, prop rawschema.Prop, tableID rawschema.ItemTableId, danger consts.Danger, rng *rand.Rand) error {</span>
 <span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         table, err := raw.GetItemTable(world.Resources.RawMaster, tableID)</span></span>
 <span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;failed to get ItemTable '%s': %w&quot;, tableID, err)</span></span>
@@ -107,8 +107,8 @@
 <span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;%w: %w&quot;, errDrawLoot, err)</span></span>
 <span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :                 for _, d := range draws {</span></span>
-<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :                         if err := SpawnStorageLoot(world, d.Name, d.Count, storage, rng); err != nil {</span></span>
-<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :                                 return fmt.Errorf(&quot;failed to spawn item '%s': %w&quot;, d.Name, err)</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :                         if err := SpawnStorageLoot(world, d.ID, d.Count, storage, rng); err != nil {</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :                                 return fmt.Errorf(&quot;failed to spawn item '%s': %w&quot;, d.ID, err)</span></span>
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :                         }</span></span>
 <span id="L51"><span class="lineNum">      51</span>              :                 }</span>
 <span id="L52"><span class="lineNum">      52</span>              :         }</span>
@@ -189,8 +189,8 @@
 <span id="L127"><span class="lineNum">     127</span>              : }</span>
 <span id="L128"><span class="lineNum">     128</span>              : </span>
 <span id="L129"><span class="lineNum">     129</span>              : // SpawnProp は置物を生成する</span>
-<span id="L130"><span class="lineNum">     130</span>              : func SpawnProp(world w.World, propName string, x consts.Tile, y consts.Tile) (ecs.Entity, error) {</span>
-<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :         entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, propName)</span></span>
+<span id="L130"><span class="lineNum">     130</span>              : func SpawnProp(world w.World, propID rawschema.PropId, x consts.Tile, y consts.Tile) (ecs.Entity, error) {</span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :         entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, propID)</span></span>
 <span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">           1 :                 return gc.InvalidEntity, err</span></span>
 <span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">           1 :         }</span></span>
@@ -207,7 +207,7 @@
 <span id="L145"><span class="lineNum">     145</span>              : }</span>
 <span id="L146"><span class="lineNum">     146</span>              : </span>
 <span id="L147"><span class="lineNum">     147</span>              : // SpawnDecor は地面の飾りを生成する。置物を数える処理に入らないよう LocationOnField を付けない</span>
-<span id="L148"><span class="lineNum">     148</span>              : func SpawnDecor(world w.World, id string, x consts.Tile, y consts.Tile) (ecs.Entity, error) {</span>
+<span id="L148"><span class="lineNum">     148</span>              : func SpawnDecor(world w.World, id rawschema.DecorId, x consts.Tile, y consts.Tile) (ecs.Entity, error) {</span>
 <span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 :         entitySpec, err := raw.NewDecorSpec(world.Resources.RawMaster, id)</span></span>
 <span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">           1 :                 return gc.InvalidEntity, err</span></span>
@@ -218,7 +218,7 @@
 <span id="L156"><span class="lineNum">     156</span>              : </span>
 <span id="L157"><span class="lineNum">     157</span>              : // SpawnDungeonEntrance は遺跡の入口の欄を持つ置物の行 id から遺跡入口を生成する。触れて Enter で definitionName の遺跡へ入る。</span>
 <span id="L158"><span class="lineNum">     158</span>              : // 入口はオーバーワールドの地物なので StageBound{overworld} を直接持たせ、遺跡進入時に帯と共に退避されるようにする</span>
-<span id="L159"><span class="lineNum">     159</span>              : func SpawnDungeonEntrance(world w.World, id string, x consts.Tile, y consts.Tile, definitionName string) (ecs.Entity, error) {</span>
+<span id="L159"><span class="lineNum">     159</span>              : func SpawnDungeonEntrance(world w.World, id rawschema.PropId, x consts.Tile, y consts.Tile, definitionName string) (ecs.Entity, error) {</span>
 <span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">           1 :         entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, id)</span></span>
 <span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L162"><span class="lineNum">     162</span> <span class="tlaUNC">           0 :                 return gc.InvalidEntity, err</span></span>
@@ -234,7 +234,7 @@
 <span id="L172"><span class="lineNum">     172</span>              : }</span>
 <span id="L173"><span class="lineNum">     173</span>              : </span>
 <span id="L174"><span class="lineNum">     174</span>              : // SpawnDoor は扉の欄を持つ置物の行 id から扉を生成し、向きに合わせて閉じた姿にする</span>
-<span id="L175"><span class="lineNum">     175</span>              : func SpawnDoor(world w.World, id string, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation) (ecs.Entity, error) {</span>
+<span id="L175"><span class="lineNum">     175</span>              : func SpawnDoor(world w.World, id rawschema.PropId, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation) (ecs.Entity, error) {</span>
 <span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :         prop, err := raw.GetProp(world.Resources.RawMaster, id)</span></span>
 <span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L178"><span class="lineNum">     178</span> <span class="tlaUNC">           0 :                 return gc.InvalidEntity, err</span></span>
@@ -258,10 +258,10 @@
 <span id="L196"><span class="lineNum">     196</span>              : </span>
 <span id="L197"><span class="lineNum">     197</span>              : // doorRaw は扉の prop の行から扉の見た目の定義を引く。raw の行を持たない扉は ok=false</span>
 <span id="L198"><span class="lineNum">     198</span>              : func doorRaw(world w.World, door ecs.Entity) (rawschema.DoorRaw, bool) {</span>
-<span id="L199"><span class="lineNum">     199</span> <span class="tlaGNC">           1 :         if !world.Components.RawID.Has(door) {</span></span>
+<span id="L199"><span class="lineNum">     199</span> <span class="tlaGNC">           1 :         if !world.Components.PropSource.Has(door) {</span></span>
 <span id="L200"><span class="lineNum">     200</span> <span class="tlaGNC">           1 :                 return rawschema.DoorRaw{}, false</span></span>
 <span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">           1 :         prop, err := raw.GetProp(world.Resources.RawMaster, world.Components.RawID.Get(door).ID)</span></span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">           1 :         prop, err := raw.GetProp(world.Resources.RawMaster, world.Components.PropSource.Get(door).ID)</span></span>
 <span id="L203"><span class="lineNum">     203</span> <span class="tlaGNC">           1 :         if err != nil || prop.Door == nil {</span></span>
 <span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">           1 :                 return rawschema.DoorRaw{}, false</span></span>
 <span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">           1 :         }</span></span>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -84,7 +84,7 @@
 <span id="L22"><span class="lineNum">      22</span>              : </span>
 <span id="L23"><span class="lineNum">      23</span>              : // MaterialDisassembly は材質のアイテムを分解したときに戻る素材</span>
 <span id="L24"><span class="lineNum">      24</span>              : type MaterialDisassembly struct {</span>
-<span id="L25"><span class="lineNum">      25</span>              :         Item      string           // 戻る素材の id</span>
+<span id="L25"><span class="lineNum">      25</span>              :         Item      rawschema.ItemId // 戻る素材の id</span>
 <span id="L26"><span class="lineNum">      26</span>              :         PerWeight consts.Milligram // 素材1個に要るアイテムの重さ</span>
 <span id="L27"><span class="lineNum">      27</span>              : }</span>
 <span id="L28"><span class="lineNum">      28</span>              : </span>
@@ -99,7 +99,7 @@
 <span id="L37"><span class="lineNum">      37</span>              : </span>
 <span id="L38"><span class="lineNum">      38</span>              : // DisassemblyOf は材質と重さのアイテム itemID を分解したときに戻る素材の id と個数を返す。</span>
 <span id="L39"><span class="lineNum">      39</span>              : // 個数は重さを PerWeight で割って切り捨てる。分解できない材質、戻し先の素材そのもの、1個に満たない軽い物は ok が false</span>
-<span id="L40"><span class="lineNum">      40</span>              : func (d MaterialDefs) DisassemblyOf(itemID string, material rawschema.MaterialId, weight consts.Milligram) (id string, count int, ok bool) {</span>
+<span id="L40"><span class="lineNum">      40</span>              : func (d MaterialDefs) DisassemblyOf(itemID rawschema.ItemId, material rawschema.MaterialId, weight consts.Milligram) (id rawschema.ItemId, count int, ok bool) {</span>
 <span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         dis := d[material].Disassembly</span></span>
 <span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         if dis == nil || dis.Item == itemID {</span></span>
 <span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, 0, false</span></span>

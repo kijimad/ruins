@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -76,14 +76,14 @@
 <span id="L14"><span class="lineNum">      14</span>              : </span>
 <span id="L15"><span class="lineNum">      15</span>              : // DrawnItem は item group から抽選した1件。名前と個数を持つ。</span>
 <span id="L16"><span class="lineNum">      16</span>              : type DrawnItem struct {</span>
-<span id="L17"><span class="lineNum">      17</span>              :         Name  string</span>
+<span id="L17"><span class="lineNum">      17</span>              :         ID    rawschema.ItemId</span>
 <span id="L18"><span class="lineNum">      18</span>              :         Count int</span>
 <span id="L19"><span class="lineNum">      19</span>              : }</span>
 <span id="L20"><span class="lineNum">      20</span>              : </span>
 <span id="L21"><span class="lineNum">      21</span>              : // SelectFromItemGroup は id が指すアイテムグループかアイテムコレクションから1回ぶんの loot を抽選する。グループは</span>
 <span id="L22"><span class="lineNum">      22</span>              : // 重み比で1エントリを選び、コレクションは各エントリを独立に確率判定する。個数は entry の pack ダイスで振る。</span>
 <span id="L23"><span class="lineNum">      23</span>              : // 危険度を扱わず直接引くので、地上の床 loot と家具の収納 loot が同じ抽選を共有できる。</span>
-<span id="L24"><span class="lineNum">      24</span>              : func SelectFromItemGroup(raws rawschema.Raws, id string, rng *rand.Rand) ([]DrawnItem, error) {</span>
+<span id="L24"><span class="lineNum">      24</span>              : func SelectFromItemGroup(raws rawschema.Raws, id rawschema.ItemGroupId, rng *rand.Rand) ([]DrawnItem, error) {</span>
 <span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 :         if g, err := GetItemGroup(raws, id); err == nil {</span></span>
 <span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :                 return drawGroup(g.Entries, rng)</span></span>
 <span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :         }</span></span>
@@ -136,11 +136,11 @@
 <span id="L74"><span class="lineNum">      74</span>              : </span>
 <span id="L75"><span class="lineNum">      75</span>              : // expandDraw は抽選結果を DrawnItem に落とす。個数は spawn 側が1個1エンティティに展開するので、</span>
 <span id="L76"><span class="lineNum">      76</span>              : // ここでは個数を1エントリにまとめて返す。</span>
-<span id="L77"><span class="lineNum">      77</span>              : func expandDraw(name string, count int) []DrawnItem {</span>
+<span id="L77"><span class="lineNum">      77</span>              : func expandDraw(id rawschema.ItemId, count int) []DrawnItem {</span>
 <span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :         if count &lt;= 0 {</span></span>
 <span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :                 return nil</span></span>
 <span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :         return []DrawnItem{{Name: name, Count: count}}</span></span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :         return []DrawnItem{{ID: id, Count: count}}</span></span>
 <span id="L82"><span class="lineNum">      82</span>              : }</span>
         </pre>
               </td>

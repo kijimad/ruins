@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -104,7 +104,7 @@
 <span id="L42"><span class="lineNum">      42</span>              : type roadPort struct {</span>
 <span id="L43"><span class="lineNum">      43</span>              :         dir  RoadDir</span>
 <span id="L44"><span class="lineNum">      44</span>              :         lane portLane</span>
-<span id="L45"><span class="lineNum">      45</span>              :         road rawschema.EntityID</span>
+<span id="L45"><span class="lineNum">      45</span>              :         road rawschema.RoadId</span>
 <span id="L46"><span class="lineNum">      46</span>              : }</span>
 <span id="L47"><span class="lineNum">      47</span>              : </span>
 <span id="L48"><span class="lineNum">      48</span>              : // roadPlan は計画区間1つの計画</span>
@@ -169,7 +169,7 @@
 <span id="L107"><span class="lineNum">     107</span>              : }</span>
 <span id="L108"><span class="lineNum">     108</span>              : </span>
 <span id="L109"><span class="lineNum">     109</span>              : // roadOr は行き先の行が指す道の種類 road を返す。省いていれば網の幹線の道にする</span>
-<span id="L110"><span class="lineNum">     110</span>              : func roadOr(road *rawschema.EntityID, network rawschema.RoadNetwork) rawschema.EntityID {</span>
+<span id="L110"><span class="lineNum">     110</span>              : func roadOr(road *rawschema.RoadId, network rawschema.RoadNetwork) rawschema.RoadId {</span>
 <span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 :         if road == nil {</span></span>
 <span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">           1 :                 return network.Trunk</span></span>
 <span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">           1 :         }</span></span>
@@ -216,12 +216,12 @@
 <span id="L154"><span class="lineNum">     154</span>              : // planNode は道の行き先。terms のどれかが網につながれば、行き先の他の terms も網につながる。road は行き先へ向かう道の種類で、width はその幅</span>
 <span id="L155"><span class="lineNum">     155</span>              : type planNode struct {</span>
 <span id="L156"><span class="lineNum">     156</span>              :         terms []planTerminal</span>
-<span id="L157"><span class="lineNum">     157</span>              :         road  rawschema.EntityID</span>
+<span id="L157"><span class="lineNum">     157</span>              :         road  rawschema.RoadId</span>
 <span id="L158"><span class="lineNum">     158</span>              :         width int</span>
 <span id="L159"><span class="lineNum">     159</span>              : }</span>
 <span id="L160"><span class="lineNum">     160</span>              : </span>
 <span id="L161"><span class="lineNum">     161</span>              : // roadWidth は道の種類 id の幅を返す。行が無ければ0</span>
-<span id="L162"><span class="lineNum">     162</span>              : func roadWidth(raws rawschema.Raws, id rawschema.EntityID) int {</span>
+<span id="L162"><span class="lineNum">     162</span>              : func roadWidth(raws rawschema.Raws, id rawschema.RoadId) int {</span>
 <span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">           1 :         if i, ok := roadIndex(raws, id); ok {</span></span>
 <span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           1 :                 return (*raws.Roads)[i].Width</span></span>
 <span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :         }</span></span>

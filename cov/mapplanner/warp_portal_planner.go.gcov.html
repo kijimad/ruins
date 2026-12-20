@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -113,7 +113,7 @@
 <span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: failed to place NextPortal (%d attempts)&quot;, ErrConnectivity, maxPortalPlacementAttempts)</span></span>
 <span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :         planData.NextPortals = append(planData.NextPortals, PortalSpec{Coord: plane.Coord[consts.Tile]{X: x, Y: y}, Name: p.plannerType.NextPortal})</span></span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :         planData.NextPortals = append(planData.NextPortals, PortalSpec{Coord: plane.Coord[consts.Tile]{X: x, Y: y}, ID: p.plannerType.NextPortal})</span></span>
 <span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :         return nil</span></span>
 <span id="L57"><span class="lineNum">      57</span>              : }</span>

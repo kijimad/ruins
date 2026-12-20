@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -128,10 +128,10 @@
 <span id="L66"><span class="lineNum">      66</span>              : </span>
 <span id="L67"><span class="lineNum">      67</span>              : // BuildSpread は代表ビルドで敵テーブルのカーブを評価し、各日の戦力比の最小と最大を返す。後半で幅が急に開くなら</span>
 <span id="L68"><span class="lineNum">      68</span>              : // バフが強すぎて終盤が崩れやすいことを示す。</span>
-<span id="L69"><span class="lineNum">      69</span>              : func BuildSpread(master rawschema.Raws, profiles []BuildProfile, enemyTableName string, days int) ([]DaySpreadRow, error) {</span>
+<span id="L69"><span class="lineNum">      69</span>              : func BuildSpread(master rawschema.Raws, profiles []BuildProfile, enemyTableID rawschema.EnemyTableId, days int) ([]DaySpreadRow, error) {</span>
 <span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :         curves := make([][]DayMetric, 0, len(profiles))</span></span>
 <span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :         for _, p := range profiles {</span></span>
-<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :                 c, err := DifficultyCurveWithSkill(master, p.Player, p.Weapon, enemyTableName, days, p.SkillMult)</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :                 c, err := DifficultyCurveWithSkill(master, p.Player, p.Weapon, enemyTableID, days, p.SkillMult)</span></span>
 <span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
 <span id="L74"><span class="lineNum">      74</span> <span class="tlaUNC">           0 :                         return nil, err</span></span>
 <span id="L75"><span class="lineNum">      75</span> <span class="tlaUNC">           0 :                 }</span></span>
@@ -177,8 +177,8 @@
 <span id="L115"><span class="lineNum">     115</span>              : </span>
 <span id="L116"><span class="lineNum">     116</span>              : // StageSpreads は代表ビルドの戦力比の幅を段階ごとに集計し、各段階での最大の幅と許容帯を返す。</span>
 <span id="L117"><span class="lineNum">     117</span>              : // 幅が許容を超える段階はビルド次第で難易度が振れすぎる。特に終盤の超過はバフが強すぎる兆候。</span>
-<span id="L118"><span class="lineNum">     118</span>              : func StageSpreads(master rawschema.Raws, profiles []BuildProfile, enemyTableName string) ([]StageSpread, error) {</span>
-<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :         spread, err := BuildSpread(master, profiles, enemyTableName, 21)</span></span>
+<span id="L118"><span class="lineNum">     118</span>              : func StageSpreads(master rawschema.Raws, profiles []BuildProfile, enemyTableID rawschema.EnemyTableId) ([]StageSpread, error) {</span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :         spread, err := BuildSpread(master, profiles, enemyTableID, 21)</span></span>
 <span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L121"><span class="lineNum">     121</span> <span class="tlaUNC">           0 :                 return nil, err</span></span>
 <span id="L122"><span class="lineNum">     122</span> <span class="tlaUNC">           0 :         }</span></span>

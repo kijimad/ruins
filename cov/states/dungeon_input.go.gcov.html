@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryLo">41.5&nbsp;%</td>
-            <td class="headerCovTableEntry">183</td>
-            <td class="headerCovTableEntry">76</td>
+            <td class="headerCovTableEntryLo">41.4&nbsp;%</td>
+            <td class="headerCovTableEntry">186</td>
+            <td class="headerCovTableEntry">77</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -335,10 +335,10 @@
 <span id="L273"><span class="lineNum">     273</span>              :         case gc.WarpDungeonEnter:</span>
 <span id="L274"><span class="lineNum">     274</span>              :                 // オーバーワールドから遺跡へ入る。同一 State 内 swapTo で帯を退避し遺跡へ切り替える。</span>
 <span id="L275"><span class="lineNum">     275</span>              :                 // プランナー名の指定があれば固定して生成する。デバッグのプランナー単位進入で使う</span>
-<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">           1 :                 if p.PlannerName != &quot;&quot; {</span></span>
-<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">           1 :                         builderType, ok := mapplanner.PlannerTypeByName(world.Resources.RawMaster, p.PlannerName)</span></span>
+<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">           1 :                 if p.PlannerID != &quot;&quot; {</span></span>
+<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">           1 :                         builderType, ok := mapplanner.PlannerTypeByID(world.Resources.RawMaster, p.PlannerID)</span></span>
 <span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">           1 :                         if !ok {</span></span>
-<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :                                 return es.Transition[w.World]{}, fmt.Errorf(&quot;unknown planner name: %s&quot;, p.PlannerName)</span></span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :                                 return es.Transition[w.World]{}, fmt.Errorf(&quot;unknown planner id: %s&quot;, p.PlannerID)</span></span>
 <span id="L280"><span class="lineNum">     280</span> <span class="tlaGNC">           1 :                         }</span></span>
 <span id="L281"><span class="lineNum">     281</span>              :                         // デバッグはプランナーを変えて見た目を試す用途なので、選ぶたびに作り直す</span>
 <span id="L282"><span class="lineNum">     282</span> <span class="tlaGNC">           1 :                         if err := dungeon.Rebuild(world, p.DefinitionName, builderType); err != nil {</span></span>
@@ -468,9 +468,13 @@
 <span id="L406"><span class="lineNum">     406</span>              : </span>
 <span id="L407"><span class="lineNum">     407</span>              : // hasStock は entity の member の行が店の在庫を持つかを返す</span>
 <span id="L408"><span class="lineNum">     408</span>              : func hasStock(world w.World, entity ecs.Entity) bool {</span>
-<span id="L409"><span class="lineNum">     409</span> <span class="tlaGNC">           1 :         member, err := raw.FindMember(world.Resources.RawMaster, query.GetEntityID(entity, world))</span></span>
-<span id="L410"><span class="lineNum">     410</span> <span class="tlaGNC">           1 :         return err == nil &amp;&amp; len(raw.PtrSlice(member.Stock)) &gt; 0</span></span>
-<span id="L411"><span class="lineNum">     411</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaGNC">           1 :         id, ok := query.MemberIDOf(world, entity)</span></span>
+<span id="L410"><span class="lineNum">     410</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaUNC">           0 :                 return false</span></span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L413"><span class="lineNum">     413</span> <span class="tlaGNC">           1 :         member, err := raw.FindMember(world.Resources.RawMaster, id)</span></span>
+<span id="L414"><span class="lineNum">     414</span> <span class="tlaGNC">           1 :         return err == nil &amp;&amp; len(raw.PtrSlice(member.Stock)) &gt; 0</span></span>
+<span id="L415"><span class="lineNum">     415</span>              : }</span>
         </pre>
               </td>
             </tr>

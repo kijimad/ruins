@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -115,14 +115,14 @@
 <span id="L53"><span class="lineNum">      53</span>              : // DifficultyCurve は 1..days 日目の序盤戦闘難易度を返す。dangerLevel(day) から敵テーブルの該当帯を重みで期待し、</span>
 <span id="L54"><span class="lineNum">      54</span>              : // 期待撃破ターンと比を評価する。日ごとに1行を返し、長さは days になる。静的下限で見る。スキル込みは DifficultyCurveWithSkill。</span>
 <span id="L55"><span class="lineNum">      55</span>              : // 乱数なし。</span>
-<span id="L56"><span class="lineNum">      56</span>              : func DifficultyCurve(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableName string, days int) ([]DayMetric, error) {</span>
-<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :         return DifficultyCurveWithSkill(master, player, playerWeapon, enemyTableName, days, consts.PercentBase)</span></span>
+<span id="L56"><span class="lineNum">      56</span>              : func DifficultyCurve(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableID rawschema.EnemyTableId, days int) ([]DayMetric, error) {</span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :         return DifficultyCurveWithSkill(master, player, playerWeapon, enemyTableID, days, consts.PercentBase)</span></span>
 <span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L59"><span class="lineNum">      59</span>              : </span>
 <span id="L60"><span class="lineNum">      60</span>              : // DifficultyCurveWithSkill は熟練度倍率 skillMult を織り込んだ難易度カーブを返す。倍率はプレイヤー側だけに効き、</span>
 <span id="L61"><span class="lineNum">      61</span>              : // スキル成長ぶんを実ゲームと同じ base 全体への切り捨てで反映する。</span>
-<span id="L62"><span class="lineNum">      62</span>              : func DifficultyCurveWithSkill(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableName string, days int, skillMult consts.Percent) ([]DayMetric, error) {</span>
-<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :         table, err := raw.GetEnemyTable(master, enemyTableName)</span></span>
+<span id="L62"><span class="lineNum">      62</span>              : func DifficultyCurveWithSkill(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableID rawschema.EnemyTableId, days int, skillMult consts.Percent) ([]DayMetric, error) {</span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :         table, err := raw.GetEnemyTable(master, enemyTableID)</span></span>
 <span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :                 return nil, err</span></span>
 <span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :         }</span></span>

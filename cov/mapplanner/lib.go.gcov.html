@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -84,25 +84,25 @@
 <span id="L22"><span class="lineNum">      22</span>              : // PropsSpec はProps配置仕様を表す</span>
 <span id="L23"><span class="lineNum">      23</span>              : type PropsSpec struct {</span>
 <span id="L24"><span class="lineNum">      24</span>              :         plane.Coord[consts.Tile]</span>
-<span id="L25"><span class="lineNum">      25</span>              :         Name string // Prop名</span>
+<span id="L25"><span class="lineNum">      25</span>              :         ID rawschema.PropId // 置物の行の id</span>
 <span id="L26"><span class="lineNum">      26</span>              : }</span>
 <span id="L27"><span class="lineNum">      27</span>              : </span>
 <span id="L28"><span class="lineNum">      28</span>              : // DecorSpec は地面の飾りの配置仕様を表す</span>
 <span id="L29"><span class="lineNum">      29</span>              : type DecorSpec struct {</span>
 <span id="L30"><span class="lineNum">      30</span>              :         plane.Coord[consts.Tile]</span>
-<span id="L31"><span class="lineNum">      31</span>              :         Name string // 地面の飾りの id</span>
+<span id="L31"><span class="lineNum">      31</span>              :         ID rawschema.DecorId // 地面の飾りの id</span>
 <span id="L32"><span class="lineNum">      32</span>              : }</span>
 <span id="L33"><span class="lineNum">      33</span>              : </span>
 <span id="L34"><span class="lineNum">      34</span>              : // PortalSpec は次の階へ進むポータルの配置仕様</span>
 <span id="L35"><span class="lineNum">      35</span>              : type PortalSpec struct {</span>
 <span id="L36"><span class="lineNum">      36</span>              :         plane.Coord[consts.Tile]</span>
-<span id="L37"><span class="lineNum">      37</span>              :         Name string // ポータルの置物の行 id</span>
+<span id="L37"><span class="lineNum">      37</span>              :         ID rawschema.PropId // ポータルの置物の行 id</span>
 <span id="L38"><span class="lineNum">      38</span>              : }</span>
 <span id="L39"><span class="lineNum">      39</span>              : </span>
 <span id="L40"><span class="lineNum">      40</span>              : // DoorSpec はドア配置仕様を表す</span>
 <span id="L41"><span class="lineNum">      41</span>              : type DoorSpec struct {</span>
 <span id="L42"><span class="lineNum">      42</span>              :         plane.Coord[consts.Tile]</span>
-<span id="L43"><span class="lineNum">      43</span>              :         Name        string // 扉の置物の行 id</span>
+<span id="L43"><span class="lineNum">      43</span>              :         ID          rawschema.PropId // 扉の置物の行 id</span>
 <span id="L44"><span class="lineNum">      44</span>              :         Orientation gc.DoorOrientation</span>
 <span id="L45"><span class="lineNum">      45</span>              : }</span>
 <span id="L46"><span class="lineNum">      46</span>              : </span>
@@ -112,7 +112,7 @@
 <span id="L50"><span class="lineNum">      50</span>              :         // 呼び出し側が世界の現在地から確定して渡す。</span>
 <span id="L51"><span class="lineNum">      51</span>              :         Danger consts.Danger</span>
 <span id="L52"><span class="lineNum">      52</span>              :         // Ground は計画の下地のタイル。地上の計画は全面を埋め、森は孤立した壁を、絵は下地を残す地形のマスをこれで置く</span>
-<span id="L53"><span class="lineNum">      53</span>              :         Ground string</span>
+<span id="L53"><span class="lineNum">      53</span>              :         Ground rawschema.TileId</span>
 <span id="L54"><span class="lineNum">      54</span>              :         // NeedsGround は間取りのタイルが下地 ground を指すか。立っていて Ground が空なら計画できない</span>
 <span id="L55"><span class="lineNum">      55</span>              :         NeedsGround bool</span>
 <span id="L56"><span class="lineNum">      56</span>              :         // FixedPortals はポータルを手続きで置かないか。絵がポータルを持つ計画と、ポータルを持たない地上の計画で立てる</span>
@@ -169,8 +169,8 @@
 <span id="L107"><span class="lineNum">     107</span>              : }</span>
 <span id="L108"><span class="lineNum">     108</span>              : </span>
 <span id="L109"><span class="lineNum">     109</span>              : // nextPortalIDs は次の階へ進むポータルの置物の行 id の集合を、行の warpNextTrigger の欄から返す。raw の無い計画では空</span>
-<span id="L110"><span class="lineNum">     110</span>              : func (bm MetaPlan) nextPortalIDs() map[string]bool {</span>
-<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 :         ids := map[string]bool{}</span></span>
+<span id="L110"><span class="lineNum">     110</span>              : func (bm MetaPlan) nextPortalIDs() map[rawschema.PropId]bool {</span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 :         ids := map[rawschema.PropId]bool{}</span></span>
 <span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">           1 :         if bm.RawMaster == nil {</span></span>
 <span id="L113"><span class="lineNum">     113</span> <span class="tlaUNC">           0 :                 return ids</span></span>
 <span id="L114"><span class="lineNum">     114</span> <span class="tlaUNC">           0 :         }</span></span>
@@ -376,7 +376,7 @@
 <span id="L314"><span class="lineNum">     314</span>              : </span>
 <span id="L315"><span class="lineNum">     315</span>              : // SpawnEntry はスポーン対象のエントリを表す。</span>
 <span id="L316"><span class="lineNum">     316</span>              : type SpawnEntry struct {</span>
-<span id="L317"><span class="lineNum">     317</span>              :         Name   string</span>
+<span id="L317"><span class="lineNum">     317</span>              :         ID     rawschema.MemberId</span>
 <span id="L318"><span class="lineNum">     318</span>              :         Weight float64</span>
 <span id="L319"><span class="lineNum">     319</span>              :         Pack   random.Dice // 1山あたりの個数</span>
 <span id="L320"><span class="lineNum">     320</span>              : }</span>
@@ -390,10 +390,10 @@
 <span id="L328"><span class="lineNum">     328</span>              : type PlannerType struct {</span>
 <span id="L329"><span class="lineNum">     329</span>              :         // プランナー名</span>
 <span id="L330"><span class="lineNum">     330</span>              :         Name string</span>
-<span id="L331"><span class="lineNum">     331</span>              :         // 敵テーブル名。RawMasterから敵エントリを解決する際に使用する</span>
-<span id="L332"><span class="lineNum">     332</span>              :         EnemyTableName string</span>
-<span id="L333"><span class="lineNum">     333</span>              :         // アイテムテーブル名。RawMasterからアイテムエントリを解決する際に使用する</span>
-<span id="L334"><span class="lineNum">     334</span>              :         ItemTableName string</span>
+<span id="L331"><span class="lineNum">     331</span>              :         // 敵テーブルの id。RawMasterから敵エントリを解決する際に使用する</span>
+<span id="L332"><span class="lineNum">     332</span>              :         EnemyTableID rawschema.EnemyTableId</span>
+<span id="L333"><span class="lineNum">     333</span>              :         // アイテムテーブルの id。RawMasterからアイテムエントリを解決する際に使用する</span>
+<span id="L334"><span class="lineNum">     334</span>              :         ItemTableID rawschema.ItemTableId</span>
 <span id="L335"><span class="lineNum">     335</span>              :         // フロアに置く敵の数</span>
 <span id="L336"><span class="lineNum">     336</span>              :         EnemyCount rawschema.RandInt</span>
 <span id="L337"><span class="lineNum">     337</span>              :         // フロアに置くアイテムの数</span>
@@ -401,9 +401,9 @@
 <span id="L339"><span class="lineNum">     339</span>              :         // 危険度。敵やアイテムのフィルタリングに使用する。1以上であること。</span>
 <span id="L340"><span class="lineNum">     340</span>              :         Danger consts.Danger</span>
 <span id="L341"><span class="lineNum">     341</span>              :         // 地面を埋める下地のタイル。地上と森の間取りが使い、空ならエラーにする</span>
-<span id="L342"><span class="lineNum">     342</span>              :         Ground string</span>
+<span id="L342"><span class="lineNum">     342</span>              :         Ground rawschema.TileId</span>
 <span id="L343"><span class="lineNum">     343</span>              :         // NextPortal は手続きで置く、次の階へ進むポータルの置物の行 id</span>
-<span id="L344"><span class="lineNum">     344</span>              :         NextPortal string</span>
+<span id="L344"><span class="lineNum">     344</span>              :         NextPortal rawschema.PropId</span>
 <span id="L345"><span class="lineNum">     345</span>              :         // プランナー関数。間取りの行は raws から引く</span>
 <span id="L346"><span class="lineNum">     346</span>              :         PlannerFunc func(raws rawschema.Raws, width consts.Tile, height consts.Tile, seed uint64) (*PlannerChain, error)</span>
 <span id="L347"><span class="lineNum">     347</span>              : }</span>
@@ -506,14 +506,14 @@
 <span id="L444"><span class="lineNum">     444</span>              : </span>
 <span id="L445"><span class="lineNum">     445</span>              : // GetTile はタイルを生成する</span>
 <span id="L446"><span class="lineNum">     446</span>              : // TODO: エラーを潰しているだけなので直す</span>
-<span id="L447"><span class="lineNum">     447</span>              : func (bm *MetaPlan) GetTile(name string) rawschema.Tile {</span>
-<span id="L448"><span class="lineNum">     448</span> <span class="tlaGNC">           1 :         if name == maptemplate.GroundTerrain {</span></span>
-<span id="L449"><span class="lineNum">     449</span> <span class="tlaGNC">           1 :                 name = bm.Ground</span></span>
+<span id="L447"><span class="lineNum">     447</span>              : func (bm *MetaPlan) GetTile(id rawschema.TileId) rawschema.Tile {</span>
+<span id="L448"><span class="lineNum">     448</span> <span class="tlaGNC">           1 :         if id == maptemplate.GroundTerrain {</span></span>
+<span id="L449"><span class="lineNum">     449</span> <span class="tlaGNC">           1 :                 id = bm.Ground</span></span>
 <span id="L450"><span class="lineNum">     450</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L451"><span class="lineNum">     451</span> <span class="tlaGNC">           1 :         if bm.RawMaster == nil {</span></span>
 <span id="L452"><span class="lineNum">     452</span> <span class="tlaGNC">           1 :                 panic(&quot;RawMaster is not set; tile generation from TOML is required&quot;)</span></span>
 <span id="L453"><span class="lineNum">     453</span>              :         }</span>
-<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">           1 :         tile, err := raw.GetTile(*bm.RawMaster, name)</span></span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">           1 :         tile, err := raw.GetTile(*bm.RawMaster, id)</span></span>
 <span id="L455"><span class="lineNum">     455</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L456"><span class="lineNum">     456</span> <span class="tlaGNC">           1 :                 panic(fmt.Sprintf(&quot;tile generation error: %v&quot;, err))</span></span>
 <span id="L457"><span class="lineNum">     457</span>              :         }</span>

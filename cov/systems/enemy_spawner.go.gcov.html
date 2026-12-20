@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">81.2&nbsp;%</td>
+            <td class="headerCovTableEntryMed">80.4&nbsp;%</td>
             <td class="headerCovTableEntry">240</td>
-            <td class="headerCovTableEntry">195</td>
+            <td class="headerCovTableEntry">193</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -193,7 +193,7 @@
 <span id="L131"><span class="lineNum">     131</span>              : </span>
 <span id="L132"><span class="lineNum">     132</span>              : // placeNest は的から北の荒れ地のチャンクに、巣の建物の絵をチャンクの中央にそろえて置き、絵の中のスポナーを返す。</span>
 <span id="L133"><span class="lineNum">     133</span>              : // 置けるチャンクが無ければ false を返す</span>
-<span id="L134"><span class="lineNum">     134</span>              : func placeNest(world w.World, center plane.Coord[consts.Tile], facility string) (ecs.Entity, bool, error) {</span>
+<span id="L134"><span class="lineNum">     134</span>              : func placeNest(world w.World, center plane.Coord[consts.Tile], facility rawschema.FacilityId) (ecs.Entity, bool, error) {</span>
 <span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">           1 :         sb := query.GetSeamlessBand(world)</span></span>
 <span id="L136"><span class="lineNum">     136</span> <span class="tlaGNC">           1 :         if sb == nil || sb.ChunkH &lt;= 0 {</span></span>
 <span id="L137"><span class="lineNum">     137</span> <span class="tlaUNC">           0 :                 return ecs.Entity{}, false, nil</span></span>
@@ -375,8 +375,8 @@
 <span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">           1 :                 for dx := consts.Tile(-1); dx &lt;= 1; dx++ {</span></span>
 <span id="L314"><span class="lineNum">     314</span> <span class="tlaGNC">           1 :                         at := c.Add(plane.Coord[consts.Tile]{X: dx, Y: dy})</span></span>
 <span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">           1 :                         if !query.CanMoveTo(world, at, at, ecs.Entity{}) {</span></span>
-<span id="L316"><span class="lineNum">     316</span> <span class="tlaGNC">           1 :                                 return false</span></span>
-<span id="L317"><span class="lineNum">     317</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaUNC">           0 :                                 return false</span></span>
+<span id="L317"><span class="lineNum">     317</span> <span class="tlaUNC">           0 :                         }</span></span>
 <span id="L318"><span class="lineNum">     318</span>              :                 }</span>
 <span id="L319"><span class="lineNum">     319</span>              :         }</span>
 <span id="L320"><span class="lineNum">     320</span> <span class="tlaGNC">           1 :         return true</span></span>

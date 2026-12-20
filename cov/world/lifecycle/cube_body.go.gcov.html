@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -76,14 +76,14 @@
 <span id="L14"><span class="lineNum">      14</span>              : </span>
 <span id="L15"><span class="lineNum">      15</span>              : // SpawnCube は raw の cubes の行 id のキューブを、操縦盤のマス seat に停めて生成する。車体は最初の形 query.DefaultBodyShape の枠で組み、</span>
 <span id="L16"><span class="lineNum">      16</span>              : // 操縦盤を前の列の右端に置く。オーバーワールドの帯へ明示束縛する</span>
-<span id="L17"><span class="lineNum">      17</span>              : func SpawnCube(world w.World, id string, seat plane.Coord[consts.Tile]) (ecs.Entity, error) {</span>
+<span id="L17"><span class="lineNum">      17</span>              : func SpawnCube(world w.World, id rawschema.CubeId, seat plane.Coord[consts.Tile]) (ecs.Entity, error) {</span>
 <span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">           1 :         row, err := raw.GetCube(world.Resources.RawMaster, id)</span></span>
 <span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L20"><span class="lineNum">      20</span> <span class="tlaUNC">           0 :                 return gc.InvalidEntity, err</span></span>
 <span id="L21"><span class="lineNum">      21</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         entitySpec := gc.EntitySpec{</span></span>
 <span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :                 Name:            &amp;gc.Name{Name: i18n.Msgid(row.Name)},</span></span>
-<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :                 RawID:           &amp;gc.RawID{ID: row.Id},</span></span>
+<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :                 CubeSource:      &amp;gc.CubeSource{ID: row.Id},</span></span>
 <span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 :                 Description:     &amp;gc.Description{Description: i18n.Msgid(row.Description)},</span></span>
 <span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :                 GridElement:     &amp;gc.GridElement{Coord: seat},</span></span>
 <span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :                 Cube:            &amp;gc.Cube{},</span></span>
@@ -106,7 +106,7 @@
 <span id="L44"><span class="lineNum">      44</span>              : }</span>
 <span id="L45"><span class="lineNum">      45</span>              : </span>
 <span id="L46"><span class="lineNum">      46</span>              : // spawnFacility は設備 id を、coord のマスに置いた状態で生成する。キューブと同じくオーバーワールドの帯へ明示束縛する</span>
-<span id="L47"><span class="lineNum">      47</span>              : func spawnFacility(world w.World, id string, coord plane.Coord[consts.Tile]) (ecs.Entity, error) {</span>
+<span id="L47"><span class="lineNum">      47</span>              : func spawnFacility(world w.World, id rawschema.ItemId, coord plane.Coord[consts.Tile]) (ecs.Entity, error) {</span>
 <span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         item, err := spawnItemBase(world, id)</span></span>
 <span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaUNC">           0 :                 return gc.InvalidEntity, err</span></span>
@@ -121,7 +121,7 @@
 <span id="L59"><span class="lineNum">      59</span>              : }</span>
 <span id="L60"><span class="lineNum">      60</span>              : </span>
 <span id="L61"><span class="lineNum">      61</span>              : // LoadStartingFacilities はキューブの行 id が持つ最初の設備を車体に置き、容器へ中身を入れる。ゲームを始めるときにだけ呼ぶ</span>
-<span id="L62"><span class="lineNum">      62</span>              : func LoadStartingFacilities(world w.World, id string, cube ecs.Entity) error {</span>
+<span id="L62"><span class="lineNum">      62</span>              : func LoadStartingFacilities(world w.World, id rawschema.CubeId, cube ecs.Entity) error {</span>
 <span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :         row, err := raw.GetCube(world.Resources.RawMaster, id)</span></span>
 <span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L65"><span class="lineNum">      65</span> <span class="tlaUNC">           0 :                 return err</span></span>

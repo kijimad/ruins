@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -82,7 +82,7 @@
 <span id="L20"><span class="lineNum">      20</span>              : </span>
 <span id="L21"><span class="lineNum">      21</span>              : // WeaponRestrictionValues は day 日目の廃墟プールに対し、装備可能な武器(近接・遠距離)それぞれの死亡確率と素手へ</span>
 <span id="L22"><span class="lineNum">      22</span>              : // 制限したときの劣化量を、劣化量の降順で返す。基準は強化なしの BaselinePlayer、素手 raw.BareHands がフォールバック。</span>
-<span id="L23"><span class="lineNum">      23</span>              : func WeaponRestrictionValues(master rawschema.Raws, enemyTableName string, day consts.DayNumber) ([]ElementValue, float64, error) {</span>
+<span id="L23"><span class="lineNum">      23</span>              : func WeaponRestrictionValues(master rawschema.Raws, enemyTableID rawschema.EnemyTableId, day consts.DayNumber) ([]ElementValue, float64, error) {</span>
 <span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :         danger := int(query.DangerLevelForDay(day))</span></span>
 <span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 :         player, err := LoadCombatantFromMember(master, BaselinePlayer)</span></span>
 <span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
@@ -92,7 +92,7 @@
 <span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :                 return nil, 0, err</span></span>
 <span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :         baseDeath, _, ok, err := PoolCombatRisk(master, player, bare, enemyTableName, danger, consts.PercentBase)</span></span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :         baseDeath, _, ok, err := PoolCombatRisk(master, player, bare, enemyTableID, danger, consts.PercentBase)</span></span>
 <span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :                 return nil, 0, err</span></span>
 <span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :         }</span></span>
@@ -112,7 +112,7 @@
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
 <span id="L51"><span class="lineNum">      51</span> <span class="tlaUNC">           0 :                         return nil, 0, err</span></span>
 <span id="L52"><span class="lineNum">      52</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :                 death, turns, ok, err := PoolCombatRisk(master, player, weapon, enemyTableName, danger, consts.PercentBase)</span></span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :                 death, turns, ok, err := PoolCombatRisk(master, player, weapon, enemyTableID, danger, consts.PercentBase)</span></span>
 <span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
 <span id="L55"><span class="lineNum">      55</span> <span class="tlaUNC">           0 :                         return nil, 0, err</span></span>
 <span id="L56"><span class="lineNum">      56</span> <span class="tlaUNC">           0 :                 }</span></span>
@@ -120,7 +120,7 @@
 <span id="L58"><span class="lineNum">      58</span> <span class="tlaUNC">           0 :                         continue</span></span>
 <span id="L59"><span class="lineNum">      59</span>              :                 }</span>
 <span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 :                 values = append(values, ElementValue{</span></span>
-<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :                         Element:       items[i].Id,</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :                         Element:       string(items[i].Id),</span></span>
 <span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :                         DeathProbWith: death,</span></span>
 <span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :                         Degradation:   baseDeath - death,</span></span>
 <span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :                         ExpTurnsWith:  turns,</span></span>

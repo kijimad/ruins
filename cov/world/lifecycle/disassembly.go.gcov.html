@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -76,9 +76,9 @@
 <span id="L14"><span class="lineNum">      14</span>              : // DestroySalvageChance は合う道具なしで壊したときに確定枠の各産出を回収できる百分率</span>
 <span id="L15"><span class="lineNum">      15</span>              : const DestroySalvageChance = 30</span>
 <span id="L16"><span class="lineNum">      16</span>              : </span>
-<span id="L17"><span class="lineNum">      17</span>              : // YieldStack は分解産出のアイテム名と個数の組</span>
+<span id="L17"><span class="lineNum">      17</span>              : // YieldStack は分解産出のアイテムの id と個数の組</span>
 <span id="L18"><span class="lineNum">      18</span>              : type YieldStack struct {</span>
-<span id="L19"><span class="lineNum">      19</span>              :         Name  string</span>
+<span id="L19"><span class="lineNum">      19</span>              :         ID    rawschema.ItemId</span>
 <span id="L20"><span class="lineNum">      20</span>              :         Count int</span>
 <span id="L21"><span class="lineNum">      21</span>              : }</span>
 <span id="L22"><span class="lineNum">      22</span>              : </span>
@@ -98,7 +98,7 @@
 <span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :                         if err != nil {</span></span>
 <span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :                                 return nil, err</span></span>
 <span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                         stacks = append(stacks, YieldStack{Name: y.Id, Count: count})</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :                         stacks = append(stacks, YieldStack{ID: y.Id, Count: count})</span></span>
 <span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :                         continue</span></span>
 <span id="L41"><span class="lineNum">      41</span>              :                 }</span>
 <span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :                 if !full {</span></span>
@@ -111,7 +111,7 @@
 <span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :                         if err != nil {</span></span>
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaUNC">           0 :                                 return nil, err</span></span>
 <span id="L51"><span class="lineNum">      51</span> <span class="tlaUNC">           0 :                         }</span></span>
-<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :                         stacks = append(stacks, YieldStack{Name: y.Id, Count: count})</span></span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">           1 :                         stacks = append(stacks, YieldStack{ID: y.Id, Count: count})</span></span>
 <span id="L53"><span class="lineNum">      53</span>              :                 }</span>
 <span id="L54"><span class="lineNum">      54</span>              :         }</span>
 <span id="L55"><span class="lineNum">      55</span>              : </span>
@@ -132,7 +132,7 @@
 <span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :                         if err != nil {</span></span>
 <span id="L71"><span class="lineNum">      71</span> <span class="tlaUNC">           0 :                                 return nil, err</span></span>
 <span id="L72"><span class="lineNum">      72</span> <span class="tlaUNC">           0 :                         }</span></span>
-<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :                         stacks = append(stacks, YieldStack{Name: b.Id, Count: count})</span></span>
+<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :                         stacks = append(stacks, YieldStack{ID: b.Id, Count: count})</span></span>
 <span id="L74"><span class="lineNum">      74</span>              :                 }</span>
 <span id="L75"><span class="lineNum">      75</span>              :         }</span>
 <span id="L76"><span class="lineNum">      76</span>              : </span>
@@ -155,7 +155,7 @@
 <span id="L93"><span class="lineNum">      93</span>              : // SpawnDisassemblyYields は産出一覧を指定タイルへフィールドアイテムとして生成する</span>
 <span id="L94"><span class="lineNum">      94</span>              : func SpawnDisassemblyYields(world w.World, stacks []YieldStack, x consts.Tile, y consts.Tile) error {</span>
 <span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 :         for _, s := range stacks {</span></span>
-<span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">           1 :                 if _, err := SpawnFieldItem(world, s.Name, x, y, s.Count); err != nil {</span></span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">           1 :                 if _, err := SpawnFieldItem(world, s.ID, x, y, s.Count); err != nil {</span></span>
 <span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">           1 :                         return err</span></span>
 <span id="L98"><span class="lineNum">      98</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L99"><span class="lineNum">      99</span>              :         }</span>

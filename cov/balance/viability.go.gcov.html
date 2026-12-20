@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -102,8 +102,8 @@
 <span id="L40"><span class="lineNum">      40</span>              : </span>
 <span id="L41"><span class="lineNum">      41</span>              : // WeaponViability は day 日目の廃墟プールに対する武器ロスターの viability を要約する。要素制限の</span>
 <span id="L42"><span class="lineNum">      42</span>              : // 劣化量計算を再利用し、viable 数・罠数・viable どうしの決着ターンの幅を集計する。</span>
-<span id="L43"><span class="lineNum">      43</span>              : func WeaponViability(master rawschema.Raws, enemyTableName string, day consts.DayNumber) (ViabilitySummary, error) {</span>
-<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         values, _, err := WeaponRestrictionValues(master, enemyTableName, day)</span></span>
+<span id="L43"><span class="lineNum">      43</span>              : func WeaponViability(master rawschema.Raws, enemyTableID rawschema.EnemyTableId, day consts.DayNumber) (ViabilitySummary, error) {</span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         values, _, err := WeaponRestrictionValues(master, enemyTableID, day)</span></span>
 <span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :                 return ViabilitySummary{}, err</span></span>
 <span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         }</span></span>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -69,76 +69,77 @@
 <span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
 <span id="L8"><span class="lineNum">       8</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/plane&quot;</span>
 <span id="L9"><span class="lineNum">       9</span>              :         &quot;github.com/kijimaD/ruins/internal/raw&quot;</span>
-<span id="L10"><span class="lineNum">      10</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
-<span id="L11"><span class="lineNum">      11</span>              :         &quot;github.com/kijimaD/ruins/internal/world/lifecycle&quot;</span>
-<span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/world/query&quot;</span>
-<span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
-<span id="L14"><span class="lineNum">      14</span>              : )</span>
-<span id="L15"><span class="lineNum">      15</span>              : </span>
-<span id="L16"><span class="lineNum">      16</span>              : // spawnFieldLoot は item group から1山を引き、pos の床へ置く。地上なので深度は扱わない</span>
-<span id="L17"><span class="lineNum">      17</span>              : func spawnFieldLoot(world w.World, groupID string, pos plane.Coord[consts.Tile], rng *rand.Rand) error {</span>
-<span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">           1 :         draws, err := raw.SelectFromItemGroup(world.Resources.RawMaster, groupID, rng)</span></span>
-<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :                 return err</span></span>
-<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         for _, d := range draws {</span></span>
-<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :                 if d.Name == &quot;&quot; {</span></span>
-<span id="L24"><span class="lineNum">      24</span> <span class="tlaUNC">           0 :                         continue</span></span>
-<span id="L25"><span class="lineNum">      25</span>              :                 }</span>
-<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :                 if err := lifecycle.SpawnFieldLoot(world, d.Name, pos.X, pos.Y, d.Count, rng); err != nil {</span></span>
-<span id="L27"><span class="lineNum">      27</span> <span class="tlaUNC">           0 :                         return err</span></span>
-<span id="L28"><span class="lineNum">      28</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L29"><span class="lineNum">      29</span>              :         }</span>
-<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L31"><span class="lineNum">      31</span>              : }</span>
-<span id="L32"><span class="lineNum">      32</span>              : </span>
-<span id="L33"><span class="lineNum">      33</span>              : // spawnFacilityBeing は施設 fac の敵の表から危険度で1体を引き、建物の中の pos へ置く。危険度帯に該当が無ければ置かない。</span>
-<span id="L34"><span class="lineNum">      34</span>              : func spawnFacilityBeing(world w.World, fac string, danger consts.Danger, pos plane.Coord[consts.Tile], rng *rand.Rand) error {</span>
-<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         table, err := urbanEnemyTableFor(world.Resources.RawMaster, fac)</span></span>
-<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :                 return err</span></span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         name, err := raw.SelectEnemyByWeight(table, rng, int(danger))</span></span>
-<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L41"><span class="lineNum">      41</span> <span class="tlaUNC">           0 :                 return err</span></span>
-<span id="L42"><span class="lineNum">      42</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         if name == &quot;&quot; {</span></span>
-<span id="L44"><span class="lineNum">      44</span> <span class="tlaUNC">           0 :                 return nil</span></span>
-<span id="L45"><span class="lineNum">      45</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :         _, err = lifecycle.SpawnEnemy(world, pos, name)</span></span>
-<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         return err</span></span>
-<span id="L48"><span class="lineNum">      48</span>              : }</span>
-<span id="L49"><span class="lineNum">      49</span>              : </span>
-<span id="L50"><span class="lineNum">      50</span>              : // populateStorageLoot は収納家具に、パレットが書いた戦利品表 tableID から件数ぶん引いて入れる。施設 fac の</span>
-<span id="L51"><span class="lineNum">      51</span>              : // 荒らされ率に当たるか何も引けなければ、開けない置物にする。収納家具なのに表が無ければ error を返す。</span>
-<span id="L52"><span class="lineNum">      52</span>              : func populateStorageLoot(world w.World, entity ecs.Entity, propName, tableID, fac string, rng *rand.Rand) error {</span>
-<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">           1 :         propRaw, err := raw.GetProp(world.Resources.RawMaster, propName)</span></span>
-<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L55"><span class="lineNum">      55</span> <span class="tlaUNC">           0 :                 return err</span></span>
-<span id="L56"><span class="lineNum">      56</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :         if propRaw.Storage == nil {</span></span>
-<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :                 return nil</span></span>
-<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 :         if tableID == &quot;&quot; {</span></span>
-<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;storage furniture %q has no loot table in the room definition&quot;, propName)</span></span>
-<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :         looted, err := raw.FacilityLootedChance(world.Resources.RawMaster, fac)</span></span>
-<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :                 return err</span></span>
-<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :         if rng.IntN(100) &lt; looted {</span></span>
-<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :                 lifecycle.StripEmptyStorage(world, entity)</span></span>
-<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :                 return nil</span></span>
-<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :         danger := query.DangerLevelAt(world)</span></span>
-<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :         if sb := query.GetSeamlessBand(world); sb != nil {</span></span>
-<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :                 depth := consts.NorthDepth(sb.SpawnChunkY(), sb.AbsChunkRow(world.Components.GridElement.Get(entity).Y))</span></span>
-<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :                 if d := query.DangerLevelForDepth(depth); d &gt; danger {</span></span>
-<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :                         danger = d</span></span>
-<span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L77"><span class="lineNum">      77</span>              :         }</span>
-<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :         return lifecycle.FillStorage(world, entity, propRaw, tableID, danger, rng)</span></span>
-<span id="L79"><span class="lineNum">      79</span>              : }</span>
+<span id="L10"><span class="lineNum">      10</span>              :         &quot;github.com/kijimaD/ruins/internal/rawschema&quot;</span>
+<span id="L11"><span class="lineNum">      11</span>              :         w &quot;github.com/kijimaD/ruins/internal/world&quot;</span>
+<span id="L12"><span class="lineNum">      12</span>              :         &quot;github.com/kijimaD/ruins/internal/world/lifecycle&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              :         &quot;github.com/kijimaD/ruins/internal/world/query&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              :         &quot;github.com/mlange-42/ark/ecs&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>              : )</span>
+<span id="L16"><span class="lineNum">      16</span>              : </span>
+<span id="L17"><span class="lineNum">      17</span>              : // spawnFieldLoot は item group から1山を引き、pos の床へ置く。地上なので深度は扱わない</span>
+<span id="L18"><span class="lineNum">      18</span>              : func spawnFieldLoot(world w.World, groupID rawschema.ItemGroupId, pos plane.Coord[consts.Tile], rng *rand.Rand) error {</span>
+<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">           1 :         draws, err := raw.SelectFromItemGroup(world.Resources.RawMaster, groupID, rng)</span></span>
+<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">           1 :                 return err</span></span>
+<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :         for _, d := range draws {</span></span>
+<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :                 if d.ID == &quot;&quot; {</span></span>
+<span id="L25"><span class="lineNum">      25</span> <span class="tlaUNC">           0 :                         continue</span></span>
+<span id="L26"><span class="lineNum">      26</span>              :                 }</span>
+<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :                 if err := lifecycle.SpawnFieldLoot(world, d.ID, pos.X, pos.Y, d.Count, rng); err != nil {</span></span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaUNC">           0 :                         return err</span></span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L30"><span class="lineNum">      30</span>              :         }</span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L32"><span class="lineNum">      32</span>              : }</span>
+<span id="L33"><span class="lineNum">      33</span>              : </span>
+<span id="L34"><span class="lineNum">      34</span>              : // spawnFacilityBeing は施設 fac の敵の表から危険度で1体を引き、建物の中の pos へ置く。危険度帯に該当が無ければ置かない。</span>
+<span id="L35"><span class="lineNum">      35</span>              : func spawnFacilityBeing(world w.World, fac rawschema.FacilityId, danger consts.Danger, pos plane.Coord[consts.Tile], rng *rand.Rand) error {</span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :         table, err := urbanEnemyTableFor(world.Resources.RawMaster, fac)</span></span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :                 return err</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         name, err := raw.SelectEnemyByWeight(table, rng, int(danger))</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaUNC">           0 :                 return err</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         if name == &quot;&quot; {</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaUNC">           0 :                 return nil</span></span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         _, err = lifecycle.SpawnEnemy(world, pos, name)</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         return err</span></span>
+<span id="L49"><span class="lineNum">      49</span>              : }</span>
+<span id="L50"><span class="lineNum">      50</span>              : </span>
+<span id="L51"><span class="lineNum">      51</span>              : // populateStorageLoot は収納家具に、パレットが書いた戦利品表 tableID から件数ぶん引いて入れる。施設 fac の</span>
+<span id="L52"><span class="lineNum">      52</span>              : // 荒らされ率に当たるか何も引けなければ、開けない置物にする。収納家具なのに表が無ければ error を返す。</span>
+<span id="L53"><span class="lineNum">      53</span>              : func populateStorageLoot(world w.World, entity ecs.Entity, propID rawschema.PropId, tableID rawschema.ItemTableId, fac rawschema.FacilityId, rng *rand.Rand) error {</span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">           1 :         propRaw, err := raw.GetProp(world.Resources.RawMaster, propID)</span></span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaUNC">           0 :                 return err</span></span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :         if propRaw.Storage == nil {</span></span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 :                 return nil</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">           1 :         if tableID == &quot;&quot; {</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;storage furniture %q has no loot table in the room definition&quot;, propID)</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :         looted, err := raw.FacilityLootedChance(world.Resources.RawMaster, fac)</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :                 return err</span></span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :         if rng.IntN(100) &lt; looted {</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :                 lifecycle.StripEmptyStorage(world, entity)</span></span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :                 return nil</span></span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :         danger := query.DangerLevelAt(world)</span></span>
+<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :         if sb := query.GetSeamlessBand(world); sb != nil {</span></span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :                 depth := consts.NorthDepth(sb.SpawnChunkY(), sb.AbsChunkRow(world.Components.GridElement.Get(entity).Y))</span></span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :                 if d := query.DangerLevelForDepth(depth); d &gt; danger {</span></span>
+<span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :                         danger = d</span></span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L78"><span class="lineNum">      78</span>              :         }</span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :         return lifecycle.FillStorage(world, entity, propRaw, tableID, danger, rng)</span></span>
+<span id="L80"><span class="lineNum">      80</span>              : }</span>
         </pre>
               </td>
             </tr>

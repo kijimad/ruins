@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -163,8 +163,8 @@
 <span id="L101"><span class="lineNum">     101</span>              : }</span>
 <span id="L102"><span class="lineNum">     102</span>              : </span>
 <span id="L103"><span class="lineNum">     103</span>              : type craftItemData struct {</span>
-<span id="L104"><span class="lineNum">     104</span>              :         RecipeID   string // クラフトの同定キー。NewRecipeSpec/CanCraft/Craft はこれで引く</span>
-<span id="L105"><span class="lineNum">     105</span>              :         RecipeName string // 表示名</span>
+<span id="L104"><span class="lineNum">     104</span>              :         RecipeID   rawschema.ItemId // クラフトの同定キー。NewRecipeSpec/CanCraft/Craft はこれで引く</span>
+<span id="L105"><span class="lineNum">     105</span>              :         RecipeName string           // 表示名</span>
 <span id="L106"><span class="lineNum">     106</span>              :         CanCraft   bool</span>
 <span id="L107"><span class="lineNum">     107</span>              : }</span>
 <span id="L108"><span class="lineNum">     108</span>              : </span>
@@ -191,7 +191,7 @@
 <span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">           1 :         return menuloop.MenuConfig{Key: &quot;craft&quot;, TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAuto}</span></span>
 <span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L131"><span class="lineNum">     131</span>              : </span>
-<span id="L132"><span class="lineNum">     132</span>              : func (st *CraftMenuState) createMenuItems(world w.World, player ecs.Entity, grades map[rawschema.ToolCategoryId]int, recipeIDs []string) []craftItemData {</span>
+<span id="L132"><span class="lineNum">     132</span>              : func (st *CraftMenuState) createMenuItems(world w.World, player ecs.Entity, grades map[rawschema.ToolCategoryId]int, recipeIDs []rawschema.ItemId) []craftItemData {</span>
 <span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">           1 :         items := make([]craftItemData, len(recipeIDs))</span></span>
 <span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">           1 :         for i, recipeID := range recipeIDs {</span></span>
@@ -207,8 +207,8 @@
 <span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 :         return items</span></span>
 <span id="L146"><span class="lineNum">     146</span>              : }</span>
 <span id="L147"><span class="lineNum">     147</span>              : </span>
-<span id="L148"><span class="lineNum">     148</span>              : func (st *CraftMenuState) queryMenuConsumable(world w.World) []string {</span>
-<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 :         var items []string</span></span>
+<span id="L148"><span class="lineNum">     148</span>              : func (st *CraftMenuState) queryMenuConsumable(world w.World) []rawschema.ItemId {</span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 :         var items []rawschema.ItemId</span></span>
 <span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">           1 :         for _, recipe := range raw.PtrSlice(world.Resources.RawMaster.Recipes) {</span></span>
 <span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">           1 :                 spec, err := raw.NewRecipeSpec(world.Resources.RawMaster, recipe.Id)</span></span>
@@ -224,8 +224,8 @@
 <span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">           1 :         return items</span></span>
 <span id="L163"><span class="lineNum">     163</span>              : }</span>
 <span id="L164"><span class="lineNum">     164</span>              : </span>
-<span id="L165"><span class="lineNum">     165</span>              : func (st *CraftMenuState) queryMenuWeapon(world w.World) []string {</span>
-<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :         var items []string</span></span>
+<span id="L165"><span class="lineNum">     165</span>              : func (st *CraftMenuState) queryMenuWeapon(world w.World) []rawschema.ItemId {</span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :         var items []rawschema.ItemId</span></span>
 <span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">           1 :         for _, recipe := range raw.PtrSlice(world.Resources.RawMaster.Recipes) {</span></span>
 <span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">           1 :                 spec, err := raw.NewRecipeSpec(world.Resources.RawMaster, recipe.Id)</span></span>
@@ -242,8 +242,8 @@
 <span id="L180"><span class="lineNum">     180</span> <span class="tlaGNC">           1 :         return items</span></span>
 <span id="L181"><span class="lineNum">     181</span>              : }</span>
 <span id="L182"><span class="lineNum">     182</span>              : </span>
-<span id="L183"><span class="lineNum">     183</span>              : func (st *CraftMenuState) queryMenuWearable(world w.World) []string {</span>
-<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">           1 :         var items []string</span></span>
+<span id="L183"><span class="lineNum">     183</span>              : func (st *CraftMenuState) queryMenuWearable(world w.World) []rawschema.ItemId {</span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">           1 :         var items []rawschema.ItemId</span></span>
 <span id="L185"><span class="lineNum">     185</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">           1 :         for _, recipe := range raw.PtrSlice(world.Resources.RawMaster.Recipes) {</span></span>
 <span id="L187"><span class="lineNum">     187</span> <span class="tlaGNC">           1 :                 spec, err := raw.NewRecipeSpec(world.Resources.RawMaster, recipe.Id)</span></span>

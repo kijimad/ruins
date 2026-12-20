@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -74,7 +74,7 @@
 <span id="L12"><span class="lineNum">      12</span>              :         // テスト用の基本的なタイルデータを定義</span>
 <span id="L13"><span class="lineNum">      13</span> <span class="tlaGNC">           1 :         autotile := &amp;rawschema.TileSpawn{Autotile: true}</span></span>
 <span id="L14"><span class="lineNum">      14</span> <span class="tlaGNC">           1 :         testTiles := []rawschema.Tile{</span></span>
-<span id="L15"><span class="lineNum">      15</span> <span class="tlaGNC">           1 :                 {Id: &quot;wall&quot;, Name: &quot;wall&quot;, SpriteRender: rawschema.SpriteRender{Depth: rawschema.SpriteDepthTaller}, Spawn: &amp;rawschema.TileSpawn{Tile: new(&quot;dwall&quot;), Autotile: true}},</span></span>
+<span id="L15"><span class="lineNum">      15</span> <span class="tlaGNC">           1 :                 {Id: &quot;wall&quot;, Name: &quot;wall&quot;, SpriteRender: rawschema.SpriteRender{Depth: rawschema.SpriteDepthTaller}, Spawn: &amp;rawschema.TileSpawn{Tile: new(rawschema.TileId(&quot;dwall&quot;)), Autotile: true}},</span></span>
 <span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">           1 :                 {Id: &quot;floor&quot;, Name: &quot;floor&quot;, Passable: &amp;rawschema.Passable{}, Spawn: autotile},</span></span>
 <span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">           1 :                 {Id: &quot;road&quot;, Name: &quot;road&quot;, Passable: &amp;rawschema.Passable{}, Spawn: autotile},</span></span>
 <span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">           1 :                 {Id: &quot;dirt&quot;, Name: &quot;dirt&quot;, Passable: &amp;rawschema.Passable{}, Spawn: autotile},</span></span>
@@ -201,11 +201,11 @@
 <span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">           1 :                 ItemTables:      &amp;testItemTables,</span></span>
 <span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           1 :                 EnemyTables:     &amp;testEnemyTables,</span></span>
 <span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :                 Layouts: &amp;[]rawschema.Layout{</span></span>
-<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 :                         {Id: &quot;small_room&quot;, Tiles: testLayoutTiles, Start: &quot;rect_rooms&quot;, Steps: []rawschema.EntityID{&quot;fill_wall&quot;, &quot;draw_rooms&quot;, &quot;line_corridor&quot;, &quot;doors&quot;, &quot;isolated_walls&quot;}},</span></span>
-<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">           1 :                         {Id: &quot;big_room&quot;, Tiles: testLayoutTiles, Start: &quot;full_room&quot;, Steps: []rawschema.EntityID{&quot;fill_wall&quot;, &quot;big_room&quot;, &quot;isolated_walls&quot;}},</span></span>
-<span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">           1 :                         {Id: &quot;cave&quot;, Tiles: testLayoutTiles, Start: &quot;cave_noise&quot;, Steps: []rawschema.EntityID{&quot;cave_automata&quot;, &quot;cave_widen&quot;, &quot;connect_rooms&quot;, &quot;stalactites&quot;, &quot;isolated_walls&quot;}},</span></span>
-<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 :                         {Id: &quot;ruins&quot;, Tiles: testLayoutTiles, Start: &quot;ruined_buildings&quot;, Steps: []rawschema.EntityID{&quot;fill_wall&quot;, &quot;ruined_walls&quot;, &quot;debris&quot;, &quot;ruined_paths&quot;, &quot;isolated_walls&quot;}},</span></span>
-<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">           1 :                         {Id: &quot;forest&quot;, Tiles: rawschema.LayoutTiles{Floor: &quot;ground&quot;, Wall: &quot;wall&quot;, Void: &quot;ground&quot;}, Start: &quot;forest_clearings&quot;, Steps: []rawschema.EntityID{&quot;forest_floor&quot;, &quot;forest_trees&quot;, &quot;forest_trails&quot;, &quot;forest_glades&quot;, &quot;isolated_walls&quot;}},</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 :                         {Id: &quot;small_room&quot;, Tiles: testLayoutTiles, Start: &quot;rect_rooms&quot;, Steps: []rawschema.StepId{&quot;fill_wall&quot;, &quot;draw_rooms&quot;, &quot;line_corridor&quot;, &quot;doors&quot;, &quot;isolated_walls&quot;}},</span></span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">           1 :                         {Id: &quot;big_room&quot;, Tiles: testLayoutTiles, Start: &quot;full_room&quot;, Steps: []rawschema.StepId{&quot;fill_wall&quot;, &quot;big_room&quot;, &quot;isolated_walls&quot;}},</span></span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">           1 :                         {Id: &quot;cave&quot;, Tiles: testLayoutTiles, Start: &quot;cave_noise&quot;, Steps: []rawschema.StepId{&quot;cave_automata&quot;, &quot;cave_widen&quot;, &quot;connect_rooms&quot;, &quot;stalactites&quot;, &quot;isolated_walls&quot;}},</span></span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 :                         {Id: &quot;ruins&quot;, Tiles: testLayoutTiles, Start: &quot;ruined_buildings&quot;, Steps: []rawschema.StepId{&quot;fill_wall&quot;, &quot;ruined_walls&quot;, &quot;debris&quot;, &quot;ruined_paths&quot;, &quot;isolated_walls&quot;}},</span></span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">           1 :                         {Id: &quot;forest&quot;, Tiles: rawschema.LayoutTiles{Floor: &quot;ground&quot;, Wall: &quot;wall&quot;, Void: &quot;ground&quot;}, Start: &quot;forest_clearings&quot;, Steps: []rawschema.StepId{&quot;forest_floor&quot;, &quot;forest_trees&quot;, &quot;forest_trails&quot;, &quot;forest_glades&quot;, &quot;isolated_walls&quot;}},</span></span>
 <span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">           1 :                         {Id: &quot;town_plaza&quot;, Tiles: testLayoutTiles, Start: &quot;town_plaza&quot;},</span></span>
 <span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :                         {Id: &quot;debug_town&quot;, Tiles: testLayoutTiles, Start: &quot;debug_town&quot;},</span></span>
 <span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 :                 },</span></span>

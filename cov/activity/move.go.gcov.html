@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -228,7 +228,7 @@
 <span id="L166"><span class="lineNum">     166</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">           1 :         if query.PassCostAt(world, from) &gt;= minSlowPassCost {</span></span>
 <span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">           1 :                 prev, ok := query.CostliestPassageAt(world, from)</span></span>
-<span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">           1 :                 if ok &amp;&amp; query.GetEntityID(prev, world) == query.GetEntityID(obstacle, world) {</span></span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">           1 :                 if ok &amp;&amp; query.SourceIDOf(world, prev) == query.SourceIDOf(world, obstacle) {</span></span>
 <span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">           1 :                         return</span></span>
 <span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L172"><span class="lineNum">     172</span>              :         }</span>

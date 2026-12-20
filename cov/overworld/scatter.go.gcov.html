@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryMed">89.9&nbsp;%</td>
-            <td class="headerCovTableEntry">218</td>
-            <td class="headerCovTableEntry">196</td>
+            <td class="headerCovTableEntryHi">90.0&nbsp;%</td>
+            <td class="headerCovTableEntry">219</td>
+            <td class="headerCovTableEntry">197</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -82,9 +82,9 @@
 <span id="L20"><span class="lineNum">      20</span>              : // relSpot は基準点からの相対座標に置くエンティティの定義。散布の起点を基準に、</span>
 <span id="L21"><span class="lineNum">      21</span>              : // prop をずらして配置するのに使う。</span>
 <span id="L22"><span class="lineNum">      22</span>              : type relSpot struct {</span>
-<span id="L23"><span class="lineNum">      23</span>              :         name string</span>
-<span id="L24"><span class="lineNum">      24</span>              :         dx   consts.Tile</span>
-<span id="L25"><span class="lineNum">      25</span>              :         dy   consts.Tile</span>
+<span id="L23"><span class="lineNum">      23</span>              :         id rawschema.PropId</span>
+<span id="L24"><span class="lineNum">      24</span>              :         dx consts.Tile</span>
+<span id="L25"><span class="lineNum">      25</span>              :         dy consts.Tile</span>
 <span id="L26"><span class="lineNum">      26</span>              : }</span>
 <span id="L27"><span class="lineNum">      27</span>              : </span>
 <span id="L28"><span class="lineNum">      28</span>              : // 屋外の散布は wasteland チャンクの開けた地表を自然の野原に仕立てる feature。草・低木・岩を撒く。</span>
@@ -97,8 +97,8 @@
 <span id="L35"><span class="lineNum">      35</span>              : // scatterEntry は散布物の1候補。実スプライトのある自然物を使う。Big は通行を塞ぐ大物の印で、</span>
 <span id="L36"><span class="lineNum">      36</span>              : // 位相格子と経路マスクの対象になる。Ref が空文字なら「置かない」を表し、null 重みとして扱う。</span>
 <span id="L37"><span class="lineNum">      37</span>              : // Satellites があれば anchor 相対の小クラスタを1回で置く。</span>
-<span id="L38"><span class="lineNum">      38</span>              : type scatterEntry struct {</span>
-<span id="L39"><span class="lineNum">      39</span>              :         Ref        string</span>
+<span id="L38"><span class="lineNum">      38</span>              : type scatterEntry[K ~string] struct {</span>
+<span id="L39"><span class="lineNum">      39</span>              :         Ref        K</span>
 <span id="L40"><span class="lineNum">      40</span>              :         Weight     int</span>
 <span id="L41"><span class="lineNum">      41</span>              :         Big        bool</span>
 <span id="L42"><span class="lineNum">      42</span>              :         Satellites []relSpot</span>
@@ -108,15 +108,15 @@
 <span id="L46"><span class="lineNum">      46</span>              : // 濃淡を掛けて場所ごとに増減する。SoilDensity は草の生えていない土のタイルへ土の飾りを置く確率。</span>
 <span id="L47"><span class="lineNum">      47</span>              : // PropDensity は木・低木・岩を撒く係数で、count = round(area * Density) で個数を導く。どれも座標と seed の純関数のまま。</span>
 <span id="L48"><span class="lineNum">      48</span>              : type scatterCatalog struct {</span>
-<span id="L49"><span class="lineNum">      49</span>              :         Zone         outdoorZone</span>
+<span id="L49"><span class="lineNum">      49</span>              :         Zone         rawschema.ScatterZoneId</span>
 <span id="L50"><span class="lineNum">      50</span>              :         GrassDensity float64</span>
 <span id="L51"><span class="lineNum">      51</span>              :         SoilDensity  float64</span>
 <span id="L52"><span class="lineNum">      52</span>              :         PropDensity  float64</span>
 <span id="L53"><span class="lineNum">      53</span>              :         LootDensity  float64</span>
-<span id="L54"><span class="lineNum">      54</span>              :         LootGroup    string // 屋外 loot の item group id</span>
-<span id="L55"><span class="lineNum">      55</span>              :         Entries      []scatterEntry</span>
-<span id="L56"><span class="lineNum">      56</span>              :         Grass        []scatterEntry // 草の種類と重み</span>
-<span id="L57"><span class="lineNum">      57</span>              :         Soil         []scatterEntry // 土の飾りの種類と重み</span>
+<span id="L54"><span class="lineNum">      54</span>              :         LootGroup    rawschema.ItemGroupId // 屋外 loot の item group id</span>
+<span id="L55"><span class="lineNum">      55</span>              :         Entries      []scatterEntry[rawschema.PropId]</span>
+<span id="L56"><span class="lineNum">      56</span>              :         Grass        []scatterEntry[rawschema.DecorId] // 草の種類と重み</span>
+<span id="L57"><span class="lineNum">      57</span>              :         Soil         []scatterEntry[rawschema.DecorId] // 土の飾りの種類と重み</span>
 <span id="L58"><span class="lineNum">      58</span>              : }</span>
 <span id="L59"><span class="lineNum">      59</span>              : </span>
 <span id="L60"><span class="lineNum">      60</span>              : var errScatterZoneMissing = errors.New(&quot;scatter zone not found&quot;)</span>
@@ -152,7 +152,7 @@
 <span id="L90"><span class="lineNum">      90</span>              : )</span>
 <span id="L91"><span class="lineNum">      91</span>              : </span>
 <span id="L92"><span class="lineNum">      92</span>              : // earthTiles は土の地面のタイルの id の集合。草や木を立てられ、道で上書きしてよい</span>
-<span id="L93"><span class="lineNum">      93</span>              : type earthTiles map[string]bool</span>
+<span id="L93"><span class="lineNum">      93</span>              : type earthTiles map[rawschema.TileId]bool</span>
 <span id="L94"><span class="lineNum">      94</span>              : </span>
 <span id="L95"><span class="lineNum">      95</span>              : // earthTilesOf はタイルの行の earth 欄から土の地面の集合を組む</span>
 <span id="L96"><span class="lineNum">      96</span>              : func earthTilesOf(raws rawschema.Raws) earthTiles {</span>
@@ -167,18 +167,18 @@
 <span id="L105"><span class="lineNum">     105</span>              : }</span>
 <span id="L106"><span class="lineNum">     106</span>              : </span>
 <span id="L107"><span class="lineNum">     107</span>              : // scatterCatalogFrom は zone の散布定義を scatterZones 行から組み立てる。未登録 zone は error。</span>
-<span id="L108"><span class="lineNum">     108</span>              : func scatterCatalogFrom(raws rawschema.Raws, zone outdoorZone) (scatterCatalog, error) {</span>
-<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">           1 :         sz, ok := raw.GetScatterZone(raws, string(zone))</span></span>
+<span id="L108"><span class="lineNum">     108</span>              : func scatterCatalogFrom(raws rawschema.Raws, zone rawschema.ScatterZoneId) (scatterCatalog, error) {</span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">           1 :         sz, ok := raw.GetScatterZone(raws, zone)</span></span>
 <span id="L110"><span class="lineNum">     110</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
 <span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 :                 return scatterCatalog{}, fmt.Errorf(&quot;scatter zone %q: %w&quot;, zone, errScatterZoneMissing)</span></span>
 <span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">           1 :         entries := make([]scatterEntry, len(sz.Entries))</span></span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">           1 :         entries := make([]scatterEntry[rawschema.PropId], len(sz.Entries))</span></span>
 <span id="L114"><span class="lineNum">     114</span> <span class="tlaGNC">           1 :         for i, e := range sz.Entries {</span></span>
 <span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">           1 :                 var sats []relSpot</span></span>
 <span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">           1 :                 for _, s := range raw.PtrSlice(e.Satellites) {</span></span>
-<span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">           1 :                         sats = append(sats, relSpot{name: s.Name, dx: consts.Tile(s.Dx), dy: consts.Tile(s.Dy)})</span></span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">           1 :                         sats = append(sats, relSpot{id: s.Name, dx: consts.Tile(s.Dx), dy: consts.Tile(s.Dy)})</span></span>
 <span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :                 entries[i] = scatterEntry{Ref: e.Ref, Weight: int(e.Weight), Big: e.Big, Satellites: sats}</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :                 entries[i] = scatterEntry[rawschema.PropId]{Ref: rawschema.PropId(e.Ref), Weight: int(e.Weight), Big: e.Big, Satellites: sats}</span></span>
 <span id="L120"><span class="lineNum">     120</span>              :         }</span>
 <span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :         return scatterCatalog{</span></span>
 <span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 :                 Zone:         zone,</span></span>
@@ -194,10 +194,10 @@
 <span id="L132"><span class="lineNum">     132</span>              : }</span>
 <span id="L133"><span class="lineNum">     133</span>              : </span>
 <span id="L134"><span class="lineNum">     134</span>              : // groundCoverEntries は地面を覆う飾りの行を散布の候補にする</span>
-<span id="L135"><span class="lineNum">     135</span>              : func groundCoverEntries(rows []rawschema.GroundCoverEntry) []scatterEntry {</span>
-<span id="L136"><span class="lineNum">     136</span> <span class="tlaGNC">           1 :         entries := make([]scatterEntry, 0, len(rows))</span></span>
+<span id="L135"><span class="lineNum">     135</span>              : func groundCoverEntries(rows []rawschema.GroundCoverEntry) []scatterEntry[rawschema.DecorId] {</span>
+<span id="L136"><span class="lineNum">     136</span> <span class="tlaGNC">           1 :         entries := make([]scatterEntry[rawschema.DecorId], 0, len(rows))</span></span>
 <span id="L137"><span class="lineNum">     137</span> <span class="tlaGNC">           1 :         for _, r := range rows {</span></span>
-<span id="L138"><span class="lineNum">     138</span> <span class="tlaGNC">           1 :                 entries = append(entries, scatterEntry{Ref: r.Ref, Weight: int(r.Weight)})</span></span>
+<span id="L138"><span class="lineNum">     138</span> <span class="tlaGNC">           1 :                 entries = append(entries, scatterEntry[rawschema.DecorId]{Ref: r.Ref, Weight: int(r.Weight)})</span></span>
 <span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           1 :         return entries</span></span>
 <span id="L141"><span class="lineNum">     141</span>              : }</span>
@@ -219,7 +219,7 @@
 <span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">           1 :                 if zone == nil || r.builds(l) {</span></span>
 <span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           1 :                         return scatterCatalog{}, false, nil</span></span>
 <span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L160"><span class="lineNum">     160</span> <span class="tlaUNC">           0 :                 cat, err := scatterCatalogFrom(raws, outdoorZone(*zone))</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaUNC">           0 :                 cat, err := scatterCatalogFrom(raws, *zone)</span></span>
 <span id="L161"><span class="lineNum">     161</span> <span class="tlaUNC">           0 :                 return cat, err == nil, err</span></span>
 <span id="L162"><span class="lineNum">     162</span>              :         default:</span>
 <span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">           1 :                 return scatterCatalog{}, false, nil</span></span>
@@ -292,19 +292,19 @@
 <span id="L230"><span class="lineNum">     230</span> <span class="tlaGNC">           1 :                         if !sc.accept(rel) {</span></span>
 <span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">           1 :                                 continue</span></span>
 <span id="L232"><span class="lineNum">     232</span>              :                         }</span>
-<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">           1 :                         var name string</span></span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">           1 :                         var id rawschema.DecorId</span></span>
 <span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">           1 :                         switch {</span></span>
 <span id="L235"><span class="lineNum">     235</span>              :                         case placesGrass(grassSeed, sc.cat.GrassDensity, abs):</span>
-<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">           1 :                                 name = pickScatterEntry(sc.cat.Grass, true, random.Mix2D(grassSeed^scatterVariantChannel, abs.X, abs.Y)).Ref</span></span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">           1 :                                 id = pickScatterEntry(sc.cat.Grass, true, random.Mix2D(grassSeed^scatterVariantChannel, abs.X, abs.Y)).Ref</span></span>
 <span id="L237"><span class="lineNum">     237</span>              :                         case random.HashRoll(random.Mix2D(grassSeed^scatterSoilChannel, abs.X, abs.Y)).Float64() &lt; sc.cat.SoilDensity:</span>
-<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           1 :                                 name = pickScatterEntry(sc.cat.Soil, true, random.Mix2D(grassSeed^scatterSoilChannel^scatterVariantChannel, abs.X, abs.Y)).Ref</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           1 :                                 id = pickScatterEntry(sc.cat.Soil, true, random.Mix2D(grassSeed^scatterSoilChannel^scatterVariantChannel, abs.X, abs.Y)).Ref</span></span>
 <span id="L239"><span class="lineNum">     239</span>              :                         default:</span>
 <span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">           1 :                                 continue</span></span>
 <span id="L241"><span class="lineNum">     241</span>              :                         }</span>
 <span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">           1 :                         bl := sc.bandLocal(rel)</span></span>
-<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">           1 :                         decor, err := lifecycle.SpawnDecor(sc.world, name, bl.X, bl.Y)</span></span>
+<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">           1 :                         decor, err := lifecycle.SpawnDecor(sc.world, id, bl.X, bl.Y)</span></span>
 <span id="L244"><span class="lineNum">     244</span> <span class="tlaGNC">           1 :                         if err != nil {</span></span>
-<span id="L245"><span class="lineNum">     245</span> <span class="tlaUNC">           0 :                                 return fmt.Errorf(&quot;failed to place ground cover (%s): %w&quot;, name, err)</span></span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaUNC">           0 :                                 return fmt.Errorf(&quot;failed to place ground cover (%s): %w&quot;, id, err)</span></span>
 <span id="L246"><span class="lineNum">     246</span> <span class="tlaUNC">           0 :                         }</span></span>
 <span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">           1 :                         sc.g.tiles.addProp(decor, bl)</span></span>
 <span id="L248"><span class="lineNum">     248</span> <span class="tlaGNC">           1 :                         sc.occupied[gc.GridElement{Coord: bl}] = true</span></span>
@@ -343,7 +343,7 @@
 <span id="L281"><span class="lineNum">     281</span>              : // placeScatterEntry は anchor へ prop を1個置き、Satellites を anchor 相対へ順に置く。anchor が</span>
 <span id="L282"><span class="lineNum">     282</span>              : // 先に占有されていれば丸ごと諦める。衛星は土系の地面かつ非占有のタイルにだけ置き、収まらない衛星は</span>
 <span id="L283"><span class="lineNum">     283</span>              : // 落とす。anchor だけ置いて衛星を諦める「尽きたら諦める」方針にする。</span>
-<span id="L284"><span class="lineNum">     284</span>              : func placeScatterEntry(world w.World, ix *tileIndex, earth earthTiles, occupied map[gc.GridElement]bool, entry scatterEntry, origin plane.Coord[consts.Tile]) error {</span>
+<span id="L284"><span class="lineNum">     284</span>              : func placeScatterEntry(world w.World, ix *tileIndex, earth earthTiles, occupied map[gc.GridElement]bool, entry scatterEntry[rawschema.PropId], origin plane.Coord[consts.Tile]) error {</span>
 <span id="L285"><span class="lineNum">     285</span>              :         // scatterTiles は選定時点の occupied で候補を絞るが、その後この関数が衛星を置いて occupied を更新する。</span>
 <span id="L286"><span class="lineNum">     286</span>              :         // 同じ scatterTiles が返した後続の anchor が、先の entry の衛星に占有されうるので入口で再確認する。</span>
 <span id="L287"><span class="lineNum">     287</span> <span class="tlaGNC">           1 :         if occupied[gc.GridElement{Coord: origin}] {</span></span>
@@ -361,9 +361,9 @@
 <span id="L299"><span class="lineNum">     299</span> <span class="tlaGNC">           1 :                 if occupied[key] || !earth.at(world, ix.get(), pos) {</span></span>
 <span id="L300"><span class="lineNum">     300</span> <span class="tlaGNC">           1 :                         continue</span></span>
 <span id="L301"><span class="lineNum">     301</span>              :                 }</span>
-<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 :                 satellite, err := lifecycle.SpawnProp(world, s.name, pos.X, pos.Y)</span></span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 :                 satellite, err := lifecycle.SpawnProp(world, s.id, pos.X, pos.Y)</span></span>
 <span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
-<span id="L304"><span class="lineNum">     304</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;failed to place scatter satellite (%s): %w&quot;, s.name, err)</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;failed to place scatter satellite (%s): %w&quot;, s.id, err)</span></span>
 <span id="L305"><span class="lineNum">     305</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :                 ix.addProp(satellite, pos)</span></span>
 <span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 :                 occupied[key] = true</span></span>
@@ -373,15 +373,15 @@
 <span id="L311"><span class="lineNum">     311</span>              : </span>
 <span id="L312"><span class="lineNum">     312</span>              : // pickScatterEntry は重み付きで散布物を1つ選ぶ。bigAllowed が偽なら Big の大物を候補から外し、</span>
 <span id="L313"><span class="lineNum">     313</span>              : // 実効的に大物を1位相かつ経路外へ寄せる。候補が無ければゼロ値を返す。</span>
-<span id="L314"><span class="lineNum">     314</span>              : func pickScatterEntry(entries []scatterEntry, bigAllowed bool, h uint64) scatterEntry {</span>
-<span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">           1 :         i, ok := random.Pick(random.HashRoll(h), entries, func(e scatterEntry) float64 {</span></span>
+<span id="L314"><span class="lineNum">     314</span>              : func pickScatterEntry[K ~string](entries []scatterEntry[K], bigAllowed bool, h uint64) scatterEntry[K] {</span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">           1 :         i, ok := random.Pick(random.HashRoll(h), entries, func(e scatterEntry[K]) float64 {</span></span>
 <span id="L316"><span class="lineNum">     316</span> <span class="tlaGNC">           1 :                 if e.Big &amp;&amp; !bigAllowed {</span></span>
 <span id="L317"><span class="lineNum">     317</span> <span class="tlaGNC">           1 :                         return 0</span></span>
 <span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L319"><span class="lineNum">     319</span> <span class="tlaGNC">           1 :                 return float64(e.Weight)</span></span>
 <span id="L320"><span class="lineNum">     320</span>              :         })</span>
 <span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
-<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 :                 return scatterEntry{}</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 :                 return scatterEntry[K]{}</span></span>
 <span id="L323"><span class="lineNum">     323</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L324"><span class="lineNum">     324</span> <span class="tlaGNC">           1 :         return entries[i]</span></span>
 <span id="L325"><span class="lineNum">     325</span>              : }</span>
@@ -389,19 +389,19 @@
 <span id="L327"><span class="lineNum">     327</span>              : // scatterZoneAt は荒れ地のチャンク c に撒く散布の行を返す。森のチャンクはリージョンの森の散布を引く。ほかは道沿いか奥地かを</span>
 <span id="L328"><span class="lineNum">     328</span>              : // outdoorZoneAt で決め、チャンクの行が属するリージョンの散布の行を引く。リージョンの表が無い raws では、道沿いと奥地の名前の行を引く。</span>
 <span id="L329"><span class="lineNum">     329</span>              : // 区域は北の端の行でリージョンを決めるので、境目をまたぐ区域の南の部分の周りでは、区域の顔ぶれと散布のリージョンがずれる</span>
-<span id="L330"><span class="lineNum">     330</span>              : func scatterZoneAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) outdoorZone {</span>
+<span id="L330"><span class="lineNum">     330</span>              : func scatterZoneAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk) rawschema.ScatterZoneId {</span>
 <span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">           1 :         t, reg := terrainAt(raws, runSeed, c, cols, spawnRow)</span></span>
 <span id="L332"><span class="lineNum">     332</span> <span class="tlaGNC">           1 :         if t == terrainForest {</span></span>
-<span id="L333"><span class="lineNum">     333</span> <span class="tlaGNC">           1 :                 return outdoorZone(reg.Forest.Scatter)</span></span>
+<span id="L333"><span class="lineNum">     333</span> <span class="tlaGNC">           1 :                 return reg.Forest.Scatter</span></span>
 <span id="L334"><span class="lineNum">     334</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L335"><span class="lineNum">     335</span> <span class="tlaGNC">           1 :         zone := outdoorZoneAt(raws, runSeed, c, cols, spawnRow)</span></span>
 <span id="L336"><span class="lineNum">     336</span> <span class="tlaGNC">           1 :         if reg == nil {</span></span>
-<span id="L337"><span class="lineNum">     337</span> <span class="tlaUNC">           0 :                 return zone</span></span>
+<span id="L337"><span class="lineNum">     337</span> <span class="tlaUNC">           0 :                 return rawschema.ScatterZoneId(zone)</span></span>
 <span id="L338"><span class="lineNum">     338</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">           1 :         if zone == zoneRoadside {</span></span>
-<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">           1 :                 return outdoorZone(reg.Roadside)</span></span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">           1 :                 return reg.Roadside</span></span>
 <span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">           1 :         return outdoorZone(reg.Wild)</span></span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">           1 :         return reg.Wild</span></span>
 <span id="L343"><span class="lineNum">     343</span>              : }</span>
 <span id="L344"><span class="lineNum">     344</span>              : </span>
 <span id="L345"><span class="lineNum">     345</span>              : // outdoorZoneAt は wasteland チャンクのゾーンを返す。道・集落・区域の近傍を道沿いにし、それ以外を奥地にする。</span>
@@ -478,37 +478,38 @@
 <span id="L416"><span class="lineNum">     416</span> <span class="tlaGNC">           1 : }</span></span>
 <span id="L417"><span class="lineNum">     417</span>              : </span>
 <span id="L418"><span class="lineNum">     418</span>              : // tileIDAt は帯ローカル座標 pos のタイル id を返す。タイルが無ければ空文字。</span>
-<span id="L419"><span class="lineNum">     419</span>              : func tileIDAt(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile]) string {</span>
+<span id="L419"><span class="lineNum">     419</span>              : func tileIDAt(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile]) rawschema.TileId {</span>
 <span id="L420"><span class="lineNum">     420</span> <span class="tlaGNC">           1 :         e, ok := tiles[gc.GridElement{Coord: pos}]</span></span>
-<span id="L421"><span class="lineNum">     421</span> <span class="tlaGNC">           1 :         if !ok || !world.ECS.Alive(e) || !world.Components.RawID.Has(e) {</span></span>
+<span id="L421"><span class="lineNum">     421</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
 <span id="L422"><span class="lineNum">     422</span> <span class="tlaUNC">           0 :                 return &quot;&quot;</span></span>
 <span id="L423"><span class="lineNum">     423</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L424"><span class="lineNum">     424</span> <span class="tlaGNC">           1 :         return world.Components.RawID.Get(e).ID</span></span>
-<span id="L425"><span class="lineNum">     425</span>              : }</span>
-<span id="L426"><span class="lineNum">     426</span>              : </span>
-<span id="L427"><span class="lineNum">     427</span>              : // chebToHSeg は点 p から水平線分、y=segY で x が [x0, x1]、までのチェビシェフ距離を返す。</span>
-<span id="L428"><span class="lineNum">     428</span>              : func chebToHSeg(p plane.Coord[consts.Tile], segY, x0, x1 consts.Tile) consts.Tile {</span>
-<span id="L429"><span class="lineNum">     429</span> <span class="tlaGNC">           1 :         lo, hi := min(x0, x1), max(x0, x1)</span></span>
-<span id="L430"><span class="lineNum">     430</span> <span class="tlaGNC">           1 :         var dx consts.Tile</span></span>
-<span id="L431"><span class="lineNum">     431</span> <span class="tlaGNC">           1 :         if p.X &lt; lo {</span></span>
-<span id="L432"><span class="lineNum">     432</span> <span class="tlaGNC">           1 :                 dx = lo - p.X</span></span>
-<span id="L433"><span class="lineNum">     433</span> <span class="tlaGNC">           2 :         } else if p.X &gt; hi {</span></span>
-<span id="L434"><span class="lineNum">     434</span> <span class="tlaGNC">           1 :                 dx = p.X - hi</span></span>
-<span id="L435"><span class="lineNum">     435</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L436"><span class="lineNum">     436</span> <span class="tlaGNC">           1 :         return max(dx, plane.Abs(p.Y-segY))</span></span>
-<span id="L437"><span class="lineNum">     437</span>              : }</span>
-<span id="L438"><span class="lineNum">     438</span>              : </span>
-<span id="L439"><span class="lineNum">     439</span>              : // chebToVSeg は点 p から垂直線分、x=segX で y が [y0, y1]、までのチェビシェフ距離を返す。</span>
-<span id="L440"><span class="lineNum">     440</span>              : func chebToVSeg(p plane.Coord[consts.Tile], segX, y0, y1 consts.Tile) consts.Tile {</span>
-<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">           1 :         lo, hi := min(y0, y1), max(y0, y1)</span></span>
-<span id="L442"><span class="lineNum">     442</span> <span class="tlaGNC">           1 :         var dy consts.Tile</span></span>
-<span id="L443"><span class="lineNum">     443</span> <span class="tlaGNC">           1 :         if p.Y &lt; lo {</span></span>
-<span id="L444"><span class="lineNum">     444</span> <span class="tlaGNC">           1 :                 dy = lo - p.Y</span></span>
-<span id="L445"><span class="lineNum">     445</span> <span class="tlaGNC">           2 :         } else if p.Y &gt; hi {</span></span>
-<span id="L446"><span class="lineNum">     446</span> <span class="tlaGNC">           1 :                 dy = p.Y - hi</span></span>
-<span id="L447"><span class="lineNum">     447</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L448"><span class="lineNum">     448</span> <span class="tlaGNC">           1 :         return max(dy, plane.Abs(p.X-segX))</span></span>
-<span id="L449"><span class="lineNum">     449</span>              : }</span>
+<span id="L424"><span class="lineNum">     424</span> <span class="tlaGNC">           1 :         id, _ := query.TileIDOf(world, e)</span></span>
+<span id="L425"><span class="lineNum">     425</span> <span class="tlaGNC">           1 :         return id</span></span>
+<span id="L426"><span class="lineNum">     426</span>              : }</span>
+<span id="L427"><span class="lineNum">     427</span>              : </span>
+<span id="L428"><span class="lineNum">     428</span>              : // chebToHSeg は点 p から水平線分、y=segY で x が [x0, x1]、までのチェビシェフ距離を返す。</span>
+<span id="L429"><span class="lineNum">     429</span>              : func chebToHSeg(p plane.Coord[consts.Tile], segY, x0, x1 consts.Tile) consts.Tile {</span>
+<span id="L430"><span class="lineNum">     430</span> <span class="tlaGNC">           1 :         lo, hi := min(x0, x1), max(x0, x1)</span></span>
+<span id="L431"><span class="lineNum">     431</span> <span class="tlaGNC">           1 :         var dx consts.Tile</span></span>
+<span id="L432"><span class="lineNum">     432</span> <span class="tlaGNC">           1 :         if p.X &lt; lo {</span></span>
+<span id="L433"><span class="lineNum">     433</span> <span class="tlaGNC">           1 :                 dx = lo - p.X</span></span>
+<span id="L434"><span class="lineNum">     434</span> <span class="tlaGNC">           2 :         } else if p.X &gt; hi {</span></span>
+<span id="L435"><span class="lineNum">     435</span> <span class="tlaGNC">           1 :                 dx = p.X - hi</span></span>
+<span id="L436"><span class="lineNum">     436</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L437"><span class="lineNum">     437</span> <span class="tlaGNC">           1 :         return max(dx, plane.Abs(p.Y-segY))</span></span>
+<span id="L438"><span class="lineNum">     438</span>              : }</span>
+<span id="L439"><span class="lineNum">     439</span>              : </span>
+<span id="L440"><span class="lineNum">     440</span>              : // chebToVSeg は点 p から垂直線分、x=segX で y が [y0, y1]、までのチェビシェフ距離を返す。</span>
+<span id="L441"><span class="lineNum">     441</span>              : func chebToVSeg(p plane.Coord[consts.Tile], segX, y0, y1 consts.Tile) consts.Tile {</span>
+<span id="L442"><span class="lineNum">     442</span> <span class="tlaGNC">           1 :         lo, hi := min(y0, y1), max(y0, y1)</span></span>
+<span id="L443"><span class="lineNum">     443</span> <span class="tlaGNC">           1 :         var dy consts.Tile</span></span>
+<span id="L444"><span class="lineNum">     444</span> <span class="tlaGNC">           1 :         if p.Y &lt; lo {</span></span>
+<span id="L445"><span class="lineNum">     445</span> <span class="tlaGNC">           1 :                 dy = lo - p.Y</span></span>
+<span id="L446"><span class="lineNum">     446</span> <span class="tlaGNC">           2 :         } else if p.Y &gt; hi {</span></span>
+<span id="L447"><span class="lineNum">     447</span> <span class="tlaGNC">           1 :                 dy = p.Y - hi</span></span>
+<span id="L448"><span class="lineNum">     448</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L449"><span class="lineNum">     449</span> <span class="tlaGNC">           1 :         return max(dy, plane.Abs(p.X-segX))</span></span>
+<span id="L450"><span class="lineNum">     450</span>              : }</span>
         </pre>
               </td>
             </tr>

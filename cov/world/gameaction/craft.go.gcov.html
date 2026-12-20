@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -84,8 +84,8 @@
 <span id="L22"><span class="lineNum">      22</span>              : )</span>
 <span id="L23"><span class="lineNum">      23</span>              : </span>
 <span id="L24"><span class="lineNum">      24</span>              : // Craft は actor がアイテムをクラフトする。材料は actor のバックパックから引き、出来た物も actor のバックパックに作る</span>
-<span id="L25"><span class="lineNum">      25</span>              : func Craft(world w.World, actor ecs.Entity, name string) (ecs.Entity, error) {</span>
-<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         canCraft, err := CanCraft(world, actor, name, query.ToolGradesInReach(world, actor))</span></span>
+<span id="L25"><span class="lineNum">      25</span>              : func Craft(world w.World, actor ecs.Entity, id rawschema.ItemId) (ecs.Entity, error) {</span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         canCraft, err := CanCraft(world, actor, id, query.ToolGradesInReach(world, actor))</span></span>
 <span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :                 return gc.InvalidEntity, err</span></span>
 <span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         }</span></span>
@@ -97,11 +97,11 @@
 <span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 : </span></span>
 <span id="L36"><span class="lineNum">      36</span>              :         // 完成品を生成する前に素材を消費する。生成が先だと、CraftCost が100%を超えて消費が</span>
 <span id="L37"><span class="lineNum">      37</span>              :         // 失敗したとき完成品だけが手元に残る。CanCraft と同じ実消費量を先に引くことで整合させる</span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         if err := consumeMaterials(world, actor, name, craftCostPct); err != nil {</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         if err := consumeMaterials(world, actor, id, craftCostPct); err != nil {</span></span>
 <span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :                 return gc.InvalidEntity, fmt.Errorf(&quot;failed to consume materials: %w&quot;, err)</span></span>
 <span id="L40"><span class="lineNum">      40</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L41"><span class="lineNum">      41</span>              : </span>
-<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         resultEntity, err := lifecycle.SpawnItemInBackpack(world, name, 1, actor)</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         resultEntity, err := lifecycle.SpawnItemInBackpack(world, id, 1, actor)</span></span>
 <span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L44"><span class="lineNum">      44</span> <span class="tlaUNC">           0 :                 return gc.InvalidEntity, fmt.Errorf(&quot;failed to generate item: %w&quot;, err)</span></span>
 <span id="L45"><span class="lineNum">      45</span> <span class="tlaUNC">           0 :         }</span></span>
@@ -113,10 +113,10 @@
 <span id="L51"><span class="lineNum">      51</span>              : // CanCraft は actor の所持数と実消費量を比べ、grades の道具の段がレシピの要る道具を満たすかを判定する。</span>
 <span id="L52"><span class="lineNum">      52</span>              : // 実消費量は CraftCost 倍率込みで、consumeMaterials と同じ式にして判定と消費のズレをなくす。</span>
 <span id="L53"><span class="lineNum">      53</span>              : // grades はレシピによらないので、呼び出し側が ToolGradesInReach で1回だけ集めて渡す</span>
-<span id="L54"><span class="lineNum">      54</span>              : func CanCraft(world w.World, actor ecs.Entity, name string, grades map[rawschema.ToolCategoryId]int) (bool, error) {</span>
-<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :         recipe, ok := recipeOf(world, name)</span></span>
+<span id="L54"><span class="lineNum">      54</span>              : func CanCraft(world w.World, actor ecs.Entity, id rawschema.ItemId, grades map[rawschema.ToolCategoryId]int) (bool, error) {</span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :         recipe, ok := recipeOf(world, id)</span></span>
 <span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
-<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :                 return false, fmt.Errorf(&quot;%w: %s&quot;, errRecipeNotFound, name)</span></span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :                 return false, fmt.Errorf(&quot;%w: %s&quot;, errRecipeNotFound, id)</span></span>
 <span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L59"><span class="lineNum">      59</span>              : </span>
 <span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 :         craftCostPct, _ := craftMods(world, actor)</span></span>
@@ -152,7 +152,7 @@
 <span id="L90"><span class="lineNum">      90</span>              : </span>
 <span id="L91"><span class="lineNum">      91</span>              : // consumeMaterials は actor のバックパックからクラフトに必要な素材を消費する。</span>
 <span id="L92"><span class="lineNum">      92</span>              : // craftCostPctは素材消費量の倍率%で、100が基準。低いほど素材が節約できる。</span>
-<span id="L93"><span class="lineNum">      93</span>              : func consumeMaterials(world w.World, actor ecs.Entity, goal string, craftCostPct consts.Percent) error {</span>
+<span id="L93"><span class="lineNum">      93</span>              : func consumeMaterials(world w.World, actor ecs.Entity, goal rawschema.ItemId, craftCostPct consts.Percent) error {</span>
 <span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">           1 :         recipe, ok := recipeOf(world, goal)</span></span>
 <span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
 <span id="L96"><span class="lineNum">      96</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;%w: %s&quot;, errRecipeNotFound, goal)</span></span>
@@ -166,9 +166,9 @@
 <span id="L104"><span class="lineNum">     104</span> <span class="tlaGNC">           1 :         return nil</span></span>
 <span id="L105"><span class="lineNum">     105</span>              : }</span>
 <span id="L106"><span class="lineNum">     106</span>              : </span>
-<span id="L107"><span class="lineNum">     107</span>              : // recipeOf は name のレシピを返す。レシピが無ければ ok は偽</span>
-<span id="L108"><span class="lineNum">     108</span>              : func recipeOf(world w.World, name string) (*gc.Recipe, bool) {</span>
-<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">           1 :         spec, err := raw.NewRecipeSpec(world.Resources.RawMaster, name)</span></span>
+<span id="L107"><span class="lineNum">     107</span>              : // recipeOf は id のレシピを返す。レシピが無ければ ok は偽</span>
+<span id="L108"><span class="lineNum">     108</span>              : func recipeOf(world w.World, id rawschema.ItemId) (*gc.Recipe, bool) {</span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">           1 :         spec, err := raw.NewRecipeSpec(world.Resources.RawMaster, id)</span></span>
 <span id="L110"><span class="lineNum">     110</span> <span class="tlaGNC">           1 :         if err != nil || spec.Recipe == nil {</span></span>
 <span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 :                 return nil, false</span></span>
 <span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">           1 :         }</span></span>

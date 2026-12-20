@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -183,14 +183,14 @@
 <span id="L121"><span class="lineNum">     121</span>              : func validateCubes(raws rawschema.Raws) error {</span>
 <span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           1 :         for _, c := range PtrSlice(raws.Cubes) {</span></span>
 <span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">           1 :                 parts := []struct {</span></span>
-<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :                         id string</span></span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :                         id rawschema.ItemId</span></span>
 <span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           1 :                         ok func(*rawschema.Deployable) bool</span></span>
 <span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">           1 :                 }{</span></span>
 <span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">           2 :                         {c.Controls, func(d *rawschema.Deployable) bool { return d.CubeControls != nil }},</span></span>
 <span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">           1 :                         {c.Frame, func(d *rawschema.Deployable) bool { return d.Frame != nil }},</span></span>
 <span id="L129"><span class="lineNum">     129</span>              :                 }</span>
 <span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">           1 :                 for _, p := range parts {</span></span>
-<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           2 :                         item, ok := FindByKey(raws.Items, func(i rawschema.Item) string { return i.Id }, p.id)</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           2 :                         item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, p.id)</span></span>
 <span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">           1 :                         if !ok {</span></span>
 <span id="L133"><span class="lineNum">     133</span> <span class="tlaUNC">           0 :                                 return fmt.Errorf(&quot;cube %q: %w&quot;, c.Id, NewKeyNotFoundError(p.id, &quot;Items&quot;))</span></span>
 <span id="L134"><span class="lineNum">     134</span> <span class="tlaUNC">           0 :                         }</span></span>
@@ -199,7 +199,7 @@
 <span id="L137"><span class="lineNum">     137</span> <span class="tlaGNC">           1 :                         }</span></span>
 <span id="L138"><span class="lineNum">     138</span>              :                 }</span>
 <span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">           1 :                 for _, f := range c.StartingFacilities {</span></span>
-<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           2 :                         item, ok := FindByKey(raws.Items, func(i rawschema.Item) string { return i.Id }, f.Id)</span></span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           2 :                         item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, f.Id)</span></span>
 <span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :                         if !ok {</span></span>
 <span id="L142"><span class="lineNum">     142</span> <span class="tlaUNC">           0 :                                 return fmt.Errorf(&quot;cube %q starting facility: %w&quot;, c.Id, NewKeyNotFoundError(f.Id, &quot;Items&quot;))</span></span>
 <span id="L143"><span class="lineNum">     143</span> <span class="tlaUNC">           0 :                         }</span></span>
@@ -427,8 +427,8 @@
 <span id="L365"><span class="lineNum">     365</span> <span class="tlaGNC">           1 :                 return nil</span></span>
 <span id="L366"><span class="lineNum">     366</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L367"><span class="lineNum">     367</span>              : </span>
-<span id="L368"><span class="lineNum">     368</span> <span class="tlaGNC">           1 :         ids := make(map[string]struct{}, len(glyphs))</span></span>
-<span id="L369"><span class="lineNum">     369</span> <span class="tlaGNC">           1 :         seen := make(map[string]string, len(glyphs))</span></span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaGNC">           1 :         ids := make(map[rawschema.MapGlyphId]struct{}, len(glyphs))</span></span>
+<span id="L369"><span class="lineNum">     369</span> <span class="tlaGNC">           1 :         seen := make(map[string]rawschema.MapGlyphId, len(glyphs))</span></span>
 <span id="L370"><span class="lineNum">     370</span> <span class="tlaGNC">           1 :         for _, g := range glyphs {</span></span>
 <span id="L371"><span class="lineNum">     371</span> <span class="tlaGNC">           1 :                 if utf8.RuneCountInString(g.Glyph) != 1 {</span></span>
 <span id="L372"><span class="lineNum">     372</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;map glyph %q has glyph %q: %w&quot;, g.Id, g.Glyph, errMapGlyphNotSingleRune)</span></span>
@@ -444,12 +444,12 @@
 <span id="L382"><span class="lineNum">     382</span> <span class="tlaGNC">           1 :                 kind string</span></span>
 <span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">           1 :                 ids  []string</span></span>
 <span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">           1 :         }{</span></span>
-<span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">           2 :                 {&quot;facility&quot;, rowIDs(PtrSlice(raws.Facilities), func(f rawschema.Facility) string { return f.Id })},</span></span>
-<span id="L386"><span class="lineNum">     386</span> <span class="tlaGNC">           1 :                 {&quot;settlement&quot;, rowIDs(PtrSlice(raws.Settlements), func(s rawschema.Settlement) string { return s.Id })},</span></span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">           2 :                 {&quot;facility&quot;, rowIDs(PtrSlice(raws.Facilities), func(f rawschema.Facility) rawschema.FacilityId { return f.Id })},</span></span>
+<span id="L386"><span class="lineNum">     386</span> <span class="tlaGNC">           1 :                 {&quot;settlement&quot;, rowIDs(PtrSlice(raws.Settlements), func(s rawschema.Settlement) rawschema.SettlementId { return s.Id })},</span></span>
 <span id="L387"><span class="lineNum">     387</span>              :         }</span>
 <span id="L388"><span class="lineNum">     388</span> <span class="tlaGNC">           1 :         for _, o := range owners {</span></span>
 <span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">           1 :                 for _, id := range o.ids {</span></span>
-<span id="L390"><span class="lineNum">     390</span> <span class="tlaGNC">           1 :                         if _, ok := ids[id]; !ok {</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaGNC">           1 :                         if _, ok := ids[rawschema.MapGlyphId(id)]; !ok {</span></span>
 <span id="L391"><span class="lineNum">     391</span> <span class="tlaGNC">           1 :                                 return fmt.Errorf(&quot;%s %q: %w&quot;, o.kind, id, errMapGlyphMissing)</span></span>
 <span id="L392"><span class="lineNum">     392</span> <span class="tlaGNC">           1 :                         }</span></span>
 <span id="L393"><span class="lineNum">     393</span>              :                 }</span>
@@ -460,7 +460,7 @@
 <span id="L398"><span class="lineNum">     398</span>              : // validateConditions は部位の行が Go の部位にあり、不調の部位が全身を含まず、怪我の抽選の対象が空にならないことを検証する</span>
 <span id="L399"><span class="lineNum">     399</span>              : func validateConditions(raws rawschema.Raws) error {</span>
 <span id="L400"><span class="lineNum">     400</span> <span class="tlaGNC">           1 :         bodyParts := PtrSlice(raws.BodyParts)</span></span>
-<span id="L401"><span class="lineNum">     401</span> <span class="tlaGNC">           1 :         hitWeights := make(map[string]float64, len(bodyParts))</span></span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaGNC">           1 :         hitWeights := make(map[rawschema.BodyPartId]float64, len(bodyParts))</span></span>
 <span id="L402"><span class="lineNum">     402</span> <span class="tlaGNC">           1 :         for _, b := range bodyParts {</span></span>
 <span id="L403"><span class="lineNum">     403</span> <span class="tlaGNC">           1 :                 if _, ok := gc.BodyPartByID(b.Id); !ok {</span></span>
 <span id="L404"><span class="lineNum">     404</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;body part %q: %w&quot;, b.Id, errBodyPartUnknown)</span></span>
@@ -487,7 +487,7 @@
 <span id="L425"><span class="lineNum">     425</span>              : </span>
 <span id="L426"><span class="lineNum">     426</span>              : // validateConditionParts は不調の起こりうる部位が全身を含まず、命中の重みが正の部位を1つ以上持つことを検証する。</span>
 <span id="L427"><span class="lineNum">     427</span>              : // parts を省いた不調は全身性なので検証しない</span>
-<span id="L428"><span class="lineNum">     428</span>              : func validateConditionParts(c *rawschema.Condition, hitWeights map[string]float64) error {</span>
+<span id="L428"><span class="lineNum">     428</span>              : func validateConditionParts(c *rawschema.Condition, hitWeights map[rawschema.BodyPartId]float64) error {</span>
 <span id="L429"><span class="lineNum">     429</span> <span class="tlaGNC">           1 :         parts := PtrSlice(c.Parts)</span></span>
 <span id="L430"><span class="lineNum">     430</span> <span class="tlaGNC">           1 :         if len(parts) == 0 {</span></span>
 <span id="L431"><span class="lineNum">     431</span> <span class="tlaGNC">           1 :                 return nil</span></span>
@@ -520,7 +520,7 @@
 <span id="L458"><span class="lineNum">     458</span> <span class="tlaGNC">           1 :                 return errPlayerMemberDuplicate</span></span>
 <span id="L459"><span class="lineNum">     459</span>              :         }</span>
 <span id="L460"><span class="lineNum">     460</span>              : </span>
-<span id="L461"><span class="lineNum">     461</span> <span class="tlaGNC">           1 :         bodyPartIDs := make(map[string]struct{})</span></span>
+<span id="L461"><span class="lineNum">     461</span> <span class="tlaGNC">           1 :         bodyPartIDs := make(map[rawschema.BodyPartId]struct{})</span></span>
 <span id="L462"><span class="lineNum">     462</span> <span class="tlaGNC">           1 :         for _, b := range PtrSlice(raws.BodyParts) {</span></span>
 <span id="L463"><span class="lineNum">     463</span> <span class="tlaGNC">           1 :                 bodyPartIDs[b.Id] = struct{}{}</span></span>
 <span id="L464"><span class="lineNum">     464</span> <span class="tlaGNC">           1 :         }</span></span>
@@ -605,7 +605,7 @@
 <span id="L543"><span class="lineNum">     543</span>              : // validateGrounds は区分とダンジョンの下地が土の地面のタイルを指すことを検証する。</span>
 <span id="L544"><span class="lineNum">     544</span>              : // 道と散布は土の地面の上にしか置かないので、土でない下地では黙って何も置かれなくなる</span>
 <span id="L545"><span class="lineNum">     545</span>              : func validateGrounds(raws rawschema.Raws) error {</span>
-<span id="L546"><span class="lineNum">     546</span> <span class="tlaGNC">           1 :         earth := map[rawschema.EntityID]bool{}</span></span>
+<span id="L546"><span class="lineNum">     546</span> <span class="tlaGNC">           1 :         earth := map[rawschema.TileId]bool{}</span></span>
 <span id="L547"><span class="lineNum">     547</span> <span class="tlaGNC">           1 :         tiles := PtrSlice(raws.Tiles)</span></span>
 <span id="L548"><span class="lineNum">     548</span> <span class="tlaGNC">           1 :         for i := range tiles {</span></span>
 <span id="L549"><span class="lineNum">     549</span> <span class="tlaGNC">           1 :                 earth[tiles[i].Id] = tiles[i].Earth != nil &amp;&amp; *tiles[i].Earth</span></span>

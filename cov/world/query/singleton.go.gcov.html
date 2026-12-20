@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -275,7 +275,7 @@
 <span id="L213"><span class="lineNum">     213</span>              : }</span>
 <span id="L214"><span class="lineNum">     214</span>              : </span>
 <span id="L215"><span class="lineNum">     215</span>              : // CostliestPassageAt は c のマスで移動コストを持つ物のうち、一番コストの大きい物を返す。</span>
-<span id="L216"><span class="lineNum">     216</span>              : // 同じコストなら RawID の順で選び、引くたびに同じ物を返す。空間インデックスが無いか、移動コストの無いマスなら false を返す</span>
+<span id="L216"><span class="lineNum">     216</span>              : // 同じコストなら生まれた行の id の順で選び、引くたびに同じ物を返す。空間インデックスが無いか、移動コストの無いマスなら false を返す</span>
 <span id="L217"><span class="lineNum">     217</span>              : func CostliestPassageAt(world w.World, c plane.Coord[consts.Tile]) (ecs.Entity, bool) {</span>
 <span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 :         si := GetSpatialIndex(world)</span></span>
 <span id="L219"><span class="lineNum">     219</span> <span class="tlaUNC">           0 :         if si == nil {</span></span>
@@ -308,7 +308,7 @@
 <span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">           1 :                         continue</span></span>
 <span id="L247"><span class="lineNum">     247</span>              :                 }</span>
 <span id="L248"><span class="lineNum">     248</span> <span class="tlaGNC">           1 :                 most := world.Components.Passage.Get(cur).Cost</span></span>
-<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">           1 :                 if passage.Cost &gt; most || (passage.Cost == most &amp;&amp; GetEntityID(e, world) &lt; GetEntityID(cur, world)) {</span></span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">           1 :                 if passage.Cost &gt; most || (passage.Cost == most &amp;&amp; SourceIDOf(world, e) &lt; SourceIDOf(world, cur)) {</span></span>
 <span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">           1 :                         si.CostliestPassages[g] = e</span></span>
 <span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L252"><span class="lineNum">     252</span>              :         }</span>

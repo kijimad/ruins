@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -201,13 +201,13 @@
 <span id="L139"><span class="lineNum">     139</span>              : // NestMark は俯瞰図に出す巣の、スポナーのタイルと巣として建てた施設の id</span>
 <span id="L140"><span class="lineNum">     140</span>              : type NestMark struct {</span>
 <span id="L141"><span class="lineNum">     141</span>              :         Tile     plane.Coord[consts.Tile]</span>
-<span id="L142"><span class="lineNum">     142</span>              :         Facility string</span>
+<span id="L142"><span class="lineNum">     142</span>              :         Facility rawschema.FacilityId</span>
 <span id="L143"><span class="lineNum">     143</span>              : }</span>
 <span id="L144"><span class="lineNum">     144</span>              : </span>
 <span id="L145"><span class="lineNum">     145</span>              : // MarkNests はスポナーのあるチャンクを、巣として建てる施設の記号にして開放する。巣は帯ができた後に現れるので、位置から決める記号の格子には出ない</span>
 <span id="L146"><span class="lineNum">     146</span>              : func (v *MacroView) MarkNests(raws rawschema.Raws, northIndex consts.Chunk, chunkW, chunkH consts.Tile, area MacroRange, nests []NestMark) {</span>
 <span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">           1 :         for _, n := range nests {</span></span>
-<span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :                 g, ok := glyphByID(raws, n.Facility)</span></span>
+<span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :                 g, ok := glyphByID(raws, rawschema.MapGlyphId(n.Facility))</span></span>
 <span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 :                 if !ok {</span></span>
 <span id="L150"><span class="lineNum">     150</span> <span class="tlaUNC">           0 :                         continue</span></span>
 <span id="L151"><span class="lineNum">     151</span>              :                 }</span>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -113,7 +113,7 @@
 <span id="L51"><span class="lineNum">      51</span>              : // ProgressionCurve は 1..days 日目の静的下限と想定プレイヤーの戦闘リスクを並べて返す。難易度は日→危険度、プレイヤーは</span>
 <span id="L52"><span class="lineNum">      52</span>              : // attacksPerDay からその日の想定スキルで進む。d 日目の時点で d 日ぶん育った想定にする。下限と想定の帯で体験曲線を見る。</span>
 <span id="L53"><span class="lineNum">      53</span>              : // 乱数を使わない。</span>
-<span id="L54"><span class="lineNum">      54</span>              : func ProgressionCurve(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableName string, days, attacksPerDay int) ([]ProgressionDay, error) {</span>
+<span id="L54"><span class="lineNum">      54</span>              : func ProgressionCurve(master rawschema.Raws, player CombatantStats, playerWeapon WeaponStats, enemyTableID rawschema.EnemyTableId, days, attacksPerDay int) ([]ProgressionDay, error) {</span>
 <span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">           1 :         defs, err := raw.NewSkillDefs(master)</span></span>
 <span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
 <span id="L57"><span class="lineNum">      57</span> <span class="tlaUNC">           0 :                 return nil, err</span></span>
@@ -125,7 +125,7 @@
 <span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :                 mult := SkillDamagePercent(defs, level)</span></span>
 <span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :                 gearDef := ExpectedGearDefenseAtDay(int(day))</span></span>
 <span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :                 floorDeath, floorTurns, ok, err := PoolCombatRisk(master, player, playerWeapon, enemyTableName, danger, consts.PercentBase)</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :                 floorDeath, floorTurns, ok, err := PoolCombatRisk(master, player, playerWeapon, enemyTableID, danger, consts.PercentBase)</span></span>
 <span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
 <span id="L68"><span class="lineNum">      68</span> <span class="tlaUNC">           0 :                         return nil, err</span></span>
 <span id="L69"><span class="lineNum">      69</span> <span class="tlaUNC">           0 :                 }</span></span>
@@ -136,7 +136,7 @@
 <span id="L74"><span class="lineNum">      74</span>              :                 // 想定プレイヤーは基礎能力に装備防御を足す。防御が per-hit を緩和し、生存力の器になる。</span>
 <span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :                 expPlayer := player</span></span>
 <span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :                 expPlayer.Defense += gearDef</span></span>
-<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">           1 :                 expDeath, expTurns, _, err := PoolCombatRisk(master, expPlayer, playerWeapon, enemyTableName, danger, mult)</span></span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">           1 :                 expDeath, expTurns, _, err := PoolCombatRisk(master, expPlayer, playerWeapon, enemyTableID, danger, mult)</span></span>
 <span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
 <span id="L79"><span class="lineNum">      79</span> <span class="tlaUNC">           0 :                         return nil, err</span></span>
 <span id="L80"><span class="lineNum">      80</span> <span class="tlaUNC">           0 :                 }</span></span>

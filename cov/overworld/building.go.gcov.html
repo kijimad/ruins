@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -86,7 +86,7 @@
 <span id="L24"><span class="lineNum">      24</span>              : </span>
 <span id="L25"><span class="lineNum">      25</span>              : // buildingLot は区域の中の建物の区画。区域の中の座標 anchor から w×h チャンク広がり、施設を1つ建てる</span>
 <span id="L26"><span class="lineNum">      26</span>              : type buildingLot struct {</span>
-<span id="L27"><span class="lineNum">      27</span>              :         facility string</span>
+<span id="L27"><span class="lineNum">      27</span>              :         facility rawschema.FacilityId</span>
 <span id="L28"><span class="lineNum">      28</span>              :         anchor   plane.Coord[consts.Chunk]</span>
 <span id="L29"><span class="lineNum">      29</span>              :         w, h     consts.Chunk</span>
 <span id="L30"><span class="lineNum">      30</span>              :         interior rawschema.FacilityInterior</span>
@@ -103,7 +103,7 @@
 <span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         danger := query.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y))</span></span>
 <span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         // マクロ地図がチャンクごとに毎フレーム呼ぶので、施設の行は写さずに指す</span></span>
 <span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         rows := raw.PtrSlice(raws.Facilities)</span></span>
-<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         facilities := make(map[string]*rawschema.Facility, len(rows))</span></span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :         facilities := make(map[rawschema.FacilityId]*rawschema.Facility, len(rows))</span></span>
 <span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         for i := range rows {</span></span>
 <span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :                 facilities[rows[i].Id] = &amp;rows[i]</span></span>
 <span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         }</span></span>
@@ -392,7 +392,7 @@
 <span id="L330"><span class="lineNum">     330</span> <span class="tlaGNC">           1 :                         if court(x, y) &amp;&amp; streets.street != &quot;&quot; {</span></span>
 <span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">           1 :                                 t = streets.street</span></span>
 <span id="L332"><span class="lineNum">     332</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L333"><span class="lineNum">     333</span> <span class="tlaGNC">           1 :                         cells[y][x] = maptemplate.MapCell{Terrain: t}</span></span>
+<span id="L333"><span class="lineNum">     333</span> <span class="tlaGNC">           1 :                         cells[y][x] = maptemplate.MapCell{Terrain: string(t)}</span></span>
 <span id="L334"><span class="lineNum">     334</span>              :                 }</span>
 <span id="L335"><span class="lineNum">     335</span>              :         }</span>
 <span id="L336"><span class="lineNum">     336</span> <span class="tlaGNC">           1 :         for y, row := range room {</span></span>

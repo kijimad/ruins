@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -80,7 +80,7 @@
 <span id="L18"><span class="lineNum">      18</span>              : </span>
 <span id="L19"><span class="lineNum">      19</span>              : // landmarkKindAt は当選チャンクに置くランドマークの施設の id を、行が属するリージョンの目印の重みで抽選する。</span>
 <span id="L20"><span class="lineNum">      20</span>              : // 行が属するリージョンが無ければ ok=false。リージョンの表が無い raws では目印を置かない</span>
-<span id="L21"><span class="lineNum">      21</span>              : func landmarkKindAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], spawnRow consts.Chunk) (string, bool) {</span>
+<span id="L21"><span class="lineNum">      21</span>              : func landmarkKindAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], spawnRow consts.Chunk) (rawschema.FacilityId, bool) {</span>
 <span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         reg := query.RegionsOf(raws, runSeed).At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, c.Y)))</span></span>
 <span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :         if reg == nil {</span></span>
 <span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, false</span></span>

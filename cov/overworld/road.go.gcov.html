@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -85,12 +85,12 @@
 <span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :                 return err</span></span>
 <span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L25"><span class="lineNum">      25</span>              :         // 狭い道は、先に敷いた広い道の歩道と植え込みを置き換え、広い道の縁を抜けてつながる</span>
-<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         edges := map[string]bool{}</span></span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         edges := map[rawschema.TileId]bool{}</span></span>
 <span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :         for i := range classed {</span></span>
 <span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :                 if err := drawRoadSegments(world, g.tiles.get(), classed[i].segs, classed[i].spec, c, g, edges); err != nil {</span></span>
 <span id="L29"><span class="lineNum">      29</span> <span class="tlaUNC">           0 :                         return err</span></span>
 <span id="L30"><span class="lineNum">      30</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :                 for _, t := range []string{classed[i].spec.tiles.sidewalk, classed[i].spec.tiles.verge} {</span></span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :                 for _, t := range []rawschema.TileId{classed[i].spec.tiles.sidewalk, classed[i].spec.tiles.verge} {</span></span>
 <span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :                         if t != &quot;&quot; {</span></span>
 <span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :                                 edges[t] = true</span></span>
 <span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :                         }</span></span>
@@ -106,7 +106,7 @@
 <span id="L44"><span class="lineNum">      44</span>              : }</span>
 <span id="L45"><span class="lineNum">      45</span>              : </span>
 <span id="L46"><span class="lineNum">      46</span>              : // roadSpecOf は道の種類 id の描き方を raw の行から組む。行が無ければ ok=false</span>
-<span id="L47"><span class="lineNum">      47</span>              : func roadSpecOf(raws rawschema.Raws, id rawschema.EntityID) (roadSpec, bool) {</span>
+<span id="L47"><span class="lineNum">      47</span>              : func roadSpecOf(raws rawschema.Raws, id rawschema.RoadId) (roadSpec, bool) {</span>
 <span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         i, ok := roadIndex(raws, id)</span></span>
 <span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
 <span id="L50"><span class="lineNum">      50</span> <span class="tlaUNC">           0 :                 return roadSpec{}, false</span></span>
@@ -118,7 +118,7 @@
 <span id="L56"><span class="lineNum">      56</span>              : }</span>
 <span id="L57"><span class="lineNum">      57</span>              : </span>
 <span id="L58"><span class="lineNum">      58</span>              : // roadIndex は道の種類 id の行の添字を返す。行が無ければ ok=false</span>
-<span id="L59"><span class="lineNum">      59</span>              : func roadIndex(raws rawschema.Raws, id rawschema.EntityID) (int, bool) {</span>
+<span id="L59"><span class="lineNum">      59</span>              : func roadIndex(raws rawschema.Raws, id rawschema.RoadId) (int, bool) {</span>
 <span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">           1 :         if raws.Roads == nil {</span></span>
 <span id="L61"><span class="lineNum">      61</span> <span class="tlaUNC">           0 :                 return 0, false</span></span>
 <span id="L62"><span class="lineNum">      62</span> <span class="tlaUNC">           0 :         }</span></span>
@@ -129,7 +129,7 @@
 <span id="L67"><span class="lineNum">      67</span>              : // drawRoadSegments は道の辺 segs のうち、チャンク c に含まれるマスだけを描き方 spec で舗装する。既存タイルが土のマスだけを</span>
 <span id="L68"><span class="lineNum">      68</span>              : // 置き換える。幅は中心線に対し進行方向と垂直へ広げ、偶数なら中心からわずかに片側へ寄せる。</span>
 <span id="L69"><span class="lineNum">      69</span>              : // 歩道と中央線は区域の街路と同じく帯を横切る位置で塗り分け、辺の帯が重なる角は交差点として塗る</span>
-<span id="L70"><span class="lineNum">      70</span>              : func drawRoadSegments(world w.World, tiles map[gc.GridElement]ecs.Entity, segs []roadSeg, spec roadSpec, c plane.Coord[consts.Chunk], g chunkGeom, over map[string]bool) error {</span>
+<span id="L70"><span class="lineNum">      70</span>              : func drawRoadSegments(world w.World, tiles map[gc.GridElement]ecs.Entity, segs []roadSeg, spec roadSpec, c plane.Coord[consts.Chunk], g chunkGeom, over map[rawschema.TileId]bool) error {</span>
 <span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :         earth := earthTilesOf(world.Resources.RawMaster)</span></span>
 <span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :         loX, loY := c.X.Tiles(g.chunkW), c.Y.Tiles(g.chunkH)</span></span>
 <span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">           1 :         for p, cross := range roadCrossings(segs, spec.width) {</span></span>
@@ -201,7 +201,7 @@
 <span id="L139"><span class="lineNum">     139</span>              : </span>
 <span id="L140"><span class="lineNum">     140</span>              : // paveEarthTile は座標のタイルが土の地面か、置き換えてよいタイル over のときだけ道のタイル tile へ置き換える。</span>
 <span id="L141"><span class="lineNum">     141</span>              : // それ以外のタイルは他の地物の生成物なので触らない。</span>
-<span id="L142"><span class="lineNum">     142</span>              : func paveEarthTile(world w.World, tiles map[gc.GridElement]ecs.Entity, earth earthTiles, over map[string]bool, pos plane.Coord[consts.Tile], tile string) error {</span>
+<span id="L142"><span class="lineNum">     142</span>              : func paveEarthTile(world w.World, tiles map[gc.GridElement]ecs.Entity, earth earthTiles, over map[rawschema.TileId]bool, pos plane.Coord[consts.Tile], tile rawschema.TileId) error {</span>
 <span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">           1 :         if !earth.at(world, tiles, pos) &amp;&amp; !over[tileIDAt(world, tiles, pos)] {</span></span>
 <span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">           1 :                 return nil</span></span>
 <span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 :         }</span></span>

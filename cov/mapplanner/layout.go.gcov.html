@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -84,9 +84,9 @@
 <span id="L22"><span class="lineNum">      22</span>              : )</span>
 <span id="L23"><span class="lineNum">      23</span>              : </span>
 <span id="L24"><span class="lineNum">      24</span>              : // LayoutPlannerType は raw の間取りの行 id のプランナータイプを返す。行は計画を作るときに引く</span>
-<span id="L25"><span class="lineNum">      25</span>              : func LayoutPlannerType(id string) PlannerType {</span>
+<span id="L25"><span class="lineNum">      25</span>              : func LayoutPlannerType(id rawschema.LayoutId) PlannerType {</span>
 <span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">           1 :         return PlannerType{</span></span>
-<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :                 Name: id,</span></span>
+<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :                 Name: string(id),</span></span>
 <span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :                 PlannerFunc: func(raws rawschema.Raws, width, height consts.Tile, seed uint64) (*PlannerChain, error) {</span></span>
 <span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :                         return newLayoutChain(raws, id, width, height, seed)</span></span>
 <span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :                 },</span></span>
@@ -113,18 +113,18 @@
 <span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">           1 :         return out</span></span>
 <span id="L52"><span class="lineNum">      52</span>              : }</span>
 <span id="L53"><span class="lineNum">      53</span>              : </span>
-<span id="L54"><span class="lineNum">      54</span>              : // PlannerTypeByName は間取りの行 id のプランナータイプを返す。行が無ければ ok=false を返す</span>
-<span id="L55"><span class="lineNum">      55</span>              : func PlannerTypeByName(raws rawschema.Raws, name string) (PlannerType, bool) {</span>
-<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           2 :         if _, ok := raw.FindByKey(raws.Layouts, func(l rawschema.Layout) string { return l.Id }, name); !ok {</span></span>
+<span id="L54"><span class="lineNum">      54</span>              : // PlannerTypeByID は間取りの行 id のプランナータイプを返す。行が無ければ ok=false を返す</span>
+<span id="L55"><span class="lineNum">      55</span>              : func PlannerTypeByID(raws rawschema.Raws, id rawschema.LayoutId) (PlannerType, bool) {</span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           2 :         if _, ok := raw.FindByKey(raws.Layouts, func(l rawschema.Layout) rawschema.LayoutId { return l.Id }, id); !ok {</span></span>
 <span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :                 return PlannerType{}, false</span></span>
 <span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 :         return LayoutPlannerType(name), true</span></span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 :         return LayoutPlannerType(id), true</span></span>
 <span id="L60"><span class="lineNum">      60</span>              : }</span>
 <span id="L61"><span class="lineNum">      61</span>              : </span>
 <span id="L62"><span class="lineNum">      62</span>              : // proceduralLayoutIDs は最初の段が絵でない間取りの行の id を行の順に返す。ランダムに選ぶ候補になる</span>
-<span id="L63"><span class="lineNum">      63</span>              : func proceduralLayoutIDs(raws rawschema.Raws) []string {</span>
+<span id="L63"><span class="lineNum">      63</span>              : func proceduralLayoutIDs(raws rawschema.Raws) []rawschema.LayoutId {</span>
 <span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :         layouts := raw.PtrSlice(raws.Layouts)</span></span>
-<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :         var ids []string</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :         var ids []rawschema.LayoutId</span></span>
 <span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :         for i := range layouts {</span></span>
 <span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :                 if _, ok := templateStart(raws, layouts[i].Start); ok {</span></span>
 <span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :                         continue</span></span>
@@ -134,14 +134,14 @@
 <span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">           1 :         return ids</span></span>
 <span id="L73"><span class="lineNum">      73</span>              : }</span>
 <span id="L74"><span class="lineNum">      74</span>              : </span>
-<span id="L75"><span class="lineNum">      75</span>              : func templateStart(raws rawschema.Raws, id string) (rawschema.TemplateStart, bool) {</span>
-<span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           2 :         return raw.FindByKey(raws.TemplateStarts, func(s rawschema.TemplateStart) string { return s.Id }, id)</span></span>
+<span id="L75"><span class="lineNum">      75</span>              : func templateStart(raws rawschema.Raws, id rawschema.StartId) (rawschema.TemplateStart, bool) {</span>
+<span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           2 :         return raw.FindByKey(raws.TemplateStarts, func(s rawschema.TemplateStart) rawschema.StartId { return s.Id }, id)</span></span>
 <span id="L77"><span class="lineNum">      77</span>              : }</span>
 <span id="L78"><span class="lineNum">      78</span>              : </span>
 <span id="L79"><span class="lineNum">      79</span>              : // newLayoutChain は間取りの行 id を引き、最初の段と中の段を並べ、最後に環境の段を足したチェーンを作る。</span>
 <span id="L80"><span class="lineNum">      80</span>              : // 絵の最初の段は地図の大きさを絵から決めるので width と height を使わない</span>
-<span id="L81"><span class="lineNum">      81</span>              : func newLayoutChain(raws rawschema.Raws, id string, width, height consts.Tile, seed uint64) (*PlannerChain, error) {</span>
-<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           2 :         l, ok := raw.FindByKey(raws.Layouts, func(l rawschema.Layout) string { return l.Id }, id)</span></span>
+<span id="L81"><span class="lineNum">      81</span>              : func newLayoutChain(raws rawschema.Raws, id rawschema.LayoutId, width, height consts.Tile, seed uint64) (*PlannerChain, error) {</span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           2 :         l, ok := raw.FindByKey(raws.Layouts, func(l rawschema.Layout) rawschema.LayoutId { return l.Id }, id)</span></span>
 <span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
 <span id="L84"><span class="lineNum">      84</span> <span class="tlaUNC">           0 :                 return nil, fmt.Errorf(&quot;%w: %s&quot;, ErrUnknownLayout, id)</span></span>
 <span id="L85"><span class="lineNum">      85</span> <span class="tlaUNC">           0 :         }</span></span>
@@ -174,20 +174,20 @@
 <span id="L112"><span class="lineNum">     112</span>              : </span>
 <span id="L113"><span class="lineNum">     113</span>              : // newStart は絵でない最初の段の行 id を表から引き、間取りのタイル tiles を渡して段を作る。</span>
 <span id="L114"><span class="lineNum">     114</span>              : // 段の表を足すときは、schema.cue の表と startIds_unique、refs.cue の _startIDs、この分岐、TestNewStart の表の列挙を揃える</span>
-<span id="L115"><span class="lineNum">     115</span>              : func newStart(raws rawschema.Raws, id string, tiles rawschema.LayoutTiles) (InitialMapPlanner, error) {</span>
-<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.RectRoomStarts, func(r rawschema.RectRoomStart) string { return r.Id }, id); ok {</span></span>
+<span id="L115"><span class="lineNum">     115</span>              : func newStart(raws rawschema.Raws, id rawschema.StartId, tiles rawschema.LayoutTiles) (InitialMapPlanner, error) {</span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.RectRoomStarts, func(r rawschema.RectRoomStart) rawschema.StartId { return r.Id }, id); ok {</span></span>
 <span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">           1 :                 return RectRoomPlanner{Row: r}, nil</span></span>
 <span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.NoiseStarts, func(r rawschema.NoiseStart) string { return r.Id }, id); ok {</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.NoiseStarts, func(r rawschema.NoiseStart) rawschema.StartId { return r.Id }, id); ok {</span></span>
 <span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :                 return CavePlanner{Row: r, Tiles: tiles}, nil</span></span>
 <span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.BuildingStarts, func(r rawschema.BuildingStart) string { return r.Id }, id); ok {</span></span>
+<span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.BuildingStarts, func(r rawschema.BuildingStart) rawschema.StartId { return r.Id }, id); ok {</span></span>
 <span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">           1 :                 return RuinsPlanner{Row: r}, nil</span></span>
 <span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.ClearingStarts, func(r rawschema.ClearingStart) string { return r.Id }, id); ok {</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.ClearingStarts, func(r rawschema.ClearingStart) rawschema.StartId { return r.Id }, id); ok {</span></span>
 <span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">           1 :                 return ForestPlanner{Row: r}, nil</span></span>
 <span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.SimpleStarts, func(r rawschema.SimpleStart) string { return r.Id }, id); ok {</span></span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.SimpleStarts, func(r rawschema.SimpleStart) rawschema.StartId { return r.Id }, id); ok {</span></span>
 <span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">           1 :                 if r.Kind == rawschema.SimpleStartKindFullRoom {</span></span>
 <span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">           1 :                         return BigRoomPlanner{}, nil</span></span>
 <span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :                 }</span></span>
@@ -198,41 +198,41 @@
 <span id="L136"><span class="lineNum">     136</span>              : </span>
 <span id="L137"><span class="lineNum">     137</span>              : // newStep は中の段の行 id を表から引き、間取りのタイル tiles を渡して段を作る。</span>
 <span id="L138"><span class="lineNum">     138</span>              : // 段の表を足すときは、schema.cue の表と stepIds_unique、refs.cue の _stepIDs、この分岐、TestNewStep の表の列挙を揃える</span>
-<span id="L139"><span class="lineNum">     139</span>              : func newStep(raws rawschema.Raws, id string, tiles rawschema.LayoutTiles) (MetaMapPlanner, error) {</span>
-<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.CorridorSteps, func(r rawschema.CorridorStep) string { return r.Id }, id); ok {</span></span>
+<span id="L139"><span class="lineNum">     139</span>              : func newStep(raws rawschema.Raws, id rawschema.StepId, tiles rawschema.LayoutTiles) (MetaMapPlanner, error) {</span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.CorridorSteps, func(r rawschema.CorridorStep) rawschema.StepId { return r.Id }, id); ok {</span></span>
 <span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">           1 :                 return LineCorridorPlanner{FloorTile: tiles.Floor, WallTile: tiles.Wall, Width: r.Width}, nil</span></span>
 <span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.DoorSteps, func(r rawschema.DoorStep) string { return r.Id }, id); ok {</span></span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.DoorSteps, func(r rawschema.DoorStep) rawschema.StepId { return r.Id }, id); ok {</span></span>
 <span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">           1 :                 return DoorPlanner{DoorChance: r.Chance, PropID: r.PropId}, nil</span></span>
 <span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.BigRoomSteps, func(r rawschema.BigRoomStep) string { return r.Id }, id); ok {</span></span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.BigRoomSteps, func(r rawschema.BigRoomStep) rawschema.StepId { return r.Id }, id); ok {</span></span>
 <span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">           1 :                 return BigRoomDraw{Row: r, Tiles: tiles}, nil</span></span>
 <span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.AutomataSteps, func(r rawschema.AutomataStep) string { return r.Id }, id); ok {</span></span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.AutomataSteps, func(r rawschema.AutomataStep) rawschema.StepId { return r.Id }, id); ok {</span></span>
 <span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">           1 :                 return CaveCellularAutomata{Row: r, Tiles: tiles}, nil</span></span>
 <span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.WidenSteps, func(r rawschema.WidenStep) string { return r.Id }, id); ok {</span></span>
+<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.WidenSteps, func(r rawschema.WidenStep) rawschema.StepId { return r.Id }, id); ok {</span></span>
 <span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">           1 :                 return Widen{Row: r, Tiles: tiles}, nil</span></span>
 <span id="L154"><span class="lineNum">     154</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.ScatterWallSteps, func(r rawschema.ScatterWallStep) string { return r.Id }, id); ok {</span></span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.ScatterWallSteps, func(r rawschema.ScatterWallStep) rawschema.StepId { return r.Id }, id); ok {</span></span>
 <span id="L156"><span class="lineNum">     156</span> <span class="tlaGNC">           1 :                 return ScatterWalls{Row: r, Tiles: tiles}, nil</span></span>
 <span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.RuinedWallSteps, func(r rawschema.RuinedWallStep) string { return r.Id }, id); ok {</span></span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.RuinedWallSteps, func(r rawschema.RuinedWallStep) rawschema.StepId { return r.Id }, id); ok {</span></span>
 <span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">           1 :                 return RuinsDraw{Row: r, Tiles: tiles}, nil</span></span>
 <span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.RuinedPathSteps, func(r rawschema.RuinedPathStep) string { return r.Id }, id); ok {</span></span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.RuinedPathSteps, func(r rawschema.RuinedPathStep) rawschema.StepId { return r.Id }, id); ok {</span></span>
 <span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">           1 :                 return RuinsCorridors{Row: r, Tiles: tiles}, nil</span></span>
 <span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.TreeSteps, func(r rawschema.TreeStep) string { return r.Id }, id); ok {</span></span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.TreeSteps, func(r rawschema.TreeStep) rawschema.StepId { return r.Id }, id); ok {</span></span>
 <span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :                 return ForestTrees{Row: r, Tiles: tiles}, nil</span></span>
 <span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.TrailSteps, func(r rawschema.TrailStep) string { return r.Id }, id); ok {</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.TrailSteps, func(r rawschema.TrailStep) rawschema.StepId { return r.Id }, id); ok {</span></span>
 <span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">           1 :                 return ForestPaths{Row: r}, nil</span></span>
 <span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.GladeSteps, func(r rawschema.GladeStep) string { return r.Id }, id); ok {</span></span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.GladeSteps, func(r rawschema.GladeStep) rawschema.StepId { return r.Id }, id); ok {</span></span>
 <span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">           1 :                 return ForestWildlife{Row: r, Tiles: tiles}, nil</span></span>
 <span id="L172"><span class="lineNum">     172</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L173"><span class="lineNum">     173</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.SimpleSteps, func(r rawschema.SimpleStep) string { return r.Id }, id); ok {</span></span>
+<span id="L173"><span class="lineNum">     173</span> <span class="tlaGNC">           2 :         if r, ok := raw.FindByKey(raws.SimpleSteps, func(r rawschema.SimpleStep) rawschema.StepId { return r.Id }, id); ok {</span></span>
 <span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">           1 :                 return newSimpleStep(r, tiles)</span></span>
 <span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L176"><span class="lineNum">     176</span> <span class="tlaUNC">           0 :         return nil, fmt.Errorf(&quot;%w: %s&quot;, ErrUnknownStep, id)</span></span>

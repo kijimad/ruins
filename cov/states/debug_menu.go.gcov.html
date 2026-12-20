@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 09:21:00</td>
+            <td class="headerValue">2026-12-20 12:38:32</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -103,7 +103,7 @@
 <span id="L41"><span class="lineNum">      41</span> <span class="tlaUNC">           0 :                 })},</span></span>
 <span id="L42"><span class="lineNum">      42</span>              :                 {Label: &quot;Spawn escape device parts (inventory)&quot;, Run: popAfter(func(world w.World) error {</span>
 <span id="L43"><span class="lineNum">      43</span>              :                         // 合成して使うクリアの経路を試せるよう、修理のレシピの材料をそろえる</span>
-<span id="L44"><span class="lineNum">      44</span> <span class="tlaUNC">           0 :                         for id, count := range map[string]int{&quot;broken_escape_core&quot;: 1, &quot;signal_amplifier&quot;: 1, &quot;power_cell&quot;: 2, &quot;electric_wire&quot;: 4} {</span></span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaUNC">           0 :                         for id, count := range map[rawschema.ItemId]int{&quot;broken_escape_core&quot;: 1, &quot;signal_amplifier&quot;: 1, &quot;power_cell&quot;: 2, &quot;electric_wire&quot;: 4} {</span></span>
 <span id="L45"><span class="lineNum">      45</span> <span class="tlaUNC">           0 :                                 if _, err := lifecycle.SpawnBackpackItem(world, id, count); err != nil {</span></span>
 <span id="L46"><span class="lineNum">      46</span> <span class="tlaUNC">           0 :                                         return err</span></span>
 <span id="L47"><span class="lineNum">      47</span> <span class="tlaUNC">           0 :                                 }</span></span>
@@ -194,7 +194,7 @@
 <span id="L132"><span class="lineNum">     132</span> <span class="tlaUNC">           0 :                         if err != nil {</span></span>
 <span id="L133"><span class="lineNum">     133</span> <span class="tlaUNC">           0 :                                 return es.Transition[w.World]{}, err</span></span>
 <span id="L134"><span class="lineNum">     134</span> <span class="tlaUNC">           0 :                         }</span></span>
-<span id="L135"><span class="lineNum">     135</span> <span class="tlaUNC">           0 :                         for id, count := range map[string]int{&quot;iron&quot;: 1, &quot;wooden_stick&quot;: 1, &quot;ferrite_core&quot;: 2} {</span></span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaUNC">           0 :                         for id, count := range map[rawschema.ItemId]int{&quot;iron&quot;: 1, &quot;wooden_stick&quot;: 1, &quot;ferrite_core&quot;: 2} {</span></span>
 <span id="L136"><span class="lineNum">     136</span> <span class="tlaUNC">           0 :                                 if err := lifecycle.ChangeStackCount(world, player, id, count); err != nil {</span></span>
 <span id="L137"><span class="lineNum">     137</span> <span class="tlaUNC">           0 :                                         return es.Transition[w.World]{}, fmt.Errorf(&quot;failed to add item: %w&quot;, err)</span></span>
 <span id="L138"><span class="lineNum">     138</span> <span class="tlaUNC">           0 :                                 }</span></span>
@@ -226,7 +226,7 @@
 <span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           1 :         for i := range planners {</span></span>
 <span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :                 name := planners[i].Name</span></span>
 <span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :                 choices = append(choices, Choice{Label: &quot;Generate debug dungeon &quot; + name, Run: popAfter(func(world w.World) error {</span></span>
-<span id="L167"><span class="lineNum">     167</span> <span class="tlaUNC">           0 :                         return lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, name))</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaUNC">           0 :                         return lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, rawschema.LayoutId(name)))</span></span>
 <span id="L168"><span class="lineNum">     168</span> <span class="tlaUNC">           0 :                 })})</span></span>
 <span id="L169"><span class="lineNum">     169</span>              :         }</span>
 <span id="L170"><span class="lineNum">     170</span>              : </span>
@@ -237,7 +237,7 @@
 <span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :         for i := range districts {</span></span>
 <span id="L177"><span class="lineNum">     177</span> <span class="tlaUNC">           0 :                 id := districts[i].Id</span></span>
-<span id="L178"><span class="lineNum">     178</span> <span class="tlaUNC">           0 :                 choices = append(choices, Choice{Label: &quot;Jump to next district &quot; + id, Run: popAfter(func(world w.World) error {</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaUNC">           0 :                 choices = append(choices, Choice{Label: &quot;Jump to next district &quot; + string(id), Run: popAfter(func(world w.World) error {</span></span>
 <span id="L179"><span class="lineNum">     179</span> <span class="tlaUNC">           0 :                         return lifecycle.RequestStateChange(world, gc.DebugJumpToDistrictEvent(id))</span></span>
 <span id="L180"><span class="lineNum">     180</span> <span class="tlaUNC">           0 :                 })})</span></span>
 <span id="L181"><span class="lineNum">     181</span>              :         }</span>
@@ -392,12 +392,12 @@
 <span id="L330"><span class="lineNum">     330</span> <span class="tlaUNC">           0 :         return world.Components.GridElement.Get(player), nil</span></span>
 <span id="L331"><span class="lineNum">     331</span>              : }</span>
 <span id="L332"><span class="lineNum">     332</span>              : </span>
-<span id="L333"><span class="lineNum">     333</span>              : func spawnPropNearPlayer(world w.World, name string) error {</span>
+<span id="L333"><span class="lineNum">     333</span>              : func spawnPropNearPlayer(world w.World, id rawschema.PropId) error {</span>
 <span id="L334"><span class="lineNum">     334</span> <span class="tlaUNC">           0 :         playerGrid, err := playerGridElement(world)</span></span>
 <span id="L335"><span class="lineNum">     335</span> <span class="tlaUNC">           0 :         if err != nil {</span></span>
 <span id="L336"><span class="lineNum">     336</span> <span class="tlaUNC">           0 :                 return err</span></span>
 <span id="L337"><span class="lineNum">     337</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L338"><span class="lineNum">     338</span> <span class="tlaUNC">           0 :         _, err = lifecycle.SpawnProp(world, name, playerGrid.X+2, playerGrid.Y)</span></span>
+<span id="L338"><span class="lineNum">     338</span> <span class="tlaUNC">           0 :         _, err = lifecycle.SpawnProp(world, id, playerGrid.X+2, playerGrid.Y)</span></span>
 <span id="L339"><span class="lineNum">     339</span> <span class="tlaUNC">           0 :         return err</span></span>
 <span id="L340"><span class="lineNum">     340</span>              : }</span>
 <span id="L341"><span class="lineNum">     341</span>              : </span>
@@ -413,7 +413,7 @@
 <span id="L351"><span class="lineNum">     351</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L352"><span class="lineNum">     352</span>              : </span>
 <span id="L353"><span class="lineNum">     353</span> <span class="tlaUNC">           0 :         items := []struct {</span></span>
-<span id="L354"><span class="lineNum">     354</span> <span class="tlaUNC">           0 :                 name  string</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaUNC">           0 :                 id    rawschema.ItemId</span></span>
 <span id="L355"><span class="lineNum">     355</span> <span class="tlaUNC">           0 :                 count int</span></span>
 <span id="L356"><span class="lineNum">     356</span> <span class="tlaUNC">           0 :         }{</span></span>
 <span id="L357"><span class="lineNum">     357</span> <span class="tlaUNC">           0 :                 {&quot;healing_potion&quot;, 3},</span></span>
@@ -422,7 +422,7 @@
 <span id="L360"><span class="lineNum">     360</span> <span class="tlaUNC">           0 :                 {&quot;lighter&quot;, 1},</span></span>
 <span id="L361"><span class="lineNum">     361</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L362"><span class="lineNum">     362</span> <span class="tlaUNC">           0 :         for _, item := range items {</span></span>
-<span id="L363"><span class="lineNum">     363</span> <span class="tlaUNC">           0 :                 if _, err := lifecycle.SpawnStorageItem(world, item.name, item.count, storageEntity); err != nil {</span></span>
+<span id="L363"><span class="lineNum">     363</span> <span class="tlaUNC">           0 :                 if _, err := lifecycle.SpawnStorageItem(world, item.id, item.count, storageEntity); err != nil {</span></span>
 <span id="L364"><span class="lineNum">     364</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;failed to spawn storage item: %w&quot;, err)</span></span>
 <span id="L365"><span class="lineNum">     365</span> <span class="tlaUNC">           0 :                 }</span></span>
 <span id="L366"><span class="lineNum">     366</span>              :         }</span>
@@ -430,12 +430,12 @@
 <span id="L368"><span class="lineNum">     368</span>              : }</span>
 <span id="L369"><span class="lineNum">     369</span>              : </span>
 <span id="L370"><span class="lineNum">     370</span>              : // spawnEnemyNearPlayer はプレイヤーから少し離れた位置に敵をスポーンする</span>
-<span id="L371"><span class="lineNum">     371</span>              : func spawnEnemyNearPlayer(world w.World, name string) error {</span>
+<span id="L371"><span class="lineNum">     371</span>              : func spawnEnemyNearPlayer(world w.World, id rawschema.MemberId) error {</span>
 <span id="L372"><span class="lineNum">     372</span> <span class="tlaUNC">           0 :         playerGrid, err := playerGridElement(world)</span></span>
 <span id="L373"><span class="lineNum">     373</span> <span class="tlaUNC">           0 :         if err != nil {</span></span>
 <span id="L374"><span class="lineNum">     374</span> <span class="tlaUNC">           0 :                 return err</span></span>
 <span id="L375"><span class="lineNum">     375</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L376"><span class="lineNum">     376</span> <span class="tlaUNC">           0 :         _, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: playerGrid.X + 8, Y: playerGrid.Y}, name)</span></span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaUNC">           0 :         _, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: playerGrid.X + 8, Y: playerGrid.Y}, id)</span></span>
 <span id="L377"><span class="lineNum">     377</span> <span class="tlaUNC">           0 :         return err</span></span>
 <span id="L378"><span class="lineNum">     378</span>              : }</span>
 <span id="L379"><span class="lineNum">     379</span>              : </span>
