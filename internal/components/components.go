@@ -63,35 +63,28 @@ type Name struct {
 	Custom string
 }
 
-// ItemSource は実体を生んだアイテムの行の id。据え付けて置物になった設備も持ち続ける
-type ItemSource struct {
-	ID rawschema.ItemId
+// Source は実体を生んだ raw の行の id。K は表の id の型で、具体化ごとに別のコンポーネントになるので、持つかどうかで表が分かる
+type Source[K ~string] struct {
+	ID K
 }
 
-// PropSource は実体を生んだ置物の行の id
-type PropSource struct {
-	ID rawschema.PropId
-}
+// ItemSource は実体を生んだアイテムの行。据え付けて置物になった設備も持ち続ける
+type ItemSource = Source[rawschema.ItemId]
 
-// TileSource は実体を生んだタイルの行の id
-type TileSource struct {
-	ID rawschema.TileId
-}
+// PropSource は実体を生んだ置物の行
+type PropSource = Source[rawschema.PropId]
 
-// MemberSource は実体を生んだ member の行の id
-type MemberSource struct {
-	ID rawschema.MemberId
-}
+// TileSource は実体を生んだタイルの行
+type TileSource = Source[rawschema.TileId]
 
-// DecorSource は実体を生んだ地面の飾りの行の id
-type DecorSource struct {
-	ID rawschema.DecorId
-}
+// MemberSource は実体を生んだ member の行
+type MemberSource = Source[rawschema.MemberId]
 
-// CubeSource は実体を生んだキューブの行の id
-type CubeSource struct {
-	ID rawschema.CubeId
-}
+// DecorSource は実体を生んだ地面の飾りの行
+type DecorSource = Source[rawschema.DecorId]
+
+// CubeSource は実体を生んだキューブの行
+type CubeSource = Source[rawschema.CubeId]
 
 // Description は説明
 type Description struct {
