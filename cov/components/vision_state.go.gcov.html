@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -92,22 +92,22 @@
 <span id="L30"><span class="lineNum">      30</span>              :         Opaque uint64</span>
 <span id="L31"><span class="lineNum">      31</span>              : }</span>
 <span id="L32"><span class="lineNum">      32</span>              : </span>
-<span id="L33"><span class="lineNum">      33</span>              : // ChangeInputs は入力を in に置き換え、前に計算したときから変わったかを返す。変わったときだけ視界を計算し直す</span>
-<span id="L34"><span class="lineNum">      34</span>              : func (vs *VisionState) ChangeInputs(in VisionInputs) bool {</span>
-<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         if vs.computed &amp;&amp; vs.inputs == in {</span></span>
-<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :                 return false</span></span>
-<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         vs.inputs = in</span></span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         vs.computed = true</span></span>
-<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :         return true</span></span>
-<span id="L41"><span class="lineNum">      41</span>              : }</span>
-<span id="L42"><span class="lineNum">      42</span>              : </span>
-<span id="L43"><span class="lineNum">      43</span>              : // NewVisionState は初期化された VisionState を返す</span>
-<span id="L44"><span class="lineNum">      44</span>              : func NewVisionState() *VisionState {</span>
-<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         return &amp;VisionState{</span></span>
-<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :                 VisibleTiles:     make(map[GridElement]bool),</span></span>
-<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :                 LightSourceCache: make(map[GridElement]LightInfo),</span></span>
-<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L33"><span class="lineNum">      33</span>              : // NewVisionState は初期化された VisionState を返す</span>
+<span id="L34"><span class="lineNum">      34</span>              : func NewVisionState() *VisionState {</span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         return &amp;VisionState{</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :                 VisibleTiles:     make(map[GridElement]bool),</span></span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :                 LightSourceCache: make(map[GridElement]LightInfo),</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L39"><span class="lineNum">      39</span>              : }</span>
+<span id="L40"><span class="lineNum">      40</span>              : </span>
+<span id="L41"><span class="lineNum">      41</span>              : // ChangeInputs は入力を in に置き換え、前に計算したときから変わったかを返す。変わったときだけ視界を計算し直す</span>
+<span id="L42"><span class="lineNum">      42</span>              : func (vs *VisionState) ChangeInputs(in VisionInputs) bool {</span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         if vs.computed &amp;&amp; vs.inputs == in {</span></span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">           1 :                 return false</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :         vs.inputs = in</span></span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         vs.computed = true</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 :         return true</span></span>
 <span id="L49"><span class="lineNum">      49</span>              : }</span>
         </pre>
               </td>

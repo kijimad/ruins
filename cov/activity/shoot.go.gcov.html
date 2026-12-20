@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -63,7 +63,7 @@
 <span id="L1"><span class="lineNum">       1</span>              : package activity</span>
 <span id="L2"><span class="lineNum">       2</span>              : </span>
 <span id="L3"><span class="lineNum">       3</span>              : import (</span>
-<span id="L4"><span class="lineNum">       4</span>              :         &quot;fmt&quot;</span>
+<span id="L4"><span class="lineNum">       4</span>              :         &quot;errors&quot;</span>
 <span id="L5"><span class="lineNum">       5</span>              :         &quot;math&quot;</span>
 <span id="L6"><span class="lineNum">       6</span>              : </span>
 <span id="L7"><span class="lineNum">       7</span>              :         gc &quot;github.com/kijimaD/ruins/internal/components&quot;</span>
@@ -119,10 +119,10 @@
 <span id="L57"><span class="lineNum">      57</span>              :         // 対象は CanShootTarget が事前に絞る。存在しない・死亡はここでは選べないので、</span>
 <span id="L58"><span class="lineNum">      58</span>              :         // 発火するのは選択後の消失など不変条件違反。システムエラーとして伝播させる</span>
 <span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">           1 :         if !world.Components.GridElement.Has(p.Target) {</span></span>
-<span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;target has no position&quot;)</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :                 return errors.New(&quot;target has no position&quot;)</span></span>
 <span id="L61"><span class="lineNum">      61</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :         if world.Components.Dead.Has(p.Target) {</span></span>
-<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;target is already dead&quot;)</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :                 return errors.New(&quot;target is already dead&quot;)</span></span>
 <span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L65"><span class="lineNum">      65</span>              : </span>
 <span id="L66"><span class="lineNum">      66</span>              :         // 遠距離武器が装備されているか。CanShootTarget が事前に絞るので、手持ち欄不正も</span>
@@ -134,22 +134,22 @@
 <span id="L72"><span class="lineNum">      72</span>              : </span>
 <span id="L73"><span class="lineNum">      73</span>              :         // 残弾チェック</span>
 <span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">           1 :         if fire.UsesAmmo() &amp;&amp; fire.Magazine &lt;= 0 {</span></span>
-<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;out of ammo&quot;)</span></span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">           1 :                 return errors.New(&quot;out of ammo&quot;)</span></span>
 <span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L77"><span class="lineNum">      77</span>              : </span>
 <span id="L78"><span class="lineNum">      78</span>              :         // 射程・射線チェック</span>
 <span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :         distance := EntityDistance(actor, p.Target, world)</span></span>
 <span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 :         rangeParams, rangeOK := world.Resources.SkillDefs.RangeParams(fire.AttackCategory)</span></span>
 <span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :         if !rangeOK {</span></span>
-<span id="L82"><span class="lineNum">      82</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;no ranged weapon equipped&quot;)</span></span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaUNC">           0 :                 return errors.New(&quot;no ranged weapon equipped&quot;)</span></span>
 <span id="L83"><span class="lineNum">      83</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :         if distance &gt; float64(rangeParams.MaxRange) {</span></span>
-<span id="L85"><span class="lineNum">      85</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;target is out of range&quot;)</span></span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaUNC">           0 :                 return errors.New(&quot;target is out of range&quot;)</span></span>
 <span id="L86"><span class="lineNum">      86</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L87"><span class="lineNum">      87</span>              : </span>
 <span id="L88"><span class="lineNum">      88</span>              :         // 射線上に壁がないか</span>
 <span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">           1 :         if blocked, _ := checkLineOfSight(actor, p.Target, world); blocked {</span></span>
-<span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;line of sight is blocked&quot;)</span></span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">           1 :                 return errors.New(&quot;line of sight is blocked&quot;)</span></span>
 <span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L92"><span class="lineNum">      92</span>              : </span>
 <span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">           1 :         return nil</span></span>

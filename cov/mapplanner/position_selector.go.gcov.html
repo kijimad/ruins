@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -80,10 +80,10 @@
 <span id="L18"><span class="lineNum">      18</span>              : </span>
 <span id="L19"><span class="lineNum">      19</span>              : // findPosition はセレクタを順に試し、最初に成功した結果を返す。</span>
 <span id="L20"><span class="lineNum">      20</span>              : // 全セレクタが失敗した場合はエラーを返す</span>
-<span id="L21"><span class="lineNum">      21</span>              : func findPosition(planData *MetaPlan, world w.World, selectors ...positionSelector) (consts.Tile, consts.Tile, error) {</span>
+<span id="L21"><span class="lineNum">      21</span>              : func findPosition(planData *MetaPlan, world w.World, selectors ...positionSelector) (x, y consts.Tile, err error) {</span>
 <span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 :         for _, sel := range selectors {</span></span>
-<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :                 if x, y, ok := sel(planData, world); ok {</span></span>
-<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :                         return x, y, nil</span></span>
+<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 :                 if px, py, ok := sel(planData, world); ok {</span></span>
+<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">           1 :                         return px, py, nil</span></span>
 <span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L26"><span class="lineNum">      26</span>              :         }</span>
 <span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">           1 :         return 0, 0, fmt.Errorf(&quot;%w: all %d selectors failed&quot;, errNoPlacementPosition, len(selectors))</span></span>

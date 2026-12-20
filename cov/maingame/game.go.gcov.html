@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -127,7 +127,7 @@
 <span id="L65"><span class="lineNum">      65</span>              : // Layout は論理解像度を返す。スプライトが32x32固定のため論理解像度は固定とし、</span>
 <span id="L66"><span class="lineNum">      66</span>              : // ウィンドウサイズへの拡大縮小は Ebiten に任せる（ウィンドウは可変）。</span>
 <span id="L67"><span class="lineNum">      67</span>              : // interface method のためシグネチャは変更できない</span>
-<span id="L68"><span class="lineNum">      68</span>              : func (game *MainGame) Layout(_, _ int) (int, int) {</span>
+<span id="L68"><span class="lineNum">      68</span>              : func (game *MainGame) Layout(_, _ int) (screenWidth, screenHeight int) {</span>
 <span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :         defer crashreport.Guard()</span></span>
 <span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">           1 :         return consts.GameWidth, consts.GameHeight</span></span>
 <span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 : }</span></span>

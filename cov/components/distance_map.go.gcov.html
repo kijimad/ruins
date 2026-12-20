@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -74,14 +74,15 @@
 <span id="L12"><span class="lineNum">      12</span>              : // RaidDistanceMap は襲撃の的から現ステージの各マスへの距離の地図を保持するシングルトン</span>
 <span id="L13"><span class="lineNum">      13</span>              : type RaidDistanceMap struct {</span>
 <span id="L14"><span class="lineNum">      14</span>              :         plane.DistanceMap[consts.Tile]</span>
-<span id="L15"><span class="lineNum">      15</span>              :         // Built は今の手番の地図を作ったか。偽なら次に引いたときに作る</span>
-<span id="L16"><span class="lineNum">      16</span>              :         Built bool</span>
-<span id="L17"><span class="lineNum">      17</span>              : }</span>
-<span id="L18"><span class="lineNum">      18</span>              : </span>
-<span id="L19"><span class="lineNum">      19</span>              : // NewRaidDistanceMap は未構築の空の地図を作る</span>
-<span id="L20"><span class="lineNum">      20</span>              : func NewRaidDistanceMap() *RaidDistanceMap {</span>
-<span id="L21"><span class="lineNum">      21</span> <span class="tlaUNC">           0 :         return &amp;RaidDistanceMap{}</span></span>
-<span id="L22"><span class="lineNum">      22</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L15"><span class="lineNum">      15</span>              : </span>
+<span id="L16"><span class="lineNum">      16</span>              :         // Built は今の手番の地図を作ったか。偽なら次に引いたときに作る</span>
+<span id="L17"><span class="lineNum">      17</span>              :         Built bool</span>
+<span id="L18"><span class="lineNum">      18</span>              : }</span>
+<span id="L19"><span class="lineNum">      19</span>              : </span>
+<span id="L20"><span class="lineNum">      20</span>              : // NewRaidDistanceMap は未構築の空の地図を作る</span>
+<span id="L21"><span class="lineNum">      21</span>              : func NewRaidDistanceMap() *RaidDistanceMap {</span>
+<span id="L22"><span class="lineNum">      22</span> <span class="tlaUNC">           0 :         return &amp;RaidDistanceMap{}</span></span>
+<span id="L23"><span class="lineNum">      23</span> <span class="tlaUNC">           0 : }</span></span>
         </pre>
               </td>
             </tr>

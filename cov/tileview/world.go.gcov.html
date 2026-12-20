@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -63,7 +63,7 @@
 <span id="L1"><span class="lineNum">       1</span>              : package tileview</span>
 <span id="L2"><span class="lineNum">       2</span>              : </span>
 <span id="L3"><span class="lineNum">       3</span>              : import (</span>
-<span id="L4"><span class="lineNum">       4</span>              :         &quot;fmt&quot;</span>
+<span id="L4"><span class="lineNum">       4</span>              :         &quot;errors&quot;</span>
 <span id="L5"><span class="lineNum">       5</span>              : </span>
 <span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
 <span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/engine/plane&quot;</span>
@@ -90,7 +90,7 @@
 <span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :                 return plane.Coord[consts.Tile]{}, err</span></span>
 <span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         if !world.Components.GridElement.Has(pe) {</span></span>
-<span id="L31"><span class="lineNum">      31</span> <span class="tlaUNC">           0 :                 return plane.Coord[consts.Tile]{}, fmt.Errorf(&quot;player has no GridElement&quot;)</span></span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaUNC">           0 :                 return plane.Coord[consts.Tile]{}, errors.New(&quot;player has no GridElement&quot;)</span></span>
 <span id="L32"><span class="lineNum">      32</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :         return world.Components.GridElement.Get(pe).Coord, nil</span></span>
 <span id="L34"><span class="lineNum">      34</span>              : }</span>

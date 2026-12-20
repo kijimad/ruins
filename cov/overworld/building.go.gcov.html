@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -182,7 +182,7 @@
 <span id="L120"><span class="lineNum">     120</span>              : </span>
 <span id="L121"><span class="lineNum">     121</span>              : // landmarkLot は区域の主の施設 f を、施設が建つ地区の真ん中へ置く区画を返す。大きさは候補のうち一番大きい面積から順に、候補が無ければ 1×1 で、</span>
 <span id="L122"><span class="lineNum">     122</span>              : // 地区に収まるものを選ぶ。真ん中に建てられなければ、同じ順の大きさで真ん中に一番近い建てられる区画に置き、同じ近さなら北の、次に西の区画を選ぶ。区域の作りがその地区を割り振らないか、どの大きさの候補も入らなければ置かない</span>
-<span id="L123"><span class="lineNum">     123</span>              : func landmarkLot(r districtSite, f rawschema.Facility, fits func(x, y, w, h consts.Chunk, z rawschema.ZoneId) bool) (plane.Coord[consts.Chunk], consts.Chunk, consts.Chunk, bool) {</span>
+<span id="L123"><span class="lineNum">     123</span>              : func landmarkLot(r districtSite, f rawschema.Facility, fits func(x, y, w, h consts.Chunk, z rawschema.ZoneId) bool) (lot plane.Coord[consts.Chunk], width, height consts.Chunk, ok bool) {</span>
 <span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :         for _, fz := range f.Zones {</span></span>
 <span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           1 :                 var cells []plane.Coord[consts.Chunk]</span></span>
 <span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">           1 :                 for y := range r.h {</span></span>

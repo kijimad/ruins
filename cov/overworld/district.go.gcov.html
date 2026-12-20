@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -255,252 +255,253 @@
 <span id="L193"><span class="lineNum">     193</span>              : // siteKey は寄せた区域を覚える鍵。寄せ方は先の種類の区域が出るかに依るので、出るかを決めるリージョンの表も鍵に入れる</span>
 <span id="L194"><span class="lineNum">     194</span>              : type siteKey struct {</span>
 <span id="L195"><span class="lineNum">     195</span>              :         slotKey</span>
-<span id="L196"><span class="lineNum">     196</span>              :         regions  *[]rawschema.Region</span>
-<span id="L197"><span class="lineNum">     197</span>              :         spawnRow consts.Chunk</span>
-<span id="L198"><span class="lineNum">     198</span>              :         wa       gc.WideAreaParams</span>
-<span id="L199"><span class="lineNum">     199</span>              : }</span>
-<span id="L200"><span class="lineNum">     200</span>              : </span>
-<span id="L201"><span class="lineNum">     201</span>              : var (</span>
-<span id="L202"><span class="lineNum">     202</span>              :         sitesMu    sync.Mutex</span>
-<span id="L203"><span class="lineNum">     203</span>              :         sitesCache = map[siteKey]districtSite{}</span>
-<span id="L204"><span class="lineNum">     204</span>              : )</span>
-<span id="L205"><span class="lineNum">     205</span>              : </span>
-<span id="L206"><span class="lineNum">     206</span>              : // site は種類 i の枠 ry の区域を返す。幹線のある帯では、幹線とその隙間に重ならない列を幹線に近い順に試し、</span>
-<span id="L207"><span class="lineNum">     207</span>              : // 先の種類の区域と開始チャンクに重ならず接せず、湖に重ならない最初の列に置く。湖に接する区域は湖に接する列だけを試す。同じ近さなら引いた列に近い方を選ぶ。</span>
-<span id="L208"><span class="lineNum">     208</span>              : // どの列にも置けなければ cramped にする。先の種類の区域を引き直すので、引いた区域を覚える</span>
-<span id="L209"><span class="lineNum">     209</span>              : func (q siteFinder) site(i int, ry consts.Chunk) districtSite {</span>
-<span id="L210"><span class="lineNum">     210</span> <span class="tlaGNC">           1 :         d := q.ds[i]</span></span>
-<span id="L211"><span class="lineNum">     211</span> <span class="tlaGNC">           1 :         base := d.slotIn(q.runSeed, ry, q.cols)</span></span>
-<span id="L212"><span class="lineNum">     212</span> <span class="tlaGNC">           1 :         if !q.trunk {</span></span>
-<span id="L213"><span class="lineNum">     213</span> <span class="tlaGNC">           1 :                 return base</span></span>
-<span id="L214"><span class="lineNum">     214</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L215"><span class="lineNum">     215</span> <span class="tlaGNC">           1 :         key := siteKey{slotKey: slotKey{row: d.row, salt: d.salt, runSeed: q.runSeed, ry: ry, cols: q.cols, spacing: d.spacing}, regions: q.regions, spawnRow: q.spawnRow, wa: q.wa}</span></span>
-<span id="L216"><span class="lineNum">     216</span> <span class="tlaGNC">           1 :         sitesMu.Lock()</span></span>
-<span id="L217"><span class="lineNum">     217</span> <span class="tlaGNC">           1 :         r, ok := sitesCache[key]</span></span>
-<span id="L218"><span class="lineNum">     218</span> <span class="tlaGNC">           1 :         sitesMu.Unlock()</span></span>
-<span id="L219"><span class="lineNum">     219</span> <span class="tlaGNC">           1 :         if ok {</span></span>
-<span id="L220"><span class="lineNum">     220</span> <span class="tlaGNC">           1 :                 return r</span></span>
-<span id="L221"><span class="lineNum">     221</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L222"><span class="lineNum">     222</span>              :         // 先の種類の区域を引くので、ロックを持たずに置く</span>
-<span id="L223"><span class="lineNum">     223</span> <span class="tlaGNC">           1 :         r = q.place(i, base)</span></span>
-<span id="L224"><span class="lineNum">     224</span> <span class="tlaGNC">           1 :         sitesMu.Lock()</span></span>
-<span id="L225"><span class="lineNum">     225</span> <span class="tlaGNC">           1 :         if len(sitesCache) &gt;= slotsCacheLimit {</span></span>
-<span id="L226"><span class="lineNum">     226</span> <span class="tlaGNC">           1 :                 clear(sitesCache)</span></span>
-<span id="L227"><span class="lineNum">     227</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L228"><span class="lineNum">     228</span> <span class="tlaGNC">           1 :         sitesCache[key] = r</span></span>
-<span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">           1 :         sitesMu.Unlock()</span></span>
-<span id="L230"><span class="lineNum">     230</span> <span class="tlaGNC">           1 :         return r</span></span>
-<span id="L231"><span class="lineNum">     231</span>              : }</span>
-<span id="L232"><span class="lineNum">     232</span>              : </span>
-<span id="L233"><span class="lineNum">     233</span>              : // place は種類 i の当選 base を幹線の脇の列へ置く。湖に接する区域は、枠の中で引いた行に近い順に行もずらして探す。</span>
-<span id="L234"><span class="lineNum">     234</span>              : // 幹線を引けない狭い帯では base のまま返す</span>
-<span id="L235"><span class="lineNum">     235</span>              : func (q siteFinder) place(i int, base districtSite) districtSite {</span>
-<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">           1 :         rows := []consts.Chunk{base.anchor.Y}</span></span>
-<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">           1 :         if base.kind.Shore != nil &amp;&amp; *base.kind.Shore {</span></span>
-<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           1 :                 spacing := q.ds[i].spacing</span></span>
-<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">           1 :                 top := plane.FloorDiv(base.anchor.Y, spacing) * spacing</span></span>
-<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">           1 :                 rows = rows[:0]</span></span>
-<span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">           1 :                 for y := top; y+base.h &lt;= top+spacing-consts.Chunk(base.kind.Separation); y++ {</span></span>
-<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">           1 :                         rows = append(rows, y)</span></span>
-<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L244"><span class="lineNum">     244</span> <span class="tlaGNC">           2 :                 slices.SortStableFunc(rows, func(a, b consts.Chunk) int { return cmp.Compare(abs(a-base.anchor.Y), abs(b-base.anchor.Y)) })</span></span>
-<span id="L245"><span class="lineNum">     245</span>              :         }</span>
-<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">           1 :         spawn := spawnChunkOf(q.cols, q.spawnRow)</span></span>
-<span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">           1 :         for _, y := range rows {</span></span>
-<span id="L248"><span class="lineNum">     248</span> <span class="tlaGNC">           1 :                 r := base</span></span>
-<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">           1 :                 r.anchor.Y = y</span></span>
-<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">           1 :                 columns, ok := q.columnsBeside(r)</span></span>
-<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 :                 if !ok {</span></span>
-<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">           1 :                         return base</span></span>
-<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :                 for _, x := range columns {</span></span>
-<span id="L255"><span class="lineNum">     255</span> <span class="tlaGNC">           1 :                         r.anchor.X = x</span></span>
-<span id="L256"><span class="lineNum">     256</span> <span class="tlaGNC">           1 :                         if r.distance(spawn) &gt; 1 &amp;&amp; q.fitsTerrain(r) &amp;&amp; !q.nearAny(r, i) {</span></span>
-<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">           1 :                                 return r</span></span>
-<span id="L258"><span class="lineNum">     258</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L259"><span class="lineNum">     259</span>              :                 }</span>
-<span id="L260"><span class="lineNum">     260</span>              :         }</span>
-<span id="L261"><span class="lineNum">     261</span> <span class="tlaGNC">           1 :         base.cramped = true</span></span>
-<span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">           1 :         return base</span></span>
-<span id="L263"><span class="lineNum">     263</span>              : }</span>
-<span id="L264"><span class="lineNum">     264</span>              : </span>
-<span id="L265"><span class="lineNum">     265</span>              : // columnsBeside は区域 r を置ける、幹線とその隙間に重ならない列を、幹線に近い順に返す。同じ近さなら r の列に近い順、西の順にする。</span>
-<span id="L266"><span class="lineNum">     266</span>              : // 幹線を引けなければ ok=false</span>
-<span id="L267"><span class="lineNum">     267</span>              : func (q siteFinder) columnsBeside(r districtSite) ([]consts.Chunk, bool) {</span>
-<span id="L268"><span class="lineNum">     268</span> <span class="tlaGNC">           1 :         lo, hi := q.cols, consts.Chunk(-1)</span></span>
-<span id="L269"><span class="lineNum">     269</span> <span class="tlaGNC">           1 :         // 区域の上下1行まで幹線の通る列を調べ、門へ向かう道が通る1チャンクの隙間を空ける</span></span>
-<span id="L270"><span class="lineNum">     270</span> <span class="tlaGNC">           1 :         for y := r.anchor.Y - 1; y &lt;= r.anchor.Y+r.h; y++ {</span></span>
-<span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">           1 :                 l, h, ok := trunkSpan(q.raws, q.runSeed, y, q.cols, q.spawnRow, q.wa)</span></span>
-<span id="L272"><span class="lineNum">     272</span> <span class="tlaGNC">           1 :                 if !ok {</span></span>
-<span id="L273"><span class="lineNum">     273</span> <span class="tlaGNC">           1 :                         return nil, false</span></span>
-<span id="L274"><span class="lineNum">     274</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L275"><span class="lineNum">     275</span> <span class="tlaGNC">           1 :                 lo, hi = min(lo, l), max(hi, h)</span></span>
-<span id="L276"><span class="lineNum">     276</span>              :         }</span>
-<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">           1 :         type column struct{ x, gap consts.Chunk }</span></span>
-<span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">           1 :         var columns []column</span></span>
-<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :         for x := consts.Chunk(0); x+r.w &lt;= q.cols; x++ {</span></span>
-<span id="L280"><span class="lineNum">     280</span> <span class="tlaGNC">           1 :                 switch {</span></span>
-<span id="L281"><span class="lineNum">     281</span>              :                 case x+r.w &lt;= lo-1:</span>
-<span id="L282"><span class="lineNum">     282</span> <span class="tlaGNC">           1 :                         columns = append(columns, column{x: x, gap: lo - 1 - (x + r.w)})</span></span>
-<span id="L283"><span class="lineNum">     283</span>              :                 case x &gt;= hi+2:</span>
-<span id="L284"><span class="lineNum">     284</span> <span class="tlaGNC">           1 :                         columns = append(columns, column{x: x, gap: x - (hi + 2)})</span></span>
-<span id="L285"><span class="lineNum">     285</span>              :                 }</span>
-<span id="L286"><span class="lineNum">     286</span>              :         }</span>
-<span id="L287"><span class="lineNum">     287</span> <span class="tlaGNC">           1 :         slices.SortFunc(columns, func(a, b column) int {</span></span>
-<span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">           1 :                 return cmp.Or(cmp.Compare(a.gap, b.gap), cmp.Compare(abs(a.x-r.anchor.X), abs(b.x-r.anchor.X)), cmp.Compare(a.x, b.x))</span></span>
-<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">           1 :         })</span></span>
-<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :         out := make([]consts.Chunk, len(columns))</span></span>
-<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :         for j, c := range columns {</span></span>
-<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :                 out[j] = c.x</span></span>
-<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L294"><span class="lineNum">     294</span> <span class="tlaGNC">           1 :         return out, true</span></span>
-<span id="L295"><span class="lineNum">     295</span>              : }</span>
-<span id="L296"><span class="lineNum">     296</span>              : </span>
-<span id="L297"><span class="lineNum">     297</span>              : // fitsTerrain は区域 r が湖のチャンクに重ならず、門のすぐ外のチャンクも湖でないかを返す。湖に接する区域は、北の辺のすぐ外が</span>
-<span id="L298"><span class="lineNum">     298</span>              : // 全て湖のチャンクであることを求め、北の門を持たない</span>
-<span id="L299"><span class="lineNum">     299</span>              : func (q siteFinder) fitsTerrain(r districtSite) bool {</span>
-<span id="L300"><span class="lineNum">     300</span> <span class="tlaGNC">           1 :         lake := func(x, y consts.Chunk) bool {</span></span>
-<span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">           1 :                 return isLake(q.raws, q.runSeed, plane.Coord[consts.Chunk]{X: x, Y: y}, q.cols, q.spawnRow, q.wa)</span></span>
-<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :         shore := r.kind.Shore != nil &amp;&amp; *r.kind.Shore</span></span>
-<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :         for x := r.anchor.X; x &lt; r.anchor.X+r.w; x++ {</span></span>
-<span id="L305"><span class="lineNum">     305</span> <span class="tlaGNC">           1 :                 if shore &amp;&amp; !lake(x, r.anchor.Y-1) {</span></span>
-<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :                         return false</span></span>
-<span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">           1 :                 for y := r.anchor.Y; y &lt; r.anchor.Y+r.h; y++ {</span></span>
-<span id="L309"><span class="lineNum">     309</span> <span class="tlaGNC">           1 :                         if lake(x, y) {</span></span>
-<span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">           1 :                                 return false</span></span>
-<span id="L311"><span class="lineNum">     311</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L312"><span class="lineNum">     312</span>              :                 }</span>
-<span id="L313"><span class="lineNum">     313</span>              :         }</span>
-<span id="L314"><span class="lineNum">     314</span> <span class="tlaGNC">           1 :         north, south := gateColumns(r, lotsOf(q.raws, zoneCatalogFrom(q.raws), r, q.spawnRow, q.wa))</span></span>
-<span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">           1 :         return !lake(south, r.anchor.Y+r.h) &amp;&amp; (shore || !lake(north, r.anchor.Y-1))</span></span>
-<span id="L316"><span class="lineNum">     316</span>              : }</span>
-<span id="L317"><span class="lineNum">     317</span>              : </span>
-<span id="L318"><span class="lineNum">     318</span>              : // abs はチャンク数の絶対値を返す</span>
-<span id="L319"><span class="lineNum">     319</span>              : func abs(v consts.Chunk) consts.Chunk {</span>
-<span id="L320"><span class="lineNum">     320</span> <span class="tlaGNC">           1 :         if v &lt; 0 {</span></span>
-<span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">           1 :                 return -v</span></span>
-<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L323"><span class="lineNum">     323</span> <span class="tlaGNC">           1 :         return v</span></span>
-<span id="L324"><span class="lineNum">     324</span>              : }</span>
-<span id="L325"><span class="lineNum">     325</span>              : </span>
-<span id="L326"><span class="lineNum">     326</span>              : // siteAt は種類 i の、c の行が属する枠の区域を返す。区域が c を含まなければ ok=false</span>
-<span id="L327"><span class="lineNum">     327</span>              : func (q siteFinder) siteAt(i int, c plane.Coord[consts.Chunk]) (districtSite, bool) {</span>
-<span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">           1 :         r := q.site(i, plane.FloorDiv(c.Y, q.ds[i].spacing))</span></span>
-<span id="L329"><span class="lineNum">     329</span> <span class="tlaGNC">           1 :         return r, r.contains(c)</span></span>
-<span id="L330"><span class="lineNum">     330</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L331"><span class="lineNum">     331</span>              : </span>
-<span id="L332"><span class="lineNum">     332</span>              : // districtAt は c を含む区域を返す。北の端の行が属するリージョンが出さない区域は出さない。</span>
-<span id="L333"><span class="lineNum">     333</span>              : // 種類の違う区域が重なるか隙間なく接すれば、raw の行の順で先の種類を残し、後の種類の区域は</span>
-<span id="L334"><span class="lineNum">     334</span>              : // 丸ごと出さない。街路の途中に塀が刺さった半端な区域を作らず、区域の間に道が通る隙間を残すため。同じ理由で、開始の行</span>
-<span id="L335"><span class="lineNum">     335</span>              : // spawnRow から決まる開始チャンクに重なるか接する区域も丸ごと出さない</span>
-<span id="L336"><span class="lineNum">     336</span>              : func districtAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, wa gc.WideAreaParams) (districtSite, bool) {</span>
-<span id="L337"><span class="lineNum">     337</span> <span class="tlaGNC">           1 :         q := newSiteFinder(raws, runSeed, cols, spawnRow, wa)</span></span>
-<span id="L338"><span class="lineNum">     338</span> <span class="tlaGNC">           1 :         for i := range q.ds {</span></span>
-<span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">           1 :                 r, ok := q.siteAt(i, c)</span></span>
-<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">           1 :                 if ok &amp;&amp; q.shows(r, i) {</span></span>
-<span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">           1 :                         return r, true</span></span>
-<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L343"><span class="lineNum">     343</span>              :         }</span>
-<span id="L344"><span class="lineNum">     344</span> <span class="tlaGNC">           1 :         return districtSite{}, false</span></span>
-<span id="L345"><span class="lineNum">     345</span>              : }</span>
-<span id="L346"><span class="lineNum">     346</span>              : </span>
-<span id="L347"><span class="lineNum">     347</span>              : // shows は種類 i の当選 r が区域として出るかを返す。</span>
-<span id="L348"><span class="lineNum">     348</span>              : // リージョンが出す区域で、開始チャンクに重ならず接せず、先の種類の区域と重ならず接しないときに出る</span>
-<span id="L349"><span class="lineNum">     349</span>              : func (q siteFinder) shows(r districtSite, i int) bool {</span>
-<span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">           1 :         return r.appears(q.plan, q.runSeed, q.cols, q.spawnRow) &amp;&amp; r.distance(spawnChunkOf(q.cols, q.spawnRow)) &gt; 1 &amp;&amp; !q.nearAny(r, i)</span></span>
-<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L352"><span class="lineNum">     352</span>              : </span>
-<span id="L353"><span class="lineNum">     353</span>              : // nearAny は区域 r が、raw の行の順で種類 i より先の種類のどれかの区域と重なるか隙間なく接するかを返す。r と上下1行の行が属する枠だけを見る。</span>
-<span id="L354"><span class="lineNum">     354</span>              : // リージョンが出さない区域は無いのと同じなので数えない。他の理由で出ない区域は数える。districtAt を呼び直すと判定が再帰になるため</span>
-<span id="L355"><span class="lineNum">     355</span>              : func (q siteFinder) nearAny(r districtSite, i int) bool {</span>
-<span id="L356"><span class="lineNum">     356</span> <span class="tlaGNC">           1 :         for j := range i {</span></span>
-<span id="L357"><span class="lineNum">     357</span> <span class="tlaGNC">           1 :                 spacing := q.ds[j].spacing</span></span>
-<span id="L358"><span class="lineNum">     358</span> <span class="tlaGNC">           1 :                 for ry := plane.FloorDiv(r.anchor.Y-1, spacing); ry &lt;= plane.FloorDiv(r.anchor.Y+r.h, spacing); ry++ {</span></span>
-<span id="L359"><span class="lineNum">     359</span> <span class="tlaGNC">           1 :                         if o := q.site(j, ry); o.appears(q.plan, q.runSeed, q.cols, q.spawnRow) &amp;&amp; o.near(r) {</span></span>
-<span id="L360"><span class="lineNum">     360</span> <span class="tlaGNC">           1 :                                 return true</span></span>
-<span id="L361"><span class="lineNum">     361</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L362"><span class="lineNum">     362</span>              :                 }</span>
-<span id="L363"><span class="lineNum">     363</span>              :         }</span>
-<span id="L364"><span class="lineNum">     364</span> <span class="tlaGNC">           1 :         return false</span></span>
-<span id="L365"><span class="lineNum">     365</span>              : }</span>
-<span id="L366"><span class="lineNum">     366</span>              : </span>
-<span id="L367"><span class="lineNum">     367</span>              : // appears は当選が、北の端の行が属するリージョンの出す区域かを返す。深さは起点の行 spawnRow から測る。</span>
-<span id="L368"><span class="lineNum">     368</span>              : // リージョンの表が無い raws ではリージョンで絞らない。一度だけ出る区域は、onceSite が選んだ枠の当選だけが出る。</span>
-<span id="L369"><span class="lineNum">     369</span>              : // 幹線の脇へ寄せても行は変わらないので、枠は北の端の行で見分ける</span>
-<span id="L370"><span class="lineNum">     370</span>              : func (r districtSite) appears(plan query.RegionPlan, runSeed uint64, cols, spawnRow consts.Chunk) bool {</span>
-<span id="L371"><span class="lineNum">     371</span> <span class="tlaGNC">           1 :         if r.cramped {</span></span>
-<span id="L372"><span class="lineNum">     372</span> <span class="tlaGNC">           1 :                 return false</span></span>
-<span id="L373"><span class="lineNum">     373</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L374"><span class="lineNum">     374</span> <span class="tlaGNC">           1 :         if !plan.Empty() {</span></span>
-<span id="L375"><span class="lineNum">     375</span> <span class="tlaGNC">           1 :                 reg := plan.At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y)))</span></span>
-<span id="L376"><span class="lineNum">     376</span> <span class="tlaGNC">           1 :                 if reg == nil || !slices.Contains(reg.Districts, r.kind.Id) {</span></span>
-<span id="L377"><span class="lineNum">     377</span> <span class="tlaGNC">           1 :                         return false</span></span>
-<span id="L378"><span class="lineNum">     378</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L379"><span class="lineNum">     379</span>              :         }</span>
-<span id="L380"><span class="lineNum">     380</span> <span class="tlaGNC">           1 :         if r.kind.Once != nil &amp;&amp; *r.kind.Once {</span></span>
-<span id="L381"><span class="lineNum">     381</span> <span class="tlaGNC">           1 :                 o, ok := district{row: r.kind, salt: r.salt, spacing: r.spacing}.onceSite(plan, runSeed, cols, spawnRow)</span></span>
-<span id="L382"><span class="lineNum">     382</span> <span class="tlaGNC">           1 :                 return ok &amp;&amp; o.anchor.Y == r.anchor.Y</span></span>
-<span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">           1 :         return true</span></span>
-<span id="L385"><span class="lineNum">     385</span>              : }</span>
-<span id="L386"><span class="lineNum">     386</span>              : </span>
-<span id="L387"><span class="lineNum">     387</span>              : // onceSite は一度だけ出る区域を置く当選を返す。区域を出すリージョンを引いた一番南の段の始まりの行 y0 を含む枠で、</span>
-<span id="L388"><span class="lineNum">     388</span>              : // 北の端が y0 より南なら1つ北の枠の当選を選ぶ。北の端は枠の中にしか置かれないので、1つ北の枠の当選は必ず y0 から北にあり、</span>
-<span id="L389"><span class="lineNum">     389</span>              : // 枠を2つ見れば決まる。一度だけ出る区域は区域の行の先頭にあり、ほかの区域に消されないことを raw の検証が保証する</span>
-<span id="L390"><span class="lineNum">     390</span>              : // リージョンの表が無い raws では、危険度1の段の始まり、つまり起点の行から探す。1つ北の枠の当選は段の上端を越えうるので、</span>
-<span id="L391"><span class="lineNum">     391</span>              : // 一度だけ出る区域を上限の無い一番北の段にだけ置く raw の検証が、ここで選ぶ当選が出ることの前提になる</span>
-<span id="L392"><span class="lineNum">     392</span>              : func (d district) onceSite(plan query.RegionPlan, runSeed uint64, cols, spawnRow consts.Chunk) (districtSite, bool) {</span>
-<span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">           1 :         lo := consts.MinDanger</span></span>
-<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">           1 :         if !plan.Empty() {</span></span>
-<span id="L395"><span class="lineNum">     395</span> <span class="tlaGNC">           1 :                 var ok bool</span></span>
-<span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">           1 :                 if lo, ok = plan.FirstDangerWith(d.row.Id); !ok {</span></span>
-<span id="L397"><span class="lineNum">     397</span> <span class="tlaUNC">           0 :                         return districtSite{}, false</span></span>
-<span id="L398"><span class="lineNum">     398</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L399"><span class="lineNum">     399</span>              :         }</span>
-<span id="L400"><span class="lineNum">     400</span> <span class="tlaGNC">           1 :         y0 := spawnRow - query.MinDepthForDanger(lo)</span></span>
-<span id="L401"><span class="lineNum">     401</span> <span class="tlaGNC">           1 :         ry := plane.FloorDiv(y0, d.spacing)</span></span>
-<span id="L402"><span class="lineNum">     402</span> <span class="tlaGNC">           1 :         if r := d.slotIn(runSeed, ry, cols); r.anchor.Y &lt;= y0 {</span></span>
-<span id="L403"><span class="lineNum">     403</span> <span class="tlaGNC">           1 :                 return r, true</span></span>
-<span id="L404"><span class="lineNum">     404</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L405"><span class="lineNum">     405</span> <span class="tlaUNC">           0 :         return d.slotIn(runSeed, ry-1, cols), true</span></span>
-<span id="L406"><span class="lineNum">     406</span>              : }</span>
-<span id="L407"><span class="lineNum">     407</span>              : </span>
-<span id="L408"><span class="lineNum">     408</span>              : // near は2つの区域が重なるか、斜めも含めて隣り合うかを返す。間に1チャンクの隙間があれば false</span>
-<span id="L409"><span class="lineNum">     409</span>              : func (r districtSite) near(o districtSite) bool {</span>
-<span id="L410"><span class="lineNum">     410</span> <span class="tlaGNC">           1 :         return r.anchor.X &lt;= o.anchor.X+o.w &amp;&amp; o.anchor.X &lt;= r.anchor.X+r.w &amp;&amp; r.anchor.Y &lt;= o.anchor.Y+o.h &amp;&amp; o.anchor.Y &lt;= r.anchor.Y+r.h</span></span>
-<span id="L411"><span class="lineNum">     411</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L412"><span class="lineNum">     412</span>              : </span>
-<span id="L413"><span class="lineNum">     413</span>              : // contains は c が区域の中かを返す</span>
-<span id="L414"><span class="lineNum">     414</span>              : func (r districtSite) contains(c plane.Coord[consts.Chunk]) bool {</span>
-<span id="L415"><span class="lineNum">     415</span> <span class="tlaGNC">           1 :         return c.X &gt;= r.anchor.X &amp;&amp; c.X &lt; r.anchor.X+r.w &amp;&amp; c.Y &gt;= r.anchor.Y &amp;&amp; c.Y &lt; r.anchor.Y+r.h</span></span>
-<span id="L416"><span class="lineNum">     416</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L417"><span class="lineNum">     417</span>              : </span>
-<span id="L418"><span class="lineNum">     418</span>              : // local は c の区域の中の座標を返す</span>
-<span id="L419"><span class="lineNum">     419</span>              : func (r districtSite) local(c plane.Coord[consts.Chunk]) plane.Coord[consts.Chunk] {</span>
-<span id="L420"><span class="lineNum">     420</span> <span class="tlaGNC">           1 :         return c.Sub(r.anchor)</span></span>
-<span id="L421"><span class="lineNum">     421</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L422"><span class="lineNum">     422</span>              : </span>
-<span id="L423"><span class="lineNum">     423</span>              : // landmark は区域に1つだけ建てる主の施設を返す。無ければ空</span>
-<span id="L424"><span class="lineNum">     424</span>              : func (r districtSite) landmark() rawschema.FacilityId {</span>
-<span id="L425"><span class="lineNum">     425</span> <span class="tlaGNC">           1 :         if r.kind.Landmark == nil {</span></span>
-<span id="L426"><span class="lineNum">     426</span> <span class="tlaGNC">           1 :                 return &quot;&quot;</span></span>
-<span id="L427"><span class="lineNum">     427</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L428"><span class="lineNum">     428</span> <span class="tlaGNC">           1 :         return *r.kind.Landmark</span></span>
-<span id="L429"><span class="lineNum">     429</span>              : }</span>
-<span id="L430"><span class="lineNum">     430</span>              : </span>
-<span id="L431"><span class="lineNum">     431</span>              : // span は区域の長い方の辺のチャンク数。施設の規模の足切りと敵の数に使う</span>
-<span id="L432"><span class="lineNum">     432</span>              : func (r districtSite) span() consts.Chunk {</span>
-<span id="L433"><span class="lineNum">     433</span> <span class="tlaGNC">           1 :         return max(r.w, r.h)</span></span>
-<span id="L434"><span class="lineNum">     434</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L435"><span class="lineNum">     435</span>              : </span>
-<span id="L436"><span class="lineNum">     436</span>              : // distance は c から区域までのチェビシェフ距離。区域の中なら0</span>
-<span id="L437"><span class="lineNum">     437</span>              : func (r districtSite) distance(c plane.Coord[consts.Chunk]) consts.Chunk {</span>
-<span id="L438"><span class="lineNum">     438</span> <span class="tlaGNC">           1 :         dx := max(r.anchor.X-c.X, 0, c.X-(r.anchor.X+r.w-1))</span></span>
-<span id="L439"><span class="lineNum">     439</span> <span class="tlaGNC">           1 :         dy := max(r.anchor.Y-c.Y, 0, c.Y-(r.anchor.Y+r.h-1))</span></span>
-<span id="L440"><span class="lineNum">     440</span> <span class="tlaGNC">           1 :         return max(dx, dy)</span></span>
-<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L196"><span class="lineNum">     196</span>              : </span>
+<span id="L197"><span class="lineNum">     197</span>              :         regions  *[]rawschema.Region</span>
+<span id="L198"><span class="lineNum">     198</span>              :         spawnRow consts.Chunk</span>
+<span id="L199"><span class="lineNum">     199</span>              :         wa       gc.WideAreaParams</span>
+<span id="L200"><span class="lineNum">     200</span>              : }</span>
+<span id="L201"><span class="lineNum">     201</span>              : </span>
+<span id="L202"><span class="lineNum">     202</span>              : var (</span>
+<span id="L203"><span class="lineNum">     203</span>              :         sitesMu    sync.Mutex</span>
+<span id="L204"><span class="lineNum">     204</span>              :         sitesCache = map[siteKey]districtSite{}</span>
+<span id="L205"><span class="lineNum">     205</span>              : )</span>
+<span id="L206"><span class="lineNum">     206</span>              : </span>
+<span id="L207"><span class="lineNum">     207</span>              : // site は種類 i の枠 ry の区域を返す。幹線のある帯では、幹線とその隙間に重ならない列を幹線に近い順に試し、</span>
+<span id="L208"><span class="lineNum">     208</span>              : // 先の種類の区域と開始チャンクに重ならず接せず、湖に重ならない最初の列に置く。湖に接する区域は湖に接する列だけを試す。同じ近さなら引いた列に近い方を選ぶ。</span>
+<span id="L209"><span class="lineNum">     209</span>              : // どの列にも置けなければ cramped にする。先の種類の区域を引き直すので、引いた区域を覚える</span>
+<span id="L210"><span class="lineNum">     210</span>              : func (q siteFinder) site(i int, ry consts.Chunk) districtSite {</span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaGNC">           1 :         d := q.ds[i]</span></span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaGNC">           1 :         base := d.slotIn(q.runSeed, ry, q.cols)</span></span>
+<span id="L213"><span class="lineNum">     213</span> <span class="tlaGNC">           1 :         if !q.trunk {</span></span>
+<span id="L214"><span class="lineNum">     214</span> <span class="tlaGNC">           1 :                 return base</span></span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaGNC">           1 :         key := siteKey{slotKey: slotKey{row: d.row, salt: d.salt, runSeed: q.runSeed, ry: ry, cols: q.cols, spacing: d.spacing}, regions: q.regions, spawnRow: q.spawnRow, wa: q.wa}</span></span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaGNC">           1 :         sitesMu.Lock()</span></span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaGNC">           1 :         r, ok := sitesCache[key]</span></span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaGNC">           1 :         sitesMu.Unlock()</span></span>
+<span id="L220"><span class="lineNum">     220</span> <span class="tlaGNC">           1 :         if ok {</span></span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaGNC">           1 :                 return r</span></span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L223"><span class="lineNum">     223</span>              :         // 先の種類の区域を引くので、ロックを持たずに置く</span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaGNC">           1 :         r = q.place(i, base)</span></span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaGNC">           1 :         sitesMu.Lock()</span></span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaGNC">           1 :         if len(sitesCache) &gt;= slotsCacheLimit {</span></span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaGNC">           1 :                 clear(sitesCache)</span></span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">           1 :         sitesCache[key] = r</span></span>
+<span id="L230"><span class="lineNum">     230</span> <span class="tlaGNC">           1 :         sitesMu.Unlock()</span></span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">           1 :         return r</span></span>
+<span id="L232"><span class="lineNum">     232</span>              : }</span>
+<span id="L233"><span class="lineNum">     233</span>              : </span>
+<span id="L234"><span class="lineNum">     234</span>              : // place は種類 i の当選 base を幹線の脇の列へ置く。湖に接する区域は、枠の中で引いた行に近い順に行もずらして探す。</span>
+<span id="L235"><span class="lineNum">     235</span>              : // 幹線を引けない狭い帯では base のまま返す</span>
+<span id="L236"><span class="lineNum">     236</span>              : func (q siteFinder) place(i int, base districtSite) districtSite {</span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">           1 :         rows := []consts.Chunk{base.anchor.Y}</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           1 :         if base.kind.Shore != nil &amp;&amp; *base.kind.Shore {</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">           1 :                 spacing := q.ds[i].spacing</span></span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">           1 :                 top := plane.FloorDiv(base.anchor.Y, spacing) * spacing</span></span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">           1 :                 rows = rows[:0]</span></span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">           1 :                 for y := top; y+base.h &lt;= top+spacing-consts.Chunk(base.kind.Separation); y++ {</span></span>
+<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">           1 :                         rows = append(rows, y)</span></span>
+<span id="L244"><span class="lineNum">     244</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaGNC">           2 :                 slices.SortStableFunc(rows, func(a, b consts.Chunk) int { return cmp.Compare(abs(a-base.anchor.Y), abs(b-base.anchor.Y)) })</span></span>
+<span id="L246"><span class="lineNum">     246</span>              :         }</span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">           1 :         spawn := spawnChunkOf(q.cols, q.spawnRow)</span></span>
+<span id="L248"><span class="lineNum">     248</span> <span class="tlaGNC">           1 :         for _, y := range rows {</span></span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">           1 :                 r := base</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">           1 :                 r.anchor.Y = y</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 :                 columns, ok := q.columnsBeside(r)</span></span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">           1 :                 if !ok {</span></span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :                         return base</span></span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaGNC">           1 :                 for _, x := range columns {</span></span>
+<span id="L256"><span class="lineNum">     256</span> <span class="tlaGNC">           1 :                         r.anchor.X = x</span></span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">           1 :                         if r.distance(spawn) &gt; 1 &amp;&amp; q.fitsTerrain(r) &amp;&amp; !q.nearAny(r, i) {</span></span>
+<span id="L258"><span class="lineNum">     258</span> <span class="tlaGNC">           1 :                                 return r</span></span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L260"><span class="lineNum">     260</span>              :                 }</span>
+<span id="L261"><span class="lineNum">     261</span>              :         }</span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">           1 :         base.cramped = true</span></span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaGNC">           1 :         return base</span></span>
+<span id="L264"><span class="lineNum">     264</span>              : }</span>
+<span id="L265"><span class="lineNum">     265</span>              : </span>
+<span id="L266"><span class="lineNum">     266</span>              : // columnsBeside は区域 r を置ける、幹線とその隙間に重ならない列を、幹線に近い順に返す。同じ近さなら r の列に近い順、西の順にする。</span>
+<span id="L267"><span class="lineNum">     267</span>              : // 幹線を引けなければ ok=false</span>
+<span id="L268"><span class="lineNum">     268</span>              : func (q siteFinder) columnsBeside(r districtSite) ([]consts.Chunk, bool) {</span>
+<span id="L269"><span class="lineNum">     269</span> <span class="tlaGNC">           1 :         lo, hi := q.cols, consts.Chunk(-1)</span></span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaGNC">           1 :         // 区域の上下1行まで幹線の通る列を調べ、門へ向かう道が通る1チャンクの隙間を空ける</span></span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">           1 :         for y := r.anchor.Y - 1; y &lt;= r.anchor.Y+r.h; y++ {</span></span>
+<span id="L272"><span class="lineNum">     272</span> <span class="tlaGNC">           1 :                 l, h, ok := trunkSpan(q.raws, q.runSeed, y, q.cols, q.spawnRow, q.wa)</span></span>
+<span id="L273"><span class="lineNum">     273</span> <span class="tlaGNC">           1 :                 if !ok {</span></span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaGNC">           1 :                         return nil, false</span></span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">           1 :                 lo, hi = min(lo, l), max(hi, h)</span></span>
+<span id="L277"><span class="lineNum">     277</span>              :         }</span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">           1 :         type column struct{ x, gap consts.Chunk }</span></span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :         var columns []column</span></span>
+<span id="L280"><span class="lineNum">     280</span> <span class="tlaGNC">           1 :         for x := consts.Chunk(0); x+r.w &lt;= q.cols; x++ {</span></span>
+<span id="L281"><span class="lineNum">     281</span> <span class="tlaGNC">           1 :                 switch {</span></span>
+<span id="L282"><span class="lineNum">     282</span>              :                 case x+r.w &lt;= lo-1:</span>
+<span id="L283"><span class="lineNum">     283</span> <span class="tlaGNC">           1 :                         columns = append(columns, column{x: x, gap: lo - 1 - (x + r.w)})</span></span>
+<span id="L284"><span class="lineNum">     284</span>              :                 case x &gt;= hi+2:</span>
+<span id="L285"><span class="lineNum">     285</span> <span class="tlaGNC">           1 :                         columns = append(columns, column{x: x, gap: x - (hi + 2)})</span></span>
+<span id="L286"><span class="lineNum">     286</span>              :                 }</span>
+<span id="L287"><span class="lineNum">     287</span>              :         }</span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">           1 :         slices.SortFunc(columns, func(a, b column) int {</span></span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">           1 :                 return cmp.Or(cmp.Compare(a.gap, b.gap), cmp.Compare(abs(a.x-r.anchor.X), abs(b.x-r.anchor.X)), cmp.Compare(a.x, b.x))</span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :         })</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :         out := make([]consts.Chunk, len(columns))</span></span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :         for j, c := range columns {</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :                 out[j] = c.x</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaGNC">           1 :         return out, true</span></span>
+<span id="L296"><span class="lineNum">     296</span>              : }</span>
+<span id="L297"><span class="lineNum">     297</span>              : </span>
+<span id="L298"><span class="lineNum">     298</span>              : // fitsTerrain は区域 r が湖のチャンクに重ならず、門のすぐ外のチャンクも湖でないかを返す。湖に接する区域は、北の辺のすぐ外が</span>
+<span id="L299"><span class="lineNum">     299</span>              : // 全て湖のチャンクであることを求め、北の門を持たない</span>
+<span id="L300"><span class="lineNum">     300</span>              : func (q siteFinder) fitsTerrain(r districtSite) bool {</span>
+<span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">           1 :         lake := func(x, y consts.Chunk) bool {</span></span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           1 :                 return isLake(q.raws, q.runSeed, plane.Coord[consts.Chunk]{X: x, Y: y}, q.cols, q.spawnRow, q.wa)</span></span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :         shore := r.kind.Shore != nil &amp;&amp; *r.kind.Shore</span></span>
+<span id="L305"><span class="lineNum">     305</span> <span class="tlaGNC">           1 :         for x := r.anchor.X; x &lt; r.anchor.X+r.w; x++ {</span></span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :                 if shore &amp;&amp; !lake(x, r.anchor.Y-1) {</span></span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">           1 :                         return false</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaGNC">           1 :                 for y := r.anchor.Y; y &lt; r.anchor.Y+r.h; y++ {</span></span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">           1 :                         if lake(x, y) {</span></span>
+<span id="L311"><span class="lineNum">     311</span> <span class="tlaGNC">           1 :                                 return false</span></span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L313"><span class="lineNum">     313</span>              :                 }</span>
+<span id="L314"><span class="lineNum">     314</span>              :         }</span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">           1 :         north, south := gateColumns(r, lotsOf(q.raws, zoneCatalogFrom(q.raws), r, q.spawnRow, q.wa))</span></span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaGNC">           1 :         return !lake(south, r.anchor.Y+r.h) &amp;&amp; (shore || !lake(north, r.anchor.Y-1))</span></span>
+<span id="L317"><span class="lineNum">     317</span>              : }</span>
+<span id="L318"><span class="lineNum">     318</span>              : </span>
+<span id="L319"><span class="lineNum">     319</span>              : // abs はチャンク数の絶対値を返す</span>
+<span id="L320"><span class="lineNum">     320</span>              : func abs(v consts.Chunk) consts.Chunk {</span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">           1 :         if v &lt; 0 {</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">           1 :                 return -v</span></span>
+<span id="L323"><span class="lineNum">     323</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L324"><span class="lineNum">     324</span> <span class="tlaGNC">           1 :         return v</span></span>
+<span id="L325"><span class="lineNum">     325</span>              : }</span>
+<span id="L326"><span class="lineNum">     326</span>              : </span>
+<span id="L327"><span class="lineNum">     327</span>              : // siteAt は種類 i の、c の行が属する枠の区域を返す。区域が c を含まなければ ok=false</span>
+<span id="L328"><span class="lineNum">     328</span>              : func (q siteFinder) siteAt(i int, c plane.Coord[consts.Chunk]) (districtSite, bool) {</span>
+<span id="L329"><span class="lineNum">     329</span> <span class="tlaGNC">           1 :         r := q.site(i, plane.FloorDiv(c.Y, q.ds[i].spacing))</span></span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaGNC">           1 :         return r, r.contains(c)</span></span>
+<span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L332"><span class="lineNum">     332</span>              : </span>
+<span id="L333"><span class="lineNum">     333</span>              : // districtAt は c を含む区域を返す。北の端の行が属するリージョンが出さない区域は出さない。</span>
+<span id="L334"><span class="lineNum">     334</span>              : // 種類の違う区域が重なるか隙間なく接すれば、raw の行の順で先の種類を残し、後の種類の区域は</span>
+<span id="L335"><span class="lineNum">     335</span>              : // 丸ごと出さない。街路の途中に塀が刺さった半端な区域を作らず、区域の間に道が通る隙間を残すため。同じ理由で、開始の行</span>
+<span id="L336"><span class="lineNum">     336</span>              : // spawnRow から決まる開始チャンクに重なるか接する区域も丸ごと出さない</span>
+<span id="L337"><span class="lineNum">     337</span>              : func districtAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[consts.Chunk], cols, spawnRow consts.Chunk, wa gc.WideAreaParams) (districtSite, bool) {</span>
+<span id="L338"><span class="lineNum">     338</span> <span class="tlaGNC">           1 :         q := newSiteFinder(raws, runSeed, cols, spawnRow, wa)</span></span>
+<span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">           1 :         for i := range q.ds {</span></span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">           1 :                 r, ok := q.siteAt(i, c)</span></span>
+<span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">           1 :                 if ok &amp;&amp; q.shows(r, i) {</span></span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">           1 :                         return r, true</span></span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L344"><span class="lineNum">     344</span>              :         }</span>
+<span id="L345"><span class="lineNum">     345</span> <span class="tlaGNC">           1 :         return districtSite{}, false</span></span>
+<span id="L346"><span class="lineNum">     346</span>              : }</span>
+<span id="L347"><span class="lineNum">     347</span>              : </span>
+<span id="L348"><span class="lineNum">     348</span>              : // shows は種類 i の当選 r が区域として出るかを返す。</span>
+<span id="L349"><span class="lineNum">     349</span>              : // リージョンが出す区域で、開始チャンクに重ならず接せず、先の種類の区域と重ならず接しないときに出る</span>
+<span id="L350"><span class="lineNum">     350</span>              : func (q siteFinder) shows(r districtSite, i int) bool {</span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">           1 :         return r.appears(q.plan, q.runSeed, q.cols, q.spawnRow) &amp;&amp; r.distance(spawnChunkOf(q.cols, q.spawnRow)) &gt; 1 &amp;&amp; !q.nearAny(r, i)</span></span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L353"><span class="lineNum">     353</span>              : </span>
+<span id="L354"><span class="lineNum">     354</span>              : // nearAny は区域 r が、raw の行の順で種類 i より先の種類のどれかの区域と重なるか隙間なく接するかを返す。r と上下1行の行が属する枠だけを見る。</span>
+<span id="L355"><span class="lineNum">     355</span>              : // リージョンが出さない区域は無いのと同じなので数えない。他の理由で出ない区域は数える。districtAt を呼び直すと判定が再帰になるため</span>
+<span id="L356"><span class="lineNum">     356</span>              : func (q siteFinder) nearAny(r districtSite, i int) bool {</span>
+<span id="L357"><span class="lineNum">     357</span> <span class="tlaGNC">           1 :         for j := range i {</span></span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaGNC">           1 :                 spacing := q.ds[j].spacing</span></span>
+<span id="L359"><span class="lineNum">     359</span> <span class="tlaGNC">           1 :                 for ry := plane.FloorDiv(r.anchor.Y-1, spacing); ry &lt;= plane.FloorDiv(r.anchor.Y+r.h, spacing); ry++ {</span></span>
+<span id="L360"><span class="lineNum">     360</span> <span class="tlaGNC">           1 :                         if o := q.site(j, ry); o.appears(q.plan, q.runSeed, q.cols, q.spawnRow) &amp;&amp; o.near(r) {</span></span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaGNC">           1 :                                 return true</span></span>
+<span id="L362"><span class="lineNum">     362</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L363"><span class="lineNum">     363</span>              :                 }</span>
+<span id="L364"><span class="lineNum">     364</span>              :         }</span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaGNC">           1 :         return false</span></span>
+<span id="L366"><span class="lineNum">     366</span>              : }</span>
+<span id="L367"><span class="lineNum">     367</span>              : </span>
+<span id="L368"><span class="lineNum">     368</span>              : // appears は当選が、北の端の行が属するリージョンの出す区域かを返す。深さは起点の行 spawnRow から測る。</span>
+<span id="L369"><span class="lineNum">     369</span>              : // リージョンの表が無い raws ではリージョンで絞らない。一度だけ出る区域は、onceSite が選んだ枠の当選だけが出る。</span>
+<span id="L370"><span class="lineNum">     370</span>              : // 幹線の脇へ寄せても行は変わらないので、枠は北の端の行で見分ける</span>
+<span id="L371"><span class="lineNum">     371</span>              : func (r districtSite) appears(plan query.RegionPlan, runSeed uint64, cols, spawnRow consts.Chunk) bool {</span>
+<span id="L372"><span class="lineNum">     372</span> <span class="tlaGNC">           1 :         if r.cramped {</span></span>
+<span id="L373"><span class="lineNum">     373</span> <span class="tlaGNC">           1 :                 return false</span></span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaGNC">           1 :         if !plan.Empty() {</span></span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaGNC">           1 :                 reg := plan.At(query.DangerLevelForDepth(consts.NorthDepth(spawnRow, r.anchor.Y)))</span></span>
+<span id="L377"><span class="lineNum">     377</span> <span class="tlaGNC">           1 :                 if reg == nil || !slices.Contains(reg.Districts, r.kind.Id) {</span></span>
+<span id="L378"><span class="lineNum">     378</span> <span class="tlaGNC">           1 :                         return false</span></span>
+<span id="L379"><span class="lineNum">     379</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L380"><span class="lineNum">     380</span>              :         }</span>
+<span id="L381"><span class="lineNum">     381</span> <span class="tlaGNC">           1 :         if r.kind.Once != nil &amp;&amp; *r.kind.Once {</span></span>
+<span id="L382"><span class="lineNum">     382</span> <span class="tlaGNC">           1 :                 o, ok := district{row: r.kind, salt: r.salt, spacing: r.spacing}.onceSite(plan, runSeed, cols, spawnRow)</span></span>
+<span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">           1 :                 return ok &amp;&amp; o.anchor.Y == r.anchor.Y</span></span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">           1 :         return true</span></span>
+<span id="L386"><span class="lineNum">     386</span>              : }</span>
+<span id="L387"><span class="lineNum">     387</span>              : </span>
+<span id="L388"><span class="lineNum">     388</span>              : // onceSite は一度だけ出る区域を置く当選を返す。区域を出すリージョンを引いた一番南の段の始まりの行 y0 を含む枠で、</span>
+<span id="L389"><span class="lineNum">     389</span>              : // 北の端が y0 より南なら1つ北の枠の当選を選ぶ。北の端は枠の中にしか置かれないので、1つ北の枠の当選は必ず y0 から北にあり、</span>
+<span id="L390"><span class="lineNum">     390</span>              : // 枠を2つ見れば決まる。一度だけ出る区域は区域の行の先頭にあり、ほかの区域に消されないことを raw の検証が保証する</span>
+<span id="L391"><span class="lineNum">     391</span>              : // リージョンの表が無い raws では、危険度1の段の始まり、つまり起点の行から探す。1つ北の枠の当選は段の上端を越えうるので、</span>
+<span id="L392"><span class="lineNum">     392</span>              : // 一度だけ出る区域を上限の無い一番北の段にだけ置く raw の検証が、ここで選ぶ当選が出ることの前提になる</span>
+<span id="L393"><span class="lineNum">     393</span>              : func (d district) onceSite(plan query.RegionPlan, runSeed uint64, cols, spawnRow consts.Chunk) (districtSite, bool) {</span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">           1 :         lo := consts.MinDanger</span></span>
+<span id="L395"><span class="lineNum">     395</span> <span class="tlaGNC">           1 :         if !plan.Empty() {</span></span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">           1 :                 var ok bool</span></span>
+<span id="L397"><span class="lineNum">     397</span> <span class="tlaGNC">           1 :                 if lo, ok = plan.FirstDangerWith(d.row.Id); !ok {</span></span>
+<span id="L398"><span class="lineNum">     398</span> <span class="tlaUNC">           0 :                         return districtSite{}, false</span></span>
+<span id="L399"><span class="lineNum">     399</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L400"><span class="lineNum">     400</span>              :         }</span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaGNC">           1 :         y0 := spawnRow - query.MinDepthForDanger(lo)</span></span>
+<span id="L402"><span class="lineNum">     402</span> <span class="tlaGNC">           1 :         ry := plane.FloorDiv(y0, d.spacing)</span></span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaGNC">           1 :         if r := d.slotIn(runSeed, ry, cols); r.anchor.Y &lt;= y0 {</span></span>
+<span id="L404"><span class="lineNum">     404</span> <span class="tlaGNC">           1 :                 return r, true</span></span>
+<span id="L405"><span class="lineNum">     405</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L406"><span class="lineNum">     406</span> <span class="tlaUNC">           0 :         return d.slotIn(runSeed, ry-1, cols), true</span></span>
+<span id="L407"><span class="lineNum">     407</span>              : }</span>
+<span id="L408"><span class="lineNum">     408</span>              : </span>
+<span id="L409"><span class="lineNum">     409</span>              : // near は2つの区域が重なるか、斜めも含めて隣り合うかを返す。間に1チャンクの隙間があれば false</span>
+<span id="L410"><span class="lineNum">     410</span>              : func (r districtSite) near(o districtSite) bool {</span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaGNC">           1 :         return r.anchor.X &lt;= o.anchor.X+o.w &amp;&amp; o.anchor.X &lt;= r.anchor.X+r.w &amp;&amp; r.anchor.Y &lt;= o.anchor.Y+o.h &amp;&amp; o.anchor.Y &lt;= r.anchor.Y+r.h</span></span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L413"><span class="lineNum">     413</span>              : </span>
+<span id="L414"><span class="lineNum">     414</span>              : // contains は c が区域の中かを返す</span>
+<span id="L415"><span class="lineNum">     415</span>              : func (r districtSite) contains(c plane.Coord[consts.Chunk]) bool {</span>
+<span id="L416"><span class="lineNum">     416</span> <span class="tlaGNC">           1 :         return c.X &gt;= r.anchor.X &amp;&amp; c.X &lt; r.anchor.X+r.w &amp;&amp; c.Y &gt;= r.anchor.Y &amp;&amp; c.Y &lt; r.anchor.Y+r.h</span></span>
+<span id="L417"><span class="lineNum">     417</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L418"><span class="lineNum">     418</span>              : </span>
+<span id="L419"><span class="lineNum">     419</span>              : // local は c の区域の中の座標を返す</span>
+<span id="L420"><span class="lineNum">     420</span>              : func (r districtSite) local(c plane.Coord[consts.Chunk]) plane.Coord[consts.Chunk] {</span>
+<span id="L421"><span class="lineNum">     421</span> <span class="tlaGNC">           1 :         return c.Sub(r.anchor)</span></span>
+<span id="L422"><span class="lineNum">     422</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L423"><span class="lineNum">     423</span>              : </span>
+<span id="L424"><span class="lineNum">     424</span>              : // landmark は区域に1つだけ建てる主の施設を返す。無ければ空</span>
+<span id="L425"><span class="lineNum">     425</span>              : func (r districtSite) landmark() rawschema.FacilityId {</span>
+<span id="L426"><span class="lineNum">     426</span> <span class="tlaGNC">           1 :         if r.kind.Landmark == nil {</span></span>
+<span id="L427"><span class="lineNum">     427</span> <span class="tlaGNC">           1 :                 return &quot;&quot;</span></span>
+<span id="L428"><span class="lineNum">     428</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L429"><span class="lineNum">     429</span> <span class="tlaGNC">           1 :         return *r.kind.Landmark</span></span>
+<span id="L430"><span class="lineNum">     430</span>              : }</span>
+<span id="L431"><span class="lineNum">     431</span>              : </span>
+<span id="L432"><span class="lineNum">     432</span>              : // span は区域の長い方の辺のチャンク数。施設の規模の足切りと敵の数に使う</span>
+<span id="L433"><span class="lineNum">     433</span>              : func (r districtSite) span() consts.Chunk {</span>
+<span id="L434"><span class="lineNum">     434</span> <span class="tlaGNC">           1 :         return max(r.w, r.h)</span></span>
+<span id="L435"><span class="lineNum">     435</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L436"><span class="lineNum">     436</span>              : </span>
+<span id="L437"><span class="lineNum">     437</span>              : // distance は c から区域までのチェビシェフ距離。区域の中なら0</span>
+<span id="L438"><span class="lineNum">     438</span>              : func (r districtSite) distance(c plane.Coord[consts.Chunk]) consts.Chunk {</span>
+<span id="L439"><span class="lineNum">     439</span> <span class="tlaGNC">           1 :         dx := max(r.anchor.X-c.X, 0, c.X-(r.anchor.X+r.w-1))</span></span>
+<span id="L440"><span class="lineNum">     440</span> <span class="tlaGNC">           1 :         dy := max(r.anchor.Y-c.Y, 0, c.Y-(r.anchor.Y+r.h-1))</span></span>
+<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">           1 :         return max(dx, dy)</span></span>
+<span id="L442"><span class="lineNum">     442</span> <span class="tlaGNC">           1 : }</span></span>
         </pre>
               </td>
             </tr>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -63,7 +63,7 @@
 <span id="L1"><span class="lineNum">       1</span>              : package balance</span>
 <span id="L2"><span class="lineNum">       2</span>              : </span>
 <span id="L3"><span class="lineNum">       3</span>              : import (</span>
-<span id="L4"><span class="lineNum">       4</span>              :         &quot;sort&quot;</span>
+<span id="L4"><span class="lineNum">       4</span>              :         &quot;slices&quot;</span>
 <span id="L5"><span class="lineNum">       5</span>              : </span>
 <span id="L6"><span class="lineNum">       6</span>              :         &quot;github.com/kijimaD/ruins/internal/consts&quot;</span>
 <span id="L7"><span class="lineNum">       7</span>              :         &quot;github.com/kijimaD/ruins/internal/formula&quot;</span>
@@ -124,7 +124,7 @@
 <span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           1 :         for d := range acc {</span></span>
 <span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">           1 :                 dmgs = append(dmgs, d)</span></span>
 <span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :         sort.Ints(dmgs)</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">           1 :         slices.Sort(dmgs)</span></span>
 <span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">           1 :         pmf := make([]damageProb, len(dmgs))</span></span>
 <span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :         for i, d := range dmgs {</span></span>
 <span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :                 pmf[i] = damageProb{dmg: d, p: acc[d]}</span></span>

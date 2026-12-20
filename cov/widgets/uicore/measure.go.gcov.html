@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -99,7 +99,7 @@
 <span id="L37"><span class="lineNum">      37</span>              : //</span>
 <span id="L38"><span class="lineNum">      38</span>              : // フェイスが nil なら測れないので 0 を返す。呼び出し側は左上寄せへ倒すなどの</span>
 <span id="L39"><span class="lineNum">      39</span>              : // 退避をとる。</span>
-<span id="L40"><span class="lineNum">      40</span>              : func MeasureText(s string, face text.Face) (int, int) {</span>
+<span id="L40"><span class="lineNum">      40</span>              : func MeasureText(s string, face text.Face) (width, height int) {</span>
 <span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         if face == nil {</span></span>
 <span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :                 return 0, 0</span></span>
 <span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :         }</span></span>

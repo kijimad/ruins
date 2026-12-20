@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -90,7 +90,7 @@
 <span id="L28"><span class="lineNum">      28</span>              : // 停めたキューブにだけ呼ぶ前提で、運転しているかは見ない。設備の画面へは query.CanOpenCubeMenu を通ってしか入れない</span>
 <span id="L29"><span class="lineNum">      29</span>              : func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord plane.Coord[consts.Tile]) (ecs.Entity, error) {</span>
 <span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         if !world.Components.Deployable.Has(item) {</span></span>
-<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :                 return gc.InvalidEntity, fmt.Errorf(&quot;place facility: item is not deployable&quot;)</span></span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :                 return gc.InvalidEntity, errors.New(&quot;place facility: item is not deployable&quot;)</span></span>
 <span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L33"><span class="lineNum">      33</span>              :         // 枠は車体の床で、置き足すのは PlaceFrame の決まりに従う</span>
 <span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         if world.Components.CubeFrame.Has(item) {</span></span>
@@ -99,7 +99,7 @@
 <span id="L37"><span class="lineNum">      37</span>              :         // 装着は設備画面がバックパックの装着アイテムから呼ぶ。他ロケーションからの経路は現状無いが、</span>
 <span id="L38"><span class="lineNum">      38</span>              :         // 前提を握りつぶさず error にして、将来の経路追加で総重量の再計算が漏れるのを早期に検知する</span>
 <span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         if !world.Components.LocationInBackpack.Has(item) {</span></span>
-<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :                 return gc.InvalidEntity, fmt.Errorf(&quot;place facility: item is not in backpack&quot;)</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">           1 :                 return gc.InvalidEntity, errors.New(&quot;place facility: item is not in backpack&quot;)</span></span>
 <span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">           1 :         if !FacilityCellFree(world, cube, coord) {</span></span>
 <span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">           1 :                 return gc.InvalidEntity, fmt.Errorf(&quot;place facility: cell %s is occupied&quot;, coord)</span></span>
@@ -127,7 +127,7 @@
 <span id="L65"><span class="lineNum">      65</span>              : // 収納に中身が残るときは孤児化を避けるため戻さず error を返す</span>
 <span id="L66"><span class="lineNum">      66</span>              : func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error {</span>
 <span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">           1 :         if !world.Components.Deployable.Has(facility) {</span></span>
-<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;remove facility: entity is not deployable&quot;)</span></span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">           1 :                 return errors.New(&quot;remove facility: entity is not deployable&quot;)</span></span>
 <span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L70"><span class="lineNum">      70</span>              :         // 枠を外すのは、車体が分かれないかを確かめる RemoveFrame の決まりに従う</span>
 <span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">           1 :         if world.Components.CubeFrame.Has(facility) {</span></span>
@@ -152,7 +152,7 @@
 <span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">           1 :                 return ErrFrameNotFacility</span></span>
 <span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">           1 :         if !query.InCubeBody(world, cube, world.Components.GridElement.Get(facility).Coord) {</span></span>
-<span id="L93"><span class="lineNum">      93</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;move facility: facility is not on the cube body&quot;)</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaUNC">           0 :                 return errors.New(&quot;move facility: facility is not on the cube body&quot;)</span></span>
 <span id="L94"><span class="lineNum">      94</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 :         if !FacilityCellFree(world, cube, coord) {</span></span>
 <span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;move facility: cell %s is occupied&quot;, coord)</span></span>
@@ -177,7 +177,7 @@
 <span id="L115"><span class="lineNum">     115</span>              : // PlaceFrame はバックパックの枠のアイテムを、cube の車体の隣の coord へ置き足す。置けないマスなら置かず error を返す</span>
 <span id="L116"><span class="lineNum">     116</span>              : func PlaceFrame(world w.World, cube ecs.Entity, item ecs.Entity, coord plane.Coord[consts.Tile]) error {</span>
 <span id="L117"><span class="lineNum">     117</span> <span class="tlaUNC">           0 :         if !world.Components.CubeFrame.Has(item) || !world.Components.LocationInBackpack.Has(item) {</span></span>
-<span id="L118"><span class="lineNum">     118</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;place frame: item is not a frame in backpack&quot;)</span></span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaUNC">           0 :                 return errors.New(&quot;place frame: item is not a frame in backpack&quot;)</span></span>
 <span id="L119"><span class="lineNum">     119</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L120"><span class="lineNum">     120</span> <span class="tlaUNC">           0 :         if !query.CanAddFrame(world, cube, coord) {</span></span>
 <span id="L121"><span class="lineNum">     121</span> <span class="tlaUNC">           0 :                 return ErrFrameNotPlaceable</span></span>

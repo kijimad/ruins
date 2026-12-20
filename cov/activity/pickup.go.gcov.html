@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -174,7 +174,7 @@
 <span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">           1 :                 }</span></span>
 <span id="L113"><span class="lineNum">     113</span>              :         }</span>
 <span id="L114"><span class="lineNum">     114</span> <span class="tlaGNC">           1 :         if len(pickable) == 0 {</span></span>
-<span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;nothing to pick up&quot;)</span></span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">           1 :                 return errors.New(&quot;nothing to pick up&quot;)</span></span>
 <span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L117"><span class="lineNum">     117</span>              : </span>
 <span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">           1 :         actorName := query.GetEntityName(actor, world)</span></span>
@@ -202,7 +202,7 @@
 <span id="L140"><span class="lineNum">     140</span> <span class="tlaUNC">           0 :                 if len(errs) &gt; 0 {</span></span>
 <span id="L141"><span class="lineNum">     141</span> <span class="tlaUNC">           0 :                         return fmt.Errorf(&quot;some pickups failed: %w&quot;, errors.Join(errs...))</span></span>
 <span id="L142"><span class="lineNum">     142</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L143"><span class="lineNum">     143</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;nothing to pick up&quot;)</span></span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaUNC">           0 :                 return errors.New(&quot;nothing to pick up&quot;)</span></span>
 <span id="L144"><span class="lineNum">     144</span>              :         }</span>
 <span id="L145"><span class="lineNum">     145</span>              : </span>
 <span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">           1 :         log.Debug(&quot;pickup finished&quot;, &quot;count&quot;, total)</span></span>

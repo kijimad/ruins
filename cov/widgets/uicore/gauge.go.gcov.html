@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -73,35 +73,36 @@
 <span id="L11"><span class="lineNum">      11</span>              : // テクスチャで色掛けする。上が明るく下が暗い光沢になる。</span>
 <span id="L12"><span class="lineNum">      12</span>              : type Gauge struct {</span>
 <span id="L13"><span class="lineNum">      13</span>              :         base</span>
-<span id="L14"><span class="lineNum">      14</span>              :         Fill      *ebiten.Image</span>
-<span id="L15"><span class="lineNum">      15</span>              :         Ratio     float64</span>
-<span id="L16"><span class="lineNum">      16</span>              :         FillColor color.RGBA</span>
-<span id="L17"><span class="lineNum">      17</span>              :         Border    color.RGBA</span>
-<span id="L18"><span class="lineNum">      18</span>              :         Radius    int</span>
-<span id="L19"><span class="lineNum">      19</span>              : }</span>
-<span id="L20"><span class="lineNum">      20</span>              : </span>
-<span id="L21"><span class="lineNum">      21</span>              : // Layout は Widget を満たす。</span>
-<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">           1 : func (g *Gauge) Layout(r image.Rectangle) { g.rect = r }</span></span>
-<span id="L23"><span class="lineNum">      23</span>              : </span>
-<span id="L24"><span class="lineNum">      24</span>              : // Draw は Widget を満たす。比率ぶんの塗りを枠の内側へ敷き、枠を重ねる。比率は 0..1 に収める。</span>
-<span id="L25"><span class="lineNum">      25</span>              : // 比率が正なら最低1pxを塗り、残りわずかでも尽きたようには見せない</span>
-<span id="L26"><span class="lineNum">      26</span>              : func (g *Gauge) Draw(cv Canvas) {</span>
-<span id="L27"><span class="lineNum">      27</span>              :         // 塗りは枠の線の内側に置く。枠の線と重なると、最後の1pxが枠に隠れる</span>
-<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">           1 :         inner := g.rect.Inset(1)</span></span>
-<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         ratio := max(0, min(1, g.Ratio))</span></span>
-<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         fillW := int(float64(inner.Dx()) * ratio)</span></span>
-<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         if ratio &gt; 0 &amp;&amp; inner.Dx() &gt; 0 {</span></span>
-<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :                 fillW = max(fillW, 1)</span></span>
-<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         if fillW &gt; 0 &amp;&amp; g.Fill != nil {</span></span>
-<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :                 dst := image.Rect(inner.Min.X, inner.Min.Y, inner.Min.X+fillW, inner.Max.Y)</span></span>
-<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :                 cv.DrawImageTintedRect(dst, g.Fill, color.NRGBA(g.FillColor))</span></span>
-<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         cv.StrokeRect(g.rect, 1, g.Border, RectOptions{Radius: g.Radius})</span></span>
-<span id="L39"><span class="lineNum">      39</span>              : }</span>
-<span id="L40"><span class="lineNum">      40</span>              : </span>
-<span id="L41"><span class="lineNum">      41</span>              : // Children は Widget を満たす。子は持たない。</span>
-<span id="L42"><span class="lineNum">      42</span> <span class="tlaUNC">           0 : func (g *Gauge) Children() []Widget { return nil }</span></span>
+<span id="L14"><span class="lineNum">      14</span>              : </span>
+<span id="L15"><span class="lineNum">      15</span>              :         Fill      *ebiten.Image</span>
+<span id="L16"><span class="lineNum">      16</span>              :         Ratio     float64</span>
+<span id="L17"><span class="lineNum">      17</span>              :         FillColor color.RGBA</span>
+<span id="L18"><span class="lineNum">      18</span>              :         Border    color.RGBA</span>
+<span id="L19"><span class="lineNum">      19</span>              :         Radius    int</span>
+<span id="L20"><span class="lineNum">      20</span>              : }</span>
+<span id="L21"><span class="lineNum">      21</span>              : </span>
+<span id="L22"><span class="lineNum">      22</span>              : // Layout は Widget を満たす。</span>
+<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">           1 : func (g *Gauge) Layout(r image.Rectangle) { g.rect = r }</span></span>
+<span id="L24"><span class="lineNum">      24</span>              : </span>
+<span id="L25"><span class="lineNum">      25</span>              : // Draw は Widget を満たす。比率ぶんの塗りを枠の内側へ敷き、枠を重ねる。比率は 0..1 に収める。</span>
+<span id="L26"><span class="lineNum">      26</span>              : // 比率が正なら最低1pxを塗り、残りわずかでも尽きたようには見せない</span>
+<span id="L27"><span class="lineNum">      27</span>              : func (g *Gauge) Draw(cv Canvas) {</span>
+<span id="L28"><span class="lineNum">      28</span>              :         // 塗りは枠の線の内側に置く。枠の線と重なると、最後の1pxが枠に隠れる</span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         inner := g.rect.Inset(1)</span></span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">           1 :         ratio := max(0, min(1, g.Ratio))</span></span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">           1 :         fillW := int(float64(inner.Dx()) * ratio)</span></span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">           1 :         if ratio &gt; 0 &amp;&amp; inner.Dx() &gt; 0 {</span></span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">           1 :                 fillW = max(fillW, 1)</span></span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">           1 :         if fillW &gt; 0 &amp;&amp; g.Fill != nil {</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">           1 :                 dst := image.Rect(inner.Min.X, inner.Min.Y, inner.Min.X+fillW, inner.Max.Y)</span></span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           1 :                 cv.DrawImageTintedRect(dst, g.Fill, color.NRGBA(g.FillColor))</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">           1 :         cv.StrokeRect(g.rect, 1, g.Border, RectOptions{Radius: g.Radius})</span></span>
+<span id="L40"><span class="lineNum">      40</span>              : }</span>
+<span id="L41"><span class="lineNum">      41</span>              : </span>
+<span id="L42"><span class="lineNum">      42</span>              : // Children は Widget を満たす。子は持たない。</span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaUNC">           0 : func (g *Gauge) Children() []Widget { return nil }</span></span>
         </pre>
               </td>
             </tr>

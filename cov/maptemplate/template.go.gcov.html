@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -387,379 +387,379 @@
 <span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 :         return l.Load(f)</span></span>
 <span id="L326"><span class="lineNum">     326</span>              : }</span>
 <span id="L327"><span class="lineNum">     327</span>              : </span>
-<span id="L328"><span class="lineNum">     328</span>              : // parseSizeFromName は名前から &quot;{幅}x{高さ}_&quot; 形式のサイズをパースする</span>
-<span id="L329"><span class="lineNum">     329</span>              : // 例: &quot;5x5_meeting_room&quot; -&gt; Size = [5, 5]</span>
-<span id="L330"><span class="lineNum">     330</span>              : func (l *TemplateLoader) parseSizeFromName(t *ChunkTemplate) error {</span>
-<span id="L331"><span class="lineNum">     331</span>              :         // 名前から &quot;{幅}x{高さ}_&quot; 形式を探す</span>
-<span id="L332"><span class="lineNum">     332</span> <span class="tlaGNC">           1 :         parts := strings.Split(t.Name, &quot;_&quot;)</span></span>
-<span id="L333"><span class="lineNum">     333</span> <span class="tlaGNC">           1 :         if len(parts) == 0 {</span></span>
-<span id="L334"><span class="lineNum">     334</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;chunk name is empty&quot;)</span></span>
-<span id="L335"><span class="lineNum">     335</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L328"><span class="lineNum">     328</span>              : // GetChunks はキャッシュから指定名のすべてのチャンクバリエーションを取得する</span>
+<span id="L329"><span class="lineNum">     329</span>              : func (l *TemplateLoader) GetChunks(chunkName string) ([]*ChunkTemplate, error) {</span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaGNC">           1 :         chunks, ok := l.chunkCache[chunkName]</span></span>
+<span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">           1 :         if !ok || len(chunks) == 0 {</span></span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaGNC">           1 :                 return nil, fmt.Errorf(&quot;%w: '%s'&quot;, errChunkNotFound, chunkName)</span></span>
+<span id="L333"><span class="lineNum">     333</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaGNC">           1 :         return chunks, nil</span></span>
+<span id="L335"><span class="lineNum">     335</span>              : }</span>
 <span id="L336"><span class="lineNum">     336</span>              : </span>
-<span id="L337"><span class="lineNum">     337</span>              :         // 最初の部分が &quot;{幅}x{高さ}&quot; 形式かチェック</span>
-<span id="L338"><span class="lineNum">     338</span> <span class="tlaGNC">           1 :         sizePart := parts[0]</span></span>
-<span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">           1 :         dimensions := strings.Split(sizePart, &quot;x&quot;)</span></span>
-<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">           1 :         if len(dimensions) != 2 {</span></span>
-<span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: %s&quot;, errInvalidChunkName, t.Name)</span></span>
-<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L343"><span class="lineNum">     343</span>              : </span>
-<span id="L344"><span class="lineNum">     344</span> <span class="tlaGNC">           1 :         width, err := strconv.Atoi(dimensions[0])</span></span>
-<span id="L345"><span class="lineNum">     345</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L346"><span class="lineNum">     346</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: %s&quot;, errInvalidWidth, dimensions[0])</span></span>
-<span id="L347"><span class="lineNum">     347</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L348"><span class="lineNum">     348</span>              : </span>
-<span id="L349"><span class="lineNum">     349</span> <span class="tlaGNC">           1 :         height, err := strconv.Atoi(dimensions[1])</span></span>
-<span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: %s&quot;, errInvalidHeight, dimensions[1])</span></span>
-<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L353"><span class="lineNum">     353</span>              : </span>
-<span id="L354"><span class="lineNum">     354</span> <span class="tlaGNC">           1 :         t.Size = Size{W: width, H: height}</span></span>
-<span id="L355"><span class="lineNum">     355</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L356"><span class="lineNum">     356</span>              : }</span>
-<span id="L357"><span class="lineNum">     357</span>              : </span>
-<span id="L358"><span class="lineNum">     358</span>              : // validate はテンプレート定義の妥当性を検証する</span>
-<span id="L359"><span class="lineNum">     359</span>              : func (l *TemplateLoader) validate(t *ChunkTemplate) error {</span>
-<span id="L360"><span class="lineNum">     360</span> <span class="tlaGNC">           1 :         if t.Name == &quot;&quot; {</span></span>
-<span id="L361"><span class="lineNum">     361</span> <span class="tlaUNC">           0 :                 return fmt.Errorf(&quot;chunk name key is empty&quot;)</span></span>
-<span id="L362"><span class="lineNum">     362</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L363"><span class="lineNum">     363</span>              : </span>
-<span id="L364"><span class="lineNum">     364</span> <span class="tlaGNC">           1 :         if t.Weight &lt;= 0 {</span></span>
-<span id="L365"><span class="lineNum">     365</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: %d&quot;, errNonPositiveWeight, t.Weight)</span></span>
-<span id="L366"><span class="lineNum">     366</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L367"><span class="lineNum">     367</span>              : </span>
-<span id="L368"><span class="lineNum">     368</span> <span class="tlaGNC">           1 :         if t.Size.W &lt;= 0 || t.Size.H &lt;= 0 {</span></span>
-<span id="L369"><span class="lineNum">     369</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: %s&quot;, errNonPositiveSize, t.Size)</span></span>
-<span id="L370"><span class="lineNum">     370</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L371"><span class="lineNum">     371</span>              : </span>
-<span id="L372"><span class="lineNum">     372</span> <span class="tlaGNC">           1 :         return l.validateMap(t)</span></span>
-<span id="L373"><span class="lineNum">     373</span>              : }</span>
-<span id="L374"><span class="lineNum">     374</span>              : </span>
-<span id="L375"><span class="lineNum">     375</span>              : // validateMap はマップの妥当性を検証する</span>
-<span id="L376"><span class="lineNum">     376</span>              : func (l *TemplateLoader) validateMap(t *ChunkTemplate) error {</span>
-<span id="L377"><span class="lineNum">     377</span> <span class="tlaGNC">           1 :         if t.Edges != nil {</span></span>
-<span id="L378"><span class="lineNum">     378</span> <span class="tlaGNC">           1 :                 for _, e := range t.Edges.array() {</span></span>
-<span id="L379"><span class="lineNum">     379</span> <span class="tlaGNC">           1 :                         if e != EdgeWall &amp;&amp; e != EdgeDoor &amp;&amp; e != EdgeOpen {</span></span>
-<span id="L380"><span class="lineNum">     380</span> <span class="tlaGNC">           1 :                                 return fmt.Errorf(&quot;%w: %q&quot;, errInvalidEdge, e)</span></span>
-<span id="L381"><span class="lineNum">     381</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L382"><span class="lineNum">     382</span>              :                 }</span>
-<span id="L383"><span class="lineNum">     383</span>              :         }</span>
-<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">           1 :         if t.Map == &quot;&quot; {</span></span>
-<span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">           1 :                 return errMapEmpty</span></span>
-<span id="L386"><span class="lineNum">     386</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L387"><span class="lineNum">     387</span>              : </span>
-<span id="L388"><span class="lineNum">     388</span> <span class="tlaGNC">           1 :         lines := strings.Split(strings.TrimSpace(t.Map), &quot;\n&quot;)</span></span>
-<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">           1 :         if len(lines) == 0 {</span></span>
-<span id="L390"><span class="lineNum">     390</span> <span class="tlaUNC">           0 :                 return errMapEmpty</span></span>
-<span id="L391"><span class="lineNum">     391</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L392"><span class="lineNum">     392</span>              : </span>
-<span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">           1 :         expectedWidth := utf8.RuneCountInString(lines[0])</span></span>
-<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">           1 :         if expectedWidth == 0 {</span></span>
-<span id="L395"><span class="lineNum">     395</span> <span class="tlaGNC">           1 :                 return errMapRowEmpty</span></span>
-<span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L397"><span class="lineNum">     397</span>              : </span>
-<span id="L398"><span class="lineNum">     398</span> <span class="tlaGNC">           1 :         for i, line := range lines {</span></span>
-<span id="L399"><span class="lineNum">     399</span>              :                 // プレースホルダや部品の位置はバイトの添字で引くので、1文字を1バイトに限る</span>
-<span id="L400"><span class="lineNum">     400</span> <span class="tlaGNC">           2 :                 if j := strings.IndexFunc(line, func(r rune) bool { return r &gt; unicode.MaxASCII }); j &gt;= 0 {</span></span>
-<span id="L401"><span class="lineNum">     401</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;%w: row %d byte %d&quot;, errMapNotASCII, i, j)</span></span>
-<span id="L402"><span class="lineNum">     402</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L403"><span class="lineNum">     403</span> <span class="tlaGNC">           1 :                 lineWidth := utf8.RuneCountInString(line)</span></span>
-<span id="L404"><span class="lineNum">     404</span> <span class="tlaGNC">           1 :                 if lineWidth != expectedWidth {</span></span>
-<span id="L405"><span class="lineNum">     405</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;%w: row %d expected %d, got %d&quot;, errMapRowLengthMismatch, i, expectedWidth, lineWidth)</span></span>
-<span id="L406"><span class="lineNum">     406</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L407"><span class="lineNum">     407</span>              :         }</span>
+<span id="L337"><span class="lineNum">     337</span>              : // Facilities は絵が登録されている施設の id を昇順で返す</span>
+<span id="L338"><span class="lineNum">     338</span>              : func (l *TemplateLoader) Facilities() []rawschema.FacilityId {</span>
+<span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">           1 :         set := map[rawschema.FacilityId]bool{}</span></span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">           1 :         for _, chunks := range l.chunkCache {</span></span>
+<span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">           1 :                 for _, c := range chunks {</span></span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">           1 :                         if c.Facility != &quot;&quot; {</span></span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaGNC">           1 :                                 set[c.Facility] = true</span></span>
+<span id="L344"><span class="lineNum">     344</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L345"><span class="lineNum">     345</span>              :                 }</span>
+<span id="L346"><span class="lineNum">     346</span>              :         }</span>
+<span id="L347"><span class="lineNum">     347</span> <span class="tlaGNC">           1 :         return slices.Sorted(maps.Keys(set))</span></span>
+<span id="L348"><span class="lineNum">     348</span>              : }</span>
+<span id="L349"><span class="lineNum">     349</span>              : </span>
+<span id="L350"><span class="lineNum">     350</span>              : // FacilityChunkNames は施設 facility の絵の名前を昇順で返す</span>
+<span id="L351"><span class="lineNum">     351</span>              : func (l *TemplateLoader) FacilityChunkNames(facility rawschema.FacilityId) []string {</span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">           1 :         var names []string</span></span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaGNC">           1 :         for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaGNC">           2 :                 if slices.ContainsFunc(l.chunkCache[name], func(c *ChunkTemplate) bool { return c.Facility == facility }) {</span></span>
+<span id="L355"><span class="lineNum">     355</span> <span class="tlaGNC">           1 :                         names = append(names, name)</span></span>
+<span id="L356"><span class="lineNum">     356</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L357"><span class="lineNum">     357</span>              :         }</span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaGNC">           1 :         return names</span></span>
+<span id="L359"><span class="lineNum">     359</span>              : }</span>
+<span id="L360"><span class="lineNum">     360</span>              : </span>
+<span id="L361"><span class="lineNum">     361</span>              : // GetMapLines はマップを行の配列として取得する</span>
+<span id="L362"><span class="lineNum">     362</span>              : func (t *ChunkTemplate) GetMapLines() []string {</span>
+<span id="L363"><span class="lineNum">     363</span> <span class="tlaGNC">           1 :         return strings.Split(strings.TrimSpace(t.Map), &quot;\n&quot;)</span></span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L365"><span class="lineNum">     365</span>              : </span>
+<span id="L366"><span class="lineNum">     366</span>              : // GetCharAt は指定座標の文字を取得する</span>
+<span id="L367"><span class="lineNum">     367</span>              : func (t *ChunkTemplate) GetCharAt(x, y int) (string, error) {</span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaGNC">           1 :         lines := t.GetMapLines()</span></span>
+<span id="L369"><span class="lineNum">     369</span> <span class="tlaGNC">           1 :         if y &lt; 0 || y &gt;= len(lines) {</span></span>
+<span id="L370"><span class="lineNum">     370</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, fmt.Errorf(&quot;y %w: %d&quot;, errCoordinateOutOfRange, y)</span></span>
+<span id="L371"><span class="lineNum">     371</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L372"><span class="lineNum">     372</span> <span class="tlaGNC">           1 :         if x &lt; 0 || x &gt;= len(lines[y]) {</span></span>
+<span id="L373"><span class="lineNum">     373</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, fmt.Errorf(&quot;x %w: %d&quot;, errCoordinateOutOfRange, x)</span></span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaGNC">           1 :         return string(lines[y][x]), nil</span></span>
+<span id="L376"><span class="lineNum">     376</span>              : }</span>
+<span id="L377"><span class="lineNum">     377</span>              : </span>
+<span id="L378"><span class="lineNum">     378</span>              : // FacilityChunk は施設 facility の1棟の絵から重み付きで1枚選び、展開したセル配列を返す。部屋の絵は選ばない</span>
+<span id="L379"><span class="lineNum">     379</span>              : func (l *TemplateLoader) FacilityChunk(facility rawschema.FacilityId, seed uint64) (*ChunkTemplate, [][]MapCell, error) {</span>
+<span id="L380"><span class="lineNum">     380</span> <span class="tlaGNC">           1 :         var candidates []*ChunkTemplate</span></span>
+<span id="L381"><span class="lineNum">     381</span> <span class="tlaGNC">           1 :         for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {</span></span>
+<span id="L382"><span class="lineNum">     382</span> <span class="tlaGNC">           1 :                 for _, c := range l.chunkCache[name] {</span></span>
+<span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">           1 :                         if c.Facility == facility &amp;&amp; c.Edges == nil {</span></span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">           1 :                                 candidates = append(candidates, c)</span></span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L386"><span class="lineNum">     386</span>              :                 }</span>
+<span id="L387"><span class="lineNum">     387</span>              :         }</span>
+<span id="L388"><span class="lineNum">     388</span> <span class="tlaGNC">           1 :         chunk, err := l.selectChunkByWeightFromList(candidates, rand.New(rand.NewPCG(seed, mixSeed(seed, 0))))</span></span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaGNC">           1 :                 return nil, nil, fmt.Errorf(&quot;facility '%s': %w&quot;, facility, err)</span></span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L392"><span class="lineNum">     392</span> <span class="tlaGNC">           1 :         cells, err := chunk.ExpandWithPlacements(l, mixSeed(seed, 1))</span></span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaUNC">           0 :                 return nil, nil, err</span></span>
+<span id="L395"><span class="lineNum">     395</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">           1 :         return chunk, cells, nil</span></span>
+<span id="L397"><span class="lineNum">     397</span>              : }</span>
+<span id="L398"><span class="lineNum">     398</span>              : </span>
+<span id="L399"><span class="lineNum">     399</span>              : // HasRooms は施設 facility が部屋の絵を持つかを返す</span>
+<span id="L400"><span class="lineNum">     400</span>              : func (l *TemplateLoader) HasRooms(facility rawschema.FacilityId) bool {</span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaGNC">           1 :         for _, chunks := range l.chunkCache {</span></span>
+<span id="L402"><span class="lineNum">     402</span> <span class="tlaGNC">           2 :                 if slices.ContainsFunc(chunks, func(c *ChunkTemplate) bool { return c.Facility == facility &amp;&amp; c.Edges != nil }) {</span></span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaGNC">           1 :                         return true</span></span>
+<span id="L404"><span class="lineNum">     404</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L405"><span class="lineNum">     405</span>              :         }</span>
+<span id="L406"><span class="lineNum">     406</span> <span class="tlaUNC">           0 :         return false</span></span>
+<span id="L407"><span class="lineNum">     407</span>              : }</span>
 <span id="L408"><span class="lineNum">     408</span>              : </span>
-<span id="L409"><span class="lineNum">     409</span> <span class="tlaGNC">           1 :         actualWidth := expectedWidth</span></span>
-<span id="L410"><span class="lineNum">     410</span> <span class="tlaGNC">           1 :         actualHeight := len(lines)</span></span>
-<span id="L411"><span class="lineNum">     411</span> <span class="tlaGNC">           1 :         if actualWidth != t.Size.W || actualHeight != t.Size.H {</span></span>
-<span id="L412"><span class="lineNum">     412</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: actual size [%d, %d], defined size %s&quot;, errMapSizeMismatch, actualWidth, actualHeight, t.Size)</span></span>
-<span id="L413"><span class="lineNum">     413</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L414"><span class="lineNum">     414</span>              : </span>
-<span id="L415"><span class="lineNum">     415</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L416"><span class="lineNum">     416</span>              : }</span>
-<span id="L417"><span class="lineNum">     417</span>              : </span>
-<span id="L418"><span class="lineNum">     418</span>              : // GetMapLines はマップを行の配列として取得する</span>
-<span id="L419"><span class="lineNum">     419</span>              : func (t *ChunkTemplate) GetMapLines() []string {</span>
-<span id="L420"><span class="lineNum">     420</span> <span class="tlaGNC">           1 :         return strings.Split(strings.TrimSpace(t.Map), &quot;\n&quot;)</span></span>
-<span id="L421"><span class="lineNum">     421</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L422"><span class="lineNum">     422</span>              : </span>
-<span id="L423"><span class="lineNum">     423</span>              : // GetCharAt は指定座標の文字を取得する</span>
-<span id="L424"><span class="lineNum">     424</span>              : func (t *ChunkTemplate) GetCharAt(x, y int) (string, error) {</span>
-<span id="L425"><span class="lineNum">     425</span> <span class="tlaGNC">           1 :         lines := t.GetMapLines()</span></span>
-<span id="L426"><span class="lineNum">     426</span> <span class="tlaGNC">           1 :         if y &lt; 0 || y &gt;= len(lines) {</span></span>
-<span id="L427"><span class="lineNum">     427</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, fmt.Errorf(&quot;y %w: %d&quot;, errCoordinateOutOfRange, y)</span></span>
-<span id="L428"><span class="lineNum">     428</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L429"><span class="lineNum">     429</span> <span class="tlaGNC">           1 :         if x &lt; 0 || x &gt;= len(lines[y]) {</span></span>
-<span id="L430"><span class="lineNum">     430</span> <span class="tlaGNC">           1 :                 return &quot;&quot;, fmt.Errorf(&quot;x %w: %d&quot;, errCoordinateOutOfRange, x)</span></span>
-<span id="L431"><span class="lineNum">     431</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L432"><span class="lineNum">     432</span> <span class="tlaGNC">           1 :         return string(lines[y][x]), nil</span></span>
-<span id="L433"><span class="lineNum">     433</span>              : }</span>
-<span id="L434"><span class="lineNum">     434</span>              : </span>
-<span id="L435"><span class="lineNum">     435</span>              : // loadChunk はチャンク定義を読み込んでキャッシュする</span>
-<span id="L436"><span class="lineNum">     436</span>              : // 同じ名前のチャンクが複数ある場合、すべて登録される（バリエーション）</span>
-<span id="L437"><span class="lineNum">     437</span>              : func (l *TemplateLoader) loadChunk(path string) error {</span>
-<span id="L438"><span class="lineNum">     438</span> <span class="tlaGNC">           1 :         templates, err := l.LoadFile(path)</span></span>
-<span id="L439"><span class="lineNum">     439</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L440"><span class="lineNum">     440</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;failed to read chunk: %w&quot;, err)</span></span>
-<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L442"><span class="lineNum">     442</span>              : </span>
-<span id="L443"><span class="lineNum">     443</span> <span class="tlaGNC">           1 :         for i := range templates {</span></span>
-<span id="L444"><span class="lineNum">     444</span> <span class="tlaGNC">           1 :                 name := templates[i].Name</span></span>
-<span id="L445"><span class="lineNum">     445</span> <span class="tlaGNC">           1 :                 l.chunkCache[name] = append(l.chunkCache[name], &amp;templates[i])</span></span>
-<span id="L446"><span class="lineNum">     446</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L447"><span class="lineNum">     447</span>              : </span>
-<span id="L448"><span class="lineNum">     448</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L449"><span class="lineNum">     449</span>              : }</span>
-<span id="L450"><span class="lineNum">     450</span>              : </span>
-<span id="L451"><span class="lineNum">     451</span>              : // GetChunks はキャッシュから指定名のすべてのチャンクバリエーションを取得する</span>
-<span id="L452"><span class="lineNum">     452</span>              : func (l *TemplateLoader) GetChunks(chunkName string) ([]*ChunkTemplate, error) {</span>
-<span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">           1 :         chunks, ok := l.chunkCache[chunkName]</span></span>
-<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">           1 :         if !ok || len(chunks) == 0 {</span></span>
-<span id="L455"><span class="lineNum">     455</span> <span class="tlaGNC">           1 :                 return nil, fmt.Errorf(&quot;%w: '%s'&quot;, errChunkNotFound, chunkName)</span></span>
+<span id="L409"><span class="lineNum">     409</span>              : // FacilityRoom は施設 facility の部屋の絵から、北・東・南・西の辺が edges になる絵と向きを重みで1つ選び、</span>
+<span id="L410"><span class="lineNum">     410</span>              : // 展開して向きを合わせたセル配列を返す。1枚の絵は回転と反転で、合う向きの数だけ候補になる</span>
+<span id="L411"><span class="lineNum">     411</span>              : func (l *TemplateLoader) FacilityRoom(facility rawschema.FacilityId, edges [4]EdgeKind, seed uint64) (*ChunkTemplate, [][]MapCell, error) {</span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaGNC">           1 :         var choices []roomChoice</span></span>
+<span id="L413"><span class="lineNum">     413</span> <span class="tlaGNC">           1 :         for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {</span></span>
+<span id="L414"><span class="lineNum">     414</span> <span class="tlaGNC">           1 :                 for _, c := range l.chunkCache[name] {</span></span>
+<span id="L415"><span class="lineNum">     415</span> <span class="tlaGNC">           1 :                         if c.Facility != facility || c.Edges == nil {</span></span>
+<span id="L416"><span class="lineNum">     416</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L417"><span class="lineNum">     417</span>              :                         }</span>
+<span id="L418"><span class="lineNum">     418</span> <span class="tlaGNC">           1 :                         for _, mirror := range []bool{false, true} {</span></span>
+<span id="L419"><span class="lineNum">     419</span> <span class="tlaGNC">           1 :                                 for turns := range 4 {</span></span>
+<span id="L420"><span class="lineNum">     420</span> <span class="tlaGNC">           1 :                                         if transformEdges(c.Edges.array(), turns, mirror) == edges {</span></span>
+<span id="L421"><span class="lineNum">     421</span> <span class="tlaGNC">           1 :                                                 choices = append(choices, roomChoice{chunk: c, turns: turns, mirror: mirror})</span></span>
+<span id="L422"><span class="lineNum">     422</span> <span class="tlaGNC">           1 :                                         }</span></span>
+<span id="L423"><span class="lineNum">     423</span>              :                                 }</span>
+<span id="L424"><span class="lineNum">     424</span>              :                         }</span>
+<span id="L425"><span class="lineNum">     425</span>              :                 }</span>
+<span id="L426"><span class="lineNum">     426</span>              :         }</span>
+<span id="L427"><span class="lineNum">     427</span> <span class="tlaGNC">           2 :         i, ok := random.Pick(rand.New(rand.NewPCG(seed, mixSeed(seed, 0))), choices, func(c roomChoice) float64 { return float64(c.chunk.Weight) })</span></span>
+<span id="L428"><span class="lineNum">     428</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L429"><span class="lineNum">     429</span> <span class="tlaGNC">           1 :                 return nil, nil, fmt.Errorf(&quot;facility '%s' room %v: %w&quot;, facility, edges, errNoChunkCandidate)</span></span>
+<span id="L430"><span class="lineNum">     430</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L431"><span class="lineNum">     431</span> <span class="tlaGNC">           1 :         c := choices[i]</span></span>
+<span id="L432"><span class="lineNum">     432</span> <span class="tlaGNC">           1 :         cells, err := c.chunk.ExpandWithPlacements(l, mixSeed(seed, 1))</span></span>
+<span id="L433"><span class="lineNum">     433</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L434"><span class="lineNum">     434</span> <span class="tlaUNC">           0 :                 return nil, nil, err</span></span>
+<span id="L435"><span class="lineNum">     435</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L436"><span class="lineNum">     436</span> <span class="tlaGNC">           1 :         return c.chunk, TransformCells(cells, c.turns, c.mirror), nil</span></span>
+<span id="L437"><span class="lineNum">     437</span>              : }</span>
+<span id="L438"><span class="lineNum">     438</span>              : </span>
+<span id="L439"><span class="lineNum">     439</span>              : // RegisterChunk はチャンクテンプレートをキャッシュに登録する</span>
+<span id="L440"><span class="lineNum">     440</span>              : func (l *TemplateLoader) RegisterChunk(t *ChunkTemplate) {</span>
+<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">           1 :         l.chunkCache[t.Name] = append(l.chunkCache[t.Name], t)</span></span>
+<span id="L442"><span class="lineNum">     442</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L443"><span class="lineNum">     443</span>              : </span>
+<span id="L444"><span class="lineNum">     444</span>              : // RegisterPalette はパレットをキャッシュに登録する</span>
+<span id="L445"><span class="lineNum">     445</span>              : func (l *TemplateLoader) RegisterPalette(p *Palette) {</span>
+<span id="L446"><span class="lineNum">     446</span> <span class="tlaGNC">           1 :         l.paletteCache[p.ID] = p</span></span>
+<span id="L447"><span class="lineNum">     447</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L448"><span class="lineNum">     448</span>              : </span>
+<span id="L449"><span class="lineNum">     449</span>              : // LoadTemplateByName はテンプレート名で展開済みテンプレートとパレットと解決済みセル配列を取得する。</span>
+<span id="L450"><span class="lineNum">     450</span>              : // 同じ名前のバリエーションが複数ある場合、重み付きランダム選択する。</span>
+<span id="L451"><span class="lineNum">     451</span>              : // 各チャンクは自身のパレットで独立に解決する</span>
+<span id="L452"><span class="lineNum">     452</span>              : func (l *TemplateLoader) LoadTemplateByName(name string, seed uint64) (*ChunkTemplate, *Palette, [][]MapCell, error) {</span>
+<span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">           1 :         chunks, err := l.GetChunks(name)</span></span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L455"><span class="lineNum">     455</span> <span class="tlaGNC">           1 :                 return nil, nil, nil, err</span></span>
 <span id="L456"><span class="lineNum">     456</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L457"><span class="lineNum">     457</span> <span class="tlaGNC">           1 :         return chunks, nil</span></span>
-<span id="L458"><span class="lineNum">     458</span>              : }</span>
-<span id="L459"><span class="lineNum">     459</span>              : </span>
-<span id="L460"><span class="lineNum">     460</span>              : // Facilities は絵が登録されている施設の id を昇順で返す</span>
-<span id="L461"><span class="lineNum">     461</span>              : func (l *TemplateLoader) Facilities() []rawschema.FacilityId {</span>
-<span id="L462"><span class="lineNum">     462</span> <span class="tlaGNC">           1 :         set := map[rawschema.FacilityId]bool{}</span></span>
-<span id="L463"><span class="lineNum">     463</span> <span class="tlaGNC">           1 :         for _, chunks := range l.chunkCache {</span></span>
-<span id="L464"><span class="lineNum">     464</span> <span class="tlaGNC">           1 :                 for _, c := range chunks {</span></span>
-<span id="L465"><span class="lineNum">     465</span> <span class="tlaGNC">           1 :                         if c.Facility != &quot;&quot; {</span></span>
-<span id="L466"><span class="lineNum">     466</span> <span class="tlaGNC">           1 :                                 set[c.Facility] = true</span></span>
-<span id="L467"><span class="lineNum">     467</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L468"><span class="lineNum">     468</span>              :                 }</span>
-<span id="L469"><span class="lineNum">     469</span>              :         }</span>
-<span id="L470"><span class="lineNum">     470</span> <span class="tlaGNC">           1 :         return slices.Sorted(maps.Keys(set))</span></span>
-<span id="L471"><span class="lineNum">     471</span>              : }</span>
-<span id="L472"><span class="lineNum">     472</span>              : </span>
-<span id="L473"><span class="lineNum">     473</span>              : // FacilityChunkNames は施設 facility の絵の名前を昇順で返す</span>
-<span id="L474"><span class="lineNum">     474</span>              : func (l *TemplateLoader) FacilityChunkNames(facility rawschema.FacilityId) []string {</span>
-<span id="L475"><span class="lineNum">     475</span> <span class="tlaGNC">           1 :         var names []string</span></span>
-<span id="L476"><span class="lineNum">     476</span> <span class="tlaGNC">           1 :         for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {</span></span>
-<span id="L477"><span class="lineNum">     477</span> <span class="tlaGNC">           2 :                 if slices.ContainsFunc(l.chunkCache[name], func(c *ChunkTemplate) bool { return c.Facility == facility }) {</span></span>
-<span id="L478"><span class="lineNum">     478</span> <span class="tlaGNC">           1 :                         names = append(names, name)</span></span>
-<span id="L479"><span class="lineNum">     479</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L480"><span class="lineNum">     480</span>              :         }</span>
-<span id="L481"><span class="lineNum">     481</span> <span class="tlaGNC">           1 :         return names</span></span>
-<span id="L482"><span class="lineNum">     482</span>              : }</span>
+<span id="L457"><span class="lineNum">     457</span>              : </span>
+<span id="L458"><span class="lineNum">     458</span>              :         // 重み付きランダム選択</span>
+<span id="L459"><span class="lineNum">     459</span> <span class="tlaGNC">           1 :         rng := rand.New(rand.NewPCG(seed, seed))</span></span>
+<span id="L460"><span class="lineNum">     460</span> <span class="tlaGNC">           1 :         template, err := l.selectChunkByWeightFromList(chunks, rng)</span></span>
+<span id="L461"><span class="lineNum">     461</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L462"><span class="lineNum">     462</span> <span class="tlaUNC">           0 :                 return nil, nil, nil, err</span></span>
+<span id="L463"><span class="lineNum">     463</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L464"><span class="lineNum">     464</span>              : </span>
+<span id="L465"><span class="lineNum">     465</span> <span class="tlaGNC">           1 :         templateCopy := *template</span></span>
+<span id="L466"><span class="lineNum">     466</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L467"><span class="lineNum">     467</span> <span class="tlaGNC">           1 :         palettes := make([]*Palette, 0, len(templateCopy.Palettes))</span></span>
+<span id="L468"><span class="lineNum">     468</span> <span class="tlaGNC">           1 :         for _, paletteName := range templateCopy.Palettes {</span></span>
+<span id="L469"><span class="lineNum">     469</span> <span class="tlaGNC">           1 :                 palette, ok := l.paletteCache[paletteName]</span></span>
+<span id="L470"><span class="lineNum">     470</span> <span class="tlaGNC">           1 :                 if !ok {</span></span>
+<span id="L471"><span class="lineNum">     471</span> <span class="tlaGNC">           1 :                         return nil, nil, nil, fmt.Errorf(&quot;%w: '%s'; register it in advance with RegisterPalette&quot;, errPaletteNotFound, paletteName)</span></span>
+<span id="L472"><span class="lineNum">     472</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L473"><span class="lineNum">     473</span> <span class="tlaGNC">           1 :                 palettes = append(palettes, palette)</span></span>
+<span id="L474"><span class="lineNum">     474</span>              :         }</span>
+<span id="L475"><span class="lineNum">     475</span>              : </span>
+<span id="L476"><span class="lineNum">     476</span> <span class="tlaGNC">           1 :         mergedPalette := MergePalettes(palettes...)</span></span>
+<span id="L477"><span class="lineNum">     477</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L478"><span class="lineNum">     478</span>              :         // セル配列に展開する</span>
+<span id="L479"><span class="lineNum">     479</span> <span class="tlaGNC">           1 :         resolvedMap, err := templateCopy.ExpandWithPlacements(l, seed)</span></span>
+<span id="L480"><span class="lineNum">     480</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L481"><span class="lineNum">     481</span> <span class="tlaUNC">           0 :                 return nil, nil, nil, fmt.Errorf(&quot;failed to expand chunk: %w&quot;, err)</span></span>
+<span id="L482"><span class="lineNum">     482</span> <span class="tlaUNC">           0 :         }</span></span>
 <span id="L483"><span class="lineNum">     483</span>              : </span>
-<span id="L484"><span class="lineNum">     484</span>              : // FacilityChunk は施設 facility の1棟の絵から重み付きで1枚選び、展開したセル配列を返す。部屋の絵は選ばない</span>
-<span id="L485"><span class="lineNum">     485</span>              : func (l *TemplateLoader) FacilityChunk(facility rawschema.FacilityId, seed uint64) (*ChunkTemplate, [][]MapCell, error) {</span>
-<span id="L486"><span class="lineNum">     486</span> <span class="tlaGNC">           1 :         var candidates []*ChunkTemplate</span></span>
-<span id="L487"><span class="lineNum">     487</span> <span class="tlaGNC">           1 :         for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {</span></span>
-<span id="L488"><span class="lineNum">     488</span> <span class="tlaGNC">           1 :                 for _, c := range l.chunkCache[name] {</span></span>
-<span id="L489"><span class="lineNum">     489</span> <span class="tlaGNC">           1 :                         if c.Facility == facility &amp;&amp; c.Edges == nil {</span></span>
-<span id="L490"><span class="lineNum">     490</span> <span class="tlaGNC">           1 :                                 candidates = append(candidates, c)</span></span>
-<span id="L491"><span class="lineNum">     491</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L492"><span class="lineNum">     492</span>              :                 }</span>
-<span id="L493"><span class="lineNum">     493</span>              :         }</span>
-<span id="L494"><span class="lineNum">     494</span> <span class="tlaGNC">           1 :         chunk, err := l.selectChunkByWeightFromList(candidates, rand.New(rand.NewPCG(seed, mixSeed(seed, 0))))</span></span>
-<span id="L495"><span class="lineNum">     495</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L496"><span class="lineNum">     496</span> <span class="tlaGNC">           1 :                 return nil, nil, fmt.Errorf(&quot;facility '%s': %w&quot;, facility, err)</span></span>
-<span id="L497"><span class="lineNum">     497</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L498"><span class="lineNum">     498</span> <span class="tlaGNC">           1 :         cells, err := chunk.ExpandWithPlacements(l, mixSeed(seed, 1))</span></span>
-<span id="L499"><span class="lineNum">     499</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L500"><span class="lineNum">     500</span> <span class="tlaUNC">           0 :                 return nil, nil, err</span></span>
+<span id="L484"><span class="lineNum">     484</span> <span class="tlaGNC">           1 :         return &amp;templateCopy, mergedPalette, resolvedMap, nil</span></span>
+<span id="L485"><span class="lineNum">     485</span>              : }</span>
+<span id="L486"><span class="lineNum">     486</span>              : </span>
+<span id="L487"><span class="lineNum">     487</span>              : // roomChoice は部屋の絵と、辺を合わせる向き</span>
+<span id="L488"><span class="lineNum">     488</span>              : type roomChoice struct {</span>
+<span id="L489"><span class="lineNum">     489</span>              :         chunk  *ChunkTemplate</span>
+<span id="L490"><span class="lineNum">     490</span>              :         turns  int</span>
+<span id="L491"><span class="lineNum">     491</span>              :         mirror bool</span>
+<span id="L492"><span class="lineNum">     492</span>              : }</span>
+<span id="L493"><span class="lineNum">     493</span>              : </span>
+<span id="L494"><span class="lineNum">     494</span>              : // parseSizeFromName は名前から &quot;{幅}x{高さ}_&quot; 形式のサイズをパースする</span>
+<span id="L495"><span class="lineNum">     495</span>              : // 例: &quot;5x5_meeting_room&quot; -&gt; Size = [5, 5]</span>
+<span id="L496"><span class="lineNum">     496</span>              : func (l *TemplateLoader) parseSizeFromName(t *ChunkTemplate) error {</span>
+<span id="L497"><span class="lineNum">     497</span>              :         // 名前から &quot;{幅}x{高さ}_&quot; 形式を探す</span>
+<span id="L498"><span class="lineNum">     498</span> <span class="tlaGNC">           1 :         parts := strings.Split(t.Name, &quot;_&quot;)</span></span>
+<span id="L499"><span class="lineNum">     499</span> <span class="tlaGNC">           1 :         if len(parts) == 0 {</span></span>
+<span id="L500"><span class="lineNum">     500</span> <span class="tlaUNC">           0 :                 return errors.New(&quot;chunk name is empty&quot;)</span></span>
 <span id="L501"><span class="lineNum">     501</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L502"><span class="lineNum">     502</span> <span class="tlaGNC">           1 :         return chunk, cells, nil</span></span>
-<span id="L503"><span class="lineNum">     503</span>              : }</span>
-<span id="L504"><span class="lineNum">     504</span>              : </span>
-<span id="L505"><span class="lineNum">     505</span>              : // HasRooms は施設 facility が部屋の絵を持つかを返す</span>
-<span id="L506"><span class="lineNum">     506</span>              : func (l *TemplateLoader) HasRooms(facility rawschema.FacilityId) bool {</span>
-<span id="L507"><span class="lineNum">     507</span> <span class="tlaGNC">           1 :         for _, chunks := range l.chunkCache {</span></span>
-<span id="L508"><span class="lineNum">     508</span> <span class="tlaGNC">           2 :                 if slices.ContainsFunc(chunks, func(c *ChunkTemplate) bool { return c.Facility == facility &amp;&amp; c.Edges != nil }) {</span></span>
-<span id="L509"><span class="lineNum">     509</span> <span class="tlaGNC">           1 :                         return true</span></span>
-<span id="L510"><span class="lineNum">     510</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L511"><span class="lineNum">     511</span>              :         }</span>
-<span id="L512"><span class="lineNum">     512</span> <span class="tlaUNC">           0 :         return false</span></span>
-<span id="L513"><span class="lineNum">     513</span>              : }</span>
+<span id="L502"><span class="lineNum">     502</span>              : </span>
+<span id="L503"><span class="lineNum">     503</span>              :         // 最初の部分が &quot;{幅}x{高さ}&quot; 形式かチェック</span>
+<span id="L504"><span class="lineNum">     504</span> <span class="tlaGNC">           1 :         sizePart := parts[0]</span></span>
+<span id="L505"><span class="lineNum">     505</span> <span class="tlaGNC">           1 :         dimensions := strings.Split(sizePart, &quot;x&quot;)</span></span>
+<span id="L506"><span class="lineNum">     506</span> <span class="tlaGNC">           1 :         if len(dimensions) != 2 {</span></span>
+<span id="L507"><span class="lineNum">     507</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: %s&quot;, errInvalidChunkName, t.Name)</span></span>
+<span id="L508"><span class="lineNum">     508</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L509"><span class="lineNum">     509</span>              : </span>
+<span id="L510"><span class="lineNum">     510</span> <span class="tlaGNC">           1 :         width, err := strconv.Atoi(dimensions[0])</span></span>
+<span id="L511"><span class="lineNum">     511</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L512"><span class="lineNum">     512</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: %s&quot;, errInvalidWidth, dimensions[0])</span></span>
+<span id="L513"><span class="lineNum">     513</span> <span class="tlaGNC">           1 :         }</span></span>
 <span id="L514"><span class="lineNum">     514</span>              : </span>
-<span id="L515"><span class="lineNum">     515</span>              : // roomChoice は部屋の絵と、辺を合わせる向き</span>
-<span id="L516"><span class="lineNum">     516</span>              : type roomChoice struct {</span>
-<span id="L517"><span class="lineNum">     517</span>              :         chunk  *ChunkTemplate</span>
-<span id="L518"><span class="lineNum">     518</span>              :         turns  int</span>
-<span id="L519"><span class="lineNum">     519</span>              :         mirror bool</span>
-<span id="L520"><span class="lineNum">     520</span>              : }</span>
-<span id="L521"><span class="lineNum">     521</span>              : </span>
-<span id="L522"><span class="lineNum">     522</span>              : // FacilityRoom は施設 facility の部屋の絵から、北・東・南・西の辺が edges になる絵と向きを重みで1つ選び、</span>
-<span id="L523"><span class="lineNum">     523</span>              : // 展開して向きを合わせたセル配列を返す。1枚の絵は回転と反転で、合う向きの数だけ候補になる</span>
-<span id="L524"><span class="lineNum">     524</span>              : func (l *TemplateLoader) FacilityRoom(facility rawschema.FacilityId, edges [4]EdgeKind, seed uint64) (*ChunkTemplate, [][]MapCell, error) {</span>
-<span id="L525"><span class="lineNum">     525</span> <span class="tlaGNC">           1 :         var choices []roomChoice</span></span>
-<span id="L526"><span class="lineNum">     526</span> <span class="tlaGNC">           1 :         for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {</span></span>
-<span id="L527"><span class="lineNum">     527</span> <span class="tlaGNC">           1 :                 for _, c := range l.chunkCache[name] {</span></span>
-<span id="L528"><span class="lineNum">     528</span> <span class="tlaGNC">           1 :                         if c.Facility != facility || c.Edges == nil {</span></span>
-<span id="L529"><span class="lineNum">     529</span> <span class="tlaGNC">           1 :                                 continue</span></span>
-<span id="L530"><span class="lineNum">     530</span>              :                         }</span>
-<span id="L531"><span class="lineNum">     531</span> <span class="tlaGNC">           1 :                         for _, mirror := range []bool{false, true} {</span></span>
-<span id="L532"><span class="lineNum">     532</span> <span class="tlaGNC">           1 :                                 for turns := range 4 {</span></span>
-<span id="L533"><span class="lineNum">     533</span> <span class="tlaGNC">           1 :                                         if transformEdges(c.Edges.array(), turns, mirror) == edges {</span></span>
-<span id="L534"><span class="lineNum">     534</span> <span class="tlaGNC">           1 :                                                 choices = append(choices, roomChoice{chunk: c, turns: turns, mirror: mirror})</span></span>
-<span id="L535"><span class="lineNum">     535</span> <span class="tlaGNC">           1 :                                         }</span></span>
-<span id="L536"><span class="lineNum">     536</span>              :                                 }</span>
-<span id="L537"><span class="lineNum">     537</span>              :                         }</span>
-<span id="L538"><span class="lineNum">     538</span>              :                 }</span>
-<span id="L539"><span class="lineNum">     539</span>              :         }</span>
-<span id="L540"><span class="lineNum">     540</span> <span class="tlaGNC">           2 :         i, ok := random.Pick(rand.New(rand.NewPCG(seed, mixSeed(seed, 0))), choices, func(c roomChoice) float64 { return float64(c.chunk.Weight) })</span></span>
-<span id="L541"><span class="lineNum">     541</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
-<span id="L542"><span class="lineNum">     542</span> <span class="tlaGNC">           1 :                 return nil, nil, fmt.Errorf(&quot;facility '%s' room %v: %w&quot;, facility, edges, errNoChunkCandidate)</span></span>
-<span id="L543"><span class="lineNum">     543</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L544"><span class="lineNum">     544</span> <span class="tlaGNC">           1 :         c := choices[i]</span></span>
-<span id="L545"><span class="lineNum">     545</span> <span class="tlaGNC">           1 :         cells, err := c.chunk.ExpandWithPlacements(l, mixSeed(seed, 1))</span></span>
-<span id="L546"><span class="lineNum">     546</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L547"><span class="lineNum">     547</span> <span class="tlaUNC">           0 :                 return nil, nil, err</span></span>
-<span id="L548"><span class="lineNum">     548</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L549"><span class="lineNum">     549</span> <span class="tlaGNC">           1 :         return c.chunk, TransformCells(cells, c.turns, c.mirror), nil</span></span>
-<span id="L550"><span class="lineNum">     550</span>              : }</span>
-<span id="L551"><span class="lineNum">     551</span>              : </span>
-<span id="L552"><span class="lineNum">     552</span>              : // TransformCells は絵を左右に反転してから、左回りに quarterTurns 回だけ90度回したセル配列を返す</span>
-<span id="L553"><span class="lineNum">     553</span>              : func TransformCells(cells [][]MapCell, quarterTurns int, mirror bool) [][]MapCell {</span>
-<span id="L554"><span class="lineNum">     554</span> <span class="tlaGNC">           1 :         out := cells</span></span>
-<span id="L555"><span class="lineNum">     555</span> <span class="tlaGNC">           1 :         if mirror {</span></span>
-<span id="L556"><span class="lineNum">     556</span> <span class="tlaGNC">           1 :                 out = make([][]MapCell, len(cells))</span></span>
-<span id="L557"><span class="lineNum">     557</span> <span class="tlaGNC">           1 :                 for y, row := range cells {</span></span>
-<span id="L558"><span class="lineNum">     558</span> <span class="tlaGNC">           1 :                         out[y] = slices.Clone(row)</span></span>
-<span id="L559"><span class="lineNum">     559</span> <span class="tlaGNC">           1 :                         slices.Reverse(out[y])</span></span>
-<span id="L560"><span class="lineNum">     560</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L561"><span class="lineNum">     561</span>              :         }</span>
-<span id="L562"><span class="lineNum">     562</span> <span class="tlaGNC">           1 :         for range ((quarterTurns % 4) + 4) % 4 {</span></span>
-<span id="L563"><span class="lineNum">     563</span> <span class="tlaGNC">           1 :                 h, w := len(out), len(out[0])</span></span>
-<span id="L564"><span class="lineNum">     564</span> <span class="tlaGNC">           1 :                 turned := make([][]MapCell, w)</span></span>
-<span id="L565"><span class="lineNum">     565</span> <span class="tlaGNC">           1 :                 for ny := range w {</span></span>
-<span id="L566"><span class="lineNum">     566</span> <span class="tlaGNC">           1 :                         turned[ny] = make([]MapCell, h)</span></span>
-<span id="L567"><span class="lineNum">     567</span> <span class="tlaGNC">           1 :                         for nx := range h {</span></span>
-<span id="L568"><span class="lineNum">     568</span> <span class="tlaGNC">           1 :                                 turned[ny][nx] = out[nx][w-1-ny]</span></span>
-<span id="L569"><span class="lineNum">     569</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L570"><span class="lineNum">     570</span>              :                 }</span>
-<span id="L571"><span class="lineNum">     571</span> <span class="tlaGNC">           1 :                 out = turned</span></span>
-<span id="L572"><span class="lineNum">     572</span>              :         }</span>
-<span id="L573"><span class="lineNum">     573</span> <span class="tlaGNC">           1 :         return out</span></span>
-<span id="L574"><span class="lineNum">     574</span>              : }</span>
-<span id="L575"><span class="lineNum">     575</span>              : </span>
-<span id="L576"><span class="lineNum">     576</span>              : // RegisterChunk はチャンクテンプレートをキャッシュに登録する</span>
-<span id="L577"><span class="lineNum">     577</span>              : func (l *TemplateLoader) RegisterChunk(t *ChunkTemplate) {</span>
-<span id="L578"><span class="lineNum">     578</span> <span class="tlaGNC">           1 :         l.chunkCache[t.Name] = append(l.chunkCache[t.Name], t)</span></span>
-<span id="L579"><span class="lineNum">     579</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L580"><span class="lineNum">     580</span>              : </span>
-<span id="L581"><span class="lineNum">     581</span>              : // RegisterPalette はパレットをキャッシュに登録する</span>
-<span id="L582"><span class="lineNum">     582</span>              : func (l *TemplateLoader) RegisterPalette(p *Palette) {</span>
-<span id="L583"><span class="lineNum">     583</span> <span class="tlaGNC">           1 :         l.paletteCache[p.ID] = p</span></span>
-<span id="L584"><span class="lineNum">     584</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L585"><span class="lineNum">     585</span>              : </span>
-<span id="L586"><span class="lineNum">     586</span>              : // registerAllChunks は指定されたディレクトリ配下のすべての.tomlファイルをチャンクとして登録する</span>
-<span id="L587"><span class="lineNum">     587</span>              : func (l *TemplateLoader) registerAllChunks(directories []string) error {</span>
-<span id="L588"><span class="lineNum">     588</span> <span class="tlaGNC">           1 :         for _, dir := range directories {</span></span>
-<span id="L589"><span class="lineNum">     589</span> <span class="tlaGNC">           1 :                 entries, err := fs.ReadDir(assets.FS, dir)</span></span>
-<span id="L590"><span class="lineNum">     590</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
-<span id="L591"><span class="lineNum">     591</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;failed to read directory %s: %w&quot;, dir, err)</span></span>
+<span id="L515"><span class="lineNum">     515</span> <span class="tlaGNC">           1 :         height, err := strconv.Atoi(dimensions[1])</span></span>
+<span id="L516"><span class="lineNum">     516</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L517"><span class="lineNum">     517</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: %s&quot;, errInvalidHeight, dimensions[1])</span></span>
+<span id="L518"><span class="lineNum">     518</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L519"><span class="lineNum">     519</span>              : </span>
+<span id="L520"><span class="lineNum">     520</span> <span class="tlaGNC">           1 :         t.Size = Size{W: width, H: height}</span></span>
+<span id="L521"><span class="lineNum">     521</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L522"><span class="lineNum">     522</span>              : }</span>
+<span id="L523"><span class="lineNum">     523</span>              : </span>
+<span id="L524"><span class="lineNum">     524</span>              : // TransformCells は絵を左右に反転してから、左回りに quarterTurns 回だけ90度回したセル配列を返す</span>
+<span id="L525"><span class="lineNum">     525</span>              : func TransformCells(cells [][]MapCell, quarterTurns int, mirror bool) [][]MapCell {</span>
+<span id="L526"><span class="lineNum">     526</span> <span class="tlaGNC">           1 :         out := cells</span></span>
+<span id="L527"><span class="lineNum">     527</span> <span class="tlaGNC">           1 :         if mirror {</span></span>
+<span id="L528"><span class="lineNum">     528</span> <span class="tlaGNC">           1 :                 out = make([][]MapCell, len(cells))</span></span>
+<span id="L529"><span class="lineNum">     529</span> <span class="tlaGNC">           1 :                 for y, row := range cells {</span></span>
+<span id="L530"><span class="lineNum">     530</span> <span class="tlaGNC">           1 :                         out[y] = slices.Clone(row)</span></span>
+<span id="L531"><span class="lineNum">     531</span> <span class="tlaGNC">           1 :                         slices.Reverse(out[y])</span></span>
+<span id="L532"><span class="lineNum">     532</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L533"><span class="lineNum">     533</span>              :         }</span>
+<span id="L534"><span class="lineNum">     534</span> <span class="tlaGNC">           1 :         for range ((quarterTurns % 4) + 4) % 4 {</span></span>
+<span id="L535"><span class="lineNum">     535</span> <span class="tlaGNC">           1 :                 h, w := len(out), len(out[0])</span></span>
+<span id="L536"><span class="lineNum">     536</span> <span class="tlaGNC">           1 :                 turned := make([][]MapCell, w)</span></span>
+<span id="L537"><span class="lineNum">     537</span> <span class="tlaGNC">           1 :                 for ny := range w {</span></span>
+<span id="L538"><span class="lineNum">     538</span> <span class="tlaGNC">           1 :                         turned[ny] = make([]MapCell, h)</span></span>
+<span id="L539"><span class="lineNum">     539</span> <span class="tlaGNC">           1 :                         for nx := range h {</span></span>
+<span id="L540"><span class="lineNum">     540</span> <span class="tlaGNC">           1 :                                 turned[ny][nx] = out[nx][w-1-ny]</span></span>
+<span id="L541"><span class="lineNum">     541</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L542"><span class="lineNum">     542</span>              :                 }</span>
+<span id="L543"><span class="lineNum">     543</span> <span class="tlaGNC">           1 :                 out = turned</span></span>
+<span id="L544"><span class="lineNum">     544</span>              :         }</span>
+<span id="L545"><span class="lineNum">     545</span> <span class="tlaGNC">           1 :         return out</span></span>
+<span id="L546"><span class="lineNum">     546</span>              : }</span>
+<span id="L547"><span class="lineNum">     547</span>              : </span>
+<span id="L548"><span class="lineNum">     548</span>              : // validate はテンプレート定義の妥当性を検証する</span>
+<span id="L549"><span class="lineNum">     549</span>              : func (l *TemplateLoader) validate(t *ChunkTemplate) error {</span>
+<span id="L550"><span class="lineNum">     550</span> <span class="tlaGNC">           1 :         if t.Name == &quot;&quot; {</span></span>
+<span id="L551"><span class="lineNum">     551</span> <span class="tlaUNC">           0 :                 return errors.New(&quot;chunk name key is empty&quot;)</span></span>
+<span id="L552"><span class="lineNum">     552</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L553"><span class="lineNum">     553</span>              : </span>
+<span id="L554"><span class="lineNum">     554</span> <span class="tlaGNC">           1 :         if t.Weight &lt;= 0 {</span></span>
+<span id="L555"><span class="lineNum">     555</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: %d&quot;, errNonPositiveWeight, t.Weight)</span></span>
+<span id="L556"><span class="lineNum">     556</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L557"><span class="lineNum">     557</span>              : </span>
+<span id="L558"><span class="lineNum">     558</span> <span class="tlaGNC">           1 :         if t.Size.W &lt;= 0 || t.Size.H &lt;= 0 {</span></span>
+<span id="L559"><span class="lineNum">     559</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: %s&quot;, errNonPositiveSize, t.Size)</span></span>
+<span id="L560"><span class="lineNum">     560</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L561"><span class="lineNum">     561</span>              : </span>
+<span id="L562"><span class="lineNum">     562</span> <span class="tlaGNC">           1 :         return l.validateMap(t)</span></span>
+<span id="L563"><span class="lineNum">     563</span>              : }</span>
+<span id="L564"><span class="lineNum">     564</span>              : </span>
+<span id="L565"><span class="lineNum">     565</span>              : // validateMap はマップの妥当性を検証する</span>
+<span id="L566"><span class="lineNum">     566</span>              : func (l *TemplateLoader) validateMap(t *ChunkTemplate) error {</span>
+<span id="L567"><span class="lineNum">     567</span> <span class="tlaGNC">           1 :         if t.Edges != nil {</span></span>
+<span id="L568"><span class="lineNum">     568</span> <span class="tlaGNC">           1 :                 for _, e := range t.Edges.array() {</span></span>
+<span id="L569"><span class="lineNum">     569</span> <span class="tlaGNC">           1 :                         if e != EdgeWall &amp;&amp; e != EdgeDoor &amp;&amp; e != EdgeOpen {</span></span>
+<span id="L570"><span class="lineNum">     570</span> <span class="tlaGNC">           1 :                                 return fmt.Errorf(&quot;%w: %q&quot;, errInvalidEdge, e)</span></span>
+<span id="L571"><span class="lineNum">     571</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L572"><span class="lineNum">     572</span>              :                 }</span>
+<span id="L573"><span class="lineNum">     573</span>              :         }</span>
+<span id="L574"><span class="lineNum">     574</span> <span class="tlaGNC">           1 :         if t.Map == &quot;&quot; {</span></span>
+<span id="L575"><span class="lineNum">     575</span> <span class="tlaGNC">           1 :                 return errMapEmpty</span></span>
+<span id="L576"><span class="lineNum">     576</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L577"><span class="lineNum">     577</span>              : </span>
+<span id="L578"><span class="lineNum">     578</span> <span class="tlaGNC">           1 :         lines := strings.Split(strings.TrimSpace(t.Map), &quot;\n&quot;)</span></span>
+<span id="L579"><span class="lineNum">     579</span> <span class="tlaGNC">           1 :         if len(lines) == 0 {</span></span>
+<span id="L580"><span class="lineNum">     580</span> <span class="tlaUNC">           0 :                 return errMapEmpty</span></span>
+<span id="L581"><span class="lineNum">     581</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L582"><span class="lineNum">     582</span>              : </span>
+<span id="L583"><span class="lineNum">     583</span> <span class="tlaGNC">           1 :         expectedWidth := utf8.RuneCountInString(lines[0])</span></span>
+<span id="L584"><span class="lineNum">     584</span> <span class="tlaGNC">           1 :         if expectedWidth == 0 {</span></span>
+<span id="L585"><span class="lineNum">     585</span> <span class="tlaGNC">           1 :                 return errMapRowEmpty</span></span>
+<span id="L586"><span class="lineNum">     586</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L587"><span class="lineNum">     587</span>              : </span>
+<span id="L588"><span class="lineNum">     588</span> <span class="tlaGNC">           1 :         for i, line := range lines {</span></span>
+<span id="L589"><span class="lineNum">     589</span>              :                 // プレースホルダや部品の位置はバイトの添字で引くので、1文字を1バイトに限る</span>
+<span id="L590"><span class="lineNum">     590</span> <span class="tlaGNC">           2 :                 if j := strings.IndexFunc(line, func(r rune) bool { return r &gt; unicode.MaxASCII }); j &gt;= 0 {</span></span>
+<span id="L591"><span class="lineNum">     591</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;%w: row %d byte %d&quot;, errMapNotASCII, i, j)</span></span>
 <span id="L592"><span class="lineNum">     592</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L593"><span class="lineNum">     593</span>              : </span>
-<span id="L594"><span class="lineNum">     594</span> <span class="tlaGNC">           1 :                 for _, entry := range entries {</span></span>
-<span id="L595"><span class="lineNum">     595</span> <span class="tlaGNC">           1 :                         if entry.IsDir() || !strings.HasSuffix(entry.Name(), &quot;.toml&quot;) {</span></span>
-<span id="L596"><span class="lineNum">     596</span> <span class="tlaUNC">           0 :                                 continue</span></span>
-<span id="L597"><span class="lineNum">     597</span>              :                         }</span>
+<span id="L593"><span class="lineNum">     593</span> <span class="tlaGNC">           1 :                 lineWidth := utf8.RuneCountInString(line)</span></span>
+<span id="L594"><span class="lineNum">     594</span> <span class="tlaGNC">           1 :                 if lineWidth != expectedWidth {</span></span>
+<span id="L595"><span class="lineNum">     595</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;%w: row %d expected %d, got %d&quot;, errMapRowLengthMismatch, i, expectedWidth, lineWidth)</span></span>
+<span id="L596"><span class="lineNum">     596</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L597"><span class="lineNum">     597</span>              :         }</span>
 <span id="L598"><span class="lineNum">     598</span>              : </span>
-<span id="L599"><span class="lineNum">     599</span> <span class="tlaGNC">           1 :                         path := dir + &quot;/&quot; + entry.Name()</span></span>
-<span id="L600"><span class="lineNum">     600</span> <span class="tlaGNC">           1 :                         if err := l.loadChunk(path); err != nil {</span></span>
-<span id="L601"><span class="lineNum">     601</span> <span class="tlaUNC">           0 :                                 return err</span></span>
-<span id="L602"><span class="lineNum">     602</span> <span class="tlaUNC">           0 :                         }</span></span>
-<span id="L603"><span class="lineNum">     603</span>              :                 }</span>
-<span id="L604"><span class="lineNum">     604</span>              :         }</span>
-<span id="L605"><span class="lineNum">     605</span>              : </span>
-<span id="L606"><span class="lineNum">     606</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L607"><span class="lineNum">     607</span>              : }</span>
-<span id="L608"><span class="lineNum">     608</span>              : </span>
-<span id="L609"><span class="lineNum">     609</span>              : // registerAllPalettes は指定されたディレクトリ配下のすべての.tomlファイルをパレットとして登録する</span>
-<span id="L610"><span class="lineNum">     610</span>              : func (l *TemplateLoader) registerAllPalettes(directories []string) error {</span>
-<span id="L611"><span class="lineNum">     611</span> <span class="tlaGNC">           1 :         paletteLoader := NewPaletteLoader()</span></span>
-<span id="L612"><span class="lineNum">     612</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L613"><span class="lineNum">     613</span> <span class="tlaGNC">           1 :         for _, dir := range directories {</span></span>
-<span id="L614"><span class="lineNum">     614</span> <span class="tlaGNC">           1 :                 entries, err := fs.ReadDir(assets.FS, dir)</span></span>
-<span id="L615"><span class="lineNum">     615</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
-<span id="L616"><span class="lineNum">     616</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;failed to read directory %s: %w&quot;, dir, err)</span></span>
-<span id="L617"><span class="lineNum">     617</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L618"><span class="lineNum">     618</span>              : </span>
-<span id="L619"><span class="lineNum">     619</span> <span class="tlaGNC">           1 :                 for _, entry := range entries {</span></span>
-<span id="L620"><span class="lineNum">     620</span> <span class="tlaGNC">           1 :                         if entry.IsDir() || !strings.HasSuffix(entry.Name(), &quot;.toml&quot;) {</span></span>
-<span id="L621"><span class="lineNum">     621</span> <span class="tlaUNC">           0 :                                 continue</span></span>
-<span id="L622"><span class="lineNum">     622</span>              :                         }</span>
+<span id="L599"><span class="lineNum">     599</span> <span class="tlaGNC">           1 :         actualWidth := expectedWidth</span></span>
+<span id="L600"><span class="lineNum">     600</span> <span class="tlaGNC">           1 :         actualHeight := len(lines)</span></span>
+<span id="L601"><span class="lineNum">     601</span> <span class="tlaGNC">           1 :         if actualWidth != t.Size.W || actualHeight != t.Size.H {</span></span>
+<span id="L602"><span class="lineNum">     602</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;%w: actual size [%d, %d], defined size %s&quot;, errMapSizeMismatch, actualWidth, actualHeight, t.Size)</span></span>
+<span id="L603"><span class="lineNum">     603</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L604"><span class="lineNum">     604</span>              : </span>
+<span id="L605"><span class="lineNum">     605</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L606"><span class="lineNum">     606</span>              : }</span>
+<span id="L607"><span class="lineNum">     607</span>              : </span>
+<span id="L608"><span class="lineNum">     608</span>              : // loadChunk はチャンク定義を読み込んでキャッシュする</span>
+<span id="L609"><span class="lineNum">     609</span>              : // 同じ名前のチャンクが複数ある場合、すべて登録される（バリエーション）</span>
+<span id="L610"><span class="lineNum">     610</span>              : func (l *TemplateLoader) loadChunk(path string) error {</span>
+<span id="L611"><span class="lineNum">     611</span> <span class="tlaGNC">           1 :         templates, err := l.LoadFile(path)</span></span>
+<span id="L612"><span class="lineNum">     612</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L613"><span class="lineNum">     613</span> <span class="tlaGNC">           1 :                 return fmt.Errorf(&quot;failed to read chunk: %w&quot;, err)</span></span>
+<span id="L614"><span class="lineNum">     614</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L615"><span class="lineNum">     615</span>              : </span>
+<span id="L616"><span class="lineNum">     616</span> <span class="tlaGNC">           1 :         for i := range templates {</span></span>
+<span id="L617"><span class="lineNum">     617</span> <span class="tlaGNC">           1 :                 name := templates[i].Name</span></span>
+<span id="L618"><span class="lineNum">     618</span> <span class="tlaGNC">           1 :                 l.chunkCache[name] = append(l.chunkCache[name], &amp;templates[i])</span></span>
+<span id="L619"><span class="lineNum">     619</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L620"><span class="lineNum">     620</span>              : </span>
+<span id="L621"><span class="lineNum">     621</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L622"><span class="lineNum">     622</span>              : }</span>
 <span id="L623"><span class="lineNum">     623</span>              : </span>
-<span id="L624"><span class="lineNum">     624</span> <span class="tlaGNC">           1 :                         path := dir + &quot;/&quot; + entry.Name()</span></span>
-<span id="L625"><span class="lineNum">     625</span> <span class="tlaGNC">           1 :                         palette, err := paletteLoader.LoadFile(path)</span></span>
-<span id="L626"><span class="lineNum">     626</span> <span class="tlaGNC">           1 :                         if err != nil {</span></span>
-<span id="L627"><span class="lineNum">     627</span> <span class="tlaUNC">           0 :                                 return fmt.Errorf(&quot;failed to read palette %s: %w&quot;, path, err)</span></span>
-<span id="L628"><span class="lineNum">     628</span> <span class="tlaUNC">           0 :                         }</span></span>
-<span id="L629"><span class="lineNum">     629</span>              : </span>
-<span id="L630"><span class="lineNum">     630</span> <span class="tlaGNC">           1 :                         l.paletteCache[palette.ID] = palette</span></span>
-<span id="L631"><span class="lineNum">     631</span>              :                 }</span>
-<span id="L632"><span class="lineNum">     632</span>              :         }</span>
-<span id="L633"><span class="lineNum">     633</span>              : </span>
-<span id="L634"><span class="lineNum">     634</span> <span class="tlaGNC">           1 :         return nil</span></span>
-<span id="L635"><span class="lineNum">     635</span>              : }</span>
+<span id="L624"><span class="lineNum">     624</span>              : // registerAllChunks は指定されたディレクトリ配下のすべての.tomlファイルをチャンクとして登録する</span>
+<span id="L625"><span class="lineNum">     625</span>              : func (l *TemplateLoader) registerAllChunks(directories []string) error {</span>
+<span id="L626"><span class="lineNum">     626</span> <span class="tlaGNC">           1 :         for _, dir := range directories {</span></span>
+<span id="L627"><span class="lineNum">     627</span> <span class="tlaGNC">           1 :                 entries, err := fs.ReadDir(assets.FS, dir)</span></span>
+<span id="L628"><span class="lineNum">     628</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
+<span id="L629"><span class="lineNum">     629</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;failed to read directory %s: %w&quot;, dir, err)</span></span>
+<span id="L630"><span class="lineNum">     630</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L631"><span class="lineNum">     631</span>              : </span>
+<span id="L632"><span class="lineNum">     632</span> <span class="tlaGNC">           1 :                 for _, entry := range entries {</span></span>
+<span id="L633"><span class="lineNum">     633</span> <span class="tlaGNC">           1 :                         if entry.IsDir() || !strings.HasSuffix(entry.Name(), &quot;.toml&quot;) {</span></span>
+<span id="L634"><span class="lineNum">     634</span> <span class="tlaUNC">           0 :                                 continue</span></span>
+<span id="L635"><span class="lineNum">     635</span>              :                         }</span>
 <span id="L636"><span class="lineNum">     636</span>              : </span>
-<span id="L637"><span class="lineNum">     637</span>              : // validatePalettesDisjoint は、絵ごとに重ねるパレットどうしが同じ文字を持たないことを検証する。</span>
-<span id="L638"><span class="lineNum">     638</span>              : // 重ねる順で文字の意味が変わらないよう、1つの文字は1つのパレットだけが定める。</span>
-<span id="L639"><span class="lineNum">     639</span>              : // 床の戦利品を家具に重ねる文字は、同じパレットの中で書く</span>
-<span id="L640"><span class="lineNum">     640</span>              : func (l *TemplateLoader) validatePalettesDisjoint() error {</span>
-<span id="L641"><span class="lineNum">     641</span> <span class="tlaGNC">           1 :         var errs []error</span></span>
-<span id="L642"><span class="lineNum">     642</span> <span class="tlaGNC">           1 :         for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {</span></span>
-<span id="L643"><span class="lineNum">     643</span> <span class="tlaGNC">           1 :                 for _, c := range l.chunkCache[name] {</span></span>
-<span id="L644"><span class="lineNum">     644</span> <span class="tlaGNC">           1 :                         owner := map[string]string{}</span></span>
-<span id="L645"><span class="lineNum">     645</span> <span class="tlaGNC">           1 :                         for _, id := range c.Palettes {</span></span>
-<span id="L646"><span class="lineNum">     646</span> <span class="tlaGNC">           1 :                                 p, ok := l.paletteCache[id]</span></span>
-<span id="L647"><span class="lineNum">     647</span> <span class="tlaGNC">           1 :                                 if !ok {</span></span>
-<span id="L648"><span class="lineNum">     648</span> <span class="tlaGNC">           1 :                                         errs = append(errs, fmt.Errorf(&quot;chunk %s: %w: '%s'&quot;, name, errPaletteNotFound, id))</span></span>
-<span id="L649"><span class="lineNum">     649</span> <span class="tlaGNC">           1 :                                         continue</span></span>
-<span id="L650"><span class="lineNum">     650</span>              :                                 }</span>
-<span id="L651"><span class="lineNum">     651</span> <span class="tlaGNC">           1 :                                 for _, char := range slices.Sorted(slices.Values(p.chars())) {</span></span>
-<span id="L652"><span class="lineNum">     652</span> <span class="tlaGNC">           1 :                                         other, ok := owner[char]</span></span>
-<span id="L653"><span class="lineNum">     653</span> <span class="tlaGNC">           1 :                                         if !ok {</span></span>
-<span id="L654"><span class="lineNum">     654</span> <span class="tlaGNC">           1 :                                                 owner[char] = id</span></span>
-<span id="L655"><span class="lineNum">     655</span> <span class="tlaGNC">           1 :                                                 continue</span></span>
-<span id="L656"><span class="lineNum">     656</span>              :                                         }</span>
-<span id="L657"><span class="lineNum">     657</span> <span class="tlaGNC">           1 :                                         errs = append(errs, fmt.Errorf(&quot;chunk %s: %w: %q in %s and %s&quot;, name, errPaletteCharOverlap, char, other, id))</span></span>
-<span id="L658"><span class="lineNum">     658</span>              :                                 }</span>
-<span id="L659"><span class="lineNum">     659</span>              :                         }</span>
-<span id="L660"><span class="lineNum">     660</span>              :                 }</span>
-<span id="L661"><span class="lineNum">     661</span>              :         }</span>
-<span id="L662"><span class="lineNum">     662</span> <span class="tlaGNC">           1 :         return errors.Join(errs...)</span></span>
-<span id="L663"><span class="lineNum">     663</span>              : }</span>
-<span id="L664"><span class="lineNum">     664</span>              : </span>
-<span id="L665"><span class="lineNum">     665</span>              : // LoadTemplateByName はテンプレート名で展開済みテンプレートとパレットと解決済みセル配列を取得する。</span>
-<span id="L666"><span class="lineNum">     666</span>              : // 同じ名前のバリエーションが複数ある場合、重み付きランダム選択する。</span>
-<span id="L667"><span class="lineNum">     667</span>              : // 各チャンクは自身のパレットで独立に解決する</span>
-<span id="L668"><span class="lineNum">     668</span>              : func (l *TemplateLoader) LoadTemplateByName(name string, seed uint64) (*ChunkTemplate, *Palette, [][]MapCell, error) {</span>
-<span id="L669"><span class="lineNum">     669</span> <span class="tlaGNC">           1 :         chunks, err := l.GetChunks(name)</span></span>
-<span id="L670"><span class="lineNum">     670</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L671"><span class="lineNum">     671</span> <span class="tlaGNC">           1 :                 return nil, nil, nil, err</span></span>
-<span id="L672"><span class="lineNum">     672</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L673"><span class="lineNum">     673</span>              : </span>
-<span id="L674"><span class="lineNum">     674</span>              :         // 重み付きランダム選択</span>
-<span id="L675"><span class="lineNum">     675</span> <span class="tlaGNC">           1 :         rng := rand.New(rand.NewPCG(seed, seed))</span></span>
-<span id="L676"><span class="lineNum">     676</span> <span class="tlaGNC">           1 :         template, err := l.selectChunkByWeightFromList(chunks, rng)</span></span>
-<span id="L677"><span class="lineNum">     677</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L678"><span class="lineNum">     678</span> <span class="tlaUNC">           0 :                 return nil, nil, nil, err</span></span>
-<span id="L679"><span class="lineNum">     679</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L680"><span class="lineNum">     680</span>              : </span>
-<span id="L681"><span class="lineNum">     681</span> <span class="tlaGNC">           1 :         templateCopy := *template</span></span>
-<span id="L682"><span class="lineNum">     682</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L683"><span class="lineNum">     683</span> <span class="tlaGNC">           1 :         palettes := make([]*Palette, 0, len(templateCopy.Palettes))</span></span>
-<span id="L684"><span class="lineNum">     684</span> <span class="tlaGNC">           1 :         for _, paletteName := range templateCopy.Palettes {</span></span>
-<span id="L685"><span class="lineNum">     685</span> <span class="tlaGNC">           1 :                 palette, ok := l.paletteCache[paletteName]</span></span>
-<span id="L686"><span class="lineNum">     686</span> <span class="tlaGNC">           1 :                 if !ok {</span></span>
-<span id="L687"><span class="lineNum">     687</span> <span class="tlaGNC">           1 :                         return nil, nil, nil, fmt.Errorf(&quot;%w: '%s'; register it in advance with RegisterPalette&quot;, errPaletteNotFound, paletteName)</span></span>
-<span id="L688"><span class="lineNum">     688</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L689"><span class="lineNum">     689</span> <span class="tlaGNC">           1 :                 palettes = append(palettes, palette)</span></span>
-<span id="L690"><span class="lineNum">     690</span>              :         }</span>
-<span id="L691"><span class="lineNum">     691</span>              : </span>
-<span id="L692"><span class="lineNum">     692</span> <span class="tlaGNC">           1 :         mergedPalette := MergePalettes(palettes...)</span></span>
-<span id="L693"><span class="lineNum">     693</span> <span class="tlaGNC">           1 : </span></span>
-<span id="L694"><span class="lineNum">     694</span>              :         // セル配列に展開する</span>
-<span id="L695"><span class="lineNum">     695</span> <span class="tlaGNC">           1 :         resolvedMap, err := templateCopy.ExpandWithPlacements(l, seed)</span></span>
-<span id="L696"><span class="lineNum">     696</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L697"><span class="lineNum">     697</span> <span class="tlaUNC">           0 :                 return nil, nil, nil, fmt.Errorf(&quot;failed to expand chunk: %w&quot;, err)</span></span>
-<span id="L698"><span class="lineNum">     698</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L699"><span class="lineNum">     699</span>              : </span>
-<span id="L700"><span class="lineNum">     700</span> <span class="tlaGNC">           1 :         return &amp;templateCopy, mergedPalette, resolvedMap, nil</span></span>
+<span id="L637"><span class="lineNum">     637</span> <span class="tlaGNC">           1 :                         path := dir + &quot;/&quot; + entry.Name()</span></span>
+<span id="L638"><span class="lineNum">     638</span> <span class="tlaGNC">           1 :                         if err := l.loadChunk(path); err != nil {</span></span>
+<span id="L639"><span class="lineNum">     639</span> <span class="tlaUNC">           0 :                                 return err</span></span>
+<span id="L640"><span class="lineNum">     640</span> <span class="tlaUNC">           0 :                         }</span></span>
+<span id="L641"><span class="lineNum">     641</span>              :                 }</span>
+<span id="L642"><span class="lineNum">     642</span>              :         }</span>
+<span id="L643"><span class="lineNum">     643</span>              : </span>
+<span id="L644"><span class="lineNum">     644</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L645"><span class="lineNum">     645</span>              : }</span>
+<span id="L646"><span class="lineNum">     646</span>              : </span>
+<span id="L647"><span class="lineNum">     647</span>              : // registerAllPalettes は指定されたディレクトリ配下のすべての.tomlファイルをパレットとして登録する</span>
+<span id="L648"><span class="lineNum">     648</span>              : func (l *TemplateLoader) registerAllPalettes(directories []string) error {</span>
+<span id="L649"><span class="lineNum">     649</span> <span class="tlaGNC">           1 :         paletteLoader := NewPaletteLoader()</span></span>
+<span id="L650"><span class="lineNum">     650</span> <span class="tlaGNC">           1 : </span></span>
+<span id="L651"><span class="lineNum">     651</span> <span class="tlaGNC">           1 :         for _, dir := range directories {</span></span>
+<span id="L652"><span class="lineNum">     652</span> <span class="tlaGNC">           1 :                 entries, err := fs.ReadDir(assets.FS, dir)</span></span>
+<span id="L653"><span class="lineNum">     653</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
+<span id="L654"><span class="lineNum">     654</span> <span class="tlaGNC">           1 :                         return fmt.Errorf(&quot;failed to read directory %s: %w&quot;, dir, err)</span></span>
+<span id="L655"><span class="lineNum">     655</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L656"><span class="lineNum">     656</span>              : </span>
+<span id="L657"><span class="lineNum">     657</span> <span class="tlaGNC">           1 :                 for _, entry := range entries {</span></span>
+<span id="L658"><span class="lineNum">     658</span> <span class="tlaGNC">           1 :                         if entry.IsDir() || !strings.HasSuffix(entry.Name(), &quot;.toml&quot;) {</span></span>
+<span id="L659"><span class="lineNum">     659</span> <span class="tlaUNC">           0 :                                 continue</span></span>
+<span id="L660"><span class="lineNum">     660</span>              :                         }</span>
+<span id="L661"><span class="lineNum">     661</span>              : </span>
+<span id="L662"><span class="lineNum">     662</span> <span class="tlaGNC">           1 :                         path := dir + &quot;/&quot; + entry.Name()</span></span>
+<span id="L663"><span class="lineNum">     663</span> <span class="tlaGNC">           1 :                         palette, err := paletteLoader.LoadFile(path)</span></span>
+<span id="L664"><span class="lineNum">     664</span> <span class="tlaGNC">           1 :                         if err != nil {</span></span>
+<span id="L665"><span class="lineNum">     665</span> <span class="tlaUNC">           0 :                                 return fmt.Errorf(&quot;failed to read palette %s: %w&quot;, path, err)</span></span>
+<span id="L666"><span class="lineNum">     666</span> <span class="tlaUNC">           0 :                         }</span></span>
+<span id="L667"><span class="lineNum">     667</span>              : </span>
+<span id="L668"><span class="lineNum">     668</span> <span class="tlaGNC">           1 :                         l.paletteCache[palette.ID] = palette</span></span>
+<span id="L669"><span class="lineNum">     669</span>              :                 }</span>
+<span id="L670"><span class="lineNum">     670</span>              :         }</span>
+<span id="L671"><span class="lineNum">     671</span>              : </span>
+<span id="L672"><span class="lineNum">     672</span> <span class="tlaGNC">           1 :         return nil</span></span>
+<span id="L673"><span class="lineNum">     673</span>              : }</span>
+<span id="L674"><span class="lineNum">     674</span>              : </span>
+<span id="L675"><span class="lineNum">     675</span>              : // validatePalettesDisjoint は、絵ごとに重ねるパレットどうしが同じ文字を持たないことを検証する。</span>
+<span id="L676"><span class="lineNum">     676</span>              : // 重ねる順で文字の意味が変わらないよう、1つの文字は1つのパレットだけが定める。</span>
+<span id="L677"><span class="lineNum">     677</span>              : // 床の戦利品を家具に重ねる文字は、同じパレットの中で書く</span>
+<span id="L678"><span class="lineNum">     678</span>              : func (l *TemplateLoader) validatePalettesDisjoint() error {</span>
+<span id="L679"><span class="lineNum">     679</span> <span class="tlaGNC">           1 :         var errs []error</span></span>
+<span id="L680"><span class="lineNum">     680</span> <span class="tlaGNC">           1 :         for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {</span></span>
+<span id="L681"><span class="lineNum">     681</span> <span class="tlaGNC">           1 :                 for _, c := range l.chunkCache[name] {</span></span>
+<span id="L682"><span class="lineNum">     682</span> <span class="tlaGNC">           1 :                         owner := map[string]string{}</span></span>
+<span id="L683"><span class="lineNum">     683</span> <span class="tlaGNC">           1 :                         for _, id := range c.Palettes {</span></span>
+<span id="L684"><span class="lineNum">     684</span> <span class="tlaGNC">           1 :                                 p, ok := l.paletteCache[id]</span></span>
+<span id="L685"><span class="lineNum">     685</span> <span class="tlaGNC">           1 :                                 if !ok {</span></span>
+<span id="L686"><span class="lineNum">     686</span> <span class="tlaGNC">           1 :                                         errs = append(errs, fmt.Errorf(&quot;chunk %s: %w: '%s'&quot;, name, errPaletteNotFound, id))</span></span>
+<span id="L687"><span class="lineNum">     687</span> <span class="tlaGNC">           1 :                                         continue</span></span>
+<span id="L688"><span class="lineNum">     688</span>              :                                 }</span>
+<span id="L689"><span class="lineNum">     689</span> <span class="tlaGNC">           1 :                                 for _, char := range slices.Sorted(slices.Values(p.chars())) {</span></span>
+<span id="L690"><span class="lineNum">     690</span> <span class="tlaGNC">           1 :                                         other, ok := owner[char]</span></span>
+<span id="L691"><span class="lineNum">     691</span> <span class="tlaGNC">           1 :                                         if !ok {</span></span>
+<span id="L692"><span class="lineNum">     692</span> <span class="tlaGNC">           1 :                                                 owner[char] = id</span></span>
+<span id="L693"><span class="lineNum">     693</span> <span class="tlaGNC">           1 :                                                 continue</span></span>
+<span id="L694"><span class="lineNum">     694</span>              :                                         }</span>
+<span id="L695"><span class="lineNum">     695</span> <span class="tlaGNC">           1 :                                         errs = append(errs, fmt.Errorf(&quot;chunk %s: %w: %q in %s and %s&quot;, name, errPaletteCharOverlap, char, other, id))</span></span>
+<span id="L696"><span class="lineNum">     696</span>              :                                 }</span>
+<span id="L697"><span class="lineNum">     697</span>              :                         }</span>
+<span id="L698"><span class="lineNum">     698</span>              :                 }</span>
+<span id="L699"><span class="lineNum">     699</span>              :         }</span>
+<span id="L700"><span class="lineNum">     700</span> <span class="tlaGNC">           1 :         return errors.Join(errs...)</span></span>
 <span id="L701"><span class="lineNum">     701</span>              : }</span>
 <span id="L702"><span class="lineNum">     702</span>              : </span>
 <span id="L703"><span class="lineNum">     703</span>              : // selectChunkByWeight は重みづけランダム選択でチャンクを選択する</span>

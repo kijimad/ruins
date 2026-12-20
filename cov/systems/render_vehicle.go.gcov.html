@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 13:05:13</td>
+            <td class="headerValue">2026-12-20 14:26:44</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -104,7 +104,7 @@
 <span id="L42"><span class="lineNum">      42</span>              : }</span>
 <span id="L43"><span class="lineNum">      43</span>              : </span>
 <span id="L44"><span class="lineNum">      44</span>              : // apply は点 (px, pz) を車体の中心の周りに回す</span>
-<span id="L45"><span class="lineNum">      45</span>              : func (x bodyXform) apply(px, pz float64) (float64, float64) {</span>
+<span id="L45"><span class="lineNum">      45</span>              : func (x bodyXform) apply(px, pz float64) (rx, rz float64) {</span>
 <span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">           1 :         dx, dz := px-x.cx, pz-x.cz</span></span>
 <span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">           1 :         return x.cx + dx*x.cos - dz*x.sin, x.cz + dx*x.sin + dz*x.cos</span></span>
 <span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">           1 : }</span></span>
