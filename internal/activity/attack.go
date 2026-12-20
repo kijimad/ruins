@@ -289,7 +289,7 @@ func applyHit(actor, target ecs.Entity, world w.World, attack gc.Attacker, attac
 	mult := elementMult(target, attack.GetElement(), world)
 	// 道具の倍率と硬さは最低保証の後に当て、道具が必須なのに無いときや硬さを超えないときは確実に0にする
 	damage := max(max(calculateDamage(actor, target, world, attack, opts.critical, opts.damageMod, mult), 0)*
-		toolDamageMultiplier(world, opts.weapon, target)-propHardness(world, target), 0)
+		toolDamageMultiplier(world, opts.weapon, target)-query.PropHardness(world, target), 0)
 
 	logAttackResult(actor, target, world, true, opts.critical, damage, attackMethodName)
 	logElementAffinity(actor, target, world, attack.GetElement(), mult)

@@ -225,14 +225,21 @@ func (st *LookAroundState) drawEntityInfo(world w.World, entity ecs.Entity, coun
 		}
 		drawText(fmt.Sprintf("  %s: %d/%d", label, hp.Current, hp.Max))
 	}
-	if world.Components.Prop.Has(entity) {
-		if h := raw.PropHardness(world.Resources.RawMaster, query.GetEntityID(entity, world)); h > 0 {
-			drawText(fmt.Sprintf("  %s: %d", query.T(world, "Hardness"), h))
-		}
+	if line, ok := hardnessLine(world, entity); ok {
+		drawText("  " + line)
 	}
 	if line, ok := toolRequiredLine(world, entity); ok {
 		drawText("  " + line)
 	}
+}
+
+// hardnessLine は prop が硬さを持つとき、その値の行を返す
+func hardnessLine(world w.World, entity ecs.Entity) (string, bool) {
+	h := query.PropHardness(world, entity)
+	if h == 0 {
+		return "", false
+	}
+	return fmt.Sprintf("%s: %d", query.T(world, "Hardness"), h), true
 }
 
 // toolRequiredLine は prop の分解定義が合う道具を要るとき、その説明の行を返す

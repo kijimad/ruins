@@ -50,21 +50,6 @@ func TestToolDamageMultiplier(t *testing.T) {
 	}
 }
 
-func TestPropHardness(t *testing.T) {
-	t.Parallel()
-	world := testutil.InitTestWorld(t)
-	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
-	require.NoError(t, err)
-	machine, err := lifecycle.SpawnProp(world, "vending_machine", 10, 9)
-	require.NoError(t, err)
-	crate, err := lifecycle.SpawnProp(world, "wooden_crate", 11, 9)
-	require.NoError(t, err)
-
-	assert.Equal(t, []int{15, 0, 0}, []int{
-		propHardness(world, machine), propHardness(world, crate), propHardness(world, player),
-	})
-}
-
 func TestToolGrade_物を持たない攻撃は道具なしを返す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

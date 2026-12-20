@@ -49,14 +49,6 @@ func toolDamageMultiplier(world w.World, weapon, target ecs.Entity) int {
 	return 1
 }
 
-// propHardness は prop の target が1撃のダメージから引く硬さを返す。prop でなければ0
-func propHardness(world w.World, target ecs.Entity) int {
-	if !world.Components.Prop.Has(target) {
-		return 0
-	}
-	return raw.PropHardness(world.Resources.RawMaster, query.GetEntityID(target, world))
-}
-
 // salvageRoll は weapon で壊したときの抽選を決める。合う道具で壊したか、道具の分類が無い定義なら全枠を出す
 func salvageRoll(world w.World, weapon ecs.Entity, def *rawschema.Disassembly) (grade int, full, withTool bool) {
 	grade, withTool = toolGrade(world, weapon, def)

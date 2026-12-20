@@ -57,13 +57,13 @@ func buildDistanceMap(world w.World, m *plane.DistanceMap[consts.Tile], targets 
 			continue
 		}
 		id := GetEntityID(q.Entity(), world)
-		t, seen := tough[id]
+		blocked, seen := tough[id]
 		if !seen {
 			def, ok := raw.FindDisassembly(world.Resources.RawMaster, id)
-			t = ok && raw.ToolRequired(def) || raw.PropHardness(world.Resources.RawMaster, id) > 0
-			tough[id] = t
+			blocked = (ok && raw.ToolRequired(def)) || PropHardness(world, q.Entity()) > 0
+			tough[id] = blocked
 		}
-		if !t {
+		if !blocked {
 			m.SetCost(g.Coord, gc.DistanceMapObstacleCost)
 		}
 	}

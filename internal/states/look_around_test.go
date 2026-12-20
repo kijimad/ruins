@@ -155,6 +155,33 @@ func TestLookAroundState_CursorMovement(t *testing.T) {
 	}
 }
 
+func TestHardnessLine(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name     string
+		prop     string
+		wantLine string
+		wantOK   bool
+	}{
+		{"硬い自販機は硬さを出す", "vending_machine", "Hardness: 15", true},
+		{"硬さの無い木箱は出さない", "wooden_crate", "", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			query.GetUserSettings(world).Language = "en"
+			prop, err := lifecycle.SpawnProp(world, tt.prop, 5, 5)
+			require.NoError(t, err)
+
+			line, ok := hardnessLine(world, prop)
+
+			assert.Equal(t, tt.wantOK, ok)
+			assert.Equal(t, tt.wantLine, line)
+		})
+	}
+}
+
 func TestToolRequiredLine(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
