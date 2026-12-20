@@ -253,9 +253,9 @@ func TestFacilityTemplates_全施設に絵がある(t *testing.T) {
 	require.NoError(t, err)
 
 	facilities := raw.PtrSlice(raws.Facilities)
-	want := make([]string, 0, len(facilities))
+	want := make([]rawschema.FacilityId, 0, len(facilities))
 	for _, f := range facilities {
-		want = append(want, string(f.Id))
+		want = append(want, f.Id)
 	}
 	assert.ElementsMatch(t, want, loader.Facilities())
 }
@@ -705,7 +705,7 @@ func TestFacilityTemplates_家と宿の備え付けは出る絵と出ない絵�
 		bedding[string(props[i].Id)] = props[i].Bedding != nil
 	}
 
-	for _, fac := range []string{"house", "ryokan", "minshuku"} {
+	for _, fac := range []rawschema.FacilityId{"house", "ryokan", "minshuku"} {
 		fireplaceCounts := map[int]bool{}
 		hasBeds := map[bool]bool{}
 		for _, name := range loader.FacilityChunkNames(fac) {

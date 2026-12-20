@@ -137,7 +137,7 @@ func TestLayShorePiers_取水場の桟橋は入口の扉の2列から北の湖�
 	lot := lots[i]
 	loader, err := maptemplate.FacilityTemplates()
 	require.NoError(t, err)
-	_, room, err := loader.FacilityRoom(string(lot.facility), lot.roomEdges(lot.entrance()), 0)
+	_, room, err := loader.FacilityRoom(lot.facility, lot.roomEdges(lot.entrance()), 0)
 	require.NoError(t, err)
 	var doors []consts.Tile
 	for x, c := range room[0] {
@@ -275,7 +275,7 @@ func TestFacilityTemplates_湖に接する区域の地区に建つ施設は主�
 		zones := raw.DistrictZones(d)
 		for _, f := range raw.PtrSlice(raws.Facilities) {
 			if slices.ContainsFunc(f.Zones, func(z rawschema.FacilityZone) bool { return slices.Contains(zones, z.Zone) }) {
-				got[string(f.Id)] = loader.HasRooms(string(f.Id))
+				got[string(f.Id)] = loader.HasRooms(f.Id)
 			}
 		}
 	}
@@ -299,7 +299,7 @@ func TestFacilityTemplates_湖畔の1棟の絵の北の板は桟橋の2列にそ
 	require.NoError(t, err)
 
 	got := map[string][]consts.Tile{}
-	for _, fac := range []string{"lakeside_plaza", "campsite", "fishing_hut"} {
+	for _, fac := range []rawschema.FacilityId{"lakeside_plaza", "campsite", "fishing_hut"} {
 		for _, name := range loader.FacilityChunkNames(fac) {
 			_, _, cells, err := loader.LoadTemplateByName(name, 0)
 			require.NoError(t, err)

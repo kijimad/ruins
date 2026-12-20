@@ -104,7 +104,7 @@ func facilityCells(fac rawschema.FacilityId, seed uint64) ([][]maptemplate.MapCe
 	if err != nil {
 		return nil, fmt.Errorf("failed to load facility templates: %w", err)
 	}
-	_, cells, err := loader.FacilityChunk(string(fac), seed)
+	_, cells, err := loader.FacilityChunk(fac, seed)
 	if err != nil {
 		return nil, fmt.Errorf("failed to plan facility %q: %w", fac, err)
 	}

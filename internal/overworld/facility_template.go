@@ -33,7 +33,7 @@ func planFacility(loader *maptemplate.TemplateLoader, fac rawschema.FacilityId, 
 
 // planFacilityTurned は施設 fac の絵を1枚選び、左回りに turns 回だけ回して展開する。左右の反転は rng で半々に選ぶ
 func planFacilityTurned(loader *maptemplate.TemplateLoader, fac rawschema.FacilityId, seed uint64, rng *rand.Rand, turns int) ([][]maptemplate.MapCell, error) {
-	_, cells, err := loader.FacilityChunk(string(fac), seed)
+	_, cells, err := loader.FacilityChunk(fac, seed)
 	if err != nil {
 		return nil, err
 	}

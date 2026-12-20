@@ -72,8 +72,8 @@ func TestBuilding_部屋で組む建物は入口から全ての部屋へ入れ�
 }
 
 // roomLots は部屋の絵で組む施設 fac が取りうる区画を返す。大きさの候補を縮めた全ての大きさを seed 30 個ずつ、施設の行の中の繋がりで組む
-func roomLots(raws rawschema.Raws, fac string) []buildingLot {
-	f, _ := raw.GetFacility(raws, rawschema.FacilityId(fac))
+func roomLots(raws rawschema.Raws, fac rawschema.FacilityId) []buildingLot {
+	f, _ := raw.GetFacility(raws, fac)
 	interior := rawschema.FacilityInteriorRooms
 	if f.Interior != nil {
 		interior = *f.Interior
@@ -86,7 +86,7 @@ func roomLots(raws rawschema.Raws, fac string) []buildingLot {
 	for w := consts.Chunk(1); w <= maxW; w++ {
 		for h := consts.Chunk(1); h <= maxH; h++ {
 			for seed := range uint64(30) {
-				out = append(out, buildingLot{facility: rawschema.FacilityId(fac), w: w, h: h, interior: interior, seed: seed})
+				out = append(out, buildingLot{facility: fac, w: w, h: h, interior: interior, seed: seed})
 			}
 		}
 	}
@@ -335,11 +335,11 @@ func TestFacilities_2チャンク以上になりうる施設は部屋の絵を�
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 	loader, err := maptemplate.FacilityTemplates()
 	require.NoError(t, err)
-	var want, got []string
+	var want, got []rawschema.FacilityId
 	for _, f := range raw.PtrSlice(raws.Facilities) {
 		for _, fp := range raw.PtrSlice(f.Footprints) {
 			if fp.W*fp.H > 1 {
-				want = append(want, string(f.Id))
+				want = append(want, f.Id)
 				break
 			}
 		}

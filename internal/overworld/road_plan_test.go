@@ -137,7 +137,7 @@ func TestFacingCells_全ての集落の絵は玄関を4方向へ向けられ玄�
 	loader, err := maptemplate.FacilityTemplates()
 	require.NoError(t, err)
 	for _, st := range raw.PtrSlice(raws.Settlements) {
-		for _, name := range loader.FacilityChunkNames(string(st.Facility)) {
+		for _, name := range loader.FacilityChunkNames(st.Facility) {
 			_, _, cells, err := loader.LoadTemplateByName(name, 1)
 			require.NoError(t, err, name)
 			var sides []RoadDir

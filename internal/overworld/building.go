@@ -299,7 +299,7 @@ func edgeKey(a, b plane.Coord[consts.Chunk]) [2]plane.Coord[consts.Chunk] {
 // 帯は区画の外周なら街路、内側なら隣の部屋との繋ぎにする。isTall は高さのある地形かを返す
 func roomChunkCells(loader *maptemplate.TemplateLoader, b buildingLot, l plane.Coord[consts.Chunk], chunkW, chunkH consts.Tile, streets streetTiles, bands chunkStreetBands, isTall func(terrain string) bool) ([][]maptemplate.MapCell, error) {
 	edges := b.roomEdges(l)
-	_, room, err := loader.FacilityRoom(string(b.facility), edges, random.Mix2D(b.seed, l.X, l.Y))
+	_, room, err := loader.FacilityRoom(b.facility, edges, random.Mix2D(b.seed, l.X, l.Y))
 	if err != nil {
 		return nil, err
 	}

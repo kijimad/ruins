@@ -123,7 +123,7 @@ func TestSettlements_全ての施設の絵がチャンクに収まる(t *testing
 	require.NoError(t, err)
 	chunkW, chunkH, _, _ := dungeon.DungeonOverworld.BandShape()
 	for _, s := range raw.PtrSlice(raws.Settlements) {
-		names := loader.FacilityChunkNames(string(s.Facility))
+		names := loader.FacilityChunkNames(s.Facility)
 		require.NotEmpty(t, names, s.Id)
 		for _, name := range names {
 			_, _, cells, err := loader.LoadTemplateByName(name, 1)

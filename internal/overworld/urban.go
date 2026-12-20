@@ -276,7 +276,7 @@ func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Di
 // 部屋と帯でチャンク全体を組み、それ以外は街路の帯の内側に1棟の絵を置く。厚い壁の塊の内側は虚空にする
 func planUrbanChunk(raws rawschema.Raws, loader *maptemplate.TemplateLoader, lot buildingLot, l plane.Coord[consts.Chunk], chunkW, chunkH consts.Tile, seed uint64, rng *rand.Rand, streets streetTiles, bands chunkStreetBands) ([][]maptemplate.MapCell, consts.Tile, error) {
 	isTall, blocks := tileIsTall(raws), tileBlocksPass(raws)
-	if loader.HasRooms(string(lot.facility)) {
+	if loader.HasRooms(lot.facility) {
 		if lot.facesWater && lot.turns != 0 {
 			return nil, 0, fmt.Errorf("facility %q faces water with %d turns: %w", lot.facility, lot.turns, errRoomFacilityNotNorthWater)
 		}

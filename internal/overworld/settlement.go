@@ -63,7 +63,7 @@ func settlementLayoutAt(raws rawschema.Raws, runSeed uint64, c plane.Coord[const
 	seed := random.Mix2D(runSeed^placementOf(raws, rawschema.PointFeatureKindSettlement).Salt, c.X, c.Y)
 	// seed は settlementAt が種類を選ぶ値と同じだが、ストリーム 0 で絵の抽選に分ける。spawnFacility は戦利品と敵に 0x4 と 0x5 を使う
 	rng := rand.New(rand.NewPCG(seed, 0))
-	_, base, err := loader.FacilityChunk(string(fac), rng.Uint64())
+	_, base, err := loader.FacilityChunk(fac, rng.Uint64())
 	if err != nil {
 		return settlementLayout{}, fmt.Errorf("failed to plan settlement %q: %w", fac, err)
 	}

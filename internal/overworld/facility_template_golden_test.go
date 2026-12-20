@@ -29,7 +29,7 @@ func TestGolden_Facility(t *testing.T) {
 	loader, err := maptemplate.FacilityTemplates()
 	require.NoError(t, err)
 	for _, fac := range loader.Facilities() {
-		t.Run(fac, func(t *testing.T) {
+		t.Run(string(fac), func(t *testing.T) {
 			t.Parallel()
 			names := loader.FacilityChunkNames(fac)
 			cells := make([][][]maptemplate.MapCell, 0, len(names))
@@ -38,7 +38,7 @@ func TestGolden_Facility(t *testing.T) {
 				require.NoError(t, err)
 				cells = append(cells, c)
 			}
-			assertFacilityGolden(t, fac, names, cells)
+			assertFacilityGolden(t, string(fac), names, cells)
 		})
 	}
 }
@@ -54,7 +54,7 @@ func TestGolden_FacilityVariants(t *testing.T) {
 		if loader.HasRooms(fac) {
 			continue
 		}
-		t.Run(fac, func(t *testing.T) {
+		t.Run(string(fac), func(t *testing.T) {
 			t.Parallel()
 			const n = 6
 			names := make([]string, 0, n)
@@ -63,12 +63,12 @@ func TestGolden_FacilityVariants(t *testing.T) {
 				seed := uint64(i + 1)
 				chunk, _, err := loader.FacilityChunk(fac, seed)
 				require.NoError(t, err)
-				c, err := planFacility(loader, rawschema.FacilityId(fac), seed, rand.New(rand.NewPCG(seed, 0x2)))
+				c, err := planFacility(loader, fac, seed, rand.New(rand.NewPCG(seed, 0x2)))
 				require.NoError(t, err)
 				names = append(names, chunk.Name)
 				cells = append(cells, c)
 			}
-			assertFacilityGolden(t, fac, names, cells)
+			assertFacilityGolden(t, string(fac), names, cells)
 		})
 	}
 }
