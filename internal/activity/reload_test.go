@@ -399,9 +399,9 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		assert.Equal(t, 6, fire.Magazine)
 		assert.Equal(t, rawschema.ItemId("9mm_ap"), fire.LoadedAmmo)
 		var ids []string
-		q := ecs.NewFilter3[gc.LocationInBackpack, gc.Ammo, gc.RawID](world.ECS).Query()
+		q := ecs.NewFilter3[gc.LocationInBackpack, gc.Ammo, gc.ItemSource](world.ECS).Query()
 		for q.Next() {
-			ids = append(ids, world.Components.RawID.Get(q.Entity()).ID)
+			ids = append(ids, string(world.Components.ItemSource.Get(q.Entity()).ID))
 		}
 		assert.Equal(t, []string{"9mm_ap", "9mm_ap", "9mm_ap", "9mm_ap"}, ids, "9mm_hp はバックパックに戻らない")
 	})
@@ -478,7 +478,7 @@ func TestReloadBehavior_DoTurn(t *testing.T) {
 		assert.Equal(t, 4, query.GetEntityCount(world, ap))
 		hp, found := query.FindAmmoInInventory(world, player, "9mm", "9mm_hp")
 		require.True(t, found)
-		assert.Equal(t, "9mm_hp", world.Components.RawID.Get(hp).ID)
+		assert.Equal(t, rawschema.ItemId("9mm_hp"), world.Components.ItemSource.Get(hp).ID)
 		assert.Equal(t, 3, query.GetEntityCount(world, hp), "戻した残弾はバックパックに入る")
 	})
 }

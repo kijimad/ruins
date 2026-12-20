@@ -4,7 +4,6 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/raw"
-	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -29,7 +28,8 @@ func ThrowAttackOf(world w.World, item ecs.Entity) (gc.ThrowAttack, bool) {
 	if !CanThrow(world, item) {
 		return gc.ThrowAttack{}, false
 	}
-	if attack, ok := raw.FindThrow(world.Resources.RawMaster, rawschema.ItemId(GetEntityID(item, world))); ok {
+	id, _ := ItemIDOf(world, item)
+	if attack, ok := raw.FindThrow(world.Resources.RawMaster, id); ok {
 		return attack, true
 	}
 	return throwAttackFromWeight(itemWeight(world, item)), true

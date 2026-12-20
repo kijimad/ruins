@@ -49,17 +49,17 @@ func buildDistanceMap(world w.World, m *plane.DistanceMap[consts.Tile], targets 
 		}
 	}
 	// 道具が無いと削れない置物は、殴っても進めないので塞いだままにし、門や扉へ回らせる。raw の行は id ごとに1度だけ引く
-	needsTool := map[string]bool{}
+	needsTool := map[rawschema.PropId]bool{}
 	q := ActiveFilter3[gc.Prop, gc.HP, gc.GridElement](world).Without(ecs.C[gc.EnemySpawner]()).Query()
 	for q.Next() {
 		_, _, g := q.Get()
 		if !m.Blocked(g.Coord) {
 			continue
 		}
-		id := GetEntityID(q.Entity(), world)
+		id, _ := PropIDOf(world, q.Entity())
 		need, seen := needsTool[id]
 		if !seen {
-			def, ok := raw.FindDisassembly(world.Resources.RawMaster, rawschema.PropId(id))
+			def, ok := raw.FindDisassembly(world.Resources.RawMaster, id)
 			need = ok && raw.ToolRequired(def)
 			needsTool[id] = need
 		}

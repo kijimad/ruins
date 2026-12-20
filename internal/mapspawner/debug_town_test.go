@@ -24,9 +24,9 @@ func TestSpawn_デバッグの町の木箱にモジュールと装着アイテ�
 	require.NoError(t, err)
 
 	var crates []ecs.Entity
-	q := query.ActiveFilter2[gc.RawID, gc.GridElement](world).Query()
+	q := query.ActiveFilter2[gc.PropSource, gc.GridElement](world).Query()
 	for q.Next() {
-		if world.Components.RawID.Get(q.Entity()).ID == "debug_crate" {
+		if world.Components.PropSource.Get(q.Entity()).ID == "debug_crate" {
 			crates = append(crates, q.Entity())
 		}
 	}

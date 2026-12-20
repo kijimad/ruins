@@ -1,0 +1,63 @@
+package query
+
+import (
+	"github.com/kijimaD/ruins/internal/rawschema"
+	w "github.com/kijimaD/ruins/internal/world"
+	"github.com/mlange-42/ark/ecs"
+)
+
+// GetEntityID は実体を生んだ行の id を、表を問わず返す。種類の違う実体どうしを比べる所と並べる所に使う。
+// 行から生まれていなければ空文字を返す。行を引くときは種類ごとのコンポーネントを読む
+func GetEntityID(entity ecs.Entity, world w.World) string {
+	if !world.ECS.Alive(entity) {
+		return ""
+	}
+	c := world.Components
+	switch {
+	case c.ItemSource.Has(entity):
+		return string(c.ItemSource.Get(entity).ID)
+	case c.PropSource.Has(entity):
+		return string(c.PropSource.Get(entity).ID)
+	case c.TileSource.Has(entity):
+		return string(c.TileSource.Get(entity).ID)
+	case c.MemberSource.Has(entity):
+		return string(c.MemberSource.Get(entity).ID)
+	case c.DecorSource.Has(entity):
+		return string(c.DecorSource.Get(entity).ID)
+	case c.CubeSource.Has(entity):
+		return string(c.CubeSource.Get(entity).ID)
+	}
+	return ""
+}
+
+// ItemIDOf は実体を生んだアイテムの行の id を返す。アイテムの行から生まれていなければ ok は偽
+func ItemIDOf(world w.World, entity ecs.Entity) (rawschema.ItemId, bool) {
+	if !world.ECS.Alive(entity) || !world.Components.ItemSource.Has(entity) {
+		return "", false
+	}
+	return world.Components.ItemSource.Get(entity).ID, true
+}
+
+// PropIDOf は実体を生んだ置物の行の id を返す。置物の行から生まれていなければ ok は偽
+func PropIDOf(world w.World, entity ecs.Entity) (rawschema.PropId, bool) {
+	if !world.ECS.Alive(entity) || !world.Components.PropSource.Has(entity) {
+		return "", false
+	}
+	return world.Components.PropSource.Get(entity).ID, true
+}
+
+// TileIDOf は実体を生んだタイルの行の id を返す。タイルの行から生まれていなければ ok は偽
+func TileIDOf(world w.World, entity ecs.Entity) (rawschema.TileId, bool) {
+	if !world.ECS.Alive(entity) || !world.Components.TileSource.Has(entity) {
+		return "", false
+	}
+	return world.Components.TileSource.Get(entity).ID, true
+}
+
+// MemberIDOf は実体を生んだ member の行の id を返す。member の行から生まれていなければ ok は偽
+func MemberIDOf(world w.World, entity ecs.Entity) (rawschema.MemberId, bool) {
+	if !world.ECS.Alive(entity) || !world.Components.MemberSource.Has(entity) {
+		return "", false
+	}
+	return world.Components.MemberSource.Get(entity).ID, true
+}

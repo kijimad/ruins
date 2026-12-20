@@ -97,7 +97,7 @@ func selectAmmo(world w.World, actor ecs.Entity, fire *gc.Fire) (ecs.Entity, err
 	if !found {
 		return gc.InvalidEntity, errNoAmmo
 	}
-	if fire.Magazine == 0 || rawschema.ItemId(world.Components.RawID.Get(ammo).ID) == fire.LoadedAmmo {
+	if fire.Magazine == 0 || world.Components.ItemSource.Get(ammo).ID == fire.LoadedAmmo {
 		return ammo, nil
 	}
 	if min(query.GetEntityCount(world, ammo), fire.MagazineSize) <= fire.Magazine {
@@ -143,7 +143,7 @@ func (rb *ReloadBehavior) DoTurn(comp *gc.Activity, actor ecs.Entity, world w.Wo
 		case err != nil:
 			return err
 		}
-		ammoID := rawschema.ItemId(world.Components.RawID.Get(ammoEntity).ID)
+		ammoID := world.Components.ItemSource.Get(ammoEntity).ID
 
 		// 修正値はマガジンに1種類分しか持てないので、別の種類を装填する前に残弾をバックパックへ戻す
 		if fire.Magazine > 0 && ammoID != fire.LoadedAmmo {

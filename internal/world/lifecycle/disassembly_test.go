@@ -231,7 +231,7 @@ func TestSpawnDisassemblyYields(t *testing.T) {
 			grid := world.Components.GridElement.Get(entity)
 			assert.Equal(t, consts.Tile(3), grid.X)
 			assert.Equal(t, consts.Tile(4), grid.Y)
-			counts[world.Components.RawID.Get(entity).ID]++
+			counts[string(world.Components.ItemSource.Get(entity).ID)]++
 		}
 		assert.Equal(t, map[string]int{"scrap_iron": 2, "healing_potion": 1}, counts, "定義した個数どおりにフィールドへ生成される")
 	})

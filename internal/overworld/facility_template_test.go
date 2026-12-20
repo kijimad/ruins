@@ -353,11 +353,11 @@ func TestSpawnFacility_畳は屋内で庭は下地のまま屋外(t *testing.T) 
 		if !world.Components.TileEnvironment.Has(e) {
 			continue
 		}
-		id := world.Components.RawID.Get(e).ID
-		if got[id] == nil {
-			got[id] = map[rawschema.Shelter]int{}
+		id := world.Components.TileSource.Get(e).ID
+		if got[string(id)] == nil {
+			got[string(id)] = map[rawschema.Shelter]int{}
 		}
-		got[id][world.Components.TileEnvironment.Get(e).Shelter]++
+		got[string(id)][world.Components.TileEnvironment.Get(e).Shelter]++
 	}
 	for _, id := range []string{"floor_tatami", "dirt_tundra"} {
 		require.NotEmpty(t, got[id], id)

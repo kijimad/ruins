@@ -34,7 +34,7 @@ func TestSpawnPlayer_初期治療キットを持つ(t *testing.T) {
 	for q.Next() {
 		e := q.Entity()
 		if world.Components.LocationInBackpack.Get(e).Owner == player {
-			counts[world.Components.RawID.Get(e).ID]++
+			counts[string(world.Components.ItemSource.Get(e).ID)]++
 		}
 	}
 	assert.Equal(t, 2, counts["bandage"], "切り傷用の包帯を2つ持つ")
@@ -51,7 +51,7 @@ func TestSpawnPlayer_初期の松明は点いて渡る(t *testing.T) {
 	q := ecs.NewFilter1[gc.LocationInBackpack](world.ECS).Query()
 	for q.Next() {
 		e := q.Entity()
-		if world.Components.LocationInBackpack.Get(e).Owner == player && world.Components.RawID.Get(e).ID == "torch" {
+		if world.Components.LocationInBackpack.Get(e).Owner == player && world.Components.ItemSource.Get(e).ID == "torch" {
 			torchOn = append(torchOn, world.Components.Switch.Get(e).On)
 		}
 	}
@@ -673,14 +673,14 @@ func TestSpawnFieldLoot_存在しないアイテム名はエラーになる(t *t
 	assert.Equal(t, before, after, "生成に失敗したのでアイテムの実体は増えない")
 }
 
-func TestDoorRaw_RawIDを持たない実体は扉定義を持たない(t *testing.T) {
+func TestDoorRaw_PropSourceを持たない実体は扉定義を持たない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 	entity := world.ECS.NewEntity()
 
 	_, ok := doorRaw(world, entity)
 
-	assert.False(t, ok, "RawID が無ければ raw の扉定義は引けない")
+	assert.False(t, ok, "PropSource が無ければ raw の扉定義は引けない")
 }
 
 func TestDoorRaw_扉の定義を引けないrawIDはok偽(t *testing.T) {
@@ -697,7 +697,7 @@ func TestDoorRaw_扉の定義を引けないrawIDはok偽(t *testing.T) {
 			t.Parallel()
 			world := testutil.InitTestWorld(t)
 			entity := world.ECS.NewEntity()
-			world.Components.RawID.Add(entity, &gc.RawID{ID: tt.rawID})
+			world.Components.PropSource.Add(entity, &gc.PropSource{ID: rawschema.PropId(tt.rawID)})
 
 			_, ok := doorRaw(world, entity)
 

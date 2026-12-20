@@ -8,7 +8,12 @@ import "github.com/mlange-42/ark/ecs"
 // It defines the set of components to attach, which AddEntity converts into an ECS entity.
 type EntitySpec struct {
 	Name               *Name
-	RawID              *RawID
+	ItemSource         *ItemSource
+	PropSource         *PropSource
+	TileSource         *TileSource
+	MemberSource       *MemberSource
+	DecorSource        *DecorSource
+	CubeSource         *CubeSource
 	Description        *Description
 	HP                 *HP
 	Consumable         *Consumable
@@ -112,7 +117,12 @@ type EntitySpec struct {
 // It holds a typed *ecs.Map[T] for each component type, used by Add/Has/Get and queries.
 type Components struct {
 	Name               *ecs.Map[Name]
-	RawID              *ecs.Map[RawID]
+	ItemSource         *ecs.Map[ItemSource]
+	PropSource         *ecs.Map[PropSource]
+	TileSource         *ecs.Map[TileSource]
+	MemberSource       *ecs.Map[MemberSource]
+	DecorSource        *ecs.Map[DecorSource]
+	CubeSource         *ecs.Map[CubeSource]
 	Description        *ecs.Map[Description]
 	HP                 *ecs.Map[HP]
 	Consumable         *ecs.Map[Consumable]
@@ -216,7 +226,12 @@ type Components struct {
 // and assigns a typed Map handle to each field.
 func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Name = ecs.NewMap[Name](world)
-	c.RawID = ecs.NewMap[RawID](world)
+	c.ItemSource = ecs.NewMap[ItemSource](world)
+	c.PropSource = ecs.NewMap[PropSource](world)
+	c.TileSource = ecs.NewMap[TileSource](world)
+	c.MemberSource = ecs.NewMap[MemberSource](world)
+	c.DecorSource = ecs.NewMap[DecorSource](world)
+	c.CubeSource = ecs.NewMap[CubeSource](world)
 	c.Description = ecs.NewMap[Description](world)
 	c.HP = ecs.NewMap[HP](world)
 	c.Consumable = ecs.NewMap[Consumable](world)
@@ -322,7 +337,12 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	entity := world.NewEntity()
 	addComp(c.Name, entity, spec.Name)
-	addComp(c.RawID, entity, spec.RawID)
+	addComp(c.ItemSource, entity, spec.ItemSource)
+	addComp(c.PropSource, entity, spec.PropSource)
+	addComp(c.TileSource, entity, spec.TileSource)
+	addComp(c.MemberSource, entity, spec.MemberSource)
+	addComp(c.DecorSource, entity, spec.DecorSource)
+	addComp(c.CubeSource, entity, spec.CubeSource)
 	addComp(c.Description, entity, spec.Description)
 	addComp(c.HP, entity, spec.HP)
 	addComp(c.Consumable, entity, spec.Consumable)

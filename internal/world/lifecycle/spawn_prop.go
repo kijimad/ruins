@@ -196,10 +196,10 @@ func SpawnDoor(world w.World, id rawschema.PropId, pos plane.Coord[consts.Tile],
 
 // doorRaw は扉の prop の行から扉の見た目の定義を引く。raw の行を持たない扉は ok=false
 func doorRaw(world w.World, door ecs.Entity) (rawschema.DoorRaw, bool) {
-	if !world.Components.RawID.Has(door) {
+	if !world.Components.PropSource.Has(door) {
 		return rawschema.DoorRaw{}, false
 	}
-	prop, err := raw.GetProp(world.Resources.RawMaster, rawschema.PropId(world.Components.RawID.Get(door).ID))
+	prop, err := raw.GetProp(world.Resources.RawMaster, world.Components.PropSource.Get(door).ID)
 	if err != nil || prop.Door == nil {
 		return rawschema.DoorRaw{}, false
 	}

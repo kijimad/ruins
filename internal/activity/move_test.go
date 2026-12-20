@@ -304,7 +304,7 @@ func TestMoveBehavior_手間取るマスのログ(t *testing.T) {
 			want:  []string{"Slowed by Shallow Water."},
 		},
 		{
-			name:  "同じコストの物が重なると RawID の順で先の物を出す",
+			name:  "同じコストの物が重なると生まれた行の id の順で先の物を出す",
 			tiles: []prop{{"water_shallow", 11}},
 			props: []prop{{"chair", 11}},
 			path:  []consts.Tile{11},

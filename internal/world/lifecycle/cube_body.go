@@ -21,7 +21,7 @@ func SpawnCube(world w.World, id rawschema.CubeId, seat plane.Coord[consts.Tile]
 	}
 	entitySpec := gc.EntitySpec{
 		Name:            &gc.Name{Name: i18n.Msgid(row.Name)},
-		RawID:           &gc.RawID{ID: string(row.Id)},
+		CubeSource:      &gc.CubeSource{ID: row.Id},
 		Description:     &gc.Description{Description: i18n.Msgid(row.Description)},
 		GridElement:     &gc.GridElement{Coord: seat},
 		Cube:            &gc.Cube{},

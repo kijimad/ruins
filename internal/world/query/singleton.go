@@ -213,7 +213,7 @@ func PassCostAt(world w.World, c plane.Coord[consts.Tile]) int {
 }
 
 // CostliestPassageAt は c のマスで移動コストを持つ物のうち、一番コストの大きい物を返す。
-// 同じコストなら RawID の順で選び、引くたびに同じ物を返す。空間インデックスが無いか、移動コストの無いマスなら false を返す
+// 同じコストなら生まれた行の id の順で選び、引くたびに同じ物を返す。空間インデックスが無いか、移動コストの無いマスなら false を返す
 func CostliestPassageAt(world w.World, c plane.Coord[consts.Tile]) (ecs.Entity, bool) {
 	si := GetSpatialIndex(world)
 	if si == nil {

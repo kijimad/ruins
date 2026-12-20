@@ -261,7 +261,7 @@ func NewItemSpec(raws rawschema.Raws, name rawschema.ItemId) (gc.EntitySpec, err
 	entitySpec := gc.EntitySpec{}
 	entitySpec.Item = &gc.Item{}
 	entitySpec.Name = &gc.Name{Name: i18n.Msgid(item.Name)}
-	entitySpec.RawID = &gc.RawID{ID: string(item.Id)}
+	entitySpec.ItemSource = &gc.ItemSource{ID: item.Id}
 	entitySpec.Description = &gc.Description{Description: i18n.Msgid(item.Description)}
 
 	// デフォルト値設定
@@ -512,7 +512,7 @@ func NewMemberSpec(raws rawschema.Raws, name rawschema.MemberId) (gc.EntitySpec,
 
 	entitySpec := gc.EntitySpec{}
 	entitySpec.Name = &gc.Name{Name: i18n.Msgid(member.Name)}
-	entitySpec.RawID = &gc.RawID{ID: string(member.Id)}
+	entitySpec.MemberSource = &gc.MemberSource{ID: member.Id}
 	entitySpec.TurnBased = &gc.TurnBased{AP: gc.IntPool{Current: 100, Max: 100}} // TODO: Abilitiesから計算する
 	entitySpec.SpriteRender = &gc.SpriteRender{
 		SpriteSheetName: member.SpriteSheetName,
@@ -751,7 +751,7 @@ func NewTileSpec(raws rawschema.Raws, name rawschema.TileId, x, y consts.Tile, a
 
 	entitySpec := gc.EntitySpec{}
 	entitySpec.Name = &gc.Name{Name: i18n.Msgid(tileRaw.Name)}
-	entitySpec.RawID = &gc.RawID{ID: string(tileRaw.Id)}
+	entitySpec.TileSource = &gc.TileSource{ID: tileRaw.Id}
 	entitySpec.Description = &gc.Description{Description: i18n.Msgid(tileRaw.Description)}
 	entitySpec.GridElement = &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}}
 
@@ -820,7 +820,7 @@ func NewDecorSpec(raws rawschema.Raws, id rawschema.DecorId) (gc.EntitySpec, err
 	sr := toGCSpriteRender(d.SpriteRender)
 	return gc.EntitySpec{
 		Name:         &gc.Name{Name: i18n.Msgid(d.Name)},
-		RawID:        &gc.RawID{ID: string(d.Id)},
+		DecorSource:  &gc.DecorSource{ID: d.Id},
 		SpriteRender: &sr,
 		Decor:        &gc.Decor{},
 	}, nil
@@ -876,7 +876,7 @@ func NewPropSpec(raws rawschema.Raws, name rawschema.PropId) (gc.EntitySpec, err
 	entitySpec := gc.EntitySpec{}
 	entitySpec.Prop = &gc.Prop{}
 	entitySpec.Name = &gc.Name{Name: i18n.Msgid(propRaw.Name)}
-	entitySpec.RawID = &gc.RawID{ID: string(propRaw.Id)}
+	entitySpec.PropSource = &gc.PropSource{ID: propRaw.Id}
 	entitySpec.Description = &gc.Description{Description: i18n.Msgid(propRaw.Description)}
 
 	// SpriteRenderの設定（AnimKeysを含む）
@@ -990,15 +990,25 @@ func FindTool(raws rawschema.Raws, name rawschema.ItemId) (*rawschema.Tool, bool
 	return item.Tool, true
 }
 
-// FindEnergyMax は実体の RawID の name が指すアイテムか置物の行がためる量の上限を返す。上限を書かない行とためない行は ok が偽。
-// 実体を生む表どうしで id は重ならないので、name の行はどちらか1つに決まる
-func FindEnergyMax(raws rawschema.Raws, name string) (int, bool) {
-	var store *rawschema.EnergyStore
-	if item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, rawschema.ItemId(name)); ok {
-		store = item.EnergyStore
-	} else if prop, ok := FindByKey(raws.Props, func(p rawschema.Prop) rawschema.PropId { return p.Id }, rawschema.PropId(name)); ok {
-		store = prop.EnergyStore
+// FindItemEnergyMax はアイテムの行がためる量の上限を返す。上限を書かない行とためない行は ok が偽
+func FindItemEnergyMax(raws rawschema.Raws, id rawschema.ItemId) (int, bool) {
+	item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, id)
+	if !ok {
+		return 0, false
 	}
+	return energyMax(item.EnergyStore)
+}
+
+// FindPropEnergyMax は置物の行がためる量の上限を返す。上限を書かない行とためない行は ok が偽
+func FindPropEnergyMax(raws rawschema.Raws, id rawschema.PropId) (int, bool) {
+	prop, ok := FindByKey(raws.Props, func(p rawschema.Prop) rawschema.PropId { return p.Id }, id)
+	if !ok {
+		return 0, false
+	}
+	return energyMax(prop.EnergyStore)
+}
+
+func energyMax(store *rawschema.EnergyStore) (int, bool) {
 	if store == nil || store.Max == nil {
 		return 0, false
 	}

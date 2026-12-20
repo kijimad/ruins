@@ -132,27 +132,28 @@ func (sys *DeadCleanupSystem) Update(world w.World) error {
 }
 
 // placeRemains は死んだ実体 e の行が持つ跡を、e の座標へ置く。そのマスにすでに跡があれば置かない。
-// Prop を持てば置物の行、持たなければ敵の行を引く。キューブに置いた設備はアイテムの行から作られ、地面の飾りは跡を
-// 持たないので飛ばす
+// 置物の行か member の行から生まれた実体だけが跡を持つ。キューブに置いた設備はアイテムの行から作られるので飛ばす
 func placeRemains(world w.World, e ecs.Entity) error {
-	if !world.Components.GridElement.Has(e) || !world.Components.RawID.Has(e) || world.Components.Deployable.Has(e) || world.Components.Decor.Has(e) {
+	if !world.Components.GridElement.Has(e) {
 		return nil
 	}
 	raws := world.Resources.RawMaster
-	id := world.Components.RawID.Get(e).ID
 	var remainsID *rawschema.RemainsId
-	if world.Components.Prop.Has(e) {
-		prop, err := raw.GetProp(raws, rawschema.PropId(id))
+	switch {
+	case world.Components.PropSource.Has(e):
+		prop, err := raw.GetProp(raws, world.Components.PropSource.Get(e).ID)
 		if err != nil {
 			return fmt.Errorf("failed to get prop for remains: %w", err)
 		}
 		remainsID = prop.RemainsId
-	} else {
-		member, err := raw.FindMember(raws, rawschema.MemberId(id))
+	case world.Components.MemberSource.Has(e):
+		member, err := raw.FindMember(raws, world.Components.MemberSource.Get(e).ID)
 		if err != nil {
 			return fmt.Errorf("failed to get member for remains: %w", err)
 		}
 		remainsID = member.RemainsId
+	default:
+		return nil
 	}
 	if remainsID == nil {
 		return nil

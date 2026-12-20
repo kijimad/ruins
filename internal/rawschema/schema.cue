@@ -1875,9 +1875,9 @@ import (
 		for i, x in itemCollections {(x.id): "itemCollections.\(i)"}
 	} @rawgen(-)
 
-	// 実体は生成元の行の id を表を問わず RawID に持つ。RawID から行が1つに決まるよう、実体を生む表どうしで id を重ねない。
+	// 種類の違う実体どうしを、生まれた行の id で比べて並べる所がある。id から行が1つに決まるよう、実体を生む表どうしで id を重ねない。
 	// 値を表の名前にし、同じ表の中の重複は表ごとの検査に任せる
-	entityRawIds_unique: {
+	entitySourceIds_unique: {
 		for x in items {(x.id): "items"}
 		for x in props {(x.id): "props"}
 		for x in tiles {(x.id): "tiles"}

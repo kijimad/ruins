@@ -68,7 +68,7 @@ func TestSpawnDecors_地面の飾りをオフセット込みで置く(t *testing
 		e := q.Entity()
 		assert.False(t, world.Components.Prop.Has(e))
 		assert.Equal(t, plane.Coord[consts.Tile]{X: 12, Y: 23}, world.Components.GridElement.Get(e).Coord)
-		got = append(got, world.Components.RawID.Get(e).ID)
+		got = append(got, string(world.Components.DecorSource.Get(e).ID))
 	}
 	assert.Equal(t, []string{"weeds"}, got)
 }

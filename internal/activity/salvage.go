@@ -20,7 +20,11 @@ func toolGrade(world w.World, weapon ecs.Entity, def *rawschema.Disassembly) (in
 	if def.ToolCategory == nil || weapon == gc.InvalidEntity {
 		return 0, false
 	}
-	tool, ok := raw.FindTool(world.Resources.RawMaster, rawschema.ItemId(query.GetEntityID(weapon, world)))
+	id, ok := query.ItemIDOf(world, weapon)
+	if !ok {
+		return 0, false
+	}
+	tool, ok := raw.FindTool(world.Resources.RawMaster, id)
 	if !ok {
 		return 0, false
 	}
@@ -32,10 +36,11 @@ func toolGrade(world w.World, weapon ecs.Entity, def *rawschema.Disassembly) (in
 
 // toolDamageMultiplier は weapon で prop を攻撃するときの道具のダメージ倍率を返す。合う道具で 1+グレード、道具が必須で無ければ0、他は1
 func toolDamageMultiplier(world w.World, weapon, target ecs.Entity) int {
-	if !world.Components.Prop.Has(target) {
+	id, ok := query.PropIDOf(world, target)
+	if !ok {
 		return 1
 	}
-	def, ok := raw.FindDisassembly(world.Resources.RawMaster, rawschema.PropId(query.GetEntityID(target, world)))
+	def, ok := raw.FindDisassembly(world.Resources.RawMaster, id)
 	if !ok {
 		return 1
 	}
@@ -57,7 +62,11 @@ func salvageRoll(world w.World, weapon ecs.Entity, def *rawschema.Disassembly) (
 
 // dropSalvage は actor が weapon で壊した prop の産出を足元へ落とす
 func dropSalvage(world w.World, actor, weapon, target ecs.Entity) error {
-	def, ok := raw.FindDisassembly(world.Resources.RawMaster, rawschema.PropId(query.GetEntityID(target, world)))
+	id, ok := query.PropIDOf(world, target)
+	if !ok {
+		return nil
+	}
+	def, ok := raw.FindDisassembly(world.Resources.RawMaster, id)
 	if !ok || !world.Components.GridElement.Has(target) {
 		return nil
 	}

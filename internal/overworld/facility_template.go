@@ -13,6 +13,7 @@ import (
 	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
+	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
 
@@ -164,10 +165,14 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 // checkFacilityGround は下地を残すマス pos の下に、土の地面のタイルが置かれていることを確かめる
 func checkFacilityGround(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileOf func(rawschema.TileId) (rawschema.Tile, error)) error {
 	e, ok := tiles[gc.GridElement{Coord: pos}]
-	if !ok || !world.ECS.Alive(e) || !world.Components.RawID.Has(e) {
+	if !ok {
 		return errFacilityGroundNotEarth
 	}
-	t, err := tileOf(rawschema.TileId(world.Components.RawID.Get(e).ID))
+	id, ok := query.TileIDOf(world, e)
+	if !ok {
+		return errFacilityGroundNotEarth
+	}
+	t, err := tileOf(id)
 	if err != nil {
 		return err
 	}

@@ -173,7 +173,7 @@ func TestThrowBehavior_DoTurn_積み重なった物は1つだけ減る(t *testin
 	require.NoError(t, err)
 
 	require.NoError(t, (&ThrowBehavior{}).DoTurn(NewThrowActivity(grenade, enemy), player, world))
-	assert.Equal(t, 1, countBackpackByRawID(world, player, "grenade"))
+	assert.Equal(t, 1, countBackpackByItemID(world, player, "grenade"))
 }
 
 func TestThrowBehavior_DoTurn_威力0の物は傷を負わせずスキルも伸ばさない(t *testing.T) {

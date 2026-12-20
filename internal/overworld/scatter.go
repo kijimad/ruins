@@ -418,10 +418,11 @@ func (e earthTiles) at(world w.World, tiles map[gc.GridElement]ecs.Entity, pos p
 // tileIDAt は帯ローカル座標 pos のタイル id を返す。タイルが無ければ空文字。
 func tileIDAt(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile]) rawschema.TileId {
 	e, ok := tiles[gc.GridElement{Coord: pos}]
-	if !ok || !world.ECS.Alive(e) || !world.Components.RawID.Has(e) {
+	if !ok {
 		return ""
 	}
-	return rawschema.TileId(world.Components.RawID.Get(e).ID)
+	id, _ := query.TileIDOf(world, e)
+	return id
 }
 
 // chebToHSeg は点 p から水平線分、y=segY で x が [x0, x1]、までのチェビシェフ距離を返す。

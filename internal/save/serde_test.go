@@ -320,10 +320,10 @@ func TestSerde_Searchedが往復する(t *testing.T) {
 	require.NoError(t, manager.LoadWorld(newWorld, "searched"))
 
 	got := map[plane.Coord[consts.Tile]]bool{}
-	q := ecs.NewFilter2[gc.RawID, gc.GridElement](newWorld.ECS).Query()
+	q := ecs.NewFilter2[gc.PropSource, gc.GridElement](newWorld.ECS).Query()
 	for q.Next() {
 		e := q.Entity()
-		if newWorld.Components.RawID.Get(e).ID == "wooden_crate" {
+		if newWorld.Components.PropSource.Get(e).ID == "wooden_crate" {
 			got[newWorld.Components.GridElement.Get(e).Coord] = newWorld.Components.Searched.Has(e)
 		}
 	}
@@ -353,10 +353,10 @@ func TestSerde_PassageとVisibilityが往復する(t *testing.T) {
 		visibility gc.Visibility
 	}
 	got := map[string]marks{}
-	q := ecs.NewFilter3[gc.RawID, gc.Passage, gc.Visibility](newWorld.ECS).With(ecs.C[gc.Prop]()).Query()
+	q := ecs.NewFilter3[gc.PropSource, gc.Passage, gc.Visibility](newWorld.ECS).With(ecs.C[gc.Prop]()).Query()
 	for q.Next() {
 		_, passage, visibility := q.Get()
-		got[newWorld.Components.RawID.Get(q.Entity()).ID] = marks{*passage, *visibility}
+		got[string(newWorld.Components.PropSource.Get(q.Entity()).ID)] = marks{*passage, *visibility}
 	}
 	assert.Equal(t, map[string]marks{
 		"moving_stone": {gc.Passage{Passable: true, Cost: 50}, gc.Visibility{SeeThrough: true}},
@@ -417,10 +417,10 @@ func TestSerde_Perishableが往復する(t *testing.T) {
 	require.NoError(t, manager.LoadWorld(newWorld, "perishable"))
 
 	var restored *gc.Perishable
-	q := ecs.NewFilter2[gc.Perishable, gc.RawID](newWorld.ECS).Query()
+	q := ecs.NewFilter2[gc.Perishable, gc.ItemSource](newWorld.ECS).Query()
 	for q.Next() {
 		e := q.Entity()
-		if newWorld.Components.RawID.Get(e).ID == "bread" {
+		if newWorld.Components.ItemSource.Get(e).ID == "bread" {
 			restored = newWorld.Components.Perishable.Get(e)
 		}
 	}
@@ -467,10 +467,10 @@ func TestSerde_不調と治療アイテムが往復する(t *testing.T) {
 	assert.Equal(t, consts.Percent(120), lac.TendQuality, "治療の質が復元される")
 
 	var restoredRemedy *gc.Remedy
-	iq := ecs.NewFilter2[gc.Remedy, gc.RawID](newWorld.ECS).Query()
+	iq := ecs.NewFilter2[gc.Remedy, gc.ItemSource](newWorld.ECS).Query()
 	for iq.Next() {
 		e := iq.Entity()
-		if newWorld.Components.RawID.Get(e).ID == "splint" {
+		if newWorld.Components.ItemSource.Get(e).ID == "splint" {
 			restoredRemedy = newWorld.Components.Remedy.Get(e)
 		}
 	}

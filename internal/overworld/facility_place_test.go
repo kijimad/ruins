@@ -37,11 +37,11 @@ func TestPlaceFacilityAt_巣の絵を置き区画の中の置物を消す(t *tes
 
 	assert.False(t, world.ECS.Alive(old), "区画の中にあった置物は消える")
 	got := map[string]int{}
-	q := ecs.NewFilter3[gc.Prop, gc.RawID, gc.GridElement](world.ECS).Query()
+	q := ecs.NewFilter3[gc.Prop, gc.PropSource, gc.GridElement](world.ECS).Query()
 	for q.Next() {
 		_, id, g := q.Get()
 		if g.X >= at.X && g.X < at.X+width && g.Y >= at.Y && g.Y < at.Y+height {
-			got[id.ID]++
+			got[string(id.ID)]++
 		}
 	}
 	assert.Equal(t, map[string]int{"enemy_spawner": 1, "ammo_crate": 3, "medicine_cabinet": 1}, got, "スポナーと報酬の収納が置かれる")

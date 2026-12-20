@@ -87,13 +87,14 @@ var specParts = []specPart{
 	},
 	{ // 投げ。どの物も投げられるので、投げの欄を書いた投げ向きの物だけ出す
 		fromEntity: func(world w.World, e ecs.Entity) []SpecRow {
-			return throwRows(world, query.GetEntityID(e, world))
+			id, _ := query.ItemIDOf(world, e)
+			return throwRows(world, id)
 		},
 		fromSpec: func(world w.World, s gc.EntitySpec) []SpecRow {
-			if s.RawID == nil {
+			if s.ItemSource == nil {
 				return nil
 			}
-			return throwRows(world, s.RawID.ID)
+			return throwRows(world, s.ItemSource.ID)
 		},
 	},
 	{ // 防具
@@ -335,8 +336,8 @@ func attackerRows(world w.World, attack gc.Attacker) []SpecRow {
 }
 
 // throwRows は raw の行に投げの欄がある物の、投げの攻撃の行を返す
-func throwRows(world w.World, id string) []SpecRow {
-	attack, ok := raw.FindThrow(world.Resources.RawMaster, rawschema.ItemId(id))
+func throwRows(world w.World, id rawschema.ItemId) []SpecRow {
+	attack, ok := raw.FindThrow(world.Resources.RawMaster, id)
 	if !ok {
 		return nil
 	}

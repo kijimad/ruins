@@ -49,7 +49,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		hedge := world.ECS.NewEntity()
 		world.Components.Prop.Add(hedge, &gc.Prop{})
 		world.Components.HP.Add(hedge, &gc.HP{})
-		world.Components.RawID.Add(hedge, &gc.RawID{ID: "hedge"})
+		world.Components.PropSource.Add(hedge, &gc.PropSource{ID: "hedge"})
 		world.Components.GridElement.Add(hedge, &gc.GridElement{Coord: at(1, 0)})
 
 		m := &plane.DistanceMap[consts.Tile]{}
@@ -69,7 +69,7 @@ func TestBuildDistanceMap(t *testing.T) {
 		fence := world.ECS.NewEntity()
 		world.Components.Prop.Add(fence, &gc.Prop{})
 		world.Components.HP.Add(fence, &gc.HP{})
-		world.Components.RawID.Add(fence, &gc.RawID{ID: "chain_link_fence"})
+		world.Components.PropSource.Add(fence, &gc.PropSource{ID: "chain_link_fence"})
 		world.Components.GridElement.Add(fence, &gc.GridElement{Coord: at(1, 0)})
 
 		m := &plane.DistanceMap[consts.Tile]{}

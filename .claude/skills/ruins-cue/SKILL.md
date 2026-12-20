@@ -32,7 +32,7 @@ raw のデータの形・値の制約・行の間の参照は `internal/rawschem
   - 表にした物の値を、ゲームのコードが名指ししたくなったら、列挙に戻す。表の id の型は別の型なので、異なる表の id の取り違えはコンパイルで止まる。型の無い文字列リテラルは暗黙に変換されるので、綴りの誤りは型で捕まらない。
 - 行の id は表ごとに型を分ける。土台の `#TableId` か `#EntityID` をそのまま参照する定義 `#PropId: #EntityID` を、生成器が別の型 `type PropId string` にする。行の `id` と、その表を参照する欄に同じ型を書く。
   - 複数の表が1つの id の空間を共有するなら、型も1つにする。最初の段の表の `#StartId`、中の段の表の `#StepId`、アイテムグループとアイテムコレクションの `#ItemGroupId`。
-  - 型が1つに決まらない値は string のまま持ち、表を決めた所で変換する。実体の生成元 `gc.RawID`、間取りの絵のマス `maptemplate.MapCell`、地図の記号を施設や集落の id で引く所がそう。
+  - 型が1つに決まらない値は string のまま持ち、表を決めた所で変換する。間取りの絵のマス `maptemplate.MapCell`、地図の記号を施設や集落の id で引く所がそう。
   - 開発用の道具 `internal/balance` やテストでの名指しは数えない。文字列の id で書く。生成される定数を使わなくても、Go が自前の型の定数で同じ値を名指しするなら名指しに数える。`#ConditionDeathCause` は `gc.DeathCause` の定数で名指しされるので列挙。
 - 列挙は値の選言で書く。`"a" | "b"` は Go の `type X string` と定数と `Valid()` と `XValues()` になる。
   - 定数名は値をキャメルケースにしたもの。数字で始まる値には `N` を前置する。
@@ -54,7 +54,8 @@ raw のデータの形・値の制約・行の間の参照は `internal/rawschem
 - 既定値の `*[] | _` は Go の `Unify` で落ちるので使わない。行の中の任意フィールドの省略は `if x != _|_` で判定する。
 - 表が自分自身を参照する索引は、表の定義の中に置くと評価が循環する。`#Raws` の通常フィールドに置く。`tileSpawns_ref` が例。
 - id の重複は `#Raws` に `<x>Ids_unique: {for i, x in xs {(x.id): i}} @rawgen(-)` を置く。同じ id に別の添字が入り、値の衝突で落ちる。
-- 実体を生む表どうしは id を重ねない。実体は表を問わず生成元の id を `gc.RawID` に持つので、重なると RawID から行が1つに決まらない。`gc.RawID` を付ける表を足したら `entityRawIds_unique` に並べる。
+- 実体は生まれた行の id を、表ごとのコンポーネント `gc.ItemSource`・`gc.PropSource` などに型付きで持つ。行を引くときはこれを読み、表を問わない `query.GetEntityID` は比べる所と並べる所だけに使う。
+- 実体を生む表どうしは id を重ねない。`query.GetEntityID` で種類の違う実体を比べても行が1つに決まるようにする。生まれた行の id のコンポーネントを足したら `entitySourceIds_unique` に並べる。
 - 複数の表の集計や件数など CUE で素直に書けない規則は Go の `raw.validateRules` に置く。
 
 ## 検証とテスト

@@ -402,7 +402,7 @@ func TestDeadCleanupSystem_置物の行が無い置物はエラーを返す(t *t
 	world := testutil.InitTestWorld(t)
 	chair, err := lifecycle.SpawnProp(world, "chair", 3, 3)
 	require.NoError(t, err)
-	world.Components.RawID.Get(chair).ID = "no_such_prop"
+	world.Components.PropSource.Get(chair).ID = "no_such_prop"
 	world.Components.Dead.Add(chair, &gc.Dead{})
 
 	var keyErr raw.KeyNotFoundError

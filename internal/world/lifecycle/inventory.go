@@ -56,7 +56,7 @@ func removeFromStack(world w.World, entity ecs.Entity, n int) error {
 
 // addToStack は entity と同じ位置へ同種のアイテムを n 個生成する。腐敗品は生成直後の鮮度になる。
 func addToStack(world w.World, entity ecs.Entity, n int) error {
-	id := rawschema.ItemId(world.Components.RawID.Get(entity).ID)
+	id := world.Components.ItemSource.Get(entity).ID
 	switch {
 	case world.Components.LocationInBackpack.Has(entity):
 		owner := world.Components.LocationInBackpack.Get(entity).Owner

@@ -1222,7 +1222,7 @@ func TestNewDecorSpec(t *testing.T) {
 	require.NoError(t, err)
 	assert.Nil(t, spec.Prop, "置物を数える処理に入らない")
 	assert.Equal(t, &gc.Decor{}, spec.Decor)
-	assert.Equal(t, &gc.RawID{ID: "grass"}, spec.RawID)
+	assert.Equal(t, &gc.DecorSource{ID: "grass"}, spec.DecorSource)
 
 	_, err = NewDecorSpec(raws, "no_such_decor")
 	assert.ErrorIs(t, err, KeyNotFoundError{Key: "no_such_decor", Collection: "Decors"})
@@ -1321,7 +1321,7 @@ func TestFindThrow(t *testing.T) {
 	}
 }
 
-func TestFindEnergyMax(t *testing.T) {
+func TestFindItemEnergyMax_FindPropEnergyMax(t *testing.T) {
 	t.Parallel()
 	maxAmount := 1500
 	raws := rawschema.Raws{
@@ -1337,12 +1337,16 @@ func TestFindEnergyMax(t *testing.T) {
 		Max int
 		OK  bool
 	}
-	got := func(id string) found {
-		m, ok := FindEnergyMax(raws, id)
+	item := func(id rawschema.ItemId) found {
+		m, ok := FindItemEnergyMax(raws, id)
+		return found{m, ok}
+	}
+	prop := func(id rawschema.PropId) found {
+		m, ok := FindPropEnergyMax(raws, id)
 		return found{m, ok}
 	}
 	assert.Equal(t, []found{{1500, true}, {0, false}, {0, false}, {0, false}},
-		[]found{got("lantern"), got("brazier"), got("coat"), got("missing")},
+		[]found{item("lantern"), prop("brazier"), item("coat"), item("missing")},
 		"上限を書いた行だけが上限を持つ")
 }
 

@@ -87,8 +87,11 @@ func keepGroundTiles(world w.World, tiles map[gc.GridElement]ecs.Entity, cells [
 				continue
 			}
 			e, ok := tiles[gc.GridElement{Coord: plane.Coord[consts.Tile]{X: ox + consts.Tile(x), Y: oy + consts.Tile(y)}}]
-			if ok && world.ECS.Alive(e) && world.Components.RawID.Has(e) {
-				out[y][x].Terrain = world.Components.RawID.Get(e).ID
+			if !ok {
+				continue
+			}
+			if id, ok := query.TileIDOf(world, e); ok {
+				out[y][x].Terrain = string(id)
 			}
 		}
 	}

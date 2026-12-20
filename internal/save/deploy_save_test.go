@@ -113,10 +113,10 @@ func TestSaveWorld_点け消しとためて使う物をロードで復元する(
 		Consumer gc.EnergyConsumer
 	}
 	var got []energy
-	q := ecs.NewFilter3[gc.RawID, gc.Switch, gc.EnergyConsumer](fresh.ECS).Query()
+	q := ecs.NewFilter2[gc.Switch, gc.EnergyConsumer](fresh.ECS).Query()
 	for q.Next() {
-		id, sw, consumer := q.Get()
-		e := energy{ID: id.ID, Switch: *sw, Consumer: *consumer}
+		sw, consumer := q.Get()
+		e := energy{ID: query.GetEntityID(q.Entity(), fresh), Switch: *sw, Consumer: *consumer}
 		if fresh.Components.EnergyStore.Has(q.Entity()) {
 			e.Store = fresh.Components.EnergyStore.Get(q.Entity())
 		}
@@ -148,10 +148,9 @@ func TestSaveWorld_燃料の蓄えと携行缶の残りをロードで復元す�
 	require.NoError(t, sm.LoadWorld(fresh, "slot1"))
 
 	got := map[string]gc.EnergyStore{}
-	q := ecs.NewFilter2[gc.RawID, gc.EnergyStore](fresh.ECS).Query()
+	q := ecs.NewFilter1[gc.EnergyStore](fresh.ECS).Query()
 	for q.Next() {
-		id, store := q.Get()
-		got[id.ID] = *store
+		got[query.GetEntityID(q.Entity(), fresh)] = *q.Get()
 	}
 	assert.Equal(t, map[string]gc.EnergyStore{
 		"fuel_reserve": {Kind: rawschema.EnergyKindOil, Amount: 17000},

@@ -72,9 +72,9 @@ func TestSpecDisassemblyYield_必要な欄が無いspecは分解できない(t *
 		name string
 		spec gc.EntitySpec
 	}{
-		{"RawIDが無い", gc.EntitySpec{Material: &gc.Material{}, Weight: &gc.Weight{}}},
-		{"Materialが無い", gc.EntitySpec{RawID: &gc.RawID{}, Weight: &gc.Weight{}}},
-		{"Weightが無い", gc.EntitySpec{RawID: &gc.RawID{}, Material: &gc.Material{}}},
+		{"ItemSourceが無い", gc.EntitySpec{Material: &gc.Material{}, Weight: &gc.Weight{}}},
+		{"Materialが無い", gc.EntitySpec{ItemSource: &gc.ItemSource{}, Weight: &gc.Weight{}}},
+		{"Weightが無い", gc.EntitySpec{ItemSource: &gc.ItemSource{}, Material: &gc.Material{}}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

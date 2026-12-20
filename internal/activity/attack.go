@@ -317,10 +317,11 @@ func applyHit(actor, target ecs.Entity, world w.World, attack gc.Attacker, attac
 // attackChargeCost は weapon で target を攻撃したときに減る残量を返す。置物は分類の合う道具で殴れば1、
 // ほかは本来の用途以外として倍にする。敵などへの攻撃は、道具を兼ねる物でも1
 func attackChargeCost(world w.World, weapon, target ecs.Entity) int {
-	if !world.Components.Prop.Has(target) {
+	id, ok := query.PropIDOf(world, target)
+	if !ok {
 		return 1
 	}
-	if def, ok := raw.FindDisassembly(world.Resources.RawMaster, rawschema.PropId(query.GetEntityID(target, world))); ok {
+	if def, ok := raw.FindDisassembly(world.Resources.RawMaster, id); ok {
 		if _, fit := toolGrade(world, weapon, def); fit {
 			return 1
 		}

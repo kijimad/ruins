@@ -63,10 +63,34 @@ type Name struct {
 	Custom string
 }
 
-// RawID は生成元 raw 定義の Id を保持する同定キー。raw 参照とスタックの同種判定に使う。表示には使わない
-type RawID struct {
-	// ID は英語の id
-	ID string
+// ItemSource は実体を生んだアイテムの行の id。据え付けて置物になった設備も持ち続ける
+type ItemSource struct {
+	ID rawschema.ItemId
+}
+
+// PropSource は実体を生んだ置物の行の id
+type PropSource struct {
+	ID rawschema.PropId
+}
+
+// TileSource は実体を生んだタイルの行の id
+type TileSource struct {
+	ID rawschema.TileId
+}
+
+// MemberSource は実体を生んだ member の行の id
+type MemberSource struct {
+	ID rawschema.MemberId
+}
+
+// DecorSource は実体を生んだ地面の飾りの行の id
+type DecorSource struct {
+	ID rawschema.DecorId
+}
+
+// CubeSource は実体を生んだキューブの行の id
+type CubeSource struct {
+	ID rawschema.CubeId
 }
 
 // Description は説明

@@ -97,7 +97,7 @@ func TestSortEntities_同名は鮮度で決定的に並び削除後も入れ替�
 	mk := func(rot consts.Turn) ecs.Entity {
 		e := world.ECS.NewEntity()
 		world.Components.Name.Add(e, &gc.Name{Name: "Biscuit"})
-		world.Components.RawID.Add(e, &gc.RawID{ID: "biscuit"})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "biscuit"})
 		world.Components.Perishable.Add(e, &gc.Perishable{StageLength: 30000, RotAccrued: rot, Rate: 1})
 		return e
 	}
@@ -141,7 +141,7 @@ func TestSortEntities_同名同鮮度は装備指紋で決定的に並ぶ(t *tes
 		for _, damage := range order {
 			e := world.ECS.NewEntity()
 			world.Components.Name.Add(e, &gc.Name{Name: "Sword"})
-			world.Components.RawID.Add(e, &gc.RawID{ID: "sword"})
+			world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "sword"})
 			world.Components.Melee.Add(e, &gc.Melee{Accuracy: 80, Damage: damage})
 			entities = append(entities, e)
 		}
@@ -167,7 +167,7 @@ func TestSortEntities_同名は残量の多い順に並び削除後も入れ替�
 	mk := func(current int) ecs.Entity {
 		e := world.ECS.NewEntity()
 		world.Components.Name.Add(e, &gc.Name{Name: "Torch"})
-		world.Components.RawID.Add(e, &gc.RawID{ID: "torch"})
+		world.Components.ItemSource.Add(e, &gc.ItemSource{ID: "torch"})
 		world.Components.Charge.Add(e, &gc.Charge{Max: 600, Current: current})
 		return e
 	}
@@ -234,10 +234,10 @@ func TestSortEntitiesWithMixedComponents(t *testing.T) {
 	assert.Equal(t, i18n.Msgid("Charlie"), name3.Name)
 }
 
-// TestSortEntities_同名でRawIDが無ければ副キーは空文字扱いで安定ソートに落ちる は、
-// sortRawID が RawID を持たないエンティティに空文字を返し、
+// TestSortEntities_同名で行のidが無ければ副キーは空文字扱いで安定ソートに落ちる は、
+// GetEntityID が行から生まれていないエンティティに空文字を返し、
 // 同名の並びが安定ソートで作成順のまま保たれることを固定する。
-func TestSortEntities_同名でRawIDが無ければ副キーは空文字扱いで安定ソートに落ちる(t *testing.T) {
+func TestSortEntities_同名で行のidが無ければ副キーは空文字扱いで安定ソートに落ちる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
@@ -250,27 +250,27 @@ func TestSortEntities_同名でRawIDが無ければ副キーは空文字扱い�
 	sorted := SortEntities(world, []ecs.Entity{first, second})
 
 	require.Len(t, sorted, 2)
-	assert.Equal(t, first, sorted[0], "RawIDが無ければ副キーは空文字で並び、安定ソートで作成順を保つ")
+	assert.Equal(t, first, sorted[0], "行のidが無ければ副キーは空文字で並び、安定ソートで作成順を保つ")
 	assert.Equal(t, second, sorted[1])
 }
 
-func TestSortEntities_同名でRawIDが違えば副キーで順序が決まる(t *testing.T) {
+func TestSortEntities_同名で行のidが違えば副キーで順序が決まる(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	// 作成順をRawID順と逆にして、走査順でなく副キーで並ぶことを確認する
+	// 作成順を行のid順と逆にして、走査順でなく副キーで並ぶことを確認する
 	later := world.ECS.NewEntity()
 	world.Components.Name.Add(later, &gc.Name{Name: "拾い物"})
-	world.Components.RawID.Add(later, &gc.RawID{ID: "zzz"})
+	world.Components.ItemSource.Add(later, &gc.ItemSource{ID: "zzz"})
 
 	earlier := world.ECS.NewEntity()
 	world.Components.Name.Add(earlier, &gc.Name{Name: "拾い物"})
-	world.Components.RawID.Add(earlier, &gc.RawID{ID: "aaa"})
+	world.Components.ItemSource.Add(earlier, &gc.ItemSource{ID: "aaa"})
 
 	sorted := SortEntities(world, []ecs.Entity{later, earlier})
 
 	require.Len(t, sorted, 2)
-	assert.Equal(t, earlier, sorted[0], "RawIDが小さい方が先")
+	assert.Equal(t, earlier, sorted[0], "行のidが小さい方が先")
 	assert.Equal(t, later, sorted[1])
 }
 

@@ -9,35 +9,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestGetEntityID(t *testing.T) {
-	t.Parallel()
-
-	// Ark の world は並行安全でないので、並列サブテストごとに自前の world を作る
-	t.Run("RawIDを持てばそのIDを返す", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		e := world.ECS.NewEntity()
-		world.Components.RawID.Add(e, &gc.RawID{ID: "sword"})
-		assert.Equal(t, "sword", GetEntityID(e, world))
-	})
-
-	t.Run("RawIDを持たなければ空文字", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		e := world.ECS.NewEntity()
-		assert.Empty(t, GetEntityID(e, world))
-	})
-
-	t.Run("死亡エンティティは空文字", func(t *testing.T) {
-		t.Parallel()
-		world := testutil.InitTestWorld(t)
-		e := world.ECS.NewEntity()
-		world.Components.RawID.Add(e, &gc.RawID{ID: "sword"})
-		world.ECS.RemoveEntity(e)
-		assert.Empty(t, GetEntityID(e, world))
-	})
-}
-
 func TestGetEntityName(t *testing.T) {
 	t.Parallel()
 

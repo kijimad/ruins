@@ -36,7 +36,7 @@ func ownerBackpackCount(world w.World, owner ecs.Entity) int {
 	q := ecs.NewFilter1[gc.LocationInBackpack](world.ECS).Query()
 	for q.Next() {
 		e := q.Entity()
-		if world.Components.LocationInBackpack.Get(e).Owner == owner && world.Components.RawID.Get(e).ID == "scrap_iron" {
+		if world.Components.LocationInBackpack.Get(e).Owner == owner && world.Components.ItemSource.Get(e).ID == "scrap_iron" {
 			n++
 		}
 	}

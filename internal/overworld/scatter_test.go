@@ -94,10 +94,7 @@ func collectProps(world w.World) []propAt {
 		if world.Components.Name.Has(e) {
 			name = string(world.Components.Name.Get(e).Name)
 		}
-		id := ""
-		if world.Components.RawID.Has(e) {
-			id = world.Components.RawID.Get(e).ID
-		}
+		id := query.GetEntityID(e, world)
 		out = append(out, propAt{pos: ge.Coord, id: id, name: name})
 	}
 	sort.Slice(out, func(i, j int) bool {

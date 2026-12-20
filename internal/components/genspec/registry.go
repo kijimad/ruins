@@ -9,9 +9,14 @@ type Def struct {
 // Registry は全コンポーネントの登録表。出力順もこの順序に従う。
 var Registry = []Def{
 	// general ================
-	{Field: "Name"},        // 表示名を保持する
-	{Field: "RawID"},       // 生成元 raw 定義の Id を保持する同定キー
-	{Field: "Description"}, // 説明文を保持する
+	{Field: "Name"},         // 表示名を保持する
+	{Field: "ItemSource"},   // 実体を生んだアイテムの行の id を保持する
+	{Field: "PropSource"},   // 実体を生んだ置物の行の id を保持する
+	{Field: "TileSource"},   // 実体を生んだタイルの行の id を保持する
+	{Field: "MemberSource"}, // 実体を生んだ member の行の id を保持する
+	{Field: "DecorSource"},  // 実体を生んだ地面の飾りの行の id を保持する
+	{Field: "CubeSource"},   // 実体を生んだキューブの行の id を保持する
+	{Field: "Description"},  // 説明文を保持する
 
 	// item ================
 	{Field: "HP"},                 // 生命力を表す。尽きると死亡する

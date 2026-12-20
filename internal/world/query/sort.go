@@ -31,7 +31,7 @@ func SortEntities(world w.World, entities []ecs.Entity) []ecs.Entity {
 		if c := cmp.Compare(world.Components.Name.Get(a).Name, world.Components.Name.Get(b).Name); c != 0 {
 			return c
 		}
-		if c := cmp.Compare(sortRawID(world, a), sortRawID(world, b)); c != 0 {
+		if c := cmp.Compare(GetEntityID(a, world), GetEntityID(b, world)); c != 0 {
 			return c
 		}
 		if c := cmp.Compare(freshnessRank(world, a), freshnessRank(world, b)); c != 0 {
@@ -45,14 +45,6 @@ func SortEntities(world w.World, entities []ecs.Entity) []ecs.Entity {
 	})
 
 	return named
-}
-
-// sortRawID は同定キー RawID を返す。持たなければ空文字。同名の別品種を決定的に分ける副キー。
-func sortRawID(world w.World, entity ecs.Entity) string {
-	if world.Components.RawID.Has(entity) {
-		return world.Components.RawID.Get(entity).ID
-	}
-	return ""
 }
 
 // freshnessRank は鮮度段階を並び順の数値にする。非腐敗品は先頭の0、腐敗品は段階の From の小さい順に続く。

@@ -5,7 +5,6 @@ import (
 
 	"github.com/kijimaD/ruins/internal/dungeon"
 	"github.com/kijimaD/ruins/internal/i18n"
-	"github.com/kijimaD/ruins/internal/rawschema"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/kijimaD/ruins/internal/activity"
@@ -407,6 +406,10 @@ func startSleep(world w.World) (bool, error) {
 
 // hasStock は entity の member の行が店の在庫を持つかを返す
 func hasStock(world w.World, entity ecs.Entity) bool {
-	member, err := raw.FindMember(world.Resources.RawMaster, rawschema.MemberId(query.GetEntityID(entity, world)))
+	id, ok := query.MemberIDOf(world, entity)
+	if !ok {
+		return false
+	}
+	member, err := raw.FindMember(world.Resources.RawMaster, id)
 	return err == nil && len(raw.PtrSlice(member.Stock)) > 0
 }

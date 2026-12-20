@@ -351,7 +351,7 @@ func TestValidate_idが重複すると重複のidの位置で返す(t *testing.T
 			d := (*r.Decors)[0]
 			d.Id = "iron"
 			*r.Decors = append(*r.Decors, d)
-		}, "entityRawIds_unique.iron"},
+		}, "entitySourceIds_unique.iron"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
