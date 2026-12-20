@@ -6176,6 +6176,9 @@ msgstr "掘削"
 msgid "Heating"
 msgstr "加熱"
 
+msgid "Cookware"
+msgstr "調理道具"
+
 msgid "Cleaver"
 msgstr "クリーバー"
 

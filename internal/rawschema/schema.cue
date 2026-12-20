@@ -1226,9 +1226,9 @@ import (
 	// 携行光源。装備すると owner を照らす
 	lightSource?: #LightSource
 
-	// 耐久。武器・道具の行は必ず持つ。持たないと尽きずに使い続けられる
+	// 耐久。近接攻撃か射撃を持つ行は必ず持つ。持たないと尽きずに使い続けられる
 	charge?: #Charge
-	if melee != _|_ || fire != _|_ || tool != _|_ {
+	if melee != _|_ || fire != _|_ {
 		charge!: _ @rawgen(-)
 	}
 
@@ -1284,8 +1284,8 @@ import (
 		consumable!: _ @rawgen(-)
 	}
 
-	// 道具は手に構えて殴ったときに効くので、近接の値を持たせる
-	if tool != _|_ {
+	// 解体に使う分類の道具は手に構えて殴ったときに効くので、近接の値を持たせる
+	if tool != _|_ for c in tool.categories if _disassemblyToolCategoryIDs[c] != _|_ {
 		melee!: _ @rawgen(-)
 	}
 }

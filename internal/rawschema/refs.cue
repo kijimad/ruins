@@ -125,3 +125,6 @@ _itemGroupIDs: {
 	for x in itemGroups {(x.id): true}
 	for x in itemCollections {(x.id): true}
 }
+
+// 置物の解体が使う道具の分類。この分類の道具は構えて殴る
+_disassemblyToolCategoryIDs: {for x in props if x.disassembly != _|_ if x.disassembly.toolCategory != _|_ {(x.disassembly.toolCategory): true}}
