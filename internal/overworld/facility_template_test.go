@@ -781,3 +781,34 @@ func TestSpawnFacility_床の物を引く回数に倍率を掛ける(t *testing.
 		})
 	}
 }
+
+func TestSpawnFacility_敵のマスに倍率を確率として掛ける(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name       string
+		multiplier float64
+		want       int
+	}{
+		{"倍率1は敵のマスに置く", 1, 1},
+		{"倍率0は置かない", 0, 0},
+		{"倍率2でも1マスに1体", 2, 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			cells := [][]maptemplate.MapCell{{{Terrain: "floor_linoleum", Being: true}}}
+			g := chunkGeom{chunkW: 1, chunkH: 1, tiles: &tileIndex{world: world, loX: 0, hiX: 1}}
+
+			_, _, err := spawnFacility(world, g, cells, 0, 0, "store", raw.MinDanger, 1, FacilityParams{LootMultiplier: 1, EnemyMultiplier: tt.multiplier})
+			require.NoError(t, err)
+
+			got := 0
+			q := ecs.NewFilter1[gc.FactionEnemy](world.ECS).Query()
+			for q.Next() {
+				got++
+			}
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}

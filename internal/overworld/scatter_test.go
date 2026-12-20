@@ -300,14 +300,14 @@ func TestPickScatterEntry_bigAllowed偽はBigを外す(t *testing.T) {
 func TestOnBigPhase_位相0のタイルだけ真(t *testing.T) {
 	t.Parallel()
 	// (x + 2y) mod 3 == 0 のタイルだけ真
-	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 0, Y: 0}))
-	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 3, Y: 0}))
-	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 1, Y: 1}), "1+2=3 は位相0")
-	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: 1, Y: 0}))
-	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: 2, Y: 0}))
+	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 0, Y: 0}, 3))
+	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 3, Y: 0}, 3))
+	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: 1, Y: 1}, 3), "1+2=3 は位相0")
+	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: 1, Y: 0}, 3))
+	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: 2, Y: 0}, 3))
 	// 負の座標でも周期が連続する
-	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: -3, Y: 0}))
-	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: -1, Y: 0}))
+	assert.True(t, onBigPhase(plane.Coord[consts.Tile]{X: -3, Y: 0}, 3))
+	assert.False(t, onBigPhase(plane.Coord[consts.Tile]{X: -1, Y: 0}, 3))
 }
 
 // TestOutdoorZoneAt_道と集落の近傍は道沿い は、道と集落のチャンクが道沿いゾーンになり、奥地の
@@ -319,10 +319,10 @@ func TestOutdoorZoneAt_道と集落の近傍は道沿い(t *testing.T) {
 	require.NotEmpty(t, plan.roads, "前提: 区画に道がある")
 	require.NotEmpty(t, plan.settlements, "前提: 区画に集落がある")
 	for c := range plan.roads {
-		assert.Equal(t, zoneRoadside, outdoorZoneAt(raws, scatterTestSeed, c, scatterTestRows, 0), "道のチャンクは道沿い %v", c)
+		assert.Equal(t, zoneRoadside, outdoorZoneAt(raws, scatterTestSeed, c, scatterTestRows, 0, DefaultGenParams().WideArea.RoadsideRange), "道のチャンクは道沿い %v", c)
 	}
 	for c := range plan.settlements {
-		assert.Equal(t, zoneRoadside, outdoorZoneAt(raws, scatterTestSeed, c, scatterTestRows, 0), "集落のチャンクは道沿い %v", c)
+		assert.Equal(t, zoneRoadside, outdoorZoneAt(raws, scatterTestSeed, c, scatterTestRows, 0, DefaultGenParams().WideArea.RoadsideRange), "集落のチャンクは道沿い %v", c)
 	}
 
 	// 奥地ゾーンのチャンクが少なくとも1つ存在し、関数がゾーンを識別できる。3列の帯はどこも道に近いので、9列で探す
@@ -330,7 +330,7 @@ func TestOutdoorZoneAt_道と集落の近傍は道沿い(t *testing.T) {
 	foundWild := false
 	for cy := range consts.Chunk(100) {
 		for cx := range wideCols {
-			if outdoorZoneAt(raws, scatterTestSeed, plane.Coord[consts.Chunk]{X: cx, Y: cy}, wideCols, 0) == zoneWild {
+			if outdoorZoneAt(raws, scatterTestSeed, plane.Coord[consts.Chunk]{X: cx, Y: cy}, wideCols, 0, DefaultGenParams().WideArea.RoadsideRange) == zoneWild {
 				foundWild = true
 			}
 		}
@@ -404,9 +404,9 @@ func TestOutdoorZoneAt_リージョンが出さない区域の当選の隣は道
 		c.X = r.anchor.X - 1
 	}
 
-	assert.Equal(t, zoneRoadside, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}}, scatterTestSeed, c, cols, farSpawnRow))
+	assert.Equal(t, zoneRoadside, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}}, scatterTestSeed, c, cols, farSpawnRow, DefaultGenParams().WideArea.RoadsideRange))
 	regions := []rawschema.Region{{Id: "south", MinDanger: 1, Weight: 1, Districts: []rawschema.EntityID{"farm"}}}
-	assert.Equal(t, zoneWild, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}, Regions: &regions}, scatterTestSeed, c, cols, farSpawnRow))
+	assert.Equal(t, zoneWild, outdoorZoneAt(rawschema.Raws{Districts: &[]rawschema.District{town}, Regions: &regions}, scatterTestSeed, c, cols, farSpawnRow, DefaultGenParams().WideArea.RoadsideRange))
 }
 
 func TestPlaceScatterEntry_置いた置物と衛星をチャンクの置物の索引へ足す(t *testing.T) {
@@ -449,4 +449,48 @@ func TestOutdoorLootTileCount_密度に倍率を掛けて面積から導く(t *t
 			assert.Equal(t, tt.want, outdoorLootTileCount(50, 50, 0.002, tt.multiplier))
 		})
 	}
+}
+
+func TestOutdoorZoneAt_区域から道沿いの半径までを道沿いにする(t *testing.T) {
+	t.Parallel()
+	town := rawschema.District{
+		Id: "town", Spacing: 7, Separation: 2, Pattern: rawschema.DistrictPatternRings, Layers: ringsLayers,
+		Sizes: []rawschema.DistrictSize{{W: 3, H: 3, Weight: 1}},
+	}
+	raws := rawschema.Raws{Districts: &[]rawschema.District{town}}
+	const cols consts.Chunk = 9
+	r := districtsFrom(raws)[0].slotIn(scatterTestSeed, 2, cols)
+	c := plane.Coord[consts.Chunk]{X: r.anchor.X + r.w, Y: r.anchor.Y}
+	if c.X >= cols {
+		c.X = r.anchor.X - 1
+	}
+	tests := []struct {
+		name   string
+		radius consts.Chunk
+		want   outdoorZone
+	}{
+		{"半径0は区域の隣を奥地にする", 0, zoneWild},
+		{"半径1は区域の隣を道沿いにする", 1, zoneRoadside},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, outdoorZoneAt(raws, scatterTestSeed, c, cols, farSpawnRow, tt.radius))
+		})
+	}
+}
+
+func TestOnBigPhase_法を変えると大物を乗せる位相の間隔が変わる(t *testing.T) {
+	t.Parallel()
+	var got2, got3 []consts.Tile
+	for x := range consts.Tile(7) {
+		if onBigPhase(plane.Coord[consts.Tile]{X: x}, 2) {
+			got2 = append(got2, x)
+		}
+		if onBigPhase(plane.Coord[consts.Tile]{X: x}, 3) {
+			got3 = append(got3, x)
+		}
+	}
+	assert.Equal(t, []consts.Tile{0, 2, 4, 6}, got2)
+	assert.Equal(t, []consts.Tile{0, 3, 6}, got3)
 }

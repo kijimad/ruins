@@ -140,7 +140,7 @@ func TestScatterZoneAt_森のチャンクはリージョンの森の散布を撒
 			c := plane.Coord[consts.Chunk]{X: x, Y: y}
 			if kind, reg := terrainAt(raws, 0, c, planTestCols, planTestSpawn); kind == terrainForest {
 				require.NotNil(t, reg.Forest)
-				got[scatterZoneAt(raws, 0, c, planTestCols, planTestSpawn)] = true
+				got[scatterZoneAt(raws, 0, c, planTestCols, planTestSpawn, DefaultGenParams().WideArea.RoadsideRange)] = true
 			}
 		}
 	}

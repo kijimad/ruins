@@ -177,7 +177,7 @@ func (urbanFeature) place(world w.World, runSeed uint64, c plane.Coord[consts.Ch
 		return fmt.Errorf("district %q street enemies: %w", r.kind.Id, err)
 	}
 	bands := streetsOf(r, lots).chunkBands(l)
-	return renderUrbanChunk(world, g, random.Mix2D(r.seed, l.X, l.Y), enemies, lot, l.Sub(lot.anchor), urbanDangerAt(world, c), fence, fenceProp, streetTilesOf(r.kind), bands, p.Facility)
+	return renderUrbanChunk(world, g, random.Mix2D(r.seed, l.X, l.Y), enemies, lot, l.Sub(lot.anchor), urbanDangerAt(world, c), fence, fenceProp, streetTilesOf(r.kind), bands, p)
 }
 
 // gateColumns は区域 r の北と南の門の絶対チャンク列を、区域を埋めた区画 lots から返す。塀の門と、道の計画が道をつなぐ所に使う。
@@ -233,9 +233,9 @@ func urbanDangerAt(world w.World, c plane.Coord[consts.Chunk]) consts.Danger {
 	return danger
 }
 
-// renderUrbanChunk は1チャンクに街路と施設の絵と塀を置き、街路に enemies 体の敵を湧かせる。塀はチャンク内の座標と家具 fenceProp で受ける。
+// renderUrbanChunk は1チャンクに街路と施設の絵と塀を置き、街路に enemies の目に広域の敵の倍率を掛けた数の敵を湧かせる。塀はチャンク内の座標と家具 fenceProp で受ける。
 // bands はチャンクの北西の隅に集まる帯のうち街路のもの
-func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Dice, lot buildingLot, l plane.Coord[consts.Chunk], danger consts.Danger, fence []plane.Coord[consts.Tile], fenceProp string, streets streetTiles, bands chunkStreetBands, p FacilityParams) error {
+func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Dice, lot buildingLot, l plane.Coord[consts.Chunk], danger consts.Danger, fence []plane.Coord[consts.Tile], fenceProp string, streets streetTiles, bands chunkStreetBands, p GenParams) error {
 	// ストリーム識別子 0x2 は建物幾何と敵配置。施設抽選の 0x1、施設の絵の 0x3 と分けて相互干渉を避ける
 	rng := rand.New(rand.NewPCG(seed, 0x2))
 	loader, err := maptemplate.FacilityTemplates()
@@ -251,7 +251,7 @@ func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Di
 			return err
 		}
 	}
-	isWall, occupied, err := spawnFacility(world, g, cells, origin, origin, lot.facility, danger, seed, p)
+	isWall, occupied, err := spawnFacility(world, g, cells, origin, origin, lot.facility, danger, seed, p.Facility)
 	if err != nil {
 		return err
 	}
@@ -269,7 +269,7 @@ func renderUrbanChunk(world w.World, g chunkGeom, seed uint64, enemies random.Di
 		}
 		g.tiles.addProp(e, pos)
 	}
-	return spawnUrbanEnemies(world, g, rng, enemies, fac, danger, isWall, occupied)
+	return spawnUrbanEnemies(world, g, rng, enemies, p.WideArea.EnemyMultiplier, fac, danger, isWall, occupied)
 }
 
 // planUrbanChunk は区画 lot の中の座標 l のチャンクに置くマスと、マスを置くチャンク内の原点を返す。部屋の絵を持つ施設は
@@ -465,16 +465,15 @@ func streetBandTerrain(pos, width consts.Tile, s streetTiles, nearLine, farLine 
 	return s.street
 }
 
-// spawnUrbanEnemies はチャンクに敵を enemies 体湧かせる。種類は敵テーブルから危険度で重み抽選する。
+// spawnUrbanEnemies はチャンクに敵を、enemies の目に倍率 multiplier を掛けた数だけ湧かせる。種類は敵テーブルから危険度で重み抽選する。
 // 壁マスに埋まる位置は避ける。危険度は呼び出し側が北進度と日数から決める。
-func spawnUrbanEnemies(world w.World, g chunkGeom, rng *rand.Rand, enemies random.Dice, fac string, danger consts.Danger, isWall func(lx, ly consts.Tile) bool, occupied map[plane.Coord[consts.Tile]]bool) error {
+func spawnUrbanEnemies(world w.World, g chunkGeom, rng *rand.Rand, enemies random.Dice, multiplier float64, fac string, danger consts.Danger, isWall func(lx, ly consts.Tile) bool, occupied map[plane.Coord[consts.Tile]]bool) error {
 	enemyTable, err := urbanEnemyTableFor(world.Resources.RawMaster, fac)
 	if err != nil {
 		return fmt.Errorf("failed to get urban enemy table: %w", err)
 	}
 	// 敵種別は危険度でフィルタし、北へ進むほど・日が進むほど強敵が出る。
-	count := enemies.Roll(rng)
-	for range count {
+	for range random.Scale(rng, enemies.Roll(rng), multiplier) {
 		enemyName, err := raw.SelectEnemyByWeight(enemyTable, rng, int(danger))
 		if err != nil {
 			return fmt.Errorf("failed to select urban enemy: %w", err)
