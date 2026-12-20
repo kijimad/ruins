@@ -20,9 +20,9 @@ import (
 // relSpot は基準点からの相対座標に置くエンティティの定義。散布の起点を基準に、
 // prop をずらして配置するのに使う。
 type relSpot struct {
-	name rawschema.PropId
-	dx   consts.Tile
-	dy   consts.Tile
+	id rawschema.PropId
+	dx consts.Tile
+	dy consts.Tile
 }
 
 // 屋外の散布は wasteland チャンクの開けた地表を自然の野原に仕立てる feature。草・低木・岩を撒く。
@@ -114,7 +114,7 @@ func scatterCatalogFrom(raws rawschema.Raws, zone rawschema.ScatterZoneId) (scat
 	for i, e := range sz.Entries {
 		var sats []relSpot
 		for _, s := range raw.PtrSlice(e.Satellites) {
-			sats = append(sats, relSpot{name: s.Name, dx: consts.Tile(s.Dx), dy: consts.Tile(s.Dy)})
+			sats = append(sats, relSpot{id: s.Name, dx: consts.Tile(s.Dx), dy: consts.Tile(s.Dy)})
 		}
 		entries[i] = scatterEntry[rawschema.PropId]{Ref: rawschema.PropId(e.Ref), Weight: int(e.Weight), Big: e.Big, Satellites: sats}
 	}
@@ -230,19 +230,19 @@ func (sc scatterChunk) scatterDecors(runSeed uint64) error {
 			if !sc.accept(rel) {
 				continue
 			}
-			var name rawschema.DecorId
+			var id rawschema.DecorId
 			switch {
 			case placesGrass(grassSeed, sc.cat.GrassDensity, abs):
-				name = pickScatterEntry(sc.cat.Grass, true, random.Mix2D(grassSeed^scatterVariantChannel, abs.X, abs.Y)).Ref
+				id = pickScatterEntry(sc.cat.Grass, true, random.Mix2D(grassSeed^scatterVariantChannel, abs.X, abs.Y)).Ref
 			case random.HashRoll(random.Mix2D(grassSeed^scatterSoilChannel, abs.X, abs.Y)).Float64() < sc.cat.SoilDensity:
-				name = pickScatterEntry(sc.cat.Soil, true, random.Mix2D(grassSeed^scatterSoilChannel^scatterVariantChannel, abs.X, abs.Y)).Ref
+				id = pickScatterEntry(sc.cat.Soil, true, random.Mix2D(grassSeed^scatterSoilChannel^scatterVariantChannel, abs.X, abs.Y)).Ref
 			default:
 				continue
 			}
 			bl := sc.bandLocal(rel)
-			decor, err := lifecycle.SpawnDecor(sc.world, name, bl.X, bl.Y)
+			decor, err := lifecycle.SpawnDecor(sc.world, id, bl.X, bl.Y)
 			if err != nil {
-				return fmt.Errorf("failed to place ground cover (%s): %w", name, err)
+				return fmt.Errorf("failed to place ground cover (%s): %w", id, err)
 			}
 			sc.g.tiles.addProp(decor, bl)
 			sc.occupied[gc.GridElement{Coord: bl}] = true
@@ -299,9 +299,9 @@ func placeScatterEntry(world w.World, ix *tileIndex, earth earthTiles, occupied 
 		if occupied[key] || !earth.at(world, ix.get(), pos) {
 			continue
 		}
-		satellite, err := lifecycle.SpawnProp(world, s.name, pos.X, pos.Y)
+		satellite, err := lifecycle.SpawnProp(world, s.id, pos.X, pos.Y)
 		if err != nil {
-			return fmt.Errorf("failed to place scatter satellite (%s): %w", s.name, err)
+			return fmt.Errorf("failed to place scatter satellite (%s): %w", s.id, err)
 		}
 		ix.addProp(satellite, pos)
 		occupied[key] = true

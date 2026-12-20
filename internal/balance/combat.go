@@ -27,13 +27,13 @@ type WeaponStats struct {
 }
 
 // LoadCombatantFromMember はraw.Masterのメンバー定義からCombatantStatsを生成する
-func LoadCombatantFromMember(master rawschema.Raws, name rawschema.MemberId) (CombatantStats, error) {
-	spec, err := raw.NewMemberSpec(master, name)
+func LoadCombatantFromMember(master rawschema.Raws, id rawschema.MemberId) (CombatantStats, error) {
+	spec, err := raw.NewMemberSpec(master, id)
 	if err != nil {
-		return CombatantStats{}, fmt.Errorf("failed to load member %q: %w", name, err)
+		return CombatantStats{}, fmt.Errorf("failed to load member %q: %w", id, err)
 	}
 	if spec.Abilities == nil {
-		return CombatantStats{}, fmt.Errorf("member %q has no Abilities", name)
+		return CombatantStats{}, fmt.Errorf("member %q has no Abilities", id)
 	}
 
 	abils := spec.Abilities

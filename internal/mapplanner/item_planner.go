@@ -25,7 +25,7 @@ const (
 // ItemSpec はアイテム配置仕様を表す
 type ItemSpec struct {
 	plane.Coord[consts.Tile]
-	Name  rawschema.ItemId // アイテム名
+	ID    rawschema.ItemId // アイテムの行の id
 	Count int              // 個数
 }
 
@@ -52,7 +52,7 @@ func NewItemPlanner(world w.World, plannerType PlannerType) *ItemPlanner {
 
 // PlanMeta はアイテム配置情報をMetaPlanに追加する
 func (i *ItemPlanner) PlanMeta(planData *MetaPlan) error {
-	sources, err := resolveItemSources(planData.RawMaster, i.plannerType.ItemTableName, int(i.plannerType.Danger))
+	sources, err := resolveItemSources(planData.RawMaster, i.plannerType.ItemTableID, int(i.plannerType.Danger))
 	if err != nil {
 		return err
 	}
@@ -65,7 +65,7 @@ func (i *ItemPlanner) PlanMeta(planData *MetaPlan) error {
 	}
 
 	if i.plannerType.ItemCount.Spread < 1 {
-		return fmt.Errorf("%w: item table %s", ErrFloorCountUnset, i.plannerType.ItemTableName)
+		return fmt.Errorf("%w: item table %s", ErrFloorCountUnset, i.plannerType.ItemTableID)
 	}
 	total := i.plannerType.ItemCount.Roll(planData.RNG)
 	if i.plannerType.Danger > itemIncreaseDanger {
@@ -110,7 +110,7 @@ func (i *ItemPlanner) PlanMeta(planData *MetaPlan) error {
 		first := items[0]
 		planData.Items = append(planData.Items, ItemSpec{
 			Coord: plane.Coord[consts.Tile]{X: anchorX, Y: anchorY},
-			Name:  first.Name,
+			ID:    first.ID,
 			Count: first.Count,
 		})
 		placed += first.Count
@@ -131,7 +131,7 @@ func (i *ItemPlanner) PlanMeta(planData *MetaPlan) error {
 			}
 			planData.Items = append(planData.Items, ItemSpec{
 				Coord: plane.Coord[consts.Tile]{X: nx, Y: ny},
-				Name:  items[idx].Name,
+				ID:    items[idx].ID,
 				Count: items[idx].Count,
 			})
 			placed += items[idx].Count

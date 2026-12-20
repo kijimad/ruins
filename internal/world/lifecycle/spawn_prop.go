@@ -45,8 +45,8 @@ func FillStorage(world w.World, storage ecs.Entity, prop rawschema.Prop, tableID
 			return fmt.Errorf("%w: %w", errDrawLoot, err)
 		}
 		for _, d := range draws {
-			if err := SpawnStorageLoot(world, d.Name, d.Count, storage, rng); err != nil {
-				return fmt.Errorf("failed to spawn item '%s': %w", d.Name, err)
+			if err := SpawnStorageLoot(world, d.ID, d.Count, storage, rng); err != nil {
+				return fmt.Errorf("failed to spawn item '%s': %w", d.ID, err)
 			}
 		}
 	}
@@ -127,8 +127,8 @@ func updateDoorState(world w.World, doorEntity ecs.Entity, orientation gc.DoorOr
 }
 
 // SpawnProp は置物を生成する
-func SpawnProp(world w.World, propName rawschema.PropId, x consts.Tile, y consts.Tile) (ecs.Entity, error) {
-	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, propName)
+func SpawnProp(world w.World, propID rawschema.PropId, x consts.Tile, y consts.Tile) (ecs.Entity, error) {
+	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, propID)
 	if err != nil {
 		return gc.InvalidEntity, err
 	}

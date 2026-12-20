@@ -36,7 +36,7 @@ func (p DoorPlanner) PlanMeta(mp *MetaPlan) error {
 
 			mp.Doors = append(mp.Doors, DoorSpec{
 				Coord:       plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
-				Name:        p.PropID,
+				ID:          p.PropID,
 				Orientation: doorOrientation(mp, x, y, width),
 			})
 		}

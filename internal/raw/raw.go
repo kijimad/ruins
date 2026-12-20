@@ -92,11 +92,11 @@ func DecodeRaws(content string) (rawschema.Raws, error) {
 	return raws, nil
 }
 
-// FindItem は指定された名前のアイテム定義を検索する
-func FindItem(raws rawschema.Raws, name rawschema.ItemId) (rawschema.Item, error) {
-	item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, name)
+// FindItem は指定された id のアイテム定義を検索する
+func FindItem(raws rawschema.Raws, id rawschema.ItemId) (rawschema.Item, error) {
+	item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, id)
 	if !ok {
-		return rawschema.Item{}, NewKeyNotFoundError(name, "Items")
+		return rawschema.Item{}, NewKeyNotFoundError(id, "Items")
 	}
 	return item, nil
 }
@@ -119,11 +119,11 @@ func ToolCategoryName(raws rawschema.Raws, id rawschema.ToolCategoryId) i18n.Msg
 	return i18n.Msgid(category.Name)
 }
 
-// FindMember は指定された名前のメンバー定義を検索する
-func FindMember(raws rawschema.Raws, name rawschema.MemberId) (rawschema.Member, error) {
-	member, ok := FindByKey(raws.Members, func(m rawschema.Member) rawschema.MemberId { return m.Id }, name)
+// FindMember は指定された id のメンバー定義を検索する
+func FindMember(raws rawschema.Raws, id rawschema.MemberId) (rawschema.Member, error) {
+	member, ok := FindByKey(raws.Members, func(m rawschema.Member) rawschema.MemberId { return m.Id }, id)
 	if !ok {
-		return rawschema.Member{}, NewKeyNotFoundError(name, "Members")
+		return rawschema.Member{}, NewKeyNotFoundError(id, "Members")
 	}
 	return member, nil
 }
@@ -251,9 +251,9 @@ func newBookFromAPI(b *rawschema.Book) (*gc.Book, error) {
 	}, nil
 }
 
-// NewItemSpec は指定された名前のアイテムのEntitySpecを生成する
-func NewItemSpec(raws rawschema.Raws, name rawschema.ItemId) (gc.EntitySpec, error) {
-	item, err := FindItem(raws, name)
+// NewItemSpec は指定された id のアイテムのEntitySpecを生成する
+func NewItemSpec(raws rawschema.Raws, id rawschema.ItemId) (gc.EntitySpec, error) {
+	item, err := FindItem(raws, id)
 	if err != nil {
 		return gc.EntitySpec{}, err
 	}
@@ -360,7 +360,7 @@ func NewItemSpec(raws rawschema.Raws, name rawschema.ItemId) (gc.EntitySpec, err
 	if item.Weight != nil {
 		mg, err := consts.ParseWeight(*item.Weight)
 		if err != nil {
-			return gc.EntitySpec{}, fmt.Errorf("item '%s' weight: %w", name, err)
+			return gc.EntitySpec{}, fmt.Errorf("item '%s' weight: %w", id, err)
 		}
 		entitySpec.Weight = &gc.Weight{Milligram: mg}
 	}
@@ -396,7 +396,7 @@ func NewItemSpec(raws rawschema.Raws, name rawschema.ItemId) (gc.EntitySpec, err
 	// フィールドの相互作用。既定は拾えるアイテム。装着アイテムは applyDeployable が拾える相互作用を外し、設備に応じて足す
 	entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionItem}}
 	if item.Deployable != nil {
-		if err := applyDeployable(&entitySpec, item.Deployable, name); err != nil {
+		if err := applyDeployable(&entitySpec, item.Deployable, id); err != nil {
 			return gc.EntitySpec{}, err
 		}
 	}
@@ -407,7 +407,7 @@ func NewItemSpec(raws rawschema.Raws, name rawschema.ItemId) (gc.EntitySpec, err
 // applyDeployable は装着アイテムの設備設定を1箇所に集める。マーカーと能力ごとのコンポーネントを付ける。
 // 装着は設備画面で扱うので拾える相互作用は与えない。新設備は能力の枝を1つ足す。
 // 能力枝を持たない装着、raw の空 [items.deployable] は Deployable マーカーだけを付ける。工作台が例。
-func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name rawschema.ItemId) error {
+func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, id rawschema.ItemId) error {
 	entitySpec.Deployable = &gc.Deployable{}
 	entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{}}
 	// 置くと置物になる。通り方と見通しを持たない置物は判定から漏れるので、通れて見通せる値を持たせる
@@ -416,7 +416,7 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 	if dep.Storage != nil {
 		mg, err := consts.ParseWeight(dep.Storage.MaxWeight)
 		if err != nil {
-			return fmt.Errorf("item '%s' deployable storage: %w", name, err)
+			return fmt.Errorf("item '%s' deployable storage: %w", id, err)
 		}
 		entitySpec.StorageCapacity = &gc.StorageCapacity{Max: mg}
 		entitySpec.Interactable.Interactions = append(entitySpec.Interactable.Interactions, gc.InteractionStorage)
@@ -441,11 +441,11 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 	return nil
 }
 
-// NewRecipeSpec は指定された名前のレシピのEntitySpecを生成する
-func NewRecipeSpec(raws rawschema.Raws, name rawschema.ItemId) (gc.EntitySpec, error) {
-	recipe, ok := FindByKey(raws.Recipes, func(r rawschema.Recipe) rawschema.ItemId { return r.Id }, name)
+// NewRecipeSpec は指定された id のレシピのEntitySpecを生成する
+func NewRecipeSpec(raws rawschema.Raws, id rawschema.ItemId) (gc.EntitySpec, error) {
+	recipe, ok := FindByKey(raws.Recipes, func(r rawschema.Recipe) rawschema.ItemId { return r.Id }, id)
 	if !ok {
-		return gc.EntitySpec{}, NewKeyNotFoundError(name, "Recipes")
+		return gc.EntitySpec{}, NewKeyNotFoundError(id, "Recipes")
 	}
 
 	entitySpec := gc.EntitySpec{}
@@ -503,11 +503,11 @@ func PlayerMember(raws rawschema.Raws) (rawschema.Member, error) {
 	return rawschema.Member{}, errPlayerMemberMissing
 }
 
-// NewMemberSpec は指定された名前のメンバーのEntitySpecを生成する
-func NewMemberSpec(raws rawschema.Raws, name rawschema.MemberId) (gc.EntitySpec, error) {
-	member, ok := FindByKey(raws.Members, func(m rawschema.Member) rawschema.MemberId { return m.Id }, name)
+// NewMemberSpec は指定された id のメンバーのEntitySpecを生成する
+func NewMemberSpec(raws rawschema.Raws, id rawschema.MemberId) (gc.EntitySpec, error) {
+	member, ok := FindByKey(raws.Members, func(m rawschema.Member) rawschema.MemberId { return m.Id }, id)
 	if !ok {
-		return gc.EntitySpec{}, NewKeyNotFoundError(name, "Members")
+		return gc.EntitySpec{}, NewKeyNotFoundError(id, "Members")
 	}
 
 	entitySpec := gc.EntitySpec{}
@@ -583,9 +583,9 @@ func NewMemberSpec(raws rawschema.Raws, name rawschema.MemberId) (gc.EntitySpec,
 	return entitySpec, nil
 }
 
-// NewPlayerSpec は指定された名前のプレイヤーのEntitySpecを生成する
-func NewPlayerSpec(raws rawschema.Raws, name rawschema.MemberId) (gc.EntitySpec, error) {
-	entitySpec, err := NewMemberSpec(raws, name)
+// NewPlayerSpec は指定された id のプレイヤーのEntitySpecを生成する
+func NewPlayerSpec(raws rawschema.Raws, id rawschema.MemberId) (gc.EntitySpec, error) {
+	entitySpec, err := NewMemberSpec(raws, id)
 	if err != nil {
 		return gc.EntitySpec{}, err
 	}
@@ -595,9 +595,9 @@ func NewPlayerSpec(raws rawschema.Raws, name rawschema.MemberId) (gc.EntitySpec,
 	return entitySpec, nil
 }
 
-// NewEnemySpec は指定された名前の敵のEntitySpecを生成する
-func NewEnemySpec(raws rawschema.Raws, name rawschema.MemberId) (gc.EntitySpec, error) {
-	entitySpec, err := NewMemberSpec(raws, name)
+// NewEnemySpec は指定された id の敵のEntitySpecを生成する
+func NewEnemySpec(raws rawschema.Raws, id rawschema.MemberId) (gc.EntitySpec, error) {
+	entitySpec, err := NewMemberSpec(raws, id)
 	if err != nil {
 		return gc.EntitySpec{}, err
 	}
@@ -606,20 +606,20 @@ func NewEnemySpec(raws rawschema.Raws, name rawschema.MemberId) (gc.EntitySpec, 
 	return entitySpec, nil
 }
 
-// GetCommandTable は指定された名前のコマンドテーブルを取得する
-func GetCommandTable(raws rawschema.Raws, name rawschema.CommandTableId) (rawschema.CommandTable, error) {
-	ct, ok := FindByKey(raws.CommandTables, func(c rawschema.CommandTable) rawschema.CommandTableId { return c.Id }, name)
+// GetCommandTable は指定された id のコマンドテーブルを取得する
+func GetCommandTable(raws rawschema.Raws, id rawschema.CommandTableId) (rawschema.CommandTable, error) {
+	ct, ok := FindByKey(raws.CommandTables, func(c rawschema.CommandTable) rawschema.CommandTableId { return c.Id }, id)
 	if !ok {
-		return rawschema.CommandTable{}, NewKeyNotFoundError(name, "CommandTables")
+		return rawschema.CommandTable{}, NewKeyNotFoundError(id, "CommandTables")
 	}
 	return ct, nil
 }
 
-// GetDropTable は指定された名前のドロップテーブルを取得する
-func GetDropTable(raws rawschema.Raws, name rawschema.DropTableId) (rawschema.DropTable, error) {
-	dt, ok := FindByKey(raws.DropTables, func(d rawschema.DropTable) rawschema.DropTableId { return d.Id }, name)
+// GetDropTable は指定された id のドロップテーブルを取得する
+func GetDropTable(raws rawschema.Raws, id rawschema.DropTableId) (rawschema.DropTable, error) {
+	dt, ok := FindByKey(raws.DropTables, func(d rawschema.DropTable) rawschema.DropTableId { return d.Id }, id)
 	if !ok {
-		return rawschema.DropTable{}, NewKeyNotFoundError(name, "DropTables")
+		return rawschema.DropTable{}, NewKeyNotFoundError(id, "DropTables")
 	}
 	return dt, nil
 }
@@ -627,11 +627,11 @@ func GetDropTable(raws rawschema.Raws, name rawschema.DropTableId) (rawschema.Dr
 // errItemGroupNotExist は指定した ID のアイテムグループもアイテムコレクションも存在しないときに返す。
 var errItemGroupNotExist = errors.New("item group does not exist")
 
-// GetItemGroup は指定された名前のアイテムグループを取得する
-func GetItemGroup(raws rawschema.Raws, name rawschema.ItemGroupId) (rawschema.ItemGroup, error) {
-	ig, ok := FindByKey(raws.ItemGroups, func(g rawschema.ItemGroup) rawschema.ItemGroupId { return g.Id }, name)
+// GetItemGroup は指定された id のアイテムグループを取得する
+func GetItemGroup(raws rawschema.Raws, id rawschema.ItemGroupId) (rawschema.ItemGroup, error) {
+	ig, ok := FindByKey(raws.ItemGroups, func(g rawschema.ItemGroup) rawschema.ItemGroupId { return g.Id }, id)
 	if !ok {
-		return rawschema.ItemGroup{}, fmt.Errorf("%w: %s", errItemGroupNotExist, name)
+		return rawschema.ItemGroup{}, fmt.Errorf("%w: %s", errItemGroupNotExist, id)
 	}
 	return ig, nil
 }
@@ -645,20 +645,20 @@ func GetItemCollection(raws rawschema.Raws, id rawschema.ItemGroupId) (rawschema
 	return c, nil
 }
 
-// GetItemTable は指定された名前のアイテムテーブルを取得する
-func GetItemTable(raws rawschema.Raws, name rawschema.ItemTableId) (rawschema.ItemTable, error) {
-	it, ok := FindByKey(raws.ItemTables, func(t rawschema.ItemTable) rawschema.ItemTableId { return t.Id }, name)
+// GetItemTable は指定された id のアイテムテーブルを取得する
+func GetItemTable(raws rawschema.Raws, id rawschema.ItemTableId) (rawschema.ItemTable, error) {
+	it, ok := FindByKey(raws.ItemTables, func(t rawschema.ItemTable) rawschema.ItemTableId { return t.Id }, id)
 	if !ok {
-		return rawschema.ItemTable{}, NewKeyNotFoundError(name, "ItemTables")
+		return rawschema.ItemTable{}, NewKeyNotFoundError(id, "ItemTables")
 	}
 	return it, nil
 }
 
-// GetEnemyTable は指定された名前の敵テーブルを取得する
-func GetEnemyTable(raws rawschema.Raws, name rawschema.EnemyTableId) (rawschema.EnemyTable, error) {
-	et, ok := FindByKey(raws.EnemyTables, func(t rawschema.EnemyTable) rawschema.EnemyTableId { return t.Id }, name)
+// GetEnemyTable は指定された id の敵テーブルを取得する
+func GetEnemyTable(raws rawschema.Raws, id rawschema.EnemyTableId) (rawschema.EnemyTable, error) {
+	et, ok := FindByKey(raws.EnemyTables, func(t rawschema.EnemyTable) rawschema.EnemyTableId { return t.Id }, id)
 	if !ok {
-		return rawschema.EnemyTable{}, NewKeyNotFoundError(name, "EnemyTables")
+		return rawschema.EnemyTable{}, NewKeyNotFoundError(id, "EnemyTables")
 	}
 	return et, nil
 }
@@ -714,7 +714,7 @@ func GetChunkGlyph(raws rawschema.Raws, chunk rawschema.GlyphChunk) (rawschema.M
 	return rawschema.MapGlyph{}, false
 }
 
-// GetTile は指定された名前のタイルを取得する
+// GetTile は指定された id のタイルを取得する
 // 計画段階でタイルの性質（Walkableなど）を参照する場合に使用する
 func GetTile(raws rawschema.Raws, id rawschema.TileId) (rawschema.Tile, error) {
 	tile, ok := FindByKey(raws.Tiles, func(t rawschema.Tile) rawschema.TileId { return t.Id }, id)
@@ -724,10 +724,10 @@ func GetTile(raws rawschema.Raws, id rawschema.TileId) (rawschema.Tile, error) {
 	return tile, nil
 }
 
-// NewTileSpec は指定された名前のタイルのEntitySpecを生成する
+// NewTileSpec は指定された id のタイルのEntitySpecを生成する
 // 実際にエンティティを生成する際に使用する
-func NewTileSpec(raws rawschema.Raws, name rawschema.TileId, x, y consts.Tile, autoTileIndex *int) (gc.EntitySpec, error) {
-	tileRaw, err := GetTile(raws, name)
+func NewTileSpec(raws rawschema.Raws, id rawschema.TileId, x, y consts.Tile, autoTileIndex *int) (gc.EntitySpec, error) {
+	tileRaw, err := GetTile(raws, id)
 	if err != nil {
 		return gc.EntitySpec{}, err
 	}
@@ -785,11 +785,11 @@ func TileShelter(t rawschema.Tile) rawschema.Shelter {
 	return *t.Shelter
 }
 
-// GetProp は指定された名前の置物の設定を取得する
-func GetProp(raws rawschema.Raws, name rawschema.PropId) (rawschema.Prop, error) {
-	prop, ok := FindByKey(raws.Props, func(p rawschema.Prop) rawschema.PropId { return p.Id }, name)
+// GetProp は指定された id の置物の設定を取得する
+func GetProp(raws rawschema.Raws, id rawschema.PropId) (rawschema.Prop, error) {
+	prop, ok := FindByKey(raws.Props, func(p rawschema.Prop) rawschema.PropId { return p.Id }, id)
 	if !ok {
-		return rawschema.Prop{}, NewKeyNotFoundError(name, "Props")
+		return rawschema.Prop{}, NewKeyNotFoundError(id, "Props")
 	}
 	return prop, nil
 }
@@ -849,9 +849,9 @@ func GetCube(raws rawschema.Raws, id rawschema.CubeId) (rawschema.Cube, error) {
 	return cube, nil
 }
 
-// NewPropSpec は指定された名前の置物のEntitySpecを生成する
-func NewPropSpec(raws rawschema.Raws, name rawschema.PropId) (gc.EntitySpec, error) {
-	propRaw, err := GetProp(raws, name)
+// NewPropSpec は指定された id の置物のEntitySpecを生成する
+func NewPropSpec(raws rawschema.Raws, id rawschema.PropId) (gc.EntitySpec, error) {
+	propRaw, err := GetProp(raws, id)
 	if err != nil {
 		return gc.EntitySpec{}, err
 	}
@@ -918,7 +918,7 @@ func NewPropSpec(raws rawschema.Raws, name rawschema.PropId) (gc.EntitySpec, err
 	if propRaw.Storage != nil {
 		mg, err := consts.ParseWeight(propRaw.Storage.MaxWeight)
 		if err != nil {
-			return gc.EntitySpec{}, fmt.Errorf("container '%s' max weight: %w", name, err)
+			return gc.EntitySpec{}, fmt.Errorf("container '%s' max weight: %w", id, err)
 		}
 		entitySpec.StorageCapacity = &gc.StorageCapacity{Max: mg}
 		interactions = append(interactions, gc.InteractionStorage)
@@ -931,9 +931,9 @@ func NewPropSpec(raws rawschema.Raws, name rawschema.PropId) (gc.EntitySpec, err
 	return entitySpec, nil
 }
 
-// PropHardness は name の置物の硬さを返す。置物でないか硬さを省いた行なら0
-func PropHardness(raws rawschema.Raws, name rawschema.PropId) int {
-	prop, ok := FindByKey(raws.Props, func(p rawschema.Prop) rawschema.PropId { return p.Id }, name)
+// PropHardness は id の置物の硬さを返す。置物でないか硬さを省いた行なら0
+func PropHardness(raws rawschema.Raws, id rawschema.PropId) int {
+	prop, ok := FindByKey(raws.Props, func(p rawschema.Prop) rawschema.PropId { return p.Id }, id)
 	if !ok || prop.Hardness == nil {
 		return 0
 	}
@@ -945,18 +945,18 @@ func ToolRequired(def *rawschema.Disassembly) bool {
 	return def != nil && def.ToolRequired != nil && *def.ToolRequired
 }
 
-// FindDisassembly は指定された名前の prop の分解定義を返す
-func FindDisassembly(raws rawschema.Raws, name rawschema.PropId) (*rawschema.Disassembly, bool) {
-	prop, ok := FindByKey(raws.Props, func(p rawschema.Prop) rawschema.PropId { return p.Id }, name)
+// FindDisassembly は指定された id の prop の分解定義を返す
+func FindDisassembly(raws rawschema.Raws, id rawschema.PropId) (*rawschema.Disassembly, bool) {
+	prop, ok := FindByKey(raws.Props, func(p rawschema.Prop) rawschema.PropId { return p.Id }, id)
 	if !ok || prop.Disassembly == nil {
 		return nil, false
 	}
 	return prop.Disassembly, true
 }
 
-// FindThrow は指定された名前のアイテムが行に投げの欄を持てば、その投げの値を返す
-func FindThrow(raws rawschema.Raws, name rawschema.ItemId) (gc.ThrowAttack, bool) {
-	item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, name)
+// FindThrow は指定された id のアイテムが行に投げの欄を持てば、その投げの値を返す
+func FindThrow(raws rawschema.Raws, id rawschema.ItemId) (gc.ThrowAttack, bool) {
+	item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, id)
 	if !ok || item.Throw == nil {
 		return gc.ThrowAttack{}, false
 	}
@@ -973,9 +973,9 @@ func FindThrow(raws rawschema.Raws, name rawschema.ItemId) (gc.ThrowAttack, bool
 	return attack, true
 }
 
-// FindTool は指定された名前のアイテムの道具の性質を返す
-func FindTool(raws rawschema.Raws, name rawschema.ItemId) (*rawschema.Tool, bool) {
-	item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, name)
+// FindTool は指定された id のアイテムの道具の性質を返す
+func FindTool(raws rawschema.Raws, id rawschema.ItemId) (*rawschema.Tool, bool) {
+	item, ok := FindByKey(raws.Items, func(i rawschema.Item) rawschema.ItemId { return i.Id }, id)
 	if !ok || item.Tool == nil {
 		return nil, false
 	}

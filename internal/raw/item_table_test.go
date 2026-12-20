@@ -71,7 +71,7 @@ func TestDrawFromItemTable_グループは1つ引く(t *testing.T) {
 
 	got, err := DrawFromItemTable(raws, table, rand.New(rand.NewPCG(12345, 67890)), 5)
 	require.NoError(t, err)
-	assert.Equal(t, []DrawnItem{{Name: "回復薬", Count: 1}}, got)
+	assert.Equal(t, []DrawnItem{{ID: "回復薬", Count: 1}}, got)
 }
 
 func TestDrawFromItemTable_コレクションは各行を確率で独立に引きpackの個数を出す(t *testing.T) {
@@ -82,7 +82,7 @@ func TestDrawFromItemTable_コレクションは各行を確率で独立に引�
 
 	got, err := DrawFromItemTable(raws, table, rand.New(rand.NewPCG(1, 2)), 5)
 	require.NoError(t, err)
-	assert.Equal(t, []DrawnItem{{Name: "鉄くず", Count: 3}, {Name: "歯車", Count: 1}}, got)
+	assert.Equal(t, []DrawnItem{{ID: "鉄くず", Count: 3}, {ID: "歯車", Count: 1}}, got)
 }
 
 func TestDrawFromItemTable_危険度が最小未満はエラー(t *testing.T) {
@@ -112,7 +112,7 @@ func TestDrawFromItemTable_複数のグループから引く(t *testing.T) {
 		got, err := DrawFromItemTable(raws, table, rng, 5)
 		require.NoError(t, err)
 		for _, d := range got {
-			seen[d.Name] = true
+			seen[d.ID] = true
 		}
 	}
 	assert.Equal(t, map[rawschema.ItemId]bool{"回復薬": true, "毒消し": true, "手榴弾": true}, seen)

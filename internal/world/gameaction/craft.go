@@ -22,8 +22,8 @@ var (
 )
 
 // Craft は actor がアイテムをクラフトする。材料は actor のバックパックから引き、出来た物も actor のバックパックに作る
-func Craft(world w.World, actor ecs.Entity, name rawschema.ItemId) (ecs.Entity, error) {
-	canCraft, err := CanCraft(world, actor, name, query.ToolGradesInReach(world, actor))
+func Craft(world w.World, actor ecs.Entity, id rawschema.ItemId) (ecs.Entity, error) {
+	canCraft, err := CanCraft(world, actor, id, query.ToolGradesInReach(world, actor))
 	if err != nil {
 		return gc.InvalidEntity, err
 	}
@@ -35,11 +35,11 @@ func Craft(world w.World, actor ecs.Entity, name rawschema.ItemId) (ecs.Entity, 
 
 	// 完成品を生成する前に素材を消費する。生成が先だと、CraftCost が100%を超えて消費が
 	// 失敗したとき完成品だけが手元に残る。CanCraft と同じ実消費量を先に引くことで整合させる
-	if err := consumeMaterials(world, actor, name, craftCostPct); err != nil {
+	if err := consumeMaterials(world, actor, id, craftCostPct); err != nil {
 		return gc.InvalidEntity, fmt.Errorf("failed to consume materials: %w", err)
 	}
 
-	resultEntity, err := lifecycle.SpawnItemInBackpack(world, name, 1, actor)
+	resultEntity, err := lifecycle.SpawnItemInBackpack(world, id, 1, actor)
 	if err != nil {
 		return gc.InvalidEntity, fmt.Errorf("failed to generate item: %w", err)
 	}
@@ -51,10 +51,10 @@ func Craft(world w.World, actor ecs.Entity, name rawschema.ItemId) (ecs.Entity, 
 // CanCraft は actor の所持数と実消費量を比べ、grades の道具の段がレシピの要る道具を満たすかを判定する。
 // 実消費量は CraftCost 倍率込みで、consumeMaterials と同じ式にして判定と消費のズレをなくす。
 // grades はレシピによらないので、呼び出し側が ToolGradesInReach で1回だけ集めて渡す
-func CanCraft(world w.World, actor ecs.Entity, name rawschema.ItemId, grades map[rawschema.ToolCategoryId]int) (bool, error) {
-	recipe, ok := recipeOf(world, name)
+func CanCraft(world w.World, actor ecs.Entity, id rawschema.ItemId, grades map[rawschema.ToolCategoryId]int) (bool, error) {
+	recipe, ok := recipeOf(world, id)
 	if !ok {
-		return false, fmt.Errorf("%w: %s", errRecipeNotFound, name)
+		return false, fmt.Errorf("%w: %s", errRecipeNotFound, id)
 	}
 
 	craftCostPct, _ := craftMods(world, actor)
@@ -104,9 +104,9 @@ func consumeMaterials(world w.World, actor ecs.Entity, goal rawschema.ItemId, cr
 	return nil
 }
 
-// recipeOf は name のレシピを返す。レシピが無ければ ok は偽
-func recipeOf(world w.World, name rawschema.ItemId) (*gc.Recipe, bool) {
-	spec, err := raw.NewRecipeSpec(world.Resources.RawMaster, name)
+// recipeOf は id のレシピを返す。レシピが無ければ ok は偽
+func recipeOf(world w.World, id rawschema.ItemId) (*gc.Recipe, bool) {
+	spec, err := raw.NewRecipeSpec(world.Resources.RawMaster, id)
 	if err != nil || spec.Recipe == nil {
 		return nil, false
 	}

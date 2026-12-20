@@ -14,7 +14,7 @@ var errInvalidPackDice = errors.New("invalid pack dice")
 
 // DrawnItem は item group から抽選した1件。名前と個数を持つ。
 type DrawnItem struct {
-	Name  rawschema.ItemId
+	ID    rawschema.ItemId
 	Count int
 }
 
@@ -74,9 +74,9 @@ func rollPack(pack rawschema.Dice, rng *rand.Rand) (int, error) {
 
 // expandDraw は抽選結果を DrawnItem に落とす。個数は spawn 側が1個1エンティティに展開するので、
 // ここでは個数を1エントリにまとめて返す。
-func expandDraw(name rawschema.ItemId, count int) []DrawnItem {
+func expandDraw(id rawschema.ItemId, count int) []DrawnItem {
 	if count <= 0 {
 		return nil
 	}
-	return []DrawnItem{{Name: name, Count: count}}
+	return []DrawnItem{{ID: id, Count: count}}
 }

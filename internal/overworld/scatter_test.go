@@ -418,7 +418,7 @@ func TestPlaceScatterEntry_置いた置物と衛星をチャンクの置物の�
 	// 索引を先に作り、置いた後に addProp で足されることを見る
 	require.False(t, ix.hasProp(at(1)))
 
-	entry := scatterEntry[rawschema.PropId]{Ref: "window", Satellites: []relSpot{{name: "window", dx: 1}}}
+	entry := scatterEntry[rawschema.PropId]{Ref: "window", Satellites: []relSpot{{id: "window", dx: 1}}}
 	require.NoError(t, placeScatterEntry(world, ix, earthTilesOf(world.Resources.RawMaster), map[gc.GridElement]bool{}, entry, at(1)))
 
 	got := map[consts.Tile]bool{}

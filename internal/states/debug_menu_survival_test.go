@@ -84,14 +84,14 @@ func TestDebugTown_危険度に依らず敵もアイテムも置かない(t *tes
 
 	pt, err := def.SelectPlanner(rand.New(rand.NewPCG(1, 0)))
 	require.NoError(t, err)
-	pt.EnemyTableName, pt.ItemTableName = def.EnemyTableName(), def.ItemTableName()
+	pt.EnemyTableID, pt.ItemTableID = def.EnemyTableName(), def.ItemTableName()
 	pt.EnemyCount, pt.ItemCount = def.EnemyCount(), def.ItemCount()
 	pt.Danger = 20
 	plan, err := mapplanner.Plan(world, 0, 0, 1, pt)
 	require.NoError(t, err)
 	names := make([]string, 0, len(plan.NPCs))
 	for _, n := range plan.NPCs {
-		names = append(names, string(n.Name))
+		names = append(names, string(n.ID))
 	}
 	assert.ElementsMatch(t, []string{"merchant", "old_soldier"}, names, "絵の住人だけで敵は湧かない")
 	assert.Empty(t, plan.Items, "床のアイテムを置かない")

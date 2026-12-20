@@ -17,10 +17,10 @@ func TestNewHostileNPCPlanner(t *testing.T) {
 
 	world := testutil.InitTestWorld(t)
 	plannerType := PlannerType{
-		Name:           "test",
-		EnemyTableName: "normal",
-		EnemyCount:     rawschema.RandInt{Base: 5, Spread: 4},
-		Danger:         1,
+		Name:         "test",
+		EnemyTableID: "normal",
+		EnemyCount:   rawschema.RandInt{Base: 5, Spread: 4},
+		Danger:       1,
 	}
 	planner := NewHostileNPCPlanner(world, plannerType)
 
@@ -58,10 +58,10 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		plannerType := PlannerType{
-			Name:           "test_with_enemies",
-			EnemyTableName: "normal",
-			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 4},
-			Danger:         1,
+			Name:         "test_with_enemies",
+			EnemyTableID: "normal",
+			EnemyCount:   rawschema.RandInt{Base: 5, Spread: 4},
+			Danger:       1,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -82,10 +82,10 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		plannerType := PlannerType{
-			Name:           "test_valid_position",
-			EnemyTableName: "normal",
-			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 4},
-			Danger:         1,
+			Name:         "test_valid_position",
+			EnemyTableID: "normal",
+			EnemyCount:   rawschema.RandInt{Base: 5, Spread: 4},
+			Danger:       1,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -111,10 +111,10 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 
 		// 「通常」テーブルにはスライム・火の玉・軽戦車が含まれる
 		plannerType := PlannerType{
-			Name:           "test_multiple_enemies",
-			EnemyTableName: "normal",
-			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 4},
-			Danger:         1,
+			Name:         "test_multiple_enemies",
+			EnemyTableID: "normal",
+			EnemyCount:   rawschema.RandInt{Base: 5, Spread: 4},
+			Danger:       1,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -135,10 +135,10 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		plannerType := PlannerType{
-			Name:           "test_room_based",
-			EnemyTableName: "normal",
-			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 4},
-			Danger:         1,
+			Name:         "test_room_based",
+			EnemyTableID: "normal",
+			EnemyCount:   rawschema.RandInt{Base: 5, Spread: 4},
+			Danger:       1,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -172,10 +172,10 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 
 		// 「廃墟」テーブルを使用。PackMin/PackMaxはテーブルに依存するが、クラスタ動作の確認が目的
 		plannerType := PlannerType{
-			Name:           "test_big_room_cluster",
-			EnemyTableName: "normal",
-			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 4},
-			Danger:         1,
+			Name:         "test_big_room_cluster",
+			EnemyTableID: "normal",
+			EnemyCount:   rawschema.RandInt{Base: 5, Spread: 4},
+			Danger:       1,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "big_room", 40, 40, 12345)
@@ -214,10 +214,10 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 
 		// 「通常」テーブルには複数の敵種が含まれる
 		plannerType := PlannerType{
-			Name:           "test_same_species",
-			EnemyTableName: "normal",
-			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 4},
-			Danger:         1,
+			Name:         "test_same_species",
+			EnemyTableID: "normal",
+			EnemyCount:   rawschema.RandInt{Base: 5, Spread: 4},
+			Danger:       1,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 40, 40, 100)
@@ -236,7 +236,7 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 			for _, npc := range chain.PlanData.NPCs {
 				if npc.X >= room.Min.X && npc.X <= room.Max.X &&
 					npc.Y >= room.Min.Y && npc.Y <= room.Max.Y {
-					species[string(npc.Name)] = true
+					species[string(npc.ID)] = true
 				}
 			}
 			assert.LessOrEqual(t, len(species), 1, "部屋(%d,%d)-(%d,%d)内に異種の敵が混在している", room.Min.X, room.Min.Y, room.Max.X, room.Max.Y)
@@ -248,10 +248,10 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		plannerType := PlannerType{
-			Name:           "test_missing_table",
-			EnemyTableName: "no_such_table",
-			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 4},
-			Danger:         1,
+			Name:         "test_missing_table",
+			EnemyTableID: "no_such_table",
+			EnemyCount:   rawschema.RandInt{Base: 5, Spread: 4},
+			Danger:       1,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -273,10 +273,10 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 
 		// 「通常」テーブルの全エントリのMaxDangerは最大50なので、危険度100ではどれも対象にならない
 		plannerType := PlannerType{
-			Name:           "test_danger_out_of_range",
-			EnemyTableName: "normal",
-			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 4},
-			Danger:         100,
+			Name:         "test_danger_out_of_range",
+			EnemyTableID: "normal",
+			EnemyCount:   rawschema.RandInt{Base: 5, Spread: 4},
+			Danger:       100,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -296,10 +296,10 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 
 		plannerType := PlannerType{
-			Name:           "test_no_rooms",
-			EnemyTableName: "normal",
-			EnemyCount:     rawschema.RandInt{Base: 5, Spread: 1},
-			Danger:         1,
+			Name:         "test_no_rooms",
+			EnemyTableID: "normal",
+			EnemyCount:   rawschema.RandInt{Base: 5, Spread: 1},
+			Danger:       1,
 		}
 
 		chain, err := newLayoutChain(*CreateTestRawMaster(), "small_room", 30, 30, 12345)
@@ -339,10 +339,10 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		raws.EnemyTables = &packEntries
 
 		plannerType := PlannerType{
-			Name:           "test_pack_cluster",
-			EnemyTableName: "pack_test",
-			EnemyCount:     rawschema.RandInt{Base: 3, Spread: 1},
-			Danger:         1,
+			Name:         "test_pack_cluster",
+			EnemyTableID: "pack_test",
+			EnemyCount:   rawschema.RandInt{Base: 3, Spread: 1},
+			Danger:       1,
 		}
 
 		chain, err := newLayoutChain(*raws, "big_room", 40, 40, 12345)
@@ -357,7 +357,7 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, chain.PlanData.NPCs, 3, "群れ3体がすべて配置される")
 		for _, npc := range chain.PlanData.NPCs {
-			assert.Equal(t, rawschema.MemberId("slime"), npc.Name)
+			assert.Equal(t, rawschema.MemberId("slime"), npc.ID)
 		}
 		// 最初の1体をアンカーとし、残りがnearSelectorの探索範囲であるclusterRadius以内に収まることを確かめる。
 		// パック内ループを消して外側ループだけで1体ずつ置いても件数とNameは変わらないため、この確認が必要
@@ -383,10 +383,10 @@ func TestHostileNPCPlanner_PlanMeta(t *testing.T) {
 		raws.EnemyTables = &packEntries
 
 		plannerType := PlannerType{
-			Name:           "test_pack_clamp",
-			EnemyTableName: "pack_test_over",
-			EnemyCount:     rawschema.RandInt{Base: 2, Spread: 1},
-			Danger:         1,
+			Name:         "test_pack_clamp",
+			EnemyTableID: "pack_test_over",
+			EnemyCount:   rawschema.RandInt{Base: 2, Spread: 1},
+			Danger:       1,
 		}
 
 		chain, err := newLayoutChain(*raws, "big_room", 40, 40, 12345)
@@ -411,7 +411,7 @@ func TestHostileNPCPlanner_表があり数が無ければエラー(t *testing.T)
 	chain.PlanData.RawMaster = CreateTestRawMaster()
 	require.NoError(t, chain.Plan())
 
-	planner := NewHostileNPCPlanner(world, PlannerType{Name: "test", EnemyTableName: "normal", Danger: 1})
+	planner := NewHostileNPCPlanner(world, PlannerType{Name: "test", EnemyTableID: "normal", Danger: 1})
 	require.ErrorIs(t, planner.PlanMeta(&chain.PlanData), ErrFloorCountUnset)
 }
 
@@ -424,8 +424,8 @@ func TestHostileNPCPlanner_planWithRandomPosition_重みが全て0なら配置�
 	chain.PlanData.RawMaster = CreateTestRawMaster()
 	require.NoError(t, chain.Plan())
 
-	planner := NewHostileNPCPlanner(world, PlannerType{Name: "test", EnemyTableName: "normal", Danger: 1})
-	entries := []SpawnEntry{{Name: "slime", Weight: 0}}
+	planner := NewHostileNPCPlanner(world, PlannerType{Name: "test", EnemyTableID: "normal", Danger: 1})
+	entries := []SpawnEntry{{ID: "slime", Weight: 0}}
 
 	require.NoError(t, planner.planWithRandomPosition(&chain.PlanData, entries, 5))
 

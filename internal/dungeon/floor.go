@@ -78,8 +78,8 @@ func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey, v gc.Dun
 	}
 
 	// テーブル名と危険度をプランナーに渡す。エントリの解決はプランナーが行う
-	builderType.EnemyTableName = def.EnemyTableName()
-	builderType.ItemTableName = def.ItemTableName()
+	builderType.EnemyTableID = def.EnemyTableName()
+	builderType.ItemTableID = def.ItemTableName()
 	builderType.EnemyCount = def.EnemyCount()
 	builderType.ItemCount = def.ItemCount()
 	builderType.Ground = def.Ground()

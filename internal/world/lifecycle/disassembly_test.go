@@ -29,7 +29,7 @@ func TestRollDisassemblyYields(t *testing.T) {
 			stacks, err := lifecycle.RollDisassemblyYields(rng, def, 0, 1, true)
 			require.NoError(t, err)
 			require.Len(t, stacks, 1)
-			assert.Equal(t, lifecycle.YieldStack{Name: "鉄くず", Count: 2}, stacks[0])
+			assert.Equal(t, lifecycle.YieldStack{ID: "鉄くず", Count: 2}, stacks[0])
 		}
 	})
 
@@ -100,12 +100,12 @@ func TestRollDisassemblyYields(t *testing.T) {
 		low, err := lifecycle.RollDisassemblyYields(rng, def, 9, 1, true)
 
 		require.NoError(t, err)
-		assert.Equal(t, []lifecycle.YieldStack{{Name: "鉄くず", Count: 1}}, low, "スキル9ではボーナスが出ないべき")
+		assert.Equal(t, []lifecycle.YieldStack{{ID: "鉄くず", Count: 1}}, low, "スキル9ではボーナスが出ないべき")
 
 		high, err := lifecycle.RollDisassemblyYields(rng, def, 10, 1, true)
 
 		require.NoError(t, err)
-		assert.Equal(t, []lifecycle.YieldStack{{Name: "鉄くず", Count: 1}, {Name: "鉄", Count: 1}}, high)
+		assert.Equal(t, []lifecycle.YieldStack{{ID: "鉄くず", Count: 1}, {ID: "鉄", Count: 1}}, high)
 	})
 
 	t.Run("ボーナス枠はminGrade条件を満たすと出る", func(t *testing.T) {
@@ -120,12 +120,12 @@ func TestRollDisassemblyYields(t *testing.T) {
 		low, err := lifecycle.RollDisassemblyYields(rng, def, 0, 1, true)
 
 		require.NoError(t, err)
-		assert.Equal(t, []lifecycle.YieldStack{{Name: "鉄くず", Count: 1}}, low, "グレード1ではボーナスが出ないべき")
+		assert.Equal(t, []lifecycle.YieldStack{{ID: "鉄くず", Count: 1}}, low, "グレード1ではボーナスが出ないべき")
 
 		high, err := lifecycle.RollDisassemblyYields(rng, def, 0, 2, true)
 
 		require.NoError(t, err)
-		assert.Equal(t, []lifecycle.YieldStack{{Name: "鉄くず", Count: 1}, {Name: "鉄", Count: 1}}, high)
+		assert.Equal(t, []lifecycle.YieldStack{{ID: "鉄くず", Count: 1}, {ID: "鉄", Count: 1}}, high)
 	})
 
 	t.Run("ボーナス枠は両方指定なら両方満たす必要がある", func(t *testing.T) {
@@ -142,17 +142,17 @@ func TestRollDisassemblyYields(t *testing.T) {
 		skillOnly, err := lifecycle.RollDisassemblyYields(rng, def, 10, 1, true)
 
 		require.NoError(t, err)
-		assert.Equal(t, []lifecycle.YieldStack{{Name: "鉄くず", Count: 1}}, skillOnly, "スキルだけ満たしても出ないべき")
+		assert.Equal(t, []lifecycle.YieldStack{{ID: "鉄くず", Count: 1}}, skillOnly, "スキルだけ満たしても出ないべき")
 
 		gradeOnly, err := lifecycle.RollDisassemblyYields(rng, def, 0, 2, true)
 
 		require.NoError(t, err)
-		assert.Equal(t, []lifecycle.YieldStack{{Name: "鉄くず", Count: 1}}, gradeOnly, "グレードだけ満たしても出ないべき")
+		assert.Equal(t, []lifecycle.YieldStack{{ID: "鉄くず", Count: 1}}, gradeOnly, "グレードだけ満たしても出ないべき")
 
 		both, err := lifecycle.RollDisassemblyYields(rng, def, 10, 2, true)
 
 		require.NoError(t, err)
-		assert.Equal(t, []lifecycle.YieldStack{{Name: "鉄くず", Count: 1}, {Name: "鉄", Count: 1}}, both)
+		assert.Equal(t, []lifecycle.YieldStack{{ID: "鉄くず", Count: 1}, {ID: "鉄", Count: 1}}, both)
 	})
 
 	t.Run("ボーナス枠は条件が両方未指定なら出さない", func(t *testing.T) {
@@ -167,7 +167,7 @@ func TestRollDisassemblyYields(t *testing.T) {
 		stacks, err := lifecycle.RollDisassemblyYields(rng, def, 100, 3, true)
 
 		require.NoError(t, err)
-		assert.Equal(t, []lifecycle.YieldStack{{Name: "鉄くず", Count: 1}}, stacks, "無条件のボーナス定義は無効として扱うべき")
+		assert.Equal(t, []lifecycle.YieldStack{{ID: "鉄くず", Count: 1}}, stacks, "無条件のボーナス定義は無効として扱うべき")
 	})
 
 	t.Run("破壊回収は確定枠のみを低確率で出す", func(t *testing.T) {
@@ -187,7 +187,7 @@ func TestRollDisassemblyYields(t *testing.T) {
 			stacks, err := lifecycle.RollDisassemblyYields(rng, def, 100, 3, false)
 			require.NoError(t, err)
 			for _, s := range stacks {
-				assert.Equal(t, rawschema.ItemId("鉄くず"), s.Name, "破壊回収では確定枠以外が出ないべき")
+				assert.Equal(t, rawschema.ItemId("鉄くず"), s.ID, "破壊回収では確定枠以外が出ないべき")
 			}
 			if len(stacks) > 0 {
 				hit++
@@ -217,8 +217,8 @@ func TestSpawnDisassemblyYields(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		stacks := []lifecycle.YieldStack{
-			{Name: "scrap_iron", Count: 2},
-			{Name: "healing_potion", Count: 1},
+			{ID: "scrap_iron", Count: 2},
+			{ID: "healing_potion", Count: 1},
 		}
 
 		err := lifecycle.SpawnDisassemblyYields(world, stacks, consts.Tile(3), consts.Tile(4))
@@ -239,7 +239,7 @@ func TestSpawnDisassemblyYields(t *testing.T) {
 	t.Run("存在しないアイテム名はエラーを返す", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		stacks := []lifecycle.YieldStack{{Name: "存在しないアイテム", Count: 1}}
+		stacks := []lifecycle.YieldStack{{ID: "存在しないアイテム", Count: 1}}
 
 		err := lifecycle.SpawnDisassemblyYields(world, stacks, consts.Tile(0), consts.Tile(0))
 

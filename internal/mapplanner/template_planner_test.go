@@ -128,7 +128,7 @@ func TestTemplatePlanner_PlanMeta(t *testing.T) {
 		// テーブルの確認（1, 1の位置）
 		foundTable := false
 		for _, prop := range metaPlan.Props {
-			if prop.X == 1 && prop.Y == 1 && prop.Name == "table" {
+			if prop.X == 1 && prop.Y == 1 && prop.ID == "table" {
 				foundTable = true
 			}
 		}
@@ -137,7 +137,7 @@ func TestTemplatePlanner_PlanMeta(t *testing.T) {
 		// 機械の確認（3, 1の位置）
 		foundMachine := false
 		for _, prop := range metaPlan.Props {
-			if prop.X == 3 && prop.Y == 1 && prop.Name == "machine" {
+			if prop.X == 3 && prop.Y == 1 && prop.ID == "machine" {
 				foundMachine = true
 			}
 		}

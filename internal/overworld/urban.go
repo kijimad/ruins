@@ -559,11 +559,11 @@ func tileEntitiesInRange(world w.World, loX, hiX consts.Tile) map[gc.GridElement
 	return tiles
 }
 
-// replaceTile は座標のタイルを取り除き、tileName のタイルへ置き換える。
+// replaceTile は座標のタイルを取り除き、tileID のタイルへ置き換える。
 // オートタイルのタイルは添字を仮の 0 で置き、後段の RecalcAutotileInRect が実状態から揃える。
 // 単一の絵柄のタイルは添字を付けない。付けると絵の名前に添字が付き、絵が引けずに描かれない
-func replaceTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileName rawschema.TileId) (ecs.Entity, error) {
-	row, err := raw.GetTile(world.Resources.RawMaster, tileName)
+func replaceTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileID rawschema.TileId) (ecs.Entity, error) {
+	row, err := raw.GetTile(world.Resources.RawMaster, tileID)
 	if err != nil {
 		return ecs.Entity{}, err
 	}
@@ -571,16 +571,16 @@ func replaceTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.C
 	if row.Spawn != nil && row.Spawn.Autotile {
 		index = new(0)
 	}
-	return replaceTileIndexed(world, tiles, pos, tileName, index)
+	return replaceTileIndexed(world, tiles, pos, tileID, index)
 }
 
 // replaceTileIndexed は replaceTile と同じく置き換え、オートタイル添字 index を渡す。オートタイルしないタイルは nil を渡す
-func replaceTileIndexed(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileName rawschema.TileId, index *int) (ecs.Entity, error) {
+func replaceTileIndexed(world w.World, tiles map[gc.GridElement]ecs.Entity, pos plane.Coord[consts.Tile], tileID rawschema.TileId, index *int) (ecs.Entity, error) {
 	g := gc.GridElement{Coord: pos}
 	if e, ok := tiles[g]; ok && world.ECS.Alive(e) {
 		world.ECS.RemoveEntity(e)
 	}
-	e, err := lifecycle.SpawnTile(world, tileName, pos.X, pos.Y, index)
+	e, err := lifecycle.SpawnTile(world, tileID, pos.X, pos.Y, index)
 	if err != nil {
 		return ecs.Entity{}, err
 	}

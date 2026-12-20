@@ -71,23 +71,23 @@ func (p *TemplatePlanner) PlanMeta(metaPlan *MetaPlan) error {
 				pos := plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}
 				prop := rawschema.PropId(cell.Prop)
 				if nextPortal[prop] {
-					metaPlan.NextPortals = append(metaPlan.NextPortals, PortalSpec{Coord: pos, Name: prop})
+					metaPlan.NextPortals = append(metaPlan.NextPortals, PortalSpec{Coord: pos, ID: prop})
 				} else {
-					metaPlan.Props = append(metaPlan.Props, PropsSpec{Coord: pos, Name: prop})
+					metaPlan.Props = append(metaPlan.Props, PropsSpec{Coord: pos, ID: prop})
 				}
 			}
 
 			if cell.Decor != "" {
 				metaPlan.Decors = append(metaPlan.Decors, DecorSpec{
 					Coord: plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
-					Name:  rawschema.DecorId(cell.Decor),
+					ID:    rawschema.DecorId(cell.Decor),
 				})
 			}
 
 			if cell.NPC != "" {
 				metaPlan.NPCs = append(metaPlan.NPCs, NPCSpec{
 					Coord: plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)},
-					Name:  rawschema.MemberId(cell.NPC),
+					ID:    rawschema.MemberId(cell.NPC),
 				})
 			}
 		}

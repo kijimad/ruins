@@ -23,9 +23,9 @@ func scheduleEnemySpawner(sp *gc.EnemySpawner, appear consts.Turn) {
 	sp.NextRaid = query.FirstRaidTurn(appear)
 }
 
-// SpawnNestEnemy はスポナーの巣の敵 name を pos に湧かせる。縄張りの中心はスポナーのマスにする
-func SpawnNestEnemy(world w.World, spawner ecs.Entity, pos plane.Coord[consts.Tile], name rawschema.MemberId) (ecs.Entity, error) {
-	enemy, err := SpawnEnemy(world, pos, name)
+// SpawnNestEnemy はスポナーの巣の敵 id を pos に湧かせる。縄張りの中心はスポナーのマスにする
+func SpawnNestEnemy(world w.World, spawner ecs.Entity, pos plane.Coord[consts.Tile], id rawschema.MemberId) (ecs.Entity, error) {
+	enemy, err := SpawnEnemy(world, pos, id)
 	if err != nil {
 		return gc.InvalidEntity, err
 	}

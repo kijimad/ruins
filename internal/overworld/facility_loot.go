@@ -21,10 +21,10 @@ func spawnFieldLoot(world w.World, groupID rawschema.ItemGroupId, pos plane.Coor
 		return err
 	}
 	for _, d := range draws {
-		if d.Name == "" {
+		if d.ID == "" {
 			continue
 		}
-		if err := lifecycle.SpawnFieldLoot(world, d.Name, pos.X, pos.Y, d.Count, rng); err != nil {
+		if err := lifecycle.SpawnFieldLoot(world, d.ID, pos.X, pos.Y, d.Count, rng); err != nil {
 			return err
 		}
 	}
@@ -50,8 +50,8 @@ func spawnFacilityBeing(world w.World, fac rawschema.FacilityId, danger consts.D
 
 // populateStorageLoot は収納家具に、パレットが書いた戦利品表 tableID から件数ぶん引いて入れる。施設 fac の
 // 荒らされ率に当たるか何も引けなければ、開けない置物にする。収納家具なのに表が無ければ error を返す。
-func populateStorageLoot(world w.World, entity ecs.Entity, propName rawschema.PropId, tableID rawschema.ItemTableId, fac rawschema.FacilityId, rng *rand.Rand) error {
-	propRaw, err := raw.GetProp(world.Resources.RawMaster, propName)
+func populateStorageLoot(world w.World, entity ecs.Entity, propID rawschema.PropId, tableID rawschema.ItemTableId, fac rawschema.FacilityId, rng *rand.Rand) error {
+	propRaw, err := raw.GetProp(world.Resources.RawMaster, propID)
 	if err != nil {
 		return err
 	}
@@ -59,7 +59,7 @@ func populateStorageLoot(world w.World, entity ecs.Entity, propName rawschema.Pr
 		return nil
 	}
 	if tableID == "" {
-		return fmt.Errorf("storage furniture %q has no loot table in the room definition", propName)
+		return fmt.Errorf("storage furniture %q has no loot table in the room definition", propID)
 	}
 	looted, err := raw.FacilityLootedChance(world.Resources.RawMaster, fac)
 	if err != nil {

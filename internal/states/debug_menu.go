@@ -330,12 +330,12 @@ func playerGridElement(world w.World) (*gc.GridElement, error) {
 	return world.Components.GridElement.Get(player), nil
 }
 
-func spawnPropNearPlayer(world w.World, name rawschema.PropId) error {
+func spawnPropNearPlayer(world w.World, id rawschema.PropId) error {
 	playerGrid, err := playerGridElement(world)
 	if err != nil {
 		return err
 	}
-	_, err = lifecycle.SpawnProp(world, name, playerGrid.X+2, playerGrid.Y)
+	_, err = lifecycle.SpawnProp(world, id, playerGrid.X+2, playerGrid.Y)
 	return err
 }
 
@@ -351,7 +351,7 @@ func spawnStorageWithItems(world w.World) error {
 	}
 
 	items := []struct {
-		name  rawschema.ItemId
+		id    rawschema.ItemId
 		count int
 	}{
 		{"healing_potion", 3},
@@ -360,7 +360,7 @@ func spawnStorageWithItems(world w.World) error {
 		{"lighter", 1},
 	}
 	for _, item := range items {
-		if _, err := lifecycle.SpawnStorageItem(world, item.name, item.count, storageEntity); err != nil {
+		if _, err := lifecycle.SpawnStorageItem(world, item.id, item.count, storageEntity); err != nil {
 			return fmt.Errorf("failed to spawn storage item: %w", err)
 		}
 	}
@@ -368,12 +368,12 @@ func spawnStorageWithItems(world w.World) error {
 }
 
 // spawnEnemyNearPlayer はプレイヤーから少し離れた位置に敵をスポーンする
-func spawnEnemyNearPlayer(world w.World, name rawschema.MemberId) error {
+func spawnEnemyNearPlayer(world w.World, id rawschema.MemberId) error {
 	playerGrid, err := playerGridElement(world)
 	if err != nil {
 		return err
 	}
-	_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: playerGrid.X + 8, Y: playerGrid.Y}, name)
+	_, err = lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: playerGrid.X + 8, Y: playerGrid.Y}, id)
 	return err
 }
 

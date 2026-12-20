@@ -35,11 +35,11 @@ func collectPlannerTypes(t *testing.T) []mapplanner.PlannerType {
 	t.Helper()
 	// ダンジョン定義からPlannerType名→テーブル名のマッピングを構築する
 	type tableInfo struct {
-		EnemyTableName rawschema.EnemyTableId
-		ItemTableName  rawschema.ItemTableId
-		EnemyCount     rawschema.RandInt
-		ItemCount      rawschema.RandInt
-		NextPortal     rawschema.PropId
+		EnemyTableID rawschema.EnemyTableId
+		ItemTableID  rawschema.ItemTableId
+		EnemyCount   rawschema.RandInt
+		ItemCount    rawschema.RandInt
+		NextPortal   rawschema.PropId
 	}
 	tableMap := map[string]tableInfo{}
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
@@ -51,11 +51,11 @@ func collectPlannerTypes(t *testing.T) []mapplanner.PlannerType {
 			pw := &pool[j]
 			if _, exists := tableMap[pw.PlannerType.Name]; !exists {
 				tableMap[pw.PlannerType.Name] = tableInfo{
-					EnemyTableName: def.EnemyTableName(),
-					ItemTableName:  def.ItemTableName(),
-					EnemyCount:     def.EnemyCount(),
-					ItemCount:      def.ItemCount(),
-					NextPortal:     def.NextPortal(),
+					EnemyTableID: def.EnemyTableName(),
+					ItemTableID:  def.ItemTableName(),
+					EnemyCount:   def.EnemyCount(),
+					ItemCount:    def.ItemCount(),
+					NextPortal:   def.NextPortal(),
 				}
 			}
 		}
@@ -64,8 +64,8 @@ func collectPlannerTypes(t *testing.T) []mapplanner.PlannerType {
 	result := append(mapplanner.LayoutPlannerTypes(raws), mapplanner.PlannerTypeOverworldField)
 	for i := range result {
 		if info, ok := tableMap[result[i].Name]; ok {
-			result[i].EnemyTableName = info.EnemyTableName
-			result[i].ItemTableName = info.ItemTableName
+			result[i].EnemyTableID = info.EnemyTableID
+			result[i].ItemTableID = info.ItemTableID
 			result[i].EnemyCount = info.EnemyCount
 			result[i].ItemCount = info.ItemCount
 			result[i].NextPortal = info.NextPortal
@@ -246,13 +246,13 @@ func snapshotText(snap mapplanner.Snapshot, width int) string {
 		fmt.Fprintf(&b, "spawn: %d,%d\n", p.X, p.Y)
 	}
 	for _, n := range snap.NPCs {
-		fmt.Fprintf(&b, "npc: %d,%d %s\n", n.X, n.Y, n.Name)
+		fmt.Fprintf(&b, "npc: %d,%d %s\n", n.X, n.Y, n.ID)
 	}
 	for _, it := range snap.Items {
-		fmt.Fprintf(&b, "item: %d,%d %s x%d\n", it.X, it.Y, it.Name, it.Count)
+		fmt.Fprintf(&b, "item: %d,%d %s x%d\n", it.X, it.Y, it.ID, it.Count)
 	}
 	for _, p := range snap.Props {
-		fmt.Fprintf(&b, "prop: %d,%d %s\n", p.X, p.Y, p.Name)
+		fmt.Fprintf(&b, "prop: %d,%d %s\n", p.X, p.Y, p.ID)
 	}
 	return b.String()
 }

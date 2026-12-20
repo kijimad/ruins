@@ -22,25 +22,25 @@ import (
 // PropsSpec はProps配置仕様を表す
 type PropsSpec struct {
 	plane.Coord[consts.Tile]
-	Name rawschema.PropId // Prop名
+	ID rawschema.PropId // 置物の行の id
 }
 
 // DecorSpec は地面の飾りの配置仕様を表す
 type DecorSpec struct {
 	plane.Coord[consts.Tile]
-	Name rawschema.DecorId // 地面の飾りの id
+	ID rawschema.DecorId // 地面の飾りの id
 }
 
 // PortalSpec は次の階へ進むポータルの配置仕様
 type PortalSpec struct {
 	plane.Coord[consts.Tile]
-	Name rawschema.PropId // ポータルの置物の行 id
+	ID rawschema.PropId // ポータルの置物の行 id
 }
 
 // DoorSpec はドア配置仕様を表す
 type DoorSpec struct {
 	plane.Coord[consts.Tile]
-	Name        rawschema.PropId // 扉の置物の行 id
+	ID          rawschema.PropId // 扉の置物の行 id
 	Orientation gc.DoorOrientation
 }
 
@@ -314,7 +314,7 @@ type MetaMapPlanner interface {
 
 // SpawnEntry はスポーン対象のエントリを表す。
 type SpawnEntry struct {
-	Name   rawschema.MemberId
+	ID     rawschema.MemberId
 	Weight float64
 	Pack   random.Dice // 1山あたりの個数
 }
@@ -328,10 +328,10 @@ func (e SpawnEntry) PackSize(rng *rand.Rand) int {
 type PlannerType struct {
 	// プランナー名
 	Name string
-	// 敵テーブル名。RawMasterから敵エントリを解決する際に使用する
-	EnemyTableName rawschema.EnemyTableId
-	// アイテムテーブル名。RawMasterからアイテムエントリを解決する際に使用する
-	ItemTableName rawschema.ItemTableId
+	// 敵テーブルの id。RawMasterから敵エントリを解決する際に使用する
+	EnemyTableID rawschema.EnemyTableId
+	// アイテムテーブルの id。RawMasterからアイテムエントリを解決する際に使用する
+	ItemTableID rawschema.ItemTableId
 	// フロアに置く敵の数
 	EnemyCount rawschema.RandInt
 	// フロアに置くアイテムの数
@@ -444,14 +444,14 @@ func (bm *MetaPlan) randomPositionNear(centerX, centerY consts.Tile, radius int,
 
 // GetTile はタイルを生成する
 // TODO: エラーを潰しているだけなので直す
-func (bm *MetaPlan) GetTile(name rawschema.TileId) rawschema.Tile {
-	if name == maptemplate.GroundTerrain {
-		name = bm.Ground
+func (bm *MetaPlan) GetTile(id rawschema.TileId) rawschema.Tile {
+	if id == maptemplate.GroundTerrain {
+		id = bm.Ground
 	}
 	if bm.RawMaster == nil {
 		panic("RawMaster is not set; tile generation from TOML is required")
 	}
-	tile, err := raw.GetTile(*bm.RawMaster, name)
+	tile, err := raw.GetTile(*bm.RawMaster, id)
 	if err != nil {
 		panic(fmt.Sprintf("tile generation error: %v", err))
 	}

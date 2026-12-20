@@ -112,19 +112,19 @@ func spawnTile(world w.World, metaPlan *mapplanner.MetaPlan, tile rawschema.Tile
 // spawnNPCs はNPCを生成する
 func spawnNPCs(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY consts.Tile) error {
 	for _, npc := range metaPlan.NPCs {
-		member, err := raw.FindMember(world.Resources.RawMaster, npc.Name)
+		member, err := raw.FindMember(world.Resources.RawMaster, npc.ID)
 		if err != nil {
-			return fmt.Errorf("NPC %q: %w", npc.Name, err)
+			return fmt.Errorf("NPC %q: %w", npc.ID, err)
 		}
 
 		x, y := int(npc.X)+int(offsetX), int(npc.Y)+int(offsetY)
 		if member.FactionType != nil && *member.FactionType == rawschema.FactionNeutral {
-			_, err := lifecycle.SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}, npc.Name)
+			_, err := lifecycle.SpawnNeutralNPC(world, plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}, npc.ID)
 			if err != nil {
 				return fmt.Errorf("failed to spawn neutral NPC (%d, %d): %w", x, y, err)
 			}
 		} else {
-			_, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}, npc.Name)
+			_, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: consts.Tile(x), Y: consts.Tile(y)}, npc.ID)
 			if err != nil {
 				return fmt.Errorf("failed to spawn enemy NPC (%d, %d): %w", x, y, err)
 			}
@@ -140,7 +140,7 @@ func spawnItems(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY c
 		if item.Count <= 0 {
 			return fmt.Errorf("%w (%d, %d): count=%d", errInvalidItemCount, item.X, item.Y, item.Count)
 		}
-		if err := lifecycle.SpawnFieldLoot(world, item.Name, tileX, tileY, item.Count, metaPlan.RNG); err != nil {
+		if err := lifecycle.SpawnFieldLoot(world, item.ID, tileX, tileY, item.Count, metaPlan.RNG); err != nil {
 			return fmt.Errorf("failed to spawn item (%d, %d): %w", item.X, item.Y, err)
 		}
 	}
@@ -150,7 +150,7 @@ func spawnItems(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY c
 // spawnDecors は計画の地面の飾りを生成する
 func spawnDecors(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY consts.Tile) error {
 	for _, d := range metaPlan.Decors {
-		if _, err := lifecycle.SpawnDecor(world, d.Name, d.X+offsetX, d.Y+offsetY); err != nil {
+		if _, err := lifecycle.SpawnDecor(world, d.ID, d.X+offsetX, d.Y+offsetY); err != nil {
 			return fmt.Errorf("failed to spawn decor (%d, %d): %w", d.X, d.Y, err)
 		}
 	}
@@ -162,12 +162,12 @@ func spawnProps(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY c
 	for _, prop := range metaPlan.Props {
 		tileX, tileY := prop.X+offsetX, prop.Y+offsetY
 
-		propRaw, err := raw.GetProp(*metaPlan.RawMaster, prop.Name)
+		propRaw, err := raw.GetProp(*metaPlan.RawMaster, prop.ID)
 		if err != nil {
-			return fmt.Errorf("failed to get props (%s): %w", prop.Name, err)
+			return fmt.Errorf("failed to get props (%s): %w", prop.ID, err)
 		}
 
-		propEntity, err := lifecycle.SpawnProp(world, prop.Name, tileX, tileY)
+		propEntity, err := lifecycle.SpawnProp(world, prop.ID, tileX, tileY)
 		if err != nil {
 			return fmt.Errorf("failed to spawn props (%d, %d): %w", prop.X, prop.Y, err)
 		}
@@ -195,7 +195,7 @@ func spawnProps(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY c
 func spawnDoors(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY consts.Tile) error {
 	for _, door := range metaPlan.Doors {
 		tileX, tileY := door.X+offsetX, door.Y+offsetY
-		_, err := lifecycle.SpawnDoor(world, door.Name, plane.Coord[consts.Tile]{X: tileX, Y: tileY}, door.Orientation)
+		_, err := lifecycle.SpawnDoor(world, door.ID, plane.Coord[consts.Tile]{X: tileX, Y: tileY}, door.Orientation)
 		if err != nil {
 			return fmt.Errorf("failed to spawn door (%d, %d): %w", door.X, door.Y, err)
 		}
@@ -207,7 +207,7 @@ func spawnDoors(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY c
 func spawnPortals(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY consts.Tile) error {
 	for _, portal := range metaPlan.NextPortals {
 		tileX, tileY := portal.X+offsetX, portal.Y+offsetY
-		_, err := lifecycle.SpawnProp(world, portal.Name, tileX, tileY)
+		_, err := lifecycle.SpawnProp(world, portal.ID, tileX, tileY)
 		if err != nil {
 			return fmt.Errorf("failed to spawn NextPortal (%d, %d): %w", portal.X, portal.Y, err)
 		}

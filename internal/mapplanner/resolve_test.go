@@ -76,7 +76,7 @@ func TestResolveEnemyEntries_危険度境界でフィルタする(t *testing.T) 
 			require.NoError(t, err)
 			names := make([]string, 0, len(got))
 			for _, s := range got {
-				names = append(names, string(s.Name))
+				names = append(names, string(s.ID))
 			}
 			assert.Equal(t, tt.want, names)
 		})

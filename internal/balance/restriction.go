@@ -20,7 +20,7 @@ type ElementValue struct {
 
 // WeaponRestrictionValues は day 日目の廃墟プールに対し、装備可能な武器(近接・遠距離)それぞれの死亡確率と素手へ
 // 制限したときの劣化量を、劣化量の降順で返す。基準は強化なしの BaselinePlayer、素手 raw.BareHands がフォールバック。
-func WeaponRestrictionValues(master rawschema.Raws, enemyTableName rawschema.EnemyTableId, day consts.DayNumber) ([]ElementValue, float64, error) {
+func WeaponRestrictionValues(master rawschema.Raws, enemyTableID rawschema.EnemyTableId, day consts.DayNumber) ([]ElementValue, float64, error) {
 	danger := int(query.DangerLevelForDay(day))
 	player, err := LoadCombatantFromMember(master, BaselinePlayer)
 	if err != nil {
@@ -30,7 +30,7 @@ func WeaponRestrictionValues(master rawschema.Raws, enemyTableName rawschema.Ene
 	if err != nil {
 		return nil, 0, err
 	}
-	baseDeath, _, ok, err := PoolCombatRisk(master, player, bare, enemyTableName, danger, consts.PercentBase)
+	baseDeath, _, ok, err := PoolCombatRisk(master, player, bare, enemyTableID, danger, consts.PercentBase)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -50,7 +50,7 @@ func WeaponRestrictionValues(master rawschema.Raws, enemyTableName rawschema.Ene
 		if err != nil {
 			return nil, 0, err
 		}
-		death, turns, ok, err := PoolCombatRisk(master, player, weapon, enemyTableName, danger, consts.PercentBase)
+		death, turns, ok, err := PoolCombatRisk(master, player, weapon, enemyTableID, danger, consts.PercentBase)
 		if err != nil {
 			return nil, 0, err
 		}

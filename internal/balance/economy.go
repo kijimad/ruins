@@ -12,8 +12,8 @@ import (
 
 // ExpectedLootValue は危険度 danger で itemTable から拾える1個あたりの期待売買価値を返す。該当帯エントリと
 // その指すアイテムグループの中身を2段で重み付き平均する。収入側の指標。
-func ExpectedLootValue(master rawschema.Raws, itemTableName rawschema.ItemTableId, danger int) float64 {
-	table, err := raw.GetItemTable(master, itemTableName)
+func ExpectedLootValue(master rawschema.Raws, itemTableID rawschema.ItemTableId, danger int) float64 {
+	table, err := raw.GetItemTable(master, itemTableID)
 	if err != nil {
 		return 0
 	}
@@ -96,8 +96,8 @@ func expectedPack(pack rawschema.Dice) float64 {
 
 // ExpectedNetLootValue は危険度 danger で拾える1個あたりの店売りの期待手取り額を返す。額面の
 // ExpectedLootValue に売却倍率を掛けた実収入側の終端指標。
-func ExpectedNetLootValue(master rawschema.Raws, itemTableName rawschema.ItemTableId, danger int) float64 {
-	value := ExpectedLootValue(master, itemTableName, danger)
+func ExpectedNetLootValue(master rawschema.Raws, itemTableID rawschema.ItemTableId, danger int) float64 {
+	value := ExpectedLootValue(master, itemTableID, danger)
 	if value <= 0 {
 		return 0
 	}
@@ -153,12 +153,12 @@ type EconomyDay struct {
 
 // EconomyProgression は 1..days 日目の経済を、危険度に応じた loot 手取りと一定の生活費で表す。進むほど loot
 // 価値が上がり生活費が相対的に軽くなるかを見る。乱数を使わない。
-func EconomyProgression(master rawschema.Raws, itemTableName rawschema.ItemTableId, days int, p Params) []EconomyDay {
+func EconomyProgression(master rawschema.Raws, itemTableID rawschema.ItemTableId, days int, p Params) []EconomyDay {
 	costPerDay := CostOfLivingPerDay(master, p)
 	out := make([]EconomyDay, 0, days)
 	for day := consts.DayNumber(1); day <= consts.DayNumber(days); day++ {
 		danger := int(query.DangerLevelForDay(day))
-		net := ExpectedNetLootValue(master, itemTableName, danger)
+		net := ExpectedNetLootValue(master, itemTableID, danger)
 		perFood := 0.0
 		if net > 0 {
 			perFood = costPerDay / net
