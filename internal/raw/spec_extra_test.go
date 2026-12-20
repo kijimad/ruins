@@ -1,9 +1,10 @@
 package raw
 
 import (
+	"io/fs"
 	"testing"
+	"testing/fstest"
 
-	"github.com/kijimaD/ruins/assets"
 	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -817,8 +818,8 @@ func TestGetProp_未存在はエラー(t *testing.T) {
 func TestLoadFromFS_存在しないパスはエラー(t *testing.T) {
 	t.Parallel()
 
-	_, err := LoadFromFS(assets.FS, "metadata/entities/raw/存在しない.toml")
-	require.Error(t, err)
+	_, err := LoadFromFS(fstest.MapFS{}, "raw.toml")
+	require.ErrorIs(t, err, fs.ErrNotExist)
 }
 
 func TestNewMemberSpec_行の欲求だけを持たせる(t *testing.T) {
