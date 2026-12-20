@@ -73,9 +73,9 @@ type Cube struct {
 	Facing plane.Coord[consts.Tile]
 }
 
-// CubeCore はキューブの核に付くマーカー。使うと隣に新しいキューブが組み上がる
+// CubeCore はキューブの核に付く。核を使うと、隣に新しいキューブを組み上げる
 type CubeCore struct {
-	// Cube は組み上がるキューブの raw の行 id
+	// Cube は組み上げるキューブの種類。raw の cubes の行を id で指す
 	Cube string
 }
 

@@ -1017,7 +1017,7 @@ import (
 
 // キューブの核。使うと隣に新しいキューブが組み上がる
 #CubeCore: {
-	// 組み上がるキューブの cubes の id
+	// 核を使ったときに組み上げるキューブの種類。cubes の行を id で指す
 	cube!:    #EntityID
 	cube_ref: _cubeIDs[cube] @rawgen(-)
 }

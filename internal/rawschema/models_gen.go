@@ -574,7 +574,7 @@ type CubeControls = map[string]interface{}
 
 // CubeCore キューブの核。使うと隣に新しいキューブが組み上がる
 type CubeCore struct {
-	// Cube 組み上がるキューブの cubes の id
+	// Cube 核を使ったときに組み上げるキューブの種類。cubes の行を id で指す
 	Cube EntityID `json:"cube"`
 }
 
