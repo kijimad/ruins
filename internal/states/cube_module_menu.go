@@ -24,6 +24,7 @@ import (
 // 装着中のモジュールと空きスロットを consts.CubeModuleSlots 個並べる。スロットを選ぶと候補選択へ進む。
 type CubeModuleMenuState struct {
 	es.BaseState[w.World]
+
 	cube   ecs.Entity
 	screen *menuloop.Screen[w.World, CubeModuleMenuProps]
 }
@@ -129,6 +130,7 @@ func (st *CubeModuleMenuState) DoAction(_ w.World, action inputmapper.ActionID) 
 // 装着済みなら先頭に「外す」が並ぶ。x で装着中と候補の詳細を見比べる。
 type CubeModuleSelectState struct {
 	es.BaseState[w.World]
+
 	cube      ecs.Entity
 	slot      int         // 編集対象のスロット番号
 	installed *ecs.Entity // このスロットの装着中モジュール。空きなら nil

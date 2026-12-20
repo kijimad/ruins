@@ -30,7 +30,7 @@ func (g *testHostGame) Update() error {
 
 func (g *testHostGame) Draw(_ *ebiten.Image) {}
 
-func (g *testHostGame) Layout(_, _ int) (int, int) {
+func (g *testHostGame) Layout(_, _ int) (screenWidth, screenHeight int) {
 	return 1, 1
 }
 

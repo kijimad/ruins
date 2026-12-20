@@ -30,15 +30,6 @@ func NewProjector(center plane.Coord[consts.Tile], sw, sh int) Projector {
 	}
 }
 
-// at はタイル座標で測った点を画面の座標へ写す
-func (p Projector) at(x, y float64) plane.Coord[consts.ScreenPixel] {
-	ts := consts.ScreenPixel(consts.TileSize)
-	return plane.Coord[consts.ScreenPixel]{
-		X: p.origin.X + consts.ScreenPixel(x)*ts,
-		Y: p.origin.Y + consts.ScreenPixel(y)*ts,
-	}
-}
-
 // TileCorners はタイルの四隅を返す。並びは北西・北東・南東・南西
 func (p Projector) TileCorners(c plane.Coord[consts.Tile]) [4]plane.Coord[consts.ScreenPixel] {
 	x, y := float64(c.X), float64(c.Y)
@@ -73,4 +64,13 @@ func (p Projector) VisibleTiles() (lo, hi plane.Coord[consts.Tile]) {
 		Y: consts.Tile(math.Ceil((float64(p.sh)-oy)/ts)) - 1,
 	}
 	return lo, hi
+}
+
+// at はタイル座標で測った点を画面の座標へ写す
+func (p Projector) at(x, y float64) plane.Coord[consts.ScreenPixel] {
+	ts := consts.ScreenPixel(consts.TileSize)
+	return plane.Coord[consts.ScreenPixel]{
+		X: p.origin.X + consts.ScreenPixel(x)*ts,
+		Y: p.origin.Y + consts.ScreenPixel(y)*ts,
+	}
 }

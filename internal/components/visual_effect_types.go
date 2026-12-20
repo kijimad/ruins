@@ -16,6 +16,7 @@ import (
 type SplashTextEffect struct {
 	FadeAnimation
 	TextProperties
+
 	Face      text.Face // 描画に使用するフォント
 	LineWidth float64   // テキスト下の水平線の幅
 }
@@ -25,39 +26,8 @@ type SplashTextEffect struct {
 type DamageTextEffect struct {
 	FadeAnimation
 	TextProperties
+
 	VelocityY float64 // Y方向の速度（上に浮かぶ効果用）
-}
-
-// Update はフェードアニメーションを進めつつY座標を移動させる
-func (e *DamageTextEffect) Update(deltaMs float64) bool {
-	e.Offset.Y += e.VelocityY
-	return e.FadeAnimation.Update(deltaMs)
-}
-
-// NewSplashTextEffect はダンジョン開始時などのスプラッシュエフェクトを作成する
-func NewSplashTextEffect(textStr string, face text.Face, screenW, screenH int) *SplashTextEffect {
-	fadeInMs := 800.0
-	holdMs := 1600.0
-	fadeOutMs := 800.0
-	totalMs := fadeInMs + holdMs + fadeOutMs
-
-	return &SplashTextEffect{
-		FadeAnimation: FadeAnimation{
-			FadeInMs:    fadeInMs,
-			HoldMs:      holdMs,
-			FadeOutMs:   fadeOutMs,
-			TotalMs:     totalMs,
-			RemainingMs: totalMs,
-			Alpha:       0.0,
-		},
-		TextProperties: TextProperties{
-			Offset: plane.Coord[float64]{X: float64(screenW) / 2, Y: float64(screenH) * 2 / 5},
-			Text:   textStr,
-			Color:  splashTextColor,
-		},
-		Face:      face,
-		LineWidth: float64(screenW) * 0.7,
-	}
 }
 
 // NewDamageEffect はダメージ数値表示エフェクトを作成する。数字は攻撃の属性の色で出し、
@@ -87,6 +57,39 @@ func NewDamageEffect(damage int, element rawschema.Element, elementMult consts.P
 		},
 		VelocityY: -0.5,
 	}
+}
+
+// NewSplashTextEffect はダンジョン開始時などのスプラッシュエフェクトを作成する
+func NewSplashTextEffect(textStr string, face text.Face, screenW, screenH int) *SplashTextEffect {
+	fadeInMs := 800.0
+	holdMs := 1600.0
+	fadeOutMs := 800.0
+	totalMs := fadeInMs + holdMs + fadeOutMs
+
+	return &SplashTextEffect{
+		FadeAnimation: FadeAnimation{
+			FadeInMs:    fadeInMs,
+			HoldMs:      holdMs,
+			FadeOutMs:   fadeOutMs,
+			TotalMs:     totalMs,
+			RemainingMs: totalMs,
+			Alpha:       0.0,
+		},
+		TextProperties: TextProperties{
+			Offset: plane.Coord[float64]{X: float64(screenW) / 2, Y: float64(screenH) * 2 / 5},
+			Text:   textStr,
+			Color:  splashTextColor,
+		},
+		Face:      face,
+		LineWidth: float64(screenW) * 0.7,
+	}
+}
+
+// NewConditionDamageEffect は失血や低体温など不調で削れた HP の数字を、攻撃のダメージと見分けられる紫で浮かべる
+func NewConditionDamageEffect(damage int) *DamageTextEffect {
+	effect := NewDamageEffect(damage, rawschema.ElementNONE, consts.PercentBase)
+	effect.Color = damageConditionColor
+	return effect
 }
 
 // 画面に浮かぶ文字の色
@@ -126,13 +129,6 @@ func elementDamageColor(element rawschema.Element) color.RGBA {
 		return elementPhotonColor
 	}
 	return elementNoneColor
-}
-
-// NewConditionDamageEffect は失血や低体温など不調で削れた HP の数字を、攻撃のダメージと見分けられる紫で浮かべる
-func NewConditionDamageEffect(damage int) *DamageTextEffect {
-	effect := NewDamageEffect(damage, rawschema.ElementNONE, consts.PercentBase)
-	effect.Color = damageConditionColor
-	return effect
 }
 
 // NewMissEffect はミス表示エフェクトを作成する
@@ -175,4 +171,10 @@ func NewHealEffect(amount int) *DamageTextEffect {
 		},
 		VelocityY: -0.5,
 	}
+}
+
+// Update はフェードアニメーションを進めつつY座標を移動させる
+func (e *DamageTextEffect) Update(deltaMs float64) bool {
+	e.Offset.Y += e.VelocityY
+	return e.FadeAnimation.Update(deltaMs)
 }

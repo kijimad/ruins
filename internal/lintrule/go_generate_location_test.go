@@ -3,7 +3,7 @@ package lintrule_test
 import (
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 	"testing"
 
@@ -50,7 +50,7 @@ func TestGoGenerateOnlyInGenGo(t *testing.T) {
 	for f := range directives {
 		got = append(got, f)
 	}
-	sort.Strings(got)
+	slices.Sort(got)
 	require.Equal(t, []string{"gen.go"}, got, "//go:generate はルートの gen.go に実行順で書く")
 	assert.Equal(t, "go run ./internal/rawschema/gen internal/rawschema", directives["gen.go"][0], "raw の型の生成を先頭に置く")
 }

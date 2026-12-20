@@ -6,7 +6,7 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -74,7 +74,7 @@ func TestMsgidCoverage(t *testing.T) {
 			missing = append(missing, id)
 		}
 	}
-	sort.Strings(missing)
+	slices.Sort(missing)
 
 	t.Logf("静的 msgid %d 種, ja.po 定義 %d 種, 非リテラル引数 %d 箇所は静的検査不可", len(used), len(defined), dynamic)
 	require.Empty(t, missing, "ja.po に欠落している msgid:\n%s", strings.Join(missing, "\n"))

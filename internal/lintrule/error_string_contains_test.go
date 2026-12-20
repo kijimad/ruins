@@ -6,7 +6,7 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -46,7 +46,7 @@ func TestNoErrorStringContains(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	sort.Strings(found)
+	slices.Sort(found)
 	require.Empty(t, found, "エラーを文字列で判定しない。sentinel と require.ErrorIs、または errors.As で同定する:\n%s", strings.Join(found, "\n"))
 }
 

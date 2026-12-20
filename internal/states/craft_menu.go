@@ -29,6 +29,7 @@ import (
 // CraftMenuState はクラフトメニューのゲームステート
 type CraftMenuState struct {
 	es.BaseState[w.World]
+
 	detail       overlay.Detail // レシピの性能・材料・説明を出す詳細モーダル。overlay として Screen に登録する
 	result       overlay.Detail // クラフト結果の詳細モーダル。overlay として Screen に登録する
 	resultEntity ecs.Entity     // 直近でクラフトしたアイテム
@@ -96,8 +97,9 @@ type CraftProps struct {
 }
 
 type craftTabData struct {
-	ID string
 	menuloop.Tab[craftItemData]
+
+	ID string
 }
 
 type craftItemData struct {
@@ -127,6 +129,14 @@ func (st *CraftMenuState) Fetch(world w.World) (CraftProps, error) {
 func (st *CraftMenuState) Menu(props CraftProps) menuloop.MenuConfig {
 	itemCounts := menuloop.ItemCounts(props.Tabs)
 	return menuloop.MenuConfig{Key: "craft", TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAuto}
+}
+
+// ViewUI はカテゴリタブとクラフト可否印つきレシピ一覧を組む。
+func (st *CraftMenuState) ViewUI(world w.World, env menuloop.Env, props CraftProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
+	labels := menuloop.TabLabels(props.Tabs)
+	content, pager := st.buildItemListUI(world, props.Tabs, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
+	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
 }
 
 func (st *CraftMenuState) createMenuItems(world w.World, player ecs.Entity, grades map[rawschema.ToolCategoryId]int, recipeIDs []rawschema.ItemId) []craftItemData {
@@ -180,6 +190,10 @@ func (st *CraftMenuState) queryMenuWeapon(world w.World) []rawschema.ItemId {
 	return items
 }
 
+// ================
+// クラフト
+// ================
+
 func (st *CraftMenuState) queryMenuWearable(world w.World) []rawschema.ItemId {
 	var items []rawschema.ItemId
 
@@ -196,10 +210,6 @@ func (st *CraftMenuState) queryMenuWearable(world w.World) []rawschema.ItemId {
 	slices.Sort(items)
 	return items
 }
-
-// ================
-// クラフト
-// ================
 
 // craftSelected は現在カーソルが当たっているレシピをクラフトし、結果モーダルを開く。
 // クラフト不可のレシピは何もしない。決定で即実行し、途中のアクション選択は挟まない
@@ -221,21 +231,13 @@ func (st *CraftMenuState) craftSelected(world w.World) error {
 	return nil
 }
 
-// selectedRecipe は現在カーソルが当たっているレシピを返す
-func (st *CraftMenuState) selectedRecipe() (craftItemData, bool) {
-	return menuloop.SelectedItem(st.screen.Props().Tabs, st.screen.Selection())
-}
-
 // ================
 // View
 // ================
 
-// ViewUI はカテゴリタブとクラフト可否印つきレシピ一覧を組む。
-func (st *CraftMenuState) ViewUI(world w.World, env menuloop.Env, props CraftProps, cursor menuloop.Selection) uicore.Drawable {
-	res := env.Frame.UI
-	labels := menuloop.TabLabels(props.Tabs)
-	content, pager := st.buildItemListUI(world, props.Tabs, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
-	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
+// selectedRecipe は現在カーソルが当たっているレシピを返す
+func (st *CraftMenuState) selectedRecipe() (craftItemData, bool) {
+	return menuloop.SelectedItem(st.screen.Props().Tabs, st.screen.Selection())
 }
 
 // buildItemListUI は行列とフッタ右端のページ表示を返す。

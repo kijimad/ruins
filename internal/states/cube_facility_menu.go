@@ -26,6 +26,7 @@ import (
 // CubeFacilityMenuState はキューブの車体に設備を置き、移し、撤去し、枠を足し外す画面。停めている間だけ開く
 type CubeFacilityMenuState struct {
 	es.BaseState[w.World]
+
 	cube   ecs.Entity
 	cursor plane.Coord[consts.Tile] // キューブ中心からの相対オフセット
 	moving ecs.Entity               // 移している設備。移していなければ InvalidEntity
@@ -64,6 +65,39 @@ func (st *CubeFacilityMenuState) Update(world w.World) (es.Transition[w.World], 
 	return st.ConsumeTransition(), nil
 }
 
+// Draw は車体のグリッドを組んで hud へ渡す
+func (st *CubeFacilityMenuState) Draw(world w.World, screen *ebiten.Image) error {
+	lo, hi := st.gridBounds(world)
+	base := world.Components.GridElement.Get(st.cube).Coord
+	cols := int(hi.X-lo.X) + 1
+	rows := int(hi.Y-lo.Y) + 1
+
+	view := query.NewBodyView(world, st.cube)
+	cells := make([]hud.FacilityCell, 0, cols*rows)
+	for row := range rows {
+		for col := range cols {
+			coord := lo.Add(plane.Coord[consts.Tile]{X: consts.Tile(col), Y: consts.Tile(row)})
+			kind, facility := st.cellKindAt(world, view, coord)
+			cells = append(cells, hud.FacilityCell{Kind: kind, Icon: st.iconFor(world, kind, facility)})
+		}
+	}
+
+	grid := hud.FacilityGridView{
+		Cols:      cols,
+		Rows:      rows,
+		Cells:     cells,
+		CursorCol: int(base.X + st.cursor.X - lo.X),
+		CursorRow: int(base.Y + st.cursor.Y - lo.Y),
+		Title:     query.T(world, "Facility"),
+		Content:   st.cursorContent(world, view, base.Add(st.cursor)),
+		Footer:    keybind.HelpHint(query.Translator(world)),
+	}
+
+	f := frameOf(world)
+	hud.DrawFacilityGrid(uicore.NewEbitenCanvas(screen), menuframe.WindowRect(f), f.UI.Text.BodyFace, grid)
+	return nil
+}
+
 // doAction は Action を実行する
 func (st *CubeFacilityMenuState) doAction(world w.World, action inputmapper.ActionID) (es.Transition[w.World], error) {
 	switch action {
@@ -93,8 +127,8 @@ func (st *CubeFacilityMenuState) doAction(world w.World, action inputmapper.Acti
 }
 
 // gridBounds は設備画面に並べるマスの左上と右下を返す。車体を囲む長方形に、枠を置き足せる外周を1マス足す
-func (st *CubeFacilityMenuState) gridBounds(world w.World) (plane.Coord[consts.Tile], plane.Coord[consts.Tile]) {
-	lo, hi := query.BodyBounds(world, st.cube)
+func (st *CubeFacilityMenuState) gridBounds(world w.World) (lo, hi plane.Coord[consts.Tile]) {
+	lo, hi = query.BodyBounds(world, st.cube)
 	one := plane.Coord[consts.Tile]{X: 1, Y: 1}
 	return lo.Sub(one), hi.Add(one)
 }
@@ -108,54 +142,6 @@ func (st *CubeFacilityMenuState) moveCursor(world w.World, dx consts.Tile, dy co
 		return
 	}
 	st.cursor = next.Sub(base)
-}
-
-// selectCell はカーソルのマスを決定する。設備を移しているなら空きへ移す。そうでなければ、空きなら設備を置くか
-// 枠を外すかを選び、設備なら移すか外すかを選び、車体の外の隣なら枠を置き足す
-func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.World], error) {
-	base := world.Components.GridElement.Get(st.cube).Coord
-	coord := base.Add(st.cursor)
-	kind, facility := st.cellKindAt(world, query.NewBodyView(world, st.cube), coord)
-	if st.moving != gc.InvalidEntity {
-		if kind == hud.FacilityCellEmpty {
-			if err := lifecycle.MoveFacility(world, st.cube, st.moving, coord); err != nil {
-				return es.Transition[w.World]{}, err
-			}
-			// 操縦盤を移すとキューブの位置も移る。カーソルはその位置からの差なので、移した先で取り直す
-			st.cursor = coord.Sub(world.Components.GridElement.Get(st.cube).Coord)
-			st.moving = gc.InvalidEntity
-		}
-		return st.ConsumeTransition(), nil
-	}
-	switch kind {
-	case hud.FacilityCellEmpty:
-		return es.Transition[w.World]{
-			Type:          es.TransPush,
-			NewStateFuncs: []es.StateFactory[w.World]{newCubeTileMenuState(st.cube, coord)},
-		}, nil
-	case hud.FacilityCellAddable:
-		player, err := query.GetPlayerEntity(world)
-		if err != nil {
-			return es.Transition[w.World]{}, err
-		}
-		frames := query.BackpackFrames(world, player)
-		if len(frames) == 0 {
-			gamelog.New(query.GetGameLog(world)).
-				Markup(query.T(world, "You have no frames.")).
-				Log()
-			return st.ConsumeTransition(), nil
-		}
-		if err := lifecycle.PlaceFrame(world, st.cube, frames[0], coord); err != nil {
-			return es.Transition[w.World]{}, err
-		}
-	case hud.FacilityCellUsed:
-		return es.Transition[w.World]{
-			Type:          es.TransPush,
-			NewStateFuncs: []es.StateFactory[w.World]{newCubeFacilityCellMenuState(facility, func() { st.moving = facility })},
-		}, nil
-	case hud.FacilityCellBlocked, hud.FacilityCellOutside:
-	}
-	return st.ConsumeTransition(), nil
 }
 
 // newCubeTileMenuState は車体の空きマスで、設備を置くか枠を外すかを選ぶメニューを開くファクトリを返す
@@ -230,6 +216,54 @@ func removeFacility(world w.World, prop ecs.Entity) error {
 	return nil
 }
 
+// selectCell はカーソルのマスを決定する。設備を移しているなら空きへ移す。そうでなければ、空きなら設備を置くか
+// 枠を外すかを選び、設備なら移すか外すかを選び、車体の外の隣なら枠を置き足す
+func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.World], error) {
+	base := world.Components.GridElement.Get(st.cube).Coord
+	coord := base.Add(st.cursor)
+	kind, facility := st.cellKindAt(world, query.NewBodyView(world, st.cube), coord)
+	if st.moving != gc.InvalidEntity {
+		if kind == hud.FacilityCellEmpty {
+			if err := lifecycle.MoveFacility(world, st.cube, st.moving, coord); err != nil {
+				return es.Transition[w.World]{}, err
+			}
+			// 操縦盤を移すとキューブの位置も移る。カーソルはその位置からの差なので、移した先で取り直す
+			st.cursor = coord.Sub(world.Components.GridElement.Get(st.cube).Coord)
+			st.moving = gc.InvalidEntity
+		}
+		return st.ConsumeTransition(), nil
+	}
+	switch kind {
+	case hud.FacilityCellEmpty:
+		return es.Transition[w.World]{
+			Type:          es.TransPush,
+			NewStateFuncs: []es.StateFactory[w.World]{newCubeTileMenuState(st.cube, coord)},
+		}, nil
+	case hud.FacilityCellAddable:
+		player, err := query.GetPlayerEntity(world)
+		if err != nil {
+			return es.Transition[w.World]{}, err
+		}
+		frames := query.BackpackFrames(world, player)
+		if len(frames) == 0 {
+			gamelog.New(query.GetGameLog(world)).
+				Markup(query.T(world, "You have no frames.")).
+				Log()
+			return st.ConsumeTransition(), nil
+		}
+		if err := lifecycle.PlaceFrame(world, st.cube, frames[0], coord); err != nil {
+			return es.Transition[w.World]{}, err
+		}
+	case hud.FacilityCellUsed:
+		return es.Transition[w.World]{
+			Type:          es.TransPush,
+			NewStateFuncs: []es.StateFactory[w.World]{newCubeFacilityCellMenuState(facility, func() { st.moving = facility })},
+		}, nil
+	case hud.FacilityCellBlocked, hud.FacilityCellOutside:
+	}
+	return st.ConsumeTransition(), nil
+}
+
 // cellKindAt は coord のマスの見た目種別と、Used のとき装着されている設備を返す。装着でない prop や壁は障害物。
 func (st *CubeFacilityMenuState) cellKindAt(world w.World, v query.BodyView, coord plane.Coord[consts.Tile]) (hud.FacilityCellKind, ecs.Entity) {
 	if !v.InBody(coord) {
@@ -245,39 +279,6 @@ func (st *CubeFacilityMenuState) cellKindAt(world w.World, v query.BodyView, coo
 		return hud.FacilityCellEmpty, ecs.Entity{}
 	}
 	return hud.FacilityCellBlocked, ecs.Entity{}
-}
-
-// Draw は車体のグリッドを組んで hud へ渡す
-func (st *CubeFacilityMenuState) Draw(world w.World, screen *ebiten.Image) error {
-	lo, hi := st.gridBounds(world)
-	base := world.Components.GridElement.Get(st.cube).Coord
-	cols := int(hi.X-lo.X) + 1
-	rows := int(hi.Y-lo.Y) + 1
-
-	view := query.NewBodyView(world, st.cube)
-	cells := make([]hud.FacilityCell, 0, cols*rows)
-	for row := range rows {
-		for col := range cols {
-			coord := lo.Add(plane.Coord[consts.Tile]{X: consts.Tile(col), Y: consts.Tile(row)})
-			kind, facility := st.cellKindAt(world, view, coord)
-			cells = append(cells, hud.FacilityCell{Kind: kind, Icon: st.iconFor(world, kind, facility)})
-		}
-	}
-
-	grid := hud.FacilityGridView{
-		Cols:      cols,
-		Rows:      rows,
-		Cells:     cells,
-		CursorCol: int(base.X + st.cursor.X - lo.X),
-		CursorRow: int(base.Y + st.cursor.Y - lo.Y),
-		Title:     query.T(world, "Facility"),
-		Content:   st.cursorContent(world, view, base.Add(st.cursor)),
-		Footer:    keybind.HelpHint(query.Translator(world)),
-	}
-
-	f := frameOf(world)
-	hud.DrawFacilityGrid(uicore.NewEbitenCanvas(screen), menuframe.WindowRect(f), f.UI.Text.BodyFace, grid)
-	return nil
 }
 
 // iconFor はマスに重ねるスプライトを返す。装着された設備だけ絵を持つ。
@@ -314,6 +315,7 @@ func (st *CubeFacilityMenuState) cursorContent(world w.World, v query.BodyView, 
 // バックパックの装着アイテムを並べ、選ぶと coord へ装着して閉じる。
 type CubeFacilitySelectState struct {
 	es.BaseState[w.World]
+
 	cube   ecs.Entity
 	coord  plane.Coord[consts.Tile]
 	screen *menuloop.Screen[w.World, CubeFacilitySelectProps]

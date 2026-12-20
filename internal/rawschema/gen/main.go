@@ -20,6 +20,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"errors"
 	"fmt"
 	"go/format"
@@ -29,7 +30,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 	"unicode"
@@ -75,7 +75,7 @@ func run(dir string) error {
 	if err != nil {
 		return err
 	}
-	sort.Strings(paths)
+	slices.Sort(paths)
 	var decls []*ast.Field
 	for _, p := range paths {
 		f, err := parser.ParseFile(p, nil, parser.ParseComments)
@@ -101,10 +101,10 @@ func run(dir string) error {
 
 // generate は定義の並びから Go のソースを組み、gofmt で整えて返す。
 func generate(decls []*ast.Field) ([]byte, error) {
-	sort.Slice(decls, func(i, j int) bool {
-		a, _ := labelName(decls[i].Label)
-		b, _ := labelName(decls[j].Label)
-		return a < b
+	slices.SortFunc(decls, func(x, y *ast.Field) int {
+		a, _ := labelName(x.Label)
+		b, _ := labelName(y.Label)
+		return cmp.Compare(a, b)
 	})
 	var body bytes.Buffer
 	imports := map[string]bool{}
@@ -235,7 +235,7 @@ func writeStruct(b *bytes.Buffer, name string, s *ast.StructLit, imports map[str
 		fmt.Fprintf(b, "type %s = map[string]interface{}\n\n", name)
 		return nil
 	}
-	sort.Slice(fields, func(i, j int) bool { return fields[i].name < fields[j].name })
+	slices.SortFunc(fields, func(a, b goField) int { return cmp.Compare(a.name, b.name) })
 	fmt.Fprintf(b, "type %s struct {\n", name)
 	for _, f := range fields {
 		if f.doc != "" {
@@ -300,7 +300,7 @@ func writeEnum(b *bytes.Buffer, name, under string, literals, values []string, p
 	for i := range order {
 		order[i] = i
 	}
-	sort.Slice(order, func(i, j int) bool { return consts[order[i]] < consts[order[j]] })
+	slices.SortFunc(order, func(a, b int) int { return cmp.Compare(consts[a], consts[b]) })
 	fmt.Fprintf(b, "// Defines values for %s.\nconst (\n", name)
 	for _, i := range order {
 		fmt.Fprintf(b, "\t%s %s = %s\n", consts[i], name, literals[i])

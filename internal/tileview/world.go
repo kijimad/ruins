@@ -1,7 +1,7 @@
 package tileview
 
 import (
-	"fmt"
+	"errors"
 
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
@@ -28,7 +28,7 @@ func PlayerTile(world w.World) (plane.Coord[consts.Tile], error) {
 		return plane.Coord[consts.Tile]{}, err
 	}
 	if !world.Components.GridElement.Has(pe) {
-		return plane.Coord[consts.Tile]{}, fmt.Errorf("player has no GridElement")
+		return plane.Coord[consts.Tile]{}, errors.New("player has no GridElement")
 	}
 	return world.Components.GridElement.Get(pe).Coord, nil
 }

@@ -32,8 +32,9 @@ const (
 )
 
 type statusTabData struct {
-	ID string
 	menuloop.Tab[statusItemData]
+
+	ID string
 }
 
 type statusItemData struct {

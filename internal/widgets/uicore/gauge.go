@@ -11,6 +11,7 @@ import (
 // テクスチャで色掛けする。上が明るく下が暗い光沢になる。
 type Gauge struct {
 	base
+
 	Fill      *ebiten.Image
 	Ratio     float64
 	FillColor color.RGBA

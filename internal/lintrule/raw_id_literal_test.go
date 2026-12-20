@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -82,7 +82,7 @@ func walkRawIDLiterals(t *testing.T, check func(*ast.File) []token.Pos) []string
 		return nil
 	})
 	require.NoError(t, err)
-	sort.Strings(found)
+	slices.Sort(found)
 	return found
 }
 

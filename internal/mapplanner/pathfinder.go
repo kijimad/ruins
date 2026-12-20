@@ -1,6 +1,7 @@
 package mapplanner
 
 import (
+	"errors"
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -42,48 +43,6 @@ func (pf *PathFinder) IsReachable(start, goal plane.Coord[consts.Tile]) bool {
 	return len(pf.FindPath(start, goal)) > 0
 }
 
-// countReachableFrom は指定位置からBFSで到達可能な歩行可能タイル数を返す
-func (pf *PathFinder) countReachableFrom(start plane.Coord[consts.Tile]) int {
-	if !pf.IsWalkable(start) {
-		return 0
-	}
-
-	visited := map[plane.Coord[consts.Tile]]bool{start: true}
-	queue := []plane.Coord[consts.Tile]{start}
-	count := 0
-
-	for len(queue) > 0 {
-		cur := queue[0]
-		queue = queue[1:]
-		count++
-
-		for _, d := range fourDirs {
-			next := cur.Add(d)
-			if !visited[next] && pf.IsWalkable(next) {
-				visited[next] = true
-				queue = append(queue, next)
-			}
-		}
-	}
-
-	return count
-}
-
-// hasAdjacentFreeTile は隣接4方向のうち少なくとも1つが歩行可能かつ計画済みエンティティがないかを判定する
-func (pf *PathFinder) hasAdjacentFreeTile(pos plane.Coord[consts.Tile]) bool {
-	for _, d := range fourDirs {
-		next := pos.Add(d)
-		if pf.IsWalkable(next) && !pf.planData.existPlannedEntityOnTile(next) {
-			return true
-		}
-	}
-	return false
-}
-
-// minReachableTiles はスポーン位置から到達可能なタイルの最小数。
-// 小さな孤立部屋にスポーンしてポータルが至近距離に配置される問題を防ぐ
-const minReachableTiles = 100
-
 // FindPlayerStartPosition はプレイヤーの開始位置を探す
 func (pf *PathFinder) FindPlayerStartPosition() (plane.Coord[consts.Tile], error) {
 	planData := pf.planData
@@ -122,7 +81,68 @@ func (pf *PathFinder) FindPlayerStartPosition() (plane.Coord[consts.Tile], error
 		}
 	}
 
-	return plane.Coord[consts.Tile]{}, fmt.Errorf("no walkable tile that can reach a portal found")
+	return plane.Coord[consts.Tile]{}, errors.New("no walkable tile that can reach a portal found")
+}
+
+// ValidatePortalReachability はプレイヤー開始位置から全ポータルへの到達性を検証する
+func (pf *PathFinder) ValidatePortalReachability() error {
+	// プレイヤー開始位置を取得
+	playerPos, err := pf.FindPlayerStartPosition()
+	if err != nil {
+		return fmt.Errorf("%w: player start position is not set", ErrConnectivity)
+	}
+
+	// NextPortalsの到達性をチェック
+	for i, portal := range pf.planData.NextPortals {
+		if !pf.IsReachable(playerPos, portal.Coord) {
+			return fmt.Errorf("%w: player start (%d,%d) cannot reach NextPortal[%d](%d,%d)",
+				ErrConnectivity, playerPos.X, playerPos.Y, i, portal.X, portal.Y)
+		}
+	}
+
+	return nil
+}
+
+// minReachableTiles はスポーン位置から到達可能なタイルの最小数。
+// 小さな孤立部屋にスポーンしてポータルが至近距離に配置される問題を防ぐ
+const minReachableTiles = 100
+
+// countReachableFrom は指定位置からBFSで到達可能な歩行可能タイル数を返す
+func (pf *PathFinder) countReachableFrom(start plane.Coord[consts.Tile]) int {
+	if !pf.IsWalkable(start) {
+		return 0
+	}
+
+	visited := map[plane.Coord[consts.Tile]]bool{start: true}
+	queue := []plane.Coord[consts.Tile]{start}
+	count := 0
+
+	for len(queue) > 0 {
+		cur := queue[0]
+		queue = queue[1:]
+		count++
+
+		for _, d := range fourDirs {
+			next := cur.Add(d)
+			if !visited[next] && pf.IsWalkable(next) {
+				visited[next] = true
+				queue = append(queue, next)
+			}
+		}
+	}
+
+	return count
+}
+
+// hasAdjacentFreeTile は隣接4方向のうち少なくとも1つが歩行可能かつ計画済みエンティティがないかを判定する
+func (pf *PathFinder) hasAdjacentFreeTile(pos plane.Coord[consts.Tile]) bool {
+	for _, d := range fourDirs {
+		next := pos.Add(d)
+		if pf.IsWalkable(next) && !pf.planData.existPlannedEntityOnTile(next) {
+			return true
+		}
+	}
+	return false
 }
 
 // isValidSpawnPosition は指定位置がスポーン可能かつ十分な広さに到達可能かを判定する
@@ -158,23 +178,4 @@ func (pf *PathFinder) isValidSpawnPosition(pos plane.Coord[consts.Tile]) bool {
 	}
 
 	return true
-}
-
-// ValidatePortalReachability はプレイヤー開始位置から全ポータルへの到達性を検証する
-func (pf *PathFinder) ValidatePortalReachability() error {
-	// プレイヤー開始位置を取得
-	playerPos, err := pf.FindPlayerStartPosition()
-	if err != nil {
-		return fmt.Errorf("%w: player start position is not set", ErrConnectivity)
-	}
-
-	// NextPortalsの到達性をチェック
-	for i, portal := range pf.planData.NextPortals {
-		if !pf.IsReachable(playerPos, portal.Coord) {
-			return fmt.Errorf("%w: player start (%d,%d) cannot reach NextPortal[%d](%d,%d)",
-				ErrConnectivity, playerPos.X, playerPos.Y, i, portal.X, portal.Y)
-		}
-	}
-
-	return nil
 }

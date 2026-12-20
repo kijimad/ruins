@@ -60,24 +60,6 @@ func stageAt[S any](stages []S, from func(S) float64, ratio float64) (S, bool) {
 	return best, found
 }
 
-// hungerStage は満腹度の割合に当たる空腹の段階を返す。該当が無ければ満腹とする
-func (d NeedDefs) hungerStage(ratio float64) HungerStage {
-	s, ok := stageAt(d.Hunger, func(s HungerStage) float64 { return s.From }, ratio)
-	if !ok {
-		return HungerStage{Level: rawschema.HungerStageIdSatiated}
-	}
-	return s
-}
-
-// fatigueStage は疲労の割合に当たる疲労の段階を返す。該当が無ければ快調とする
-func (d NeedDefs) fatigueStage(ratio float64) FatigueStage {
-	s, ok := stageAt(d.Fatigue, func(s FatigueStage) float64 { return s.From }, ratio)
-	if !ok {
-		return FatigueStage{Level: rawschema.FatigueStageIdRested}
-	}
-	return s
-}
-
 // WetnessStageAt は濡れの量と割合に当たる段階を返す。量が0なら乾いた段階、0より大きければ乾いた段階を除いて選ぶ。
 // 冷え方は割合が0より大きければ効くので、表示が乾いているのに冷えが残ることを起こさない。該当が無ければゼロ値
 func (d NeedDefs) WetnessStageAt(amount int, ratio float64) WetnessStage {
@@ -179,4 +161,22 @@ func (d NeedDefs) FreshnessOf(level rawschema.FreshnessStageId) FreshnessDef {
 		}
 	}
 	return FreshnessDef{}
+}
+
+// hungerStage は満腹度の割合に当たる空腹の段階を返す。該当が無ければ満腹とする
+func (d NeedDefs) hungerStage(ratio float64) HungerStage {
+	s, ok := stageAt(d.Hunger, func(s HungerStage) float64 { return s.From }, ratio)
+	if !ok {
+		return HungerStage{Level: rawschema.HungerStageIdSatiated}
+	}
+	return s
+}
+
+// fatigueStage は疲労の割合に当たる疲労の段階を返す。該当が無ければ快調とする
+func (d NeedDefs) fatigueStage(ratio float64) FatigueStage {
+	s, ok := stageAt(d.Fatigue, func(s FatigueStage) float64 { return s.From }, ratio)
+	if !ok {
+		return FatigueStage{Level: rawschema.FatigueStageIdRested}
+	}
+	return s
 }

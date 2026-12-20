@@ -25,6 +25,7 @@ const (
 // ItemSpec はアイテム配置仕様を表す
 type ItemSpec struct {
 	plane.Coord[consts.Tile]
+
 	ID    rawschema.ItemId // アイテムの行の id
 	Count int              // 個数
 }

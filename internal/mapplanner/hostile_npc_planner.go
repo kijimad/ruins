@@ -1,4 +1,3 @@
-// Package mapplanner の敵NPC配置プランナー
 package mapplanner
 
 import (
@@ -24,6 +23,7 @@ const (
 // NPCSpec はNPC配置仕様を表す
 type NPCSpec struct {
 	plane.Coord[consts.Tile]
+
 	ID rawschema.MemberId // member の行の id
 }
 

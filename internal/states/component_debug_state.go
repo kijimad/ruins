@@ -21,6 +21,7 @@ import (
 // ComponentDebugState はコンポーネント数を一覧表示するデバッグ用ステート
 type ComponentDebugState struct {
 	es.BaseState[w.World]
+
 	screen *menuloop.Screen[w.World, ComponentDebugProps]
 }
 

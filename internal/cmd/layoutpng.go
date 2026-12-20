@@ -8,7 +8,7 @@ import (
 	"image/color"
 	"image/draw"
 	"io"
-	"sort"
+	"slices"
 
 	"github.com/kijimaD/ruins/internal/colors"
 	"github.com/kijimaD/ruins/internal/maptemplate"
@@ -97,7 +97,7 @@ func terrainNames(cells [][]maptemplate.MapCell) []string {
 	for n := range seen {
 		names = append(names, n)
 	}
-	sort.Strings(names)
+	slices.Sort(names)
 	return names
 }
 

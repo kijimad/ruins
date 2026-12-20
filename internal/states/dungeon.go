@@ -8,7 +8,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/dungeon"
 	es "github.com/kijimaD/ruins/internal/engine/states"
-	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/widgets/theme"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -21,6 +21,7 @@ import (
 // DungeonState はダンジョン探索中のゲームステート
 type DungeonState struct {
 	es.BaseState[w.World]
+
 	// baseImage は下に敷く背景
 	baseImage *ebiten.Image
 	// NewFloor は OnStart で作る遺跡の階。nil なら作らず、world の現ステージの遺跡をそのまま映す。
@@ -44,11 +45,8 @@ type DungeonState struct {
 	busyClock waitClock
 }
 
-// isSeamless はこの State がオーバーワールド帯モードかを返す。オーバーワールドとダンジョンの
-// 本質的な違いは帯の有無で、それは OverworldDefinition 種別を持つかで表す。フラグでなく型で判定する。
-func (st DungeonState) isSeamless() bool {
-	return st.overworldDefinition != nil
-}
+// OnPause はステートが一時停止される際に呼ばれる
+func (st *DungeonState) OnPause(_ w.World) error { return nil }
 
 // NewOverworldState はオーバーワールド探索ステートのファクトリを返す。
 //
@@ -73,9 +71,6 @@ func NewOverworldState(planner mapplanner.PlannerType, definition *dungeon.Overw
 // State interface ================
 
 var _ es.State[w.World] = &DungeonState{}
-
-// OnPause はステートが一時停止される際に呼ばれる
-func (st *DungeonState) OnPause(_ w.World) error { return nil }
 
 // OnResume はステートが再開される際に呼ばれる
 func (st *DungeonState) OnResume(_ w.World) error { return nil }
@@ -126,34 +121,12 @@ func (st *DungeonState) OnStart(world w.World) error {
 	return nil
 }
 
-// completeSwap はステージ入れ替え直後に視界とカメラを再計算し、遷移なしを返す。
-// swap は Update の後段の handleStateChangeRequest で起きるため、このフレームの
-// VisionSystem/CameraSystem は既に旧ステージで走った後になる。ここで再計算しないと、
-// 入れ替え直後の1フレームが旧ステージの視点・視界のまま描かれてチラつく
-func (st *DungeonState) completeSwap(world w.World) (es.Transition[w.World], error) {
-	if err := world.Schedule.Run(world, w.PassRefocus); err != nil {
-		return es.Transition[w.World]{}, err
-	}
-	return es.Transition[w.World]{Type: es.TransNone}, nil
-}
-
 // OnStop はステートが停止される際に呼ばれる。
 //
 // 共存方式ではオーバーワールドと遺跡が同一 world に共存し、退避中ステージも保持するため、
 // ここでは何もしない。world を捨てるのは新しいゲームを始める・ロードのときで、
 // world.ResetForNewGame と save の ECS.Reset が担う。ステージ単位の破棄が要る場合は stage.BoundEntities、遺跡単位なら stage.BoundEntitiesNamed で集めて lifecycle.Destroy で消す。
 func (st *DungeonState) OnStop(_ w.World) error { return nil }
-
-// checkPlayerDeath はプレイヤーの死亡状態をチェックする。Update フローの述語
-func (st *DungeonState) checkPlayerDeath(world w.World) bool {
-	playerDead := false
-	playerDeadQuery := ecs.NewFilter2[gc.Player, gc.Dead](world.ECS).Query()
-	// 早期 break しないこと。クエリは最後まで反復してワールドロックを解放する必要がある
-	for playerDeadQuery.Next() {
-		playerDead = true
-	}
-	return playerDead
-}
 
 // Update はゲームステートの更新処理を行う
 func (st *DungeonState) Update(world w.World) (es.Transition[w.World], error) {
@@ -232,4 +205,32 @@ func (st *DungeonState) Draw(world w.World, screen *ebiten.Image) error {
 	}
 	drawBusy(world, screen, &st.busyClock)
 	return nil
+}
+
+// isSeamless はこの State がオーバーワールド帯モードかを返す。オーバーワールドとダンジョンの
+// 本質的な違いは帯の有無で、それは OverworldDefinition 種別を持つかで表す。フラグでなく型で判定する。
+func (st DungeonState) isSeamless() bool {
+	return st.overworldDefinition != nil
+}
+
+// completeSwap はステージ入れ替え直後に視界とカメラを再計算し、遷移なしを返す。
+// swap は Update の後段の handleStateChangeRequest で起きるため、このフレームの
+// VisionSystem/CameraSystem は既に旧ステージで走った後になる。ここで再計算しないと、
+// 入れ替え直後の1フレームが旧ステージの視点・視界のまま描かれてチラつく
+func (st *DungeonState) completeSwap(world w.World) (es.Transition[w.World], error) {
+	if err := world.Schedule.Run(world, w.PassRefocus); err != nil {
+		return es.Transition[w.World]{}, err
+	}
+	return es.Transition[w.World]{Type: es.TransNone}, nil
+}
+
+// checkPlayerDeath はプレイヤーの死亡状態をチェックする。Update フローの述語
+func (st *DungeonState) checkPlayerDeath(world w.World) bool {
+	playerDead := false
+	playerDeadQuery := ecs.NewFilter2[gc.Player, gc.Dead](world.ECS).Query()
+	// 早期 break しないこと。クエリは最後まで反復してワールドロックを解放する必要がある
+	for playerDeadQuery.Next() {
+		playerDead = true
+	}
+	return playerDead
 }

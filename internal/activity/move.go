@@ -1,7 +1,7 @@
 package activity
 
 import (
-	"fmt"
+	"errors"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -48,15 +48,15 @@ func (mb *MoveBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.Wo
 	}
 
 	if p.Destination.X < 0 || p.Destination.Y < 0 {
-		return fmt.Errorf("destination coordinate is invalid")
+		return errors.New("destination coordinate is invalid")
 	}
 
 	if !world.Components.GridElement.Has(actor) {
-		return fmt.Errorf("GridElement not found on moving actor")
+		return errors.New("GridElement not found on moving actor")
 	}
 	gridElement := world.Components.GridElement.Get(actor)
 	if !query.CanMoveTo(world, p.Destination.Coord, gridElement.Coord, actor) {
-		return fmt.Errorf("destination is not movable")
+		return errors.New("destination is not movable")
 	}
 
 	// 所持重量が最大の1.5倍を超えていたら動けない

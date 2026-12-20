@@ -95,26 +95,6 @@ func (s *SafeSlice) MaxHistory() int {
 	return s.maxSize
 }
 
-// pushColoredEntry は色付きエントリを内部的に追加する
-func (s *SafeSlice) pushColoredEntry(entry LogEntry) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
-	// 新しいエントリを追加
-	s.coloredEntries = append(s.coloredEntries, entry)
-	s.version++
-
-	// 最大サイズを超えた場合、古いものから削除（FIFO）
-	if len(s.coloredEntries) > s.maxSize {
-		keepCount := min(s.maxSize, len(s.coloredEntries))
-
-		// 新しいスライスに最新の要素をコピー
-		newEntries := make([]LogEntry, keepCount)
-		copy(newEntries, s.coloredEntries[len(s.coloredEntries)-keepCount:])
-		s.coloredEntries = newEntries
-	}
-}
-
 // GetRecentEntries は最新のN行の色付きエントリを表示順で取得
 func (s *SafeSlice) GetRecentEntries(lines int) []LogEntry {
 	s.mu.Lock()
@@ -145,4 +125,24 @@ func (s *SafeSlice) GetHistoryEntries() []LogEntry {
 	copy(result, s.coloredEntries)
 
 	return result
+}
+
+// pushColoredEntry は色付きエントリを内部的に追加する
+func (s *SafeSlice) pushColoredEntry(entry LogEntry) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	// 新しいエントリを追加
+	s.coloredEntries = append(s.coloredEntries, entry)
+	s.version++
+
+	// 最大サイズを超えた場合、古いものから削除（FIFO）
+	if len(s.coloredEntries) > s.maxSize {
+		keepCount := min(s.maxSize, len(s.coloredEntries))
+
+		// 新しいスライスに最新の要素をコピー
+		newEntries := make([]LogEntry, keepCount)
+		copy(newEntries, s.coloredEntries[len(s.coloredEntries)-keepCount:])
+		s.coloredEntries = newEntries
+	}
 }

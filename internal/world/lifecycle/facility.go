@@ -28,7 +28,7 @@ func FacilityCellFree(world w.World, cube ecs.Entity, coord plane.Coord[consts.T
 // 停めたキューブにだけ呼ぶ前提で、運転しているかは見ない。設備の画面へは query.CanOpenCubeMenu を通ってしか入れない
 func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord plane.Coord[consts.Tile]) (ecs.Entity, error) {
 	if !world.Components.Deployable.Has(item) {
-		return gc.InvalidEntity, fmt.Errorf("place facility: item is not deployable")
+		return gc.InvalidEntity, errors.New("place facility: item is not deployable")
 	}
 	// 枠は車体の床で、置き足すのは PlaceFrame の決まりに従う
 	if world.Components.CubeFrame.Has(item) {
@@ -37,7 +37,7 @@ func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord plane.
 	// 装着は設備画面がバックパックの装着アイテムから呼ぶ。他ロケーションからの経路は現状無いが、
 	// 前提を握りつぶさず error にして、将来の経路追加で総重量の再計算が漏れるのを早期に検知する
 	if !world.Components.LocationInBackpack.Has(item) {
-		return gc.InvalidEntity, fmt.Errorf("place facility: item is not in backpack")
+		return gc.InvalidEntity, errors.New("place facility: item is not in backpack")
 	}
 	if !FacilityCellFree(world, cube, coord) {
 		return gc.InvalidEntity, fmt.Errorf("place facility: cell %s is occupied", coord)
@@ -65,7 +65,7 @@ func PlaceFacility(world w.World, cube ecs.Entity, item ecs.Entity, coord plane.
 // 収納に中身が残るときは孤児化を避けるため戻さず error を返す
 func RemoveFacility(world w.World, facility ecs.Entity, player ecs.Entity) error {
 	if !world.Components.Deployable.Has(facility) {
-		return fmt.Errorf("remove facility: entity is not deployable")
+		return errors.New("remove facility: entity is not deployable")
 	}
 	// 枠を外すのは、車体が分かれないかを確かめる RemoveFrame の決まりに従う
 	if world.Components.CubeFrame.Has(facility) {
@@ -90,7 +90,7 @@ func MoveFacility(world w.World, cube ecs.Entity, facility ecs.Entity, coord pla
 		return ErrFrameNotFacility
 	}
 	if !query.InCubeBody(world, cube, world.Components.GridElement.Get(facility).Coord) {
-		return fmt.Errorf("move facility: facility is not on the cube body")
+		return errors.New("move facility: facility is not on the cube body")
 	}
 	if !FacilityCellFree(world, cube, coord) {
 		return fmt.Errorf("move facility: cell %s is occupied", coord)
@@ -115,7 +115,7 @@ var ErrFrameNotRemovable = errors.New("frame is not removable")
 // PlaceFrame はバックパックの枠のアイテムを、cube の車体の隣の coord へ置き足す。置けないマスなら置かず error を返す
 func PlaceFrame(world w.World, cube ecs.Entity, item ecs.Entity, coord plane.Coord[consts.Tile]) error {
 	if !world.Components.CubeFrame.Has(item) || !world.Components.LocationInBackpack.Has(item) {
-		return fmt.Errorf("place frame: item is not a frame in backpack")
+		return errors.New("place frame: item is not a frame in backpack")
 	}
 	if !query.CanAddFrame(world, cube, coord) {
 		return ErrFrameNotPlaceable

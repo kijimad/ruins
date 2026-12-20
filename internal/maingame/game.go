@@ -65,7 +65,7 @@ func buildScreenFilters(disableScreenFilter bool) ([]screeneffect.Filter, error)
 // Layout は論理解像度を返す。スプライトが32x32固定のため論理解像度は固定とし、
 // ウィンドウサイズへの拡大縮小は Ebiten に任せる（ウィンドウは可変）。
 // interface method のためシグネチャは変更できない
-func (game *MainGame) Layout(_, _ int) (int, int) {
+func (game *MainGame) Layout(_, _ int) (screenWidth, screenHeight int) {
 	defer crashreport.Guard()
 	return consts.GameWidth, consts.GameHeight
 }

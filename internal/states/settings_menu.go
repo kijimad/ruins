@@ -21,6 +21,7 @@ import (
 // メインメニューから push される。現状は設定項目が無く、将来の設定（音量など）を追加する土台。
 type SettingsMenuState struct {
 	es.BaseState[w.World]
+
 	screen *menuloop.Screen[w.World, SettingsMenuProps]
 }
 
@@ -63,15 +64,14 @@ func (st *SettingsMenuState) DoAction(world w.World, action inputmapper.ActionID
 	}
 }
 
-// cycleFocused はカーソル上の項目の値を次へ循環させる。値を持たない項目では何もしない
-func (st *SettingsMenuState) cycleFocused(world w.World) {
-	item, ok := st.focusedItem()
-	if !ok {
-		return
-	}
-	if item.Kind == settingsItemLanguage {
-		cycleLanguage(world)
-	}
+// Fetch は世界から表示 props を構築する。menuloop.Model の Model 部にあたる
+func (st *SettingsMenuState) Fetch(world w.World) (SettingsMenuProps, error) {
+	return SettingsMenuProps{
+		Items: []settingsMenuItem{
+			{Kind: settingsItemLanguage, Label: query.T(world, "Language"), Value: query.T(world, currentLanguageLabel(query.GetUserSettings(world).Language))},
+			{Kind: settingsItemBack, Label: query.T(world, "Back")},
+		},
+	}, nil
 }
 
 // ================
@@ -100,19 +100,31 @@ type settingsMenuItem struct {
 	Value string // 現在値の表示。値を持たない項目は空
 }
 
-// Fetch は世界から表示 props を構築する。menuloop.Model の Model 部にあたる
-func (st *SettingsMenuState) Fetch(world w.World) (SettingsMenuProps, error) {
-	return SettingsMenuProps{
-		Items: []settingsMenuItem{
-			{Kind: settingsItemLanguage, Label: query.T(world, "Language"), Value: query.T(world, currentLanguageLabel(query.GetUserSettings(world).Language))},
-			{Kind: settingsItemBack, Label: query.T(world, "Back")},
-		},
-	}, nil
-}
-
 // Menu は一覧の構成を返す。menuloop.Model の Menu 部にあたる
 func (st *SettingsMenuState) Menu(props SettingsMenuProps) menuloop.MenuConfig {
 	return menuloop.MenuConfig{Key: "menu", TabCount: 1, ItemCounts: []int{len(props.Items)}}
+}
+
+// ViewUI は設定項目の2列表を中央パネルに組む。
+func (st *SettingsMenuState) ViewUI(world w.World, env menuloop.Env, props SettingsMenuProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
+	rows := make([]menuframe.Row, len(props.Items))
+	for i, item := range props.Items {
+		rows[i] = menuframe.Row{Cells: styled.TextCells(item.Label, item.Value)}
+	}
+	content, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Name(), styled.Num()), menuframe.ListOpts{}, res)
+	return menuframe.PanelScreen(env.Frame, query.T(world, "Settings"), content, keybind.HelpHint(env.Translate), pager)
+}
+
+// cycleFocused はカーソル上の項目の値を次へ循環させる。値を持たない項目では何もしない
+func (st *SettingsMenuState) cycleFocused(world w.World) {
+	item, ok := st.focusedItem()
+	if !ok {
+		return
+	}
+	if item.Kind == settingsItemLanguage {
+		cycleLanguage(world)
+	}
 }
 
 // focusedItem は現在カーソルが当たっている項目を返す
@@ -123,19 +135,6 @@ func (st *SettingsMenuState) focusedItem() (settingsMenuItem, bool) {
 		return settingsMenuItem{}, false
 	}
 	return props.Items[cursor.ItemIndex], true
-}
-
-func (st *SettingsMenuState) handleSelection(world w.World) es.Transition[w.World] {
-	item, ok := st.focusedItem()
-	if !ok {
-		return es.Transition[w.World]{Type: es.TransNone}
-	}
-	if item.Kind == settingsItemBack {
-		return es.Transition[w.World]{Type: es.TransPop}
-	}
-	// 値を持つ項目は Enter で次の値へ循環する
-	st.cycleFocused(world)
-	return es.Transition[w.World]{Type: es.TransNone}
 }
 
 // ================
@@ -185,13 +184,15 @@ func applyLanguage(world w.World, code string) {
 // View
 // ================
 
-// ViewUI は設定項目の2列表を中央パネルに組む。
-func (st *SettingsMenuState) ViewUI(world w.World, env menuloop.Env, props SettingsMenuProps, cursor menuloop.Selection) uicore.Drawable {
-	res := env.Frame.UI
-	rows := make([]menuframe.Row, len(props.Items))
-	for i, item := range props.Items {
-		rows[i] = menuframe.Row{Cells: styled.TextCells(item.Label, item.Value)}
+func (st *SettingsMenuState) handleSelection(world w.World) es.Transition[w.World] {
+	item, ok := st.focusedItem()
+	if !ok {
+		return es.Transition[w.World]{Type: es.TransNone}
 	}
-	content, pager := menuframe.RenderList(cursor.ItemIndex, rows, styled.Cols(styled.Name(), styled.Num()), menuframe.ListOpts{}, res)
-	return menuframe.PanelScreen(env.Frame, query.T(world, "Settings"), content, keybind.HelpHint(env.Translate), pager)
+	if item.Kind == settingsItemBack {
+		return es.Transition[w.World]{Type: es.TransPop}
+	}
+	// 値を持つ項目は Enter で次の値へ循環する
+	st.cycleFocused(world)
+	return es.Transition[w.World]{Type: es.TransNone}
 }

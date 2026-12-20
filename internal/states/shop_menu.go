@@ -26,6 +26,7 @@ import (
 // 商人の在庫を売買する。買うと在庫が減り、売ると売った品が在庫に並ぶ
 type ShopMenuState struct {
 	es.BaseState[w.World]
+
 	merchant ecs.Entity     // 品揃えを LocationInStorage で持つ商人。売買の相手
 	detail   overlay.Detail // 詳細モーダル。overlay として Screen に登録する
 	amount   overlay.Amount // 束から売り買いする個数を選ぶ窓。overlay として Screen に登録する
@@ -98,8 +99,9 @@ type ShopProps struct {
 }
 
 type shopTabData struct {
-	ID string
 	menuloop.Tab[shopItemData]
+
+	ID string
 }
 
 // shopItemData は一覧1行分。1行は1スタックで、売買はスタック丸ごと行う。
@@ -136,6 +138,14 @@ func (st *ShopMenuState) Menu(props ShopProps) menuloop.MenuConfig {
 	return menuloop.MenuConfig{Key: "shop", TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAuto}
 }
 
+// ViewUI は購入・売却タブとアイコン付き商品一覧を組む。
+func (st *ShopMenuState) ViewUI(world w.World, env menuloop.Env, props ShopProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
+	labels := menuloop.TabLabels(props.Tabs)
+	content, pager := st.buildItemListUI(world, props.Tabs, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
+	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
+}
+
 // createBuyItems は商人の在庫アイテムを買いタブへ並べる。同一スタックは1行に束ね、
 // 額はスタック個数分の合計にする。Enter の購入はスタック丸ごとなので、表示額と支払額が一致する
 func (st *ShopMenuState) createBuyItems(world w.World, player ecs.Entity, currency consts.Currency) []shopItemData {
@@ -156,6 +166,10 @@ func (st *ShopMenuState) createBuyItems(world w.World, player ecs.Entity, curren
 	return items
 }
 
+// ================
+// Window
+// ================
+
 // createSellItems はプレイヤーの持ち物を売りタブへ並べる。売ると実体が商人の在庫へ移る。
 // 同一スタックは1行に束ね、額はスタック個数分の合計にする
 func (st *ShopMenuState) createSellItems(world w.World, player ecs.Entity) []shopItemData {
@@ -172,10 +186,6 @@ func (st *ShopMenuState) createSellItems(world w.World, player ecs.Entity) []sho
 
 	return items
 }
-
-// ================
-// Window
-// ================
 
 // buySellSelected は現在カーソルが当たっている行を丸ごと、買いタブなら購入し、売りタブなら売却する。
 // 決定で即実行し、途中のアクション選択は挟まない。購入は所持金が足りなければ何もしない
@@ -256,21 +266,13 @@ func (st *ShopMenuState) trade(world w.World, item shopItemData, count int) erro
 	return nil
 }
 
-// selectedShopItem は現在カーソルが当たっている行を返す
-func (st *ShopMenuState) selectedShopItem() (shopItemData, bool) {
-	return menuloop.SelectedItem(st.screen.Props().Tabs, st.screen.Selection())
-}
-
 // ================
 // View
 // ================
 
-// ViewUI は購入・売却タブとアイコン付き商品一覧を組む。
-func (st *ShopMenuState) ViewUI(world w.World, env menuloop.Env, props ShopProps, cursor menuloop.Selection) uicore.Drawable {
-	res := env.Frame.UI
-	labels := menuloop.TabLabels(props.Tabs)
-	content, pager := st.buildItemListUI(world, props.Tabs, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
-	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
+// selectedShopItem は現在カーソルが当たっている行を返す
+func (st *ShopMenuState) selectedShopItem() (shopItemData, bool) {
+	return menuloop.SelectedItem(st.screen.Props().Tabs, st.screen.Selection())
 }
 
 // buildItemListUI は行列とフッタ右端のページ表示を返す。

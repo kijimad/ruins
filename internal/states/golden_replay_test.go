@@ -76,11 +76,11 @@ func (s drivingOverworldState) OnStart(world w.World) error {
 	}
 	cube, ok := query.ActiveCube(world)
 	if !ok {
-		return fmt.Errorf("no cube")
+		return errors.New("no cube")
 	}
 	seat, ok := query.CubeControlsOf(world, cube)
 	if !ok {
-		return fmt.Errorf("no controls")
+		return errors.New("no controls")
 	}
 	if err := lifecycle.MovePlayerToPosition(world, world.Components.GridElement.Get(seat).Coord); err != nil {
 		return err

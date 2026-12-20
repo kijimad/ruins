@@ -1,6 +1,7 @@
 package activity
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 
@@ -92,7 +93,7 @@ func (u *ConsumeBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.
 	}
 
 	if !world.Components.HP.Has(actor) {
-		return fmt.Errorf("actor has no HP component")
+		return errors.New("actor has no HP component")
 	}
 
 	// 各効果の使用前検証。空振りなど使えない理由があれば使う前に弾く

@@ -26,6 +26,7 @@ import (
 // くべても閉じず、続けて足せる。
 type FeedFuelMenuState struct {
 	es.BaseState[w.World]
+
 	sink   FuelSink
 	detail overlay.Detail
 	screen *menuloop.Screen[w.World, FeedFuelProps]

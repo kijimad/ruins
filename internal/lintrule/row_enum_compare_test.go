@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 	"testing"
@@ -57,7 +56,7 @@ func TestNoRowEnumCompare(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	sort.Strings(found)
+	slices.Sort(found)
 	require.Empty(t, found, "raw に行を持つ enum の値と比べない。行に性質の欄を足して引く:\n%s", strings.Join(found, "\n"))
 }
 

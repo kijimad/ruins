@@ -252,6 +252,7 @@ const itemActionMenuKey = "item_action"
 // 名前のみで一覧する。Enter で即実行しダンジョンへ戻る。x で選択中アイテムの詳細モーダルを開く。
 type ItemActionState struct {
 	es.BaseState[w.World]
+
 	initialVerb verbID         // 開いた直後に表示する動詞タブ
 	detail      overlay.Detail // 詳細モーダル。overlay として Screen に登録する
 	amount      overlay.Amount // 束から動かす個数を選ぶ窓。overlay として Screen に登録する
@@ -324,9 +325,90 @@ func (st *ItemActionState) DoAction(world w.World, action inputmapper.ActionID) 
 	}
 }
 
+// Fetch は世界から表示 props を構築する。menuloop.Model の Model 部にあたる。
+// アイテムメニューはプレイヤーの操作でしか開かないので、プレイヤー不在は不変条件違反として返す
+func (st *ItemActionState) Fetch(world w.World) (ItemActionProps, error) {
+	player, err := query.GetPlayerEntity(world)
+	if err != nil {
+		return ItemActionProps{}, err
+	}
+	backpack := query.BackpackStacks(world, player)
+
+	vs := verbList
+	tabs := make([]verbTabData, len(vs))
+	for i, verb := range vs {
+		items := make([]itemRowData, 0, len(backpack))
+		for _, stack := range backpack {
+			if !verb.Accept(world, stack.Rep) {
+				continue
+			}
+			items = append(items, newItemActionEntry(world, stack))
+		}
+		tabs[i] = verbTabData{ID: verb.ID, Label: query.T(world, verb.Label), Key: verb.KeyHint, Items: items}
+	}
+	return ItemActionProps{Tabs: tabs}, nil
+}
+
+// Menu は一覧の構成を返す。menuloop.Model の Menu 部にあたる
+func (st *ItemActionState) Menu(props ItemActionProps) menuloop.MenuConfig {
+	itemCounts := menuloop.ItemCounts(props.Tabs)
+	return menuloop.MenuConfig{Key: itemActionMenuKey, TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAuto, InitialTab: verbTabIndex(st.initialVerb)}
+}
+
+// ViewUI は動詞タブとアイコン付きアイテム一覧を組む。
+func (st *ItemActionState) ViewUI(world w.World, env menuloop.Env, props ItemActionProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
+	labels := make([]string, len(props.Tabs))
+	for i, tab := range props.Tabs {
+		if tab.Key != "" {
+			labels[i] = fmt.Sprintf("%s(%s)", tab.Label, tab.Key)
+		} else {
+			labels[i] = tab.Label
+		}
+	}
+	content, pager := st.buildItemListUI(world, props, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
+	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
+}
+
+// ================
+// Props
+// ================
+
+// ItemActionProps は画面の表示 props。menuloop.Screen の型引数として渡す
+type ItemActionProps struct {
+	Tabs []verbTabData
+}
+
+type verbTabData struct {
+	menuloop.Tab[itemRowData]
+
+	ID  verbID
+	Key string // タブ見出しに添える直達ショートカット表記
+}
+
 func (st *ItemActionState) jumpToTab(target verbID) {
 	st.screen.SetTab(verbTabIndex(target))
 }
+
+func newItemActionEntry(world w.World, stack query.Stack) itemRowData {
+	// 1行は1スタックなので、重量は個数分の合計にして行内の粒度を名前の個数と揃える。
+	// 1個分の値は詳細モーダルが受け持つ
+	total := query.GetEntityWeight(world, stack.Rep) * consts.Milligram(stack.Count)
+	entry := itemRowData{
+		Entity: stack.Rep,
+		Name:   query.GetEntityName(stack.Rep, world),
+		Weight: total.KgString(),
+		Count:  stack.Count,
+	}
+	if world.Components.Description.Has(stack.Rep) {
+		entry.Desc = query.T(world, world.Components.Description.Get(stack.Rep).Description)
+	}
+	return entry
+}
+
+// ================
+// View
+// ================
 
 // executeSelected は選択中アイテムへ現在の動詞を適用する。Exec を持たない調べるは詳細モーダルを開く
 func (st *ItemActionState) executeSelected(world w.World) (es.Transition[w.World], error) {
@@ -370,86 +452,6 @@ func (st *ItemActionState) executeSelectedUnits(world w.World) (es.Transition[w.
 		return nil
 	})
 	return es.Transition[w.World]{Type: es.TransNone}, nil
-}
-
-// ================
-// Props
-// ================
-
-// ItemActionProps は画面の表示 props。menuloop.Screen の型引数として渡す
-type ItemActionProps struct {
-	Tabs []verbTabData
-}
-
-type verbTabData struct {
-	ID  verbID
-	Key string // タブ見出しに添える直達ショートカット表記
-	menuloop.Tab[itemRowData]
-}
-
-// Fetch は世界から表示 props を構築する。menuloop.Model の Model 部にあたる。
-// アイテムメニューはプレイヤーの操作でしか開かないので、プレイヤー不在は不変条件違反として返す
-func (st *ItemActionState) Fetch(world w.World) (ItemActionProps, error) {
-	player, err := query.GetPlayerEntity(world)
-	if err != nil {
-		return ItemActionProps{}, err
-	}
-	backpack := query.BackpackStacks(world, player)
-
-	vs := verbList
-	tabs := make([]verbTabData, len(vs))
-	for i, verb := range vs {
-		items := make([]itemRowData, 0, len(backpack))
-		for _, stack := range backpack {
-			if !verb.Accept(world, stack.Rep) {
-				continue
-			}
-			items = append(items, newItemActionEntry(world, stack))
-		}
-		tabs[i] = verbTabData{ID: verb.ID, Label: query.T(world, verb.Label), Key: verb.KeyHint, Items: items}
-	}
-	return ItemActionProps{Tabs: tabs}, nil
-}
-
-func newItemActionEntry(world w.World, stack query.Stack) itemRowData {
-	// 1行は1スタックなので、重量は個数分の合計にして行内の粒度を名前の個数と揃える。
-	// 1個分の値は詳細モーダルが受け持つ
-	total := query.GetEntityWeight(world, stack.Rep) * consts.Milligram(stack.Count)
-	entry := itemRowData{
-		Entity: stack.Rep,
-		Name:   query.GetEntityName(stack.Rep, world),
-		Weight: total.KgString(),
-		Count:  stack.Count,
-	}
-	if world.Components.Description.Has(stack.Rep) {
-		entry.Desc = query.T(world, world.Components.Description.Get(stack.Rep).Description)
-	}
-	return entry
-}
-
-// ================
-// View
-// ================
-
-// Menu は一覧の構成を返す。menuloop.Model の Menu 部にあたる
-func (st *ItemActionState) Menu(props ItemActionProps) menuloop.MenuConfig {
-	itemCounts := menuloop.ItemCounts(props.Tabs)
-	return menuloop.MenuConfig{Key: itemActionMenuKey, TabCount: len(props.Tabs), ItemCounts: itemCounts, ItemsPerPage: menuloop.ItemsPerPageAuto, InitialTab: verbTabIndex(st.initialVerb)}
-}
-
-// ViewUI は動詞タブとアイコン付きアイテム一覧を組む。
-func (st *ItemActionState) ViewUI(world w.World, env menuloop.Env, props ItemActionProps, cursor menuloop.Selection) uicore.Drawable {
-	res := env.Frame.UI
-	labels := make([]string, len(props.Tabs))
-	for i, tab := range props.Tabs {
-		if tab.Key != "" {
-			labels[i] = fmt.Sprintf("%s(%s)", tab.Label, tab.Key)
-		} else {
-			labels[i] = tab.Label
-		}
-	}
-	content, pager := st.buildItemListUI(world, props, cursor.TabIndex, cursor.ItemIndex, cursor.PageSize, res)
-	return menuframe.TabScreen(env.Frame, "", labels, cursor.TabIndex, content, keybind.HelpHint(env.Translate), pager)
 }
 
 // buildItemListUI は行列とフッタ右端のページ表示を返す。

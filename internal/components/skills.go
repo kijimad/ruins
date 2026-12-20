@@ -15,6 +15,11 @@ type Skills struct {
 	Data map[rawschema.SkillId]*Skill
 }
 
+// NewSkills はスキルを持たない Skills を返す
+func NewSkills() *Skills {
+	return &Skills{Data: make(map[rawschema.SkillId]*Skill)}
+}
+
 // Level はスキルの値を返す。まだ無いスキルは0。読むだけで Data へ書き込まないので、並行に読んでよい
 func (s *Skills) Level(id rawschema.SkillId) int {
 	if sk, ok := s.Data[id]; ok {
@@ -22,6 +27,9 @@ func (s *Skills) Level(id rawschema.SkillId) int {
 	}
 	return 0
 }
+
+// LevelUpExp はスキルアップに必要な経験値
+const LevelUpExp = 100
 
 // Get は指定されたスキルIDのSkillを返す。まだ無ければ値0のスキルを作って Data に足す。書き換えるときに使う
 func (s *Skills) Get(id rawschema.SkillId) *Skill {
@@ -34,12 +42,4 @@ func (s *Skills) Get(id rawschema.SkillId) *Skill {
 		s.Data[id] = sk
 	}
 	return sk
-}
-
-// LevelUpExp はスキルアップに必要な経験値
-const LevelUpExp = 100
-
-// NewSkills はスキルを持たない Skills を返す
-func NewSkills() *Skills {
-	return &Skills{Data: make(map[rawschema.SkillId]*Skill)}
 }

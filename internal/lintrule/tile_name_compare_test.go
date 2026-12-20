@@ -6,7 +6,7 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -46,7 +46,7 @@ func TestNoTileNameCompare(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	sort.Strings(found)
+	slices.Sort(found)
 	require.Empty(t, found, "タイルの名前の定数と比べない。タイルの行の性質で判定する:\n%s", strings.Join(found, "\n"))
 }
 
