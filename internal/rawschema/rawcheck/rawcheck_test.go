@@ -411,6 +411,16 @@ func TestValidate_絵を切り替える置物は絵を1つ以上並べる(t *tes
 	assert.Equal(t, []string{"props.0.switchSpriteKeys_nonEmpty"}, ce.Paths())
 }
 
+func TestValidate_硬さを持つ置物は耐久を持つ(t *testing.T) {
+	t.Parallel()
+	var ce *rawcheck.Error
+	require.ErrorAs(t, rawcheck.Validate(makeRefRaws(func(r *rawschema.Raws) {
+		(*r.Props)[0].Hp = nil
+		(*r.Props)[0].Hardness = new(5)
+	})), &ce)
+	assert.Equal(t, []string{"props.0.hp"}, ce.Paths())
+}
+
 func TestValidate_水の深さは水のタイルにだけ書ける(t *testing.T) {
 	t.Parallel()
 	raws := makeRefRaws(func(r *rawschema.Raws) {

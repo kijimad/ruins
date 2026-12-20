@@ -722,6 +722,49 @@ func TestApplyAttackDamage_道具が必須のprop(t *testing.T) {
 	}
 }
 
+// 出目の幅や熟練の倍率が少しずれても結果が変わらないよう、どの行もダメージの幅が自販機の硬さ15から離れる値で組む
+func TestApplyHit_硬い置物は硬さを超える攻撃でだけ削れる(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name       string
+		strength   int
+		weapon     string
+		critical   bool
+		wantDamage bool
+	}{
+		{"非力な素手は削れない", 1, "", false, false},
+		{"非力でもモンキーレンチなら倍率で削れる", 1, "monkey_wrench", false, true},
+		{"力の強い素手は削れる", 30, "", false, true},
+		{"会心なら中くらいの力の素手でも削れる", 12, "", true, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
+			require.NoError(t, err)
+			require.NoError(t, lifecycle.UnequipAll(world, player))
+			world.Components.Abilities.Get(player).Strength.Base = tt.strength
+			if tt.weapon != "" {
+				item, err := lifecycle.SpawnBackpackItem(world, tt.weapon, 1)
+				require.NoError(t, err)
+				lifecycle.MoveToEquip(world, item, player, gc.SlotHand1)
+				query.GetHandSelection(world).Slot = gc.SlotHand1
+			}
+			machine, err := lifecycle.SpawnProp(world, "vending_machine", 10, 9)
+			require.NoError(t, err)
+
+			attack, name, weapon, err := getAttackParams(player, world)
+			require.NoError(t, err)
+
+			damage, err := applyHit(player, machine, world, attack, name, hitOptions{weapon: weapon, critical: tt.critical})
+			require.NoError(t, err)
+
+			assert.Equal(t, tt.wantDamage, damage > 0)
+		})
+	}
+}
+
 func TestApplyHit_属性の耐性で減ったらログに出す(t *testing.T) {
 	t.Parallel()
 	tests := []struct {

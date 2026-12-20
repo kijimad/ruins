@@ -948,6 +948,15 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	return entitySpec, nil
 }
 
+// PropHardness は name の置物の硬さを返す。置物でないか硬さを省いた行なら0
+func PropHardness(raws rawschema.Raws, name string) int {
+	prop, ok := FindByKey(raws.Props, func(p rawschema.Prop) string { return p.Id }, name)
+	if !ok || prop.Hardness == nil {
+		return 0
+	}
+	return *prop.Hardness
+}
+
 // ToolRequired は分解定義 def が、合う道具が無いと殴っても削れない定義かを返す。def が nil なら道具は要らない
 func ToolRequired(def *rawschema.Disassembly) bool {
 	return def != nil && def.ToolRequired != nil && *def.ToolRequired

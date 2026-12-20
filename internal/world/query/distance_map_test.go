@@ -81,6 +81,28 @@ func TestBuildDistanceMap(t *testing.T) {
 		assert.Equal(t, int32(2), d, "下の段を回り道して着く")
 	})
 
+	t.Run("硬い置物は削れない敵もいるので壁として数え、群れは回り道を下る", func(t *testing.T) {
+		t.Parallel()
+		world := testutil.InitTestWorld(t)
+		si := GetSpatialIndex(world)
+		si.Built, si.MapWidth, si.MapHeight = true, 3, 2
+		si.Blocked = map[gc.GridElement]bool{{Coord: at(1, 0)}: true}
+		si.Characters = map[gc.GridElement]ecs.Entity{}
+		machine := world.ECS.NewEntity()
+		world.Components.Prop.Add(machine, &gc.Prop{})
+		world.Components.HP.Add(machine, &gc.HP{})
+		world.Components.RawID.Add(machine, &gc.RawID{ID: "vending_machine"})
+		world.Components.GridElement.Add(machine, &gc.GridElement{Coord: at(1, 0)})
+
+		m := &plane.DistanceMap[consts.Tile]{}
+		buildDistanceMap(world, m, []plane.Coord[consts.Tile]{at(0, 0)})
+		_, ok := m.Dist(at(1, 0))
+		assert.False(t, ok, "自販機のマスは道に入らない")
+		d, ok := m.Dist(at(2, 0))
+		require.True(t, ok)
+		assert.Equal(t, int32(2), d, "下の段を回り道して着く")
+	})
+
 	t.Run("スポナーは HP を持っていても壁として数え、群れは回り道を下る", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
