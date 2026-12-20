@@ -4,7 +4,7 @@
 BWRAP_CMD := $(shell bwrap --dev-bind / / --tmpfs /dev/input -- true 2>/dev/null && echo "bwrap --dev-bind / / --tmpfs /dev/input --")
 
 # test/bench/report/lint(deadcode) の対象Goパッケージ。
-# - /rawschema/gen: Go の型を生成するだけのコマンド。カバレッジ母数やdeadcodeの偽陽性ノイズを避けるため除外。internal/cmd/grilltargets.go の grillExcludedDir と揃える
+# - /rawschema/gen: Go の型を生成するだけのコマンド。カバレッジ母数やdeadcodeの偽陽性ノイズを避けるため除外し、テストは test で別に実行する。internal/cmd/grilltargets.go の grillExcludedDir と揃える
 GO_TEST_PKGS = $$(go list ./... | grep -v -e '/rawschema/gen$$')
 
 # ゴールデンの基準画像は CI の GPU 無し Mesa llvmpipe で撮る。GPU 機はハードウェア描画だと
@@ -26,6 +26,7 @@ test: ## テストを実行する。RACE=-race で競合検出できる
 	RUINS_LOG_LEVEL=ignore $(SOFTWARE_GL) \
 	$(BWRAP_CMD) xvfb-run -a go test $(RACE) -v -cover -coverprofile=coverage.out -shuffle=on -timeout=60m \
 		$(GO_TEST_PKGS)
+	go test $(RACE) -shuffle=on ./internal/rawschema/gen/
 
 .PHONY: updategolden
 updategolden: ## ゴールデンテスト用の基準画像を生成する

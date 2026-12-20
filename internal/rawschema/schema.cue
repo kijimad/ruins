@@ -873,7 +873,7 @@ import (
 // 説明文
 #EntityDescription: string & strings.MinRunes(1) & strings.MaxRunes(200)
 
-// 行の id の書式。これをそのまま参照する定義は、表ごとに別の Go の型になる。id でない値には使わない
+// 行の id の書式。これをそのまま参照する定義は、表ごとに別の Go の型になる。id でない値の定義の土台にはしない
 #EntityID: string & strings.MinRunes(1) & strings.MaxRunes(50)
 
 // エンティティ名

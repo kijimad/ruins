@@ -1054,7 +1054,7 @@ type EnergyStore struct {
 // EntityDescription 説明文
 type EntityDescription = string
 
-// EntityID 行の id の書式。これをそのまま参照する定義は、表ごとに別の Go の型になる。id でない値には使わない
+// EntityID 行の id の書式。これをそのまま参照する定義は、表ごとに別の Go の型になる。id でない値の定義の土台にはしない
 type EntityID = string
 
 // EntityName エンティティ名

@@ -54,7 +54,7 @@ raw のデータの形・値の制約・行の間の参照は `internal/rawschem
 - 既定値の `*[] | _` は Go の `Unify` で落ちるので使わない。行の中の任意フィールドの省略は `if x != _|_` で判定する。
 - 表が自分自身を参照する索引は、表の定義の中に置くと評価が循環する。`#Raws` の通常フィールドに置く。`tileSpawns_ref` が例。
 - id の重複は `#Raws` に `<x>Ids_unique: {for i, x in xs {(x.id): i}} @rawgen(-)` を置く。同じ id に別の添字が入り、値の衝突で落ちる。
-- 実体を生む表どうしは id を重ねない。実体は表を問わず生成元の id を `gc.RawID` に持つので、重なると RawID から行が1つに決まらない。実体を生む表を足したら `entityRawIds_unique` に並べる。
+- 実体を生む表どうしは id を重ねない。実体は表を問わず生成元の id を `gc.RawID` に持つので、重なると RawID から行が1つに決まらない。`gc.RawID` を付ける表を足したら `entityRawIds_unique` に並べる。
 - 複数の表の集計や件数など CUE で素直に書けない規則は Go の `raw.validateRules` に置く。
 
 ## 検証とテスト
