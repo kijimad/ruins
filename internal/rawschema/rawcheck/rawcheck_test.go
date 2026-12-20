@@ -382,7 +382,7 @@ func TestValidate_レシピは材料を1つ以上持つ(t *testing.T) {
 	assert.Equal(t, []string{"recipes.0.inputs"}, ce.Paths())
 }
 
-func TestValidate_解体に使う分類の道具だけが近接の値を持つ(t *testing.T) {
+func TestValidate_解体に使う分類の道具だけが近接の値を求められる(t *testing.T) {
 	t.Parallel()
 	raws := makeRefRaws(func(r *rawschema.Raws) {
 		*r.ToolCategories = append(*r.ToolCategories, rawschema.ToolCategory{Id: "cookware", Name: "Cookware"})
@@ -394,6 +394,10 @@ func TestValidate_解体に使う分類の道具だけが近接の値を持つ(t
 	})
 	var ce *rawcheck.Error
 	require.ErrorAs(t, rawcheck.Validate(raws), &ce)
+	assert.Equal(t, []string{"items.1.melee"}, ce.Paths())
+
+	(*raws.Items)[1].Tool.Categories = []rawschema.ToolCategoryId{"cookware", "mining"}
+	require.ErrorAs(t, rawcheck.Validate(raws), &ce, "解体に使う分類が1つでも混じれば近接の値が要る")
 	assert.Equal(t, []string{"items.1.melee"}, ce.Paths())
 
 	(*raws.Items)[1].Tool.Categories = []rawschema.ToolCategoryId{"cookware"}
