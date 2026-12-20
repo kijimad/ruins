@@ -146,3 +146,30 @@ func TestRecipes_布と革の製品を分解した素材から包帯と革のブ
 
 	assert.Equal(t, []rawschema.ItemId{"leather_boots", "bandage"}, craftableFrom(raws, map[rawschema.ItemId]bool{"rag": true, "leather_scrap": true}))
 }
+
+func TestRecipes_熱を要るレシピは材料より栄養と日持ちと売り値の高い物を作る(t *testing.T) {
+	t.Parallel()
+	raws := loadTestRaws(t)
+
+	var cooking []rawschema.ItemId
+	for _, r := range PtrSlice(raws.Recipes) {
+		if !slices.ContainsFunc(PtrSlice(r.Tools), func(req rawschema.ToolRequirement) bool { return req.Category == "heating" }) {
+			continue
+		}
+		cooking = append(cooking, r.Id)
+		out, err := FindItem(raws, r.Id)
+		require.NoError(t, err)
+		require.NotNil(t, out.ProvidesNutrition, r.Id)
+		require.NotNil(t, out.StageLength, r.Id)
+		for _, in := range r.Inputs {
+			src, err := FindItem(raws, in.Id)
+			require.NoError(t, err)
+			require.NotNil(t, src.ProvidesNutrition, in.Id)
+			require.NotNil(t, src.StageLength, in.Id)
+			assert.Greater(t, *out.ProvidesNutrition, *src.ProvidesNutrition, "%s の栄養が %s より高い", r.Id, in.Id)
+			assert.Greater(t, *out.StageLength, *src.StageLength, "%s の stageLength が %s より長い", r.Id, in.Id)
+			assert.Greater(t, out.Value, src.Value, "%s の value が %s より高い", r.Id, in.Id)
+		}
+	}
+	assert.Equal(t, []rawschema.ItemId{"smoked_fish", "fried_chicken", "meatball"}, cooking)
+}
