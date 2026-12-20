@@ -1186,7 +1186,7 @@ import (
 	// 携行光源。装備すると owner を照らす
 	lightSource?: #LightSource
 
-	// 耐久。武器の行は必ず持つ。持たないと尽きずに使い続けられる
+	// 耐久。近接攻撃か射撃を持つ行は必ず持つ。持たないと尽きずに使い続けられる
 	charge?: #Charge
 	if melee != _|_ || fire != _|_ {
 		charge!: _ @rawgen(-)
