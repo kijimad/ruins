@@ -19,7 +19,7 @@ type TileSet map[plane.Coord[consts.Tile]]bool
 // fourNeighbors は上下左右の隣への差
 var fourNeighbors = []plane.Coord[consts.Tile]{{Y: -1}, {X: 1}, {Y: 1}, {X: -1}}
 
-// DefaultBodyShape は最初の車体と、核から組み上げる車体の形を返す。操縦盤のマスからの相対位置で、幅3×長さ4、前は北。
+// DefaultBodyShape は最初の車体の形を返す。操縦盤のマスからの相対位置で、幅3×長さ4、前は北。
 // 操縦盤は前の列の右端にある
 func DefaultBodyShape() []plane.Coord[consts.Tile] {
 	var out []plane.Coord[consts.Tile]
