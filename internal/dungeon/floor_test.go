@@ -465,7 +465,7 @@ func TestStart_未登録のダンジョン名はエラー(t *testing.T) {
 
 	err := Start(world, Floor{Name: "存在しないダンジョン", Depth: 1})
 
-	require.Error(t, err)
+	require.ErrorIs(t, err, errStageNotFound)
 }
 
 // TestSpawnFloor_空のプランナープールはエラー は、訪れがプランナーを指定せず定義のプールも
@@ -478,7 +478,7 @@ func TestSpawnFloor_空のプランナープールはエラー(t *testing.T) {
 
 	_, _, err := spawnFloor(world, def, key, gc.DungeonVisit{})
 
-	require.Error(t, err)
+	require.ErrorIs(t, err, errEmptyPlannerPool)
 }
 
 // TestSpawnFloor_未登録のプランナーidはエラー は、訪れが raw に無いプランナーidを指定したら
@@ -492,7 +492,7 @@ func TestSpawnFloor_未登録のプランナーidはエラー(t *testing.T) {
 
 	_, _, err := spawnFloor(world, def, key, v)
 
-	require.Error(t, err)
+	require.ErrorIs(t, err, errUnknownPlanner)
 }
 
 // TestAscend_上り階段が無ければ何もしない は、現階に上り階段自体が無いとき

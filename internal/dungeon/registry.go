@@ -1,6 +1,7 @@
 package dungeon
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/kijimaD/ruins/internal/i18n"
@@ -96,16 +97,23 @@ func GetStageDefinition(raws rawschema.Raws, name string) (StageDefinition, bool
 	return nil, false
 }
 
+var (
+	// errStageNotFound は名前のステージ定義が登録されていないときに返す
+	errStageNotFound = errors.New("stage definition not found")
+	// errNotDungeon は名前の定義が階を生成しない種別のときに返す
+	errNotDungeon = errors.New("stage definition cannot generate a floor")
+)
+
 // GetDungeonDefinition は名前から階を生成する遺跡の定義を引く。未登録、またはオーバーワールドのような
 // 階を生成しない定義なら error を返す
 func GetDungeonDefinition(raws rawschema.Raws, defName string) (*DungeonDefinition, error) {
 	def, found := GetStageDefinition(raws, defName)
 	if !found {
-		return nil, fmt.Errorf("stage definition not found: %s", defName)
+		return nil, fmt.Errorf("%w: %s", errStageNotFound, defName)
 	}
 	dk, ok := def.(*DungeonDefinition)
 	if !ok {
-		return nil, fmt.Errorf("stage definition cannot generate a floor: %s", defName)
+		return nil, fmt.Errorf("%w: %s", errNotDungeon, defName)
 	}
 	return dk, nil
 }

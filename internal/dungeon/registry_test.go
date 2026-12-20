@@ -120,6 +120,7 @@ func TestNewDungeonDefinition_行の下地を引き継ぐ(t *testing.T) {
 	assert.Empty(t, cave.Ground(), "行が下地を省けば空")
 }
 
+// TestNewDungeonDefinition_行の表示名を引き継ぐ は raw の行の名前が DisplayName に写ることを検証する。
 func TestNewDungeonDefinition_行の表示名を引き継ぐ(t *testing.T) {
 	t.Parallel()
 
@@ -127,6 +128,7 @@ func TestNewDungeonDefinition_行の表示名を引き継ぐ(t *testing.T) {
 	assert.Equal(t, i18n.Msgid("森"), forest.DisplayName())
 }
 
+// TestGetDungeonDefinition は名前から遺跡の定義を引き、未登録と階を生成しない定義をそれぞれのエラーで返すことを検証する。
 func TestGetDungeonDefinition(t *testing.T) {
 	t.Parallel()
 	raws := loadRaws(t)
@@ -141,12 +143,12 @@ func TestGetDungeonDefinition(t *testing.T) {
 	t.Run("未登録ならエラーを返す", func(t *testing.T) {
 		t.Parallel()
 		_, err := GetDungeonDefinition(raws, "存在しないダンジョン")
-		require.Error(t, err)
+		require.ErrorIs(t, err, errStageNotFound)
 	})
 
 	t.Run("階を生成しない定義ならエラーを返す", func(t *testing.T) {
 		t.Parallel()
 		_, err := GetDungeonDefinition(raws, "Overworld")
-		require.Error(t, err)
+		require.ErrorIs(t, err, errNotDungeon)
 	})
 }

@@ -1,6 +1,7 @@
 package dungeon
 
 import (
+	"errors"
 	"fmt"
 	"math/rand/v2"
 	"slices"
@@ -51,6 +52,9 @@ func Start(world w.World, f Floor) error {
 	return nil
 }
 
+// errUnknownPlanner は訪れが raw に無いプランナー id を指すときに返す
+var errUnknownPlanner = errors.New("unknown planner id")
+
 // spawnFloor は階 key を、訪れ v の危険度とプランナーで生成して world に配置し、生成物に StageBound を付ける。
 // プレイヤー開始位置と、開始位置に置いた上り階段エンティティを返す。上り階段には呼び出し側が
 // 戻り先を結線する。プレイヤー配置・探索リセット・現ステージ更新は呼び出し側が行う
@@ -72,7 +76,7 @@ func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey, v gc.Dun
 	} else {
 		p, ok := mapplanner.PlannerTypeByID(world.Resources.RawMaster, v.Planner)
 		if !ok {
-			return zero, noEntity, fmt.Errorf("unknown planner id: %s", v.Planner)
+			return zero, noEntity, fmt.Errorf("%w: %s", errUnknownPlanner, v.Planner)
 		}
 		builderType = p
 	}
