@@ -97,3 +97,18 @@ func TestGenerate_definedを付けた定義だけを新しい型にする(t *tes
 		"type TableId = string",
 	}, types)
 }
+
+func TestGenerate_definedを文字列の選択肢に付けるとエラーにする(t *testing.T) {
+	t.Parallel()
+
+	f, err := parser.ParseFile("schema.cue", "package rawschema\n\n#Kind: \"a\" | \"b\" @rawgen(defined)\n")
+	require.NoError(t, err)
+	var decls []*ast.Field
+	for _, d := range f.Decls {
+		if fd, ok := d.(*ast.Field); ok {
+			decls = append(decls, fd)
+		}
+	}
+	_, err = generate(decls)
+	require.ErrorIs(t, err, errUnsupported)
+}
