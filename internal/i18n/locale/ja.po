@@ -6167,6 +6167,9 @@ msgstr "伐採"
 msgid "Mining"
 msgstr "掘削"
 
+msgid "Heating"
+msgstr "加熱"
+
 msgid "Cleaver"
 msgstr "クリーバー"
 
