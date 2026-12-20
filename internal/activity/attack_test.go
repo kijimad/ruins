@@ -514,9 +514,12 @@ func TestGetAttackParams_攻撃表を持たないmemberは能力値の素手で�
 	t.Parallel()
 
 	world := testutil.InitTestWorld(t)
-	// merchant の行は攻撃表を持たない
+	// 素手の攻撃は実データの行を使い、member の表だけを攻撃表の無い行に差し替える
+	raws := world.Resources.RawMaster
+	raws.Members = &[]rawschema.Member{{Id: "plain"}}
+	world.Resources.RawMaster = raws
 	npc := world.ECS.NewEntity()
-	world.Components.MemberSource.Add(npc, &gc.MemberSource{ID: "merchant"})
+	world.Components.MemberSource.Add(npc, &gc.MemberSource{ID: "plain"})
 	world.Components.Abilities.Add(npc, &gc.Abilities{})
 
 	_, name, got, err := getAttackParams(npc, world)
