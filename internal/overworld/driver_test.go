@@ -1,6 +1,7 @@
 package overworld
 
 import (
+	"math"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -624,6 +625,10 @@ func TestValidateGenParams_割る数と枠の高さに使う値だけを確か�
 		{"森の格子0は止める", func(p *gc.GenParams) { p.WideArea.ForestCell = 0 }, errInvalidGenParams},
 		{"湖の格子0は止める", func(p *gc.GenParams) { p.WideArea.LakeCell = 0 }, errInvalidGenParams},
 		{"間隔の倍率0は止める", func(p *gc.GenParams) { p.WideArea.SpacingMultiplier = 0 }, errInvalidGenParams},
+		{"格子の NaN は止める", func(p *gc.GenParams) { p.WideArea.ForestCell = math.NaN() }, errInvalidGenParams},
+		{"間隔の倍率の無限大は止める", func(p *gc.GenParams) { p.WideArea.SpacingMultiplier = math.Inf(1) }, errInvalidGenParams},
+		{"道沿いの半径0は通す", func(p *gc.GenParams) { p.WideArea.RoadsideRange = 0 }, nil},
+		{"道沿いの半径が負なら止める", func(p *gc.GenParams) { p.WideArea.RoadsideRange = -1 }, errInvalidGenParams},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

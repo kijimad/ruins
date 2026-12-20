@@ -3,6 +3,7 @@ package overworld
 import (
 	"errors"
 	"fmt"
+	"math"
 
 	gc "github.com/kijimaD/ruins/internal/components"
 )
@@ -21,11 +22,13 @@ func DefaultGenParams() gc.GenParams {
 	}
 }
 
-// validateGenParams は p の法、格子の間隔、間隔の倍率が正かを確かめる。どれも割る数か枠の高さになるので、0以下では生成が壊れる。
+// validateGenParams は p の法、格子の間隔、間隔の倍率が有限の正の数で、道沿いの半径が負でないかを確かめる。
+// 法と格子の間隔と間隔の倍率は割る数か枠の高さになるので、0以下や NaN、無限大では生成が壊れる。
 // 量の倍率は0で何も置かない意味になるので確かめない
 func validateGenParams(p gc.GenParams) error {
 	wa := p.WideArea
-	if wa.BigPhaseMod <= 0 || wa.ForestCell <= 0 || wa.LakeCell <= 0 || wa.SpacingMultiplier <= 0 {
+	positive := func(x float64) bool { return x > 0 && !math.IsInf(x, 1) }
+	if wa.BigPhaseMod <= 0 || wa.RoadsideRange < 0 || !positive(wa.ForestCell) || !positive(wa.LakeCell) || !positive(wa.SpacingMultiplier) {
 		return fmt.Errorf("%w: %+v", errInvalidGenParams, wa)
 	}
 	return nil
