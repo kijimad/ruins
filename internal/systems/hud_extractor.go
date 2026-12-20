@@ -62,9 +62,9 @@ func extractGameInfo(world w.World, messageAreaHeight int) hud.GameInfoData {
 		playerMaxHP = hp.Max
 		playerWeight = query.CarriedWeight(world, entity)
 		playerMaxWeight = limit
-		if world.Components.HealthStatus.Has(entity) {
+		if world.Components.BodyTemp.Has(entity) {
 			// セーブ由来のオフセットはクランプ幅の外でありうるので、割合を 0..1 に収める
-			offset := world.Components.HealthStatus.Get(entity).BodyTempOffset
+			offset := world.Components.BodyTemp.Get(entity).Offset
 			bodyTempRatio = math.Max(0, math.Min(1, (offset-bodyTempMin)/(bodyTempMax-bodyTempMin)))
 			bodyTempVisible = true
 		}
@@ -138,7 +138,7 @@ func extractMacroMapData(world w.World) hud.MacroMapData {
 		world.Resources.RawMaster, sb.RunSeed, sb.NorthIndex, sb.SpawnChunkY(), sb.ChunkW, sb.ChunkH,
 		area, playerTile, hasPlayer, query.CubeTiles(world), query.DiscoveredChunks(world, sb),
 	)
-	view.MarkNests(world.Resources.RawMaster, sb.NorthIndex, sb.ChunkW, sb.ChunkH, area, query.SpawnerTiles(world))
+	view.MarkNests(world.Resources.RawMaster, sb.NorthIndex, sb.ChunkW, sb.ChunkH, area, overworld.NestMarks(world))
 	return hud.MacroMapData{HasBand: true, View: view, Config: config, Screen: screen, Cube: extractCubeStatus(world)}
 }
 

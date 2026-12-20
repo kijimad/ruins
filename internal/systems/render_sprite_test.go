@@ -149,7 +149,7 @@ func TestCollectObjects_開いた扉は見えていても記憶のマスでも�
 			world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
 				"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"door_vertical_closed": {Width: 32, Height: 32}}},
 			})
-			door, err := lifecycle.SpawnDoor(world, center, gc.DoorOrientationHorizontal)
+			door, err := lifecycle.SpawnDoor(world, "door", center, gc.DoorOrientationHorizontal)
 			require.NoError(t, err)
 			require.NoError(t, lifecycle.OpenDoor(world, door))
 			visTint := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, tc.visible }
@@ -217,7 +217,7 @@ func TestCollectObjects_床に落とした枠のアイテムは描き置いた�
 	world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
 		"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"cube_frame": {Width: 32, Height: 32}}},
 	})
-	_, err := lifecycle.SpawnCube(world, center)
+	_, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnFieldItem(world, "cube_frame", center.X+3, center.Y, 1)
 	require.NoError(t, err)
@@ -242,7 +242,7 @@ func TestCollectCubeDecks(t *testing.T) {
 		world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
 			"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"cube_frame": {Width: 32, Height: 32}}},
 		})
-		_, err := lifecycle.SpawnCube(world, center)
+		_, err := lifecycle.SpawnCube(world, "cube", center)
 		require.NoError(t, err)
 
 		sys := &RenderSpriteSystem{}
@@ -261,7 +261,7 @@ func TestCollectCubeDecks(t *testing.T) {
 		world.Resources.SetSpriteSheets(map[string]gc.SpriteSheet{
 			"field": {Texture: gc.Texture{Image: ebiten.NewImage(32, 32)}, Sprites: map[string]gc.Sprite{"cube_frame": {Width: 32, Height: 32}}},
 		})
-		_, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: center.X + 500, Y: center.Y + 500})
+		_, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: center.X + 500, Y: center.Y + 500})
 		require.NoError(t, err)
 
 		sys := &RenderSpriteSystem{}
@@ -315,7 +315,7 @@ func TestCollectShadows_車体の枠は影を落とさず設備だけが影を�
 	view := spriteView{tile: 32, lo: plane.Coord[consts.Tile]{}, hi: plane.Coord[consts.Tile]{X: 100, Y: 100}}
 	visible := func(*gc.GridElement) ([3]float64, bool, bool) { return [3]float64{1, 1, 1}, true, true }
 	world := testutil.InitTestWorld(t)
-	_, err := lifecycle.SpawnCube(world, center)
+	_, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
 
 	sys := &RenderSpriteSystem{}

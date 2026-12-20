@@ -28,7 +28,7 @@ type CubeFacilityMenuState struct {
 	es.BaseState[w.World]
 	cube   ecs.Entity
 	cursor plane.Coord[consts.Tile] // キューブ中心からの相対オフセット
-	moving ecs.Entity               // 移している操縦盤。移していなければ InvalidEntity
+	moving ecs.Entity               // 移している設備。移していなければ InvalidEntity
 }
 
 var _ es.State[w.World] = &CubeFacilityMenuState{}
@@ -110,8 +110,8 @@ func (st *CubeFacilityMenuState) moveCursor(world w.World, dx consts.Tile, dy co
 	st.cursor = next.Sub(base)
 }
 
-// selectCell はカーソルのマスを決定する。操縦盤を移しているなら空きへ移す。そうでなければ、空きなら設備を置くか
-// 枠を外すかを選び、操縦盤なら移し始め、他の設備なら点け消しするか外すかを選び、車体の外の隣なら枠を置き足す
+// selectCell はカーソルのマスを決定する。設備を移しているなら空きへ移す。そうでなければ、空きなら設備を置くか
+// 枠を外すかを選び、設備なら移すか外すかを選び、車体の外の隣なら枠を置き足す
 func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.World], error) {
 	base := world.Components.GridElement.Get(st.cube).Coord
 	coord := base.Add(st.cursor)
@@ -121,8 +121,8 @@ func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.Worl
 			if err := lifecycle.MoveFacility(world, st.cube, st.moving, coord); err != nil {
 				return es.Transition[w.World]{}, err
 			}
-			// 操縦盤を移すとキューブの位置も移り、カーソルはその位置からの差なので、操縦盤の上へ戻す
-			st.cursor = plane.Coord[consts.Tile]{}
+			// 操縦盤を移すとキューブの位置も移る。カーソルはその位置からの差なので、移した先で取り直す
+			st.cursor = coord.Sub(world.Components.GridElement.Get(st.cube).Coord)
 			st.moving = gc.InvalidEntity
 		}
 		return st.ConsumeTransition(), nil
@@ -149,13 +149,9 @@ func (st *CubeFacilityMenuState) selectCell(world w.World) (es.Transition[w.Worl
 			return es.Transition[w.World]{}, err
 		}
 	case hud.FacilityCellUsed:
-		if world.Components.CubeControls.Has(facility) {
-			st.moving = facility
-			return st.ConsumeTransition(), nil
-		}
 		return es.Transition[w.World]{
 			Type:          es.TransPush,
-			NewStateFuncs: []es.StateFactory[w.World]{newCubeFacilityCellMenuState(facility)},
+			NewStateFuncs: []es.StateFactory[w.World]{newCubeFacilityCellMenuState(facility, func() { st.moving = facility })},
 		}, nil
 	case hud.FacilityCellBlocked, hud.FacilityCellOutside:
 	}
@@ -192,11 +188,15 @@ func newCubeTileMenuState(cube ecs.Entity, coord plane.Coord[consts.Tile]) es.St
 	}
 }
 
-// newCubeFacilityCellMenuState は車体の設備のマスで、外すかを選ぶメニューを開くファクトリを返す。点け消しは隣に立って行う
-func newCubeFacilityCellMenuState(facility ecs.Entity) es.StateFactory[w.World] {
+// newCubeFacilityCellMenuState は車体の設備のマスで、移すか外すかを選ぶメニューを開くファクトリを返す。move は移し始める。点け消しは隣に立って行う
+func newCubeFacilityCellMenuState(facility ecs.Entity, move func()) es.StateFactory[w.World] {
 	return func() (es.State[w.World], error) {
 		return NewChoiceMenu(func(world w.World) (string, []Choice) {
 			choices := []Choice{
+				{Label: query.T(world, "Move facility"), Run: func(_ w.World) (es.Transition[w.World], error) {
+					move()
+					return es.Transition[w.World]{Type: es.TransPop}, nil
+				}},
 				{Label: query.T(world, "Remove facility"), Run: func(world w.World) (es.Transition[w.World], error) {
 					if err := removeFacility(world, facility); err != nil {
 						return es.Transition[w.World]{}, err
@@ -218,7 +218,7 @@ func removeFacility(world w.World, prop ecs.Entity) error {
 	if err != nil {
 		return err
 	}
-	// 操縦盤は移す枝へ分け、枠はマスの判定が設備として返さないので、ここへ来る設備で戻せないのは中身の残る収納だけ
+	// 枠はマスの判定が設備として返さないので、ここへ来る設備で戻せないのは中身の残る収納だけ
 	if err := lifecycle.RemoveFacility(world, prop, player); err != nil {
 		if !errors.Is(err, lifecycle.ErrFacilityNotEmpty) {
 			return err

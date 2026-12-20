@@ -171,7 +171,7 @@ func TestFindPlayerStartPosition_AvoidsNPCs(t *testing.T) {
 	}
 
 	// ポータルを配置
-	planData.NextPortals = []plane.Coord[consts.Tile]{{X: 1, Y: 1}}
+	planData.NextPortals = []PortalSpec{{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}}}
 
 	// 中央付近にNPCを配置してプレイヤーの最優先候補位置を塞ぐ
 	planData.NPCs = []NPCSpec{

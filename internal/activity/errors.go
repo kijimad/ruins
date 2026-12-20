@@ -44,6 +44,9 @@ var (
 	// 射撃関連エラー
 	ErrShootNoFireWeapon = errors.New("no ranged weapon equipped")
 
+	// キューブ関連エラー
+	errTargetNotCube = errors.New("target is not a cube")
+
 	// 投げる関連エラー
 	errThrowItemNotInBackpack = errors.New("thrown item is not in the actor's backpack")
 	errThrowTooHeavy          = errors.New("item is too heavy to throw")

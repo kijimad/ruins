@@ -51,17 +51,50 @@ func ExecuteInteraction(actor ecs.Entity, target ecs.Entity, interaction gc.Inte
 	case gc.InteractionMelee:
 		return executeMelee(actor, target, world)
 	case gc.InteractionOpenCubeMenu:
-		cube, ok := query.FacilityCube(world, target)
-		if !ok {
-			return nil, fmt.Errorf("controls is not on a cube body")
-		}
-		return executePortal(world, gc.OpenCubeMenuEvent(cube), "cube menu state change request error", "opened cube menu")
+		return executeOpenCubeMenu(actor, target, world)
+	case gc.InteractionDrive:
+		return executeDrive(actor, target, world)
 	case gc.InteractionToggle:
 		return Execute(NewToggleActivity(target), actor, world)
 	}
 	// default を置かず exhaustive に全種別を強制する。未知入力は raw/save 由来でありうるので
 	// panic せず error で loud に落とす
 	return nil, fmt.Errorf("unknown interaction type: %s", interaction)
+}
+
+// executeOpenCubeMenu は actor のために、キューブのメニューを開く要求を出す。開けるかは query.CanOpenCubeMenu が決める
+func executeOpenCubeMenu(actor, cube ecs.Entity, world w.World) (*ActionResult, error) {
+	if !world.Components.Cube.Has(cube) {
+		return nil, errTargetNotCube
+	}
+	if !world.Components.GridElement.Has(actor) {
+		return nil, query.ErrNotOnCubeBody
+	}
+	if err := query.CanOpenCubeMenu(world, cube, world.Components.GridElement.Get(actor).Coord); err != nil {
+		return nil, err
+	}
+	return executePortal(world, gc.OpenCubeMenuEvent(cube), "cube menu state change request error", "opened cube menu")
+}
+
+// executeDrive は actor が cube の運転を始めるかやめる。始められるかは query.CanStartDriving が決める。
+// やめるのは立ち位置を見ない。運転している間は運転する者が操縦盤の上にいる決まりなので、やめて崩れる決まりが無い。
+// 運転の1歩は入力で動かす者を車体と一緒に動かすので、actor は入力で動かす者を前提にする
+func executeDrive(actor, cube ecs.Entity, world w.World) (*ActionResult, error) {
+	if !world.Components.Cube.Has(cube) {
+		return nil, errTargetNotCube
+	}
+	if world.Components.Deployed.Has(cube) {
+		if !world.Components.GridElement.Has(actor) {
+			return nil, query.ErrNotOnCubeControls
+		}
+		if err := query.CanStartDriving(world, cube, world.Components.GridElement.Get(actor).Coord); err != nil {
+			return nil, err
+		}
+		lifecycle.StartDriving(world, cube)
+	} else {
+		lifecycle.StopDriving(world, cube)
+	}
+	return &ActionResult{Success: true, ActivityName: gc.BehaviorDrive, Message: "toggled driving"}, nil
 }
 
 // executePortal は状態機械へ遷移リクエストを投げる。実際の SwapTo や画面遷移は状態機械が担う。

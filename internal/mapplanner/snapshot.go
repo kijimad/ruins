@@ -4,8 +4,6 @@ import (
 	"slices"
 
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/maptemplate"
 	"github.com/kijimaD/ruins/internal/rawschema"
 )
@@ -22,7 +20,7 @@ type Snapshot struct {
 	Props        []PropsSpec
 	Decors       []DecorSpec
 	Doors        []DoorSpec
-	NextPortals  []plane.Coord[consts.Tile]
+	NextPortals  []PortalSpec
 	SpawnPoints  []maptemplate.SpawnPoint
 }
 

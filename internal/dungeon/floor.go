@@ -10,6 +10,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/mapspawner"
+	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -81,6 +82,7 @@ func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey, v gc.Dun
 	builderType.EnemyCount = def.EnemyCount()
 	builderType.ItemCount = def.ItemCount()
 	builderType.Ground = def.Ground()
+	builderType.NextPortal = def.NextPortal()
 	// 危険度は遺跡へ入る経路が訪れに決める。訪れを決めずに階を作ったときだけ日数から補い、訪れは書き換えない
 	builderType.Danger = v.Danger
 	if builderType.Danger == 0 {
@@ -110,17 +112,17 @@ func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey, v gc.Dun
 	// 最上階(floor 1)では上り階段がダンジョン脱出口を兼ねる。町(depth 0)には置かない
 	var upStair ecs.Entity
 	if key.Depth > 0 {
-		e, err := lifecycle.SpawnProp(world, "warp_prev", start.X, start.Y)
+		e, err := lifecycle.SpawnProp(world, def.PrevPortal(), start.X, start.Y)
 		if err != nil {
 			return zero, noEntity, err
 		}
 		upStair = e
 	}
 
-	// デバッグの街ステージの石組は長く燃える量を入れて点けておく。適温を確保して睡眠を入ってすぐ試せる。
+	// デバッグの街ステージの炉は長く燃える量を入れて点けておく。適温を確保して睡眠を入ってすぐ試せる。
 	// 生成時はオフの決まりがあるので raw に書けず、ここで点ける
 	if def.Name() == DebugTownID {
-		lightDebugStageHearth(world)
+		lightDebugStageHearths(world)
 	}
 
 	// 生成物(上り階段を含む)をこのステージへ束縛して識別できるようにする
@@ -132,17 +134,16 @@ func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey, v gc.Dun
 // debugStageFireMinutes はデバッグ街の石組が燃え続ける分数。睡眠テスト中に消えない長さにする
 const debugStageFireMinutes = 7 * 24 * 60
 
-// lightDebugStageHearth はテンプレートが置いた石組に長く燃える量を入れて点ける。石組が無ければ何もしない
-func lightDebugStageHearth(world w.World) {
-	q := query.ActiveFilter3[gc.RawID, gc.EnergyStore, gc.Switch](world).Query()
+// lightDebugStageHearths はテンプレートが置いた、燃料をくべて暖める置物に長く燃える量を入れて点ける
+func lightDebugStageHearths(world w.World) {
+	q := query.ActiveFilter3[gc.HeatSource, gc.EnergyStore, gc.Switch](world).Query()
 	for q.Next() {
-		e := q.Entity()
-		if world.Components.RawID.Get(e).ID == "hearth" {
-			world.Components.EnergyStore.Get(e).Amount = debugStageFireMinutes
-			world.Components.Switch.Get(e).On = true
-			q.Close()
-			return
+		_, store, sw := q.Get()
+		if !raw.BurnsFuel(world.Resources.RawMaster, store.Kind) {
+			continue
 		}
+		store.Amount = debugStageFireMinutes
+		sw.On = true
 	}
 }
 

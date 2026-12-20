@@ -18,11 +18,7 @@ import (
 )
 
 const (
-	// nestEnemyTable は巣の敵の種類を引く raw の敵の表
-	nestEnemyTable = "nest"
-	// nestFacility は巣の建物の絵の施設の id
-	nestFacility = "nest"
-	// enemySpawnerProp はスポナーの置物の id
+	// enemySpawnerProp は災厄で現れるスポナーの置物の id。湧かせる敵と巣の施設は、この行の enemySpawner の欄が持つ
 	enemySpawnerProp = "enemy_spawner"
 	// nestSpacing は巣どうしを離すチェビシェフ距離
 	nestSpacing consts.Tile = 30
@@ -48,6 +44,9 @@ const (
 
 // errNestWithoutSpawner は施設の絵にスポナーが無いことを表す
 var errNestWithoutSpawner = errors.New("facility has no enemy spawner")
+
+// errSpawnerPropNotSpawner は災厄のスポナーの置物の行が enemySpawner の欄を持たないことを表す
+var errSpawnerPropNotSpawner = errors.New("spawner prop has no enemy spawner")
 
 // EnemySpawnerSystem はスポナーを出し、スポナーが敵を足す。地上が現ステージのときだけ働く
 type EnemySpawnerSystem struct{}
@@ -99,7 +98,14 @@ func appearSpawner(world w.World) error {
 		return nil
 	}
 	center := targets[0]
-	spawner, ok, err := placeNest(world, center)
+	prop, err := raw.GetProp(world.Resources.RawMaster, enemySpawnerProp)
+	if err != nil {
+		return err
+	}
+	if prop.EnemySpawner == nil {
+		return fmt.Errorf("%w: %s", errSpawnerPropNotSpawner, enemySpawnerProp)
+	}
+	spawner, ok, err := placeNest(world, center, prop.EnemySpawner.Facility)
 	if err != nil {
 		return err
 	}
@@ -125,14 +131,14 @@ func appearSpawner(world w.World) error {
 
 // placeNest は的から北の荒れ地のチャンクに、巣の建物の絵をチャンクの中央にそろえて置き、絵の中のスポナーを返す。
 // 置けるチャンクが無ければ false を返す
-func placeNest(world w.World, center plane.Coord[consts.Tile]) (ecs.Entity, bool, error) {
+func placeNest(world w.World, center plane.Coord[consts.Tile], facility string) (ecs.Entity, bool, error) {
 	sb := query.GetSeamlessBand(world)
 	if sb == nil || sb.ChunkH <= 0 {
 		return ecs.Entity{}, false, nil
 	}
 	rng := world.Resources.Config.RNG
 	seed := rng.Uint64()
-	size, err := overworld.FacilitySize(nestFacility, seed)
+	size, err := overworld.FacilitySize(facility, seed)
 	if err != nil {
 		return ecs.Entity{}, false, err
 	}
@@ -148,12 +154,12 @@ func placeNest(world w.World, center plane.Coord[consts.Tile]) (ecs.Entity, bool
 			continue
 		}
 		mid := plane.Coord[consts.Tile]{X: ox + width/2, Y: oy + height/2}
-		if err := overworld.PlaceFacilityAt(world, nestFacility, ox, oy, nestDanger(world, mid), seed); err != nil {
+		if err := overworld.PlaceFacilityAt(world, facility, ox, oy, nestDanger(world, mid), seed); err != nil {
 			return ecs.Entity{}, false, err
 		}
 		spawner, ok := findPlacedSpawner(world, ox, oy, width, height)
 		if !ok {
-			return ecs.Entity{}, false, fmt.Errorf("%w: %s", errNestWithoutSpawner, nestFacility)
+			return ecs.Entity{}, false, fmt.Errorf("%w: %s", errNestWithoutSpawner, facility)
 		}
 		return spawner, true, nil
 	}
@@ -317,7 +323,7 @@ func isOpenGround(world w.World, c plane.Coord[consts.Tile]) bool {
 // addNestEnemies はスポナーの縄張りの空いたマスに、巣の敵を count 体まで湧かせる
 func addNestEnemies(world w.World, spawner ecs.Entity, count int) error {
 	center := world.Components.GridElement.Get(spawner).Coord
-	table, err := raw.GetEnemyTable(world.Resources.RawMaster, nestEnemyTable)
+	table, err := raw.GetEnemyTable(world.Resources.RawMaster, world.Components.EnemySpawner.Get(spawner).EnemyTable)
 	if err != nil {
 		return err
 	}

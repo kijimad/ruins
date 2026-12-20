@@ -37,7 +37,7 @@ func TestRefillTargets_手が届くためる物のうち入れ物でない物を
 	require.NoError(t, err)
 	hearth, err := lifecycle.SpawnProp(world, "brazier", 5, 4)
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 4, Y: 6})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 4, Y: 6})
 	require.NoError(t, err)
 
 	assert.ElementsMatch(t, []ecs.Entity{used, full, torch, near, hearth, cube}, refillTargets(world),
@@ -50,7 +50,7 @@ func TestRefillTargets_運転している間もキューブを並べる(t *testi
 	player := world.ECS.NewEntity()
 	world.Components.Player.Add(player, &gc.Player{})
 	world.Components.GridElement.Add(player, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 10, Y: 10}})
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	hearth, err := lifecycle.SpawnProp(world, "brazier", 11, 10)
 	require.NoError(t, err)

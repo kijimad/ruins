@@ -51,8 +51,7 @@ func (p *PortalPlanner) PlanMeta(planData *MetaPlan) error {
 	if err != nil {
 		return fmt.Errorf("%w: failed to place NextPortal (%d attempts)", ErrConnectivity, maxPortalPlacementAttempts)
 	}
-	nextPortalPos := plane.Coord[consts.Tile]{X: x, Y: y}
-	planData.NextPortals = append(planData.NextPortals, nextPortalPos)
+	planData.NextPortals = append(planData.NextPortals, PortalSpec{Coord: plane.Coord[consts.Tile]{X: x, Y: y}, Name: p.plannerType.NextPortal})
 
 	return nil
 }

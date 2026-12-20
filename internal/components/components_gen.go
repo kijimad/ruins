@@ -15,7 +15,6 @@ type EntitySpec struct {
 	Material           *Material
 	FireStarter        *FireStarter
 	EscapeDevice       *EscapeDevice
-	CubeCore           *CubeCore
 	Perishable         *Perishable
 	StorageCapacity    *StorageCapacity
 	Melee              *Melee
@@ -83,6 +82,7 @@ type EntitySpec struct {
 	Dead               *Dead
 	TurnBased          *TurnBased
 	HealthStatus       *HealthStatus
+	BodyTemp           *BodyTemp
 	Skills             *Skills
 	StateChangeRequest *StateChangeRequest
 	ProvidesHealing    *ProvidesHealing
@@ -119,7 +119,6 @@ type Components struct {
 	Material           *ecs.Map[Material]
 	FireStarter        *ecs.Map[FireStarter]
 	EscapeDevice       *ecs.Map[EscapeDevice]
-	CubeCore           *ecs.Map[CubeCore]
 	Perishable         *ecs.Map[Perishable]
 	StorageCapacity    *ecs.Map[StorageCapacity]
 	Melee              *ecs.Map[Melee]
@@ -187,6 +186,7 @@ type Components struct {
 	Dead               *ecs.Map[Dead]
 	TurnBased          *ecs.Map[TurnBased]
 	HealthStatus       *ecs.Map[HealthStatus]
+	BodyTemp           *ecs.Map[BodyTemp]
 	Skills             *ecs.Map[Skills]
 	StateChangeRequest *ecs.Map[StateChangeRequest]
 	ProvidesHealing    *ecs.Map[ProvidesHealing]
@@ -223,7 +223,6 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Material = ecs.NewMap[Material](world)
 	c.FireStarter = ecs.NewMap[FireStarter](world)
 	c.EscapeDevice = ecs.NewMap[EscapeDevice](world)
-	c.CubeCore = ecs.NewMap[CubeCore](world)
 	c.Perishable = ecs.NewMap[Perishable](world)
 	c.StorageCapacity = ecs.NewMap[StorageCapacity](world)
 	c.Melee = ecs.NewMap[Melee](world)
@@ -291,6 +290,7 @@ func (c *Components) InitializeComponents(world *ecs.World) error {
 	c.Dead = ecs.NewMap[Dead](world)
 	c.TurnBased = ecs.NewMap[TurnBased](world)
 	c.HealthStatus = ecs.NewMap[HealthStatus](world)
+	c.BodyTemp = ecs.NewMap[BodyTemp](world)
 	c.Skills = ecs.NewMap[Skills](world)
 	c.StateChangeRequest = ecs.NewMap[StateChangeRequest](world)
 	c.ProvidesHealing = ecs.NewMap[ProvidesHealing](world)
@@ -329,7 +329,6 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Material, entity, spec.Material)
 	addComp(c.FireStarter, entity, spec.FireStarter)
 	addComp(c.EscapeDevice, entity, spec.EscapeDevice)
-	addComp(c.CubeCore, entity, spec.CubeCore)
 	addComp(c.Perishable, entity, spec.Perishable)
 	addComp(c.StorageCapacity, entity, spec.StorageCapacity)
 	addComp(c.Melee, entity, spec.Melee)
@@ -397,6 +396,7 @@ func (c *Components) AddEntity(world *ecs.World, spec *EntitySpec) ecs.Entity {
 	addComp(c.Dead, entity, spec.Dead)
 	addComp(c.TurnBased, entity, spec.TurnBased)
 	addComp(c.HealthStatus, entity, spec.HealthStatus)
+	addComp(c.BodyTemp, entity, spec.BodyTemp)
 	addComp(c.Skills, entity, spec.Skills)
 	addComp(c.StateChangeRequest, entity, spec.StateChangeRequest)
 	addComp(c.ProvidesHealing, entity, spec.ProvidesHealing)

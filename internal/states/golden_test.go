@@ -39,6 +39,7 @@ func collectPlannerTypes(t *testing.T) []mapplanner.PlannerType {
 		ItemTableName  string
 		EnemyCount     rawschema.RandInt
 		ItemCount      rawschema.RandInt
+		NextPortal     string
 	}
 	tableMap := map[string]tableInfo{}
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
@@ -54,6 +55,7 @@ func collectPlannerTypes(t *testing.T) []mapplanner.PlannerType {
 					ItemTableName:  def.ItemTableName(),
 					EnemyCount:     def.EnemyCount(),
 					ItemCount:      def.ItemCount(),
+					NextPortal:     def.NextPortal(),
 				}
 			}
 		}
@@ -66,6 +68,7 @@ func collectPlannerTypes(t *testing.T) []mapplanner.PlannerType {
 			result[i].ItemTableName = info.ItemTableName
 			result[i].EnemyCount = info.EnemyCount
 			result[i].ItemCount = info.ItemCount
+			result[i].NextPortal = info.NextPortal
 		}
 		result[i].Danger = 1
 		result[i].Ground = consts.TileNameDirt

@@ -22,7 +22,7 @@ func TestDebugInvincibleSystem_致死の一撃で倒れたプレイヤーを満�
 	require.NoError(t, err)
 	enemy, err := lifecycle.SpawnEnemy(world, plane.Coord[consts.Tile]{X: 11, Y: 10}, "bat")
 	require.NoError(t, err)
-	world.Components.HealthStatus.Get(player).BodyTempOffset = -3
+	world.Components.BodyTemp.Get(player).Offset = -3
 	world.Components.HealthStatus.Get(player).Parts[gc.BodyPartArms].AddCondition(gc.HealthCondition{Type: gc.ConditionType("fracture"), Severity: gc.SeveritySevere})
 	world.Components.Hunger.Get(player).Current = 0
 	fatigue := world.Components.Fatigue.Get(player)
@@ -37,7 +37,7 @@ func TestDebugInvincibleSystem_致死の一撃で倒れたプレイヤーを満�
 	hunger := world.Components.Hunger.Get(player)
 	assert.False(t, world.Components.Dead.Has(player))
 	assert.Equal(t, hp.Max, hp.Current)
-	assert.Zero(t, world.Components.HealthStatus.Get(player).BodyTempOffset)
+	assert.Zero(t, world.Components.BodyTemp.Get(player).Offset)
 	for _, part := range world.Components.HealthStatus.Get(player).Parts {
 		assert.Empty(t, part.Conditions, "怪我も治す")
 	}

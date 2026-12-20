@@ -56,6 +56,7 @@ func TestLoadFromFile_列挙の値ごとに行がちょうど1つある(t *testi
 		{"季節", rawschema.SeasonIdValues(), idsOf(PtrSlice(raws.Seasons), func(r rawschema.Season) rawschema.SeasonId { return r.Id })},
 		{"地図の点", rawschema.PointFeatureKindValues(), idsOf(PtrSlice(raws.PointFeatures), func(r rawschema.PointFeature) rawschema.PointFeatureKind { return r.Id })},
 		{"天気", rawschema.WeatherIdValues(), idsOf(weathers, func(r rawschema.Weather) rawschema.WeatherId { return r.Id })},
+		{"ためる物の種別", rawschema.EnergyKindValues(), idsOf(PtrSlice(raws.EnergyKinds), func(r rawschema.EnergyKindRow) rawschema.EnergyKind { return r.Id })},
 		{"囲い", rawschema.ShelterValues(), idsOf(PtrSlice(raws.ShelterEffects), func(r rawschema.ShelterEffect) rawschema.Shelter { return r.Id })},
 		{"水", rawschema.WaterExposureValues(), idsOf(PtrSlice(raws.WaterEffects), func(r rawschema.WaterEffect) rawschema.WaterExposure { return r.Id })},
 		{"空腹の段階", rawschema.HungerStageIdValues(), idsOf(PtrSlice(raws.HungerStages), func(r rawschema.HungerStage) rawschema.HungerStageId { return r.Id })},

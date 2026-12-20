@@ -24,7 +24,7 @@ func parkedFacilityState(t *testing.T) (w.World, *CubeFacilityMenuState, ecs.Ent
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	return world, &CubeFacilityMenuState{cube: cube, moving: gc.InvalidEntity}, cube
 }
@@ -161,28 +161,42 @@ func TestCubeFacilityMenu_Updateは運転している間は閉じる(t *testing.
 	assert.Equal(t, es.TransPop, trans.Type)
 }
 
-func TestCubeFacilityMenu_操縦盤を選ぶと空きマスへ移す(t *testing.T) {
+func TestCubeFacilityMenu_設備を移すを選ぶと空きマスへ移す(t *testing.T) {
 	t.Parallel()
 	world, st, cube := parkedFacilityState(t)
 	base := world.Components.GridElement.Get(cube).Coord
 	seat, ok := query.FacilityAt(world, base)
 	require.True(t, ok)
+	startMoving := func() {
+		t.Helper()
+		trans, err := st.selectCell(world)
+		require.NoError(t, err)
+		require.Equal(t, es.TransPush, trans.Type)
+		menu, err := trans.NewStateFuncs[0]()
+		require.NoError(t, err)
+		choice, ok := menu.(*ChoiceMenuState)
+		require.True(t, ok)
+		_, cs := choice.provide(world)
+		require.Equal(t, query.T(world, "Move facility"), cs[0].Label)
+		_, err = cs[0].Run(world)
+		require.NoError(t, err)
+	}
 
-	_, err := st.selectCell(world)
-	require.NoError(t, err)
-	require.Equal(t, seat, st.moving, "操縦盤を選ぶと移し始める")
+	startMoving()
+	require.Equal(t, seat, st.moving, "設備を移すを選ぶと移し始める")
 	trans, err := st.doAction(world, inputmapper.ActionMenuCancel)
 	require.NoError(t, err)
 	assert.Equal(t, []any{es.TransNone, gc.InvalidEntity}, []any{trans.Type, st.moving}, "キャンセルは移すのをやめるだけで閉じない")
 
-	_, err = st.selectCell(world)
-	require.NoError(t, err)
+	startMoving()
 	st.cursor = plane.Coord[consts.Tile]{X: -1, Y: 1}
 	_, err = st.selectCell(world)
 	require.NoError(t, err)
 
-	assert.Equal(t, base.Add(plane.Coord[consts.Tile]{X: -1, Y: 1}), world.Components.GridElement.Get(seat).Coord)
-	assert.Equal(t, gc.InvalidEntity, st.moving, "移したら選び終える")
+	to := base.Add(plane.Coord[consts.Tile]{X: -1, Y: 1})
+	assert.Equal(t, []any{to, to, plane.Coord[consts.Tile]{}, gc.InvalidEntity},
+		[]any{world.Components.GridElement.Get(seat).Coord, world.Components.GridElement.Get(cube).Coord, st.cursor, st.moving},
+		"操縦盤を移すとキューブの位置も移り、カーソルは移した先に来て、選び終える")
 }
 
 func TestCubeFacilitySelect_Fetchが装着候補を返す(t *testing.T) {
@@ -237,7 +251,7 @@ func TestCubeFacilityCellMenu_点け消しを出さず外すと閉じるだけ�
 	lamp := place("deployable_lamp", -2)
 	world.Components.Switch.Get(lamp).On = true
 	choices := func(facility ecs.Entity) []Choice {
-		st, err := newCubeFacilityCellMenuState(facility)()
+		st, err := newCubeFacilityCellMenuState(facility, func() {})()
 		require.NoError(t, err)
 		menu, ok := st.(*ChoiceMenuState)
 		require.True(t, ok)
@@ -252,10 +266,10 @@ func TestCubeFacilityCellMenu_点け消しを出さず外すと閉じるだけ�
 		}
 		return out
 	}
-	want := []string{query.T(world, "Remove facility"), query.T(world, "Close")}
+	want := []string{query.T(world, "Move facility"), query.T(world, "Remove facility"), query.T(world, "Close")}
 	assert.Equal(t, [][]string{want, want}, [][]string{labels(storage), labels(lamp)}, "点け消しは隣に立って行う")
 
-	_, err = choices(lamp)[0].Run(world)
+	_, err = choices(lamp)[1].Run(world)
 	require.NoError(t, err)
 	assert.Equal(t, []any{player, false}, []any{world.Components.LocationInBackpack.Get(lamp).Owner, query.IsSwitchedOn(world, lamp)}, "外すと消えて持ち物に戻る")
 }
@@ -316,7 +330,7 @@ func TestCubeFacilityCellMenu_中身の残る収納は外さずログに出す(t
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnStorageItem(world, "stone", 1, storage)
 	require.NoError(t, err)
-	st, err := newCubeFacilityCellMenuState(storage)()
+	st, err := newCubeFacilityCellMenuState(storage, func() {})()
 	require.NoError(t, err)
 	menu, ok := st.(*ChoiceMenuState)
 	require.True(t, ok)

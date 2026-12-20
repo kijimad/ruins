@@ -39,7 +39,7 @@ func TestDriveFuelCost(t *testing.T) {
 func TestCubeFuelCapacity_基準に装着中モジュールのボーナスを足す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 3, Y: 3})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
@@ -66,7 +66,7 @@ func addCubeStorageItem(t *testing.T, world w.World, cube ecs.Entity, kind rawsc
 func TestCubeFuelTotal_燃料ポイントを返し収納の可燃物は数えない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 3, Y: 3})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(cube).Amount = 1200
 	addCubeStorageItem(t, world, cube, "coal", consts.Milligram(2*consts.MilligramPerKg))
@@ -158,7 +158,7 @@ func TestFacilityAt_フィールドの装着設備だけを引く(t *testing.T) 
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 
 	item, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
@@ -251,7 +251,7 @@ func TestCubeTiles_キューブのタイル座標だけ集める(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
 
-	_, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 3, Y: 4})
+	_, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 4})
 	require.NoError(t, err)
 	other := world.ECS.NewEntity()
 	world.Components.GridElement.Add(other, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 1, Y: 1}})
@@ -289,7 +289,7 @@ func TestHasParkedCube_DrivenCube_停めているか運転しているかで分�
 	got := make([]bool, 0, 7)
 	got = append(got, query.HasParkedCube(world), driven0)
 
-	parked, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 3, Y: 3})
+	parked, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 3, Y: 3})
 	require.NoError(t, err)
 	_, driven1 := query.DrivenCube(world)
 	got = append(got, query.HasParkedCube(world), driven1)
@@ -314,9 +314,9 @@ func TestActiveCube_運転しているキューブか無ければプレイヤー
 	require.NoError(t, err)
 	_, ok := query.ActiveCube(world)
 	require.False(t, ok, "キューブがいなければ返さない")
-	far, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 10})
+	far, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 10})
 	require.NoError(t, err)
-	near, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 17, Y: 10})
+	near, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 17, Y: 10})
 	require.NoError(t, err)
 
 	parked, ok := query.ActiveCube(world)
@@ -331,9 +331,9 @@ func TestActiveCube_運転しているキューブか無ければプレイヤー
 func TestCubeWeight_車体の設備と容器の中身を合算する(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
-	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+	require.NoError(t, lifecycle.LoadStartingFacilities(world, "cube", cube))
 
 	var want consts.Milligram
 	for _, f := range query.BodyFacilities(world, cube) {
@@ -344,4 +344,53 @@ func TestCubeWeight_車体の設備と容器の中身を合算する(t *testing.
 	}
 	require.Positive(t, want, "前提: 操縦盤と容器と貨物に重さがある")
 	assert.Equal(t, want, query.CubeWeight(world, cube))
+}
+
+func TestCanOpenCubeMenu_CanStartDriving_弾く理由を返す(t *testing.T) {
+	t.Parallel()
+	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
+	onBody := center.Add(plane.Coord[consts.Tile]{X: -1})
+	offBody := center.Add(plane.Coord[consts.Tile]{X: 1})
+	tests := []struct {
+		name      string
+		coord     plane.Coord[consts.Tile]
+		setup     func(t *testing.T, world w.World, cube ecs.Entity)
+		wantMenu  error
+		wantDrive error
+	}{
+		{name: "停めた車体の操縦盤の上", coord: center, setup: func(*testing.T, w.World, ecs.Entity) {}},
+		{name: "停めた車体の操縦盤でないマス", coord: onBody, setup: func(*testing.T, w.World, ecs.Entity) {}, wantDrive: query.ErrNotOnCubeControls},
+		{name: "車体の外", coord: offBody, setup: func(*testing.T, w.World, ecs.Entity) {}, wantMenu: query.ErrNotOnCubeBody, wantDrive: query.ErrNotOnCubeControls},
+		{name: "このキューブを運転している", coord: center, setup: func(_ *testing.T, world w.World, cube ecs.Entity) {
+			lifecycle.StartDriving(world, cube)
+		}, wantMenu: query.ErrCubeDriving, wantDrive: query.ErrCubeDriving},
+		{name: "ほかのキューブを運転している", coord: center, setup: func(t *testing.T, world w.World, _ ecs.Entity) {
+			t.Helper()
+			other, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 30, Y: 10})
+			require.NoError(t, err)
+			lifecycle.StartDriving(world, other)
+		}, wantDrive: query.ErrAnotherCubeDriven},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			cube, err := lifecycle.SpawnCube(world, "cube", center)
+			require.NoError(t, err)
+			tt.setup(t, world, cube)
+
+			for _, c := range []struct {
+				got, want error
+			}{
+				{query.CanOpenCubeMenu(world, cube, tt.coord), tt.wantMenu},
+				{query.CanStartDriving(world, cube, tt.coord), tt.wantDrive},
+			} {
+				if c.want == nil {
+					require.NoError(t, c.got)
+				} else {
+					require.ErrorIs(t, c.got, c.want)
+				}
+			}
+		})
+	}
 }

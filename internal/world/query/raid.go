@@ -36,13 +36,19 @@ func FirstRaidTurn(appear consts.Turn) consts.Turn {
 	return gc.StartTurnAt(day+spawnerFirstRaidDays, gc.TimeNight)
 }
 
-// SpawnerTiles は帯の中の壊れていないスポナーの位置を返す
-func SpawnerTiles(world w.World) []plane.Coord[consts.Tile] {
-	var out []plane.Coord[consts.Tile]
+// Nest は巣のスポナーの位置と、巣として建てる施設の id
+type Nest struct {
+	Tile     plane.Coord[consts.Tile]
+	Facility string
+}
+
+// Nests は帯の中の壊れていないスポナーの巣を返す
+func Nests(world w.World) []Nest {
+	var out []Nest
 	q := ActiveFilter2[gc.EnemySpawner, gc.GridElement](world).Without(ecs.C[gc.Dead]()).Query()
 	for q.Next() {
-		_, g := q.Get()
-		out = append(out, g.Coord)
+		s, g := q.Get()
+		out = append(out, Nest{Tile: g.Coord, Facility: s.Facility})
 	}
 	return out
 }

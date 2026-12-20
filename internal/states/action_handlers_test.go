@@ -287,7 +287,7 @@ func TestGetInteractionActions_Prop(t *testing.T) {
 		world := testutil.InitTestWorld(t)
 		_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 10, Y: 10}, "ash")
 		require.NoError(t, err)
-		door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 10, Y: 9}, gc.DoorOrientationHorizontal)
+		door, err := lifecycle.SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 10, Y: 9}, gc.DoorOrientationHorizontal)
 		require.NoError(t, err)
 		_, err = lifecycle.SpawnProp(world, "wooden_crate", 10, 11)
 		require.NoError(t, err)
@@ -526,18 +526,18 @@ func TestGetInteractionActions_点け消し(t *testing.T) {
 	})
 }
 
-// TestGetInteractionActions_運転している間も届く設備を使える は、運転している間も、操縦盤の隣の設備と、
-// 斜め隣に並べた停めたキューブの操縦盤が候補に出て、隣の収納を開けることを固定する
+// TestGetInteractionActions_運転している間も届く設備を使える は、運転している間も、操縦盤の隣の設備の点け消しと
+// 運転をやめるが候補に出て、隣の収納を開けることを固定する。斜め隣に並べた停めたキューブのメニューは、その車体に立たないので出ない
 func TestGetInteractionActions_運転している間も届く設備を使える(t *testing.T) {
 	t.Parallel()
 	at := func(x, y consts.Tile) plane.Coord[consts.Tile] { return plane.Coord[consts.Tile]{X: x, Y: y} }
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, at(10, 10), "ash")
 	require.NoError(t, err)
-	parked, err := lifecycle.SpawnCube(world, at(11, 9))
+	parked, err := lifecycle.SpawnCube(world, "cube", at(11, 9))
 	require.NoError(t, err)
 	lifecycle.TurnCube(world, parked, at(0, 1))
-	driven, err := lifecycle.SpawnCube(world, at(10, 10))
+	driven, err := lifecycle.SpawnCube(world, "cube", at(10, 10))
 	require.NoError(t, err)
 	storageItem, err := lifecycle.SpawnBackpackItem(world, "deployable_storage", 1)
 	require.NoError(t, err)
@@ -547,10 +547,6 @@ func TestGetInteractionActions_運転している間も届く設備を使える(
 	require.NoError(t, err)
 	lamp, err := lifecycle.PlaceFacility(world, driven, lampItem, at(10, 11))
 	require.NoError(t, err)
-	drivenSeat, ok := query.CubeControlsOf(world, driven)
-	require.True(t, ok)
-	parkedSeat, ok := query.CubeControlsOf(world, parked)
-	require.True(t, ok)
 	lifecycle.StartDriving(world, driven)
 	require.True(t, query.PlayerOnCubeControls(world, driven))
 
@@ -564,8 +560,7 @@ func TestGetInteractionActions_運転している間も届く設備を使える(
 		got = append(got, action{a.Interaction, a.Target})
 	}
 	assert.ElementsMatch(t, []action{
-		{gc.InteractionOpenCubeMenu, drivenSeat},
-		{gc.InteractionOpenCubeMenu, parkedSeat},
+		{gc.InteractionDrive, driven},
 		{gc.InteractionToggle, lamp},
 	}, got)
 
@@ -593,10 +588,27 @@ func TestGetInteractionActions_隣接のキューブはメニューだけを出�
 	world := testutil.InitTestWorld(t)
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 6, Y: 5})
+	_, err = lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 6, Y: 5})
 	require.NoError(t, err)
 
 	assert.Equal(t, []gc.InteractionKind{gc.InteractionOpenCubeMenu}, actionKinds(GetInteractionActions(world)))
+}
+
+func TestGetInteractionActions_操縦盤を外した車体からもメニューを開ける(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
+	require.NoError(t, err)
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 6, Y: 5})
+	require.NoError(t, err)
+	seat, ok := query.CubeControlsOf(world, cube)
+	require.True(t, ok)
+	require.NoError(t, lifecycle.RemoveFacility(world, seat, player))
+
+	actions := GetInteractionActions(world)
+	require.Equal(t, []InteractionAction{{Label: "Open cube menu", Target: cube, Interaction: gc.InteractionOpenCubeMenu}}, actions)
+	_, err = activity.ExecuteInteraction(player, actions[0].Target, actions[0].Interaction, world)
+	require.NoError(t, err)
 }
 
 func TestStartPickup(t *testing.T) {

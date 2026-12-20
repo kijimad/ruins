@@ -3,55 +3,26 @@ package states
 import (
 	es "github.com/kijimaD/ruins/internal/engine/states"
 	w "github.com/kijimaD/ruins/internal/world"
-	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
 
-// NewCubeMenuState はキューブのメニューを作る。操縦盤から開く。出す項目はプレイヤーの立ち位置と運転の状態で絞る。
-// 運転している間は「運転をやめる」だけを出し、操縦盤を移したり車体の大きさを変えたりしてプレイヤーが操縦盤から外れるのを防ぐ
+// NewCubeMenuState はキューブのメニューを作る。停めたキューブの車体のマスから開く。運転は操縦盤の上の space で始めるので、ここには出さない
 func NewCubeMenuState(cube ecs.Entity) (es.State[w.World], error) {
 	return NewChoiceMenu(func(world w.World) (string, []Choice) {
-		closeChoice := Choice{Label: query.T(world, "Close"), Run: func(_ w.World) (es.Transition[w.World], error) {
-			return es.Transition[w.World]{Type: es.TransPop}, nil
-		}}
-		if !world.Components.Deployed.Has(cube) {
-			return query.T(world, "Cube"), []Choice{
-				{Label: query.T(world, "Stop driving"), Run: func(world w.World) (es.Transition[w.World], error) {
-					lifecycle.StopDriving(world, cube)
-					return es.Transition[w.World]{Type: es.TransPop}, nil
-				}},
-				closeChoice,
-			}
-		}
-		var choices []Choice
-		if canStartDriving(world, cube) {
-			choices = append(choices, Choice{Label: query.T(world, "Drive"), Run: func(world w.World) (es.Transition[w.World], error) {
-				lifecycle.StartDriving(world, cube)
-				return es.Transition[w.World]{Type: es.TransPop}, nil
-			}})
-		}
-		choices = append(choices,
-			Choice{Label: query.T(world, "Module"), Run: pushChoice(func() (es.State[w.World], error) {
+		return query.T(world, "Cube"), []Choice{
+			{Label: query.T(world, "Module"), Run: pushChoice(func() (es.State[w.World], error) {
 				return NewCubeModuleMenuState(cube)
 			})},
-			Choice{Label: query.T(world, "Facility"), Run: pushChoice(func() (es.State[w.World], error) {
+			{Label: query.T(world, "Facility"), Run: pushChoice(func() (es.State[w.World], error) {
 				return NewCubeFacilityMenuState(cube)
 			})},
-			Choice{Label: query.T(world, "Info"), Run: pushChoice(func() (es.State[w.World], error) {
+			{Label: query.T(world, "Info"), Run: pushChoice(func() (es.State[w.World], error) {
 				return NewCubeInfoState(cube)
 			})},
-			closeChoice,
-		)
-		return query.T(world, "Cube"), choices
+			{Label: query.T(world, "Close"), Run: func(_ w.World) (es.Transition[w.World], error) {
+				return es.Transition[w.World]{Type: es.TransPop}, nil
+			}},
+		}
 	}), nil
-}
-
-// canStartDriving は「運転する」を出すかを返す。プレイヤーが cube の操縦盤の上にいて、どのキューブも運転していないときだけ出す。
-// そのため、Deployed が無いキューブではプレイヤーが操縦盤の上にいる、という決まりが崩れない
-func canStartDriving(world w.World, cube ecs.Entity) bool {
-	if _, driven := query.DrivenCube(world); driven {
-		return false
-	}
-	return query.PlayerOnCubeControls(world, cube)
 }

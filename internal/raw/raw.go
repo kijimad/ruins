@@ -392,9 +392,6 @@ func NewItemSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	if item.EscapeDevice != nil {
 		entitySpec.EscapeDevice = &gc.EscapeDevice{}
 	}
-	if item.CubeCore != nil {
-		entitySpec.CubeCore = &gc.CubeCore{}
-	}
 
 	// フィールドの相互作用。既定は拾えるアイテム。装着アイテムは applyDeployable が拾える相互作用を外し、設備に応じて足す
 	entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionItem}}
@@ -434,7 +431,6 @@ func applyDeployable(entitySpec *gc.EntitySpec, dep *rawschema.Deployable, name 
 	}
 	if dep.CubeControls != nil {
 		entitySpec.CubeControls = &gc.CubeControls{}
-		entitySpec.Interactable.Interactions = append(entitySpec.Interactable.Interactions, gc.InteractionOpenCubeMenu)
 	}
 	if dep.LightSource != nil {
 		entitySpec.LightSource = toGCLightSource(dep.LightSource)
@@ -492,13 +488,19 @@ func NewRecipeSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 
 // PlayerMemberID は player を持つ member の id を返す。読み込み時にちょうど1つあることを確かめる
 func PlayerMemberID(raws rawschema.Raws) (string, error) {
+	m, err := PlayerMember(raws)
+	return m.Id, err
+}
+
+// PlayerMember はプレイヤーの印を持つ member の行を返す
+func PlayerMember(raws rawschema.Raws) (rawschema.Member, error) {
 	members := PtrSlice(raws.Members)
 	for i := range members {
 		if members[i].Player != nil && *members[i].Player {
-			return members[i].Id, nil
+			return members[i], nil
 		}
 	}
-	return "", errPlayerMemberMissing
+	return rawschema.Member{}, errPlayerMemberMissing
 }
 
 // NewMemberSpec は指定された名前のメンバーのEntitySpecを生成する
@@ -532,6 +534,18 @@ func NewMemberSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	// 戦闘者共通の健康機構。不調が身体機能を下げ、命中や速度へ効く
 	entitySpec.Skills = gc.NewSkills()
 	entitySpec.HealthStatus = &gc.HealthStatus{}
+	for _, need := range PtrSlice(member.Needs) {
+		switch need {
+		case rawschema.MemberNeedHunger:
+			entitySpec.Hunger = gc.NewHunger()
+		case rawschema.MemberNeedFatigue:
+			entitySpec.Fatigue = gc.NewFatigue()
+		case rawschema.MemberNeedWetness:
+			entitySpec.Wetness = gc.NewWetness()
+		case rawschema.MemberNeedBodyTemp:
+			entitySpec.BodyTemp = &gc.BodyTemp{}
+		}
+	}
 	if member.Player != nil && *member.Player {
 		entitySpec.Player = &gc.Player{}
 	}
@@ -594,9 +608,6 @@ func NewPlayerSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	}
 	entitySpec.FactionAlly = &gc.FactionAlly{}
 	entitySpec.Player = &gc.Player{}
-	entitySpec.Hunger = gc.NewHunger()
-	entitySpec.Fatigue = gc.NewFatigue()
-	entitySpec.Wetness = gc.NewWetness()
 	entitySpec.SoloAI = nil
 	return entitySpec, nil
 }
@@ -840,6 +851,21 @@ func NewRemainsSpec(raws rawschema.Raws, id string, coord plane.Coord[consts.Til
 	}, nil
 }
 
+// BurnsFuel は種別 kind のためる物が、燃やせる物をくべてためる種別かを、raw の energyKinds の行から返す。行が無ければ偽
+func BurnsFuel(raws rawschema.Raws, kind rawschema.EnergyKind) bool {
+	row, ok := FindByKey(raws.EnergyKinds, func(r rawschema.EnergyKindRow) string { return string(r.Id) }, string(kind))
+	return ok && row.BurnsFuel
+}
+
+// GetCube は指定した id のキューブの行を取得する
+func GetCube(raws rawschema.Raws, id string) (rawschema.Cube, error) {
+	cube, ok := FindByKey(raws.Cubes, func(c rawschema.Cube) string { return c.Id }, id)
+	if !ok {
+		return rawschema.Cube{}, NewKeyNotFoundError(id, "Cubes")
+	}
+	return cube, nil
+}
+
 // NewPropSpec は指定された名前の置物のEntitySpecを生成する
 func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	propRaw, err := GetProp(raws, name)
@@ -891,7 +917,7 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 	applyEnergy(&entitySpec, propRaw.Switch, propRaw.EnergyStore, propRaw.EnergyConsumer)
 
 	if propRaw.EnemySpawner != nil {
-		entitySpec.EnemySpawner = &gc.EnemySpawner{}
+		entitySpec.EnemySpawner = &gc.EnemySpawner{EnemyTable: propRaw.EnemySpawner.EnemyTable, Facility: propRaw.EnemySpawner.Facility}
 	}
 
 	if propRaw.WarpNextTrigger != nil {
@@ -900,6 +926,10 @@ func NewPropSpec(raws rawschema.Raws, name string) (gc.EntitySpec, error) {
 
 	if propRaw.WarpPrevTrigger != nil {
 		interactions = append(interactions, gc.InteractionPortalPrev)
+	}
+
+	if propRaw.DungeonEntrance != nil {
+		interactions = append(interactions, gc.InteractionDungeonEnter)
 	}
 
 	if propRaw.Storage != nil {
@@ -1130,6 +1160,21 @@ func SelectEnemyByWeight(et rawschema.EnemyTable, rng *rand.Rand, danger int) (s
 	return entries[i].Id, nil
 }
 
+// bodyFuncKind は raw の部位の身体機能を、身体機能の区分へ写す。default を置かず、列挙が増えたときの漏れを exhaustive に止めさせる
+func bodyFuncKind(f rawschema.BodyFunc) gc.BodyFuncKind {
+	switch f {
+	case rawschema.BodyFuncConsciousness:
+		return gc.BodyFuncConsciousness
+	case rawschema.BodyFuncManipulation:
+		return gc.BodyFuncManipulation
+	case rawschema.BodyFuncMoving:
+		return gc.BodyFuncMoving
+	case rawschema.BodyFuncSight:
+		return gc.BodyFuncSight
+	}
+	return ""
+}
+
 // NewConditionDefs は raw の conditions、bodyParts、attackTypes から不調の定義の表を組み立てる。
 // 参照の実在は rawcheck のスキーマの検証が確かめる前提で、見つからない部位はエラーにする
 func NewConditionDefs(raws rawschema.Raws) (gc.ConditionDefs, error) {
@@ -1139,7 +1184,7 @@ func NewConditionDefs(raws rawschema.Raws) (gc.ConditionDefs, error) {
 		if !ok {
 			return gc.ConditionDefs{}, NewKeyNotFoundError(row.Id, "BodyParts")
 		}
-		parts[bp] = gc.BodyPartDef{Name: i18n.Msgid(row.Name), HitWeight: row.HitWeight}
+		parts[bp] = gc.BodyPartDef{Name: i18n.Msgid(row.Name), HitWeight: row.HitWeight, BodyFunc: bodyFuncKind(row.BodyFunc)}
 	}
 
 	conditions := PtrSlice(raws.Conditions)

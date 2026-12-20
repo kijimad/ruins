@@ -27,6 +27,20 @@ func TestFindStackInInventory_名前が一致するバックパック内アイ�
 	assert.Equal(t, item, got)
 }
 
+func TestFindStackInInventory_ほかの者のバックパックは対象外(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+
+	owner := world.ECS.NewEntity()
+	other := world.ECS.NewEntity()
+	item := world.ECS.NewEntity()
+	world.Components.LocationInBackpack.Add(item, &gc.LocationInBackpack{Owner: other})
+	world.Components.RawID.Add(item, &gc.RawID{ID: "回復薬"})
+
+	_, found := query.FindStackInInventory(world, owner, "回復薬")
+	assert.False(t, found)
+}
+
 func TestFindStackInInventory_名前が一致しなければ見つからない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)

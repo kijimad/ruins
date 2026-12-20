@@ -56,6 +56,8 @@ func newDungeonDefinition(row *rawschema.Dungeon) *DungeonDefinition {
 		itemCount:   row.ItemCount,
 		baseTemp:    row.BaseTemp,
 		plannerPool: pool,
+		nextPortal:  row.NextPortal,
+		prevPortal:  row.PrevPortal,
 	}
 	if row.Ground != nil {
 		def.ground = *row.Ground

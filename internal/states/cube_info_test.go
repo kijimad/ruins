@@ -18,7 +18,7 @@ import (
 func TestCubeInfoState_基本タブを1つ持つ(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 
 	s, err := NewCubeInfoState(cube)
@@ -37,7 +37,7 @@ func TestCubeInfoState_基本タブを1つ持つ(t *testing.T) {
 func TestCubeInfoItems_車体の大きさと総重量と燃料を出す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 
 	items := cubeInfoItems(world, cube)

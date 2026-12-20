@@ -160,9 +160,11 @@ func debugMenuChoices(world w.World) []Choice {
 
 	// 絵を使わない間取りごとにデバッグ遺跡へ入る選択肢を平坦に追加する。マップ生成の見た目を試す用途。
 	// TransReplace ではなく TransPop でゲームへ戻し、DungeonState.Update が dungeon.Rebuild を指定プランナーで通す
-	for _, pt := range mapplanner.ProceduralPlannerTypes(world.Resources.RawMaster) {
-		choices = append(choices, Choice{Label: "Generate debug dungeon " + pt.Name, Run: popAfter(func(world w.World) error {
-			return lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, pt.Name))
+	planners := mapplanner.ProceduralPlannerTypes(world.Resources.RawMaster)
+	for i := range planners {
+		name := planners[i].Name
+		choices = append(choices, Choice{Label: "Generate debug dungeon " + name, Run: popAfter(func(world w.World) error {
+			return lifecycle.RequestStateChange(world, gc.WarpDungeonEnterWithPlannerEvent(dungeon.DebugID, name))
 		})})
 	}
 

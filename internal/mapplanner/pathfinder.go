@@ -152,7 +152,7 @@ func (pf *PathFinder) isValidSpawnPosition(pos plane.Coord[consts.Tile]) bool {
 
 	// NextPortalsへの到達性をチェック
 	for _, portal := range planData.NextPortals {
-		if !pf.IsReachable(pos, portal) {
+		if !pf.IsReachable(pos, portal.Coord) {
 			return false
 		}
 	}
@@ -170,7 +170,7 @@ func (pf *PathFinder) ValidatePortalReachability() error {
 
 	// NextPortalsの到達性をチェック
 	for i, portal := range pf.planData.NextPortals {
-		if !pf.IsReachable(playerPos, portal) {
+		if !pf.IsReachable(playerPos, portal.Coord) {
 			return fmt.Errorf("%w: player start (%d,%d) cannot reach NextPortal[%d](%d,%d)",
 				ErrConnectivity, playerPos.X, playerPos.Y, i, portal.X, portal.Y)
 		}

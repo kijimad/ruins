@@ -9,7 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/inputmapper"
 	"github.com/kijimaD/ruins/internal/keybind"
 	"github.com/kijimaD/ruins/internal/menuloop"
-	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/widgets/menuframe"
 	"github.com/kijimaD/ruins/internal/widgets/overlay"
 	"github.com/kijimaD/ruins/internal/widgets/uicore"
@@ -65,9 +65,9 @@ var refillTabSpecs = []refillTabSpec{
 	},
 	{
 		label: func(world w.World) string { return query.T(world, "Drain") },
-		// 熱は抜けないので、熱をためる物は並べない
+		// くべてためた量は抜けないので、くべてためる物は並べない
 		lists: func(world w.World, store ecs.Entity) bool {
-			return world.Components.EnergyStore.Get(store).Kind != rawschema.EnergyKindHeat
+			return !raw.BurnsFuel(world.Resources.RawMaster, world.Components.EnergyStore.Get(store).Kind)
 		},
 		sinkOf: StoreDrainSink,
 		movable: func(world w.World, store ecs.Entity) bool {

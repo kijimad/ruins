@@ -339,36 +339,43 @@
     targetNum = "SINGLE"
 
 [[bodyParts]]
+  bodyFunc = "sight"
   hitWeight = 2.0
   id = "head"
   name = "Head"
 
 [[bodyParts]]
+  bodyFunc = "consciousness"
   hitWeight = 4.0
   id = "torso"
   name = "Torso"
 
 [[bodyParts]]
+  bodyFunc = "manipulation"
   hitWeight = 3.0
   id = "arm"
   name = "Arm"
 
 [[bodyParts]]
+  bodyFunc = "manipulation"
   hitWeight = 1.0
   id = "hand"
   name = "Hand"
 
 [[bodyParts]]
+  bodyFunc = "moving"
   hitWeight = 3.0
   id = "leg"
   name = "Leg"
 
 [[bodyParts]]
+  bodyFunc = "moving"
   hitWeight = 1.0
   id = "foot"
   name = "Foot"
 
 [[bodyParts]]
+  bodyFunc = "consciousness"
   hitWeight = 0.0
   id = "whole_body"
   name = "Whole body"
@@ -1392,6 +1399,19 @@
   road = "gravel_road"
   weight = 1
 
+[[cubes]]
+  controls = "deployable_cube_controls"
+  description = "The body of a mobile base. Drive it from its controls."
+  frame = "cube_frame"
+  id = "cube"
+  name = "Cube"
+
+  [[cubes.startingFacilities]]
+    contents = ["garlic_bread"]
+    id = "deployable_storage"
+    x = -2
+    y = 3
+
 [[decors]]
   id = "grass"
   name = "Grass"
@@ -2321,6 +2341,7 @@
 [[doorSteps]]
   chance = 0.8
   id = "doors"
+  propId = "door"
 
 [[dropTables]]
   id = "bat"
@@ -2999,6 +3020,8 @@
   imageKey = "forest1"
   itemTable = "forest"
   name = "Dead forest"
+  nextPortal = "warp_next"
+  prevPortal = "warp_prev"
   [dungeons.enemyCount]
     base = 5
     spread = 4
@@ -3027,6 +3050,8 @@
   imageKey = "cave1"
   itemTable = "cave"
   name = "Ash cave"
+  nextPortal = "warp_next"
+  prevPortal = "warp_prev"
   [dungeons.enemyCount]
     base = 5
     spread = 4
@@ -3055,6 +3080,8 @@
   imageKey = "city1"
   itemTable = "ruins_area"
   name = "Forgotten ruins"
+  nextPortal = "warp_next"
+  prevPortal = "warp_prev"
   [dungeons.enemyCount]
     base = 5
     spread = 4
@@ -3084,6 +3111,8 @@
   imageKey = "forest1"
   itemTable = "forest"
   name = "Debug"
+  nextPortal = "warp_next"
+  prevPortal = "warp_prev"
   [dungeons.enemyCount]
     base = 5
     spread = 4
@@ -3104,6 +3133,8 @@
   imageKey = "forest1"
   itemTable = "none"
   name = "Debug town"
+  nextPortal = "warp_next"
+  prevPortal = "warp_prev"
   [dungeons.enemyCount]
     base = 0
     spread = 1
@@ -4545,6 +4576,18 @@
     minDanger = 12
     pack = "1d1"
     weight = 0.8
+
+[[energyKinds]]
+  burnsFuel = true
+  id = "heat"
+
+[[energyKinds]]
+  burnsFuel = false
+  id = "oil"
+
+[[energyKinds]]
+  burnsFuel = false
+  id = "electric"
 
 [[facilities]]
   enemyTable = "house_enemies"
@@ -20193,20 +20236,6 @@
   [items.escapeDevice]
 
 [[items]]
-  description = "The heart of a cargo cube. Use it to assemble a new cube beside you."
-  id = "cube_core"
-  material = "metal"
-  name = "Cube Core"
-  spriteKey = "cube_float"
-  spriteSheetName = "field"
-  value = 1100
-  weight = "8 kg"
-  [items.consumable]
-    targetGroup = "ALLY"
-    targetNum = "SINGLE"
-  [items.cubeCore]
-
-[[items]]
   description = "A scrap of cloth torn from old clothes. Useful as material."
   id = "rag"
   material = "cloth"
@@ -21111,9 +21140,11 @@
   id = "ash"
   movementPattern = "random"
   name = "Ash"
+  needs = ["hunger", "fatigue", "wetness", "body_temp"]
   player = true
   spriteKey = "player"
   spriteSheetName = "field"
+  startingCube = "cube"
   [members.abilities]
     agility = 5
     defense = 3
@@ -23022,10 +23053,6 @@
     slot = "FEET"
 
   [[professions.items]]
-    count = 1
-    name = "cube_core"
-
-  [[professions.items]]
     count = 4
     name = "cube_frame"
 
@@ -24501,6 +24528,8 @@
   remainsId = "stone_rubble"
   seeThrough = true
   [props.enemySpawner]
+    enemyTable = "nest"
+    facility = "nest"
   [props.lightSource]
     color = "red3"
     radius = 2
@@ -25445,23 +25474,13 @@
     spriteSheetName = "field"
 
 [[props]]
-  description = "The body of a mobile base. Drive it from its controls."
-  id = "cube"
-  name = "Cube"
-  seeThrough = true
-  [props.passable]
-  [props.spriteRender]
-    depth = "taller"
-    spriteKey = "cube_float"
-    spriteSheetName = "field"
-
-[[props]]
   animKeys = ["warp_next_0", "warp_next_1", "warp_next_2", "warp_next_3", "warp_next_4", "warp_next_5", "warp_next_6", "warp_next_7", "warp_next_8", "warp_next_9", "warp_next_10", "warp_next_11", "warp_next_12", "warp_next_13", "warp_next_14", "warp_next_15"]
   description = "An entrance leading to ruins"
   hp = 9999
   id = "dungeon_entrance"
   name = "Ruins Entrance"
   seeThrough = true
+  [props.dungeonEntrance]
   [props.passable]
   [props.spriteRender]
     depth = "decal"
@@ -25947,26 +25966,6 @@
 
   [[recipes.inputs]]
     amount = 4
-    id = "electric_wire"
-
-[[recipes]]
-  id = "cube_core"
-  name = "キューブの核"
-
-  [[recipes.inputs]]
-    amount = 20
-    id = "iron"
-
-  [[recipes.inputs]]
-    amount = 4
-    id = "ferrite_core"
-
-  [[recipes.inputs]]
-    amount = 2
-    id = "power_cell"
-
-  [[recipes.inputs]]
-    amount = 6
     id = "electric_wire"
 
 [[recipes]]

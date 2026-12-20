@@ -162,7 +162,7 @@ func CreateTestRawMaster() *rawschema.Raws {
 			{Id: "isolated_walls", Kind: rawschema.SimpleStepKindIsolatedWalls},
 		},
 		CorridorSteps:    &[]rawschema.CorridorStep{{Id: "line_corridor", Width: 3}},
-		DoorSteps:        &[]rawschema.DoorStep{{Id: "doors", Chance: 0.8}},
+		DoorSteps:        &[]rawschema.DoorStep{{Id: "doors", Chance: 0.8, PropId: "door"}},
 		BigRoomSteps:     &[]rawschema.BigRoomStep{{Id: "big_room", PillarSpacing: rawschema.RandInt{Base: 3, Spread: 4}, ObstacleArea: 30, MazeGapChance: 0.3, PlatformRadius: rawschema.RandInt{Base: 2, Spread: 3}}},
 		AutomataSteps:    &[]rawschema.AutomataStep{{Id: "cave_automata", Iterations: 3, WallNeighbors: 6, MinRoomTiles: 10}},
 		WidenSteps:       &[]rawschema.WidenStep{{Id: "cave_widen", Chance: 0.3}},

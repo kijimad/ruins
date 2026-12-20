@@ -103,7 +103,12 @@ import (
 
 	// 戦闘の命中抽選の重み。0 は命中先にならない
 	hitWeight!: #EntryWeight
+	// この部位の不調が下げる身体機能
+	bodyFunc!: #BodyFunc
 }
+
+// 部位の不調が下げる身体機能
+#BodyFunc: "consciousness" | "manipulation" | "moving" | "sight" @rawgen(prefix)
 
 // 部位の id
 #BodyPartId: #TableId
@@ -543,6 +548,13 @@ import (
 	itemTable_ref: _itemTableIDs[itemTable] @rawgen(-)
 	baseTemp!:     #StageBaseTemp
 
+	// 次の階へ進むポータルの置物。warpNextTrigger を持つ行を指す
+	nextPortal!:    #EntityID
+	nextPortal_ref: _propIDs[nextPortal] @rawgen(-)
+	// 1つ上の階へ戻るポータルの置物。warpPrevTrigger を持つ行を指す
+	prevPortal!:    #EntityID
+	prevPortal_ref: _propIDs[prevPortal] @rawgen(-)
+
 	// フロアの間取りの抽選表。行の順に重みを積む
 	planners!: [...#DungeonPlannerWeight] & [_, ...]
 	// 遺跡の入口がこのダンジョンを引く重み。0 はデバッグで名前を指して入るだけの行で、一覧と試算に出さない
@@ -579,6 +591,13 @@ import (
 
 // ためて使う物の種別。熱は燃やせる物を何でも受け、油と電気は同じ種別どうしで移し合う
 #EnergyKind: "heat" | "oil" | "electric" @rawgen(prefix)
+
+// ためる物の種別ごとの決まり。raw の energyKinds の行で、種別1つに行1つ
+#EnergyKindRow: {
+	id!: #EnergyKind
+	// 燃やせる物をくべてためる。くべた量はほかの入れ物へ移せず、抜けない。偽なら同じ種別の入れ物どうしで移し、抜ける
+	burnsFuel!: bool
+}
 
 // ためる量
 #EnergyAmount: int & >=0
@@ -693,6 +712,9 @@ import (
 #DoorStep: {
 	id!:     #EntityID
 	chance!: #Chance
+	// 置く扉の置物。扉の欄を持つ行を指す
+	propId!:    #EntityID
+	propId_ref: _propIDs[propId] @rawgen(-)
 }
 
 // 1つの部屋を描き、柱・障害物・迷路・台座のどれかを足す段
@@ -789,7 +811,14 @@ import (
 #Element: "NONE" | "FIRE" | "THUNDER" | "CHILL" | "PHOTON" @rawgen(prefix)
 
 // 巣の敵を呼び続けるスポナー
-#EnemySpawnerRaw: {}
+#EnemySpawnerRaw: {
+	// 湧かせる敵を引く enemyTables の id
+	enemyTable!:    #EntityID
+	enemyTable_ref: _enemyTableIDs[enemyTable] @rawgen(-)
+	// 巣として建てる施設。絵はこのスポナーを含む。俯瞰図には施設の記号を出す
+	facility!:    #EntityID
+	facility_ref: _facilityIDs[facility] @rawgen(-)
+}
 
 // 敵テーブル
 #EnemyTable: {
@@ -986,8 +1015,32 @@ import (
 // 脱出の装置。使うと惑星を脱出してクリアになる
 #EscapeDevice: {}
 
-// キューブの核。使うと隣に新しいキューブが組み上がる
-#CubeCore: {}
+// 運転する設備の車。車体は枠をつないだ形で、名前と説明のほかは載せた設備から導く
+#Cube: {
+	id!:          #EntityID
+	name!:        #EntityName
+	description!: #EntityDescription
+	// 車体に1つ載る操縦盤の設備。cubeControls を持つ装着アイテムを指す
+	controls!:    #EntityID
+	controls_ref: _itemIDs[controls] @rawgen(-)
+	// 車体の最初の形を組む枠。frame を持つ装着アイテムを指す
+	frame!:    #EntityID
+	frame_ref: _itemIDs[frame] @rawgen(-)
+	// ゲームを始めるときに車体へ載せておく設備
+	startingFacilities!: [...#CubeStartingFacility]
+}
+
+// ゲームを始めるときに車体へ載せておく設備1つ
+#CubeStartingFacility: {
+	id!:    #EntityID
+	id_ref: _itemIDs[id] @rawgen(-)
+	// 操縦盤からの相対位置
+	x!: int
+	y!: int
+	// 設備の容器へ入れておく物
+	contents!:    [...#EntityID]
+	contents_ref: [for x in contents {_itemIDs[x]}] @rawgen(-)
+}
 
 // タイルの植生の表。raw の foliageEffects の行で、植生がタイルの気温に足す補正を持つ。植生を足すときは raw にこの表の行を1つ足す
 #Foliage: {
@@ -1180,14 +1233,11 @@ import (
 	// 脱出の装置。使うとクリアになる
 	escapeDevice?: #EscapeDevice
 
-	// キューブの核。使うと隣に新しいキューブが組み上がる
-	cubeCore?: #CubeCore
-
 	// 投げたときの値。書かない物は重さから導く
 	throw?: #Throw
 
 	// 食べる・使うの効果を持つ物は、食べたり使ったりすると無くなる消費物にする
-	for f in [providesNutrition, providesHealing, remedy, escapeDevice, cubeCore] if f != _|_ {
+	for f in [providesNutrition, providesHealing, remedy, escapeDevice] if f != _|_ {
 		consumable!: _ @rawgen(-)
 	}
 
@@ -1364,6 +1414,9 @@ import (
 	disassembly?: #MaterialDisassembly
 }
 
+// member の体が持つ欲求
+#MemberNeed: "hunger" | "fatigue" | "wetness" | "body_temp" @rawgen(prefix)
+
 // 材質の id
 #MaterialId: #TableId
 
@@ -1393,9 +1446,11 @@ import (
 
 // メンバー
 #Member: {
-	id!:              #EntityID
-	name!:            #EntityName
-	player?:          #IsPlayer
+	id!:     #EntityID
+	name!:   #EntityName
+	player?: #IsPlayer
+	// 体が持つ欲求。持つ欲求だけが進み、体の訴えになる。食べる・眠る・暖まる道を持つ者だけに書く。AI はその道を持たないので、AI で動く者には書かない
+	needs?:           [...#MemberNeed]
 	abilities!:       #Abilities
 	spriteSheetName!: #SpriteSheetName
 	spriteKey!:       #SpriteKey
@@ -1428,6 +1483,12 @@ import (
 	startingEquips?: [...#ProfessionEquip]
 	if startingEquips != _|_ {
 		startingEquips_ref: [for x in startingEquips {_itemIDs[x.name]}] @rawgen(-)
+	}
+
+	// ゲームを始めるときに近くへ停めるキューブの cubes の id。省くとキューブを置かない
+	startingCube?: #EntityID
+	if startingCube != _|_ {
+		startingCube_ref: _cubeIDs[startingCube] @rawgen(-)
 	}
 
 	// 生成時にバックパックへ持たせるアイテム
@@ -1534,6 +1595,7 @@ import (
 	enemySpawner?:    #EnemySpawnerRaw
 	warpNextTrigger?: #WarpNextTriggerRaw
 	warpPrevTrigger?: #WarpPrevTriggerRaw
+	dungeonEntrance?: #DungeonEntranceRaw
 	storage?:         #StorageRaw
 	disassembly?:     #Disassembly
 	// 道具の性質。働いていて手の届く範囲にあればクラフトの要求を満たす
@@ -1626,6 +1688,7 @@ import (
 	spriteSheets?:     [...#SpriteSheet]
 	tiles?:            [...#Tile]
 	props?:            [...#Prop]
+	cubes?:            [...#Cube]
 	professions?:      [...#Profession]
 	conditions?:       [...#Condition]
 	bodyParts?:        [...#BodyPart]
@@ -1634,6 +1697,7 @@ import (
 	attackTypes?:      [...#AttackType]
 	weathers?:         [...#Weather]
 	shelterEffects?:   [...#ShelterEffect]
+	energyKinds?:      [...#EnergyKindRow]
 	waterEffects?:     [...#WaterEffect]
 	foliageEffects?:   [...#Foliage]
 	hungerStages?:     [...#HungerStage]
@@ -1710,6 +1774,8 @@ import (
 	professionIds_unique:     {for i, x in professions {(x.id): i}}        @rawgen(-)
 	tileIds_unique:           {for i, x in tiles {(x.id): i}}              @rawgen(-)
 	propIds_unique:           {for i, x in props {(x.id): i}}              @rawgen(-)
+	cubeIds_unique:           {for i, x in cubes {(x.id): i}}              @rawgen(-)
+	energyKindIds_unique:     {for i, x in energyKinds {(x.id): i}}        @rawgen(-)
 
 	layoutIds_unique: {for i, x in layouts {(x.id): i}} @rawgen(-)
 
@@ -2116,6 +2182,9 @@ import (
 
 // 前階層ワープトリガー
 #WarpPrevTriggerRaw: {}
+
+// 遺跡の入口。触れると、置いたときに決めた遺跡へ入る
+#DungeonEntranceRaw: {}
 
 // 水がタイルの気温に足す補正
 #WaterEffect: {

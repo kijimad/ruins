@@ -67,6 +67,30 @@ func TestRealData_壊せる置物の行は構造物を除いて跡を持つ(t *t
 		"壊れない階段や入口のほかは、壊したときに跡が出るよう remainsId を持つ")
 }
 
+func TestRealData_プレイヤーの行は全ての欲求を持つ(t *testing.T) {
+	t.Parallel()
+
+	master, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+	player, err := PlayerMember(master)
+	require.NoError(t, err)
+	assert.ElementsMatch(t, rawschema.MemberNeedValues(), PtrSlice(player.Needs))
+}
+
+func TestRealData_欲求を持つのはプレイヤーだけ(t *testing.T) {
+	t.Parallel()
+
+	master, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+	var got []string
+	for _, m := range PtrSlice(master.Members) {
+		if len(PtrSlice(m.Needs)) > 0 {
+			got = append(got, m.Id)
+		}
+	}
+	assert.ElementsMatch(t, []string{"ash"}, got, "AI は食べず眠らず暖まらないので、欲求を持たせると弱る一方になる")
+}
+
 func TestSchema_正常なアイテムは通る(t *testing.T) {
 	t.Parallel()
 
@@ -267,6 +291,128 @@ func TestValidateRemedies(t *testing.T) {
 				Conditions: conditions,
 				Items:      &[]rawschema.Item{{Id: "rag", Remedy: &rawschema.Remedy{Treats: []rawschema.ConditionTypeName{tt.treats}, Potency: tt.potency}}},
 			})
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+		})
+	}
+}
+
+func TestValidateDoorSteps(t *testing.T) {
+	t.Parallel()
+	props := &[]rawschema.Prop{
+		{Id: "door", Door: &rawschema.DoorRaw{}},
+		{Id: "crate"},
+	}
+	tests := []struct {
+		name    string
+		propID  string
+		wantErr error
+	}{
+		{name: "扉の欄を持つ置物は通る", propID: "door"},
+		{name: "扉の欄を持たない置物はエラー", propID: "crate", wantErr: errDoorStepNotDoor},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			err := validateDoorSteps(rawschema.Raws{Props: props, DoorSteps: &[]rawschema.DoorStep{{Id: "doors", PropId: tt.propID}}})
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+		})
+	}
+}
+
+func TestValidateDungeonPortals(t *testing.T) {
+	t.Parallel()
+	props := &[]rawschema.Prop{
+		{Id: "warp_next", WarpNextTrigger: &rawschema.WarpNextTriggerRaw{}},
+		{Id: "warp_prev", WarpPrevTrigger: &rawschema.WarpPrevTriggerRaw{}},
+	}
+	tests := []struct {
+		name    string
+		next    string
+		prev    string
+		wantErr error
+	}{
+		{name: "向きに合うワープを指せば通る", next: "warp_next", prev: "warp_prev"},
+		{name: "次の階へ戻るポータルを指すとエラー", next: "warp_prev", prev: "warp_prev", wantErr: errDungeonPortalNoTrigger},
+		{name: "上の階へ進むポータルを指すとエラー", next: "warp_next", prev: "warp_next", wantErr: errDungeonPortalNoTrigger},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			err := validateDungeonPortals(rawschema.Raws{Props: props, Dungeons: &[]rawschema.Dungeon{{Id: "ruins", NextPortal: tt.next, PrevPortal: tt.prev}}})
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+		})
+	}
+}
+
+func TestValidateCubes(t *testing.T) {
+	t.Parallel()
+	items := &[]rawschema.Item{
+		{Id: "controls", Deployable: &rawschema.Deployable{CubeControls: &rawschema.CubeControls{}}},
+		{Id: "frame", Deployable: &rawschema.Deployable{Frame: &rawschema.CubeFrame{}}},
+		{Id: "stick"},
+	}
+	tests := []struct {
+		name     string
+		controls string
+		frame    string
+		wantErr  error
+	}{
+		{name: "操縦盤と枠を指せば通る", controls: "controls", frame: "frame"},
+		{name: "操縦盤に枠を指すとエラー", controls: "frame", frame: "frame", wantErr: errCubePartWrongKind},
+		{name: "枠に装着できない物を指すとエラー", controls: "controls", frame: "stick", wantErr: errCubePartWrongKind},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			err := validateCubes(rawschema.Raws{Items: items, Cubes: &[]rawschema.Cube{{Id: "cube", Controls: tt.controls, Frame: tt.frame}}})
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+		})
+	}
+}
+
+func TestValidateCubes_最初の設備(t *testing.T) {
+	t.Parallel()
+	items := &[]rawschema.Item{
+		{Id: "controls", Deployable: &rawschema.Deployable{CubeControls: &rawschema.CubeControls{}}},
+		{Id: "frame", Deployable: &rawschema.Deployable{Frame: &rawschema.CubeFrame{}}},
+		{Id: "storage", Deployable: &rawschema.Deployable{Storage: &rawschema.StorageRaw{}}},
+		{Id: "lamp", Deployable: &rawschema.Deployable{}},
+		{Id: "bread"},
+	}
+	tests := []struct {
+		name     string
+		facility rawschema.CubeStartingFacility
+		wantErr  error
+	}{
+		{name: "収納に中身を入れるのは通る", facility: rawschema.CubeStartingFacility{Id: "storage", Contents: []rawschema.EntityID{"bread"}}},
+		{name: "中身の無い設備は通る", facility: rawschema.CubeStartingFacility{Id: "lamp"}},
+		{name: "収納でない設備に中身を入れるとエラー", facility: rawschema.CubeStartingFacility{Id: "lamp", Contents: []rawschema.EntityID{"bread"}}, wantErr: errCubeStartingNoStorage},
+		{name: "装着できない物はエラー", facility: rawschema.CubeStartingFacility{Id: "bread"}, wantErr: errCubeStartingFacility},
+		{name: "操縦盤はエラー", facility: rawschema.CubeStartingFacility{Id: "controls"}, wantErr: errCubeStartingFacility},
+		{name: "枠はエラー", facility: rawschema.CubeStartingFacility{Id: "frame"}, wantErr: errCubeStartingFacility},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			err := validateCubes(rawschema.Raws{Items: items, Cubes: &[]rawschema.Cube{{
+				Id: "cube", Controls: "controls", Frame: "frame", StartingFacilities: []rawschema.CubeStartingFacility{tt.facility},
+			}}})
 			if tt.wantErr == nil {
 				require.NoError(t, err)
 				return

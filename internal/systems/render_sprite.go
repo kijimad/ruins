@@ -536,7 +536,7 @@ func drawAutotileNumbers(world w.World, screen *ebiten.Image, view spriteView) {
 	q := query.ActiveFilter3[gc.SpriteRender, gc.GridElement, gc.Tile](world).Query()
 	for q.Next() {
 		sr, g, _ := q.Get()
-		if sr.SpriteSheetName != "tile" || !view.contains(g.Coord) {
+		if !view.contains(g.Coord) {
 			continue
 		}
 		_, n, ok := strings.CutLast(sr.SpriteKey, "_")

@@ -130,6 +130,8 @@ SpriteKey = "warp_next"
 Depth = "decal"
 
 [Props.EnemySpawner]
+EnemyTable = "nest"
+Facility = "nest"
 
 [[Props]]
 Name = "岩"
@@ -150,7 +152,7 @@ Depth = "decal"
 	rock, err := NewPropSpec(raws, "岩")
 	require.NoError(t, err)
 
-	assert.Equal(t, &gc.EnemySpawner{}, spawner.EnemySpawner, "暦は置く時に決める")
+	assert.Equal(t, &gc.EnemySpawner{EnemyTable: "nest", Facility: "nest"}, spawner.EnemySpawner, "暦は置く時に決める")
 	assert.Nil(t, rock.EnemySpawner)
 }
 

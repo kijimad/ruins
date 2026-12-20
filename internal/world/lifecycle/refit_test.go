@@ -110,7 +110,7 @@ func TestMoveToInstalled_モジュールの着脱でキューブの燃料を上�
 	world := testutil.InitTestWorld(t)
 	player, err := SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
 	require.NoError(t, err)
-	cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	module, err := SpawnBackpackItem(world, "cube_fuel_module", 1)
 	require.NoError(t, err)
@@ -129,7 +129,7 @@ func TestMoveToInstalled_モジュールの着脱でキューブの燃料を上�
 func TestRefitOwner_能力値と燃料タンクを両方持つ実体はどちらも合わせ直す(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	world.Components.Abilities.Add(cube, &gc.Abilities{Agility: gc.Ability{Base: 5}})
 	world.Components.TurnBased.Add(cube, &gc.TurnBased{AP: gc.IntPool{Current: 999, Max: 999}})

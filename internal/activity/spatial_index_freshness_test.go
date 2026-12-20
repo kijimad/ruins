@@ -19,7 +19,7 @@ func TestSpatialIndex_地形と置物が変わるたびに全走査と同じ答�
 	world := testutil.InitTestWorld(t)
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 
 	matchesFullScan := func(step string) {
@@ -54,7 +54,7 @@ func TestSpatialIndex_地形と置物が変わるたびに全走査と同じ答�
 	require.NoError(t, err)
 	matchesFullScan("置物の生成")
 
-	door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: 8, Y: 5}, gc.DoorOrientationHorizontal)
+	door, err := lifecycle.SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: 8, Y: 5}, gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
 	matchesFullScan("扉の生成")
 	require.NoError(t, lifecycle.OpenDoor(world, door))

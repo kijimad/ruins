@@ -1,12 +1,7 @@
 package activity
 
 import (
-	"errors"
-
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/consts"
-	"github.com/kijimaD/ruins/internal/engine/plane"
-	"github.com/kijimaD/ruins/internal/gamelog"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/lifecycle"
 	"github.com/kijimaD/ruins/internal/world/query"
@@ -29,7 +24,7 @@ type useEffect interface {
 var eatEffects = []useEffect{nutritionEffect{}}
 
 // useEffects は手当てや道具として外から働く効果の一覧。HP の回復は、飲む回復薬も手当てとしてここに置く
-var useEffects = []useEffect{healEffect{}, remedyEffect{}, escapeEffect{}, cubeCoreEffect{}}
+var useEffects = []useEffect{healEffect{}, remedyEffect{}, escapeEffect{}}
 
 // healEffect は HP を回復する
 type healEffect struct{}
@@ -105,42 +100,4 @@ func (escapeEffect) check(_ *ConsumeBehavior, _, _ ecs.Entity, _ w.World) error 
 
 func (escapeEffect) apply(_ *ConsumeBehavior, _ *gc.Activity, _, _ ecs.Entity, world w.World) error {
 	return lifecycle.RequestStateChange(world, gc.EscapeEvent())
-}
-
-// cubeCoreEffect は使用者の近くに、停めた新しいキューブを組み上げる。キューブはいくつあってもよい
-type cubeCoreEffect struct{}
-
-func (cubeCoreEffect) present(world w.World, item ecs.Entity) bool {
-	return world.Components.CubeCore.Has(item)
-}
-
-func (cubeCoreEffect) check(_ *ConsumeBehavior, actor, _ ecs.Entity, world w.World) error {
-	if !query.IsOnOverworld(world) {
-		return &UserError{Msg: query.T(world, "The cube can only be assembled outdoors.")}
-	}
-	if _, ok := cubeAssemblySpace(world, actor); !ok {
-		return &UserError{Msg: query.T(world, "There is no room to assemble the cube.")}
-	}
-	return nil
-}
-
-func (cubeCoreEffect) apply(_ *ConsumeBehavior, _ *gc.Activity, actor, _ ecs.Entity, world w.World) error {
-	center, ok := cubeAssemblySpace(world, actor)
-	if !ok {
-		return errors.New("no space to assemble the cube")
-	}
-	if _, err := lifecycle.SpawnCube(world, center); err != nil {
-		return err
-	}
-	gamelog.New(query.GetGameLog(world)).Markup(query.T(world, "A new cube has been assembled.")).Log()
-	return nil
-}
-
-// cubeAssemblyReach は組み上げる車体の中心を探す、使用者からの輪の数
-const cubeAssemblyReach consts.Tile = 3
-
-// cubeAssemblySpace は actor の近くで、最初の形の車体を置ける操縦盤のマスを返す
-func cubeAssemblySpace(world w.World, actor ecs.Entity) (plane.Coord[consts.Tile], bool) {
-	from := world.Components.GridElement.Get(actor).Coord
-	return query.FindBodySpace(world, gc.InvalidEntity, from, query.DefaultBodyShape(), cubeAssemblyReach)
 }

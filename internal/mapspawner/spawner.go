@@ -195,7 +195,7 @@ func spawnProps(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY c
 func spawnDoors(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY consts.Tile) error {
 	for _, door := range metaPlan.Doors {
 		tileX, tileY := door.X+offsetX, door.Y+offsetY
-		_, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: tileX, Y: tileY}, door.Orientation)
+		_, err := lifecycle.SpawnDoor(world, door.Name, plane.Coord[consts.Tile]{X: tileX, Y: tileY}, door.Orientation)
 		if err != nil {
 			return fmt.Errorf("failed to spawn door (%d, %d): %w", door.X, door.Y, err)
 		}
@@ -207,7 +207,7 @@ func spawnDoors(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY c
 func spawnPortals(world w.World, metaPlan *mapplanner.MetaPlan, offsetX, offsetY consts.Tile) error {
 	for _, portal := range metaPlan.NextPortals {
 		tileX, tileY := portal.X+offsetX, portal.Y+offsetY
-		_, err := lifecycle.SpawnProp(world, "warp_next", tileX, tileY)
+		_, err := lifecycle.SpawnProp(world, portal.Name, tileX, tileY)
 		if err != nil {
 			return fmt.Errorf("failed to spawn NextPortal (%d, %d): %w", portal.X, portal.Y, err)
 		}

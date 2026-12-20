@@ -116,6 +116,7 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 		return b, nil
 	}
 
+	door := doorOf(world.Resources.RawMaster)
 	tiles := g.tiles.get()
 	occupied := make(map[plane.Coord[consts.Tile]]bool)
 	lootRNG := rand.New(rand.NewPCG(seed, 0x4))
@@ -150,7 +151,7 @@ func spawnFacility(world w.World, g chunkGeom, cells [][]maptemplate.MapCell, ox
 			if left && right {
 				orientation = gc.DoorOrientationVertical
 			}
-			if err := spawnFacilityCell(world, g.tiles, cell, pos, orientation, fac, danger, lootRNG, beingRNG); err != nil {
+			if err := spawnFacilityCell(world, g.tiles, cell, door(cell), pos, orientation, fac, danger, lootRNG, beingRNG); err != nil {
 				return nil, nil, err
 			}
 		}
@@ -192,11 +193,11 @@ func spawnFacilityTile(world w.World, tiles map[gc.GridElement]ecs.Entity, pos p
 	return nil
 }
 
-// spawnFacilityCell はマスの扉、家具と収納の中身、地面の飾り、床の戦利品、敵を pos へ置く。扉の向きは呼び出し側が壁から決める
-func spawnFacilityCell(world w.World, ix *tileIndex, cell maptemplate.MapCell, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation, fac string, danger consts.Danger, lootRNG, beingRNG *rand.Rand) error {
+// spawnFacilityCell はマスの扉、家具と収納の中身、地面の飾り、床の戦利品、敵を pos へ置く。isDoor はマスの置物が扉か。扉の向きは呼び出し側が壁から決める
+func spawnFacilityCell(world w.World, ix *tileIndex, cell maptemplate.MapCell, isDoor bool, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation, fac string, danger consts.Danger, lootRNG, beingRNG *rand.Rand) error {
 	switch {
-	case cell.Prop == "door":
-		door, err := lifecycle.SpawnDoor(world, pos, orientation)
+	case isDoor:
+		door, err := lifecycle.SpawnDoor(world, cell.Prop, pos, orientation)
 		if err != nil {
 			return fmt.Errorf("failed to place facility door at %d,%d: %w", pos.X, pos.Y, err)
 		}

@@ -192,12 +192,12 @@ func TestShowTileInteractionMessage_足元の置物の名前を出す(t *testing
 		}, []string{"There is an up staircase. Press Enter to move."}},
 		{"遺跡の入口は専用の文だけ出す", func(t *testing.T, world w.World) {
 			t.Helper()
-			_, err := lifecycle.SpawnDungeonEntrance(world, 10, 10, "森")
+			_, err := lifecycle.SpawnDungeonEntrance(world, "dungeon_entrance", 10, 10, "森")
 			require.NoError(t, err)
 		}, []string{"There is a ruins entrance. Press Enter to enter."}},
 		{"開いた扉の上では出さない", func(t *testing.T, world w.World) {
 			t.Helper()
-			door, err := lifecycle.SpawnDoor(world, here.Coord, gc.DoorOrientationHorizontal)
+			door, err := lifecycle.SpawnDoor(world, "door", here.Coord, gc.DoorOrientationHorizontal)
 			require.NoError(t, err)
 			require.NoError(t, lifecycle.OpenDoor(world, door))
 		}, []string{}},

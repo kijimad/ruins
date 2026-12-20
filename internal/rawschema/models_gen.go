@@ -254,8 +254,43 @@ type BodyAttack struct {
 	Name EntityName `json:"name"`
 }
 
+// BodyFunc 部位の不調が下げる身体機能
+type BodyFunc string
+
+// Defines values for BodyFunc.
+const (
+	BodyFuncConsciousness BodyFunc = "consciousness"
+	BodyFuncManipulation  BodyFunc = "manipulation"
+	BodyFuncMoving        BodyFunc = "moving"
+	BodyFuncSight         BodyFunc = "sight"
+)
+
+// Valid indicates whether the value is a known member of the BodyFunc enum.
+func (e BodyFunc) Valid() bool {
+	switch e {
+	case BodyFuncConsciousness:
+		return true
+	case BodyFuncManipulation:
+		return true
+	case BodyFuncMoving:
+		return true
+	case BodyFuncSight:
+		return true
+	default:
+		return false
+	}
+}
+
+// BodyFuncValues は BodyFunc の値を、スキーマに書いた順に返す。
+func BodyFuncValues() []BodyFunc {
+	return []BodyFunc{BodyFuncConsciousness, BodyFuncManipulation, BodyFuncMoving, BodyFuncSight}
+}
+
 // BodyPart 部位。部位の集合と身体機能との対応は Go が持ち、raw は表示名と命中の重みを持つ
 type BodyPart struct {
+	// BodyFunc この部位の不調が下げる身体機能
+	BodyFunc BodyFunc `json:"bodyFunc"`
+
 	// HitWeight 戦闘の命中抽選の重み。0 は命中先にならない
 	HitWeight EntryWeight `json:"hitWeight"`
 
@@ -516,11 +551,26 @@ type CrashSite struct {
 	Weight int32 `json:"weight"`
 }
 
+// Cube 運転する設備の車。車体は枠をつないだ形で、名前と説明のほかは載せた設備から導く
+type Cube struct {
+	// Controls 車体に1つ載る操縦盤の設備。cubeControls を持つ装着アイテムを指す
+	Controls EntityID `json:"controls"`
+
+	Description EntityDescription `json:"description"`
+
+	// Frame 車体の最初の形を組む枠。frame を持つ装着アイテムを指す
+	Frame EntityID `json:"frame"`
+
+	Id EntityID `json:"id"`
+
+	Name EntityName `json:"name"`
+
+	// StartingFacilities ゲームを始めるときに車体へ載せておく設備
+	StartingFacilities []CubeStartingFacility `json:"startingFacilities"`
+}
+
 // CubeControls 操縦盤の印。値を持たない
 type CubeControls = map[string]interface{}
-
-// CubeCore キューブの核。使うと隣に新しいキューブが組み上がる
-type CubeCore = map[string]interface{}
 
 // CubeFrame 車体の枠の印。値を持たない
 type CubeFrame = map[string]interface{}
@@ -528,6 +578,19 @@ type CubeFrame = map[string]interface{}
 // CubeModule キューブモジュール設定。装着すると燃料タンクの容量を広げる
 type CubeModule struct {
 	FuelCapacityBonus FuelCapacityBonus `json:"fuelCapacityBonus"`
+}
+
+// CubeStartingFacility ゲームを始めるときに車体へ載せておく設備1つ
+type CubeStartingFacility struct {
+	// Contents 設備の容器へ入れておく物
+	Contents []EntityID `json:"contents"`
+
+	Id EntityID `json:"id"`
+
+	// X 操縦盤からの相対位置
+	X int `json:"x"`
+
+	Y int `json:"y"`
 }
 
 // DamageBonus ダメージ補正値
@@ -758,6 +821,9 @@ type DoorStep struct {
 	Chance Chance `json:"chance"`
 
 	Id EntityID `json:"id"`
+
+	// PropId 置く扉の置物。扉の欄を持つ行を指す
+	PropId EntityID `json:"propId"`
 }
 
 // DropTable ドロップテーブル
@@ -811,9 +877,18 @@ type Dungeon struct {
 
 	Name EntityName `json:"name"`
 
+	// NextPortal 次の階へ進むポータルの置物。warpNextTrigger を持つ行を指す
+	NextPortal EntityID `json:"nextPortal"`
+
 	// Planners フロアの間取りの抽選表。行の順に重みを積む
 	Planners []DungeonPlannerWeight `json:"planners"`
+
+	// PrevPortal 1つ上の階へ戻るポータルの置物。warpPrevTrigger を持つ行を指す
+	PrevPortal EntityID `json:"prevPortal"`
 }
+
+// DungeonEntranceRaw 遺跡の入口。触れると、置いたときに決めた遺跡へ入る
+type DungeonEntranceRaw = map[string]interface{}
 
 // DungeonPlannerWeight ダンジョンの間取りと、フロアごとに選ばれる重み
 type DungeonPlannerWeight struct {
@@ -859,7 +934,13 @@ func ElementValues() []Element {
 }
 
 // EnemySpawnerRaw 巣の敵を呼び続けるスポナー
-type EnemySpawnerRaw = map[string]interface{}
+type EnemySpawnerRaw struct {
+	// EnemyTable 湧かせる敵を引く enemyTables の id
+	EnemyTable EntityID `json:"enemyTable"`
+
+	// Facility 巣として建てる施設。絵はこのスポナーを含む。俯瞰図には施設の記号を出す
+	Facility EntityID `json:"facility"`
+}
 
 // EnemyTable 敵テーブル
 type EnemyTable struct {
@@ -925,6 +1006,14 @@ func (e EnergyKind) Valid() bool {
 // EnergyKindValues は EnergyKind の値を、スキーマに書いた順に返す。
 func EnergyKindValues() []EnergyKind {
 	return []EnergyKind{EnergyKindHeat, EnergyKindOil, EnergyKindElectric}
+}
+
+// EnergyKindRow ためる物の種別ごとの決まり。raw の energyKinds の行で、種別1つに行1つ
+type EnergyKindRow struct {
+	// BurnsFuel 燃やせる物をくべてためる。くべた量はほかの入れ物へ移せず、抜けない。偽なら同じ種別の入れ物どうしで移し、抜ける
+	BurnsFuel bool `json:"burnsFuel"`
+
+	Id EnergyKind `json:"id"`
 }
 
 // EnergyStore ためる物。種別ごとに単位が違い、熱は熱量、油と電気は灯りが1分に使う量
@@ -1520,9 +1609,6 @@ type Item struct {
 
 	Consumable *Consumable `json:"consumable,omitempty"`
 
-	// CubeCore キューブの核。使うと隣に新しいキューブが組み上がる
-	CubeCore *CubeCore `json:"cubeCore,omitempty"`
-
 	CubeModule *CubeModule `json:"cubeModule,omitempty"`
 
 	Deployable *Deployable `json:"deployable,omitempty"`
@@ -1818,6 +1904,9 @@ type Member struct {
 
 	Name EntityName `json:"name"`
 
+	// Needs 体が持つ欲求。持つ欲求だけが進み、体の訴えになる。食べる・眠る・暖まる道を持つ者だけに書く。AI はその道を持たないので、AI で動く者には書かない
+	Needs *[]MemberNeed `json:"needs,omitempty"`
+
 	Player *IsPlayer `json:"player,omitempty"`
 
 	// RemainsId 死んだときに足元へ残す跡。省くと何も残さない
@@ -1826,6 +1915,9 @@ type Member struct {
 	SpriteKey SpriteKey `json:"spriteKey"`
 
 	SpriteSheetName SpriteSheetName `json:"spriteSheetName"`
+
+	// StartingCube ゲームを始めるときに近くへ停めるキューブの cubes の id。省くとキューブを置かない
+	StartingCube *EntityID `json:"startingCube,omitempty"`
 
 	// StartingEquips 生成時に装備して持たせるアイテム。startingItems より先に持たせる
 	StartingEquips *[]ProfessionEquip `json:"startingEquips,omitempty"`
@@ -1837,6 +1929,38 @@ type Member struct {
 	Stock *[]ProfessionItem `json:"stock,omitempty"`
 
 	ViewDistance *ViewDistance `json:"viewDistance,omitempty"`
+}
+
+// MemberNeed member の体が持つ欲求
+type MemberNeed string
+
+// Defines values for MemberNeed.
+const (
+	MemberNeedBodyTemp MemberNeed = "body_temp"
+	MemberNeedFatigue  MemberNeed = "fatigue"
+	MemberNeedHunger   MemberNeed = "hunger"
+	MemberNeedWetness  MemberNeed = "wetness"
+)
+
+// Valid indicates whether the value is a known member of the MemberNeed enum.
+func (e MemberNeed) Valid() bool {
+	switch e {
+	case MemberNeedBodyTemp:
+		return true
+	case MemberNeedFatigue:
+		return true
+	case MemberNeedHunger:
+		return true
+	case MemberNeedWetness:
+		return true
+	default:
+		return false
+	}
+}
+
+// MemberNeedValues は MemberNeed の値を、スキーマに書いた順に返す。
+func MemberNeedValues() []MemberNeed {
+	return []MemberNeed{MemberNeedHunger, MemberNeedFatigue, MemberNeedWetness, MemberNeedBodyTemp}
 }
 
 // MessageKey メッセージリソースのキー
@@ -2322,6 +2446,8 @@ type Prop struct {
 
 	Door *DoorRaw `json:"door,omitempty"`
 
+	DungeonEntrance *DungeonEntranceRaw `json:"dungeonEntrance,omitempty"`
+
 	EnemySpawner *EnemySpawnerRaw `json:"enemySpawner,omitempty"`
 
 	EnergyConsumer *EnergyConsumer `json:"energyConsumer,omitempty"`
@@ -2423,6 +2549,8 @@ type Raws struct {
 
 	CrashSites *[]CrashSite `json:"crashSites,omitempty"`
 
+	Cubes *[]Cube `json:"cubes,omitempty"`
+
 	Decors *[]Decor `json:"decors,omitempty"`
 
 	Dialogues *[]Dialogue `json:"dialogues,omitempty"`
@@ -2436,6 +2564,8 @@ type Raws struct {
 	Dungeons *[]Dungeon `json:"dungeons,omitempty"`
 
 	EnemyTables *[]EnemyTable `json:"enemyTables,omitempty"`
+
+	EnergyKinds *[]EnergyKindRow `json:"energyKinds,omitempty"`
 
 	Facilities *[]Facility `json:"facilities,omitempty"`
 

@@ -6,7 +6,6 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/raw"
-	"github.com/kijimaD/ruins/internal/rawschema"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -112,7 +111,7 @@ func TransferableEnergy(world w.World, from, to ecs.Entity) gc.EnergyAmount {
 		return 0
 	}
 	src, dst := world.Components.EnergyStore.Get(from), world.Components.EnergyStore.Get(to)
-	if src.Kind != dst.Kind || src.Kind == rawschema.EnergyKindHeat {
+	if src.Kind != dst.Kind || raw.BurnsFuel(world.Resources.RawMaster, src.Kind) {
 		return 0
 	}
 	space, bounded := EnergySpace(world, to)

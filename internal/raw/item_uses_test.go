@@ -29,7 +29,6 @@ func itemUseChecks(it *rawschema.Item, material rawschema.Material, recipeInputs
 	heal := it.ProvidesHealing != nil || it.Remedy != nil
 	throw := it.Throw != nil
 	escape := it.EscapeDevice != nil
-	core := it.CubeCore != nil
 	return []itemUseCheck{
 		{"着る", it.Wearable != nil},
 		{"近接", it.Melee != nil},
@@ -38,7 +37,7 @@ func itemUseChecks(it *rawschema.Item, material rawschema.Material, recipeInputs
 		{"食べる", eat},
 		{"治す", heal},
 		{"投げる", throw},
-		{"使う", it.Consumable != nil && !eat && !heal && !throw && !escape && !core},
+		{"使う", it.Consumable != nil && !eat && !heal && !throw && !escape},
 		{"読む", it.Book != nil},
 		{"道具", it.Tool != nil},
 		{"設置", it.Deployable != nil},
@@ -46,7 +45,6 @@ func itemUseChecks(it *rawschema.Item, material rawschema.Material, recipeInputs
 		{"照らす", it.LightSource != nil},
 		{"脱出", escape},
 		{"キューブの部品", it.CubeModule != nil},
-		{"キューブの核", core},
 		{"燃料", material.HeatPerKg > 0},
 		{"解体", material.Disassembly != nil},
 		{"作成の材料", recipeInputs[it.Id]},

@@ -19,7 +19,6 @@ var Registry = []Def{
 	{Field: "Material"},           // 材質を保持する。可燃性と燃焼熱量の算出根拠。不燃の材質も持つ
 	{Field: "FireStarter"},        // 火種の道具のマーカー。持っていると火種の要る物を点けられる
 	{Field: "EscapeDevice"},       // 脱出の装置のマーカー。使うとクリアになる
-	{Field: "CubeCore"},           // キューブの核のマーカー。使うと隣に新しいキューブが組み上がる
 	{Field: "Perishable"},         // 腐敗する食料の累積の劣化と保存期間と劣化の速さを保持する
 	{Field: "StorageCapacity"},    // 収納とキューブに入る重さの上限を表す
 	{Field: "Melee"},              // 近接攻撃の性能を保持する
@@ -93,6 +92,7 @@ var Registry = []Def{
 	{Field: "Dead"},           // 死亡状態であることを示す
 	{Field: "TurnBased"},      // アクションポイントを管理する
 	{Field: "HealthStatus"},   // 部位ごとの健康状態を保持する
+	{Field: "BodyTemp"},       // 体温を保つ体の、平熱からのずれを保持する
 	{Field: "Skills"},         // スキルセットを保持する
 
 	// event ================

@@ -13,6 +13,11 @@ import (
 
 var (
 	errZoneNoBaseFacility            = errors.New("zone has no base facility")
+	errDoorStepNotDoor               = errors.New("door step prop has no door")
+	errDungeonPortalNoTrigger        = errors.New("dungeon portal prop has no warp trigger")
+	errCubePartWrongKind             = errors.New("cube part item is not the required deployable")
+	errCubeStartingFacility          = errors.New("cube starting facility is not a facility")
+	errCubeStartingNoStorage         = errors.New("cube starting facility has contents but no storage")
 	errDistrictSizeOutOfSlot         = errors.New("district size does not fit in its slot")
 	errDistrictTooShort              = errors.New("district is shorter than its layers")
 	errDistrictLayers                = errors.New("district layers do not fit its pattern")
@@ -62,10 +67,88 @@ func validateRules(raws rawschema.Raws) error {
 		validateWeathers,
 		validateGrounds,
 		validateNeedStages,
+		validateDoorSteps,
+		validateDungeonPortals,
+		validateCubes,
 	}
 	for _, v := range validators {
 		if err := v(raws); err != nil {
 			return err
+		}
+	}
+	return nil
+}
+
+// validateDoorSteps は扉を置く段が指す置物が、扉の欄を持つことを検証する
+func validateDoorSteps(raws rawschema.Raws) error {
+	for _, step := range PtrSlice(raws.DoorSteps) {
+		prop, err := GetProp(raws, step.PropId)
+		if err != nil {
+			return fmt.Errorf("door step %q: %w", step.Id, err)
+		}
+		if prop.Door == nil {
+			return fmt.Errorf("door step %q prop %q: %w", step.Id, step.PropId, errDoorStepNotDoor)
+		}
+	}
+	return nil
+}
+
+// validateDungeonPortals はダンジョンが指すポータルの置物が、向きに合うワープの欄を持つことを検証する
+func validateDungeonPortals(raws rawschema.Raws) error {
+	dungeons := PtrSlice(raws.Dungeons)
+	for i := range dungeons {
+		d := &dungeons[i]
+		next, err := GetProp(raws, d.NextPortal)
+		if err != nil {
+			return fmt.Errorf("dungeon %q next portal: %w", d.Id, err)
+		}
+		if next.WarpNextTrigger == nil {
+			return fmt.Errorf("dungeon %q next portal %q: %w", d.Id, d.NextPortal, errDungeonPortalNoTrigger)
+		}
+		prev, err := GetProp(raws, d.PrevPortal)
+		if err != nil {
+			return fmt.Errorf("dungeon %q prev portal: %w", d.Id, err)
+		}
+		if prev.WarpPrevTrigger == nil {
+			return fmt.Errorf("dungeon %q prev portal %q: %w", d.Id, d.PrevPortal, errDungeonPortalNoTrigger)
+		}
+	}
+	return nil
+}
+
+// validateCubes はキューブの操縦盤と枠が、それぞれ操縦盤と枠の装着アイテムを指すことを検証する。
+// 最初の設備は、操縦盤と枠でない装着アイテムで、中身を入れるなら収納を持つことを検証する
+func validateCubes(raws rawschema.Raws) error {
+	for _, c := range PtrSlice(raws.Cubes) {
+		parts := []struct {
+			id string
+			ok func(*rawschema.Deployable) bool
+		}{
+			{c.Controls, func(d *rawschema.Deployable) bool { return d.CubeControls != nil }},
+			{c.Frame, func(d *rawschema.Deployable) bool { return d.Frame != nil }},
+		}
+		for _, p := range parts {
+			item, ok := FindByKey(raws.Items, func(i rawschema.Item) string { return i.Id }, p.id)
+			if !ok {
+				return fmt.Errorf("cube %q: %w", c.Id, NewKeyNotFoundError(p.id, "Items"))
+			}
+			if item.Deployable == nil || !p.ok(item.Deployable) {
+				return fmt.Errorf("cube %q part %q: %w", c.Id, p.id, errCubePartWrongKind)
+			}
+		}
+		for _, f := range c.StartingFacilities {
+			item, ok := FindByKey(raws.Items, func(i rawschema.Item) string { return i.Id }, f.Id)
+			if !ok {
+				return fmt.Errorf("cube %q starting facility: %w", c.Id, NewKeyNotFoundError(f.Id, "Items"))
+			}
+			// 操縦盤と枠は車体の決まりで置くので、最初の設備にしない
+			d := item.Deployable
+			if d == nil || d.CubeControls != nil || d.Frame != nil {
+				return fmt.Errorf("cube %q starting facility %q: %w", c.Id, f.Id, errCubeStartingFacility)
+			}
+			if len(f.Contents) > 0 && d.Storage == nil {
+				return fmt.Errorf("cube %q starting facility %q: %w", c.Id, f.Id, errCubeStartingNoStorage)
+			}
 		}
 	}
 	return nil

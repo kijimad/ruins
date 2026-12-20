@@ -214,7 +214,7 @@ func TestMetaPlan_existPlannedEntityOnTile_計画済みの種類ごとに座標�
 		name string
 		plan MetaPlan
 	}{
-		{"次のポータル", MetaPlan{NextPortals: []plane.Coord[consts.Tile]{pos}}},
+		{"次のポータル", MetaPlan{NextPortals: []PortalSpec{{Coord: pos}}}},
 		{"NPC", MetaPlan{NPCs: []NPCSpec{{Coord: pos}}}},
 		{"アイテム", MetaPlan{Items: []ItemSpec{{Coord: pos}}}},
 		{"Prop", MetaPlan{Props: []PropsSpec{{Coord: pos}}}},
@@ -233,7 +233,7 @@ func TestMetaPlan_existPlannedEntityOnTile_座標が重ならなければ偽を�
 
 	other := plane.Coord[consts.Tile]{X: 9, Y: 9}
 	plan := MetaPlan{
-		NextPortals: []plane.Coord[consts.Tile]{other},
+		NextPortals: []PortalSpec{{Coord: other}},
 		NPCs:        []NPCSpec{{Coord: other}},
 		Items:       []ItemSpec{{Coord: other}},
 		Props:       []PropsSpec{{Coord: other}},

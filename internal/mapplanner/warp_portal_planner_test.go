@@ -133,7 +133,7 @@ func TestPortalPlanner_PlanMeta(t *testing.T) {
 
 		// NextPortalsが到達可能であることを確認
 		for _, portal := range chain.PlanData.NextPortals {
-			assert.True(t, pathFinder.IsReachable(playerPos, portal),
+			assert.True(t, pathFinder.IsReachable(playerPos, portal.Coord),
 				"NextPortal(%d,%d)がプレイヤー位置(%d,%d)から到達不能", portal.X, portal.Y, playerPos.X, playerPos.Y)
 		}
 
@@ -165,7 +165,7 @@ func TestPortalPlanner_PlanMeta(t *testing.T) {
 			pathFinder := NewPathFinder(&chain.PlanData)
 
 			for _, portal := range chain.PlanData.NextPortals {
-				path := pathFinder.FindPath(playerPos, portal)
+				path := pathFinder.FindPath(playerPos, portal.Coord)
 				// フォールバックで配置された場合は距離が短い可能性があるため、到達可能であることだけ確認
 				assert.NotEmpty(t, path, "seed=%d: NextPortalに到達不能", seed)
 			}

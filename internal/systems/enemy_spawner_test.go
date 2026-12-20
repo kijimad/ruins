@@ -9,6 +9,7 @@ import (
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/overworld"
+	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -219,7 +220,7 @@ func TestIsNestSite(t *testing.T) {
 		{"開けた所なら置ける", func(*testing.T, w.World) {}, true},
 		{"扉があれば置かない", func(t *testing.T, world w.World) {
 			t.Helper()
-			_, err := lifecycle.SpawnDoor(world, at(15, 15), gc.DoorOrientationHorizontal)
+			_, err := lifecycle.SpawnDoor(world, "door", at(15, 15), gc.DoorOrientationHorizontal)
 			require.NoError(t, err)
 		}, false},
 		{"通れない地形のタイルがあれば置かない", func(t *testing.T, world w.World) {
@@ -234,7 +235,7 @@ func TestIsNestSite(t *testing.T) {
 		}, false},
 		{"キューブがあれば置かない", func(t *testing.T, world w.World) {
 			t.Helper()
-			_, err := lifecycle.SpawnCube(world, at(15, 15))
+			_, err := lifecycle.SpawnCube(world, "cube", at(15, 15))
 			require.NoError(t, err)
 		}, false},
 		{"床のアイテムがあれば置かない", func(t *testing.T, world w.World) {
@@ -294,4 +295,14 @@ func TestEnemySpawnerSystem_巣の建物を置ける区画が無ければ開け�
 		}
 	}
 	assert.Equal(t, 0, crates, "巣の建物は置かない")
+}
+
+// TestEnemySpawnerProp_名指しする行がスポナーの欄を持つ は、Go が名指しするスポナーの置物の行を実データで確かめる。
+// 名前を変えたり欄を消したりすると、災厄が起きる時でなくテストで止まる
+func TestEnemySpawnerProp_名指しする行がスポナーの欄を持つ(t *testing.T) {
+	t.Parallel()
+	prop, err := raw.GetProp(testutil.InitTestWorld(t).Resources.RawMaster, enemySpawnerProp)
+	require.NoError(t, err)
+	require.NotNil(t, prop.EnemySpawner)
+	assert.Equal(t, rawschema.EnemySpawnerRaw{EnemyTable: "nest", Facility: "nest"}, *prop.EnemySpawner)
 }

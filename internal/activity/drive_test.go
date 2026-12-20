@@ -22,9 +22,9 @@ func TestExecuteDriveAction_上の入力で車体と設備とプレイヤーを�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, center)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
-	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+	require.NoError(t, lifecycle.LoadStartingFacilities(world, "cube", cube))
 	loose, err := lifecycle.SpawnFieldItem(world, "bread", 9, 12, 1)
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, cube)
@@ -91,7 +91,7 @@ func TestExecuteDriveAction_運転できないときは動かず燃料も使わ�
 			world := testutil.InitTestWorld(t)
 			_, err := lifecycle.SpawnPlayer(world, center, "ash")
 			require.NoError(t, err)
-			cube, err := lifecycle.SpawnCube(world, center)
+			cube, err := lifecycle.SpawnCube(world, "cube", center)
 			require.NoError(t, err)
 			lifecycle.StartDriving(world, cube)
 			tt.setup(t, world, cube)
@@ -114,7 +114,7 @@ func TestExecuteDriveAction_運転の1歩は動いた先の車体で一番大き
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, center)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
 	_, err = lifecycle.SpawnProp(world, "chair", 8, 9)
 	require.NoError(t, err)
@@ -134,7 +134,7 @@ func TestExecuteMoveAction_操縦盤から外れていれば車体を停めて�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center.Add(plane.Coord[consts.Tile]{X: 1, Y: 1}), "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, center)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, cube)
 
@@ -156,10 +156,10 @@ func TestExecuteInteraction_遺跡へ入るときは運転しているキュー�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, center)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
 	lifecycle.StartDriving(world, cube)
-	entrance, err := lifecycle.SpawnDungeonEntrance(world, center.X, center.Y, "亡者の森")
+	entrance, err := lifecycle.SpawnDungeonEntrance(world, "dungeon_entrance", center.X, center.Y, "亡者の森")
 	require.NoError(t, err)
 
 	_, err = ExecuteInteraction(player, entrance, gc.InteractionDungeonEnter, world)
@@ -174,9 +174,9 @@ func TestExecuteDriveAction_右の入力は操縦盤を中心に右へ90度向�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	player, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, center)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
-	require.NoError(t, lifecycle.LoadDefaultCubeCargo(world, cube))
+	require.NoError(t, lifecycle.LoadStartingFacilities(world, "cube", cube))
 	lifecycle.StartDriving(world, cube)
 	fuel := query.CubeFuelTotal(world, cube)
 	cost := query.DriveFuelCost(query.CubeWeight(world, cube))
@@ -201,7 +201,7 @@ func TestExecuteDriveAction_向き直った先が塞がっていれば回らず�
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, center)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
 	// 東を向くと、車体は操縦盤から西へ伸び、北の2行も車体になる
 	_, err = lifecycle.SpawnTile(world, consts.TileNameWall, 8, 8, nil)
@@ -225,7 +225,7 @@ func TestExecuteDriveAction_回る途中に塞ぐ物があれば回らない(t *
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, center)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
 	// 後ろの左の角が回る途中に通るマス。回り終えた車体には入らない
 	_, err = lifecycle.SpawnTile(world, consts.TileNameWall, 6, 11, nil)
@@ -247,7 +247,7 @@ func TestDriveCube_停めたキューブは動かさない(t *testing.T) {
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, center)
+	cube, err := lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
 	query.InvalidateSpatialIndex(world)
 
@@ -279,7 +279,7 @@ func TestExecuteDriveAction_矢印は車体から見た前後と左右の向き�
 			world := testutil.InitTestWorld(t)
 			_, err := lifecycle.SpawnPlayer(world, center, "ash")
 			require.NoError(t, err)
-			cube, err := lifecycle.SpawnCube(world, center)
+			cube, err := lifecycle.SpawnCube(world, "cube", center)
 			require.NoError(t, err)
 			lifecycle.TurnCube(world, cube, tt.facing)
 			query.InvalidateSpatialIndex(world)
@@ -300,7 +300,7 @@ func TestExecuteDriveAction_運転していなければ受けない(t *testing.T
 	center := plane.Coord[consts.Tile]{X: 10, Y: 10}
 	_, err := lifecycle.SpawnPlayer(world, center, "ash")
 	require.NoError(t, err)
-	_, err = lifecycle.SpawnCube(world, center)
+	_, err = lifecycle.SpawnCube(world, "cube", center)
 	require.NoError(t, err)
 
 	handled, err := ExecuteDriveAction(world, gc.DirectionUp)

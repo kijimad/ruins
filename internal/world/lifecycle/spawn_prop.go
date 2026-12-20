@@ -154,16 +154,15 @@ func SpawnDecor(world w.World, id string, x consts.Tile, y consts.Tile) (ecs.Ent
 	return world.Components.AddEntity(world.ECS, &entitySpec), nil
 }
 
-// SpawnDungeonEntrance は raw の dungeon_entrance prop から遺跡入口を生成する。触れて Enter で definitionName の遺跡へ入る。
+// SpawnDungeonEntrance は遺跡の入口の欄を持つ置物の行 id から遺跡入口を生成する。触れて Enter で definitionName の遺跡へ入る。
 // 入口はオーバーワールドの地物なので StageBound{overworld} を直接持たせ、遺跡進入時に帯と共に退避されるようにする
-func SpawnDungeonEntrance(world w.World, x consts.Tile, y consts.Tile, definitionName string) (ecs.Entity, error) {
-	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, "dungeon_entrance")
+func SpawnDungeonEntrance(world w.World, id string, x consts.Tile, y consts.Tile, definitionName string) (ecs.Entity, error) {
+	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, id)
 	if err != nil {
 		return gc.InvalidEntity, err
 	}
 	entitySpec.GridElement = &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: x, Y: y}}
 	entitySpec.LocationOnField = &gc.LocationOnField{}
-	entitySpec.Interactable = &gc.Interactable{Interactions: []gc.InteractionKind{gc.InteractionDungeonEnter}}
 	entitySpec.DungeonEntrance = &gc.DungeonEntrance{DefinitionName: definitionName}
 	entitySpec.StageBound = &gc.StageBound{Key: gc.NewOverworldStage()}
 
@@ -172,19 +171,22 @@ func SpawnDungeonEntrance(world w.World, x consts.Tile, y consts.Tile, definitio
 	return e, nil
 }
 
-// SpawnDoor は raw の door prop から扉を生成し、向きに合わせて閉じた姿にする
-func SpawnDoor(world w.World, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation) (ecs.Entity, error) {
-	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, "door")
+// SpawnDoor は扉の欄を持つ置物の行 id から扉を生成し、向きに合わせて閉じた姿にする
+func SpawnDoor(world w.World, id string, pos plane.Coord[consts.Tile], orientation gc.DoorOrientation) (ecs.Entity, error) {
+	prop, err := raw.GetProp(world.Resources.RawMaster, id)
+	if err != nil {
+		return gc.InvalidEntity, err
+	}
+	if prop.Door == nil {
+		return gc.InvalidEntity, fmt.Errorf("%w: %s", ErrNotDoor, id)
+	}
+	entitySpec, err := raw.NewPropSpec(world.Resources.RawMaster, id)
 	if err != nil {
 		return gc.InvalidEntity, err
 	}
 	entitySpec.GridElement = &gc.GridElement{Coord: pos}
 	entitySpec.LocationOnField = &gc.LocationOnField{}
 	entitySpec.Door.Orientation = orientation
-	prop, err := raw.GetProp(world.Resources.RawMaster, "door")
-	if err != nil {
-		return gc.InvalidEntity, err
-	}
 	entitySpec.SpriteRender.SpriteKey = doorSpriteKey(*prop.Door, orientation, false)
 
 	e := world.Components.AddEntity(world.ECS, &entitySpec)

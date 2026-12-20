@@ -20,7 +20,7 @@ func TestAddFuel_炉とキューブは燃やせる物の熱量を受ける(t *te
 	world := testutil.InitTestWorld(t)
 	hearth, err := lifecycle.SpawnProp(world, "fireplace", 2, 2)
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(cube).Amount = 0
 	// wood 200/kg × 50g で熱量10
@@ -44,7 +44,7 @@ func TestAddFuel_点いた松明をキューブにくべると燃えて消える
 	world := testutil.InitTestWorld(t, testutil.WithUI())
 	_, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 10, Y: 10})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 10, Y: 10})
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(cube).Amount = 0
 	torch, err := lifecycle.SpawnBackpackItem(world, "torch", 1)
@@ -60,7 +60,7 @@ func TestAddFuel_点いた松明をキューブにくべると燃えて消える
 func TestAddFuel_上限まで満ちたキューブには入れない(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	fuel := world.ECS.NewEntity()
 	world.Components.Material.Add(fuel, &gc.Material{Kind: "wood"})
@@ -143,7 +143,7 @@ func TestTransferEnergy(t *testing.T) {
 func TestDrainEnergy(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(cube).Amount = 4
 
@@ -156,7 +156,7 @@ func TestDrainEnergy(t *testing.T) {
 func TestConsumeEnergy(t *testing.T) {
 	t.Parallel()
 	world := testutil.InitTestWorld(t)
-	cube, err := lifecycle.SpawnCube(world, plane.Coord[consts.Tile]{X: 5, Y: 5})
+	cube, err := lifecycle.SpawnCube(world, "cube", plane.Coord[consts.Tile]{X: 5, Y: 5})
 	require.NoError(t, err)
 	world.Components.EnergyStore.Get(cube).Amount = 10
 

@@ -2,16 +2,16 @@ package lifecycle
 
 import (
 	gc "github.com/kijimaD/ruins/internal/components"
-	"github.com/kijimaD/ruins/internal/rawschema"
+	"github.com/kijimaD/ruins/internal/raw"
 	w "github.com/kijimaD/ruins/internal/world"
 	"github.com/kijimaD/ruins/internal/world/query"
 	"github.com/mlange-42/ark/ecs"
 )
 
-// AddFuel は fuel の熱量を熱のためる物 store へ足して fuel を燃やす。上限があれば上限で止める。
-// 熱をためない物か、上限まで満ちていれば何もせず false を返す
+// AddFuel は fuel の熱量を、燃やせる物をくべてためる store へ足して fuel を燃やす。上限があれば上限で止める。
+// くべてためない物か、上限まで満ちていれば何もせず false を返す
 func AddFuel(world w.World, store ecs.Entity, fuel ecs.Entity) bool {
-	if !world.Components.EnergyStore.Has(store) || world.Components.EnergyStore.Get(store).Kind != rawschema.EnergyKindHeat || store == fuel {
+	if !world.Components.EnergyStore.Has(store) || !raw.BurnsFuel(world.Resources.RawMaster, world.Components.EnergyStore.Get(store).Kind) || store == fuel {
 		return false
 	}
 	added := query.AddableHeat(world, store, fuel)

@@ -67,7 +67,7 @@ func TestVisionSystem_扉を開けると同じフレームで計算し直す(t *
 	player, err := query.GetPlayerEntity(world)
 	require.NoError(t, err)
 	pos := world.Components.GridElement.Get(player).Coord
-	door, err := lifecycle.SpawnDoor(world, plane.Coord[consts.Tile]{X: pos.X + 2, Y: pos.Y}, gc.DoorOrientationHorizontal)
+	door, err := lifecycle.SpawnDoor(world, "door", plane.Coord[consts.Tile]{X: pos.X + 2, Y: pos.Y}, gc.DoorOrientationHorizontal)
 	require.NoError(t, err)
 	sys := systems.NewVisionSystem()
 	require.NoError(t, sys.Update(world))

@@ -65,7 +65,7 @@ func TestUpdateTemperatureConditions(t *testing.T) {
 			Timer: 50,
 		})
 
-		updateTemperatureConditions(world, hs, false, 100)
+		updateTemperatureConditions(world, hs, 0, false, 100)
 
 		cond := hs.Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("hypothermia"))
 		require.NotNil(t, cond)
@@ -75,9 +75,9 @@ func TestUpdateTemperatureConditions(t *testing.T) {
 	t.Run("体温が正常帯を下回ると低体温タイマーが増加", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		hs := &gc.HealthStatus{BodyTempOffset: -3.0}
+		hs := &gc.HealthStatus{}
 
-		updateTemperatureConditions(world, hs, false, 100)
+		updateTemperatureConditions(world, hs, -3.0, false, 100)
 
 		cond := hs.Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("hypothermia"))
 		require.NotNil(t, cond)
@@ -87,11 +87,11 @@ func TestUpdateTemperatureConditions(t *testing.T) {
 	t.Run("超過が深いほど速く進み上限で頭打ちになる", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
-		shallow := &gc.HealthStatus{BodyTempOffset: -2.5}
-		deep := &gc.HealthStatus{BodyTempOffset: -5.0}
+		shallow := &gc.HealthStatus{}
+		deep := &gc.HealthStatus{}
 
-		updateTemperatureConditions(world, shallow, false, 100)
-		updateTemperatureConditions(world, deep, false, 100)
+		updateTemperatureConditions(world, shallow, -2.5, false, 100)
+		updateTemperatureConditions(world, deep, -5.0, false, 100)
 
 		shallowTimer := shallow.Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("hypothermia")).Timer
 		deepTimer := deep.Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("hypothermia")).Timer
@@ -128,7 +128,7 @@ func TestTemperatureSystem_Update(t *testing.T) {
 
 		// まず体温が下がり、正常帯の内は状態が付かない
 		hs := world.Components.HealthStatus.Get(player)
-		assert.Negative(t, hs.BodyTempOffset)
+		assert.Negative(t, world.Components.BodyTemp.Get(player).Offset)
 		assert.Nil(t, hs.Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("hypothermia")), "正常帯の内はタイマーが進まない")
 
 		// 冷やし続けると正常帯を割って低体温が付く。正常帯の幅を1ターンの冷え方で割ったターン数で付く
@@ -147,12 +147,12 @@ func TestTemperatureSystem_Update(t *testing.T) {
 		assert.Greater(t, cond.Timer, 0.0)
 	})
 
-	t.Run("敵は環境温度で冷えず凍死しない", func(t *testing.T) {
+	t.Run("体温を保つ体を持たない者は環境温度で冷えず凍死しない", func(t *testing.T) {
 		t.Parallel()
 		world := testutil.InitTestWorld(t)
 		setStage(world, gc.NewDungeonStage(coldDungeonName, 1)) // 基本気温0度
 
-		// FactionAlly を持たない敵。HealthStatus と GridElement は持つが体温の生存機構の対象外
+		// BodyTemp を持たない者。HealthStatus と GridElement は持つが体温の生存機構の対象外
 		enemy := world.ECS.NewEntity()
 		world.Components.HealthStatus.Add(enemy, &gc.HealthStatus{})
 		world.Components.GridElement.Add(enemy, &gc.GridElement{Coord: plane.Coord[consts.Tile]{X: 0, Y: 0}})
@@ -163,8 +163,7 @@ func TestTemperatureSystem_Update(t *testing.T) {
 		}
 
 		hs := world.Components.HealthStatus.Get(enemy)
-		assert.Zero(t, hs.BodyTempOffset, "敵は環境で冷えず体温オフセットが動かない")
-		assert.Nil(t, hs.Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("hypothermia")), "敵は低体温にならない")
+		assert.Nil(t, hs.Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("hypothermia")), "体温を持たない者は低体温にならない")
 	})
 
 	t.Run("存在しないダンジョン名の場合はエラーなし", func(t *testing.T) {
@@ -198,7 +197,7 @@ func TestTemperatureSystem_Update_熱源のそばは体温の低下が緩む(t *
 		for range 10 {
 			require.NoError(t, sys.Update(world))
 		}
-		return world.Components.HealthStatus.Get(player).BodyTempOffset
+		return world.Components.BodyTemp.Get(player).Offset
 	}
 
 	withFire := run(true)
@@ -222,7 +221,7 @@ func TestBodyTempRate_冷えた体は熱源のそばで温まる(t *testing.T) {
 	setStage(world, gc.NewDungeonStage(coldDungeonName, 1))
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	world.Components.HealthStatus.Get(player).BodyTempOffset = -3.0
+	world.Components.BodyTemp.Get(player).Offset = -3.0
 
 	// 環境の冷えを上回る暖かさになるよう焚き火を2つ隣接させる
 	hearth2, err := lifecycle.SpawnProp(world, "hearth", 6, 5)
@@ -258,12 +257,12 @@ func TestBodyTempRate_外因が無ければ平熱へ戻る(t *testing.T) {
 	setStage(world, gc.NewDungeonStage("debug_town", 1))
 	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 5, Y: 5}, "ash")
 	require.NoError(t, err)
-	hs := world.Components.HealthStatus.Get(player)
+	bt := world.Components.BodyTemp.Get(player)
 
-	hs.BodyTempOffset = -1.0
+	bt.Offset = -1.0
 	assert.InDelta(t, 0.1, bodyTempRate(world, player), 1e-9, "冷えていれば平熱へ向けて上がる")
 
-	hs.BodyTempOffset = -0.01
+	bt.Offset = -0.01
 	assert.InDelta(t, 0.01*float64(consts.Minute), bodyTempRate(world, player), 1e-9, "残りが小さければ、1ターンぶんで平熱ちょうどに着く1分の量にする")
 }
 
@@ -404,7 +403,7 @@ func TestSurvival_デバッグの無敵ではターンの終わりにプレイ�
 		query.GetTurnState(world).TurnNumber++
 	}
 	hunger := world.Components.Hunger.Get(player)
-	assert.Zero(t, world.Components.HealthStatus.Get(player).BodyTempOffset)
+	assert.Zero(t, world.Components.BodyTemp.Get(player).Offset)
 	assert.Equal(t, hunger.Max, hunger.Current)
 	assert.Zero(t, world.Components.Fatigue.Get(player).Current)
 }
