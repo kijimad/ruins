@@ -51,8 +51,8 @@ func ProceduralPlannerTypes(raws rawschema.Raws) []PlannerType {
 	return out
 }
 
-// PlannerTypeByName は間取りの行 id のプランナータイプを返す。行が無ければ ok=false を返す
-func PlannerTypeByName(raws rawschema.Raws, id rawschema.LayoutId) (PlannerType, bool) {
+// PlannerTypeByID は間取りの行 id のプランナータイプを返す。行が無ければ ok=false を返す
+func PlannerTypeByID(raws rawschema.Raws, id rawschema.LayoutId) (PlannerType, bool) {
 	if _, ok := raw.FindByKey(raws.Layouts, func(l rawschema.Layout) rawschema.LayoutId { return l.Id }, id); !ok {
 		return PlannerType{}, false
 	}

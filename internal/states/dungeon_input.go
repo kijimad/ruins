@@ -274,9 +274,9 @@ func (st *DungeonState) handleStateChangeRequest(world w.World) (es.Transition[w
 		// オーバーワールドから遺跡へ入る。同一 State 内 swapTo で帯を退避し遺跡へ切り替える。
 		// プランナー名の指定があれば固定して生成する。デバッグのプランナー単位進入で使う
 		if p.PlannerID != "" {
-			builderType, ok := mapplanner.PlannerTypeByName(world.Resources.RawMaster, p.PlannerID)
+			builderType, ok := mapplanner.PlannerTypeByID(world.Resources.RawMaster, p.PlannerID)
 			if !ok {
-				return es.Transition[w.World]{}, fmt.Errorf("unknown planner name: %s", p.PlannerID)
+				return es.Transition[w.World]{}, fmt.Errorf("unknown planner id: %s", p.PlannerID)
 			}
 			// デバッグはプランナーを変えて見た目を試す用途なので、選ぶたびに作り直す
 			if err := dungeon.Rebuild(world, p.DefinitionName, builderType); err != nil {

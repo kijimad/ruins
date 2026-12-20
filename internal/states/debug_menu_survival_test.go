@@ -47,7 +47,7 @@ func TestDebugMenu_デバッグの町の間取りとダンジョンをrawから�
 	t.Parallel()
 	raws := testutil.InitTestWorld(t).Resources.RawMaster
 
-	pt, ok := mapplanner.PlannerTypeByName(raws, debugTownLayout)
+	pt, ok := mapplanner.PlannerTypeByID(raws, debugTownLayout)
 	require.True(t, ok, "メニューが指す間取りの行がある")
 	assert.Equal(t, debugTownLayout, pt.Name)
 	_, ok = dungeon.GetStageDefinition(raws, dungeon.DebugTownID)

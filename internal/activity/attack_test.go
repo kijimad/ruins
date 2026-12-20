@@ -541,6 +541,21 @@ func TestGetAttackParams_CommandTableを引けなければエラーを返す(t *
 	assert.Equal(t, raw.KeyNotFoundError{Key: "no_such_table", Collection: "CommandTables"}, notFound)
 }
 
+func TestGetAttackParams_memberの行が無ければ素手で殴らずエラーを返す(t *testing.T) {
+	t.Parallel()
+
+	world := testutil.InitTestWorld(t)
+	world.Resources.RawMaster = rawschema.Raws{}
+	enemy := world.ECS.NewEntity()
+	world.Components.MemberSource.Add(enemy, &gc.MemberSource{ID: "ghost"})
+	world.Components.Abilities.Add(enemy, &gc.Abilities{})
+
+	_, _, _, err := getAttackParams(enemy, world)
+	var notFound raw.KeyNotFoundError
+	require.ErrorAs(t, err, &notFound)
+	assert.Equal(t, raw.KeyNotFoundError{Key: "ghost", Collection: "Members"}, notFound)
+}
+
 func TestGetAttackParams_武器も攻撃表も能力値も持たなければエラーになる(t *testing.T) {
 	t.Parallel()
 

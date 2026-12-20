@@ -49,7 +49,10 @@ func (sys *DeadCleanupSystem) Update(world w.World) error {
 
 	for _, entity := range toDelete {
 		// ドロップに必要なコンポーネントをチェック
-		dropTableID, ok := query.DropTableOf(world, entity)
+		dropTableID, ok, err := query.DropTableOf(world, entity)
+		if err != nil {
+			return fmt.Errorf("failed to get drop table: %w", err)
+		}
 		if !ok {
 			continue
 		}

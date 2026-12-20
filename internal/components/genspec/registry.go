@@ -109,8 +109,6 @@ var Registry = []Def{
 	// book ================
 	{Field: "Book"}, // 読書可能な本であることを表す
 
-	// battle ================
-
 	// activity ================
 	{Field: "Activity"},     // 実行中のアクティビティを保持する
 	{Field: "LastActivity"}, // 直近のアクティビティ実行結果を保持する

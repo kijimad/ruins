@@ -70,9 +70,9 @@ func spawnFloor(world w.World, def *DungeonDefinition, key gc.StageKey, v gc.Dun
 			return zero, noEntity, err
 		}
 	} else {
-		p, ok := mapplanner.PlannerTypeByName(world.Resources.RawMaster, v.Planner)
+		p, ok := mapplanner.PlannerTypeByID(world.Resources.RawMaster, v.Planner)
 		if !ok {
-			return zero, noEntity, fmt.Errorf("unknown planner name: %s", v.Planner)
+			return zero, noEntity, fmt.Errorf("unknown planner id: %s", v.Planner)
 		}
 		builderType = p
 	}

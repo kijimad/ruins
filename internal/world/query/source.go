@@ -63,29 +63,34 @@ func MemberIDOf(world w.World, entity ecs.Entity) (rawschema.MemberId, bool) {
 	return world.Components.MemberSource.Get(entity).ID, true
 }
 
-// CommandTableOf は entity の member の行が持つ攻撃表の id を返す。member の行から生まれていないか、行が攻撃表を持たなければ ok は偽
-func CommandTableOf(world w.World, entity ecs.Entity) (rawschema.CommandTableId, bool) {
-	member, ok := memberRowOf(world, entity)
-	if !ok || member.CommandTableId == nil {
-		return "", false
+// CommandTableOf は entity の member の行が持つ攻撃表の id を返す。member の行から生まれていないか、行が攻撃表を持たなければ ok は偽。
+// MemberSource の行が raw に無ければ、整合性の誤りとして error を返す
+func CommandTableOf(world w.World, entity ecs.Entity) (rawschema.CommandTableId, bool, error) {
+	member, ok, err := memberRowOf(world, entity)
+	if err != nil || !ok || member.CommandTableId == nil {
+		return "", false, err
 	}
-	return *member.CommandTableId, true
+	return *member.CommandTableId, true, nil
 }
 
-// DropTableOf は entity の member の行が持つドロップ表の id を返す。member の行から生まれていないか、行がドロップ表を持たなければ ok は偽
-func DropTableOf(world w.World, entity ecs.Entity) (rawschema.DropTableId, bool) {
-	member, ok := memberRowOf(world, entity)
-	if !ok || member.DropTableId == nil {
-		return "", false
+// DropTableOf は entity の member の行が持つドロップ表の id を返す。member の行から生まれていないか、行がドロップ表を持たなければ ok は偽。
+// MemberSource の行が raw に無ければ、整合性の誤りとして error を返す
+func DropTableOf(world w.World, entity ecs.Entity) (rawschema.DropTableId, bool, error) {
+	member, ok, err := memberRowOf(world, entity)
+	if err != nil || !ok || member.DropTableId == nil {
+		return "", false, err
 	}
-	return *member.DropTableId, true
+	return *member.DropTableId, true, nil
 }
 
-func memberRowOf(world w.World, entity ecs.Entity) (rawschema.Member, bool) {
+func memberRowOf(world w.World, entity ecs.Entity) (rawschema.Member, bool, error) {
 	id, ok := MemberIDOf(world, entity)
 	if !ok {
-		return rawschema.Member{}, false
+		return rawschema.Member{}, false, nil
 	}
 	member, err := raw.FindMember(world.Resources.RawMaster, id)
-	return member, err == nil
+	if err != nil {
+		return rawschema.Member{}, false, err
+	}
+	return member, true, nil
 }
