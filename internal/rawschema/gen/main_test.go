@@ -69,6 +69,7 @@ func TestGenerate_表ごとのidは別の型にする(t *testing.T) {
 #PropId: #EntityID
 #SkillId: #TableId
 #Label: #EntityID & =~"^a"
+#DoorId: #PropId
 `
 	f, err := parser.ParseFile("schema.cue", src)
 	require.NoError(t, err)
@@ -88,6 +89,7 @@ func TestGenerate_表ごとのidは別の型にする(t *testing.T) {
 		}
 	}
 	assert.Equal(t, []string{
+		"type DoorId = PropId",
 		"type EntityID = string",
 		"type Label = EntityID",
 		"type PropId string",
