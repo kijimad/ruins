@@ -33,14 +33,13 @@ type Driver struct {
 	params     *NewGameParams // 新規開始のプレイ固有パラメータ。ロード復元では nil
 	band       *worldstream.Band
 	gen        worldstream.ChunkGen
-	genParams  gc.GenParams
 }
 
 // NewDriver は帯ドライバを構成する。params が非 nil なら新規開始、nil ならロード復元。
 // definition は新規開始時の帯形状の供給元。ロード復元では帯形状を SeamlessBand から得るので nil でよい。
 // 実際の帯生成・復元は Start で行う。
 func NewDriver(planner mapplanner.PlannerType, definition *dungeon.OverworldDefinition, params *NewGameParams) *Driver {
-	return &Driver{planner: planner, definition: definition, params: params, genParams: DefaultGenParams()}
+	return &Driver{planner: planner, definition: definition, params: params}
 }
 
 // Start は帯ドライバを用意する。新規開始なら初期帯を生成し現ステージをオーバーワールドに
@@ -72,13 +71,15 @@ func (dr *Driver) Start(world w.World) error {
 }
 
 // restoreFromSave はセーブ済みの SeamlessBand から Band ドライバと ChunkGen を再構築する。
-// 帯タイル・Level・プレイヤーは serde で復元済みなので再生成はしない。
+// 帯タイル・Level・プレイヤーは serde で復元済みなので再生成はしない。帯の生成の調整値が使えない値ならエラーを返す
 func (dr *Driver) restoreFromSave(world w.World, sb *gc.SeamlessBand) error {
+	if err := validateGenParams(sb.GenParams); err != nil {
+		return err
+	}
 	// Rows がゼロ値なら1へ正規化して1行の帯として復元する
 	rows := max(sb.Rows, 1)
 	dr.band = worldstream.NewBandAt(sb.ChunkW, sb.ChunkH, sb.Cols, rows, sb.NorthIndex)
-	dr.genParams = sb.GenParams
-	dr.gen = NewChunkGen(world, sb.RunSeed, sb.ChunkW, sb.ChunkH, max(sb.Cols, 1), dr.planner, dr.genParams)
+	dr.gen = NewChunkGen(world, sb.RunSeed, sb.ChunkW, sb.ChunkH, max(sb.Cols, 1), dr.planner, sb.GenParams)
 	query.InvalidateSpatialIndex(world)
 	return nil
 }
@@ -101,7 +102,7 @@ func (dr *Driver) startInitialBand(world w.World) error {
 	// 帯形状はマスタ、すなわち OverworldDefinition から取る。RunSeed だけがプレイ固有
 	chunkW, chunkH, cols, rows := dr.definition.BandShape()
 	dr.band = worldstream.NewBand(chunkW, chunkH, cols, rows)
-	dr.gen = NewChunkGen(world, p.RunSeed, chunkW, chunkH, cols, dr.planner, dr.genParams)
+	dr.gen = NewChunkGen(world, p.RunSeed, chunkW, chunkH, cols, dr.planner, DefaultGenParams())
 
 	// 帯データを現ステージ、すなわちオーバーワールドの StageField エンティティへ確保する。
 	// 以後この帯データの有無がオーバーワールド判定を兼ねる。値を書き込んでセーブに対応する
@@ -113,7 +114,7 @@ func (dr *Driver) startInitialBand(world w.World) error {
 	sb.ChunkH = chunkH
 	sb.Cols = dr.band.Cols()
 	sb.Rows = dr.band.Rows()
-	sb.GenParams = dr.genParams
+	sb.GenParams = DefaultGenParams()
 
 	// 初期帯 ＝ cols*chunkW × chunkH の単一マップを決定的生成する。探索履歴はStageField が持ち初期化済み
 	if err := dr.generateBandChunks(world, chunkW, chunkH); err != nil {

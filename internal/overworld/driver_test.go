@@ -336,14 +336,14 @@ func TestDriver_Rowsの書き込みと正規化(t *testing.T) {
 	// Rows がゼロ値で復元される場合。1行帯へ正規化される
 	oldWorld := testutil.InitTestWorld(t)
 	drOld := NewDriver(mapplanner.PlannerTypeOverworldField, nil, nil)
-	sbOld := &gc.SeamlessBand{Active: true, RunSeed: 1, ChunkW: testChunkW, ChunkH: testChunkH, Cols: testCols}
+	sbOld := &gc.SeamlessBand{Active: true, RunSeed: 1, ChunkW: testChunkW, ChunkH: testChunkH, Cols: testCols, GenParams: DefaultGenParams()}
 	require.NoError(t, drOld.restoreFromSave(oldWorld, sbOld))
 	assert.Equal(t, consts.Chunk(1), drOld.band.Rows(), "旧セーブのゼロ値 Rows は 1 へ正規化される")
 
 	// Rows=3 のセーブはそのまま3行で復元される
 	world3 := testutil.InitTestWorld(t)
 	dr3 := NewDriver(mapplanner.PlannerTypeOverworldField, nil, nil)
-	sb3 := &gc.SeamlessBand{Active: true, RunSeed: 1, ChunkW: testChunkW, ChunkH: testChunkH, Cols: testCols, Rows: 3}
+	sb3 := &gc.SeamlessBand{Active: true, RunSeed: 1, ChunkW: testChunkW, ChunkH: testChunkH, Cols: testCols, Rows: 3, GenParams: DefaultGenParams()}
 	require.NoError(t, dr3.restoreFromSave(world3, sb3))
 	assert.Equal(t, consts.Chunk(3), dr3.band.Rows(), "Rows=3 のセーブは3行で復元される")
 }
@@ -598,5 +598,39 @@ func TestDriver_生成の調整値を帯に書きロードで帯から読む(t *
 	s2 := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, nil)
 	require.NoError(t, s2.Start(world2))
 	assert.Equal(t, tuned, query.GetSeamlessBand(world2).GenParams, "セーブに載る")
-	assert.Equal(t, tuned, s2.genParams, "ロードしたドライバは帯の値で生成する")
+}
+
+func TestDriver_帯の生成の調整値が使えない値ならロードを止める(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	s := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.NewOverworldDefinition("オーバーワールド", 0, 30, 30, 1, 3), &NewGameParams{RunSeed: 12345})
+	require.NoError(t, s.Start(world))
+	query.GetSeamlessBand(world).GenParams = gc.GenParams{}
+
+	s2 := NewDriver(mapplanner.PlannerTypeOverworldField, dungeon.DungeonOverworld, nil)
+	require.ErrorIs(t, s2.Start(world), errInvalidGenParams)
+}
+
+func TestValidateGenParams_割る数と枠の高さに使う値だけを確かめる(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name   string
+		modify func(*gc.GenParams)
+		want   error
+	}{
+		{"既定の値は通す", func(*gc.GenParams) {}, nil},
+		{"量の倍率0は通す", func(p *gc.GenParams) { p.WideArea.LootMultiplier, p.Facility.EnemyMultiplier = 0, 0 }, nil},
+		{"位相の法0は止める", func(p *gc.GenParams) { p.WideArea.BigPhaseMod = 0 }, errInvalidGenParams},
+		{"森の格子0は止める", func(p *gc.GenParams) { p.WideArea.ForestCell = 0 }, errInvalidGenParams},
+		{"湖の格子0は止める", func(p *gc.GenParams) { p.WideArea.LakeCell = 0 }, errInvalidGenParams},
+		{"間隔の倍率0は止める", func(p *gc.GenParams) { p.WideArea.SpacingMultiplier = 0 }, errInvalidGenParams},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			p := DefaultGenParams()
+			tt.modify(&p)
+			assert.ErrorIs(t, validateGenParams(p), tt.want)
+		})
+	}
 }

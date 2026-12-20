@@ -26,7 +26,8 @@ const districtJumpSearch = 100
 // 真ん中の列のすぐ外へ、キューブをその隣へ置く。シフトは南端の行を捨てるので、シフトのたびにプレイヤーと
 // キューブを1行北へ動かして中央の行に留める
 func (dr *Driver) JumpToDistrict(world w.World, id string) error {
-	wa := dr.genParams.WideArea
+	sb := query.GetSeamlessBand(world)
+	wa := sb.GenParams.WideArea
 	raws := world.Resources.RawMaster
 	ds := districtsFrom(raws, wa)
 	i := slices.IndexFunc(ds, func(d district) bool { return d.row.Id == id })
@@ -38,7 +39,6 @@ func (dr *Driver) JumpToDistrict(world w.World, id string) error {
 	if err != nil {
 		return err
 	}
-	sb := query.GetSeamlessBand(world)
 	chunkH := sb.ChunkH
 	playerRow := sb.AbsChunkRow(world.Components.GridElement.Get(player).Y)
 
