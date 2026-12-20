@@ -131,6 +131,12 @@ msgstr "矢印: 移動  Esc: 閉じる"
 msgid "Durability"
 msgstr "耐久"
 
+msgid "Can't be broken bare-handed"
+msgstr "素手では壊せない"
+
+msgid "Breaks only with a tool: %s"
+msgstr "道具でしか壊せない: %s"
+
 msgid "Move cost"
 msgstr "移動コスト"
 

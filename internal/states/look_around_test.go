@@ -154,3 +154,32 @@ func TestLookAroundState_CursorMovement(t *testing.T) {
 		})
 	}
 }
+
+func TestBreakableByLine(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name     string
+		prop     string
+		wantLine string
+		wantOK   bool
+	}{
+		{"物で削れる自販機は素手で壊せないと出す", "vending_machine", "Can't be broken bare-handed", true},
+		{"道具でだけ削れる木は要る道具の分類を出す", "tree_a", "Breaks only with a tool: Chopping", true},
+		{"段の無い木箱は出さない", "wooden_crate", "", false},
+		{"分解定義の無い絨毯は出さない", "carpet", "", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			query.GetUserSettings(world).Language = "en"
+			prop, err := lifecycle.SpawnProp(world, tt.prop, 5, 5)
+			require.NoError(t, err)
+
+			line, ok := breakableByLine(world, prop)
+
+			assert.Equal(t, tt.wantOK, ok)
+			assert.Equal(t, tt.wantLine, line)
+		})
+	}
+}

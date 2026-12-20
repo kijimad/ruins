@@ -5,6 +5,8 @@ import (
 	"math"
 
 	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/rawschema"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -224,6 +226,29 @@ func (st *LookAroundState) drawEntityInfo(world w.World, entity ecs.Entity, coun
 		}
 		drawText(fmt.Sprintf("  %s: %d/%d", label, hp.Current, hp.Max))
 	}
+	if line, ok := breakableByLine(world, entity); ok {
+		drawText("  " + line)
+	}
+}
+
+// breakableByLine は prop の分解定義が削れる攻撃を限るとき、その説明の行を返す
+func breakableByLine(world w.World, entity ecs.Entity) (string, bool) {
+	if !world.Components.Prop.Has(entity) {
+		return "", false
+	}
+	def, ok := raw.FindDisassembly(world.Resources.RawMaster, query.GetEntityID(entity, world))
+	if !ok || def.BreakableBy == nil {
+		return "", false
+	}
+	switch *def.BreakableBy {
+	case rawschema.DisassemblyBreakableByObject:
+		return query.T(world, "Can't be broken bare-handed"), true
+	case rawschema.DisassemblyBreakableByTool:
+		// 道具の段が分類を持つことは raw の検証が保証する
+		category := query.T(world, raw.ToolCategoryName(world.Resources.RawMaster, *def.ToolCategory))
+		return query.T(world, "Breaks only with a tool: %s", category), true
+	}
+	return "", false
 }
 
 // drawPassCost は移動コストを描画する
