@@ -1823,7 +1823,7 @@ type Layout struct {
 // LayoutId 間取り layouts の行の id
 type LayoutId string
 
-// LayoutTiles 間取りが置くタイル。ground と書けば、ダンジョンの行の下地 ground を置く
+// LayoutTiles 間取りが置くタイル。ground と書けば、ダンジョンの行の下地 ground を置く。欄の型は TileId だが、行の無い予約語 ground も入る
 type LayoutTiles struct {
 	Floor TileId `json:"floor"`
 

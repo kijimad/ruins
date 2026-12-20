@@ -643,7 +643,7 @@ import (
 // 確率
 #Chance: number & >=0 & <=1
 
-// 間取りが置くタイル。ground と書けば、ダンジョンの行の下地 ground を置く
+// 間取りが置くタイル。ground と書けば、ダンジョンの行の下地 ground を置く。欄の型は TileId だが、行の無い予約語 ground も入る
 #LayoutTiles: {
 	floor!: #TileId
 	if floor != "ground" {
