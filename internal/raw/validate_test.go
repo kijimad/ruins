@@ -3,6 +3,7 @@ package raw
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/assets"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/rawschema/rawcheck"
 	"github.com/stretchr/testify/assert"
@@ -25,7 +26,7 @@ var (
 func TestRealData_HasRegions(t *testing.T) {
 	t.Parallel()
 
-	master, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	master, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	require.NotEmpty(t, PtrSlice(master.Regions), "区域・目印・散布を決めるので実 raw.toml は regions を持つべき")
 }
@@ -33,7 +34,7 @@ func TestRealData_HasRegions(t *testing.T) {
 func TestRealData_HasCrashSites(t *testing.T) {
 	t.Parallel()
 
-	master, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	master, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	require.NotEmpty(t, PtrSlice(master.CrashSites), "開始チャンクに墜落現場を必ず置くので実 raw.toml は crashSites を持つべき")
 }
@@ -41,7 +42,7 @@ func TestRealData_HasCrashSites(t *testing.T) {
 func TestRealData_プレイヤー以外の全てのmemberの行が跡を持つ(t *testing.T) {
 	t.Parallel()
 
-	master, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	master, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	missing := []string{}
 	for _, m := range PtrSlice(master.Members) {
@@ -55,7 +56,7 @@ func TestRealData_プレイヤー以外の全てのmemberの行が跡を持つ(t
 func TestRealData_壊せる置物の行は構造物を除いて跡を持つ(t *testing.T) {
 	t.Parallel()
 
-	master, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	master, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	missing := []string{}
 	for _, p := range PtrSlice(master.Props) {
@@ -70,7 +71,7 @@ func TestRealData_壊せる置物の行は構造物を除いて跡を持つ(t *t
 func TestRealData_プレイヤーの行は全ての欲求を持つ(t *testing.T) {
 	t.Parallel()
 
-	master, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	master, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	player, err := PlayerMember(master)
 	require.NoError(t, err)
@@ -80,7 +81,7 @@ func TestRealData_プレイヤーの行は全ての欲求を持つ(t *testing.T)
 func TestRealData_欲求を持つのはプレイヤーだけ(t *testing.T) {
 	t.Parallel()
 
-	master, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	master, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	var got []string
 	for _, m := range PtrSlice(master.Members) {
@@ -570,7 +571,7 @@ func TestSchema_抽選重みは1以上(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
-			raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+			raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 			require.NoError(t, err)
 			c.mutate(&raws)
 			var ce *rawcheck.Error
@@ -583,7 +584,7 @@ func TestSchema_抽選重みは1以上(t *testing.T) {
 func TestSchema_地物の空きは間隔より小さい(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	f := &(*raws.PointFeatures)[0]
 	f.Separation = f.Spacing

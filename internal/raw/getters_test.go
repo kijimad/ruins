@@ -3,6 +3,7 @@ package raw
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/assets"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -125,7 +126,7 @@ func TestGetChunkGlyph(t *testing.T) {
 
 func TestDungeonReachable_入口の重みが0のデバッグの行だけを外す(t *testing.T) {
 	t.Parallel()
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	var listed []rawschema.DungeonId
 	for _, d := range PtrSlice(raws.Dungeons) {

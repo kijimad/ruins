@@ -3,6 +3,7 @@ package balance
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/loader"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
@@ -11,7 +12,7 @@ import (
 
 func loadTestMaster(t *testing.T) rawschema.Raws {
 	t.Helper()
-	master, err := raw.LoadFromFile("metadata/entities/raw/raw.toml")
+	master, err := loader.LoadRaws()
 	require.NoError(t, err, "raw.tomlの読み込みに失敗")
 	return master
 }

@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kijimaD/ruins/assets"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/sebdah/goldie/v2"
 	"github.com/stretchr/testify/require"
@@ -134,7 +135,7 @@ func itemUsesReport(raws rawschema.Raws) (string, error) {
 func TestGolden_ItemUses(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 
 	report, err := itemUsesReport(raws)

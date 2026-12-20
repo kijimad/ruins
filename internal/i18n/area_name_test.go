@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/kijimaD/ruins/internal/loader"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -14,7 +15,7 @@ import (
 func TestTranslate_区域と地図の記号をそれぞれ別の名前に訳す(t *testing.T) {
 	t.Parallel()
 
-	raws, err := raw.LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := loader.LoadRaws()
 	require.NoError(t, err)
 	catalog := i18n.NewCatalog()
 	for _, lang := range i18n.SupportedLangs() {

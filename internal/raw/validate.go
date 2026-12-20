@@ -442,7 +442,7 @@ func validateConditionParts(c *rawschema.Condition, hitWeights map[rawschema.Bod
 }
 
 // validateCodeRows は Go が名前で参照する行と、読み込みに要る表が raw にあることを検証する。
-// 一部だけの raws を組むテストを妨げないよう、LoadFromFile だけが呼ぶ
+// 一部だけの raws を組むテストを妨げないよう、LoadFromFS だけが呼ぶ
 func validateCodeRows(raws rawschema.Raws) error {
 	players := 0
 	members := PtrSlice(raws.Members)

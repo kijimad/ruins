@@ -3,7 +3,7 @@ package rawcheck_test
 import (
 	"testing"
 
-	"github.com/kijimaD/ruins/internal/raw"
+	"github.com/kijimaD/ruins/internal/loader"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/rawschema/rawcheck"
 	"github.com/stretchr/testify/assert"
@@ -12,7 +12,7 @@ import (
 
 func TestValidate_実データが通る(t *testing.T) {
 	t.Parallel()
-	raws, err := raw.LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := loader.LoadRaws()
 	require.NoError(t, err)
 	require.NoError(t, rawcheck.Validate(raws))
 }
@@ -262,7 +262,7 @@ func TestValidate_タイルのidに下地を残す地形の予約語を使わな
 
 func TestValidate_無属性を軽減する熟練度は位置で返す(t *testing.T) {
 	t.Parallel()
-	raws, err := raw.LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := loader.LoadRaws()
 	require.NoError(t, err)
 	(*(*raws.Skills)[0].Proficiencies)[0].Resists = new(rawschema.ElementNONE)
 	var ce *rawcheck.Error

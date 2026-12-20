@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/loader"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/require"
@@ -17,7 +18,7 @@ func TestRawTranslationCoverage(t *testing.T) {
 	t.Parallel()
 
 	defined := parsePoMsgids(t)
-	raws, err := raw.LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := loader.LoadRaws()
 	require.NoError(t, err)
 
 	// プレイヤーに表示される文字列だけを収集する。Prop/Tile の Description は spawn 時に

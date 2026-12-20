@@ -3,6 +3,7 @@ package raw
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/assets"
 	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -106,7 +107,7 @@ func TestValidateWeathersAndNeedStages(t *testing.T) {
 func TestNewWeatherDefs_実データ(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	defs := NewWeatherDefs(raws)
 
@@ -128,7 +129,7 @@ func TestNewWeatherDefs_実データ(t *testing.T) {
 func TestNewNeedDefs_実データ(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	defs := NewNeedDefs(raws)
 
@@ -162,7 +163,7 @@ func TestNewNeedDefs_実データ(t *testing.T) {
 func TestNewCalendarDefs_実データ(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	assert.Equal(t, gc.CalendarDefs{
 		TimesOfDay: [gc.NumTimeOfDay]gc.TimeOfDayDef{
@@ -185,7 +186,7 @@ func TestNewCalendarDefs_実データ(t *testing.T) {
 func TestNewMaterialDefs_実データ(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	defs, err := NewMaterialDefs(raws)
 	require.NoError(t, err)
@@ -215,7 +216,7 @@ func TestNewMaterialDefs_実データ(t *testing.T) {
 func TestNewSkillDefs_道具の分類が伸ばすスキルの実データ(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	defs, err := NewSkillDefs(raws)
 	require.NoError(t, err)
@@ -229,7 +230,7 @@ func TestNewSkillDefs_道具の分類が伸ばすスキルの実データ(t *tes
 func TestNewTileEnvDefs_実データ(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	assert.Equal(t, gc.TileEnvDefs{
 		Shelters: map[rawschema.Shelter]gc.ShelterDef{

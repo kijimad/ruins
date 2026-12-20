@@ -3,6 +3,7 @@ package raw
 import (
 	"testing"
 
+	"github.com/kijimaD/ruins/assets"
 	"github.com/kijimaD/ruins/internal/colors"
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
@@ -813,10 +814,10 @@ func TestGetProp_未存在はエラー(t *testing.T) {
 	require.Error(t, err)
 }
 
-func TestLoadFromFile_存在しないパスはエラー(t *testing.T) {
+func TestLoadFromFS_存在しないパスはエラー(t *testing.T) {
 	t.Parallel()
 
-	_, err := LoadFromFile("metadata/entities/raw/存在しない.toml")
+	_, err := LoadFromFS(assets.FS, "metadata/entities/raw/存在しない.toml")
 	require.Error(t, err)
 }
 

@@ -6,6 +6,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/kijimaD/ruins/internal/loader"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -16,7 +17,7 @@ import (
 func TestPalettes_rawの行を参照するidは全て実在する(t *testing.T) {
 	t.Parallel()
 
-	raws, err := raw.LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := loader.LoadRaws()
 	require.NoError(t, err)
 	loader, err := FacilityTemplates()
 	require.NoError(t, err)

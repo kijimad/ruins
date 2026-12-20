@@ -16,7 +16,7 @@ import (
 // loadTestRaws はテスト用にraw.tomlを読み込む
 func loadTestRaws(t *testing.T) rawschema.Raws {
 	t.Helper()
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err, "raw.tomlの読み込みに失敗")
 	return raws
 }

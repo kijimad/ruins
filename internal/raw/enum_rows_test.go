@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/kijimaD/ruins/assets"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -11,9 +12,9 @@ import (
 
 // 列挙のまま残す物は、値の集合を Go との約束にスキーマの列挙で持ち、値ごとのデータを raw の行に持つ。
 // 列挙の値ごとに行や欄の値がちょうど1つあることを、生成された値の一覧と実データで突き合わせる
-func TestLoadFromFile_列挙の値ごとに行がちょうど1つある(t *testing.T) {
+func TestLoadFromFS_列挙の値ごとに行がちょうど1つある(t *testing.T) {
 	t.Parallel()
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 
 	var proficiencies []rawschema.ProficiencyId

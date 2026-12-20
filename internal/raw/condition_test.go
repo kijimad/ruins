@@ -4,6 +4,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/kijimaD/ruins/assets"
+
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
@@ -216,7 +218,7 @@ func TestValidateCodeRows(t *testing.T) {
 func TestNewSkillDefs_実データ(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	defs, err := NewSkillDefs(raws)
 	require.NoError(t, err)
@@ -291,7 +293,7 @@ func TestNewSkillDefs_実データ(t *testing.T) {
 func TestNewConditionDefs_実データ(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	defs, err := NewConditionDefs(raws)
 	require.NoError(t, err)
@@ -385,7 +387,7 @@ func TestConditionDeathCauseValues_不調の死因はどれも死因の定数に
 func TestNewConditionDefs_部位の身体機能を行から引く(t *testing.T) {
 	t.Parallel()
 
-	master, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	master, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	defs, err := NewConditionDefs(master)
 	require.NoError(t, err)

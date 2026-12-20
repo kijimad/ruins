@@ -98,5 +98,5 @@ func LoadUIResources() (uiresource.UIResources, error) {
 
 // LoadRaws はRawデータを読み込む
 func LoadRaws() (rawschema.Raws, error) {
-	return raw.LoadFromFile(rawsPath)
+	return raw.LoadFromFS(assets.FS, rawsPath)
 }

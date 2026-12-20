@@ -323,7 +323,7 @@ func TestLoadFromRealTileFile(t *testing.T) {
 	t.Parallel()
 
 	// 実際のraw.tomlファイルからタイル定義を読み込み
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err, "実際のraw.tomlファイルの読み込みに失敗")
 
 	// 基本的なタイルが定義されていることを確認
@@ -808,7 +808,7 @@ SeeThrough = false
 func TestTileIsTall_実データで描画順が高さのあるタイルだけが高い(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	var tall []string
 	for _, tile := range PtrSlice(raws.Tiles) {
@@ -844,7 +844,7 @@ SpriteKey = "wall"
 func TestGetItemTable(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 
 	// ItemTablesが存在する場合のテスト
@@ -863,7 +863,7 @@ func TestGetItemTable(t *testing.T) {
 func TestGetEnemyTable(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 
 	// EnemyTablesが存在する場合のテスト
@@ -1056,7 +1056,7 @@ id = "壊れたアイテム"
 func TestTileSpawn_実データ(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	got := map[string]rawschema.TileSpawn{}
 	for _, tl := range PtrSlice(raws.Tiles) {
@@ -1117,7 +1117,7 @@ func TestTileSpawn_実データ(t *testing.T) {
 func TestTileShelter_実データ(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	got := map[string]rawschema.Shelter{}
 	tiles := PtrSlice(raws.Tiles)
@@ -1167,7 +1167,7 @@ func TestTileEnvironmentOf(t *testing.T) {
 func TestTiles_オートタイルの絵しか無いタイルは生成でオートタイルにする(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	exists := func(name string) bool {
 		_, err := fs.Stat(assets.FS, "file/textures/tiles/"+name+"_.png")
@@ -1197,7 +1197,7 @@ func wallMaterialTiles() []string {
 func TestWallMaterialTiles_dwallと同じ描画順と通れなさと視界で並ぶ(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	dwall, err := GetTile(raws, "dwall")
 	require.NoError(t, err)
@@ -1216,7 +1216,7 @@ func TestWallMaterialTiles_dwallと同じ描画順と通れなさと視界で並
 func TestNewDecorSpec(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	spec, err := NewDecorSpec(raws, "grass")
 	require.NoError(t, err)
@@ -1231,7 +1231,7 @@ func TestNewDecorSpec(t *testing.T) {
 func TestGetRemains_無い跡の行はエラー(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	_, err = GetRemains(raws, "no_such_remains")
 	assert.ErrorIs(t, err, KeyNotFoundError{Key: "no_such_remains", Collection: "Remains"})
@@ -1240,7 +1240,7 @@ func TestGetRemains_無い跡の行はエラー(t *testing.T) {
 func TestNewRemainsSpec_無い跡の行はエラー(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	_, err = NewRemainsSpec(raws, "no_such_remains", plane.Coord[consts.Tile]{})
 	assert.ErrorIs(t, err, KeyNotFoundError{Key: "no_such_remains", Collection: "Remains"})
@@ -1249,7 +1249,7 @@ func TestNewRemainsSpec_無い跡の行はエラー(t *testing.T) {
 func TestNewRemainsSpec_座標から決定的に形を選ぶ(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	remains, err := GetRemains(raws, "red_blood_stain")
 	require.NoError(t, err)
@@ -1375,7 +1375,7 @@ func TestApplyEnergy_生成時はオフで量は書いた値か上限から決�
 
 func TestNewItemSpec_置く設備の収納は探し終えた状態で生まれる(t *testing.T) {
 	t.Parallel()
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 
 	spec, err := NewItemSpec(raws, "deployable_storage")
@@ -1385,7 +1385,7 @@ func TestNewItemSpec_置く設備の収納は探し終えた状態で生まれ�
 
 func TestNewPropSpec_行から作る収納は探していない状態で生まれる(t *testing.T) {
 	t.Parallel()
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 
 	spec, err := NewPropSpec(raws, "wooden_crate")
@@ -1395,7 +1395,7 @@ func TestNewPropSpec_行から作る収納は探していない状態で生ま�
 
 func TestNewItemSpec_置く設備は素通りの通り方と見通しを持つ(t *testing.T) {
 	t.Parallel()
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 
 	spec, err := NewItemSpec(raws, "deployable_storage")
@@ -1406,7 +1406,7 @@ func TestNewItemSpec_置く設備は素通りの通り方と見通しを持つ(t
 
 func TestTiles_実データで床の高さのタイルだけが通れる(t *testing.T) {
 	t.Parallel()
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 
 	for _, tile := range PtrSlice(raws.Tiles) {
@@ -1417,7 +1417,7 @@ func TestTiles_実データで床の高さのタイルだけが通れる(t *test
 
 func TestTiles_実データで床の高さのタイルは見通せる(t *testing.T) {
 	t.Parallel()
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 
 	for _, tile := range PtrSlice(raws.Tiles) {
@@ -1452,7 +1452,7 @@ func TestRaws_地形と置物の行は全て見通しを書く(t *testing.T) {
 // 値を持たない地形や置物はどの判定にも入らず、壁が通れて見通せる側に黙って倒れるため
 func TestSpecs_地形と置物と置く設備は通り方と見通しを持つ(t *testing.T) {
 	t.Parallel()
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 
 	var missing []string
@@ -1503,9 +1503,9 @@ func TestToolRequired(t *testing.T) {
 	}
 }
 
-func TestLoadFromFile_硬さを持つ置物(t *testing.T) {
+func TestLoadFromFS_硬さを持つ置物(t *testing.T) {
 	t.Parallel()
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	got := map[string]int{}
 	for _, p := range *raws.Props {
@@ -1547,7 +1547,7 @@ func TestPropHardness(t *testing.T) {
 func TestNewItemSpec_実データの設備は全て通れて移動コストが無い(t *testing.T) {
 	t.Parallel()
 
-	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	raws, err := LoadFromFS(assets.FS, "metadata/entities/raw/raw.toml")
 	require.NoError(t, err)
 	got := map[string]gc.Passage{}
 	for _, item := range PtrSlice(raws.Items) {
