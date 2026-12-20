@@ -285,9 +285,9 @@ type hitOptions struct {
 // 被弾した者の行動の中断をまとめて行う。命中の判定をしない爆風もこれを使う
 func applyHit(actor, target ecs.Entity, world w.World, attack gc.Attacker, attackMethodName i18n.Msgid, opts hitOptions) (int, error) {
 	mult := elementMult(target, attack.GetElement(), world)
-	// 道具の倍率は最低保証の後に掛け、道具が必須なのに無いときは確実に0にする
-	damage := max(calculateDamage(actor, target, world, attack, opts.critical, opts.damageMod, mult), 0) *
-		toolDamageMultiplier(world, opts.weapon, target)
+	// 道具の倍率と硬さは最低保証の後に当て、道具が必須なのに無いときや硬さを超えないときは確実に0にする
+	damage := max(max(calculateDamage(actor, target, world, attack, opts.critical, opts.damageMod, mult), 0)*
+		toolDamageMultiplier(world, opts.weapon, target)-query.PropHardness(world, target), 0)
 
 	logAttackResult(actor, target, world, true, opts.critical, damage, attackMethodName)
 	logElementAffinity(actor, target, world, attack.GetElement(), mult)

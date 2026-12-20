@@ -1152,6 +1152,9 @@ import (
 // 耐久値。削り切られると壊れる
 #HitPoints: int & >=1 & <=9999
 
+// 置物の硬さ。合う道具の倍率を掛けたあとのダメージから引く
+#Hardness: int & >=1 & <=9999
+
 // 空腹の段階。満腹度の割合が from 以上の段階のうち from が最大のものになる
 #HungerStage: {
 	id!:   #HungerStageId
@@ -1645,7 +1648,12 @@ import (
 	seeThrough!: bool
 
 	// 耐久。省略した prop は殴れない
-	hp?:              #HitPoints
+	hp?: #HitPoints
+	// 1撃のダメージからこの値を引く。省くと引かない
+	hardness?: #Hardness
+	if hardness != _|_ {
+		hp!: _ @rawgen(-)
+	}
 	lightSource?:     #LightSource
 	heatSource?:      #HeatSource
 	bedding?:         #Bedding

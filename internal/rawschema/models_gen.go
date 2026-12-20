@@ -1501,6 +1501,9 @@ type GroundCoverEntry struct {
 	Weight int32 `json:"weight"`
 }
 
+// Hardness 置物の硬さ。合う道具の倍率を掛けたあとのダメージから引く
+type Hardness = int
+
 // HealAmount 回復固定量
 type HealAmount = int
 
@@ -2499,6 +2502,9 @@ type Prop struct {
 	EnergyConsumer *EnergyConsumer `json:"energyConsumer,omitempty"`
 
 	EnergyStore *EnergyStore `json:"energyStore,omitempty"`
+
+	// Hardness 1撃のダメージからこの値を引く。省くと引かない
+	Hardness *Hardness `json:"hardness,omitempty"`
 
 	HeatSource *HeatSource `json:"heatSource,omitempty"`
 

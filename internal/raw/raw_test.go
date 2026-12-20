@@ -1503,6 +1503,46 @@ func TestToolRequired(t *testing.T) {
 	}
 }
 
+func TestLoadFromFile_硬さを持つ置物(t *testing.T) {
+	t.Parallel()
+	raws, err := LoadFromFile("metadata/entities/raw/raw.toml")
+	require.NoError(t, err)
+	got := map[string]int{}
+	for _, p := range *raws.Props {
+		if p.Hardness != nil {
+			got[string(p.Id)] = *p.Hardness
+		}
+	}
+	assert.Equal(t, map[string]int{
+		"washer": 15, "desktop_pc": 15, "forklift": 15, "gauge_machine": 15, "generator_green": 15,
+		"generator_yellow": 15, "microwave": 15, "refrigerator": 15, "register": 15, "washing_machine": 15,
+		"washing_machine_full": 15, "display_cooler": 15, "vending_machine": 15, "medical_monitor": 15,
+		"server_rack": 15, "printer": 15, "water_cooler": 15, "ticket_gate": 15, "radio_console": 15,
+		"control_panel": 15,
+	}, got)
+}
+
+func TestPropHardness(t *testing.T) {
+	t.Parallel()
+	hard := 7
+	raws := rawschema.Raws{Props: &[]rawschema.Prop{{Id: "safe", Hardness: &hard}, {Id: "crate"}}}
+	tests := []struct {
+		name string
+		id   string
+		want int
+	}{
+		{"硬さを書いた置物はその値", "safe", 7},
+		{"硬さを省いた置物は0", "crate", 0},
+		{"置物の行が無ければ0", "ash", 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, PropHardness(raws, rawschema.PropId(tt.id)))
+		})
+	}
+}
+
 // キューブの車体を動かすときは空間索引を作り直さない。設備が通れて移動コストも無いことが、その前提になる
 func TestNewItemSpec_実データの設備は全て通れて移動コストが無い(t *testing.T) {
 	t.Parallel()

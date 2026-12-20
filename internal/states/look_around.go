@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/kijimaD/ruins/internal/i18n"
+	"github.com/kijimaD/ruins/internal/raw"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -224,6 +225,36 @@ func (st *LookAroundState) drawEntityInfo(world w.World, entity ecs.Entity, coun
 		}
 		drawText(fmt.Sprintf("  %s: %d/%d", label, hp.Current, hp.Max))
 	}
+	if line, ok := hardnessLine(world, entity); ok {
+		drawText("  " + line)
+	}
+	if line, ok := toolRequiredLine(world, entity); ok {
+		drawText("  " + line)
+	}
+}
+
+// hardnessLine は prop が硬さを持つとき、その値の行を返す
+func hardnessLine(world w.World, entity ecs.Entity) (string, bool) {
+	h := query.PropHardness(world, entity)
+	if h == 0 {
+		return "", false
+	}
+	return fmt.Sprintf("%s: %d", query.T(world, "Hardness"), h), true
+}
+
+// toolRequiredLine は prop の分解定義が合う道具を要るとき、その説明の行を返す
+func toolRequiredLine(world w.World, entity ecs.Entity) (string, bool) {
+	id, ok := query.PropIDOf(world, entity)
+	if !ok {
+		return "", false
+	}
+	def, ok := raw.FindDisassembly(world.Resources.RawMaster, id)
+	if !ok || !raw.ToolRequired(def) {
+		return "", false
+	}
+	// 道具が必須なら分類を持つことは raw の検証が保証する
+	category := query.T(world, raw.ToolCategoryName(world.Resources.RawMaster, *def.ToolCategory))
+	return query.T(world, "Breaks only with a tool: %s", category), true
 }
 
 // drawPassCost は移動コストを描画する

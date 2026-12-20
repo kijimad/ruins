@@ -23429,11 +23429,23 @@
 
 [[props]]
   description = "白い前面投入式の洗濯機。脱衣所の水回り什器"
+  hardness = 15
   hp = 15
   id = "washer"
   name = "Washer"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2+1"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "floor"
     spriteKey = "wash_machine_empty"
@@ -23572,11 +23584,28 @@
 
 [[props]]
   description = "黒いモニタとキーボードのデスクトップPC。オフィスや自室"
+  hardness = 15
   hp = 20
   id = "desktop_pc"
   name = "Desktop PC"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.bonus]]
+      count = "1d1"
+      id = "ferrite_core"
+      minSkill = 10
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "electric_wire"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "desktop_pc"
@@ -23659,11 +23688,23 @@
 
 [[props]]
   description = "赤い産業用フォークリフト。倉庫や工場の運搬車"
+  hardness = 15
   hp = 50
   id = "forklift"
   name = "Forklift"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d3+2"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 60
+      count = "1d2"
+      id = "iron"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "forklift"
@@ -23683,11 +23724,23 @@
 
 [[props]]
   description = "灰色の機械に計器やダイヤルが並ぶ制御盤。工場や設備"
+  hardness = 15
   hp = 30
   id = "gauge_machine"
   name = "Gauge Machine"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "electric_wire"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "ferrite_core"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "gauge_machine"
@@ -23695,11 +23748,27 @@
 
 [[props]]
   description = "緑色の箱型発電機。側面に通気口。電源設備"
+  hardness = 15
   hp = 40
   id = "generator_green"
   name = "Generator"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.bonus]]
+      count = "1d1"
+      id = "ferrite_core"
+      minSkill = 10
+
+    [[props.disassembly.yields]]
+      count = "1d3+1"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "electric_wire"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "generator_green"
@@ -23707,11 +23776,27 @@
 
 [[props]]
   description = "黄色の箱型発電機。パネルと通気口。電源設備"
+  hardness = 15
   hp = 40
   id = "generator_yellow"
   name = "Generator"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.bonus]]
+      count = "1d1"
+      id = "ferrite_core"
+      minSkill = 10
+
+    [[props.disassembly.yields]]
+      count = "1d3+1"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "electric_wire"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "generator_yellow"
@@ -24297,11 +24382,23 @@
 
 [[props]]
   description = "白い電子レンジ。前面に扉と操作パネル。台所や給湯"
+  hardness = 15
   hp = 20
   id = "microwave"
   name = "Microwave"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "ferrite_core"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "microwave"
@@ -24427,6 +24524,7 @@
 
 [[props]]
   description = "銀灰の縦型2ドア冷蔵庫。取っ手付き。台所や店舗。中に食料が残っているかも"
+  hardness = 15
   hp = 35
   id = "refrigerator"
   name = "Refrigerator"
@@ -24464,6 +24562,7 @@
 
 [[props]]
   description = "橙色の低いレジカウンター。上面に暗色のレジ機。店舗の会計"
+  hardness = 15
   hp = 15
   id = "register"
   name = "Cash Register"
@@ -24802,11 +24901,23 @@
 
 [[props]]
   description = "白いドラム式洗濯機。ランドリー。廃墟に残されもう動かない"
+  hardness = 15
   hp = 30
   id = "washing_machine"
   name = "Washing Machine"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2+1"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "wash_machine_empty"
@@ -24814,11 +24925,23 @@
 
 [[props]]
   description = "白い洗濯機に青い水が残る。重くて動かせない"
+  hardness = 15
   hp = 35
   id = "washing_machine_full"
   name = "Full Washing Machine"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2+1"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "taller"
     spriteKey = "washing_machine_fill"
@@ -24938,11 +25061,23 @@
 
 [[props]]
   description = "展示冷蔵ケース。飲料や惣菜を並べるオープン型の冷蔵陳列棚。コンビニ向け"
+  hardness = 15
   hp = 15
   id = "display_cooler"
   name = "Display Cooler"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d3"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "floor"
     spriteKey = "display_cooler"
@@ -24962,11 +25097,23 @@
 
 [[props]]
   description = "自動販売機。飲料などを売る箱型の機械。屋内外"
+  hardness = 15
   hp = 15
   id = "vending_machine"
   name = "Vending Machine"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d3"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "floor"
     spriteKey = "vending_machine"
@@ -25085,11 +25232,28 @@
 
 [[props]]
   description = "医療モニタ。生体情報を表示する画面付き機器。診療所"
+  hardness = 15
   hp = 15
   id = "medical_monitor"
   name = "Medical Monitor"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.bonus]]
+      count = "1d1"
+      id = "ferrite_core"
+      minSkill = 10
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "electric_wire"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "floor"
     spriteKey = "medical_monitor"
@@ -25109,11 +25273,28 @@
 
 [[props]]
   description = "サーバラック。サーバ機器を収める縦型ラック。事務所や機械室"
+  hardness = 15
   hp = 15
   id = "server_rack"
   name = "Server Rack"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.bonus]]
+      count = "1d1"
+      id = "ferrite_core"
+      minSkill = 10
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "electric_wire"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "floor"
     spriteKey = "server_rack"
@@ -25121,11 +25302,28 @@
 
 [[props]]
   description = "プリンタ。印刷機。事務所"
+  hardness = 15
   hp = 15
   id = "printer"
   name = "Printer"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.bonus]]
+      count = "1d1"
+      id = "ferrite_core"
+      minSkill = 10
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "electric_wire"
+
+    [[props.disassembly.yields]]
+      chance = 50
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "floor"
     spriteKey = "printer"
@@ -25145,11 +25343,23 @@
 
 [[props]]
   description = "ウォーターサーバー。冷水を供給する給水機。事務所や待合"
+  hardness = 15
   hp = 15
   id = "water_cooler"
   name = "Water Cooler"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      chance = 30
+      count = "1d1"
+      id = "cord_bundle"
   [props.spriteRender]
     depth = "floor"
     spriteKey = "water_cooler"
@@ -25242,11 +25452,22 @@
 
 [[props]]
   description = "改札。切符を通す腰の高さの機械。間を抜けて通れる。駅舎"
+  hardness = 15
   hp = 15
   id = "ticket_gate"
   name = "Ticket Gate"
   remainsId = "metal_fragments"
   seeThrough = true
+  [props.disassembly]
+    toolCategory = "prying"
+
+    [[props.disassembly.yields]]
+      count = "1d2"
+      id = "scrap_iron"
+
+    [[props.disassembly.yields]]
+      count = "1d1"
+      id = "electric_wire"
   [props.passable]
     cost = 100
   [props.spriteRender]
@@ -25551,6 +25772,7 @@
 
 [[props]]
   description = "机に据えた無線機。引き出しに部品が残っている"
+  hardness = 15
   hp = 30
   id = "radio_console"
   name = "Radio Console"
@@ -25585,6 +25807,7 @@
 
 [[props]]
   description = "計器とスイッチの並ぶ制御盤"
+  hardness = 15
   hp = 40
   id = "control_panel"
   name = "Control Panel"
