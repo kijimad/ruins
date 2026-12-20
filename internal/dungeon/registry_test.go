@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/consts"
+	"github.com/kijimaD/ruins/internal/i18n"
 	"github.com/kijimaD/ruins/internal/raw"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/stretchr/testify/assert"
@@ -117,4 +118,37 @@ func TestNewDungeonDefinition_行の下地を引き継ぐ(t *testing.T) {
 	assert.Equal(t, rawschema.TileId("dirt"), forest.Ground())
 	cave := newDungeonDefinition(&rawschema.Dungeon{Id: "cave"})
 	assert.Empty(t, cave.Ground(), "行が下地を省けば空")
+}
+
+func TestNewDungeonDefinition_行の表示名を引き継ぐ(t *testing.T) {
+	t.Parallel()
+
+	forest := newDungeonDefinition(&rawschema.Dungeon{Id: "forest", Name: "森"})
+	assert.Equal(t, i18n.Msgid("森"), forest.DisplayName())
+}
+
+func TestGetDungeonDefinition(t *testing.T) {
+	t.Parallel()
+	raws := loadRaws(t)
+
+	t.Run("見つかればダンジョン定義を返す", func(t *testing.T) {
+		t.Parallel()
+		def, err := GetDungeonDefinition(raws, "ash_cave")
+		require.NoError(t, err)
+		assert.Equal(t, "ash_cave", def.Name())
+	})
+
+	t.Run("未登録ならエラーを返す", func(t *testing.T) {
+		t.Parallel()
+		_, err := GetDungeonDefinition(raws, "存在しないダンジョン")
+		require.Error(t, err)
+		assert.Equal(t, "stage definition not found: 存在しないダンジョン", err.Error())
+	})
+
+	t.Run("階を生成しない定義ならエラーを返す", func(t *testing.T) {
+		t.Parallel()
+		_, err := GetDungeonDefinition(raws, "Overworld")
+		require.Error(t, err)
+		assert.Equal(t, "stage definition cannot generate a floor: Overworld", err.Error())
+	})
 }

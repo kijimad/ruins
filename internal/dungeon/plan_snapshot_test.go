@@ -52,3 +52,34 @@ func TestSpawnPlanSnapshot_置いた後は空間の索引を作り直させる(t
 
 	assert.False(t, si.Built, "置く前に作った索引を使い続けない")
 }
+
+// TestClearPlanSnapshot_プレイヤーと持ち物以外を消す は、地図生成の可視化で置いた物のうち
+// プレイヤー本体・持ち物・装備品は残し、地図上の物だけを消すことを検証する。
+func TestClearPlanSnapshot_プレイヤーと持ち物以外を消す(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	player, err := lifecycle.SpawnPlayer(world, plane.Coord[consts.Tile]{X: 1, Y: 1}, "ash")
+	require.NoError(t, err)
+
+	backpackItem, err := lifecycle.SpawnBackpackItem(world, "bread", 1)
+	require.NoError(t, err)
+
+	weapon, err := lifecycle.SpawnBackpackItem(world, "iron_sword", 1)
+	require.NoError(t, err)
+	lifecycle.MoveToEquip(world, weapon, player, gc.SlotHand1)
+
+	fieldItem, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
+	require.NoError(t, err)
+
+	query.GetSpatialIndex(world)
+	si := query.GetSingleton[gc.SpatialIndex](world, world.Components.SpatialIndex)
+	require.True(t, si.Built, "前提: 消す前に索引を作ってある")
+
+	ClearPlanSnapshot(world)
+
+	assert.True(t, world.ECS.Alive(player), "プレイヤー本体は消さない")
+	assert.True(t, world.ECS.Alive(backpackItem), "バックパックの持ち物は消さない")
+	assert.True(t, world.ECS.Alive(weapon), "装備品は消さない")
+	assert.False(t, world.ECS.Alive(fieldItem), "地図上に置いた物は消す")
+	assert.False(t, si.Built, "消した後は空間の索引を作り直させる")
+}
