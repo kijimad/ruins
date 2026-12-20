@@ -183,7 +183,7 @@
 				
 				<option value="file63">github.com/kijimaD/ruins/internal/cmd/genreadme.go (98.3%)</option>
 				
-				<option value="file64">github.com/kijimaD/ruins/internal/cmd/grilltargets.go (69.1%)</option>
+				<option value="file64">github.com/kijimaD/ruins/internal/cmd/grilltargets.go (92.8%)</option>
 				
 				<option value="file65">github.com/kijimaD/ruins/internal/cmd/layoutpng.go (95.6%)</option>
 				
@@ -677,7 +677,7 @@
 				
 				<option value="file310">github.com/kijimaD/ruins/internal/systems/decoration.go (35.5%)</option>
 				
-				<option value="file311">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (88.4%)</option>
+				<option value="file311">github.com/kijimaD/ruins/internal/systems/enemy_spawner.go (87.9%)</option>
 				
 				<option value="file312">github.com/kijimaD/ruins/internal/systems/energy_use.go (100.0%)</option>
 				
@@ -10613,7 +10613,7 @@ func runGrillTargets(ctx context.Context, cmd *cli.Command) error {
         if cmd.Args().Len() != 1 || count &lt; 1 || namedCount &lt; 1 </span>{
                 <span class="cov8" title="1">return errGrillTargetsUsage
 </span>        }
-        <span class="cov0" title="0">files, err := changedTestFiles(ctx, cmd.Args().Get(0))
+        <span class="cov0" title="0">files, err := changedTestFiles(ctx, gitOutput, cmd.Args().Get(0))
         if err != nil </span>{
                 <span class="cov0" title="0">return err
 </span>        }
@@ -10630,61 +10630,62 @@ func runGrillTargets(ctx context.Context, cmd *cli.Command) error {
 }
 
 // changedTestFiles は base と HEAD の分岐点から HEAD までに変えた *_test.go を、両方の版の中身付きで返す。
-func changedTestFiles(ctx context.Context, base string) ([]grillFile, error) {
-        <span class="cov0" title="0">mb, err := gitOutput(ctx, "merge-base", base, "HEAD")
+// git は git のコマンドを実行して標準出力を返す。
+func changedTestFiles(ctx context.Context, git func(context.Context, ...string) ([]byte, error), base string) ([]grillFile, error) {
+        <span class="cov8" title="1">mb, err := git(ctx, "merge-base", base, "HEAD")
         if err != nil </span>{
-                <span class="cov0" title="0">return nil, err
+                <span class="cov8" title="1">return nil, err
 </span>        }
-        <span class="cov0" title="0">from := strings.TrimSpace(string(mb))
+        <span class="cov8" title="1">from := strings.TrimSpace(string(mb))
 </span>        // -z にしないと、ASCII でないパスが引用符付きで出て git show に渡せない
-        <span class="cov0" title="0">status, err := gitOutput(ctx, "diff", "-z", "--no-renames", "--name-status", from, "HEAD", "--", "*_test.go")
+        <span class="cov8" title="1">status, err := git(ctx, "diff", "-z", "--no-renames", "--name-status", from, "HEAD", "--", "*_test.go")
         if err != nil </span>{
-                <span class="cov0" title="0">return nil, err
+                <span class="cov8" title="1">return nil, err
 </span>        }
-        <span class="cov0" title="0">fields := strings.Split(strings.TrimSuffix(string(status), "\x00"), "\x00")
+        <span class="cov8" title="1">fields := strings.Split(strings.TrimSuffix(string(status), "\x00"), "\x00")
         var files []grillFile
         for i := 0; i+1 &lt; len(fields); i += 2 </span>{
-                <span class="cov0" title="0">st, p := fields[i], fields[i+1]
+                <span class="cov8" title="1">st, p := fields[i], fields[i+1]
                 if strings.HasPrefix(p, grillExcludedDir+"/") </span>{
-                        <span class="cov0" title="0">continue</span>
+                        <span class="cov8" title="1">continue</span>
                 }
-                <span class="cov0" title="0">f := grillFile{path: p}
+                <span class="cov8" title="1">f := grillFile{path: p}
                 switch st </span>{
                 case "D":
                         // Go のファイルが残っていないディレクトリは go test が no Go files で落ちる
-                        <span class="cov0" title="0">left, err := gitOutput(ctx, "ls-tree", "-z", "--name-only", "HEAD", "--", path.Dir(p)+"/")
+                        <span class="cov8" title="1">left, err := git(ctx, "ls-tree", "-z", "--name-only", "HEAD", "--", path.Dir(p)+"/")
                         if err != nil </span>{
-                                <span class="cov0" title="0">return nil, err
+                                <span class="cov8" title="1">return nil, err
 </span>                        }
-                        <span class="cov0" title="0">if !slices.ContainsFunc(strings.Split(string(left), "\x00"), func(n string) bool </span>{ <span class="cov0" title="0">return strings.HasSuffix(n, ".go") }</span>) {
-                                <span class="cov0" title="0">continue</span>
+                        <span class="cov8" title="1">if !slices.ContainsFunc(strings.Split(string(left), "\x00"), func(n string) bool </span>{ <span class="cov8" title="1">return strings.HasSuffix(n, ".go") }</span>) {
+                                <span class="cov8" title="1">continue</span>
                         }
                 case "A":
-                        <span class="cov0" title="0">if f.head, err = gitOutput(ctx, "show", "HEAD:"+p); err != nil </span>{
-                                <span class="cov0" title="0">return nil, err
+                        <span class="cov8" title="1">if f.head, err = git(ctx, "show", "HEAD:"+p); err != nil </span>{
+                                <span class="cov8" title="1">return nil, err
 </span>                        }
                 default:
-                        <span class="cov0" title="0">if f.base, err = gitOutput(ctx, "show", from+":"+p); err != nil </span>{
-                                <span class="cov0" title="0">return nil, err
+                        <span class="cov8" title="1">if f.base, err = git(ctx, "show", from+":"+p); err != nil </span>{
+                                <span class="cov8" title="1">return nil, err
 </span>                        }
-                        <span class="cov0" title="0">if f.head, err = gitOutput(ctx, "show", "HEAD:"+p); err != nil </span>{
-                                <span class="cov0" title="0">return nil, err
+                        <span class="cov8" title="1">if f.head, err = git(ctx, "show", "HEAD:"+p); err != nil </span>{
+                                <span class="cov8" title="1">return nil, err
 </span>                        }
                 }
-                <span class="cov0" title="0">files = append(files, f)</span>
+                <span class="cov8" title="1">files = append(files, f)</span>
         }
-        <span class="cov0" title="0">return files, nil</span>
+        <span class="cov8" title="1">return files, nil</span>
 }
 
 func gitOutput(ctx context.Context, args ...string) ([]byte, error) {
-        <span class="cov0" title="0">var stderr bytes.Buffer
+        <span class="cov8" title="1">var stderr bytes.Buffer
         c := exec.CommandContext(ctx, "git", args...)
         c.Stderr = &amp;stderr
         out, err := c.Output()
         if err != nil </span>{
-                <span class="cov0" title="0">return nil, fmt.Errorf("git %s: %w: %s", strings.Join(args, " "), err, stderr.String())
+                <span class="cov8" title="1">return nil, fmt.Errorf("git %s: %w: %s", strings.Join(args, " "), err, stderr.String())
 </span>        }
-        <span class="cov0" title="0">return out, nil</span>
+        <span class="cov8" title="1">return out, nil</span>
 }
 
 // grillTargetSet は実行するテスト。whole はパッケージ全体を実行するパッケージ、named は run の名前で選ぶパッケージ。
@@ -51574,7 +51575,7 @@ func isOpenGround(world w.World, c plane.Coord[consts.Tile]) bool {
                 <span class="cov8" title="1">for dx := consts.Tile(-1); dx &lt;= 1; dx++ </span>{
                         <span class="cov8" title="1">at := c.Add(plane.Coord[consts.Tile]{X: dx, Y: dy})
                         if !query.CanMoveTo(world, at, at, ecs.Entity{}) </span>{
-                                <span class="cov8" title="1">return false
+                                <span class="cov0" title="0">return false
 </span>                        }
                 }
         }

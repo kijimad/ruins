@@ -31,13 +31,13 @@
             <td class="headerValue">coverage.lcov</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryLo">67.4&nbsp;%</td>
+            <td class="headerCovTableEntryHi">91.6&nbsp;%</td>
             <td class="headerCovTableEntry">178</td>
-            <td class="headerCovTableEntry">120</td>
+            <td class="headerCovTableEntry">163</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 02:10:26</td>
+            <td class="headerValue">2026-12-20 04:33:07</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntryHi">-</td>
@@ -118,7 +118,7 @@
 <span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">           1 :         if cmd.Args().Len() != 1 || count &lt; 1 || namedCount &lt; 1 {</span></span>
 <span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">           1 :                 return errGrillTargetsUsage</span></span>
 <span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :         files, err := changedTestFiles(ctx, cmd.Args().Get(0))</span></span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :         files, err := changedTestFiles(ctx, gitOutput, cmd.Args().Get(0))</span></span>
 <span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :         if err != nil {</span></span>
 <span id="L61"><span class="lineNum">      61</span> <span class="tlaUNC">           0 :                 return err</span></span>
 <span id="L62"><span class="lineNum">      62</span> <span class="tlaUNC">           0 :         }</span></span>
@@ -135,266 +135,267 @@
 <span id="L73"><span class="lineNum">      73</span>              : }</span>
 <span id="L74"><span class="lineNum">      74</span>              : </span>
 <span id="L75"><span class="lineNum">      75</span>              : // changedTestFiles は base と HEAD の分岐点から HEAD までに変えた *_test.go を、両方の版の中身付きで返す。</span>
-<span id="L76"><span class="lineNum">      76</span>              : func changedTestFiles(ctx context.Context, base string) ([]grillFile, error) {</span>
-<span id="L77"><span class="lineNum">      77</span> <span class="tlaUNC">           0 :         mb, err := gitOutput(ctx, &quot;merge-base&quot;, base, &quot;HEAD&quot;)</span></span>
-<span id="L78"><span class="lineNum">      78</span> <span class="tlaUNC">           0 :         if err != nil {</span></span>
-<span id="L79"><span class="lineNum">      79</span> <span class="tlaUNC">           0 :                 return nil, err</span></span>
-<span id="L80"><span class="lineNum">      80</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L81"><span class="lineNum">      81</span> <span class="tlaUNC">           0 :         from := strings.TrimSpace(string(mb))</span></span>
-<span id="L82"><span class="lineNum">      82</span> <span class="tlaUNC">           0 :         // -z にしないと、ASCII でないパスが引用符付きで出て git show に渡せない</span></span>
-<span id="L83"><span class="lineNum">      83</span> <span class="tlaUNC">           0 :         status, err := gitOutput(ctx, &quot;diff&quot;, &quot;-z&quot;, &quot;--no-renames&quot;, &quot;--name-status&quot;, from, &quot;HEAD&quot;, &quot;--&quot;, &quot;*_test.go&quot;)</span></span>
-<span id="L84"><span class="lineNum">      84</span> <span class="tlaUNC">           0 :         if err != nil {</span></span>
-<span id="L85"><span class="lineNum">      85</span> <span class="tlaUNC">           0 :                 return nil, err</span></span>
-<span id="L86"><span class="lineNum">      86</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L87"><span class="lineNum">      87</span> <span class="tlaUNC">           0 :         fields := strings.Split(strings.TrimSuffix(string(status), &quot;\x00&quot;), &quot;\x00&quot;)</span></span>
-<span id="L88"><span class="lineNum">      88</span> <span class="tlaUNC">           0 :         var files []grillFile</span></span>
-<span id="L89"><span class="lineNum">      89</span> <span class="tlaUNC">           0 :         for i := 0; i+1 &lt; len(fields); i += 2 {</span></span>
-<span id="L90"><span class="lineNum">      90</span> <span class="tlaUNC">           0 :                 st, p := fields[i], fields[i+1]</span></span>
-<span id="L91"><span class="lineNum">      91</span> <span class="tlaUNC">           0 :                 if strings.HasPrefix(p, grillExcludedDir+&quot;/&quot;) {</span></span>
-<span id="L92"><span class="lineNum">      92</span> <span class="tlaUNC">           0 :                         continue</span></span>
-<span id="L93"><span class="lineNum">      93</span>              :                 }</span>
-<span id="L94"><span class="lineNum">      94</span> <span class="tlaUNC">           0 :                 f := grillFile{path: p}</span></span>
-<span id="L95"><span class="lineNum">      95</span> <span class="tlaUNC">           0 :                 switch st {</span></span>
-<span id="L96"><span class="lineNum">      96</span>              :                 case &quot;D&quot;:</span>
-<span id="L97"><span class="lineNum">      97</span>              :                         // Go のファイルが残っていないディレクトリは go test が no Go files で落ちる</span>
-<span id="L98"><span class="lineNum">      98</span> <span class="tlaUNC">           0 :                         left, err := gitOutput(ctx, &quot;ls-tree&quot;, &quot;-z&quot;, &quot;--name-only&quot;, &quot;HEAD&quot;, &quot;--&quot;, path.Dir(p)+&quot;/&quot;)</span></span>
-<span id="L99"><span class="lineNum">      99</span> <span class="tlaUNC">           0 :                         if err != nil {</span></span>
-<span id="L100"><span class="lineNum">     100</span> <span class="tlaUNC">           0 :                                 return nil, err</span></span>
-<span id="L101"><span class="lineNum">     101</span> <span class="tlaUNC">           0 :                         }</span></span>
-<span id="L102"><span class="lineNum">     102</span> <span class="tlaUNC">           0 :                         if !slices.ContainsFunc(strings.Split(string(left), &quot;\x00&quot;), func(n string) bool { return strings.HasSuffix(n, &quot;.go&quot;) }) {</span></span>
-<span id="L103"><span class="lineNum">     103</span> <span class="tlaUNC">           0 :                                 continue</span></span>
-<span id="L104"><span class="lineNum">     104</span>              :                         }</span>
-<span id="L105"><span class="lineNum">     105</span>              :                 case &quot;A&quot;:</span>
-<span id="L106"><span class="lineNum">     106</span> <span class="tlaUNC">           0 :                         if f.head, err = gitOutput(ctx, &quot;show&quot;, &quot;HEAD:&quot;+p); err != nil {</span></span>
-<span id="L107"><span class="lineNum">     107</span> <span class="tlaUNC">           0 :                                 return nil, err</span></span>
-<span id="L108"><span class="lineNum">     108</span> <span class="tlaUNC">           0 :                         }</span></span>
-<span id="L109"><span class="lineNum">     109</span>              :                 default:</span>
-<span id="L110"><span class="lineNum">     110</span> <span class="tlaUNC">           0 :                         if f.base, err = gitOutput(ctx, &quot;show&quot;, from+&quot;:&quot;+p); err != nil {</span></span>
-<span id="L111"><span class="lineNum">     111</span> <span class="tlaUNC">           0 :                                 return nil, err</span></span>
-<span id="L112"><span class="lineNum">     112</span> <span class="tlaUNC">           0 :                         }</span></span>
-<span id="L113"><span class="lineNum">     113</span> <span class="tlaUNC">           0 :                         if f.head, err = gitOutput(ctx, &quot;show&quot;, &quot;HEAD:&quot;+p); err != nil {</span></span>
-<span id="L114"><span class="lineNum">     114</span> <span class="tlaUNC">           0 :                                 return nil, err</span></span>
-<span id="L115"><span class="lineNum">     115</span> <span class="tlaUNC">           0 :                         }</span></span>
-<span id="L116"><span class="lineNum">     116</span>              :                 }</span>
-<span id="L117"><span class="lineNum">     117</span> <span class="tlaUNC">           0 :                 files = append(files, f)</span></span>
-<span id="L118"><span class="lineNum">     118</span>              :         }</span>
-<span id="L119"><span class="lineNum">     119</span> <span class="tlaUNC">           0 :         return files, nil</span></span>
-<span id="L120"><span class="lineNum">     120</span>              : }</span>
-<span id="L121"><span class="lineNum">     121</span>              : </span>
-<span id="L122"><span class="lineNum">     122</span>              : func gitOutput(ctx context.Context, args ...string) ([]byte, error) {</span>
-<span id="L123"><span class="lineNum">     123</span> <span class="tlaUNC">           0 :         var stderr bytes.Buffer</span></span>
-<span id="L124"><span class="lineNum">     124</span> <span class="tlaUNC">           0 :         c := exec.CommandContext(ctx, &quot;git&quot;, args...)</span></span>
-<span id="L125"><span class="lineNum">     125</span> <span class="tlaUNC">           0 :         c.Stderr = &amp;stderr</span></span>
-<span id="L126"><span class="lineNum">     126</span> <span class="tlaUNC">           0 :         out, err := c.Output()</span></span>
-<span id="L127"><span class="lineNum">     127</span> <span class="tlaUNC">           0 :         if err != nil {</span></span>
-<span id="L128"><span class="lineNum">     128</span> <span class="tlaUNC">           0 :                 return nil, fmt.Errorf(&quot;git %s: %w: %s&quot;, strings.Join(args, &quot; &quot;), err, stderr.String())</span></span>
-<span id="L129"><span class="lineNum">     129</span> <span class="tlaUNC">           0 :         }</span></span>
-<span id="L130"><span class="lineNum">     130</span> <span class="tlaUNC">           0 :         return out, nil</span></span>
-<span id="L131"><span class="lineNum">     131</span>              : }</span>
-<span id="L132"><span class="lineNum">     132</span>              : </span>
-<span id="L133"><span class="lineNum">     133</span>              : // grillTargetSet は実行するテスト。whole はパッケージ全体を実行するパッケージ、named は run の名前で選ぶパッケージ。</span>
-<span id="L134"><span class="lineNum">     134</span>              : type grillTargetSet struct {</span>
-<span id="L135"><span class="lineNum">     135</span>              :         whole []string</span>
-<span id="L136"><span class="lineNum">     136</span>              :         run   string</span>
-<span id="L137"><span class="lineNum">     137</span>              :         named []string</span>
-<span id="L138"><span class="lineNum">     138</span>              : }</span>
-<span id="L139"><span class="lineNum">     139</span>              : </span>
-<span id="L140"><span class="lineNum">     140</span>              : // grillTargets は変えたテストファイルから実行するテストを選ぶ。</span>
-<span id="L141"><span class="lineNum">     141</span>              : // Test・Example・Fuzz 関数だけが変わったパッケージは、その名前を -run で選ぶ。</span>
-<span id="L142"><span class="lineNum">     142</span>              : // それ以外の宣言・副作用の import・ビルド条件・ディレクティブが変わったか、import のパスを差し替えたか、</span>
-<span id="L143"><span class="lineNum">     143</span>              : // ファイルを消したパッケージは、</span>
-<span id="L144"><span class="lineNum">     144</span>              : // どのテストに効くか分からないので全体を実行する。実行するものが無ければ空を返す。</span>
-<span id="L145"><span class="lineNum">     145</span>              : // Test 関数は互いを呼ばない前提で、変えた関数を呼ぶほかの Test 関数は選ばない。</span>
-<span id="L146"><span class="lineNum">     146</span>              : func grillTargets(files []grillFile) (grillTargetSet, error) {</span>
-<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">           1 :         whole := map[string]bool{}</span></span>
-<span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :         named := map[string][]string{}</span></span>
-<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 :         for _, f := range files {</span></span>
-<span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">           1 :                 pkg := &quot;./&quot; + path.Dir(f.path)</span></span>
-<span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">           1 :                 if f.head == nil {</span></span>
-<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">           1 :                         whole[pkg] = true</span></span>
-<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L154"><span class="lineNum">     154</span>              :                 }</span>
-<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">           1 :                 base, err := parseTestFile(f.path, f.base)</span></span>
-<span id="L156"><span class="lineNum">     156</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
-<span id="L157"><span class="lineNum">     157</span> <span class="tlaUNC">           0 :                         return grillTargetSet{}, err</span></span>
-<span id="L158"><span class="lineNum">     158</span> <span class="tlaUNC">           0 :                 }</span></span>
-<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">           1 :                 head, err := parseTestFile(f.path, f.head)</span></span>
-<span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
-<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">           1 :                         return grillTargetSet{}, err</span></span>
-<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">           1 :                 if (f.base != nil &amp;&amp; base.pkg != head.pkg) || !slices.Equal(base.rest, head.rest) || importsReplaced(base.imports, head.imports) {</span></span>
-<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           1 :                         whole[pkg] = true</span></span>
-<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L166"><span class="lineNum">     166</span>              :                 }</span>
-<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">           1 :                 for name, src := range head.tests {</span></span>
-<span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">           1 :                         if old, ok := base.tests[name]; !ok || old != src {</span></span>
-<span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">           1 :                                 named[pkg] = append(named[pkg], name)</span></span>
-<span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L171"><span class="lineNum">     171</span>              :                 }</span>
-<span id="L172"><span class="lineNum">     172</span>              :         }</span>
-<span id="L173"><span class="lineNum">     173</span>              : </span>
-<span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">           1 :         t := grillTargetSet{whole: slices.Sorted(maps.Keys(whole))}</span></span>
-<span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">           1 :         var names []string</span></span>
-<span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :         for pkg, ns := range named {</span></span>
-<span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">           1 :                 if whole[pkg] {</span></span>
-<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L179"><span class="lineNum">     179</span>              :                 }</span>
-<span id="L180"><span class="lineNum">     180</span> <span class="tlaGNC">           1 :                 t.named = append(t.named, pkg)</span></span>
-<span id="L181"><span class="lineNum">     181</span> <span class="tlaGNC">           1 :                 names = append(names, ns...)</span></span>
-<span id="L182"><span class="lineNum">     182</span>              :         }</span>
-<span id="L183"><span class="lineNum">     183</span> <span class="tlaGNC">           1 :         if len(t.named) &gt; 0 {</span></span>
-<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">           1 :                 slices.Sort(names)</span></span>
-<span id="L185"><span class="lineNum">     185</span> <span class="tlaGNC">           1 :                 slices.Sort(t.named)</span></span>
-<span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">           1 :                 // 別のパッケージで同じ名前に当たっても余分に実行するだけになる</span></span>
-<span id="L187"><span class="lineNum">     187</span> <span class="tlaGNC">           1 :                 t.run = &quot;^(&quot; + strings.Join(slices.Compact(names), &quot;|&quot;) + &quot;)$&quot;</span></span>
-<span id="L188"><span class="lineNum">     188</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L189"><span class="lineNum">     189</span> <span class="tlaGNC">           1 :         return t, nil</span></span>
-<span id="L190"><span class="lineNum">     190</span>              : }</span>
-<span id="L191"><span class="lineNum">     191</span>              : </span>
-<span id="L192"><span class="lineNum">     192</span>              : // grillPlan は繰り返す全ての回の実行を「回の番号 GOMAXPROCS go test の引数」の行で返す。</span>
-<span id="L193"><span class="lineNum">     193</span>              : // パッケージ全体は count 回、名前で選んだテストは namedCount 回実行する。</span>
-<span id="L194"><span class="lineNum">     194</span>              : // 1行を1つのプロセスで実行する。-count で1つのプロセスに重ねると、反復ぶん積み上がったメモリで runner が強制終了される。</span>
-<span id="L195"><span class="lineNum">     195</span>              : // 名前で選んだテストは軽いので GOMAXPROCS を全コア・1・2 と巡回させ、スケジューリングを揺らす。</span>
-<span id="L196"><span class="lineNum">     196</span>              : // go の -p と -parallel は GOMAXPROCS に従うので全コアに固定し、揺らすのは実行するスレッドの数だけにする。</span>
-<span id="L197"><span class="lineNum">     197</span>              : // パッケージ全体は全コアのままにする。並列のテストが多く、1 にすると大きく延びる。</span>
-<span id="L198"><span class="lineNum">     198</span>              : func grillPlan(t grillTargetSet, count, namedCount, nproc int) []string {</span>
-<span id="L199"><span class="lineNum">     199</span> <span class="tlaGNC">           1 :         var lines []string</span></span>
-<span id="L200"><span class="lineNum">     200</span> <span class="tlaGNC">           1 :         for round := 1; round &lt;= max(count, namedCount); round++ {</span></span>
-<span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">           1 :                 if len(t.whole) &gt; 0 &amp;&amp; round &lt;= count {</span></span>
-<span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">           1 :                         lines = append(lines, fmt.Sprintf(&quot;%d %d %s&quot;, round, nproc, strings.Join(t.whole, &quot; &quot;)))</span></span>
-<span id="L203"><span class="lineNum">     203</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">           1 :                 if len(t.named) &gt; 0 &amp;&amp; round &lt;= namedCount {</span></span>
-<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">           1 :                         procs := [3]int{nproc, 1, 2}[(round-1)%3]</span></span>
-<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">           1 :                         lines = append(lines, fmt.Sprintf(&quot;%d %d -p=%d -parallel=%d -run=%s %s&quot;, round, procs, nproc, nproc, t.run, strings.Join(t.named, &quot; &quot;)))</span></span>
-<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L208"><span class="lineNum">     208</span>              :         }</span>
-<span id="L209"><span class="lineNum">     209</span> <span class="tlaGNC">           1 :         return lines</span></span>
-<span id="L210"><span class="lineNum">     210</span>              : }</span>
-<span id="L211"><span class="lineNum">     211</span>              : </span>
-<span id="L212"><span class="lineNum">     212</span>              : // testFileDecls はテストファイルの宣言を整形した文字列。rest はテスト関数以外の宣言・副作用の import・ビルド条件を並べ替えたもの。</span>
-<span id="L213"><span class="lineNum">     213</span>              : type testFileDecls struct {</span>
-<span id="L214"><span class="lineNum">     214</span>              :         pkg     string</span>
-<span id="L215"><span class="lineNum">     215</span>              :         imports []string</span>
-<span id="L216"><span class="lineNum">     216</span>              :         tests   map[string]string</span>
-<span id="L217"><span class="lineNum">     217</span>              :         rest    []string</span>
-<span id="L218"><span class="lineNum">     218</span>              : }</span>
-<span id="L219"><span class="lineNum">     219</span>              : </span>
-<span id="L220"><span class="lineNum">     220</span>              : // importsReplaced は import を消しつつ別の import を足したかを返す。別名の付け替えも差し替えとみなす。</span>
-<span id="L221"><span class="lineNum">     221</span>              : // 足しただけ、消しただけなら、それを使うテストの変更として現れる。</span>
-<span id="L222"><span class="lineNum">     222</span>              : // 同じ名前で別のパッケージへ差し替えると、テストの字面が同じでも意味が変わる。</span>
-<span id="L223"><span class="lineNum">     223</span>              : func importsReplaced(base, head []string) bool {</span>
-<span id="L224"><span class="lineNum">     224</span> <span class="tlaGNC">           2 :         removed := slices.ContainsFunc(base, func(p string) bool { return !slices.Contains(head, p) })</span></span>
-<span id="L225"><span class="lineNum">     225</span> <span class="tlaGNC">           2 :         added := slices.ContainsFunc(head, func(p string) bool { return !slices.Contains(base, p) })</span></span>
-<span id="L226"><span class="lineNum">     226</span> <span class="tlaGNC">           1 :         return removed &amp;&amp; added</span></span>
-<span id="L227"><span class="lineNum">     227</span>              : }</span>
-<span id="L228"><span class="lineNum">     228</span>              : </span>
-<span id="L229"><span class="lineNum">     229</span>              : // parseTestFile は src を宣言ごとに字句の並びにする。src が nil なら空を返す。</span>
-<span id="L230"><span class="lineNum">     230</span>              : // doc コメントは比べず、その中の //go: のディレクティブだけを残す。ベンチは -bench を付けない go test では実行されないので比べない。</span>
-<span id="L231"><span class="lineNum">     231</span>              : func parseTestFile(name string, src []byte) (testFileDecls, error) {</span>
-<span id="L232"><span class="lineNum">     232</span> <span class="tlaGNC">           1 :         d := testFileDecls{tests: map[string]string{}}</span></span>
-<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">           1 :         if src == nil {</span></span>
-<span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">           1 :                 return d, nil</span></span>
-<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">           1 :         fset := token.NewFileSet()</span></span>
-<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">           1 :         f, err := parser.ParseFile(fset, name, src, parser.ParseComments)</span></span>
-<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
-<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">           1 :                 return d, err</span></span>
-<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">           1 :         d.pkg = f.Name.Name</span></span>
-<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">           1 :         for _, cg := range f.Comments {</span></span>
-<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">           1 :                 if cg.Pos() &lt; f.Package {</span></span>
-<span id="L244"><span class="lineNum">     244</span> <span class="tlaGNC">           1 :                         for _, c := range cg.List {</span></span>
-<span id="L245"><span class="lineNum">     245</span> <span class="tlaGNC">           1 :                                 if strings.HasPrefix(c.Text, &quot;//go:&quot;) {</span></span>
-<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">           1 :                                         d.rest = append(d.rest, c.Text)</span></span>
-<span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">           1 :                                 }</span></span>
-<span id="L248"><span class="lineNum">     248</span>              :                         }</span>
-<span id="L249"><span class="lineNum">     249</span>              :                 }</span>
-<span id="L250"><span class="lineNum">     250</span>              :         }</span>
-<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">           1 :         for _, imp := range f.Imports {</span></span>
-<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">           1 :                 if imp.Name == nil {</span></span>
-<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :                         d.imports = append(d.imports, imp.Path.Value)</span></span>
-<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L255"><span class="lineNum">     255</span>              :                 }</span>
-<span id="L256"><span class="lineNum">     256</span> <span class="tlaGNC">           1 :                 d.imports = append(d.imports, imp.Name.Name+&quot; &quot;+imp.Path.Value)</span></span>
-<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">           1 :                 if imp.Name.Name == &quot;_&quot; || imp.Name.Name == &quot;.&quot; {</span></span>
-<span id="L258"><span class="lineNum">     258</span> <span class="tlaGNC">           1 :                         d.rest = append(d.rest, imp.Name.Name+&quot; &quot;+imp.Path.Value)</span></span>
-<span id="L259"><span class="lineNum">     259</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L260"><span class="lineNum">     260</span>              :         }</span>
-<span id="L261"><span class="lineNum">     261</span> <span class="tlaGNC">           1 :         for _, decl := range f.Decls {</span></span>
-<span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">           1 :                 switch decl := decl.(type) {</span></span>
-<span id="L263"><span class="lineNum">     263</span>              :                 case *ast.GenDecl:</span>
-<span id="L264"><span class="lineNum">     264</span> <span class="tlaGNC">           1 :                         if decl.Tok == token.IMPORT {</span></span>
-<span id="L265"><span class="lineNum">     265</span> <span class="tlaGNC">           1 :                                 continue</span></span>
-<span id="L266"><span class="lineNum">     266</span>              :                         }</span>
-<span id="L267"><span class="lineNum">     267</span> <span class="tlaGNC">           1 :                         d.rest = append(d.rest, directives(decl.Doc)+declTokens(fset, src, decl, false))</span></span>
-<span id="L268"><span class="lineNum">     268</span>              :                 case *ast.FuncDecl:</span>
-<span id="L269"><span class="lineNum">     269</span> <span class="tlaGNC">           1 :                         if decl.Recv == nil &amp;&amp; hasTestPrefix(decl.Name.Name, &quot;Benchmark&quot;) {</span></span>
-<span id="L270"><span class="lineNum">     270</span> <span class="tlaGNC">           1 :                                 continue</span></span>
-<span id="L271"><span class="lineNum">     271</span>              :                         }</span>
-<span id="L272"><span class="lineNum">     272</span>              :                         // Example は本文の // Output: が期待値なのでコメントも比べる</span>
-<span id="L273"><span class="lineNum">     273</span> <span class="tlaGNC">           1 :                         isExample := decl.Recv == nil &amp;&amp; hasTestPrefix(decl.Name.Name, &quot;Example&quot;)</span></span>
-<span id="L274"><span class="lineNum">     274</span> <span class="tlaGNC">           1 :                         text := directives(decl.Doc) + declTokens(fset, src, decl, isExample)</span></span>
-<span id="L275"><span class="lineNum">     275</span> <span class="tlaGNC">           1 :                         if decl.Recv == nil &amp;&amp; isTestFuncName(decl.Name.Name) {</span></span>
-<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">           1 :                                 d.tests[decl.Name.Name] = text</span></span>
-<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">           1 :                         } else {</span></span>
-<span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">           1 :                                 d.rest = append(d.rest, text)</span></span>
-<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :                         }</span></span>
-<span id="L280"><span class="lineNum">     280</span>              :                 }</span>
-<span id="L281"><span class="lineNum">     281</span>              :         }</span>
-<span id="L282"><span class="lineNum">     282</span> <span class="tlaGNC">           1 :         slices.Sort(d.imports)</span></span>
-<span id="L283"><span class="lineNum">     283</span> <span class="tlaGNC">           1 :         slices.Sort(d.rest)</span></span>
-<span id="L284"><span class="lineNum">     284</span> <span class="tlaGNC">           1 :         return d, nil</span></span>
-<span id="L285"><span class="lineNum">     285</span>              : }</span>
-<span id="L286"><span class="lineNum">     286</span>              : </span>
-<span id="L287"><span class="lineNum">     287</span>              : // declTokens は src の node の範囲を字句に分けて連ねる。位置・空行・コメントに左右されない。</span>
-<span id="L288"><span class="lineNum">     288</span>              : // //go: のディレクティブは常に、ほかのコメントは withComments のときだけ含める。</span>
-<span id="L289"><span class="lineNum">     289</span>              : func declTokens(fset *token.FileSet, src []byte, node ast.Node, withComments bool) string {</span>
-<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">           1 :         body := src[fset.Position(node.Pos()).Offset:fset.Position(node.End()).Offset]</span></span>
-<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :         var sc scanner.Scanner</span></span>
-<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :         sc.Init(token.NewFileSet().AddFile(&quot;&quot;, -1, len(body)), body, nil, scanner.ScanComments)</span></span>
-<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :         var b strings.Builder</span></span>
-<span id="L294"><span class="lineNum">     294</span> <span class="tlaGNC">           1 :         for {</span></span>
-<span id="L295"><span class="lineNum">     295</span> <span class="tlaGNC">           1 :                 _, tok, lit := sc.Scan()</span></span>
-<span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">           1 :                 switch {</span></span>
-<span id="L297"><span class="lineNum">     297</span>              :                 case tok == token.EOF:</span>
-<span id="L298"><span class="lineNum">     298</span> <span class="tlaGNC">           1 :                         return b.String()</span></span>
-<span id="L299"><span class="lineNum">     299</span>              :                 case tok == token.COMMENT &amp;&amp; !withComments &amp;&amp; !strings.HasPrefix(lit, &quot;//go:&quot;):</span>
-<span id="L300"><span class="lineNum">     300</span> <span class="tlaGNC">           1 :                         continue</span></span>
-<span id="L301"><span class="lineNum">     301</span>              :                 case tok == token.SEMICOLON:</span>
-<span id="L302"><span class="lineNum">     302</span>              :                         // 改行から補われた ; は lit が改行になる</span>
-<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           1 :                         lit = &quot;;&quot;</span></span>
-<span id="L304"><span class="lineNum">     304</span>              :                 }</span>
-<span id="L305"><span class="lineNum">     305</span> <span class="tlaGNC">           1 :                 b.WriteString(tok.String() + &quot; &quot; + lit + &quot;\n&quot;)</span></span>
-<span id="L306"><span class="lineNum">     306</span>              :         }</span>
-<span id="L307"><span class="lineNum">     307</span>              : }</span>
-<span id="L308"><span class="lineNum">     308</span>              : </span>
-<span id="L309"><span class="lineNum">     309</span>              : func directives(doc *ast.CommentGroup) string {</span>
-<span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">           1 :         if doc == nil {</span></span>
-<span id="L311"><span class="lineNum">     311</span> <span class="tlaGNC">           1 :                 return &quot;&quot;</span></span>
-<span id="L312"><span class="lineNum">     312</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">           1 :         var b strings.Builder</span></span>
-<span id="L314"><span class="lineNum">     314</span> <span class="tlaGNC">           1 :         for _, c := range doc.List {</span></span>
-<span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">           1 :                 if strings.HasPrefix(c.Text, &quot;//go:&quot;) {</span></span>
-<span id="L316"><span class="lineNum">     316</span> <span class="tlaGNC">           1 :                         b.WriteString(c.Text + &quot;\n&quot;)</span></span>
-<span id="L317"><span class="lineNum">     317</span> <span class="tlaGNC">           1 :                 }</span></span>
-<span id="L318"><span class="lineNum">     318</span>              :         }</span>
-<span id="L319"><span class="lineNum">     319</span> <span class="tlaGNC">           1 :         return b.String()</span></span>
-<span id="L320"><span class="lineNum">     320</span>              : }</span>
-<span id="L321"><span class="lineNum">     321</span>              : </span>
-<span id="L322"><span class="lineNum">     322</span>              : // isTestFuncName は go test が名前で選ぶ関数かを返す。TestMain は全てのテストに効くので含めない。</span>
-<span id="L323"><span class="lineNum">     323</span>              : func isTestFuncName(name string) bool {</span>
-<span id="L324"><span class="lineNum">     324</span> <span class="tlaGNC">           1 :         return name != &quot;TestMain&quot; &amp;&amp; (hasTestPrefix(name, &quot;Test&quot;) || hasTestPrefix(name, &quot;Example&quot;) || hasTestPrefix(name, &quot;Fuzz&quot;))</span></span>
-<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 : }</span></span>
-<span id="L326"><span class="lineNum">     326</span>              : </span>
-<span id="L327"><span class="lineNum">     327</span>              : // hasTestPrefix は name が go test の決まりで prefix の関数かを返す。接頭辞の直後が小文字なら go test はそうみなさない。</span>
-<span id="L328"><span class="lineNum">     328</span>              : func hasTestPrefix(name, prefix string) bool {</span>
-<span id="L329"><span class="lineNum">     329</span> <span class="tlaGNC">           1 :         rest, ok := strings.CutPrefix(name, prefix)</span></span>
-<span id="L330"><span class="lineNum">     330</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
-<span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">           1 :                 return false</span></span>
-<span id="L332"><span class="lineNum">     332</span> <span class="tlaGNC">           1 :         }</span></span>
-<span id="L333"><span class="lineNum">     333</span> <span class="tlaGNC">           1 :         r, _ := utf8.DecodeRuneInString(rest)</span></span>
-<span id="L334"><span class="lineNum">     334</span> <span class="tlaGNC">           1 :         return rest == &quot;&quot; || !unicode.IsLower(r)</span></span>
-<span id="L335"><span class="lineNum">     335</span>              : }</span>
+<span id="L76"><span class="lineNum">      76</span>              : // git は git のコマンドを実行して標準出力を返す。</span>
+<span id="L77"><span class="lineNum">      77</span>              : func changedTestFiles(ctx context.Context, git func(context.Context, ...string) ([]byte, error), base string) ([]grillFile, error) {</span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">           1 :         mb, err := git(ctx, &quot;merge-base&quot;, base, &quot;HEAD&quot;)</span></span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">           1 :                 return nil, err</span></span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">           1 :         from := strings.TrimSpace(string(mb))</span></span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">           1 :         // -z にしないと、ASCII でないパスが引用符付きで出て git show に渡せない</span></span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">           1 :         status, err := git(ctx, &quot;diff&quot;, &quot;-z&quot;, &quot;--no-renames&quot;, &quot;--name-status&quot;, from, &quot;HEAD&quot;, &quot;--&quot;, &quot;*_test.go&quot;)</span></span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">           1 :                 return nil, err</span></span>
+<span id="L87"><span class="lineNum">      87</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">           1 :         fields := strings.Split(strings.TrimSuffix(string(status), &quot;\x00&quot;), &quot;\x00&quot;)</span></span>
+<span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">           1 :         var files []grillFile</span></span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">           1 :         for i := 0; i+1 &lt; len(fields); i += 2 {</span></span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">           1 :                 st, p := fields[i], fields[i+1]</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">           1 :                 if strings.HasPrefix(p, grillExcludedDir+&quot;/&quot;) {</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L94"><span class="lineNum">      94</span>              :                 }</span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">           1 :                 f := grillFile{path: p}</span></span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">           1 :                 switch st {</span></span>
+<span id="L97"><span class="lineNum">      97</span>              :                 case &quot;D&quot;:</span>
+<span id="L98"><span class="lineNum">      98</span>              :                         // Go のファイルが残っていないディレクトリは go test が no Go files で落ちる</span>
+<span id="L99"><span class="lineNum">      99</span> <span class="tlaGNC">           1 :                         left, err := git(ctx, &quot;ls-tree&quot;, &quot;-z&quot;, &quot;--name-only&quot;, &quot;HEAD&quot;, &quot;--&quot;, path.Dir(p)+&quot;/&quot;)</span></span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">           1 :                         if err != nil {</span></span>
+<span id="L101"><span class="lineNum">     101</span> <span class="tlaGNC">           1 :                                 return nil, err</span></span>
+<span id="L102"><span class="lineNum">     102</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L103"><span class="lineNum">     103</span> <span class="tlaGNC">           2 :                         if !slices.ContainsFunc(strings.Split(string(left), &quot;\x00&quot;), func(n string) bool { return strings.HasSuffix(n, &quot;.go&quot;) }) {</span></span>
+<span id="L104"><span class="lineNum">     104</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L105"><span class="lineNum">     105</span>              :                         }</span>
+<span id="L106"><span class="lineNum">     106</span>              :                 case &quot;A&quot;:</span>
+<span id="L107"><span class="lineNum">     107</span> <span class="tlaGNC">           1 :                         if f.head, err = git(ctx, &quot;show&quot;, &quot;HEAD:&quot;+p); err != nil {</span></span>
+<span id="L108"><span class="lineNum">     108</span> <span class="tlaGNC">           1 :                                 return nil, err</span></span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L110"><span class="lineNum">     110</span>              :                 default:</span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">           1 :                         if f.base, err = git(ctx, &quot;show&quot;, from+&quot;:&quot;+p); err != nil {</span></span>
+<span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">           1 :                                 return nil, err</span></span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L114"><span class="lineNum">     114</span> <span class="tlaGNC">           1 :                         if f.head, err = git(ctx, &quot;show&quot;, &quot;HEAD:&quot;+p); err != nil {</span></span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">           1 :                                 return nil, err</span></span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L117"><span class="lineNum">     117</span>              :                 }</span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">           1 :                 files = append(files, f)</span></span>
+<span id="L119"><span class="lineNum">     119</span>              :         }</span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         return files, nil</span></span>
+<span id="L121"><span class="lineNum">     121</span>              : }</span>
+<span id="L122"><span class="lineNum">     122</span>              : </span>
+<span id="L123"><span class="lineNum">     123</span>              : func gitOutput(ctx context.Context, args ...string) ([]byte, error) {</span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           1 :         var stderr bytes.Buffer</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           1 :         c := exec.CommandContext(ctx, &quot;git&quot;, args...)</span></span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">           1 :         c.Stderr = &amp;stderr</span></span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">           1 :         out, err := c.Output()</span></span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">           1 :                 return nil, fmt.Errorf(&quot;git %s: %w: %s&quot;, strings.Join(args, &quot; &quot;), err, stderr.String())</span></span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">           1 :         return out, nil</span></span>
+<span id="L132"><span class="lineNum">     132</span>              : }</span>
+<span id="L133"><span class="lineNum">     133</span>              : </span>
+<span id="L134"><span class="lineNum">     134</span>              : // grillTargetSet は実行するテスト。whole はパッケージ全体を実行するパッケージ、named は run の名前で選ぶパッケージ。</span>
+<span id="L135"><span class="lineNum">     135</span>              : type grillTargetSet struct {</span>
+<span id="L136"><span class="lineNum">     136</span>              :         whole []string</span>
+<span id="L137"><span class="lineNum">     137</span>              :         run   string</span>
+<span id="L138"><span class="lineNum">     138</span>              :         named []string</span>
+<span id="L139"><span class="lineNum">     139</span>              : }</span>
+<span id="L140"><span class="lineNum">     140</span>              : </span>
+<span id="L141"><span class="lineNum">     141</span>              : // grillTargets は変えたテストファイルから実行するテストを選ぶ。</span>
+<span id="L142"><span class="lineNum">     142</span>              : // Test・Example・Fuzz 関数だけが変わったパッケージは、その名前を -run で選ぶ。</span>
+<span id="L143"><span class="lineNum">     143</span>              : // それ以外の宣言・副作用の import・ビルド条件・ディレクティブが変わったか、import のパスを差し替えたか、</span>
+<span id="L144"><span class="lineNum">     144</span>              : // ファイルを消したパッケージは、</span>
+<span id="L145"><span class="lineNum">     145</span>              : // どのテストに効くか分からないので全体を実行する。実行するものが無ければ空を返す。</span>
+<span id="L146"><span class="lineNum">     146</span>              : // Test 関数は互いを呼ばない前提で、変えた関数を呼ぶほかの Test 関数は選ばない。</span>
+<span id="L147"><span class="lineNum">     147</span>              : func grillTargets(files []grillFile) (grillTargetSet, error) {</span>
+<span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">           1 :         whole := map[string]bool{}</span></span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">           1 :         named := map[string][]string{}</span></span>
+<span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">           1 :         for _, f := range files {</span></span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">           1 :                 pkg := &quot;./&quot; + path.Dir(f.path)</span></span>
+<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">           1 :                 if f.head == nil {</span></span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">           1 :                         whole[pkg] = true</span></span>
+<span id="L154"><span class="lineNum">     154</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L155"><span class="lineNum">     155</span>              :                 }</span>
+<span id="L156"><span class="lineNum">     156</span> <span class="tlaGNC">           1 :                 base, err := parseTestFile(f.path, f.base)</span></span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaUNC">           0 :                         return grillTargetSet{}, err</span></span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaUNC">           0 :                 }</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">           1 :                 head, err := parseTestFile(f.path, f.head)</span></span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">           1 :                 if err != nil {</span></span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">           1 :                         return grillTargetSet{}, err</span></span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           1 :                 if (f.base != nil &amp;&amp; base.pkg != head.pkg) || !slices.Equal(base.rest, head.rest) || importsReplaced(base.imports, head.imports) {</span></span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           1 :                         whole[pkg] = true</span></span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L167"><span class="lineNum">     167</span>              :                 }</span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">           1 :                 for name, src := range head.tests {</span></span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">           1 :                         if old, ok := base.tests[name]; !ok || old != src {</span></span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">           1 :                                 named[pkg] = append(named[pkg], name)</span></span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L172"><span class="lineNum">     172</span>              :                 }</span>
+<span id="L173"><span class="lineNum">     173</span>              :         }</span>
+<span id="L174"><span class="lineNum">     174</span>              : </span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">           1 :         t := grillTargetSet{whole: slices.Sorted(maps.Keys(whole))}</span></span>
+<span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">           1 :         var names []string</span></span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">           1 :         for pkg, ns := range named {</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">           1 :                 if whole[pkg] {</span></span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L180"><span class="lineNum">     180</span>              :                 }</span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaGNC">           1 :                 t.named = append(t.named, pkg)</span></span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaGNC">           1 :                 names = append(names, ns...)</span></span>
+<span id="L183"><span class="lineNum">     183</span>              :         }</span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">           1 :         if len(t.named) &gt; 0 {</span></span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaGNC">           1 :                 slices.Sort(names)</span></span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">           1 :                 slices.Sort(t.named)</span></span>
+<span id="L187"><span class="lineNum">     187</span> <span class="tlaGNC">           1 :                 // 別のパッケージで同じ名前に当たっても余分に実行するだけになる</span></span>
+<span id="L188"><span class="lineNum">     188</span> <span class="tlaGNC">           1 :                 t.run = &quot;^(&quot; + strings.Join(slices.Compact(names), &quot;|&quot;) + &quot;)$&quot;</span></span>
+<span id="L189"><span class="lineNum">     189</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaGNC">           1 :         return t, nil</span></span>
+<span id="L191"><span class="lineNum">     191</span>              : }</span>
+<span id="L192"><span class="lineNum">     192</span>              : </span>
+<span id="L193"><span class="lineNum">     193</span>              : // grillPlan は繰り返す全ての回の実行を「回の番号 GOMAXPROCS go test の引数」の行で返す。</span>
+<span id="L194"><span class="lineNum">     194</span>              : // パッケージ全体は count 回、名前で選んだテストは namedCount 回実行する。</span>
+<span id="L195"><span class="lineNum">     195</span>              : // 1行を1つのプロセスで実行する。-count で1つのプロセスに重ねると、反復ぶん積み上がったメモリで runner が強制終了される。</span>
+<span id="L196"><span class="lineNum">     196</span>              : // 名前で選んだテストは軽いので GOMAXPROCS を全コア・1・2 と巡回させ、スケジューリングを揺らす。</span>
+<span id="L197"><span class="lineNum">     197</span>              : // go の -p と -parallel は GOMAXPROCS に従うので全コアに固定し、揺らすのは実行するスレッドの数だけにする。</span>
+<span id="L198"><span class="lineNum">     198</span>              : // パッケージ全体は全コアのままにする。並列のテストが多く、1 にすると大きく延びる。</span>
+<span id="L199"><span class="lineNum">     199</span>              : func grillPlan(t grillTargetSet, count, namedCount, nproc int) []string {</span>
+<span id="L200"><span class="lineNum">     200</span> <span class="tlaGNC">           1 :         var lines []string</span></span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">           1 :         for round := 1; round &lt;= max(count, namedCount); round++ {</span></span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">           1 :                 if len(t.whole) &gt; 0 &amp;&amp; round &lt;= count {</span></span>
+<span id="L203"><span class="lineNum">     203</span> <span class="tlaGNC">           1 :                         lines = append(lines, fmt.Sprintf(&quot;%d %d %s&quot;, round, nproc, strings.Join(t.whole, &quot; &quot;)))</span></span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">           1 :                 if len(t.named) &gt; 0 &amp;&amp; round &lt;= namedCount {</span></span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">           1 :                         procs := [3]int{nproc, 1, 2}[(round-1)%3]</span></span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">           1 :                         lines = append(lines, fmt.Sprintf(&quot;%d %d -p=%d -parallel=%d -run=%s %s&quot;, round, procs, nproc, nproc, t.run, strings.Join(t.named, &quot; &quot;)))</span></span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L209"><span class="lineNum">     209</span>              :         }</span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaGNC">           1 :         return lines</span></span>
+<span id="L211"><span class="lineNum">     211</span>              : }</span>
+<span id="L212"><span class="lineNum">     212</span>              : </span>
+<span id="L213"><span class="lineNum">     213</span>              : // testFileDecls はテストファイルの宣言を整形した文字列。rest はテスト関数以外の宣言・副作用の import・ビルド条件を並べ替えたもの。</span>
+<span id="L214"><span class="lineNum">     214</span>              : type testFileDecls struct {</span>
+<span id="L215"><span class="lineNum">     215</span>              :         pkg     string</span>
+<span id="L216"><span class="lineNum">     216</span>              :         imports []string</span>
+<span id="L217"><span class="lineNum">     217</span>              :         tests   map[string]string</span>
+<span id="L218"><span class="lineNum">     218</span>              :         rest    []string</span>
+<span id="L219"><span class="lineNum">     219</span>              : }</span>
+<span id="L220"><span class="lineNum">     220</span>              : </span>
+<span id="L221"><span class="lineNum">     221</span>              : // importsReplaced は import を消しつつ別の import を足したかを返す。別名の付け替えも差し替えとみなす。</span>
+<span id="L222"><span class="lineNum">     222</span>              : // 足しただけ、消しただけなら、それを使うテストの変更として現れる。</span>
+<span id="L223"><span class="lineNum">     223</span>              : // 同じ名前で別のパッケージへ差し替えると、テストの字面が同じでも意味が変わる。</span>
+<span id="L224"><span class="lineNum">     224</span>              : func importsReplaced(base, head []string) bool {</span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaGNC">           2 :         removed := slices.ContainsFunc(base, func(p string) bool { return !slices.Contains(head, p) })</span></span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaGNC">           2 :         added := slices.ContainsFunc(head, func(p string) bool { return !slices.Contains(base, p) })</span></span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaGNC">           1 :         return removed &amp;&amp; added</span></span>
+<span id="L228"><span class="lineNum">     228</span>              : }</span>
+<span id="L229"><span class="lineNum">     229</span>              : </span>
+<span id="L230"><span class="lineNum">     230</span>              : // parseTestFile は src を宣言ごとに字句の並びにする。src が nil なら空を返す。</span>
+<span id="L231"><span class="lineNum">     231</span>              : // doc コメントは比べず、その中の //go: のディレクティブだけを残す。ベンチは -bench を付けない go test では実行されないので比べない。</span>
+<span id="L232"><span class="lineNum">     232</span>              : func parseTestFile(name string, src []byte) (testFileDecls, error) {</span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">           1 :         d := testFileDecls{tests: map[string]string{}}</span></span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">           1 :         if src == nil {</span></span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">           1 :                 return d, nil</span></span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">           1 :         fset := token.NewFileSet()</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           1 :         f, err := parser.ParseFile(fset, name, src, parser.ParseComments)</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">           1 :         if err != nil {</span></span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">           1 :                 return d, err</span></span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">           1 :         d.pkg = f.Name.Name</span></span>
+<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">           1 :         for _, cg := range f.Comments {</span></span>
+<span id="L244"><span class="lineNum">     244</span> <span class="tlaGNC">           1 :                 if cg.Pos() &lt; f.Package {</span></span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaGNC">           1 :                         for _, c := range cg.List {</span></span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">           1 :                                 if strings.HasPrefix(c.Text, &quot;//go:&quot;) {</span></span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">           1 :                                         d.rest = append(d.rest, c.Text)</span></span>
+<span id="L248"><span class="lineNum">     248</span> <span class="tlaGNC">           1 :                                 }</span></span>
+<span id="L249"><span class="lineNum">     249</span>              :                         }</span>
+<span id="L250"><span class="lineNum">     250</span>              :                 }</span>
+<span id="L251"><span class="lineNum">     251</span>              :         }</span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">           1 :         for _, imp := range f.Imports {</span></span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">           1 :                 if imp.Name == nil {</span></span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           1 :                         d.imports = append(d.imports, imp.Path.Value)</span></span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L256"><span class="lineNum">     256</span>              :                 }</span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">           1 :                 d.imports = append(d.imports, imp.Name.Name+&quot; &quot;+imp.Path.Value)</span></span>
+<span id="L258"><span class="lineNum">     258</span> <span class="tlaGNC">           1 :                 if imp.Name.Name == &quot;_&quot; || imp.Name.Name == &quot;.&quot; {</span></span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaGNC">           1 :                         d.rest = append(d.rest, imp.Name.Name+&quot; &quot;+imp.Path.Value)</span></span>
+<span id="L260"><span class="lineNum">     260</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L261"><span class="lineNum">     261</span>              :         }</span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">           1 :         for _, decl := range f.Decls {</span></span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaGNC">           1 :                 switch decl := decl.(type) {</span></span>
+<span id="L264"><span class="lineNum">     264</span>              :                 case *ast.GenDecl:</span>
+<span id="L265"><span class="lineNum">     265</span> <span class="tlaGNC">           1 :                         if decl.Tok == token.IMPORT {</span></span>
+<span id="L266"><span class="lineNum">     266</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L267"><span class="lineNum">     267</span>              :                         }</span>
+<span id="L268"><span class="lineNum">     268</span> <span class="tlaGNC">           1 :                         d.rest = append(d.rest, directives(decl.Doc)+declTokens(fset, src, decl, false))</span></span>
+<span id="L269"><span class="lineNum">     269</span>              :                 case *ast.FuncDecl:</span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaGNC">           1 :                         if decl.Recv == nil &amp;&amp; hasTestPrefix(decl.Name.Name, &quot;Benchmark&quot;) {</span></span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">           1 :                                 continue</span></span>
+<span id="L272"><span class="lineNum">     272</span>              :                         }</span>
+<span id="L273"><span class="lineNum">     273</span>              :                         // Example は本文の // Output: が期待値なのでコメントも比べる</span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaGNC">           1 :                         isExample := decl.Recv == nil &amp;&amp; hasTestPrefix(decl.Name.Name, &quot;Example&quot;)</span></span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaGNC">           1 :                         text := directives(decl.Doc) + declTokens(fset, src, decl, isExample)</span></span>
+<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">           1 :                         if decl.Recv == nil &amp;&amp; isTestFuncName(decl.Name.Name) {</span></span>
+<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">           1 :                                 d.tests[decl.Name.Name] = text</span></span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">           1 :                         } else {</span></span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">           1 :                                 d.rest = append(d.rest, text)</span></span>
+<span id="L280"><span class="lineNum">     280</span> <span class="tlaGNC">           1 :                         }</span></span>
+<span id="L281"><span class="lineNum">     281</span>              :                 }</span>
+<span id="L282"><span class="lineNum">     282</span>              :         }</span>
+<span id="L283"><span class="lineNum">     283</span> <span class="tlaGNC">           1 :         slices.Sort(d.imports)</span></span>
+<span id="L284"><span class="lineNum">     284</span> <span class="tlaGNC">           1 :         slices.Sort(d.rest)</span></span>
+<span id="L285"><span class="lineNum">     285</span> <span class="tlaGNC">           1 :         return d, nil</span></span>
+<span id="L286"><span class="lineNum">     286</span>              : }</span>
+<span id="L287"><span class="lineNum">     287</span>              : </span>
+<span id="L288"><span class="lineNum">     288</span>              : // declTokens は src の node の範囲を字句に分けて連ねる。位置・空行・コメントに左右されない。</span>
+<span id="L289"><span class="lineNum">     289</span>              : // //go: のディレクティブは常に、ほかのコメントは withComments のときだけ含める。</span>
+<span id="L290"><span class="lineNum">     290</span>              : func declTokens(fset *token.FileSet, src []byte, node ast.Node, withComments bool) string {</span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">           1 :         body := src[fset.Position(node.Pos()).Offset:fset.Position(node.End()).Offset]</span></span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           1 :         var sc scanner.Scanner</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           1 :         sc.Init(token.NewFileSet().AddFile(&quot;&quot;, -1, len(body)), body, nil, scanner.ScanComments)</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaGNC">           1 :         var b strings.Builder</span></span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaGNC">           1 :         for {</span></span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">           1 :                 _, tok, lit := sc.Scan()</span></span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaGNC">           1 :                 switch {</span></span>
+<span id="L298"><span class="lineNum">     298</span>              :                 case tok == token.EOF:</span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaGNC">           1 :                         return b.String()</span></span>
+<span id="L300"><span class="lineNum">     300</span>              :                 case tok == token.COMMENT &amp;&amp; !withComments &amp;&amp; !strings.HasPrefix(lit, &quot;//go:&quot;):</span>
+<span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">           1 :                         continue</span></span>
+<span id="L302"><span class="lineNum">     302</span>              :                 case tok == token.SEMICOLON:</span>
+<span id="L303"><span class="lineNum">     303</span>              :                         // 改行から補われた ; は lit が改行になる</span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           1 :                         lit = &quot;;&quot;</span></span>
+<span id="L305"><span class="lineNum">     305</span>              :                 }</span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">           1 :                 b.WriteString(tok.String() + &quot; &quot; + lit + &quot;\n&quot;)</span></span>
+<span id="L307"><span class="lineNum">     307</span>              :         }</span>
+<span id="L308"><span class="lineNum">     308</span>              : }</span>
+<span id="L309"><span class="lineNum">     309</span>              : </span>
+<span id="L310"><span class="lineNum">     310</span>              : func directives(doc *ast.CommentGroup) string {</span>
+<span id="L311"><span class="lineNum">     311</span> <span class="tlaGNC">           1 :         if doc == nil {</span></span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaGNC">           1 :                 return &quot;&quot;</span></span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L314"><span class="lineNum">     314</span> <span class="tlaGNC">           1 :         var b strings.Builder</span></span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">           1 :         for _, c := range doc.List {</span></span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaGNC">           1 :                 if strings.HasPrefix(c.Text, &quot;//go:&quot;) {</span></span>
+<span id="L317"><span class="lineNum">     317</span> <span class="tlaGNC">           1 :                         b.WriteString(c.Text + &quot;\n&quot;)</span></span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">           1 :                 }</span></span>
+<span id="L319"><span class="lineNum">     319</span>              :         }</span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaGNC">           1 :         return b.String()</span></span>
+<span id="L321"><span class="lineNum">     321</span>              : }</span>
+<span id="L322"><span class="lineNum">     322</span>              : </span>
+<span id="L323"><span class="lineNum">     323</span>              : // isTestFuncName は go test が名前で選ぶ関数かを返す。TestMain は全てのテストに効くので含めない。</span>
+<span id="L324"><span class="lineNum">     324</span>              : func isTestFuncName(name string) bool {</span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">           1 :         return name != &quot;TestMain&quot; &amp;&amp; (hasTestPrefix(name, &quot;Test&quot;) || hasTestPrefix(name, &quot;Example&quot;) || hasTestPrefix(name, &quot;Fuzz&quot;))</span></span>
+<span id="L326"><span class="lineNum">     326</span> <span class="tlaGNC">           1 : }</span></span>
+<span id="L327"><span class="lineNum">     327</span>              : </span>
+<span id="L328"><span class="lineNum">     328</span>              : // hasTestPrefix は name が go test の決まりで prefix の関数かを返す。接頭辞の直後が小文字なら go test はそうみなさない。</span>
+<span id="L329"><span class="lineNum">     329</span>              : func hasTestPrefix(name, prefix string) bool {</span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaGNC">           1 :         rest, ok := strings.CutPrefix(name, prefix)</span></span>
+<span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">           1 :         if !ok {</span></span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaGNC">           1 :                 return false</span></span>
+<span id="L333"><span class="lineNum">     333</span> <span class="tlaGNC">           1 :         }</span></span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaGNC">           1 :         r, _ := utf8.DecodeRuneInString(rest)</span></span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaGNC">           1 :         return rest == &quot;&quot; || !unicode.IsLower(r)</span></span>
+<span id="L336"><span class="lineNum">     336</span>              : }</span>
         </pre>
               </td>
             </tr>
