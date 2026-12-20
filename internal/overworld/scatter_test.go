@@ -7,6 +7,7 @@ import (
 	gc "github.com/kijimaD/ruins/internal/components"
 	"github.com/kijimaD/ruins/internal/consts"
 	"github.com/kijimaD/ruins/internal/engine/plane"
+	"github.com/kijimaD/ruins/internal/engine/random"
 	"github.com/kijimaD/ruins/internal/rawschema"
 	"github.com/kijimaD/ruins/internal/testutil"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -431,24 +432,36 @@ func TestPlaceScatterEntry_置いた置物と衛星をチャンクの置物の�
 	assert.Equal(t, map[consts.Tile]bool{0: false, 1: true, 2: true, 3: false}, got)
 }
 
-func TestOutdoorLootTileCount_密度に倍率を掛けて面積から導く(t *testing.T) {
+func TestOutdoorLootTileCount_基準の数に倍率を掛け端数をハッシュの引きで切り上げる(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name       string
 		multiplier float64
+		roll       random.HashRoll
 		want       int
 	}{
-		{"倍率1は密度のまま", 1, 5},
-		{"倍率0.4は減らす", 0.4, 2},
-		{"倍率2は倍", 2, 10},
-		{"倍率0は置かない", 0, 0},
+		{"倍率1は基準の数のまま", 1, 0, 2},
+		{"倍率0.75の端数0.5は小さい引きで切り上げる", 0.75, random.HashRoll(1 << 62), 2},
+		{"倍率0.75の端数0.5は大きい引きで切り捨てる", 0.75, random.HashRoll(3 << 62), 1},
+		{"倍率2は倍", 2, 0, 4},
+		{"倍率0は置かない", 0, 0, 0},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			assert.Equal(t, tt.want, outdoorLootTileCount(50, 50, 0.002, tt.multiplier))
+			assert.Equal(t, tt.want, outdoorLootTileCount(30, 30, 0.002, tt.multiplier, tt.roll))
 		})
 	}
+}
+
+func TestOutdoorLootTileCount_多くのチャンクで平均すると基準の数の倍率倍になる(t *testing.T) {
+	t.Parallel()
+	const n = 10000
+	sum := 0
+	for i := range uint64(n) {
+		sum += outdoorLootTileCount(30, 30, 0.002, 0.3, random.HashRoll(random.Mix64(i)))
+	}
+	assert.InDelta(t, 2*0.3, float64(sum)/n, 0.02)
 }
 
 func TestOutdoorZoneAt_区域から道沿いの半径までを道沿いにする(t *testing.T) {

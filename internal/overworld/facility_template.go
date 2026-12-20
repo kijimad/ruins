@@ -225,7 +225,7 @@ func spawnFacilityCell(world w.World, ix *tileIndex, cell maptemplate.MapCell, i
 			return fmt.Errorf("failed to place field loot (%s at %d,%d): %w", cell.ItemGroup, pos.X, pos.Y, err)
 		}
 	}
-	if cell.Being && (p.EnemyMultiplier >= 1 || beingRNG.Float64() < p.EnemyMultiplier) {
+	if cell.Being && p.EnemyMultiplier > 0 && (p.EnemyMultiplier >= 1 || beingRNG.Float64() < p.EnemyMultiplier) {
 		if err := spawnFacilityBeing(world, fac, danger, pos, beingRNG); err != nil {
 			return fmt.Errorf("failed to place being of facility %q at %d,%d: %w", fac, pos.X, pos.Y, err)
 		}

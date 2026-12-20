@@ -23,6 +23,9 @@ import (
 // seed と別チャネルにし、どのタイルに何が出るかの相関を切る。scatter.go の grass/weed チャネルと同じ考え方。
 const outdoorLootItemChannel uint64 = 0x6c6f6f745f69746d // "loot_itm"
 
+// outdoorLootCountChannel は置くタイルの数の端数を切り上げるかの引きを、座標選択とアイテム抽選から切り離すハッシュチャネル
+const outdoorLootCountChannel uint64 = 0x6c6f6f745f636e74 // "loot_cnt"
+
 // scatterOutdoorLoot は開けたチャンクの地表へ屑物をごく疎に撒く。候補は土系の地面かつ非占有で、accept と
 // occupied は草・樹木の散布と共有して重なりを避ける。group は散布ゾーン行の lootGroup から引き、
 // 抽選は建物 loot と同じ raw.SelectFromItemGroup で行い、深度は扱わない。乱数は
@@ -34,7 +37,7 @@ func scatterOutdoorLoot(world w.World, runSeed uint64, c plane.Coord[consts.Chun
 	// 相関しうるので、アイテム側は専用チャネルを XOR して無相関にする
 	selSeed := random.Mix2D(runSeed^outdoorLootSalt, c.X, c.Y)
 	rng := rand.New(rand.NewPCG(selSeed^outdoorLootItemChannel, outdoorLootSalt))
-	for _, rel := range scatterTiles(g.chunkW, g.chunkH, accept, selSeed, outdoorLootTileCount(g.chunkW, g.chunkH, cat.LootDensity, multiplier)) {
+	for _, rel := range scatterTiles(g.chunkW, g.chunkH, accept, selSeed, outdoorLootTileCount(g.chunkW, g.chunkH, cat.LootDensity, multiplier, random.HashRoll(random.Mix64(selSeed^outdoorLootCountChannel)))) {
 		draws, err := raw.SelectFromItemGroup(world.Resources.RawMaster, groupID, rng)
 		if err != nil {
 			return err
@@ -56,8 +59,9 @@ func scatterOutdoorLoot(world w.World, runSeed uint64, c plane.Coord[consts.Chun
 	return nil
 }
 
-// outdoorLootTileCount は幅 w 高さ h のチャンクに屋外の物を置くタイルの数を、密度 density に倍率 multiplier を掛けて面積から導く。
-// 乱数を使わないので、チャンクの生成は位置の純関数のまま
-func outdoorLootTileCount(w, h consts.Tile, density, multiplier float64) int {
-	return int(math.Round(float64(w) * float64(h) * density * multiplier))
+// outdoorLootTileCount は幅 w 高さ h のチャンクに屋外の物を置くタイルの数を返す。面積と密度 density から基準の数を丸めて出し、
+// 倍率 multiplier を掛けた端数は roll で切り上げるので、期待値は基準の数の multiplier 倍になる。roll はチャンクの位置から
+// 導くハッシュを渡すので、チャンクの生成は位置の純関数のまま
+func outdoorLootTileCount(w, h consts.Tile, density, multiplier float64, roll random.Roller) int {
+	return random.Scale(roll, int(math.Round(float64(w)*float64(h)*density)), multiplier)
 }
