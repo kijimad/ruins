@@ -28,10 +28,12 @@ func skipIfGitEnvOverridden(t *testing.T) {
 }
 
 // runRepoGit はテスト用リポジトリの組み立てにだけ使う。dir を作業ディレクトリにして git を実行し、
-// 失敗なら即座にテストを止める。
+// 失敗なら即座にテストを止める。署名や hook など手元の設定で組み立てが変わらないよう、
+// この git にだけ global と system の設定を読ませない。
 func runRepoGit(t *testing.T, dir string, args ...string) {
 	t.Helper()
 	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+	cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_CONFIG_NOSYSTEM=1")
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	err := cmd.Run()
@@ -56,9 +58,9 @@ func newGitRepo(t *testing.T) string {
 	return dir
 }
 
-// gitRunErrorText は args を git にそのまま与えて実行し、gitOutput と同じ書式
+// gitRunErrorText は args を gitOutput と同じ環境の git にそのまま与えて実行し、gitOutput と同じ書式
 // "<exit エラー>: <標準エラー>" で組み立てた文字列を返す。git 自体が出す文言は
-// バージョンやロケールで変わるため、期待値はリテラルで固定せず実行結果から作る。
+// バージョンやロケールや手元の設定で変わるため、期待値はリテラルで固定せず実行結果から作る。
 func gitRunErrorText(t *testing.T, args ...string) string {
 	t.Helper()
 	cmd := exec.Command("git", args...)
@@ -70,25 +72,22 @@ func gitRunErrorText(t *testing.T, args ...string) string {
 }
 
 func TestGitOutput_成功時はコマンドの出力を返す(t *testing.T) {
+	t.Parallel()
 	skipIfGitEnvOverridden(t)
-	// テスト用の git とテスト対象の gitOutput を、手元の git 設定から同じように切り離す
-	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 
 	dir := newGitRepo(t)
 	writeRepoFile(t, dir, "a.txt", "hi")
 	runRepoGit(t, dir, "add", "-A")
 	runRepoGit(t, dir, "commit", "-q", "-m", "init")
 
-	out, err := gitOutput(t.Context(), "-C", dir, "log", "--format=%s", "-1")
+	out, err := gitOutput(t.Context(), "-C", dir, "show", "HEAD:a.txt")
 	require.NoError(t, err)
-	assert.Equal(t, "init\n", string(out))
+	assert.Equal(t, "hi", string(out))
 }
 
 func TestGitOutput_失敗時はgitのコマンドと標準エラーを含むエラーを返す(t *testing.T) {
+	t.Parallel()
 	skipIfGitEnvOverridden(t)
-	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 
 	dir := newGitRepo(t)
 	args := []string{"-C", dir, "show", "deadbeef:nofile.go"}
@@ -99,10 +98,9 @@ func TestGitOutput_失敗時はgitのコマンドと標準エラーを含むエ�
 	assert.Equal(t, want, err.Error())
 }
 
+// t.Chdir を使うので t.Parallel はしない。testing パッケージが禁じている。
 func TestChangedTestFiles_失敗時はエラーを返す(t *testing.T) {
 	skipIfGitEnvOverridden(t)
-	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 
 	dir := newGitRepo(t)
 	writeRepoFile(t, dir, "a.txt", "hi")
@@ -124,12 +122,14 @@ func TestChangedTestFiles_失敗時はエラーを返す(t *testing.T) {
 //   - internal/p/日本語_test.go: feature で追加。ASCII でないパスもそのまま返す
 //   - internal/p/m_test.go: main でだけ変更したので結果に入らない
 //   - internal/q/c_test.go: 削除後、ディレクトリに .go ファイルが残らないので結果から除く
+//   - internal/p/helper.go: feature で追加したが _test.go でないので結果に入らない
 //   - internal/r/d_test.go: 削除後も同ディレクトリに keep.go が残るので、中身無しで結果に含む
+//   - internal/r/e_test.go を f_test.go へ中身を変えずに移す: 移動として扱わず、削除と追加に分ける
 //   - internal/rawschema/gen/x_test.go: 変更だが除外ディレクトリの配下なので結果から除く
+//
+// t.Chdir を使うので t.Parallel はしない。testing パッケージが禁じている。
 func TestChangedTestFiles_分岐点からHEADまでに変えたテストファイルを中身付きで返す(t *testing.T) {
 	skipIfGitEnvOverridden(t)
-	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 
 	dir := newGitRepo(t)
 	writeRepoFile(t, dir, "internal/p/keep.go", "package p\n")
@@ -138,6 +138,7 @@ func TestChangedTestFiles_分岐点からHEADまでに変えたテストファ�
 	writeRepoFile(t, dir, "internal/q/c_test.go", "package q\n\nfunc TestC(t *testing.T) {}\n")
 	writeRepoFile(t, dir, "internal/r/keep.go", "package r\n")
 	writeRepoFile(t, dir, "internal/r/d_test.go", "package r\n\nfunc TestD(t *testing.T) {}\n")
+	writeRepoFile(t, dir, "internal/r/e_test.go", "package r\n\nfunc TestE(t *testing.T) {}\n")
 	writeRepoFile(t, dir, "internal/rawschema/gen/keep.go", "package gen\n")
 	writeRepoFile(t, dir, "internal/rawschema/gen/x_test.go", "package gen\n\nfunc TestGen(t *testing.T) {}\n")
 	runRepoGit(t, dir, "add", "-A")
@@ -147,8 +148,10 @@ func TestChangedTestFiles_分岐点からHEADまでに変えたテストファ�
 	writeRepoFile(t, dir, "internal/p/a_test.go", "package p\n\nfunc TestA(t *testing.T) { _ = 1 }\n")
 	writeRepoFile(t, dir, "internal/p/b_test.go", "package p\n\nfunc TestB(t *testing.T) {}\n")
 	writeRepoFile(t, dir, "internal/p/日本語_test.go", "package p\n\nfunc TestJ(t *testing.T) {}\n")
+	writeRepoFile(t, dir, "internal/p/helper.go", "package p\n")
 	require.NoError(t, os.Remove(filepath.Join(dir, "internal/q/c_test.go")))
 	require.NoError(t, os.Remove(filepath.Join(dir, "internal/r/d_test.go")))
+	runRepoGit(t, dir, "mv", "internal/r/e_test.go", "internal/r/f_test.go")
 	writeRepoFile(t, dir, "internal/rawschema/gen/x_test.go", "package gen\n\nfunc TestGen(t *testing.T) { _ = 1 }\n")
 	runRepoGit(t, dir, "add", "-A")
 	runRepoGit(t, dir, "commit", "-q", "-m", "head")
@@ -179,6 +182,11 @@ func TestChangedTestFiles_分岐点からHEADまでに変えたテストファ�
 			head: []byte("package p\n\nfunc TestJ(t *testing.T) {}\n"),
 		},
 		{path: "internal/r/d_test.go"},
+		{path: "internal/r/e_test.go"},
+		{
+			path: "internal/r/f_test.go",
+			head: []byte("package r\n\nfunc TestE(t *testing.T) {}\n"),
+		},
 	}
 	assert.Equal(t, want, got)
 }
