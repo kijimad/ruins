@@ -19,6 +19,14 @@ const (
 // 0が飢餓状態、値が大きいほど満腹
 type Hunger Pool[int]
 
+// NewHunger は新しいHungerを作成する
+func NewHunger() *Hunger {
+	return &Hunger{
+		Max:     DefaultMaxHunger,     // 最大満腹度
+		Current: DefaultInitialHunger, // 初期状態は満腹
+	}
+}
+
 // GetLevel は現在の空腹度レベルを取得する。段階の境目は defs が持つ
 func (h *Hunger) GetLevel(defs NeedDefs) rawschema.HungerStageId {
 	if h.Max <= 0 {
@@ -43,13 +51,5 @@ func (h *Hunger) Decrease(amount int) {
 	h.Current -= amount
 	if h.Current < 0 {
 		h.Current = 0
-	}
-}
-
-// NewHunger は新しいHungerを作成する
-func NewHunger() *Hunger {
-	return &Hunger{
-		Max:     DefaultMaxHunger,     // 最大満腹度
-		Current: DefaultInitialHunger, // 初期状態は満腹
 	}
 }

@@ -5,7 +5,7 @@ import (
 	"image/color"
 	"testing"
 
-	theme "github.com/kijimaD/ruins/internal/widgets/theme"
+	"github.com/kijimaD/ruins/internal/widgets/theme"
 	"github.com/stretchr/testify/assert"
 )
 

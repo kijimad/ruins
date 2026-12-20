@@ -21,6 +21,7 @@ import (
 // MainMenuState はメインメニューのゲームステート
 type MainMenuState struct {
 	es.BaseState[w.World]
+
 	screen *menuloop.Screen[w.World, MainMenuProps]
 	// notice は、失敗してメインメニューへ戻ったときに知らせる文言。最初の更新で知らせのモーダルを重ねる。空なら知らせない
 	notice i18n.Msgid
@@ -132,23 +133,6 @@ func (st *MainMenuState) Menu(props MainMenuProps) menuloop.MenuConfig {
 	return menuloop.MenuConfig{Key: "menu", TabCount: 1, ItemCounts: []int{len(props.Items)}}
 }
 
-func (st *MainMenuState) handleSelection(world w.World) (es.Transition[w.World], error) {
-	props := st.screen.Props()
-	itemIndex := st.screen.Selection().ItemIndex
-	if itemIndex >= len(props.Items) {
-		return es.Transition[w.World]{Type: es.TransNone}, nil
-	}
-	item := props.Items[itemIndex]
-	if item.ResetsWorld {
-		world.ResetForNewGame()
-	}
-	return item.Transition, nil
-}
-
-// ================
-// View
-// ================
-
 // ViewUI はメニューと版の注記をタイトル画面の枠へ載せる。パネル背景は付けず、
 // タイトル背景を透かす。Screen が本体を uicore で描く。
 func (st *MainMenuState) ViewUI(_ w.World, env menuloop.Env, props MainMenuProps, cursor menuloop.Selection) uicore.Drawable {
@@ -170,4 +154,21 @@ func (st *MainMenuState) ViewUI(_ w.World, env menuloop.Env, props MainMenuProps
 	}
 
 	return menuframe.TitleScreen(env.Frame, cursor.ItemIndex, rows, notes)
+}
+
+// ================
+// View
+// ================
+
+func (st *MainMenuState) handleSelection(world w.World) (es.Transition[w.World], error) {
+	props := st.screen.Props()
+	itemIndex := st.screen.Selection().ItemIndex
+	if itemIndex >= len(props.Items) {
+		return es.Transition[w.World]{Type: es.TransNone}, nil
+	}
+	item := props.Items[itemIndex]
+	if item.ResetsWorld {
+		world.ResetForNewGame()
+	}
+	return item.Transition, nil
 }

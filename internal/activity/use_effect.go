@@ -58,7 +58,7 @@ func (nutritionEffect) check(_ *ConsumeBehavior, actor, _ ecs.Entity, world w.Wo
 }
 
 func (nutritionEffect) apply(u *ConsumeBehavior, comp *gc.Activity, actor, item ecs.Entity, world w.World) error {
-	return u.applyNutrition(comp, actor, world, world.Components.ProvidesNutrition.Get(item).Amount, item)
+	return u.applyNutrition(comp, actor, world, *world.Components.ProvidesNutrition.Get(item), item)
 }
 
 // remedyEffect は不調を治療する

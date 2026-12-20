@@ -1,4 +1,3 @@
-// Package testutil はテスト用のユーティリティ関数を提供する
 package testutil
 
 import (

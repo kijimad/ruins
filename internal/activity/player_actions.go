@@ -1,7 +1,7 @@
 package activity
 
 import (
-	"fmt"
+	"errors"
 
 	"github.com/kijimaD/ruins/internal/engine/plane"
 	"github.com/kijimaD/ruins/internal/i18n"
@@ -42,7 +42,7 @@ func ExecuteMoveAction(world w.World, direction gc.Direction) error {
 	}
 
 	if !world.Components.GridElement.Has(entity) {
-		return fmt.Errorf("player has no GridElement component")
+		return errors.New("player has no GridElement component")
 	}
 
 	// 運転している間に歩いたら車体を停める

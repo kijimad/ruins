@@ -1,7 +1,7 @@
 package states
 
 import (
-	"sort"
+	"slices"
 	"testing"
 
 	"github.com/kijimaD/ruins/internal/testutil"
@@ -105,7 +105,7 @@ func TestCraftMenuSortCorrectness(t *testing.T) {
 			t.Parallel()
 			result := make([]string, len(tc.input))
 			copy(result, tc.input)
-			sort.Strings(result)
+			slices.Sort(result)
 			assert.Equal(t, tc.expected, result)
 		})
 	}

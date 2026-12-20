@@ -7,8 +7,9 @@ import (
 )
 
 type testTab struct {
-	ID string
 	Tab[string]
+
+	ID string
 }
 
 func TestItemCounts_タブごとの行の数を返す(t *testing.T) {

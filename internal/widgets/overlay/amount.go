@@ -78,11 +78,6 @@ func (a *Amount) HandleAction(world w.World, action inputmapper.ActionID) error 
 	return nil
 }
 
-// add は個数を delta だけ増減し、1から limit の範囲に収める
-func (a *Amount) add(delta int) {
-	a.count = min(max(a.count+delta, 1), a.limit)
-}
-
 // RenderOverlay は窓を rect の中央に組んで返す
 func (a *Amount) RenderOverlay(world w.World, rect image.Rectangle) uicore.Drawable {
 	if !a.active {
@@ -110,4 +105,9 @@ func (a *Amount) RenderOverlay(world w.World, rect image.Rectangle) uicore.Drawa
 	panel.SetStyle(uicore.BoxStyle{Fill: theme.PanelBackground, Border: theme.PanelHighlight, BorderWidth: 1, Radius: theme.CornerRadius})
 	panel.Layout(box)
 	return panel
+}
+
+// add は個数を delta だけ増減し、1から limit の範囲に収める
+func (a *Amount) add(delta int) {
+	a.count = min(max(a.count+delta, 1), a.limit)
 }

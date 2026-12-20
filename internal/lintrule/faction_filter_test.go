@@ -6,7 +6,7 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -51,7 +51,7 @@ func TestNoFactionFilter(t *testing.T) {
 		require.NoError(t, err)
 	}
 
-	sort.Strings(found)
+	slices.Sort(found)
 	require.Empty(t, found, "陣営のマーカーで対象を絞らない。仕組みが読む値を持つコンポーネントで絞る:\n%s", strings.Join(found, "\n"))
 }
 

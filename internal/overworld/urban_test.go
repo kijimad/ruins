@@ -1,9 +1,9 @@
 package overworld_test
 
 import (
+	"cmp"
 	"fmt"
 	"slices"
-	"sort"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -44,11 +44,8 @@ func snapshotWorld(world w.World) (map[gc.GridElement]string, []plane.Coord[cons
 			enemies = append(enemies, world.Components.GridElement.Get(e).Coord)
 		}
 	}
-	sort.Slice(enemies, func(i, j int) bool {
-		if enemies[i].X != enemies[j].X {
-			return enemies[i].X < enemies[j].X
-		}
-		return enemies[i].Y < enemies[j].Y
+	slices.SortFunc(enemies, func(a, b plane.Coord[consts.Tile]) int {
+		return cmp.Or(cmp.Compare(a.X, b.X), cmp.Compare(a.Y, b.Y))
 	})
 	return tiles, enemies
 }
@@ -63,7 +60,7 @@ func snapshotNamed(world w.World) []string {
 		p := world.Components.GridElement.Get(e).Coord
 		named = append(named, fmt.Sprintf("%s@%d,%d", world.Components.Name.Get(e).Name, p.X, p.Y))
 	}
-	sort.Strings(named)
+	slices.Sort(named)
 	return named
 }
 

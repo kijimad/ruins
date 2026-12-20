@@ -1,6 +1,7 @@
 package states
 
 import (
+	"errors"
 	"fmt"
 	"math"
 
@@ -28,6 +29,7 @@ import (
 // カーソルをマップ上で動かしてタイル・エンティティ情報を確認できる
 type LookAroundState struct {
 	es.BaseState[w.World]
+
 	cursor       plane.Coord[consts.Tile]
 	blinkCounter int
 }
@@ -49,7 +51,7 @@ func (st *LookAroundState) OnStart(world w.World) error {
 	}
 
 	if !world.Components.GridElement.Has(playerEntity) {
-		return fmt.Errorf("player does not have GridElement")
+		return errors.New("player does not have GridElement")
 	}
 
 	playerGrid := world.Components.GridElement.Get(playerEntity)
@@ -80,6 +82,17 @@ var lookAroundBindings = []keybind.Binding{
 	{Key: ebiten.KeyDown, Action: ActionMoveSouth},
 	{Key: ebiten.KeyLeft, Action: ActionMoveWest},
 	{Key: ebiten.KeyRight, Action: ActionMoveEast},
+}
+
+// Draw はステートの描画処理
+func (st *LookAroundState) Draw(world w.World, screen *ebiten.Image) error {
+	// カーソルを描画
+	if err := st.drawCursor(world, screen); err != nil {
+		return err
+	}
+
+	// タイル情報パネルを描画
+	return st.drawInfoPanel(world, screen)
 }
 
 // doAction はActionIDを実行する
@@ -114,17 +127,6 @@ func (st *LookAroundState) moveCursor(world w.World, base gc.Direction) {
 	if next.X >= 0 && next.X < level.TileWidth && next.Y >= 0 && next.Y < level.TileHeight {
 		st.cursor = next
 	}
-}
-
-// Draw はステートの描画処理
-func (st *LookAroundState) Draw(world w.World, screen *ebiten.Image) error {
-	// カーソルを描画
-	if err := st.drawCursor(world, screen); err != nil {
-		return err
-	}
-
-	// タイル情報パネルを描画
-	return st.drawInfoPanel(world, screen)
 }
 
 // cursorFrameWidth はカーソル枠の線の太さ

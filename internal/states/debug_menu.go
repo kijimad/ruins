@@ -1,6 +1,7 @@
 package states
 
 import (
+	"errors"
 	"fmt"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -11,7 +12,7 @@ import (
 	"github.com/kijimaD/ruins/internal/gamelog"
 	"github.com/kijimaD/ruins/internal/loader"
 	"github.com/kijimaD/ruins/internal/logger"
-	mapplanner "github.com/kijimaD/ruins/internal/mapplanner"
+	"github.com/kijimaD/ruins/internal/mapplanner"
 	"github.com/kijimaD/ruins/internal/messagedata"
 	"github.com/kijimaD/ruins/internal/overworld"
 	"github.com/kijimaD/ruins/internal/raw"
@@ -330,7 +331,7 @@ func playerGridElement(world w.World) (*gc.GridElement, error) {
 		return nil, err
 	}
 	if !world.Components.GridElement.Has(player) {
-		return nil, fmt.Errorf("cannot spawn because the player has no position")
+		return nil, errors.New("cannot spawn because the player has no position")
 	}
 	return world.Components.GridElement.Get(player), nil
 }

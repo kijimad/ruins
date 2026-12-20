@@ -35,6 +35,7 @@ func Placeable(ds []Drawable) []Widget {
 // 与えられた矩形は中身へ伝わらない。
 type drawOnly struct {
 	base
+
 	d Drawable
 }
 
@@ -78,6 +79,7 @@ const (
 // Text は1行のラベル。既定は左上寄せで、Align で右寄せや中央寄せに、VCenter で縦中央にできる。
 type Text struct {
 	base
+
 	Value        string
 	Face         text.Face
 	Color        color.Color
@@ -135,6 +137,7 @@ func (t *Text) Children() []Widget { return nil }
 // Graphic は画像を1枚描くウィジェット。
 type Graphic struct {
 	base
+
 	Image *ebiten.Image
 }
 
@@ -159,6 +162,7 @@ func (g *Graphic) Children() []Widget { return nil }
 // 枠付きの背景、窓・タイトルバー・入力枠・選択バー、に使う。BX・BY はソースの左中右・上中下の幅。
 type NineSlice struct {
 	base
+
 	Image *ebiten.Image
 	BX    [3]int
 	BY    [3]int
@@ -186,6 +190,7 @@ func (n *NineSlice) Children() []Widget { return nil }
 // 自前の絶対配置レイアウトを組むときに使う。
 type Group struct {
 	base
+
 	children []Widget
 }
 
@@ -209,6 +214,7 @@ func (g *Group) Children() []Widget { return g.children }
 // パネル背景に使う。子を持たず自分の矩形だけを塗る点が Container の背景と違う。
 type Box struct {
 	base
+
 	Style BoxStyle
 }
 
@@ -250,6 +256,7 @@ const (
 // Container は子を主軸方向に並べる入れ物。背景の塗りと枠、テクスチャ背景、内側余白を持てる。
 type Container struct {
 	base
+
 	dir      Dir
 	sizes    []int // 主軸方向の各子のサイズ。Vertical は高さ、Horizontal は幅
 	style    BoxStyle

@@ -118,6 +118,22 @@ func (w *Window) Close() {
 	}
 }
 
+// HandleInput はキーボード入力をActionに変換する。束縛表は設定の SkippableKeys から導出し、
+// 供給源があればそこから読むので再生ドライバでも駆動できる
+func (w *Window) HandleInput() (inputmapper.ActionID, bool) {
+	return keybind.ReadInput(w.world.Resources.Input, skipBindings(w.config.SkippableKeys))
+}
+
+// DoAction はActionを実行する
+func (w *Window) DoAction(action inputmapper.ActionID) {
+	switch action {
+	case inputmapper.ActionConfirm, inputmapper.ActionSkip:
+		w.Close()
+	default:
+		panic(fmt.Sprintf("invalid action: %s", action))
+	}
+}
+
 // showNextMessage はキューから次のメッセージを取り出して表示する
 func (w *Window) showNextMessage() {
 	if w.queueManager == nil {
@@ -204,22 +220,6 @@ func (w *Window) calculateWindowSize() windowSize {
 	}
 }
 
-// hasMessage はメッセージがあるかどうかを判定する
-func (w *Window) hasMessage() bool {
-	for _, lineSegments := range w.content.TextSegmentLines {
-		if !lineIsBlank(lineSegments) {
-			return true
-		}
-	}
-	return false
-}
-
-// HandleInput はキーボード入力をActionに変換する。束縛表は設定の SkippableKeys から導出し、
-// 供給源があればそこから読むので再生ドライバでも駆動できる
-func (w *Window) HandleInput() (inputmapper.ActionID, bool) {
-	return keybind.ReadInput(w.world.Resources.Input, skipBindings(w.config.SkippableKeys))
-}
-
 // skipBindings は読み飛ばしキーの一覧から束縛表を導出する。Enter だけは確定として区別する
 func skipBindings(keys []ebiten.Key) []keybind.Binding {
 	rows := make([]keybind.Binding, 0, len(keys))
@@ -233,14 +233,14 @@ func skipBindings(keys []ebiten.Key) []keybind.Binding {
 	return rows
 }
 
-// DoAction はActionを実行する
-func (w *Window) DoAction(action inputmapper.ActionID) {
-	switch action {
-	case inputmapper.ActionConfirm, inputmapper.ActionSkip:
-		w.Close()
-	default:
-		panic(fmt.Sprintf("invalid action: %s", action))
+// hasMessage はメッセージがあるかどうかを判定する
+func (w *Window) hasMessage() bool {
+	for _, lineSegments := range w.content.TextSegmentLines {
+		if !lineIsBlank(lineSegments) {
+			return true
+		}
 	}
+	return false
 }
 
 // initChoiceMenu は選択肢メニューを初期化する

@@ -193,6 +193,7 @@ func newSiteFinder(raws rawschema.Raws, runSeed uint64, cols, spawnRow consts.Ch
 // siteKey は寄せた区域を覚える鍵。寄せ方は先の種類の区域が出るかに依るので、出るかを決めるリージョンの表も鍵に入れる
 type siteKey struct {
 	slotKey
+
 	regions  *[]rawschema.Region
 	spawnRow consts.Chunk
 	wa       gc.WideAreaParams

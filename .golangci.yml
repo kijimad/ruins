@@ -38,6 +38,9 @@ linters:
     - forbidigo      # t.Error/t.Fatal を禁止しtestifyの使用を強制する。生のキーの読み取りも止める
     - forcetypeassert # 未チェックの型アサーションを禁止する
     - gosmopolitan   # 文字列リテラルの日本語などを検出し、UIの源泉英語化を促す
+    - godoclint      # doc コメントの決まりを検査する。パッケージの doc は1つ、doc は名前で始める
+    - embeddedstructfieldcheck # 埋め込みを先頭に置き、空行で通常のフィールドと分ける
+    - funcorder      # コンストラクタ、公開メソッド、非公開メソッドの順に並べる
     # - testpackage  # テストファイルの命名規約（テスト品質向上）
 
   exclusions:
@@ -65,6 +68,17 @@ linters:
         source: 'Label:\s*"'
 
   settings:
+    revive:
+      # rules を書くと既定のルールが外れるので、既定を残して足す
+      enable-default-rules: true
+      rules:
+        - name: use-slices-sort
+        - name: redundant-import-alias
+        - name: unnecessary-format
+        - name: confusing-results
+    godoclint:
+      enable:
+        - require-pkg-doc # どのパッケージにも doc を書く
     gosmopolitan:
       # 日本語の3スクリプトを監視する。漢字・ひらがな・カタカナのリテラルを検出する
       watch-for-scripts: [Han, Hiragana, Katakana]

@@ -26,6 +26,7 @@ SpriteKey = "potion"
 Value = 100
 Weight = "200 g"
 ProvidesNutrition = 10
+EatIllnessChancePercent = 15
 
 [Items.Consumable]
 TargetGroup = "ALLY"
@@ -51,7 +52,7 @@ ValueType = "PERCENTAGE"
 	assert.InDelta(t, 0.5, spec.ProvidesHealing.Amount, 0.0001)
 
 	require.NotNil(t, spec.ProvidesNutrition)
-	assert.Equal(t, 10, spec.ProvidesNutrition.Amount)
+	assert.Equal(t, gc.ProvidesNutrition{Amount: 10, IllnessChancePercent: 15}, *spec.ProvidesNutrition)
 
 	require.NotNil(t, spec.Weight)
 	assert.Equal(t, int64(200000), int64(spec.Weight.Milligram))

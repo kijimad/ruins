@@ -1,7 +1,8 @@
 package overworld
 
 import (
-	"sort"
+	"cmp"
+	"slices"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -98,14 +99,12 @@ func collectProps(world w.World) []propAt {
 		id := query.SourceIDOf(world, e)
 		out = append(out, propAt{pos: ge.Coord, id: id, name: name})
 	}
-	sort.Slice(out, func(i, j int) bool {
-		if out[i].pos.Y != out[j].pos.Y {
-			return out[i].pos.Y < out[j].pos.Y
-		}
-		if out[i].pos.X != out[j].pos.X {
-			return out[i].pos.X < out[j].pos.X
-		}
-		return out[i].name < out[j].name
+	slices.SortFunc(out, func(a, b propAt) int {
+		return cmp.Or(
+			cmp.Compare(a.pos.Y, b.pos.Y),
+			cmp.Compare(a.pos.X, b.pos.X),
+			cmp.Compare(a.name, b.name),
+		)
 	})
 	return out
 }

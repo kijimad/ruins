@@ -325,13 +325,179 @@ func (l *TemplateLoader) LoadFile(path string) ([]ChunkTemplate, error) {
 	return l.Load(f)
 }
 
+// GetChunks はキャッシュから指定名のすべてのチャンクバリエーションを取得する
+func (l *TemplateLoader) GetChunks(chunkName string) ([]*ChunkTemplate, error) {
+	chunks, ok := l.chunkCache[chunkName]
+	if !ok || len(chunks) == 0 {
+		return nil, fmt.Errorf("%w: '%s'", errChunkNotFound, chunkName)
+	}
+	return chunks, nil
+}
+
+// Facilities は絵が登録されている施設の id を昇順で返す
+func (l *TemplateLoader) Facilities() []rawschema.FacilityId {
+	set := map[rawschema.FacilityId]bool{}
+	for _, chunks := range l.chunkCache {
+		for _, c := range chunks {
+			if c.Facility != "" {
+				set[c.Facility] = true
+			}
+		}
+	}
+	return slices.Sorted(maps.Keys(set))
+}
+
+// FacilityChunkNames は施設 facility の絵の名前を昇順で返す
+func (l *TemplateLoader) FacilityChunkNames(facility rawschema.FacilityId) []string {
+	var names []string
+	for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {
+		if slices.ContainsFunc(l.chunkCache[name], func(c *ChunkTemplate) bool { return c.Facility == facility }) {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+// GetMapLines はマップを行の配列として取得する
+func (t *ChunkTemplate) GetMapLines() []string {
+	return strings.Split(strings.TrimSpace(t.Map), "\n")
+}
+
+// GetCharAt は指定座標の文字を取得する
+func (t *ChunkTemplate) GetCharAt(x, y int) (string, error) {
+	lines := t.GetMapLines()
+	if y < 0 || y >= len(lines) {
+		return "", fmt.Errorf("y %w: %d", errCoordinateOutOfRange, y)
+	}
+	if x < 0 || x >= len(lines[y]) {
+		return "", fmt.Errorf("x %w: %d", errCoordinateOutOfRange, x)
+	}
+	return string(lines[y][x]), nil
+}
+
+// FacilityChunk は施設 facility の1棟の絵から重み付きで1枚選び、展開したセル配列を返す。部屋の絵は選ばない
+func (l *TemplateLoader) FacilityChunk(facility rawschema.FacilityId, seed uint64) (*ChunkTemplate, [][]MapCell, error) {
+	var candidates []*ChunkTemplate
+	for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {
+		for _, c := range l.chunkCache[name] {
+			if c.Facility == facility && c.Edges == nil {
+				candidates = append(candidates, c)
+			}
+		}
+	}
+	chunk, err := l.selectChunkByWeightFromList(candidates, rand.New(rand.NewPCG(seed, mixSeed(seed, 0))))
+	if err != nil {
+		return nil, nil, fmt.Errorf("facility '%s': %w", facility, err)
+	}
+	cells, err := chunk.ExpandWithPlacements(l, mixSeed(seed, 1))
+	if err != nil {
+		return nil, nil, err
+	}
+	return chunk, cells, nil
+}
+
+// HasRooms は施設 facility が部屋の絵を持つかを返す
+func (l *TemplateLoader) HasRooms(facility rawschema.FacilityId) bool {
+	for _, chunks := range l.chunkCache {
+		if slices.ContainsFunc(chunks, func(c *ChunkTemplate) bool { return c.Facility == facility && c.Edges != nil }) {
+			return true
+		}
+	}
+	return false
+}
+
+// FacilityRoom は施設 facility の部屋の絵から、北・東・南・西の辺が edges になる絵と向きを重みで1つ選び、
+// 展開して向きを合わせたセル配列を返す。1枚の絵は回転と反転で、合う向きの数だけ候補になる
+func (l *TemplateLoader) FacilityRoom(facility rawschema.FacilityId, edges [4]EdgeKind, seed uint64) (*ChunkTemplate, [][]MapCell, error) {
+	var choices []roomChoice
+	for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {
+		for _, c := range l.chunkCache[name] {
+			if c.Facility != facility || c.Edges == nil {
+				continue
+			}
+			for _, mirror := range []bool{false, true} {
+				for turns := range 4 {
+					if transformEdges(c.Edges.array(), turns, mirror) == edges {
+						choices = append(choices, roomChoice{chunk: c, turns: turns, mirror: mirror})
+					}
+				}
+			}
+		}
+	}
+	i, ok := random.Pick(rand.New(rand.NewPCG(seed, mixSeed(seed, 0))), choices, func(c roomChoice) float64 { return float64(c.chunk.Weight) })
+	if !ok {
+		return nil, nil, fmt.Errorf("facility '%s' room %v: %w", facility, edges, errNoChunkCandidate)
+	}
+	c := choices[i]
+	cells, err := c.chunk.ExpandWithPlacements(l, mixSeed(seed, 1))
+	if err != nil {
+		return nil, nil, err
+	}
+	return c.chunk, TransformCells(cells, c.turns, c.mirror), nil
+}
+
+// RegisterChunk はチャンクテンプレートをキャッシュに登録する
+func (l *TemplateLoader) RegisterChunk(t *ChunkTemplate) {
+	l.chunkCache[t.Name] = append(l.chunkCache[t.Name], t)
+}
+
+// RegisterPalette はパレットをキャッシュに登録する
+func (l *TemplateLoader) RegisterPalette(p *Palette) {
+	l.paletteCache[p.ID] = p
+}
+
+// LoadTemplateByName はテンプレート名で展開済みテンプレートとパレットと解決済みセル配列を取得する。
+// 同じ名前のバリエーションが複数ある場合、重み付きランダム選択する。
+// 各チャンクは自身のパレットで独立に解決する
+func (l *TemplateLoader) LoadTemplateByName(name string, seed uint64) (*ChunkTemplate, *Palette, [][]MapCell, error) {
+	chunks, err := l.GetChunks(name)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	// 重み付きランダム選択
+	rng := rand.New(rand.NewPCG(seed, seed))
+	template, err := l.selectChunkByWeightFromList(chunks, rng)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	templateCopy := *template
+
+	palettes := make([]*Palette, 0, len(templateCopy.Palettes))
+	for _, paletteName := range templateCopy.Palettes {
+		palette, ok := l.paletteCache[paletteName]
+		if !ok {
+			return nil, nil, nil, fmt.Errorf("%w: '%s'; register it in advance with RegisterPalette", errPaletteNotFound, paletteName)
+		}
+		palettes = append(palettes, palette)
+	}
+
+	mergedPalette := MergePalettes(palettes...)
+
+	// セル配列に展開する
+	resolvedMap, err := templateCopy.ExpandWithPlacements(l, seed)
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("failed to expand chunk: %w", err)
+	}
+
+	return &templateCopy, mergedPalette, resolvedMap, nil
+}
+
+// roomChoice は部屋の絵と、辺を合わせる向き
+type roomChoice struct {
+	chunk  *ChunkTemplate
+	turns  int
+	mirror bool
+}
+
 // parseSizeFromName は名前から "{幅}x{高さ}_" 形式のサイズをパースする
 // 例: "5x5_meeting_room" -> Size = [5, 5]
 func (l *TemplateLoader) parseSizeFromName(t *ChunkTemplate) error {
 	// 名前から "{幅}x{高さ}_" 形式を探す
 	parts := strings.Split(t.Name, "_")
 	if len(parts) == 0 {
-		return fmt.Errorf("chunk name is empty")
+		return errors.New("chunk name is empty")
 	}
 
 	// 最初の部分が "{幅}x{高さ}" 形式かチェック
@@ -355,10 +521,34 @@ func (l *TemplateLoader) parseSizeFromName(t *ChunkTemplate) error {
 	return nil
 }
 
+// TransformCells は絵を左右に反転してから、左回りに quarterTurns 回だけ90度回したセル配列を返す
+func TransformCells(cells [][]MapCell, quarterTurns int, mirror bool) [][]MapCell {
+	out := cells
+	if mirror {
+		out = make([][]MapCell, len(cells))
+		for y, row := range cells {
+			out[y] = slices.Clone(row)
+			slices.Reverse(out[y])
+		}
+	}
+	for range ((quarterTurns % 4) + 4) % 4 {
+		h, w := len(out), len(out[0])
+		turned := make([][]MapCell, w)
+		for ny := range w {
+			turned[ny] = make([]MapCell, h)
+			for nx := range h {
+				turned[ny][nx] = out[nx][w-1-ny]
+			}
+		}
+		out = turned
+	}
+	return out
+}
+
 // validate はテンプレート定義の妥当性を検証する
 func (l *TemplateLoader) validate(t *ChunkTemplate) error {
 	if t.Name == "" {
-		return fmt.Errorf("chunk name key is empty")
+		return errors.New("chunk name key is empty")
 	}
 
 	if t.Weight <= 0 {
@@ -415,23 +605,6 @@ func (l *TemplateLoader) validateMap(t *ChunkTemplate) error {
 	return nil
 }
 
-// GetMapLines はマップを行の配列として取得する
-func (t *ChunkTemplate) GetMapLines() []string {
-	return strings.Split(strings.TrimSpace(t.Map), "\n")
-}
-
-// GetCharAt は指定座標の文字を取得する
-func (t *ChunkTemplate) GetCharAt(x, y int) (string, error) {
-	lines := t.GetMapLines()
-	if y < 0 || y >= len(lines) {
-		return "", fmt.Errorf("y %w: %d", errCoordinateOutOfRange, y)
-	}
-	if x < 0 || x >= len(lines[y]) {
-		return "", fmt.Errorf("x %w: %d", errCoordinateOutOfRange, x)
-	}
-	return string(lines[y][x]), nil
-}
-
 // loadChunk はチャンク定義を読み込んでキャッシュする
 // 同じ名前のチャンクが複数ある場合、すべて登録される（バリエーション）
 func (l *TemplateLoader) loadChunk(path string) error {
@@ -446,141 +619,6 @@ func (l *TemplateLoader) loadChunk(path string) error {
 	}
 
 	return nil
-}
-
-// GetChunks はキャッシュから指定名のすべてのチャンクバリエーションを取得する
-func (l *TemplateLoader) GetChunks(chunkName string) ([]*ChunkTemplate, error) {
-	chunks, ok := l.chunkCache[chunkName]
-	if !ok || len(chunks) == 0 {
-		return nil, fmt.Errorf("%w: '%s'", errChunkNotFound, chunkName)
-	}
-	return chunks, nil
-}
-
-// Facilities は絵が登録されている施設の id を昇順で返す
-func (l *TemplateLoader) Facilities() []rawschema.FacilityId {
-	set := map[rawschema.FacilityId]bool{}
-	for _, chunks := range l.chunkCache {
-		for _, c := range chunks {
-			if c.Facility != "" {
-				set[c.Facility] = true
-			}
-		}
-	}
-	return slices.Sorted(maps.Keys(set))
-}
-
-// FacilityChunkNames は施設 facility の絵の名前を昇順で返す
-func (l *TemplateLoader) FacilityChunkNames(facility rawschema.FacilityId) []string {
-	var names []string
-	for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {
-		if slices.ContainsFunc(l.chunkCache[name], func(c *ChunkTemplate) bool { return c.Facility == facility }) {
-			names = append(names, name)
-		}
-	}
-	return names
-}
-
-// FacilityChunk は施設 facility の1棟の絵から重み付きで1枚選び、展開したセル配列を返す。部屋の絵は選ばない
-func (l *TemplateLoader) FacilityChunk(facility rawschema.FacilityId, seed uint64) (*ChunkTemplate, [][]MapCell, error) {
-	var candidates []*ChunkTemplate
-	for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {
-		for _, c := range l.chunkCache[name] {
-			if c.Facility == facility && c.Edges == nil {
-				candidates = append(candidates, c)
-			}
-		}
-	}
-	chunk, err := l.selectChunkByWeightFromList(candidates, rand.New(rand.NewPCG(seed, mixSeed(seed, 0))))
-	if err != nil {
-		return nil, nil, fmt.Errorf("facility '%s': %w", facility, err)
-	}
-	cells, err := chunk.ExpandWithPlacements(l, mixSeed(seed, 1))
-	if err != nil {
-		return nil, nil, err
-	}
-	return chunk, cells, nil
-}
-
-// HasRooms は施設 facility が部屋の絵を持つかを返す
-func (l *TemplateLoader) HasRooms(facility rawschema.FacilityId) bool {
-	for _, chunks := range l.chunkCache {
-		if slices.ContainsFunc(chunks, func(c *ChunkTemplate) bool { return c.Facility == facility && c.Edges != nil }) {
-			return true
-		}
-	}
-	return false
-}
-
-// roomChoice は部屋の絵と、辺を合わせる向き
-type roomChoice struct {
-	chunk  *ChunkTemplate
-	turns  int
-	mirror bool
-}
-
-// FacilityRoom は施設 facility の部屋の絵から、北・東・南・西の辺が edges になる絵と向きを重みで1つ選び、
-// 展開して向きを合わせたセル配列を返す。1枚の絵は回転と反転で、合う向きの数だけ候補になる
-func (l *TemplateLoader) FacilityRoom(facility rawschema.FacilityId, edges [4]EdgeKind, seed uint64) (*ChunkTemplate, [][]MapCell, error) {
-	var choices []roomChoice
-	for _, name := range slices.Sorted(maps.Keys(l.chunkCache)) {
-		for _, c := range l.chunkCache[name] {
-			if c.Facility != facility || c.Edges == nil {
-				continue
-			}
-			for _, mirror := range []bool{false, true} {
-				for turns := range 4 {
-					if transformEdges(c.Edges.array(), turns, mirror) == edges {
-						choices = append(choices, roomChoice{chunk: c, turns: turns, mirror: mirror})
-					}
-				}
-			}
-		}
-	}
-	i, ok := random.Pick(rand.New(rand.NewPCG(seed, mixSeed(seed, 0))), choices, func(c roomChoice) float64 { return float64(c.chunk.Weight) })
-	if !ok {
-		return nil, nil, fmt.Errorf("facility '%s' room %v: %w", facility, edges, errNoChunkCandidate)
-	}
-	c := choices[i]
-	cells, err := c.chunk.ExpandWithPlacements(l, mixSeed(seed, 1))
-	if err != nil {
-		return nil, nil, err
-	}
-	return c.chunk, TransformCells(cells, c.turns, c.mirror), nil
-}
-
-// TransformCells は絵を左右に反転してから、左回りに quarterTurns 回だけ90度回したセル配列を返す
-func TransformCells(cells [][]MapCell, quarterTurns int, mirror bool) [][]MapCell {
-	out := cells
-	if mirror {
-		out = make([][]MapCell, len(cells))
-		for y, row := range cells {
-			out[y] = slices.Clone(row)
-			slices.Reverse(out[y])
-		}
-	}
-	for range ((quarterTurns % 4) + 4) % 4 {
-		h, w := len(out), len(out[0])
-		turned := make([][]MapCell, w)
-		for ny := range w {
-			turned[ny] = make([]MapCell, h)
-			for nx := range h {
-				turned[ny][nx] = out[nx][w-1-ny]
-			}
-		}
-		out = turned
-	}
-	return out
-}
-
-// RegisterChunk はチャンクテンプレートをキャッシュに登録する
-func (l *TemplateLoader) RegisterChunk(t *ChunkTemplate) {
-	l.chunkCache[t.Name] = append(l.chunkCache[t.Name], t)
-}
-
-// RegisterPalette はパレットをキャッシュに登録する
-func (l *TemplateLoader) RegisterPalette(p *Palette) {
-	l.paletteCache[p.ID] = p
 }
 
 // registerAllChunks は指定されたディレクトリ配下のすべての.tomlファイルをチャンクとして登録する
@@ -660,44 +698,6 @@ func (l *TemplateLoader) validatePalettesDisjoint() error {
 		}
 	}
 	return errors.Join(errs...)
-}
-
-// LoadTemplateByName はテンプレート名で展開済みテンプレートとパレットと解決済みセル配列を取得する。
-// 同じ名前のバリエーションが複数ある場合、重み付きランダム選択する。
-// 各チャンクは自身のパレットで独立に解決する
-func (l *TemplateLoader) LoadTemplateByName(name string, seed uint64) (*ChunkTemplate, *Palette, [][]MapCell, error) {
-	chunks, err := l.GetChunks(name)
-	if err != nil {
-		return nil, nil, nil, err
-	}
-
-	// 重み付きランダム選択
-	rng := rand.New(rand.NewPCG(seed, seed))
-	template, err := l.selectChunkByWeightFromList(chunks, rng)
-	if err != nil {
-		return nil, nil, nil, err
-	}
-
-	templateCopy := *template
-
-	palettes := make([]*Palette, 0, len(templateCopy.Palettes))
-	for _, paletteName := range templateCopy.Palettes {
-		palette, ok := l.paletteCache[paletteName]
-		if !ok {
-			return nil, nil, nil, fmt.Errorf("%w: '%s'; register it in advance with RegisterPalette", errPaletteNotFound, paletteName)
-		}
-		palettes = append(palettes, palette)
-	}
-
-	mergedPalette := MergePalettes(palettes...)
-
-	// セル配列に展開する
-	resolvedMap, err := templateCopy.ExpandWithPlacements(l, seed)
-	if err != nil {
-		return nil, nil, nil, fmt.Errorf("failed to expand chunk: %w", err)
-	}
-
-	return &templateCopy, mergedPalette, resolvedMap, nil
 }
 
 // selectChunkByWeight は重みづけランダム選択でチャンクを選択する

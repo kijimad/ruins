@@ -20,11 +20,6 @@ const searchPerTurn consts.Milligram = 10 * consts.MilligramPerKg
 // SearchBehavior はまだ探していない収納を探し、終えると収納画面を開くアクティビティの実装
 type SearchBehavior struct{}
 
-// busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
-func (b *SearchBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
-	return "Searching", progressRatio(comp)
-}
-
 // Info はBehaviorの実装
 func (b *SearchBehavior) Info() Info {
 	return Info{
@@ -41,17 +36,6 @@ func (b *SearchBehavior) Name() gc.BehaviorName {
 	return gc.BehaviorSearch
 }
 
-// NewSearchActivity は収納 target を探すアクティビティを組む。容量10kgごとに1ターンかかり、10kgに満たない端数は数えない。最低1ターン
-func NewSearchActivity(target ecs.Entity, world w.World) *gc.Activity {
-	turns := 1
-	if world.ECS.Alive(target) && world.Components.StorageCapacity.Has(target) {
-		turns = max(1, int(world.Components.StorageCapacity.Get(target).Max/searchPerTurn))
-	}
-	comp := NewActivity(gc.BehaviorSearch, turns)
-	comp.Params = &gc.SearchParams{Target: target}
-	return comp
-}
-
 // Validate は探す前の検証を行う
 func (b *SearchBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.World) error {
 	p, ok := comp.Params.(*gc.SearchParams)
@@ -65,6 +49,17 @@ func (b *SearchBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.W
 		return &UserError{Msg: query.T(world, "cannot search because enemies are nearby")}
 	}
 	return nil
+}
+
+// NewSearchActivity は収納 target を探すアクティビティを組む。容量10kgごとに1ターンかかり、10kgに満たない端数は数えない。最低1ターン
+func NewSearchActivity(target ecs.Entity, world w.World) *gc.Activity {
+	turns := 1
+	if world.ECS.Alive(target) && world.Components.StorageCapacity.Has(target) {
+		turns = max(1, int(world.Components.StorageCapacity.Get(target).Max/searchPerTurn))
+	}
+	comp := NewActivity(gc.BehaviorSearch, turns)
+	comp.Params = &gc.SearchParams{Target: target}
+	return comp
 }
 
 // Start は探し始めの処理を実行する
@@ -129,6 +124,11 @@ func (b *SearchBehavior) Canceled(comp *gc.Activity, actor ecs.Entity, world w.W
 		Markup(message).
 		Log()
 	return nil
+}
+
+// busy は待ちの表示に出す文言と、Progress の溜まった割合を返す
+func (b *SearchBehavior) busy(comp *gc.Activity, _ ecs.Entity, _ w.World) (i18n.Msgid, float64) {
+	return "Searching", progressRatio(comp)
 }
 
 // isStorage は e が収納かを返す。Searched を持たないことだけでは、収納でない置物や敵まで探す対象になるため

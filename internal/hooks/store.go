@@ -24,18 +24,15 @@ func NewStore() *Store {
 	}
 }
 
-// set は状態を書き、値が実際に変わったときだけ version を上げる。states への書き込みは全て
-// ここを通し、変更検知を1点へ集約する。毎フレーム同値を書く UseTabMenu では版が動かない。
-func (store *Store) set(key string, val any) {
-	if old, ok := store.states[key]; ok && reflect.DeepEqual(old, val) {
-		return
-	}
-	store.states[key] = val
-	store.version++
-}
-
 // Version は現在の状態版を返す。値が実際に変わるたびに増える
 func (store *Store) Version() uint64 { return store.version }
+
+// Dispatch は全てのStateにActionを送る
+func (store *Store) Dispatch(action inputmapper.ActionID) {
+	for key, reducer := range store.reducers {
+		store.set(key, reducer(store.states[key], action))
+	}
+}
 
 // UseState は状態を取得・登録する
 // keyで状態を識別し、初回呼び出し時にinitで初期化する
@@ -60,11 +57,14 @@ func UseState[T any](store *Store, key string, init T, reducer func(T, inputmapp
 	return v
 }
 
-// Dispatch は全てのStateにActionを送る
-func (store *Store) Dispatch(action inputmapper.ActionID) {
-	for key, reducer := range store.reducers {
-		store.set(key, reducer(store.states[key], action))
+// set は状態を書き、値が実際に変わったときだけ version を上げる。states への書き込みは全て
+// ここを通し、変更検知を1点へ集約する。毎フレーム同値を書く UseTabMenu では版が動かない。
+func (store *Store) set(key string, val any) {
+	if old, ok := store.states[key]; ok && reflect.DeepEqual(old, val) {
+		return
 	}
+	store.states[key] = val
+	store.version++
 }
 
 // GetStoreState は指定キーの状態を取得する。Mount を経由せずに直接取得できる

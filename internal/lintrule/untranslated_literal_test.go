@@ -8,7 +8,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 	"testing"
@@ -58,7 +57,7 @@ func TestNoUntranslatedLiteral(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	sort.Strings(found)
+	slices.Sort(found)
 	require.Empty(t, found, "画面へ描く文字列は query.T で訳す:\n%s", strings.Join(found, "\n"))
 }
 

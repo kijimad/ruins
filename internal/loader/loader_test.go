@@ -3,7 +3,7 @@ package loader
 import (
 	"fmt"
 	"io/fs"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -273,7 +273,7 @@ func TestSpriteOrphan(t *testing.T) {
 			}
 		}
 	}
-	sort.Strings(orphans)
+	slices.Sort(orphans)
 	assert.Empty(t, orphans,
 		"raw から参照されない孤児スプライト。raw に登録するか、Go/scene 参照なら externallyReferencedSprites、意図的に未使用なら knownOrphanSprites に追加せよ")
 }

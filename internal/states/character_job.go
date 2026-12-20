@@ -31,6 +31,7 @@ import (
 // CharacterJobState はキャラクター職業選択画面のステート
 type CharacterJobState struct {
 	es.BaseState[w.World]
+
 	screen     *menuloop.Screen[w.World, JobMenuProps]
 	playerName string // TODO: どうにかする。キャラメイクは複数のstateで構成され、前の決定事項を保持する必要がある...
 }
@@ -110,6 +111,29 @@ func (st *CharacterJobState) Menu(props JobMenuProps) menuloop.MenuConfig {
 	return menuloop.MenuConfig{Key: "job", TabCount: 1, ItemCounts: []int{len(props.Items)}}
 }
 
+// ViewUI は見出し・左の職業一覧・右の詳細パネル・下の説明を左右2枠の画面へ載せる。
+func (st *CharacterJobState) ViewUI(world w.World, env menuloop.Env, props JobMenuProps, cursor menuloop.Selection) uicore.Drawable {
+	res := env.Frame.UI
+	itemIndex := cursor.ItemIndex
+
+	rows := make([]menuframe.Row, len(props.Items))
+	for i := range props.Items {
+		rows[i] = menuframe.Row{Cells: styled.TextCells(query.T(world, i18n.Msgid(props.Items[i].Profession.Name)))}
+	}
+	list := menuframe.SplitList(itemIndex, rows, res)
+	detail := menuframe.PanelBox(res, buildJobDetailRowsUI(world, props, itemIndex, res.Text.BodyFace)...)
+
+	description := ""
+	if itemIndex < len(props.Items) {
+		description = query.T(world, i18n.Msgid(props.Items[itemIndex].Profession.Description))
+	}
+	return menuframe.SplitScreen(env.Frame, query.T(world, "Profession"), list, detail, description, keybind.HelpHint(env.Translate))
+}
+
+// ================
+// View
+// ================
+
 func (st *CharacterJobState) handleSelection(world w.World) (es.Transition[w.World], error) {
 	props := st.screen.Props()
 	itemIndex := st.screen.Selection().ItemIndex
@@ -151,29 +175,6 @@ func (st *CharacterJobState) handleSelection(world w.World) (es.Transition[w.Wor
 	})
 
 	return st.ConsumeTransition(), nil
-}
-
-// ================
-// View
-// ================
-
-// ViewUI は見出し・左の職業一覧・右の詳細パネル・下の説明を左右2枠の画面へ載せる。
-func (st *CharacterJobState) ViewUI(world w.World, env menuloop.Env, props JobMenuProps, cursor menuloop.Selection) uicore.Drawable {
-	res := env.Frame.UI
-	itemIndex := cursor.ItemIndex
-
-	rows := make([]menuframe.Row, len(props.Items))
-	for i := range props.Items {
-		rows[i] = menuframe.Row{Cells: styled.TextCells(query.T(world, i18n.Msgid(props.Items[i].Profession.Name)))}
-	}
-	list := menuframe.SplitList(itemIndex, rows, res)
-	detail := menuframe.PanelBox(res, buildJobDetailRowsUI(world, props, itemIndex, res.Text.BodyFace)...)
-
-	description := ""
-	if itemIndex < len(props.Items) {
-		description = query.T(world, i18n.Msgid(props.Items[itemIndex].Profession.Description))
-	}
-	return menuframe.SplitScreen(env.Frame, query.T(world, "Profession"), list, detail, description, keybind.HelpHint(env.Translate))
 }
 
 // buildJobDetailRowsUI は装備・所持品・スキルの見出しと行を返す。

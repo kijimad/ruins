@@ -1,7 +1,8 @@
 package overworld_test
 
 import (
-	"sort"
+	"cmp"
+	"slices"
 	"testing"
 
 	gc "github.com/kijimaD/ruins/internal/components"
@@ -87,11 +88,8 @@ func TestNewChunkGen_決定的レイアウト(t *testing.T) {
 				walls = append(walls, *grid)
 			}
 		}
-		sort.Slice(walls, func(i, j int) bool {
-			if walls[i].X != walls[j].X {
-				return walls[i].X < walls[j].X
-			}
-			return walls[i].Y < walls[j].Y
+		slices.SortFunc(walls, func(a, b gc.GridElement) int {
+			return cmp.Or(cmp.Compare(a.X, b.X), cmp.Compare(a.Y, b.Y))
 		})
 		return walls
 	}
@@ -187,18 +185,15 @@ func TestNewChunkGen_生成は時間に依存しない(t *testing.T) {
 				walls = append(walls, *grid)
 			}
 		}
-		sort.Slice(walls, func(i, j int) bool {
-			if walls[i].X != walls[j].X {
-				return walls[i].X < walls[j].X
-			}
-			return walls[i].Y < walls[j].Y
+		slices.SortFunc(walls, func(a, b gc.GridElement) int {
+			return cmp.Or(cmp.Compare(a.X, b.X), cmp.Compare(a.Y, b.Y))
 		})
 		var names []string
 		nq := ecs.NewFilter2[gc.GridElement, gc.Name](world.ECS).Query()
 		for nq.Next() {
 			names = append(names, string(world.Components.Name.Get(nq.Entity()).Name))
 		}
-		sort.Strings(names)
+		slices.Sort(names)
 		return walls, names
 	}
 

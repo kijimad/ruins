@@ -115,13 +115,13 @@ func BodyShape(world w.World, cube ecs.Entity) []plane.Coord[consts.Tile] {
 }
 
 // BodyBounds は cube の車体を囲む長方形の左上と右下のマスを返す
-func BodyBounds(world w.World, cube ecs.Entity) (plane.Coord[consts.Tile], plane.Coord[consts.Tile]) {
+func BodyBounds(world w.World, cube ecs.Entity) (lo, hi plane.Coord[consts.Tile]) {
 	tiles := BodyTiles(world, cube)
 	if len(tiles) == 0 {
 		at := world.Components.GridElement.Get(cube).Coord
 		return at, at
 	}
-	lo, hi := tiles[0], tiles[0]
+	lo, hi = tiles[0], tiles[0]
 	for _, t := range tiles[1:] {
 		lo.X, lo.Y = min(lo.X, t.X), min(lo.Y, t.Y)
 		hi.X, hi.Y = max(hi.X, t.X), max(hi.Y, t.Y)

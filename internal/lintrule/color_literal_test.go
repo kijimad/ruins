@@ -8,7 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -48,7 +48,7 @@ func TestNoColorLiteral(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	sort.Strings(found)
+	slices.Sort(found)
 	require.Empty(t, found, "色を値で書かない。internal/colors のパレットの色か、それを指す用途の名前を使う:\n%s", strings.Join(found, "\n"))
 }
 

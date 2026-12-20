@@ -17,6 +17,7 @@ import (
 // 描く前に進めないのは、重いステップのあいだも直前に描いた待ちの画面を残すため
 type JobState struct {
 	es.BaseState[w.World]
+
 	label i18n.Msgid
 	job   *job.Job
 	then  func(err error) (es.Transition[w.World], error)

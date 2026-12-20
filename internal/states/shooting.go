@@ -44,6 +44,7 @@ type targetMode interface {
 // 視界内の狙える敵をTabで巡回し、Enterで実行し、Escapeでキャンセルする
 type TargetingState struct {
 	es.BaseState[w.World]
+
 	mode           targetMode
 	enemies        []ecs.Entity // 視界内の敵一覧
 	targetIndex    int          // 現在選択中の敵インデックス
@@ -95,6 +96,16 @@ var targetingBindings = []keybind.Binding{
 	{Key: ebiten.KeyTab, Shift: keybind.ShiftRequired, Action: inputmapper.ActionMenuTabPrev},
 	{Key: ebiten.KeyTab, Action: inputmapper.ActionMenuTabNext},
 	{Key: ebiten.KeyEnter, Action: ActionShoot},
+}
+
+// Draw はステートの描画処理
+func (st *TargetingState) Draw(world w.World, screen *ebiten.Image) error {
+	if len(st.enemies) > 0 {
+		if err := st.drawTargetCursor(world, screen); err != nil {
+			return err
+		}
+	}
+	return st.drawShootingPanel(world, screen)
 }
 
 // doAction はActionIDを実行する
@@ -192,16 +203,6 @@ func (st *TargetingState) updateTargetCache(world w.World) {
 	target := st.enemies[st.targetIndex]
 	st.cachedHitRate = st.mode.hitRate(world, playerEntity, target)
 	st.cachedDistance = activity.EntityDistance(playerEntity, target, world)
-}
-
-// Draw はステートの描画処理
-func (st *TargetingState) Draw(world w.World, screen *ebiten.Image) error {
-	if len(st.enemies) > 0 {
-		if err := st.drawTargetCursor(world, screen); err != nil {
-			return err
-		}
-	}
-	return st.drawShootingPanel(world, screen)
 }
 
 // drawTargetCursor は選択中の敵にカーソルを描画する

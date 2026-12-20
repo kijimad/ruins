@@ -1,7 +1,7 @@
 package query
 
 import (
-	"fmt"
+	"errors"
 
 	"github.com/kijimaD/ruins/internal/consts"
 	w "github.com/kijimaD/ruins/internal/world"
@@ -12,7 +12,7 @@ import (
 func AddCurrency(world w.World, entity ecs.Entity, amount consts.Currency) error {
 	wallet := world.Components.Wallet.Get(entity)
 	if wallet == nil {
-		return fmt.Errorf("entity has no Wallet component")
+		return errors.New("entity has no Wallet component")
 	}
 	wallet.Currency += amount
 	return nil

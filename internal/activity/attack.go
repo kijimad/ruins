@@ -1,6 +1,7 @@
 package activity
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 
@@ -71,23 +72,23 @@ func (ab *MeleeBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.W
 	// 選択後の消失など通常プレイで起きない不変条件違反なのでシステムエラーとする。
 	// ゼロ値・死亡エンティティは Ark の Has でパニックするため先に弾く
 	if !world.ECS.Alive(p.Target) {
-		return fmt.Errorf("target does not exist")
+		return errors.New("target does not exist")
 	}
 
 	if !world.Components.GridElement.Has(p.Target) {
-		return fmt.Errorf("target has no position")
+		return errors.New("target has no position")
 	}
 
 	if world.Components.Dead.Has(p.Target) {
-		return fmt.Errorf("target is already dead")
+		return errors.New("target is already dead")
 	}
 
 	if !ab.isInRange(actor, p.Target, world) {
-		return fmt.Errorf("target is out of melee range")
+		return errors.New("target is out of melee range")
 	}
 
 	if !ab.canPerformAttack(actor, world) {
-		return fmt.Errorf("attacker has no attack means")
+		return errors.New("attacker has no attack means")
 	}
 
 	return nil
@@ -253,7 +254,7 @@ func elementMult(target ecs.Entity, element rawschema.Element, world w.World) co
 // 武器の実体を持たない攻撃は gc.InvalidEntity を渡す
 func applyAttackDamage(actor, target ecs.Entity, world w.World, weapon ecs.Entity, attack gc.Attacker, attackMethodName i18n.Msgid, hitRateModifier int, damageModifier int) error {
 	if attack == nil {
-		return fmt.Errorf("attack must not be nil")
+		return errors.New("attack must not be nil")
 	}
 	// 減らす量は殴る前の対象で決め、武器は最後に減らす。先に消すと、壊したときの産出が武器の道具の値を読めない
 	if weapon != gc.InvalidEntity && world.Components.Charge.Has(weapon) {

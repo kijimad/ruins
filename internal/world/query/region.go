@@ -67,26 +67,6 @@ func RegionsOf(raws rawschema.Raws, runSeed uint64) RegionPlan {
 	return p
 }
 
-// builtFrom は並びが行のスライス rows から作ったものかを、行の数と行のアドレスで確かめる
-func (p RegionPlan) builtFrom(rows []rawschema.Region) bool {
-	n := 0
-	for _, pk := range p.stages {
-		n += len(pk.stage.Regions)
-	}
-	if n != len(rows) {
-		return false
-	}
-	if n == 0 {
-		return true
-	}
-	for _, pk := range p.stages {
-		if slices.Contains(pk.stage.Regions, &rows[0]) {
-			return true
-		}
-	}
-	return false
-}
-
 // At は危険度 danger を受け持つリージョンを返す。受け持つリージョンが無ければ nil
 func (p RegionPlan) At(danger consts.Danger) *rawschema.Region {
 	for _, pk := range p.stages {
@@ -109,6 +89,26 @@ func (p RegionPlan) FirstDangerWith(district rawschema.DistrictId) (consts.Dange
 
 // Empty はリージョンの表が無い raws から作った並びかを返す
 func (p RegionPlan) Empty() bool { return len(p.stages) == 0 }
+
+// builtFrom は並びが行のスライス rows から作ったものかを、行の数と行のアドレスで確かめる
+func (p RegionPlan) builtFrom(rows []rawschema.Region) bool {
+	n := 0
+	for _, pk := range p.stages {
+		n += len(pk.stage.Regions)
+	}
+	if n != len(rows) {
+		return false
+	}
+	if n == 0 {
+		return true
+	}
+	for _, pk := range p.stages {
+		if slices.Contains(pk.stage.Regions, &rows[0]) {
+			return true
+		}
+	}
+	return false
+}
 
 // regionAtDepth は world の帯で、起点から北へ depth チャンクの行が属するリージョンを返す。帯が無いか、リージョンの表が無ければ nil
 func regionAtDepth(world w.World, depth int) *rawschema.Region {

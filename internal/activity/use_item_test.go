@@ -52,7 +52,7 @@ func TestConsumeBehavior_applyNutrition(t *testing.T) {
 		useItemActivity := &eatItemBehavior
 
 		// 100の満腹度回復
-		err := useItemActivity.applyNutrition(comp, actor, world, 100, item)
+		err := useItemActivity.applyNutrition(comp, actor, world, gc.ProvidesNutrition{Amount: 100}, item)
 		require.NoError(t, err)
 
 		// 満腹度が250 + 100 = 350になっているはず
@@ -77,7 +77,7 @@ func TestConsumeBehavior_applyNutrition(t *testing.T) {
 		useItemActivity := &eatItemBehavior
 
 		// 100の満腹度回復（上限を超える）
-		err := useItemActivity.applyNutrition(comp, actor, world, 100, item)
+		err := useItemActivity.applyNutrition(comp, actor, world, gc.ProvidesNutrition{Amount: 100}, item)
 		require.NoError(t, err)
 
 		hungerComp := world.Components.Hunger.Get(actor)
@@ -104,7 +104,7 @@ func TestConsumeBehavior_applyNutrition(t *testing.T) {
 		useItemActivity := &eatItemBehavior
 
 		// 50の満腹度回復で95%以上になる
-		err := useItemActivity.applyNutrition(comp, actor, world, 50, item)
+		err := useItemActivity.applyNutrition(comp, actor, world, gc.ProvidesNutrition{Amount: 50}, item)
 		require.NoError(t, err)
 
 		hungerComp := world.Components.Hunger.Get(actor)
@@ -126,7 +126,7 @@ func TestConsumeBehavior_applyNutrition(t *testing.T) {
 		useItemActivity := &eatItemBehavior
 
 		// エラーにならずに完了する
-		err := useItemActivity.applyNutrition(comp, actor, world, 200, item)
+		err := useItemActivity.applyNutrition(comp, actor, world, gc.ProvidesNutrition{Amount: 200}, item)
 		assert.NoError(t, err)
 	})
 
@@ -148,7 +148,7 @@ func TestConsumeBehavior_applyNutrition(t *testing.T) {
 		assert.Equal(t, rawschema.HungerStageIdStarving, hunger.GetLevel(world.Resources.NeedDefs), "初期状態は飢餓状態")
 
 		// 300の満腹度回復で70%になる
-		err := useItemActivity.applyNutrition(comp, actor, world, 300, item)
+		err := useItemActivity.applyNutrition(comp, actor, world, gc.ProvidesNutrition{Amount: 300}, item)
 		require.NoError(t, err)
 
 		hungerComp := world.Components.Hunger.Get(actor)
@@ -439,7 +439,7 @@ func TestConsumeBehavior_applyNutrition_鮮度で栄養が変わる(t *testing.T
 
 			u := &eatItemBehavior
 			comp := NewActivity(gc.BehaviorEatItem, 1)
-			require.NoError(t, u.applyNutrition(comp, actor, world, 30, bread))
+			require.NoError(t, u.applyNutrition(comp, actor, world, gc.ProvidesNutrition{Amount: 30}, bread))
 
 			assert.Equal(t, tt.wantHunger, world.Components.Hunger.Get(actor).Current)
 		})
@@ -460,7 +460,7 @@ func TestConsumeBehavior_applyNutrition_鮮度で減っても最低1は与える
 
 	u := &eatItemBehavior
 	// amount=1 は腐敗3割で整数除算すると0。最低1にクランプされ、栄養効果がゼロにならない
-	require.NoError(t, u.applyNutrition(NewActivity(gc.BehaviorEatItem, 1), actor, world, 1, bread))
+	require.NoError(t, u.applyNutrition(NewActivity(gc.BehaviorEatItem, 1), actor, world, gc.ProvidesNutrition{Amount: 1}, bread))
 
 	assert.Equal(t, 101, world.Components.Hunger.Get(actor).Current, "腐敗でも最低1は回復する")
 }
@@ -491,7 +491,7 @@ func TestConsumeBehavior_applyNutrition_腐敗食は食中毒を起こしうる(
 			world.Components.HealthStatus.Add(actor, &gc.HealthStatus{})
 
 			u := &eatItemBehavior
-			require.NoError(t, u.applyNutrition(NewActivity(gc.BehaviorEatItem, 1), actor, world, 30, bread))
+			require.NoError(t, u.applyNutrition(NewActivity(gc.BehaviorEatItem, 1), actor, world, gc.ProvidesNutrition{Amount: 30}, bread))
 
 			cond := world.Components.HealthStatus.Get(actor).Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("food_poisoning"))
 			if tt.wantContract {
@@ -501,6 +501,85 @@ func TestConsumeBehavior_applyNutrition_腐敗食は食中毒を起こしうる(
 			}
 		})
 	}
+}
+
+func TestConsumeBehavior_applyNutrition_物と鮮度の確率の大きい方で食中毒を引く(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name         string
+		elapsed      consts.Turn // 生成からの経過。bread の StageLength は 1500分
+		seed         uint64      // NewPCG(seed,0) の初回 IntN(100)
+		wantContract bool
+	}{
+		{"新鮮でも物の確率で発症する", 0, 20, true},                        // 初回 7 < 10
+		{"物の確率を超えた目では発症しない", 0, 4, false},                     // 初回 11 >= 10
+		{"目が物の確率と等しいと発症しない", 0, 683, false},                   // 初回 10 >= 10
+		{"腐ると鮮度の確率の方が大きい", 2 * 1500 * consts.Minute, 4, true}, // 初回 11 < 25
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			world := testutil.InitTestWorld(t)
+			bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
+			require.NoError(t, err)
+			query.GetGameTime(world).TotalTurns += tt.elapsed
+			world.Resources.Config.RNG = rand.New(rand.NewPCG(tt.seed, 0))
+
+			actor := world.ECS.NewEntity()
+			world.Components.Hunger.Add(actor, gc.NewHunger())
+			world.Components.HealthStatus.Add(actor, &gc.HealthStatus{})
+
+			u := &eatItemBehavior
+			provides := gc.ProvidesNutrition{Amount: 30, IllnessChancePercent: 10}
+			require.NoError(t, u.applyNutrition(NewActivity(gc.BehaviorEatItem, 1), actor, world, provides, bread))
+
+			cond := world.Components.HealthStatus.Get(actor).Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("food_poisoning"))
+			assert.Equal(t, tt.wantContract, cond != nil)
+		})
+	}
+}
+
+func TestConsumeBehavior_applyNutrition_確率が0なら乱数を引かない(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	bread, err := lifecycle.SpawnFieldItem(world, "bread", 5, 5, 1)
+	require.NoError(t, err)
+	world.Resources.Config.RNG = rand.New(rand.NewPCG(1, 0))
+
+	actor := world.ECS.NewEntity()
+	world.Components.Hunger.Add(actor, gc.NewHunger())
+	world.Components.HealthStatus.Add(actor, &gc.HealthStatus{})
+
+	u := &eatItemBehavior
+	require.NoError(t, u.applyNutrition(NewActivity(gc.BehaviorEatItem, 1), actor, world, gc.ProvidesNutrition{Amount: 30}, bread))
+
+	assert.Equal(t, 59, world.Resources.Config.RNG.IntN(100), "NewPCG(1,0) の初回の目がまだ残っている")
+}
+
+func TestConsumeBehavior_新鮮な生肉を食べると行の確率で食中毒に罹る(t *testing.T) {
+	t.Parallel()
+	world := testutil.InitTestWorld(t)
+	// 食べる行動で乱数を最初に引くのは食中毒の判定。初回 7 は raw_meat の 10 より小さく、鮮度の 0 では罹らない目
+	world.Resources.Config.RNG = rand.New(rand.NewPCG(20, 0))
+
+	actor := world.ECS.NewEntity()
+	world.Components.HP.Add(actor, &gc.HP{Current: 100, Max: 100})
+	world.Components.Hunger.Add(actor, gc.NewHunger())
+	world.Components.HealthStatus.Add(actor, &gc.HealthStatus{})
+	meat, err := lifecycle.SpawnItemInBackpack(world, "raw_meat", 1, actor)
+	require.NoError(t, err)
+	require.Equal(t, gc.ProvidesNutrition{Amount: 120, IllnessChancePercent: 10}, *world.Components.ProvidesNutrition.Get(meat))
+
+	comp := &gc.Activity{
+		BehaviorName: gc.BehaviorEatItem,
+		State:        gc.ActivityStateRunning,
+		Params:       &gc.ConsumeParams{Target: meat},
+	}
+	require.NoError(t, eatItemBehavior.DoTurn(comp, actor, world))
+
+	cond := world.Components.HealthStatus.Get(actor).Parts[gc.BodyPartWholeBody].GetCondition(gc.ConditionType("food_poisoning"))
+	assert.NotNil(t, cond)
 }
 
 func TestConsumeBehavior_食べたログに鮮度が出る(t *testing.T) {
@@ -530,7 +609,7 @@ func TestConsumeBehavior_食べたログに鮮度が出る(t *testing.T) {
 			world.Components.Hunger.Add(actor, hunger)
 
 			u := &eatItemBehavior
-			require.NoError(t, u.applyNutrition(NewActivity(gc.BehaviorEatItem, 1), actor, world, 30, bread))
+			require.NoError(t, u.applyNutrition(NewActivity(gc.BehaviorEatItem, 1), actor, world, gc.ProvidesNutrition{Amount: 30}, bread))
 
 			recent := query.GetGameLog(world).GetRecent(1)
 			require.Len(t, recent, 1)

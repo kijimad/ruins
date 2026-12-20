@@ -60,17 +60,11 @@ func (b *Band) Rows() consts.Chunk { return b.rows }
 // Height は帯の総高。帯ローカル Y の有効範囲は [0, Height())。
 func (b *Band) Height() consts.Tile { return b.rows.Tiles(b.chunkH) }
 
-// centerSlot は中央チャンクの行スロット番号。rows が奇数なら真ん中。
-func (b *Band) centerSlot() consts.Chunk { return b.rows / 2 }
-
 // ShouldShiftNorth はプレイヤーの帯ローカル Y が中央チャンクを北へ出たかを返す。判定はヒステリシスを持つ。
 // 北は -Y なので、中央行より上、すなわち localY が中央行の上端未満へ入ったらシフトする。
 func (b *Band) ShouldShiftNorth(playerLocalY consts.Tile) bool {
 	return playerLocalY < b.centerSlot().Tiles(b.chunkH)
 }
-
-// southRowTop は南端の行の上端の帯ローカル Y を返す。南端の行は次の北シフトで破棄される。
-func (b *Band) southRowTop() consts.Tile { return (b.rows - 1).Tiles(b.chunkH) }
 
 // InSouthRow は帯ローカル Y が南端の行、すなわち次の北シフトで破棄される行にあるかを返す。
 func (b *Band) InSouthRow(localY consts.Tile) bool { return localY >= b.southRowTop() }
@@ -96,6 +90,12 @@ func (b *Band) ShiftNorth(world w.World, gen ChunkGen) error {
 	}
 	return nil
 }
+
+// centerSlot は中央チャンクの行スロット番号。rows が奇数なら真ん中。
+func (b *Band) centerSlot() consts.Chunk { return b.rows / 2 }
+
+// southRowTop は南端の行の上端の帯ローカル Y を返す。南端の行は次の北シフトで破棄される。
+func (b *Band) southRowTop() consts.Tile { return (b.rows - 1).Tiles(b.chunkH) }
 
 // rebaseCoordMaps はリベースに伴い座標キーの Map を追従させる。
 // 永続の ExploredTiles はキーを平行移動し、揮発キャッシュはクリアして次フレーム再構築させる。

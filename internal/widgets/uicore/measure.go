@@ -37,7 +37,7 @@ const measureCacheMax = 4096
 //
 // フェイスが nil なら測れないので 0 を返す。呼び出し側は左上寄せへ倒すなどの
 // 退避をとる。
-func MeasureText(s string, face text.Face) (int, int) {
+func MeasureText(s string, face text.Face) (width, height int) {
 	if face == nil {
 		return 0, 0
 	}

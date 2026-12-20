@@ -198,7 +198,7 @@ import (
 #ConditionDeathCause: "hypothermia" | "illness" | "blood_loss"
 
 // 不調を起こす仕組み。仕組みごとにちょうど1つの不調が持つ
-#ConditionOnset: "cold" | "rotten_food" | "fatigue" | "hunger"
+#ConditionOnset: "cold" | "eating" | "fatigue" | "hunger"
 
 // 不調の重症度
 #ConditionSeverity: "minor" | "medium" | "severe" @rawgen(prefix)
@@ -1259,6 +1259,9 @@ import (
 	fire?:              #Fire
 	book?:              #Book
 
+	// 食べたとき食中毒を起こす確率の下限。鮮度の段階の確率と大きい方で引く
+	eatIllnessChancePercent?: #IllnessChancePercent
+
 	// 道具の性質。合う物を殴って壊すと速く多く得て、手の届く範囲にあればクラフトの要求を満たす
 	tool?: #Tool
 
@@ -1317,6 +1320,11 @@ import (
 
 	// 投げたときの値。書かない物は重さから導く
 	throw?: #Throw
+
+	// 食べたときにだけ働くので、栄養を持つ行にだけ書ける
+	if eatIllnessChancePercent != _|_ {
+		providesNutrition!: _ @rawgen(-)
+	}
 
 	// 食べる・使うの効果を持つ物は、食べたり使ったりすると無くなる消費物にする
 	for f in [providesNutrition, providesHealing, remedy, escapeDevice] if f != _|_ {

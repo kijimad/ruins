@@ -148,6 +148,6 @@ func TestGolden_Story_TabScreen(t *testing.T) {
 }
 
 // storyScreenSize は画面枠の部品が配置される論理画面の大きさを返す。
-func storyScreenSize(world w.World) (int, int) {
+func storyScreenSize(world w.World) (width, height int) {
 	return world.Resources.ScreenDimensions.Width, world.Resources.ScreenDimensions.Height
 }

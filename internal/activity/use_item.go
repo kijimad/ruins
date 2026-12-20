@@ -1,6 +1,7 @@
 package activity
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 
@@ -92,7 +93,7 @@ func (u *ConsumeBehavior) Validate(comp *gc.Activity, actor ecs.Entity, world w.
 	}
 
 	if !world.Components.HP.Has(actor) {
-		return fmt.Errorf("actor has no HP component")
+		return errors.New("actor has no HP component")
 	}
 
 	// 各効果の使用前検証。空振りなど使えない理由があれば使う前に弾く
@@ -244,8 +245,8 @@ func (u *ConsumeBehavior) logRemedy(actor ecs.Entity, world w.World, item ecs.En
 		Log()
 }
 
-// applyNutrition は空腹度回復処理を適用する。鮮度に応じて栄養を調整する。
-func (u *ConsumeBehavior) applyNutrition(_ *gc.Activity, actor ecs.Entity, world w.World, amount int, item ecs.Entity) error {
+// applyNutrition は空腹度回復処理を適用する。鮮度に応じて栄養を調整し、物と鮮度の確率の大きい方で食中毒を引く
+func (u *ConsumeBehavior) applyNutrition(_ *gc.Activity, actor ecs.Entity, world w.World, provides gc.ProvidesNutrition, item ecs.Entity) error {
 	if !world.Components.Hunger.Has(actor) {
 		return nil
 	}
@@ -258,6 +259,7 @@ func (u *ConsumeBehavior) applyNutrition(_ *gc.Activity, actor ecs.Entity, world
 	}
 
 	freshness := world.Resources.NeedDefs.FreshnessOf(stage)
+	amount := provides.Amount
 	nutrition := amount * freshness.NutritionPercent / 100
 	// 鮮度で減った栄養が整数除算で0に落ちても、腐敗食は非常食として最低1は与える。
 	// balance で小さい栄養値を設定したとき、劣化・腐敗が完全にゼロ効果になる罠を防ぐ
@@ -266,8 +268,8 @@ func (u *ConsumeBehavior) applyNutrition(_ *gc.Activity, actor ecs.Entity, world
 	}
 	hunger.Increase(nutrition)
 
-	if freshness.IllnessChancePercent > 0 && world.Resources.Config.RNG.IntN(100) < freshness.IllnessChancePercent {
-		gameaction.ContractIllness(world, actor, world.Resources.ConditionDefs.ByOnset(rawschema.RottenFood))
+	if chance := max(provides.IllnessChancePercent, freshness.IllnessChancePercent); chance > 0 && world.Resources.Config.RNG.IntN(100) < chance {
+		gameaction.ContractIllness(world, actor, world.Resources.ConditionDefs.ByOnset(rawschema.Eating))
 	}
 
 	hungerStage, _ := world.Resources.NeedDefs.HungerStageOf(hunger.GetLevel(world.Resources.NeedDefs))

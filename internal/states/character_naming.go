@@ -47,6 +47,7 @@ var namingKeys = keybind.MustMerge([]keybind.Binding{
 // Action チャンネルへは統一しない。再生が必要になれば文字列を別口で注入する
 type CharacterNamingState struct {
 	es.BaseState[w.World]
+
 	mount *hooks.Mount[namingProps]
 	body  uicore.Drawable
 }

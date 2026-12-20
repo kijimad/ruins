@@ -1,8 +1,7 @@
-// Package mapplanner はマップ生成機能を提供する
-// 参考: https://bfnightly.bracketproductions.com
 package mapplanner
 
 import (
+	"errors"
 	"fmt"
 	"math/rand/v2"
 	"reflect"
@@ -22,24 +21,28 @@ import (
 // PropsSpec はProps配置仕様を表す
 type PropsSpec struct {
 	plane.Coord[consts.Tile]
+
 	ID rawschema.PropId // 置物の行の id
 }
 
 // DecorSpec は地面の飾りの配置仕様を表す
 type DecorSpec struct {
 	plane.Coord[consts.Tile]
+
 	ID rawschema.DecorId // 地面の飾りの id
 }
 
 // PortalSpec は次の階へ進むポータルの配置仕様
 type PortalSpec struct {
 	plane.Coord[consts.Tile]
+
 	ID rawschema.PropId // ポータルの置物の行 id
 }
 
 // DoorSpec はドア配置仕様を表す
 type DoorSpec struct {
 	plane.Coord[consts.Tile]
+
 	ID          rawschema.PropId // 扉の置物の行 id
 	Orientation gc.DoorOrientation
 }
@@ -106,33 +109,6 @@ func (bm MetaPlan) IsSpawnableTile(_ w.World, tx consts.Tile, ty consts.Tile) bo
 	return true
 }
 
-// nextPortalIDs は次の階へ進むポータルの置物の行 id の集合を、行の warpNextTrigger の欄から返す。raw の無い計画では空
-func (bm MetaPlan) nextPortalIDs() map[rawschema.PropId]bool {
-	ids := map[rawschema.PropId]bool{}
-	if bm.RawMaster == nil {
-		return ids
-	}
-	props := raw.PtrSlice(bm.RawMaster.Props)
-	for i := range props {
-		if props[i].WarpNextTrigger != nil {
-			ids[props[i].Id] = true
-		}
-	}
-	return ids
-}
-
-// existPlannedEntityOnTile は指定座標に計画済みエンティティがあるかをチェック
-func (bm MetaPlan) existPlannedEntityOnTile(pos plane.Coord[consts.Tile]) bool {
-	return slices.ContainsFunc(bm.NextPortals, func(portal PortalSpec) bool { return portal.Coord == pos }) ||
-		slices.ContainsFunc(bm.NPCs, func(npc NPCSpec) bool { return npc.Coord == pos }) ||
-		slices.ContainsFunc(bm.Items, func(item ItemSpec) bool { return item.Coord == pos }) ||
-		slices.ContainsFunc(bm.Props, func(prop PropsSpec) bool { return prop.Coord == pos }) ||
-		slices.ContainsFunc(bm.Doors, func(door DoorSpec) bool { return door.Coord == pos })
-}
-
-// outsideTile は地図の外を表すタイル。id を持たず、通れない
-var outsideTile = rawschema.Tile{}
-
 // UpTile は上にあるタイルを調べる。地図の外は outsideTile を返す
 func (bm MetaPlan) UpTile(idx gc.TileIdx) rawschema.Tile {
 	targetIdx := gc.TileIdx(int(idx) - int(bm.Level.TileWidth))
@@ -152,6 +128,9 @@ func (bm MetaPlan) DownTile(idx gc.TileIdx) rawschema.Tile {
 
 	return bm.Tiles[targetIdx]
 }
+
+// outsideTile は地図の外を表すタイル。id を持たず、通れない
+var outsideTile = rawschema.Tile{}
 
 // LeftTile は左にあるタイルを調べる。地図の外は outsideTile を返す
 func (bm MetaPlan) LeftTile(idx gc.TileIdx) rawschema.Tile {
@@ -218,6 +197,28 @@ func (bm MetaPlan) AdjacentAnyFloor(idx gc.TileIdx) bool {
 	return false
 }
 
+// GetTile はタイルを生成する
+// TODO: エラーを潰しているだけなので直す
+func (bm *MetaPlan) GetTile(id rawschema.TileId) rawschema.Tile {
+	if id == maptemplate.GroundTerrain {
+		id = bm.Ground
+	}
+	if bm.RawMaster == nil {
+		panic("RawMaster is not set; tile generation from TOML is required")
+	}
+	tile, err := raw.GetTile(*bm.RawMaster, id)
+	if err != nil {
+		panic(fmt.Sprintf("tile generation error: %v", err))
+	}
+	return tile
+}
+
+// GetPlayerStartPosition はプレイヤーの開始位置を取得する
+// ポータルへの到達性も確認し、到達可能な位置を返す
+func (bm *MetaPlan) GetPlayerStartPosition() (plane.Coord[consts.Tile], error) {
+	return NewPathFinder(bm).FindPlayerStartPosition()
+}
+
 // PlannerChain は階層データMetaPlanに対して適用する生成ロジックを保持する構造体
 type PlannerChain struct {
 	Starter   *InitialMapPlanner
@@ -260,6 +261,24 @@ func NewPlannerChain(width consts.Tile, height consts.Tile, seed uint64) *Planne
 	}
 }
 
+// NewRandomPlanner は絵を使わない間取りの行からシード値で1つ選び、その間取りのチェーンを作成する
+func NewRandomPlanner(raws rawschema.Raws, width consts.Tile, height consts.Tile, seed uint64) (*PlannerChain, error) {
+	// シードが0の場合はランダムなシードを生成する。後続のビルダーに渡される
+	if seed == 0 {
+		seed = uint64(time.Now().UnixNano())
+	}
+	candidates := proceduralLayoutIDs(raws)
+	if len(candidates) == 0 {
+		return nil, fmt.Errorf("random planner selection error: %w", ErrNoLayout)
+	}
+	rng := rand.New(rand.NewPCG(seed, 0))
+	chain, err := newLayoutChain(raws, candidates[rng.IntN(len(candidates))], width, height, seed)
+	if err != nil {
+		return nil, fmt.Errorf("random planner selection error: %w", err)
+	}
+	return chain, nil
+}
+
 // StartWith は初期プランナーを設定する
 func (b *PlannerChain) StartWith(initialMapPlanner InitialMapPlanner) {
 	b.Starter = &initialMapPlanner
@@ -268,28 +287,6 @@ func (b *PlannerChain) StartWith(initialMapPlanner InitialMapPlanner) {
 // With はメタプランナーを追加する
 func (b *PlannerChain) With(metaMapPlanner MetaMapPlanner) {
 	b.Planners = append(b.Planners, metaMapPlanner)
-}
-
-// Plan はプランナーチェーンを実行してマップを生成する
-func (b *PlannerChain) Plan() error {
-	if b.Starter == nil {
-		return fmt.Errorf("empty starter planner")
-	}
-	if b.PlanData.NeedsGround && b.PlanData.Ground == "" {
-		return ErrGroundNotSet
-	}
-	if err := (*b.Starter).PlanInitial(&b.PlanData); err != nil {
-		return fmt.Errorf("PlanInitial failed: %w", err)
-	}
-	b.takeSnapshot("Initial")
-
-	for _, meta := range b.Planners {
-		if err := meta.PlanMeta(&b.PlanData); err != nil {
-			return fmt.Errorf("PlanMeta failed: %w", err)
-		}
-		b.takeSnapshot(plannerName(meta))
-	}
-	return nil
 }
 
 // plannerName はMetaMapPlannerの型名を返す
@@ -364,22 +361,26 @@ var (
 	}
 )
 
-// NewRandomPlanner は絵を使わない間取りの行からシード値で1つ選び、その間取りのチェーンを作成する
-func NewRandomPlanner(raws rawschema.Raws, width consts.Tile, height consts.Tile, seed uint64) (*PlannerChain, error) {
-	// シードが0の場合はランダムなシードを生成する。後続のビルダーに渡される
-	if seed == 0 {
-		seed = uint64(time.Now().UnixNano())
+// Plan はプランナーチェーンを実行してマップを生成する
+func (b *PlannerChain) Plan() error {
+	if b.Starter == nil {
+		return errors.New("empty starter planner")
 	}
-	candidates := proceduralLayoutIDs(raws)
-	if len(candidates) == 0 {
-		return nil, fmt.Errorf("random planner selection error: %w", ErrNoLayout)
+	if b.PlanData.NeedsGround && b.PlanData.Ground == "" {
+		return ErrGroundNotSet
 	}
-	rng := rand.New(rand.NewPCG(seed, 0))
-	chain, err := newLayoutChain(raws, candidates[rng.IntN(len(candidates))], width, height, seed)
-	if err != nil {
-		return nil, fmt.Errorf("random planner selection error: %w", err)
+	if err := (*b.Starter).PlanInitial(&b.PlanData); err != nil {
+		return fmt.Errorf("PlanInitial failed: %w", err)
 	}
-	return chain, nil
+	b.takeSnapshot("Initial")
+
+	for _, meta := range b.Planners {
+		if err := meta.PlanMeta(&b.PlanData); err != nil {
+			return fmt.Errorf("PlanMeta failed: %w", err)
+		}
+		b.takeSnapshot(plannerName(meta))
+	}
+	return nil
 }
 
 // selectSpawnEntry はSpawnEntryリストから重み付き抽選で1つ選択する
@@ -389,6 +390,30 @@ func selectSpawnEntry(entries []SpawnEntry, rng *rand.Rand) (SpawnEntry, bool) {
 		return SpawnEntry{}, false
 	}
 	return entries[i], true
+}
+
+// nextPortalIDs は次の階へ進むポータルの置物の行 id の集合を、行の warpNextTrigger の欄から返す。raw の無い計画では空
+func (bm MetaPlan) nextPortalIDs() map[rawschema.PropId]bool {
+	ids := map[rawschema.PropId]bool{}
+	if bm.RawMaster == nil {
+		return ids
+	}
+	props := raw.PtrSlice(bm.RawMaster.Props)
+	for i := range props {
+		if props[i].WarpNextTrigger != nil {
+			ids[props[i].Id] = true
+		}
+	}
+	return ids
+}
+
+// existPlannedEntityOnTile は指定座標に計画済みエンティティがあるかをチェック
+func (bm MetaPlan) existPlannedEntityOnTile(pos plane.Coord[consts.Tile]) bool {
+	return slices.ContainsFunc(bm.NextPortals, func(portal PortalSpec) bool { return portal.Coord == pos }) ||
+		slices.ContainsFunc(bm.NPCs, func(npc NPCSpec) bool { return npc.Coord == pos }) ||
+		slices.ContainsFunc(bm.Items, func(item ItemSpec) bool { return item.Coord == pos }) ||
+		slices.ContainsFunc(bm.Props, func(prop PropsSpec) bool { return prop.Coord == pos }) ||
+		slices.ContainsFunc(bm.Doors, func(door DoorSpec) bool { return door.Coord == pos })
 }
 
 // selectRoom は部屋リストから面積で重み付けして1つ選択し、部屋とそのインデックスを返す
@@ -409,7 +434,7 @@ func (bm *MetaPlan) selectRoom() (gc.Rect, int, bool) {
 
 // randomPositionInRoom は指定した部屋内からスポーン可能なランダム座標を探す
 // maxAttemptsを超えても見つからない場合はfalseを返す
-func (bm *MetaPlan) randomPositionInRoom(room gc.Rect, world w.World, maxAttempts int) (consts.Tile, consts.Tile, bool) {
+func (bm *MetaPlan) randomPositionInRoom(room gc.Rect, world w.World, maxAttempts int) (x, y consts.Tile, ok bool) {
 	rw, rh := int(room.Width()), int(room.Height())
 	if rw <= 0 || rh <= 0 {
 		return 0, 0, false
@@ -426,7 +451,7 @@ func (bm *MetaPlan) randomPositionInRoom(room gc.Rect, world w.World, maxAttempt
 
 // randomPositionNear は指定座標の近く、かつ部屋内からスポーン可能なランダム座標を探す。
 // 大部屋でクラスタメンバーを密集させるために使用する
-func (bm *MetaPlan) randomPositionNear(centerX, centerY consts.Tile, radius int, room gc.Rect, world w.World, maxAttempts int) (consts.Tile, consts.Tile, bool) {
+func (bm *MetaPlan) randomPositionNear(centerX, centerY consts.Tile, radius int, room gc.Rect, world w.World, maxAttempts int) (x, y consts.Tile, ok bool) {
 	for range maxAttempts {
 		dx := bm.RNG.IntN(radius*2+1) - radius
 		dy := bm.RNG.IntN(radius*2+1) - radius
@@ -442,22 +467,6 @@ func (bm *MetaPlan) randomPositionNear(centerX, centerY consts.Tile, radius int,
 	return 0, 0, false
 }
 
-// GetTile はタイルを生成する
-// TODO: エラーを潰しているだけなので直す
-func (bm *MetaPlan) GetTile(id rawschema.TileId) rawschema.Tile {
-	if id == maptemplate.GroundTerrain {
-		id = bm.Ground
-	}
-	if bm.RawMaster == nil {
-		panic("RawMaster is not set; tile generation from TOML is required")
-	}
-	tile, err := raw.GetTile(*bm.RawMaster, id)
-	if err != nil {
-		panic(fmt.Sprintf("tile generation error: %v", err))
-	}
-	return tile
-}
-
 // isInAnyRoom は指定座標がいずれかの部屋内に含まれるかを判定する
 func (bm *MetaPlan) isInAnyRoom(x, y consts.Tile) bool {
 	for _, room := range bm.Rooms {
@@ -466,10 +475,4 @@ func (bm *MetaPlan) isInAnyRoom(x, y consts.Tile) bool {
 		}
 	}
 	return false
-}
-
-// GetPlayerStartPosition はプレイヤーの開始位置を取得する
-// ポータルへの到達性も確認し、到達可能な位置を返す
-func (bm *MetaPlan) GetPlayerStartPosition() (plane.Coord[consts.Tile], error) {
-	return NewPathFinder(bm).FindPlayerStartPosition()
 }

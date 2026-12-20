@@ -1,4 +1,3 @@
-// Package messagedata はメッセージウィンドウに表示するデータ構造を提供する
 package messagedata
 
 import (
@@ -104,13 +103,6 @@ func (m *MessageData) GetNextMessages() []*MessageData {
 	return m.nextMessages
 }
 
-// ensureCurrentLine は現在の行が存在することを保証する
-func (m *MessageData) ensureCurrentLine() {
-	if len(m.TextSegmentLines) == 0 {
-		m.TextSegmentLines = append(m.TextSegmentLines, []TextSegment{})
-	}
-}
-
 // AddText は通常テキストを追加する
 // テキストに改行文字(\n)が含まれている場合、自動的に新しい行に分割する
 func (m *MessageData) AddText(text string) *MessageData {
@@ -129,4 +121,11 @@ func (m *MessageData) AddText(text string) *MessageData {
 	}
 
 	return m
+}
+
+// ensureCurrentLine は現在の行が存在することを保証する
+func (m *MessageData) ensureCurrentLine() {
+	if len(m.TextSegmentLines) == 0 {
+		m.TextSegmentLines = append(m.TextSegmentLines, []TextSegment{})
+	}
 }
