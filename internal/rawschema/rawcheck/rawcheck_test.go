@@ -388,7 +388,7 @@ func TestValidate_解体に使う分類の道具だけが近接の値を求め�
 		*r.ToolCategories = append(*r.ToolCategories, rawschema.ToolCategory{Id: "cookware", Name: "Cookware"})
 		(*r.Props)[0].Disassembly.ToolCategory = new(rawschema.ToolCategoryId("mining"))
 		*r.Items = append(*r.Items, rawschema.Item{
-			Id: "pot", Name: "Pot", Description: "Pot", SpriteSheetName: "field", SpriteKey: "pot",
+			Id: "tool", Name: "Tool", Description: "Tool", SpriteSheetName: "field", SpriteKey: "tool",
 			Tool: &rawschema.Tool{Categories: []rawschema.ToolCategoryId{"mining"}, Grade: 1},
 		})
 	})
